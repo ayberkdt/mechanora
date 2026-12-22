@@ -209,6 +209,7 @@ FILE_LAYERS: dict[str, tuple[str, ...]] = {
     "test_fail_safe.py": ("AN", "IS", "OG", "IC", "E2E"),
     "test_vibration.py": ("U", "AN", "AS", "IS", "OG", "IC"),
     "test_bolted_joint.py": ("U", "AN", "IS", "IC"),
+    "test_heat_transfer.py": ("U", "AN", "AS", "IS"),
     "test_newton_shared.py": ("AS", "IC"),
     "test_eigen.py": ("AN", "IS"),
     "test_fem_assembly_constraints.py": ("EL", "AS", "AN", "IS"),

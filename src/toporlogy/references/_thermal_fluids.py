@@ -22,4 +22,16 @@ REFERENCES: tuple[Reference, ...] = (
               "Mathematical Proceedings of the Cambridge Philosophical Society 44(1):58-62",
               note="exact solution of the Navier-Stokes equations used as a convergence test; checked here by "
                    "substitution (test NF3), text not read"),
+    # --- thermal design ----------------------------------------------------------------------
+    Reference("howell_2010", "J. R. Howell, R. Siegel, M. P. Menguc", 2010, "Thermal Radiation Heat Transfer",
+              "CRC Press, Boca Raton FL", "5th ed.", note="view factors, grey enclosures; memory, not confirmed"),
+    Reference("yovanovich_2005", "M. M. Yovanovich", 2005,
+              "Four decades of research on thermal contact, gap, and joint resistance in microelectronics",
+              "IEEE Transactions on Components and Packaging Technologies 28(2):182-206",
+              note="plastic contact conductance 1.25 k m/sigma (P/H)^0.95; memory, not confirmed"),
+    Reference("bar_cohen_rohsenow_1984", "A. Bar-Cohen, W. M. Rohsenow", 1984,
+              "Thermally optimum spacing of vertical, natural convection cooled, parallel plates",
+              "Journal of Heat Transfer 106(1):116-123", note="memory, not confirmed"),
+    Reference("carslaw_jaeger_1959", "H. S. Carslaw, J. C. Jaeger", 1959, "Conduction of Heat in Solids",
+              "Oxford University Press", "2nd ed.", note="Neumann solution of the melting problem; memory"),
 )
