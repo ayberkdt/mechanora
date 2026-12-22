@@ -8,7 +8,8 @@ from typing import Any
 import numpy as np
 
 from toporlogy.configuration.helpers import (
-    _case_weights, _field_source, _interfaces, _region_mask, _robust_set, _vector, checked_selector, material_model,
+    _case_weights, _density, _field_source, _interfaces, _region_mask, _robust_set, _vector, checked_selector,
+    material_model,
 )
 from toporlogy.configuration.registry import BuildContext, register
 
@@ -285,7 +286,7 @@ def register_responses() -> None:
         """Component I_ij of the inertia tensor about the centre of mass (mass·length²; j null = i). No state
         solve."""
         from toporlogy.optimization.mass_responses import InertiaComponent
-        return InertiaComponent(i, j, float(ctx.material.get("rho", 1.0)))
+        return InertiaComponent(i, j, _density(ctx, "inertia"))
 
     def scenario_compliance(ctx: BuildContext, measure: str = "mean", k: float = 0.0, alpha: float = 0.95,
                             scale: float = 1.0) -> Any:

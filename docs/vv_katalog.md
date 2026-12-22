@@ -137,6 +137,8 @@ Kaynağı, sayfası ve lisansı bu çalışmada okunmamış gerçek malzeme değ
 | fluid_volume | SUPPORTED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED |
 | frequency | UNSUPPORTED (component) | UNSUPPORTED (component) | SUPPORTED | UNSUPPORTED (component) | NOT VERIFIED | NOT VERIFIED | UNSUPPORTED (component) | UNSUPPORTED (component) | NOT VERIFIED | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | NOT VERIFIED |
 | grey_level | SUPPORTED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED |
+| harmonic_compliance | SUPPORTED | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) |
+| harmonic_displacement | SUPPORTED | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) |
 | inertia | SUPPORTED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED |
 | local_volume | SUPPORTED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED |
 | mass | SUPPORTED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED |
@@ -389,6 +391,32 @@ Gerekçe ve kanıt (yalnız boş olmayanlar):
 - `grey_level` × `flow`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
 - `grey_level` × `conjugate_heat`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
 - `grey_level` × `thermomechanical`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
+- `harmonic_compliance` × `elasticity`: SUPPORTED — own complex solve per frequency [test_vibration.py::test_hr9_design_gradients; test_vibration.py::test_hr1_bar_closed_form]
+- `harmonic_compliance` × `elasticity_gmg`: UNSUPPORTED — needs physics elasticity
+- `harmonic_compliance` × `modal`: UNSUPPORTED — needs physics elasticity
+- `harmonic_compliance` × `nonlinear_elasticity`: UNSUPPORTED — needs physics elasticity
+- `harmonic_compliance` × `tensor_elasticity`: UNSUPPORTED — needs physics elasticity
+- `harmonic_compliance` × `thermoelastic`: UNSUPPORTED — needs physics elasticity
+- `harmonic_compliance` × `transient_heat`: UNSUPPORTED — needs physics elasticity
+- `harmonic_compliance` × `dynamics_newmark`: UNSUPPORTED — needs physics elasticity
+- `harmonic_compliance` × `plate`: UNSUPPORTED — needs physics elasticity
+- `harmonic_compliance` × `heat_conduction`: UNSUPPORTED — needs physics elasticity
+- `harmonic_compliance` × `flow`: UNSUPPORTED — needs physics elasticity
+- `harmonic_compliance` × `conjugate_heat`: UNSUPPORTED — needs physics elasticity
+- `harmonic_compliance` × `thermomechanical`: UNSUPPORTED — needs physics elasticity
+- `harmonic_displacement` × `elasticity`: SUPPORTED — own complex solve per frequency [test_vibration.py::test_hr9_design_gradients; test_vibration.py::test_hr1_bar_closed_form]
+- `harmonic_displacement` × `elasticity_gmg`: UNSUPPORTED — needs physics elasticity
+- `harmonic_displacement` × `modal`: UNSUPPORTED — needs physics elasticity
+- `harmonic_displacement` × `nonlinear_elasticity`: UNSUPPORTED — needs physics elasticity
+- `harmonic_displacement` × `tensor_elasticity`: UNSUPPORTED — needs physics elasticity
+- `harmonic_displacement` × `thermoelastic`: UNSUPPORTED — needs physics elasticity
+- `harmonic_displacement` × `transient_heat`: UNSUPPORTED — needs physics elasticity
+- `harmonic_displacement` × `dynamics_newmark`: UNSUPPORTED — needs physics elasticity
+- `harmonic_displacement` × `plate`: UNSUPPORTED — needs physics elasticity
+- `harmonic_displacement` × `heat_conduction`: UNSUPPORTED — needs physics elasticity
+- `harmonic_displacement` × `flow`: UNSUPPORTED — needs physics elasticity
+- `harmonic_displacement` × `conjugate_heat`: UNSUPPORTED — needs physics elasticity
+- `harmonic_displacement` × `thermomechanical`: UNSUPPORTED — needs physics elasticity
 - `inertia` × `elasticity`: SUPPORTED — tested with physics elasticity [test_mass_properties.py::test_mp7_mp8_study_responses_value_and_gradient]
 - `inertia` × `elasticity_gmg`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
 - `inertia` × `modal`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested

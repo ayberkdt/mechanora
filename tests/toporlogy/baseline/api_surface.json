@@ -2125,8 +2125,18 @@
    ],
    "class": "BuildContext"
   },
+  "ConfigError": {
+   "attrs": [
+    "add_note",
+    "args",
+    "with_traceback"
+   ],
+   "class": "ConfigError"
+  },
   "PROTECT": "<tuple>",
+  "STANDARD_GRAVITY": "<float>",
   "annotations": "<_Feature>",
+  "checked_selector": "checked_selector(ctx,v,key)",
   "register": "<method>",
   "register_mechanical": "register_mechanical()"
  },
@@ -3677,6 +3687,28 @@
    ],
    "class": "ThermoElasticPoint"
   }
+ },
+ "toporlogy.core.random_vibration": {
+  "PSD": {
+   "attrs": [
+    "exponents",
+    "from_table",
+    "mean_square",
+    "rms"
+   ],
+   "class": "PSD"
+  },
+  "dirlik_damage_rate": "dirlik_damage_rate(m,C,k)",
+  "dirlik_range_density": "dirlik_range_density(ranges,m)",
+  "gaussian_history": "gaussian_history(psd,duration,dt,seed,f_max)",
+  "miles_rms": "miles_rms(f_n,Q,level)",
+  "narrow_band_damage_rate": "narrow_band_damage_rate(m,C,k)",
+  "resonance_grid": "resonance_grid(f0,f1,peaks,n)",
+  "rms_von_mises": "rms_von_mises(modal_stress,covariance)",
+  "sdof_rms": "sdof_rms(psd,f_n,zeta,n)",
+  "sdof_transmissibility": "sdof_transmissibility(f,f_n,zeta)",
+  "spectral_moments": "spectral_moments(f,S,orders)",
+  "von_mises_form": "von_mises_form(n)"
  },
  "toporlogy.core.spectral": {
   "SPECTRAL_FUNCTIONS": "<tuple>",
@@ -5697,6 +5729,26 @@
   },
   "apply_elements": "apply_elements(KE,coef,u,edof,n)"
  },
+ "toporlogy.fem.harmonic": {
+  "Damping": {
+   "attrs": [
+    "alpha",
+    "beta",
+    "eta",
+    "factors"
+   ],
+   "class": "Damping"
+  },
+  "HarmonicElasticity": {
+   "attrs": [
+    "base_load",
+    "solve",
+    "solve_numpy"
+   ],
+   "class": "HarmonicElasticity"
+  },
+  "modal_response": "modal_response(lam,modes,F,omega,eta,zeta,static)"
+ },
  "toporlogy.fem.heat": {
   "ConductivityInterp": {
    "attrs": [
@@ -6683,6 +6735,13 @@
   "navier_deflection": "navier_deflection(a,b,t,E,nu,q,x,y,terms,kirchhoff)",
   "plate_element_matrix": "plate_element_matrix(h,t,nu,shear)"
  },
+ "toporlogy.fem.random_response": {
+  "RandomResponse": {
+   "attrs": [],
+   "class": "RandomResponse"
+  },
+  "random_response": "random_response(model,E_active,rho_active,psd,direction,zeta,n_modes,gravity,E_solid,elements,n_grid)"
+ },
  "toporlogy.fem.shell": {
   "DRILL": "<float>",
   "FlatShell": {
@@ -7556,6 +7615,17 @@
     "needs"
    ],
    "class": "PressureDrop"
+  }
+ },
+ "toporlogy.optimization.harmonic": {
+  "HARMONIC_AGGREGATES": "<tuple>",
+  "HarmonicResponse": {
+   "attrs": [
+    "amplitudes",
+    "name",
+    "needs"
+   ],
+   "class": "HarmonicResponse"
   }
  },
  "toporlogy.optimization.history_matching": {

@@ -2,7 +2,7 @@
 
 `tests/toporlogy/test_catalog_ledger.py` bu kütüğü toplanan testlerle karşılaştırır: her xfail strict (XPASS koşuyu kırar), kütük toplanan strict xfail listesiyle ve test kaynaklarındaki atlama noktalarıyla birebir aynı. Beklenen başarısızlık PASS sayılmaz; atlanan bir arka ucun testi NOT VERIFIED'dır. Yeniden üretim: `python tests/toporlogy/test_catalog_ledger.py --write`.
 
-Toplam 146 strict xfail (31 tanesi yavaş pakette), 31 atlama noktası.
+Toplam 147 strict xfail (31 tanesi yavaş pakette), 31 atlama noktası.
 
 Risk düzeyleri: **low** ölçüt ya da kontrolün kendisi; kod sonucu başka testle doğrulanmış; **medium** açıklanmamış sayısal fark ya da referans yeniden üretilemiyor; **high** kullanıcıya görünen sessiz kabul (yanlış sonuç üretebilir).
 
@@ -156,6 +156,7 @@ Risk düzeyleri: **low** ölçüt ya da kontrolün kendisi; kod sonucu başka te
 | `test_flow.py::test_nf9_mass_balance` | pre-registered check failed | fem.flow Q1-Q1, düğüm basıncı sabitlenmiş çıkış (CPU) | çıkış yüzlerinden 0,0960 çıkıyor, giriş 0,1250: ölçüt çıkışın iki komşu yüzünü saymıyor ve sabit düğüm basınçları o düğümlerin süreklilik denklemini düşürüyor (girişin yüzde 5i) | low | varsayılan çıkış artık normal gerilme; post hoc test_nf9b_post_hoc_mass_balance_with_traction_outlets (1e-9) | docs/foundations/prereg/TMD_T3_flow.md | — |
 | `test_thermomechanical.py::test_tm2_clamped_plate_stress[3-thermoelastic]` | pre-registered check failed (test design) | optimization.stress.VonMises, fizik thermoelastic (CPU) | gerilme yanıtı türev için kök içine (1e-6 sigma_lim)^2 ekliyor (belgeli); hidrostatik durumda sıfır yerine 1,0e-6 dönüyor, eşik 1e-9 bunu hesaba katmamıştı | low | post hoc test_tm2b_post_hoc_hydrostatic_stress_in_3d | docs/foundations/prereg/TMD_T4_thermomechanical.md | — |
 | `test_thermomechanical.py::test_tm2_clamped_plate_stress[3-thermomechanical]` | pre-registered check failed (test design) | optimization.stress.VonMises, fizik thermomechanical (CPU) | gerilme yanıtı türev için kök içine (1e-6 sigma_lim)^2 ekliyor (belgeli); hidrostatik durumda sıfır yerine 1,0e-6 dönüyor, eşik 1e-9 bunu hesaba katmamıştı | low | post hoc test_tm2b_post_hoc_hydrostatic_stress_in_3d | docs/foundations/prereg/TMD_T4_thermomechanical.md | — |
+| `test_vibration.py::test_hr8_fatigue_against_rainflow[one resonance]` | pre-registered check failed (test design) | core.random_vibration (CPU) | dar bant hasarı sayılan hasarın 0,932 katı, istenen 0,95; altı adet 400 s geçmişin sayılan hasarında standart hata %4,4 ve eşik bunu hesaba katmamıştı | low | post hoc test_hr8b_post_hoc_longer_histories_and_the_mean_range | docs/foundations/prereg/TMD_T6_vibration.md | — |
 
 ## 2. Atlama noktaları
 

@@ -29,10 +29,9 @@ import numpy as np
 
 from toporlogy.references import cite
 
-__all__ = ["PSD", "miles_rms", "sdof_transmissibility", "resonance_grid", "sdof_rms", "von_mises_matrix",
-           "rms_von_mises",
-           "spectral_moments", "narrow_band_damage_rate", "dirlik_range_density", "dirlik_damage_rate",
-           "gaussian_history"]
+__all__ = ["PSD", "miles_rms", "sdof_transmissibility", "resonance_grid", "sdof_rms", "von_mises_form",
+           "rms_von_mises", "spectral_moments", "narrow_band_damage_rate", "dirlik_range_density",
+           "dirlik_damage_rate", "gaussian_history"]
 
 
 @dataclass(frozen=True)
@@ -120,7 +119,7 @@ def sdof_rms(psd: PSD, f_n: float, zeta: float, n: int = 2000) -> float:
 
 
 # ------------------------------------------------------------------------------------------- von Mises
-def von_mises_matrix(n: int) -> np.ndarray:
+def von_mises_form(n: int) -> np.ndarray:
     """A with σ_v² = σᵀ A σ for Voigt stress: 3 components (plane stress xx, yy, xy) or 6 (xx, yy, zz, three shears)."""
     if n == 3:
         return np.array([[1.0, -0.5, 0.0], [-0.5, 1.0, 0.0], [0.0, 0.0, 3.0]])
@@ -140,7 +139,7 @@ def rms_von_mises(modal_stress: np.ndarray, covariance: np.ndarray) -> np.ndarra
     if s.ndim != 3 or G.shape != (s.shape[2], s.shape[2]):
         raise ValueError(f"modal_stress (points, components, modes) and covariance (modes, modes), got {s.shape}, "
                          f"{G.shape}")
-    v = np.einsum("pai,ab,pbj,ij->p", s, von_mises_matrix(s.shape[1]), s, G, optimize=True)
+    v = np.einsum("pai,ab,pbj,ij->p", s, von_mises_form(s.shape[1]), s, G, optimize=True)
     return np.sqrt(np.maximum(v, 0.0))
 
 
@@ -208,5 +207,5 @@ def gaussian_history(psd: Any, duration: float, dt: float, seed: int = 0, f_max:
     on = f > 0 if f_max is None else (f > 0) & (f <= f_max)
     s[on] = np.asarray(psd(f[on]), float)
     rng = np.random.default_rng(seed)
-    a = np.sqrt(0.5 * s * (f[1] - f[0])) * (rng.standard_normal(f.size) + 1j * rng.standard_normal(f.size))
+    a = np.sqrt(s * (f[1] - f[0])) * (rng.standard_normal(f.size) + 1j * rng.standard_normal(f.size))
     return np.arange(n) * dt, np.fft.irfft(0.5 * n * a, n)

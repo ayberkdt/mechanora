@@ -1466,6 +1466,16 @@
    "resolution": "post hoc test_tm2b_post_hoc_hydrostatic_stress_in_3d",
    "record": "docs/foundations/prereg/TMD_T4_thermomechanical.md",
    "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_vibration.py::test_hr8_fatigue_against_rainflow[one resonance]",
+   "kind": "pre-registered check failed (test design)",
+   "model_backend": "core.random_vibration (CPU)",
+   "reason": "dar bant hasarı sayılan hasarın 0,932 katı, istenen 0,95; altı adet 400 s geçmişin sayılan hasarında standart hata %4,4 ve eşik bunu hesaba katmamıştı",
+   "risk": "low",
+   "resolution": "post hoc test_hr8b_post_hoc_longer_histories_and_the_mean_range",
+   "record": "docs/foundations/prereg/TMD_T6_vibration.md",
+   "slow": false
   }
  ],
  "skips": [

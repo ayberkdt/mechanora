@@ -1,0 +1,182 @@
+python -m pytest tests/toporlogy/test_vibration.py -q -s -p no:randomly -p no:cacheprovider @ c8bcb75
+
+HR1 f/f1 = 0.3: errors 1.52e-05, 3.80e-06, 9.51e-07, rates 2.00, 2.00
+.
+HR1 f/f1 = 1.0: errors 4.10e-02, 1.03e-02, 2.56e-03, rates 2.00, 2.00
+.
+HR1 f/f1 = 2.2: errors 5.08e-02, 1.29e-02, 3.22e-03, rates 1.98, 2.00
+.
+HR2 all modes 1.7e-11; four modes 5.1e-04, with the static rest 1.5e-05
+.
+HR3 relative motion 1.9e-15
+.
+HR4 zeta 0.01: integral 2.1e-05; Miles low by 4.00e-04
+.
+HR4 zeta 0.05: integral 7.8e-06; Miles low by 9.90e-03
+.
+HR4 zeta 0.2: integral 1.5e-06; Miles low by 1.38e-01
+.
+HR5 14.1356 g rms (numerical 14.1356), slopes 5.97, -5.97 dB/oct
+.
+HR6 3 components: deviations in standard errors [-0.96  0.58  0.22  0.48  0.57]
+.
+HR6 6 components: deviations in standard errors [-0.22  0.88  0.78  0.56  0.01]
+.
+HR7 acceleration 3.7e-03, von Mises 4.0e-05, spectrum of the hottest element 1.1e-16; effective mass 0.983
+.FFF
+HR9 harmonic_compliance sum base None: 2.4e-08
+.
+HR9 harmonic_compliance rms base None: 8.9e-10
+.
+HR9 harmonic_compliance pnorm base None: 1.2e-10
+.
+HR9 harmonic_displacement sum base None: 3.9e-10
+.
+HR9 harmonic_displacement rms base y: 3.6e-10
+..
+HR10 driven at 0.00187 Hz: static optimum 151.4, dynamic optimum 2.794 (x 0.018)
+.
+HR11 14.1 g rms in, 18 g rms at the liveliest point, f1 2636 Hz, 3 sigma von Mises 0.762, margin +252.35; units: frequencies 2.8e-13, stress 7.5e-13, g rms 2.2e-13
+F
+HR12 f1 +0.285%, effective mass 0.6151 (beam 0.6131), root stress -0.49%
+.
+=================================== FAILURES ===================================
+_______________ test_hr8_fatigue_against_rainflow[one resonance] _______________
+
+name = 'one resonance'
+
+    @pytest.mark.parametrize("name", ["one resonance", "two resonances", "band"])
+    def test_hr8_fatigue_against_rainflow(name: str) -> None:
+        """Damage of simulated Gaussian histories counted by rainflow, S-N exponent 4."""
+        def psd(f: Any) -> np.ndarray:
+            def peak(fn: float, z: float) -> np.ndarray:
+                r = np.asarray(f) / fn
+                return np.asarray(1.0 / ((1 - r * r) ** 2 + (2 * z * r) ** 2))
+            if name == "one resonance":
+                return peak(10.0, 0.02)
+            return peak(8.0, 0.03) + 0.15 * peak(30.0, 0.03) if name == "two resonances" else np.where(
+                (np.asarray(f) > 2) & (np.asarray(f) < 40), 1.0, 0.0)
+        C, k, T, fmax = 1e9, 4.0, 400.0, 60.0
+        grid = np.linspace(1e-3, fmax, 200001)
+        m = spectral_moments(grid, psd(grid))
+        counted = []
+        for seed in range(6):
+            c = rainflow(gaussian_history(psd, T, 1 / 1024, seed, fmax)[1])
+>           counted.append(float(np.sum(np.asarray(c.counts) * np.asarray(c.ranges) ** k)) / C / T)
+                                                   ^^^^^^^^
+E           AttributeError: 'RainflowCount' object has no attribute 'counts'. Did you mean: 'count'?
+
+tests/toporlogy/test_vibration.py:190: AttributeError
+______________ test_hr8_fatigue_against_rainflow[two resonances] _______________
+
+name = 'two resonances'
+
+    @pytest.mark.parametrize("name", ["one resonance", "two resonances", "band"])
+    def test_hr8_fatigue_against_rainflow(name: str) -> None:
+        """Damage of simulated Gaussian histories counted by rainflow, S-N exponent 4."""
+        def psd(f: Any) -> np.ndarray:
+            def peak(fn: float, z: float) -> np.ndarray:
+                r = np.asarray(f) / fn
+                return np.asarray(1.0 / ((1 - r * r) ** 2 + (2 * z * r) ** 2))
+            if name == "one resonance":
+                return peak(10.0, 0.02)
+            return peak(8.0, 0.03) + 0.15 * peak(30.0, 0.03) if name == "two resonances" else np.where(
+                (np.asarray(f) > 2) & (np.asarray(f) < 40), 1.0, 0.0)
+        C, k, T, fmax = 1e9, 4.0, 400.0, 60.0
+        grid = np.linspace(1e-3, fmax, 200001)
+        m = spectral_moments(grid, psd(grid))
+        counted = []
+        for seed in range(6):
+            c = rainflow(gaussian_history(psd, T, 1 / 1024, seed, fmax)[1])
+>           counted.append(float(np.sum(np.asarray(c.counts) * np.asarray(c.ranges) ** k)) / C / T)
+                                                   ^^^^^^^^
+E           AttributeError: 'RainflowCount' object has no attribute 'counts'. Did you mean: 'count'?
+
+tests/toporlogy/test_vibration.py:190: AttributeError
+___________________ test_hr8_fatigue_against_rainflow[band] ____________________
+
+name = 'band'
+
+    @pytest.mark.parametrize("name", ["one resonance", "two resonances", "band"])
+    def test_hr8_fatigue_against_rainflow(name: str) -> None:
+        """Damage of simulated Gaussian histories counted by rainflow, S-N exponent 4."""
+        def psd(f: Any) -> np.ndarray:
+            def peak(fn: float, z: float) -> np.ndarray:
+                r = np.asarray(f) / fn
+                return np.asarray(1.0 / ((1 - r * r) ** 2 + (2 * z * r) ** 2))
+            if name == "one resonance":
+                return peak(10.0, 0.02)
+            return peak(8.0, 0.03) + 0.15 * peak(30.0, 0.03) if name == "two resonances" else np.where(
+                (np.asarray(f) > 2) & (np.asarray(f) < 40), 1.0, 0.0)
+        C, k, T, fmax = 1e9, 4.0, 400.0, 60.0
+        grid = np.linspace(1e-3, fmax, 200001)
+        m = spectral_moments(grid, psd(grid))
+        counted = []
+        for seed in range(6):
+            c = rainflow(gaussian_history(psd, T, 1 / 1024, seed, fmax)[1])
+>           counted.append(float(np.sum(np.asarray(c.counts) * np.asarray(c.ranges) ** k)) / C / T)
+                                                   ^^^^^^^^
+E           AttributeError: 'RainflowCount' object has no attribute 'counts'. Did you mean: 'count'?
+
+tests/toporlogy/test_vibration.py:190: AttributeError
+______________________ test_hr11_yaml_units_and_refusals _______________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-30/test_hr11_yaml_units_and_refus0')
+
+    def test_hr11_yaml_units_and_refusals(tmp_path: Any) -> None:
+        rec = {}
+        for unit in ("m", "mm"):
+            c = {"units": {"length": unit, "force": "N"}, "material": {"catalog": "al_6061_t6"},
+                 "domain": {"type": "box", "shape": [20, 8], "h": "5 mm", "thickness": "3 mm"},
+                 "supports": [{"type": "fixed", "where": {"type": "plane", "axis": "x", "at": "min"}}],
+                 "load_cases": [{"loads": [{"type": "force", "where": {"type": "point", "at": ["max", "mid"]},
+                                            "force": ["0 N", "-10 N"]}]}],
+                 "objective": "compliance", "constraints": [{"response": "volume", "upper": 0.6}], "run": {"max_iter": 8},
+                 "post": [{"type": "random_vibration", "axis": "y", "psd": [[20, 0.026], [50, 0.16], [800, 0.16],
+                                                                           [2000, 0.026]],
+                           "allowable": "@al_6061_t6.Fty", "safety": 1.25}]}
+            st = build_setup(c)
+            res = st.study.run(max_iter=8)
+            rec[unit] = st.post[0][1](res, st.study, tmp_path)
+            assert json.loads((tmp_path / "random_vibration.json").read_text(encoding="utf-8"))["margin"] == rec[unit]["margin"]
+        a, b = rec["m"], rec["mm"]
+        ef = np.abs(np.array(a["frequencies_hz"]) / np.array(b["frequencies_hz"]) - 1).max()
+        es = abs(a["stress_peak"] / 1e6 / b["stress_peak"] - 1)
+        print(f"\nHR11 {b['summary']}; units: frequencies {ef:.1e}, stress {es:.1e}, g rms {a['peak_grms'] / b['peak_grms'] - 1:.1e}")
+        assert ef <= 1e-8 and es <= 1e-8 and abs(a["peak_grms"] / b["peak_grms"] - 1) <= 1e-8
+        fty = float(engineering_material("al_6061_t6").at("Fty")) / 1e6
+        assert abs((b["margin"] + 1) * 1.25 * 3.0 * b["stress_rms"] / fty - 1) <= 1e-9
+    
+        def error(objective: Any = "compliance", **kw: Any) -> str:
+            with pytest.raises(ConfigError) as e:
+                build_setup(_cfg(objective, **kw))
+            return str(e.value)
+        hc = {"type": "harmonic_compliance", "frequency": 1.0}
+        assert "aggregate" in error({**hc, "aggregate": "mean"})
+        assert "mass" in error({**hc, "mass": "none"})
+>       assert "material.rho" in error(hc, material={"E0": 1.0, "nu": 0.3})
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_vibration.py:298: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+objective = {'type': 'harmonic_compliance', 'frequency': 1.0}
+kw = {'material': {'E0': 1.0, 'nu': 0.3}}
+
+    def error(objective: Any = "compliance", **kw: Any) -> str:
+>       with pytest.raises(ConfigError) as e:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ConfigError
+
+tests/toporlogy/test_vibration.py:292: Failed
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+FAILED tests/toporlogy/test_vibration.py::test_hr8_fatigue_against_rainflow[one resonance]
+FAILED tests/toporlogy/test_vibration.py::test_hr8_fatigue_against_rainflow[two resonances]
+FAILED tests/toporlogy/test_vibration.py::test_hr8_fatigue_against_rainflow[band]
+FAILED tests/toporlogy/test_vibration.py::test_hr11_yaml_units_and_refusals
+4 failed, 20 passed in 2.02s
+exit code 1

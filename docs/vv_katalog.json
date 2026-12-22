@@ -3136,6 +3136,172 @@
      "enforced": ""
     }
    },
+   "harmonic_compliance": {
+    "elasticity": {
+     "status": "SUPPORTED",
+     "evidence": [
+      "tests/toporlogy/test_vibration.py::test_hr9_design_gradients",
+      "tests/toporlogy/test_vibration.py::test_hr1_bar_closed_form"
+     ],
+     "reason": "own complex solve per frequency",
+     "enforced": ""
+    },
+    "elasticity_gmg": {
+     "status": "UNSUPPORTED",
+     "evidence": [],
+     "reason": "needs physics elasticity",
+     "enforced": "component"
+    },
+    "modal": {
+     "status": "UNSUPPORTED",
+     "evidence": [],
+     "reason": "needs physics elasticity",
+     "enforced": "component"
+    },
+    "nonlinear_elasticity": {
+     "status": "UNSUPPORTED",
+     "evidence": [],
+     "reason": "needs physics elasticity",
+     "enforced": "component"
+    },
+    "tensor_elasticity": {
+     "status": "UNSUPPORTED",
+     "evidence": [],
+     "reason": "needs physics elasticity",
+     "enforced": "component"
+    },
+    "thermoelastic": {
+     "status": "UNSUPPORTED",
+     "evidence": [],
+     "reason": "needs physics elasticity",
+     "enforced": "component"
+    },
+    "transient_heat": {
+     "status": "UNSUPPORTED",
+     "evidence": [],
+     "reason": "needs physics elasticity",
+     "enforced": "component"
+    },
+    "dynamics_newmark": {
+     "status": "UNSUPPORTED",
+     "evidence": [],
+     "reason": "needs physics elasticity",
+     "enforced": "component"
+    },
+    "plate": {
+     "status": "UNSUPPORTED",
+     "evidence": [],
+     "reason": "needs physics elasticity",
+     "enforced": "component"
+    },
+    "heat_conduction": {
+     "status": "UNSUPPORTED",
+     "evidence": [],
+     "reason": "needs physics elasticity",
+     "enforced": "component"
+    },
+    "flow": {
+     "status": "UNSUPPORTED",
+     "evidence": [],
+     "reason": "needs physics elasticity",
+     "enforced": "component"
+    },
+    "conjugate_heat": {
+     "status": "UNSUPPORTED",
+     "evidence": [],
+     "reason": "needs physics elasticity",
+     "enforced": "component"
+    },
+    "thermomechanical": {
+     "status": "UNSUPPORTED",
+     "evidence": [],
+     "reason": "needs physics elasticity",
+     "enforced": "component"
+    }
+   },
+   "harmonic_displacement": {
+    "elasticity": {
+     "status": "SUPPORTED",
+     "evidence": [
+      "tests/toporlogy/test_vibration.py::test_hr9_design_gradients",
+      "tests/toporlogy/test_vibration.py::test_hr1_bar_closed_form"
+     ],
+     "reason": "own complex solve per frequency",
+     "enforced": ""
+    },
+    "elasticity_gmg": {
+     "status": "UNSUPPORTED",
+     "evidence": [],
+     "reason": "needs physics elasticity",
+     "enforced": "component"
+    },
+    "modal": {
+     "status": "UNSUPPORTED",
+     "evidence": [],
+     "reason": "needs physics elasticity",
+     "enforced": "component"
+    },
+    "nonlinear_elasticity": {
+     "status": "UNSUPPORTED",
+     "evidence": [],
+     "reason": "needs physics elasticity",
+     "enforced": "component"
+    },
+    "tensor_elasticity": {
+     "status": "UNSUPPORTED",
+     "evidence": [],
+     "reason": "needs physics elasticity",
+     "enforced": "component"
+    },
+    "thermoelastic": {
+     "status": "UNSUPPORTED",
+     "evidence": [],
+     "reason": "needs physics elasticity",
+     "enforced": "component"
+    },
+    "transient_heat": {
+     "status": "UNSUPPORTED",
+     "evidence": [],
+     "reason": "needs physics elasticity",
+     "enforced": "component"
+    },
+    "dynamics_newmark": {
+     "status": "UNSUPPORTED",
+     "evidence": [],
+     "reason": "needs physics elasticity",
+     "enforced": "component"
+    },
+    "plate": {
+     "status": "UNSUPPORTED",
+     "evidence": [],
+     "reason": "needs physics elasticity",
+     "enforced": "component"
+    },
+    "heat_conduction": {
+     "status": "UNSUPPORTED",
+     "evidence": [],
+     "reason": "needs physics elasticity",
+     "enforced": "component"
+    },
+    "flow": {
+     "status": "UNSUPPORTED",
+     "evidence": [],
+     "reason": "needs physics elasticity",
+     "enforced": "component"
+    },
+    "conjugate_heat": {
+     "status": "UNSUPPORTED",
+     "evidence": [],
+     "reason": "needs physics elasticity",
+     "enforced": "component"
+    },
+    "thermomechanical": {
+     "status": "UNSUPPORTED",
+     "evidence": [],
+     "reason": "needs physics elasticity",
+     "enforced": "component"
+    }
+   },
    "inertia": {
     "elasticity": {
      "status": "SUPPORTED",

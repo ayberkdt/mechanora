@@ -9,7 +9,7 @@ from typing import Any
 import numpy as np
 
 from toporlogy.configuration import units
-from toporlogy.configuration.helpers import _case_weights, _vector, checked_selector
+from toporlogy.configuration.helpers import _case_weights, _density, _vector, checked_selector
 from toporlogy.configuration.registry import BuildContext, ConfigError, register
 
 PROTECT = ("loads", "supports")
@@ -58,22 +58,32 @@ def _binary(study: Any, res: Any, volume: Any, threshold: float) -> tuple[np.nda
 
 def _mass_law(ctx: BuildContext, mass: str) -> Any:
     from toporlogy.optimization.dynamics import LinearMass, TwoRangeMass
-    rho = ctx.material.get("rho")
-    if rho is None:
-        raise ValueError("vibration needs the density material.rho")
     if mass not in ("linear", "two_range"):
         raise ValueError(f'mass: linear | two_range, got "{mass}"')
-    return (LinearMass if mass == "linear" else TwoRangeMass)(ctx.domain, rho0=float(rho))
+    return (LinearMass if mass == "linear" else TwoRangeMass)(ctx.domain, rho0=_density(ctx, "vibration"))
 
 
-def _harmonic_model(ctx: BuildContext, mass: str, loss_factor: float, alpha: float, beta: float) -> Any:
+def _load_mass(ctx: BuildContext, model: Any, added_mass: float, added_mass_at: Any) -> Any:
+    """Spread the carried (non-structural) mass over the selected nodes of a modal model."""
+    if added_mass:
+        if added_mass_at is None:
+            raise ValueError("added_mass needs added_mass_at (a selector)")
+        nodes = np.asarray(checked_selector(ctx, added_mass_at, "added_mass_at").select(ctx.domain), np.int64)
+        model.add_point_mass(nodes.tolist(), float(added_mass) / len(nodes))
+    return model
+
+
+def _harmonic_model(ctx: BuildContext, mass: str, loss_factor: float, alpha: float, beta: float,
+                    added_mass: float = 0.0, added_mass_at: Any = None) -> Any:
     from toporlogy.fem.elastic import Elasticity
     from toporlogy.fem.harmonic import Damping, HarmonicElasticity
     if type(ctx.physics) is not Elasticity:
         raise ValueError("harmonic response needs physics elasticity")
-    return HarmonicElasticity(ctx.domain, ctx.physics.fixed, nu=float(ctx.material["nu"]),
-                              damping=Damping(float(loss_factor), float(alpha), float(beta)),
-                              mass=_mass_law(ctx, mass), element=ctx.physics.element)
+    model = HarmonicElasticity(ctx.domain, ctx.physics.fixed, nu=float(ctx.material["nu"]),
+                               damping=Damping(float(loss_factor), float(alpha), float(beta)),
+                               mass=_mass_law(ctx, mass), element=ctx.physics.element)
+    _load_mass(ctx, model.modal, added_mass, added_mass_at)
+    return model
 
 
 def register_mechanical() -> None:
@@ -131,20 +141,22 @@ def register_mechanical() -> None:
         return step
 
     def harmonic_compliance(ctx: BuildContext, frequency: Any, loss_factor: float = 0.02, alpha: float = 0.0,
-                            beta: float = 0.0, mass: str = "two_range", aggregate: str = "sum",
-                            parameter: float | None = None, weights: list | None = None) -> Any:
+                            beta: float = 0.0, mass: str = "two_range", added_mass: float = 0.0,
+                            added_mass_at: Any = None, aggregate: str = "sum", parameter: float | None = None,
+                            weights: list | None = None) -> Any:
         """Dynamic compliance |F.u| under the load cases vibrating at frequency (Hz; one or a list): complex amplitudes,
         loss_factor (structural damping, 1/Q) and Rayleigh alpha, beta. aggregate over the frequencies: sum | max |
-        pnorm | ks | rms, with weights. Mass from material.rho with the law mass (two_range | linear). Physics
-        elasticity (optimization.harmonic)."""
+        pnorm | ks | rms, with weights. Mass from material.rho with the law mass (two_range | linear), plus the
+        carried added_mass (total) on the nodes of added_mass_at. Physics elasticity (optimization.harmonic)."""
         from toporlogy.optimization.harmonic import HarmonicResponse
-        return HarmonicResponse(_harmonic_model(ctx, mass, loss_factor, alpha, beta), np.atleast_1d(frequency),
-                                kind=aggregate, parameter=parameter, weights=weights,
+        model = _harmonic_model(ctx, mass, loss_factor, alpha, beta, added_mass, added_mass_at)
+        return HarmonicResponse(model, np.atleast_1d(frequency), kind=aggregate, parameter=parameter, weights=weights,
                                 case_weights=_case_weights(ctx, None))
 
     def harmonic_displacement(ctx: BuildContext, where: Any, direction: Any, frequency: Any, base: Any = None,
                               loss_factor: float = 0.02, alpha: float = 0.0, beta: float = 0.0,
-                              mass: str = "two_range", aggregate: str = "sum", parameter: float | None = None,
+                              mass: str = "two_range", added_mass: float = 0.0, added_mass_at: Any = None,
+                              aggregate: str = "sum", parameter: float | None = None,
                               weights: list | None = None) -> Any:
         """Amplitude of the mean displacement of the selected nodes along direction, at frequency (Hz; one or a list),
         under the vibrating load cases, or with base (axis or vector) under a unit acceleration of the supports
@@ -156,16 +168,19 @@ def register_mechanical() -> None:
         e = _vector(direction, d.dim)
         dofs = np.concatenate([d.dim * nodes + k for k in range(d.dim)])
         r = None if base is None else np.asarray(_vector(base, d.dim), float)
-        return HarmonicResponse(_harmonic_model(ctx, mass, loss_factor, alpha, beta), np.atleast_1d(frequency), dofs,
+        model = _harmonic_model(ctx, mass, loss_factor, alpha, beta, added_mass, added_mass_at)
+        return HarmonicResponse(model, np.atleast_1d(frequency), dofs,
                                 np.repeat(np.asarray(e, float) / nodes.size, nodes.size), r, aggregate, parameter,
                                 weights, None if r is not None else _case_weights(ctx, None), "harmonic_displacement")
 
     def random_vibration(ctx: BuildContext, axis: Any, psd: list, Q: float = 25.0, n_modes: int = 12,
-                         gravity: float | None = None, sigma: float = 3.0, allowable: float | None = None,
+                         added_mass: float = 0.0, added_mass_at: Any = None, gravity: float | None = None,
+                         sigma: float = 3.0, allowable: float | None = None,
                          safety: float = 1.0, sn_C: float | None = None, sn_k: float | None = None,
                          duration: float = 60.0, volume: Any = "constraint", threshold: float = 0.5) -> Any:
         """Does the finished 0/1 design survive a random-vibration test? Base spectrum psd = [[Hz, g²/Hz], ...] along
-        axis (or vector), Q = 1/(2 zeta), n_modes modes plus their static rest. Reports natural frequencies, effective
+        axis (or vector), Q = 1/(2 zeta), n_modes modes plus their static rest, carried added_mass (total) on the
+        nodes of added_mass_at. Reports natural frequencies, effective
         mass, RMS acceleration (g) and the sigma-times RMS von Mises stress; with allowable the margin allowable /
         (safety sigma s_rms) - 1 and passed; with sn_C, sn_k (N = C range^-k) Dirlik fatigue damage in duration
         seconds. Supports move together. Writes random_vibration.json (fem.random_response)."""
@@ -184,6 +199,7 @@ def register_mechanical() -> None:
             raise ValueError("Q > 0.5 is required (Q = 1 / (2 zeta))")
         r = np.asarray(_vector(axis, ctx.domain.dim), float)
         nu, E0, fixed = float(ctx.material["nu"]), float(ctx.material["E0"]), ctx.physics.fixed
+        _load_mass(ctx, Modal(ctx.domain, [int(i) for i in fixed], nu=nu), added_mass, added_mass_at)      # checks
 
         def step(res: Any, study: Any, folder: Any) -> dict[str, Any]:
             d = study.domain
@@ -191,7 +207,8 @@ def register_mechanical() -> None:
             xt, act = torch.as_tensor(np.asarray(x, float)), d.active_elements
             E, rho = (f(xt).detach().numpy().ravel()[act] for f in (study.interp, law))
             solid = np.flatnonzero(np.asarray(x).ravel()[act] > 0.5)
-            model = Modal(d, [int(i) for i in fixed], nu=nu, element=ctx.physics.element)
+            model = _load_mass(ctx, Modal(d, [int(i) for i in fixed], nu=nu, element=ctx.physics.element), added_mass,
+                               added_mass_at)
             out = random_response(model, E, rho, spectrum, r,
                                   zeta=0.5 / float(Q), n_modes=int(n_modes), gravity=g, E_solid=E0, elements=solid)
             nodes = np.unique(d.edof[act[solid]] // d.dim)
@@ -221,11 +238,13 @@ def register_mechanical() -> None:
             return rec
         return step
 
-    register("response", "harmonic_compliance", harmonic_compliance, types={"frequency": None})
+    register("response", "harmonic_compliance", harmonic_compliance, nested={"added_mass_at": "selector"},
+             types={"frequency": None}, units={"added_mass": "mass"})
     register("response", "harmonic_displacement", harmonic_displacement,
-             nested={"where": "selector"}, types={"direction": None, "base": None, "frequency": None})
-    register("post", "random_vibration", random_vibration, types={"axis": None, "volume": None},
-             units={"allowable": "force/length^2"})
+             nested={"where": "selector", "added_mass_at": "selector"},
+             types={"direction": None, "base": None, "frequency": None}, units={"added_mass": "mass"})
+    register("post", "random_vibration", random_vibration, nested={"added_mass_at": "selector"},
+             types={"axis": None, "volume": None}, units={"allowable": "force/length^2", "added_mass": "mass"})
     register("response", "fail_safe_compliance", fail_safe_compliance, types={"size": None, "stride": None,
                                                                              "protect": None})
     register("post", "damage_check", damage_check, types={"size": None, "stride": None, "protect": None,

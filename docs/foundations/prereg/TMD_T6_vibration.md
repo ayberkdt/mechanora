@@ -42,3 +42,42 @@ contact, a comparison with a vibration test.
 
 Run: `python -m pytest tests/toporlogy/test_vibration.py -q -s -p no:randomly -p no:cacheprovider`; log
 `docs/olcumler/tmd_t6_ilk_kosu.txt`.
+
+## Result (2026-12-22)
+
+**Run 1** (`docs/olcumler/tmd_t6_ilk_kosu.txt`, at `c8bcb75`): 20 passed, 4 failed. HR8 read fields the rainflow result
+does not have (test). HR11: a config without `material.rho` built, because the schema gives ρ = 1; that default belongs
+to a dimensionless model. With a `units` section it is now refused for every component that needs a density
+(`random_vibration`, the harmonic responses, and the existing `modal`, `dynamics_newmark`, `body_force`, `inertia`).
+
+**Run 2** (`tmd_t6_ikinci_kosu.txt`): HR8 failed with a constant factor of 3.7: `gaussian_history` had half the variance
+of its spectrum (2² in the damage). Corrected; the test now checks the variance too.
+
+**Run 3** (`tmd_t6_ucuncu_kosu.txt`): HR8 fails for one resonance: the narrow-band damage is 0.932 of the counted one
+against the demanded 0.95, with a standard error of 4.4 % of the count, which the threshold ignored. Strict xfail.
+**HR8b** (post hoc, `tmd_t6_dorduncu_kosu.txt`), twelve histories of 2000 s: narrow band 1.029, Dirlik 1.013 (± 0.013).
+HR8b also uses an exact identity: the ranges of a rainflow count add up to half the total variation, so their mean is
+√(2π) γ √m₀ for a Gaussian history; Dirlik's density gives 1.0000 of it for all three spectra. That confirms the
+formula, which was written from memory.
+
+| ID | Measured |
+|---|---|
+| HR1 | rates 2.00, 2.00, 1.98–2.00; finest 9.5e-7, 2.6e-3, 3.2e-3 |
+| HR2 | 1.7e-11; four modes 5.1e-4, with the static rest 1.5e-5 |
+| HR3 | 1.9e-15 |
+| HR4 | 2.1e-5, 7.8e-6, 1.5e-6; Miles' equation is low by 0.04 %, 1 %, 14 % in the mean square |
+| HR5 | 14.136 g rms |
+| HR6 | ≤ 0.96 standard errors |
+| HR7 | acceleration 3.7e-3, stress 4.0e-5 |
+| HR8 | Dirlik / counted 0.917, 0.910, 0.929; narrow band 0.932, 1.223, 1.155 |
+| HR9 | ≤ 2.4e-8 |
+| HR10 | 0.018 of the static optimum's amplitude |
+| HR11 | ≤ 7.5e-13 |
+| HR12 | frequency +0.29 %, effective mass 0.6151, root stress −0.49 % |
+
+After the preregistration the components got a carried mass (`added_mass`, `added_mass_at`); test HR11b.
+
+**Example** (`examples/research/vibration_bracket2d.yaml`): a 6061-T6 bracket with a 2 kg motor at 50 Hz; first
+frequency 206 Hz, 14.1 g rms in, 39.5 g rms at the liveliest point, 3 σ von Mises 83 MPa, margin +1.31 on yield with a
+factor of 1.25. Driven at 150 Hz, above the first resonance of the start design, the optimiser ends with a first
+frequency of 8.7 Hz: the known trap of this objective; the example says so.

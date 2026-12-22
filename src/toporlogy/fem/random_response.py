@@ -18,7 +18,7 @@ from typing import Any
 
 import numpy as np
 
-from toporlogy.core.random_vibration import PSD, resonance_grid, rms_von_mises, von_mises_matrix
+from toporlogy.core.random_vibration import PSD, resonance_grid, rms_von_mises, von_mises_form
 from toporlogy.fem.elastic import Elasticity
 from toporlogy.fem.elements import D_iso, D_plane_stress, b_centroid_h8, b_centroid_q4
 from toporlogy.fem.modal import Modal
@@ -93,5 +93,5 @@ def random_response(model: Modal, E_active: np.ndarray, rho_active: np.ndarray, 
     pool = np.arange(len(vm)) if elements is None else np.asarray(elements, int)
     hot = int(pool[np.argmax(vm[pool])])
     comp = s[hot] @ qu
-    G = np.real(np.einsum("af,ab,bf->f", comp.conj(), von_mises_matrix(len(comp)), comp)) * S
+    G = np.real(np.einsum("af,ab,bf->f", comp.conj(), von_mises_form(len(comp)), comp)) * S
     return RandomResponse(fn, gam ** 2 / total, a, vm, hot, f, np.maximum(G, 0.0))

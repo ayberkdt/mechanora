@@ -3944,6 +3944,273 @@
    }
   ]
  },
+ "examples/research/vibration_bracket2d.yaml": {
+  "chain": [
+   {
+    "angle": null,
+    "density": true,
+    "type": "embed"
+   },
+   {
+    "backend": "auto",
+    "periodic": false,
+    "rmin": 2.0,
+    "type": "density_filter"
+   },
+   {
+    "beta": 1.0,
+    "eta": 0.5,
+    "type": "heaviside_projection"
+   },
+   {
+    "type": "passive"
+   }
+  ],
+  "combinations": [],
+  "connectivity": null,
+  "constraints": [
+   {
+    "name": null,
+    "response": {
+     "type": "volume",
+     "weighted": false
+    },
+    "scale": null,
+    "upper": 0.5
+   }
+  ],
+  "domain": {
+   "h": 3.3333333333333335,
+   "keep": [
+    {
+     "hi": [
+      300,
+      70
+     ],
+     "lo": [
+      280,
+      30
+     ],
+     "op": "add",
+     "type": "box"
+    }
+   ],
+   "origin": null,
+   "shape": [
+    90,
+    30
+   ],
+   "thickness": 8.0,
+   "type": "box",
+   "void": null
+  },
+  "interpolation": {
+   "emin_ratio": 1e-06,
+   "penal": 3.0,
+   "type": "simp"
+  },
+  "load_cases": [
+   {
+    "loads": [
+     {
+      "force": [
+       20.0,
+       0.0
+      ],
+      "name": null,
+      "type": "force",
+      "where": {
+       "hi": [
+        300,
+        70
+       ],
+       "lo": [
+        280,
+        30
+       ],
+       "surface": false,
+       "tol": null,
+       "type": "in_box"
+      }
+     }
+    ],
+    "name": "case1",
+    "supports": null,
+    "weight": 1.0
+   },
+   {
+    "loads": [
+     {
+      "force": [
+       0.0,
+       20.0
+      ],
+      "name": null,
+      "type": "force",
+      "where": {
+       "hi": [
+        300,
+        70
+       ],
+       "lo": [
+        280,
+        30
+       ],
+       "surface": false,
+       "tol": null,
+       "type": "in_box"
+      }
+     }
+    ],
+    "name": "case2",
+    "supports": null,
+    "weight": 1.0
+   }
+  ],
+  "material": {
+   "E0": 68258.09720236679,
+   "nu": 0.33,
+   "orthotropic": null,
+   "phases": null,
+   "plane": "stress",
+   "rho": 2.7126306615999067e-09,
+   "strength": null
+  },
+  "name": "vibration_bracket2d",
+  "objective": {
+   "added_mass": 0.002,
+   "added_mass_at": {
+    "hi": [
+     300,
+     70
+    ],
+    "lo": [
+     280,
+     30
+    ],
+    "surface": false,
+    "tol": null,
+    "type": "in_box"
+   },
+   "aggregate": "sum",
+   "alpha": 0.0,
+   "beta": 0.0,
+   "frequency": 50,
+   "loss_factor": 0.02,
+   "mass": "two_range",
+   "parameter": null,
+   "type": "harmonic_compliance",
+   "weights": null
+  },
+  "optimizer": {
+   "albefa": 0.1,
+   "asydecr": 0.7,
+   "asyincr": 1.2,
+   "asyinit": 0.5,
+   "asymax": 10.0,
+   "asymin": 0.01,
+   "c": 1000.0,
+   "d": 1.0,
+   "move": 0.2,
+   "normalise": "first",
+   "raa0": 1e-05,
+   "type": "mma"
+  },
+  "output": {
+   "folder": "runs",
+   "snapshot_every": 0
+  },
+  "physics": {
+   "element": null,
+   "solver": {
+    "method": "auto",
+    "type": "direct"
+   },
+   "type": "elasticity"
+  },
+  "post": [
+   {
+    "Q": 25.0,
+    "added_mass": 0.002,
+    "added_mass_at": {
+     "hi": [
+      300,
+      70
+     ],
+     "lo": [
+      280,
+      30
+     ],
+     "surface": false,
+     "tol": null,
+     "type": "in_box"
+    },
+    "allowable": 241.31650526089265,
+    "axis": "y",
+    "duration": 60.0,
+    "gravity": null,
+    "n_modes": 12,
+    "psd": [
+     [
+      20,
+      0.026
+     ],
+     [
+      50,
+      0.16
+     ],
+     [
+      800,
+      0.16
+     ],
+     [
+      2000,
+      0.026
+     ]
+    ],
+    "safety": 1.25,
+    "sigma": 3.0,
+    "sn_C": null,
+    "sn_k": null,
+    "threshold": 0.5,
+    "type": "random_vibration",
+    "volume": "constraint"
+   },
+   {
+    "name": "result",
+    "type": "vtu"
+   }
+  ],
+  "robust": null,
+  "run": {
+   "checkpoint_every": 0,
+   "feasibility_tol": 0.001,
+   "max_iter": 120,
+   "move_beta_ref": null,
+   "seed": 0,
+   "start": null,
+   "tol": 0.01
+  },
+  "schedule": {
+   "beta0": 1.0,
+   "beta_max": 16.0,
+   "every": 20,
+   "tol": null,
+   "type": "beta_continuation"
+  },
+  "supports": [
+   {
+    "dofs": "all",
+    "name": null,
+    "type": "fixed",
+    "where": {
+     "at": "min",
+     "axis": "x",
+     "type": "plane"
+    }
+   }
+  ]
+ },
  "examples/split_connectivity2d.yaml": {
   "chain": [
    {

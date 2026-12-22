@@ -6,7 +6,7 @@ from typing import Any, cast
 
 import numpy as np
 
-from toporlogy.configuration.helpers import checked_selector, material_model
+from toporlogy.configuration.helpers import _density, checked_selector, material_model
 from toporlogy.configuration.registry import BuildContext, register
 
 
@@ -40,7 +40,7 @@ def register_physics() -> None:
         if cs.needs_extension:
             raise ValueError("modal physics supports zero displacements along x / y / z only (no oblique rollers, "
                              "pinned bores or springs)")
-        rho0 = float(ctx.material.get("rho", 1.0))
+        rho0 = _density(ctx, "modal")
         m: LinearMass | TwoRangeMass
         if mass == "linear":
             m = LinearMass(d, rho0=rho0, rhomin_ratio=rhomin_ratio)
@@ -279,7 +279,7 @@ def register_physics() -> None:
         nm = Newmark(d, cs.fixed, nu=float(ctx.material["nu"]), D=D, element=el,
                      rayleigh=(float(rayleigh_alpha), float(rayleigh_beta)))
         return NewmarkPhysics(nm, cast(float, dt), cast(int, n_steps), profile=profile, pulse_duration=pulse_duration,
-                              period=period, rho0=float(ctx.material.get("rho", 1.0)), rhomin_ratio=rhomin_ratio,
+                              period=period, rho0=_density(ctx, "dynamics_newmark"), rhomin_ratio=rhomin_ratio,
                               checkpoint_every=checkpoint_every)
 
     register("physics", "transient_heat", transient_heat, nested={"source": "selector"},

@@ -16,7 +16,7 @@ from toporlogy.core.fatigue import rainflow
 from toporlogy.core.material_data import engineering_material
 from toporlogy.core.random_vibration import (
     PSD, dirlik_damage_rate, dirlik_range_density, gaussian_history, miles_rms, narrow_band_damage_rate, rms_von_mises,
-    sdof_rms, spectral_moments, von_mises_matrix,
+    sdof_rms, spectral_moments, von_mises_form,
 )
 from toporlogy.fem.elements import D_plane_stress, b_centroid_q4
 from toporlogy.fem.harmonic import Damping, HarmonicElasticity, modal_response
@@ -162,7 +162,7 @@ def test_hr7_random_response_against_dense_integration() -> None:
     full = np.zeros((d.ndof, len(f)), complex)
     full[fr] = U
     s = 1.5 * np.einsum("ab,ebf->eaf", D_plane_stress(0.3) @ b_centroid_q4() / d.h, full[m.edof])
-    vm = np.sqrt(np.trapezoid(S * np.real(np.einsum("eaf,ab,ebf->ef", s.conj(), von_mises_matrix(3), s)), f, axis=1))
+    vm = np.sqrt(np.trapezoid(S * np.real(np.einsum("eaf,ab,ebf->ef", s.conj(), von_mises_form(3), s)), f, axis=1))
     ea, es = np.abs(out.acceleration_rms[fr] / acc - 1).max(), np.abs(out.von_mises_rms / vm - 1).max()
     mv = abs(math.sqrt(np.trapezoid(out.von_mises_psd, f)) / out.von_mises_rms[out.hottest] - 1)
     print(f"\nHR7 acceleration {ea:.1e}, von Mises {es:.1e}, spectrum of the hottest element {mv:.1e}; "
@@ -170,33 +170,67 @@ def test_hr7_random_response_against_dense_integration() -> None:
     assert ea <= 2e-2 and es <= 2e-2 and mv <= 1e-6 and out.effective_mass.sum() <= 1.0 + 1e-9
 
 
-@pytest.mark.parametrize("name", ["one resonance", "two resonances", "band"])
+def _stress_spectrum(name: str) -> Any:
+    def peak(f: Any, fn: float, z: float) -> np.ndarray:
+        r = np.asarray(f) / fn
+        return np.asarray(1.0 / ((1 - r * r) ** 2 + (2 * z * r) ** 2))
+    return {"one resonance": lambda f: peak(f, 10.0, 0.02),
+            "two resonances": lambda f: peak(f, 8.0, 0.03) + 0.15 * peak(f, 30.0, 0.03),
+            "band": lambda f: np.where((np.asarray(f) > 2) & (np.asarray(f) < 40), 1.0, 0.0)}[name]
+
+
+HR8_XFAIL = pytest.mark.xfail(strict=True, reason="pre-registered HR8 FAILED for one resonance (run 3): narrow band / "
+                              "counted = 0.932 against the demanded 0.95; the counted damage of six 400 s histories has a "
+                              "standard error of 4.4 %, which the threshold ignored. Post hoc HR8b with longer histories")
+
+
+@pytest.mark.parametrize("name", [pytest.param("one resonance", marks=HR8_XFAIL), "two resonances", "band"])
 def test_hr8_fatigue_against_rainflow(name: str) -> None:
     """Damage of simulated Gaussian histories counted by rainflow, S-N exponent 4."""
-    def psd(f: Any) -> np.ndarray:
-        def peak(fn: float, z: float) -> np.ndarray:
-            r = np.asarray(f) / fn
-            return np.asarray(1.0 / ((1 - r * r) ** 2 + (2 * z * r) ** 2))
-        if name == "one resonance":
-            return peak(10.0, 0.02)
-        return peak(8.0, 0.03) + 0.15 * peak(30.0, 0.03) if name == "two resonances" else np.where(
-            (np.asarray(f) > 2) & (np.asarray(f) < 40), 1.0, 0.0)
+    psd = _stress_spectrum(name)
     C, k, T, fmax = 1e9, 4.0, 400.0, 60.0
     grid = np.linspace(1e-3, fmax, 200001)
     m = spectral_moments(grid, psd(grid))
-    counted = []
+    counted, var = [], []
     for seed in range(6):
-        c = rainflow(gaussian_history(psd, T, 1 / 1024, seed, fmax)[1])
-        counted.append(float(np.sum(np.asarray(c.counts) * np.asarray(c.ranges) ** k)) / C / T)
+        x = gaussian_history(psd, T, 1 / 1024, seed, fmax)[1]
+        var.append(float(x.var()) / m[0])
+        c = rainflow(x)
+        counted.append(float(np.sum(c.count * c.range ** k)) / C / T)
     want, sem = float(np.mean(counted)), float(np.std(counted, ddof=1) / math.sqrt(6))
     dk, nb = dirlik_damage_rate(m, C, k), narrow_band_damage_rate(m, C, k)
     x = np.linspace(0, 40 * math.sqrt(m[0]), 200001)
     p = dirlik_range_density(x, m)
     mean = float(np.trapezoid(p * x ** k, x)) * math.sqrt(m[3] / m[2]) / C
+    assert abs(np.mean(var) - 1) <= 0.05                               # the histories have the variance of the spectrum
     print(f"\nHR8 {name}: Dirlik / counted {dk / want:.3f}, narrow band {nb / want:.3f} (±{sem / want:.3f}); density "
           f"integrates to {np.trapezoid(p, x):.6f}")
     assert abs(np.trapezoid(p, x) - 1) <= 1e-6 and abs(mean / dk - 1) <= 1e-6
     assert abs(dk / want - 1) <= 0.15 and nb >= 0.95 * want
+
+
+def test_hr8b_post_hoc_longer_histories_and_the_mean_range() -> None:
+    """Post hoc: one resonance with twelve 2000 s histories. And an exact identity: the counted ranges add up to half
+    the total variation, so the mean range is √(2π) γ √m₀ for any Gaussian history; Dirlik's constant 1.25 stands for
+    √(π/2) = 1.2533."""
+    psd, C, k, T, fmax = _stress_spectrum("one resonance"), 1e9, 4.0, 2000.0, 60.0
+    grid = np.linspace(1e-3, fmax, 200001)
+    m = spectral_moments(grid, psd(grid))
+    cnt = [rainflow(gaussian_history(psd, T, 1 / 1024, 100 + s, fmax)[1]) for s in range(12)]
+    counted = [float(np.sum(c.count * c.range ** k)) / C / T for c in cnt]
+    want, sem = float(np.mean(counted)), float(np.std(counted, ddof=1) / math.sqrt(12))
+    dk, nb = dirlik_damage_rate(m, C, k) / want, narrow_band_damage_rate(m, C, k) / want
+    print(f"\nHR8b one resonance: Dirlik / counted {dk:.3f}, narrow band {nb:.3f} (±{sem / want:.3f})")
+    assert abs(dk - 1) <= 0.1 and nb >= 1 - 3 * sem / want
+    for name in ("one resonance", "two resonances", "band"):
+        p = _stress_spectrum(name)
+        m = spectral_moments(grid, p(grid))
+        x = np.linspace(0, 40 * math.sqrt(m[0]), 200001)
+        exact = math.sqrt(2 * math.pi) * m[2] / math.sqrt(m[3])
+        c = rainflow(gaussian_history(p, 400.0, 1 / 1024, 5, fmax)[1])
+        got, seen = float(np.trapezoid(x * dirlik_range_density(x, m), x)), float((c.count @ c.range) / c.cycles)
+        print(f"HR8b mean range {name}: Dirlik {got / exact:.4f}, counted {seen / exact:.4f} of the exact value")
+        assert abs(got / exact - 1) <= 3e-3 and abs(seen / exact - 1) <= 0.05
 
 
 def _cfg(objective: Any, **kw: Any) -> dict[str, Any]:
@@ -295,9 +329,35 @@ def test_hr11_yaml_units_and_refusals(tmp_path: Any) -> None:
     hc = {"type": "harmonic_compliance", "frequency": 1.0}
     assert "aggregate" in error({**hc, "aggregate": "mean"})
     assert "mass" in error({**hc, "mass": "none"})
-    assert "material.rho" in error(hc, material={"E0": 1.0, "nu": 0.3})
+    assert "material.rho" in error(hc, material={"E0": 1.0, "nu": 0.3}, units={"length": "mm", "force": "N"})
     assert "units section" in error(post=[{"type": "random_vibration", "axis": "y", "psd": [[1, 1], [2, 1]]}])
     assert "increase" in error(post=[{"type": "random_vibration", "axis": "y", "psd": [[2, 1], [1, 1]], "gravity": 1.0}])
+
+
+def test_hr11b_post_hoc_carried_mass() -> None:
+    """Added after the preregistration: a carried mass at the tip. The random-vibration step finds the frequency of
+    physics modal with the same mass, and the moving-base gradient includes the inertia of the mass."""
+    at = {"type": "point", "at": ["max", "mid"]}
+    c = _cfg("compliance", post=[{"type": "random_vibration", "axis": "y", "psd": [[1e-3, 1], [1, 1]], "gravity": 1.0,
+                                  "added_mass": 40.0, "added_mass_at": at}])
+    st = build_setup(c)
+    res = st.study.run(max_iter=30)
+    out = st.post[0][1](res, st.study, None)
+    m = {**_cfg({"type": "maximize", "response": "frequency"}),
+         "physics": {"type": "modal", "added_mass": 40.0, "added_mass_at": at}}
+    m.pop("load_cases")
+    from toporlogy.optimization.benchmark import binarize
+    val = build_setup(m).study.evaluate_density(binarize(res.xphys, st.study.domain, 0.5)).values
+    ref = abs(next(v for k, v in val.items() if "frequency" in k))
+    print(f"\nHR11b first frequency {out['frequencies_hz'][0]:.6g} Hz, physics modal {ref:.6g} Hz")
+    assert abs(out["frequencies_hz"][0] / ref - 1) <= 1e-9 and out["effective_mass"][0] > 0.6
+    s = build_setup(_cfg({"type": "harmonic_displacement", "frequency": 0.003, "base": "y", "added_mass": 40.0,
+                          "added_mass_at": at, **TIP})).study
+    rng = np.random.default_rng(4)
+    x, v, h = rng.uniform(0.4, 0.8, s.n_var), rng.normal(size=s.n_var), 1e-3
+    f = [float(s.evaluate(x + t * v, False).f0) for t in (h, -h, 2 * h, -2 * h)]
+    fd = (8 * (f[0] - f[1]) - (f[2] - f[3])) / (12 * h)
+    assert abs(float(s.evaluate(x).df0 @ v) / fd - 1) <= 1e-6
 
 
 def test_hr12_cantilever_beam_against_beam_theory() -> None:

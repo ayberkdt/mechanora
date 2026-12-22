@@ -134,7 +134,7 @@ def cell_probe(response: str, physics: str) -> dict[str, Any]:
     c = mod(base, physics=ph, objective=spec)
     if response == "robust_compliance":
         c["chain"] = [{"type": "density_filter", "rmin": 1.5}, {"type": "heaviside_projection", "beta": 1.0}]
-    if response == "displacement" and base is B3:
+    if response in ("displacement", "harmonic_displacement") and base is B3:
         c["objective"]["where"]["at"] = ["max", "min", "min"]
     return c
 
