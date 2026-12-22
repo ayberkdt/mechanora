@@ -225,6 +225,10 @@ def _vertical(Ra: float, Pr: float) -> float:
     return (0.825 + 0.387 * Ra ** (1 / 6) / (1 + (0.492 / Pr) ** (9 / 16)) ** (8 / 27)) ** 2
 
 
+def _vertical_laminar(Ra: float, Pr: float) -> float:
+    return 0.68 + 0.670 * Ra ** 0.25 / (1 + (0.492 / Pr) ** (9 / 16)) ** (4 / 9)
+
+
 CORRELATIONS: dict[str, _Correlation] = {
     "flat_plate": _Correlation(_flat_plate, "Re", (0.0, 1e8), (0.6, 60.0), "plate length",
                                "average, laminar (Pohlhausen) up to Re 5e5, then turbulent 0.037 Re^0.8"),
@@ -239,7 +243,9 @@ CORRELATIONS: dict[str, _Correlation] = {
     "pipe_turbulent": _Correlation(_gnielinski, "Re", (3000.0, 5e6), (0.5, 2000.0), "hydraulic diameter",
                                    "fully developed, smooth (Gnielinski, Petukhov friction), empirical"),
     "vertical_plate": _Correlation(_vertical, "Ra", (0.1, 1e12), (0.01, 1e4), "height",
-                                   "average, natural convection (Churchill & Chu), empirical"),
+                                   "average, natural convection, laminar and turbulent (Churchill & Chu), empirical"),
+    "vertical_plate_laminar": _Correlation(_vertical_laminar, "Ra", (0.0, 1e9), (0.01, 1e4), "height",
+                                           "average, natural convection, laminar (Churchill & Chu), empirical"),
     "hot_plate_up": _Correlation(lambda Ra, Pr: 0.54 * Ra ** 0.25 if Ra <= 1e7 else 0.15 * Ra ** (1 / 3), "Ra",
                                  (1e4, 1e11), (0.6, 100.0), "area / perimeter",
                                  "average, natural convection, hot side up or cold side down, empirical"),

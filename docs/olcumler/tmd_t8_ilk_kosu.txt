@@ -1,0 +1,131 @@
+python -m pytest tests/toporlogy/test_heat_transfer.py -q -s -p no:randomly -p no:cacheprovider @ fcbdd7d
+F
+HT2 concentric 8.9e-16, inverse 0.0e+00 K, triangle 3.3e-16, network 1.8e-13 W
+.
+HT3 annular 1.5e-11; straight 0.88503 against 2-D conduction 0.88497 (6.9e-05)
+.
+HT4 Pr 0.7: 0.5896 against 0.5854 (+0.72%)
+.
+HT4 Pr 5.0: 1.1354 against 1.1534 (-1.56%)
+.
+HT4 Pr 40.0: 2.2708 against 2.3155 (-1.93%)
+.
+HT5 uniform temperature 3.65679, uniform flux 4.36364 (48/11 = 4.36364)
+.
+HT6 Pr 0.72: correlation over boundary-layer solution +0.5%, +1.5%, +18.5%
+.
+HT6 Pr 7.0: correlation over boundary-layer solution +0.7%, +3.4%, +23.2%
+FF
+HT8 best spacing 0.011604, formula 0.011603, constant 2.7155
+.
+HT9 fit over model -1.53% … +0.96%; example 3144 W/(m² K)
+.
+HT10 initial 0.0: λ 0.62006, front 0.82675, enthalpy method 0.82273 (-0.49%)
+.
+HT10 initial -30.0: λ 0.48880, front 0.65174, enthalpy method 0.64380 (-1.22%)
+..
+=================================== FAILURES ===================================
+____________________________ test_ht1_view_factors _____________________________
+
+    def test_ht1_view_factors() -> None:
+        a, b, c = 1.0, 2.0, 0.7
+        P = view_factor_polygons(rect([0, 0, 0], [a, 0, 0], [0, b, 0]), rect([0, 0, c], [0, b, 0], [a, 0, 0]))
+        e1 = abs(P - view_factor_parallel_rectangles(a, b, c))
+        L, W, H = 2.0, 1.0, 0.6
+        R = view_factor_polygons(rect([0, 0, 0], [L, 0, 0], [0, W, 0]), rect([0, 0, 0], [0, 0, H], [L, 0, 0]))
+        e2 = abs(R - view_factor_perpendicular_rectangles(L, W, H))
+        d = []
+        for n in (100, 200):
+            t = 2 * math.pi * np.arange(n) / n
+            ring = np.stack([np.cos(t), np.sin(t)], 1)
+            d.append(view_factor_polygons(np.c_[1.0 * ring, 0 * t], np.c_[1.5 * ring, 0 * t + 0.8][::-1], 8))
+        e3 = abs((4 * d[1] - d[0]) / 3 - view_factor_coaxial_disks(1.0, 1.5, 0.8))
+        # skew quadrilaterals against the double area integral
+        p1, p2 = rect([0, 0, 0], [1, 0, 0], [0.2, 0.9, 0]), rect([0.3, 1.0, 0.8], [0.4, 0.5, 0.9], [0.9, -0.2, 0.1])
+        g, w = np.polynomial.legendre.leggauss(24)
+        s, wt = 0.5 * (g + 1), 0.5 * w
+        S, T = (v.ravel() for v in np.meshgrid(s, s, indexing="ij"))
+        ww = np.outer(wt, wt).ravel()
+        X, Y = (q[0] + S[:, None] * (q[1] - q[0]) + T[:, None] * (q[3] - q[0]) for q in (p1, p2))
+        n1, n2 = np.cross(p1[1] - p1[0], p1[3] - p1[0]), np.cross(p2[1] - p2[0], p2[3] - p2[0])
+        r = Y[None] - X[:, None]
+        q2 = (r ** 2).sum(-1)
+        F = float(ww @ (((r @ n1) * -(r @ n2)) / (math.pi * q2 ** 2)) @ ww) / np.linalg.norm(n1)
+>       e4 = abs(view_factor_polygons(p1, p2) - F)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_heat_transfer.py:53: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+first = array([[0. , 0. , 0. ],
+       [1. , 0. , 0. ],
+       [1.2, 0.9, 0. ],
+       [0.2, 0.9, 0. ]])
+second = array([[0.3, 1. , 0.8],
+       [0.7, 1.5, 1.7],
+       [1.6, 1.3, 1.8],
+       [1.2, 0.8, 0.9]])
+order = 48
+
+    def view_factor_polygons(first: Any, second: Any, order: int = 48) -> float:
+        """View factor from one plane polygon to another, vertices (n, 3) counter-clockwise seen from the radiating side.
+    
+        A₁ F₁₂ = (1/2π) ∮∮ ln r dl₁·dl₂ (Stokes' theorem), the inner integral in closed form. The surfaces must see each
+        other completely: nothing in between, neither one cut by the plane of the other."""
+        P, Q = np.asarray(first, float), np.asarray(second, float)
+        if P.ndim != 2 or Q.ndim != 2 or P.shape[1] != 3 or Q.shape[1] != 3 or min(len(P), len(Q)) < 3:
+            raise ValueError("polygons: arrays (n >= 3, 3) of vertices")
+    
+        def area(V: np.ndarray) -> np.ndarray:
+            return np.asarray(0.5 * np.cross(V, np.roll(V, -1, axis=0)).sum(axis=0))
+        n1, n2 = area(P), area(Q)
+        tol = 1e-9 * max(float(np.ptp(P, axis=0).max()), float(np.ptp(Q, axis=0).max()))
+        for V, W, n, what in ((Q, P, n1, "second"), (P, Q, n2, "first")):
+            if np.min((V - W[0]) @ (n / np.linalg.norm(n))) < -tol:
+>               raise ValueError(f"the {what} polygon lies (partly) behind the other one: check the vertex order or cut it")
+E               ValueError: the first polygon lies (partly) behind the other one: check the vertex order or cut it
+
+src/toporlogy/core/heat_transfer.py:97: ValueError
+_________ test_ht6_vertical_plate_against_the_similarity_solution[7.0] _________
+
+Pr = 7.0
+
+    @pytest.mark.parametrize("Pr", [0.72, 7.0])
+    def test_ht6_vertical_plate_against_the_similarity_solution(Pr: float) -> None:
+        e = np.linspace(0, 12, 600)
+        s = solve_bvp(lambda x, y: np.array([y[1], y[2], -3 * y[0] * y[2] + 2 * y[1] ** 2 - y[3], y[4], -3 * Pr * y[0] * y[4]]),
+                      lambda a, b: np.array([a[0], a[1], b[1], a[3] - 1, b[3]]), e,
+                      np.array([0.5 * np.tanh(e), 0.3 * e * np.exp(-e), 0.5 * np.exp(-e), np.exp(-e), -np.exp(-e)]), tol=1e-7,
+                      max_nodes=100000)
+        assert s.success
+        out = []
+        for Ra in (1e5, 1e6, 1e8):
+            exact = 4 / 3 * -s.sol(0.0)[4] * (Ra / Pr / 4) ** 0.25
+            out.append(nusselt("vertical_plate", Ra, Pr) / exact - 1)
+        print(f"\nHT6 Pr {Pr}: correlation over boundary-layer solution {', '.join(f'{v:+.1%}' for v in out)}")
+>       assert max(abs(v) for v in out) <= 0.2
+E       assert np.float64(0.23200058683880465) <= 0.2
+E        +  where np.float64(0.23200058683880465) = max(<generator object test_ht6_vertical_plate_against_the_similarity_solution.<locals>.<genexpr> at 0x7f832f431ff0>)
+
+tests/toporlogy/test_heat_transfer.py:160: AssertionError
+_____________________ test_ht7_ranges_and_known_relations ______________________
+
+    def test_ht7_ranges_and_known_relations() -> None:
+        for Re in (1e4, 1e5, 1e6):
+>           assert abs(nusselt("pipe_turbulent", Re, 3.0) / (0.023 * Re ** 0.8 * 3.0 ** 0.4) - 1) <= 0.25     # Dittus-Boelter
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AssertionError: assert 0.2699444875414927 <= 0.25
+E            +  where 0.2699444875414927 = abs(((2859.9673501108878 / ((0.023 * (1000000.0 ** 0.8)) * (3.0 ** 0.4))) - 1))
+E            +    where 2859.9673501108878 = nusselt('pipe_turbulent', 1000000.0, 3.0)
+
+tests/toporlogy/test_heat_transfer.py:165: AssertionError
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+FAILED tests/toporlogy/test_heat_transfer.py::test_ht1_view_factors - ValueEr...
+FAILED tests/toporlogy/test_heat_transfer.py::test_ht6_vertical_plate_against_the_similarity_solution[7.0]
+FAILED tests/toporlogy/test_heat_transfer.py::test_ht7_ranges_and_known_relations
+3 failed, 12 passed in 2.92s
+exit code 1

@@ -3195,6 +3195,29 @@
   "mittag_leffler": "mittag_leffler(z,alpha,beta)",
   "prony_error_budget": "prony_error_budget(G_inf,G1,tau,alpha,n_branches,window,tau_span,n_fit,n_eval,n_omega)"
  },
+ "toporlogy.core.heat_transfer": {
+  "CORRELATIONS": "<dict>",
+  "Enclosure": {
+   "attrs": [
+    "exchange_areas",
+    "solve",
+    "stefan_boltzmann"
+   ],
+   "class": "Enclosure"
+  },
+  "annular_fin_efficiency": "annular_fin_efficiency(h,k,thickness,inner,outer)",
+  "contact_conductance": "contact_conductance(pressure,hardness,k1,k2,roughness,slope,gap_conductance)",
+  "fin_array_resistance": "fin_array_resistance(h,efficiency,fin_area,bare_area)",
+  "fin_efficiency": "fin_efficiency(h,k,thickness,length)",
+  "nusselt": "nusselt(name,group,prandtl)",
+  "optimal_plate_spacing": "optimal_plate_spacing(P)",
+  "parallel_plate_nusselt": "parallel_plate_nusselt(elenbaas)",
+  "stefan_front": "stefan_front(time,wall,melt,initial,latent,density,growing,parent)",
+  "view_factor_coaxial_disks": "view_factor_coaxial_disks(r1,r2,gap)",
+  "view_factor_parallel_rectangles": "view_factor_parallel_rectangles(a,b,gap)",
+  "view_factor_perpendicular_rectangles": "view_factor_perpendicular_rectangles(edge,width,height)",
+  "view_factor_polygons": "view_factor_polygons(first,second,order)"
+ },
  "toporlogy.core.hyperelastic": {
   "ARRUDA_BOYCE_COEFFICIENTS": "<tuple>",
   "ArrudaBoyce": {

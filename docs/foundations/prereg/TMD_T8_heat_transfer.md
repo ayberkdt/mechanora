@@ -36,3 +36,27 @@ fluids.
 
 Run: `python -m pytest tests/toporlogy/test_heat_transfer.py -q -s -p no:randomly -p no:cacheprovider`; log
 `docs/olcumler/tmd_t8_ilk_kosu.txt`.
+
+## Result (2026-12-22)
+
+**Run 1** (`docs/olcumler/tmd_t8_ilk_kosu.txt`, at `fcbdd7d`): 12 passed, 3 failed.
+
+- HT1: the skew quadrilateral of my test lay behind the other one; the function refused it, as it should.
+- **HT6 failed** for Pr 7 at Ra 1e8 (+23 % against 20 %): the correlation for the whole range blends in turbulence
+  early. Strict xfail. Added: `vertical_plate_laminar`, post hoc check HT6b within 5 % for Pr 0.72, 7, 100.
+- **HT7 failed** at Re 1e6 (Gnielinski 27 % above Dittus–Boelter against 25 %). Strict xfail; which of the two is closer
+  to data was not checked.
+
+**Run 2** (`tmd_t8_ikinci_kosu.txt`): 19 passed, 2 xfailed.
+
+| ID | Measured |
+|---|---|
+| HT1 | 1.7e-15, 6.7e-13, 1.4e-8; 6.1e-16 against the area integral; box rows 1.6e-12 |
+| HT2 | ≤ 8.9e-16 |
+| HT3 | 1.5e-11; straight fin 6.9e-5 against two-dimensional conduction |
+| HT4 | +0.7 %, −1.6 %, −1.9 % |
+| HT5 | 3.65679, 4.36364 |
+| HT6 | Pr 0.72: +0.5, +1.5, +18.5 %; Pr 7: +0.7, +3.4, +23.2 %; HT6b ≤ 3.9 % |
+| HT8 | constant 2.7155 |
+| HT9 | −1.5 % … +1.0 % |
+| HT10 | −0.5 %, −1.2 % |

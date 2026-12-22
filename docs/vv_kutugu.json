@@ -1476,6 +1476,26 @@
    "resolution": "post hoc test_hr8b_post_hoc_longer_histories_and_the_mean_range",
    "record": "docs/foundations/prereg/TMD_T6_vibration.md",
    "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_heat_transfer.py::test_ht6_vertical_plate_against_the_similarity_solution[7.0]",
+   "kind": "pre-registered check failed (method limit)",
+   "model_backend": "core.heat_transfer.nusselt vertical_plate (CPU)",
+   "reason": "bütün aralık için yazılmış bağıntı Pr 7, Ra 1e8 noktasında laminer çözümün %23 üstünde (eşik %20); türbülans dalını erken katıyor",
+   "risk": "low",
+   "resolution": "vertical_plate_laminar eklendi; post hoc test_ht6b_post_hoc_laminar_correlation",
+   "record": "docs/foundations/prereg/TMD_T8_heat_transfer.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_heat_transfer.py::test_ht7_turbulent_pipe_against_dittus_boelter[1000000.0]",
+   "kind": "pre-registered check failed (comparison limit)",
+   "model_backend": "core.heat_transfer.nusselt pipe_turbulent (CPU)",
+   "reason": "Gnielinski, Re 1e6 ve Pr 3 noktasında Dittus-Boelter değerinin %27 üstünde (eşik %25); hangisinin veriye yakın olduğu burada denetlenmedi",
+   "risk": "medium",
+   "resolution": "ölçüm verisiyle karşılaştırma gerekir",
+   "record": "docs/foundations/prereg/TMD_T8_heat_transfer.md",
+   "slow": false
   }
  ],
  "skips": [
