@@ -4,6 +4,10 @@ Branch `feat/thermal-materials-design`, 2026-12-22, on top of `d2527ea`. Every s
 references and thresholds committed before the first run), run logs are in `docs/olcumler/tmd_*`, failed checks are strict
 xfails in `docs/vv_kutugu.json`.
 
+Final runs (23 Dec 2026): main suite 4891 passed, no failure; the slow tests of the repository without the gmsh ones and
+two others, no failure left; the seven examples give the stored results. Details:
+[`prereg/TMD_P1_portability.md`](prereg/TMD_P1_portability.md).
+
 ## Slices
 
 | Slice | What it adds | Entry points | Strongest independent evidence | Failed preregistered checks |

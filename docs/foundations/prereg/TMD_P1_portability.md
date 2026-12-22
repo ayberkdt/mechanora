@@ -51,6 +51,20 @@ surfaces) and the FA, FL, CK and ST fingerprints. 18 of the 22 are identical. Fo
 `lbracket_bore3d`, `stress_lbracket2d`, `symmetric_am3d`) differ because void densities of −6e-17 are 0 now; their
 objectives agree to 1.4e-13. The arrays recorded on the reference machine hold no such negative number.
 
+## Final runs (23 Dec 2026)
+
+Main suite at `50b10df` (`docs/olcumler/tmd_son_hizli_paket.txt`): 4891 passed, 17 skipped, 115 strict xfails, 6 xpassed
+at rounding level, no failure.
+
+The slow tests and the stored baseline of the whole repository were run on this machine (8 GB, no gmsh) in parts, because
+this branch changed modules they depend on. The parts at `d1b78ee` are in `docs/olcumler/tmd_yavas_testler.txt` (79
+passed, 13 xfailed). An earlier part at `50b10df` (47 tests, `test_fem_mms_extended` to `test_published_values`) had no failure; one at
+`7b39300` (37 tests, `test_auxetic_cell` to `test_creep_constraint`) had one, IB2, which is described above and passes
+since.
+Not run: `test_co6_creep_design_beats_elastic_design_at_service_time` (cut off by a time limit),
+`test_deng_lbracket_published_value_is_after_the_first_mma_step` (needs more than 8 GB; it runs the transcription of a
+published code, not this library), and the gmsh tests.
+
 ## Oldest declared versions (22 Dec 2026)
 
 `pyproject.toml` declared numpy>=1.26, scipy>=1.11, torch>=2.2 for Python 3.11, but no run had used them. The fast suite
