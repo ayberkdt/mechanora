@@ -10,9 +10,9 @@ Kaynak: `tests/toporlogy/_vv_layers.py` (dosya → katman sınıflaması elle, d
 | AS assembly / BC / reactions | 35/419 | 1/23 | 7/77 | 3/75 | 40/459 | 7/98 | 6/121 | 2/59 | 8/129 | 1/19 | 1/20 | — |
 | AN analytical / MMS | 88/1113 | — | 1/11 | 12/187 | 83/932 | 12/177 | 43/535 | 9/144 | 22/291 | 3/36 | 4/59 | — |
 | IS independent solver / implementation | 55/639 | — | 1/14 | 8/141 | 48/613 | 11/185 | 19/230 | 5/92 | 17/236 | 3/42 | 3/47 | — |
-| OG optimization / KKT / gradient | 43/482 | — | 4/40 | 24/278 | 61/617 | 8/103 | 70/684 | 28/320 | 39/445 | 11/125 | 4/69 | — |
+| OG optimization / KKT / gradient | 43/483 | — | 4/40 | 24/279 | 61/618 | 8/104 | 70/685 | 28/320 | 39/445 | 11/125 | 4/69 | — |
 | E2E end-to-end geometry | 9/102 | 5/39 | — | 4/34 | 9/108 | — | 15/133 | 2/27 | 13/110 | 5/34 | 13/114 | — |
-| IC integration / compatibility | 31/312 | 2/34 | 4/30 | 17/189 | 32/318 | 2/9 | 33/321 | 12/140 | 51/494 | 23/197 | 4/35 | 1/11 |
+| IC integration / compatibility | 31/313 | 2/34 | 4/30 | 17/190 | 32/319 | 2/10 | 33/322 | 12/140 | 51/494 | 23/197 | 4/35 | 1/11 |
 | PF performance | — | — | 2/25 | 1/14 | 4/45 | 3/37 | 4/27 | 1/14 | 2/22 | 1/1 | — | — |
 
 Boş hücreler (açık risk adayı; her biri bir risk değildir, örn. `references` için çoğu katman anlamsız):

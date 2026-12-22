@@ -19,7 +19,7 @@ Linux result was reproduced here with NumPy 2.5.5, SciPy 1.18.1, torch 2.16.0 (3
 | **`solve_friction` cycled over ties**: a sticking pair exactly on the Coulomb bound and a slipping pair with zero slip are the same solution, and rounding chose between them | ZF03b, ZF04b (errors) | a cycle that only exchanges such ties is converged; the tied pairs are reported as sticking. A real defect: the solver refused a solved problem |
 | **Energy line search stalled below the rounding error of the energy** (Windows runner, relative residual 5e-9) | N3 step log, residual merit | when the expected decrease ½Rᵀdx is below 1e3 ε \|Π\|, the residual merit decides |
 | **The surrogate's hyperparameters depended on the row order** of the data through rounding | H9a | the likelihood is evaluated in one sorted order |
-| **The tanh projection could return −6e-17**: the scalar and the vector tanh differ in the last bit, and a negative density to the power 3.5 is NaN ("E must be finite", 100 s into the run) | IB2 / IB3 (weekly slow job); every projection with a non-integer SIMP exponent | values clipped to [0, 1], gradient unchanged (`design.chain`, `optimization.robust`, `cell_topology`) |
+| **The tanh projection could return −6e-17**: the scalar and the vector tanh differ in the last bit, and a negative density to the power 3.5 is NaN ("E must be finite", 100 s into the run) | IB2 / IB3 (weekly slow job); every projection with a non-integer SIMP exponent | negative rounding errors set to 0, everything else unchanged (`design.chain.no_negative_rounding`, `optimization.robust`, `cell_topology`) |
 | **Sensitivity lost exactly at a density bound with a newer torch**: the derivative of `torch.clamp` at its bound is 1 in torch 2.5.1 and 0 in torch 2.16, and densities sit exactly at 0 or 1 often (Hashin–Shtrikman interpolation at both ends, two-range SIMP, stress relaxation with q = 1) | Z4 | `design.chain.unit_interval` / `nonnegative` instead of `clamp` on a density; `test_sensitivity_exactly_at_a_density_bound` compares with one-sided differences |
 | Two anchors hold a whole design after five MMA steps: 6.7e-9 apart here | CC4, KS1 | tolerance 1e-6 outside the reference environment, as for the study anchors |
 | `scipy.linalg.expm` of a skew matrix is orthogonal only to 7e-14 with SciPy 1.18.1; the elastic strain of 5e-4 amplifies it | F04, F08, P06 | the tests build rotations with Rodrigues' formula; thresholds unchanged |
@@ -29,6 +29,21 @@ Linux result was reproduced here with NumPy 2.5.5, SciPy 1.18.1, torch 2.16.0 (3
 
 The Windows-only line-search failure could not be reproduced on this machine; its fix is argued from the log
 (`residuals = [1.0, 4.1, 0.011, ..., 5e-09]`, line search without an acceptable step) and stays to be confirmed by CI.
+
+## Old and new code bit for bit (22 Dec 2026)
+
+**A regression of this branch, found late.** The first form of the projection fix cut every density to [0, 1]. The smooth
+minimum of the overhang filter gives densities up to 1.0037, and cutting them moved the example `symmetric_am3d` by
+2.1e-3. The stored baseline catches this, but it carries the marker `baseline` and is not in the suite `-m "not slow"`
+that was run after every slice. Since the fix only negative rounding errors are changed, and `unit_interval` /
+`nonnegative` have the value and the derivative of torch 2.5.1's `clamp` (derivative 0 outside the bounds).
+
+The code of `d2527ea` and of this branch were then compared bit for bit in one environment with the library versions of
+the reference machine (Python 3.12.3, NumPy 2.2.6, SciPy 1.14.1, torch 2.5.1, on Linux): the seven examples and the eleven
+research examples that existed before (ten iterations each: status, objective, constraints, design, density, exported
+surfaces) and the FA, FL, CK and ST fingerprints. 18 of the 22 are identical. Four (`split_connectivity2d`,
+`lbracket_bore3d`, `stress_lbracket2d`, `symmetric_am3d`) differ because void densities of −6e-17 are 0 now; their
+objectives agree to 1.4e-13. The arrays recorded on the reference machine hold no such negative number.
 
 ## Oldest declared versions (22 Dec 2026)
 

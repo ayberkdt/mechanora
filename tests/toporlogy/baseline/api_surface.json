@@ -3765,6 +3765,7 @@
    ],
    "class": "Passive"
   },
+  "no_negative_rounding": "no_negative_rounding(x)",
   "nonnegative": "nonnegative(x)",
   "standard_chain": "standard_chain(domain,rmin,projection,beta,eta)",
   "unit_interval": "unit_interval(x)"
