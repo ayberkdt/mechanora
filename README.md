@@ -46,22 +46,23 @@ the runs by [`docs/assets/make_gallery.py`](docs/assets/make_gallery.py).
 | <img src="docs/assets/gallery_double_pipe.png" width="270" alt="Two channels that merge into one and split again, coloured by speed."> | <img src="docs/assets/gallery_cold_plate.png" width="270" alt="Temperature of a cooled plate with the outline of its channels."> | <img src="docs/assets/gallery_michell.png" width="270" alt="An optimised cantilever in grey with the best truss for the same load drawn over it."> |
 | **Flow.** Two channels merge, because one wide channel costs less power. Six published designs are reproduced to every printed digit. `double_pipe2d` | **Flow and heat.** Where to leave metal in a water-cooled plate, with a bounded pressure drop. `cold_plate2d` | **How good is it?** The optimum against the best truss for the same load, a linear program with a proof: 1.17 times its compliance. `michell_cantilever2d` |
 
-**From requirements to a checked part.** One config can state the requirement, the material and the checks:
+**From requirements to a checked part.** One config can state the requirement, the material and the checks (each line
+is built by [`test_readme_workflow.py`](tests/toporlogy/test_readme_workflow.py)):
 
 | Question | Say it in YAML |
 |:---|:---|
 | Which material? | `toporlogy materials --rank light_stiff_beam`, then `material: {catalog: al_6061_t6}` |
 | Strong enough, with a factor? | `{type: stress, sigma_lim: "@al_6061_t6.Fty / 1.4"}` |
 | Too hot? | `physics: thermomechanical`, `{type: peak_temperature, T_max: "85 degC"}` |
-| What if a member fails? | `objective: {type: fail_safe_compliance, size: 6}`; for any design `post: damage_check` |
+| What if a member fails? | `objective: {type: fail_safe_compliance, size: 6}`; for any design `post: [{type: damage_check, size: 6}]` |
 | What does the motor do to it? | `{type: harmonic_compliance, frequency: 50, added_mass: "2 kg", …}` |
-| Does it survive the launch? | `post: {type: random_vibration, axis: y, psd: [[20, 0.026], …], allowable: "@al_6061_t6.Fty"}` |
-| Do the bolts hold? | `post: {type: bolt_check, thread: M6, torque: "8 N*m", …}` |
-| Could a better design exist? | `post: michell_reference` |
+| Does it survive the launch? | `post: [{type: random_vibration, axis: y, psd: [[20, 0.026], …], allowable: "@al_6061_t6.Fty"}]` |
+| Do the bolts hold? | `post: [{type: bolt_check, thread: M6, torque: "8 N*m", …}]` |
+| Could a better design exist? | `post: [michell_reference]` |
 | What do I hand over? | `toporlogy report RUN`: one HTML page with the design, the checks and the tests behind them |
 
-Derivatives come from PyTorch autograd, plus one hand-written adjoint for the linear solve. A new objective or
-constraint is therefore a forward computation and a finite-difference test, nothing more.
+Derivatives come from PyTorch autograd; only the state solves (elastic, thermal, flow, harmonic) have hand-written
+adjoints. A new objective or constraint is therefore a forward computation and a finite-difference test, nothing more.
 [`docs/deriving_methods.md`](docs/deriving_methods.md) works through four derivations, each executed by a test.
 
 Every number in this file names the test or record behind it. Tests registered before their first run are marked
@@ -321,15 +322,15 @@ module, class and config component has one name: there are no alias modules and 
 
 | Stage | Module | Provides |
 |:---|:---|:---|
-| Tensors and materials | `core` (`tensor`, `linear_elastic`, `anisotropy`, `material`, `material_field`, `constitutive`, `laminate`, `mass_properties`, `vtu`) | tensor algebra, linear elastic family, directional analysis, failure strengths, phase material fields, the constitutive protocol (SVK, neo-Hooke, J2 plasticity), lamination theory, mass properties, VTU I/O |
+| Tensors and materials | `core` (`tensor`, `linear_elastic`, `anisotropy`, `material`, `material_field`, `constitutive`, `laminate`, `mass_properties`, `vtu`; `material_data`, `material_selection`, `johnson_cook`, `crystal`, `lattice`, `heat_transfer`, `bolted_joint`, `random_vibration`) | tensor algebra, linear elastic family, directional analysis, failure strengths, phase material fields, the constitutive protocol (SVK, neo-Hooke, J2 plasticity), lamination theory, mass properties, VTU I/O; sourced material records and Ashby indices, high-rate strength, texture, lattice laws; relations for thermal boundary conditions, bolts and vibration that need no mesh |
 | Geometry | `geometry` | CSG primitives, STL voxelisation with partial volumes, bore detection |
 | Boundary conditions | `boundary` | 18 geometric selectors; 5 support types (fixed, roller, symmetry, pinned bore, springs); nodal and 9 distributed load types incl. bearing and remote loads; load cases and combinations; resultant and rigid-body checks |
 | Design chain | `design` (`chain`, `pde_filter`, `interp`, `phases`, `manufacturing`) | cone density filter, Helmholtz (PDE) filter, tanh projection, keep/void regions; SIMP, RAMP, Hashin–Shtrikman and multi-phase interpolation; AM overhang filter, symmetry, extrusion and pattern tying, casting/milling pull direction |
-| Physics | `fem`, `solvers` | Q4, Q4IM, H8 and H8IM elasticity with any material D (per element if needed) or element tensors (`tensor_elastic`); geometrically non-linear elasticity; heat conduction, steady and transient (`transient_heat`); thermoelasticity (`thermoelastic`, also as Study physics `physics: {type: thermoelastic, alpha, delta_T}` with compliance F_totᵀ U); Newmark dynamics (`dynamics_newmark`); modal analysis; linear buckling; periodic homogenisation (`homogenization`); Mindlin–Reissner plate bending (`plate`, Q4 with reduced shear); the general-mesh package `fem.mesh`; direct (SuperLU, supernodal Cholesky), multigrid, Newton and arc-length solvers (`solvers.newton`, `solvers.continuation`) |
-| Responses | `optimization` | compliance, end compliance, volume, phase volume, mass, cost; robust minimum solid/void size; maximum thickness; one-body constraints; eigenfrequencies; von Mises stress and failure indices; buckling load factor; displacement; sums and ratios of responses |
+| Physics | `fem`, `solvers` | Q4, Q4IM, H8 and H8IM elasticity with any material D (per element if needed) or element tensors (`tensor_elastic`); geometrically non-linear elasticity; heat conduction, steady and transient (`transient_heat`); thermoelasticity (`thermoelastic`, also as Study physics `physics: {type: thermoelastic, alpha, delta_T}` with compliance F_totᵀ U); Newmark dynamics (`dynamics_newmark`); modal analysis; linear buckling; periodic homogenisation (`homogenization`, large voxel cells `homogenization_fft`); steady heat with convection and radiation (`steady_heat`); laminar flow and conjugate heat (`flow`); `thermomechanical`; harmonic and random vibration (`harmonic`, `random_response`); Mindlin–Reissner plate bending (`plate`, Q4 with reduced shear); the general-mesh package `fem.mesh`; direct (SuperLU, supernodal Cholesky), multigrid, Newton and arc-length solvers (`solvers.newton`, `solvers.continuation`) |
+| Responses | `optimization` | compliance, end compliance, volume, phase volume, mass, cost; robust minimum solid/void size; maximum thickness; one-body constraints; eigenfrequencies; von Mises stress and failure indices; buckling load factor; displacement; temperature, dissipated flow power and pressure drop; compliance after a loss (`fail_safe`); vibration amplitude (`harmonic`); sums and ratios of responses; least-volume trusses (`truss_layout`) |
 | Method toolkit | `optimization` (`aggregates`, `local`, `benchmark`, `diagnostics`, `stress_recovery`, `stress_singularity`, `implicit`, `mode_tracking`, `uq`, `pareto`, `identification`, `rom`, `laminate_failure`) | six smooth aggregates with proven bounds; any local criterion as one aggregated constraint or as an augmented Lagrangian; evaluation of the thresholded design; optimizer-independent first-order optimality; stress output types; peak-stress convergence diagnosis; implicit differentiation of a residual; mode tracking by MAC; sampling and uncertainty propagation; Pareto scalarisations; parameter identification; POD reduced models; first-ply failure |
 | Preliminary design | `optimization` (`design_space`, `surrogate`, `acquisition`, `history_matching`, `exploration`), `execution.exploration_runs` | Gaussian-process (Kriging) surrogate with REML hyperparameters and closed-form leave-one-out; recursive two-fidelity co-Kriging; log expected improvement, probability of feasibility, 2-D expected hypervolume improvement; history-matching waves that rule out the space that cannot meet the requirements; diverse candidates verified by real runs; a run cache keyed by the resolved config and the source code |
-| Optimisation | `optimizers`, `optimization.study` | OC and SiMPL (volume-like constraints, one or several), MMA and GCMMA (any number of constraints), β continuation, multiplier updates, move-limit control; run folders with git revision |
+| Optimisation | `optimizers`, `optimization.study` | OC and SiMPL (volume-like constraints, one or several), MMA and GCMMA (any number of constraints), continuation of β and of the interpolation exponent, multiplier updates, move-limit control; run folders with git revision |
 | Configuration | `configuration` (`registry`, `catalog`, `units`) | YAML components; schema version and unit-checked values; versioned catalogs of elements, physics, solvers, benchmarks and materials; a compatibility matrix checked at build time |
 | Post-processing | `post` | density → signed distance → topology-preserving opening/closing → exact functional faces → smooth surface (optionally clipped to the exact CAD envelope) → manufacturing checks → T10 re-analysis with a mesh-convergence verdict → STL/PLY/OBJ, faceted STEP; symmetry report |
 

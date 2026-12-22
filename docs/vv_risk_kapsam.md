@@ -11,8 +11,8 @@ Kaynak: `tests/toporlogy/_vv_layers.py` (dosya → katman sınıflaması elle, d
 | AN analytical / MMS | 88/1111 | — | 1/11 | 12/185 | 83/930 | 12/177 | 43/535 | 9/144 | 22/289 | 3/36 | 4/57 | — |
 | IS independent solver / implementation | 55/637 | — | 1/14 | 8/139 | 48/611 | 11/185 | 19/230 | 5/92 | 17/234 | 3/42 | 3/45 | — |
 | OG optimization / KKT / gradient | 43/480 | — | 4/40 | 24/276 | 61/615 | 8/103 | 70/684 | 28/320 | 39/443 | 11/125 | 4/67 | — |
-| E2E end-to-end geometry | 8/94 | 5/39 | — | 4/32 | 9/106 | — | 15/133 | 2/27 | 12/101 | 4/27 | 13/112 | — |
-| IC integration / compatibility | 30/304 | 2/34 | 4/30 | 17/187 | 32/316 | 2/9 | 33/321 | 12/140 | 50/485 | 22/190 | 4/33 | 1/11 |
+| E2E end-to-end geometry | 9/100 | 5/39 | — | 4/32 | 9/106 | — | 15/133 | 2/27 | 13/107 | 5/33 | 13/112 | — |
+| IC integration / compatibility | 31/310 | 2/34 | 4/30 | 17/187 | 32/316 | 2/9 | 33/321 | 12/140 | 51/491 | 23/196 | 4/33 | 1/11 |
 | PF performance | — | — | 2/25 | 1/14 | 4/45 | 3/37 | 4/27 | 1/14 | 2/22 | 1/1 | — | — |
 
 Boş hücreler (açık risk adayı; her biri bir risk değildir, örn. `references` için çoğu katman anlamsız):
@@ -212,6 +212,7 @@ Katman sınıflaması (dosya → katmanlar):
 - `test_properties.py`: U, MP, AN
 - `test_published_values.py`: IS, AN
 - `test_readme_limitations.py`: IC
+- `test_readme_workflow.py`: IC, E2E
 - `test_real_density.py`: U, OG
 - `test_registry_features.py`: IC
 - `test_regression.py`: IS, OG
