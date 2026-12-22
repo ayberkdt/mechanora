@@ -57,5 +57,5 @@ price (1.2 to 1.6) held.
 **Example** (`examples/research/fail_safe2d.yaml`, 60 × 30, 6 × 6 patches, 49 damage cases, 66 s): the loss of the
 worst patch multiplies the compliance by 2.06; for the nominal design of the same volume by 40.7. The intact compliance
 of the fail-safe 0/1 design is 13.5 % higher. The run ends at its 120 iterations ("not converged"). With move limits
-that shrink as the projection sharpens (`run.move_beta_ref: 2`, in the example since) it converges after 139: factor
-2.05, intact compliance 12.8 % higher.
+that shrink as the projection sharpens (`run.move_beta_ref: 2`, in the example since) it converges after 155: factor
+2.06, intact compliance 13.0 % higher.
