@@ -40,5 +40,15 @@ def register_schedules() -> None:
                                                             float(ctx.run.get("tol", 0.01)))
         return MultiplierUpdate(ctx.objective, every, tol, min_updates, inner, reset_optimizer)
 
+    def interpolation_continuation(ctx: BuildContext, values: list[float], every: int = 50,
+                                   tol: float | None = None) -> Any:
+        """The exponent of the interpolation (penal of simp, q of ramp) takes the values one after the other: the next
+        every `every` iterations or when change <= tol (null = run.tol). It replaces the exponent under interpolation.
+        For channel flow (physics flow, ramp) start with a large q, e.g. [197, 98.5, 19.7, 9.85]."""
+        from toporlogy.optimizers.schedule import InterpolationContinuation
+        return InterpolationContinuation(ctx.interp, values, every,
+                                         float(ctx.run.get("tol", 0.01)) if tol is None else tol)
+
     register("schedule", "robust_continuation", robust_continuation)
+    register("schedule", "interpolation_continuation", interpolation_continuation)
     register("schedule", "multiplier_update", multiplier_update)
