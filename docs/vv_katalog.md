@@ -97,7 +97,7 @@ Deney verisiyle doğrulama (validation) yok: her satır code/solution verificati
 
 ## 4. Malzeme veri kataloğu
 
-Yalnız sentetik kayıt var; kaynağı, sayfası ve lisansı bu çalışmada okunmamış gerçek malzeme değeri girilmez. YAML: `material: {catalog: <kimlik>}` (SI kayıt `units` bölümü ister ve ona çevrilir; `docs/olcumler/malzeme_katalog_onkayit.md`).
+Kaynağı, sayfası ve lisansı bu çalışmada okunmamış gerçek malzeme değeri girilmez. Gerçek kayıtlar `toporlogy.core.material_data` içindeki malzemelerin oda sıcaklığı elastik sabitleridir (dayanım ve sıcaklık yasaları: `python -m toporlogy materials`); öbürleri sentetiktir. YAML: `material: {catalog: <kimlik>}` (SI kayıt `units` bölümü ister ve ona çevrilir; `docs/olcumler/malzeme_katalog_onkayit.md`, `docs/foundations/prereg/TMD_T2_material_data.md`).
 
 | Kimlik | Tür | Aile | Değerler | Birim | Kaynak | Lisans | Not |
 |:---|:---|:---|:---|:---|:---|:---|:---|
@@ -106,6 +106,9 @@ Yalnız sentetik kayıt var; kaynağı, sayfası ve lisansı bu çalışmada oku
 | synthetic_orthotropic_ply | synthetic | orthotropic | E1 = 40, E2 = 9, E3 = 9, G12 = 4, G13 = 4, G23 = 3.2, nu12 = 0.28, nu13 = 0.28, nu23 = 0.4, rho = 1 | dimensionless | the README physics example (round numbers) | — | not a real material: ratios of the order of a fibre ply |
 | synthetic_orthotropic_high_nu23 | synthetic | orthotropic | E1 = 10, E2 = 1, E3 = 1, G12 = 0.5, G13 = 0.5, G23 = 0.3, nu12 = 0.05, nu13 = 0.05, nu23 = 0.65, rho = 1 | dimensionless | chosen for tests (docs/olcumler/malzeme_katalog_onkayit.md C4) | — | not a real material: positive definite with nu23 > 1/2 (anisotropic bounds differ from isotropic) |
 | synthetic_si_isotropic | synthetic | isotropic | E0 = 2e+11, nu = 0.3, rho = 8000 | SI | chosen for tests (docs/olcumler/malzeme_katalog_onkayit.md C6) | — | not a real material: round numbers of the order of a steel, in Pa and kg/m^3 |
+| al_6061_t6 | typical | isotropic | E0 = 6.82581e+10, nu = 0.33, rho = 2712.63 | SI | MIL-HDBK-5J, Metallic Materials and Elements for Aerospace Vehicle Structures, 31 January 2003 (superseded by MMPDS) (Table 3.6.2.0(b1), p. 3-264) | US government work, approved for public release | strengths, temperature laws and their sources: python -m toporlogy materials al_6061_t6 |
+| ti_6al_4v_annealed | typical | isotropic | E0 = 1.10316e+11, nu = 0.31, rho = 4428.78 | SI | MIL-HDBK-5J, Metallic Materials and Elements for Aerospace Vehicle Structures, 31 January 2003 (superseded by MMPDS) (Table 5.4.1.0(b), PDF p. 945) | US government work, approved for public release | strengths, temperature laws and their sources: python -m toporlogy materials ti_6al_4v_annealed |
+| ti_6al_4v_annealed_sheet | typical | isotropic | E0 = 1.10316e+11, nu = 0.31, rho = 4428.78 | SI | MIL-HDBK-5J, Metallic Materials and Elements for Aerospace Vehicle Structures, 31 January 2003 (superseded by MMPDS) (Table 5.4.1.0(b), PDF p. 945) | US government work, approved for public release | strengths, temperature laws and their sources: python -m toporlogy materials ti_6al_4v_annealed_sheet |
 
 ## 5. Uyumluluk: fizik × yanıt
 

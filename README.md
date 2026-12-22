@@ -174,10 +174,15 @@ wrong dimension (a mass for a force, a force for a modulus) is refused with both
 ([`birimler_onkayit.md`](docs/olcumler/birimler_onkayit.md)). Duplicate YAML/JSON keys, non-finite loads and a
 volume bound outside (0, 1] are refused.
 
-**Material records.** `material: {catalog: <id>}` takes the values of a record of the material data catalog
-([`docs/vv_katalog.md`](docs/vv_katalog.md) §4). The records carry source, page, licence, condition and uncertainty
-fields and are checked for admissibility; the catalog holds synthetic records only, since no real material value
-is entered without a read source and licence.
+**Materials.** `material: {catalog: al_6061_t6}` takes the elastic constants of a record, and any parameter with a
+physical unit can name a property: `sigma_lim: "@al_6061_t6.Fty / 1.4"`, `conductivity: "@al_6061_t6.k(250 K)"`.
+`python -m toporlogy materials` lists the records with their sources, and
+`python -m toporlogy materials --rank light_stiff_beam` ranks them by an Ashby index. The numbers come from NIST
+(conductivity, specific heat, modulus and contraction against temperature) and MIL-HDBK-5J (A- and B-basis strengths);
+every number carries its table and licence, and a property that the sources read do not give stays missing. The
+handbook is superseded by MMPDS: do not use these values for airworthiness substantiation
+([`TMD_T2_material_data.md`](docs/foundations/prereg/TMD_T2_material_data.md)). Records named `synthetic_*` are
+invented numbers for tests.
 
 **Outputs.** `post: [{type: vtu}]` writes the fields of the design (density, modulus, displacements, solid von
 Mises stress) as `result.vtu`, an exact ASCII roundtrip that vtk reads; `post: [{type: homogenize}]` writes the
@@ -688,7 +693,8 @@ Three categories are kept apart, as in 08 of the research plan:
     shell.
   - The Tsai–Wu interaction f12 = −0.5 is a common choice, not a measured value.
   - The multigrid solver takes one D only.
-  - The material data catalog holds synthetic entries only.
+  - The material data catalog holds elastic constants of 6061-T6 and Ti-6Al-4V only; strengths exist for these two,
+    and most other materials have a thermal conductivity up to 300 K and nothing else. No fatigue or fracture data.
 - **Several phases (`multiphase_simp`).** The phases share ν and the material axes (one unit D scaled by E); use
   `tensor_phases` for phases with their own tensors. Stress, buckling, modal, robust, connectivity, manufacturing
   ties and the geometry post steps refuse several phases.

@@ -98,7 +98,8 @@ physics  - physics model (state solve) (10)
   elasticity_gmg        element=null  tol=1e-08  maxit=300  direct_below=4000 [active elements]
                         fallback_max_elements=120000 [active elements]  warm_start=true
                         allow_inexact=false
-  heat_conduction       conductivity=1.0  source_density=0.0  power=0.0  source=null
+  heat_conduction       conductivity=1.0 [power/length/temperature]
+                        source_density=0.0 [power/length^3]  power=0.0 [power]  source=null
                         sink_temperature=0.0 [temperature]  surfaces=null  interface=null
                         sides=null  stefan_boltzmann=null  rtol=1e-11  max_iter=60  element=null
   modal                 element=null  n_modes=6  sigma=0.0 [eigenvalue]  tol=0.0  mass=linear
@@ -110,14 +111,18 @@ physics  - physics model (state solve) (10)
                         load_steps=10  max_iter=30  rtol=1e-09  min_step=0.0001 [load factor]
                         warm_start=false  solver=direct  cutoff_policy=adaptive  line_search=none
                         merit=residual  follower_where=null  follower_p=0.0 [force/length^2]
-  plate                 thickness=null  edge=simply_supported  pressure=0.0  force=0.0  at=null
+  plate                 thickness=null [length]  edge=simply_supported
+                        pressure=0.0 [force/length^2]  force=0.0 [force (total)]  at=null
                         shear=reduced
   tensor_elasticity     element=null  solver=direct
-  thermoelastic         alpha=null  delta_T=0.0  element=null
-  transient_heat        dt=null [time]  n_steps=null  theta=1.0  conductivity=1.0  capacity=1.0
-                        capacity_min_ratio=0.001  initial_temperature=0.0  sink_temperature=0.0
-                        source_density=0.0  power=0.0  source=null  element=null
-                        checkpoint_every=null
+  thermoelastic         alpha=null [temperature^-1]  delta_T=0.0 [temperature difference]
+                        element=null
+  transient_heat        dt=null [time]  n_steps=null  theta=1.0
+                        conductivity=1.0 [power/length/temperature]
+                        capacity=1.0 [energy/length^3/temperature]  capacity_min_ratio=0.001
+                        initial_temperature=0.0 [temperature]  sink_temperature=0.0 [temperature]
+                        source_density=0.0 [power/length^3]  power=0.0 [power]  source=null
+                        element=null  checkpoint_every=null
 
 response  - objective or constraint response (34)
   buckling                      load_factor=null  n_modes=6  rho=50.0  case=0  penal_g=3.0

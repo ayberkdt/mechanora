@@ -8,7 +8,10 @@ a property that the sources read do not give is absent (:meth:`EngineeringMateri
 * NIST cryogenic material properties: published equations for thermal conductivity, specific heat, Young's modulus and
   thermal contraction, with the equation range and the curve-fit error. Pages read for 6061-T6, Ti-6Al-4V, 304, 316,
   Inconel 718, Invar, 3003-F and 5083-O. The other conductivity equations are NIST equations taken from the CMB-S4
-  Cryogenic Material Properties compilation (BSD-3); the NIST pages of those materials were not read.
+  Cryogenic Material Properties compilation (BSD-3); the NIST pages of those materials were not read. That file
+  prints six significant digits. The constants cancel to order one, so for some materials the missing digits change
+  the conductivity by up to a factor of two or more near 300 K; those rows (1100, 6063-T5, molybdenum, lead,
+  platinum, 2.25 % nickel steel, polystyrene foam) are left out (test MD4b).
 * MIL-HDBK-5J (2003): A-basis (99 % exceedance, 95 % confidence) and B-basis (90 %, 95 %) minimum strengths. The
   handbook was superseded by MMPDS, whose current values were not read. **Not for airworthiness substantiation**: use
   the current MMPDS and the procurement specification of the part.
@@ -421,22 +424,10 @@ _MATERIALS: tuple[EngineeringMaterial, ...] = (
          "cp": _cp(_AL_CP, 4.0, 300.0, 0.05)}, "NIST uses the 6061-T6 equation for specific heat."),
     *(EngineeringMaterial(i, n, "not stated", {}, {"k": _k(c, lo, hi, None, _NIST_CMB)}, "Thermal conductivity only.")
       for i, n, lo, hi, c in (
-        ("al_1100", "Aluminium 1100", 4.0, 300.0,
-         (23.3917, -148.573, 422.192, -653.666, 607.04, -346.152, 118.428, -22.2781, 1.77019)),
-        ("al_6063_t5", "Aluminium 6063-T5", 4.0, 296.0,
-         (22.4014, -141.134, 394.955, -601.154, 547.832, -305.997, 102.387, -18.8102, 1.45769)),
         ("be_cu", "Beryllium copper", 2.0, 80.0,
          (-0.50015, 1.9319, -1.6954, 0.71218, 1.2788, -1.6145, 0.68722, -0.10501, 0.0)),
-        ("molybdenum", "Molybdenum", 2.0, 373.0,
-         (10.7826, -72.1307, 228.574, -384.504, 381.438, -228.838, 81.2666, -15.691, 1.26814)),
-        ("lead", "Lead", 4.0, 296.0,
-         (38.9635, -221.405, 597.566, -900.938, 816.405, -455.083, 152.94, -28.4512, 2.25162)),
-        ("platinum", "Platinum", 3.0, 298.0,
-         (-7.3345, 80.855, -268.441, 481.629, -503.89, 314.813, -115.699, 23.0957, -1.93362)),
         ("ti_15v_3cr_3sn_3al", "Titanium Ti-15V-3Cr-3Sn-3Al", 1.4, 300.0,
          (-2.39879, 8.97074, -29.1929, 54.8714, -59.6714, 38.8932, -14.9418, 3.11162, -0.270453)),
-        ("ni_steel_2_25", "Nickel steel, 2.25 % Ni", 4.0, 300.0,
-         (-3.5785, 20.804, -55.826, 87.812, -83.5016, 49.08, -17.4348, 3.4277, -0.28622)),
         ("ni_steel_3_25", "Nickel steel, 3.25 % Ni", 4.0, 300.0,
          (0.89481, -8.1998, 22.096, -27.645, 19.7524, -8.1113, 1.77866, -0.16172, 0.0)),
         ("ni_steel_5", "Nickel steel, 5 % Ni", 4.0, 300.0,
@@ -450,9 +441,7 @@ _MATERIALS: tuple[EngineeringMaterial, ...] = (
         ("nylon", "Nylon (polyamide)", 4.0, 300.0,
          (-2.6135, 2.3239, -4.7586, 7.1602, -4.9155, 1.6324, -0.2507, 0.0131, 0.0)),
         ("pet", "PET film (Mylar)", 1.0, 83.0,
-         (-1.37737, -3.40668, 20.5842, -53.1244, 73.2476, -57.6546, 26.1192, -6.3479, 0.640331)),
-        ("ps_foam_2", "Polystyrene foam, 2.0 lb/ft^3", 33.0, 300.0,
-         (-1145.45, 4086.02, -6234.29, 5260.11, -2649.91, 797.037, -132.524, 9.3968, 0.0)))),
+         (-1.37737, -3.40668, 20.5842, -53.1244, 73.2476, -57.6546, 26.1192, -6.3479, 0.640331)))),
     *(EngineeringMaterial(f"cu_ofhc_rrr{r}", f"Copper OFHC, RRR {r}", f"residual resistance ratio {r}", {},
                           {"k": CopperConductivity(r)}, "Thermal conductivity only; other RRR: CopperConductivity.")
       for r in (50, 100, 300)),

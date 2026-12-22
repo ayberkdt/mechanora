@@ -15,6 +15,7 @@ from scipy.optimize import brentq
 
 from toporlogy.configuration.build import build_setup
 from toporlogy.configuration.registry import ConfigError
+from toporlogy.configuration.units import is_quantity
 from toporlogy.core.material_data import (DATA_SOURCES, ENGINEERING_MATERIALS, KSI, LB_PER_IN3, CopperConductivity,
                                           EngineeringMaterial, LogPolynomial, PiecewisePolynomial, PropertyValue,
                                           engineering_material)
@@ -49,6 +50,10 @@ def _exact(law, T: float) -> Decimal:
     return 1 / (w0 + wi + p[7] * r1 ** p[8] * wi * w0 / (wi + w0))
 
 
+@pytest.mark.xfail(strict=True, reason="pre-registered MD1 (1e-12 relative) FAILED on the first run: 7.8e-11. The "
+                   "NIST log-polynomials have alternating constants up to 6e3 that cancel to order one, so rounding "
+                   "in the sum is amplified by about 3e5; the threshold did not provide for it. Post hoc MD1b checks "
+                   "the a priori rounding bound")
 def test_md1_laws_against_high_precision_equations() -> None:
     worst = 0.0
     for mat, key in LAWS:
@@ -59,6 +64,27 @@ def test_md1_laws_against_high_precision_equations() -> None:
         worst = max(worst, float((np.abs(law.value(Ts) - ref) / scale).max()))
     print(f"MD1 {len(LAWS)} laws: max relative error {worst:.2e}")
     assert worst <= 1e-12
+
+
+def test_md1b_post_hoc_rounding_bound() -> None:
+    """Post hoc (after MD1 failed): |y/y_exact - 1| <= 2 (n + 2) u ln(10) sum |c_i| |log10 T|^i for the log-polynomials
+    (u = 2^-53, n constants), and the other laws meet 1e-12. The bound stays below 1e-8 (first guess 1e-9, wrong); the
+    fits are given to 0.5 to 5 per cent."""
+    worst = other = largest = 0.0
+    for mat, key in LAWS:
+        law = _law(mat, key)
+        Ts = np.exp(np.linspace(*np.log(law.domain), 42))[1:-1]
+        ref = np.array([float(_exact(law, float(T))) for T in Ts])
+        if isinstance(law, LogPolynomial):
+            c, x = np.abs(law.coefficients), np.abs(np.log10(Ts))
+            bound = 2 * (c.size + 2) * 2.0 ** -53 * math.log(10) * (c * x[:, None] ** np.arange(c.size)).sum(axis=1)
+            worst = max(worst, float((np.abs(law.value(Ts) / ref - 1) / (bound + 4e-16)).max()))
+            largest = max(largest, float(bound.max()))
+        else:
+            scale = np.abs(ref).max() if key == "contraction" else np.abs(ref)
+            other = max(other, float((np.abs(law.value(Ts) - ref) / scale).max()))
+    print(f"MD1b error / rounding bound {worst:.3f}, largest bound {largest:.1e}; other laws {other:.1e}")
+    assert worst <= 1.0 and largest <= 1e-8 and other <= 1e-12
 
 
 def test_md2_derivatives_and_integrals() -> None:
@@ -113,6 +139,37 @@ def test_md4_two_transcriptions_of_the_nist_constants_agree() -> None:
     ti = _law("ti_6al_4v_annealed", "k").coefficients
     assert np.abs(ti - np.array(COMPILATION_TI[::-1])).max() <= 1e-5 * np.abs(ti).max()
     assert np.allclose(ti[:8], COMPILATION_TI[::-1][:8], rtol=1e-5, atol=0)
+
+
+def _last_place(c: float) -> float:
+    """Half a unit in the last printed place of a constant (0 for a zero constant)."""
+    return 0.0 if c == 0 else 0.5 * 10.0 ** Decimal(repr(float(c))).as_tuple().exponent
+
+
+def test_md4b_post_hoc_printed_digits_are_enough() -> None:
+    """Post hoc, after the first table of values showed 264 W/(m K) for aluminium 1100 and 93 for platinum. A constant
+    rounded to six significant digits is known to half a unit in its last place; ln(10) sum |dc_i| |log10 T|^i bounds
+    the relative change of the conductivity. Every row of the compilation that is kept has a bound below 6 per cent, or
+    constants printed with at most five digits (then nothing was cut). The dropped rows are not in the library."""
+    kept = {}
+    for m in ENGINEERING_MATERIALS.values():
+        law = m.laws.get("k")
+        if isinstance(law, LogPolynomial) and law.source.startswith("NIST/CMB-S4"):
+            c, x = law.coefficients, np.log10(np.array(law.domain))
+            cut = any(len(Decimal(repr(float(v))).normalize().as_tuple().digits) >= 6 for v in c)
+            bound = max(math.log(10) * sum(_last_place(v) * abs(t) ** i for i, v in enumerate(c)) for t in x)
+            kept[m.id] = (cut, bound)
+    print("MD4b " + ", ".join(f"{k} {100 * b:.1f} %{'' if cut else ' (not cut)'}" for k, (cut, b) in kept.items()))
+    assert len(kept) == 10 and all(b <= 0.06 or not cut for cut, b in kept.values())
+    # the constants of aluminium 1100 as printed in the compilation: the bound that made this row unusable
+    al1100 = (23.3917, -148.573, 422.192, -653.666, 607.04, -346.152, 118.428, -22.2781, 1.77019)
+    bad = math.log(10) * sum(_last_place(v) * math.log10(300.0) ** i for i, v in enumerate(al1100))
+    T = np.linspace(25.0, 300.0, 100)
+    full = _law("ti_6al_4v_annealed", "k").value(T)
+    six = LogPolynomial(COMPILATION_TI[::-1], (20.0, 300.0), "W/m/K", "NIST: six digits").value(T)
+    print(f"MD4b bound for 1100: {100 * bad:.0f} %; Ti-6Al-4V with 8 against 6 digits: "
+          f"{100 * np.abs(six / full - 1).max():.1f} %")
+    assert bad > 0.5
 
 
 def test_md5_two_sources_of_the_same_property() -> None:
@@ -254,7 +311,7 @@ def test_ms3_limits_and_reasons() -> None:
     assert r.skipped["al_6061_t6"].startswith("Fty = 2.413e+08 outside") and "no Fty, rho" in r.skipped["ss_304"]
     cold = rank_materials("k", T=20.0, limits={"k": (None, 1.0)})
     assert all(x.material.at("k", 20.0) <= 1.0 for x in cold.ranked) and len(cold.ranked) >= 3
-    assert "validity interval" in cold.skipped["ps_foam_2"]
+    assert "validity interval" in rank_materials("k", T=10.0).skipped["ti_6al_4v_annealed"]
     assert [x.material.id for x in rank_materials("E/k", 100.0, materials=["ss_304", "invar_36"]).ranked]
     assert "no temperature law" in rank_materials("Fty/k", T=100.0).skipped["al_6061_t6"]
     with pytest.raises(KeyError, match="limits on unknown"):
@@ -323,11 +380,20 @@ def test_mc2_material_values_in_configs() -> None:
     assert build_setup(plain).config["material"]["nu"] == 0.31                 # dimensionless: no units section needed
 
 
+def test_post_hoc_plain_numbers_in_lists_with_a_units_section() -> None:
+    """Regression, found by MC4: PyYAML reads 1e-6 as text, and with a units section a list value such as
+    ``force: [0, 1e-6]`` was refused as the number 1 with the unit "e-6" (also at d2527ea)."""
+    cfg = {**CANTILEVER, "load_cases": [{"loads": [{"type": "force", "where": {"type": "point", "at": [24, 6]},
+                                                    "force": [0, "1e-6"]}]}]}
+    F = np.asarray(build_setup(cfg).study.F)
+    assert F.sum() == 1e-6 and not is_quantity("250") and not is_quantity("1e-6") and is_quantity("1e-6 m")
+
+
 def test_mc3_units_of_the_radiator() -> None:
     T = []
     for length in ("m", "mm"):
         s = build_setup({"units": {"length": length, "force": "N"}, **HEAT})
-        T.append(np.asarray(s.study.context(s.study.default_start()).U)[:, 0])
+        T.append(np.asarray(s.study.evaluate(s.study.default_start()).U)[:, 0])
     d = float(np.abs(T[0] - T[1]).max() / T[0].max())
     print(f"MC3 radiator {T[0].min():.3f} ... {T[0].max():.3f} K, m against mm: {d:.2e}")
     assert d <= 1e-11

@@ -1290,6 +1290,75 @@
    "page_or_table": "",
    "licence": "",
    "applicability": ""
+  },
+  {
+   "id": "al_6061_t6",
+   "kind": "typical",
+   "family": "isotropic",
+   "values": {
+    "E0": 68258097202.36678,
+    "nu": 0.33,
+    "rho": 2712.6306615999065
+   },
+   "units": "SI",
+   "source": "MIL-HDBK-5J, Metallic Materials and Elements for Aerospace Vehicle Structures, 31 January 2003 (superseded by MMPDS)",
+   "used_by": [
+    "tests/toporlogy/test_material_data.py"
+   ],
+   "note": "strengths, temperature laws and their sources: python -m toporlogy materials al_6061_t6",
+   "grade": "Aluminium 6061-T6",
+   "condition": "T6 / T62 sheet, 0.010-0.249 in (strengths); T6 (temperature laws)",
+   "temperature": "room temperature",
+   "uncertainty": {},
+   "page_or_table": "Table 3.6.2.0(b1), p. 3-264",
+   "licence": "US government work, approved for public release",
+   "applicability": "linear elasticity at room temperature"
+  },
+  {
+   "id": "ti_6al_4v_annealed",
+   "kind": "typical",
+   "family": "isotropic",
+   "values": {
+    "E0": 110316116690.69379,
+    "nu": 0.31,
+    "rho": 4428.7847536325
+   },
+   "units": "SI",
+   "source": "MIL-HDBK-5J, Metallic Materials and Elements for Aerospace Vehicle Structures, 31 January 2003 (superseded by MMPDS)",
+   "used_by": [
+    "tests/toporlogy/test_material_data.py"
+   ],
+   "note": "strengths, temperature laws and their sources: python -m toporlogy materials ti_6al_4v_annealed",
+   "grade": "Titanium Ti-6Al-4V, annealed plate",
+   "condition": "annealed plate, 0.1875-2.000 in",
+   "temperature": "room temperature",
+   "uncertainty": {},
+   "page_or_table": "Table 5.4.1.0(b), PDF p. 945",
+   "licence": "US government work, approved for public release",
+   "applicability": "linear elasticity at room temperature"
+  },
+  {
+   "id": "ti_6al_4v_annealed_sheet",
+   "kind": "typical",
+   "family": "isotropic",
+   "values": {
+    "E0": 110316116690.69379,
+    "nu": 0.31,
+    "rho": 4428.7847536325
+   },
+   "units": "SI",
+   "source": "MIL-HDBK-5J, Metallic Materials and Elements for Aerospace Vehicle Structures, 31 January 2003 (superseded by MMPDS)",
+   "used_by": [
+    "tests/toporlogy/test_material_data.py"
+   ],
+   "note": "strengths, temperature laws and their sources: python -m toporlogy materials ti_6al_4v_annealed_sheet",
+   "grade": "Titanium Ti-6Al-4V, annealed sheet",
+   "condition": "annealed sheet, up to 0.1875 in",
+   "temperature": "room temperature",
+   "uncertainty": {},
+   "page_or_table": "Table 5.4.1.0(b), PDF p. 945",
+   "licence": "US government work, approved for public release",
+   "applicability": "linear elasticity at room temperature"
   }
  ],
  "compatibility": {

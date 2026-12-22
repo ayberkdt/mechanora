@@ -87,6 +87,8 @@ def _expression(text: str, table: Mapping[str, tuple[float, Dim]]) -> tuple[floa
         if tok in ("*", "/"):
             sign = 1 if tok == "*" else -1
             continue
+        if tok == "1":                                                       # "1/K"
+            continue
         m = re.fullmatch(r"([A-Za-z_]+)(?:\^([+-]?\d+))?", tok)
         if not m or m.group(1) not in table:
             raise UnitError(f'unknown unit "{tok}" in "{text}" (known: {", ".join(sorted(table))})')
@@ -119,8 +121,13 @@ def kind_dimension(kind: str) -> Dim | None:
 
 
 def is_quantity(text: str) -> bool:
-    """True for text of the form "<number> <unit>" ("-1 kN"); keywords such as "max" are not quantities."""
-    return _NUMBER.match(text) is not None
+    """True for text of the form "<number> <unit>" ("-1 kN"); keywords such as "max" and plain numbers are not
+    quantities (PyYAML reads ``1e-6`` as text)."""
+    try:
+        float(text)
+    except ValueError:
+        return _NUMBER.match(text) is not None
+    return False
 
 
 def parse_quantity(text: str) -> tuple[float, Dim, str]:

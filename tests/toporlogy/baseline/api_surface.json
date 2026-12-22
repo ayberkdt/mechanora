@@ -2160,11 +2160,23 @@
    ],
    "class": "ConfigError"
   },
+  "Param": {
+   "attrs": [
+    "coerce",
+    "default",
+    "nested",
+    "nullable",
+    "required",
+    "type",
+    "unit"
+   ],
+   "class": "Param"
+  },
   "REGISTRY": "<Registry>",
   "annotations": "<_Feature>",
   "checked_selector": "checked_selector(ctx,v,key)",
   "cooled_surfaces": "cooled_surfaces(ctx,surfaces,interface,sides)",
-  "film_from": "film_from(spec,extra,path)",
+  "film_from": "film_from(ctx,spec,extra,path)",
   "heat_sinks": "heat_sinks(ctx,who)",
   "join": "join(path,key)",
   "register": "<method>",
@@ -2462,8 +2474,10 @@
   "check_schema_version": "check_schema_version(v)",
   "convert": "convert(text,kind,system)",
   "dimension_name": "dimension_name(d)",
+  "is_material_value": "is_material_value(text)",
   "is_quantity": "is_quantity(text)",
   "kind_dimension": "kind_dimension(kind)",
+  "material_value": "material_value(text,kind,system)",
   "parse_quantity": "parse_quantity(text)",
   "use": "use(system)"
  },
@@ -3292,6 +3306,67 @@
   "unit_elasticity": "unit_elasticity(material,dim,plane,R)",
   "unit_elasticity_field": "unit_elasticity_field(material,dim,plane,R)"
  },
+ "toporlogy.core.material_data": {
+  "CopperConductivity": {
+   "attrs": [
+    "P",
+    "WC",
+    "derivative",
+    "integral",
+    "nonsmooth",
+    "smoothness",
+    "value"
+   ],
+   "class": "CopperConductivity"
+  },
+  "DATA_SOURCES": "<mappingproxy>",
+  "DataSource": {
+   "attrs": [],
+   "class": "DataSource"
+  },
+  "ENGINEERING_MATERIALS": "<mappingproxy>",
+  "EngineeringMaterial": {
+   "attrs": [
+    "at",
+    "missing",
+    "note",
+    "properties",
+    "source_of"
+   ],
+   "class": "EngineeringMaterial"
+  },
+  "KSI": "<float>",
+  "LB_PER_IN3": "<float>",
+  "LogPolynomial": {
+   "attrs": [
+    "derivative",
+    "integral",
+    "nonsmooth",
+    "smoothness",
+    "value"
+   ],
+   "class": "LogPolynomial"
+  },
+  "PROPERTY_UNITS": "<mappingproxy>",
+  "PiecewisePolynomial": {
+   "attrs": [
+    "derivative",
+    "integral",
+    "nonsmooth",
+    "smoothness",
+    "value"
+   ],
+   "class": "PiecewisePolynomial"
+  },
+  "PropertyValue": {
+   "attrs": [
+    "given"
+   ],
+   "class": "PropertyValue"
+  },
+  "VALUE_BASES": "<tuple>",
+  "engineering_material": "engineering_material(name)"
+ },
  "toporlogy.core.material_field": {
   "FIELD_REQUESTS": "<tuple>",
   "MaterialField": {
@@ -3326,6 +3401,26 @@
   "stiffness_along": "stiffness_along(constants,A)",
   "stiffness_coefficients": "stiffness_coefficients(C)",
   "symmetric_basis": "symmetric_basis(k)"
+ },
+ "toporlogy.core.material_selection": {
+  "MaterialRanking": {
+   "attrs": [],
+   "class": "MaterialRanking"
+  },
+  "RankedMaterial": {
+   "attrs": [],
+   "class": "RankedMaterial"
+  },
+  "SELECTION_INDICES": "<mappingproxy>",
+  "SelectionIndex": {
+   "attrs": [
+    "formula",
+    "value"
+   ],
+   "class": "SelectionIndex"
+  },
+  "rank_materials": "rank_materials(index,T,limits,materials)",
+  "selection_index": "selection_index(spec)"
  },
  "toporlogy.core.micromechanics": {
   "EffectiveIsotropic": {

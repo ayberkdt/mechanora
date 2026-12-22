@@ -53,3 +53,45 @@ temperature-dependent strengths, any data above room temperature except copper a
 
 Run: `python -m pytest tests/toporlogy/test_material_data.py -q -s -p no:randomly -p no:cacheprovider`; log
 `docs/olcumler/tmd_t2_ilk_kosu.txt`.
+
+## Result (2026-12-22)
+
+**Run 1** (`docs/olcumler/tmd_t2_ilk_kosu.txt`, at `6217b0b`): 12 passed, 4 failed.
+
+| Failure | Cause | Change |
+|---|---|---|
+| MD1 | 7.8e-11 against 1e-12: the NIST constants (up to 6e3, alternating) cancel to order one, which amplifies rounding by about 3e5 | none in the code (the fits carry 0.5 to 5 % error); **strict xfail**, post hoc MD1b checks the a priori rounding bound |
+| MC2 | the unit text `1/K` could not be read | `_expression` accepts a leading 1 |
+| MC3 | the test read the state through a wrong call | test only |
+| MC4 | `(250)` without a unit was read as the number 25 with the unit "0" | plain numbers are no quantities; see the finding below |
+
+**Finding before run 1's numbers were accepted.** The first printed table gave 264 W/(m K) for aluminium 1100 and
+93 W/(m K) for platinum at 293 K, both implausible. MD4 had compared constants, not conductivities. The compilation
+prints six significant digits; with constants of several hundred that cancel, half a unit in the last place changes the
+conductivity by up to 92 % (1100), 52 % (6063-T5), 112 % (molybdenum), 288 % (lead), 91 % (platinum), 121 % (2.25 %
+nickel steel) and 116 % (polystyrene foam) near 300 K (worst-case bounds). For Ti-6Al-4V, whose page was read with
+eight digits, the six-digit row differs by up to 10.4 %. **These seven rows were removed**, so the library holds nine
+other materials from the compilation. Test MD4b (post hoc) keeps the rule: a kept row has a bound below 6 %, or
+constants that were not cut.
+
+**Existing defect fixed** (also at `d2527ea`): with a `units` section, a number such as `1e-6` inside a list, which
+PyYAML reads as text, was refused as "1 e-6".
+
+**Run 5** (`docs/olcumler/tmd_t2_besinci_kosu.txt`; runs 2 to 4 differ by test corrections and by the removal of the
+rows): 18 passed, 1 xfailed.
+
+| ID | Measured |
+|---|---|
+| MD1b | error at most 0.094 of the rounding bound, largest bound 9.7e-9; other laws 6.4e-16 |
+| MD2 | derivative 6.3e-8, integral 9.1e-12 |
+| MD3 | E step 1.7e-4 (prediction below 0.1 %: true), contraction step 5.3e-3 (Invar), contraction at 293 K 4.7e-4 |
+| MD4 | equal; Ti constants within 1e-5 |
+| MD5 | E NIST / handbook 1.031; α NIST / NASA 0.877; k of Ti-6Al-4V NIST / NASA 1.466 (predicted 1.4 to 1.5) |
+| MD6 | copper RRR 213: max 5.8 % (60 K), RMS 2.5 % against 29 measurements; residual limit 1.00000 |
+| MD7 | 68.2581 GPa, 2712.63 kg/m³ |
+| MS2 | 2.8e-14 |
+| MC1 | 4.7e-14 |
+| MC3 | 1.2e-16 |
+
+MD6 is a comparison with measured data, but the equation was fitted by NIST to data of this kind, so it checks the
+transcription and the code rather than predicting an experiment.

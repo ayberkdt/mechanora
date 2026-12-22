@@ -1,0 +1,44 @@
+python -m pytest tests/toporlogy/test_material_data.py -q -s -p no:randomly -p no:cacheprovider @ working tree on 6217b0b, seven rows dropped
+MD1 37 laws: max relative error 7.82e-11
+xMD1b error / rounding bound 0.094, largest bound 9.7e-09; other laws 6.4e-16
+.MD2 derivative 6.30e-08, integral 9.11e-12
+.MD3 E step 1.74e-04, contraction step 5.29e-03, contraction(293 K) 4.70e-04 of the low-temperature value
+..MD4b invar_36 3.4 %, be_cu 0.7 % (not cut), ti_15v_3cr_3sn_3al 5.2 %, ni_steel_3_25 4.9 %, ni_steel_5 2.1 % (not cut), ni_steel_9 0.4 %, g10_cr_normal 17.4 % (not cut), g10_cr_warp 4.3 %, nylon 11.0 % (not cut), pet 2.3 %
+MD4b bound for 1100: 92 %; Ti-6Al-4V with 8 against 6 digits: 10.4 %
+.MD5 6061-T6 E NIST / handbook 1.0308; Ti-6Al-4V alpha NIST(293 K) / NASA(0-100 C) 0.8767; k NIST(293 K) / NASA 1.466
+.MD6 copper RRR 213: max deviation 0.058 at 60 K, RMS 0.025; k(0.2 K) / residual-resistance limit 1.00000
+.MD7 6061-T6 E = 68.2581 GPa, rho = 2712.63 kg/m^3
+...MS2 mass ratio x index ratio - 1: 2.84e-14
+..MC1 compliance 30.1155 N mm, relative difference 4.69e-14
+...MC3 radiator 668.362 ... 975.297 K, m against mm: 1.17e-16
+..CONFIG        /tmp/pytest-of-root/pytest-11/test_cl1_command_line0/c.yaml  valid
+grid          10 x 6 elements (2-D, ?), h = 5, box 50 x 30
+elements      60 active | 60 design | 0 keep | 0 void
+DOFs          154 in the part | 77 free | 0 fixed (0 supports)
+load cases    none (physics heat_conduction)
+bc check      OK | 0 errors | 0 warnings
+  heat input 15000 (power) on 7 nodes
+  sides: 60 faces, weight density, convection h = 0.008 to 290, radiation eps = 0.85 to 3
+chain         embed -> density_filter(rmin=1.5) -> passive
+interp        simp
+objective     mean_temperature
+constraints   volume <= 0.5; peak_temperature <= 1
+optimizer     mma | schedule none
+run           max_iter 1 | tol 0.01 | output runs
+NEXT          python -m toporlogy run /tmp/pytest-of-root/pytest-11/test_cl1_command_line0/c.yaml
+.
+=============================== warnings summary ===============================
+tests/toporlogy/test_material_data.py::test_mc1_catalog_material_equals_typed_numbers
+  /home/claude/toporlogy/src/toporlogy/optimization/study.py:298: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+  Consider using tensor.detach() first. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:820.)
+    values = {self.objective.name: float(f0)}
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+XFAIL tests/toporlogy/test_material_data.py::test_md1_laws_against_high_precision_equations - pre-registered MD1 (1e-12 relative) FAILED on the first run: 7.8e-11. The NIST log-polynomials have alternating constants up to 6e3 that cancel to order one, so rounding in the sum is amplified by about 3e5; the threshold did not provide for it. Post hoc MD1b checks the a priori rounding bound
+18 passed, 1 xfailed, 1 warning in 0.87s
+exit code 0

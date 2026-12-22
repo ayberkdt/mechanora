@@ -1406,6 +1406,16 @@
    "nodeid": "tests/toporlogy/test_fea_gtn.py::test_DX02_clamped_bar_equilibrium_porosity_field_and_global_tangent",
    "reason": "the first step (nominal strain 1e-3) of the clamped H8 bar is rejected: the global Newton starts from the boundary-only displacement (0.006 uniaxial strain in the end layer, strongly porous-plastic) and diverges without a line search (iterate strains 0.006, 0.021, 0.042, 1.9, then cosh overflow in the GTN trial); the rejection is raised, not silent",
    "resolution": "post hoc test_DX02b_post_hoc_clamped_bar_with_200_steps (nominal increment 1e-4); open: a line search or a Dirichlet predictor in HistoryProblem"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_material_data.py::test_md1_laws_against_high_precision_equations",
+   "kind": "pre-registered check failed",
+   "model_backend": "core.material_data LogPolynomial (CPU)",
+   "reason": "NIST log-polinomlarının işaret değiştiren büyük katsayıları (6e3) toplamda birbirini götürüyor; yuvarlama yaklaşık 3e5 kat büyüyor ve 7,8e-11 göreli hata veriyor, eşik 1e-12 idi",
+   "risk": "low",
+   "resolution": "post hoc test_md1b_post_hoc_rounding_bound (önsel yuvarlama sınırı); fit hatası yüzde 0,5-5 olduğundan kod değişmedi",
+   "record": "docs/foundations/prereg/TMD_T2_material_data.md",
+   "slow": false
   }
  ],
  "skips": [
