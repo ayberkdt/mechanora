@@ -31,9 +31,10 @@ def test_tl1_two_bars() -> None:
     X = grid(4, 12)
     f = np.zeros_like(X)
     f[at(X, 4, 6)] = [0, -3.0]
-    r = truss_layout(X, wall(X), f, ground_structure(X, 1.0))
+    r = truss_layout(X, wall(X), f, ground_structure(X))
     print(f"\nTL1 W = {r.volume:.12g} (2 F d = 24), {len(r.members)} bars of {r.n_potential}, {r.iterations} rounds")
-    assert abs(r.volume - 24.0) <= 1e-9 and len(r.members) == 2
+    d = np.abs(X[r.members[:, 1]] - X[r.members[:, 0]])
+    assert abs(r.volume - 24.0) <= 1e-9 and len(r.members) == 8 and np.all(d == 1.0)          # two chains of four at 45°
 
 
 def _problems() -> list[tuple[str, tuple[Any, ...], dict[str, float]]]:
@@ -45,10 +46,10 @@ def _problems() -> list[tuple[str, tuple[Any, ...], dict[str, float]]]:
     g[at(Z, 3, 1, 1)] = [0.2, 1.0, -0.5]
     two = np.zeros((*X.shape, 2))
     two[at(X, 12, 0), :, 0], two[at(X, 12, 6), :, 1] = [0, -1], [1, 0.5]
-    return [("plane", (X, wall(X), f, ground_structure(X, 1.0)), {}),
-            ("unequal limits", (X, wall(X), f, ground_structure(X, 1.0)), {"sigma_t": 2.0, "sigma_c": 0.7}),
-            ("space", (Z, wall(Z), g, ground_structure(Z, 1.0)), {}),
-            ("two load cases", (X, wall(X), two, ground_structure(X, 1.0)), {})]
+    return [("plane", (X, wall(X), f, ground_structure(X)), {}),
+            ("unequal limits", (X, wall(X), f, ground_structure(X)), {"sigma_t": 2.0, "sigma_c": 0.7}),
+            ("space", (Z, wall(Z), g, ground_structure(Z)), {}),
+            ("two load cases", (X, wall(X), two, ground_structure(X)), {})]
 
 
 @pytest.mark.parametrize("k", range(4))
@@ -73,21 +74,33 @@ def test_tl2_optimality_certificate(k: int) -> None:
     assert abs(float(L @ r.areas) / r.volume - 1) <= 1e-6
 
 
+def _circle(m: int, n: int) -> float:
+    """W of a unit force at R = 3 from a rigid circle of radius 1 over Michell's 2 F R ln(R/r0), minus one; m rings and n
+    sectors of a polar grid."""
+    r0, R = 1.0, 3.0
+    t, rad = np.linspace(-0.6 * math.pi, 0.6 * math.pi, n + 1), np.geomspace(r0, R, m + 1)
+    X = np.array([[a * math.cos(b), a * math.sin(b)] for a in rad for b in t])
+    held = np.repeat((np.hypot(*X.T) < r0 * 1.0001)[:, None], 2, axis=1)
+    f = np.zeros_like(X)
+    f[at(X, R, 0)] = [0, 1.0]
+    pot = ground_structure(X, lambda p: np.hypot(*p.T) >= r0 * 0.97)                           # not through the circle
+    return truss_layout(X, held, f, pot, start_length=0.6).volume / (2 * R * math.log(R / r0)) - 1
+
+
+@pytest.mark.slow
 def test_tl3_michell_cantilever_on_a_circle() -> None:
-    """Force at the distance R from a rigid circle of radius r0: W = 2 F R ln(R/r0) (Michell 1904)."""
-    r0, R, F, out = 1.0, 3.0, 1.0, []
-    for m, n in ((6, 24), (10, 40), (14, 56)):
-        t = np.linspace(-0.6 * math.pi, 0.6 * math.pi, n + 1)
-        rad = np.geomspace(r0, R, m + 1)
-        X = np.array([[a * math.cos(b), a * math.sin(b)] for a in rad for b in t])
-        held = np.repeat((np.hypot(*X.T) < r0 * 1.0001)[:, None], 2, axis=1)
-        f = np.zeros_like(X)
-        f[at(X, R, 0)] = [0, F]
-        mid = lambda p: np.hypot(*p.T) >= r0 * 0.97                                    # noqa: E731 - not through the circle
-        r = truss_layout(X, held, f, ground_structure(X, inside=mid), start_length=0.6)
-        out.append(r.volume / (2 * F * R * math.log(R / r0)) - 1)
+    """Michell (1904)."""
+    out = [_circle(*k) for k in ((6, 24), (10, 40), (14, 56))]
     print(f"\nTL3 above Michell's value by {', '.join(f'{v:.2%}' for v in out)}")
     assert out[0] > out[1] > out[2] >= -1e-6 and out[2] <= 0.02
+
+
+def test_tl3b_post_hoc_grid_that_follows_the_spirals() -> None:
+    """The optimal bars cross the radii at 45°. In TL3 ring and sector have the ratio 1.17, so no short bar has that
+    direction and the error levels off; here ln(R/r0)/m = 1.2 π/n and it falls with the square of the spacing."""
+    out = [_circle(*k) for k in ((7, 24), (14, 48))]
+    print(f"\nTL3b above Michell's value by {', '.join(f'{v:.3%}' for v in out)}")
+    assert 0 <= out[1] <= 0.4 * out[0] and out[1] <= 3e-3
 
 
 def test_tl4_refinement_never_costs_material() -> None:
@@ -98,7 +111,7 @@ def test_tl4_refinement_never_costs_material() -> None:
         f[at(X, 6, 1.5) if k > 1 else at(X, 6, 1)] = [0, -1]
         f[:] = 0
         f[at(X, 6, 1)] = [0, -1]
-        v.append(truss_layout(X, wall(X), f, ground_structure(X, 1 / k)).volume)
+        v.append(truss_layout(X, wall(X), f, ground_structure(X)).volume)
     print(f"\nTL4 nested grids: {', '.join(f'{a:.5f}' for a in v)}")
     assert v[0] >= v[1] * (1 - 1e-9) and v[1] >= v[2] * (1 - 1e-9) and v[2] > 0.9 * v[0]
 
@@ -106,7 +119,7 @@ def test_tl4_refinement_never_costs_material() -> None:
 def test_tl5_two_alternative_loads() -> None:
     """Equal limits: the best structure for loads f₁ or f₂ is the superposition of those for (f₁ ± f₂)/2."""
     X = grid(8, 4)
-    pot = ground_structure(X, 1.0)
+    pot = ground_structure(X)
     f = np.zeros((*X.shape, 2))
     f[at(X, 8, 4), :, 0], f[at(X, 8, 0), :, 1] = [0.3, -1.0], [0.8, 0.5]
     both = truss_layout(X, wall(X), f, pot).volume
@@ -119,9 +132,10 @@ def test_tl6_member_adding_finds_the_full_optimum() -> None:
     X = grid(8, 5)
     f = np.zeros_like(X)
     f[at(X, 8, 1)] = [0, -1]
-    pot = ground_structure(X, 1.0)
+    pot = ground_structure(X)
     a, b = truss_layout(X, wall(X), f, pot), truss_layout(X, wall(X), f, pot, start_length=100.0)
-    allbars = truss_layout(X, wall(X), f, ground_structure(X), start_length=100.0)
+    every = np.stack(np.triu_indices(len(X), 1), axis=1)
+    allbars = truss_layout(X, wall(X), f, every, start_length=100.0)
     print(f"\nTL6 adding {a.volume:.9f} ({a.n_used} bars), all at once {b.volume:.9f} ({b.n_used}), with overlaps "
           f"{allbars.volume:.9f} ({allbars.n_potential})")
     assert abs(a.volume / b.volume - 1) <= 1e-7 and abs(a.volume / allbars.volume - 1) <= 1e-7 and a.n_used < b.n_used
@@ -171,7 +185,7 @@ def test_tl8_reference_for_an_optimised_cantilever(tmp_path: Any) -> None:
 
 def test_tl9_refusals() -> None:
     X = grid(2, 2)
-    pot = ground_structure(X, 1.0)
+    pot = ground_structure(X)
     f = np.zeros_like(X)
     with pytest.raises(ValueError, match="no load"):
         truss_layout(X, wall(X), f, pot)

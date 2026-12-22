@@ -208,7 +208,8 @@ def register_mechanical() -> None:
                 out["passed"] = bool(out["ratio"] <= float(max_ratio))
             if folder is not None:
                 bars = [{"from": lay.nodes[a].tolist(), "to": lay.nodes[b].tolist(), "area": float(s),
-                         "force": float(q)} for (a, b), s, q in zip(lay.members, lay.areas, lay.forces[:, 0], strict=True)]
+                         "force": float(q)}
+                        for (a, b), s, q in zip(lay.members, lay.areas, lay.forces[:, 0], strict=True)]
                 Path(folder, "michell_reference.json").write_text(json.dumps({**out, "truss": bars}, indent=1) + "\n",
                                                                   encoding="utf-8", newline="\n")
             out["summary"] = (f"c E V / W² = {out['ratio']:.3f} (1 = best truss of the same volume; {len(lay.members)} "

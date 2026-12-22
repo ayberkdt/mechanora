@@ -51,41 +51,57 @@ class TrussLayout:
     iterations: int
 
 
-def ground_structure(nodes: np.ndarray, spacing: float | None = None, inside: Any = None, max_length: float = np.inf
+def ground_structure(nodes: np.ndarray, inside: Any = None, max_length: float = np.inf, spacing: float | None = None
                      ) -> np.ndarray:
-    """All pairs of nodes (m, 2). ``spacing``: bars between two nodes of the regular grid of this spacing (through the
-    first node) that pass over another node of it are left out, the chain of shorter ones does the same; every node of
-    that grid in between must exist. ``inside(points) -> bool``: bars must stay in the domain (sampled every half
-    spacing)."""
+    """All useful pairs of nodes (m, 2): a bar that passes over another node is left out, because the chain of shorter
+    ones does the same (from every node only the nearest one in each direction is joined). ``inside(points) -> bool``:
+    bars must stay in the domain, sampled every half ``spacing`` (None = the shortest bar)."""
     X = np.asarray(nodes, float)
-    i, j = np.triu_indices(len(X), 1)
-    d = X[j] - X[i]
-    length = np.linalg.norm(d, axis=1)
-    keep = (length > 0) & (length <= max_length)
-    if spacing is not None:
-        g = (X - X[0]) / spacing
-        on = np.all(np.abs(g - np.rint(g)) < 1e-6, axis=1)
-        k = np.abs(np.rint(d / spacing)).astype(np.int64)
-        keep &= (np.gcd.reduce(k, axis=1) == 1) | ~(on[i] & on[j])
-    i, j, length = i[keep], j[keep], length[keep]
+    n, rows = len(X), []
+    for a in range(n - 1):
+        d = X[a + 1:] - X[a]
+        dist = np.linalg.norm(d, axis=1)
+        if not np.all(dist > 0):
+            raise ValueError("two nodes at the same place")
+        key = np.rint(d / dist[:, None] * 1e9).astype(np.int64)
+        order = np.lexsort((dist, *key.T))
+        k = key[order]
+        first = np.r_[True, np.any(k[1:] != k[:-1], axis=1)]
+        b = np.sort(order[first])
+        rows.append(np.stack([np.full(len(b), a), a + 1 + b], axis=1))
+    P = np.concatenate(rows)
+    # a neighbour with a smaller number may lie in between: the pair must be the nearest one seen from both ends
+    d = X[P[:, 1]] - X[P[:, 0]]
+    dist = np.linalg.norm(d, axis=1)
+    key = np.rint(-d / dist[:, None] * 1e9).astype(np.int64)
+    order = np.lexsort((dist, *key.T, P[:, 1]))
+    k = np.c_[P[order, 1], key[order]]
+    near = np.zeros(len(P), bool)
+    near[order[np.r_[True, np.any(k[1:] != k[:-1], axis=1)]]] = True
+    P, dist = P[near & (dist <= max_length)], dist[near & (dist <= max_length)]
     if inside is not None:
-        step = 0.5 * (spacing if spacing is not None else float(length.min()))
-        ok = np.ones(len(i), bool)
-        for a in range(0, len(i), 20000):
-            b = slice(a, a + 20000)
-            n = int(np.ceil(length[b].max() / step)) + 1
-            t = (np.arange(n) + 0.5) / n
-            P = X[i[b]][:, None] + t[None, :, None] * (X[j[b]] - X[i[b]])[:, None]
-            ok[b] = np.asarray(inside(P.reshape(-1, X.shape[1]))).reshape(len(P), n).all(axis=1)
-        i, j = i[ok], j[ok]
-    return np.stack([i, j], axis=1)
+        step = 0.5 * (float(dist.min()) if spacing is None else spacing)
+        ok = np.ones(len(P), bool)
+        for a in range(0, len(P), 20000):
+            c = slice(a, a + 20000)
+            m = int(np.ceil(dist[c].max() / step)) + 1
+            t = (np.arange(m) + 0.5) / m
+            Q = X[P[c, 0]][:, None] + t[None, :, None] * (X[P[c, 1]] - X[P[c, 0]])[:, None]
+            ok[c] = np.asarray(inside(Q.reshape(-1, X.shape[1]))).reshape(len(Q), m).all(axis=1)
+        P = P[ok]
+    return P
+
+
+def _part(domain: Any) -> np.ndarray:
+    """Cells that may hold material."""
+    return np.asarray(domain.active, bool) & ~np.asarray(domain.void, bool)
 
 
 def domain_nodes(domain: Any, stride: int = 1) -> np.ndarray:
     """Numbers of the grid nodes of the part, every ``stride``-th per axis from the origin."""
     ijk = np.rint((np.asarray(domain.node_coords(), float) - np.asarray(domain.origin, float)) / domain.h).astype(int)
     used = np.zeros(domain.nn, bool)
-    used[np.unique(np.asarray(domain.edof)[domain.active_elements] // domain.dim)] = True
+    used[np.unique(np.asarray(domain.edof)[np.flatnonzero(_part(domain).ravel())] // domain.dim)] = True
     return np.flatnonzero(used & np.all(ijk % stride == 0, axis=1))
 
 
@@ -108,18 +124,18 @@ def michell_number(domain: Any, fixed: Any, F: np.ndarray, max_nodes: int = 400)
         if not len(near) or np.linalg.norm(X[near] - X[i], axis=1).min() > 1.01 * stride * domain.h * np.sqrt(dim):
             extra.append(np.array([i]))
     sel = np.concatenate([grid, np.setdiff1d(np.unique(np.concatenate(extra)), grid)])
-    active = np.asarray(domain.active, bool)
+    part = _part(domain)
 
     def inside(p: np.ndarray) -> np.ndarray:
-        """A point is inside when an active cell touches it (bars may run along the boundary)."""
+        """A point is inside when a cell of the part touches it (bars may run along the boundary)."""
         g = (p - np.asarray(domain.origin, float)) / domain.h
         ok = np.zeros(len(p), bool)
         for s in np.stack(np.meshgrid(*[(-1e-6, 1e-6)] * dim, indexing="ij"), -1).reshape(-1, dim):
             c = np.floor(g + s).astype(int)
             valid = np.all((c >= 0) & (c < np.array(domain.shape)), axis=1)
-            ok[valid] |= active[tuple(c[valid].T)]
+            ok[valid] |= part[tuple(c[valid].T)]
         return ok
-    pot = ground_structure(X[sel], stride * domain.h, None if active.all() else inside)
+    pot = ground_structure(X[sel], None if part.all() else inside, spacing=domain.h)
     lay = truss_layout(X[sel], held[sel], f[sel], pot)
     return lay.volume, lay, stride
 
@@ -164,8 +180,8 @@ def truss_layout(nodes: np.ndarray, held: np.ndarray, loads: np.ndarray, potenti
         s = np.flatnonzero(active)
         B, m = equilibrium(s), len(s)
         if nc == 1:                                           # q = q⁺ − q⁻, a = q⁺/σ_t + q⁻/σ_c
-            r = linprog(np.r_[length[s] / sigma_t, length[s] / sigma_c], A_eq=sp.hstack([B, -B], format="csc"), b_eq=b[:, 0],
-                        method="highs")
+            r = linprog(np.r_[length[s] / sigma_t, length[s] / sigma_c], A_eq=sp.hstack([B, -B], format="csc"),
+                        b_eq=b[:, 0], method="highs")
         else:                                                  # a, then q_c free, |q_c| within the limits
             eye, zero = sp.eye(m, format="csc"), sp.csc_matrix((m, m))
             up = [sp.hstack([-lim * eye, *(sgn * eye if k == c else zero for k in range(nc))])
@@ -189,8 +205,11 @@ def truss_layout(nodes: np.ndarray, held: np.ndarray, loads: np.ndarray, potenti
         bad = np.flatnonzero((use > 1 + tol) & ~active)
         if not bad.size:
             break
-        most = max(200, m // 2)                                # the worst first, at most half as many as there are
-        active[bad[np.argsort(-use[bad])[:most]]] = True
+        # The worst first, at most half as many as there are. When only a few violate, the volume is optimal already and
+        # the virtual field is not unique: the next largest strains join, or the last rounds add one bar at a time.
+        rest = np.flatnonzero(~active)
+        most = min(max(200, m // 2), max(len(bad), 200, m // 10))
+        active[rest[np.argsort(-use[rest])[:most]]] = True
     if nc == 1:
         q = (r.x[:m] - r.x[m:])[:, None]
         a = r.x[:m] / sigma_t + r.x[m:] / sigma_c
