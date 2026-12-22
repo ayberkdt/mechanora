@@ -29,3 +29,22 @@ Linux result was reproduced here with NumPy 2.5.5, SciPy 1.18.1, torch 2.16.0 (3
 
 The Windows-only line-search failure could not be reproduced on this machine; its fix is argued from the log
 (`residuals = [1.0, 4.1, 0.011, ..., 5e-09]`, line search without an acceptable step) and stays to be confirmed by CI.
+
+## Oldest declared versions (22 Dec 2026)
+
+`pyproject.toml` declared numpy>=1.26, scipy>=1.11, torch>=2.2 for Python 3.11, but no run had used them. The fast suite
+at `8043f0d` with Python 3.11.18, NumPy 1.26.4, SciPy 1.11.4 and torch 2.2.2 gave 4857 passed and 32 failed
+(`docs/olcumler/tmd_p1_en_eski_surumler.txt`):
+
+| Cause | Tests | Change |
+|---|---|---|
+| The library calls SciPy's Krylov solvers with `rtol`, which exists since SciPy 1.12 | 20 in `test_saddle`, `test_solver_diagnostics`, `test_mesh_locking`, `test_mixed_kg` | `scipy>=1.12` declared |
+| `numpy.trapezoid` exists since NumPy 2.0 | 8 in `test_cure_slab`, `test_damage`; one call in the library (`core.random_vibration`, written on this branch) | `scipy.integrate.trapezoid` in the tests, a sum in the library |
+| The API snapshot held what classes inherit from torch, SciPy and Python | API surface | attributes defined in toporlogy only (1952 inherited names dropped, none of ours) |
+| The lattice cells depended on how a sort orders equal numbers | found before by LT6 | see `TMD_T10_lattice.md` |
+| A rounding-level strict xfail passes | H9b | marker `rounding_level` |
+
+With SciPy 1.12.0 and these changes the ten affected files give 245 passed, H9b as a reported XPASS, and **two failures that remain**:
+`test_DF07c_post_hoc_fe_bar_with_a_local_bracket` (the local Newton iteration of the GTN model stops at a residual of
+9.3e-13 and is refused) and `test_V3_irregular_ramp_hold_unload_against_hereditary_oracle` (the reference of the test
+overflows in SciPy 1.12's `expm`; the library is not involved).

@@ -49,6 +49,8 @@ combination it used).
 - Sources read: NASA-STD-5020B to Section 4.4, DOT/FAA/AR-03/57, the paper and code of Alexandersen (2022), the NIST
   cryogenic tables, MIL-HDBK-5J tables. The fail-safe, vibration and layout papers were seen as records only.
 - The Windows part of P1 (energy line search) was derived from the CI log; it was not run on Windows.
+- With the oldest declared versions (Python 3.11, NumPy 1.26, SciPy 1.12, torch 2.2) two existing tests fail; the causes
+  are in `prereg/TMD_P1_portability.md`.
 - Flow is laminar and steady; no turbulence, buoyancy or two fluids. Thermomechanics is one-way.
 - Lattices: stiffness only, isotropic average; no strength, wall buckling, conductivity or print rules.
 - Bolts: no thread stripping, prying or fatigue. Vibration: one axis at a time, no shock spectra.

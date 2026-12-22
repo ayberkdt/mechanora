@@ -255,6 +255,7 @@ def test_h9a_training_order_does_not_matter(h9_data: tuple) -> None:
         assert normwise(a, b) <= 1e-9
 
 
+@pytest.mark.rounding_level
 @pytest.mark.xfail(strict=True, reason=(
     "H9b failed on the first run (2026-12-02): y -> -3.7 y + 120 moves the fitted mean by 1.5e-7 and the sd by "
     "2.5e-6 (normwise); the standardised data differ by rounding only, the REML optimum is flat (log-likelihoods "
