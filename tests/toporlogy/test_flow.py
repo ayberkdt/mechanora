@@ -10,6 +10,7 @@ import pytest
 import torch
 import yaml
 from _flow_reference import topflow
+from scipy.integrate import trapezoid
 
 from toporlogy.configuration.build import build_setup
 from toporlogy.configuration.registry import ConfigError
@@ -419,7 +420,7 @@ def test_nf9_mass_balance() -> None:
     outlet = nodes(d, lambda X: (X[:, 1] < 1e-9) & (X[:, 0] > 0.7 - 1e-9) & (X[:, 0] < 0.9 + 1e-9))
     qi, qo = f.boundary_flux(U, inlet), f.boundary_flux(U, outlet)
     s = np.linspace(0, 1, len(inlet))
-    want = -0.2 * np.trapezoid(4 * s * (1 - s), s)
+    want = -0.2 * trapezoid(4 * s * (1 - s), s)
     print(f"\nNF9 inflow {qi:.6f} (parabola through the nodes {want:.6f}), outflow {qo:.6f}")
     assert abs(qi - want) <= 1e-12 and abs(qi + qo) <= 1e-9
 

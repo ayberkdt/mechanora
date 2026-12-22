@@ -8,7 +8,7 @@ version = "0.2.0"
 description = "Topology optimisation of structures, heat paths and channels: differentiable FEM, OC/MMA, stress, buckling, vibration, fail-safe, manufacturing and connectivity constraints, multigrid, checked and printable output"
 readme = "README.md"
 requires-python = ">=3.11"
-dependencies = ["numpy>=1.26", "scipy>=1.11", "torch>=2.2", "pyyaml>=6"]
+dependencies = ["numpy>=1.26", "scipy>=1.12", "torch>=2.2", "pyyaml>=6"]
 # proprietary, all rights reserved (LICENSE); "Private :: Do Not Upload" makes PyPI reject an accidental upload
 classifiers = ["License :: Other/Proprietary License", "Private :: Do Not Upload"]
 
