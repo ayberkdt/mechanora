@@ -56,8 +56,12 @@ def two_case_supports(base: dict[str, Any]) -> list[dict[str, Any]]:
 
 
 TRANSIENT = ("transient_heat", "dynamics_newmark")
-OTHER_STATE = ("heat_conduction",)                                    # static state, but no displacement field
+OTHER_STATE = ("heat_conduction", "flow", "conjugate_heat")           # static state, but no displacement field
 HEAT_BASE = {k: v for k, v in B2.items() if k != "load_cases"}        # heat: no load cases, supports are sinks
+FLOW_BASE = {k: v for k, v in HEAT_BASE.items() if k != "supports"}   # flow: no supports either
+FLOW = {"viscosity": 1.0, "alpha_max": 100.0,
+        "inlets": [{"where": {"type": "plane", "axis": "x", "at": "min"}, "velocity": [1.0, 0.0]}],
+        "outlets": [{"where": {"type": "plane", "axis": "x", "at": "max"}}]}
 
 
 def physics_for(p: str) -> tuple[dict[str, Any], dict[str, Any]]:
@@ -66,6 +70,11 @@ def physics_for(p: str) -> tuple[dict[str, Any], dict[str, Any]]:
         return HEAT_BASE, {"type": p, "dt": 0.5, "n_steps": 3, "source_density": 1.0}
     if p == "heat_conduction":
         return HEAT_BASE, {"type": p, "source_density": 1.0}
+    if p == "flow":
+        return FLOW_BASE, {"type": p, **FLOW}
+    if p == "conjugate_heat":
+        return FLOW_BASE, {"type": p, **FLOW, "k_fluid": 1.0, "k_solid": 10.0, "heat_capacity": 1.0,
+                           "source_density": 1.0}
     if p == "dynamics_newmark":
         return B2, {"type": p, "dt": 1.0, "n_steps": 3}
     if p == "thermoelastic":
@@ -91,8 +100,12 @@ STATE = {  # response spec (objective) for a state response
     "thermal_compliance": "thermal_compliance",
     "mean_temperature": "mean_temperature",
     "peak_temperature": {"type": "peak_temperature", "T_max": 10.0},
+    "flow_dissipation": "flow_dissipation",
+    "pressure_drop": {"type": "pressure_drop", "inlet": {"type": "plane", "axis": "x", "at": "min"},
+                      "outlet": {"type": "plane", "axis": "x", "at": "max"}},
 }
 HEAT_RESPONSES = ("thermal_compliance", "mean_temperature", "peak_temperature")
+FLOW_RESPONSES = ("flow_dissipation", "pressure_drop")
 EIGEN = {"frequency": {"type": "maximize", "response": {"type": "frequency"}},
          "eigenvalue": {"type": "maximize", "response": {"type": "eigenvalue"}},
          "min_eigenvalue_ks": {"type": "maximize", "response": {"type": "min_eigenvalue_ks"}},
@@ -129,7 +142,9 @@ def cell_pattern(response: str, physics: str) -> str:
     if response == "dynamic_compliance":
         return r"needs physics dynamics_newmark"
     if response in HEAT_RESPONSES:
-        return r"needs physics heat_conduction"
+        return r"needs physics heat_conduction or conjugate_heat"
+    if response in FLOW_RESPONSES:
+        return r"needs physics flow or conjugate_heat"
     if physics in TRANSIENT or physics in OTHER_STATE:
         return rf"unsupported combination \(catalog\): response {response} with physics {physics}: needs the static " \
                r"state u"

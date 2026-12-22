@@ -365,6 +365,8 @@ class Study:
         for c in self.constraints:
             if isinstance(c.response, Volume):
                 return self.domain.uniform_start(c.upper, weighted=bool(getattr(c.response, "weighted", False)))
+            if c.response.name == "fluid_volume":                       # a bound on the empty share (optimization.flow)
+                return self.domain.uniform_start(1.0 - c.upper, weighted=bool(getattr(c.response, "weighted", False)))
         return np.full(self.domain.n_design, 0.5)
 
     START_TYPES = ("cosine", "random")

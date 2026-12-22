@@ -103,8 +103,8 @@ def heat_sinks(ctx: BuildContext, who: str) -> np.ndarray:
 
 
 def _needs_heat(ctx: BuildContext, who: str) -> None:
-    if getattr(ctx.physics, "name", "") != "heat_conduction":
-        raise ValueError(f"{who} needs physics heat_conduction")
+    if getattr(ctx.physics, "name", "") not in ("heat_conduction", "conjugate_heat"):
+        raise ValueError(f"{who} needs physics heat_conduction or conjugate_heat")
 
 
 def register_thermal() -> None:

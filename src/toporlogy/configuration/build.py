@@ -231,7 +231,7 @@ def build(resolved: dict[str, Any]) -> Setup:
     from toporlogy.optimization.study import Study
 
     r = resolved
-    from toporlogy.configuration.schema import HEAT_SINK_PHYSICS, NO_LOAD_PHYSICS
+    from toporlogy.configuration.schema import UNHELD_PHYSICS, NO_LOAD_PHYSICS
     no_load = r["physics"]["type"] in NO_LOAD_PHYSICS
     combos_r = r.get("combinations") or []
     weights = [float(c["weight"]) for c in r["load_cases"]] + [float(c["weight"]) for c in combos_r]
@@ -271,7 +271,7 @@ def build(resolved: dict[str, Any]) -> Setup:
         dummy._no_interface = True
         lcs = [LoadCase("modal", [dummy])]
     combos = [Combination(cb["name"], dict(cb["factors"])) for cb in combos_r]
-    sinks = r["physics"]["type"] in HEAT_SINK_PHYSICS
+    sinks = r["physics"]["type"] in UNHELD_PHYSICS
     bcs = _boundary_conditions(d, default_sup, lcs, combos, sinks)
 
     cb = r.get("connectivity")

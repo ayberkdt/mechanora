@@ -17,6 +17,7 @@ from toporlogy.execution.cli import main
 
 OBJECTIVE = {"transient_heat": "transient_thermal_compliance", "dynamics_newmark": "dynamic_compliance",
              "nonlinear_elasticity": "end_compliance", "heat_conduction": "thermal_compliance",
+             "flow": "flow_dissipation", "conjugate_heat": "thermal_compliance",
              "modal": {"type": "maximize", "response": {"type": "min_eigenvalue_ks"}}}
 
 

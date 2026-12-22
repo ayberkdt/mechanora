@@ -75,7 +75,7 @@ ELEMENTS: tuple[Element, ...] = (
     Element("Q4", 2, "square", 4, 2, "bilinear", "2 x 2 Gauss", ("elasticity", "modal", "nonlinear_elasticity",
                                                                   "tensor_elasticity", "thermoelastic",
                                                                   "transient_heat", "dynamics_newmark",
-                                                                  "heat_conduction"),
+                                                                  "heat_conduction", "flow", "conjugate_heat"),
             "shear-locks in bending (parasitic shear)", _GRID, ("andreassen_2011", "cook_2002"),
             (T + "test_fem_mms.py::test_manufactured_solution_converges_at_second_order",
              T + "test_skfem_crosscheck.py::test_x1_stiffness",
@@ -89,7 +89,7 @@ ELEMENTS: tuple[Element, ...] = (
             "fem/elements.py: ke_q4im_from_D"),
     Element("H8", 3, "cube", 8, 3, "trilinear", "2 x 2 x 2 Gauss",
             ("elasticity", "elasticity_gmg", "modal", "nonlinear_elasticity", "tensor_elasticity", "thermoelastic",
-             "transient_heat", "dynamics_newmark", "heat_conduction"),
+             "transient_heat", "dynamics_newmark", "heat_conduction", "flow", "conjugate_heat"),
             "shear-locks in bending", _GRID,
             ("liu_tovar_2014", "cook_2002"),
             (T + "test_fem_mms.py::test_manufactured_solution_converges_at_second_order",
@@ -274,6 +274,29 @@ PHYSICS: tuple[Physics, ...] = (
              T + "test_steady_heat.py::test_sh8_design_gradient_against_finite_differences"),
             "E_active scales the conductivity (k = conductivity E / E0); the physical density x weights the wetted "
             "faces (density, interface difference or product)"),
+    Physics("flow", "steady incompressible Navier-Stokes with a Brinkman term alpha(E) u; density 0 = Stokes; Q1-Q1 "
+                    "with SUPG / PSPG",
+            "exact derivative of the stabilised residual, including the stabilisation parameter",
+            "unsymmetric, indefinite structure (velocity and pressure)",
+            "sparse LU in nested-dissection order with a residual check; Newton with backtracking, then a density "
+            "continuation", ("cpu",), (2, 3), ("Q4", "H8"),
+            "inlets (velocity), outlets (pressure), symmetry planes; every other boundary face is a no-slip wall; no "
+            "supports", "Newton residual <= rtol x the residual of the driving conditions, else FlowNotConverged",
+            "assembled unsymmetric tangent and its factors",
+            (T + "test_flow.py::test_nf3_kovasznay", T + "test_flow.py::test_nf5_residual_against_scikit_fem",
+             T + "test_flow.py::test_nf6_published_objectives",
+             T + "test_flow.py::test_nf7_design_gradients_of_the_flow_responses"),
+            "E_active scales the resistance (alpha = alpha_max E / E0): a full element is solid; laminar, steady"),
+    Physics("conjugate_heat", "physics flow, then c u . grad T - div(k(x) grad T) = q in fluid and solid (forced "
+                              "convection, SUPG)", "the flow tangent; the energy equation is linear in T",
+            "unsymmetric", "sparse LU of both systems with residual checks; the adjoint solves both transposed",
+            ("cpu",), (2, 3), ("Q4", "H8"),
+            "as flow, with a temperature at every inlet and at the nodes of temperatures; other faces adiabatic",
+            "as flow; the energy equation is a direct solve", "assembled tangents and their factors",
+            (T + "test_flow.py::test_nf12_nusselt_numbers_of_the_channel",
+             T + "test_flow.py::test_nf13_heat_balance",
+             T + "test_flow.py::test_nf14_design_gradients_through_flow_and_heat"),
+            "E_active scales the resistance; the physical density x interpolates the conductivity"),
     Physics("dynamics_newmark", "M(x) u'' + C u' + K(E) u = s(t) F (Newmark average acceleration, from rest, Rayleigh "
                                 "C = a M + b K)", "K_eff = K + c0 M + c1 C, linear in E and rho",
             "symmetric positive definite (M SPD: rhomin_ratio > 0)",
@@ -936,7 +959,7 @@ class Cell:
 
 
 PHYS = ("elasticity", "elasticity_gmg", "modal", "nonlinear_elasticity", "tensor_elasticity", "thermoelastic",
-        "transient_heat", "dynamics_newmark", "plate", "heat_conduction")
+        "transient_heat", "dynamics_newmark", "plate", "heat_conduction", "flow", "conjugate_heat")
 
 # responses that do not read the study's physics (no state solve, or an own auxiliary solve); evidence with elasticity
 PHYSICS_INDEPENDENT: dict[str, tuple[str, ...]] = {
@@ -953,6 +976,7 @@ PHYSICS_INDEPENDENT: dict[str, tuple[str, ...]] = {
     "phase_volume": (T + "test_multi_material.py::test_v4_gradients_finite_difference",),
     "mass": (T + "test_multi_material.py::test_v4_gradients_finite_difference",),
     "cost": (T + "test_multi_material.py::test_v4_gradients_finite_difference",),
+    "fluid_volume": (T + "test_flow.py::test_nf7_design_gradients_of_the_flow_responses",),
 }
 # composites: their status is the weakest status of their parts
 COMPOSITE_RESPONSES = ("maximize", "weighted_sum")
@@ -965,9 +989,10 @@ TRANSIENT_PHYSICS = ("transient_heat", "dynamics_newmark")
 _NO_STATE_TRANSIENT = Cell(UNSUPPORTED, reason="needs the static state u; the transient physics integrates a time "
                                                "history (no static state)", enforced="catalog")
 # physics whose static state is not a displacement field
-_OTHER_STATE = {"heat_conduction": Cell(UNSUPPORTED, reason="needs the static state u (displacements); the state of "
-                                                            "heat_conduction is the nodal temperature",
-                                        enforced="catalog")}
+_OTHER_STATE = {p: Cell(UNSUPPORTED, reason=f"needs the static state u (displacements); the state of {p} is {state}",
+                        enforced="catalog")
+                for p, state in (("heat_conduction", "the nodal temperature"), ("flow", "velocity and pressure"),
+                                 ("conjugate_heat", "velocity, pressure and temperature"))}
 _NO_DISPLACEMENT = (*TRANSIENT_PHYSICS, *_OTHER_STATE)
 _STATE_T = {**{p: _NO_STATE_TRANSIENT for p in TRANSIENT_PHYSICS}, **_OTHER_STATE}
 _MODAL_ONLY_T = {p: _MODAL_ONLY for p in _NO_DISPLACEMENT}
@@ -1077,12 +1102,21 @@ RESPONSE_MATRIX: dict[str, dict[str, Cell]] = {
              T + "test_transient_study.py::test_ds3_gradient_finite_difference")))},
     **{r: {p: (Cell(SUPPORTED, (T + "test_steady_heat.py::test_sh8_design_gradient_against_finite_differences", ev))
                if p == "heat_conduction" else
-               Cell(UNSUPPORTED, reason="needs physics heat_conduction", enforced="component")) for p in PHYS}
+               Cell(SUPPORTED, (T + "test_flow.py::test_nf14_design_gradients_through_flow_and_heat",))
+               if p == "conjugate_heat" else
+               Cell(UNSUPPORTED, reason="needs physics heat_conduction or conjugate_heat", enforced="component"))
+           for p in PHYS}
        for r, ev in (
            ("thermal_compliance", T + "test_steady_heat.py::test_sh7_objective_and_sensitivity_of_the_99_line_heat_"
                                       "code"),
            ("mean_temperature", T + "test_steady_heat.py::test_sh6_equals_scikit_fem_with_convection_and_radiation"),
            ("peak_temperature", T + "test_steady_heat.py::test_sh13_yaml_equals_python_and_runs"))},
+    **{r: {p: (Cell(SUPPORTED, (T + "test_flow.py::test_nf7_design_gradients_of_the_flow_responses",))
+               if p == "flow" else
+               Cell(NOT_VERIFIED, reason="builds; the same response of the same flow state, no own test")
+               if p == "conjugate_heat" else
+               Cell(UNSUPPORTED, reason="needs physics flow or conjugate_heat", enforced="component")) for p in PHYS}
+       for r in ("flow_dissipation", "pressure_drop")},
 }
 
 

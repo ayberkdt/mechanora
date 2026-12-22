@@ -7,8 +7,11 @@ import math
 import _anchors
 import numpy as np
 import pytest
+import torch
 
+from toporlogy.design.chain import HeavisideProjection
 from toporlogy.fem.mesh.contact import OPEN, SLIP_NEG, SLIP_POS, STICK, _friction_ties
+from toporlogy.optimization.cell_topology import _project
 from toporlogy.solvers.newton import Linearization, NewtonSettings, newton
 
 
@@ -54,3 +57,19 @@ def test_anchor_policy(monkeypatch: pytest.MonkeyPatch) -> None:
     for bad in ({**ref, "f": 1.0 + 1e-6}, {**ref, "g": [1.0, -2.0, 0.0]}, {**ref, "s": "no"}, {k: ref[k] for k in "fgn"}):
         with pytest.raises(AssertionError):
             _anchors.assert_anchor(bad, ref)
+
+
+def test_projected_densities_stay_in_the_unit_interval() -> None:
+    """The scalar and the vector tanh differ in the last bit, so x̃ ≈ 0 could give x̂ = −6e-17 and x̂^3.5 = NaN (the
+    weekly CI job on Linux). The gradient is that of the formula, also where the value was cut."""
+    tiny = np.r_[0.0, 1.2e-14, 1e-16, 1.0, 1.0 + 7e-16, np.linspace(0.0, 1.0, 3195)]
+    for beta in (1.0, 2.0, 4.0, 6.4, 8.0, 16.0, 32.0, 64.0):
+        for eta in (0.3, 0.4, 0.45, 0.5, 0.55, 0.6, 0.7):
+            x = torch.tensor(tiny, requires_grad=True)
+            y = HeavisideProjection(beta, eta)(x)
+            assert float(y.detach().min()) >= 0.0 and float(y.detach().max()) <= 1.0
+            assert bool(torch.isfinite(y.detach() ** 3.5).all())
+            (g,) = torch.autograd.grad(y.sum(), x)
+            z, dz = _project(tiny, beta, eta)
+            assert z.min() >= 0.0 and z.max() <= 1.0 and np.isfinite(z ** 3.5).all()
+            assert np.abs(g.numpy() - dz).max() <= 1e-12 * dz.max() and dz.min() >= 0.0

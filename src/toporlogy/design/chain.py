@@ -22,7 +22,7 @@ import torch.nn.functional as tF
 from toporlogy.references import cite
 from toporlogy.core.domain import Domain, require_grid
 
-__all__ = ["Chain", "Embed", "DensityFilter", "HeavisideProjection", "Passive", "standard_chain"]
+__all__ = ["Chain", "Embed", "DensityFilter", "HeavisideProjection", "Passive", "standard_chain", "unit_interval"]
 
 
 def _t(a: np.ndarray, dtype: torch.dtype = torch.float64) -> torch.Tensor:
@@ -176,8 +176,18 @@ class _SparseApply(torch.autograd.Function):
 
 
 @cite("ferrari_sigmund_2020", note="Eq. (1) tanh projection")
+def unit_interval(x: torch.Tensor) -> torch.Tensor:
+    """``x`` with values outside [0, 1] set to the bound (for excess at rounding level); gradient that of ``x``."""
+    with torch.no_grad():
+        excess = x.clamp(0.0, 1.0) - x
+    return x + excess
+
+
 class HeavisideProjection(torch.nn.Module):
     """x̂ = (tanh(βη) + tanh(β(x̃ − η))) / (tanh(βη) + tanh(β(1 − η))); β and η are plain attributes.
+
+    Rounding between the scalar and the vector tanh can put x̂ at −6e-17 for x̃ = 0, and a negative density to a
+    non-integer power is NaN; :func:`unit_interval` removes that excess and leaves the gradient as it is.
 
     Element-wise, so several design fields ``(n_fields, *shape)`` are projected with the same β and η."""
 
@@ -188,7 +198,7 @@ class HeavisideProjection(torch.nn.Module):
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         b, e = self.beta, self.eta
         a, d = math.tanh(b * e), math.tanh(b * (1.0 - e))
-        return (a + torch.tanh(b * (x - e))) / (a + d)
+        return unit_interval((a + torch.tanh(b * (x - e))) / (a + d))
 
 
 class Passive(torch.nn.Module):

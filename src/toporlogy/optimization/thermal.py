@@ -1,7 +1,9 @@
-"""Responses of a steady temperature field (physics ``heat_conduction``, :mod:`toporlogy.fem.steady_heat`).
+"""Responses of a steady temperature field (physics ``heat_conduction``, :mod:`toporlogy.fem.steady_heat`, and
+``conjugate_heat``, :mod:`toporlogy.fem.flow`).
 
-The state of that physics is the nodal temperature T, so ``ctx.U`` is (n_nodes, n_cases) and ``ctx.F`` the nodal heat
-input Q. With T_ref the level the heat flows to (the coldest sink or ambient unless given):
+The temperatures are the whole state of ``heat_conduction`` and the last block of the state of ``conjugate_heat``; the
+loads ``ctx.F`` hold the nodal heat input Q in the same rows. With T_ref the level the heat flows to (the coldest sink
+or ambient unless given):
 
 * :class:`ThermalCompliance`: J = Σ_c w_c Σ_i Q_ic (T_ic − T_ref), the mean temperature rise weighted by the heat
   input. For one sink temperature and no surface loss it is Qᵀ K⁻¹ Q, the classical objective of conduction designs.
@@ -32,11 +34,11 @@ __all__ = ["ThermalCompliance", "MeanTemperature", "TemperatureRatio", "nodal_de
 
 def _temperature(ctx: EvalContext, who: str) -> torch.Tensor:
     """The nodal temperatures (nn, n_cases) of the context, refused for a physics without a temperature state."""
-    if getattr(ctx.physics, "name", "") != "heat_conduction":
-        raise ValueError(f"{who} needs physics heat_conduction (its state is the nodal temperature)")
+    if getattr(ctx.physics, "name", "") not in ("heat_conduction", "conjugate_heat"):
+        raise ValueError(f"{who} needs physics heat_conduction or conjugate_heat (a nodal temperature state)")
     if ctx.U is None:
         raise ValueError(f"{who} needs the temperature state")
-    return ctx.U
+    return ctx.U[getattr(ctx.physics, "temperature_offset", 0):]
 
 
 def nodal_density(domain: Domain, x: torch.Tensor) -> torch.Tensor:
@@ -62,7 +64,8 @@ class ThermalCompliance(Response):
     def __call__(self, ctx: EvalContext) -> torch.Tensor:
         T = _temperature(ctx, self.name)
         ref = float(ctx.physics.reference_temperature) if self.reference is None else self.reference
-        per = (torch.as_tensor(np.asarray(ctx.F, float), dtype=T.dtype) * (T - ref)).sum(dim=0)
+        Q = np.asarray(ctx.F, float)[getattr(ctx.physics, "temperature_offset", 0):]
+        per = (torch.as_tensor(Q, dtype=T.dtype) * (T - ref)).sum(dim=0)
         if self.weights is None:
             return per.sum()
         if self.weights.size != per.numel():

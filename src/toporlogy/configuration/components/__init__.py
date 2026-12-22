@@ -14,6 +14,7 @@ def register_all() -> None:
     from toporlogy.configuration.components.boundary import register_boundary
     from toporlogy.configuration.components.core import register_core
     from toporlogy.configuration.components.design import register_design
+    from toporlogy.configuration.components.flow import register_flow
     from toporlogy.configuration.components.geometry import register_geometry
     from toporlogy.configuration.components.physics import register_physics
     from toporlogy.configuration.components.responses import register_responses
@@ -21,6 +22,6 @@ def register_all() -> None:
     from toporlogy.configuration.components.thermal import register_thermal
     from toporlogy.configuration.post_steps import register_post_steps
     for fn in (register_core, register_geometry, register_boundary, register_design, register_physics,
-               register_responses, register_schedules, register_thermal, register_post_steps):
+               register_responses, register_schedules, register_thermal, register_flow, register_post_steps):
         fn()
     _DONE = True
