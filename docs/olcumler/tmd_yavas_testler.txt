@@ -52,100 +52,100 @@ python -m pytest <files> -m "(slow or baseline) and not gmsh and not pardiso" -q
 .........x....................x..xxxx.x.                                 [100%]
 =============================== warnings summary ===============================
 tests/toporlogy/test_sweep_connectivity.py::test_sweep_connectivity[c01_2d_split_far]
-  /home/claude/check/src/toporlogy/optimization/study.py:518: MMASubproblemWarning: MMA step 17: the subproblem dual did not converge (ABNORMAL: , 3 L-BFGS-B iterations, residual 1.54e-01 > 1.2e-06); the step uses the last multipliers
+  src/toporlogy/optimization/study.py:518: MMASubproblemWarning: MMA step 17: the subproblem dual did not converge (ABNORMAL: , 3 L-BFGS-B iterations, residual 1.54e-01 > 1.2e-06); the step uses the last multipliers
     xnew = self.optimizer.step(x, ev.f0, ev.df0, ev.g, ev.dg, cfn)
 
 tests/toporlogy/test_sweep_connectivity.py::test_sweep_connectivity[c03_2d_four_columns]
-  /home/claude/check/src/toporlogy/optimization/study.py:518: MMASubproblemWarning: MMA step 1: the subproblem dual did not converge (ABNORMAL: , 2 L-BFGS-B iterations, residual 7.22e-02 > 1.1e-06); the step uses the last multipliers
+  src/toporlogy/optimization/study.py:518: MMASubproblemWarning: MMA step 1: the subproblem dual did not converge (ABNORMAL: , 2 L-BFGS-B iterations, residual 7.22e-02 > 1.1e-06); the step uses the last multipliers
     xnew = self.optimizer.step(x, ev.f0, ev.df0, ev.g, ev.dg, cfn)
 
 tests/toporlogy/test_sweep_connectivity.py::test_sweep_connectivity[c05_2d_low_vf_0p08]
-  /home/claude/check/src/toporlogy/optimization/study.py:518: MMASubproblemWarning: MMA step 2: the subproblem dual did not converge (ABNORMAL: , 3 L-BFGS-B iterations, residual 2.26e-03 > 1.0e-06); the step uses the last multipliers
+  src/toporlogy/optimization/study.py:518: MMASubproblemWarning: MMA step 2: the subproblem dual did not converge (ABNORMAL: , 3 L-BFGS-B iterations, residual 2.26e-03 > 1.0e-06); the step uses the last multipliers
     xnew = self.optimizer.step(x, ev.f0, ev.df0, ev.g, ev.dg, cfn)
 
 tests/toporlogy/test_sweep_connectivity.py::test_sweep_connectivity[c05_2d_low_vf_0p08]
-  /home/claude/check/src/toporlogy/optimization/study.py:518: MMASubproblemWarning: MMA step 13: the subproblem dual did not converge (ABNORMAL: , 5 L-BFGS-B iterations, residual 5.29e-01 > 1.6e-06); the step uses the last multipliers
+  src/toporlogy/optimization/study.py:518: MMASubproblemWarning: MMA step 13: the subproblem dual did not converge (ABNORMAL: , 5 L-BFGS-B iterations, residual 5.29e-01 > 1.6e-06); the step uses the last multipliers
     xnew = self.optimizer.step(x, ev.f0, ev.df0, ev.g, ev.dg, cfn)
 
 tests/toporlogy/test_sweep_connectivity.py::test_sweep_connectivity[c05_2d_low_vf_0p08]
-  /home/claude/check/src/toporlogy/optimization/study.py:518: MMASubproblemWarning: MMA step 47: the subproblem dual did not converge (ABNORMAL: , 4 L-BFGS-B iterations, residual 7.40e-02 > 1.1e-06); the step uses the last multipliers
+  src/toporlogy/optimization/study.py:518: MMASubproblemWarning: MMA step 47: the subproblem dual did not converge (ABNORMAL: , 4 L-BFGS-B iterations, residual 7.40e-02 > 1.1e-06); the step uses the last multipliers
     xnew = self.optimizer.step(x, ev.f0, ev.df0, ev.g, ev.dg, cfn)
 
 tests/toporlogy/test_sweep_connectivity.py::test_sweep_connectivity[c05_2d_low_vf_0p08]
-  /home/claude/check/src/toporlogy/optimization/study.py:518: MMASubproblemWarning: MMA step 69: the subproblem dual did not converge (ABNORMAL: , 5 L-BFGS-B iterations, residual 4.44e-02 > 1.0e-06); the step uses the last multipliers
+  src/toporlogy/optimization/study.py:518: MMASubproblemWarning: MMA step 69: the subproblem dual did not converge (ABNORMAL: , 5 L-BFGS-B iterations, residual 4.44e-02 > 1.0e-06); the step uses the last multipliers
     xnew = self.optimizer.step(x, ev.f0, ev.df0, ev.g, ev.dg, cfn)
 
 tests/toporlogy/test_sweep_connectivity.py::test_sweep_connectivity[c05_2d_low_vf_0p08]
-  /home/claude/check/src/toporlogy/optimization/study.py:518: MMASubproblemWarning: MMA step 70: the subproblem dual did not converge (ABNORMAL: , 4 L-BFGS-B iterations, residual 4.77e-02 > 1.0e-06); the step uses the last multipliers
+  src/toporlogy/optimization/study.py:518: MMASubproblemWarning: MMA step 70: the subproblem dual did not converge (ABNORMAL: , 4 L-BFGS-B iterations, residual 4.77e-02 > 1.0e-06); the step uses the last multipliers
     xnew = self.optimizer.step(x, ev.f0, ev.df0, ev.g, ev.dg, cfn)
 
 tests/toporlogy/test_sweep_connectivity.py::test_sweep_connectivity[c08_2d_asym_weak_OC]
-  /home/claude/check/src/toporlogy/optimization/study.py:518: MMASubproblemWarning: MMA step 16: the subproblem dual did not converge (ABNORMAL: , 3 L-BFGS-B iterations, residual 1.90e-01 > 1.2e-06); the step uses the last multipliers
+  src/toporlogy/optimization/study.py:518: MMASubproblemWarning: MMA step 16: the subproblem dual did not converge (ABNORMAL: , 3 L-BFGS-B iterations, residual 1.90e-01 > 1.2e-06); the step uses the last multipliers
     xnew = self.optimizer.step(x, ev.f0, ev.df0, ev.g, ev.dg, cfn)
 
 tests/toporlogy/test_sweep_connectivity.py::test_sweep_connectivity[c09_2d_multiload]
-  /home/claude/check/src/toporlogy/optimization/study.py:518: MMASubproblemWarning: MMA step 17: the subproblem dual did not converge (ABNORMAL: , 3 L-BFGS-B iterations, residual 1.63e-01 > 1.2e-06); the step uses the last multipliers
+  src/toporlogy/optimization/study.py:518: MMASubproblemWarning: MMA step 17: the subproblem dual did not converge (ABNORMAL: , 3 L-BFGS-B iterations, residual 1.63e-01 > 1.2e-06); the step uses the last multipliers
     xnew = self.optimizer.step(x, ev.f0, ev.df0, ev.g, ev.dg, cfn)
 
 tests/toporlogy/test_sweep_connectivity.py::test_sweep_connectivity[c09_2d_multiload]
-  /home/claude/check/src/toporlogy/optimization/study.py:518: MMASubproblemWarning: MMA step 7: the subproblem dual did not converge (ABNORMAL: , 6 L-BFGS-B iterations, residual 4.68e-02 > 1.4e-06); the step uses the last multipliers
+  src/toporlogy/optimization/study.py:518: MMASubproblemWarning: MMA step 7: the subproblem dual did not converge (ABNORMAL: , 6 L-BFGS-B iterations, residual 4.68e-02 > 1.4e-06); the step uses the last multipliers
     xnew = self.optimizer.step(x, ev.f0, ev.df0, ev.g, ev.dg, cfn)
 
 tests/toporlogy/test_sweep_connectivity.py::test_sweep_connectivity[c10_2d_one_support]
-  /home/claude/check/src/toporlogy/optimization/study.py:518: MMASubproblemWarning: MMA step 2: the subproblem dual did not converge (ABNORMAL: , 8 L-BFGS-B iterations, residual 1.99e-02 > 1.0e-06); the step uses the last multipliers
+  src/toporlogy/optimization/study.py:518: MMASubproblemWarning: MMA step 2: the subproblem dual did not converge (ABNORMAL: , 8 L-BFGS-B iterations, residual 1.99e-02 > 1.0e-06); the step uses the last multipliers
     xnew = self.optimizer.step(x, ev.f0, ev.df0, ev.g, ev.dg, cfn)
 
 tests/toporlogy/test_sweep_connectivity.py::test_sweep_connectivity[c10_2d_one_support]
-  /home/claude/check/src/toporlogy/optimization/study.py:518: MMASubproblemWarning: MMA step 11: the subproblem dual did not converge (ABNORMAL: , 9 L-BFGS-B iterations, residual 7.40e-03 > 1.0e-06); the step uses the last multipliers
+  src/toporlogy/optimization/study.py:518: MMASubproblemWarning: MMA step 11: the subproblem dual did not converge (ABNORMAL: , 9 L-BFGS-B iterations, residual 7.40e-03 > 1.0e-06); the step uses the last multipliers
     xnew = self.optimizer.step(x, ev.f0, ev.df0, ev.g, ev.dg, cfn)
 
 tests/toporlogy/test_sweep_connectivity.py::test_sweep_connectivity[c10_2d_one_support]
-  /home/claude/check/src/toporlogy/optimization/study.py:518: MMASubproblemWarning: MMA step 20: the subproblem dual did not converge (ABNORMAL: , 9 L-BFGS-B iterations, residual 7.78e-03 > 1.0e-06); the step uses the last multipliers
+  src/toporlogy/optimization/study.py:518: MMASubproblemWarning: MMA step 20: the subproblem dual did not converge (ABNORMAL: , 9 L-BFGS-B iterations, residual 7.78e-03 > 1.0e-06); the step uses the last multipliers
     xnew = self.optimizer.step(x, ev.f0, ev.df0, ev.g, ev.dg, cfn)
 
 tests/toporlogy/test_sweep_connectivity.py::test_sweep_connectivity[c10_2d_one_support]
-  /home/claude/check/src/toporlogy/optimization/study.py:518: MMASubproblemWarning: MMA step 10: the subproblem dual did not converge (ABNORMAL: , 4 L-BFGS-B iterations, residual 6.18e-02 > 1.1e-06); the step uses the last multipliers
+  src/toporlogy/optimization/study.py:518: MMASubproblemWarning: MMA step 10: the subproblem dual did not converge (ABNORMAL: , 4 L-BFGS-B iterations, residual 6.18e-02 > 1.1e-06); the step uses the last multipliers
     xnew = self.optimizer.step(x, ev.f0, ev.df0, ev.g, ev.dg, cfn)
 
 tests/toporlogy/test_sweep_connectivity.py::test_sweep_connectivity[c10_2d_one_support]
-  /home/claude/check/src/toporlogy/optimization/study.py:518: MMASubproblemWarning: MMA step 5: the subproblem dual did not converge (ABNORMAL: , 10 L-BFGS-B iterations, residual 1.72e-02 > 1.0e-06); the step uses the last multipliers
+  src/toporlogy/optimization/study.py:518: MMASubproblemWarning: MMA step 5: the subproblem dual did not converge (ABNORMAL: , 10 L-BFGS-B iterations, residual 1.72e-02 > 1.0e-06); the step uses the last multipliers
     xnew = self.optimizer.step(x, ev.f0, ev.df0, ev.g, ev.dg, cfn)
 
 tests/toporlogy/test_sweep_connectivity.py::test_sweep_connectivity[c12_3d_four_supports]
 tests/toporlogy/test_sweep_post.py::test_sweep_post_real[r5_onebody]
-  /home/claude/check/src/toporlogy/optimization/study.py:518: MMASubproblemWarning: MMA step 1: the subproblem dual did not converge (ABNORMAL: , 2 L-BFGS-B iterations, residual 1.88e-01 > 1.2e-06); the step uses the last multipliers
+  src/toporlogy/optimization/study.py:518: MMASubproblemWarning: MMA step 1: the subproblem dual did not converge (ABNORMAL: , 2 L-BFGS-B iterations, residual 1.88e-01 > 1.2e-06); the step uses the last multipliers
     xnew = self.optimizer.step(x, ev.f0, ev.df0, ev.g, ev.dg, cfn)
 
 tests/toporlogy/test_sweep_connectivity.py::test_sweep_connectivity[c12_3d_four_supports]
 tests/toporlogy/test_sweep_post.py::test_sweep_post_real[r5_onebody]
-  /home/claude/check/src/toporlogy/optimization/study.py:518: MMASubproblemWarning: MMA step 3: the subproblem dual did not converge (ABNORMAL: , 3 L-BFGS-B iterations, residual 1.68e-01 > 1.2e-06); the step uses the last multipliers
+  src/toporlogy/optimization/study.py:518: MMASubproblemWarning: MMA step 3: the subproblem dual did not converge (ABNORMAL: , 3 L-BFGS-B iterations, residual 1.68e-01 > 1.2e-06); the step uses the last multipliers
     xnew = self.optimizer.step(x, ev.f0, ev.df0, ev.g, ev.dg, cfn)
 
 tests/toporlogy/test_sweep_connectivity.py::test_sweep_connectivity[c12_3d_four_supports]
 tests/toporlogy/test_sweep_post.py::test_sweep_post_real[r5_onebody]
-  /home/claude/check/src/toporlogy/optimization/study.py:518: MMASubproblemWarning: MMA step 9: the subproblem dual did not converge (ABNORMAL: , 4 L-BFGS-B iterations, residual 9.56e-02 > 1.1e-06); the step uses the last multipliers
+  src/toporlogy/optimization/study.py:518: MMASubproblemWarning: MMA step 9: the subproblem dual did not converge (ABNORMAL: , 4 L-BFGS-B iterations, residual 9.56e-02 > 1.1e-06); the step uses the last multipliers
     xnew = self.optimizer.step(x, ev.f0, ev.df0, ev.g, ev.dg, cfn)
 
 tests/toporlogy/test_sweep_connectivity.py::test_sweep_connectivity[c12_3d_four_supports]
 tests/toporlogy/test_sweep_post.py::test_sweep_post_real[r5_onebody]
-  /home/claude/check/src/toporlogy/optimization/study.py:518: MMASubproblemWarning: MMA step 17: the subproblem dual did not converge (ABNORMAL: , 4 L-BFGS-B iterations, residual 6.37e-02 > 1.1e-06); the step uses the last multipliers
+  src/toporlogy/optimization/study.py:518: MMASubproblemWarning: MMA step 17: the subproblem dual did not converge (ABNORMAL: , 4 L-BFGS-B iterations, residual 6.37e-02 > 1.1e-06); the step uses the last multipliers
     xnew = self.optimizer.step(x, ev.f0, ev.df0, ev.g, ev.dg, cfn)
 
 tests/toporlogy/test_sweep_connectivity.py::test_sweep_connectivity[c12_3d_four_supports]
 tests/toporlogy/test_sweep_post.py::test_sweep_post_real[r5_onebody]
-  /home/claude/check/src/toporlogy/optimization/study.py:518: MMASubproblemWarning: MMA step 19: the subproblem dual did not converge (ABNORMAL: , 4 L-BFGS-B iterations, residual 6.24e-02 > 1.1e-06); the step uses the last multipliers
+  src/toporlogy/optimization/study.py:518: MMASubproblemWarning: MMA step 19: the subproblem dual did not converge (ABNORMAL: , 4 L-BFGS-B iterations, residual 6.24e-02 > 1.1e-06); the step uses the last multipliers
     xnew = self.optimizer.step(x, ev.f0, ev.df0, ev.g, ev.dg, cfn)
 
 tests/toporlogy/test_sweep_connectivity.py::test_sweep_connectivity[c13_3d_obstacle_three_loads]
-  /home/claude/check/src/toporlogy/optimization/study.py:518: MMASubproblemWarning: MMA step 7: the subproblem dual did not converge (ABNORMAL: , 3 L-BFGS-B iterations, residual 1.37e-01 > 1.2e-06); the step uses the last multipliers
+  src/toporlogy/optimization/study.py:518: MMASubproblemWarning: MMA step 7: the subproblem dual did not converge (ABNORMAL: , 3 L-BFGS-B iterations, residual 1.37e-01 > 1.2e-06); the step uses the last multipliers
     xnew = self.optimizer.step(x, ev.f0, ev.df0, ev.g, ev.dg, cfn)
 
 tests/toporlogy/test_sweep_connectivity.py::test_sweep_connectivity[c13_3d_obstacle_three_loads]
-  /home/claude/check/src/toporlogy/optimization/study.py:518: MMASubproblemWarning: MMA step 18: the subproblem dual did not converge (ABNORMAL: , 3 L-BFGS-B iterations, residual 7.82e-02 > 1.1e-06); the step uses the last multipliers
+  src/toporlogy/optimization/study.py:518: MMASubproblemWarning: MMA step 18: the subproblem dual did not converge (ABNORMAL: , 3 L-BFGS-B iterations, residual 7.82e-02 > 1.1e-06); the step uses the last multipliers
     xnew = self.optimizer.step(x, ev.f0, ev.df0, ev.g, ev.dg, cfn)
 
 tests/toporlogy/test_sweep_post.py::test_sweep_post_real[r4_robust]
-  /home/claude/check/src/toporlogy/optimization/robust.py:370: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+  src/toporlogy/optimization/robust.py:370: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
   Consider using tensor.detach() first. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:820.)
     self.last_values = {r: float(x) for r, x in zip(self.realisations, v, strict=True)}
 

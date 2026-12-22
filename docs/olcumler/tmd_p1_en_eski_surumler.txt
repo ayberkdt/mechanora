@@ -2324,89 +2324,89 @@ E        +      where <ufunc 'absolute'> = np.abs
 tests/toporlogy/test_viscoelastic.py:467: AssertionError
 =============================== warnings summary ===============================
 tests/toporlogy/test_adaptivity.py::test_a2f_test_quadrature_and_exact_gradient
-  /home/claude/check311/tests/toporlogy/test_adaptivity.py:270: IntegrationWarning: The occurrence of roundoff error is detected, which prevents 
+  tests/toporlogy/test_adaptivity.py:270: IntegrationWarning: The occurrence of roundoff error is detected, which prevents 
     the requested tolerance from being achieved.  The error may be 
     underestimated.
     ref = 2 * quad(lambda t: math.cos(t) ** (-4 / 3), 0, PI / 4, epsabs=1e-14, epsrel=1e-14)[0]
 
 tests/toporlogy/test_angle3d.py::test_fa7_direction_only_design_beats_fibres_along_x
 tests/toporlogy/test_angle3d.py::test_fa7_direction_only_design_aligns_with_the_bending_stress
-  /home/claude/check311/src/toporlogy/optimization/study.py:518: MMASubproblemWarning: MMA step 1: the subproblem dual did not converge (ABNORMAL_TERMINATION_IN_LNSRCH, 3 L-BFGS-B iterations, residual 6.03e-05 > 1.0e-06); the step uses the last multipliers
+  src/toporlogy/optimization/study.py:518: MMASubproblemWarning: MMA step 1: the subproblem dual did not converge (ABNORMAL_TERMINATION_IN_LNSRCH, 3 L-BFGS-B iterations, residual 6.03e-05 > 1.0e-06); the step uses the last multipliers
     xnew = self.optimizer.step(x, ev.f0, ev.df0, ev.g, ev.dg, cfn)
 
 tests/toporlogy/test_angle3d.py::test_fa7_direction_only_design_beats_fibres_along_x
 tests/toporlogy/test_angle3d.py::test_fa7_direction_only_design_aligns_with_the_bending_stress
-  /home/claude/check311/src/toporlogy/optimization/study.py:518: MMASubproblemWarning: MMA step 2: the subproblem dual did not converge (ABNORMAL_TERMINATION_IN_LNSRCH, 3 L-BFGS-B iterations, residual 6.15e-05 > 1.0e-06); the step uses the last multipliers
+  src/toporlogy/optimization/study.py:518: MMASubproblemWarning: MMA step 2: the subproblem dual did not converge (ABNORMAL_TERMINATION_IN_LNSRCH, 3 L-BFGS-B iterations, residual 6.15e-05 > 1.0e-06); the step uses the last multipliers
     xnew = self.optimizer.step(x, ev.f0, ev.df0, ev.g, ev.dg, cfn)
 
 tests/toporlogy/test_angle3d.py::test_fa7_direction_only_design_beats_fibres_along_x
 tests/toporlogy/test_angle3d.py::test_fa7_direction_only_design_aligns_with_the_bending_stress
-  /home/claude/check311/src/toporlogy/optimization/study.py:518: MMASubproblemWarning: MMA step 4: the subproblem dual did not converge (ABNORMAL_TERMINATION_IN_LNSRCH, 6 L-BFGS-B iterations, residual 4.90e-05 > 1.0e-06); the step uses the last multipliers
+  src/toporlogy/optimization/study.py:518: MMASubproblemWarning: MMA step 4: the subproblem dual did not converge (ABNORMAL_TERMINATION_IN_LNSRCH, 6 L-BFGS-B iterations, residual 4.90e-05 > 1.0e-06); the step uses the last multipliers
     xnew = self.optimizer.step(x, ev.f0, ev.df0, ev.g, ev.dg, cfn)
 
 tests/toporlogy/test_angle3d.py::test_fa7_direction_only_design_beats_fibres_along_x
 tests/toporlogy/test_angle3d.py::test_fa7_direction_only_design_aligns_with_the_bending_stress
-  /home/claude/check311/src/toporlogy/optimization/study.py:518: MMASubproblemWarning: MMA step 5: the subproblem dual did not converge (ABNORMAL_TERMINATION_IN_LNSRCH, 6 L-BFGS-B iterations, residual 4.80e-05 > 1.0e-06); the step uses the last multipliers
+  src/toporlogy/optimization/study.py:518: MMASubproblemWarning: MMA step 5: the subproblem dual did not converge (ABNORMAL_TERMINATION_IN_LNSRCH, 6 L-BFGS-B iterations, residual 4.80e-05 > 1.0e-06); the step uses the last multipliers
     xnew = self.optimizer.step(x, ev.f0, ev.df0, ev.g, ev.dg, cfn)
 
 tests/toporlogy/test_angle3d.py::test_fa7_direction_only_design_beats_fibres_along_x
 tests/toporlogy/test_angle3d.py::test_fa7_direction_only_design_aligns_with_the_bending_stress
-  /home/claude/check311/src/toporlogy/optimization/study.py:518: MMASubproblemWarning: MMA step 7: the subproblem dual did not converge (ABNORMAL_TERMINATION_IN_LNSRCH, 4 L-BFGS-B iterations, residual 1.98e-05 > 1.0e-06); the step uses the last multipliers
+  src/toporlogy/optimization/study.py:518: MMASubproblemWarning: MMA step 7: the subproblem dual did not converge (ABNORMAL_TERMINATION_IN_LNSRCH, 4 L-BFGS-B iterations, residual 1.98e-05 > 1.0e-06); the step uses the last multipliers
     xnew = self.optimizer.step(x, ev.f0, ev.df0, ev.g, ev.dg, cfn)
 
 tests/toporlogy/test_angle3d.py::test_fa7_direction_only_design_beats_fibres_along_x
 tests/toporlogy/test_angle3d.py::test_fa7_direction_only_design_aligns_with_the_bending_stress
-  /home/claude/check311/src/toporlogy/optimization/study.py:518: MMASubproblemWarning: MMA step 9: the subproblem dual did not converge (ABNORMAL_TERMINATION_IN_LNSRCH, 13 L-BFGS-B iterations, residual 7.29e-06 > 1.0e-06); the step uses the last multipliers
+  src/toporlogy/optimization/study.py:518: MMASubproblemWarning: MMA step 9: the subproblem dual did not converge (ABNORMAL_TERMINATION_IN_LNSRCH, 13 L-BFGS-B iterations, residual 7.29e-06 > 1.0e-06); the step uses the last multipliers
     xnew = self.optimizer.step(x, ev.f0, ev.df0, ev.g, ev.dg, cfn)
 
 tests/toporlogy/test_angle3d.py::test_fa7_direction_only_design_beats_fibres_along_x
 tests/toporlogy/test_angle3d.py::test_fa7_direction_only_design_aligns_with_the_bending_stress
-  /home/claude/check311/src/toporlogy/optimization/study.py:518: MMASubproblemWarning: MMA step 10: the subproblem dual did not converge (ABNORMAL_TERMINATION_IN_LNSRCH, 13 L-BFGS-B iterations, residual 3.90e-06 > 1.0e-06); the step uses the last multipliers
+  src/toporlogy/optimization/study.py:518: MMASubproblemWarning: MMA step 10: the subproblem dual did not converge (ABNORMAL_TERMINATION_IN_LNSRCH, 13 L-BFGS-B iterations, residual 3.90e-06 > 1.0e-06); the step uses the last multipliers
     xnew = self.optimizer.step(x, ev.f0, ev.df0, ev.g, ev.dg, cfn)
 
 tests/toporlogy/test_angle3d.py::test_fa7_direction_only_design_beats_fibres_along_x
 tests/toporlogy/test_angle3d.py::test_fa7_direction_only_design_aligns_with_the_bending_stress
-  /home/claude/check311/src/toporlogy/optimization/study.py:518: MMASubproblemWarning: MMA step 11: the subproblem dual did not converge (ABNORMAL_TERMINATION_IN_LNSRCH, 12 L-BFGS-B iterations, residual 1.42e-06 > 1.0e-06); the step uses the last multipliers
+  src/toporlogy/optimization/study.py:518: MMASubproblemWarning: MMA step 11: the subproblem dual did not converge (ABNORMAL_TERMINATION_IN_LNSRCH, 12 L-BFGS-B iterations, residual 1.42e-06 > 1.0e-06); the step uses the last multipliers
     xnew = self.optimizer.step(x, ev.f0, ev.df0, ev.g, ev.dg, cfn)
 
 tests/toporlogy/test_fem_assembly_constraints.py::test_fa6c_constant_traction_on_a_curved_facet_high_rule[T6]
 tests/toporlogy/test_fem_assembly_constraints.py::test_fa6c_constant_traction_on_a_curved_facet_high_rule[Q9]
-  /home/claude/check311/tests/toporlogy/test_fem_assembly_constraints.py:382: IntegrationWarning: The occurrence of roundoff error is detected, which prevents 
+  tests/toporlogy/test_fem_assembly_constraints.py:382: IntegrationWarning: The occurrence of roundoff error is detected, which prevents 
     the requested tolerance from being achieved.  The error may be 
     underestimated.
     cx = quad(lambda s: (xs(s) - p0[0]) * ds(s), 0, 1, epsabs=1e-14, epsrel=1e-14)[0]
 
 tests/toporlogy/test_mesh_verification.py: 286 warnings
-  /home/claude/venv311/lib/python3.11/site-packages/skfem/element/discrete_field.py:77: DeprecationWarning: Writing 'u.value' is unnecessary and can be replaced by 'u'.
+  <site-packages>/skfem/element/discrete_field.py:77: DeprecationWarning: Writing 'u.value' is unnecessary and can be replaced by 'u'.
     warn("Writing 'u.value' is unnecessary "
 
 tests/toporlogy/test_nonlinear_heat.py::test_nh7_steady_one_dimensional_kirchhoff[dirichlet]
 tests/toporlogy/test_nonlinear_heat.py::test_nh7_steady_one_dimensional_kirchhoff[flux]
-  /home/claude/check311/tests/toporlogy/test_nonlinear_heat.py:95: RuntimeWarning: divide by zero encountered in log
+  tests/toporlogy/test_nonlinear_heat.py:95: RuntimeWarning: divide by zero encountered in log
     return float(np.polyfit(np.log(h), np.log(e), 1)[0])
 
 tests/toporlogy/test_viscoelastic.py::test_V3_irregular_ramp_hold_unload_against_hereditary_oracle
-  /home/claude/venv311/lib/python3.11/site-packages/scipy/linalg/_matfuncs.py:314: RuntimeWarning: overflow encountered in cosh
+  <site-packages>/scipy/linalg/_matfuncs.py:314: RuntimeWarning: overflow encountered in cosh
     coshMu = np.cosh(mu)
 
 tests/toporlogy/test_viscoelastic.py::test_V3_irregular_ramp_hold_unload_against_hereditary_oracle
-  /home/claude/venv311/lib/python3.11/site-packages/scipy/linalg/_matfuncs.py:317: RuntimeWarning: overflow encountered in sinh
+  <site-packages>/scipy/linalg/_matfuncs.py:317: RuntimeWarning: overflow encountered in sinh
     sinchMu[mask] = np.sinh(mu[mask]) / mu[mask]
 
 tests/toporlogy/test_viscoelastic.py::test_V3_irregular_ramp_hold_unload_against_hereditary_oracle
-  /home/claude/venv311/lib/python3.11/site-packages/scipy/linalg/_matfuncs.py:319: RuntimeWarning: invalid value encountered in add
+  <site-packages>/scipy/linalg/_matfuncs.py:319: RuntimeWarning: invalid value encountered in add
     eA[..., [0], [0]] = eApD2 * (coshMu + AmD2*sinchMu)
 
 tests/toporlogy/test_viscoelastic.py::test_V3_irregular_ramp_hold_unload_against_hereditary_oracle
-  /home/claude/venv311/lib/python3.11/site-packages/scipy/linalg/_matfuncs.py:320: RuntimeWarning: invalid value encountered in multiply
+  <site-packages>/scipy/linalg/_matfuncs.py:320: RuntimeWarning: invalid value encountered in multiply
     eA[..., [0], [1]] = eApD2 * a2 * sinchMu
 
 tests/toporlogy/test_viscoelastic.py::test_V3_irregular_ramp_hold_unload_against_hereditary_oracle
-  /home/claude/venv311/lib/python3.11/site-packages/scipy/linalg/_matfuncs.py:321: RuntimeWarning: invalid value encountered in multiply
+  <site-packages>/scipy/linalg/_matfuncs.py:321: RuntimeWarning: invalid value encountered in multiply
     eA[..., [1], [0]] = eApD2 * a3 * sinchMu
 
 tests/toporlogy/test_viscoelastic.py::test_V3_irregular_ramp_hold_unload_against_hereditary_oracle
-  /home/claude/venv311/lib/python3.11/site-packages/scipy/linalg/_matfuncs.py:322: RuntimeWarning: invalid value encountered in multiply
+  <site-packages>/scipy/linalg/_matfuncs.py:322: RuntimeWarning: invalid value encountered in multiply
     eA[..., [1], [1]] = eApD2 * (coshMu - AmD2*sinchMu)
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html

@@ -93,7 +93,7 @@ E             didn't match because: to(): argument 'tensor' (position 1) must be
 src/toporlogy/design/chain.py:57: TypeError
 =============================== warnings summary ===============================
 tests/toporlogy/test_material_data.py::test_mc1_catalog_material_equals_typed_numbers
-  /home/claude/toporlogy/src/toporlogy/optimization/study.py:298: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+  src/toporlogy/optimization/study.py:298: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
   Consider using tensor.detach() first. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:820.)
     values = {self.objective.name: float(f0)}
 

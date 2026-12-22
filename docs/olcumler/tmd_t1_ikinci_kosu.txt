@@ -32,7 +32,7 @@ SH1 (10, 3): |T - exact| 2.84e-15 dT, hot-end heat -5.66e-15, balance -1.66e-14
 ............
 =============================== warnings summary ===============================
 tests/toporlogy/test_steady_heat.py::test_sh7_objective_and_sensitivity_of_the_99_line_heat_code
-  /home/claude/toporlogy/tests/toporlogy/test_steady_heat.py:235: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+  tests/toporlogy/test_steady_heat.py:235: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
   Consider using tensor.detach() first. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:820.)
     ec, eg = abs(float(J) / c - 1), np.abs(g.numpy().reshape(nx, ny) - dc.T).max() / np.abs(dc).max()
 
