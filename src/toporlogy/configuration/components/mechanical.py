@@ -86,6 +86,31 @@ def _harmonic_model(ctx: BuildContext, mass: str, loss_factor: float, alpha: flo
     return model
 
 
+def _millimetre(ctx: BuildContext) -> float:
+    """One millimetre in the model's length unit (named threads need the ``units`` section)."""
+    spec = ctx.config.get("units")
+    if spec is None:
+        raise ValueError("a named thread (M6) needs the units section; without it give thread: [diameter, pitch]")
+    return 1e-3 / units.UnitSystem.from_config(spec).length
+
+
+def support_reaction(study: Any, E: np.ndarray, nodes: np.ndarray, centre: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """(forces, moments), each (n_cases, 3): what the part puts on the supports at ``nodes`` for moduli ``E`` of the
+    active elements, moments about ``centre``. Elements in the thickness direction are included (2-D: per part)."""
+    ph, d = study.physics, study.domain
+    F = np.asarray(study.F, float)
+    U = ph.solve_numpy(E, F)
+    fe = (ph.geom * np.asarray(E))[:, None, None] * np.einsum("ab,ebc->eac", ph.KE, U[ph.edof])
+    R = np.stack([np.bincount(ph.edof.ravel(), weights=fe[:, :, c].ravel(), minlength=d.ndof)
+                  for c in range(F.shape[1])], axis=1) - F                        # force of the support on the part
+    X, dim = np.zeros((len(nodes), 3)), d.dim
+    X[:, :dim] = np.asarray(d.node_coords(), float)[nodes]
+    f = np.zeros((F.shape[1], len(nodes), 3))
+    for k in range(dim):
+        f[:, :, k] = -R[dim * nodes + k].T
+    return f.sum(axis=1), np.cross(X - centre, f).sum(axis=1)
+
+
 def register_mechanical() -> None:
     """Register the mechanical-design components."""
 
@@ -238,6 +263,93 @@ def register_mechanical() -> None:
             return rec
         return step
 
+    def bolt_check(ctx: BuildContext, positions: list, axis: Any, thread: Any, bolt_E: float, bolt_Ftu: float,
+                   bolt_Fty: float, bolt_Fsu: float, grip_thickness: list, grip_E: list, bearing: float, hole: float,
+                   fs_ultimate: float, fs_yield: float, fs_separation: float, fs_slip: float = 1.0,
+                   fitting: float = 1.15, torque: float | None = None, nut_factor: float | None = None,
+                   preload: float | None = None, scatter: float = 0.35, relaxation: float = 0.05, count: int = 1,
+                   load_plane: float = 1.0, friction: float | None = None, threads_in_shear: bool = True,
+                   where: Any = None, volume: Any = "constraint", threshold: float = 0.5) -> Any:
+        """Do the bolts that hold the part survive? The support reaction of the finished 0/1 design (nodes of where,
+        null = every fixed node) is spread over the bolts at positions (count bolts per position, in 2-D through the
+        thickness) as a rigid pattern; axis points from the wall into the part. Preload from torque and nut_factor, or
+        preload (nominal), with the torque-tension scatter. Margins after NASA-STD-5020B for every load case: ultimate,
+        yield, separation, and slip (friction given) or shear and combined loading. grip_thickness, grip_E: the clamped
+        layers. passed: every margin >= 0. Writes bolt_check.json (core.bolted_joint)."""
+        import torch
+
+        from toporlogy.core.bolted_joint import (
+            Bolt, BoltedJoint, Factors, Layer, Preload, Thread, bolt_margins, pattern_loads, torque_preload,
+        )
+        from toporlogy.fem.elastic import Elasticity
+        if type(ctx.physics) is not Elasticity:
+            raise ValueError("bolt_check needs physics elasticity")
+        t = Thread.metric(thread, _millimetre(ctx)) if isinstance(thread, str) else Thread(*(float(v) for v in thread))
+        if len(grip_thickness) != len(grip_E):
+            raise ValueError("grip_thickness and grip_E need one entry per clamped layer")
+        joint = BoltedJoint(Bolt(t, bolt_E, bolt_Ftu, bolt_Fty, bolt_Fsu),
+                            tuple(Layer(float(a), float(e)) for a, e in zip(grip_thickness, grip_E, strict=True)),
+                            float(bearing), float(hole))
+        if (preload is None) == (torque is None or nut_factor is None):
+            raise ValueError("give either preload, or torque and nut_factor")
+        nominal = float(preload) if preload is not None else torque_preload(float(torque or 0), t.diameter,
+                                                                            float(nut_factor or 0))
+        dim = ctx.domain.dim
+        X = np.zeros((len(positions), 3))
+        X[:, :dim] = np.asarray([[float(v) for v in p] for p in positions], float)
+        a3 = np.zeros(3)
+        a3[:dim] = np.asarray(_vector(axis, dim), float)
+        if int(count) < 1:
+            raise ValueError("count >= 1")
+        pre = Preload.from_nominal(nominal, float(scatter), relaxation=float(relaxation), fasteners=len(X) * int(count))
+        fac = Factors(float(fs_ultimate), float(fs_yield), float(fs_separation), float(fs_slip), float(fitting))
+        kw: dict[str, Any] = {"load_plane": float(load_plane), "friction": friction,
+                              "threads_in_shear": bool(threads_in_shear)}
+        bolt_margins(joint, pre, 0.0, 0.0, fac, **kw)                                   # refuse bad input at build time
+        fixed = np.unique(np.asarray(ctx.fixed, np.int64) // dim)
+        nodes = fixed if where is None else np.intersect1d(fixed, checked_selector(ctx, where).select(ctx.domain))
+        if not nodes.size:
+            raise ValueError("where: no fixed node is selected")
+        names = [str(n) for n in ctx.bc.names]
+
+        def step(res: Any, study: Any, folder: Any) -> dict[str, Any]:
+            d = study.domain
+            x, label = _binary(study, res, volume, threshold)
+            E = study.interp(torch.as_tensor(np.asarray(x, float))).detach().numpy().ravel()[d.active_elements]
+            c = X.mean(axis=0)
+            force, moment = support_reaction(study, E, nodes, c)
+            rows = []
+            for i, case in enumerate(names):
+                p = pattern_loads(X, a3, force[i] / int(count), moment[i] / int(count))
+                for j in range(len(X)):
+                    m = bolt_margins(joint, pre, float(p["tension"][j]), float(p["shear"][j]), fac, **kw)
+                    rows.append({"case": case, "position": X[j, :dim].tolist(), "tension": float(p["tension"][j]),
+                                 "shear": float(p["shear"][j]), **m})
+            worst = min((r for r in rows if r["worst"] is not None), key=lambda r: r["worst"], default=None)
+            out: dict[str, Any] = {
+                "design": label, "preload_min": pre.minimum, "preload_max": pre.maximum,
+                "load_factor": joint.load_factor, "reaction_force": force.tolist(), "reaction_moment": moment.tolist(),
+                "worst": worst, "passed": worst is None or worst["worst"] >= 0.0}
+            if folder is not None:
+                Path(folder, "bolt_check.json").write_text(json.dumps({**out, "bolts": rows}, indent=1) + "\n",
+                                                           encoding="utf-8", newline="\n")
+            if worst is None:
+                out["summary"] = "no load on the bolts"
+                return out
+            kinds = [k for k in ("ultimate", "yield", "separation", "slip", "shear", "combined")
+                     if worst.get(k) is not None]
+            name = min(kinds, key=lambda k: float(worst[k]))
+            out["summary"] = (f"{len(X) * int(count)} bolts, worst margin {worst['worst']:+.2f} ({name}, case "
+                              f"{worst['case']}, tension {worst['tension']:.4g}, shear {worst['shear']:.4g})")
+            return out
+        return step
+
+    press = "force/length^2"
+    register("post", "bolt_check", bolt_check, nested={"where": "selector"},
+             types={"axis": None, "thread": None, "volume": None},
+             units={"positions": "length", "bolt_E": press, "bolt_Ftu": press, "bolt_Fty": press, "bolt_Fsu": press,
+                    "grip_thickness": "length", "grip_E": press, "bearing": "length", "hole": "length",
+                    "torque": "force*length", "preload": "force"})
     register("response", "harmonic_compliance", harmonic_compliance, nested={"added_mass_at": "selector"},
              types={"frequency": None}, units={"added_mass": "mass"})
     register("response", "harmonic_displacement", harmonic_displacement,
