@@ -61,19 +61,19 @@ def test_anchor_policy(monkeypatch: pytest.MonkeyPatch) -> None:
             _anchors.assert_anchor(bad, ref)
 
 
-def test_projected_densities_stay_in_the_unit_interval() -> None:
+def test_projected_densities_are_never_negative() -> None:
     """The scalar and the vector tanh differ in the last bit, so x̃ ≈ 0 could give x̂ = −6e-17 and x̂^3.5 = NaN (the
-    weekly CI job on Linux). The gradient is that of the formula, also where the value was cut."""
+    weekly CI job on Linux). The gradient is that of the formula, also where the value was set to 0."""
     tiny = np.r_[0.0, 1.2e-14, 1e-16, 1.0, 1.0 + 7e-16, np.linspace(0.0, 1.0, 3195)]
     for beta in (1.0, 2.0, 4.0, 6.4, 8.0, 16.0, 32.0, 64.0):
         for eta in (0.3, 0.4, 0.45, 0.5, 0.55, 0.6, 0.7):
             x = torch.tensor(tiny, requires_grad=True)
             y = HeavisideProjection(beta, eta)(x)
-            assert float(y.detach().min()) >= 0.0 and float(y.detach().max()) <= 1.0
+            assert float(y.detach().min()) >= 0.0 and float(y.detach().max()) <= 1.0 + 1e-15
             assert bool(torch.isfinite(y.detach() ** 3.5).all())
             (g,) = torch.autograd.grad(y.sum(), x)
             z, dz = _project(tiny, beta, eta)
-            assert z.min() >= 0.0 and z.max() <= 1.0 and np.isfinite(z ** 3.5).all()
+            assert z.min() >= 0.0 and z.max() <= 1.0 + 1e-15 and np.isfinite(z ** 3.5).all()
             assert np.abs(g.numpy() - dz).max() <= 1e-12 * dz.max() and dz.min() >= 0.0
 
 
@@ -96,3 +96,16 @@ def test_sensitivity_exactly_at_a_density_bound(at: float) -> None:
         (g,) = torch.autograd.grad(law(x).sum(), x)
         fd = s * (-3 * f(at) + 4 * f(at + s * h) - f(at + 2 * s * h)) / (2 * h)
         assert abs(float(g) - fd) <= 1e-6 * max(1.0, abs(fd)), (name, float(g), fd)
+
+
+def test_a_projected_density_above_one_is_left_alone() -> None:
+    """The smooth minimum of the overhang filter gives densities up to 5e-3 above 1. Cutting them to 1 changed the
+    example symmetric_am3d by 0.2 % (found by its stored baseline); clamp outside its bounds has derivative 0."""
+    x = torch.tensor([1.003, 0.4, -0.002], dtype=torch.float64, requires_grad=True)
+    y = HeavisideProjection(2.0, 0.5)(x)
+    a, b = np.tanh(1.0), np.tanh(2.0 * (x.detach().numpy() - 0.5))
+    assert np.abs(y.detach().numpy() - (a + b) / (2 * a)).max() <= 1e-15 and float(y[0]) > 1.0
+    for f, want, slope in ((unit_interval, [1.0, 0.4, 0.0], [0.0, 1.0, 0.0]), (nonnegative, [1.003, 0.4, 0.0], [1.0, 1.0, 0.0])):
+        v = f(x)
+        (g,) = torch.autograd.grad(v.sum(), x)
+        assert v.tolist() == want and g.tolist() == slope

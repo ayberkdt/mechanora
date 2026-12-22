@@ -23,7 +23,7 @@ from toporlogy.references import cite
 from toporlogy.core.domain import Domain, require_grid
 
 __all__ = ["Chain", "Embed", "DensityFilter", "HeavisideProjection", "Passive", "standard_chain", "unit_interval",
-           "nonnegative"]
+           "nonnegative", "no_negative_rounding"]
 
 
 def _t(a: np.ndarray, dtype: torch.dtype = torch.float64) -> torch.Tensor:
@@ -177,19 +177,24 @@ class _SparseApply(torch.autograd.Function):
 
 
 def unit_interval(x: torch.Tensor) -> torch.Tensor:
-    """``x`` with values outside [0, 1] set to the bound (for excess at rounding level); gradient that of ``x``.
+    """``torch.clamp(x, 0, 1)`` with derivative 1 on the closed interval and 0 outside, in every torch version.
 
-    ``torch.clamp`` is not used on a density in the graph: its derivative exactly at a bound is 1 in torch 2.5 and 0
-    in torch 2.16, and a density sits exactly at 0 or 1 often; with 0 the element would lose its sensitivity."""
-    with torch.no_grad():
-        excess = x.clamp(0.0, 1.0) - x
-    return x + excess
+    The derivative of ``torch.clamp`` exactly at a bound is 1 in torch 2.5 and 0 in torch 2.16. A density sits exactly
+    at 0 or 1 often, and with 0 the element would lose its sensitivity."""
+    return torch.where((x >= 0.0) & (x <= 1.0), x, x.detach().clamp(0.0, 1.0))
 
 
 def nonnegative(x: torch.Tensor) -> torch.Tensor:
-    """``max(x, 0)`` with the gradient of ``x`` (see :func:`unit_interval`)."""
+    """``torch.clamp(x, min=0)`` with derivative 1 at 0 (see :func:`unit_interval`)."""
+    return torch.where(x >= 0.0, x, torch.zeros_like(x))
+
+
+def no_negative_rounding(x: torch.Tensor) -> torch.Tensor:
+    """Values in (−1e-12, 0) set to 0; every other value and the gradient stay as they are, bit for bit. A projected
+    density above 1 is left alone: the smooth minimum of the overhang filter exceeds 1 by up to 5e-3, and results
+    depend on it."""
     with torch.no_grad():
-        excess = (-x).clamp_min(0.0)
+        excess = torch.where((x < 0.0) & (x > -1e-12), -x, torch.zeros_like(x))
     return x + excess
 
 
@@ -198,7 +203,7 @@ class HeavisideProjection(torch.nn.Module):
     """x̂ = (tanh(βη) + tanh(β(x̃ − η))) / (tanh(βη) + tanh(β(1 − η))); β and η are plain attributes.
 
     Rounding between the scalar and the vector tanh can put x̂ at −6e-17 for x̃ = 0, and a negative density to a
-    non-integer power is NaN; :func:`unit_interval` removes that excess and leaves the gradient as it is.
+    non-integer power is NaN; :func:`no_negative_rounding` sets those values to 0.
 
     Element-wise, so several design fields ``(n_fields, *shape)`` are projected with the same β and η."""
 
@@ -209,7 +214,7 @@ class HeavisideProjection(torch.nn.Module):
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         b, e = self.beta, self.eta
         a, d = math.tanh(b * e), math.tanh(b * (1.0 - e))
-        return unit_interval((a + torch.tanh(b * (x - e))) / (a + d))
+        return no_negative_rounding((a + torch.tanh(b * (x - e))) / (a + d))
 
 
 class Passive(torch.nn.Module):
