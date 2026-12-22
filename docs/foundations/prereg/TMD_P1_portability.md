@@ -28,6 +28,11 @@ Linux result was reproduced here with NumPy 2.5.5, SciPy 1.18.1, torch 2.16.0 (3
 | NumPy and torch stubs | mypy | types only, no change of arithmetic |
 | PARDISO factorises as positive definite and raises error −4 for a tangent that is not; the Newton loop does not know that exception. Found when the new test files ran with PARDISO (Python 3.12.3, NumPy 2.2.6, SciPy 1.14.1, torch 2.5.1) | `test_cli_physics` with `nonlinear_elasticity` | such a matrix goes to SuperLU, as on a machine without PARDISO |
 
+**IB2 / IB3 stays fragile.** The 600 iterations of `test_ib2_ib3_auxetic_under_uniaxial_stress` do not converge
+(KKT estimate 1.0), and the final cell follows the rounding errors: with the clip as it is the grey share is 0.042, with
+a clip that differs only in the last bit of a few densities it was 0.0525, above the preregistered 0.05. The test can
+therefore fail on another machine without a defect in the code. Threshold unchanged.
+
 The Windows-only line-search failure could not be reproduced on this machine; its fix is argued from the log
 (`residuals = [1.0, 4.1, 0.011, ..., 5e-09]`, line search without an acceptable step) and stays to be confirmed by CI.
 
