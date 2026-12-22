@@ -1,6 +1,7 @@
 """Command line: ``python -m toporlogy <command>``.
 
-Commands: ``run``, ``validate``, ``show``, ``compare``, ``list``, ``explore`` (``python -m toporlogy <command> -h``).
+Commands: ``run``, ``validate``, ``show``, ``compare``, ``list``, ``explore``, ``materials``
+(``python -m toporlogy <command> -h``).
 Exit codes: 0 = ok; 1 = run finished but not converged, a constraint violated or unverified, an objective unverified
 or a post step failed (connectivity verdict FAIL, manufacturing checks); 2 = config or input error (incl.
 boundary-condition check errors).
@@ -33,7 +34,7 @@ from toporlogy.execution.runs import read_run, write_sweep_csv
 __all__ = ["main"]
 
 PROG = "python -m toporlogy"
-COMMANDS = ("run", "validate", "show", "compare", "list", "explore")
+COMMANDS = ("run", "validate", "show", "compare", "list", "explore", "materials")
 EXIT_OK, EXIT_FAIL, EXIT_CONFIG = 0, 1, 2
 LABEL = 14                       # width of the label column of key-value output (fits "CONFIG ERROR")
 
@@ -867,6 +868,95 @@ def cmd_list(a: argparse.Namespace) -> int:
     return EXIT_OK
 
 
+# ============================================================================================== materials
+_SHOW = {"Pa": (1e6, "MPa"), "W/m/K": (1.0, "W/(m K)"), "J/kg/K": (1.0, "J/(kg K)"), "kg/m^3": (1.0, "kg/m^3"),
+         "J/m^3/K": (1e6, "MJ/(m^3 K)"), "1/K": (1e-6, "1e-6/K"), "1": (1.0, "")}
+
+
+def _limits(items: Sequence[str]) -> dict[str, tuple[float | None, float | None]]:
+    """``Fty>=250`` and ``rho<=3000`` in the units that ``materials`` prints."""
+    from toporlogy.core.material_data import PROPERTY_UNITS
+    lim: dict[str, tuple[float | None, float | None]] = {}
+    for text in items:
+        op = ">=" if ">=" in text else "<=" if "<=" in text else ""
+        key, _, value = (t.strip() for t in text.partition(op)) if op else (text, "", "")
+        try:
+            v = float(value) * _SHOW[PROPERTY_UNITS[key]][0]
+        except (KeyError, ValueError):
+            raise ConfigError(f'expected <property> >= <number> or <= <number>, got "{text}" (properties: '
+                              f"{', '.join(PROPERTY_UNITS)})", "--limit") from None
+        lo, hi = lim.get(key, (None, None))
+        lim[key] = (v, hi) if op == ">=" else (lo, v)
+    return lim
+
+
+def cmd_materials(a: argparse.Namespace) -> int:
+    """List the engineering materials, print one of them with its sources, or rank them by a selection index."""
+    from toporlogy.core.material_data import DATA_SOURCES, ENGINEERING_MATERIALS, PROPERTY_UNITS, engineering_material
+    from toporlogy.core.material_selection import SELECTION_INDICES, rank_materials
+
+    def show(m: Any, key: str, T: float | None) -> str:
+        try:
+            return fval(m.at(key, T) / _SHOW[PROPERTY_UNITS[key]][0])
+        except (KeyError, ValueError):
+            return "-"
+    if a.indices:
+        for line in table(("index", "formula", "goal"), [(i.id, i.formula(), i.goal) for i in
+                                                         SELECTION_INDICES.values()], (False, False, False)):
+            out(line)
+        out(kv("NEXT", f"{PROG} materials --rank light_stiff_beam"))
+        return EXIT_OK
+    try:
+        if a.rank:
+            r = rank_materials(a.rank, a.at, _limits(a.limit), a.ids or None)
+            keys = [k for k in r.index.powers][:4]
+            rows = [(x.material.id, f"{x.relative:.3f}", *(show(x.material, k, None if k == "rho" else a.at)
+                                                           for k in keys)) for x in r.ranked]
+            where = "room temperature" if a.at is None else f"{a.at:g} K"
+            out(kv("INDEX", f"{r.index.formula()}  ({r.index.goal}; largest is best; {where})"))
+            for line in table(("material", "relative", *(f"{k} {_SHOW[PROPERTY_UNITS[k]][1]}".strip() for k in keys)),
+                              rows, (False, True, *(True for _ in keys))):
+                out(line)
+            for i, why in r.skipped.items():
+                out(kv("skipped", f"{i}: {why}"))
+            return EXIT_OK if r.ranked else EXIT_FAIL
+        if a.ids:
+            for m in [engineering_material(i) for i in a.ids]:
+                out(kv("MATERIAL", f"{m.id}  {m.name}"))
+                out(kv("condition", m.condition))
+                rows = []
+                for k in m.properties():
+                    if a.at is not None and show(m, k, a.at) == "-":
+                        continue
+                    rows.append((k, show(m, k, a.at), _SHOW[PROPERTY_UNITS[k]][1], m.source_of(k, a.at)))
+                for line in table(("property", "value", "unit", "source"), rows, (False, True, False, False)):
+                    out("  " + line)
+                for k, law in m.laws.items():
+                    out(f"  {k}(T): {law.domain[0]:g} ... {law.domain[1]:g} K")
+                if m.note:
+                    out(kv("note", m.note))
+            for key in sorted({s.split(",")[0].split(":")[0] for i in a.ids for m in [engineering_material(i)]
+                               for k in m.properties() if k != "rho_cp" for s in [m.source_of(k)]}):
+                src = DATA_SOURCES[key]
+                out(kv("source", f"{key}: {src.title}; {src.where}; {src.licence}"))
+            out(kv("use", f'in a config with units: "@{engineering_material(a.ids[0]).id}.E"'))
+            return EXIT_OK
+    except KeyError as e:
+        err(kv("ERROR", str(e.args[0])))
+        return EXIT_CONFIG
+    except ConfigError as e:
+        err(kv("ERROR", "; ".join(m for _, m in e.errors)))
+        return EXIT_CONFIG
+    rows = [(m.id, m.name, show(m, "E", None), show(m, "rho", None), show(m, "Fty", None), show(m, "k", None))
+            for m in ENGINEERING_MATERIALS.values()]
+    for line in table(("id", "name", "E MPa", "rho kg/m^3", "Fty MPa", "k W/(m K)"), rows,
+                      (False, False, True, True, True, True)):
+        out(line)
+    out("Room temperature (laws at 293 K; '-': not in the sources read or outside a law's interval).")
+    out(kv("NEXT", f"{PROG} materials <id> [--at KELVIN]   |   {PROG} materials --indices"))
+    return EXIT_OK
+
+
 # ============================================================================================== parser
 def parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog=PROG, description="Density-based topology optimisation from a YAML/JSON "
@@ -924,6 +1014,13 @@ def parser() -> argparse.ArgumentParser:
                    help="processes for the runs of a wave (default 1; each uses TOPORLOGY_TORCH_THREADS threads)")
     li = sub.add_parser("list", help="registered components with their parameters")
     li.add_argument("kind", nargs="?", help=f"one kind: {', '.join(KINDS)}")
+    m = sub.add_parser("materials", help="engineering materials with sources; ranking by a selection index")
+    m.add_argument("ids", nargs="*", metavar="ID", help="print these materials (or rank only these)")
+    m.add_argument("--at", type=float, metavar="KELVIN", help="temperature of the property laws")
+    m.add_argument("--rank", metavar="INDEX", help='selection index, or powers as in "E^0.5/rho"')
+    m.add_argument("--limit", action="append", default=[], metavar="PROPERTY>=V|<=V",
+                   help="with --rank: a limit in the printed units, e.g. --limit Fty>=250 (repeatable)")
+    m.add_argument("--indices", action="store_true", help="list the selection indices")
     return p
 
 
@@ -936,7 +1033,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         args[0] = args[0].lower()
     a = parser().parse_args(args)
     handlers = {"run": cmd_run, "validate": cmd_validate, "show": cmd_show, "compare": cmd_compare,
-                "list": cmd_list, "explore": cmd_explore}
+                "list": cmd_list, "explore": cmd_explore, "materials": cmd_materials}
     if a.command in ("run", "explore"):
         return _with_torch_threads(lambda: _dispatch(handlers, a))
     return _dispatch(handlers, a)

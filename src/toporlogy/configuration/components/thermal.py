@@ -7,15 +7,18 @@ from typing import Any
 
 import numpy as np
 
+from toporlogy.configuration import units
 from toporlogy.configuration.helpers import checked_selector
-from toporlogy.configuration.registry import REGISTRY, BuildContext, ConfigError, join, register
+from toporlogy.configuration.registry import REGISTRY, BuildContext, ConfigError, Param, join, register
 
 _FILM_KEYS = {"h": 0.0, "T_inf": 0.0, "emissivity": 0.0, "T_env": 0.0}
+_FILM_UNITS = {"h": "power/length^2/temperature", "T_inf": "temperature", "emissivity": "", "T_env": "temperature"}
 _STEFAN_BOLTZMANN_DIM = (0, 1, -3, -4)                     # W/(m² K⁴) = kg/(s³ K⁴)
 
 
-def film_from(spec: Any, extra: dict[str, Any], path: str) -> tuple[Any, dict[str, Any]]:
-    """(Film, the other keys with their defaults) of a mapping {h, T_inf, emissivity, T_env, ...}."""
+def film_from(ctx: BuildContext, spec: Any, extra: dict[str, Any], path: str) -> tuple[Any, dict[str, Any]]:
+    """(Film, the other keys with their defaults) of a mapping {h, T_inf, emissivity, T_env, ...}; values with units
+    ("12 W/m^2/K") are converted by the config's ``units`` section."""
     from toporlogy.fem.steady_heat import Film
     if not isinstance(spec, dict):
         raise ConfigError(f"expected a mapping with {', '.join([*_FILM_KEYS, *extra])}, got {type(spec).__name__}",
@@ -23,12 +26,16 @@ def film_from(spec: Any, extra: dict[str, Any], path: str) -> tuple[Any, dict[st
     unknown = set(spec) - set(_FILM_KEYS) - set(extra)
     if unknown:
         raise ConfigError(f"unknown key(s) {sorted(unknown)}; expected {', '.join([*_FILM_KEYS, *extra])}", path)
-    if float(spec.get("h", 0.0)) > 0 and "T_inf" not in spec:
+    system = None if ctx.config.get("units") is None else units.UnitSystem.from_config(ctx.config["units"])
+    with units.use(system):
+        v = {k: Param(k, d, float, unit=_FILM_UNITS[k]).coerce(spec.get(k, d), join(path, k))
+             for k, d in _FILM_KEYS.items()}
+    if v["h"] > 0 and "T_inf" not in spec:
         raise ConfigError("convection (h > 0) needs T_inf", path)
-    if float(spec.get("emissivity", 0.0)) > 0 and "T_env" not in spec:
+    if v["emissivity"] > 0 and "T_env" not in spec:
         raise ConfigError("radiation (emissivity > 0) needs T_env (0 for deep space without background)", path)
     try:
-        film = Film(**{k: float(spec.get(k, v)) for k, v in _FILM_KEYS.items()})
+        film = Film(**v)
     except (TypeError, ValueError) as e:
         raise ConfigError(str(e), path) from None
     return film, {k: spec.get(k, v) for k, v in extra.items()}
@@ -36,7 +43,6 @@ def film_from(spec: Any, extra: dict[str, Any], path: str) -> tuple[Any, dict[st
 
 def stefan_boltzmann_of(ctx: BuildContext, given: float | None) -> float:
     """σ in the model's units: the given value, else the SI value converted by the config's ``units`` section."""
-    from toporlogy.configuration.units import UnitError, UnitSystem
     from toporlogy.fem.steady_heat import STEFAN_BOLTZMANN
     if given is not None:
         return float(given)
@@ -44,8 +50,8 @@ def stefan_boltzmann_of(ctx: BuildContext, given: float | None) -> float:
     if spec is None:
         return STEFAN_BOLTZMANN
     try:
-        system = UnitSystem.from_config(spec)
-    except UnitError as e:                                  # reported by the resolver; not reached in a normal build
+        system = units.UnitSystem.from_config(spec)
+    except units.UnitError as e:                            # reported by the resolver; not reached in a normal build
         raise ConfigError(str(e), "units") from None
     if system.temperature_offset:
         raise ValueError("radiation needs absolute temperatures: use units.temperature: K")
@@ -58,7 +64,7 @@ def cooled_surfaces(ctx: BuildContext, surfaces: Any, interface: Any, sides: Any
     d, out = ctx.domain, []
     for i, spec in enumerate(surfaces or []):
         path = join(join(ctx.path, "surfaces"), i)
-        film, rest = film_from(spec, {"where": None, "weight": "density"}, path)
+        film, rest = film_from(ctx, spec, {"where": None, "weight": "density"}, path)
         nodes = None
         if rest["where"] is not None:
             errors: list[tuple[str, str]] = []
@@ -71,10 +77,10 @@ def cooled_surfaces(ctx: BuildContext, surfaces: Any, interface: Any, sides: Any
             raise ConfigError(f"weight: density | fixed, got {rest['weight']!r}", path)
         out.append(exposed_faces(d, film, nodes, rest["weight"], name=f"surface_{i}"))
     if interface is not None:
-        film, rest = film_from(interface, {"rule": "difference", "outer": False}, join(ctx.path, "interface"))
+        film, rest = film_from(ctx, interface, {"rule": "difference", "outer": False}, join(ctx.path, "interface"))
         out.append(interface_faces(d, film, str(rest["rule"]), bool(rest["outer"])))
     if sides is not None:
-        film, rest = film_from(sides, {"faces": 2}, join(ctx.path, "sides"))
+        film, rest = film_from(ctx, sides, {"faces": 2}, join(ctx.path, "sides"))
         out.append(plate_sides(d, film, faces=int(rest["faces"])))
     return out
 
@@ -145,7 +151,8 @@ def register_thermal() -> None:
         return SteadyHeatPhysics(model, q, conductivity=conductivity, E0=float(ctx.material["E0"]))
 
     register("physics", "heat_conduction", heat_conduction, nested={"source": "selector"},
-             units={"sink_temperature": "temperature"})
+             units={"sink_temperature": "temperature", "conductivity": "power/length/temperature",
+                    "source_density": "power/length^3", "power": "power"})
 
     def thermal_compliance(ctx: BuildContext, reference: float | None = None) -> Any:
         """Heat input times temperature rise, sum Q_i (T_i - T_ref) (physics heat_conduction); reference: T_ref,

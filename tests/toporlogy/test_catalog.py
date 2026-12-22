@@ -97,11 +97,18 @@ def test_evidence_tests_exist() -> None:
         assert re.search(rf"^def {re.escape(fn)}\(", f.read_text(encoding="utf-8"), re.M), f"{test_id}: no function"
 
 
-def test_materials_are_synthetic_with_a_source() -> None:
-    """No real material value without a traceable source in this slice (08 §3: do not invent data)."""
+def test_materials_are_synthetic_or_have_a_traceable_source() -> None:
+    """No real material value without a traceable source (08 §3: do not invent data): a record is synthetic by name,
+    or it repeats the elastic constants of an engineering material whose source was read."""
+    from toporlogy.core.material_data import DATA_SOURCES, ENGINEERING_MATERIALS
     for m in C.MATERIALS:
-        assert m.kind == "synthetic", f"{m.id}: real material records need source, page, table and licence"
         assert m.source and m.units, m.id
+        if m.kind == "synthetic":
+            assert m.id.startswith("synthetic_"), m.id
+            continue
+        e = ENGINEERING_MATERIALS[m.id].values
+        assert (m.values["E0"], m.values["nu"], m.values["rho"]) == tuple(e[k].value for k in ("E", "nu", "rho"))
+        assert m.page_or_table and m.licence and DATA_SOURCES[e["E"].source].read, m.id
 
 
 def test_registered_does_not_mean_supported() -> None:

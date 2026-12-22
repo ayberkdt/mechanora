@@ -202,6 +202,7 @@ FILE_LAYERS: dict[str, tuple[str, ...]] = {
     # Thermal, materials and mechanical design programme (docs/foundations/THERMAL_MATERIALS_DESIGN_STATUS.md)
     "test_steady_heat.py": ("AS", "AN", "IS", "OG", "IC"),
     "test_cli_physics.py": ("IC", "E2E"),
+    "test_material_data.py": ("AS", "OG", "IS", "IC"),
     "test_newton_shared.py": ("AS", "IC"),
     "test_eigen.py": ("AN", "IS"),
     "test_fem_assembly_constraints.py": ("EL", "AS", "AN", "IS"),

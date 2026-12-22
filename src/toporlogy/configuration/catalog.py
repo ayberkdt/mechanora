@@ -789,7 +789,9 @@ class MaterialRecord:
     user units, copied as they are) or "SI" (Pa, kg/m^3; converted into the config's ``units`` section).
 
     A record that is not synthetic needs a source, a page or table and a licence (:func:`validate_material`). No
-    real material value is entered without having read its source and licence; the records below are synthetic.
+    real material value is entered without having read its source and licence. The real records are the elastic
+    constants of :data:`~toporlogy.core.material_data.ENGINEERING_MATERIALS` (one copy of the numbers); the ones
+    written out below are synthetic.
     """
 
     id: str
@@ -815,6 +817,23 @@ _ISO_KEYS, _ORTHO_KEYS = ("E0", "nu"), ("E1", "E2", "E3", "G12", "G13", "G23", "
 _MODULI = {"E0", "E1", "E2", "E3", "G12", "G13", "G23"}
 _PRESSURE_DIM, _DENSITY_DIM = (-1, 1, -2, 0), (-3, 1, 0, 0)
 
+
+def _engineering_records() -> tuple[MaterialRecord, ...]:
+    """The records with E, nu and rho at room temperature among the engineering materials."""
+    from toporlogy.core.material_data import DATA_SOURCES, ENGINEERING_MATERIALS
+    out = []
+    for m in ENGINEERING_MATERIALS.values():
+        if all(k in m.values for k in ("E", "nu", "rho")):
+            e = m.values["E"]
+            out.append(MaterialRecord(
+                m.id, e.basis, "isotropic", {"E0": e.value, "nu": m.values["nu"].value, "rho": m.values["rho"].value},
+                "SI", DATA_SOURCES[e.source].title, (T + "test_material_data.py",),
+                "strengths, temperature laws and their sources: python -m toporlogy materials " + m.id, grade=m.name,
+                condition=m.condition, temperature="room temperature", page_or_table=e.where,
+                licence=DATA_SOURCES[e.source].licence, applicability="linear elasticity at room temperature"))
+    return tuple(out)
+
+
 MATERIALS: tuple[MaterialRecord, ...] = (
     MaterialRecord("synthetic_unit_isotropic", "synthetic", "isotropic", {"E0": 1.0, "nu": 0.3, "rho": 1.0},
                    "dimensionless", "schema default (configuration/schema.py _MATERIAL)",
@@ -836,6 +855,7 @@ MATERIALS: tuple[MaterialRecord, ...] = (
                    "SI", "chosen for tests (docs/olcumler/malzeme_katalog_onkayit.md C6)",
                    (T + "test_material_catalog.py",),
                    "not a real material: round numbers of the order of a steel, in Pa and kg/m^3"),
+    *_engineering_records(),
 )
 
 
@@ -1358,9 +1378,11 @@ def render_markdown(data: Mapping[str, Any]) -> str:
     L += ["", "Deney verisiyle doğrulama (validation) yok: her satır code/solution verification. Aynı yazarın "
               "ikinci uygulaması (`independent_same_author`) dış ekip doğrulaması sayılmaz.",
           "", "## 4. Malzeme veri kataloğu", "",
-          "Yalnız sentetik kayıt var; kaynağı, sayfası ve lisansı bu çalışmada okunmamış gerçek malzeme değeri "
-          "girilmez. YAML: `material: {catalog: <kimlik>}` (SI kayıt `units` bölümü ister ve ona çevrilir; "
-          "`docs/olcumler/malzeme_katalog_onkayit.md`).", "",
+          "Kaynağı, sayfası ve lisansı bu çalışmada okunmamış gerçek malzeme değeri girilmez. Gerçek kayıtlar "
+          "`toporlogy.core.material_data` içindeki malzemelerin oda sıcaklığı elastik sabitleridir (dayanım ve "
+          "sıcaklık yasaları: `python -m toporlogy materials`); öbürleri sentetiktir. YAML: `material: {catalog: "
+          "<kimlik>}` (SI kayıt `units` bölümü ister ve ona çevrilir; `docs/olcumler/malzeme_katalog_onkayit.md`, "
+          "`docs/foundations/prereg/TMD_T2_material_data.md`).", "",
           "| Kimlik | Tür | Aile | Değerler | Birim | Kaynak | Lisans | Not |",
           "|:---|:---|:---|:---|:---|:---|:---|:---|"]
     for m in data["materials"]:
