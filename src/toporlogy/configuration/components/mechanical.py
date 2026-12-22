@@ -1,4 +1,5 @@
-"""Component constructors: mechanical design (fail-safe compliance and the damage check of a finished design)."""
+"""Component constructors: mechanical design: fail-safe compliance and the damage check of a finished design, harmonic
+response, and the random-vibration check of a finished design."""
 from __future__ import annotations
 
 import json
@@ -7,10 +8,12 @@ from typing import Any
 
 import numpy as np
 
-from toporlogy.configuration.helpers import _case_weights
-from toporlogy.configuration.registry import BuildContext, register
+from toporlogy.configuration import units
+from toporlogy.configuration.helpers import _case_weights, _vector, checked_selector
+from toporlogy.configuration.registry import BuildContext, ConfigError, register
 
 PROTECT = ("loads", "supports")
+STANDARD_GRAVITY = 9.80665              # m/s², exact by definition (CGPM 1901)
 
 
 def _patches(ctx: BuildContext, size: Any, stride: Any, protect: Any) -> Any:
@@ -27,6 +30,50 @@ def _patches(ctx: BuildContext, size: Any, stride: Any, protect: Any) -> Any:
     if "supports" in names:
         nodes = np.concatenate([nodes, np.asarray(ctx.fixed, int) // dim])
     return damage_patches(ctx.domain, size, stride, nodes)
+
+
+def _gravity(ctx: BuildContext, given: float | None) -> float:
+    """g in the model's units: the given value, else the standard value converted by the ``units`` section."""
+    if given is not None:
+        return float(given)
+    spec = ctx.config.get("units")
+    if spec is None:
+        raise ValueError("a spectrum in g²/Hz needs the units section, or gravity (g in the model's units; 1 for a "
+                         "spectrum in the model's own acceleration units)")
+    try:
+        return units.UnitSystem.from_config(spec).from_si(STANDARD_GRAVITY, (1, 0, -2, 0))
+    except units.UnitError as e:
+        raise ConfigError(str(e), "units") from None
+
+
+def _binary(study: Any, res: Any, volume: Any, threshold: float) -> tuple[np.ndarray, str]:
+    """0/1 design as in ``discrete_check``: at the bound of the volume constraint, a given volume or a threshold."""
+    from toporlogy.optimization.benchmark import binarize
+    from toporlogy.optimization.responses import Volume
+    vol = next((float(c.upper) for c in study.constraints if type(c.response) is Volume
+                and not c.response.weighted), None) if volume == "constraint" else volume
+    x = binarize(res.xphys, study.domain, None if vol is None else float(vol), float(threshold))
+    return x, f"0/1 at threshold {float(threshold):g}" if vol is None else f"0/1 at volume {float(vol):g}"
+
+
+def _mass_law(ctx: BuildContext, mass: str) -> Any:
+    from toporlogy.optimization.dynamics import LinearMass, TwoRangeMass
+    rho = ctx.material.get("rho")
+    if rho is None:
+        raise ValueError("vibration needs the density material.rho")
+    if mass not in ("linear", "two_range"):
+        raise ValueError(f'mass: linear | two_range, got "{mass}"')
+    return (LinearMass if mass == "linear" else TwoRangeMass)(ctx.domain, rho0=float(rho))
+
+
+def _harmonic_model(ctx: BuildContext, mass: str, loss_factor: float, alpha: float, beta: float) -> Any:
+    from toporlogy.fem.elastic import Elasticity
+    from toporlogy.fem.harmonic import Damping, HarmonicElasticity
+    if type(ctx.physics) is not Elasticity:
+        raise ValueError("harmonic response needs physics elasticity")
+    return HarmonicElasticity(ctx.domain, ctx.physics.fixed, nu=float(ctx.material["nu"]),
+                              damping=Damping(float(loss_factor), float(alpha), float(beta)),
+                              mass=_mass_law(ctx, mass), element=ctx.physics.element)
 
 
 def register_mechanical() -> None:
@@ -53,17 +100,13 @@ def register_mechanical() -> None:
         ratio of every patch). Fails when the worst ratio is above max_ratio (null = information only)."""
         import torch
 
-        from toporlogy.optimization.benchmark import binarize
         from toporlogy.optimization.fail_safe import damage_scan
-        from toporlogy.optimization.responses import Volume
         patches = _patches(ctx, size, stride, protect)
         E0 = float(ctx.material["E0"])
 
         def step(res: Any, study: Any, folder: Any) -> dict[str, Any]:
             d = study.domain
-            vol = next((float(c.upper) for c in study.constraints if type(c.response) is Volume
-                        and not c.response.weighted), None) if volume == "constraint" else volume
-            x = binarize(res.xphys, d, None if vol is None else float(vol), float(threshold))
+            x, label = _binary(study, res, volume, threshold)
             E = study.interp(torch.as_tensor(np.asarray(x, float))).detach().numpy().ravel()[d.active_elements]
             r = damage_scan(study.physics, E, np.asarray(study.F), patches, loss=float(loss), E_floor=float(floor) * E0)
             ratio = r["compliance"] / float(r["intact"])
@@ -71,7 +114,7 @@ def register_mechanical() -> None:
             rows = [{"corner": [int(v) for v in c], "ratio": float(q)}
                     for c, q in zip(patches.corners, ratio, strict=True)]
             out: dict[str, Any] = {
-                "design": f"0/1 at threshold {float(threshold):g}" if vol is None else f"0/1 at volume {float(vol):g}",
+                "design": label,
                 "intact_compliance": float(r["intact"]), "patches": len(patches), "skipped": patches.skipped,
                 "worst_ratio": float(ratio[worst]), "worst_corner": rows[worst]["corner"],
                 "median_ratio": float(np.median(ratio)), "size": list(patches.size), "stride": list(patches.stride),
@@ -87,6 +130,102 @@ def register_mechanical() -> None:
             return out
         return step
 
+    def harmonic_compliance(ctx: BuildContext, frequency: Any, loss_factor: float = 0.02, alpha: float = 0.0,
+                            beta: float = 0.0, mass: str = "two_range", aggregate: str = "sum",
+                            parameter: float | None = None, weights: list | None = None) -> Any:
+        """Dynamic compliance |F.u| under the load cases vibrating at frequency (Hz; one or a list): complex amplitudes,
+        loss_factor (structural damping, 1/Q) and Rayleigh alpha, beta. aggregate over the frequencies: sum | max |
+        pnorm | ks | rms, with weights. Mass from material.rho with the law mass (two_range | linear). Physics
+        elasticity (optimization.harmonic)."""
+        from toporlogy.optimization.harmonic import HarmonicResponse
+        return HarmonicResponse(_harmonic_model(ctx, mass, loss_factor, alpha, beta), np.atleast_1d(frequency),
+                                kind=aggregate, parameter=parameter, weights=weights,
+                                case_weights=_case_weights(ctx, None))
+
+    def harmonic_displacement(ctx: BuildContext, where: Any, direction: Any, frequency: Any, base: Any = None,
+                              loss_factor: float = 0.02, alpha: float = 0.0, beta: float = 0.0,
+                              mass: str = "two_range", aggregate: str = "sum", parameter: float | None = None,
+                              weights: list | None = None) -> Any:
+        """Amplitude of the mean displacement of the selected nodes along direction, at frequency (Hz; one or a list),
+        under the vibrating load cases, or with base (axis or vector) under a unit acceleration of the supports
+        (displacement relative to the base). Other parameters as harmonic_compliance; aggregate rms with weights
+        S(f) df gives the RMS value under a random excitation."""
+        from toporlogy.optimization.harmonic import HarmonicResponse
+        d = ctx.domain
+        nodes = np.asarray(checked_selector(ctx, where).select(d), np.int64)
+        e = _vector(direction, d.dim)
+        dofs = np.concatenate([d.dim * nodes + k for k in range(d.dim)])
+        r = None if base is None else np.asarray(_vector(base, d.dim), float)
+        return HarmonicResponse(_harmonic_model(ctx, mass, loss_factor, alpha, beta), np.atleast_1d(frequency), dofs,
+                                np.repeat(np.asarray(e, float) / nodes.size, nodes.size), r, aggregate, parameter,
+                                weights, None if r is not None else _case_weights(ctx, None), "harmonic_displacement")
+
+    def random_vibration(ctx: BuildContext, axis: Any, psd: list, Q: float = 25.0, n_modes: int = 12,
+                         gravity: float | None = None, sigma: float = 3.0, allowable: float | None = None,
+                         safety: float = 1.0, sn_C: float | None = None, sn_k: float | None = None,
+                         duration: float = 60.0, volume: Any = "constraint", threshold: float = 0.5) -> Any:
+        """Does the finished 0/1 design survive a random-vibration test? Base spectrum psd = [[Hz, g²/Hz], ...] along
+        axis (or vector), Q = 1/(2 zeta), n_modes modes plus their static rest. Reports natural frequencies, effective
+        mass, RMS acceleration (g) and the sigma-times RMS von Mises stress; with allowable the margin allowable /
+        (safety sigma s_rms) - 1 and passed; with sn_C, sn_k (N = C range^-k) Dirlik fatigue damage in duration
+        seconds. Supports move together. Writes random_vibration.json (fem.random_response)."""
+        import torch
+
+        from toporlogy.core.random_vibration import PSD, dirlik_damage_rate, spectral_moments
+        from toporlogy.fem.elastic import Elasticity
+        from toporlogy.fem.modal import Modal
+        from toporlogy.fem.random_response import random_response
+        if not isinstance(ctx.physics, Elasticity | Modal):
+            raise ValueError("random_vibration needs physics elasticity or modal")
+        spectrum, g, law = PSD.from_table(psd), _gravity(ctx, gravity), _mass_law(ctx, "linear")
+        if (sn_C is None) != (sn_k is None):
+            raise ValueError("fatigue needs both sn_C and sn_k")
+        if not Q > 0.5:
+            raise ValueError("Q > 0.5 is required (Q = 1 / (2 zeta))")
+        r = np.asarray(_vector(axis, ctx.domain.dim), float)
+        nu, E0, fixed = float(ctx.material["nu"]), float(ctx.material["E0"]), ctx.physics.fixed
+
+        def step(res: Any, study: Any, folder: Any) -> dict[str, Any]:
+            d = study.domain
+            x, label = _binary(study, res, volume, threshold)
+            xt, act = torch.as_tensor(np.asarray(x, float)), d.active_elements
+            E, rho = (f(xt).detach().numpy().ravel()[act] for f in (study.interp, law))
+            solid = np.flatnonzero(np.asarray(x).ravel()[act] > 0.5)
+            model = Modal(d, [int(i) for i in fixed], nu=nu, element=ctx.physics.element)
+            out = random_response(model, E, rho, spectrum, r,
+                                  zeta=0.5 / float(Q), n_modes=int(n_modes), gravity=g, E_solid=E0, elements=solid)
+            nodes = np.unique(d.edof[act[solid]] // d.dim)
+            arms = np.linalg.norm(out.acceleration_rms.reshape(-1, d.dim)[nodes], axis=1) / g
+            s = float(out.von_mises_rms[out.hottest])
+            rec: dict[str, Any] = {
+                "design": label, "input_grms": spectrum.rms(), "Q": float(Q),
+                "frequencies_hz": out.frequencies.tolist(),
+                "effective_mass": out.effective_mass.tolist(), "effective_mass_sum": float(out.effective_mass.sum()),
+                "peak_grms": float(arms.max()), "stress_rms": s, "sigma": float(sigma), "stress_peak": float(sigma) * s,
+                "hottest_cell": [int(v) for v in np.unravel_index(int(act[out.hottest]), d.shape)]}
+            text = (f"{spectrum.rms():.3g} g rms in, {rec['peak_grms']:.3g} g rms at the liveliest point, f1 "
+                    f"{out.frequencies[0]:.4g} Hz, {float(sigma):g} sigma von Mises {rec['stress_peak']:.4g}")
+            if allowable is not None:
+                rec["margin"] = float(allowable) / (float(safety) * rec["stress_peak"]) - 1.0
+                rec["passed"] = bool(rec["margin"] >= 0.0)
+                text += f", margin {rec['margin']:+.2f}"
+            if sn_C is not None and sn_k is not None:
+                m = spectral_moments(out.grid, out.von_mises_psd)
+                rec["fatigue_damage"] = dirlik_damage_rate(m, float(sn_C), float(sn_k)) * float(duration)
+                rec["duration"] = float(duration)
+                text += f", damage {rec['fatigue_damage']:.3g} in {float(duration):g} s"
+            if folder is not None:
+                Path(folder, "random_vibration.json").write_text(json.dumps(rec, indent=1) + "\n", encoding="utf-8",
+                                                                 newline="\n")
+            rec["summary"] = text
+            return rec
+        return step
+
+    register("response", "harmonic_compliance", harmonic_compliance, types={"frequency": None})
+    register("response", "harmonic_displacement", harmonic_displacement,
+             nested={"where": "selector"}, types={"direction": None, "base": None, "frequency": None})
+    register("post", "random_vibration", random_vibration, types={"axis": None, "volume": None},
+             units={"allowable": "force/length^2"})
     register("response", "fail_safe_compliance", fail_safe_compliance, types={"size": None, "stride": None,
                                                                              "protect": None})
     register("post", "damage_check", damage_check, types={"size": None, "stride": None, "protect": None,

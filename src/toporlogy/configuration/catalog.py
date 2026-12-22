@@ -1048,6 +1048,11 @@ RESPONSE_MATRIX: dict[str, dict[str, Cell]] = {
         elasticity=Cell(SUPPORTED, (T + "test_yaml_research_responses.py::test_value_and_gradient",
                                     T + "test_uq.py::test_u10b_robust_gradients_match_finite_differences")),
         modal=_NO_STATE),
+    **{r: {p: (Cell(SUPPORTED, (T + "test_vibration.py::test_hr9_design_gradients",
+                                T + "test_vibration.py::test_hr1_bar_closed_form"),
+                    "own complex solve per frequency") if p == "elasticity" else
+               Cell(UNSUPPORTED, reason="needs physics elasticity", enforced="component")) for p in PHYS}
+       for r in ("harmonic_compliance", "harmonic_displacement")},
     "fail_safe_compliance": {p: (Cell(SUPPORTED, (T + "test_fail_safe.py::test_fs1_value_against_a_dense_solve",
                                                   T + "test_fail_safe.py::test_fs2_gradient"),
                                       "one factorisation per damage case") if p == "elasticity" else

@@ -99,6 +99,20 @@ REFERENCES: tuple[Reference, ...] = (
     Reference("zhou_fleury_2016", "M. Zhou, R. Fleury", 2016, "Fail-safe topology optimization",
               "Structural and Multidisciplinary Optimization 54(5):1225-1243", doi="10.1007/s00158-016-1507-1",
               note="damage zones without overlap, far fewer cases; record and abstract"),
+    # --- forced vibration -------------------------------------------------------------------
+    Reference("ma_1993", "Z.-D. Ma, N. Kikuchi, I. Hagiwara", 1993,
+              "Structural topology and shape optimization for a frequency response problem",
+              "Computational Mechanics 13:157-174", note="dynamic compliance objective; memory, not confirmed"),
+    Reference("olhoff_du_2016", "N. Olhoff, J. Du", 2016,
+              "Generalized incremental frequency method for topological design of continuum structures for minimum "
+              "dynamic compliance subject to forced vibration at a prescribed low or high value of the excitation "
+              "frequency", "Structural and Multidisciplinary Optimization 54:1113-1141",
+              note="statically weak designs above the first resonance; memory, not confirmed"),
+    Reference("silva_2019", "O. M. Silva, M. M. Neves, A. Lenzi", 2019,
+              "A critical analysis of using the dynamic compliance as objective function in topology optimization of "
+              "one-material structures considering steady-state forced vibration problems",
+              "Journal of Sound and Vibration 444:1-20",
+              note="limits of the dynamic compliance; memory, not confirmed"),
     # --- practice ---------------------------------------------------------------------------
     Reference("sigmund_2022", "O. Sigmund", 2022, "On benchmarking and good scientific practise in topology "
               "optimization", "Structural and Multidisciplinary Optimization 65:315",
