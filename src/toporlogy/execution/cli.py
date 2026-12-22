@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import contextlib
+import errno
 import hashlib
 import json
 import os
@@ -1079,8 +1080,9 @@ def _dispatch(handlers: dict[str, Any], a: argparse.Namespace) -> int:
         return code
     except ConfigError as e:
         return report_config_error(e, getattr(a, "config", ""), "validate")
-    except BrokenPipeError:                             # the reader closed the pipe, as in "toporlogy list | head"
-        if a.command in ("run", "explore", "report"):   # these leave files behind: an interrupted one is an error
+    except OSError as e:                    # the reader closed the pipe ("toporlogy list | head"; EINVAL on Windows)
+        closed = e.filename is None and e.errno in (errno.EPIPE, errno.EINVAL)
+        if not closed or a.command in ("run", "explore", "report"):     # these leave files behind: not a normal end
             raise
         os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())      # nothing is left to print at exit
         return EXIT_OK

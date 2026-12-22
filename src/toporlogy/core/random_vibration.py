@@ -109,13 +109,18 @@ def resonance_grid(f0: float, f1: float, peaks: Sequence[tuple[float, float]], n
     return np.unique(np.concatenate(grids))
 
 
+def _trapezoid(y: np.ndarray, x: np.ndarray) -> float:
+    """np.trapezoid, which NumPy 1.26 (the oldest supported version) does not have."""
+    return 0.5 * float(((y[1:] + y[:-1]) * np.diff(x)).sum())
+
+
 def sdof_rms(psd: PSD, f_n: float, zeta: float, n: int = 2000) -> float:
     """RMS absolute acceleration of an oscillator under the base spectrum ``psd`` (numerical integral)."""
     if not (f_n > 0 and 0 < zeta < 1):
         raise ValueError("f_n > 0 and 0 < zeta < 1 are required")
     f = np.unique(np.concatenate([resonance_grid(psd.frequency[0], psd.frequency[-1], [(f_n, zeta)], n),
                                   psd.frequency]))
-    return math.sqrt(float(np.trapezoid(psd(f) * sdof_transmissibility(f, f_n, zeta), f)))
+    return math.sqrt(_trapezoid(psd(f) * sdof_transmissibility(f, f_n, zeta), f))
 
 
 # ------------------------------------------------------------------------------------------- von Mises
@@ -149,7 +154,7 @@ def spectral_moments(f: Any, S: Any, orders: Sequence[float] = (0, 1, 2, 4)) -> 
     q, s = np.asarray(f, float), np.asarray(S, float)
     if q.ndim != 1 or q.shape != s.shape or np.any(np.diff(q) <= 0) or np.any(s < 0):
         raise ValueError("frequencies must increase and S >= 0 must have the same length")
-    return np.array([float(np.trapezoid(q ** k * s, q)) for k in orders])
+    return np.array([_trapezoid(q ** k * s, q) for k in orders])
 
 
 def _sn(C: float, k: float) -> tuple[float, float]:
