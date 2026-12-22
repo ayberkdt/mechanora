@@ -7,12 +7,12 @@ Kaynak: `tests/toporlogy/_vv_layers.py` (dosya → katman sınıflaması elle, d
 | U unit / property | 54/799 | 3/30 | 1/11 | 14/176 | 29/368 | 7/102 | 29/403 | 7/111 | 12/148 | 4/34 | 6/76 | — |
 | MP material point | 58/738 | — | — | 10/150 | 32/328 | 2/44 | 22/251 | 7/115 | 8/109 | 1/13 | 4/55 | — |
 | EL element patch / quadrature | 26/277 | — | — | 3/32 | 33/378 | 3/53 | 6/74 | 3/36 | 3/40 | 2/23 | 3/40 | — |
-| AS assembly / BC / reactions | 31/361 | 1/23 | 7/77 | 3/74 | 36/400 | 7/98 | 5/105 | 2/59 | 5/83 | 1/19 | 1/20 | — |
-| AN analytical / MMS | 78/995 | — | 1/11 | 11/171 | 77/850 | 12/177 | 40/500 | 9/144 | 15/202 | 3/36 | 3/44 | — |
-| IS independent solver / implementation | 44/515 | — | 1/14 | 6/119 | 42/531 | 11/185 | 15/189 | 4/86 | 9/141 | 3/42 | 2/32 | — |
-| OG optimization / KKT / gradient | 37/409 | — | 4/40 | 22/257 | 56/546 | 8/101 | 67/655 | 28/320 | 34/376 | 11/125 | 3/54 | — |
+| AS assembly / BC / reactions | 33/391 | 1/23 | 7/77 | 3/74 | 38/430 | 7/98 | 5/105 | 2/59 | 7/113 | 1/19 | 1/20 | — |
+| AN analytical / MMS | 80/1025 | — | 1/11 | 11/171 | 79/880 | 12/177 | 40/500 | 9/144 | 17/232 | 3/36 | 3/44 | — |
+| IS independent solver / implementation | 46/545 | — | 1/14 | 6/119 | 44/561 | 11/185 | 15/189 | 4/86 | 11/171 | 3/42 | 2/32 | — |
+| OG optimization / KKT / gradient | 39/439 | — | 4/40 | 23/261 | 58/577 | 8/102 | 68/659 | 28/320 | 36/406 | 11/125 | 3/54 | — |
 | E2E end-to-end geometry | 4/56 | 5/39 | — | 2/13 | 7/85 | — | 12/108 | 1/21 | 7/60 | 3/24 | 12/99 | — |
-| IC integration / compatibility | 21/207 | 2/34 | 4/30 | 14/162 | 27/247 | 2/7 | 28/275 | 11/134 | 41/389 | 21/187 | 3/20 | 1/11 |
+| IC integration / compatibility | 23/237 | 2/34 | 4/30 | 15/166 | 29/278 | 2/8 | 29/279 | 11/134 | 43/419 | 21/187 | 3/20 | 1/11 |
 | PF performance | — | — | 2/25 | 1/14 | 4/45 | 3/37 | 4/27 | 1/14 | 2/22 | 1/1 | — | — |
 
 Boş hücreler (açık risk adayı; her biri bir risk değildir, örn. `references` için çoğu katman anlamsız):
@@ -101,6 +101,7 @@ Katman sınıflaması (dosya → katmanlar):
 - `test_finite_perzyna.py`: U, MP, AN, IS, AS
 - `test_finite_plasticity.py`: U, MP, AN, IS
 - `test_finite_viscoelastic.py`: U, MP, AN, IS, EL
+- `test_flow.py`: AS, AN, IS, OG, IC
 - `test_follower.py`: U, AN, OG, IC
 - `test_foundations_examples.py`: IC
 - `test_fractional.py`: U, MP, AN, IS
@@ -250,6 +251,7 @@ Katman sınıflaması (dosya → katmanlar):
 - `test_tensor_cofactor.py`: U, AN, IS
 - `test_thermoelastic.py`: AN, AS, OG
 - `test_thermoelastic_study.py`: AN, OG, IC
+- `test_thermomechanical.py`: AS, AN, IS, OG, IC
 - `test_thermoplastic.py`: U, MP, AN
 - `test_timoshenko_cantilever.py`: AN
 - `test_transient_checkpoint.py`: OG, PF, IC

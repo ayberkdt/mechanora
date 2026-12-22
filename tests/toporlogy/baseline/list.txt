@@ -90,7 +90,14 @@ interpolation  - physical density -> element modulus (6)
 solver  - linear solver (1)
   direct  method=auto
 
-physics  - physics model (state solve) (10)
+physics  - physics model (state solve) (13)
+  conjugate_heat        viscosity=? [force*time/length^2]  alpha_max=? [force*time/length^4]
+                        k_fluid=? [power/length/temperature]  k_solid=? [power/length/temperature]
+                        heat_capacity=? [energy/length^3/temperature]  density=0.0 [mass/length^3]
+                        inlets=null  outlets=null  symmetry=null
+                        inlet_temperature=0.0 [temperature]  temperatures=null
+                        source_density=0.0 [power/length^3]  power=0.0 [power]  source=null
+                        q_conductivity=0.0  warm_start=true  rtol=1e-10  max_iter=30  element=null
   dynamics_newmark      dt=null [time]  n_steps=null  profile=step  pulse_duration=null [time]
                         period=null [time]  rayleigh_alpha=0.0  rayleigh_beta=0.0
                         rhomin_ratio=1e-06  element=null  checkpoint_every=null
@@ -98,6 +105,9 @@ physics  - physics model (state solve) (10)
   elasticity_gmg        element=null  tol=1e-08  maxit=300  direct_below=4000 [active elements]
                         fallback_max_elements=120000 [active elements]  warm_start=true
                         allow_inexact=false
+  flow                  viscosity=? [force*time/length^2]  alpha_max=? [force*time/length^4]
+                        density=0.0 [mass/length^3]  inlets=null  outlets=null  symmetry=null
+                        warm_start=true  rtol=1e-10  max_iter=30  element=null
   heat_conduction       conductivity=1.0 [power/length/temperature]
                         source_density=0.0 [power/length^3]  power=0.0 [power]  source=null
                         sink_temperature=0.0 [temperature]  surfaces=null  interface=null
@@ -117,6 +127,8 @@ physics  - physics model (state solve) (10)
   tensor_elasticity     element=null  solver=direct
   thermoelastic         alpha=null [temperature^-1]  delta_T=0.0 [temperature difference]
                         element=null
+  thermomechanical      alpha=null [temperature^-1]  heat=null  T_ref=0.0 [temperature]
+                        element=null
   transient_heat        dt=null [time]  n_steps=null  theta=1.0
                         conductivity=1.0 [power/length/temperature]
                         capacity=1.0 [energy/length^3/temperature]  capacity_min_ratio=0.001
@@ -124,7 +136,7 @@ physics  - physics model (state solve) (10)
                         source_density=0.0 [power/length^3]  power=0.0 [power]  source=null
                         element=null  checkpoint_every=null
 
-response  - objective or constraint response (34)
+response  - objective or constraint response (37)
   buckling                      load_factor=null  n_modes=6  rho=50.0  case=0  penal_g=3.0
                                 scale=null  preload_case=null  exclude=null
   centre_of_mass                axis=x
@@ -142,6 +154,8 @@ response  - objective or constraint response (34)
   eigenvalue                    k=1
   end_compliance                weights=null
   end_strain_energy             weights=null
+  flow_dissipation              (no parameters)
+  fluid_volume                  weighted=false
   frequency                     k=1  E_unit=1.0  rho_unit=1.0  length_unit=1.0
   grey_level                    source=xphys
   inertia                       i=z  j=null
@@ -156,6 +170,7 @@ response  - objective or constraint response (34)
   peak_temperature              T_max=? [temperature]  where=null  reference=null [temperature]
                                 aggregate=pnorm  parameter=8.0  adaptive=0.5  q=0.0
   phase_volume                  phases=null  weighted=false
+  pressure_drop                 inlet=?  outlet=?
   robust_compliance             realisations=["eroded", "intermediate", "dilated"]  aggregate=ks
                                 rho=50.0  p=16.0  scale=null  weights=null
   scenario_compliance           measure=mean  k=0.0  alpha=0.95  scale=1.0

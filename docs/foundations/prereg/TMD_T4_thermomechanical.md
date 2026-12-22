@@ -35,3 +35,29 @@ Not in this slice: two-way coupling, k(T), α(T), E(T), transient heat with stre
 
 Run: `python -m pytest tests/toporlogy/test_thermomechanical.py -q -s -p no:randomly -p no:cacheprovider`; log
 `docs/olcumler/tmd_t4_ilk_kosu.txt`.
+
+## Result (2026-12-22)
+
+**Run 1** (`docs/olcumler/tmd_t4_ilk_kosu.txt`, at `9fc2ecb`): 9 passed, 4 failed. All four are TM2: the build refused a
+load case with zero mechanical load. A part that is only heated is a normal thermoelastic problem, so mechanical load
+cases are now optional and may be zero for `thermoelastic` and `thermomechanical` (code).
+
+**Run 2** (`tmd_t4_ikinci_kosu.txt`): TM2 passes in 2-D and fails in 3-D, 1.0e-6 of the limit against 0. The stress
+response adds (1e-6 σ_lim)² under the root of von Mises to keep its derivative finite; this is documented and the
+threshold ignored it. Strict xfail; TM2b (post hoc) checks the smoothing value.
+
+**Run 3** (`tmd_t4_ucuncu_kosu.txt`): 13 passed, 2 xfailed.
+
+| ID | Measured |
+|---|---|
+| TM1 | T 3.0e-15; stress 4.0e-16 (discrete mean), 1.2e-3 (exact mean, 16 elements) |
+| TM2 | 0.685714285715 against 0.685714285714 |
+| TM3 | T 1.5e-15 / 5.6e-16, u 4.1e-14 / 1.2e-15 (2-D / 3-D) |
+| TM5 | ≤ 1.5e-8 (aggregated stress), others ≤ 2.6e-9 |
+| TM6 | the gradient without the temperature path is off by 0.97 |
+| TM7 | value 0, gradient 6.2e-13 |
+| TM8 | state bitwise equal; units 1.3e-14 |
+
+**Existing defect fixed**: `stress` with physics `thermoelastic` built and returned the stress of the total strain,
+thermal strain included (catalog: NOT VERIFIED). A free part that expands would have shown stress. It is now removed
+and tested (TM2).

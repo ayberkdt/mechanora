@@ -1446,6 +1446,26 @@
    "resolution": "varsayılan çıkış artık normal gerilme; post hoc test_nf9b_post_hoc_mass_balance_with_traction_outlets (1e-9)",
    "record": "docs/foundations/prereg/TMD_T3_flow.md",
    "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_thermomechanical.py::test_tm2_clamped_plate_stress[3-thermoelastic]",
+   "kind": "pre-registered check failed (test design)",
+   "model_backend": "optimization.stress.VonMises, fizik thermoelastic (CPU)",
+   "reason": "gerilme yanıtı türev için kök içine (1e-6 sigma_lim)^2 ekliyor (belgeli); hidrostatik durumda sıfır yerine 1,0e-6 dönüyor, eşik 1e-9 bunu hesaba katmamıştı",
+   "risk": "low",
+   "resolution": "post hoc test_tm2b_post_hoc_hydrostatic_stress_in_3d",
+   "record": "docs/foundations/prereg/TMD_T4_thermomechanical.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_thermomechanical.py::test_tm2_clamped_plate_stress[3-thermomechanical]",
+   "kind": "pre-registered check failed (test design)",
+   "model_backend": "optimization.stress.VonMises, fizik thermomechanical (CPU)",
+   "reason": "gerilme yanıtı türev için kök içine (1e-6 sigma_lim)^2 ekliyor (belgeli); hidrostatik durumda sıfır yerine 1,0e-6 dönüyor, eşik 1e-9 bunu hesaba katmamıştı",
+   "risk": "low",
+   "resolution": "post hoc test_tm2b_post_hoc_hydrostatic_stress_in_3d",
+   "record": "docs/foundations/prereg/TMD_T4_thermomechanical.md",
+   "slow": false
   }
  ],
  "skips": [
@@ -1650,6 +1670,20 @@
    "site": "pytest.skip(f\"{what}: bytes recorded in the reference environment ({diff})\")",
    "backend": "başvuru ortamı (baseline/examples.json meta: Windows, Python 3.12.1, NumPy 2.2.6, SciPy 1.14.1, torch 2.5.1)",
    "covers": "yalnızca hash olarak kayıtlı eski çıktılar: STL/PLY/OBJ baytları (ST0), ızgara VTU baytları (AX7), ortak Newton parmak izleri (NS1)",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_flow.py",
+   "site": "skf = pytest.importorskip(\"skfem\", reason=\"scikit-fem (dev extra) is the independent reference\")",
+   "backend": "scikit-fem (dev extra)",
+   "covers": "NF5: akış kalıntısının scikit-fem formlarıyla bağımsız montajı (2-B ve 3-B)",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_thermomechanical.py",
+   "site": "skf = pytest.importorskip(\"skfem\", reason=\"scikit-fem (dev extra) is the independent reference\")",
+   "backend": "scikit-fem (dev extra)",
+   "covers": "TM3: ısı ve termoelastik sistemin bağımsız montajı (2-B ve 3-B)",
    "status_when_skipped": "NOT VERIFIED"
   }
  ]

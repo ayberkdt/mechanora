@@ -108,6 +108,8 @@ SCHEMA_KEYS = ("name", "domain", "material", "physics", "supports", "load_cases"
 _REQUIRED = ("domain", "supports")                     # load_cases too, unless the physics takes no static load
 # physics without static loads: load_cases optional (modal: eigenproblem; heat: the heat input is in physics)
 NO_LOAD_PHYSICS = ("modal", "transient_heat", "plate", "heat_conduction", "flow", "conjugate_heat")
+# physics whose temperature loads the part: mechanical load cases are optional and may be zero
+THERMAL_LOAD_PHYSICS = ("thermoelastic", "thermomechanical")
 # physics without displacements that check their own conditions: supports may be missing and are not checked against
 # rigid motion (heat_conduction reads them as heat sinks, the flow physics take their conditions from the inlets)
 UNHELD_PHYSICS = ("heat_conduction", "flow", "conjugate_heat")

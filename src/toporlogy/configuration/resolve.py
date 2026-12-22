@@ -15,7 +15,7 @@ from toporlogy.configuration import units as U
 from toporlogy.configuration.registry import BuildContext, ConfigError, Param, REGISTRY, join, normalise_name, suggest
 from toporlogy.configuration.schema import (
     SCHEMA_KEYS, _CASE, _COMBINATION, _CONNECTIVITY, _CONSTRAINT, _DEFAULTS, _MATERIAL, _NEEDS_FINALIZE, _OUTPUT,
-    UNHELD_PHYSICS, NO_LOAD_PHYSICS, _REQUIRED, _ROBUST, _RUN, _TYING,
+    NO_LOAD_PHYSICS, THERMAL_LOAD_PHYSICS, UNHELD_PHYSICS, _REQUIRED, _ROBUST, _RUN, _TYING,
 )
 
 
@@ -261,7 +261,7 @@ def _resolve(raw: dict[str, Any]) -> dict[str, Any]:
             mat = {k: v for k, v in mat.items() if k != "catalog"}
     r["material"] = _section(mat, _MATERIAL, "material", errors, "material")
     r["physics"] = R("physics", raw.get("physics", _DEFAULTS["physics"]), "physics", errors)
-    no_load = r["physics"] is not None and r["physics"]["type"] in NO_LOAD_PHYSICS
+    no_load = r["physics"] is not None and r["physics"]["type"] in (*NO_LOAD_PHYSICS, *THERMAL_LOAD_PHYSICS)
     sinks_only = r["physics"] is not None and r["physics"]["type"] in UNHELD_PHYSICS
     for k in _REQUIRED + (() if no_load else ("load_cases",)):
         if k not in raw and not (k == "supports" and sinks_only):

@@ -8,9 +8,9 @@ Durumlar: **SUPPORTED** hızlı pakette bir referansa ya da sonlu farka karşı 
 
 | Eleman | Boyut | Düğüm × SD | İnterpolasyon | Quadrature | Fizik | Kilitlenme | Bozulma | Kanıt |
 |:---|---:|:---|:---|:---|:---|:---|:---|:---|
-| Q4 | 2 | 4 × 2 | bilinear | 2 x 2 Gauss | elasticity, modal, nonlinear_elasticity, tensor_elasticity, thermoelastic, transient_heat, dynamics_newmark, heat_conduction | shear-locks in bending (parasitic shear) | regular grid, undistorted unit square/cube elements only (no Jacobian varies) | test_fem_mms.py::test_manufactured_solution_converges_at_second_order<br>test_skfem_crosscheck.py::test_x1_stiffness<br>test_independent_vv.py::test_top88_fixed_design_objective_and_sensitivity |
+| Q4 | 2 | 4 × 2 | bilinear | 2 x 2 Gauss | elasticity, modal, nonlinear_elasticity, tensor_elasticity, thermoelastic, transient_heat, dynamics_newmark, heat_conduction, flow, conjugate_heat, thermomechanical | shear-locks in bending (parasitic shear) | regular grid, undistorted unit square/cube elements only (no Jacobian varies) | test_fem_mms.py::test_manufactured_solution_converges_at_second_order<br>test_skfem_crosscheck.py::test_x1_stiffness<br>test_independent_vv.py::test_top88_fixed_design_objective_and_sensitivity |
 | Q4IM | 2 | 4 × 2 | bilinear + 2 incompatible modes per component (Q6), statically condensed | 2 x 2 Gauss | elasticity, modal | removes bending shear locking on undistorted squares | regular grid, undistorted unit square/cube elements only (no Jacobian varies) | test_fem_mms_extended.py::test_m1_q4im_converges_at_second_order<br>test_buckling_physics.py::test_gradient_q4im_with_modes_in_kg |
-| H8 | 3 | 8 × 3 | trilinear | 2 x 2 x 2 Gauss | elasticity, elasticity_gmg, modal, nonlinear_elasticity, tensor_elasticity, thermoelastic, transient_heat, dynamics_newmark, heat_conduction | shear-locks in bending | regular grid, undistorted unit square/cube elements only (no Jacobian varies) | test_fem_mms.py::test_manufactured_solution_converges_at_second_order<br>test_regression.py::test_topo3d_box_no_projection<br>test_gmg.py::test_gmg_matches_direct_masked_domain |
+| H8 | 3 | 8 × 3 | trilinear | 2 x 2 x 2 Gauss | elasticity, elasticity_gmg, modal, nonlinear_elasticity, tensor_elasticity, thermoelastic, transient_heat, dynamics_newmark, heat_conduction, flow, conjugate_heat, thermomechanical | shear-locks in bending | regular grid, undistorted unit square/cube elements only (no Jacobian varies) | test_fem_mms.py::test_manufactured_solution_converges_at_second_order<br>test_regression.py::test_topo3d_box_no_projection<br>test_gmg.py::test_gmg_matches_direct_masked_domain |
 | H8IM | 3 | 8 × 3 | trilinear + 9 Wilson incompatible modes, statically condensed | 2 x 2 x 2 Gauss | elasticity, elasticity_gmg, modal | removes bending shear locking on undistorted cubes | regular grid, undistorted unit square/cube elements only (no Jacobian varies) | test_regression.py::test_topo3d_h8im<br>test_buckling.py::test_euler_column_3d_h8im<br>test_gmg.py::test_gmg_matches_direct_masked_domain |
 | T10 | 3 | 10 × 3 | quadratic | 4-point rule | post:reverify | none expected for quadratic tetrahedra (not measured here) | general gmsh meshes; inverted or degenerate Jacobians are refused | test_post_verify.py::test_t10_patch_uniaxial_tension<br>test_t10_convergence.py::test_mesh_convergence_needs_three_sizes |
 | mesh:Q4 | 2 | 4 × 2 | bilinear (isoparametric) | 2 x 2 Gauss |  | shear-locks on elongated elements (R = 0.29 at aspect 5); volumetric locking in plane strain (L2 error 0.94 at nu = 0.4999, n = 16) | general meshes (toporlogy.fem.mesh); signed detJ checked at every quadrature point and node, inverted or degenerate cells refused; distorted-mesh patch test and MMS rates measured | test_mesh_elements.py::test_e4_completeness<br>test_mesh_assembly.py::test_g2_affine_patch_test<br>test_mesh_verification.py::test_v2_scikit_fem_stiffness_load_and_solution<br>test_mesh_verification.py::test_v3_mms_convergence_on_distorted_mesh |
@@ -34,9 +34,12 @@ Durumlar: **SUPPORTED** hızlı pakette bir referansa ya da sonlu farka karşı 
 | nonlinear_elasticity | r(u; E) = f_int(u) - f - f_p(u) = 0 (total Lagrangian, SVK or neo-Hooke; f_p an optional follower pressure, fem.follower; API: small-strain models of core.constitutive incl. J2 plasticity, design sensitivity by the path adjoint over the load increments) | symmetric without a follower pressure (positive definite only on the stable branch); unsymmetric with one (sparse LU) | general Newton (solvers.newton) with load steps; arc length / displacement control through continuation_problem (API); one adjoint solve with K_T per case (path-dependent: at most one per load increment) | cpu | 2, 3 | Q4, H8 | axis-aligned fixed DOFs, one support set | Newton residual and error contraction; NonlinearConvergenceError with the history | E_active through an energy interpolation; general D with material svk only |
 | tensor_elasticity | K(C) u = f (linear, small strain) | symmetric positive definite on the free DOFs (every C_e a convex combination of SPD tensors) | direct (solver: direct) | cpu | 2, 3 | Q4, H8 | axis-aligned fixed DOFs, one support set | direct solve; relative residual <= 1e-6 or backward error <= 1e-14 accepted, else SolveResidualError | per-element elasticity tensor C_e (MaterialField of interpolation tensor_phases); the scalar grid the study passes is only checked against the field |
 | thermoelastic | K(E) u = f + f_th(E), f_th = sum_e E_e G dT_e (one-way, small strain, prescribed uniform temperature rise) | symmetric positive definite on the free DOFs | direct (GridSPD supernodal / SuperLU factor) | cpu | 2, 3 | Q4, H8 | axis-aligned fixed DOFs, one support set | direct solve (GridSPD) | E_active scales ONE unit D (per-element D refused) and the thermal load; compliance is F_totᵀ U |
+| thermomechanical | the steady heat problem of heat_conduction, then K(E) u = f + f_th(E, T - T_ref) | both symmetric positive definite | Newton for the heat problem, one direct solve per mechanical load case (GridSPD) | cpu | 2, 3 | Q4, H8 | axis-aligned fixed DOFs, one support set; heat sinks listed in heat.sinks | as heat_conduction; the elastic solve is direct | E_active scales the stiffness, the thermal load and the conductivity; the density weights the wetted faces; one-way coupling |
 | plate | K(E) u = f, Mindlin-Reissner plate bending, DOFs (w, beta_x, beta_y) per node | symmetric positive definite on the free DOFs | direct (GridSPD supernodal / SuperLU factor) | cpu | 2 | Q4 | supported nodes = nodes of support type fixed (every component); edge simply_supported (w = 0) or clamped (w, beta_x, beta_y = 0); one support set | direct solve (GridSPD) | E_active scales one unit-modulus plate element (bending 2 x 2, shear 1 point); own load, no load_cases |
 | transient_heat | C(x) dT/dt + K(E) T = q, theta-method (C/dt + theta K) T_n+1 = (C/dt - (1 - theta) K) T_n + q | symmetric positive definite (C SPD: capacity_min_ratio > 0) | direct (GridSPD supernodal / SuperLU factor), one factorisation per evaluation | cpu | 2, 3 | Q4, H8 | heat sinks = nodes of support type fixed (every component), one support set | direct solve per step (GridSPD); time-step order measured (TH1, TH5) | E_active scales the conductivity (k = conductivity E / E0); capacity linear in the physical density x |
 | heat_conduction | K(E) T + sum_f w_f(x) int N [h (T - T_inf) + eps sigma (T^4 - T_env^4)] dA = q | symmetric positive definite (every part needs a heat sink or a cooled surface) | Newton with backtracking on the convex potential, direct solver per step (one step without radiation) | cpu | 2, 3 | Q4, H8 | heat sinks = nodes of support type fixed (every component); optional when a surface is cooled | nodal residual <= rtol x the largest nodal heat term (default 1e-11), else HeatConvergenceError | E_active scales the conductivity (k = conductivity E / E0); the physical density x weights the wetted faces (density, interface difference or product) |
+| flow | steady incompressible Navier-Stokes with a Brinkman term alpha(E) u; density 0 = Stokes; Q1-Q1 with SUPG / PSPG | unsymmetric, indefinite structure (velocity and pressure) | sparse LU in nested-dissection order with a residual check; Newton with backtracking, then a density continuation | cpu | 2, 3 | Q4, H8 | inlets (velocity), outlets (pressure), symmetry planes; every other boundary face is a no-slip wall; no supports | Newton residual <= rtol x the residual of the driving conditions, else FlowNotConverged | E_active scales the resistance (alpha = alpha_max E / E0): a full element is solid; laminar, steady |
+| conjugate_heat | physics flow, then c u . grad T - div(k(x) grad T) = q in fluid and solid (forced convection, SUPG) | unsymmetric | sparse LU of both systems with residual checks; the adjoint solves both transposed | cpu | 2, 3 | Q4, H8 | as flow, with a temperature at every inlet and at the nodes of temperatures; other faces adiabatic | as flow; the energy equation is a direct solve | E_active scales the resistance; the physical density x interpolates the conductivity |
 | dynamics_newmark | M(x) u'' + C u' + K(E) u = s(t) F (Newmark average acceleration, from rest, Rayleigh C = a M + b K) | symmetric positive definite (M SPD: rhomin_ratio > 0) | direct (GridSPD supernodal / SuperLU factor): K_eff and M factorised once per evaluation | cpu | 2, 3 | Q4, H8 | axis-aligned fixed DOFs, one support set, one load case | direct solve per step (GridSPD); energy conservation and time-step order measured (ND1, ND2) | E_active scales ONE unit D (per-element D refused); mass linear in the physical density x |
 
 | Çözücü | Registry'de | Yöntem | Arka uçlar | Durum | Not |
@@ -112,42 +115,45 @@ Kaynağı, sayfası ve lisansı bu çalışmada okunmamış gerçek malzeme değ
 
 ## 5. Uyumluluk: fizik × yanıt
 
-| Yanıt | elasticity | elasticity_gmg | modal | nonlinear_elasticity | tensor_elasticity | thermoelastic | transient_heat | dynamics_newmark | plate | heat_conduction |
-|:---|:---|:---|:---|:---|:---|:---|:---|:---|:---|:---|
-| buckling | SUPPORTED | UNSUPPORTED (catalog) | UNSUPPORTED (catalog) | UNSUPPORTED (catalog) | NOT VERIFIED | NOT VERIFIED | UNSUPPORTED (catalog) | UNSUPPORTED (catalog) | NOT VERIFIED | UNSUPPORTED (catalog) |
-| centre_of_mass | SUPPORTED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED |
-| compliance | SUPPORTED | SUPPORTED | UNSUPPORTED (catalog) | EXPERIMENTAL | SUPPORTED | SUPPORTED | UNSUPPORTED (catalog) | UNSUPPORTED (catalog) | SUPPORTED | UNSUPPORTED (catalog) |
-| compliance_case | SUPPORTED | NOT VERIFIED | UNSUPPORTED (catalog) | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | UNSUPPORTED (catalog) | UNSUPPORTED (catalog) | NOT VERIFIED | UNSUPPORTED (catalog) |
-| conduction_connectivity | SUPPORTED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED |
-| cost | SUPPORTED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED |
-| coupling_compliance | SUPPORTED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED |
-| dilated_volume | SUPPORTED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED |
-| displacement | SUPPORTED | NOT VERIFIED | UNSUPPORTED (catalog) | SUPPORTED | NOT VERIFIED | NOT VERIFIED | UNSUPPORTED (catalog) | UNSUPPORTED (catalog) | NOT VERIFIED | UNSUPPORTED (catalog) |
-| dynamic_compliance | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | SUPPORTED | UNSUPPORTED (component) | UNSUPPORTED (component) |
-| effective_poisson | SUPPORTED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED |
-| effective_stiffness | SUPPORTED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED |
-| eigenvalue | UNSUPPORTED (component) | UNSUPPORTED (component) | SUPPORTED | UNSUPPORTED (component) | NOT VERIFIED | NOT VERIFIED | UNSUPPORTED (component) | UNSUPPORTED (component) | NOT VERIFIED | UNSUPPORTED (component) |
-| end_compliance | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | SUPPORTED | NOT VERIFIED | NOT VERIFIED | UNSUPPORTED (component) | UNSUPPORTED (component) | NOT VERIFIED | UNSUPPORTED (component) |
-| end_strain_energy | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | SUPPORTED | UNSUPPORTED (component) | NOT VERIFIED | UNSUPPORTED (component) | UNSUPPORTED (component) | NOT VERIFIED | UNSUPPORTED (component) |
-| frequency | UNSUPPORTED (component) | UNSUPPORTED (component) | SUPPORTED | UNSUPPORTED (component) | NOT VERIFIED | NOT VERIFIED | UNSUPPORTED (component) | UNSUPPORTED (component) | NOT VERIFIED | UNSUPPORTED (component) |
-| grey_level | SUPPORTED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED |
-| inertia | SUPPORTED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED |
-| local_volume | SUPPORTED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED |
-| mass | SUPPORTED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED |
-| maximize | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED |
-| mean_temperature | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | SUPPORTED |
-| min_eigenvalue_ks | UNSUPPORTED (component) | UNSUPPORTED (component) | SUPPORTED | UNSUPPORTED (component) | NOT VERIFIED | NOT VERIFIED | UNSUPPORTED (component) | UNSUPPORTED (component) | NOT VERIFIED | UNSUPPORTED (component) |
-| min_frequency | UNSUPPORTED (component) | UNSUPPORTED (component) | SUPPORTED | UNSUPPORTED (component) | NOT VERIFIED | NOT VERIFIED | UNSUPPORTED (component) | UNSUPPORTED (component) | NOT VERIFIED | UNSUPPORTED (component) |
-| peak_temperature | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | SUPPORTED |
-| phase_volume | SUPPORTED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED |
-| robust_compliance | SUPPORTED | NOT VERIFIED | UNSUPPORTED (catalog) | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | UNSUPPORTED (catalog) | UNSUPPORTED (catalog) | NOT VERIFIED | UNSUPPORTED (catalog) |
-| scenario_compliance | SUPPORTED | NOT VERIFIED | UNSUPPORTED (catalog) | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | UNSUPPORTED (catalog) | UNSUPPORTED (catalog) | NOT VERIFIED | UNSUPPORTED (catalog) |
-| stress | SUPPORTED | NOT VERIFIED | UNSUPPORTED (catalog) | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | UNSUPPORTED (catalog) | UNSUPPORTED (catalog) | NOT VERIFIED | UNSUPPORTED (catalog) |
-| stress_augmented_lagrangian | SUPPORTED | NOT VERIFIED | UNSUPPORTED (catalog) | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | UNSUPPORTED (catalog) | UNSUPPORTED (catalog) | NOT VERIFIED | UNSUPPORTED (catalog) |
-| thermal_compliance | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | SUPPORTED |
-| transient_thermal_compliance | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | SUPPORTED | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) |
-| volume | SUPPORTED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED |
-| weighted_sum | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED |
+| Yanıt | elasticity | elasticity_gmg | modal | nonlinear_elasticity | tensor_elasticity | thermoelastic | transient_heat | dynamics_newmark | plate | heat_conduction | flow | conjugate_heat | thermomechanical |
+|:---|:---|:---|:---|:---|:---|:---|:---|:---|:---|:---|:---|:---|:---|
+| buckling | SUPPORTED | UNSUPPORTED (catalog) | UNSUPPORTED (catalog) | UNSUPPORTED (catalog) | NOT VERIFIED | NOT VERIFIED | UNSUPPORTED (catalog) | UNSUPPORTED (catalog) | NOT VERIFIED | UNSUPPORTED (catalog) | UNSUPPORTED (catalog) | UNSUPPORTED (catalog) | NOT VERIFIED |
+| centre_of_mass | SUPPORTED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED |
+| compliance | SUPPORTED | SUPPORTED | UNSUPPORTED (catalog) | EXPERIMENTAL | SUPPORTED | SUPPORTED | UNSUPPORTED (catalog) | UNSUPPORTED (catalog) | SUPPORTED | UNSUPPORTED (catalog) | UNSUPPORTED (catalog) | UNSUPPORTED (catalog) | SUPPORTED |
+| compliance_case | SUPPORTED | NOT VERIFIED | UNSUPPORTED (catalog) | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | UNSUPPORTED (catalog) | UNSUPPORTED (catalog) | NOT VERIFIED | UNSUPPORTED (catalog) | UNSUPPORTED (catalog) | UNSUPPORTED (catalog) | NOT VERIFIED |
+| conduction_connectivity | SUPPORTED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED |
+| cost | SUPPORTED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED |
+| coupling_compliance | SUPPORTED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED |
+| dilated_volume | SUPPORTED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED |
+| displacement | SUPPORTED | NOT VERIFIED | UNSUPPORTED (catalog) | SUPPORTED | NOT VERIFIED | NOT VERIFIED | UNSUPPORTED (catalog) | UNSUPPORTED (catalog) | NOT VERIFIED | UNSUPPORTED (catalog) | UNSUPPORTED (catalog) | UNSUPPORTED (catalog) | SUPPORTED |
+| dynamic_compliance | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | SUPPORTED | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) |
+| effective_poisson | SUPPORTED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED |
+| effective_stiffness | SUPPORTED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED |
+| eigenvalue | UNSUPPORTED (component) | UNSUPPORTED (component) | SUPPORTED | UNSUPPORTED (component) | NOT VERIFIED | NOT VERIFIED | UNSUPPORTED (component) | UNSUPPORTED (component) | NOT VERIFIED | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | NOT VERIFIED |
+| end_compliance | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | SUPPORTED | NOT VERIFIED | NOT VERIFIED | UNSUPPORTED (component) | UNSUPPORTED (component) | NOT VERIFIED | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | NOT VERIFIED |
+| end_strain_energy | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | SUPPORTED | UNSUPPORTED (component) | NOT VERIFIED | UNSUPPORTED (component) | UNSUPPORTED (component) | NOT VERIFIED | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | NOT VERIFIED |
+| flow_dissipation | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | SUPPORTED | NOT VERIFIED | UNSUPPORTED (component) |
+| fluid_volume | SUPPORTED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED |
+| frequency | UNSUPPORTED (component) | UNSUPPORTED (component) | SUPPORTED | UNSUPPORTED (component) | NOT VERIFIED | NOT VERIFIED | UNSUPPORTED (component) | UNSUPPORTED (component) | NOT VERIFIED | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | NOT VERIFIED |
+| grey_level | SUPPORTED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED |
+| inertia | SUPPORTED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED |
+| local_volume | SUPPORTED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED |
+| mass | SUPPORTED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED |
+| maximize | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED |
+| mean_temperature | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | SUPPORTED | UNSUPPORTED (component) | SUPPORTED | SUPPORTED |
+| min_eigenvalue_ks | UNSUPPORTED (component) | UNSUPPORTED (component) | SUPPORTED | UNSUPPORTED (component) | NOT VERIFIED | NOT VERIFIED | UNSUPPORTED (component) | UNSUPPORTED (component) | NOT VERIFIED | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | NOT VERIFIED |
+| min_frequency | UNSUPPORTED (component) | UNSUPPORTED (component) | SUPPORTED | UNSUPPORTED (component) | NOT VERIFIED | NOT VERIFIED | UNSUPPORTED (component) | UNSUPPORTED (component) | NOT VERIFIED | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | NOT VERIFIED |
+| peak_temperature | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | SUPPORTED | UNSUPPORTED (component) | SUPPORTED | SUPPORTED |
+| phase_volume | SUPPORTED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED |
+| pressure_drop | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | SUPPORTED | NOT VERIFIED | UNSUPPORTED (component) |
+| robust_compliance | SUPPORTED | NOT VERIFIED | UNSUPPORTED (catalog) | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | UNSUPPORTED (catalog) | UNSUPPORTED (catalog) | NOT VERIFIED | UNSUPPORTED (catalog) | UNSUPPORTED (catalog) | UNSUPPORTED (catalog) | NOT VERIFIED |
+| scenario_compliance | SUPPORTED | NOT VERIFIED | UNSUPPORTED (catalog) | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | UNSUPPORTED (catalog) | UNSUPPORTED (catalog) | NOT VERIFIED | UNSUPPORTED (catalog) | UNSUPPORTED (catalog) | UNSUPPORTED (catalog) | NOT VERIFIED |
+| stress | SUPPORTED | NOT VERIFIED | UNSUPPORTED (catalog) | NOT VERIFIED | NOT VERIFIED | SUPPORTED | UNSUPPORTED (catalog) | UNSUPPORTED (catalog) | NOT VERIFIED | UNSUPPORTED (catalog) | UNSUPPORTED (catalog) | UNSUPPORTED (catalog) | SUPPORTED |
+| stress_augmented_lagrangian | SUPPORTED | NOT VERIFIED | UNSUPPORTED (catalog) | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | UNSUPPORTED (catalog) | UNSUPPORTED (catalog) | NOT VERIFIED | UNSUPPORTED (catalog) | UNSUPPORTED (catalog) | UNSUPPORTED (catalog) | NOT VERIFIED |
+| thermal_compliance | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | SUPPORTED | UNSUPPORTED (component) | SUPPORTED | SUPPORTED |
+| transient_thermal_compliance | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | SUPPORTED | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) |
+| volume | SUPPORTED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED |
+| weighted_sum | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED |
 
 Gerekçe ve kanıt (yalnız boş olmayanlar):
 
@@ -158,6 +164,8 @@ Gerekçe ve kanıt (yalnız boş olmayanlar):
 - `buckling` × `transient_heat`: UNSUPPORTED — needs the static state u; the transient physics integrates a time history (no static state)
 - `buckling` × `dynamics_newmark`: UNSUPPORTED — needs the static state u; the transient physics integrates a time history (no static state)
 - `buckling` × `heat_conduction`: UNSUPPORTED — needs the static state u (displacements); the state of heat_conduction is the nodal temperature
+- `buckling` × `flow`: UNSUPPORTED — needs the static state u (displacements); the state of flow is velocity and pressure
+- `buckling` × `conjugate_heat`: UNSUPPORTED — needs the static state u (displacements); the state of conjugate_heat is velocity, pressure and temperature
 - `centre_of_mass` × `elasticity`: SUPPORTED — tested with physics elasticity [test_mass_properties.py::test_mp7_mp8_study_responses_value_and_gradient]
 - `centre_of_mass` × `elasticity_gmg`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
 - `centre_of_mass` × `modal`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
@@ -168,6 +176,9 @@ Gerekçe ve kanıt (yalnız boş olmayanlar):
 - `centre_of_mass` × `dynamics_newmark`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
 - `centre_of_mass` × `plate`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
 - `centre_of_mass` × `heat_conduction`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
+- `centre_of_mass` × `flow`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
+- `centre_of_mass` × `conjugate_heat`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
+- `centre_of_mass` × `thermomechanical`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
 - `compliance` × `elasticity`: SUPPORTED [test_gradients.py::test_compliance_single_case; test_independent_vv.py::test_top88_fixed_design_objective_and_sensitivity]
 - `compliance` × `elasticity_gmg`: SUPPORTED [test_gmg.py::test_gradients; test_gmg.py::test_study_regression_against_direct]
 - `compliance` × `modal`: UNSUPPORTED — needs the static state u; physics modal solves an eigenproblem only
@@ -178,11 +189,16 @@ Gerekçe ve kanıt (yalnız boş olmayanlar):
 - `compliance` × `dynamics_newmark`: UNSUPPORTED — needs the static state u; the transient physics integrates a time history (no static state)
 - `compliance` × `plate`: SUPPORTED — c = Fᵀ w with the plate's own load (pressure / transverse force) [test_plate.py::test_pq1_pq2_study_value_and_gradient; test_plate.py::test_py1_yaml_equals_python_plate_study]
 - `compliance` × `heat_conduction`: UNSUPPORTED — needs the static state u (displacements); the state of heat_conduction is the nodal temperature
+- `compliance` × `flow`: UNSUPPORTED — needs the static state u (displacements); the state of flow is velocity and pressure
+- `compliance` × `conjugate_heat`: UNSUPPORTED — needs the static state u (displacements); the state of conjugate_heat is velocity, pressure and temperature
+- `compliance` × `thermomechanical`: SUPPORTED — c = F_totᵀ U; the thermal load follows the temperature of the design [test_thermomechanical.py::test_tm5_design_gradients]
 - `compliance_case` × `elasticity`: SUPPORTED [test_yaml_research_responses.py::test_value_and_gradient]
 - `compliance_case` × `modal`: UNSUPPORTED — needs the static state u; physics modal solves an eigenproblem only
 - `compliance_case` × `transient_heat`: UNSUPPORTED — needs the static state u; the transient physics integrates a time history (no static state)
 - `compliance_case` × `dynamics_newmark`: UNSUPPORTED — needs the static state u; the transient physics integrates a time history (no static state)
 - `compliance_case` × `heat_conduction`: UNSUPPORTED — needs the static state u (displacements); the state of heat_conduction is the nodal temperature
+- `compliance_case` × `flow`: UNSUPPORTED — needs the static state u (displacements); the state of flow is velocity and pressure
+- `compliance_case` × `conjugate_heat`: UNSUPPORTED — needs the static state u (displacements); the state of conjugate_heat is velocity, pressure and temperature
 - `conduction_connectivity` × `elasticity`: SUPPORTED — tested with physics elasticity [test_connectivity.py::test_gradcheck_conduction_connectivity]
 - `conduction_connectivity` × `elasticity_gmg`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
 - `conduction_connectivity` × `modal`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
@@ -193,6 +209,9 @@ Gerekçe ve kanıt (yalnız boş olmayanlar):
 - `conduction_connectivity` × `dynamics_newmark`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
 - `conduction_connectivity` × `plate`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
 - `conduction_connectivity` × `heat_conduction`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
+- `conduction_connectivity` × `flow`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
+- `conduction_connectivity` × `conjugate_heat`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
+- `conduction_connectivity` × `thermomechanical`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
 - `cost` × `elasticity`: SUPPORTED — tested with physics elasticity [test_multi_material.py::test_v4_gradients_finite_difference]
 - `cost` × `elasticity_gmg`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
 - `cost` × `modal`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
@@ -203,6 +222,9 @@ Gerekçe ve kanıt (yalnız boş olmayanlar):
 - `cost` × `dynamics_newmark`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
 - `cost` × `plate`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
 - `cost` × `heat_conduction`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
+- `cost` × `flow`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
+- `cost` × `conjugate_heat`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
+- `cost` × `thermomechanical`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
 - `coupling_compliance` × `elasticity`: SUPPORTED — tested with physics elasticity [test_connectivity.py::test_gradcheck_coupling_compliance]
 - `coupling_compliance` × `elasticity_gmg`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
 - `coupling_compliance` × `modal`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
@@ -213,6 +235,9 @@ Gerekçe ve kanıt (yalnız boş olmayanlar):
 - `coupling_compliance` × `dynamics_newmark`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
 - `coupling_compliance` × `plate`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
 - `coupling_compliance` × `heat_conduction`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
+- `coupling_compliance` × `flow`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
+- `coupling_compliance` × `conjugate_heat`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
+- `coupling_compliance` × `thermomechanical`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
 - `dilated_volume` × `elasticity`: SUPPORTED — tested with physics elasticity [test_robust.py::test_gradcheck_robust_compliance_and_dilated_volume]
 - `dilated_volume` × `elasticity_gmg`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
 - `dilated_volume` × `modal`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
@@ -223,12 +248,18 @@ Gerekçe ve kanıt (yalnız boş olmayanlar):
 - `dilated_volume` × `dynamics_newmark`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
 - `dilated_volume` × `plate`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
 - `dilated_volume` × `heat_conduction`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
+- `dilated_volume` × `flow`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
+- `dilated_volume` × `conjugate_heat`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
+- `dilated_volume` × `thermomechanical`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
 - `displacement` × `elasticity`: SUPPORTED [test_gradients.py::test_non_self_adjoint_displacement; test_compose.py::test_displacement_value_and_gradient]
 - `displacement` × `modal`: UNSUPPORTED — needs the static state u; physics modal solves an eigenproblem only
 - `displacement` × `nonlinear_elasticity`: SUPPORTED [test_nonlinear.py::test_v5_large_deflection_cantilever_elastica; test_nonlinear.py::test_v6_end_compliance_gradient_finite_difference]
 - `displacement` × `transient_heat`: UNSUPPORTED — needs the static state u; the transient physics integrates a time history (no static state)
 - `displacement` × `dynamics_newmark`: UNSUPPORTED — needs the static state u; the transient physics integrates a time history (no static state)
 - `displacement` × `heat_conduction`: UNSUPPORTED — needs the static state u (displacements); the state of heat_conduction is the nodal temperature
+- `displacement` × `flow`: UNSUPPORTED — needs the static state u (displacements); the state of flow is velocity and pressure
+- `displacement` × `conjugate_heat`: UNSUPPORTED — needs the static state u (displacements); the state of conjugate_heat is velocity, pressure and temperature
+- `displacement` × `thermomechanical`: SUPPORTED [test_thermomechanical.py::test_tm5_design_gradients]
 - `dynamic_compliance` × `elasticity`: UNSUPPORTED — needs physics dynamics_newmark
 - `dynamic_compliance` × `elasticity_gmg`: UNSUPPORTED — needs physics dynamics_newmark
 - `dynamic_compliance` × `modal`: UNSUPPORTED — needs physics dynamics_newmark
@@ -239,6 +270,9 @@ Gerekçe ve kanıt (yalnız boş olmayanlar):
 - `dynamic_compliance` × `dynamics_newmark`: SUPPORTED — time-averaged (trapezoid); the autograd graph holds every step unless checkpoint_every is set [test_transient_study.py::test_ds1_value_equals_direct_run; test_transient_study.py::test_ds2_value_equals_dense_newmark; test_transient_study.py::test_ds3_gradient_finite_difference]
 - `dynamic_compliance` × `plate`: UNSUPPORTED — needs physics dynamics_newmark
 - `dynamic_compliance` × `heat_conduction`: UNSUPPORTED — needs physics dynamics_newmark
+- `dynamic_compliance` × `flow`: UNSUPPORTED — needs physics dynamics_newmark
+- `dynamic_compliance` × `conjugate_heat`: UNSUPPORTED — needs physics dynamics_newmark
+- `dynamic_compliance` × `thermomechanical`: UNSUPPORTED — needs physics dynamics_newmark
 - `effective_poisson` × `elasticity`: SUPPORTED — tested with physics elasticity [test_homogenization.py::test_h15_h16_study_responses_value_and_gradient]
 - `effective_poisson` × `elasticity_gmg`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
 - `effective_poisson` × `modal`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
@@ -249,6 +283,9 @@ Gerekçe ve kanıt (yalnız boş olmayanlar):
 - `effective_poisson` × `dynamics_newmark`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
 - `effective_poisson` × `plate`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
 - `effective_poisson` × `heat_conduction`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
+- `effective_poisson` × `flow`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
+- `effective_poisson` × `conjugate_heat`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
+- `effective_poisson` × `thermomechanical`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
 - `effective_stiffness` × `elasticity`: SUPPORTED — tested with physics elasticity [test_homogenization.py::test_h15_h16_study_responses_value_and_gradient]
 - `effective_stiffness` × `elasticity_gmg`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
 - `effective_stiffness` × `modal`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
@@ -259,6 +296,9 @@ Gerekçe ve kanıt (yalnız boş olmayanlar):
 - `effective_stiffness` × `dynamics_newmark`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
 - `effective_stiffness` × `plate`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
 - `effective_stiffness` × `heat_conduction`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
+- `effective_stiffness` × `flow`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
+- `effective_stiffness` × `conjugate_heat`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
+- `effective_stiffness` × `thermomechanical`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
 - `eigenvalue` × `elasticity`: UNSUPPORTED — needs physics modal
 - `eigenvalue` × `elasticity_gmg`: UNSUPPORTED — needs physics modal
 - `eigenvalue` × `modal`: SUPPORTED [test_modal.py::test_response_gradients; test_modal.py::test_eigenpairs_match_dense]
@@ -266,6 +306,8 @@ Gerekçe ve kanıt (yalnız boş olmayanlar):
 - `eigenvalue` × `transient_heat`: UNSUPPORTED — needs physics modal
 - `eigenvalue` × `dynamics_newmark`: UNSUPPORTED — needs physics modal
 - `eigenvalue` × `heat_conduction`: UNSUPPORTED — needs physics modal
+- `eigenvalue` × `flow`: UNSUPPORTED — needs physics modal
+- `eigenvalue` × `conjugate_heat`: UNSUPPORTED — needs physics modal
 - `end_compliance` × `elasticity`: UNSUPPORTED — needs physics nonlinear_elasticity
 - `end_compliance` × `elasticity_gmg`: UNSUPPORTED — needs physics nonlinear_elasticity
 - `end_compliance` × `modal`: UNSUPPORTED — needs physics nonlinear_elasticity
@@ -273,6 +315,8 @@ Gerekçe ve kanıt (yalnız boş olmayanlar):
 - `end_compliance` × `transient_heat`: UNSUPPORTED — needs physics nonlinear_elasticity
 - `end_compliance` × `dynamics_newmark`: UNSUPPORTED — needs physics nonlinear_elasticity
 - `end_compliance` × `heat_conduction`: UNSUPPORTED — needs physics nonlinear_elasticity
+- `end_compliance` × `flow`: UNSUPPORTED — needs physics nonlinear_elasticity
+- `end_compliance` × `conjugate_heat`: UNSUPPORTED — needs physics nonlinear_elasticity
 - `end_strain_energy` × `elasticity`: UNSUPPORTED — needs physics nonlinear_elasticity
 - `end_strain_energy` × `elasticity_gmg`: UNSUPPORTED — needs physics nonlinear_elasticity
 - `end_strain_energy` × `modal`: UNSUPPORTED — needs physics nonlinear_elasticity
@@ -281,6 +325,34 @@ Gerekçe ve kanıt (yalnız boş olmayanlar):
 - `end_strain_energy` × `transient_heat`: UNSUPPORTED — needs physics nonlinear_elasticity
 - `end_strain_energy` × `dynamics_newmark`: UNSUPPORTED — needs physics nonlinear_elasticity
 - `end_strain_energy` × `heat_conduction`: UNSUPPORTED — needs physics nonlinear_elasticity
+- `end_strain_energy` × `flow`: UNSUPPORTED — needs physics nonlinear_elasticity
+- `end_strain_energy` × `conjugate_heat`: UNSUPPORTED — needs physics nonlinear_elasticity
+- `flow_dissipation` × `elasticity`: UNSUPPORTED — needs physics flow or conjugate_heat
+- `flow_dissipation` × `elasticity_gmg`: UNSUPPORTED — needs physics flow or conjugate_heat
+- `flow_dissipation` × `modal`: UNSUPPORTED — needs physics flow or conjugate_heat
+- `flow_dissipation` × `nonlinear_elasticity`: UNSUPPORTED — needs physics flow or conjugate_heat
+- `flow_dissipation` × `tensor_elasticity`: UNSUPPORTED — needs physics flow or conjugate_heat
+- `flow_dissipation` × `thermoelastic`: UNSUPPORTED — needs physics flow or conjugate_heat
+- `flow_dissipation` × `transient_heat`: UNSUPPORTED — needs physics flow or conjugate_heat
+- `flow_dissipation` × `dynamics_newmark`: UNSUPPORTED — needs physics flow or conjugate_heat
+- `flow_dissipation` × `plate`: UNSUPPORTED — needs physics flow or conjugate_heat
+- `flow_dissipation` × `heat_conduction`: UNSUPPORTED — needs physics flow or conjugate_heat
+- `flow_dissipation` × `flow`: SUPPORTED [test_flow.py::test_nf7_design_gradients_of_the_flow_responses]
+- `flow_dissipation` × `conjugate_heat`: NOT VERIFIED — builds; the same response of the same flow state, no own test
+- `flow_dissipation` × `thermomechanical`: UNSUPPORTED — needs physics flow or conjugate_heat
+- `fluid_volume` × `elasticity`: SUPPORTED — tested with physics elasticity [test_flow.py::test_nf7_design_gradients_of_the_flow_responses]
+- `fluid_volume` × `elasticity_gmg`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
+- `fluid_volume` × `modal`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
+- `fluid_volume` × `nonlinear_elasticity`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
+- `fluid_volume` × `tensor_elasticity`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
+- `fluid_volume` × `thermoelastic`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
+- `fluid_volume` × `transient_heat`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
+- `fluid_volume` × `dynamics_newmark`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
+- `fluid_volume` × `plate`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
+- `fluid_volume` × `heat_conduction`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
+- `fluid_volume` × `flow`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
+- `fluid_volume` × `conjugate_heat`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
+- `fluid_volume` × `thermomechanical`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
 - `frequency` × `elasticity`: UNSUPPORTED — needs physics modal
 - `frequency` × `elasticity_gmg`: UNSUPPORTED — needs physics modal
 - `frequency` × `modal`: SUPPORTED [test_modal.py::test_response_gradients; test_modal.py::test_eigenpairs_match_dense]
@@ -288,6 +360,8 @@ Gerekçe ve kanıt (yalnız boş olmayanlar):
 - `frequency` × `transient_heat`: UNSUPPORTED — needs physics modal
 - `frequency` × `dynamics_newmark`: UNSUPPORTED — needs physics modal
 - `frequency` × `heat_conduction`: UNSUPPORTED — needs physics modal
+- `frequency` × `flow`: UNSUPPORTED — needs physics modal
+- `frequency` × `conjugate_heat`: UNSUPPORTED — needs physics modal
 - `grey_level` × `elasticity`: SUPPORTED — tested with physics elasticity [test_lengthscale.py::test_gradcheck_local_volume_and_grey]
 - `grey_level` × `elasticity_gmg`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
 - `grey_level` × `modal`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
@@ -298,6 +372,9 @@ Gerekçe ve kanıt (yalnız boş olmayanlar):
 - `grey_level` × `dynamics_newmark`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
 - `grey_level` × `plate`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
 - `grey_level` × `heat_conduction`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
+- `grey_level` × `flow`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
+- `grey_level` × `conjugate_heat`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
+- `grey_level` × `thermomechanical`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
 - `inertia` × `elasticity`: SUPPORTED — tested with physics elasticity [test_mass_properties.py::test_mp7_mp8_study_responses_value_and_gradient]
 - `inertia` × `elasticity_gmg`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
 - `inertia` × `modal`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
@@ -308,6 +385,9 @@ Gerekçe ve kanıt (yalnız boş olmayanlar):
 - `inertia` × `dynamics_newmark`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
 - `inertia` × `plate`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
 - `inertia` × `heat_conduction`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
+- `inertia` × `flow`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
+- `inertia` × `conjugate_heat`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
+- `inertia` × `thermomechanical`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
 - `local_volume` × `elasticity`: SUPPORTED — tested with physics elasticity [test_lengthscale.py::test_gradcheck_local_volume_and_grey]
 - `local_volume` × `elasticity_gmg`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
 - `local_volume` × `modal`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
@@ -318,6 +398,9 @@ Gerekçe ve kanıt (yalnız boş olmayanlar):
 - `local_volume` × `dynamics_newmark`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
 - `local_volume` × `plate`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
 - `local_volume` × `heat_conduction`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
+- `local_volume` × `flow`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
+- `local_volume` × `conjugate_heat`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
+- `local_volume` × `thermomechanical`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
 - `mass` × `elasticity`: SUPPORTED — tested with physics elasticity [test_multi_material.py::test_v4_gradients_finite_difference]
 - `mass` × `elasticity_gmg`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
 - `mass` × `modal`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
@@ -328,6 +411,9 @@ Gerekçe ve kanıt (yalnız boş olmayanlar):
 - `mass` × `dynamics_newmark`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
 - `mass` × `plate`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
 - `mass` × `heat_conduction`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
+- `mass` × `flow`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
+- `mass` × `conjugate_heat`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
+- `mass` × `thermomechanical`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
 - `maximize` × `elasticity`: NOT VERIFIED — composite: the weakest status of its parts
 - `maximize` × `elasticity_gmg`: NOT VERIFIED — composite: the weakest status of its parts
 - `maximize` × `modal`: NOT VERIFIED — composite: the weakest status of its parts
@@ -338,16 +424,22 @@ Gerekçe ve kanıt (yalnız boş olmayanlar):
 - `maximize` × `dynamics_newmark`: NOT VERIFIED — composite: the weakest status of its parts
 - `maximize` × `plate`: NOT VERIFIED — composite: the weakest status of its parts
 - `maximize` × `heat_conduction`: NOT VERIFIED — composite: the weakest status of its parts
-- `mean_temperature` × `elasticity`: UNSUPPORTED — needs physics heat_conduction
-- `mean_temperature` × `elasticity_gmg`: UNSUPPORTED — needs physics heat_conduction
-- `mean_temperature` × `modal`: UNSUPPORTED — needs physics heat_conduction
-- `mean_temperature` × `nonlinear_elasticity`: UNSUPPORTED — needs physics heat_conduction
-- `mean_temperature` × `tensor_elasticity`: UNSUPPORTED — needs physics heat_conduction
-- `mean_temperature` × `thermoelastic`: UNSUPPORTED — needs physics heat_conduction
-- `mean_temperature` × `transient_heat`: UNSUPPORTED — needs physics heat_conduction
-- `mean_temperature` × `dynamics_newmark`: UNSUPPORTED — needs physics heat_conduction
-- `mean_temperature` × `plate`: UNSUPPORTED — needs physics heat_conduction
+- `maximize` × `flow`: NOT VERIFIED — composite: the weakest status of its parts
+- `maximize` × `conjugate_heat`: NOT VERIFIED — composite: the weakest status of its parts
+- `maximize` × `thermomechanical`: NOT VERIFIED — composite: the weakest status of its parts
+- `mean_temperature` × `elasticity`: UNSUPPORTED — needs physics heat_conduction, conjugate_heat or thermomechanical
+- `mean_temperature` × `elasticity_gmg`: UNSUPPORTED — needs physics heat_conduction, conjugate_heat or thermomechanical
+- `mean_temperature` × `modal`: UNSUPPORTED — needs physics heat_conduction, conjugate_heat or thermomechanical
+- `mean_temperature` × `nonlinear_elasticity`: UNSUPPORTED — needs physics heat_conduction, conjugate_heat or thermomechanical
+- `mean_temperature` × `tensor_elasticity`: UNSUPPORTED — needs physics heat_conduction, conjugate_heat or thermomechanical
+- `mean_temperature` × `thermoelastic`: UNSUPPORTED — needs physics heat_conduction, conjugate_heat or thermomechanical
+- `mean_temperature` × `transient_heat`: UNSUPPORTED — needs physics heat_conduction, conjugate_heat or thermomechanical
+- `mean_temperature` × `dynamics_newmark`: UNSUPPORTED — needs physics heat_conduction, conjugate_heat or thermomechanical
+- `mean_temperature` × `plate`: UNSUPPORTED — needs physics heat_conduction, conjugate_heat or thermomechanical
 - `mean_temperature` × `heat_conduction`: SUPPORTED [test_steady_heat.py::test_sh8_design_gradient_against_finite_differences; test_steady_heat.py::test_sh6_equals_scikit_fem_with_convection_and_radiation]
+- `mean_temperature` × `flow`: UNSUPPORTED — needs physics heat_conduction, conjugate_heat or thermomechanical
+- `mean_temperature` × `conjugate_heat`: SUPPORTED [test_flow.py::test_nf14_design_gradients_through_flow_and_heat]
+- `mean_temperature` × `thermomechanical`: SUPPORTED [test_thermomechanical.py::test_tm5_design_gradients]
 - `min_eigenvalue_ks` × `elasticity`: UNSUPPORTED — needs physics modal
 - `min_eigenvalue_ks` × `elasticity_gmg`: UNSUPPORTED — needs physics modal
 - `min_eigenvalue_ks` × `modal`: SUPPORTED [test_modal.py::test_response_gradients; test_modal.py::test_eigenpairs_match_dense]
@@ -355,6 +447,8 @@ Gerekçe ve kanıt (yalnız boş olmayanlar):
 - `min_eigenvalue_ks` × `transient_heat`: UNSUPPORTED — needs physics modal
 - `min_eigenvalue_ks` × `dynamics_newmark`: UNSUPPORTED — needs physics modal
 - `min_eigenvalue_ks` × `heat_conduction`: UNSUPPORTED — needs physics modal
+- `min_eigenvalue_ks` × `flow`: UNSUPPORTED — needs physics modal
+- `min_eigenvalue_ks` × `conjugate_heat`: UNSUPPORTED — needs physics modal
 - `min_frequency` × `elasticity`: UNSUPPORTED — needs physics modal
 - `min_frequency` × `elasticity_gmg`: UNSUPPORTED — needs physics modal
 - `min_frequency` × `modal`: SUPPORTED [test_modal.py::test_response_gradients; test_modal.py::test_eigenpairs_match_dense]
@@ -362,16 +456,21 @@ Gerekçe ve kanıt (yalnız boş olmayanlar):
 - `min_frequency` × `transient_heat`: UNSUPPORTED — needs physics modal
 - `min_frequency` × `dynamics_newmark`: UNSUPPORTED — needs physics modal
 - `min_frequency` × `heat_conduction`: UNSUPPORTED — needs physics modal
-- `peak_temperature` × `elasticity`: UNSUPPORTED — needs physics heat_conduction
-- `peak_temperature` × `elasticity_gmg`: UNSUPPORTED — needs physics heat_conduction
-- `peak_temperature` × `modal`: UNSUPPORTED — needs physics heat_conduction
-- `peak_temperature` × `nonlinear_elasticity`: UNSUPPORTED — needs physics heat_conduction
-- `peak_temperature` × `tensor_elasticity`: UNSUPPORTED — needs physics heat_conduction
-- `peak_temperature` × `thermoelastic`: UNSUPPORTED — needs physics heat_conduction
-- `peak_temperature` × `transient_heat`: UNSUPPORTED — needs physics heat_conduction
-- `peak_temperature` × `dynamics_newmark`: UNSUPPORTED — needs physics heat_conduction
-- `peak_temperature` × `plate`: UNSUPPORTED — needs physics heat_conduction
+- `min_frequency` × `flow`: UNSUPPORTED — needs physics modal
+- `min_frequency` × `conjugate_heat`: UNSUPPORTED — needs physics modal
+- `peak_temperature` × `elasticity`: UNSUPPORTED — needs physics heat_conduction, conjugate_heat or thermomechanical
+- `peak_temperature` × `elasticity_gmg`: UNSUPPORTED — needs physics heat_conduction, conjugate_heat or thermomechanical
+- `peak_temperature` × `modal`: UNSUPPORTED — needs physics heat_conduction, conjugate_heat or thermomechanical
+- `peak_temperature` × `nonlinear_elasticity`: UNSUPPORTED — needs physics heat_conduction, conjugate_heat or thermomechanical
+- `peak_temperature` × `tensor_elasticity`: UNSUPPORTED — needs physics heat_conduction, conjugate_heat or thermomechanical
+- `peak_temperature` × `thermoelastic`: UNSUPPORTED — needs physics heat_conduction, conjugate_heat or thermomechanical
+- `peak_temperature` × `transient_heat`: UNSUPPORTED — needs physics heat_conduction, conjugate_heat or thermomechanical
+- `peak_temperature` × `dynamics_newmark`: UNSUPPORTED — needs physics heat_conduction, conjugate_heat or thermomechanical
+- `peak_temperature` × `plate`: UNSUPPORTED — needs physics heat_conduction, conjugate_heat or thermomechanical
 - `peak_temperature` × `heat_conduction`: SUPPORTED [test_steady_heat.py::test_sh8_design_gradient_against_finite_differences; test_steady_heat.py::test_sh13_yaml_equals_python_and_runs]
+- `peak_temperature` × `flow`: UNSUPPORTED — needs physics heat_conduction, conjugate_heat or thermomechanical
+- `peak_temperature` × `conjugate_heat`: SUPPORTED [test_flow.py::test_nf14_design_gradients_through_flow_and_heat]
+- `peak_temperature` × `thermomechanical`: SUPPORTED [test_thermomechanical.py::test_tm5_design_gradients]
 - `phase_volume` × `elasticity`: SUPPORTED — tested with physics elasticity [test_multi_material.py::test_v4_gradients_finite_difference]
 - `phase_volume` × `elasticity_gmg`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
 - `phase_volume` × `modal`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
@@ -382,37 +481,66 @@ Gerekçe ve kanıt (yalnız boş olmayanlar):
 - `phase_volume` × `dynamics_newmark`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
 - `phase_volume` × `plate`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
 - `phase_volume` × `heat_conduction`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
+- `phase_volume` × `flow`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
+- `phase_volume` × `conjugate_heat`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
+- `phase_volume` × `thermomechanical`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
+- `pressure_drop` × `elasticity`: UNSUPPORTED — needs physics flow or conjugate_heat
+- `pressure_drop` × `elasticity_gmg`: UNSUPPORTED — needs physics flow or conjugate_heat
+- `pressure_drop` × `modal`: UNSUPPORTED — needs physics flow or conjugate_heat
+- `pressure_drop` × `nonlinear_elasticity`: UNSUPPORTED — needs physics flow or conjugate_heat
+- `pressure_drop` × `tensor_elasticity`: UNSUPPORTED — needs physics flow or conjugate_heat
+- `pressure_drop` × `thermoelastic`: UNSUPPORTED — needs physics flow or conjugate_heat
+- `pressure_drop` × `transient_heat`: UNSUPPORTED — needs physics flow or conjugate_heat
+- `pressure_drop` × `dynamics_newmark`: UNSUPPORTED — needs physics flow or conjugate_heat
+- `pressure_drop` × `plate`: UNSUPPORTED — needs physics flow or conjugate_heat
+- `pressure_drop` × `heat_conduction`: UNSUPPORTED — needs physics flow or conjugate_heat
+- `pressure_drop` × `flow`: SUPPORTED [test_flow.py::test_nf7_design_gradients_of_the_flow_responses]
+- `pressure_drop` × `conjugate_heat`: NOT VERIFIED — builds; the same response of the same flow state, no own test
+- `pressure_drop` × `thermomechanical`: UNSUPPORTED — needs physics flow or conjugate_heat
 - `robust_compliance` × `elasticity`: SUPPORTED [test_robust.py::test_gradcheck_robust_compliance_and_dilated_volume]
 - `robust_compliance` × `modal`: UNSUPPORTED — needs the static state u; physics modal solves an eigenproblem only
 - `robust_compliance` × `transient_heat`: UNSUPPORTED — needs the static state u; the transient physics integrates a time history (no static state)
 - `robust_compliance` × `dynamics_newmark`: UNSUPPORTED — needs the static state u; the transient physics integrates a time history (no static state)
 - `robust_compliance` × `heat_conduction`: UNSUPPORTED — needs the static state u (displacements); the state of heat_conduction is the nodal temperature
+- `robust_compliance` × `flow`: UNSUPPORTED — needs the static state u (displacements); the state of flow is velocity and pressure
+- `robust_compliance` × `conjugate_heat`: UNSUPPORTED — needs the static state u (displacements); the state of conjugate_heat is velocity, pressure and temperature
 - `scenario_compliance` × `elasticity`: SUPPORTED [test_yaml_research_responses.py::test_value_and_gradient; test_uq.py::test_u10b_robust_gradients_match_finite_differences]
 - `scenario_compliance` × `modal`: UNSUPPORTED — needs the static state u; physics modal solves an eigenproblem only
 - `scenario_compliance` × `transient_heat`: UNSUPPORTED — needs the static state u; the transient physics integrates a time history (no static state)
 - `scenario_compliance` × `dynamics_newmark`: UNSUPPORTED — needs the static state u; the transient physics integrates a time history (no static state)
 - `scenario_compliance` × `heat_conduction`: UNSUPPORTED — needs the static state u (displacements); the state of heat_conduction is the nodal temperature
+- `scenario_compliance` × `flow`: UNSUPPORTED — needs the static state u (displacements); the state of flow is velocity and pressure
+- `scenario_compliance` × `conjugate_heat`: UNSUPPORTED — needs the static state u (displacements); the state of conjugate_heat is velocity, pressure and temperature
 - `stress` × `elasticity`: SUPPORTED [test_stress.py::test_gradient_aggregated_stress; test_independent_stress.py::test_s2_von_mises_index]
 - `stress` × `modal`: UNSUPPORTED — needs the static state u; physics modal solves an eigenproblem only
 - `stress` × `nonlinear_elasticity`: NOT VERIFIED — builds; the small-strain stress of the stress response on a large-displacement state is not a verified measure (risk)
+- `stress` × `thermoelastic`: SUPPORTED — von Mises without the thermal strain; uniform temperature rise [test_thermomechanical.py::test_tm2_clamped_plate_stress]
 - `stress` × `transient_heat`: UNSUPPORTED — needs the static state u; the transient physics integrates a time history (no static state)
 - `stress` × `dynamics_newmark`: UNSUPPORTED — needs the static state u; the transient physics integrates a time history (no static state)
 - `stress` × `heat_conduction`: UNSUPPORTED — needs the static state u (displacements); the state of heat_conduction is the nodal temperature
+- `stress` × `flow`: UNSUPPORTED — needs the static state u (displacements); the state of flow is velocity and pressure
+- `stress` × `conjugate_heat`: UNSUPPORTED — needs the static state u (displacements); the state of conjugate_heat is velocity, pressure and temperature
+- `stress` × `thermomechanical`: SUPPORTED — the thermal strain is removed [test_thermomechanical.py::test_tm5_design_gradients; test_thermomechanical.py::test_tm4_stress_response_equals_the_element_stress]
 - `stress_augmented_lagrangian` × `elasticity`: SUPPORTED [test_stress.py::test_gradient_augmented_lagrangian]
 - `stress_augmented_lagrangian` × `modal`: UNSUPPORTED — needs the static state u; physics modal solves an eigenproblem only
 - `stress_augmented_lagrangian` × `transient_heat`: UNSUPPORTED — needs the static state u; the transient physics integrates a time history (no static state)
 - `stress_augmented_lagrangian` × `dynamics_newmark`: UNSUPPORTED — needs the static state u; the transient physics integrates a time history (no static state)
 - `stress_augmented_lagrangian` × `heat_conduction`: UNSUPPORTED — needs the static state u (displacements); the state of heat_conduction is the nodal temperature
-- `thermal_compliance` × `elasticity`: UNSUPPORTED — needs physics heat_conduction
-- `thermal_compliance` × `elasticity_gmg`: UNSUPPORTED — needs physics heat_conduction
-- `thermal_compliance` × `modal`: UNSUPPORTED — needs physics heat_conduction
-- `thermal_compliance` × `nonlinear_elasticity`: UNSUPPORTED — needs physics heat_conduction
-- `thermal_compliance` × `tensor_elasticity`: UNSUPPORTED — needs physics heat_conduction
-- `thermal_compliance` × `thermoelastic`: UNSUPPORTED — needs physics heat_conduction
-- `thermal_compliance` × `transient_heat`: UNSUPPORTED — needs physics heat_conduction
-- `thermal_compliance` × `dynamics_newmark`: UNSUPPORTED — needs physics heat_conduction
-- `thermal_compliance` × `plate`: UNSUPPORTED — needs physics heat_conduction
+- `stress_augmented_lagrangian` × `flow`: UNSUPPORTED — needs the static state u (displacements); the state of flow is velocity and pressure
+- `stress_augmented_lagrangian` × `conjugate_heat`: UNSUPPORTED — needs the static state u (displacements); the state of conjugate_heat is velocity, pressure and temperature
+- `thermal_compliance` × `elasticity`: UNSUPPORTED — needs physics heat_conduction, conjugate_heat or thermomechanical
+- `thermal_compliance` × `elasticity_gmg`: UNSUPPORTED — needs physics heat_conduction, conjugate_heat or thermomechanical
+- `thermal_compliance` × `modal`: UNSUPPORTED — needs physics heat_conduction, conjugate_heat or thermomechanical
+- `thermal_compliance` × `nonlinear_elasticity`: UNSUPPORTED — needs physics heat_conduction, conjugate_heat or thermomechanical
+- `thermal_compliance` × `tensor_elasticity`: UNSUPPORTED — needs physics heat_conduction, conjugate_heat or thermomechanical
+- `thermal_compliance` × `thermoelastic`: UNSUPPORTED — needs physics heat_conduction, conjugate_heat or thermomechanical
+- `thermal_compliance` × `transient_heat`: UNSUPPORTED — needs physics heat_conduction, conjugate_heat or thermomechanical
+- `thermal_compliance` × `dynamics_newmark`: UNSUPPORTED — needs physics heat_conduction, conjugate_heat or thermomechanical
+- `thermal_compliance` × `plate`: UNSUPPORTED — needs physics heat_conduction, conjugate_heat or thermomechanical
 - `thermal_compliance` × `heat_conduction`: SUPPORTED [test_steady_heat.py::test_sh8_design_gradient_against_finite_differences; test_steady_heat.py::test_sh7_objective_and_sensitivity_of_the_99_line_heat_code]
+- `thermal_compliance` × `flow`: UNSUPPORTED — needs physics heat_conduction, conjugate_heat or thermomechanical
+- `thermal_compliance` × `conjugate_heat`: SUPPORTED [test_flow.py::test_nf14_design_gradients_through_flow_and_heat]
+- `thermal_compliance` × `thermomechanical`: SUPPORTED [test_thermomechanical.py::test_tm5_design_gradients]
 - `transient_thermal_compliance` × `elasticity`: UNSUPPORTED — needs physics transient_heat
 - `transient_thermal_compliance` × `elasticity_gmg`: UNSUPPORTED — needs physics transient_heat
 - `transient_thermal_compliance` × `modal`: UNSUPPORTED — needs physics transient_heat
@@ -423,6 +551,9 @@ Gerekçe ve kanıt (yalnız boş olmayanlar):
 - `transient_thermal_compliance` × `dynamics_newmark`: UNSUPPORTED — needs physics transient_heat
 - `transient_thermal_compliance` × `plate`: UNSUPPORTED — needs physics transient_heat
 - `transient_thermal_compliance` × `heat_conduction`: UNSUPPORTED — needs physics transient_heat
+- `transient_thermal_compliance` × `flow`: UNSUPPORTED — needs physics transient_heat
+- `transient_thermal_compliance` × `conjugate_heat`: UNSUPPORTED — needs physics transient_heat
+- `transient_thermal_compliance` × `thermomechanical`: UNSUPPORTED — needs physics transient_heat
 - `volume` × `elasticity`: SUPPORTED — tested with physics elasticity [test_gradients.py::test_volume_weighted_and_unweighted]
 - `volume` × `elasticity_gmg`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
 - `volume` × `modal`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
@@ -433,6 +564,9 @@ Gerekçe ve kanıt (yalnız boş olmayanlar):
 - `volume` × `dynamics_newmark`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
 - `volume` × `plate`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
 - `volume` × `heat_conduction`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
+- `volume` × `flow`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
+- `volume` × `conjugate_heat`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
+- `volume` × `thermomechanical`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
 - `weighted_sum` × `elasticity`: NOT VERIFIED — composite: the weakest status of its parts
 - `weighted_sum` × `elasticity_gmg`: NOT VERIFIED — composite: the weakest status of its parts
 - `weighted_sum` × `modal`: NOT VERIFIED — composite: the weakest status of its parts
@@ -443,6 +577,9 @@ Gerekçe ve kanıt (yalnız boş olmayanlar):
 - `weighted_sum` × `dynamics_newmark`: NOT VERIFIED — composite: the weakest status of its parts
 - `weighted_sum` × `plate`: NOT VERIFIED — composite: the weakest status of its parts
 - `weighted_sum` × `heat_conduction`: NOT VERIFIED — composite: the weakest status of its parts
+- `weighted_sum` × `flow`: NOT VERIFIED — composite: the weakest status of its parts
+- `weighted_sum` × `conjugate_heat`: NOT VERIFIED — composite: the weakest status of its parts
+- `weighted_sum` × `thermomechanical`: NOT VERIFIED — composite: the weakest status of its parts
 
 ## 6. Diğer kurallar (malzeme, eleman, mesnet, faz, cihaz)
 

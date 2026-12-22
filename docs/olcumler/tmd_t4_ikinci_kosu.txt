@@ -1,0 +1,102 @@
+python -m pytest tests/toporlogy/test_thermomechanical.py -q -s -p no:randomly -p no:cacheprovider @ working tree on 9fc2ecb, zero mechanical loads allowed
+
+TM1 T 3.0e-15, stress 4.0e-16 (discrete mean), 1.2e-03 (exact mean)
+.
+TM2 thermoelastic 2-D: max von Mises / limit 0.685714285715, closed form 0.685714285714
+.
+TM2 thermomechanical 2-D: max von Mises / limit 0.685714285715, closed form 0.685714285714
+.
+TM2 thermoelastic 3-D: max von Mises / limit 1.00004263166e-06, closed form 0
+F
+TM2 thermomechanical 3-D: max von Mises / limit 1.00004263166e-06, closed form 0
+F
+TM3 2-D: T 1.5e-15, u 4.1e-14
+.
+TM3 3-D: T 5.6e-16, u 1.2e-15
+..
+TM5 compliance 1.6e-10, volume 1.3e-13, displacement 1.2e-09, stress 1.5e-08, mean_temperature 2.6e-09, peak_temperature 1.4e-09, thermal_compliance 2.6e-09
+.
+TM6 compliance gradient with a frozen temperature is off by 0.97
+.
+TM7 compliance 0.0e+00, gradient 6.2e-13
+.
+TM8 state 0.0e+00; units: compliance 1.3e-14, temperature 2.0e-12 K, hottest 516.4 K
+..
+=================================== FAILURES ===================================
+________________ test_tm2_clamped_plate_stress[3-thermoelastic] ________________
+
+physics = 'thermoelastic', dim = 3
+
+    @pytest.mark.parametrize("physics", ["thermoelastic", "thermomechanical"])
+    @pytest.mark.parametrize("dim", [2, 3])
+    def test_tm2_clamped_plate_stress(physics: str, dim: int) -> None:
+        """A part fixed on its whole boundary and heated uniformly does not move; plane stress: σ = −E α ΔT/(1 − ν) in both
+        directions, so von Mises has that value; 3-D: hydrostatic, von Mises 0."""
+        E, nu, a, dT, lim = 2.0e5, 0.3, 1.2e-5, 80.0, 400.0
+        shape = [6, 4] if dim == 2 else [4, 3, 3]
+        rim = {"type": "union", "of": [{"type": "plane", "axis": ax, "at": at} for ax in "xyz"[:dim] for at in ("min", "max")]}
+        point = {"type": "point", "at": ["max"] * dim}
+        ph: dict[str, Any] = {"type": physics, "alpha": a}
+        if physics == "thermoelastic":
+            ph["delta_T"] = dT
+        else:
+            ph |= {"T_ref": 20.0, "heat": {"sinks": [{"where": rim, "value": 20.0 + dT}]}}
+        s = build_setup({"domain": {"type": "box", "shape": shape}, "material": {"E0": E, "nu": nu}, "physics": ph,
+                         "supports": [{"type": "fixed", "where": rim}],
+                         "load_cases": [{"loads": [{"type": "force", "where": point, "force": [0.0] * dim}]}],
+                         "chain": [{"type": "density_filter", "rmin": 1.0}], "objective": "compliance",
+                         "constraints": [{"response": "volume", "upper": 1.0},
+                                         {"response": {"type": "stress", "sigma_lim": lim, "q": 0.0, "aggregate": "max"},
+                                          "upper": 10.0}], "optimizer": "mma"}).study
+        ev = s.evaluate(np.ones(s.n_var), False)
+        got = [v for k, v in ev.values.items() if "stress" in k][0]
+        want = E * a * dT / (1 - nu) / lim if dim == 2 else 0.0
+        print(f"\nTM2 {physics} {dim}-D: max von Mises / limit {got:.12g}, closed form {want:.12g}")
+>       assert abs(got - want) <= 1e-9 and np.abs(ev.U[: s.domain.ndof]).max() <= 1e-15
+E       assert (1.0000426316554164e-06 <= 1e-09)
+E        +  where 1.0000426316554164e-06 = abs((1.0000426316554164e-06 - 0.0))
+
+tests/toporlogy/test_thermomechanical.py:76: AssertionError
+______________ test_tm2_clamped_plate_stress[3-thermomechanical] _______________
+
+physics = 'thermomechanical', dim = 3
+
+    @pytest.mark.parametrize("physics", ["thermoelastic", "thermomechanical"])
+    @pytest.mark.parametrize("dim", [2, 3])
+    def test_tm2_clamped_plate_stress(physics: str, dim: int) -> None:
+        """A part fixed on its whole boundary and heated uniformly does not move; plane stress: σ = −E α ΔT/(1 − ν) in both
+        directions, so von Mises has that value; 3-D: hydrostatic, von Mises 0."""
+        E, nu, a, dT, lim = 2.0e5, 0.3, 1.2e-5, 80.0, 400.0
+        shape = [6, 4] if dim == 2 else [4, 3, 3]
+        rim = {"type": "union", "of": [{"type": "plane", "axis": ax, "at": at} for ax in "xyz"[:dim] for at in ("min", "max")]}
+        point = {"type": "point", "at": ["max"] * dim}
+        ph: dict[str, Any] = {"type": physics, "alpha": a}
+        if physics == "thermoelastic":
+            ph["delta_T"] = dT
+        else:
+            ph |= {"T_ref": 20.0, "heat": {"sinks": [{"where": rim, "value": 20.0 + dT}]}}
+        s = build_setup({"domain": {"type": "box", "shape": shape}, "material": {"E0": E, "nu": nu}, "physics": ph,
+                         "supports": [{"type": "fixed", "where": rim}],
+                         "load_cases": [{"loads": [{"type": "force", "where": point, "force": [0.0] * dim}]}],
+                         "chain": [{"type": "density_filter", "rmin": 1.0}], "objective": "compliance",
+                         "constraints": [{"response": "volume", "upper": 1.0},
+                                         {"response": {"type": "stress", "sigma_lim": lim, "q": 0.0, "aggregate": "max"},
+                                          "upper": 10.0}], "optimizer": "mma"}).study
+        ev = s.evaluate(np.ones(s.n_var), False)
+        got = [v for k, v in ev.values.items() if "stress" in k][0]
+        want = E * a * dT / (1 - nu) / lim if dim == 2 else 0.0
+        print(f"\nTM2 {physics} {dim}-D: max von Mises / limit {got:.12g}, closed form {want:.12g}")
+>       assert abs(got - want) <= 1e-9 and np.abs(ev.U[: s.domain.ndof]).max() <= 1e-15
+E       assert (1.0000426316554164e-06 <= 1e-09)
+E        +  where 1.0000426316554164e-06 = abs((1.0000426316554164e-06 - 0.0))
+
+tests/toporlogy/test_thermomechanical.py:76: AssertionError
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+FAILED tests/toporlogy/test_thermomechanical.py::test_tm2_clamped_plate_stress[3-thermoelastic]
+FAILED tests/toporlogy/test_thermomechanical.py::test_tm2_clamped_plate_stress[3-thermomechanical]
+2 failed, 11 passed in 0.63s
+exit code 1

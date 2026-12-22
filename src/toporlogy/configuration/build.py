@@ -231,8 +231,9 @@ def build(resolved: dict[str, Any]) -> Setup:
     from toporlogy.optimization.study import Study
 
     r = resolved
-    from toporlogy.configuration.schema import UNHELD_PHYSICS, NO_LOAD_PHYSICS
-    no_load = r["physics"]["type"] in NO_LOAD_PHYSICS
+    from toporlogy.configuration.schema import NO_LOAD_PHYSICS, THERMAL_LOAD_PHYSICS, UNHELD_PHYSICS
+    thermal = r["physics"]["type"] in THERMAL_LOAD_PHYSICS              # the temperature is a load of its own
+    no_load = r["physics"]["type"] in NO_LOAD_PHYSICS or (thermal and not r["load_cases"])
     combos_r = r.get("combinations") or []
     weights = [float(c["weight"]) for c in r["load_cases"]] + [float(c["weight"]) for c in combos_r]
     ctx = BuildContext(config=r, material=dict(r["material"]), run=dict(r["run"]),
@@ -326,7 +327,7 @@ def build(resolved: dict[str, Any]) -> Setup:
                 where = join("load_cases", i) if i < len(r["load_cases"]) else \
                     join("combinations", i - len(r["load_cases"]))
                 raise ConfigError("load case has a load that is not finite (NaN or Inf)", where)
-            if not np.any(F[:, i]):
+            if not np.any(F[:, i]) and not thermal:
                 path = join("load_cases", i) if i < len(r["load_cases"]) else \
                     join("combinations", i - len(r["load_cases"]))
                 raise ConfigError("load case has zero load", path)

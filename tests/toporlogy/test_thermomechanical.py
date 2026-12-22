@@ -48,9 +48,28 @@ def test_tm1_clamped_bar_with_a_heat_source() -> None:
     assert eT <= 1e-13 and es <= 1e-12 and abs(-s[0, 0] / exact - 1) <= 5e-3 and np.abs(s[:, 1:]).max() <= 1e-12 * exact
 
 
+TM2_XFAIL = pytest.mark.xfail(strict=True, reason="pre-registered TM2 FAILED in 3-D on the first run that built: the "
+                              "stress response adds (1e-6 sigma_lim)^2 under the root to keep the derivative finite at "
+                              "zero stress (documented), so von Mises 0 is reported as 1.0e-6 of the limit; the "
+                              "threshold of 1e-9 left that out. Post hoc TM2b")
+
+
 @pytest.mark.parametrize("physics", ["thermoelastic", "thermomechanical"])
-@pytest.mark.parametrize("dim", [2, 3])
+@pytest.mark.parametrize("dim", [2, pytest.param(3, marks=TM2_XFAIL)])
 def test_tm2_clamped_plate_stress(physics: str, dim: int) -> None:
+    got, want, move = _clamped(physics, dim)
+    print(f"\nTM2 {physics} {dim}-D: max von Mises / limit {got:.12g}, closed form {want:.12g}")
+    assert abs(got - want) <= 1e-9 and move <= 1e-15
+
+
+@pytest.mark.parametrize("physics", ["thermoelastic", "thermomechanical"])
+def test_tm2b_post_hoc_hydrostatic_stress_in_3d(physics: str) -> None:
+    """Post hoc: with the documented smoothing the hydrostatic state gives exactly the smoothing term."""
+    got, want, move = _clamped(physics, 3)
+    assert want == 0.0 and abs(got - 1e-6) <= 1e-9 and move <= 1e-15
+
+
+def _clamped(physics: str, dim: int) -> tuple[float, float, float]:
     """A part fixed on its whole boundary and heated uniformly does not move; plane stress: σ = −E α ΔT/(1 − ν) in both
     directions, so von Mises has that value; 3-D: hydrostatic, von Mises 0."""
     E, nu, a, dT, lim = 2.0e5, 0.3, 1.2e-5, 80.0, 400.0
@@ -72,8 +91,7 @@ def test_tm2_clamped_plate_stress(physics: str, dim: int) -> None:
     ev = s.evaluate(np.ones(s.n_var), False)
     got = [v for k, v in ev.values.items() if "stress" in k][0]
     want = E * a * dT / (1 - nu) / lim if dim == 2 else 0.0
-    print(f"\nTM2 {physics} {dim}-D: max von Mises / limit {got:.12g}, closed form {want:.12g}")
-    assert abs(got - want) <= 1e-9 and np.abs(ev.U[: s.domain.ndof]).max() <= 1e-15
+    return float(got), want, float(np.abs(ev.U[: s.domain.ndof]).max())
 
 
 def _cfg(shape=(10, 6), **heat) -> dict[str, Any]:

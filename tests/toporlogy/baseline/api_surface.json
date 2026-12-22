@@ -2036,6 +2036,52 @@
   "register": "<method>",
   "register_design": "register_design()"
  },
+ "toporlogy.configuration.components.flow": {
+  "BuildContext": {
+   "attrs": [
+    "bc",
+    "chain",
+    "domain",
+    "fixed",
+    "interfaces",
+    "interp",
+    "n_cases",
+    "objective",
+    "part",
+    "path",
+    "physics",
+    "robust",
+    "solver"
+   ],
+   "class": "BuildContext"
+  },
+  "ConfigError": {
+   "attrs": [
+    "add_note",
+    "args",
+    "with_traceback"
+   ],
+   "class": "ConfigError"
+  },
+  "Param": {
+   "attrs": [
+    "coerce",
+    "default",
+    "nested",
+    "nullable",
+    "required",
+    "type",
+    "unit"
+   ],
+   "class": "Param"
+  },
+  "REGISTRY": "<Registry>",
+  "annotations": "<_Feature>",
+  "checked_selector": "checked_selector(ctx,v,key)",
+  "join": "join(path,key)",
+  "register": "<method>",
+  "register_flow": "register_flow()"
+ },
  "toporlogy.configuration.components.geometry": {
   "BuildContext": {
    "attrs": [
@@ -2401,7 +2447,6 @@
    ],
    "class": "ConfigError"
   },
-  "HEAT_SINK_PHYSICS": "<tuple>",
   "NO_LOAD_PHYSICS": "<tuple>",
   "Param": {
    "attrs": [
@@ -2417,6 +2462,8 @@
   },
   "REGISTRY": "<Registry>",
   "SCHEMA_KEYS": "<tuple>",
+  "THERMAL_LOAD_PHYSICS": "<tuple>",
+  "UNHELD_PHYSICS": "<tuple>",
   "annotations": "<_Feature>",
   "apply_overrides": "apply_overrides(raw,overrides)",
   "combination_label": "combination_label(combo)",
@@ -2430,7 +2477,6 @@
   "sweep_combinations": "sweep_combinations(sweep)"
  },
  "toporlogy.configuration.schema": {
-  "HEAT_SINK_PHYSICS": "<tuple>",
   "NO_LOAD_PHYSICS": "<tuple>",
   "Param": {
    "attrs": [
@@ -2446,6 +2492,8 @@
   },
   "SCHEMA_KEYS": "<tuple>",
   "STATUS_OK": "<str>",
+  "THERMAL_LOAD_PHYSICS": "<tuple>",
+  "UNHELD_PHYSICS": "<tuple>",
   "annotations": "<_Feature>"
  },
  "toporlogy.configuration.units": {
@@ -4227,7 +4275,8 @@
    ],
    "class": "Passive"
   },
-  "standard_chain": "standard_chain(domain,rmin,projection,beta,eta)"
+  "standard_chain": "standard_chain(domain,rmin,projection,beta,eta)",
+  "unit_interval": "unit_interval(x)"
  },
  "toporlogy.design.interp": {
   "HashinShtrikman": {
@@ -5529,6 +5578,78 @@
   "ke_q4im_from_D": "ke_q4im_from_D(D)",
   "mode_recovery_from_D": "mode_recovery_from_D(dim,D)"
  },
+ "toporlogy.fem.flow": {
+  "AdvectionHeat": {
+   "attrs": [
+    "adjoint",
+    "advected_heat",
+    "solve",
+    "solve_numpy"
+   ],
+   "class": "AdvectionHeat"
+  },
+  "ConjugateHeatPhysics": {
+   "attrs": [
+    "conductivities",
+    "describe",
+    "free",
+    "name",
+    "needs_density",
+    "point_fields",
+    "reference_temperature",
+    "resistance",
+    "solve"
+   ],
+   "class": "ConjugateHeatPhysics"
+  },
+  "Flow": {
+   "attrs": [
+    "boundary_flux",
+    "element_arrays",
+    "factor_at",
+    "pressures",
+    "resistance_derivative",
+    "solve",
+    "solve_numpy",
+    "velocities"
+   ],
+   "class": "Flow"
+  },
+  "FlowNotConverged": {
+   "attrs": [
+    "add_note",
+    "args",
+    "with_traceback"
+   ],
+   "class": "FlowNotConverged"
+  },
+  "FlowPhysics": {
+   "attrs": [
+    "describe",
+    "free",
+    "name",
+    "needs_density",
+    "point_fields",
+    "resistance",
+    "solve"
+   ],
+   "class": "FlowPhysics"
+  },
+  "PressureCondition": {
+   "attrs": [
+    "strong",
+    "value"
+   ],
+   "class": "PressureCondition"
+  },
+  "VelocityCondition": {
+   "attrs": [],
+   "class": "VelocityCondition"
+  },
+  "boundary_nodes": "boundary_nodes(domain)",
+  "dissipation": "dissipation(flow,alpha,U)",
+  "parabolic_inlet": "parabolic_inlet(domain,nodes,velocity)"
+ },
  "toporlogy.fem.follower": {
   "FollowerPressure": {
    "attrs": [
@@ -6613,6 +6734,7 @@
     "free",
     "name",
     "needs_density",
+    "point_fields",
     "reference_temperature",
     "solve"
    ],
@@ -6665,6 +6787,7 @@
    "attrs": [
     "free",
     "name",
+    "solid_stress_offset",
     "solve",
     "total_load"
    ],
@@ -6673,6 +6796,25 @@
   "alpha_voigt": "alpha_voigt(alpha,dim)",
   "thermal_beta": "thermal_beta(alpha,dim,nu,D,plane,C3)",
   "thermal_load_matrix": "thermal_load_matrix(dim,beta,h,thickness)"
+ },
+ "toporlogy.fem.thermomechanical": {
+  "ThermoMechanicalPhysics": {
+   "attrs": [
+    "describe",
+    "extend_loads",
+    "free",
+    "load_needs_state",
+    "name",
+    "needs_density",
+    "point_fields",
+    "reference_temperature",
+    "solid_stress_offset",
+    "solve",
+    "total_load"
+   ],
+   "class": "ThermoMechanicalPhysics"
+  },
+  "solid_thermal_stress": "solid_thermal_stress(te,T,E0,elements)"
  },
  "toporlogy.fem.transient_heat": {
   "TransientHeat": {
@@ -7341,6 +7483,29 @@
   },
   "SUCCESS": "<str>",
   "explore": "explore(space,evaluate,budget,objectives,requirements,n_initial,batch,candidates,high_budget,cutoff,near_optimal,kernel,seed,n_starts,pool_size,sensitivity,min_separation,callback)"
+ },
+ "toporlogy.optimization.flow": {
+  "FlowDissipation": {
+   "attrs": [
+    "name",
+    "needs"
+   ],
+   "class": "FlowDissipation"
+  },
+  "FluidVolume": {
+   "attrs": [
+    "name",
+    "needs"
+   ],
+   "class": "FluidVolume"
+  },
+  "PressureDrop": {
+   "attrs": [
+    "name",
+    "needs"
+   ],
+   "class": "PressureDrop"
+  }
  },
  "toporlogy.optimization.history_matching": {
   "DEFAULT_CUTOFF": "<float>",

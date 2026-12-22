@@ -1,0 +1,33 @@
+python -m pytest tests/toporlogy/test_thermomechanical.py -q -s -p no:randomly -p no:cacheprovider @ working tree on 9fc2ecb, zero mechanical loads allowed
+
+TM1 T 3.0e-15, stress 4.0e-16 (discrete mean), 1.2e-03 (exact mean)
+.
+TM2 thermoelastic 2-D: max von Mises / limit 0.685714285715, closed form 0.685714285714
+.
+TM2 thermomechanical 2-D: max von Mises / limit 0.685714285715, closed form 0.685714285714
+.
+TM2 thermoelastic 3-D: max von Mises / limit 1.00004263166e-06, closed form 0
+x
+TM2 thermomechanical 3-D: max von Mises / limit 1.00004263166e-06, closed form 0
+x..
+TM3 2-D: T 1.5e-15, u 4.1e-14
+.
+TM3 3-D: T 5.6e-16, u 1.2e-15
+..
+TM5 compliance 1.6e-10, volume 1.3e-13, displacement 1.2e-09, stress 1.5e-08, mean_temperature 2.6e-09, peak_temperature 1.4e-09, thermal_compliance 2.6e-09
+.
+TM6 compliance gradient with a frozen temperature is off by 0.97
+.
+TM7 compliance 0.0e+00, gradient 6.2e-13
+.
+TM8 state 0.0e+00; units: compliance 1.3e-14, temperature 2.0e-12 K, hottest 516.4 K
+..
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+XFAIL tests/toporlogy/test_thermomechanical.py::test_tm2_clamped_plate_stress[3-thermoelastic] - pre-registered TM2 FAILED in 3-D on the first run that built: the stress response adds (1e-6 sigma_lim)^2 under the root to keep the derivative finite at zero stress (documented), so von Mises 0 is reported as 1.0e-6 of the limit; the threshold of 1e-9 left that out. Post hoc TM2b
+XFAIL tests/toporlogy/test_thermomechanical.py::test_tm2_clamped_plate_stress[3-thermomechanical] - pre-registered TM2 FAILED in 3-D on the first run that built: the stress response adds (1e-6 sigma_lim)^2 under the root to keep the derivative finite at zero stress (documented), so von Mises 0 is reported as 1.0e-6 of the limit; the threshold of 1e-9 left that out. Post hoc TM2b
+13 passed, 2 xfailed in 0.64s
+exit code 0
