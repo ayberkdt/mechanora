@@ -2,7 +2,7 @@
 
 `tests/toporlogy/test_catalog_ledger.py` bu kütüğü toplanan testlerle karşılaştırır: her xfail strict (XPASS koşuyu kırar), kütük toplanan strict xfail listesiyle ve test kaynaklarındaki atlama noktalarıyla birebir aynı. Beklenen başarısızlık PASS sayılmaz; atlanan bir arka ucun testi NOT VERIFIED'dır. Yeniden üretim: `python tests/toporlogy/test_catalog_ledger.py --write`.
 
-Toplam 152 strict xfail (31 tanesi yavaş pakette), 32 atlama noktası.
+Toplam 152 strict xfail (31 tanesi yavaş pakette), 33 atlama noktası.
 
 Risk düzeyleri: **low** ölçüt ya da kontrolün kendisi; kod sonucu başka testle doğrulanmış; **medium** açıklanmamış sayısal fark ya da referans yeniden üretilemiyor; **high** kullanıcıya görünen sessiz kabul (yanlış sonuç üretebilir).
 
@@ -199,3 +199,4 @@ Risk düzeyleri: **low** ölçüt ya da kontrolün kendisi; kod sonucu başka te
 | test_flow.py | `skf = pytest.importorskip("skfem", reason="scikit-fem (dev extra) is the independent reference")` | scikit-fem (dev extra) | NF5: akış kalıntısının scikit-fem formlarıyla bağımsız montajı (2-B ve 3-B) | NOT VERIFIED |
 | test_thermomechanical.py | `skf = pytest.importorskip("skfem", reason="scikit-fem (dev extra) is the independent reference")` | scikit-fem (dev extra) | TM3: ısı ve termoelastik sistemin bağımsız montajı (2-B ve 3-B) | NOT VERIFIED |
 | test_lattice.py | `pytest.importorskip("pyvista")` | pyvista (post extra) | LT2b yüzey alanları ve LT10 kademeli kafesin STL olarak yazılması | NOT VERIFIED |
+| test_core.py | `pytest.skip("PARDISO not loaded")` | PARDISO (pypardiso + MKL) | pozitif tanımlı olmayan matrisin PARDISO tarafından reddedilip SuperLU ile çözülmesi; aynı davranışın taklit çözücüyle sınandığı test her ortamda koşuyor | NOT VERIFIED |

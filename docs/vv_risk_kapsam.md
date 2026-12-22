@@ -4,10 +4,10 @@ Kaynak: `tests/toporlogy/_vv_layers.py` (dosya → katman sınıflaması elle, d
 
 | Katman | core | geometry | boundary | design | fem | solvers | optimization | optimizers | configuration | execution | post | references |
 |:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| U unit / property | 61/874 | 3/30 | 1/11 | 16/197 | 32/411 | 7/102 | 31/424 | 8/117 | 16/193 | 4/34 | 7/91 | — |
+| U unit / property | 61/874 | 3/30 | 1/11 | 16/197 | 32/411 | 7/104 | 31/424 | 8/117 | 16/193 | 4/34 | 7/91 | — |
 | MP material point | 60/755 | — | — | 10/150 | 32/328 | 2/44 | 22/251 | 7/115 | 8/109 | 1/13 | 4/55 | — |
-| EL element patch / quadrature | 26/277 | — | — | 3/32 | 33/378 | 3/53 | 6/74 | 3/36 | 3/40 | 2/23 | 3/40 | — |
-| AS assembly / BC / reactions | 35/419 | 1/23 | 7/77 | 3/75 | 40/459 | 7/98 | 6/121 | 2/59 | 8/129 | 1/19 | 1/20 | — |
+| EL element patch / quadrature | 26/277 | — | — | 3/32 | 33/378 | 3/55 | 6/74 | 3/36 | 3/40 | 2/23 | 3/40 | — |
+| AS assembly / BC / reactions | 35/419 | 1/23 | 7/77 | 3/75 | 40/459 | 7/100 | 6/121 | 2/59 | 8/129 | 1/19 | 1/20 | — |
 | AN analytical / MMS | 88/1113 | — | 1/11 | 12/187 | 83/932 | 12/177 | 43/535 | 9/144 | 22/291 | 3/36 | 4/59 | — |
 | IS independent solver / implementation | 55/639 | — | 1/14 | 8/141 | 48/613 | 11/185 | 19/230 | 5/92 | 17/236 | 3/42 | 3/47 | — |
 | OG optimization / KKT / gradient | 43/483 | — | 4/40 | 24/279 | 61/618 | 8/104 | 70/685 | 28/320 | 39/445 | 11/125 | 4/69 | — |

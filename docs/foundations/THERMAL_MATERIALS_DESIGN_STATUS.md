@@ -40,6 +40,7 @@ combination it used).
 | the surrogate's hyperparameters depended on the order of the data rows | `optimization.surrogate` |
 | `1e-6` inside a list, and units inside a list of points, were refused or ignored | `configuration.units`, `registry` |
 | `scipy>=1.11` was declared, but the Krylov solvers call SciPy 1.12's `rtol` | `pyproject.toml` |
+| with PARDISO installed, a tangent that is not positive definite (non-linear elasticity past a limit point) ended the run with an exception instead of a refused step | `solvers.direct` |
 
 ## What is not verified or not covered
 

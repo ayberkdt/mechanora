@@ -1752,6 +1752,13 @@
    "backend": "pyvista (post extra)",
    "covers": "LT2b yüzey alanları ve LT10 kademeli kafesin STL olarak yazılması",
    "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_core.py",
+   "site": "pytest.skip(\"PARDISO not loaded\")",
+   "backend": "PARDISO (pypardiso + MKL)",
+   "covers": "pozitif tanımlı olmayan matrisin PARDISO tarafından reddedilip SuperLU ile çözülmesi; aynı davranışın taklit çözücüyle sınandığı test her ortamda koşuyor",
+   "status_when_skipped": "NOT VERIFIED"
   }
  ]
 }

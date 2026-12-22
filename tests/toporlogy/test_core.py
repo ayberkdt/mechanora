@@ -3,6 +3,7 @@ direct solvers, filter against the old implementations, Study input checks and t
 from __future__ import annotations
 
 import json
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
@@ -193,6 +194,55 @@ def test_elasticity_rejects_bad_fixed():
 
 
 # ---------------------------------------------------------------------------------------------- direct solvers
+def _indefinite(n: int = 40) -> tuple[sp.csr_matrix, np.ndarray]:
+    A = sp.diags([-np.ones(n - 1), np.linspace(-0.5, 3.0, n), -np.ones(n - 1)], [-1, 0, 1]).tocsr()
+    assert np.linalg.eigvalsh(A.toarray())[0] < 0
+    return A, np.random.default_rng(3).standard_normal((n, 2))
+
+
+def test_a_matrix_that_pardiso_refuses_goes_to_superlu():
+    """PARDISO factorises as positive definite and stops with error -4 for a tangent past a limit point; the run then
+    ended in an exception that the Newton loop does not know. Another error is passed on. PARDISO is played here."""
+    class Error(Exception):
+        def __init__(self, value):
+            self.value = value
+
+    class Solver:
+        def __init__(self, mtype):
+            assert mtype == 2
+
+        def factorize(self, A):
+            full = (A + sp.triu(A, 1).T).toarray()
+            if np.linalg.eigvalsh(full)[0] <= 0:
+                raise Error(-4 if len(full) > 10 else -2)
+            self.full = full
+
+        def solve(self, A, B):
+            return np.linalg.solve(self.full, B)
+
+        def free_memory(self, everything):
+            pass
+    s = DirectSolver("splu")
+    s._pp = SimpleNamespace(PyPardisoSolver=Solver, pardiso_wrapper=SimpleNamespace(PyPardisoError=Error))
+    A, B = _indefinite()
+    for M, pardiso_holds in ((A, False), (A + 5 * sp.eye(40), True), (A, False)):
+        s.factor(sp.triu(M).tocsr(), order=np.arange(40))
+        assert s._pp_holds is pardiso_holds and np.abs(M @ s.solve(B) - B).max() <= 1e-12
+    assert s.n_factor == 3
+    with pytest.raises(Error):
+        s.factor(sp.csr_matrix(-np.eye(4)))
+
+
+@pytest.mark.pardiso
+def test_pardiso_with_an_indefinite_matrix():
+    s = DirectSolver("auto")
+    if s.method != "pardiso":
+        pytest.skip("PARDISO not loaded")
+    A, B = _indefinite()
+    s.factor(sp.triu(A).tocsr())
+    assert not s._pp_holds and np.abs(A @ s.solve(B) - B).max() <= 1e-12
+
+
 @pytest.mark.pardiso
 def test_pardiso_equals_superlu():
     shape = (8, 5, 4)

@@ -7,7 +7,9 @@ only. PARDISO is located by :mod:`toporlogy.solvers.pardiso`.
 Elimination order. ``factor(A, order=perm)`` (SuperLU only) eliminates the unknowns in the given order with diagonal
 pivots (``SymmetricMode``, ``diag_pivot_thresh = 0``): a symmetric elimination, stable for SPD matrices. The grid
 physics pass a geometric nested dissection (:mod:`toporlogy.solvers.ordering`); without ``order`` SuperLU orders
-by ``MMD_AT_PLUS_A`` with its default threshold pivoting, as before. PARDISO always uses its own ordering.
+by ``MMD_AT_PLUS_A`` with its default threshold pivoting, as before. PARDISO always uses its own ordering. It
+factorises as symmetric positive definite; a matrix that is not (a tangent past a limit point) goes to SuperLU, as on
+a machine without PARDISO.
 
 ``method="cholesky"`` (opt-in, never chosen by "auto"): supernodal Cholesky in the given order with the given block
 partition, ``factor(A, order=perm, blocks=sizes)``; the grid physics pass the nested dissection and its parts. SPD
@@ -54,6 +56,7 @@ class DirectSolver:
         self._solver: Any = None
         self._A: sp.csr_matrix | None = None
         self._order: np.ndarray | None = None
+        self._pp_holds = False                             # the current factorisation is PARDISO's
         self._perm_map: _PermutedPattern | None = None    # SuperLU input in elimination order, per pattern
         self._chol: Any = None                             # SupernodalCholesky, its analysis kept across factorisations
         self.n_factor = 0
@@ -69,26 +72,37 @@ class DirectSolver:
             self._factor_cholesky(A_upper, order, blocks)
             return
         self.release()
-        if self._pp is not None:
-            s = self._pp.PyPardisoSolver(mtype=2)
-            s.factorize(A_upper)
-            self._solver, self._A = s, A_upper
+        if self._pp is not None and self._factor_pardiso(A_upper):
+            self.n_factor += 1
+            return
+        if order is None or self._pp is not None:           # PARDISO refused: not positive definite, needs pivoting
+            full = (A_upper + sp.triu(A_upper, k=1).T).tocsr()
+            self._solver = spla.splu(full.tocsc(), permc_spec="MMD_AT_PLUS_A")
         else:
-            if order is None:
-                full = (A_upper + sp.triu(A_upper, k=1).T).tocsr()
-                self._solver = spla.splu(full.tocsc(), permc_spec="MMD_AT_PLUS_A")
-            else:
-                order = np.asarray(order, np.int64)
-                if order.shape != (A_upper.shape[0],):
-                    raise ValueError(f"order: one entry per unknown ({A_upper.shape[0]}), got shape {order.shape}")
-                pm = self._perm_map
-                if pm is None or not pm.matches(A_upper, order):
-                    pm = self._perm_map = _PermutedPattern(A_upper, order)
-                self._solver = spla.splu(pm.matrix(A_upper.data), permc_spec="NATURAL",
-                                         diag_pivot_thresh=0.0, options={"SymmetricMode": True})
-                self._order = order
-            self._A = A_upper
+            order = np.asarray(order, np.int64)
+            if order.shape != (A_upper.shape[0],):
+                raise ValueError(f"order: one entry per unknown ({A_upper.shape[0]}), got shape {order.shape}")
+            pm = self._perm_map
+            if pm is None or not pm.matches(A_upper, order):
+                pm = self._perm_map = _PermutedPattern(A_upper, order)
+            self._solver = spla.splu(pm.matrix(A_upper.data), permc_spec="NATURAL",
+                                     diag_pivot_thresh=0.0, options={"SymmetricMode": True})
+            self._order = order
+        self._A = A_upper
         self.n_factor += 1
+
+    def _factor_pardiso(self, A_upper: sp.csr_matrix) -> bool:
+        """Factorise with PARDISO; False when the matrix is not positive definite (error −4)."""
+        s = self._pp.PyPardisoSolver(mtype=2)
+        try:
+            s.factorize(A_upper)
+        except self._pp.pardiso_wrapper.PyPardisoError as e:
+            s.free_memory(everything=True)
+            if e.value != -4:
+                raise
+            return False
+        self._solver, self._A, self._pp_holds = s, A_upper, True
+        return True
 
     def _factor_cholesky(self, A_upper: sp.csr_matrix, order: np.ndarray | None, blocks: np.ndarray | None) -> None:
         if order is None or blocks is None:
@@ -109,7 +123,7 @@ class DirectSolver:
             raise RuntimeError("factor() first")
         B = np.ascontiguousarray(B, dtype=float)
         self.n_solve += 1
-        if self._pp is not None:
+        if self._pp_holds:
             return np.asarray(self._solver.solve(self._A, B)).reshape(B.shape)
         if self.method == "cholesky" or self._order is None:
             return np.asarray(self._solver.solve(B)).reshape(B.shape)
@@ -118,9 +132,9 @@ class DirectSolver:
         return X
 
     def release(self) -> None:
-        if self._pp is not None and self._solver is not None:
+        if self._pp_holds and self._solver is not None:
             self._solver.free_memory(everything=True)
-        self._solver, self._A, self._order = None, None, None
+        self._solver, self._A, self._order, self._pp_holds = None, None, None, False
 
     def __del__(self) -> None:  # pragma: no cover - best effort
         with contextlib.suppress(Exception):

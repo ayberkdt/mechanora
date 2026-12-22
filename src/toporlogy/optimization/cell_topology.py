@@ -160,12 +160,12 @@ def _moduli_gradients(mesh: Mesh, lattice: Any, D: Any, x_phys: np.ndarray, pena
 
 
 def _project(xb: np.ndarray, beta: float, eta: float) -> tuple[np.ndarray, np.ndarray]:
-    """tanh projection (the formula of :class:`toporlogy.design.chain.HeavisideProjection`) and its derivative. A
-    negative rounding error is set to 0: it was −5.6e-17 at x̃ = 1.2e-14, and x̂^3.5 was NaN (weekly CI job on Linux)."""
+    """tanh projection (the formula of :class:`toporlogy.design.chain.HeavisideProjection`) and its derivative. The
+    value is clipped to [0, 1]: rounding gave −5.6e-17 at x̃ = 1.2e-14, and x̂^3.5 was NaN (weekly CI job on Linux). The
+    filtered density of a cell lies in [0, 1] up to rounding, so nothing else is cut."""
     a, d = np.tanh(beta * eta), np.tanh(beta * (1.0 - eta))
     th = np.tanh(beta * (xb - eta))
-    x = (a + th) / (a + d)
-    return np.where((x < 0.0) & (x > -1e-12), 0.0, x), beta * (1.0 - th ** 2) / (a + d)
+    return np.clip((a + th) / (a + d), 0.0, 1.0), beta * (1.0 - th ** 2) / (a + d)
 
 
 def optimize_cell(mesh: Mesh, lattice: Any, D: Any, volume: float, rmin: float, objective: str = "bulk",
