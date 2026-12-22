@@ -1,0 +1,69 @@
+python -m pytest tests/toporlogy/test_fail_safe.py -q -s -p no:randomly -p no:cacheprovider @ 9cb684c
+
+FS1 2-D: 27 damage cases, largest difference 4.8e-14
+.
+FS1 3-D: 15 damage cases, largest difference 2.6e-14
+.
+FS2 {}: 2.2e-11
+.
+FS2 {'aggregate': 'ks', 'parameter': 20.0, 'scale': 50.0}: 1.9e-11
+.
+FS2 {'loss': 0.8, 'stride': 2, 'weights': [0.5, 2.0]}: 1.6e-10
+.
+FS2 {'protect': ['loads', 'supports']}: 2.8e-11
+.
+FS3 2-D: 4 positions, ratio 1.7500, error 5.1e-15
+.
+FS3 3-D: 4 positions, ratio 1.7500, error 4.8e-14
+.
+FS4 10 cases: intact 73.24, damaged 81.77 … 207, p-norm 221.7
+.
+FS5 nominal: 81 iterations, intact 31.086, worst ratio 44.08, median 1.956
+
+FS5 fail-safe: 100 iterations, intact 38.816, worst ratio 6.203, median 1.393
+FS5 price 1.249 x intact compliance, worst loss ratio better by 7.11
+.
+FS6 value 0.0e+00, gradient 2.7e-17
+.FF
+=================================== FAILURES ===================================
+_____________ test_fs7_patches_cover_the_design_and_protect_nodes ______________
+
+    def test_fs7_patches_cover_the_design_and_protect_nodes() -> None:
+        d = Domain((10, 7))
+        P = damage_patches(d, 3)
+        assert len(P) == 4 * 3 and P.covered.all() and P.skipped == 0                  # 0,3,6,7 along x; 0,3,4 along y
+        assert len(damage_patches(d, 3, 1)) == 8 * 5
+        corner = damage_patches(d, 3, 3, [0])
+        assert len(corner) == 11 and corner.skipped == 1 and not corner.covered[0]
+>       assert len(damage_patches(d, 3, 3, [d.nn // 2])) == 12                        # an inner node keeps other elements
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       assert 11 == 12
+E        +  where 11 = len(DamagePatches(size=(3, 3), stride=(3, 3), corners=array([[0, 0],\n       [0, 3],\n       [0, 4],\n       [3, 0],\n       [...5]), array([52, 53, 54, 59, 60, 61, 66, 67, 68]), array([53, 54, 55, 60, 61, 62, 67, 68, 69])), skipped=1, n_active=70))
+E        +    where DamagePatches(size=(3, 3), stride=(3, 3), corners=array([[0, 0],\n       [0, 3],\n       [0, 4],\n       [3, 0],\n       [...5]), array([52, 53, 54, 59, 60, 61, 66, 67, 68]), array([53, 54, 55, 60, 61, 62, 67, 68, 69])), skipped=1, n_active=70) = damage_patches(Domain(shape=(10, 7), h=1, active=70, design=70, keep=0, void=0), 3, 3, [44])
+
+tests/toporlogy/test_fail_safe.py:172: AssertionError
+_________________ test_fs8_yaml_refusals_and_damage_check_file _________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-23/test_fs8_yaml_refusals_and_dam0')
+
+    def test_fs8_yaml_refusals_and_damage_check_file(tmp_path: Any) -> None:
+        c = _cfg()
+        c["post"] = [{"type": "damage_check", "size": 3, "max_ratio": 1.0}]
+        st = build_setup(c)
+        P = damage_patches(st.study.domain, 3, None, np.flatnonzero(np.any(np.asarray(st.study.F) != 0, axis=1)) // 2)
+>       assert [list(a) for a in P.corners] == [list(a) for a in st.study.objective.patches.corners] and P.skipped == 0
+E       assert ([[np.int64(0)...nt64(5)], ...] == [[np.int64(0)...nt64(5)], ...]
+E         
+E         Use -v to get more diff and 2 == 0)
+E        +  where 2 = DamagePatches(size=(3, 3), stride=(3, 3), corners=array([[0, 0],\n       [0, 3],\n       [0, 5],\n       [3, 0],\n       [...9]), array([53, 54, 55, 61, 62, 63, 69, 70, 71]), array([77, 78, 79, 85, 86, 87, 93, 94, 95])), skipped=2, n_active=96).skipped
+
+tests/toporlogy/test_fail_safe.py:188: AssertionError
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+FAILED tests/toporlogy/test_fail_safe.py::test_fs7_patches_cover_the_design_and_protect_nodes
+FAILED tests/toporlogy/test_fail_safe.py::test_fs8_yaml_refusals_and_damage_check_file
+2 failed, 11 passed in 15.23s
+exit code 1

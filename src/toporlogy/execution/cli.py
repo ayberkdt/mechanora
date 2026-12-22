@@ -221,7 +221,8 @@ def _free_dofs(ph: Any) -> str:
 def _problem_line(s: Setup) -> str:
     st, d = s.study, s.study.domain
     grid = " x ".join(str(n) for n in d.shape)
-    el = getattr(_groups(st.physics)[0], "element", None) or getattr(getattr(d, "mesh", None), "element", "?")
+    el = (getattr(_groups(st.physics)[0], "element", None) or getattr(getattr(d, "mesh", None), "element", None)
+          or {2: "Q4", 3: "H8"}.get(getattr(d, "dim", 0), "?"))
     nc = len(s.cases)
     cases = f"{nc} load case{'s' if nc != 1 else ''}" if nc else str(s.config["physics"]["type"])
     return (f"{grid} {el} | {d.n_design} design elements | {_free_dofs(st.physics)} free DOFs | "
@@ -436,7 +437,8 @@ def cmd_validate(a: argparse.Namespace) -> int:
     out(kv("CONFIG", f"{src}  valid"))
     if is_grid(d):
         size = " x ".join(fval(n * d.h) for n in d.shape)
-        out(kv("grid", f"{' x '.join(str(n) for n in d.shape)} elements ({d.dim}-D, {getattr(ph, 'element', '?')}), "
+        el = getattr(ph, "element", None) or ("H8" if d.dim == 3 else "Q4")
+        out(kv("grid", f"{' x '.join(str(n) for n in d.shape)} elements ({d.dim}-D, {el}), "
                        f"h = {fval(d.h)}, box {size}"))
         out(kv("elements", f"{d.n_active} active | {d.n_design} design | {int(d.keep.sum())} keep | "
                            f"{int(d.void.sum())} void"))

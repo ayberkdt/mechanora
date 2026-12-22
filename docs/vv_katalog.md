@@ -132,6 +132,7 @@ Kaynağı, sayfası ve lisansı bu çalışmada okunmamış gerçek malzeme değ
 | eigenvalue | UNSUPPORTED (component) | UNSUPPORTED (component) | SUPPORTED | UNSUPPORTED (component) | NOT VERIFIED | NOT VERIFIED | UNSUPPORTED (component) | UNSUPPORTED (component) | NOT VERIFIED | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | NOT VERIFIED |
 | end_compliance | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | SUPPORTED | NOT VERIFIED | NOT VERIFIED | UNSUPPORTED (component) | UNSUPPORTED (component) | NOT VERIFIED | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | NOT VERIFIED |
 | end_strain_energy | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | SUPPORTED | UNSUPPORTED (component) | NOT VERIFIED | UNSUPPORTED (component) | UNSUPPORTED (component) | NOT VERIFIED | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | NOT VERIFIED |
+| fail_safe_compliance | SUPPORTED | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) |
 | flow_dissipation | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | SUPPORTED | NOT VERIFIED | UNSUPPORTED (component) |
 | fluid_volume | SUPPORTED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED |
 | frequency | UNSUPPORTED (component) | UNSUPPORTED (component) | SUPPORTED | UNSUPPORTED (component) | NOT VERIFIED | NOT VERIFIED | UNSUPPORTED (component) | UNSUPPORTED (component) | NOT VERIFIED | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | NOT VERIFIED |
@@ -327,6 +328,19 @@ Gerekçe ve kanıt (yalnız boş olmayanlar):
 - `end_strain_energy` × `heat_conduction`: UNSUPPORTED — needs physics nonlinear_elasticity
 - `end_strain_energy` × `flow`: UNSUPPORTED — needs physics nonlinear_elasticity
 - `end_strain_energy` × `conjugate_heat`: UNSUPPORTED — needs physics nonlinear_elasticity
+- `fail_safe_compliance` × `elasticity`: SUPPORTED — one factorisation per damage case [test_fail_safe.py::test_fs1_value_against_a_dense_solve; test_fail_safe.py::test_fs2_gradient]
+- `fail_safe_compliance` × `elasticity_gmg`: UNSUPPORTED — needs physics elasticity
+- `fail_safe_compliance` × `modal`: UNSUPPORTED — needs physics elasticity
+- `fail_safe_compliance` × `nonlinear_elasticity`: UNSUPPORTED — needs physics elasticity
+- `fail_safe_compliance` × `tensor_elasticity`: UNSUPPORTED — needs physics elasticity
+- `fail_safe_compliance` × `thermoelastic`: UNSUPPORTED — needs physics elasticity
+- `fail_safe_compliance` × `transient_heat`: UNSUPPORTED — needs physics elasticity
+- `fail_safe_compliance` × `dynamics_newmark`: UNSUPPORTED — needs physics elasticity
+- `fail_safe_compliance` × `plate`: UNSUPPORTED — needs physics elasticity
+- `fail_safe_compliance` × `heat_conduction`: UNSUPPORTED — needs physics elasticity
+- `fail_safe_compliance` × `flow`: UNSUPPORTED — needs physics elasticity
+- `fail_safe_compliance` × `conjugate_heat`: UNSUPPORTED — needs physics elasticity
+- `fail_safe_compliance` × `thermomechanical`: UNSUPPORTED — needs physics elasticity
 - `flow_dissipation` × `elasticity`: UNSUPPORTED — needs physics flow or conjugate_heat
 - `flow_dissipation` × `elasticity_gmg`: UNSUPPORTED — needs physics flow or conjugate_heat
 - `flow_dissipation` × `modal`: UNSUPPORTED — needs physics flow or conjugate_heat

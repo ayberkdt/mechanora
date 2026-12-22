@@ -136,7 +136,7 @@ physics  - physics model (state solve) (13)
                         source_density=0.0 [power/length^3]  power=0.0 [power]  source=null
                         element=null  checkpoint_every=null
 
-response  - objective or constraint response (37)
+response  - objective or constraint response (38)
   buckling                      load_factor=null  n_modes=6  rho=50.0  case=0  penal_g=3.0
                                 scale=null  preload_case=null  exclude=null
   centre_of_mass                axis=x
@@ -154,6 +154,8 @@ response  - objective or constraint response (37)
   eigenvalue                    k=1
   end_compliance                weights=null
   end_strain_energy             weights=null
+  fail_safe_compliance          size=?  stride=null  protect=["loads"]  loss=1.0  floor=1e-09
+                                aggregate=pnorm  parameter=12.0  weights=null  scale=1.0
   flow_dissipation              (no parameters)
   fluid_volume                  weighted=false
   frequency                     k=1  E_unit=1.0  rho_unit=1.0  length_unit=1.0
@@ -203,9 +205,11 @@ schedule  - continuation schedule (3)
   robust_continuation  beta0=1.0  beta_max=32.0  every=50  tol=null  volume_every=20  target=null
                        update_volume=true
 
-post  - post-processing step after the run (11)
+post  - post-processing step after the run (12)
   connectivity_gate     threshold=0.5  connectivity=face  robust_thresholds=[0.3, 0.7]
                         erosion=true  voids=fail  repair=none  section=2
+  damage_check          size=?  stride=null  protect=["loads"]  loss=1.0  floor=1e-09
+                        volume=constraint  threshold=0.5  max_ratio=null
   discrete_check        volume=constraint  threshold=0.5  max_ratio=null
   export                formats=["stl"]  name=part  print_stock=true  length_unit=null
   finalize              preserve=null  name=part  write=true  upsample=4  interp_order=1

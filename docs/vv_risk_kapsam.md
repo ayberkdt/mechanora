@@ -7,12 +7,12 @@ Kaynak: `tests/toporlogy/_vv_layers.py` (dosya → katman sınıflaması elle, d
 | U unit / property | 54/799 | 3/30 | 1/11 | 14/176 | 29/368 | 7/102 | 29/403 | 7/111 | 12/148 | 4/34 | 6/76 | — |
 | MP material point | 58/738 | — | — | 10/150 | 32/328 | 2/44 | 22/251 | 7/115 | 8/109 | 1/13 | 4/55 | — |
 | EL element patch / quadrature | 26/277 | — | — | 3/32 | 33/378 | 3/53 | 6/74 | 3/36 | 3/40 | 2/23 | 3/40 | — |
-| AS assembly / BC / reactions | 33/391 | 1/23 | 7/77 | 3/74 | 38/430 | 7/98 | 5/105 | 2/59 | 7/113 | 1/19 | 1/20 | — |
-| AN analytical / MMS | 80/1025 | — | 1/11 | 11/171 | 79/880 | 12/177 | 40/500 | 9/144 | 17/232 | 3/36 | 3/44 | — |
-| IS independent solver / implementation | 46/545 | — | 1/14 | 6/119 | 44/561 | 11/185 | 15/189 | 4/86 | 11/171 | 3/42 | 2/32 | — |
-| OG optimization / KKT / gradient | 39/439 | — | 4/40 | 23/261 | 58/577 | 8/102 | 68/659 | 28/320 | 36/406 | 11/125 | 3/54 | — |
-| E2E end-to-end geometry | 4/56 | 5/39 | — | 2/13 | 7/85 | — | 12/108 | 1/21 | 7/60 | 3/24 | 12/99 | — |
-| IC integration / compatibility | 23/237 | 2/34 | 4/30 | 15/166 | 29/278 | 2/8 | 29/279 | 11/134 | 43/419 | 21/187 | 3/20 | 1/11 |
+| AS assembly / BC / reactions | 33/391 | 1/23 | 7/77 | 3/75 | 38/431 | 7/98 | 5/106 | 2/59 | 7/114 | 1/19 | 1/20 | — |
+| AN analytical / MMS | 81/1033 | — | 1/11 | 11/172 | 80/889 | 12/177 | 41/509 | 9/144 | 18/241 | 3/36 | 3/44 | — |
+| IS independent solver / implementation | 47/553 | — | 1/14 | 6/120 | 45/570 | 11/185 | 16/198 | 4/86 | 12/180 | 3/42 | 2/32 | — |
+| OG optimization / KKT / gradient | 41/452 | — | 4/40 | 23/263 | 59/587 | 8/103 | 69/669 | 28/320 | 37/415 | 11/125 | 3/54 | — |
+| E2E end-to-end geometry | 5/64 | 5/39 | — | 2/13 | 8/93 | — | 13/116 | 1/21 | 8/68 | 3/24 | 12/99 | — |
+| IC integration / compatibility | 25/250 | 2/34 | 4/30 | 15/168 | 30/288 | 2/9 | 30/289 | 11/134 | 44/428 | 21/187 | 3/20 | 1/11 |
 | PF performance | — | — | 2/25 | 1/14 | 4/45 | 3/37 | 4/27 | 1/14 | 2/22 | 1/1 | — | — |
 
 Boş hücreler (açık risk adayı; her biri bir risk değildir, örn. `references` için çoğu katman anlamsız):
@@ -88,6 +88,7 @@ Katman sınıflaması (dosya → katmanlar):
 - `test_enf_tie.py`: MP, EL, AS, AN
 - `test_exploration.py`: AN, OG
 - `test_exploration_runs.py`: OG, IC
+- `test_fail_safe.py`: AN, IS, OG, IC, E2E
 - `test_fatigue.py`: U, AN, IS
 - `test_fault_injection.py`: IC
 - `test_fea_finite_history.py`: MP, EL, AS, AN

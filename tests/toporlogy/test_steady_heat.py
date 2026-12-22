@@ -371,6 +371,27 @@ CFG = {
 }
 
 
+@pytest.mark.parametrize("contrast", [1e-6, 1e-9])
+def test_sh12b_post_hoc_heated_island_in_the_void(contrast: float) -> None:
+    """Post hoc: an optimiser can cut a heated part off from every sink. The temperature then rises until the void
+    carries the heat (1e6 K and more) and the rounding of T alone leaves a residual above rtol; the solver stopped with
+    an error there. The heat balance still holds to the rounding of such temperatures."""
+    d = T.Domain((20, 8))
+    X = np.asarray(d.node_coords(), float)
+    k = np.full(d.ne, contrast * 160.0)
+    c = np.asarray(d.element_ijk()) + 0.5
+    k[(c[:, 0] < 8) | (c[:, 0] > 14)] = 160.0
+    Q = np.zeros(d.nn)
+    Q[np.flatnonzero(X[:, 0] == 20)] = 2.0
+    sink = np.flatnonzero(X[:, 0] == 0)
+    m = SteadyHeat(d, [(sink, 300.0)], [])
+    t = m.solve_numpy(k, np.zeros((0,)), Q)[:, 0]
+    flow = float(m._residual(k, [], t, np.zeros(d.nn))[0][sink].sum())              # reaction: heat into the sink
+    exact = 300.0 + 18.0 / 8 * (8 / 160 + 6 / (contrast * 160) + 6 / 160)
+    print(f"\nSH12b contrast {contrast:g}: hottest {t.max():.4e} (series {exact:.4e}), balance {abs(-flow / 18 - 1):.1e}")
+    assert abs(t.max() / exact - 1) <= 1e-4 and abs(-flow / 18.0 - 1) <= 1e-4
+
+
 def test_sh13_yaml_equals_python_and_runs() -> None:
     s = build_setup(copy.deepcopy(CFG)).study
     d = s.domain

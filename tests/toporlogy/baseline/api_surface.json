@@ -2106,6 +2106,30 @@
   "register": "<method>",
   "register_geometry": "register_geometry()"
  },
+ "toporlogy.configuration.components.mechanical": {
+  "BuildContext": {
+   "attrs": [
+    "bc",
+    "chain",
+    "domain",
+    "fixed",
+    "interfaces",
+    "interp",
+    "n_cases",
+    "objective",
+    "part",
+    "path",
+    "physics",
+    "robust",
+    "solver"
+   ],
+   "class": "BuildContext"
+  },
+  "PROTECT": "<tuple>",
+  "annotations": "<_Feature>",
+  "register": "<method>",
+  "register_mechanical": "register_mechanical()"
+ },
  "toporlogy.configuration.components.physics": {
   "BuildContext": {
    "attrs": [
@@ -4275,6 +4299,7 @@
    ],
    "class": "Passive"
   },
+  "nonnegative": "nonnegative(x)",
   "standard_chain": "standard_chain(domain,rmin,projection,beta,eta)",
   "unit_interval": "unit_interval(x)"
  },
@@ -7483,6 +7508,32 @@
   },
   "SUCCESS": "<str>",
   "explore": "explore(space,evaluate,budget,objectives,requirements,n_initial,batch,candidates,high_budget,cutoff,near_optimal,kernel,seed,n_starts,pool_size,sensitivity,min_separation,callback)"
+ },
+ "toporlogy.optimization.fail_safe": {
+  "DamagePatches": {
+   "attrs": [
+    "covered",
+    "n_active",
+    "skipped"
+   ],
+   "class": "DamagePatches"
+  },
+  "FailSafeCompliance": {
+   "attrs": [
+    "E_floor",
+    "kind",
+    "loss",
+    "name",
+    "needs",
+    "parameter",
+    "per_damage",
+    "scale",
+    "weights"
+   ],
+   "class": "FailSafeCompliance"
+  },
+  "damage_patches": "damage_patches(domain,size,stride,protect)",
+  "damage_scan": "damage_scan(physics,E_active,F,patches,loss,E_floor,weights,gradient)"
  },
  "toporlogy.optimization.flow": {
   "FlowDissipation": {

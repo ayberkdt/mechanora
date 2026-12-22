@@ -35,3 +35,25 @@ Not in this slice: loss of a support or load, dynamic failure, stress in the dam
 
 Run: `python -m pytest tests/toporlogy/test_fail_safe.py -q -s -p no:randomly -p no:cacheprovider`; log
 `docs/olcumler/tmd_t5_ilk_kosu.txt`.
+
+## Result (2026-12-22)
+
+**Run 1** (`docs/olcumler/tmd_t5_ilk_kosu.txt`, at `9cb684c`): 11 passed, 2 failed, both by my hand counts in FS7 and
+FS8: a protected node inside a patch loses all its elements, so that patch is left out; I had counted it as kept. The
+code did what the method says. **Run 2** (`tmd_t5_ikinci_kosu.txt`, counts corrected): 13 passed.
+
+| ID | Measured |
+|---|---|
+| FS1 | 4.8e-14 (27 cases, 2-D), 2.6e-14 (15 cases, 3-D) |
+| FS2 | 1.9e-11 … 1.6e-10 |
+| FS3 | 5.1e-15, 4.8e-14 |
+| FS4 | intact 73.2, damaged 81.8 … 207, p-norm 221.7 |
+| FS5 | worst loss ratio 44.1 → 6.2 (better by 7.1), intact compliance × 1.249 |
+| FS6 | 0; 2.7e-17 |
+
+The prediction "more than a factor 100" was wrong: one patch does not cut the nominal design completely. The predicted
+price (1.2 to 1.6) held.
+
+**Example** (`examples/research/fail_safe2d.yaml`, 60 × 30, 6 × 6 patches, 49 damage cases, 66 s): the loss of the
+worst patch multiplies the compliance by 2.06; for the nominal design of the same volume by 40.7. The intact compliance
+of the fail-safe 0/1 design is 13.5 % higher. The run ends at its 120 iterations ("not converged").

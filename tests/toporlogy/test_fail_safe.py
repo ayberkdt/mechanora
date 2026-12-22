@@ -169,7 +169,9 @@ def test_fs7_patches_cover_the_design_and_protect_nodes() -> None:
     assert len(damage_patches(d, 3, 1)) == 8 * 5
     corner = damage_patches(d, 3, 3, [0])
     assert len(corner) == 11 and corner.skipped == 1 and not corner.covered[0]
-    assert len(damage_patches(d, 3, 3, [d.nn // 2])) == 12                        # an inner node keeps other elements
+    at = {tuple(v): i for i, v in enumerate(np.asarray(d.node_coords(), int).tolist())}
+    assert len(damage_patches(d, 3, 3, [at[3, 3]])) == 12               # on the border of every patch: keeps elements
+    assert damage_patches(d, 3, 3, [at[1, 1]]).skipped == 1             # inside one patch: that patch is left out
     keep = np.zeros((10, 7), bool)
     keep[:3, :3] = True
     k = Domain((10, 7), keep=keep)
@@ -185,7 +187,8 @@ def test_fs8_yaml_refusals_and_damage_check_file(tmp_path: Any) -> None:
     c["post"] = [{"type": "damage_check", "size": 3, "max_ratio": 1.0}]
     st = build_setup(c)
     P = damage_patches(st.study.domain, 3, None, np.flatnonzero(np.any(np.asarray(st.study.F) != 0, axis=1)) // 2)
-    assert [list(a) for a in P.corners] == [list(a) for a in st.study.objective.patches.corners] and P.skipped == 0
+    assert P.corners.tolist() == st.study.objective.patches.corners.tolist()
+    assert P.skipped == 2 == st.study.objective.patches.skipped       # the patches that hold (12, 4) and (12, 0)
     res = st.study.run()
     step = st.post[0][1] if isinstance(st.post[0], tuple) else st.post[0]
     out = step(res, st.study, tmp_path)

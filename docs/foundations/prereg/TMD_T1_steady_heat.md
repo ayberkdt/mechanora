@@ -86,3 +86,9 @@ refuses it.
 
 Examples: `examples/research/heat_sink2d.yaml` (volume-to-point conduction) and `radiator_fin2d.yaml` (radiating
 panel, SI). Neither is a comparison with a published value or an experiment.
+
+**Found while writing the example `hot_bracket2d`** (2026-12-22): the solver stopped with "Newton stopped at ‖R‖ = 9e-7"
+for a linear problem. The optimiser had cut the heated part off from the wall for some iterations, the temperature
+through the void was 5.6e6 K, and the rounding of T alone leaves a residual above `rtol`. The stopping rule now accepts
+a residual below 8 ε max Σ|K||T|; at normal temperatures `rtol` decides as before. Test SH12b (post hoc): a heated
+island at contrast 1e-6 and 1e-9, heat balance within 1e-4 (measured 1.4e-8, 1.5e-5).

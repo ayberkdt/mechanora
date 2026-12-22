@@ -17,9 +17,9 @@ EXAMPLES = sorted((Path(__file__).resolve().parents[2] / "examples" / "research"
 
 
 def test_examples_are_found() -> None:
-    assert [p.stem for p in EXAMPLES] == ["buckling_column2d", "cold_plate2d", "double_pipe2d",
+    assert [p.stem for p in EXAMPLES] == ["buckling_column2d", "cold_plate2d", "double_pipe2d", "fail_safe2d",
                                           "fiber_angle_cantilever2d", "fiber_angle_cantilever3d",
-                                          "fiber_matrix_angle_cantilever2d", "heat_sink2d", "inverter2d",
+                                          "fiber_matrix_angle_cantilever2d", "heat_sink2d", "hot_bracket2d", "inverter2d",
                                           "mbb_simpl2d", "mesh_cantilever2d", "radiator_fin2d", "shell_cylinder",
                                           "stress_al_lbracket2d", "stress_lbracket2d", "units_cantilever2d"]
 
@@ -37,7 +37,7 @@ def test_example_builds_and_runs(path: Path, tmp_path: Path) -> None:
     summary = json.loads((tmp_path / "run" / "summary.json").read_text(encoding="utf-8"))
     result = json.loads((tmp_path / "run" / "result.json").read_text(encoding="utf-8"))
     assert result["iterations"] == 4 and np.isfinite(summary["objective"])
-    if any(p["type"] == "discrete_check" for p in raw.get("post") or []):
+    if any((p["type"] if isinstance(p, dict) else p) == "discrete_check" for p in raw.get("post") or []):
         post = summary["post"]["discrete_check"]
         assert post["threshold_rule"] and isinstance(post["passed"], bool)
 

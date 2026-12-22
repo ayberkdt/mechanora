@@ -398,6 +398,13 @@ class SteadyHeat:
             mag += np.bincount(f.nodes.ravel(), weights=np.abs(r).ravel(), minlength=nn)
         return R - Q, mag + np.abs(Q)
 
+    def _rounding(self, k: np.ndarray, T: np.ndarray) -> float:
+        """Residual that the rounding of T itself can leave: 8 ε max_i Σ_j |K_ij| |T_j|. It matters only when a part of
+        the design with heat has lost its connection to every sink (temperatures of 1e6 K through the void)."""
+        c = self.geom * k[:, None]
+        m = np.bincount(self.enodes.ravel(), weights=(c * (np.abs(T[self.enodes]) @ np.abs(self.KE))).ravel())
+        return 8.0 * _EPS * float(m.max())
+
     def _tangent(self, k: np.ndarray, w: list[np.ndarray], T: np.ndarray) -> sp.csr_matrix:
         """Upper triangle of the reduced tangent."""
         data = np.bincount(self._inv[0], weights=(self.geom * k[:, None] * self.KE.ravel()[None, :]).ravel()[
@@ -468,7 +475,7 @@ class SteadyHeat:
         for it in range(self.max_iter + 1):
             nr, big = float(np.abs(R[fr]).max()), float(mag[fr].max())
             hist.append(nr)
-            if nr <= self.rtol * big or big == 0.0:
+            if nr <= self.rtol * big or big == 0.0 or nr <= self._rounding(k, T):
                 self.last_iterations.append(it)
                 self.last_history.append(hist)
                 return T
