@@ -3,13 +3,15 @@ search at the rounding level, and the policy for anchors outside the reference e
 from __future__ import annotations
 
 import math
+from typing import Any
 
 import _anchors
 import numpy as np
 import pytest
 import torch
 
-from toporlogy.design.chain import HeavisideProjection
+from toporlogy.core.domain import Domain
+from toporlogy.design.chain import HeavisideProjection, nonnegative, unit_interval
 from toporlogy.fem.mesh.contact import OPEN, SLIP_NEG, SLIP_POS, STICK, _friction_ties
 from toporlogy.optimization.cell_topology import _project
 from toporlogy.solvers.newton import Linearization, NewtonSettings, newton
@@ -73,3 +75,24 @@ def test_projected_densities_stay_in_the_unit_interval() -> None:
             z, dz = _project(tiny, beta, eta)
             assert z.min() >= 0.0 and z.max() <= 1.0 and np.isfinite(z ** 3.5).all()
             assert np.abs(g.numpy() - dz).max() <= 1e-12 * dz.max() and dz.min() >= 0.0
+
+
+@pytest.mark.parametrize("at", [0.0, 1.0])
+def test_sensitivity_exactly_at_a_density_bound(at: float) -> None:
+    """The derivative at x̄ = 0 and x̄ = 1 is the one-sided derivative of the law, whatever torch.clamp returns there
+    (1 in torch 2.5.1, 0 in torch 2.16)."""
+    from toporlogy.design.interp import HashinShtrikman
+    from toporlogy.optimization.dynamics import TwoRangeMass, TwoRangeSIMP
+    from toporlogy.optimization.stress import _relaxation
+    d = Domain((1, 1))
+    laws = {"hashin_shtrikman": HashinShtrikman(d, 2.0, 0.3), "two_range_simp": TwoRangeSIMP(d, 2.0),
+            "two_range_mass": TwoRangeMass(d), "nonnegative": nonnegative, "unit_interval": unit_interval,
+            "stress ratio q = 1": lambda x: _relaxation(nonnegative(x), 1.0)}
+    s, h = (1.0 if at == 0.0 else -1.0), 1e-6
+    for name, law in laws.items():
+        def f(v: float, law: Any = law) -> float:
+            return float(law(torch.full((1, 1), v, dtype=torch.float64)).sum())
+        x = torch.full((1, 1), at, dtype=torch.float64, requires_grad=True)
+        (g,) = torch.autograd.grad(law(x).sum(), x)
+        fd = s * (-3 * f(at) + 4 * f(at + s * h) - f(at + 2 * s * h)) / (2 * h)
+        assert abs(float(g) - fd) <= 1e-6 * max(1.0, abs(fd)), (name, float(g), fd)

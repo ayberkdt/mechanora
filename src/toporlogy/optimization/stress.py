@@ -51,6 +51,7 @@ import numpy as np
 import torch
 
 from toporlogy.core.domain import require_grid
+from toporlogy.design.chain import nonnegative
 from toporlogy.fem.elements import D_iso, D_plane_stress, b_centroid_h8, b_centroid_q4
 from toporlogy.optimization.local import LocalField
 from toporlogy.optimization.responses import EvalContext
@@ -196,7 +197,7 @@ class VonMises(LocalField):
         if self.form == "polynomial":
             lam = r - 1.0
             return _relaxation(x, self.penal) * lam * (lam * lam + 1.0)
-        v = r if self.q == 0 else _relaxation(x.clamp_min(0.0), self.q) * r
+        v = r if self.q == 0 else _relaxation(nonnegative(x), self.q) * r
         return v if self.form == "ratio" else v - 1.0
 
     def weights(self, ctx: EvalContext) -> torch.Tensor:

@@ -46,3 +46,32 @@ comparison with an experiment.
 
 Run: `python -m pytest tests/toporlogy/test_flow.py -q -s -p no:randomly -p no:cacheprovider`; log
 `docs/olcumler/tmd_t3_ilk_kosu.txt` (NF6 separately: `tmd_t3_slow_ilk_kosu.txt`).
+
+## Result (2026-12-22)
+
+**Run 1** (`docs/olcumler/tmd_t3_ilk_kosu.txt`): 17 passed, 3 failed.
+
+- **NF1 failed** (threshold): on the finest mesh the velocity error is 2.8e-3 (ρ = 0) and 2.6e-3 (ρ = 100) against
+  2e-3. The rates are 1.97, 1.99 and 1.71, 1.81: second order, but at ρ = 100 still below 1.8 on the first pair.
+  Strict xfail; NF1b (post hoc, 16/32/64 elements): 7.0e-4 and 6.8e-4, rates up to 2.00 and 1.92.
+- **NF9 failed**, first by a mistake in the test helper, then for a real reason: with the pressure fixed at the nodes of
+  the outlet (the published form), the continuity equation of those nodes is not solved, and 5.4 / 3.4 / 1.6 % of the
+  inflow is lost on 20 / 40 / 80 elements. An outlet now applies the pressure as a traction and keeps the continuity
+  equation (default); `strong: true` gives the published form, which NF6 needs. NF9 is a strict xfail for the strong
+  form; NF9b (post hoc) records the loss and the exact balance of the traction form.
+
+**Run 3** (`tmd_t3_ucuncu_kosu.txt`): 20 passed, 3 xfailed. **NF6** (`tmd_t3_slow_ilk_kosu.txt`): 6 passed in 13 minutes.
+
+| ID | Measured |
+|---|---|
+| NF2 | finest 4.0e-3, rates 1.93, 1.97 |
+| NF3 | velocity 1.2e-3 (rates 1.82, 1.91), pressure 2.4e-3 (1.80, 1.84) |
+| NF4, NF5 | ≤ 4.1e-12; ≤ 1.0e-15 against scikit-fem |
+| NF6 | double pipe 22.0956 (63 iterations), long double pipe 23.5732 (87), pipe bend 9.1862 (66), Re 10: 0.2484 (58), Re 100: 0.02830 (63), Re 500: 0.006502 (40): every published value and iteration count |
+| NF7, NF14 | gradients ≤ 1.6e-11 (3-D 8.5e-12); ≤ 4.6e-11 through flow and heat |
+| NF8 | without the derivative of the stabilisation the gradient is off by 6.8e-2 |
+| NF11 | finest 1.9e-3, rates 1.99, 2.00; T stays in [0, 1] |
+| NF12 | 8.2450 against 8.2353 (0.12 %); 7.5881 against 7.5407 (0.63 %: the prediction "within 0.5 %" failed) |
+| NF13 | exact |
+| NF15 | 1.0e-16; units 1.4e-10 |
+| NF17 | dissipation 1.646 → 0.398 |

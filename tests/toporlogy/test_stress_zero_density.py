@@ -92,6 +92,8 @@ def test_z4_exponents_with_a_finite_derivative_are_unchanged(form, a):
         x_old = x0.clone().requires_grad_(True)
         (g_new,) = torch.autograd.grad(field(EvalContext(d, x_new, E, U, F)).sum(), x_new)
         (g_old,) = torch.autograd.grad(_old(field, EvalContext(d, x_old, E, U, F), x_old).sum(), x_old)
-        assert torch.equal(g_new, g_old) if is_reference() else torch.allclose(g_new, g_old, rtol=1e-13, atol=0)
+        # the old formula takes torch's derivative of clamp_min at the bound: 1 in torch 2.5.1, 0 in torch 2.16
+        pos = x0 > 0
+        assert torch.equal(g_new, g_old) if is_reference() else torch.allclose(g_new[pos], g_old[pos], rtol=1e-13, atol=0)
         if form == "ratio":                                            # derivative of x · r at 0 is r, not 0
             assert bool((g_new[x0 == 0] != 0).all())

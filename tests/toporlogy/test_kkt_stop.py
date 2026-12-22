@@ -25,7 +25,7 @@ def test_ks1_default_unchanged() -> None:
     written by loading that commit's source and running it (``docs/foundations/prereg/KS_kkt_stop.md``)."""
     st, _ = _mbb()
     new = optimize_viscoelastic(st, 0.5, 1.5, max_iter=5)
-    assert_anchor(new.x.tolist(), json.loads(FINGERPRINT.read_text(encoding="utf-8"))["x"])
+    assert_anchor(new.x.tolist(), json.loads(FINGERPRINT.read_text(encoding="utf-8"))["x"], rel=1e-6)
     assert new.termination == "max_iter" and new.kkt_residual is None
 
 

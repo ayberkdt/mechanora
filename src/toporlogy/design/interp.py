@@ -40,6 +40,7 @@ import torch
 from toporlogy.core.linear_elastic import isotropic_moduli, plane_bulk_modulus
 from toporlogy.references import cite
 from toporlogy.core.domain import Domain
+from toporlogy.design.chain import unit_interval
 
 __all__ = ["SIMP", "RAMP", "HashinShtrikman", "hashin_shtrikman_moduli", "hashin_shtrikman_bounds",
            "simp_admissible_penal", "hs_admissible_exponents", "inverse_modulus"]
@@ -187,6 +188,6 @@ class HashinShtrikman(torch.nn.Module):
 
     def forward(self, xphys: torch.Tensor) -> torch.Tensor:
         Emin = self.emin_ratio * self.E0
-        x = xphys.clamp(0.0, 1.0)
+        x = unit_interval(xphys)
         return (Emin + self.young(x) * (self.E0 - Emin)) * self.frac.to(xphys.dtype)
 

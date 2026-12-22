@@ -22,7 +22,8 @@ import torch.nn.functional as tF
 from toporlogy.references import cite
 from toporlogy.core.domain import Domain, require_grid
 
-__all__ = ["Chain", "Embed", "DensityFilter", "HeavisideProjection", "Passive", "standard_chain", "unit_interval"]
+__all__ = ["Chain", "Embed", "DensityFilter", "HeavisideProjection", "Passive", "standard_chain", "unit_interval",
+           "nonnegative"]
 
 
 def _t(a: np.ndarray, dtype: torch.dtype = torch.float64) -> torch.Tensor:
@@ -175,14 +176,24 @@ class _SparseApply(torch.autograd.Function):
         return torch.from_numpy(gx).to(ctx.dtype).reshape(ctx.shape), None, None
 
 
-@cite("ferrari_sigmund_2020", note="Eq. (1) tanh projection")
 def unit_interval(x: torch.Tensor) -> torch.Tensor:
-    """``x`` with values outside [0, 1] set to the bound (for excess at rounding level); gradient that of ``x``."""
+    """``x`` with values outside [0, 1] set to the bound (for excess at rounding level); gradient that of ``x``.
+
+    ``torch.clamp`` is not used on a density in the graph: its derivative exactly at a bound is 1 in torch 2.5 and 0
+    in torch 2.16, and a density sits exactly at 0 or 1 often; with 0 the element would lose its sensitivity."""
     with torch.no_grad():
         excess = x.clamp(0.0, 1.0) - x
     return x + excess
 
 
+def nonnegative(x: torch.Tensor) -> torch.Tensor:
+    """``max(x, 0)`` with the gradient of ``x`` (see :func:`unit_interval`)."""
+    with torch.no_grad():
+        excess = (-x).clamp_min(0.0)
+    return x + excess
+
+
+@cite("ferrari_sigmund_2020", note="Eq. (1) tanh projection")
 class HeavisideProjection(torch.nn.Module):
     """x̂ = (tanh(βη) + tanh(β(x̃ − η))) / (tanh(βη) + tanh(β(1 − η))); β and η are plain attributes.
 
