@@ -127,12 +127,13 @@ def register_mechanical() -> None:
 
     def lattice_infill(ctx: BuildContext, cell_size: float, cell: str | None = None, rho_min: float | None = None,
                        solid_above: float = 0.9, void_below: float | None = None, skin: float = 0.0,
-                       points_per_cell: int = 20, formats: Any = ("stl",)) -> Any:
+                       points_per_cell: int | None = None, formats: Any = ("stl",)) -> Any:
         """The optimised density as a graded lattice, ready to print: lattice.stl (formats: stl, ply, obj) and
         lattice.json. cell_size: edge of the unit cell; cell, rho_min: null = those of the interpolation; densities
         above solid_above become solid, below void_below (null = rho_min / 2) empty; skin: thickness of a closed outer
-        wall. The report compares the density reached per cell with the design. 3-D, needs vtk and pyvista (post
-        extra)."""
+        wall; points_per_cell: sampling, null = two points across the thinnest wall. The report compares the density
+        reached per cell with the design. passed: watertight and walls resolved (1.5 points). 3-D, needs vtk and
+        pyvista (post extra)."""
         from toporlogy.core.lattice import LATTICES
         from toporlogy.design.interp import LatticeInterpolation
         if ctx.domain.dim != 3:
@@ -154,22 +155,23 @@ def register_mechanical() -> None:
             from toporlogy.post.lattice import graded_lattice
             from toporlogy.post.mesh import is_watertight, mesh_topology
             g = graded_lattice(study.domain, np.asarray(res.xphys, float), name, float(cell_size), float(lo),
-                               float(solid_above), void_below, float(skin), int(points_per_cell))
+                               float(solid_above), void_below, float(skin), points_per_cell)
             topo, closed = mesh_topology(g.V, g.F), is_watertight(g.F, len(g.V))
             out: dict[str, Any] = {
                 "cell": name, "cell_size": float(cell_size), "rho_min": float(lo), "solid_fraction": g.fraction,
                 "design_fraction": g.design, "block_error_max": g.block_error[0], "block_error_mean": g.block_error[1],
                 "loose_share_removed": g.removed, "triangles": int(len(g.F)), "watertight": bool(closed),
-                "bodies": topo["bodies"], "closed_cavities": topo["cavities"], "sampling": g.h}
+                "bodies": topo["bodies"], "closed_cavities": topo["cavities"], "sampling": g.h,
+                "points_per_wall": g.wall_samples}
             if folder is not None:
                 write = {"stl": writers._stl, "ply": writers.write_ply, "obj": writers.write_obj}
                 out["files"] = [Path(write[f](Path(folder, f"lattice.{f}"), g.V, g.F)).name for f in formats]
                 Path(folder, "lattice.json").write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8",
                                                         newline="\n")
-            out["passed"] = out["watertight"]
+            out["passed"] = bool(closed and g.wall_samples >= 1.5)
             out["summary"] = (f"{name}, cells of {float(cell_size):g}: solid fraction {g.fraction:.3f} (design "
                               f"{g.design:.3f}), {len(g.F)} triangles, {'watertight' if closed else 'OPEN'}, "
-                              f"{topo['cavities']} closed cavities")
+                              f"{topo['cavities']} closed cavities, {g.wall_samples:.1f} points across a wall")
             return out
         return step
 

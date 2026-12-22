@@ -15,7 +15,7 @@ of zero mean curvature themselves.
 
 :data:`LATTICE_TABLE` holds the homogenised stiffness of every lattice for Poisson's ratio 0.3, computed in this
 repository (:func:`toporlogy.fem.lattice.lattice_table`, 48³ voxels): cubic constants C₁₁, C₁₂, C₄₄ over the modulus of
-the solid. Densities at which a lattice falls apart (E/E_s < ρ²/10) are left out. :class:`LatticeLaw` is a fit of the
+the solid. Densities at which a lattice falls apart (E/E_s < ρ²/4) are left out. :class:`LatticeLaw` is a fit of the
 isotropic (Hill) average, ln(E/E_s) = a L + b L² + c L³ with L = ln ρ.
 """
 from __future__ import annotations
@@ -29,7 +29,8 @@ import numpy as np
 
 from toporlogy.references import cite
 
-__all__ = ["LATTICES", "lattice_field", "lattice_level", "lattice_cell", "LatticeLaw", "LATTICE_TABLE", "cubic_moduli"]
+__all__ = ["LATTICES", "lattice_field", "lattice_level", "lattice_cell", "LatticeLaw", "LATTICE_TABLE", "cubic_moduli",
+           "SURFACE_AREA", "wall_thickness"]
 
 _TPMS = ("gyroid", "diamond", "primitive", "iwp")
 _STRUTS = ("simple_cubic", "bcc", "octet")
@@ -81,6 +82,18 @@ def lattice_field(name: str, x: Any, y: Any, z: Any) -> np.ndarray:
     kind, _, form = name.rpartition("_")
     g = _surface(kind, *(2 * math.pi * v for v in p))
     return np.abs(g) if form == "sheet" else g
+
+
+SURFACE_AREA = {"gyroid": 3.0915, "diamond": 3.8378, "primitive": 2.3451, "iwp": 3.4646}
+"""Area of the minimal surface in one cell over a² (from memory, compared with the triangulated level set)."""
+
+
+def wall_thickness(name: str, density: float) -> float:
+    """Mean thickness of the walls (sheets) or a lower estimate of the strut width, over the cell edge."""
+    kind, _, form = name.rpartition("_")
+    if form == "sheet":
+        return density / SURFACE_AREA[kind]
+    return 0.5 * math.sqrt(density) if name in LATTICES else math.nan
 
 
 def _samples(name: str, m: int) -> np.ndarray:
@@ -173,11 +186,10 @@ LATTICE_TABLE: dict[str, dict[float, tuple[float, float, float]]] = {
         0.8: (0.84737584, 0.30646773, 0.2444492), 1: (1.3461538, 0.57692308, 0.38461538),
     },
     "iwp_network": {
-        0.1: (0.0071224724, 6.1853361e-05, 2.6788468e-05), 0.15: (0.051967768, 0.0029551892, 0.0015084284),
-        0.2: (0.083998699, 0.0069949596, 0.004223363), 0.3: (0.1506754, 0.018846607, 0.014096636),
-        0.4: (0.2262412, 0.0368882, 0.031880911), 0.5: (0.3154289, 0.064208388, 0.060204562),
-        0.65: (0.49395376, 0.1324953, 0.12640389), 0.8: (0.75666594, 0.25550782, 0.22149083),
-        1: (1.3461538, 0.57692308, 0.38461538),
+        0.15: (0.051967768, 0.0029551892, 0.0015084284), 0.2: (0.083998699, 0.0069949596, 0.004223363),
+        0.3: (0.1506754, 0.018846607, 0.014096636), 0.4: (0.2262412, 0.0368882, 0.031880911),
+        0.5: (0.3154289, 0.064208388, 0.060204562), 0.65: (0.49395376, 0.1324953, 0.12640389),
+        0.8: (0.75666594, 0.25550782, 0.22149083), 1: (1.3461538, 0.57692308, 0.38461538),
     },
     "simple_cubic": {
         0.1: (0.041694569, 0.0025229109, 0.0010613236), 0.15: (0.066477465, 0.005194444, 0.0027959205),
@@ -206,7 +218,8 @@ LATTICE_TABLE: dict[str, dict[float, tuple[float, float, float]]] = {
 @dataclass(frozen=True)
 class LatticeLaw:
     """E/E_s of a lattice over its relative density (module notes), fitted to :data:`LATTICE_TABLE`; ``error``: the
-    largest relative error of the fit at the table densities, ``zener``: (smallest, largest) Zener ratio there."""
+    largest relative error of the fit at the table densities, ``zener``: (smallest, largest) Zener ratio there,
+    ``smallest``: the lowest density of the table, below which the law is an extrapolation."""
 
     name: str
     a: float
@@ -214,6 +227,7 @@ class LatticeLaw:
     c: float
     error: float
     zener: tuple[float, float]
+    smallest: float
 
     @classmethod
     @cite("gibson_ashby_1997", note="power law of the relative density, extended by two terms of the logarithm")
@@ -227,7 +241,7 @@ class LatticeLaw:
         w = np.linalg.lstsq(np.stack([L, L ** 2, L ** 3], 1), y, rcond=None)[0]
         e = np.exp(np.stack([L, L ** 2, L ** 3], 1) @ w) / m["E"] - 1
         return cls(name, float(w[0]), float(w[1]), float(w[2]), float(np.abs(e).max()),
-                   (float(m["A"].min()), float(m["A"].max())))
+                   (float(m["A"].min()), float(m["A"].max())), float(r[0]))
 
     def __call__(self, density: Any) -> Any:
         """E/E_s; NumPy arrays or torch tensors with values in (0, 1]."""

@@ -2154,6 +2154,169 @@
    }
   ]
  },
+ "examples/research/graded_gyroid3d.yaml": {
+  "chain": [
+   {
+    "angle": null,
+    "density": true,
+    "type": "embed"
+   },
+   {
+    "backend": "auto",
+    "periodic": false,
+    "rmin": 2.0,
+    "type": "density_filter"
+   },
+   {
+    "type": "passive"
+   }
+  ],
+  "combinations": [],
+  "connectivity": null,
+  "constraints": [
+   {
+    "name": null,
+    "response": {
+     "type": "volume",
+     "weighted": false
+    },
+    "scale": null,
+    "upper": 0.35
+   }
+  ],
+  "domain": {
+   "h": 2.0,
+   "keep": null,
+   "origin": null,
+   "shape": [
+    36,
+    18,
+    12
+   ],
+   "thickness": 1.0,
+   "type": "box",
+   "void": null
+  },
+  "interpolation": {
+   "anisotropic": false,
+   "cell": "gyroid_sheet",
+   "emin_ratio": 1e-06,
+   "q": 3.0,
+   "rho_min": 0.2,
+   "type": "lattice"
+  },
+  "load_cases": [
+   {
+    "loads": [
+     {
+      "force": [
+       0.0,
+       0.0,
+       -500.0
+      ],
+      "name": null,
+      "type": "surface_force",
+      "where": {
+       "hi": [
+        72,
+        36,
+        16
+       ],
+       "lo": [
+        72,
+        0,
+        8
+       ],
+       "surface": false,
+       "tol": null,
+       "type": "in_box"
+      }
+     }
+    ],
+    "name": "case1",
+    "supports": null,
+    "weight": 1.0
+   }
+  ],
+  "material": {
+   "E0": 68258.09720236679,
+   "nu": 0.33,
+   "orthotropic": null,
+   "phases": null,
+   "plane": "stress",
+   "rho": 2.7126306615999067e-09,
+   "strength": null
+  },
+  "name": "graded_gyroid3d",
+  "objective": {
+   "type": "compliance",
+   "weights": null
+  },
+  "optimizer": {
+   "albefa": 0.1,
+   "asydecr": 0.7,
+   "asyincr": 1.2,
+   "asyinit": 0.5,
+   "asymax": 10.0,
+   "asymin": 0.01,
+   "c": 1000.0,
+   "d": 1.0,
+   "move": 0.2,
+   "normalise": "first",
+   "raa0": 1e-05,
+   "type": "mma"
+  },
+  "output": {
+   "folder": "runs",
+   "snapshot_every": 0
+  },
+  "physics": {
+   "element": null,
+   "solver": {
+    "method": "auto",
+    "type": "direct"
+   },
+   "type": "elasticity"
+  },
+  "post": [
+   {
+    "cell": null,
+    "cell_size": 12.0,
+    "formats": [
+     "stl"
+    ],
+    "points_per_cell": null,
+    "rho_min": null,
+    "skin": 1.0,
+    "solid_above": 0.9,
+    "type": "lattice_infill",
+    "void_below": null
+   }
+  ],
+  "robust": null,
+  "run": {
+   "checkpoint_every": 0,
+   "feasibility_tol": 0.001,
+   "max_iter": 60,
+   "move_beta_ref": null,
+   "seed": 0,
+   "start": null,
+   "tol": 0.01
+  },
+  "schedule": null,
+  "supports": [
+   {
+    "dofs": "all",
+    "name": null,
+    "type": "fixed",
+    "where": {
+     "at": "min",
+     "axis": "x",
+     "type": "plane"
+    }
+   }
+  ]
+ },
  "examples/research/heat_sink2d.yaml": {
   "chain": [
    {

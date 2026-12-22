@@ -34,7 +34,7 @@ from toporlogy.execution.runs import read_run, write_sweep_csv
 __all__ = ["main"]
 
 PROG = "python -m toporlogy"
-COMMANDS = ("run", "validate", "show", "compare", "list", "explore", "materials")
+COMMANDS = ("run", "validate", "show", "compare", "list", "explore", "materials", "report")
 EXIT_OK, EXIT_FAIL, EXIT_CONFIG = 0, 1, 2
 LABEL = 14                       # width of the label column of key-value output (fits "CONFIG ERROR")
 
@@ -611,6 +611,18 @@ def cmd_show(a: argparse.Namespace) -> int:
     return EXIT_OK if s["status"] == STATUS_OK else EXIT_FAIL
 
 
+def cmd_report(a: argparse.Namespace) -> int:
+    from toporlogy.execution.report import write_report
+    try:
+        p = write_report(a.run_dir, a.out)
+    except (FileNotFoundError, ValueError) as e:
+        err(kv("ERROR", str(e)))
+        err(kv("NEXT", f"{PROG} run <config>   (creates a run folder)"))
+        return EXIT_CONFIG
+    out(kv("REPORT", f"{p}  ({p.stat().st_size / 1024:.0f} kB, one file, opens in any browser)"))
+    return EXIT_OK
+
+
 def cmd_explore(a: argparse.Namespace) -> int:
     """Preliminary-design exploration (toporlogy.optimization.exploration; docs/olcumler/kesif_onkayit.md)."""
     import csv
@@ -983,6 +995,9 @@ def parser() -> argparse.ArgumentParser:
     v.add_argument("--set", action="append", default=[], metavar="KEY.PATH=VALUE", help="override (repeatable)")
     s = sub.add_parser("show", help="summary of a finished run")
     s.add_argument("run_dir", help="run folder")
+    h = sub.add_parser("report", help="one HTML page about a finished run: design, histories, checks, what is verified")
+    h.add_argument("run_dir", help="run folder")
+    h.add_argument("--out", metavar="FILE", help="file to write (default: <run folder>/report.html)")
     c = sub.add_parser("compare", help="table of several runs (a sweep folder expands to its runs)")
     c.add_argument("run_dirs", nargs="+", help="run folders or sweep folders")
     e = sub.add_parser("explore", help="explore design variables with a surrogate, narrow their range and verify "
@@ -1035,7 +1050,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         args[0] = args[0].lower()
     a = parser().parse_args(args)
     handlers = {"run": cmd_run, "validate": cmd_validate, "show": cmd_show, "compare": cmd_compare,
-                "list": cmd_list, "explore": cmd_explore, "materials": cmd_materials}
+                "list": cmd_list, "explore": cmd_explore, "materials": cmd_materials, "report": cmd_report}
     if a.command in ("run", "explore"):
         return _with_torch_threads(lambda: _dispatch(handlers, a))
     return _dispatch(handlers, a)

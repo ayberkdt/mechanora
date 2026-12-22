@@ -1,0 +1,96 @@
+python -m pytest tests/toporlogy/test_lattice.py -q -s -p no:randomly -p no:cacheprovider --durations=4 @ working tree on d299523, entry iwp_network 0.1 left out, LT9b
+
+LT1 2-D: isotropic 4.4e-16, anisotropic 4.0e-15
+.
+LT1 3-D: isotropic 8.9e-16, anisotropic 2.7e-15
+.
+LT1b iterations [44, 42] on 12³ and 24³
+.
+LT2 level 0: {'gyroid': 0.5, 'diamond': 0.5, 'primitive': 0.5}; density off by at most 0.0077
+.
+LT3 gyroid_sheet: largest deviation from cubic 2.2e-04
+.
+LT3 diamond_network: largest deviation from cubic 1.9e-04
+.
+LT3 octet: largest deviation from cubic 3.6e-03
+.
+LT4 largest K / bound: gyroid_sheet 0.927, diamond_sheet 0.949, primitive_sheet 0.998, iwp_sheet 0.919, gyroid_network 0.858, diamond_network 0.873, primitive_network 0.967, iwp_network 0.840, simple_cubic 0.862, bcc 0.814, octet 0.897
+.
+LT5 gyroid sheet, 24³ against 48³: [ 0.0134 -0.0002  0.0298]
+.
+LT6 recomputed entry 2.2e-08
+.
+LT7 gyroid_sheet: fit 1.2%, exponent 1.16 (thin) … 2.22, Zener 1.00 … 1.14
+.
+LT7 diamond_sheet: fit 1.0%, exponent 1.11 (thin) … 2.10, Zener 0.68 … 1.03
+.
+LT7 primitive_sheet: fit 2.3%, exponent 1.05 (thin) … 1.89, Zener 1.00 … 3.07
+.
+LT7 iwp_sheet: fit 0.6%, exponent 1.22 (thin) … 2.19, Zener 0.75 … 1.00
+.
+LT7 gyroid_network: fit 1.6%, exponent 2.10 (thin) … 2.27, Zener 1.00 … 2.29
+.
+LT7 diamond_network: fit 2.1%, exponent 2.67 (thin) … 2.43, Zener 1.00 … 2.33
+.
+LT7 primitive_network: fit 2.7%, exponent 2.29 (thin) … 2.05, Zener 0.36 … 1.00
+.
+LT7 iwp_network: fit 1.4%, exponent 2.10 (thin) … 2.48, Zener 0.06 … 1.00
+.
+LT7 simple_cubic: fit 1.6%, exponent 1.31 (thin) … 2.42, Zener 0.05 … 1.00
+.
+LT7 bcc: fit 0.3%, exponent 1.30 (thin) … 2.54, Zener 1.00 … 19.65
+.
+LT7 octet: fit 3.9%, exponent 1.16 (thin) … 2.41, Zener 1.00 … 1.85
+.
+LT8 derivative 1.3e-10; E(1) 7
+.
+LT9 octet at density 0.1: E100 / (ρ/9) = 1.444
+x
+LT9b E100 / (ρ/9): 1.444, 1.287; excess falls by 0.65 (√½ = 0.71)
+.
+LT10 gyroid_sheet, cells of 4: solid fraction 0.398 (design 0.399), 118032 triangles, watertight, 1 closed cavities; per cell: mean 0.000, largest 0.000; densities 0.00 … 1.00
+F
+=================================== FAILURES ===================================
+_________________ test_lt10_graded_infill_of_an_optimised_part _________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-51/test_lt10_graded_infill_of_an_0')
+
+    def test_lt10_graded_infill_of_an_optimised_part(tmp_path: Any) -> None:
+        pytest.importorskip("pyvista")
+        st = build_setup(_cfg(post=[{"type": "lattice_infill", "cell_size": 4.0, "points_per_cell": 20}]))
+        res = st.study.run(max_iter=15)
+        out = st.post[0][1](res, st.study, tmp_path)
+        rec = json.loads((tmp_path / "lattice.json").read_text(encoding="utf-8"))
+        x = np.asarray(res.xphys)
+        print(f"\nLT10 {out['summary']}; per cell: mean {out['block_error_mean']:.3f}, largest {out['block_error_max']:.3f}; "
+              f"densities {x.min():.2f} … {x.max():.2f}")
+        assert out["passed"] and rec["triangles"] == out["triangles"] and (tmp_path / "lattice.stl").stat().st_size > 1e5
+        assert abs(out["solid_fraction"] - out["design_fraction"]) <= 0.02 and out["block_error_mean"] <= 0.03
+        assert out["bodies"] == 1 and out["loose_share_removed"] <= 0.01
+    
+        def error(**kw: Any) -> str:
+            c = copy.deepcopy(_cfg())
+            c.update(kw)
+            with pytest.raises(ConfigError) as e:
+                build_setup(c)
+            return str(e.value)
+        post = {"type": "lattice_infill", "cell_size": 4.0}
+>       assert "far from isotropic" in error(interpolation={"type": "lattice", "cell": "primitive_network"})
+E       AssertionError: assert 'far from isotropic' in 'interpolation: interpolation lattice: 0.3 <= rho_min < 1 (the law of primitive_network starts there), q >= 1 and 0 < emin_ratio < 1 are required'
+E        +  where 'interpolation: interpolation lattice: 0.3 <= rho_min < 1 (the law of primitive_network starts there), q >= 1 and 0 < emin_ratio < 1 are required' = <function test_lt10_graded_infill_of_an_optimised_part.<locals>.error at 0x7f261730fc40>(interpolation={'type': 'lattice', 'cell': 'primitive_network'})
+
+tests/toporlogy/test_lattice.py:194: AssertionError
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+============================= slowest 4 durations ==============================
+38.51s call     tests/toporlogy/test_lattice.py::test_lt9b_post_hoc_octet_with_thinner_struts
+18.94s call     tests/toporlogy/test_lattice.py::test_lt5_grid_refinement
+15.98s call     tests/toporlogy/test_lattice.py::test_lt6_table_is_what_the_code_computes
+13.96s call     tests/toporlogy/test_lattice.py::test_lt2_levels_and_densities
+=========================== short test summary info ============================
+XFAIL tests/toporlogy/test_lattice.py::test_lt9_octet_against_the_slender_strut_model - pre-registered LT9 FAILED: 1.44 times the slender-strut value at density 0.1 (demanded within 35 %): struts of a tenth of the cell are not slender, their nodes take a large part of the length. Post hoc LT9b: the ratio tends to one for thinner struts
+FAILED tests/toporlogy/test_lattice.py::test_lt10_graded_infill_of_an_optimised_part
+1 failed, 23 passed, 1 xfailed in 92.86s (0:01:32)
+exit code 1

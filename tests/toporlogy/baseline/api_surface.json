@@ -3397,6 +3397,22 @@
    "class": "LaRC04Result"
   }
  },
+ "toporlogy.core.lattice": {
+  "LATTICES": "<tuple>",
+  "LATTICE_TABLE": "<dict>",
+  "LatticeLaw": {
+   "attrs": [
+    "fit"
+   ],
+   "class": "LatticeLaw"
+  },
+  "SURFACE_AREA": "<dict>",
+  "cubic_moduli": "cubic_moduli(C11,C12,C44)",
+  "lattice_cell": "lattice_cell(name,density,n,subsamples)",
+  "lattice_field": "lattice_field(name,x,y,z)",
+  "lattice_level": "lattice_level(name,density,samples)",
+  "wall_thickness": "wall_thickness(name,density)"
+ },
  "toporlogy.core.linear_elastic": {
   "ElasticTensor": {
    "attrs": [
@@ -5556,6 +5572,9 @@
   },
   "git_revision": "git_revision(path)"
  },
+ "toporlogy.execution.report": {
+  "write_report": "write_report(folder,out)"
+ },
  "toporlogy.execution.runner": {
   "HistorySetup": {
    "attrs": [
@@ -5961,6 +5980,17 @@
   "homogenize_conduction": "homogenize_conduction(domain,k,bc,sensitivities)",
   "homogenize_elasticity": "homogenize_elasticity(domain,E,nu,D,element,bc,sensitivities)",
   "periodic_map": "periodic_map(domain)"
+ },
+ "toporlogy.fem.homogenization_fft": {
+  "FFTHomogenized": {
+   "attrs": [],
+   "class": "FFTHomogenized"
+  },
+  "homogenize_fft": "homogenize_fft(E,nu,D,cases,rtol,max_iter)"
+ },
+ "toporlogy.fem.lattice": {
+  "lattice_stiffness": "lattice_stiffness(name,density,n,nu,void,subsamples,full)",
+  "lattice_table": "lattice_table(names,densities,n)"
  },
  "toporlogy.fem.mechanisms": {
   "InvalidModuliError": {
@@ -8715,6 +8745,16 @@
   },
   "time_weights": "time_weights(n_steps,dt)"
  },
+ "toporlogy.optimization.truss_layout": {
+  "TrussLayout": {
+   "attrs": [],
+   "class": "TrussLayout"
+  },
+  "domain_nodes": "domain_nodes(domain,stride)",
+  "ground_structure": "ground_structure(nodes,inside,max_length,spacing)",
+  "michell_number": "michell_number(domain,fixed,F,max_nodes)",
+  "truss_layout": "truss_layout(nodes,held,loads,potential,sigma_t,sigma_c,start_length,tol,max_iter)"
+ },
  "toporlogy.optimization.uq": {
   "Estimate": {
    "attrs": [
@@ -9352,6 +9392,13 @@
   "write_json": "write_json(path,data)",
   "write_obj": "write_obj(path,V,F)",
   "write_ply": "write_ply(path,V,F)"
+ },
+ "toporlogy.post.lattice": {
+  "GradedLattice": {
+   "attrs": [],
+   "class": "GradedLattice"
+  },
+  "graded_lattice": "graded_lattice(domain,density,lattice,cell_size,rho_min,solid_above,void_below,skin,points_per_cell)"
  },
  "toporlogy.post.mesh": {
   "area": "area(V,F,per_face)",

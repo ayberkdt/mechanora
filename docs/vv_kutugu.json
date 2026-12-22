@@ -1506,6 +1506,16 @@
    "resolution": "post hoc test_cr4b_post_hoc_torsion; alıntının kaynağı okunmalı",
    "record": "docs/foundations/prereg/TMD_T9_materials.md",
    "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_lattice.py::test_lt9_octet_against_the_slender_strut_model",
+   "kind": "pre-registered check failed (reference outside its range)",
+   "model_backend": "core.lattice octet, fem.homogenization_fft (CPU)",
+   "reason": "yoğunluk 0,1 iken oktet kafes ince çubuk değerinin 1,44 katı (eşik ±%35); hücrenin onda biri kalınlığındaki çubuklar ince değil, düğümler boyun büyük kısmını kaplıyor",
+   "risk": "low",
+   "resolution": "post hoc test_lt9b_post_hoc_octet_with_thinner_struts (slow): oran ince çubukta bire iniyor",
+   "record": "docs/foundations/prereg/TMD_T10_lattice.md",
+   "slow": false
   }
  ],
  "skips": [
@@ -1724,6 +1734,13 @@
    "site": "skf = pytest.importorskip(\"skfem\", reason=\"scikit-fem (dev extra) is the independent reference\")",
    "backend": "scikit-fem (dev extra)",
    "covers": "TM3: ısı ve termoelastik sistemin bağımsız montajı (2-B ve 3-B)",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_lattice.py",
+   "site": "pytest.importorskip(\"pyvista\")",
+   "backend": "pyvista (post extra)",
+   "covers": "LT2b yüzey alanları ve LT10 kademeli kafesin STL olarak yazılması",
    "status_when_skipped": "NOT VERIFIED"
   }
  ]

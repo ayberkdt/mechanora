@@ -19,7 +19,7 @@ from typing import Any
 import numpy as np
 from scipy import ndimage
 
-from toporlogy.core.lattice import lattice_field, lattice_level
+from toporlogy.core.lattice import lattice_field, lattice_level, wall_thickness
 
 __all__ = ["GradedLattice", "graded_lattice"]
 
@@ -28,7 +28,8 @@ __all__ = ["GradedLattice", "graded_lattice"]
 class GradedLattice:
     """Surface (``V``, ``F``) and a report: ``fraction`` (solid volume over the volume of the part), ``design`` (mean of
     the design density as it was used), ``block_error`` (largest and mean difference per block of one cell),
-    ``removed`` (share of the solid in loose pieces that was dropped), ``h`` (sampling distance)."""
+    ``removed`` (share of the solid in loose pieces that was dropped), ``h`` (sampling distance), ``wall_samples``
+    (sampling points across the thinnest walls: below about 1.5 they tear)."""
 
     V: np.ndarray
     F: np.ndarray
@@ -37,6 +38,7 @@ class GradedLattice:
     block_error: tuple[float, float]
     removed: float
     h: float
+    wall_samples: float
 
 
 def _block_mean(a: np.ndarray, m: int) -> np.ndarray:
@@ -47,15 +49,18 @@ def _block_mean(a: np.ndarray, m: int) -> np.ndarray:
 
 def graded_lattice(domain: Any, density: np.ndarray, lattice: str, cell_size: float, rho_min: float = 0.1,
                    solid_above: float = 0.9, void_below: float | None = None, skin: float = 0.0,
-                   points_per_cell: int = 20) -> GradedLattice:
+                   points_per_cell: int | None = None) -> GradedLattice:
     """Surface of the graded lattice (module notes). ``cell_size`` and ``skin`` in the length unit of the domain;
     ``void_below``: design densities under it are empty (None = half of ``rho_min``), between it and ``rho_min`` the
-    lattice has ``rho_min``."""
+    lattice has ``rho_min``. ``points_per_cell``: None = two points across the thinnest wall, at least 16, at most
+    64."""
     from toporlogy.post.mesh import extract
     from toporlogy.post.sdf import grid_for_domain, redistance, upsample
     if domain.dim != 3:
         raise ValueError("a lattice needs a 3-D domain")
     cut = 0.5 * rho_min if void_below is None else float(void_below)
+    if points_per_cell is None:
+        points_per_cell = int(np.clip(math.ceil(2.0 / wall_thickness(lattice, rho_min)), 16, 64))
     if not (0 < rho_min < solid_above <= 1 and 0 <= cut <= rho_min and cell_size > 0 and skin >= 0
             and points_per_cell >= 8):
         raise ValueError("0 < rho_min < solid_above <= 1, 0 <= void_below <= rho_min, cell_size > 0, skin >= 0 and "
@@ -97,4 +102,5 @@ def graded_lattice(domain: Any, density: np.ndarray, lattice: str, cell_size: fl
     err = np.abs(_block_mean(solid[trim], m) - _block_mean(target[trim], m))[full]
     total = float(inside.sum())
     return GradedLattice(V, F, float(solid[inside].sum() / total), float(target[inside].sum() / total),
-                         (float(err.max(initial=0.0)), float(err.mean()) if err.size else 0.0), removed, grid.h)
+                         (float(err.max(initial=0.0)), float(err.mean()) if err.size else 0.0), removed, grid.h,
+                         wall_thickness(lattice, rho_min) * cell_size / grid.h)

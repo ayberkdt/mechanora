@@ -1,0 +1,20 @@
+# Cantilever with a graded gyroid infill: the density field is the relative density of the gyroid, its stiffness comes
+# from homogenisation, and the finished part is exported as a printable STL (runs/<...>/lattice.stl). No projection:
+# grey is a real material here. Method and checks: docs/foundations/prereg/TMD_T10_lattice.md
+name: graded_gyroid3d
+units: {length: mm, force: N}
+domain: {type: box, shape: [36, 18, 12], h: "2 mm"}
+material: {catalog: al_6061_t6}
+interpolation: {type: lattice, cell: gyroid_sheet, rho_min: 0.2}
+supports:
+  - {type: fixed, where: {type: plane, axis: x, at: min}}
+load_cases:
+  - {loads: [{type: surface_force, where: {type: in_box, lo: [72, 0, 8], hi: [72, 36, 16]}, force: ["0 N", "0 N", "-500 N"]}]}
+chain:
+  - {type: density_filter, rmin: 2.0}
+objective: compliance
+constraints: [{response: volume, upper: 0.35}]
+optimizer: {type: mma, move: 0.2}
+run: {max_iter: 60, tol: 0.01}
+post:
+  - {type: lattice_infill, cell_size: "12 mm", skin: "1 mm"}

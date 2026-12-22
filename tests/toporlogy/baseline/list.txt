@@ -79,8 +79,9 @@ link  - chain link (design -> physical density) (11)
                         axis=z
   symmetry              planes=? [length]
 
-interpolation  - physical density -> element modulus (6)
+interpolation  - physical density -> element modulus (7)
   hashin_shtrikman  emin_ratio=1e-06
+  lattice           cell=gyroid_sheet  rho_min=0.1  q=3.0  emin_ratio=1e-06  anisotropic=false
   multiphase_simp   penal=3.0  emin_ratio=1e-06
   ramp              q=8.0  emin_ratio=1e-06
   simp              penal=3.0  emin_ratio=1e-06
@@ -211,7 +212,7 @@ schedule  - continuation schedule (3)
   robust_continuation  beta0=1.0  beta_max=32.0  every=50  tol=null  volume_every=20  target=null
                        update_volume=true
 
-post  - post-processing step after the run (14)
+post  - post-processing step after the run (16)
   bolt_check            positions=? [length]  axis=?  thread=?  bolt_E=? [force/length^2]
                         bolt_Ftu=? [force/length^2]  bolt_Fty=? [force/length^2]
                         bolt_Fsu=? [force/length^2]  grip_thickness=? [length]
@@ -235,12 +236,15 @@ post  - post-processing step after the run (14)
                         project_to_implicit=true  feature_tol=null  feature_angle_deg=60.0
                         adaptive_radius=0.0  target_faces=null  envelope=voxel
   homogenize            bc=periodic
+  lattice_infill        cell_size=? [length]  cell=null  rho_min=null  solid_above=0.9
+                        void_below=null  skin=0.0 [length]  points_per_cell=null  formats=["stl"]
   manufacturing_checks  max_bodies=1  max_voids=0  min_wall=null [length]  wall_statistic=p1
                         wall_method=ray  build_direction=[0.0, 0.0, 1.0]  overhang_deg=45.0
                         plate_level=null [length]  max_overhang_fraction=null
                         min_concave_radius=null [length]
   measure_lengthscale   threshold=0.5  outside=void  upsample=null  smooth=0.0 [elements]
                         margin=0.0 [length]  percentiles=[1.0, 5.0, 50.0]  radii=[] [length]
+  michell_reference     max_nodes=400  max_ratio=null  volume=constraint  threshold=0.5
   phase_report          surfaces=true
   random_vibration      axis=?  psd=?  Q=25.0  n_modes=12  added_mass=0.0 [mass]
                         added_mass_at=null  gravity=null  sigma=3.0

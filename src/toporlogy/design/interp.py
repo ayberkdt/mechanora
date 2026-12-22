@@ -208,8 +208,9 @@ class LatticeInterpolation(torch.nn.Module):
         super().__init__()
         from toporlogy.core.lattice import LatticeLaw
         self.law = LatticeLaw.fit(cell)
-        if not (0.05 <= rho_min < 1 and q >= 1 and 0 < emin_ratio < 1):
-            raise ValueError("0.05 <= rho_min < 1, q >= 1 and 0 < emin_ratio < 1 are required")
+        if not (self.law.smallest <= rho_min < 1 and q >= 1 and 0 < emin_ratio < 1):
+            raise ValueError(f"{self.law.smallest:g} <= rho_min < 1 (the law of {cell} starts there), q >= 1 and "
+                             "0 < emin_ratio < 1 are required")
         lo, hi = self.law.zener
         if not anisotropic and (lo < 0.75 or hi > 1.35):
             raise ValueError(f"{cell} is far from isotropic (Zener ratio {lo:.2f} to {hi:.2f}): the isotropic law "

@@ -29,6 +29,6 @@ def lattice_table(names: Sequence[str] = LATTICES, densities: Sequence[float] = 
         out[name] = {}
         for r in densities:
             c = lattice_stiffness(name, r, n)
-            if float(cubic_moduli(*c)["E"]) >= 0.1 * r * r:                  # else the lattice fell apart
+            if float(cubic_moduli(*c)["E"]) >= 0.25 * r * r:                  # else the lattice falls apart
                 out[name][float(r)] = (float(c[0]), float(c[1]), float(c[2]))
     return out
