@@ -7,6 +7,7 @@ from typing import Any
 
 import numpy as np
 import pytest
+from scipy.integrate import trapezoid
 
 from toporlogy.configuration.build import build_setup
 from toporlogy.configuration.registry import ConfigError
@@ -39,7 +40,7 @@ def test_bj2_cone_stiffness_against_an_integral() -> None:
     for a in (0.0, 20.0, 30.0, 45.0):
         z = np.linspace(0.0, 7.0, 200001)
         D = 13.0 + 2 * z * math.tan(math.radians(a))
-        k = 70e3 / np.trapezoid(4 / (math.pi * (D ** 2 - 8.4 ** 2)), z)
+        k = 70e3 / trapezoid(4 / (math.pi * (D ** 2 - 8.4 ** 2)), z)
         assert math.isclose(frustum_stiffness(70e3, 8.4, 13.0, 7.0, a), k, rel_tol=1e-9)
     # stack with a limit on the outer diameter, by integration of 1/(E A) with the cones from both ends
     j = joint(outer=18.0)

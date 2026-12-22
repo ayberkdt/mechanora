@@ -7,7 +7,7 @@ from typing import Any
 import numpy as np
 import pytest
 import scipy.linalg as sla
-from scipy.integrate import solve_bvp
+from scipy.integrate import solve_bvp, trapezoid
 from scipy.special import erfc, erfcinv
 
 from toporlogy.core.domain import Domain
@@ -92,7 +92,7 @@ def test_ht3_fins() -> None:
     s = solve_bvp(lambda x, y: np.array([y[1], m2 * y[0] - y[1] / x]), lambda a, b: np.array([a[0] - 1, b[1]]), r,
                   np.array([1 - 0 * r, 0 * r]), tol=1e-10, max_nodes=200000)
     x = np.linspace(r1, r2, 20001)
-    e1 = abs(annular_fin_efficiency(h, k, t, r1, r2) / (2 * np.trapezoid(s.sol(x)[0] * x, x) / (r2 ** 2 - r1 ** 2)) - 1)
+    e1 = abs(annular_fin_efficiency(h, k, t, r1, r2) / (2 * trapezoid(s.sol(x)[0] * x, x) / (r2 ** 2 - r1 ** 2)) - 1)
     # straight fin as a two-dimensional body with films on both faces
     L, n = 0.03, (120, 6)
     d = Domain(n, h=L / n[0])
@@ -104,7 +104,7 @@ def test_ht3_fins() -> None:
     T = model.solve_numpy(np.full(d.ne, k), np.ones(sum(len(f.nodes) for f in faces)), np.zeros(d.nn))[:, 0]
     edge = np.abs(X[:, 1]) < 1e-12
     o = np.argsort(X[edge, 0])
-    eta = float(np.trapezoid(T[edge][o], X[edge, 0][o])) / L
+    eta = float(trapezoid(T[edge][o], X[edge, 0][o])) / L
     e2 = abs(fin_efficiency(h, k, t, L) / eta - 1)
     R = fin_array_resistance(h, 0.8, 0.05, 0.01)
     print(f"\nHT3 annular {e1:.1e}; straight {fin_efficiency(h, k, t, L):.5f} against 2-D conduction {eta:.5f} ({e2:.1e})")

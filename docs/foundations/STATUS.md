@@ -1,5 +1,8 @@
 # Foundations II — live status
 
+The thermal, materials and mechanical-design slices of 22 Dec 2026 have their own page:
+[`THERMAL_MATERIALS_DESIGN_STATUS.md`](THERMAL_MATERIALS_DESIGN_STATUS.md).
+
 Actual HEAD: `f0840eb`  
 Branch / dirty state: `claude/status-after-gaps-round-1` / dirty  
 Updated at: 2026-12-03 09:36 +0300  

@@ -1516,6 +1516,16 @@
    "resolution": "post hoc test_lt9b_post_hoc_octet_with_thinner_struts (slow): oran ince çubukta bire iniyor",
    "record": "docs/foundations/prereg/TMD_T10_lattice.md",
    "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_lattice.py::test_lt1b_iterations_do_not_grow_with_the_grid",
+   "kind": "pre-registered check failed (after a correction of its input)",
+   "model_backend": "fem.homogenization_fft (CPU)",
+   "reason": "yineleme sayısı 12³ ve 24³ hücrede 36 ve 51 (eşik 1,3 kat). İlk koşuda 44 ve 42 idi; hücre, eşit f değerlerinin sıralanmasına bağlı olmayacak şekilde düzeltilince (LT13) değişti. Sayı, voksellerin birbirine nasıl değdiğine bağlı; 12³ ile 24³ aynı geometri değil",
+   "risk": "low",
+   "resolution": "post hoc test_lt1c_post_hoc_iterations_on_the_same_geometry: aynı hücre 1, 2 ve 3 kat ince ızgarada 36, 38, 40 yineleme",
+   "record": "docs/foundations/prereg/TMD_T10_lattice.md",
+   "slow": false
   }
  ],
  "skips": [

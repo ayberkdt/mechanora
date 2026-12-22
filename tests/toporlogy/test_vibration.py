@@ -8,6 +8,7 @@ from typing import Any
 import numpy as np
 import pytest
 import scipy.linalg as sla
+from scipy.integrate import trapezoid
 
 from toporlogy.configuration.build import build_setup
 from toporlogy.configuration.registry import ConfigError
@@ -116,7 +117,7 @@ def test_hr5_spectrum_rms() -> None:
     Hz −6 dB/oct, stated overall level 14.1 g rms); the numbers were not looked up here."""
     p = PSD.from_table([[20, 0.026], [50, 0.16], [800, 0.16], [2000, 0.026]])
     f = np.unique(np.r_[np.geomspace(20, 2000, 400001), 50, 800])
-    num = math.sqrt(np.trapezoid(p(f), f))
+    num = math.sqrt(trapezoid(p(f), f))
     db = 10 * math.log10(2) * p.exponents
     flat = PSD((1.0, 3.0, 9.0), (3.0, 1.0, 1.0 / 3.0))                    # slope −1: the logarithmic case
     print(f"\nHR5 {p.rms():.4f} g rms (numerical {num:.4f}), slopes {db[0]:.2f}, {db[2]:.2f} dB/oct")
@@ -158,13 +159,13 @@ def test_hr7_random_response_against_dense_integration() -> None:
     C = M @ V @ np.diag(2 * z * np.sqrt(lam)) @ V.T @ M
     R = np.tile(r, d.nn)[fr]
     U = np.stack([np.linalg.solve(K + 1j * v * C - v ** 2 * M, -M @ R) for v in w], axis=1)
-    acc = np.sqrt(np.trapezoid(S * np.abs(R[:, None] - w ** 2 * U) ** 2, f, axis=1))
+    acc = np.sqrt(trapezoid(S * np.abs(R[:, None] - w ** 2 * U) ** 2, f, axis=1))
     full = np.zeros((d.ndof, len(f)), complex)
     full[fr] = U
     s = 1.5 * np.einsum("ab,ebf->eaf", D_plane_stress(0.3) @ b_centroid_q4() / d.h, full[m.edof])
-    vm = np.sqrt(np.trapezoid(S * np.real(np.einsum("eaf,ab,ebf->ef", s.conj(), von_mises_form(3), s)), f, axis=1))
+    vm = np.sqrt(trapezoid(S * np.real(np.einsum("eaf,ab,ebf->ef", s.conj(), von_mises_form(3), s)), f, axis=1))
     ea, es = np.abs(out.acceleration_rms[fr] / acc - 1).max(), np.abs(out.von_mises_rms / vm - 1).max()
-    mv = abs(math.sqrt(np.trapezoid(out.von_mises_psd, f)) / out.von_mises_rms[out.hottest] - 1)
+    mv = abs(math.sqrt(trapezoid(out.von_mises_psd, f)) / out.von_mises_rms[out.hottest] - 1)
     print(f"\nHR7 acceleration {ea:.1e}, von Mises {es:.1e}, spectrum of the hottest element {mv:.1e}; "
           f"effective mass {out.effective_mass.sum():.3f}")
     assert ea <= 2e-2 and es <= 2e-2 and mv <= 1e-6 and out.effective_mass.sum() <= 1.0 + 1e-9
@@ -201,11 +202,11 @@ def test_hr8_fatigue_against_rainflow(name: str) -> None:
     dk, nb = dirlik_damage_rate(m, C, k), narrow_band_damage_rate(m, C, k)
     x = np.linspace(0, 40 * math.sqrt(m[0]), 200001)
     p = dirlik_range_density(x, m)
-    mean = float(np.trapezoid(p * x ** k, x)) * math.sqrt(m[3] / m[2]) / C
+    mean = float(trapezoid(p * x ** k, x)) * math.sqrt(m[3] / m[2]) / C
     assert abs(np.mean(var) - 1) <= 0.05                               # the histories have the variance of the spectrum
     print(f"\nHR8 {name}: Dirlik / counted {dk / want:.3f}, narrow band {nb / want:.3f} (±{sem / want:.3f}); density "
-          f"integrates to {np.trapezoid(p, x):.6f}")
-    assert abs(np.trapezoid(p, x) - 1) <= 1e-6 and abs(mean / dk - 1) <= 1e-6
+          f"integrates to {trapezoid(p, x):.6f}")
+    assert abs(trapezoid(p, x) - 1) <= 1e-6 and abs(mean / dk - 1) <= 1e-6
     assert abs(dk / want - 1) <= 0.15 and nb >= 0.95 * want
 
 
@@ -228,7 +229,7 @@ def test_hr8b_post_hoc_longer_histories_and_the_mean_range() -> None:
         x = np.linspace(0, 40 * math.sqrt(m[0]), 200001)
         exact = math.sqrt(2 * math.pi) * m[2] / math.sqrt(m[3])
         c = rainflow(gaussian_history(p, 400.0, 1 / 1024, 5, fmax)[1])
-        got, seen = float(np.trapezoid(x * dirlik_range_density(x, m), x)), float((c.count @ c.range) / c.cycles)
+        got, seen = float(trapezoid(x * dirlik_range_density(x, m), x)), float((c.count @ c.range) / c.cycles)
         print(f"HR8b mean range {name}: Dirlik {got / exact:.4f}, counted {seen / exact:.4f} of the exact value")
         assert abs(got / exact - 1) <= 3e-3 and abs(seen / exact - 1) <= 0.05
 
@@ -377,7 +378,7 @@ def test_hr12_cantilever_beam_against_beam_theory() -> None:
     curv = (bl / L) ** 2 * (math.cosh(x) + math.cos(x) - sg * (math.sinh(x) + math.sin(x)))
     gam = 2 * sg / bl
     r = np.linspace(0.05, 3, 400001)
-    band = np.trapezoid(1 / ((1 - r ** 2) ** 2 + (2 * z * r) ** 2), r) * f1 / w1 ** 4      # ∫ |h1|² df over the band
+    band = trapezoid(1 / ((1 - r ** 2) ** 2 + (2 * z * r) ** 2), r) * f1 / w1 ** 4      # ∫ |h1|² df over the band
     want = E * y * curv * gam * math.sqrt(band)
     print(f"\nHR12 f1 {out.frequencies[0] / f1 - 1:+.3%}, effective mass {out.effective_mass[0]:.4f} (beam 0.6131), root "
           f"stress {out.von_mises_rms[e] / want - 1:+.2%}")

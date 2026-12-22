@@ -47,7 +47,7 @@ def test_a_closed_pipe_is_not_an_error() -> None:
     """``toporlogy list | head`` stops reading after a few lines: no traceback, exit code 0."""
     env = {**os.environ, "PYTHONPATH": str(Path(__file__).resolve().parents[2] / "src"), "PYTHONUNBUFFERED": "1"}
     p = subprocess.Popen([sys.executable, "-m", "toporlogy", "list"], stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-                         env=env, text=True)
+                         env=env, text=True, encoding="utf-8", errors="replace")
     assert p.stdout is not None and p.stderr is not None
     p.stdout.readline()
     p.stdout.close()

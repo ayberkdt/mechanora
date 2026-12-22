@@ -8,6 +8,7 @@ from typing import Any
 import numpy as np
 import pytest
 import torch
+from scipy.integrate import trapezoid
 
 from toporlogy.configuration.build import build_setup
 from toporlogy.configuration.registry import ConfigError
@@ -39,7 +40,7 @@ def test_tm1_clamped_bar_with_a_heat_source() -> None:
     eT = np.abs(T - T0 - q * X[:, 0] * (L - X[:, 0]) / (2 * k)).max() / T.max()
     row = np.flatnonzero(X[:, 1] < 1e-12)
     dT = T[row][np.argsort(X[row, 0])] - Tref
-    mean = np.trapezoid(dT, dx=L / n) / L
+    mean = trapezoid(dT, dx=L / n) / L
     s = te.element_stress(Ea.numpy(), u, T)
     # σ_xx of the solution is constant; the centroid value uses the mean of the element's nodal temperatures
     es = np.abs(s[:, 0] + E * a * mean).max() / (E * a * mean)

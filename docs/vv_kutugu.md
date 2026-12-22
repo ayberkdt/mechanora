@@ -2,7 +2,7 @@
 
 `tests/toporlogy/test_catalog_ledger.py` bu kütüğü toplanan testlerle karşılaştırır: her xfail strict (XPASS koşuyu kırar), kütük toplanan strict xfail listesiyle ve test kaynaklarındaki atlama noktalarıyla birebir aynı. Beklenen başarısızlık PASS sayılmaz; atlanan bir arka ucun testi NOT VERIFIED'dır. Yeniden üretim: `python tests/toporlogy/test_catalog_ledger.py --write`.
 
-Toplam 151 strict xfail (31 tanesi yavaş pakette), 32 atlama noktası.
+Toplam 152 strict xfail (31 tanesi yavaş pakette), 32 atlama noktası.
 
 Risk düzeyleri: **low** ölçüt ya da kontrolün kendisi; kod sonucu başka testle doğrulanmış; **medium** açıklanmamış sayısal fark ya da referans yeniden üretilemiyor; **high** kullanıcıya görünen sessiz kabul (yanlış sonuç üretebilir).
 
@@ -161,6 +161,7 @@ Risk düzeyleri: **low** ölçüt ya da kontrolün kendisi; kod sonucu başka te
 | `test_heat_transfer.py::test_ht7_turbulent_pipe_against_dittus_boelter[1000000.0]` | pre-registered check failed (comparison limit) | core.heat_transfer.nusselt pipe_turbulent (CPU) | Gnielinski, Re 1e6 ve Pr 3 noktasında Dittus-Boelter değerinin %27 üstünde (eşik %25); hangisinin veriye yakın olduğu burada denetlenmedi | medium | ölçüm verisiyle karşılaştırma gerekir | docs/foundations/prereg/TMD_T8_heat_transfer.md | — |
 | `test_crystal.py::test_cr4_torsion` | pre-registered check failed (quoted number not confirmed) | core.crystal.taylor_factor fcc (CPU) | burulma için hesaplanan 1,663, bellekten alıntılanan 1,654 değerinden 0,009 farklı; alıntı kaynağından doğrulanamadı. Aynı değer en az kayma ve en büyük iş yollarından ve başka bir yönelim örneğinden geliyor | low | post hoc test_cr4b_post_hoc_torsion; alıntının kaynağı okunmalı | docs/foundations/prereg/TMD_T9_materials.md | — |
 | `test_lattice.py::test_lt9_octet_against_the_slender_strut_model` | pre-registered check failed (reference outside its range) | core.lattice octet, fem.homogenization_fft (CPU) | yoğunluk 0,1 iken oktet kafes ince çubuk değerinin 1,44 katı (eşik ±%35); hücrenin onda biri kalınlığındaki çubuklar ince değil, düğümler boyun büyük kısmını kaplıyor | low | post hoc test_lt9b_post_hoc_octet_with_thinner_struts (slow): oran ince çubukta bire iniyor | docs/foundations/prereg/TMD_T10_lattice.md | — |
+| `test_lattice.py::test_lt1b_iterations_do_not_grow_with_the_grid` | pre-registered check failed (after a correction of its input) | fem.homogenization_fft (CPU) | yineleme sayısı 12³ ve 24³ hücrede 36 ve 51 (eşik 1,3 kat). İlk koşuda 44 ve 42 idi; hücre, eşit f değerlerinin sıralanmasına bağlı olmayacak şekilde düzeltilince (LT13) değişti. Sayı, voksellerin birbirine nasıl değdiğine bağlı; 12³ ile 24³ aynı geometri değil | low | post hoc test_lt1c_post_hoc_iterations_on_the_same_geometry: aynı hücre 1, 2 ve 3 kat ince ızgarada 36, 38, 40 yineleme | docs/foundations/prereg/TMD_T10_lattice.md | — |
 
 ## 2. Atlama noktaları
 

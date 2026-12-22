@@ -70,6 +70,16 @@ areas behind that rule.
 | LT8 | 1.3e-10 |
 | LT10 | solid fraction 0.398 for a design of 0.399, watertight, one body |
 
+**After the runs: the cells depended on how a sort orders equal numbers.** With Python 3.11, NumPy 1.26.4, SciPy 1.11.4
+and torch 2.2.2 (the oldest supported versions) LT6 failed by 2.7e-5. By symmetry up to 1.3 % of the sample points have
+the same f (octet), and `argpartition` picked among those on the surface level arbitrarily. They now share the remaining
+volume equally: the density is exact, the cells keep the symmetry (LT3: ≤ 1e-15 instead of up to 3.6e-3) and both
+environments give the same cell (LT13, post hoc). The table was recomputed: sheets and networks change by at most 2.6e-4,
+the struts by up to 1.0 % (simple cubic at density 0.1). LT6 is 1.0e-8 in both environments, LT7 and LT9 keep their
+verdicts. **LT1b fails with the corrected cells** (36 and 51 iterations against a factor of 1.3): the count depends on
+how the voxels meet, which is not the same at 12³ and 24³. Strict xfail; LT1c (post hoc) refines one geometry: 36, 38,
+40 iterations.
+
 The gyroid sheet is the only lattice of the table whose Zener ratio stays within 1.00 … 1.14; it is the default.
 
 **Example** (`examples/research/graded_gyroid3d.yaml`): a 6061-T6 cantilever, 72 × 36 × 24 mm, graded gyroid with a
