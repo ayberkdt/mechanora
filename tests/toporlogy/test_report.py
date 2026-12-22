@@ -40,13 +40,13 @@ class _Balanced(HTMLParser):
             assert self.stack.pop() == tag
 
 
-def _run(folder: Path, shape: list[int], post: list[Any]) -> dict[str, Any]:
+def _run(folder: Path, shape: list[int], post: list[Any], **more: Any) -> dict[str, Any]:
     dim = len(shape)
     c = {"name": "report <test>", "domain": {"type": "box", "shape": shape}, "material": {"E0": 1.0, "nu": 0.3},
          "supports": [{"type": "fixed", "where": {"type": "plane", "axis": "x", "at": "min"}}],
          "load_cases": [{"loads": [{"type": "force", "where": {"type": "point", "at": ["max"] * dim},
                                     "force": [0.0, -1.0, 0.0][:dim]}]}],
-         "objective": "compliance", "constraints": [{"response": "volume", "upper": 0.5}], "run": {"max_iter": 6}, "post": post}
+         "objective": "compliance", "constraints": [{"response": "volume", "upper": 0.5}], "run": {"max_iter": 6}, "post": post, **more}
     return run_setup(build_setup(c), folder)
 
 
@@ -79,3 +79,11 @@ def test_space_report_and_the_command(tmp_path: Path, capsys: pytest.CaptureFixt
     p.feed(page)
     assert "REPORT" in capsys.readouterr().out and not p.stack and 'class="q2"' in page and "8 × 4 × 4 elements" in page
     assert main(["report", str(tmp_path)]) == 2 and "summary.json" in capsys.readouterr().err
+
+
+def test_report_names_the_steps_of_the_schedule(tmp_path: Path) -> None:
+    _run(tmp_path / "r", [12, 6], [], schedule={"type": "interpolation_continuation", "values": [1, 2.5], "every": 3})
+    page = write_report(tmp_path / "r").read_text(encoding="utf-8")
+    assert "the curves can jump: exponent p 1, then 2.5 (iteration 4)." in page
+    _run(tmp_path / "s", [12, 6], [])
+    assert "The schedule" not in write_report(tmp_path / "s").read_text(encoding="utf-8")

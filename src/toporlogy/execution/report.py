@@ -264,6 +264,18 @@ def _verification(cfg: dict[str, Any]) -> str:
     return _table(rows, ["combination", "status", "tests behind it", "note"]) if rows else ""
 
 
+def _schedule_steps(hist: list[dict[str, Any]], its: list[int]) -> str:
+    """When the schedule changed the problem: the curves jump there, and that is not the optimiser's doing."""
+    out = []
+    for key, name in (("beta", "projection sharpness β"), ("penal", "exponent p"), ("q", "exponent q")):
+        v = [r.get(key) for r in hist]
+        steps = [f"{_num(v[i])} (iteration {its[i]})" for i in range(1, len(v)) if v[i] != v[i - 1]]
+        if v[0] is not None and steps:
+            out.append(f"{name} {_num(v[0])}, then {', '.join(steps)}")
+    return (f'<p class="dim">The schedule changed the problem during the run, so the curves can jump: '
+            f'{_e("; ".join(out))}.</p>') if out else ""
+
+
 def write_report(folder: str | Path, out: str | Path | None = None) -> Path:
     """Write ``report.html`` (or ``out``) for the run in ``folder``; returns its path."""
     import yaml
@@ -316,7 +328,7 @@ def write_report(folder: str | Path, out: str | Path | None = None) -> Path:
                 for c in (s.get("constraints") or []) if c.get("upper") and c["name"] in hist[0]][:3]
         what = cons[0][0] if len(cons) == 1 else "Constraints"
         second = _chart(f"{what}, value over limit", its, cons, 1.0, "limit") if cons else ""
-        parts.append(f'<div class="grid" style="margin-top:16px">{first}{second}</div>')
+        parts.append(f'<div class="grid" style="margin-top:16px">{first}{second}</div>{_schedule_steps(hist, its)}')
         keep = [r for i, r in enumerate(hist) if i % max(1, len(hist) // 40) == 0 or i == len(hist) - 1]
         cols = [k for k in hist[0] if k != "f0"]
         parts.append('<details class="card"><summary>History as a table</summary>' + _table(
