@@ -114,6 +114,113 @@ def support_reaction(study: Any, E: np.ndarray, nodes: np.ndarray, centre: np.nd
 def register_mechanical() -> None:
     """Register the mechanical-design components."""
 
+    def lattice(ctx: BuildContext, cell: str = "gyroid_sheet", rho_min: float = 0.1, q: float = 3.0,
+                emin_ratio: float = 1e-6, anisotropic: bool = False) -> Any:
+        """The physical density is the relative density of a periodic lattice: E from its homogenised law (nu 0.3,
+        isotropic average) down to rho_min, power q below. cell: gyroid_sheet and the other names of core.lattice;
+        those far from isotropic need anisotropic: true. E0 from material.E0. No projection in the chain: grey is
+        meant. Export the part with the post step lattice_infill."""
+        from toporlogy.design.interp import LatticeInterpolation
+        if ctx.material.get("orthotropic") is not None:
+            raise ValueError("lattice: isotropic solid only")
+        return LatticeInterpolation(ctx.domain, cell, ctx.material["E0"], rho_min, q, emin_ratio, anisotropic)
+
+    def lattice_infill(ctx: BuildContext, cell_size: float, cell: str | None = None, rho_min: float | None = None,
+                       solid_above: float = 0.9, void_below: float | None = None, skin: float = 0.0,
+                       points_per_cell: int = 20, formats: Any = ("stl",)) -> Any:
+        """The optimised density as a graded lattice, ready to print: lattice.stl (formats: stl, ply, obj) and
+        lattice.json. cell_size: edge of the unit cell; cell, rho_min: null = those of the interpolation; densities
+        above solid_above become solid, below void_below (null = rho_min / 2) empty; skin: thickness of a closed outer
+        wall. The report compares the density reached per cell with the design. 3-D, needs vtk and pyvista (post
+        extra)."""
+        from toporlogy.core.lattice import LATTICES
+        from toporlogy.design.interp import LatticeInterpolation
+        if ctx.domain.dim != 3:
+            raise ValueError("lattice_infill needs a 3-D domain")
+        ip = ctx.interp if isinstance(getattr(ctx, "interp", None), LatticeInterpolation) else None
+        name = cell or (ip.law.name if ip else None)
+        lo = rho_min if rho_min is not None else (ip.rho_min if ip else None)
+        if name is None or lo is None:
+            raise ValueError("give cell and rho_min, or use interpolation: {type: lattice, ...}")
+        if name not in LATTICES:
+            raise ValueError(f"lattice {name!r}: one of {', '.join(LATTICES)}")
+        if not float(cell_size) >= 2.0 * ctx.domain.h:
+            raise ValueError(f"cell_size {float(cell_size):g} is smaller than two elements ({2 * ctx.domain.h:g})")
+        if bad := set(formats) - {"stl", "ply", "obj"}:
+            raise ValueError(f"formats: stl, ply, obj; got {sorted(bad)}")
+
+        def step(res: Any, study: Any, folder: Any) -> dict[str, Any]:
+            from toporlogy.post import export as writers
+            from toporlogy.post.lattice import graded_lattice
+            from toporlogy.post.mesh import is_watertight, mesh_topology
+            g = graded_lattice(study.domain, np.asarray(res.xphys, float), name, float(cell_size), float(lo),
+                               float(solid_above), void_below, float(skin), int(points_per_cell))
+            topo, closed = mesh_topology(g.V, g.F), is_watertight(g.F, len(g.V))
+            out: dict[str, Any] = {
+                "cell": name, "cell_size": float(cell_size), "rho_min": float(lo), "solid_fraction": g.fraction,
+                "design_fraction": g.design, "block_error_max": g.block_error[0], "block_error_mean": g.block_error[1],
+                "loose_share_removed": g.removed, "triangles": int(len(g.F)), "watertight": bool(closed),
+                "bodies": topo["bodies"], "closed_cavities": topo["cavities"], "sampling": g.h}
+            if folder is not None:
+                write = {"stl": writers._stl, "ply": writers.write_ply, "obj": writers.write_obj}
+                out["files"] = [Path(write[f](Path(folder, f"lattice.{f}"), g.V, g.F)).name for f in formats]
+                Path(folder, "lattice.json").write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8",
+                                                        newline="\n")
+            out["passed"] = out["watertight"]
+            out["summary"] = (f"{name}, cells of {float(cell_size):g}: solid fraction {g.fraction:.3f} (design "
+                              f"{g.design:.3f}), {len(g.F)} triangles, {'watertight' if closed else 'OPEN'}, "
+                              f"{topo['cavities']} closed cavities")
+            return out
+        return step
+
+    def michell_reference(ctx: BuildContext, max_nodes: int = 400, max_ratio: float | None = None,
+                          volume: Any = "constraint", threshold: float = 0.5) -> Any:
+        """How far is the finished 0/1 design from the least compliance that theory allows? W = Σ l|q| of the best truss
+        for the same load and supports (linear programming over at most max_nodes nodes) gives the reference c E0 V /
+        W², about 1 for an excellent design at a small volume fraction; not a strict bound at a large one. One load
+        case, physics elasticity. Writes michell_reference.json with the bars. passed: ratio <= max_ratio (null =
+        information only) (optimization.truss_layout)."""
+        import torch
+
+        from toporlogy.fem.elastic import Elasticity
+        if type(ctx.physics) is not Elasticity:
+            raise ValueError("michell_reference needs physics elasticity")
+        if ctx.n_cases != 1:
+            raise ValueError("michell_reference needs one load case")
+        if int(max_nodes) < 10:
+            raise ValueError("max_nodes >= 10")
+        E0 = float(ctx.material["E0"])
+
+        def step(res: Any, study: Any, folder: Any) -> dict[str, Any]:
+            from toporlogy.optimization.truss_layout import michell_number
+            d = study.domain
+            x, label = _binary(study, res, volume, threshold)
+            F = np.asarray(study.F, float)
+            W, lay, stride = michell_number(d, study.physics.fixed, F[:, 0], int(max_nodes))
+            E = study.interp(torch.as_tensor(np.asarray(x, float))).detach().numpy().ravel()[d.active_elements]
+            c = float((F * study.physics.solve_numpy(E, F)).sum())
+            V = float((np.asarray(x) * d.frac).sum()) * (d.h ** 3 if d.dim == 3 else d.h ** 2 * d.thickness)
+            out: dict[str, Any] = {
+                "design": label, "michell_number": W, "compliance": c, "solid_volume": V, "ratio": c * E0 * V / W ** 2,
+                "nodes": len(lay.nodes), "stride": stride, "bars": len(lay.members), "potential_bars": lay.n_potential,
+                "optimality_gap": lay.gap}
+            if max_ratio is not None:
+                out["passed"] = bool(out["ratio"] <= float(max_ratio))
+            if folder is not None:
+                bars = [{"from": lay.nodes[a].tolist(), "to": lay.nodes[b].tolist(), "area": float(s),
+                         "force": float(q)} for (a, b), s, q in zip(lay.members, lay.areas, lay.forces[:, 0], strict=True)]
+                Path(folder, "michell_reference.json").write_text(json.dumps({**out, "truss": bars}, indent=1) + "\n",
+                                                                  encoding="utf-8", newline="\n")
+            out["summary"] = (f"c E V / W² = {out['ratio']:.3f} (1 = best truss of the same volume; {len(lay.members)} "
+                              f"bars on {len(lay.nodes)} nodes)")
+            return out
+        return step
+
+    register("post", "michell_reference", michell_reference, types={"volume": None})
+    register("interpolation", "lattice", lattice)
+    register("post", "lattice_infill", lattice_infill, units={"cell_size": "length", "skin": "length"},
+             types={"formats": list})
+
     def fail_safe_compliance(ctx: BuildContext, size: Any, stride: Any = None, protect: Any = ("loads",),
                              loss: float = 1.0, floor: float = 1e-9, aggregate: str = "pnorm",
                              parameter: float | None = 12.0, weights: list | None = None, scale: float = 1.0) -> Any:

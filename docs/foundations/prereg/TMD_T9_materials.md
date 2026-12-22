@@ -57,7 +57,7 @@ Run: `python -m pytest tests/toporlogy/test_johnson_cook.py tests/toporlogy/test
 
 | ID | Measured |
 |---|---|
-| JC2 | ≤ 4.5e-4 |
+| JC2 | 7.6e-4 (Ti-6Al-4V), 4.5e-4 (2024-T3) |
 | JC3 | stress 9.1e-5, heating 114.4 K within 9.7e-5, rate 1.26. The third clause was empty: the stress still rises at strain 0.25, and also at 0.8 (post hoc), so no peak was compared |
 | JC4, JC5 | 3.3e-14; 3.3e-16 |
 | JC6 | 0.18660 against 0.18660 |

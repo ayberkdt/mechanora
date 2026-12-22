@@ -113,6 +113,14 @@ REFERENCES: tuple[Reference, ...] = (
               "one-material structures considering steady-state forced vibration problems",
               "Journal of Sound and Vibration 444:1-20",
               note="limits of the dynamic compliance; memory, not confirmed"),
+    # --- layout optimisation ----------------------------------------------------------------
+    Reference("michell_1904", "A. G. M. Michell", 1904, "The limits of economy of material in frame-structures",
+              "Philosophical Magazine 8(47):589-597", note="least-volume frames; memory, not confirmed"),
+    Reference("dorn_1964", "W. S. Dorn, R. E. Gomory, H. J. Greenberg", 1964, "Automatic design of optimal structures",
+              "Journal de Mecanique 3(1):25-52", note="ground structure as a linear program; memory, not confirmed"),
+    Reference("gilbert_tyas_2003", "M. Gilbert, A. Tyas", 2003,
+              "Layout optimization of large-scale pin-jointed frames", "Engineering Computations 20(8):1044-1064",
+              note="member adding; memory, not confirmed"),
     # --- practice ---------------------------------------------------------------------------
     Reference("sigmund_2022", "O. Sigmund", 2022, "On benchmarking and good scientific practise in topology "
               "optimization", "Structural and Multidisciplinary Optimization 65:315",

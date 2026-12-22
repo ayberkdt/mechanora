@@ -51,4 +51,13 @@ REFERENCES: tuple[Reference, ...] = (
     Reference("bishop_hill_1951", "J. F. W. Bishop, R. Hill", 1951,
               "A theoretical derivation of the plastic properties of a polycrystalline face-centred metal",
               "Philosophical Magazine 42(334):1298-1307", note="largest work principle; memory, not confirmed"),
+    # --- architected materials ----------------------------------------------------------------
+    Reference("ladecky_2023", "M. Ladecky, R. J. Leute, A. Falsafi, I. Pultarova, L. Pastewka, T. Junge, J. Zeman",
+              2023, "An optimal preconditioned FFT-accelerated finite element solver for homogenization",
+              "Applied Mathematics and Computation 446:127835",
+              note="uniform material as preconditioner of periodic finite elements; memory, not confirmed"),
+    Reference("schoen_1970", "A. H. Schoen", 1970, "Infinite periodic minimal surfaces without self-intersections",
+              "NASA TN D-5541", note="gyroid and other surfaces; memory, not confirmed"),
+    Reference("gibson_ashby_1997", "L. J. Gibson, M. F. Ashby", 1997, "Cellular Solids: Structure and Properties",
+              "Cambridge University Press", "2nd ed.", note="power laws of relative density; memory, not confirmed"),
 )
