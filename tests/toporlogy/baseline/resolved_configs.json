@@ -1634,8 +1634,8 @@
   "run": {
    "checkpoint_every": 0,
    "feasibility_tol": 0.001,
-   "max_iter": 120,
-   "move_beta_ref": null,
+   "max_iter": 200,
+   "move_beta_ref": 2.0,
    "seed": 0,
    "start": null,
    "tol": 0.01
@@ -2666,8 +2666,8 @@
   "run": {
    "checkpoint_every": 0,
    "feasibility_tol": 0.001,
-   "max_iter": 150,
-   "move_beta_ref": null,
+   "max_iter": 250,
+   "move_beta_ref": 2.0,
    "seed": 0,
    "start": null,
    "tol": 0.01
@@ -3312,8 +3312,8 @@
   "run": {
    "checkpoint_every": 0,
    "feasibility_tol": 0.001,
-   "max_iter": 200,
-   "move_beta_ref": null,
+   "max_iter": 250,
+   "move_beta_ref": 2.0,
    "seed": 0,
    "start": null,
    "tol": 0.005

@@ -14,7 +14,7 @@ objective: {type: fail_safe_compliance, size: 6}
 constraints: [{response: volume, upper: 0.5}]
 optimizer: {type: mma, move: 0.2}
 schedule: {type: beta_continuation, beta_max: 16, every: 20}
-run: {max_iter: 120, tol: 0.01}
+run: {max_iter: 200, tol: 0.01, move_beta_ref: 2}
 post:
   - {type: damage_check, size: 6}
   - vtu

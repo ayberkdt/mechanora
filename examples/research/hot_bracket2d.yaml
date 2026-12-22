@@ -34,5 +34,5 @@ constraints:
   - {response: {type: peak_temperature, T_max: "85 degC"}}
 optimizer: {type: mma, move: 0.15}
 schedule: {type: beta_continuation, beta_max: 16, every: 25}
-run: {max_iter: 150, tol: 0.01}
+run: {max_iter: 250, tol: 0.01, move_beta_ref: 2}             # smaller steps as the projection sharpens
 post: [vtu]

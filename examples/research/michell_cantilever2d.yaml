@@ -15,6 +15,6 @@ objective: compliance
 constraints: [{response: volume, upper: 0.25}]
 optimizer: {type: mma, move: 0.2}
 schedule: {type: beta_continuation, beta_max: 32, every: 25}
-run: {max_iter: 200, tol: 0.005}
+run: {max_iter: 250, tol: 0.005, move_beta_ref: 2}
 post:
   - {type: michell_reference, max_nodes: 500}

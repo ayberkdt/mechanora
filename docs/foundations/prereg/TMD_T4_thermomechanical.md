@@ -64,5 +64,6 @@ and tested (TM2).
 
 **Example** (`examples/research/hot_bracket2d.yaml`, 6061-T6, 80 × 40 × 4 mm, 100 N and 6 W at the tip): the lightest
 design has 32 % of the volume with both limits active (0.049 of 0.05 mm, 85 of 85 °C); 150 iterations in 5 s, "not
-converged". The pad under the heat source is frozen: without that the optimiser removes metal below heated nodes and the
+converged". With move limits that shrink as the projection sharpens (`run.move_beta_ref: 2`, in the example since) it
+converges after 233 iterations at 31.9 %. The pad under the heat source is frozen: without that the optimiser removes metal below heated nodes and the
 temperature there has no bound.

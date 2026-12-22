@@ -1,7 +1,8 @@
 # Liquid-cooled plate, SI units: water enters on the left, leaves on the right and has to take 60 W from a 40 mm x 24 mm
 # aluminium-like plate, 2 mm deep, heated uniformly. Where to leave metal so that the plate stays coolest, with a
 # bounded pressure drop. Plane flow (the walls above and below the channels are not modelled), laminar, forced
-# convection; k_solid is the conductivity of 6061-T6 at 293 K, water values are round numbers.
+# convection; k_solid is the conductivity of 6061-T6 at 293 K, water values are round numbers. The run stops at its
+# iteration limit (about a minute): twice as many iterations lower the objective by another 6 %.
 # physics conjugate_heat: docs/foundations/prereg/TMD_T3_flow.md. x = 1 is solid.
 name: cold_plate2d
 units: {length: m, force: N}
