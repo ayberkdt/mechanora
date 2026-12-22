@@ -160,9 +160,12 @@ def _explicit_interfaces(ctx: BuildContext, specs: dict[str, Any]) -> dict[str, 
     return out
 
 
-def _check_bc(bcs: Any, cases: list[dict[str, Any]]) -> Any:
-    """bc.check(); errors → ConfigError at supports / load_cases.<i>[.supports]."""
+def _check_bc(bcs: Any, cases: list[dict[str, Any]], heat_sinks: bool = False) -> Any:
+    """bc.check(); errors → ConfigError at supports / load_cases.<i>[.supports]. ``heat_sinks``: the supports only fix
+    temperatures, so the rigid-body and over-constraint findings do not apply."""
     rep = bcs.check()
+    if heat_sinks:
+        rep.issues[:] = [it for it in rep.issues if it.code not in ("rigid-body", "over-constrained")]
     if rep.errors:
         names = [c["name"] for c in cases]
         errs = []
@@ -227,7 +230,7 @@ def build(resolved: dict[str, Any]) -> Setup:
     from toporlogy.optimization.study import Study
 
     r = resolved
-    from toporlogy.configuration.schema import NO_LOAD_PHYSICS
+    from toporlogy.configuration.schema import HEAT_SINK_PHYSICS, NO_LOAD_PHYSICS
     no_load = r["physics"]["type"] in NO_LOAD_PHYSICS
     combos_r = r.get("combinations") or []
     weights = [float(c["weight"]) for c in r["load_cases"]] + [float(c["weight"]) for c in combos_r]
@@ -309,7 +312,7 @@ def build(resolved: dict[str, Any]) -> Setup:
             d = ctx.domain = plan.domain
             bcs = _boundary_conditions(d, default_sup, lcs, combos)
     ctx.bc = bcs
-    rep = _check_bc(bcs, r["load_cases"])
+    rep = _check_bc(bcs, r["load_cases"], r["physics"]["type"] in HEAT_SINK_PHYSICS)
     if no_load:
         F = d.load_vector(1)
         cases: list[dict[str, Any]] = []

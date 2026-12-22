@@ -321,7 +321,7 @@ class BoundaryConditions:
                           f"than one support ({cs.redundant_rows} redundant constraint row(s)); check that this "
                           "is intended", tag))
             ns = int(self.info.surface.sum())
-            ncon = len(np.unique(np.concatenate([p[2] for p in cs.per_support])))
+            ncon = len(np.unique(np.concatenate([p[2] for p in cs.per_support]))) if cs.per_support else 0
             if ncon > 0.5 * ns:
                 add(Issue("warning", "over-constrained", f"supports cover {ncon / ns:.0%} of the surface nodes - "
                           "a stiff, over-constrained model", tag))

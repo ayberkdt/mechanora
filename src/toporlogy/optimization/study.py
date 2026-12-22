@@ -265,6 +265,15 @@ class Study:
             out |= set(r.needs)
         return out
 
+    def _solve_state(self, xphys: torch.Tensor, E: torch.Tensor) -> torch.Tensor:
+        """State of the physics for the active moduli; a physics with ``needs_density`` (design-dependent surfaces,
+        flow resistance) also gets the physical densities of the active elements."""
+        Ea = E.reshape(-1)[self._active]
+        if getattr(self.physics, "needs_density", False):
+            out: torch.Tensor = self.physics.solve(Ea, self.F, xphys.reshape(-1)[self._active])
+            return out
+        return cast(torch.Tensor, self.physics.solve(Ea, self.F))
+
     def context(self, x: torch.Tensor, need_u: bool) -> EvalContext:
         fields, v = [], x
         for link in self.chain.links:
@@ -272,7 +281,7 @@ class Study:
             fields.append(v)
         xphys = v
         E = self.interp(xphys)
-        U = self.physics.solve(E.reshape(-1)[self._active], self.F) if need_u else None
+        U = self._solve_state(xphys, E) if need_u else None
         return EvalContext(self.domain, xphys, E, U, self.F, x=x, fields=fields, physics=self.physics,
                            interp=self.interp, chain=self.chain)
 
@@ -321,8 +330,7 @@ class Study:
         with torch.no_grad():
             xt = torch.as_tensor(xp, dtype=torch.float64)
             E = self.interp(xt)
-            U = self.physics.solve(E.reshape(-1)[self._active], self.F) if "u" in self._needs(
-                [r for _, r in rs]) else None
+            U = self._solve_state(xt, E) if "u" in self._needs([r for _, r in rs]) else None
             ctx = EvalContext(self.domain, xt, E, U, self.F, physics=self.physics, interp=self.interp)
             values, skipped = {}, {}
             for key, r in rs:

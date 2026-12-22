@@ -106,8 +106,11 @@ SCHEMA_KEYS = ("name", "domain", "material", "physics", "supports", "load_cases"
 
 
 _REQUIRED = ("domain", "supports")                     # load_cases too, unless the physics takes no static load
-# physics without static loads: load_cases optional (modal: eigenproblem; transient_heat: heat input in physics)
-NO_LOAD_PHYSICS = ("modal", "transient_heat", "plate")
+# physics without static loads: load_cases optional (modal: eigenproblem; heat: the heat input is in physics)
+NO_LOAD_PHYSICS = ("modal", "transient_heat", "plate", "heat_conduction")
+# physics whose supports are heat sinks: they need not hold the part against rigid motion, and may be missing when a
+# cooled surface sets the temperature level (the physics checks that itself)
+HEAT_SINK_PHYSICS = ("heat_conduction",)
 
 
 _MATERIAL = {"E0": Param("E0", 1.0, float, unit="force/length^2"), "nu": Param("nu", 0.3, float),
