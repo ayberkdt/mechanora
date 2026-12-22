@@ -1,0 +1,74 @@
+python -m pytest tests/toporlogy/test_flow.py -m 'not slow' -q -s -p no:randomly -p no:cacheprovider @ working tree on a599ed8
+
+NF1 rho 0: velocity [4.353e-02, 1.112e-02, 2.800e-03] rates [1.97, 1.99], pressure drop [3.076e-02, 7.781e-03, 1.951e-03]
+x
+NF1 rho 100: velocity [2.937e-02, 8.961e-03, 2.564e-03] rates [1.71, 1.81], pressure drop [2.586e-02, 8.683e-03, 2.533e-03]
+x
+NF1b rho 0: velocity [1.112e-02, 2.800e-03, 7.018e-04] rates [1.99, 2.00], pressure drop [7.781e-03, 1.951e-03, 4.881e-04] rates [2.00, 2.00], nodal velocity in the middle third [7.783e-03, 1.951e-03, 4.882e-04]
+.
+NF1b rho 100: velocity [8.961e-03, 2.564e-03, 6.794e-04] rates [1.81, 1.92], pressure drop [8.683e-03, 2.533e-03, 6.674e-04] rates [1.78, 1.92], nodal velocity in the middle third [5.339e-03, 1.655e-03, 4.524e-04]
+.
+NF2 [6.021e-02, 1.576e-02, 4.013e-03] rates [1.93, 1.97]
+.
+NF3 velocity [1.596e-02, 4.518e-03, 1.202e-03] rates [1.82, 1.91]; pressure [3.024e-02, 8.703e-03, 2.430e-03] rates [1.80, 1.84]; Newton [1, 4]
+.
+NF4 (7, 5): tangent 2.72e-13, resistance derivative 2.01e-12
+.
+NF4 (4, 3, 3): tangent 4.13e-13, resistance derivative 4.09e-12
+.
+NF5 (7, 5): relative difference to scikit-fem 8.15e-16
+.
+NF5 (4, 3, 3): relative difference to scikit-fem 1.02e-15
+.
+NF7 rho 0: flow_dissipation 5.9e-12, fluid_volume 2.9e-12, pressure_drop 3.6e-12; Newton [1]
+.
+NF7 rho 5: flow_dissipation 1.9e-11, fluid_volume 2.9e-12, pressure_drop 3.5e-11; Newton [2]
+.
+NF7 3-D: 8.5e-12
+.
+NF8 gradient without dt/d alpha is off by 1.10e-01
+.
+NF9 inflow -0.125000 (parabola through the nodes -0.125000), outflow 0.096013
+F
+NF11 [3.052e-02, 7.666e-03, 1.916e-03] rates [1.99, 2.00]; sharp layer T in [0.000, 1.000]
+.
+NF12 uniform flux Nu 8.2450 (140/17 = 8.2353); isothermal 7.5881 (eigenvalue 7.5407)
+.
+NF13 {'reaction': -1.5292441577496232, 'input': 2.000000000000001, 'outflow': 0.4707558422503716}
+.
+NF14 thermal_compliance 2.1e-11, fluid_volume 2.9e-12, mean_temperature 2.1e-11, peak_temperature 3.7e-11; without the flow's part off by 0.01; T in [0.00, 5.20]
+.
+NF15 state 1.1e-16; power m / mm 2.2362e-08 W, 4.6e-11
+..
+NF17 dissipation 1.451 -> 0.3652, fluid 0.400
+.
+=================================== FAILURES ===================================
+____________________________ test_nf9_mass_balance _____________________________
+
+    def test_nf9_mass_balance() -> None:
+        f = _pipe_bend(20, 0.02, 1.0)
+        a = 10.0 ** np.random.default_rng(2).uniform(-3, 2, f.domain.ne)
+        U = f.solve_numpy(a)
+        d = f.domain
+        inlet = nodes(d, lambda X: (X[:, 0] < 1e-9) & (X[:, 1] > 0.7 - 1e-9) & (X[:, 1] < 0.9 + 1e-9))
+        outlet = nodes(d, lambda X: (X[:, 1] < 1e-9) & (X[:, 0] > 0.7 - 1e-9) & (X[:, 0] < 0.9 + 1e-9))
+        qi, qo = f.boundary_flux(U, inlet), f.boundary_flux(U, outlet)
+        s = np.linspace(0, 1, len(inlet))
+        want = -0.2 * np.trapezoid(4 * s * (1 - s), s)
+        print(f"\nNF9 inflow {qi:.6f} (parabola through the nodes {want:.6f}), outflow {qo:.6f}")
+>       assert abs(qi - want) <= 1e-12 and abs(qi + qo) <= 1e-9
+E       assert (np.float64(5.551115123125783e-17) <= 1e-12 and 0.028986525485781567 <= 1e-09)
+E        +  where np.float64(5.551115123125783e-17) = abs((-0.12499999999999994 - np.float64(-0.125)))
+E        +  and   0.028986525485781567 = abs((-0.12499999999999994 + 0.09601347451421838))
+
+tests/toporlogy/test_flow.py:424: AssertionError
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+XFAIL tests/toporlogy/test_flow.py::test_nf1_poiseuille[0.0] - pre-registered NF1 FAILED on the first run: the finest velocity error is 2.8e-3 (threshold 2e-3) and the rates at rho = 100 are 1.71 and 1.81 (band from 1.8). The error comes from the pressure stabilisation, which leaves out the viscous term of the strong residual; post hoc NF1b measures the same quantities up to 64 elements
+XFAIL tests/toporlogy/test_flow.py::test_nf1_poiseuille[100.0] - pre-registered NF1 FAILED on the first run: the finest velocity error is 2.8e-3 (threshold 2e-3) and the rates at rho = 100 are 1.71 and 1.81 (band from 1.8). The error comes from the pressure stabilisation, which leaves out the viscous term of the strong residual; post hoc NF1b measures the same quantities up to 64 elements
+FAILED tests/toporlogy/test_flow.py::test_nf9_mass_balance - assert (np.float...
+1 failed, 19 passed, 6 deselected, 2 xfailed in 16.73s
+exit code 1

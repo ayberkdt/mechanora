@@ -75,7 +75,8 @@ ELEMENTS: tuple[Element, ...] = (
     Element("Q4", 2, "square", 4, 2, "bilinear", "2 x 2 Gauss", ("elasticity", "modal", "nonlinear_elasticity",
                                                                   "tensor_elasticity", "thermoelastic",
                                                                   "transient_heat", "dynamics_newmark",
-                                                                  "heat_conduction", "flow", "conjugate_heat"),
+                                                                  "heat_conduction", "flow", "conjugate_heat",
+                                                                  "thermomechanical"),
             "shear-locks in bending (parasitic shear)", _GRID, ("andreassen_2011", "cook_2002"),
             (T + "test_fem_mms.py::test_manufactured_solution_converges_at_second_order",
              T + "test_skfem_crosscheck.py::test_x1_stiffness",
@@ -89,7 +90,7 @@ ELEMENTS: tuple[Element, ...] = (
             "fem/elements.py: ke_q4im_from_D"),
     Element("H8", 3, "cube", 8, 3, "trilinear", "2 x 2 x 2 Gauss",
             ("elasticity", "elasticity_gmg", "modal", "nonlinear_elasticity", "tensor_elasticity", "thermoelastic",
-             "transient_heat", "dynamics_newmark", "heat_conduction", "flow", "conjugate_heat"),
+             "transient_heat", "dynamics_newmark", "heat_conduction", "flow", "conjugate_heat", "thermomechanical"),
             "shear-locks in bending", _GRID,
             ("liu_tovar_2014", "cook_2002"),
             (T + "test_fem_mms.py::test_manufactured_solution_converges_at_second_order",
@@ -239,6 +240,16 @@ PHYSICS: tuple[Physics, ...] = (
              T + "test_thermoelastic_study.py::test_ts3_gradient_finite_difference",
              T + "test_thermoelastic.py::test_te1_free_expansion"),
             "E_active scales ONE unit D (per-element D refused) and the thermal load; compliance is F_totᵀ U"),
+    Physics("thermomechanical", "the steady heat problem of heat_conduction, then K(E) u = f + f_th(E, T - T_ref)",
+            "the heat tangent, then K(E)", "both symmetric positive definite",
+            "Newton for the heat problem, one direct solve per mechanical load case (GridSPD)", ("cpu",), (2, 3),
+            ("Q4", "H8"), "axis-aligned fixed DOFs, one support set; heat sinks listed in heat.sinks",
+            "as heat_conduction; the elastic solve is direct", "both assembled systems and their factors",
+            (T + "test_thermomechanical.py::test_tm3_coupled_solution_against_scikit_fem",
+             T + "test_thermomechanical.py::test_tm1_clamped_bar_with_a_heat_source",
+             T + "test_thermomechanical.py::test_tm5_design_gradients"),
+            "E_active scales the stiffness, the thermal load and the conductivity; the density weights the wetted "
+            "faces; one-way coupling"),
     Physics("plate", "K(E) u = f, Mindlin-Reissner plate bending, DOFs (w, beta_x, beta_y) per node",
             "K(E), linear in the element moduli", "symmetric positive definite on the free DOFs",
             "direct (GridSPD supernodal / SuperLU factor)", ("cpu",), (2,), ("Q4",),
@@ -959,7 +970,8 @@ class Cell:
 
 
 PHYS = ("elasticity", "elasticity_gmg", "modal", "nonlinear_elasticity", "tensor_elasticity", "thermoelastic",
-        "transient_heat", "dynamics_newmark", "plate", "heat_conduction", "flow", "conjugate_heat")
+        "transient_heat", "dynamics_newmark", "plate", "heat_conduction", "flow", "conjugate_heat",
+        "thermomechanical")
 
 # responses that do not read the study's physics (no state solve, or an own auxiliary solve); evidence with elasticity
 PHYSICS_INDEPENDENT: dict[str, tuple[str, ...]] = {
@@ -1022,6 +1034,8 @@ RESPONSE_MATRIX: dict[str, dict[str, Cell]] = {
         thermoelastic=Cell(SUPPORTED, (T + "test_thermoelastic_study.py::test_ts2_value_equals_direct_thermoelastic",
                                        T + "test_thermoelastic_study.py::test_ts3_gradient_finite_difference"),
                            "c = F_totᵀ U with the design-dependent thermal load"),
+        thermomechanical=Cell(SUPPORTED, (T + "test_thermomechanical.py::test_tm5_design_gradients",),
+                              "c = F_totᵀ U; the thermal load follows the temperature of the design"),
         plate=Cell(SUPPORTED, (T + "test_plate.py::test_pq1_pq2_study_value_and_gradient",
                                T + "test_plate.py::test_py1_yaml_equals_python_plate_study"),
                    "c = Fᵀ w with the plate's own load (pressure / transverse force)")),
@@ -1045,9 +1059,15 @@ RESPONSE_MATRIX: dict[str, dict[str, Cell]] = {
         modal=_NO_STATE,
         nonlinear_elasticity=Cell(SUPPORTED, (T + "test_nonlinear.py::test_v5_large_deflection_cantilever_elastica",
                                               T + "test_nonlinear.py::test_v6_end_compliance_gradient_finite_"
-                                                  "difference"))),
+                                                  "difference")),
+        thermomechanical=Cell(SUPPORTED, (T + "test_thermomechanical.py::test_tm5_design_gradients",))),
     "stress": _row(
         **_STATE_T,
+        thermoelastic=Cell(SUPPORTED, (T + "test_thermomechanical.py::test_tm2_clamped_plate_stress",),
+                           "von Mises without the thermal strain; uniform temperature rise"),
+        thermomechanical=Cell(SUPPORTED, (T + "test_thermomechanical.py::test_tm5_design_gradients",
+                                          T + "test_thermomechanical.py::test_tm4_stress_response_equals_the_"
+                                              "element_stress"), "the thermal strain is removed"),
         elasticity=Cell(SUPPORTED, (T + "test_stress.py::test_gradient_aggregated_stress",
                                     T + "test_independent_stress.py::test_s2_von_mises_index")),
         modal=_NO_STATE,
@@ -1104,7 +1124,10 @@ RESPONSE_MATRIX: dict[str, dict[str, Cell]] = {
                if p == "heat_conduction" else
                Cell(SUPPORTED, (T + "test_flow.py::test_nf14_design_gradients_through_flow_and_heat",))
                if p == "conjugate_heat" else
-               Cell(UNSUPPORTED, reason="needs physics heat_conduction or conjugate_heat", enforced="component"))
+               Cell(SUPPORTED, (T + "test_thermomechanical.py::test_tm5_design_gradients",))
+               if p == "thermomechanical" else
+               Cell(UNSUPPORTED, reason="needs physics heat_conduction, conjugate_heat or thermomechanical",
+                    enforced="component"))
            for p in PHYS}
        for r, ev in (
            ("thermal_compliance", T + "test_steady_heat.py::test_sh7_objective_and_sensitivity_of_the_99_line_heat_"

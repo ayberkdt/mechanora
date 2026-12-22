@@ -1,7 +1,7 @@
 """Responses of a steady temperature field (physics ``heat_conduction``, :mod:`toporlogy.fem.steady_heat`, and
-``conjugate_heat``, :mod:`toporlogy.fem.flow`).
+``conjugate_heat``, :mod:`toporlogy.fem.flow`, and ``thermomechanical``, :mod:`toporlogy.fem.thermomechanical`).
 
-The temperatures are the whole state of ``heat_conduction`` and the last block of the state of ``conjugate_heat``; the
+The temperatures are the whole state of ``heat_conduction`` and the last block of the state of the other two; the
 loads ``ctx.F`` hold the nodal heat input Q in the same rows. With T_ref the level the heat flows to (the coldest sink
 or ambient unless given):
 
@@ -34,8 +34,9 @@ __all__ = ["ThermalCompliance", "MeanTemperature", "TemperatureRatio", "nodal_de
 
 def _temperature(ctx: EvalContext, who: str) -> torch.Tensor:
     """The nodal temperatures (nn, n_cases) of the context, refused for a physics without a temperature state."""
-    if getattr(ctx.physics, "name", "") not in ("heat_conduction", "conjugate_heat"):
-        raise ValueError(f"{who} needs physics heat_conduction or conjugate_heat (a nodal temperature state)")
+    if getattr(ctx.physics, "name", "") not in ("heat_conduction", "conjugate_heat", "thermomechanical"):
+        raise ValueError(f"{who} needs physics heat_conduction, conjugate_heat or thermomechanical (a nodal "
+                         "temperature state)")
     if ctx.U is None:
         raise ValueError(f"{who} needs the temperature state")
     return ctx.U[getattr(ctx.physics, "temperature_offset", 0):]

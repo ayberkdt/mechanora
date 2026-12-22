@@ -1,0 +1,34 @@
+# Liquid-cooled plate, SI units: water enters on the left, leaves on the right and has to take 60 W from a 40 mm x 24 mm
+# aluminium-like plate, 2 mm deep, heated uniformly. Where to leave metal so that the plate stays coolest, with a
+# bounded pressure drop. Plane flow (the walls above and below the channels are not modelled), laminar, forced
+# convection; k_solid is the conductivity of 6061-T6 at 293 K, water values are round numbers.
+# physics conjugate_heat: docs/foundations/prereg/TMD_T3_flow.md. x = 1 is solid.
+name: cold_plate2d
+units: {length: m, force: N}
+domain: {type: box, shape: [60, 36], h: "0.6666666666666666 mm", thickness: "2 mm"}
+physics:
+  type: conjugate_heat
+  viscosity: "1.0e-3 Pa*s"
+  density: "1000 kg/m^3"
+  alpha_max: "2.0e6 Pa*s/m^2"
+  k_fluid: "0.6 W/(m*K)"
+  k_solid: "@al_6061_t6.k(293 K)"
+  q_conductivity: 5.0
+  heat_capacity: "4.18 MJ/(m^3*K)"
+  inlets:
+    - {where: {type: in_box, lo: [-1.0e-6, 0.00799], hi: [0, 0.01601]}, velocity: ["20 mm/s", "0 mm/s"]}
+  outlets:
+    - {where: {type: in_box, lo: [0.03999, 0.00799], hi: [0.04001, 0.01601]}}
+  inlet_temperature: "293 K"
+  source_density: "31.25 MW/m^3"                            # 60 W in 40 x 24 x 2 mm^3
+chain:
+  - {type: density_filter, rmin: 1.5}
+interpolation: {type: ramp, q: 20.0, emin_ratio: 1.0e-5}
+objective: thermal_compliance
+constraints:
+  - {response: fluid_volume, upper: 0.5}
+  - {response: {type: pressure_drop, inlet: {type: in_box, lo: [-1.0e-6, 0.00799], hi: [0, 0.01601]},
+                outlet: {type: in_box, lo: [0.03999, 0.00799], hi: [0.04001, 0.01601]}}, upper: 0.6}
+optimizer: {type: mma, move: 0.1}
+run: {max_iter: 80, tol: 0.01}
+post: [{type: vtu}]

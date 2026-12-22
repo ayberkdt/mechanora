@@ -74,7 +74,8 @@ class Compliance(Response):
         total = getattr(ctx.physics, "total_load", None)
         if total is not None:                  # design-dependent load (thermoelastic): c = F_tot(E)ᵀ U
             act = torch.as_tensor(ctx.domain.active_elements, dtype=torch.long, device=ctx.E.device)
-            F = total(ctx.E.reshape(-1)[act], ctx.F)
+            Ea = ctx.E.reshape(-1)[act]
+            F = total(Ea, ctx.F, ctx.U) if getattr(ctx.physics, "load_needs_state", False) else total(Ea, ctx.F)
         else:
             F = torch.as_tensor(ctx.F, dtype=ctx.U.dtype, device=ctx.U.device)
         return (F * ctx.U).sum(dim=0)

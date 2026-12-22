@@ -103,12 +103,75 @@ def heat_sinks(ctx: BuildContext, who: str) -> np.ndarray:
 
 
 def _needs_heat(ctx: BuildContext, who: str) -> None:
-    if getattr(ctx.physics, "name", "") not in ("heat_conduction", "conjugate_heat"):
-        raise ValueError(f"{who} needs physics heat_conduction or conjugate_heat")
+    if getattr(ctx.physics, "name", "") not in ("heat_conduction", "conjugate_heat", "thermomechanical"):
+        raise ValueError(f"{who} needs physics heat_conduction, conjugate_heat or thermomechanical")
+
+
+def _heat_problem(ctx: BuildContext, who: str, sinks: list[tuple[np.ndarray, float]], conductivity: float,
+                  source_density: float, power: float, source: np.ndarray | None, surfaces: Any, interface: Any,
+                  sides: Any, stefan_boltzmann: float | None, rtol: float, max_iter: int) -> Any:
+    """The :class:`~toporlogy.fem.steady_heat.SteadyHeatPhysics` of the config values."""
+    from toporlogy.fem.steady_heat import SteadyHeat, SteadyHeatPhysics
+    from toporlogy.fem.transient_heat import nodal_source
+    d = ctx.domain
+    q = nodal_source(d, source_density) if source_density else np.zeros(d.nn)
+    if power:
+        if source is None:
+            raise ValueError(f"{who}: power needs source (a selector)")
+        np.add.at(q, source, float(power) / source.size)
+    elif source is not None:
+        raise ValueError(f"{who}: source needs power (the total heat input)")
+    faces = cooled_surfaces(ctx, surfaces, interface, sides)
+    radiates = any(f.film.emissivity > 0 for f in faces)
+    sigma = stefan_boltzmann_of(ctx, stefan_boltzmann) if radiates else 1.0
+    model = SteadyHeat(d, sinks, faces, stefan_boltzmann=sigma, rtol=rtol, max_iter=max_iter)
+    return SteadyHeatPhysics(model, q, conductivity=conductivity, E0=float(ctx.material["E0"]))
+
+
+_HEAT_BLOCK = {"conductivity": Param("conductivity", 1.0, float, unit="power/length/temperature"),
+               "source_density": Param("source_density", 0.0, float, unit="power/length^3"),
+               "power": Param("power", 0.0, float, unit="power"), "source": Param("source"),
+               "sinks": Param("sinks", None),
+               "surfaces": Param("surfaces", None), "interface": Param("interface", None),
+               "sides": Param("sides", None), "stefan_boltzmann": Param("stefan_boltzmann", None, float, nullable=True)}
+
+
+def _where(ctx: BuildContext, spec: Any, path: str) -> np.ndarray:
+    """Nodes of a selector given inside a nested block."""
+    errors: list[tuple[str, str]] = []
+    where = REGISTRY.resolve("selector", spec, path, errors)
+    if errors or where is None:
+        raise ConfigError(errors or "a selector is required", path)
+    sel = REGISTRY.build("selector", where, ctx, path)
+    return np.asarray(checked_selector(ctx, sel, path).select(ctx.domain), np.int64)
+
+
+def _heat_block(ctx: BuildContext, spec: Any) -> Any:
+    """The heat problem of physics thermomechanical from its ``heat`` mapping."""
+    path = join(ctx.path, "heat")
+    if not isinstance(spec, dict):
+        raise ConfigError(f"expected a mapping with {', '.join(_HEAT_BLOCK)}", path)
+    unknown = set(spec) - set(_HEAT_BLOCK)
+    if unknown:
+        raise ConfigError(f"unknown key(s) {sorted(unknown)}; expected {', '.join(_HEAT_BLOCK)}", path)
+    system = None if ctx.config.get("units") is None else units.UnitSystem.from_config(ctx.config["units"])
+    with units.use(system):
+        v: dict[str, Any] = {k: p.coerce(spec[k], join(path, k)) if k in spec and p.type is float else
+                             spec.get(k, None if p.required else p.default) for k, p in _HEAT_BLOCK.items()}
+        sinks = []
+        for i, s in enumerate(v["sinks"] or []):
+            sp = join(join(path, "sinks"), i)
+            if not isinstance(s, dict) or set(s) != {"where", "value"}:
+                raise ConfigError("expected {where: selector, value: temperature}", sp)
+            value = Param("value", type=float, unit="temperature").coerce(s["value"], join(sp, "value"))
+            sinks.append((_where(ctx, s["where"], join(sp, "where")), float(value)))
+    source = None if v["source"] is None else _where(ctx, v["source"], join(path, "source"))
+    return _heat_problem(ctx, "thermomechanical.heat", sinks, v["conductivity"], v["source_density"], v["power"],
+                         source, v["surfaces"], v["interface"], v["sides"], v["stefan_boltzmann"], 1e-11, 60)
 
 
 def register_thermal() -> None:
-    """Register the physics ``heat_conduction`` and its responses."""
+    """Register the physics ``heat_conduction``, ``thermomechanical`` and the temperature responses."""
 
     def heat_conduction(ctx: BuildContext, conductivity: float = 1.0, source_density: float = 0.0,
                         power: float = 0.0, source: Any = None, sink_temperature: float = 0.0,
@@ -125,8 +188,6 @@ def register_thermal() -> None:
         sides of a 2-D plate of the domain's thickness. Radiation needs absolute temperatures and
         stefan_boltzmann in the model's units (null: SI, or converted by the units section). Responses
         thermal_compliance, mean_temperature, peak_temperature. Q4 / H8."""
-        from toporlogy.fem.steady_heat import SteadyHeat, SteadyHeatPhysics
-        from toporlogy.fem.transient_heat import nodal_source
         d = ctx.domain
         want = "Q4" if d.dim == 2 else "H8"
         if element is not None and element != want:
@@ -134,25 +195,51 @@ def register_thermal() -> None:
         if ctx.config.get("load_cases"):
             raise ValueError("heat_conduction takes no load_cases: the heat input is physics.source_density and / or "
                              "physics.power at physics.source")
-        q = nodal_source(d, source_density) if source_density else np.zeros(d.nn)
-        if power:
-            if source is None:
-                raise ValueError("heat_conduction: power needs source (a selector)")
-            at = _selected(ctx, source, "source")
-            np.add.at(q, at, float(power) / at.size)
-        elif source is not None:
-            raise ValueError("heat_conduction: source needs power (the total heat input)")
-        faces = cooled_surfaces(ctx, surfaces, interface, sides)
         sinks = heat_sinks(ctx, "heat_conduction")
-        radiates = any(f.film.emissivity > 0 for f in faces)
-        model = SteadyHeat(d, [(sinks, float(sink_temperature))] if sinks.size else [], faces,
-                           stefan_boltzmann=stefan_boltzmann_of(ctx, stefan_boltzmann) if radiates else 1.0,
-                           rtol=rtol, max_iter=max_iter)
-        return SteadyHeatPhysics(model, q, conductivity=conductivity, E0=float(ctx.material["E0"]))
+        return _heat_problem(ctx, "heat_conduction", [(sinks, float(sink_temperature))] if sinks.size else [],
+                             conductivity, source_density, power, None if source is None else
+                             _selected(ctx, source, "source"), surfaces, interface, sides, stefan_boltzmann, rtol,
+                             max_iter)
 
     register("physics", "heat_conduction", heat_conduction, nested={"source": "selector"},
              units={"sink_temperature": "temperature", "conductivity": "power/length/temperature",
                     "source_density": "power/length^3", "power": "power"})
+
+    def thermomechanical(ctx: BuildContext, alpha: Any = None, heat: Any = None, T_ref: float = 0.0,
+                         element: str | None = None) -> Any:
+        """Elasticity with the thermal load of a temperature field that the design changes (fem.thermomechanical,
+        docs/foundations/prereg/TMD_T4_thermomechanical.md): first the steady heat problem of heat: {conductivity,
+        source_density, power, source, sinks: [{where, value}], surfaces, interface, sides, stefan_boltzmann} (keys as
+        in physics heat_conduction; the supports hold the part mechanically, so sinks are listed here), then K(E) u =
+        F + F_th(E, T - T_ref). alpha: thermal expansion (number or symmetric tensor); T_ref: stress-free temperature.
+        Load cases are mechanical (they may be zero). Responses: compliance (F_tot.U), displacement, stress (with the
+        thermal strain removed), and the temperature responses. Q4 / H8, one support set."""
+        from toporlogy.configuration.helpers import material_model
+        from toporlogy.fem.thermoelastic import ThermoElastic
+        from toporlogy.fem.thermomechanical import ThermoMechanicalPhysics
+        bcs, d = ctx.bc, ctx.domain
+        if alpha is None or heat is None:
+            raise ValueError("thermomechanical needs alpha (thermal expansion coefficient) and heat (the heat problem)")
+        if len({id(bcs.constraints(i)) for i in range(len(bcs.cases))}) > 1:
+            raise ValueError("thermomechanical needs one support set (no per-case supports)")
+        cs = bcs.constraints(0)
+        if cs.needs_extension:
+            raise ValueError("thermomechanical supports zero displacements along x / y / z only (no oblique rollers, "
+                             "pinned bores or springs)")
+        mm = material_model(ctx)
+        D = None if mm.elasticity is None else np.asarray(mm.elasticity, float)
+        if D is not None and D.ndim != 2:
+            raise ValueError("thermomechanical needs one material D (no per-element material field)")
+        plane = str(ctx.material.get("plane", "stress")) if d.dim == 2 else "stress"
+        if d.dim == 2 and plane == "strain" and mm.orthotropic:
+            raise ValueError("thermomechanical in plane strain is isotropic only (the thermal stress uses the 3-D "
+                             "isotropic C)")
+        te = ThermoElastic(d, cs.fixed, alpha, nu=float(ctx.material["nu"]), T_ref=float(T_ref), element=element,
+                           plane=plane, D=D)
+        return ThermoMechanicalPhysics(te, _heat_block(ctx, heat))
+
+    register("physics", "thermomechanical", thermomechanical, types={"alpha": None},
+             units={"alpha": "temperature^-1", "T_ref": "temperature"})
 
     def thermal_compliance(ctx: BuildContext, reference: float | None = None) -> Any:
         """Heat input times temperature rise, sum Q_i (T_i - T_ref) (physics heat_conduction); reference: T_ref,

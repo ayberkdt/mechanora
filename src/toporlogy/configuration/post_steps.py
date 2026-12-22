@@ -336,9 +336,9 @@ def register_post_steps() -> None:
     def vtu_step(ctx: BuildContext, name: str = "result") -> Any:
         """Fields of the design on the active grid as VTK XML UnstructuredGrid ``<name>.vtu`` (core.vtu): cell data
         xphys, interpolated modulus E and the solid von Mises centroid stress per load case (elasticity with an
-        ``E0``; skipped otherwise), point data the displacement per load case (z = 0 added in 2-D), or the temperature
-        for physics heat_conduction. The repaired design of a connectivity gate has no state solve: its file holds
-        xphys and E only."""
+        ``E0``; skipped otherwise), point data the displacement per load case (z = 0 added in 2-D), or the fields of a
+        physics with another state (temperature; velocity, pressure). The repaired design of a connectivity gate has no
+        state solve: its file holds xphys and E only."""
         import torch
 
         from toporlogy.core.vtu import write_vtu
@@ -356,10 +356,9 @@ def register_post_steps() -> None:
                 notes.append(f"E not written: {type(e).__name__}: {e}")
             U = res.U if label == "optimized" else None
             n_state = int(getattr(study.physics, "state_dofs", d.ndof))
-            if U is not None and getattr(study.physics, "name", "") == "heat_conduction":
-                T = np.asarray(U, float).reshape(d.nn, -1)
-                for c in range(T.shape[1]):
-                    point[f"temperature_{c}"] = T[:, c]
+            fields = getattr(study.physics, "point_fields", None)
+            if U is not None and callable(fields):
+                point.update(fields(np.asarray(U, float)))
             elif U is not None and n_state != d.ndof:
                 notes.append(f"state not written: {n_state} state unknowns are no displacement field")
             elif U is not None:

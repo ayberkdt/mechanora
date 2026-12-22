@@ -348,6 +348,9 @@ def build(resolved: dict[str, Any]) -> Setup:
     own = getattr(ctx.physics, "state_loads", None)
     if own is not None:                                 # the physics brings its load (plate: 3 DOFs per node)
         F = np.asarray(own, float)
+    extend = getattr(ctx.physics, "extend_loads", None)
+    if extend is not None:                              # more unknowns than displacements (thermomechanical)
+        F = np.asarray(extend(F), float)
     for i, lk in enumerate(r["chain"]):
         ctx.links.append(B("link", lk, ctx, join("chain", i)))
     ctx.chain = Chain(ctx.links)

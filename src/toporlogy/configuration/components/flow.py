@@ -60,7 +60,8 @@ def _flow(ctx: BuildContext, who: str, viscosity: float, density: float, inlets:
     ins = _entries(ctx, inlets or [], "inlets", {"velocity": Param("velocity", type=list, unit=_SPEED),
                                                  "profile": Param("profile", "parabolic", str)})
     outs = _entries(ctx, outlets or [], "outlets", {"pressure": Param("pressure", 0.0, float, unit="force/length^2"),
-                                                    "tangential": Param("tangential", "fixed", str)})
+                                                    "tangential": Param("tangential", "fixed", str),
+                                                    "strong": Param("strong", False, bool)})
     sym = _entries(ctx, symmetry or [], "symmetry", {})
     if not ins and len(outs) < 2:
         raise ValueError(f"{who} needs inlets (a velocity), or at least two outlets with different pressures")
@@ -91,7 +92,7 @@ def _flow(ctx: BuildContext, who: str, viscosity: float, density: float, inlets:
         if e["tangential"] == "fixed":
             comps = tuple(a for a in range(dim) if a != normal_axis(e))
             vel.append(VelocityCondition(e["nodes"], comps, np.zeros((len(e["nodes"]), len(comps)))))
-        pre.append(PressureCondition(e["nodes"], e["pressure"]))
+        pre.append(PressureCondition(e["nodes"], e["pressure"], e["strong"]))
     for e in ins:
         v = np.asarray(e["velocity"], float)
         if v.shape != (dim,):
@@ -125,9 +126,10 @@ def register_flow() -> None:
         Navier-Stokes, density 0 = Stokes flow. A full element (x = 1) is solid: resistance alpha_max x E / E0, with
         interpolation ramp as the usual choice (emin_ratio = alpha_min / alpha_max). inlets: list of {where: selector,
         velocity: [u, v(, w)] (peak value), profile: parabolic | uniform}; outlets: {where, pressure: 0, tangential:
-        fixed | free}; symmetry: {where} (no normal velocity); every other boundary face is a no-slip wall. No
-        supports, no load_cases. Responses flow_dissipation, pressure_drop, fluid_volume. Q4 / H8, equal-order
-        velocity and pressure with SUPG / PSPG, laminar and steady only."""
+        fixed | free, strong: false} (strong fixes the nodal pressures and loses some mass on a coarse mesh);
+        symmetry: {where} (no normal velocity); every other boundary face is a no-slip wall. No supports, no
+        load_cases. Responses flow_dissipation, pressure_drop, fluid_volume. Q4 / H8, equal-order velocity and
+        pressure with SUPG / PSPG, laminar and steady only."""
         from toporlogy.fem.flow import FlowPhysics
         _element(ctx, "flow", element)
         f = _flow(ctx, "flow", viscosity, density, inlets, outlets, symmetry, rtol, max_iter)

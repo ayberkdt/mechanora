@@ -613,6 +613,10 @@ class SteadyHeatPhysics:
             refs += ([f.film.T_inf] if f.film.h > 0 else []) + ([f.film.T_env] if f.film.emissivity > 0 else [])
         return min(refs)
 
+    def point_fields(self, U: np.ndarray) -> dict[str, np.ndarray]:
+        """Nodal fields of a state for output files: ``temperature_<case>``."""
+        return {f"temperature_{c}": t for c, t in enumerate(np.asarray(U, float).reshape(self.domain.nn, -1).T)}
+
     def describe(self) -> list[str]:
         """One line per heat load case, sink set and cooled surface (``toporlogy validate``)."""
         m = self.model

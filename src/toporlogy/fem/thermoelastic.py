@@ -167,6 +167,11 @@ class ThermoElasticPhysics:
         """Unknowns of the state that no support fixes."""
         return self.te.mech.free
 
+    def solid_stress_offset(self, U: torch.Tensor, E0: float, elements: np.ndarray) -> torch.Tensor:
+        """Thermal part of the solid stress (n_elements, k, 1), E₀ β (T_e − T_ref), for the stress responses."""
+        from toporlogy.fem.thermomechanical import solid_thermal_stress
+        return solid_thermal_stress(self.te, torch.as_tensor(self.T), E0, elements)[:, :, None]
+
     def total_load(self, E: torch.Tensor, F: Any) -> torch.Tensor:
         F2 = torch.as_tensor(np.asarray(F, float), dtype=E.dtype)
         F2 = F2[:, None] if F2.ndim == 1 else F2

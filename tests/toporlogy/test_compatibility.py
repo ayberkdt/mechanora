@@ -79,6 +79,9 @@ def physics_for(p: str) -> tuple[dict[str, Any], dict[str, Any]]:
         return B2, {"type": p, "dt": 1.0, "n_steps": 3}
     if p == "thermoelastic":
         return B2, {"type": p, "alpha": 1e-2}
+    if p == "thermomechanical":
+        return B2, {"type": p, "alpha": 1e-2, "heat": {"source_density": 1.0, "sinks": [
+            {"where": {"type": "plane", "axis": "x", "at": "min"}, "value": 0.0}]}}
     if p == "plate":
         return HEAT_BASE, {"type": p, "thickness": 0.1, "pressure": 1.0}         # own load, no load cases
     return (B3 if p == "elasticity_gmg" else B2), {"type": p}
@@ -142,7 +145,7 @@ def cell_pattern(response: str, physics: str) -> str:
     if response == "dynamic_compliance":
         return r"needs physics dynamics_newmark"
     if response in HEAT_RESPONSES:
-        return r"needs physics heat_conduction or conjugate_heat"
+        return r"needs physics heat_conduction, conjugate_heat or thermomechanical"
     if response in FLOW_RESPONSES:
         return r"needs physics flow or conjugate_heat"
     if physics in TRANSIENT or physics in OTHER_STATE:

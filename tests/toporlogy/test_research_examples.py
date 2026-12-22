@@ -17,11 +17,11 @@ EXAMPLES = sorted((Path(__file__).resolve().parents[2] / "examples" / "research"
 
 
 def test_examples_are_found() -> None:
-    assert [p.stem for p in EXAMPLES] == ["buckling_column2d", "fiber_angle_cantilever2d",
-                                          "fiber_angle_cantilever3d", "fiber_matrix_angle_cantilever2d", "heat_sink2d",
-                                          "inverter2d", "mbb_simpl2d", "mesh_cantilever2d", "radiator_fin2d",
-                                          "shell_cylinder", "stress_al_lbracket2d",
-                                          "stress_lbracket2d", "units_cantilever2d"]
+    assert [p.stem for p in EXAMPLES] == ["buckling_column2d", "cold_plate2d", "double_pipe2d",
+                                          "fiber_angle_cantilever2d", "fiber_angle_cantilever3d",
+                                          "fiber_matrix_angle_cantilever2d", "heat_sink2d", "inverter2d",
+                                          "mbb_simpl2d", "mesh_cantilever2d", "radiator_fin2d", "shell_cylinder",
+                                          "stress_al_lbracket2d", "stress_lbracket2d", "units_cantilever2d"]
 
 
 @pytest.mark.parametrize("path", EXAMPLES, ids=lambda p: p.stem)

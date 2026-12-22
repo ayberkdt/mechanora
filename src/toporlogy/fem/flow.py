@@ -19,7 +19,8 @@ on T, no buoyancy).
 State vector: velocities (dim per node, node-interleaved), then nodal pressures, then nodal temperatures. The solvers
 are sparse LU with a nested-dissection order and an explicit residual check; Newton is :mod:`toporlogy.solvers.newton`
 with backtracking, and a density (Reynolds number) continuation when it fails. Both solves have exact discrete
-adjoints. Not modelled: turbulence, unsteady flow, slip, compressibility, temperature-dependent viscosity.
+adjoints. Outlets act through the normal traction, so mass is conserved to rounding (:class:`PressureCondition`).
+Not modelled: turbulence, unsteady flow, slip, compressibility, temperature-dependent viscosity.
 Pre-registered checks: ``docs/foundations/prereg/TMD_T3_flow.md``.
 """
 from __future__ import annotations
@@ -58,8 +59,14 @@ class VelocityCondition:
 
 @dataclass(frozen=True)
 class PressureCondition:
+    """Pressure ``value`` at the outlet ``nodes``. Default: as the normal traction −p n on the outlet's faces, so the
+    continuity equation holds at every node and the flow leaves what it takes in, to rounding. ``strong``: the nodal
+    pressures are fixed (as in Alexandersen's code); their continuity equations are then dropped and a coarse mesh
+    loses some of the flow (2 to 5 % on 20 elements, test NF9)."""
+
     nodes: np.ndarray
     value: float = 0.0
+    strong: bool = False
 
 
 def boundary_nodes(domain: Domain) -> np.ndarray:
@@ -226,16 +233,23 @@ class Flow:
                 raise ValueError("a velocity condition needs nodes of the flow region")
             for j, comp in enumerate(v.components):
                 fixed[dim * nodes + comp], value[dim * nodes + comp] = True, val[:, j]
-        self.has_pressure = False
+        self.load = np.zeros(self.ndof)
+        strong = False
         for pc in pressure:
             nodes = np.asarray(pc.nodes, np.int64)
             if nodes.size == 0 or not g.used[nodes].all():
                 raise ValueError("a pressure condition needs nodes of the flow region")
-            fixed[dim * nn + nodes], value[dim * nn + nodes] = True, float(pc.value)
-            self.has_pressure = True
+            if pc.strong:
+                fixed[dim * nn + nodes], value[dim * nn + nodes] = True, float(pc.value)
+                strong = True
+            else:
+                faces, area = self._faces(nodes)
+                share = -float(pc.value) * area / faces.shape[1] * self._normals(faces)
+                for a in range(dim):
+                    np.add.at(self.load, dim * faces + a, share[:, a, None])
         self.gauge: int | None = None
         rim = boundary_nodes(domain)
-        if not self.has_pressure and fixed[(dim * rim[:, None] + np.arange(dim)).ravel()].all():
+        if not strong and fixed[(dim * rim[:, None] + np.arange(dim)).ravel()].all():
             self.gauge = int(np.flatnonzero(g.used)[0])
             fixed[dim * nn + self.gauge] = True
             net = float(self._divergence(value[: dim * nn]))
@@ -361,7 +375,7 @@ class Flow:
                 R, K = flow.element_arrays(alpha, self.full(x), rho)
                 assert K is not None
                 A = g.matrix(K)
-                return Linearization(g.vector(R)[g.perm], A, float(abs(A).sum(axis=0).max()))
+                return Linearization((g.vector(R) - flow.load)[g.perm], A, float(abs(A).sum(axis=0).max()))
 
             def solve(self, lin: Linearization, rhs: np.ndarray) -> np.ndarray:
                 return _LU(lin.matrix).solve(rhs)
@@ -375,7 +389,7 @@ class Flow:
             raise ValueError(f"alpha must have {len(self.grid.elements)} finite values >= 0")
         g = self.grid
         R0, _ = self.element_arrays(alpha, self.value, 0.0, tangent=False)
-        scale = max(float(np.linalg.norm(g.vector(R0)[g.perm])), self.scale_floor)
+        scale = max(float(np.linalg.norm((g.vector(R0) - self.load)[g.perm])), self.scale_floor)
         if scale == self.scale_floor:                                      # no flow is driven
             return self.value.copy()
         self.newton_steps = []
@@ -432,11 +446,15 @@ class Flow:
 
     def boundary_flux(self, U: np.ndarray, nodes: np.ndarray) -> float:
         """∫ u·n over the boundary faces whose nodes all belong to ``nodes`` (outward positive)."""
-        d = self.domain
+        faces, area = self._faces(np.asarray(nodes, np.int64))
+        v = self.velocities(U)[faces].mean(axis=1)                         # (faces, dim): bilinear, exact
+        return float((v * self._normals(faces)).sum() * area)
+
+    def _faces(self, nodes: np.ndarray) -> tuple[np.ndarray, float]:
+        """(faces × nodes, area) of the boundary faces whose nodes all belong to ``nodes``."""
         from toporlogy.fem.steady_heat import Film, exposed_faces
-        f = exposed_faces(d, Film(1.0, 0.0, 0.0, 0.0), np.asarray(nodes, np.int64), "fixed", name="flux")
-        v = self.velocities(U)[f.nodes].mean(axis=1)                       # (faces, dim): bilinear, exact
-        return float((v * self._normals(f.nodes)).sum(axis=1) @ f.area)
+        f = exposed_faces(self.domain, Film(1.0, 0.0, 0.0, 0.0), nodes, "fixed", name="boundary")
+        return f.nodes, float(f.area)
 
     def _normals(self, faces: np.ndarray) -> np.ndarray:
         """Outward unit normals of boundary faces given by their nodes."""
@@ -653,6 +671,18 @@ class FlowPhysics:
 
     def solve(self, E_active: torch.Tensor, F: Any) -> torch.Tensor:
         return self._flow_state(E_active)[:, None]
+
+    def point_fields(self, U: np.ndarray) -> dict[str, np.ndarray]:
+        """Nodal fields of a state for output files: ``velocity`` (three components), ``pressure``, and
+        ``temperature`` with conjugate heat."""
+        f = self.flow
+        u = np.asarray(U, float).reshape(-1)
+        v = np.zeros((f.nn, 3))
+        v[:, : f.dim] = f.velocities(u)
+        out = {"velocity": v, "pressure": f.pressures(u).copy()}
+        if u.size > f.ndof:
+            out["temperature"] = u[f.ndof:].copy()
+        return out
 
     def describe(self) -> list[str]:
         """Lines for ``toporlogy validate``."""

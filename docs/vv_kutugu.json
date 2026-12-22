@@ -1416,6 +1416,36 @@
    "resolution": "post hoc test_md1b_post_hoc_rounding_bound (önsel yuvarlama sınırı); fit hatası yüzde 0,5-5 olduğundan kod değişmedi",
    "record": "docs/foundations/prereg/TMD_T2_material_data.md",
    "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_flow.py::test_nf1_poiseuille[0.0]",
+   "kind": "pre-registered check failed",
+   "model_backend": "fem.flow Q1-Q1 SUPG/PSPG (CPU)",
+   "reason": "en ince ağda hız hatası 2,8e-3 (eşik 2e-3); rho = 100'de mertebeler 1,71 ve 1,81 (alt sınır 1,8). Hata PSPG kararlılaştırmasından: güçlü kalıntıda viskoz terim yok",
+   "risk": "low",
+   "resolution": "post hoc test_nf1b_post_hoc_poiseuille_rates_to_64_elements (64 elemana kadar)",
+   "record": "docs/foundations/prereg/TMD_T3_flow.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_flow.py::test_nf1_poiseuille[100.0]",
+   "kind": "pre-registered check failed",
+   "model_backend": "fem.flow Q1-Q1 SUPG/PSPG (CPU)",
+   "reason": "en ince ağda hız hatası 2,8e-3 (eşik 2e-3); rho = 100'de mertebeler 1,71 ve 1,81 (alt sınır 1,8). Hata PSPG kararlılaştırmasından: güçlü kalıntıda viskoz terim yok",
+   "risk": "low",
+   "resolution": "post hoc test_nf1b_post_hoc_poiseuille_rates_to_64_elements (64 elemana kadar)",
+   "record": "docs/foundations/prereg/TMD_T3_flow.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_flow.py::test_nf9_mass_balance",
+   "kind": "pre-registered check failed",
+   "model_backend": "fem.flow Q1-Q1, düğüm basıncı sabitlenmiş çıkış (CPU)",
+   "reason": "çıkış yüzlerinden 0,0960 çıkıyor, giriş 0,1250: ölçüt çıkışın iki komşu yüzünü saymıyor ve sabit düğüm basınçları o düğümlerin süreklilik denklemini düşürüyor (girişin yüzde 5i)",
+   "risk": "low",
+   "resolution": "varsayılan çıkış artık normal gerilme; post hoc test_nf9b_post_hoc_mass_balance_with_traction_outlets (1e-9)",
+   "record": "docs/foundations/prereg/TMD_T3_flow.md",
+   "slow": false
   }
  ],
  "skips": [
