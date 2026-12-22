@@ -1,0 +1,192 @@
+python -m pytest tests/toporlogy/test_bolted_joint.py -q -s -p no:randomly -p no:cacheprovider @ 22ee9fa
+
+BJ1 M3 +0.02%, M4 -0.01%, M5 -0.12%, M6 +0.12%, M8 +0.02%, M10 -0.02%, M12 -0.04%, M16 -0.21%, M20 -0.08%, M24 -0.14%
+.
+BJ2 stack -4.0e-12; cone against the finite-element fit -1.0%; load factor 0.338
+.
+BJ3 n = 1.0: φ 0.315, separation at 13132, largest difference 2.2e-16
+.
+BJ3 n = 0.5: φ 0.315, separation at 10680, largest difference 0.0e+00
+.
+BJ4 warm by 60 K: preload +2258.0 N
+.
+BJ5 ultimate +5.25, yield +4.73, separation +0.45, slip -0.58, combined +0.90
+F..
+BJ7 tension 1.1e-15, shear 3.0e-15
+.FF
+=================================== FAILURES ===================================
+___________________________ test_bj5_margins_by_hand ___________________________
+
+    def test_bj5_margins_by_hand() -> None:
+        j, f = joint(), Factors(1.4, 1.25, 1.2, 1.1)
+        A, phi = Thread.metric("M8").stress_area, j.load_factor
+        pre = Preload(8000.0, 18000.0, 10000.0)
+        m = bolt_margins(j, pre, 4000.0, 1500.0, f)
+        sep = 18000 / (1 - phi)
+        pu, py = (1100 * A - 18000) / phi, (900 * A - 18000) / phi
+        assert m["separates_before_rupture"] is (sep < pu)
+        assert math.isclose(m["ultimate"], (1100 * A if sep < pu else pu) / (1.15 * 1.4 * 4000) - 1, rel_tol=1e-12)
+        assert math.isclose(m["yield"], (900 * A if sep < py else py) / (1.15 * 1.25 * 4000) - 1, rel_tol=1e-12)
+        assert math.isclose(m["separation"], 8000 / (1.15 * 1.2 * 4000) - 1, rel_tol=1e-12)
+        s = bolt_margins(j, pre, 4000.0, 1500.0, f, friction=0.1)
+        # reserve factor R of the slip margin: both loads times 1.15 · 1.1 · R just reach the friction limit
+        R = 1.15 * 1.1 * (1 + s["slip"])
+        assert math.isclose(0.1 * (10000 - R * 4000), R * 1500, rel_tol=1e-12) and "combined" not in s
+        print(f"\nBJ5 ultimate {m['ultimate']:+.2f}, yield {m['yield']:+.2f}, separation {m['separation']:+.2f}, slip "
+              f"{s['slip']:+.2f}, combined {m['combined']:+.2f}")
+>       assert bolt_margins(j, pre, 0.0, 0.0, f)["worst"] is None and bolt_margins(j, pre, -500.0, 0.0, f)["bolt_load"] == 18000
+E       assert (1.0 is None)
+
+tests/toporlogy/test_bolted_joint.py:114: AssertionError
+_____________________ test_bj8_check_of_a_finished_design ______________________
+
+self = <toporlogy.configuration.registry.Registry object at 0x7fb91fa17b60>
+kind = 'post'
+resolved = {'type': 'bolt_check', 'positions': [['0 mm', '8 mm'], ['0 mm', '32 mm']], 'axis': 'x', 'thread': 'M5', ...}
+ctx = BuildContext(config={'name': 'study', 'domain': {'type': 'box', 'shape': [20, 10], 'h': 4.0, 'origin': None, 'thicknes...traint(response=<toporlogy.optimization.responses.Volume object at 0x7fb91f67b4d0>, upper=0.6, scale=None, name=None)])
+path = 'post.0'
+
+    def build(self, kind: str, resolved: dict[str, Any], ctx: BuildContext, path: str) -> Any:
+        """Construct a resolved spec; constructor errors are reported as :class:`ConfigError` at ``path``."""
+        entry = self.get(kind, resolved["type"], join(path, "type"))
+        params: dict[str, Any] = {}
+        for pname, p in entry.params.items():
+            v = resolved.get(pname, p.default)
+            if p.nested and v is not None:
+                if p.nested.endswith("[]"):
+                    v = [self.build(p.nested[:-2], s, ctx, join(join(path, pname), i)) for i, s in enumerate(v)]
+                else:
+                    v = self.build(p.nested, v, ctx, join(path, pname))
+            params[pname] = v
+        old, ctx.path = ctx.path, path
+        try:
+>           return entry.construct(ctx, params)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+src/toporlogy/configuration/registry.py:463: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/toporlogy/configuration/registry.py:319: in construct
+    return fn(ctx, **kw) if self._wants_ctx else fn(**kw)
+           ^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+ctx = BuildContext(config={'name': 'study', 'domain': {'type': 'box', 'shape': [20, 10], 'h': 4.0, 'origin': None, 'thicknes...traint(response=<toporlogy.optimization.responses.Volume object at 0x7fb91f67b4d0>, upper=0.6, scale=None, name=None)])
+positions = [['0 mm', '8 mm'], ['0 mm', '32 mm']], axis = 'x', thread = 'M5'
+bolt_E = 200000.0, bolt_Ftu = 1100.0, bolt_Fty = 900.0, bolt_Fsu = 660.0
+grip_thickness = [8.0, 6.0], grip_E = [68258.09720236679, 68258.09720236679]
+bearing = 8.5, hole = 5.3, fs_ultimate = 1.4, fs_yield = 1.25
+fs_separation = 1.2, fs_slip = 1.0, fitting = 1.15, torque = 6000.0
+nut_factor = 0.2, preload = None, scatter = 0.35, relaxation = 0.05, count = 2
+load_plane = 1.0, friction = None, threads_in_shear = True, where = None
+volume = 'constraint', threshold = 0.5
+
+    def bolt_check(ctx: BuildContext, positions: list, axis: Any, thread: Any, bolt_E: float, bolt_Ftu: float,
+                   bolt_Fty: float, bolt_Fsu: float, grip_thickness: list, grip_E: list, bearing: float, hole: float,
+                   fs_ultimate: float, fs_yield: float, fs_separation: float, fs_slip: float = 1.0,
+                   fitting: float = 1.15, torque: float | None = None, nut_factor: float | None = None,
+                   preload: float | None = None, scatter: float = 0.35, relaxation: float = 0.05, count: int = 1,
+                   load_plane: float = 1.0, friction: float | None = None, threads_in_shear: bool = True,
+                   where: Any = None, volume: Any = "constraint", threshold: float = 0.5) -> Any:
+        """Do the bolts that hold the part survive? The support reaction of the finished 0/1 design (nodes of where,
+        null = every fixed node) is spread over the bolts at positions (count bolts per position, in 2-D through the
+        thickness) as a rigid pattern; axis points from the wall into the part. Preload from torque and nut_factor, or
+        preload (nominal), with the torque-tension scatter. Margins after NASA-STD-5020B for every load case: ultimate,
+        yield, separation, and slip (friction given) or shear and combined loading. grip_thickness, grip_E: the clamped
+        layers. passed: every margin >= 0. Writes bolt_check.json (core.bolted_joint)."""
+        import torch
+    
+        from toporlogy.core.bolted_joint import (
+            Bolt, BoltedJoint, Factors, Layer, Preload, Thread, bolt_margins, pattern_loads, torque_preload,
+        )
+        from toporlogy.fem.elastic import Elasticity
+        if type(ctx.physics) is not Elasticity:
+            raise ValueError("bolt_check needs physics elasticity")
+        t = Thread.metric(thread, _millimetre(ctx)) if isinstance(thread, str) else Thread(*(float(v) for v in thread))
+        if len(grip_thickness) != len(grip_E):
+            raise ValueError("grip_thickness and grip_E need one entry per clamped layer")
+        joint = BoltedJoint(Bolt(t, bolt_E, bolt_Ftu, bolt_Fty, bolt_Fsu),
+                            tuple(Layer(float(a), float(e)) for a, e in zip(grip_thickness, grip_E, strict=True)),
+                            float(bearing), float(hole))
+        if (preload is None) == (torque is None or nut_factor is None):
+            raise ValueError("give either preload, or torque and nut_factor")
+        nominal = float(preload) if preload is not None else torque_preload(float(torque or 0), t.diameter,
+                                                                            float(nut_factor or 0))
+        dim = ctx.domain.dim
+        X = np.zeros((len(positions), 3))
+>       X[:, :dim] = np.asarray([[float(v) for v in p] for p in positions], float)
+                                  ^^^^^^^^
+E       ValueError: could not convert string to float: '0 mm'
+
+src/toporlogy/configuration/components/mechanical.py:299: ValueError
+
+The above exception was the direct cause of the following exception:
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-39/test_bj8_check_of_a_finished_d0')
+
+    def test_bj8_check_of_a_finished_design(tmp_path: Any) -> None:
+>       st = build_setup(_cfg())
+             ^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_bolted_joint.py:170: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/toporlogy/configuration/build.py:426: in build_setup
+    return build(resolve(apply_overrides(raw, overrides)))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/configuration/build.py:398: in build
+    post = [(p["type"], B("post", p, ctx, join("post", i))) for i, p in enumerate(r["post"])]
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <toporlogy.configuration.registry.Registry object at 0x7fb91fa17b60>
+kind = 'post'
+resolved = {'type': 'bolt_check', 'positions': [['0 mm', '8 mm'], ['0 mm', '32 mm']], 'axis': 'x', 'thread': 'M5', ...}
+ctx = BuildContext(config={'name': 'study', 'domain': {'type': 'box', 'shape': [20, 10], 'h': 4.0, 'origin': None, 'thicknes...traint(response=<toporlogy.optimization.responses.Volume object at 0x7fb91f67b4d0>, upper=0.6, scale=None, name=None)])
+path = 'post.0'
+
+    def build(self, kind: str, resolved: dict[str, Any], ctx: BuildContext, path: str) -> Any:
+        """Construct a resolved spec; constructor errors are reported as :class:`ConfigError` at ``path``."""
+        entry = self.get(kind, resolved["type"], join(path, "type"))
+        params: dict[str, Any] = {}
+        for pname, p in entry.params.items():
+            v = resolved.get(pname, p.default)
+            if p.nested and v is not None:
+                if p.nested.endswith("[]"):
+                    v = [self.build(p.nested[:-2], s, ctx, join(join(path, pname), i)) for i, s in enumerate(v)]
+                else:
+                    v = self.build(p.nested, v, ctx, join(path, pname))
+            params[pname] = v
+        old, ctx.path = ctx.path, path
+        try:
+            return entry.construct(ctx, params)
+        except ConfigError:
+            raise
+        except (ValueError, TypeError, KeyError, RuntimeError) as e:
+>           raise ConfigError(f"{kind} {entry.name}: {e}", path) from e
+E           toporlogy.configuration.registry.ConfigError: post.0: post bolt_check: could not convert string to float: '0 mm'
+
+src/toporlogy/configuration/registry.py:467: ConfigError
+______________________________ test_bj9_refusals _______________________________
+
+    def test_bj9_refusals() -> None:
+        def error(**kw: Any) -> str:
+            with pytest.raises(ConfigError) as e:
+                build_setup(_cfg(**kw))
+            return str(e.value)
+        assert "one of M2" in error(step={"thread": "M7"})
+        assert "either preload" in error(step={"preload": "5 kN"})
+        assert "one entry per clamped layer" in error(step={"grip_E": ["70 GPa"]})
+>       assert "reaches the yield load" in error(step={"torque": "60 N*m"})
+E       assert 'reaches the yield load' in "post.0: post bolt_check: could not convert string to float: '0 mm'"
+E        +  where "post.0: post bolt_check: could not convert string to float: '0 mm'" = <function test_bj9_refusals.<locals>.error at 0x7fb91f6e7e20>(step={'torque': '60 N*m'})
+
+tests/toporlogy/test_bolted_joint.py:198: AssertionError
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+FAILED tests/toporlogy/test_bolted_joint.py::test_bj5_margins_by_hand - asser...
+FAILED tests/toporlogy/test_bolted_joint.py::test_bj8_check_of_a_finished_design
+FAILED tests/toporlogy/test_bolted_joint.py::test_bj9_refusals - assert 'reac...
+3 failed, 8 passed in 0.20s
+exit code 1

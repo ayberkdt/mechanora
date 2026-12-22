@@ -2138,7 +2138,8 @@
   "annotations": "<_Feature>",
   "checked_selector": "checked_selector(ctx,v,key)",
   "register": "<method>",
-  "register_mechanical": "register_mechanical()"
+  "register_mechanical": "register_mechanical()",
+  "support_reaction": "support_reaction(study,E,nodes,centre)"
  },
  "toporlogy.configuration.components.physics": {
   "BuildContext": {
@@ -2589,6 +2590,63 @@
  "toporlogy.core.bodies": {
   "label_bodies": "label_bodies(solid,connectivity)",
   "neighbourhood": "neighbourhood(dim,connectivity)"
+ },
+ "toporlogy.core.bolted_joint": {
+  "Bolt": {
+   "attrs": [
+    "alpha",
+    "shear_ultimate",
+    "tension_ultimate",
+    "tension_yield"
+   ],
+   "class": "Bolt"
+  },
+  "BoltedJoint": {
+   "attrs": [
+    "angle",
+    "bolt_stiffness",
+    "clamped_stiffness",
+    "grip",
+    "load_factor",
+    "outer",
+    "shank",
+    "thermal_preload"
+   ],
+   "class": "BoltedJoint"
+  },
+  "COARSE_PITCH": "<dict>",
+  "Factors": {
+   "attrs": [
+    "fitting",
+    "slip"
+   ],
+   "class": "Factors"
+  },
+  "Layer": {
+   "attrs": [
+    "alpha"
+   ],
+   "class": "Layer"
+  },
+  "Preload": {
+   "attrs": [
+    "from_nominal"
+   ],
+   "class": "Preload"
+  },
+  "Thread": {
+   "attrs": [
+    "body_area",
+    "metric",
+    "minor_area",
+    "stress_area"
+   ],
+   "class": "Thread"
+  },
+  "bolt_margins": "bolt_margins(joint,preload,tension,shear,factors,load_plane,friction,threads_in_shear,bending_stress)",
+  "frustum_stiffness": "frustum_stiffness(E,hole,start,length,angle)",
+  "pattern_loads": "pattern_loads(positions,axis,force,moment,point)",
+  "torque_preload": "torque_preload(torque,diameter,nut_factor)"
  },
  "toporlogy.core.cohesive": {
   "CohesiveLaw": {

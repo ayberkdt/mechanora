@@ -176,8 +176,12 @@ class Param:
         if t is list:
             items = list(value) if isinstance(value, list | tuple) else [value]
             if self.unit and _units.active() is not None:
-                items = [_with_unit(v, self.unit, path, bad) if isinstance(v, str)
-                         and (_units.is_quantity(v) or _units.is_material_value(v)) else v for v in items]
+                def one(v: Any) -> Any:                                 # also inside a list of points
+                    if isinstance(v, list | tuple):
+                        return [one(w) for w in v]
+                    return _with_unit(v, self.unit, path, bad) if isinstance(v, str) and (
+                        _units.is_quantity(v) or _units.is_material_value(v)) else v
+                items = [one(v) for v in items]
             return _plain(items)
         return value
 

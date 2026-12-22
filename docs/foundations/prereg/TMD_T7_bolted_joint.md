@@ -35,3 +35,25 @@ bolt test.
 
 Run: `python -m pytest tests/toporlogy/test_bolted_joint.py -q -s -p no:randomly -p no:cacheprovider`; log
 `docs/olcumler/tmd_t7_ilk_kosu.txt`.
+
+## Result (2026-12-22)
+
+**Run 1** (`docs/olcumler/tmd_t7_ilk_kosu.txt`, at `22ee9fa`): 8 passed, 3 failed. BJ5: a bolt without load reported a
+combined value of 1 (now none). BJ8, BJ9: values with units inside a list of points (`[["0 mm", "8 mm"], …]`) were not
+converted; the parameter reader now goes into nested lists (a limitation of the existing reader).
+
+**Run 2** (`tmd_t7_ikinci_kosu.txt`): BJ8 failed: in the record of the post step the shear *margin* overwrote the shear
+*load*, both called `shear`. The loads are now `tension_load` and `shear_load`.
+
+**Run 3** (`tmd_t7_ucuncu_kosu.txt`): BJ8 failed in metres only: a moment of 1e-17 N·m left by rounding was taken for a
+moment that a row of bolts cannot carry. The test for it is now relative to force times pattern size.
+
+**Run 4** (`tmd_t7_dorduncu_kosu.txt`): 11 passed.
+
+| ID | Measured |
+|---|---|
+| BJ1 | ≤ 0.21 % (the table is rounded) |
+| BJ2 | 4.0e-12; −1.0 % against the finite-element fit for a steel joint, grip 2.5 d |
+| BJ3 | 2.2e-16 |
+| BJ7 | 1.1e-15, 3.0e-15 |
+| BJ8 | reactions equal the applied loads to 1e-6; ±1333 N per bolt from the moment of 64 N·m |

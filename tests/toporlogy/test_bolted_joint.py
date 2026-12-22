@@ -175,9 +175,9 @@ def test_bj8_check_of_a_finished_design(tmp_path: Any) -> None:
     print(f"\nBJ8 {out['summary']}; force {F.round(6).tolist()}, moment {M.round(3).tolist()}")
     # equilibrium: the supports receive the applied loads; moment about the pattern centre (0, 20): 800 N at x = 80 mm
     assert np.abs(F - [[0, -800, 0], [1500, 0, 0]]).max() <= 1e-6 and np.abs(M - [[0, 0, -64000], [0, 0, 0]]).max() <= 1e-4
-    t = [r["tension"] for r in rec["bolts"]]
+    t = [r["tension_load"] for r in rec["bolts"]]
     assert np.allclose(t, [-64000 / 24 / 2, 64000 / 24 / 2, 375, 375]) and np.allclose(
-        [r["shear"] for r in rec["bolts"]], [200, 200, 0, 0], atol=1e-6)
+        [r["shear_load"] for r in rec["bolts"]], [200, 200, 0, 0], atol=1e-6)
     j = BoltedJoint(Bolt(Thread.metric("M5"), **STEEL), (Layer(8.0, 1.0), Layer(6.0, 1.0)), 8.5, 5.3)
     assert rec["load_factor"] < j.load_factor and out["worst"]["worst"] == min(r["worst"] for r in rec["bolts"])
     m = _cfg()

@@ -4,15 +4,15 @@ Kaynak: `tests/toporlogy/_vv_layers.py` (dosya → katman sınıflaması elle, d
 
 | Katman | core | geometry | boundary | design | fem | solvers | optimization | optimizers | configuration | execution | post | references |
 |:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| U unit / property | 55/814 | 3/30 | 1/11 | 14/176 | 30/383 | 7/102 | 30/418 | 7/111 | 13/163 | 4/34 | 6/76 | — |
+| U unit / property | 56/823 | 3/30 | 1/11 | 14/176 | 30/383 | 7/102 | 30/418 | 7/111 | 14/172 | 4/34 | 6/76 | — |
 | MP material point | 58/738 | — | — | 10/150 | 32/328 | 2/44 | 22/251 | 7/115 | 8/109 | 1/13 | 4/55 | — |
 | EL element patch / quadrature | 26/277 | — | — | 3/32 | 33/378 | 3/53 | 6/74 | 3/36 | 3/40 | 2/23 | 3/40 | — |
 | AS assembly / BC / reactions | 34/406 | 1/23 | 7/77 | 3/75 | 39/446 | 7/98 | 6/121 | 2/59 | 8/129 | 1/19 | 1/20 | — |
-| AN analytical / MMS | 82/1048 | — | 1/11 | 11/172 | 81/904 | 12/177 | 42/524 | 9/144 | 19/256 | 3/36 | 3/44 | — |
-| IS independent solver / implementation | 48/568 | — | 1/14 | 6/120 | 46/585 | 11/185 | 17/213 | 4/86 | 13/195 | 3/42 | 2/32 | — |
+| AN analytical / MMS | 83/1057 | — | 1/11 | 11/172 | 81/904 | 12/177 | 42/524 | 9/144 | 20/265 | 3/36 | 3/44 | — |
+| IS independent solver / implementation | 49/577 | — | 1/14 | 6/120 | 46/585 | 11/185 | 17/213 | 4/86 | 14/204 | 3/42 | 2/32 | — |
 | OG optimization / KKT / gradient | 42/467 | — | 4/40 | 23/263 | 60/602 | 8/103 | 70/684 | 28/320 | 38/430 | 11/125 | 3/54 | — |
 | E2E end-to-end geometry | 5/64 | 5/39 | — | 2/13 | 8/93 | — | 13/116 | 1/21 | 8/68 | 3/24 | 12/99 | — |
-| IC integration / compatibility | 26/265 | 2/34 | 4/30 | 15/168 | 31/303 | 2/9 | 31/304 | 11/134 | 45/443 | 21/187 | 3/20 | 1/11 |
+| IC integration / compatibility | 27/274 | 2/34 | 4/30 | 15/168 | 31/303 | 2/9 | 31/304 | 11/134 | 46/452 | 21/187 | 3/20 | 1/11 |
 | PF performance | — | — | 2/25 | 1/14 | 4/45 | 3/37 | 4/27 | 1/14 | 2/22 | 1/1 | — | — |
 
 Boş hücreler (açık risk adayı; her biri bir risk değildir, örn. `references` için çoğu katman anlamsız):
@@ -43,6 +43,7 @@ Katman sınıflaması (dosya → katmanlar):
 - `test_bc.py`: AS
 - `test_benchmark.py`: OG
 - `test_bifurcation.py`: U, AN, IS
+- `test_bolted_joint.py`: U, AN, IS, IC
 - `test_buckling.py`: EL, AN, OG
 - `test_buckling_geometry.py`: U, AN, IS, OG, E2E
 - `test_buckling_physics.py`: AN, OG

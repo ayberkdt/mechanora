@@ -323,8 +323,8 @@ def register_mechanical() -> None:
                 p = pattern_loads(X, a3, force[i] / int(count), moment[i] / int(count))
                 for j in range(len(X)):
                     m = bolt_margins(joint, pre, float(p["tension"][j]), float(p["shear"][j]), fac, **kw)
-                    rows.append({"case": case, "position": X[j, :dim].tolist(), "tension": float(p["tension"][j]),
-                                 "shear": float(p["shear"][j]), **m})
+                    rows.append({"case": case, "position": X[j, :dim].tolist(), "tension_load": float(p["tension"][j]),
+                                 "shear_load": float(p["shear"][j]), **m})
             worst = min((r for r in rows if r["worst"] is not None), key=lambda r: r["worst"], default=None)
             out: dict[str, Any] = {
                 "design": label, "preload_min": pre.minimum, "preload_max": pre.maximum,
@@ -340,7 +340,7 @@ def register_mechanical() -> None:
                      if worst.get(k) is not None]
             name = min(kinds, key=lambda k: float(worst[k]))
             out["summary"] = (f"{len(X) * int(count)} bolts, worst margin {worst['worst']:+.2f} ({name}, case "
-                              f"{worst['case']}, tension {worst['tension']:.4g}, shear {worst['shear']:.4g})")
+                              f"{worst['case']}, tension {worst['tension_load']:.4g}, shear {worst['shear_load']:.4g})")
             return out
         return step
 

@@ -268,8 +268,8 @@ def bolt_margins(joint: BoltedJoint, preload: Preload, tension: float, shear: fl
 
     ``load_plane`` n in (0, 1]: share of the grip between the planes where the load enters (1 = under head and nut, on
     the safe side). ``friction``: µ for the slip margin (None = the bolts carry the shear). A margin is None where the
-    load is zero. ``combined`` is the left side of the interaction formula minus one with opposite sign: ≥ 0 is safe,
-    but it is not a proportional reserve."""
+    load is zero. ``combined`` = 1 − left side of the interaction formula: ≥ 0 is safe, but it is not a proportional
+    reserve."""
     b, f = joint.bolt, factors
     Pt, Ps, nf = max(float(tension), 0.0), abs(float(shear)), load_plane * joint.load_factor
     if not 0 < load_plane <= 1:
@@ -293,7 +293,8 @@ def bolt_margins(joint: BoltedJoint, preload: Preload, tension: float, shear: fl
         Rs = f.fitting * f.ultimate * Ps / b.shear_ultimate(threads_in_shear)
         Rt = f.fitting * f.ultimate * Pt / Pu_ext + f.fitting * f.ultimate * bending_stress / b.Ftu
         out["shear"] = margin(b.shear_ultimate(threads_in_shear), f.ultimate, Ps)
-        out["combined"] = 1.0 - (Rs ** 1.2 + Rt ** 2 if threads_in_shear else Rs ** 2.5 + Rt ** 1.5)
+        side = Rs ** 1.2 + Rt ** 2 if threads_in_shear else Rs ** 2.5 + Rt ** 1.5
+        out["combined"] = None if side == 0 else 1.0 - side
     else:
         if not 0 < friction < 1:
             raise ValueError("0 < friction < 1 is required")
@@ -325,13 +326,14 @@ def pattern_loads(positions: Any, axis: Any, force: Any, moment: Any, point: Any
     N, T = float(F @ a), float(M @ a)
     V, Mb = F - N * a, M - T * a
     J = float((r ** 2).sum())
-    if J <= 0 and (abs(T) > 0 or np.any(Mb)):
+    if J <= 0 and max(abs(T), float(np.linalg.norm(Mb))) > 1e-12 * float(np.linalg.norm(moment)):
         raise ValueError("bolts at one point cannot carry a moment")
     shear = np.tile(V / n, (n, 1)) + (np.cross(T * a, r) / J if J > 0 else 0.0)
     # tension t_i = N/n + g · r_i with Σ r_i × (t_i a) = M_b
     I = np.einsum("ij,ik->jk", r, r)
     g = np.linalg.pinv(I, rcond=1e-10) @ np.cross(a, Mb)
     t = N / n + r @ g
-    if np.any(Mb) and np.linalg.norm(np.cross(r, t[:, None] * a).sum(axis=0) - Mb) > 1e-8 * np.linalg.norm(Mb):
+    scale = float(np.linalg.norm(Mb) + np.linalg.norm(F) * np.abs(r).max())         # a moment at rounding level is none
+    if np.linalg.norm(np.cross(r, t[:, None] * a).sum(axis=0) - Mb) > 1e-8 * scale:
         raise ValueError("a row of bolts cannot carry a moment about the line that joins them")
     return {"tension": t, "shear": np.linalg.norm(shear, axis=1), "shear_vector": shear}

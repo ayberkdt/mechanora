@@ -1,0 +1,24 @@
+python -m pytest tests/toporlogy/test_bolted_joint.py -q -s -p no:randomly -p no:cacheprovider @ working tree on 2bfc778, moments at rounding level
+
+BJ1 M3 +0.02%, M4 -0.01%, M5 -0.12%, M6 +0.12%, M8 +0.02%, M10 -0.02%, M12 -0.04%, M16 -0.21%, M20 -0.08%, M24 -0.14%
+.
+BJ2 stack -4.0e-12; cone against the finite-element fit -1.0%; load factor 0.338
+.
+BJ3 n = 1.0: φ 0.315, separation at 13132, largest difference 2.2e-16
+.
+BJ3 n = 0.5: φ 0.315, separation at 10680, largest difference 0.0e+00
+.
+BJ4 warm by 60 K: preload +2258.0 N
+.
+BJ5 ultimate +5.25, yield +4.73, separation +0.45, slip -0.58, combined +0.90
+...
+BJ7 tension 1.1e-15, shear 3.0e-15
+.
+BJ8 4 bolts, worst margin +0.96 (combined, case down, tension 1333, shear 200); force [[-0.0, -800.0, 0.0], [1500.0, 0.0, 0.0]], moment [[0.0, 0.0, -64000.0], [0.0, 0.0, 0.0]]
+..
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+11 passed in 0.36s
+exit code 0

@@ -211,7 +211,15 @@ schedule  - continuation schedule (3)
   robust_continuation  beta0=1.0  beta_max=32.0  every=50  tol=null  volume_every=20  target=null
                        update_volume=true
 
-post  - post-processing step after the run (13)
+post  - post-processing step after the run (14)
+  bolt_check            positions=? [length]  axis=?  thread=?  bolt_E=? [force/length^2]
+                        bolt_Ftu=? [force/length^2]  bolt_Fty=? [force/length^2]
+                        bolt_Fsu=? [force/length^2]  grip_thickness=? [length]
+                        grip_E=? [force/length^2]  bearing=? [length]  hole=? [length]
+                        fs_ultimate=?  fs_yield=?  fs_separation=?  fs_slip=1.0  fitting=1.15
+                        torque=null [force*length]  nut_factor=null  preload=null [force]
+                        scatter=0.35  relaxation=0.05  count=1  load_plane=1.0  friction=null
+                        threads_in_shear=true  where=null  volume=constraint  threshold=0.5
   connectivity_gate     threshold=0.5  connectivity=face  robust_thresholds=[0.3, 0.7]
                         erosion=true  voids=fail  repair=none  section=2
   damage_check          size=?  stride=null  protect=["loads"]  loss=1.0  floor=1e-09
