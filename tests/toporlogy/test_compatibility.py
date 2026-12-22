@@ -98,6 +98,7 @@ STATE = {  # response spec (objective) for a state response
     "end_strain_energy": "end_strain_energy",
     "scenario_compliance": "scenario_compliance",
     "compliance_case": "compliance_case",
+    "fail_safe_compliance": {"type": "fail_safe_compliance", "size": 1},
     "transient_thermal_compliance": "transient_thermal_compliance",
     "dynamic_compliance": "dynamic_compliance",
     "thermal_compliance": "thermal_compliance",
@@ -140,6 +141,8 @@ def cell_pattern(response: str, physics: str) -> str:
         return r"needs physics modal"
     if response in ("end_compliance", "end_strain_energy"):
         return r"needs physics nonlinear_elasticity"
+    if response == "fail_safe_compliance":
+        return r"needs physics elasticity"
     if response == "transient_thermal_compliance":
         return r"needs physics transient_heat"
     if response == "dynamic_compliance":

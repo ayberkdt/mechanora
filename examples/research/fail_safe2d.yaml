@@ -1,0 +1,20 @@
+# Cantilever that keeps carrying its load after the loss of any one 6 x 6 patch. The nominal design (objective:
+# compliance) has a member that cannot be lost; compare with: --set objective=compliance
+name: fail_safe2d
+domain: {type: box, shape: [60, 30], h: 1.0}
+material: {E0: 1.0, nu: 0.3}
+supports:
+  - {type: fixed, where: {type: plane, axis: x, at: min}}
+load_cases:
+  - {loads: [{type: force, where: {type: in_box, lo: [60, 13], hi: [60, 17]}, force: [0, -1]}]}
+chain:
+  - {type: density_filter, rmin: 2.0}
+  - {type: heaviside_projection, beta: 1.0, eta: 0.5}
+objective: {type: fail_safe_compliance, size: 6}
+constraints: [{response: volume, upper: 0.5}]
+optimizer: {type: mma, move: 0.2}
+schedule: {type: beta_continuation, beta_max: 16, every: 20}
+run: {max_iter: 120, tol: 0.01}
+post:
+  - {type: damage_check, size: 6}
+  - vtu

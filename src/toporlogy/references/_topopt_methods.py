@@ -91,6 +91,14 @@ REFERENCES: tuple[Reference, ...] = (
               "Filters in topology optimization based on Helmholtz-type differential equations",
               "Int. J. Numerical Methods in Engineering 86(6):765-781", doi="10.1002/nme.3072",
               note="PDE filter −r²Δx̃ + x̃ = x; record (DOI from a reference list); r = R/(2√3) from memory"),
+    # --- fail-safe design -------------------------------------------------------------------
+    Reference("jansen_2014", "M. Jansen, G. Lombaert, M. Schevenels, O. Sigmund", 2014,
+              "Topology optimization of fail-safe structures using a simplified local damage model",
+              "Structural and Multidisciplinary Optimization 49(4):657-666", doi="10.1007/s00158-013-1001-y",
+              note="a patch of material removed at every position, worst compliance minimised; record and abstract"),
+    Reference("zhou_fleury_2016", "M. Zhou, R. Fleury", 2016, "Fail-safe topology optimization",
+              "Structural and Multidisciplinary Optimization 54(5):1225-1243", doi="10.1007/s00158-016-1507-1",
+              note="damage zones without overlap, far fewer cases; record and abstract"),
     # --- practice ---------------------------------------------------------------------------
     Reference("sigmund_2022", "O. Sigmund", 2022, "On benchmarking and good scientific practise in topology "
               "optimization", "Structural and Multidisciplinary Optimization 65:315",
