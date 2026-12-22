@@ -1496,6 +1496,16 @@
    "resolution": "ölçüm verisiyle karşılaştırma gerekir",
    "record": "docs/foundations/prereg/TMD_T8_heat_transfer.md",
    "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_crystal.py::test_cr4_torsion",
+   "kind": "pre-registered check failed (quoted number not confirmed)",
+   "model_backend": "core.crystal.taylor_factor fcc (CPU)",
+   "reason": "burulma için hesaplanan 1,663, bellekten alıntılanan 1,654 değerinden 0,009 farklı; alıntı kaynağından doğrulanamadı. Aynı değer en az kayma ve en büyük iş yollarından ve başka bir yönelim örneğinden geliyor",
+   "risk": "low",
+   "resolution": "post hoc test_cr4b_post_hoc_torsion; alıntının kaynağı okunmalı",
+   "record": "docs/foundations/prereg/TMD_T9_materials.md",
+   "slow": false
   }
  ],
  "skips": [

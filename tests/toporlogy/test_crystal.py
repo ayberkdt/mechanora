@@ -54,12 +54,38 @@ def test_cr3_random_polycrystal(family: str, known: float) -> None:
     assert abs(M.mean() - known) <= 0.006
 
 
-def test_cr4_sachs_average_and_torsion() -> None:
-    g = random_orientations(60000, 2)
-    sachs = float((1 / max_schmid_factor("fcc", g)).mean())
-    shear = taylor_factor("fcc", g, np.array([[0, 0.5, 0], [0.5, 0, 0], [0, 0, 0]])).mean() / math.sqrt(3)
-    print(f"\nCR4 Sachs {sachs:.4f} (literature 2.238); torsion τ_y/τ = {shear:.4f} (literature 1.654)")
-    assert abs(sachs - 2.238) <= 0.006 and abs(shear - 1.654) <= 0.005
+SHEAR = np.array([[0, 0.5, 0], [0.5, 0, 0], [0, 0, 0]])
+
+
+def test_cr4_sachs_average() -> None:
+    sachs = float((1 / max_schmid_factor("fcc", random_orientations(60000, 2))).mean())
+    print(f"\nCR4 Sachs {sachs:.4f} (literature 2.238)")
+    assert abs(sachs - 2.238) <= 0.006
+
+
+@pytest.mark.xfail(strict=True, reason="pre-registered CR4 (torsion) FAILED on run 1: 1.663 against 1.654, a number quoted "
+                   "from memory that could not be looked up. The computed value is confirmed by the linear program and by "
+                   "another sample of orientations (post hoc CR4b)")
+def test_cr4_torsion() -> None:
+    shear = taylor_factor("fcc", random_orientations(60000, 2), SHEAR).mean() / math.sqrt(3)
+    print(f"\nCR4 torsion τ_y/τ = {shear:.4f} (literature, from memory: 1.654)")
+    assert abs(shear - 1.654) <= 0.005
+
+
+def test_cr4b_post_hoc_torsion() -> None:
+    """The torsion average by least slip (linear program) on 1500 orientations, by the vertices on the same ones and on
+    another large sample; and the ratio of tension to shear lies between Tresca's 2 and von Mises' √3."""
+    P, idx = schmid_tensors("fcc"), [(0, 0), (1, 1), (0, 1), (0, 2), (1, 2)]
+    A = np.array([[p[i] for p in P] for i in idx])
+    g = random_orientations(1500, 12)
+    lp = [linprog(np.ones(24), A_eq=np.c_[A, -A], b_eq=[c[i] for i in idx], method="highs").fun
+          for c in np.einsum("nij,jk,nlk->nil", g, SHEAR, g)]
+    same = taylor_factor("fcc", g, SHEAR) / math.sqrt(3)
+    big = taylor_factor("fcc", random_orientations(200000, 33), SHEAR) / math.sqrt(3)
+    ratio = 3.0667 / float(big.mean())
+    print(f"\nCR4b torsion {np.mean(lp):.4f} (least slip), {same.mean():.4f} (same crystals), {big.mean():.4f} ± "
+          f"{big.std() / math.sqrt(len(big)):.4f}; tension / shear {ratio:.3f}")
+    assert np.abs(np.array(lp) - same).max() <= 1e-9 and abs(big.mean() - 1.663) <= 0.002 and math.sqrt(3) < ratio < 2
 
 
 @pytest.mark.parametrize("family", list(SLIP_FAMILIES))

@@ -4,12 +4,12 @@ Kaynak: `tests/toporlogy/_vv_layers.py` (dosya → katman sınıflaması elle, d
 
 | Katman | core | geometry | boundary | design | fem | solvers | optimization | optimizers | configuration | execution | post | references |
 |:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| U unit / property | 57/836 | 3/30 | 1/11 | 14/176 | 31/396 | 7/102 | 30/418 | 7/111 | 14/172 | 4/34 | 6/76 | — |
-| MP material point | 58/738 | — | — | 10/150 | 32/328 | 2/44 | 22/251 | 7/115 | 8/109 | 1/13 | 4/55 | — |
+| U unit / property | 59/853 | 3/30 | 1/11 | 14/176 | 31/396 | 7/102 | 30/418 | 7/111 | 14/172 | 4/34 | 6/76 | — |
+| MP material point | 60/755 | — | — | 10/150 | 32/328 | 2/44 | 22/251 | 7/115 | 8/109 | 1/13 | 4/55 | — |
 | EL element patch / quadrature | 26/277 | — | — | 3/32 | 33/378 | 3/53 | 6/74 | 3/36 | 3/40 | 2/23 | 3/40 | — |
 | AS assembly / BC / reactions | 35/419 | 1/23 | 7/77 | 3/75 | 40/459 | 7/98 | 6/121 | 2/59 | 8/129 | 1/19 | 1/20 | — |
-| AN analytical / MMS | 84/1070 | — | 1/11 | 11/172 | 82/917 | 12/177 | 42/524 | 9/144 | 20/265 | 3/36 | 3/44 | — |
-| IS independent solver / implementation | 50/590 | — | 1/14 | 6/120 | 47/598 | 11/185 | 17/213 | 4/86 | 14/204 | 3/42 | 2/32 | — |
+| AN analytical / MMS | 86/1087 | — | 1/11 | 11/172 | 82/917 | 12/177 | 42/524 | 9/144 | 20/265 | 3/36 | 3/44 | — |
+| IS independent solver / implementation | 52/607 | — | 1/14 | 6/120 | 47/598 | 11/185 | 17/213 | 4/86 | 14/204 | 3/42 | 2/32 | — |
 | OG optimization / KKT / gradient | 42/467 | — | 4/40 | 23/263 | 60/602 | 8/103 | 70/684 | 28/320 | 38/430 | 11/125 | 3/54 | — |
 | E2E end-to-end geometry | 5/64 | 5/39 | — | 2/13 | 8/93 | — | 13/116 | 1/21 | 8/68 | 3/24 | 12/99 | — |
 | IC integration / compatibility | 27/274 | 2/34 | 4/30 | 15/168 | 31/303 | 2/9 | 31/304 | 11/134 | 46/452 | 21/187 | 3/20 | 1/11 |
@@ -74,6 +74,7 @@ Katman sınıflaması (dosya → katmanlar):
 - `test_creep_plasticity.py`: U, MP, AN
 - `test_creep_temperature.py`: MP, AN, IS, OG
 - `test_creep_topology.py`: MP, AN, IS, OG
+- `test_crystal.py`: U, MP, AN, IS
 - `test_cure.py`: U, MP, AN
 - `test_cure_slab.py`: MP, AS, AN, IS
 - `test_curved_t10_degree.py`: EL, AN
@@ -139,6 +140,7 @@ Katman sınıflaması (dosya → katmanlar):
 - `test_interface.py`: U, EL, AS, AN
 - `test_invariants.py`: U
 - `test_jintegral.py`: EL, AS, AN
+- `test_johnson_cook.py`: U, MP, AN, IS
 - `test_kesif_kaynakca.py`: IC
 - `test_kinematic_contract.py`: AS
 - `test_kkt_estimate.py`: OG

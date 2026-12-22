@@ -1,0 +1,90 @@
+python -m pytest tests/toporlogy/test_johnson_cook.py tests/toporlogy/test_crystal.py -q -s -p no:randomly -p no:cacheprovider @ 61c9b36
+
+JC1 Ti-6Al-4V failure strain at triaxiality −1/3, 0, 1/3, 1: 0.227, 0.180, 0.140, 0.077
+.
+JC2 largest difference 1.9e-01
+F
+JC2 largest difference 4.5e-04
+.
+JC3 stress 9.1e-05, heating 114.4 K (9.7e-05, rate 1.26); the stress peaks at strain 0.250 (ODE 0.250): localisation is possible from there
+.
+JC4 heat over 0.9 plastic work: 3.3e-14; warmest point 5 K up
+.
+JC5 rotated history: stress 3.3e-16, damage 4.4e-16
+.
+JC6 2024-T3 fails at plastic strain 0.18660, law 0.18660
+..
+CR1 M [2.44949  3.674235 3.674235], Schmid [0.408248 0.408248 0.272166]
+.
+CR2 fcc: 12 systems, 56 vertices with 6 to 8 active systems
+.
+CR2 bcc12: 12 systems, 56 vertices with 6 to 8 active systems
+.
+CR2 bcc24: 24 systems, 432 vertices with 5 to 8 active systems
+.
+CR2 bcc48: 48 systems, 2208 vertices with 5 to 8 active systems
+.
+CR3 fcc: ⟨M⟩ = 3.0667 ± 0.0016, literature 3.067
+.
+CR3 bcc12: ⟨M⟩ = 3.0667 ± 0.0016, literature 3.067
+.
+CR3 bcc48: ⟨M⟩ = 2.7548 ± 0.0013, literature 2.754
+.
+CR4 Sachs 2.2342 (literature 2.238); torsion τ_y/τ = 1.6631 (literature 1.654)
+F
+CR5 fcc: least slip against largest work 4.4e-16
+.
+CR5 bcc12: least slip against largest work 2.2e-16
+.
+CR5 bcc24: least slip against largest work 3.3e-16
+.
+CR5 bcc48: least slip against largest work 5.6e-16
+.
+CR6 cube: σ 2.4495, 2.4495, 2.4495, width share at 45° 2.2e-10; random r [1.029 0.992 0.976]; goss σ0 2.409, σ90 2.437
+.
+CR7 r-values from the coefficients [0.8 1.3 1.6]
+..
+=================================== FAILURES ===================================
+______________ test_jc2_isothermal_tension_against_the_law[card0] ______________
+
+card = {'A': 1097962519.907889, 'B': 1091964081.0628324, 'n': 0.93, 'C': 0.014, ...}
+
+    @pytest.mark.parametrize("card", [TI, AL])
+    def test_jc2_isothermal_tension_against_the_law(card: dict[str, Any]) -> None:
+        """Proportional loading, isotropic hardening: the backward Euler path lies on σ = σ_y(ε − σ/E) for any step."""
+        m = JohnsonCook(**{**card, "failure": None})
+        err = []
+        for rate in (0.5, 2000.0):
+            c = uniaxial_curve(m, 0.12, rate, 40)
+            for e, s in zip(c["strain"][3:], c["stress"][3:], strict=True):
+                want = brentq(lambda v, e=e: v - float(m.flow_stress(e - v / m.E, rate)), 0.5 * m.A, 5 * m.A, xtol=1e-3)
+                err.append(abs(s / want - 1))
+        print(f"\nJC2 largest difference {max(err):.1e}")
+        # the rate of the law is the plastic one, 1 − (dσ/dε)/E of the total rate: C ln of it is below 1e-3
+>       assert max(err) <= 1e-3
+E       assert np.float64(0.18505077165872208) <= 0.001
+E        +  where np.float64(0.18505077165872208) = max([np.float64(0.09832987734131016), np.float64(1.1102230246251565e-15), np.float64(1.2212453270876722e-14), np.float64(5.122569035620472e-13), np.float64(8.149037000748649e-14), np.float64(1.887379141862766e-15), ...])
+
+tests/toporlogy/test_johnson_cook.py:47: AssertionError
+______________________ test_cr4_sachs_average_and_torsion ______________________
+
+    def test_cr4_sachs_average_and_torsion() -> None:
+        g = random_orientations(60000, 2)
+        sachs = float((1 / max_schmid_factor("fcc", g)).mean())
+        shear = taylor_factor("fcc", g, np.array([[0, 0.5, 0], [0.5, 0, 0], [0, 0, 0]])).mean() / math.sqrt(3)
+        print(f"\nCR4 Sachs {sachs:.4f} (literature 2.238); torsion τ_y/τ = {shear:.4f} (literature 1.654)")
+>       assert abs(sachs - 2.238) <= 0.006 and abs(shear - 1.654) <= 0.005
+E       assert (0.0038491968979643687 <= 0.006 and np.float64(0.009077135804149039) <= 0.005)
+E        +  where 0.0038491968979643687 = abs((2.2341508031020356 - 2.238))
+E        +  and   np.float64(0.009077135804149039) = abs((np.float64(1.663077135804149) - 1.654))
+
+tests/toporlogy/test_crystal.py:62: AssertionError
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+FAILED tests/toporlogy/test_johnson_cook.py::test_jc2_isothermal_tension_against_the_law[card0]
+FAILED tests/toporlogy/test_crystal.py::test_cr4_sachs_average_and_torsion - ...
+2 failed, 22 passed in 4.08s
+exit code 1

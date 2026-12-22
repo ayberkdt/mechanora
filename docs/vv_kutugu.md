@@ -2,7 +2,7 @@
 
 `tests/toporlogy/test_catalog_ledger.py` bu kütüğü toplanan testlerle karşılaştırır: her xfail strict (XPASS koşuyu kırar), kütük toplanan strict xfail listesiyle ve test kaynaklarındaki atlama noktalarıyla birebir aynı. Beklenen başarısızlık PASS sayılmaz; atlanan bir arka ucun testi NOT VERIFIED'dır. Yeniden üretim: `python tests/toporlogy/test_catalog_ledger.py --write`.
 
-Toplam 149 strict xfail (31 tanesi yavaş pakette), 31 atlama noktası.
+Toplam 150 strict xfail (31 tanesi yavaş pakette), 31 atlama noktası.
 
 Risk düzeyleri: **low** ölçüt ya da kontrolün kendisi; kod sonucu başka testle doğrulanmış; **medium** açıklanmamış sayısal fark ya da referans yeniden üretilemiyor; **high** kullanıcıya görünen sessiz kabul (yanlış sonuç üretebilir).
 
@@ -159,6 +159,7 @@ Risk düzeyleri: **low** ölçüt ya da kontrolün kendisi; kod sonucu başka te
 | `test_vibration.py::test_hr8_fatigue_against_rainflow[one resonance]` | pre-registered check failed (test design) | core.random_vibration (CPU) | dar bant hasarı sayılan hasarın 0,932 katı, istenen 0,95; altı adet 400 s geçmişin sayılan hasarında standart hata %4,4 ve eşik bunu hesaba katmamıştı | low | post hoc test_hr8b_post_hoc_longer_histories_and_the_mean_range | docs/foundations/prereg/TMD_T6_vibration.md | — |
 | `test_heat_transfer.py::test_ht6_vertical_plate_against_the_similarity_solution[7.0]` | pre-registered check failed (method limit) | core.heat_transfer.nusselt vertical_plate (CPU) | bütün aralık için yazılmış bağıntı Pr 7, Ra 1e8 noktasında laminer çözümün %23 üstünde (eşik %20); türbülans dalını erken katıyor | low | vertical_plate_laminar eklendi; post hoc test_ht6b_post_hoc_laminar_correlation | docs/foundations/prereg/TMD_T8_heat_transfer.md | — |
 | `test_heat_transfer.py::test_ht7_turbulent_pipe_against_dittus_boelter[1000000.0]` | pre-registered check failed (comparison limit) | core.heat_transfer.nusselt pipe_turbulent (CPU) | Gnielinski, Re 1e6 ve Pr 3 noktasında Dittus-Boelter değerinin %27 üstünde (eşik %25); hangisinin veriye yakın olduğu burada denetlenmedi | medium | ölçüm verisiyle karşılaştırma gerekir | docs/foundations/prereg/TMD_T8_heat_transfer.md | — |
+| `test_crystal.py::test_cr4_torsion` | pre-registered check failed (quoted number not confirmed) | core.crystal.taylor_factor fcc (CPU) | burulma için hesaplanan 1,663, bellekten alıntılanan 1,654 değerinden 0,009 farklı; alıntı kaynağından doğrulanamadı. Aynı değer en az kayma ve en büyük iş yollarından ve başka bir yönelim örneğinden geliyor | low | post hoc test_cr4b_post_hoc_torsion; alıntının kaynağı okunmalı | docs/foundations/prereg/TMD_T9_materials.md | — |
 
 ## 2. Atlama noktaları
 

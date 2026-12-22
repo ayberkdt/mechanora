@@ -2897,6 +2897,20 @@
    "class": "CreepPlasticJ2"
   }
  },
+ "toporlogy.core.crystal": {
+  "SLIP_FAMILIES": "<dict>",
+  "TEXTURE_COMPONENTS": "<dict>",
+  "hill48_coefficients": "hill48_coefficients(r0,r45,r90)",
+  "max_schmid_factor": "max_schmid_factor(family,orientations,axis)",
+  "polycrystal_yield": "polycrystal_yield(family,orientations,angle)",
+  "r_value": "r_value(family,orientations,angle)",
+  "random_orientations": "random_orientations(n,seed)",
+  "schmid_tensors": "schmid_tensors(family)",
+  "slip_systems": "slip_systems(family)",
+  "taylor_factor": "taylor_factor(family,orientations,strain)",
+  "texture": "texture(component,n,spread,seed)",
+  "yield_vertices": "<_lru_cache_wrapper>"
+ },
  "toporlogy.core.cure": {
   "Arrhenius": {
    "attrs": [
@@ -3286,6 +3300,37 @@
    "class": "Ogden"
   },
   "arruda_boyce_mu0": "arruda_boyce_mu0(mu,N)"
+ },
+ "toporlogy.core.johnson_cook": {
+  "JCState": {
+   "attrs": [],
+   "class": "JCState"
+  },
+  "JOHNSON_COOK_CARDS": "<dict>",
+  "JohnsonCook": {
+   "attrs": [
+    "G",
+    "failure",
+    "flow_stress",
+    "heat_capacity",
+    "homologous",
+    "nu",
+    "rate0",
+    "start",
+    "taylor_quinney",
+    "update"
+   ],
+   "class": "JohnsonCook"
+  },
+  "JohnsonCookFailure": {
+   "attrs": [
+    "D4",
+    "D5",
+    "strain"
+   ],
+   "class": "JohnsonCookFailure"
+  },
+  "uniaxial_curve": "uniaxial_curve(material,strain,rate,steps,T)"
  },
  "toporlogy.core.laminate": {
   "Laminate": {

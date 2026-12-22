@@ -39,7 +39,10 @@ def test_jc2_isothermal_tension_against_the_law(card: dict[str, Any]) -> None:
     err = []
     for rate in (0.5, 2000.0):
         c = uniaxial_curve(m, 0.12, rate, 40)
-        for e, s in zip(c["strain"][3:], c["stress"][3:], strict=True):
+        # from the second plastic step on: in the first one only a part of the step is plastic, at a lower mean rate
+        on = np.flatnonzero(c["ep"] > 0)[1:]
+        assert np.abs(c["ep"] + c["stress"] / m.E - c["strain"]).max() <= 1e-12
+        for e, s in zip(c["strain"][on], c["stress"][on], strict=True):
             want = brentq(lambda v, e=e: v - float(m.flow_stress(e - v / m.E, rate)), 0.5 * m.A, 5 * m.A, xtol=1e-3)
             err.append(abs(s / want - 1))
     print(f"\nJC2 largest difference {max(err):.1e}")
@@ -47,7 +50,8 @@ def test_jc2_isothermal_tension_against_the_law(card: dict[str, Any]) -> None:
     assert max(err) <= 1e-3
 
 
-def test_jc3_adiabatic_tension_against_an_ode() -> None:
+@pytest.mark.parametrize("end", [0.25, pytest.param(0.8, id="post-hoc-large-strain")])
+def test_jc3_adiabatic_tension_against_an_ode(end: float) -> None:
     m = JohnsonCook(**TI, heat_capacity=4430 * 560.0, taylor_quinney=0.9)
     rate = 1000.0
 
@@ -65,16 +69,16 @@ def test_jc3_adiabatic_tension_against_an_ode() -> None:
         return [H * ep, 0.9 * s / m.heat_capacity * ep]
     Y0 = m.A * (1 + m.C * math.log(rate))
     e0 = Y0 / m.E
-    s = solve_ivp(rhs, (e0, 0.25), [Y0, 293.0], rtol=1e-10, atol=[1.0, 1e-8], max_step=1e-3, dense_output=True)
+    s = solve_ivp(rhs, (e0, end), [Y0, 293.0], rtol=1e-10, atol=[1.0, 1e-8], max_step=1e-3, dense_output=True)
     err = []
     for n in (100, 200, 400):
-        c = uniaxial_curve(JohnsonCook(**{**TI, "failure": None}, heat_capacity=m.heat_capacity, taylor_quinney=0.9), 0.25, rate, n)
+        c = uniaxial_curve(JohnsonCook(**{**TI, "failure": None}, heat_capacity=m.heat_capacity, taylor_quinney=0.9), end, rate, n)
         err.append((abs(c["stress"][-1] / s.y[0][-1] - 1), abs((c["T"][-1] - 293) / (s.y[1][-1] - 293) - 1)))
     r = math.log2(err[0][1] / err[1][1])
     k = int(np.argmax(c["stress"]))
     top = s.t[int(np.argmax(s.y[0]))]
-    print(f"\nJC3 stress {err[-1][0]:.1e}, heating {c['T'][-1] - 293:.1f} K ({err[-1][1]:.1e}, rate {r:.2f}); the stress "
-          f"peaks at strain {c['strain'][k]:.3f} (ODE {top:.3f}): localisation is possible from there")
+    print(f"\nJC3 stress {err[-1][0]:.1e}, heating {c['T'][-1] - 293:.1f} K ({err[-1][1]:.1e}, rate {r:.2f}); largest "
+          f"stress at strain {c['strain'][k]:.3f} (ODE {top:.3f})")
     assert err[-1][0] <= 2e-3 and err[-1][1] <= 5e-3 and 0.8 <= r <= 1.3 and abs(c["strain"][k] - top) <= 0.01
 
 

@@ -41,3 +41,29 @@ strength, a comparison with tests other than the quoted averages.
 
 Run: `python -m pytest tests/toporlogy/test_johnson_cook.py tests/toporlogy/test_crystal.py -q -s -p no:randomly
 -p no:cacheprovider`; log `docs/olcumler/tmd_t9_ilk_kosu.txt`.
+
+## Result (2026-12-22)
+
+**Run 1** (`docs/olcumler/tmd_t9_ilk_kosu.txt`, at `61c9b36`): 22 passed, 2 failed.
+
+- JC2 for titanium: my test compared elastic points with the plastic law (the alloy yields at strain 0.010, the test
+  started at 0.009). It now starts with the second plastic step; in the first one only a part of the step is plastic.
+- **CR4 (torsion) failed**: 1.663 against 1.654, a number quoted from memory. It could not be looked up here. The computed
+  value is the same by least slip and by largest work (post hoc CR4b, 1500 crystals, 1e-9) and 1.6616 ± 0.0007 on
+  200 000 other orientations. Strict xfail; I believe the quoted number is wrong or belongs to another definition.
+
+**Run 2** (`tmd_t9_ikinci_kosu.txt`): JC2 again, 1.3 % in that first plastic step. **Run 3**
+(`tmd_t9_ucuncu_kosu.txt`): 26 passed, 1 xfailed.
+
+| ID | Measured |
+|---|---|
+| JC2 | ≤ 4.5e-4 |
+| JC3 | stress 9.1e-5, heating 114.4 K within 9.7e-5, rate 1.26. The third clause was empty: the stress still rises at strain 0.25, and also at 0.8 (post hoc), so no peak was compared |
+| JC4, JC5 | 3.3e-14; 3.3e-16 |
+| JC6 | 0.18660 against 0.18660 |
+| CR1, CR2 | exact; 56 vertices for fcc, 432 and 2208 for 24 and 48 systems |
+| CR3 | 3.0667, 3.0667, 2.7548 (± 0.0016) |
+| CR4 | Sachs 2.2342 |
+| CR5 | ≤ 5.6e-16 |
+| CR6 | cube: q(45°) = 2e-10; random r 1.03, 0.99, 0.98 with 8000 crystals |
+| CR7 | ≤ 1e-12 |
