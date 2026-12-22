@@ -4,32 +4,10 @@
        alt="toporlogy: topology optimisation you can take apart. A cantilever designed by toporlogy, clamped on the left and loaded at the right, coloured by strain energy density, next to the same run at iterations 6, 18 and 45.">
 </picture>
 
-**toporlogy** is a research core for structural optimisation and computational mechanics, on regular 2-D and 3-D
-grids and, through a general-mesh package, on unstructured meshes. It is built from small, replaceable, verified
-pieces:
-
-- **materials:** one tensor algebra for NumPy and Torch; linear elastic materials from isotropic to general
-  anisotropic; per-element orientation; phases with their own elasticity tensors; a constitutive protocol with
-  hyperelastic laws and small-strain J2 plasticity; classical lamination theory;
-- **mechanics:** linear and geometrically non-linear elasticity; Newton and arc-length path following; structural
-  dynamics, harmonic and random vibration; modal analysis and linear buckling; periodic homogenisation, also of
-  large voxel cells by FFT; general-mesh elements (Q4, Q9, T3, T6, H8, T4, T10) and a Taylor–Hood u-p formulation;
-- **heat and flow:** steady conduction with convection and radiation from surfaces that follow the design, transient
-  heat, laminar flow, conjugate heat transfer, and thermoelasticity with the temperature of the design;
-- **design:** a differentiable design chain with density, phase and fibre-angle blocks; four optimisers (OC, MMA,
-  GCMMA, SiMPL);
-- **responses:** stress, buckling (with a reliability record), frequency, vibration amplitude, temperature, pressure
-  drop, compliance after the loss of any member, manufacturing and one-body constraints; mass properties, centre of
-  mass and inertia as constraints; scenario (robust) and per-case compliance for robust and Pareto studies;
-  identification tools;
-- **checks of the finished part:** damage tolerance, random-vibration margin, bolts after NASA-STD-5020B, and the
-  distance from the best structure that theory allows;
-- **solvers:** direct solvers with a nested-dissection order (SuperLU, optional supernodal Cholesky), a GPU
-  multigrid solver, and implicit differentiation of any residual;
-- **post-processing:** a pipeline that turns the density field into a checked, printable surface, VTU field
-  export;
-- **verification:** pre-registered checks, a ledger of every expected failure, catalogs and a compatibility matrix
-  of what is verified and what is not.
+**toporlogy** designs parts by topology optimisation: structures, heat paths and flow channels, on 2-D and 3-D grids
+and on unstructured meshes. One YAML file states the requirements, the material and the checks; the run returns the
+design with a verdict for every requirement. The methods are small, replaceable pieces, and what each one has been
+verified against is written down.
 
 The banner is one of its results ([`docs/assets/make_banner.py`](docs/assets/make_banner.py) re-runs and redraws
 it).
@@ -61,11 +39,37 @@ is built by [`test_readme_workflow.py`](tests/toporlogy/test_readme_workflow.py)
 | Could a better design exist? | `post: [michell_reference]` |
 | What do I hand over? | `toporlogy report RUN`: one HTML page with the design, the checks and the tests behind them |
 
+## What is inside
+
+- **materials:** one tensor algebra for NumPy and Torch; linear elastic materials from isotropic to general
+  anisotropic; per-element orientation; phases with their own elasticity tensors; a constitutive protocol with
+  hyperelastic laws and small-strain J2 plasticity; classical lamination theory; property records with their
+  sources, high-rate strength, crystal texture and lattices;
+- **mechanics:** linear and geometrically non-linear elasticity; Newton and arc-length path following; structural
+  dynamics, harmonic and random vibration; modal analysis and linear buckling; periodic homogenisation, also of
+  large voxel cells by FFT; general-mesh elements (Q4, Q9, T3, T6, H8, T4, T10) and a Taylor–Hood u-p formulation;
+- **heat and flow:** steady conduction with convection and radiation from surfaces that follow the design, transient
+  heat, laminar flow, conjugate heat transfer, and thermoelasticity with the temperature of the design;
+- **design:** a differentiable design chain with density, phase and fibre-angle blocks; four optimisers (OC, MMA,
+  GCMMA, SiMPL);
+- **responses:** stress, buckling (with a reliability record), frequency, vibration amplitude, temperature, pressure
+  drop, compliance after the loss of any patch, manufacturing and one-body constraints; mass properties, centre of
+  mass and inertia as constraints; scenario (robust) and per-case compliance for robust and Pareto studies;
+  identification tools;
+- **checks of the finished part:** damage tolerance, random-vibration margin, bolts after NASA-STD-5020B, and the
+  distance from the best structure that theory allows;
+- **solvers:** direct solvers with a nested-dissection order (SuperLU, optional supernodal Cholesky), a GPU
+  multigrid solver, and implicit differentiation of any residual;
+- **post-processing:** a pipeline that turns the density field into a checked, printable surface, VTU field
+  export;
+- **verification:** pre-registered checks, a ledger of every expected failure, catalogs and a compatibility matrix
+  of what is verified and what is not.
+
 Derivatives come from PyTorch autograd; only the state solves (elastic, thermal, flow, harmonic) have hand-written
 adjoints. A new objective or constraint is therefore a forward computation and a finite-difference test, nothing more.
 [`docs/deriving_methods.md`](docs/deriving_methods.md) works through four derivations, each executed by a test.
 
-Every number in this file names the test or record behind it. Tests registered before their first run are marked
+Every number in this file names the test or record behind it; those of the gallery come from its runs. Tests registered before their first run are marked
 as **pre-registered**; their thresholds are never loosened, and a check that failed stays in the suite as a strict
 expected failure (see [Verification](#verification-and-validation)).
 
@@ -79,13 +83,12 @@ expected failure (see [Verification](#verification-and-validation)).
 | Core dependencies | numpy, scipy, torch, pyyaml |
 | Developed and tested on | Windows 11 and Linux, CPU; CUDA for the multigrid solver |
 
-**Contents:** [Gallery](#what-it-looks-like) · [Install](#install) · [Quickstart](#quickstart) ·
-[Configuration](#configuration) · [Python API](#python-api) · [Architecture](#architecture) ·
-[Materials](#materials-and-tensors) · [Physics](#physics) ·
+**Contents:** [Gallery](#what-it-looks-like) · [Inside](#what-is-inside) · [Install](#install) ·
+[Quickstart](#quickstart) · [Configuration](#configuration) · [Python API](#python-api) ·
+[Architecture](#architecture) · [Materials](#materials-and-tensors) · [Physics](#physics) ·
 [Heat, flow, service](#heat-flow-and-design-for-service) · [Stress](#stress) · [Buckling](#buckling) ·
-[One body](#keeping-the-part-in-one-body) ·
-[Solvers](#solvers) · [Verification](#verification-and-validation) · [Limitations](#known-limitations) ·
-[Development](#development) · [Licence](#licence)
+[One body](#keeping-the-part-in-one-body) · [Solvers](#solvers) · [Verification](#verification-and-validation) ·
+[Limitations](#known-limitations) · [Development](#development) · [Licence](#licence)
 
 ## Install
 
