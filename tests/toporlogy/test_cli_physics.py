@@ -5,6 +5,9 @@ physics without load cases or with a wrapped solver (``transient_heat``, ``plate
 ``dynamics_newmark``), although the same configs ran from Python and no test started them through the CLI."""
 from __future__ import annotations
 
+import os
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -38,3 +41,15 @@ def test_validate_and_run_from_the_command_line(physics: str, tmp_path: Path, ca
     code = main(["run", str(path), "--out", str(tmp_path / "run")])
     out = capsys.readouterr().out
     assert code in (0, 1) and "RESULT" in out, out                 # 1: two iterations do not converge
+
+
+def test_a_closed_pipe_is_not_an_error() -> None:
+    """``toporlogy list | head`` stops reading after a few lines: no traceback, exit code 0."""
+    env = {**os.environ, "PYTHONPATH": str(Path(__file__).resolve().parents[2] / "src"), "PYTHONUNBUFFERED": "1"}
+    p = subprocess.Popen([sys.executable, "-m", "toporlogy", "list"], stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                         env=env, text=True)
+    assert p.stdout is not None and p.stderr is not None
+    p.stdout.readline()
+    p.stdout.close()
+    err = p.stderr.read()
+    assert p.wait(120) == 0 and "Traceback" not in err and "Broken pipe" not in err, err

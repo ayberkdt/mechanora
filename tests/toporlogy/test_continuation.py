@@ -1,6 +1,7 @@
 """Continuation of the interpolation exponent. Preregistration: docs/foundations/prereg/TMD_T3b_continuation.md."""
 from __future__ import annotations
 
+from pathlib import Path
 from typing import Any
 
 import numpy as np
@@ -11,6 +12,7 @@ from toporlogy.configuration.build import build_setup
 from toporlogy.configuration.registry import ConfigError
 from toporlogy.core.domain import Domain
 from toporlogy.design.interp import RAMP, SIMP
+from toporlogy.optimization.study import Result, Study
 from toporlogy.optimizers.schedule import InterpolationContinuation
 
 QS = [197.0, 98.5, 19.7, 9.85]                                      # Alexandersen (2022): q0, q0/2, q0/10, q0/20
@@ -33,13 +35,19 @@ def _long_double_pipe(**more: Any) -> dict[str, Any]:
 
 def _mbb(**more: Any) -> dict[str, Any]:
     return {"domain": {"type": "box", "shape": [60, 20]}, "material": {"E0": 1.0, "nu": 0.3},
-            "supports": [{"type": "roller", "axis": "x", "where": {"type": "plane", "axis": "x", "at": "min"}},
-                         {"type": "roller", "axis": "y", "where": {"type": "point", "at": ["max", "min"]}}],
+            "supports": [{"type": "fixed", "dofs": "x", "where": {"type": "plane", "axis": "x", "at": "min"}},
+                         {"type": "fixed", "dofs": "y", "where": {"type": "point", "at": ["max", "min"]}}],
             "load_cases": [{"loads": [{"type": "force", "where": {"type": "point", "at": ["min", "max"]},
                                        "force": [0, -1]}]}],
             "chain": [{"type": "density_filter", "rmin": 2.0}], "objective": "compliance",
             "constraints": [{"response": "volume", "upper": 0.5}], "optimizer": "oc",
             "run": {"max_iter": 120, "tol": 0.01}, **more}
+
+
+def _run(cfg: dict[str, Any]) -> tuple[Study, Result]:
+    """The study and its run with the limits of the config (``Study.run`` alone stops after 100 iterations)."""
+    s = build_setup(cfg).study
+    return s, s.run(**cfg["run"])
 
 
 def test_ic1_rule() -> None:
@@ -63,10 +71,10 @@ def test_ic2_one_value_changes_nothing() -> None:
 
 @pytest.mark.slow
 def test_ic3_ic4_channels_merge() -> None:
-    s = build_setup(_long_double_pipe(schedule={"type": "interpolation_continuation", "values": QS})).study
+    s, r = _run(_long_double_pipe(schedule={"type": "interpolation_continuation", "values": QS}))
     ref, its, g = topflow(s.physics.flow, 1 / 3, 2.5e4, 2.5e-4, 250.0)
-    r = s.run()
-    c = build_setup(_long_double_pipe()).study.run()
+    _, c = _run(_long_double_pipe())
+    assert s.schedule.finished
     mid = (45, slice(24, 36))                                       # between the pipes, half way
     print(f"\nIC3 published loop {ref:.5g} ({its} iterations); Study {r.objective:.5g} ({r.iterations}), "
           f"{r.objective / ref - 1:+.2%}; IC4 constant q {c.objective:.5g} ({c.iterations}), x {c.objective / ref:.3f}\n"
@@ -89,8 +97,21 @@ def test_ic5_refusals() -> None:
 
 
 def test_ic6_recorded_mbb() -> None:
-    a = build_setup(_mbb()).study.run()
-    b = build_setup(_mbb(schedule={"type": "interpolation_continuation", "values": [1, 2, 3], "every": 30})).study.run()
+    _, a = _run(_mbb())
+    _, b = _run(_mbb(schedule={"type": "interpolation_continuation", "values": [1, 2, 3], "every": 30}))
     print(f"\nIC6 half MBB beam: p = 3 {a.objective:.5g} ({a.iterations}), p = 1, 2, 3 {b.objective:.5g} ({b.iterations}), "
           f"{b.objective / a.objective - 1:+.2%}")
     assert b.iterations > 60
+
+
+def test_ic7_resume_restores_the_exponent(tmp_path: Path) -> None:
+    """Post hoc: a run continued from a checkpoint in the middle of a step is the uninterrupted run, bit for bit. The
+    checkpoint did not hold the interpolation, so the resumed run went on with the first value."""
+    cfg = _mbb(schedule={"type": "interpolation_continuation", "values": [1, 2, 3], "every": 6, "tol": 0.0})
+    ck = str(tmp_path / "run.ckpt")
+    full = build_setup(cfg).study.run(max_iter=16, tol=0.0)
+    build_setup(cfg).study.run(max_iter=9, tol=0.0, checkpoint=ck, checkpoint_every=9)
+    s = build_setup(cfg).study
+    r = s.run(max_iter=16, tol=0.0, resume=ck)
+    assert s.interp.penal == 3.0 and r.iterations == full.iterations
+    assert np.array_equal(r.x, full.x) and r.history["f0"] == full.history["f0"]

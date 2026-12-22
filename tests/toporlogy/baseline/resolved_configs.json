@@ -1327,12 +1327,12 @@
    }
   ],
   "domain": {
-   "h": 0.016666666666666666,
+   "h": 0.020833333333333332,
    "keep": null,
    "origin": null,
    "shape": [
-    60,
-    60
+    72,
+    48
    ],
    "thickness": 1.0,
    "type": "box",
@@ -1340,7 +1340,7 @@
   },
   "interpolation": {
    "emin_ratio": 1e-08,
-   "q": 10.0,
+   "q": 9.85,
    "type": "ramp"
   },
   "load_cases": [],
@@ -1420,11 +1420,11 @@
     {
      "where": {
       "hi": [
-       1.00001,
+       1.50001,
        0.33335
       ],
       "lo": [
-       0.99999,
+       1.49999,
        0.16665
       ],
       "type": "in_box"
@@ -1433,11 +1433,11 @@
     {
      "where": {
       "hi": [
-       1.00001,
+       1.50001,
        0.83335
       ],
       "lo": [
-       0.99999,
+       1.49999,
        0.66665
       ],
       "type": "in_box"
@@ -1460,13 +1460,23 @@
   "run": {
    "checkpoint_every": 0,
    "feasibility_tol": 0.001,
-   "max_iter": 60,
+   "max_iter": 160,
    "move_beta_ref": null,
    "seed": 0,
    "start": null,
    "tol": 0.01
   },
-  "schedule": null,
+  "schedule": {
+   "every": 40,
+   "tol": null,
+   "type": "interpolation_continuation",
+   "values": [
+    197,
+    98.5,
+    19.7,
+    9.85
+   ]
+  },
   "supports": []
  },
  "examples/research/fail_safe2d.yaml": {
@@ -3164,6 +3174,167 @@
      "y"
     ],
     "set": "left"
+   }
+  ]
+ },
+ "examples/research/michell_cantilever2d.yaml": {
+  "chain": [
+   {
+    "angle": null,
+    "density": true,
+    "type": "embed"
+   },
+   {
+    "backend": "auto",
+    "periodic": false,
+    "rmin": 1.8,
+    "type": "density_filter"
+   },
+   {
+    "beta": 1.0,
+    "eta": 0.5,
+    "type": "heaviside_projection"
+   },
+   {
+    "type": "passive"
+   }
+  ],
+  "combinations": [],
+  "connectivity": null,
+  "constraints": [
+   {
+    "name": null,
+    "response": {
+     "type": "volume",
+     "weighted": false
+    },
+    "scale": null,
+    "upper": 0.25
+   }
+  ],
+  "domain": {
+   "h": 1.0,
+   "keep": null,
+   "origin": null,
+   "shape": [
+    120,
+    60
+   ],
+   "thickness": 1.0,
+   "type": "box",
+   "void": null
+  },
+  "interpolation": {
+   "emin_ratio": 1e-06,
+   "penal": 3.0,
+   "type": "simp"
+  },
+  "load_cases": [
+   {
+    "loads": [
+     {
+      "force": [
+       0,
+       -1
+      ],
+      "name": null,
+      "type": "force",
+      "where": {
+       "hi": [
+        120,
+        31
+       ],
+       "lo": [
+        120,
+        29
+       ],
+       "surface": false,
+       "tol": null,
+       "type": "in_box"
+      }
+     }
+    ],
+    "name": "case1",
+    "supports": null,
+    "weight": 1.0
+   }
+  ],
+  "material": {
+   "E0": 1.0,
+   "nu": 0.3,
+   "orthotropic": null,
+   "phases": null,
+   "plane": "stress",
+   "rho": 1.0,
+   "strength": null
+  },
+  "name": "michell_cantilever2d",
+  "objective": {
+   "type": "compliance",
+   "weights": null
+  },
+  "optimizer": {
+   "albefa": 0.1,
+   "asydecr": 0.7,
+   "asyincr": 1.2,
+   "asyinit": 0.5,
+   "asymax": 10.0,
+   "asymin": 0.01,
+   "c": 1000.0,
+   "d": 1.0,
+   "move": 0.2,
+   "normalise": "first",
+   "raa0": 1e-05,
+   "type": "mma"
+  },
+  "output": {
+   "folder": "runs",
+   "snapshot_every": 0
+  },
+  "physics": {
+   "element": null,
+   "solver": {
+    "method": "auto",
+    "type": "direct"
+   },
+   "type": "elasticity"
+  },
+  "post": [
+   {
+    "max_nodes": 500,
+    "max_ratio": null,
+    "threshold": 0.5,
+    "type": "michell_reference",
+    "volume": "constraint"
+   }
+  ],
+  "robust": null,
+  "run": {
+   "checkpoint_every": 0,
+   "feasibility_tol": 0.001,
+   "max_iter": 200,
+   "move_beta_ref": null,
+   "seed": 0,
+   "start": null,
+   "tol": 0.005
+  },
+  "schedule": {
+   "beta0": 1.0,
+   "beta_max": 32.0,
+   "every": 25,
+   "tol": null,
+   "type": "beta_continuation"
+  },
+  "supports": [
+   {
+    "dofs": "all",
+    "name": null,
+    "type": "fixed",
+    "where": {
+     "at": "min",
+     "axis": "x",
+     "type": "plane"
+    }
    }
   ]
  },

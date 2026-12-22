@@ -59,3 +59,7 @@ TL3b (post hoc) with grids that follow the spirals: 0.412 % and 0.103 %, second 
 | TL5, TL6 | equal to 1e-9 |
 | TL7 | 36.00 in the L-shape, 23.82 in the full square |
 | TL8 | c E V/W² = 1.214 (497 nodes, 360 bars); above the predicted 1.0 … 1.2 |
+
+**Found by the example** `michell_cantilever2d`: with loaded nodes one element apart on a grid of stride 4 the first
+ground structure held only the short bars between them, and doubling its length reached no other bar; the step ended
+with "did not finish". The next shortest bar now sets the length; test TL7b.

@@ -1,0 +1,382 @@
+# python -m pytest tests/toporlogy/test_continuation.py -q -s -p no:randomly -p no:cacheprovider   (commit bafd190)
+.F
+IC3 published loop 24.296 (86 iterations); Study 22.132 (100), -8.91%; IC4 constant q 33.76 (100), x 1.390
+    solid between the pipes at half length: 0.00, 0.00, 1.00
+FFF
+=================================== FAILURES ===================================
+______________________ test_ic2_one_value_changes_nothing ______________________
+
+    def test_ic2_one_value_changes_nothing() -> None:
+>       a = build_setup(_mbb()).study.run(max_iter=15)
+            ^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_continuation.py:59: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/toporlogy/configuration/build.py:426: in build_setup
+    return build(resolve(apply_overrides(raw, overrides)))
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/configuration/resolve.py:238: in resolve
+    r = resolve_mesh(raw) if is_mesh_config(raw) else _resolve(raw)   # domain type mesh: own path
+                                                      ^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+raw = {'domain': {'type': 'box', 'shape': [60, 20]}, 'material': {'E0': 1.0, 'nu': 0.3}, 'supports': [{'type': 'roller', 'ax...n']}}], 'load_cases': [{'loads': [{'type': 'force', 'where': {'type': 'point', 'at': [...]}, 'force': [0, -1]}]}], ...}
+
+    def _resolve(raw: dict[str, Any]) -> dict[str, Any]:
+        errors: list[tuple[str, str]] = []
+        for k in raw:
+            if k not in SCHEMA_KEYS:
+                errors.append((k, f"unknown top-level key{suggest(k, SCHEMA_KEYS) or ''}"))
+        r: dict[str, Any] = {"name": str(raw.get("name") or "study")}
+        R = REGISTRY.resolve
+    
+        r["domain"] = R("domain", raw["domain"], "domain", errors) if "domain" in raw else None
+        mat = raw.get("material")
+        if isinstance(mat, dict) and "catalog" in mat:
+            from toporlogy.configuration.catalog import material_section
+            try:
+                mat = material_section(mat, U.active())
+            except ValueError as e:
+                errors.append(("material.catalog", str(e)))
+                mat = {k: v for k, v in mat.items() if k != "catalog"}
+        r["material"] = _section(mat, _MATERIAL, "material", errors, "material")
+        r["physics"] = R("physics", raw.get("physics", _DEFAULTS["physics"]), "physics", errors)
+        no_load = r["physics"] is not None and r["physics"]["type"] in (*NO_LOAD_PHYSICS, *THERMAL_LOAD_PHYSICS)
+        sinks_only = r["physics"] is not None and r["physics"]["type"] in UNHELD_PHYSICS
+        for k in _REQUIRED + (() if no_load else ("load_cases",)):
+            if k not in raw and not (k == "supports" and sinks_only):
+                errors.append((k, "required key is missing"))
+        r["supports"] = [R("support", s, join("supports", i), errors)
+                         for i, s in enumerate(_list(raw.get("supports"), "supports", errors, 1 if "supports" in raw
+                                                     else 0))]
+        cases = []
+        lc_min = 0 if no_load else (1 if "load_cases" in raw else 0)
+        for i, c in enumerate(_list(raw.get("load_cases"), "load_cases", errors, lc_min)):
+            cp = join("load_cases", i)
+            if not isinstance(c, dict):
+                errors.append((cp, "expected a mapping with loads (and optional name, weight, supports)"))
+                continue
+            head = _section({k: v for k, v in c.items() if k not in ("loads", "supports")}, _CASE, cp, errors,
+                            "load case")
+            if "loads" not in c:
+                errors.append((join(cp, "loads"), "required key of load case is missing"))
+            loads = [R("load", s, join(join(cp, "loads"), j), errors)
+                     for j, s in enumerate(_list(c.get("loads"), join(cp, "loads"), errors, 1 if "loads" in c else 0))]
+            sup = None
+            if c.get("supports") is not None:
+                sup = [R("support", s, join(join(cp, "supports"), j), errors)
+                       for j, s in enumerate(_list(c["supports"], join(cp, "supports"), errors, 1))]
+            cases.append({"name": head.get("name") or f"case{i + 1}", "weight": head.get("weight", 1.0),
+                          "supports": sup, "loads": loads})
+        names_seen = [c["name"] for c in cases]
+        for i, n in enumerate(names_seen):
+            if n in names_seen[:i]:
+                errors.append((join(join("load_cases", i), "name"), f'load case name "{n}" is used twice'))
+        r["load_cases"] = cases
+        combos = []
+        for i, cb in enumerate(_list(raw.get("combinations"), "combinations", errors)):
+            cp = join("combinations", i)
+            s = _section(cb, _COMBINATION, cp, errors, "combination")
+            f = s.get("factors")
+            if f is not None:
+                if not isinstance(f, dict) or not f:
+                    errors.append((join(cp, "factors"), "expected a mapping load case name -> factor"))
+                    f = {}
+                fac = {}
+                for k, v in f.items():
+                    if k not in names_seen:
+                        errors.append((join(join(cp, "factors"), str(k)), f'unknown load case{suggest(k, names_seen)}'))
+                    try:
+                        fac[str(k)] = Param(str(k), None, float).coerce(v, join(join(cp, "factors"), str(k)))
+                    except ConfigError as e:
+                        errors.extend(e.errors)
+                s["factors"] = fac
+            if s.get("name") is not None:
+                s["name"] = str(s["name"])
+                if s["name"] in names_seen:
+                    errors.append((join(cp, "name"), f'name "{s["name"]}" is used twice'))
+                names_seen.append(s["name"])
+            combos.append(s)
+        r["combinations"] = combos
+    
+        rb_raw = raw.get("robust")
+        sized = isinstance(rb_raw, dict) and rb_raw.get("min_solid") is not None
+        chain_raw = _list(raw.get("chain", [{"type": "density_filter"}] if sized else _DEFAULTS["chain"]), "chain",
+                          errors)
+        chain_raw = _resolve_robust(raw, r, chain_raw, errors)
+        links = [R("link", s, join("chain", i), errors) for i, s in enumerate(chain_raw)]
+        if all(lk is not None for lk in links):
+            ok = cast(list[dict[str, Any]], links)          # the same list, every entry checked just above
+            if not any(lk["type"] == "embed" for lk in ok):
+                lead = 0
+                while lead < len(ok) and ok[lead]["type"] in _TYING:
+                    lead += 1
+                links.insert(lead, R("link", "embed", "chain", errors))
+            if r["robust"] is not None and not any(lk["type"] == "heaviside_projection" for lk in ok):
+                at = next((i for i, lk in enumerate(ok) if lk["type"] == "passive"), len(ok))
+                links.insert(at, R("link", {"type": "heaviside_projection", "beta": 1.0,
+                                            "eta": r["robust"].get("eta_i") or 0.5}, "chain", errors))
+            if not any(lk["type"] == "passive" for lk in ok):
+                links.append(R("link", "passive", "chain", errors))
+        r["chain"] = links
+        r["interpolation"] = R("interpolation", raw.get("interpolation", _DEFAULTS["interpolation"]), "interpolation",
+                               errors)
+        r["objective"] = R("response", raw.get("objective", _DEFAULTS["objective"]), "objective", errors)
+    
+        cons = []
+        for i, c in enumerate(_list(raw.get("constraints", []), "constraints", errors)):
+            cp = join("constraints", i)
+            if isinstance(c, dict) and "response" not in c and "type" in c:     # shorthand {type: volume, upper: 0.5}
+                c = {"response": {k: v for k, v in c.items() if k not in _CONSTRAINT},
+                     **{k: v for k, v in c.items() if k in _CONSTRAINT}}
+            if not isinstance(c, dict):
+                errors.append((cp, "expected a mapping with response and upper"))
+                continue
+            if "response" not in c:
+                errors.append((join(cp, "response"), "required key of constraint is missing"))
+                continue
+            head = _section({k: v for k, v in c.items() if k != "response"}, _CONSTRAINT, cp, errors, "constraint")
+            cons.append({"response": R("response", c["response"], join(cp, "response"), errors), **head})
+        r["constraints"] = cons
+        r["optimizer"] = R("optimizer", raw.get("optimizer", _DEFAULTS["optimizer"]), "optimizer", errors)
+        sch = raw.get("schedule")
+        r["schedule"] = None if sch in (None, "none") else R("schedule", sch, "schedule", errors)
+        r["connectivity"] = _resolve_connectivity(raw, errors)
+        r["run"] = _section(raw.get("run"), _RUN, "run", errors, "run")
+        r["output"] = _section(raw.get("output"), _OUTPUT, "output", errors, "output")
+        post_raw = list(_list(raw.get("post", []), "post", errors))
+        cb = r["connectivity"]
+        if cb is not None and cb.get("gate") and not any(_type_of(p) == "connectivity_gate" for p in post_raw):
+            post_raw.insert(0, {"type": "connectivity_gate", "threshold": cb["threshold"], "repair": cb["repair"],
+                                "section": cb["repair_section"]})
+        r["post"] = [R("post", s, join("post", i), errors) for i, s in enumerate(post_raw)]
+        seen: list[str] = []
+        for i, p in enumerate(r["post"]):
+            if p is None:
+                continue
+            if p["type"] in _NEEDS_FINALIZE and "finalize" not in seen:
+                errors.append((join("post", i), f"post step {p['type']} needs a finalize step before it"))
+            seen.append(p["type"])
+        if "provenance" in raw:
+            r["provenance"] = raw["provenance"]
+        run = r["run"]
+        if run.get("max_iter", 1) < 1:
+            errors.append(("run.max_iter", "must be >= 1"))
+        if run.get("tol", 1) < 0:
+            errors.append(("run.tol", "must be >= 0"))
+        if errors:
+>           raise ConfigError(errors)
+E           toporlogy.configuration.registry.ConfigError: supports.0.axis: unknown parameter of support roller (parameters: where, normal, name); supports.0.normal: required parameter of support roller is missing; supports.1.axis: unknown parameter of support roller (parameters: where, normal, name); supports.1.normal: required parameter of support roller is missing
+
+src/toporlogy/configuration/resolve.py:388: ConfigError
+_________________________ test_ic3_ic4_channels_merge __________________________
+
+    @pytest.mark.slow
+    def test_ic3_ic4_channels_merge() -> None:
+        s = build_setup(_long_double_pipe(schedule={"type": "interpolation_continuation", "values": QS})).study
+        ref, its, g = topflow(s.physics.flow, 1 / 3, 2.5e4, 2.5e-4, 250.0)
+        r = s.run()
+        c = build_setup(_long_double_pipe()).study.run()
+        mid = (45, slice(24, 36))                                       # between the pipes, half way
+        print(f"\nIC3 published loop {ref:.5g} ({its} iterations); Study {r.objective:.5g} ({r.iterations}), "
+              f"{r.objective / ref - 1:+.2%}; IC4 constant q {c.objective:.5g} ({c.iterations}), x {c.objective / ref:.3f}\n"
+              f"    solid between the pipes at half length: {1 - g.reshape(90, 60)[mid].mean():.2f}, "
+              f"{r.xphys.reshape(90, 60)[mid].mean():.2f}, {c.xphys.reshape(90, 60)[mid].mean():.2f}")
+>       assert abs(r.objective / ref - 1) <= 0.02
+E       assert 0.08907904076329065 <= 0.02
+E        +  where 0.08907904076329065 = abs(((22.13195318442653 / 24.296238833906752) - 1))
+E        +    where 22.13195318442653 = Result(x=array([1., 1., 1., ..., 1., 1., 1.], shape=(5400,)), xphys=array([[1., 1., 1., ..., 1., 1., 1.],\n       [1., ...ble=True, max_violation=0.0, feasibility_tol=0.001, kkt_residual=0.46060645608490647, stationarity=0.46092195080473874).objective
+
+tests/toporlogy/test_continuation.py:75: AssertionError
+______________________________ test_ic5_refusals _______________________________
+
+    def test_ic5_refusals() -> None:
+        d = Domain((2, 2))
+        for interp, values, every, text in [(SIMP(d), [], 5, "values"), (SIMP(d), [0.5, 3], 5, "penal"),
+                                            (RAMP(d), [float("nan")], 5, "values"), (RAMP(d), [-1.0], 5, "values"),
+                                            (RAMP(d), [10.0], 0, "every"), (object(), [1.0], 5, "SIMP or RAMP")]:
+            with pytest.raises(ValueError, match=text):
+                InterpolationContinuation(interp, values, every)            # type: ignore[arg-type]
+>       with pytest.raises(ConfigError, match="SIMP or RAMP"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'SIMP or RAMP'
+E         Actual message: 'supports.0.axis: unknown parameter of support roller (parameters: where, normal, name); supports.0.normal: required parameter of support roller is missing; supports.1.axis: unknown parameter of support roller (parameters: where, normal, name); supports.1.normal: required parameter of support roller is missing'
+
+tests/toporlogy/test_continuation.py:86: AssertionError
+____________________________ test_ic6_recorded_mbb _____________________________
+
+    def test_ic6_recorded_mbb() -> None:
+>       a = build_setup(_mbb()).study.run()
+            ^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_continuation.py:92: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/toporlogy/configuration/build.py:426: in build_setup
+    return build(resolve(apply_overrides(raw, overrides)))
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/configuration/resolve.py:238: in resolve
+    r = resolve_mesh(raw) if is_mesh_config(raw) else _resolve(raw)   # domain type mesh: own path
+                                                      ^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+raw = {'domain': {'type': 'box', 'shape': [60, 20]}, 'material': {'E0': 1.0, 'nu': 0.3}, 'supports': [{'type': 'roller', 'ax...n']}}], 'load_cases': [{'loads': [{'type': 'force', 'where': {'type': 'point', 'at': [...]}, 'force': [0, -1]}]}], ...}
+
+    def _resolve(raw: dict[str, Any]) -> dict[str, Any]:
+        errors: list[tuple[str, str]] = []
+        for k in raw:
+            if k not in SCHEMA_KEYS:
+                errors.append((k, f"unknown top-level key{suggest(k, SCHEMA_KEYS) or ''}"))
+        r: dict[str, Any] = {"name": str(raw.get("name") or "study")}
+        R = REGISTRY.resolve
+    
+        r["domain"] = R("domain", raw["domain"], "domain", errors) if "domain" in raw else None
+        mat = raw.get("material")
+        if isinstance(mat, dict) and "catalog" in mat:
+            from toporlogy.configuration.catalog import material_section
+            try:
+                mat = material_section(mat, U.active())
+            except ValueError as e:
+                errors.append(("material.catalog", str(e)))
+                mat = {k: v for k, v in mat.items() if k != "catalog"}
+        r["material"] = _section(mat, _MATERIAL, "material", errors, "material")
+        r["physics"] = R("physics", raw.get("physics", _DEFAULTS["physics"]), "physics", errors)
+        no_load = r["physics"] is not None and r["physics"]["type"] in (*NO_LOAD_PHYSICS, *THERMAL_LOAD_PHYSICS)
+        sinks_only = r["physics"] is not None and r["physics"]["type"] in UNHELD_PHYSICS
+        for k in _REQUIRED + (() if no_load else ("load_cases",)):
+            if k not in raw and not (k == "supports" and sinks_only):
+                errors.append((k, "required key is missing"))
+        r["supports"] = [R("support", s, join("supports", i), errors)
+                         for i, s in enumerate(_list(raw.get("supports"), "supports", errors, 1 if "supports" in raw
+                                                     else 0))]
+        cases = []
+        lc_min = 0 if no_load else (1 if "load_cases" in raw else 0)
+        for i, c in enumerate(_list(raw.get("load_cases"), "load_cases", errors, lc_min)):
+            cp = join("load_cases", i)
+            if not isinstance(c, dict):
+                errors.append((cp, "expected a mapping with loads (and optional name, weight, supports)"))
+                continue
+            head = _section({k: v for k, v in c.items() if k not in ("loads", "supports")}, _CASE, cp, errors,
+                            "load case")
+            if "loads" not in c:
+                errors.append((join(cp, "loads"), "required key of load case is missing"))
+            loads = [R("load", s, join(join(cp, "loads"), j), errors)
+                     for j, s in enumerate(_list(c.get("loads"), join(cp, "loads"), errors, 1 if "loads" in c else 0))]
+            sup = None
+            if c.get("supports") is not None:
+                sup = [R("support", s, join(join(cp, "supports"), j), errors)
+                       for j, s in enumerate(_list(c["supports"], join(cp, "supports"), errors, 1))]
+            cases.append({"name": head.get("name") or f"case{i + 1}", "weight": head.get("weight", 1.0),
+                          "supports": sup, "loads": loads})
+        names_seen = [c["name"] for c in cases]
+        for i, n in enumerate(names_seen):
+            if n in names_seen[:i]:
+                errors.append((join(join("load_cases", i), "name"), f'load case name "{n}" is used twice'))
+        r["load_cases"] = cases
+        combos = []
+        for i, cb in enumerate(_list(raw.get("combinations"), "combinations", errors)):
+            cp = join("combinations", i)
+            s = _section(cb, _COMBINATION, cp, errors, "combination")
+            f = s.get("factors")
+            if f is not None:
+                if not isinstance(f, dict) or not f:
+                    errors.append((join(cp, "factors"), "expected a mapping load case name -> factor"))
+                    f = {}
+                fac = {}
+                for k, v in f.items():
+                    if k not in names_seen:
+                        errors.append((join(join(cp, "factors"), str(k)), f'unknown load case{suggest(k, names_seen)}'))
+                    try:
+                        fac[str(k)] = Param(str(k), None, float).coerce(v, join(join(cp, "factors"), str(k)))
+                    except ConfigError as e:
+                        errors.extend(e.errors)
+                s["factors"] = fac
+            if s.get("name") is not None:
+                s["name"] = str(s["name"])
+                if s["name"] in names_seen:
+                    errors.append((join(cp, "name"), f'name "{s["name"]}" is used twice'))
+                names_seen.append(s["name"])
+            combos.append(s)
+        r["combinations"] = combos
+    
+        rb_raw = raw.get("robust")
+        sized = isinstance(rb_raw, dict) and rb_raw.get("min_solid") is not None
+        chain_raw = _list(raw.get("chain", [{"type": "density_filter"}] if sized else _DEFAULTS["chain"]), "chain",
+                          errors)
+        chain_raw = _resolve_robust(raw, r, chain_raw, errors)
+        links = [R("link", s, join("chain", i), errors) for i, s in enumerate(chain_raw)]
+        if all(lk is not None for lk in links):
+            ok = cast(list[dict[str, Any]], links)          # the same list, every entry checked just above
+            if not any(lk["type"] == "embed" for lk in ok):
+                lead = 0
+                while lead < len(ok) and ok[lead]["type"] in _TYING:
+                    lead += 1
+                links.insert(lead, R("link", "embed", "chain", errors))
+            if r["robust"] is not None and not any(lk["type"] == "heaviside_projection" for lk in ok):
+                at = next((i for i, lk in enumerate(ok) if lk["type"] == "passive"), len(ok))
+                links.insert(at, R("link", {"type": "heaviside_projection", "beta": 1.0,
+                                            "eta": r["robust"].get("eta_i") or 0.5}, "chain", errors))
+            if not any(lk["type"] == "passive" for lk in ok):
+                links.append(R("link", "passive", "chain", errors))
+        r["chain"] = links
+        r["interpolation"] = R("interpolation", raw.get("interpolation", _DEFAULTS["interpolation"]), "interpolation",
+                               errors)
+        r["objective"] = R("response", raw.get("objective", _DEFAULTS["objective"]), "objective", errors)
+    
+        cons = []
+        for i, c in enumerate(_list(raw.get("constraints", []), "constraints", errors)):
+            cp = join("constraints", i)
+            if isinstance(c, dict) and "response" not in c and "type" in c:     # shorthand {type: volume, upper: 0.5}
+                c = {"response": {k: v for k, v in c.items() if k not in _CONSTRAINT},
+                     **{k: v for k, v in c.items() if k in _CONSTRAINT}}
+            if not isinstance(c, dict):
+                errors.append((cp, "expected a mapping with response and upper"))
+                continue
+            if "response" not in c:
+                errors.append((join(cp, "response"), "required key of constraint is missing"))
+                continue
+            head = _section({k: v for k, v in c.items() if k != "response"}, _CONSTRAINT, cp, errors, "constraint")
+            cons.append({"response": R("response", c["response"], join(cp, "response"), errors), **head})
+        r["constraints"] = cons
+        r["optimizer"] = R("optimizer", raw.get("optimizer", _DEFAULTS["optimizer"]), "optimizer", errors)
+        sch = raw.get("schedule")
+        r["schedule"] = None if sch in (None, "none") else R("schedule", sch, "schedule", errors)
+        r["connectivity"] = _resolve_connectivity(raw, errors)
+        r["run"] = _section(raw.get("run"), _RUN, "run", errors, "run")
+        r["output"] = _section(raw.get("output"), _OUTPUT, "output", errors, "output")
+        post_raw = list(_list(raw.get("post", []), "post", errors))
+        cb = r["connectivity"]
+        if cb is not None and cb.get("gate") and not any(_type_of(p) == "connectivity_gate" for p in post_raw):
+            post_raw.insert(0, {"type": "connectivity_gate", "threshold": cb["threshold"], "repair": cb["repair"],
+                                "section": cb["repair_section"]})
+        r["post"] = [R("post", s, join("post", i), errors) for i, s in enumerate(post_raw)]
+        seen: list[str] = []
+        for i, p in enumerate(r["post"]):
+            if p is None:
+                continue
+            if p["type"] in _NEEDS_FINALIZE and "finalize" not in seen:
+                errors.append((join("post", i), f"post step {p['type']} needs a finalize step before it"))
+            seen.append(p["type"])
+        if "provenance" in raw:
+            r["provenance"] = raw["provenance"]
+        run = r["run"]
+        if run.get("max_iter", 1) < 1:
+            errors.append(("run.max_iter", "must be >= 1"))
+        if run.get("tol", 1) < 0:
+            errors.append(("run.tol", "must be >= 0"))
+        if errors:
+>           raise ConfigError(errors)
+E           toporlogy.configuration.registry.ConfigError: supports.0.axis: unknown parameter of support roller (parameters: where, normal, name); supports.0.normal: required parameter of support roller is missing; supports.1.axis: unknown parameter of support roller (parameters: where, normal, name); supports.1.normal: required parameter of support roller is missing
+
+src/toporlogy/configuration/resolve.py:388: ConfigError
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+FAILED tests/toporlogy/test_continuation.py::test_ic2_one_value_changes_nothing
+FAILED tests/toporlogy/test_continuation.py::test_ic3_ic4_channels_merge - as...
+FAILED tests/toporlogy/test_continuation.py::test_ic5_refusals - AssertionErr...
+FAILED tests/toporlogy/test_continuation.py::test_ic6_recorded_mbb - toporlog...
+4 failed, 1 passed in 186.46s (0:03:06)
+exit 1

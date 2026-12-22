@@ -205,12 +205,13 @@ optimizer  - optimizer (4)
   simpl  line_search=armijo  c1=0.0001  max_backtrack=10  alpha_min=1e-12
          alpha_max=1000000000000.0  shift_tol=1e-10  psi_max=30.0  max_cycles=200
 
-schedule  - continuation schedule (3)
-  beta_continuation    beta0=1.0  beta_max=16.0  every=25  tol=null
-  multiplier_update    every=5  tol=0.001  min_updates=1  beta0=null  beta_max=16.0  beta_every=25
-                       reset_optimizer=false
-  robust_continuation  beta0=1.0  beta_max=32.0  every=50  tol=null  volume_every=20  target=null
-                       update_volume=true
+schedule  - continuation schedule (4)
+  beta_continuation           beta0=1.0  beta_max=16.0  every=25  tol=null
+  interpolation_continuation  values=?  every=50  tol=null
+  multiplier_update           every=5  tol=0.001  min_updates=1  beta0=null  beta_max=16.0
+                              beta_every=25  reset_optimizer=false
+  robust_continuation         beta0=1.0  beta_max=32.0  every=50  tol=null  volume_every=20
+                              target=null  update_volume=true
 
 post  - post-processing step after the run (16)
   bolt_check            positions=? [length]  axis=?  thread=?  bolt_E=? [force/length^2]

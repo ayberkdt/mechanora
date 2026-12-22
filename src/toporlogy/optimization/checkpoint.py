@@ -1,13 +1,14 @@
 """Checkpoint and restart of a :class:`~toporlogy.optimization.study.Study` run (docs/olcumler/checkpoint_onkayit.md).
 
 A checkpoint holds the *plain state* of the objects a run changes, not the objects: numbers, strings, NumPy arrays and
-torch tensors found in the attributes of the chain links (β of a projection, ...), the schedule (its counters), the
-optimizer (asymptotes, previous iterates, objective scale) and the responses (scales frozen at a first evaluation,
-recursively through wrapped responses), plus the design vector, the iteration, the history, the torch and NumPy
-random states and a fingerprint of the problem. Restoring writes those values back into the objects of a study built
-from the same configuration, so references between them (a schedule and its projection link) stay intact and
-nothing that cannot be serialised (factorisations, solvers, physics caches) is touched. A physics with its own run
-state (the warm start, model epoch and monotone cutoff floor of the non-linear physics) provides
+torch tensors found in the attributes of the chain links (β of a projection, ...), the interpolation (a scheduled
+exponent), the schedule (its counters), the optimizer (asymptotes, previous iterates, objective scale) and the
+responses (scales frozen at a first evaluation, recursively through wrapped responses), plus the design vector, the
+iteration, the history, the torch and NumPy random states and a fingerprint of the problem. Restoring writes those
+values back into the objects of a study built from the same configuration, so references between them (a schedule and
+its projection link) stay intact and nothing that cannot be serialised (factorisations, solvers, physics caches) is
+touched. A physics with its own run state (the warm start, model epoch and monotone cutoff floor of the non-linear
+physics) provides
 ``checkpoint_state()`` / ``restore_checkpoint_state(state)``; that state is saved and restored too (a checkpoint
 written before this existed has none, and its physics then starts fresh). The file is written to a
 temporary name and moved into place (``os.replace``), so a reader never sees half a file.
@@ -94,6 +95,7 @@ def save_checkpoint(path: str | Path, study: Any, payload: dict[str, Any]) -> No
     """Atomic write of the run state (``payload``: x, iteration, history, ...) and the captured objects."""
     state = {"version": CHECKPOINT_VERSION, "fingerprint": fingerprint(study), **payload,
              "links": [capture(lk) for lk in study.chain.links], "schedule": capture(study.schedule),
+             "interp": capture(study.interp),
              "optimizer": capture(study.optimizer), "objective": capture(study.objective),
              "constraints": [capture(c.response) for c in study.constraints],
              "physics": _physics_state(study),
@@ -117,6 +119,7 @@ def load_checkpoint(path: str | Path, study: Any) -> dict[str, Any]:
         raise ValueError(f"checkpoint {path} belongs to another problem (different {', '.join(diff)})")
     for lk, s in zip(study.chain.links, state["links"], strict=True):
         restore(lk, s)
+    restore(study.interp, state.get("interp", {}))              # absent in checkpoints written before 2026-12-22
     restore(study.schedule, state["schedule"])
     restore(study.optimizer, state["optimizer"])
     restore(study.objective, state["objective"])

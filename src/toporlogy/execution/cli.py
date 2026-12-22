@@ -1074,6 +1074,13 @@ def _with_torch_threads(fn: Any) -> int:
 
 def _dispatch(handlers: dict[str, Any], a: argparse.Namespace) -> int:
     try:
-        return handlers[a.command](a)
+        code: int = handlers[a.command](a)
+        sys.stdout.flush()
+        return code
     except ConfigError as e:
         return report_config_error(e, getattr(a, "config", ""), "validate")
+    except BrokenPipeError:                             # the reader closed the pipe, as in "toporlogy list | head"
+        if a.command in ("run", "explore", "report"):   # these leave files behind: an interrupted one is an error
+            raise
+        os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())      # nothing is left to print at exit
+        return EXIT_OK

@@ -183,6 +183,21 @@ def test_tl8_reference_for_an_optimised_cantilever(tmp_path: Any) -> None:
     assert "needs physics elasticity" in error(physics={"type": "nonlinear_elasticity"}, objective="end_compliance")
 
 
+def test_tl7b_post_hoc_loaded_nodes_off_the_coarse_grid() -> None:
+    """Found by the example: with a stride of 4 and three loaded nodes one element apart, the first ground structure
+    held only the short bars between them, and doubling its length reached no other bar."""
+    d = Domain((24, 12))
+    X = np.asarray(d.node_coords(), float)
+    fixed = np.array([2 * i + k for i in np.flatnonzero(X[:, 0] == 0) for k in range(2)])
+    F = np.zeros(d.ndof)
+    for y in (5, 6, 7):
+        F[2 * at(X, 24, y) + 1] = -1 / 3
+    coarse, lay, s = michell_number(d, fixed, F, 40)
+    fine = michell_number(d, fixed, F, 400)
+    print(f"\nTL7b W {coarse:.3f} at stride {s} ({len(lay.nodes)} nodes), {fine[0]:.3f} at stride {fine[2]}")
+    assert s == 4 and fine[2] == 1 and 1.0 <= coarse / fine[0] <= 1.05
+
+
 def test_tl9_refusals() -> None:
     X = grid(2, 2)
     pot = ground_structure(X)

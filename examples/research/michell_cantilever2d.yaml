@@ -1,0 +1,20 @@
+# How good is the optimum? A cantilever at 25 % volume, compared after the run with the best truss for the same load and
+# supports (linear programming with a proof of optimality). c E V / W^2 is 1 for the best truss of the same volume.
+# Method and checks: docs/foundations/prereg/TMD_T11_truss_layout.md
+name: michell_cantilever2d
+domain: {type: box, shape: [120, 60], h: 1.0}
+material: {E0: 1.0, nu: 0.3}
+supports:
+  - {type: fixed, where: {type: plane, axis: x, at: min}}
+load_cases:
+  - {loads: [{type: force, where: {type: in_box, lo: [120, 29], hi: [120, 31]}, force: [0, -1]}]}
+chain:
+  - {type: density_filter, rmin: 1.8}
+  - {type: heaviside_projection, beta: 1.0, eta: 0.5}
+objective: compliance
+constraints: [{response: volume, upper: 0.25}]
+optimizer: {type: mma, move: 0.2}
+schedule: {type: beta_continuation, beta_max: 32, every: 25}
+run: {max_iter: 200, tol: 0.005}
+post:
+  - {type: michell_reference, max_nodes: 500}

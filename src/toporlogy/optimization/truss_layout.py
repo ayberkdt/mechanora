@@ -192,7 +192,7 @@ def truss_layout(nodes: np.ndarray, held: np.ndarray, loads: np.ndarray, potenti
         if r.status == 2:
             if bool(active.all()):
                 raise ValueError("the loads cannot be carried by any of the potential bars (a mechanism)")
-            active |= length <= 2.0 * length[active].max()               # not enough bars yet
+            active |= length <= 2.0 * max(length[active].max(), length[~active].min())           # not enough bars yet
             continue
         if r.status != 0:
             raise RuntimeError(f"linear program: {r.message}")

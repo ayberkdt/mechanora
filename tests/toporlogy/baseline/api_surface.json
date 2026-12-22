@@ -8900,6 +8900,15 @@
    ],
    "class": "GCMMA"
   },
+  "InterpolationContinuation": {
+   "attrs": [
+    "finished",
+    "reset",
+    "state",
+    "update"
+   ],
+   "class": "InterpolationContinuation"
+  },
   "MMA": {
    "attrs": [
     "kkt_multipliers",
@@ -9057,6 +9066,15 @@
     "update"
    ],
    "class": "BetaContinuation"
+  },
+  "InterpolationContinuation": {
+   "attrs": [
+    "finished",
+    "reset",
+    "state",
+    "update"
+   ],
+   "class": "InterpolationContinuation"
   },
   "Schedule": {
    "attrs": [

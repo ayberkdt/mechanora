@@ -1,9 +1,11 @@
-# Double pipe of Borrvall and Petersson: two inlets, two outlets, Stokes flow, a third of the box may be fluid; least
-# dissipated power. Same data as Alexandersen (2022), Table 1, on a coarser mesh and without that code's continuation,
-# so the objective is not comparable with the published one (tests/toporlogy/test_flow.py::test_nf6 reproduces it).
+# Double pipe of Borrvall and Petersson in the longer box: two inlets, two outlets, Stokes flow, a third of the box may
+# be fluid; least dissipated power. The two channels merge into one wide one. The schedule lowers the exponent of the
+# resistance in the four steps of Alexandersen (2022); with a constant q = 10 the run ends with two separate channels
+# and 1.4 times the dissipation (docs/foundations/prereg/TMD_T3b_continuation.md). The published numbers are
+# reproduced in tests/toporlogy/test_flow.py::test_nf6 on the published mesh.
 # physics flow: docs/foundations/prereg/TMD_T3_flow.md. x = 1 is solid.
 name: double_pipe2d
-domain: {type: box, shape: [60, 60], h: 0.016666666666666666}
+domain: {type: box, shape: [72, 48], h: 0.020833333333333332}
 physics:
   type: flow
   viscosity: 1.0
@@ -12,14 +14,15 @@ physics:
     - {where: {type: in_box, lo: [-1.0e-6, 0.16665], hi: [0, 0.33335]}, velocity: [1.0, 0.0]}
     - {where: {type: in_box, lo: [-1.0e-6, 0.66665], hi: [0, 0.83335]}, velocity: [1.0, 0.0]}
   outlets:
-    - {where: {type: in_box, lo: [0.99999, 0.16665], hi: [1.00001, 0.33335]}}
-    - {where: {type: in_box, lo: [0.99999, 0.66665], hi: [1.00001, 0.83335]}}
+    - {where: {type: in_box, lo: [1.49999, 0.16665], hi: [1.50001, 0.33335]}}
+    - {where: {type: in_box, lo: [1.49999, 0.66665], hi: [1.50001, 0.83335]}}
 chain:
   - {type: density_filter, rmin: 1.2}
-interpolation: {type: ramp, q: 10.0, emin_ratio: 1.0e-8}
+interpolation: {type: ramp, q: 9.85, emin_ratio: 1.0e-8}
 objective: flow_dissipation
 constraints:
   - {response: fluid_volume, upper: 0.3333333333333333}
 optimizer: {type: mma, move: 0.2}
-run: {max_iter: 60, tol: 0.01}
+schedule: {type: interpolation_continuation, values: [197, 98.5, 19.7, 9.85], every: 40}
+run: {max_iter: 160, tol: 0.01}
 post: [{type: vtu}]
