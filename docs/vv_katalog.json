@@ -32,7 +32,8 @@
     "tensor_elasticity",
     "thermoelastic",
     "transient_heat",
-    "dynamics_newmark"
+    "dynamics_newmark",
+    "heat_conduction"
    ],
    "locking": "shear-locks in bending (parasitic shear)",
    "distortion": "regular grid, undistorted unit square/cube elements only (no Jacobian varies)",
@@ -87,7 +88,8 @@
     "tensor_elasticity",
     "thermoelastic",
     "transient_heat",
-    "dynamics_newmark"
+    "dynamics_newmark",
+    "heat_conduction"
    ],
    "locking": "shear-locks in bending",
    "distortion": "regular grid, undistorted unit square/cube elements only (no Jacobian varies)",
@@ -593,6 +595,33 @@
     "tests/toporlogy/test_transient_heat.py::test_th1_time_order"
    ],
    "scalar_modulus": "E_active scales the conductivity (k = conductivity E / E0); capacity linear in the physical density x"
+  },
+  {
+   "id": "heat_conduction",
+   "residual": "K(E) T + sum_f w_f(x) int N [h (T - T_inf) + eps sigma (T^4 - T_env^4)] dA = q",
+   "tangent": "K(E) + sum_f w_f(x) int N N^T (h + 4 eps sigma T^3) dA (exact)",
+   "matrix": "symmetric positive definite (every part needs a heat sink or a cooled surface)",
+   "solve": "Newton with backtracking on the convex potential, direct solver per step (one step without radiation)",
+   "devices": [
+    "cpu"
+   ],
+   "dims": [
+    2,
+    3
+   ],
+   "elements": [
+    "Q4",
+    "H8"
+   ],
+   "supports": "heat sinks = nodes of support type fixed (every component); optional when a surface is cooled",
+   "convergence": "nodal residual <= rtol x the largest nodal heat term (default 1e-11), else HeatConvergenceError",
+   "memory": "assembled sparse tangent and its factor",
+   "evidence": [
+    "tests/toporlogy/test_steady_heat.py::test_sh6_equals_scikit_fem_with_convection_and_radiation",
+    "tests/toporlogy/test_steady_heat.py::test_sh4_convecting_fin_converges_to_the_closed_form",
+    "tests/toporlogy/test_steady_heat.py::test_sh8_design_gradient_against_finite_differences"
+   ],
+   "scalar_modulus": "E_active scales the conductivity (k = conductivity E / E0); the physical density x weights the wetted faces (density, interface difference or product)"
   },
   {
    "id": "dynamics_newmark",
@@ -1273,7 +1302,8 @@
    "thermoelastic",
    "transient_heat",
    "dynamics_newmark",
-   "plate"
+   "plate",
+   "heat_conduction"
   ],
   "physics_x_response": {
    "buckling": {
@@ -1333,6 +1363,12 @@
      "evidence": [],
      "reason": "",
      "enforced": ""
+    },
+    "heat_conduction": {
+     "status": "UNSUPPORTED",
+     "evidence": [],
+     "reason": "needs the static state u (displacements); the state of heat_conduction is the nodal temperature",
+     "enforced": "catalog"
     }
    },
    "centre_of_mass": {
@@ -1387,6 +1423,12 @@
      "enforced": ""
     },
     "plate": {
+     "status": "NOT VERIFIED",
+     "evidence": [],
+     "reason": "does not read the study's physics (read from the code); combination not tested",
+     "enforced": ""
+    },
+    "heat_conduction": {
      "status": "NOT VERIFIED",
      "evidence": [],
      "reason": "does not read the study's physics (read from the code); combination not tested",
@@ -1464,6 +1506,12 @@
      ],
      "reason": "c = Fᵀ w with the plate's own load (pressure / transverse force)",
      "enforced": ""
+    },
+    "heat_conduction": {
+     "status": "UNSUPPORTED",
+     "evidence": [],
+     "reason": "needs the static state u (displacements); the state of heat_conduction is the nodal temperature",
+     "enforced": "catalog"
     }
    },
    "compliance_case": {
@@ -1522,6 +1570,12 @@
      "evidence": [],
      "reason": "",
      "enforced": ""
+    },
+    "heat_conduction": {
+     "status": "UNSUPPORTED",
+     "evidence": [],
+     "reason": "needs the static state u (displacements); the state of heat_conduction is the nodal temperature",
+     "enforced": "catalog"
     }
    },
    "conduction_connectivity": {
@@ -1576,6 +1630,12 @@
      "enforced": ""
     },
     "plate": {
+     "status": "NOT VERIFIED",
+     "evidence": [],
+     "reason": "does not read the study's physics (read from the code); combination not tested",
+     "enforced": ""
+    },
+    "heat_conduction": {
      "status": "NOT VERIFIED",
      "evidence": [],
      "reason": "does not read the study's physics (read from the code); combination not tested",
@@ -1638,6 +1698,12 @@
      "evidence": [],
      "reason": "does not read the study's physics (read from the code); combination not tested",
      "enforced": ""
+    },
+    "heat_conduction": {
+     "status": "NOT VERIFIED",
+     "evidence": [],
+     "reason": "does not read the study's physics (read from the code); combination not tested",
+     "enforced": ""
     }
    },
    "coupling_compliance": {
@@ -1696,6 +1762,12 @@
      "evidence": [],
      "reason": "does not read the study's physics (read from the code); combination not tested",
      "enforced": ""
+    },
+    "heat_conduction": {
+     "status": "NOT VERIFIED",
+     "evidence": [],
+     "reason": "does not read the study's physics (read from the code); combination not tested",
+     "enforced": ""
     }
    },
    "dilated_volume": {
@@ -1750,6 +1822,12 @@
      "enforced": ""
     },
     "plate": {
+     "status": "NOT VERIFIED",
+     "evidence": [],
+     "reason": "does not read the study's physics (read from the code); combination not tested",
+     "enforced": ""
+    },
+    "heat_conduction": {
      "status": "NOT VERIFIED",
      "evidence": [],
      "reason": "does not read the study's physics (read from the code); combination not tested",
@@ -1816,6 +1894,12 @@
      "evidence": [],
      "reason": "",
      "enforced": ""
+    },
+    "heat_conduction": {
+     "status": "UNSUPPORTED",
+     "evidence": [],
+     "reason": "needs the static state u (displacements); the state of heat_conduction is the nodal temperature",
+     "enforced": "catalog"
     }
    },
    "dynamic_compliance": {
@@ -1872,6 +1956,12 @@
      "enforced": ""
     },
     "plate": {
+     "status": "UNSUPPORTED",
+     "evidence": [],
+     "reason": "needs physics dynamics_newmark",
+     "enforced": "component"
+    },
+    "heat_conduction": {
      "status": "UNSUPPORTED",
      "evidence": [],
      "reason": "needs physics dynamics_newmark",
@@ -1934,6 +2024,12 @@
      "evidence": [],
      "reason": "does not read the study's physics (read from the code); combination not tested",
      "enforced": ""
+    },
+    "heat_conduction": {
+     "status": "NOT VERIFIED",
+     "evidence": [],
+     "reason": "does not read the study's physics (read from the code); combination not tested",
+     "enforced": ""
     }
    },
    "effective_stiffness": {
@@ -1988,6 +2084,12 @@
      "enforced": ""
     },
     "plate": {
+     "status": "NOT VERIFIED",
+     "evidence": [],
+     "reason": "does not read the study's physics (read from the code); combination not tested",
+     "enforced": ""
+    },
+    "heat_conduction": {
      "status": "NOT VERIFIED",
      "evidence": [],
      "reason": "does not read the study's physics (read from the code); combination not tested",
@@ -2051,6 +2153,12 @@
      "evidence": [],
      "reason": "",
      "enforced": ""
+    },
+    "heat_conduction": {
+     "status": "UNSUPPORTED",
+     "evidence": [],
+     "reason": "needs physics modal",
+     "enforced": "component"
     }
    },
    "end_compliance": {
@@ -2110,6 +2218,12 @@
      "evidence": [],
      "reason": "",
      "enforced": ""
+    },
+    "heat_conduction": {
+     "status": "UNSUPPORTED",
+     "evidence": [],
+     "reason": "needs physics nonlinear_elasticity",
+     "enforced": "component"
     }
    },
    "end_strain_energy": {
@@ -2168,6 +2282,12 @@
      "evidence": [],
      "reason": "",
      "enforced": ""
+    },
+    "heat_conduction": {
+     "status": "UNSUPPORTED",
+     "evidence": [],
+     "reason": "needs physics nonlinear_elasticity",
+     "enforced": "component"
     }
    },
    "frequency": {
@@ -2227,6 +2347,12 @@
      "evidence": [],
      "reason": "",
      "enforced": ""
+    },
+    "heat_conduction": {
+     "status": "UNSUPPORTED",
+     "evidence": [],
+     "reason": "needs physics modal",
+     "enforced": "component"
     }
    },
    "grey_level": {
@@ -2281,6 +2407,12 @@
      "enforced": ""
     },
     "plate": {
+     "status": "NOT VERIFIED",
+     "evidence": [],
+     "reason": "does not read the study's physics (read from the code); combination not tested",
+     "enforced": ""
+    },
+    "heat_conduction": {
      "status": "NOT VERIFIED",
      "evidence": [],
      "reason": "does not read the study's physics (read from the code); combination not tested",
@@ -2343,6 +2475,12 @@
      "evidence": [],
      "reason": "does not read the study's physics (read from the code); combination not tested",
      "enforced": ""
+    },
+    "heat_conduction": {
+     "status": "NOT VERIFIED",
+     "evidence": [],
+     "reason": "does not read the study's physics (read from the code); combination not tested",
+     "enforced": ""
     }
    },
    "local_volume": {
@@ -2397,6 +2535,12 @@
      "enforced": ""
     },
     "plate": {
+     "status": "NOT VERIFIED",
+     "evidence": [],
+     "reason": "does not read the study's physics (read from the code); combination not tested",
+     "enforced": ""
+    },
+    "heat_conduction": {
      "status": "NOT VERIFIED",
      "evidence": [],
      "reason": "does not read the study's physics (read from the code); combination not tested",
@@ -2459,6 +2603,12 @@
      "evidence": [],
      "reason": "does not read the study's physics (read from the code); combination not tested",
      "enforced": ""
+    },
+    "heat_conduction": {
+     "status": "NOT VERIFIED",
+     "evidence": [],
+     "reason": "does not read the study's physics (read from the code); combination not tested",
+     "enforced": ""
     }
    },
    "maximize": {
@@ -2514,6 +2664,77 @@
      "status": "NOT VERIFIED",
      "evidence": [],
      "reason": "composite: the weakest status of its parts",
+     "enforced": ""
+    },
+    "heat_conduction": {
+     "status": "NOT VERIFIED",
+     "evidence": [],
+     "reason": "composite: the weakest status of its parts",
+     "enforced": ""
+    }
+   },
+   "mean_temperature": {
+    "elasticity": {
+     "status": "UNSUPPORTED",
+     "evidence": [],
+     "reason": "needs physics heat_conduction",
+     "enforced": "component"
+    },
+    "elasticity_gmg": {
+     "status": "UNSUPPORTED",
+     "evidence": [],
+     "reason": "needs physics heat_conduction",
+     "enforced": "component"
+    },
+    "modal": {
+     "status": "UNSUPPORTED",
+     "evidence": [],
+     "reason": "needs physics heat_conduction",
+     "enforced": "component"
+    },
+    "nonlinear_elasticity": {
+     "status": "UNSUPPORTED",
+     "evidence": [],
+     "reason": "needs physics heat_conduction",
+     "enforced": "component"
+    },
+    "tensor_elasticity": {
+     "status": "UNSUPPORTED",
+     "evidence": [],
+     "reason": "needs physics heat_conduction",
+     "enforced": "component"
+    },
+    "thermoelastic": {
+     "status": "UNSUPPORTED",
+     "evidence": [],
+     "reason": "needs physics heat_conduction",
+     "enforced": "component"
+    },
+    "transient_heat": {
+     "status": "UNSUPPORTED",
+     "evidence": [],
+     "reason": "needs physics heat_conduction",
+     "enforced": "component"
+    },
+    "dynamics_newmark": {
+     "status": "UNSUPPORTED",
+     "evidence": [],
+     "reason": "needs physics heat_conduction",
+     "enforced": "component"
+    },
+    "plate": {
+     "status": "UNSUPPORTED",
+     "evidence": [],
+     "reason": "needs physics heat_conduction",
+     "enforced": "component"
+    },
+    "heat_conduction": {
+     "status": "SUPPORTED",
+     "evidence": [
+      "tests/toporlogy/test_steady_heat.py::test_sh8_design_gradient_against_finite_differences",
+      "tests/toporlogy/test_steady_heat.py::test_sh6_equals_scikit_fem_with_convection_and_radiation"
+     ],
+     "reason": "",
      "enforced": ""
     }
    },
@@ -2574,6 +2795,12 @@
      "evidence": [],
      "reason": "",
      "enforced": ""
+    },
+    "heat_conduction": {
+     "status": "UNSUPPORTED",
+     "evidence": [],
+     "reason": "needs physics modal",
+     "enforced": "component"
     }
    },
    "min_frequency": {
@@ -2633,6 +2860,77 @@
      "evidence": [],
      "reason": "",
      "enforced": ""
+    },
+    "heat_conduction": {
+     "status": "UNSUPPORTED",
+     "evidence": [],
+     "reason": "needs physics modal",
+     "enforced": "component"
+    }
+   },
+   "peak_temperature": {
+    "elasticity": {
+     "status": "UNSUPPORTED",
+     "evidence": [],
+     "reason": "needs physics heat_conduction",
+     "enforced": "component"
+    },
+    "elasticity_gmg": {
+     "status": "UNSUPPORTED",
+     "evidence": [],
+     "reason": "needs physics heat_conduction",
+     "enforced": "component"
+    },
+    "modal": {
+     "status": "UNSUPPORTED",
+     "evidence": [],
+     "reason": "needs physics heat_conduction",
+     "enforced": "component"
+    },
+    "nonlinear_elasticity": {
+     "status": "UNSUPPORTED",
+     "evidence": [],
+     "reason": "needs physics heat_conduction",
+     "enforced": "component"
+    },
+    "tensor_elasticity": {
+     "status": "UNSUPPORTED",
+     "evidence": [],
+     "reason": "needs physics heat_conduction",
+     "enforced": "component"
+    },
+    "thermoelastic": {
+     "status": "UNSUPPORTED",
+     "evidence": [],
+     "reason": "needs physics heat_conduction",
+     "enforced": "component"
+    },
+    "transient_heat": {
+     "status": "UNSUPPORTED",
+     "evidence": [],
+     "reason": "needs physics heat_conduction",
+     "enforced": "component"
+    },
+    "dynamics_newmark": {
+     "status": "UNSUPPORTED",
+     "evidence": [],
+     "reason": "needs physics heat_conduction",
+     "enforced": "component"
+    },
+    "plate": {
+     "status": "UNSUPPORTED",
+     "evidence": [],
+     "reason": "needs physics heat_conduction",
+     "enforced": "component"
+    },
+    "heat_conduction": {
+     "status": "SUPPORTED",
+     "evidence": [
+      "tests/toporlogy/test_steady_heat.py::test_sh8_design_gradient_against_finite_differences",
+      "tests/toporlogy/test_steady_heat.py::test_sh13_yaml_equals_python_and_runs"
+     ],
+     "reason": "",
+     "enforced": ""
     }
    },
    "phase_volume": {
@@ -2687,6 +2985,12 @@
      "enforced": ""
     },
     "plate": {
+     "status": "NOT VERIFIED",
+     "evidence": [],
+     "reason": "does not read the study's physics (read from the code); combination not tested",
+     "enforced": ""
+    },
+    "heat_conduction": {
      "status": "NOT VERIFIED",
      "evidence": [],
      "reason": "does not read the study's physics (read from the code); combination not tested",
@@ -2749,6 +3053,12 @@
      "evidence": [],
      "reason": "",
      "enforced": ""
+    },
+    "heat_conduction": {
+     "status": "UNSUPPORTED",
+     "evidence": [],
+     "reason": "needs the static state u (displacements); the state of heat_conduction is the nodal temperature",
+     "enforced": "catalog"
     }
    },
    "scenario_compliance": {
@@ -2808,6 +3118,12 @@
      "evidence": [],
      "reason": "",
      "enforced": ""
+    },
+    "heat_conduction": {
+     "status": "UNSUPPORTED",
+     "evidence": [],
+     "reason": "needs the static state u (displacements); the state of heat_conduction is the nodal temperature",
+     "enforced": "catalog"
     }
    },
    "stress": {
@@ -2867,6 +3183,12 @@
      "evidence": [],
      "reason": "",
      "enforced": ""
+    },
+    "heat_conduction": {
+     "status": "UNSUPPORTED",
+     "evidence": [],
+     "reason": "needs the static state u (displacements); the state of heat_conduction is the nodal temperature",
+     "enforced": "catalog"
     }
    },
    "stress_augmented_lagrangian": {
@@ -2923,6 +3245,77 @@
     "plate": {
      "status": "NOT VERIFIED",
      "evidence": [],
+     "reason": "",
+     "enforced": ""
+    },
+    "heat_conduction": {
+     "status": "UNSUPPORTED",
+     "evidence": [],
+     "reason": "needs the static state u (displacements); the state of heat_conduction is the nodal temperature",
+     "enforced": "catalog"
+    }
+   },
+   "thermal_compliance": {
+    "elasticity": {
+     "status": "UNSUPPORTED",
+     "evidence": [],
+     "reason": "needs physics heat_conduction",
+     "enforced": "component"
+    },
+    "elasticity_gmg": {
+     "status": "UNSUPPORTED",
+     "evidence": [],
+     "reason": "needs physics heat_conduction",
+     "enforced": "component"
+    },
+    "modal": {
+     "status": "UNSUPPORTED",
+     "evidence": [],
+     "reason": "needs physics heat_conduction",
+     "enforced": "component"
+    },
+    "nonlinear_elasticity": {
+     "status": "UNSUPPORTED",
+     "evidence": [],
+     "reason": "needs physics heat_conduction",
+     "enforced": "component"
+    },
+    "tensor_elasticity": {
+     "status": "UNSUPPORTED",
+     "evidence": [],
+     "reason": "needs physics heat_conduction",
+     "enforced": "component"
+    },
+    "thermoelastic": {
+     "status": "UNSUPPORTED",
+     "evidence": [],
+     "reason": "needs physics heat_conduction",
+     "enforced": "component"
+    },
+    "transient_heat": {
+     "status": "UNSUPPORTED",
+     "evidence": [],
+     "reason": "needs physics heat_conduction",
+     "enforced": "component"
+    },
+    "dynamics_newmark": {
+     "status": "UNSUPPORTED",
+     "evidence": [],
+     "reason": "needs physics heat_conduction",
+     "enforced": "component"
+    },
+    "plate": {
+     "status": "UNSUPPORTED",
+     "evidence": [],
+     "reason": "needs physics heat_conduction",
+     "enforced": "component"
+    },
+    "heat_conduction": {
+     "status": "SUPPORTED",
+     "evidence": [
+      "tests/toporlogy/test_steady_heat.py::test_sh8_design_gradient_against_finite_differences",
+      "tests/toporlogy/test_steady_heat.py::test_sh7_objective_and_sensitivity_of_the_99_line_heat_code"
+     ],
      "reason": "",
      "enforced": ""
     }
@@ -2985,6 +3378,12 @@
      "evidence": [],
      "reason": "needs physics transient_heat",
      "enforced": "component"
+    },
+    "heat_conduction": {
+     "status": "UNSUPPORTED",
+     "evidence": [],
+     "reason": "needs physics transient_heat",
+     "enforced": "component"
     }
    },
    "volume": {
@@ -3043,6 +3442,12 @@
      "evidence": [],
      "reason": "does not read the study's physics (read from the code); combination not tested",
      "enforced": ""
+    },
+    "heat_conduction": {
+     "status": "NOT VERIFIED",
+     "evidence": [],
+     "reason": "does not read the study's physics (read from the code); combination not tested",
+     "enforced": ""
     }
    },
    "weighted_sum": {
@@ -3095,6 +3500,12 @@
      "enforced": ""
     },
     "plate": {
+     "status": "NOT VERIFIED",
+     "evidence": [],
+     "reason": "composite: the weakest status of its parts",
+     "enforced": ""
+    },
+    "heat_conduction": {
      "status": "NOT VERIFIED",
      "evidence": [],
      "reason": "composite: the weakest status of its parts",

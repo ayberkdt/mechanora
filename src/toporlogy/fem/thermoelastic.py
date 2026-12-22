@@ -162,6 +162,11 @@ class ThermoElasticPhysics:
         self.te, self.domain, self.T = te, te.domain, T
         self.n_solves = 0
 
+    @property
+    def free(self) -> np.ndarray:
+        """Unknowns of the state that no support fixes."""
+        return self.te.mech.free
+
     def total_load(self, E: torch.Tensor, F: Any) -> torch.Tensor:
         F2 = torch.as_tensor(np.asarray(F, float), dtype=E.dtype)
         F2 = F2[:, None] if F2.ndim == 1 else F2

@@ -56,6 +56,7 @@ def two_case_supports(base: dict[str, Any]) -> list[dict[str, Any]]:
 
 
 TRANSIENT = ("transient_heat", "dynamics_newmark")
+OTHER_STATE = ("heat_conduction",)                                    # static state, but no displacement field
 HEAT_BASE = {k: v for k, v in B2.items() if k != "load_cases"}        # heat: no load cases, supports are sinks
 
 
@@ -63,6 +64,8 @@ def physics_for(p: str) -> tuple[dict[str, Any], dict[str, Any]]:
     """(base config, physics spec) able to build physics ``p`` with a volume constraint."""
     if p == "transient_heat":
         return HEAT_BASE, {"type": p, "dt": 0.5, "n_steps": 3, "source_density": 1.0}
+    if p == "heat_conduction":
+        return HEAT_BASE, {"type": p, "source_density": 1.0}
     if p == "dynamics_newmark":
         return B2, {"type": p, "dt": 1.0, "n_steps": 3}
     if p == "thermoelastic":
@@ -85,7 +88,11 @@ STATE = {  # response spec (objective) for a state response
     "compliance_case": "compliance_case",
     "transient_thermal_compliance": "transient_thermal_compliance",
     "dynamic_compliance": "dynamic_compliance",
+    "thermal_compliance": "thermal_compliance",
+    "mean_temperature": "mean_temperature",
+    "peak_temperature": {"type": "peak_temperature", "T_max": 10.0},
 }
+HEAT_RESPONSES = ("thermal_compliance", "mean_temperature", "peak_temperature")
 EIGEN = {"frequency": {"type": "maximize", "response": {"type": "frequency"}},
          "eigenvalue": {"type": "maximize", "response": {"type": "eigenvalue"}},
          "min_eigenvalue_ks": {"type": "maximize", "response": {"type": "min_eigenvalue_ks"}},
@@ -95,7 +102,7 @@ EIGEN = {"frequency": {"type": "maximize", "response": {"type": "frequency"}},
 def cell_probe(response: str, physics: str) -> dict[str, Any]:
     base, ph = physics_for(physics)
     if response == "buckling":
-        no_state = physics == "modal" or physics in TRANSIENT
+        no_state = physics == "modal" or physics in TRANSIENT or physics in OTHER_STATE
         obj = "end_compliance" if physics == "nonlinear_elasticity" else "volume" if no_state else "compliance"
         cons = [BUCK] if no_state else [VOL, BUCK]
         return mod(base, physics=ph, objective=obj, constraints=cons)
@@ -121,7 +128,9 @@ def cell_pattern(response: str, physics: str) -> str:
         return r"needs physics transient_heat"
     if response == "dynamic_compliance":
         return r"needs physics dynamics_newmark"
-    if physics in TRANSIENT:
+    if response in HEAT_RESPONSES:
+        return r"needs physics heat_conduction"
+    if physics in TRANSIENT or physics in OTHER_STATE:
         return rf"unsupported combination \(catalog\): response {response} with physics {physics}: needs the static " \
                r"state u"
     if physics == "modal":

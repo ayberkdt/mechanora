@@ -48,10 +48,12 @@ class BoundaryConditions:
     supports : default supports of every case without its own
     cases : load cases (names unique)
     combinations : optional linear combinations; :meth:`F` then returns cases followed by combinations
+    allow_unsupported : accept a case without supports (a scalar physics whose supports are heat sinks and may be
+        missing); default: refused
     """
 
     def __init__(self, domain: Domain, supports: Sequence[Support], cases: Sequence[LoadCase],
-                 combinations: Sequence[Combination] = ()) -> None:
+                 combinations: Sequence[Combination] = (), allow_unsupported: bool = False) -> None:
         self.domain = domain
         self.info = part_info(domain)
         self.supports = list(supports)
@@ -80,7 +82,7 @@ class BoundaryConditions:
         resolved: dict[tuple[int, ...], ConstraintSet] = {}
         for c in self.cases:
             sup = list(c.supports) if c.supports is not None else self.supports
-            if not sup:
+            if not sup and not allow_unsupported:
                 raise ValueError(f"load case {c.name!r} has no supports")
             ids = tuple(id(s) for s in sup)
             if ids not in resolved:

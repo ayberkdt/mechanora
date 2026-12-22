@@ -74,7 +74,8 @@ _MESH = ("general meshes (toporlogy.fem.mesh); signed detJ checked at every quad
 ELEMENTS: tuple[Element, ...] = (
     Element("Q4", 2, "square", 4, 2, "bilinear", "2 x 2 Gauss", ("elasticity", "modal", "nonlinear_elasticity",
                                                                   "tensor_elasticity", "thermoelastic",
-                                                                  "transient_heat", "dynamics_newmark"),
+                                                                  "transient_heat", "dynamics_newmark",
+                                                                  "heat_conduction"),
             "shear-locks in bending (parasitic shear)", _GRID, ("andreassen_2011", "cook_2002"),
             (T + "test_fem_mms.py::test_manufactured_solution_converges_at_second_order",
              T + "test_skfem_crosscheck.py::test_x1_stiffness",
@@ -88,7 +89,7 @@ ELEMENTS: tuple[Element, ...] = (
             "fem/elements.py: ke_q4im_from_D"),
     Element("H8", 3, "cube", 8, 3, "trilinear", "2 x 2 x 2 Gauss",
             ("elasticity", "elasticity_gmg", "modal", "nonlinear_elasticity", "tensor_elasticity", "thermoelastic",
-             "transient_heat", "dynamics_newmark"),
+             "transient_heat", "dynamics_newmark", "heat_conduction"),
             "shear-locks in bending", _GRID,
             ("liu_tovar_2014", "cook_2002"),
             (T + "test_fem_mms.py::test_manufactured_solution_converges_at_second_order",
@@ -260,6 +261,19 @@ PHYSICS: tuple[Physics, ...] = (
              T + "test_transient_study.py::test_hs3_gradient_finite_difference",
              T + "test_transient_heat.py::test_th1_time_order"),
             "E_active scales the conductivity (k = conductivity E / E0); capacity linear in the physical density x"),
+    Physics("heat_conduction", "K(E) T + sum_f w_f(x) int N [h (T - T_inf) + eps sigma (T^4 - T_env^4)] dA = q",
+            "K(E) + sum_f w_f(x) int N N^T (h + 4 eps sigma T^3) dA (exact)",
+            "symmetric positive definite (every part needs a heat sink or a cooled surface)",
+            "Newton with backtracking on the convex potential, direct solver per step (one step without radiation)",
+            ("cpu",), (2, 3), ("Q4", "H8"),
+            "heat sinks = nodes of support type fixed (every component); optional when a surface is cooled",
+            "nodal residual <= rtol x the largest nodal heat term (default 1e-11), else HeatConvergenceError",
+            "assembled sparse tangent and its factor",
+            (T + "test_steady_heat.py::test_sh6_equals_scikit_fem_with_convection_and_radiation",
+             T + "test_steady_heat.py::test_sh4_convecting_fin_converges_to_the_closed_form",
+             T + "test_steady_heat.py::test_sh8_design_gradient_against_finite_differences"),
+            "E_active scales the conductivity (k = conductivity E / E0); the physical density x weights the wetted "
+            "faces (density, interface difference or product)"),
     Physics("dynamics_newmark", "M(x) u'' + C u' + K(E) u = s(t) F (Newmark average acceleration, from rest, Rayleigh "
                                 "C = a M + b K)", "K_eff = K + c0 M + c1 C, linear in E and rho",
             "symmetric positive definite (M SPD: rhomin_ratio > 0)",
@@ -902,7 +916,7 @@ class Cell:
 
 
 PHYS = ("elasticity", "elasticity_gmg", "modal", "nonlinear_elasticity", "tensor_elasticity", "thermoelastic",
-        "transient_heat", "dynamics_newmark", "plate")
+        "transient_heat", "dynamics_newmark", "plate", "heat_conduction")
 
 # responses that do not read the study's physics (no state solve, or an own auxiliary solve); evidence with elasticity
 PHYSICS_INDEPENDENT: dict[str, tuple[str, ...]] = {
@@ -930,10 +944,15 @@ _NV = Cell(NOT_VERIFIED)
 TRANSIENT_PHYSICS = ("transient_heat", "dynamics_newmark")
 _NO_STATE_TRANSIENT = Cell(UNSUPPORTED, reason="needs the static state u; the transient physics integrates a time "
                                                "history (no static state)", enforced="catalog")
-_STATE_T = {p: _NO_STATE_TRANSIENT for p in TRANSIENT_PHYSICS}
-_MODAL_ONLY_T = {p: _MODAL_ONLY for p in TRANSIENT_PHYSICS}
+# physics whose static state is not a displacement field
+_OTHER_STATE = {"heat_conduction": Cell(UNSUPPORTED, reason="needs the static state u (displacements); the state of "
+                                                            "heat_conduction is the nodal temperature",
+                                        enforced="catalog")}
+_NO_DISPLACEMENT = (*TRANSIENT_PHYSICS, *_OTHER_STATE)
+_STATE_T = {**{p: _NO_STATE_TRANSIENT for p in TRANSIENT_PHYSICS}, **_OTHER_STATE}
+_MODAL_ONLY_T = {p: _MODAL_ONLY for p in _NO_DISPLACEMENT}
 _NONLINEAR_ONLY_T = {p: Cell(UNSUPPORTED, reason="needs physics nonlinear_elasticity", enforced="component")
-                     for p in TRANSIENT_PHYSICS}
+                     for p in _NO_DISPLACEMENT}
 
 
 def _row(**cells: Cell) -> dict[str, Cell]:
@@ -1036,6 +1055,14 @@ RESPONSE_MATRIX: dict[str, dict[str, Cell]] = {
             (T + "test_transient_study.py::test_ds1_value_equals_direct_run",
              T + "test_transient_study.py::test_ds2_value_equals_dense_newmark",
              T + "test_transient_study.py::test_ds3_gradient_finite_difference")))},
+    **{r: {p: (Cell(SUPPORTED, (T + "test_steady_heat.py::test_sh8_design_gradient_against_finite_differences", ev))
+               if p == "heat_conduction" else
+               Cell(UNSUPPORTED, reason="needs physics heat_conduction", enforced="component")) for p in PHYS}
+       for r, ev in (
+           ("thermal_compliance", T + "test_steady_heat.py::test_sh7_objective_and_sensitivity_of_the_99_line_heat_"
+                                      "code"),
+           ("mean_temperature", T + "test_steady_heat.py::test_sh6_equals_scikit_fem_with_convection_and_radiation"),
+           ("peak_temperature", T + "test_steady_heat.py::test_sh13_yaml_equals_python_and_runs"))},
 }
 
 

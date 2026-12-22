@@ -116,10 +116,11 @@ def _loads(ctx: BuildContext, specs: Sequence[dict[str, Any]], path: str, prefix
     return out
 
 
-def _boundary_conditions(domain: Any, supports: list[Any], cases: list[Any], combos: list[Any]) -> Any:
+def _boundary_conditions(domain: Any, supports: list[Any], cases: list[Any], combos: list[Any],
+                         heat_sinks: bool = False) -> Any:
     from toporlogy.boundary import BoundaryConditions
     try:
-        return BoundaryConditions(domain, supports, cases, combos)
+        return BoundaryConditions(domain, supports, cases, combos, allow_unsupported=heat_sinks)
     except ValueError as e:
         raise ConfigError(str(e), "load_cases") from None
 
@@ -270,7 +271,8 @@ def build(resolved: dict[str, Any]) -> Setup:
         dummy._no_interface = True
         lcs = [LoadCase("modal", [dummy])]
     combos = [Combination(cb["name"], dict(cb["factors"])) for cb in combos_r]
-    bcs = _boundary_conditions(d, default_sup, lcs, combos)
+    sinks = r["physics"]["type"] in HEAT_SINK_PHYSICS
+    bcs = _boundary_conditions(d, default_sup, lcs, combos, sinks)
 
     cb = r.get("connectivity")
     plan = None
@@ -310,9 +312,9 @@ def build(resolved: dict[str, Any]) -> Setup:
             # those are counted in frozen_interface_cells / the domain's keep, so count the new tie cells only
             info["ties"] = int((plan.ties & ~d0.keep).sum())
             d = ctx.domain = plan.domain
-            bcs = _boundary_conditions(d, default_sup, lcs, combos)
+            bcs = _boundary_conditions(d, default_sup, lcs, combos, sinks)
     ctx.bc = bcs
-    rep = _check_bc(bcs, r["load_cases"], r["physics"]["type"] in HEAT_SINK_PHYSICS)
+    rep = _check_bc(bcs, r["load_cases"], sinks)
     if no_load:
         F = d.load_vector(1)
         cases: list[dict[str, Any]] = []

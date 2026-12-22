@@ -1613,6 +1613,150 @@
    }
   ]
  },
+ "examples/research/heat_sink2d.yaml": {
+  "chain": [
+   {
+    "angle": null,
+    "density": true,
+    "type": "embed"
+   },
+   {
+    "backend": "auto",
+    "periodic": false,
+    "rmin": 1.5,
+    "type": "density_filter"
+   },
+   {
+    "beta": 1.0,
+    "eta": 0.5,
+    "type": "heaviside_projection"
+   },
+   {
+    "type": "passive"
+   }
+  ],
+  "combinations": [],
+  "connectivity": null,
+  "constraints": [
+   {
+    "name": null,
+    "response": {
+     "type": "volume",
+     "weighted": false
+    },
+    "scale": null,
+    "upper": 0.4
+   }
+  ],
+  "domain": {
+   "h": 1.0,
+   "keep": null,
+   "origin": null,
+   "shape": [
+    60,
+    60
+   ],
+   "thickness": 1.0,
+   "type": "box",
+   "void": null
+  },
+  "interpolation": {
+   "emin_ratio": 0.001,
+   "penal": 3.0,
+   "type": "simp"
+  },
+  "load_cases": [],
+  "material": {
+   "E0": 1.0,
+   "nu": 0.3,
+   "orthotropic": null,
+   "phases": null,
+   "plane": "stress",
+   "rho": 1.0,
+   "strength": null
+  },
+  "name": "heat_sink2d",
+  "objective": {
+   "reference": null,
+   "type": "thermal_compliance"
+  },
+  "optimizer": {
+   "albefa": 0.1,
+   "asydecr": 0.7,
+   "asyincr": 1.2,
+   "asyinit": 0.5,
+   "asymax": 10.0,
+   "asymin": 0.01,
+   "c": 1000.0,
+   "d": 1.0,
+   "move": 0.2,
+   "normalise": "first",
+   "raa0": 1e-05,
+   "type": "mma"
+  },
+  "output": {
+   "folder": "runs",
+   "snapshot_every": 0
+  },
+  "physics": {
+   "conductivity": 1.0,
+   "element": null,
+   "interface": null,
+   "max_iter": 60,
+   "power": 0.0,
+   "rtol": 1e-11,
+   "sides": null,
+   "sink_temperature": 0.0,
+   "source": null,
+   "source_density": 0.01,
+   "stefan_boltzmann": null,
+   "surfaces": null,
+   "type": "heat_conduction"
+  },
+  "post": [
+   {
+    "name": "result",
+    "type": "vtu"
+   }
+  ],
+  "robust": null,
+  "run": {
+   "checkpoint_every": 0,
+   "feasibility_tol": 0.001,
+   "max_iter": 150,
+   "move_beta_ref": null,
+   "seed": 0,
+   "start": null,
+   "tol": 0.01
+  },
+  "schedule": {
+   "beta0": 1.0,
+   "beta_max": 8.0,
+   "every": 30,
+   "tol": null,
+   "type": "beta_continuation"
+  },
+  "supports": [
+   {
+    "dofs": "all",
+    "name": null,
+    "type": "fixed",
+    "where": {
+     "hi": [
+      0,
+      33
+     ],
+     "lo": [
+      -0.5,
+      27
+     ],
+     "surface": false,
+     "tol": null,
+     "type": "in_box"
+    }
+   }
+  ]
+ },
  "examples/research/inverter2d.yaml": {
   "chain": [
    {
@@ -2097,6 +2241,148 @@
     "set": "left"
    }
   ]
+ },
+ "examples/research/radiator_fin2d.yaml": {
+  "chain": [
+   {
+    "angle": null,
+    "density": true,
+    "type": "embed"
+   },
+   {
+    "backend": "auto",
+    "periodic": false,
+    "rmin": 2.0,
+    "type": "density_filter"
+   },
+   {
+    "type": "passive"
+   }
+  ],
+  "combinations": [],
+  "connectivity": null,
+  "constraints": [
+   {
+    "name": null,
+    "response": {
+     "type": "volume",
+     "weighted": false
+    },
+    "scale": null,
+    "upper": 0.5
+   }
+  ],
+  "domain": {
+   "h": 0.005,
+   "keep": null,
+   "origin": null,
+   "shape": [
+    80,
+    40
+   ],
+   "thickness": 0.002,
+   "type": "box",
+   "void": null
+  },
+  "interpolation": {
+   "emin_ratio": 0.0001,
+   "penal": 3.0,
+   "type": "simp"
+  },
+  "load_cases": [],
+  "material": {
+   "E0": 1.0,
+   "nu": 0.3,
+   "orthotropic": null,
+   "phases": null,
+   "plane": "stress",
+   "rho": 1.0,
+   "strength": null
+  },
+  "name": "radiator_fin2d",
+  "objective": {
+   "type": "mean_temperature",
+   "where": {
+    "hi": [
+     0.0,
+     0.05
+    ],
+    "lo": [
+     -0.001,
+     0.0
+    ],
+    "surface": false,
+    "tol": null,
+    "type": "in_box"
+   }
+  },
+  "optimizer": {
+   "albefa": 0.1,
+   "asydecr": 0.7,
+   "asyincr": 1.2,
+   "asyinit": 0.5,
+   "asymax": 10.0,
+   "asymin": 0.01,
+   "c": 1000.0,
+   "d": 1.0,
+   "move": 0.2,
+   "normalise": "first",
+   "raa0": 1e-05,
+   "type": "mma"
+  },
+  "output": {
+   "folder": "runs",
+   "snapshot_every": 0
+  },
+  "physics": {
+   "conductivity": 170.0,
+   "element": null,
+   "interface": null,
+   "max_iter": 60,
+   "power": 15.0,
+   "rtol": 1e-11,
+   "sides": {
+    "T_env": 3.0,
+    "emissivity": 0.85,
+    "faces": 1
+   },
+   "sink_temperature": 0.0,
+   "source": {
+    "hi": [
+     0.0,
+     0.05
+    ],
+    "lo": [
+     -0.001,
+     0.0
+    ],
+    "surface": false,
+    "tol": null,
+    "type": "in_box"
+   },
+   "source_density": 0.0,
+   "stefan_boltzmann": null,
+   "surfaces": null,
+   "type": "heat_conduction"
+  },
+  "post": [
+   {
+    "name": "result",
+    "type": "vtu"
+   }
+  ],
+  "robust": null,
+  "run": {
+   "checkpoint_every": 0,
+   "feasibility_tol": 0.001,
+   "max_iter": 80,
+   "move_beta_ref": null,
+   "seed": 0,
+   "start": null,
+   "tol": 0.01
+  },
+  "schedule": null,
+  "supports": []
  },
  "examples/research/shell_cylinder.yaml": {
   "chain": [

@@ -2133,6 +2133,44 @@
   "register": "<method>",
   "register_schedules": "register_schedules()"
  },
+ "toporlogy.configuration.components.thermal": {
+  "BuildContext": {
+   "attrs": [
+    "bc",
+    "chain",
+    "domain",
+    "fixed",
+    "interfaces",
+    "interp",
+    "n_cases",
+    "objective",
+    "part",
+    "path",
+    "physics",
+    "robust",
+    "solver"
+   ],
+   "class": "BuildContext"
+  },
+  "ConfigError": {
+   "attrs": [
+    "add_note",
+    "args",
+    "with_traceback"
+   ],
+   "class": "ConfigError"
+  },
+  "REGISTRY": "<Registry>",
+  "annotations": "<_Feature>",
+  "checked_selector": "checked_selector(ctx,v,key)",
+  "cooled_surfaces": "cooled_surfaces(ctx,surfaces,interface,sides)",
+  "film_from": "film_from(spec,extra,path)",
+  "heat_sinks": "heat_sinks(ctx,who)",
+  "join": "join(path,key)",
+  "register": "<method>",
+  "register_thermal": "register_thermal()",
+  "stefan_boltzmann_of": "stefan_boltzmann_of(ctx,given)"
+ },
  "toporlogy.configuration.helpers": {
   "Applied": {
    "attrs": [
@@ -2351,6 +2389,7 @@
    ],
    "class": "ConfigError"
   },
+  "HEAT_SINK_PHYSICS": "<tuple>",
   "NO_LOAD_PHYSICS": "<tuple>",
   "Param": {
    "attrs": [
@@ -2379,6 +2418,7 @@
   "sweep_combinations": "sweep_combinations(sweep)"
  },
  "toporlogy.configuration.schema": {
+  "HEAT_SINK_PHYSICS": "<tuple>",
   "NO_LOAD_PHYSICS": "<tuple>",
   "Param": {
    "attrs": [
@@ -2453,6 +2493,27 @@
  "toporlogy.core.bodies": {
   "label_bodies": "label_bodies(solid,connectivity)",
   "neighbourhood": "neighbourhood(dim,connectivity)"
+ },
+ "toporlogy.core.cohesive": {
+  "CohesiveLaw": {
+   "attrs": [
+    "cumulative_dissipation",
+    "initial_state",
+    "name",
+    "onset_separation",
+    "state_fields",
+    "toughness",
+    "update"
+   ],
+   "class": "CohesiveLaw"
+  },
+  "CohesiveUpdate": {
+   "attrs": [
+    "dissipation",
+    "energy"
+   ],
+   "class": "CohesiveUpdate"
+  }
  },
  "toporlogy.core.constitutive": {
   "ConstitutiveFailure": {
@@ -2776,6 +2837,59 @@
   "isothermal_nth_order": "isothermal_nth_order(alpha0,k,n,t)",
   "nakamura_K_from_avrami": "nakamura_K_from_avrami(k,n)"
  },
+ "toporlogy.core.cyclic_plasticity": {
+  "Chaboche": {
+   "attrs": [
+    "R",
+    "conservative",
+    "dR",
+    "evaluate",
+    "hardening_energy",
+    "initial_state",
+    "kinematics",
+    "m",
+    "name",
+    "physical",
+    "update"
+   ],
+   "class": "Chaboche"
+  },
+  "Hill48": {
+   "attrs": [
+    "conservative",
+    "dkappa",
+    "evaluate",
+    "hardening_energy",
+    "initial_state",
+    "kappa",
+    "kinematics",
+    "name",
+    "physical",
+    "state_fields",
+    "update",
+    "yield_value"
+   ],
+   "class": "Hill48"
+  },
+  "hill_matrix": "hill_matrix(F,G,H,L,M,N)"
+ },
+ "toporlogy.core.damage": {
+  "IsotropicDamage": {
+   "attrs": [
+    "conservative",
+    "damage_of",
+    "evaluate",
+    "initial_state",
+    "kinematics",
+    "name",
+    "physical",
+    "state_fields",
+    "update"
+   ],
+   "class": "IsotropicDamage"
+  },
+  "crack_band_width": "crack_band_width(points,normal)"
+ },
  "toporlogy.core.domain": {
   "Domain": {
    "attrs": [
@@ -2805,6 +2919,108 @@
   "is_grid": "is_grid(domain)",
   "require_grid": "require_grid(domain,component,alternative)"
  },
+ "toporlogy.core.fatigue": {
+  "CrackGrowthEvent": {
+   "attrs": [],
+   "class": "CrackGrowthEvent"
+  },
+  "LifeEstimate": {
+   "attrs": [],
+   "class": "LifeEstimate"
+  },
+  "RainflowCount": {
+   "attrs": [
+    "cycles",
+    "end_time",
+    "start_time"
+   ],
+   "class": "RainflowCount"
+  },
+  "basquin_amplitude": "basquin_amplitude(cycles,sigma_f,b)",
+  "basquin_life": "basquin_life(sigma_a,sigma_f,b,calibrated_reversals,endurance_amplitude)",
+  "energy_release_rate": "energy_release_rate(K,E,nu,plane)",
+  "goodman_amplitude": "goodman_amplitude(sigma_a,sigma_m,ultimate_strength,compressive_mean)",
+  "miner_damage": "miner_damage(counts,lives)",
+  "paris_crack_length": "paris_crack_length(cycles,a0,C,m,Y,delta_sigma)",
+  "paris_cycles": "paris_cycles(a0,a1,C,m,Y,delta_sigma)",
+  "paris_life": "paris_life(a0,C,m,Y,delta_sigma,sigma_max,fracture_toughness,a_limit)",
+  "rainflow": "rainflow(series,times)",
+  "strain_life": "strain_life(eps_a,E,sigma_f,b,eps_f,c,sigma_max,method,calibrated_reversals,bracket)",
+  "strain_life_amplitude": "strain_life_amplitude(reversals,E,sigma_f,b,eps_f,c)",
+  "stress_intensity": "stress_intensity(Y,sigma,a)",
+  "stress_life": "stress_life(sigma_a,sigma_m,sigma_f,b,mean_stress,ultimate_strength,compressive_mean,calibrated_reversals,endurance_amplitude)",
+  "swt_amplitude": "swt_amplitude(sigma_a,sigma_m)",
+  "swt_parameter": "swt_parameter(reversals,E,sigma_f,b,eps_f,c)",
+  "turning_points": "turning_points(series)"
+ },
+ "toporlogy.core.finite_plasticity": {
+  "FiniteGTNHencky": {
+   "attrs": [
+    "conservative",
+    "evaluate",
+    "extra_state",
+    "initial_state",
+    "kinematics",
+    "name",
+    "physical",
+    "state_fields",
+    "update"
+   ],
+   "class": "FiniteGTNHencky"
+  },
+  "FiniteHistoryUpdate": {
+   "attrs": [
+    "dissipation",
+    "energy"
+   ],
+   "class": "FiniteHistoryUpdate"
+  },
+  "FiniteJ2Hencky": {
+   "attrs": [
+    "conservative",
+    "evaluate",
+    "extra_state",
+    "initial_state",
+    "kinematics",
+    "name",
+    "physical",
+    "state_fields",
+    "update"
+   ],
+   "class": "FiniteJ2Hencky"
+  },
+  "FinitePerzynaHencky": {
+   "attrs": [
+    "conservative",
+    "evaluate",
+    "extra_state",
+    "initial_state",
+    "kinematics",
+    "name",
+    "physical",
+    "state_fields",
+    "update"
+   ],
+   "class": "FinitePerzynaHencky"
+  },
+  "finite_history_evaluate": "finite_history_evaluate(model,kin,committed,request)",
+  "log_frechet_tensor": "log_frechet_tensor(A)"
+ },
+ "toporlogy.core.finite_viscoelastic": {
+  "FiniteMaxwellHencky": {
+   "attrs": [
+    "conservative",
+    "evaluate",
+    "initial_state",
+    "kinematics",
+    "name",
+    "physical",
+    "state_fields",
+    "update"
+   ],
+   "class": "FiniteMaxwellHencky"
+  }
+ },
  "toporlogy.core.fractional": {
   "FractionalPronyFit": {
    "attrs": [
@@ -2824,6 +3040,75 @@
   "is_passive": "is_passive(modulus,rtol)",
   "mittag_leffler": "mittag_leffler(z,alpha,beta)",
   "prony_error_budget": "prony_error_budget(G_inf,G1,tau,alpha,n_branches,window,tau_span,n_fit,n_eval,n_omega)"
+ },
+ "toporlogy.core.hyperelastic": {
+  "ARRUDA_BOYCE_COEFFICIENTS": "<tuple>",
+  "ArrudaBoyce": {
+   "attrs": [
+    "conservative",
+    "evaluate",
+    "initial_state",
+    "kinematics",
+    "name",
+    "physical",
+    "response",
+    "state_fields"
+   ],
+   "class": "ArrudaBoyce"
+  },
+  "FiberTension": {
+   "attrs": [
+    "conservative",
+    "evaluate",
+    "initial_state",
+    "kinematics",
+    "name",
+    "physical",
+    "response",
+    "state_fields"
+   ],
+   "class": "FiberTension"
+  },
+  "Gent": {
+   "attrs": [
+    "conservative",
+    "evaluate",
+    "initial_state",
+    "kinematics",
+    "name",
+    "physical",
+    "response",
+    "state_fields"
+   ],
+   "class": "Gent"
+  },
+  "MooneyRivlin": {
+   "attrs": [
+    "conservative",
+    "evaluate",
+    "initial_state",
+    "kinematics",
+    "name",
+    "physical",
+    "response",
+    "state_fields"
+   ],
+   "class": "MooneyRivlin"
+  },
+  "Ogden": {
+   "attrs": [
+    "conservative",
+    "evaluate",
+    "initial_state",
+    "kinematics",
+    "name",
+    "physical",
+    "response",
+    "state_fields"
+   ],
+   "class": "Ogden"
+  },
+  "arruda_boyce_mu0": "arruda_boyce_mu0(mu,N)"
  },
  "toporlogy.core.laminate": {
   "Laminate": {
@@ -2874,6 +3159,21 @@
   "ply_reduced_stiffness": "ply_reduced_stiffness(material)",
   "transformed_reduced_stiffness": "transformed_reduced_stiffness(Q,angles_deg)",
   "transformed_thermal_expansion": "transformed_thermal_expansion(alpha,angles_deg)"
+ },
+ "toporlogy.core.larc04": {
+  "LaRC04LinearShear": {
+   "attrs": [
+    "evaluate",
+    "name",
+    "plane_index",
+    "plane_search"
+   ],
+   "class": "LaRC04LinearShear"
+  },
+  "LaRC04Result": {
+   "attrs": [],
+   "class": "LaRC04Result"
+  }
  },
  "toporlogy.core.linear_elastic": {
   "ElasticTensor": {
@@ -3067,6 +3367,41 @@
   "reuss": "reuss(f,phases)",
   "voigt": "voigt(f,phases)",
   "volume_to_mass_fractions": "volume_to_mass_fractions(v,rho)"
+ },
+ "toporlogy.core.phase_field": {
+  "CrackDensity": {
+   "attrs": [
+    "w"
+   ],
+   "class": "CrackDensity"
+  },
+  "SplitEnergy": {
+   "attrs": [],
+   "class": "SplitEnergy"
+  },
+  "crack_density": "crack_density(model)",
+  "degradation": "degradation(d,k)",
+  "split_energy": "split_energy(eps,lam,mu,split,tangent)"
+ },
+ "toporlogy.core.porous_plasticity": {
+  "GTN": {
+   "attrs": [
+    "conservative",
+    "effective_porosity",
+    "evaluate",
+    "flow_stress",
+    "initial_state",
+    "kinematics",
+    "name",
+    "nucleated",
+    "physical",
+    "state_fields",
+    "update",
+    "yield_value"
+   ],
+   "class": "GTN"
+  },
+  "porosity_limit": "porosity_limit(q1,q3)"
  },
  "toporlogy.core.properties": {
   "Constant": {
@@ -5014,6 +5349,7 @@
   "NewmarkPhysics": {
    "attrs": [
     "densities",
+    "free",
     "history",
     "load_factor",
     "name",
@@ -5478,6 +5814,37 @@
   "solve_lagrange": "solve_lagrange(problem,f,constraints,rtol,redundant)",
   "solve_penalty": "solve_penalty(problem,f,constraints,alpha,rtol,redundant)"
  },
+ "toporlogy.fem.mesh.contact": {
+  "ContactNotConverged": {
+   "attrs": [
+    "add_note",
+    "args",
+    "with_traceback"
+   ],
+   "class": "ContactNotConverged"
+  },
+  "ContactResult": {
+   "attrs": [],
+   "class": "ContactResult"
+  },
+  "FrictionResult": {
+   "attrs": [],
+   "class": "FrictionResult"
+  },
+  "NodePairs": {
+   "attrs": [],
+   "class": "NodePairs"
+  },
+  "OPEN": "<int>",
+  "SLIP_NEG": "<int>",
+  "SLIP_POS": "<int>",
+  "STICK": "<int>",
+  "gap_operator": "gap_operator(pairs,ndof,ncomp)",
+  "node_pairs": "node_pairs(split,thickness,tol)",
+  "solve_contact": "solve_contact(problem,f,bc,pairs,gap0,max_iter)",
+  "solve_friction": "solve_friction(problem,f,bc,pairs,mu,u_prev,gap0,max_iter)",
+  "tangent_operator": "tangent_operator(pairs,ndof)"
+ },
  "toporlogy.fem.mesh.cure_slab": {
   "CureSlab": {
    "attrs": [
@@ -5510,9 +5877,54 @@
   },
   "residual_stress": "residual_stress(slab,moduli_uncured,moduli_cured,expansion,shrinkage,constraint,tol,max_iter,keep_history,force_scale)"
  },
+ "toporlogy.fem.mesh.delamination": {
+  "DCB": {
+   "attrs": [
+    "width"
+   ],
+   "class": "DCB"
+  },
+  "DCBModel": {
+   "attrs": [
+    "dissipation_offset",
+    "prescribed"
+   ],
+   "class": "DCBModel"
+  },
+  "DCBPath": {
+   "attrs": [
+    "arrays",
+    "rejected",
+    "switch"
+   ],
+   "class": "DCBPath"
+  },
+  "MMBModel": {
+   "attrs": [],
+   "class": "MMBModel"
+  },
+  "beam_theory_compliance": "beam_theory_compliance(spec,cracks,E_prime)",
+  "dcb_model": "dcb_model(spec,D,law,nx,ny_arm,element,crack,tol)",
+  "enf_beam_compliance": "enf_beam_compliance(spec,cracks,E_prime)",
+  "enf_compliance": "enf_compliance(spec,D,law,nx,ny_arm,cracks,element,tol)",
+  "enf_model": "enf_model(spec,D,law,nx,ny_arm,element,tol)",
+  "lefm_compliance": "lefm_compliance(spec,D,law,nx,ny_arm,cracks,element,tol)",
+  "lefm_curve": "lefm_curve(cracks,compliance,G_c,width)",
+  "lever_control": "lever_control(model,levers,tol,max_iter,max_cuts,path)",
+  "lever_separation_control": "lever_separation_control(model,lever_max,increment,tol,max_iter,max_cuts,max_steps,path)",
+  "mmb_beam_mode_ratio": "mmb_beam_mode_ratio(alpha)",
+  "mmb_compliance": "mmb_compliance(spec,D,law,nx,ny_arm,alpha,cracks,element,tol)",
+  "mmb_mode_mix": "mmb_mode_mix(spec,D,E,nu,plane,alpha,nx,ny_arm,cracks,r_in,r_out,element,tol)",
+  "mmb_model": "mmb_model(spec,D,law,nx,ny_arm,alpha,element,tol)",
+  "opening_control": "opening_control(model,openings,tol,max_iter,max_cuts,path)",
+  "propagate_delamination": "propagate_delamination(model,openings,opening_max,increment,tol,max_iter,max_cuts,sep_cuts,max_steps,component)",
+  "propagate_mmb": "propagate_mmb(model,levers,lever_max,increment,tol,max_iter,max_cuts,sep_cuts,max_steps)",
+  "separation_control": "separation_control(model,opening_max,increment,tol,max_iter,max_cuts,max_steps,path,component)"
+ },
  "toporlogy.fem.mesh.history": {
   "HistoryProblem": {
    "attrs": [
+    "linearize",
     "step"
    ],
    "class": "HistoryProblem"
@@ -5538,6 +5950,46 @@
   },
   "homogenize_mesh_conduction": "homogenize_mesh_conduction(mesh,kappa,lattice,k,thickness,sensitivities,degree)",
   "homogenize_mesh_elasticity": "homogenize_mesh_elasticity(mesh,D,lattice,E,thickness,sensitivities,degree,bc)"
+ },
+ "toporlogy.fem.mesh.interface": {
+  "CohesiveProblem": {
+   "attrs": [
+    "residual",
+    "step",
+    "tangent"
+   ],
+   "class": "CohesiveProblem"
+  },
+  "CohesiveStep": {
+   "attrs": [],
+   "class": "CohesiveStep"
+  },
+  "InterfaceElements": {
+   "attrs": [
+    "area",
+    "assemble",
+    "separations"
+   ],
+   "class": "InterfaceElements"
+  },
+  "SplitMesh": {
+   "attrs": [],
+   "class": "SplitMesh"
+  },
+  "split_mesh": "split_mesh(mesh,axis,value,tol)"
+ },
+ "toporlogy.fem.mesh.jintegral": {
+  "DomainResult": {
+   "attrs": [],
+   "class": "DomainResult"
+  },
+  "crack_mesh": "crack_mesh(mesh,tip,tol)",
+  "domain_integrals": "domain_integrals(problem,u,tip,direction,r_in,r_out,E,nu,plane,degree)",
+  "effective_modulus": "effective_modulus(E,nu,plane)",
+  "kolosov": "kolosov(nu,plane)",
+  "plateau_weight": "plateau_weight(points,tip,r_in,r_out)",
+  "williams_displacement": "williams_displacement(x,K_I,K_II,E,nu,plane)",
+  "williams_stress": "williams_stress(x,K_I,K_II)"
  },
  "toporlogy.fem.mesh.kernels": {
   "DETJ_TOL": "<float>",
@@ -5716,6 +6168,27 @@
   "SteadyResult": {
    "attrs": [],
    "class": "SteadyResult"
+  }
+ },
+ "toporlogy.fem.mesh.phase_field": {
+  "PhaseFieldProblem": {
+   "attrs": [
+    "energy",
+    "kkt_residual",
+    "point_damage",
+    "residual",
+    "solve_d",
+    "solve_u",
+    "step",
+    "strains",
+    "stress",
+    "tangent"
+   ],
+   "class": "PhaseFieldProblem"
+  },
+  "PhaseFieldStep": {
+   "attrs": [],
+   "class": "PhaseFieldStep"
   }
  },
  "toporlogy.fem.mesh.problem": {
@@ -5950,6 +6423,7 @@
  "toporlogy.fem.plate": {
   "MindlinPlate": {
    "attrs": [
+    "check_supports",
     "pressure_load",
     "solve"
    ],
@@ -5957,6 +6431,7 @@
   },
   "PlatePhysics": {
    "attrs": [
+    "free",
     "name",
     "solve"
    ],
@@ -5992,6 +6467,66 @@
   "facet_matrix": "facet_matrix(X,t,nu,drill)",
   "flat_rectangle": "flat_rectangle(lx,ly,nx,ny)",
   "membrane_matrix": "membrane_matrix(a,b,t,nu)"
+ },
+ "toporlogy.fem.steady_heat": {
+  "FaceSet": {
+   "attrs": [
+    "n",
+    "rule",
+    "weights"
+   ],
+   "class": "FaceSet"
+  },
+  "Film": {
+   "attrs": [
+    "T_env",
+    "T_inf",
+    "emissivity",
+    "h"
+   ],
+   "class": "Film"
+  },
+  "HeatBalance": {
+   "attrs": [],
+   "class": "HeatBalance"
+  },
+  "HeatConvergenceError": {
+   "attrs": [
+    "add_note",
+    "args",
+    "code",
+    "with_traceback"
+   ],
+   "class": "HeatConvergenceError"
+  },
+  "STEFAN_BOLTZMANN": "<float>",
+  "SteadyHeat": {
+   "attrs": [
+    "balance",
+    "face_residual",
+    "solve",
+    "solve_numpy",
+    "weights"
+   ],
+   "class": "SteadyHeat"
+  },
+  "SteadyHeatPhysics": {
+   "attrs": [
+    "balances",
+    "conductivities",
+    "describe",
+    "free",
+    "name",
+    "needs_density",
+    "reference_temperature",
+    "solve"
+   ],
+   "class": "SteadyHeatPhysics"
+  },
+  "WEIGHT_RULES": "<tuple>",
+  "exposed_faces": "exposed_faces(domain,film,nodes,rule,name)",
+  "interface_faces": "interface_faces(domain,film,rule,outer,name)",
+  "plate_sides": "plate_sides(domain,film,name,faces)"
  },
  "toporlogy.fem.tensor_elastic": {
   "TENSOR_ELEMENTS": "<dict>",
@@ -6033,6 +6568,7 @@
   },
   "ThermoElasticPhysics": {
    "attrs": [
+    "free",
     "name",
     "solve",
     "total_load"
@@ -6056,6 +6592,7 @@
    "attrs": [
     "capacities",
     "conductivities",
+    "free",
     "history",
     "name",
     "solve",
@@ -7629,6 +8166,31 @@
   "TRUST_Q2": "<float>",
   "restricted_log_likelihood": "restricted_log_likelihood(U,y,F,log_ell,log_g,kernel)"
  },
+ "toporlogy.optimization.thermal": {
+  "MeanTemperature": {
+   "attrs": [
+    "name",
+    "needs"
+   ],
+   "class": "MeanTemperature"
+  },
+  "TemperatureRatio": {
+   "attrs": [
+    "name",
+    "needs",
+    "weights"
+   ],
+   "class": "TemperatureRatio"
+  },
+  "ThermalCompliance": {
+   "attrs": [
+    "name",
+    "needs"
+   ],
+   "class": "ThermalCompliance"
+  },
+  "nodal_density": "nodal_density(domain,x)"
+ },
  "toporlogy.optimization.transient": {
   "DynamicCompliance": {
    "attrs": [
@@ -9025,7 +9587,7 @@
     "dot",
     "matmat",
     "matvec",
-    "ndim",
+    "rdot",
     "rmatmat",
     "rmatvec",
     "transpose"

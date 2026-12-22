@@ -199,6 +199,9 @@ FILE_LAYERS: dict[str, tuple[str, ...]] = {
     "test_creep_constraint.py": ("OG", "MP", "IS"),
     "test_elastic_conditioning.py": ("U", "AN", "IS"),
     "test_nonlinear_heat.py": ("EL", "AS", "AN"),
+    # Thermal, materials and mechanical design programme (docs/foundations/THERMAL_MATERIALS_DESIGN_STATUS.md)
+    "test_steady_heat.py": ("AS", "AN", "IS", "OG", "IC"),
+    "test_cli_physics.py": ("IC", "E2E"),
     "test_newton_shared.py": ("AS", "IC"),
     "test_eigen.py": ("AN", "IS"),
     "test_fem_assembly_constraints.py": ("EL", "AS", "AN", "IS"),

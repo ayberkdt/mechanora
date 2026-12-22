@@ -1,0 +1,143 @@
+python -m pytest tests/toporlogy/test_steady_heat.py -q -s -p no:randomly -p no:cacheprovider  (HEAD f45ba60)
+SH1 (10, 3): |T - exact| 1.88e-14 dT, hot-end heat 7.75e-14, balance 1.50e-13
+.SH1 (8, 3, 2): |T - exact| 7.39e-15 dT, hot-end heat 3.00e-14, balance 5.85e-14
+.SH2/3 (10, 3) convection: end 375.714286 K, max relative error 2.02e-14, Newton [1]
+.SH2/3 (8, 3, 2) convection: end 375.714286 K, max relative error 5.54e-15, Newton [1]
+.SH2/3 (10, 3) radiation: end 514.441126 K, max relative error 2.13e-14, Newton [1]
+.SH2/3 (8, 3, 2) radiation: end 514.441126 K, max relative error 3.85e-15, Newton [1]
+.SH2/3 (10, 3) both: end 359.200580 K, max relative error 2.92e-14, Newton [4]
+.SH2/3 (8, 3, 2) both: end 359.200580 K, max relative error 3.70e-14, Newton [4]
+.SH4 mL = 2.121: errors ['9.178e-04', '2.289e-04', '5.718e-05'], rates ['2.004', '2.001']
+.FSH6 (12, 7): T in [310.00, 715.18] K, max relative difference to scikit-fem 5.88e-15
+.SH6 (6, 4, 3): T in [310.00, 448.74] K, max relative difference to scikit-fem 1.27e-10
+.SH7 objective 111.06408521, relative difference 2.87e-13; sensitivity 6.02e-13
+.SH8 (9, 6) difference mean_temperature: max |grad - FD| / max|grad| = 3.99e-13
+.SH8 (9, 6) difference peak_relaxed: max |grad - FD| / max|grad| = 1.40e-11
+.SH8 (9, 6) difference peak_temperature: max |grad - FD| / max|grad| = 2.58e-13
+.SH8 (9, 6) difference thermal_compliance: max |grad - FD| / max|grad| = 1.37e-10
+.SH8 (9, 6) product mean_temperature: max |grad - FD| / max|grad| = 5.39e-13
+.SH8 (9, 6) product peak_relaxed: max |grad - FD| / max|grad| = 7.75e-13
+.SH8 (9, 6) product peak_temperature: max |grad - FD| / max|grad| = 2.76e-14
+.SH8 (9, 6) product thermal_compliance: max |grad - FD| / max|grad| = 1.98e-12
+.SH8 (5, 4, 3) difference mean_temperature: max |grad - FD| / max|grad| = 2.49e-12
+.SH8 (5, 4, 3) difference peak_relaxed: max |grad - FD| / max|grad| = 3.98e-12
+.SH8 (5, 4, 3) difference peak_temperature: max |grad - FD| / max|grad| = 5.30e-12
+.SH8 (5, 4, 3) difference thermal_compliance: max |grad - FD| / max|grad| = 2.51e-12
+.SH9 gradient without dg/dw is off by 3.37e-01
+...SH11 balance 1.02e-09 of the heat input; start x 0.25 / x 4: spread 3.63e-10, Newton [4, 3, 7, 7]
+FSH12 T = 306.436 K at q = 100000 W/m^3, Newton [0]
+.SH13 state 0.00e+00, objective 2.22e-16, reference 270.0 K
+.F..F........
+=================================== FAILURES ===================================
+________ test_sh5_radiating_fin_converges_to_the_boundary_value_problem ________
+
+    def test_sh5_radiating_fin_converges_to_the_boundary_value_problem() -> None:
+        from scipy.integrate import solve_bvp
+        L, t, k, Tb, Te = 0.12, 0.004, 40.0, 600.0, 200.0
+        c = 2.0 * EPS * STEFAN_BOLTZMANN / (k * t)
+        xs = np.linspace(0.0, L, 201)
+        sol = solve_bvp(lambda x, y: np.vstack([y[1], c * (y[0] ** 4 - Te ** 4)]), lambda a, b: np.array([a[0] - Tb, b[1]]),
+                        xs, np.vstack([np.full(201, Tb), np.zeros(201)]), tol=1e-10, max_nodes=200000)
+>       assert sol.success
+E       assert False
+E        +  where False =        message: The maximum number of mesh nodes is exceeded.\n       success: False\n        status: 1\n             x: ...49e+04 ...  1.832e+04  1.832e+04]]\n rms_residuals: [ 3.554e-11  3.548e-11 ...  2.867e-05  9.557e-06]\n         niter: 15.success
+
+tests/toporlogy/test_steady_heat.py:126: AssertionError
+___________________ test_sh11_energy_balance_and_uniqueness ____________________
+
+    def test_sh11_energy_balance_and_uniqueness() -> None:
+        study = cooled_study((16, 10), "difference", OBJECTIVES["thermal_compliance"])
+        x = np.random.default_rng(4).random(study.n_var)
+        ev = study.evaluate(x, gradients=False)
+        act = study.domain.active_elements
+        E = study.interp(torch.as_tensor(ev.xphys)).numpy().ravel()[act]
+        worst = 0.0
+        for b in study.physics.balances(E, ev.xphys.ravel()[act], ev.U):
+            worst = max(worst, abs(b.residual) / b.supplied)
+            assert b.convection != 0 and b.radiation != 0
+            assert sum(b.per_surface.values()) == pytest.approx(b.convection + b.radiation, rel=1e-12)
+        m, start = study.physics.model, study.physics.model._start
+        spread, its = 0.0, []
+        for f in (0.25, 4.0):
+            m._start = lambda w, Q, f=f: np.where(np.isnan(m.T_sink), f * start(w, Q), m.T_sink)
+            try:
+                other = study.evaluate(x, gradients=False)
+            finally:
+                del m._start
+            its += m.last_iterations
+            spread = max(spread, float(np.abs(other.U - ev.U).max() / np.abs(ev.U).max()))
+        print(f"SH11 balance {worst:.2e} of the heat input; start x 0.25 / x 4: spread {spread:.2e}, Newton {its}")
+>       assert worst <= 1e-9 and spread <= 1e-9 and max(its) <= 40
+E       assert (1.02186725990471e-09 <= 1e-09)
+
+tests/toporlogy/test_steady_heat.py:337: AssertionError
+___________ test_sh13b_units_section_converts_the_radiation_constant ___________
+
+    def test_sh13b_units_section_converts_the_radiation_constant() -> None:
+        si = {k: copy.deepcopy(v) for k, v in CFG.items()}
+        si["physics"] = {"type": "heat_conduction", "conductivity": 200.0, "power": 6.0, "source": {"type": "plane", "axis": "x",
+                         "at": "max"}, "sides": {"emissivity": 0.8, "T_env": 270.0}}
+        si["supports"] = []
+        del si["supports"]
+        si["constraints"] = si["constraints"][:1]
+        mm = copy.deepcopy(si)
+        mm["units"] = {"length": "mm", "force": "N"}                 # power N mm / s = 1e-3 W; k in N / (s K) = W / (m K)
+        mm["domain"].update(h=10.0, thickness=5.0)
+        mm["physics"]["power"] = 6.0e3
+>       a, b = build_setup(si).study, build_setup(mm).study
+               ^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_steady_heat.py:404: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/toporlogy/configuration/build.py:420: in build_setup
+    return build(resolve(apply_overrides(raw, overrides)))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/configuration/build.py:273: in build
+    bcs = _boundary_conditions(d, default_sup, lcs, combos)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+domain = Domain(shape=(12, 8), h=0.01, active=96, design=96, keep=0, void=0)
+supports = []
+cases = [LoadCase(name='modal', loads=[<toporlogy.configuration.helpers.SpreadForce object at 0x7fc297c8f4d0>], supports=None)]
+combos = []
+
+    def _boundary_conditions(domain: Any, supports: list[Any], cases: list[Any], combos: list[Any]) -> Any:
+        from toporlogy.boundary import BoundaryConditions
+        try:
+            return BoundaryConditions(domain, supports, cases, combos)
+        except ValueError as e:
+>           raise ConfigError(str(e), "load_cases") from None
+E           toporlogy.configuration.registry.ConfigError: load_cases: load case 'modal' has no supports
+
+src/toporlogy/configuration/build.py:124: ConfigError
+____________________ test_sh14_refusals[elastic compliance] ____________________
+
+case = 'elastic compliance'
+
+    @pytest.mark.parametrize("case", sorted(REFUSED))
+    def test_sh14_refusals(case) -> None:
+        edit, word = REFUSED[case]
+>       with pytest.raises(ConfigError, match=word):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ConfigError
+
+tests/toporlogy/test_steady_heat.py:438: Failed
+=============================== warnings summary ===============================
+tests/toporlogy/test_steady_heat.py::test_sh7_objective_and_sensitivity_of_the_99_line_heat_code
+  /home/claude/toporlogy/tests/toporlogy/test_steady_heat.py:230: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+  Consider using tensor.detach() first. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:820.)
+    ec, eg = abs(float(J) / c - 1), np.abs(g.numpy().reshape(nx, ny) - dc.T).max() / np.abs(dc).max()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+FAILED tests/toporlogy/test_steady_heat.py::test_sh5_radiating_fin_converges_to_the_boundary_value_problem
+FAILED tests/toporlogy/test_steady_heat.py::test_sh11_energy_balance_and_uniqueness
+FAILED tests/toporlogy/test_steady_heat.py::test_sh13b_units_section_converts_the_radiation_constant
+FAILED tests/toporlogy/test_steady_heat.py::test_sh14_refusals[elastic compliance]
+4 failed, 39 passed, 1 warning in 5.11s
+exit 1

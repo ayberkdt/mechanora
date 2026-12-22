@@ -213,7 +213,8 @@ def _groups(ph: Any) -> list[Any]:
 
 
 def _free_dofs(ph: Any) -> str:
-    return " / ".join(str(len(g.free)) for g in _groups(ph))
+    """Free unknowns of the state ("?" for a user physics without a ``free`` set)."""
+    return " / ".join(str(len(g.free)) if hasattr(g, "free") else "?" for g in _groups(ph))
 
 
 def _problem_line(s: Setup) -> str:
@@ -221,7 +222,7 @@ def _problem_line(s: Setup) -> str:
     grid = " x ".join(str(n) for n in d.shape)
     el = getattr(_groups(st.physics)[0], "element", None) or getattr(getattr(d, "mesh", None), "element", "?")
     nc = len(s.cases)
-    cases = f"{nc} load case{'s' if nc != 1 else ''}" if nc else "modal"
+    cases = f"{nc} load case{'s' if nc != 1 else ''}" if nc else str(s.config["physics"]["type"])
     return (f"{grid} {el} | {d.n_design} design elements | {_free_dofs(st.physics)} free DOFs | "
             f"{cases} | {st.optimizer.name} | "
             f"{len(st.constraints)} constraint{'s' if len(st.constraints) != 1 else ''} | "
@@ -451,7 +452,7 @@ def cmd_validate(a: argparse.Namespace) -> int:
         n_act = d.ndof
     out(kv("DOFs", f"{n_act} in the part | {_free_dofs(st.physics)} free | {len(s.fixed)} fixed "
                    f"({len(r['supports'])} support{'s' if len(r['supports']) != 1 else ''})"))
-    out(kv("load cases", str(len(s.cases)) if s.cases else "none (modal analysis)"))
+    out(kv("load cases", str(len(s.cases)) if s.cases else f"none (physics {r['physics']['type']})"))
     for i, c in enumerate(s.cases, 1):
         out(f"  {i}  {c['name']:<10} weight {fval(c['weight'])}  resultant {vec(c['resultant'])}  "
             f"on {c['n_nodes']} node{'s' if c['n_nodes'] != 1 else ''}"
@@ -525,7 +526,9 @@ def _print_bc(s: Setup) -> None:
         return
     n_w = len(rep.warnings)
     out(kv("bc check", f"OK | {len(rep.errors)} errors | {n_w} warning{'s' if n_w != 1 else ''}"))
-    for line in s.bc_summary().rstrip().splitlines():
+    describe = getattr(s.study.physics, "describe", None)
+    lines = describe() if callable(describe) else s.bc_summary().rstrip().splitlines()
+    for line in lines:                              # a scalar physics describes its own sinks, surfaces and sources
         out(("  " + line).rstrip())
     for it in rep.issues:
         out(f"  {it}")

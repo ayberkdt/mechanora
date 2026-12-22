@@ -96,6 +96,11 @@ def heat_sinks(ctx: BuildContext, who: str) -> np.ndarray:
     return nodes
 
 
+def _needs_heat(ctx: BuildContext, who: str) -> None:
+    if getattr(ctx.physics, "name", "") != "heat_conduction":
+        raise ValueError(f"{who} needs physics heat_conduction")
+
+
 def register_thermal() -> None:
     """Register the physics ``heat_conduction`` and its responses."""
 
@@ -146,12 +151,14 @@ def register_thermal() -> None:
         """Heat input times temperature rise, sum Q_i (T_i - T_ref) (physics heat_conduction); reference: T_ref,
         null = the coldest sink or ambient temperature."""
         from toporlogy.optimization.thermal import ThermalCompliance
+        _needs_heat(ctx, "thermal_compliance")
         return ThermalCompliance(reference)
 
     def mean_temperature(ctx: BuildContext, where: Any = None) -> Any:
         """Mean nodal temperature of the selected nodes (null: every node of the part); physics heat_conduction."""
         from toporlogy.fem.heat import element_nodes
         from toporlogy.optimization.thermal import MeanTemperature
+        _needs_heat(ctx, "mean_temperature")
         d = ctx.domain
         return MeanTemperature(np.unique(element_nodes(d, d.active_elements)) if where is None else
                                _selected(ctx, where, "where"))
@@ -165,6 +172,7 @@ def register_thermal() -> None:
         upper). reference: T_ref, null = the coldest sink or ambient. q: relaxation by the nodal density."""
         from toporlogy.optimization.local import Aggregated
         from toporlogy.optimization.thermal import TemperatureRatio
+        _needs_heat(ctx, "peak_temperature")
         r = Aggregated(TemperatureRatio(ctx.domain, T_max, None if where is None else
                                         _selected(ctx, where, "where"), reference, q),
                        aggregate, parameter, adaptive, name="peak_temperature")

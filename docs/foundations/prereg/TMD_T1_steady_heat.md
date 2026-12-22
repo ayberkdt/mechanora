@@ -45,3 +45,44 @@ convection coefficients computed from a flow, 3-D examples, any comparison with 
 
 Run: `python -m pytest tests/toporlogy/test_steady_heat.py -q -s -p no:randomly -p no:cacheprovider`; log
 `docs/olcumler/tmd_t1_ilk_kosu.txt`.
+
+## Result (2026-12-22)
+
+**Run 1** (`docs/olcumler/tmd_t1_ilk_kosu.txt`, at the preregistration commit `f45ba60`): 39 passed, 4 failed. None of
+the four was a wrong temperature or gradient; none was reached by loosening a threshold.
+
+| Failure of run 1 | Cause | Change |
+|---|---|---|
+| SH5 | `solve_bvp` did not converge to its own tolerance, so nothing was compared | reference replaced: shooting with DOP853 (rtol 1e-12) on the same equation; thresholds unchanged |
+| SH11 | balance 1.02e-9 of the heat input against 1e-9: round-off of K T with T ≈ 300 | conduction residual now formed from temperature differences inside each element (K_e 1 = 0), code |
+| SH13b | a config without `supports` was refused | `BoundaryConditions(allow_unsupported=True)` for physics with an own heat balance, code |
+| SH14 `elastic compliance` | the response was accepted for a temperature state | catalog cells added, so the build refuses it, code |
+
+**Run 2** (`docs/olcumler/tmd_t1_ikinci_kosu.txt`, working tree on top of `f45ba60`): 43 passed.
+
+| ID | Measured |
+|---|---|
+| SH1 | \|T − exact\| ≤ 2.8e-15 ΔT, heat ≤ 5.7e-15, balance ≤ 1.7e-14 |
+| SH2, SH3 | ≤ 3.9e-14 relative; one Newton step for one mechanism, four for both |
+| SH4 | rates 2.004, 2.001; finest 5.72e-5 (prediction ≈ 1e-4) |
+| SH5 | tip 429.1039 K; rates 2.006, 2.001; finest 2.04e-5 |
+| SH6 | 1.9e-15 (2-D), 8.9e-16 (3-D) of max T |
+| SH7 | objective 2.9e-13, sensitivity 6.0e-13 |
+| SH8 | ≤ 5.6e-12 of the maximum gradient over twelve combinations |
+| SH9 | gradient without dg/dw_f off by 0.337 |
+| SH11 | balance 1.9e-16, spread 1.4e-16, 4 to 8 Newton steps |
+| SH12 | 306.436 K at 1e5 W/m² of heat input per face |
+| SH13 | state and objective bitwise equal; units 1.5e-16 |
+
+SH7 rests on a transcription of the heat variant of the 99-line code from memory. It agrees to 6e-13, which a wrong
+transcription would not do by chance, but the published listing was not read.
+
+**Found while adding the examples** (not part of the preregistration): `toporlogy validate` and `run` stopped with an
+`AttributeError` for every physics without a `free` set (`transient_heat`, `plate`, `thermoelastic`,
+`dynamics_newmark`), also at `d2527ea`; the same configs ran from Python. Fixed, with
+`tests/toporlogy/test_cli_physics.py` over every registered physics. The same test showed that a plate held on one
+edge only was solved as a singular system (compliance 1e20 instead of an error); `MindlinPlate.check_supports` now
+refuses it.
+
+Examples: `examples/research/heat_sink2d.yaml` (volume-to-point conduction) and `radiator_fin2d.yaml` (radiating
+panel, SI). Neither is a comparison with a published value or an experiment.

@@ -383,9 +383,12 @@ class SteadyHeat:
 
     def _residual(self, k: np.ndarray, w: list[np.ndarray], T: np.ndarray, Q: np.ndarray
                   ) -> tuple[np.ndarray, np.ndarray]:
-        """Residual R = K(k) T + films − Q on all nodes, and the sum of the absolute terms (rounding scale)."""
+        """Residual R = K(k) T + films − Q on all nodes, and the sum of the absolute terms (stopping and rounding
+        scale). The conduction term uses temperature differences inside each element (KE 1 = 0), so its size does not
+        grow with the absolute temperature level."""
         nn = self.domain.nn
         Te = T[self.enodes]
+        Te = Te - Te.min(axis=1, keepdims=True)                       # KE 1 = 0: only differences conduct
         c = self.geom * k[:, None]
         R = np.bincount(self.enodes.ravel(), weights=(c * (Te @ self.KE)).ravel(), minlength=nn)
         mag = np.bincount(self.enodes.ravel(), weights=(c * (np.abs(Te) @ np.abs(self.KE))).ravel(), minlength=nn)
@@ -597,6 +600,11 @@ class SteadyHeatPhysics:
         self.n_solves = 0
 
     @property
+    def free(self) -> np.ndarray:
+        """Unknowns of the state that no support fixes."""
+        return self.model.free
+
+    @property
     def reference_temperature(self) -> float:
         """The coldest sink, ambient or environment temperature: the level heat flows to."""
         m = self.model
@@ -604,6 +612,22 @@ class SteadyHeatPhysics:
         for f in m.faces:
             refs += ([f.film.T_inf] if f.film.h > 0 else []) + ([f.film.T_env] if f.film.emissivity > 0 else [])
         return min(refs)
+
+    def describe(self) -> list[str]:
+        """One line per heat load case, sink set and cooled surface (``toporlogy validate``)."""
+        m = self.model
+        out = [f"heat input {float(q.sum()):.6g} (power) on {int(np.count_nonzero(q))} nodes"
+               for q in self.state_loads.T]
+        if m.fixed.size:
+            t = m.T_sink[m.fixed]
+            level = f"{t.min():g}" if t.min() == t.max() else f"{t.min():g} ... {t.max():g}"
+            out.append(f"heat sinks: {m.fixed.size} nodes at temperature {level}")
+        for f in m.faces:
+            parts = [f"convection h = {f.film.h:g} to {f.film.T_inf:g}"] if f.film.h > 0 else []
+            if f.film.emissivity > 0:
+                parts.append(f"radiation eps = {f.film.emissivity:g} to {f.film.T_env:g}")
+            out.append(f"{f.name}: {f.n} faces, weight {f.rule}, {', '.join(parts)}")
+        return out
 
     def conductivities(self, E_active: torch.Tensor) -> torch.Tensor:
         return E_active * (self.conductivity / self.E0)

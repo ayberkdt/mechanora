@@ -19,10 +19,12 @@ from typing import Any
 
 import numpy as np
 import torch
+from scipy import ndimage
 
 from toporlogy.core.domain import Domain, require_grid
 from toporlogy.fem.grid_spd import GridSPD
 from toporlogy.fem.heat import element_nodes
+from toporlogy.fem.mechanisms import MechanismError
 
 __all__ = ["MindlinPlate", "PlatePhysics", "plate_element_matrix", "hard_simply_supported", "navier_deflection",
            "SHEAR_FACTOR"]
@@ -120,6 +122,30 @@ class MindlinPlate:
         self.edof = (3 * nodes[:, :, None] + np.arange(3)[None, None, :]).reshape(len(nodes), 12)
         self.KE = plate_element_matrix(domain.h, self.t, self.nu, shear)
         self.spd = GridSPD(domain, self.KE, self.edof, self.ndof, fixed)
+        self._held = False
+
+    def check_supports(self) -> None:
+        """Raise :class:`~toporlogy.fem.mechanisms.MechanismError` when the fixed DOFs leave a rigid motion of a
+        connected part free (w = 1; w = x with βx = 1; w = y with βy = 1: zero bending and zero shear strain). The
+        stiffness would be singular and the direct solve would return finite nonsense (a plate resting on one edge
+        gave a compliance of 1e20 before this check). Runs once, before the first solve."""
+        X = np.asarray(self.domain.node_coords(), float)
+        X = (X - X.mean(axis=0)) / max(float(np.ptp(X, axis=0).max()), 1e-300)
+        nn, z, o = len(X), np.zeros(len(X)), np.ones(len(X))
+        R = np.stack([np.column_stack([o, z, z]), np.column_stack([X[:, 0], o, z]), np.column_stack([X[:, 1], z, o])],
+                     axis=2).reshape(3 * nn, 3)
+        lab, n = ndimage.label(self.domain.active)                       # edge contact joins plate elements
+        part = lab.ravel()[self.domain.active_elements]
+        fixed = np.zeros(self.ndof, bool)
+        fixed[self.spd.fixed] = True
+        for c in range(1, n + 1):
+            dofs = np.unique(self.edof[part == c])
+            Rc = R[dofs[fixed[dofs]]]
+            rank = 0 if not len(Rc) else int((np.linalg.svd(Rc, compute_uv=False) > 1e-9).sum())
+            if rank < 3:
+                raise MechanismError(f"plate: the supports leave {3 - rank} rigid motion(s) of part {c} of {n} free (a "
+                                     "simply supported plate needs supported nodes that do not all lie on one line)")
+        self._held = True
 
     def pressure_load(self, q: float) -> np.ndarray:
         """Consistent nodal load (3 nn,) of a uniform pressure q on the active elements (q h² / 4 per corner)."""
@@ -129,6 +155,8 @@ class MindlinPlate:
 
     def solve(self, E: Any, F: Any) -> torch.Tensor:
         """DOF vector (3 nn,) for moduli ``E`` (n_active,) and load ``F`` (3 nn,); differentiable in both."""
+        if not self._held:
+            self.check_supports()
         E = torch.as_tensor(E, dtype=torch.float64)
         return self.spd.solve(E, torch.as_tensor(np.asarray(F, float), dtype=E.dtype))
 
@@ -145,6 +173,11 @@ class PlatePhysics:
         # the physics' own load (3 nn, 1) for a study built from YAML (configuration.build uses it)
         self.state_loads = None if loads is None else np.asarray(loads, float).reshape(plate.ndof, -1)
         self.n_solves = 0
+
+    @property
+    def free(self) -> np.ndarray:
+        """Unknowns of the state that no support fixes."""
+        return self.plate.spd.free
 
     def solve(self, E: torch.Tensor, F: Any) -> torch.Tensor:
         F2 = np.asarray(F, float)

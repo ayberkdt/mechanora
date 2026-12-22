@@ -1597,6 +1597,13 @@
    "backend": "aerokit (depo dışı)",
    "covers": "yağmur akışı sayımının aerokit kâhinine karşı denetimi (L01c); L02a, L02b, L04, L05 içindeki aerokit karşılaştırmaları da aerokit yoksa yapılmaz",
    "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_steady_heat.py",
+   "site": "fem = pytest.importorskip(\"skfem\", reason=\"scikit-fem (dev extra) is the independent reference\")",
+   "backend": "scikit-fem (dev extra)",
+   "covers": "SH6: iletim + taşınım matrislerinin bağımsız montajı (2-B ve 3-B)",
+   "status_when_skipped": "NOT VERIFIED"
   }
  ]
 }

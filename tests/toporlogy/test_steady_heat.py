@@ -30,7 +30,7 @@ K, HC, EPS = 7.0, 35.0, 0.8
 def plane(d: T.Domain, axis: int, at: str) -> np.ndarray:
     X = d.node_coords()[:, axis]
     end = X.min() if at == "min" else X.max()
-    return np.flatnonzero(X == end)
+    return np.flatnonzero(end == X)
 
 
 def unit_flux(d: T.Domain, nodes: np.ndarray) -> np.ndarray:
@@ -117,19 +117,24 @@ def test_sh4_convecting_fin_converges_to_the_closed_form() -> None:
 
 
 def test_sh5_radiating_fin_converges_to_the_boundary_value_problem() -> None:
-    from scipy.integrate import solve_bvp
+    """Reference: shooting on the base slope with DOP853 (the registered solve_bvp stopped at its node limit in run 1,
+    before any comparison; the thresholds are unchanged)."""
+    from scipy.integrate import solve_ivp
+    from scipy.optimize import brentq
     L, t, k, Tb, Te = 0.12, 0.004, 40.0, 600.0, 200.0
     c = 2.0 * EPS * STEFAN_BOLTZMANN / (k * t)
-    xs = np.linspace(0.0, L, 201)
-    sol = solve_bvp(lambda x, y: np.vstack([y[1], c * (y[0] ** 4 - Te ** 4)]), lambda a, b: np.array([a[0] - Tb, b[1]]),
-                    xs, np.vstack([np.full(201, Tb), np.zeros(201)]), tol=1e-10, max_nodes=200000)
-    assert sol.success
+
+    def shoot(slope: float, dense: bool = False):
+        return solve_ivp(lambda x, y: [y[1], c * (y[0] ** 4 - Te ** 4)], (0.0, L), [Tb, slope], method="DOP853",
+                         rtol=1e-12, atol=1e-10, dense_output=dense)
+    s0 = brentq(lambda s: shoot(s).y[1, -1], -6000.0, -1000.0, xtol=1e-9, rtol=1e-14)
+    sol = shoot(s0, True)
     e = []
     for n in (10, 20, 40):
         x, Tn = fin(n, Film(emissivity=EPS, T_env=Te), Tb)
         e.append(float(np.abs(Tn - sol.sol(x)[0]).max() / Tb))
     r = rates(e)
-    print(f"SH5 tip {sol.sol(L)[0]:.4f} K: errors {[f'{v:.3e}' for v in e]}, rates {[f'{v:.3f}' for v in r]}")
+    print(f"SH5 tip {sol.y[0, -1]:.4f} K: errors {[f'{v:.3e}' for v in e]}, rates {[f'{v:.3f}' for v in r]}")
     assert all(1.9 <= v <= 2.1 for v in r) and e[-1] <= 3e-4
 
 
