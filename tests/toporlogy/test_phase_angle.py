@@ -112,7 +112,8 @@ MA2_DIRECTIONS = ["density", "angle", "both"]
 _MA2_FAIL = ("MA2 FAIL: central FD with the pre-registered h = 1e-6 differs from the gradient by 2.43e-6 relative "
              "(compliance, > 1e-6); round-off: the FD error is 7.2e-8 at h = 1e-4 and grows for smaller h, Richardson "
              "FD (h = 1e-3, 5e-4) agrees to 6.1e-9 (test_ma2_posthoc_richardson)")
-MA2_PARAMS = [pytest.param(c, dr, marks=pytest.mark.xfail(strict=True, reason=_MA2_FAIL))
+MA2_PARAMS = [pytest.param(c, dr, marks=[pytest.mark.rounding_level,
+                                         pytest.mark.xfail(strict=True, reason=_MA2_FAIL)])
               if (c, dr) == ("simplex-global", "density") else pytest.param(c, dr)
               for dr in MA2_DIRECTIONS for c in MA2_CASES]
 

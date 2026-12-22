@@ -295,9 +295,10 @@ class Study:
             f0 = self.objective(ctx)
             raw = [c.response(ctx) for c in self.constraints]
             gs = [c.g(v) for c, v in zip(self.constraints, raw, strict=True)]
-        values = {self.objective.name: float(f0)}
+        value = float(f0.detach())
+        values = {self.objective.name: value}
         for c, v in zip(self.constraints, raw, strict=True):
-            values[c.key] = float(v)
+            values[c.key] = float(v.detach())
         n = len(xt)
         df0, dg = np.zeros(n), np.zeros((len(gs), n))
         if gradients:
@@ -312,7 +313,7 @@ class Study:
                     df0 = gr.detach().numpy().copy()
                 else:
                     dg[i - 1] = gr.detach().numpy()
-        return Evaluation(float(f0), df0, np.array([float(g) for g in gs]), dg,
+        return Evaluation(value, df0, np.array([float(g.detach()) for g in gs]), dg,
                           ctx.xphys.detach().numpy().copy(),
                           None if ctx.U is None else ctx.U.detach().numpy().copy(), values)
 

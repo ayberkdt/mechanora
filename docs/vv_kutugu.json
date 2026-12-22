@@ -1614,6 +1614,13 @@
    "backend": "scikit-fem (dev extra)",
    "covers": "SH6: iletim + taşınım matrislerinin bağımsız montajı (2-B ve 3-B)",
    "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/_anchors.py",
+   "site": "pytest.skip(f\"{what}: bytes recorded in the reference environment ({diff})\")",
+   "backend": "başvuru ortamı (baseline/examples.json meta: Windows, Python 3.12.1, NumPy 2.2.6, SciPy 1.14.1, torch 2.5.1)",
+   "covers": "yalnızca hash olarak kayıtlı eski çıktılar: STL/PLY/OBJ baytları (ST0), ızgara VTU baytları (AX7), ortak Newton parmak izleri (NS1)",
+   "status_when_skipped": "NOT VERIFIED"
   }
  ]
 }

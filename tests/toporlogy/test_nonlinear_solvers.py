@@ -166,6 +166,7 @@ J7_ALPHA_REASON = ("pre-registered J7 alpha clause FAILED as written (26 Nov 202
 
 
 @pytest.mark.parametrize("dim", [2, 3])
+@pytest.mark.rounding_level
 @pytest.mark.xfail(strict=True, reason=J7_ALPHA_REASON)
 def test_j7_alpha_uniform_over_gauss_points_as_registered(dim):
     """J7 (alpha clause as pre-registered): per-step relative spread of α over the Gauss points ≤ 1e-12."""

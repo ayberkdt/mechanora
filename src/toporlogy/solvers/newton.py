@@ -22,7 +22,9 @@ merit decreases by the Armijo condition with c = ``ls_c``; otherwise s is reduce
 interpolation (s ∈ [0.1 s, 0.5 s]), at most ``ls_max`` reductions. Merit ``residual``: ½‖R‖² (the Newton direction
 is a descent direction for it whenever the solve is exact). Merit ``energy``: Π(x), used only when the problem
 declares it conservative AND the direction is a descent direction (Rᵀdx > 0); otherwise the residual merit is used
-and the switch is logged (an indefinite tangent past a limit point does not give a descent direction of Π). The
+and the switch is logged (an indefinite tangent past a limit point does not give a descent direction of Π). Close to
+the solution the expected change of Π, ½Rᵀdx, falls below the rounding error of Π itself; no step can then show the
+decrease, so the residual merit decides (22 Dec 2026: on Windows the search failed at a relative residual of 5e-9). The
 accepted trial linearisation is reused for the next iteration. ``line_search="none"`` is the plain full step and
 performs exactly the arithmetic of the original ``fem.nonlinear`` Newton loop.
 """
@@ -200,6 +202,8 @@ def _line_search(problem: NewtonProblem, x: np.ndarray, dx: np.ndarray, lin: Lin
         if not slope_e < 0:
             use_energy = False
             note = f"not a descent direction of the energy (R'dx = {-slope_e:.3e}); residual merit used"
+        elif -slope_e <= 1e3 * np.finfo(float).eps * abs(float(lin.energy or 0.0)):
+            use_energy = False                                # the decrease is below the rounding error of the energy
     m0 = float(lin.energy) if (use_energy and lin.energy is not None) else 0.5 * float(R @ R)
     slope = slope_e if use_energy else slope_r
     step = 1.0

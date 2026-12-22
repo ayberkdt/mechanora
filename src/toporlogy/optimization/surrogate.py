@@ -311,20 +311,22 @@ class GaussianProcess:
     def fit(cls, X: Any, y: Any, bounds: Any, *, kernel: str = "matern52", trend: str = "constant", F: Any = None,
             noise: str | float = "estimate", n_starts: int = 8, seed: int = 0) -> GaussianProcess:
         """REML fit. ``noise``: "estimate" (nugget ratio in [1e-8, 1]), "none" (interpolation) or a fixed nugget
-        ratio g (noise variance / signal variance)."""
+        ratio g (noise variance / signal variance). The likelihood is evaluated on the points in one fixed order
+        (sorted by coordinates, then value), so the hyperparameters do not depend on the order of the rows."""
         b, U, yv, Fm = _prepare(X, y, bounds, kernel, trend, F)
         fixed_g = _fixed_nugget(noise)
         if isinstance(n_starts, bool) or not isinstance(n_starts, (int, np.integer)) or n_starts < 1:
             raise ValueError("n_starts: an integer >= 1")
         if fixed_g == INTERPOLATION_NUGGET and _has_duplicates(U):
             raise ValueError("duplicate points cannot be interpolated: use noise='estimate'")
-        scale = _standardisation(yv)
+        order = np.lexsort((yv, *U.T[::-1]))
+        scale = _standardisation(yv[order])
         d = b.shape[0]
         g0 = START_NUGGET if fixed_g is None else fixed_g
         if np.ptp(yv) == 0:                       # constant data: no REML maximum (module notes)
             return cls(X, yv, b, unit_lengthscales=np.full(d, START_LENGTH), nugget=g0, kernel=kernel, trend=trend,
                        F=F, _y_scale=scale)
-        ys = (yv - scale[0]) / scale[1]
+        Us, ys, Fs = U[order], (yv[order] - scale[0]) / scale[1], Fm[order]
         estimate = fixed_g is None
         lo = [math.log(LENGTH_BOUNDS[0])] * d
         hi = [math.log(LENGTH_BOUNDS[1] if estimate else FIXED_NOISE_LENGTH_MAX)] * d
@@ -337,7 +339,7 @@ class GaussianProcess:
             t = torch.tensor(theta, dtype=torch.float64, requires_grad=True)
             log_g = t[d] if estimate else torch.tensor(math.log(g0), dtype=torch.float64)
             try:
-                val = _finite(-restricted_log_likelihood(U, ys, Fm, t[:d], log_g, kernel))
+                val = _finite(-restricted_log_likelihood(Us, ys, Fs, t[:d], log_g, kernel))
                 val.backward()
             except (RuntimeError, torch.linalg.LinAlgError):
                 return FAILED_START, np.zeros_like(theta)

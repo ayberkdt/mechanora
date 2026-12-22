@@ -152,7 +152,9 @@ class PhaseVolume(Response):
             missing = [p for p in self.phases if p not in names]
             if missing:
                 raise ValueError(f"unknown phase(s) {missing}; phases are {names}")
-            sel = sum(eta[1 + names.index(p)] for p in self.phases)
+            sel = torch.zeros_like(eta[0])
+            for p in self.phases:
+                sel = sel + eta[1 + names.index(p)]
         d = ctx.domain
         if self.weighted:
             fr = torch.as_tensor(d.frac, dtype=sel.dtype, device=sel.device)

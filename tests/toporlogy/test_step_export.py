@@ -12,6 +12,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+from _anchors import hash_not_verified
 import numpy as np
 import pytest
 
@@ -169,6 +170,7 @@ def occ(*paths: str | Path) -> list[dict]:
 def test_st0_stl_ply_obj_export_unchanged(finished: dict, tmp_path: Path) -> None:
     import _st_fingerprint as fp
     ref = json.loads((HERE / "baseline" / "st_fingerprint_1c10ea2.json").read_text(encoding="utf-8"))
+    hash_not_verified("STL / PLY / OBJ bytes")
     got = {name: fp.export_print(res) for name, res in finished.items()}
     assert got == ref
 

@@ -184,10 +184,10 @@ class LaRC04LinearShear:
             return math.inf, float(grid[k])
         best_f, best_a = float(f.max()), float(grid[int(f.argmax())])
         peaks = np.flatnonzero((f >= np.roll(f, 1)) & (f >= np.roll(f, -1)))
-        for k in peaks:
+        for at in grid[peaks]:
             res = optimize.minimize_scalar(
                 lambda a: -float(self.plane_index(s22, s33, s23, s12, s13, a)),
-                bounds=(grid[k] - h, grid[k] + h), method="bounded", options={"xatol": 1e-13})
+                bounds=(at - h, at + h), method="bounded", options={"xatol": 1e-13})
             val = -float(res.fun)
             if val > best_f:
                 best_f, best_a = val, float(res.x) % math.pi

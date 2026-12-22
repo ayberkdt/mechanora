@@ -2,7 +2,7 @@
 
 `tests/toporlogy/test_catalog_ledger.py` bu kütüğü toplanan testlerle karşılaştırır: her xfail strict (XPASS koşuyu kırar), kütük toplanan strict xfail listesiyle ve test kaynaklarındaki atlama noktalarıyla birebir aynı. Beklenen başarısızlık PASS sayılmaz; atlanan bir arka ucun testi NOT VERIFIED'dır. Yeniden üretim: `python tests/toporlogy/test_catalog_ledger.py --write`.
 
-Toplam 141 strict xfail (31 tanesi yavaş pakette), 28 atlama noktası.
+Toplam 141 strict xfail (31 tanesi yavaş pakette), 29 atlama noktası.
 
 Risk düzeyleri: **low** ölçüt ya da kontrolün kendisi; kod sonucu başka testle doğrulanmış; **medium** açıklanmamış sayısal fark ya da referans yeniden üretilemiyor; **high** kullanıcıya görünen sessiz kabul (yanlış sonuç üretebilir).
 
@@ -184,3 +184,4 @@ Risk düzeyleri: **low** ölçüt ya da kontrolün kendisi; kod sonucu başka te
 | test_step_export.py | `needs_reader = pytest.mark.skipif(not READER, reason="TOPORLOGY_STEP_READER (a Python with gmsh) not set")` | gmsh / OpenCASCADE (ayrı yorumlayıcı, TOPORLOGY_STEP_READER) | STEP dosyasının bağımsız okunması: hacim, yüz sayısı, birim (ST4, ST5, ST9'un OpenCASCADE yarısı) | NOT VERIFIED |
 | test_fatigue.py | `pytest.importorskip("aerokit.structures.fatigue", reason="optional oracle (aerokit is not part of this repository)")` | aerokit (depo dışı) | yağmur akışı sayımının aerokit kâhinine karşı denetimi (L01c); L02a, L02b, L04, L05 içindeki aerokit karşılaştırmaları da aerokit yoksa yapılmaz | NOT VERIFIED |
 | test_steady_heat.py | `fem = pytest.importorskip("skfem", reason="scikit-fem (dev extra) is the independent reference")` | scikit-fem (dev extra) | SH6: iletim + taşınım matrislerinin bağımsız montajı (2-B ve 3-B) | NOT VERIFIED |
+| _anchors.py | `pytest.skip(f"{what}: bytes recorded in the reference environment ({diff})")` | başvuru ortamı (baseline/examples.json meta: Windows, Python 3.12.1, NumPy 2.2.6, SciPy 1.14.1, torch 2.5.1) | yalnızca hash olarak kayıtlı eski çıktılar: STL/PLY/OBJ baytları (ST0), ızgara VTU baytları (AX7), ortak Newton parmak izleri (NS1) | NOT VERIFIED |

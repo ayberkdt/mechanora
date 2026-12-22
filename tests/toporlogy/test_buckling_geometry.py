@@ -208,6 +208,7 @@ def test_rl2_one_sided_derivatives_of_a_cut_cluster_differ() -> None:
     assert a >= 1e-2
 
 
+@pytest.mark.rounding_level
 @pytest.mark.xfail(strict=True, reason="RL2b pre-registered check failed (first run 2026-11-26): whole-cluster "
                    "asymmetry 1.079e-5 > 1e-5 and AD vs FD 1.16e-6 > 1e-6; post-hoc in burkulma_geometri.md")
 def test_rl2b_whole_cluster_aggregate_is_differentiable() -> None:

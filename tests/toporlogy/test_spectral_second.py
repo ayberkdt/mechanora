@@ -13,6 +13,7 @@ import math
 import zlib
 
 import mpmath as mp
+from _anchors import rounding
 import numpy as np
 import pytest
 import scipy.linalg as sla
@@ -307,10 +308,10 @@ def test_sd8_batch_broadcast_and_rotation_covariance(f, p):
     got = SP.spectral_second(A, H, K, f, p)
     assert got.shape == (5, 3, 3)
     loop = np.stack([SP.spectral_second(A[i], H, K[i], f, p) for i in range(5)])
-    assert rel(got, loop) <= 1e-13
+    assert rel(got, loop) <= rounding(1e-13)
     R = rand_rot()
     rot = SP.spectral_second(R @ A[0] @ R.T, R @ H @ R.T, R @ K[0] @ R.T, f, p)
-    assert rel(rot, R @ got[0] @ R.T) <= 1e-13
+    assert rel(rot, R @ got[0] @ R.T) <= rounding(1e-13)
 
 
 # ---------------------------------------------------------------------------------------------------- SD9

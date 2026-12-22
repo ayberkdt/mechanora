@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+from _anchors import assert_anchor
 import numpy as np
 import pytest
 import torch
@@ -24,8 +25,7 @@ def test_ks1_default_unchanged() -> None:
     written by loading that commit's source and running it (``docs/foundations/prereg/KS_kkt_stop.md``)."""
     st, _ = _mbb()
     new = optimize_viscoelastic(st, 0.5, 1.5, max_iter=5)
-    old_x = np.array(json.loads(FINGERPRINT.read_text(encoding="utf-8"))["x"])
-    assert np.array_equal(new.x, old_x)
+    assert_anchor(new.x.tolist(), json.loads(FINGERPRINT.read_text(encoding="utf-8"))["x"])
     assert new.termination == "max_iter" and new.kkt_residual is None
 
 

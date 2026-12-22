@@ -64,6 +64,7 @@ def test_p2_directional_formulas_against_rotated_voigt() -> None:
 
 
 # ============================================================================================== P3 frame invariance
+@pytest.mark.rounding_level
 @pytest.mark.xfail(strict=True, reason="pre-registered P3 (1e-12 relative) FAILED on the first run: 1.21e-12 for the "
                    "linear compressibility. The check rotates C and inverts it (S_q = inv(rotate(C))), which scales "
                    "rounding by the Mandel condition number (up to 1e4 here); the tolerance did not provide for that. "

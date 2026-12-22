@@ -12,6 +12,7 @@ import json
 import math
 from pathlib import Path
 
+from _anchors import rounding
 import numpy as np
 import pytest
 import scipy.sparse as sp
@@ -167,8 +168,8 @@ def test_x1d_lambda_based_class_matches_the_pre_change_fingerprint():
         p0 = np.array([float.fromhex(h) for h in fp[key]["p"]])
         bit = np.array_equal(s.u[:, 0], u0) and np.array_equal(s.p[:, 0], p0)
         print(f"\n  X1d {key}: bitwise equal = {bit}")
-        np.testing.assert_allclose(s.u[:, 0], u0, rtol=1e-13, atol=1e-15)
-        np.testing.assert_allclose(s.p[:, 0], p0, rtol=1e-13, atol=1e-15)
+        np.testing.assert_allclose(s.u[:, 0], u0, rtol=rounding(1e-13), atol=rounding(1e-15))
+        np.testing.assert_allclose(s.p[:, 0], p0, rtol=rounding(1e-13), atol=rounding(1e-15))
         assert s.gauge == fp[key]["gauge"]
 
 

@@ -65,9 +65,9 @@ def test_y1_y3_y4_the_returned_design_carries_its_load(method):
 @pytest.mark.slow
 @pytest.mark.parametrize("method", [
     "aggregated",
-    pytest.param("augmented_lagrangian", marks=pytest.mark.xfail(strict=True, reason=(
+    pytest.param("augmented_lagrangian", marks=[pytest.mark.rounding_level, pytest.mark.xfail(strict=True, reason=(
         "pre-registered Y2 FAILED on the first run: the gate says FAIL for 2 floating 8-cell islands; the support "
-        "and the load are in one body (Y3 passes)")))])
+        "and the load are in one body (Y3 passes)"))])])           # the two islands depend on the platform's rounding
 def test_y2_one_body_gate_on_the_returned_design(method):
     rep = B.gate(method, B.run(method)["arrays"]["x_grey"])
     print(f"\n  Y2 {method}: {rep['summary']}")

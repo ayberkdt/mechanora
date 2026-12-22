@@ -6,6 +6,7 @@ import json
 import math
 from pathlib import Path
 
+from _anchors import assert_anchor
 import numpy as np
 import pytest
 import scipy.sparse.linalg as spla
@@ -58,7 +59,7 @@ def test_fl0_default_path_is_bit_identical_to_the_code_before_the_change() -> No
     ref = json.loads((HERE / "baseline" / "fl_fingerprint_3e9049b.json").read_text(encoding="utf-8"))
     now = {"study": fp.study_print(), "svk2d": fp.physics_print(2, "svk"), "neo3d": fp.physics_print(3, "neo_hooke")}
     for key in ("study", "svk2d", "neo3d"):
-        assert now[key] == ref[key], key
+        assert_anchor(now[key], ref[key], where=key)
 
 
 # ---------------------------------------------------------------------------------------------- FL1

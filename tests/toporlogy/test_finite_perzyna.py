@@ -44,7 +44,7 @@ def dev(A: np.ndarray) -> np.ndarray:
 def rot(axis: np.ndarray, t: float) -> np.ndarray:
     a = np.asarray(axis, float) / np.linalg.norm(axis)
     W = np.array([[0, -a[2], a[1]], [a[2], 0, -a[0]], [-a[1], a[0], 0]])
-    return expm(t * W)
+    return np.eye(3) + np.sin(t) * W + (1.0 - np.cos(t)) * W @ W              # see test_finite_plasticity.rot
 
 
 def random_path(n: int, amp: float = 0.012) -> list[np.ndarray]:

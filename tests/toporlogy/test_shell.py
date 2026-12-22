@@ -147,9 +147,10 @@ def _bending_patch_error(t: float, drill: float | None = None) -> float:
 
 
 @pytest.mark.parametrize("drill", [
-    pytest.param(1e-3, marks=pytest.mark.xfail(strict=True, reason="pre-registered KB3 (bending patch) failed: "
-                                               "measured 1.12e-12 > 1e-12 with the then default drill 1e-3; rounding "
-                                               "floor of the quadratic form at t = 0.04 (kabuk_onkayit.md)")),
+    pytest.param(1e-3, marks=[pytest.mark.rounding_level,
+                              pytest.mark.xfail(strict=True, reason="pre-registered KB3 (bending patch) failed: "
+                                                "measured 1.12e-12 > 1e-12 with the then default drill 1e-3; rounding "
+                                                "floor of the quadratic form at t = 0.04 (kabuk_onkayit.md)")]),
     None,                                       # the default (1e-1 since DB4): 4.4e-13 (kabuk_onkayit.md, DB)
 ])
 def test_kb3_bending_patch_on_unequal_rectangles(drill: float | None) -> None:

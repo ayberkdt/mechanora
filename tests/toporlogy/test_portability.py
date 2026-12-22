@@ -1,0 +1,56 @@
+"""Regression tests for docs/foundations/prereg/TMD_P1_portability.md: ties in the friction solver, the energy line
+search at the rounding level, and the policy for anchors outside the reference environment."""
+from __future__ import annotations
+
+import math
+
+import _anchors
+import numpy as np
+import pytest
+
+from toporlogy.fem.mesh.contact import OPEN, SLIP_NEG, SLIP_POS, STICK, _friction_ties
+from toporlogy.solvers.newton import Linearization, NewtonSettings, newton
+
+
+def test_friction_ties_are_only_pairs_on_a_border() -> None:
+    mu = 0.3
+    status = np.array([STICK, STICK, SLIP_POS, SLIP_NEG, SLIP_NEG, OPEN, OPEN])
+    ln = np.array([10.0, 10.0, 10.0, 10.0, 0.0, 0.0, 0.0])
+    lt = np.array([3.0, 2.9, 3.0, -3.0, 0.0, 0.0, 0.0])
+    g = np.array([0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1e-3])
+    ds = np.array([0.0, 0.0, 1e-20, -1e-3, -1e-3, 0.0, 0.0])
+    tied = _friction_ties(status, ln, lt, g, ds, mu, u_max=1.0)
+    assert tied.tolist() == [True, False, True, False, True, True, False]
+
+
+class _Quadratic:
+    """Π = ½ x² + 1e12 with R = x: the change of Π is below its rounding error although R is not converged."""
+    conservative = True
+
+    def linearize(self, x: np.ndarray) -> Linearization:
+        return Linearization(x.copy(), 1.0, 1.0, 0.5 * float(x @ x) + 1e12)
+
+    def solve(self, lin: Linearization, rhs: np.ndarray) -> np.ndarray:
+        return 0.9 * rhs                                       # inexact, so that several steps are needed
+
+
+def test_energy_merit_hands_over_to_the_residual_below_its_rounding_error() -> None:
+    s = NewtonSettings(rtol=1e-12, eta_tol=0.0, line_search="backtracking", merit="energy")
+    out = newton(_Quadratic(), np.array([1e-3]), 1e-3, s)
+    assert out.converged and out.relative_residual <= 1e-12 and set(out.record.step_lengths) == {1.0}
+
+
+def test_anchor_policy(monkeypatch: pytest.MonkeyPatch) -> None:
+    ref = {"f": 1.0, "g": [1.0, -2.0], "n": 3, "s": "ok"}
+    near = {"f": 1.0 + 1e-12, "g": [1.0, -2.0 + 1e-10], "n": 3, "s": "ok"}
+    monkeypatch.setattr(_anchors, "is_reference", lambda: True)
+    _anchors.assert_anchor(ref, ref)
+    with pytest.raises(AssertionError):
+        _anchors.assert_anchor(near, ref)
+    assert _anchors.rounding(1e-12) == 1e-12
+    monkeypatch.setattr(_anchors, "is_reference", lambda: False)
+    _anchors.assert_anchor(near, ref)
+    assert math.isclose(_anchors.rounding(1e-12), 1e-10)
+    for bad in ({**ref, "f": 1.0 + 1e-6}, {**ref, "g": [1.0, -2.0, 0.0]}, {**ref, "s": "no"}, {k: ref[k] for k in "fgn"}):
+        with pytest.raises(AssertionError):
+            _anchors.assert_anchor(bad, ref)
