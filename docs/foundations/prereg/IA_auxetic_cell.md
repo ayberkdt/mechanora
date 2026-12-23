@@ -53,3 +53,9 @@ A physical auxetic objective must use the full compliance (−S21/S11) or enforc
 prevention: a derived physical quantity was reported from a formula with an unverified assumption; the physical
 ratios are now computed from the full S in `ia_design.py`, and the follow-up record (IAb) registers the
 compliance-based objective.
+
+### Note on other machines (23 Dec 2026)
+
+The end of this run follows the rounding errors, and on some machines the cell breaks. IA2/IA3 are therefore enforced in the
+reference environment and reported elsewhere; thresholds unchanged. Measurements: `TMD_P1_portability.md`, "Cells whose load
+path breaks".

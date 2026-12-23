@@ -31,7 +31,7 @@ REPO = HERE.parents[1]
 LEDGER = REPO / "docs" / "vv_kutugu.json"
 RENDERED = REPO / "docs" / "vv_kutugu.md"
 FIELDS = ("nodeid", "kind", "model_backend", "reason", "risk", "resolution", "record", "slow")
-SKIP_SITE = re.compile(r"pytest\.skip\(|importorskip\(|mark\.skipif\(|mark\.skip\(")
+SKIP_SITE = re.compile(r"pytest\.skip\(|importorskip\(|mark\.skipif\(|mark\.skip\(|pytest\.xfail\(")
 SELF = {"conftest.py", "_verification.py", Path(__file__).name}
 
 

@@ -5620,8 +5620,14 @@
  },
  "toporlogy.optimization.cell_topology": {
   "CELL_OBJECTIVES": "<tuple>",
-  "CellOptimizeResult": {
+  "CellConstraintWarning": {
    "attrs": [],
+   "class": "CellConstraintWarning"
+  },
+  "CellOptimizeResult": {
+   "attrs": [
+    "violation"
+   ],
    "class": "CellOptimizeResult"
   },
   "PeriodicDensityFilter": {

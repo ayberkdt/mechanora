@@ -45,6 +45,7 @@ combination it used).
 | `1e-6` inside a list, and units inside a list of points, were refused or ignored | `configuration.units`, `registry` |
 | `scipy>=1.11` was declared, but the Krylov solvers call SciPy 1.12's `rtol` | `pyproject.toml` |
 | with PARDISO installed, a tangent that is not positive definite (non-linear elasticity past a limit point) ended the run with an exception instead of a refused step | `solvers.direct` |
+| `optimize_cell` could cut the load path of a cell in one step at β = 32 and returned the broken cell without a word; it warns now, and `move` takes a limit per stage | `optimization.cell_topology` |
 
 ## What is not verified or not covered
 

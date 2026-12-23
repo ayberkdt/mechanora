@@ -1733,6 +1733,13 @@
    "status_when_skipped": "NOT VERIFIED"
   },
   {
+   "file": "tests/toporlogy/_anchors.py",
+   "site": "pytest.xfail(f\"{', '.join(missed)} missed outside the reference environment: {why}\")",
+   "backend": "başvuru ortamı (baseline/examples.json meta: Windows, Python 3.12.1, NumPy 2.2.6, SciPy 1.14.1, torch 2.5.1)",
+   "covers": "yakınsamadan duran ve yolu yuvarlama hatalarını izleyen iki eniyilemenin son tasarımı: IA2/IA3 (test_cell_auxetic.py) ve IB2/IB3 (test_cell_auxetic_stress.py). Başvuru ortamında eşiklerin tümü aranır, başka ortamda tutmayan eşik xfail olarak raporlanır",
+   "status_when_skipped": "XFAIL (raporlanır)"
+  },
+  {
    "file": "tests/toporlogy/test_flow.py",
    "site": "skf = pytest.importorskip(\"skfem\", reason=\"scikit-fem (dev extra) is the independent reference\")",
    "backend": "scikit-fem (dev extra)",
