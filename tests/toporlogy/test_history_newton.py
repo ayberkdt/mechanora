@@ -8,7 +8,7 @@ from typing import Any
 import numpy as np
 import pytest
 
-from toporlogy.core.constitutive import LinearElastic, MaterialResponse, TimeStep
+from toporlogy.core.constitutive import ConstitutiveFailure, LinearElastic, MaterialResponse, TimeStep
 from toporlogy.core.cyclic_plasticity import Chaboche
 from toporlogy.core.finite_plasticity import FiniteJ2Hencky
 from toporlogy.core.linear_elastic import isotropic_stiffness
@@ -96,14 +96,23 @@ def test_hn1_the_default_call_is_unchanged(name: str) -> None:
     new, old = HistoryProblem(m, make()), HistoryProblem(m, make())
     its = []
     for k, e in enumerate(strains):
-        r = new.step(TimeStep(0.5 * k, 0.5), prescribed=(pd, pv(e)))
-        o = old_step(old, TimeStep(0.5 * k, 0.5), None, (pd, pv(e)))
+        step = TimeStep(0.5 * k, 0.5)
+        try:
+            r = new.step(step, prescribed=(pd, pv(e)))
+        except StepRejected:                                 # then the old loop rejects it too (run 1: it cannot unload)
+            with pytest.raises((StepRejected, ConstitutiveFailure)), np.errstate(all="ignore"):
+                old_step(old, step, None, (pd, pv(e)))
+            assert np.array_equal(new.u, old.u)
+            its.append(None)
+            continue
+        o = old_step(old, step, None, (pd, pv(e)))
         its.append(r.iterations)
         assert r.iterations == o["iterations"] and r.start == "boundary"
         assert np.array_equal(r.u, o["u"]) and np.array_equal(r.stress, o["stress"])
         assert np.array_equal(r.reactions, o["reactions"])
         assert all(np.array_equal(new.store.committed[f], old.store.committed[f]) for f in new.store.fields)
-    print(f"HN1 {name}: iterations {its}, bit for bit")
+    print(f"HN1 {name}: iterations {its} (None: rejected by both), bit for bit")
+    assert its[0] is not None
 
 
 def test_hn2_j2_bar_of_the_finding() -> None:
@@ -161,11 +170,11 @@ def _notched() -> tuple[Any, ...]:
                      for e in (0.001, 0.002, 0.004, 0.006, 0.004, 0.0)]
 
 
-def _cantilever() -> tuple[Any, ...]:
-    m = box(12, 3, 3, 6.0, 1.0, 1.0)
+def _cantilever(element: str = "H8", forces: tuple[float, ...] = (8e6, 12e6, 14e6, 7e6, 0.0, -12e6)) -> tuple[Any, ...]:
+    m = box(12, 3, 3, 6.0, 1.0, 1.0) if element == "H8" else box(8, 2, 2, 6.0, 1.0, 1.0, element=element)
     a, b = m.nodes_where(lambda X: X[:, 0] < 1e-9), m.nodes_where(lambda X: X[:, 0] > 6.0 - 1e-9)
     steps = []
-    for P in (8e6, 12e6, 14e6, 7e6, 0.0, -12e6):
+    for P in forces:
         f = np.zeros(3 * m.n_nodes)
         f[3 * b + 2] = P / len(b)
         steps.append((f, (m.dofs(a), np.zeros(3 * len(a))), 1.0))
@@ -207,12 +216,16 @@ def _relaxation() -> tuple[Any, ...]:
 
 HN5: dict[str, Callable[[], tuple[Any, ...]]] = {
     "notched bar": _notched, "cantilever": _cantilever, "torsion": _torsion, "punch Q4": lambda: _punch("Q4"),
-    "punch T6": lambda: _punch("T6"), "upsetting": _upsetting, "relaxation": _relaxation}
+    "punch T6": lambda: _punch("T6"), "upsetting": _upsetting, "relaxation": _relaxation,
+    # post hoc: the registered cantilever never yields (H8 locks in bending); M_p / L = 16.7 MN for this section
+    "cantilever T10, yielding": lambda: _cantilever("T10", (10e6, 13e6, 15e6, 7e6, 0.0, -14e6))}
 
 
 @pytest.mark.parametrize("name", HN5)
 def test_hn5_problems_that_were_not_explored(name: str) -> None:
     m, model, steps = HN5[name]()
+
+    flow: list[float] = []
 
     def run(**options: Any) -> list[Any]:
         p, t, out = HistoryProblem(m, model), 0.0, []
@@ -221,6 +234,7 @@ def test_hn5_problems_that_were_not_explored(name: str) -> None:
                 with np.errstate(all="ignore"):
                     r = p.step(TimeStep(t, dt), f, prescribed, **options)
                 out.append(f"{r.iterations}{r.start[0]}")
+                flow.append(float(np.mean(r.diagnostics["plastic"])) if "plastic" in r.diagnostics else 0.0)
             except StepRejected:
                 out.append("x")
                 break
@@ -228,7 +242,7 @@ def test_hn5_problems_that_were_not_explored(name: str) -> None:
         return out
     new, old = run(start="auto", line_search=True), run()
     print(f"HN5 {name} ({3 * m.n_nodes if m.dim == 3 else 2 * m.n_nodes} unknowns): {' '.join(new)}   old start: "
-          f"{' '.join(old)}")
+          f"{' '.join(old)}; largest share of points that flow {max(flow):.2f}")
     assert "x" not in new
 
 

@@ -1,0 +1,296 @@
+# first run, 36c7d65, OMP_NUM_THREADS=1
+FFHN1 finite J2 H8: iterations [5, 6], bit for bit
+.HN1 generalised Maxwell H8: iterations [1, 1, 1], bit for bit
+.FHN2 8019 unknowns: iterations [4, 7], starts ['tangent', 'secant'], factorisations 12, methods {'cholesky': 12}
+.HN3 H8 physical_j2: 0 corrections, residual 1.1e-14
+HN3 H8 linear: 0 corrections, residual 1.1e-14
+.HN3 T10 physical_j2: 0 corrections, residual 6.7e-15
+HN3 T10 linear: 0 corrections, residual 8.8e-15
+.HN4 J2: u 1.4e-09, stress 1.5e-09 of the yield stress; starts {'boundary': ['boundary', 'boundary', 'boundary'], 'tangent': ['tangent', 'tangent', 'tangent'], 'secant': ['tangent', 'secant', 'tangent'], 'auto': ['tangent', 'secant', 'tangent']}
+.HN4 Chaboche: u 2.8e-11, stress 5.0e-11 of the yield stress; starts {'boundary': ['boundary', 'boundary', 'boundary'], 'tangent': ['tangent', 'tangent', 'tangent'], 'secant': ['tangent', 'secant', 'tangent'], 'auto': ['tangent', 'secant', 'tangent']}
+.HN4 finite J2: u 3.2e-12, stress 5.5e-12 of the yield stress; starts {'boundary': ['boundary', 'boundary', 'boundary'], 'tangent': ['tangent', 'tangent', 'tangent'], 'secant': ['tangent', 'secant', 'tangent'], 'auto': ['tangent', 'secant', 'tangent']}
+.HN5 notched bar (2100 unknowns): 0t 5s 7s 5s 3t 7s   old start: x
+.HN5 cantilever (624 unknowns): 0t 0s 0s 0t 1s 0s   old start: 1b 1b 1b 1b 1b 1b
+.HN5 torsion (675 unknowns): 0t 4s 2t 5s   old start: x
+.HN5 punch Q4 (306 unknowns): 0t 4s 4s 4s   old start: 2b 4b 5b 5b
+.HN5 punch T6 (306 unknowns): 0t 4s 6s 5s   old start: 2b 5b 7b x
+.HN5 upsetting (1029 unknowns): 4t 3s 3s 3s 3s 3s 3s 3s   old start: 5b 5b 5b 5b 5b 5b 5b 5b
+.HN5 relaxation (624 unknowns): 3t 4t 4t 1t   old start: 6b 5b 5b x
+.HN6 GTN, one step of 1 %: 6 iterations, step lengths [1.0, 1.0, 1.0, 1.0, 1.0, 1.0]
+.HN7 with line search: 5 iterations, step lengths [1.0, 1.0, 0.4745412739043998, 1.0, 1.0]
+..HN9: 6 rejected, times [0.125, 0.1875, 0.203125, 0.21875, 0.242188, 0.277344, 0.330078, 0.40918, 0.527832, 0.705811, 0.972778, 1.0]
+.HN10 J2: best 7.0e-11, asymmetry 1.6e-16, errors 7e-07 7e-09 7e-11 2e-10 1e-09
+HN10 finite J2: best 2.4e-10, asymmetry 3.2e-16, errors 1e-07 1e-09 2e-10 2e-09 2e-08
+HN10 Drucker-Prager: best 1.8e-10, asymmetry 5.1e-02, errors 2e-06 2e-08 2e-10 2e-10 1e-09
+HN10 too stiff: best 4.8e-02, asymmetry 1.3e-16, errors 5e-02 5e-02 5e-02 5e-02 5e-02
+.HN11 end shortening 0.5 ... 5 %: negative eigenvalues (factorisation, dense) [(0, 0), (0, 0), (0, 0), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2)]
+.HN12 residuals ['5e-01', '8e-03', '5e-03', '4e-05', '2e-09', '4e-14'], orders 1.0983461177572882, 2.548127088405388
+.HN13 work 1.1499e+07 J, stored 1.9214e+06, dissipated 9.5903e+06; mismatch 1.1e-02 5.1e-03 2.4e-03 1.1e-03, orders 1.05 1.08 1.17; virtual work 9e-13
+.HN14 body that can move: accepted with |u| = 1.0e-01
+.
+=================================== FAILURES ===================================
+________________ test_hn1_the_default_call_is_unchanged[J2 H8] _________________
+
+name = 'J2 H8'
+
+    @pytest.mark.parametrize("name", HN1)
+    def test_hn1_the_default_call_is_unchanged(name: str) -> None:
+        make, element, strains = HN1[name]
+        if element == "Q4":
+            m = rectangle(8, 2, 4.0, 1.0)
+            a, b = m.nodes_where(lambda X: X[:, 0] < 1e-9), m.nodes_where(lambda X: X[:, 0] > 4.0 - 1e-9)
+            pd = np.concatenate([m.dofs(a), 2 * b])
+    
+            def pv(e: float) -> np.ndarray:
+                return np.concatenate([np.zeros(2 * len(a)), np.full(len(b), 4.0 * e)])
+        else:
+            m, pd, pv = bar(2)
+        new, old = HistoryProblem(m, make()), HistoryProblem(m, make())
+        its = []
+        for k, e in enumerate(strains):
+>           r = new.step(TimeStep(0.5 * k, 0.5), prescribed=(pd, pv(e)))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_history_newton.py:99: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <toporlogy.fem.mesh.history.HistoryProblem object at 0x7fc2b1a80980>
+step = TimeStep(t=1.0, dt=0.5, temperature=None, temperature_prev=None)
+f_ext = None
+prescribed = (array([  0,   1,   2,   3,   4,   5,   6,   7,   8,   9,  10,  11,  12,
+        13,  14,  15,  16,  17,  18,  19,  20....   , 0.   , 0.   , 0.   , 0.   , 0.   , 0.   ,
+       0.012, 0.012, 0.012, 0.012, 0.012, 0.012, 0.012, 0.012, 0.012]))
+tol = 1e-10, max_iter = 25, start = 'boundary', line_search = False
+energy = None, stability = False
+
+    def step(self, step: TimeStep, f_ext: np.ndarray | None = None,
+             prescribed: tuple[Sequence[int], Sequence[float]] | None = None, tol: float = 1e-10,
+             max_iter: int = 25, start: str = "boundary", line_search: bool = False,
+             energy: bool | None = None, stability: bool = False) -> StepResult:
+        """One time step to t + dt with external nodal forces ``f_ext`` (ndof,) and prescribed displacements
+        ``prescribed = (dofs, values)`` at t + dt. Commits the material state on convergence; raises
+        :class:`StepRejected` (nothing committed, displacement restored) otherwise. ``start``, ``line_search`` and
+        ``stability``: module notes. ``energy``: stored energy and dissipation increment of every point in
+        ``diagnostics`` (default: for finite-strain models only)."""
+        if start not in STARTS:
+            raise ValueError(f"start: {' | '.join(STARTS)}, got {start!r}")
+        f = np.zeros(self.ndof) if f_ext is None else np.asarray(f_ext, float).reshape(self.ndof)
+        pd = np.zeros(0, np.int64) if prescribed is None else np.asarray(prescribed[0], np.int64).reshape(-1)
+        pv = np.zeros(0) if prescribed is None else np.asarray(prescribed[1], float).reshape(-1)
+        if pd.shape != pv.shape or (len(pd) and (pd.min() < 0 or pd.max() >= self.ndof)):
+            raise ValueError(f"prescribed dofs must be within 0..{self.ndof - 1} and match the values")
+        free = np.setdiff1d(np.unique(self.cell_dofs), pd)
+        u = self.u.copy()
+        u[pd] = pv
+        en = self.measure == "finite" if energy is None else bool(energy)
+        cost = StepCost()
+        settings = NewtonSettings(max_iter=max(1, max_iter), rtol=tol, eta_tol=0.0, divergence=math.inf,
+                                  stagnation_window=max_iter + 1,
+                                  line_search="backtracking" if line_search else "none")
+        rec: StepRecord | None = None
+        reason = "no start"
+        for kind in (("secant", "tangent") if start == "auto" else (start,)):
+            prob = _StepProblem(self, step, f, free, u, en, cost)
+            try:
+                x0 = self._start(kind, prob, pd)
+            except LinearSolveFailure as e:
+                x0, reason = None, f"tangent solve failed at the last state ({e})"
+            if x0 is None and start == "secant":                              # asked for, but there is none
+                kind, x0 = "tangent", self._start("tangent", prob, pd)
+            if x0 is None:
+                continue
+            out = newton(prob, x0, 1.0, settings, step.t_next)
+            rec = out.record
+            if out.converged and (max_iter > 0 or rec.iterations == 0):
+                break
+            rmax = rec.residuals[-1] * prob.scale if rec.residuals else math.nan
+            reason = (f"no convergence in {max_iter} Newton iterations (residual {rmax:.3e})"
+                      if rec.code in ("max_iterations", "converged") else rec.reason)
+        else:
+            self.cost.add(cost)
+            self.n_rejected += 1
+            err = StepRejected(f"step to t = {step.t_next}: {reason}")
+            err.record, err.cost = rec, cost
+>           raise err
+E           toporlogy.fem.mesh.history.StepRejected: step to t = 1.5: no convergence in 25 Newton iterations (residual 2.767e+08)
+
+src/toporlogy/fem/mesh/history.py:391: StepRejected
+________________ test_hn1_the_default_call_is_unchanged[J2 Q4] _________________
+
+name = 'J2 Q4'
+
+    @pytest.mark.parametrize("name", HN1)
+    def test_hn1_the_default_call_is_unchanged(name: str) -> None:
+        make, element, strains = HN1[name]
+        if element == "Q4":
+            m = rectangle(8, 2, 4.0, 1.0)
+            a, b = m.nodes_where(lambda X: X[:, 0] < 1e-9), m.nodes_where(lambda X: X[:, 0] > 4.0 - 1e-9)
+            pd = np.concatenate([m.dofs(a), 2 * b])
+    
+            def pv(e: float) -> np.ndarray:
+                return np.concatenate([np.zeros(2 * len(a)), np.full(len(b), 4.0 * e)])
+        else:
+            m, pd, pv = bar(2)
+        new, old = HistoryProblem(m, make()), HistoryProblem(m, make())
+        its = []
+        for k, e in enumerate(strains):
+>           r = new.step(TimeStep(0.5 * k, 0.5), prescribed=(pd, pv(e)))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_history_newton.py:99: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <toporlogy.fem.mesh.history.HistoryProblem object at 0x7fc2b1a32e90>
+step = TimeStep(t=1.0, dt=0.5, temperature=None, temperature_prev=None)
+f_ext = None
+prescribed = (array([ 0,  1,  2,  3,  4,  5, 48, 50, 52]), array([0.   , 0.   , 0.   , 0.   , 0.   , 0.   , 0.012, 0.012, 0.012]))
+tol = 1e-10, max_iter = 25, start = 'boundary', line_search = False
+energy = None, stability = False
+
+    def step(self, step: TimeStep, f_ext: np.ndarray | None = None,
+             prescribed: tuple[Sequence[int], Sequence[float]] | None = None, tol: float = 1e-10,
+             max_iter: int = 25, start: str = "boundary", line_search: bool = False,
+             energy: bool | None = None, stability: bool = False) -> StepResult:
+        """One time step to t + dt with external nodal forces ``f_ext`` (ndof,) and prescribed displacements
+        ``prescribed = (dofs, values)`` at t + dt. Commits the material state on convergence; raises
+        :class:`StepRejected` (nothing committed, displacement restored) otherwise. ``start``, ``line_search`` and
+        ``stability``: module notes. ``energy``: stored energy and dissipation increment of every point in
+        ``diagnostics`` (default: for finite-strain models only)."""
+        if start not in STARTS:
+            raise ValueError(f"start: {' | '.join(STARTS)}, got {start!r}")
+        f = np.zeros(self.ndof) if f_ext is None else np.asarray(f_ext, float).reshape(self.ndof)
+        pd = np.zeros(0, np.int64) if prescribed is None else np.asarray(prescribed[0], np.int64).reshape(-1)
+        pv = np.zeros(0) if prescribed is None else np.asarray(prescribed[1], float).reshape(-1)
+        if pd.shape != pv.shape or (len(pd) and (pd.min() < 0 or pd.max() >= self.ndof)):
+            raise ValueError(f"prescribed dofs must be within 0..{self.ndof - 1} and match the values")
+        free = np.setdiff1d(np.unique(self.cell_dofs), pd)
+        u = self.u.copy()
+        u[pd] = pv
+        en = self.measure == "finite" if energy is None else bool(energy)
+        cost = StepCost()
+        settings = NewtonSettings(max_iter=max(1, max_iter), rtol=tol, eta_tol=0.0, divergence=math.inf,
+                                  stagnation_window=max_iter + 1,
+                                  line_search="backtracking" if line_search else "none")
+        rec: StepRecord | None = None
+        reason = "no start"
+        for kind in (("secant", "tangent") if start == "auto" else (start,)):
+            prob = _StepProblem(self, step, f, free, u, en, cost)
+            try:
+                x0 = self._start(kind, prob, pd)
+            except LinearSolveFailure as e:
+                x0, reason = None, f"tangent solve failed at the last state ({e})"
+            if x0 is None and start == "secant":                              # asked for, but there is none
+                kind, x0 = "tangent", self._start("tangent", prob, pd)
+            if x0 is None:
+                continue
+            out = newton(prob, x0, 1.0, settings, step.t_next)
+            rec = out.record
+            if out.converged and (max_iter > 0 or rec.iterations == 0):
+                break
+            rmax = rec.residuals[-1] * prob.scale if rec.residuals else math.nan
+            reason = (f"no convergence in {max_iter} Newton iterations (residual {rmax:.3e})"
+                      if rec.code in ("max_iterations", "converged") else rec.reason)
+        else:
+            self.cost.add(cost)
+            self.n_rejected += 1
+            err = StepRejected(f"step to t = {step.t_next}: {reason}")
+            err.record, err.cost = rec, cost
+>           raise err
+E           toporlogy.fem.mesh.history.StepRejected: step to t = 1.5: no convergence in 25 Newton iterations (residual 4.645e+08)
+
+src/toporlogy/fem/mesh/history.py:391: StepRejected
+________________ test_hn1_the_default_call_is_unchanged[GTN H8] ________________
+
+name = 'GTN H8'
+
+    @pytest.mark.parametrize("name", HN1)
+    def test_hn1_the_default_call_is_unchanged(name: str) -> None:
+        make, element, strains = HN1[name]
+        if element == "Q4":
+            m = rectangle(8, 2, 4.0, 1.0)
+            a, b = m.nodes_where(lambda X: X[:, 0] < 1e-9), m.nodes_where(lambda X: X[:, 0] > 4.0 - 1e-9)
+            pd = np.concatenate([m.dofs(a), 2 * b])
+    
+            def pv(e: float) -> np.ndarray:
+                return np.concatenate([np.zeros(2 * len(a)), np.full(len(b), 4.0 * e)])
+        else:
+            m, pd, pv = bar(2)
+        new, old = HistoryProblem(m, make()), HistoryProblem(m, make())
+        its = []
+        for k, e in enumerate(strains):
+>           r = new.step(TimeStep(0.5 * k, 0.5), prescribed=(pd, pv(e)))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_history_newton.py:99: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <toporlogy.fem.mesh.history.HistoryProblem object at 0x7fc2b1a51f20>
+step = TimeStep(t=0.5, dt=0.5, temperature=None, temperature_prev=None)
+f_ext = None
+prescribed = (array([  0,   1,   2,   3,   4,   5,   6,   7,   8,   9,  10,  11,  12,
+        13,  14,  15,  16,  17,  18,  19,  20....   , 0.   , 0.   , 0.   , 0.   , 0.   , 0.   ,
+       0.002, 0.002, 0.002, 0.002, 0.002, 0.002, 0.002, 0.002, 0.002]))
+tol = 1e-10, max_iter = 25, start = 'boundary', line_search = False
+energy = None, stability = False
+
+    def step(self, step: TimeStep, f_ext: np.ndarray | None = None,
+             prescribed: tuple[Sequence[int], Sequence[float]] | None = None, tol: float = 1e-10,
+             max_iter: int = 25, start: str = "boundary", line_search: bool = False,
+             energy: bool | None = None, stability: bool = False) -> StepResult:
+        """One time step to t + dt with external nodal forces ``f_ext`` (ndof,) and prescribed displacements
+        ``prescribed = (dofs, values)`` at t + dt. Commits the material state on convergence; raises
+        :class:`StepRejected` (nothing committed, displacement restored) otherwise. ``start``, ``line_search`` and
+        ``stability``: module notes. ``energy``: stored energy and dissipation increment of every point in
+        ``diagnostics`` (default: for finite-strain models only)."""
+        if start not in STARTS:
+            raise ValueError(f"start: {' | '.join(STARTS)}, got {start!r}")
+        f = np.zeros(self.ndof) if f_ext is None else np.asarray(f_ext, float).reshape(self.ndof)
+        pd = np.zeros(0, np.int64) if prescribed is None else np.asarray(prescribed[0], np.int64).reshape(-1)
+        pv = np.zeros(0) if prescribed is None else np.asarray(prescribed[1], float).reshape(-1)
+        if pd.shape != pv.shape or (len(pd) and (pd.min() < 0 or pd.max() >= self.ndof)):
+            raise ValueError(f"prescribed dofs must be within 0..{self.ndof - 1} and match the values")
+        free = np.setdiff1d(np.unique(self.cell_dofs), pd)
+        u = self.u.copy()
+        u[pd] = pv
+        en = self.measure == "finite" if energy is None else bool(energy)
+        cost = StepCost()
+        settings = NewtonSettings(max_iter=max(1, max_iter), rtol=tol, eta_tol=0.0, divergence=math.inf,
+                                  stagnation_window=max_iter + 1,
+                                  line_search="backtracking" if line_search else "none")
+        rec: StepRecord | None = None
+        reason = "no start"
+        for kind in (("secant", "tangent") if start == "auto" else (start,)):
+            prob = _StepProblem(self, step, f, free, u, en, cost)
+            try:
+                x0 = self._start(kind, prob, pd)
+            except LinearSolveFailure as e:
+                x0, reason = None, f"tangent solve failed at the last state ({e})"
+            if x0 is None and start == "secant":                              # asked for, but there is none
+                kind, x0 = "tangent", self._start("tangent", prob, pd)
+            if x0 is None:
+                continue
+            out = newton(prob, x0, 1.0, settings, step.t_next)
+            rec = out.record
+            if out.converged and (max_iter > 0 or rec.iterations == 0):
+                break
+            rmax = rec.residuals[-1] * prob.scale if rec.residuals else math.nan
+            reason = (f"no convergence in {max_iter} Newton iterations (residual {rmax:.3e})"
+                      if rec.code in ("max_iterations", "converged") else rec.reason)
+        else:
+            self.cost.add(cost)
+            self.n_rejected += 1
+            err = StepRejected(f"step to t = {step.t_next}: {reason}")
+            err.record, err.cost = rec, cost
+>           raise err
+E           toporlogy.fem.mesh.history.StepRejected: step to t = 1.0: inadmissible state (GTN: non-finite trial yield value (cosh overflow: strain step too large))
+
+src/toporlogy/fem/mesh/history.py:391: StepRejected
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+FAILED tests/toporlogy/test_history_newton.py::test_hn1_the_default_call_is_unchanged[J2 H8]
+FAILED tests/toporlogy/test_history_newton.py::test_hn1_the_default_call_is_unchanged[J2 Q4]
+FAILED tests/toporlogy/test_history_newton.py::test_hn1_the_default_call_is_unchanged[GTN H8]
+3 failed, 24 passed in 17.55s

@@ -58,3 +58,32 @@ work of the reactions differs from Δψ + D by the error of the backward Euler s
 
 Run: `OMP_NUM_THREADS=1 python -m pytest tests/toporlogy/test_history_newton.py -q -s -p no:randomly -p no:cacheprovider`;
 log `docs/olcumler/se3_ilk_kosu.txt`.
+
+## Result (2026-12-24)
+
+**Run 1** (`docs/olcumler/se3_ilk_kosu.txt`, at `36c7d65`): 24 passed, 3 failed, all three in HN1.
+
+- **HN1 failed in the test.** Its path unloads the J2 bar from 0.4 to 0.3 %, an elastic step, and the previous loop rejects that step too
+  (as it does a GTN step from 2e-4 to 5e-4). The new default rejected it in the same way, so there was nothing to compare. The
+  check now compares rejections as well (run 2, `se3_ikinci_kosu.txt`): 27 passed.
+- **A weak case of HN5:** the cantilever never yields, because H8 cells lock in bending. A T10 cantilever that yields was added after the first run
+  (post hoc): accepted.
+
+| ID | Measured |
+|---|---|
+| HN1 | bit for bit in five problems, rejections included |
+| HN2 | 8 019 unknowns: 4 and 7 iterations, 12 factorisations; the old start rejects the second step |
+| HN3 | no correction in an elastic step, H8 and T10; the old start rejects T10 at 0.05 % |
+| HN4 | u ≤ 1.4e-9, stress ≤ 1.5e-9 of the yield stress between the starts |
+| HN5 | all steps of the six problems accepted; the old start fails in the first step of the notched bar and of the torsion, and later in the T6 punch and the relaxation |
+| HN6 | GTN: one step of 1 % in 6 iterations (old start: 0.05 %) |
+| HN7 | unloading step: 5 iterations with one shortened correction (0.47); rejected without the search |
+| HN8, HN9 | bit for bit; 6 rejected attempts for a limit of three iterations, end time exact |
+| HN10 | best errors ≤ 2.4e-10; asymmetry 5.1e-2 for Drucker–Prager; the law that is 5 % too stiff shows 4.8e-2 |
+| HN11 | 0, 0, 0, then 2 negative eigenvalues from 2 % shortening on, equal to the dense count in all ten steps |
+| HN12 | counts exact; order 2.55 |
+| HN13 | mismatch 1.1e-2, 5.1e-3, 2.4e-3, 1.1e-3 (orders 1.05, 1.08, 1.17); virtual work to 9e-13 |
+| HN14 | refusals as registered |
+
+**HN11 is worth a sentence.** The iteration converges on the straight column at 2.5 to 5 % shortening although that equilibrium is unstable
+in both bending planes. Only the count of negative eigenvalues says so; `stability=True` asks for it.
