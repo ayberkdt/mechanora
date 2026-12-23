@@ -4736,20 +4736,38 @@
   "separation_control": "separation_control(model,opening_max,increment,tol,max_iter,max_cuts,max_steps,path,component)"
  },
  "toporlogy.fem.mesh.history": {
+  "HistoryPath": {
+   "attrs": [
+    "reason",
+    "rejected"
+   ],
+   "class": "HistoryPath"
+  },
   "HistoryProblem": {
    "attrs": [
+    "advance",
     "factorize",
+    "integrate",
     "linearize",
-    "step"
+    "step",
+    "tangent_check"
    ],
    "class": "HistoryProblem"
   },
+  "STARTS": "<tuple>",
   "StepRejected": {
-   "attrs": [],
+   "attrs": [
+    "cost",
+    "record"
+   ],
    "class": "StepRejected"
   },
   "StepResult": {
-   "attrs": [],
+   "attrs": [
+    "negative",
+    "record",
+    "start"
+   ],
    "class": "StepResult"
   }
  },
@@ -7999,13 +8017,35 @@
    ],
    "class": "SolveReport"
   },
+  "StepCost": {
+   "attrs": [
+    "add",
+    "analysis_s",
+    "assembly_s",
+    "element_s",
+    "evaluations",
+    "factor_s",
+    "factorizations",
+    "factorized",
+    "material_s",
+    "solve_s"
+   ],
+   "class": "StepCost"
+  },
+  "TangentCheck": {
+   "attrs": [
+    "best"
+   ],
+   "class": "TangentCheck"
+  },
   "check_compatible": "check_compatible(A,b,N,rtol)",
   "condition_1norm_estimate": "condition_1norm_estimate(A)",
   "inertia": "inertia(A,zero_tol)",
   "iterative_refinement": "iterative_refinement(A,b,solve,x0,max_iter)",
   "krylov_solve": "krylov_solve(A,b,method,structure,M,rtol,maxiter,x0)",
   "solve_report": "solve_report(A,x,b,condition,reference)",
-  "solve_with_gauge": "solve_with_gauge(A,b,N,rtol)"
+  "solve_with_gauge": "solve_with_gauge(A,b,N,rtol)",
+  "tangent_check": "tangent_check(force,K,x,directions,steps,size,seed)"
  },
  "toporlogy.solvers.direct": {
   "DirectSolver": {
@@ -8195,6 +8235,7 @@
     "energy",
     "iterations",
     "min_det_f",
+    "order",
     "reason",
     "rolled_back"
    ],

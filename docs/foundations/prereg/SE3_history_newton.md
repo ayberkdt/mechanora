@@ -1,0 +1,60 @@
+# SE3 — time steps of the history solver: start, line search, step control (preregistration)
+
+Preregistered 2026-12-24 (commit time of this file), branch `feat/solver-engineering`; task WP09-T1 of
+`docs/advanced_mechanics_materials_research/`. Production code: `fem/mesh/history.py` (`step(start=, line_search=, energy=)`,
+`advance`, `tangent_check`, `integrate`, `StepResult`, `HistoryPath`), `solvers/newton.py` (a problem may bring its own force scale,
+`measure`; `StepRecord.order`), `solvers/diagnostics.py` (`StepCost`, `tangent_check`). Tests: `tests/toporlogy/test_history_newton.py`.
+
+## Why
+
+`HistoryProblem.step` wrote the prescribed displacements into the first iterate and left the interior where it was. The whole
+increment then acts on one row of elements, whose strain is larger by the number of elements along the part. On an H8 bar
+with J2 plasticity a step of 0.4 % was rejected from 24 × 6 × 6 cells on (prototype P04), and T10 bars were rejected at 0.05 %, a quarter
+of the yield strain (FA12 in SE2).
+
+## Method
+
+The solver gives up its own loop and uses `solvers/newton.py`. No second Newton system is added; the shared one learns that a
+problem can define its force scale. Three starts besides the old one ("boundary"):
+
+- **tangent**: K_ff Δu_f = −(R_f + K_fp Δu_p) at the last state;
+- **secant**: the last increment, scaled to the new load; only while the load keeps its direction (cos ≥ 0.95) and its size (factor 5);
+- **auto**: secant, else tangent; tangent again when the iteration from the secant fails.
+
+The line search is the existing one (Armijo, residual merit). `advance` halves a rejected step through the existing
+`continuation.load_control`.
+
+**Not done: splitting the strain increment at a failing point.** The split update has a consistent tangent only with the
+derivative of the state update with respect to the previous state. The constitutive contract does not have it (WP15-T2).
+Without it Newton would lose its quadratic convergence.
+
+**Explored before this commit** outside the library (not the tests below): the starts with and without line search on bars of
+H8 (n = 2, 4, 6) and T10 (n = 1, 2) under end displacement, laws J2 linear, Perzyna, Drucker–Prager (not associated), finite J2 and
+Chaboche. "auto" with line search was the only variant without a rejected step and needed the fewest factorisations. The
+default therefore becomes "auto" in a second commit, after the complete suite has run with it; in this commit the default is the old
+start.
+
+## Checks
+
+| ID | Check | Reference | Threshold |
+|---|---|---|---|
+| HN1 | default call: J2 (H8, Q4), finite J2, generalised Maxwell, GTN; loading and unloading | the previous loop, written in the test | bit for bit: u, stress, state, reactions, iterations |
+| HN2 | J2 bar 32 × 8 × 8, two steps to 0.4 % (acceptance of WP09-T1) | the old start rejects the second step (control) | both steps accepted |
+| HN3 | elastic step on H8 and T10 from the tangent start | — | no correction needed; T10 rejected by the old start (control) |
+| HN4 | the converged state does not depend on the start: J2, Chaboche, finite J2 | the four starts with each other | u ≤ 1e-8, stress ≤ 1e-7 of the yield stress |
+| HN5 | six problems that were not explored: notched bar with unloading, cantilever under end force with reversal, torsion with reversal, punch on a Drucker–Prager block (Q4 and T6), upsetting of a finite-strain block, relaxation of a viscoplastic bar | — | every step accepted with "auto" and line search; the old start for comparison, not a criterion |
+| HN6 | GTN bar of P04: largest single step (acceptance of WP09-T1) | the old start (5e-4) | 1e-2 accepted (20 times) |
+| HN7 | line search: unloading step of the J2 bar that fails without it | without it: rejected (control) | accepted |
+| HN8 | rollback: state, u, secant after a rejected step; repetition | a run that never failed | bit for bit |
+| HN9 | `advance`: rejected steps are halved, the end time is met exactly, growth after two successes, stop at `dt_min`; the same accepted times stepped by hand | — | bit for bit |
+| HN10 | `tangent_check`: J2, finite J2, Drucker–Prager; negative control: a law whose tangent is 5 % too stiff | — | ≤ 1e-6; asymmetry > 1e-3 for Drucker–Prager; control > 1e-2 |
+| HN11 | `negative`: perfect column under end shortening past its buckling strain | dense eigenvalues of the tangent at every step | equal; zero before and positive after a change |
+| HN12 | cost and record: counts of evaluations and factorisations, order of convergence of a finite-strain step | — | exact; order ≥ 1.7 |
+| HN13 | energy balance: work of the reactions against stored energy plus dissipation, J2 bar, 4, 8, 16, 32 steps | — | mismatch falls with the step, order ≥ 0.9; end-point rule equals ∫ σ:Δε to 1e-10 |
+| HN14 | refusals | `ValueError`, `StepRejected` with its record | — |
+
+HN13: with the end-point rule R_{n+1}·Δu_p = ∫ σ_{n+1}:Δε dV holds exactly for equilibrium (virtual work). With the trapezoidal rule the
+work of the reactions differs from Δψ + D by the error of the backward Euler step, which is first order.
+
+Run: `OMP_NUM_THREADS=1 python -m pytest tests/toporlogy/test_history_newton.py -q -s -p no:randomly -p no:cacheprovider`;
+log `docs/olcumler/se3_ilk_kosu.txt`.

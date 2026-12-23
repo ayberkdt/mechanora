@@ -10,7 +10,30 @@ commit-after-convergence:
   committed once; a failed step (no convergence or a ``ConstitutiveFailure``) commits nothing, restores the last
   accepted displacement and raises :class:`StepRejected`, so the caller can retry with a smaller step;
 * reactions are taken from the original residual f_int − f_ext at the prescribed DOFs;
-* the tangent is factorised as a general matrix (a history tangent need not be symmetric).
+* the tangent is factorised as it is (a history tangent need not be symmetric): small systems by SuperLU, from
+  :data:`~toporlogy.fem.mesh.linear.ORDER_MIN` unknowns on in a nested dissection of the mesh.
+
+The iteration is :func:`toporlogy.solvers.newton.newton` on the free DOFs, stopped when the largest free residual is
+below ``tol`` times the largest internal or external nodal force of the iterates so far. ``step(start=...)`` chooses
+the first iterate (``docs/foundations/prereg/SE3_history_newton.md``):
+
+* ``"boundary"``: the last displacement with the new prescribed values written in. The whole increment then sits in
+  the elements next to the boundary, whose strain is larger by the number of elements along the part; on fine meshes
+  and with quadratic tetrahedra the iteration does not come back from there (finding P04), even in an elastic step;
+* ``"tangent"``: K_ff Δu_f = −(R_f + K_fp Δu_p) with the tangent at the last state, one more factorisation;
+* ``"secant"``: the last accepted increment, scaled to the new one; refused (→ tangent) without a previous step, when
+  the load turns by more than about 18° or changes its size by more than a factor 5;
+* ``"auto"``: secant, and tangent when there is no secant or when the iteration from there fails.
+
+``line_search=True`` shortens a correction that does not decrease the norm of the residual (Armijo rule of the shared
+Newton solver) and one that leaves the domain of the material. ``stability=True`` factorises the tangent at the
+converged state once more and counts its negative eigenvalues (``StepResult.negative``): with one or more the
+equilibrium is not stable for the given loads and prescribed displacements. Without it the iteration can converge to
+such a state without a word. :meth:`HistoryProblem.advance` steps to a given time and halves a rejected step.
+
+A material point that fails (return mapping) shortens the correction or rejects the step. Splitting the strain
+increment of such a point is not implemented: its consistent tangent needs the derivative of the state update with
+respect to the previous state, which the constitutive contract does not provide yet.
 
 2-D meshes are plane strain (the model's embedding). Plane stress, dynamics and design sensitivities are not
 implemented here.
@@ -29,7 +52,9 @@ inadmissible deformation (det F ≤ 0 at a point) is a ``ConstitutiveFailure`` a
 """
 from __future__ import annotations
 
-from collections.abc import Sequence
+import math
+import time
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -42,13 +67,23 @@ from toporlogy.fem.mesh.assembly import Pattern, assemble_vector
 from toporlogy.fem.mesh.linear import Factorization, smallest_ordered
 from toporlogy.fem.mesh.mesh import Mesh
 from toporlogy.fem.mesh.quadrature import rule
+from toporlogy.solvers.continuation import load_control
+from toporlogy.solvers.diagnostics import StepCost, TangentCheck, tangent_check
+from toporlogy.solvers.newton import LinearSolveFailure, Linearization, NewtonSettings, StepRecord, newton
 from toporlogy.solvers.ordering import MeshOrder
 
-__all__ = ["HistoryProblem", "StepResult", "StepRejected"]
+__all__ = ["STARTS", "HistoryPath", "HistoryProblem", "StepResult", "StepRejected"]
+
+STARTS = ("auto", "secant", "tangent", "boundary")
+_SECANT_COS, _SECANT_MAX = 0.95, 5.0
 
 
 class StepRejected(ArithmeticError):
-    """A time step that did not converge; nothing was committed."""
+    """A time step that did not converge; nothing was committed. ``record``: the iteration that failed last; ``cost``:
+    what the attempts took."""
+
+    record: StepRecord | None = None
+    cost: StepCost | None = None
 
 
 @dataclass
@@ -59,6 +94,97 @@ class StepResult:
     iterations: int
     residual: float
     diagnostics: dict[str, np.ndarray] = field(default_factory=dict)
+    start: str = "boundary"          # first iterate that led to convergence
+    record: StepRecord | None = None  # residual, correction and step length of every iteration
+    cost: StepCost = field(default_factory=StepCost)
+    negative: int | None = None      # negative eigenvalues of the tangent at the end (``stability=True``)
+
+
+@dataclass
+class HistoryPath:
+    """Steps of :meth:`HistoryProblem.advance`: ``ok`` when the end time was reached, ``t`` the last accepted time,
+    ``results`` of the accepted steps with their end ``times``, a record of every attempt, the number of rejected
+    attempts, the reason of the last rejection and the cost of all attempts."""
+
+    ok: bool
+    t: float
+    times: list[float] = field(default_factory=list)
+    results: list[StepResult] = field(default_factory=list)
+    records: list[StepRecord] = field(default_factory=list)
+    rejected: int = 0
+    reason: str = ""
+    cost: StepCost = field(default_factory=StepCost)
+
+
+@dataclass
+class _Increment:
+    """The last accepted step: its end displacement and load, their increments and the time step."""
+
+    u: np.ndarray
+    f: np.ndarray
+    du: np.ndarray
+    df: np.ndarray
+    dt: float
+
+
+class _StepProblem:
+    """Equilibrium of one time step on the free DOFs, for :func:`toporlogy.solvers.newton.newton`."""
+
+    def __init__(self, hp: HistoryProblem, step: TimeStep, f: np.ndarray, free: np.ndarray, u: np.ndarray,
+                 energy: bool, cost: StepCost) -> None:
+        self.hp, self.step, self.f, self.free, self.u = hp, step, f, free, u     # u: prescribed values written in
+        self.energy, self.cost = energy, cost
+        self.conservative = energy and bool(getattr(hp.model, "conservative", False))
+        self.scale = max(float(np.abs(f).max()), 1e-300)
+
+    def linearize(self, x: np.ndarray) -> Linearization:
+        u = self.u.copy()
+        u[self.free] = x
+        return self.at(u)
+
+    def at(self, u: np.ndarray) -> Linearization:
+        """Linearisation at a full displacement vector; the tangent stays as element matrices until it is solved."""
+        t0 = time.perf_counter()
+        r = self.hp._evaluate(u, self.step, energy=self.energy)
+        t1 = time.perf_counter()
+        fint, Ke = self.hp._internal(r, u)
+        self.cost.material_s += t1 - t0
+        self.cost.element_s += time.perf_counter() - t1
+        self.cost.evaluations += 1
+        res = fint - self.f
+        pi = None
+        if self.conservative and r.energy is not None:
+            pi = float(self.hp.integrate(r.energy)) - float(self.f @ u)
+        return Linearization(res[self.free], Ke, 0.0, pi, (u, r, fint, res))
+
+    def measure(self, lin: Linearization, x: np.ndarray) -> tuple[float, float]:
+        # force scale: the largest internal force of this step's iterates, not only the current one (an unloading step
+        # that ends stress-free has f_int → 0, and a relative test on it alone cannot pass; ASM FE-A run 1, A03)
+        self.scale = max(self.scale, float(np.abs(lin.aux[2]).max()))
+        return float(np.abs(lin.residual).max(initial=0.0)) / self.scale, math.inf
+
+    def assemble(self, lin: Linearization) -> Any:
+        t0 = time.perf_counter()
+        K = self.hp.pattern.assemble(lin.matrix).tocsr()
+        self.cost.assembly_s += time.perf_counter() - t0
+        return K
+
+    def solve_with(self, K: Any, rhs: np.ndarray) -> np.ndarray:
+        t0 = time.perf_counter()
+        try:
+            f = self.hp.factorize(K, self.free)
+            t1 = time.perf_counter()
+            dx = f.solve(rhs)
+        except RuntimeError as e:
+            raise LinearSolveFailure(str(e)) from e
+        self.cost.factorized(f.report, t1 - t0)
+        self.cost.solve_s += time.perf_counter() - t1
+        if not np.isfinite(dx).all():
+            raise LinearSolveFailure("the solution is not finite")
+        return dx
+
+    def solve(self, lin: Linearization, rhs: np.ndarray) -> np.ndarray:
+        return self.solve_with(self.assemble(lin), rhs)
 
 
 class HistoryProblem:
@@ -100,6 +226,8 @@ class HistoryProblem:
         self.u = np.zeros(self.ndof)
         self.times: list[float] = []
         self.n_rejected = 0
+        self.cost = StepCost()                                             # of all steps, rejected ones included
+        self._last: _Increment | None = None
 
     # ------------------------------------------------------------------ kinematics
     def _grad(self, u: np.ndarray) -> np.ndarray:
@@ -172,53 +300,163 @@ class HistoryProblem:
         """Factorisation of the block of the global tangent ``K`` on the DOFs ``free``."""
         return Factorization(K[free][:, free], "general", order=self.order, unknowns=free, min_size=self.min_ordered)
 
+    def integrate(self, values: np.ndarray) -> float:
+        """∫ of a point field (ne · nq values) over the undeformed body (thickness included)."""
+        return float(np.sum(self.dV.reshape(-1) * np.asarray(values, float).reshape(-1)))
+
+    def tangent_check(self, u: np.ndarray, step: TimeStep, directions: int = 3) -> TangentCheck:
+        """The tangent at ``u`` against central differences of the internal force
+        (:func:`toporlogy.solvers.diagnostics.tangent_check`); nothing is committed."""
+        f, K = self.linearize(u, step)
+        return tangent_check(lambda x: self.linearize(x, step)[0], K, np.asarray(u, float).reshape(self.ndof),
+                             directions)
+
     # ------------------------------------------------------------------ step
+    def _start(self, kind: str, prob: _StepProblem, pd: np.ndarray) -> np.ndarray | None:
+        """First iterate of the free DOFs (module notes); None when this start does not exist here."""
+        u0, free = self.u, prob.free
+        dp = prob.u[pd] - u0[pd]
+        if kind == "boundary":
+            return np.array(u0[free])
+        if kind == "secant":
+            last = self._last
+            if last is None or not np.array_equal(last.u, u0):
+                return None
+            new, old = dp, last.du[pd]
+            if not np.any(old) and not np.any(new):                        # load control
+                new, old = prob.f - last.f, last.df
+            if np.any(old) or np.any(new):
+                size = float(np.linalg.norm(new)) * float(np.linalg.norm(old))
+                if size == 0.0 or float(new @ old) < _SECANT_COS * size:
+                    return None
+                a = float(new @ old) / float(old @ old)
+            else:                                                             # constant load: creep, relaxation
+                a = prob.step.dt / last.dt if last.dt > 0.0 else 0.0
+            return u0[free] + a * last.du[free] if 1.0 / _SECANT_MAX <= a <= _SECANT_MAX else None
+        try:
+            lin = prob.at(u0)
+        except ConstitutiveFailure:
+            return None
+        K = prob.assemble(lin)
+        return np.asarray(u0[free] - prob.solve_with(K, lin.residual + K[free][:, pd] @ dp))
+
     def step(self, step: TimeStep, f_ext: np.ndarray | None = None,
              prescribed: tuple[Sequence[int], Sequence[float]] | None = None, tol: float = 1e-10,
-             max_iter: int = 25) -> StepResult:
+             max_iter: int = 25, start: str = "boundary", line_search: bool = False,
+             energy: bool | None = None, stability: bool = False) -> StepResult:
         """One time step to t + dt with external nodal forces ``f_ext`` (ndof,) and prescribed displacements
         ``prescribed = (dofs, values)`` at t + dt. Commits the material state on convergence; raises
-        :class:`StepRejected` (nothing committed, displacement restored) otherwise."""
+        :class:`StepRejected` (nothing committed, displacement restored) otherwise. ``start``, ``line_search`` and
+        ``stability``: module notes. ``energy``: stored energy and dissipation increment of every point in
+        ``diagnostics`` (default: for finite-strain models only)."""
+        if start not in STARTS:
+            raise ValueError(f"start: {' | '.join(STARTS)}, got {start!r}")
         f = np.zeros(self.ndof) if f_ext is None else np.asarray(f_ext, float).reshape(self.ndof)
         pd = np.zeros(0, np.int64) if prescribed is None else np.asarray(prescribed[0], np.int64).reshape(-1)
         pv = np.zeros(0) if prescribed is None else np.asarray(prescribed[1], float).reshape(-1)
         if pd.shape != pv.shape or (len(pd) and (pd.min() < 0 or pd.max() >= self.ndof)):
             raise ValueError(f"prescribed dofs must be within 0..{self.ndof - 1} and match the values")
-        used = np.unique(self.cell_dofs)
-        free = np.setdiff1d(used, pd)
-        u0 = self.u.copy()
-        u = u0.copy()
+        free = np.setdiff1d(np.unique(self.cell_dofs), pd)
+        u = self.u.copy()
         u[pd] = pv
-        scale_f = max(float(np.abs(f).max()), 1e-300)
-        try:
-            for it in range(max_iter + 1):
-                r = self._evaluate(u, step, energy=self.measure == "finite")
-                fint, Ke = self._internal(r, u)
-                res = fint - f
-                rmax = float(np.abs(res[free]).max()) if len(free) else 0.0
-                # force scale: the largest internal force of this step's iterates, not only the current one (an
-                # unloading step that ends stress-free has f_int → 0, and a relative test on it alone cannot pass;
-                # ASM FE-A run 1, A03)
-                scale_f = max(scale_f, float(np.abs(fint).max()))
-                if rmax <= tol * scale_f:
-                    break
-                if it == max_iter:
-                    raise StepRejected(f"no convergence in {max_iter} Newton iterations (residual {rmax:.3e})")
-                K = self.pattern.assemble(Ke).tocsr()
-                du = self.factorize(K, free).solve(-res[free])
-                u[free] += du
-        except (StepRejected, ConstitutiveFailure) as e:
-            self.u = u0
+        en = self.measure == "finite" if energy is None else bool(energy)
+        cost = StepCost()
+        settings = NewtonSettings(max_iter=max(1, max_iter), rtol=tol, eta_tol=0.0, divergence=math.inf,
+                                  stagnation_window=max_iter + 1,
+                                  line_search="backtracking" if line_search else "none")
+        rec: StepRecord | None = None
+        reason = "no start"
+        for kind in (("secant", "tangent") if start == "auto" else (start,)):
+            prob = _StepProblem(self, step, f, free, u, en, cost)
+            try:
+                x0 = self._start(kind, prob, pd)
+            except LinearSolveFailure as e:
+                x0, reason = None, f"tangent solve failed at the last state ({e})"
+            if x0 is None and start == "secant":                              # asked for, but there is none
+                kind, x0 = "tangent", self._start("tangent", prob, pd)
+            if x0 is None:
+                continue
+            out = newton(prob, x0, 1.0, settings, step.t_next)
+            rec = out.record
+            if out.converged and (max_iter > 0 or rec.iterations == 0):
+                break
+            rmax = rec.residuals[-1] * prob.scale if rec.residuals else math.nan
+            reason = (f"no convergence in {max_iter} Newton iterations (residual {rmax:.3e})"
+                      if rec.code in ("max_iterations", "converged") else rec.reason)
+        else:
+            self.cost.add(cost)
             self.n_rejected += 1
-            raise StepRejected(f"step to t = {step.t_next}: {e}") from e
+            err = StepRejected(f"step to t = {step.t_next}: {reason}")
+            err.record, err.cost = rec, cost
+            raise err
+        assert out.lin is not None
+        u, r, _, res = out.lin.aux
+        negative = self._negative(prob.assemble(out.lin), free, cost) if stability else None
         self.store.set_trial(r.trial_state)
         self.store.commit()
-        self.u = u
+        old = self._last
+        f_old = old.f if old is not None else np.zeros(self.ndof)
+        self._last = _Increment(u, f.copy(), u - self.u, f - f_old, step.dt)
+        self.u = u.copy()
         self.times.append(step.t_next)
+        self.cost.add(cost)
         diag = {k: np.asarray(v).reshape(self.ne, self.nq) for k, v in r.diagnostics.items()
                 if np.asarray(v).size == self.ne * self.nq}
-        if self.measure == "finite":                                   # stored energy and dissipation per point
+        if en:                                                               # stored energy and dissipation per point
             for name, val in (("energy", r.energy), ("dissipation", r.dissipation)):
                 if val is not None and name not in diag:
                     diag[name] = np.asarray(val).reshape(self.ne, self.nq).copy()
-        return StepResult(u.copy(), r.stress.reshape(self.ne, self.nq, self.k).copy(), res[pd].copy(), it, rmax, diag)
+        return StepResult(u.copy(), r.stress.reshape(self.ne, self.nq, self.k).copy(), res[pd].copy(), rec.iterations,
+                          rec.residuals[-1] * prob.scale, diag, kind, rec, cost, negative)
+
+    def _negative(self, K: Any, free: np.ndarray, cost: StepCost) -> int | None:
+        """Negative eigenvalues of the tangent on the free DOFs; None for one that is not symmetric or not solvable."""
+        t0 = time.perf_counter()
+        try:
+            f = Factorization(K[free][:, free], "general", order=self.order, unknowns=free, min_size=1)
+        except RuntimeError:
+            return None
+        cost.factorized(f.report, time.perf_counter() - t0)
+        return f.report.negative
+
+    def advance(self, t_end: float, dt: float, loads: Callable[[float], tuple[Any, Any]], dt_min: float | None = None,
+                temperature: Callable[[float], float] | None = None, keep: str = "all",
+                **options: Any) -> HistoryPath:
+        """Steps of at most ``dt`` from the last accepted time (0 at the start) to ``t_end``. ``loads(t)`` returns
+        (f_ext, prescribed) of :meth:`step` at time t, ``temperature(t)`` kelvin. A rejected step is halved, down to
+        ``dt_min`` (default dt / 1024), and two accepted steps in a row let it grow by 1.5 again
+        (:func:`toporlogy.solvers.continuation.load_control`). ``keep``: "all" results or only the "last" one.
+        ``options`` go to :meth:`step`; the starts default to "auto" with line search. The step sizes are part of the
+        answer of a path- or rate-dependent material: they are in ``times``."""
+        if keep not in ("all", "last"):
+            raise ValueError("keep: all | last")
+        t0 = self.times[-1] if self.times else 0.0
+        if not (t_end > t0 and dt > 0.0):
+            raise ValueError(f"advance: t_end > {t0:g} and dt > 0 are required, got {t_end!r} and {dt!r}")
+        options = {"start": "auto", "line_search": True, **options}
+        path = HistoryPath(False, t0)
+        span = t_end - t0
+
+        def attempt(part: float, x: Any) -> tuple[bool, Any, StepRecord, float, float]:
+            t, t1 = path.t, t_end if part == 1.0 else t0 + part * span          # the control runs over 0 … 1
+            T = (None, None) if temperature is None else (float(temperature(t1)), float(temperature(t)))
+            fe, prescribed = loads(t1)
+            try:
+                r = self.step(TimeStep(t, t1 - t, *T), fe, prescribed, **options)
+            except StepRejected as e:
+                path.rejected, path.reason = path.rejected + 1, str(e)
+                if e.cost is not None:
+                    path.cost.add(e.cost)
+                return False, x, e.record or StepRecord(t1, False, [], str(e)), math.inf, math.inf
+            path.t = t1
+            path.cost.add(r.cost)
+            if keep == "last":
+                path.results.clear()
+            path.times.append(t1)
+            path.results.append(r)
+            assert r.record is not None
+            return True, x, r.record, r.record.residuals[-1], math.inf
+        smallest = dt / 1024.0 if dt_min is None else float(dt_min)
+        res = load_control(attempt, None, 0.0, 1.0, min(1.0, dt / span), smallest / span)
+        path.ok, path.records = res.ok, res.records
+        return path

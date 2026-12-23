@@ -29,8 +29,8 @@ import scipy.linalg as sla
 import scipy.sparse as sp
 import scipy.sparse.linalg as spla
 
-__all__ = ["FORWARD_TOL", "SYMMETRY_TOL", "SolveReport", "solve_report", "FactorReport", "condition_1norm_estimate",
-           "inertia",
+__all__ = ["FORWARD_TOL", "SYMMETRY_TOL", "SolveReport", "solve_report", "FactorReport", "StepCost", "TangentCheck",
+           "tangent_check", "condition_1norm_estimate", "inertia",
            "KrylovResult", "KRYLOV", "krylov_solve", "check_compatible", "solve_with_gauge", "RefinementResult",
            "iterative_refinement"]
 
@@ -128,6 +128,80 @@ class FactorReport:
     factor_s: float = 0.0
     reused: bool = False
     refinements: int = 0
+
+
+@dataclass
+class StepCost:
+    """What a non-linear step (or a sequence of steps) took: seconds in the material, the element products, the sparse
+    assembly, order and symbolic analysis, numeric factorisation and back-substitution; evaluations of the material on
+    all points; factorisations by method, and the reasons given for a method other than the first choice."""
+
+    material_s: float = 0.0
+    element_s: float = 0.0
+    assembly_s: float = 0.0
+    analysis_s: float = 0.0
+    factor_s: float = 0.0
+    solve_s: float = 0.0
+    evaluations: int = 0
+    factorizations: int = 0
+    methods: dict[str, int] = field(default_factory=dict)
+    reasons: dict[str, int] = field(default_factory=dict)
+
+    def factorized(self, r: FactorReport, factor_s: float) -> None:
+        self.factorizations += 1
+        self.analysis_s += r.analysis_s
+        self.factor_s += factor_s - r.analysis_s
+        self.methods[r.method] = self.methods.get(r.method, 0) + 1
+        if r.reason:
+            self.reasons[r.reason] = self.reasons.get(r.reason, 0) + 1
+
+    def add(self, other: StepCost) -> None:
+        for name in ("material_s", "element_s", "assembly_s", "analysis_s", "factor_s", "solve_s", "evaluations",
+                     "factorizations"):
+            setattr(self, name, getattr(self, name) + getattr(other, name))
+        for mine, theirs in ((self.methods, other.methods), (self.reasons, other.reasons)):
+            for k, v in theirs.items():
+                mine[k] = mine.get(k, 0) + v
+
+
+@dataclass
+class TangentCheck:
+    """Differences between K v and central differences of the force in random directions v: for each relative step
+    ``steps`` the worst ``errors`` (largest entry, relative to K v), and the ``asymmetry`` of K (largest |K − Kᵀ| over
+    the largest |K|). A consistent tangent reaches a small ``best`` error at some step; where the force has a kink (a
+    point that changes between elastic and plastic within the step) it does not."""
+
+    steps: list[float]
+    errors: list[float]
+    asymmetry: float
+
+    @property
+    def best(self) -> float:
+        return min(self.errors)
+
+
+def tangent_check(force: Callable[[np.ndarray], np.ndarray], K: Any, x: np.ndarray, directions: int = 3,
+                  steps: tuple[float, ...] = (1e-3, 1e-4, 1e-5, 1e-6, 1e-7), size: float | None = None,
+                  seed: int = 0) -> TangentCheck:
+    """Compare the matrix ``K`` with the derivative of ``force`` at ``x``. The step is ``h · size`` in the largest
+    entry, ``size`` = the largest |x| by default."""
+    x = np.asarray(x, float)
+    s = float(np.abs(x).max(initial=0.0)) if size is None else float(size)
+    if not s > 0.0:
+        raise ValueError("tangent_check: give a positive size for a zero state")
+    rng = np.random.default_rng(seed)
+    errors = np.zeros(len(steps))
+    for _ in range(int(directions)):
+        v = rng.standard_normal(len(x))
+        v *= s / float(np.abs(v).max())
+        Kv = np.asarray(K @ v)
+        top = max(float(np.abs(Kv).max()), 1e-300)
+        for i, h in enumerate(steps):
+            d = (np.asarray(force(x + h * v)) - np.asarray(force(x - h * v))) / (2.0 * h)
+            errors[i] = max(errors[i], float(np.abs(d - Kv).max()) / top)
+    D = abs(K - K.T)
+    top = float(abs(K).max())
+    return TangentCheck(list(steps), errors.tolist(), float(D.max()) / top if top > 0.0 else 0.0)
 
 
 def condition_1norm_estimate(A: Any) -> float:

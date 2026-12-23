@@ -11,11 +11,13 @@ The solver knows neither the material nor the discretisation. A problem supplies
 
 Convergence (both reported per iteration; a small update alone is never success): relative residual
 ‖R‖/``scale`` ≤ ``rtol`` or backward error η = ‖R‖ / (‖K‖₁ ‖x‖ + scale) ≤ ``eta_tol`` (``scale`` = ‖λF‖ of the
-load step). Failure codes (:data:`CODES`): ``non_finite`` residual, ``max_iterations``, ``divergence`` (‖R‖ above
-``divergence`` × the first residual), ``stagnation`` (relative residual not halved over ``stagnation_window``
-iterations), ``singular_tangent``, ``invalid_deformation``, ``return_mapping`` (from the problem), ``line_search``
-(no acceptable step length). On failure the start point is returned (rollback is the caller's: nothing it
-committed has changed).
+load step). A problem with another force scale defines ``measure(lin, x) -> (relative residual, η)``, called once per
+accepted iterate (prescribed displacements have no λF; the time steps of :mod:`toporlogy.fem.mesh.history` use the
+largest internal force met so far). Failure codes (:data:`CODES`): ``non_finite`` residual, ``max_iterations``,
+``divergence`` (‖R‖ above ``divergence`` × the first residual), ``stagnation`` (relative residual not halved over
+``stagnation_window`` iterations), ``singular_tangent``, ``invalid_deformation``, ``return_mapping`` (from the
+problem), ``line_search`` (no acceptable step length). On failure the start point is returned (rollback is the
+caller's: nothing it committed has changed).
 
 Line search (``line_search="backtracking"``): after the Newton direction, trial points x − s dx; accepted when the
 merit decreases by the Armijo condition with c = ``ls_c``; otherwise s is reduced by a safeguarded quadratic
@@ -119,6 +121,15 @@ class StepRecord:
     def iterations(self) -> int:
         return len(self.residuals) - 1
 
+    @property
+    def order(self) -> float | None:
+        """Order of convergence seen in the last three relative residuals (2: quadratic); None with fewer than three
+        or when they do not fall. The last residual is often at rounding level, which lowers the number."""
+        r = self.residuals[-3:]
+        if len(r) < 3 or not r[0] > r[1] > r[2] > 0.0:
+            return None
+        return math.log(r[2] / r[1]) / math.log(r[1] / r[0])
+
 
 @dataclass
 class NewtonOutcome:
@@ -137,12 +148,14 @@ def _fail(rec: StepRecord, code: str, reason: str, x0: np.ndarray, rel: float, e
 
 def newton(problem: NewtonProblem, x0: np.ndarray, scale: float, settings: NewtonSettings | None = None,
            load_factor: float = 1.0, describe: Callable[[ConstitutiveFailure], str] | None = None) -> NewtonOutcome:
-    """Solve R(x) = 0 from ``x0`` (not modified). ``scale``: the norm the relative residual divides by (‖λF‖)."""
+    """Solve R(x) = 0 from ``x0`` (not modified). ``scale``: the norm the relative residual divides by (‖λF‖), not used
+    when the problem has its own ``measure``."""
     s = settings if settings is not None else NewtonSettings()
     x = x0.copy()
     rec = StepRecord(load_factor, False, [])
     first: float | None = None
     lin: Linearization | None = None
+    measure = getattr(problem, "measure", None)
     for it in range(s.max_iter + 1):
         if lin is None:
             try:
@@ -152,9 +165,11 @@ def newton(problem: NewtonProblem, x0: np.ndarray, scale: float, settings: Newto
                 return _fail(rec, e.code, msg, x0, np.inf, np.inf)
         R = lin.residual
         nr = float(np.linalg.norm(R))
-        k1 = lin.norm1
-        rel = nr / scale
-        eta = nr / (k1 * float(np.linalg.norm(x)) + scale)
+        if measure is None:
+            rel = nr / scale
+            eta = nr / (lin.norm1 * float(np.linalg.norm(x)) + scale)
+        else:
+            rel, eta = measure(lin, x)
         rec.residuals.append(rel)
         rec.backward_errors.append(eta)
         if not math.isfinite(nr):

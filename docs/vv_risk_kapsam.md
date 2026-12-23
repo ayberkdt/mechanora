@@ -7,9 +7,9 @@ Kaynak: `tests/toporlogy/_vv_layers.py` (dosya → katman sınıflaması elle, d
 | U unit / property | 62/889 | 3/30 | 1/11 | 16/197 | 34/431 | 8/119 | 32/429 | 8/117 | 16/193 | 4/34 | 7/91 | — |
 | MP material point | 60/755 | — | — | 10/150 | 32/328 | 2/44 | 22/251 | 7/115 | 8/109 | 1/13 | 4/55 | — |
 | EL element patch / quadrature | 27/288 | — | — | 3/32 | 34/389 | 3/55 | 6/74 | 3/36 | 3/40 | 2/23 | 3/40 | — |
-| AS assembly / BC / reactions | 36/434 | 1/23 | 7/77 | 3/75 | 41/474 | 8/115 | 6/121 | 2/59 | 8/129 | 1/19 | 1/20 | — |
-| AN analytical / MMS | 88/1113 | — | 1/11 | 12/187 | 83/932 | 12/177 | 43/535 | 9/144 | 22/291 | 3/36 | 4/59 | — |
-| IS independent solver / implementation | 57/665 | — | 1/14 | 8/141 | 50/639 | 12/200 | 19/230 | 5/92 | 17/236 | 3/42 | 3/47 | — |
+| AS assembly / BC / reactions | 37/448 | 1/23 | 7/77 | 3/75 | 42/488 | 8/115 | 6/121 | 2/59 | 8/129 | 1/19 | 1/20 | — |
+| AN analytical / MMS | 89/1127 | — | 1/11 | 12/187 | 84/946 | 12/177 | 43/535 | 9/144 | 22/291 | 3/36 | 4/59 | — |
+| IS independent solver / implementation | 58/679 | — | 1/14 | 8/141 | 51/653 | 12/200 | 19/230 | 5/92 | 17/236 | 3/42 | 3/47 | — |
 | OG optimization / KKT / gradient | 43/483 | — | 4/40 | 24/279 | 62/623 | 8/104 | 71/690 | 28/320 | 39/445 | 11/125 | 4/69 | — |
 | E2E end-to-end geometry | 9/102 | 5/39 | — | 4/34 | 9/108 | — | 15/133 | 2/27 | 13/110 | 5/34 | 13/114 | — |
 | IC integration / compatibility | 31/313 | 2/34 | 4/30 | 17/190 | 32/319 | 2/10 | 33/322 | 12/140 | 51/494 | 23/197 | 4/35 | 1/11 |
@@ -128,6 +128,7 @@ Katman sınıflaması (dosya → katmanlar):
 - `test_history_fem.py`: MP, AS, AN, IS
 - `test_history_matching.py`: U, AN
 - `test_history_more_models.py`: MP, AS, IS
+- `test_history_newton.py`: AS, IS, AN
 - `test_history_physical.py`: MP, AS, IS
 - `test_history_time_convergence.py`: AS, AN
 - `test_history_yaml.py`: IC, E2E, OG
