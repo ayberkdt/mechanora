@@ -1,0 +1,54 @@
+Slow tests with the AVX2 code paths of OpenBLAS (Haswell kernels), NumPy, torch and MKL (23 Dec 2026)
+Library of c592772, tests of 43039cb; Python 3.13.18, NumPy 2.5.5, SciPy 1.18.1, torch 2.16.0, Linux, one thread each, up to three processes on two cores (durations)
+OPENBLAS_CORETYPE=Haswell ATEN_CPU_CAPABILITY=avx2 MKL_ENABLE_INSTRUCTIONS=AVX2 NPY_DISABLE_CPU_FEATURES="AVX512F AVX512CD AVX512_SKX AVX512_CLX AVX512_CNL AVX512_ICL AVX512_SPR"
+python -m pytest tests/toporlogy/<file>.py -m "slow and not gmsh and not pardiso" -q -rfEX -p no:cacheprovider
+Not run: test_published_values.py::test_deng_lbracket_published_value_is_after_the_first_mma_step (needs more than 8 GB)
+
+test_auxetic_cell                            7 s  1 passed
+test_baseline                               58 s  8 passed
+test_bifurcation                             5 s  2 passed, 1 xpassed
+test_buckling_geometry                     320 s  9 passed, 4 xfailed
+test_cell_auxetic (IA2/IA3)                 84 s  1 passed
+test_cell_auxetic_bounded                  203 s  1 failed
+test_cell_auxetic_stress (IB2/IB3)         182 s  1 passed
+test_cell_projection                        78 s  2 passed
+test_cell_topology                          97 s  1 passed, 2 xfailed
+test_connectivity                           99 s  2 passed
+test_continuation                          409 s  1 passed
+test_creep_constraint                      836 s  1 xfailed
+test_creep_topology (CO6)                  594 s  1 passed
+test_dcb                                   468 s  1 xfailed
+test_dcb_separation                        642 s  1 passed, 1 xfailed
+test_element_orientation                     5 s  1 passed
+test_enf_tie                               293 s  1 passed, 1 xfailed
+test_fem_mms_extended                       61 s  2 passed
+test_fem_rates_investigation                 5 s  16 skipped
+test_flow                                 1180 s  6 passed
+test_foundations_examples                   57 s  1 passed
+test_history_time_convergence                8 s  2 passed
+test_independent_vv                         19 s  2 passed
+test_kkt_stop                               96 s  2 xfailed
+test_lattice                                39 s  1 passed
+test_material_design                        16 s  2 passed, 1 xfailed
+test_mesh_foundations                       42 s  1 passed
+test_mesh_verification                     120 s  3 passed, 2 xfailed
+test_mmb                                   319 s  1 xfailed
+test_multi_material                          9 s  1 passed
+test_multistart                            424 s  1 passed
+test_nonlinear                             311 s  5 passed
+test_nonlinear_solvers                       4 s  1 passed, 1 xfailed
+test_ordering                                9 s  1 passed
+test_published_values                      182 s  1 passed, 1 skipped, 1 xfailed
+test_shell_reference                       651 s  34 passed, 3 xfailed
+test_stress_lbracket                        40 s  11 passed, 1 xfailed
+test_sweep_connectivity                    875 s  14 passed
+test_sweep_post                            536 s  7 passed, 5 xfailed
+test_truss_layout                          179 s  1 passed
+test_uq                                     10 s  1 passed, 1 xfailed
+test_viscoelastic_minmax_switch             36 s  1 passed
+
+Sum: 131 passed, 1 failed, 17 skipped, 28 xfailed, 1 xpassed
+
+FAILED test_cell_auxetic_bounded.py::test_ic2_ic3_bounded_auxetic_cell, clause IC2 (b): E1, E2, G12 = 0.13404531, 0.00999998, 0.00221493
+with the limits 0.01, 0.01, 0.002 and a tolerance of 1e-6; the cell itself: nu12 -2.3347, thresholded -2.3577, min eig 2.071e-03, one body
+XPASS test_bifurcation.py::test_fc4_dense_and_sparse_spectra_agree (marker rounding_level)

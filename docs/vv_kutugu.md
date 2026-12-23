@@ -2,7 +2,7 @@
 
 `tests/toporlogy/test_catalog_ledger.py` bu kütüğü toplanan testlerle karşılaştırır: her xfail strict (XPASS koşuyu kırar), kütük toplanan strict xfail listesiyle ve test kaynaklarındaki atlama noktalarıyla birebir aynı. Beklenen başarısızlık PASS sayılmaz; atlanan bir arka ucun testi NOT VERIFIED'dır. Yeniden üretim: `python tests/toporlogy/test_catalog_ledger.py --write`.
 
-Toplam 152 strict xfail (31 tanesi yavaş pakette), 33 atlama noktası.
+Toplam 152 strict xfail (31 tanesi yavaş pakette), 34 atlama noktası.
 
 Risk düzeyleri: **low** ölçüt ya da kontrolün kendisi; kod sonucu başka testle doğrulanmış; **medium** açıklanmamış sayısal fark ya da referans yeniden üretilemiyor; **high** kullanıcıya görünen sessiz kabul (yanlış sonuç üretebilir).
 
@@ -196,6 +196,7 @@ Risk düzeyleri: **low** ölçüt ya da kontrolün kendisi; kod sonucu başka te
 | test_fatigue.py | `pytest.importorskip("aerokit.structures.fatigue", reason="optional oracle (aerokit is not part of this repository)")` | aerokit (depo dışı) | yağmur akışı sayımının aerokit kâhinine karşı denetimi (L01c); L02a, L02b, L04, L05 içindeki aerokit karşılaştırmaları da aerokit yoksa yapılmaz | NOT VERIFIED |
 | test_steady_heat.py | `fem = pytest.importorskip("skfem", reason="scikit-fem (dev extra) is the independent reference")` | scikit-fem (dev extra) | SH6: iletim + taşınım matrislerinin bağımsız montajı (2-B ve 3-B) | NOT VERIFIED |
 | _anchors.py | `pytest.skip(f"{what}: bytes recorded in the reference environment ({diff})")` | başvuru ortamı (baseline/examples.json meta: Windows, Python 3.12.1, NumPy 2.2.6, SciPy 1.14.1, torch 2.5.1) | yalnızca hash olarak kayıtlı eski çıktılar: STL/PLY/OBJ baytları (ST0), ızgara VTU baytları (AX7), ortak Newton parmak izleri (NS1) | NOT VERIFIED |
+| _anchors.py | `pytest.xfail(f"{', '.join(missed)} missed outside the reference environment: {why}")` | başvuru ortamı (baseline/examples.json meta: Windows, Python 3.12.1, NumPy 2.2.6, SciPy 1.14.1, torch 2.5.1) | yakınsamadan duran ve yolu yuvarlama hatalarını izleyen iki eniyilemenin son tasarımı: IA2/IA3 (test_cell_auxetic.py) ve IB2/IB3 (test_cell_auxetic_stress.py). Başvuru ortamında eşiklerin tümü aranır, başka ortamda tutmayan eşik xfail olarak raporlanır | XFAIL (raporlanır) |
 | test_flow.py | `skf = pytest.importorskip("skfem", reason="scikit-fem (dev extra) is the independent reference")` | scikit-fem (dev extra) | NF5: akış kalıntısının scikit-fem formlarıyla bağımsız montajı (2-B ve 3-B) | NOT VERIFIED |
 | test_thermomechanical.py | `skf = pytest.importorskip("skfem", reason="scikit-fem (dev extra) is the independent reference")` | scikit-fem (dev extra) | TM3: ısı ve termoelastik sistemin bağımsız montajı (2-B ve 3-B) | NOT VERIFIED |
 | test_lattice.py | `pytest.importorskip("pyvista")` | pyvista (post extra) | LT2b yüzey alanları ve LT10 kademeli kafesin STL olarak yazılması | NOT VERIFIED |
