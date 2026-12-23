@@ -55,7 +55,8 @@ combination it used).
 - Sources read: NASA-STD-5020B to Section 4.4, DOT/FAA/AR-03/57, the paper and code of Alexandersen (2022), the NIST
   cryogenic tables, MIL-HDBK-5J tables. The fail-safe papers were seen as records only; the vibration, layout and crystal
   papers were used from memory (`docs/literatur_2026-12-22.md` labels every source).
-- The Windows part of P1 (energy line search) was derived from the CI log; it was not run on Windows.
+- The Windows part of P1 (energy line search) was derived from the CI log. CI has confirmed it since: the 30 failures
+  and 2 errors on `windows-latest` are gone (`prereg/TMD_P1_portability.md`).
 - With the oldest declared versions (Python 3.11, NumPy 1.26, SciPy 1.12, torch 2.2) two existing tests fail; the causes
   are in `prereg/TMD_P1_portability.md`.
 - Flow is laminar and steady; no turbulence, buoyancy or two fluids. Thermomechanics is one-way.

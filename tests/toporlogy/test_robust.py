@@ -149,7 +149,7 @@ def test_intermediate_reuses_study_field_and_solve_count():
     ev = st.evaluate(st.default_start())
     assert st.physics.n_solves - n0 == 3                          # one solve per realisation, none for the study
     assert obj.last_values["eroded"] >= obj.last_values["intermediate"] >= obj.last_values["dilated"]
-    assert ev.f0 >= max(obj.last_values.values())                 # KS is an upper bound
+    assert ev.f0 >= max(obj.last_values.values()) * (1 - 1e-15)   # KS is an upper bound (up to the last bits)
 
 
 # ---------------------------------------------------------------------------------------------- optimisation

@@ -48,7 +48,7 @@ def test_ip2_unprojected_path_is_unchanged() -> None:
     m, L = square(40)
     r = optimize_cell(m, L, D_plane_stress(NU), 0.5, 0.06, penal=PENAL, emin=EMIN, max_iter=5, move=0.2,
                       x0=hole_start(m, np.array([0.5, 0.5])), kkt_tol=1e-4)
-    assert_anchor(float(r.objective), float.fromhex(want["objective_hex"]))
+    assert_anchor(float(r.objective), float.fromhex(want["objective_hex"]), rel=1e-6)  # a design: as the study anchors
     assert r.iterations == want["iterations"]
     if is_reference():                                 # the design itself is recorded as a hash only
         assert hashlib.sha256(np.ascontiguousarray(r.x).tobytes()).hexdigest() == want["sha256_x"]

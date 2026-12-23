@@ -284,6 +284,7 @@ def test_h9b_post_hoc_affine_output_map_with_fixed_hyperparameters(h9_data: tupl
     assert abs(other.log_likelihood - gp.log_likelihood) <= 1e-9 * abs(gp.log_likelihood)
 
 
+@pytest.mark.rounding_level
 @pytest.mark.xfail(strict=True, reason=(
     "H9c failed on the first run (2026-12-02): 0.90 normwise, from a broadcasting error in the test (the bounds "
     "were scaled by column); with the test corrected, 8.2e-9 for the mean and 3.6e-8 for the sd: the unit "

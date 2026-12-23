@@ -34,7 +34,34 @@ a clip that differs only in the last bit of a few densities it was 0.0525, above
 therefore fail on another machine without a defect in the code. Threshold unchanged.
 
 The Windows-only line-search failure could not be reproduced on this machine; its fix is argued from the log
-(`residuals = [1.0, 4.1, 0.011, ..., 5e-09]`, line search without an acceptable step) and stays to be confirmed by CI.
+(`residuals = [1.0, 4.1, 0.011, ..., 5e-09]`, line search without an acceptable step). CI has confirmed it since, see
+the next section.
+
+## CI after the merge (23 Dec 2026)
+
+Pull request 29 and its merge `c592772` ran the same code on GitHub's machines. mypy, the stored baseline, PARDISO, gmsh
+and the main suite on Linux (Python 3.11 and 3.12) passed, twice where they ran twice. On `windows-latest` all 30 failures
+and 2 errors of `d2527ea` are gone. One of the two Windows runs passed; the other had a single failure: the strict xfail
+H9c passed on that machine.
+
+H9c is the sibling of H9b: the likelihood is flat at its maximum, and L-BFGS-B stops where rounding lets it. Measured
+with the code paths of other processors (`OPENBLAS_CORETYPE`, `ATEN_CPU_CAPABILITY`, `NPY_DISABLE_CPU_FEATURES`), against
+the threshold of 1e-9:
+
+| Code path | H9b mean, sd | H9c mean, sd |
+|---|---|---|
+| AVX-512 | 3.4e-11, 2.6e-10 | 3.9e-9, 4.7e-8 |
+| AVX2 | 2.1e-8, 1.8e-7 | 1.7e-8, 3.2e-7 |
+| SSE4 | 3.1e-9, 2.1e-8 | 7.3e-8, 7.0e-7 |
+
+It carries the marker `rounding_level` now, threshold unchanged.
+
+The main suite was then run once with the AVX2 code paths (43 min, 5029 tests): one more test demanded the last bit,
+`test_robust.py::test_intermediate_reuses_study_field_and_solve_count` (the KS aggregate 7423.465707784734 against a
+largest value of …735); it allows 1e-15 relative now. With the SSE4 code paths (processors without AVX2) the first 27 %
+of the suite and all strict xfails were run: three anchors on the objective of an optimised cell differed by 1.4e-9
+instead of the 1e-9 allowed outside the reference environment and use the 1e-6 of the other design anchors now. The
+rest of the suite was not run with SSE4.
 
 ## Old and new code bit for bit (22 Dec 2026)
 
