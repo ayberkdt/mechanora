@@ -113,9 +113,10 @@ class MeshElasticity:
 
     name = "mesh_elasticity"
 
-    def __init__(self, domain: MeshDomain, D: np.ndarray, fixed: Any, thickness: float = 1.0) -> None:
+    def __init__(self, domain: MeshDomain, D: np.ndarray, fixed: Any, thickness: float = 1.0,
+                 solver: str = "auto") -> None:
         self.domain = domain
-        self.problem = ElasticProblem(domain.mesh, np.asarray(D, float), thickness=thickness)
+        self.problem = ElasticProblem(domain.mesh, np.asarray(D, float), thickness=thickness, solver=solver)
         self.ke = np.asarray(self.problem.element_stiffness(), float)
         self.cell_dofs = np.asarray(self.problem.cell_dofs)
         self.free = np.setdiff1d(self.problem.active, np.unique(np.asarray(fixed, np.int64)))
@@ -128,7 +129,7 @@ class MeshElasticity:
             raise ValueError(f"loads have {F2.shape[0]} rows, the mesh {self.problem.ndof} DOFs")
         K = self.problem.pattern.assemble(np.asarray(E, float).reshape(-1)[:, None, None] * self.ke)
         fr = self.free
-        fact = Factorization(K[fr][:, fr], "spd")
+        fact = self.problem.factorize(K, fr)
         U = np.zeros_like(F2)
         U[fr] = fact.solve(F2[fr]).reshape(len(fr), -1)
         self.n_solves += 1

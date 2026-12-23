@@ -29,7 +29,8 @@ import scipy.linalg as sla
 import scipy.sparse as sp
 import scipy.sparse.linalg as spla
 
-__all__ = ["FORWARD_TOL", "SYMMETRY_TOL", "SolveReport", "solve_report", "condition_1norm_estimate", "inertia",
+__all__ = ["FORWARD_TOL", "SYMMETRY_TOL", "SolveReport", "solve_report", "FactorReport", "condition_1norm_estimate",
+           "inertia",
            "KrylovResult", "KRYLOV", "krylov_solve", "check_compatible", "solve_with_gauge", "RefinementResult",
            "iterative_refinement"]
 
@@ -95,6 +96,38 @@ def solve_report(A: Any, x: np.ndarray, b: np.ndarray, condition: float | None =
         fe = float(np.abs(x - ref).max() / np.abs(ref).max())
     return SolveReport(float(np.linalg.norm(r)), eta, omega, kappa, kind,
                        bool(np.isfinite(kappa) and kappa * eta <= FORWARD_TOL), fe)
+
+
+@dataclass
+class FactorReport:
+    """How one matrix was factorised (:class:`toporlogy.fem.mesh.linear.Factorization`).
+
+    ``method``: cholesky | ldl | lu (supernodal, in the ``order`` "nested dissection"), superlu | direct (the solver's
+    own order); ``reason``: why a method further to the right than Cholesky was used, "" when the first choice held;
+    ``asymmetry``: largest |A − Aᵀ| over the largest |A| (None: not measured); ``factor_nnz``: stored entries of the
+    factors; ``fill``: those over the entries of the matrix they represent (one triangle for a symmetric
+    factorisation); ``negative``: number of negative eigenvalues (Cholesky: 0, LDL: Sylvester's law, else None);
+    ``pivot_ratio``: smallest over largest pivot in magnitude; near the unit roundoff (2e-16) the matrix is numerically
+    singular although the solve goes through (a body that can move, a limit point); ``condition_lower``: its inverse
+    for the Cholesky factor, a lower bound of the 2-norm condition number (None otherwise); times in seconds,
+    ``analysis_s`` = 0 when the order and the analysis were taken over
+    (``reused``); ``refinements``: solves that needed a correction to reach the backward error."""
+
+    n: int
+    nnz: int
+    method: str
+    order: str
+    reason: str = ""
+    asymmetry: float | None = None
+    factor_nnz: int | None = None
+    fill: float | None = None
+    negative: int | None = None
+    pivot_ratio: float | None = None
+    condition_lower: float | None = None
+    analysis_s: float = 0.0
+    factor_s: float = 0.0
+    reused: bool = False
+    refinements: int = 0
 
 
 def condition_1norm_estimate(A: Any) -> float:

@@ -39,9 +39,10 @@ from toporlogy.core.constitutive import (ConstitutiveFailure, Kinematics, Materi
 from toporlogy.core import tensor as T
 from toporlogy.fem.mesh import kernels as kn
 from toporlogy.fem.mesh.assembly import Pattern, assemble_vector
-from toporlogy.fem.mesh.linear import Factorization
+from toporlogy.fem.mesh.linear import Factorization, smallest_ordered
 from toporlogy.fem.mesh.mesh import Mesh
 from toporlogy.fem.mesh.quadrature import rule
+from toporlogy.solvers.ordering import MeshOrder
 
 __all__ = ["HistoryProblem", "StepResult", "StepRejected"]
 
@@ -61,10 +62,11 @@ class StepResult:
 
 
 class HistoryProblem:
-    """Small-strain solid with a history material on ``mesh`` (module notes)."""
+    """Small-strain solid with a history material on ``mesh`` (module notes). ``solver``: direct solver of the tangent
+    systems, one of :data:`toporlogy.fem.mesh.linear.SOLVERS`."""
 
     def __init__(self, mesh: Mesh, model: Any, thickness: float = 1.0, plane: str = "strain",
-                 degree: int | None = None) -> None:
+                 degree: int | None = None, solver: str = "auto") -> None:
         kin = getattr(model, "kinematics", None)
         if not (kin == "small" or (kin == "finite" and getattr(model, "physical", False))):
             raise ValueError("HistoryProblem: small-strain models, or finite-strain models in physical units "
@@ -92,6 +94,8 @@ class HistoryProblem:
         self.ndof = mesh.n_nodes * self.dim
         self.ne, self.nq = self.dV.shape
         self.pattern = Pattern(self.cell_dofs, (self.ndof, self.ndof))
+        self.min_ordered = smallest_ordered(solver)
+        self.order = MeshOrder(mesh.points, self.dim)
         self.store = StateStore(model, self.ne * self.nq)
         self.u = np.zeros(self.ndof)
         self.times: list[float] = []
@@ -164,6 +168,10 @@ class HistoryProblem:
         fint, Ke = self._internal(self._evaluate(u, step), u)
         return fint, self.pattern.assemble(Ke).tocsr()
 
+    def factorize(self, K: Any, free: np.ndarray) -> Factorization:
+        """Factorisation of the block of the global tangent ``K`` on the DOFs ``free``."""
+        return Factorization(K[free][:, free], "general", order=self.order, unknowns=free, min_size=self.min_ordered)
+
     # ------------------------------------------------------------------ step
     def step(self, step: TimeStep, f_ext: np.ndarray | None = None,
              prescribed: tuple[Sequence[int], Sequence[float]] | None = None, tol: float = 1e-10,
@@ -197,7 +205,7 @@ class HistoryProblem:
                 if it == max_iter:
                     raise StepRejected(f"no convergence in {max_iter} Newton iterations (residual {rmax:.3e})")
                 K = self.pattern.assemble(Ke).tocsr()
-                du = Factorization(K[free][:, free], "general").solve(-res[free])
+                du = self.factorize(K, free).solve(-res[free])
                 u[free] += du
         except (StepRejected, ConstitutiveFailure) as e:
             self.u = u0

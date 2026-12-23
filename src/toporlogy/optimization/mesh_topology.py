@@ -18,7 +18,6 @@ import scipy.sparse as sp
 from scipy.spatial import cKDTree
 
 from toporlogy.fem.mesh import ElasticProblem, Mesh
-from toporlogy.fem.mesh.linear import Factorization
 from toporlogy.optimizers.mma import MMA
 
 __all__ = ["MeshDensityFilter", "MeshCompliance", "MeshResult", "optimize_mesh"]
@@ -80,7 +79,7 @@ class MeshCompliance:
         K = self.problem.pattern.assemble(E[:, None, None] * self.ke)
         fr = self.free
         u = np.zeros(self.problem.ndof)
-        u[fr] = np.asarray(Factorization(K[fr][:, fr], "spd").solve(self.F[fr])).reshape(-1)
+        u[fr] = np.asarray(self.problem.factorize(K, fr).solve(self.F[fr])).reshape(-1)
         self.n_solves += 1
         ue = u[self.cell_dofs]
         dc = -np.einsum("ea,eab,eb->e", ue, self.ke, ue)

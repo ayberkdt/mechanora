@@ -27,10 +27,11 @@ from toporlogy.core.linear_elastic import NotPositiveDefiniteError, check_positi
 from toporlogy.fem.mechanisms import MechanismError
 from toporlogy.fem.mesh import kernels as kn
 from toporlogy.fem.mesh.assembly import Pattern, assemble_vector
-from toporlogy.fem.mesh.linear import Factorization
+from toporlogy.fem.mesh.linear import Factorization, smallest_ordered
 from toporlogy.fem.mesh.mesh import Mesh
 from toporlogy.fem.mesh.quadrature import rule
 from toporlogy.fem.mesh.reference import get
+from toporlogy.solvers.ordering import MeshOrder
 
 __all__ = ["Dirichlet", "UnsupportedBoundaryCondition", "Solution", "ElasticProblem", "HeatProblem",
            "rigid_modes", "stiffness_nullity"]
@@ -121,8 +122,10 @@ class _Linear:
 
     ncomp: int
 
-    def __init__(self, mesh: Mesh, ncomp: int, thickness: float, degree: int | None) -> None:
+    def __init__(self, mesh: Mesh, ncomp: int, thickness: float, degree: int | None, solver: str = "auto") -> None:
         self.mesh = mesh
+        self.min_ordered = smallest_ordered(solver)
+        self.order = MeshOrder(mesh.points, int(ncomp))
         self.ref = mesh.ref
         self.ncomp = int(ncomp)
         self.thickness = float(thickness)
@@ -229,7 +232,7 @@ class _Linear:
         K = self.K
         key = (self._version, c.tobytes())
         if self._fact is None or self._fact[0] != key:
-            self._fact = (key, Factorization(K[free][:, free], "spd"))
+            self._fact = (key, self.factorize(K, free))
             self.n_factorizations += 1
         fact = self._fact[1]
         Uc = np.broadcast_to(bc.values, (len(c), F.shape[1]))
@@ -240,6 +243,10 @@ class _Linear:
         R = np.zeros_like(F)
         R[c] = (K[c] @ U) - F[c]
         return Solution(U, R, c)
+
+    def factorize(self, K: sp.csr_matrix, free: np.ndarray) -> Factorization:
+        """Factorisation of the block of the global SPD matrix ``K`` on the DOFs ``free``."""
+        return Factorization(K[free][:, free], "spd", order=self.order, unknowns=free, min_size=self.min_ordered)
 
     def factorization(self) -> Factorization | None:
         return None if self._fact is None else self._fact[1]
@@ -263,10 +270,13 @@ class ElasticProblem(_Linear):
         2-D only.
     degree : int, optional
         Quadrature degree (default: exact for Bᵀ D B on affine simplices / parallelograms).
+    solver : {"auto", "dissection", "own"}
+        Direct solver (:data:`toporlogy.fem.mesh.linear.SOLVERS`).
     """
 
-    def __init__(self, mesh: Mesh, D: np.ndarray, thickness: float = 1.0, degree: int | None = None) -> None:
-        super().__init__(mesh, mesh.dim, thickness, degree)
+    def __init__(self, mesh: Mesh, D: np.ndarray, thickness: float = 1.0, degree: int | None = None,
+                 solver: str = "auto") -> None:
+        super().__init__(mesh, mesh.dim, thickness, degree, solver)
         self.k = 3 if mesh.dim == 2 else 6
         self.set_D(D)
 
@@ -375,8 +385,9 @@ class HeatProblem(_Linear):
     ``h T∞ ∫ v dS`` to the load (:meth:`robin`).
     """
 
-    def __init__(self, mesh: Mesh, kappa: Any = 1.0, thickness: float = 1.0, degree: int | None = None) -> None:
-        super().__init__(mesh, 1, thickness, degree)
+    def __init__(self, mesh: Mesh, kappa: Any = 1.0, thickness: float = 1.0, degree: int | None = None,
+                 solver: str = "auto") -> None:
+        super().__init__(mesh, 1, thickness, degree, solver)
         self.kappa = kappa
         self._robin: list[tuple[np.ndarray, np.ndarray]] = []
 

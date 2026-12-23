@@ -4445,6 +4445,7 @@
     "facet_dofs",
     "facet_geometry",
     "factorization",
+    "factorize",
     "mass",
     "pressure",
     "set_D",
@@ -4464,6 +4465,7 @@
     "facet_dofs",
     "facet_geometry",
     "factorization",
+    "factorize",
     "flux",
     "robin",
     "solve"
@@ -4736,6 +4738,7 @@
  "toporlogy.fem.mesh.history": {
   "HistoryProblem": {
    "attrs": [
+    "factorize",
     "linearize",
     "step"
    ],
@@ -4762,6 +4765,7 @@
  "toporlogy.fem.mesh.interface": {
   "CohesiveProblem": {
    "attrs": [
+    "factorize",
     "residual",
     "step",
     "tangent"
@@ -4847,15 +4851,20 @@
   "Factorization": {
    "attrs": [
     "fill_nnz",
+    "raw_solve",
     "solve",
     "solve_transpose"
    ],
    "class": "Factorization"
   },
+  "ORDERED_TOL": "<float>",
+  "ORDER_MIN": "<int>",
+  "SOLVERS": "<tuple>",
   "STRUCTURES": "<tuple>",
   "condition_1norm": "condition_1norm(A,factor)",
   "jacobi_pcg": "jacobi_pcg(A,b,structure,rtol,maxiter)",
-  "jacobi_scaled": "jacobi_scaled(A)"
+  "jacobi_scaled": "jacobi_scaled(A)",
+  "smallest_ordered": "smallest_ordered(solver)"
  },
  "toporlogy.fem.mesh.locate": {
   "AMBIGUOUS": "<int>",
@@ -5015,6 +5024,7 @@
     "facet_dofs",
     "facet_geometry",
     "factorization",
+    "factorize",
     "mass",
     "pressure",
     "set_D",
@@ -5034,6 +5044,7 @@
     "facet_dofs",
     "facet_geometry",
     "factorization",
+    "factorize",
     "flux",
     "robin",
     "solve"
@@ -7953,6 +7964,22 @@
  },
  "toporlogy.solvers.diagnostics": {
   "FORWARD_TOL": "<float>",
+  "FactorReport": {
+   "attrs": [
+    "analysis_s",
+    "asymmetry",
+    "condition_lower",
+    "factor_nnz",
+    "factor_s",
+    "fill",
+    "negative",
+    "pivot_ratio",
+    "reason",
+    "refinements",
+    "reused"
+   ],
+   "class": "FactorReport"
+  },
   "KRYLOV": "<dict>",
   "KrylovResult": {
    "attrs": [
@@ -8177,6 +8204,21 @@
  },
  "toporlogy.solvers.ordering": {
   "LEAF_NODES": "<int>",
+  "MeshOrder": {
+   "attrs": [
+    "pattern"
+   ],
+   "class": "MeshOrder"
+  },
+  "OrderedPattern": {
+   "attrs": [
+    "asymmetry",
+    "matches",
+    "upper_triangle"
+   ],
+   "class": "OrderedPattern"
+  },
+  "mesh_dissection": "mesh_dissection(points,graph,leaf)",
   "nested_dissection_blocks": "nested_dissection_blocks(node_shape,dofs_per_node,free,leaf)",
   "nested_dissection_dofs": "nested_dissection_dofs(node_shape,dofs_per_node,free,leaf)",
   "nested_dissection_nodes": "nested_dissection_nodes(node_shape,leaf)"
@@ -8220,13 +8262,42 @@
    "attrs": [],
    "class": "CholeskyPivotError"
   },
+  "PivotError": {
+   "attrs": [],
+   "class": "PivotError"
+  },
   "SupernodalCholesky": {
    "attrs": [
     "factor",
     "matches",
+    "peak_entries",
+    "pivots",
+    "share",
     "solve"
    ],
    "class": "SupernodalCholesky"
+  },
+  "SupernodalLDL": {
+   "attrs": [
+    "factor",
+    "matches",
+    "peak_entries",
+    "pivots",
+    "share",
+    "solve"
+   ],
+   "class": "SupernodalLDL"
+  },
+  "SupernodalLU": {
+   "attrs": [
+    "factor",
+    "matches",
+    "peak_entries",
+    "pivots",
+    "share",
+    "solve"
+   ],
+   "class": "SupernodalLU"
   }
  }
 }
