@@ -1526,6 +1526,46 @@
    "resolution": "post hoc test_lt1c_post_hoc_iterations_on_the_same_geometry: aynı hücre 1, 2 ve 3 kat ince ızgarada 36, 38, 40 yineleme",
    "record": "docs/foundations/prereg/TMD_T10_lattice.md",
    "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_mesh_factorization.py::test_fa2_fill_against_superlu[H8]",
+   "kind": "pre-registered check failed (hypothesis)",
+   "model_backend": "solvers.ordering.mesh_dissection + SupernodalCholesky (CPU)",
+   "reason": "3 528 bilinmeyende çarpanın bir üçgeni COLAMD'ın L + U'sunun yarısından 1,48 kat büyük: 64 düğümlük yoğun yapraklar ve küçük çubukta iyi olan en az derece sırası",
+   "risk": "low",
+   "resolution": "37 800 bilinmeyende oran 1'in altında (FA11, slow); küçük sistemler zaten eski çözücüde kalıyor",
+   "record": "docs/foundations/prereg/SE2_mesh_factorization.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_mesh_factorization.py::test_fa2_fill_against_superlu[T4]",
+   "kind": "pre-registered check failed (hypothesis)",
+   "model_backend": "solvers.ordering.mesh_dissection + SupernodalCholesky (CPU)",
+   "reason": "3 528 bilinmeyende çarpanın bir üçgeni COLAMD'ın L + U'sunun yarısından 1,67 kat büyük: 64 düğümlük yoğun yapraklar ve küçük çubukta iyi olan en az derece sırası",
+   "risk": "low",
+   "resolution": "37 800 bilinmeyende oran 1'in altında (FA11, slow); küçük sistemler zaten eski çözücüde kalıyor",
+   "record": "docs/foundations/prereg/SE2_mesh_factorization.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_mesh_factorization.py::test_fa4_symmetric_indefinite[H8-1]",
+   "kind": "pre-registered check failed (flaw of the check)",
+   "model_backend": "solvers.supernodal.SupernodalLDL (CPU)",
+   "reason": "kare kesitli çubuğun en küçük iki özdeğeri eşit; aralarına konan kaydırma matrisi tekil yapıyor (pivot oranı 1e-14)",
+   "risk": "low",
+   "resolution": "post hoc test_fa4b_post_hoc_shifts_inside_gaps",
+   "record": "docs/foundations/prereg/SE2_mesh_factorization.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_mesh_factorization.py::test_fa12_history_problem[J2 T10]",
+   "kind": "pre-registered check failed (Newton loop)",
+   "model_backend": "fem.mesh.history.HistoryProblem (CPU)",
+   "reason": "adım iki çözücüyle de reddediliyor: Newton döngüsü yer değiştirme artımının tamamını en dıştaki eleman sırasında başlatıyor (P04)",
+   "risk": "low",
+   "resolution": "SE3 dilimi: öngörücü",
+   "record": "docs/foundations/prereg/SE2_mesh_factorization.md",
+   "slow": false
   }
  ],
  "skips": [

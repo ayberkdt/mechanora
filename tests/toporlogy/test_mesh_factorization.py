@@ -106,7 +106,13 @@ def test_fa1_parts(name: str) -> None:
     assert n >= 2 and sizes.max() <= 0.65 * m.n_nodes
 
 
-@pytest.mark.parametrize("name", ["H8", "T10", "T4", "random T4"])
+_FILL = pytest.mark.xfail(strict=True, reason="pre-registered FA2 failed on the first run (24 Dec 2026): at 3 528 "
+                          "unknowns the triangle of the dissection stores 1.48 (H8) and 1.67 (T4) times half of L + U "
+                          "of COLAMD; dense leaf blocks of 64 nodes and a minimum-degree order that is good on small "
+                          "bars; at 37 800 unknowns the ratio is below one (FA11)")
+
+
+@pytest.mark.parametrize("name", [pytest.param("H8", marks=_FILL), "T10", pytest.param("T4", marks=_FILL), "random T4"])
 def test_fa2_fill_against_superlu(name: str) -> None:
     m = {"H8": lambda: box(24, 6, 6, 4.0, 1.0, 1.0), "T10": lambda: box(10, 3, 3, 3.0, 1.0, 1.0, element="T10"),
          "T4": lambda: box(24, 6, 6, 4.0, 1.0, 1.0, element="T4"), "random T4": lambda: _random_tets(2500)}[name]()
@@ -134,8 +140,14 @@ def test_fa3_cholesky(name: str) -> None:
     assert err <= 1e-10 and eta <= 1e-13
 
 
-@pytest.mark.parametrize("name", ["H8", "T10"])
-@pytest.mark.parametrize("negative", [1, 3, 10])
+_DOUBLE = [pytest.mark.rounding_level, pytest.mark.xfail(
+    strict=True, reason="pre-registered FA4 for H8 with one negative eigenvalue failed on the first run (24 Dec 2026): "
+    "the bar has a square section, so its two lowest eigenvalues (bending about y and z) are equal and the shift between "
+    "them makes the matrix singular (pivot ratio 1e-14); a flaw of the check, see FA4b")]
+
+
+@pytest.mark.parametrize(("name", "negative"), [pytest.param("H8", 1, marks=_DOUBLE), ("H8", 3), ("H8", 10), ("T10", 1),
+                                                ("T10", 3), ("T10", 10)])
 def test_fa4_symmetric_indefinite(name: str, negative: int) -> None:
     m = box(6, 3, 3, 2.0, 1.0, 1.0) if name == "H8" else box(3, 2, 2, 2.0, 1.0, 1.0, element="T10")
     _, A, free, b = _system(m)
@@ -149,6 +161,22 @@ def test_fa4_symmetric_indefinite(name: str, negative: int) -> None:
     assert f.report.method == "ldl" and f.report.negative == negative
     assert f"{negative} negative eigenvalue" in f.report.reason
     assert err <= 1e-8 and _diff(f.solve_transpose(b), x) == 0.0
+
+
+def test_fa4b_post_hoc_shifts_inside_gaps() -> None:
+    """Post hoc: shifts in the five widest relative gaps of the lowest 40 eigenvalues, H8 and T10."""
+    for m in (box(6, 3, 3, 2.0, 1.0, 1.0), box(3, 2, 2, 2.0, 1.0, 1.0, element="T10")):
+        _, A, free, b = _system(m)
+        w = np.linalg.eigvalsh(A.toarray())
+        gaps = np.argsort(-(w[1:41] / w[:40]))[:5] + 1
+        for negative in sorted(gaps.tolist()):
+            S = A.copy()
+            S.setdiag(S.diagonal() - 0.5 * (w[negative - 1] + w[negative]))
+            f = Factorization(S, "general", order=MeshOrder(m.points, m.dim, leaf=8), unknowns=free, min_size=1)
+            err = _diff(f.solve(b), np.linalg.solve(S.toarray(), b))
+            print(f"FA4b {m.element}: {f.report.negative} of {negative} negative, difference {err:.1e}, pivot ratio "
+                  f"{f.report.pivot_ratio:.1e}")
+            assert f.report.method == "ldl" and f.report.negative == negative and err <= 1e-8
 
 
 def _drucker_prager_tangent() -> tuple[HistoryProblem, sp.csr_matrix, np.ndarray]:
@@ -251,9 +279,10 @@ def test_fa7_the_cache_compares_entries_not_sizes() -> None:
     assert o.n_analyses == 1 and f2.report.reused and f2.report.analysis_s == 0.0
     f3 = solve(p.K, right)                                    # other unknowns, the same number of them
     assert o.n_analyses == 2 and f3.n == f1.n and not f3.report.reused
-    nodes = np.arange(m.n_nodes)
-    swap = nodes.copy()
-    swap[[5, 100]] = swap[[100, 5]]                           # the same mesh with two node numbers exchanged
+    inner = m.nodes_where(lambda X: (X[:, 0] > 0.5) & (X[:, 0] < 1.5))
+    i, j = int(inner[0]), int(inner[-1])
+    swap = np.arange(m.n_nodes)
+    swap[[i, j]] = swap[[j, i]]                               # the same mesh with two free node numbers exchanged
     q = ElasticProblem(Mesh(m.points[swap], swap[m.cells], "H8"), D3)
     f4 = solve(q.K, left)                                     # other connectivity: same size, same number of entries
     assert q.K.nnz == p.K.nnz and f4.n == f1.n and f4.A.nnz == f1.A.nnz
@@ -316,16 +345,20 @@ def test_fa11_speed_at_38000_unknowns() -> None:
     _, A, free, b = _system(m)
     o = MeshOrder(m.points, 3)
     first = Factorization(A, "general", order=o, unknowns=free, min_size=1)
+    assert first.report.factor_nnz is not None
 
     def clock(f: Any) -> float:
         t = time.perf_counter()
         f()
         return time.perf_counter() - t
     new = min(clock(lambda: Factorization(A, "general", order=o, unknowns=free, min_size=1).solve(b)) for _ in range(3))
-    old = clock(lambda: Factorization(A, "general").solve(b))
+    lu: list[Factorization] = []
+    old = clock(lambda: (lu.append(Factorization(A, "general")), lu[0].solve(b)))
+    ratio = first.report.factor_nnz / (0.5 * float(lu[0].fill_nnz or 0))
     print(f"FA11 {len(free)} unknowns: SuperLU COLAMD {old:.2f} s, dissection {new:.2f} s ({old / new:.1f} times), "
-          f"order and analysis {first.report.analysis_s:.2f} s")
+          f"order and analysis {first.report.analysis_s:.2f} s, triangle over half of L + U {ratio:.2f}")
     assert old >= 4.0 * new
+    assert ratio <= 1.0                                       # FA2 at a size where the order matters (post hoc)
 
 
 FA12 = {
@@ -339,7 +372,12 @@ FA12 = {
 }
 
 
-@pytest.mark.parametrize("name", FA12)
+_NEWTON = pytest.mark.xfail(strict=True, reason="pre-registered FA12 for T10 failed on the first run (24 Dec 2026): the "
+                            "step is rejected with both solvers; the Newton loop starts with the whole displacement "
+                            "increment in the outermost row of elements (P04), subject of slice SE3")
+
+
+@pytest.mark.parametrize("name", [pytest.param(n, marks=_NEWTON) if n == "J2 T10" else n for n in FA12])
 def test_fa12_history_problem(name: str) -> None:
     make, mesh, method, sign = FA12[name]
     m = mesh()

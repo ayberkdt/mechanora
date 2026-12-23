@@ -1,0 +1,80 @@
+# second run, 4f2953c + corrections of the checks (see the result section), OMP_NUM_THREADS=1
+FA1 Q4: 861 nodes, 31 parts, last separator 21, pieces [420, 420]
+.FA1 Q9: 1225 nodes, 39 parts, last separator 25, pieces [600, 600]
+.FA1 T3: 861 nodes, 31 parts, last separator 27, pieces [430, 404]
+.FA1 T6: 1225 nodes, 39 parts, last separator 25, pieces [600, 600]
+.FA1 H8: 756 nodes, 27 parts, last separator 36, pieces [360, 360]
+.FA1 T4: 833 nodes, 23 parts, last separator 49, pieces [392, 392]
+.FA1 T10: 833 nodes, 23 parts, last separator 49, pieces [392, 392]
+.FA1 L-shape: 833 nodes, 31 parts, last separator 33, pieces [404, 396]
+.FA1 random T4: 2508 nodes, 63 parts, last separator 252, pieces [1254, 1002]
+.FA1 cut mesh: 902 nodes, 31 parts, last separator 22, pieces [440, 440]
+.FA2 H8: 3528 unknowns, triangle 869679, half of L + U 589115, ratio 1.48
+xFA2 T10: 2940 unknowns, triangle 704154, half of L + U 974974, ratio 0.72
+.FA2 T4: 3528 unknowns, triangle 808173, half of L + U 484737, ratio 1.67
+xFA2 random T4: 6702 unknowns, triangle 2825931, half of L + U 3269493, ratio 0.86
+.FA3 H8: 2160 unknowns, cholesky, difference 5.4e-13, backward error 2.9e-16
+.FA3 T10: 2352 unknowns, cholesky, difference 2.4e-13, backward error 9.1e-17
+.FA3 Q9: 2400 unknowns, cholesky, difference 2.5e-13, backward error 1.8e-16
+.FA3 T4: 2352 unknowns, cholesky, difference 3.5e-13, backward error 1.9e-16
+.FA4 H8: ldl, 2 negative, difference 1.0e-03; not positive definite: 2 negative eigenvalue(s)
+xFA4 H8: ldl, 3 negative, difference 2.6e-15; not positive definite: 3 negative eigenvalue(s)
+.FA4 H8: ldl, 10 negative, difference 8.2e-15; not positive definite: 10 negative eigenvalue(s)
+.FA4 T10: ldl, 1 negative, difference 4.5e-12; not positive definite: 1 negative eigenvalue(s)
+.FA4 T10: ldl, 3 negative, difference 5.2e-15; not positive definite: 3 negative eigenvalue(s)
+.FA4 T10: ldl, 10 negative, difference 7.8e-15; not positive definite: 10 negative eigenvalue(s)
+.FA4b H8: 2 of 2 negative, difference 4.2e-15, pivot ratio 8.3e-02
+FA4b H8: 3 of 3 negative, difference 2.6e-15, pivot ratio 3.4e-02
+FA4b H8: 6 of 6 negative, difference 1.7e-15, pivot ratio 5.7e-02
+FA4b H8: 7 of 7 negative, difference 2.0e-15, pivot ratio 3.0e-02
+FA4b H8: 8 of 8 negative, difference 3.4e-15, pivot ratio 1.5e-02
+FA4b T10: 2 of 2 negative, difference 4.8e-14, pivot ratio 3.1e-02
+FA4b T10: 3 of 3 negative, difference 5.2e-15, pivot ratio 3.6e-02
+FA4b T10: 6 of 6 negative, difference 1.3e-14, pivot ratio 7.3e-04
+FA4b T10: 7 of 7 negative, difference 6.5e-15, pivot ratio 2.1e-02
+FA4b T10: 8 of 8 negative, difference 1.1e-14, pivot ratio 1.3e-02
+.FA5: lu, not symmetric: |A - A^T| up to 5.9e-02 of the largest entry; difference 5.0e-14, transposed 2.7e-14, symmetrised 3.1e+00
+.FA6 singular pivot block: superlu; supernodal LDL: block 0 (order positions 0..39) is singular (pivot 1)
+FA6 tiny pivot block: ldl; not positive definite: 40 negative eigenvalue(s); corrections 1
+FA6 body without supports: ldl, pivot ratio 1.7e-16; not positive definite: 4 negative eigenvalue(s)
+..FA8 backward errors 6.3e-17 and 3.4e-17
+.FA9: ldl, 7 negative eigenvalues for 7 multipliers, difference 1.2e-15
+.FA10 FactorReport(n=288, nnz=14400, method='cholesky', order='nested dissection', reason='', asymmetry=0.0, factor_nnz=27792, fill=3.784313725490196, negative=0, pivot_ratio=0.05821563151403662, condition_lower=17.17751700003264, analysis_s=0.0023333090000505763, factor_s=0.0006186890000208223, reused=False, refinements=0)
+     kappa_2 1.7e+03, kappa_1 5868, estimate 5868
+.FA11 37800 unknowns: SuperLU COLAMD 13.45 s, dissection 0.69 s (19.5 times), order and analysis 0.35 s, triangle over half of L + U 0.62
+.FA12 J2 H8: difference 6.1e-16, methods ['cholesky'], iterations 5 and 5
+.xFA12 finite J2 H8: difference 1.7e-14, methods ['cholesky'], iterations 5 and 5
+.FA12 Drucker-Prager H8: difference 1.2e-15, methods ['cholesky', 'lu'], iterations 5 and 5
+.FA13 elastic u, reactions, temperature, phase field u, d, cohesive u, damage, DCB load, opening: 1.2e-14 1.1e-14 7.0e-16 1.4e-16 3.8e-16 1.2e-15 8.5e-16 4.1e-11 3.2e-12
+........F
+=================================== FAILURES ===================================
+_____________________ test_rendered_risk_matrix_is_current _____________________
+
+    def test_rendered_risk_matrix_is_current() -> None:
+        import _vv_layers as R
+>       assert R.OUT.read_text(encoding="utf-8") == R.render(), \
+            "docs/vv_risk_kapsam.md is stale: python tests/toporlogy/_vv_layers.py --write"
+E       AssertionError: docs/vv_risk_kapsam.md is stale: python tests/toporlogy/_vv_layers.py --write
+E       assert '# Risk kapsa...py`: OG, IC\n' == '# Risk kapsa...py`: OG, IC\n'
+E         
+E         Skipping 710 identical leading characters in diff, use -v to show
+E         Skipping 9811 identical trailing characters in diff, use -v to show
+E         - ty | 62/889 | 3/30 | 1/11 | 16/197 | 34/431 | 8/119 | 32/429 | 8/117 | 16/193 | 4/34 | 7/91 | — |
+E         ?           ^                               ^       ^
+E         + ty | 62/888 | 3/30 | 1/11 | 16/197 | 34/430 | 8/118 | 32/429 | 8/117 | 16/193 | 4/34 | 7/91 | — |
+E         ?           ^                               ^       ^...
+E         
+E         ...Full output truncated, use '-vv' to show
+
+tests/toporlogy/test_catalog_ledger.py:158: AssertionError
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+XFAIL tests/toporlogy/test_mesh_factorization.py::test_fa2_fill_against_superlu[H8] - pre-registered FA2 failed on the first run (24 Dec 2026): at 3 528 unknowns the triangle of the dissection stores 1.48 (H8) and 1.67 (T4) times half of L + U of COLAMD; dense leaf blocks of 64 nodes and a minimum-degree order that is good on small bars; at 37 800 unknowns the ratio is below one (FA11)
+XFAIL tests/toporlogy/test_mesh_factorization.py::test_fa2_fill_against_superlu[T4] - pre-registered FA2 failed on the first run (24 Dec 2026): at 3 528 unknowns the triangle of the dissection stores 1.48 (H8) and 1.67 (T4) times half of L + U of COLAMD; dense leaf blocks of 64 nodes and a minimum-degree order that is good on small bars; at 37 800 unknowns the ratio is below one (FA11)
+XFAIL tests/toporlogy/test_mesh_factorization.py::test_fa4_symmetric_indefinite[H8-1] - pre-registered FA4 for H8 with one negative eigenvalue failed on the first run (24 Dec 2026): the bar has a square section, so its two lowest eigenvalues (bending about y and z) are equal and the shift between them makes the matrix singular (pivot ratio 1e-14); a flaw of the check, see FA4b
+XFAIL tests/toporlogy/test_mesh_factorization.py::test_fa12_history_problem[J2 T10] - pre-registered FA12 for T10 failed on the first run (24 Dec 2026): the step is rejected with both solvers; the Newton loop starts with the whole displacement increment in the outermost row of elements (P04), subject of slice SE3
+FAILED tests/toporlogy/test_catalog_ledger.py::test_rendered_risk_matrix_is_current
+1 failed, 40 passed, 4 xfailed in 38.56s

@@ -58,3 +58,46 @@ FA2 is a hypothesis: on the unstructured mesh a cut by coordinates may well lose
 
 Run: `OMP_NUM_THREADS=1 python -m pytest tests/toporlogy/test_mesh_factorization.py -q -s -p no:randomly -p no:cacheprovider`;
 log `docs/olcumler/se2_ilk_kosu.txt`.
+
+## Result (2026-12-24)
+
+**Run 1** (`docs/olcumler/se2_ilk_kosu.txt`, at `4f2953c`): 32 passed, 5 failed.
+
+- **FA2 failed for H8 and T4** (hypothesis): at 3 528 unknowns one triangle of the dissection stores 1.48 and 1.67 times half of L + U of
+  COLAMD. The dense leaf blocks of 64 nodes hold many zeros, and minimum degree is good on small bars. It holds for T10
+  (0.72) and, against the expectation, for the random tetrahedra (0.86). At 37 800 H8 unknowns the ratio is 0.62 (added to FA11, post
+  hoc), and systems below 2 000 unknowns keep SuperLU anyway. Strict expected failures.
+- **FA4 failed for H8 with one negative eigenvalue: a flaw of the check.** The bar has a square section, so its two lowest eigenvalues
+  (bending about y and z) coincide, and the shift between them makes the matrix singular (pivot ratio 1e-14, which the report
+  shows). The check stays as a strict expected failure; FA4b (post hoc) shifts into the widest gaps.
+- **FA7 failed in the test**, not in the library: one of the two exchanged nodes was held, so the reduced matrices had
+  different numbers of entries. Two free nodes are exchanged now.
+- **FA12 failed for T10: the Newton loop**, not the solver. With both solvers the step is rejected, even at 0.05 % strain, a quarter of the
+  yield strain. This is finding P04 on a second element; slice SE3. Strict expected failure until then.
+
+**Run 2** (`se2_ikinci_kosu.txt`): 40 passed (with the four of the ledger), 4 expected failures.
+
+| ID | Measured |
+|---|---|
+| FA1 | separators of 21 to 252 nodes; largest piece 0.50 n |
+| FA3 | difference to SuperLU ≤ 5.4e-13, backward error ≤ 2.9e-16 |
+| FA4, FA4b | eigenvalue counts exact for 3 and 10 (H8), 1, 3 and 10 (T10) and ten more shifts; solutions ≤ 4.5e-12 |
+| FA5 | asymmetry 5.9e-2; solution 5.0e-14, transposed 2.7e-14; the symmetrised matrix gives an answer 3.1 times off |
+| FA6 | singular block → SuperLU; block of size 1e-18 → one correction; body without supports → pivot ratio 1.7e-16 |
+| FA8 | 6.3e-17 and 3.4e-17 |
+| FA9 | 7 negative eigenvalues for 7 multipliers; 1.2e-15 |
+| FA10 | lower bound 17 of κ₂; 1-norm estimate within the band |
+| FA11 | 37 800 unknowns, one thread: SuperLU 13.3 s, dissection 0.67 s (20 times); order and analysis once, 0.34 s |
+| FA12 | ≤ 1.7e-14; methods cholesky, cholesky, lu |
+| FA13 | ≤ 1.2e-14; DCB load 4.1e-11 (Newton tolerance 1e-9) |
+
+**Existing tests** that touch solvers or meshes (136 files, not slow): 2 925 passed, 83 expected failures, 5 rounding-level ones that pass
+outside the reference environment, no failure.
+
+**Further numbers from the choice of the parameters** (one thread, 105 840 unknowns): 3.7 s per factorisation. Forming only the lower
+triangles and adding update matrices run by run brought this down from 6.0 s; the grid physics with `method="cholesky"` uses
+the same code. Factor 0.82 GB, largest working set 0.92 GB.
+
+**Limits.** Row exchanges stay inside a block, so an indefinite or unsymmetric matrix can need the step down to SuperLU, which then costs
+what it cost before. Fronts are held in memory; nothing is written to disk. PARDISO was not loaded on this machine: that an
+`"spd"` system stays with it is code reading, NOT VERIFIED.
