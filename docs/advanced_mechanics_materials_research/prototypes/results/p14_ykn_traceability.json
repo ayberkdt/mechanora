@@ -1,0 +1,52 @@
+{
+ "check": "p14_notes: 14 note(s), 0 defect(s)",
+ "check_exit": 0,
+ "standing": {
+  "topo.num.chaboche_update": "grounded",
+  "topo.res.chaboche_update_ok": "grounded",
+  "topo.res.ratcheting_margin": "incomplete",
+  "topo.dec.predictor": "grounded"
+ },
+ "footprint of chaboche_update_ok": {
+  "axioms": [
+   "topo.mat.af_recovery@1",
+   "topo.mech.small_strain@1"
+  ],
+  "observations": [
+   "topo.obs.p01_tangent@1",
+   "topo.obs.p10_neml@1"
+  ]
+ },
+ "dependents of the law": [
+  "topo.num.chaboche_update",
+  "topo.res.chaboche_update_ok",
+  "topo.res.ratcheting_margin"
+ ],
+ "standing after a new revision of the law": {
+  "topo.num.chaboche_update": "stale",
+  "topo.res.chaboche_update_ok": "stale",
+  "topo.res.ratcheting_margin": "stale",
+  "topo.dec.predictor": "grounded"
+ },
+ "scan": {
+  "bibliography_entries": 0,
+  "cited_keys": 2,
+  "cited_keys_not_in_bibliography": null,
+  "docstring_dois": 0,
+  "docstring_dois_in_bibliography": 0,
+  "modules": 243,
+  "numeric_candidates": 1217,
+  "numeric_without_basis": 1210,
+  "numeric_without_tests": 234,
+  "possible_duplicate_groups": 7,
+  "public_functions": 1972,
+  "reached_by_tests": 1574,
+  "test_functions": 2560,
+  "unparsed_files": 0,
+  "wide_change_effect": 167,
+  "with_equation": 4,
+  "with_reference": 3,
+  "ykn_decorated": 0,
+  "cite_decorators_in_source": 97
+ }
+}

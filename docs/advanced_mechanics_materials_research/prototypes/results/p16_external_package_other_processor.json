@@ -1,0 +1,102 @@
+{
+ "package": "topoptlab (heat, mbb, inverter: 1.0.0 from PyPI; lbracket: git c1a30bc, 2026-05-31)",
+ "code_paths": [
+  "haswell",
+  "native",
+  "sse"
+ ],
+ "examples": [
+  {
+   "example": "heat",
+   "elements": 3200,
+   "iterations": [
+    229,
+    229,
+    229
+   ],
+   "final_objective": [
+    3177.7129874924,
+    3177.7129875003,
+    3177.7129876029
+   ],
+   "objective_spread": 3.47734262727741e-11,
+   "largest_spread_on_the_way": 3.47734262727741e-11,
+   "first_iteration_with_spread_above": {
+    "1e-09": null,
+    "1e-06": null,
+    "0.001": null
+   },
+   "changed_solid_share": 0.0,
+   "max_density_difference": 4.5993176146535975e-05
+  },
+  {
+   "example": "mbb",
+   "elements": 4800,
+   "iterations": [
+    151,
+    151,
+    151
+   ],
+   "final_objective": [
+    213.1380963212,
+    213.1380963205,
+    213.138096321
+   ],
+   "objective_spread": 3.2842476011835017e-12,
+   "largest_spread_on_the_way": 2.25123043900833e-11,
+   "first_iteration_with_spread_above": {
+    "1e-09": null,
+    "1e-06": null,
+    "0.001": null
+   },
+   "changed_solid_share": 0.0,
+   "max_density_difference": 5.921738044367686e-09
+  },
+  {
+   "example": "inverter",
+   "elements": 7200,
+   "iterations": [
+    250,
+    250,
+    250
+   ],
+   "final_objective": [
+    -1.050450141,
+    -1.0500816899,
+    -1.0503655904
+   ],
+   "objective_spread": 0.0003508785112090017,
+   "largest_spread_on_the_way": 0.0006984331756648121,
+   "first_iteration_with_spread_above": {
+    "1e-09": 52,
+    "1e-06": 90,
+    "0.001": null
+   },
+   "changed_solid_share": 0.00047938638542665386,
+   "max_density_difference": 0.2009227918344903
+  },
+  {
+   "example": "lbracket",
+   "elements": 2500,
+   "iterations": [
+    400,
+    400,
+    400
+   ],
+   "final_objective": [
+    450.1100244133,
+    450.1097903447,
+    450.1092747551
+   ],
+   "objective_spread": 1.6655026724364781e-06,
+   "largest_spread_on_the_way": 4.838869711260399e-06,
+   "first_iteration_with_spread_above": {
+    "1e-09": 91,
+    "1e-06": 266,
+    "0.001": null
+   },
+   "changed_solid_share": 0.0,
+   "max_density_difference": 0.00020826249588856705
+  }
+ ]
+}

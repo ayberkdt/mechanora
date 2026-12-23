@@ -1,0 +1,154 @@
+flowchart LR
+  classDef P0 fill:#dfeee3,stroke:#3b7a57,color:#1b1b1b
+  classDef P1 fill:#fff3d6,stroke:#b7791f,color:#1b1b1b
+  subgraph WP01["WP01 Sürekli ortam ve tensör"]
+    WP01_T1["WP01-T1<br/>Logaritmik gerinim köprüsü"]:::P0
+    WP01_T2["WP01-T2<br/>Uygunluk takımı"]:::P0
+    WP01_T3["WP01-T3<br/>Küçük gerinim geçerlik bekçisi"]:::P0
+  end
+  subgraph WP02["WP02 Malzeme modelleri"]
+    WP02_T1["WP02-T1<br/>Parametre geçerliliği"]:::P0
+    WP02_T3["WP02-T3<br/>Birleşik viskoplastik Chaboche"]:::P1
+  end
+  subgraph WP03["WP03 Kompozit"]
+    WP03_T1["WP03-T1<br/>Katmanlı MITC4 kabuk"]:::P1
+    WP03_T2["WP03-T2<br/>Katman gerilmesi, ilk katman kırılması ve arayüz kayması S"]:::P1
+    WP03_T3["WP03-T3<br/>İlerlemeli katman hasarı"]:::P1
+    WP03_T4["WP03-T4<br/>Değişken mod oranlı kohezif yasa"]:::P1
+    WP03_T5["WP03-T5<br/>Açık delik doğrulama dizisi (IM7/8552, beş çap)"]:::P0
+    WP03_T8["WP03-T8<br/>Sandviç"]:::P1
+    WP03_T10["WP03-T10<br/>VCCT ve J ile kohezif sonuçların çapraz denetimi"]:::P1
+  end
+  subgraph WP04["WP04 Kırılma ve hasar"]
+    WP04_T1["WP04-T1<br/>Faz alanı"]:::P1
+    WP04_T4["WP04-T4<br/>Elastik-plastik J, direnç eğrisi ve üç eksenlilik ölçümü"]:::P1
+    WP04_T6["WP04-T6<br/>Karışık modda çatlak yönü ve adım adım büyüme"]:::P1
+  end
+  subgraph WP05["WP05 Kristal plastisitesi"]
+    WP05_T1["WP05-T1<br/>Tek kristal modeli"]:::P1
+  end
+  subgraph WP06["WP06 Çok ölçek"]
+    WP06_T1["WP06-T1<br/>FE² referansı"]:::P1
+    WP06_T2["WP06-T2<br/>İndirgenmiş homojenleştirme"]:::P1
+    WP06_T3["WP06-T3<br/>RVE protokolü"]:::P1
+    WP06_T4["WP06-T4<br/>Isıl-elastik homojenleştirme"]:::P1
+  end
+  subgraph WP07["WP07 Kafes"]
+    WP07_T1["WP07-T1<br/>Kafeslerin yönlü rijitliği"]:::P1
+    WP07_T2["WP07-T2<br/>Kafes dayanım zarfı"]:::P1
+    WP07_T3["WP07-T3<br/>Doğrudan çözülen kafes ile homojenleştirilmiş çözümün karş"]:::P1
+  end
+  subgraph WP08["WP08 Yorulma ve sürünme"]
+    WP08_T1["WP08-T1<br/>Çok eksenli yorulma"]:::P1
+    WP08_T2["WP08-T2<br/>Çok eksenli rastgele yorulma"]:::P1
+    WP08_T4["WP08-T4<br/>Çatlak büyümesi"]:::P1
+    WP08_T5["WP08-T5<br/>Yorulma kısıtlı topoloji optimizasyonu (yüksek çevrim)"]:::P1
+  end
+  subgraph WP09["WP09 Kararlılık"]
+    WP09_T1["WP09-T1<br/>HistoryProblem'de teğet öngörücü, çizgi arama ve adım dene"]:::P0
+    WP09_T2["WP09-T2<br/>Doğrusal olmayan kararlılık Study yanıtı"]:::P1
+    WP09_T3["WP09-T3<br/>Başlangıç burkulma sonrası katsayıları ve kusura dayanıklı"]:::P1
+    WP09_T4["WP09-T4<br/>Katmanlı kabukta geometrik rijitlik ve burkulma yanıtı"]:::P1
+  end
+  subgraph WP10["WP10 Temas ve bağlantı"]
+    WP10_T1["WP10-T1<br/>Eşleşmeyen ağlarda yüzey-yüzey temas (küçük kayma, dual mo"]:::P1
+    WP10_T3["WP10-T3<br/>Ön yüklü cıvatanın FE modeli ve 5020B formülleriyle karşıl"]:::P1
+  end
+  subgraph WP11["WP11 İleri FE"]
+    WP11_T1["WP11-T1<br/>Eleman çarpımlarının iki adımda kurulması (yedi yer)"]:::P0
+    WP11_T2["WP11-T2<br/>Genel ağda fizik operatörü"]:::P1
+    WP11_T3["WP11-T3<br/>Sıkışmaz plastik akış için F-bar ya da karma u–p (HistoryP"]:::P0
+    WP11_T4["WP11-T4<br/>Hedef odaklı hata kestirimi"]:::P1
+  end
+  subgraph WP12["WP12 Dinamik"]
+    WP12_T1["WP12-T1<br/>Uzay aracı zinciri"]:::P1
+    WP12_T2["WP12-T2<br/>Craig–Bampton indirgemesi ve kesme hatası"]:::P1
+    WP12_T3["WP12-T3<br/>Çok eksenli rastgele titreşim"]:::P1
+    WP12_T4["WP12-T4<br/>Genelleştirilmiş-α ile doğrusal olmayan zaman çözümü"]:::P1
+  end
+  subgraph WP13["WP13 Malzeme bilimi"]
+    WP13_T1["WP13-T1<br/>Eklemeli imalat artık gerilmesi"]:::P1
+  end
+  subgraph WP14["WP14 Tanımlama ve veri"]
+    WP14_T1["WP14-T1<br/>Malzeme kartı 2"]:::P0
+    WP14_T2["WP14-T2<br/>İlk ölçülmüş veri setleri"]:::P0
+    WP14_T3["WP14-T3<br/>Uncertis köprüsü"]:::P0
+    WP14_T4["WP14-T4<br/>Tanımlanabilirlik"]:::P1
+  end
+  subgraph WP15["WP15 Türev ve optimizasyon"]
+    WP15_T1["WP15-T1<br/>Genel geçmiş adjointi"]:::P1
+    WP15_T2["WP15-T2<br/>Türev sözleşmesi"]:::P0
+    WP15_T4["WP15-T4<br/>Olay kuralı"]:::P0
+    WP15_T5["WP15-T5<br/>Optimize edicilerin ortak ölçütlerle karşılaştırılması"]:::P1
+    WP15_T6["WP15-T6<br/>Tekrarlanabilirlik protokolü"]:::P0
+  end
+  subgraph WP16["WP16 Bilimsel güvence"]
+    WP16_T1["WP16-T1<br/>YKN bağı"]:::P0
+    WP16_T2["WP16-T2<br/>Bağımsız kod düzeneği"]:::P0
+    WP16_T3["WP16-T3<br/>Eksik mekanik benchmarklar"]:::P0
+    WP16_T4["WP16-T4<br/>Deneyle doğrulama ölçütü"]:::P0
+    WP16_T5["WP16-T5<br/>Tolerans kuralı"]:::P0
+  end
+  subgraph WP17["WP17 HPC"]
+    WP17_T1["WP17-T1<br/>Performans tabanı ve gerileme izleme"]:::P0
+    WP17_T5["WP17-T5<br/>Genel ağda koordinat tabanlı iç içe bölme"]:::P0
+    WP17_T2["WP17-T2<br/>Genel ağda çok ızgara önkoşulu ve matrissiz çarpım"]:::P1
+  end
+  WP01_T2 --> WP01_T1
+  WP01_T2 --> WP02_T1
+  WP01_T2 --> WP02_T3
+  WP16_T2 --> WP02_T3
+  WP03_T1 --> WP03_T2
+  WP03_T1 --> WP03_T3
+  WP09_T1 --> WP03_T3
+  WP01_T2 --> WP03_T3
+  WP14_T2 --> WP03_T5
+  WP03_T1 --> WP03_T8
+  WP11_T1 --> WP04_T1
+  WP01_T2 --> WP04_T4
+  WP11_T3 --> WP04_T4
+  WP03_T10 --> WP04_T6
+  WP01_T2 --> WP05_T1
+  WP16_T2 --> WP05_T1
+  WP09_T1 --> WP06_T1
+  WP11_T1 --> WP06_T1
+  WP06_T1 --> WP06_T2
+  WP06_T1 --> WP06_T3
+  WP07_T1 --> WP07_T2
+  WP06_T3 --> WP07_T2
+  WP07_T1 --> WP07_T3
+  WP12_T3 --> WP08_T2
+  WP08_T1 --> WP08_T2
+  WP03_T10 --> WP08_T4
+  WP08_T1 --> WP08_T5
+  WP15_T4 --> WP08_T5
+  WP01_T2 --> WP09_T1
+  WP15_T4 --> WP09_T2
+  WP09_T2 --> WP09_T3
+  WP03_T1 --> WP09_T4
+  WP11_T2 --> WP10_T1
+  WP10_T1 --> WP10_T3
+  WP11_T1 --> WP11_T2
+  WP09_T1 --> WP11_T3
+  WP11_T2 --> WP11_T4
+  WP12_T1 --> WP12_T2
+  WP12_T1 --> WP12_T3
+  WP09_T1 --> WP12_T4
+  WP14_T2 --> WP13_T1
+  WP09_T1 --> WP13_T1
+  WP14_T1 --> WP14_T2
+  WP14_T1 --> WP14_T3
+  WP14_T2 --> WP14_T4
+  WP14_T3 --> WP14_T4
+  WP15_T2 --> WP14_T4
+  WP15_T2 --> WP15_T1
+  WP09_T1 --> WP15_T1
+  WP11_T1 --> WP15_T1
+  WP01_T2 --> WP15_T2
+  WP15_T6 --> WP15_T5
+  WP09_T1 --> WP16_T3
+  WP14_T2 --> WP16_T4
+  WP14_T3 --> WP16_T4
+  WP11_T1 --> WP17_T1
+  WP11_T2 --> WP17_T2
+  WP17_T1 --> WP17_T2

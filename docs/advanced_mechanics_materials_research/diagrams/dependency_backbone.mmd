@@ -1,0 +1,51 @@
+flowchart LR
+  classDef P0 fill:#dfeee3,stroke:#3b7a57,color:#1b1b1b
+  classDef P1 fill:#fff3d6,stroke:#b7791f,color:#1b1b1b
+  classDef P2 fill:#e8eaf6,stroke:#4a5699,color:#1b1b1b
+  classDef P3 fill:#f3e8f0,stroke:#8a4a78,color:#1b1b1b
+  WP01_T2["WP01-T2<br/>Uygunluk takımı"]:::P0
+  WP11_T1["WP11-T1<br/>İki adımlı çarpım"]:::P0
+  WP14_T1["WP14-T1<br/>Malzeme kartı 2"]:::P0
+  WP03_T1["WP03-T1<br/>Katmanlı kabuk"]:::P1
+  WP15_T4["WP15-T4<br/>Olay kuralı"]:::P0
+  WP09_T1["WP09-T1<br/>Öngörücü, çizgi arama"]:::P0
+  WP15_T2["WP15-T2<br/>Türev sözleşmesi"]:::P0
+  WP14_T2["WP14-T2<br/>İlk ölçülmüş veri"]:::P0
+  WP14_T3["WP14-T3<br/>Uncertis köprüsü"]:::P0
+  WP11_T2["WP11-T2<br/>Genel ağ yanıtları"]:::P1
+  WP15_T1["WP15-T1<br/>Genel geçmiş adjointi"]:::P1
+  WP03_T3["WP03-T3<br/>Katman hasarı"]:::P1
+  WP03_T5["WP03-T5<br/>Açık delik dizisi"]:::P0
+  WP16_T4["WP16-T4<br/>Deney ölçütü"]:::P0
+  WP06_T1["WP06-T1<br/>FE² referansı"]:::P1
+  WP09_T2["WP09-T2<br/>Limit yük"]:::P1
+  WP10_T1["WP10-T1<br/>Mortar temas"]:::P1
+  WP11_T3["WP11-T3<br/>F-bar, u–p"]:::P0
+  WP18_T1["WP18-T1<br/>Uydu paneli"]:::P2
+  WP18_T2["WP18-T2<br/>Metal braket"]:::P2
+  WP04_T7["WP04-T7<br/>Kırılmaya duyarlı tasarım"]:::P3
+  WP06_T2["WP06-T2<br/>İndirgenmiş model"]:::P1
+  WP03_T1 --> WP03_T3
+  WP09_T1 --> WP03_T3
+  WP01_T2 --> WP03_T3
+  WP14_T2 --> WP03_T5
+  WP15_T1 --> WP04_T7
+  WP15_T4 --> WP04_T7
+  WP09_T1 --> WP06_T1
+  WP11_T1 --> WP06_T1
+  WP06_T1 --> WP06_T2
+  WP01_T2 --> WP09_T1
+  WP15_T4 --> WP09_T2
+  WP11_T2 --> WP10_T1
+  WP11_T1 --> WP11_T2
+  WP09_T1 --> WP11_T3
+  WP14_T1 --> WP14_T2
+  WP14_T1 --> WP14_T3
+  WP15_T2 --> WP15_T1
+  WP09_T1 --> WP15_T1
+  WP11_T1 --> WP15_T1
+  WP01_T2 --> WP15_T2
+  WP14_T2 --> WP16_T4
+  WP14_T3 --> WP16_T4
+  WP03_T3 --> WP18_T1
+  WP11_T2 --> WP18_T2

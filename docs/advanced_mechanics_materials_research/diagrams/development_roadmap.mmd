@@ -1,0 +1,22 @@
+flowchart TB
+  classDef tas fill:#e8eaf6,stroke:#4a5699,color:#1b1b1b
+  M0["<b>M0 Onarım ve ölçüm tabanı</b><br/>8 iş: P0 8<br/>Kapı: 20 kat hızlı, aynı sonuç"]:::tas
+  M1["<b>M1 Kanıt altyapısı ve ilk deney karşılaştırması</b><br/>11 iş: P0 10, P2 1<br/>Kapı: ölçülmüş veri, bağımsız kod, YKN zinciri"]:::tas
+  M2["<b>M2 Türevlenebilir doğrusal olmayan çekirdek</b><br/>12 iş: P0 3, P1 7, P2 2<br/>Kapı: Taylor 2. mertebe, genel ağ yanıtları"]:::tas
+  M3["<b>M3 Kompozit hat</b><br/>14 iş: P1 8, P2 6<br/>Kapı: açık delik ≤ %10, MMB ≤ %5"]:::tas
+  M4["<b>M4 Kırılma ve ömür</b><br/>10 iş: P1 6, P2 4<br/>Kapı: dokuz problemin beşi, ömür ×2 bandı"]:::tas
+  M5["<b>M5 Uzay aracı dinamiği, bağlantılar ve kararlılık</b><br/>11 iş: P1 8, P2 3<br/>Kapı: mortar yama testi, demonstratör B"]:::tas
+  M6["<b>M6 Ölçekler arası: kafes, RVE, kristal</b><br/>15 iş: P1 9, P2 6<br/>Kapı: doğrudan kafesle fark eğrisi, ROM ≤ %2"]:::tas
+  M7["<b>M7 Araştırma ufku</b><br/>12 iş: P2 6, P3 6<br/>Kapı: her soru için kayıtlı sonuç"]:::tas
+  M0 --> M1
+  M0 --> M2
+  M1 --> M3
+  M0 --> M6
+  M2 --> M4
+  M3 --> M4
+  M2 --> M5
+  M2 --> M6
+  M3 --> M7
+  M4 --> M7
+  M5 --> M7
+  M6 --> M7

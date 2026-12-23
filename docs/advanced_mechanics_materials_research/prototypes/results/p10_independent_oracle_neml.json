@@ -1,0 +1,42 @@
+{
+ "J2 linear hardening / non-proportional": {
+  "max_rel_difference": 6.3294379716206415e-15,
+  "max_stress_MPa": 916.0416374722513,
+  "steps": 240
+ },
+ "J2 linear hardening / three cycles": {
+  "max_rel_difference": 1.849218147893446e-15,
+  "max_stress_MPa": 983.6532296732946,
+  "steps": 240
+ },
+ "J2 Voce hardening / non-proportional": {
+  "max_rel_difference": 5.541603333162052e-14,
+  "max_stress_MPa": 937.5424712893144,
+  "steps": 240
+ },
+ "J2 Voce hardening / three cycles": {
+  "max_rel_difference": 7.996318425402119e-14,
+  "max_stress_MPa": 997.3504357751125,
+  "steps": 240
+ },
+ "Chaboche, 2 backstresses / non-proportional": {
+  "max_rel_difference": 2.64832719412834e-13,
+  "max_stress_MPa": 981.11467566708,
+  "steps": 240
+ },
+ "Chaboche, 2 backstresses / three cycles": {
+  "max_rel_difference": 1.2426726678859025e-13,
+  "max_stress_MPa": 996.2797885420873,
+  "steps": 240
+ },
+ "Perzyna, m = 5 / non-proportional": {
+  "max_rel_difference": 9.409652756016264e-14,
+  "max_stress_MPa": 1008.8417921357916,
+  "steps": 240
+ },
+ "Perzyna, m = 5 / three cycles": {
+  "max_rel_difference": 5.238898135186298e-14,
+  "max_stress_MPa": 1065.9026414034392,
+  "steps": 240
+ }
+}

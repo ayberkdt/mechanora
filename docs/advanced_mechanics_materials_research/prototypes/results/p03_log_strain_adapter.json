@@ -1,0 +1,419 @@
+{
+ "models": {
+  "LinearElastic": {
+   "kinematics": "finite",
+   "physical": true,
+   "state_fields": [],
+   "zero": 0.0,
+   "C0_min_eig_over_max": 0.30769230769230765,
+   "C0_skew": 0.0,
+   "objective": 3.824813621438106e-14,
+   "isotropy": 8.483728389176562e-14,
+   "tangent": 1.7965505598789568e-08,
+   "tsym": 1.5160510999973034e-16,
+   "balance_N": 1.790137928808441e-05,
+   "balance_8N": 2.797083197167245e-07,
+   "balance_order": 2.000000718083139,
+   "order": null,
+   "step_error": 0.0
+  },
+  "J2Plasticity": {
+   "kinematics": "finite",
+   "physical": true,
+   "state_fields": [
+    "plastic_strain",
+    "alpha"
+   ],
+   "zero": 0.0,
+   "C0_min_eig_over_max": 0.30769230769230765,
+   "C0_skew": 0.0,
+   "objective": 7.751960577705671e-14,
+   "isotropy": 1.8699477011894612e-13,
+   "tangent": 2.35166427675767e-08,
+   "tsym": 1.2325099948271844e-16,
+   "balance_N": -0.0036535796215941235,
+   "balance_8N": -7.315029146147902e-05,
+   "balance_order": 1.7174928669990213,
+   "Dmin_rel": 0.0,
+   "order": 2.0630183384236416,
+   "step_error": 0.00015801775467473328
+  },
+  "PhysicalJ2": {
+   "kinematics": "finite",
+   "physical": true,
+   "state_fields": [
+    "plastic_strain",
+    "alpha"
+   ],
+   "zero": 0.0,
+   "C0_min_eig_over_max": 0.33333333333333326,
+   "C0_skew": 0.0,
+   "objective": 6.780161177223379e-14,
+   "isotropy": 1.6406710773186763e-13,
+   "tangent": 1.8260877981607475e-08,
+   "tsym": 1.5139442657607462e-16,
+   "balance_N": -0.007608512300834915,
+   "balance_8N": -0.0004855103932263609,
+   "balance_order": 1.3843193741740514,
+   "Dmin_rel": 0.0,
+   "order": 1.902499405320386,
+   "step_error": 0.00015591126220496383
+  },
+  "PhysicalJ2_Voce": {
+   "kinematics": "finite",
+   "physical": true,
+   "state_fields": [
+    "plastic_strain",
+    "alpha"
+   ],
+   "zero": 0.0,
+   "C0_min_eig_over_max": 0.33333333333333326,
+   "C0_skew": 0.0,
+   "objective": 6.704793422556681e-14,
+   "isotropy": 1.6235210587291102e-13,
+   "tangent": 1.821892628570326e-08,
+   "tsym": 8.308395391471142e-17,
+   "balance_N": -0.007392269213741821,
+   "balance_8N": -0.0004952351421294789,
+   "balance_order": 1.2872828366083577,
+   "Dmin_rel": 0.0,
+   "order": 2.039897142232882,
+   "step_error": 4.937662196108709e-05
+  },
+  "Perzyna": {
+   "kinematics": "finite",
+   "physical": true,
+   "state_fields": [
+    "plastic_strain",
+    "alpha"
+   ],
+   "zero": 0.0,
+   "C0_min_eig_over_max": 0.33333333333333326,
+   "C0_skew": 0.0,
+   "objective": 6.814269551310549e-14,
+   "isotropy": 1.606522407105058e-13,
+   "tangent": 1.8164822313400977e-08,
+   "tsym": 2.821298716722212e-16,
+   "balance_N": -0.0074248797113011305,
+   "balance_8N": -0.0004553465735919387,
+   "balance_order": 1.3528000795971031,
+   "Dmin_rel": 0.0013813386202325402,
+   "order": 1.2004248582164627,
+   "step_error": 0.00013815177998933295
+  },
+  "DruckerPrager_assoc": {
+   "kinematics": "finite",
+   "physical": true,
+   "state_fields": [
+    "plastic_strain",
+    "kappa"
+   ],
+   "zero": 0.0,
+   "C0_min_eig_over_max": 0.33333333333333326,
+   "C0_skew": 0.0,
+   "objective": 3.9614588657555975e-14,
+   "isotropy": 9.535077698297945e-14,
+   "tangent": 1.7765648791092478e-08,
+   "tsym": 1.7154256199454734e-16,
+   "balance_N": -0.004889724918587722,
+   "balance_8N": -0.00029130680905816434,
+   "balance_order": 1.4155471269861986,
+   "Dmin_rel": 0.0,
+   "order": 1.5282576165884707,
+   "step_error": 0.0035820948470290425
+  },
+  "DruckerPrager_nonassoc": {
+   "kinematics": "finite",
+   "physical": true,
+   "state_fields": [
+    "plastic_strain",
+    "kappa"
+   ],
+   "zero": 0.0,
+   "C0_min_eig_over_max": 0.33333333333333326,
+   "C0_skew": 0.0,
+   "objective": 7.732888527770286e-14,
+   "isotropy": 1.9333556878756937e-13,
+   "tangent": 1.8218394694625126e-08,
+   "tsym": 0.07931487813129656,
+   "balance_N": -0.009964770829039004,
+   "balance_8N": -0.0008318535348861644,
+   "balance_order": 1.2521257422516336,
+   "Dmin_rel": 0.0,
+   "order": 1.1247229998489514,
+   "step_error": 0.002112613408159019
+  },
+  "Chaboche": {
+   "kinematics": "finite",
+   "physical": true,
+   "state_fields": [
+    "plastic_strain",
+    "alpha",
+    "backstress"
+   ],
+   "zero": 0.0,
+   "C0_min_eig_over_max": 0.33333333333333326,
+   "C0_skew": 0.0,
+   "objective": 6.880910304794742e-14,
+   "isotropy": 1.660051434952583e-13,
+   "tangent": 1.830317002005361e-08,
+   "tsym": 0.0038589973127017433,
+   "balance_N": -0.014660722991834975,
+   "balance_8N": -0.0015317988862719022,
+   "balance_order": 1.0893021976591801,
+   "Dmin_rel": 0.0,
+   "order": 1.068178126758428,
+   "step_error": 0.0003336330396547771
+  },
+  "Hill48": {
+   "kinematics": "finite",
+   "physical": true,
+   "state_fields": [
+    "plastic_strain",
+    "alpha"
+   ],
+   "zero": 0.0,
+   "C0_min_eig_over_max": 0.33333333333333326,
+   "C0_skew": 0.0,
+   "objective": 6.900241134303927e-14,
+   "isotropy": 0.01772619091430874,
+   "tangent": 1.8252503885143456e-08,
+   "tsym": 1.2956597001698493e-16,
+   "balance_N": -0.007770676107695572,
+   "balance_8N": -0.0004901525111222878,
+   "balance_order": 1.4109329707501672,
+   "Dmin_rel": 0.0,
+   "order": 1.908025992467025,
+   "step_error": 0.0001565070888937049
+  },
+  "IsotropicDamage": {
+   "kinematics": "finite",
+   "physical": true,
+   "state_fields": [
+    "kappa",
+    "damage"
+   ],
+   "zero": 0.0,
+   "C0_min_eig_over_max": 0.3999999999999999,
+   "C0_skew": 0.0,
+   "objective": 8.229493147731163e-13,
+   "isotropy": 4.108680028419215e-12,
+   "tangent": 1.591318878286574e-07,
+   "tsym": 1.8649441805475365e-16,
+   "balance_N": -0.20230083646741726,
+   "balance_8N": -0.01922597990393719,
+   "balance_order": 1.0982814030708823,
+   "Dmin_rel": 0.0,
+   "order": null,
+   "step_error": 0.005501932374647128
+  },
+  "GTN": {
+   "kinematics": "finite",
+   "physical": true,
+   "state_fields": [
+    "plastic_strain",
+    "alpha",
+    "porosity"
+   ],
+   "zero": 0.0,
+   "C0_min_eig_over_max": 0.33333333333333326,
+   "C0_skew": 0.0,
+   "objective": 1.6201861932081484e-13,
+   "isotropy": 4.022454295312387e-13,
+   "tangent": 1.885472276046871e-08,
+   "tsym": 0.000108031801923602,
+   "balance_N": -0.005873483993559424,
+   "balance_8N": -0.0001532663197942938,
+   "balance_order": 2.019585928035453,
+   "Dmin_rel": 0.007600988949961408,
+   "order": 0.859618884024788,
+   "step_error": 0.00016160445878669454
+  },
+  "GTN_nucl_coal": {
+   "kinematics": "finite",
+   "physical": true,
+   "state_fields": [
+    "plastic_strain",
+    "alpha",
+    "porosity"
+   ],
+   "zero": 0.0,
+   "C0_min_eig_over_max": 0.33333333333333326,
+   "C0_skew": 0.0,
+   "objective": 2.0090779224013698e-13,
+   "isotropy": 3.792808939221827e-13,
+   "tangent": 1.890393514146334e-08,
+   "tsym": 0.0008535450911113153,
+   "balance_N": -0.0028513958230259747,
+   "balance_8N": 0.0002983715294362122,
+   "balance_order": -0.5818269723957692,
+   "Dmin_rel": 0.012189111301042967,
+   "order": 0.9263682469032671,
+   "step_error": 0.00027255952201020407
+  },
+  "NortonCreep": {
+   "kinematics": "finite",
+   "physical": true,
+   "state_fields": [
+    "creep_strain",
+    "p_cr"
+   ],
+   "zero": 0.0,
+   "C0_min_eig_over_max": 0.33333333333333326,
+   "C0_skew": 0.0,
+   "objective": 6.837192433795601e-14,
+   "isotropy": 1.6143744151964663e-13,
+   "tangent": 1.8254904470705876e-08,
+   "tsym": 2.0460368558077216e-16,
+   "balance_N": -0.007999124799800762,
+   "balance_8N": -0.0002970234558348384,
+   "balance_order": 1.5993740746576786,
+   "Dmin_rel": 0.06336324609210034,
+   "order": 2.1013649997544395,
+   "step_error": 3.5689272108657956e-06
+  },
+  "NortonBaileyCreep": {
+   "kinematics": "finite",
+   "physical": true,
+   "state_fields": [
+    "creep_strain",
+    "p_cr",
+    "t_load"
+   ],
+   "zero": 0.1,
+   "C0_min_eig_over_max": 0.33333333333333326,
+   "C0_skew": 0.0,
+   "objective": 6.811706405766508e-14,
+   "isotropy": 1.6041004812411196e-13,
+   "tangent": 1.817242924704235e-08,
+   "tsym": 1.377299951605994e-16,
+   "balance_N": -0.009415962399949927,
+   "balance_8N": -0.0006681298857505336,
+   "balance_order": 1.2728528715380327,
+   "Dmin_rel": 0.04332926400096308,
+   "order": 1.1295250965010815,
+   "step_error": 0.00013632556966377602
+  },
+  "CreepPlasticJ2": {
+   "kinematics": "finite",
+   "physical": true,
+   "state_fields": [
+    "creep_strain",
+    "p_cr",
+    "plastic_strain",
+    "alpha"
+   ],
+   "zero": 0.0,
+   "C0_min_eig_over_max": 0.33333333333333326,
+   "C0_skew": 0.0,
+   "objective": 6.809729883130941e-14,
+   "isotropy": 1.6430386509365748e-13,
+   "tangent": 1.8287127239049557e-08,
+   "tsym": 1.6431063436442038e-16,
+   "balance_N": -0.007910725777614615,
+   "balance_8N": -0.00042150988783449,
+   "balance_order": 1.45186294648936,
+   "Dmin_rel": 0.05458166476808919,
+   "order": 1.1191615042538436,
+   "step_error": 0.00015682190214387582
+  },
+  "GeneralizedMaxwell": {
+   "kinematics": "finite",
+   "physical": true,
+   "state_fields": [
+    "strain_prev",
+    "s",
+    "p"
+   ],
+   "zero": 0.0,
+   "C0_min_eig_over_max": 0.3279975778056932,
+   "C0_skew": 0.0,
+   "objective": 9.782954393369982e-14,
+   "isotropy": 1.8547052233432429e-13,
+   "tangent": 4.828471977854994e-08,
+   "tsym": 2.017136138373343e-16,
+   "balance_N": -0.0004083465251360949,
+   "balance_8N": -6.382565696197819e-06,
+   "balance_order": 1.9999073368527083,
+   "Dmin_rel": 0.005696933215519193,
+   "order": 1.9794942829685989,
+   "step_error": 1.974720255347243e-05
+  },
+  "AnisotropicMaxwell": {
+   "kinematics": "finite",
+   "physical": true,
+   "state_fields": [
+    "strain_prev",
+    "s"
+   ],
+   "zero": 0.0,
+   "C0_min_eig_over_max": 0.048787755504639284,
+   "C0_skew": 0.0,
+   "objective": 4.8953306718712743e-14,
+   "isotropy": 0.8254732787112261,
+   "tangent": 3.760655709984031e-08,
+   "tsym": 1.5902554842828298e-16,
+   "balance_N": -0.00013012909550162995,
+   "balance_8N": -2.0334046372693998e-06,
+   "balance_order": 1.999981413660437,
+   "Dmin_rel": 0.002598118448850303,
+   "order": 2.0006120246562458,
+   "step_error": 1.4133272572066561e-05
+  }
+ },
+ "simple_shear": [
+  {
+   "gamma": 0.05,
+   "additive_over_multiplicative": 0.9999997963794287
+  },
+  {
+   "gamma": 0.1,
+   "additive_over_multiplicative": 0.9999959980966421
+  },
+  {
+   "gamma": 0.25,
+   "additive_over_multiplicative": 0.9998321411280309
+  },
+  {
+   "gamma": 0.5,
+   "additive_over_multiplicative": 0.9974452222094995
+  },
+  {
+   "gamma": 1.0,
+   "additive_over_multiplicative": 0.9695270285912692
+  },
+  {
+   "gamma": 2.0,
+   "additive_over_multiplicative": 0.7997257700318524
+  },
+  {
+   "gamma": 4.0,
+   "additive_over_multiplicative": 0.44070619678391526
+  }
+ ],
+ "fe_bar": {
+  "iterations": [
+   4,
+   5,
+   5,
+   5,
+   5,
+   5,
+   5,
+   5,
+   5,
+   5,
+   5,
+   5,
+   5,
+   5,
+   5,
+   5,
+   5,
+   5,
+   5,
+   5
+  ],
+  "stress_spread": 2.1808115255598327e-13
+ }
+}

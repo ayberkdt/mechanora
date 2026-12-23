@@ -1,0 +1,670 @@
+{
+ "directionality": [
+  {
+   "lattice": "gyroid_sheet",
+   "density": 0.1,
+   "zener": 1.068532305722096,
+   "E100_over_E": 0.9655573281305291,
+   "E111_over_E": 1.023549762673489,
+   "Gmin_over_G": 0.961010995932674,
+   "Gmax_over_G": 1.026871295308228
+  },
+  {
+   "lattice": "gyroid_sheet",
+   "density": 0.15,
+   "zener": 1.097104504826195,
+   "E100_over_E": 0.9523281813718518,
+   "E111_over_E": 1.0329160453761796,
+   "Gmin_over_G": 0.945918531125749,
+   "Gmax_over_G": 1.0377714816966366
+  },
+  {
+   "lattice": "gyroid_sheet",
+   "density": 0.2,
+   "zener": 1.1120149172559952,
+   "E100_over_E": 0.9458126724576392,
+   "E111_over_E": 1.0375905532070275,
+   "Gmin_over_G": 0.9382906508747072,
+   "Gmax_over_G": 1.0433932004945115
+  },
+  {
+   "lattice": "gyroid_sheet",
+   "density": 0.3,
+   "zener": 1.1351722657747982,
+   "E100_over_E": 0.9362312011334769,
+   "E111_over_E": 1.0445320260255442,
+   "Gmin_over_G": 0.9267640947561042,
+   "Gmax_over_G": 1.0520368972830167
+  },
+  {
+   "lattice": "gyroid_sheet",
+   "density": 0.5,
+   "zener": 1.1358425605824507,
+   "E100_over_E": 0.9369312187665935,
+   "E111_over_E": 1.043973902281284,
+   "Gmin_over_G": 0.9264360883796668,
+   "Gmax_over_G": 1.0522855388411503
+  },
+  {
+   "lattice": "diamond_sheet",
+   "density": 0.1,
+   "zener": 0.6824919158107814,
+   "E100_over_E": 1.2188910922547325,
+   "E111_over_E": 0.8728429737380446,
+   "Gmin_over_G": 0.8577921530436542,
+   "Gmax_over_G": 1.2568532068612432
+  },
+  {
+   "lattice": "diamond_sheet",
+   "density": 0.15,
+   "zener": 0.7151935911848409,
+   "E100_over_E": 1.1891072826129905,
+   "E111_over_E": 0.8882122015668967,
+   "Gmin_over_G": 0.8741798751605996,
+   "Gmax_over_G": 1.2222982503413806
+  },
+  {
+   "lattice": "diamond_sheet",
+   "density": 0.2,
+   "zener": 0.7473764968742961,
+   "E100_over_E": 1.16174474107465,
+   "E111_over_E": 0.9027966653537128,
+   "Gmin_over_G": 0.8898326394765821,
+   "Gmax_over_G": 1.1906082719995492
+  },
+  {
+   "lattice": "diamond_sheet",
+   "density": 0.3,
+   "zener": 0.8506838238374835,
+   "E100_over_E": 1.0863177934408514,
+   "E111_over_E": 0.94564560132023,
+   "Gmin_over_G": 0.9373255988440053,
+   "Gmax_over_G": 1.1018495621742
+  },
+  {
+   "lattice": "diamond_sheet",
+   "density": 0.5,
+   "zener": 0.9899009078286094,
+   "E100_over_E": 1.005158336132676,
+   "E111_over_E": 0.9965731243725141,
+   "Gmin_over_G": 0.99594804936589,
+   "Gmax_over_G": 1.0061088352273009
+  },
+  {
+   "lattice": "primitive_sheet",
+   "density": 0.1,
+   "zener": 3.0728355343121105,
+   "E100_over_E": 0.5397161289257263,
+   "E111_over_E": 1.4718603200757496,
+   "Gmin_over_G": 0.5097306026213569,
+   "Gmax_over_G": 1.5663183086612316
+  },
+  {
+   "lattice": "primitive_sheet",
+   "density": 0.15,
+   "zener": 2.8246949372031036,
+   "E100_over_E": 0.5677110005999748,
+   "E111_over_E": 1.4282434499696148,
+   "Gmin_over_G": 0.5365233181951009,
+   "Gmax_over_G": 1.5155147005971115
+  },
+  {
+   "lattice": "primitive_sheet",
+   "density": 0.2,
+   "zener": 2.4962334219484634,
+   "E100_over_E": 0.6103558151102123,
+   "E111_over_E": 1.367363448690353,
+   "Gmin_over_G": 0.5781422183082672,
+   "Gmax_over_G": 1.4431779279805212
+  },
+  {
+   "lattice": "primitive_sheet",
+   "density": 0.3,
+   "zener": 1.9912245942198805,
+   "E100_over_E": 0.6943964589436123,
+   "E111_over_E": 1.2630904103224063,
+   "Gmin_over_G": 0.6621172405468475,
+   "Gmax_over_G": 1.3184241336338833
+  },
+  {
+   "lattice": "primitive_sheet",
+   "density": 0.5,
+   "zener": 1.3917398582959088,
+   "E100_over_E": 0.8433370197428276,
+   "E111_over_E": 1.1175031251451246,
+   "Gmin_over_G": 0.8202615202056288,
+   "Gmax_over_G": 1.1415906518965686
+  },
+  {
+   "lattice": "iwp_sheet",
+   "density": 0.1,
+   "zener": 0.9316500137515356,
+   "E100_over_E": 1.0358315035717098,
+   "E111_over_E": 0.9766621085817606,
+   "Gmin_over_G": 0.9720750738503391,
+   "Gmax_over_G": 1.0433908221994452
+  },
+  {
+   "lattice": "iwp_sheet",
+   "density": 0.15,
+   "zener": 0.8777839670457205,
+   "E100_over_E": 1.0670760953414469,
+   "E111_over_E": 0.9571661004266062,
+   "Gmin_over_G": 0.9491753964111331,
+   "Gmax_over_G": 1.0813314346646001
+  },
+  {
+   "lattice": "iwp_sheet",
+   "density": 0.2,
+   "zener": 0.823525391330098,
+   "E100_over_E": 1.1016345874528306,
+   "E111_over_E": 0.9364573800839838,
+   "Gmin_over_G": 0.9252115059641218,
+   "Gmax_over_G": 1.1234765991486768
+  },
+  {
+   "lattice": "iwp_sheet",
+   "density": 0.3,
+   "zener": 0.7630281985000542,
+   "E100_over_E": 1.1442016647820685,
+   "E111_over_E": 0.9120622068832415,
+   "Gmin_over_G": 0.8972868988202533,
+   "Gmax_over_G": 1.175955096527392
+  },
+  {
+   "lattice": "iwp_sheet",
+   "density": 0.5,
+   "zener": 0.7626960072162066,
+   "E100_over_E": 1.1442106273218955,
+   "E111_over_E": 0.9120396906882738,
+   "Gmin_over_G": 0.8971297211360528,
+   "Gmax_over_G": 1.1762612005935642
+  },
+  {
+   "lattice": "gyroid_network",
+   "density": 0.1,
+   "zener": 2.286154926845853,
+   "E100_over_E": 0.6280896531573391,
+   "E111_over_E": 1.3531670107092901,
+   "Gmin_over_G": 0.6095252579600925,
+   "Gmax_over_G": 1.3934691715224548
+  },
+  {
+   "lattice": "gyroid_network",
+   "density": 0.15,
+   "zener": 2.094020106808899,
+   "E100_over_E": 0.6665293095328593,
+   "E111_over_E": 1.2999995545092349,
+   "Gmin_over_G": 0.6424645504888383,
+   "Gmax_over_G": 1.3453336866355683
+  },
+  {
+   "lattice": "gyroid_network",
+   "density": 0.2,
+   "zener": 1.9277030694844275,
+   "E100_over_E": 0.7025026583934574,
+   "E111_over_E": 1.255897025368835,
+   "Gmin_over_G": 0.6750838925926174,
+   "Gmax_over_G": 1.3013612919102842
+  },
+  {
+   "lattice": "gyroid_network",
+   "density": 0.3,
+   "zener": 1.6398298534485056,
+   "E100_over_E": 0.7726026865099355,
+   "E111_over_E": 1.181466923323853,
+   "Gmin_over_G": 0.7436144859888166,
+   "Gmax_over_G": 1.2194012335812272
+  },
+  {
+   "lattice": "gyroid_network",
+   "density": 0.5,
+   "zener": 1.2813126916164774,
+   "E100_over_E": 0.8821174212983057,
+   "E111_over_E": 1.0855285123540817,
+   "Gmin_over_G": 0.8618819521269796,
+   "Gmax_over_G": 1.1043402839354841
+  },
+  {
+   "lattice": "diamond_network",
+   "density": 0.1,
+   "zener": 2.296425041778244,
+   "E100_over_E": 0.640615455610261,
+   "E111_over_E": 1.3274816080215157,
+   "Gmin_over_G": 0.6078872804905769,
+   "Gmax_over_G": 1.3959675734970365
+  },
+  {
+   "lattice": "diamond_network",
+   "density": 0.15,
+   "zener": 2.3287537452028926,
+   "E100_over_E": 0.6380104665612311,
+   "E111_over_E": 1.3292218884915181,
+   "Gmin_over_G": 0.6028052248167721,
+   "Gmax_over_G": 1.40378492491993
+  },
+  {
+   "lattice": "diamond_network",
+   "density": 0.2,
+   "zener": 2.2445118785793974,
+   "E100_over_E": 0.653930423627183,
+   "E111_over_E": 1.3080536047570264,
+   "Gmin_over_G": 0.6162869575021108,
+   "Gmax_over_G": 1.3832633967270438
+  },
+  {
+   "lattice": "diamond_network",
+   "density": 0.3,
+   "zener": 2.0629880044225137,
+   "E100_over_E": 0.6875640118211209,
+   "E111_over_E": 1.2677630374304174,
+   "Gmin_over_G": 0.6482340457238425,
+   "Gmax_over_G": 1.3372990603865622
+  },
+  {
+   "lattice": "diamond_network",
+   "density": 0.5,
+   "zener": 1.6840462627171118,
+   "E100_over_E": 0.766452339313346,
+   "E111_over_E": 1.186126114299013,
+   "Gmin_over_G": 0.7318819733254892,
+   "Gmax_over_G": 1.232523101928815
+  },
+  {
+   "lattice": "primitive_network",
+   "density": 0.3,
+   "zener": 0.3624926536550981,
+   "E100_over_E": 1.5893178611646013,
+   "E111_over_E": 0.6979311436562686,
+   "Gmin_over_G": 0.6566510285199464,
+   "Gmax_over_G": 1.8114878243704546
+  },
+  {
+   "lattice": "primitive_network",
+   "density": 0.5,
+   "zener": 0.5812070016157969,
+   "E100_over_E": 1.298668415536961,
+   "E111_over_E": 0.8309037876116081,
+   "Gmin_over_G": 0.8033906384669479,
+   "Gmax_over_G": 1.382279697652411
+  },
+  {
+   "lattice": "iwp_network",
+   "density": 0.15,
+   "zener": 0.06155128221499338,
+   "E100_over_E": 2.921449649324002,
+   "E111_over_E": 0.24945558351848715,
+   "Gmin_over_G": 0.22989514708451028,
+   "Gmax_over_G": 3.7350180014366905
+  },
+  {
+   "lattice": "iwp_network",
+   "density": 0.2,
+   "zener": 0.10969200673406246,
+   "E100_over_E": 2.539052698798124,
+   "E111_over_E": 0.37191798216879324,
+   "Gmin_over_G": 0.34484744718079235,
+   "Gmax_over_G": 3.1437791818034766
+  },
+  {
+   "lattice": "iwp_network",
+   "density": 0.3,
+   "zener": 0.21386520687470262,
+   "E100_over_E": 2.0223946362289618,
+   "E111_over_E": 0.5432156363877014,
+   "Gmin_over_G": 0.5090317373484637,
+   "Gmax_over_G": 2.380152175228253
+  },
+  {
+   "lattice": "iwp_network",
+   "density": 0.5,
+   "zener": 0.4792965472500908,
+   "E100_over_E": 1.42621194674686,
+   "E111_over_E": 0.7722797861576838,
+   "Gmin_over_G": 0.741391131667507,
+   "Gmax_over_G": 1.5468317807026861
+  },
+  {
+   "lattice": "simple_cubic",
+   "density": 0.1,
+   "zener": 0.05468336064381247,
+   "E100_over_E": 3.0017626594458133,
+   "E111_over_E": 0.22771861090845885,
+   "Gmin_over_G": 0.210020412764363,
+   "Gmax_over_G": 3.8406639659979867
+  },
+  {
+   "lattice": "simple_cubic",
+   "density": 0.15,
+   "zener": 0.09153041230630984,
+   "E100_over_E": 2.6734797165518547,
+   "E111_over_E": 0.3302053681099523,
+   "Gmin_over_G": 0.3057661094035341,
+   "Gmax_over_G": 3.3405957834023154
+  },
+  {
+   "lattice": "simple_cubic",
+   "density": 0.2,
+   "zener": 0.13219669098225678,
+   "E100_over_E": 2.4001647955434566,
+   "E111_over_E": 0.4171320458415701,
+   "Gmin_over_G": 0.3877868478918579,
+   "Gmax_over_G": 2.9334081285280127
+  },
+  {
+   "lattice": "simple_cubic",
+   "density": 0.3,
+   "zener": 0.22938381989125098,
+   "E100_over_E": 1.9644195310160888,
+   "E111_over_E": 0.5627779323120601,
+   "Gmin_over_G": 0.5277875183649232,
+   "Gmax_over_G": 2.3008925329395202
+  },
+  {
+   "lattice": "simple_cubic",
+   "density": 0.5,
+   "zener": 0.46526589140690655,
+   "E100_over_E": 1.4443113457397725,
+   "E111_over_E": 0.7640437287959017,
+   "Gmin_over_G": 0.7321137414672114,
+   "Gmax_over_G": 1.5735383895290282
+  },
+  {
+   "lattice": "bcc",
+   "density": 0.1,
+   "zener": 19.624854007067228,
+   "E100_over_E": 0.15079827227851594,
+   "E111_over_E": 2.3166104595285084,
+   "Gmin_over_G": 0.13795580578401234,
+   "Gmax_over_G": 2.707362547938563
+  },
+  {
+   "lattice": "bcc",
+   "density": 0.15,
+   "zener": 11.85861693191669,
+   "E100_over_E": 0.2243653303795588,
+   "E111_over_E": 2.1142777333187217,
+   "Gmin_over_G": 0.2054558286667396,
+   "Gmax_over_G": 2.4364219685883723
+  },
+  {
+   "lattice": "bcc",
+   "density": 0.2,
+   "zener": 8.107328713693931,
+   "E100_over_E": 0.29574893332739105,
+   "E111_over_E": 1.9348903652791667,
+   "Gmin_over_G": 0.27122063445222055,
+   "Gmax_over_G": 2.198874837440773
+  },
+  {
+   "lattice": "bcc",
+   "density": 0.3,
+   "zener": 4.507686056196926,
+   "E100_over_E": 0.43538252500949526,
+   "E111_over_E": 1.6379663468434784,
+   "Gmin_over_G": 0.40157326443833363,
+   "Gmax_over_G": 1.8101662046501572
+  },
+  {
+   "lattice": "bcc",
+   "density": 0.5,
+   "zener": 2.0285394981129965,
+   "E100_over_E": 0.6918613146053242,
+   "E111_over_E": 1.263904969689173,
+   "Gmin_over_G": 0.6548014364687705,
+   "Gmax_over_G": 1.328290577298029
+  },
+  {
+   "lattice": "octet",
+   "density": 0.1,
+   "zener": 1.8500009972303477,
+   "E100_over_E": 0.7263092256709262,
+   "E111_over_E": 1.227172612246564,
+   "Gmin_over_G": 0.6918983674052093,
+   "Gmax_over_G": 1.280012669681687
+  },
+  {
+   "lattice": "octet",
+   "density": 0.15,
+   "zener": 1.8175225093109815,
+   "E100_over_E": 0.7333215843318425,
+   "E111_over_E": 1.2198871716360435,
+   "Gmin_over_G": 0.6992635549197591,
+   "Gmax_over_G": 1.2709272510074778
+  },
+  {
+   "lattice": "octet",
+   "density": 0.2,
+   "zener": 1.7466731181548745,
+   "E100_over_E": 0.7491388074737334,
+   "E111_over_E": 1.2038441186770117,
+   "Gmin_over_G": 0.7160822200187321,
+   "Gmax_over_G": 1.2507615640953837
+  },
+  {
+   "lattice": "octet",
+   "density": 0.3,
+   "zener": 1.6129835102147296,
+   "E100_over_E": 0.781916496619146,
+   "E111_over_E": 1.1719887523085506,
+   "Gmin_over_G": 0.7509881232752329,
+   "Gmax_over_G": 1.2113314592100575
+  },
+  {
+   "lattice": "octet",
+   "density": 0.5,
+   "zener": 1.4055201819737133,
+   "E100_over_E": 0.841035449691721,
+   "E111_over_E": 1.11915106447996,
+   "Gmin_over_G": 0.8154393920943557,
+   "Gmax_over_G": 1.146116522764993
+  }
+ ],
+ "exponent": {
+  "gyroid_sheet": {
+   "between": [
+    0.1,
+    0.15
+   ],
+   "exponent": 1.1251653774615689,
+   "largest_fit_error": 0.011593373882588187
+  },
+  "diamond_sheet": {
+   "between": [
+    0.1,
+    0.15
+   ],
+   "exponent": 1.1260886743363525,
+   "largest_fit_error": 0.010446854426955254
+  },
+  "primitive_sheet": {
+   "between": [
+    0.1,
+    0.15
+   ],
+   "exponent": 1.1650104203758036,
+   "largest_fit_error": 0.022922917057292547
+  },
+  "iwp_sheet": {
+   "between": [
+    0.1,
+    0.15
+   ],
+   "exponent": 1.212241104047875,
+   "largest_fit_error": 0.005600406629050592
+  },
+  "gyroid_network": {
+   "between": [
+    0.1,
+    0.15
+   ],
+   "exponent": 1.9748516511303809,
+   "largest_fit_error": 0.015523608770573905
+  },
+  "diamond_network": {
+   "between": [
+    0.1,
+    0.15
+   ],
+   "exponent": 2.4719376376947375,
+   "largest_fit_error": 0.021108115459963606
+  },
+  "primitive_network": {
+   "between": [
+    0.3,
+    0.4
+   ],
+   "exponent": 2.3095047691268995,
+   "largest_fit_error": 0.026921581179362497
+  },
+  "iwp_network": {
+   "between": [
+    0.15,
+    0.2
+   ],
+   "exponent": 2.1331510495729145,
+   "largest_fit_error": 0.014307498069037416
+  },
+  "simple_cubic": {
+   "between": [
+    0.1,
+    0.15
+   ],
+   "exponent": 1.4253254472949275,
+   "largest_fit_error": 0.016407192066674403
+  },
+  "bcc": {
+   "between": [
+    0.1,
+    0.15
+   ],
+   "exponent": 1.3870642681715926,
+   "largest_fit_error": 0.002551667231525223
+  },
+  "octet": {
+   "between": [
+    0.1,
+    0.15
+   ],
+   "exponent": 1.2435906307620066,
+   "largest_fit_error": 0.03933950687042398
+  }
+ },
+ "worst": {
+  "0.2": {
+   "largest": [
+    1.5390526987981241,
+    "iwp_network"
+   ],
+   "smallest": [
+    0.054187327542360775,
+    "gyroid_sheet"
+   ],
+   "above_20_percent": [
+    "bcc",
+    "diamond_network",
+    "gyroid_network",
+    "iwp_network",
+    "octet",
+    "primitive_sheet",
+    "simple_cubic"
+   ],
+   "count": 10
+  },
+  "0.3": {
+   "largest": [
+    1.0223946362289618,
+    "iwp_network"
+   ],
+   "smallest": [
+    0.06376879886652309,
+    "gyroid_sheet"
+   ],
+   "above_20_percent": [
+    "bcc",
+    "diamond_network",
+    "gyroid_network",
+    "iwp_network",
+    "octet",
+    "primitive_network",
+    "primitive_sheet",
+    "simple_cubic"
+   ],
+   "count": 11
+  },
+  "0.5": {
+   "largest": [
+    0.4443113457397725,
+    "simple_cubic"
+   ],
+   "smallest": [
+    0.005158336132675911,
+    "diamond_sheet"
+   ],
+   "above_20_percent": [
+    "bcc",
+    "diamond_network",
+    "iwp_network",
+    "primitive_network",
+    "simple_cubic"
+   ],
+   "count": 11
+  }
+ },
+ "euler_estimate": [
+  {
+   "material": "Ti-6Al-4V (880 MPa / 113.8 GPa)",
+   "yield_strain": 0.00773286467486819,
+   "lattice": "simple_cubic",
+   "density_below_which_euler_governs": {
+    "k=1": 0.029537367294383388,
+    "k=4": 0.007384341823595847
+   }
+  },
+  {
+   "material": "Ti-6Al-4V (880 MPa / 113.8 GPa)",
+   "yield_strain": 0.00773286467486819,
+   "lattice": "octet",
+   "density_below_which_euler_governs": {
+    "k=1": 0.08354429084902497,
+    "k=4": 0.020886072712256242
+   }
+  },
+  {
+   "material": "Al 7075-T6 (503 MPa / 71.7 GPa)",
+   "yield_strain": 0.00701534170153417,
+   "lattice": "simple_cubic",
+   "density_below_which_euler_governs": {
+    "k=1": 0.026796631422668905,
+    "k=4": 0.006699157855667226
+   }
+  },
+  {
+   "material": "Al 7075-T6 (503 MPa / 71.7 GPa)",
+   "yield_strain": 0.00701534170153417,
+   "lattice": "octet",
+   "density_below_which_euler_governs": {
+    "k=1": 0.07579231916770282,
+    "k=4": 0.018948079791925705
+   }
+  },
+  {
+   "material": "polymer (50 MPa / 2 GPa)",
+   "yield_strain": 0.025,
+   "lattice": "simple_cubic",
+   "density_below_which_euler_governs": {
+    "k=1": 0.09549296585513721,
+    "k=4": 0.023873241463784303
+   }
+  },
+  {
+   "material": "polymer (50 MPa / 2 GPa)",
+   "yield_strain": 0.025,
+   "lattice": "octet",
+   "density_below_which_euler_governs": {
+    "k=1": 0.2700948948471319,
+    "k=4": 0.06752372371178297
+   }
+  }
+ ]
+}
