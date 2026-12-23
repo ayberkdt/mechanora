@@ -51,6 +51,7 @@ import numpy as np
 import torch
 
 from toporlogy.core.domain import require_grid
+from toporlogy.design.chain import nonnegative
 from toporlogy.fem.elements import D_iso, D_plane_stress, b_centroid_h8, b_centroid_q4
 from toporlogy.optimization.local import LocalField
 from toporlogy.optimization.responses import EvalContext
@@ -177,6 +178,9 @@ class VonMises(LocalField):
             raise ValueError("VonMises needs U")
         U = ctx.U if self.cases is None else ctx.U[:, self.cases]
         s = centroid_stress(self.domain, U, self.nu, self._modulus(ctx), self.elements)
+        offset = getattr(ctx.physics, "solid_stress_offset", None)
+        if offset is not None:                       # thermal strain: σ = E0 (D B u − β ΔT)
+            s = s - offset(ctx.U, self._modulus(ctx), self.elements)
         V = torch.as_tensor(self._V, dtype=s.dtype, device=s.device)
         vm2 = torch.einsum("evc,vw,ewc->ec", s, V, s)
         return torch.sqrt(vm2 + (self.eps * self.sigma_lim) ** 2) / self.sigma_lim
@@ -193,7 +197,7 @@ class VonMises(LocalField):
         if self.form == "polynomial":
             lam = r - 1.0
             return _relaxation(x, self.penal) * lam * (lam * lam + 1.0)
-        v = r if self.q == 0 else _relaxation(x.clamp_min(0.0), self.q) * r
+        v = r if self.q == 0 else _relaxation(nonnegative(x), self.q) * r
         return v if self.form == "ratio" else v - 1.0
 
     def weights(self, ctx: EvalContext) -> torch.Tensor:
@@ -277,6 +281,12 @@ class FailureIndex(VonMises):
             sig = E0 * eps_ @ torch.as_tensor(self.D, dtype=U2.dtype).T
         else:                                                                            # own D per element
             sig = E0 * torch.einsum("ecw,evw->ecv", eps_, torch.as_tensor(self.D[self._rows], dtype=U2.dtype))
+        offset = getattr(ctx.physics, "solid_stress_offset", None)
+        if offset is not None:                                                           # thermal strain
+            if self.szz_row is not None:
+                raise ValueError("a failure index in plane strain with a temperature field is not supported (its "
+                                 "out-of-plane stress needs the thermal strain)")
+            sig = sig - offset(U2, E0, self.elements).permute(0, 2, 1)
         n, nc = sig.shape[0], sig.shape[1]
         flat = sig.reshape(n * nc, -1)
         if self.domain.dim == 2:

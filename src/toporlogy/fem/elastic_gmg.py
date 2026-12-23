@@ -72,7 +72,7 @@ class ElasticityGMG:
     **gmg : keyword arguments of :class:`GMGSolver` (coarse, n_geometric, smoother_degree, pin_rel, …).
     """
 
-    def __init__(self, domain: Domain, fixed: Sequence[int], nu: float = 0.3, element: str | None = None,
+    def __init__(self, domain: Domain, fixed: Sequence[int] | np.ndarray, nu: float = 0.3, element: str | None = None,
                  tol: float = 1e-8, maxit: int = 300, direct_below: int = 4000,
                  fallback_max_elements: int = 120_000, warm_start: bool = True, device: Any = None,
                  allow_inexact: bool = False, elasticity: np.ndarray | None = None, **gmg: Any) -> None:

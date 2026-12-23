@@ -1,0 +1,126 @@
+python -m pytest tests/toporlogy/test_flow.py -m 'not slow' -q -s -p no:randomly -p no:cacheprovider @ a599ed8
+
+NF1 rho 0: velocity [4.353e-02, 1.112e-02, 2.800e-03] rates [1.97, 1.99], pressure drop [3.076e-02, 7.781e-03, 1.951e-03]
+F
+NF1 rho 100: velocity [2.937e-02, 8.961e-03, 2.564e-03] rates [1.71, 1.81], pressure drop [2.586e-02, 8.683e-03, 2.533e-03]
+F
+NF2 [6.021e-02, 1.576e-02, 4.013e-03] rates [1.93, 1.97]
+.
+NF3 velocity [1.596e-02, 4.518e-03, 1.202e-03] rates [1.82, 1.91]; pressure [3.024e-02, 8.703e-03, 2.430e-03] rates [1.80, 1.84]; Newton [1, 4]
+.
+NF4 (7, 5): tangent 2.72e-13, resistance derivative 2.01e-12
+.
+NF4 (4, 3, 3): tangent 4.13e-13, resistance derivative 4.09e-12
+.
+NF5 (7, 5): relative difference to scikit-fem 8.15e-16
+.
+NF5 (4, 3, 3): relative difference to scikit-fem 1.02e-15
+.
+NF7 rho 0: flow_dissipation 5.9e-12, fluid_volume 2.9e-12, pressure_drop 3.6e-12; Newton [1]
+.
+NF7 rho 5: flow_dissipation 1.9e-11, fluid_volume 2.9e-12, pressure_drop 3.5e-11; Newton [2]
+.
+NF7 3-D: 8.5e-12
+.
+NF8 gradient without dt/d alpha is off by 1.10e-01
+.F
+NF11 [3.052e-02, 7.666e-03, 1.916e-03] rates [1.99, 2.00]; sharp layer T in [0.000, 1.000]
+.
+NF12 uniform flux Nu 8.2450 (140/17 = 8.2353); isothermal 7.5881 (eigenvalue 7.5407)
+.
+NF13 {'reaction': -1.5292441577496232, 'input': 2.000000000000001, 'outflow': 0.4707558422503716}
+.
+NF14 thermal_compliance 2.1e-11, fluid_volume 2.9e-12, mean_temperature 2.1e-11, peak_temperature 3.7e-11; without the flow's part off by 0.01; T in [0.00, 5.20]
+.
+NF15 state 1.1e-16; power m / mm 2.2362e-08 W, 4.6e-11
+..
+NF17 dissipation 1.451 -> 0.3652, fluid 0.400
+.
+=================================== FAILURES ===================================
+___________________________ test_nf1_poiseuille[0.0] ___________________________
+
+rho = 0.0
+
+    @pytest.mark.parametrize("rho", [0.0, 100.0])
+    def test_nf1_poiseuille(rho: float) -> None:
+        L, H, mu = 3.0, 1.0, 1.0
+        eu, ep = [], []
+        for n in (8, 16, 32):
+            f = channel(n, L, H, mu, rho)
+            U = f.solve_numpy(np.zeros(f.domain.ne))
+            eu.append(l2(f, U, lambda x: np.column_stack([4 * x[:, 1] * (1 - x[:, 1]), 0 * x[:, 1]]), "u"))
+            X = np.asarray(f.domain.node_coords(), float)
+            p = f.pressures(U)
+            dp = p[np.abs(X[:, 0] - 1.0) < 1e-9].mean() - p[np.abs(X[:, 0] - 2.0) < 1e-9].mean()
+            ep.append(abs(dp / (8 * mu * 1.0 * 1.0 / H ** 2) - 1))
+        print(f"\nNF1 rho {rho:g}: velocity {fmt(eu)} rates {fmt(rates(eu), '.2f')}, pressure drop "
+              f"{fmt(ep)}")
+>       assert all(1.8 <= r <= 2.3 for r in rates(eu)) and eu[-1] <= 2e-3 and ep[-1] <= 5e-3
+E       assert (True and 0.0027998629481489723 <= 0.002)
+E        +  where True = all(<generator object test_nf1_poiseuille.<locals>.<genexpr> at 0x7fde319d81e0>)
+
+tests/toporlogy/test_flow.py:77: AssertionError
+__________________________ test_nf1_poiseuille[100.0] __________________________
+
+rho = 100.0
+
+    @pytest.mark.parametrize("rho", [0.0, 100.0])
+    def test_nf1_poiseuille(rho: float) -> None:
+        L, H, mu = 3.0, 1.0, 1.0
+        eu, ep = [], []
+        for n in (8, 16, 32):
+            f = channel(n, L, H, mu, rho)
+            U = f.solve_numpy(np.zeros(f.domain.ne))
+            eu.append(l2(f, U, lambda x: np.column_stack([4 * x[:, 1] * (1 - x[:, 1]), 0 * x[:, 1]]), "u"))
+            X = np.asarray(f.domain.node_coords(), float)
+            p = f.pressures(U)
+            dp = p[np.abs(X[:, 0] - 1.0) < 1e-9].mean() - p[np.abs(X[:, 0] - 2.0) < 1e-9].mean()
+            ep.append(abs(dp / (8 * mu * 1.0 * 1.0 / H ** 2) - 1))
+        print(f"\nNF1 rho {rho:g}: velocity {fmt(eu)} rates {fmt(rates(eu), '.2f')}, pressure drop "
+              f"{fmt(ep)}")
+>       assert all(1.8 <= r <= 2.3 for r in rates(eu)) and eu[-1] <= 2e-3 and ep[-1] <= 5e-3
+E       assert (False)
+E        +  where False = all(<generator object test_nf1_poiseuille.<locals>.<genexpr> at 0x7fde319d8ad0>)
+
+tests/toporlogy/test_flow.py:77: AssertionError
+____________________________ test_nf9_mass_balance _____________________________
+
+    def test_nf9_mass_balance() -> None:
+        f = _pipe_bend(20, 0.02, 1.0)
+        a = 10.0 ** np.random.default_rng(2).uniform(-3, 2, f.domain.ne)
+        U = f.solve_numpy(a)
+        d = f.domain
+        inlet = nodes(d, lambda X: (X[:, 0] < 1e-9) & (X[:, 1] > 0.7 - 1e-9) & (X[:, 1] < 0.9 + 1e-9))
+        outlet = nodes(d, lambda X: (X[:, 1] < 1e-9) & (X[:, 0] > 0.7 - 1e-9) & (X[:, 0] < 0.9 + 1e-9))
+>       qi, qo = f.boundary_flux(U, inlet), f.boundary_flux(U, outlet)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_flow.py:396: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <toporlogy.fem.flow.Flow object at 0x7fde31ba7690>
+U = array([0.        , 0.        , 0.        , ..., 1.15304549, 1.15710233,
+       1.15719563], shape=(1323,))
+nodes = array([14, 15, 16, 17, 18])
+
+    def boundary_flux(self, U: np.ndarray, nodes: np.ndarray) -> float:
+        """∫ u·n over the boundary faces whose nodes all belong to ``nodes`` (outward positive)."""
+        d = self.domain
+        from toporlogy.fem.steady_heat import Film, exposed_faces
+        f = exposed_faces(d, Film(1.0, 0.0, 0.0, 0.0), np.asarray(nodes, np.int64), "fixed", name="flux")
+        v = self.velocities(U)[f.nodes].mean(axis=1)                       # (faces, dim): bilinear, exact
+>       return float((v * self._normals(f.nodes)).sum(axis=1) @ f.area)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       ValueError: matmul: Input operand 1 does not have enough dimensions (has 0, gufunc core with signature (n?,k),(k,m?)->(n?,m?) requires 1)
+
+src/toporlogy/fem/flow.py:439: ValueError
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+FAILED tests/toporlogy/test_flow.py::test_nf1_poiseuille[0.0] - assert (True ...
+FAILED tests/toporlogy/test_flow.py::test_nf1_poiseuille[100.0] - assert (False)
+FAILED tests/toporlogy/test_flow.py::test_nf9_mass_balance - ValueError: matm...
+3 failed, 17 passed, 6 deselected in 9.85s
+exit code 1

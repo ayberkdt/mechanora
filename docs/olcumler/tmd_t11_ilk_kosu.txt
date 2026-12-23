@@ -1,0 +1,160 @@
+python -m pytest tests/toporlogy/test_truss_layout.py -q -s -p no:randomly -p no:cacheprovider @ 80be368
+
+TL1 W = 24 (2 F d = 24), 8 bars of 1296, 3 rounds
+F
+TL2 plane: volume 42.6976, gap 0.0e+00, strain 6.7e-15, equilibrium 2.2e-16, 597 of 2542 bars in 5 rounds
+.
+TL2 unequal limits: volume 38.7157, gap 0.0e+00, strain 1.4e-14, equilibrium 3.3e-16, 660 of 2542 bars in 8 rounds
+.
+TL2 space: volume 8.24667, gap 0.0e+00, strain 4.4e-16, equilibrium 2.8e-16, 407 of 962 bars in 10 rounds
+.
+TL2 two load cases: volume 47.411, gap 1.5e-16, strain 2.2e-14, equilibrium 1.7e-16, 650 of 2542 bars in 6 rounds
+.F
+TL4 nested grids: 21.80556, 21.45159, 21.30035
+.
+TL5 34.990000000 against 34.990000000
+.
+TL6 adding 25.633333333 (410 bars), all at once 25.633333333 (919), with overlaps 25.633333333 (1431)
+.
+TL7 L-shape W = 23.8194, in the full square 23.8194, stride 1
+F
+TL8 c E V / W² = 1.214 (1 = best truss of the same volume; 360 bars on 497 nodes); W 211.565, compliance 50.311, volume 540
+..
+=================================== FAILURES ===================================
+______________________________ test_tl1_two_bars _______________________________
+
+    def test_tl1_two_bars() -> None:
+        """A load along a wall at the distance d: two bars at ±45°, W = 2 F d."""
+        X = grid(4, 12)
+        f = np.zeros_like(X)
+        f[at(X, 4, 6)] = [0, -3.0]
+        r = truss_layout(X, wall(X), f, ground_structure(X, 1.0))
+        print(f"\nTL1 W = {r.volume:.12g} (2 F d = 24), {len(r.members)} bars of {r.n_potential}, {r.iterations} rounds")
+>       assert abs(r.volume - 24.0) <= 1e-9 and len(r.members) == 2
+E       assert (3.552713678800501e-15 <= 1e-09 and 8 == 2)
+E        +  where 3.552713678800501e-15 = abs((24.000000000000004 - 24.0))
+E        +    where 24.000000000000004 = TrussLayout(nodes=array([[ 0.,  0.],\n       [ 0.,  1.],\n       [ 0.,  2.],\n       [ 0.,  3.],\n       [ 0.,  4.],\n     ...2.        ]]]), gap=1.480297366166875e-16, worst_strain=1.0000000000000036, n_potential=1296, n_used=308, iterations=3).volume
+E        +  and   8 = len(array([[ 2, 16],\n       [10, 22],\n       [16, 30],\n       [22, 34],\n       [30, 44],\n       [34, 46],\n       [44, 58],\n       [46, 58]]))
+E        +    where array([[ 2, 16],\n       [10, 22],\n       [16, 30],\n       [22, 34],\n       [30, 44],\n       [34, 46],\n       [44, 58],\n       [46, 58]]) = TrussLayout(nodes=array([[ 0.,  0.],\n       [ 0.,  1.],\n       [ 0.,  2.],\n       [ 0.,  3.],\n       [ 0.,  4.],\n     ...2.        ]]]), gap=1.480297366166875e-16, worst_strain=1.0000000000000036, n_potential=1296, n_used=308, iterations=3).members
+
+tests/toporlogy/test_truss_layout.py:36: AssertionError
+___________________ test_tl3_michell_cantilever_on_a_circle ____________________
+
+    def test_tl3_michell_cantilever_on_a_circle() -> None:
+        """Force at the distance R from a rigid circle of radius r0: W = 2 F R ln(R/r0) (Michell 1904)."""
+        r0, R, F, out = 1.0, 3.0, 1.0, []
+        for m, n in ((6, 24), (10, 40), (14, 56)):
+            t = np.linspace(-0.6 * math.pi, 0.6 * math.pi, n + 1)
+            rad = np.geomspace(r0, R, m + 1)
+            X = np.array([[a * math.cos(b), a * math.sin(b)] for a in rad for b in t])
+            held = np.repeat((np.hypot(*X.T) < r0 * 1.0001)[:, None], 2, axis=1)
+            f = np.zeros_like(X)
+            f[at(X, R, 0)] = [0, F]
+            mid = lambda p: np.hypot(*p.T) >= r0 * 0.97                                    # noqa: E731 - not through the circle
+>           r = truss_layout(X, held, f, ground_structure(X, inside=mid), start_length=0.6)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_truss_layout.py:87: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+nodes = array([[-0.30901699, -0.95105652],
+       [-0.24434041, -0.96968952],
+       [-0.17855689, -0.98392959],
+       ...,
+       [-0.53567068,  2.95178877],
+       [-0.73302122,  2.90906856],
+       [-0.92705098,  2.85316955]], shape=(855, 2))
+held = array([[ True,  True],
+       [ True,  True],
+       [ True,  True],
+       ...,
+       [False, False],
+       [False, False],
+       [False, False]], shape=(855, 2))
+loads = array([[0., 0.],
+       [0., 0.],
+       [0., 0.],
+       ...,
+       [0., 0.],
+       [0., 0.],
+       [0., 0.]], shape=(855, 2))
+potential = array([[  0,   1],
+       [  0,   2],
+       [  0,   3],
+       ...,
+       [852, 853],
+       [852, 854],
+       [853, 854]], shape=(258670, 2))
+sigma_t = 1.0, sigma_c = 1.0, start_length = 0.6, tol = 1e-06, max_iter = 60
+
+    @cite("dorn_1964", "gilbert_tyas_2003", note="linear program, member adding; from memory, optimum proven by the dual")
+    def truss_layout(nodes: np.ndarray, held: np.ndarray, loads: np.ndarray, potential: np.ndarray, sigma_t: float = 1.0,
+                     sigma_c: float = 1.0, start_length: float | None = None, tol: float = 1e-6, max_iter: int = 60
+                     ) -> TrussLayout:
+        """Least-volume truss (module notes). ``nodes`` (n, dim); ``held`` (n, dim) bool; ``loads`` (n, dim) or
+        (n, dim, n_cases); ``potential`` (m, 2) from :func:`ground_structure`; ``start_length``: bars up to this length form
+        the first ground structure (None = 1.5 × the shortest)."""
+        X, H = np.asarray(nodes, float), np.asarray(held, bool)
+        n, dim = X.shape
+        f = np.asarray(loads, float)
+        f = f[:, :, None] if f.ndim == 2 else f
+        if H.shape != (n, dim) or f.shape[:2] != (n, dim) or not (sigma_t > 0 and sigma_c > 0):
+            raise ValueError("held (n, dim), loads (n, dim[, cases]) and positive stress limits are required")
+        nc, free = f.shape[2], np.flatnonzero(~H.ravel())
+        if not np.any(f.reshape(n * dim, nc)[free]):
+            raise ValueError("no load on a free node")
+        P = np.asarray(potential, np.int64)
+        d = X[P[:, 1]] - X[P[:, 0]]
+        length = np.linalg.norm(d, axis=1)
+        e = d / length[:, None]
+        row = np.full(n * dim, -1)
+        row[free] = np.arange(len(free))
+        b = f.reshape(n * dim, nc)[free]
+    
+        def equilibrium(s: np.ndarray) -> sp.csc_matrix:
+            """B of the bars ``s`` (free DOFs × bars): B q = external force."""
+            r = np.concatenate([row[P[s, k, None] * dim + np.arange(dim)] for k in (0, 1)], axis=1)
+            v = np.concatenate([-e[s], e[s]], axis=1)
+            c = np.repeat(np.arange(len(s))[:, None], 2 * dim, axis=1)
+            ok = r >= 0
+            return sp.csc_matrix((v[ok], (r[ok], c[ok])), shape=(len(free), len(s)))
+        active = length <= (1.5 * length.min() if start_length is None else start_length) * (1 + 1e-9)
+        rounds = 0
+        while True:
+            rounds += 1
+            if rounds > max_iter:
+>               raise RuntimeError(f"member adding did not finish in {max_iter} rounds")
+E               RuntimeError: member adding did not finish in 60 rounds
+
+src/toporlogy/optimization/truss_layout.py:163: RuntimeError
+_________________________ test_tl7_part_with_a_corner __________________________
+
+    def test_tl7_part_with_a_corner() -> None:
+        void = np.zeros((8, 8), bool)
+        void[4:, 4:] = True
+        d, full = Domain((8, 8), void=void), Domain((8, 8))
+        X = np.asarray(d.node_coords(), float)
+        fixed = np.array([2 * i + k for i in np.flatnonzero((X[:, 1] == 8) & (X[:, 0] <= 4)) for k in range(2)])
+        F = np.zeros(d.ndof)
+        F[2 * at(X, 8, 2) + 1] = -1.0
+        W, lay, s = michell_number(d, fixed, F)
+        a, b = lay.nodes[lay.members[:, 0]], lay.nodes[lay.members[:, 1]]
+        p = np.concatenate([a + t * (b - a) for t in np.linspace(0.01, 0.99, 99)])
+        Wf = michell_number(full, fixed, F)[0]
+        print(f"\nTL7 L-shape W = {W:.4f}, in the full square {Wf:.4f}, stride {s}")
+>       assert not np.any((p[:, 0] > 4 + 1e-6) & (p[:, 1] > 4 + 1e-6)) and Wf - W <= 1e-9
+E       assert (not np.True_)
+E        +  where np.True_ = <function any at 0x7f4ded527730>((array([0.01, 0.02, 1.01, ..., 6.99, 7.99, 7.99], shape=(3069,)) > (4 + 1e-06) & array([7.97, 7.97, 4.99, ..., 5.01, 2.  , 2.03], shape=(3069,)) > (4 + 1e-06)))
+E        +    where <function any at 0x7f4ded527730> = np.any
+
+tests/toporlogy/test_truss_layout.py:143: AssertionError
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+FAILED tests/toporlogy/test_truss_layout.py::test_tl1_two_bars - assert (3.55...
+FAILED tests/toporlogy/test_truss_layout.py::test_tl3_michell_cantilever_on_a_circle
+FAILED tests/toporlogy/test_truss_layout.py::test_tl7_part_with_a_corner - as...
+3 failed, 9 passed in 470.59s (0:07:50)
+exit code 1

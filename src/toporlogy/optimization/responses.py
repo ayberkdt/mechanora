@@ -74,7 +74,8 @@ class Compliance(Response):
         total = getattr(ctx.physics, "total_load", None)
         if total is not None:                  # design-dependent load (thermoelastic): c = F_tot(E)ᵀ U
             act = torch.as_tensor(ctx.domain.active_elements, dtype=torch.long, device=ctx.E.device)
-            F = total(ctx.E.reshape(-1)[act], ctx.F)
+            Ea = ctx.E.reshape(-1)[act]
+            F = total(Ea, ctx.F, ctx.U) if getattr(ctx.physics, "load_needs_state", False) else total(Ea, ctx.F)
         else:
             F = torch.as_tensor(ctx.F, dtype=ctx.U.dtype, device=ctx.U.device)
         return (F * ctx.U).sum(dim=0)
@@ -152,7 +153,9 @@ class PhaseVolume(Response):
             missing = [p for p in self.phases if p not in names]
             if missing:
                 raise ValueError(f"unknown phase(s) {missing}; phases are {names}")
-            sel = sum(eta[1 + names.index(p)] for p in self.phases)
+            sel = torch.zeros_like(eta[0])
+            for p in self.phases:
+                sel = sel + eta[1 + names.index(p)]
         d = ctx.domain
         if self.weighted:
             fr = torch.as_tensor(d.frac, dtype=sel.dtype, device=sel.device)

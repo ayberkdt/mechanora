@@ -1406,6 +1406,126 @@
    "nodeid": "tests/toporlogy/test_fea_gtn.py::test_DX02_clamped_bar_equilibrium_porosity_field_and_global_tangent",
    "reason": "the first step (nominal strain 1e-3) of the clamped H8 bar is rejected: the global Newton starts from the boundary-only displacement (0.006 uniaxial strain in the end layer, strongly porous-plastic) and diverges without a line search (iterate strains 0.006, 0.021, 0.042, 1.9, then cosh overflow in the GTN trial); the rejection is raised, not silent",
    "resolution": "post hoc test_DX02b_post_hoc_clamped_bar_with_200_steps (nominal increment 1e-4); open: a line search or a Dirichlet predictor in HistoryProblem"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_material_data.py::test_md1_laws_against_high_precision_equations",
+   "kind": "pre-registered check failed",
+   "model_backend": "core.material_data LogPolynomial (CPU)",
+   "reason": "NIST log-polinomlarının işaret değiştiren büyük katsayıları (6e3) toplamda birbirini götürüyor; yuvarlama yaklaşık 3e5 kat büyüyor ve 7,8e-11 göreli hata veriyor, eşik 1e-12 idi",
+   "risk": "low",
+   "resolution": "post hoc test_md1b_post_hoc_rounding_bound (önsel yuvarlama sınırı); fit hatası yüzde 0,5-5 olduğundan kod değişmedi",
+   "record": "docs/foundations/prereg/TMD_T2_material_data.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_flow.py::test_nf1_poiseuille[0.0]",
+   "kind": "pre-registered check failed",
+   "model_backend": "fem.flow Q1-Q1 SUPG/PSPG (CPU)",
+   "reason": "en ince ağda hız hatası 2,8e-3 (eşik 2e-3); rho = 100'de mertebeler 1,71 ve 1,81 (alt sınır 1,8). Hata PSPG kararlılaştırmasından: güçlü kalıntıda viskoz terim yok",
+   "risk": "low",
+   "resolution": "post hoc test_nf1b_post_hoc_poiseuille_rates_to_64_elements (64 elemana kadar)",
+   "record": "docs/foundations/prereg/TMD_T3_flow.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_flow.py::test_nf1_poiseuille[100.0]",
+   "kind": "pre-registered check failed",
+   "model_backend": "fem.flow Q1-Q1 SUPG/PSPG (CPU)",
+   "reason": "en ince ağda hız hatası 2,8e-3 (eşik 2e-3); rho = 100'de mertebeler 1,71 ve 1,81 (alt sınır 1,8). Hata PSPG kararlılaştırmasından: güçlü kalıntıda viskoz terim yok",
+   "risk": "low",
+   "resolution": "post hoc test_nf1b_post_hoc_poiseuille_rates_to_64_elements (64 elemana kadar)",
+   "record": "docs/foundations/prereg/TMD_T3_flow.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_flow.py::test_nf9_mass_balance",
+   "kind": "pre-registered check failed",
+   "model_backend": "fem.flow Q1-Q1, düğüm basıncı sabitlenmiş çıkış (CPU)",
+   "reason": "çıkış yüzlerinden 0,0960 çıkıyor, giriş 0,1250: ölçüt çıkışın iki komşu yüzünü saymıyor ve sabit düğüm basınçları o düğümlerin süreklilik denklemini düşürüyor (girişin yüzde 5i)",
+   "risk": "low",
+   "resolution": "varsayılan çıkış artık normal gerilme; post hoc test_nf9b_post_hoc_mass_balance_with_traction_outlets (1e-9)",
+   "record": "docs/foundations/prereg/TMD_T3_flow.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_thermomechanical.py::test_tm2_clamped_plate_stress[3-thermoelastic]",
+   "kind": "pre-registered check failed (test design)",
+   "model_backend": "optimization.stress.VonMises, fizik thermoelastic (CPU)",
+   "reason": "gerilme yanıtı türev için kök içine (1e-6 sigma_lim)^2 ekliyor (belgeli); hidrostatik durumda sıfır yerine 1,0e-6 dönüyor, eşik 1e-9 bunu hesaba katmamıştı",
+   "risk": "low",
+   "resolution": "post hoc test_tm2b_post_hoc_hydrostatic_stress_in_3d",
+   "record": "docs/foundations/prereg/TMD_T4_thermomechanical.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_thermomechanical.py::test_tm2_clamped_plate_stress[3-thermomechanical]",
+   "kind": "pre-registered check failed (test design)",
+   "model_backend": "optimization.stress.VonMises, fizik thermomechanical (CPU)",
+   "reason": "gerilme yanıtı türev için kök içine (1e-6 sigma_lim)^2 ekliyor (belgeli); hidrostatik durumda sıfır yerine 1,0e-6 dönüyor, eşik 1e-9 bunu hesaba katmamıştı",
+   "risk": "low",
+   "resolution": "post hoc test_tm2b_post_hoc_hydrostatic_stress_in_3d",
+   "record": "docs/foundations/prereg/TMD_T4_thermomechanical.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_vibration.py::test_hr8_fatigue_against_rainflow[one resonance]",
+   "kind": "pre-registered check failed (test design)",
+   "model_backend": "core.random_vibration (CPU)",
+   "reason": "dar bant hasarı sayılan hasarın 0,932 katı, istenen 0,95; altı adet 400 s geçmişin sayılan hasarında standart hata %4,4 ve eşik bunu hesaba katmamıştı",
+   "risk": "low",
+   "resolution": "post hoc test_hr8b_post_hoc_longer_histories_and_the_mean_range",
+   "record": "docs/foundations/prereg/TMD_T6_vibration.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_heat_transfer.py::test_ht6_vertical_plate_against_the_similarity_solution[7.0]",
+   "kind": "pre-registered check failed (method limit)",
+   "model_backend": "core.heat_transfer.nusselt vertical_plate (CPU)",
+   "reason": "bütün aralık için yazılmış bağıntı Pr 7, Ra 1e8 noktasında laminer çözümün %23 üstünde (eşik %20); türbülans dalını erken katıyor",
+   "risk": "low",
+   "resolution": "vertical_plate_laminar eklendi; post hoc test_ht6b_post_hoc_laminar_correlation",
+   "record": "docs/foundations/prereg/TMD_T8_heat_transfer.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_heat_transfer.py::test_ht7_turbulent_pipe_against_dittus_boelter[1000000.0]",
+   "kind": "pre-registered check failed (comparison limit)",
+   "model_backend": "core.heat_transfer.nusselt pipe_turbulent (CPU)",
+   "reason": "Gnielinski, Re 1e6 ve Pr 3 noktasında Dittus-Boelter değerinin %27 üstünde (eşik %25); hangisinin veriye yakın olduğu burada denetlenmedi",
+   "risk": "medium",
+   "resolution": "ölçüm verisiyle karşılaştırma gerekir",
+   "record": "docs/foundations/prereg/TMD_T8_heat_transfer.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_crystal.py::test_cr4_torsion",
+   "kind": "pre-registered check failed (quoted number not confirmed)",
+   "model_backend": "core.crystal.taylor_factor fcc (CPU)",
+   "reason": "burulma için hesaplanan 1,663, bellekten alıntılanan 1,654 değerinden 0,009 farklı; alıntı kaynağından doğrulanamadı. Aynı değer en az kayma ve en büyük iş yollarından ve başka bir yönelim örneğinden geliyor",
+   "risk": "low",
+   "resolution": "post hoc test_cr4b_post_hoc_torsion; alıntının kaynağı okunmalı",
+   "record": "docs/foundations/prereg/TMD_T9_materials.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_lattice.py::test_lt9_octet_against_the_slender_strut_model",
+   "kind": "pre-registered check failed (reference outside its range)",
+   "model_backend": "core.lattice octet, fem.homogenization_fft (CPU)",
+   "reason": "yoğunluk 0,1 iken oktet kafes ince çubuk değerinin 1,44 katı (eşik ±%35); hücrenin onda biri kalınlığındaki çubuklar ince değil, düğümler boyun büyük kısmını kaplıyor",
+   "risk": "low",
+   "resolution": "post hoc test_lt9b_post_hoc_octet_with_thinner_struts (slow): oran ince çubukta bire iniyor",
+   "record": "docs/foundations/prereg/TMD_T10_lattice.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_lattice.py::test_lt1b_iterations_do_not_grow_with_the_grid",
+   "kind": "pre-registered check failed (after a correction of its input)",
+   "model_backend": "fem.homogenization_fft (CPU)",
+   "reason": "yineleme sayısı 12³ ve 24³ hücrede 36 ve 51 (eşik 1,3 kat). İlk koşuda 44 ve 42 idi; hücre, eşit f değerlerinin sıralanmasına bağlı olmayacak şekilde düzeltilince (LT13) değişti. Sayı, voksellerin birbirine nasıl değdiğine bağlı; 12³ ile 24³ aynı geometri değil",
+   "risk": "low",
+   "resolution": "post hoc test_lt1c_post_hoc_iterations_on_the_same_geometry: aynı hücre 1, 2 ve 3 kat ince ızgarada 36, 38, 40 yineleme",
+   "record": "docs/foundations/prereg/TMD_T10_lattice.md",
+   "slow": false
   }
  ],
  "skips": [
@@ -1596,6 +1716,48 @@
    "site": "pytest.importorskip(\"aerokit.structures.fatigue\", reason=\"optional oracle (aerokit is not part of this repository)\")",
    "backend": "aerokit (depo dışı)",
    "covers": "yağmur akışı sayımının aerokit kâhinine karşı denetimi (L01c); L02a, L02b, L04, L05 içindeki aerokit karşılaştırmaları da aerokit yoksa yapılmaz",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_steady_heat.py",
+   "site": "fem = pytest.importorskip(\"skfem\", reason=\"scikit-fem (dev extra) is the independent reference\")",
+   "backend": "scikit-fem (dev extra)",
+   "covers": "SH6: iletim + taşınım matrislerinin bağımsız montajı (2-B ve 3-B)",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/_anchors.py",
+   "site": "pytest.skip(f\"{what}: bytes recorded in the reference environment ({diff})\")",
+   "backend": "başvuru ortamı (baseline/examples.json meta: Windows, Python 3.12.1, NumPy 2.2.6, SciPy 1.14.1, torch 2.5.1)",
+   "covers": "yalnızca hash olarak kayıtlı eski çıktılar: STL/PLY/OBJ baytları (ST0), ızgara VTU baytları (AX7), ortak Newton parmak izleri (NS1)",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_flow.py",
+   "site": "skf = pytest.importorskip(\"skfem\", reason=\"scikit-fem (dev extra) is the independent reference\")",
+   "backend": "scikit-fem (dev extra)",
+   "covers": "NF5: akış kalıntısının scikit-fem formlarıyla bağımsız montajı (2-B ve 3-B)",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_thermomechanical.py",
+   "site": "skf = pytest.importorskip(\"skfem\", reason=\"scikit-fem (dev extra) is the independent reference\")",
+   "backend": "scikit-fem (dev extra)",
+   "covers": "TM3: ısı ve termoelastik sistemin bağımsız montajı (2-B ve 3-B)",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_lattice.py",
+   "site": "pytest.importorskip(\"pyvista\")",
+   "backend": "pyvista (post extra)",
+   "covers": "LT2b yüzey alanları ve LT10 kademeli kafesin STL olarak yazılması",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_core.py",
+   "site": "pytest.skip(\"PARDISO not loaded\")",
+   "backend": "PARDISO (pypardiso + MKL)",
+   "covers": "pozitif tanımlı olmayan matrisin PARDISO tarafından reddedilip SuperLU ile çözülmesi; aynı davranışın taklit çözücüyle sınandığı test her ortamda koşuyor",
    "status_when_skipped": "NOT VERIFIED"
   }
  ]

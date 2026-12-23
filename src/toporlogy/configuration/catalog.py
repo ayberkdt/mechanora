@@ -74,7 +74,9 @@ _MESH = ("general meshes (toporlogy.fem.mesh); signed detJ checked at every quad
 ELEMENTS: tuple[Element, ...] = (
     Element("Q4", 2, "square", 4, 2, "bilinear", "2 x 2 Gauss", ("elasticity", "modal", "nonlinear_elasticity",
                                                                   "tensor_elasticity", "thermoelastic",
-                                                                  "transient_heat", "dynamics_newmark"),
+                                                                  "transient_heat", "dynamics_newmark",
+                                                                  "heat_conduction", "flow", "conjugate_heat",
+                                                                  "thermomechanical"),
             "shear-locks in bending (parasitic shear)", _GRID, ("andreassen_2011", "cook_2002"),
             (T + "test_fem_mms.py::test_manufactured_solution_converges_at_second_order",
              T + "test_skfem_crosscheck.py::test_x1_stiffness",
@@ -88,7 +90,7 @@ ELEMENTS: tuple[Element, ...] = (
             "fem/elements.py: ke_q4im_from_D"),
     Element("H8", 3, "cube", 8, 3, "trilinear", "2 x 2 x 2 Gauss",
             ("elasticity", "elasticity_gmg", "modal", "nonlinear_elasticity", "tensor_elasticity", "thermoelastic",
-             "transient_heat", "dynamics_newmark"),
+             "transient_heat", "dynamics_newmark", "heat_conduction", "flow", "conjugate_heat", "thermomechanical"),
             "shear-locks in bending", _GRID,
             ("liu_tovar_2014", "cook_2002"),
             (T + "test_fem_mms.py::test_manufactured_solution_converges_at_second_order",
@@ -238,6 +240,16 @@ PHYSICS: tuple[Physics, ...] = (
              T + "test_thermoelastic_study.py::test_ts3_gradient_finite_difference",
              T + "test_thermoelastic.py::test_te1_free_expansion"),
             "E_active scales ONE unit D (per-element D refused) and the thermal load; compliance is F_totᵀ U"),
+    Physics("thermomechanical", "the steady heat problem of heat_conduction, then K(E) u = f + f_th(E, T - T_ref)",
+            "the heat tangent, then K(E)", "both symmetric positive definite",
+            "Newton for the heat problem, one direct solve per mechanical load case (GridSPD)", ("cpu",), (2, 3),
+            ("Q4", "H8"), "axis-aligned fixed DOFs, one support set; heat sinks listed in heat.sinks",
+            "as heat_conduction; the elastic solve is direct", "both assembled systems and their factors",
+            (T + "test_thermomechanical.py::test_tm3_coupled_solution_against_scikit_fem",
+             T + "test_thermomechanical.py::test_tm1_clamped_bar_with_a_heat_source",
+             T + "test_thermomechanical.py::test_tm5_design_gradients"),
+            "E_active scales the stiffness, the thermal load and the conductivity; the density weights the wetted "
+            "faces; one-way coupling"),
     Physics("plate", "K(E) u = f, Mindlin-Reissner plate bending, DOFs (w, beta_x, beta_y) per node",
             "K(E), linear in the element moduli", "symmetric positive definite on the free DOFs",
             "direct (GridSPD supernodal / SuperLU factor)", ("cpu",), (2,), ("Q4",),
@@ -260,6 +272,42 @@ PHYSICS: tuple[Physics, ...] = (
              T + "test_transient_study.py::test_hs3_gradient_finite_difference",
              T + "test_transient_heat.py::test_th1_time_order"),
             "E_active scales the conductivity (k = conductivity E / E0); capacity linear in the physical density x"),
+    Physics("heat_conduction", "K(E) T + sum_f w_f(x) int N [h (T - T_inf) + eps sigma (T^4 - T_env^4)] dA = q",
+            "K(E) + sum_f w_f(x) int N N^T (h + 4 eps sigma T^3) dA (exact)",
+            "symmetric positive definite (every part needs a heat sink or a cooled surface)",
+            "Newton with backtracking on the convex potential, direct solver per step (one step without radiation)",
+            ("cpu",), (2, 3), ("Q4", "H8"),
+            "heat sinks = nodes of support type fixed (every component); optional when a surface is cooled",
+            "nodal residual <= rtol x the largest nodal heat term (default 1e-11), else HeatConvergenceError",
+            "assembled sparse tangent and its factor",
+            (T + "test_steady_heat.py::test_sh6_equals_scikit_fem_with_convection_and_radiation",
+             T + "test_steady_heat.py::test_sh4_convecting_fin_converges_to_the_closed_form",
+             T + "test_steady_heat.py::test_sh8_design_gradient_against_finite_differences"),
+            "E_active scales the conductivity (k = conductivity E / E0); the physical density x weights the wetted "
+            "faces (density, interface difference or product)"),
+    Physics("flow", "steady incompressible Navier-Stokes with a Brinkman term alpha(E) u; density 0 = Stokes; Q1-Q1 "
+                    "with SUPG / PSPG",
+            "exact derivative of the stabilised residual, including the stabilisation parameter",
+            "unsymmetric, indefinite structure (velocity and pressure)",
+            "sparse LU in nested-dissection order with a residual check; Newton with backtracking, then a density "
+            "continuation", ("cpu",), (2, 3), ("Q4", "H8"),
+            "inlets (velocity), outlets (pressure), symmetry planes; every other boundary face is a no-slip wall; no "
+            "supports", "Newton residual <= rtol x the residual of the driving conditions, else FlowNotConverged",
+            "assembled unsymmetric tangent and its factors",
+            (T + "test_flow.py::test_nf3_kovasznay", T + "test_flow.py::test_nf5_residual_against_scikit_fem",
+             T + "test_flow.py::test_nf6_published_objectives",
+             T + "test_flow.py::test_nf7_design_gradients_of_the_flow_responses"),
+            "E_active scales the resistance (alpha = alpha_max E / E0): a full element is solid; laminar, steady"),
+    Physics("conjugate_heat", "physics flow, then c u . grad T - div(k(x) grad T) = q in fluid and solid (forced "
+                              "convection, SUPG)", "the flow tangent; the energy equation is linear in T",
+            "unsymmetric", "sparse LU of both systems with residual checks; the adjoint solves both transposed",
+            ("cpu",), (2, 3), ("Q4", "H8"),
+            "as flow, with a temperature at every inlet and at the nodes of temperatures; other faces adiabatic",
+            "as flow; the energy equation is a direct solve", "assembled tangents and their factors",
+            (T + "test_flow.py::test_nf12_nusselt_numbers_of_the_channel",
+             T + "test_flow.py::test_nf13_heat_balance",
+             T + "test_flow.py::test_nf14_design_gradients_through_flow_and_heat"),
+            "E_active scales the resistance; the physical density x interpolates the conductivity"),
     Physics("dynamics_newmark", "M(x) u'' + C u' + K(E) u = s(t) F (Newmark average acceleration, from rest, Rayleigh "
                                 "C = a M + b K)", "K_eff = K + c0 M + c1 C, linear in E and rho",
             "symmetric positive definite (M SPD: rhomin_ratio > 0)",
@@ -775,7 +823,9 @@ class MaterialRecord:
     user units, copied as they are) or "SI" (Pa, kg/m^3; converted into the config's ``units`` section).
 
     A record that is not synthetic needs a source, a page or table and a licence (:func:`validate_material`). No
-    real material value is entered without having read its source and licence; the records below are synthetic.
+    real material value is entered without having read its source and licence. The real records are the elastic
+    constants of :data:`~toporlogy.core.material_data.ENGINEERING_MATERIALS` (one copy of the numbers); the ones
+    written out below are synthetic.
     """
 
     id: str
@@ -801,6 +851,23 @@ _ISO_KEYS, _ORTHO_KEYS = ("E0", "nu"), ("E1", "E2", "E3", "G12", "G13", "G23", "
 _MODULI = {"E0", "E1", "E2", "E3", "G12", "G13", "G23"}
 _PRESSURE_DIM, _DENSITY_DIM = (-1, 1, -2, 0), (-3, 1, 0, 0)
 
+
+def _engineering_records() -> tuple[MaterialRecord, ...]:
+    """The records with E, nu and rho at room temperature among the engineering materials."""
+    from toporlogy.core.material_data import DATA_SOURCES, ENGINEERING_MATERIALS
+    out = []
+    for m in ENGINEERING_MATERIALS.values():
+        if all(k in m.values for k in ("E", "nu", "rho")):
+            e = m.values["E"]
+            out.append(MaterialRecord(
+                m.id, e.basis, "isotropic", {"E0": e.value, "nu": m.values["nu"].value, "rho": m.values["rho"].value},
+                "SI", DATA_SOURCES[e.source].title, (T + "test_material_data.py",),
+                "strengths, temperature laws and their sources: python -m toporlogy materials " + m.id, grade=m.name,
+                condition=m.condition, temperature="room temperature", page_or_table=e.where,
+                licence=DATA_SOURCES[e.source].licence, applicability="linear elasticity at room temperature"))
+    return tuple(out)
+
+
 MATERIALS: tuple[MaterialRecord, ...] = (
     MaterialRecord("synthetic_unit_isotropic", "synthetic", "isotropic", {"E0": 1.0, "nu": 0.3, "rho": 1.0},
                    "dimensionless", "schema default (configuration/schema.py _MATERIAL)",
@@ -822,6 +889,7 @@ MATERIALS: tuple[MaterialRecord, ...] = (
                    "SI", "chosen for tests (docs/olcumler/malzeme_katalog_onkayit.md C6)",
                    (T + "test_material_catalog.py",),
                    "not a real material: round numbers of the order of a steel, in Pa and kg/m^3"),
+    *_engineering_records(),
 )
 
 
@@ -902,7 +970,8 @@ class Cell:
 
 
 PHYS = ("elasticity", "elasticity_gmg", "modal", "nonlinear_elasticity", "tensor_elasticity", "thermoelastic",
-        "transient_heat", "dynamics_newmark", "plate")
+        "transient_heat", "dynamics_newmark", "plate", "heat_conduction", "flow", "conjugate_heat",
+        "thermomechanical")
 
 # responses that do not read the study's physics (no state solve, or an own auxiliary solve); evidence with elasticity
 PHYSICS_INDEPENDENT: dict[str, tuple[str, ...]] = {
@@ -919,6 +988,7 @@ PHYSICS_INDEPENDENT: dict[str, tuple[str, ...]] = {
     "phase_volume": (T + "test_multi_material.py::test_v4_gradients_finite_difference",),
     "mass": (T + "test_multi_material.py::test_v4_gradients_finite_difference",),
     "cost": (T + "test_multi_material.py::test_v4_gradients_finite_difference",),
+    "fluid_volume": (T + "test_flow.py::test_nf7_design_gradients_of_the_flow_responses",),
 }
 # composites: their status is the weakest status of their parts
 COMPOSITE_RESPONSES = ("maximize", "weighted_sum")
@@ -930,10 +1000,16 @@ _NV = Cell(NOT_VERIFIED)
 TRANSIENT_PHYSICS = ("transient_heat", "dynamics_newmark")
 _NO_STATE_TRANSIENT = Cell(UNSUPPORTED, reason="needs the static state u; the transient physics integrates a time "
                                                "history (no static state)", enforced="catalog")
-_STATE_T = {p: _NO_STATE_TRANSIENT for p in TRANSIENT_PHYSICS}
-_MODAL_ONLY_T = {p: _MODAL_ONLY for p in TRANSIENT_PHYSICS}
+# physics whose static state is not a displacement field
+_OTHER_STATE = {p: Cell(UNSUPPORTED, reason=f"needs the static state u (displacements); the state of {p} is {state}",
+                        enforced="catalog")
+                for p, state in (("heat_conduction", "the nodal temperature"), ("flow", "velocity and pressure"),
+                                 ("conjugate_heat", "velocity, pressure and temperature"))}
+_NO_DISPLACEMENT = (*TRANSIENT_PHYSICS, *_OTHER_STATE)
+_STATE_T = {**{p: _NO_STATE_TRANSIENT for p in TRANSIENT_PHYSICS}, **_OTHER_STATE}
+_MODAL_ONLY_T = {p: _MODAL_ONLY for p in _NO_DISPLACEMENT}
 _NONLINEAR_ONLY_T = {p: Cell(UNSUPPORTED, reason="needs physics nonlinear_elasticity", enforced="component")
-                     for p in TRANSIENT_PHYSICS}
+                     for p in _NO_DISPLACEMENT}
 
 
 def _row(**cells: Cell) -> dict[str, Cell]:
@@ -958,6 +1034,8 @@ RESPONSE_MATRIX: dict[str, dict[str, Cell]] = {
         thermoelastic=Cell(SUPPORTED, (T + "test_thermoelastic_study.py::test_ts2_value_equals_direct_thermoelastic",
                                        T + "test_thermoelastic_study.py::test_ts3_gradient_finite_difference"),
                            "c = F_totᵀ U with the design-dependent thermal load"),
+        thermomechanical=Cell(SUPPORTED, (T + "test_thermomechanical.py::test_tm5_design_gradients",),
+                              "c = F_totᵀ U; the thermal load follows the temperature of the design"),
         plate=Cell(SUPPORTED, (T + "test_plate.py::test_pq1_pq2_study_value_and_gradient",
                                T + "test_plate.py::test_py1_yaml_equals_python_plate_study"),
                    "c = Fᵀ w with the plate's own load (pressure / transverse force)")),
@@ -970,6 +1048,16 @@ RESPONSE_MATRIX: dict[str, dict[str, Cell]] = {
         elasticity=Cell(SUPPORTED, (T + "test_yaml_research_responses.py::test_value_and_gradient",
                                     T + "test_uq.py::test_u10b_robust_gradients_match_finite_differences")),
         modal=_NO_STATE),
+    **{r: {p: (Cell(SUPPORTED, (T + "test_vibration.py::test_hr9_design_gradients",
+                                T + "test_vibration.py::test_hr1_bar_closed_form"),
+                    "own complex solve per frequency") if p == "elasticity" else
+               Cell(UNSUPPORTED, reason="needs physics elasticity", enforced="component")) for p in PHYS}
+       for r in ("harmonic_compliance", "harmonic_displacement")},
+    "fail_safe_compliance": {p: (Cell(SUPPORTED, (T + "test_fail_safe.py::test_fs1_value_against_a_dense_solve",
+                                                  T + "test_fail_safe.py::test_fs2_gradient"),
+                                      "one factorisation per damage case") if p == "elasticity" else
+                                 Cell(UNSUPPORTED, reason="needs physics elasticity", enforced="component"))
+                             for p in PHYS},
     "compliance_case": _row(
         **_STATE_T,
         elasticity=Cell(SUPPORTED, (T + "test_yaml_research_responses.py::test_value_and_gradient",)),
@@ -981,9 +1069,15 @@ RESPONSE_MATRIX: dict[str, dict[str, Cell]] = {
         modal=_NO_STATE,
         nonlinear_elasticity=Cell(SUPPORTED, (T + "test_nonlinear.py::test_v5_large_deflection_cantilever_elastica",
                                               T + "test_nonlinear.py::test_v6_end_compliance_gradient_finite_"
-                                                  "difference"))),
+                                                  "difference")),
+        thermomechanical=Cell(SUPPORTED, (T + "test_thermomechanical.py::test_tm5_design_gradients",))),
     "stress": _row(
         **_STATE_T,
+        thermoelastic=Cell(SUPPORTED, (T + "test_thermomechanical.py::test_tm2_clamped_plate_stress",),
+                           "von Mises without the thermal strain; uniform temperature rise"),
+        thermomechanical=Cell(SUPPORTED, (T + "test_thermomechanical.py::test_tm5_design_gradients",
+                                          T + "test_thermomechanical.py::test_tm4_stress_response_equals_the_"
+                                              "element_stress"), "the thermal strain is removed"),
         elasticity=Cell(SUPPORTED, (T + "test_stress.py::test_gradient_aggregated_stress",
                                     T + "test_independent_stress.py::test_s2_von_mises_index")),
         modal=_NO_STATE,
@@ -1036,6 +1130,26 @@ RESPONSE_MATRIX: dict[str, dict[str, Cell]] = {
             (T + "test_transient_study.py::test_ds1_value_equals_direct_run",
              T + "test_transient_study.py::test_ds2_value_equals_dense_newmark",
              T + "test_transient_study.py::test_ds3_gradient_finite_difference")))},
+    **{r: {p: (Cell(SUPPORTED, (T + "test_steady_heat.py::test_sh8_design_gradient_against_finite_differences", ev))
+               if p == "heat_conduction" else
+               Cell(SUPPORTED, (T + "test_flow.py::test_nf14_design_gradients_through_flow_and_heat",))
+               if p == "conjugate_heat" else
+               Cell(SUPPORTED, (T + "test_thermomechanical.py::test_tm5_design_gradients",))
+               if p == "thermomechanical" else
+               Cell(UNSUPPORTED, reason="needs physics heat_conduction, conjugate_heat or thermomechanical",
+                    enforced="component"))
+           for p in PHYS}
+       for r, ev in (
+           ("thermal_compliance", T + "test_steady_heat.py::test_sh7_objective_and_sensitivity_of_the_99_line_heat_"
+                                      "code"),
+           ("mean_temperature", T + "test_steady_heat.py::test_sh6_equals_scikit_fem_with_convection_and_radiation"),
+           ("peak_temperature", T + "test_steady_heat.py::test_sh13_yaml_equals_python_and_runs"))},
+    **{r: {p: (Cell(SUPPORTED, (T + "test_flow.py::test_nf7_design_gradients_of_the_flow_responses",))
+               if p == "flow" else
+               Cell(NOT_VERIFIED, reason="builds; the same response of the same flow state, no own test")
+               if p == "conjugate_heat" else
+               Cell(UNSUPPORTED, reason="needs physics flow or conjugate_heat", enforced="component")) for p in PHYS}
+       for r in ("flow_dissipation", "pressure_drop")},
 }
 
 
@@ -1331,9 +1445,11 @@ def render_markdown(data: Mapping[str, Any]) -> str:
     L += ["", "Deney verisiyle doğrulama (validation) yok: her satır code/solution verification. Aynı yazarın "
               "ikinci uygulaması (`independent_same_author`) dış ekip doğrulaması sayılmaz.",
           "", "## 4. Malzeme veri kataloğu", "",
-          "Yalnız sentetik kayıt var; kaynağı, sayfası ve lisansı bu çalışmada okunmamış gerçek malzeme değeri "
-          "girilmez. YAML: `material: {catalog: <kimlik>}` (SI kayıt `units` bölümü ister ve ona çevrilir; "
-          "`docs/olcumler/malzeme_katalog_onkayit.md`).", "",
+          "Kaynağı, sayfası ve lisansı bu çalışmada okunmamış gerçek malzeme değeri girilmez. Gerçek kayıtlar "
+          "`toporlogy.core.material_data` içindeki malzemelerin oda sıcaklığı elastik sabitleridir (dayanım ve "
+          "sıcaklık yasaları: `python -m toporlogy materials`); öbürleri sentetiktir. YAML: `material: {catalog: "
+          "<kimlik>}` (SI kayıt `units` bölümü ister ve ona çevrilir; `docs/olcumler/malzeme_katalog_onkayit.md`, "
+          "`docs/foundations/prereg/TMD_T2_material_data.md`).", "",
           "| Kimlik | Tür | Aile | Değerler | Birim | Kaynak | Lisans | Not |",
           "|:---|:---|:---|:---|:---|:---|:---|:---|"]
     for m in data["materials"]:

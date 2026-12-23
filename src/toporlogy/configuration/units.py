@@ -7,6 +7,10 @@ with a unit; the value is converted by dimensional analysis into the declared sy
 and whose mass unit follows from force · s² / length (mm, N → tonne). A value whose dimension differs from the
 parameter's (a mass for a force, a force for a modulus) is refused with both dimensions named.
 
+A value may also name a property of an engineering material (:mod:`toporlogy.core.material_data`):
+``"@al_6061_t6.Fty"``, at a temperature ``"@al_6061_t6.k(250 K)"``, with a factor ``"@al_6061_t6.Fty / 1.4"``. It is
+converted like any other value with a unit; a dimensionless property (a Poisson ratio) needs no ``units`` section.
+
 Temperatures: ``K`` is a temperature and a temperature difference; ``degC`` is an absolute temperature only and
 ``delta_degC`` a difference only (an absolute temperature cannot be used as a difference: 20 °C is not 20 K of
 difference). Pre-registered checks: ``docs/olcumler/birimler_onkayit.md`` (U1-U8).
@@ -22,7 +26,7 @@ from dataclasses import dataclass
 from typing import Any
 
 __all__ = ["UnitSystem", "UnitError", "is_quantity", "parse_quantity", "kind_dimension", "dimension_name", "convert",
-           "active", "use", "SCHEMA_VERSIONS", "check_schema_version"]
+           "active", "use", "SCHEMA_VERSIONS", "check_schema_version", "is_material_value", "material_value"]
 
 SCHEMA_VERSIONS = ("1",)
 Dim = tuple[int, int, int, int]                       # powers of length, mass, time, temperature
@@ -30,6 +34,8 @@ Dim = tuple[int, int, int, int]                       # powers of length, mass, 
 _L, _M, _T, _K = (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (0, 0, 0, 1)
 _FORCE: Dim = (1, 1, -2, 0)
 _PRESSURE: Dim = (-1, 1, -2, 0)
+_ENERGY: Dim = (2, 1, -2, 0)
+_POWER: Dim = (2, 1, -3, 0)
 # name -> (SI factor, dimension)
 _UNITS: dict[str, tuple[float, Dim]] = {
     "m": (1.0, _L), "mm": (1e-3, _L), "cm": (1e-2, _L), "um": (1e-6, _L), "km": (1e3, _L), "in": (0.0254, _L),
@@ -40,19 +46,28 @@ _UNITS: dict[str, tuple[float, Dim]] = {
     "lbf": (4.4482216152605, _FORCE),
     "Pa": (1.0, _PRESSURE), "kPa": (1e3, _PRESSURE), "MPa": (1e6, _PRESSURE), "GPa": (1e9, _PRESSURE),
     "bar": (1e5, _PRESSURE), "psi": (6894.757293168361, _PRESSURE),
+    "J": (1.0, _ENERGY), "mJ": (1e-3, _ENERGY), "kJ": (1e3, _ENERGY), "MJ": (1e6, _ENERGY),
+    "W": (1.0, _POWER), "mW": (1e-3, _POWER), "kW": (1e3, _POWER), "MW": (1e6, _POWER),
     "Hz": (1.0, (0, 0, -1, 0)),
     "K": (1.0, _K), "delta_degC": (1.0, _K),
 }
 _ABSOLUTE_ONLY = {"degC": 273.15}                     # offset to kelvin
 _DIFFERENCE_ONLY = {"delta_degC"}
-_KINDS: dict[str, Dim] = {"length": _L, "mass": _M, "time": _T, "force": _FORCE, "temperature": _K,
-                          "temperature difference": _K}
+_KINDS: dict[str, Dim] = {"length": _L, "mass": _M, "time": _T, "force": _FORCE, "temperature": _K, "power": _POWER,
+                          "energy": _ENERGY, "temperature difference": _K}
 _NAMES: dict[Dim, str] = {(0, 0, 0, 0): "dimensionless", _L: "length", _M: "mass", _T: "time", _K: "temperature",
                           _FORCE: "force", _PRESSURE: "pressure (force/length^2)", (-3, 1, 0, 0): "mass/length^3",
-                          (0, 1, -2, 0): "force/length", (2, 1, -2, 0): "force*length",
+                          (0, 1, -2, 0): "force/length", (2, 1, -2, 0): "force*length (energy)", _POWER: "power",
+                          (-1, 1, -3, 0): "power/length^3", (0, 1, -3, 0): "power/length^2",
+                          (1, 1, -3, -1): "thermal conductivity (power/length/temperature)",
+                          (0, 1, -3, -1): "film coefficient (power/length^2/temperature)",
+                          (-1, 1, -2, -1): "volumetric heat capacity (energy/length^3/temperature)",
+                          (0, 0, 0, -1): "1/temperature", (2, 0, -2, -1): "specific heat (energy/mass/temperature)",
                           (-2, 1, -2, 0): "force/length^3", (1, 0, -2, 0): "length/time^2",
                           (0, 0, -1, 0): "frequency (1/time)"}
 _NUMBER = re.compile(r"^\s*([+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?)\s*(\S.*?)\s*$")
+_FLOAT = r"[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?"
+_MATERIAL = re.compile(rf"^\s*@\s*([\w-]+)\s*\.\s*(\w+)\s*(?:\(\s*([^()]*?)\s*\))?\s*(?:([*/])\s*({_FLOAT}))?\s*$")
 
 
 class UnitError(ValueError):
@@ -64,11 +79,15 @@ def _add(a: Dim, b: Dim, k: int = 1) -> Dim:
 
 
 def _expression(text: str, table: Mapping[str, tuple[float, Dim]]) -> tuple[float, Dim]:
-    """Factor and dimension of a product / quotient of names with integer powers ("kg/m^3", "N*m", "N/mm^2")."""
+    """Factor and dimension of a product / quotient of names with integer powers ("kg/m^3", "N*m", "N/mm^2"); one
+    level of parentheses in a denominator is read as a product ("W/(m*K)", "W/(m K)")."""
+    text = re.sub(r"/\s*\(([^()/]*)\)", lambda m: "/" + "/".join(re.split(r"[*\s]+", m.group(1).strip())), text)
     factor, dim, sign = 1.0, (0, 0, 0, 0), 1
     for tok in re.split(r"(\*|/)", text.replace(" ", "")):
         if tok in ("*", "/"):
             sign = 1 if tok == "*" else -1
+            continue
+        if tok == "1":                                                       # "1/K"
             continue
         m = re.fullmatch(r"([A-Za-z_]+)(?:\^([+-]?\d+))?", tok)
         if not m or m.group(1) not in table:
@@ -102,8 +121,13 @@ def kind_dimension(kind: str) -> Dim | None:
 
 
 def is_quantity(text: str) -> bool:
-    """True for text of the form "<number> <unit>" ("-1 kN"); keywords such as "max" are not quantities."""
-    return _NUMBER.match(text) is not None
+    """True for text of the form "<number> <unit>" ("-1 kN"); keywords such as "max" and plain numbers are not
+    quantities (PyYAML reads ``1e-6`` as text)."""
+    try:
+        float(text)
+    except ValueError:
+        return _NUMBER.match(text) is not None
+    return False
 
 
 def parse_quantity(text: str) -> tuple[float, Dim, str]:
@@ -163,8 +187,52 @@ class UnitSystem:
         return value / (self.length ** dim[0] * self.mass ** dim[1])
 
 
+def is_material_value(text: str) -> bool:
+    """True for a value taken from the engineering materials ("@al_6061_t6.Fty / 1.4")."""
+    return text.lstrip().startswith("@")
+
+
+def material_value(text: str, kind: str = "", system: UnitSystem | None = None) -> float:
+    """``"@<material>.<property>[(<temperature>)] [*|/ <factor>]"`` as a number of ``system`` for a parameter of unit
+    ``kind`` (:data:`~toporlogy.core.material_data.ENGINEERING_MATERIALS`)."""
+    from toporlogy.core.material_data import PROPERTY_UNITS, engineering_material
+    m = _MATERIAL.match(text)
+    if not m:
+        raise UnitError(f'"{text}": expected "@<material>.<property>", optionally "(<temperature>)" and "* <factor>" '
+                        'or "/ <factor>", e.g. "@al_6061_t6.k(250 K)"')
+    T = None
+    if m.group(3) is not None:
+        t, dim, unit = parse_quantity(m.group(3)) if is_quantity(m.group(3)) else (0.0, None, "")
+        if dim != _K or unit in _DIFFERENCE_ONLY:
+            raise UnitError(f'"{text}": the temperature needs a unit, e.g. (250 K) or (20 degC)')
+        T = t
+    try:
+        value = engineering_material(m.group(1)).at(m.group(2), T)
+    except (KeyError, ValueError) as e:
+        raise UnitError(f'"{text}": {e.args[0]}') from None
+    if m.group(4):
+        f = float(m.group(5))
+        if f == 0:
+            raise UnitError(f'"{text}": the factor must not be 0')
+        value = value * f if m.group(4) == "*" else value / f
+    unit = PROPERTY_UNITS[m.group(2)]
+    got: Dim = (0, 0, 0, 0) if unit == "1" else _expression(unit, _UNITS)[1]
+    want = kind_dimension(kind)
+    if want is None or want == (0, 0, 0, 0):
+        if got == (0, 0, 0, 0):
+            return value
+        raise UnitError(f'"{text}" is a {dimension_name(got)}; this parameter has no physical unit')
+    if got != want:
+        raise UnitError(f'"{text}" is a {dimension_name(got)}; this parameter is a {dimension_name(want)}')
+    if system is None:
+        raise UnitError(f'"{text}" has a unit ({unit}): it needs the top-level units: section')
+    return system.from_si(value, want)
+
+
 def convert(text: str, kind: str, system: UnitSystem) -> float:
-    """``text`` ("210 GPa") as a number of ``system`` for a parameter of unit ``kind``."""
+    """``text`` ("210 GPa", "@al_6061_t6.E") as a number of ``system`` for a parameter of unit ``kind``."""
+    if is_material_value(text):
+        return material_value(text, kind, system)
     want = kind_dimension(kind)
     if want is None:
         raise UnitError(f'"{text}": this parameter has no physical unit ({kind or "none"}); give a plain number')

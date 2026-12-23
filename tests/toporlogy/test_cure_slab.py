@@ -15,7 +15,7 @@ from typing import Any
 import numpy as np
 import pytest
 import scipy.sparse as sp
-from scipy.integrate import solve_ivp
+from scipy.integrate import solve_ivp, trapezoid
 from scipy.optimize import brentq
 
 from toporlogy.core import cure as C
@@ -104,7 +104,7 @@ def mol(N: int, bc: str, rtol: float) -> dict[str, np.ndarray]:
                     atol=np.concatenate([np.full(N + 1, 1e-9), np.full(N + 1, 1e-12)]), jac_sparsity=S.tocsr())
     assert sol.success and sol.y.shape[1] == len(T_OUT)
     T, a = sol.y[:N + 1], sol.y[N + 1:]
-    return {"Tc": T[0].copy(), "Ts": T[-1].copy(), "abar": np.trapezoid(a, dx=h, axis=0) / L}
+    return {"Tc": T[0].copy(), "Ts": T[-1].copy(), "abar": trapezoid(a, dx=h, axis=0) / L}
 
 
 def dT_ref(ref: dict[str, np.ndarray]) -> float:
@@ -241,7 +241,7 @@ def test_ts7c_energy_balance_and_controls() -> None:
         T0_, a0_ = slab.T.copy(), slab.alpha.copy()
         r = slab.step(dt)
         T1 = slab.T
-        stored = RHO * CP * LX * np.trapezoid(T1[:n + 1] - T0_[:n + 1], y)       # column x = 0 (x-uniform field)
+        stored = RHO * CP * LX * trapezoid(T1[:n + 1] - T0_[:n + 1], y)       # column x = 0 (x-uniform field)
         reaction = RHO * DH * float(np.sum(slab.weights * (slab.alpha - a0_)))
         inflow = dt * HC * LX * (T0 - T1[n])                                    # backward Euler: flux at t_{n+1}
         inflow_old = dt * HC * LX * (T0 - T0_[n])                               # start-of-step flux (explicit)

@@ -116,10 +116,11 @@ def _loads(ctx: BuildContext, specs: Sequence[dict[str, Any]], path: str, prefix
     return out
 
 
-def _boundary_conditions(domain: Any, supports: list[Any], cases: list[Any], combos: list[Any]) -> Any:
+def _boundary_conditions(domain: Any, supports: list[Any], cases: list[Any], combos: list[Any],
+                         heat_sinks: bool = False) -> Any:
     from toporlogy.boundary import BoundaryConditions
     try:
-        return BoundaryConditions(domain, supports, cases, combos)
+        return BoundaryConditions(domain, supports, cases, combos, allow_unsupported=heat_sinks)
     except ValueError as e:
         raise ConfigError(str(e), "load_cases") from None
 
@@ -160,9 +161,12 @@ def _explicit_interfaces(ctx: BuildContext, specs: dict[str, Any]) -> dict[str, 
     return out
 
 
-def _check_bc(bcs: Any, cases: list[dict[str, Any]]) -> Any:
-    """bc.check(); errors → ConfigError at supports / load_cases.<i>[.supports]."""
+def _check_bc(bcs: Any, cases: list[dict[str, Any]], heat_sinks: bool = False) -> Any:
+    """bc.check(); errors → ConfigError at supports / load_cases.<i>[.supports]. ``heat_sinks``: the supports only fix
+    temperatures, so the rigid-body and over-constraint findings do not apply."""
     rep = bcs.check()
+    if heat_sinks:
+        rep.issues[:] = [it for it in rep.issues if it.code not in ("rigid-body", "over-constrained")]
     if rep.errors:
         names = [c["name"] for c in cases]
         errs = []
@@ -227,8 +231,9 @@ def build(resolved: dict[str, Any]) -> Setup:
     from toporlogy.optimization.study import Study
 
     r = resolved
-    from toporlogy.configuration.schema import NO_LOAD_PHYSICS
-    no_load = r["physics"]["type"] in NO_LOAD_PHYSICS
+    from toporlogy.configuration.schema import NO_LOAD_PHYSICS, THERMAL_LOAD_PHYSICS, UNHELD_PHYSICS
+    thermal = r["physics"]["type"] in THERMAL_LOAD_PHYSICS              # the temperature is a load of its own
+    no_load = r["physics"]["type"] in NO_LOAD_PHYSICS or (thermal and not r["load_cases"])
     combos_r = r.get("combinations") or []
     weights = [float(c["weight"]) for c in r["load_cases"]] + [float(c["weight"]) for c in combos_r]
     ctx = BuildContext(config=r, material=dict(r["material"]), run=dict(r["run"]),
@@ -267,7 +272,8 @@ def build(resolved: dict[str, Any]) -> Setup:
         dummy._no_interface = True
         lcs = [LoadCase("modal", [dummy])]
     combos = [Combination(cb["name"], dict(cb["factors"])) for cb in combos_r]
-    bcs = _boundary_conditions(d, default_sup, lcs, combos)
+    sinks = r["physics"]["type"] in UNHELD_PHYSICS
+    bcs = _boundary_conditions(d, default_sup, lcs, combos, sinks)
 
     cb = r.get("connectivity")
     plan = None
@@ -307,9 +313,9 @@ def build(resolved: dict[str, Any]) -> Setup:
             # those are counted in frozen_interface_cells / the domain's keep, so count the new tie cells only
             info["ties"] = int((plan.ties & ~d0.keep).sum())
             d = ctx.domain = plan.domain
-            bcs = _boundary_conditions(d, default_sup, lcs, combos)
+            bcs = _boundary_conditions(d, default_sup, lcs, combos, sinks)
     ctx.bc = bcs
-    rep = _check_bc(bcs, r["load_cases"])
+    rep = _check_bc(bcs, r["load_cases"], sinks)
     if no_load:
         F = d.load_vector(1)
         cases: list[dict[str, Any]] = []
@@ -321,7 +327,7 @@ def build(resolved: dict[str, Any]) -> Setup:
                 where = join("load_cases", i) if i < len(r["load_cases"]) else \
                     join("combinations", i - len(r["load_cases"]))
                 raise ConfigError("load case has a load that is not finite (NaN or Inf)", where)
-            if not np.any(F[:, i]):
+            if not np.any(F[:, i]) and not thermal:
                 path = join("load_cases", i) if i < len(r["load_cases"]) else \
                     join("combinations", i - len(r["load_cases"]))
                 raise ConfigError("load case has zero load", path)
@@ -343,6 +349,9 @@ def build(resolved: dict[str, Any]) -> Setup:
     own = getattr(ctx.physics, "state_loads", None)
     if own is not None:                                 # the physics brings its load (plate: 3 DOFs per node)
         F = np.asarray(own, float)
+    extend = getattr(ctx.physics, "extend_loads", None)
+    if extend is not None:                              # more unknowns than displacements (thermomechanical)
+        F = np.asarray(extend(F), float)
     for i, lk in enumerate(r["chain"]):
         ctx.links.append(B("link", lk, ctx, join("chain", i)))
     ctx.chain = Chain(ctx.links)

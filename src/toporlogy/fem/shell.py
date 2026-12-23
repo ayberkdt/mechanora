@@ -257,8 +257,8 @@ def cylinder_surface(radius: float, length: float, n_theta: int, n_z: int, angle
     nt = len(theta)
     T, Z = np.meshgrid(theta, z)
     nodes = np.column_stack([radius * np.cos(T.ravel()), radius * np.sin(T.ravel()), Z.ravel()])
-    i, j = np.meshgrid(np.arange(n_theta), np.arange(n_z))
-    i, j = i.ravel(), j.ravel()
+    ii, jj = np.meshgrid(np.arange(n_theta), np.arange(n_z))
+    i, j = ii.ravel(), jj.ravel()
     ip = (i + 1) % nt
     facets = np.column_stack([i + nt * j, ip + nt * j, ip + nt * (j + 1), i + nt * (j + 1)])
     sets = {"bottom": np.arange(nt), "top": nt * n_z + np.arange(nt)}

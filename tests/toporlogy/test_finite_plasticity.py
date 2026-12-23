@@ -45,7 +45,9 @@ def dev(A: np.ndarray) -> np.ndarray:
 def rot(axis: np.ndarray, t: float) -> np.ndarray:
     a = np.asarray(axis, float) / np.linalg.norm(axis)
     W = np.array([[0, -a[2], a[1]], [a[2], 0, -a[0]], [-a[1], a[0], 0]])
-    return expm(t * W)
+    # Rodrigues' formula, orthogonal to rounding: scipy.linalg.expm(t W) is off by up to 7e-14 with SciPy 1.18.1, which
+    # the small elastic strain of F08 (5e-4) turns into 3e-10 of the stress
+    return np.eye(3) + math.sin(t) * W + (1.0 - math.cos(t)) * W @ W
 
 
 def step(m: FiniteJ2Hencky, F: np.ndarray, st: dict, tangent: bool = False):

@@ -1,0 +1,33 @@
+python -m pytest tests/toporlogy/test_fail_safe.py -q -s -p no:randomly -p no:cacheprovider @ working tree on 9cb684c, counts of FS7 and FS8 corrected
+
+FS1 2-D: 27 damage cases, largest difference 4.8e-14
+.
+FS1 3-D: 15 damage cases, largest difference 2.6e-14
+.
+FS2 {}: 2.2e-11
+.
+FS2 {'aggregate': 'ks', 'parameter': 20.0, 'scale': 50.0}: 1.9e-11
+.
+FS2 {'loss': 0.8, 'stride': 2, 'weights': [0.5, 2.0]}: 1.6e-10
+.
+FS2 {'protect': ['loads', 'supports']}: 2.8e-11
+.
+FS3 2-D: 4 positions, ratio 1.7500, error 5.1e-15
+.
+FS3 3-D: 4 positions, ratio 1.7500, error 4.8e-14
+.
+FS4 10 cases: intact 73.24, damaged 81.77 … 207, p-norm 221.7
+.
+FS5 nominal: 81 iterations, intact 31.086, worst ratio 44.08, median 1.956
+
+FS5 fail-safe: 100 iterations, intact 38.816, worst ratio 6.203, median 1.393
+FS5 price 1.249 x intact compliance, worst loss ratio better by 7.11
+.
+FS6 value 0.0e+00, gradient 2.7e-17
+...
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+13 passed in 17.54s
+exit code 0

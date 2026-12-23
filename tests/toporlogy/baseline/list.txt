@@ -79,8 +79,9 @@ link  - chain link (design -> physical density) (11)
                         axis=z
   symmetry              planes=? [length]
 
-interpolation  - physical density -> element modulus (6)
+interpolation  - physical density -> element modulus (7)
   hashin_shtrikman  emin_ratio=1e-06
+  lattice           cell=gyroid_sheet  rho_min=0.1  q=3.0  emin_ratio=1e-06  anisotropic=false
   multiphase_simp   penal=3.0  emin_ratio=1e-06
   ramp              q=8.0  emin_ratio=1e-06
   simp              penal=3.0  emin_ratio=1e-06
@@ -90,7 +91,14 @@ interpolation  - physical density -> element modulus (6)
 solver  - linear solver (1)
   direct  method=auto
 
-physics  - physics model (state solve) (9)
+physics  - physics model (state solve) (13)
+  conjugate_heat        viscosity=? [force*time/length^2]  alpha_max=? [force*time/length^4]
+                        k_fluid=? [power/length/temperature]  k_solid=? [power/length/temperature]
+                        heat_capacity=? [energy/length^3/temperature]  density=0.0 [mass/length^3]
+                        inlets=null  outlets=null  symmetry=null
+                        inlet_temperature=0.0 [temperature]  temperatures=null
+                        source_density=0.0 [power/length^3]  power=0.0 [power]  source=null
+                        q_conductivity=0.0  warm_start=true  rtol=1e-10  max_iter=30  element=null
   dynamics_newmark      dt=null [time]  n_steps=null  profile=step  pulse_duration=null [time]
                         period=null [time]  rayleigh_alpha=0.0  rayleigh_beta=0.0
                         rhomin_ratio=1e-06  element=null  checkpoint_every=null
@@ -98,6 +106,13 @@ physics  - physics model (state solve) (9)
   elasticity_gmg        element=null  tol=1e-08  maxit=300  direct_below=4000 [active elements]
                         fallback_max_elements=120000 [active elements]  warm_start=true
                         allow_inexact=false
+  flow                  viscosity=? [force*time/length^2]  alpha_max=? [force*time/length^4]
+                        density=0.0 [mass/length^3]  inlets=null  outlets=null  symmetry=null
+                        warm_start=true  rtol=1e-10  max_iter=30  element=null
+  heat_conduction       conductivity=1.0 [power/length/temperature]
+                        source_density=0.0 [power/length^3]  power=0.0 [power]  source=null
+                        sink_temperature=0.0 [temperature]  surfaces=null  interface=null
+                        sides=null  stefan_boltzmann=null  rtol=1e-11  max_iter=60  element=null
   modal                 element=null  n_modes=6  sigma=0.0 [eigenvalue]  tol=0.0  mass=linear
                         rhomin_ratio=0.0  mass_threshold=0.1  mass_q=6.0
                         added_mass=0.0 [mass (total)]  added_mass_at=null  cluster_tol=0.001
@@ -107,16 +122,22 @@ physics  - physics model (state solve) (9)
                         load_steps=10  max_iter=30  rtol=1e-09  min_step=0.0001 [load factor]
                         warm_start=false  solver=direct  cutoff_policy=adaptive  line_search=none
                         merit=residual  follower_where=null  follower_p=0.0 [force/length^2]
-  plate                 thickness=null  edge=simply_supported  pressure=0.0  force=0.0  at=null
+  plate                 thickness=null [length]  edge=simply_supported
+                        pressure=0.0 [force/length^2]  force=0.0 [force (total)]  at=null
                         shear=reduced
   tensor_elasticity     element=null  solver=direct
-  thermoelastic         alpha=null  delta_T=0.0  element=null
-  transient_heat        dt=null [time]  n_steps=null  theta=1.0  conductivity=1.0  capacity=1.0
-                        capacity_min_ratio=0.001  initial_temperature=0.0  sink_temperature=0.0
-                        source_density=0.0  power=0.0  source=null  element=null
-                        checkpoint_every=null
+  thermoelastic         alpha=null [temperature^-1]  delta_T=0.0 [temperature difference]
+                        element=null
+  thermomechanical      alpha=null [temperature^-1]  heat=null  T_ref=0.0 [temperature]
+                        element=null
+  transient_heat        dt=null [time]  n_steps=null  theta=1.0
+                        conductivity=1.0 [power/length/temperature]
+                        capacity=1.0 [energy/length^3/temperature]  capacity_min_ratio=0.001
+                        initial_temperature=0.0 [temperature]  sink_temperature=0.0 [temperature]
+                        source_density=0.0 [power/length^3]  power=0.0 [power]  source=null
+                        element=null  checkpoint_every=null
 
-response  - objective or constraint response (31)
+response  - objective or constraint response (40)
   buckling                      load_factor=null  n_modes=6  rho=50.0  case=0  penal_g=3.0
                                 scale=null  preload_case=null  exclude=null
   centre_of_mass                axis=x
@@ -134,17 +155,31 @@ response  - objective or constraint response (31)
   eigenvalue                    k=1
   end_compliance                weights=null
   end_strain_energy             weights=null
+  fail_safe_compliance          size=?  stride=null  protect=["loads"]  loss=1.0  floor=1e-09
+                                aggregate=pnorm  parameter=12.0  weights=null  scale=1.0
+  flow_dissipation              (no parameters)
+  fluid_volume                  weighted=false
   frequency                     k=1  E_unit=1.0  rho_unit=1.0  length_unit=1.0
   grey_level                    source=xphys
+  harmonic_compliance           frequency=?  loss_factor=0.02  alpha=0.0  beta=0.0  mass=two_range
+                                added_mass=0.0 [mass]  added_mass_at=null  aggregate=sum
+                                parameter=null  weights=null
+  harmonic_displacement         where=?  direction=?  frequency=?  base=null  loss_factor=0.02
+                                alpha=0.0  beta=0.0  mass=two_range  added_mass=0.0 [mass]
+                                added_mass_at=null  aggregate=sum  parameter=null  weights=null
   inertia                       i=z  j=null
   local_volume                  t_max=null [length]  radius=null [elements]  member=null  p=16.0
                                 aggregate=pmean  adaptive=0.0  outside=void  source=xphys
   mass                          (no parameters)
   maximize                      response=?
+  mean_temperature              where=null
   min_eigenvalue_ks             n_modes=3  rho=50.0  scale=null  kind=ks
   min_frequency                 f_min=? [Hz]  n_modes=1  rho=50.0  E_unit=1.0  rho_unit=1.0
                                 length_unit=1.0
+  peak_temperature              T_max=? [temperature]  where=null  reference=null [temperature]
+                                aggregate=pnorm  parameter=8.0  adaptive=0.5  q=0.0
   phase_volume                  phases=null  weighted=false
+  pressure_drop                 inlet=?  outlet=?
   robust_compliance             realisations=["eroded", "intermediate", "dilated"]  aggregate=ks
                                 rho=50.0  p=16.0  scale=null  weights=null
   scenario_compliance           measure=mean  k=0.0  alpha=0.95  scale=1.0
@@ -154,6 +189,7 @@ response  - objective or constraint response (31)
   stress_augmented_lagrangian   objective=?  sigma_lim=null [force/length^2]  form=polynomial
                                 mu0=10.0  alpha=1.1  mu_max=10000.0  penal=3.0  q=0.5
                                 exclude=null  cases=null  reference=first  criterion=null
+  thermal_compliance            reference=null [temperature]
   transient_thermal_compliance  (no parameters)
   volume                        weighted=false
   weighted_sum                  responses=?  weights=null  references=null
@@ -169,16 +205,27 @@ optimizer  - optimizer (4)
   simpl  line_search=armijo  c1=0.0001  max_backtrack=10  alpha_min=1e-12
          alpha_max=1000000000000.0  shift_tol=1e-10  psi_max=30.0  max_cycles=200
 
-schedule  - continuation schedule (3)
-  beta_continuation    beta0=1.0  beta_max=16.0  every=25  tol=null
-  multiplier_update    every=5  tol=0.001  min_updates=1  beta0=null  beta_max=16.0  beta_every=25
-                       reset_optimizer=false
-  robust_continuation  beta0=1.0  beta_max=32.0  every=50  tol=null  volume_every=20  target=null
-                       update_volume=true
+schedule  - continuation schedule (4)
+  beta_continuation           beta0=1.0  beta_max=16.0  every=25  tol=null
+  interpolation_continuation  values=?  every=50  tol=null
+  multiplier_update           every=5  tol=0.001  min_updates=1  beta0=null  beta_max=16.0
+                              beta_every=25  reset_optimizer=false
+  robust_continuation         beta0=1.0  beta_max=32.0  every=50  tol=null  volume_every=20
+                              target=null  update_volume=true
 
-post  - post-processing step after the run (11)
+post  - post-processing step after the run (16)
+  bolt_check            positions=? [length]  axis=?  thread=?  bolt_E=? [force/length^2]
+                        bolt_Ftu=? [force/length^2]  bolt_Fty=? [force/length^2]
+                        bolt_Fsu=? [force/length^2]  grip_thickness=? [length]
+                        grip_E=? [force/length^2]  bearing=? [length]  hole=? [length]
+                        fs_ultimate=?  fs_yield=?  fs_separation=?  fs_slip=1.0  fitting=1.15
+                        torque=null [force*length]  nut_factor=null  preload=null [force]
+                        scatter=0.35  relaxation=0.05  count=1  load_plane=1.0  friction=null
+                        threads_in_shear=true  where=null  volume=constraint  threshold=0.5
   connectivity_gate     threshold=0.5  connectivity=face  robust_thresholds=[0.3, 0.7]
                         erosion=true  voids=fail  repair=none  section=2
+  damage_check          size=?  stride=null  protect=["loads"]  loss=1.0  floor=1e-09
+                        volume=constraint  threshold=0.5  max_ratio=null
   discrete_check        volume=constraint  threshold=0.5  max_ratio=null
   export                formats=["stl"]  name=part  print_stock=true  length_unit=null
   finalize              preserve=null  name=part  write=true  upsample=4  interp_order=1
@@ -190,13 +237,20 @@ post  - post-processing step after the run (11)
                         project_to_implicit=true  feature_tol=null  feature_angle_deg=60.0
                         adaptive_radius=0.0  target_faces=null  envelope=voxel
   homogenize            bc=periodic
+  lattice_infill        cell_size=? [length]  cell=null  rho_min=null  solid_above=0.9
+                        void_below=null  skin=0.0 [length]  points_per_cell=null  formats=["stl"]
   manufacturing_checks  max_bodies=1  max_voids=0  min_wall=null [length]  wall_statistic=p1
                         wall_method=ray  build_direction=[0.0, 0.0, 1.0]  overhang_deg=45.0
                         plate_level=null [length]  max_overhang_fraction=null
                         min_concave_radius=null [length]
   measure_lengthscale   threshold=0.5  outside=void  upsample=null  smooth=0.0 [elements]
                         margin=0.0 [length]  percentiles=[1.0, 5.0, 50.0]  radii=[] [length]
+  michell_reference     max_nodes=400  max_ratio=null  volume=constraint  threshold=0.5
   phase_report          surfaces=true
+  random_vibration      axis=?  psd=?  Q=25.0  n_modes=12  added_mass=0.0 [mass]
+                        added_mass_at=null  gravity=null  sigma=3.0
+                        allowable=null [force/length^2]  safety=1.0  sn_C=null  sn_k=null
+                        duration=60.0  volume=constraint  threshold=0.5
   reverify              E=null [force/length^2]  nu=null  size=null [length]  surface_edge=null
                         timeout=600.0  compare_voxel=true
   symmetry_check        planes=? [length]  threshold=0.5  mesh=true

@@ -364,7 +364,9 @@ def _implicit_error(V: np.ndarray, implicit: Implicit) -> dict[str, float]:
 def _mean_curvature(phi: np.ndarray, h: float) -> np.ndarray:
     g = np.gradient(ndimage.gaussian_filter(phi, 1.0), h)
     n = np.sqrt(sum(x * x for x in g)) + 1e-12
-    div = sum(np.gradient(g[k] / n, h, axis=k) for k in range(3))
+    div = np.zeros_like(n)
+    for k in range(3):
+        div = div + np.asarray(np.gradient(g[k] / n, h, axis=k))
     return 0.5 * div
 
 

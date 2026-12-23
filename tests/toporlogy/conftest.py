@@ -31,11 +31,21 @@ import _verification as V  # noqa: E402
 def pytest_configure(config: pytest.Config) -> None:
     for b, what in V.BACKENDS.items():
         config.addinivalue_line("markers", f"{b}: needs the optional backend: {what}")
+    config.addinivalue_line("markers", "rounding_level: a strict xfail whose recorded failure is at rounding level; "
+                                       "outside the reference environment a pass is reported, not an error (_anchors)")
 
 
 @pytest.hookimpl(tryfirst=True)
 def pytest_collection_modifyitems(session: pytest.Session, config: pytest.Config, items: list[pytest.Item]) -> None:
     V.COLLECTED[:] = [V.item_record(i) for i in items]          # before -m / -k deselection (strict-xfail ledger)
+    rounding = [i for i in items if i.get_closest_marker("rounding_level")]
+    if rounding:
+        import _anchors
+        if not _anchors.is_reference():
+            for i in rounding:
+                i.own_markers[:] = [pytest.mark.xfail(strict=False, **{k: v for k, v in m.kwargs.items()
+                                                                       if k != "strict"}).mark
+                                    if m.name == "xfail" else m for m in i.own_markers]
 
 
 def pytest_collection_finish(session: pytest.Session) -> None:

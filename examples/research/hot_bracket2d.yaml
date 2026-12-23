@@ -1,0 +1,38 @@
+# Lightest 6061-T6 bracket (80 x 40 x 4 mm) that holds an electronics box: 100 N down and 6 W of heat at the tip, bolted
+# to a 20 degC wall. Requirements: tip deflection at most 0.05 mm with load and temperature together, hottest point at
+# most 85 degC. The temperature field, the thermal strain and the thermal load all follow the design.
+# physics thermomechanical: docs/foundations/prereg/TMD_T4_thermomechanical.md
+name: hot_bracket2d
+units: {length: mm, force: N}
+domain:
+  type: box
+  shape: [64, 32]
+  h: "1.25 mm"
+  thickness: "4 mm"
+  keep: [{type: box, lo: [75, 13.75], hi: [80, 26.25]}]          # the pad under the box: heat needs metal to enter
+material: {catalog: al_6061_t6}
+physics:
+  type: thermomechanical
+  alpha: "@al_6061_t6.alpha(293 K)"
+  T_ref: "20 degC"
+  heat:
+    conductivity: "@al_6061_t6.k(300 K)"
+    power: "6 W"
+    source: {type: in_box, lo: [75, 13.7], hi: [80, 26.3]}
+    sinks: [{where: {type: plane, axis: x, at: min}, value: "20 degC"}]
+supports:
+  - {type: fixed, where: {type: plane, axis: x, at: min}}
+load_cases:
+  - {loads: [{type: force, where: {type: in_box, lo: [80, 13.7], hi: [80, 26.3]}, force: ["0 N", "-100 N"]}]}
+chain:
+  - {type: density_filter, rmin: 2.5}
+  - {type: heaviside_projection, beta: 1.0, eta: 0.5}
+objective: volume
+constraints:
+  - {response: {type: displacement, where: {type: point, at: [max, mid]}, direction: [0, -1]},
+     upper: 0.05}                                           # mm
+  - {response: {type: peak_temperature, T_max: "85 degC"}}
+optimizer: {type: mma, move: 0.15}
+schedule: {type: beta_continuation, beta_max: 16, every: 25}
+run: {max_iter: 250, tol: 0.01, move_beta_ref: 2}             # smaller steps as the projection sharpens
+post: [vtu]

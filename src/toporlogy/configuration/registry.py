@@ -134,6 +134,9 @@ class Param:
             raise ConfigError(f"expected {_TYPE_NAMES[self.type]}, got null", path)
         t = self.type
         if t is None:
+            if isinstance(value, str) and self.unit and self.nested is None \
+                    and (_units.is_quantity(value) or _units.is_material_value(value)):
+                return _with_unit(value, self.unit, path, ConfigError(f"cannot read {_show(value)}", path))
             return _plain(value)
         bad = ConfigError(f"expected {_TYPE_NAMES[t]}, got {_show(value)}", path)
         if t is bool:
@@ -173,8 +176,12 @@ class Param:
         if t is list:
             items = list(value) if isinstance(value, list | tuple) else [value]
             if self.unit and _units.active() is not None:
-                items = [_with_unit(v, self.unit, path, bad) if isinstance(v, str) and _units.is_quantity(v) else v
-                         for v in items]
+                def one(v: Any) -> Any:                                 # also inside a list of points
+                    if isinstance(v, list | tuple):
+                        return [one(w) for w in v]
+                    return _with_unit(v, self.unit, path, bad) if isinstance(v, str) and (
+                        _units.is_quantity(v) or _units.is_material_value(v)) else v
+                items = [one(v) for v in items]
             return _plain(items)
         return value
 
@@ -182,6 +189,11 @@ class Param:
 def _with_unit(value: str, unit: str, path: str, bad: ConfigError) -> float:
     """A number with a unit ("210 GPa"), converted into the config's units section; without one, ``bad``."""
     system = _units.active()
+    if _units.is_material_value(value):
+        try:
+            return _units.material_value(value, unit, system)
+        except _units.UnitError as e:
+            raise ConfigError(str(e), path) from None
     if system is None or not unit:
         if _units.is_quantity(value):
             raise ConfigError(f"{bad.errors[0][1]} (a value with a unit needs the top-level units: section and a "

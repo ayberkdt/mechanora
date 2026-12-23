@@ -48,10 +48,12 @@ class BoundaryConditions:
     supports : default supports of every case without its own
     cases : load cases (names unique)
     combinations : optional linear combinations; :meth:`F` then returns cases followed by combinations
+    allow_unsupported : accept a case without supports (a scalar physics whose supports are heat sinks and may be
+        missing); default: refused
     """
 
     def __init__(self, domain: Domain, supports: Sequence[Support], cases: Sequence[LoadCase],
-                 combinations: Sequence[Combination] = ()) -> None:
+                 combinations: Sequence[Combination] = (), allow_unsupported: bool = False) -> None:
         self.domain = domain
         self.info = part_info(domain)
         self.supports = list(supports)
@@ -80,7 +82,7 @@ class BoundaryConditions:
         resolved: dict[tuple[int, ...], ConstraintSet] = {}
         for c in self.cases:
             sup = list(c.supports) if c.supports is not None else self.supports
-            if not sup:
+            if not sup and not allow_unsupported:
                 raise ValueError(f"load case {c.name!r} has no supports")
             ids = tuple(id(s) for s in sup)
             if ids not in resolved:
@@ -321,7 +323,7 @@ class BoundaryConditions:
                           f"than one support ({cs.redundant_rows} redundant constraint row(s)); check that this "
                           "is intended", tag))
             ns = int(self.info.surface.sum())
-            ncon = len(np.unique(np.concatenate([p[2] for p in cs.per_support])))
+            ncon = len(np.unique(np.concatenate([p[2] for p in cs.per_support]))) if cs.per_support else 0
             if ncon > 0.5 * ns:
                 add(Issue("warning", "over-constrained", f"supports cover {ncon / ns:.0%} of the surface nodes - "
                           "a stiff, over-constrained model", tag))

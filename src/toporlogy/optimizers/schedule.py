@@ -1,9 +1,15 @@
-"""Continuation schedules (β of the projection, later SIMP penalty, move limits)."""
+"""Continuation schedules: β of the projection, exponent of the interpolation."""
 from __future__ import annotations
 
-from toporlogy.design.chain import Chain, HeavisideProjection
+import math
+from collections.abc import Sequence
 
-__all__ = ["Schedule", "BetaContinuation"]
+import torch
+
+from toporlogy.design.chain import Chain, HeavisideProjection
+from toporlogy.design.interp import RAMP, SIMP
+
+__all__ = ["Schedule", "BetaContinuation", "InterpolationContinuation"]
 
 
 class Schedule:
@@ -62,3 +68,50 @@ class BetaContinuation(Schedule):
     def state(self) -> dict[str, float]:
         # no projection: no β to report (a NaN column would reach history.jsonl as a non-standard NaN token)
         return {"beta": self.beta} if self.proj is not None else {}
+
+
+class InterpolationContinuation(Schedule):
+    """The exponent ``p`` of SIMP or ``q`` of RAMP through ``values``: the next one every ``every`` iterations or when
+    the design change falls to ``tol``.
+
+    A minimum of the final interpolation reached from the uniform start is often a poor local one; the first values make
+    the problem easier (p = 1 for stiffness: convex; a large q for channel flow: grey material is almost as open as the
+    fluid) and lead to a better one. Which optimum is found still depends on the values: it is a heuristic, not a
+    guarantee. Check: docs/foundations/prereg/TMD_T3b_continuation.md.
+    """
+
+    def __init__(self, interp: torch.nn.Module, values: Sequence[float], every: int = 50, tol: float = 0.01) -> None:
+        if not isinstance(interp, (SIMP, RAMP)):
+            raise ValueError(f"interpolation continuation: SIMP or RAMP interpolation only, got "
+                             f"{type(interp).__name__}")
+        self.interp, self.name = interp, "penal" if isinstance(interp, SIMP) else "q"
+        self.values = [float(v) for v in values]
+        low = 1.0 if self.name == "penal" else 0.0
+        if not self.values or not all(math.isfinite(v) and v >= low for v in self.values):
+            raise ValueError(f"interpolation continuation: values must be finite numbers >= {low:g} ({self.name}), got "
+                             f"{list(values)}")
+        if every < 1:
+            raise ValueError(f"interpolation continuation: every must be >= 1, got {every}")
+        self.every, self.tol = int(every), float(tol)
+        self.reset()
+
+    def _set(self, step: int) -> None:
+        self._step, self._count = step, 0
+        setattr(self.interp, self.name, self.values[step])
+
+    def reset(self) -> None:
+        self._set(0)
+
+    @property
+    def finished(self) -> bool:  # type: ignore[override]
+        return self._step == len(self.values) - 1
+
+    def update(self, iteration: int, change: float) -> bool:
+        self._count += 1
+        if self.finished or (self._count < self.every and change > self.tol):
+            return False
+        self._set(self._step + 1)
+        return True
+
+    def state(self) -> dict[str, float]:
+        return {self.name: self.values[self._step]}

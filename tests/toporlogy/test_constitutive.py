@@ -279,7 +279,7 @@ def test_j4_consistent_tangent_matches_finite_difference(hardening):
         r = m.evaluate(Kinematics(eps[k:k + 1], "small"), None, st, MaterialRequest())
         # distance of the trial point from the yield surface
         s_tr = 2 * m.mu * (eps[k] - np.trace(eps[k]) / 3 * np.eye(3) - st["plastic_strain"][0])
-        f_tr = math.sqrt(1.5) * np.linalg.norm(s_tr) - float(m.kappa(st["alpha"]))
+        f_tr = math.sqrt(1.5) * np.linalg.norm(s_tr) - float(np.asarray(m.kappa(st["alpha"])).item())
         if abs(f_tr) <= 1e-6 * SY:
             continue
         used += 1

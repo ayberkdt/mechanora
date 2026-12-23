@@ -8,6 +8,7 @@ import math
 from pathlib import Path
 from typing import Any
 
+from _anchors import assert_anchor
 import numpy as np
 import pytest
 import torch
@@ -67,7 +68,7 @@ def test_fa0_2d_angle_path_is_bit_identical_to_the_code_before_the_change() -> N
     import _fa_fingerprint as fp
     ref = json.loads((HERE / "baseline" / "fa_fingerprint_9d57efc.json").read_text(encoding="utf-8"))
     for name in fp.EXAMPLES:
-        assert fp.study_print(name) == ref[name], name
+        assert_anchor(fp.study_print(name), ref[name], where=name)
 
 
 # ---------------------------------------------------------------------------------------------- FA1 / FA2 / FA3

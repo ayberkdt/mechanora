@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+from _anchors import assert_anchor
 import numpy as np
 import pytest
 import torch
@@ -57,9 +58,9 @@ def test_cc2_pnorm_gradient_fd() -> None:
 def test_cc4_no_extra_constraints_unchanged() -> None:
     st, _ = _mbb()
     r = optimize_viscoelastic(st, 0.5, 1.5, max_iter=5, extra_constraints=[])
-    old = np.array(json.loads((Path(__file__).resolve().parent / "baseline" / "ks1_fingerprint_78bedbb.json")
-                              .read_text(encoding="utf-8"))["x"])
-    assert np.array_equal(r.x, old)
+    old = json.loads((Path(__file__).resolve().parent / "baseline" / "ks1_fingerprint_78bedbb.json")
+                     .read_text(encoding="utf-8"))["x"]
+    assert_anchor(r.x.tolist(), old, rel=1e-6)                      # a design: tolerance of the study anchors
     with pytest.raises(ValueError, match="single objective"):
         optimize_viscoelastic(st, 0.5, 1.5, steps=[0, -1], max_iter=1, extra_constraints=[(lambda res: res.compliance[0], 1.0)])
 

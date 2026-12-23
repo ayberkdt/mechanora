@@ -17,6 +17,7 @@ import sys
 import time
 from pathlib import Path
 
+from _anchors import assert_anchor, is_reference
 import numpy as np
 import pytest
 import torch
@@ -384,9 +385,11 @@ def test_p5_isotropic_t10_unchanged():
     d = T.Domain((4, 2, 2), h=0.5)
     vx = voxel_reference(d, np.linspace(0.3, 1.0, d.ne), [(lambda X: X[:, 0] < 1e-9, [0, 1, 2])],
                          [(lambda X: X[:, 0] > 2 - 1e-9, (0.0, -1.0, 0.2))], 7.0, 0.27)
-    assert h == "c37c6bb4a85341e2bb619a86df7cd6bf8ddf5071c2829a42b485e52ac6a7df6f"
-    assert (c["compliance"], c["max_displacement"], c["vm_max"]) == (3.482339726026348, 3.70297627743529,
-                                                                       13.115959479529819)
+    if is_reference():                                 # the matrix is recorded as a hash only
+        assert h == "c37c6bb4a85341e2bb619a86df7cd6bf8ddf5071c2829a42b485e52ac6a7df6f"
+    for name, ref in (("compliance", 3.482339726026348), ("max_displacement", 3.70297627743529),
+                      ("vm_max", 13.115959479529819)):
+        assert_anchor(c[name], ref, 1e-12, name)
     for got, rec in zip((vx["cases"][0]["compliance"], vx["cases"][0]["max_displacement"]),
                         (57.1186691763344, 59.143123678603374), strict=True):
         assert abs(got - rec) <= 1e-12 * rec

@@ -198,6 +198,11 @@ class TransientHeatPhysics:
         self.T0 = T
         self.n_runs = 0
 
+    @property
+    def free(self) -> np.ndarray:
+        """Unknowns of the state that no support fixes."""
+        return self.heat.system.free
+
     def solve(self, E_active: torch.Tensor, F: Any) -> torch.Tensor:
         raise ValueError("physics transient_heat has no static state u (it integrates a temperature history); use "
                          "the response transient_thermal_compliance")

@@ -1,0 +1,264 @@
+python -m pytest tests/toporlogy/test_material_data.py -q -s -p no:randomly -p no:cacheprovider @ 6217b0b
+MD1 44 laws: max relative error 7.82e-11
+FMD2 derivative 6.30e-08, integral 9.11e-12
+.MD3 E step 1.74e-04, contraction step 5.29e-03, contraction(293 K) 4.70e-04 of the low-temperature value
+..MD5 6061-T6 E NIST / handbook 1.0308; Ti-6Al-4V alpha NIST(293 K) / NASA(0-100 C) 0.8767; k NIST(293 K) / NASA 1.466
+.MD6 copper RRR 213: max deviation 0.058 at 60 K, RMS 0.025; k(0.2 K) / residual-resistance limit 1.00000
+.MD7 6061-T6 E = 68.2581 GPa, rho = 2712.63 kg/m^3
+...MS2 mass ratio x index ratio - 1: 2.84e-14
+..MC1 compliance 30.1155 N mm, relative difference 4.69e-14
+.FFFCONFIG        /tmp/pytest-of-root/pytest-7/test_cl1_command_line0/c.yaml  valid
+grid          10 x 6 elements (2-D, ?), h = 5, box 50 x 30
+elements      60 active | 60 design | 0 keep | 0 void
+DOFs          154 in the part | 77 free | 0 fixed (0 supports)
+load cases    none (physics heat_conduction)
+bc check      OK | 0 errors | 0 warnings
+  heat input 15000 (power) on 7 nodes
+  sides: 60 faces, weight density, convection h = 0.008 to 290, radiation eps = 0.85 to 3
+chain         embed -> density_filter(rmin=1.5) -> passive
+interp        simp
+objective     mean_temperature
+constraints   volume <= 0.5; peak_temperature <= 1
+optimizer     mma | schedule none
+run           max_iter 1 | tol 0.01 | output runs
+NEXT          python -m toporlogy run /tmp/pytest-of-root/pytest-7/test_cl1_command_line0/c.yaml
+.
+=================================== FAILURES ===================================
+________________ test_md1_laws_against_high_precision_equations ________________
+
+    def test_md1_laws_against_high_precision_equations() -> None:
+        worst = 0.0
+        for mat, key in LAWS:
+            law = _law(mat, key)
+            Ts = np.exp(np.linspace(*np.log(law.domain), 42))[1:-1]
+            ref = np.array([float(_exact(law, float(T))) for T in Ts])
+            scale = np.abs(ref).max() if key == "contraction" else np.abs(ref)            # contraction passes through 0
+            worst = max(worst, float((np.abs(law.value(Ts) - ref) / scale).max()))
+        print(f"MD1 {len(LAWS)} laws: max relative error {worst:.2e}")
+>       assert worst <= 1e-12
+E       assert 7.820142413758903e-11 <= 1e-12
+
+tests/toporlogy/test_material_data.py:61: AssertionError
+_____________________ test_mc2_material_values_in_configs ______________________
+
+    def test_mc2_material_values_in_configs() -> None:
+        al = engineering_material("al_6061_t6")
+        stress = {**CANTILEVER, "material": {"catalog": "al_6061_t6"}, "optimizer": "mma",
+                  "constraints": [{"response": "volume", "upper": 0.5},
+                                  {"response": {"type": "stress", "sigma_lim": "@al_6061_t6.Fty / 1.4"}}]}
+        s = build_setup(stress)
+        got = s.config["constraints"][1]["response"]["sigma_lim"]
+        assert abs(got / (al.at("Fty") / 1e6 / 1.4) - 1) <= 1e-13
+        h = build_setup({"units": {"length": "mm", "force": "N"}, **HEAT})
+        assert abs(h.config["physics"]["conductivity"] / al.at("k", 250.0) - 1) <= 1e-13        # mW/(mm K) = W/(m K)
+        assert h.config["physics"]["power"] == 15000.0                                            # N mm / s = mW
+        te = {k: v for k, v in CANTILEVER.items() if k != "optimizer"}
+>       te = build_setup({**te, "optimizer": "mma", "material": {"E0": "@al_6061_t6.E(100 K)", "nu": "@al_6061_t6.nu"},
+                          "physics": {"type": "thermoelastic", "alpha": "@al_6061_t6.alpha(20 degC) * 2",
+                                      "delta_T": "30 K"}})
+
+tests/toporlogy/test_material_data.py:314: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/toporlogy/configuration/build.py:422: in build_setup
+    return build(resolve(apply_overrides(raw, overrides)))
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/configuration/resolve.py:238: in resolve
+    r = resolve_mesh(raw) if is_mesh_config(raw) else _resolve(raw)   # domain type mesh: own path
+                                                      ^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+raw = {'units': {'length': 'mm', 'force': 'N'}, 'domain': {'type': 'box', 'shape': [12, 6], 'h': '2 mm', 'thickness': '3 mm'... 'load_cases': [{'loads': [{'type': 'force', 'where': {'type': 'point', 'at': [...]}, 'force': [0, '-0.2 kN']}]}], ...}
+
+    def _resolve(raw: dict[str, Any]) -> dict[str, Any]:
+        errors: list[tuple[str, str]] = []
+        for k in raw:
+            if k not in SCHEMA_KEYS:
+                errors.append((k, f"unknown top-level key{suggest(k, SCHEMA_KEYS) or ''}"))
+        r: dict[str, Any] = {"name": str(raw.get("name") or "study")}
+        R = REGISTRY.resolve
+    
+        r["domain"] = R("domain", raw["domain"], "domain", errors) if "domain" in raw else None
+        mat = raw.get("material")
+        if isinstance(mat, dict) and "catalog" in mat:
+            from toporlogy.configuration.catalog import material_section
+            try:
+                mat = material_section(mat, U.active())
+            except ValueError as e:
+                errors.append(("material.catalog", str(e)))
+                mat = {k: v for k, v in mat.items() if k != "catalog"}
+        r["material"] = _section(mat, _MATERIAL, "material", errors, "material")
+        r["physics"] = R("physics", raw.get("physics", _DEFAULTS["physics"]), "physics", errors)
+        no_load = r["physics"] is not None and r["physics"]["type"] in NO_LOAD_PHYSICS
+        sinks_only = r["physics"] is not None and r["physics"]["type"] in HEAT_SINK_PHYSICS
+        for k in _REQUIRED + (() if no_load else ("load_cases",)):
+            if k not in raw and not (k == "supports" and sinks_only):
+                errors.append((k, "required key is missing"))
+        r["supports"] = [R("support", s, join("supports", i), errors)
+                         for i, s in enumerate(_list(raw.get("supports"), "supports", errors, 1 if "supports" in raw
+                                                     else 0))]
+        cases = []
+        lc_min = 0 if no_load else (1 if "load_cases" in raw else 0)
+        for i, c in enumerate(_list(raw.get("load_cases"), "load_cases", errors, lc_min)):
+            cp = join("load_cases", i)
+            if not isinstance(c, dict):
+                errors.append((cp, "expected a mapping with loads (and optional name, weight, supports)"))
+                continue
+            head = _section({k: v for k, v in c.items() if k not in ("loads", "supports")}, _CASE, cp, errors,
+                            "load case")
+            if "loads" not in c:
+                errors.append((join(cp, "loads"), "required key of load case is missing"))
+            loads = [R("load", s, join(join(cp, "loads"), j), errors)
+                     for j, s in enumerate(_list(c.get("loads"), join(cp, "loads"), errors, 1 if "loads" in c else 0))]
+            sup = None
+            if c.get("supports") is not None:
+                sup = [R("support", s, join(join(cp, "supports"), j), errors)
+                       for j, s in enumerate(_list(c["supports"], join(cp, "supports"), errors, 1))]
+            cases.append({"name": head.get("name") or f"case{i + 1}", "weight": head.get("weight", 1.0),
+                          "supports": sup, "loads": loads})
+        names_seen = [c["name"] for c in cases]
+        for i, n in enumerate(names_seen):
+            if n in names_seen[:i]:
+                errors.append((join(join("load_cases", i), "name"), f'load case name "{n}" is used twice'))
+        r["load_cases"] = cases
+        combos = []
+        for i, cb in enumerate(_list(raw.get("combinations"), "combinations", errors)):
+            cp = join("combinations", i)
+            s = _section(cb, _COMBINATION, cp, errors, "combination")
+            f = s.get("factors")
+            if f is not None:
+                if not isinstance(f, dict) or not f:
+                    errors.append((join(cp, "factors"), "expected a mapping load case name -> factor"))
+                    f = {}
+                fac = {}
+                for k, v in f.items():
+                    if k not in names_seen:
+                        errors.append((join(join(cp, "factors"), str(k)), f'unknown load case{suggest(k, names_seen)}'))
+                    try:
+                        fac[str(k)] = Param(str(k), None, float).coerce(v, join(join(cp, "factors"), str(k)))
+                    except ConfigError as e:
+                        errors.extend(e.errors)
+                s["factors"] = fac
+            if s.get("name") is not None:
+                s["name"] = str(s["name"])
+                if s["name"] in names_seen:
+                    errors.append((join(cp, "name"), f'name "{s["name"]}" is used twice'))
+                names_seen.append(s["name"])
+            combos.append(s)
+        r["combinations"] = combos
+    
+        rb_raw = raw.get("robust")
+        sized = isinstance(rb_raw, dict) and rb_raw.get("min_solid") is not None
+        chain_raw = _list(raw.get("chain", [{"type": "density_filter"}] if sized else _DEFAULTS["chain"]), "chain",
+                          errors)
+        chain_raw = _resolve_robust(raw, r, chain_raw, errors)
+        links = [R("link", s, join("chain", i), errors) for i, s in enumerate(chain_raw)]
+        if all(lk is not None for lk in links):
+            ok = cast(list[dict[str, Any]], links)          # the same list, every entry checked just above
+            if not any(lk["type"] == "embed" for lk in ok):
+                lead = 0
+                while lead < len(ok) and ok[lead]["type"] in _TYING:
+                    lead += 1
+                links.insert(lead, R("link", "embed", "chain", errors))
+            if r["robust"] is not None and not any(lk["type"] == "heaviside_projection" for lk in ok):
+                at = next((i for i, lk in enumerate(ok) if lk["type"] == "passive"), len(ok))
+                links.insert(at, R("link", {"type": "heaviside_projection", "beta": 1.0,
+                                            "eta": r["robust"].get("eta_i") or 0.5}, "chain", errors))
+            if not any(lk["type"] == "passive" for lk in ok):
+                links.append(R("link", "passive", "chain", errors))
+        r["chain"] = links
+        r["interpolation"] = R("interpolation", raw.get("interpolation", _DEFAULTS["interpolation"]), "interpolation",
+                               errors)
+        r["objective"] = R("response", raw.get("objective", _DEFAULTS["objective"]), "objective", errors)
+    
+        cons = []
+        for i, c in enumerate(_list(raw.get("constraints", []), "constraints", errors)):
+            cp = join("constraints", i)
+            if isinstance(c, dict) and "response" not in c and "type" in c:     # shorthand {type: volume, upper: 0.5}
+                c = {"response": {k: v for k, v in c.items() if k not in _CONSTRAINT},
+                     **{k: v for k, v in c.items() if k in _CONSTRAINT}}
+            if not isinstance(c, dict):
+                errors.append((cp, "expected a mapping with response and upper"))
+                continue
+            if "response" not in c:
+                errors.append((join(cp, "response"), "required key of constraint is missing"))
+                continue
+            head = _section({k: v for k, v in c.items() if k != "response"}, _CONSTRAINT, cp, errors, "constraint")
+            cons.append({"response": R("response", c["response"], join(cp, "response"), errors), **head})
+        r["constraints"] = cons
+        r["optimizer"] = R("optimizer", raw.get("optimizer", _DEFAULTS["optimizer"]), "optimizer", errors)
+        sch = raw.get("schedule")
+        r["schedule"] = None if sch in (None, "none") else R("schedule", sch, "schedule", errors)
+        r["connectivity"] = _resolve_connectivity(raw, errors)
+        r["run"] = _section(raw.get("run"), _RUN, "run", errors, "run")
+        r["output"] = _section(raw.get("output"), _OUTPUT, "output", errors, "output")
+        post_raw = list(_list(raw.get("post", []), "post", errors))
+        cb = r["connectivity"]
+        if cb is not None and cb.get("gate") and not any(_type_of(p) == "connectivity_gate" for p in post_raw):
+            post_raw.insert(0, {"type": "connectivity_gate", "threshold": cb["threshold"], "repair": cb["repair"],
+                                "section": cb["repair_section"]})
+        r["post"] = [R("post", s, join("post", i), errors) for i, s in enumerate(post_raw)]
+        seen: list[str] = []
+        for i, p in enumerate(r["post"]):
+            if p is None:
+                continue
+            if p["type"] in _NEEDS_FINALIZE and "finalize" not in seen:
+                errors.append((join("post", i), f"post step {p['type']} needs a finalize step before it"))
+            seen.append(p["type"])
+        if "provenance" in raw:
+            r["provenance"] = raw["provenance"]
+        run = r["run"]
+        if run.get("max_iter", 1) < 1:
+            errors.append(("run.max_iter", "must be >= 1"))
+        if run.get("tol", 1) < 0:
+            errors.append(("run.tol", "must be >= 0"))
+        if errors:
+>           raise ConfigError(errors)
+E           toporlogy.configuration.registry.ConfigError: physics.alpha: unknown unit "1" in "1/K" (known: GPa, Hz, J, K, MJ, MN, MPa, MW, N, Pa, W, bar, cm, delta_degC, ft, g, h, in, kJ, kN, kPa, kW, kg, km, lb, lbf, m, mJ, mN, mW, min, mm, ms, psi, s, t, um)
+
+src/toporlogy/configuration/resolve.py:388: ConfigError
+________________________ test_mc3_units_of_the_radiator ________________________
+
+    def test_mc3_units_of_the_radiator() -> None:
+        T = []
+        for length in ("m", "mm"):
+            s = build_setup({"units": {"length": length, "force": "N"}, **HEAT})
+>           T.append(np.asarray(s.study.context(s.study.default_start()).U)[:, 0])
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           TypeError: Study.context() missing 1 required positional argument: 'need_u'
+
+tests/toporlogy/test_material_data.py:330: TypeError
+______________________________ test_mc4_refusals _______________________________
+
+    def test_mc4_refusals() -> None:
+        si = {"units": {"length": "m", "force": "N"}}
+    
+        def heat(value: str, **top) -> str:
+            return _error({**si, **HEAT, "physics": {**HEAT["physics"], "conductivity": value}, **top})
+        assert "did you mean" in heat("@al_6061.k")
+        assert "unknown property" in heat("@al_6061_t6.kk")
+        assert "has no rho" in heat("@ss_304.rho")
+        assert "pressure" in heat("@al_6061_t6.E") and "thermal conductivity" in heat("@al_6061_t6.E")
+        assert "validity interval" in heat("@al_6061_t6.k(500 K)")
+>       assert "temperature needs a unit" in heat("@al_6061_t6.k(250)")
+E       assert 'temperature needs a unit' in 'physics.conductivity: unknown unit "0" in "0" (known: GPa, Hz, J, K, MJ, MN, MPa, MW, N, Pa, W, bar, cm, delta_degC, ft, g, h, in, kJ, kN, kPa, kW, kg, km, lb, lbf, m, mJ, mN, mW, min, mm, ms, psi, s, t, um)'
+E        +  where 'physics.conductivity: unknown unit "0" in "0" (known: GPa, Hz, J, K, MJ, MN, MPa, MW, N, Pa, W, bar, cm, delta_degC, ft, g, h, in, kJ, kN, kPa, kW, kg, km, lb, lbf, m, mJ, mN, mW, min, mm, ms, psi, s, t, um)' = <function test_mc4_refusals.<locals>.heat at 0x7f13075f1580>('@al_6061_t6.k(250)')
+
+tests/toporlogy/test_material_data.py:346: AssertionError
+=============================== warnings summary ===============================
+tests/toporlogy/test_material_data.py::test_mc1_catalog_material_equals_typed_numbers
+  src/toporlogy/optimization/study.py:298: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+  Consider using tensor.detach() first. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:820.)
+    values = {self.objective.name: float(f0)}
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+FAILED tests/toporlogy/test_material_data.py::test_md1_laws_against_high_precision_equations
+FAILED tests/toporlogy/test_material_data.py::test_mc2_material_values_in_configs
+FAILED tests/toporlogy/test_material_data.py::test_mc3_units_of_the_radiator
+FAILED tests/toporlogy/test_material_data.py::test_mc4_refusals - assert 'tem...
+4 failed, 12 passed, 1 warning in 0.79s
+exit code 1

@@ -1,0 +1,19 @@
+# Volume-to-point heat conduction: every element generates heat, one small sink on the left edge removes it, and a
+# limited amount of conductor has to carry it there (minimum thermal compliance). Unit conductivity, void 1e-3.
+# physics heat_conduction: docs/foundations/prereg/TMD_T1_steady_heat.md
+name: heat_sink2d
+domain: {type: box, shape: [60, 60], h: 1.0}
+supports:                                                   # the heat sink: temperature 0 on these nodes
+  - {type: fixed, where: {type: in_box, lo: [-0.5, 27], hi: [0, 33]}}
+physics: {type: heat_conduction, conductivity: 1.0, source_density: 0.01}
+chain:
+  - {type: density_filter, rmin: 1.5}
+  - {type: heaviside_projection, beta: 1.0}
+interpolation: {type: simp, penal: 3.0, emin_ratio: 1.0e-3}
+objective: thermal_compliance
+constraints:
+  - {response: volume, upper: 0.4}
+optimizer: {type: mma, move: 0.2}
+schedule: {type: beta_continuation, beta0: 1.0, beta_max: 8.0, every: 30}
+run: {max_iter: 150, tol: 0.01}
+post: [{type: vtu}]

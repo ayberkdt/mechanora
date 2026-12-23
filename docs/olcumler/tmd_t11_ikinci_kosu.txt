@@ -1,0 +1,30 @@
+python -m pytest tests/toporlogy/test_truss_layout.py -q -s -p no:randomly -p no:cacheprovider @ working tree on 80be368, only the nearest node in every direction, void cells respected, more candidates per round, TL1 counts chains
+
+TL1 W = 24 (2 F d = 24), 8 bars of 1296, 3 rounds
+.
+TL2 plane: volume 42.6976, gap 1.7e-16, strain 7.1e-15, equilibrium 2.5e-16, 906 of 2542 bars in 4 rounds
+.
+TL2 unequal limits: volume 38.7157, gap 1.8e-16, strain 1.4e-14, equilibrium 2.2e-16, 1106 of 2542 bars in 5 rounds
+.
+TL2 space: volume 8.24667, gap 0.0e+00, strain 4.7e-15, equilibrium 2.8e-16, 654 of 962 bars in 3 rounds
+.
+TL2 two load cases: volume 47.411, gap 1.5e-16, strain 1.4e-14, equilibrium 2.2e-16, 1106 of 2542 bars in 5 rounds
+.
+TL3 above Michell's value by 1.67%, 1.35%, 1.27%
+.
+TL4 nested grids: 21.80556, 21.45159, 21.30035
+.
+TL5 34.990000000 against 34.990000000
+.
+TL6 adding 25.633333333 (573 bars), all at once 25.633333333 (919), with overlaps 25.633333333 (1431)
+.
+TL7 L-shape W = 36.0000, in the full square 23.8194, stride 1
+.
+TL8 c E V / W² = 1.214 (1 = best truss of the same volume; 360 bars on 497 nodes); W 211.565, compliance 50.311, volume 540
+..
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+12 passed in 81.95s (0:01:21)
+exit code 0

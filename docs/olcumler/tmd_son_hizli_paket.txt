@@ -1,0 +1,306 @@
+python -m pytest tests/toporlogy -m "not slow" -q -p no:cacheprovider @ 50b10df (clean worktree)
+..............x..x............................................x......... [  1%]
+..............................................x....X.................... [  2%]
+.x...................................................................... [  4%]
+.............................................X.......................... [  5%]
+........................................................................ [  7%]
+........................................................................ [  8%]
+........................................................................ [ 10%]
+........................................................................ [ 11%]
+........................................................................ [ 12%]
+.....................................................xxx................ [ 14%]
+..................ss......................x.......................x..... [ 15%]
+..............................................x..........x.............. [ 17%]
+........................................................................ [ 18%]
+........x............xxx..X............................................. [ 20%]
+................................X....................................... [ 21%]
+.......x...xx........................................................... [ 22%]
+..........................s............................................. [ 24%]
+.x.........x............................................................ [ 25%]
+......................................................................xx [ 27%]
+..x..................................xx.............x................... [ 28%]
+..x.................................................x................... [ 30%]
+.....................xx......x.............................s............ [ 31%]
+........................................................................ [ 32%]
+........................................................................ [ 34%]
+........................................................................ [ 35%]
+..............................................x.....x........x.....x.... [ 37%]
+........................................................................ [ 38%]
+...................................................x.................... [ 40%]
+..............................x......................................... [ 41%]
+.x..............x...................................................x... [ 42%]
+..x................x.................................................... [ 44%]
+......................................x.....................x........... [ 45%]
+........................................................................ [ 47%]
+........................................................................ [ 48%]
+...............................................x........................ [ 50%]
+.......................x...........x.x....................x............. [ 51%]
+.........s............................................xx...x............ [ 52%]
+........................................................................ [ 54%]
+........................................................................ [ 55%]
+.......................................................................x [ 57%]
+....................x...................................x............... [ 58%]
+........................................................................ [ 60%]
+.........ss............................................................. [ 61%]
+....................................x......................x.x.s........ [ 62%]
+....................x.x..............................x......s........... [ 64%]
+...............x........................................................ [ 65%]
+..............x..x............xxx.....................Xx...x........x... [ 67%]
+......x...............................................x................. [ 68%]
+....x...............................x.......x........................... [ 70%]
+............................................s........................... [ 71%]
+..x.x................................................................... [ 73%]
+.........................s.............................................. [ 74%]
+.....................................x.x...........x.........x.x....x... [ 75%]
+.xx...........................X..............xxxx....x.................. [ 77%]
+.........................................x.............................. [ 78%]
+..............x......................................................... [ 80%]
+........................................................................ [ 81%]
+........................................................................ [ 83%]
+........................................................................ [ 84%]
+........................................................................ [ 85%]
+...........................s....sssss................................... [ 87%]
+............................................xx......x................... [ 88%]
+.......................x......x........x.x.............................. [ 90%]
+.........................................................xx.x.xx........ [ 91%]
+......................................................................xx [ 93%]
+........................................xx.......................x...... [ 94%]
+...........x............................................................ [ 95%]
+..........x.....................................................x....... [ 97%]
+......................................................x................. [ 98%]
+.........................x...................................            [100%]
+=============================== warnings summary ===============================
+tests/toporlogy/test_adaptivity.py::test_a2f_test_quadrature_and_exact_gradient
+  tests/toporlogy/test_adaptivity.py:270: IntegrationWarning: The occurrence of roundoff error is detected, which prevents 
+    the requested tolerance from being achieved.  The error may be 
+    underestimated.
+    ref = 2 * quad(lambda t: math.cos(t) ** (-4 / 3), 0, PI / 4, epsabs=1e-14, epsrel=1e-14)[0]
+
+tests/toporlogy/test_aggregates.py::test_gradients[induced_exponential]
+  src/toporlogy/optimization/diagnostics.py:38: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+  Consider using tensor.detach() first. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:820.)
+    return {"max_rel_error": max(r["rel"] for r in rows), "directions": rows, "f": float(f)}
+
+tests/toporlogy/test_angle3d.py::test_fa7_direction_only_design_beats_fibres_along_x
+tests/toporlogy/test_angle3d.py::test_fa7_direction_only_design_aligns_with_the_bending_stress
+  src/toporlogy/optimization/study.py:518: MMASubproblemWarning: MMA step 1: the subproblem dual did not converge (ABNORMAL: , 3 L-BFGS-B iterations, residual 6.03e-05 > 1.0e-06); the step uses the last multipliers
+    xnew = self.optimizer.step(x, ev.f0, ev.df0, ev.g, ev.dg, cfn)
+
+tests/toporlogy/test_angle3d.py::test_fa7_direction_only_design_beats_fibres_along_x
+tests/toporlogy/test_angle3d.py::test_fa7_direction_only_design_aligns_with_the_bending_stress
+  src/toporlogy/optimization/study.py:518: MMASubproblemWarning: MMA step 2: the subproblem dual did not converge (ABNORMAL: , 4 L-BFGS-B iterations, residual 5.95e-05 > 1.0e-06); the step uses the last multipliers
+    xnew = self.optimizer.step(x, ev.f0, ev.df0, ev.g, ev.dg, cfn)
+
+tests/toporlogy/test_angle3d.py::test_fa7_direction_only_design_beats_fibres_along_x
+tests/toporlogy/test_angle3d.py::test_fa7_direction_only_design_aligns_with_the_bending_stress
+  src/toporlogy/optimization/study.py:518: MMASubproblemWarning: MMA step 7: the subproblem dual did not converge (ABNORMAL: , 8 L-BFGS-B iterations, residual 2.02e-05 > 1.0e-06); the step uses the last multipliers
+    xnew = self.optimizer.step(x, ev.f0, ev.df0, ev.g, ev.dg, cfn)
+
+tests/toporlogy/test_angle3d.py::test_fa7_direction_only_design_beats_fibres_along_x
+tests/toporlogy/test_angle3d.py::test_fa7_direction_only_design_aligns_with_the_bending_stress
+  src/toporlogy/optimization/study.py:518: MMASubproblemWarning: MMA step 9: the subproblem dual did not converge (ABNORMAL: , 14 L-BFGS-B iterations, residual 7.08e-06 > 1.0e-06); the step uses the last multipliers
+    xnew = self.optimizer.step(x, ev.f0, ev.df0, ev.g, ev.dg, cfn)
+
+tests/toporlogy/test_angle3d.py::test_fa7_direction_only_design_beats_fibres_along_x
+tests/toporlogy/test_angle3d.py::test_fa7_direction_only_design_aligns_with_the_bending_stress
+  src/toporlogy/optimization/study.py:518: MMASubproblemWarning: MMA step 10: the subproblem dual did not converge (ABNORMAL: , 12 L-BFGS-B iterations, residual 3.77e-06 > 1.0e-06); the step uses the last multipliers
+    xnew = self.optimizer.step(x, ev.f0, ev.df0, ev.g, ev.dg, cfn)
+
+tests/toporlogy/test_angle3d.py::test_fa7_direction_only_design_beats_fibres_along_x
+tests/toporlogy/test_angle3d.py::test_fa7_direction_only_design_aligns_with_the_bending_stress
+  src/toporlogy/optimization/study.py:518: MMASubproblemWarning: MMA step 11: the subproblem dual did not converge (ABNORMAL: , 14 L-BFGS-B iterations, residual 1.36e-06 > 1.0e-06); the step uses the last multipliers
+    xnew = self.optimizer.step(x, ev.f0, ev.df0, ev.g, ev.dg, cfn)
+
+tests/toporlogy/test_bc.py::test_body_force_matrix_and_design_dependent_compliance
+  src/toporlogy/boundary/loads.py:533: UserWarning: Sparse invariant checks are implicitly disabled. Memory errors (e.g. SEGFAULT) will occur when operating on a sparse tensor which violates the invariants, but checks incur performance overhead. To silence this warning, explicitly opt in or out. See `torch.sparse.check_sparse_tensor_invariants.__doc__` for guidance.  (Triggered internally at /__w/pytorch/pytorch/aten/src/ATen/Context.cpp:953.)
+    self._G = torch.sparse_coo_tensor(np.vstack([Gc.row, Gc.col]),  # type: ignore[arg-type]
+
+tests/toporlogy/test_fem_assembly_constraints.py::test_fa6c_constant_traction_on_a_curved_facet_high_rule[T6]
+tests/toporlogy/test_fem_assembly_constraints.py::test_fa6c_constant_traction_on_a_curved_facet_high_rule[Q9]
+  tests/toporlogy/test_fem_assembly_constraints.py:382: IntegrationWarning: The occurrence of roundoff error is detected, which prevents 
+    the requested tolerance from being achieved.  The error may be 
+    underestimated.
+    cx = quad(lambda s: (xs(s) - p0[0]) * ds(s), 0, 1, epsabs=1e-14, epsrel=1e-14)[0]
+
+tests/toporlogy/test_mesh_verification.py: 286 warnings
+  <site-packages>/skfem/element/discrete_field.py:77: DeprecationWarning: Writing 'u.value' is unnecessary and can be replaced by 'u'.
+    warn("Writing 'u.value' is unnecessary "
+
+tests/toporlogy/test_nonlinear_heat.py::test_nh7_steady_one_dimensional_kirchhoff[dirichlet]
+tests/toporlogy/test_nonlinear_heat.py::test_nh7_steady_one_dimensional_kirchhoff[flux]
+  tests/toporlogy/test_nonlinear_heat.py:95: RuntimeWarning: divide by zero encountered in log
+    return float(np.polyfit(np.log(h), np.log(e), 1)[0])
+
+tests/toporlogy/test_spectral_second.py::test_sd1_block_matrix_oracle_random_spd[log-1000.0-3]
+  <site-packages>/scipy/_lib/_util.py:1138: RuntimeWarning: logm result may be inaccurate, approximate err = 3.2082976791214866e-13
+    return f(*arrays, *other_args, **kwargs)
+
+tests/toporlogy/test_spectral_second.py::test_sd1_block_matrix_oracle_random_spd[log-1000.0-3]
+  <site-packages>/scipy/_lib/_util.py:1138: RuntimeWarning: logm result may be inaccurate, approximate err = 3.2063948940685815e-13
+    return f(*arrays, *other_args, **kwargs)
+
+tests/toporlogy/test_spectral_second.py::test_sd1_block_matrix_oracle_random_spd[log-1000.0-2]
+  <site-packages>/scipy/_lib/_util.py:1138: RuntimeWarning: logm result may be inaccurate, approximate err = 3.211883582796572e-13
+    return f(*arrays, *other_args, **kwargs)
+
+tests/toporlogy/test_spectral_second.py::test_sd1_block_matrix_oracle_random_spd[log-1000.0-2]
+  <site-packages>/scipy/_lib/_util.py:1138: RuntimeWarning: logm result may be inaccurate, approximate err = 3.2118837094686194e-13
+    return f(*arrays, *other_args, **kwargs)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=================================== XPASSES ====================================
+_____________ test_rl2b_whole_cluster_aggregate_is_differentiable ______________
+----------------------------- Captured stdout call -----------------------------
+
+  whole cluster: |D+ - D-|/|D| 2.096e-06; AD vs FD 5.33e-07
+________ test_DC06b_posthoc_unload_reload_from_reached_opening_refusals ________
+----------------------------- Captured stdout call -----------------------------
+
+DC06b from 1.37959 mm: unload secant 1.3e-10; |dD| 0.0e+00 J; a unchanged True; reload P 7.0e-11; crack monotone True
+___________ test_j7_alpha_uniform_over_gauss_points_as_registered[2] ___________
+----------------------------- Captured stdout call -----------------------------
+J7 alpha 2D: per step 1.5e-15, relative to the path maximum 7.1e-16
+_____________ test_kb3_bending_patch_on_unequal_rectangles[0.001] ______________
+----------------------------- Captured stdout call -----------------------------
+KB3: bending patch (drill 0.001) 5.03e-13
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  PARDISO not loaded
+gmsh     NOT VERIFIED  could not import 'gmsh': No module named 'gmsh'
+cuda     NOT VERIFIED  CUDA graphs need a GPU
+=========================== short test summary info ============================
+SKIPPED [1] tests/toporlogy/test_core.py:240: PARDISO not loaded
+SKIPPED [1] tests/toporlogy/test_core.py:259: pypardiso not installed (ModuleNotFoundError: No module named 'pypardiso'); set TOPORLOGY_PYLIB to test it
+SKIPPED [1] tests/toporlogy/test_fatigue.py:97: optional oracle (aerokit is not part of this repository)
+SKIPPED [1] tests/toporlogy/test_gmg.py:169: CUDA graphs need a GPU
+SKIPPED [1] tests/toporlogy/test_material_identification.py:344: D8 NOT VERIFIED: no licensed measured data is available; nothing here is real material data
+SKIPPED [2] tests/toporlogy/_anchors.py:50: grid VTU bytes: bytes recorded in the reference environment (python 3.12.1 vs 3.13.18, numpy 2.2.6 vs 2.5.5, scipy 1.14.1 vs 1.18.1, torch 2.5.1+cu121 vs 2.16.0+cu132, system Windows vs Linux, arch AMD64 vs x86_64)
+SKIPPED [1] tests/toporlogy/test_modal.py:60: optional cross-check against the general FE element library
+SKIPPED [1] tests/toporlogy/_anchors.py:50: shared Newton fingerprints: bytes recorded in the reference environment (python 3.12.1 vs 3.13.18, numpy 2.2.6 vs 2.5.5, scipy 1.14.1 vs 1.18.1, torch 2.5.1+cu121 vs 2.16.0+cu132, system Windows vs Linux, arch AMD64 vs x86_64)
+SKIPPED [1] tests/toporlogy/test_post_verify.py:65: could not import 'aerokit.bracket.tetfem': No module named 'aerokit'
+SKIPPED [1] tests/toporlogy/test_registry_features.py:497: could not import 'gmsh': No module named 'gmsh'
+SKIPPED [1] tests/toporlogy/_anchors.py:50: STL / PLY / OBJ bytes: bytes recorded in the reference environment (python 3.12.1 vs 3.13.18, numpy 2.2.6 vs 2.5.5, scipy 1.14.1 vs 1.18.1, torch 2.5.1+cu121 vs 2.16.0+cu132, system Windows vs Linux, arch AMD64 vs x86_64)
+SKIPPED [4] tests/toporlogy/test_step_export.py:189: TOPORLOGY_STEP_READER (a Python with gmsh) not set
+SKIPPED [1] tests/toporlogy/test_step_export.py:211: TOPORLOGY_STEP_READER (a Python with gmsh) not set
+XFAIL tests/toporlogy/test_acquisition.py::test_h5_log_h_against_mpmath - H5 failed on the first run (2026-12-02): absolute error of log h above 1e-9 from z = -4.2e3 on (largest 6.1e-5 at z = -1e6), where |log h| = z^2/2 > 9e6 and one unit in the last place of a double exceeds 1e-9 (representation, not the method); threshold not changed
+XFAIL tests/toporlogy/test_acquisition.py::test_h6b_expected_improvement_grows_with_the_spread - H6 (sd part) failed on the first run (2026-12-02): 3769 of 20000 pairs have log EI(sd1) > log EI(sd2) for sd1 < sd2, all with z > 7.5 where EI = best - mu up to e^(-z^2/2) and the true difference is below one unit in the last place (largest violation 1.8e-15 in log EI); threshold not changed
+XFAIL tests/toporlogy/test_adaptivity.py::test_a2d_estimator_detects_the_corner - pre-registered A2d failed on the first run: 4 of the 6 cells touching the origin are in the Dörfler set (theta = 0.5 marks only 6 of 1536 cells) and the true error share of M is 0.479 < 0.5 (docs/foundations/prereg/A_adaptivity.md, first result)
+XFAIL tests/toporlogy/test_angle3d.py::test_fa7_direction_only_design_aligns_with_the_bending_stress - pre-registered FA7 (mean P_xx >= 0.9) FAILED on the first run: mean P_xx 0.869 after 40 MMA iterations, while the compliance 93.95 is 17 % below that of fibres all along x (113.8): the compliance optimum turns fibres away from x near the support and the load; the prediction that bending aligns them with x was wrong
+XFAIL tests/toporlogy/test_anisotropy.py::test_p10_cholesky_parametrisation - pre-registered P10 FAILED on the first run. (a) 'Cholesky passes': 37 of the 1000 theta fail np.linalg.cholesky of the floating-point Mandel matrix L L^T (all 37 from the N(0, 10) group, condition numbers 7.6e16 .. 1e35): SPD in exact arithmetic is not SPD in float64 once cond > 1/eps. (b) roundtrip <= 1e-12: worst 3.1e-8 (N(0, 2) group, cond up to 2.4e11), 98 skipped as numerically singular; the tolerance did not scale with cond. Post hoc: test_p10_cholesky_parametrisation_well_conditioned
+XFAIL tests/toporlogy/test_contact.py::test_ZC03_partial_contact_against_dual_nnls[Q4] - ASM_Z13 run 1 (test design): the dual NNLS reference needs K_ff^-1, but the beam held only by contact floats vertically and rotates without it, so K_ff is singular (Cholesky fails in 3-D, returns a meaningless inverse in 2-D); post hoc ZC03b (KKT certificate)
+XFAIL tests/toporlogy/test_contact.py::test_ZC03_partial_contact_against_dual_nnls[Q9] - ASM_Z13 run 1 (test design): the dual NNLS reference needs K_ff^-1, but the beam held only by contact floats vertically and rotates without it, so K_ff is singular (Cholesky fails in 3-D, returns a meaningless inverse in 2-D); post hoc ZC03b (KKT certificate)
+XFAIL tests/toporlogy/test_contact.py::test_ZC03_partial_contact_against_dual_nnls[H8] - ASM_Z13 run 1 (test design): the dual NNLS reference needs K_ff^-1, but the beam held only by contact floats vertically and rotates without it, so K_ff is singular (Cholesky fails in 3-D, returns a meaningless inverse in 2-D); post hoc ZC03b (KKT certificate)
+XFAIL tests/toporlogy/test_creep.py::test_c3g_prereg_full_relaxation_claim - preregistered claim wrong: for n = 20, q_tr = 10 sigma_ref, dt = 1 s the update does not relax below 1e-3 q_tr; measured q_new = 1.505e7 Pa = 0.15 q_tr (the stress at which the creep rate balances the elastic unloading, see the post hoc check)
+XFAIL tests/toporlogy/test_creep.py::test_c6a_prereg_global_accuracy_rtol_1e4 - preregistered global accuracy not met: with rtol = 1e-4 the measured maximum relative error of eps_cr over the outputs is 2.10e-3 (at t = 100 s) and max |q - q_ref|/q0 = 1.16e-3, against the preregistered 1e-3 each; step doubling controls the local error only
+XFAIL tests/toporlogy/test_creep_topology.py::test_co4_detached_history_changes_gradient - pre-registered CO4 FAILED on the first run: detaching the creep history changes the gradient by only 6.29e-4 (< 1e-3) at this load (2e5 N tip load, weak creep): the negative control is not sensitive in this set-up; post hoc CO4b at 5x the load
+XFAIL tests/toporlogy/test_crystal.py::test_cr4_torsion - pre-registered CR4 (torsion) FAILED on run 1: 1.663 against 1.654, a number quoted from memory that could not be looked up. The computed value is confirmed by the linear program and by another sample of orientations (post hoc CR4b)
+XFAIL tests/toporlogy/test_damage.py::test_d04_d08a_bar_fracture_work_and_mesh - test design (ASM_D1 Result): with nu = 0.2 the softening element and its elastic neighbours contract differently, so the bar is not piecewise uniform; and HistoryProblem's first iterate puts the whole increment du on the end element (strain spike du/h = 2-4% of eps0), above the 1% strength margin, so a strong element damages inside an iterate and Newton oscillates; post hoc variant below
+XFAIL tests/toporlogy/test_dcb.py::test_DC03_load_displacement_against_lefm - finding (ASM_Z3 Result): opening control stops at a limit point near Delta = 1.3797 mm on the medium mesh (post-peak, right after the first quadrature point separates): from the state at 1.36 mm, Newton with or without a residual line search converges up to 1.3796 mm and stalls at 1e-4 beyond, for any step size; the preregistration assumed no snap-back under opening control; path following is not implemented; the propagation window (Delta >= 1.75 mm) is never reached; post hoc DC03b below
+XFAIL tests/toporlogy/test_dcb.py::test_DC04_energy_balance_and_dissipation_bracket - test design (ASM_Z3 Result): the balance used the law's per-step dissipation Y(delta_n+1) Delta d (backward Euler, documented in Z1 and first order in the step), which overestimates the dissipation by 15 % at 1.36 mm (6.69e-3 J vs the exact 5.83e-3 J); with the exact D(kappa) the balance is 7.8e-5; also normalised by W at the last reached opening (limit point); post hoc DC04b below
+XFAIL tests/toporlogy/test_dcb.py::test_DC06_unload_reload_monotone_crack_refusals - finding (ASM_Z3 Result): opening control stops at a limit point near Delta = 1.3797 mm on the medium mesh (post-peak, right after the first quadrature point separates): from the state at 1.36 mm, Newton with or without a residual line search converges up to 1.3796 mm and stalls at 1e-4 beyond, for any step size; the preregistration assumed no snap-back under opening control; path following is not implemented; the unloading from 3 mm is never reached; post hoc DC06b below unloads from the last reached opening
+XFAIL tests/toporlogy/test_exploration.py::test_n2_unreachable_requirement_is_reported_not_raised - N2 failed on the first run (2026-12-02): after 20 analyses 0.38 % of the space is still not ruled out (surrogate sd near the minima about 3.3 for a requirement 10 below the minimum; the waves reported reachable = True); threshold not changed
+XFAIL tests/toporlogy/test_exploration.py::test_c4_two_fidelity_driver - C4 failed on the first run (2026-12-02): best verified 0.4556 against the constrained optimum 0.3985 (14 %, threshold 5 % of an optimum close to zero; 0.02 % of the range of f); the other two C4 conditions held; threshold not changed
+XFAIL tests/toporlogy/test_exploration.py::test_c6_failed_analyses_are_kept_and_avoided - C6 failed on the first run (2026-12-02): failed share 1/4 in the last wave, 4/16 in the initial design; the later failures are boundary probes (x1 = 6.02, 6.26, failure for x1 > 6); unchanged after the post hoc success cut; threshold not changed
+XFAIL tests/toporlogy/test_fea_finite_history.py::test_A03_homogeneous_uniaxial_vs_material_point - test design (ASM_FEA Result): the Mooney-Rivlin part steps lambda by 0.05 on 0.5 m elements; the first Newton iterate of HistoryProblem.step (previous interior nodes, new end displacement) inverts an element of the nearly incompressible law (kappa/mu0 = 71) at lambda = 1.1, and the step is rejected by design (the caller retries with a smaller step), which the test did not do; post hoc variant below
+XFAIL tests/toporlogy/test_fea_gtn.py::test_DX02_clamped_bar_equilibrium_porosity_field_and_global_tangent - ASM D2e run 1, pre-registered check failed: the first step (nominal strain 1e-3) is rejected; the global Newton of HistoryProblem starts from the boundary-only displacement (0.006 uniaxial strain in the end layer, strongly porous-plastic) and diverges without a line search (iterate strains 0.006, 0.021, 0.042, 1.9, then cosh overflow); post hoc DX02b uses 200 steps
+XFAIL tests/toporlogy/test_finite_gtn.py::test_DF07_homogeneous_fe_uniaxial_bar_against_stress_controlled_material_point - ASM D2b run 1, pre-registered check failed (test design): the reference brentq call used rtol = 4e-16, below scipy's minimum 4 eps = 8.9e-16, so it raised ValueError before any comparison; post hoc DF07b uses rtol = 1e-15 with the same thresholds
+XFAIL tests/toporlogy/test_finite_gtn.py::test_DF07b_post_hoc_fe_bar_with_a_valid_brentq_tolerance - ASM D2b run 3, pre-registered check failed (test design): the fixed brentq bracket end lateral stretch 0.95 asks the model for a 5 % lateral strain jump from the committed reference state, where the GTN local solve does not converge (ReturnMappingFailure in the reference, not in the FE); post hoc DF07c brackets around the previous lateral stretch
+XFAIL tests/toporlogy/test_finite_gtn_nucleation_coalescence.py::test_DE01_inactive_options_reproduce_the_growth_only_finite_model_bitwise[nucleation_far_beyond_path] - ASM D2d run 1, pre-registered check failed (test design): the bitwise claim ignored that with nucleation f = 0 is not absorbing (ASM D2c module notes); on this path the porosity collapses at step 73, the growth-only model flushes it to 0 while the inactive-nucleation model keeps f of 1e-38 to 1e-27, and P then differs by up to 1.0e-13 relative; steps 1-72 are bitwise equal; post hoc DE01b
+XFAIL tests/toporlogy/test_flow.py::test_nf1_poiseuille[0.0] - pre-registered NF1 FAILED on the first run: the finest velocity error is 2.8e-3 (threshold 2e-3) and the rates at rho = 100 are 1.71 and 1.81 (band from 1.8). The error comes from the pressure stabilisation, which leaves out the viscous term of the strong residual; post hoc NF1b measures the same quantities up to 64 elements
+XFAIL tests/toporlogy/test_flow.py::test_nf1_poiseuille[100.0] - pre-registered NF1 FAILED on the first run: the finest velocity error is 2.8e-3 (threshold 2e-3) and the rates at rho = 100 are 1.71 and 1.81 (band from 1.8). The error comes from the pressure stabilisation, which leaves out the viscous term of the strong residual; post hoc NF1b measures the same quantities up to 64 elements
+XFAIL tests/toporlogy/test_flow.py::test_nf9_mass_balance - pre-registered NF9 FAILED on the first run: 0.0960 leaves through the outlet's faces against 0.1250 at the inlet. Two causes: the outlet's end nodes are free, so flow also passes the two neighbouring faces that the check does not count, and the fixed nodal pressures drop the continuity equations of the outlet nodes (5 % of the inflow here). Post hoc NF9b; the default outlet is now a traction
+XFAIL tests/toporlogy/test_follower.py::test_fl7_design_gradient_against_central_differences - pre-registered FL7/FL7b could not be evaluated on the first run: at p = 0.05 Newton stops at load factor 0.18 (the dead pressure also stops, at 0.57; at p = 0.02 at 0.45 / 0.65: docs/olcumler/takipci_yuk_tani.txt). The load was chosen too large for this 12 x 4 cantilever (linear tip deflection about 2.7 x its length); the post hoc test below uses p = 0.005 with the same thresholds
+XFAIL tests/toporlogy/test_fractional.py::test_VF9_prony_error_strictly_decreasing[0.3] - measured: e_t(33) = 8.89e-5 < e_t(65) = 8.98e-5 at alpha = 0.3; the max-norm error sits at the window edge t = t_lo = smallest branch time and reaches a floor, while the weighted L2 fit residual still decreases (2.78e-4 -> 2.62e-4); see prereg/VF_fractional.md
+XFAIL tests/toporlogy/test_friction.py::test_ZF03_pressure_patch_and_slip_zone_against_bar_theory - ASM Z13b run 2, pre-registered check failed (test design): the end-face selection y > TS + 1e-12 takes only the upper element face, so the pull is Q/2 (sum lambda_t = -6000 N/m at Q = 12000 N/m) and the friction sign is sum lambda_t = -Q, not +Q; l_s / (Q/2 / (mu p)) = 19/20; post hoc ZF03b applies the whole pull
+XFAIL tests/toporlogy/test_friction.py::test_ZF04_coulomb_conditions_dissipation_energy_identity_and_hysteresis - ASM Z13b run 2, pre-registered check failed (test design): with the tangent t = (n_y, -n_x) the loading slip is SLIP_NEG and the unloading slip is SLIP_POS, so the check 'SLIP_NEG on unloading' tests the wrong sign; every other ZF04 clause passed; post hoc ZF04b tests the sign opposite to loading on the whole-pull fixture
+XFAIL tests/toporlogy/test_fs2019_column.py::test_published_q6_error_20x2 - pre-registered R1b FAILED: Q4IM gives -0.00511 (now -0.00561 with modes in K_G), published Q6 -0.0066
+XFAIL tests/toporlogy/test_heat_transfer.py::test_ht6_vertical_plate_against_the_similarity_solution[7.0] - pre-registered HT6 FAILED for Pr 7 at Ra 1e8: the correlation for the whole range is 23 % above the laminar solution (demanded 20 %); it blends in the turbulent branch early. Post hoc HT6b: the laminar correlation of the same authors
+XFAIL tests/toporlogy/test_heat_transfer.py::test_ht7_turbulent_pipe_against_dittus_boelter[1000000.0] - pre-registered HT7 FAILED at Re 1e6: Gnielinski is 27 % above Dittus-Boelter (demanded 25 %); the older formula is known to fall short at high Re, so this is a limit of the comparison, not checked against data here
+XFAIL tests/toporlogy/test_history_fem.py::test_h2_series_bar_two_materials - pre-registered H2 FAILED on the first run: end displacement 2.777e-3 vs the sum of uniaxial-stress material points 4.200e-3 at F = 1.1e-3; the hypothesis is wrong for a 3-D bar: the two cells contract laterally differently and the shared interface nodes constrain it, so the stress is not uniaxial
+XFAIL tests/toporlogy/test_history_matching.py::test_h7b_implausibility_is_affine_invariant - H7 (affine part) failed on the first run (2026-12-02): y -> 0.01 y + 512 moves I by more than 1e-12 relative; (a y + b) - (a u + b) cancels about ulp(512) = 1.1e-13 of an excess of order 1e-2 (floating-point arithmetic, not the formula); threshold not changed
+XFAIL tests/toporlogy/test_homogenization.py::test_h7_taylor_remainder_order - pre-registered H7 Taylor order in [1.8, 2.2] FAILED on the first run: orders 2.25, 2.10, 2.05 for steps 0.1 ... 0.0125; the first pair is not yet asymptotic (the gradient itself passes the central-difference check)
+XFAIL tests/toporlogy/test_hyperelastic.py::test_h10c_fiber_inactive_in_compression_equals_base - H10c FAILED on the first run (ASM_H1_hyperelastic.md, Result): the third case (fibre stretch 1.0) lies on the I4 = 1 switch, not in compression; the computed I4 - 1 is a round-off positive value, so the one-sided tangent from above (fibre term) applies. Test-design error; post hoc test below
+XFAIL tests/toporlogy/test_imperfection.py::test_im1_linear_response_of_the_imperfection_is_the_scaled_mode - IM1 FAILED on the first run (burkulma_kusur_onkayit.md): forward relative error 2.63e-10 > 1e-12. Round-off of the solve: cond_1(K0) ~ 2.2e7 for the 4 x 80 column, backward error 5.9e-17 (burkulma_kusur_tani.txt); the pre-registered threshold ignored the conditioning
+XFAIL tests/toporlogy/test_implicit.py::test_i3_taylor_remainder_order - pre-registered I3 Taylor order in [1.8, 2.2] FAILED on the first run: orders 2.91, 3.02, 3.14 for steps 0.04 ... 0.005. Diagnosis (not a criterion): along that direction v'Hv = 0.006 while the third directional derivative is -16.4, so the cubic term dominates the remainder at these steps; the gradient itself passes the central-difference check
+XFAIL tests/toporlogy/test_interface.py::test_ZI01_rigid_motions - test design (ASM_Z2 Result): exact zero separations were demanded from the preregistered operator delta = B u_e, a floating sum of +N R u and -N R u terms that leaves roundoff (5.3e-23 m at |u| = 2e-6 m, relative 3e-17); the residual check passed; post hoc ZI01b below
+XFAIL tests/toporlogy/test_interface.py::test_ZI06_tangent_fd_rollback_refusals - test design (ASM_Z2 Result): the 'softening' load (top u_y = 2e-7 m) puts a bulk stress of about 15 MPa and an interface separation below delta_0 = 3e-8 m (the bulk takes most of the displacement), so no point is damaged and the test stops before the FD, rollback and refusal checks; post hoc ZI06b below
+XFAIL tests/toporlogy/test_jintegral.py::test_JI06_negative_controls_and_refusals - ASM_L2b run 1 (test design): the rigid translation was required to give exactly 0, but sum_n dN_n/dx vanishes only to roundoff (max 3.1e-17); post hoc JI06b
+XFAIL tests/toporlogy/test_lattice.py::test_lt1b_iterations_do_not_grow_with_the_grid - pre-registered LT1b passed (44 and 42 iterations) until the cells were corrected (LT13) and FAILS since: 36 and 51. The number depends on how the voxels meet, which differs between 12³ and 24³ (36 to 91 up to 48³). Post hoc LT1c refines one and the same cell
+XFAIL tests/toporlogy/test_lattice.py::test_lt9_octet_against_the_slender_strut_model - pre-registered LT9 FAILED: 1.44 times the slender-strut value at density 0.1 (demanded within 35 %): struts of a tenth of the cell are not slender, their nodes take a large part of the length. Post hoc LT9b: the ratio tends to one for thinner struts
+XFAIL tests/toporlogy/test_material_data.py::test_md1_laws_against_high_precision_equations - pre-registered MD1 (1e-12 relative) FAILED on the first run: 7.8e-11. The NIST log-polynomials have alternating constants up to 6e3 that cancel to order one, so rounding in the sum is amplified by about 3e5; the threshold did not provide for it. Post hoc MD1b checks the a priori rounding bound
+XFAIL tests/toporlogy/test_material_design.py::test_a2_full_tensor_pi_periodicity - A2 (6 x 6 part) FAIL, measured 0.206: a turn by pi about z is diag(-1, -1, 1), not -I; the 3-D tensor of a triclinic material is not pi-periodic about z (the pre-registration claimed it was). The reduced 3 x 3 matrix is (test_a2_periodicity).
+XFAIL tests/toporlogy/test_material_design.py::test_g2_taylor_remainder[a-recursive] - G2 FAIL: slope over the pre-registered h in [1.25e-2, 1e-1] is 1.31 (< 1.9; the steps are outside the asymptotic range, the slope is 2.00 for h <= 1e-3: test_g2_posthoc_small_steps)
+XFAIL tests/toporlogy/test_material_design.py::test_g2_taylor_remainder[c-density+angle] - G2 FAIL: slope over the pre-registered h in [1.25e-2, 1e-1] is 1.55 (< 1.9; the steps are outside the asymptotic range, the slope is 2.00 for h <= 1e-3: test_g2_posthoc_small_steps)
+XFAIL tests/toporlogy/test_material_identification.py::test_D5a_std_of_the_weak_amplitude_exceeds_the_amplitude - measured: condition 8.0e8, rank 3 of 4 at RANK_RTOL 1e-8, so std_nominal is None (the preregistered condition estimate was only a lower bound ~1e5; the covariance is undefined at that rank, not > 1)
+XFAIL tests/toporlogy/test_mesh_assembly.py::test_g4_curved_facet_traction[Q9] - pre-registered G4 (curved L3, default facet rule): measured 1.5e-5 > 1e-12; the arc-length integrand sqrt(poly) is not integrated exactly by the default degree-6 facet rule (fem_genel.md §2)
+XFAIL tests/toporlogy/test_mesh_assembly.py::test_g4_curved_facet_traction[T6] - pre-registered G4 (curved L3, default facet rule): measured 1.5e-5 > 1e-12; the arc-length integrand sqrt(poly) is not integrated exactly by the default degree-6 facet rule (fem_genel.md §2)
+XFAIL tests/toporlogy/test_mesh_assembly.py::test_g5_3d_face_held_in_x_only_preregistered - pre-registered G5 expected 5 free rigid motions for a face held in x only; measured 3 (u_x = 0 on the plane x = 0 also fixes the rotations about y and z): the expectation was wrong, the diagnosis is right (fem_genel.md §2)
+XFAIL tests/toporlogy/test_mesh_locking.py::test_l1b_displacement_elements_lock[T4-6] - pre-registered L1b T4 (n = 6): measured ratio 3.7 < 5; e(0.4999) = 0.996 (u_h ≈ 0, complete locking) but e(0.3) = 0.27 on this coarse mesh caps the ratio at 1/0.27 = 3.8 (fem_genel.md §4)
+XFAIL tests/toporlogy/test_mesh_locking.py::test_l4_condition_number_grows_100_fold - pre-registered L4: kappa(0.4999)/kappa(0.3) >= 100; measured 1.27e4 / 1.86e2 = 68 (n = 16: the h^-2 part of kappa dominates at nu = 0.3) (fem_genel.md §4)
+XFAIL tests/toporlogy/test_mesh_yaml.py::test_ay2_unperturbed_mesh_equals_grid_yaml - pre-registered AY2 FAILED on the first run: centroids 0, value 9.6e-13 (start) / 2.0e-13 (random), gradient 2.2e-12 (start, > 1e-12) / 5.8e-13 (random), 10-iteration MMA history 1.46e-8 (> 1e-8). cond(K) = 3.0e4 at x = 0.4, eps cond = 6.7e-12: two direct solvers (grid splu, mesh Factorization) differ at the roundoff level; thresholds unchanged
+XFAIL tests/toporlogy/test_mixed_kg.py::test_x2e_plain_minres_iterations_grow_with_refinement - pre-registered X2e negative control: plain MINRES iterations(16)/iterations(8) >= 1.5; measured 148 / 120 = 1.23, and neither run reached rtol 1e-6 (true residuals 3.9e-4 and 1.8e-3: MINRES stops on its recursive estimate)
+XFAIL tests/toporlogy/test_mmb.py::test_EM03_propagation_against_mixed_mode_lefm - ASM_Z12 run 1 (finding): no point separated by D_MAX = 2.8035 mm (a_sep = a0, P still rising, 274.7 N, 5.37e-1 above LEFM); G at the end 616 J/m^2 against G_c(B = 0.532) = 445: the points ahead of the tip start damage in shear with delta_n <= 0 and the law freezes B0 = 1 (ASM_Z1 history rule, declared unverified for non-proportional paths)
+XFAIL tests/toporlogy/test_mmb.py::test_EM05_onset_mode_mix_against_lefm_partition - ASM_Z12 run 1 (finding): median onset B0 0.980 against the LEFM partition B(a0) 0.532 (|diff| 0.448); 9 of 14 damaged points start with B0 > 0.95, the onset mix of a point ahead of the tip is not the energy partition of the crack
+XFAIL tests/toporlogy/test_model_epoch.py::test_me1_one_reset_per_epoch_change - pre-registered ME1 FAILED as written on the first run: optimizer.reset was called 6 times for 5 epoch changes; the extra call is the start-of-run restart() (Optimizer.restart calls reset by default). The hook's own count equals the epoch changes (post hoc test below)
+XFAIL tests/toporlogy/test_model_epoch.py::test_me3_fixed_cutoff_gives_the_same_run_with_and_without_reset - pre-registered ME3 FAILED on the first run: with the fixed cutoff 0.1 and the tip load 0.05 Newton stalls at load factor 0.58 of a design in both settings, so the comparison cannot be made (post hoc test below with the load 0.01 of the repository's non-linear YAML tests)
+XFAIL tests/toporlogy/test_newmark.py::test_nd1_second_order_against_the_modal_solution - pre-registered ND1 order band [1.9, 2.1] FAILED on the first run: orders 3.97, 3.99, 4.00. The check measured at t = 2 T, where sin(w t) = 0, so the O(dt^2) phase error delta enters the displacement only as delta^2 / 2 (order 4); the method's second order shows at t = 2.25 T (post hoc test below)
+XFAIL tests/toporlogy/test_nonlinear.py::test_v4_newton_converges_quadratically[neo_hooke] - pre-registered V4 not met for neo-Hooke (25 Nov 2026): at load factors 0.1 and 0.6-1.0 the largest three-point order of the relative residual per step is 1.79 and 0.77-0.94 (SVK: 2.3-18 at every step). The measure is unsound for this problem: in the slender beam the residual first jumps to 1e2-5e3 x |lambda F| and the three residuals of each step straddle the pre-asymptotic phase. The tangent is consistent (V3: <= 1.9e-10) and the error contraction from a nearby converged state is quadratic (post hoc test_newton_error_contraction_is_quadratic).
+XFAIL tests/toporlogy/test_nonlinear_heat.py::test_nh2_spatial_order_time_consistent_source[T3-levels0-1.85-2.2] - prereg check failed: least-squares slope over n = 2..16 is 1.740 (errors 2.548e-2, 9.162e-3, 2.662e-3, 6.909e-4): the coarsest level is pre-asymptotic; the order of the finest pair is 1.946 (see the post hoc test)
+XFAIL tests/toporlogy/test_nonlinear_heat.py::test_nh2_spatial_order_time_consistent_source[Q9-levels3-2.8-3.3] - prereg check failed: least-squares slope over n = 2..8 is 1.995 (errors 1.125e-3, 5.526e-4, 7.082e-5): n = 2 to 4 is pre-asymptotic (order 1.03); n = 4 to 8 gives 2.964 (see the post hoc test)
+XFAIL tests/toporlogy/test_nonlinear_heat.py::test_nh7_steady_one_dimensional_kirchhoff[dirichlet] - prereg check failed: the nodal error is at rounding level (<= 6.3e-13 K at every level and variant; the Dirichlet case is 0.0 at nx = 4), not O(h^2): with exact quadrature the element flux is Phi(T_{i+1}) - Phi(T_i), so the nodal values are exact (see the post hoc test); the slope of rounding noise is meaningless
+XFAIL tests/toporlogy/test_nonlinear_heat.py::test_nh7_steady_one_dimensional_kirchhoff[flux] - prereg check failed: the nodal error is at rounding level (<= 6.3e-13 K at every level and variant; the Dirichlet case is 0.0 at nx = 4), not O(h^2): with exact quadrature the element flux is Phi(T_{i+1}) - Phi(T_i), so the nodal values are exact (see the post hoc test); the slope of rounding noise is meaningless
+XFAIL tests/toporlogy/test_nonlinear_heat.py::test_nh7_steady_one_dimensional_kirchhoff[robin] - prereg check failed: the nodal error is at rounding level (<= 6.3e-13 K at every level and variant; the Dirichlet case is 0.0 at nx = 4), not O(h^2): with exact quadrature the element flux is Phi(T_{i+1}) - Phi(T_i), so the nodal values are exact (see the post hoc test); the slope of rounding noise is meaningless
+XFAIL tests/toporlogy/test_nonlinear_solvers.py::test_j7_alpha_uniform_over_gauss_points_as_registered[3] - pre-registered J7 alpha clause FAILED as written (26 Nov 2026): per-step relative spread of alpha over the Gauss points H8 1.0 at the step that lands exactly on the yield stress (lambda = 0.5, sigma = sigma_y: f_trial = +-1e-19, some points return with alpha = 3.6e-19, others stay elastic); Q4 plane strain 1.1e-12 at the first plastic step (rounding of a small alpha). Relative to the path maximum of alpha: 1.5e-14 (H8), 3.2e-13 (Q4) (post hoc test_j7_alpha_uniform_relative_to_the_path_maximum).
+XFAIL tests/toporlogy/test_nonlinear_solvers.py::test_j8b_iterations_algorithmic_vs_continuum - pre-registered J8(b) FAILED (26 Nov 2026): total Newton iterations 27 (algorithmic) vs 34 (continuum), ratio 1.26 < 1.5. The total includes the 10 elastic unloading steps and the elastic loading steps (one or two iterations with either tangent); per-step histories: test_j8b_posthoc_per_step_iterations.
+XFAIL tests/toporlogy/test_nonlinear_solvers.py::test_a2_pre_registered_global_extrema - pre-registered A2a/A2b FAILED as written (26 Nov 2026): 'max λ over the path ≤ 1 + 1e-9' and the refinement around the path maximum assumed the first limit point is the maximum, but the path to w = 2.5h passes w = 2h (P = 0) into the tension branch, where λ = P(2.5h)/P_max = 4.87 at the end point (the closed form itself, A1 passes). A specification error of the pre-registration, not of the solver; the post hoc test_a2_posthoc_local_limit_points checks the two local extrema on w ∈ [0, 2h].
+XFAIL tests/toporlogy/test_nonlinear_solvers.py::test_d1_v4_last_residual_is_at_the_rounding_floor - pre-registered D1 FAILED in its second clause (26 Nov 2026): the last relative residual of every step is at the rounding floor (<= 3.1e2 phi in all 20 steps; the first clause holds), but the residual before it is below 1e4 phi at lambda = 0.6, 0.7 (SVK: 1.4e3, 6.9e2 phi) and 0.9, 1.0 (neo-Hooke: 4.6e3, 1.7e3 phi). Newton reaches the floor in two quadratic steps from ~1e-1, so no step has three residuals in the asymptotic range above the floor: the three-point order of V4 always contains a floor-limited value (record D2).
+XFAIL tests/toporlogy/test_pareto.py::test_p4c_epsilon_constraint_reaches_the_weighted_point - pre-registered P4c failed: from the default start the epsilon-constraint run ends in another local minimum (see docstring)
+XFAIL tests/toporlogy/test_phase_angle.py::test_ma2_gradients_finite_difference[simplex-global-density] - MA2 FAIL: central FD with the pre-registered h = 1e-6 differs from the gradient by 2.43e-6 relative (compliance, > 1e-6); round-off: the FD error is 7.2e-8 at h = 1e-4 and grows for smaller h, Richardson FD (h = 1e-3, 5e-4) agrees to 6.1e-9 (test_ma2_posthoc_richardson)
+XFAIL tests/toporlogy/test_phase_field.py::test_PF04_split_identities_tangent_and_compression - test design (ASM_P1 Result): the FD errors of sigma- and D- were measured relative to their own norms, which are roundoff (sigma- ~3e-8 Pa, D- ~1e-5 Pa) at a positive definite random strain where both vanish identically, so the ratio is 1 or ~1e6; the FE part never ran; post hoc PF04b below
+XFAIL tests/toporlogy/test_plastic_sensitivity.py::test_ps6_last_tangent_gradient_differs_from_finite_differences - PS6 pre-registered FAIL (first run 26 Nov 2026): the last-tangent gradient is off by 3.15e-3 relative, below the required 1e-2 (the path adjoint: 1.9e-8); docs/olcumler/plastik_duyarlilik_onkayit.md
+XFAIL tests/toporlogy/test_published_values.py::test_deng_displacements_agree_to_rounding - pre-registered bound 1e-9 FAILED on the first run (9.7e-8): cond(K) ~ 5e9, see the docstring
+XFAIL tests/toporlogy/test_published_values.py::test_deng_initial_pnorm_against_published_value - published 33.17 NOT reproduced: the transcribed code gives 68.45 at x = 0.3
+XFAIL tests/toporlogy/test_rom.py::test_r5b_compliance_gap_equals_the_energy_error - pre-registered R5 identity failed: s - s_r is a difference of two nearly equal numbers and carries rounding above 1e-6 of e^2 (see docstring)
+XFAIL tests/toporlogy/test_rom.py::test_r6_a_basis_for_one_load_fails_on_another - pre-registered R6 error level not reached: relative error 0.293 < 0.5
+XFAIL tests/toporlogy/test_saddle.py::test_l6b1b_condition_number_of_the_preconditioned_schur_complement[0.4999] - pre-registered L6b1 kappa(S_hat^-1 S) <= 200 at nu = 0.4999; measured 3.72e3 / 3.75e3 / 3.75e3 for n = 4 / 8 / 16: the constant pressure is an exact eigenvector with eigenvalue G/(G+K) = 2.0e-4, the equivalence constant degrades with K/G on that one mode
+XFAIL tests/toporlogy/test_saddle.py::test_l6c2a_iteration_ratio_over_the_sweep_is_at_most_two[T6] - pre-registered L6c2a max/min iterations <= 2 over the 12 (nu, n) cases: T6 measured 47/21 = 2.24 (nu = 0.3 needs 21-23 iterations, nu >= 0.49 needs 38-47: the constant-mode eigenvalue G/(G+K) of the preconditioned Schur complement)
+XFAIL tests/toporlogy/test_saddle.py::test_l6c2b_iteration_count_is_at_most_forty[T6] - pre-registered L6c2b max iterations <= 40: T6 measured 47 (nu = 0.4999 and 0.5, n = 32)
+XFAIL tests/toporlogy/test_saddle.py::test_l6c4_negative_control_plain_minres_iterations_grow_with_refinement - pre-registered L6c4: plain MINRES iterations (cap 500, nu = 0.3) at n = 32 / n = 8 >= 2; measured 500 / 308 = 1.62 (the cap bounds the ratio; n = 32 hit the cap)
+XFAIL tests/toporlogy/test_saddle.py::test_l6e_incomplete_lu_block_converges_without_a_mesh_independence_claim[8] - pre-registered L6e: ILU block + MINRES converges to explicit residual <= 1e-7 in <= 200 iterations; measured n = 8: status max_iterations after 18 iterations, residual 1.7e-6 (an ILU factor of an SPD matrix is not symmetric, so it is not a valid MINRES preconditioner)
+XFAIL tests/toporlogy/test_saddle.py::test_l6e_incomplete_lu_block_converges_without_a_mesh_independence_claim[16] - pre-registered L6e as above; measured n = 16: max_iterations after 17 iterations, residual 1.3e-6
+XFAIL tests/toporlogy/test_shell_drilling.py::test_dr1_static_compliance_spread_on_16x12[0.01-radial] - pre-registered DR1 failed: measured 2.50e-2 > 1e-2 (kabuk_onkayit.md, DR0-DR3)
+XFAIL tests/toporlogy/test_shell_drilling.py::test_dr1_static_compliance_spread_on_16x12[0.05-corner] - pre-registered DR1 failed: measured 5.57e-2 > 1e-2 (kabuk_onkayit.md, DR0-DR3)
+XFAIL tests/toporlogy/test_shell_drilling.py::test_dr1_static_compliance_spread_on_16x12[0.05-radial] - pre-registered DR1 failed: measured 2.13e-1 > 1e-2 (kabuk_onkayit.md, DR0-DR3)
+XFAIL tests/toporlogy/test_shell_drilling.py::test_dr2_optimisation_spread[0.05] - pre-registered DR2 (a) failed: measured 5.80e-2 > 2e-2 (kabuk_onkayit.md, DR0-DR3)
+XFAIL tests/toporlogy/test_shell_reference.py::test_dl0_setup[0.01] - pre-registered DL0 failed: measured c difference 1.2e-9 > 1e-10 (kabuk_onkayit.md, DL0-DL6)
+XFAIL tests/toporlogy/test_shell_yaml_ext.py::test_sx1_two_cases_are_the_weighted_sum_of_one_case_studies[rectangle] - pre-registered SX1 FAILED on the first run for the flat rectangle: value 0.0e+00, gradient 5.59e-12 (> 1e-12); cond(K_ff) = 4.0e6 at that x, eps cond = 9.0e-10: the weighted adjoint solves K l = w F of the two-case study and w (K^-1 F) of the one-case studies round differently; thresholds unchanged
+XFAIL tests/toporlogy/test_solver_diagnostics.py::test_l2c_spd_path_does_not_return_silently_on_indefinite - pre-registered L2c FAILED on the first run: Factorization(A, 'spd') (direct-splu) solved the indefinite 6x6 block matrix without an error (relative residual 9.3e-17, the solution correct to 2.2e-16); the SPD path does not detect indefiniteness
+XFAIL tests/toporlogy/test_stress_regions.py::test_rs3_region_gradients_against_central_differences[stress_level] - RS3 FAILED on the first run (gerilme_bolgesel_onkayit.md): central difference h = 1e-6 lies in the round-off region; max rel 3.86e-6 (stress_level), 2.07e-5 (spatial); the unchanged plain constraint gives 2.53e-6 at the same h (gerilme_bolgesel_fd_tani.txt)
+XFAIL tests/toporlogy/test_stress_regions.py::test_rs3_region_gradients_against_central_differences[spatial] - RS3 FAILED on the first run (gerilme_bolgesel_onkayit.md): central difference h = 1e-6 lies in the round-off region; max rel 3.86e-6 (stress_level), 2.07e-5 (spatial); the unchanged plain constraint gives 2.53e-6 at the same h (gerilme_bolgesel_fd_tani.txt)
+XFAIL tests/toporlogy/test_stress_regions.py::test_rr2_three_realisation_gradient_against_central_differences - RR2 FAILED on the first run: central difference h = 1e-6 in the round-off region, max rel 5.33e-6 (gerilme_bolgesel_fd_tani.txt)
+XFAIL tests/toporlogy/test_surrogate.py::test_s1_interpolation_without_noise - S1 failed on the first run (2026-12-02): interpolation error 1.34e-6 of the output range (threshold 1e-6); the 1e-10 nugget and the conditioning of R; threshold not changed
+XFAIL tests/toporlogy/test_surrogate.py::test_s7_leave_one_out_error_matches_held_out_error[branin] - S7 failed on the first run (2026-12-02): LOO RMSE / test RMSE = 2.82 (range [0.5, 2]); with 30 points LOO is pessimistic; threshold not changed
+XFAIL tests/toporlogy/test_surrogate.py::test_h9b_affine_output_map - H9b failed on the first run (2026-12-02): y -> -3.7 y + 120 moves the fitted mean by 1.5e-7 and the sd by 2.5e-6 (normwise); the standardised data differ by rounding only, the REML optimum is flat (log-likelihoods 4.7e-11 apart) and L-BFGS-B stops at length scales 6.4e-6 apart; with the hyperparameters fixed the map holds to 4.2e-12; threshold not changed
+XFAIL tests/toporlogy/test_surrogate.py::test_h9c_affine_input_map - H9c failed on the first run (2026-12-02): 0.90 normwise, from a broadcasting error in the test (the bounds were scaled by column); with the test corrected, 8.2e-9 for the mean and 3.6e-8 for the sd: the unit coordinates differ by rounding, the REML optimum is flat (log-likelihoods 5.2e-11 apart) and L-BFGS-B stops at length scales 1.6e-7 apart; threshold not changed
+XFAIL tests/toporlogy/test_taylor_remainder.py::test_t2_negative_control[displacement_2d] - pre-registered T2 FAILED (the control, not the gradient: T1 passes): the wrong remainder is first order only well below h* = 0.01*|g|/c (c*h^2 = the true remainder); h* = 1e-3 .. 1e-2 here, and the fixed T2 steps end at 7.8e-4, too close to h* (T3, with steps h*/8 .. h*/64, passes); measured p* = [1.91, 1.85, 1.74, 1.59, 1.42, 1.27]
+XFAIL tests/toporlogy/test_taylor_remainder.py::test_t2_negative_control[stress_pnorm_2d] - pre-registered T2 FAILED (the control, not the gradient: T1 passes): the wrong remainder is first order only well below h* = 0.01*|g|/c (c*h^2 = the true remainder); h* = 1e-3 .. 1e-2 here, and the fixed T2 steps end at 7.8e-4, too close to h* (T3, with steps h*/8 .. h*/64, passes); measured p* = [1.83, 1.78, 1.68, 1.53, 1.36, 1.22]
+XFAIL tests/toporlogy/test_taylor_remainder.py::test_t2_negative_control[buckling_ks_2d] - pre-registered T2 FAILED: the 1 % error cancels the signed remainder near h = 1.6e-3 (measured p* = [2.06, 2.1, 2.19, 2.47, 4.14, -0.53]; T1 passes)
+XFAIL tests/toporlogy/test_taylor_remainder.py::test_t2_negative_control[conduction_connectivity] - pre-registered T2 FAILED (the control, not the gradient: T1 passes): the wrong remainder is first order only well below h* = 0.01*|g|/c (c*h^2 = the true remainder); h* = 1e-3 .. 1e-2 here, and the fixed T2 steps end at 7.8e-4, too close to h* (T3, with steps h*/8 .. h*/64, passes); measured p* = [1.97, 1.89, 1.79, 1.64, 1.47, 1.31]
+XFAIL tests/toporlogy/test_taylor_remainder.py::test_t2_negative_control[multiphase_compliance_volume_cost] - pre-registered T2 FAILED (the control, not the gradient: T1 passes): the wrong remainder is first order only well below h* = 0.01*|g|/c (c*h^2 = the true remainder); h* = 1e-3 .. 1e-2 here, and the fixed T2 steps end at 7.8e-4, too close to h* (T3, with steps h*/8 .. h*/64, passes); objective f0: measured p* = [1.96, 1.94, 1.89, 1.8, 1.66, 1.5]
+XFAIL tests/toporlogy/test_thermomechanical.py::test_tm2_clamped_plate_stress[3-thermoelastic] - pre-registered TM2 FAILED in 3-D on the first run that built: the stress response adds (1e-6 sigma_lim)^2 under the root to keep the derivative finite at zero stress (documented), so von Mises 0 is reported as 1.0e-6 of the limit; the threshold of 1e-9 left that out. Post hoc TM2b
+XFAIL tests/toporlogy/test_thermomechanical.py::test_tm2_clamped_plate_stress[3-thermomechanical] - pre-registered TM2 FAILED in 3-D on the first run that built: the stress response adds (1e-6 sigma_lim)^2 under the root to keep the derivative finite at zero stress (documented), so von Mises 0 is reported as 1.0e-6 of the limit; the threshold of 1e-9 left that out. Post hoc TM2b
+XFAIL tests/toporlogy/test_timoshenko_cantilever.py::test_h2_q4_converges_at_second_order - pre-registered H2 FAILED on the first run: Q4 rates 1.78, 1.82 (n = 4, 8, 16). Diagnostic run (not a criterion): n = 32, 64 give 1.85, 1.86, approaching 2 slowly from below; a max-norm h^2 |ln h| behaviour would do this (not verified)
+XFAIL tests/toporlogy/test_timoshenko_cantilever.py::test_h3_q4im_is_more_accurate - pre-registered H3 FAILED on the first run: Q4IM error 13x below Q4 (2.5e-5 vs 3.4e-4) but rates 1.34, 1.52; diagnostic n = 32, 64: 1.63, 1.70, still rising; cause not established
+XFAIL tests/toporlogy/test_transient_checkpoint.py::test_ck5_invalid_checkpoint_every_is_refused[4] - CK5 FAILED on the first run for '4' (gecici_checkpoint_onkayit.md): the YAML registry converts a numeric string to an integer for every int option (configuration/registry.py), so checkpoint_every: '4' builds with m = 4; the physics constructors refuse it. The pre-registered expectation contradicted the repository's coercion rule
+XFAIL tests/toporlogy/test_transient_study.py::test_hs6_rejects[roller] - pre-registered HS6 'roller' FAILED on the first run: the setup is refused, but by the build's support check before the physics ('supports: rigid-body: 1 unrestrained rigid-body mode(s) of a component with 91 nodes: translation along (0, 1)'), not with the expected 'every component'; the probe (the only support fixes x) is mechanically under-constrained. Post hoc probe roller_posthoc reaches the physics check
+XFAIL tests/toporlogy/test_units.py::test_u8_compliance_in_mm_and_n_scales_exactly - pre-registered U8 (1e-12 relative) FAILED on the first run: the compliance ratio differs from 1000^2 / 210000 by 3.75e-12 relative. Not verified why; the moduli and loads scale exactly (post hoc test below), so the solve's rounding (cond K about 1e8-1e11 with Emin) is the likely source, which the threshold did not provide for
+XFAIL tests/toporlogy/test_vibration.py::test_hr8_fatigue_against_rainflow[one resonance] - pre-registered HR8 FAILED for one resonance (run 3): narrow band / counted = 0.932 against the demanded 0.95; the counted damage of six 400 s histories has a standard error of 4.4 %, which the threshold ignored. Post hoc HR8b with longer histories
+XFAIL tests/toporlogy/test_viscoelastic_robust.py::test_vr1_minmax_worst_case_not_worse - pre-registered VR1 FAILED on the first valid run: worst case of the min-max design 1.21480e-4 vs 1.21135e-4 for the single t = 100 s design (+0.28 %); under a constant load the worst case is always the last time, the min-max reduces to J(100 s) and the bound formulation stopped at a worse point (95 vs 134 iterations, tol 1e-3)
+XFAIL tests/toporlogy/test_viscoplastic.py::test_R3a_time_convergence_against_ode[0.001] - preregistered hypothesis wrong at this rate: after the yield transient (exponential, linearised rate estimate ~13 1/s) the response sits on the steady state where backward Euler is exact; the end-stress errors are 1.9e-8, 3.7e-8, 3.7e-8, 1.5e-8 Pa (1 ulp of 2.2e7 Pa) for n = 25, 50, 100, 200, i.e. the floor, not a first-order series
+XPASS tests/toporlogy/test_anisotropy.py::test_p3_rotation_invariance - pre-registered P3 (1e-12 relative) FAILED on the first run: 1.21e-12 for the linear compressibility. The check rotates C and inverts it (S_q = inv(rotate(C))), which scales rounding by the Mandel condition number (up to 1e4 here); the tolerance did not provide for that. Post hoc: test_p3_rotation_invariance_rotated_compliance rotates S directly
+XPASS tests/toporlogy/test_buckling_geometry.py::test_rl2b_whole_cluster_aggregate_is_differentiable - RL2b pre-registered check failed (first run 2026-11-26): whole-cluster asymmetry 1.079e-5 > 1e-5 and AD vs FD 1.16e-6 > 1e-6; post-hoc in burkulma_geometri.md
+XPASS tests/toporlogy/test_dcb.py::test_DC06b_posthoc_unload_reload_from_reached_opening_refusals - test design (ASM_Z3 Result, run 3): the |dD| <= 1e-12 D bound was copied from DC06, but the final reload step returns to Delta_r only to the Newton tolerance (1e-9), so kappa exceeds its committed value by roundoff at a few points: dD = 3.4e-14 J = 4.8e-12 D at that step (0 exactly during the unloading); every other line passed; post hoc DC06c below
+XPASS tests/toporlogy/test_elastic_conditioning.py::test_ac2_acoustic_positive_definite_within_proved_bounds[1.0] - E3 AC2 kappa=1: the proved bound w_min/2 is attained (Q = I/2) and float eigenvalues fall 7e-16 below it, more than the preregistered 4 u w_max = 4.4e-16 slack; see test_ac2_amended
+XPASS tests/toporlogy/test_nonlinear_solvers.py::test_j7_alpha_uniform_over_gauss_points_as_registered[2] - pre-registered J7 alpha clause FAILED as written (26 Nov 2026): per-step relative spread of alpha over the Gauss points H8 1.0 at the step that lands exactly on the yield stress (lambda = 0.5, sigma = sigma_y: f_trial = +-1e-19, some points return with alpha = 3.6e-19, others stay elastic); Q4 plane strain 1.1e-12 at the first plastic step (rounding of a small alpha). Relative to the path maximum of alpha: 1.5e-14 (H8), 3.2e-13 (Q4) (post hoc test_j7_alpha_uniform_relative_to_the_path_maximum).
+XPASS tests/toporlogy/test_shell.py::test_kb3_bending_patch_on_unequal_rectangles[0.001] - pre-registered KB3 (bending patch) failed: measured 1.12e-12 > 1e-12 with the then default drill 1e-3; rounding floor of the quadratic form at t = 0.04 (kabuk_onkayit.md)
+4891 passed, 17 skipped, 182 deselected, 115 xfailed, 6 xpassed, 309 warnings in 3224.49s (0:53:44)
+exit code 0

@@ -347,6 +347,7 @@ def test_DC04b_posthoc_energy_with_exact_dissipation(medium):
     assert bal.max() <= 1e-2 and np.all(lo) and np.all(hi) and far <= 1e-8
 
 
+@pytest.mark.rounding_level
 @pytest.mark.xfail(strict=True, reason="test design (ASM_Z3 Result, run 3): the |dD| <= 1e-12 D bound was copied from "
                    "DC06, but the final reload step returns to Delta_r only to the Newton tolerance (1e-9), so kappa "
                    "exceeds its committed value by roundoff at a few points: dD = 3.4e-14 J = 4.8e-12 D at that step "

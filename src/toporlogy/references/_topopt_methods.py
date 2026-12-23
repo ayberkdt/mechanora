@@ -91,6 +91,36 @@ REFERENCES: tuple[Reference, ...] = (
               "Filters in topology optimization based on Helmholtz-type differential equations",
               "Int. J. Numerical Methods in Engineering 86(6):765-781", doi="10.1002/nme.3072",
               note="PDE filter −r²Δx̃ + x̃ = x; record (DOI from a reference list); r = R/(2√3) from memory"),
+    # --- fail-safe design -------------------------------------------------------------------
+    Reference("jansen_2014", "M. Jansen, G. Lombaert, M. Schevenels, O. Sigmund", 2014,
+              "Topology optimization of fail-safe structures using a simplified local damage model",
+              "Structural and Multidisciplinary Optimization 49(4):657-666", doi="10.1007/s00158-013-1001-y",
+              note="a patch of material removed at every position, worst compliance minimised; record and abstract"),
+    Reference("zhou_fleury_2016", "M. Zhou, R. Fleury", 2016, "Fail-safe topology optimization",
+              "Structural and Multidisciplinary Optimization 54(5):1225-1243", doi="10.1007/s00158-016-1507-1",
+              note="damage zones without overlap, far fewer cases; record and abstract"),
+    # --- forced vibration -------------------------------------------------------------------
+    Reference("ma_1993", "Z.-D. Ma, N. Kikuchi, I. Hagiwara", 1993,
+              "Structural topology and shape optimization for a frequency response problem",
+              "Computational Mechanics 13:157-174", note="dynamic compliance objective; memory, not confirmed"),
+    Reference("olhoff_du_2016", "N. Olhoff, J. Du", 2016,
+              "Generalized incremental frequency method for topological design of continuum structures for minimum "
+              "dynamic compliance subject to forced vibration at a prescribed low or high value of the excitation "
+              "frequency", "Structural and Multidisciplinary Optimization 54:1113-1141",
+              note="statically weak designs above the first resonance; memory, not confirmed"),
+    Reference("silva_2019", "O. M. Silva, M. M. Neves, A. Lenzi", 2019,
+              "A critical analysis of using the dynamic compliance as objective function in topology optimization of "
+              "one-material structures considering steady-state forced vibration problems",
+              "Journal of Sound and Vibration 444:1-20",
+              note="limits of the dynamic compliance; memory, not confirmed"),
+    # --- layout optimisation ----------------------------------------------------------------
+    Reference("michell_1904", "A. G. M. Michell", 1904, "The limits of economy of material in frame-structures",
+              "Philosophical Magazine 8(47):589-597", note="least-volume frames; memory, not confirmed"),
+    Reference("dorn_1964", "W. S. Dorn, R. E. Gomory, H. J. Greenberg", 1964, "Automatic design of optimal structures",
+              "Journal de Mecanique 3(1):25-52", note="ground structure as a linear program; memory, not confirmed"),
+    Reference("gilbert_tyas_2003", "M. Gilbert, A. Tyas", 2003,
+              "Layout optimization of large-scale pin-jointed frames", "Engineering Computations 20(8):1044-1064",
+              note="member adding; memory, not confirmed"),
     # --- practice ---------------------------------------------------------------------------
     Reference("sigmund_2022", "O. Sigmund", 2022, "On benchmarking and good scientific practise in topology "
               "optimization", "Structural and Multidisciplinary Optimization 65:315",

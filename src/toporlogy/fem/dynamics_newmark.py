@@ -213,6 +213,11 @@ class NewmarkPhysics:
         self.frac = np.asarray(self.domain.frac, float).reshape(-1)[self.elements]
         self.n_runs = 0
 
+    @property
+    def free(self) -> np.ndarray:
+        """Unknowns of the state that no support fixes."""
+        return self.nm.effective.free
+
     def solve(self, E_active: torch.Tensor, F: Any) -> torch.Tensor:
         raise ValueError("physics dynamics_newmark has no static state u (it integrates a displacement history); "
                          "use the response dynamic_compliance")

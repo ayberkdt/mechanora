@@ -60,7 +60,7 @@ import torch
 
 from toporlogy.core.domain import require_grid
 from toporlogy.references import cite
-from toporlogy.design.chain import Chain, DensityFilter, HeavisideProjection, Passive
+from toporlogy.design.chain import Chain, DensityFilter, HeavisideProjection, Passive, no_negative_rounding
 from toporlogy.optimizers.schedule import Schedule
 from toporlogy.optimization.responses import Compliance, EvalContext, Response, Volume
 from toporlogy.optimization.study import Constraint
@@ -76,7 +76,7 @@ REALISATIONS = ("eroded", "intermediate", "dilated")
 def project(xt: torch.Tensor, beta: float, eta: float) -> torch.Tensor:
     """Tanh projection of the filtered field (same formula as :class:`~toporlogy.design.chain.HeavisideProjection`)."""
     a, d = math.tanh(beta * eta), math.tanh(beta * (1.0 - eta))
-    return (a + torch.tanh(beta * (xt - eta))) / (a + d)
+    return no_negative_rounding((a + torch.tanh(beta * (xt - eta))) / (a + d))
 
 
 # ============================================================================================ sizes and thresholds

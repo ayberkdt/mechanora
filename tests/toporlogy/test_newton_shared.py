@@ -10,6 +10,7 @@ import json
 from pathlib import Path
 from typing import Any
 
+from _anchors import hash_not_verified
 import numpy as np
 import pytest
 import scipy.sparse as sp
@@ -109,6 +110,7 @@ def fingerprints() -> dict[str, str]:
 
 
 def test_ns1_shared_newton_is_bitwise_neutral() -> None:
+    hash_not_verified("shared Newton fingerprints")
     want = json.loads(BASELINE.read_text(encoding="utf-8"))
     got = fingerprints()
     assert sorted(got) == sorted(want)

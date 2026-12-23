@@ -214,11 +214,27 @@ def tangent_operator(pairs: NodePairs, ndof: int) -> sp.csr_matrix:
     return gap_operator(NodePairs(pairs.minus, pairs.plus, t, pairs.weight), ndof, 2)
 
 
+def _friction_ties(status: np.ndarray, ln: np.ndarray, lt: np.ndarray, g: np.ndarray, ds: np.ndarray, mu: float,
+                   u_max: float, tol: float = 1e-12) -> np.ndarray:
+    """Pairs on the border between two states to ``tol`` (relative to the largest force and displacement): a stick
+    pair with |λ_t| = μ λ_n, a slip pair with Δs = 0, an open pair with zero gap, a closed one with zero force. For
+    such a pair both neighbouring states describe the same solution, and rounding decides which one the update picks:
+    without this test the sets could cycle for ever (22 Dec 2026: on Linux and on the Windows runner, not on the
+    author's machine)."""
+    force, length = tol * max(float(np.abs(ln).max()), float(np.abs(lt).max()), 1e-300), tol * max(u_max, 1e-300)
+    at_bound = np.abs(np.abs(lt) - mu * ln) <= force
+    slip = (status == SLIP_POS) | (status == SLIP_NEG)
+    return ((status == STICK) & (at_bound | (np.abs(ln) <= force))) | (slip & ((np.abs(ds) <= length)
+                                                                               | (np.abs(ln) <= force))) \
+        | ((status == OPEN) & (np.abs(g) <= length))
+
+
 def solve_friction(problem: ElasticProblem, f: np.ndarray, bc: Dirichlet, pairs: NodePairs, mu: float,
                    u_prev: np.ndarray | None = None, gap0: np.ndarray | None = None,
                    max_iter: int = 60) -> FrictionResult:
     """One quasi-static step with Coulomb friction (coefficient ``mu``) from the converged displacement ``u_prev``
-    (zero by default) by the primal–dual active-set method with stick/slip sets (module notes)."""
+    (zero by default) by the primal–dual active-set method with stick/slip sets (module notes). Sets that cycle only
+    over ties (:func:`_friction_ties`) are converged; the tied slip pairs are then reported as sticking."""
     if problem.ncomp != 2 or problem.mesh.dim != 2:
         raise ValueError("solve_friction: 2-D problems only")
     mu = float(mu)
@@ -296,7 +312,13 @@ def solve_friction(problem: ElasticProblem, f: np.ndarray, bc: Dirichlet, pairs:
         new[on & (np.abs(z) > bound) & (z > 0.0)] = SLIP_POS
         new[on & (np.abs(z) > bound) & (z <= 0.0)] = SLIP_NEG
         seen.append(status.tobytes())
-        if np.array_equal(new, status):
+        done = np.array_equal(new, status)
+        if not done and new.tobytes() in seen:
+            tied = _friction_ties(status, ln, lt, g, ds, mu, float(np.abs(u).max()))
+            if np.all(tied[new != status]):                 # the sets differ in pairs that both sets satisfy
+                done = True
+                status = np.where(tied & (status != OPEN) & (status != STICK), STICK, status)
+        if done:
             R = K @ u - F - Gn.T @ ln + Gt.T @ lt
             R[free] = 0.0
             return FrictionResult(u, ln, lt, g, ds, status.copy(), it, R, float(lt @ ds))

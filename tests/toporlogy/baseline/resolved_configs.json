@@ -1109,6 +1109,557 @@
    }
   ]
  },
+ "examples/research/cold_plate2d.yaml": {
+  "chain": [
+   {
+    "angle": null,
+    "density": true,
+    "type": "embed"
+   },
+   {
+    "backend": "auto",
+    "periodic": false,
+    "rmin": 1.5,
+    "type": "density_filter"
+   },
+   {
+    "type": "passive"
+   }
+  ],
+  "combinations": [],
+  "connectivity": null,
+  "constraints": [
+   {
+    "name": null,
+    "response": {
+     "type": "fluid_volume",
+     "weighted": false
+    },
+    "scale": null,
+    "upper": 0.5
+   },
+   {
+    "name": null,
+    "response": {
+     "inlet": {
+      "hi": [
+       0,
+       0.01601
+      ],
+      "lo": [
+       -1e-06,
+       0.00799
+      ],
+      "surface": false,
+      "tol": null,
+      "type": "in_box"
+     },
+     "outlet": {
+      "hi": [
+       0.04001,
+       0.01601
+      ],
+      "lo": [
+       0.03999,
+       0.00799
+      ],
+      "surface": false,
+      "tol": null,
+      "type": "in_box"
+     },
+     "type": "pressure_drop"
+    },
+    "scale": null,
+    "upper": 0.6
+   }
+  ],
+  "domain": {
+   "h": 0.0006666666666666666,
+   "keep": null,
+   "origin": null,
+   "shape": [
+    60,
+    36
+   ],
+   "thickness": 0.002,
+   "type": "box",
+   "void": null
+  },
+  "interpolation": {
+   "emin_ratio": 1e-05,
+   "q": 20.0,
+   "type": "ramp"
+  },
+  "load_cases": [],
+  "material": {
+   "E0": 1.0,
+   "nu": 0.3,
+   "orthotropic": null,
+   "phases": null,
+   "plane": "stress",
+   "rho": 1.0,
+   "strength": null
+  },
+  "name": "cold_plate2d",
+  "objective": {
+   "reference": null,
+   "type": "thermal_compliance"
+  },
+  "optimizer": {
+   "albefa": 0.1,
+   "asydecr": 0.7,
+   "asyincr": 1.2,
+   "asyinit": 0.5,
+   "asymax": 10.0,
+   "asymin": 0.01,
+   "c": 1000.0,
+   "d": 1.0,
+   "move": 0.1,
+   "normalise": "first",
+   "raa0": 1e-05,
+   "type": "mma"
+  },
+  "output": {
+   "folder": "runs",
+   "snapshot_every": 0
+  },
+  "physics": {
+   "alpha_max": 2000000.0,
+   "density": 1000.0,
+   "element": null,
+   "heat_capacity": 4179999.9999999995,
+   "inlet_temperature": 293.0,
+   "inlets": [
+    {
+     "velocity": [
+      "20 mm/s",
+      "0 mm/s"
+     ],
+     "where": {
+      "hi": [
+       0,
+       0.01601
+      ],
+      "lo": [
+       -1e-06,
+       0.00799
+      ],
+      "type": "in_box"
+     }
+    }
+   ],
+   "k_fluid": 0.6,
+   "k_solid": 154.34520565071995,
+   "max_iter": 30,
+   "outlets": [
+    {
+     "where": {
+      "hi": [
+       0.04001,
+       0.01601
+      ],
+      "lo": [
+       0.03999,
+       0.00799
+      ],
+      "type": "in_box"
+     }
+    }
+   ],
+   "power": 0.0,
+   "q_conductivity": 5.0,
+   "rtol": 1e-10,
+   "source": null,
+   "source_density": 31250000.0,
+   "symmetry": null,
+   "temperatures": null,
+   "type": "conjugate_heat",
+   "viscosity": 0.001,
+   "warm_start": true
+  },
+  "post": [
+   {
+    "name": "result",
+    "type": "vtu"
+   }
+  ],
+  "robust": null,
+  "run": {
+   "checkpoint_every": 0,
+   "feasibility_tol": 0.001,
+   "max_iter": 80,
+   "move_beta_ref": null,
+   "seed": 0,
+   "start": null,
+   "tol": 0.01
+  },
+  "schedule": null,
+  "supports": []
+ },
+ "examples/research/double_pipe2d.yaml": {
+  "chain": [
+   {
+    "angle": null,
+    "density": true,
+    "type": "embed"
+   },
+   {
+    "backend": "auto",
+    "periodic": false,
+    "rmin": 1.2,
+    "type": "density_filter"
+   },
+   {
+    "type": "passive"
+   }
+  ],
+  "combinations": [],
+  "connectivity": null,
+  "constraints": [
+   {
+    "name": null,
+    "response": {
+     "type": "fluid_volume",
+     "weighted": false
+    },
+    "scale": null,
+    "upper": 0.3333333333333333
+   }
+  ],
+  "domain": {
+   "h": 0.020833333333333332,
+   "keep": null,
+   "origin": null,
+   "shape": [
+    72,
+    48
+   ],
+   "thickness": 1.0,
+   "type": "box",
+   "void": null
+  },
+  "interpolation": {
+   "emin_ratio": 1e-08,
+   "q": 9.85,
+   "type": "ramp"
+  },
+  "load_cases": [],
+  "material": {
+   "E0": 1.0,
+   "nu": 0.3,
+   "orthotropic": null,
+   "phases": null,
+   "plane": "stress",
+   "rho": 1.0,
+   "strength": null
+  },
+  "name": "double_pipe2d",
+  "objective": {
+   "type": "flow_dissipation"
+  },
+  "optimizer": {
+   "albefa": 0.1,
+   "asydecr": 0.7,
+   "asyincr": 1.2,
+   "asyinit": 0.5,
+   "asymax": 10.0,
+   "asymin": 0.01,
+   "c": 1000.0,
+   "d": 1.0,
+   "move": 0.2,
+   "normalise": "first",
+   "raa0": 1e-05,
+   "type": "mma"
+  },
+  "output": {
+   "folder": "runs",
+   "snapshot_every": 0
+  },
+  "physics": {
+   "alpha_max": 25000.0,
+   "density": 0.0,
+   "element": null,
+   "inlets": [
+    {
+     "velocity": [
+      1.0,
+      0.0
+     ],
+     "where": {
+      "hi": [
+       0,
+       0.33335
+      ],
+      "lo": [
+       -1e-06,
+       0.16665
+      ],
+      "type": "in_box"
+     }
+    },
+    {
+     "velocity": [
+      1.0,
+      0.0
+     ],
+     "where": {
+      "hi": [
+       0,
+       0.83335
+      ],
+      "lo": [
+       -1e-06,
+       0.66665
+      ],
+      "type": "in_box"
+     }
+    }
+   ],
+   "max_iter": 30,
+   "outlets": [
+    {
+     "where": {
+      "hi": [
+       1.50001,
+       0.33335
+      ],
+      "lo": [
+       1.49999,
+       0.16665
+      ],
+      "type": "in_box"
+     }
+    },
+    {
+     "where": {
+      "hi": [
+       1.50001,
+       0.83335
+      ],
+      "lo": [
+       1.49999,
+       0.66665
+      ],
+      "type": "in_box"
+     }
+    }
+   ],
+   "rtol": 1e-10,
+   "symmetry": null,
+   "type": "flow",
+   "viscosity": 1.0,
+   "warm_start": true
+  },
+  "post": [
+   {
+    "name": "result",
+    "type": "vtu"
+   }
+  ],
+  "robust": null,
+  "run": {
+   "checkpoint_every": 0,
+   "feasibility_tol": 0.001,
+   "max_iter": 160,
+   "move_beta_ref": null,
+   "seed": 0,
+   "start": null,
+   "tol": 0.01
+  },
+  "schedule": {
+   "every": 40,
+   "tol": null,
+   "type": "interpolation_continuation",
+   "values": [
+    197,
+    98.5,
+    19.7,
+    9.85
+   ]
+  },
+  "supports": []
+ },
+ "examples/research/fail_safe2d.yaml": {
+  "chain": [
+   {
+    "angle": null,
+    "density": true,
+    "type": "embed"
+   },
+   {
+    "backend": "auto",
+    "periodic": false,
+    "rmin": 2.0,
+    "type": "density_filter"
+   },
+   {
+    "beta": 1.0,
+    "eta": 0.5,
+    "type": "heaviside_projection"
+   },
+   {
+    "type": "passive"
+   }
+  ],
+  "combinations": [],
+  "connectivity": null,
+  "constraints": [
+   {
+    "name": null,
+    "response": {
+     "type": "volume",
+     "weighted": false
+    },
+    "scale": null,
+    "upper": 0.5
+   }
+  ],
+  "domain": {
+   "h": 1.0,
+   "keep": null,
+   "origin": null,
+   "shape": [
+    60,
+    30
+   ],
+   "thickness": 1.0,
+   "type": "box",
+   "void": null
+  },
+  "interpolation": {
+   "emin_ratio": 1e-06,
+   "penal": 3.0,
+   "type": "simp"
+  },
+  "load_cases": [
+   {
+    "loads": [
+     {
+      "force": [
+       0,
+       -1
+      ],
+      "name": null,
+      "type": "force",
+      "where": {
+       "hi": [
+        60,
+        17
+       ],
+       "lo": [
+        60,
+        13
+       ],
+       "surface": false,
+       "tol": null,
+       "type": "in_box"
+      }
+     }
+    ],
+    "name": "case1",
+    "supports": null,
+    "weight": 1.0
+   }
+  ],
+  "material": {
+   "E0": 1.0,
+   "nu": 0.3,
+   "orthotropic": null,
+   "phases": null,
+   "plane": "stress",
+   "rho": 1.0,
+   "strength": null
+  },
+  "name": "fail_safe2d",
+  "objective": {
+   "aggregate": "pnorm",
+   "floor": 1e-09,
+   "loss": 1.0,
+   "parameter": 12.0,
+   "protect": [
+    "loads"
+   ],
+   "scale": 1.0,
+   "size": 6,
+   "stride": null,
+   "type": "fail_safe_compliance",
+   "weights": null
+  },
+  "optimizer": {
+   "albefa": 0.1,
+   "asydecr": 0.7,
+   "asyincr": 1.2,
+   "asyinit": 0.5,
+   "asymax": 10.0,
+   "asymin": 0.01,
+   "c": 1000.0,
+   "d": 1.0,
+   "move": 0.2,
+   "normalise": "first",
+   "raa0": 1e-05,
+   "type": "mma"
+  },
+  "output": {
+   "folder": "runs",
+   "snapshot_every": 0
+  },
+  "physics": {
+   "element": null,
+   "solver": {
+    "method": "auto",
+    "type": "direct"
+   },
+   "type": "elasticity"
+  },
+  "post": [
+   {
+    "floor": 1e-09,
+    "loss": 1.0,
+    "max_ratio": null,
+    "protect": [
+     "loads"
+    ],
+    "size": 6,
+    "stride": null,
+    "threshold": 0.5,
+    "type": "damage_check",
+    "volume": "constraint"
+   },
+   {
+    "name": "result",
+    "type": "vtu"
+   }
+  ],
+  "robust": null,
+  "run": {
+   "checkpoint_every": 0,
+   "feasibility_tol": 0.001,
+   "max_iter": 200,
+   "move_beta_ref": 2.0,
+   "seed": 0,
+   "start": null,
+   "tol": 0.01
+  },
+  "schedule": {
+   "beta0": 1.0,
+   "beta_max": 16.0,
+   "every": 20,
+   "tol": null,
+   "type": "beta_continuation"
+  },
+  "supports": [
+   {
+    "dofs": "all",
+    "name": null,
+    "type": "fixed",
+    "where": {
+     "at": "min",
+     "axis": "x",
+     "type": "plane"
+    }
+   }
+  ]
+ },
  "examples/research/fiber_angle_cantilever2d.yaml": {
   "chain": [
    {
@@ -1613,6 +2164,534 @@
    }
   ]
  },
+ "examples/research/graded_gyroid3d.yaml": {
+  "chain": [
+   {
+    "angle": null,
+    "density": true,
+    "type": "embed"
+   },
+   {
+    "backend": "auto",
+    "periodic": false,
+    "rmin": 2.0,
+    "type": "density_filter"
+   },
+   {
+    "type": "passive"
+   }
+  ],
+  "combinations": [],
+  "connectivity": null,
+  "constraints": [
+   {
+    "name": null,
+    "response": {
+     "type": "volume",
+     "weighted": false
+    },
+    "scale": null,
+    "upper": 0.35
+   }
+  ],
+  "domain": {
+   "h": 2.0,
+   "keep": null,
+   "origin": null,
+   "shape": [
+    36,
+    18,
+    12
+   ],
+   "thickness": 1.0,
+   "type": "box",
+   "void": null
+  },
+  "interpolation": {
+   "anisotropic": false,
+   "cell": "gyroid_sheet",
+   "emin_ratio": 1e-06,
+   "q": 3.0,
+   "rho_min": 0.2,
+   "type": "lattice"
+  },
+  "load_cases": [
+   {
+    "loads": [
+     {
+      "force": [
+       0.0,
+       0.0,
+       -500.0
+      ],
+      "name": null,
+      "type": "surface_force",
+      "where": {
+       "hi": [
+        72,
+        36,
+        16
+       ],
+       "lo": [
+        72,
+        0,
+        8
+       ],
+       "surface": false,
+       "tol": null,
+       "type": "in_box"
+      }
+     }
+    ],
+    "name": "case1",
+    "supports": null,
+    "weight": 1.0
+   }
+  ],
+  "material": {
+   "E0": 68258.09720236679,
+   "nu": 0.33,
+   "orthotropic": null,
+   "phases": null,
+   "plane": "stress",
+   "rho": 2.7126306615999067e-09,
+   "strength": null
+  },
+  "name": "graded_gyroid3d",
+  "objective": {
+   "type": "compliance",
+   "weights": null
+  },
+  "optimizer": {
+   "albefa": 0.1,
+   "asydecr": 0.7,
+   "asyincr": 1.2,
+   "asyinit": 0.5,
+   "asymax": 10.0,
+   "asymin": 0.01,
+   "c": 1000.0,
+   "d": 1.0,
+   "move": 0.2,
+   "normalise": "first",
+   "raa0": 1e-05,
+   "type": "mma"
+  },
+  "output": {
+   "folder": "runs",
+   "snapshot_every": 0
+  },
+  "physics": {
+   "element": null,
+   "solver": {
+    "method": "auto",
+    "type": "direct"
+   },
+   "type": "elasticity"
+  },
+  "post": [
+   {
+    "cell": null,
+    "cell_size": 12.0,
+    "formats": [
+     "stl"
+    ],
+    "points_per_cell": null,
+    "rho_min": null,
+    "skin": 1.0,
+    "solid_above": 0.9,
+    "type": "lattice_infill",
+    "void_below": null
+   }
+  ],
+  "robust": null,
+  "run": {
+   "checkpoint_every": 0,
+   "feasibility_tol": 0.001,
+   "max_iter": 60,
+   "move_beta_ref": null,
+   "seed": 0,
+   "start": null,
+   "tol": 0.01
+  },
+  "schedule": null,
+  "supports": [
+   {
+    "dofs": "all",
+    "name": null,
+    "type": "fixed",
+    "where": {
+     "at": "min",
+     "axis": "x",
+     "type": "plane"
+    }
+   }
+  ]
+ },
+ "examples/research/heat_sink2d.yaml": {
+  "chain": [
+   {
+    "angle": null,
+    "density": true,
+    "type": "embed"
+   },
+   {
+    "backend": "auto",
+    "periodic": false,
+    "rmin": 1.5,
+    "type": "density_filter"
+   },
+   {
+    "beta": 1.0,
+    "eta": 0.5,
+    "type": "heaviside_projection"
+   },
+   {
+    "type": "passive"
+   }
+  ],
+  "combinations": [],
+  "connectivity": null,
+  "constraints": [
+   {
+    "name": null,
+    "response": {
+     "type": "volume",
+     "weighted": false
+    },
+    "scale": null,
+    "upper": 0.4
+   }
+  ],
+  "domain": {
+   "h": 1.0,
+   "keep": null,
+   "origin": null,
+   "shape": [
+    60,
+    60
+   ],
+   "thickness": 1.0,
+   "type": "box",
+   "void": null
+  },
+  "interpolation": {
+   "emin_ratio": 0.001,
+   "penal": 3.0,
+   "type": "simp"
+  },
+  "load_cases": [],
+  "material": {
+   "E0": 1.0,
+   "nu": 0.3,
+   "orthotropic": null,
+   "phases": null,
+   "plane": "stress",
+   "rho": 1.0,
+   "strength": null
+  },
+  "name": "heat_sink2d",
+  "objective": {
+   "reference": null,
+   "type": "thermal_compliance"
+  },
+  "optimizer": {
+   "albefa": 0.1,
+   "asydecr": 0.7,
+   "asyincr": 1.2,
+   "asyinit": 0.5,
+   "asymax": 10.0,
+   "asymin": 0.01,
+   "c": 1000.0,
+   "d": 1.0,
+   "move": 0.2,
+   "normalise": "first",
+   "raa0": 1e-05,
+   "type": "mma"
+  },
+  "output": {
+   "folder": "runs",
+   "snapshot_every": 0
+  },
+  "physics": {
+   "conductivity": 1.0,
+   "element": null,
+   "interface": null,
+   "max_iter": 60,
+   "power": 0.0,
+   "rtol": 1e-11,
+   "sides": null,
+   "sink_temperature": 0.0,
+   "source": null,
+   "source_density": 0.01,
+   "stefan_boltzmann": null,
+   "surfaces": null,
+   "type": "heat_conduction"
+  },
+  "post": [
+   {
+    "name": "result",
+    "type": "vtu"
+   }
+  ],
+  "robust": null,
+  "run": {
+   "checkpoint_every": 0,
+   "feasibility_tol": 0.001,
+   "max_iter": 150,
+   "move_beta_ref": null,
+   "seed": 0,
+   "start": null,
+   "tol": 0.01
+  },
+  "schedule": {
+   "beta0": 1.0,
+   "beta_max": 8.0,
+   "every": 30,
+   "tol": null,
+   "type": "beta_continuation"
+  },
+  "supports": [
+   {
+    "dofs": "all",
+    "name": null,
+    "type": "fixed",
+    "where": {
+     "hi": [
+      0,
+      33
+     ],
+     "lo": [
+      -0.5,
+      27
+     ],
+     "surface": false,
+     "tol": null,
+     "type": "in_box"
+    }
+   }
+  ]
+ },
+ "examples/research/hot_bracket2d.yaml": {
+  "chain": [
+   {
+    "angle": null,
+    "density": true,
+    "type": "embed"
+   },
+   {
+    "backend": "auto",
+    "periodic": false,
+    "rmin": 2.5,
+    "type": "density_filter"
+   },
+   {
+    "beta": 1.0,
+    "eta": 0.5,
+    "type": "heaviside_projection"
+   },
+   {
+    "type": "passive"
+   }
+  ],
+  "combinations": [],
+  "connectivity": null,
+  "constraints": [
+   {
+    "name": null,
+    "response": {
+     "case": 0,
+     "direction": [
+      0,
+      -1
+     ],
+     "name": "displacement",
+     "type": "displacement",
+     "where": {
+      "at": [
+       "max",
+       "mid"
+      ],
+      "type": "point"
+     }
+    },
+    "scale": null,
+    "upper": 0.05
+   },
+   {
+    "name": null,
+    "response": {
+     "T_max": 358.15,
+     "adaptive": 0.5,
+     "aggregate": "pnorm",
+     "parameter": 8.0,
+     "q": 0.0,
+     "reference": null,
+     "type": "peak_temperature",
+     "where": null
+    },
+    "scale": null,
+    "upper": null
+   }
+  ],
+  "domain": {
+   "h": 1.25,
+   "keep": [
+    {
+     "hi": [
+      80,
+      26.25
+     ],
+     "lo": [
+      75,
+      13.75
+     ],
+     "op": "add",
+     "type": "box"
+    }
+   ],
+   "origin": null,
+   "shape": [
+    64,
+    32
+   ],
+   "thickness": 4.0,
+   "type": "box",
+   "void": null
+  },
+  "interpolation": {
+   "emin_ratio": 1e-06,
+   "penal": 3.0,
+   "type": "simp"
+  },
+  "load_cases": [
+   {
+    "loads": [
+     {
+      "force": [
+       0.0,
+       -100.0
+      ],
+      "name": null,
+      "type": "force",
+      "where": {
+       "hi": [
+        80,
+        26.3
+       ],
+       "lo": [
+        80,
+        13.7
+       ],
+       "surface": false,
+       "tol": null,
+       "type": "in_box"
+      }
+     }
+    ],
+    "name": "case1",
+    "supports": null,
+    "weight": 1.0
+   }
+  ],
+  "material": {
+   "E0": 68258.09720236679,
+   "nu": 0.33,
+   "orthotropic": null,
+   "phases": null,
+   "plane": "stress",
+   "rho": 2.7126306615999067e-09,
+   "strength": null
+  },
+  "name": "hot_bracket2d",
+  "objective": {
+   "type": "volume",
+   "weighted": false
+  },
+  "optimizer": {
+   "albefa": 0.1,
+   "asydecr": 0.7,
+   "asyincr": 1.2,
+   "asyinit": 0.5,
+   "asymax": 10.0,
+   "asymin": 0.01,
+   "c": 1000.0,
+   "d": 1.0,
+   "move": 0.15,
+   "normalise": "first",
+   "raa0": 1e-05,
+   "type": "mma"
+  },
+  "output": {
+   "folder": "runs",
+   "snapshot_every": 0
+  },
+  "physics": {
+   "T_ref": 293.15,
+   "alpha": 2.2642356913000007e-05,
+   "element": null,
+   "heat": {
+    "conductivity": "@al_6061_t6.k(300 K)",
+    "power": "6 W",
+    "sinks": [
+     {
+      "value": "20 degC",
+      "where": {
+       "at": "min",
+       "axis": "x",
+       "type": "plane"
+      }
+     }
+    ],
+    "source": {
+     "hi": [
+      80,
+      26.3
+     ],
+     "lo": [
+      75,
+      13.7
+     ],
+     "type": "in_box"
+    }
+   },
+   "type": "thermomechanical"
+  },
+  "post": [
+   {
+    "name": "result",
+    "type": "vtu"
+   }
+  ],
+  "robust": null,
+  "run": {
+   "checkpoint_every": 0,
+   "feasibility_tol": 0.001,
+   "max_iter": 250,
+   "move_beta_ref": 2.0,
+   "seed": 0,
+   "start": null,
+   "tol": 0.01
+  },
+  "schedule": {
+   "beta0": 1.0,
+   "beta_max": 16.0,
+   "every": 25,
+   "tol": null,
+   "type": "beta_continuation"
+  },
+  "supports": [
+   {
+    "dofs": "all",
+    "name": null,
+    "type": "fixed",
+    "where": {
+     "at": "min",
+     "axis": "x",
+     "type": "plane"
+    }
+   }
+  ]
+ },
  "examples/research/inverter2d.yaml": {
   "chain": [
    {
@@ -2097,6 +3176,309 @@
     "set": "left"
    }
   ]
+ },
+ "examples/research/michell_cantilever2d.yaml": {
+  "chain": [
+   {
+    "angle": null,
+    "density": true,
+    "type": "embed"
+   },
+   {
+    "backend": "auto",
+    "periodic": false,
+    "rmin": 1.8,
+    "type": "density_filter"
+   },
+   {
+    "beta": 1.0,
+    "eta": 0.5,
+    "type": "heaviside_projection"
+   },
+   {
+    "type": "passive"
+   }
+  ],
+  "combinations": [],
+  "connectivity": null,
+  "constraints": [
+   {
+    "name": null,
+    "response": {
+     "type": "volume",
+     "weighted": false
+    },
+    "scale": null,
+    "upper": 0.25
+   }
+  ],
+  "domain": {
+   "h": 1.0,
+   "keep": null,
+   "origin": null,
+   "shape": [
+    120,
+    60
+   ],
+   "thickness": 1.0,
+   "type": "box",
+   "void": null
+  },
+  "interpolation": {
+   "emin_ratio": 1e-06,
+   "penal": 3.0,
+   "type": "simp"
+  },
+  "load_cases": [
+   {
+    "loads": [
+     {
+      "force": [
+       0,
+       -1
+      ],
+      "name": null,
+      "type": "force",
+      "where": {
+       "hi": [
+        120,
+        31
+       ],
+       "lo": [
+        120,
+        29
+       ],
+       "surface": false,
+       "tol": null,
+       "type": "in_box"
+      }
+     }
+    ],
+    "name": "case1",
+    "supports": null,
+    "weight": 1.0
+   }
+  ],
+  "material": {
+   "E0": 1.0,
+   "nu": 0.3,
+   "orthotropic": null,
+   "phases": null,
+   "plane": "stress",
+   "rho": 1.0,
+   "strength": null
+  },
+  "name": "michell_cantilever2d",
+  "objective": {
+   "type": "compliance",
+   "weights": null
+  },
+  "optimizer": {
+   "albefa": 0.1,
+   "asydecr": 0.7,
+   "asyincr": 1.2,
+   "asyinit": 0.5,
+   "asymax": 10.0,
+   "asymin": 0.01,
+   "c": 1000.0,
+   "d": 1.0,
+   "move": 0.2,
+   "normalise": "first",
+   "raa0": 1e-05,
+   "type": "mma"
+  },
+  "output": {
+   "folder": "runs",
+   "snapshot_every": 0
+  },
+  "physics": {
+   "element": null,
+   "solver": {
+    "method": "auto",
+    "type": "direct"
+   },
+   "type": "elasticity"
+  },
+  "post": [
+   {
+    "max_nodes": 500,
+    "max_ratio": null,
+    "threshold": 0.5,
+    "type": "michell_reference",
+    "volume": "constraint"
+   }
+  ],
+  "robust": null,
+  "run": {
+   "checkpoint_every": 0,
+   "feasibility_tol": 0.001,
+   "max_iter": 250,
+   "move_beta_ref": 2.0,
+   "seed": 0,
+   "start": null,
+   "tol": 0.005
+  },
+  "schedule": {
+   "beta0": 1.0,
+   "beta_max": 32.0,
+   "every": 25,
+   "tol": null,
+   "type": "beta_continuation"
+  },
+  "supports": [
+   {
+    "dofs": "all",
+    "name": null,
+    "type": "fixed",
+    "where": {
+     "at": "min",
+     "axis": "x",
+     "type": "plane"
+    }
+   }
+  ]
+ },
+ "examples/research/radiator_fin2d.yaml": {
+  "chain": [
+   {
+    "angle": null,
+    "density": true,
+    "type": "embed"
+   },
+   {
+    "backend": "auto",
+    "periodic": false,
+    "rmin": 2.0,
+    "type": "density_filter"
+   },
+   {
+    "type": "passive"
+   }
+  ],
+  "combinations": [],
+  "connectivity": null,
+  "constraints": [
+   {
+    "name": null,
+    "response": {
+     "type": "volume",
+     "weighted": false
+    },
+    "scale": null,
+    "upper": 0.5
+   }
+  ],
+  "domain": {
+   "h": 0.005,
+   "keep": null,
+   "origin": null,
+   "shape": [
+    80,
+    40
+   ],
+   "thickness": 0.002,
+   "type": "box",
+   "void": null
+  },
+  "interpolation": {
+   "emin_ratio": 0.0001,
+   "penal": 3.0,
+   "type": "simp"
+  },
+  "load_cases": [],
+  "material": {
+   "E0": 1.0,
+   "nu": 0.3,
+   "orthotropic": null,
+   "phases": null,
+   "plane": "stress",
+   "rho": 1.0,
+   "strength": null
+  },
+  "name": "radiator_fin2d",
+  "objective": {
+   "type": "mean_temperature",
+   "where": {
+    "hi": [
+     0.0,
+     0.05
+    ],
+    "lo": [
+     -0.001,
+     0.0
+    ],
+    "surface": false,
+    "tol": null,
+    "type": "in_box"
+   }
+  },
+  "optimizer": {
+   "albefa": 0.1,
+   "asydecr": 0.7,
+   "asyincr": 1.2,
+   "asyinit": 0.5,
+   "asymax": 10.0,
+   "asymin": 0.01,
+   "c": 1000.0,
+   "d": 1.0,
+   "move": 0.2,
+   "normalise": "first",
+   "raa0": 1e-05,
+   "type": "mma"
+  },
+  "output": {
+   "folder": "runs",
+   "snapshot_every": 0
+  },
+  "physics": {
+   "conductivity": 170.0,
+   "element": null,
+   "interface": null,
+   "max_iter": 60,
+   "power": 15.0,
+   "rtol": 1e-11,
+   "sides": {
+    "T_env": 3.0,
+    "emissivity": 0.85,
+    "faces": 1
+   },
+   "sink_temperature": 0.0,
+   "source": {
+    "hi": [
+     0.0,
+     0.05
+    ],
+    "lo": [
+     -0.001,
+     0.0
+    ],
+    "surface": false,
+    "tol": null,
+    "type": "in_box"
+   },
+   "source_density": 0.0,
+   "stefan_boltzmann": null,
+   "surfaces": null,
+   "type": "heat_conduction"
+  },
+  "post": [
+   {
+    "name": "result",
+    "type": "vtu"
+   }
+  ],
+  "robust": null,
+  "run": {
+   "checkpoint_every": 0,
+   "feasibility_tol": 0.001,
+   "max_iter": 80,
+   "move_beta_ref": null,
+   "seed": 0,
+   "start": null,
+   "tol": 0.01
+  },
+  "schedule": null,
+  "supports": []
  },
  "examples/research/shell_cylinder.yaml": {
   "chain": [
@@ -2883,6 +4265,273 @@
    "tol": 0.01
   },
   "schedule": null,
+  "supports": [
+   {
+    "dofs": "all",
+    "name": null,
+    "type": "fixed",
+    "where": {
+     "at": "min",
+     "axis": "x",
+     "type": "plane"
+    }
+   }
+  ]
+ },
+ "examples/research/vibration_bracket2d.yaml": {
+  "chain": [
+   {
+    "angle": null,
+    "density": true,
+    "type": "embed"
+   },
+   {
+    "backend": "auto",
+    "periodic": false,
+    "rmin": 2.0,
+    "type": "density_filter"
+   },
+   {
+    "beta": 1.0,
+    "eta": 0.5,
+    "type": "heaviside_projection"
+   },
+   {
+    "type": "passive"
+   }
+  ],
+  "combinations": [],
+  "connectivity": null,
+  "constraints": [
+   {
+    "name": null,
+    "response": {
+     "type": "volume",
+     "weighted": false
+    },
+    "scale": null,
+    "upper": 0.5
+   }
+  ],
+  "domain": {
+   "h": 3.3333333333333335,
+   "keep": [
+    {
+     "hi": [
+      300,
+      70
+     ],
+     "lo": [
+      280,
+      30
+     ],
+     "op": "add",
+     "type": "box"
+    }
+   ],
+   "origin": null,
+   "shape": [
+    90,
+    30
+   ],
+   "thickness": 8.0,
+   "type": "box",
+   "void": null
+  },
+  "interpolation": {
+   "emin_ratio": 1e-06,
+   "penal": 3.0,
+   "type": "simp"
+  },
+  "load_cases": [
+   {
+    "loads": [
+     {
+      "force": [
+       20.0,
+       0.0
+      ],
+      "name": null,
+      "type": "force",
+      "where": {
+       "hi": [
+        300,
+        70
+       ],
+       "lo": [
+        280,
+        30
+       ],
+       "surface": false,
+       "tol": null,
+       "type": "in_box"
+      }
+     }
+    ],
+    "name": "case1",
+    "supports": null,
+    "weight": 1.0
+   },
+   {
+    "loads": [
+     {
+      "force": [
+       0.0,
+       20.0
+      ],
+      "name": null,
+      "type": "force",
+      "where": {
+       "hi": [
+        300,
+        70
+       ],
+       "lo": [
+        280,
+        30
+       ],
+       "surface": false,
+       "tol": null,
+       "type": "in_box"
+      }
+     }
+    ],
+    "name": "case2",
+    "supports": null,
+    "weight": 1.0
+   }
+  ],
+  "material": {
+   "E0": 68258.09720236679,
+   "nu": 0.33,
+   "orthotropic": null,
+   "phases": null,
+   "plane": "stress",
+   "rho": 2.7126306615999067e-09,
+   "strength": null
+  },
+  "name": "vibration_bracket2d",
+  "objective": {
+   "added_mass": 0.002,
+   "added_mass_at": {
+    "hi": [
+     300,
+     70
+    ],
+    "lo": [
+     280,
+     30
+    ],
+    "surface": false,
+    "tol": null,
+    "type": "in_box"
+   },
+   "aggregate": "sum",
+   "alpha": 0.0,
+   "beta": 0.0,
+   "frequency": 50,
+   "loss_factor": 0.02,
+   "mass": "two_range",
+   "parameter": null,
+   "type": "harmonic_compliance",
+   "weights": null
+  },
+  "optimizer": {
+   "albefa": 0.1,
+   "asydecr": 0.7,
+   "asyincr": 1.2,
+   "asyinit": 0.5,
+   "asymax": 10.0,
+   "asymin": 0.01,
+   "c": 1000.0,
+   "d": 1.0,
+   "move": 0.2,
+   "normalise": "first",
+   "raa0": 1e-05,
+   "type": "mma"
+  },
+  "output": {
+   "folder": "runs",
+   "snapshot_every": 0
+  },
+  "physics": {
+   "element": null,
+   "solver": {
+    "method": "auto",
+    "type": "direct"
+   },
+   "type": "elasticity"
+  },
+  "post": [
+   {
+    "Q": 25.0,
+    "added_mass": 0.002,
+    "added_mass_at": {
+     "hi": [
+      300,
+      70
+     ],
+     "lo": [
+      280,
+      30
+     ],
+     "surface": false,
+     "tol": null,
+     "type": "in_box"
+    },
+    "allowable": 241.31650526089265,
+    "axis": "y",
+    "duration": 60.0,
+    "gravity": null,
+    "n_modes": 12,
+    "psd": [
+     [
+      20,
+      0.026
+     ],
+     [
+      50,
+      0.16
+     ],
+     [
+      800,
+      0.16
+     ],
+     [
+      2000,
+      0.026
+     ]
+    ],
+    "safety": 1.25,
+    "sigma": 3.0,
+    "sn_C": null,
+    "sn_k": null,
+    "threshold": 0.5,
+    "type": "random_vibration",
+    "volume": "constraint"
+   },
+   {
+    "name": "result",
+    "type": "vtu"
+   }
+  ],
+  "robust": null,
+  "run": {
+   "checkpoint_every": 0,
+   "feasibility_tol": 0.001,
+   "max_iter": 120,
+   "move_beta_ref": null,
+   "seed": 0,
+   "start": null,
+   "tol": 0.01
+  },
+  "schedule": {
+   "beta0": 1.0,
+   "beta_max": 16.0,
+   "every": 20,
+   "tol": null,
+   "type": "beta_continuation"
+  },
   "supports": [
    {
     "dofs": "all",

@@ -17,7 +17,7 @@ jobs:
   test:
     name: ${{ matrix.os }} / Python ${{ matrix.python }}
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 60
+    timeout-minutes: 90                     # Windows took 36 min on 3 Dec 2026; about 500 tests were added since
     strategy:
       fail-fast: false
       matrix:

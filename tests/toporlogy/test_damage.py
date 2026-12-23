@@ -7,6 +7,7 @@ import zlib
 
 import numpy as np
 import pytest
+from scipy.integrate import trapezoid
 
 from toporlogy.core.constitutive import (InadmissibleState, Kinematics, MaterialRequest, TimeStep,
                                          drive_material_point)
@@ -185,7 +186,7 @@ def _bar_case(nx: int, kres: float = KRES, nsteps: int = 700, u_end: float = 7e-
         F.append(float(r.reactions[is_right].sum()))
         tp = float(k)
     F = np.array(F)
-    return us, F, np.trapezoid(F, us)
+    return us, F, trapezoid(F, us)
 
 
 @pytest.mark.xfail(strict=True, reason="test design (ASM_D1 Result): with nu = 0.2 the softening element and its elastic "
@@ -341,7 +342,7 @@ def _balance(N: int) -> float:
     exx = np.linspace(0, 1.2 * EPSF, N + 1)
     mp = uniaxial_strain_path(m, exx[1:])
     sig = np.concatenate([[0.0], mp.stress[:, 0]])
-    W = float(np.trapezoid(sig, exx))
+    W = float(trapezoid(sig, exx))
     return abs(W - float(mp.energy[-1]) - float(mp.dissipation.sum())) / (GF / HMP)
 
 

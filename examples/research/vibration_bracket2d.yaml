@@ -1,0 +1,43 @@
+# Bracket of 6061-T6 (300 x 100 x 8 mm) that carries a 2 kg motor turning at 3000 rpm (50 Hz): least vibration
+# amplitude under the unbalance force, with half of the material. The finished 0/1 design is then put on a random-
+# vibration table (14.1 g rms, spectrum as in the test HR5) and its 3 sigma stress is compared with the yield strength
+# with a safety factor of 1.25. Method and checks: docs/foundations/prereg/TMD_T6_vibration.md
+# Above the first resonance of the start design (about 90 Hz) the optimiser would soften the bracket instead, down to a
+# first frequency of a few Hz (frequency: 150 does that): bound the static compliance as well in that case.
+name: vibration_bracket2d
+units: {length: mm, force: N}
+domain:
+  type: box
+  shape: [90, 30]
+  h: "3.3333333333333335 mm"
+  thickness: "8 mm"
+  keep: [{type: box, lo: [280, 30], hi: [300, 70]}]                     # motor flange
+material: {catalog: al_6061_t6}
+supports:
+  - {type: fixed, where: {type: plane, axis: x, at: min}}
+load_cases:                                                             # rotating unbalance: both directions
+  - {loads: [{type: force, where: {type: in_box, lo: [280, 30], hi: [300, 70]}, force: ["20 N", "0 N"]}]}
+  - {loads: [{type: force, where: {type: in_box, lo: [280, 30], hi: [300, 70]}, force: ["0 N", "20 N"]}]}
+chain:
+  - {type: density_filter, rmin: 2.0}
+  - {type: heaviside_projection, beta: 1.0, eta: 0.5}
+objective:
+  type: harmonic_compliance
+  frequency: 50
+  loss_factor: 0.02
+  added_mass: "2 kg"
+  added_mass_at: {type: in_box, lo: [280, 30], hi: [300, 70]}
+constraints: [{response: volume, upper: 0.5}]
+optimizer: {type: mma, move: 0.2}
+schedule: {type: beta_continuation, beta_max: 16, every: 20}
+run: {max_iter: 120, tol: 0.01}
+post:
+  - type: random_vibration
+    axis: y
+    psd: [[20, 0.026], [50, 0.16], [800, 0.16], [2000, 0.026]]          # Hz, g^2/Hz
+    Q: 25
+    added_mass: "2 kg"
+    added_mass_at: {type: in_box, lo: [280, 30], hi: [300, 70]}
+    allowable: "@al_6061_t6.Fty"
+    safety: 1.25
+  - vtu

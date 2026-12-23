@@ -4,22 +4,60 @@
        alt="toporlogy: topology optimisation you can take apart. A cantilever designed by toporlogy, clamped on the left and loaded at the right, coloured by strain energy density, next to the same run at iterations 6, 18 and 45.">
 </picture>
 
-**toporlogy** is a research core for structural optimisation and computational mechanics, on regular 2-D and 3-D
-grids and, through a general-mesh package, on unstructured meshes. It is built from small, replaceable, verified
-pieces:
+**toporlogy** designs parts by topology optimisation: structures, heat paths and flow channels, on 2-D and 3-D grids
+and on unstructured meshes. One YAML file states the requirements, the material and the checks; the run returns the
+design with a verdict for every requirement. The methods are small, replaceable pieces, and what each one has been
+verified against is written down.
+
+The banner is one of its results ([`docs/assets/make_banner.py`](docs/assets/make_banner.py) re-runs and redraws
+it).
+
+## What it looks like
+
+Six examples, each one YAML file in [`examples/research/`](examples/research/README.md). The pictures are drawn from
+the runs by [`docs/assets/make_gallery.py`](docs/assets/make_gallery.py).
+
+| | | |
+|:---:|:---:|:---:|
+| <img src="docs/assets/gallery_fail_safe.png" width="270" alt="Two cantilevers of equal volume. Above, the stiffest one: losing the marked patch multiplies its compliance by 40.7. Below, the fail-safe one: at worst 2.1."> | <img src="docs/assets/gallery_hot_bracket.png" width="270" alt="A bracket coloured by temperature, cool at the wall on the left and hot at the box on the right."> | <img src="docs/assets/gallery_gyroid.png" width="270" alt="A cantilever filled with a gyroid whose walls grow towards the flanges, cut open."> |
+| **Loses a member, keeps the load.** The worst loss multiplies the compliance by 2.1 instead of 40.7, for 13.0 % more intact compliance. `fail_safe2d` | **Load and heat together.** The lightest 6061-T6 bracket that keeps the box below 85 °C and the tip within 0.05 mm: 32 % of the volume. `hot_bracket2d` | **Printable infill.** The density field is a graded gyroid with a homogenised stiffness, exported as a watertight STL. `graded_gyroid3d` |
+| <img src="docs/assets/gallery_double_pipe.png" width="270" alt="Two channels that merge into one and split again, coloured by speed."> | <img src="docs/assets/gallery_cold_plate.png" width="270" alt="Temperature of a cooled plate with the outline of its channels."> | <img src="docs/assets/gallery_michell.png" width="270" alt="An optimised cantilever in grey with the best truss for the same load drawn over it."> |
+| **Flow.** Two channels merge, because one wide channel costs less power. Six published designs are reproduced to every printed digit. `double_pipe2d` | **Flow and heat.** Where to leave metal in a water-cooled plate, with a bounded pressure drop. `cold_plate2d` | **How good is it?** The optimum against the best truss for the same load, a linear program with a proof: 1.17 times its compliance. `michell_cantilever2d` |
+
+**From requirements to a checked part.** One config can state the requirement, the material and the checks (each line
+is built by [`test_readme_workflow.py`](tests/toporlogy/test_readme_workflow.py)):
+
+| Question | Say it in YAML |
+|:---|:---|
+| Which material? | `toporlogy materials --rank light_stiff_beam`, then `material: {catalog: al_6061_t6}` |
+| Strong enough, with a factor? | `{type: stress, sigma_lim: "@al_6061_t6.Fty / 1.4"}` |
+| Too hot? | `physics: thermomechanical`, `{type: peak_temperature, T_max: "85 degC"}` |
+| What if a member fails? | `objective: {type: fail_safe_compliance, size: 6}`; for any design `post: [{type: damage_check, size: 6}]` |
+| What does the motor do to it? | `{type: harmonic_compliance, frequency: 50, added_mass: "2 kg", …}` |
+| Does it survive the launch? | `post: [{type: random_vibration, axis: y, psd: [[20, 0.026], …], allowable: "@al_6061_t6.Fty"}]` |
+| Do the bolts hold? | `post: [{type: bolt_check, thread: M6, torque: "8 N*m", …}]` |
+| Could a better design exist? | `post: [michell_reference]` |
+| What do I hand over? | `toporlogy report RUN`: one HTML page with the design, the checks and the tests behind them |
+
+## What is inside
 
 - **materials:** one tensor algebra for NumPy and Torch; linear elastic materials from isotropic to general
   anisotropic; per-element orientation; phases with their own elasticity tensors; a constitutive protocol with
-  hyperelastic laws and small-strain J2 plasticity; classical lamination theory;
-- **mechanics:** linear and geometrically non-linear elasticity; Newton and arc-length path following; heat
-  conduction, steady and transient; one-way thermoelasticity; structural dynamics; modal analysis and linear
-  buckling; periodic homogenisation; general-mesh elements (Q4, Q9, T3, T6, H8, T4, T10) and a Taylor–Hood u-p
-  formulation;
+  hyperelastic laws and small-strain J2 plasticity; classical lamination theory; property records with their
+  sources, high-rate strength, crystal texture and lattices;
+- **mechanics:** linear and geometrically non-linear elasticity; Newton and arc-length path following; structural
+  dynamics, harmonic and random vibration; modal analysis and linear buckling; periodic homogenisation, also of
+  large voxel cells by FFT; general-mesh elements (Q4, Q9, T3, T6, H8, T4, T10) and a Taylor–Hood u-p formulation;
+- **heat and flow:** steady conduction with convection and radiation from surfaces that follow the design, transient
+  heat, laminar flow, conjugate heat transfer, and thermoelasticity with the temperature of the design;
 - **design:** a differentiable design chain with density, phase and fibre-angle blocks; four optimisers (OC, MMA,
   GCMMA, SiMPL);
-- **responses:** stress, buckling (with a reliability record), frequency, manufacturing and one-body constraints;
-  mass properties, centre of mass and inertia as constraints; scenario (robust) and per-case compliance for
-  robust and Pareto studies; identification tools;
+- **responses:** stress, buckling (with a reliability record), frequency, vibration amplitude, temperature, pressure
+  drop, compliance after the loss of any patch, manufacturing and one-body constraints; mass properties, centre of
+  mass and inertia as constraints; scenario (robust) and per-case compliance for robust and Pareto studies;
+  identification tools;
+- **checks of the finished part:** damage tolerance, random-vibration margin, bolts after NASA-STD-5020B, and the
+  distance from the best structure that theory allows;
 - **solvers:** direct solvers with a nested-dissection order (SuperLU, optional supernodal Cholesky), a GPU
   multigrid solver, and implicit differentiation of any residual;
 - **post-processing:** a pipeline that turns the density field into a checked, printable surface, VTU field
@@ -27,14 +65,11 @@ pieces:
 - **verification:** pre-registered checks, a ledger of every expected failure, catalogs and a compatibility matrix
   of what is verified and what is not.
 
-The banner is one of its results ([`docs/assets/make_banner.py`](docs/assets/make_banner.py) re-runs and redraws
-it).
-
-Derivatives come from PyTorch autograd, plus one hand-written adjoint for the linear solve. A new objective or
-constraint is therefore a forward computation and a finite-difference test, nothing more.
+Derivatives come from PyTorch autograd; only the state solves (elastic, thermal, flow, harmonic) have hand-written
+adjoints. A new objective or constraint is therefore a forward computation and a finite-difference test, nothing more.
 [`docs/deriving_methods.md`](docs/deriving_methods.md) works through four derivations, each executed by a test.
 
-Every number in this file names the test or record behind it. Tests registered before their first run are marked
+Every number in this file names the test or record behind it; those of the gallery come from its runs. Tests registered before their first run are marked
 as **pre-registered**; their thresholds are never loosened, and a check that failed stays in the suite as a strict
 expected failure (see [Verification](#verification-and-validation)).
 
@@ -46,13 +81,14 @@ expected failure (see [Verification](#verification-and-validation)).
 | Version | 0.2.0 (research code; interfaces may change) |
 | Python | ≥ 3.11 |
 | Core dependencies | numpy, scipy, torch, pyyaml |
-| Developed and tested on | Windows 11, CPU; CUDA for the multigrid solver |
+| Developed and tested on | Windows 11 and Linux, CPU; CUDA for the multigrid solver |
 
-**Contents:** [Install](#install) · [Quickstart](#quickstart) · [Configuration](#configuration) ·
-[Python API](#python-api) · [Architecture](#architecture) · [Materials](#materials-and-tensors) ·
-[Physics](#physics) · [Stress](#stress) · [Buckling](#buckling) · [One body](#keeping-the-part-in-one-body) ·
-[Solvers](#solvers) · [Verification](#verification-and-validation) · [Limitations](#known-limitations) ·
-[Development](#development) · [Licence](#licence)
+**Contents:** [Gallery](#what-it-looks-like) · [Inside](#what-is-inside) · [Install](#install) ·
+[Quickstart](#quickstart) · [Configuration](#configuration) · [Python API](#python-api) ·
+[Architecture](#architecture) · [Materials](#materials-and-tensors) · [Physics](#physics) ·
+[Heat, flow, service](#heat-flow-and-design-for-service) · [Stress](#stress) · [Buckling](#buckling) ·
+[One body](#keeping-the-part-in-one-body) · [Solvers](#solvers) · [Verification](#verification-and-validation) ·
+[Limitations](#known-limitations) · [Development](#development) · [Licence](#licence)
 
 ## Install
 
@@ -106,6 +142,8 @@ maximum member size. It keeps the part in one body and exports a smoothed STL wi
 | `validate CONFIG` | build the study and check the boundary conditions without optimising |
 | `show RUN_DIR` | summary of a finished run |
 | `compare RUN_DIR...` | several runs side by side |
+| `report RUN_DIR` | one self-contained HTML page: design, histories, checks, what is verified about the combination |
+| `materials [ID] [--at K] [--rank INDEX]` | the material records with their sources; ranking by an Ashby index |
 | `list [KIND]` | every registered component with its parameters and units |
 | `explore CONFIG --var key.path=lo:hi ... --budget N` | preliminary design: surrogate-guided runs, the range that can still meet `--require`, verified candidates ([below](#preliminary-design-exploration)) |
 
@@ -153,17 +191,11 @@ run: {max_iter: 300, tol: 0.01}
 - connectivity;
 - the full post-processing chain.
 
-Seven more are in `examples/research/`:
+Twenty more are in [`examples/research/`](examples/research/README.md): stress, buckling, mechanisms, fibre angles,
+general meshes and shells, units, heat, flow, coupled load and heat, fail-safe design, vibration, a printable lattice
+and the comparison with the best truss.
 
-- stress constraints, aggregated and by an augmented Lagrangian (with a solid load pad and the one-body
-  protection);
-- buckling;
-- a compliant inverter;
-- SiMPL with a PDE filter;
-- a fibre-angle design block on an orthotropic cantilever;
-- a cantilever in mm and N with values with units, a material record, VTU export and a checkpoint.
-
-113 components in 13 kinds can be used from YAML. `python -m toporlogy list` documents them, and
+141 components in 13 kinds can be used from YAML. `python -m toporlogy list` documents them, and
 [`docs/registry.md`](docs/registry.md) shows how to add one in a single line.
 
 **Units and schema.** A config may carry `schema_version: "1"` (another version is refused) and a `units` section.
@@ -174,10 +206,15 @@ wrong dimension (a mass for a force, a force for a modulus) is refused with both
 ([`birimler_onkayit.md`](docs/olcumler/birimler_onkayit.md)). Duplicate YAML/JSON keys, non-finite loads and a
 volume bound outside (0, 1] are refused.
 
-**Material records.** `material: {catalog: <id>}` takes the values of a record of the material data catalog
-([`docs/vv_katalog.md`](docs/vv_katalog.md) §4). The records carry source, page, licence, condition and uncertainty
-fields and are checked for admissibility; the catalog holds synthetic records only, since no real material value
-is entered without a read source and licence.
+**Materials.** `material: {catalog: al_6061_t6}` takes the elastic constants of a record, and any parameter with a
+physical unit can name a property: `sigma_lim: "@al_6061_t6.Fty / 1.4"`, `conductivity: "@al_6061_t6.k(250 K)"`.
+`python -m toporlogy materials` lists the records with their sources, and
+`python -m toporlogy materials --rank light_stiff_beam` ranks them by an Ashby index. The numbers come from NIST
+(conductivity, specific heat, modulus and contraction against temperature) and MIL-HDBK-5J (A- and B-basis strengths);
+every number carries its table and licence, and a property that the sources read do not give stays missing. The
+handbook is superseded by MMPDS: do not use these values for airworthiness substantiation
+([`TMD_T2_material_data.md`](docs/foundations/prereg/TMD_T2_material_data.md)). Records named `synthetic_*` are
+invented numbers for tests.
 
 **Outputs.** `post: [{type: vtu}]` writes the fields of the design (density, modulus, displacements, solid von
 Mises stress) as `result.vtu`, an exact ASCII roundtrip that vtk reads; `post: [{type: homogenize}]` writes the
@@ -288,15 +325,15 @@ module, class and config component has one name: there are no alias modules and 
 
 | Stage | Module | Provides |
 |:---|:---|:---|
-| Tensors and materials | `core` (`tensor`, `linear_elastic`, `anisotropy`, `material`, `material_field`, `constitutive`, `laminate`, `mass_properties`, `vtu`) | tensor algebra, linear elastic family, directional analysis, failure strengths, phase material fields, the constitutive protocol (SVK, neo-Hooke, J2 plasticity), lamination theory, mass properties, VTU I/O |
+| Tensors and materials | `core` (`tensor`, `linear_elastic`, `anisotropy`, `material`, `material_field`, `constitutive`, `laminate`, `mass_properties`, `vtu`; `material_data`, `material_selection`, `johnson_cook`, `crystal`, `lattice`, `heat_transfer`, `bolted_joint`, `random_vibration`) | tensor algebra, linear elastic family, directional analysis, failure strengths, phase material fields, the constitutive protocol (SVK, neo-Hooke, J2 plasticity), lamination theory, mass properties, VTU I/O; sourced material records and Ashby indices, high-rate strength, texture, lattice laws; relations for thermal boundary conditions, bolts and vibration that need no mesh |
 | Geometry | `geometry` | CSG primitives, STL voxelisation with partial volumes, bore detection |
 | Boundary conditions | `boundary` | 18 geometric selectors; 5 support types (fixed, roller, symmetry, pinned bore, springs); nodal and 9 distributed load types incl. bearing and remote loads; load cases and combinations; resultant and rigid-body checks |
 | Design chain | `design` (`chain`, `pde_filter`, `interp`, `phases`, `manufacturing`) | cone density filter, Helmholtz (PDE) filter, tanh projection, keep/void regions; SIMP, RAMP, Hashin–Shtrikman and multi-phase interpolation; AM overhang filter, symmetry, extrusion and pattern tying, casting/milling pull direction |
-| Physics | `fem`, `solvers` | Q4, Q4IM, H8 and H8IM elasticity with any material D (per element if needed) or element tensors (`tensor_elastic`); geometrically non-linear elasticity; heat conduction, steady and transient (`transient_heat`); thermoelasticity (`thermoelastic`, also as Study physics `physics: {type: thermoelastic, alpha, delta_T}` with compliance F_totᵀ U); Newmark dynamics (`dynamics_newmark`); modal analysis; linear buckling; periodic homogenisation (`homogenization`); Mindlin–Reissner plate bending (`plate`, Q4 with reduced shear); the general-mesh package `fem.mesh`; direct (SuperLU, supernodal Cholesky), multigrid, Newton and arc-length solvers (`solvers.newton`, `solvers.continuation`) |
-| Responses | `optimization` | compliance, end compliance, volume, phase volume, mass, cost; robust minimum solid/void size; maximum thickness; one-body constraints; eigenfrequencies; von Mises stress and failure indices; buckling load factor; displacement; sums and ratios of responses |
+| Physics | `fem`, `solvers` | Q4, Q4IM, H8 and H8IM elasticity with any material D (per element if needed) or element tensors (`tensor_elastic`); geometrically non-linear elasticity; heat conduction, steady and transient (`transient_heat`); thermoelasticity (`thermoelastic`, also as Study physics `physics: {type: thermoelastic, alpha, delta_T}` with compliance F_totᵀ U); Newmark dynamics (`dynamics_newmark`); modal analysis; linear buckling; periodic homogenisation (`homogenization`, large voxel cells `homogenization_fft`); steady heat with convection and radiation (`steady_heat`); laminar flow and conjugate heat (`flow`); `thermomechanical`; harmonic and random vibration (`harmonic`, `random_response`); Mindlin–Reissner plate bending (`plate`, Q4 with reduced shear); the general-mesh package `fem.mesh`; direct (SuperLU, supernodal Cholesky), multigrid, Newton and arc-length solvers (`solvers.newton`, `solvers.continuation`) |
+| Responses | `optimization` | compliance, end compliance, volume, phase volume, mass, cost; robust minimum solid/void size; maximum thickness; one-body constraints; eigenfrequencies; von Mises stress and failure indices; buckling load factor; displacement; temperature, dissipated flow power and pressure drop; compliance after a loss (`fail_safe`); vibration amplitude (`harmonic`); sums and ratios of responses; least-volume trusses (`truss_layout`) |
 | Method toolkit | `optimization` (`aggregates`, `local`, `benchmark`, `diagnostics`, `stress_recovery`, `stress_singularity`, `implicit`, `mode_tracking`, `uq`, `pareto`, `identification`, `rom`, `laminate_failure`) | six smooth aggregates with proven bounds; any local criterion as one aggregated constraint or as an augmented Lagrangian; evaluation of the thresholded design; optimizer-independent first-order optimality; stress output types; peak-stress convergence diagnosis; implicit differentiation of a residual; mode tracking by MAC; sampling and uncertainty propagation; Pareto scalarisations; parameter identification; POD reduced models; first-ply failure |
 | Preliminary design | `optimization` (`design_space`, `surrogate`, `acquisition`, `history_matching`, `exploration`), `execution.exploration_runs` | Gaussian-process (Kriging) surrogate with REML hyperparameters and closed-form leave-one-out; recursive two-fidelity co-Kriging; log expected improvement, probability of feasibility, 2-D expected hypervolume improvement; history-matching waves that rule out the space that cannot meet the requirements; diverse candidates verified by real runs; a run cache keyed by the resolved config and the source code |
-| Optimisation | `optimizers`, `optimization.study` | OC and SiMPL (volume-like constraints, one or several), MMA and GCMMA (any number of constraints), β continuation, multiplier updates, move-limit control; run folders with git revision |
+| Optimisation | `optimizers`, `optimization.study` | OC and SiMPL (volume-like constraints, one or several), MMA and GCMMA (any number of constraints), continuation of β and of the interpolation exponent, multiplier updates, move-limit control; run folders with git revision |
 | Configuration | `configuration` (`registry`, `catalog`, `units`) | YAML components; schema version and unit-checked values; versioned catalogs of elements, physics, solvers, benchmarks and materials; a compatibility matrix checked at build time |
 | Post-processing | `post` | density → signed distance → topology-preserving opening/closing → exact functional faces → smooth surface (optionally clipped to the exact CAD envelope) → manufacturing checks → T10 re-analysis with a mesh-convergence verdict → STL/PLY/OBJ, faceted STEP; symmetry report |
 
@@ -405,8 +442,12 @@ models set `physical = True` and the element-modulus FE physics refuse them.
 | `fem.mesh.adaptivity` | residual / ZZ error indicators, Dörfler marking, newest-vertex bisection of T3 meshes | `prereg/A_adaptivity.md` |
 | `solvers.diagnostics` | backward / forward error report, inertia, Krylov solvers with structural checks, gauge solve, iterative refinement | `prereg/L_solver.md` |
 
-All parameters in these tests are synthetic; no real material is claimed. Failed preregistered checks are strict
-xfails in `docs/vv_kutugu.json`; live status: `docs/foundations/STATUS.md`.
+| `core.johnson_cook` | flow stress with rate and temperature, adiabatic heating, ductile failure; constants of Ti-6Al-4V and 2024-T3 from DOT/FAA/AR-03/57 | `prereg/TMD_T9_materials.md` |
+| `core.crystal` | slip systems, Schmid and Taylor factors of cubic crystals, textures, r-values and Hill48 coefficients from them; ⟨M⟩ = 3.0667 for a random fcc metal (literature 3.067) | `prereg/TMD_T9_materials.md` |
+| `core.lattice`, `fem.homogenization_fft` | eleven lattices (gyroid, diamond, primitive, I-WP, struts) with homogenised stiffness laws; periodic homogenisation of 48³ voxels in about ten seconds, equal to the direct solver to 4e-15 | `prereg/TMD_T10_lattice.md` |
+
+Apart from the Johnson–Cook constants, all parameters in these tests are synthetic; no real material is claimed. Failed
+preregistered checks are strict xfails in `docs/vv_kutugu.json`; live status: `docs/foundations/STATUS.md`.
 
 ## Physics
 
@@ -452,6 +493,24 @@ constraints:
 A small example of inverse homogenisation: a 30 × 30 periodic cell designed for a negative Poisson ratio has
 ν12 = −1.01 after thresholding ([`auxetic_hucre_onkayit.md`](docs/olcumler/auxetic_hucre_onkayit.md); a
 demonstration on a coarse grid, not a metamaterial claim).
+
+## Heat, flow and design for service
+
+Added on 22 December 2026, preregistered like the rest; overview, open points and the defects found on the way:
+[`THERMAL_MATERIALS_DESIGN_STATUS.md`](docs/foundations/THERMAL_MATERIALS_DESIGN_STATUS.md), literature:
+[`literatur_2026-12-22.md`](docs/literatur_2026-12-22.md). None of it has been compared with an experiment.
+
+| Capability | Verified by | Record |
+|:---|:---|:---|
+| Steady heat (`heat_conduction`): conduction, convection and radiation, films on surfaces that move with the design; `thermal_compliance`, `mean_temperature`, `peak_temperature` | scikit-fem with convection and radiation; the 99-line heat code to 6e-13; design gradients | [`TMD_T1`](docs/foundations/prereg/TMD_T1_steady_heat.md) |
+| Laminar flow and conjugate heat transfer (`flow`, `conjugate_heat`), 2-D and 3-D, stabilised Q1–Q1 | residual = scikit-fem 1e-15; Kovasznay flow second order; six published optimal designs (Alexandersen 2022) to every printed digit and iteration count; Nusselt numbers 0.1 and 0.6 %; with the exponent lowered in steps (`interpolation_continuation`) `Study` finds the merged double pipe, −1.4 % from the published loop | [`TMD_T3`](docs/foundations/prereg/TMD_T3_flow.md), [`T3b`](docs/foundations/prereg/TMD_T3b_continuation.md) |
+| Thermoelasticity with the temperature of the design (`thermomechanical`); stress without the thermal strain | the coupled problem in scikit-fem ≤ 4.1e-14; clamped plate EαΔT/(1−ν); gradients ≤ 1.5e-8 | [`TMD_T4`](docs/foundations/prereg/TMD_T4_thermomechanical.md) |
+| Fail-safe design (`fail_safe_compliance`) and damage map (`damage_check`) | dense solve with an element written in the test 4.8e-14; springs in series; gradients ≤ 1.6e-10 | [`TMD_T5`](docs/foundations/prereg/TMD_T5_fail_safe.md) |
+| Harmonic response (`harmonic_compliance`, `harmonic_displacement`, moving base) and random vibration (`random_vibration`: RMS von Mises, fatigue) | damped bar in closed form, second order; moving base = prescribed motion 1.9e-15; beam theory −0.5 % in the root stress; Dirlik within 9 % of rainflow counts | [`TMD_T6`](docs/foundations/prereg/TMD_T6_vibration.md) |
+| Bolted joints after NASA-STD-5020B (`core.bolted_joint`, `bolt_check` on the reactions of the finished design) | springs with contact 2.2e-16; pattern = rigid body on springs 3e-15; equilibrium of the reactions | [`TMD_T7`](docs/foundations/prereg/TMD_T7_bolted_joint.md) |
+| Numbers for thermal boundary conditions (`core.heat_transfer`: view factors, grey enclosures, fins, convection, contact, melting) | contour and area integrals 1e-12, similarity solutions 2 %, plastic contact model 1.5 % | [`TMD_T8`](docs/foundations/prereg/TMD_T8_heat_transfer.md) |
+| Lattice infill (interpolation `lattice`, `lattice_infill` → STL) | homogeniser = direct solver; bulk modulus below the Hashin–Shtrikman bound; exported density = design density per cell | [`TMD_T10`](docs/foundations/prereg/TMD_T10_lattice.md) |
+| Least-volume trusses and Michell's number (`optimization.truss_layout`, `michell_reference`) | optimum proven by its dual in every run (gap ≤ 1.8e-16); Michell's cantilever approached with second order | [`TMD_T11`](docs/foundations/prereg/TMD_T11_truss_layout.md) |
 
 ## Stress
 
@@ -553,7 +612,9 @@ stacks three defences:
   optional bridge repair, and its FAIL ends the run with exit code 1.
 
 **On 14 pre-registered scenarios, plain optimisation kept none in one body; the default plan kept all 14**
-([`docs/olcumler/robustness.md`](docs/olcumler/robustness.md)).
+([`docs/olcumler/robustness.md`](docs/olcumler/robustness.md)). Read this result for what it is: the ties are frozen
+solid and the gate does not erode frozen cells, so a plan with ties passes almost by construction. It shows that the
+ties connect every interface, not that the freely designed material would survive the erosion.
 
 | Method | PASS | FRAGILE | FAIL | Median compliance vs plain |
 |:---|---:|---:|---:|---:|
@@ -688,12 +749,15 @@ Three categories are kept apart, as in 08 of the research plan:
     shell.
   - The Tsai–Wu interaction f12 = −0.5 is a common choice, not a measured value.
   - The multigrid solver takes one D only.
-  - The material data catalog holds synthetic entries only.
+  - The material data catalog holds elastic constants of 6061-T6 and Ti-6Al-4V only; strengths exist for these two,
+    and most other materials have a thermal conductivity up to 300 K and nothing else. No fatigue or fracture data.
+  - Lattices: stiffness only (isotropic average, ν = 0.3); no strength, wall buckling, conductivity or print rules.
 - **Several phases (`multiphase_simp`).** The phases share ν and the material axes (one unit D scaled by E); use
   `tensor_phases` for phases with their own tensors. Stress, buckling, modal, robust, connectivity, manufacturing
   ties and the geometry post steps refuse several phases.
 - **Non-linearity.**
-  - No contact. Follower loads are one pressure on finite-strain hyperelastic models with one load case; they
+  - No contact in `Study`; frictionless and frictional contact exist as an analysis on general meshes
+    (`fem.mesh.contact`). Follower loads are one pressure on finite-strain hyperelastic models with one load case; they
     are not in path following (`continuation_problem` refuses them) and not with J2.
   - Branch switching follows one vector at a multiple critical point (multiple branches are not tested), is refused
     for path-dependent models, and arc length cannot leave an exactly singular accepted point (A1/A2 strict xfail).
@@ -703,12 +767,26 @@ Three categories are kept apart, as in 08 of the research plan:
   - The adaptive energy-interpolation cutoff can make the objective jump between designs (7 model changes on 21
     points of a design line); a monotone policy exists (`cutoff_policy: monotone`).
   - The neo-Hooke plane-stress tangent condenses σzz only, which is right for the isotropic model it serves.
+- **Heat, flow and service.**
+  - No comparison with an experiment.
+  - The `Study` heat physics take constant conductivities (k(T) exists in `fem.mesh.nonlinear_heat`, an analysis).
+    Radiation goes to one environment; the part's own faces do not see each other. Cooled inclined faces count with
+    their staircase length.
+  - Flow is laminar, steady and without buoyancy; the largest optimised cases are two-dimensional.
+  - `core.heat_transfer`, Dirlik's density and the bolt stiffness were written from memory and checked mathematically,
+    not against the original papers.
+  - Bolts: no thread stripping, prying or fatigue. Vibration: one axis at a time, no shock spectra.
+  - Fail-safe design removes square patches one at a time; it does not follow a crack or a load redistribution with
+    plasticity.
+  - The Michell reference is not a strict bound for a plane sheet at a finite volume fraction.
+  - The continuation of the exponent is a heuristic: it finds the merged double pipe and makes the half MBB beam 3.7 %
+    worse.
 - **Coupled and transient physics.** Thermoelasticity is one-way (temperature → displacement). Transient heat and
   Newmark dynamics keep the whole time history in the autograd graph by default; `checkpoint_every: m` keeps only
   every m-th state (one more forward march; the backward peak of a segment is not measured).
-  As `Study` physics, thermoelasticity takes a uniform temperature rise only, and `dynamics_newmark` takes exactly
-  one load case. The homogenisation is a post step and the `Study` responses `effective_stiffness` /
-  `effective_poisson`; the mass properties are `Study` responses (`centre_of_mass`, `inertia`).
+  The `Study` physics `thermoelastic` takes a uniform temperature rise (`thermomechanical` computes the field), and
+  `dynamics_newmark` takes exactly one load case. The homogenisation is a post step and the `Study` responses
+  `effective_stiffness` / `effective_poisson`; the mass properties are `Study` responses (`centre_of_mass`, `inertia`).
 - **Checkpoints** hold a physics' own state only when the physics provides `checkpoint_state()`; only
   `NonlinearElasticity` does. A checkpoint with a physics state refuses to load into a physics without one.
 - **Optimisers.**
@@ -717,21 +795,23 @@ Three categories are kept apart, as in 08 of the research plan:
   - OC and SiMPL take volume-like constraints (∂g/∂x ≥ 0) that need no state solve. With several, the multipliers
     are found one coordinate at a time (non-linear Gauss–Seidel): no convergence proof, and exhausted cycles are
     counted in `n_unconverged`. Tested on two region volumes of one MBB mesh.
-- **Not provided:** contact, damage, post-buckling design (the imperfect path is an analysis), de-homogenisation,
-  laminated plate and shell elements, IGES or a STEP of smooth (NURBS) surfaces. The STEP output is a faceted B-rep
-  (coplanar triangles merge into one flat face; a curved region stays one face per triangle, about 330 bytes per
-  triangle) and refuses a part with an inner cavity; it was read back with OpenCASCADE only.
+- **Not provided:** design with contact or damage, post-buckling design (the imperfect path is an analysis),
+  de-homogenisation of rank-n laminates (graded lattices are exported), laminated plate and shell elements, IGES or a
+  STEP of smooth (NURBS) surfaces. The STEP output is a faceted B-rep (coplanar triangles merge into one flat face; a
+  curved region stays one face per triangle, about 330 bytes per triangle) and refuses a part with an inner cavity; it
+  was read back with OpenCASCADE only.
 
 The research plan and its status are in [`docs/gelistirme_plani.md`](docs/gelistirme_plani.md) and
 [`docs/yol_haritasi_2026-11-18.md`](docs/yol_haritasi_2026-11-18.md). The method decisions are in
 [`docs/mimari_plan.md`](docs/mimari_plan.md), the literature survey in
-[`docs/literatur_2026-11-21.md`](docs/literatur_2026-11-21.md), and the module dependencies in
+[`docs/literatur_2026-11-21.md`](docs/literatur_2026-11-21.md) and
+[`docs/literatur_2026-12-22.md`](docs/literatur_2026-12-22.md), and the module dependencies in
 [`docs/vv_bagimlilik.md`](docs/vv_bagimlilik.md). All measurements are in [`docs/olcumler/`](docs/olcumler/).
 
 ## Development
 
 ```bash
-python -m pytest tests/toporlogy -m "not slow"                  # main suite (1766 pass, 36 strict xfail on 26 Nov 2026)
+python -m pytest tests/toporlogy -m "not slow"                  # main suite (4891 pass, 115 strict xfail on 23 Dec 2026)
 python -m pytest tests/toporlogy/test_baseline.py -m baseline   # bitwise baseline of the examples (~3.5 min)
 python -m pytest tests/toporlogy -m slow                        # pre-registered sweeps and full example runs (weekly in CI)
 ```

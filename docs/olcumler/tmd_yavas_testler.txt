@@ -1,0 +1,192 @@
+python -m pytest <files> -m "(slow or baseline) and not gmsh and not pardiso" -q -p no:cacheprovider @ d1b78ee (clean worktree)
+..xx.x............................xxx...............                     [100%]
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+baseline numerical     environment differs (python 3.12.1 vs 3.13.18, numpy 2.2.6 vs 2.5.5, scipy 1.14.1 vs 1.18.1, torch 2.5.1+cu121 vs 2.16.0+cu132, system Windows vs Linux, arch AMD64 vs x86_64): scalars to 1e-06; array and file hashes NOT VERIFIED
+  cantilever3d           max relative difference 5.79e-12 (tolerance 1e-06)
+  eigenfrequency2d       max relative difference 4.77e-12 (tolerance 1e-06)
+  lbracket_bore3d        max relative difference 1.21e-10 (tolerance 1e-06)
+  mbb2d                  max relative difference 0.00e+00 (tolerance 1e-06)
+  multiload3d            max relative difference 1.64e-10 (tolerance 1e-06)
+  split_connectivity2d   max relative difference 4.89e-10 (tolerance 1e-06)
+  symmetric_am3d         max relative difference 4.44e-15 (tolerance 1e-06)
+============================= slowest 25 durations =============================
+198.83s call     tests/toporlogy/test_dcb_separation.py::test_DCL05b_posthoc_mesh_differences_within_path_oscillation
+195.97s call     tests/toporlogy/test_dcb_separation.py::test_DCL05_mesh_sensitivity
+188.13s setup    tests/toporlogy/test_enf_tie.py::test_ET07_mesh_sensitivity
+187.03s call     tests/toporlogy/test_dcb.py::test_DC05_mesh_sensitivity_process_zone_fine_lefm
+155.14s call     tests/toporlogy/test_cell_auxetic_stress.py::test_ib2_ib3_auxetic_under_uniaxial_stress
+71.55s call     tests/toporlogy/test_shell_reference.py::test_db3_shell_mesh_convergence[0.05-corner]
+64.94s call     tests/toporlogy/test_shell_reference.py::test_db3_shell_mesh_convergence[0.01-corner]
+41.80s setup    tests/toporlogy/test_dcb_separation.py::test_DCL05_mesh_sensitivity
+37.38s call     tests/toporlogy/test_shell_reference.py::test_dl4_shell_mesh_convergence[0.01-corner]
+35.90s call     tests/toporlogy/test_shell_reference.py::test_dl4_shell_mesh_convergence[0.05-corner]
+21.26s setup    tests/toporlogy/test_dcb.py::test_DC05_mesh_sensitivity_process_zone_fine_lefm
+19.76s call     tests/toporlogy/test_baseline.py::test_example_matches_baseline[lbracket_bore3d]
+19.72s call     tests/toporlogy/test_shell_reference.py::test_db5_record
+11.91s call     tests/toporlogy/test_shell_reference.py::test_db1_reference_converges[0.01-corner]
+11.17s call     tests/toporlogy/test_shell_reference.py::test_db1_reference_converges[0.05-corner]
+9.99s call     tests/toporlogy/test_shell_reference.py::test_dl1_layer_convergence[0.05-corner-32x24]
+8.96s call     tests/toporlogy/test_shell_reference.py::test_dl1_layer_convergence[0.01-corner-32x24]
+7.94s call     tests/toporlogy/test_shell_reference.py::test_db2_through_thickness[0.01-corner]
+6.06s call     tests/toporlogy/test_baseline.py::test_example_matches_baseline[symmetric_am3d]
+4.38s call     tests/toporlogy/test_shell_reference.py::test_db2_through_thickness[0.05-corner]
+3.38s call     tests/toporlogy/test_shell_reference.py::test_dl2_layer_extrapolation_predicts_eight_layers[0.05-corner]
+3.18s call     tests/toporlogy/test_shell_reference.py::test_dl2_layer_extrapolation_predicts_eight_layers[0.01-corner]
+3.04s call     tests/toporlogy/test_baseline.py::test_example_matches_baseline[multiload3d]
+2.52s call     tests/toporlogy/test_baseline.py::test_example_matches_baseline[cantilever3d]
+2.50s call     tests/toporlogy/test_baseline.py::test_example_matches_baseline[mbb2d]
+=========================== short test summary info ============================
+XFAIL tests/toporlogy/test_dcb.py::test_DC05_mesh_sensitivity_process_zone_fine_lefm - finding (ASM_Z3 Result): the coarse path also stops at a limit point (rejected at 1.40 mm, asm_z3_slow_kosu.txt), so the mesh comparison cannot be made under opening control; ASM_Z3b
+XFAIL tests/toporlogy/test_dcb_separation.py::test_DCL05_mesh_sensitivity - ASM_Z3c run 1 (finding): P(2.5 mm) |f-m|/P_f 1.22e-3 > |m-c|/P_f 9.22e-4; mesh differences are at the level of the point-by-point separation sawtooth; post hoc DCL05b
+XFAIL tests/toporlogy/test_enf_tie.py::test_ET07_mesh_sensitivity - ASM_Z11b run 1 (finding): P_max |f-m| 0.030 N > |m-c| 0.0054 N while all three agree within 7.1e-5 of P_f, below the sampling of the peak by the 0.025 mm deflection steps (the coarse and medium peaks lie at the switch to separation control, the fine one on the deflection grid); post hoc ET07b
+XFAIL tests/toporlogy/test_shell_reference.py::test_dl3_layer_correction_independent_of_mesh[0.01-radial] - pre-registered DL3 failed: measured |r32 - r16| 2.234e-3 > 4.248e-4 (kabuk_onkayit.md, DL0-DL6)
+XFAIL tests/toporlogy/test_shell_reference.py::test_dl3_layer_correction_independent_of_mesh[0.05-corner] - pre-registered DL3 failed: measured |r32 - r16| 1.115e-4 > 1.000e-4 (kabuk_onkayit.md, DL0-DL6)
+XFAIL tests/toporlogy/test_shell_reference.py::test_dl3_layer_correction_independent_of_mesh[0.05-radial] - pre-registered DL3 failed: measured |r32 - r16| 1.859e-3 > 9.188e-4 (kabuk_onkayit.md, DL0-DL6)
+46 passed, 55 deselected, 6 xfailed in 1323.92s (0:22:03)
+exit code 0
+
+python -m pytest <files> -m "(slow or baseline) and not gmsh and not pardiso" -q -p no:cacheprovider @ d1b78ee (clean worktree)
+.........x....................x..xxxx.x.                                 [100%]
+=============================== warnings summary ===============================
+tests/toporlogy/test_sweep_connectivity.py::test_sweep_connectivity[c01_2d_split_far]
+  src/toporlogy/optimization/study.py:518: MMASubproblemWarning: MMA step 17: the subproblem dual did not converge (ABNORMAL: , 3 L-BFGS-B iterations, residual 1.54e-01 > 1.2e-06); the step uses the last multipliers
+    xnew = self.optimizer.step(x, ev.f0, ev.df0, ev.g, ev.dg, cfn)
+
+tests/toporlogy/test_sweep_connectivity.py::test_sweep_connectivity[c03_2d_four_columns]
+  src/toporlogy/optimization/study.py:518: MMASubproblemWarning: MMA step 1: the subproblem dual did not converge (ABNORMAL: , 2 L-BFGS-B iterations, residual 7.22e-02 > 1.1e-06); the step uses the last multipliers
+    xnew = self.optimizer.step(x, ev.f0, ev.df0, ev.g, ev.dg, cfn)
+
+tests/toporlogy/test_sweep_connectivity.py::test_sweep_connectivity[c05_2d_low_vf_0p08]
+  src/toporlogy/optimization/study.py:518: MMASubproblemWarning: MMA step 2: the subproblem dual did not converge (ABNORMAL: , 3 L-BFGS-B iterations, residual 2.26e-03 > 1.0e-06); the step uses the last multipliers
+    xnew = self.optimizer.step(x, ev.f0, ev.df0, ev.g, ev.dg, cfn)
+
+tests/toporlogy/test_sweep_connectivity.py::test_sweep_connectivity[c05_2d_low_vf_0p08]
+  src/toporlogy/optimization/study.py:518: MMASubproblemWarning: MMA step 13: the subproblem dual did not converge (ABNORMAL: , 5 L-BFGS-B iterations, residual 5.29e-01 > 1.6e-06); the step uses the last multipliers
+    xnew = self.optimizer.step(x, ev.f0, ev.df0, ev.g, ev.dg, cfn)
+
+tests/toporlogy/test_sweep_connectivity.py::test_sweep_connectivity[c05_2d_low_vf_0p08]
+  src/toporlogy/optimization/study.py:518: MMASubproblemWarning: MMA step 47: the subproblem dual did not converge (ABNORMAL: , 4 L-BFGS-B iterations, residual 7.40e-02 > 1.1e-06); the step uses the last multipliers
+    xnew = self.optimizer.step(x, ev.f0, ev.df0, ev.g, ev.dg, cfn)
+
+tests/toporlogy/test_sweep_connectivity.py::test_sweep_connectivity[c05_2d_low_vf_0p08]
+  src/toporlogy/optimization/study.py:518: MMASubproblemWarning: MMA step 69: the subproblem dual did not converge (ABNORMAL: , 5 L-BFGS-B iterations, residual 4.44e-02 > 1.0e-06); the step uses the last multipliers
+    xnew = self.optimizer.step(x, ev.f0, ev.df0, ev.g, ev.dg, cfn)
+
+tests/toporlogy/test_sweep_connectivity.py::test_sweep_connectivity[c05_2d_low_vf_0p08]
+  src/toporlogy/optimization/study.py:518: MMASubproblemWarning: MMA step 70: the subproblem dual did not converge (ABNORMAL: , 4 L-BFGS-B iterations, residual 4.77e-02 > 1.0e-06); the step uses the last multipliers
+    xnew = self.optimizer.step(x, ev.f0, ev.df0, ev.g, ev.dg, cfn)
+
+tests/toporlogy/test_sweep_connectivity.py::test_sweep_connectivity[c08_2d_asym_weak_OC]
+  src/toporlogy/optimization/study.py:518: MMASubproblemWarning: MMA step 16: the subproblem dual did not converge (ABNORMAL: , 3 L-BFGS-B iterations, residual 1.90e-01 > 1.2e-06); the step uses the last multipliers
+    xnew = self.optimizer.step(x, ev.f0, ev.df0, ev.g, ev.dg, cfn)
+
+tests/toporlogy/test_sweep_connectivity.py::test_sweep_connectivity[c09_2d_multiload]
+  src/toporlogy/optimization/study.py:518: MMASubproblemWarning: MMA step 17: the subproblem dual did not converge (ABNORMAL: , 3 L-BFGS-B iterations, residual 1.63e-01 > 1.2e-06); the step uses the last multipliers
+    xnew = self.optimizer.step(x, ev.f0, ev.df0, ev.g, ev.dg, cfn)
+
+tests/toporlogy/test_sweep_connectivity.py::test_sweep_connectivity[c09_2d_multiload]
+  src/toporlogy/optimization/study.py:518: MMASubproblemWarning: MMA step 7: the subproblem dual did not converge (ABNORMAL: , 6 L-BFGS-B iterations, residual 4.68e-02 > 1.4e-06); the step uses the last multipliers
+    xnew = self.optimizer.step(x, ev.f0, ev.df0, ev.g, ev.dg, cfn)
+
+tests/toporlogy/test_sweep_connectivity.py::test_sweep_connectivity[c10_2d_one_support]
+  src/toporlogy/optimization/study.py:518: MMASubproblemWarning: MMA step 2: the subproblem dual did not converge (ABNORMAL: , 8 L-BFGS-B iterations, residual 1.99e-02 > 1.0e-06); the step uses the last multipliers
+    xnew = self.optimizer.step(x, ev.f0, ev.df0, ev.g, ev.dg, cfn)
+
+tests/toporlogy/test_sweep_connectivity.py::test_sweep_connectivity[c10_2d_one_support]
+  src/toporlogy/optimization/study.py:518: MMASubproblemWarning: MMA step 11: the subproblem dual did not converge (ABNORMAL: , 9 L-BFGS-B iterations, residual 7.40e-03 > 1.0e-06); the step uses the last multipliers
+    xnew = self.optimizer.step(x, ev.f0, ev.df0, ev.g, ev.dg, cfn)
+
+tests/toporlogy/test_sweep_connectivity.py::test_sweep_connectivity[c10_2d_one_support]
+  src/toporlogy/optimization/study.py:518: MMASubproblemWarning: MMA step 20: the subproblem dual did not converge (ABNORMAL: , 9 L-BFGS-B iterations, residual 7.78e-03 > 1.0e-06); the step uses the last multipliers
+    xnew = self.optimizer.step(x, ev.f0, ev.df0, ev.g, ev.dg, cfn)
+
+tests/toporlogy/test_sweep_connectivity.py::test_sweep_connectivity[c10_2d_one_support]
+  src/toporlogy/optimization/study.py:518: MMASubproblemWarning: MMA step 10: the subproblem dual did not converge (ABNORMAL: , 4 L-BFGS-B iterations, residual 6.18e-02 > 1.1e-06); the step uses the last multipliers
+    xnew = self.optimizer.step(x, ev.f0, ev.df0, ev.g, ev.dg, cfn)
+
+tests/toporlogy/test_sweep_connectivity.py::test_sweep_connectivity[c10_2d_one_support]
+  src/toporlogy/optimization/study.py:518: MMASubproblemWarning: MMA step 5: the subproblem dual did not converge (ABNORMAL: , 10 L-BFGS-B iterations, residual 1.72e-02 > 1.0e-06); the step uses the last multipliers
+    xnew = self.optimizer.step(x, ev.f0, ev.df0, ev.g, ev.dg, cfn)
+
+tests/toporlogy/test_sweep_connectivity.py::test_sweep_connectivity[c12_3d_four_supports]
+tests/toporlogy/test_sweep_post.py::test_sweep_post_real[r5_onebody]
+  src/toporlogy/optimization/study.py:518: MMASubproblemWarning: MMA step 1: the subproblem dual did not converge (ABNORMAL: , 2 L-BFGS-B iterations, residual 1.88e-01 > 1.2e-06); the step uses the last multipliers
+    xnew = self.optimizer.step(x, ev.f0, ev.df0, ev.g, ev.dg, cfn)
+
+tests/toporlogy/test_sweep_connectivity.py::test_sweep_connectivity[c12_3d_four_supports]
+tests/toporlogy/test_sweep_post.py::test_sweep_post_real[r5_onebody]
+  src/toporlogy/optimization/study.py:518: MMASubproblemWarning: MMA step 3: the subproblem dual did not converge (ABNORMAL: , 3 L-BFGS-B iterations, residual 1.68e-01 > 1.2e-06); the step uses the last multipliers
+    xnew = self.optimizer.step(x, ev.f0, ev.df0, ev.g, ev.dg, cfn)
+
+tests/toporlogy/test_sweep_connectivity.py::test_sweep_connectivity[c12_3d_four_supports]
+tests/toporlogy/test_sweep_post.py::test_sweep_post_real[r5_onebody]
+  src/toporlogy/optimization/study.py:518: MMASubproblemWarning: MMA step 9: the subproblem dual did not converge (ABNORMAL: , 4 L-BFGS-B iterations, residual 9.56e-02 > 1.1e-06); the step uses the last multipliers
+    xnew = self.optimizer.step(x, ev.f0, ev.df0, ev.g, ev.dg, cfn)
+
+tests/toporlogy/test_sweep_connectivity.py::test_sweep_connectivity[c12_3d_four_supports]
+tests/toporlogy/test_sweep_post.py::test_sweep_post_real[r5_onebody]
+  src/toporlogy/optimization/study.py:518: MMASubproblemWarning: MMA step 17: the subproblem dual did not converge (ABNORMAL: , 4 L-BFGS-B iterations, residual 6.37e-02 > 1.1e-06); the step uses the last multipliers
+    xnew = self.optimizer.step(x, ev.f0, ev.df0, ev.g, ev.dg, cfn)
+
+tests/toporlogy/test_sweep_connectivity.py::test_sweep_connectivity[c12_3d_four_supports]
+tests/toporlogy/test_sweep_post.py::test_sweep_post_real[r5_onebody]
+  src/toporlogy/optimization/study.py:518: MMASubproblemWarning: MMA step 19: the subproblem dual did not converge (ABNORMAL: , 4 L-BFGS-B iterations, residual 6.24e-02 > 1.1e-06); the step uses the last multipliers
+    xnew = self.optimizer.step(x, ev.f0, ev.df0, ev.g, ev.dg, cfn)
+
+tests/toporlogy/test_sweep_connectivity.py::test_sweep_connectivity[c13_3d_obstacle_three_loads]
+  src/toporlogy/optimization/study.py:518: MMASubproblemWarning: MMA step 7: the subproblem dual did not converge (ABNORMAL: , 3 L-BFGS-B iterations, residual 1.37e-01 > 1.2e-06); the step uses the last multipliers
+    xnew = self.optimizer.step(x, ev.f0, ev.df0, ev.g, ev.dg, cfn)
+
+tests/toporlogy/test_sweep_connectivity.py::test_sweep_connectivity[c13_3d_obstacle_three_loads]
+  src/toporlogy/optimization/study.py:518: MMASubproblemWarning: MMA step 18: the subproblem dual did not converge (ABNORMAL: , 3 L-BFGS-B iterations, residual 7.82e-02 > 1.1e-06); the step uses the last multipliers
+    xnew = self.optimizer.step(x, ev.f0, ev.df0, ev.g, ev.dg, cfn)
+
+tests/toporlogy/test_sweep_post.py::test_sweep_post_real[r4_robust]
+  src/toporlogy/optimization/robust.py:370: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+  Consider using tensor.detach() first. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:820.)
+    self.last_values = {r: float(x) for r, x in zip(self.realisations, v, strict=True)}
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+============================= slowest 25 durations =============================
+230.57s call     tests/toporlogy/test_sweep_connectivity.py::test_sweep_connectivity[c12_3d_four_supports]
+139.56s call     tests/toporlogy/test_sweep_connectivity.py::test_sweep_connectivity[c13_3d_obstacle_three_loads]
+108.46s call     tests/toporlogy/test_sweep_connectivity.py::test_sweep_connectivity[c14_3d_close_OC]
+101.87s call     tests/toporlogy/test_sweep_post.py::test_sweep_post_real[r2_mbb]
+91.27s call     tests/toporlogy/test_sweep_post.py::test_sweep_post_real[r4_robust]
+73.77s call     tests/toporlogy/test_sweep_post.py::test_sweep_post_real[r3_bores]
+62.52s call     tests/toporlogy/test_sweep_post.py::test_sweep_post_real[r5_onebody]
+56.22s call     tests/toporlogy/test_sweep_connectivity.py::test_sweep_connectivity[c11_3d_split]
+27.44s call     tests/toporlogy/test_sweep_post.py::test_sweep_post_real[r1_cantilever]
+9.78s call     tests/toporlogy/test_sweep_post.py::test_sweep_post_analytic[p06_lattice]
+8.78s call     tests/toporlogy/test_stress_lbracket.py::test_posthoc_k2_returned_design_against_the_independent_implementation[augmented_lagrangian]
+8.54s call     tests/toporlogy/test_sweep_connectivity.py::test_sweep_connectivity[c07_2d_L_domain]
+8.26s call     tests/toporlogy/test_sweep_connectivity.py::test_sweep_connectivity[c02_2d_three_loads]
+7.29s call     tests/toporlogy/test_sweep_connectivity.py::test_sweep_connectivity[c06_2d_obstacle]
+7.18s call     tests/toporlogy/test_sweep_connectivity.py::test_sweep_connectivity[c10_2d_one_support]
+7.06s call     tests/toporlogy/test_sweep_connectivity.py::test_sweep_connectivity[c09_2d_multiload]
+6.26s call     tests/toporlogy/test_sweep_connectivity.py::test_sweep_connectivity[c01_2d_split_far]
+6.26s call     tests/toporlogy/test_stress_lbracket.py::test_posthoc_k2_returned_design_against_the_independent_implementation[aggregated]
+5.11s call     tests/toporlogy/test_sweep_connectivity.py::test_sweep_connectivity[c05_2d_low_vf_0p08]
+4.30s call     tests/toporlogy/test_sweep_connectivity.py::test_sweep_connectivity[c08_2d_asym_weak_OC]
+4.23s call     tests/toporlogy/test_sweep_connectivity.py::test_sweep_connectivity[c03_2d_four_columns]
+3.79s call     tests/toporlogy/test_sweep_post.py::test_sweep_post_analytic[p01_sphere]
+3.66s call     tests/toporlogy/test_uq.py::test_post_hoc_robust_column_beats_the_nominal_one
+3.64s call     tests/toporlogy/test_sweep_post.py::test_sweep_post_analytic[p04_l_bracket]
+3.24s call     tests/toporlogy/test_uq.py::test_u10c_robust_design_beats_the_nominal_one_on_held_out_scenarios
+=========================== short test summary info ============================
+XFAIL tests/toporlogy/test_stress_lbracket.py::test_y2_one_body_gate_on_the_returned_design[augmented_lagrangian] - pre-registered Y2 FAILED on the first run: the gate says FAIL for 2 floating 8-cell islands; the support and the load are in one body (Y3 passes)
+XFAIL tests/toporlogy/test_sweep_post.py::test_sweep_post_analytic[p05_thin_plate] - volume vs exact solid +5.6 % (1.25-element plate; vs target -1.0 %)
+XFAIL tests/toporlogy/test_sweep_post.py::test_sweep_post_real[r1_cantilever] - T10/voxel compliance ratio 0.972 -> 0.865 between tet sizes 1.0 h and 0.5 h (12.4 % > 5 %)
+XFAIL tests/toporlogy/test_sweep_post.py::test_sweep_post_real[r2_mbb] - volume -1.67 % (> 1 %), Hausdorff 0.72 h_f (> 0.6 h_f)
+XFAIL tests/toporlogy/test_sweep_post.py::test_sweep_post_real[r3_bores] - Hausdorff 0.79 h_f (> 0.6 h_f)
+XFAIL tests/toporlogy/test_sweep_post.py::test_sweep_post_real[r4_robust] - Hausdorff 0.67 h_f (> 0.6 h_f)
+XFAIL tests/toporlogy/test_uq.py::test_u10c_robust_design_beats_the_nominal_one_on_held_out_scenarios - pre-registered U10c failed: on the held-out scenarios the robust design is slightly worse than the nominal one (see docstring)
+33 passed, 25 deselected, 7 xfailed, 28 warnings in 1008.74s (0:16:48)
+exit code 0

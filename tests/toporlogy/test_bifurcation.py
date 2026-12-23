@@ -447,6 +447,7 @@ def _fc4(column80, column80_dense):
 
 
 @pytest.mark.slow
+@pytest.mark.rounding_level
 @pytest.mark.xfail(strict=True, reason=FC4_REASON)
 def test_fc4_dense_and_sparse_spectra_agree(column80, column80_dense):
     """FC4: the same index sequence along the path with the dense spectrum as with the sparse one (k = 6, the

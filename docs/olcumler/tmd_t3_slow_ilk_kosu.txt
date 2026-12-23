@@ -1,0 +1,20 @@
+python -m pytest tests/toporlogy/test_flow.py -m slow -q -s -p no:randomly -p no:cacheprovider @ working tree on a599ed8
+
+NF6 double_pipe: phi 22.0956 after 63 iterations; published 22.0956 after 63
+.
+NF6 double_pipe_long: phi 23.5732 after 87 iterations; published 23.5732 after 87
+.
+NF6 pipe_bend: phi 9.18616 after 66 iterations; published 9.1862 after 66
+.
+NF6 pipe_bend_re10: phi 0.248367 after 58 iterations; published 0.2484 after 58
+.
+NF6 pipe_bend_re100: phi 0.0283001 after 63 iterations; published 0.0283 after 63
+.
+NF6 pipe_bend_re500: phi 0.00650194 after 40 iterations; published 0.006502 after 40
+.
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+6 passed, 22 deselected in 782.33s (0:13:02)
+exit code 0

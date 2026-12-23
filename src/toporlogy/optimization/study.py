@@ -265,6 +265,15 @@ class Study:
             out |= set(r.needs)
         return out
 
+    def _solve_state(self, xphys: torch.Tensor, E: torch.Tensor) -> torch.Tensor:
+        """State of the physics for the active moduli; a physics with ``needs_density`` (design-dependent surfaces,
+        flow resistance) also gets the physical densities of the active elements."""
+        Ea = E.reshape(-1)[self._active]
+        if getattr(self.physics, "needs_density", False):
+            out: torch.Tensor = self.physics.solve(Ea, self.F, xphys.reshape(-1)[self._active])
+            return out
+        return cast(torch.Tensor, self.physics.solve(Ea, self.F))
+
     def context(self, x: torch.Tensor, need_u: bool) -> EvalContext:
         fields, v = [], x
         for link in self.chain.links:
@@ -272,7 +281,7 @@ class Study:
             fields.append(v)
         xphys = v
         E = self.interp(xphys)
-        U = self.physics.solve(E.reshape(-1)[self._active], self.F) if need_u else None
+        U = self._solve_state(xphys, E) if need_u else None
         return EvalContext(self.domain, xphys, E, U, self.F, x=x, fields=fields, physics=self.physics,
                            interp=self.interp, chain=self.chain)
 
@@ -286,9 +295,10 @@ class Study:
             f0 = self.objective(ctx)
             raw = [c.response(ctx) for c in self.constraints]
             gs = [c.g(v) for c, v in zip(self.constraints, raw, strict=True)]
-        values = {self.objective.name: float(f0)}
+        value = float(f0.detach())
+        values = {self.objective.name: value}
         for c, v in zip(self.constraints, raw, strict=True):
-            values[c.key] = float(v)
+            values[c.key] = float(v.detach())
         n = len(xt)
         df0, dg = np.zeros(n), np.zeros((len(gs), n))
         if gradients:
@@ -303,7 +313,7 @@ class Study:
                     df0 = gr.detach().numpy().copy()
                 else:
                     dg[i - 1] = gr.detach().numpy()
-        return Evaluation(float(f0), df0, np.array([float(g) for g in gs]), dg,
+        return Evaluation(value, df0, np.array([float(g.detach()) for g in gs]), dg,
                           ctx.xphys.detach().numpy().copy(),
                           None if ctx.U is None else ctx.U.detach().numpy().copy(), values)
 
@@ -321,8 +331,7 @@ class Study:
         with torch.no_grad():
             xt = torch.as_tensor(xp, dtype=torch.float64)
             E = self.interp(xt)
-            U = self.physics.solve(E.reshape(-1)[self._active], self.F) if "u" in self._needs(
-                [r for _, r in rs]) else None
+            U = self._solve_state(xt, E) if "u" in self._needs([r for _, r in rs]) else None
             ctx = EvalContext(self.domain, xt, E, U, self.F, physics=self.physics, interp=self.interp)
             values, skipped = {}, {}
             for key, r in rs:
@@ -356,6 +365,8 @@ class Study:
         for c in self.constraints:
             if isinstance(c.response, Volume):
                 return self.domain.uniform_start(c.upper, weighted=bool(getattr(c.response, "weighted", False)))
+            if c.response.name == "fluid_volume":                       # a bound on the empty share (optimization.flow)
+                return self.domain.uniform_start(1.0 - c.upper, weighted=bool(getattr(c.response, "weighted", False)))
         return np.full(self.domain.n_design, 0.5)
 
     START_TYPES = ("cosine", "random")

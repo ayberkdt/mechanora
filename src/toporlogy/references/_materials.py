@@ -31,4 +31,33 @@ REFERENCES: tuple[Reference, ...] = (
               note="abstract read 2026-11-26: with positive definite strain energy the anisotropic Poisson ratio can "
                    "be arbitrarily large positive or negative (physically realistic for cubic materials, strains "
                    "bounded); the conditions on the constants and the directions are in the text, NOT read"),
+    # --- rate, temperature, failure -----------------------------------------------------------
+    Reference("johnson_cook_1983", "G. R. Johnson, W. H. Cook", 1983,
+              "A constitutive model and data for metals subjected to large strains, high strain rates and high "
+              "temperatures", "Proceedings of the 7th International Symposium on Ballistics, The Hague, 541-547",
+              note="strength law, as restated in kay_2003; text not read"),
+    Reference("johnson_cook_1985", "G. R. Johnson, W. H. Cook", 1985,
+              "Fracture characteristics of three metals subjected to various strains, strain rates, temperatures and "
+              "pressures", "Engineering Fracture Mechanics 21(1):31-48",
+              note="failure strain, as restated in kay_2003; text not read"),
+    Reference("kay_2003", "G. Kay", 2003,
+              "Failure modeling of titanium 6Al-4V and aluminum 2024-T3 with the Johnson-Cook material model",
+              "DOT/FAA/AR-03/57, Federal Aviation Administration, Washington DC",
+              note="strength and failure constants of both alloys; report read, US Government work"),
+    # --- crystal plasticity -------------------------------------------------------------------
+    Reference("taylor_1938", "G. I. Taylor", 1938, "Plastic strain in metals",
+              "Journal of the Institute of Metals 62:307-324",
+              note="least slip, M = 3.06 for random fcc in tension; memory, not confirmed"),
+    Reference("bishop_hill_1951", "J. F. W. Bishop, R. Hill", 1951,
+              "A theoretical derivation of the plastic properties of a polycrystalline face-centred metal",
+              "Philosophical Magazine 42(334):1298-1307", note="largest work principle; memory, not confirmed"),
+    # --- architected materials ----------------------------------------------------------------
+    Reference("ladecky_2023", "M. Ladecky, R. J. Leute, A. Falsafi, I. Pultarova, L. Pastewka, T. Junge, J. Zeman",
+              2023, "An optimal preconditioned FFT-accelerated finite element solver for homogenization",
+              "Applied Mathematics and Computation 446:127835",
+              note="uniform material as preconditioner of periodic finite elements; memory, not confirmed"),
+    Reference("schoen_1970", "A. H. Schoen", 1970, "Infinite periodic minimal surfaces without self-intersections",
+              "NASA TN D-5541", note="gyroid and other surfaces; memory, not confirmed"),
+    Reference("gibson_ashby_1997", "L. J. Gibson, M. F. Ashby", 1997, "Cellular Solids: Structure and Properties",
+              "Cambridge University Press", "2nd ed.", note="power laws of relative density; memory, not confirmed"),
 )

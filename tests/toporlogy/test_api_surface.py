@@ -41,14 +41,16 @@ def _public_modules() -> list[str]:
 def _describe(obj: Any) -> Any:
     """A fingerprint that survives a move but tells two same-named objects apart (geometry.Cylinder vs
     post.primitives.Cylinder): function -> "qualname(parameter names)"; class -> {"class": qualname, "attrs": public
-    attribute names}; data -> "<type>". None for modules and objects defined outside toporlogy."""
+    attribute names defined in toporlogy}; data -> "<type>". None for modules and objects defined outside toporlogy.
+    What a class inherits from another package (torch.nn.Module) depends on that package's version and is left out."""
     if inspect.ismodule(obj):
         return None
     if inspect.isclass(obj) or inspect.isfunction(obj):
         if not (getattr(obj, "__module__", "") or "").startswith("toporlogy"):
             return None
         if inspect.isclass(obj):
-            return {"class": obj.__qualname__, "attrs": sorted(a for a in dir(obj) if not a.startswith("_"))}
+            own = {a for c in obj.__mro__ if (c.__module__ or "").startswith("toporlogy") for a in vars(c)}
+            return {"class": obj.__qualname__, "attrs": sorted(a for a in own if not a.startswith("_"))}
         try:
             params = ",".join(inspect.signature(obj).parameters)
         except (TypeError, ValueError):

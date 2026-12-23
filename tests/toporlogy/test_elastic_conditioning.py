@@ -396,9 +396,9 @@ def test_ac1_acoustic_tensor_symmetric(kappa: float) -> None:
     assert np.abs(Q - np.swapaxes(Q, -1, -2)).max() / np.abs(Q).max() <= 1e-14
 
 
-@pytest.mark.parametrize("kappa", [pytest.param(1.0, marks=pytest.mark.xfail(
+@pytest.mark.parametrize("kappa", [pytest.param(1.0, marks=[pytest.mark.rounding_level, pytest.mark.xfail(
     strict=True, reason="E3 AC2 kappa=1: the proved bound w_min/2 is attained (Q = I/2) and float eigenvalues fall "
-    "7e-16 below it, more than the preregistered 4 u w_max = 4.4e-16 slack; see test_ac2_amended")), 1e2, 1e6, 1e10])
+    "7e-16 below it, more than the preregistered 4 u w_max = 4.4e-16 slack; see test_ac2_amended")]), 1e2, 1e6, 1e10])
 def test_ac2_acoustic_positive_definite_within_proved_bounds(kappa: float) -> None:
     lam, wmin, wmax = _bounds_data(kappa)
     slack = 4 * U * wmax

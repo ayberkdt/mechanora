@@ -44,6 +44,7 @@ from typing import Any
 import torch
 
 from toporlogy.core.domain import Domain
+from toporlogy.design.chain import nonnegative
 from toporlogy.fem.modal import Modal
 from toporlogy.optimization.responses import EvalContext, Response
 from toporlogy.optimization.study import Constraint
@@ -83,7 +84,7 @@ class TwoRangeMass(torch.nn.Module):
 
     def forward(self, xphys: torch.Tensor) -> torch.Tensor:
         t, q = self.threshold, self.q
-        low = xphys.clamp(min=0.0) ** q / t ** (q - 1.0)
+        low = nonnegative(xphys) ** q / t ** (q - 1.0)
         m = torch.where(xphys >= t, xphys, low)
         return self.rho0 * m * self.frac.to(xphys.dtype)
 
@@ -107,7 +108,7 @@ class TwoRangeSIMP(torch.nn.Module):
 
     def forward(self, xphys: torch.Tensor) -> torch.Tensor:
         t, p, q = self.threshold, self.penal, self.q
-        xc = xphys.clamp(min=0.0)
+        xc = nonnegative(xphys)
         s = torch.where(xphys >= t, xc ** p, t ** (p - q) * xc ** q)
         Emin = self.emin_ratio * self.E0
         return (Emin + s * (self.E0 - Emin)) * self.frac.to(xphys.dtype)

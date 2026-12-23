@@ -1,0 +1,45 @@
+python -m pytest tests/toporlogy/test_steady_heat.py -q -s -p no:randomly -p no:cacheprovider  (working tree on f45ba60)
+SH1 (10, 3): |T - exact| 2.84e-15 dT, hot-end heat -5.66e-15, balance -1.66e-14
+.SH1 (8, 3, 2): |T - exact| 1.14e-15 dT, hot-end heat 2.22e-16, balance -2.61e-15
+.SH2/3 (10, 3) convection: end 375.714286 K, max relative error 8.20e-15, Newton [1]
+.SH2/3 (8, 3, 2) convection: end 375.714286 K, max relative error 2.85e-15, Newton [1]
+.SH2/3 (10, 3) radiation: end 514.441126 K, max relative error 6.03e-15, Newton [1]
+.SH2/3 (8, 3, 2) radiation: end 514.441126 K, max relative error 1.86e-15, Newton [1]
+.SH2/3 (10, 3) both: end 359.200580 K, max relative error 3.39e-14, Newton [4]
+.SH2/3 (8, 3, 2) both: end 359.200580 K, max relative error 3.84e-14, Newton [4]
+.SH4 mL = 2.121: errors ['9.178e-04', '2.289e-04', '5.718e-05'], rates ['2.004', '2.001']
+.SH5 tip 429.1039 K: errors ['3.285e-04', '8.181e-05', '2.043e-05'], rates ['2.006', '2.001']
+.SH6 (12, 7): T in [310.00, 715.18] K, max relative difference to scikit-fem 1.91e-15
+.SH6 (6, 4, 3): T in [310.00, 448.74] K, max relative difference to scikit-fem 8.87e-16
+.SH7 objective 111.06408521, relative difference 2.87e-13; sensitivity 6.02e-13
+.SH8 (9, 6) difference mean_temperature: max |grad - FD| / max|grad| = 1.84e-13
+.SH8 (9, 6) difference peak_relaxed: max |grad - FD| / max|grad| = 1.07e-13
+.SH8 (9, 6) difference peak_temperature: max |grad - FD| / max|grad| = 5.61e-14
+.SH8 (9, 6) difference thermal_compliance: max |grad - FD| / max|grad| = 2.98e-13
+.SH8 (9, 6) product mean_temperature: max |grad - FD| / max|grad| = 4.90e-13
+.SH8 (9, 6) product peak_relaxed: max |grad - FD| / max|grad| = 9.73e-13
+.SH8 (9, 6) product peak_temperature: max |grad - FD| / max|grad| = 8.12e-14
+.SH8 (9, 6) product thermal_compliance: max |grad - FD| / max|grad| = 1.74e-12
+.SH8 (5, 4, 3) difference mean_temperature: max |grad - FD| / max|grad| = 3.78e-12
+.SH8 (5, 4, 3) difference peak_relaxed: max |grad - FD| / max|grad| = 4.08e-12
+.SH8 (5, 4, 3) difference peak_temperature: max |grad - FD| / max|grad| = 5.52e-12
+.SH8 (5, 4, 3) difference thermal_compliance: max |grad - FD| / max|grad| = 2.91e-12
+.SH9 gradient without dg/dw is off by 3.37e-01
+...SH11 balance 1.94e-16 of the heat input; start x 0.25 / x 4: spread 1.41e-16, Newton [4, 4, 8, 7]
+.SH12 T = 306.436 K at q = 100000 W/m^3, Newton [0]
+.SH13 state 0.00e+00, objective 0.00e+00, reference 270.0 K
+.SH13b SI and N-mm-s temperatures differ by 1.50e-16; sigma_mm = 5.670374e-11
+............
+=============================== warnings summary ===============================
+tests/toporlogy/test_steady_heat.py::test_sh7_objective_and_sensitivity_of_the_99_line_heat_code
+  tests/toporlogy/test_steady_heat.py:235: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+  Consider using tensor.detach() first. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:820.)
+    ec, eg = abs(float(J) / c - 1), np.abs(g.numpy().reshape(nx, ny) - dc.T).max() / np.abs(dc).max()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+43 passed, 1 warning in 2.57s
+exit 0

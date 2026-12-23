@@ -8,6 +8,7 @@ import hashlib
 from pathlib import Path
 from typing import Any
 
+from _anchors import assert_study_anchor
 import numpy as np
 import pytest
 import torch
@@ -280,4 +281,4 @@ def _anchored(name: str) -> tuple[Any, ...]:
 def test_ac7_anchored_studies_are_bitwise_unchanged(name: str) -> None:
     got = _anchored(name)
     print(f"AC7 {name}: {got}")
-    assert got == ANCHOR[name]
+    assert_study_anchor(got, ANCHOR[name])

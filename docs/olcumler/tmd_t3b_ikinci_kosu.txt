@@ -1,0 +1,13 @@
+# python -m pytest tests/toporlogy/test_continuation.py -q -s -p no:randomly -p no:cacheprovider   (commit bafd190 + corrected test inputs)
+..
+IC3 published loop 24.296 (86 iterations); Study 23.965 (166), -1.36%; IC4 constant q 33.756 (127), x 1.389
+    solid between the pipes at half length: 0.00, 0.00, 1.00
+..
+IC6 half MBB beam: p = 3 219.84 (120), p = 1, 2, 3 228.03 (120), +3.73%
+.
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+5 passed in 251.18s (0:04:11)
+exit 0

@@ -2,6 +2,7 @@
 docs/foundations/prereg/ASM_Z13b_friction.md; check IDs ZF01–ZF06)."""
 from __future__ import annotations
 
+from _anchors import rounding
 import numpy as np
 import pytest
 
@@ -231,7 +232,7 @@ def test_ZF05_zero_friction_reproduces_frictionless_contact():
     print(f"\nZF05 mu = 0: |u - u_frictionless| {eu:.1e}; |lambda_n - lambda| {el:.1e}; max |lambda_t| "
           f"{np.abs(b.friction).max():.1e}; same active set {same} ({int(a.active.sum())} of {len(a.active)} closed); "
           f"solves {a.iterations} / {b.iterations}")
-    assert eu <= 1e-12 and el <= 1e-12 and same and np.all(b.friction == 0.0)
+    assert eu <= rounding(1e-12) and el <= rounding(1e-12) and same and np.all(b.friction == 0.0)
 
 
 # --------------------------------------------------------------------------------------------------------- ZF06

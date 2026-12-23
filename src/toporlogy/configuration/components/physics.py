@@ -6,7 +6,7 @@ from typing import Any, cast
 
 import numpy as np
 
-from toporlogy.configuration.helpers import checked_selector, material_model
+from toporlogy.configuration.helpers import _density, checked_selector, material_model
 from toporlogy.configuration.registry import BuildContext, register
 
 
@@ -40,7 +40,7 @@ def register_physics() -> None:
         if cs.needs_extension:
             raise ValueError("modal physics supports zero displacements along x / y / z only (no oblique rollers, "
                              "pinned bores or springs)")
-        rho0 = float(ctx.material.get("rho", 1.0))
+        rho0 = _density(ctx, "modal")
         m: LinearMass | TwoRangeMass
         if mass == "linear":
             m = LinearMass(d, rho0=rho0, rhomin_ratio=rhomin_ratio)
@@ -152,7 +152,8 @@ def register_physics() -> None:
         te = ThermoElastic(d, cs.fixed, alpha, nu=float(ctx.material["nu"]), element=element, plane=plane, D=D)
         return ThermoElasticPhysics(te, np.full(d.nn, te.T_ref + float(delta_T)))
 
-    register("physics", "thermoelastic", thermoelastic, types={"alpha": None})
+    register("physics", "thermoelastic", thermoelastic, types={"alpha": None},
+             units={"alpha": "temperature^-1", "delta_T": "temperature difference"})
 
     def _grid_element(physics: str, dim: int, element: str | None) -> str:
         want = "Q4" if dim == 2 else "H8"
@@ -246,7 +247,8 @@ def register_physics() -> None:
             raise ValueError("plate needs a load: pressure and / or force")
         return PlatePhysics(pl, loads=F)
 
-    register("physics", "plate", plate, nested={"at": "selector"})
+    register("physics", "plate", plate, nested={"at": "selector"},
+             units={"thickness": "length", "pressure": "force/length^2", "force": "force (total)"})
 
     def dynamics_newmark(ctx: BuildContext, dt: float | None = None, n_steps: int | None = None,
                          profile: str = "step", pulse_duration: float | None = None, period: float | None = None,
@@ -277,11 +279,13 @@ def register_physics() -> None:
         nm = Newmark(d, cs.fixed, nu=float(ctx.material["nu"]), D=D, element=el,
                      rayleigh=(float(rayleigh_alpha), float(rayleigh_beta)))
         return NewmarkPhysics(nm, cast(float, dt), cast(int, n_steps), profile=profile, pulse_duration=pulse_duration,
-                              period=period, rho0=float(ctx.material.get("rho", 1.0)), rhomin_ratio=rhomin_ratio,
+                              period=period, rho0=_density(ctx, "dynamics_newmark"), rhomin_ratio=rhomin_ratio,
                               checkpoint_every=checkpoint_every)
 
     register("physics", "transient_heat", transient_heat, nested={"source": "selector"},
-             units={"dt": "time"})
+             units={"dt": "time", "conductivity": "power/length/temperature",
+                    "capacity": "energy/length^3/temperature", "initial_temperature": "temperature",
+                    "sink_temperature": "temperature", "source_density": "power/length^3", "power": "power"})
     register("physics", "dynamics_newmark", dynamics_newmark,
              units={"dt": "time", "pulse_duration": "time", "period": "time"})
     register("physics", "nonlinear_elasticity", nonlinear_elasticity,

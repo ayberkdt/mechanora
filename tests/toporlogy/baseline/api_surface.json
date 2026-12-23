@@ -12,60 +12,8 @@
   },
   "Chain": {
    "attrs": [
-    "T_destination",
-    "add_module",
-    "apply",
-    "bfloat16",
-    "buffers",
-    "call_super_init",
-    "children",
-    "compile",
-    "cpu",
-    "cuda",
-    "double",
-    "dump_patches",
-    "eval",
-    "extra_repr",
     "find",
-    "float",
-    "forward",
-    "get_buffer",
-    "get_extra_state",
-    "get_parameter",
-    "get_submodule",
-    "half",
-    "ipu",
-    "load_state_dict",
-    "modules",
-    "mtia",
-    "named_buffers",
-    "named_children",
-    "named_modules",
-    "named_parameters",
-    "parameters",
-    "register_backward_hook",
-    "register_buffer",
-    "register_forward_hook",
-    "register_forward_pre_hook",
-    "register_full_backward_hook",
-    "register_full_backward_pre_hook",
-    "register_load_state_dict_post_hook",
-    "register_load_state_dict_pre_hook",
-    "register_module",
-    "register_parameter",
-    "register_state_dict_post_hook",
-    "register_state_dict_pre_hook",
-    "requires_grad_",
-    "set_extra_state",
-    "set_submodule",
-    "share_memory",
-    "state_dict",
-    "to",
-    "to_empty",
-    "train",
-    "type",
-    "xpu",
-    "zero_grad"
+    "forward"
    ],
    "class": "Chain"
   },
@@ -88,60 +36,8 @@
   },
   "DensityFilter": {
    "attrs": [
-    "T_destination",
-    "add_module",
-    "apply",
-    "bfloat16",
-    "buffers",
-    "call_super_init",
-    "children",
-    "compile",
-    "cpu",
-    "cuda",
-    "double",
-    "dump_patches",
-    "eval",
-    "extra_repr",
-    "float",
     "forward",
-    "get_buffer",
-    "get_extra_state",
-    "get_parameter",
-    "get_submodule",
-    "half",
-    "ipu",
-    "load_state_dict",
-    "matrix",
-    "modules",
-    "mtia",
-    "named_buffers",
-    "named_children",
-    "named_modules",
-    "named_parameters",
-    "parameters",
-    "register_backward_hook",
-    "register_buffer",
-    "register_forward_hook",
-    "register_forward_pre_hook",
-    "register_full_backward_hook",
-    "register_full_backward_pre_hook",
-    "register_load_state_dict_post_hook",
-    "register_load_state_dict_pre_hook",
-    "register_module",
-    "register_parameter",
-    "register_state_dict_post_hook",
-    "register_state_dict_pre_hook",
-    "requires_grad_",
-    "set_extra_state",
-    "set_submodule",
-    "share_memory",
-    "state_dict",
-    "to",
-    "to_empty",
-    "train",
-    "type",
-    "xpu",
-    "zero_grad"
+    "matrix"
    ],
    "class": "DensityFilter"
   },
@@ -190,59 +86,7 @@
   },
   "Embed": {
    "attrs": [
-    "T_destination",
-    "add_module",
-    "apply",
-    "bfloat16",
-    "buffers",
-    "call_super_init",
-    "children",
-    "compile",
-    "cpu",
-    "cuda",
-    "double",
-    "dump_patches",
-    "eval",
-    "extra_repr",
-    "float",
-    "forward",
-    "get_buffer",
-    "get_extra_state",
-    "get_parameter",
-    "get_submodule",
-    "half",
-    "ipu",
-    "load_state_dict",
-    "modules",
-    "mtia",
-    "named_buffers",
-    "named_children",
-    "named_modules",
-    "named_parameters",
-    "parameters",
-    "register_backward_hook",
-    "register_buffer",
-    "register_forward_hook",
-    "register_forward_pre_hook",
-    "register_full_backward_hook",
-    "register_full_backward_pre_hook",
-    "register_load_state_dict_post_hook",
-    "register_load_state_dict_pre_hook",
-    "register_module",
-    "register_parameter",
-    "register_state_dict_post_hook",
-    "register_state_dict_pre_hook",
-    "requires_grad_",
-    "set_extra_state",
-    "set_submodule",
-    "share_memory",
-    "state_dict",
-    "to",
-    "to_empty",
-    "train",
-    "type",
-    "xpu",
-    "zero_grad"
+    "forward"
    ],
    "class": "Embed"
   },
@@ -264,59 +108,7 @@
   },
   "HeavisideProjection": {
    "attrs": [
-    "T_destination",
-    "add_module",
-    "apply",
-    "bfloat16",
-    "buffers",
-    "call_super_init",
-    "children",
-    "compile",
-    "cpu",
-    "cuda",
-    "double",
-    "dump_patches",
-    "eval",
-    "extra_repr",
-    "float",
-    "forward",
-    "get_buffer",
-    "get_extra_state",
-    "get_parameter",
-    "get_submodule",
-    "half",
-    "ipu",
-    "load_state_dict",
-    "modules",
-    "mtia",
-    "named_buffers",
-    "named_children",
-    "named_modules",
-    "named_parameters",
-    "parameters",
-    "register_backward_hook",
-    "register_buffer",
-    "register_forward_hook",
-    "register_forward_pre_hook",
-    "register_full_backward_hook",
-    "register_full_backward_pre_hook",
-    "register_load_state_dict_post_hook",
-    "register_load_state_dict_pre_hook",
-    "register_module",
-    "register_parameter",
-    "register_state_dict_post_hook",
-    "register_state_dict_pre_hook",
-    "requires_grad_",
-    "set_extra_state",
-    "set_submodule",
-    "share_memory",
-    "state_dict",
-    "to",
-    "to_empty",
-    "train",
-    "type",
-    "xpu",
-    "zero_grad"
+    "forward"
    ],
    "class": "HeavisideProjection"
   },
@@ -367,117 +159,13 @@
   },
   "Passive": {
    "attrs": [
-    "T_destination",
-    "add_module",
-    "apply",
-    "bfloat16",
-    "buffers",
-    "call_super_init",
-    "children",
-    "compile",
-    "cpu",
-    "cuda",
-    "double",
-    "dump_patches",
-    "eval",
-    "extra_repr",
-    "float",
-    "forward",
-    "get_buffer",
-    "get_extra_state",
-    "get_parameter",
-    "get_submodule",
-    "half",
-    "ipu",
-    "load_state_dict",
-    "modules",
-    "mtia",
-    "named_buffers",
-    "named_children",
-    "named_modules",
-    "named_parameters",
-    "parameters",
-    "register_backward_hook",
-    "register_buffer",
-    "register_forward_hook",
-    "register_forward_pre_hook",
-    "register_full_backward_hook",
-    "register_full_backward_pre_hook",
-    "register_load_state_dict_post_hook",
-    "register_load_state_dict_pre_hook",
-    "register_module",
-    "register_parameter",
-    "register_state_dict_post_hook",
-    "register_state_dict_pre_hook",
-    "requires_grad_",
-    "set_extra_state",
-    "set_submodule",
-    "share_memory",
-    "state_dict",
-    "to",
-    "to_empty",
-    "train",
-    "type",
-    "xpu",
-    "zero_grad"
+    "forward"
    ],
    "class": "Passive"
   },
   "RAMP": {
    "attrs": [
-    "T_destination",
-    "add_module",
-    "apply",
-    "bfloat16",
-    "buffers",
-    "call_super_init",
-    "children",
-    "compile",
-    "cpu",
-    "cuda",
-    "double",
-    "dump_patches",
-    "eval",
-    "extra_repr",
-    "float",
-    "forward",
-    "get_buffer",
-    "get_extra_state",
-    "get_parameter",
-    "get_submodule",
-    "half",
-    "ipu",
-    "load_state_dict",
-    "modules",
-    "mtia",
-    "named_buffers",
-    "named_children",
-    "named_modules",
-    "named_parameters",
-    "parameters",
-    "register_backward_hook",
-    "register_buffer",
-    "register_forward_hook",
-    "register_forward_pre_hook",
-    "register_full_backward_hook",
-    "register_full_backward_pre_hook",
-    "register_load_state_dict_post_hook",
-    "register_load_state_dict_pre_hook",
-    "register_module",
-    "register_parameter",
-    "register_state_dict_post_hook",
-    "register_state_dict_pre_hook",
-    "requires_grad_",
-    "set_extra_state",
-    "set_submodule",
-    "share_memory",
-    "state_dict",
-    "to",
-    "to_empty",
-    "train",
-    "type",
-    "xpu",
-    "zero_grad"
+    "forward"
    ],
    "class": "RAMP"
   },
@@ -512,59 +200,7 @@
   },
   "SIMP": {
    "attrs": [
-    "T_destination",
-    "add_module",
-    "apply",
-    "bfloat16",
-    "buffers",
-    "call_super_init",
-    "children",
-    "compile",
-    "cpu",
-    "cuda",
-    "double",
-    "dump_patches",
-    "eval",
-    "extra_repr",
-    "float",
-    "forward",
-    "get_buffer",
-    "get_extra_state",
-    "get_parameter",
-    "get_submodule",
-    "half",
-    "ipu",
-    "load_state_dict",
-    "modules",
-    "mtia",
-    "named_buffers",
-    "named_children",
-    "named_modules",
-    "named_parameters",
-    "parameters",
-    "register_backward_hook",
-    "register_buffer",
-    "register_forward_hook",
-    "register_forward_pre_hook",
-    "register_full_backward_hook",
-    "register_full_backward_pre_hook",
-    "register_load_state_dict_post_hook",
-    "register_load_state_dict_pre_hook",
-    "register_module",
-    "register_parameter",
-    "register_state_dict_post_hook",
-    "register_state_dict_pre_hook",
-    "requires_grad_",
-    "set_extra_state",
-    "set_submodule",
-    "share_memory",
-    "state_dict",
-    "to",
-    "to_empty",
-    "train",
-    "type",
-    "xpu",
-    "zero_grad"
+    "forward"
    ],
    "class": "SIMP"
   },
@@ -720,11 +356,7 @@
    "class": "ElasticSupport"
   },
   "EmptySelectionError": {
-   "attrs": [
-    "add_note",
-    "args",
-    "with_traceback"
-   ],
+   "attrs": [],
    "class": "EmptySelectionError"
   },
   "Fixed": {
@@ -1072,11 +704,7 @@
    "class": "Elasticity"
   },
   "EmptySelectionError": {
-   "attrs": [
-    "add_note",
-    "args",
-    "with_traceback"
-   ],
+   "attrs": [],
    "class": "EmptySelectionError"
   },
   "Issue": {
@@ -1314,11 +942,7 @@
    "class": "Elasticity"
   },
   "EmptySelectionError": {
-   "attrs": [
-    "add_note",
-    "args",
-    "with_traceback"
-   ],
+   "attrs": [],
    "class": "EmptySelectionError"
   },
   "EvalContext": {
@@ -1504,11 +1128,7 @@
    "class": "Domain"
   },
   "EmptySelectionError": {
-   "attrs": [
-    "add_note",
-    "args",
-    "with_traceback"
-   ],
+   "attrs": [],
    "class": "EmptySelectionError"
   },
   "PartInfo": {
@@ -1598,11 +1218,7 @@
    "class": "Domain"
   },
   "EmptySelectionError": {
-   "attrs": [
-    "add_note",
-    "args",
-    "with_traceback"
-   ],
+   "attrs": [],
    "class": "EmptySelectionError"
   },
   "HalfSpaceNodes": {
@@ -1848,11 +1464,7 @@
    "class": "BuildContext"
   },
   "ConfigError": {
-   "attrs": [
-    "add_note",
-    "args",
-    "with_traceback"
-   ],
+   "attrs": [],
    "class": "ConfigError"
   },
   "REGISTRY": "<Registry>",
@@ -2036,6 +1648,48 @@
   "register": "<method>",
   "register_design": "register_design()"
  },
+ "toporlogy.configuration.components.flow": {
+  "BuildContext": {
+   "attrs": [
+    "bc",
+    "chain",
+    "domain",
+    "fixed",
+    "interfaces",
+    "interp",
+    "n_cases",
+    "objective",
+    "part",
+    "path",
+    "physics",
+    "robust",
+    "solver"
+   ],
+   "class": "BuildContext"
+  },
+  "ConfigError": {
+   "attrs": [],
+   "class": "ConfigError"
+  },
+  "Param": {
+   "attrs": [
+    "coerce",
+    "default",
+    "nested",
+    "nullable",
+    "required",
+    "type",
+    "unit"
+   ],
+   "class": "Param"
+  },
+  "REGISTRY": "<Registry>",
+  "annotations": "<_Feature>",
+  "checked_selector": "checked_selector(ctx,v,key)",
+  "join": "join(path,key)",
+  "register": "<method>",
+  "register_flow": "register_flow()"
+ },
  "toporlogy.configuration.components.geometry": {
   "BuildContext": {
    "attrs": [
@@ -2059,6 +1713,37 @@
   "find_bore": "find_bore(ctx,index,near,min_diameter,max_roundness,min_length)",
   "register": "<method>",
   "register_geometry": "register_geometry()"
+ },
+ "toporlogy.configuration.components.mechanical": {
+  "BuildContext": {
+   "attrs": [
+    "bc",
+    "chain",
+    "domain",
+    "fixed",
+    "interfaces",
+    "interp",
+    "n_cases",
+    "objective",
+    "part",
+    "path",
+    "physics",
+    "robust",
+    "solver"
+   ],
+   "class": "BuildContext"
+  },
+  "ConfigError": {
+   "attrs": [],
+   "class": "ConfigError"
+  },
+  "PROTECT": "<tuple>",
+  "STANDARD_GRAVITY": "<float>",
+  "annotations": "<_Feature>",
+  "checked_selector": "checked_selector(ctx,v,key)",
+  "register": "<method>",
+  "register_mechanical": "register_mechanical()",
+  "support_reaction": "support_reaction(study,E,nodes,centre)"
  },
  "toporlogy.configuration.components.physics": {
   "BuildContext": {
@@ -2133,6 +1818,52 @@
   "register": "<method>",
   "register_schedules": "register_schedules()"
  },
+ "toporlogy.configuration.components.thermal": {
+  "BuildContext": {
+   "attrs": [
+    "bc",
+    "chain",
+    "domain",
+    "fixed",
+    "interfaces",
+    "interp",
+    "n_cases",
+    "objective",
+    "part",
+    "path",
+    "physics",
+    "robust",
+    "solver"
+   ],
+   "class": "BuildContext"
+  },
+  "ConfigError": {
+   "attrs": [],
+   "class": "ConfigError"
+  },
+  "Param": {
+   "attrs": [
+    "coerce",
+    "default",
+    "nested",
+    "nullable",
+    "required",
+    "type",
+    "unit"
+   ],
+   "class": "Param"
+  },
+  "REGISTRY": "<Registry>",
+  "annotations": "<_Feature>",
+  "checked_selector": "checked_selector(ctx,v,key)",
+  "cooled_surfaces": "cooled_surfaces(ctx,surfaces,interface,sides)",
+  "film_from": "film_from(ctx,spec,extra,path)",
+  "heat_sinks": "heat_sinks(ctx,who)",
+  "join": "join(path,key)",
+  "register": "<method>",
+  "register_thermal": "register_thermal()",
+  "stefan_boltzmann_of": "stefan_boltzmann_of(ctx,given)"
+ },
  "toporlogy.configuration.helpers": {
   "Applied": {
    "attrs": [
@@ -2161,11 +1892,7 @@
    "class": "BuildContext"
   },
   "ConfigError": {
-   "attrs": [
-    "add_note",
-    "args",
-    "with_traceback"
-   ],
+   "attrs": [],
    "class": "ConfigError"
   },
   "Load": {
@@ -2235,11 +1962,7 @@
    "class": "BuildContext"
   },
   "ConfigError": {
-   "attrs": [
-    "add_note",
-    "args",
-    "with_traceback"
-   ],
+   "attrs": [],
    "class": "ConfigError"
   },
   "REGISTRY": "<Registry>",
@@ -2272,11 +1995,7 @@
    "class": "BuildContext"
   },
   "ConfigError": {
-   "attrs": [
-    "add_note",
-    "args",
-    "with_traceback"
-   ],
+   "attrs": [],
    "class": "ConfigError"
   },
   "Entry": {
@@ -2344,11 +2063,7 @@
    "class": "BuildContext"
   },
   "ConfigError": {
-   "attrs": [
-    "add_note",
-    "args",
-    "with_traceback"
-   ],
+   "attrs": [],
    "class": "ConfigError"
   },
   "NO_LOAD_PHYSICS": "<tuple>",
@@ -2366,6 +2081,8 @@
   },
   "REGISTRY": "<Registry>",
   "SCHEMA_KEYS": "<tuple>",
+  "THERMAL_LOAD_PHYSICS": "<tuple>",
+  "UNHELD_PHYSICS": "<tuple>",
   "annotations": "<_Feature>",
   "apply_overrides": "apply_overrides(raw,overrides)",
   "combination_label": "combination_label(combo)",
@@ -2394,16 +2111,14 @@
   },
   "SCHEMA_KEYS": "<tuple>",
   "STATUS_OK": "<str>",
+  "THERMAL_LOAD_PHYSICS": "<tuple>",
+  "UNHELD_PHYSICS": "<tuple>",
   "annotations": "<_Feature>"
  },
  "toporlogy.configuration.units": {
   "SCHEMA_VERSIONS": "<tuple>",
   "UnitError": {
-   "attrs": [
-    "add_note",
-    "args",
-    "with_traceback"
-   ],
+   "attrs": [],
    "class": "UnitError"
   },
   "UnitSystem": {
@@ -2422,8 +2137,10 @@
   "check_schema_version": "check_schema_version(v)",
   "convert": "convert(text,kind,system)",
   "dimension_name": "dimension_name(d)",
+  "is_material_value": "is_material_value(text)",
   "is_quantity": "is_quantity(text)",
   "kind_dimension": "kind_dimension(kind)",
+  "material_value": "material_value(text,kind,system)",
   "parse_quantity": "parse_quantity(text)",
   "use": "use(system)"
  },
@@ -2454,13 +2171,88 @@
   "label_bodies": "label_bodies(solid,connectivity)",
   "neighbourhood": "neighbourhood(dim,connectivity)"
  },
+ "toporlogy.core.bolted_joint": {
+  "Bolt": {
+   "attrs": [
+    "alpha",
+    "shear_ultimate",
+    "tension_ultimate",
+    "tension_yield"
+   ],
+   "class": "Bolt"
+  },
+  "BoltedJoint": {
+   "attrs": [
+    "angle",
+    "bolt_stiffness",
+    "clamped_stiffness",
+    "grip",
+    "load_factor",
+    "outer",
+    "shank",
+    "thermal_preload"
+   ],
+   "class": "BoltedJoint"
+  },
+  "COARSE_PITCH": "<dict>",
+  "Factors": {
+   "attrs": [
+    "fitting",
+    "slip"
+   ],
+   "class": "Factors"
+  },
+  "Layer": {
+   "attrs": [
+    "alpha"
+   ],
+   "class": "Layer"
+  },
+  "Preload": {
+   "attrs": [
+    "from_nominal"
+   ],
+   "class": "Preload"
+  },
+  "Thread": {
+   "attrs": [
+    "body_area",
+    "metric",
+    "minor_area",
+    "stress_area"
+   ],
+   "class": "Thread"
+  },
+  "bolt_margins": "bolt_margins(joint,preload,tension,shear,factors,load_plane,friction,threads_in_shear,bending_stress)",
+  "frustum_stiffness": "frustum_stiffness(E,hole,start,length,angle)",
+  "pattern_loads": "pattern_loads(positions,axis,force,moment,point)",
+  "torque_preload": "torque_preload(torque,diameter,nut_factor)"
+ },
+ "toporlogy.core.cohesive": {
+  "CohesiveLaw": {
+   "attrs": [
+    "cumulative_dissipation",
+    "initial_state",
+    "name",
+    "onset_separation",
+    "state_fields",
+    "toughness",
+    "update"
+   ],
+   "class": "CohesiveLaw"
+  },
+  "CohesiveUpdate": {
+   "attrs": [
+    "dissipation",
+    "energy"
+   ],
+   "class": "CohesiveUpdate"
+  }
+ },
  "toporlogy.core.constitutive": {
   "ConstitutiveFailure": {
    "attrs": [
-    "add_note",
-    "args",
-    "code",
-    "with_traceback"
+    "code"
    ],
    "class": "ConstitutiveFailure"
   },
@@ -2480,10 +2272,7 @@
   },
   "InadmissibleState": {
    "attrs": [
-    "add_note",
-    "args",
-    "code",
-    "with_traceback"
+    "code"
    ],
    "class": "InadmissibleState"
   },
@@ -2561,10 +2350,7 @@
   },
   "ReturnMappingFailure": {
    "attrs": [
-    "add_note",
-    "args",
-    "code",
-    "with_traceback"
+    "code"
    ],
    "class": "ReturnMappingFailure"
   },
@@ -2621,10 +2407,7 @@
   },
   "CreepStepLimit": {
    "attrs": [
-    "add_note",
-    "args",
-    "code",
-    "with_traceback"
+    "code"
    ],
    "class": "CreepStepLimit"
   },
@@ -2681,6 +2464,20 @@
    ],
    "class": "CreepPlasticJ2"
   }
+ },
+ "toporlogy.core.crystal": {
+  "SLIP_FAMILIES": "<dict>",
+  "TEXTURE_COMPONENTS": "<dict>",
+  "hill48_coefficients": "hill48_coefficients(r0,r45,r90)",
+  "max_schmid_factor": "max_schmid_factor(family,orientations,axis)",
+  "polycrystal_yield": "polycrystal_yield(family,orientations,angle)",
+  "r_value": "r_value(family,orientations,angle)",
+  "random_orientations": "random_orientations(n,seed)",
+  "schmid_tensors": "schmid_tensors(family)",
+  "slip_systems": "slip_systems(family)",
+  "taylor_factor": "taylor_factor(family,orientations,strain)",
+  "texture": "texture(component,n,spread,seed)",
+  "yield_vertices": "<_lru_cache_wrapper>"
  },
  "toporlogy.core.cure": {
   "Arrhenius": {
@@ -2776,6 +2573,59 @@
   "isothermal_nth_order": "isothermal_nth_order(alpha0,k,n,t)",
   "nakamura_K_from_avrami": "nakamura_K_from_avrami(k,n)"
  },
+ "toporlogy.core.cyclic_plasticity": {
+  "Chaboche": {
+   "attrs": [
+    "R",
+    "conservative",
+    "dR",
+    "evaluate",
+    "hardening_energy",
+    "initial_state",
+    "kinematics",
+    "m",
+    "name",
+    "physical",
+    "update"
+   ],
+   "class": "Chaboche"
+  },
+  "Hill48": {
+   "attrs": [
+    "conservative",
+    "dkappa",
+    "evaluate",
+    "hardening_energy",
+    "initial_state",
+    "kappa",
+    "kinematics",
+    "name",
+    "physical",
+    "state_fields",
+    "update",
+    "yield_value"
+   ],
+   "class": "Hill48"
+  },
+  "hill_matrix": "hill_matrix(F,G,H,L,M,N)"
+ },
+ "toporlogy.core.damage": {
+  "IsotropicDamage": {
+   "attrs": [
+    "conservative",
+    "damage_of",
+    "evaluate",
+    "initial_state",
+    "kinematics",
+    "name",
+    "physical",
+    "state_fields",
+    "update"
+   ],
+   "class": "IsotropicDamage"
+  },
+  "crack_band_width": "crack_band_width(points,normal)"
+ },
  "toporlogy.core.domain": {
   "Domain": {
    "attrs": [
@@ -2805,6 +2655,108 @@
   "is_grid": "is_grid(domain)",
   "require_grid": "require_grid(domain,component,alternative)"
  },
+ "toporlogy.core.fatigue": {
+  "CrackGrowthEvent": {
+   "attrs": [],
+   "class": "CrackGrowthEvent"
+  },
+  "LifeEstimate": {
+   "attrs": [],
+   "class": "LifeEstimate"
+  },
+  "RainflowCount": {
+   "attrs": [
+    "cycles",
+    "end_time",
+    "start_time"
+   ],
+   "class": "RainflowCount"
+  },
+  "basquin_amplitude": "basquin_amplitude(cycles,sigma_f,b)",
+  "basquin_life": "basquin_life(sigma_a,sigma_f,b,calibrated_reversals,endurance_amplitude)",
+  "energy_release_rate": "energy_release_rate(K,E,nu,plane)",
+  "goodman_amplitude": "goodman_amplitude(sigma_a,sigma_m,ultimate_strength,compressive_mean)",
+  "miner_damage": "miner_damage(counts,lives)",
+  "paris_crack_length": "paris_crack_length(cycles,a0,C,m,Y,delta_sigma)",
+  "paris_cycles": "paris_cycles(a0,a1,C,m,Y,delta_sigma)",
+  "paris_life": "paris_life(a0,C,m,Y,delta_sigma,sigma_max,fracture_toughness,a_limit)",
+  "rainflow": "rainflow(series,times)",
+  "strain_life": "strain_life(eps_a,E,sigma_f,b,eps_f,c,sigma_max,method,calibrated_reversals,bracket)",
+  "strain_life_amplitude": "strain_life_amplitude(reversals,E,sigma_f,b,eps_f,c)",
+  "stress_intensity": "stress_intensity(Y,sigma,a)",
+  "stress_life": "stress_life(sigma_a,sigma_m,sigma_f,b,mean_stress,ultimate_strength,compressive_mean,calibrated_reversals,endurance_amplitude)",
+  "swt_amplitude": "swt_amplitude(sigma_a,sigma_m)",
+  "swt_parameter": "swt_parameter(reversals,E,sigma_f,b,eps_f,c)",
+  "turning_points": "turning_points(series)"
+ },
+ "toporlogy.core.finite_plasticity": {
+  "FiniteGTNHencky": {
+   "attrs": [
+    "conservative",
+    "evaluate",
+    "extra_state",
+    "initial_state",
+    "kinematics",
+    "name",
+    "physical",
+    "state_fields",
+    "update"
+   ],
+   "class": "FiniteGTNHencky"
+  },
+  "FiniteHistoryUpdate": {
+   "attrs": [
+    "dissipation",
+    "energy"
+   ],
+   "class": "FiniteHistoryUpdate"
+  },
+  "FiniteJ2Hencky": {
+   "attrs": [
+    "conservative",
+    "evaluate",
+    "extra_state",
+    "initial_state",
+    "kinematics",
+    "name",
+    "physical",
+    "state_fields",
+    "update"
+   ],
+   "class": "FiniteJ2Hencky"
+  },
+  "FinitePerzynaHencky": {
+   "attrs": [
+    "conservative",
+    "evaluate",
+    "extra_state",
+    "initial_state",
+    "kinematics",
+    "name",
+    "physical",
+    "state_fields",
+    "update"
+   ],
+   "class": "FinitePerzynaHencky"
+  },
+  "finite_history_evaluate": "finite_history_evaluate(model,kin,committed,request)",
+  "log_frechet_tensor": "log_frechet_tensor(A)"
+ },
+ "toporlogy.core.finite_viscoelastic": {
+  "FiniteMaxwellHencky": {
+   "attrs": [
+    "conservative",
+    "evaluate",
+    "initial_state",
+    "kinematics",
+    "name",
+    "physical",
+    "state_fields",
+    "update"
+   ],
+   "class": "FiniteMaxwellHencky"
+  }
+ },
  "toporlogy.core.fractional": {
   "FractionalPronyFit": {
    "attrs": [
@@ -2824,6 +2776,129 @@
   "is_passive": "is_passive(modulus,rtol)",
   "mittag_leffler": "mittag_leffler(z,alpha,beta)",
   "prony_error_budget": "prony_error_budget(G_inf,G1,tau,alpha,n_branches,window,tau_span,n_fit,n_eval,n_omega)"
+ },
+ "toporlogy.core.heat_transfer": {
+  "CORRELATIONS": "<dict>",
+  "Enclosure": {
+   "attrs": [
+    "exchange_areas",
+    "solve",
+    "stefan_boltzmann"
+   ],
+   "class": "Enclosure"
+  },
+  "annular_fin_efficiency": "annular_fin_efficiency(h,k,thickness,inner,outer)",
+  "contact_conductance": "contact_conductance(pressure,hardness,k1,k2,roughness,slope,gap_conductance)",
+  "fin_array_resistance": "fin_array_resistance(h,efficiency,fin_area,bare_area)",
+  "fin_efficiency": "fin_efficiency(h,k,thickness,length)",
+  "nusselt": "nusselt(name,group,prandtl)",
+  "optimal_plate_spacing": "optimal_plate_spacing(P)",
+  "parallel_plate_nusselt": "parallel_plate_nusselt(elenbaas)",
+  "stefan_front": "stefan_front(time,wall,melt,initial,latent,density,growing,parent)",
+  "view_factor_coaxial_disks": "view_factor_coaxial_disks(r1,r2,gap)",
+  "view_factor_parallel_rectangles": "view_factor_parallel_rectangles(a,b,gap)",
+  "view_factor_perpendicular_rectangles": "view_factor_perpendicular_rectangles(edge,width,height)",
+  "view_factor_polygons": "view_factor_polygons(first,second,order)"
+ },
+ "toporlogy.core.hyperelastic": {
+  "ARRUDA_BOYCE_COEFFICIENTS": "<tuple>",
+  "ArrudaBoyce": {
+   "attrs": [
+    "conservative",
+    "evaluate",
+    "initial_state",
+    "kinematics",
+    "name",
+    "physical",
+    "response",
+    "state_fields"
+   ],
+   "class": "ArrudaBoyce"
+  },
+  "FiberTension": {
+   "attrs": [
+    "conservative",
+    "evaluate",
+    "initial_state",
+    "kinematics",
+    "name",
+    "physical",
+    "response",
+    "state_fields"
+   ],
+   "class": "FiberTension"
+  },
+  "Gent": {
+   "attrs": [
+    "conservative",
+    "evaluate",
+    "initial_state",
+    "kinematics",
+    "name",
+    "physical",
+    "response",
+    "state_fields"
+   ],
+   "class": "Gent"
+  },
+  "MooneyRivlin": {
+   "attrs": [
+    "conservative",
+    "evaluate",
+    "initial_state",
+    "kinematics",
+    "name",
+    "physical",
+    "response",
+    "state_fields"
+   ],
+   "class": "MooneyRivlin"
+  },
+  "Ogden": {
+   "attrs": [
+    "conservative",
+    "evaluate",
+    "initial_state",
+    "kinematics",
+    "name",
+    "physical",
+    "response",
+    "state_fields"
+   ],
+   "class": "Ogden"
+  },
+  "arruda_boyce_mu0": "arruda_boyce_mu0(mu,N)"
+ },
+ "toporlogy.core.johnson_cook": {
+  "JCState": {
+   "attrs": [],
+   "class": "JCState"
+  },
+  "JOHNSON_COOK_CARDS": "<dict>",
+  "JohnsonCook": {
+   "attrs": [
+    "G",
+    "failure",
+    "flow_stress",
+    "heat_capacity",
+    "homologous",
+    "nu",
+    "rate0",
+    "start",
+    "taylor_quinney",
+    "update"
+   ],
+   "class": "JohnsonCook"
+  },
+  "JohnsonCookFailure": {
+   "attrs": [
+    "D4",
+    "D5",
+    "strain"
+   ],
+   "class": "JohnsonCookFailure"
+  },
+  "uniaxial_curve": "uniaxial_curve(material,strain,rate,steps,T)"
  },
  "toporlogy.core.laminate": {
   "Laminate": {
@@ -2875,6 +2950,37 @@
   "transformed_reduced_stiffness": "transformed_reduced_stiffness(Q,angles_deg)",
   "transformed_thermal_expansion": "transformed_thermal_expansion(alpha,angles_deg)"
  },
+ "toporlogy.core.larc04": {
+  "LaRC04LinearShear": {
+   "attrs": [
+    "evaluate",
+    "name",
+    "plane_index",
+    "plane_search"
+   ],
+   "class": "LaRC04LinearShear"
+  },
+  "LaRC04Result": {
+   "attrs": [],
+   "class": "LaRC04Result"
+  }
+ },
+ "toporlogy.core.lattice": {
+  "LATTICES": "<tuple>",
+  "LATTICE_TABLE": "<dict>",
+  "LatticeLaw": {
+   "attrs": [
+    "fit"
+   ],
+   "class": "LatticeLaw"
+  },
+  "SURFACE_AREA": "<dict>",
+  "cubic_moduli": "cubic_moduli(C11,C12,C44)",
+  "lattice_cell": "lattice_cell(name,density,n,subsamples)",
+  "lattice_field": "lattice_field(name,x,y,z)",
+  "lattice_level": "lattice_level(name,density,samples)",
+  "wall_thickness": "wall_thickness(name,density)"
+ },
  "toporlogy.core.linear_elastic": {
   "ElasticTensor": {
    "attrs": [
@@ -2907,11 +3013,7 @@
    "class": "IsotropicModuli"
   },
   "NotPositiveDefiniteError": {
-   "attrs": [
-    "add_note",
-    "args",
-    "with_traceback"
-   ],
+   "attrs": [],
    "class": "NotPositiveDefiniteError"
   },
   "SINGULAR_RCOND": "<float64>",
@@ -2992,6 +3094,67 @@
   "unit_elasticity": "unit_elasticity(material,dim,plane,R)",
   "unit_elasticity_field": "unit_elasticity_field(material,dim,plane,R)"
  },
+ "toporlogy.core.material_data": {
+  "CopperConductivity": {
+   "attrs": [
+    "P",
+    "WC",
+    "derivative",
+    "integral",
+    "nonsmooth",
+    "smoothness",
+    "value"
+   ],
+   "class": "CopperConductivity"
+  },
+  "DATA_SOURCES": "<mappingproxy>",
+  "DataSource": {
+   "attrs": [],
+   "class": "DataSource"
+  },
+  "ENGINEERING_MATERIALS": "<mappingproxy>",
+  "EngineeringMaterial": {
+   "attrs": [
+    "at",
+    "missing",
+    "note",
+    "properties",
+    "source_of"
+   ],
+   "class": "EngineeringMaterial"
+  },
+  "KSI": "<float>",
+  "LB_PER_IN3": "<float>",
+  "LogPolynomial": {
+   "attrs": [
+    "derivative",
+    "integral",
+    "nonsmooth",
+    "smoothness",
+    "value"
+   ],
+   "class": "LogPolynomial"
+  },
+  "PROPERTY_UNITS": "<mappingproxy>",
+  "PiecewisePolynomial": {
+   "attrs": [
+    "derivative",
+    "integral",
+    "nonsmooth",
+    "smoothness",
+    "value"
+   ],
+   "class": "PiecewisePolynomial"
+  },
+  "PropertyValue": {
+   "attrs": [
+    "given"
+   ],
+   "class": "PropertyValue"
+  },
+  "VALUE_BASES": "<tuple>",
+  "engineering_material": "engineering_material(name)"
+ },
  "toporlogy.core.material_field": {
   "FIELD_REQUESTS": "<tuple>",
   "MaterialField": {
@@ -3026,6 +3189,26 @@
   "stiffness_along": "stiffness_along(constants,A)",
   "stiffness_coefficients": "stiffness_coefficients(C)",
   "symmetric_basis": "symmetric_basis(k)"
+ },
+ "toporlogy.core.material_selection": {
+  "MaterialRanking": {
+   "attrs": [],
+   "class": "MaterialRanking"
+  },
+  "RankedMaterial": {
+   "attrs": [],
+   "class": "RankedMaterial"
+  },
+  "SELECTION_INDICES": "<mappingproxy>",
+  "SelectionIndex": {
+   "attrs": [
+    "formula",
+    "value"
+   ],
+   "class": "SelectionIndex"
+  },
+  "rank_materials": "rank_materials(index,T,limits,materials)",
+  "selection_index": "selection_index(spec)"
  },
  "toporlogy.core.micromechanics": {
   "EffectiveIsotropic": {
@@ -3067,6 +3250,41 @@
   "reuss": "reuss(f,phases)",
   "voigt": "voigt(f,phases)",
   "volume_to_mass_fractions": "volume_to_mass_fractions(v,rho)"
+ },
+ "toporlogy.core.phase_field": {
+  "CrackDensity": {
+   "attrs": [
+    "w"
+   ],
+   "class": "CrackDensity"
+  },
+  "SplitEnergy": {
+   "attrs": [],
+   "class": "SplitEnergy"
+  },
+  "crack_density": "crack_density(model)",
+  "degradation": "degradation(d,k)",
+  "split_energy": "split_energy(eps,lam,mu,split,tangent)"
+ },
+ "toporlogy.core.porous_plasticity": {
+  "GTN": {
+   "attrs": [
+    "conservative",
+    "effective_porosity",
+    "evaluate",
+    "flow_stress",
+    "initial_state",
+    "kinematics",
+    "name",
+    "nucleated",
+    "physical",
+    "state_fields",
+    "update",
+    "yield_value"
+   ],
+   "class": "GTN"
+  },
+  "porosity_limit": "porosity_limit(q1,q3)"
  },
  "toporlogy.core.properties": {
   "Constant": {
@@ -3176,6 +3394,28 @@
    "class": "ThermoElasticPoint"
   }
  },
+ "toporlogy.core.random_vibration": {
+  "PSD": {
+   "attrs": [
+    "exponents",
+    "from_table",
+    "mean_square",
+    "rms"
+   ],
+   "class": "PSD"
+  },
+  "dirlik_damage_rate": "dirlik_damage_rate(m,C,k)",
+  "dirlik_range_density": "dirlik_range_density(ranges,m)",
+  "gaussian_history": "gaussian_history(psd,duration,dt,seed,f_max)",
+  "miles_rms": "miles_rms(f_n,Q,level)",
+  "narrow_band_damage_rate": "narrow_band_damage_rate(m,C,k)",
+  "resonance_grid": "resonance_grid(f0,f1,peaks,n)",
+  "rms_von_mises": "rms_von_mises(modal_stress,covariance)",
+  "sdof_rms": "sdof_rms(psd,f_n,zeta,n)",
+  "sdof_transmissibility": "sdof_transmissibility(f,f_n,zeta)",
+  "spectral_moments": "spectral_moments(f,S,orders)",
+  "von_mises_form": "von_mises_form(n)"
+ },
  "toporlogy.core.spectral": {
   "SPECTRAL_FUNCTIONS": "<tuple>",
   "spectral_frechet": "spectral_frechet(A,H,f,p)",
@@ -3186,28 +3426,16 @@
  },
  "toporlogy.core.tensor": {
   "DeformationError": {
-   "attrs": [
-    "add_note",
-    "args",
-    "with_traceback"
-   ],
+   "attrs": [],
    "class": "DeformationError"
   },
   "InvertedDeformationError": {
-   "attrs": [
-    "add_note",
-    "args",
-    "with_traceback"
-   ],
+   "attrs": [],
    "class": "InvertedDeformationError"
   },
   "SYMMETRY_RTOL": "<float>",
   "SingularDeformationError": {
-   "attrs": [
-    "add_note",
-    "args",
-    "with_traceback"
-   ],
+   "attrs": [],
    "class": "SingularDeformationError"
   },
   "VOIGT_2D": "<tuple>",
@@ -3507,472 +3735,59 @@
  "toporlogy.design.chain": {
   "Chain": {
    "attrs": [
-    "T_destination",
-    "add_module",
-    "apply",
-    "bfloat16",
-    "buffers",
-    "call_super_init",
-    "children",
-    "compile",
-    "cpu",
-    "cuda",
-    "double",
-    "dump_patches",
-    "eval",
-    "extra_repr",
     "find",
-    "float",
-    "forward",
-    "get_buffer",
-    "get_extra_state",
-    "get_parameter",
-    "get_submodule",
-    "half",
-    "ipu",
-    "load_state_dict",
-    "modules",
-    "mtia",
-    "named_buffers",
-    "named_children",
-    "named_modules",
-    "named_parameters",
-    "parameters",
-    "register_backward_hook",
-    "register_buffer",
-    "register_forward_hook",
-    "register_forward_pre_hook",
-    "register_full_backward_hook",
-    "register_full_backward_pre_hook",
-    "register_load_state_dict_post_hook",
-    "register_load_state_dict_pre_hook",
-    "register_module",
-    "register_parameter",
-    "register_state_dict_post_hook",
-    "register_state_dict_pre_hook",
-    "requires_grad_",
-    "set_extra_state",
-    "set_submodule",
-    "share_memory",
-    "state_dict",
-    "to",
-    "to_empty",
-    "train",
-    "type",
-    "xpu",
-    "zero_grad"
+    "forward"
    ],
    "class": "Chain"
   },
   "DensityFilter": {
    "attrs": [
-    "T_destination",
-    "add_module",
-    "apply",
-    "bfloat16",
-    "buffers",
-    "call_super_init",
-    "children",
-    "compile",
-    "cpu",
-    "cuda",
-    "double",
-    "dump_patches",
-    "eval",
-    "extra_repr",
-    "float",
     "forward",
-    "get_buffer",
-    "get_extra_state",
-    "get_parameter",
-    "get_submodule",
-    "half",
-    "ipu",
-    "load_state_dict",
-    "matrix",
-    "modules",
-    "mtia",
-    "named_buffers",
-    "named_children",
-    "named_modules",
-    "named_parameters",
-    "parameters",
-    "register_backward_hook",
-    "register_buffer",
-    "register_forward_hook",
-    "register_forward_pre_hook",
-    "register_full_backward_hook",
-    "register_full_backward_pre_hook",
-    "register_load_state_dict_post_hook",
-    "register_load_state_dict_pre_hook",
-    "register_module",
-    "register_parameter",
-    "register_state_dict_post_hook",
-    "register_state_dict_pre_hook",
-    "requires_grad_",
-    "set_extra_state",
-    "set_submodule",
-    "share_memory",
-    "state_dict",
-    "to",
-    "to_empty",
-    "train",
-    "type",
-    "xpu",
-    "zero_grad"
+    "matrix"
    ],
    "class": "DensityFilter"
   },
   "Embed": {
    "attrs": [
-    "T_destination",
-    "add_module",
-    "apply",
-    "bfloat16",
-    "buffers",
-    "call_super_init",
-    "children",
-    "compile",
-    "cpu",
-    "cuda",
-    "double",
-    "dump_patches",
-    "eval",
-    "extra_repr",
-    "float",
-    "forward",
-    "get_buffer",
-    "get_extra_state",
-    "get_parameter",
-    "get_submodule",
-    "half",
-    "ipu",
-    "load_state_dict",
-    "modules",
-    "mtia",
-    "named_buffers",
-    "named_children",
-    "named_modules",
-    "named_parameters",
-    "parameters",
-    "register_backward_hook",
-    "register_buffer",
-    "register_forward_hook",
-    "register_forward_pre_hook",
-    "register_full_backward_hook",
-    "register_full_backward_pre_hook",
-    "register_load_state_dict_post_hook",
-    "register_load_state_dict_pre_hook",
-    "register_module",
-    "register_parameter",
-    "register_state_dict_post_hook",
-    "register_state_dict_pre_hook",
-    "requires_grad_",
-    "set_extra_state",
-    "set_submodule",
-    "share_memory",
-    "state_dict",
-    "to",
-    "to_empty",
-    "train",
-    "type",
-    "xpu",
-    "zero_grad"
+    "forward"
    ],
    "class": "Embed"
   },
   "HeavisideProjection": {
    "attrs": [
-    "T_destination",
-    "add_module",
-    "apply",
-    "bfloat16",
-    "buffers",
-    "call_super_init",
-    "children",
-    "compile",
-    "cpu",
-    "cuda",
-    "double",
-    "dump_patches",
-    "eval",
-    "extra_repr",
-    "float",
-    "forward",
-    "get_buffer",
-    "get_extra_state",
-    "get_parameter",
-    "get_submodule",
-    "half",
-    "ipu",
-    "load_state_dict",
-    "modules",
-    "mtia",
-    "named_buffers",
-    "named_children",
-    "named_modules",
-    "named_parameters",
-    "parameters",
-    "register_backward_hook",
-    "register_buffer",
-    "register_forward_hook",
-    "register_forward_pre_hook",
-    "register_full_backward_hook",
-    "register_full_backward_pre_hook",
-    "register_load_state_dict_post_hook",
-    "register_load_state_dict_pre_hook",
-    "register_module",
-    "register_parameter",
-    "register_state_dict_post_hook",
-    "register_state_dict_pre_hook",
-    "requires_grad_",
-    "set_extra_state",
-    "set_submodule",
-    "share_memory",
-    "state_dict",
-    "to",
-    "to_empty",
-    "train",
-    "type",
-    "xpu",
-    "zero_grad"
+    "forward"
    ],
    "class": "HeavisideProjection"
   },
   "Passive": {
    "attrs": [
-    "T_destination",
-    "add_module",
-    "apply",
-    "bfloat16",
-    "buffers",
-    "call_super_init",
-    "children",
-    "compile",
-    "cpu",
-    "cuda",
-    "double",
-    "dump_patches",
-    "eval",
-    "extra_repr",
-    "float",
-    "forward",
-    "get_buffer",
-    "get_extra_state",
-    "get_parameter",
-    "get_submodule",
-    "half",
-    "ipu",
-    "load_state_dict",
-    "modules",
-    "mtia",
-    "named_buffers",
-    "named_children",
-    "named_modules",
-    "named_parameters",
-    "parameters",
-    "register_backward_hook",
-    "register_buffer",
-    "register_forward_hook",
-    "register_forward_pre_hook",
-    "register_full_backward_hook",
-    "register_full_backward_pre_hook",
-    "register_load_state_dict_post_hook",
-    "register_load_state_dict_pre_hook",
-    "register_module",
-    "register_parameter",
-    "register_state_dict_post_hook",
-    "register_state_dict_pre_hook",
-    "requires_grad_",
-    "set_extra_state",
-    "set_submodule",
-    "share_memory",
-    "state_dict",
-    "to",
-    "to_empty",
-    "train",
-    "type",
-    "xpu",
-    "zero_grad"
+    "forward"
    ],
    "class": "Passive"
   },
-  "standard_chain": "standard_chain(domain,rmin,projection,beta,eta)"
+  "no_negative_rounding": "no_negative_rounding(x)",
+  "nonnegative": "nonnegative(x)",
+  "standard_chain": "standard_chain(domain,rmin,projection,beta,eta)",
+  "unit_interval": "unit_interval(x)"
  },
  "toporlogy.design.interp": {
   "HashinShtrikman": {
    "attrs": [
-    "T_destination",
-    "add_module",
-    "apply",
-    "bfloat16",
-    "buffers",
-    "call_super_init",
-    "children",
-    "compile",
-    "cpu",
-    "cuda",
-    "double",
-    "dump_patches",
-    "eval",
-    "extra_repr",
-    "float",
     "forward",
-    "get_buffer",
-    "get_extra_state",
-    "get_parameter",
-    "get_submodule",
-    "half",
-    "ipu",
-    "load_state_dict",
-    "modules",
-    "mtia",
-    "named_buffers",
-    "named_children",
-    "named_modules",
-    "named_parameters",
-    "parameters",
     "poisson",
-    "register_backward_hook",
-    "register_buffer",
-    "register_forward_hook",
-    "register_forward_pre_hook",
-    "register_full_backward_hook",
-    "register_full_backward_pre_hook",
-    "register_load_state_dict_post_hook",
-    "register_load_state_dict_pre_hook",
-    "register_module",
-    "register_parameter",
-    "register_state_dict_post_hook",
-    "register_state_dict_pre_hook",
-    "requires_grad_",
-    "set_extra_state",
-    "set_submodule",
-    "share_memory",
-    "state_dict",
-    "to",
-    "to_empty",
-    "train",
-    "type",
-    "xpu",
-    "young",
-    "zero_grad"
+    "young"
    ],
    "class": "HashinShtrikman"
   },
   "RAMP": {
    "attrs": [
-    "T_destination",
-    "add_module",
-    "apply",
-    "bfloat16",
-    "buffers",
-    "call_super_init",
-    "children",
-    "compile",
-    "cpu",
-    "cuda",
-    "double",
-    "dump_patches",
-    "eval",
-    "extra_repr",
-    "float",
-    "forward",
-    "get_buffer",
-    "get_extra_state",
-    "get_parameter",
-    "get_submodule",
-    "half",
-    "ipu",
-    "load_state_dict",
-    "modules",
-    "mtia",
-    "named_buffers",
-    "named_children",
-    "named_modules",
-    "named_parameters",
-    "parameters",
-    "register_backward_hook",
-    "register_buffer",
-    "register_forward_hook",
-    "register_forward_pre_hook",
-    "register_full_backward_hook",
-    "register_full_backward_pre_hook",
-    "register_load_state_dict_post_hook",
-    "register_load_state_dict_pre_hook",
-    "register_module",
-    "register_parameter",
-    "register_state_dict_post_hook",
-    "register_state_dict_pre_hook",
-    "requires_grad_",
-    "set_extra_state",
-    "set_submodule",
-    "share_memory",
-    "state_dict",
-    "to",
-    "to_empty",
-    "train",
-    "type",
-    "xpu",
-    "zero_grad"
+    "forward"
    ],
    "class": "RAMP"
   },
   "SIMP": {
    "attrs": [
-    "T_destination",
-    "add_module",
-    "apply",
-    "bfloat16",
-    "buffers",
-    "call_super_init",
-    "children",
-    "compile",
-    "cpu",
-    "cuda",
-    "double",
-    "dump_patches",
-    "eval",
-    "extra_repr",
-    "float",
-    "forward",
-    "get_buffer",
-    "get_extra_state",
-    "get_parameter",
-    "get_submodule",
-    "half",
-    "ipu",
-    "load_state_dict",
-    "modules",
-    "mtia",
-    "named_buffers",
-    "named_children",
-    "named_modules",
-    "named_parameters",
-    "parameters",
-    "register_backward_hook",
-    "register_buffer",
-    "register_forward_hook",
-    "register_forward_pre_hook",
-    "register_full_backward_hook",
-    "register_full_backward_pre_hook",
-    "register_load_state_dict_post_hook",
-    "register_load_state_dict_pre_hook",
-    "register_module",
-    "register_parameter",
-    "register_state_dict_post_hook",
-    "register_state_dict_pre_hook",
-    "requires_grad_",
-    "set_extra_state",
-    "set_submodule",
-    "share_memory",
-    "state_dict",
-    "to",
-    "to_empty",
-    "train",
-    "type",
-    "xpu",
-    "zero_grad"
+    "forward"
    ],
    "class": "SIMP"
   },
@@ -3985,426 +3800,62 @@
  "toporlogy.design.manufacturing": {
   "AMFilter": {
    "attrs": [
-    "T_destination",
-    "add_module",
-    "apply",
-    "bfloat16",
-    "buffers",
-    "call_super_init",
-    "children",
-    "compile",
-    "cpu",
-    "cuda",
-    "double",
-    "dump_patches",
-    "eval",
-    "extra_repr",
-    "float",
     "forward",
-    "forward_torch",
-    "get_buffer",
-    "get_extra_state",
-    "get_parameter",
-    "get_submodule",
-    "half",
-    "ipu",
-    "load_state_dict",
-    "modules",
-    "mtia",
-    "named_buffers",
-    "named_children",
-    "named_modules",
-    "named_parameters",
-    "parameters",
-    "register_backward_hook",
-    "register_buffer",
-    "register_forward_hook",
-    "register_forward_pre_hook",
-    "register_full_backward_hook",
-    "register_full_backward_pre_hook",
-    "register_load_state_dict_post_hook",
-    "register_load_state_dict_pre_hook",
-    "register_module",
-    "register_parameter",
-    "register_state_dict_post_hook",
-    "register_state_dict_pre_hook",
-    "requires_grad_",
-    "set_extra_state",
-    "set_submodule",
-    "share_memory",
-    "state_dict",
-    "to",
-    "to_empty",
-    "train",
-    "type",
-    "xpu",
-    "zero_grad"
+    "forward_torch"
    ],
    "class": "AMFilter"
   },
   "Casting": {
    "attrs": [
-    "T_destination",
-    "add_module",
-    "apply",
-    "bfloat16",
-    "buffers",
-    "call_super_init",
-    "children",
-    "compile",
-    "cpu",
-    "cuda",
-    "double",
-    "dump_patches",
-    "eval",
-    "extra_repr",
-    "float",
-    "forward",
-    "get_buffer",
-    "get_extra_state",
-    "get_parameter",
-    "get_submodule",
-    "half",
-    "ipu",
-    "load_state_dict",
-    "modules",
-    "mtia",
-    "named_buffers",
-    "named_children",
-    "named_modules",
-    "named_parameters",
-    "parameters",
-    "register_backward_hook",
-    "register_buffer",
-    "register_forward_hook",
-    "register_forward_pre_hook",
-    "register_full_backward_hook",
-    "register_full_backward_pre_hook",
-    "register_load_state_dict_post_hook",
-    "register_load_state_dict_pre_hook",
-    "register_module",
-    "register_parameter",
-    "register_state_dict_post_hook",
-    "register_state_dict_pre_hook",
-    "requires_grad_",
-    "set_extra_state",
-    "set_submodule",
-    "share_memory",
-    "state_dict",
-    "to",
-    "to_empty",
-    "train",
-    "type",
-    "xpu",
-    "zero_grad"
+    "forward"
    ],
    "class": "Casting"
   },
   "ExtrusionTying": {
    "attrs": [
-    "T_destination",
-    "add_module",
-    "apply",
-    "bfloat16",
-    "buffers",
-    "call_super_init",
-    "children",
-    "compile",
-    "cpu",
-    "cuda",
-    "double",
-    "dump_patches",
-    "eval",
     "expand",
-    "extra_repr",
-    "float",
     "forward",
-    "get_buffer",
-    "get_extra_state",
-    "get_parameter",
-    "get_submodule",
-    "half",
-    "ipu",
-    "load_state_dict",
-    "modules",
-    "mtia",
-    "named_buffers",
-    "named_children",
-    "named_modules",
-    "named_parameters",
-    "parameters",
     "project",
     "reduce",
-    "register_backward_hook",
-    "register_buffer",
-    "register_forward_hook",
-    "register_forward_pre_hook",
-    "register_full_backward_hook",
-    "register_full_backward_pre_hook",
-    "register_load_state_dict_post_hook",
-    "register_load_state_dict_pre_hook",
-    "register_module",
-    "register_parameter",
-    "register_state_dict_post_hook",
-    "register_state_dict_pre_hook",
-    "report",
-    "requires_grad_",
-    "set_extra_state",
-    "set_submodule",
-    "share_memory",
-    "state_dict",
-    "to",
-    "to_empty",
-    "train",
-    "type",
-    "xpu",
-    "zero_grad"
+    "report"
    ],
    "class": "ExtrusionTying"
   },
   "GroupAverage": {
    "attrs": [
-    "T_destination",
-    "add_module",
-    "apply",
-    "bfloat16",
-    "buffers",
-    "call_super_init",
-    "children",
-    "compile",
-    "cpu",
-    "cuda",
-    "double",
-    "dump_patches",
-    "eval",
-    "extra_repr",
-    "float",
-    "forward",
-    "get_buffer",
-    "get_extra_state",
-    "get_parameter",
-    "get_submodule",
-    "half",
-    "ipu",
-    "load_state_dict",
-    "modules",
-    "mtia",
-    "named_buffers",
-    "named_children",
-    "named_modules",
-    "named_parameters",
-    "parameters",
-    "register_backward_hook",
-    "register_buffer",
-    "register_forward_hook",
-    "register_forward_pre_hook",
-    "register_full_backward_hook",
-    "register_full_backward_pre_hook",
-    "register_load_state_dict_post_hook",
-    "register_load_state_dict_pre_hook",
-    "register_module",
-    "register_parameter",
-    "register_state_dict_post_hook",
-    "register_state_dict_pre_hook",
-    "requires_grad_",
-    "set_extra_state",
-    "set_submodule",
-    "share_memory",
-    "state_dict",
-    "to",
-    "to_empty",
-    "train",
-    "type",
-    "xpu",
-    "zero_grad"
+    "forward"
    ],
    "class": "GroupAverage"
   },
   "PatternTying": {
    "attrs": [
-    "T_destination",
-    "add_module",
-    "apply",
-    "bfloat16",
-    "buffers",
-    "call_super_init",
-    "children",
-    "compile",
-    "cpu",
-    "cuda",
     "cyclic",
-    "double",
-    "dump_patches",
-    "eval",
     "expand",
-    "extra_repr",
-    "float",
     "forward",
-    "get_buffer",
-    "get_extra_state",
-    "get_parameter",
-    "get_submodule",
-    "half",
-    "ipu",
-    "load_state_dict",
-    "modules",
-    "mtia",
-    "named_buffers",
-    "named_children",
-    "named_modules",
-    "named_parameters",
-    "parameters",
     "project",
     "reduce",
-    "register_backward_hook",
-    "register_buffer",
-    "register_forward_hook",
-    "register_forward_pre_hook",
-    "register_full_backward_hook",
-    "register_full_backward_pre_hook",
-    "register_load_state_dict_post_hook",
-    "register_load_state_dict_pre_hook",
-    "register_module",
-    "register_parameter",
-    "register_state_dict_post_hook",
-    "register_state_dict_pre_hook",
     "report",
-    "requires_grad_",
-    "set_extra_state",
-    "set_submodule",
-    "share_memory",
-    "state_dict",
-    "to",
-    "to_empty",
-    "train",
-    "translational",
-    "type",
-    "xpu",
-    "zero_grad"
+    "translational"
    ],
    "class": "PatternTying"
   },
   "SymmetryTying": {
    "attrs": [
-    "T_destination",
-    "add_module",
-    "apply",
-    "bfloat16",
-    "buffers",
-    "call_super_init",
-    "children",
-    "compile",
-    "cpu",
-    "cuda",
-    "double",
-    "dump_patches",
-    "eval",
     "expand",
-    "extra_repr",
-    "float",
     "forward",
-    "get_buffer",
-    "get_extra_state",
-    "get_parameter",
-    "get_submodule",
-    "half",
-    "ipu",
-    "load_state_dict",
-    "modules",
-    "mtia",
-    "named_buffers",
-    "named_children",
-    "named_modules",
-    "named_parameters",
-    "parameters",
     "project",
     "reduce",
-    "register_backward_hook",
-    "register_buffer",
-    "register_forward_hook",
-    "register_forward_pre_hook",
-    "register_full_backward_hook",
-    "register_full_backward_pre_hook",
-    "register_load_state_dict_post_hook",
-    "register_load_state_dict_pre_hook",
-    "register_module",
-    "register_parameter",
-    "register_state_dict_post_hook",
-    "register_state_dict_pre_hook",
-    "report",
-    "requires_grad_",
-    "set_extra_state",
-    "set_submodule",
-    "share_memory",
-    "state_dict",
-    "to",
-    "to_empty",
-    "train",
-    "type",
-    "xpu",
-    "zero_grad"
+    "report"
    ],
    "class": "SymmetryTying"
   },
   "Tying": {
    "attrs": [
-    "T_destination",
-    "add_module",
-    "apply",
-    "bfloat16",
-    "buffers",
-    "call_super_init",
-    "children",
-    "compile",
-    "cpu",
-    "cuda",
-    "double",
-    "dump_patches",
-    "eval",
     "expand",
-    "extra_repr",
-    "float",
     "forward",
-    "get_buffer",
-    "get_extra_state",
-    "get_parameter",
-    "get_submodule",
-    "half",
-    "ipu",
-    "load_state_dict",
-    "modules",
-    "mtia",
-    "named_buffers",
-    "named_children",
-    "named_modules",
-    "named_parameters",
-    "parameters",
     "project",
     "reduce",
-    "register_backward_hook",
-    "register_buffer",
-    "register_forward_hook",
-    "register_forward_pre_hook",
-    "register_full_backward_hook",
-    "register_full_backward_pre_hook",
-    "register_load_state_dict_post_hook",
-    "register_load_state_dict_pre_hook",
-    "register_module",
-    "register_parameter",
-    "register_state_dict_post_hook",
-    "register_state_dict_pre_hook",
-    "report",
-    "requires_grad_",
-    "set_extra_state",
-    "set_submodule",
-    "share_memory",
-    "state_dict",
-    "to",
-    "to_empty",
-    "train",
-    "type",
-    "xpu",
-    "zero_grad"
+    "report"
    ],
    "class": "Tying"
   },
@@ -4454,189 +3905,29 @@
   },
   "OrientationTensorFilter": {
    "attrs": [
-    "T_destination",
-    "add_module",
-    "apply",
-    "bfloat16",
-    "buffers",
-    "call_super_init",
-    "children",
-    "compile",
-    "cpu",
-    "cuda",
-    "double",
-    "dump_patches",
-    "eval",
-    "extra_repr",
-    "float",
-    "forward",
-    "get_buffer",
-    "get_extra_state",
-    "get_parameter",
-    "get_submodule",
-    "half",
-    "ipu",
-    "load_state_dict",
-    "modules",
-    "mtia",
-    "named_buffers",
-    "named_children",
-    "named_modules",
-    "named_parameters",
-    "parameters",
-    "register_backward_hook",
-    "register_buffer",
-    "register_forward_hook",
-    "register_forward_pre_hook",
-    "register_full_backward_hook",
-    "register_full_backward_pre_hook",
-    "register_load_state_dict_post_hook",
-    "register_load_state_dict_pre_hook",
-    "register_module",
-    "register_parameter",
-    "register_state_dict_post_hook",
-    "register_state_dict_pre_hook",
-    "requires_grad_",
-    "set_extra_state",
-    "set_submodule",
-    "share_memory",
-    "state_dict",
-    "to",
-    "to_empty",
-    "train",
-    "type",
-    "xpu",
-    "zero_grad"
+    "forward"
    ],
    "class": "OrientationTensorFilter"
   },
   "OrientedEmbed": {
    "attrs": [
-    "T_destination",
-    "add_module",
     "angle_raw",
-    "apply",
-    "bfloat16",
-    "buffers",
-    "call_super_init",
-    "children",
-    "compile",
-    "cpu",
-    "cuda",
-    "double",
-    "dump_patches",
     "elevation_raw",
-    "eval",
-    "extra_repr",
-    "float",
     "forward",
-    "get_buffer",
-    "get_extra_state",
-    "get_parameter",
-    "get_submodule",
-    "half",
-    "ipu",
-    "load_state_dict",
-    "modules",
-    "mtia",
-    "named_buffers",
-    "named_children",
-    "named_modules",
-    "named_parameters",
-    "parameters",
     "reduce",
-    "register_backward_hook",
-    "register_buffer",
-    "register_forward_hook",
-    "register_forward_pre_hook",
-    "register_full_backward_hook",
-    "register_full_backward_pre_hook",
-    "register_load_state_dict_post_hook",
-    "register_load_state_dict_pre_hook",
-    "register_module",
-    "register_parameter",
-    "register_state_dict_post_hook",
-    "register_state_dict_pre_hook",
-    "requires_grad_",
-    "set_extra_state",
     "set_period",
-    "set_submodule",
-    "share_memory",
-    "state_dict",
-    "take",
-    "to",
-    "to_empty",
-    "train",
-    "type",
-    "xpu",
-    "zero_grad"
+    "take"
    ],
    "class": "OrientedEmbed"
   },
   "PeriodicAngleFilter": {
    "attrs": [
-    "T_destination",
-    "add_module",
-    "apply",
-    "bfloat16",
-    "buffers",
-    "call_super_init",
-    "children",
-    "compile",
-    "cpu",
-    "cuda",
-    "double",
-    "dump_patches",
-    "eval",
-    "extra_repr",
-    "float",
-    "forward",
-    "get_buffer",
-    "get_extra_state",
-    "get_parameter",
-    "get_submodule",
-    "half",
-    "ipu",
-    "load_state_dict",
-    "modules",
-    "mtia",
-    "named_buffers",
-    "named_children",
-    "named_modules",
-    "named_parameters",
-    "parameters",
-    "register_backward_hook",
-    "register_buffer",
-    "register_forward_hook",
-    "register_forward_pre_hook",
-    "register_full_backward_hook",
-    "register_full_backward_pre_hook",
-    "register_load_state_dict_post_hook",
-    "register_load_state_dict_pre_hook",
-    "register_module",
-    "register_parameter",
-    "register_state_dict_post_hook",
-    "register_state_dict_pre_hook",
-    "requires_grad_",
-    "set_extra_state",
-    "set_submodule",
-    "share_memory",
-    "state_dict",
-    "to",
-    "to_empty",
-    "train",
-    "type",
-    "xpu",
-    "zero_grad"
+    "forward"
    ],
    "class": "PeriodicAngleFilter"
   },
   "StaleFieldError": {
-   "attrs": [
-    "add_note",
-    "args",
-    "with_traceback"
-   ],
+   "attrs": [],
    "class": "StaleFieldError"
   },
   "angle_period": "angle_period(Ds,rtol)",
@@ -4648,60 +3939,8 @@
  "toporlogy.design.pde_filter": {
   "HelmholtzFilter": {
    "attrs": [
-    "T_destination",
-    "add_module",
-    "apply",
     "apply_numpy",
-    "bfloat16",
-    "buffers",
-    "call_super_init",
-    "children",
-    "compile",
-    "cpu",
-    "cuda",
-    "double",
-    "dump_patches",
-    "eval",
-    "extra_repr",
-    "float",
-    "forward",
-    "get_buffer",
-    "get_extra_state",
-    "get_parameter",
-    "get_submodule",
-    "half",
-    "ipu",
-    "load_state_dict",
-    "modules",
-    "mtia",
-    "named_buffers",
-    "named_children",
-    "named_modules",
-    "named_parameters",
-    "parameters",
-    "register_backward_hook",
-    "register_buffer",
-    "register_forward_hook",
-    "register_forward_pre_hook",
-    "register_full_backward_hook",
-    "register_full_backward_pre_hook",
-    "register_load_state_dict_post_hook",
-    "register_load_state_dict_pre_hook",
-    "register_module",
-    "register_parameter",
-    "register_state_dict_post_hook",
-    "register_state_dict_pre_hook",
-    "requires_grad_",
-    "set_extra_state",
-    "set_submodule",
-    "share_memory",
-    "state_dict",
-    "to",
-    "to_empty",
-    "train",
-    "type",
-    "xpu",
-    "zero_grad"
+    "forward"
    ],
    "class": "HelmholtzFilter"
   },
@@ -4711,62 +3950,10 @@
   "MIXING_RULES": "<tuple>",
   "MultiPhaseSIMP": {
    "attrs": [
-    "T_destination",
-    "add_module",
-    "apply",
-    "bfloat16",
-    "buffers",
-    "call_super_init",
-    "children",
-    "compile",
-    "cpu",
-    "cuda",
-    "double",
-    "dump_patches",
-    "eval",
-    "extra_repr",
-    "float",
     "forward",
     "fractions",
-    "get_buffer",
-    "get_extra_state",
-    "get_parameter",
-    "get_submodule",
-    "half",
-    "ipu",
-    "load_state_dict",
-    "modules",
-    "mtia",
     "n_fields",
-    "named_buffers",
-    "named_children",
-    "named_modules",
-    "named_parameters",
-    "parameters",
-    "register_backward_hook",
-    "register_buffer",
-    "register_forward_hook",
-    "register_forward_pre_hook",
-    "register_full_backward_hook",
-    "register_full_backward_pre_hook",
-    "register_load_state_dict_post_hook",
-    "register_load_state_dict_pre_hook",
-    "register_module",
-    "register_parameter",
-    "register_state_dict_post_hook",
-    "register_state_dict_pre_hook",
-    "requires_grad_",
-    "set_extra_state",
-    "set_submodule",
-    "share_memory",
-    "solid",
-    "state_dict",
-    "to",
-    "to_empty",
-    "train",
-    "type",
-    "xpu",
-    "zero_grad"
+    "solid"
    ],
    "class": "MultiPhaseSIMP"
   },
@@ -4779,68 +3966,16 @@
   },
   "TensorPhases": {
    "attrs": [
-    "T_destination",
-    "add_module",
-    "apply",
     "attach_angle",
-    "bfloat16",
-    "buffers",
-    "call_super_init",
-    "children",
-    "compile",
-    "cpu",
-    "cuda",
-    "double",
-    "dump_patches",
-    "eval",
-    "extra_repr",
-    "float",
     "forward",
     "fractions",
-    "get_buffer",
-    "get_extra_state",
-    "get_parameter",
-    "get_submodule",
-    "half",
-    "ipu",
-    "load_state_dict",
     "material_field",
-    "modules",
-    "mtia",
     "n_fields",
-    "named_buffers",
-    "named_children",
-    "named_modules",
-    "named_parameters",
-    "parameters",
     "phase_stiffness",
-    "register_backward_hook",
-    "register_buffer",
-    "register_forward_hook",
-    "register_forward_pre_hook",
-    "register_full_backward_hook",
-    "register_full_backward_pre_hook",
-    "register_load_state_dict_post_hook",
-    "register_load_state_dict_pre_hook",
-    "register_module",
-    "register_parameter",
-    "register_state_dict_post_hook",
-    "register_state_dict_pre_hook",
-    "requires_grad_",
-    "set_extra_state",
-    "set_submodule",
-    "share_memory",
     "solid",
-    "state_dict",
     "stiffness_from_fractions",
     "stiffness_of",
-    "take_field",
-    "to",
-    "to_empty",
-    "train",
-    "type",
-    "xpu",
-    "zero_grad"
+    "take_field"
    ],
    "class": "TensorPhases"
   },
@@ -4893,6 +4028,9 @@
    "class": "Recorder"
   },
   "git_revision": "git_revision(path)"
+ },
+ "toporlogy.execution.report": {
+  "write_report": "write_report(folder,out)"
  },
  "toporlogy.execution.runner": {
   "HistorySetup": {
@@ -4978,11 +4116,7 @@
  },
  "toporlogy.fem.buckling": {
   "BucklingClusterWarning": {
-   "attrs": [
-    "add_note",
-    "args",
-    "with_traceback"
-   ],
+   "attrs": [],
    "class": "BucklingClusterWarning"
   },
   "LinearBuckling": {
@@ -5014,6 +4148,7 @@
   "NewmarkPhysics": {
    "attrs": [
     "densities",
+    "free",
     "history",
     "load_factor",
     "name",
@@ -5098,6 +4233,74 @@
   "ke_q4im_from_D": "ke_q4im_from_D(D)",
   "mode_recovery_from_D": "mode_recovery_from_D(dim,D)"
  },
+ "toporlogy.fem.flow": {
+  "AdvectionHeat": {
+   "attrs": [
+    "adjoint",
+    "advected_heat",
+    "solve",
+    "solve_numpy"
+   ],
+   "class": "AdvectionHeat"
+  },
+  "ConjugateHeatPhysics": {
+   "attrs": [
+    "conductivities",
+    "describe",
+    "free",
+    "name",
+    "needs_density",
+    "point_fields",
+    "reference_temperature",
+    "resistance",
+    "solve"
+   ],
+   "class": "ConjugateHeatPhysics"
+  },
+  "Flow": {
+   "attrs": [
+    "boundary_flux",
+    "element_arrays",
+    "factor_at",
+    "pressures",
+    "resistance_derivative",
+    "solve",
+    "solve_numpy",
+    "velocities"
+   ],
+   "class": "Flow"
+  },
+  "FlowNotConverged": {
+   "attrs": [],
+   "class": "FlowNotConverged"
+  },
+  "FlowPhysics": {
+   "attrs": [
+    "describe",
+    "free",
+    "name",
+    "needs_density",
+    "point_fields",
+    "resistance",
+    "solve"
+   ],
+   "class": "FlowPhysics"
+  },
+  "PressureCondition": {
+   "attrs": [
+    "strong",
+    "value"
+   ],
+   "class": "PressureCondition"
+  },
+  "VelocityCondition": {
+   "attrs": [],
+   "class": "VelocityCondition"
+  },
+  "boundary_nodes": "boundary_nodes(domain)",
+  "dissipation": "dissipation(flow,alpha,U)",
+  "parabolic_inlet": "parabolic_inlet(domain,nodes,velocity)"
+ },
  "toporlogy.fem.follower": {
   "FollowerPressure": {
    "attrs": [
@@ -5120,62 +4323,30 @@
   },
   "apply_elements": "apply_elements(KE,coef,u,edof,n)"
  },
+ "toporlogy.fem.harmonic": {
+  "Damping": {
+   "attrs": [
+    "alpha",
+    "beta",
+    "eta",
+    "factors"
+   ],
+   "class": "Damping"
+  },
+  "HarmonicElasticity": {
+   "attrs": [
+    "base_load",
+    "solve",
+    "solve_numpy"
+   ],
+   "class": "HarmonicElasticity"
+  },
+  "modal_response": "modal_response(lam,modes,F,omega,eta,zeta,static)"
+ },
  "toporlogy.fem.heat": {
   "ConductivityInterp": {
    "attrs": [
-    "T_destination",
-    "add_module",
-    "apply",
-    "bfloat16",
-    "buffers",
-    "call_super_init",
-    "children",
-    "compile",
-    "cpu",
-    "cuda",
-    "double",
-    "dump_patches",
-    "eval",
-    "extra_repr",
-    "float",
-    "forward",
-    "get_buffer",
-    "get_extra_state",
-    "get_parameter",
-    "get_submodule",
-    "half",
-    "ipu",
-    "load_state_dict",
-    "modules",
-    "mtia",
-    "named_buffers",
-    "named_children",
-    "named_modules",
-    "named_parameters",
-    "parameters",
-    "register_backward_hook",
-    "register_buffer",
-    "register_forward_hook",
-    "register_forward_pre_hook",
-    "register_full_backward_hook",
-    "register_full_backward_pre_hook",
-    "register_load_state_dict_post_hook",
-    "register_load_state_dict_pre_hook",
-    "register_module",
-    "register_parameter",
-    "register_state_dict_post_hook",
-    "register_state_dict_pre_hook",
-    "requires_grad_",
-    "set_extra_state",
-    "set_submodule",
-    "share_memory",
-    "state_dict",
-    "to",
-    "to_empty",
-    "train",
-    "type",
-    "xpu",
-    "zero_grad"
+    "forward"
    ],
    "class": "ConductivityInterp"
   },
@@ -5207,41 +4378,40 @@
   "homogenize_elasticity": "homogenize_elasticity(domain,E,nu,D,element,bc,sensitivities)",
   "periodic_map": "periodic_map(domain)"
  },
+ "toporlogy.fem.homogenization_fft": {
+  "FFTHomogenized": {
+   "attrs": [],
+   "class": "FFTHomogenized"
+  },
+  "homogenize_fft": "homogenize_fft(E,nu,D,cases,rtol,max_iter)"
+ },
+ "toporlogy.fem.lattice": {
+  "lattice_stiffness": "lattice_stiffness(name,density,n,nu,void,subsamples,full)",
+  "lattice_table": "lattice_table(names,densities,n)"
+ },
  "toporlogy.fem.mechanisms": {
   "InvalidModuliError": {
    "attrs": [
-    "add_note",
-    "args",
-    "code",
-    "with_traceback"
+    "code"
    ],
    "class": "InvalidModuliError"
   },
   "MAX_COMPONENT_UNKNOWNS": "<int>",
   "MechanismCheckIndeterminate": {
    "attrs": [
-    "add_note",
-    "args",
-    "code",
-    "with_traceback"
+    "code"
    ],
    "class": "MechanismCheckIndeterminate"
   },
   "MechanismError": {
    "attrs": [
-    "add_note",
-    "args",
-    "code",
-    "with_traceback"
+    "code"
    ],
    "class": "MechanismError"
   },
   "SolveResidualError": {
    "attrs": [
-    "add_note",
-    "args",
-    "code",
-    "with_traceback"
+    "code"
    ],
    "class": "SolveResidualError"
   },
@@ -5253,10 +4423,7 @@
  "toporlogy.fem.mesh": {
   "DegenerateElementError": {
    "attrs": [
-    "add_note",
-    "args",
-    "code",
-    "with_traceback"
+    "code"
    ],
    "class": "DegenerateElementError"
   },
@@ -5305,10 +4472,7 @@
   },
   "InvertedElementError": {
    "attrs": [
-    "add_note",
-    "args",
-    "code",
-    "with_traceback"
+    "code"
    ],
    "class": "InvertedElementError"
   },
@@ -5346,10 +4510,7 @@
   },
   "UnsupportedBoundaryCondition": {
    "attrs": [
-    "add_note",
-    "args",
-    "code",
-    "with_traceback"
+    "code"
    ],
    "class": "UnsupportedBoundaryCondition"
   },
@@ -5422,19 +4583,13 @@
   },
   "ConstraintError": {
    "attrs": [
-    "add_note",
-    "args",
-    "code",
-    "with_traceback"
+    "code"
    ],
    "class": "ConstraintError"
   },
   "ContradictoryConstraints": {
    "attrs": [
-    "add_note",
-    "args",
-    "code",
-    "with_traceback"
+    "code"
    ],
    "class": "ContradictoryConstraints"
   },
@@ -5463,10 +4618,7 @@
   },
   "RedundantConstraints": {
    "attrs": [
-    "add_note",
-    "args",
-    "code",
-    "with_traceback"
+    "code"
    ],
    "class": "RedundantConstraints"
   },
@@ -5477,6 +4629,33 @@
   "solve_constrained": "solve_constrained(problem,f,constraints,rtol,redundant)",
   "solve_lagrange": "solve_lagrange(problem,f,constraints,rtol,redundant)",
   "solve_penalty": "solve_penalty(problem,f,constraints,alpha,rtol,redundant)"
+ },
+ "toporlogy.fem.mesh.contact": {
+  "ContactNotConverged": {
+   "attrs": [],
+   "class": "ContactNotConverged"
+  },
+  "ContactResult": {
+   "attrs": [],
+   "class": "ContactResult"
+  },
+  "FrictionResult": {
+   "attrs": [],
+   "class": "FrictionResult"
+  },
+  "NodePairs": {
+   "attrs": [],
+   "class": "NodePairs"
+  },
+  "OPEN": "<int>",
+  "SLIP_NEG": "<int>",
+  "SLIP_POS": "<int>",
+  "STICK": "<int>",
+  "gap_operator": "gap_operator(pairs,ndof,ncomp)",
+  "node_pairs": "node_pairs(split,thickness,tol)",
+  "solve_contact": "solve_contact(problem,f,bc,pairs,gap0,max_iter)",
+  "solve_friction": "solve_friction(problem,f,bc,pairs,mu,u_prev,gap0,max_iter)",
+  "tangent_operator": "tangent_operator(pairs,ndof)"
  },
  "toporlogy.fem.mesh.cure_slab": {
   "CureSlab": {
@@ -5510,19 +4689,60 @@
   },
   "residual_stress": "residual_stress(slab,moduli_uncured,moduli_cured,expansion,shrinkage,constraint,tol,max_iter,keep_history,force_scale)"
  },
+ "toporlogy.fem.mesh.delamination": {
+  "DCB": {
+   "attrs": [
+    "width"
+   ],
+   "class": "DCB"
+  },
+  "DCBModel": {
+   "attrs": [
+    "dissipation_offset",
+    "prescribed"
+   ],
+   "class": "DCBModel"
+  },
+  "DCBPath": {
+   "attrs": [
+    "arrays",
+    "rejected",
+    "switch"
+   ],
+   "class": "DCBPath"
+  },
+  "MMBModel": {
+   "attrs": [],
+   "class": "MMBModel"
+  },
+  "beam_theory_compliance": "beam_theory_compliance(spec,cracks,E_prime)",
+  "dcb_model": "dcb_model(spec,D,law,nx,ny_arm,element,crack,tol)",
+  "enf_beam_compliance": "enf_beam_compliance(spec,cracks,E_prime)",
+  "enf_compliance": "enf_compliance(spec,D,law,nx,ny_arm,cracks,element,tol)",
+  "enf_model": "enf_model(spec,D,law,nx,ny_arm,element,tol)",
+  "lefm_compliance": "lefm_compliance(spec,D,law,nx,ny_arm,cracks,element,tol)",
+  "lefm_curve": "lefm_curve(cracks,compliance,G_c,width)",
+  "lever_control": "lever_control(model,levers,tol,max_iter,max_cuts,path)",
+  "lever_separation_control": "lever_separation_control(model,lever_max,increment,tol,max_iter,max_cuts,max_steps,path)",
+  "mmb_beam_mode_ratio": "mmb_beam_mode_ratio(alpha)",
+  "mmb_compliance": "mmb_compliance(spec,D,law,nx,ny_arm,alpha,cracks,element,tol)",
+  "mmb_mode_mix": "mmb_mode_mix(spec,D,E,nu,plane,alpha,nx,ny_arm,cracks,r_in,r_out,element,tol)",
+  "mmb_model": "mmb_model(spec,D,law,nx,ny_arm,alpha,element,tol)",
+  "opening_control": "opening_control(model,openings,tol,max_iter,max_cuts,path)",
+  "propagate_delamination": "propagate_delamination(model,openings,opening_max,increment,tol,max_iter,max_cuts,sep_cuts,max_steps,component)",
+  "propagate_mmb": "propagate_mmb(model,levers,lever_max,increment,tol,max_iter,max_cuts,sep_cuts,max_steps)",
+  "separation_control": "separation_control(model,opening_max,increment,tol,max_iter,max_cuts,max_steps,path,component)"
+ },
  "toporlogy.fem.mesh.history": {
   "HistoryProblem": {
    "attrs": [
+    "linearize",
     "step"
    ],
    "class": "HistoryProblem"
   },
   "StepRejected": {
-   "attrs": [
-    "add_note",
-    "args",
-    "with_traceback"
-   ],
+   "attrs": [],
    "class": "StepRejected"
   },
   "StepResult": {
@@ -5539,14 +4759,51 @@
   "homogenize_mesh_conduction": "homogenize_mesh_conduction(mesh,kappa,lattice,k,thickness,sensitivities,degree)",
   "homogenize_mesh_elasticity": "homogenize_mesh_elasticity(mesh,D,lattice,E,thickness,sensitivities,degree,bc)"
  },
+ "toporlogy.fem.mesh.interface": {
+  "CohesiveProblem": {
+   "attrs": [
+    "residual",
+    "step",
+    "tangent"
+   ],
+   "class": "CohesiveProblem"
+  },
+  "CohesiveStep": {
+   "attrs": [],
+   "class": "CohesiveStep"
+  },
+  "InterfaceElements": {
+   "attrs": [
+    "area",
+    "assemble",
+    "separations"
+   ],
+   "class": "InterfaceElements"
+  },
+  "SplitMesh": {
+   "attrs": [],
+   "class": "SplitMesh"
+  },
+  "split_mesh": "split_mesh(mesh,axis,value,tol)"
+ },
+ "toporlogy.fem.mesh.jintegral": {
+  "DomainResult": {
+   "attrs": [],
+   "class": "DomainResult"
+  },
+  "crack_mesh": "crack_mesh(mesh,tip,tol)",
+  "domain_integrals": "domain_integrals(problem,u,tip,direction,r_in,r_out,E,nu,plane,degree)",
+  "effective_modulus": "effective_modulus(E,nu,plane)",
+  "kolosov": "kolosov(nu,plane)",
+  "plateau_weight": "plateau_weight(points,tip,r_in,r_out)",
+  "williams_displacement": "williams_displacement(x,K_I,K_II,E,nu,plane)",
+  "williams_stress": "williams_stress(x,K_I,K_II)"
+ },
  "toporlogy.fem.mesh.kernels": {
   "DETJ_TOL": "<float>",
   "DegenerateElementError": {
    "attrs": [
-    "add_note",
-    "args",
-    "code",
-    "with_traceback"
+    "code"
    ],
    "class": "DegenerateElementError"
   },
@@ -5560,10 +4817,7 @@
   },
   "InvertedElementError": {
    "attrs": [
-    "add_note",
-    "args",
-    "code",
-    "with_traceback"
+    "code"
    ],
    "class": "InvertedElementError"
   },
@@ -5718,6 +4972,27 @@
    "class": "SteadyResult"
   }
  },
+ "toporlogy.fem.mesh.phase_field": {
+  "PhaseFieldProblem": {
+   "attrs": [
+    "energy",
+    "kkt_residual",
+    "point_damage",
+    "residual",
+    "solve_d",
+    "solve_u",
+    "step",
+    "strains",
+    "stress",
+    "tangent"
+   ],
+   "class": "PhaseFieldProblem"
+  },
+  "PhaseFieldStep": {
+   "attrs": [],
+   "class": "PhaseFieldStep"
+  }
+ },
  "toporlogy.fem.mesh.problem": {
   "Dirichlet": {
    "attrs": [
@@ -5767,10 +5042,7 @@
   },
   "UnsupportedBoundaryCondition": {
    "attrs": [
-    "add_note",
-    "args",
-    "code",
-    "with_traceback"
+    "code"
    ],
    "class": "UnsupportedBoundaryCondition"
   },
@@ -5826,10 +5098,7 @@
   },
   "MeshValidationError": {
    "attrs": [
-    "add_note",
-    "args",
-    "code",
-    "with_traceback"
+    "code"
    ],
    "class": "MeshValidationError"
   },
@@ -5867,11 +5136,7 @@
    "class": "Modal"
   },
   "RepeatedEigenvalueWarning": {
-   "attrs": [
-    "add_note",
-    "args",
-    "with_traceback"
-   ],
+   "attrs": [],
    "class": "RepeatedEigenvalueWarning"
   },
   "SPLU_MAX_DOF": "<int>",
@@ -5912,10 +5177,7 @@
   "MATERIALS": "<tuple>",
   "NonlinearConvergenceError": {
    "attrs": [
-    "add_note",
-    "args",
-    "code",
-    "with_traceback"
+    "code"
    ],
    "class": "NonlinearConvergenceError"
   },
@@ -5950,6 +5212,7 @@
  "toporlogy.fem.plate": {
   "MindlinPlate": {
    "attrs": [
+    "check_supports",
     "pressure_load",
     "solve"
    ],
@@ -5957,6 +5220,7 @@
   },
   "PlatePhysics": {
    "attrs": [
+    "free",
     "name",
     "solve"
    ],
@@ -5966,6 +5230,13 @@
   "hard_simply_supported": "hard_simply_supported(domain)",
   "navier_deflection": "navier_deflection(a,b,t,E,nu,q,x,y,terms,kirchhoff)",
   "plate_element_matrix": "plate_element_matrix(h,t,nu,shear)"
+ },
+ "toporlogy.fem.random_response": {
+  "RandomResponse": {
+   "attrs": [],
+   "class": "RandomResponse"
+  },
+  "random_response": "random_response(model,E_active,rho_active,psd,direction,zeta,n_modes,gravity,E_solid,elements,n_grid)"
  },
  "toporlogy.fem.shell": {
   "DRILL": "<float>",
@@ -5992,6 +5263,64 @@
   "facet_matrix": "facet_matrix(X,t,nu,drill)",
   "flat_rectangle": "flat_rectangle(lx,ly,nx,ny)",
   "membrane_matrix": "membrane_matrix(a,b,t,nu)"
+ },
+ "toporlogy.fem.steady_heat": {
+  "FaceSet": {
+   "attrs": [
+    "n",
+    "rule",
+    "weights"
+   ],
+   "class": "FaceSet"
+  },
+  "Film": {
+   "attrs": [
+    "T_env",
+    "T_inf",
+    "emissivity",
+    "h"
+   ],
+   "class": "Film"
+  },
+  "HeatBalance": {
+   "attrs": [],
+   "class": "HeatBalance"
+  },
+  "HeatConvergenceError": {
+   "attrs": [
+    "code"
+   ],
+   "class": "HeatConvergenceError"
+  },
+  "STEFAN_BOLTZMANN": "<float>",
+  "SteadyHeat": {
+   "attrs": [
+    "balance",
+    "face_residual",
+    "solve",
+    "solve_numpy",
+    "weights"
+   ],
+   "class": "SteadyHeat"
+  },
+  "SteadyHeatPhysics": {
+   "attrs": [
+    "balances",
+    "conductivities",
+    "describe",
+    "free",
+    "name",
+    "needs_density",
+    "point_fields",
+    "reference_temperature",
+    "solve"
+   ],
+   "class": "SteadyHeatPhysics"
+  },
+  "WEIGHT_RULES": "<tuple>",
+  "exposed_faces": "exposed_faces(domain,film,nodes,rule,name)",
+  "interface_faces": "interface_faces(domain,film,rule,outer,name)",
+  "plate_sides": "plate_sides(domain,film,name,faces)"
  },
  "toporlogy.fem.tensor_elastic": {
   "TENSOR_ELEMENTS": "<dict>",
@@ -6033,7 +5362,9 @@
   },
   "ThermoElasticPhysics": {
    "attrs": [
+    "free",
     "name",
+    "solid_stress_offset",
     "solve",
     "total_load"
    ],
@@ -6042,6 +5373,25 @@
   "alpha_voigt": "alpha_voigt(alpha,dim)",
   "thermal_beta": "thermal_beta(alpha,dim,nu,D,plane,C3)",
   "thermal_load_matrix": "thermal_load_matrix(dim,beta,h,thickness)"
+ },
+ "toporlogy.fem.thermomechanical": {
+  "ThermoMechanicalPhysics": {
+   "attrs": [
+    "describe",
+    "extend_loads",
+    "free",
+    "load_needs_state",
+    "name",
+    "needs_density",
+    "point_fields",
+    "reference_temperature",
+    "solid_stress_offset",
+    "solve",
+    "total_load"
+   ],
+   "class": "ThermoMechanicalPhysics"
+  },
+  "solid_thermal_stress": "solid_thermal_stress(te,T,E0,elements)"
  },
  "toporlogy.fem.transient_heat": {
   "TransientHeat": {
@@ -6056,6 +5406,7 @@
    "attrs": [
     "capacities",
     "conductivities",
+    "free",
     "history",
     "name",
     "solve",
@@ -6481,59 +5832,7 @@
   },
   "LinearMass": {
    "attrs": [
-    "T_destination",
-    "add_module",
-    "apply",
-    "bfloat16",
-    "buffers",
-    "call_super_init",
-    "children",
-    "compile",
-    "cpu",
-    "cuda",
-    "double",
-    "dump_patches",
-    "eval",
-    "extra_repr",
-    "float",
-    "forward",
-    "get_buffer",
-    "get_extra_state",
-    "get_parameter",
-    "get_submodule",
-    "half",
-    "ipu",
-    "load_state_dict",
-    "modules",
-    "mtia",
-    "named_buffers",
-    "named_children",
-    "named_modules",
-    "named_parameters",
-    "parameters",
-    "register_backward_hook",
-    "register_buffer",
-    "register_forward_hook",
-    "register_forward_pre_hook",
-    "register_full_backward_hook",
-    "register_full_backward_pre_hook",
-    "register_load_state_dict_post_hook",
-    "register_load_state_dict_pre_hook",
-    "register_module",
-    "register_parameter",
-    "register_state_dict_post_hook",
-    "register_state_dict_pre_hook",
-    "requires_grad_",
-    "set_extra_state",
-    "set_submodule",
-    "share_memory",
-    "state_dict",
-    "to",
-    "to_empty",
-    "train",
-    "type",
-    "xpu",
-    "zero_grad"
+    "forward"
    ],
    "class": "LinearMass"
   },
@@ -6555,117 +5854,13 @@
   },
   "TwoRangeMass": {
    "attrs": [
-    "T_destination",
-    "add_module",
-    "apply",
-    "bfloat16",
-    "buffers",
-    "call_super_init",
-    "children",
-    "compile",
-    "cpu",
-    "cuda",
-    "double",
-    "dump_patches",
-    "eval",
-    "extra_repr",
-    "float",
-    "forward",
-    "get_buffer",
-    "get_extra_state",
-    "get_parameter",
-    "get_submodule",
-    "half",
-    "ipu",
-    "load_state_dict",
-    "modules",
-    "mtia",
-    "named_buffers",
-    "named_children",
-    "named_modules",
-    "named_parameters",
-    "parameters",
-    "register_backward_hook",
-    "register_buffer",
-    "register_forward_hook",
-    "register_forward_pre_hook",
-    "register_full_backward_hook",
-    "register_full_backward_pre_hook",
-    "register_load_state_dict_post_hook",
-    "register_load_state_dict_pre_hook",
-    "register_module",
-    "register_parameter",
-    "register_state_dict_post_hook",
-    "register_state_dict_pre_hook",
-    "requires_grad_",
-    "set_extra_state",
-    "set_submodule",
-    "share_memory",
-    "state_dict",
-    "to",
-    "to_empty",
-    "train",
-    "type",
-    "xpu",
-    "zero_grad"
+    "forward"
    ],
    "class": "TwoRangeMass"
   },
   "TwoRangeSIMP": {
    "attrs": [
-    "T_destination",
-    "add_module",
-    "apply",
-    "bfloat16",
-    "buffers",
-    "call_super_init",
-    "children",
-    "compile",
-    "cpu",
-    "cuda",
-    "double",
-    "dump_patches",
-    "eval",
-    "extra_repr",
-    "float",
-    "forward",
-    "get_buffer",
-    "get_extra_state",
-    "get_parameter",
-    "get_submodule",
-    "half",
-    "ipu",
-    "load_state_dict",
-    "modules",
-    "mtia",
-    "named_buffers",
-    "named_children",
-    "named_modules",
-    "named_parameters",
-    "parameters",
-    "register_backward_hook",
-    "register_buffer",
-    "register_forward_hook",
-    "register_forward_pre_hook",
-    "register_full_backward_hook",
-    "register_full_backward_pre_hook",
-    "register_load_state_dict_post_hook",
-    "register_load_state_dict_pre_hook",
-    "register_module",
-    "register_parameter",
-    "register_state_dict_post_hook",
-    "register_state_dict_pre_hook",
-    "requires_grad_",
-    "set_extra_state",
-    "set_submodule",
-    "share_memory",
-    "state_dict",
-    "to",
-    "to_empty",
-    "train",
-    "type",
-    "xpu",
-    "zero_grad"
+    "forward"
    ],
    "class": "TwoRangeSIMP"
   },
@@ -6709,6 +5904,66 @@
   },
   "SUCCESS": "<str>",
   "explore": "explore(space,evaluate,budget,objectives,requirements,n_initial,batch,candidates,high_budget,cutoff,near_optimal,kernel,seed,n_starts,pool_size,sensitivity,min_separation,callback)"
+ },
+ "toporlogy.optimization.fail_safe": {
+  "DamagePatches": {
+   "attrs": [
+    "covered",
+    "n_active",
+    "skipped"
+   ],
+   "class": "DamagePatches"
+  },
+  "FailSafeCompliance": {
+   "attrs": [
+    "E_floor",
+    "kind",
+    "loss",
+    "name",
+    "needs",
+    "parameter",
+    "per_damage",
+    "scale",
+    "weights"
+   ],
+   "class": "FailSafeCompliance"
+  },
+  "damage_patches": "damage_patches(domain,size,stride,protect)",
+  "damage_scan": "damage_scan(physics,E_active,F,patches,loss,E_floor,weights,gradient)"
+ },
+ "toporlogy.optimization.flow": {
+  "FlowDissipation": {
+   "attrs": [
+    "name",
+    "needs"
+   ],
+   "class": "FlowDissipation"
+  },
+  "FluidVolume": {
+   "attrs": [
+    "name",
+    "needs"
+   ],
+   "class": "FluidVolume"
+  },
+  "PressureDrop": {
+   "attrs": [
+    "name",
+    "needs"
+   ],
+   "class": "PressureDrop"
+  }
+ },
+ "toporlogy.optimization.harmonic": {
+  "HARMONIC_AGGREGATES": "<tuple>",
+  "HarmonicResponse": {
+   "attrs": [
+    "amplitudes",
+    "name",
+    "needs"
+   ],
+   "class": "HarmonicResponse"
+  }
  },
  "toporlogy.optimization.history_matching": {
   "DEFAULT_CUTOFF": "<float>",
@@ -6777,11 +6032,7 @@
  },
  "toporlogy.optimization.implicit": {
   "ImplicitSolveError": {
-   "attrs": [
-    "add_note",
-    "args",
-    "with_traceback"
-   ],
+   "attrs": [],
    "class": "ImplicitSolveError"
   },
   "ImplicitState": {
@@ -6791,27 +6042,15 @@
    "class": "ImplicitState"
   },
   "NonFiniteResidual": {
-   "attrs": [
-    "add_note",
-    "args",
-    "with_traceback"
-   ],
+   "attrs": [],
    "class": "NonFiniteResidual"
   },
   "NotConverged": {
-   "attrs": [
-    "add_note",
-    "args",
-    "with_traceback"
-   ],
+   "attrs": [],
    "class": "NotConverged"
   },
   "SingularJacobian": {
-   "attrs": [
-    "add_note",
-    "args",
-    "with_traceback"
-   ],
+   "attrs": [],
    "class": "SingularJacobian"
   }
  },
@@ -6997,11 +6236,7 @@
    "class": "ValidityBox"
   },
   "ValidityBoxError": {
-   "attrs": [
-    "add_note",
-    "args",
-    "with_traceback"
-   ],
+   "attrs": [],
    "class": "ValidityBoxError"
   },
   "convert_to_si": "convert_to_si(record)",
@@ -7029,59 +6264,7 @@
   },
   "MeshFilterLink": {
    "attrs": [
-    "T_destination",
-    "add_module",
-    "apply",
-    "bfloat16",
-    "buffers",
-    "call_super_init",
-    "children",
-    "compile",
-    "cpu",
-    "cuda",
-    "double",
-    "dump_patches",
-    "eval",
-    "extra_repr",
-    "float",
-    "forward",
-    "get_buffer",
-    "get_extra_state",
-    "get_parameter",
-    "get_submodule",
-    "half",
-    "ipu",
-    "load_state_dict",
-    "modules",
-    "mtia",
-    "named_buffers",
-    "named_children",
-    "named_modules",
-    "named_parameters",
-    "parameters",
-    "register_backward_hook",
-    "register_buffer",
-    "register_forward_hook",
-    "register_forward_pre_hook",
-    "register_full_backward_hook",
-    "register_full_backward_pre_hook",
-    "register_load_state_dict_post_hook",
-    "register_load_state_dict_pre_hook",
-    "register_module",
-    "register_parameter",
-    "register_state_dict_post_hook",
-    "register_state_dict_pre_hook",
-    "requires_grad_",
-    "set_extra_state",
-    "set_submodule",
-    "share_memory",
-    "state_dict",
-    "to",
-    "to_empty",
-    "train",
-    "type",
-    "xpu",
-    "zero_grad"
+    "forward"
    ],
    "class": "MeshFilterLink"
   },
@@ -7230,60 +6413,8 @@
   },
   "BoundSplit": {
    "attrs": [
-    "T_destination",
-    "add_module",
-    "apply",
-    "bfloat16",
-    "buffers",
-    "call_super_init",
-    "children",
-    "compile",
-    "cpu",
-    "cuda",
-    "double",
-    "dump_patches",
-    "eval",
-    "extra_repr",
-    "float",
     "forward",
-    "get_buffer",
-    "get_extra_state",
-    "get_parameter",
-    "get_submodule",
-    "half",
-    "ipu",
-    "load_state_dict",
-    "modules",
-    "mtia",
-    "named_buffers",
-    "named_children",
-    "named_modules",
-    "named_parameters",
-    "parameters",
-    "reduce",
-    "register_backward_hook",
-    "register_buffer",
-    "register_forward_hook",
-    "register_forward_pre_hook",
-    "register_full_backward_hook",
-    "register_full_backward_pre_hook",
-    "register_load_state_dict_post_hook",
-    "register_load_state_dict_pre_hook",
-    "register_module",
-    "register_parameter",
-    "register_state_dict_post_hook",
-    "register_state_dict_pre_hook",
-    "requires_grad_",
-    "set_extra_state",
-    "set_submodule",
-    "share_memory",
-    "state_dict",
-    "to",
-    "to_empty",
-    "train",
-    "type",
-    "xpu",
-    "zero_grad"
+    "reduce"
    ],
    "class": "BoundSplit"
   },
@@ -7629,6 +6760,31 @@
   "TRUST_Q2": "<float>",
   "restricted_log_likelihood": "restricted_log_likelihood(U,y,F,log_ell,log_g,kernel)"
  },
+ "toporlogy.optimization.thermal": {
+  "MeanTemperature": {
+   "attrs": [
+    "name",
+    "needs"
+   ],
+   "class": "MeanTemperature"
+  },
+  "TemperatureRatio": {
+   "attrs": [
+    "name",
+    "needs",
+    "weights"
+   ],
+   "class": "TemperatureRatio"
+  },
+  "ThermalCompliance": {
+   "attrs": [
+    "name",
+    "needs"
+   ],
+   "class": "ThermalCompliance"
+  },
+  "nodal_density": "nodal_density(domain,x)"
+ },
  "toporlogy.optimization.transient": {
   "DynamicCompliance": {
    "attrs": [
@@ -7646,6 +6802,16 @@
   },
   "time_weights": "time_weights(n_steps,dt)"
  },
+ "toporlogy.optimization.truss_layout": {
+  "TrussLayout": {
+   "attrs": [],
+   "class": "TrussLayout"
+  },
+  "domain_nodes": "domain_nodes(domain,stride)",
+  "ground_structure": "ground_structure(nodes,inside,max_length,spacing)",
+  "michell_number": "michell_number(domain,fixed,F,max_nodes)",
+  "truss_layout": "truss_layout(nodes,held,loads,potential,sigma_t,sigma_c,start_length,tol,max_iter)"
+ },
  "toporlogy.optimization.uq": {
   "Estimate": {
    "attrs": [
@@ -7655,19 +6821,11 @@
    "class": "Estimate"
   },
   "FailedSamplesError": {
-   "attrs": [
-    "add_note",
-    "args",
-    "with_traceback"
-   ],
+   "attrs": [],
    "class": "FailedSamplesError"
   },
   "InadmissibleSampleError": {
-   "attrs": [
-    "add_note",
-    "args",
-    "with_traceback"
-   ],
+   "attrs": [],
    "class": "InadmissibleSampleError"
   },
   "MIN_TAIL_SAMPLES": "<int>",
@@ -7791,6 +6949,15 @@
    ],
    "class": "GCMMA"
   },
+  "InterpolationContinuation": {
+   "attrs": [
+    "finished",
+    "reset",
+    "state",
+    "update"
+   ],
+   "class": "InterpolationContinuation"
+  },
   "MMA": {
    "attrs": [
     "kkt_multipliers",
@@ -7913,11 +7080,7 @@
    "class": "MMA"
   },
   "MMASubproblemWarning": {
-   "attrs": [
-    "add_note",
-    "args",
-    "with_traceback"
-   ],
+   "attrs": [],
    "class": "MMASubproblemWarning"
   }
  },
@@ -7948,6 +7111,15 @@
     "update"
    ],
    "class": "BetaContinuation"
+  },
+  "InterpolationContinuation": {
+   "attrs": [
+    "finished",
+    "reset",
+    "state",
+    "update"
+   ],
+   "class": "InterpolationContinuation"
   },
   "Schedule": {
    "attrs": [
@@ -8283,6 +7455,13 @@
   "write_json": "write_json(path,data)",
   "write_obj": "write_obj(path,V,F)",
   "write_ply": "write_ply(path,V,F)"
+ },
+ "toporlogy.post.lattice": {
+  "GradedLattice": {
+   "attrs": [],
+   "class": "GradedLattice"
+  },
+  "graded_lattice": "graded_lattice(domain,density,lattice,cell_size,rho_min,solid_above,void_below,skin,points_per_cell)"
  },
  "toporlogy.post.mesh": {
   "area": "area(V,F,per_face)",
@@ -8646,11 +7825,7 @@
    "class": "DirectSolver"
   },
   "GMGConvergenceError": {
-   "attrs": [
-    "add_note",
-    "args",
-    "with_traceback"
-   ],
+   "attrs": [],
    "class": "GMGConvergenceError"
   },
   "GMGSolver": {
@@ -8684,11 +7859,7 @@
    "class": "BranchSwitch"
   },
   "ContinuationError": {
-   "attrs": [
-    "add_note",
-    "args",
-    "with_traceback"
-   ],
+   "attrs": [],
    "class": "ContinuationError"
   },
   "ContinuationPath": {
@@ -8830,11 +8001,7 @@
    "class": "EigenReport"
   },
   "ShiftError": {
-   "attrs": [
-    "add_note",
-    "args",
-    "with_traceback"
-   ],
+   "attrs": [],
    "class": "ShiftError"
   },
   "ShiftInvertResult": {
@@ -8854,11 +8021,7 @@
  },
  "toporlogy.solvers.gmg": {
   "GMGConvergenceError": {
-   "attrs": [
-    "add_note",
-    "args",
-    "with_traceback"
-   ],
+   "attrs": [],
    "class": "GMGConvergenceError"
   },
   "GMGSolver": {
@@ -8951,10 +8114,7 @@
   "CODES": "<tuple>",
   "LinearSolveFailure": {
    "attrs": [
-    "add_note",
-    "args",
-    "code",
-    "with_traceback"
+    "code"
    ],
    "class": "LinearSolveFailure"
   },
@@ -9018,18 +8178,7 @@
  },
  "toporlogy.solvers.saddle": {
   "BlockPreconditioner": {
-   "attrs": [
-    "H",
-    "T",
-    "adjoint",
-    "dot",
-    "matmat",
-    "matvec",
-    "ndim",
-    "rmatmat",
-    "rmatvec",
-    "transpose"
-   ],
+   "attrs": [],
    "class": "BlockPreconditioner"
   },
   "SaddleOperator": {
@@ -9058,11 +8207,7 @@
  "toporlogy.solvers.supernodal": {
   "AMALGAMATE": "<int>",
   "CholeskyPivotError": {
-   "attrs": [
-    "add_note",
-    "args",
-    "with_traceback"
-   ],
+   "attrs": [],
    "class": "CholeskyPivotError"
   },
   "SupernodalCholesky": {

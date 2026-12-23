@@ -122,6 +122,15 @@ def checked_selector(ctx: BuildContext, v: Any, key: str = "where") -> Any:
     return s
 
 
+def _density(ctx: BuildContext, what: str) -> float:
+    """``material.rho`` for a dynamic model. The schema's default 1.0 belongs to a dimensionless model: with a
+    ``units`` section it is refused (1 kg/m³, or 1 t/mm³ with mm and N, is no engineering material)."""
+    rho = float(ctx.material.get("rho", 1.0))
+    if ctx.config.get("units") is not None and rho == 1.0:
+        raise ValueError(f"{what} needs the density material.rho (or a material: {{catalog: ...}} record that has one)")
+    return rho
+
+
 def _case_weights(ctx: BuildContext, weights: list | None) -> list[float] | None:
     w = ctx.case_weights if weights is None else [float(v) for v in weights]
     if len(w) != ctx.n_cases:

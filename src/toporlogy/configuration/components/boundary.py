@@ -9,7 +9,7 @@ from typing import Any
 import numpy as np
 
 from toporlogy.configuration.helpers import (
-    _axis, _coord, _is_cylinder, _point, _vector, as_selector, checked_selector, find_bore,
+    _axis, _coord, _density, _is_cylinder, _point, _vector, as_selector, checked_selector, find_bore,
 )
 from toporlogy.configuration.registry import BuildContext, register
 
@@ -221,7 +221,7 @@ def register_boundary() -> None:
     def body_force(ctx: BuildContext, acceleration: list, density: float | None = None,
                    name: str | None = None) -> Any:
         """Design-independent body force density x acceleration on the whole part (density null = material.rho)."""
-        rho = ctx.material.get("rho", 1.0) if density is None else density
+        rho = _density(ctx, "body_force") if density is None else density
         return B.BodyForce(acceleration, rho, name)
 
     w = {"where": "selector"}

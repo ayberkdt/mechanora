@@ -71,6 +71,7 @@ import numpy as np
 import scipy.sparse as sp
 import torch
 
+from toporlogy.design.chain import nonnegative
 from toporlogy.fem.buckling import BucklingClusterWarning, LinearBuckling
 from toporlogy.fem.modal import find_clusters
 from toporlogy.fem.elastic import Elasticity
@@ -161,7 +162,7 @@ def inverse_load_factors(ctx: EvalContext, n_modes: int = 6, case: int = 0, pena
     act = torch.as_tensor(m.elements, dtype=torch.long)
     E = ctx.E.reshape(-1)[act]
     frac = torch.as_tensor(m.domain.frac.ravel()[m.elements], dtype=ctx.xphys.dtype)
-    EG = float(e0) * ctx.xphys.reshape(-1)[act].clamp_min(0.0) ** float(penal_g) * frac
+    EG = float(e0) * nonnegative(ctx.xphys.reshape(-1)[act]) ** float(penal_g) * frac
     if exclude is not None:
         ex = np.asarray(exclude, bool)
         if ex.shape != tuple(m.domain.shape):

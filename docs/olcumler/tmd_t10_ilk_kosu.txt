@@ -1,0 +1,92 @@
+python -m pytest tests/toporlogy/test_lattice.py -q -s -p no:randomly -p no:cacheprovider --durations=5 @ d299523
+
+LT1 2-D: isotropic 4.4e-16, anisotropic 4.0e-15
+.
+LT1 3-D: isotropic 8.9e-16, anisotropic 2.7e-15
+.
+LT1b iterations [44, 42] on 12³ and 24³
+.
+LT2 level 0: {'gyroid': 0.5, 'diamond': 0.5, 'primitive': 0.5}; density off by at most 0.0077
+.
+LT3 gyroid_sheet: largest deviation from cubic 2.2e-04
+.
+LT3 diamond_network: largest deviation from cubic 1.9e-04
+.
+LT3 octet: largest deviation from cubic 3.6e-03
+.
+LT4 largest K / bound: gyroid_sheet 1.000, diamond_sheet 1.000, primitive_sheet 1.000, iwp_sheet 1.000, gyroid_network 1.000, diamond_network 1.000, primitive_network 1.000, iwp_network 1.000, simple_cubic 1.000, bcc 1.000, octet 1.000
+.
+LT5 gyroid sheet, 24³ against 48³: [ 0.0134 -0.0002  0.0298]
+.
+LT6 recomputed entry 2.2e-08
+.
+LT7 gyroid_sheet: fit 1.2%, exponent 1.16 (thin) … 2.22, Zener 1.00 … 1.14
+.
+LT7 diamond_sheet: fit 1.0%, exponent 1.11 (thin) … 2.10, Zener 0.68 … 1.03
+.
+LT7 primitive_sheet: fit 2.3%, exponent 1.05 (thin) … 1.89, Zener 1.00 … 3.07
+.
+LT7 iwp_sheet: fit 0.6%, exponent 1.22 (thin) … 2.19, Zener 0.75 … 1.00
+.
+LT7 gyroid_network: fit 1.6%, exponent 2.10 (thin) … 2.27, Zener 1.00 … 2.29
+.
+LT7 diamond_network: fit 2.1%, exponent 2.67 (thin) … 2.43, Zener 1.00 … 2.33
+.
+LT7 primitive_network: fit 2.7%, exponent 2.29 (thin) … 2.05, Zener 0.36 … 1.00
+.
+LT7 iwp_network: fit 21.1%, exponent 5.51 (thin) … 3.20, Zener 0.01 … 1.00
+F
+LT7 simple_cubic: fit 1.6%, exponent 1.31 (thin) … 2.42, Zener 0.05 … 1.00
+.
+LT7 bcc: fit 0.3%, exponent 1.30 (thin) … 2.54, Zener 1.00 … 19.65
+.
+LT7 octet: fit 3.9%, exponent 1.16 (thin) … 2.41, Zener 1.00 … 1.85
+.
+LT8 derivative 1.3e-10; E(1) 7
+.
+LT9 octet at density 0.1: E100 / (ρ/9) = 1.444
+F
+LT10 gyroid_sheet, cells of 4: solid fraction 0.398 (design 0.399), 118032 triangles, watertight, 1 closed cavities; per cell: mean 0.000, largest 0.000; densities 0.00 … 1.00
+.
+=================================== FAILURES ===================================
+__________________________ test_lt7_law[iwp_network] ___________________________
+
+name = 'iwp_network'
+
+    @pytest.mark.parametrize("name", LATTICES)
+    def test_lt7_law(name: str) -> None:
+        law, r = LatticeLaw.fit(name), np.linspace(min(LATTICE_TABLE[name]), 1.0, 400)
+        v = law(r)
+        n = np.gradient(np.log(v), np.log(r))
+        print(f"\nLT7 {name}: fit {law.error:.1%}, exponent {n[0]:.2f} (thin) … {n[-1]:.2f}, Zener {law.zener[0]:.2f} … {law.zener[1]:.2f}")
+>       assert law.error <= 0.05 and np.all(np.diff(v) > 0) and v[-1] == 1.0 and np.all(v <= r * 1.02)
+E       AssertionError: assert (0.21136182630541522 <= 0.05)
+E        +  where 0.21136182630541522 = LatticeLaw(name='iwp_network', a=3.2059246990063834, b=1.7420755859755774, c=0.653295993012583, error=0.21136182630541522, zener=(0.00758813578583729, 1.0000000520000034)).error
+
+tests/toporlogy/test_lattice.py:112: AssertionError
+________________ test_lt9_octet_against_the_slender_strut_model ________________
+
+    def test_lt9_octet_against_the_slender_strut_model() -> None:
+        """Deshpande, Fleck & Ashby (2001) for slender pin-ended struts: E₁₀₀ = ρ E_s/9 (from memory)."""
+        r = min(LATTICE_TABLE["octet"])
+        q = float(cubic_moduli(*LATTICE_TABLE["octet"][r])["E100"]) / (r / 9)
+        print(f"\nLT9 octet at density {r}: E100 / (ρ/9) = {q:.3f}")
+>       assert 0.65 <= q <= 1.35
+E       assert 1.4443454548764885 <= 1.35
+
+tests/toporlogy/test_lattice.py:142: AssertionError
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+============================= slowest 5 durations ==============================
+38.73s call     tests/toporlogy/test_lattice.py::test_lt2_levels_and_densities
+15.55s call     tests/toporlogy/test_lattice.py::test_lt5_grid_refinement
+12.29s call     tests/toporlogy/test_lattice.py::test_lt6_table_is_what_the_code_computes
+2.72s call     tests/toporlogy/test_lattice.py::test_lt10_graded_infill_of_an_optimised_part
+0.87s call     tests/toporlogy/test_lattice.py::test_lt3_cubic_symmetry[octet]
+=========================== short test summary info ============================
+FAILED tests/toporlogy/test_lattice.py::test_lt7_law[iwp_network] - Assertion...
+FAILED tests/toporlogy/test_lattice.py::test_lt9_octet_against_the_slender_strut_model
+2 failed, 22 passed in 72.32s (0:01:12)
+exit code 1

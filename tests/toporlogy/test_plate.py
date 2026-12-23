@@ -227,3 +227,25 @@ def test_py3_yaml_refusals(change, match) -> None:
         cfg["physics"]["force"] = -1.0
     with pytest.raises((ValueError, ConfigError), match=match):
         build_setup(cfg)
+
+
+def test_rigid_motions_are_refused_before_the_solve() -> None:
+    """Regression (22 Dec 2026): a plate simply supported on one edge rotates about it; the singular system was solved
+    and gave a compliance of about 1e20. The rigid modes have zero stiffness energy, and supports that hold them pass."""
+    from toporlogy.fem.mechanisms import MechanismError
+    d = Domain((6, 4), h=1.0)
+    X = d.node_coords()
+    left, corner = np.flatnonzero(X[:, 0] == 0), np.flatnonzero((X[:, 0] == 6) & (X[:, 1] == 0))
+    one, F = np.ones(d.n_active), np.zeros(3 * d.nn)
+    F[3 * corner[0]] = 1.0
+    with pytest.raises(MechanismError, match="1 rigid motion"):
+        MindlinPlate(d, 0.1, 0.3, 3 * left).solve(one, F)
+    with pytest.raises(MechanismError, match="3 rigid motion"):
+        MindlinPlate(d, 0.1, 0.3, ()).solve(one, F)
+    for fixed in (np.r_[3 * left, 3 * corner], (3 * left[:1, None] + np.arange(3)).ravel()):   # line + point; one clamped node
+        w = MindlinPlate(d, 0.1, 0.3, fixed)
+        w.check_supports()
+        K = w.spd.matrix(one)
+        z, o = np.zeros(d.nn), np.ones(d.nn)
+        for m in (np.column_stack([o, z, z]), np.column_stack([X[:, 0], o, z]), np.column_stack([X[:, 1], z, o])):
+            assert np.abs(K @ m.ravel()).max() <= 1e-12 * np.abs(K.data).max() * np.abs(m).max()

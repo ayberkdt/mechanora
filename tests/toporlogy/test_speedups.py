@@ -103,13 +103,18 @@ def test_h1_bad_thread_count_is_refused():
 
 # ------------------------------------------------------------------------------------------------------ H2
 def _examples():
-    """Grid examples: a ``domain: {type: mesh}`` config is solved by MeshElasticity (fem.mesh Factorization), which
-    hands nothing to this SuperLU path (ag_topoloji_onkayit.md, AY)."""
+    """Grid examples with a displacement state: a ``domain: {type: mesh}`` config is solved by MeshElasticity
+    (fem.mesh Factorization), and the heat and flow problems assemble their own matrices; neither hands anything to this
+    SuperLU path (ag_topoloji_onkayit.md, AY)."""
     from toporlogy.configuration.mesh_build import is_mesh_config
     from toporlogy.configuration.resolve import read_config
     paths = sorted(glob.glob(str(REPO / "examples" / "*.yaml"))) + sorted(glob.glob(str(REPO / "examples" /
                                                                                         "research" / "*.yaml")))
-    return [p for p in paths if not is_mesh_config(read_config(p))]
+    def own_matrix(c):
+        ph = c.get("physics")
+        return (ph.get("type") if isinstance(ph, dict) else ph) in ("heat_conduction", "flow", "conjugate_heat",
+                                                                   "thermomechanical", "transient_heat")
+    return [p for p in paths if not is_mesh_config(c := read_config(p)) and not own_matrix(c)]
 
 
 @pytest.mark.parametrize("path", _examples(), ids=lambda p: Path(p).stem)

@@ -10,6 +10,7 @@ import json
 from pathlib import Path
 from typing import Any
 
+from _anchors import assert_anchor
 import numpy as np
 import pytest
 import torch
@@ -42,9 +43,9 @@ def test_ck0_default_path_is_bit_identical_to_the_pre_change_fingerprint() -> No
     ref = json.loads(FP.read_text(encoding="utf-8"))
     for key, cfg in (("heat2d", heat_cfg(2)), ("heat3d", heat_cfg(3)), ("dyn2d", dyn_cfg(2))):
         now = study_print(cfg)
-        assert now["f0"] == ref[key]["f0"], key
-        assert now["df0"] == ref[key]["df0"], key
-    assert grid_spd_print() == ref["grid_spd"]
+        assert_anchor(now["f0"], ref[key]["f0"], where=key)
+        assert_anchor(now["df0"], ref[key]["df0"], where=key)
+    assert_anchor(grid_spd_print(), ref["grid_spd"], where="grid_spd")
 
 
 # ------------------------------------------------------------------------------------------------- CK1

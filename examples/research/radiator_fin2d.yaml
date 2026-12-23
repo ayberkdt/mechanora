@@ -1,0 +1,22 @@
+# Spacecraft radiator panel, SI units. A 0.4 m x 0.2 m aluminium-like plate (half of a panel, 2 mm thick) receives 15 W
+# from an electronics box on its left edge and rejects it to deep space (3 K) from its front face only; where there is
+# no material there is no radiating area. Least mean temperature of the box interface for half of the plate's mass.
+# The properties are round numbers, not data of a material. Radiation: one face, view factor 1, no solar or Earth load.
+# physics heat_conduction: docs/foundations/prereg/TMD_T1_steady_heat.md
+name: radiator_fin2d
+domain: {type: box, shape: [80, 40], h: 0.005, thickness: 0.002}
+physics:
+  type: heat_conduction
+  conductivity: 170.0                                       # W/(m K)
+  power: 15.0                                               # W, spread over the nodes of source
+  source: {type: in_box, lo: [-0.001, 0.0], hi: [0.0, 0.05]}
+  sides: {emissivity: 0.85, T_env: 3.0, faces: 1}
+chain:
+  - {type: density_filter, rmin: 2.0}
+interpolation: {type: simp, penal: 3.0, emin_ratio: 1.0e-4}
+objective: {type: mean_temperature, where: {type: in_box, lo: [-0.001, 0.0], hi: [0.0, 0.05]}}
+constraints:
+  - {response: volume, upper: 0.5}
+optimizer: {type: mma, move: 0.2}
+run: {max_iter: 80, tol: 0.01}
+post: [{type: vtu}]

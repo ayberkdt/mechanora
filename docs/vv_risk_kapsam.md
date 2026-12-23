@@ -4,15 +4,15 @@ Kaynak: `tests/toporlogy/_vv_layers.py` (dosya → katman sınıflaması elle, d
 
 | Katman | core | geometry | boundary | design | fem | solvers | optimization | optimizers | configuration | execution | post | references |
 |:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| U unit / property | 54/798 | 3/30 | 1/11 | 14/175 | 29/367 | 7/102 | 29/402 | 7/110 | 12/147 | 4/34 | 6/76 | — |
-| MP material point | 58/738 | — | — | 10/150 | 32/328 | 2/44 | 22/251 | 7/115 | 8/109 | 1/13 | 4/55 | — |
-| EL element patch / quadrature | 26/277 | — | — | 3/32 | 33/378 | 3/53 | 6/74 | 3/36 | 3/40 | 2/23 | 3/40 | — |
-| AS assembly / BC / reactions | 30/342 | 1/23 | 7/77 | 2/59 | 35/385 | 7/98 | 4/90 | 2/59 | 3/49 | — | 1/20 | — |
-| AN analytical / MMS | 78/994 | — | 1/11 | 10/155 | 76/834 | 12/177 | 39/484 | 9/143 | 14/186 | 3/36 | 3/44 | — |
-| IS independent solver / implementation | 43/496 | — | 1/14 | 5/104 | 41/516 | 11/185 | 14/174 | 4/86 | 7/107 | 2/23 | 2/32 | — |
-| OG optimization / KKT / gradient | 36/389 | — | 4/40 | 21/241 | 54/527 | 7/98 | 66/639 | 28/319 | 32/341 | 10/106 | 3/54 | — |
-| E2E end-to-end geometry | 4/56 | 5/39 | — | 2/13 | 7/85 | — | 12/108 | 1/21 | 6/59 | 2/23 | 12/99 | — |
-| IC integration / compatibility | 19/177 | 2/34 | 4/30 | 13/147 | 25/229 | 1/4 | 27/260 | 11/134 | 38/354 | 19/167 | 3/20 | 1/11 |
+| U unit / property | 61/874 | 3/30 | 1/11 | 16/197 | 32/411 | 7/104 | 31/424 | 8/117 | 16/193 | 4/34 | 7/91 | — |
+| MP material point | 60/755 | — | — | 10/150 | 32/328 | 2/44 | 22/251 | 7/115 | 8/109 | 1/13 | 4/55 | — |
+| EL element patch / quadrature | 26/277 | — | — | 3/32 | 33/378 | 3/55 | 6/74 | 3/36 | 3/40 | 2/23 | 3/40 | — |
+| AS assembly / BC / reactions | 35/419 | 1/23 | 7/77 | 3/75 | 40/459 | 7/100 | 6/121 | 2/59 | 8/129 | 1/19 | 1/20 | — |
+| AN analytical / MMS | 88/1113 | — | 1/11 | 12/187 | 83/932 | 12/177 | 43/535 | 9/144 | 22/291 | 3/36 | 4/59 | — |
+| IS independent solver / implementation | 55/639 | — | 1/14 | 8/141 | 48/613 | 11/185 | 19/230 | 5/92 | 17/236 | 3/42 | 3/47 | — |
+| OG optimization / KKT / gradient | 43/483 | — | 4/40 | 24/279 | 61/618 | 8/104 | 70/685 | 28/320 | 39/445 | 11/125 | 4/69 | — |
+| E2E end-to-end geometry | 9/102 | 5/39 | — | 4/34 | 9/108 | — | 15/133 | 2/27 | 13/110 | 5/34 | 13/114 | — |
+| IC integration / compatibility | 31/313 | 2/34 | 4/30 | 17/190 | 32/319 | 2/10 | 33/322 | 12/140 | 51/494 | 23/197 | 4/35 | 1/11 |
 | PF performance | — | — | 2/25 | 1/14 | 4/45 | 3/37 | 4/27 | 1/14 | 2/22 | 1/1 | — | — |
 
 Boş hücreler (açık risk adayı; her biri bir risk değildir, örn. `references` için çoğu katman anlamsız):
@@ -20,7 +20,7 @@ Boş hücreler (açık risk adayı; her biri bir risk değildir, örn. `referenc
 - **U** (unit / property): references
 - **MP** (material point): geometry, boundary, references
 - **EL** (element patch / quadrature): geometry, boundary, references
-- **AS** (assembly / BC / reactions): execution, references
+- **AS** (assembly / BC / reactions): references
 - **AN** (analytical / MMS): geometry, references
 - **IS** (independent solver / implementation): geometry, references
 - **OG** (optimization / KKT / gradient): geometry, references
@@ -43,6 +43,7 @@ Katman sınıflaması (dosya → katmanlar):
 - `test_bc.py`: AS
 - `test_benchmark.py`: OG
 - `test_bifurcation.py`: U, AN, IS
+- `test_bolted_joint.py`: U, AN, IS, IC
 - `test_buckling.py`: EL, AN, OG
 - `test_buckling_geometry.py`: U, AN, IS, OG, E2E
 - `test_buckling_physics.py`: AN, OG
@@ -56,6 +57,7 @@ Katman sınıflaması (dosya → katmanlar):
 - `test_checkpoint.py`: OG, IC
 - `test_checkpoint_adjoint.py`: OG, PF
 - `test_cli.py`: IC
+- `test_cli_physics.py`: IC, E2E
 - `test_cli_threads.py`: IC, PF
 - `test_closed_forms.py`: U, AN
 - `test_cohesive.py`: U, MP, AS, AN
@@ -65,6 +67,7 @@ Katman sınıflaması (dosya → katmanlar):
 - `test_connectivity.py`: U, OG, E2E
 - `test_constitutive.py`: U, MP, AN
 - `test_contact.py`: EL, AS, AN
+- `test_continuation.py`: U, IS, IC, E2E
 - `test_continuation_singular.py`: AN, IS
 - `test_core.py`: U, EL, AS
 - `test_creep.py`: U, MP, AN
@@ -72,6 +75,7 @@ Katman sınıflaması (dosya → katmanlar):
 - `test_creep_plasticity.py`: U, MP, AN
 - `test_creep_temperature.py`: MP, AN, IS, OG
 - `test_creep_topology.py`: MP, AN, IS, OG
+- `test_crystal.py`: U, MP, AN, IS
 - `test_cure.py`: U, MP, AN
 - `test_cure_slab.py`: MP, AS, AN, IS
 - `test_curved_t10_degree.py`: EL, AN
@@ -87,6 +91,7 @@ Katman sınıflaması (dosya → katmanlar):
 - `test_enf_tie.py`: MP, EL, AS, AN
 - `test_exploration.py`: AN, OG
 - `test_exploration_runs.py`: OG, IC
+- `test_fail_safe.py`: AN, IS, OG, IC, E2E
 - `test_fatigue.py`: U, AN, IS
 - `test_fault_injection.py`: IC
 - `test_fea_finite_history.py`: MP, EL, AS, AN
@@ -100,6 +105,7 @@ Katman sınıflaması (dosya → katmanlar):
 - `test_finite_perzyna.py`: U, MP, AN, IS, AS
 - `test_finite_plasticity.py`: U, MP, AN, IS
 - `test_finite_viscoelastic.py`: U, MP, AN, IS, EL
+- `test_flow.py`: AS, AN, IS, OG, IC
 - `test_follower.py`: U, AN, OG, IC
 - `test_foundations_examples.py`: IC
 - `test_fractional.py`: U, MP, AN, IS
@@ -115,6 +121,7 @@ Katman sınıflaması (dosya → katmanlar):
 - `test_gtn_nucleation_coalescence.py`: MP, AN, IS
 - `test_gtn_search.py`: MP, IS
 - `test_heat.py`: EL, AN, OG
+- `test_heat_transfer.py`: U, AN, AS, IS
 - `test_history_fem.py`: MP, AS, AN, IS
 - `test_history_matching.py`: U, AN
 - `test_history_more_models.py`: MP, AS, IS
@@ -134,12 +141,14 @@ Katman sınıflaması (dosya → katmanlar):
 - `test_interface.py`: U, EL, AS, AN
 - `test_invariants.py`: U
 - `test_jintegral.py`: EL, AS, AN
+- `test_johnson_cook.py`: U, MP, AN, IS
 - `test_kesif_kaynakca.py`: IC
 - `test_kinematic_contract.py`: AS
 - `test_kkt_estimate.py`: OG
 - `test_kkt_stop.py`: OG, IC
 - `test_laminate.py`: U, MP, AN
 - `test_larc04.py`: U, MP, AN, IS
+- `test_lattice.py`: U, AN, IS, OG, IC, E2E
 - `test_lengthscale.py`: U, OG
 - `test_linear_elastic.py`: U, MP
 - `test_locate_zero.py`: AN
@@ -150,6 +159,7 @@ Katman sınıflaması (dosya → katmanlar):
 - `test_material_catalog.py`: MP, IC
 - `test_material_config.py`: MP, IC
 - `test_material_contract.py`: U, MP, IC
+- `test_material_data.py`: AS, OG, IS, IC
 - `test_material_design.py`: U, MP, AS, AN, IS, OG, IC
 - `test_material_identification.py`: U, MP, OG
 - `test_mechanisms.py`: AS
@@ -193,6 +203,7 @@ Katman sınıflaması (dosya → katmanlar):
 - `test_plastic_sensitivity.py`: MP, OG, IC
 - `test_plate.py`: U, AN, OG
 - `test_poisson_convention.py`: U, AN, OG, IC
+- `test_portability.py`: OG, IC
 - `test_post_cantilever.py`: E2E
 - `test_post_checks.py`: E2E
 - `test_post_pipeline.py`: E2E
@@ -201,9 +212,11 @@ Katman sınıflaması (dosya → katmanlar):
 - `test_properties.py`: U, MP, AN
 - `test_published_values.py`: IS, AN
 - `test_readme_limitations.py`: IC
+- `test_readme_workflow.py`: IC, E2E
 - `test_real_density.py`: U, OG
 - `test_registry_features.py`: IC
 - `test_regression.py`: IS, OG
+- `test_report.py`: IC, E2E
 - `test_research_examples.py`: IC
 - `test_residual.py`: AS
 - `test_result_contract.py`: IC, OG
@@ -225,6 +238,7 @@ Katman sınıflaması (dosya → katmanlar):
 - `test_spectral_second.py`: U, AN, IS
 - `test_speedups.py`: IS, OG, PF
 - `test_start_design.py`: U, IC
+- `test_steady_heat.py`: AS, AN, IS, OG, IC
 - `test_step_export.py`: U, IS, E2E, IC
 - `test_strength.py`: MP
 - `test_stress.py`: AN, OG
@@ -246,15 +260,18 @@ Katman sınıflaması (dosya → katmanlar):
 - `test_tensor_cofactor.py`: U, AN, IS
 - `test_thermoelastic.py`: AN, AS, OG
 - `test_thermoelastic_study.py`: AN, OG, IC
+- `test_thermomechanical.py`: AS, AN, IS, OG, IC
 - `test_thermoplastic.py`: U, MP, AN
 - `test_timoshenko_cantilever.py`: AN
 - `test_transient_checkpoint.py`: OG, PF, IC
 - `test_transient_heat.py`: AN, OG
 - `test_transient_study.py`: AN, IS, OG, IC
+- `test_truss_layout.py`: AN, IS, IC, E2E
 - `test_tsai_wu_admissibility.py`: MP
 - `test_units.py`: U, IC
 - `test_uq.py`: U, AN, OG
 - `test_usability.py`: U, OG, IC
+- `test_vibration.py`: U, AN, AS, IS, OG, IC
 - `test_viscoelastic.py`: U, MP, AN
 - `test_viscoelastic_aniso.py`: U, MP, AN, IS
 - `test_viscoelastic_minmax_switch.py`: OG, E2E

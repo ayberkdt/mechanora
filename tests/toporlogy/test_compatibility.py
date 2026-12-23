@@ -56,17 +56,32 @@ def two_case_supports(base: dict[str, Any]) -> list[dict[str, Any]]:
 
 
 TRANSIENT = ("transient_heat", "dynamics_newmark")
+OTHER_STATE = ("heat_conduction", "flow", "conjugate_heat")           # static state, but no displacement field
 HEAT_BASE = {k: v for k, v in B2.items() if k != "load_cases"}        # heat: no load cases, supports are sinks
+FLOW_BASE = {k: v for k, v in HEAT_BASE.items() if k != "supports"}   # flow: no supports either
+FLOW = {"viscosity": 1.0, "alpha_max": 100.0,
+        "inlets": [{"where": {"type": "plane", "axis": "x", "at": "min"}, "velocity": [1.0, 0.0]}],
+        "outlets": [{"where": {"type": "plane", "axis": "x", "at": "max"}}]}
 
 
 def physics_for(p: str) -> tuple[dict[str, Any], dict[str, Any]]:
     """(base config, physics spec) able to build physics ``p`` with a volume constraint."""
     if p == "transient_heat":
         return HEAT_BASE, {"type": p, "dt": 0.5, "n_steps": 3, "source_density": 1.0}
+    if p == "heat_conduction":
+        return HEAT_BASE, {"type": p, "source_density": 1.0}
+    if p == "flow":
+        return FLOW_BASE, {"type": p, **FLOW}
+    if p == "conjugate_heat":
+        return FLOW_BASE, {"type": p, **FLOW, "k_fluid": 1.0, "k_solid": 10.0, "heat_capacity": 1.0,
+                           "source_density": 1.0}
     if p == "dynamics_newmark":
         return B2, {"type": p, "dt": 1.0, "n_steps": 3}
     if p == "thermoelastic":
         return B2, {"type": p, "alpha": 1e-2}
+    if p == "thermomechanical":
+        return B2, {"type": p, "alpha": 1e-2, "heat": {"source_density": 1.0, "sinks": [
+            {"where": {"type": "plane", "axis": "x", "at": "min"}, "value": 0.0}]}}
     if p == "plate":
         return HEAT_BASE, {"type": p, "thickness": 0.1, "pressure": 1.0}         # own load, no load cases
     return (B3 if p == "elasticity_gmg" else B2), {"type": p}
@@ -83,9 +98,21 @@ STATE = {  # response spec (objective) for a state response
     "end_strain_energy": "end_strain_energy",
     "scenario_compliance": "scenario_compliance",
     "compliance_case": "compliance_case",
+    "fail_safe_compliance": {"type": "fail_safe_compliance", "size": 1},
+    "harmonic_compliance": {"type": "harmonic_compliance", "frequency": 0.1},
+    "harmonic_displacement": {"type": "harmonic_displacement", "frequency": 0.1, "direction": "y",
+                              "where": {"type": "point", "at": ["max", "min"]}},
     "transient_thermal_compliance": "transient_thermal_compliance",
     "dynamic_compliance": "dynamic_compliance",
+    "thermal_compliance": "thermal_compliance",
+    "mean_temperature": "mean_temperature",
+    "peak_temperature": {"type": "peak_temperature", "T_max": 10.0},
+    "flow_dissipation": "flow_dissipation",
+    "pressure_drop": {"type": "pressure_drop", "inlet": {"type": "plane", "axis": "x", "at": "min"},
+                      "outlet": {"type": "plane", "axis": "x", "at": "max"}},
 }
+HEAT_RESPONSES = ("thermal_compliance", "mean_temperature", "peak_temperature")
+FLOW_RESPONSES = ("flow_dissipation", "pressure_drop")
 EIGEN = {"frequency": {"type": "maximize", "response": {"type": "frequency"}},
          "eigenvalue": {"type": "maximize", "response": {"type": "eigenvalue"}},
          "min_eigenvalue_ks": {"type": "maximize", "response": {"type": "min_eigenvalue_ks"}},
@@ -95,7 +122,7 @@ EIGEN = {"frequency": {"type": "maximize", "response": {"type": "frequency"}},
 def cell_probe(response: str, physics: str) -> dict[str, Any]:
     base, ph = physics_for(physics)
     if response == "buckling":
-        no_state = physics == "modal" or physics in TRANSIENT
+        no_state = physics == "modal" or physics in TRANSIENT or physics in OTHER_STATE
         obj = "end_compliance" if physics == "nonlinear_elasticity" else "volume" if no_state else "compliance"
         cons = [BUCK] if no_state else [VOL, BUCK]
         return mod(base, physics=ph, objective=obj, constraints=cons)
@@ -107,7 +134,7 @@ def cell_probe(response: str, physics: str) -> dict[str, Any]:
     c = mod(base, physics=ph, objective=spec)
     if response == "robust_compliance":
         c["chain"] = [{"type": "density_filter", "rmin": 1.5}, {"type": "heaviside_projection", "beta": 1.0}]
-    if response == "displacement" and base is B3:
+    if response in ("displacement", "harmonic_displacement") and base is B3:
         c["objective"]["where"]["at"] = ["max", "min", "min"]
     return c
 
@@ -117,11 +144,17 @@ def cell_pattern(response: str, physics: str) -> str:
         return r"needs physics modal"
     if response in ("end_compliance", "end_strain_energy"):
         return r"needs physics nonlinear_elasticity"
+    if response in ("fail_safe_compliance", "harmonic_compliance", "harmonic_displacement"):
+        return r"needs physics elasticity"
     if response == "transient_thermal_compliance":
         return r"needs physics transient_heat"
     if response == "dynamic_compliance":
         return r"needs physics dynamics_newmark"
-    if physics in TRANSIENT:
+    if response in HEAT_RESPONSES:
+        return r"needs physics heat_conduction, conjugate_heat or thermomechanical"
+    if response in FLOW_RESPONSES:
+        return r"needs physics flow or conjugate_heat"
+    if physics in TRANSIENT or physics in OTHER_STATE:
         return rf"unsupported combination \(catalog\): response {response} with physics {physics}: needs the static " \
                r"state u"
     if physics == "modal":

@@ -40,6 +40,7 @@ import torch
 from toporlogy.core.linear_elastic import isotropic_moduli, plane_bulk_modulus
 from toporlogy.references import cite
 from toporlogy.core.domain import Domain
+from toporlogy.design.chain import unit_interval
 
 __all__ = ["SIMP", "RAMP", "HashinShtrikman", "hashin_shtrikman_moduli", "hashin_shtrikman_bounds",
            "simp_admissible_penal", "hs_admissible_exponents", "inverse_modulus"]
@@ -187,6 +188,40 @@ class HashinShtrikman(torch.nn.Module):
 
     def forward(self, xphys: torch.Tensor) -> torch.Tensor:
         Emin = self.emin_ratio * self.E0
-        x = xphys.clamp(0.0, 1.0)
+        x = unit_interval(xphys)
         return (Emin + self.young(x) * (self.E0 - Emin)) * self.frac.to(xphys.dtype)
 
+
+class LatticeInterpolation(torch.nn.Module):
+    """Relative density of a periodic lattice → Young's modulus: E = E0 E_L(x̄) for x̄ ≥ ρ_min with the homogenised law
+    of :class:`toporlogy.core.lattice.LatticeLaw`, and E = E0 E_L(ρ_min) (x̄/ρ_min)^q below, so that densities thinner
+    than the lattice can be built are uneconomic (C0 at ρ_min). Grey is a real material here: no projection needed.
+
+    The element keeps the Poisson's ratio of the solid and is isotropic. That is an approximation: the lattice is cubic
+    (``law.zener``), and lattices with a Zener ratio far from one are refused unless ``anisotropic`` says that the
+    error is accepted."""
+
+    frac: torch.Tensor
+
+    def __init__(self, domain: Domain, cell: str = "gyroid_sheet", E0: float = 1.0, rho_min: float = 0.1,
+                 q: float = 3.0, emin_ratio: float = 1e-6, anisotropic: bool = False) -> None:
+        super().__init__()
+        from toporlogy.core.lattice import LatticeLaw
+        self.law = LatticeLaw.fit(cell)
+        if not (self.law.smallest <= rho_min < 1 and q >= 1 and 0 < emin_ratio < 1):
+            raise ValueError(f"{self.law.smallest:g} <= rho_min < 1 (the law of {cell} starts there), q >= 1 and "
+                             "0 < emin_ratio < 1 are required")
+        lo, hi = self.law.zener
+        if not anisotropic and (lo < 0.75 or hi > 1.35):
+            raise ValueError(f"{cell} is far from isotropic (Zener ratio {lo:.2f} to {hi:.2f}): the isotropic law "
+                             "would misjudge it; choose gyroid_sheet, or set anisotropic: true to accept the error")
+        self.E0, self.rho_min, self.q, self.emin_ratio = float(E0), float(rho_min), float(q), float(emin_ratio)
+        self.register_buffer("frac", torch.as_tensor(domain.frac, dtype=torch.float64))
+
+    def forward(self, xphys: torch.Tensor) -> torch.Tensor:
+        x = unit_interval(xphys)
+        low = float(self.law(self.rho_min)) * (x / self.rho_min) ** self.q
+        above = x >= self.rho_min
+        e = torch.where(above, self.law(torch.where(above, x, torch.ones_like(x))), low)
+        Emin = self.emin_ratio * self.E0
+        return (Emin + e * (self.E0 - Emin)) * self.frac.to(xphys.dtype)
