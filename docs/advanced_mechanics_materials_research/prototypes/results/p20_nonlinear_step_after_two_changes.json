@@ -1,0 +1,54 @@
+{
+ "small": {
+  "today": {
+   "dof": 8019,
+   "iterations": [
+    5,
+    8
+   ],
+   "wall_s": 31.408382395000444,
+   "end_force_N": 404939073.5101202,
+   "lu_fallbacks": 0,
+   "peak_MB": 806.890625
+  },
+  "changed": {
+   "dof": 8019,
+   "iterations": [
+    5,
+    8
+   ],
+   "wall_s": 1.8321812160002082,
+   "end_force_N": 404939073.51011974,
+   "lu_fallbacks": 0,
+   "peak_MB": 764.390625
+  },
+  "displacement_difference": 1.1926223897340549e-15
+ },
+ "medium": {
+  "p11_wall_s": 402.58570593500053,
+  "changed": {
+   "dof": 38475,
+   "iterations": [
+    6,
+    8
+   ],
+   "wall_s": 19.691072147999876,
+   "end_force_N": 404783018.8243741,
+   "lu_fallbacks": 0,
+   "peak_MB": 1786.3515625
+  }
+ },
+ "large": {
+  "changed": {
+   "dof": 107163,
+   "iterations": [
+    6,
+    8
+   ],
+   "wall_s": 103.62173990899919,
+   "end_force_N": 404735207.5976896,
+   "lu_fallbacks": 0,
+   "peak_MB": 4415.55078125
+  }
+ }
+}

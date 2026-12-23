@@ -1,0 +1,316 @@
+{
+ "ellipticity": {
+  "SaintVenantKirchhoff": {
+   "isochoric_tension": {
+    "lost_at": null,
+    "refused_at": null,
+    "checked_to": 4.0
+   },
+   "isochoric_compression": {
+    "lost_at": null,
+    "refused_at": null,
+    "checked_to": 0.2
+   },
+   "uniaxial_strain_compression": {
+    "lost_at": 0.7050000000000001,
+    "refused_at": null,
+    "checked_to": 0.2
+   },
+   "simple_shear": {
+    "lost_at": null,
+    "refused_at": null,
+    "checked_to": 4.0
+   }
+  },
+  "NeoHooke": {
+   "isochoric_tension": {
+    "lost_at": null,
+    "refused_at": null,
+    "checked_to": 4.0
+   },
+   "isochoric_compression": {
+    "lost_at": null,
+    "refused_at": null,
+    "checked_to": 0.2
+   },
+   "uniaxial_strain_compression": {
+    "lost_at": null,
+    "refused_at": null,
+    "checked_to": 0.2
+   },
+   "simple_shear": {
+    "lost_at": null,
+    "refused_at": null,
+    "checked_to": 4.0
+   }
+  },
+  "MooneyRivlin": {
+   "isochoric_tension": {
+    "lost_at": null,
+    "refused_at": null,
+    "checked_to": 4.0
+   },
+   "isochoric_compression": {
+    "lost_at": null,
+    "refused_at": null,
+    "checked_to": 0.2
+   },
+   "uniaxial_strain_compression": {
+    "lost_at": null,
+    "refused_at": null,
+    "checked_to": 0.2
+   },
+   "simple_shear": {
+    "lost_at": null,
+    "refused_at": null,
+    "checked_to": 4.0
+   }
+  },
+  "Gent": {
+   "isochoric_tension": {
+    "lost_at": null,
+    "refused_at": null,
+    "checked_to": 4.0
+   },
+   "isochoric_compression": {
+    "lost_at": null,
+    "refused_at": null,
+    "checked_to": 0.2
+   },
+   "uniaxial_strain_compression": {
+    "lost_at": null,
+    "refused_at": null,
+    "checked_to": 0.2
+   },
+   "simple_shear": {
+    "lost_at": null,
+    "refused_at": null,
+    "checked_to": 4.0
+   }
+  },
+  "ArrudaBoyce": {
+   "isochoric_tension": {
+    "lost_at": null,
+    "refused_at": null,
+    "checked_to": 4.0
+   },
+   "isochoric_compression": {
+    "lost_at": null,
+    "refused_at": null,
+    "checked_to": 0.2
+   },
+   "uniaxial_strain_compression": {
+    "lost_at": null,
+    "refused_at": null,
+    "checked_to": 0.2
+   },
+   "simple_shear": {
+    "lost_at": null,
+    "refused_at": null,
+    "checked_to": 4.0
+   }
+  },
+  "Ogden": {
+   "isochoric_tension": {
+    "lost_at": null,
+    "refused_at": null,
+    "checked_to": 4.0
+   },
+   "isochoric_compression": {
+    "lost_at": null,
+    "refused_at": null,
+    "checked_to": 0.2
+   },
+   "uniaxial_strain_compression": {
+    "lost_at": null,
+    "refused_at": null,
+    "checked_to": 0.2
+   },
+   "simple_shear": {
+    "lost_at": null,
+    "refused_at": null,
+    "checked_to": 4.0
+   }
+  },
+  "FiberTension": {
+   "isochoric_tension": {
+    "lost_at": null,
+    "refused_at": null,
+    "checked_to": 4.0
+   },
+   "isochoric_compression": {
+    "lost_at": null,
+    "refused_at": null,
+    "checked_to": 0.2
+   },
+   "uniaxial_strain_compression": {
+    "lost_at": null,
+    "refused_at": null,
+    "checked_to": 0.2
+   },
+   "simple_shear": {
+    "lost_at": null,
+    "refused_at": null,
+    "checked_to": 4.0
+   }
+  },
+  "FiniteJ2Hencky (elastic)": {
+   "isochoric_tension": {
+    "lost_at": 3.36,
+    "refused_at": null,
+    "checked_to": 4.0
+   },
+   "isochoric_compression": {
+    "lost_at": 0.265,
+    "refused_at": null,
+    "checked_to": 0.2
+   },
+   "uniaxial_strain_compression": {
+    "lost_at": null,
+    "refused_at": null,
+    "checked_to": 0.2
+   },
+   "simple_shear": {
+    "lost_at": 2.22,
+    "refused_at": null,
+    "checked_to": 4.0
+   }
+  }
+ },
+ "rotation": {
+  "angle_deg_at_0.01_yield": 0.40514318632196955,
+  "angle_deg_at_1_yield": 4.052267944383116
+ },
+ "invalid": [
+  {
+   "model": "PhysicalJ2",
+   "condition": "K < 0",
+   "result": "refused (ValueError: K must be finite and > 0, got -160000000000.0)"
+  },
+  {
+   "model": "PhysicalJ2",
+   "condition": "yield stress = 0",
+   "result": "refused (ValueError: yield_stress must be finite and > 0, got 0.0)"
+  },
+  {
+   "model": "PhysicalJ2",
+   "condition": "softening H < 0 without regularisation",
+   "result": "refused (ValueError: hardening must be finite and >= 0, got -1000000000.0)"
+  },
+  {
+   "model": "PhysicalJ2",
+   "condition": "saturation stress below yield (softening)",
+   "result": "refused (ValueError: PhysicalJ2: saturation_stress >= yield_stress and saturation_rate > 0 )"
+  },
+  {
+   "model": "J2Plasticity",
+   "condition": "nu = 0.5",
+   "result": "refused (ValueError: E > 0 and -1 < nu < 0.5 are required (nu = 0.5 / -1 are limits, not in)"
+  },
+  {
+   "model": "Perzyna",
+   "condition": "rate exponent m <= 0",
+   "result": "refused (ValueError: m must be finite and > 0, got -1.0)"
+  },
+  {
+   "model": "DruckerPrager",
+   "condition": "a_flow > a (negative dissipation possible)",
+   "result": "refused (ValueError: DruckerPrager: a_flow must be in (0, a], got 0.3 > a = 0.1)"
+  },
+  {
+   "model": "DruckerPrager",
+   "condition": "a < 0",
+   "result": "refused (ValueError: a must be finite and > 0, got -0.2)"
+  },
+  {
+   "model": "Chaboche",
+   "condition": "C_i < 0",
+   "result": "refused (ValueError: C_i must be finite and > 0, got -1000000000.0)"
+  },
+  {
+   "model": "Chaboche",
+   "condition": "b < 0",
+   "result": "refused (ValueError: b must be finite and >= 0, got -1.0)"
+  },
+  {
+   "model": "Hill48",
+   "condition": "indefinite quadratic form",
+   "result": "refused (ValueError: Hill48: the metric must be positive definite on deviators (FG + GH + H)"
+  },
+  {
+   "model": "GTN",
+   "condition": "q3 < 0",
+   "result": "refused (ValueError: q3 must be finite and >= 0.0, got -1.0)"
+  },
+  {
+   "model": "GTN",
+   "condition": "porosity above the limit",
+   "result": "refused (ValueError: GTN: porosity 0.9 must be below f_lim = 0.666667 (the yield surface is)"
+  },
+  {
+   "model": "IsotropicDamage",
+   "condition": "snap-back element (band too wide)",
+   "result": "refused (ValueError: IsotropicDamage: eps_f = 2 Gf/(h s0) must exceed eps_0 = s0/E, i.e. h )"
+  },
+  {
+   "model": "CohesiveLaw",
+   "condition": "fracture energy below the elastic limit energy",
+   "result": "refused (ValueError: CohesiveLaw: mode I needs delta_f = 2Gc/strength > delta_0 = strength/)"
+  },
+  {
+   "model": "CohesiveLaw",
+   "condition": "G_IIc < G_Ic with a B-K exponent",
+   "result": "ACCEPTED"
+  },
+  {
+   "model": "NortonCreep",
+   "condition": "n < 1",
+   "result": "ACCEPTED"
+  },
+  {
+   "model": "MooneyRivlin",
+   "condition": "C10 < 0 (Baker-Ericksen, C10 + C01 > 0)",
+   "result": "refused (ValueError: C10 must be finite and > 0, got -100000.0)"
+  },
+  {
+   "model": "MooneyRivlin",
+   "condition": "C01 < 0 (not polyconvex)",
+   "result": "refused (ValueError: C01 must be finite and >= 0, got -100000.0)"
+  },
+  {
+   "model": "Gent",
+   "condition": "J_m <= 0",
+   "result": "refused (ValueError: Jm must be finite and > 0, got -1.0)"
+  },
+  {
+   "model": "ArrudaBoyce",
+   "condition": "N < 1",
+   "result": "ACCEPTED"
+  },
+  {
+   "model": "Ogden",
+   "condition": "mu < 0",
+   "result": "refused (ValueError: Ogden: each term needs finite alpha != 0 and mu > 0, got mu=-1000000.0)"
+  },
+  {
+   "model": "Ogden",
+   "condition": "-1 < alpha < 1 (not polyconvex)",
+   "result": "ACCEPTED"
+  },
+  {
+   "model": "FiberTension",
+   "condition": "k1 < 0",
+   "result": "refused (ValueError: k1 must be finite and > 0, got -1000000.0)"
+  },
+  {
+   "model": "PronySeries",
+   "condition": "negative amplitude",
+   "result": "refused (ValueError: PronySeries: branch amplitudes must be finite and >= 0 (no negative br)"
+  },
+  {
+   "model": "Orthotropic",
+   "condition": "not positive definite",
+   "result": "refused (ValueError: the elastic constants do not give a positive definite stiffness (check)"
+  }
+ ]
+}

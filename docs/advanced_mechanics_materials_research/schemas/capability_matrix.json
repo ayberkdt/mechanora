@@ -1,0 +1,1996 @@
+{
+ "meta": {
+  "title": "Capability matrix",
+  "date": "2026-12-24",
+  "repository": "https://github.com/ayberkdt/toporlogy",
+  "audited_commit": "c592772",
+  "language": "keys English, texts Turkish",
+  "fields": {
+   "class": "1..7, see classes",
+   "also": "further classes that apply as well",
+   "code": "file:symbol in the audited commit",
+   "tests": "test files",
+   "docs": "documents or preregistrations"
+  }
+ },
+ "classes": {
+  "1": "uygulanmış ve doğrulanmış",
+  "2": "uygulanmış, doğrulaması eksik",
+  "3": "yalnız malzeme noktası ya da bölge hesabı",
+  "4": "sonlu eleman analizi var, optimizasyon bağı yok",
+  "5": "optimizasyonda var, kapsamı sınırlı",
+  "6": "deneysel ya da endüstriyel doğrulama yok",
+  "7": "yok"
+ },
+ "items": [
+  {
+   "id": "C001",
+   "work_package": "WP01",
+   "capability": "Tensör cebiri: Voigt, Mandel, izdüşüm, değişmez, döndürme",
+   "class": 1,
+   "also": [],
+   "code": [
+    "src/toporlogy/core/tensor.py:stress_to_voigt",
+    "src/toporlogy/core/tensor.py:stiffness_to_mandel",
+    "src/toporlogy/core/tensor.py:volumetric_projector",
+    "src/toporlogy/core/tensor.py:rotate4",
+    "src/toporlogy/core/tensor.py:lode_angle"
+   ],
+   "tests": [
+    "tests/toporlogy/test_tensor.py",
+    "tests/toporlogy/test_invariants.py"
+   ],
+   "docs": [
+    "docs/foundations/TENSOR_CONTRACT.md"
+   ],
+   "note": "Üçüncü mertebe tensör işlemi yok; bugün ihtiyaç da yok."
+  },
+  {
+   "id": "C002",
+   "work_package": "WP01",
+   "capability": "Spektral tensör fonksiyonları: tekrarlı özdeğer, birinci ve ikinci Fréchet türevi, VJP, HVP",
+   "class": 1,
+   "also": [],
+   "code": [
+    "src/toporlogy/core/spectral.py:spectral_function",
+    "src/toporlogy/core/spectral.py:spectral_frechet",
+    "src/toporlogy/core/spectral.py:spectral_vjp",
+    "src/toporlogy/core/spectral.py:spectral_second",
+    "src/toporlogy/core/spectral.py:spectral_hvp"
+   ],
+   "tests": [
+    "tests/toporlogy/test_spectral.py",
+    "tests/toporlogy/test_spectral_second.py"
+   ],
+   "docs": [
+    "docs/foundations/prereg/T_spectral.md"
+   ],
+   "note": "Logaritmik gerinim köprüsünün iki yapı taşı hazır."
+  },
+  {
+   "id": "C003",
+   "work_package": "WP01",
+   "capability": "Sonlu deformasyon kinematiği: F, kutupsal ayrışım, gerinim ve gerilme ölçüleri",
+   "class": 1,
+   "also": [],
+   "code": [
+    "src/toporlogy/core/tensor.py:deformation_state",
+    "src/toporlogy/core/tensor.py:polar_decomposition",
+    "src/toporlogy/core/tensor.py:hencky_strain",
+    "src/toporlogy/core/tensor.py:cauchy_from_pk2"
+   ],
+   "tests": [
+    "tests/toporlogy/test_tensor.py",
+    "tests/toporlogy/test_tensor_cofactor.py",
+    "tests/toporlogy/test_frame_invariance.py"
+   ],
+   "docs": [
+    "docs/foundations/TENSOR_CONTRACT.md",
+    "docs/foundations/NONLINEAR_CONTINUUM.md"
+   ],
+   "note": "Biot gerinimi ayrı fonksiyon değil; U − I olarak bir satır."
+  },
+  {
+   "id": "C004",
+   "work_package": "WP01",
+   "capability": "Çarpımsal ayrıştırma F = Fe Fp (J2, Perzyna, GTN)",
+   "class": 4,
+   "also": [
+    6
+   ],
+   "code": [
+    "src/toporlogy/core/finite_plasticity.py:FiniteJ2Hencky",
+    "src/toporlogy/core/finite_plasticity.py:FinitePerzynaHencky",
+    "src/toporlogy/core/finite_plasticity.py:FiniteGTNHencky"
+   ],
+   "tests": [
+    "tests/toporlogy/test_finite_plasticity.py",
+    "tests/toporlogy/test_finite_perzyna.py",
+    "tests/toporlogy/test_fea_finite_history.py"
+   ],
+   "docs": [
+    "docs/foundations/prereg/ASM_F1_finite_j2.md",
+    "docs/foundations/prereg/ASM_F2_finite_perzyna.md"
+   ],
+   "note": "Isıl çarpan Fθ yok."
+  },
+  {
+   "id": "C005",
+   "work_package": "WP01",
+   "capability": "Eğrisel koordinatlar, kovaryant ve kontravaryant bileşenler",
+   "class": 7,
+   "also": [],
+   "code": [],
+   "tests": [],
+   "docs": [],
+   "note": "Yalnız eğri kabuk isterse gerekli."
+  },
+  {
+   "id": "C006",
+   "work_package": "WP01",
+   "capability": "Nesnel gerilme hızları (Jaumann, Green–Naghdi, logaritmik)",
+   "class": 7,
+   "also": [],
+   "code": [],
+   "tests": [],
+   "docs": [],
+   "note": "Hipoelastik yol yok; Hencky ve çarpımsal formülasyon onu gereksiz kılıyor."
+  },
+  {
+   "id": "C007",
+   "work_package": "WP01",
+   "capability": "Küçük gerinim yasalarının sonlu gerinime taşınması",
+   "class": 7,
+   "also": [],
+   "code": [],
+   "tests": [],
+   "docs": [],
+   "note": "Prototip P03: 17 model, yaklaşık 45 satır."
+  },
+  {
+   "id": "C010",
+   "work_package": "WP02",
+   "capability": "Doğrusal elastisite: izotropik, ortotropik, genel anizotropik; koşul sayısı ve eliptiklik",
+   "class": 1,
+   "also": [],
+   "code": [
+    "src/toporlogy/core/linear_elastic.py:ElasticTensor",
+    "src/toporlogy/core/linear_elastic.py:strong_ellipticity",
+    "src/toporlogy/core/anisotropy.py:directional_extrema"
+   ],
+   "tests": [
+    "tests/toporlogy/test_linear_elastic.py",
+    "tests/toporlogy/test_anisotropy.py",
+    "tests/toporlogy/test_elastic_conditioning.py"
+   ],
+   "docs": [
+    "docs/foundations/ELASTIC_CONDITIONING.md"
+   ],
+   "note": "Yön uç değerleri örnekleme ve iyileştirmeyle; kanıtlanmış sınır değil (risk R03)."
+  },
+  {
+   "id": "C011",
+   "work_package": "WP02",
+   "capability": "Hiperelastik yasalar: Mooney–Rivlin, Gent, Arruda–Boyce, Ogden, FiberTension",
+   "class": 4,
+   "also": [
+    6
+   ],
+   "code": [
+    "src/toporlogy/core/hyperelastic.py:MooneyRivlin",
+    "src/toporlogy/core/hyperelastic.py:Gent",
+    "src/toporlogy/core/hyperelastic.py:ArrudaBoyce",
+    "src/toporlogy/core/hyperelastic.py:Ogden",
+    "src/toporlogy/core/hyperelastic.py:FiberTension"
+   ],
+   "tests": [
+    "tests/toporlogy/test_hyperelastic.py",
+    "tests/toporlogy/test_fea_finite_history.py"
+   ],
+   "docs": [
+    "docs/foundations/prereg/ASM_H1_hyperelastic.md"
+   ],
+   "note": "FE denemesi MooneyRivlin ile. ArrudaBoyce N < 1 ve Ogden |α| < 1 sessizce kabul ediliyor (P02)."
+  },
+  {
+   "id": "C012",
+   "work_package": "WP02",
+   "capability": "Büyük yer değiştirmeli topoloji optimizasyonu (SVK, neo-Hooke)",
+   "class": 5,
+   "also": [],
+   "code": [
+    "src/toporlogy/fem/nonlinear.py:NonlinearElasticity",
+    "src/toporlogy/optimization/nonlinear.py:EndCompliance",
+    "src/toporlogy/fem/nonlinear.py:EnergyInterpolation"
+   ],
+   "tests": [
+    "tests/toporlogy/test_nonlinear.py",
+    "tests/toporlogy/test_nonlinear_foundations.py"
+   ],
+   "docs": [
+    "docs/foundations/NONLINEAR_CONTINUUM.md"
+   ],
+   "note": "Düzenli ağ, birim modül ölçeği, sıfırdan farklı verilen yer değiştirme yok."
+  },
+  {
+   "id": "C013",
+   "work_package": "WP02",
+   "capability": "J2 plastisitesiyle topoloji optimizasyonu, yola bağlı adjoint",
+   "class": 5,
+   "also": [],
+   "code": [
+    "src/toporlogy/core/constitutive.py:J2Plasticity",
+    "src/toporlogy/optimization/nonlinear.py:PlasticDissipation"
+   ],
+   "tests": [
+    "tests/toporlogy/test_plastic_sensitivity.py"
+   ],
+   "docs": [
+    "docs/vv_katalog.json"
+   ],
+   "note": "Akma gerilmesi eleman modülüyle ölçeklenir (risk R09)."
+  },
+  {
+   "id": "C014",
+   "work_package": "WP02",
+   "capability": "Fiziksel birimli plastisite ve viskoplastisite: J2, Perzyna, Drucker–Prager",
+   "class": 4,
+   "also": [
+    6
+   ],
+   "code": [
+    "src/toporlogy/core/viscoplastic.py:PhysicalJ2",
+    "src/toporlogy/core/viscoplastic.py:Perzyna",
+    "src/toporlogy/core/viscoplastic.py:DruckerPrager"
+   ],
+   "tests": [
+    "tests/toporlogy/test_viscoplastic.py",
+    "tests/toporlogy/test_history_physical.py",
+    "tests/toporlogy/test_history_more_models.py"
+   ],
+   "docs": [
+    "docs/foundations/RATE_DEPENDENT_CONSTITUTIVE.md"
+   ],
+   "note": "NEML 1.5.4 ile ≤ 2,7e-13 (P10)."
+  },
+  {
+   "id": "C015",
+   "work_package": "WP02",
+   "capability": "Çevrimsel ve anizotropik plastisite: Chaboche, Hill48",
+   "class": 3,
+   "also": [
+    6
+   ],
+   "code": [
+    "src/toporlogy/core/cyclic_plasticity.py:Chaboche",
+    "src/toporlogy/core/cyclic_plasticity.py:Hill48"
+   ],
+   "tests": [
+    "tests/toporlogy/test_cyclic_plasticity.py"
+   ],
+   "docs": [
+    "docs/foundations/prereg/ASM_C1C2_cyclic_hill.md"
+   ],
+   "note": "Depoda FE testi yok. P03 Chaboche'u LogStrain üstünden FE çubuğunda koşturdu."
+  },
+  {
+   "id": "C016",
+   "work_package": "WP02",
+   "capability": "Gözenekli plastisite: GTN, çekirdeklenme ve birleşme",
+   "class": 2,
+   "also": [
+    6
+   ],
+   "code": [
+    "src/toporlogy/core/porous_plasticity.py:GTN",
+    "src/toporlogy/core/porous_plasticity.py:porosity_limit"
+   ],
+   "tests": [
+    "tests/toporlogy/test_gtn.py",
+    "tests/toporlogy/test_gtn_nucleation_coalescence.py",
+    "tests/toporlogy/test_gtn_search.py",
+    "tests/toporlogy/test_fea_gtn.py"
+   ],
+   "docs": [
+    "docs/foundations/prereg/ASM_D2_gtn.md",
+    "docs/foundations/prereg/ASM_D2e_fea_gtn.md"
+   ],
+   "note": "FE'de Newton ıraksaması kayıtlı (DX02), düzenlileştirme ve veri yok."
+  },
+  {
+   "id": "C017",
+   "work_package": "WP02",
+   "capability": "İzotropik hasar, çatlak bandı",
+   "class": 4,
+   "also": [
+    6
+   ],
+   "code": [
+    "src/toporlogy/core/damage.py:IsotropicDamage",
+    "src/toporlogy/core/damage.py:crack_band_width"
+   ],
+   "tests": [
+    "tests/toporlogy/test_damage.py"
+   ],
+   "docs": [
+    "docs/foundations/prereg/ASM_D1_damage.md"
+   ],
+   "note": "Skaler hasar; yönlü hasar yok."
+  },
+  {
+   "id": "C018",
+   "work_package": "WP02",
+   "capability": "Johnson–Cook dayanım ve kopma",
+   "class": 3,
+   "also": [
+    6
+   ],
+   "code": [
+    "src/toporlogy/core/johnson_cook.py:JohnsonCook",
+    "src/toporlogy/core/johnson_cook.py:JohnsonCookFailure"
+   ],
+   "tests": [
+    "tests/toporlogy/test_johnson_cook.py"
+   ],
+   "docs": [
+    "docs/foundations/prereg/TMD_T9_materials.md"
+   ],
+   "note": "Malzeme sözleşmesine bağlı değil, kendi durumunu taşıyor."
+  },
+  {
+   "id": "C019",
+   "work_package": "WP02",
+   "capability": "Viskoelastik topoloji optimizasyonu, sıcaklık kaydırmasıyla",
+   "class": 5,
+   "also": [
+    6
+   ],
+   "code": [
+    "src/toporlogy/core/viscoelastic.py:GeneralizedMaxwell",
+    "src/toporlogy/core/viscoelastic.py:WLFShift",
+    "src/toporlogy/optimization/viscoelastic_topology.py:ViscoelasticStructure"
+   ],
+   "tests": [
+    "tests/toporlogy/test_viscoelastic.py",
+    "tests/toporlogy/test_viscoelastic_topology.py",
+    "tests/toporlogy/test_viscoelastic_temperature.py"
+   ],
+   "docs": [
+    "docs/foundations/RHEOLOGY.md",
+    "docs/foundations/prereg/VO_viscoelastic_topology.md"
+   ],
+   "note": "Kendi yapı sınıfı; Study dışında."
+  },
+  {
+   "id": "C020",
+   "work_package": "WP02",
+   "capability": "Sonlu gerinimli viskoelastisite",
+   "class": 4,
+   "also": [
+    6
+   ],
+   "code": [
+    "src/toporlogy/core/finite_viscoelastic.py:FiniteMaxwellHencky"
+   ],
+   "tests": [
+    "tests/toporlogy/test_finite_viscoelastic.py"
+   ],
+   "docs": [
+    "docs/foundations/prereg/ASM_H2_finite_maxwell.md"
+   ],
+   "note": "Hacimsel gevşeme yok."
+  },
+  {
+   "id": "C021",
+   "work_package": "WP02",
+   "capability": "Anizotropik ve kesirli viskoelastisite",
+   "class": 3,
+   "also": [
+    6
+   ],
+   "code": [
+    "src/toporlogy/core/viscoelastic_aniso.py:AnisotropicMaxwell",
+    "src/toporlogy/core/fractional.py:fractional_zener_modulus"
+   ],
+   "tests": [
+    "tests/toporlogy/test_viscoelastic_aniso.py",
+    "tests/toporlogy/test_fractional.py"
+   ],
+   "docs": [
+    "docs/foundations/ANISOTROPIC_VISCOELASTICITY.md",
+    "docs/foundations/FRACTIONAL_VISCOELASTICITY.md"
+   ],
+   "note": ""
+  },
+  {
+   "id": "C022",
+   "work_package": "WP02",
+   "capability": "Termodinamik denetim: enerji, dissipasyon, teğet",
+   "class": 5,
+   "also": [],
+   "code": [
+    "src/toporlogy/core/constitutive.py:drive_material_point",
+    "src/toporlogy/core/constitutive.py:energy_oracle"
+   ],
+   "tests": [
+    "tests/toporlogy/test_material_contract.py",
+    "tests/toporlogy/test_constitutive.py"
+   ],
+   "docs": [
+    "docs/foundations/MATERIAL_CONTRACT.md"
+   ],
+   "note": "Model model yazılmış testler; hepsini tarayan ortak takım yok (P01 28 modeli taradı, kusur bulmadı)."
+  },
+  {
+   "id": "C023",
+   "work_package": "WP02",
+   "capability": "Barlat ve CPB06 aileleri; statik toparlanmalı birleşik viskoplastisite",
+   "class": 7,
+   "also": [],
+   "code": [],
+   "tests": [],
+   "docs": [],
+   "note": "Barlat yalnız sac için gerekli; birleşik model yüksek sıcaklık için gerekli."
+  },
+  {
+   "id": "C030",
+   "work_package": "WP03",
+   "capability": "Klasik laminasyon kuramı: A, B, D, ısıl bileşenler, açı ve kalınlık türevleri",
+   "class": 3,
+   "also": [
+    6
+   ],
+   "code": [
+    "src/toporlogy/core/laminate.py:Laminate",
+    "src/toporlogy/core/laminate.py:abd_design_derivatives",
+    "src/toporlogy/core/laminate.py:complementary_energy"
+   ],
+   "tests": [
+    "tests/toporlogy/test_laminate.py"
+   ],
+   "docs": [
+    "docs/vv_katalog.json"
+   ],
+   "note": "Hiçbir plaka ya da kabuk elemanına bağlı değil."
+  },
+  {
+   "id": "C031",
+   "work_package": "WP03",
+   "capability": "İlk katman kırılması: Tsai–Wu, düzlem gerilmeli Hashin, LaRC04 (doğrusal kayma)",
+   "class": 3,
+   "also": [
+    6
+   ],
+   "code": [
+    "src/toporlogy/optimization/laminate_failure.py:first_ply_failure",
+    "src/toporlogy/core/larc04.py:LaRC04LinearShear"
+   ],
+   "tests": [
+    "tests/toporlogy/test_tsai_wu_admissibility.py",
+    "tests/toporlogy/test_larc04.py",
+    "tests/toporlogy/test_laminate.py"
+   ],
+   "docs": [
+    "docs/foundations/prereg/ASM_K1c_larc04.md"
+   ],
+   "note": "3-B Hashin kaynak engeliyle duruyor; Puck ve LaRC05 yok."
+  },
+  {
+   "id": "C032",
+   "work_package": "WP03",
+   "capability": "Katmanlı plaka ve kabuk elemanı",
+   "class": 7,
+   "also": [],
+   "code": [],
+   "tests": [],
+   "docs": [],
+   "note": "Prototip P05: katmanlı MITC4, FSDT çözümüne ikinci mertebe yakınsıyor."
+  },
+  {
+   "id": "C033",
+   "work_package": "WP03",
+   "capability": "İzotropik Mindlin–Reissner plaka",
+   "class": 5,
+   "also": [],
+   "code": [
+    "src/toporlogy/fem/plate.py:MindlinPlate",
+    "src/toporlogy/fem/plate.py:navier_deflection"
+   ],
+   "tests": [
+    "tests/toporlogy/test_plate.py"
+   ],
+   "docs": [
+    "docs/vv_katalog.json"
+   ],
+   "note": "Düzenli dikdörtgen ağ, tek malzeme."
+  },
+  {
+   "id": "C034",
+   "work_package": "WP03",
+   "capability": "İzotropik düz yüzlü kabuk",
+   "class": 5,
+   "also": [],
+   "code": [
+    "src/toporlogy/fem/shell.py:FlatShell",
+    "src/toporlogy/optimization/shell_study.py:ShellPhysics"
+   ],
+   "tests": [
+    "tests/toporlogy/test_shell.py",
+    "tests/toporlogy/test_shell_drilling.py",
+    "tests/toporlogy/test_shell_reference.py",
+    "tests/toporlogy/test_shell_study.py"
+   ],
+   "docs": [
+    "docs/vv_katalog.json"
+   ],
+   "note": "Dikdörtgen yüzler; delme serbestliği ölçeği kapanmamış (risk R08)."
+  },
+  {
+   "id": "C035",
+   "work_package": "WP03",
+   "capability": "Yoğunluk ve lif açısı tasarımı (2-B, 3-B)",
+   "class": 5,
+   "also": [],
+   "code": [
+    "src/toporlogy/design/orientation.py:OrientedEmbed",
+    "src/toporlogy/fem/tensor_elastic.py:TensorElasticity",
+    "src/toporlogy/design/phases.py:TensorPhases"
+   ],
+   "tests": [
+    "tests/toporlogy/test_angle3d.py",
+    "tests/toporlogy/test_material_design.py",
+    "tests/toporlogy/test_phase_angle.py"
+   ],
+   "docs": [
+    "docs/registry.md"
+   ],
+   "note": "Yalnız uyum, hacim, kütle, maliyet; dayanım ve eğrilik kısıtı yok."
+  },
+  {
+   "id": "C036",
+   "work_package": "WP03",
+   "capability": "İlerlemeli katman hasarı",
+   "class": 7,
+   "also": [],
+   "code": [],
+   "tests": [],
+   "docs": [],
+   "note": "First-ply indeksi hasar evrimi değildir."
+  },
+  {
+   "id": "C037",
+   "work_package": "WP03",
+   "capability": "Sandviç panel, bal peteği çekirdek",
+   "class": 7,
+   "also": [],
+   "code": [],
+   "tests": [],
+   "docs": [],
+   "note": "Kaynaklar kayıtlı (Allen, NASA/CR-1999-208994), kod yok."
+  },
+  {
+   "id": "C038",
+   "work_package": "WP03",
+   "capability": "İstif tasarımı, laminasyon parametreleri, katman düşürme",
+   "class": 7,
+   "also": [],
+   "code": [],
+   "tests": [],
+   "docs": [],
+   "note": "abd_design_derivatives ilk adım için yeterli."
+  },
+  {
+   "id": "C039",
+   "work_package": "WP03",
+   "capability": "Kohezif yasa ve sıfır kalınlıklı arayüz elemanı",
+   "class": 4,
+   "also": [
+    6
+   ],
+   "code": [
+    "src/toporlogy/core/cohesive.py:CohesiveLaw",
+    "src/toporlogy/fem/mesh/interface.py:InterfaceElements",
+    "src/toporlogy/fem/mesh/interface.py:CohesiveProblem"
+   ],
+   "tests": [
+    "tests/toporlogy/test_cohesive.py",
+    "tests/toporlogy/test_interface.py"
+   ],
+   "docs": [
+    "docs/foundations/prereg/ASM_Z1_cohesive.md",
+    "docs/foundations/prereg/ASM_Z2_interface.md"
+   ],
+   "note": "Küçük yer değiştirme, doğrusal gövde. P13'te sınır durumları %1 içinde."
+  },
+  {
+   "id": "C040",
+   "work_package": "WP03",
+   "capability": "DCB, ENF ve MMB sürücüleri",
+   "class": 2,
+   "also": [
+    6
+   ],
+   "code": [
+    "src/toporlogy/fem/mesh/delamination.py:dcb_model",
+    "src/toporlogy/fem/mesh/delamination.py:enf_model",
+    "src/toporlogy/fem/mesh/delamination.py:propagate_mmb"
+   ],
+   "tests": [
+    "tests/toporlogy/test_dcb.py",
+    "tests/toporlogy/test_dcb_separation.py",
+    "tests/toporlogy/test_enf_tie.py",
+    "tests/toporlogy/test_mmb.py"
+   ],
+   "docs": [
+    "docs/foundations/prereg/ASM_Z3_dcb.md",
+    "docs/foundations/prereg/ASM_Z12_mmb.md"
+   ],
+   "note": "MMB'de yayılma yükü LEFM'nin %54 üstünde: mod oranı başlangıçta donuyor."
+  },
+  {
+   "id": "C041",
+   "work_package": "WP03",
+   "capability": "VCCT ve yorulmayla delaminasyon",
+   "class": 7,
+   "also": [],
+   "code": [],
+   "tests": [],
+   "docs": [],
+   "note": ""
+  },
+  {
+   "id": "C050",
+   "work_package": "WP04",
+   "capability": "Gerilme şiddeti, J ve etkileşim integrali (2-B, doğrusal)",
+   "class": 4,
+   "also": [],
+   "code": [
+    "src/toporlogy/fem/mesh/jintegral.py:domain_integrals",
+    "src/toporlogy/fem/mesh/jintegral.py:williams_displacement",
+    "src/toporlogy/fem/mesh/jintegral.py:crack_mesh"
+   ],
+   "tests": [
+    "tests/toporlogy/test_jintegral.py"
+   ],
+   "docs": [
+    "docs/foundations/prereg/ASM_L2b_jintegral.md"
+   ],
+   "note": "3-B, elastik-plastik, çatlak yönü ve büyüme yok."
+  },
+  {
+   "id": "C051",
+   "work_package": "WP04",
+   "capability": "Faz alanı kırılması: AT1, AT2, spektral yarılma, tersinmezlik",
+   "class": 2,
+   "also": [
+    6
+   ],
+   "code": [
+    "src/toporlogy/core/phase_field.py:split_energy",
+    "src/toporlogy/fem/mesh/phase_field.py:PhaseFieldProblem"
+   ],
+   "tests": [
+    "tests/toporlogy/test_phase_field.py"
+   ],
+   "docs": [
+    "docs/foundations/prereg/ASM_P1_phase_field.md"
+   ],
+   "note": "Depoda yapısal benchmark yok. P08: Griffith yükü %0,1 (AT2) ve %0,6 (AT1) içinde."
+  },
+  {
+   "id": "C052",
+   "work_package": "WP04",
+   "capability": "Bağımsız dayanım yüzeyli faz alanı",
+   "class": 7,
+   "also": [],
+   "code": [],
+   "tests": [],
+   "docs": [],
+   "note": "Klasik model çekirdeklenmeyi uzunluk parametresine bağlar."
+  },
+  {
+   "id": "C053",
+   "work_package": "WP04",
+   "capability": "Karışık modda çatlak yönü ve büyümesi, 3-B çatlak",
+   "class": 7,
+   "also": [],
+   "code": [],
+   "tests": [],
+   "docs": [],
+   "note": ""
+  },
+  {
+   "id": "C054",
+   "work_package": "WP04",
+   "capability": "Elastik-plastik kırılma: J direnci, CTOD, HRR",
+   "class": 7,
+   "also": [],
+   "code": [],
+   "tests": [],
+   "docs": [],
+   "note": ""
+  },
+  {
+   "id": "C055",
+   "work_package": "WP04",
+   "capability": "Yumuşamanın düzenlileştirilmesi (yerel olmayan, gradyan, mikromorfik)",
+   "class": 7,
+   "also": [],
+   "code": [],
+   "tests": [],
+   "docs": [],
+   "note": "Çatlak bandı yalnız C017'de."
+  },
+  {
+   "id": "C056",
+   "work_package": "WP04",
+   "capability": "Hasara dayanıklı (fail-safe) topoloji optimizasyonu",
+   "class": 5,
+   "also": [],
+   "code": [
+    "src/toporlogy/optimization/fail_safe.py:FailSafeCompliance",
+    "src/toporlogy/optimization/fail_safe.py:damage_patches"
+   ],
+   "tests": [
+    "tests/toporlogy/test_fail_safe.py"
+   ],
+   "docs": [
+    "docs/foundations/prereg/TMD_T5_fail_safe.md"
+   ],
+   "note": "Parça kaybı modeli; çatlak ilerlemesi ya da hasar mekaniği değildir."
+  },
+  {
+   "id": "C060",
+   "work_package": "WP05",
+   "capability": "Schmid ve Taylor çarpanı, doku, r-değeri, Hill48 katsayısı",
+   "class": 3,
+   "also": [
+    6
+   ],
+   "code": [
+    "src/toporlogy/core/crystal.py:taylor_factor",
+    "src/toporlogy/core/crystal.py:texture",
+    "src/toporlogy/core/crystal.py:hill48_coefficients"
+   ],
+   "tests": [
+    "tests/toporlogy/test_crystal.py"
+   ],
+   "docs": [
+    "docs/foundations/prereg/TMD_T9_materials.md"
+   ],
+   "note": "Kayma evrimi yok: bu kristal plastisitesi değildir."
+  },
+  {
+   "id": "C061",
+   "work_package": "WP05",
+   "capability": "Kristal plastisitesi: kayma, pekleşme, kafes dönmesi",
+   "class": 7,
+   "also": [],
+   "code": [],
+   "tests": [],
+   "docs": [],
+   "note": "Prototip P06: hıza bağlı kayma Taylor LP'ye 1/n ile yaklaşıyor."
+  },
+  {
+   "id": "C062",
+   "work_package": "WP05",
+   "capability": "Çok kristal çözücüsü (FFT, öz-tutarlı), HCP kayma sistemleri",
+   "class": 7,
+   "also": [],
+   "code": [],
+   "tests": [],
+   "docs": [],
+   "note": ""
+  },
+  {
+   "id": "C070",
+   "work_package": "WP06",
+   "capability": "Periyodik homojenleştirme ve duyarlılığı (ızgara, genel ağ), üç sınır koşulu",
+   "class": 5,
+   "also": [],
+   "code": [
+    "src/toporlogy/fem/homogenization.py:homogenize_elasticity",
+    "src/toporlogy/fem/mesh/homogenization.py:homogenize_mesh_elasticity",
+    "src/toporlogy/fem/homogenization.py:homogenize_conduction"
+   ],
+   "tests": [
+    "tests/toporlogy/test_homogenization.py",
+    "tests/toporlogy/test_mesh_homogenization.py",
+    "tests/toporlogy/test_mesh_bounds.py"
+   ],
+   "docs": [
+    "docs/foundations/prereg/MH_mesh_homogenization.md",
+    "docs/foundations/prereg/MB_mesh_bounds.md"
+   ],
+   "note": "Doğrusal elastik ve iletim."
+  },
+  {
+   "id": "C071",
+   "work_package": "WP06",
+   "capability": "FFT önkoşullu homojenleştirme",
+   "class": 4,
+   "also": [],
+   "code": [
+    "src/toporlogy/fem/homogenization_fft.py:homogenize_fft"
+   ],
+   "tests": [
+    "tests/toporlogy/test_lattice.py"
+   ],
+   "docs": [
+    "docs/foundations/prereg/TMD_T10_lattice.md"
+   ],
+   "note": "Doğrusal elastik."
+  },
+  {
+   "id": "C072",
+   "work_package": "WP06",
+   "capability": "Ortalama alan kuramları ve sınırlar",
+   "class": 3,
+   "also": [],
+   "code": [
+    "src/toporlogy/core/micromechanics.py:mori_tanaka_sphere",
+    "src/toporlogy/core/micromechanics.py:hs_bounds",
+    "src/toporlogy/core/micromechanics.py:required_interpolation_parameters"
+   ],
+   "tests": [
+    "tests/toporlogy/test_micromechanics.py"
+   ],
+   "docs": [
+    "docs/foundations/MICROMECHANICS.md"
+   ],
+   "note": "İzotropik fazlar, küresel katkı."
+  },
+  {
+   "id": "C073",
+   "work_package": "WP06",
+   "capability": "Ters homojenleştirme (hücre tasarımı)",
+   "class": 5,
+   "also": [],
+   "code": [
+    "src/toporlogy/optimization/cell_topology.py:optimize_cell",
+    "src/toporlogy/optimization/homogenization_responses.py:EffectiveStiffness"
+   ],
+   "tests": [
+    "tests/toporlogy/test_cell_topology.py",
+    "tests/toporlogy/test_auxetic_cell.py",
+    "tests/toporlogy/test_cell_auxetic_bounded.py"
+   ],
+   "docs": [
+    "docs/foundations/prereg/IH_inverse_homogenization.md",
+    "docs/foundations/prereg/IAc_auxetic_bounded.md"
+   ],
+   "note": "Doğrusal elastik hedefler; dayanım yok."
+  },
+  {
+   "id": "C074",
+   "work_package": "WP06",
+   "capability": "FE² ve doğrusal olmayan homojenleştirme",
+   "class": 7,
+   "also": [],
+   "code": [],
+   "tests": [],
+   "docs": [],
+   "note": "Prototip P07: sözleşmeye uyan RVE modeli, Hill–Mandel 2,5e-13."
+  },
+  {
+   "id": "C075",
+   "work_package": "WP06",
+   "capability": "İndirgenmiş model: POD–Galerkin, hata sınırıyla",
+   "class": 4,
+   "also": [],
+   "code": [
+    "src/toporlogy/optimization/rom.py:PODModel"
+   ],
+   "tests": [
+    "tests/toporlogy/test_rom.py"
+   ],
+   "docs": [
+    "docs/vv_katalog.json"
+   ],
+   "note": "Doğrusal elastik, parametrik; hiper indirgeme yok."
+  },
+  {
+   "id": "C076",
+   "work_package": "WP06",
+   "capability": "Etkin ısıl genleşme",
+   "class": 7,
+   "also": [],
+   "code": [],
+   "tests": [],
+   "docs": [],
+   "note": "İletkenlik var (C070)."
+  },
+  {
+   "id": "C080",
+   "work_package": "WP07",
+   "capability": "On bir kafes, E(ρ) yasası, kademeli dolgu",
+   "class": 5,
+   "also": [
+    6
+   ],
+   "code": [
+    "src/toporlogy/core/lattice.py:LatticeLaw",
+    "src/toporlogy/core/lattice.py:cubic_moduli",
+    "src/toporlogy/design/interp.py:LatticeInterpolation",
+    "src/toporlogy/post/lattice.py:GradedLattice"
+   ],
+   "tests": [
+    "tests/toporlogy/test_lattice.py"
+   ],
+   "docs": [
+    "docs/foundations/prereg/TMD_T10_lattice.md"
+   ],
+   "note": "Yönlü rijitlik hesaplanıyor, tasarım izotropik ortalamayı kullanıyor; Zener oranı uzak olan on kafes reddediliyor."
+  },
+  {
+   "id": "C081",
+   "work_package": "WP07",
+   "capability": "Kafes dayanımı, yerel burkulma, ezilme, kusur",
+   "class": 7,
+   "also": [],
+   "code": [],
+   "tests": [],
+   "docs": [],
+   "note": "Etkin rijitlik dayanım değildir."
+  },
+  {
+   "id": "C090",
+   "work_package": "WP08",
+   "capability": "Tek eksenli yorulma: S–N, ε–N, SWT, Goodman, rainflow, Miner; Paris büyümesi",
+   "class": 3,
+   "also": [
+    6
+   ],
+   "code": [
+    "src/toporlogy/core/fatigue.py:rainflow",
+    "src/toporlogy/core/fatigue.py:strain_life",
+    "src/toporlogy/core/fatigue.py:swt_amplitude",
+    "src/toporlogy/core/fatigue.py:paris_life"
+   ],
+   "tests": [
+    "tests/toporlogy/test_fatigue.py"
+   ],
+   "docs": [
+    "docs/foundations/prereg/ASM_L1_fatigue.md"
+   ],
+   "note": "Çok eksenli ölçüt yok."
+  },
+  {
+   "id": "C091",
+   "work_package": "WP08",
+   "capability": "Rastgele titreşim yorulması: RMS von Mises, dar bant, Dirlik",
+   "class": 4,
+   "also": [
+    6
+   ],
+   "code": [
+    "src/toporlogy/core/random_vibration.py:dirlik_damage_rate",
+    "src/toporlogy/core/random_vibration.py:rms_von_mises",
+    "src/toporlogy/fem/random_response.py:random_response"
+   ],
+   "tests": [
+    "tests/toporlogy/test_vibration.py"
+   ],
+   "docs": [
+    "docs/foundations/prereg/TMD_T6_vibration.md"
+   ],
+   "note": "Bir seferde tek eksen."
+  },
+  {
+   "id": "C092",
+   "work_package": "WP08",
+   "capability": "Sürünme: Norton, Norton–Bailey, sürünme-plastisite",
+   "class": 4,
+   "also": [
+    6
+   ],
+   "code": [
+    "src/toporlogy/core/creep.py:NortonCreep",
+    "src/toporlogy/core/creep.py:NortonBaileyCreep",
+    "src/toporlogy/core/creep_plasticity.py:CreepPlasticJ2"
+   ],
+   "tests": [
+    "tests/toporlogy/test_creep.py",
+    "tests/toporlogy/test_creep_plasticity.py",
+    "tests/toporlogy/test_history_more_models.py"
+   ],
+   "docs": [
+    "docs/foundations/CREEP_FORMULATIONS.md",
+    "docs/foundations/CREEP_PLASTICITY.md"
+   ],
+   "note": "Üçüncül sürünme ve kopma yok."
+  },
+  {
+   "id": "C093",
+   "work_package": "WP08",
+   "capability": "Sürünme altında topoloji optimizasyonu, tam geçmiş adjointi",
+   "class": 5,
+   "also": [
+    6
+   ],
+   "code": [
+    "src/toporlogy/optimization/creep_topology.py:CreepStructure",
+    "src/toporlogy/optimization/creep_topology.py:pnorm_creep_strain"
+   ],
+   "tests": [
+    "tests/toporlogy/test_creep_topology.py",
+    "tests/toporlogy/test_creep_constraint.py",
+    "tests/toporlogy/test_creep_temperature.py"
+   ],
+   "docs": [
+    "docs/foundations/prereg/CO_creep_topology.md",
+    "docs/foundations/prereg/CT_creep_temperature.md"
+   ],
+   "note": "Norton, 2-B, kendi sınıfı."
+  },
+  {
+   "id": "C094",
+   "work_package": "WP08",
+   "capability": "Çok eksenli yorulma, sürünme kopması, yorulma kısıtlı tasarım",
+   "class": 7,
+   "also": [],
+   "code": [],
+   "tests": [],
+   "docs": [],
+   "note": ""
+  },
+  {
+   "id": "C100",
+   "work_package": "WP09",
+   "capability": "Newton, yük adımı, yay uzunluğu, yer değiştirme denetimi (ızgara)",
+   "class": 5,
+   "also": [],
+   "code": [
+    "src/toporlogy/solvers/newton.py:newton",
+    "src/toporlogy/solvers/continuation.py:arc_length",
+    "src/toporlogy/solvers/continuation.py:displacement_control"
+   ],
+   "tests": [
+    "tests/toporlogy/test_nonlinear_solvers.py",
+    "tests/toporlogy/test_continuation.py"
+   ],
+   "docs": [
+    "docs/olcumler/nonlineer_cozucu.md"
+   ],
+   "note": "Study içinde yalnız yük denetimi."
+  },
+  {
+   "id": "C101",
+   "work_package": "WP09",
+   "capability": "Limit ve çatallanma noktası, dal değiştirme",
+   "class": 4,
+   "also": [],
+   "code": [
+    "src/toporlogy/solvers/continuation.py:locate_critical",
+    "src/toporlogy/solvers/continuation.py:switch_branch",
+    "src/toporlogy/solvers/continuation.py:TangentSpectrum"
+   ],
+   "tests": [
+    "tests/toporlogy/test_bifurcation.py",
+    "tests/toporlogy/test_locate_zero.py",
+    "tests/toporlogy/test_continuation_singular.py"
+   ],
+   "docs": [
+    "docs/foundations/prereg/R07_bordered.md",
+    "docs/foundations/prereg/R07c_locate_zero.md"
+   ],
+   "note": "Kafes ve ızgara modellerinde."
+  },
+  {
+   "id": "C102",
+   "work_package": "WP09",
+   "capability": "Kusur duyarlılığı",
+   "class": 4,
+   "also": [],
+   "code": [
+    "src/toporlogy/solvers/imperfection.py:imperfection_study",
+    "src/toporlogy/solvers/imperfection.py:southwell"
+   ],
+   "tests": [
+    "tests/toporlogy/test_imperfection.py"
+   ],
+   "docs": [
+    "docs/olcumler/burkulma_kusur_onkayit.md"
+   ],
+   "note": "Analiz; tasarım yanıtı değil."
+  },
+  {
+   "id": "C103",
+   "work_package": "WP09",
+   "capability": "Doğrusal burkulma kısıtlı topoloji optimizasyonu",
+   "class": 5,
+   "also": [],
+   "code": [
+    "src/toporlogy/fem/buckling.py:LinearBuckling",
+    "src/toporlogy/optimization/buckling.py:BucklingLoadFactor",
+    "src/toporlogy/optimization/buckling.py:BucklingKS"
+   ],
+   "tests": [
+    "tests/toporlogy/test_buckling.py",
+    "tests/toporlogy/test_buckling_physics.py",
+    "tests/toporlogy/test_independent_buckling.py",
+    "tests/toporlogy/test_fs2019_column.py"
+   ],
+   "docs": [
+    "docs/vv_katalog.json"
+   ],
+   "note": "Özdeğer yükü göçme yükü değildir."
+  },
+  {
+   "id": "C104",
+   "work_package": "WP09",
+   "capability": "Takipçi basınç",
+   "class": 5,
+   "also": [],
+   "code": [
+    "src/toporlogy/fem/follower.py:FollowerPressure"
+   ],
+   "tests": [
+    "tests/toporlogy/test_follower.py"
+   ],
+   "docs": [
+    "docs/vv_katalog.json"
+   ],
+   "note": "Tek yük durumu."
+  },
+  {
+   "id": "C105",
+   "work_package": "WP09",
+   "capability": "Genel ağda geçmişe bağlı çözücü (küçük ve sonlu gerinim)",
+   "class": 4,
+   "also": [],
+   "code": [
+    "src/toporlogy/fem/mesh/history.py:HistoryProblem"
+   ],
+   "tests": [
+    "tests/toporlogy/test_history_fem.py",
+    "tests/toporlogy/test_fea_finite_history.py",
+    "tests/toporlogy/test_history_time_convergence.py"
+   ],
+   "docs": [
+    "docs/foundations/prereg/H_history.md",
+    "docs/foundations/prereg/ASM_FEA_finite_history.md"
+   ],
+   "note": "Verilen yer değiştirmede öngörücü yok: J2 çubuğu 24×6×6 ağda ikinci adımda reddediliyor (P04)."
+  },
+  {
+   "id": "C106",
+   "work_package": "WP09",
+   "capability": "Başlangıç burkulma sonrası (Koiter), kabuk ve kompozit burkulması",
+   "class": 7,
+   "also": [],
+   "code": [],
+   "tests": [],
+   "docs": [],
+   "note": ""
+  },
+  {
+   "id": "C110",
+   "work_package": "WP10",
+   "capability": "Düğümden düğüme temas, 2-B Coulomb sürtünmesi",
+   "class": 4,
+   "also": [],
+   "code": [
+    "src/toporlogy/fem/mesh/contact.py:solve_contact",
+    "src/toporlogy/fem/mesh/contact.py:solve_friction",
+    "src/toporlogy/fem/mesh/contact.py:node_pairs"
+   ],
+   "tests": [
+    "tests/toporlogy/test_contact.py",
+    "tests/toporlogy/test_friction.py"
+   ],
+   "docs": [
+    "docs/foundations/prereg/ASM_Z13_contact.md",
+    "docs/foundations/prereg/ASM_Z13b_friction.md"
+   ],
+   "note": "Eşleşen düz arayüz, küçük yer değiştirme, doğrusal gövde."
+  },
+  {
+   "id": "C111",
+   "work_package": "WP10",
+   "capability": "Ön yüklü cıvata: rijitlik, ön yük aralığı, emniyet payları, desen",
+   "class": 3,
+   "also": [
+    6
+   ],
+   "code": [
+    "src/toporlogy/core/bolted_joint.py:BoltedJoint",
+    "src/toporlogy/core/bolted_joint.py:bolt_margins",
+    "src/toporlogy/core/bolted_joint.py:pattern_loads"
+   ],
+   "tests": [
+    "tests/toporlogy/test_bolted_joint.py"
+   ],
+   "docs": [
+    "docs/foundations/prereg/TMD_T7_bolted_joint.md"
+   ],
+   "note": "NASA-STD-5020B Bölüm 4.4'e kadar okundu; diş sıyrılması, levye etkisi ve yorulma yok."
+  },
+  {
+   "id": "C112",
+   "work_package": "WP10",
+   "capability": "Eşleşmeyen ağda temas, sonlu kayma, 3-B sürtünme, temaslı tasarım",
+   "class": 7,
+   "also": [],
+   "code": [],
+   "tests": [],
+   "docs": [],
+   "note": ""
+  },
+  {
+   "id": "C120",
+   "work_package": "WP11",
+   "capability": "Izgara elemanları Q4, H8 ve uyumsuz modlar",
+   "class": 1,
+   "also": [],
+   "code": [
+    "src/toporlogy/fem/elements.py:ke_h8",
+    "src/toporlogy/fem/elements.py:ke_q4im_from_D",
+    "src/toporlogy/fem/elastic.py:Elasticity"
+   ],
+   "tests": [
+    "tests/toporlogy/test_fem_mms.py",
+    "tests/toporlogy/test_timoshenko_cantilever.py",
+    "tests/toporlogy/test_skfem_crosscheck.py",
+    "tests/toporlogy/test_independent_matrices.py"
+   ],
+   "docs": [
+    "docs/vv_katalog.json"
+   ],
+   "note": ""
+  },
+  {
+   "id": "C121",
+   "work_package": "WP11",
+   "capability": "Genel ağ elemanları Q4, Q9, H8, T3, T6, T4, T10",
+   "class": 1,
+   "also": [],
+   "code": [
+    "src/toporlogy/fem/mesh/problem.py:ElasticProblem",
+    "src/toporlogy/fem/mesh/reference.py:ReferenceElement",
+    "src/toporlogy/fem/mesh/kernels.py:geometry"
+   ],
+   "tests": [
+    "tests/toporlogy/test_mesh_elements.py",
+    "tests/toporlogy/test_mesh_verification.py",
+    "tests/toporlogy/test_mesh_locking.py",
+    "tests/toporlogy/test_fem_rates_investigation.py"
+   ],
+   "docs": [
+    "docs/foundations/MESH_TOPOLOGY.md",
+    "docs/foundations/F4_RATES.md"
+   ],
+   "note": "Analiz için; tasarım bağı C122."
+  },
+  {
+   "id": "C122",
+   "work_package": "WP11",
+   "capability": "Genel ağda topoloji optimizasyonu",
+   "class": 5,
+   "also": [],
+   "code": [
+    "src/toporlogy/optimization/mesh_study.py:MeshElasticity",
+    "src/toporlogy/optimization/mesh_topology.py:optimize_mesh"
+   ],
+   "tests": [
+    "tests/toporlogy/test_mesh_topology.py",
+    "tests/toporlogy/test_mesh_yaml.py"
+   ],
+   "docs": [
+    "docs/foundations/MESH_TOPOLOGY.md"
+   ],
+   "note": "Yalnız uyum ve hacim."
+  },
+  {
+   "id": "C123",
+   "work_package": "WP11",
+   "capability": "Karma u–p: Taylor–Hood, Q1–P0 (B-bar eşdeğeri), sıkışmaz elastisite",
+   "class": 4,
+   "also": [],
+   "code": [
+    "src/toporlogy/fem/mesh/mixed.py:MixedElasticity",
+    "src/toporlogy/fem/mesh/mixed.py:MixedKG"
+   ],
+   "tests": [
+    "tests/toporlogy/test_mixed_kg.py",
+    "tests/toporlogy/test_mesh_locking.py"
+   ],
+   "docs": [
+    "docs/foundations/MIXED_FEM.md"
+   ],
+   "note": "Doğrusal; geçmişe bağlı malzemede yok."
+  },
+  {
+   "id": "C124",
+   "work_package": "WP11",
+   "capability": "Uyarlanabilir ağ ve hata göstergeleri",
+   "class": 4,
+   "also": [],
+   "code": [
+    "src/toporlogy/fem/mesh/adaptivity.py:solve_adaptive_poisson",
+    "src/toporlogy/fem/mesh/adaptivity.py:zz_indicators"
+   ],
+   "tests": [
+    "tests/toporlogy/test_adaptivity.py"
+   ],
+   "docs": [
+    "docs/foundations/ADAPTIVITY.md"
+   ],
+   "note": "2-B Poisson, T3; elastisite ve hedef odaklı kestirim yok."
+  },
+  {
+   "id": "C125",
+   "work_package": "WP11",
+   "capability": "Son geometrinin T10 ile bağımsız çözümü",
+   "class": 4,
+   "also": [],
+   "code": [
+    "src/toporlogy/post/verify.py:reverify",
+    "src/toporlogy/post/verify.py:mesh_convergence"
+   ],
+   "tests": [
+    "tests/toporlogy/test_post_verify.py",
+    "tests/toporlogy/test_t10_convergence.py"
+   ],
+   "docs": [
+    "docs/olcumler/dogrulama_turu.md"
+   ],
+   "note": "gmsh isteğe bağlı."
+  },
+  {
+   "id": "C126",
+   "work_package": "WP11",
+   "capability": "F-bar, EAS, hedef odaklı kestirim, IGA, XFEM",
+   "class": 7,
+   "also": [],
+   "code": [],
+   "tests": [],
+   "docs": [],
+   "note": "İlk ikisi gerekli, son ikisi değil (WP11)."
+  },
+  {
+   "id": "C127",
+   "work_package": "WP11",
+   "capability": "Doğrusal bağlar: periyodik, eşleşmeyen düğüm, makro sıçrama",
+   "class": 1,
+   "also": [],
+   "code": [
+    "src/toporlogy/fem/mesh/constraints.py:LinearConstraints",
+    "src/toporlogy/fem/mesh/constraints.py:periodic"
+   ],
+   "tests": [
+    "tests/toporlogy/test_fem_assembly_constraints.py"
+   ],
+   "docs": [
+    "docs/foundations/ASSEMBLY_CONSTRAINTS.md"
+   ],
+   "note": "Mortar bağının oturacağı altyapı."
+  },
+  {
+   "id": "C130",
+   "work_package": "WP12",
+   "capability": "Özfrekans ve tasarımı, mod izleme",
+   "class": 5,
+   "also": [],
+   "code": [
+    "src/toporlogy/fem/modal.py:Modal",
+    "src/toporlogy/optimization/dynamics.py:MinEigenvalueKS",
+    "src/toporlogy/optimization/mode_tracking.py:track_modes"
+   ],
+   "tests": [
+    "tests/toporlogy/test_modal.py",
+    "tests/toporlogy/test_mode_tracking.py",
+    "tests/toporlogy/test_eigen.py"
+   ],
+   "docs": [
+    "docs/foundations/EIGEN_RELIABILITY.md"
+   ],
+   "note": "Statik u durumu yok; ızgara."
+  },
+  {
+   "id": "C131",
+   "work_package": "WP12",
+   "capability": "Harmonik yanıt ve tasarımı, hareketli taban",
+   "class": 5,
+   "also": [],
+   "code": [
+    "src/toporlogy/fem/harmonic.py:HarmonicElasticity",
+    "src/toporlogy/fem/harmonic.py:modal_response",
+    "src/toporlogy/optimization/harmonic.py:HarmonicResponse"
+   ],
+   "tests": [
+    "tests/toporlogy/test_vibration.py"
+   ],
+   "docs": [
+    "docs/foundations/prereg/TMD_T6_vibration.md"
+   ],
+   "note": "Taban uyarımı yalnız analizde."
+  },
+  {
+   "id": "C132",
+   "work_package": "WP12",
+   "capability": "Newmark ile doğrusal zaman çözümü ve dinamik uyum",
+   "class": 5,
+   "also": [],
+   "code": [
+    "src/toporlogy/fem/dynamics_newmark.py:Newmark",
+    "src/toporlogy/optimization/transient.py:DynamicCompliance"
+   ],
+   "tests": [
+    "tests/toporlogy/test_newmark.py"
+   ],
+   "docs": [
+    "docs/vv_katalog.json"
+   ],
+   "note": "Sayısal sönümsüz; doğrusal."
+  },
+  {
+   "id": "C133",
+   "work_package": "WP12",
+   "capability": "Şok tepki spektrumu, Craig–Bampton, çok eksenli tayf, dönme eksenlerinde etkin kütle",
+   "class": 7,
+   "also": [],
+   "code": [],
+   "tests": [],
+   "docs": [],
+   "note": ""
+  },
+  {
+   "id": "C135",
+   "work_package": "WP12",
+   "capability": "Etkin modal kütle: bir ötelenme ekseni, statik artık düzeltmesiyle",
+   "class": 4,
+   "also": [],
+   "code": [
+    "src/toporlogy/fem/random_response.py:RandomResponse"
+   ],
+   "tests": [
+    "tests/toporlogy/test_vibration.py"
+   ],
+   "docs": [
+    "docs/foundations/prereg/TMD_T6_vibration.md"
+   ],
+   "note": "Kiriş sonucu 0,6131 ile sınanmış; altı rijit yön ve genel ağ yok."
+  },
+  {
+   "id": "C134",
+   "work_package": "WP12",
+   "capability": "Doğrusal olmayan dinamik, açık zaman adımı",
+   "class": 7,
+   "also": [],
+   "code": [],
+   "tests": [],
+   "docs": [],
+   "note": ""
+  },
+  {
+   "id": "C140",
+   "work_package": "WP13",
+   "capability": "Kür, kristallenme ve plakada artık gerilme",
+   "class": 4,
+   "also": [
+    6
+   ],
+   "code": [
+    "src/toporlogy/core/cure.py:KamalSourour",
+    "src/toporlogy/fem/mesh/cure_slab.py:CureSlab",
+    "src/toporlogy/core/thermoplastic.py:CrystallisingThermoElasticPoint"
+   ],
+   "tests": [
+    "tests/toporlogy/test_cure.py",
+    "tests/toporlogy/test_cure_slab.py",
+    "tests/toporlogy/test_thermoplastic.py"
+   ],
+   "docs": [
+    "docs/foundations/CURE_AND_CRYSTALLISATION.md",
+    "docs/foundations/CURE_SLAB.md"
+   ],
+   "note": ""
+  },
+  {
+   "id": "C141",
+   "work_package": "WP13",
+   "capability": "Kararlı ve zamana bağlı ısı, akış, birleşik ısı geçişi tasarımı",
+   "class": 5,
+   "also": [],
+   "code": [
+    "src/toporlogy/fem/steady_heat.py:SteadyHeat",
+    "src/toporlogy/fem/transient_heat.py:TransientHeat",
+    "src/toporlogy/fem/flow.py:Flow"
+   ],
+   "tests": [
+    "tests/toporlogy/test_steady_heat.py",
+    "tests/toporlogy/test_transient_heat.py",
+    "tests/toporlogy/test_flow.py"
+   ],
+   "docs": [
+    "docs/foundations/THERMAL_MATERIALS_DESIGN_STATUS.md"
+   ],
+   "note": "Bu programın kapsamı dışında, bağımlılık olarak kullanılır."
+  },
+  {
+   "id": "C142",
+   "work_package": "WP13",
+   "capability": "Faz dönüşümü, şekil hafızası, gradyan plastisitesi, gözenekli ortam, AM artık gerilmesi",
+   "class": 7,
+   "also": [],
+   "code": [],
+   "tests": [],
+   "docs": [],
+   "note": "Yalnız sonuncusu için hem talep hem veri var."
+  },
+  {
+   "id": "C143",
+   "work_package": "WP13",
+   "capability": "Isıl-elastik ve termomekanik tasarım",
+   "class": 5,
+   "also": [],
+   "code": [
+    "src/toporlogy/fem/thermoelastic.py:ThermoElasticPhysics",
+    "src/toporlogy/fem/thermomechanical.py:ThermoMechanicalPhysics"
+   ],
+   "tests": [
+    "tests/toporlogy/test_thermoelastic_study.py",
+    "tests/toporlogy/test_thermomechanical.py"
+   ],
+   "docs": [
+    "docs/foundations/prereg/TMD_T4_thermomechanical.md"
+   ],
+   "note": "Doğrusal elastik; ızgara."
+  },
+  {
+   "id": "C144",
+   "work_package": "WP13",
+   "capability": "Sıcaklığa bağlı özellikler, adyabatik ısınma, doğrusal olmayan ısı",
+   "class": 4,
+   "also": [
+    3,
+    6
+   ],
+   "code": [
+    "src/toporlogy/core/properties.py:PropertyFunction",
+    "src/toporlogy/core/thermomechanics.py:AdiabaticPerzyna",
+    "src/toporlogy/fem/mesh/nonlinear_heat.py:NonlinearHeat"
+   ],
+   "tests": [
+    "tests/toporlogy/test_properties.py",
+    "tests/toporlogy/test_adiabatic.py",
+    "tests/toporlogy/test_nonlinear_heat.py"
+   ],
+   "docs": [
+    "docs/foundations/TEMPERATURE_PROPERTIES.md",
+    "docs/foundations/ADIABATIC_HEATING.md",
+    "docs/foundations/NONLINEAR_HEAT.md"
+   ],
+   "note": "Adyabatik ısınma malzeme noktasında."
+  },
+  {
+   "id": "C150",
+   "work_package": "WP14",
+   "capability": "Malzeme kartları: sekiz model, birim denetimi, geçerlik kutusu",
+   "class": 6,
+   "also": [],
+   "code": [
+    "src/toporlogy/optimization/material_cards.py:load_material_card",
+    "src/toporlogy/optimization/material_identification.py:ValidityBox"
+   ],
+   "tests": [
+    "tests/toporlogy/test_material_cards.py"
+   ],
+   "docs": [
+    "docs/foundations/MATERIAL_CARDS.md"
+   ],
+   "note": "Kartların tümü sentetik; künyede kalite, test yöntemi, parti ve belirsizlik alanı yok."
+  },
+  {
+   "id": "C151",
+   "work_package": "WP14",
+   "capability": "Mühendislik malzemeleri: NIST yasaları, MIL-HDBK-5J değerleri",
+   "class": 6,
+   "also": [],
+   "code": [
+    "src/toporlogy/core/material_data.py:EngineeringMaterial",
+    "src/toporlogy/core/material_data.py:DataSource",
+    "src/toporlogy/core/material_selection.py:rank_materials"
+   ],
+   "tests": [
+    "tests/toporlogy/test_material_data.py"
+   ],
+   "docs": [
+    "docs/foundations/prereg/TMD_T2_material_data.md"
+   ],
+   "note": "Elastik ve dayanım değerleri; pekleşme, yorulma ve kompozit yok."
+  },
+  {
+   "id": "C152",
+   "work_package": "WP14",
+   "capability": "Parametre tanımlama ve tanımlanabilirlik",
+   "class": 6,
+   "also": [],
+   "code": [
+    "src/toporlogy/optimization/identification.py:identify",
+    "src/toporlogy/optimization/material_identification.py:identifiability_report",
+    "src/toporlogy/optimization/material_identification.py:fit_norton_nonlinear"
+   ],
+   "tests": [
+    "tests/toporlogy/test_identification.py",
+    "tests/toporlogy/test_material_identification.py"
+   ],
+   "docs": [
+    "docs/foundations/MATERIAL_IDENTIFICATION.md"
+   ],
+   "note": "Yalnız sentetik veriyle sınandı."
+  },
+  {
+   "id": "C153",
+   "work_package": "WP14",
+   "capability": "Belirsizlik yayılımı, Sobol, vekil model, tasarım uzayı arama",
+   "class": 1,
+   "also": [],
+   "code": [
+    "src/toporlogy/optimization/uq.py:sobol_indices",
+    "src/toporlogy/optimization/uq.py:propagate",
+    "src/toporlogy/optimization/surrogate.py:GaussianProcess",
+    "src/toporlogy/optimization/exploration.py:explore",
+    "src/toporlogy/optimization/history_matching.py:implausibility"
+   ],
+   "tests": [
+    "tests/toporlogy/test_uq.py",
+    "tests/toporlogy/test_surrogate.py",
+    "tests/toporlogy/test_exploration.py",
+    "tests/toporlogy/test_history_matching.py"
+   ],
+   "docs": [
+    "docs/vv_katalog.json"
+   ],
+   "note": "Uncertis ile örtüşüyor; yeni istatistik burada büyütülmemeli."
+  },
+  {
+   "id": "C154",
+   "work_package": "WP14",
+   "capability": "Ölçülmüş inelastik ya da kırılma verisi",
+   "class": 7,
+   "also": [],
+   "code": [],
+   "tests": [],
+   "docs": [],
+   "note": "P13 ilk veri setiyle karşılaştırmayı gösterdi."
+  },
+  {
+   "id": "C160",
+   "work_package": "WP15",
+   "capability": "Tasarım zinciri ve doğrusal çözücü adjointi",
+   "class": 1,
+   "also": [],
+   "code": [
+    "src/toporlogy/design/chain.py:Chain",
+    "src/toporlogy/fem/elastic.py:Elasticity",
+    "src/toporlogy/optimization/diagnostics.py:gradcheck"
+   ],
+   "tests": [
+    "tests/toporlogy/test_gradients.py",
+    "tests/toporlogy/test_taylor_remainder.py"
+   ],
+   "docs": [
+    "docs/mimari_plan.md"
+   ],
+   "note": ""
+  },
+  {
+   "id": "C161",
+   "work_package": "WP15",
+   "capability": "Kapalı türev aracı",
+   "class": 1,
+   "also": [],
+   "code": [
+    "src/toporlogy/optimization/implicit.py:ImplicitState"
+   ],
+   "tests": [
+    "tests/toporlogy/test_implicit.py"
+   ],
+   "docs": [
+    "docs/vv_katalog.json"
+   ],
+   "note": "Genel geçmiş adjointinin çekirdeği olabilir."
+  },
+  {
+   "id": "C162",
+   "work_package": "WP15",
+   "capability": "Geçmiş adjointi: viskoelastik, sürünme, J2",
+   "class": 5,
+   "also": [],
+   "code": [
+    "src/toporlogy/optimization/viscoelastic_topology.py:ViscoelasticStructure",
+    "src/toporlogy/optimization/creep_topology.py:norton_update_torch"
+   ],
+   "tests": [
+    "tests/toporlogy/test_checkpoint_adjoint.py",
+    "tests/toporlogy/test_creep_topology.py",
+    "tests/toporlogy/test_plastic_sensitivity.py"
+   ],
+   "docs": [
+    "docs/foundations/prereg/D3_checkpoint.md"
+   ],
+   "note": "Üç ayrı uygulama; HistoryProblem türevsiz."
+  },
+  {
+   "id": "C163",
+   "work_package": "WP15",
+   "capability": "Sözleşme modellerinin parametre ve durum türevi",
+   "class": 7,
+   "also": [],
+   "code": [],
+   "tests": [],
+   "docs": [],
+   "note": ""
+  },
+  {
+   "id": "C164",
+   "work_package": "WP15",
+   "capability": "Optimize ediciler: OC, MMA, GCMMA, SiMPL",
+   "class": 1,
+   "also": [],
+   "code": [
+    "src/toporlogy/optimizers/oc.py:OC",
+    "src/toporlogy/optimizers/mma.py:MMA",
+    "src/toporlogy/optimizers/gcmma.py:GCMMA",
+    "src/toporlogy/optimizers/simpl.py:SiMPL"
+   ],
+   "tests": [
+    "tests/toporlogy/test_mma.py",
+    "tests/toporlogy/test_gcmma.py",
+    "tests/toporlogy/test_simpl.py"
+   ],
+   "docs": [
+    "docs/deriving_methods.md"
+   ],
+   "note": "Küresel yakınsama iddiası yok; doğru. MMA ve GCMMA amacı ilk değerine bölüyor: ilk değer sıfıra yakınsa kısıt aşılıyor ve sonuç uygun değil diye işaretleniyor (P21)."
+  },
+  {
+   "id": "C165",
+   "work_package": "WP15",
+   "capability": "Yerel kısıtlar, artırılmış Lagrange, dayanıklı ve güvenli formülasyonlar",
+   "class": 5,
+   "also": [],
+   "code": [
+    "src/toporlogy/optimization/local.py:AugmentedLagrangian",
+    "src/toporlogy/optimization/robust.py:RobustCompliance",
+    "src/toporlogy/optimization/uq.py:ScenarioCompliance"
+   ],
+   "tests": [
+    "tests/toporlogy/test_stress_regions.py",
+    "tests/toporlogy/test_robust.py",
+    "tests/toporlogy/test_viscoelastic_robust.py"
+   ],
+   "docs": [
+    "docs/deriving_methods.md"
+   ],
+   "note": ""
+  },
+  {
+   "id": "C167",
+   "work_package": "WP15",
+   "capability": "Gerilme ve kırılma indeksi kısıtları, bölgesel toplama",
+   "class": 5,
+   "also": [],
+   "code": [
+    "src/toporlogy/optimization/stress.py:VonMises",
+    "src/toporlogy/optimization/stress.py:FailureIndex",
+    "src/toporlogy/optimization/strength.py:Criterion",
+    "src/toporlogy/optimization/stress_regions.py:RegionField"
+   ],
+   "tests": [
+    "tests/toporlogy/test_stress.py",
+    "tests/toporlogy/test_independent_stress.py",
+    "tests/toporlogy/test_strength.py",
+    "tests/toporlogy/test_stress_lbracket.py"
+   ],
+   "docs": [
+    "docs/vv_katalog.json",
+    "docs/deriving_methods.md"
+   ],
+   "note": "Izgara; genel ağda yok. Yakınsamamış koşular işlemci yoluna duyarlı (P12)."
+  },
+  {
+   "id": "C168",
+   "work_package": "WP15",
+   "capability": "Üretim, uzunluk ölçeği ve bağlantılılık",
+   "class": 5,
+   "also": [],
+   "code": [
+    "src/toporlogy/design/manufacturing.py:AMFilter",
+    "src/toporlogy/optimization/lengthscale.py:LocalVolume",
+    "src/toporlogy/optimization/connectivity.py:analyse_connectivity"
+   ],
+   "tests": [
+    "tests/toporlogy/test_manufacturing.py",
+    "tests/toporlogy/test_lengthscale.py",
+    "tests/toporlogy/test_connectivity.py"
+   ],
+   "docs": [
+    "docs/vv_katalog.json"
+   ],
+   "note": "Izgara."
+  },
+  {
+   "id": "C169",
+   "work_package": "WP15",
+   "capability": "Kafes sistem yerleşimi (doğrusal program)",
+   "class": 1,
+   "also": [],
+   "code": [
+    "src/toporlogy/optimization/truss_layout.py:truss_layout",
+    "src/toporlogy/optimization/truss_layout.py:michell_number"
+   ],
+   "tests": [
+    "tests/toporlogy/test_truss_layout.py"
+   ],
+   "docs": [
+    "docs/foundations/prereg/TMD_T11_truss_layout.md"
+   ],
+   "note": "Verilen düğüm kümesinde küresel en iyi; topoloji sonuçlarına bağımsız alt sınır."
+  },
+  {
+   "id": "C166",
+   "work_package": "WP15",
+   "capability": "Olay noktalarında türev kuralı, işlemci yolu saçılımı",
+   "class": 7,
+   "also": [],
+   "code": [],
+   "tests": [],
+   "docs": [],
+   "note": "Prototipler P09 ve P12."
+  },
+  {
+   "id": "C170",
+   "work_package": "WP16",
+   "capability": "Ön kayıt, hata kütüğü, katalog, katman matrisi",
+   "class": 1,
+   "also": [],
+   "code": [
+    "src/toporlogy/configuration/catalog.py:check_build",
+    "src/toporlogy/configuration/catalog.py:Rule"
+   ],
+   "tests": [
+    "tests/toporlogy/test_catalog.py",
+    "tests/toporlogy/test_catalog_ledger.py",
+    "tests/toporlogy/test_compatibility.py"
+   ],
+   "docs": [
+    "docs/vv_katalog.json",
+    "docs/vv_kutugu.json",
+    "docs/vv_risk_kapsam.md"
+   ],
+   "note": "100 kayıt, 152 kesin beklenen başarısızlık."
+  },
+  {
+   "id": "C171",
+   "work_package": "WP16",
+   "capability": "Bağımsız çözücüyle karşılaştırma (doğrusal)",
+   "class": 1,
+   "also": [],
+   "code": [
+    "src/toporlogy/references/__init__.py:cite"
+   ],
+   "tests": [
+    "tests/toporlogy/test_skfem_crosscheck.py",
+    "tests/toporlogy/test_published_values.py",
+    "tests/toporlogy/test_independent_vv.py"
+   ],
+   "docs": [
+    "docs/vv_katalog.json"
+   ],
+   "note": "Doğrusal olmayan fizik için bağımsız kod yok."
+  },
+  {
+   "id": "C173",
+   "work_package": "WP16",
+   "capability": "Adil karşılaştırma: eşiklenmiş tasarım, çözüm sayımı, gerilme tepesinin yakınsaması",
+   "class": 1,
+   "also": [],
+   "code": [
+    "src/toporlogy/optimization/benchmark.py:compare_runs",
+    "src/toporlogy/optimization/stress_singularity.py:assess_peak"
+   ],
+   "tests": [
+    "tests/toporlogy/test_benchmark.py",
+    "tests/toporlogy/test_stress_singularity.py"
+   ],
+   "docs": [
+    "docs/vv_katalog.json"
+   ],
+   "note": ""
+  },
+  {
+   "id": "C172",
+   "work_package": "WP16",
+   "capability": "Doğrusal olmayan bağımsız kod, deneyle doğrulama, YKN zinciri",
+   "class": 7,
+   "also": [],
+   "code": [],
+   "tests": [],
+   "docs": [],
+   "note": "Prototipler P10, P13 ve P14."
+  },
+  {
+   "id": "C180",
+   "work_package": "WP17",
+   "capability": "Doğrudan çözücüler: süper düğümlü Cholesky, iç içe bölme, PARDISO",
+   "class": 1,
+   "also": [],
+   "code": [
+    "src/toporlogy/solvers/supernodal.py:SupernodalCholesky",
+    "src/toporlogy/solvers/ordering.py:nested_dissection_dofs",
+    "src/toporlogy/solvers/direct.py:DirectSolver"
+   ],
+   "tests": [
+    "tests/toporlogy/test_ordering.py",
+    "tests/toporlogy/test_speedups.py"
+   ],
+   "docs": [
+    "docs/olcumler/cozucu_siralama.md"
+   ],
+   "note": ""
+  },
+  {
+   "id": "C181",
+   "work_package": "WP17",
+   "capability": "Geometrik çok ızgara (CPU ve CUDA)",
+   "class": 2,
+   "also": [],
+   "code": [
+    "src/toporlogy/solvers/gmg.py:GMGSolver",
+    "src/toporlogy/fem/elastic_gmg.py:ElasticityGMG"
+   ],
+   "tests": [
+    "tests/toporlogy/test_gmg.py"
+   ],
+   "docs": [
+    "docs/olcumler/A2.md"
+   ],
+   "note": "CPU yolu doğrulanmış; CUDA CI'da koşmuyor (NOT VERIFIED). Yalnız 3-B ızgara."
+  },
+  {
+   "id": "C182",
+   "work_package": "WP17",
+   "capability": "Genel ağda önkoşullu çözüm, eyer noktası önkoşulları",
+   "class": 4,
+   "also": [],
+   "code": [
+    "src/toporlogy/fem/mesh/linear.py:jacobi_pcg",
+    "src/toporlogy/solvers/saddle.py:BlockPreconditioner"
+   ],
+   "tests": [
+    "tests/toporlogy/test_mesh_assembly.py",
+    "tests/toporlogy/test_saddle.py"
+   ],
+   "docs": [
+    "docs/foundations/SADDLE_POINT.md",
+    "docs/foundations/SOLVER_CONTRACT.md"
+   ],
+   "note": "Çok ızgara yok; doğrudan çözücü belleği sınır."
+  },
+  {
+   "id": "C183",
+   "work_package": "WP17",
+   "capability": "MPI, GPU'da malzeme güncellemesi, paralel RVE",
+   "class": 7,
+   "also": [],
+   "code": [],
+   "tests": [],
+   "docs": [],
+   "note": ""
+  },
+  {
+   "id": "C190",
+   "work_package": "WP18",
+   "capability": "Havacılık ve uzay demonstratörleri",
+   "class": 7,
+   "also": [],
+   "code": [],
+   "tests": [],
+   "docs": [],
+   "note": "Yirmi iki örnek dosyası var; hiçbiri beş demonstratörün kapsamını taşımıyor."
+  }
+ ]
+}

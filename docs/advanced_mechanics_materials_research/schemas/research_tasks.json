@@ -1,0 +1,4400 @@
+{
+ "meta": {
+  "title": "Research tasks",
+  "date": "2026-12-24",
+  "repository": "https://github.com/ayberkdt/toporlogy",
+  "audited_commit": "c592772",
+  "language": "keys English, texts Turkish",
+  "fields": {
+   "scores": "1..5 per criterion, 5 is favourable for every criterion",
+   "score": "weighted mean",
+   "wave": "depth in the dependency graph",
+   "rank_5_95": "rank interval for 2000 random weightings of +-50 %",
+   "size": "S, M, L, XL by analogy with a finished slice of the repository (code lines / test lines / tests)",
+   "group": "P0..P3 by the rules in 06_PRIORITIZED_ROADMAP.md",
+   "milestone": "07_IMPLEMENTATION_MILESTONES.md"
+  }
+ },
+ "criteria": {
+  "scientific_value": "bilimsel değer",
+  "engineering_benefit": "mühendislik faydası",
+  "architecture_fit": "mimari uyum",
+  "mathematical_novelty": "matematiksel yenilik",
+  "literature_maturity": "literatür olgunluğu",
+  "independent_benchmark": "bağımsız benchmark",
+  "real_data": "gerçek veri",
+  "ease_of_implementation": "uygulama kolaylığı",
+  "low_compute_cost": "düşük hesap maliyeti",
+  "low_stability_risk": "düşük kararlılık riski",
+  "ease_of_design_coupling": "optimizasyona bağlama kolaylığı",
+  "foundation_role": "temel olma niteliği"
+ },
+ "weights": {
+  "scientific_value": 1.5,
+  "engineering_benefit": 1.5,
+  "architecture_fit": 1.0,
+  "mathematical_novelty": 0.5,
+  "literature_maturity": 0.75,
+  "independent_benchmark": 1.25,
+  "real_data": 1.0,
+  "ease_of_implementation": 0.75,
+  "low_compute_cost": 0.5,
+  "low_stability_risk": 0.75,
+  "ease_of_design_coupling": 0.75,
+  "foundation_role": 1.75
+ },
+ "tasks": [
+  {
+   "id": "WP01-T1",
+   "work_package": "WP01",
+   "title": "Logaritmik gerinim köprüsü: küçük gerinim modelleri sonlu gerinimde",
+   "scores": {
+    "scientific_value": 4,
+    "engineering_benefit": 4,
+    "architecture_fit": 5,
+    "mathematical_novelty": 2,
+    "literature_maturity": 4,
+    "independent_benchmark": 5,
+    "real_data": 3,
+    "ease_of_implementation": 5,
+    "low_compute_cost": 4,
+    "low_stability_risk": 4,
+    "ease_of_design_coupling": 4,
+    "foundation_role": 5
+   },
+   "size": "S",
+   "size_analogue": "K1c LaRC04 (265/270/11)",
+   "depends_on": [
+    "WP01-T2"
+   ],
+   "evidence": [
+    "prototypes/p03_log_strain_adapter.py",
+    "src/toporlogy/core/spectral.py"
+   ],
+   "acceptance": [
+    "17 küçük gerinim modeli uygunluk takımından geçer (nesnellik ≤ 1e-11 göreli, teğet ≤ 1e-6)",
+    "basit kaymada γ ≤ 0,5 için FiniteJ2Hencky'den sapma ≤ %0,5",
+    "HistoryProblem çubuğunda 5 Newton adımı ya da daha az"
+   ],
+   "score": 4.229,
+   "wave": 2,
+   "group": "P0",
+   "unlocks": [
+    "WP01-T4",
+    "WP02-T2",
+    "WP13-T3"
+   ],
+   "rank": 9,
+   "rank_5_95": [
+    5,
+    12
+   ],
+   "milestone": "M2"
+  },
+  {
+   "id": "WP01-T2",
+   "work_package": "WP01",
+   "title": "Uygunluk takımı: her sözleşme modeli için nesnellik, izotropi, teğet, enerji ve dissipasyon sınaması",
+   "scores": {
+    "scientific_value": 4,
+    "engineering_benefit": 4,
+    "architecture_fit": 5,
+    "mathematical_novelty": 2,
+    "literature_maturity": 5,
+    "independent_benchmark": 5,
+    "real_data": 3,
+    "ease_of_implementation": 5,
+    "low_compute_cost": 5,
+    "low_stability_risk": 5,
+    "ease_of_design_coupling": 5,
+    "foundation_role": 5
+   },
+   "size": "S",
+   "size_analogue": "Z1 kohezif yasa (204/256/9)",
+   "depends_on": [],
+   "evidence": [
+    "prototypes/p01_constitutive_conformance.py",
+    "tests/toporlogy/test_material_contract.py"
+   ],
+   "acceptance": [
+    "28 model tek parametreli testte koşar",
+    "FiberTension, Hill48 ve AnisotropicMaxwell izotropi testinde kalır (negatif kontrol)",
+    "yeni model kaydedilmeden test listesine girer"
+   ],
+   "score": 4.458,
+   "wave": 1,
+   "group": "P0",
+   "unlocks": [
+    "WP01-T1",
+    "WP02-T1",
+    "WP02-T2",
+    "WP02-T3",
+    "WP02-T4",
+    "WP02-T5",
+    "WP03-T3",
+    "WP04-T4",
+    "WP05-T1",
+    "WP09-T1",
+    "WP15-T2"
+   ],
+   "rank": 2,
+   "rank_5_95": [
+    1,
+    3
+   ],
+   "milestone": "M0"
+  },
+  {
+   "id": "WP01-T3",
+   "work_package": "WP01",
+   "title": "Küçük gerinim geçerlik bekçisi: dönme ve gerinim sınırı aşılınca uyarı",
+   "scores": {
+    "scientific_value": 2,
+    "engineering_benefit": 4,
+    "architecture_fit": 5,
+    "mathematical_novelty": 1,
+    "literature_maturity": 5,
+    "independent_benchmark": 5,
+    "real_data": 3,
+    "ease_of_implementation": 5,
+    "low_compute_cost": 5,
+    "low_stability_risk": 5,
+    "ease_of_design_coupling": 5,
+    "foundation_role": 4
+   },
+   "size": "S",
+   "size_analogue": "R3 tipi küçük dilim (< 100 satır)",
+   "depends_on": [],
+   "evidence": [
+    "prototypes/p02_validity_domains.py",
+    "src/toporlogy/fem/mesh/history.py"
+   ],
+   "acceptance": [
+    "0,4° üstü dönmede uyarı verir, varsayılan olarak hesabı durdurmaz",
+    "sınır malzeme kartından okunur"
+   ],
+   "score": 4.021,
+   "wave": 1,
+   "group": "P0",
+   "unlocks": [],
+   "rank": 17,
+   "rank_5_95": [
+    14,
+    25
+   ],
+   "milestone": "M0"
+  },
+  {
+   "id": "WP01-T4",
+   "work_package": "WP01",
+   "title": "Isıl ayrıştırma F = Fe Fp Fθ ve sıcaklığa bağlı sonlu plastisite",
+   "scores": {
+    "scientific_value": 3,
+    "engineering_benefit": 3,
+    "architecture_fit": 4,
+    "mathematical_novelty": 2,
+    "literature_maturity": 4,
+    "independent_benchmark": 3,
+    "real_data": 2,
+    "ease_of_implementation": 3,
+    "low_compute_cost": 4,
+    "low_stability_risk": 3,
+    "ease_of_design_coupling": 3,
+    "foundation_role": 3
+   },
+   "size": "M",
+   "size_analogue": "F1–F2 sonlu plastisite (273/1155/34)",
+   "depends_on": [
+    "WP01-T1",
+    "WP02-T2"
+   ],
+   "evidence": [
+    "src/toporlogy/core/finite_plasticity.py",
+    "docs/foundations/prereg/ASM_F2_finite_perzyna.md"
+   ],
+   "acceptance": [
+    "serbest ısınmada gerilme ≤ 1e-12 E",
+    "adyabatik kayma örneği enerji dengesinde birinci mertebe"
+   ],
+   "score": 3.062,
+   "wave": 4,
+   "group": "P2",
+   "unlocks": [],
+   "rank": 74,
+   "rank_5_95": [
+    70,
+    79
+   ],
+   "milestone": "M7"
+  },
+  {
+   "id": "WP01-T5",
+   "work_package": "WP01",
+   "title": "Eğrisel taban: yalnız kabuk için kovaryant ve kontravaryant bileşenler",
+   "scores": {
+    "scientific_value": 2,
+    "engineering_benefit": 3,
+    "architecture_fit": 3,
+    "mathematical_novelty": 1,
+    "literature_maturity": 5,
+    "independent_benchmark": 4,
+    "real_data": 2,
+    "ease_of_implementation": 4,
+    "low_compute_cost": 5,
+    "low_stability_risk": 4,
+    "ease_of_design_coupling": 3,
+    "foundation_role": 2
+   },
+   "size": "S",
+   "size_analogue": "Z1 kohezif yasa (204/256/9)",
+   "depends_on": [
+    "WP03-T1"
+   ],
+   "evidence": [
+    "src/toporlogy/fem/shell.py"
+   ],
+   "acceptance": [
+    "dik ve eğik tabanda aynı enerji (≤ 1e-13 göreli)"
+   ],
+   "score": 3.0,
+   "wave": 2,
+   "group": "P2",
+   "unlocks": [],
+   "rank": 76,
+   "rank_5_95": [
+    72,
+    82
+   ],
+   "milestone": "M3"
+  },
+  {
+   "id": "WP02-T1",
+   "work_package": "WP02",
+   "title": "Parametre geçerliliği: eliptiklik alanı ve geçersiz parametrelerin reddi",
+   "scores": {
+    "scientific_value": 3,
+    "engineering_benefit": 4,
+    "architecture_fit": 5,
+    "mathematical_novelty": 2,
+    "literature_maturity": 5,
+    "independent_benchmark": 5,
+    "real_data": 3,
+    "ease_of_implementation": 5,
+    "low_compute_cost": 5,
+    "low_stability_risk": 5,
+    "ease_of_design_coupling": 5,
+    "foundation_role": 4
+   },
+   "size": "S",
+   "size_analogue": "Z1 kohezif yasa (204/256/9)",
+   "depends_on": [
+    "WP01-T2"
+   ],
+   "evidence": [
+    "prototypes/p02_validity_domains.py",
+    "src/toporlogy/optimization/material_cards.py"
+   ],
+   "acceptance": [
+    "ArrudaBoyce N < 1 ve Ogden |α| < 1 reddedilir ya da uyarı verir",
+    "kart, eliptikliğin yittiği uzamayı taşır"
+   ],
+   "score": 4.188,
+   "wave": 2,
+   "group": "P0",
+   "unlocks": [],
+   "rank": 10,
+   "rank_5_95": [
+    6,
+    14
+   ],
+   "milestone": "M0"
+  },
+  {
+   "id": "WP02-T2",
+   "work_package": "WP02",
+   "title": "Johnson–Cook yasasının sözleşmeye bağlanması",
+   "scores": {
+    "scientific_value": 3,
+    "engineering_benefit": 4,
+    "architecture_fit": 5,
+    "mathematical_novelty": 1,
+    "literature_maturity": 5,
+    "independent_benchmark": 3,
+    "real_data": 4,
+    "ease_of_implementation": 4,
+    "low_compute_cost": 5,
+    "low_stability_risk": 3,
+    "ease_of_design_coupling": 3,
+    "foundation_role": 3
+   },
+   "size": "S",
+   "size_analogue": "K1c LaRC04 (265/270/11)",
+   "depends_on": [
+    "WP01-T1",
+    "WP01-T2"
+   ],
+   "evidence": [
+    "src/toporlogy/core/johnson_cook.py"
+   ],
+   "acceptance": [
+    "mevcut tek eksenli eğri birebir (≤ 1e-10)",
+    "uygunluk takımı",
+    "FE çubuğu ile malzeme noktası aynı"
+   ],
+   "score": 3.562,
+   "wave": 3,
+   "group": "P2",
+   "unlocks": [
+    "WP01-T4"
+   ],
+   "rank": 48,
+   "rank_5_95": [
+    45,
+    57
+   ],
+   "milestone": "M2"
+  },
+  {
+   "id": "WP02-T3",
+   "work_package": "WP02",
+   "title": "Birleşik viskoplastik Chaboche: hız, statik toparlanma, sıcaklık",
+   "scores": {
+    "scientific_value": 4,
+    "engineering_benefit": 4,
+    "architecture_fit": 5,
+    "mathematical_novelty": 2,
+    "literature_maturity": 4,
+    "independent_benchmark": 5,
+    "real_data": 3,
+    "ease_of_implementation": 3,
+    "low_compute_cost": 4,
+    "low_stability_risk": 3,
+    "ease_of_design_coupling": 3,
+    "foundation_role": 3
+   },
+   "size": "M",
+   "size_analogue": "C1–C2 Chaboche, Hill48 (388/599/24)",
+   "depends_on": [
+    "WP01-T2",
+    "WP16-T2"
+   ],
+   "evidence": [
+    "src/toporlogy/core/cyclic_plasticity.py",
+    "prototypes/p10_independent_oracle_neml.py"
+   ],
+   "acceptance": [
+    "NEML ile göreli fark ≤ 1e-9 (eşit adım)",
+    "hızsız sınırda mevcut Chaboche'a dönüş",
+    "zaman adımı mertebesi ölçülür",
+    "Q < 0 ile çevrimsel yumuşama kapalı biçimle; pozitif olmayan akma gerilmesi reddedilir"
+   ],
+   "score": 3.688,
+   "wave": 2,
+   "group": "P1",
+   "unlocks": [
+    "WP08-T6",
+    "WP18-T4"
+   ],
+   "rank": 44,
+   "rank_5_95": [
+    39,
+    47
+   ],
+   "milestone": "M2"
+  },
+  {
+   "id": "WP02-T4",
+   "work_package": "WP02",
+   "title": "Barlat ailesi (Yld2004-18p) ve dokudan katsayı",
+   "scores": {
+    "scientific_value": 3,
+    "engineering_benefit": 3,
+    "architecture_fit": 4,
+    "mathematical_novelty": 2,
+    "literature_maturity": 4,
+    "independent_benchmark": 3,
+    "real_data": 3,
+    "ease_of_implementation": 3,
+    "low_compute_cost": 4,
+    "low_stability_risk": 3,
+    "ease_of_design_coupling": 3,
+    "foundation_role": 2
+   },
+   "size": "M",
+   "size_analogue": "C1–C2 Chaboche, Hill48 (388/599/24)",
+   "depends_on": [
+    "WP01-T2"
+   ],
+   "evidence": [
+    "src/toporlogy/core/crystal.py",
+    "src/toporlogy/core/cyclic_plasticity.py"
+   ],
+   "acceptance": [
+    "Hill48'e indirgenen parametrelerde ≤ 1e-10",
+    "yayımlanmış bir alaşımın r-değerleri ve akma gerilmeleri"
+   ],
+   "score": 3.0,
+   "wave": 2,
+   "group": "P2",
+   "unlocks": [],
+   "rank": 77,
+   "rank_5_95": [
+    75,
+    79
+   ],
+   "milestone": "M6"
+  },
+  {
+   "id": "WP02-T5",
+   "work_package": "WP02",
+   "title": "Termodinamik künye: model kendi potansiyelini, içsel değişkenlerini ve GSM durumunu bildirir",
+   "scores": {
+    "scientific_value": 3,
+    "engineering_benefit": 3,
+    "architecture_fit": 5,
+    "mathematical_novelty": 2,
+    "literature_maturity": 4,
+    "independent_benchmark": 4,
+    "real_data": 2,
+    "ease_of_implementation": 4,
+    "low_compute_cost": 5,
+    "low_stability_risk": 5,
+    "ease_of_design_coupling": 4,
+    "foundation_role": 3
+   },
+   "size": "S",
+   "size_analogue": "Z1 kohezif yasa (204/256/9)",
+   "depends_on": [
+    "WP01-T2"
+   ],
+   "evidence": [
+    "src/toporlogy/core/constitutive.py",
+    "docs/foundations/MATERIAL_CONTRACT.md"
+   ],
+   "acceptance": [
+    "her model için gsm / ilişkisiz / yalnız dissipasyon sınıfı",
+    "simetri beyanı ile ölçülen teğet simetrisi çelişmez"
+   ],
+   "score": 3.542,
+   "wave": 2,
+   "group": "P2",
+   "unlocks": [
+    "WP08-T3",
+    "WP13-T3"
+   ],
+   "rank": 50,
+   "rank_5_95": [
+    47,
+    56
+   ],
+   "milestone": "M1"
+  },
+  {
+   "id": "WP03-T1",
+   "work_package": "WP03",
+   "title": "Katmanlı MITC4 kabuk: A, B, D, kesme rijitliği ve katman geri kazanımı",
+   "scores": {
+    "scientific_value": 4,
+    "engineering_benefit": 5,
+    "architecture_fit": 5,
+    "mathematical_novelty": 1,
+    "literature_maturity": 5,
+    "independent_benchmark": 5,
+    "real_data": 3,
+    "ease_of_implementation": 3,
+    "low_compute_cost": 4,
+    "low_stability_risk": 4,
+    "ease_of_design_coupling": 5,
+    "foundation_role": 5
+   },
+   "size": "L",
+   "size_analogue": "Kabuk FlatShell + Study (486/1150/37)",
+   "depends_on": [],
+   "evidence": [
+    "prototypes/p05_laminated_plate_element.py",
+    "src/toporlogy/fem/shell.py",
+    "src/toporlogy/core/laminate.py"
+   ],
+   "acceptance": [
+    "Navier FSDT: n = 32'de ≤ %0,1, mertebe ≥ 1,9, a/h = 10…1000",
+    "NAFEMS ya da Pagano örneklerinde katman gerilmesi",
+    "izotropik katmanda FlatShell ile ≤ 1e-12"
+   ],
+   "score": 4.312,
+   "wave": 1,
+   "group": "P1",
+   "unlocks": [
+    "WP01-T5",
+    "WP03-T2",
+    "WP03-T3",
+    "WP03-T6",
+    "WP03-T8",
+    "WP09-T4"
+   ],
+   "rank": 4,
+   "rank_5_95": [
+    3,
+    8
+   ],
+   "milestone": "M3"
+  },
+  {
+   "id": "WP03-T2",
+   "work_package": "WP03",
+   "title": "Katman gerilmesi, ilk katman kırılması ve arayüz kayması Study yanıtı olarak",
+   "scores": {
+    "scientific_value": 3,
+    "engineering_benefit": 5,
+    "architecture_fit": 5,
+    "mathematical_novelty": 2,
+    "literature_maturity": 5,
+    "independent_benchmark": 4,
+    "real_data": 3,
+    "ease_of_implementation": 4,
+    "low_compute_cost": 4,
+    "low_stability_risk": 4,
+    "ease_of_design_coupling": 4,
+    "foundation_role": 3
+   },
+   "size": "M",
+   "size_analogue": "K1c LaRC04 (265/270/11) + Study bağı",
+   "depends_on": [
+    "WP03-T1"
+   ],
+   "evidence": [
+    "src/toporlogy/optimization/laminate_failure.py",
+    "src/toporlogy/core/larc04.py"
+   ],
+   "acceptance": [
+    "düz plakada CLT ile ≤ 1e-10",
+    "Taylor artığı 2. mertebe",
+    "Pagano kayma dağılımı"
+   ],
+   "score": 3.833,
+   "wave": 2,
+   "group": "P1",
+   "unlocks": [
+    "WP03-T7",
+    "WP03-T9"
+   ],
+   "rank": 31,
+   "rank_5_95": [
+    25,
+    38
+   ],
+   "milestone": "M3"
+  },
+  {
+   "id": "WP03-T3",
+   "work_package": "WP03",
+   "title": "İlerlemeli katman hasarı: başlangıç, enerji ile evrim, çatlak bandı",
+   "scores": {
+    "scientific_value": 5,
+    "engineering_benefit": 5,
+    "architecture_fit": 4,
+    "mathematical_novelty": 3,
+    "literature_maturity": 4,
+    "independent_benchmark": 4,
+    "real_data": 4,
+    "ease_of_implementation": 2,
+    "low_compute_cost": 3,
+    "low_stability_risk": 2,
+    "ease_of_design_coupling": 2,
+    "foundation_role": 4
+   },
+   "size": "L",
+   "size_analogue": "D2 GTN (745/748/17)",
+   "depends_on": [
+    "WP03-T1",
+    "WP09-T1",
+    "WP01-T2"
+   ],
+   "evidence": [
+    "prototypes/p13_open_hole_against_tests.py",
+    "src/toporlogy/core/damage.py",
+    "src/toporlogy/core/larc04.py"
+   ],
+   "acceptance": [
+    "tek elemanda dissipasyon = G_c · alan (≤ %1), eleman boyundan bağımsız",
+    "açık delik: beş çapın hepsinde hata ≤ %10",
+    "hasar azalmaz, D ≥ 0"
+   ],
+   "score": 3.792,
+   "wave": 3,
+   "group": "P1",
+   "unlocks": [
+    "WP18-T1",
+    "WP18-T5"
+   ],
+   "rank": 36,
+   "rank_5_95": [
+    21,
+    47
+   ],
+   "milestone": "M3"
+  },
+  {
+   "id": "WP03-T4",
+   "work_package": "WP03",
+   "title": "Değişken mod oranlı kohezif yasa",
+   "scores": {
+    "scientific_value": 4,
+    "engineering_benefit": 4,
+    "architecture_fit": 5,
+    "mathematical_novelty": 2,
+    "literature_maturity": 5,
+    "independent_benchmark": 4,
+    "real_data": 4,
+    "ease_of_implementation": 4,
+    "low_compute_cost": 4,
+    "low_stability_risk": 3,
+    "ease_of_design_coupling": 3,
+    "foundation_role": 3
+   },
+   "size": "S",
+   "size_analogue": "Z1 kohezif yasa (204/256/9)",
+   "depends_on": [],
+   "evidence": [
+    "src/toporlogy/core/cohesive.py",
+    "docs/foundations/prereg/ASM_Z12_mmb.md"
+   ],
+   "acceptance": [
+    "MMB yayılma yükü LEFM'den ≤ %5 (bugün %54)",
+    "oransal yolda eski yasa ile ≤ 1e-10",
+    "D ≥ 0 her yolda"
+   ],
+   "score": 3.792,
+   "wave": 1,
+   "group": "P1",
+   "unlocks": [
+    "WP18-T1"
+   ],
+   "rank": 37,
+   "rank_5_95": [
+    27,
+    42
+   ],
+   "milestone": "M3"
+  },
+  {
+   "id": "WP03-T5",
+   "work_package": "WP03",
+   "title": "Açık delik doğrulama dizisi (IM7/8552, beş çap)",
+   "scores": {
+    "scientific_value": 4,
+    "engineering_benefit": 5,
+    "architecture_fit": 5,
+    "mathematical_novelty": 2,
+    "literature_maturity": 4,
+    "independent_benchmark": 5,
+    "real_data": 5,
+    "ease_of_implementation": 4,
+    "low_compute_cost": 5,
+    "low_stability_risk": 4,
+    "ease_of_design_coupling": 4,
+    "foundation_role": 4
+   },
+   "size": "S",
+   "size_analogue": "Z3–Z12 delaminasyon deneylerinin bir dilimi",
+   "depends_on": [
+    "WP14-T2"
+   ],
+   "evidence": [
+    "prototypes/p13_open_hole_against_tests.py",
+    "src/toporlogy/fem/mesh/interface.py"
+   ],
+   "acceptance": [
+    "kayıt önceden yazılır: girdiler, bant ve ölçüt",
+    "tahmin ile test ortalaması farkı saçılımla birlikte raporlanır"
+   ],
+   "score": 4.354,
+   "wave": 3,
+   "group": "P0",
+   "unlocks": [],
+   "rank": 3,
+   "rank_5_95": [
+    2,
+    8
+   ],
+   "milestone": "M1"
+  },
+  {
+   "id": "WP03-T6",
+   "work_package": "WP03",
+   "title": "İstif tasarımı: laminasyon parametreleri, katman yüzdeleri, simetri ve denge",
+   "scores": {
+    "scientific_value": 3,
+    "engineering_benefit": 5,
+    "architecture_fit": 4,
+    "mathematical_novelty": 2,
+    "literature_maturity": 4,
+    "independent_benchmark": 3,
+    "real_data": 2,
+    "ease_of_implementation": 3,
+    "low_compute_cost": 5,
+    "low_stability_risk": 4,
+    "ease_of_design_coupling": 4,
+    "foundation_role": 3
+   },
+   "size": "M",
+   "size_analogue": "T11 kafes sistem yerleşimi (221/211/11)",
+   "depends_on": [
+    "WP03-T1"
+   ],
+   "evidence": [
+    "src/toporlogy/core/laminate.py",
+    "src/toporlogy/design/phases.py"
+   ],
+   "acceptance": [
+    "yayımlanmış burkulma örneği",
+    "sürekli çözüm ile yuvarlanmış istif arasındaki fark raporlanır"
+   ],
+   "score": 3.479,
+   "wave": 2,
+   "group": "P2",
+   "unlocks": [
+    "WP18-T1"
+   ],
+   "rank": 56,
+   "rank_5_95": [
+    49,
+    61
+   ],
+   "milestone": "M3"
+  },
+  {
+   "id": "WP03-T7",
+   "work_package": "WP03",
+   "title": "Lif yolu sürekliliği ve eğrilik kısıtı",
+   "scores": {
+    "scientific_value": 3,
+    "engineering_benefit": 4,
+    "architecture_fit": 5,
+    "mathematical_novelty": 3,
+    "literature_maturity": 4,
+    "independent_benchmark": 3,
+    "real_data": 2,
+    "ease_of_implementation": 3,
+    "low_compute_cost": 4,
+    "low_stability_risk": 4,
+    "ease_of_design_coupling": 4,
+    "foundation_role": 2
+   },
+   "size": "M",
+   "size_analogue": "açı alanı dilimi (design/orientation.py)",
+   "depends_on": [
+    "WP03-T2"
+   ],
+   "evidence": [
+    "src/toporlogy/design/orientation.py",
+    "examples/research/fiber_angle_cantilever2d.yaml"
+   ],
+   "acceptance": [
+    "en küçük dönüş yarıçapı kısıtı son tasarımda ölçülür",
+    "kısıtsız tasarıma göre bedel raporlanır"
+   ],
+   "score": 3.292,
+   "wave": 3,
+   "group": "P2",
+   "unlocks": [
+    "WP18-T5"
+   ],
+   "rank": 65,
+   "rank_5_95": [
+    59,
+    69
+   ],
+   "milestone": "M3"
+  },
+  {
+   "id": "WP03-T8",
+   "work_package": "WP03",
+   "title": "Sandviç: çekirdek kesmesi, yüzey buruşması ve hücre içi burkulma",
+   "scores": {
+    "scientific_value": 3,
+    "engineering_benefit": 5,
+    "architecture_fit": 4,
+    "mathematical_novelty": 1,
+    "literature_maturity": 5,
+    "independent_benchmark": 4,
+    "real_data": 3,
+    "ease_of_implementation": 4,
+    "low_compute_cost": 5,
+    "low_stability_risk": 4,
+    "ease_of_design_coupling": 4,
+    "foundation_role": 3
+   },
+   "size": "M",
+   "size_analogue": "T7 cıvata (339/215/9)",
+   "depends_on": [
+    "WP03-T1"
+   ],
+   "evidence": [
+    "src/toporlogy/references/_composites.py",
+    "src/toporlogy/fem/shell.py"
+   ],
+   "acceptance": [
+    "Allen kapalı biçimleri ≤ %1",
+    "buruşma yükü NASA/CR-1999-208994'ün formülleriyle"
+   ],
+   "score": 3.75,
+   "wave": 2,
+   "group": "P1",
+   "unlocks": [
+    "WP18-T1"
+   ],
+   "rank": 40,
+   "rank_5_95": [
+    32,
+    45
+   ],
+   "milestone": "M3"
+  },
+  {
+   "id": "WP03-T9",
+   "work_package": "WP03",
+   "title": "Puck, LaRC05 ve 3-B Hashin",
+   "scores": {
+    "scientific_value": 3,
+    "engineering_benefit": 3,
+    "architecture_fit": 4,
+    "mathematical_novelty": 1,
+    "literature_maturity": 4,
+    "independent_benchmark": 2,
+    "real_data": 3,
+    "ease_of_implementation": 3,
+    "low_compute_cost": 5,
+    "low_stability_risk": 3,
+    "ease_of_design_coupling": 3,
+    "foundation_role": 2
+   },
+   "size": "M",
+   "size_analogue": "K1c LaRC04 (265/270/11)",
+   "depends_on": [
+    "WP03-T2"
+   ],
+   "evidence": [
+    "src/toporlogy/core/larc04.py",
+    "docs/foundations/ADVANCED_SOLID_MECHANICS_STATUS.md"
+   ],
+   "acceptance": [
+    "kaynak denklemi okunmadan başlanmaz",
+    "yayımlanmış zarf noktaları"
+   ],
+   "score": 2.896,
+   "wave": 3,
+   "group": "P2",
+   "unlocks": [],
+   "rank": 82,
+   "rank_5_95": [
+    79,
+    83
+   ],
+   "milestone": "M3"
+  },
+  {
+   "id": "WP03-T10",
+   "work_package": "WP03",
+   "title": "VCCT ve J ile kohezif sonuçların çapraz denetimi",
+   "scores": {
+    "scientific_value": 3,
+    "engineering_benefit": 4,
+    "architecture_fit": 5,
+    "mathematical_novelty": 1,
+    "literature_maturity": 5,
+    "independent_benchmark": 5,
+    "real_data": 3,
+    "ease_of_implementation": 5,
+    "low_compute_cost": 5,
+    "low_stability_risk": 5,
+    "ease_of_design_coupling": 4,
+    "foundation_role": 3
+   },
+   "size": "S",
+   "size_analogue": "L2b J integrali (221/278/8)",
+   "depends_on": [],
+   "evidence": [
+    "src/toporlogy/fem/mesh/delamination.py",
+    "src/toporlogy/fem/mesh/jintegral.py"
+   ],
+   "acceptance": [
+    "DCB, ENF ve MMB'de VCCT ile enerji salımı ≤ %1",
+    "J ile VCCT farkı ≤ %1"
+   ],
+   "score": 3.938,
+   "wave": 1,
+   "group": "P1",
+   "unlocks": [
+    "WP04-T6",
+    "WP08-T4"
+   ],
+   "rank": 22,
+   "rank_5_95": [
+    18,
+    29
+   ],
+   "milestone": "M3"
+  },
+  {
+   "id": "WP04-T1",
+   "work_package": "WP04",
+   "title": "Faz alanı: kapalı biçimli yarılma ve yapısal benchmark dizisi",
+   "scores": {
+    "scientific_value": 4,
+    "engineering_benefit": 3,
+    "architecture_fit": 5,
+    "mathematical_novelty": 2,
+    "literature_maturity": 5,
+    "independent_benchmark": 5,
+    "real_data": 3,
+    "ease_of_implementation": 5,
+    "low_compute_cost": 3,
+    "low_stability_risk": 4,
+    "ease_of_design_coupling": 3,
+    "foundation_role": 3
+   },
+   "size": "S",
+   "size_analogue": "P1 faz alanı (474/537/8)",
+   "depends_on": [
+    "WP11-T1"
+   ],
+   "evidence": [
+    "prototypes/p08_phase_field_notched_plate.py",
+    "src/toporlogy/core/phase_field.py"
+   ],
+   "acceptance": [
+    "mevcut sonuçlarla ≤ 1e-12",
+    "çentikli plakada Griffith yükü ≤ %3 (ℓ → 0 dizisi)",
+    "dokuz sınama probleminin 1, 2, 4, 5 ve 8'i koşar, kalanı açıkça NOT VERIFIED"
+   ],
+   "score": 3.771,
+   "wave": 2,
+   "group": "P1",
+   "unlocks": [
+    "WP04-T2",
+    "WP04-T3"
+   ],
+   "rank": 38,
+   "rank_5_95": [
+    27,
+    45
+   ],
+   "milestone": "M4"
+  },
+  {
+   "id": "WP04-T2",
+   "work_package": "WP04",
+   "title": "Bağımsız dayanım yüzeyli faz alanı",
+   "scores": {
+    "scientific_value": 5,
+    "engineering_benefit": 3,
+    "architecture_fit": 4,
+    "mathematical_novelty": 4,
+    "literature_maturity": 3,
+    "independent_benchmark": 5,
+    "real_data": 3,
+    "ease_of_implementation": 3,
+    "low_compute_cost": 2,
+    "low_stability_risk": 2,
+    "ease_of_design_coupling": 2,
+    "foundation_role": 3
+   },
+   "size": "M",
+   "size_analogue": "P1 faz alanı (474/537/8)",
+   "depends_on": [
+    "WP04-T1",
+    "WP04-T3"
+   ],
+   "evidence": [
+    "prototypes/p08_phase_field_notched_plate.py"
+   ],
+   "acceptance": [
+    "iki eksenli çekmede kapalı biçim ≤ %5",
+    "AT1 aynı problemde kalır (negatif kontrol)"
+   ],
+   "score": 3.417,
+   "wave": 4,
+   "group": "P2",
+   "unlocks": [
+    "WP04-T7"
+   ],
+   "group_note": "kural P1 verdi; bağımlılığı P2 olduğu için indirildi",
+   "rank": 58,
+   "rank_5_95": [
+    50,
+    66
+   ],
+   "milestone": "M4"
+  },
+  {
+   "id": "WP04-T3",
+   "work_package": "WP04",
+   "title": "Faz alanı çözücüsü: hızlandırılmış ardışık ve monolitik adımlar",
+   "scores": {
+    "scientific_value": 3,
+    "engineering_benefit": 3,
+    "architecture_fit": 4,
+    "mathematical_novelty": 3,
+    "literature_maturity": 4,
+    "independent_benchmark": 4,
+    "real_data": 2,
+    "ease_of_implementation": 3,
+    "low_compute_cost": 4,
+    "low_stability_risk": 2,
+    "ease_of_design_coupling": 3,
+    "foundation_role": 3
+   },
+   "size": "M",
+   "size_analogue": "P1 faz alanı (474/537/8)",
+   "depends_on": [
+    "WP04-T1"
+   ],
+   "evidence": [
+    "prototypes/p08_phase_field_notched_plate.py",
+    "src/toporlogy/fem/mesh/phase_field.py"
+   ],
+   "acceptance": [
+    "aynı çözüm (enerji ≤ 1e-8 göreli)",
+    "adım başına ardışık iterasyon en az 3 kat azalır (bugün 227'ye kadar)"
+   ],
+   "score": 3.146,
+   "wave": 3,
+   "group": "P2",
+   "unlocks": [
+    "WP04-T2"
+   ],
+   "rank": 71,
+   "rank_5_95": [
+    66,
+    75
+   ],
+   "milestone": "M4"
+  },
+  {
+   "id": "WP04-T4",
+   "work_package": "WP04",
+   "title": "Elastik-plastik J, direnç eğrisi ve üç eksenlilik ölçümü",
+   "scores": {
+    "scientific_value": 4,
+    "engineering_benefit": 4,
+    "architecture_fit": 4,
+    "mathematical_novelty": 1,
+    "literature_maturity": 5,
+    "independent_benchmark": 4,
+    "real_data": 3,
+    "ease_of_implementation": 3,
+    "low_compute_cost": 4,
+    "low_stability_risk": 4,
+    "ease_of_design_coupling": 2,
+    "foundation_role": 3
+   },
+   "size": "M",
+   "size_analogue": "L2b J integrali (221/278/8)",
+   "depends_on": [
+    "WP01-T2",
+    "WP11-T3"
+   ],
+   "evidence": [
+    "src/toporlogy/fem/mesh/jintegral.py"
+   ],
+   "acceptance": [
+    "yol bağımsızlığı (monoton yükte) ≤ %1",
+    "HRR alanının üssü",
+    "küçük ölçekli akmada K²/E'"
+   ],
+   "score": 3.521,
+   "wave": 4,
+   "group": "P1",
+   "unlocks": [],
+   "rank": 52,
+   "rank_5_95": [
+    49,
+    57
+   ],
+   "milestone": "M4"
+  },
+  {
+   "id": "WP04-T5",
+   "work_package": "WP04",
+   "title": "Yumuşamanın düzenlileştirilmesi: GTN ve sünek hasar için mikromorfik alan",
+   "scores": {
+    "scientific_value": 4,
+    "engineering_benefit": 4,
+    "architecture_fit": 3,
+    "mathematical_novelty": 3,
+    "literature_maturity": 4,
+    "independent_benchmark": 3,
+    "real_data": 3,
+    "ease_of_implementation": 2,
+    "low_compute_cost": 3,
+    "low_stability_risk": 2,
+    "ease_of_design_coupling": 2,
+    "foundation_role": 3
+   },
+   "size": "L",
+   "size_analogue": "P1 faz alanı (474/537/8) + D2 GTN",
+   "depends_on": [
+    "WP09-T1",
+    "WP11-T3"
+   ],
+   "evidence": [
+    "src/toporlogy/core/porous_plasticity.py",
+    "docs/foundations/prereg/ASM_D2e_fea_gtn.md"
+   ],
+   "acceptance": [
+    "üç ağda yük–yer değiştirme eğrisi tepe sonrasında ≤ %3 farklı",
+    "düzenlileştirme kapalıyken ağ bağımlılığı ölçülür (negatif kontrol)"
+   ],
+   "score": 3.125,
+   "wave": 4,
+   "group": "P2",
+   "unlocks": [
+    "WP07-T5"
+   ],
+   "rank": 73,
+   "rank_5_95": [
+    67,
+    77
+   ],
+   "milestone": "M4"
+  },
+  {
+   "id": "WP04-T6",
+   "work_package": "WP04",
+   "title": "Karışık modda çatlak yönü ve adım adım büyüme",
+   "scores": {
+    "scientific_value": 3,
+    "engineering_benefit": 4,
+    "architecture_fit": 3,
+    "mathematical_novelty": 1,
+    "literature_maturity": 5,
+    "independent_benchmark": 4,
+    "real_data": 4,
+    "ease_of_implementation": 3,
+    "low_compute_cost": 4,
+    "low_stability_risk": 4,
+    "ease_of_design_coupling": 2,
+    "foundation_role": 2
+   },
+   "size": "M",
+   "size_analogue": "L2b J integrali (221/278/8)",
+   "depends_on": [
+    "WP03-T10"
+   ],
+   "evidence": [
+    "src/toporlogy/fem/mesh/jintegral.py",
+    "src/toporlogy/core/fatigue.py"
+   ],
+   "acceptance": [
+    "eğik çatlakta kapalı biçim yön ≤ 1°",
+    "yayımlanmış bir eğri yol"
+   ],
+   "score": 3.25,
+   "wave": 2,
+   "group": "P1",
+   "unlocks": [],
+   "rank": 67,
+   "rank_5_95": [
+    62,
+    71
+   ],
+   "milestone": "M4"
+  },
+  {
+   "id": "WP04-T7",
+   "work_package": "WP04",
+   "title": "Kırılma bilinçli topoloji optimizasyonu",
+   "scores": {
+    "scientific_value": 5,
+    "engineering_benefit": 4,
+    "architecture_fit": 3,
+    "mathematical_novelty": 4,
+    "literature_maturity": 2,
+    "independent_benchmark": 3,
+    "real_data": 2,
+    "ease_of_implementation": 2,
+    "low_compute_cost": 1,
+    "low_stability_risk": 2,
+    "ease_of_design_coupling": 1,
+    "foundation_role": 1
+   },
+   "size": "L",
+   "size_analogue": "Sürünme TO (263/344/14) + P1",
+   "depends_on": [
+    "WP04-T2",
+    "WP15-T1",
+    "WP15-T4"
+   ],
+   "evidence": [
+    "prototypes/p09_derivatives_at_events.py"
+   ],
+   "acceptance": [
+    "gerilme kısıtlı tasarıma karşı bağımsız faz alanı analizinde iş artışı",
+    "başlangıç ve işlemci yolu taraması ile saçılım"
+   ],
+   "score": 2.646,
+   "wave": 5,
+   "group": "P3",
+   "unlocks": [],
+   "rank": 87,
+   "rank_5_95": [
+    83,
+    90
+   ],
+   "milestone": "M7"
+  },
+  {
+   "id": "WP05-T1",
+   "work_package": "WP05",
+   "title": "Tek kristal modeli: hıza bağlı kayma, sonlu deformasyon, gizil pekleşme",
+   "scores": {
+    "scientific_value": 4,
+    "engineering_benefit": 3,
+    "architecture_fit": 5,
+    "mathematical_novelty": 2,
+    "literature_maturity": 5,
+    "independent_benchmark": 5,
+    "real_data": 3,
+    "ease_of_implementation": 3,
+    "low_compute_cost": 3,
+    "low_stability_risk": 2,
+    "ease_of_design_coupling": 3,
+    "foundation_role": 3
+   },
+   "size": "L",
+   "size_analogue": "D2 GTN (745/748/17)",
+   "depends_on": [
+    "WP01-T2",
+    "WP16-T2"
+   ],
+   "evidence": [
+    "prototypes/p06_crystal_slip.py",
+    "src/toporlogy/core/crystal.py"
+   ],
+   "acceptance": [
+    "NEML 1.5.4 kristal modeliyle eşit adımda ≤ 1e-6",
+    "n → ∞ sınırında Taylor LP'ye 1/n ile yaklaşma",
+    "uygunluk takımı"
+   ],
+   "score": 3.521,
+   "wave": 2,
+   "group": "P1",
+   "unlocks": [
+    "WP05-T3"
+   ],
+   "rank": 53,
+   "rank_5_95": [
+    47,
+    57
+   ],
+   "milestone": "M6"
+  },
+  {
+   "id": "WP05-T2",
+   "work_package": "WP05",
+   "title": "Yönelim altyapısı: HCP kayma sistemleri, dörtlü (quaternion) alanı, simetri",
+   "scores": {
+    "scientific_value": 2,
+    "engineering_benefit": 3,
+    "architecture_fit": 5,
+    "mathematical_novelty": 1,
+    "literature_maturity": 5,
+    "independent_benchmark": 5,
+    "real_data": 3,
+    "ease_of_implementation": 4,
+    "low_compute_cost": 5,
+    "low_stability_risk": 5,
+    "ease_of_design_coupling": 3,
+    "foundation_role": 3
+   },
+   "size": "S",
+   "size_analogue": "Z1 kohezif yasa (204/256/9)",
+   "depends_on": [],
+   "evidence": [
+    "src/toporlogy/core/crystal.py"
+   ],
+   "acceptance": [
+    "orix ile yönelim uzaklıkları ≤ 1e-10",
+    "HCP c/a oranı girdi olur"
+   ],
+   "score": 3.562,
+   "wave": 1,
+   "group": "P2",
+   "unlocks": [],
+   "rank": 49,
+   "rank_5_95": [
+    44,
+    57
+   ],
+   "milestone": "M6"
+  },
+  {
+   "id": "WP05-T3",
+   "work_package": "WP05",
+   "title": "Doğrusal olmayan FFT çok kristal çözücüsü",
+   "scores": {
+    "scientific_value": 4,
+    "engineering_benefit": 2,
+    "architecture_fit": 4,
+    "mathematical_novelty": 2,
+    "literature_maturity": 4,
+    "independent_benchmark": 4,
+    "real_data": 3,
+    "ease_of_implementation": 2,
+    "low_compute_cost": 3,
+    "low_stability_risk": 3,
+    "ease_of_design_coupling": 2,
+    "foundation_role": 2
+   },
+   "size": "L",
+   "size_analogue": "T10 kafes (520/241/15) + WP05-T1",
+   "depends_on": [
+    "WP05-T1"
+   ],
+   "evidence": [
+    "src/toporlogy/fem/homogenization_fft.py"
+   ],
+   "acceptance": [
+    "DAMASK 3.1.0 ile aynı RVE'de ortalama gerilme ≤ %1",
+    "FE RVE ile ≤ %1"
+   ],
+   "score": 2.938,
+   "wave": 3,
+   "group": "P2",
+   "unlocks": [
+    "WP05-T4"
+   ],
+   "rank": 80,
+   "rank_5_95": [
+    75,
+    82
+   ],
+   "milestone": "M6"
+  },
+  {
+   "id": "WP05-T4",
+   "work_package": "WP05",
+   "title": "Doku ve kristal parametreleriyle tasarım",
+   "scores": {
+    "scientific_value": 4,
+    "engineering_benefit": 2,
+    "architecture_fit": 3,
+    "mathematical_novelty": 3,
+    "literature_maturity": 2,
+    "independent_benchmark": 2,
+    "real_data": 2,
+    "ease_of_implementation": 2,
+    "low_compute_cost": 1,
+    "low_stability_risk": 2,
+    "ease_of_design_coupling": 2,
+    "foundation_role": 1
+   },
+   "size": "L",
+   "size_analogue": "açık araştırma",
+   "depends_on": [
+    "WP05-T3",
+    "WP15-T1"
+   ],
+   "evidence": [
+    "src/toporlogy/core/crystal.py"
+   ],
+   "acceptance": [
+    "önce soru ve baz çizgisi yazılır, uygulama sonra"
+   ],
+   "score": 2.188,
+   "wave": 4,
+   "group": "P3",
+   "unlocks": [],
+   "rank": 93,
+   "rank_5_95": [
+    92,
+    93
+   ],
+   "milestone": "M7"
+  },
+  {
+   "id": "WP06-T1",
+   "work_package": "WP06",
+   "title": "FE² referansı: RVE'nin malzeme sözleşmesi üstünden çağrılması",
+   "scores": {
+    "scientific_value": 4,
+    "engineering_benefit": 3,
+    "architecture_fit": 5,
+    "mathematical_novelty": 2,
+    "literature_maturity": 5,
+    "independent_benchmark": 5,
+    "real_data": 2,
+    "ease_of_implementation": 4,
+    "low_compute_cost": 1,
+    "low_stability_risk": 3,
+    "ease_of_design_coupling": 2,
+    "foundation_role": 3
+   },
+   "size": "M",
+   "size_analogue": "H7 geçmiş FE dilimi",
+   "depends_on": [
+    "WP09-T1",
+    "WP11-T1"
+   ],
+   "evidence": [
+    "prototypes/p07_fe2_through_the_contract.py",
+    "src/toporlogy/fem/mesh/homogenization.py"
+   ],
+   "acceptance": [
+    "Hill–Mandel ≤ 1e-11",
+    "tutarlı teğet ≤ 1e-7",
+    "makro Newton karesel yakınsar"
+   ],
+   "score": 3.417,
+   "wave": 3,
+   "group": "P1",
+   "unlocks": [
+    "WP06-T2",
+    "WP06-T3",
+    "WP17-T3"
+   ],
+   "rank": 59,
+   "rank_5_95": [
+    53,
+    65
+   ],
+   "milestone": "M6"
+  },
+  {
+   "id": "WP06-T2",
+   "work_package": "WP06",
+   "title": "İndirgenmiş homojenleştirme: POD ve ampirik kübatür",
+   "scores": {
+    "scientific_value": 4,
+    "engineering_benefit": 3,
+    "architecture_fit": 4,
+    "mathematical_novelty": 3,
+    "literature_maturity": 4,
+    "independent_benchmark": 4,
+    "real_data": 2,
+    "ease_of_implementation": 3,
+    "low_compute_cost": 4,
+    "low_stability_risk": 3,
+    "ease_of_design_coupling": 3,
+    "foundation_role": 3
+   },
+   "size": "M",
+   "size_analogue": "rom.py (188 satır) + yeni",
+   "depends_on": [
+    "WP06-T1"
+   ],
+   "evidence": [
+    "src/toporlogy/optimization/rom.py",
+    "prototypes/p07_fe2_through_the_contract.py"
+   ],
+   "acceptance": [
+    "eğitim dışı yolda hata ≤ %2 ve hata kestirimi",
+    "makro nokta başına maliyet en az 50 kat düşer",
+    "kesin, indirgenmiş ve vekil sonuçlar ayrı etiketlenir"
+   ],
+   "score": 3.333,
+   "wave": 4,
+   "group": "P1",
+   "unlocks": [],
+   "rank": 62,
+   "rank_5_95": [
+    59,
+    68
+   ],
+   "milestone": "M6"
+  },
+  {
+   "id": "WP06-T3",
+   "work_package": "WP06",
+   "title": "RVE protokolü: üç sınır koşulu, boyut ve örnek yakınsaması",
+   "scores": {
+    "scientific_value": 4,
+    "engineering_benefit": 3,
+    "architecture_fit": 5,
+    "mathematical_novelty": 2,
+    "literature_maturity": 5,
+    "independent_benchmark": 4,
+    "real_data": 2,
+    "ease_of_implementation": 4,
+    "low_compute_cost": 3,
+    "low_stability_risk": 4,
+    "ease_of_design_coupling": 2,
+    "foundation_role": 3
+   },
+   "size": "S",
+   "size_analogue": "MB dilimi (mesh bounds)",
+   "depends_on": [
+    "WP06-T1"
+   ],
+   "evidence": [
+    "docs/foundations/prereg/MB_mesh_bounds.md",
+    "src/toporlogy/fem/mesh/homogenization.py"
+   ],
+   "acceptance": [
+    "doğrusal olmayan yanıtta SUBC ≤ PBC ≤ KUBC",
+    "örnek sayısı güven aralığından seçilir"
+   ],
+   "score": 3.458,
+   "wave": 4,
+   "group": "P1",
+   "unlocks": [
+    "WP07-T2"
+   ],
+   "rank": 57,
+   "rank_5_95": [
+    52,
+    60
+   ],
+   "milestone": "M6"
+  },
+  {
+   "id": "WP06-T4",
+   "work_package": "WP06",
+   "title": "Isıl-elastik homojenleştirme: etkin genleşme ve iletkenlik aynı kayıtta",
+   "scores": {
+    "scientific_value": 3,
+    "engineering_benefit": 4,
+    "architecture_fit": 5,
+    "mathematical_novelty": 1,
+    "literature_maturity": 5,
+    "independent_benchmark": 5,
+    "real_data": 3,
+    "ease_of_implementation": 5,
+    "low_compute_cost": 4,
+    "low_stability_risk": 5,
+    "ease_of_design_coupling": 4,
+    "foundation_role": 3
+   },
+   "size": "S",
+   "size_analogue": "T10 kafes (520/241/15) dilimi",
+   "depends_on": [],
+   "evidence": [
+    "src/toporlogy/fem/homogenization_fft.py",
+    "src/toporlogy/core/micromechanics.py"
+   ],
+   "acceptance": [
+    "iki fazlı izotropikte Levin bağıntısı ≤ 1e-10",
+    "Rosen–Hashin sınırları"
+   ],
+   "score": 3.896,
+   "wave": 1,
+   "group": "P1",
+   "unlocks": [
+    "WP06-T5"
+   ],
+   "rank": 25,
+   "rank_5_95": [
+    20,
+    34
+   ],
+   "milestone": "M6"
+  },
+  {
+   "id": "WP06-T5",
+   "work_package": "WP06",
+   "title": "Eşzamanlı makro ve mikro tasarım",
+   "scores": {
+    "scientific_value": 4,
+    "engineering_benefit": 3,
+    "architecture_fit": 3,
+    "mathematical_novelty": 3,
+    "literature_maturity": 3,
+    "independent_benchmark": 3,
+    "real_data": 2,
+    "ease_of_implementation": 2,
+    "low_compute_cost": 2,
+    "low_stability_risk": 3,
+    "ease_of_design_coupling": 3,
+    "foundation_role": 1
+   },
+   "size": "L",
+   "size_analogue": "hücre tasarımı (cell_topology.py) + Study",
+   "depends_on": [
+    "WP06-T4",
+    "WP07-T2"
+   ],
+   "evidence": [
+    "src/toporlogy/optimization/cell_topology.py"
+   ],
+   "acceptance": [
+    "tek ölçekli çözümle aynı kütlede karşılaştırma",
+    "doğrudan çözülen yapıda doğrulama"
+   ],
+   "score": 2.646,
+   "wave": 6,
+   "group": "P3",
+   "unlocks": [],
+   "rank": 88,
+   "rank_5_95": [
+    86,
+    89
+   ],
+   "milestone": "M7"
+  },
+  {
+   "id": "WP07-T1",
+   "work_package": "WP07",
+   "title": "Kafeslerin yönlü rijitliği: kübik C(ρ) doğrudan tensör elastisitesine",
+   "scores": {
+    "scientific_value": 3,
+    "engineering_benefit": 4,
+    "architecture_fit": 5,
+    "mathematical_novelty": 1,
+    "literature_maturity": 5,
+    "independent_benchmark": 5,
+    "real_data": 3,
+    "ease_of_implementation": 4,
+    "low_compute_cost": 4,
+    "low_stability_risk": 5,
+    "ease_of_design_coupling": 5,
+    "foundation_role": 3
+   },
+   "size": "S",
+   "size_analogue": "T10 kafes (520/241/15) dilimi",
+   "depends_on": [],
+   "evidence": [
+    "src/toporlogy/core/lattice.py",
+    "src/toporlogy/fem/tensor_elastic.py"
+   ],
+   "acceptance": [
+    "izotropik ortalamanın hatası on bir kafeste raporlanır",
+    "Taylor artığı 2. mertebe"
+   ],
+   "score": 3.896,
+   "wave": 1,
+   "group": "P1",
+   "unlocks": [
+    "WP07-T2",
+    "WP07-T3"
+   ],
+   "rank": 26,
+   "rank_5_95": [
+    20,
+    33
+   ],
+   "milestone": "M6"
+  },
+  {
+   "id": "WP07-T2",
+   "work_package": "WP07",
+   "title": "Kafes dayanım zarfı: akma ve Bloch–Floquet burkulması",
+   "scores": {
+    "scientific_value": 4,
+    "engineering_benefit": 5,
+    "architecture_fit": 4,
+    "mathematical_novelty": 3,
+    "literature_maturity": 4,
+    "independent_benchmark": 4,
+    "real_data": 3,
+    "ease_of_implementation": 2,
+    "low_compute_cost": 3,
+    "low_stability_risk": 3,
+    "ease_of_design_coupling": 3,
+    "foundation_role": 4
+   },
+   "size": "L",
+   "size_analogue": "T10 kafes + burkulma (375 satır)",
+   "depends_on": [
+    "WP07-T1",
+    "WP06-T3"
+   ],
+   "evidence": [
+    "src/toporlogy/fem/homogenization.py",
+    "src/toporlogy/solvers/eigen.py"
+   ],
+   "acceptance": [
+    "yayımlanmış hücrede akma ve burkulma ≤ %5",
+    "düşük yoğunlukta burkulma, yüksekte akma belirler"
+   ],
+   "score": 3.708,
+   "wave": 5,
+   "group": "P1",
+   "unlocks": [
+    "WP06-T5",
+    "WP18-T3"
+   ],
+   "rank": 42,
+   "rank_5_95": [
+    34,
+    50
+   ],
+   "milestone": "M6"
+  },
+  {
+   "id": "WP07-T3",
+   "work_package": "WP07",
+   "title": "Doğrudan çözülen kafes ile homojenleştirilmiş çözümün karşılaştırma düzeneği",
+   "scores": {
+    "scientific_value": 4,
+    "engineering_benefit": 4,
+    "architecture_fit": 5,
+    "mathematical_novelty": 2,
+    "literature_maturity": 5,
+    "independent_benchmark": 5,
+    "real_data": 3,
+    "ease_of_implementation": 4,
+    "low_compute_cost": 2,
+    "low_stability_risk": 5,
+    "ease_of_design_coupling": 3,
+    "foundation_role": 3
+   },
+   "size": "S",
+   "size_analogue": "graded_gyroid3d örneği",
+   "depends_on": [
+    "WP07-T1"
+   ],
+   "evidence": [
+    "src/toporlogy/post/lattice.py",
+    "src/toporlogy/post/reanalysis.py"
+   ],
+   "acceptance": [
+    "hücre sayısı 2, 4, 8 dizisinde rijitlik farkı ve sınır tabakası",
+    "ölçek ayrımı ölçütü"
+   ],
+   "score": 3.854,
+   "wave": 2,
+   "group": "P1",
+   "unlocks": [
+    "WP07-T4",
+    "WP18-T3"
+   ],
+   "rank": 30,
+   "rank_5_95": [
+    22,
+    37
+   ],
+   "milestone": "M6"
+  },
+  {
+   "id": "WP07-T4",
+   "work_package": "WP07",
+   "title": "Üretim kusuru: kalınlık sapması, dalgalılık, eksik hücre",
+   "scores": {
+    "scientific_value": 3,
+    "engineering_benefit": 4,
+    "architecture_fit": 4,
+    "mathematical_novelty": 2,
+    "literature_maturity": 3,
+    "independent_benchmark": 3,
+    "real_data": 3,
+    "ease_of_implementation": 4,
+    "low_compute_cost": 3,
+    "low_stability_risk": 4,
+    "ease_of_design_coupling": 3,
+    "foundation_role": 2
+   },
+   "size": "S",
+   "size_analogue": "burkulma kusur dilimi (204 satır)",
+   "depends_on": [
+    "WP07-T3",
+    "WP14-T3"
+   ],
+   "evidence": [
+    "src/toporlogy/solvers/imperfection.py",
+    "src/toporlogy/core/lattice.py"
+   ],
+   "acceptance": [
+    "ortalama ve %5 alt sınır raporlanır",
+    "kusur modeli veriyle ya da varsayım etiketiyle"
+   ],
+   "score": 3.146,
+   "wave": 3,
+   "group": "P2",
+   "unlocks": [
+    "WP18-T3"
+   ],
+   "rank": 72,
+   "rank_5_95": [
+    68,
+    74
+   ],
+   "milestone": "M6"
+  },
+  {
+   "id": "WP07-T5",
+   "work_package": "WP07",
+   "title": "Ezilme, yoğunlaşma ve enerji sönümleme",
+   "scores": {
+    "scientific_value": 4,
+    "engineering_benefit": 4,
+    "architecture_fit": 2,
+    "mathematical_novelty": 2,
+    "literature_maturity": 3,
+    "independent_benchmark": 3,
+    "real_data": 3,
+    "ease_of_implementation": 1,
+    "low_compute_cost": 1,
+    "low_stability_risk": 1,
+    "ease_of_design_coupling": 1,
+    "foundation_role": 1
+   },
+   "size": "XL",
+   "size_analogue": "açık araştırma",
+   "depends_on": [
+    "WP10-T1",
+    "WP12-T5",
+    "WP04-T5"
+   ],
+   "evidence": [
+    "src/toporlogy/core/finite_plasticity.py"
+   ],
+   "acceptance": [
+    "dış kodla başlanır; kütüphaneye eklenmesi ayrı karardır"
+   ],
+   "score": 2.375,
+   "wave": 5,
+   "group": "P3",
+   "unlocks": [],
+   "rank": 91,
+   "rank_5_95": [
+    91,
+    92
+   ],
+   "milestone": "M7"
+  },
+  {
+   "id": "WP08-T1",
+   "work_package": "WP08",
+   "title": "Çok eksenli yorulma: kritik düzlem ve gerilme değişmezi ölçütleri",
+   "scores": {
+    "scientific_value": 4,
+    "engineering_benefit": 5,
+    "architecture_fit": 5,
+    "mathematical_novelty": 1,
+    "literature_maturity": 5,
+    "independent_benchmark": 4,
+    "real_data": 4,
+    "ease_of_implementation": 4,
+    "low_compute_cost": 5,
+    "low_stability_risk": 4,
+    "ease_of_design_coupling": 3,
+    "foundation_role": 3
+   },
+   "size": "M",
+   "size_analogue": "T6 titreşim (573/386/15)",
+   "depends_on": [],
+   "evidence": [
+    "src/toporlogy/core/fatigue.py",
+    "src/toporlogy/core/random_vibration.py"
+   ],
+   "acceptance": [
+    "tek eksende mevcut SWT ve gerilme ömrü ≤ 1e-12",
+    "düzlem taraması dönmeden bağımsız ≤ 1e-6",
+    "yayımlanmış bir çok eksenli veri seti ömür saçılımı ×2 içinde"
+   ],
+   "score": 3.979,
+   "wave": 1,
+   "group": "P1",
+   "unlocks": [
+    "WP08-T2",
+    "WP08-T5"
+   ],
+   "rank": 20,
+   "rank_5_95": [
+    14,
+    28
+   ],
+   "milestone": "M4"
+  },
+  {
+   "id": "WP08-T2",
+   "work_package": "WP08",
+   "title": "Çok eksenli rastgele yorulma: gerilme çapraz tayfından ömür",
+   "scores": {
+    "scientific_value": 3,
+    "engineering_benefit": 5,
+    "architecture_fit": 5,
+    "mathematical_novelty": 1,
+    "literature_maturity": 4,
+    "independent_benchmark": 4,
+    "real_data": 3,
+    "ease_of_implementation": 4,
+    "low_compute_cost": 5,
+    "low_stability_risk": 4,
+    "ease_of_design_coupling": 3,
+    "foundation_role": 3
+   },
+   "size": "S",
+   "size_analogue": "T6 titreşim (573/386/15) dilimi",
+   "depends_on": [
+    "WP12-T3",
+    "WP08-T1"
+   ],
+   "evidence": [
+    "src/toporlogy/core/random_vibration.py",
+    "src/toporlogy/fem/random_response.py"
+   ],
+   "acceptance": [
+    "benzetilen geçmişlerin rainflow sayımıyla ≤ %10",
+    "tek eksende Dirlik ile ≤ 1e-12"
+   ],
+   "score": 3.708,
+   "wave": 3,
+   "group": "P1",
+   "unlocks": [
+    "WP18-T2"
+   ],
+   "rank": 43,
+   "rank_5_95": [
+    37,
+    47
+   ],
+   "milestone": "M5"
+  },
+  {
+   "id": "WP08-T3",
+   "work_package": "WP08",
+   "title": "Sürünme hasarı ve kopma ömrü, uzun dönem belirsizliği",
+   "scores": {
+    "scientific_value": 3,
+    "engineering_benefit": 4,
+    "architecture_fit": 5,
+    "mathematical_novelty": 1,
+    "literature_maturity": 4,
+    "independent_benchmark": 4,
+    "real_data": 3,
+    "ease_of_implementation": 4,
+    "low_compute_cost": 5,
+    "low_stability_risk": 3,
+    "ease_of_design_coupling": 3,
+    "foundation_role": 2
+   },
+   "size": "M",
+   "size_analogue": "Sürünme TO (263/344/14)",
+   "depends_on": [
+    "WP14-T1",
+    "WP02-T5"
+   ],
+   "evidence": [
+    "src/toporlogy/core/creep.py"
+   ],
+   "acceptance": [
+    "sabit gerilmede kapalı biçim ≤ 1e-8",
+    "dış değerleme sınırı kartta: ölçülen sürenin en çok 3 katı"
+   ],
+   "score": 3.375,
+   "wave": 3,
+   "group": "P2",
+   "unlocks": [
+    "WP08-T6",
+    "WP18-T4"
+   ],
+   "group_note": "kural P1 verdi; bağımlılığı P2 olduğu için indirildi",
+   "rank": 60,
+   "rank_5_95": [
+    55,
+    64
+   ],
+   "milestone": "M4"
+  },
+  {
+   "id": "WP08-T4",
+   "work_package": "WP08",
+   "title": "Çatlak büyümesi: eşik, kritik tokluk ve gecikme; K katsayısı FE'den",
+   "scores": {
+    "scientific_value": 3,
+    "engineering_benefit": 5,
+    "architecture_fit": 5,
+    "mathematical_novelty": 1,
+    "literature_maturity": 5,
+    "independent_benchmark": 4,
+    "real_data": 4,
+    "ease_of_implementation": 4,
+    "low_compute_cost": 5,
+    "low_stability_risk": 5,
+    "ease_of_design_coupling": 3,
+    "foundation_role": 3
+   },
+   "size": "S",
+   "size_analogue": "L1 yorulma (422 satır) dilimi",
+   "depends_on": [
+    "WP03-T10"
+   ],
+   "evidence": [
+    "src/toporlogy/core/fatigue.py",
+    "src/toporlogy/fem/mesh/jintegral.py"
+   ],
+   "acceptance": [
+    "sabit genlikte kapalı biçim ≤ 1e-8",
+    "K(a) FE ile el kitabı ≤ %1"
+   ],
+   "score": 3.917,
+   "wave": 2,
+   "group": "P1",
+   "unlocks": [],
+   "rank": 24,
+   "rank_5_95": [
+    17,
+    33
+   ],
+   "milestone": "M4"
+  },
+  {
+   "id": "WP08-T5",
+   "work_package": "WP08",
+   "title": "Yorulma kısıtlı topoloji optimizasyonu (yüksek çevrim)",
+   "scores": {
+    "scientific_value": 4,
+    "engineering_benefit": 5,
+    "architecture_fit": 5,
+    "mathematical_novelty": 2,
+    "literature_maturity": 4,
+    "independent_benchmark": 4,
+    "real_data": 3,
+    "ease_of_implementation": 4,
+    "low_compute_cost": 4,
+    "low_stability_risk": 3,
+    "ease_of_design_coupling": 4,
+    "foundation_role": 3
+   },
+   "size": "M",
+   "size_analogue": "stress_augmented_lagrangian (local.py)",
+   "depends_on": [
+    "WP08-T1",
+    "WP15-T4"
+   ],
+   "evidence": [
+    "src/toporlogy/optimization/local.py",
+    "src/toporlogy/optimization/stress.py"
+   ],
+   "acceptance": [
+    "tek yükte gerilme kısıtına indirgenir",
+    "yayımlanmış L-kirişi sonucu",
+    "son tasarım bağımsız ağda denetlenir"
+   ],
+   "score": 3.833,
+   "wave": 2,
+   "group": "P1",
+   "unlocks": [
+    "WP18-T2"
+   ],
+   "rank": 32,
+   "rank_5_95": [
+    23,
+    38
+   ],
+   "milestone": "M4"
+  },
+  {
+   "id": "WP08-T6",
+   "work_package": "WP08",
+   "title": "Sürünme-yorulma ömrü kısıtlı tasarım",
+   "scores": {
+    "scientific_value": 4,
+    "engineering_benefit": 4,
+    "architecture_fit": 4,
+    "mathematical_novelty": 4,
+    "literature_maturity": 2,
+    "independent_benchmark": 2,
+    "real_data": 2,
+    "ease_of_implementation": 2,
+    "low_compute_cost": 2,
+    "low_stability_risk": 2,
+    "ease_of_design_coupling": 2,
+    "foundation_role": 1
+   },
+   "size": "L",
+   "size_analogue": "Sürünme TO (263/344/14)",
+   "depends_on": [
+    "WP08-T3",
+    "WP02-T3",
+    "WP15-T1"
+   ],
+   "evidence": [
+    "src/toporlogy/optimization/creep_topology.py"
+   ],
+   "acceptance": [
+    "arXiv 2607.22833 konsolu ile ileri çözüm karşılaştırması",
+    "kapsam sorusu önce yazılır"
+   ],
+   "score": 2.604,
+   "wave": 4,
+   "group": "P3",
+   "unlocks": [],
+   "rank": 89,
+   "rank_5_95": [
+    87,
+    90
+   ],
+   "milestone": "M7"
+  },
+  {
+   "id": "WP09-T1",
+   "work_package": "WP09",
+   "title": "HistoryProblem'de teğet öngörücü, çizgi arama ve adım denetimi",
+   "scores": {
+    "scientific_value": 3,
+    "engineering_benefit": 5,
+    "architecture_fit": 5,
+    "mathematical_novelty": 1,
+    "literature_maturity": 5,
+    "independent_benchmark": 5,
+    "real_data": 2,
+    "ease_of_implementation": 5,
+    "low_compute_cost": 5,
+    "low_stability_risk": 5,
+    "ease_of_design_coupling": 4,
+    "foundation_role": 5
+   },
+   "size": "S",
+   "size_analogue": "newton.py (229 satır) kullanımı",
+   "depends_on": [
+    "WP01-T2"
+   ],
+   "evidence": [
+    "prototypes/p04_newton_robustness.py",
+    "src/toporlogy/fem/mesh/history.py",
+    "src/toporlogy/solvers/newton.py"
+   ],
+   "acceptance": [
+    "J2 çubuğu 32×8×8'de iki adımda yakınsar (bugün 24×6×6'dan sonra reddediliyor)",
+    "GTN çubuğunda kabul edilen tek adım en az 20 kat büyür",
+    "mevcut kayıtlı sonuçlar değişmez"
+   ],
+   "score": 4.271,
+   "wave": 2,
+   "group": "P0",
+   "unlocks": [
+    "WP03-T3",
+    "WP04-T5",
+    "WP06-T1",
+    "WP11-T3",
+    "WP12-T4",
+    "WP13-T1",
+    "WP15-T1",
+    "WP16-T3"
+   ],
+   "rank": 5,
+   "rank_5_95": [
+    3,
+    11
+   ],
+   "milestone": "M0"
+  },
+  {
+   "id": "WP09-T2",
+   "work_package": "WP09",
+   "title": "Doğrusal olmayan kararlılık Study yanıtı: limit yük ve son yük",
+   "scores": {
+    "scientific_value": 4,
+    "engineering_benefit": 5,
+    "architecture_fit": 4,
+    "mathematical_novelty": 3,
+    "literature_maturity": 4,
+    "independent_benchmark": 4,
+    "real_data": 2,
+    "ease_of_implementation": 3,
+    "low_compute_cost": 3,
+    "low_stability_risk": 3,
+    "ease_of_design_coupling": 3,
+    "foundation_role": 3
+   },
+   "size": "M",
+   "size_analogue": "continuation.py + nonlinear.py bağı",
+   "depends_on": [
+    "WP15-T4"
+   ],
+   "evidence": [
+    "src/toporlogy/solvers/continuation.py",
+    "src/toporlogy/optimization/nonlinear.py"
+   ],
+   "acceptance": [
+    "von Mises kafesinde limit yük türevi ≤ 1e-6",
+    "özdeğer burkulması ile göçme yükü ayrı alanlarda"
+   ],
+   "score": 3.542,
+   "wave": 2,
+   "group": "P1",
+   "unlocks": [
+    "WP09-T3"
+   ],
+   "rank": 51,
+   "rank_5_95": [
+    47,
+    57
+   ],
+   "milestone": "M5"
+  },
+  {
+   "id": "WP09-T3",
+   "work_package": "WP09",
+   "title": "Başlangıç burkulma sonrası katsayıları ve kusura dayanıklı tasarım",
+   "scores": {
+    "scientific_value": 5,
+    "engineering_benefit": 4,
+    "architecture_fit": 4,
+    "mathematical_novelty": 4,
+    "literature_maturity": 3,
+    "independent_benchmark": 4,
+    "real_data": 2,
+    "ease_of_implementation": 2,
+    "low_compute_cost": 3,
+    "low_stability_risk": 2,
+    "ease_of_design_coupling": 2,
+    "foundation_role": 2
+   },
+   "size": "L",
+   "size_analogue": "imperfection.py (204) + buckling (375)",
+   "depends_on": [
+    "WP09-T2"
+   ],
+   "evidence": [
+    "src/toporlogy/solvers/imperfection.py",
+    "src/toporlogy/solvers/continuation.py"
+   ],
+   "acceptance": [
+    "b katsayısı yol izleme ile ≤ %2",
+    "Ferrari ve Sigmund 2025 kafes örnekleri"
+   ],
+   "score": 3.188,
+   "wave": 3,
+   "group": "P1",
+   "unlocks": [],
+   "rank": 68,
+   "rank_5_95": [
+    64,
+    75
+   ],
+   "milestone": "M5"
+  },
+  {
+   "id": "WP09-T4",
+   "work_package": "WP09",
+   "title": "Katmanlı kabukta geometrik rijitlik ve burkulma yanıtı",
+   "scores": {
+    "scientific_value": 3,
+    "engineering_benefit": 5,
+    "architecture_fit": 4,
+    "mathematical_novelty": 1,
+    "literature_maturity": 5,
+    "independent_benchmark": 5,
+    "real_data": 3,
+    "ease_of_implementation": 3,
+    "low_compute_cost": 4,
+    "low_stability_risk": 4,
+    "ease_of_design_coupling": 4,
+    "foundation_role": 3
+   },
+   "size": "M",
+   "size_analogue": "burkulma (375 satır) + kabuk",
+   "depends_on": [
+    "WP03-T1"
+   ],
+   "evidence": [
+    "src/toporlogy/fem/buckling.py",
+    "src/toporlogy/fem/shell.py"
+   ],
+   "acceptance": [
+    "ortotropik plakada kapalı biçim ≤ %1",
+    "silindirde NASA SP-8007 azaltma katsayısı ayrı yazılır"
+   ],
+   "score": 3.75,
+   "wave": 2,
+   "group": "P1",
+   "unlocks": [
+    "WP18-T1",
+    "WP18-T5"
+   ],
+   "rank": 41,
+   "rank_5_95": [
+    33,
+    45
+   ],
+   "milestone": "M3"
+  },
+  {
+   "id": "WP10-T1",
+   "work_package": "WP10",
+   "title": "Eşleşmeyen ağlarda yüzey-yüzey temas (küçük kayma, dual mortar)",
+   "scores": {
+    "scientific_value": 3,
+    "engineering_benefit": 4,
+    "architecture_fit": 4,
+    "mathematical_novelty": 2,
+    "literature_maturity": 5,
+    "independent_benchmark": 5,
+    "real_data": 3,
+    "ease_of_implementation": 2,
+    "low_compute_cost": 3,
+    "low_stability_risk": 2,
+    "ease_of_design_coupling": 2,
+    "foundation_role": 3
+   },
+   "size": "L",
+   "size_analogue": "Z13 temas + sürtünme (333/583/15)",
+   "depends_on": [
+    "WP11-T2"
+   ],
+   "evidence": [
+    "src/toporlogy/fem/mesh/contact.py"
+   ],
+   "acceptance": [
+    "yama testi eşleşmeyen ağda ≤ 1e-10",
+    "Hertz basıncı ≤ %2",
+    "tümleyicilik ve kuvvet dengesi ≤ 1e-10"
+   ],
+   "score": 3.312,
+   "wave": 3,
+   "group": "P1",
+   "unlocks": [
+    "WP07-T5",
+    "WP10-T2",
+    "WP10-T3",
+    "WP10-T4"
+   ],
+   "rank": 63,
+   "rank_5_95": [
+    59,
+    69
+   ],
+   "milestone": "M5"
+  },
+  {
+   "id": "WP10-T2",
+   "work_package": "WP10",
+   "title": "Üç boyutta Coulomb sürtünmesi",
+   "scores": {
+    "scientific_value": 3,
+    "engineering_benefit": 3,
+    "architecture_fit": 4,
+    "mathematical_novelty": 1,
+    "literature_maturity": 4,
+    "independent_benchmark": 4,
+    "real_data": 2,
+    "ease_of_implementation": 3,
+    "low_compute_cost": 3,
+    "low_stability_risk": 2,
+    "ease_of_design_coupling": 2,
+    "foundation_role": 2
+   },
+   "size": "M",
+   "size_analogue": "Z13b sürtünme dilimi",
+   "depends_on": [
+    "WP10-T1"
+   ],
+   "evidence": [
+    "src/toporlogy/fem/mesh/contact.py"
+   ],
+   "acceptance": [
+    "tam kayma ve tam yapışma sınırları",
+    "Cattaneo–Mindlin halkası ≤ %5"
+   ],
+   "score": 2.812,
+   "wave": 4,
+   "group": "P2",
+   "unlocks": [],
+   "rank": 83,
+   "rank_5_95": [
+    81,
+    86
+   ],
+   "milestone": "M5"
+  },
+  {
+   "id": "WP10-T3",
+   "work_package": "WP10",
+   "title": "Ön yüklü cıvatanın FE modeli ve 5020B formülleriyle karşılaştırma",
+   "scores": {
+    "scientific_value": 3,
+    "engineering_benefit": 5,
+    "architecture_fit": 5,
+    "mathematical_novelty": 1,
+    "literature_maturity": 4,
+    "independent_benchmark": 4,
+    "real_data": 3,
+    "ease_of_implementation": 4,
+    "low_compute_cost": 4,
+    "low_stability_risk": 4,
+    "ease_of_design_coupling": 3,
+    "foundation_role": 3
+   },
+   "size": "M",
+   "size_analogue": "T7 cıvata (339/215/9)",
+   "depends_on": [
+    "WP10-T1"
+   ],
+   "evidence": [
+    "src/toporlogy/core/bolted_joint.py",
+    "src/toporlogy/fem/mesh/contact.py"
+   ],
+   "acceptance": [
+    "bağlantı rijitliği farkı ve ayrılma yükü raporlanır",
+    "standart, FE yerine geçen doğrulama olarak sunulmaz"
+   ],
+   "score": 3.667,
+   "wave": 4,
+   "group": "P1",
+   "unlocks": [
+    "WP18-T2"
+   ],
+   "rank": 46,
+   "rank_5_95": [
+    41,
+    50
+   ],
+   "milestone": "M5"
+  },
+  {
+   "id": "WP10-T4",
+   "work_package": "WP10",
+   "title": "Temas içeren tasarımda türev: etkin küme adjointi ve üçüncü ortam",
+   "scores": {
+    "scientific_value": 4,
+    "engineering_benefit": 3,
+    "architecture_fit": 3,
+    "mathematical_novelty": 4,
+    "literature_maturity": 3,
+    "independent_benchmark": 3,
+    "real_data": 1,
+    "ease_of_implementation": 2,
+    "low_compute_cost": 3,
+    "low_stability_risk": 2,
+    "ease_of_design_coupling": 3,
+    "foundation_role": 2
+   },
+   "size": "L",
+   "size_analogue": "açık araştırma + Z13",
+   "depends_on": [
+    "WP10-T1",
+    "WP15-T4"
+   ],
+   "evidence": [
+    "prototypes/p09_derivatives_at_events.py",
+    "src/toporlogy/fem/mesh/contact.py"
+   ],
+   "acceptance": [
+    "kapanma noktasında iki tek yanlı türev ayrı doğrulanır",
+    "yayımlanmış üçüncü ortam örneği"
+   ],
+   "score": 2.729,
+   "wave": 4,
+   "group": "P2",
+   "unlocks": [],
+   "rank": 84,
+   "rank_5_95": [
+    83,
+    88
+   ],
+   "milestone": "M5"
+  },
+  {
+   "id": "WP11-T1",
+   "work_package": "WP11",
+   "title": "Eleman çarpımlarının iki adımda kurulması (yedi yer)",
+   "scores": {
+    "scientific_value": 2,
+    "engineering_benefit": 5,
+    "architecture_fit": 5,
+    "mathematical_novelty": 1,
+    "literature_maturity": 5,
+    "independent_benchmark": 5,
+    "real_data": 1,
+    "ease_of_implementation": 5,
+    "low_compute_cost": 5,
+    "low_stability_risk": 5,
+    "ease_of_design_coupling": 5,
+    "foundation_role": 5
+   },
+   "size": "S",
+   "size_analogue": "< 60 satır değişiklik",
+   "depends_on": [],
+   "evidence": [
+    "prototypes/p11_scaling_baseline.py",
+    "prototypes/p20_nonlinear_step_after_two_changes.py",
+    "src/toporlogy/fem/mesh/history.py"
+   ],
+   "acceptance": [
+    "eski sonuçlarla ≤ 1e-13 göreli",
+    "H8'de çarpım en az 20 kat hızlı; WP17-T5 ile birlikte 3,8e4 serbestlikte doğrusal olmayan koşu en az 10 kat (P20: 20 kat)",
+    "bit düzeyi baseline farkı gerekçesiyle yazılır"
+   ],
+   "score": 4.125,
+   "wave": 1,
+   "group": "P0",
+   "unlocks": [
+    "WP04-T1",
+    "WP06-T1",
+    "WP11-T2",
+    "WP15-T1",
+    "WP17-T1"
+   ],
+   "rank": 13,
+   "rank_5_95": [
+    7,
+    20
+   ],
+   "milestone": "M0"
+  },
+  {
+   "id": "WP11-T2",
+   "work_package": "WP11",
+   "title": "Genel ağda fizik operatörü: gerilme, burkulma, modal ve yük durumu desteği",
+   "scores": {
+    "scientific_value": 3,
+    "engineering_benefit": 5,
+    "architecture_fit": 4,
+    "mathematical_novelty": 1,
+    "literature_maturity": 5,
+    "independent_benchmark": 5,
+    "real_data": 2,
+    "ease_of_implementation": 2,
+    "low_compute_cost": 4,
+    "low_stability_risk": 4,
+    "ease_of_design_coupling": 5,
+    "foundation_role": 5
+   },
+   "size": "L",
+   "size_analogue": "mesh_study (154) + stress (304) + buckling (375)",
+   "depends_on": [
+    "WP11-T1"
+   ],
+   "evidence": [
+    "src/toporlogy/optimization/mesh_study.py",
+    "src/toporlogy/fem/mesh/problem.py",
+    "docs/vv_bagimlilik.md"
+   ],
+   "acceptance": [
+    "düzenli ağda ızgara yolu ile ≤ 1e-10",
+    "ızgara yolunun süresi ±%2 içinde kalır",
+    "her yanıt Taylor testinden geçer"
+   ],
+   "score": 3.958,
+   "wave": 2,
+   "group": "P1",
+   "unlocks": [
+    "WP10-T1",
+    "WP11-T4",
+    "WP17-T2",
+    "WP18-T2"
+   ],
+   "rank": 21,
+   "rank_5_95": [
+    17,
+    34
+   ],
+   "milestone": "M2"
+  },
+  {
+   "id": "WP11-T3",
+   "work_package": "WP11",
+   "title": "Sıkışmaz plastik akış için F-bar ya da karma u–p (HistoryProblem)",
+   "scores": {
+    "scientific_value": 4,
+    "engineering_benefit": 4,
+    "architecture_fit": 4,
+    "mathematical_novelty": 1,
+    "literature_maturity": 5,
+    "independent_benchmark": 5,
+    "real_data": 2,
+    "ease_of_implementation": 3,
+    "low_compute_cost": 4,
+    "low_stability_risk": 4,
+    "ease_of_design_coupling": 3,
+    "foundation_role": 5
+   },
+   "size": "M",
+   "size_analogue": "mixed.py (262 satır)",
+   "depends_on": [
+    "WP09-T1"
+   ],
+   "evidence": [
+    "src/toporlogy/fem/mesh/mixed.py",
+    "tests/toporlogy/test_mesh_locking.py"
+   ],
+   "acceptance": [
+    "Cook membranı ve kalın halka limit yükü ≤ %1",
+    "Prandtl zımba yükü ağ incelince üstten yakınsar",
+    "basınç salınımı ölçülür"
+   ],
+   "score": 3.896,
+   "wave": 3,
+   "group": "P0",
+   "unlocks": [
+    "WP04-T4",
+    "WP04-T5"
+   ],
+   "rank": 27,
+   "rank_5_95": [
+    19,
+    38
+   ],
+   "milestone": "M2"
+  },
+  {
+   "id": "WP11-T4",
+   "work_package": "WP11",
+   "title": "Hedef odaklı hata kestirimi: yanıtın ve tasarım türevinin hatası",
+   "scores": {
+    "scientific_value": 5,
+    "engineering_benefit": 3,
+    "architecture_fit": 4,
+    "mathematical_novelty": 3,
+    "literature_maturity": 5,
+    "independent_benchmark": 4,
+    "real_data": 1,
+    "ease_of_implementation": 3,
+    "low_compute_cost": 4,
+    "low_stability_risk": 4,
+    "ease_of_design_coupling": 3,
+    "foundation_role": 3
+   },
+   "size": "M",
+   "size_analogue": "adaptivity.py (510 satır)",
+   "depends_on": [
+    "WP11-T2"
+   ],
+   "evidence": [
+    "src/toporlogy/fem/mesh/adaptivity.py",
+    "docs/foundations/ADAPTIVITY.md"
+   ],
+   "acceptance": [
+    "etkinlik indeksi 0,8–1,2 (düzgün problem)",
+    "türev hatası ağ dizisiyle doğrulanır"
+   ],
+   "score": 3.5,
+   "wave": 3,
+   "group": "P1",
+   "unlocks": [],
+   "rank": 55,
+   "rank_5_95": [
+    47,
+    61
+   ],
+   "milestone": "M2"
+  },
+  {
+   "id": "WP12-T1",
+   "work_package": "WP12",
+   "title": "Uzay aracı zinciri: etkin modal kütle, taban uyarımı, şok tepki spektrumu",
+   "scores": {
+    "scientific_value": 3,
+    "engineering_benefit": 5,
+    "architecture_fit": 5,
+    "mathematical_novelty": 1,
+    "literature_maturity": 5,
+    "independent_benchmark": 5,
+    "real_data": 4,
+    "ease_of_implementation": 4,
+    "low_compute_cost": 5,
+    "low_stability_risk": 5,
+    "ease_of_design_coupling": 4,
+    "foundation_role": 3
+   },
+   "size": "M",
+   "size_analogue": "T6 titreşim (573/386/15)",
+   "depends_on": [],
+   "evidence": [
+    "src/toporlogy/fem/random_response.py",
+    "src/toporlogy/fem/harmonic.py",
+    "src/toporlogy/fem/modal.py"
+   ],
+   "acceptance": [
+    "etkin kütle toplamı = toplam kütle (≤ 1e-10)",
+    "tek serbestlikte SRS kapalı biçim ≤ %0,1",
+    "yarım sinüs darbesi"
+   ],
+   "score": 4.083,
+   "wave": 1,
+   "group": "P1",
+   "unlocks": [
+    "WP12-T2",
+    "WP12-T3",
+    "WP18-T1"
+   ],
+   "rank": 15,
+   "rank_5_95": [
+    9,
+    21
+   ],
+   "milestone": "M3"
+  },
+  {
+   "id": "WP12-T2",
+   "work_package": "WP12",
+   "title": "Craig–Bampton indirgemesi ve kesme hatası",
+   "scores": {
+    "scientific_value": 3,
+    "engineering_benefit": 5,
+    "architecture_fit": 4,
+    "mathematical_novelty": 1,
+    "literature_maturity": 5,
+    "independent_benchmark": 5,
+    "real_data": 2,
+    "ease_of_implementation": 4,
+    "low_compute_cost": 5,
+    "low_stability_risk": 5,
+    "ease_of_design_coupling": 3,
+    "foundation_role": 3
+   },
+   "size": "M",
+   "size_analogue": "rom.py (188) + modal (361)",
+   "depends_on": [
+    "WP12-T1"
+   ],
+   "evidence": [
+    "src/toporlogy/optimization/rom.py",
+    "src/toporlogy/fem/modal.py"
+   ],
+   "acceptance": [
+    "bütün modlar alınınca tam sistemle ≤ 1e-9",
+    "kesme hatası kestirimi gerçek hatayı kapsar"
+   ],
+   "score": 3.771,
+   "wave": 2,
+   "group": "P1",
+   "unlocks": [],
+   "rank": 39,
+   "rank_5_95": [
+    30,
+    44
+   ],
+   "milestone": "M5"
+  },
+  {
+   "id": "WP12-T3",
+   "work_package": "WP12",
+   "title": "Çok eksenli rastgele titreşim: çapraz tayf matrisi",
+   "scores": {
+    "scientific_value": 3,
+    "engineering_benefit": 4,
+    "architecture_fit": 5,
+    "mathematical_novelty": 1,
+    "literature_maturity": 5,
+    "independent_benchmark": 5,
+    "real_data": 3,
+    "ease_of_implementation": 4,
+    "low_compute_cost": 5,
+    "low_stability_risk": 5,
+    "ease_of_design_coupling": 3,
+    "foundation_role": 3
+   },
+   "size": "S",
+   "size_analogue": "random_response.py (98 satır)",
+   "depends_on": [
+    "WP12-T1"
+   ],
+   "evidence": [
+    "src/toporlogy/fem/random_response.py",
+    "src/toporlogy/core/random_vibration.py"
+   ],
+   "acceptance": [
+    "tek eksende mevcut sonuçla ≤ 1e-12",
+    "bağıntılı iki eksende benzetimle ≤ %5"
+   ],
+   "score": 3.812,
+   "wave": 2,
+   "group": "P1",
+   "unlocks": [
+    "WP08-T2",
+    "WP18-T2"
+   ],
+   "rank": 35,
+   "rank_5_95": [
+    27,
+    40
+   ],
+   "milestone": "M5"
+  },
+  {
+   "id": "WP12-T4",
+   "work_package": "WP12",
+   "title": "Genelleştirilmiş-α ile doğrusal olmayan zaman çözümü",
+   "scores": {
+    "scientific_value": 3,
+    "engineering_benefit": 4,
+    "architecture_fit": 4,
+    "mathematical_novelty": 1,
+    "literature_maturity": 5,
+    "independent_benchmark": 5,
+    "real_data": 2,
+    "ease_of_implementation": 3,
+    "low_compute_cost": 3,
+    "low_stability_risk": 3,
+    "ease_of_design_coupling": 3,
+    "foundation_role": 3
+   },
+   "size": "M",
+   "size_analogue": "dynamics_newmark.py (269 satır)",
+   "depends_on": [
+    "WP09-T1"
+   ],
+   "evidence": [
+    "src/toporlogy/fem/dynamics_newmark.py",
+    "src/toporlogy/fem/mesh/history.py"
+   ],
+   "acceptance": [
+    "ikinci mertebe",
+    "ρ∞ ile sayısal sönüm eğrisi",
+    "ρ∞ = 1'de enerji kayması ölçülür"
+   ],
+   "score": 3.375,
+   "wave": 3,
+   "group": "P1",
+   "unlocks": [
+    "WP12-T5"
+   ],
+   "rank": 61,
+   "rank_5_95": [
+    57,
+    65
+   ],
+   "milestone": "M5"
+  },
+  {
+   "id": "WP12-T5",
+   "work_package": "WP12",
+   "title": "Açık zaman adımlı çözücü",
+   "scores": {
+    "scientific_value": 2,
+    "engineering_benefit": 3,
+    "architecture_fit": 2,
+    "mathematical_novelty": 1,
+    "literature_maturity": 5,
+    "independent_benchmark": 4,
+    "real_data": 3,
+    "ease_of_implementation": 2,
+    "low_compute_cost": 2,
+    "low_stability_risk": 3,
+    "ease_of_design_coupling": 1,
+    "foundation_role": 2
+   },
+   "size": "L",
+   "size_analogue": "yeni çözücü",
+   "depends_on": [
+    "WP12-T4"
+   ],
+   "evidence": [
+    "src/toporlogy/fem/dynamics_newmark.py"
+   ],
+   "acceptance": [
+    "dalga yayılımı kapalı biçim",
+    "önce dış kodla ihtiyaç kanıtlanır"
+   ],
+   "score": 2.562,
+   "wave": 4,
+   "group": "P2",
+   "unlocks": [
+    "WP07-T5"
+   ],
+   "rank": 90,
+   "rank_5_95": [
+    85,
+    90
+   ],
+   "milestone": "M7"
+  },
+  {
+   "id": "WP13-T1",
+   "work_package": "WP13",
+   "title": "Eklemeli imalat artık gerilmesi: doğal gerinim yöntemi",
+   "scores": {
+    "scientific_value": 3,
+    "engineering_benefit": 4,
+    "architecture_fit": 4,
+    "mathematical_novelty": 2,
+    "literature_maturity": 4,
+    "independent_benchmark": 4,
+    "real_data": 5,
+    "ease_of_implementation": 3,
+    "low_compute_cost": 3,
+    "low_stability_risk": 3,
+    "ease_of_design_coupling": 2,
+    "foundation_role": 2
+   },
+   "size": "M",
+   "size_analogue": "cure_slab.py (383 satır)",
+   "depends_on": [
+    "WP14-T2",
+    "WP09-T1"
+   ],
+   "evidence": [
+    "src/toporlogy/fem/mesh/cure_slab.py",
+    "src/toporlogy/fem/mesh/nonlinear_heat.py"
+   ],
+   "acceptance": [
+    "AM-Bench 2022 IN718 kiriş sehimi (10.18434/mds2-2711) ile karşılaştırma",
+    "kalibrasyon ve doğrulama verisi ayrı"
+   ],
+   "score": 3.292,
+   "wave": 3,
+   "group": "P1",
+   "unlocks": [
+    "WP18-T4"
+   ],
+   "rank": 66,
+   "rank_5_95": [
+    58,
+    69
+   ],
+   "milestone": "M6"
+  },
+  {
+   "id": "WP13-T2",
+   "work_package": "WP13",
+   "title": "pycalphad ile özellik aktarımı",
+   "scores": {
+    "scientific_value": 2,
+    "engineering_benefit": 2,
+    "architecture_fit": 4,
+    "mathematical_novelty": 1,
+    "literature_maturity": 5,
+    "independent_benchmark": 4,
+    "real_data": 4,
+    "ease_of_implementation": 4,
+    "low_compute_cost": 5,
+    "low_stability_risk": 5,
+    "ease_of_design_coupling": 2,
+    "foundation_role": 1
+   },
+   "size": "S",
+   "size_analogue": "properties.py (684 satır) kullanımı",
+   "depends_on": [
+    "WP14-T1"
+   ],
+   "evidence": [
+    "src/toporlogy/core/properties.py"
+   ],
+   "acceptance": [
+    "açık bir veri tabanıyla denge kesri",
+    "zorunlu bağımlılık olmaz"
+   ],
+   "score": 2.979,
+   "wave": 2,
+   "group": "P2",
+   "unlocks": [],
+   "rank": 79,
+   "rank_5_95": [
+    70,
+    83
+   ],
+   "milestone": "M7"
+  },
+  {
+   "id": "WP13-T3",
+   "work_package": "WP13",
+   "title": "Şekil hafızalı alaşım modeli",
+   "scores": {
+    "scientific_value": 3,
+    "engineering_benefit": 3,
+    "architecture_fit": 4,
+    "mathematical_novelty": 2,
+    "literature_maturity": 4,
+    "independent_benchmark": 3,
+    "real_data": 3,
+    "ease_of_implementation": 3,
+    "low_compute_cost": 4,
+    "low_stability_risk": 2,
+    "ease_of_design_coupling": 2,
+    "foundation_role": 1
+   },
+   "size": "M",
+   "size_analogue": "C1–C2 Chaboche (388/599/24)",
+   "depends_on": [
+    "WP01-T1",
+    "WP02-T5"
+   ],
+   "evidence": [
+    "src/toporlogy/core/constitutive.py"
+   ],
+   "acceptance": [
+    "kapalı biçim süperelastik çevrim",
+    "talep doğmadan başlanmaz"
+   ],
+   "score": 2.729,
+   "wave": 3,
+   "group": "P2",
+   "unlocks": [],
+   "rank": 85,
+   "rank_5_95": [
+    83,
+    88
+   ],
+   "milestone": "M7"
+  },
+  {
+   "id": "WP14-T1",
+   "work_package": "WP14",
+   "title": "Malzeme kartı 2: tam künye ve beş veri türü",
+   "scores": {
+    "scientific_value": 3,
+    "engineering_benefit": 5,
+    "architecture_fit": 5,
+    "mathematical_novelty": 1,
+    "literature_maturity": 5,
+    "independent_benchmark": 4,
+    "real_data": 4,
+    "ease_of_implementation": 4,
+    "low_compute_cost": 5,
+    "low_stability_risk": 5,
+    "ease_of_design_coupling": 4,
+    "foundation_role": 5
+   },
+   "size": "M",
+   "size_analogue": "material_cards (625 satır) genişletmesi",
+   "depends_on": [],
+   "evidence": [
+    "src/toporlogy/optimization/material_cards.py",
+    "src/toporlogy/core/material_data.py",
+    "docs/foundations/MATERIAL_CARDS.md"
+   ],
+   "acceptance": [
+    "22 künye alanı; eksik alan NOT RECORDED olarak görünür",
+    "ölçülmüş, literatür, uydurma (fit), varsayım ve sentetik birbirine karışamaz",
+    "sürüm 1 kartları okunmaya devam eder"
+   ],
+   "score": 4.271,
+   "wave": 1,
+   "group": "P0",
+   "unlocks": [
+    "WP08-T3",
+    "WP13-T2",
+    "WP14-T2",
+    "WP14-T3"
+   ],
+   "rank": 6,
+   "rank_5_95": [
+    4,
+    11
+   ],
+   "milestone": "M1"
+  },
+  {
+   "id": "WP14-T2",
+   "work_package": "WP14",
+   "title": "İlk ölçülmüş veri setleri: IN625 çekme, IM7/8552 delikli ve deliksiz",
+   "scores": {
+    "scientific_value": 4,
+    "engineering_benefit": 5,
+    "architecture_fit": 5,
+    "mathematical_novelty": 1,
+    "literature_maturity": 4,
+    "independent_benchmark": 5,
+    "real_data": 5,
+    "ease_of_implementation": 5,
+    "low_compute_cost": 5,
+    "low_stability_risk": 5,
+    "ease_of_design_coupling": 3,
+    "foundation_role": 5
+   },
+   "size": "S",
+   "size_analogue": "T2 malzeme verisi",
+   "depends_on": [
+    "WP14-T1"
+   ],
+   "evidence": [
+    "prototypes/p13_open_hole_against_tests.py"
+   ],
+   "acceptance": [
+    "ham dosya, lisans ve özet kontrol toplamı (hash) ile saklanır",
+    "kalibrasyon ve doğrulama ayrımı dosyada yazılı"
+   ],
+   "score": 4.521,
+   "wave": 2,
+   "group": "P0",
+   "unlocks": [
+    "WP03-T5",
+    "WP13-T1",
+    "WP14-T4",
+    "WP16-T4"
+   ],
+   "rank": 1,
+   "rank_5_95": [
+    1,
+    2
+   ],
+   "milestone": "M1"
+  },
+  {
+   "id": "WP14-T3",
+   "work_package": "WP14",
+   "title": "Uncertis köprüsü: kalibrasyon, belirsizlik ve güvenilirlik",
+   "scores": {
+    "scientific_value": 4,
+    "engineering_benefit": 4,
+    "architecture_fit": 4,
+    "mathematical_novelty": 2,
+    "literature_maturity": 4,
+    "independent_benchmark": 4,
+    "real_data": 3,
+    "ease_of_implementation": 4,
+    "low_compute_cost": 4,
+    "low_stability_risk": 4,
+    "ease_of_design_coupling": 4,
+    "foundation_role": 4
+   },
+   "size": "S",
+   "size_analogue": "uq.py (yaklaşık 500 satır) yerine ince köprü",
+   "depends_on": [
+    "WP14-T1"
+   ],
+   "evidence": [
+    "src/toporlogy/optimization/uq.py",
+    "src/toporlogy/optimization/identification.py"
+   ],
+   "acceptance": [
+    "aynı örnekte iki kütüphane aynı Sobol ve FORM sonucunu verir",
+    "yeni istatistik kodu eklenmez"
+   ],
+   "score": 3.833,
+   "wave": 2,
+   "group": "P0",
+   "unlocks": [
+    "WP07-T4",
+    "WP14-T4",
+    "WP16-T4"
+   ],
+   "rank": 33,
+   "rank_5_95": [
+    26,
+    39
+   ],
+   "milestone": "M1"
+  },
+  {
+   "id": "WP14-T4",
+   "work_package": "WP14",
+   "title": "Tanımlanabilirlik: profil olabilirliği ve deney seçimi",
+   "scores": {
+    "scientific_value": 4,
+    "engineering_benefit": 3,
+    "architecture_fit": 5,
+    "mathematical_novelty": 2,
+    "literature_maturity": 5,
+    "independent_benchmark": 4,
+    "real_data": 3,
+    "ease_of_implementation": 4,
+    "low_compute_cost": 4,
+    "low_stability_risk": 4,
+    "ease_of_design_coupling": 3,
+    "foundation_role": 3
+   },
+   "size": "S",
+   "size_analogue": "material_identification (534 satır) dilimi",
+   "depends_on": [
+    "WP14-T2",
+    "WP14-T3",
+    "WP15-T2"
+   ],
+   "evidence": [
+    "src/toporlogy/optimization/material_identification.py"
+   ],
+   "acceptance": [
+    "sentetik veride gerçek değer güven aralığında (nominal kapsama ± örnekleme hatası)",
+    "tanımlanamayan parametre adıyla raporlanır"
+   ],
+   "score": 3.646,
+   "wave": 3,
+   "group": "P1",
+   "unlocks": [
+    "WP14-T5"
+   ],
+   "rank": 47,
+   "rank_5_95": [
+    40,
+    49
+   ],
+   "milestone": "M2"
+  },
+  {
+   "id": "WP14-T5",
+   "work_package": "WP14",
+   "title": "Alan ölçümüyle (DIC) tanımlama",
+   "scores": {
+    "scientific_value": 4,
+    "engineering_benefit": 3,
+    "architecture_fit": 3,
+    "mathematical_novelty": 3,
+    "literature_maturity": 4,
+    "independent_benchmark": 3,
+    "real_data": 3,
+    "ease_of_implementation": 2,
+    "low_compute_cost": 2,
+    "low_stability_risk": 3,
+    "ease_of_design_coupling": 3,
+    "foundation_role": 2
+   },
+   "size": "L",
+   "size_analogue": "identification.py + HistoryProblem",
+   "depends_on": [
+    "WP14-T4",
+    "WP15-T1"
+   ],
+   "evidence": [
+    "src/toporlogy/optimization/identification.py"
+   ],
+   "acceptance": [
+    "sentetik alanla geri kazanım",
+    "gürültü ve çözünürlük taraması"
+   ],
+   "score": 2.938,
+   "wave": 4,
+   "group": "P2",
+   "unlocks": [],
+   "rank": 81,
+   "rank_5_95": [
+    77,
+    82
+   ],
+   "milestone": "M7"
+  },
+  {
+   "id": "WP15-T1",
+   "work_package": "WP15",
+   "title": "Genel geçmiş adjointi: HistoryProblem'in tasarım ve parametre türevi",
+   "scores": {
+    "scientific_value": 5,
+    "engineering_benefit": 5,
+    "architecture_fit": 4,
+    "mathematical_novelty": 3,
+    "literature_maturity": 4,
+    "independent_benchmark": 4,
+    "real_data": 2,
+    "ease_of_implementation": 2,
+    "low_compute_cost": 3,
+    "low_stability_risk": 3,
+    "ease_of_design_coupling": 5,
+    "foundation_role": 5
+   },
+   "size": "L",
+   "size_analogue": "Sürünme TO (263/344/14) genellemesi",
+   "depends_on": [
+    "WP15-T2",
+    "WP09-T1",
+    "WP11-T1"
+   ],
+   "evidence": [
+    "src/toporlogy/optimization/creep_topology.py",
+    "src/toporlogy/optimization/viscoelastic_topology.py",
+    "src/toporlogy/fem/mesh/history.py"
+   ],
+   "acceptance": [
+    "creep_topology ve viscoelastic_topology türevleri ≤ 1e-8",
+    "Chaboche çevriminde Taylor artığı 2. mertebe",
+    "bellek checkpoint ile adım sayısına doğrusaldan yavaş büyür"
+   ],
+   "score": 4.021,
+   "wave": 3,
+   "group": "P1",
+   "unlocks": [
+    "WP04-T7",
+    "WP05-T4",
+    "WP08-T6",
+    "WP14-T5",
+    "WP15-T3",
+    "WP18-T4"
+   ],
+   "rank": 18,
+   "rank_5_95": [
+    12,
+    30
+   ],
+   "milestone": "M2"
+  },
+  {
+   "id": "WP15-T2",
+   "work_package": "WP15",
+   "title": "Türev sözleşmesi: modelin vektör–Jacobian çarpımı",
+   "scores": {
+    "scientific_value": 4,
+    "engineering_benefit": 4,
+    "architecture_fit": 5,
+    "mathematical_novelty": 3,
+    "literature_maturity": 4,
+    "independent_benchmark": 5,
+    "real_data": 2,
+    "ease_of_implementation": 3,
+    "low_compute_cost": 5,
+    "low_stability_risk": 4,
+    "ease_of_design_coupling": 5,
+    "foundation_role": 5
+   },
+   "size": "M",
+   "size_analogue": "spectral_vjp + implicit.py (157 satır)",
+   "depends_on": [
+    "WP01-T2"
+   ],
+   "evidence": [
+    "src/toporlogy/core/constitutive.py",
+    "src/toporlogy/optimization/implicit.py"
+   ],
+   "acceptance": [
+    "28 modelin VJP'si merkezi farkla ≤ 1e-6 ya da açıkça yok",
+    "ileri ve ters çarpım aynı (⟨v, Ju⟩ = ⟨Jᵀv, u⟩ ≤ 1e-12)"
+   ],
+   "score": 4.167,
+   "wave": 2,
+   "group": "P0",
+   "unlocks": [
+    "WP14-T4",
+    "WP15-T1"
+   ],
+   "rank": 12,
+   "rank_5_95": [
+    7,
+    16
+   ],
+   "milestone": "M2"
+  },
+  {
+   "id": "WP15-T3",
+   "work_package": "WP15",
+   "title": "Checkpoint (revolve) bütün geçmiş adjointlerinde",
+   "scores": {
+    "scientific_value": 2,
+    "engineering_benefit": 3,
+    "architecture_fit": 5,
+    "mathematical_novelty": 1,
+    "literature_maturity": 5,
+    "independent_benchmark": 5,
+    "real_data": 1,
+    "ease_of_implementation": 4,
+    "low_compute_cost": 5,
+    "low_stability_risk": 5,
+    "ease_of_design_coupling": 5,
+    "foundation_role": 3
+   },
+   "size": "S",
+   "size_analogue": "D3 checkpoint dilimi",
+   "depends_on": [
+    "WP15-T1"
+   ],
+   "evidence": [
+    "src/toporlogy/optimization/viscoelastic_topology.py",
+    "docs/foundations/prereg/D3_checkpoint.md"
+   ],
+   "acceptance": [
+    "türev bit düzeyinde aynı",
+    "bellek ölçülür"
+   ],
+   "score": 3.521,
+   "wave": 4,
+   "group": "P2",
+   "unlocks": [],
+   "rank": 54,
+   "rank_5_95": [
+    45,
+    61
+   ],
+   "milestone": "M2"
+  },
+  {
+   "id": "WP15-T4",
+   "work_package": "WP15",
+   "title": "Olay kuralı: düzgün, kırık ve sıçramalı yanıtların etiketi",
+   "scores": {
+    "scientific_value": 4,
+    "engineering_benefit": 4,
+    "architecture_fit": 5,
+    "mathematical_novelty": 3,
+    "literature_maturity": 3,
+    "independent_benchmark": 4,
+    "real_data": 1,
+    "ease_of_implementation": 4,
+    "low_compute_cost": 5,
+    "low_stability_risk": 4,
+    "ease_of_design_coupling": 5,
+    "foundation_role": 4
+   },
+   "size": "S",
+   "size_analogue": "diagnostics.py (131 satır)",
+   "depends_on": [],
+   "evidence": [
+    "prototypes/p09_derivatives_at_events.py",
+    "src/toporlogy/optimization/diagnostics.py"
+   ],
+   "acceptance": [
+    "bilinen beş olayda doğru etiket",
+    "sıçramada türev döndürülmez, hata verilir"
+   ],
+   "score": 3.833,
+   "wave": 1,
+   "group": "P0",
+   "unlocks": [
+    "WP04-T7",
+    "WP08-T5",
+    "WP09-T2",
+    "WP10-T4"
+   ],
+   "rank": 34,
+   "rank_5_95": [
+    23,
+    42
+   ],
+   "milestone": "M1"
+  },
+  {
+   "id": "WP15-T5",
+   "work_package": "WP15",
+   "title": "Optimize edicilerin ortak ölçütlerle karşılaştırılması",
+   "scores": {
+    "scientific_value": 4,
+    "engineering_benefit": 4,
+    "architecture_fit": 5,
+    "mathematical_novelty": 2,
+    "literature_maturity": 4,
+    "independent_benchmark": 5,
+    "real_data": 1,
+    "ease_of_implementation": 3,
+    "low_compute_cost": 2,
+    "low_stability_risk": 5,
+    "ease_of_design_coupling": 5,
+    "foundation_role": 3
+   },
+   "size": "M",
+   "size_analogue": "benchmark.py (129 satır)",
+   "depends_on": [
+    "WP15-T6"
+   ],
+   "evidence": [
+    "src/toporlogy/optimization/benchmark.py",
+    "src/toporlogy/optimizers/mma.py",
+    "prototypes/p21_optimiser_comparison.py"
+   ],
+   "acceptance": [
+    "11 ölçüt, en az 8 problem, en az 5 başlangıç",
+    "amaç ölçeği başlangıç değerine bağlı olmaz; çarpan c sınırına dayanırsa uyarı ve yeniden ölçekleme (P21'in üçüncü başlangıcı uygun biter)",
+    "başarım profili; yerel çözüm küresel diye sunulmaz"
+   ],
+   "score": 3.688,
+   "wave": 2,
+   "group": "P1",
+   "unlocks": [],
+   "rank": 45,
+   "rank_5_95": [
+    35,
+    50
+   ],
+   "milestone": "M2"
+  },
+  {
+   "id": "WP15-T6",
+   "work_package": "WP15",
+   "title": "Tekrarlanabilirlik protokolü: işlemci yolları ve küçük bozucularla saçılım",
+   "scores": {
+    "scientific_value": 5,
+    "engineering_benefit": 4,
+    "architecture_fit": 5,
+    "mathematical_novelty": 3,
+    "literature_maturity": 3,
+    "independent_benchmark": 4,
+    "real_data": 1,
+    "ease_of_implementation": 4,
+    "low_compute_cost": 3,
+    "low_stability_risk": 5,
+    "ease_of_design_coupling": 5,
+    "foundation_role": 4
+   },
+   "size": "S",
+   "size_analogue": "test_portability / _anchors.py",
+   "depends_on": [],
+   "evidence": [
+    "prototypes/p12_same_input_other_processor.py",
+    "tests/toporlogy/_anchors.py"
+   ],
+   "acceptance": [
+    "yayımlanan her tasarım karşılaştırması saçılımla verilir",
+    "sınıf: tek tasarım, birkaç tasarım, kararsız"
+   ],
+   "score": 3.938,
+   "wave": 1,
+   "group": "P0",
+   "unlocks": [
+    "WP15-T5"
+   ],
+   "rank": 23,
+   "rank_5_95": [
+    16,
+    36
+   ],
+   "milestone": "M1"
+  },
+  {
+   "id": "WP16-T1",
+   "work_package": "WP16",
+   "title": "YKN bağı: kaynak, denklem, kod, test ve ölçüm zinciri",
+   "scores": {
+    "scientific_value": 4,
+    "engineering_benefit": 4,
+    "architecture_fit": 4,
+    "mathematical_novelty": 2,
+    "literature_maturity": 3,
+    "independent_benchmark": 4,
+    "real_data": 3,
+    "ease_of_implementation": 4,
+    "low_compute_cost": 5,
+    "low_stability_risk": 5,
+    "ease_of_design_coupling": 4,
+    "foundation_role": 5
+   },
+   "size": "M",
+   "size_analogue": "katalog (configuration/catalog.py) bağı",
+   "depends_on": [],
+   "evidence": [
+    "prototypes/p14_ykn_traceability.py",
+    "docs/vv_katalog.json",
+    "src/toporlogy/references/__init__.py"
+   ],
+   "acceptance": [
+    "@cite kayıtları YKN'ye aktarılır (bugün 97'nin 3'ü görülüyor)",
+    "10 ana iddia için eksiksiz zincir",
+    "NOT VERIFIED durumu otomatik türetilir"
+   ],
+   "score": 4.021,
+   "wave": 1,
+   "group": "P0",
+   "unlocks": [],
+   "rank": 19,
+   "rank_5_95": [
+    14,
+    26
+   ],
+   "milestone": "M1"
+  },
+  {
+   "id": "WP16-T2",
+   "work_package": "WP16",
+   "title": "Bağımsız kod düzeneği: NEML, scikit-fem, CalculiX, MFEM",
+   "scores": {
+    "scientific_value": 4,
+    "engineering_benefit": 4,
+    "architecture_fit": 5,
+    "mathematical_novelty": 1,
+    "literature_maturity": 5,
+    "independent_benchmark": 5,
+    "real_data": 3,
+    "ease_of_implementation": 4,
+    "low_compute_cost": 4,
+    "low_stability_risk": 5,
+    "ease_of_design_coupling": 4,
+    "foundation_role": 5
+   },
+   "size": "M",
+   "size_analogue": "test_skfem_crosscheck",
+   "depends_on": [],
+   "evidence": [
+    "prototypes/p10_independent_oracle_neml.py",
+    "tests/toporlogy/test_skfem_crosscheck.py"
+   ],
+   "acceptance": [
+    "ayrı ve isteğe bağlı CI işi",
+    "dış kod yoksa sonuç NOT VERIFIED, geçti sayılmaz",
+    "uyum için gereken dönüşümler (birim, norm) kayıtlı"
+   ],
+   "score": 4.25,
+   "wave": 1,
+   "group": "P0",
+   "unlocks": [
+    "WP02-T3",
+    "WP05-T1"
+   ],
+   "rank": 8,
+   "rank_5_95": [
+    4,
+    10
+   ],
+   "milestone": "M1"
+  },
+  {
+   "id": "WP16-T3",
+   "work_package": "WP16",
+   "title": "Eksik mekanik benchmarklar",
+   "scores": {
+    "scientific_value": 4,
+    "engineering_benefit": 4,
+    "architecture_fit": 5,
+    "mathematical_novelty": 1,
+    "literature_maturity": 5,
+    "independent_benchmark": 5,
+    "real_data": 3,
+    "ease_of_implementation": 4,
+    "low_compute_cost": 4,
+    "low_stability_risk": 5,
+    "ease_of_design_coupling": 3,
+    "foundation_role": 5
+   },
+   "size": "M",
+   "size_analogue": "TMD dilimleri",
+   "depends_on": [
+    "WP09-T1"
+   ],
+   "evidence": [
+    "docs/vv_katalog.json",
+    "tests/toporlogy/test_shell_reference.py"
+   ],
+   "acceptance": [
+    "09 numaralı katalogdaki 25 problemin her biri: koştu, bekliyor ya da kapsam dışı",
+    "telifli değer kopyalanmaz, kaynağı gösterilir"
+   ],
+   "score": 4.188,
+   "wave": 3,
+   "group": "P0",
+   "unlocks": [],
+   "rank": 11,
+   "rank_5_95": [
+    8,
+    15
+   ],
+   "milestone": "M1"
+  },
+  {
+   "id": "WP16-T4",
+   "work_package": "WP16",
+   "title": "Deneyle doğrulama ölçütü: fark, belirsizlik ve kapsam",
+   "scores": {
+    "scientific_value": 4,
+    "engineering_benefit": 5,
+    "architecture_fit": 5,
+    "mathematical_novelty": 1,
+    "literature_maturity": 5,
+    "independent_benchmark": 4,
+    "real_data": 5,
+    "ease_of_implementation": 4,
+    "low_compute_cost": 5,
+    "low_stability_risk": 5,
+    "ease_of_design_coupling": 3,
+    "foundation_role": 4
+   },
+   "size": "S",
+   "size_analogue": "verdict.py (44 satır)",
+   "depends_on": [
+    "WP14-T2",
+    "WP14-T3"
+   ],
+   "evidence": [
+    "src/toporlogy/core/verdict.py",
+    "prototypes/p13_open_hole_against_tests.py"
+   ],
+   "acceptance": [
+    "karşılaştırma hatası ve doğrulama belirsizliği birlikte",
+    "kapsam dışı kullanım reddedilir"
+   ],
+   "score": 4.271,
+   "wave": 3,
+   "group": "P0",
+   "unlocks": [],
+   "rank": 7,
+   "rank_5_95": [
+    4,
+    14
+   ],
+   "milestone": "M1"
+  },
+  {
+   "id": "WP16-T5",
+   "work_package": "WP16",
+   "title": "Tolerans kuralı: koşul sayısı ve ayrıklaştırma hatasından eşik",
+   "scores": {
+    "scientific_value": 4,
+    "engineering_benefit": 3,
+    "architecture_fit": 5,
+    "mathematical_novelty": 2,
+    "literature_maturity": 5,
+    "independent_benchmark": 5,
+    "real_data": 1,
+    "ease_of_implementation": 5,
+    "low_compute_cost": 5,
+    "low_stability_risk": 5,
+    "ease_of_design_coupling": 4,
+    "foundation_role": 5
+   },
+   "size": "S",
+   "size_analogue": "_anchors.py rounding()",
+   "depends_on": [],
+   "evidence": [
+    "tests/toporlogy/_anchors.py",
+    "docs/foundations/ELASTIC_CONDITIONING.md"
+   ],
+   "acceptance": [
+    "yeni test eşiğinin gerekçesi alan olarak zorunlu",
+    "mevcut eşikler değiştirilmez"
+   ],
+   "score": 4.104,
+   "wave": 1,
+   "group": "P0",
+   "unlocks": [],
+   "rank": 14,
+   "rank_5_95": [
+    9,
+    21
+   ],
+   "milestone": "M0"
+  },
+  {
+   "id": "WP17-T1",
+   "work_package": "WP17",
+   "title": "Performans tabanı ve gerileme izleme",
+   "scores": {
+    "scientific_value": 2,
+    "engineering_benefit": 4,
+    "architecture_fit": 5,
+    "mathematical_novelty": 1,
+    "literature_maturity": 5,
+    "independent_benchmark": 5,
+    "real_data": 1,
+    "ease_of_implementation": 5,
+    "low_compute_cost": 5,
+    "low_stability_risk": 5,
+    "ease_of_design_coupling": 3,
+    "foundation_role": 5
+   },
+   "size": "S",
+   "size_analogue": "benchmarks_f12a243.json",
+   "depends_on": [
+    "WP11-T1"
+   ],
+   "evidence": [
+    "prototypes/p11_scaling_baseline.py",
+    "docs/foundations/benchmarks_f12a243.json"
+   ],
+   "acceptance": [
+    "on darboğaz ayrı ölçülür",
+    "süre yerine oran izlenir (aynı makine, aynı koşu)"
+   ],
+   "score": 3.875,
+   "wave": 2,
+   "group": "P0",
+   "unlocks": [
+    "WP17-T2"
+   ],
+   "rank": 28,
+   "rank_5_95": [
+    19,
+    44
+   ],
+   "milestone": "M0"
+  },
+  {
+   "id": "WP17-T5",
+   "work_package": "WP17",
+   "title": "Genel ağda koordinat tabanlı iç içe bölme: simetrik teğette süper düğümlü Cholesky, değilse aynı sırayla LU",
+   "scores": {
+    "scientific_value": 2,
+    "engineering_benefit": 5,
+    "architecture_fit": 5,
+    "mathematical_novelty": 1,
+    "literature_maturity": 5,
+    "independent_benchmark": 5,
+    "real_data": 1,
+    "ease_of_implementation": 5,
+    "low_compute_cost": 5,
+    "low_stability_risk": 4,
+    "ease_of_design_coupling": 5,
+    "foundation_role": 5
+   },
+   "size": "S",
+   "size_analogue": "Z1 kohezif yasa (204/256/9)",
+   "depends_on": [],
+   "evidence": [
+    "prototypes/p19_remaining_bottlenecks.py",
+    "prototypes/p20_nonlinear_step_after_two_changes.py",
+    "src/toporlogy/solvers/supernodal.py",
+    "src/toporlogy/solvers/ordering.py",
+    "src/toporlogy/fem/mesh/linear.py"
+   ],
+   "acceptance": [
+    "çözüm LU ile ≤ 1e-10 göreli",
+    "3,7e4 bilinmeyende çarpanlama en az 8 kat hızlı (P19: 12 kat)",
+    "pozitif olmayan pivotta LU'ya düşer ve bunu kaydeder; limit noktası gizlenmez"
+   ],
+   "score": 4.062,
+   "wave": 1,
+   "group": "P0",
+   "unlocks": [],
+   "rank": 16,
+   "rank_5_95": [
+    11,
+    26
+   ],
+   "milestone": "M0"
+  },
+  {
+   "id": "WP17-T2",
+   "work_package": "WP17",
+   "title": "Genel ağda çok ızgara önkoşulu ve matrissiz çarpım",
+   "scores": {
+    "scientific_value": 3,
+    "engineering_benefit": 5,
+    "architecture_fit": 4,
+    "mathematical_novelty": 2,
+    "literature_maturity": 5,
+    "independent_benchmark": 5,
+    "real_data": 1,
+    "ease_of_implementation": 3,
+    "low_compute_cost": 5,
+    "low_stability_risk": 4,
+    "ease_of_design_coupling": 5,
+    "foundation_role": 4
+   },
+   "size": "M",
+   "size_analogue": "gmg.py (600 satır)",
+   "depends_on": [
+    "WP11-T2",
+    "WP17-T1"
+   ],
+   "evidence": [
+    "src/toporlogy/solvers/gmg.py",
+    "src/toporlogy/fem/mesh/linear.py"
+   ],
+   "acceptance": [
+    "2·10^5 serbestlikten sonra WP17-T5'in doğrudan çözücüsünden hızlı ya da daha az bellekli",
+    "iterasyon sayısı ağla büyümez",
+    "kontrast 1e-9'da yakınsama kaydı"
+   ],
+   "score": 3.875,
+   "wave": 3,
+   "group": "P1",
+   "unlocks": [
+    "WP17-T4"
+   ],
+   "group_note": "kural P0 verdi; bağımlılığı P1 olduğu için indirildi",
+   "rank": 29,
+   "rank_5_95": [
+    21,
+    38
+   ],
+   "milestone": "M2"
+  },
+  {
+   "id": "WP17-T3",
+   "work_package": "WP17",
+   "title": "Mikro çözümlerin paralel yürütülmesi",
+   "scores": {
+    "scientific_value": 2,
+    "engineering_benefit": 3,
+    "architecture_fit": 5,
+    "mathematical_novelty": 1,
+    "literature_maturity": 5,
+    "independent_benchmark": 5,
+    "real_data": 1,
+    "ease_of_implementation": 5,
+    "low_compute_cost": 5,
+    "low_stability_risk": 5,
+    "ease_of_design_coupling": 3,
+    "foundation_role": 2
+   },
+   "size": "S",
+   "size_analogue": "< 150 satır",
+   "depends_on": [
+    "WP06-T1"
+   ],
+   "evidence": [
+    "prototypes/p07_fe2_through_the_contract.py"
+   ],
+   "acceptance": [
+    "sonuç çekirdek sayısından bağımsız (bit düzeyinde)",
+    "verim ölçülür"
+   ],
+   "score": 3.312,
+   "wave": 4,
+   "group": "P2",
+   "unlocks": [],
+   "rank": 64,
+   "rank_5_95": [
+    56,
+    72
+   ],
+   "milestone": "M6"
+  },
+  {
+   "id": "WP17-T4",
+   "work_package": "WP17",
+   "title": "Dağıtık bellek (MPI)",
+   "scores": {
+    "scientific_value": 2,
+    "engineering_benefit": 3,
+    "architecture_fit": 1,
+    "mathematical_novelty": 1,
+    "literature_maturity": 5,
+    "independent_benchmark": 4,
+    "real_data": 1,
+    "ease_of_implementation": 1,
+    "low_compute_cost": 4,
+    "low_stability_risk": 3,
+    "ease_of_design_coupling": 2,
+    "foundation_role": 1
+   },
+   "size": "XL",
+   "size_analogue": "yeni altyapı",
+   "depends_on": [
+    "WP17-T2"
+   ],
+   "evidence": [
+    "docs/mimari_plan.md"
+   ],
+   "acceptance": [
+    "tek düğümde sınır ölçülmeden başlanmaz",
+    "PETSc ile bağ önce denenir"
+   ],
+   "score": 2.25,
+   "wave": 4,
+   "group": "P3",
+   "unlocks": [],
+   "rank": 92,
+   "rank_5_95": [
+    91,
+    93
+   ],
+   "milestone": "M7"
+  },
+  {
+   "id": "WP18-T1",
+   "work_package": "WP18",
+   "title": "Demonstratör A: kompozit uydu paneli",
+   "scores": {
+    "scientific_value": 4,
+    "engineering_benefit": 5,
+    "architecture_fit": 4,
+    "mathematical_novelty": 2,
+    "literature_maturity": 4,
+    "independent_benchmark": 3,
+    "real_data": 3,
+    "ease_of_implementation": 2,
+    "low_compute_cost": 3,
+    "low_stability_risk": 3,
+    "ease_of_design_coupling": 4,
+    "foundation_role": 1
+   },
+   "size": "L",
+   "size_analogue": "birleşim",
+   "depends_on": [
+    "WP03-T3",
+    "WP03-T4",
+    "WP03-T6",
+    "WP03-T8",
+    "WP09-T4",
+    "WP12-T1"
+   ],
+   "evidence": [
+    "examples/research/shell_cylinder.yaml"
+   ],
+   "acceptance": [
+    "her fizik kendi V&V kaydıyla",
+    "uçuş uygunluğu iddiası yok"
+   ],
+   "score": 3.188,
+   "wave": 4,
+   "group": "P2",
+   "unlocks": [],
+   "rank": 69,
+   "rank_5_95": [
+    62,
+    74
+   ],
+   "milestone": "M3"
+  },
+  {
+   "id": "WP18-T2",
+   "work_package": "WP18",
+   "title": "Demonstratör B: metal braket",
+   "scores": {
+    "scientific_value": 4,
+    "engineering_benefit": 5,
+    "architecture_fit": 4,
+    "mathematical_novelty": 2,
+    "literature_maturity": 4,
+    "independent_benchmark": 3,
+    "real_data": 3,
+    "ease_of_implementation": 2,
+    "low_compute_cost": 3,
+    "low_stability_risk": 3,
+    "ease_of_design_coupling": 4,
+    "foundation_role": 1
+   },
+   "size": "L",
+   "size_analogue": "birleşim",
+   "depends_on": [
+    "WP10-T3",
+    "WP08-T2",
+    "WP08-T5",
+    "WP12-T3",
+    "WP11-T2"
+   ],
+   "evidence": [
+    "examples/research/hot_bracket2d.yaml",
+    "examples/research/vibration_bracket2d.yaml"
+   ],
+   "acceptance": [
+    "son geometri bağımsız ağda",
+    "cıvata yükleri FE tepkilerinden"
+   ],
+   "score": 3.188,
+   "wave": 5,
+   "group": "P2",
+   "unlocks": [],
+   "rank": 70,
+   "rank_5_95": [
+    63,
+    75
+   ],
+   "milestone": "M5"
+  },
+  {
+   "id": "WP18-T3",
+   "work_package": "WP18",
+   "title": "Demonstratör C: eklemeli imalat kafesi",
+   "scores": {
+    "scientific_value": 4,
+    "engineering_benefit": 4,
+    "architecture_fit": 4,
+    "mathematical_novelty": 3,
+    "literature_maturity": 3,
+    "independent_benchmark": 3,
+    "real_data": 3,
+    "ease_of_implementation": 2,
+    "low_compute_cost": 2,
+    "low_stability_risk": 3,
+    "ease_of_design_coupling": 4,
+    "foundation_role": 1
+   },
+   "size": "L",
+   "size_analogue": "birleşim",
+   "depends_on": [
+    "WP07-T2",
+    "WP07-T3",
+    "WP07-T4"
+   ],
+   "evidence": [
+    "examples/research/graded_gyroid3d.yaml"
+   ],
+   "acceptance": [
+    "doğrudan çözülen kafesle fark raporu",
+    "burkulma ve akma sınırı birlikte"
+   ],
+   "score": 3.0,
+   "wave": 6,
+   "group": "P2",
+   "unlocks": [],
+   "rank": 78,
+   "rank_5_95": [
+    73,
+    82
+   ],
+   "milestone": "M6"
+  },
+  {
+   "id": "WP18-T4",
+   "work_package": "WP18",
+   "title": "Demonstratör D: yüksek sıcaklık parçası",
+   "scores": {
+    "scientific_value": 4,
+    "engineering_benefit": 4,
+    "architecture_fit": 4,
+    "mathematical_novelty": 3,
+    "literature_maturity": 3,
+    "independent_benchmark": 2,
+    "real_data": 2,
+    "ease_of_implementation": 2,
+    "low_compute_cost": 2,
+    "low_stability_risk": 2,
+    "ease_of_design_coupling": 3,
+    "foundation_role": 1
+   },
+   "size": "L",
+   "size_analogue": "birleşim",
+   "depends_on": [
+    "WP02-T3",
+    "WP08-T3",
+    "WP13-T1",
+    "WP15-T1"
+   ],
+   "evidence": [
+    "src/toporlogy/optimization/creep_topology.py"
+   ],
+   "acceptance": [
+    "ömür tahmini belirsizlikle",
+    "dış değerleme sınırı"
+   ],
+   "score": 2.688,
+   "wave": 4,
+   "group": "P2",
+   "unlocks": [],
+   "rank": 86,
+   "rank_5_95": [
+    83,
+    88
+   ],
+   "milestone": "M7"
+  },
+  {
+   "id": "WP18-T5",
+   "work_package": "WP18",
+   "title": "Demonstratör E: kompozit basınçlı kap",
+   "scores": {
+    "scientific_value": 4,
+    "engineering_benefit": 4,
+    "architecture_fit": 4,
+    "mathematical_novelty": 2,
+    "literature_maturity": 4,
+    "independent_benchmark": 3,
+    "real_data": 3,
+    "ease_of_implementation": 2,
+    "low_compute_cost": 3,
+    "low_stability_risk": 3,
+    "ease_of_design_coupling": 4,
+    "foundation_role": 1
+   },
+   "size": "L",
+   "size_analogue": "birleşim",
+   "depends_on": [
+    "WP03-T3",
+    "WP03-T7",
+    "WP09-T4"
+   ],
+   "evidence": [
+    "examples/research/shell_cylinder.yaml"
+   ],
+   "acceptance": [
+    "patlama yükü bant olarak",
+    "sarım kuralları son tasarımda"
+   ],
+   "score": 3.062,
+   "wave": 4,
+   "group": "P2",
+   "unlocks": [],
+   "rank": 75,
+   "rank_5_95": [
+    71,
+    79
+   ],
+   "milestone": "M3"
+  }
+ ],
+ "milestones": [
+  {
+   "id": "M0",
+   "title": "Onarım ve ölçüm tabanı",
+   "purpose": "Mevcut doğrusal olmayan yolu dayanıklı ve hızlı yapmak; hiçbir sonucu değiştirmeden.",
+   "entry": [
+    "`fix/rounding-across-cpus` dalı birleştirilmiş, CI üç platformda yeşil",
+    "P04, P19 ve P20 prototipleri kullanıcının makinesinde bir kez tekrarlanmış"
+   ],
+   "exit": [
+    "P20'deki iki koşu üretim kodunda en az 10 kat hızlı, yer değiştirme farkı ≤ 1e-12",
+    "32×8×8 J2 çubuğu iki adımda yakınsıyor",
+    "28 modelin tamamı ortak uygunluk takımında",
+    "bütün mevcut testler ve 152 kesin beklenen başarısızlık aynı durumda; değişen bit düzeyi kayıtlar tek listede gerekçeli"
+   ],
+   "stop": "İki değişiklikten biri kayıtlı bir tasarımın topolojisini değiştirirse durulur; önce WP15-T6 ile bunun saçılım içinde kaldığı gösterilir.",
+   "tasks": [
+    "WP11-T1",
+    "WP17-T5",
+    "WP01-T2",
+    "WP09-T1",
+    "WP01-T3",
+    "WP16-T5",
+    "WP17-T1",
+    "WP02-T1"
+   ]
+  },
+  {
+   "id": "M1",
+   "title": "Kanıt altyapısı ve ilk deney karşılaştırması",
+   "purpose": "Bundan sonra eklenen her modelin bağımsız kod, ölçüm ve izlenebilir zincirle doğmasını sağlamak.",
+   "entry": [
+    "M0 çıkışı"
+   ],
+   "exit": [
+    "en az iki ölçülmüş veri seti depoda; biri doğrulama rolünde ve ön kayıtlı",
+    "en az üç yasa NEML ile, en az iki alan problemi ikinci bir FE koduyla karşılaştırılmış",
+    "10 ana iddia için eksiksiz YKN zinciri; eksik olanlar kendiliğinden NOT VERIFIED",
+    "her yayımlanan tasarım karşılaştırması saçılımla"
+   ],
+   "stop": "Ön kayıtlı açık delik sınaması P13'ten belirgin kötü çıkarsa (iki çapta > %20) kompozit hat (M3) başlamadan nedeni bulunur.",
+   "tasks": [
+    "WP14-T1",
+    "WP14-T2",
+    "WP14-T3",
+    "WP16-T1",
+    "WP16-T2",
+    "WP16-T3",
+    "WP16-T4",
+    "WP15-T4",
+    "WP15-T6",
+    "WP03-T5",
+    "WP02-T5"
+   ]
+  },
+  {
+   "id": "M2",
+   "title": "Türevlenebilir doğrusal olmayan çekirdek",
+   "purpose": "Fizik ile tasarım arasındaki en büyük boşluğu kapatmak: geçmişe bağlı problemin genel ağda türevi.",
+   "entry": [
+    "M0 çıkışı",
+    "WP15-T4 olay etiketleri çalışıyor"
+   ],
+   "exit": [
+    "mevcut üç adjoint yeni genel adjointle ≤ 1e-8",
+    "Chaboche ve ilişkisiz Drucker–Prager'da Taylor artığı 2. mertebe",
+    "genel ağda gerilme, burkulma ve modal yanıt; ızgara yolunun süresi ±%2",
+    "F-bar ile kalın halka limit yükü ≤ %1"
+   ],
+   "stop": "Genel adjoint belleği checkpoint ile bile 10⁵ serbestlikte 8 GB'ı aşarsa kapsam 2-B ve küçük 3-B ile sınırlanır ve yazılır.",
+   "tasks": [
+    "WP01-T1",
+    "WP15-T2",
+    "WP11-T3",
+    "WP15-T1",
+    "WP15-T3",
+    "WP11-T2",
+    "WP17-T2",
+    "WP15-T5",
+    "WP14-T4",
+    "WP02-T3",
+    "WP11-T4",
+    "WP02-T2"
+   ]
+  },
+  {
+   "id": "M3",
+   "title": "Kompozit hat",
+   "purpose": "Katmanlı kabuktan ölçümle karşılaştırılmış ilerlemeli kırılmaya.",
+   "entry": [
+    "M1 çıkışı",
+    "WP09-T1 üretimde"
+   ],
+   "exit": [
+    "Navier, Pagano ve sandviç kapalı biçimleri",
+    "MMB yayılma yükü LEFM'den ≤ %5",
+    "açık delik: katman hasarı modeli beş çapta ≤ %10, ön kayıtlı",
+    "ters boyut etkisi (kalın katman) işareti doğru ya da model sınırı yazılı",
+    "demonstratör A'nın üç basamağı"
+   ],
+   "stop": "Çatlak bandı üç ağda dissipasyonu %1 içinde tutamazsa ilerlemeli hasar tasarımda kullanılmaz; yalnız son denetim olur.",
+   "tasks": [
+    "WP03-T1",
+    "WP03-T2",
+    "WP03-T4",
+    "WP03-T10",
+    "WP03-T3",
+    "WP03-T6",
+    "WP03-T8",
+    "WP03-T7",
+    "WP09-T4",
+    "WP12-T1",
+    "WP01-T5",
+    "WP03-T9",
+    "WP18-T1",
+    "WP18-T5"
+   ]
+  },
+  {
+   "id": "M4",
+   "title": "Kırılma ve ömür",
+   "purpose": "Çatlağın büyüyüp büyümeyeceğini ve parçanın ne kadar yaşayacağını söylemek.",
+   "entry": [
+    "M2'nin WP11-T3'ü",
+    "M3'ün WP03-T10'u"
+   ],
+   "exit": [
+    "dokuz sınama probleminin beşi (1, 2, 4, 5, 8) koşulmuş; AT1'in 2'de kalması dahil",
+    "çok eksenli ömür yayımlanmış bir veri setinde ×2 bandında",
+    "K(a) el kitabıyla ≤ %1",
+    "yorulma kısıtlı tasarım bağımsız ağda denetlenmiş"
+   ],
+   "stop": "Çok eksenli ömür için açık veri seti bulunamazsa ölçüt NOT VERIFIED etiketiyle kalır ve tasarım kısıtı olarak açılmaz.",
+   "tasks": [
+    "WP04-T1",
+    "WP08-T1",
+    "WP08-T4",
+    "WP04-T6",
+    "WP04-T4",
+    "WP04-T3",
+    "WP04-T2",
+    "WP04-T5",
+    "WP08-T5",
+    "WP08-T3"
+   ]
+  },
+  {
+   "id": "M5",
+   "title": "Uzay aracı dinamiği, bağlantılar ve kararlılık",
+   "purpose": "Metal braketin gerçek denetim zinciri: titreşim, şok, cıvata, limit yük.",
+   "entry": [
+    "M2 çıkışı",
+    "WP12-T1 üretimde"
+   ],
+   "exit": [
+    "üç eksenli rastgele yorulma benzetimle ≤ %10",
+    "eşleşmeyen ağda yama testi ≤ 1e-10 ve Hertz ≤ %2",
+    "FE cıvatası ile standart formül farkı raporlanmış",
+    "limit yük türevi ≤ 1e-6",
+    "demonstratör B"
+   ],
+   "stop": "Mortar temas etkin küme döngüsünde takılırsa sürtünme (WP10-T2) açılmaz.",
+   "tasks": [
+    "WP12-T2",
+    "WP12-T3",
+    "WP08-T2",
+    "WP12-T4",
+    "WP10-T1",
+    "WP10-T3",
+    "WP10-T2",
+    "WP09-T2",
+    "WP09-T3",
+    "WP10-T4",
+    "WP18-T2"
+   ]
+  },
+  {
+   "id": "M6",
+   "title": "Ölçekler arası: kafes, RVE, kristal",
+   "purpose": "Mikro yapının bilgisini yapı hesabına, hatası bilinen biçimde taşımak.",
+   "entry": [
+    "M0 çıkışı (kafes rijitliği için)",
+    "M2 çıkışı (FE² ve kristal için)"
+   ],
+   "exit": [
+    "kafes tasarımı yönlü rijitlikle; izotropik yasanın hatası raporda",
+    "2, 4, 8 hücrelik doğrudan çözümle fark eğrisi",
+    "FE² referansı ve en az 50 kat hızlı, hata göstergeli indirgenmiş model",
+    "tek kristal yasası NEML ile ≤ 1e-6",
+    "demonstratör C"
+   ],
+   "stop": "İndirgenmiş modelin eğitim dışı hatası %2'yi aşarsa tasarımda kullanılmaz; FE² yalnız referans kalır.",
+   "tasks": [
+    "WP07-T1",
+    "WP06-T4",
+    "WP07-T3",
+    "WP06-T1",
+    "WP06-T3",
+    "WP07-T2",
+    "WP07-T4",
+    "WP06-T2",
+    "WP17-T3",
+    "WP05-T2",
+    "WP05-T1",
+    "WP05-T3",
+    "WP13-T1",
+    "WP02-T4",
+    "WP18-T3"
+   ]
+  },
+  {
+   "id": "M7",
+   "title": "Araştırma ufku",
+   "purpose": "Yalnız önceki basamakların kanıtı varsa açılan sorular.",
+   "entry": [
+    "ilgili sorunun yazılı ön kaydı",
+    "15 numaralı belgedeki özgünlük taramasının yenilenmesi"
+   ],
+   "exit": [
+    "her soru için olumlu ya da olumsuz sonuç, ikisi de kayıtlı"
+   ],
+   "stop": "Aynı sonucu veren bir yayın çıkarsa soru kapatılır; kod yazılmaz.",
+   "tasks": [
+    "WP01-T4",
+    "WP13-T2",
+    "WP13-T3",
+    "WP14-T5",
+    "WP18-T4",
+    "WP08-T6",
+    "WP04-T7",
+    "WP05-T4",
+    "WP06-T5",
+    "WP07-T5",
+    "WP12-T5",
+    "WP17-T4"
+   ]
+  }
+ ]
+}

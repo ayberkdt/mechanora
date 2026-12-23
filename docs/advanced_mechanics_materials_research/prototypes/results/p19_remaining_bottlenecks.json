@@ -1,0 +1,147 @@
+{
+ "linear": [
+  {
+   "dof": 7533,
+   "nnz": 511875,
+   "asymmetry": 8.046627044677724e-17,
+   "lu_colamd": {
+    "factor_s": 0.2963692600005743,
+    "solve_s": 0.009534729000733932,
+    "fill_nnz": 4175386,
+    "residual": 1.52465119007653e-15
+   },
+   "superlu_symmetric": {
+    "factor_s": 0.5993759189996126,
+    "solve_s": 0.010769794999760052,
+    "fill_nnz": 4784509,
+    "residual": 1.219720952061224e-15
+   },
+   "supernodal_geometric_nd": {
+    "order_s": 0.005290788999445795,
+    "analyse_and_factor_s": 0.1297433280005862,
+    "factor_again_s": 0.08419304099970759,
+    "solve_s": 0.007711552999353444,
+    "residual": 6.09860476030612e-16
+   },
+   "lu_geometric_nd": {
+    "factor_s": 0.18420515900015744,
+    "solve_s": 0.005659434999870427,
+    "fill_nnz": 3875486,
+    "residual": 1.52465119007653e-15
+   },
+   "tangent_assembly": {
+    "cells": 2048,
+    "product_today_s": 1.6997984983036294,
+    "product_two_steps_s": 0.021883596000407124,
+    "sparse_assembly_s": 0.005692429000191623,
+    "restriction_to_free_s": 0.003320333999909053
+   }
+  },
+  {
+   "dof": 37125,
+   "nnz": 2712483,
+   "asymmetry": 1.0561197996139495e-16,
+   "lu_colamd": {
+    "factor_s": 12.719538639000348,
+    "solve_s": 0.10103918700042414,
+    "fill_nnz": 70344623,
+    "residual": 4.9174958117542435e-15
+   },
+   "superlu_symmetric": {
+    "factor_s": 49.08148691599945,
+    "solve_s": 0.16420484100035537,
+    "fill_nnz": 59285405,
+    "residual": 3.196372277640258e-15
+   },
+   "supernodal_geometric_nd": {
+    "order_s": 0.02246032400034892,
+    "analyse_and_factor_s": 1.106022404000214,
+    "factor_again_s": 1.068966317999184,
+    "solve_s": 0.051913891000367585,
+    "residual": 1.475248743526273e-15
+   },
+   "lu_geometric_nd": {
+    "factor_s": 3.464275615000588,
+    "solve_s": 0.05944234900016454,
+    "fill_nnz": 37376644,
+    "residual": 2.4587479058771218e-15
+   },
+   "tangent_assembly": {
+    "cells": 10976,
+    "product_today_s": 9.522547010704743,
+    "product_two_steps_s": 0.15563256399946113,
+    "sparse_assembly_s": 0.04159499399975175,
+    "restriction_to_free_s": 0.026022388999990653
+   }
+  }
+ ],
+ "grid": {
+  "auto": {
+   "dof": 103155,
+   "first_s": 28.893705966999732,
+   "second_s": 26.819970782999917,
+   "work": 27.44028089230681
+  },
+  "cholesky": {
+   "dof": 103155,
+   "first_s": 7.297084864999306,
+   "second_s": 7.787852219999877,
+   "work": 27.440280892309488
+  }
+ },
+ "state_bytes_per_point": {
+  "SaintVenantKirchhoff": 0,
+  "NeoHooke": 0,
+  "MooneyRivlin": 0,
+  "Gent": 0,
+  "ArrudaBoyce": 0,
+  "Ogden": 0,
+  "FiberTension": 0,
+  "FiniteMaxwellHencky": 144,
+  "FiniteJ2Hencky": 80,
+  "FinitePerzynaHencky": 80,
+  "FiniteGTNHencky": 88,
+  "LinearElastic": 0,
+  "J2Plasticity": 80,
+  "PhysicalJ2": 80,
+  "PhysicalJ2_Voce": 80,
+  "Perzyna": 80,
+  "DruckerPrager_assoc": 80,
+  "DruckerPrager_nonassoc": 80,
+  "Chaboche": 224,
+  "Hill48": 80,
+  "IsotropicDamage": 16,
+  "GTN": 88,
+  "GTN_nucl_coal": 88,
+  "NortonCreep": 80,
+  "NortonBaileyCreep": 88,
+  "CreepPlasticJ2": 160,
+  "GeneralizedMaxwell": 216,
+  "AnisotropicMaxwell": 120
+ },
+ "refine_t3": [
+  {
+   "cells_before": 512,
+   "cells_after": 3938,
+   "refine_s": 0.020893623000119987,
+   "zz_s": 0.0019623309999587946
+  },
+  {
+   "cells_before": 2048,
+   "cells_after": 16066,
+   "refine_s": 0.0885958210001263,
+   "zz_s": 0.00700064500051667
+  },
+  {
+   "cells_before": 8192,
+   "cells_after": 64898,
+   "refine_s": 0.610915520999697,
+   "zz_s": 0.027451994999864837
+  }
+ ],
+ "vtu": {
+  "cells": 10976,
+  "write_s": 0.04605075499966915,
+  "bytes": 1604718
+ }
+}

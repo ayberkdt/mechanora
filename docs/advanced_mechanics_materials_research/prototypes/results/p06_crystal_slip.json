@@ -1,0 +1,76 @@
+{
+ "fcc": {
+  "lp_mean": 3.0631187669686573,
+  "power_law": [
+   {
+    "n": 5.0,
+    "mean_work": 2.771907446559412,
+    "max_rel_dev": 0.20829803617767562,
+    "active_systems": 6.4925
+   },
+   {
+    "n": 10.0,
+    "mean_work": 2.9106447295196176,
+    "max_rel_dev": 0.11035567073057617,
+    "active_systems": 6.2525
+   },
+   {
+    "n": 20.0,
+    "mean_work": 2.9846092881024946,
+    "max_rel_dev": 0.05682552657741813,
+    "active_systems": 6.255
+   },
+   {
+    "n": 50.0,
+    "mean_work": 3.0311405239988956,
+    "max_rel_dev": 0.02313864865307147,
+    "active_systems": 6.265
+   },
+   {
+    "n": 100.0,
+    "mean_work": 3.0470314229575477,
+    "max_rel_dev": 0.011638510626937548,
+    "active_systems": 6.27
+   },
+   {
+    "n": 200.0,
+    "mean_work": 3.055050300971416,
+    "max_rel_dev": 0.005836657730322381,
+    "active_systems": 6.27
+   }
+  ]
+ },
+ "tension": {
+  "axes": [
+   [
+    1,
+    1,
+    1
+   ],
+   [
+    1,
+    0,
+    0
+   ]
+  ],
+  "share_before": 0.26,
+  "share_after": 0.925,
+  "M_before": 3.0631187669686573,
+  "M_after": 3.331760579184254,
+  "orthogonality": 3.3306690738754696e-15
+ },
+ "compression": {
+  "axes": [
+   [
+    1,
+    1,
+    0
+   ]
+  ],
+  "share_before": 0.1775,
+  "share_after": 0.6725,
+  "M_before": 3.063118766968657,
+  "M_after": 3.2772568455727757,
+  "orthogonality": 3.219646771412954e-15
+ }
+}

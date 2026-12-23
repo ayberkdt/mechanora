@@ -1,0 +1,744 @@
+{
+ "meta": {
+  "title": "Benchmark manifest",
+  "date": "2026-12-24",
+  "repository": "https://github.com/ayberkdt/toporlogy",
+  "audited_commit": "c592772",
+  "language": "keys English, texts Turkish",
+  "fields": {
+   "status": "in_repo | prototype | planned | blocked",
+   "tolerance_basis": "what the threshold is derived from",
+   "location": "test file, prototype, or the task that adds it"
+  }
+ },
+ "benchmarks": [
+  {
+   "id": "B01",
+   "name": "Cook membranı",
+   "physics": "düzlem gerilme elastisite; ikinci aşamada J2",
+   "quantities": [
+    "yüklenen kenarın orta noktasının sehimi"
+   ],
+   "reference_type": "kendi yakınsama dizisi",
+   "reference": "P15: Q9 dizisinin limiti 23,97; sık anılan 23,96 (genel bilgi; kaynağı açılmadan kabul ölçütü olmaz)",
+   "expected_convergence": "köşe tekilliği yüzünden Q9'da ~1,1",
+   "tolerance_basis": "son iki ağın farkı",
+   "status": "prototype",
+   "location": "prototypes/p15_classical_problems.py",
+   "work_packages": [
+    "WP11",
+    "WP16"
+   ],
+   "licence_note": "",
+   "note": ""
+  },
+  {
+   "id": "B02",
+   "name": "Scordelis–Lo çatısı",
+   "physics": "kabuk, öz ağırlık",
+   "quantities": [
+    "serbest kenar ortasının düşey sehimi"
+   ],
+   "reference_type": "kendi yakınsama dizisi + kaynak",
+   "reference": "P15: 0,3010 (32×32), limit 0,3016; sık anılan 0,3024 (genel bilgi; kaynağı açılmadan kabul ölçütü olmaz)",
+   "expected_convergence": "ölçülen 1,75",
+   "tolerance_basis": "%1",
+   "status": "prototype",
+   "location": "prototypes/p15_classical_problems.py",
+   "work_packages": [
+    "WP03",
+    "WP11"
+   ],
+   "licence_note": "",
+   "note": ""
+  },
+  {
+   "id": "B03",
+   "name": "Diyaframlı sıkıştırılmış silindir",
+   "physics": "kabuk, tekil yük",
+   "quantities": [
+    "yük altındaki sehim"
+   ],
+   "reference_type": "kendi yakınsama dizisi + kaynak",
+   "reference": "P15: 1,858e-5 (64×64); sık anılan 1,8248e-5 (genel bilgi; kaynağı açılmadan kabul ölçütü olmaz)",
+   "expected_convergence": "tekil yük kayma esnek kabukta logaritmik büyür",
+   "tolerance_basis": "ağ belirtilerek %2",
+   "status": "prototype",
+   "location": "prototypes/p15_classical_problems.py",
+   "work_packages": [
+    "WP03",
+    "WP11"
+   ],
+   "licence_note": "",
+   "note": ""
+  },
+  {
+   "id": "B04",
+   "name": "Açıklıklı yarım küre",
+   "physics": "çift eğrilikli kabuk",
+   "quantities": [
+    "yük altındaki radyal yer değiştirme"
+   ],
+   "reference_type": "kaynak",
+   "reference": "MacNeal ve Harder 1985 açılacak",
+   "expected_convergence": "2",
+   "tolerance_basis": "%2",
+   "status": "planned",
+   "location": "FlatShell yalnız dikdörtgen yüz alıyor; WP03-T1 sonrası",
+   "work_packages": [
+    "WP03"
+   ],
+   "licence_note": "",
+   "note": ""
+  },
+  {
+   "id": "B05",
+   "name": "Neredeyse sıkışmaz blok",
+   "physics": "düzlem gerinim elastisite, ν → 0,5",
+   "quantities": [
+    "L2 hatası",
+    "basınç"
+   ],
+   "reference_type": "üretilmiş çözüm",
+   "reference": "depodaki kilitlenme çalışması",
+   "expected_convergence": "Taylor–Hood'da kilitlenme yok",
+   "tolerance_basis": "ölçülen L2 hatası",
+   "status": "in_repo",
+   "location": "tests/toporlogy/test_mesh_locking.py",
+   "work_packages": [
+    "WP11"
+   ],
+   "licence_note": "",
+   "note": ""
+  },
+  {
+   "id": "B06",
+   "name": "Kalın cidarlı basınçlı silindir",
+   "physics": "elastisite; ikinci aşamada tam plastik limit",
+   "quantities": [
+    "radyal yer değiştirme",
+    "limit basınç"
+   ],
+   "reference_type": "kapalı biçim",
+   "reference": "Lamé çözümü; von Mises limit basıncı 2σ_y ln(b/a)/√3",
+   "expected_convergence": "2",
+   "tolerance_basis": "%1",
+   "status": "planned",
+   "location": "WP11-T3 kabul testi",
+   "work_packages": [
+    "WP11",
+    "WP02"
+   ],
+   "licence_note": "",
+   "note": ""
+  },
+  {
+   "id": "B07",
+   "name": "Kirsch deliği",
+   "physics": "düzlem gerilme elastisite",
+   "quantities": [
+    "delik kenarında çevresel gerilme"
+   ],
+   "reference_type": "kapalı biçim",
+   "reference": "3 (tam)",
+   "expected_convergence": "ölçülen 1,97",
+   "tolerance_basis": "h² · sabit",
+   "status": "prototype",
+   "location": "prototypes/p15_classical_problems.py",
+   "work_packages": [
+    "WP11",
+    "WP16"
+   ],
+   "licence_note": "",
+   "note": ""
+  },
+  {
+   "id": "B08",
+   "name": "Timoshenko konsolu",
+   "physics": "düzlem gerilme elastisite",
+   "quantities": [
+    "uç sehimi",
+    "enerji hatası"
+   ],
+   "reference_type": "kapalı biçim",
+   "reference": "Timoshenko ve Goodier",
+   "expected_convergence": "1,8–2,25",
+   "tolerance_basis": "mertebe aralığı",
+   "status": "in_repo",
+   "location": "tests/toporlogy/test_timoshenko_cantilever.py",
+   "work_packages": [
+    "WP11"
+   ],
+   "licence_note": "",
+   "note": ""
+  },
+  {
+   "id": "B09",
+   "name": "Hertz teması",
+   "physics": "temas, elastisite",
+   "quantities": [
+    "en büyük basınç",
+    "temas yarıçapı"
+   ],
+   "reference_type": "kapalı biçim",
+   "reference": "Hertz 1882 (depo kaydı)",
+   "expected_convergence": "1–2 (temas kenarına bağlı)",
+   "tolerance_basis": "%2",
+   "status": "planned",
+   "location": "WP10-T1 kabul testi",
+   "work_packages": [
+    "WP10"
+   ],
+   "licence_note": "",
+   "note": ""
+  },
+  {
+   "id": "B10",
+   "name": "Sürtünmeli kayma",
+   "physics": "temas, Coulomb",
+   "quantities": [
+    "kayma gecikmesi şeridi",
+    "yapışma sınırı"
+   ],
+   "reference_type": "kapalı biçim",
+   "reference": "depodaki kayma gecikmesi çözümü",
+   "expected_convergence": "—",
+   "tolerance_basis": "mevcut eşikler",
+   "status": "in_repo",
+   "location": "tests/toporlogy/test_friction.py",
+   "work_packages": [
+    "WP10"
+   ],
+   "licence_note": "",
+   "note": ""
+  },
+  {
+   "id": "B11",
+   "name": "Taylor silindir çarpması",
+   "physics": "sonlu plastisite, dinamik, temas",
+   "quantities": [
+    "son boy",
+    "mantar çapı"
+   ],
+   "reference_type": "deney ve dış kod",
+   "reference": "yayımlanmış veri henüz seçilmedi",
+   "expected_convergence": "—",
+   "tolerance_basis": "deney saçılımı",
+   "status": "blocked",
+   "location": "WP12-T5 ve WP10-T1 olmadan yapılamaz",
+   "work_packages": [
+    "WP02",
+    "WP12"
+   ],
+   "licence_note": "",
+   "note": ""
+  },
+  {
+   "id": "B12",
+   "name": "Çevrimsel tek eksenli plastisite",
+   "physics": "malzeme noktası",
+   "quantities": [
+    "gerilme",
+    "teğet",
+    "ratcheting"
+   ],
+   "reference_type": "kapalı biçim ve bağımsız kod",
+   "reference": "NEML 1.5.4 (P10): ≤ 2,7e-13",
+   "expected_convergence": "geri Euler: 1",
+   "tolerance_basis": "yerel çözücü toleransı",
+   "status": "in_repo",
+   "location": "tests/toporlogy/test_cyclic_plasticity.py",
+   "work_packages": [
+    "WP02"
+   ],
+   "licence_note": "",
+   "note": "Bağımsız kod karşılaştırması prototypes/p10_independent_oracle_neml.py"
+  },
+  {
+   "id": "B13",
+   "name": "Oransal olmayan iki eksenli plastisite",
+   "physics": "malzeme noktası",
+   "quantities": [
+    "gerilme yolu"
+   ],
+   "reference_type": "bağımsız kod",
+   "reference": "NEML 1.5.4 (P10), dört yasa",
+   "expected_convergence": "geri Euler: 1",
+   "tolerance_basis": "yerel çözücü toleransı",
+   "status": "prototype",
+   "location": "prototypes/p10_independent_oracle_neml.py",
+   "work_packages": [
+    "WP02",
+    "WP16"
+   ],
+   "licence_note": "",
+   "note": ""
+  },
+  {
+   "id": "B14",
+   "name": "Doğrusal olmayan burkulma",
+   "physics": "yay–çubuk ve kiriş",
+   "quantities": [
+    "kritik yük",
+    "ikincil dal"
+   ],
+   "reference_type": "kapalı biçim",
+   "reference": "depodaki yay–çubuk modeli",
+   "expected_convergence": "—",
+   "tolerance_basis": "1e-8 göreli",
+   "status": "in_repo",
+   "location": "tests/toporlogy/test_bifurcation.py",
+   "work_packages": [
+    "WP09"
+   ],
+   "licence_note": "",
+   "note": ""
+  },
+  {
+   "id": "B15",
+   "name": "Ani geçiş (snap-through)",
+   "physics": "sığ kafes, büyük yer değiştirme",
+   "quantities": [
+    "limit yük",
+    "yol"
+   ],
+   "reference_type": "kapalı biçim",
+   "reference": "von Mises kafesi",
+   "expected_convergence": "—",
+   "tolerance_basis": "1e-9",
+   "status": "in_repo",
+   "location": "tests/toporlogy/test_continuation.py",
+   "work_packages": [
+    "WP09"
+   ],
+   "licence_note": "",
+   "note": ""
+  },
+  {
+   "id": "B16",
+   "name": "DCB (mod I)",
+   "physics": "kohezif delaminasyon",
+   "quantities": [
+    "yük–açılma eğrisi",
+    "çatlak boyu",
+    "enerji salımı",
+    "kopma biçimi"
+   ],
+   "reference_type": "LEFM (aynı ayrıklaştırmanın kompliyansı)",
+   "reference": "depo kaydı ASM Z3–Z3c",
+   "expected_convergence": "kohezif bölge başına ≥ 3 eleman",
+   "tolerance_basis": "ön kayıtlı eşikler",
+   "status": "in_repo",
+   "location": "tests/toporlogy/test_dcb.py",
+   "work_packages": [
+    "WP03"
+   ],
+   "licence_note": "",
+   "note": ""
+  },
+  {
+   "id": "B17",
+   "name": "ENF (mod II)",
+   "physics": "kohezif delaminasyon",
+   "quantities": [
+    "yük–yer değiştirme",
+    "çatlak boyu"
+   ],
+   "reference_type": "LEFM ve kiriş kuramı",
+   "reference": "depo kaydı ASM Z11b",
+   "expected_convergence": "aynı",
+   "tolerance_basis": "ön kayıtlı eşikler",
+   "status": "in_repo",
+   "location": "tests/toporlogy/test_enf_tie.py",
+   "work_packages": [
+    "WP03"
+   ],
+   "licence_note": "",
+   "note": ""
+  },
+  {
+   "id": "B18",
+   "name": "MMB (karışık mod)",
+   "physics": "kohezif delaminasyon",
+   "quantities": [
+    "yayılma yükü",
+    "mod oranı"
+   ],
+   "reference_type": "LEFM",
+   "reference": "depo kaydı ASM Z12: bugün %54 fazla",
+   "expected_convergence": "aynı",
+   "tolerance_basis": "≤ %5 (WP03-T4 kabulü)",
+   "status": "in_repo",
+   "location": "tests/toporlogy/test_mmb.py",
+   "work_packages": [
+    "WP03"
+   ],
+   "licence_note": "",
+   "note": "Bilinen başarısızlık; test silinmez"
+  },
+  {
+   "id": "B19",
+   "name": "Kompakt çekme numunesi",
+   "physics": "LEFM ve elastik-plastik kırılma",
+   "quantities": [
+    "K(a)",
+    "J",
+    "yük–açılma"
+   ],
+   "reference_type": "el kitabı ve deney",
+   "reference": "Peterson/Tada tipi K bağıntısı (genel bilgi; kaynağı açılmadan kabul ölçütü olmaz)",
+   "expected_convergence": "2 (J)",
+   "tolerance_basis": "%1 (K)",
+   "status": "planned",
+   "location": "WP08-T4 ve WP04-T4",
+   "work_packages": [
+    "WP04",
+    "WP08"
+   ],
+   "licence_note": "",
+   "note": ""
+  },
+  {
+   "id": "B20",
+   "name": "Tek kenar çentikli numune",
+   "physics": "LEFM",
+   "quantities": [
+    "K, J",
+    "yol bağımsızlığı"
+   ],
+   "reference_type": "el kitabı",
+   "reference": "Gross ve Srawley 1964 (depo kaydı)",
+   "expected_convergence": "2 (J)",
+   "tolerance_basis": "ön kayıtlı eşikler",
+   "status": "in_repo",
+   "location": "tests/toporlogy/test_jintegral.py",
+   "work_packages": [
+    "WP04"
+   ],
+   "licence_note": "",
+   "note": ""
+  },
+  {
+   "id": "B21",
+   "name": "Çentikli plakada faz alanı kırılması",
+   "physics": "faz alanı AT1, AT2",
+   "quantities": [
+    "tepe yer değiştirmesi / Griffith",
+    "çatlak yolu",
+    "enerji"
+   ],
+   "reference_type": "aynı ağda J integrali",
+   "reference": "P08: ℓ = 0,02'de 0,999 (AT2) ve 0,994 (AT1)",
+   "expected_convergence": "ℓ → 0 ve h/ℓ sabitken 1'e",
+   "tolerance_basis": "yük adımı %2 δ_G",
+   "status": "prototype",
+   "location": "prototypes/p08_phase_field_notched_plate.py",
+   "work_packages": [
+    "WP04"
+   ],
+   "licence_note": "",
+   "note": ""
+  },
+  {
+   "id": "B22",
+   "name": "Gevrek kırılmanın dokuz problemi",
+   "physics": "dayanım, tokluk ve aradaki geçiş",
+   "quantities": [
+    "kritik yükler",
+    "çatlak yeri"
+   ],
+   "reference_type": "kapalı biçim, sınır ve deney",
+   "reference": "Kamarei ve diğerleri 2026; ağ ve eğri verisi Duke deposunda",
+   "expected_convergence": "probleme göre",
+   "tolerance_basis": "%5 (kapalı biçimliler)",
+   "status": "planned",
+   "location": "WP04-T1 (1, 2, 4, 5, 8) ve WP04-T2 (hepsi)",
+   "work_packages": [
+    "WP04"
+   ],
+   "licence_note": "veri lisansı indirmeden önce okunacak",
+   "note": ""
+  },
+  {
+   "id": "B23",
+   "name": "Mikro yapı homojenleştirmesi",
+   "physics": "periyodik elastisite",
+   "quantities": [
+    "etkin C",
+    "sınır sırası"
+   ],
+   "reference_type": "bağımsız uygulama ve sınırlar",
+   "reference": "depo kaydı MH, MB; Hashin–Shtrikman",
+   "expected_convergence": "ağ mertebesi",
+   "tolerance_basis": "1e-14 (iki uygulama)",
+   "status": "in_repo",
+   "location": "tests/toporlogy/test_mesh_homogenization.py",
+   "work_packages": [
+    "WP06"
+   ],
+   "licence_note": "",
+   "note": ""
+  },
+  {
+   "id": "B24",
+   "name": "Çok kristal plastisitesi",
+   "physics": "Taylor modeli",
+   "quantities": [
+    "M, doku şiddeti"
+   ],
+   "reference_type": "doğrusal program (depo) ve DAMASK",
+   "reference": "P06: tane başına sapma 1/n",
+   "expected_convergence": "1/n (hız duyarlılığı)",
+   "tolerance_basis": "%1",
+   "status": "prototype",
+   "location": "prototypes/p06_crystal_slip.py",
+   "work_packages": [
+    "WP05"
+   ],
+   "licence_note": "",
+   "note": ""
+  },
+  {
+   "id": "B25",
+   "name": "Kafes basması",
+   "physics": "sonlu plastisite, temas",
+   "quantities": [
+    "eğim",
+    "ilk tepe",
+    "plato",
+    "yoğunlaşma"
+   ],
+   "reference_type": "deney ve dış kod",
+   "reference": "açık veri seti henüz seçilmedi",
+   "expected_convergence": "—",
+   "tolerance_basis": "deney saçılımı",
+   "status": "blocked",
+   "location": "WP07-T2 (tepe) ve WP07-T5 (gerisi)",
+   "work_packages": [
+    "WP07"
+   ],
+   "licence_note": "",
+   "note": ""
+  },
+  {
+   "id": "B26",
+   "name": "Ağdan bağımsız hasar",
+   "physics": "çatlak bandı, mikromorfik alan",
+   "quantities": [
+    "dissipasyon",
+    "yük–yer değiştirme"
+   ],
+   "reference_type": "kapalı biçim",
+   "reference": "G_c · alan",
+   "expected_convergence": "sabit",
+   "tolerance_basis": "%1",
+   "status": "in_repo",
+   "location": "tests/toporlogy/test_damage.py",
+   "work_packages": [
+    "WP02",
+    "WP04"
+   ],
+   "licence_note": "",
+   "note": "Tek çubuk; yapısal hâli WP04-T5"
+  },
+  {
+   "id": "B27",
+   "name": "Açık delikli IM7/8552 laminat",
+   "physics": "kohezif çatlak; ikinci aşamada katman hasarı",
+   "quantities": [
+    "beş çapta dayanım"
+   ],
+   "reference_type": "deney",
+   "reference": "Camanho, Maimí ve Dávila 2007 (NTRS 20070035071)",
+   "expected_convergence": "ağdan bağımsız (P13: %0,02)",
+   "tolerance_basis": "deney saçılımı %2,8–5,8",
+   "status": "prototype",
+   "location": "prototypes/p13_open_hole_against_tests.py",
+   "work_packages": [
+    "WP03",
+    "WP14",
+    "WP16"
+   ],
+   "licence_note": "NTRS'te kamuya açık el yazması; sayılar kaynak gösterilerek kullanılır",
+   "note": ""
+  },
+  {
+   "id": "B28",
+   "name": "Ters boyut etkisi (kalın katman blokları)",
+   "physics": "delaminasyon baskın kırılma",
+   "quantities": [
+    "çapla artan dayanım"
+   ],
+   "reference_type": "deney",
+   "reference": "Wisnom ve Hallett 2009",
+   "expected_convergence": "—",
+   "tolerance_basis": "eğilimin işareti",
+   "status": "planned",
+   "location": "WP03-T3 ve T4'ün negatif kontrolü",
+   "work_packages": [
+    "WP03"
+   ],
+   "licence_note": "sayılar açık kopyadan okunacak",
+   "note": ""
+  },
+  {
+   "id": "B29",
+   "name": "IN625 çekme, dört gerinim hızı",
+   "physics": "hıza bağlı plastisite",
+   "quantities": [
+    "gerilme–gerinim eğrisi"
+   ],
+   "reference_type": "deney",
+   "reference": "AM Bench 2022, 10.18434/mds2-2760",
+   "expected_convergence": "—",
+   "tolerance_basis": "tekrar deneylerin saçılımı",
+   "status": "planned",
+   "location": "WP14-T2",
+   "work_packages": [
+    "WP14",
+    "WP02"
+   ],
+   "licence_note": "NIST açık lisansı",
+   "note": ""
+  },
+  {
+   "id": "B30",
+   "name": "IN718 baskı kirişi",
+   "physics": "artık gerilme",
+   "quantities": [
+    "sehim",
+    "gerinim alanı"
+   ],
+   "reference_type": "deney",
+   "reference": "AM Bench 2022, 10.18434/mds2-2711",
+   "expected_convergence": "—",
+   "tolerance_basis": "ölçüm belirsizliği",
+   "status": "planned",
+   "location": "WP13-T1",
+   "work_packages": [
+    "WP13"
+   ],
+   "licence_note": "NIST açık lisansı",
+   "note": ""
+  },
+  {
+   "id": "B31",
+   "name": "Katmanlı plaka, Navier (FSDT)",
+   "physics": "katmanlı kabuk elemanı",
+   "quantities": [
+    "orta sehim"
+   ],
+   "reference_type": "kapalı biçim (P05'te çözüldü)",
+   "reference": "w* = 0,6627 ([0/90/90/0], a/h = 10)",
+   "expected_convergence": "2,00 (ölçülen)",
+   "tolerance_basis": "%0,1 (n = 32)",
+   "status": "prototype",
+   "location": "prototypes/p05_laminated_plate_element.py",
+   "work_packages": [
+    "WP03"
+   ],
+   "licence_note": "",
+   "note": ""
+  },
+  {
+   "id": "B32",
+   "name": "Pagano'nun 3-B laminat çözümü",
+   "physics": "katmanlar arası gerilme",
+   "quantities": [
+    "σ_xz, σ_zz dağılımı"
+   ],
+   "reference_type": "kapalı biçim (elastisite)",
+   "reference": "Pagano 1970 açılacak",
+   "expected_convergence": "—",
+   "tolerance_basis": "%5 (a/h ≥ 10)",
+   "status": "planned",
+   "location": "WP03-T2",
+   "work_packages": [
+    "WP03"
+   ],
+   "licence_note": "",
+   "note": ""
+  },
+  {
+   "id": "B33",
+   "name": "FE² tutarlılığı",
+   "physics": "iki ölçekli plastisite",
+   "quantities": [
+    "Hill–Mandel",
+    "teğet",
+    "tek fazlı sınır"
+   ],
+   "reference_type": "özdeşlik",
+   "reference": "P07: 2,5e-13; 5,4e-9; 1,2e-15",
+   "expected_convergence": "karesel (makro Newton)",
+   "tolerance_basis": "sonlu fark hatası",
+   "status": "prototype",
+   "location": "prototypes/p07_fe2_through_the_contract.py",
+   "work_packages": [
+    "WP06"
+   ],
+   "licence_note": "",
+   "note": ""
+  },
+  {
+   "id": "B34",
+   "name": "Yarım sinüs taban darbesi",
+   "physics": "şok tepki spektrumu",
+   "quantities": [
+    "SRS"
+   ],
+   "reference_type": "kapalı biçim",
+   "reference": "tek serbestlik derecesi",
+   "expected_convergence": "2 (zaman)",
+   "tolerance_basis": "%0,1",
+   "status": "planned",
+   "location": "WP12-T1",
+   "work_packages": [
+    "WP12"
+   ],
+   "licence_note": "",
+   "note": ""
+  },
+  {
+   "id": "B35",
+   "name": "Sürünme altında konsol tasarımı",
+   "physics": "Norton sürünme + TO",
+   "quantities": [
+    "sürünme uyumu: 4,29 / 91,0 / 1897 mJ"
+   ],
+   "reference_type": "yayımlanmış sonuç",
+   "reference": "arXiv 2607.22833 (makine özeti; sayılar elle doğrulanacak)",
+   "expected_convergence": "—",
+   "tolerance_basis": "%5; önce ileri çözüm",
+   "status": "planned",
+   "location": "WP08-T6",
+   "work_packages": [
+    "WP08",
+    "WP15"
+   ],
+   "licence_note": "",
+   "note": ""
+  },
+  {
+   "id": "B36",
+   "name": "Aynı girdi, başka işlemci yolu",
+   "physics": "topoloji optimizasyonu",
+   "quantities": [
+    "değişen katı oranı",
+    "amaç saçılımı"
+   ],
+   "reference_type": "kendi içinde",
+   "reference": "P12: 22 örnekte 16'sı 1e-6 içinde",
+   "expected_convergence": "—",
+   "tolerance_basis": "sınıf (tek, birkaç, kararsız)",
+   "status": "prototype",
+   "location": "prototypes/p12_same_input_other_processor.py",
+   "work_packages": [
+    "WP15",
+    "WP16"
+   ],
+   "licence_note": "",
+   "note": ""
+  }
+ ]
+}

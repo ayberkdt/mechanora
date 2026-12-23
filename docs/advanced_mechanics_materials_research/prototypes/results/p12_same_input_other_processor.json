@@ -1,0 +1,506 @@
+{
+ "code_paths": [
+  "haswell",
+  "native",
+  "sse"
+ ],
+ "examples": [
+  {
+   "example": "stress_lbracket2d_long",
+   "objective": [
+    0.2506001585745501,
+    0.41476100292192974,
+    0.3384490274877579
+   ],
+   "objective_spread": 0.6550707919785457,
+   "changed_solid_share": 0.7126436781609196,
+   "max_density_difference": 1.0,
+   "iterations": [
+    618,
+    1000,
+    1000
+   ],
+   "status": [
+    "connectivity_gate failed",
+    "not converged, constraint violated"
+   ]
+  },
+  {
+   "example": "stress_al_lbracket2d_long",
+   "objective": [
+    0.45980524816361024,
+    0.44804384178704704,
+    0.42398782616985775
+   ],
+   "objective_spread": 0.08447747737786068,
+   "changed_solid_share": 0.4475806451612903,
+   "max_density_difference": 0.9917701306413792,
+   "iterations": [
+    2400,
+    2400,
+    2400
+   ],
+   "status": [
+    "not converged"
+   ]
+  },
+  {
+   "example": "stress_al_lbracket2d",
+   "objective": [
+    0.3966972152838692,
+    0.3870149829474197,
+    0.28135803190565
+   ],
+   "objective_spread": 0.4099374117633037,
+   "changed_solid_share": 0.19090909090909092,
+   "max_density_difference": 0.7366959923372716,
+   "iterations": [
+    600,
+    600,
+    600
+   ],
+   "status": [
+    "not converged",
+    "not converged, connectivity_gate failed"
+   ]
+  },
+  {
+   "example": "mbb_simpl2d_long",
+   "objective": [
+    220.38765623834297,
+    225.69860088214804,
+    220.48089876193683
+   ],
+   "objective_spread": 0.024098194674122025,
+   "changed_solid_share": 0.10214168039538715,
+   "max_density_difference": 0.6546541457105193,
+   "iterations": [
+    312,
+    165,
+    267
+   ],
+   "status": [
+    "ok"
+   ]
+  },
+  {
+   "example": "heat_sink2d",
+   "objective": [
+    1826.2027753389816,
+    1816.1265387376402,
+    1816.7097402836807
+   ],
+   "objective_spread": 0.00554820183859283,
+   "changed_solid_share": 0.017191977077363897,
+   "max_density_difference": 0.6880602516480042,
+   "iterations": [
+    150,
+    150,
+    150
+   ],
+   "status": [
+    "not converged"
+   ]
+  },
+  {
+   "example": "heat_sink2d_long",
+   "objective": [
+    1815.6056515313617,
+    1814.5853891898887,
+    1815.3069284442693
+   ],
+   "objective_spread": 0.0005622564512813926,
+   "changed_solid_share": 0.004316546762589928,
+   "max_density_difference": 0.676584701009997,
+   "iterations": [
+    157,
+    206,
+    177
+   ],
+   "status": [
+    "ok"
+   ]
+  },
+  {
+   "example": "fail_safe2d",
+   "objective": [
+    127.64718950612445,
+    127.62508358777636,
+    127.65358163216914
+   ],
+   "objective_spread": 0.00022329501060170868,
+   "changed_solid_share": 0.002173913043478261,
+   "max_density_difference": 0.1272358928115681,
+   "iterations": [
+    200,
+    196,
+    185
+   ],
+   "status": [
+    "not converged",
+    "ok"
+   ]
+  },
+  {
+   "example": "buckling_column2d",
+   "objective": [
+    12.871942250865205,
+    12.87194225124594,
+    12.871942183135353
+   ],
+   "objective_spread": 5.291399419238315e-09,
+   "changed_solid_share": 0.0,
+   "max_density_difference": 9.470461993510426e-07,
+   "iterations": [
+    80,
+    80,
+    80
+   ],
+   "status": [
+    "not converged"
+   ]
+  },
+  {
+   "example": "cold_plate2d",
+   "objective": [
+    3169.315523505551,
+    3169.3155095994503,
+    3169.3154939003603
+   ],
+   "objective_spread": 9.34119396832092e-09,
+   "changed_solid_share": 0.0,
+   "max_density_difference": 1.3442747080483208e-06,
+   "iterations": [
+    80,
+    80,
+    80
+   ],
+   "status": [
+    "not converged"
+   ]
+  },
+  {
+   "example": "double_pipe2d",
+   "objective": [
+    24.35333380398078,
+    24.353333750106813,
+    24.35333387360456
+   ],
+   "objective_spread": 5.071081710237061e-09,
+   "changed_solid_share": 0.0,
+   "max_density_difference": 6.056235210494254e-06,
+   "iterations": [
+    123,
+    123,
+    123
+   ],
+   "status": [
+    "ok"
+   ]
+  },
+  {
+   "example": "eigenfrequency2d",
+   "objective": [
+    -0.0001017271581357756,
+    -0.0001017271581413962,
+    -0.00010172715813115011
+   ],
+   "objective_spread": 1.0072128415834422e-10,
+   "changed_solid_share": 0.0,
+   "max_density_difference": 4.894673755195811e-08,
+   "iterations": [
+    60,
+    60,
+    60
+   ],
+   "status": [
+    "not converged"
+   ]
+  },
+  {
+   "example": "fiber_angle_cantilever2d",
+   "objective": [
+    122.54089429658742,
+    122.54089429652869,
+    122.54089429724688
+   ],
+   "objective_spread": 5.860804099070652e-12,
+   "changed_solid_share": 0.0,
+   "max_density_difference": 1.550480061007775e-08,
+   "iterations": [
+    60,
+    60,
+    60
+   ],
+   "status": [
+    "not converged"
+   ]
+  },
+  {
+   "example": "fiber_angle_cantilever3d",
+   "objective": [
+    430.07269136118106,
+    430.0726913915865,
+    430.07269140062135
+   ],
+   "objective_spread": 9.170611242711847e-11,
+   "changed_solid_share": 0.0,
+   "max_density_difference": 7.231782728212011e-09,
+   "iterations": [
+    40,
+    40,
+    40
+   ],
+   "status": [
+    "not converged"
+   ]
+  },
+  {
+   "example": "fiber_matrix_angle_cantilever2d",
+   "objective": [
+    180.44278657720432,
+    180.44278650315437,
+    180.44278676893975
+   ],
+   "objective_spread": 1.4729621145597936e-09,
+   "changed_solid_share": 0.0,
+   "max_density_difference": 3.6295326116819737e-07,
+   "iterations": [
+    60,
+    60,
+    60
+   ],
+   "status": [
+    "not converged"
+   ]
+  },
+  {
+   "example": "hot_bracket2d",
+   "objective": [
+    0.31873748059386836,
+    0.31873989137098574,
+    0.3187373218051023
+   ],
+   "objective_spread": 8.061703815878304e-06,
+   "changed_solid_share": 0.0,
+   "max_density_difference": 0.005796931095298441,
+   "iterations": [
+    207,
+    195,
+    216
+   ],
+   "status": [
+    "ok"
+   ]
+  },
+  {
+   "example": "inverter2d",
+   "objective": [
+    -1.202875329556631,
+    -1.202875304183153,
+    -1.2028749401550098
+   ],
+   "objective_spread": 3.237257741192219e-07,
+   "changed_solid_share": 0.0,
+   "max_density_difference": 0.000411001455811022,
+   "iterations": [
+    100,
+    100,
+    100
+   ],
+   "status": [
+    "not converged"
+   ]
+  },
+  {
+   "example": "mbb2d",
+   "objective": [
+    219.74960835333152,
+    219.7496083535264,
+    219.74960835293453
+   ],
+   "objective_spread": 2.69343869745404e-12,
+   "changed_solid_share": 0.0,
+   "max_density_difference": 6.300804322734166e-11,
+   "iterations": [
+    158,
+    158,
+    158
+   ],
+   "status": [
+    "ok"
+   ]
+  },
+  {
+   "example": "mbb_simpl2d",
+   "objective": [
+    225.72291733786335,
+    225.72246735269516,
+    225.70222623286813
+   ],
+   "objective_spread": 9.167435049521619e-05,
+   "changed_solid_share": 0.0,
+   "max_density_difference": 0.16908864437169274,
+   "iterations": [
+    150,
+    150,
+    150
+   ],
+   "status": [
+    "not converged"
+   ]
+  },
+  {
+   "example": "mesh_cantilever2d",
+   "objective": [
+    308.8414806472546,
+    308.84148090786783,
+    308.8414898755131
+   ],
+   "objective_spread": 2.988024295842086e-08,
+   "changed_solid_share": 0.0,
+   "max_density_difference": 0.0002091939838521073,
+   "iterations": [
+    101,
+    101,
+    101
+   ],
+   "status": [
+    "ok"
+   ]
+  },
+  {
+   "example": "michell_cantilever2d",
+   "objective": [
+    116.60758760542384,
+    116.60757900996396,
+    116.60758102822392
+   ],
+   "objective_spread": 7.371270342559691e-08,
+   "changed_solid_share": 0.0,
+   "max_density_difference": 0.0008396776360801717,
+   "iterations": [
+    182,
+    187,
+    185
+   ],
+   "status": [
+    "ok"
+   ]
+  },
+  {
+   "example": "radiator_fin2d",
+   "objective": [
+    339.1742235323257,
+    339.17422344275116,
+    339.1742234427543
+   ],
+   "objective_spread": 2.640959582738067e-10,
+   "changed_solid_share": 0.0,
+   "max_density_difference": 2.9255051492427242e-08,
+   "iterations": [
+    80,
+    80,
+    80
+   ],
+   "status": [
+    "not converged"
+   ]
+  },
+  {
+   "example": "shell_cylinder",
+   "objective": [
+    6823.591484127581,
+    6823.591484122735,
+    6823.591484108814
+   ],
+   "objective_spread": 2.750239916924566e-12,
+   "changed_solid_share": 0.0,
+   "max_density_difference": 6.515028516673738e-10,
+   "iterations": [
+    28,
+    28,
+    28
+   ],
+   "status": [
+    "ok"
+   ]
+  },
+  {
+   "example": "split_connectivity2d",
+   "objective": [
+    4.180970092691808,
+    4.1809700926823865,
+    4.18097009271132
+   ],
+   "objective_spread": 6.920236107593999e-12,
+   "changed_solid_share": 0.0,
+   "max_density_difference": 9.880245510629493e-10,
+   "iterations": [
+    120,
+    120,
+    120
+   ],
+   "status": [
+    "not converged"
+   ]
+  },
+  {
+   "example": "stress_lbracket2d",
+   "objective": [
+    0.37608374236544484,
+    0.37608656556849895,
+    0.3758073343543645
+   ],
+   "objective_spread": 0.0007430169360962499,
+   "changed_solid_share": 0.0,
+   "max_density_difference": 0.023319816541599758,
+   "iterations": [
+    120,
+    120,
+    120
+   ],
+   "status": [
+    "not converged, constraint violated"
+   ]
+  },
+  {
+   "example": "units_cantilever2d",
+   "objective": [
+    1226.3971419348077,
+    1226.3971440580272,
+    1226.3971381807748
+   ],
+   "objective_spread": 4.792291275957872e-09,
+   "changed_solid_share": 0.0,
+   "max_density_difference": 2.657727190769066e-06,
+   "iterations": [
+    60,
+    60,
+    60
+   ],
+   "status": [
+    "not converged"
+   ]
+  },
+  {
+   "example": "vibration_bracket2d",
+   "objective": [
+    0.1296573122140155,
+    0.12965731218880647,
+    0.1296573121927328
+   ],
+   "objective_spread": 1.9442813430962757e-10,
+   "changed_solid_share": 0.0,
+   "max_density_difference": 8.166826340749722e-07,
+   "iterations": [
+    116,
+    116,
+    116
+   ],
+   "status": [
+    "ok"
+   ]
+  }
+ ]
+}

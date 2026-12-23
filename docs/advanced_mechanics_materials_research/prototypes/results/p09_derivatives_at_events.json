@@ -1,0 +1,65 @@
+{
+ "contact closure / compliance": {
+  "p_star": 1000.0,
+  "left": -2.4999954849628993e-07,
+  "right": -4.999989029934662e-07,
+  "jump_rel": 1.4615384092167497e-07,
+  "kind": "kink"
+ },
+ "yield onset / end strain": {
+  "p_star": 1.0,
+  "left": -0.021391766927194654,
+  "right": -0.0019444401783069243,
+  "jump_rel": 1.2666666669416567e-07,
+  "kind": "kink"
+ },
+ "yield onset / dissipated energy": {
+  "p_star": 1.0,
+  "left": -7778845.315847492,
+  "right": -0.0,
+  "jump_rel": 1.538461539699859e-07,
+  "kind": "kink"
+ },
+ "damage onset / stress": {
+  "p_star": 3000000.0,
+  "left": 1.015229148835099,
+  "right": -0.0,
+  "jump_rel": 1.0101522800202171e-07,
+  "kind": "kink"
+ },
+ "damage onset / dissipation": {
+  "p_star": 3000000.0,
+  "left": -5.0761419370687344e-05,
+  "right": -0.0,
+  "jump_rel": 2.0550032720397566e-06,
+  "kind": "kink"
+ },
+ "eigenvalue crossing / min": {
+  "p_star": 1.0,
+  "left": 0.9999999999999454,
+  "right": -0.9999999999998899,
+  "jump_rel": 1.1102231356474702e-16,
+  "kind": "kink"
+ },
+ "eigenvalue crossing / KS": {
+  "p_star": 1.0,
+  "left": 1.64856138740177e-05,
+  "right": -1.64856138740177e-05,
+  "jump_rel": 1.1364813186855244e-16,
+  "kind": "C1"
+ },
+ "eigenvalue crossing / p-norm": {
+  "p_star": 1.0,
+  "left": 2.1380545112137384e-06,
+  "right": -2.1380545112137384e-06,
+  "jump_rel": 0.0,
+  "kind": "C1"
+ },
+ "limit point / displacement at fixed load": {
+  "p_star": 5.196152422706632,
+  "left": -0.024691325485829946,
+  "right": -3.653244930923806,
+  "jump_rel": 0.8014244939892151,
+  "kind": "jump"
+ }
+}

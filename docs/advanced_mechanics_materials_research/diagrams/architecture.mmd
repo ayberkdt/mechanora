@@ -1,0 +1,69 @@
+flowchart TB
+  classDef var fill:#dfeee3,stroke:#3b7a57,color:#1b1b1b
+  classDef yeni fill:#fff3d6,stroke:#b7791f,color:#1b1b1b
+  classDef dis fill:#e8eaf6,stroke:#4a5699,color:#1b1b1b
+  subgraph girdi["Girdi"]
+    YAML["YAML: model, tasarım, kısıt"]:::var
+    KART["Malzeme kartı 1 → 2<br/>22 künye alanı, 5 veri türü"]:::yeni
+    HAM["Ham deney dosyası<br/>TestRecord + SHA-256"]:::yeni
+  end
+  subgraph core["core — malzeme noktası (NumPy, FE bilmez)"]
+    TENS["Tensör ve spektral işlemler"]:::var
+    SOZ["Malzeme sözleşmesi<br/>evaluate, state, enerji"]:::var
+    VJP["Türev sözleşmesi: vjp"]:::yeni
+    LOG["LogStrain köprüsü"]:::yeni
+    YASA["28 model + yeni yasalar<br/>katman hasarı, viskoplastik Chaboche, tek kristal"]:::yeni
+  end
+  subgraph fem["fem — ayrıklaştırma"]
+    IZG["Düzenli ızgara: elastik, burkulma, modal, büyük yer değiştirme"]:::var
+    AG["Genel ağ: ElasticProblem, HistoryProblem"]:::var
+    OPR["PhysicsOperator protokolü"]:::yeni
+    KAB["Katmanlı kabuk"]:::yeni
+    ARA["Arayüz, temas → mortar"]:::yeni
+    RVE["RVEModel (FE²)"]:::yeni
+    FAZ["Faz alanı"]:::var
+  end
+  subgraph solvers["solvers"]
+    NEWT["Newton: öngörücü, çizgi arama, yol izleme"]:::var
+    DIR["Süper düğümlü Cholesky + koordinat tabanlı eleme sırası"]:::yeni
+    MG["Çok ızgara: ızgara → genel ağ"]:::yeni
+  end
+  subgraph opt["design + optimization + optimizers"]
+    STUDY["Study, yanıtlar, kısıtlar"]:::var
+    HADJ["Genel geçmiş adjointi"]:::yeni
+    OLAY["Olay etiketi: düzgün, kırık, sıçrama"]:::yeni
+    OPTM["OC, MMA, GCMMA, SiMPL, artırılmış Lagrange"]:::var
+  end
+  subgraph kanit["Kanıt"]
+    KAT["Katalog, ön kayıt, hata kütüğü"]:::var
+    KRS["Deneyle karşılaştırma: E ve u_val"]:::yeni
+    SAC["Saçılım: işlemci yolları, bozucular"]:::yeni
+  end
+  subgraph dis["Dış, isteğe bağlı"]
+    UNC["Uncertis: kalibrasyon, UQ, güvenilirlik"]:::dis
+    YKN["YKN: iddia zinciri"]:::dis
+    ORA["NEML, scikit-fem, CalculiX, DAMASK"]:::dis
+  end
+  YAML --> STUDY
+  HAM --> KART --> YASA
+  TENS --> LOG --> SOZ
+  YASA --> SOZ --> AG
+  YASA --> VJP --> HADJ
+  SOZ --> RVE --> AG
+  IZG --> OPR
+  AG --> OPR
+  KAB --> OPR
+  ARA --> AG
+  AG --> NEWT --> DIR
+  IZG --> MG
+  OPR --> STUDY
+  HADJ --> STUDY
+  OLAY --> STUDY
+  STUDY --> OPTM --> SAC
+  FAZ --> KRS
+  STUDY --> KRS
+  KART --> UNC
+  UNC --> KRS
+  ORA --> KAT
+  KAT --> YKN
+  KRS --> YKN

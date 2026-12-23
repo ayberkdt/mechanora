@@ -1,0 +1,56 @@
+{
+ "elastic_limit_rel": 2.4565659784784803e-12,
+ "solid_cell_rel": 1.2225538327549044e-15,
+ "hill_mandel_rel": 2.4734956184545497e-13,
+ "tangent_rel": 5.4441488877314624e-09,
+ "macro": {
+  "macro_points": 32,
+  "macro_iterations": [
+   1,
+   1,
+   3,
+   3,
+   4,
+   4
+  ],
+  "micro_solves": 704,
+  "micro_newton_iterations": 1179,
+  "library_loop_first_step": "rejected: step to t = 1.0: no convergence in 12 Newton iterations (residual 1.062e+09)",
+  "wall_s": 16.293826000999843,
+  "share_of_macro_points_with_plastic_matrix": 0.375
+ },
+ "cost": [
+  {
+   "n": 10,
+   "micro_dofs": 156,
+   "newton_iterations": 6.0,
+   "ms_per_macro_point": 19.040974666722832,
+   "ms_per_micro_iteration": 3.1734957777871386,
+   "ratio_to_material_point": 27256.091072710795
+  },
+  {
+   "n": 20,
+   "micro_dofs": 620,
+   "newton_iterations": 7.0,
+   "ms_per_macro_point": 65.75467866665956,
+   "ms_per_micro_iteration": 9.393525523808508,
+   "ratio_to_material_point": 99608.74449327355
+  },
+  {
+   "n": 40,
+   "micro_dofs": 2396,
+   "newton_iterations": 7.0,
+   "ms_per_macro_point": 457.041227666726,
+   "ms_per_micro_iteration": 65.29160395238944,
+   "ratio_to_material_point": 438962.3082102395
+  },
+  {
+   "n": 80,
+   "micro_dofs": 9380,
+   "newton_iterations": 8.0,
+   "ms_per_macro_point": 2243.3335713333236,
+   "ms_per_micro_iteration": 280.41669641666545,
+   "ratio_to_material_point": 3152771.4447347294
+  }
+ ]
+}

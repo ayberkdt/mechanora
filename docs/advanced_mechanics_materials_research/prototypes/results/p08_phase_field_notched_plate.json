@@ -1,0 +1,290 @@
+{
+ "plate": [
+  {
+   "delta_peak_over_griffith": 1.08,
+   "status": "staggered iterations not converged (crack running)",
+   "wall_s": 97.782374334,
+   "stagger_max": 109,
+   "steps": [
+    {
+     "delta": 0.6,
+     "reaction": 0.5375804577646394,
+     "crack_tip": 0.5,
+     "stagger": 13
+    },
+    {
+     "delta": 0.85,
+     "reaction": 0.6575095583689057,
+     "crack_tip": 0.5,
+     "stagger": 12
+    },
+    {
+     "delta": 0.94,
+     "reaction": 0.6513222447151427,
+     "crack_tip": 0.5,
+     "stagger": 52
+    },
+    {
+     "delta": 0.98,
+     "reaction": 0.6649328265184064,
+     "crack_tip": 0.5,
+     "stagger": 20
+    },
+    {
+     "delta": 1.0,
+     "reaction": 0.6711480556364353,
+     "crack_tip": 0.5,
+     "stagger": 19
+    },
+    {
+     "delta": 1.02,
+     "reaction": 0.6767805673021979,
+     "crack_tip": 0.5,
+     "stagger": 22
+    },
+    {
+     "delta": 1.04,
+     "reaction": 0.6815987005911344,
+     "crack_tip": 0.5,
+     "stagger": 26
+    },
+    {
+     "delta": 1.06,
+     "reaction": 0.6851571329350392,
+     "crack_tip": 0.5,
+     "stagger": 33
+    },
+    {
+     "delta": 1.08,
+     "reaction": 0.6864384491878701,
+     "crack_tip": 0.5,
+     "stagger": 47
+    },
+    {
+     "delta": 1.1,
+     "reaction": 0.6810181630715145,
+     "crack_tip": 0.5,
+     "stagger": 109
+    }
+   ],
+   "ell": 0.04,
+   "model": "AT2",
+   "cells": 3920,
+   "delta_griffith": 1.3483462445026182,
+   "with_discrete_Gc": 1.0182337649086286
+  },
+  {
+   "delta_peak_over_griffith": 1.02,
+   "status": "staggered iterations not converged (crack running)",
+   "wall_s": 70.84086680400014,
+   "stagger_max": 51,
+   "steps": [
+    {
+     "delta": 0.6,
+     "reaction": 0.5544140156470407,
+     "crack_tip": 0.5,
+     "stagger": 14
+    },
+    {
+     "delta": 0.85,
+     "reaction": 0.7154804165881777,
+     "crack_tip": 0.5,
+     "stagger": 11
+    },
+    {
+     "delta": 0.94,
+     "reaction": 0.7453867776526569,
+     "crack_tip": 0.5,
+     "stagger": 45
+    },
+    {
+     "delta": 0.98,
+     "reaction": 0.7689582167429491,
+     "crack_tip": 0.5,
+     "stagger": 26
+    },
+    {
+     "delta": 1.0,
+     "reaction": 0.7791294967710869,
+     "crack_tip": 0.5,
+     "stagger": 32
+    },
+    {
+     "delta": 1.02,
+     "reaction": 0.7862797135086155,
+     "crack_tip": 0.5,
+     "stagger": 51
+    }
+   ],
+   "ell": 0.04,
+   "model": "AT1",
+   "cells": 3920,
+   "delta_griffith": 1.3483462445026182,
+   "with_discrete_Gc": 0.9753065452168652
+  },
+  {
+   "delta_peak_over_griffith": 1.06,
+   "status": "staggered iterations not converged (crack running)",
+   "wall_s": 314.8365057410001,
+   "stagger_max": 227,
+   "steps": [
+    {
+     "delta": 0.6,
+     "reaction": 0.5819428449693409,
+     "crack_tip": 0.5,
+     "stagger": 22
+    },
+    {
+     "delta": 0.85,
+     "reaction": 0.6561464084986535,
+     "crack_tip": 0.5,
+     "stagger": 56
+    },
+    {
+     "delta": 0.94,
+     "reaction": 0.7091817592606915,
+     "crack_tip": 0.5,
+     "stagger": 17
+    },
+    {
+     "delta": 0.98,
+     "reaction": 0.7313148887220634,
+     "crack_tip": 0.5,
+     "stagger": 17
+    },
+    {
+     "delta": 1.0,
+     "reaction": 0.7418413036071199,
+     "crack_tip": 0.5,
+     "stagger": 18
+    },
+    {
+     "delta": 1.02,
+     "reaction": 0.7518332093962496,
+     "crack_tip": 0.5,
+     "stagger": 22
+    },
+    {
+     "delta": 1.04,
+     "reaction": 0.7610053304351003,
+     "crack_tip": 0.5,
+     "stagger": 28
+    },
+    {
+     "delta": 1.06,
+     "reaction": 0.7685628569576375,
+     "crack_tip": 0.5,
+     "stagger": 45
+    },
+    {
+     "delta": 1.08,
+     "reaction": 0.7668446278493459,
+     "crack_tip": 0.505,
+     "stagger": 227
+    }
+   ],
+   "ell": 0.02,
+   "model": "AT2",
+   "cells": 8448,
+   "delta_griffith": 1.3483256739273255,
+   "with_discrete_Gc": 0.9993775840769873
+  },
+  {
+   "delta_peak_over_griffith": 1.04,
+   "status": "staggered iterations not converged (crack running)",
+   "wall_s": 332.778991486,
+   "stagger_max": 209,
+   "steps": [
+    {
+     "delta": 0.6,
+     "reaction": 0.5583927788885756,
+     "crack_tip": 0.5,
+     "stagger": 17
+    },
+    {
+     "delta": 0.85,
+     "reaction": 0.698251438714794,
+     "crack_tip": 0.5,
+     "stagger": 40
+    },
+    {
+     "delta": 0.94,
+     "reaction": 0.7660259011772729,
+     "crack_tip": 0.5,
+     "stagger": 17
+    },
+    {
+     "delta": 0.98,
+     "reaction": 0.7948712610489923,
+     "crack_tip": 0.5,
+     "stagger": 21
+    },
+    {
+     "delta": 1.0,
+     "reaction": 0.8084412652347988,
+     "crack_tip": 0.5,
+     "stagger": 25
+    },
+    {
+     "delta": 1.02,
+     "reaction": 0.8207417212328976,
+     "crack_tip": 0.5,
+     "stagger": 40
+    },
+    {
+     "delta": 1.04,
+     "reaction": 0.8250711744801895,
+     "crack_tip": 0.5,
+     "stagger": 209
+    }
+   ],
+   "ell": 0.02,
+   "model": "AT1",
+   "cells": 8448,
+   "delta_griffith": 1.3483256739273255,
+   "with_discrete_Gc": 0.9944302029662155
+  }
+ ],
+ "length": [
+  {
+   "irwin_mm": 0.1,
+   "ell_AT1_mm": 0.037500000000000006,
+   "ell_AT2_mm": 0.010546875,
+   "cells_2d_100mm_AT1": 113777777.77777773,
+   "cells_3d_100mm_AT1": 1213629629629.629
+  },
+  {
+   "irwin_mm": 1.0,
+   "ell_AT1_mm": 0.375,
+   "ell_AT2_mm": 0.10546875,
+   "cells_2d_100mm_AT1": 1137777.777777778,
+   "cells_3d_100mm_AT1": 1213629629.6296299
+  },
+  {
+   "irwin_mm": 5.0,
+   "ell_AT1_mm": 1.875,
+   "ell_AT2_mm": 0.52734375,
+   "cells_2d_100mm_AT1": 45511.11111111112,
+   "cells_3d_100mm_AT1": 9709037.03703704
+  },
+  {
+   "irwin_mm": 20.0,
+   "ell_AT1_mm": 7.5,
+   "ell_AT2_mm": 2.109375,
+   "cells_2d_100mm_AT1": 2844.444444444445,
+   "cells_3d_100mm_AT1": 151703.70370370374
+  }
+ ],
+ "split": {
+  "points": 15680,
+  "energy_library_us": 1.1226732143007452,
+  "energy_closed_us": 0.23080593113105835,
+  "energy_rel_difference": 0.0,
+  "residual_library_us": 1.1948423469462164,
+  "residual_closed_us": 0.2421327168372509,
+  "residual_rel_difference": 2.458700385904159e-16,
+  "tangent_library_us": 12.785003890305504,
+  "tangent_closed_us": 0.5739320153171618,
+  "tangent_rel_difference": 3.1100718977305306e-16
+ }
+}

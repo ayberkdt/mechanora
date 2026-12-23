@@ -1,0 +1,151 @@
+{
+ "machine": {
+  "processor": "x86_64",
+  "python": "3.13.18",
+  "numpy": "2.5.5",
+  "threads": 1
+ },
+ "cases": {
+  "grid direct 1e4": {
+   "dof": 11253,
+   "cells": 3000,
+   "setup_s": 0.0833989660000043,
+   "solve_s": 0.5165585899999314,
+   "gradient_s": 0.02247373999989577,
+   "compliance": 64.019365248063,
+   "peak_MB": 715.14453125,
+   "import_MB": 558.07421875,
+   "process_s": 2.7748288170000706
+  },
+  "grid direct 1e5": {
+   "dof": 103155,
+   "cells": 30976,
+   "setup_s": 1.3559010750000198,
+   "solve_s": 30.086792376000176,
+   "gradient_s": 0.03741713299996263,
+   "compliance": 27.440280892306806,
+   "peak_MB": 2899.859375,
+   "import_MB": 560.94140625,
+   "process_s": 33.58199039700003
+  },
+  "grid multigrid 1e4": {
+   "dof": 8019,
+   "cells": 2048,
+   "setup_s": 0.0016018009996514593,
+   "solve_s": 1.7217921210003624,
+   "gradient_s": 0.0070223839998107,
+   "compliance": 184.03492912986135,
+   "peak_MB": 614.44140625,
+   "import_MB": 558.57421875,
+   "cg_iterations": 11,
+   "fallbacks": 0,
+   "process_s": 3.756169645999762
+  },
+  "grid multigrid 1e5": {
+   "dof": 56355,
+   "cells": 16384,
+   "setup_s": 0.002450788000260218,
+   "solve_s": 0.8689300319997528,
+   "gradient_s": 0.034659594999993715,
+   "compliance": 91.85180691583331,
+   "peak_MB": 640.3984375,
+   "import_MB": 560.12109375,
+   "cg_iterations": 11,
+   "fallbacks": 0,
+   "process_s": 2.9448106929999085
+  },
+  "materials": {
+   "points": 20000,
+   "SaintVenantKirchhoff": 0.2524561000200265,
+   "NeoHooke": 2.2276965500168444,
+   "MooneyRivlin": 10.66085254999507,
+   "Gent": 7.907521500010262,
+   "ArrudaBoyce": 7.881596400011404,
+   "Ogden": 60.802615250008785,
+   "FiberTension": 10.52426184999149,
+   "FiniteMaxwellHencky": 68.81261065000217,
+   "FiniteJ2Hencky": 37.085172399997646,
+   "FinitePerzynaHencky": 40.63702410001042,
+   "FiniteGTNHencky": 45.416379800008144,
+   "LinearElastic": 0.060698949982906925,
+   "J2Plasticity": 0.7169516999965708,
+   "PhysicalJ2": 0.6770118500071476,
+   "PhysicalJ2_Voce": 0.764350150006976,
+   "Perzyna": 0.8316600499938431,
+   "DruckerPrager_assoc": 0.893872000006013,
+   "DruckerPrager_nonassoc": 0.9256992500013439,
+   "Chaboche": 3.9359100499950728,
+   "Hill48": 41.61213064999174,
+   "IsotropicDamage": 2.268755200020678,
+   "GTN": 7.165878199998588,
+   "GTN_nucl_coal": 7.548278650006068,
+   "NortonCreep": 0.7715953500110118,
+   "NortonBaileyCreep": 0.9280274000047939,
+   "CreepPlasticJ2": 0.8306140500053516,
+   "GeneralizedMaxwell": 0.6724761499981469,
+   "AnisotropicMaxwell": 0.37878969999383116,
+   "process_s": 26.669856109999728
+  },
+  "newton J2 1e4": {
+   "dof": 8019,
+   "points": 16384,
+   "newton_iterations": 13,
+   "wall_s": 36.553521305999766,
+   "share": {
+    "material": 0.005229982807918856,
+    "linear_solution": 0.12714806229184356,
+    "rest": 0.8676219549002375
+   },
+   "peak_MB": 731.234375,
+   "process_s": 38.74679755099987
+  },
+  "newton J2 5e4": {
+   "dof": 38475,
+   "points": 87808,
+   "newton_iterations": 14,
+   "wall_s": 402.58570593500053,
+   "share": {
+    "material": 0.0025408064591410087,
+    "linear_solution": 0.6184262402058432,
+    "rest": 0.37903295333501574
+   },
+   "peak_MB": 1927.21875,
+   "process_s": 406.6523697689995
+  },
+  "mesh H8 1e4": {
+   "dof": 11253,
+   "mesh_s": 0.019654734999676293,
+   "assembly_s": 0.2105584649998491,
+   "solve_s": 2.0155218449999666,
+   "work": 113.88460814263273,
+   "peak_MB": 880.37890625,
+   "process_s": 4.511930518999179
+  },
+  "mesh H8 5e4": {
+   "failed": "",
+   "process_s": 501.0967238809999
+  },
+  "mesh T10 2e4": {
+   "dof": 18759,
+   "mesh_s": 0.03413507699951879,
+   "assembly_s": 0.38383200699990994,
+   "solve_s": 5.768688639000175,
+   "work": 114.69131555614383,
+   "peak_MB": 1075.88671875,
+   "process_s": 11.195946799000012
+  },
+  "grid multigrid 1e6": {
+   "dof": 1159683,
+   "cells": 368640,
+   "setup_s": 0.011832851000690425,
+   "solve_s": 30.116315389999727,
+   "gradient_s": 1.5038850700002513,
+   "compliance": 17.852462131896683,
+   "peak_MB": 1629.44140625,
+   "import_MB": 588.95703125,
+   "cg_iterations": 10,
+   "fallbacks": 0,
+   "process_s": 33.859843944000204
+  }
+ }
+}
