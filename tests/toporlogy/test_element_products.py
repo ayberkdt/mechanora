@@ -131,6 +131,7 @@ def _internal_by_hand(p: HistoryProblem, u: np.ndarray, step: TimeStep) -> tuple
     return f, Kg
 
 
+CONE = "Drucker-Prager, not associated, under pressure, H8"
 CASES = {
     "J2 H8": (lambda: PhysicalJ2(K, G, SY, hardening=2e9), "H8", 6e-3),
     "J2 T10": (lambda: PhysicalJ2(K, G, SY, hardening=2e9), "T10", 6e-3),
@@ -139,6 +140,8 @@ CASES = {
                                            6e-3),
     "finite J2 H8": (lambda: FiniteJ2Hencky(K, G, SY, hardening=2e9), "H8", 3e-2),
     "finite J2 T10": (lambda: FiniteJ2Hencky(K, G, SY, hardening=2e9), "T10", 3e-2),
+    # post hoc: the first Drucker-Prager state lies on the apex, where the tangent is symmetric
+    CONE: (lambda: DruckerPrager(K, G, 0.3, SY, hardening=2e9, a_flow=0.05), "H8", 6e-3),
 }
 
 
@@ -148,6 +151,8 @@ def _state(name: str) -> tuple[HistoryProblem, np.ndarray, TimeStep]:
     p = HistoryProblem(m, make())
     rng = np.random.default_rng(6)
     A = size * rng.standard_normal((m.dim, m.dim))
+    if name == CONE:
+        A -= np.eye(3) * (np.trace(A) + size) / 3.0                  # mean strain -size/3: compression, cone branch
     u = (m.points @ A.T + 0.02 * size * rng.standard_normal(m.points.shape)).reshape(-1)
     return p, u, TimeStep(0.0, 1.0)
 
@@ -161,6 +166,8 @@ def test_ep6_history_problem_against_its_formulas(name: str) -> None:
     print(f"EP6 {name}: force {ef:.1e}, tangent {ek:.1e}, skew part "
           f"{np.abs(K0 - K0.T).max() / np.abs(K0).max():.1e}")
     assert ef <= 1e-12 and ek <= 1e-12
+    if name == CONE:
+        assert np.abs(K0 - K0.T).max() > 1e-3 * np.abs(K0).max()
 
 
 @pytest.mark.parametrize("name", CASES)

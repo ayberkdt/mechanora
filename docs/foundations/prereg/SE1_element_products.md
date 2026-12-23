@@ -47,3 +47,25 @@ of 1e-12 or larger, or two runs of the same code with each other.
 
 Run: `OMP_NUM_THREADS=1 python -m pytest tests/toporlogy/test_element_products.py -q -s -p no:randomly -p no:cacheprovider`;
 log `docs/olcumler/se1_ilk_kosu.txt`.
+
+## Result (2026-12-24)
+
+**Run 1** (`docs/olcumler/se1_ilk_kosu.txt`, at `f1ffbd8`): 27 passed, no failure.
+
+| ID | Measured |
+|---|---|
+| EP1 | ≤ 8.9e-16 over the seven elements |
+| EP2 | skew part kept; a symmetrised C changes the matrix by 0.72 of its largest entry |
+| EP3, EP4 | below 1e-13; bit for bit equal for blocks of 1, 7 and all cells |
+| EP5 | 2.06 MiB of work space for 4 096 H8 cells; C B alone would take 36 MiB |
+| EP6 | force ≤ 3.6e-16, tangent ≤ 3.4e-16 |
+| EP7 | ≤ 1.2e-9 |
+| EP8 | phase field ≤ 2.3e-16, interface ≤ 5.9e-17 |
+| EP9 | 146 times on 2 000 H8 cells with one thread; 106 times in run 2 |
+
+**A weak case of EP6 and EP7.** The random state of the Drucker–Prager case lies on the apex of the cone at every point, where the
+tangent is symmetric, so the case did not test what its name says. It stays; a second state under pressure was added after
+the first run (post hoc, `se1_ikinci_kosu.txt`): skew part 5.9e-2, force 2.0e-16, tangent 4.7e-16, derivative 6.5e-11.
+
+**Existing tests** of the solvers that use the product (28 files, not slow): 227 passed, 26 expected failures unchanged.
+The prediction holds.
