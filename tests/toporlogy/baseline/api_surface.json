@@ -4800,6 +4800,7 @@
   "williams_stress": "williams_stress(x,K_I,K_II)"
  },
  "toporlogy.fem.mesh.kernels": {
+  "BLOCK_BYTES": "<int>",
   "DETJ_TOL": "<float>",
   "DegenerateElementError": {
    "attrs": [
@@ -4822,6 +4823,9 @@
    "class": "InvertedElementError"
   },
   "body_load": "body_load(g,b,ncomp,thickness)",
+  "btcb": "btcb(B,C,w,left)",
+  "bts": "bts(B,s,w)",
+  "cell_blocks": "cell_blocks(ne,bytes_per_cell)",
   "check_jacobian": "check_jacobian(detJ,scale,cells,what)",
   "conduction": "conduction(g,k,thickness)",
   "default_degree": "default_degree(ref,X)",

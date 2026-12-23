@@ -38,6 +38,7 @@ import numpy as np
 from toporlogy.core.constitutive import (ConstitutiveFailure, Kinematics, MaterialRequest, StateStore, TimeStep)
 from toporlogy.core import tensor as T
 from toporlogy.fem.mesh import kernels as kn
+from toporlogy.fem.mesh.assembly import Pattern, assemble_vector
 from toporlogy.fem.mesh.linear import Factorization
 from toporlogy.fem.mesh.mesh import Mesh
 from toporlogy.fem.mesh.quadrature import rule
@@ -90,7 +91,6 @@ class HistoryProblem:
         self.cell_dofs = mesh.cell_dofs(self.dim)
         self.ndof = mesh.n_nodes * self.dim
         self.ne, self.nq = self.dV.shape
-        from toporlogy.fem.mesh.assembly import Pattern
         self.pattern = Pattern(self.cell_dofs, (self.ndof, self.ndof))
         self.store = StateStore(model, self.ne * self.nq)
         self.u = np.zeros(self.ndof)
@@ -122,37 +122,40 @@ class HistoryProblem:
         return self.model.evaluate(Kinematics(H, self.measure, self.plane), None, self.store.committed,
                                    MaterialRequest(step=step, energy=energy))
 
-    def _nonlinear_B(self, u: np.ndarray) -> np.ndarray:
-        """δE = B δu (Voigt, engineering shear) at F = I + ∇u: (ne, nq, k, nloc)."""
-        F = np.eye(self.dim) + self._full_grad(u)                      # (ne, nq, dim, dim)
-        dN = self.geom.dNdx                                            # (ne, nq, nn, dim)
-        nn = dN.shape[2]
-        B = np.zeros((self.ne, self.nq, self.k, nn, self.dim))
-        for v, (j, k) in enumerate(T.voigt_pairs(self.dim)):
+    def _nonlinear_B(self, F: np.ndarray, dN: np.ndarray) -> np.ndarray:
+        """δE = B δu (Voigt, engineering shear) at the deformation gradients F (m, nq, dim, dim) of m cells with shape
+        gradients dN (m, nq, nn, dim): (m, nq, k, nloc)."""
+        m, nq, nn, dim = dN.shape
+        B = np.zeros((m, nq, self.k, nn, dim))
+        for v, (j, k) in enumerate(T.voigt_pairs(dim)):
             B[:, :, v] = dN[:, :, :, k, None] * F[:, :, None, :, j]
             if j != k:
                 B[:, :, v] += dN[:, :, :, j, None] * F[:, :, None, :, k]
-        return B.reshape(self.ne, self.nq, self.k, nn * self.dim)
+        return B.reshape(m, nq, self.k, nn * dim)
 
     def _internal(self, r: Any, u: np.ndarray | None = None) -> tuple[np.ndarray, np.ndarray]:
+        """Internal force (ndof,) and element tangents (ne, nloc, nloc) of the material response ``r`` at ``u``."""
         sig = r.stress.reshape(self.ne, self.nq, self.k)
         C = r.tangent.reshape(self.ne, self.nq, self.k, self.k)
-        B = self.B if self.measure == "small" else self._nonlinear_B(u if u is not None else self.u)
-        fe = np.einsum("eqkj,eqk,eq->ej", B, sig, self.dV)
-        Ke = np.einsum("eqki,eqkl,eqlj,eq->eij", B, C, B, self.dV)
-        if self.measure == "finite":
-            St = np.zeros((self.ne, self.nq, self.dim, self.dim))
-            for v, (j, k) in enumerate(T.voigt_pairs(self.dim)):
-                St[..., j, k] = St[..., k, j] = sig[..., v]
-            dN = self.geom.dNdx
-            Gm = np.einsum("eqai,eqij,eqbj,eq->eab", dN, St, dN, self.dV)   # (ne, nn, nn)
-            nn = dN.shape[2]
-            K4 = Ke.reshape(self.ne, nn, self.dim, nn, self.dim)
+        if self.measure == "small":
+            fe, Ke = kn.bts(self.B, sig, self.dV), kn.btcb(self.B, C, self.dV)
+            return assemble_vector(self.ndof, self.cell_dofs, fe), Ke
+        F = np.eye(self.dim) + self._full_grad(u if u is not None else self.u)            # (ne, nq, dim, dim)
+        dN = self.geom.dNdx                                                               # (ne, nq, nn, dim)
+        S = np.zeros((self.ne, self.nq, self.dim, self.dim))
+        for v, (j, k) in enumerate(T.voigt_pairs(self.dim)):
+            S[..., j, k] = S[..., k, j] = sig[..., v]
+        nn, nloc = dN.shape[2], self.B.shape[3]
+        fe, Ke = np.empty((self.ne, nloc)), np.empty((self.ne, nloc, nloc))
+        for s in kn.cell_blocks(self.ne, 8 * self.nq * self.k * nloc):                    # B(F) is not kept
+            B = self._nonlinear_B(F[s], dN[s])
+            fe[s], Ke[s] = kn.bts(B, sig[s], self.dV[s]), kn.btcb(B, C[s], self.dV[s])
+            G = np.ascontiguousarray(dN[s].transpose(0, 1, 3, 2))
+            Kg = kn.btcb(G, S[s], self.dV[s])                                              # ∇N S ∇Nᵀ (m, nn, nn)
+            K4 = Ke[s].reshape(-1, nn, self.dim, nn, self.dim)
             for i in range(self.dim):
-                K4[:, :, i, :, i] += Gm
-        f = np.zeros(self.ndof)
-        np.add.at(f, self.cell_dofs, fe)
-        return f, Ke
+                K4[:, :, i, :, i] += Kg
+        return assemble_vector(self.ndof, self.cell_dofs, fe), Ke
 
     def linearize(self, u: np.ndarray, step: TimeStep) -> tuple[np.ndarray, Any]:
         """Internal force f_int (ndof,) and tangent (sparse CSR) at displacement ``u`` from the committed state; nothing

@@ -170,7 +170,7 @@ class InterfaceElements:
         if self.dim == 2:
             t = t.copy()
             t[..., 2] = 0.0
-        fe = np.einsum("fqrj,fqr,fq->fj", self.B, t, self.dA)
+        fe = kn.bts(self.B, t, self.dA)
         f = assemble_vector(self.ndof, self.dofs, fe)
         K = None
         if tangent:
@@ -179,7 +179,7 @@ class InterfaceElements:
             if self.dim == 2:
                 C[..., 2, :] = 0.0
                 C[..., :, 2] = 0.0
-            Ke = np.einsum("fqri,fqrs,fqsj,fq->fij", self.B, C, self.B, self.dA)
+            Ke = kn.btcb(self.B, C, self.dA)
             K = self.pattern.assemble(Ke)
         return f, K, upd
 

@@ -109,6 +109,9 @@ class PhaseFieldProblem:
         self.G = self.geom.dNdx                                         # (ne, nq, nloc, dim)
         self.dV = self.geom.dV * (float(thickness) if self.dim == 2 else 1.0)
         self.ne, self.nq = self.dV.shape
+        self._NN = np.einsum("qn,qm->qnm", self.N, self.N).reshape(self.nq, -1)
+        self._Gt = np.ascontiguousarray(self.G.transpose(0, 1, 3, 2))  # (ne, nq, dim, nloc)
+        self._GG = kn.btcb(self._Gt, np.eye(self.dim), self.dV)        # Σ_q ∇N ∇Nᵀ dV, the same at every state
         self.udofs = mesh.cell_dofs(self.dim)
         self.ddofs = np.asarray(mesh.cells, np.int64)
         self.nu_dof, self.nd = mesh.n_nodes * self.dim, mesh.n_nodes
@@ -177,7 +180,7 @@ class PhaseFieldProblem:
     def _ru(self, f: dict[str, Any], f_ext: np.ndarray | None) -> np.ndarray:
         sig = f["g"][:, None, None] * f["sp"].sig_plus + f["sp"].sig_minus
         sv = self._voigt(sig).reshape(self.ne, self.nq, self.k_v)
-        fe = np.einsum("eqkj,eqk,eq->ej", self.B, sv, self.dV)
+        fe = kn.bts(self.B, sv, self.dV)
         r = assemble_vector(self.nu_dof, self.udofs, fe)
         return r if f_ext is None else r - f_ext
 
@@ -185,7 +188,7 @@ class PhaseFieldProblem:
         c = self.Gc / self.cd.c_w
         src = (f["g1"] * f["sp"].psi_plus + c / self.ell * f["w1"]).reshape(self.ne, self.nq)
         flux = (2.0 * c * self.ell * f["gd"]).reshape(self.ne, self.nq, self.dim)
-        fe = np.einsum("qn,eq,eq->en", self.N, src, self.dV) + np.einsum("eqnj,eqj,eq->en", self.G, flux, self.dV)
+        fe = (src * self.dV) @ self.N + kn.bts(self._Gt, flux, self.dV)
         return assemble_vector(self.nd, self.ddofs, fe)
 
     def tangent(self, u: np.ndarray, d: np.ndarray) -> tuple[sp.csr_matrix, sp.csr_matrix, sp.csr_matrix]:
@@ -197,19 +200,18 @@ class PhaseFieldProblem:
         sp_ = f["sp"]
         D = f["g"][:, None, None, None, None] * sp_.D_plus + sp_.D_minus
         Dv = self._voigt4(D).reshape(self.ne, self.nq, self.k_v, self.k_v)
-        Ke = np.einsum("eqki,eqkl,eqlj,eq->eij", self.B, Dv, self.B, self.dV)
-        return self.pat_uu.assemble(Ke)
+        return self.pat_uu.assemble(kn.btcb(self.B, Dv, self.dV))
 
     def _kud(self, f: dict[str, Any]) -> sp.csr_matrix:
         sv = self._voigt(f["g1"][:, None, None] * f["sp"].sig_plus).reshape(self.ne, self.nq, self.k_v)
-        Ke = np.einsum("eqki,eqk,qn,eq->ein", self.B, sv, self.N, self.dV)
-        return self.pat_ud.assemble(Ke)
+        SN = ((sv * self.dV[..., None])[..., None] * self.N[:, None, :]).reshape(self.ne, self.nq * self.k_v, -1)
+        Bt = self.B.reshape(self.ne, self.nq * self.k_v, -1).transpose(0, 2, 1)
+        return self.pat_ud.assemble(np.matmul(Bt, SN))
 
     def _kdd(self, f: dict[str, Any]) -> sp.csr_matrix:
         c = self.Gc / self.cd.c_w
         m = (f["g2"] * f["sp"].psi_plus + c / self.ell * f["w2"]).reshape(self.ne, self.nq)
-        Ke = (np.einsum("qn,qm,eq,eq->enm", self.N, self.N, m, self.dV)
-              + 2.0 * c * self.ell * np.einsum("eqnj,eqmj,eq->enm", self.G, self.G, self.dV))
+        Ke = ((m * self.dV) @ self._NN).reshape(self._GG.shape) + 2.0 * c * self.ell * self._GG
         return self.pat_dd.assemble(Ke)
 
     # ------------------------------------------------------------------ sub-solves
