@@ -25,6 +25,11 @@ A law can be differentiated in one of three ways (:func:`derivative_method`):
 
 Anything else raises :class:`DerivativeUnavailable`. Nothing falls back to a wrong or approximate derivative by itself.
 
+**States a law cannot have.** Most laws keep their plastic or creep strain free of volume. The derivative with respect
+to such a field is meant for changes that keep it so; what a volume would do is not defined by the law, and the answer
+of this module can differ from that of another correct derivative. In the damage law the largest strain and the damage
+follow from each other; a change of one alone is not a change of a state of the law either.
+
 **Switches.** At the yield surface the update has two one-sided derivatives. The branch that the update took is used.
 ``margin`` tells for every point how far the step was from the other branch, in units of the yield stress: negative for
 elastic points (distance to the surface), positive for flowing ones (the overstress that was returned).
@@ -606,18 +611,20 @@ class UpdateDerivative:
         self.model, self.state, self.names, self.n, self.margin = model, state, names, n, margin
         self._at, self._w = _VOIGT[dim]
         self._blocks = blocks
-        width = 8 * (6 + state.size) * (6 + state.size + len(names))
-        self._cache: dict[int, np.ndarray] | None = {} if n * width <= _KEEP else None
+        width = 8 * (6 + state.size + len(names))
+        self._rows = next((m for m in (6 + state.size, 6) if n * m * width <= _KEEP), 0)    # kept: all rows | stress
+        self._cache: dict[int, np.ndarray] = {}
 
-    def _parts(self) -> Any:
+    def _parts(self, rows: int = 0) -> Any:
+        """Blocks of the matrix, computed once if they can be kept; ``rows``: how many of its rows are needed."""
         for i in range(0, self.n, _BLOCK):
             s = slice(i, min(i + _BLOCK, self.n))
-            D = None if self._cache is None else self._cache.get(i)
-            if D is None:
+            D = self._cache.get(i)
+            if D is None or (rows or 6 + self.state.size) > D.shape[1]:
                 D = self._blocks(s)
-                if self._cache is not None:
-                    self._cache[i] = D
-            yield s, D
+                if self._rows:
+                    self._cache[i] = D[:, :self._rows] if self._rows == D.shape[1] else D[:, :self._rows].copy()
+            yield s, D[:, :rows] if rows else D
 
     def matrix(self) -> np.ndarray:
         """(n, 6 + nz, 6 + nz + n_parameters): Mandel stress and state by Mandel strain, state and parameters."""
@@ -634,8 +641,9 @@ class UpdateDerivative:
         if state_bar is not None:
             out[:, 6:] = self.state.pack(state_bar, n) if isinstance(state_bar, Mapping) else state_bar
         back, par = np.zeros((n, 6 + nz)), np.zeros(len(self.names))
-        for s, D in self._parts():
-            v = np.einsum("nij,ni->nj", D, out[s])
+        rows = 6 if state_bar is None else 6 + nz                              # a second product often has stresses only
+        for s, D in self._parts(rows):
+            v = np.einsum("nij,ni->nj", D, out[s, :rows])
             back[s] = v[:, :6 + nz]
             par += v[:, 6 + nz:].sum(axis=0)
         return back[:, self._at] / self._w, back[:, 6:], par
@@ -673,14 +681,19 @@ def _by_equations(q: LawEquations, p: _Point, s: slice) -> np.ndarray:
     def r(e: np.ndarray, z0: np.ndarray, z1: np.ndarray, th: np.ndarray) -> np.ndarray:
         return q.residual(e, z0, z1, th, on, p.step)
 
-    R1, S1 = _complex(r, args, 2, nz), _complex(q.stress, args, 2, nz)                 # by the new state
-    sizes = ((0, 6), (1, nz), (3, k))
-    R = np.concatenate([_complex(r, args, i, m) if m else np.zeros((n, nz, 0)) for i, m in sizes], axis=2)
+    S1, sizes = _complex(q.stress, args, 2, nz), ((0, 6), (1, nz), (3, k))
     S = np.concatenate([_complex(q.stress, args, i, m) if m else np.zeros((n, 6, 0)) for i, m in sizes], axis=2)
-    col = np.abs(R1).max(axis=1)
-    A = R1 / col[:, None, :]                                                             # stresses and strains mixed
-    row = np.abs(A).max(axis=2)
-    Z = -np.linalg.solve(A / row[:, :, None], R / row[:, :, None]) / col[:, :, None]
+    Z = np.zeros((n, nz, 6 + nz + k))
+    Z[:, np.arange(nz), 6 + np.arange(nz)] = 1.0                                     # nothing evolves: z1 follows z0
+    a = np.flatnonzero(on)
+    if len(a):
+        args, on = [args[0][a], args[1][a], args[2][a], q.theta], on[a]
+        R1 = _complex(r, args, 2, nz)                                                    # by the new state
+        R = np.concatenate([_complex(r, args, i, m) if m else np.zeros((len(a), nz, 0)) for i, m in sizes], axis=2)
+        col = np.abs(R1).max(axis=1)
+        A = R1 / col[:, None, :]                                                         # stresses and strains mixed
+        row = np.abs(A).max(axis=2)
+        Z[a] = -np.linalg.solve(A / row[:, :, None], R / row[:, :, None]) / col[:, :, None]
     return np.concatenate([S + S1 @ Z, Z], axis=1)
 
 

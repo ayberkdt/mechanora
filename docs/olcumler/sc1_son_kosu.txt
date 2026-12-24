@@ -1,0 +1,80 @@
+DC1 PhysicalJ2: equations 1.4e-16 of the strain, stress 1.6e-16; branches [21 39]
+.DC1 PhysicalJ2, Voce: equations 1.9e-16 of the strain, stress 1.6e-16; branches [25 35]
+.DC1 Perzyna: equations 3.7e-16 of the strain, stress 1.6e-16; branches [18 42]
+.DC1 Perzyna, slow: equations 1.3e-16 of the strain, stress 1.7e-16; branches [30 30]
+.DC1 DruckerPrager: equations 3.3e-16 of the strain, stress 2.2e-16; branches [14 33 13]
+.DC1 Chaboche: equations 6.7e-15 of the strain, stress 1.7e-16; branches [28 32]
+.DC1 Hill48: equations 3.2e-16 of the strain, stress 3.5e-16; branches [26 34]
+.DC1 NortonCreep: equations 2.0e-14 of the strain, stress 3.2e-16; branches [ 0 60]
+.DC1 NortonCreep, Arrhenius: equations 1.2e-14 of the strain, stress 1.9e-16; branches [ 0 60]
+.DC1 NortonBaileyCreep, strain: equations 1.8e-14 of the strain, stress 3.2e-16; branches [ 0 60]
+.DC1 NortonBaileyCreep, time: equations 2.6e-14 of the strain, stress 1.6e-16; branches [ 0 60]
+.DC1 CreepPlasticJ2: equations 9.6e-15 of the strain, stress 8.1e-17; branches [ 0 39 21]
+.DC1 GeneralizedMaxwell: equations 4.0e-17 of the strain, stress 5.2e-17; branches [ 0 60]
+.DC1 AnisotropicMaxwell: equations 4.7e-18 of the strain, stress 5.6e-18; branches [ 0 60]
+.DC1 IsotropicDamage: equations 1.2e-13 of the strain, stress 2.5e-17; branches [16  4 40]
+.DC1 J2Plasticity: equations 1.6e-16 of the strain, stress 1.8e-16; branches [24 36]
+.DC2 PhysicalJ2: 2.2e-15
+.DC2 PhysicalJ2, Voce: 1.8e-15
+.DC2 Perzyna: 4.6e-16
+.DC2 Perzyna, slow: 1.1e-15
+.DC2 DruckerPrager: 1.9e-15
+.DC2 Chaboche: 7.8e-16
+.DC2 Hill48: 1.4e-15
+.DC2 NortonCreep: 9.2e-16
+.DC2 NortonCreep, Arrhenius: 5.0e-16
+.DC2 NortonBaileyCreep, strain: 7.4e-16
+.DC2 NortonBaileyCreep, time: 4.0e-16
+.DC2 CreepPlasticJ2: 1.1e-15
+.DC2 GeneralizedMaxwell: 1.3e-16
+.DC2 AnisotropicMaxwell: 5.5e-18
+.DC2 IsotropicDamage: 2.4e-16
+.DC2 J2Plasticity: 8.2e-16
+.DC3 PhysicalJ2 (60 points): strain 3.2e-12, plastic_strain 1.2e-12, alpha 2.9e-11, K 6.3e-13, G 3.9e-12, yield_stress 7.3e-13, hardening 3.5e-11
+.DC3 PhysicalJ2, Voce (60 points): strain 1.2e-12, plastic_strain 2.1e-12, alpha 1.2e-11, K 7.1e-13, G 3.9e-12, yield_stress 1.0e-12, hardening 1.5e-10, saturation_stress 2.0e-12, saturation_rate 1.0e-11
+.DC3 Perzyna (54 points): strain 3.4e-12, plastic_strain 3.1e-12, alpha 4.6e-11, K 3.9e-13, G 6.2e-12, yield_stress 2.4e-12, hardening 2.7e-11, tau0 1.7e-11, sigma_ref 2.5e-12, m 3.1e-12
+.DC3 Perzyna, slow (60 points): strain 1.1e-12, plastic_strain 1.2e-12, alpha 2.8e-11, K 5.2e-13, G 3.9e-12, yield_stress 2.2e-12, hardening 4.0e-11, tau0 2.5e-10, sigma_ref 5.5e-11, m 1.4e-11
+.DC3 DruckerPrager (60 points): strain 2.1e-11, plastic_strain 1.9e-12, kappa 6.7e-12, K 1.1e-12, G 8.4e-13, a 8.1e-13, b0 5.0e-13, hardening 2.7e-12, a_flow 3.4e-12
+.DC3 Chaboche (60 points): strain 4.3e-12, plastic_strain 1.9e-12, alpha 4.1e-10, backstress 3.1e-12, K 1.1e-12, G 3.7e-12, yield_stress 1.1e-12, Q 2.1e-10, b 2.1e-10, C_1 1.0e-11, C_2 3.4e-11, gamma_1 1.3e-11, gamma_2 1.2e-10
+.DC3 Hill48 (60 points): strain 1.4e-12, plastic_strain 2.6e-12, alpha 1.8e-10, K 6.7e-10, G 4.2e-12, yield_stress 2.1e-12, hardening 6.3e-11
+.DC3 NortonCreep (60 points): strain 1.9e-11, creep_strain 3.2e-12, p_cr 3.3e-12, K 1.0e-12, G 8.7e-12, A 8.5e-12, sigma_ref 3.8e-12, n 9.1e-12
+.DC3 NortonCreep, Arrhenius (60 points): strain 5.1e-12, creep_strain 3.1e-12, p_cr 1.3e-12, K 5.4e-13, G 6.9e-12, A 6.6e-12, sigma_ref 3.3e-12, n 8.3e-12
+.DC3 NortonBaileyCreep, strain (60 points): strain 8.2e-12, creep_strain 4.2e-12, p_cr 1.1e-11, K 8.9e-13, G 6.3e-12, B 3.7e-12, sigma_ref 3.9e-12, n 5.9e-12
+.DC3 NortonBaileyCreep, time (60 points): strain 8.5e-12, creep_strain 1.2e-12, p_cr 6.6e-13, K 7.4e-13, G 3.4e-12, B 5.4e-12, sigma_ref 1.6e-12, n 5.7e-12
+.DC3 CreepPlasticJ2 (59 points): strain 1.1e-11, creep_strain 2.4e-12, p_cr 2.7e-12, plastic_strain 2.1e-12, alpha 2.3e-10, K 1.2e-12, G 4.8e-12, A 5.2e-12, sigma_ref 4.4e-12, n 2.4e-11, yield_stress 1.1e-12, hardening 9.8e-11
+.DC3 GeneralizedMaxwell (60 points): strain 6.9e-14, strain_prev 1.5e-13, s 4.6e-13, p 7.1e-13, shear_inf 5.9e-13, bulk_inf 1.2e-13, shear_1 6.7e-12, shear_2 2.5e-12, shear_tau_1 6.5e-12, shear_tau_2 5.1e-12, bulk_1 2.1e-12, bulk_tau_1 2.7e-12
+.DC3 AnisotropicMaxwell (60 points): strain 8.2e-14, strain_prev 1.7e-13, s 6.1e-13
+.DC3 IsotropicDamage (60 points): strain 3.5e-12, kappa 0.0e+00, damage 0.0e+00, K 2.2e-12, G 1.2e-12, tensile_strength 2.6e-13, fracture_energy 8.8e-12
+.DC3 J2Plasticity (59 points): strain 7.6e-13, plastic_strain 1.3e-12, alpha 5.7e-11, yield_stress 7.4e-13, hardening 2.5e-11
+..........................DC6: differences 5.7e-11 at 56 points away from the surface
+.DC7 _WrongFactor: 1.9e-03
+.DC7 _NoSaturation: 2.7e-02
+.DC7 _NoRecovery: 3.5e-02
+.DC7 _OldBackstress: 2.0e-03
+.DC7 _Associated: 1.8e-01
+.DC1 Chaboche: equations 6.7e-15 of the strain, stress 1.7e-16; branches [28 32]
+DC2 Chaboche: 7.8e-16
+DC3 Chaboche (60 points): strain 4.3e-12, plastic_strain 1.9e-12, alpha 4.1e-10, backstress 7.8e+02, K 1.1e-12, G 3.7e-12, yield_stress 1.1e-12, Q 2.1e-10, b 2.1e-10, C_1 1.0e-11, C_2 3.4e-11, gamma_1 1.3e-11, gamma_2 1.2e-10
+.....DC11 PhysicalJ2 (57 points): 2.2e-12
+.DC11 PhysicalJ2, Voce (57 points): 1.5e-12
+.DC11 Perzyna (42 points): 1.1e-12
+.DC11 Perzyna, slow (54 points): 2.3e-12
+.DC11 DruckerPrager (50 points): 3.3e-12
+.DC11 Chaboche (56 points): 3.4e-12
+.DC11 Hill48 (55 points): 5.6e-12
+.DC11 NortonCreep (60 points): 3.8e-12
+.DC11 NortonCreep, Arrhenius (60 points): 4.5e-12
+.DC11 NortonBaileyCreep, strain (60 points): 2.3e-12
+.DC11 NortonBaileyCreep, time (60 points): 2.0e-12
+.DC11 CreepPlasticJ2 (47 points): 1.1e-11
+.DC11 GeneralizedMaxwell (60 points): 1.2e-12
+.DC11 IsotropicDamage (52 points): 1.6e-12
+.DC11 J2Plasticity (54 points): 1.7e-12
+.
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+99 passed in 7.06s
