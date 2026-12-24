@@ -28,8 +28,8 @@ the first iterate (``docs/foundations/prereg/SE3_history_newton.md``):
   the load turns by more than about 18° or changes its size by more than a factor 5;
 * ``"tangent"``: K_ff Δu_f = −(R_f + K_fp Δu_p) with the tangent at the last state, one more factorisation. A body on
   its yield surface is soft there for further flow and stiff for a release, and the tangent is that of the flow. So the
-  law is evaluated once more, a little way along the predicted direction, and where the stiffness has changed the
-  direction is computed again with the new one (``docs/foundations/prereg/SE10_release.md``);
+  law is evaluated a little way along the predicted direction, and as long as the stiffness of a cell changes, at most
+  four times, the direction is computed again with the new one (``docs/foundations/prereg/SE10_release.md``);
 * ``"boundary"``: the last displacement with the new prescribed values written in, the only start until 24 Dec 2026
   (then without line search). The whole increment sits in the elements next to the boundary, whose strain is larger by
   the number of elements along the part; on fine meshes and with quadratic tetrahedra the iteration does not come back
@@ -95,7 +95,7 @@ __all__ = ["STARTS", "HistoryPath", "HistoryProblem", "StepResult", "StepRejecte
 
 STARTS = ("auto", "secant", "tangent", "boundary")
 _SECANT_COS, _SECANT_MAX = 0.95, 5.0
-_PROBE, _PROBE_CHANGE = 1e-4, 1e-3                                 # of the predicted step; of the trace of a cell
+_PROBES, _PROBE, _PROBE_CHANGE = 4, 1e-4, 1e-3            # at most; of the predicted step; of the trace of a cell
 _ROUNDING = 8.0 * float(np.finfo(float).eps)                       # of |K| |u|: no iteration gets below it
 
 
@@ -456,22 +456,26 @@ class HistoryProblem:
         except ConstitutiveFailure:
             return None
         prob.scale = max(prob.scale, float(np.abs(lin.aux[2]).max()))
-        trace = np.einsum("eii->e", lin.matrix)
+        residual = lin.residual
 
-        def direction(at: Linearization) -> np.ndarray:
+        def direction(at: Linearization) -> tuple[np.ndarray, np.ndarray]:
+            """The solution with the stiffness at ``at``, whose element matrices are given up; their traces."""
+            trace = np.einsum("eii->e", at.matrix)
             tangent = [prob.assemble(at)]
-            rhs = lin.residual + tangent[0][free][:, pd] @ dp
-            return -prob.solve_with(tangent.pop(), rhs)
-        du = direction(lin)
-        near = u0.copy()
-        near[free] += _PROBE * du
-        near[pd] += _PROBE * dp
-        try:
-            there = prob.at(near)
-        except ConstitutiveFailure:
-            return np.asarray(u0[free] + du)
-        if (np.abs(np.einsum("eii->e", there.matrix) - trace) > _PROBE_CHANGE * np.abs(trace)).any():
-            du = direction(there)
+            rhs = residual + tangent[0][free][:, pd] @ dp
+            return -prob.solve_with(tangent.pop(), rhs), trace
+        du, trace = direction(lin)
+        for _ in range(_PROBES):
+            near = u0.copy()
+            near[free] += _PROBE * du
+            near[pd] += _PROBE * dp
+            try:
+                lin = prob.at(near)
+            except ConstitutiveFailure:
+                break
+            if not (np.abs(np.einsum("eii->e", lin.matrix) - trace) > _PROBE_CHANGE * np.abs(trace)).any():
+                break
+            du, trace = direction(lin)
         return np.asarray(u0[free] + du)
 
     def step(self, step: TimeStep, f_ext: np.ndarray | None = None,

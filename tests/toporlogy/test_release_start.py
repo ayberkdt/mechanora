@@ -83,6 +83,8 @@ def test_ul2_reversals_of_a_beam(monkeypatch: pytest.MonkeyPatch) -> None:
         for m in (plane, solid):
             for grey in (False, True):
                 w = np.random.default_rng(4).choice([1e-6, 1e-3, 0.1, 1.0], m.n_cells, p=[0.1, 0.1, 0.1, 0.7]) if grey else None
+                if w is not None:                                     # the load does not hang on nearly empty cells
+                    w[(m.points[m.cells][:, :, 0] > 3.0 - 1e-9).any(1)] = 1.0
                 count, u = [], []
                 for start in (old_start, NEW):
                     monkeypatch.setattr(HistoryProblem, "_start", start)
@@ -90,8 +92,9 @@ def test_ul2_reversals_of_a_beam(monkeypatch: pytest.MonkeyPatch) -> None:
                     size = 2.5e7 if grey else 7e7
                     r = [p.step(TimeStep(float(n), 1.0), a * size * f, hold, max_iter=300)
                          for n, a in enumerate((0.5, 0.8, 1.0, 0.0, -0.8, 0.2))]
-                    assert [x.start for x in r[3:]] == ["tangent"] * 3 or name == "finite J2"
-                    count.append(sum(x.iterations for x in r[3:]))
+                    turns = [r[3], r[5]]                              # the step between them goes on in one direction
+                    assert [x.start for x in turns] == ["tangent"] * 2
+                    count.append(sum(x.iterations for x in turns))
                     u.append(p.u.copy())
                 print(f"UL2 {name}, {m.ref.name}, {'grey' if grey else 'uniform'}: {count[0]} and {count[1]} iterations")
                 assert np.abs(u[0] - u[1]).max() <= 1e-6 * np.abs(u[0]).max()

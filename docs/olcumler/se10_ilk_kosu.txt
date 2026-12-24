@@ -1,0 +1,69 @@
+UL1: 27 iterations before, 18 now; 28 and 20 factorisations; displacement 1.7e-10
+FFUL3 PhysicalJ2 auto: factorisations [4, 9, 8] and [4, 9, 8], evaluations [5, 14, 11] and [6, 14, 11]
+UL3 PhysicalJ2 tangent: factorisations [4, 10, 10] and [4, 10, 10], evaluations [5, 15, 11] and [6, 12, 12]
+UL3 LinearElastic tangent: factorisations [1, 1, 1] and [1, 1, 1], evaluations [2, 2, 2] and [3, 3, 3]
+UL3 GeneralizedMaxwell tangent: factorisations [1, 1, 1, 1] and [1, 1, 1, 1], evaluations [2, 2, 2, 2] and [3, 3, 3, 3]
+..
+=================================== FAILURES ===================================
+__________________ test_ul1_the_release_that_did_not_converge __________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f58a490cb00>
+
+    def test_ul1_the_release_that_did_not_converge(monkeypatch: pytest.MonkeyPatch) -> None:
+        ex = runpy.run_path(str(HERE.parents[1] / "examples" / "foundations" / "overload_bracket.py"))
+        b = ex["Bracket"](20)
+        factors = np.array(json.loads((HERE / "data" / "bracket_release_factors.json").read_text(encoding="utf-8")))
+        end: list[Any] = []
+        for start in (old_start, NEW):
+            monkeypatch.setattr(HistoryProblem, "_start", start)
+            p = HistoryProblem(b.mesh, b.law, on_outside="ignore", scale=factors)
+            for s in b.path():
+                r = p.step(s.step, s.f_ext, s.prescribed, max_iter=300)
+            end.append(r)
+        old, new = end
+        print(f"UL1: {old.iterations} iterations before, {new.iterations} now; {old.cost.factorizations} and {new.cost.factorizations} "
+              f"factorisations; displacement {np.abs(old.u - new.u).max() / np.abs(old.u).max():.1e}")
+>       assert new.iterations <= 10 and np.abs(old.u - new.u).max() <= 1e-7 * np.abs(old.u).max()
+E       AssertionError: assert (18 <= 10)
+E        +  where 18 = StepResult(u=array([-5.69874484e-04,  2.65839159e-05, -5.44767884e-04, ...,\n        0.00000000e+00,  0.00000000e+00,  ...30104968998784898, evaluations=37, factorizations=20, methods={'cholesky': 20}, reasons={}), negative=None, outside=()).iterations
+
+tests/toporlogy/test_release_start.py:74: AssertionError
+_________________________ test_ul2_reversals_of_a_beam _________________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f58a3c6a650>
+
+    def test_ul2_reversals_of_a_beam(monkeypatch: pytest.MonkeyPatch) -> None:
+        plane = perturb(rectangle(16, 5, 3.0, 1.0, element="T6"), 0.02, seed=1)
+        solid = perturb(box(8, 3, 3, 3.0, 1.0, 1.0, element="H8"), 0.02, seed=1)
+        total = np.zeros(2, int)
+        for name, law in LAWS.items():
+            for m in (plane, solid):
+                for grey in (False, True):
+                    w = np.random.default_rng(4).choice([1e-6, 1e-3, 0.1, 1.0], m.n_cells, p=[0.1, 0.1, 0.1, 0.7]) if grey else None
+                    count, u = [], []
+                    for start in (old_start, NEW):
+                        monkeypatch.setattr(HistoryProblem, "_start", start)
+                        p, f, hold = beam(m, law(), w)
+                        size = 2.5e7 if grey else 7e7
+                        r = [p.step(TimeStep(float(n), 1.0), a * size * f, hold, max_iter=300)
+                             for n, a in enumerate((0.5, 0.8, 1.0, 0.0, -0.8, 0.2))]
+>                       assert [x.start for x in r[3:]] == ["tangent"] * 3 or name == "finite J2"
+E                       AssertionError: assert (['tangent', '...t', 'tangent'] == ['tangent', '...t', 'tangent']
+E                         
+E                         At index 1 diff: 'secant' != 'tangent'
+E                         Use -v to get more diff or 'J2' == 'finite J2'
+E                         
+E                         - finite J2
+E                         + J2)
+
+tests/toporlogy/test_release_start.py:93: AssertionError
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+FAILED tests/toporlogy/test_release_start.py::test_ul1_the_release_that_did_not_converge
+FAILED tests/toporlogy/test_release_start.py::test_ul2_reversals_of_a_beam - ...
+2 failed, 2 passed in 2.08s
