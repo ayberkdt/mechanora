@@ -107,6 +107,7 @@ FILE_LAYERS: dict[str, tuple[str, ...]] = {
     "test_hyperelastic.py": ("U", "MP", "AN", "IS"),
     "test_cyclic_plasticity.py": ("U", "MP", "AS", "AN", "IS"),
     "test_damage.py": ("U", "MP", "AS", "AN"),
+    "test_cohesive_mode_history.py": ("MP", "AS", "AN", "IS"),
     "test_cohesive.py": ("U", "MP", "AS", "AN"),
     "test_fatigue.py": ("U", "AN", "IS"),
     "test_larc04.py": ("U", "MP", "AN", "IS"),

@@ -80,6 +80,15 @@ REFERENCES: tuple[Reference, ...] = (
               url="https://ntrs.nasa.gov/citations/20070035071",
               note="ply properties and open-hole strengths of IM7/8552; Tables 1, 2, 3, 5, 7, 8 and Section 2.2 of the "
               "manuscript read by an automatic reader"),
+    # --- delamination -----------------------------------------------------------------------
+    Reference("krueger_2004", "R. Krueger", 2004, "Virtual crack closure technique: history, approach, and "
+              "applications", "Applied Mechanics Reviews 57(2):109-143", note="also NASA/CR-2002-211628; record and "
+              "abstract seen, text not read; closure formulas of linear and quadratic elements"),
+    Reference("turon_2006", "A. Turon, P. P. Camanho, J. Costa, C. G. Davila", 2006, "A damage model for the "
+              "simulation of delamination in advanced composites under variable-mode loading",
+              "Mechanics of Materials 38(11)",
+              note="NTRS 20080014292; record and abstract seen, text not read; damage from the largest value of a "
+                   "threshold function of the present separation and mode mix"),
     Reference("wisnom_2010", "M. R. Wisnom, S. R. Hallett and others", 2010, "Scaling effects in notched composites",
               "Journal of Composite Materials, preprint",
               url="https://research-information.bris.ac.uk/ws/files/22917156/"

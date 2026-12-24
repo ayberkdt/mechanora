@@ -239,7 +239,8 @@ class CohesiveProblem:
 
     def step(self, prescribed: tuple[np.ndarray, np.ndarray], f_ext: np.ndarray | None = None, tol: float = 1e-10,
              max_iter: int = 50) -> CohesiveStep:
-        """Newton for one load step (module notes)."""
+        """Newton for one load step (module notes); a law with an unsymmetric tangent gets a general factorisation."""
+        structure = "symmetric_indefinite" if self.law.symmetric_tangent else "general"
         dofs, vals = np.asarray(prescribed[0], np.int64), np.asarray(prescribed[1], float)
         u = self.u.copy()
         u[dofs] = vals
@@ -267,7 +268,7 @@ class CohesiveProblem:
             assert Ki is not None
             K = (self.Kb + Ki).tocsr()
             try:
-                du = self.factorize(K[free][:, free], free, "symmetric_indefinite").solve(-r[free])
+                du = self.factorize(K[free][:, free], free, structure).solve(-r[free])
             except RuntimeError as e:                                   # exactly singular tangent (ASM Z3 run 1)
                 raise StepRejected(f"CohesiveProblem.step: singular tangent at iteration {it} ({e})") from e
             if not np.all(np.isfinite(du)):

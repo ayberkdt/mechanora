@@ -451,6 +451,8 @@ def _precrack_state(law: CohesiveLaw, n: int, pre: np.ndarray) -> dict[str, np.n
     st["lambdaf"][pre] = lf
     st["kappa"][pre] = lf
     st["mode_mix0"][pre] = 1.0
+    if "dissipated" in st:
+        st["dissipated"][pre] = law.GIIc
     return st
 
 
