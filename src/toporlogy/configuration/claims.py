@@ -462,8 +462,8 @@ CLAIMS: tuple[Claim, ...] = (
                   "indices of plies and wrinkling along the path against a second code, relative", "4.4e-8",
                   P + "SD11_imperfect_panel.md"),
          Evidence(T + "test_cylinder.py::test_cy2_koiters_cylinder", "analytic",
-                  "load at which a cylinder with an axisymmetric imperfection tips over against Galerkin's formula with "
-                  "one wave, largest difference in per cent", "+1.7 %", P + "SD12_cylinder.md",
+                  "load at which a cylinder with an axisymmetric imperfection tips over against Galerkin's formula "
+                  "with one wave, largest difference in per cent", "+1.7 %", P + "SD12_cylinder.md",
                   ("8-0.3-0.01", "8-0.3-0.1", "10-0.25-0.03", "6-0.3-0.15"))),
         "strips, an arch, a sandwich panel and a quarter of a cylinder; dead loads",
         "No comparison with a tested panel, and no measured imperfection. The panel example reaches its first limit at "
