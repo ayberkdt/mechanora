@@ -20,6 +20,7 @@ the module tests). Sizes are small: most run in under a minute on a laptop, `fai
 | `mesh_column2d.yaml` | the lightest column on a general mesh that keeps its buckling load and its lowest frequency (`physics: modal`, `objective: volume`; `docs/foundations/prereg/SC7_mesh_yaml.md`) |
 | `fiber_angle_cantilever3d.yaml` | the fibre-angle design in 3-D |
 | `shell_cylinder.yaml` | a cylindrical shell of flat facets: `domain: {type: shell}` |
+| `laminate_panel.yaml` | the lightest sandwich panel with carbon faces for frequency, buckling, ply strength, face and core failure and delamination: `domain: {type: laminate}`, thicknesses as variables, point mass, gravity and cooling as load cases; the assumed data are named in the file (`docs/foundations/prereg/SD8_laminate_yaml.md`) |
 | `heat_sink2d.yaml` | where to put a good conductor so that a heated plate stays coolest (volume-to-point conduction) |
 | `radiator_fin2d.yaml` | a radiating panel in SI units: the hottest point below a limit with the least mass |
 | `double_pipe2d.yaml` | the double pipe of the flow literature: two inlets, two outlets, least dissipation; the channels merge with the continuation of the resistance exponent |

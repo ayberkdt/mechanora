@@ -4,14 +4,14 @@ Kaynak: `tests/toporlogy/_vv_layers.py` (dosya → katman sınıflaması elle, d
 
 | Katman | core | geometry | boundary | design | fem | solvers | optimization | optimizers | configuration | execution | post | references |
 |:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| U unit / property | 77/1065 | 3/30 | 1/11 | 16/197 | 47/592 | 10/136 | 41/525 | 13/164 | 19/235 | 7/68 | 7/91 | — |
+| U unit / property | 78/1074 | 3/30 | 1/11 | 16/197 | 48/601 | 10/136 | 41/525 | 13/164 | 19/235 | 7/68 | 7/91 | — |
 | MP material point | 69/854 | — | — | 10/150 | 37/394 | 2/44 | 24/275 | 8/127 | 8/109 | 1/13 | 4/55 | — |
 | EL element patch / quadrature | 29/327 | — | — | 3/32 | 36/428 | 3/55 | 7/86 | 4/48 | 3/40 | 2/23 | 3/40 | — |
-| AS assembly / BC / reactions | 48/583 | 1/23 | 7/77 | 4/93 | 53/623 | 9/123 | 11/188 | 3/77 | 8/129 | 1/19 | 1/20 | — |
-| AN analytical / MMS | 107/1337 | — | 1/11 | 13/205 | 99/1138 | 12/177 | 55/661 | 15/209 | 23/299 | 4/44 | 4/59 | — |
-| IS independent solver / implementation | 76/900 | — | 1/14 | 9/159 | 67/853 | 12/200 | 30/372 | 10/150 | 19/262 | 4/50 | 3/47 | — |
+| AS assembly / BC / reactions | 49/592 | 1/23 | 7/77 | 4/93 | 54/632 | 9/123 | 11/188 | 3/77 | 8/129 | 1/19 | 1/20 | — |
+| AN analytical / MMS | 108/1346 | — | 1/11 | 13/205 | 100/1147 | 12/177 | 55/661 | 15/209 | 23/299 | 4/44 | 4/59 | — |
+| IS independent solver / implementation | 77/909 | — | 1/14 | 9/159 | 68/862 | 12/200 | 30/372 | 10/150 | 19/262 | 4/50 | 3/47 | — |
 | OG optimization / KKT / gradient | 55/633 | — | 4/40 | 27/305 | 73/760 | 8/104 | 82/803 | 35/391 | 41/458 | 13/138 | 4/69 | — |
-| E2E end-to-end geometry | 14/159 | 5/39 | — | 7/60 | 15/171 | — | 21/192 | 5/58 | 15/124 | 7/48 | 13/114 | — |
+| E2E end-to-end geometry | 15/168 | 5/39 | — | 7/60 | 16/180 | — | 21/192 | 5/58 | 15/124 | 7/48 | 13/114 | — |
 | IC integration / compatibility | 35/353 | 2/34 | 4/30 | 18/195 | 36/357 | 2/10 | 38/366 | 14/153 | 55/542 | 26/227 | 4/35 | 1/11 |
 | PF performance | 5/50 | — | 2/25 | 1/14 | 8/88 | 6/69 | 4/27 | 1/14 | 2/22 | 2/11 | — | — |
 
@@ -40,6 +40,7 @@ Katman sınıflaması (dosya → katmanlar):
 - `test_architecture.py`: IC
 - `test_auxetic_cell.py`: OG, E2E
 - `test_backlog.py`: IC
+- `test_base_motion.py`: U, AS, AN, IS, E2E
 - `test_baseline.py`: IC
 - `test_baseline_policy.py`: IC
 - `test_bc.py`: AS

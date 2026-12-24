@@ -59,6 +59,9 @@ is built by [`test_readme_workflow.py`](tests/toporlogy/test_readme_workflow.py)
 - **load histories:** plasticity, cyclic plasticity, creep, viscoelasticity and damage on general meshes, with exact
   gradients of any response of the whole path; stress, buckling and frequency on the same meshes
   ([below](#load-histories-on-general-meshes));
+- **composites:** laminated and sandwich shells with ply and interlaminar stresses, face and core failure, delamination,
+  buckling, large deflections, vibration and shock; design of ply thicknesses, angles, stacking sequences and fibre
+  paths; progressive damage of notched laminates ([below](#laminated-and-sandwich-shells));
 - **checks of the finished part:** damage tolerance, random-vibration margin, bolts after NASA-STD-5020B, and the
   distance from the best structure that theory allows;
 - **solvers:** direct solvers with a nested-dissection order (SuperLU, supernodal Cholesky and LU, also for tangents
@@ -90,7 +93,7 @@ expected failure (see [Verification](#verification-and-validation)).
 [Quickstart](#quickstart) · [Configuration](#configuration) · [Python API](#python-api) ·
 [Architecture](#architecture) · [Materials](#materials-and-tensors) · [Physics](#physics) ·
 [Heat, flow, service](#heat-flow-and-design-for-service) · [Stress](#stress) · [Buckling](#buckling) ·
-[Load histories](#load-histories-on-general-meshes) ·
+[Load histories](#load-histories-on-general-meshes) · [Composites](#laminated-and-sandwich-shells) ·
 [One body](#keeping-the-part-in-one-body) · [Solvers](#solvers) · [Verification](#verification-and-validation) ·
 [Limitations](#known-limitations) · [Development](#development) · [Licence](#licence)
 
@@ -197,9 +200,9 @@ run: {max_iter: 300, tol: 0.01}
 - connectivity;
 - the full post-processing chain.
 
-Twenty more are in [`examples/research/`](examples/research/README.md): stress, buckling, mechanisms, fibre angles,
-general meshes and shells, units, heat, flow, coupled load and heat, fail-safe design, vibration, a printable lattice
-and the comparison with the best truss.
+Twenty-two more are in [`examples/research/`](examples/research/README.md): stress, buckling, mechanisms, fibre angles,
+general meshes and shells, a sandwich panel of plies, units, heat, flow, coupled load and heat, fail-safe design,
+vibration, a printable lattice and the comparison with the best truss.
 
 141 components in 13 kinds can be used from YAML. `python -m toporlogy list` documents them, and
 [`docs/registry.md`](docs/registry.md) shows how to add one in a single line.
@@ -331,11 +334,11 @@ module, class and config component has one name: there are no alias modules and 
 
 | Stage | Module | Provides |
 |:---|:---|:---|
-| Tensors and materials | `core` (`tensor`, `linear_elastic`, `anisotropy`, `material`, `material_field`, `constitutive`, `laminate`, `mass_properties`, `vtu`; `material_data`, `material_selection`, `johnson_cook`, `crystal`, `lattice`, `heat_transfer`, `bolted_joint`, `random_vibration`) | tensor algebra, linear elastic family, directional analysis, failure strengths, phase material fields, the constitutive protocol (SVK, neo-Hooke, J2 plasticity), lamination theory, mass properties, VTU I/O; sourced material records and Ashby indices, high-rate strength, texture, lattice laws; relations for thermal boundary conditions, bolts and vibration that need no mesh |
+| Tensors and materials | `core` (`tensor`, `linear_elastic`, `anisotropy`, `material`, `material_field`, `constitutive`, `laminate`, `mass_properties`, `vtu`; `material_data`, `material_selection`, `johnson_cook`, `crystal`, `lattice`, `heat_transfer`, `bolted_joint`, `random_vibration`, `shock`; `laminate_section`, `lamination`, `sandwich`, `sublaminate`, `ply_damage`, `cohesive`) | tensor algebra, linear elastic family, directional analysis, failure strengths, phase material fields, the constitutive protocol (SVK, neo-Hooke, J2 plasticity), lamination theory, mass properties, VTU I/O; sourced material records and Ashby indices, high-rate strength, texture, lattice laws; relations for thermal boundary conditions, bolts, vibration and shock that need no mesh; sections, instabilities and damage of laminates and sandwiches |
 | Geometry | `geometry` | CSG primitives, STL voxelisation with partial volumes, bore detection |
 | Boundary conditions | `boundary` | 18 geometric selectors; 5 support types (fixed, roller, symmetry, pinned bore, springs); nodal and 9 distributed load types incl. bearing and remote loads; load cases and combinations; resultant and rigid-body checks |
 | Design chain | `design` (`chain`, `pde_filter`, `interp`, `phases`, `manufacturing`) | cone density filter, Helmholtz (PDE) filter, tanh projection, keep/void regions; SIMP, RAMP, Hashin–Shtrikman and multi-phase interpolation; AM overhang filter, symmetry, extrusion and pattern tying, casting/milling pull direction |
-| Physics | `fem`, `solvers` | Q4, Q4IM, H8 and H8IM elasticity with any material D (per element if needed) or element tensors (`tensor_elastic`); geometrically non-linear elasticity; heat conduction, steady and transient (`transient_heat`); thermoelasticity (`thermoelastic`, also as Study physics `physics: {type: thermoelastic, alpha, delta_T}` with compliance F_totᵀ U); Newmark dynamics (`dynamics_newmark`); modal analysis; linear buckling; periodic homogenisation (`homogenization`, large voxel cells `homogenization_fft`); steady heat with convection and radiation (`steady_heat`); laminar flow and conjugate heat (`flow`); `thermomechanical`; harmonic and random vibration (`harmonic`, `random_response`); Mindlin–Reissner plate bending (`plate`, Q4 with reduced shear); the general-mesh package `fem.mesh`; direct (SuperLU, supernodal Cholesky), multigrid, Newton and arc-length solvers (`solvers.newton`, `solvers.continuation`) |
+| Physics | `fem`, `solvers` | Q4, Q4IM, H8 and H8IM elasticity with any material D (per element if needed) or element tensors (`tensor_elastic`); geometrically non-linear elasticity; heat conduction, steady and transient (`transient_heat`); thermoelasticity (`thermoelastic`, also as Study physics `physics: {type: thermoelastic, alpha, delta_T}` with compliance F_totᵀ U); Newmark dynamics (`dynamics_newmark`); modal analysis; linear buckling; periodic homogenisation (`homogenization`, large voxel cells `homogenization_fft`); steady heat with convection and radiation (`steady_heat`); laminar flow and conjugate heat (`flow`); `thermomechanical`; harmonic and random vibration (`harmonic`, `random_response`); Mindlin–Reissner plate bending (`plate`, Q4 with reduced shear); layered shells (`laminated_shell`, `shell_nonlinear`) and structures on moving supports (`base_motion`); the general-mesh package `fem.mesh`; direct (SuperLU, supernodal Cholesky), multigrid, Newton and arc-length solvers (`solvers.newton`, `solvers.continuation`) |
 | Responses | `optimization` | compliance, end compliance, volume, phase volume, mass, cost; robust minimum solid/void size; maximum thickness; one-body constraints; eigenfrequencies; von Mises stress and failure indices; buckling load factor; displacement; temperature, dissipated flow power and pressure drop; compliance after a loss (`fail_safe`); vibration amplitude (`harmonic`); sums and ratios of responses; least-volume trusses (`truss_layout`) |
 | Method toolkit | `optimization` (`aggregates`, `local`, `benchmark`, `diagnostics`, `stress_recovery`, `stress_singularity`, `implicit`, `mode_tracking`, `uq`, `pareto`, `identification`, `rom`, `laminate_failure`) | six smooth aggregates with proven bounds; any local criterion as one aggregated constraint or as an augmented Lagrangian; evaluation of the thresholded design; optimizer-independent first-order optimality; stress output types; peak-stress convergence diagnosis; implicit differentiation of a residual; mode tracking by MAC; sampling and uncertainty propagation; Pareto scalarisations; parameter identification; POD reduced models; first-ply failure |
 | Preliminary design | `optimization` (`design_space`, `surrogate`, `acquisition`, `history_matching`, `exploration`), `execution.exploration_runs` | Gaussian-process (Kriging) surrogate with REML hyperparameters and closed-form leave-one-out; recursive two-fidelity co-Kriging; log expected improvement, probability of feasibility, 2-D expected hypervolume improvement; history-matching waves that rule out the space that cannot meet the requirements; diverse candidates verified by real runs; a run cache keyed by the resolved config and the source code |
@@ -408,7 +411,7 @@ tangent ([`takipci_yuk_onkayit.md`](docs/olcumler/takipci_yuk_onkayit.md)).
 
 **Laminates (`core.laminate`, `optimization.laminate_failure`).** Classical lamination theory: ply Q and Q̄, ABD,
 thermal resultants, ply stresses, angle and thickness derivatives; first-ply failure by Tsai–Wu and Hashin
-(strengths are user input).
+(strengths are user input). Structures of laminates: [below](#laminated-and-sandwich-shells).
 
 Records: [`tensor_elastisite.md`](docs/olcumler/tensor_elastisite.md),
 [`malzeme_modelleri.md`](docs/olcumler/malzeme_modelleri.md), [`malzeme_tasarimi.md`](docs/olcumler/malzeme_tasarimi.md),
@@ -481,7 +484,7 @@ constraints:
 | Orthotropic, rotated and plane-strain elasticity, also per element (`angle_field`, `axis_field`), in `Elasticity`, `Modal`, `LinearBuckling`, `FailureIndex` and the T10 re-analysis | isotropic case = closed forms to 1e-14; 2-D plane strain = 3-D slab with w = 0 to 1e-10; two-orientation strip in parallel / series = Voigt / Reuss to 1e-14; gradients ≤ 2e-7 | [`eleman_yonu.md`](docs/olcumler/eleman_yonu.md) |
 | Several solid phases + void sharing one unit D (`material.phases`, `multiphase_simp`); `phase_volume`, `mass`, `cost`; `phase_report` | one phase = SIMP bit for bit; two-material bar in series / parallel to 1e-14; gradients ≤ 1.6e-7; no published compliance to compare with (NOT VERIFIED) | [`cok_malzeme.md`](docs/olcumler/cok_malzeme.md) |
 | Density optimisation on a general mesh (`optimization.mesh_topology`; in `Study` through `MeshDomain`; YAML `domain.type: mesh` with Q4 / T3 / H8 / T4, load cases, combinations, per-case supports, VTU output; compliance, volume, stress, buckling and lowest frequency as objective or limit, MMA or GCMMA: [`SC7`](docs/foundations/prereg/SC7_mesh_yaml.md)) | equals the grid path on `Mesh.from_domain` (filter ≤ 1e-14, compliance 2.7e-14); gradient on distorted Q4 / T3 meshes ≤ 2e-8 | [`ag_topoloji_onkayit.md`](docs/olcumler/ag_topoloji_onkayit.md) |
-| Flat-facet shell (`fem.shell`: rectangular facets in 3-D, 6 DOFs per node, membrane + Mindlin bending + drilling penalty; YAML `domain.type: shell` on a cylinder or rectangle, same keys as the mesh path) | six rigid modes on a curved segment; pressurised tube equals its exact faceted solution (≤ 6e-10); pinched ring and Navier plate converge at second order; gradient 1.8e-11; bending patch 1.12e-12 (strict xfail); drilling scale changes curved compliance by 5 % (choice, not validated) | [`kabuk_onkayit.md`](docs/olcumler/kabuk_onkayit.md) |
+| Flat-facet shell (`fem.shell`: rectangular facets in 3-D, 6 DOFs per node, membrane + Mindlin bending + drilling penalty; YAML `domain.type: shell` on a cylinder or rectangle, same keys as the mesh path) | six rigid modes on a curved segment; pressurised tube equals its exact faceted solution (≤ 6e-10); pinched ring and Navier plate converge at second order; gradient 1.8e-11; bending patch 1.12e-12 (strict xfail); the artificial drilling stiffness changes the compliance of curved shells by 0.6 to 21 % between 1e-4 and 1e-2: use `LaminatedShell` for them (0.009 % at most) | [`kabuk_onkayit.md`](docs/olcumler/kabuk_onkayit.md) |
 | Mindlin–Reissner plate (`fem.plate`: Q4, bending 2 × 2, shear 1 point) | Navier series of the hard simply supported plate: centre deflection 2.2e-4 (a/t = 10) and 3.1e-4 (a/t = 100) at 32 × 32, second order; thin limit 3.1e-4; full shear integration locks; design gradient 8.8e-7 | [`plaka_onkayit.md`](docs/olcumler/plaka_onkayit.md) |
 | Thermoelastic compliance (`physics: thermoelastic`: uniform temperature rise, design-dependent thermal load) | ΔT = 0 equals elasticity to 6e-14; value equals the direct solve exactly; design gradient 4.5e-8 (2-D) / 1.2e-9 (3-D) | [`termoelastik_study_onkayit.md`](docs/olcumler/termoelastik_study_onkayit.md) |
 | Geometrically non-linear statics (`physics: nonlinear_elasticity`: Total Lagrangian, Q4 / H8, St. Venant–Kirchhoff with any D or compressible neo-Hooke; energy interpolation for void) and `end_compliance` | uniaxial tension closed form 2e-14; cantilever elastica −0.13 %; tangent 1.9e-10; design gradient 1.2e-9; quadratic error contraction | [`geometrik_dogrusal_olmama.md`](docs/olcumler/geometrik_dogrusal_olmama.md) |
@@ -652,6 +655,60 @@ material; below yielding it is 0.9 % softer ([record](docs/foundations/prereg/SC
 only. No contact in a history. No derivative through a jump. YAML offers viscoelastic and creep histories on the grid;
 histories on a mesh are Python.
 
+## Laminated and sandwich shells
+
+`fem.laminated_shell` is a layered four-node shell (MITC4, one director per node) for flat and curved surfaces: static
+and thermal loads, frequencies with point masses, linear buckling, large deflections, supports that move. Stresses come
+back ply by ply, between the plies and in the core. Every requirement below is a limit of the design, with an exact
+derivative by the thicknesses and angles of the plies.
+
+```yaml
+domain: {type: laminate, surface: rectangle, size: [800, 500], n: [12, 8]}
+variables: {t45: [0.05, 0.8, 0.3], core: [6, 40, 26]}                       # lower, upper, start
+layup: {symmetric: true, layers: [[ply, 45, t45], [ply, -45, t45]], middle: [honeycomb, 0, core]}
+load_cases:
+  - {name: launch, loads: [{set: top, force: [0, -120000, 0], distribute: traction}], gravity: [0, 0, -196133]}
+objective: mass
+constraints:
+  - {type: frequency, f_min: 60}
+  - {type: buckling, load_factor: 1.5}
+  - {type: strength, criterion: hashin, factor: 1.5}
+  - {type: sandwich, factor: 1.5, knockdown: {wrinkling: 0.5, dimpling: 0.5}}
+  - {type: delamination, G: 0.2774, factor: 1.5}
+```
+
+The complete file, with materials, supports and a box of 12 kg, is
+[`laminate_panel.yaml`](examples/research/laminate_panel.yaml).
+
+<img src="docs/assets/composite_panel.png" width="680" alt="Bars of the capacity over the requirement for each way in which a satellite panel of 1.04 kg can fail. The lowest frequency, at 1.03, decides; the first ply with large deflections, at 1.29, random vibration, at 1.32, and the growth of delaminations under three plies, at 1.36, come next.">
+
+[`composite_panel.py`](examples/foundations/composite_panel.py) takes the same panel to whole plies: 1.038 kg, 7.7 % more
+than the continuous thicknesses, with a bound that excludes every lighter combination of plies and core sheets. Then it
+looks at each way to fail on its own: ply, core, wrinkling and dimpling of the faces, buckling, an imperfect panel with
+large deflections, a hole, delaminations, random vibration and shock. The strengths of the ply are measured ones; the data
+of the honeycomb and the loads are assumed, and the file says which. It is a demonstration and not a design for use
+([record](docs/foundations/prereg/SD7b_composite_panel.md)).
+
+| Capability | Verified by | Record |
+|:---|:---|:---|
+| Layered shell: membrane, bending, transverse shear, heat, interlaminar stresses | plates 0.08 % at 32 × 32, second order; Scordelis–Lo roof −0.19 %, pinched hemisphere −0.10 %, twisted beam −0.14 to −0.19 %; NAFEMS strip 1.055 mm (1.06) and 682 MPa (683.9), sandwich plate 0.1222 in (0.123); pyfe3d: frequencies 0.02 %, buckling 0.03 % | [`SD1`](docs/foundations/prereg/SD1_laminated_shell.md) |
+| Design by thickness and angle, zone by zone; limits on displacement, frequency, buckling, every ply and every interface | best [±θ]₄ for the frequency 44.9993°; strength design within 1e-8 of SLSQP | [`SD2`](docs/foundations/prereg/SD2_laminate_study.md) |
+| Stacking sequences with the rules of manufacture, by an integer program with a bound; steered fibres with a smallest radius | 64 plies: the best of all 43 046 721 sequences; 24 plies found and 22 excluded; of the 64 % that steering promises on one panel, 16 % are left at a radius of 635 mm | [`SD6`](docs/foundations/prereg/SD6_laminate_optimization.md) |
+| Sandwich: core shear, wrinkling, dimpling, crimping | wrinkling 0.1 to 2.5 % above a bifurcation in three dimensions; plate within 0.5 % of Allen's formula | [`SD5`](docs/foundations/prereg/SD5_sandwich.md) |
+| Progressive damage of the plies around a hole (`core.ply_damage`, `fem.mesh.laminate_damage`) | nine published tests, nothing fitted to a hole: −1.1 to +7.9 % on the second laminate, blind; −0.3 to +14.5 % on the first, where the limit of 10 % was missed at 2 and 8 mm | [`SD3`](docs/foundations/prereg/SD3_ply_damage.md) |
+| Delamination when the mode ratio changes on the way (`CohesiveLaw(history="current")`), crack closure | mixed-mode bending: load of propagation −1.1 to +3.9 % from fracture mechanics at four mode ratios, three of them blind; the older rule, still the default, was 54 % off | [`SD4`](docs/foundations/prereg/SD4_cohesive_mode_history.md) |
+| Delaminations under compression (`core.sublaminate`): the size that opens, a bound of the energy that one of any size and shape releases, a growth limit from it | circle and ellipse 7e-12 from exact solutions; ellipses with large deflections release 0.50 to 0.66 of the bound at 20 times their buckling load; the growth limit is exact for straight blisters and an estimate for others | [`SD7b`](docs/foundations/prereg/SD7b_composite_panel.md) |
+| Large deflections, limit points, imperfections (`fem.shell_nonlinear`) | strip 0.02 %, limit loads of an arch 0.34 %, buckling load from Southwell's line −0.30 % | [`SD7a`](docs/foundations/prereg/SD7a_nonlinear_shell.md) |
+| Moving supports: harmonic, random, shock (`fem.base_motion`, `core.shock`) | half sine and rectangle 0.08 % from closed forms; eight modes and the rest against all modes: random 0.3 %, shocks 0.02 % | [`SD9`](docs/foundations/prereg/SD9_base_motion.md) |
+| The same from a file | value and derivative have the bits of the Python study; 34 faulty files refused at the right key | [`SD8`](docs/foundations/prereg/SD8_laminate_yaml.md) |
+
+**Limits.** The plies of the shell stay elastic: damage is computed on a solid mesh of the notched laminate. A buckling
+factor is not a collapse load. The instabilities of the faces were compared with theory and not with tests, whose scatter
+is about a factor of two, so the knock-down factors are the user's. The delamination limit is for one loading, not for
+repeated ones. No debonding of a face from its core, no inserts or joints, and no strength of a hole in compression. On
+strongly distorted meshes the interlaminar stresses are 4 to 7 % off. Stacking sequences, steering, large deflections,
+damage and moving supports are Python. The optima are local; only the search over sequences has a bound.
+
 ## Keeping the part in one body
 
 A compliance optimum often splits into separate load paths. They are joined by nothing, or by a grey film that
@@ -717,10 +774,12 @@ Three categories are kept apart, as in 08 of the research plan:
 
 - **code verification:** the equations and their implementation;
 - **solution verification:** discretisation and convergence;
-- **validation:** against physical experiment. There are two comparisons with published tests, and neither makes the
+- **validation:** against physical experiment. There are three comparisons with published tests, and none makes the
   library validated. The strength of open-hole laminates of IM7/8552 was predicted without a fitted number: three of
   four holes of the second laminate lie inside the band of the tests, the smallest is 9.5 % too high
-  ([`SB5`](docs/foundations/prereg/SB5_measured_data.md)). Hill's yield criterion for printed IN625, calibrated at 0, 45
+  ([`SB5`](docs/foundations/prereg/SB5_measured_data.md)). With the damage of the single plies the four strengths come out
+  between −1.1 and +7.9 %, but two of five holes of the first laminate miss the limit of 10 %
+  ([`SD3`](docs/foundations/prereg/SD3_ply_damage.md)). Hill's yield criterion for printed IN625, calibrated at 0, 45
   and 90 degrees, failed a blind test at 30 and 60 degrees: its mean error is larger than that of the isotropic
   criterion and of a straight line between the tests ([`SB5b`](docs/foundations/prereg/SB5b_in625_orientation.md)).
 
@@ -751,6 +810,8 @@ Three categories are kept apart, as in 08 of the research plan:
 | Material point and path-dependent laws | J2 plasticity closed forms (uniaxial, cyclic, shear), consistent tangent by central differences, AD oracle of the hyperelastic laws | ≤ 1e-14 σ_y; tangent 1.4e-10; oracle ≤ 1.3e-14 | `test_constitutive.py`, `test_nonlinear_solvers.py` |
 | Another team's constitutive code | NEML 1.5.4 (Argonne): J2, Voce, Chaboche, Perzyna, creep; 47 histories with load reversals and holds | stress ≤ 4.3e-13, tangent ≤ 1.1e-12, plastic strain ≤ 1.7e-13; one history at a kink of the tangent is a strict xfail | `test_neml_crosscheck.py` (Python 3.11) |
 | Published tests: open holes | IM7/8552 with holes of 3.2 to 25.4 mm (Wisnom et al. 2010, one lay-up); no fitted number | −1.2 to +0.6 % for three holes, +9.5 % for the smallest (strict xfail) | `test_open_hole.py` |
+| Published tests: open holes, ply by ply | the same four and five of Camanho et al. 2007 (2 to 10 mm) | −1.1 to +7.9 % (blind); +14.5, +1.1, −0.3, +10.2, +5.2 % (strict xfail: the limit was 10 %) | `test_ply_damage.py` |
+| Another team's shell | pyfe3d 0.12.3, quadrilateral with the same transverse shear stiffness | frequencies 0.02 %, buckling 0.03 % | `test_shell_crosscheck.py` |
 | Published tests: printed IN625 | yield stress at 30° and 60° from 0°, 45°, 90° with Hill 1948, blind (Moser et al. 2024) | failed: mean error 23.4 MPa, the isotropic criterion has 10.2 MPa | `test_in625_orientation.py` |
 | Laminates, sampling, reduced models | single ply and symmetric / balanced laminates in closed form; ABD by a second integration path; seeded MC / LHS / Sobol convergence; POD with an error bound | see the record (four pre-registered checks failed and are strict xfail) | `test_laminate.py`, `test_uq.py`, `test_rom.py`, [`laminat_uq.md`](docs/olcumler/laminat_uq.md) |
 | Surrogates and exploration | Branin, Borehole (8-D) and Forrester test functions; closed-form leave-one-out against n refits; log-EI against its asymptotic series; hypervolume against grid counting; run cache and the `explore` command on `mbb2d.yaml` | held-out Q² 0.9997 / 0.9992; co-Kriging RMSE 26× below the expensive-only GP; EGO median gap 0.0048 against 1.017 for LHS; five pre-registered checks failed and are strict xfail. Robustness: 100 % branch coverage of the six modules, 24/24 hand-made mutants killed (also with the strict xfails deselected), log-EI and the misclassification tail against mpmath at 50 digits, property tests, fault injection; five more pre-registered checks failed on floating-point rounding or a flat REML optimum and are strict xfail. Every cited source checked against its Crossref or arXiv record | `test_surrogate.py`, `test_acquisition.py`, `test_exploration.py`, `test_exploration_runs.py`, `test_design_space.py`, `test_history_matching.py`, `test_kesif_kaynakca.py`, [`kesif.md`](docs/olcumler/kesif.md), [`kesif_saglamlik.md`](docs/olcumler/kesif_saglamlik.md) |
@@ -762,8 +823,9 @@ Three categories are kept apart, as in 08 of the research plan:
   On a general mesh (`domain.type: mesh`) a config can ask for compliance, volume, stress, buckling and the lowest
   frequency, on a flat-facet shell (`shell`) only for compliance with a volume constraint. Both have a density filter and
   no projection, so designs stay grey; robust, connectivity, schedule, other responses and other post steps are refused,
-  and the shell filter measures a straight 3-D distance, not a distance on the surface. Quadratic cells and load
-  histories on a mesh are Python only. There is no NAFEMS benchmark. Incompatible
+  and the shell filter measures a straight 3-D distance, not a distance on the surface. Laminated shells (`laminate`) are
+  designed by thickness and angle, not by density. Quadratic cells and load
+  histories on a mesh are Python only. The only NAFEMS benchmarks are the two laminated plates of R0031. Incompatible
   modes do not remove volumetric locking in 3-D on the tested mesh (H8IM error 0.72 at ν = 0.4999); use the
   Taylor–Hood elements there.
 - **Independent references.** The second implementation in the tests has the same author, so it is not another
@@ -809,8 +871,8 @@ Three categories are kept apart, as in 08 of the research plan:
     files.
   - With several phases, one angle field turns every rotating phase together (no angle per phase), and
     `density: false` is refused (rule `angle_phases_no_density`).
-  - No damage after first ply failure. The plate and shell elements are isotropic: no layered (laminate) plate or
-    shell.
+  - Laminated shells stay elastic; damage after the first ply failure is computed for notched laminates only
+    ([limits](#laminated-and-sandwich-shells)).
   - The Tsai–Wu interaction f12 = −0.5 is a common choice, not a measured value.
   - The multigrid solver takes one D only.
   - The material data catalog holds elastic constants of 6061-T6 and Ti-6Al-4V only; strengths exist for these two,
@@ -839,7 +901,7 @@ Three categories are kept apart, as in 08 of the research plan:
   - Flow is laminar, steady and without buoyancy; the largest optimised cases are two-dimensional.
   - `core.heat_transfer`, Dirlik's density and the bolt stiffness were written from memory and checked mathematically,
     not against the original papers.
-  - Bolts: no thread stripping, prying or fatigue. Vibration: one axis at a time, no shock spectra.
+  - Bolts: no thread stripping, prying or fatigue. Vibration and shock: one axis at a time, all supports move alike.
   - Fail-safe design removes square patches one at a time; it does not follow a crack or a load redistribution with
     plasticity.
   - The Michell reference is not a strict bound for a plane sheet at a finite volume fraction.
@@ -860,7 +922,7 @@ Three categories are kept apart, as in 08 of the research plan:
     are found one coordinate at a time (non-linear Gauss–Seidel): no convergence proof, and exhausted cycles are
     counted in `n_unconverged`. Tested on two region volumes of one MBB mesh.
 - **Not provided:** design with contact or damage, post-buckling design (the imperfect path is an analysis),
-  de-homogenisation of rank-n laminates (graded lattices are exported), laminated plate and shell elements, IGES or a
+  de-homogenisation of rank-n laminates (graded lattices are exported), IGES or a
   STEP of smooth (NURBS) surfaces. The STEP output is a faceted B-rep (coplanar triangles merge into one flat face; a
   curved region stays one face per triangle, about 330 bytes per triangle) and refuses a part with an inner cavity; it
   was read back with OpenCASCADE only.

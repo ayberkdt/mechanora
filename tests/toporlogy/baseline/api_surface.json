@@ -3671,6 +3671,13 @@
   "wrinkling_index": "wrinkling_index(faces,N,core,tc,angle,knockdown,directions,waves,rounds)",
   "wrinkling_value": "wrinkling_value(k,theta,faces,n,terms,tc)"
  },
+ "toporlogy.core.shock": {
+  "combine_modes": "combine_modes(peaks,rule)",
+  "half_sine": "half_sine(amplitude,duration,dt)",
+  "largest_displacement": "largest_displacement(a,dt,f,Q,per_cycle)",
+  "oscillator_history": "oscillator_history(a,dt,f,Q)",
+  "shock_spectrum": "shock_spectrum(a,dt,f,Q,part,per_cycle)"
+ },
  "toporlogy.core.spectral": {
   "SPECTRAL_FUNCTIONS": "<tuple>",
   "spectral_frechet": "spectral_frechet(A,H,f,p)",
@@ -4494,6 +4501,22 @@
   },
   "element_matrix": "element_matrix(dim,element,nu)"
  },
+ "toporlogy.fem.base_motion": {
+  "BaseMotion": {
+   "attrs": [
+    "coordinates",
+    "covariance",
+    "frequency",
+    "history",
+    "omega",
+    "quality",
+    "rms",
+    "shock"
+   ],
+   "class": "BaseMotion"
+  },
+  "base_motion": "base_motion(solve,M,r,free,lam,Phi,zeta)"
+ },
  "toporlogy.fem.buckling": {
   "BucklingClusterWarning": {
    "attrs": [],
@@ -4773,6 +4796,7 @@
     "acceleration_load",
     "add_point_mass",
     "assemble",
+    "base_motion",
     "boundary_edges",
     "buckling",
     "effective_masses",

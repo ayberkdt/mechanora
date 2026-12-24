@@ -82,6 +82,25 @@ Uygulama sırasında çıkan yeni riskler:
 | S26 | Gri hücreli tasarımın kazancının parçanın kazancı sanılması | 4 | 4 | 16 | kesilmiş parçada fark küçülür (SC6: %16 → %7) | her tasarım 0/1 kesilip ince ağda yeniden hesaplanır | WP11-T2 |
 | S27 | Elastik–plastik tasarım döngüsünün göçmüş bir tasarıma adım atması | 3 | 3 | 9 | `StepRejected` ile biten çalışma | sabit hacimle yer değiştirme; hacim enküçüklemede GCMMA adayı reddeder; proje keskinliği değişince yine olabilir | WP15-T5 |
 
+## 5b. 24 Aralık 2026'da D sprintinden sonra
+
+| # | Ne değişti | Şimdiki durum | Dayanak |
+|---|---|---|---|
+| S01 | Katman hasarı modeli dokuz delikli deneyle karşılaştırıldı | İkinci laminatın dört deliği kör sınamada −%1,1 ile +%7,9 arasında; ilk laminatta 2 ve 8 mm %10 sınırını aşıyor (**başarısız**, kayıtta) | SD3 |
+| S03 | Bant yüksekliği malzemeden geliyor, ağdan değil | Yükseklik 0,8–3,3 mm iken dayanım %2'den az değişiyor; 0,4 mm'de %12 yüksek | SD3 PD11 |
+| S08 | Katman hasarı modeli de katmanların ayrılmasını hesaba katmıyor | **Açık.** Sınanan iki laminatın katmanları ince (0,131 ve 0,125 mm); üst üste gelen aynı yönlü katmanlar için sınır belgede yazılı, kod uyarmıyor | SD3 |
+| S20 | 93 işin 22'si bitti, 7'si kısmen | Denetimde | `BACKLOG.md` |
+| S25 | Panelde burkulma katsayısının yanında kusurlu yol da hesaplanıyor | Doğrusal hesap ilk katman kırılmasını yükün 2,5 katında, 0,5 mm kusurlu panel 1,94 katında buluyor | SD7a, SD7b |
+
+Yeni riskler:
+
+| # | Risk | O | E | Puan | Belirti | Önlem | İş |
+|---|---|:---:|:---:|:---:|---|---|---|
+| S28 | Yüzey levhası kararsızlıklarının kuramdan gelen değerinin dayanım sanılması | 4 | 4 | 16 | azaltma katsayısı verilmemiş tasarım | YAML ve Python `knockdown` alıyor; örnekte 0,5; model 3-B çözümün en çok %2,5 üstünde | WP03-T7 |
+| S29 | Bal peteği ve bindirme verisinin varsayım olduğunun unutulması | 4 | 4 | 16 | "ASSUMED" sözlüğü boş ya da silinmiş | örnek, varsaydığı her sayıyı çıktısına yazıyor; ölçüm yok | WP14-T2 |
+| S30 | Kalınlık tasarımının tam katmanlı laminatta geçmemesi | 5 | 3 | 15 | aynı katman payıyla on iki dizilişin onu kalıyor | tam katmanlı arama ve ince ağda yeniden sınama; YAML yolu bunu yapmaz, belgede yazılı | WP03-T8 |
+| S31 | Kohezif yasanın eski kuralının (varsayılan) mod oranı değişen çatlakta kullanılması | 3 | 4 | 12 | `mode_mix_drift` büyük | `history="current"`; varsayılan eski kayıtlar için duruyor | WP03-T4 |
+
 ## 6. Gözden geçirme kuralı
 
 Her kilometre taşı kapısında kütük okunur. Puanı 15 ve üstü olan riskin belirtisi o basamakta **ölçülmüş** olmalıdır; ölçülmediyse kapı açılmaz.
