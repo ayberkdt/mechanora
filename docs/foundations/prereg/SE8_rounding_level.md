@@ -26,3 +26,13 @@ Drucker–Prager H8 `4acb4da6c28d2658`, J2 to the collapse load T6 `0be6ad3acdd8
 | RL4 | with a tolerance of 1e-30 the steps are accepted by the new rule, at the displacement of a tolerance of 1e-12 | 1e-12 | rounding times the condition of a compact body |
 
 **Risk:** a soft part on a very stiff one: the threshold is set by the stiff part. Double precision allows no better residual there either, but the soft part may then be less accurate than `tol` says. The note tells the user.
+
+## Result (2026-12-24)
+
+First run (`docs/olcumler/se8_kosu.txt`): all four checks passed, and the three digests are the old ones.
+
+- RL1: three of the five steps end at the rounding level, with 1.0e-9 of the largest force and 1.0e-15 of |K| |u|. Opening and reaction agree with the closed form within the limits.
+- RL3: 4.6e-16 at the solution, 1.2e-11 beside it; the threshold is 1.8e-15.
+- RL4: 1.2e-14.
+
+1 667 tests that use the history solver pass. One failed, as it has to: the table of claims says that `history_newton` was confirmed on other code. It is confirmed again at the end of the sprint.
