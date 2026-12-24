@@ -24,6 +24,8 @@ from toporlogy.core.finite_plasticity import FiniteGTNHencky, FiniteJ2Hencky, Fi
 from toporlogy.core.finite_viscoelastic import FiniteMaxwellHencky
 from toporlogy.core.hyperelastic import ArrudaBoyce, FiberTension, Gent, MooneyRivlin, Ogden
 from toporlogy.core.linear_elastic import isotropic_stiffness
+from toporlogy.core.material import OrthotropicStrength
+from toporlogy.core.ply_damage import LaminateDamage, PlyElasticity, PlyToughness
 from toporlogy.core.porous_plasticity import GTN
 from toporlogy.core.thermomechanics import AdiabaticPerzyna
 from toporlogy.core.thermoplastic import CrystallineMixture, CrystallisingThermoElasticPoint
@@ -64,6 +66,12 @@ def _constant(v: float, unit: str) -> P.Constant:
 
 def _moduli(E: float, nu: float) -> P.IsotropicModuliOfT:
     return P.IsotropicModuliOfT(E=_constant(E, "Pa"), nu=P.Constant(nu, "1", "synthetic", (200.0, 600.0)))
+
+
+def laminate(angles: tuple[float, ...] = (0.0, 45.0, -45.0, 90.0), band: float = 0.5, **options: Any) -> LaminateDamage:
+    """Plies of a carbon laminate [N, mm]."""
+    return LaminateDamage(PlyElasticity(170e3, 9e3, 5e3, 0.3), OrthotropicStrength(2300, 1200, 60, 200, 90, S23=80),
+                          PlyToughness(80.0, 100.0, 0.3, 1.3, 0.8), [(a, 1.0) for a in angles], band, **options)
 
 
 @lru_cache(maxsize=1)
@@ -131,6 +139,11 @@ def cases() -> dict[str, LawCase]:
                     invalid=(lambda: GTN(K, G, SY, 1.5, 1.0, -1.0, 0.01), lambda: GTN(K, G, SY, 1.5, 1.0, 2.25, 0.9))),
         "GTN, nucleation and coalescence": LawCase(GTN(K, G, SY, 1.5, 1.0, 2.25, 0.01, nucleation=(0.04, 0.02, 0.01),
                                                     coalescence=(0.05, 0.25)), METAL, **flow, **skew),
+        # one step of 45 degrees and a mirror leave the set of plies as it is; "force" waits for the next step of the
+        # trapezoidal rule and has no effect on the stress
+        "LaminateDamage": LawCase(laminate(), 0.012, elastic=0.004, reloads=True, counters=("force",), **skew, symmetry=(
+            np.array([[1.0, -1.0], [1.0, 1.0]]) / np.sqrt(2.0), np.diag([1.0, -1.0])),
+            invalid=(lambda: laminate(band=50.0), lambda: laminate(()), lambda: laminate(spacing=-1.0))),
         # ------------------------------------------------------------------------------ time and temperature
         "NortonCreep": LawCase(NortonCreep(K, G, 1e-3, SY, 5.0), METAL, 10.0,
                             invalid=(lambda: NortonCreep(K, G, -1e-3, SY, 5.0),)),

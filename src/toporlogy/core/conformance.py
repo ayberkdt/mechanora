@@ -29,6 +29,8 @@ points              many points at once give what they give one by one
 parameters          parameter sets that make no sense are refused
 ==================  ================================================================================================
 
+A law in plane stress (attribute ``plane_stress``) goes along the part of the path that lies in its plane.
+
 The limits are those of the arithmetic (1e-10 to 1e-13) where the property is exact, and of the discretisation where it
 is one of a time step: the balance has to fall when the steps get smaller. A pass says that the law is implemented as a
 consistent law of its kind. It says nothing about a material.
@@ -111,11 +113,17 @@ class _Driver:
     def __init__(self, case: LawCase, steps: int) -> None:
         self.case, self.model, self.steps = case, case.model, int(steps)
         self.finite = self.model.kinematics == "finite"
-        self.eye = np.eye(3)
+        self.plane = "stress" if getattr(self.model, "plane_stress", False) else "3d"
+        self.dim = 3 if self.plane == "3d" else 2
+        self.eye = np.eye(self.dim)
         self._runs: dict[tuple[int, float], dict[str, Any]] = {}
 
+    def path(self, s: float) -> np.ndarray:
+        """:func:`strain_path`, in the plane of the law."""
+        return strain_path(s)[:self.dim, :self.dim]
+
     def gradient(self, eps: np.ndarray) -> np.ndarray:
-        """Displacement gradients of the strains (n, 3, 3): themselves, or exp ε − 1 for a finite-strain law."""
+        """Displacement gradients of the strains (n, dim, dim): themselves, or exp ε − 1 for a finite-strain law."""
         if not self.finite:
             return eps
         w, v = np.linalg.eigh(eps)
@@ -129,7 +137,7 @@ class _Driver:
         return TimeStep(k * dt, dt, c.temperature)
 
     def call(self, H: np.ndarray, state: Any, step: TimeStep | None, tangent: bool = False) -> Any:
-        return self.model.evaluate(Kinematics(H, self.model.kinematics), None, state,
+        return self.model.evaluate(Kinematics(H, self.model.kinematics, self.plane), None, state,
                                    MaterialRequest(energy=True, tangent=tangent, step=step))
 
     def strain(self, H: np.ndarray) -> np.ndarray:
@@ -144,12 +152,12 @@ class _Driver:
         m = 1 + len(turn) + (spin is not None)
         amp = self.case.amplitude if amplitude is None else amplitude
         state = self.model.initial_state(m)
-        S0, E0 = np.zeros((m, 3, 3)), np.zeros((m, 3, 3))
+        S0, E0 = np.zeros((m, self.dim, self.dim)), np.zeros((m, self.dim, self.dim))
         work, path = 0.0, 0.0
         out: dict[str, Any] = {"S": [], "D": [], "size": 0.0}
         r = None
         for k in range(int(round(n * upto))):
-            e = amp * strain_path((k + 1) / n)
+            e = amp * self.path((k + 1) / n)
             eps = np.stack([e, *(R @ e @ R.T for R in turn), *([e] if spin is not None else [])])
             H = self.gradient(eps)
             if spin is not None:
@@ -190,12 +198,12 @@ class _Driver:
         return worst
 
 
-def _rotations(seed: int, count: int) -> list[np.ndarray]:
+def _rotations(seed: int, count: int, dim: int = 3) -> list[np.ndarray]:
     rng = np.random.default_rng(seed)
     out = []
     for _ in range(count):
-        q, _r = np.linalg.qr(rng.normal(size=(3, 3)))
-        out.append(q * np.sign(np.linalg.det(q)))
+        q, _r = np.linalg.qr(rng.normal(size=(dim, dim)))
+        out.append(q * np.sign(np.linalg.det(q)) if dim == 3 else q * [1.0, np.sign(np.linalg.det(q))])
     return out
 
 
@@ -206,7 +214,7 @@ def _na(why: str) -> LawFinding:
 # ------------------------------------------------------------------------------------------------------ the checks
 def _zero(d: _Driver) -> LawFinding:
     st = d.model.initial_state(1)
-    r = d.call(np.zeros((1, 3, 3)), st, d.step(0, d.steps))
+    r = d.call(np.zeros((1, d.dim, d.dim)), st, d.step(0, d.steps))
     v = float(np.abs(r.stress).max()) / d.size
     if r.trial_state is not None:
         v = max(v, d.state_change(r.trial_state, st))
@@ -214,7 +222,7 @@ def _zero(d: _Driver) -> LawFinding:
 
 
 def _initial_tangent(d: _Driver) -> LawFinding:
-    r = d.call(np.zeros((1, 3, 3)), d.model.initial_state(1), d.step(0, d.steps), tangent=True)
+    r = d.call(np.zeros((1, d.dim, d.dim)), d.model.initial_state(1), d.step(0, d.steps), tangent=True)
     M = T.stiffness_to_mandel(np.asarray(r.tangent[0], float))
     w = np.linalg.eigvalsh(0.5 * (M + M.T))
     skew = float(np.linalg.norm(M - M.T) / np.linalg.norm(M))
@@ -232,7 +240,7 @@ def _objectivity(d: _Driver) -> LawFinding:
 
 def _symmetry(d: _Driver) -> LawFinding:
     group = d.case.symmetry
-    turn = _rotations(2, 2) if group is None else list(group)
+    turn = _rotations(2, 2, d.dim) if group is None else list(group)
     if not turn:
         return _na("no rotation leaves the law unchanged")
     r = d.run(d.steps, turn=turn)
@@ -243,7 +251,7 @@ def _symmetry(d: _Driver) -> LawFinding:
 def _direction(d: _Driver) -> LawFinding:
     if d.case.symmetry is None:
         return _na("claimed to be isotropic")
-    R = _rotations(3, 1)[0]
+    R = _rotations(3, 1, d.dim)[0]
     r = d.run(d.steps, turn=[R])
     v = max(float(np.abs(R @ s[0] @ R.T - s[1]).max()) for s in r["S"]) / d.size
     return LawFinding(v, 1e-3, v > 1e-3)
@@ -255,9 +263,9 @@ def _stress_from_energy(d: _Driver) -> LawFinding:
     rng = np.random.default_rng(4)
     worst = 0.0
     for s in (0.2, 0.45, 0.8):
-        H = d.gradient(d.case.amplitude * strain_path(s)[None])
+        H = d.gradient(d.case.amplitude * d.path(s)[None])
         S = T.voigt_to_stress(d.call(H, d.model.initial_state(1), None).stress)[0]
-        G = rng.normal(size=(3, 3)) * d.case.amplitude
+        G = rng.normal(size=(d.dim, d.dim)) * d.case.amplitude
         dE = 0.5 * (G + G.T) + (0.5 * (H[0].T @ G + G.T @ H[0]) if d.finite else 0.0)
         best = np.inf
         for h in (1e-4, 1e-5, 1e-6):
@@ -275,7 +283,7 @@ def _tangents(d: _Driver) -> tuple[float, float, str]:
     for s in (0.05, 0.3, 0.55, 0.8):
         st = d.plain(n, s)["state"]
         k = int(round(n * s))
-        H = d.gradient(amp * strain_path((k + 0.5) / n)[None])
+        H = d.gradient(amp * d.path((k + 0.5) / n)[None])
         step = d.step(k, n)
         C = np.asarray(d.call(H, st, step, tangent=True).tangent[0], float)
         base = T.strain_to_voigt(d.strain(H))[0]
@@ -289,7 +297,7 @@ def _tangents(d: _Driver) -> tuple[float, float, str]:
             return np.asarray(d.call(E, many, step).stress, float)
         best = np.inf
         for h in (1e-4 * amp, 1e-5 * amp, 1e-6 * amp):
-            up, down = stress(base + h * np.eye(6)), stress(base - h * np.eye(6))
+            up, down = stress(base + h * np.eye(len(base))), stress(base - h * np.eye(len(base)))
             best = min(best, float(np.linalg.norm((up - down).T / (2 * h) - C)))
         err = best / float(np.linalg.norm(C))
         if err > worst:
@@ -357,7 +365,7 @@ def _reload(d: _Driver) -> LawFinding:
     before = d.plain(n, 0.25)
     if d.state_change(before["state"], d.model.initial_state(1)) == 0.0:
         return LawFinding(None, None, False, "the state did not change on the way there: nothing was tested")
-    e = strain_path(0.25)
+    e = d.path(0.25)
     back = d.call(d.gradient((amp - 0.2 * d.case.elastic) * e[None]), before["state"], d.step(0, n))
     again = d.call(d.gradient(amp * e[None]), back.trial_state, d.step(0, n))
     v = float(np.abs(T.voigt_to_stress(again.stress)[0] - before["S"][-1][0]).max()) / d.size
@@ -368,11 +376,11 @@ def _reload(d: _Driver) -> LawFinding:
 def _rollback(d: _Driver) -> LawFinding:
     st = d.plain(d.steps, 0.3)["state"]
     kept = {k: np.array(v, copy=True) for k, v in st.items()}
-    H = d.gradient(d.case.amplitude * strain_path(0.35)[None])
+    H = d.gradient(d.case.amplitude * d.path(0.35)[None])
     step = d.step(int(0.3 * d.steps), d.steps)
     first = d.call(H, st, step, tangent=True)
     S, C = np.array(first.stress, copy=True), np.array(first.tangent, copy=True)
-    d.call(d.gradient(1.7 * d.case.amplitude * strain_path(0.6)[None]), st, step, tangent=True)       # thrown away
+    d.call(d.gradient(1.7 * d.case.amplitude * d.path(0.6)[None]), st, step, tangent=True)           # thrown away
     same = all(np.array_equal(np.asarray(st[k]), kept[k]) for k in kept)
     last = d.call(H, st, step, tangent=True)
     ok = same and np.array_equal(last.stress, S) and np.array_equal(last.tangent, C)
@@ -381,7 +389,7 @@ def _rollback(d: _Driver) -> LawFinding:
 
 def _repeatable(d: _Driver) -> LawFinding:
     st = d.plain(d.steps, 0.3)["state"]
-    H = d.gradient(d.case.amplitude * strain_path(0.35)[None])
+    H = d.gradient(d.case.amplitude * d.path(0.35)[None])
     step = d.step(int(0.3 * d.steps), d.steps)
     a, b = (d.call(H.copy(), {k: np.array(v, copy=True) for k, v in st.items()}, step, tangent=True) for _ in range(2))
     ok = np.array_equal(a.stress, b.stress) and np.array_equal(a.tangent, b.tangent)
@@ -392,7 +400,7 @@ def _points(d: _Driver) -> LawFinding:
     where = (0.1, 0.3, 0.5, 0.7, 0.9)
     n = d.steps
     states = [d.plain(n, s)["state"] for s in where]
-    H = d.gradient(np.stack([d.case.amplitude * strain_path(s + 0.5 / n) for s in where]))
+    H = d.gradient(np.stack([d.case.amplitude * d.path(s + 0.5 / n) for s in where]))
     step = d.step(0, n)
     many = d.call(H, {k: np.concatenate([np.asarray(s[k]) for s in states]) for k in states[0]}, step, tangent=True)
     worst = 0.0

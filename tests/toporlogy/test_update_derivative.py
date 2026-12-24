@@ -261,7 +261,8 @@ METHODS = {
     "tangent": {"SaintVenantKirchhoff", "NeoHooke", "MooneyRivlin", "Gent", "ArrudaBoyce", "Ogden", "FiberTension",
                 "LinearElastic", "ThermoElasticPoint"},
     "differences": {"GTN", "AdiabaticPerzyna", "CuringThermoElasticPoint", "CrystallisingThermoElasticPoint",
-                    "FiniteJ2Hencky", "FinitePerzynaHencky", "FiniteGTNHencky", "FiniteMaxwellHencky"}}
+                    "FiniteJ2Hencky", "FinitePerzynaHencky", "FiniteGTNHencky", "FiniteMaxwellHencky",
+                    "LaminateDamage"}}
 
 
 def test_dc5_every_law_says_what_it_offers() -> None:
@@ -275,7 +276,9 @@ def test_dc5_every_law_says_what_it_offers() -> None:
 @pytest.mark.parametrize("name", sorted(METHODS["differences"]))
 def test_dc5_nothing_is_approximated_without_being_asked(name: str) -> None:
     model = next(c.model for c in _laws.cases().values() if type(c.model).__name__ == name)
-    kin = Kinematics(np.zeros((2, 3, 3)), model.kinematics)
+    plane = getattr(model, "plane_stress", False)
+    kin = Kinematics(np.zeros((2, 2, 2)), model.kinematics, "stress") if plane else \
+        Kinematics(np.zeros((2, 3, 3)), model.kinematics)
     with pytest.raises(U.DerivativeUnavailable, match=model.name):
         U.update_derivative(model, kin, model.initial_state(2), MaterialRequest(step=TimeStep(0.0, 1.0, 300.0)))
     assert U.derivative_parameters(model) == {}

@@ -39,6 +39,7 @@ class Wrong:
         self.base, self.fault = base, fault
         self.kinematics, self.state_fields = base.kinematics, base.state_fields
         self.conservative, self.name = base.conservative, "wrong"
+        self.plane_stress = getattr(base, "plane_stress", False)
 
     def initial_state(self, n: int) -> dict[str, np.ndarray]:
         return dict(self.base.initial_state(n))
@@ -108,6 +109,13 @@ def leaking(r: Any, kin: Any, st: Any, req: Any) -> Any:
     return r
 
 
+def closing_cracks(r: Any, kin: Any, st: Any, req: Any) -> Any:
+    """Plies whose damage goes back a little when it does not grow."""
+    old, new = np.asarray(st["r"]), np.asarray(r.trial_state["r"])
+    r.trial_state["r"] = np.where(new == old, 1.0 + (new - 1.0) * (1.0 - 1e-6), new)
+    return r
+
+
 def writes_into_the_state(r: Any, kin: Any, st: Any, req: Any) -> Any:
     st["alpha"] += 1e-12
     return r
@@ -159,7 +167,11 @@ FAULTS: dict[str, tuple[LawCase, Callable[..., Any] | None, str]] = {
     "writes into the committed state": (SMALL, writes_into_the_state, "rollback"),
     "noise": (SMALL, noise, "repeatable"),
     "points that see each other": (SMALL, mixes_the_points, "points"),
-    "accepts a negative yield stress": (replace(SMALL, invalid=(lambda: PhysicalJ2(K, G, SY),)), None, "parameters")}
+    "accepts a negative yield stress": (replace(SMALL, invalid=(lambda: PhysicalJ2(K, G, SY),)), None, "parameters"),
+    # in plane stress (added with LaminateDamage, 24 Dec 2026)
+    "plies claimed isotropic": (replace(CLAIMS["LaminateDamage"], symmetry=None), None, "symmetry"),
+    "cracks of the plies that close": (CLAIMS["LaminateDamage"], closing_cracks, "unload and reload"),
+    "symmetrised tangent of the plies": (CLAIMS["LaminateDamage"], symmetrised_tangent, "tangent")}
 
 
 class SmallStrainAsFinite:

@@ -23,7 +23,7 @@ Three trial runs of the example from the command line (0.9454 kg on 12 × 8 face
 | YL3 | validate, run, show, compare, report; the design file against the result; a higher frequency costs mass | 1e-9 to 1e-12 | written with all digits |
 | YL4 | load of gravity on a curved shell with two zones and a point mass against the mass matrix; derivatives; **control:** the load held | 1e-13; 1e-6; at least 10 % off | rounding; difference quotient |
 | YL5 | cantilever strip under its own weight, two thicknesses, against bending with shear | 0.2 % | 40 elements |
-| YL6 | zones, loads on a box, every response and objective; mass by hand | 1e-9 | exact |
+| YL6 | zones, loads on a box, every response and objective; mass by hand | 1e-9 | the mass is a sum of products: exact but for rounding |
 | YL7 | 34 faulty files: refused at the right key, with a message that names the path | — | — |
 | YL8 | a run stopped after four steps and resumed | 1e-12 | the state is stored in full |
 
