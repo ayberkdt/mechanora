@@ -5376,13 +5376,38 @@
     "enforced": "component"
    },
    {
+    "id": "mesh_yaml",
+    "when": {
+     "domain": "mesh in YAML",
+     "response": "compliance|volume|stress|buckling|min_frequency|maximize min_eigenvalue_ks"
+    },
+    "status": "SUPPORTED",
+    "reason": "linear cells; stress at their centres against sigma_lim (von Mises, Tresca); optimizer mma or gcmma",
+    "evidence": [
+     "tests/toporlogy/test_mesh_yaml_responses.py::test_my1_the_configuration_is_the_python_study",
+     "tests/toporlogy/test_mesh_yaml_responses.py::test_my2_the_example_from_the_command_line"
+    ],
+    "enforced": ""
+   },
+   {
     "id": "mesh_yaml_responses",
     "when": {
-     "domain": "mesh|shell in YAML",
+     "domain": "mesh in YAML",
+     "response": "any other"
+    },
+    "status": "UNSUPPORTED",
+    "reason": "load histories and the other responses are Python API or grid",
+    "evidence": [],
+    "enforced": "component"
+   },
+   {
+    "id": "shell_yaml_responses",
+    "when": {
+     "domain": "shell in YAML",
      "response": "other_than_compliance_volume"
     },
     "status": "UNSUPPORTED",
-    "reason": "the YAML path has compliance, volume and MMA; the rules above are Python API",
+    "reason": "compliance as objective, volume as constraint, mma",
     "evidence": [],
     "enforced": "component"
    },

@@ -45,6 +45,7 @@ FILE_LAYERS: dict[str, tuple[str, ...]] = {
     "test_history_adjoint.py": ("AS", "IS", "OG"),
     "test_mesh_responses.py": ("AN", "AS", "IS", "OG", "E2E"),
     "test_events.py": ("U", "AN", "OG"),
+    "test_mesh_yaml_responses.py": ("IC", "OG", "E2E"),
     "test_objective_weight.py": ("U", "AN", "OG"),
     "test_overload_bracket.py": ("OG", "E2E"),
     "test_validity.py": ("AN", "MP", "U"),

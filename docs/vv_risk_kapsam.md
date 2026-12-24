@@ -10,9 +10,9 @@ Kaynak: `tests/toporlogy/_vv_layers.py` (dosya → katman sınıflaması elle, d
 | AS assembly / BC / reactions | 39/491 | 1/23 | 7/77 | 4/93 | 44/531 | 8/115 | 8/160 | 3/77 | 8/129 | 1/19 | 1/20 | — |
 | AN analytical / MMS | 96/1217 | — | 1/11 | 13/205 | 88/1018 | 12/177 | 48/593 | 11/169 | 22/291 | 3/36 | 4/59 | — |
 | IS independent solver / implementation | 64/777 | — | 1/14 | 9/159 | 55/730 | 12/200 | 23/303 | 6/110 | 18/253 | 3/42 | 3/47 | — |
-| OG optimization / KKT / gradient | 47/545 | — | 4/40 | 26/300 | 65/672 | 8/104 | 75/742 | 30/346 | 39/445 | 11/125 | 4/69 | — |
-| E2E end-to-end geometry | 11/137 | 5/39 | — | 6/55 | 11/143 | — | 18/171 | 3/45 | 13/110 | 5/34 | 13/114 | — |
-| IC integration / compatibility | 33/338 | 2/34 | 4/30 | 17/190 | 33/336 | 2/10 | 35/347 | 12/140 | 53/527 | 24/213 | 4/35 | 1/11 |
+| OG optimization / KKT / gradient | 48/550 | — | 4/40 | 27/305 | 66/677 | 8/104 | 76/747 | 31/351 | 40/450 | 12/130 | 4/69 | — |
+| E2E end-to-end geometry | 12/142 | 5/39 | — | 7/60 | 12/148 | — | 19/176 | 4/50 | 14/115 | 6/39 | 13/114 | — |
+| IC integration / compatibility | 34/343 | 2/34 | 4/30 | 18/195 | 34/341 | 2/10 | 37/357 | 13/145 | 54/532 | 25/218 | 4/35 | 1/11 |
 | PF performance | 4/42 | — | 2/25 | 1/14 | 7/80 | 5/61 | 4/27 | 1/14 | 2/22 | 2/11 | — | — |
 
 Boş hücreler (açık risk adayı; her biri bir risk değildir, örn. `references` için çoğu katman anlamsız):
@@ -193,6 +193,7 @@ Katman sınıflaması (dosya → katmanlar):
 - `test_mesh_yaml.py`: IC, OG
 - `test_mesh_yaml_comb.py`: AS, IC, OG
 - `test_mesh_yaml_ext.py`: EL, AN, IS, IC, OG
+- `test_mesh_yaml_responses.py`: IC, OG, E2E
 - `test_method_components.py`: IC
 - `test_micromechanics.py`: U, AN, IS
 - `test_mixed_kg.py`: EL, AS, AN, IS

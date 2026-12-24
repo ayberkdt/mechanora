@@ -223,16 +223,13 @@ def _shell_responses() -> None:
     MeshModal(physics)
 
 
-def _mesh_yaml_responses() -> None:
-    """A mesh in YAML refuses a stress objective, another physics and another optimizer; a shell a buckling constraint."""
-    solid = _example("mesh_cantilever2d")
-    for change, what in (({"objective": {"type": "stress", "sigma_lim": 1.0}}, "objective 'stress'"),
-                         ({"physics": "modal"}, "physics 'modal'"), ({"optimizer": "gcmma"}, "optimizer 'gcmma'")):
-        with pytest.raises(ConfigError, match=f"{what}.* not supported by the mesh path"):
-            build_setup({**solid, **change})
-    shell = _example("shell_cylinder")
-    build_setup({**shell, "constraints": [*shell["constraints"], {"response": {"type": "buckling", "P_min": 1.0},
-                                                                  "upper": 1.0}]})
+def _yaml_responses(name: str, *changes: dict[str, Any]) -> None:
+    """Each change is refused by the path of the example; the last refusal goes out."""
+    cfg = _example(name)
+    for change in changes[:-1]:
+        with pytest.raises(ConfigError, match=r"not supported by the (mesh|shell) path"):
+            build_setup({**cfg, **change})
+    build_setup({**cfg, **changes[-1]})
 
 
 OBLIQUE = {"type": "roller", "where": {"type": "plane", "axis": "x", "at": "max"}, "normal": [1, 1]}
@@ -308,7 +305,14 @@ RULE_PROBES: dict[str, tuple[Callable[[], Any], type[BaseException], str]] = {
                                   ValueError, r"plane strain only"),
     "mesh_grid_stress": (lambda: VonMises(MeshDomain(rectangle(2, 1)), 1.0), ValueError, r"MeshFailureIndex"),
     "shell_responses": (_shell_responses, TypeError, r"MeshModal needs a MeshElasticity .* got ShellPhysics"),
-    "mesh_yaml_responses": (_mesh_yaml_responses, ConfigError, r"response 'buckling' .* not supported by the shell path"),
+    "mesh_yaml_responses": (lambda: _yaml_responses(
+        "mesh_cantilever2d", {"objective": "robust_compliance"}, {"physics": "thermoelastic"}, {"optimizer": "oc"},
+        {"constraints": [{"response": "displacement"}]}), ConfigError,
+        r"response 'displacement' .* not supported by the mesh path"),
+    "shell_yaml_responses": (lambda: _yaml_responses(
+        "shell_cylinder", {"objective": {"type": "stress", "sigma_lim": 1.0}}, {"physics": "modal"}, {"optimizer": "gcmma"},
+        {"constraints": [{"response": {"type": "buckling", "load_factor": 1.0}}]}), ConfigError,
+        r"response 'buckling' .* not supported by the shell path"),
 }
 ENFORCED_RULES = [r.id for r in RULES if r.status == UNSUPPORTED and r.enforced in ("component", "catalog")]
 

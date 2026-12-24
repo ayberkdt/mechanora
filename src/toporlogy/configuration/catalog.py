@@ -1279,7 +1279,7 @@ RULES: tuple[Rule, ...] = (
     Rule("mesh_incompressible_mixed", {"element": "mesh:TH-*", "material": "nu_0.5"}, SUPPORTED,
          "lambda = inf exact; the zero-mean pressure gauge is added when the constant pressure is in the null space",
          (T + "test_mesh_locking.py::test_l1e_taylor_hood_converges_near_and_at_incompressibility",)),
-    # responses on general meshes and of load histories (docs/foundations/prereg/SC1 … SC4, SC6); Python API
+    # responses on general meshes and of load histories (docs/foundations/prereg/SC1 … SC4, SC6, SC7)
     Rule("mesh_stress", {"element": "mesh:*", "physics": "MeshElasticity", "response": "MeshFailureIndex"}, SUPPORTED,
          "any criterion, aggregated or local; at corners and loaded points the stress of the continuum is unbounded",
          (T + "test_mesh_responses.py::test_gm1_failure_index_on_a_grid",
@@ -1327,9 +1327,15 @@ RULES: tuple[Rule, ...] = (
          UNSUPPORTED, "they need a grid Domain; MeshFailureIndex is the field for meshes", enforced="component"),
     Rule("shell_responses", {"physics": "ShellPhysics", "response": "stress|buckling|frequencies"}, UNSUPPORTED,
          "a shell has compliance and volume only", enforced="component"),
-    Rule("mesh_yaml_responses", {"domain": "mesh|shell in YAML", "response": "other_than_compliance_volume"},
-         UNSUPPORTED, "the YAML path has compliance, volume and MMA; the rules above are Python API",
-         enforced="component"),
+    Rule("mesh_yaml", {"domain": "mesh in YAML", "response": "compliance|volume|stress|buckling|min_frequency|"
+                                                             "maximize min_eigenvalue_ks"}, SUPPORTED,
+         "linear cells; stress at their centres against sigma_lim (von Mises, Tresca); optimizer mma or gcmma",
+         (T + "test_mesh_yaml_responses.py::test_my1_the_configuration_is_the_python_study",
+          T + "test_mesh_yaml_responses.py::test_my2_the_example_from_the_command_line")),
+    Rule("mesh_yaml_responses", {"domain": "mesh in YAML", "response": "any other"}, UNSUPPORTED,
+         "load histories and the other responses are Python API or grid", enforced="component"),
+    Rule("shell_yaml_responses", {"domain": "shell in YAML", "response": "other_than_compliance_volume"}, UNSUPPORTED,
+         "compliance as objective, volume as constraint, mma", enforced="component"),
     # material design (docs/olcumler/malzeme_tasarimi.md)
     Rule("tensor_phases_elasticity", {"interpolation": "tensor_phases", "physics": "tensor_elasticity"}, SUPPORTED,
          "phases with their own tensors, rules simplex and recursive",

@@ -135,10 +135,18 @@ def register_responses() -> None:
         """The local stress field: VonMises (isotropic, plane stress / 3-D, no criterion: the original path) or
         FailureIndex (any criterion, orthotropic or plane strain). The limit is sigma_lim or material.strength."""
         from toporlogy.core.material import Strength
+        from toporlogy.optimization.mesh_study import MeshDomain
         from toporlogy.optimization.strength import make_criterion
         from toporlogy.optimization.stress import FailureIndex, VonMises
         mask = None if not exclude else _region_mask(exclude, ctx.domain)
         mm = material_model(ctx)
+        if isinstance(ctx.domain, MeshDomain):                 # domain type mesh: the centroid of every cell
+            from toporlogy.optimization.mesh_responses import MeshFailureIndex
+            if sigma_lim is None:
+                raise ValueError("stress on a general mesh: give sigma_lim")
+            limit = make_criterion(criterion or "von_mises", Strength(float(sigma_lim)))
+            return MeshFailureIndex(ctx.domain, limit, ctx.extra["mesh_D"], mm.szz_row, E0=ctx.material["E0"],
+                                    form=form, q=q, penal=penal, exclude=mask, cases=cases)
         if sigma_lim is not None and mm.strength is not None:
             raise ValueError("give sigma_lim or material.strength, not both")
         if criterion is None and mm.elasticity is None:

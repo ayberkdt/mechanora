@@ -139,9 +139,16 @@ def _case_weights(ctx: BuildContext, weights: list | None) -> list[float] | None
 
 
 def _region_mask(shapes: Sequence[Any], d: Any) -> np.ndarray:
-    """Elements of ``d`` more than half covered by the CSG of ``shapes`` (list of built shapes with ``op``)."""
+    """Elements of ``d`` more than half covered by the CSG of ``shapes`` (list of built shapes with ``op``); on a
+    general mesh the cells whose centroid lies in it."""
     from toporlogy.geometry import coverage
-    return coverage(_combine(shapes), d) > 0.5
+    from toporlogy.optimization.mesh_study import MeshDomain
+    body = _combine(shapes)
+    if not isinstance(d, MeshDomain):
+        return coverage(body, d) > 0.5
+    if body.dim != d.dim:
+        raise ValueError(f"shape is {body.dim}-D, mesh {d.dim}-D")
+    return np.asarray(body.sdf(d.centroids) <= 0.0)
 
 
 def _combine(shapes: Sequence[Any]) -> Any:

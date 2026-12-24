@@ -1,0 +1,25 @@
+# The lightest column that carries 1.6 times its load before it buckles and vibrates no slower than f_min, on a general
+# (perturbed) Q4 mesh: responses beside compliance in the mesh path (docs/foundations/prereg/SC7_mesh_yaml.md).
+# physics modal solves the statics as well, which buckling needs. A column of uniform density needs 0.51 for both
+# limits. The buckling factor is that of the perfect, elastic column; a real one collapses earlier.
+#   python -m toporlogy run examples/research/mesh_column2d.yaml --out runs/mesh_column2d
+name: mesh_column2d
+domain: {type: mesh, generator: rectangle, n: [48, 12], size: [8.0, 2.0], element: Q4, perturb: 0.02, seed: 0}
+material: {E0: 1.0, nu: 0.3, rho: 1.0}
+physics: {type: modal, n_modes: 4}
+supports:
+  - {set: left, fix: all}
+load_cases:
+  - name: axial
+    loads:
+      - {set: right, force: [-0.002, 0], distribute: traction}
+chain:
+  - {type: density_filter, rmin: 0.35}
+interpolation: {type: simp, penal: 3.0, emin_ratio: 1.0e-6}
+objective: volume
+constraints:
+  - {response: {type: buckling, load_factor: 1.6, n_modes: 4}}
+  - {response: {type: min_frequency, f_min: 0.00248, n_modes: 3}}
+optimizer: mma
+run: {max_iter: 150, tol: 0.005}
+post: [{type: vtu}]
