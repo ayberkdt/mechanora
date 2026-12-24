@@ -12,8 +12,11 @@
 * :class:`DisplacementRatio` - aggregate of |u_i|/limit over chosen degrees of freedom.
 
 The two fields go into :class:`~toporlogy.optimization.local.Aggregated` (one smooth constraint) or into
-:class:`~toporlogy.optimization.local.AugmentedLagrangian`. The aggregates of this module are p-norms, never below the
-largest entry.
+:class:`~toporlogy.optimization.local.AugmentedLagrangian`. At the optimum of a laminate several plies are at their
+limit in different modes, and one aggregate over all of them hides which. :func:`ply_constraints` therefore makes one
+constraint for every zone, layer and mode (:class:`LayerIndex`), which is what MMA and GCMMA need to end in such a
+corner (ST6b of ``docs/foundations/prereg/SD2_laminate_study.md``). The aggregates of the other responses are p-norms,
+never below the largest entry.
 
 **Eigenvalues.** The modes come from the eigensolver, the value and its derivative from the Rayleigh quotient of the
 fixed modes. A p-norm is a symmetric function of the eigenvalues, so its derivative exists where eigenvalues coincide,
@@ -32,11 +35,12 @@ from toporlogy.core.laminate_section import equilibrium_shear, ply_stress_matrix
 from toporlogy.optimization.aggregates import pnorm
 from toporlogy.optimization.laminate_design import LaminateModel, LaminatePhysics, LaminateState
 from toporlogy.optimization.laminate_failure import PLY_CRITERIA, failure_modes, mode_indices
-from toporlogy.optimization.local import LocalField
+from toporlogy.optimization.local import Aggregated, LocalField
 from toporlogy.optimization.responses import EvalContext, Response
+from toporlogy.optimization.study import Constraint
 
-__all__ = ["laminate_state", "LaminateMass", "PlyIndex", "InterlaminarIndex", "FrequencyRatio", "BucklingRatio",
-           "DisplacementRatio"]
+__all__ = ["laminate_state", "LaminateMass", "PlyIndex", "LayerIndex", "ply_constraints", "InterlaminarIndex",
+           "FrequencyRatio", "BucklingRatio", "DisplacementRatio"]
 
 
 def laminate_state(ctx: EvalContext, who: str = "this response") -> tuple[LaminateModel, LaminateState]:
@@ -141,6 +145,13 @@ class PlyIndex(_PlyField):
         return out
 
     def per_zone(self, ctx: EvalContext) -> dict[int, torch.Tensor]:
+        key = ("ply_index", id(self))
+        if key not in ctx.extra:                                      # shared by all LayerIndex fields of this object
+            ctx.extra[key] = self._per_zone(ctx)                      # type: ignore[index]
+        out: dict[int, torch.Tensor] = ctx.extra[key]                 # type: ignore[index]
+        return out
+
+    def _per_zone(self, ctx: EvalContext) -> dict[int, torch.Tensor]:
         model, _ = laminate_state(ctx, "PlyIndex")
         out = {}
         for z, s in self.stresses(ctx).items():
@@ -154,6 +165,46 @@ class PlyIndex(_PlyField):
         if not out:
             raise ValueError("PlyIndex: no layer of these zones has a strength")
         return out
+
+
+class LayerIndex(LocalField):
+    """One ``mode`` of one layer of one zone of ``field``, a :class:`PlyIndex` with ``modes="all"``. In a symmetric
+    lay-up the layer and its mirror image belong together."""
+
+    needs = frozenset({"u"})
+
+    def __init__(self, field: PlyIndex, zone: int, layer: int, mode: int, name: str) -> None:
+        if field.modes != "all":
+            raise ValueError('LayerIndex needs a PlyIndex with modes="all"')
+        self.field, self.zone, self.layer, self.mode, self.name = field, int(zone), int(layer), int(mode), name
+
+    def __call__(self, ctx: EvalContext) -> torch.Tensor:
+        model, _ = laminate_state(ctx, "LayerIndex")
+        y = model.layups[self.zone]
+        n = len(y.plies)
+        with_strength = [k for k in range(n) if y.plies[k].material.strength is not None]
+        both = {self.layer, n - 1 - self.layer} if y.symmetric else {self.layer}
+        at = [with_strength.index(k) for k in sorted(both)]
+        return self.field.per_zone(ctx)[self.zone][:, :, at, :, self.mode].reshape(-1)
+
+
+def ply_constraints(model: LaminateModel, criterion: str = "hashin", upper: float = 1.0, p: float = 20.0,
+                    adaptive: float | None = 0.5, alpha: float = 1.0, cases: Sequence[int] | None = None,
+                    zones: Sequence[int] | None = None) -> list[Constraint]:
+    """``index ≤ upper`` for every zone, layer with a strength and mode of ``criterion``: the p-mean over the elements,
+    the load cases and the two faces, tied to their largest value by the adaptive factor
+    (:class:`~toporlogy.optimization.local.Aggregated`)."""
+    field, out = PlyIndex(criterion, alpha, "all", cases, zones), []
+    names = field.mode_names(model)
+    for z in field._zones(model):
+        for k, x in enumerate(model.layups[z].layers):
+            if x.material.strength is None:
+                continue
+            for m, mode in enumerate(names):
+                name = f"zone {z} layer {k} {mode}"
+                r = Aggregated(LayerIndex(field, z, k, m, name), "pmean", p, adaptive=adaptive, name=name)
+                out.append(Constraint(r, upper))
+    return out
 
 
 class InterlaminarIndex(_PlyField):

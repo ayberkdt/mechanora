@@ -3076,12 +3076,15 @@
    "class": "ShearFlow"
   },
   "equilibrium_shear": "equilibrium_shear(Qbar,thicknesses,e_x,e_y,places)",
+  "in_plane_expansion": "in_plane_expansion(alpha,angles_deg)",
   "in_plane_transformed": "in_plane_transformed(material,angles_deg)",
   "ply_stress_matrix": "ply_stress_matrix(Q,angles_deg,thicknesses,places)",
   "ply_transverse_shear": "ply_transverse_shear(material)",
   "rotated_shear": "rotated_shear(G,angles_deg)",
+  "section_inertia": "section_inertia(rho,thicknesses)",
   "section_matrix": "section_matrix(Qbar,Gbar,thicknesses,shear,k)",
-  "shear_flow": "shear_flow(Qbar,thicknesses,abd)"
+  "shear_flow": "shear_flow(Qbar,thicknesses,abd)",
+  "thermal_matrix": "thermal_matrix(Qbar,alpha_bar,thicknesses)"
  },
  "toporlogy.core.larc04": {
   "LaRC04LinearShear": {
@@ -4648,14 +4651,17 @@
   "LaminatedShell": {
    "attrs": [
     "acceleration_load",
+    "add_point_mass",
     "assemble",
     "boundary_edges",
     "buckling",
     "element_stiffness",
     "factorized",
+    "geometric_form",
     "geometric_matrix",
     "line_load",
     "mass",
+    "mass_form",
     "mass_matrix",
     "modes",
     "ply_stresses",
@@ -4663,6 +4669,7 @@
     "resultants",
     "shear_stresses",
     "solve",
+    "stiffness_form",
     "strain_gradients",
     "strain_matrix",
     "strains",
@@ -6534,6 +6541,71 @@
    "class": "SingularJacobian"
   }
  },
+ "toporlogy.optimization.laminate_design": {
+  "LaminateModel": {
+   "attrs": [
+    "elements",
+    "laminates",
+    "names",
+    "sections",
+    "state",
+    "thermal_load"
+   ],
+   "class": "LaminateModel"
+  },
+  "LaminatePhysics": {
+   "attrs": [
+    "element",
+    "name",
+    "solve",
+    "temperatures",
+    "total_load"
+   ],
+   "class": "LaminatePhysics"
+  },
+  "LaminateState": {
+   "attrs": [],
+   "class": "LaminateState"
+  },
+  "LayUp": {
+   "attrs": [
+    "names",
+    "plies",
+    "symmetric"
+   ],
+   "class": "LayUp"
+  },
+  "Layer": {
+   "attrs": [],
+   "class": "Layer"
+  },
+  "PlyMaterial": {
+   "attrs": [
+    "alpha",
+    "name",
+    "rho",
+    "strength"
+   ],
+   "class": "PlyMaterial"
+  },
+  "VariableDomain": {
+   "attrs": [
+    "uniform_start"
+   ],
+   "class": "VariableDomain"
+  },
+  "VariableRange": {
+   "attrs": [
+    "forward"
+   ],
+   "class": "VariableRange"
+  },
+  "ZoneState": {
+   "attrs": [],
+   "class": "ZoneState"
+  },
+  "laminate_study": "laminate_study(model,loads,objective,constraints,optimizer,dT0,dT1,options)"
+ },
  "toporlogy.optimization.laminate_failure": {
   "FailureMode": {
    "attrs": [
@@ -6552,7 +6624,71 @@
   "failure_modes": "failure_modes(criterion,strength,alpha)",
   "first_ply_failure": "first_ply_failure(laminate,strength,criterion,N,M,dT0,dT1,alpha)",
   "load_factor_to_failure": "load_factor_to_failure(stress_mechanical,stress_residual,modes)",
+  "mode_indices": "mode_indices(stress,modes,eps)",
   "ply_failure_index": "ply_failure_index(stress_material,criterion,strength,alpha)"
+ },
+ "toporlogy.optimization.laminate_responses": {
+  "BucklingRatio": {
+   "attrs": [
+    "name",
+    "needs"
+   ],
+   "class": "BucklingRatio"
+  },
+  "DisplacementRatio": {
+   "attrs": [
+    "name",
+    "needs"
+   ],
+   "class": "DisplacementRatio"
+  },
+  "FrequencyRatio": {
+   "attrs": [
+    "name",
+    "needs"
+   ],
+   "class": "FrequencyRatio"
+  },
+  "InterlaminarIndex": {
+   "attrs": [
+    "name",
+    "needs",
+    "per_zone",
+    "stresses",
+    "table",
+    "weights"
+   ],
+   "class": "InterlaminarIndex"
+  },
+  "LaminateMass": {
+   "attrs": [
+    "name",
+    "needs"
+   ],
+   "class": "LaminateMass"
+  },
+  "LayerIndex": {
+   "attrs": [
+    "name",
+    "needs",
+    "weights"
+   ],
+   "class": "LayerIndex"
+  },
+  "PlyIndex": {
+   "attrs": [
+    "mode_names",
+    "name",
+    "needs",
+    "per_zone",
+    "stresses",
+    "table",
+    "weights"
+   ],
+   "class": "PlyIndex"
+  },
+  "laminate_state": "laminate_state(ctx,who)",
+  "ply_constraints": "ply_constraints(model,criterion,upper,p,adaptive,alpha,cases,zones)"
  },
  "toporlogy.optimization.lengthscale": {
   "GreyLevel": {

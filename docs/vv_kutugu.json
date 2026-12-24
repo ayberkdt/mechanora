@@ -1676,6 +1676,36 @@
    "resolution": "kayıtlı ölçüt korunuyor; sonradan eklenen LS11c her biçimi şeklinden tanıyıp kendi kapalı biçimiyle karşılaştırıyor",
    "record": "docs/foundations/prereg/SD1_laminated_shell.md",
    "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_laminate_study.py::test_st3_a_double_frequency_has_a_derivative_when_both_modes_are_taken",
+   "kind": "pre-registered check failed (test design)",
+   "model_backend": "optimization.laminate_responses.FrequencyRatio (CPU)",
+   "reason": "frekanslar fark oranı alınırken kaydırılmış tasarımda okunuyor (1e-4 fark) ve p = 4 ile çift modun yanıttaki payı 2e-4",
+   "risk": "low",
+   "resolution": "kayıtlı ölçüt korunuyor; sonradan eklenen ST3b p = 1 ile ve frekansları fark oranından önce okuyarak aynı şeyi sınıyor",
+   "record": "docs/foundations/prereg/SD2_laminate_study.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_laminate_study.py::test_st6_the_lightest_laminate_that_holds",
+   "kind": "pre-registered check failed (method)",
+   "model_backend": "optimization.study.Study + MMA, tek p-norm kısıtı (CPU)",
+   "reason": "en hafif laminat iki kırılma biçiminin birlikte sınıra dayandığı köşede; bütün katman ve biçimleri tek toplulaştırmaya koyunca MMA köşenin çevresinde salınıyor, 200 iterasyonda %7,6 ağır",
+   "risk": "medium",
+   "resolution": "ply_constraints her bölge, katman ve biçim için ayrı kısıt kuruyor; ST6b aynı problemi 5–12 iterasyonda 1e-8 yakınlıkla çözüyor. Kayıtlı ölçüt korunuyor",
+   "record": "docs/foundations/prereg/SD2_laminate_study.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_laminate_study.py::test_st7_the_model_is_the_shell_of_its_laminates[as registered]",
+   "kind": "pre-registered check failed (rounding level)",
+   "model_backend": "fem.laminated_shell.LaminatedShell (CPU)",
+   "reason": "aynı sayılar başka sırayla toplanıyor; koşul sayısı 1e6'ya yakın bir kabukta yer değiştirmeler 2,7e-11 farklı, sınır 1e-11",
+   "risk": "low",
+   "resolution": "kesitler 1e-13, yer değiştirmeler 1e-9 sınırıyla sınanıyor (post hoc); kayıtlı ölçüt korunuyor",
+   "record": "docs/foundations/prereg/SD2_laminate_study.md",
+   "slow": false
   }
  ],
  "skips": [

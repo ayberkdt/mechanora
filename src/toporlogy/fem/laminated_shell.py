@@ -491,8 +491,9 @@ class LaminatedShell:
             d = np.einsum("pai,pi->pa", R[i, :2], x0[j] - x0[i])                              # in the plane of i
 
             def total(v: np.ndarray) -> np.ndarray:
-                out = np.stack([np.bincount(i, c, ne) for c in v.reshape(len(i), -1).T], axis=1)
-                return out.reshape(ne, *v.shape[1:])
+                out = np.zeros((ne, *v.shape[1:]))
+                np.add.at(out, i, v)
+                return out
 
             val, vec = np.linalg.eigh(total(d[:, :, None] * d[:, None, :]))
             known = val > 1e-6 * np.maximum(val[:, -1:], 1e-300)                              # no neighbour that way: 0

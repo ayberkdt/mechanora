@@ -4,13 +4,13 @@ Kaynak: `tests/toporlogy/_vv_layers.py` (dosya → katman sınıflaması elle, d
 
 | Katman | core | geometry | boundary | design | fem | solvers | optimization | optimizers | configuration | execution | post | references |
 |:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| U unit / property | 70/998 | 3/30 | 1/11 | 16/197 | 40/525 | 10/136 | 35/464 | 9/124 | 18/226 | 6/60 | 7/91 | — |
+| U unit / property | 71/1009 | 3/30 | 1/11 | 16/197 | 41/536 | 10/136 | 36/475 | 10/135 | 18/226 | 6/60 | 7/91 | — |
 | MP material point | 66/816 | — | — | 10/150 | 34/356 | 2/44 | 22/251 | 7/115 | 8/109 | 1/13 | 4/55 | — |
 | EL element patch / quadrature | 28/315 | — | — | 3/32 | 35/416 | 3/55 | 6/74 | 3/36 | 3/40 | 2/23 | 3/40 | — |
 | AS assembly / BC / reactions | 43/535 | 1/23 | 7/77 | 4/93 | 48/575 | 9/123 | 8/160 | 3/77 | 8/129 | 1/19 | 1/20 | — |
-| AN analytical / MMS | 98/1249 | — | 1/11 | 13/205 | 90/1050 | 12/177 | 48/593 | 11/169 | 22/291 | 3/36 | 4/59 | — |
-| IS independent solver / implementation | 67/811 | — | 1/14 | 9/159 | 58/764 | 12/200 | 23/303 | 6/110 | 18/253 | 3/42 | 3/47 | — |
-| OG optimization / KKT / gradient | 49/577 | — | 4/40 | 27/305 | 67/704 | 8/104 | 76/747 | 31/351 | 40/450 | 12/130 | 4/69 | — |
+| AN analytical / MMS | 99/1260 | — | 1/11 | 13/205 | 91/1061 | 12/177 | 49/604 | 12/180 | 22/291 | 3/36 | 4/59 | — |
+| IS independent solver / implementation | 68/822 | — | 1/14 | 9/159 | 59/775 | 12/200 | 24/314 | 7/121 | 18/253 | 3/42 | 3/47 | — |
+| OG optimization / KKT / gradient | 50/588 | — | 4/40 | 27/305 | 68/715 | 8/104 | 77/758 | 32/362 | 40/450 | 12/130 | 4/69 | — |
 | E2E end-to-end geometry | 12/143 | 5/39 | — | 7/60 | 13/155 | — | 19/176 | 4/50 | 14/116 | 6/40 | 13/114 | — |
 | IC integration / compatibility | 34/344 | 2/34 | 4/30 | 18/195 | 35/348 | 2/10 | 37/357 | 13/145 | 54/533 | 25/219 | 4/35 | 1/11 |
 | PF performance | 5/50 | — | 2/25 | 1/14 | 8/88 | 6/69 | 4/27 | 1/14 | 2/22 | 2/11 | — | — |
@@ -160,6 +160,7 @@ Katman sınıflaması (dosya → katmanlar):
 - `test_kkt_estimate.py`: OG
 - `test_kkt_stop.py`: OG, IC
 - `test_laminate.py`: U, MP, AN
+- `test_laminate_study.py`: U, AN, IS, OG
 - `test_laminated_shell.py`: U, EL, AS, AN, IS, OG
 - `test_larc04.py`: U, MP, AN, IS
 - `test_lattice.py`: U, AN, IS, OG, IC, E2E

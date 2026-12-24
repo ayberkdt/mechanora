@@ -31,3 +31,29 @@ Pilots, not kept: all derivatives of a two-zone curved shell with five variables
 | ST9 | refusals | — | — |
 
 Not checked here: more than a few dozen variables; discrete stacking (SD6).
+
+## Result
+
+Added after the runs; everything above is as committed before the first one. Logs: `docs/olcumler/sd2_ilk_kosu.txt`, `docs/olcumler/sd2_son_kosu.txt`.
+
+| ID | Run 1 | Last run |
+|---|---|---|
+| ST1, ST2 | passed | derivatives 3e-13 to 9e-9, Hashin 8e-5 |
+| ST3 | **failed** | the same, kept as a strict expected failure |
+| ST3b, added after run 1 | not there | pair complete 1e-11, pair cut 1.3e-2 |
+| ST4 | passed | 44.9993°, four iterations |
+| ST5 | passed | mass −0.16 %, closed form factor 0.995 |
+| ST6 | **failed**: 7.6 % too heavy | the same, kept as a strict expected failure |
+| ST6b, added after run 1 | not there | MMA and GCMMA from two starts: 1e-8 from the optimum of SLSQP after 5 to 12 iterations |
+| ST7 | **failed**: 2.7e-11 | the same, kept as an expected failure at rounding level; with 1e-9 passed, sections equal to 1e-13 |
+| ST8 | passed | 0.995 |
+| ST9 | **failed** | passed after a repair |
+
+**ST6 changed the method.** The lightest laminate lies in a corner of the feasible set: fibre compression in the −45° layers and matrix tension in the +45° layers reach their limit together, and the thicknesses are not even unique. One aggregate over all plies and modes shows the optimiser only one of the two at a time, so MMA swings around the corner. `ply_constraints` makes one constraint for every zone, layer and mode. Each needs one more adjoint solution, and the design is found in about ten iterations instead of never.
+A single p-norm is also conservative in a uniform field, by N^(1/p) for N equal entries: 7 to 9 % here with p = 60. The constraints per layer use the p-mean and the adaptive factor, which make them exact in that case.
+
+**ST3.** Two faults of the test. It read the frequencies after the difference quotient had moved the design, and it used p = 4, with which the pair contributes 2e-4 of the response.
+
+**ST7.** The two paths add the same numbers in another order. A shell of this slenderness has a condition number near 1e6, so 1e-10 is what can be expected.
+
+**ST9 found a fault:** a mesh with a single element has no neighbours, and the gradient of the strains stopped with an error of NumPy. It is now zero there.
