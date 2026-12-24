@@ -1,6 +1,6 @@
 # Geliştirme listesi (üretilmiş dosya; kaynak `backlog.json` ve `schemas/research_tasks.json`)
 
-93 işin 13'i bitti, 3'si kısmen bitti, 77'i açık (2026-12-24). "Bitti", bütün kabul ölçütlerinin ölçülmüş bir sonuçla karşılandığı anlamına gelir; dayanağı aşağıda ve ilgili ön kayıtta. Yeniden üretim: `python tests/toporlogy/test_backlog.py --write`; sıradakiler: `--ready`.
+93 işin 13'i bitti, 4'si kısmen bitti, 76'i açık (2026-12-24). "Bitti", bütün kabul ölçütlerinin ölçülmüş bir sonuçla karşılandığı anlamına gelir; dayanağı aşağıda ve ilgili ön kayıtta. Yeniden üretim: `python tests/toporlogy/test_backlog.py --write`; sıradakiler: `--ready`.
 
 | Aşama | Bitti | Kısmen | Açık |
 |:---|---:|---:|---:|
@@ -8,7 +8,7 @@
 | 1 Bilimsel güvence ve malzeme sözleşmeleri | 4 | 0 | 5 |
 | 2 Bağımsız ve deneysel doğrulama | 4 | 1 | 5 |
 | 3 Genel türevlenebilir mekanik | 2 | 1 | 3 |
-| 4 Genel ağda yapısal optimizasyon | 0 | 0 | 4 |
+| 4 Genel ağda yapısal optimizasyon | 0 | 1 | 3 |
 | 5 Kompozit yapı mekaniği | 0 | 0 | 11 |
 | 6 Kırılma, doğrusal olmayan kararlılık, göçme | 0 | 0 | 10 |
 | 7 Yorulma, yapı dinamiği, temas | 0 | 0 | 16 |
@@ -35,8 +35,8 @@ Bağımlılıkları karşılanmış, puan sırasıyla ilk on beş:
 | WP06-T4 | Isıl-elastik homojenleştirme: etkin genleşme ve iletkenlik aynı kayıtta | 8 | F | 3.90 | 1 |
 | WP07-T1 | Kafeslerin yönlü rijitliği: kübik C(ρ) doğrudan tensör elastisitesine | 8 | F | 3.90 | 2 |
 | WP11-T3 | Sıkışmaz plastik akış için F-bar ya da karma u–p (HistoryProblem) | 6 | C | 3.90 | 2 |
+| WP17-T2 | Genel ağda çok ızgara önkoşulu ve matrissiz çarpım | 4 | C | 3.88 | 1 |
 | WP14-T3 | Uncertis köprüsü: kalibrasyon, belirsizlik ve güvenilirlik | 2 | C | 3.83 | 3 |
-| WP15-T4 | Olay kuralı: düzgün, kırık ve sıçramalı yanıtların etiketi | 3 | C | 3.83 | 4 |
 
 ## Biten ve kısmen biten işler
 
@@ -113,6 +113,19 @@ Dilim: [SE1](../foundations/prereg/SE1_element_products.md)
 
 Kanıt: `src/toporlogy/fem/mesh/kernels.py`, `tests/toporlogy/test_element_products.py`.
 Kalan: four of the seven places; creep_topology, viscoelastic_topology and kernels.stiffness keep the old product, because their records are bit for bit and can only be renewed on the reference machine.
+
+### WP11-T2 Genel ağda fizik operatörü: gerilme, burkulma, modal ve yük durumu desteği — kısmen
+
+Dilim: [SC3](../foundations/prereg/SC3_mesh_responses.md)
+
+| Kabul ölçütü | Sonuç |
+|:---|:---|
+| düzenli ağda ızgara yolu ile ≤ 1e-10 | met: at most 1.6e-13 (failure index), 4.3e-13 (buckling), 1.7e-14 (frequencies), values and gradients |
+| ızgara yolunun süresi ±%2 içinde kalır | open: the bits are equal; 2 % of time cannot be seen on this machine, where the same code varies by up to 1.6 |
+| her yanıt Taylor testinden geçer | met: six responses on seven elements, orders 1.99 to 2.05, central differences at most 5.7e-7 |
+
+Kanıt: `src/toporlogy/optimization/mesh_responses.py`, `tests/toporlogy/test_mesh_responses.py`.
+Kalan: thermoelastic loads, shells, YAML keys; the time to be measured on a quiet machine.
 
 ### WP14-T1 Malzeme kartı 2: tam künye ve beş veri türü — bitti
 
@@ -303,14 +316,14 @@ Kalan: one million unknowns need about 16 GB with this factor; not tried.
 | WP09-T2 | Doğrusal olmayan kararlılık Study yanıtı: limit yük ve son yük | 6 | E | açık | WP15-T4 |
 | WP09-T3 | Başlangıç burkulma sonrası katsayıları ve kusura dayanıklı tasarım | 6 | E | açık | WP09-T2 |
 | WP09-T4 | Katmanlı kabukta geometrik rijitlik ve burkulma yanıtı | 5 | D | açık | WP03-T1 |
-| WP10-T1 | Eşleşmeyen ağlarda yüzey-yüzey temas (küçük kayma, dual mortar) | 7 | E | açık | WP11-T2 |
+| WP10-T1 | Eşleşmeyen ağlarda yüzey-yüzey temas (küçük kayma, dual mortar) | 7 | E | açık | — |
 | WP10-T2 | Üç boyutta Coulomb sürtünmesi | 7 | E | açık | WP10-T1 |
 | WP10-T3 | Ön yüklü cıvatanın FE modeli ve 5020B formülleriyle karşılaştırma | 7 | E | açık | WP10-T1 |
 | WP10-T4 | Temas içeren tasarımda türev: etkin küme adjointi ve üçüncü ortam | 7 | E | açık | WP10-T1, WP15-T4 |
 | WP11-T1 | Eleman çarpımlarının iki adımda kurulması (yedi yer) | 0 | A | kısmen | — |
-| WP11-T2 | Genel ağda fizik operatörü: gerilme, burkulma, modal ve yük durumu desteği | 4 | C | açık | — |
+| WP11-T2 | Genel ağda fizik operatörü: gerilme, burkulma, modal ve yük durumu desteği | 4 | C | kısmen | — |
 | WP11-T3 | Sıkışmaz plastik akış için F-bar ya da karma u–p (HistoryProblem) | 6 | C | açık | — |
-| WP11-T4 | Hedef odaklı hata kestirimi: yanıtın ve tasarım türevinin hatası | 4 | C | açık | WP11-T2 |
+| WP11-T4 | Hedef odaklı hata kestirimi: yanıtın ve tasarım türevinin hatası | 4 | C | açık | — |
 | WP12-T1 | Uzay aracı zinciri: etkin modal kütle, taban uyarımı, şok tepki spektrumu | 7 | E | açık | — |
 | WP12-T2 | Craig–Bampton indirgemesi ve kesme hatası | 7 | E | açık | WP12-T1 |
 | WP12-T3 | Çok eksenli rastgele titreşim: çapraz tayf matrisi | 7 | E | açık | WP12-T1 |
@@ -337,11 +350,11 @@ Kalan: one million unknowns need about 16 GB with this factor; not tried.
 | WP16-T5 | Tolerans kuralı: koşul sayısı ve ayrıklaştırma hatasından eşik | 2 | B | bitti | — |
 | WP17-T1 | Performans tabanı ve gerileme izleme | 0 | A | bitti | — |
 | WP17-T5 | Genel ağda koordinat tabanlı iç içe bölme: simetrik teğette süper düğümlü Cholesky, değilse aynı sırayla LU | 0 | A | bitti | — |
-| WP17-T2 | Genel ağda çok ızgara önkoşulu ve matrissiz çarpım | 4 | C | açık | WP11-T2 |
+| WP17-T2 | Genel ağda çok ızgara önkoşulu ve matrissiz çarpım | 4 | C | açık | — |
 | WP17-T3 | Mikro çözümlerin paralel yürütülmesi | 8 | F | açık | WP06-T1 |
 | WP17-T4 | Dağıtık bellek (MPI) | 4 | later | açık | WP17-T2 |
 | WP18-T1 | Demonstratör A: kompozit uydu paneli | 9 | D | açık | WP03-T3, WP03-T4, WP03-T6, WP03-T8, WP09-T4, WP12-T1 |
-| WP18-T2 | Demonstratör B: metal braket | 9 | E | açık | WP10-T3, WP08-T2, WP08-T5, WP12-T3, WP11-T2 |
+| WP18-T2 | Demonstratör B: metal braket | 9 | E | açık | WP10-T3, WP08-T2, WP08-T5, WP12-T3 |
 | WP18-T3 | Demonstratör C: eklemeli imalat kafesi | 9 | F | açık | WP07-T2, WP07-T3, WP07-T4 |
 | WP18-T4 | Demonstratör D: yüksek sıcaklık parçası | 9 | later | açık | WP02-T3, WP08-T3, WP13-T1 |
 | WP18-T5 | Demonstratör E: kompozit basınçlı kap | 9 | D | açık | WP03-T3, WP03-T7, WP09-T4 |

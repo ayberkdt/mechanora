@@ -43,3 +43,32 @@ mesh in bending.
 ## Not in this slice
 
 Shells; incompatible modes; thermoelastic loads on a mesh; stress of a history as a local constraint inside the study (possible by hand through `HistoryView.stress`); YAML keys for these responses.
+
+## Result (2026-12-24)
+
+**Run 1** (`docs/olcumler/sc3_ilk_kosu.txt`, at `a6e0a5d`): 31 passed, 12 failed. All twelve were faults of the checks, none of the code:
+
+- GM2 (one case) and GM4 (all seven meshes): the sideways force chosen as the preload buckles these meshes by itself, and the code refused it with that message. The force is now five and twenty times smaller.
+- GM3: the test asked the grid domain for an attribute it does not have.
+- GM5 (T6 in bending): the test built its densities in single precision.
+- GM11: with densities of 0.75 to 0.95 the beam stayed elastic, so its permanent sag was zero. The gradient is now taken between 0.6 and 0.8, where it yields.
+
+No limit was changed.
+
+**Last run** (`docs/olcumler/sc3_son_kosu.txt`): 43 passed.
+
+| Check | Result |
+|---|---|
+| GM1 failure index on the grid | value and gradient at most 1.6e-13 |
+| GM2 buckling; GM3 frequencies | value 4.3e-13 and 3.2e-15; gradient 7.9e-14 and 1.7e-14 |
+| GM4 | central differences at most 5.7e-7 over 42 pairs; orders 1.99 to 2.05 |
+| GM5 column and cantilever | load −0.05 % (T6), −0.03 % (Q9), +0.14 % (Q4); frequency −0.16, −0.14 and −0.07 % |
+| GM9 | 7.9e-8 with the displacements, an error of 1.3 without them |
+| GM10 bracket | volume 0.80 → 0.495 at the stress limit; largest index in solid cells 1.08 |
+| GM10 column | volume 0.70 → 0.407; buckling at 1.000 and frequency at 1.026 of the demand; first mode has 34 % of its energy in cells below density 0.5 |
+| GM11 | the squared permanent sag falls from 0.080 to 0.0013 mm² at the same volume, in 15 iterations |
+| GM13 bits | equal in all eight digests |
+| GM13 time | **not decidable on this machine**: medians of the *same* code differ between two runs by up to 1.6, so 2 % cannot be seen. The separation adds one function call to a solve of milliseconds |
+
+**What this does not show:** the load factors and frequencies were compared with beam theory and with the grid code of this library, not with another program. A design that meets a linear buckling
+limit can collapse below it, because the analysis knows neither imperfections nor yielding. The three designs show that the pieces work together; nothing says that they are the best ones.

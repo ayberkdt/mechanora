@@ -46,7 +46,8 @@
   "SB5b": "docs/foundations/prereg/SB5b_in625_orientation.md",
   "SB6": "docs/foundations/prereg/SB6_traceability.md",
   "SC1": "docs/foundations/prereg/SC1_update_derivative.md",
-  "SC2": "docs/foundations/prereg/SC2_history_adjoint.md"
+  "SC2": "docs/foundations/prereg/SC2_history_adjoint.md",
+  "SC3": "docs/foundations/prereg/SC3_mesh_responses.md"
  },
  "tasks": [
   {
@@ -467,7 +468,20 @@
    "id": "WP11-T2",
    "phase": 4,
    "sprint": "C",
-   "state": "open"
+   "state": "partly",
+   "slices": [
+    "SC3"
+   ],
+   "results": [
+    "met: at most 1.6e-13 (failure index), 4.3e-13 (buckling), 1.7e-14 (frequencies), values and gradients",
+    "open: the bits are equal; 2 % of time cannot be seen on this machine, where the same code varies by up to 1.6",
+    "met: six responses on seven elements, orders 1.99 to 2.05, central differences at most 5.7e-7"
+   ],
+   "evidence": [
+    "src/toporlogy/optimization/mesh_responses.py",
+    "tests/toporlogy/test_mesh_responses.py"
+   ],
+   "left": "thermoelastic loads, shells, YAML keys; the time to be measured on a quiet machine"
   },
   {
    "id": "WP11-T3",

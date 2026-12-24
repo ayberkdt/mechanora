@@ -59,7 +59,7 @@ def both(dim: int) -> tuple[Domain, Elasticity, MeshDomain, MeshElasticity, np.n
     end = np.flatnonzero(X[:, 0] > X[:, 0].max() - 1e-9)
     F = np.zeros((d.ndof, 2))
     F[dim * end, 0] = -1.0 / len(end)
-    F[dim * end + 1, 1] = -0.05 / len(end)
+    F[dim * end + 1, 1] = -0.01 / len(end)                                  # run 1: 0.05, which buckles the 2-D block
     D = D_plane_stress(NU) if dim == 2 else D_iso(NU)
     m = MeshDomain(Mesh.from_domain(d))
     x = np.random.default_rng(1).uniform(0.3, 1.0, d.shape)
@@ -124,8 +124,8 @@ def test_gm3_frequencies_on_a_grid(dim: int) -> None:
     d, grid, m, mesh, F, x, D = both(dim)
     modal = Modal(d, grid.fixed, element=grid.element, elasticity=D)
     own = M.MeshModal(mesh)
-    for p, nodes in ((modal, [d.n_nodes - 1]), (own, [d.n_nodes - 1])):
-        p.add_point_mass(nodes, 0.4)
+    modal.add_point_mass([d.ndof // dim - 1], 0.4)
+    own.add_point_mass([d.ndof // dim - 1], 0.4)
     a, b = (value_and_gradient(lambda c: eigenvalues(c, 5), q, p, F, x, False) for q, p in ((d, modal), (m, own)))
     print(f"GM3 {dim}-D: value {rel(b[0], a[0]):.1e}, gradient {rel(b[1], a[1]):.1e}")
     assert rel(b[0], a[0]) <= 1e-10 and rel(b[1], a[1]) <= 1e-7
@@ -143,7 +143,7 @@ def distorted(element: str) -> tuple[MeshDomain, MeshElasticity, np.ndarray, Any
     left, end = np.flatnonzero(m.points[:, 0] < 1e-9), np.flatnonzero(m.points[:, 0] > 3.0 - 1e-9)
     F = np.zeros((m.n_nodes * dim, 2))
     F[dim * end, 0] = -1.0 / len(end)
-    F[dim * end + 1, 1] = -0.05 / len(end)
+    F[dim * end + 1, 1] = -0.0025 / len(end)                                    # run 1: 0.05, which buckles every mesh
     dom = MeshDomain(m)
     return dom, MeshElasticity(dom, D, (dim * left[:, None] + np.arange(dim)).ravel()), F, D
 
@@ -157,7 +157,7 @@ def responses(dom: MeshDomain, D: Any) -> dict[str, Any]:
             "buckling": buckling.BucklingKS(4, rho=20.0, scale=1.0),
             "buckling with a preload": buckling.BucklingKS(4, rho=20.0, scale=1.0, preload_case=1),
             "frequency": MinEigenvalueKS(4, rho=20.0, scale=0.01),
-            "two load cases": Compliance([1.0, 40.0])}
+            "two load cases": Compliance([1.0, 1.6e4])}
 
 
 @pytest.mark.parametrize("element", ["T3", "T6", "Q4", "Q9", "T4", "T10", "H8"])
@@ -222,7 +222,8 @@ def test_gm5_the_index_of_a_linear_stress(element: str) -> None:
     u = np.zeros((m.n_nodes, m.dim))
     u[:, 0], u[:, 1] = -k * P[:, 0] * (P[:, 1] - 0.5), 0.5 * k * P[:, 0] ** 2
     f = M.MeshFailureIndex(dom, Criterion("von_mises", METAL), D, degree=2, E0=7.0)
-    ctx = EvalContext(dom, torch.ones(dom.shape), torch.ones(dom.shape), torch.tensor(u.reshape(-1, 1)))
+    one = torch.ones(dom.shape, dtype=torch.float64)
+    ctx = EvalContext(dom, one, one, torch.tensor(u.reshape(-1, 1)))                                # type: ignore[arg-type]
     from toporlogy.fem.mesh import kernels as kn
     from toporlogy.fem.mesh.quadrature import rule
     q = rule(m.ref.cell, 2)
@@ -416,7 +417,7 @@ def test_gm11_a_history_in_a_study(monkeypatch: pytest.MonkeyPatch) -> None:
     s = study(dom, physics, np.zeros((dom.ndof, 1)), M.HistoryResponse("sag"),
               [Constraint(MeshVolume(dom), upper=0.7), Constraint(M.HistoryResponse("work"), upper=1e9)], 0.4)
     rng = np.random.default_rng(11)
-    x, d = rng.uniform(0.75, 0.95, dom.n_design), rng.normal(size=dom.n_design)
+    x, d = rng.uniform(0.6, 0.8, dom.n_design), rng.normal(size=dom.n_design)       # run 1: 0.75 to 0.95, no yielding
     runs = [0]
     step = HistoryProblem.restart
 
