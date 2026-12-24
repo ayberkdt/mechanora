@@ -7,11 +7,11 @@ Kaynak: `tests/toporlogy/_vv_layers.py` (dosya → katman sınıflaması elle, d
 | U unit / property | 67/953 | 3/30 | 1/11 | 16/197 | 37/480 | 9/128 | 34/454 | 8/117 | 18/226 | 6/60 | 7/91 | — |
 | MP material point | 65/811 | — | — | 10/150 | 33/351 | 2/44 | 22/251 | 7/115 | 8/109 | 1/13 | 4/55 | — |
 | EL element patch / quadrature | 27/288 | — | — | 3/32 | 34/389 | 3/55 | 6/74 | 3/36 | 3/40 | 2/23 | 3/40 | — |
-| AS assembly / BC / reactions | 38/468 | 1/23 | 7/77 | 3/75 | 43/508 | 8/115 | 7/141 | 2/59 | 8/129 | 1/19 | 1/20 | — |
-| AN analytical / MMS | 94/1185 | — | 1/11 | 12/187 | 86/986 | 12/177 | 46/565 | 9/144 | 22/291 | 3/36 | 4/59 | — |
-| IS independent solver / implementation | 63/754 | — | 1/14 | 8/141 | 54/707 | 12/200 | 22/284 | 5/92 | 18/253 | 3/42 | 3/47 | — |
-| OG optimization / KKT / gradient | 45/516 | — | 4/40 | 24/279 | 63/643 | 8/104 | 72/710 | 28/320 | 39/445 | 11/125 | 4/69 | — |
-| E2E end-to-end geometry | 10/119 | 5/39 | — | 4/34 | 10/125 | — | 16/150 | 2/27 | 13/110 | 5/34 | 13/114 | — |
+| AS assembly / BC / reactions | 39/485 | 1/23 | 7/77 | 4/92 | 44/525 | 8/115 | 8/158 | 3/76 | 8/129 | 1/19 | 1/20 | — |
+| AN analytical / MMS | 95/1202 | — | 1/11 | 13/204 | 87/1003 | 12/177 | 47/582 | 10/161 | 22/291 | 3/36 | 4/59 | — |
+| IS independent solver / implementation | 64/771 | — | 1/14 | 9/158 | 55/724 | 12/200 | 23/301 | 6/109 | 18/253 | 3/42 | 3/47 | — |
+| OG optimization / KKT / gradient | 46/533 | — | 4/40 | 25/296 | 64/660 | 8/104 | 73/727 | 29/337 | 39/445 | 11/125 | 4/69 | — |
+| E2E end-to-end geometry | 11/136 | 5/39 | — | 5/51 | 11/142 | — | 17/167 | 3/44 | 13/110 | 5/34 | 13/114 | — |
 | IC integration / compatibility | 33/338 | 2/34 | 4/30 | 17/190 | 33/336 | 2/10 | 35/347 | 12/140 | 53/527 | 24/213 | 4/35 | 1/11 |
 | PF performance | 4/42 | — | 2/25 | 1/14 | 7/80 | 5/61 | 4/27 | 1/14 | 2/22 | 2/11 | — | — |
 
@@ -186,6 +186,7 @@ Katman sınıflaması (dosya → katmanlar):
 - `test_mesh_foundations.py`: U, EL, AS, IS
 - `test_mesh_homogenization.py`: AS, AN, IS, OG
 - `test_mesh_locking.py`: AN, IS
+- `test_mesh_responses.py`: AN, AS, IS, OG, E2E
 - `test_mesh_topology.py`: EL, OG
 - `test_mesh_verification.py`: IS, AN
 - `test_mesh_yaml.py`: IC, OG

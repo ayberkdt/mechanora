@@ -4336,7 +4336,8 @@
    ],
    "class": "LinearBuckling"
   },
-  "gauss_operators": "gauss_operators(dim)"
+  "gauss_operators": "gauss_operators(dim)",
+  "largest_inverse_factors": "largest_inverse_factors(K,KG,solve,k,tol)"
  },
  "toporlogy.fem.dynamics_newmark": {
   "Newmark": {
@@ -5403,7 +5404,8 @@
   },
   "SPLU_MAX_DOF": "<int>",
   "element_mass": "element_mass(dim)",
-  "find_clusters": "find_clusters(lam,rel_tol)"
+  "find_clusters": "find_clusters(lam,rel_tol)",
+  "lowest_modes": "lowest_modes(K,M,solve,k,sigma,tol)"
  },
  "toporlogy.fem.nonlinear": {
   "CUTOFF_POLICIES": "<tuple>",
@@ -6297,7 +6299,8 @@
   },
   "HistoryResponses": {
    "attrs": [
-    "evaluate"
+    "evaluate",
+    "values"
    ],
    "class": "HistoryResponses"
   },
@@ -6634,6 +6637,64 @@
   "data_checksum": "data_checksum(path)",
   "read_measured": "read_measured(folder)"
  },
+ "toporlogy.optimization.mesh_responses": {
+  "HistoryResponse": {
+   "attrs": [
+    "name",
+    "needs"
+   ],
+   "class": "HistoryResponse"
+  },
+  "MeshBuckling": {
+   "attrs": [
+    "element_matrices",
+    "element_stress",
+    "geometric_matrix",
+    "localization",
+    "low_density_share",
+    "mode_forms",
+    "modes",
+    "stress_energy_share"
+   ],
+   "class": "MeshBuckling"
+  },
+  "MeshFailureIndex": {
+   "attrs": [
+    "density",
+    "name",
+    "needs",
+    "solid_ratio",
+    "weights"
+   ],
+   "class": "MeshFailureIndex"
+  },
+  "MeshHistory": {
+   "attrs": [
+    "name",
+    "values"
+   ],
+   "class": "MeshHistory"
+  },
+  "MeshModal": {
+   "attrs": [
+    "add_point_mass",
+    "check_cluster_weights",
+    "density",
+    "eigenvalues",
+    "element_modal_energies",
+    "full_modes",
+    "low_density_share",
+    "mass_matrix",
+    "modes_numpy",
+    "n_elements",
+    "n_free",
+    "solve_numpy",
+    "stiffness"
+   ],
+   "class": "MeshModal"
+  },
+  "stress_stiffness_degree": "stress_stiffness_degree(ref)"
+ },
  "toporlogy.optimization.mesh_study": {
   "MeshDomain": {
    "attrs": [
@@ -6643,6 +6704,8 @@
   },
   "MeshElasticity": {
    "attrs": [
+    "factorized",
+    "linear_buckling",
     "name",
     "solve",
     "solve_numpy"
@@ -6944,6 +7007,16 @@
     "weights"
    ],
    "class": "FailureIndex"
+  },
+  "RelaxedIndex": {
+   "attrs": [
+    "density",
+    "name",
+    "needs",
+    "solid_ratio",
+    "weights"
+   ],
+   "class": "RelaxedIndex"
   },
   "VonMises": {
    "attrs": [

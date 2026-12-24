@@ -306,6 +306,8 @@ class _Seeds:
 class _Value(torch.autograd.Function):
     @staticmethod
     def forward(ctx: Any, scale: torch.Tensor, owner: HistoryResponses) -> torch.Tensor:
+        if not ctx.needs_input_grad[0]:
+            return torch.tensor(owner.values(scale.detach().numpy()))
         v, G = owner.evaluate(scale.detach().numpy())
         ctx.G = torch.tensor(G)
         return torch.tensor(v)
@@ -323,6 +325,11 @@ class HistoryResponses:
                  responses: Sequence[Callable[[HistoryView], torch.Tensor]], **options: Any) -> None:
         self.problem, self.path, self.responses, self.options = problem, list(path), list(responses), options
         self.last: SolvedHistory | None = None
+
+    def values(self, scale: np.ndarray) -> np.ndarray:
+        """Values (m,) only: no reverse pass."""
+        self.last = SolvedHistory(self.problem, self.path, scale, **self.options)
+        return np.array([self.last.value(r) for r in self.responses])
 
     def evaluate(self, scale: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
         """Values (m,) and derivatives (m, ne)."""

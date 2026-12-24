@@ -10,11 +10,15 @@ a 1-D "grid" of ``n_cells`` (all active and full, no keep or void cells), so ``S
 * :class:`MeshElasticity`: linear elasticity, ``solve(E, F)`` → U with an autograd backward (self-adjoint);
 * :class:`MeshVolume`: volume fraction weighted by the cell volumes (a :class:`Volume`, so the uniform start applies).
 
+Failure indices, buckling, natural frequencies and the responses of a load history on a mesh:
+:mod:`toporlogy.optimization.mesh_responses`.
+
 :class:`MeshFilterLink` and :class:`MeshVolume` read only the domain's ``centroids`` and ``cell_volume``, so they also
 serve the shell facets of :class:`~toporlogy.optimization.shell_study.ShellDomain`.
 
 Grid-only links and responses (the grid filters, AM, casting, symmetry tying, multi-phase interpolations, plain
-``Volume``, local volume, stress, stress recovery, connectivity, mass properties, robust realisations) refuse a
+``Volume``, local volume, the grid stress fields, stress recovery, connectivity, mass properties, robust realisations)
+refuse a
 ``MeshDomain`` with a ``ValueError`` naming the component and its mesh counterpart where one exists
 (:func:`toporlogy.core.domain.require_grid`; ``docs/olcumler/ag_topoloji_onkayit.md``, RF1-RF3), and so do the grid
 FE physics (GF1-GF3). YAML: a config with ``domain: {type: mesh}`` is built by
@@ -120,16 +124,39 @@ class MeshElasticity:
         self.ke = np.asarray(self.problem.element_stiffness(), float)
         self.cell_dofs = np.asarray(self.problem.cell_dofs)
         self.free = np.setdiff1d(self.problem.active, np.unique(np.asarray(fixed, np.int64)))
+        self.elements, self.edof = domain.active_elements, self.cell_dofs            # the names of the grid physics
         self.n_solves = 0
+        self._last: tuple[np.ndarray, Any, Factorization] | None = None
+
+    def factorized(self, E: np.ndarray) -> tuple[Any, Factorization]:
+        """Stiffness of the free DOFs (symmetric CSR) for the cell moduli ``E`` and its factorisation; the last one is
+        kept, so that buckling and compliance of one design share it."""
+        Ev = np.asarray(E, float).reshape(-1)
+        if self._last is None or not np.array_equal(self._last[0], Ev):
+            self._last = None                                                     # the old factor goes first
+            fr = self.free
+            K = self.problem.pattern.assemble(Ev[:, None, None] * self.ke)
+            self._last = (Ev.copy(), K[fr][:, fr].tocsr(), self.problem.factorize(K, fr))
+        return self._last[1], self._last[2]
+
+    def linear_buckling(self) -> Any:
+        """The buckling operator of this physics (:mod:`toporlogy.optimization.buckling` asks for it)."""
+        from toporlogy.optimization.mesh_responses import MeshBuckling
+        return MeshBuckling(self)
+
+    @property
+    def _A(self) -> Any:
+        """Upper triangle of the last stiffness (mode tracking reads it)."""
+        import scipy.sparse as sp
+        return None if self._last is None else sp.triu(self._last[1]).tocsr()
 
     def solve_numpy(self, E: np.ndarray, F: Any) -> tuple[np.ndarray, Factorization]:
         F2 = np.asarray(F, float)
         F2 = F2[:, None] if F2.ndim == 1 else F2
         if F2.shape[0] != self.problem.ndof:
             raise ValueError(f"loads have {F2.shape[0]} rows, the mesh {self.problem.ndof} DOFs")
-        K = self.problem.pattern.assemble(np.asarray(E, float).reshape(-1)[:, None, None] * self.ke)
         fr = self.free
-        fact = self.problem.factorize(K, fr)
+        fact = self.factorized(E)[1]
         U = np.zeros_like(F2)
         U[fr] = fact.solve(F2[fr]).reshape(len(fr), -1)
         self.n_solves += 1
