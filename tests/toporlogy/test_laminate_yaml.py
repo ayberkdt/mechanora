@@ -164,7 +164,7 @@ def test_yl6_zones_boxes_and_all_responses() -> None:
     assert s.study.F[:, 0].reshape(-1, 6)[:, 2].sum() == pytest.approx(500 + 0.001 * 800 * 500, rel=1e-12)
     ev = s.study.evaluate(np.full(4, 0.4))
     assert np.isfinite(ev.g).all() and np.isfinite(ev.dg).all() and s.study.objective.name == "displacement_ratio"
-    areas = np.array([[12, 4, 8]]) / 24 * 800 * 500                                                  # zones 0, 1, 2
+    areas = np.array([[12, 8, 4]]) / 24 * 800 * 500                                                  # zones 0, 1, 2
     plies = 2 * 1.57e-9 * np.array([2 * 0.35 + 0.35 + 0.35, 0.4, 2 * 0.35 + 0.35 + 0.35]) + 5e-11 * 19.6
     assert (float(ev.g[0]) + 1) * 0.002 == pytest.approx(float((areas * plies).sum()), rel=1e-9)
     for obj in ("mass", {"type": "frequency", "f_min": 50}, {"type": "buckling", "load_factor": 2.0}):
@@ -179,7 +179,7 @@ BAD: list[tuple[str, dict[str, Any], str, str]] = [
     ("start outside", {"variables.t0": [0.1, 0.5, 0.9]}, "variables.t0", "the start must lie between"),
     ("zero thickness", {"variables.t0": [0.0, 0.5]}, "variables", "must be positive"),
     ("negative stiffness", {"materials.ply.E": [-1, 2, 3]}, "materials.ply.E.0", "must be > 0"),
-    ("impossible Poisson ratio", {"materials.ply.nu": [6.0, 0.3, 0.3]}, "materials.ply", ""),
+    ("impossible Poisson ratio", {"materials.ply.nu": [6.0, 0.3, 0.3]}, "materials.ply", "not positive definite"),
     ("no G", {"materials.ply": {"E": [1, 1, 1], "nu": [0, 0, 0]}}, "materials.ply.G", r"\[G12, G13, G23\]"),
     ("strength incomplete", {"materials.ply.strength": {"Xt": 1.0}}, "materials.ply.strength.Yc", "missing"),
     ("no density", {"materials.ply.rho": None}, "materials", "density rho of every material: ply"),
@@ -208,13 +208,13 @@ BAD: list[tuple[str, dict[str, Any], str, str]] = [
     ("post step", {"post": ["export"]}, "post.0", r"design \| vtu"),
     ("wrong knockdown", {"constraints": [{"type": "sandwich", "knockdown": {"wrinkling": 1.5}}]}, "constraints.0", "knockdown"),
     ("no core", {"layup.middle": None, "layup.layers": [["ply", 0, "t0"], ["ply", 45, "t45"], ["ply", 90, "t90"], ["ply", 0, "core"]],
-                 "constraints": [{"type": "interlaminar", "part": "core"}, {"type": "mass", "upper": 1.0}]}, None, "has no core"),      # type: ignore[list-item]
+                 "constraints": [{"type": "interlaminar", "part": "core"}]}, "constraints.0", "no layup has a core"),
 ]
 
 
 @pytest.mark.parametrize("what,change,path,message", BAD, ids=[b[0] for b in BAD])
-def test_yl7_refusals(what: str, change: dict[str, Any], path: str | None, message: str) -> None:
-    """Every fault is reported at its place before anything is solved (the last one with the first evaluation)."""
+def test_yl7_refusals(what: str, change: dict[str, Any], path: str, message: str) -> None:
+    """Every fault is reported at its place before anything is solved."""
     cfg = small()
     for k, v in change.items():
         at, keys = cfg, k.split(".")
@@ -224,10 +224,6 @@ def test_yl7_refusals(what: str, change: dict[str, Any], path: str | None, messa
             at.pop(keys[-1])
         else:
             at[keys[-1]] = copy.deepcopy(v)
-    if path is None:
-        with pytest.raises(ValueError, match=message):
-            build_setup(cfg, []).study.evaluate(np.full(4, 0.5))
-        return
     with pytest.raises(ConfigError, match=message) as e:
         build_setup(cfg, [])
     assert path in [p for p, _ in e.value.errors], e.value.errors

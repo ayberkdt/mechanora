@@ -2912,6 +2912,365 @@
    }
   ]
  },
+ "examples/research/laminate_panel.yaml": {
+  "constraints": [
+   {
+    "f_min": 60.0,
+    "n_modes": 6,
+    "type": "frequency"
+   },
+   {
+    "cases": [
+     "launch_1",
+     "launch_2"
+    ],
+    "load_factor": 1.5,
+    "n_modes": 4,
+    "type": "buckling"
+   },
+   {
+    "alpha": 1.0,
+    "cases": null,
+    "criterion": "hashin",
+    "factor": 1.5,
+    "type": "strength"
+   },
+   {
+    "cases": null,
+    "factor": 1.5,
+    "knockdown": {
+     "dimpling": 0.5,
+     "wrinkling": 0.5
+    },
+    "type": "sandwich"
+   },
+   {
+    "G": 0.2774,
+    "G_core": null,
+    "cases": null,
+    "factor": 1.5,
+    "type": "delamination"
+   }
+  ],
+  "domain": {
+   "n": [
+    12,
+    8
+   ],
+   "size": [
+    800.0,
+    500.0
+   ],
+   "surface": "rectangle",
+   "type": "laminate"
+  },
+  "layup": {
+   "layers": [
+    [
+     "ply",
+     45,
+     "t45"
+    ],
+    [
+     "ply",
+     -45,
+     "t45"
+    ],
+    [
+     "ply",
+     0,
+     "t0"
+    ],
+    [
+     "ply",
+     90,
+     "t90"
+    ]
+   ],
+   "middle": [
+    "honeycomb",
+    0,
+    "core"
+   ],
+   "symmetric": true
+  },
+  "load_cases": [
+   {
+    "gravity": [
+     0.0,
+     0.0,
+     -196133.0
+    ],
+    "loads": [
+     {
+      "distribute": "traction",
+      "force": [
+       0.0,
+       -120000.0,
+       0.0
+      ],
+      "set": "top"
+     }
+    ],
+    "name": "launch_1",
+    "temperature": {
+     "gradient": 0.0,
+     "uniform": 0.0
+    }
+   },
+   {
+    "gravity": [
+     0.0,
+     0.0,
+     196133.0
+    ],
+    "loads": [
+     {
+      "distribute": "traction",
+      "force": [
+       48000.0,
+       0.0,
+       0.0
+      ],
+      "set": "top"
+     },
+     {
+      "distribute": "traction",
+      "force": [
+       -48000.0,
+       0.0,
+       0.0
+      ],
+      "set": "bottom"
+     },
+     {
+      "distribute": "traction",
+      "force": [
+       0.0,
+       30000.0,
+       0.0
+      ],
+      "set": "right"
+     },
+     {
+      "distribute": "traction",
+      "force": [
+       0.0,
+       -30000.0,
+       0.0
+      ],
+      "set": "left"
+     }
+    ],
+    "name": "launch_2",
+    "temperature": {
+     "gradient": 0.0,
+     "uniform": 0.0
+    }
+   },
+   {
+    "gravity": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "loads": [],
+    "name": "cold",
+    "temperature": {
+     "gradient": 0.5,
+     "uniform": -70.0
+    }
+   }
+  ],
+  "masses": [
+   {
+    "box": [
+     [
+      320.0,
+      170.0,
+      -1.0
+     ],
+     [
+      480.0,
+      330.0,
+      1.0
+     ]
+    ],
+    "mass": 0.012
+   }
+  ],
+  "materials": {
+   "honeycomb": {
+    "E": [
+     1.0,
+     1.0,
+     1000.0
+    ],
+    "G": [
+     1.0,
+     310.0,
+     150.0
+    ],
+    "alpha": [
+     2.3e-05,
+     2.3e-05
+    ],
+    "core": {
+     "S13": 1.5,
+     "S23": 0.85,
+     "cell": 4.8
+    },
+    "nu": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rho": 5e-11
+   },
+   "ply": {
+    "E": [
+     171420.0,
+     9080.0,
+     9080.0
+    ],
+    "G": [
+     5290.0,
+     5290.0,
+     3130.0
+    ],
+    "alpha": [
+     -5e-07,
+     2.6e-05
+    ],
+    "nu": [
+     0.32,
+     0.32,
+     0.45
+    ],
+    "rho": 1.57e-09,
+    "strength": {
+     "S12": 92.3,
+     "S23": 80.0,
+     "Xc": 1200.1,
+     "Xt": 2326.2,
+     "Yc": 199.8,
+     "Yt": 62.3
+    }
+   }
+  },
+  "name": "laminate_panel",
+  "objective": {
+   "type": "mass"
+  },
+  "optimizer": {
+   "albefa": 0.1,
+   "asydecr": 0.7,
+   "asyincr": 1.2,
+   "asyinit": 0.5,
+   "asymax": 10.0,
+   "asymin": 0.01,
+   "c": 1000.0,
+   "conservative_tol": 1e-09,
+   "d": 1.0,
+   "max_inner": 15,
+   "move": 1.0,
+   "normalise": "first",
+   "rho_init": 0.1,
+   "rho_min": 1e-06,
+   "type": "gcmma"
+  },
+  "output": {
+   "folder": "runs",
+   "snapshot_every": 0
+  },
+  "post": [
+   {
+    "name": "design",
+    "type": "design"
+   },
+   {
+    "name": "result",
+    "type": "vtu"
+   }
+  ],
+  "run": {
+   "checkpoint_every": 0,
+   "feasibility_tol": 0.001,
+   "max_iter": 40,
+   "move_beta_ref": null,
+   "seed": 0,
+   "start": null,
+   "tol": 1e-05
+  },
+  "schedule": null,
+  "supports": [
+   {
+    "fix": [
+     "w"
+    ],
+    "set": "left"
+   },
+   {
+    "fix": [
+     "w"
+    ],
+    "set": "right"
+   },
+   {
+    "fix": [
+     "w"
+    ],
+    "set": "top"
+   },
+   {
+    "fix": [
+     "v",
+     "w"
+    ],
+    "set": "bottom"
+   },
+   {
+    "box": [
+     [
+      0.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      0.0
+     ]
+    ],
+    "fix": [
+     "u"
+    ]
+   }
+  ],
+  "variables": {
+   "core": [
+    6.0,
+    40.0,
+    26.0
+   ],
+   "t0": [
+    0.05,
+    0.8,
+    0.3
+   ],
+   "t45": [
+    0.05,
+    0.8,
+    0.3
+   ],
+   "t90": [
+    0.05,
+    0.8,
+    0.3
+   ]
+  },
+  "zones": []
+ },
  "examples/research/mbb_simpl2d.yaml": {
   "chain": [
    {

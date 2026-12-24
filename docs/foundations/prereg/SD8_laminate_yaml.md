@@ -26,3 +26,20 @@ Three trial runs of the example from the command line (0.9454 kg on 12 × 8 face
 | YL6 | zones, loads on a box, every response and objective; mass by hand | 1e-9 | exact |
 | YL7 | 34 faulty files: refused at the right key, with a message that names the path | — | — |
 | YL8 | a run stopped after four steps and resumed | 1e-12 | the state is stored in full |
+
+## Result
+
+Added after the runs; everything above is as committed before the first one. Logs: `docs/olcumler/sd8_ilk_kosu.txt`, `docs/olcumler/sd8_son_kosu.txt`.
+
+| ID | Run 1 | Last run |
+|---|---|---|
+| YL1 | passed | the same bits |
+| YL2 | passed | equal |
+| YL3 | passed | 6 × 4 facets: 0.997 kg for 60 Hz, 1.069 kg for 70 Hz |
+| YL4 | passed | load 2e-16; derivatives 6e-7; with the load held 14 % off |
+| YL5 | passed | 1e-9 |
+| YL6 | **failed**: areas of two zones exchanged in the hand calculation | passed |
+| YL7 | 33 of 34; **failed**: the file without a core was refused for another reason | 34 of 34 |
+| YL8 | passed | the same bits |
+
+The last case of YL7 showed a fault of the code: `sandwich` for a lay-up without a core gave no constraint and no message, and `interlaminar` for the core was refused only at the first evaluation. Both are refused while the file is read now. The message for an impossible Poisson ratio was not checked in the first run (an empty pattern), now it is.

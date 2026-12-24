@@ -1,0 +1,78 @@
+YL1 0.0
+..RUN           laminate_panel -> /tmp/pytest-of-root/pytest-221/test_yl3_the_example_from_the_0/b
+problem       rectangle 800 x 500, 6 x 4 facets, 24 facets, 35 nodes | 4 variables | 182 free DOFs | 3 load cases | GCMMA | 23 constraints | max 30 it
+warning       3 loaded DOF(s) are also fixed; their load does no work
+post          design  core 25.99, t0 0.05, t45 0.05, t90 0.2871 | 0.0 s
+post          vtu  result.vtu: 3 cell and 6 point arrays | 0.0 s
+RESULT        ok | mass 1.06889e-03 | frequency_ratio 1 <= 1 | zone 0 dimpling 0.6666 <= 0.6667 | delamination_index 0.4074 <= 0.6667 | zone 0 layer 1 fibre_compression 0.4012 <= 0.6667 | +19 more | 24/30 it | 30.2 s | grey -
+NEXT          python -m toporlogy show /tmp/pytest-of-root/pytest-221/test_yl3_the_example_from_the_0/b
+RUN           /tmp/pytest-of-root/pytest-221/test_yl3_the_example_from_the_0/a
+status        ok (21 of 30 iterations)
+objective     mass 9.96641e-04
+constraint    frequency_ratio 1 <= 1  PASS
+constraint    buckling_ratio 0.3802 <= 1  PASS
+constraint    zone 0 layer 0 fibre_tension 0.1398 <= 0.6667  PASS
+constraint    zone 0 layer 0 fibre_compression 0.1788 <= 0.6667  PASS
+constraint    zone 0 layer 0 matrix_tension 0.2696 <= 0.6667  PASS
+constraint    zone 0 layer 0 matrix_compression 0.1911 <= 0.6667  PASS
+constraint    zone 0 layer 1 fibre_tension 0 <= 0.6667  PASS
+constraint    zone 0 layer 1 fibre_compression 0.2699 <= 0.6667  PASS
+constraint    zone 0 layer 1 matrix_tension 0.2694 <= 0.6667  PASS
+constraint    zone 0 layer 1 matrix_compression 0.1908 <= 0.6667  PASS
+constraint    zone 0 layer 2 fibre_tension 0.189 <= 0.6667  PASS
+constraint    zone 0 layer 2 fibre_compression 0.04092 <= 0.6667  PASS
+constraint    zone 0 layer 2 matrix_tension 0.2719 <= 0.6667  PASS
+constraint    zone 0 layer 2 matrix_compression 0.1877 <= 0.6667  PASS
+constraint    zone 0 layer 3 fibre_tension 0.189 <= 0.6667  PASS
+constraint    zone 0 layer 3 fibre_compression 0.3939 <= 0.6667  PASS
+constraint    zone 0 layer 3 matrix_tension 0.2661 <= 0.6667  PASS
+constraint    zone 0 layer 3 matrix_compression 0.1882 <= 0.6667  PASS
+constraint    zone 0 wrinkling 0.3639 <= 0.6667  PASS
+constraint    zone 0 dimpling 0.6667 <= 0.6667  PASS
+constraint    zone 0 crimping 0.04382 <= 0.6667  PASS
+constraint    zone 0 core shear 0.2163 <= 0.6667  PASS
+constraint    delamination_index 0.4009 <= 0.6667  PASS
+time          24.9 s | grey -
+created       2026-12-24T22:16:38 | git f26bdbe701a0eedad4a83c6020fa5092e5d71afb-dirty
+history       5 of 21 iterations
+  it         mass  frequency_ratio  buckling_ratio  zone 0 layer 0 fibre_tension  change     s
+   1  2.02720e-03           0.3778          0.1291                       0.04843  0.2449   0.8
+   6  9.96779e-04                1          0.3814                        0.1459  0.0032   5.1
+  11  9.96605e-04                1          0.3802                        0.1408  0.0007  10.1
+  16  9.96638e-04                1          0.3801                          0.14  0.0003  17.0
+  21  9.96641e-04                1          0.3802                        0.1398  0.0001  24.3
+NEXT          python -m toporlogy compare /tmp/pytest-of-root/pytest-221/test_yl3_the_example_from_the_0/a <other run folder>
+  run  status         mass  frequency_ratio  buckling_ratio  zone 0 layer 0 fibre_tension  zone 0 layer 0 fibre_compression  zone 0 layer 0 matrix_tension  zone 0 layer 0 matrix_compression  zone 0 layer 1 fibre_tension  zone 0 layer 1 fibre_compression  zone 0 layer 1 matrix_tension  zone 0 layer 1 matrix_compression  zone 0 layer 2 fibre_tension  zone 0 layer 2 fibre_compression  zone 0 layer 2 matrix_tension  zone 0 layer 2 matrix_compression  zone 0 layer 3 fibre_tension  zone 0 layer 3 fibre_compression  zone 0 layer 3 matrix_tension  zone 0 layer 3 matrix_compression  zone 0 wrinkling  zone 0 dimpling  zone 0 crimping  zone 0 core shear  delamination_index  it     s  grey
+* a    ok      9.96641e-04                1          0.3802                        0.1398                            0.1788                         0.2696                             0.1911                             0                            0.2699                         0.2694                             0.1908                         0.189                           0.04092                         0.2719                             0.1877                         0.189                            0.3939                         0.2661                             0.1882            0.3639           0.6667          0.04382             0.2163              0.4009  21  24.9     -
+  b    ok      1.06889e-03                1          0.2565                        0.2071                            0.1291                          0.259                             0.1205                             0                            0.4012                         0.3097                             0.1205                         0.298                           0.05193                         0.2976                             0.2971                         0.298                             0.248                          0.297                             0.2978            0.3455           0.6666          0.03752             0.1939              0.4074  24  30.2     -
+* lowest mass with every constraint PASS on the returned design
+NEXT          python -m toporlogy show /tmp/pytest-of-root/pytest-221/test_yl3_the_example_from_the_0/a
+REPORT        /tmp/pytest-of-root/pytest-221/test_yl3_the_example_from_the_0/a/report.html  (32 kB, one file, opens in any browser)
+YL3 60 Hz 0.9966409329128345 70 Hz 1.068888646635777 kg
+.YL4 load 2.1679770771359724e-16 resultant 0.0 derivatives 6.174253298653634e-07 load held 0.13666141867152282
+.YL5 [1.1623251250370004e-09, 4.2659209498197015e-12]
+....................................RUN           laminate_panel -> /tmp/pytest-of-root/pytest-221/test_yl8_stop_and_go_on0/whole
+problem       rectangle 800 x 500, 6 x 4 facets, 24 facets, 35 nodes | 4 variables | 182 free DOFs | 3 load cases | GCMMA | 23 constraints | max 8 it
+warning       3 loaded DOF(s) are also fixed; their load does no work
+RESULT        not converged | mass 9.96600e-04 | zone 0 dimpling 0.6668 <= 0.6667 | frequency_ratio 1 <= 1 | delamination_index 0.399 <= 0.6667 | zone 0 layer 3 fibre_compression 0.3925 <= 0.6667 | +19 more | 8/8 it | 8.5 s | grey -
+NEXT          python -m toporlogy run /tmp/pytest-of-root/pytest-221/test_yl8_stop_and_go_on0/panel.yaml --set run.max_iter=16
+RUN           laminate_panel -> /tmp/pytest-of-root/pytest-221/test_yl8_stop_and_go_on0/part
+problem       rectangle 800 x 500, 6 x 4 facets, 24 facets, 35 nodes | 4 variables | 182 free DOFs | 3 load cases | GCMMA | 23 constraints | max 4 it
+warning       3 loaded DOF(s) are also fixed; their load does no work
+RESULT        not converged | mass 9.96917e-04 | zone 0 dimpling 0.6667 <= 0.6667 | frequency_ratio 0.9999 <= 1 | delamination_index 0.4034 <= 0.6667 | zone 0 layer 3 fibre_compression 0.3963 <= 0.6667 | +19 more | 4/4 it | 4.6 s | grey -
+NEXT          python -m toporlogy run /tmp/pytest-of-root/pytest-221/test_yl8_stop_and_go_on0/panel.yaml --set run.max_iter=8
+RUN           laminate_panel -> /tmp/pytest-of-root/pytest-221/test_yl8_stop_and_go_on0/part
+problem       rectangle 800 x 500, 6 x 4 facets, 24 facets, 35 nodes | 4 variables | 182 free DOFs | 3 load cases | GCMMA | 23 constraints | max 8 it
+warning       3 loaded DOF(s) are also fixed; their load does no work
+RESULT        not converged | mass 9.96600e-04 | zone 0 dimpling 0.6668 <= 0.6667 | frequency_ratio 1 <= 1 | delamination_index 0.399 <= 0.6667 | zone 0 layer 3 fibre_compression 0.3925 <= 0.6667 | +19 more | 8/8 it | 4.0 s | grey -
+NEXT          python -m toporlogy run /tmp/pytest-of-root/pytest-221/test_yl8_stop_and_go_on0/panel.yaml --set run.max_iter=16
+YL8 0.0
+.
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+41 passed in 76.95s (0:01:16)

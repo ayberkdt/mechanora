@@ -19,6 +19,7 @@ from typing import Any
 
 import numpy as np
 import pytest
+import torch
 import yaml
 
 from toporlogy.configuration.build import build_setup
@@ -34,8 +35,10 @@ from toporlogy.fem.mesh.history import HistoryProblem
 from toporlogy.fem.mesh.mesh import rectangle
 from toporlogy.fem.shell import FlatShell, cylinder_surface
 from toporlogy.optimization.history_adjoint import HistoryStep, SolvedHistory
+from toporlogy.optimization.laminate_responses import LaminateMass
 from toporlogy.optimization.mesh_responses import MeshBuckling, MeshFailureIndex, MeshModal
 from toporlogy.optimization.mesh_study import MeshDomain
+from toporlogy.optimization.responses import EvalContext
 from toporlogy.optimization.shell_study import ShellDomain, ShellPhysics
 from toporlogy.optimization.strength import Criterion
 from toporlogy.optimization.stress import VonMises
@@ -223,11 +226,18 @@ def _shell_responses() -> None:
     MeshModal(physics)
 
 
+def _laminate_elsewhere() -> None:
+    d = ShellDomain(cylinder_surface(1.0, 1.0, 4, 3, angle=np.pi / 2))
+    physics: Any = ShellPhysics(FlatShell(d.mesh, 0.05, 0.3, np.arange(6)))
+    x = torch.ones(d.mesh.ne, dtype=torch.float64)
+    LaminateMass()(EvalContext(d, x, x, None, physics=physics))                                                # type: ignore[arg-type]
+
+
 def _yaml_responses(name: str, *changes: dict[str, Any]) -> None:
     """Each change is refused by the path of the example; the last refusal goes out."""
     cfg = _example(name)
     for change in changes[:-1]:
-        with pytest.raises(ConfigError, match=r"not supported by the (mesh|shell) path"):
+        with pytest.raises(ConfigError, match=r"not supported by the (mesh|shell) path|not supported here"):
             build_setup({**cfg, **change})
     build_setup({**cfg, **changes[-1]})
 
@@ -313,6 +323,10 @@ RULE_PROBES: dict[str, tuple[Callable[[], Any], type[BaseException], str]] = {
         "shell_cylinder", {"objective": {"type": "stress", "sigma_lim": 1.0}}, {"physics": "modal"}, {"optimizer": "gcmma"},
         {"constraints": [{"response": {"type": "buckling", "load_factor": 1.0}}]}), ConfigError,
         r"response 'buckling' .* not supported by the shell path"),
+    "laminate_yaml_responses": (lambda: _yaml_responses(
+        "laminate_panel", {"objective": "compliance"}, {"post": ["finalize"]}, {"constraints": [{"type": "volume", "upper": 0.5}]}),
+        ConfigError, r"response 'volume' is not supported here .domain type laminate"),
+    "laminate_responses_elsewhere": (_laminate_elsewhere, ValueError, r"LaminateMass needs the physics LaminatePhysics, got ShellPhysics"),
 }
 ENFORCED_RULES = [r.id for r in RULES if r.status == UNSUPPORTED and r.enforced in ("component", "catalog")]
 

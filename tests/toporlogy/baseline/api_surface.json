@@ -1982,6 +1982,12 @@
   "is_history_config": "is_history_config(raw)",
   "resolve_history": "resolve_history(raw)"
  },
+ "toporlogy.configuration.laminate_build": {
+  "LAMINATE_KEYS": "<tuple>",
+  "build_laminate": "build_laminate(r)",
+  "is_laminate_config": "is_laminate_config(raw)",
+  "resolve_laminate": "resolve_laminate(raw)"
+ },
  "toporlogy.configuration.mesh_build": {
   "MESH_KEYS": "<tuple>",
   "build_mesh": "build_mesh(r)",
@@ -2291,6 +2297,7 @@
     "name",
     "onset_separation",
     "state_fields",
+    "symmetric_tangent",
     "toughness",
     "update"
    ],
@@ -2302,7 +2309,8 @@
     "energy"
    ],
    "class": "CohesiveUpdate"
-  }
+  },
+  "HISTORIES": "<tuple>"
  },
  "toporlogy.core.conformance": {
   "CHECKS": "<tuple>",
@@ -3044,8 +3052,10 @@
    ],
    "class": "BendingProfile"
   },
+  "bifurcation_factor": "bifurcation_factor(laminate,stress,kx,ky,highest,tol)",
   "elasticity_bending": "elasticity_bending(laminate,kx,ky,q0,points)",
-  "first_order_bending": "first_order_bending(section,kx,ky,q0,places,recovery)"
+  "first_order_bending": "first_order_bending(section,kx,ky,q0,places,recovery)",
+  "layer_stiffness": "layer_stiffness(M,thickness)"
  },
  "toporlogy.core.laminate_section": {
   "LaminateSection": {
@@ -3085,6 +3095,19 @@
   "section_matrix": "section_matrix(Qbar,Gbar,thicknesses,shear,k)",
   "shear_flow": "shear_flow(Qbar,thicknesses,abd)",
   "thermal_matrix": "thermal_matrix(Qbar,alpha_bar,thicknesses)"
+ },
+ "toporlogy.core.lamination": {
+  "LaminationParameters": {
+   "attrs": [],
+   "class": "LaminationParameters"
+  },
+  "angle_functions": "angle_functions(angles_deg)",
+  "distance_to_laminates": "distance_to_laminates(xi,angles_deg,slots)",
+  "invariant_matrices": "invariant_matrices(material)",
+  "laminate_stiffness": "laminate_stiffness(xi,material,thickness)",
+  "lamination_parameters": "lamination_parameters(angles_deg,thicknesses)",
+  "ply_invariants": "ply_invariants(material)",
+  "support": "support(a,d,angles_deg,points)"
  },
  "toporlogy.core.larc04": {
   "LaRC04LinearShear": {
@@ -3406,6 +3429,34 @@
   "degradation": "degradation(d,k)",
   "split_energy": "split_energy(eps,lam,mu,split,tangent)"
  },
+ "toporlogy.core.ply_damage": {
+  "DAMAGE_MODES": "<tuple>",
+  "LaminateDamage": {
+   "attrs": [
+    "conservative",
+    "evaluate",
+    "initial_state",
+    "kinematics",
+    "name",
+    "physical",
+    "plane_stress",
+    "state_fields"
+   ],
+   "class": "LaminateDamage"
+  },
+  "PLY_MODES": "<tuple>",
+  "PlyElasticity": {
+   "attrs": [],
+   "class": "PlyElasticity"
+  },
+  "PlyToughness": {
+   "attrs": [],
+   "class": "PlyToughness"
+  },
+  "matrix_friction": "matrix_friction(strength,alpha0)",
+  "transverse_shear_strength": "transverse_shear_strength(Yc,alpha0)",
+  "widest_band": "widest_band(E,G,X)"
+ },
  "toporlogy.core.porous_plasticity": {
   "GTN": {
    "attrs": [
@@ -3569,6 +3620,57 @@
    "class": "MaterialRegions"
   }
  },
+ "toporlogy.core.sandwich": {
+  "CoreData": {
+   "attrs": [
+    "S13",
+    "S23",
+    "cell"
+   ],
+   "class": "CoreData"
+  },
+  "CoreSupport": {
+   "attrs": [
+    "slopes",
+    "terms"
+   ],
+   "class": "CoreSupport"
+  },
+  "Face": {
+   "attrs": [
+    "along",
+    "bending",
+    "shear",
+    "shift",
+    "thickness"
+   ],
+   "class": "Face"
+  },
+  "SandwichSection": {
+   "attrs": [
+    "core_thickness",
+    "dimpling",
+    "face_resultants",
+    "faces",
+    "wrinkling"
+   ],
+   "class": "SandwichSection"
+  },
+  "WrinklingMode": {
+   "attrs": [],
+   "class": "WrinklingMode"
+  },
+  "bending_along": "bending_along(D,theta)",
+  "compression": "compression(N,theta)",
+  "core_support": "core_support(core)",
+  "crimping_index": "crimping_index(shear_stiffness,N,knockdown)",
+  "dimpling_index": "dimpling_index(face,N,cell,knockdown,directions)",
+  "face_section": "face_section(Qbar,Gbar,thicknesses)",
+  "neutral_offset": "neutral_offset(shift,thickness,theta,upper)",
+  "worst_direction": "worst_direction(f,N,period,directions)",
+  "wrinkling_index": "wrinkling_index(faces,N,core,tc,angle,knockdown,directions,waves,rounds)",
+  "wrinkling_value": "wrinkling_value(k,theta,faces,n,terms,tc)"
+ },
  "toporlogy.core.spectral": {
   "SPECTRAL_FUNCTIONS": "<tuple>",
   "spectral_frechet": "spectral_frechet(A,H,f,p)",
@@ -3577,6 +3679,24 @@
   "spectral_hvp": "spectral_hvp(A,G,H,f,p)",
   "spectral_second": "spectral_second(A,H,K,f,p)",
   "spectral_vjp": "spectral_vjp(A,G,f,p)"
+ },
+ "toporlogy.core.sublaminate": {
+  "Sublaminate": {
+   "attrs": [
+    "bending",
+    "forces",
+    "growth",
+    "on",
+    "opening",
+    "own",
+    "top"
+   ],
+   "class": "Sublaminate"
+  },
+  "growth_energy": "growth_energy(A,N)",
+  "opening_size": "opening_size(D,N,ratio,angle,degree)",
+  "released_energy": "released_energy(A,N)",
+  "strip_release": "strip_release(n,width,membrane,bending)"
  },
  "toporlogy.core.tensor": {
   "DeformationError": {
@@ -4655,6 +4775,7 @@
     "assemble",
     "boundary_edges",
     "buckling",
+    "effective_masses",
     "element_stiffness",
     "factorized",
     "geometric_form",
@@ -4957,6 +5078,11 @@
   "solve_friction": "solve_friction(problem,f,bc,pairs,mu,u_prev,gap0,max_iter)",
   "tangent_operator": "tangent_operator(pairs,ndof)"
  },
+ "toporlogy.fem.mesh.crack_closure": {
+  "SPECIMENS": "<tuple>",
+  "crack_closure": "crack_closure(points,minus_faces,plus_faces,u,force,tip,width,tol)",
+  "energy_release": "energy_release(specimen,spec,D,nx,ny_arm,cracks,alpha,element,bond,tol)"
+ },
  "toporlogy.fem.mesh.cure_slab": {
   "CureSlab": {
    "attrs": [
@@ -5034,6 +5160,13 @@
   "separation_control": "separation_control(model,opening_max,increment,tol,max_iter,max_cuts,max_steps,path,component)"
  },
  "toporlogy.fem.mesh.history": {
+  "FollowedPath": {
+   "attrs": [
+    "reason",
+    "rejected"
+   ],
+   "class": "FollowedPath"
+  },
   "HistoryPath": {
    "attrs": [
     "reason",
@@ -5046,6 +5179,7 @@
     "B",
     "advance",
     "factorize",
+    "follow",
     "integrate",
     "linearize",
     "restart",
@@ -5165,6 +5299,21 @@
   "stiffness": "stiffness(g,D,thickness)",
   "stiffness_degree": "stiffness_degree(ref)",
   "strain_matrix": "strain_matrix(dNdx)"
+ },
+ "toporlogy.fem.mesh.laminate_damage": {
+  "NotchedLaminate": {
+   "attrs": [
+    "run"
+   ],
+   "class": "NotchedLaminate"
+  },
+  "NotchedResult": {
+   "attrs": [],
+   "class": "NotchedResult"
+  },
+  "band_widths": "band_widths(mesh,angles,normal,mirror,points)",
+  "laminate_strength": "laminate_strength(law,direction,steps,largest)",
+  "transfer_length": "transfer_length(strength,ply_thickness)"
  },
  "toporlogy.fem.mesh.linear": {
   "Factorization": {
@@ -5325,7 +5474,7 @@
   "layup_toughness": "layup_toughness(angles_deg,fibre,opening,sliding)",
   "point_strength": "point_strength(strength,diameter,width,distance,plate)",
   "strip_concentration": "strip_concentration(ratio,plate)",
-  "strip_mesh": "strip_mesh(diameter,width,length,first,growth,around)"
+  "strip_mesh": "strip_mesh(diameter,width,length,first,growth,around,height)"
  },
  "toporlogy.fem.mesh.phase_field": {
   "PhaseFieldProblem": {
@@ -5625,6 +5774,27 @@
   "flat_rectangle": "flat_rectangle(lx,ly,nx,ny)",
   "membrane_matrix": "membrane_matrix(a,b,t,nu)",
   "parametric_surface": "parametric_surface(f,nx,ny,normal)"
+ },
+ "toporlogy.fem.shell_nonlinear": {
+  "EquilibriumPoint": {
+   "attrs": [],
+   "class": "EquilibriumPoint"
+  },
+  "NonlinearShell": {
+   "attrs": [
+    "along",
+    "full",
+    "linearize",
+    "load_steps",
+    "path",
+    "resultants",
+    "solve",
+    "strains"
+   ],
+   "class": "NonlinearShell"
+  },
+  "imperfect": "imperfect(mesh,shape,amplitude)",
+  "southwell": "southwell(factors,deflections)"
  },
  "toporlogy.fem.steady_heat": {
   "FaceSet": {
@@ -6369,6 +6539,45 @@
   "damage_patches": "damage_patches(domain,size,stride,protect)",
   "damage_scan": "damage_scan(physics,E_active,F,patches,loss,E_floor,weights,gradient)"
  },
+ "toporlogy.optimization.fiber_steering": {
+  "AngleGrid": {
+   "attrs": [
+    "basis",
+    "samples",
+    "size"
+   ],
+   "class": "AngleGrid"
+  },
+  "SteeredLayer": {
+   "attrs": [
+    "field",
+    "offset",
+    "sign"
+   ],
+   "class": "SteeredLayer"
+  },
+  "SteeredModel": {
+   "attrs": [
+    "angles",
+    "curvature",
+    "divergence",
+    "elements",
+    "layups",
+    "names",
+    "state"
+   ],
+   "class": "SteeredModel"
+  },
+  "TurningIndex": {
+   "attrs": [
+    "name",
+    "needs",
+    "weights"
+   ],
+   "class": "TurningIndex"
+  },
+  "trace_path": "trace_path(model,p,start,layer,step)"
+ },
  "toporlogy.optimization.flow": {
   "FlowDissipation": {
    "attrs": [
@@ -6549,7 +6758,8 @@
     "names",
     "sections",
     "state",
-    "thermal_load"
+    "thermal_load",
+    "weight"
    ],
    "class": "LaminateModel"
   },
@@ -6569,6 +6779,9 @@
   },
   "LayUp": {
    "attrs": [
+    "core",
+    "listed",
+    "middle",
     "names",
     "plies",
     "symmetric"
@@ -6582,6 +6795,7 @@
   "PlyMaterial": {
    "attrs": [
     "alpha",
+    "core",
     "name",
     "rho",
     "strength"
@@ -6604,7 +6818,7 @@
    "attrs": [],
    "class": "ZoneState"
   },
-  "laminate_study": "laminate_study(model,loads,objective,constraints,optimizer,dT0,dT1,options)"
+  "laminate_study": "laminate_study(model,loads,objective,constraints,optimizer,dT0,dT1,gravity,options)"
  },
  "toporlogy.optimization.laminate_failure": {
   "FailureMode": {
@@ -6634,6 +6848,17 @@
     "needs"
    ],
    "class": "BucklingRatio"
+  },
+  "DelaminationIndex": {
+   "attrs": [
+    "interfaces",
+    "name",
+    "needs",
+    "per_zone",
+    "table",
+    "weights"
+   ],
+   "class": "DelaminationIndex"
   },
   "DisplacementRatio": {
    "attrs": [
@@ -7215,6 +7440,21 @@
   "pod_basis": "pod_basis(snapshots,rank)",
   "projection_error": "projection_error(snapshots,V)"
  },
+ "toporlogy.optimization.sandwich_responses": {
+  "SANDWICH_MODES": "<tuple>",
+  "SandwichIndex": {
+   "attrs": [
+    "face_resultants",
+    "name",
+    "needs",
+    "per_zone",
+    "table",
+    "weights"
+   ],
+   "class": "SandwichIndex"
+  },
+  "sandwich_constraints": "sandwich_constraints(model,knockdown,upper,p,adaptive,cases,zones)"
+ },
  "toporlogy.optimization.shell_study": {
   "ShellDomain": {
    "attrs": [
@@ -7230,6 +7470,53 @@
    ],
    "class": "ShellPhysics"
   }
+ },
+ "toporlogy.optimization.stacking": {
+  "Catalogue": {
+   "attrs": [
+    "directions",
+    "size"
+   ],
+   "class": "Catalogue"
+  },
+  "Cut": {
+   "attrs": [
+    "name",
+    "rest"
+   ],
+   "class": "Cut"
+  },
+  "StackResult": {
+   "attrs": [
+    "proven",
+    "shares"
+   ],
+   "class": "StackResult"
+  },
+  "StackingRules": {
+   "attrs": [
+    "balanced",
+    "max_run",
+    "max_turn",
+    "min_share",
+    "outer"
+   ],
+   "class": "StackingRules"
+  },
+  "StackingSearch": {
+   "attrs": [
+    "angles",
+    "first",
+    "laminate",
+    "run",
+    "section",
+    "solve"
+   ],
+   "class": "StackingSearch"
+  },
+  "broken_rules": "broken_rules(half,rules,directions,middle)",
+  "plate_check": "plate_check(a,b,loads,waves)",
+  "shell_check": "shell_check(shell,buckling,frequency,n_modes,further)"
  },
  "toporlogy.optimization.strength": {
   "CRITERIA": "<tuple>",
@@ -8654,7 +8941,7 @@
    "class": "TangentSpectrum"
   },
   "arc_length": "arc_length(problem,x0,lam0,settings,stop,spectrum,start_tangent,stop_at_critical)",
-  "displacement_control": "displacement_control(problem,x0,lam0,dof,targets,max_iter,rtol,eta_tol,max_bisections,spectrum)",
+  "displacement_control": "displacement_control(problem,x0,lam0,dof,targets,max_iter,rtol,eta_tol,max_bisections,spectrum,stop,window)",
   "find_critical": "find_critical(path)",
   "full_tangent": "full_tangent(matrix,storage)",
   "load_control": "load_control(attempt,x0,start,end,max_step,min_step,commit,keep_points)",

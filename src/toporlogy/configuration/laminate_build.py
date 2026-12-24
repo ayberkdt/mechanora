@@ -420,6 +420,10 @@ def _responses(spec: dict[str, Any], path: str, model: Any, cases: list[str]) ->
     t = spec["type"]
     on = None if spec.get("cases") is None else [cases.index(n) for n in spec["cases"]]
     upper = 1.0 / spec["factor"] if "factor" in spec else spec.get("upper", 1.0)
+    cored = [z for z, y in enumerate(model.layups) if y.core is not None]
+    of_core = t == "sandwich" or spec.get("part", "all") != "all"
+    if of_core and not cored:
+        raise ConfigError("no layup has a core: give its material an entry core", path)
     if t == "mass":
         return [Constraint(lr.LaminateMass(), upper)]
     if t == "frequency":
@@ -436,8 +440,8 @@ def _responses(spec: dict[str, Any], path: str, model: Any, cases: list[str]) ->
             raise ConfigError("no node lies in the box", join(path, "box"))
         dofs = 6 * nodes + _SHELL_FIX.index(spec["component"])
         return [Constraint(lr.DisplacementRatio(dofs, spec["limit"], cases=on), 1.0)]
-    field: Any = lr.InterlaminarIndex(spec["S13"], spec["S23"], on, part=spec["part"]) if t == "interlaminar" else \
-        lr.DelaminationIndex(spec["G"], spec["G_core"], on)
+    field: Any = lr.InterlaminarIndex(spec["S13"], spec["S23"], on, cored if of_core else None, part=spec["part"]) \
+        if t == "interlaminar" else lr.DelaminationIndex(spec["G"], spec["G_core"], on)
     return [Constraint(Aggregated(field, "pmean", 20.0, adaptive=0.5, name=f"{t}_index"), upper)]
 
 

@@ -5412,6 +5412,73 @@
     "enforced": "component"
    },
    {
+    "id": "laminate_study",
+    "when": {
+     "physics": "LaminatePhysics",
+     "response": "LaminateMass|PlyIndex|InterlaminarIndex|DelaminationIndex|SandwichIndex|FrequencyRatio|BucklingRatio|DisplacementRatio"
+    },
+    "status": "SUPPORTED",
+    "reason": "thicknesses and angles by zone; small strains, linear bifurcation, first ply; gravity on the present design",
+    "evidence": [
+     "tests/toporlogy/test_laminate_study.py::test_st2_derivatives_of_all_responses",
+     "tests/toporlogy/test_laminate_study.py::test_st6_the_lightest_laminate_that_holds",
+     "tests/toporlogy/test_sandwich.py::test_sw9_the_lightest_sandwich_plate",
+     "tests/toporlogy/test_sublaminate.py::test_dg7_index_and_derivatives",
+     "tests/toporlogy/test_laminate_yaml.py::test_yl4_weight_of_the_present_design"
+    ],
+    "enforced": ""
+   },
+   {
+    "id": "laminate_yaml",
+    "when": {
+     "domain": "laminate in YAML",
+     "response": "mass|frequency|buckling|strength|interlaminar|sandwich|delamination|displacement"
+    },
+    "status": "SUPPORTED",
+    "reason": "the study of laminate_study from a file; optimizer mma or gcmma",
+    "evidence": [
+     "tests/toporlogy/test_laminate_yaml.py::test_yl1_the_configuration_is_the_python_study",
+     "tests/toporlogy/test_laminate_yaml.py::test_yl3_the_example_from_the_command_line"
+    ],
+    "enforced": ""
+   },
+   {
+    "id": "laminate_nonlinear",
+    "when": {
+     "physics": "NonlinearShell",
+     "response": "path with large deflections"
+    },
+    "status": "SUPPORTED",
+    "reason": "rotations below about ten degrees, elastic plies; an analysis without derivatives",
+    "evidence": [
+     "tests/toporlogy/test_shell_nonlinear.py::test_ns4_southwell_finds_the_bifurcation_of_a_sandwich",
+     "tests/toporlogy/test_shell_nonlinear.py::test_ns5_a_shallow_arch_snaps_through"
+    ],
+    "enforced": ""
+   },
+   {
+    "id": "laminate_yaml_responses",
+    "when": {
+     "domain": "laminate in YAML",
+     "response": "any other"
+    },
+    "status": "UNSUPPORTED",
+    "reason": "stacking sequences, large deflections, progressive damage and steered fibres are Python only",
+    "evidence": [],
+    "enforced": "component"
+   },
+   {
+    "id": "laminate_responses_elsewhere",
+    "when": {
+     "physics": "other_than_LaminatePhysics",
+     "response": "LaminateMass|PlyIndex|FrequencyRatio"
+    },
+    "status": "UNSUPPORTED",
+    "reason": "they read the plies of a LaminateModel",
+    "evidence": [],
+    "enforced": "component"
+   },
+   {
     "id": "tensor_phases_elasticity",
     "when": {
      "interpolation": "tensor_phases",
