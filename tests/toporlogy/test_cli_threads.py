@@ -49,6 +49,7 @@ SURFACE = """
 import sys, toporlogy, torch, numpy as np
 from toporlogy.post import sdf
 torch.set_num_threads(1)
+assert torch.get_num_threads() == 1         # torch applies its number once more when it is asked for the first time
 x = np.stack(np.meshgrid(*3 * [np.arange(12.0)], indexing="ij"))
 f = np.sqrt(((x - 5.5) ** 2).sum(axis=0)) - 3.3
 if sys.argv[1] == "guarded":
