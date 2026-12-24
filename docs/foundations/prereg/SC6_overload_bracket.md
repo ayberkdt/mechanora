@@ -38,19 +38,19 @@ That either layout is the best one; that the numbers hold for a real bracket (tw
 **Run 1** (`docs/olcumler/sc6_kosu.txt`, at `0c572bb`): the checks of OB7 and the repairs passed; the two quick tests of the bracket failed on a wrong attribute name in the example. After that correction everything passed, the full comparison at its
 first run. It takes 71 s on one core. (In the pilot, 60 designs of 5 load steps with their gradients took 32 s on the mesh with 20 cells per side.)
 
-| | Elastic layout | Overload layout | Ratio | Limit |
+| | Elastic layout | Overload layout | Ratio | Registered |
 |---|---|---|---|---|
-| OB1 design mesh: displacement at full load | 2.145 mm | 1.802 mm | 0.84 | 0.9 |
-| OB1 permanent sag | 0.386 mm | 0.028 mm | 0.07 | 0.5 |
-| OB2 cut out, half the cell size, twice the steps: displacement | 1.816 mm | 1.681 mm | 0.93 | 0.95 |
-| OB2 permanent sag | 0.185 mm | 0.041 mm | 0.22 | 0.7 |
-| OB2 volume | 0.353 | 0.357 | 1.01 | 1.03 |
+| OB1 design mesh: displacement at full load | 2.145 mm | 1.802 mm | 0.84 | at most 0.9 |
+| OB1 permanent sag | 0.386 mm | 0.028 mm | 0.07 | at most 0.5 |
+| OB2 cut out, half the cell size, twice the steps: displacement | 1.816 mm | 1.681 mm | 0.93 | at most 0.95 |
+| OB2 permanent sag | 0.185 mm | 0.041 mm | 0.22 | at most 0.7 |
+| OB2 volume | 0.353 | 0.357 | 1.01 | at most 1.03 |
 | OB3 at a fifth of the load | 0.3518 mm | 0.3548 mm | 1.009 | elastic at most 1.001 of the other |
 | OB4 half the hardening | 2.355 mm | 1.803 mm | 0.77 | below 1 |
 | OB4 2.5 times the hardening | 1.988 mm | 1.801 mm | 0.91 | below 1 |
 | OB5 linear buckling factor, cut out | 3.95 | 4.17 | | at least 2 |
 
-OB6: 1.9e-9.
+OB6: 1.9e-9. The registered numbers are those of the table of checks, where their reasons are.
 
 **How to read it.** On the solid parts, computed anew, the overload layout moves 7 % less at the full load and keeps 22 % of the permanent sag, with 1 % more material. Most of the advantage seen on the design mesh (16 % and 93 %) belongs to the grey
 cells and the coarse mesh. For loads below yielding it is 0.9 % worse. The left upright, thin in the elastic layout, yields over its upper quarter there; the other layout has moved material into it.
