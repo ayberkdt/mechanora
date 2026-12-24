@@ -45,8 +45,20 @@ A material point that fails (return mapping) shortens the correction or rejects 
 increment of such a point is not implemented; the derivative by the old state that its consistent tangent needs is in
 :mod:`toporlogy.core.update_derivative`.
 
-2-D meshes are plane strain (the model's embedding). Plane stress and dynamics are not implemented here; gradients are
-in :mod:`toporlogy.optimization.history_adjoint`.
+2-D meshes are plane strain (the model's embedding), or plane stress for a law that is written for it and says so with
+``plane_stress = True`` (:class:`~toporlogy.core.ply_damage.LaminateDamage`); condensing a three-dimensional law is not
+implemented. Dynamics are not here; gradients are in :mod:`toporlogy.optimization.history_adjoint`.
+
+**Snap-back.** :meth:`HistoryProblem.follow` takes the size of a proportional load as an unknown and prescribes a
+displacement that keeps growing instead, for example the opening of a crack band
+(:func:`~toporlogy.solvers.continuation.displacement_control`). Behind the largest load of a brittle part both the load
+and the displacement of the grips go back, and no prescribed grip displacement can follow. An accepted point is one unit
+of time. Where the chosen opening goes back as well, because the damage jumps to the next elements, there is no
+equilibrium next to the last one, or Newton's method goes round in circles between points that load and unload. In a
+test the grips move on slowly, the damage runs and the load drops. A law with a ``viscosity`` does the same here: the
+displacement of the load, qᵀu, grows by 0.2 % and is held there, and the damage goes on in steps whose time grows from
+a small part of the viscosity to a full unit, until the law holds again. ``FollowedPath.jumps`` lists the points where
+this happened.
 
 Finite strain (ASM task FE-A slice; ``docs/foundations/prereg/ASM_FEA_finite_history.md``): a model with
 ``kinematics == "finite"`` and physical parameters (``physical = True``; the unit-modulus NeoHooke and SVK stay with
@@ -86,12 +98,12 @@ from toporlogy.fem.mesh.assembly import Pattern, assemble_vector
 from toporlogy.fem.mesh.linear import Factorization, smallest_ordered
 from toporlogy.fem.mesh.mesh import Mesh
 from toporlogy.fem.mesh.quadrature import rule
-from toporlogy.solvers.continuation import load_control
+from toporlogy.solvers.continuation import (ContinuationError, ContinuationPoint, displacement_control, load_control)
 from toporlogy.solvers.diagnostics import StepCost, TangentCheck, tangent_check
 from toporlogy.solvers.newton import LinearSolveFailure, Linearization, NewtonSettings, StepRecord, newton
 from toporlogy.solvers.ordering import MeshOrder
 
-__all__ = ["STARTS", "HistoryPath", "HistoryProblem", "StepResult", "StepRejected"]
+__all__ = ["STARTS", "FollowedPath", "HistoryPath", "HistoryProblem", "StepResult", "StepRejected"]
 
 STARTS = ("auto", "secant", "tangent", "boundary")
 _SECANT_COS, _SECANT_MAX = 0.95, 5.0
@@ -135,6 +147,21 @@ class HistoryPath:
     records: list[StepRecord] = field(default_factory=list)
     rejected: int = 0
     reason: str = ""
+    cost: StepCost = field(default_factory=StepCost)
+
+
+@dataclass
+class FollowedPath:
+    """Points of :meth:`HistoryProblem.follow`, the start included: load ``factor`` and ``control`` displacement;
+    ``watched``: what ``watch`` returned at the points after the start."""
+
+    ok: bool
+    factor: np.ndarray = field(default_factory=lambda: np.zeros(0))
+    control: np.ndarray = field(default_factory=lambda: np.zeros(0))
+    rejected: int = 0
+    reason: str = ""
+    jumps: list[int] = field(default_factory=list)
+    watched: list[Any] = field(default_factory=list)
     cost: StepCost = field(default_factory=StepCost)
 
 
@@ -220,6 +247,63 @@ class _StepProblem:
         return self.solve_with(self.assemble(lin), rhs)
 
 
+class _PathProblem:
+    """Equilibrium under λ q on the free DOFs for :func:`toporlogy.solvers.continuation.displacement_control`."""
+
+    def __init__(self, hp: HistoryProblem, q: np.ndarray, free: np.ndarray,
+                 watch: Callable[[np.ndarray, float, Any], Any] | None) -> None:
+        self.hp, self.q, self.free, self.watch, self.load = hp, q, free, watch, q[free]
+        self.watched: list[Any] = []
+        self.cost, self.n, self.dt = StepCost(), len(hp.times), 1.0
+        self.last: Any = None
+
+    def full(self, x: np.ndarray) -> np.ndarray:
+        u = self.hp.u.copy()
+        u[self.free] = x
+        return u
+
+    def linearize(self, x: np.ndarray, lam: float) -> Linearization:
+        t0 = time.perf_counter()
+        u = self.full(x)
+        r = self.hp._evaluate(u, TimeStep(float(self.n), self.dt))
+        t1 = time.perf_counter()
+        fint, Ke = self.hp._internal(r, u)
+        self.cost.material_s += t1 - t0
+        self.cost.element_s += time.perf_counter() - t1
+        self.cost.evaluations += 1
+        self.last = (x, r)
+        return Linearization((fint - lam * self.q)[self.free], Ke, float(np.abs(Ke).max()), None, {})
+
+    def solve(self, lin: Linearization, rhs: np.ndarray) -> np.ndarray:
+        if "factor" not in lin.aux:
+            t0 = time.perf_counter()
+            K = self.hp.pattern.assemble(lin.matrix).tocsr()
+            lin.matrix = None
+            t1 = time.perf_counter()
+            self.cost.assembly_s += t1 - t0
+            try:
+                lin.aux["factor"] = self.hp.factorize(K, self.free)
+            except RuntimeError as e:
+                raise LinearSolveFailure(str(e)) from e
+            self.cost.factorized(lin.aux["factor"].report, time.perf_counter() - t1)
+        t0 = time.perf_counter()
+        x = lin.aux["factor"].solve(np.asarray(rhs, float))
+        self.cost.solve_s += time.perf_counter() - t0
+        if not np.isfinite(x).all():
+            raise LinearSolveFailure("the solution is not finite")
+        return np.asarray(x)
+
+    def commit(self, x: np.ndarray, lam: float) -> None:
+        r = self.last[1]
+        self.hp.store.set_trial(r.trial_state)
+        self.hp.store.commit()
+        self.hp.u = self.full(x)
+        self.n += 1
+        self.hp.times.append(float(self.n))
+        if self.watch is not None:
+            self.watched.append(self.watch(self.hp.u, lam, r))
+
+
 class HistoryProblem:
     """Small-strain solid with a history material on ``mesh`` (module notes). ``solver``: direct solver of the tangent
     systems, one of :data:`toporlogy.fem.mesh.linear.SOLVERS`. ``validity``: ranges in SI units by the names of
@@ -237,9 +321,12 @@ class HistoryProblem:
         if not callable(getattr(model, "evaluate", None)) or not hasattr(model, "state_fields"):
             raise ValueError("HistoryProblem: the model must implement the constitutive contract (evaluate, "
                              "state_fields, initial_state)")
-        if mesh.dim == 2 and plane != "strain":
+        if mesh.dim == 2 and plane != "strain" and not (plane == "stress" and getattr(model, "plane_stress", False)):
             raise ValueError("HistoryProblem: 2-D meshes are plane strain only (plane stress of a history material "
-                             "needs a local condensation that is not implemented)")
+                             "needs a local condensation that is not implemented), except for a law written for plane "
+                             "stress")
+        if mesh.dim == 2 and plane == "strain" and getattr(model, "plane_stress", False):
+            raise ValueError(f"HistoryProblem: {model.name} is a law for plane stress only (plane='stress')")
         if mesh.dim == 3 and thickness != 1.0:
             raise ValueError("thickness applies to 2-D meshes only")
         if on_outside not in ("warn", "stop", "ignore"):
@@ -252,7 +339,7 @@ class HistoryProblem:
         self._said: set[str] = set()                                       # quantities already warned about
         self.dim = int(mesh.dim)
         self.k = 3 if self.dim == 2 else 6
-        self.plane = "3d" if self.dim == 3 else "strain"
+        self.plane = "3d" if self.dim == 3 else plane
         self.thickness = float(thickness)
         deg = kn.default_degree(mesh.ref, mesh.cell_points()) if degree is None else int(degree)
         self.geom = kn.geometry(mesh.ref, mesh.cell_points(), rule(mesh.ref.cell, deg))
@@ -549,6 +636,81 @@ class HistoryProblem:
         self._say(outside, step.t_next)
         return StepResult(u.copy(), r.stress.reshape(self.ne, self.nq, self.k).copy(), res[pd].copy(), rec.iterations,
                           rec.residuals[-1] * prob.scale, diag, kind, rec, cost, negative, outside)
+
+    def follow(self, load: Any, control: Any, targets: Sequence[float], held: Any = (), factor: float = 0.0,
+               tol: float = 1e-9, max_iter: int = 25, max_bisections: int = 12, max_jumps: int = 100,
+               stop: Callable[[np.ndarray, float], bool] | None = None,
+               watch: Callable[[np.ndarray, float, Any], Any] | None = None) -> FollowedPath:
+        """Equilibria under λ · ``load`` (ndof,) with λ unknown and the displacement ``control``, a DOF or a vector c
+        with cᵀu, brought to each of ``targets`` in turn (module notes). ``held``: DOFs that keep their present value;
+        ``factor``: λ of the present state. Every accepted point commits the material state. ``stop(u, λ)`` ends the
+        path; ``watch(u, λ, response)`` is called at every accepted point and its answers are kept. A path that cannot
+        go on ends with ``ok = False`` and its reason. ``max_jumps``: most events at constant grips."""
+        q = np.asarray(load, float).reshape(self.ndof)
+        free = np.setdiff1d(np.unique(self.cell_dofs), np.asarray(held, np.int64).reshape(-1))
+        c = np.zeros(self.ndof)
+        if np.ndim(control) == 0:
+            c[int(control)] = 1.0
+        else:
+            c[:] = np.asarray(control, float)
+        if not np.any(c[free]) or np.any(np.delete(c, free)):
+            raise ValueError("follow: the controlled displacement must belong to free DOFs")
+        prob = _PathProblem(self, q, free, watch)
+        path = FollowedPath(False)
+
+        done = [False]
+        last = max(float(t) for t in targets)
+
+        def end(x: np.ndarray, lam: float) -> bool:
+            done[0] = stop is not None and bool(stop(prob.full(x), lam))
+            return done[0]
+        points: list[ContinuationPoint] = []
+        eta = float(getattr(self.model, "viscosity", 0.0))
+        options: dict[str, Any] = {"max_iter": max_iter, "rtol": tol, "eta_tol": _ROUNDING, "stop": end, "window": 6}
+        lam, c_grip = float(factor), q / np.linalg.norm(q)
+
+        def go(targets_: Sequence[float], cuts: int, by: np.ndarray) -> str:
+            nonlocal lam
+            reason = ""
+            try:
+                part = displacement_control(prob, self.u[free], lam, by[free], targets_, max_bisections=cuts, **options)
+            except ContinuationError as e:
+                part, reason = e.path, str(e)
+            points.extend(part.points[1 if points else 0:])
+            path.rejected += part.rejected
+            lam = points[-1].lam
+            return reason
+        def settle() -> str:
+            """The event at constant grips, a little further on."""
+            grip, dt, reason = 1.002 * float(c_grip @ self.u), eta, "no step"
+            for _ in range(200):
+                prob.dt = dt
+                reason = go([grip], 0, c_grip)
+                if done[0] or (not reason and dt >= 1.0):
+                    break
+                dt = min(4.0 * dt, 1.0) if not reason else dt / 8.0
+                if dt < 1e-6 * eta:
+                    break
+            prob.dt = 1.0
+            return reason
+        while True:
+            here = float(c @ self.u)
+            ahead = [float(t) for t in targets if float(t) > here + 1e-9 * abs(last)] if points else list(targets)
+            path.reason = go(ahead, max_bisections if eta == 0.0 else min(max_bisections, 5), c) if ahead else ""
+            if not path.reason or eta == 0.0 or len(path.jumps) >= max_jumps or len(points) < 2:
+                break
+            path.jumps.append(len(points) - 1)
+            path.reason = settle()
+            if path.reason or done[0]:
+                break
+        path.ok = not path.reason
+        self.store.rollback()
+        self._last = None
+        path.factor = np.array([p.lam for p in points])
+        path.control = np.array([float(c[free] @ p.x) for p in points])
+        path.watched, path.cost = prob.watched, prob.cost
+        self.cost.add(prob.cost)
+        return path
 
     def _rejected(self, step: TimeStep, reason: str, rec: StepRecord | None, cost: StepCost) -> StepRejected:
         self.cost.add(cost)

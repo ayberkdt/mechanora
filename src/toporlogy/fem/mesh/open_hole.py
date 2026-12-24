@@ -136,16 +136,19 @@ def layup_toughness(angles_deg: Sequence[float], fibre: float, opening: float, s
 
 # ------------------------------------------------------------------------------------------------ cohesive crack
 def strip_mesh(diameter: float, width: float, length: float, first: float, growth: float = 1.05,
-               around: int = 28) -> tuple[Mesh, np.ndarray]:
+               around: int = 28, height: float | None = None) -> tuple[Mesh, np.ndarray]:
     """Quarter of a strip (x across, y along the load; hole at the origin): Q4 cells that grow by ``growth`` from the
-    size ``first`` at the hole edge, ``around`` cells along the quarter circle. The mesh and the nodes of the ligament
-    y = 0 from the hole edge to the strip edge."""
+    size ``first`` at the hole edge, ``around`` cells along the quarter circle. ``height``: the row of cells above the
+    ligament has this height everywhere, for a crack band of constant width; ``around`` counts the cells above it. The
+    mesh and the nodes of the ligament y = 0 from the hole edge to the strip edge."""
     a, W, H = 0.5 * diameter, 0.5 * width, 0.5 * length
     if not (0.0 < a < W and H >= 1.2 * W and 0.0 < first < W - a and growth >= 1.0):
         raise ValueError("strip_mesh: 0 < d < w, length >= 1.2 w, a first cell smaller than the ligament and growth "
                          ">= 1 are required")
     if around < 4 or around % 2:
         raise ValueError("strip_mesh: an even number of at least 4 cells around the quarter circle is required")
+    if height is not None and not 0.0 < height < 0.95 * a:
+        raise ValueError("strip_mesh: 0 < height < 0.95 times the radius of the hole is required")
     r, s = [0.0], first
     while r[-1] < W - a:
         r.append(r[-1] + s)
@@ -155,6 +158,11 @@ def strip_mesh(diameter: float, width: float, length: float, first: float, growt
     i = np.arange(around + 1)
     outer = np.stack([np.where(i <= m, W, W * (1.0 - (i - m) / m)), np.where(i <= m, W * i / m, W)], axis=1)
     th = 0.5 * math.pi * i / around
+    if height is not None:                                                # one more row, straight along the ligament
+        th = np.concatenate([[0.0], math.asin(height / a) + (0.5 * math.pi - math.asin(height / a)) * i / around])
+        side = height + (W - height) * np.arange(m + 1) / m
+        outer = np.concatenate([[[W, 0.0]], np.stack([np.full(m + 1, W), side], 1), outer[m + 1:]])
+        around, m = around + 1, m + 1
     inner = a * np.stack([np.cos(th), np.sin(th)], axis=1)
     inner[-1, 0] = 0.0
     X = (inner[:, None] + t[None, :, None] * (outer - inner)[:, None]).reshape(-1, 2)
