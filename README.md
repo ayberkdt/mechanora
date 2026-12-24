@@ -56,10 +56,13 @@ is built by [`test_readme_workflow.py`](tests/toporlogy/test_readme_workflow.py)
   drop, compliance after the loss of any patch, manufacturing and one-body constraints; mass properties, centre of
   mass and inertia as constraints; scenario (robust) and per-case compliance for robust and Pareto studies;
   identification tools;
+- **load histories:** plasticity, cyclic plasticity, creep, viscoelasticity and damage on general meshes, with exact
+  gradients of any response of the whole path; stress, buckling and frequency on the same meshes
+  ([below](#load-histories-on-general-meshes));
 - **checks of the finished part:** damage tolerance, random-vibration margin, bolts after NASA-STD-5020B, and the
   distance from the best structure that theory allows;
-- **solvers:** direct solvers with a nested-dissection order (SuperLU, optional supernodal Cholesky), a GPU
-  multigrid solver, and implicit differentiation of any residual;
+- **solvers:** direct solvers with a nested-dissection order (SuperLU, supernodal Cholesky and LU, also for tangents
+  that are not symmetric), a GPU multigrid solver, and implicit differentiation of any residual;
 - **post-processing:** a pipeline that turns the density field into a checked, printable surface, VTU field
   export;
 - **verification:** pre-registered checks, a ledger of every expected failure, catalogs and a compatibility matrix
@@ -87,6 +90,7 @@ expected failure (see [Verification](#verification-and-validation)).
 [Quickstart](#quickstart) · [Configuration](#configuration) · [Python API](#python-api) ·
 [Architecture](#architecture) · [Materials](#materials-and-tensors) · [Physics](#physics) ·
 [Heat, flow, service](#heat-flow-and-design-for-service) · [Stress](#stress) · [Buckling](#buckling) ·
+[Load histories](#load-histories-on-general-meshes) ·
 [One body](#keeping-the-part-in-one-body) · [Solvers](#solvers) · [Verification](#verification-and-validation) ·
 [Limitations](#known-limitations) · [Development](#development) · [Licence](#licence)
 
@@ -143,7 +147,9 @@ maximum member size. It keeps the part in one body and exports a smoothed STL wi
 | `show RUN_DIR` | summary of a finished run |
 | `compare RUN_DIR...` | several runs side by side |
 | `report RUN_DIR` | one self-contained HTML page: design, histories, checks, what is verified about the combination |
-| `materials [ID] [--at K] [--rank INDEX]` | the material records with their sources; ranking by an Ashby index |
+| `materials [ID] [--at K] [--rank INDEX] [--card FILE]` | the material records with their sources; ranking by an Ashby index; a material card with the class and source of every number |
+| `evidence [NAME] [--ykn DIR]` | what the main claims rest on, what was read, and whether the code on this machine is the code that was tested |
+| `bench [--bar N ...] [--compare FILE]` | time and memory of the parts of an analysis and of whole elastic-plastic problems, against an earlier record |
 | `list [KIND]` | every registered component with its parameters and units |
 | `explore CONFIG --var key.path=lo:hi ... --budget N` | preliminary design: surrogate-guided runs, the range that can still meet `--require`, verified candidates ([below](#preliminary-design-exploration)) |
 
@@ -437,7 +443,11 @@ models set `physical = True` and the element-modulus FE physics refuse them.
 | `optimization.material_identification` | Prony / Norton identification, identifiability SVD, data records with units and validity box | `prereg/D_identification.md` |
 | `optimization.viscoelastic_topology` | compliance at service times of a viscoelastic structure (temperature history via WLF/Arrhenius), min–max over times, robust over material samples, exact discrete history adjoint with optional checkpointing, KKT stop; YAML via `analysis: {type: history}` | `prereg/VO_viscoelastic_topology.md` |
 | `optimization.creep_topology` | compliance at a service time under Norton creep (optionally with an Arrhenius temperature history), exact history adjoint | `prereg/CO_creep_topology.md`, `CO6_creep_topology.md` |
-| `optimization.material_cards` | material cards (dict / YAML) with explicit units, provenance and validity box; synthetic examples in `examples/foundations/materials/` | `prereg/P05_material_cards.md` |
+| `optimization.material_cards` | material cards (dict / YAML) with explicit units, provenance and validity box; synthetic examples in `examples/foundations/materials/`. Schema 2: every number carries its class (measured, literature, fitted, assumed, synthetic) and source, a field without a record is printed as NOT RECORDED; five examples in `materials2/`, three of real materials | `prereg/P05_material_cards.md`, `SB3_material_card_2.md`, `MATERIAL_CARDS.md` |
+| `core.conformance` | one suite for every law: objectivity, tangent, energy balance, restart, limits; 23 planted faults are all found | `prereg/SB1_conformance.md` |
+| `core.validity` | rotation, strain, stress and rate ranges, checked in the history solver; loss of ellipticity; a small-strain metal law warns beyond about 0.4° of rotation | `prereg/SB2_validity.md` |
+| `core.update_derivative` | derivative of the state update by strain and old state for 21 laws, by the parameters for twelve of them, as products with vectors; a law without one says so | `prereg/SC1_update_derivative.md` |
+| `core.regions` | several laws in one body | `prereg/SC2_history_adjoint.md` |
 | `fem.mesh.mixed.MixedKG` | K-based u–p mixed elasticity (valid at ν = 0 and ν → 0.5, exact incompressibility) | `prereg/X_mixed.md` |
 | `fem.mesh.adaptivity` | residual / ZZ error indicators, Dörfler marking, newest-vertex bisection of T3 meshes | `prereg/A_adaptivity.md` |
 | `solvers.diagnostics` | backward / forward error report, inertia, Krylov solvers with structural checks, gauge solve, iterative refinement | `prereg/L_solver.md` |
@@ -446,8 +456,10 @@ models set `physical = True` and the element-modulus FE physics refuse them.
 | `core.crystal` | slip systems, Schmid and Taylor factors of cubic crystals, textures, r-values and Hill48 coefficients from them; ⟨M⟩ = 3.0667 for a random fcc metal (literature 3.067) | `prereg/TMD_T9_materials.md` |
 | `core.lattice`, `fem.homogenization_fft` | eleven lattices (gyroid, diamond, primitive, I-WP, struts) with homogenised stiffness laws; periodic homogenisation of 48³ voxels in about ten seconds, equal to the direct solver to 4e-15 | `prereg/TMD_T10_lattice.md` |
 
-Apart from the Johnson–Cook constants, all parameters in these tests are synthetic; no real material is claimed. Failed
-preregistered checks are strict xfails in `docs/vv_kutugu.json`; live status: `docs/foundations/STATUS.md`.
+The parameters in these tests are synthetic, apart from the Johnson–Cook constants and the cards of 6061-T6 (handbook
+minimum values), IM7/8552 and printed IN625 (published tests), whose numbers were copied from tables and not compared
+with the printed page by a second person. Failed preregistered checks are strict xfails in `docs/vv_kutugu.json`; live
+status: `docs/foundations/STATUS.md`.
 
 ## Physics
 
@@ -598,6 +610,44 @@ Records: [`malzeme_modelleri.md`](docs/olcumler/malzeme_modelleri.md),
 [`burkulma_kusur_onkayit.md`](docs/olcumler/burkulma_kusur_onkayit.md), `test_buckling*.py`,
 `test_independent_buckling.py`, `test_imperfection.py`.
 
+## Load histories on general meshes
+
+A part that yields, creeps or relaxes remembers its loads, so its response needs the whole path.
+`fem.mesh.history.HistoryProblem` steps any physical law through a path of loads and prescribed displacements, and
+`optimization.history_adjoint` differentiates any scalar of what comes out: displacements, reactions, state and stress
+of any step, by the design, the material parameters, the loads and the initial state.
+
+```python
+from toporlogy.fem.mesh.history import HistoryProblem
+from toporlogy.optimization.history_adjoint import HistoryStep, SolvedHistory, external_work
+
+problem = HistoryProblem(mesh, law)                                  # mesh: T3 T6 Q4 Q9 T4 T10 H8, law: any physical law
+path = [HistoryStep(TimeStep(n, 1.0), f, (fixed, zeros)) for n, f in enumerate(loads)]
+run = SolvedHistory(problem, path, scale)                            # scale: one factor per cell, the design
+values, gradients = run.gradients([external_work, lambda h: h.u[-1, tip]])     # one reverse pass for all responses
+gradients[0].scale, gradients[0].parameters
+```
+
+[`overload_bracket.py`](examples/foundations/overload_bracket.py) lays out a bracket for an overload beyond yielding. Cut
+out and computed again on a finer mesh, it keeps 22 % of the permanent sag of the stiffest layout with 1 % more material,
+and is 0.9 % softer below yielding ([record](docs/foundations/prereg/SC6_overload_bracket.md)).
+
+| Capability | Verified by | Record |
+|:---|:---|:---|
+| Gradient of a load history for 21 laws, small strain; states kept at every step or found again at every k-th | three older adjoints of the library to 1e-12, 2e-14 and 3e-13; differences ≤ 3e-9 for parameters, loads, supports and initial state; forgetting the history or the transpose is off by 130 % and 30 % | [`SC2`](docs/foundations/prereg/SC2_history_adjoint.md) |
+| Stress of any criterion, linear buckling with preload, natural frequencies, and histories inside `Study` (`optimization.mesh_responses`, Python) | the grid code on a grid ≤ 4.3e-13; Taylor test on seven elements; column and cantilever against beam theory ≤ 0.2 % | [`SC3`](docs/foundations/prereg/SC3_mesh_responses.md) |
+| Responses without a derivative (`optimization.events`): kinks give both sides, jumps raise `DerivativeRefused` | contact, yielding, softening, crossing eigenvalues, limit point; the sudden load drop of a bar found at 0.0195–0.0203 of its step (exact 0.0196) | [`SC4`](docs/foundations/prereg/SC4_events.md) |
+| Newton with a start from the last step or the tangent, line search, step control, validity warnings, rounding-level stop | seven laws on five meshes; energy balance; a torn bar | [`SE3`](docs/foundations/prereg/SE3_history_newton.md), [`SE8`](docs/foundations/prereg/SE8_rounding_level.md) |
+| Nine laws against NEML 1.5.4, 47 histories | stress ≤ 4.3e-13, tangent ≤ 1.1e-12 | [`SB4`](docs/foundations/prereg/SB4_neml.md) |
+
+**Speed** (one thread, 6 GiB, bar with J2 plasticity in two steps, H8): 38 475 unknowns 431 → 14.3 s, 107 163 in 68 s and
+2.2 to 2.5 GB, 256 368 in 280 s and 6.1 GB. Records: [`SE1`](docs/foundations/prereg/SE1_element_products.md) to
+[`SE6`](docs/foundations/prereg/SE6_finite_kernel.md), `BENCHMARKS.md`.
+
+**Limits.** Gradients for small strains only (finite-strain laws are solved, not differentiated). In 2-D plane strain
+only. No contact in a history. No derivative through a jump. The YAML path offers viscoelastic and creep histories; the
+rest is Python.
+
 ## Keeping the part in one body
 
 A compliance optimum often splits into separate load paths. They are joined by nothing, or by a grey film that
@@ -663,7 +713,12 @@ Three categories are kept apart, as in 08 of the research plan:
 
 - **code verification:** the equations and their implementation;
 - **solution verification:** discretisation and convergence;
-- **validation:** against physical experiment. There is none yet, so no result here is called validated.
+- **validation:** against physical experiment. There are two comparisons with published tests, and neither makes the
+  library validated. The strength of open-hole laminates of IM7/8552 was predicted without a fitted number: three of
+  four holes of the second laminate lie inside the band of the tests, the smallest is 9.5 % too high
+  ([`SB5`](docs/foundations/prereg/SB5_measured_data.md)). Hill's yield criterion for printed IN625, calibrated at 0, 45
+  and 90 degrees, failed a blind test at 30 and 60 degrees: its mean error is larger than that of the isotropic
+  criterion and of a straight line between the tests ([`SB5b`](docs/foundations/prereg/SB5b_in625_orientation.md)).
 
 | Tool | What it does | Where |
 |:---|:---|:---|
@@ -697,10 +752,10 @@ Three categories are kept apart, as in 08 of the research plan:
 ## Known limitations
 
 - **Geometry of the analysis.** The full optimisation runs on the regular grid (undistorted square/cube elements).
-  On a general mesh or a flat-facet shell (`domain.type: mesh` / `shell`) only compliance with a volume constraint,
-  MMA and a density filter are available; robust, connectivity, schedule, other responses and other post steps are
-  refused, and the shell filter measures a straight 3-D distance, not a distance on the surface. There is no NAFEMS
-  benchmark. Incompatible modes do not remove volumetric locking in 3-D
+  On a general mesh or a flat-facet shell the YAML path (`domain.type: mesh` / `shell`) offers only compliance with a
+  volume constraint, MMA and a density filter; robust, connectivity, schedule, other responses and other post steps are
+  refused, and the shell filter measures a straight 3-D distance, not a distance on the surface. In Python a mesh (not a
+  shell) also has stress, buckling, frequency and load-history responses. There is no NAFEMS benchmark. Incompatible modes do not remove volumetric locking in 3-D
   on the tested mesh (H8IM error 0.72 at ν = 0.4999); use the Taylor–Hood elements there.
 - **Independent references.** The second implementation in the tests has the same author, so it is not another
   team's code; scikit-fem is. The Timoshenko–Goodier three-grid rate check failed (1.34–1.82) because the largest

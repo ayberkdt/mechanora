@@ -59,6 +59,29 @@ Bu çalışma sırasında dördü zaten gerçekleşmiş durumda bulundu:
 - **S21:** `main` CI'ı kırmızı; haftalık `backends` işi üç haftadır başarısız.
 - **S15'in tuzağı:** NEML ile ilk karşılaştırmada %4,7 fark çıktı; neden norm tanımıydı, kod hatası değil (P10).
 
+## 5a. 24 Aralık 2026'da A–C sprintlerinden sonra
+
+| # | Ne değişti | Şimdiki durum | Dayanak |
+|---|---|---|---|
+| S01 | İki model yayımlanmış deneyle karşılaştırıldı | Gerçekleşti: Hill 1948 basılı IN625'te kör sınamayı kaybetti. Delikli laminatta üç delik bandın içinde, en küçüğü dışında | SB5, SB5b |
+| S07 | Küçük gerinim çözümü 0,4° dolayındaki dönmede uyarıyor ya da duruyor | Bekçi var; logaritmik köprü (WP01-T1) yok | SB2 |
+| S09 | Türev, akma sınırındaki nokta sayısını ve sınıfını birlikte veriyor | Küçük gerinimli yük geçmişinde kapandı; temas ve faz alanında adjoint yok | SC4 |
+| S10 | Yolu sıçrayan adım aranıyor, türev `DerivativeRefused` ile reddediliyor | Yanlış işaretli sayı artık verilmiyor. Düzeltilmiş türev yok. Gerinim değişiminin dörtte birinden azını taşıyan sıçrama görülmez | SC4 |
+| S12 | Izgara kodu ayrıldı, özetler bit düzeyinde aynı; değişen kayıtlar SE3'te listelendi | Denetimde | SE3, SC3 |
+| S13 | Çarpanlama raporu yöntemi, yedeğe düşme nedenini ve negatif özdeğer sayısını yazıyor | Kapandı | SE2 |
+| S15 | NEML karşılaştırmasında önce dönüşümler yazıldı | Denetimde | SB4 |
+| S16 | Kart ve ölçüm kümelerinde lisans alanı zorunlu | Denetimde | SB3, SB5 |
+| S17 | Tablolardan alınan sayılar basılı sayfayla ikinci bir kişi tarafından karşılaştırılmadı | **Açık** | SB5, SB5b |
+| S20 | 93 işin 14'ü bitti, 4'ü kısmen; her biri ölçütleriyle kayıtlı | Denetimde | `BACKLOG.md` |
+
+Uygulama sırasında çıkan yeni riskler:
+
+| # | Risk | O | E | Puan | Belirti | Önlem | İş |
+|---|---|:---:|:---:|:---:|---|---|---|
+| S25 | Doğrusal burkulma katsayısının göçme yükü sanılması; artık genel ağda kısıt olarak da var | 4 | 5 | 20 | raporda yalnız katsayı, kusurlu yol yok | belge ve örnekte uyarı; SC6'da ayrı satır; kusurlu yol WP09 | WP09-T2 |
+| S26 | Gri hücreli tasarımın kazancının parçanın kazancı sanılması | 4 | 4 | 16 | kesilmiş parçada fark küçülür (SC6: %16 → %7) | her tasarım 0/1 kesilip ince ağda yeniden hesaplanır | WP11-T2 |
+| S27 | Elastik–plastik tasarım döngüsünün göçmüş bir tasarıma adım atması | 3 | 3 | 9 | `StepRejected` ile biten çalışma | sabit hacimle yer değiştirme; hacim enküçüklemede GCMMA adayı reddeder; proje keskinliği değişince yine olabilir | WP15-T5 |
+
 ## 6. Gözden geçirme kuralı
 
 Her kilometre taşı kapısında kütük okunur. Puanı 15 ve üstü olan riskin belirtisi o basamakta **ölçülmüş** olmalıdır; ölçülmediyse kapı açılmaz.

@@ -4,8 +4,8 @@ Canonical ledger of the "Advanced Computational Solid Mechanics" execution packa
 received 2026-12-03 as `Toporlogy_Advanced_Solid_Mechanics_Agent_Package.zip`; the package itself is not committed).
 The package is a plan, not evidence: every status below is reconciled with the code at the stated SHA. Capability
 levels: L0 formula/source audited, L1 material point verified, L2 element/patch verified, L3 nonlinear component with
-refinement, L4 design gradients and optimization; V (experimental validation) is separate and is **none** for every
-row (no licensed measured data exist in the repository).
+refinement, L4 design gradients and optimization; V (experimental validation) is separate and was **none** for every
+row at the audit. What changed on 24 Dec 2026 is in the last section.
 
 ## A0 — baseline audit (2026-12-03, base `e5daa52` = main after PR #27)
 
@@ -142,3 +142,22 @@ Written 2026-12-03 at the end of the session (deadline 22:00 +0300), template of
   P2; FE08 mixed u–p before near-incompressible structural use; X1 crystal plasticity.
 - Deferred / owner decisions: push and PR (owner; the package says not to push or merge without authorization);
   K1a, K1b and LaRC05 need the source texts; GTN parameter values for a real material need a source or data.
+
+## 24 December 2026 — implementation program, sprints A to C
+
+Records: `prereg/SE1` … `SE8`, `SB1` … `SB6`, `SC1` … `SC6`. Open and finished tasks:
+[`BACKLOG.md`](../advanced_mechanics_materials_research/BACKLOG.md). Rows above that these slices change:
+
+| Row | Now | Record |
+|---|---|---|
+| FE-A small and finite strain, `HistoryProblem` | L3; start from the last step or the tangent, line search, step control, validity warnings, stop at the rounding level; symmetric and unsymmetric factorisation in a nested dissection | SE1–SE6, SE8, SB2 |
+| FE-C history adjoint | L4 for small strain: one adjoint for every law with a derivative, on every element, for any response | SC1, SC2 |
+| Material point laws | nine of them against NEML 1.5.4; one conformance suite for 28 classes with 23 planted faults | SB1, SB4 |
+| K1/Z open-hole strength of IM7/8552 | **compared with published tests**: cohesive model without a fitted number inside the band for three of four holes of the second laminate, 9.5 % too high at 3.175 mm. V is partial for this one quantity | SB5 |
+| C2 Hill48 | **compared with published tests** of printed IN625: failed (mean error 23.4 MPa, isotropic 10.2 MPa) | SB5b |
+| Stress, linear buckling, frequencies on a general mesh as design responses | L4 | SC3 |
+| D1 damage in a structure | L3 on a bar; a sudden drop of the load is found and its derivative refused | SC4 |
+| Design with J2 plasticity on a general mesh | L4: one demonstration in two dimensions | SC6 |
+
+Still open in the same rows: finite-strain gradients, F-bar for nearly incompressible plastic flow, contact in a history,
+splitting the strain increment of a failing material point, a derivative through a jump.
