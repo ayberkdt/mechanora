@@ -1,5 +1,6 @@
 """Time steps of the history solver: start, line search, step control
-(docs/foundations/prereg/SE3_history_newton.md, HN1-HN14)."""
+(docs/foundations/prereg/SE3_history_newton.md, HN1-HN14), and equilibrium at the level of rounding
+(docs/foundations/prereg/SE8_rounding_level.md, RL1-RL4)."""
 from __future__ import annotations
 
 from collections.abc import Callable
@@ -10,12 +11,14 @@ import pytest
 
 from toporlogy.core.constitutive import ConstitutiveFailure, LinearElastic, MaterialResponse, TimeStep
 from toporlogy.core.cyclic_plasticity import Chaboche
+from toporlogy.core.damage import IsotropicDamage
 from toporlogy.core.finite_plasticity import FiniteJ2Hencky
 from toporlogy.core.linear_elastic import isotropic_stiffness
 from toporlogy.core.porous_plasticity import GTN
+from toporlogy.core.regions import MaterialRegions
 from toporlogy.core.viscoelastic import GeneralizedMaxwell, PronySeries
 from toporlogy.core.viscoplastic import DruckerPrager, Perzyna, PhysicalJ2
-from toporlogy.fem.mesh.history import HistoryProblem, StepRejected
+from toporlogy.fem.mesh.history import HistoryProblem, StepRejected, _StepProblem
 from toporlogy.fem.mesh.mesh import Mesh, box, rectangle
 
 K, G, SY = 160e9, 80e9, 400e6                               # synthetic metal [Pa]
@@ -432,3 +435,69 @@ def test_hn14_refusals() -> None:
     except StepRejected as e:
         print(f"HN14 body that can move: {str(e)[:110]}")
         assert np.array_equal(p.u, before)
+
+
+# ---------------------------------------------------------------------------------------------- SE8: rounding level
+def torn(tol: float = 1e-10) -> tuple[HistoryProblem, list[Any], np.ndarray]:
+    """Bar of nine cells of 0.1 m, pulled in one step beyond the complete failure of its first cell and then further.
+    Displacements in units of the one at the peak."""
+    E, s0, h = 30e9, 3e6, 0.1
+    m = rectangle(9, 1, 0.9, h)
+    weak = m.points[m.cells].mean(axis=1)[:, 0] < h
+    law = MaterialRegions.of_cells([PhysicalJ2(E / 3, E / 2, 1e15), IsotropicDamage(
+        E / 3, E / 2, s0, 0.5 * 5 * s0 / E * h * s0, h)], weak.astype(int), 4)
+    p = HistoryProblem(m, law, on_outside="ignore")
+    a, b = np.flatnonzero(m.points[:, 0] < 1e-12), np.flatnonzero(m.points[:, 0] > 0.9 - 1e-12)
+    pd = np.concatenate([2 * a, 2 * b, 2 * np.arange(m.n_nodes) + 1])
+    ends = np.array([0.9, 6.0, 6.5, 7.0, 8.0]) * 0.9 * s0 / E
+    out = [p.step(TimeStep(float(n), 1.0), None, (pd, np.concatenate([np.zeros(2), np.full(2, x), np.zeros(m.n_nodes)])),
+                  tol=tol) for n, x in enumerate(ends)]
+    return p, out, ends
+
+
+def test_rl1_a_torn_bar_can_be_pulled_further() -> None:
+    p, out, ends = torn()
+    k = 1e-6                                                                          # residual stiffness of the law
+    for r, x in zip(out[1:], ends[1:], strict=True):
+        opening = r.u[2 * np.flatnonzero(np.isclose(p.mesh.points[:, 0], 0.1))]
+        assert np.abs(opening / (x / (1 + 8 * k)) - 1).max() <= 1e-8
+        assert float(r.reactions[2:4].sum()) == pytest.approx(k * 30e9 * x / (1 + 8 * k), rel=1e-6)
+    notes = [n for r in out for n in r.record.notes]
+    print(f"RL1: {len(notes)} of 5 steps at the rounding level; {notes[-1] if notes else ''}")
+    assert notes and all("rounding level" in n for n in notes) and not out[0].record.notes
+
+
+@pytest.mark.parametrize("law", [j2, chaboche, finite_j2])
+def test_rl2_ordinary_steps_do_not_use_it(law: Callable[[], Any]) -> None:
+    m, pd, pv = bar(2)
+    p = HistoryProblem(m, law(), on_outside="ignore")
+    for n, e in enumerate((1e-3, 3e-3, 6e-3, 2e-3)):
+        r = p.step(TimeStep(float(n), 1.0), prescribed=(pd, pv(e)))
+        assert not r.record.notes and r.record.residuals[-1] <= 1e-10
+
+
+def test_rl3_an_unsolved_state_is_not_accepted() -> None:
+    """The solution, displaced by a millionth of a millionth of the largest displacement."""
+    m, pd, pv = bar(2)
+    p = HistoryProblem(m, j2(), on_outside="ignore")
+    p.step(TimeStep(0.0, 1.0), prescribed=(pd, pv(1e-3)))
+    u = p.step(TimeStep(1.0, 1.0), prescribed=(pd, pv(1.2e-3)), tol=1e-13).u
+    free = np.setdiff1d(np.arange(p.ndof), pd)
+    prob = _StepProblem(p, TimeStep(2.0, 1.0), np.zeros(p.ndof), free, u, False, p.cost, 1e-16)
+    x = u[free]
+    good = prob.measure(prob.linearize(x), x)[1]
+    off = x + 1e-12 * np.abs(u).max() * np.random.default_rng(1).choice([-1.0, 1.0], len(x))
+    bad = prob.measure(prob.linearize(off), off)[1]
+    print(f"RL3: residual over |K||u| {good:.1e} at the solution, {bad:.1e} beside it")
+    assert bad >= 100 * 8 * np.finfo(float).eps
+
+
+def test_rl4_a_tolerance_out_of_reach() -> None:
+    m, pd, pv = bar(2)
+    runs = []
+    for tol in (1e-12, 1e-30):
+        p = HistoryProblem(m, chaboche(), on_outside="ignore")
+        runs.append([p.step(TimeStep(float(n), 1.0), prescribed=(pd, pv(e)), tol=tol) for n, e in enumerate((1e-3, 4e-3, 1e-3))])
+    worst = max(float(np.abs(a.u - b.u).max() / np.abs(a.u).max()) for a, b in zip(*runs, strict=True))
+    print(f"RL4: displacements differ by {worst:.1e}; {[len(r.record.notes) for r in runs[1]]}")
+    assert worst <= 1e-12 and all(r.record.notes for r in runs[1])

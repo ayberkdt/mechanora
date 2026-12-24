@@ -17,8 +17,11 @@ commit-after-convergence:
 
 The iteration is :func:`toporlogy.solvers.newton.newton` on the free DOFs, stopped when the largest free residual is
 below ``tol`` times the largest internal or external nodal force met in the step, its start included (a step that
-unloads the body ends without a force to compare with). ``step(start=...)`` chooses the first iterate
-(``docs/foundations/prereg/SE3_history_newton.md``):
+unloads the body ends without a force to compare with). A residual that is not larger than the rounding of K u (eight
+units in the last place of its largest possible term) is accepted as well, and a note in ``StepResult.record`` says so:
+behind the complete failure of a part all forces can be a millionth of the terms they are the difference of, and no
+iteration makes the residual smaller (``docs/foundations/prereg/SE8_rounding_level.md``). ``step(start=...)`` chooses
+the first iterate (``docs/foundations/prereg/SE3_history_newton.md``):
 
 * ``"auto"`` (default): secant, and tangent when there is no secant or when the iteration from there fails;
 * ``"secant"``: the last accepted increment, scaled to the new one; refused (→ tangent) without a previous step, when
@@ -36,8 +39,8 @@ equilibrium is not stable for the given loads and prescribed displacements. With
 such a state without a word. :meth:`HistoryProblem.advance` steps to a given time and halves a rejected step.
 
 A material point that fails (return mapping) shortens the correction or rejects the step. Splitting the strain
-increment of such a point is not implemented: its consistent tangent needs the derivative of the state update with
-respect to the previous state, which the constitutive contract does not provide yet.
+increment of such a point is not implemented; the derivative by the old state that its consistent tangent needs is in
+:mod:`toporlogy.core.update_derivative`.
 
 2-D meshes are plane strain (the model's embedding). Plane stress and dynamics are not implemented here; gradients are
 in :mod:`toporlogy.optimization.history_adjoint`.
@@ -89,6 +92,7 @@ __all__ = ["STARTS", "HistoryPath", "HistoryProblem", "StepResult", "StepRejecte
 
 STARTS = ("auto", "secant", "tangent", "boundary")
 _SECANT_COS, _SECANT_MAX = 0.95, 5.0
+_ROUNDING = 8.0 * float(np.finfo(float).eps)                       # of |K| |u|: no iteration gets below it
 
 
 class StepRejected(ArithmeticError):
@@ -147,9 +151,9 @@ class _StepProblem:
     """Equilibrium of one time step on the free DOFs, for :func:`toporlogy.solvers.newton.newton`."""
 
     def __init__(self, hp: HistoryProblem, step: TimeStep, f: np.ndarray, free: np.ndarray, u: np.ndarray,
-                 energy: bool, cost: StepCost) -> None:
+                 energy: bool, cost: StepCost, tol: float = 1e-10) -> None:
         self.hp, self.step, self.f, self.free, self.u = hp, step, f, free, u     # u: prescribed values written in
-        self.energy, self.cost = energy, cost
+        self.energy, self.cost, self.tol = energy, cost, tol
         self.conservative = energy and bool(getattr(hp.model, "conservative", False))
         self.scale = max(float(np.abs(f).max()), 1e-300)
 
@@ -178,7 +182,11 @@ class _StepProblem:
         # force scale: the largest internal force met in this step, not only the current one (an unloading step can end
         # stress-free, f_int → 0, and a relative test on that alone cannot pass; ASM FE-A run 1, A03)
         self.scale = max(self.scale, float(np.abs(lin.aux[2]).max()))
-        return float(np.abs(lin.residual).max(initial=0.0)) / self.scale, math.inf
+        worst = float(np.abs(lin.residual).max(initial=0.0))
+        if worst <= self.tol * self.scale:
+            return worst / self.scale, math.inf
+        size = max(float(lin.matrix.max()), -float(lin.matrix.min())) * float(np.abs(lin.aux[0]).max())
+        return worst / self.scale, worst / size if size > 0.0 else math.inf
 
     def assemble(self, lin: Linearization) -> Any:
         """The sparse tangent; the element matrices are given up."""
@@ -469,13 +477,13 @@ class HistoryProblem:
         u[pd] = pv
         en = self.measure == "finite" if energy is None else bool(energy)
         cost = StepCost()
-        settings = NewtonSettings(max_iter=max(1, max_iter), rtol=tol, eta_tol=0.0, divergence=math.inf,
+        settings = NewtonSettings(max_iter=max(1, max_iter), rtol=tol, eta_tol=_ROUNDING, divergence=math.inf,
                                   stagnation_window=max_iter + 1,
                                   line_search="backtracking" if line_search else "none")
         rec: StepRecord | None = None
         reason = "no start"
         for kind in (("secant", "tangent") if start == "auto" else (start,)):
-            prob = _StepProblem(self, step, f, free, u, en, cost)
+            prob = _StepProblem(self, step, f, free, u, en, cost, tol)
             try:
                 x0 = self._start(kind, prob, pd)
             except LinearSolveFailure as e:
@@ -494,6 +502,9 @@ class HistoryProblem:
         else:
             raise self._rejected(step, reason, rec, cost)
         assert out.lin is not None
+        if rec.residuals[-1] > tol:
+            rec.notes.append(f"accepted at the rounding level: the residual is {rec.residuals[-1]:.1e} of the largest "
+                             f"force and {rec.backward_errors[-1]:.1e} of |K| |u|")
         u, r, fint, res = out.lin.aux
         outside = () if self.on_outside == "ignore" else self._outside(u, r, step)
         if outside and self.on_outside == "stop":
