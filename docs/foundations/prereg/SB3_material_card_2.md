@@ -57,3 +57,25 @@ A card states where a number comes from. Whether that is true, nobody can check 
 
 Run: `OMP_NUM_THREADS=1 python -m pytest tests/toporlogy/test_material_card2.py -q -s -p no:randomly -p no:cacheprovider`; log
 `docs/olcumler/sb3_ilk_kosu.txt`.
+
+## Result (2026-12-24)
+
+**Run 1** (`docs/olcumler/sb3_ilk_kosu.txt`, at `f14e24c`): 66 passed, 4 failed.
+
+- **MR1 found a flaw in the record.** Its text followed the order of the keys in the file, so the same card saved by YAML, which sorts keys, had another record. The
+  order is now fixed.
+- **MR9, Chaboche and finite J2:** the helper of the test tried to read names as numbers, and it did not look into the small-strain law inside the finite one,
+  so it would have compared two numbers of five. The helper was corrected; the limit was not touched.
+- **Added after run 1:** a card of schema 2 in a run file (MR16). Dates that YAML reads as dates are now kept as text, otherwise the resolved run file could not be
+  written. A run with such a card says in its first note what its numbers are (`demonstration`, `with assumptions`, `sourced`).
+- **Run 2:** 71 passed; with seven neighbouring files 336 passed, 1 expected failure from before.
+
+| Check | Result |
+|---|---|
+| MR3 | 45 broken cards, each refused at the right path |
+| MR7 | 6.7e-16 against SciPy |
+| MR10 | Ogden with α = 0.5: stretches from 0.3 to 3 accepted, from 0.1 to 8 refused, and from 0.3 to 3 without a range of volumes refused as well |
+| MR14 | the handbook card agrees with the values of the library |
+
+**What is not here:** the history optimisation (`analysis: history`) still takes only the two models it supports, whatever the schema; the cards of schema 1 in the
+repository were not rewritten; a study report prints the label only in its notes.

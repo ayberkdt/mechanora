@@ -866,6 +866,8 @@ def _build_history(r: dict[str, Any]) -> HistorySetup:
         mc = load_material_card(r["material"])
     except ValueError as e:
         raise ConfigError(str(e), "material") from None
+    if mc.schema == 2:                                             # what a result with these numbers may be called
+        notes.insert(0, f"material card {mc.name!r}: {mc.label}")
     thick = float(dom["thickness"])
     try:
         tkw: dict[str, Any] = {}

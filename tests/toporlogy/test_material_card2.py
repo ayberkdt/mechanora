@@ -304,10 +304,15 @@ BUILT: dict[str, tuple[dict[str, Any], Any]] = {
 
 
 def numbers(x: Any) -> list[float]:
+    """All numbers in the attributes of a law, those of an inner small-strain law included."""
     out: list[float] = []
-    for _, v in sorted(vars(x).items()):
-        if isinstance(v, (int, float, tuple, list, np.ndarray)) and not isinstance(v, bool):
-            out.extend(np.asarray(v, float).ravel())
+    for name, v in sorted(vars(x).items()):
+        if name == "small":
+            out.extend(numbers(v))
+        elif isinstance(v, (int, float, tuple, list, np.ndarray)) and not isinstance(v, bool):
+            a = np.asarray(v)
+            if a.dtype.kind in "fi":
+                out.extend(a.astype(float).ravel())
     return out
 
 
@@ -430,3 +435,24 @@ def test_mr15_vocabulary() -> None:
     before = copy.deepcopy(c)
     load_material_card(c)
     assert c == before                                                                         # the input is not touched
+
+
+def test_mr16_a_run_file_takes_a_card_of_schema_2() -> None:
+    """Added after run 1: the same numbers in a card of schema 2 give the same structure, the resolved file can be written,
+    and the first note says what the numbers are."""
+    import json
+
+    import torch
+
+    from toporlogy.configuration.build import build_setup
+    from toporlogy.configuration.resolve import read_config, resolve
+    cfg = read_config(ROOT / "examples" / "foundations" / "creep_service.yaml")
+    one = read(ONE / "norton_isothermal.yaml")
+    two = {"schema": 2, "date": yaml.safe_load("2026-12-24"), "record": {"extrapolation": "warn"},
+           "data": {"all": {"class": "synthetic", "reason": "test"}}, **{k: v for k, v in one.items() if k != "provenance"}}
+    a, b = build_setup({**cfg, "material": one}), build_setup({**cfg, "material": two})
+    assert b.notes[0] == f"material card {one['name']!r}: demonstration" and b.notes[1:] == a.notes
+    w = torch.full((a.structure.ne,), 0.5, dtype=torch.float64)
+    ra, rb = a.structure.response(w), b.structure.response(w)
+    assert torch.equal(ra.u, rb.u) and torch.equal(ra.compliance, rb.compliance) and float(ra.compliance[-1]) > 0.0
+    json.dumps(resolve({**cfg, "material": two}))

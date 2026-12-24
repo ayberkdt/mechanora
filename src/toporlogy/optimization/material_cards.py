@@ -652,7 +652,7 @@ class MaterialCard:
 
     def record(self) -> dict[str, str]:
         """The 22 fields (:data:`~toporlogy.optimization.card_data.RECORD_FIELDS`); what the card does not say reads
-        NOT RECORDED."""
+        NOT RECORDED. The text does not depend on the order of the keys in the file."""
         out = {k: self._written.get(k, NOT_RECORDED) for k in RECORD_FIELDS}
         ranges = self._spec["validity"]
 
@@ -666,7 +666,7 @@ class MaterialCard:
             out["strain_rate_range"] = span("strain_rate")
         lost = "; ".join(f"strong ellipticity lost in {k} at {r.lost_at:.4g}" for k, r in self.ellipticity.items()
                          if r.lost_at is not None)
-        said = "; ".join(f"{k} {span(k)}" for k in ranges) or NOT_RECORDED
+        said = "; ".join(f"{k} {span(k)}" for k in _VALIDITY_KEYS_2 if k in ranges) or NOT_RECORDED
         out["validity"] = f"{said}; {lost}" if lost else said
         if self.schema == 1:
             out["source"] = self.provenance["source"]
@@ -674,15 +674,16 @@ class MaterialCard:
             return out
         if self.sources:
             for f, a in (("source", "title"), ("link", "where"), ("licence", "licence")):
-                out[f] = "; ".join(f"[{k}] {getattr(s, a)}" for k, s in self.sources.items())
-        places = [*self.data.values(), *(p.datum for p in self.properties.values())]
+                out[f] = "; ".join(f"[{k}] {getattr(s, a)}" for k, s in sorted(self.sources.items()))
+        places = [*(d for _, d in sorted(self.data.items())),
+                  *(p.datum for _, p in sorted(self.properties.items()))]
         where = dict.fromkeys(f"[{d.source}] {d.where}" for d in places if d.source != NOT_RECORDED)
         if where:
             out["location"] = "; ".join(where)
         if self.correlation is not None:
             out["correlation"] = f"given for {', '.join(self.correlation.parameters)}"
-        out["calibration"] = "; ".join(f"{k}: {c.method}, data {', '.join(c.data)}, {c.date}" for k, c in
-                                       self.calibrations.items()) or "no number of this card was fitted here"
+        out["calibration"] = "; ".join(f"{k}: {c.method}, data {', '.join(c.data)}, {c.date}" for k, c in sorted(
+            self.calibrations.items())) or "no number of this card was fitted here"
         n, hits = len(self.comparisons), sum(c.inside for c in self.comparisons)
         pre = sum(bool(c.preregistered) for c in self.comparisons)
         out["validation"] = "not compared with a test" if not n else (
@@ -873,6 +874,15 @@ def _check_stretch(ranges: Mapping[str, tuple[float, float]], model: Any) -> dic
     return found
 
 
+def _plain(x: Any) -> Any:
+    """A deep copy with dates as text, as a run file or a JSON record needs them."""
+    if isinstance(x, Mapping):
+        return {k: _plain(v) for k, v in x.items()}
+    if isinstance(x, (list, tuple)):
+        return [_plain(v) for v in x]
+    return x.isoformat() if isinstance(x, datetime.date) else copy.deepcopy(x)
+
+
 def _load_2(card: Mapping[str, Any]) -> MaterialCard:
     for k in card:
         if k not in _TOP_KEYS_2:
@@ -895,7 +905,7 @@ def _load_2(card: Mapping[str, Any]) -> MaterialCard:
     comparisons = read_comparisons(card.get("validation", []), {k: c.data for k, c in calibrations.items()})
     written = read_record(card.get("record", {}))
     ranges = _read_validity(card["validity"], _VALIDITY_KEYS_2)
-    spec = {k: copy.deepcopy(v) for k, v in card.items()}
+    spec = _plain(card)
     model, kind, data, leaves = None, "", {}, {}
     ellipticity: dict[str, EllipticityRange] = {}
     if "model" in card:
