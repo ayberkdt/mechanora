@@ -36,6 +36,7 @@ import argparse
 import json
 import math
 from collections.abc import Callable
+from functools import partial
 from pathlib import Path
 from typing import Any
 
@@ -47,17 +48,16 @@ from toporlogy.core.linear_elastic import ElasticTensor
 from toporlogy.core.material import OrthotropicStrength
 from toporlogy.core.ply_damage import PlyElasticity, PlyToughness, matrix_friction, transverse_shear_strength
 from toporlogy.core.random_vibration import PSD
-from toporlogy.core.sandwich import CoreData, SandwichSection
+from toporlogy.core.sandwich import CoreData
 from toporlogy.core.shock import half_sine
 from toporlogy.core.sublaminate import Sublaminate
 from toporlogy.fem.laminated_shell import LaminatedShell
 from toporlogy.fem.mesh.laminate_damage import NotchedLaminate, transfer_length
 from toporlogy.fem.shell import ShellMesh, flat_rectangle
-from toporlogy.fem.shell_nonlinear import NonlinearShell, imperfect
 from toporlogy.optimization.design_space import DesignVariable
+from toporlogy.optimization.imperfect_panel import imperfect_panel
 from toporlogy.optimization.laminate_design import (LaminateModel, LaminatePhysics, LayUp, DesignLayer, PlyMaterial,
                                                     laminate_study)
-from toporlogy.optimization.laminate_failure import ply_failure_index
 from toporlogy.optimization.laminate_responses import (BucklingRatio, DelaminationIndex, FrequencyRatio,
                                                        InterlaminarIndex, LaminateMass, PlyIndex, ply_constraints)
 from toporlogy.optimization.local import Aggregated
@@ -226,17 +226,9 @@ def lightest_stack(cells: int, cores: tuple[int, ...] = tuple(range(6, 41)), pli
     """The lightest combination of plies per face and core sheet on ``cells`` elements along the panel that also passes
     on twice as many (:func:`~toporlogy.optimization.whole_plies.whole_plies`)."""
     p, fine = Panel(cells), Panel(2 * cells)
-
-    def study(q: Panel) -> Callable[[tuple[float, ...], float | None], tuple[Study, torch.Tensor]]:
-        def build(half: tuple[float, ...], core: float | None) -> tuple[Study, torch.Tensor]:
-            assert core is not None
-            m, v = laid(q, half, core)
-            return laminate_study(m, q.loads(m.shell), LaminateMass(), requirements(q, m), GCMMA(),
-                                  *q.temperatures(2 * len(half) * PLY_T + core)), v
-        return build
     stock = PlyStock(Catalogue(Ply(p.ply.stiffness, 0.0, PLY_T, p.ply.alpha, p.ply.rho), ANGLES), RULES, plies,
                      tuple(Ply(p.core.stiffness, 0.0, float(c), p.core.alpha, p.core.rho) for c in cores))
-    w = whole_plies(study(p), stock, study(fine), 40, say)
+    w = whole_plies(partial(study_of, p), stock, partial(study_of, fine), 40, say)
     if w.half is None:
         raise RuntimeError("no combination of the lists meets the requirements")
     return {"half": w.half, "core": w.core, "panel_mass_kg": w.mass * 1e3, "checked": w.checked, "proven": w.proven,
@@ -277,42 +269,28 @@ def vibration(p: Panel, half: tuple[float, ...], core: float, modes: int = 12) -
             "acceleration_g": acc, "margin": again[worst], "governing": worst}
 
 
-def beyond_buckling(p: Panel, half: tuple[float, ...], core: float, amplitude: float = 0.5) -> dict[str, Any]:
-    """Launch case 1 with large deflections on a panel with an imperfection in its first buckling shape, towards the
-    side to which the load bends it: load factors of the first ply failure and of the wrinkling of a face, and the
-    bifurcation of the perfect panel."""
-    m, q = laid(p, half, core)
-    C, F = m.elements(m.state(q).C), p.loads(m.shell)[:, 0]
-    lam, phi = m.shell.buckling(F, 2, C=C.numpy())
-    side = float(np.sign(phi[2::6, 0] @ m.shell.solve(1.0, F, C).numpy().ravel()[2::6]))
-    bent = Panel(p.nx, imperfect(p.mesh, side * phi[:, 0], amplitude))
-    section = laid(bent, half, core)[0].sections(q.numpy())[0]
-    sh = LaminatedShell(bent.mesh, section, bent.fixed)
-    nl, face = NonlinearShell(sh, bent.loads(sh)[:, 0]), SandwichSection(section.laminate, len(half))
-    st = p.ply.strength
-    assert st is not None
-    on, rows, last = [k for k in range(2 * len(half) + 1) if k != len(half)], [], None
-    for f in np.arange(0.05, 1.26, 0.05):                                                        # of the bifurcation
-        try:
-            last = nl.load_steps([f * float(lam[0])], 1e-8, 30, last)[0]
-        except RuntimeError:
-            break
-        e = nl.strains(last.u)[0].mean(axis=1)
-        index = ply_failure_index(np.asarray(section.ply_stresses(e))[:, on], "hashin", st)[0]
-        wrinkle = face.wrinkling(face.face_resultants(e), KNOCKDOWN).index
-        rows.append((last.factor, float(np.abs(last.u[2::6]).max()), float(index.max()), float(wrinkle.max()),
-                     last.rotation))
-        if min(rows[-1][2:4]) >= 1.0:
-            break
-    r = np.array(rows)
+def study_of(p: Panel, half: tuple[float, ...], core: float) -> tuple[Study, torch.Tensor]:
+    """The study of a finished stack and the value of its only variable, the thickness of the core."""
+    m, v = laid(p, half, core)
+    return laminate_study(m, p.loads(m.shell), LaminateMass(), requirements(p, m), GCMMA(),
+                          *p.temperatures(2 * len(half) * PLY_T + core)), v
 
-    def at(k: int) -> float | None:
-        j = np.flatnonzero(r[:, k] >= 1.0)
-        i = int(j[0]) if j.size else 0
-        return float(np.interp(1.0, r[i - 1:i + 1, k], r[i - 1:i + 1, 0])) if i > 0 else None
-    return {"bifurcation": float(lam[0]), "amplitude_mm": amplitude, "first_ply_failure": at(2), "wrinkling": at(3),
-            "largest_factor_computed": float(r[-1, 0]), "deflection_mm": float(r[-1, 1]), "rotation": float(r[-1, 4]),
-            "path": r.tolist()}
+
+def beyond_buckling(p: Panel, half: tuple[float, ...], core: float, amplitude: float = 0.5) -> dict[str, Any]:
+    """Launch case 1 with large deflections on a panel with an imperfection in its first buckling shape
+    (:func:`~toporlogy.optimization.imperfect_panel.imperfect_panel`): the load factor at which every limit is reached
+    if nothing fails before it, and the bifurcation of the perfect panel."""
+    w = imperfect_panel(*study_of(p, half, core), 0, amplitude, upto=2.7, steps=18, stop="all")
+    groups = {"delamination": "delamination", "dimpling": "dimpling", "core shear": "core shear", "layer": "first ply",
+              "wrinkling": "wrinkling", "crimping": "crimping"}
+    reached: dict[str, float | None] = {}
+    for key, name in groups.items():
+        f = [v for k, v in w.reached.items() if key in k and v is not None]
+        reached[name] = min(f) if f else None
+    at = [q for q in w.points if q[0] <= SAFETY + 1e-9][-1]
+    return {"bifurcation": w.bifurcation, "amplitude_mm": amplitude, "reached": reached, "first": w.first,
+            "factor": w.factor, "capacity": w.capacity, "deflection_mm": at[1], "rotation": at[2],
+            "path": [list(q) for q in w.points]}
 
 
 def principal(N: np.ndarray) -> np.ndarray:
@@ -379,8 +357,10 @@ def run(cells: int = 24, say: Callable[[str], None] = print) -> dict[str, Any]:
     say(f"  frequencies {np.round(dyn['frequencies_hz'][:4], 1)} Hz; share of the mass that moves normal to the panel "
         f"{np.round(np.array(dyn['effective_mass_share'])[:4, 2], 3)}")
     fourth = beyond_buckling(Panel(cells), half, core)
-    say("4 launch case 1 with an imperfection of {amplitude_mm} mm: bifurcation {bifurcation:.2f}, first ply failure "
-        "{first_ply_failure:.2f}, wrinkling {wrinkling:.2f} times the load".format(**fourth))
+    say("4 launch case 1 with an imperfection of {amplitude_mm} mm: bifurcation {bifurcation:.2f} times the load, "
+        "deflection {deflection_mm:.1f} mm at the required 1.5; reached first at ".format(**fourth) +
+        ", ".join(f"{v:.2f} ({k})" for k, v in sorted(((k, v) for k, v in fourth["reached"].items() if v is not None),
+                                                      key=lambda q: q[1])))
     forces = SandwichIndex("wrinkling").face_resultants(ctx)[0].numpy()
     fifth = hole_in_a_face(fine, half, float(principal(forces).max()))
     say("5 hole of 8 mm in a face in tension: strength {strength_mpa:.0f} MPa, stress {face_stress_mpa:.0f} MPa, "
@@ -411,9 +391,9 @@ def figure(result: dict[str, Any], path: str, most: float = 6.0) -> None:
     ink, soft = "#191919", "#666666"
     names = {"frequency": "lowest frequency (squared)", "crimping": "shear crimping of the core"}
     v = {names.get(k, k): x for k, x in result["margins"].items()}
-    for key, name in (("first_ply_failure", "first ply"), ("wrinkling", "wrinkling")):
-        if result["beyond_buckling"][key] is not None:
-            v[f"{name}, large deflections"] = result["beyond_buckling"][key] / SAFETY
+    for name, f in result["beyond_buckling"]["reached"].items():
+        if f is not None:
+            v[f"{name}, large deflections"] = f / SAFETY
     v["hole of 8 mm in a face, tension"] = result["hole"]["margin"]
     v["random vibration and shock"] = result["vibration"]["margin"]
     rows = sorted(v.items(), key=lambda q: q[1], reverse=True)

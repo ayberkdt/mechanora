@@ -174,8 +174,9 @@ def test_pn5_an_imperfect_panel() -> None:
     print("PN5", {k: v for k, v in r.items() if k != "path"}, "deflection", np.round(path[low, 1] / guess[low] - 1, 4),
           "first ply failure of the linear analysis", linear)
     assert np.abs(path[low, 1] / guess[low] - 1).max() <= 0.08
-    assert r["first_ply_failure"] is not None and cp.SAFETY <= r["first_ply_failure"] < linear
-    assert r["wrinkling"] is not None and r["wrinkling"] >= cp.SAFETY and r["rotation"] < 0.17
+    first = r["reached"]["first ply"]                                      # keys since SD11, which computes all limits
+    assert first is not None and cp.SAFETY <= first < linear and r["capacity"] >= 1.0
+    assert r["reached"]["wrinkling"] is not None and r["reached"]["wrinkling"] >= cp.SAFETY and path[-1, 2] < 0.17
 
 
 def test_pn6_hole_and_delaminations() -> None:

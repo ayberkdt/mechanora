@@ -44,6 +44,7 @@ One consistent set of units chosen by the user (N, mm, t, s, for example); angle
       - {type: vtu, name: result}
       - {type: plies, name: plies, thickness: 0.131, core_step: 1, angles: [0, 45, -45, 90], per_half: [1, 16],
          balanced: true, min_share: 0.1, max_run: 2, max_turn: 90, outer: [45, -45], refine: 2, limit: 60}
+      - {type: imperfect, name: imperfect, case: launch, amplitude: 0.5, of: plies, refine: 1, steps: 30, upto: 2.25}
     output: {folder: runs}
 
 ``factor`` divides the limit of an index, so all loads and temperatures of the case could grow by it. The post step
@@ -58,7 +59,13 @@ symmetric and the same everywhere). ``angles`` [those of the layup]; ``per_half`
 there too [2; 1: not];
 ``limit``: most sequences computed for one combination [60]. The step fails when nothing is found.
 
-Large deflections and steered fibres are Python only.
+``imperfect`` is the answer that a buckling factor does not give (:mod:`~toporlogy.optimization.imperfect_panel`): the
+surface deviates by ``amplitude`` (no default: measure or assume it) along the buckling mode of the load case ``case``
+[the first], the load grows in ``steps`` [30] up to ``upto`` [1.5 times the largest required factor], and the strengths
+and local instabilities of the study are taken from the bent shell. ``of``: the ``design`` [default] or the name of a
+step ``plies`` before it. The step fails when a limit is reached before its required factor.
+
+Steered fibres are Python only.
 """
 from __future__ import annotations
 
@@ -295,19 +302,45 @@ def _response(raw: Any, path: str, allowed: tuple[str, ...], cases: list[str], e
 
 
 def _post(raw: Any, r: dict[str, Any], errors: _Errors) -> list[dict[str, Any]]:
-    out = []
+    out: list[dict[str, Any]] = []
     for i, s in enumerate(_list(raw, "post", errors)):
         p, spec = join("post", i), {"type": s} if isinstance(s, str) else s
         t = normalise_name(str(spec.get("type", ""))) if isinstance(spec, dict) else ""
-        m = _mapping(spec, p, ("type", "name", *(_PLIES if t == "plies" else ())), errors, "a post step")
+        m = _mapping(spec, p, ("type", "name", *_OPTIONS.get(t, ())), errors, "a post step")
         if t not in _STEPS:
             errors.append((p, f"post step {m.get('type')!r} is not supported here ({_HERE}: {' | '.join(_STEPS)})"))
             continue
         name = m.get("name", "result" if t == "vtu" else t)
         if not isinstance(name, str) or not name or any(c in name for c in "/\\:") or name == "summary":
             errors.append((join(p, "name"), f"a file name without a folder, not summary, got {name!r}"))
-        out.append({"type": t, "name": name, **(_plies_options(m, p, r, errors) if t == "plies" else {})})
+        more = _plies_options(m, p, r, errors) if t == "plies" else \
+            _imperfect_options(m, p, r, [s["name"] for s in out if s["type"] == "plies"], errors) if t == "imperfect" \
+            else {}
+        out.append({"type": t, "name": name, **more})
     return out
+
+
+def _imperfect_options(m: dict[str, Any], path: str, r: dict[str, Any], before: list[str], errors: _Errors
+                       ) -> dict[str, Any]:
+    """Options of the post step ``imperfect``; ``before``: names of the steps ``plies`` that come first."""
+    cases = [c["name"] for c in r.get("load_cases") or []]
+    if m.get("amplitude") is None:
+        errors.append((join(path, "amplitude"), "required: the largest deviation of the surface, measured or assumed"))
+    case = m.get("case", cases[0] if cases else None)
+    if case not in cases:
+        errors.append((join(path, "case"), f"name of a load case ({', '.join(cases)}), got {case!r}"))
+    of = m.get("of", "design")
+    if of != "design" and of not in before:
+        errors.append((join(path, "of"), f"design, or the name of a step plies before this one ({', '.join(before)}), "
+                                         f"got {of!r}"))
+    if not {c["type"] for c in r.get("constraints") or []} & {"strength", "interlaminar", "sandwich", "delamination"}:
+        errors.append((path, "imperfect: no local limit in the constraints (strength, interlaminar, sandwich, "
+                             "delamination)"))
+    return {"case": case, "amplitude": None if m.get("amplitude") is None else _num(
+                m["amplitude"], join(path, "amplitude"), errors, positive=True), "of": of,
+            "refine": _whole(m.get("refine", 1), join(path, "refine"), errors),
+            "steps": _whole(m.get("steps", 30), join(path, "steps"), errors),
+            "upto": None if m.get("upto") is None else _num(m["upto"], join(path, "upto"), errors, positive=True)}
 
 
 def _whole(v: Any, path: str, errors: _Errors) -> int:
@@ -761,7 +794,41 @@ def _plies_step(spec: dict[str, Any]) -> Callable[..., dict[str, Any]]:
     return step
 
 
+def _imperfect_step(spec: dict[str, Any]) -> Callable[..., dict[str, Any]]:
+    """``<name>.json``: the path of the imperfect shell, every limit with the factor at which it is reached."""
+    def step(res: Any, study: Any, folder: Any) -> dict[str, Any]:
+        from toporlogy.optimization.imperfect_panel import imperfect_panel
+        r, values = study.config, _state(res, study)[0].numpy()
+        if spec["of"] != "design":
+            d = json.loads((Path(folder) / f"{spec['of']}.json").read_text(encoding="utf-8"))
+            if not d["found"]:
+                raise ValueError(f"the step {spec['of']} found no lay-up")
+            study, values = laid_study(r, d["layup"]["layers"][0][2], tuple(d["half"]), d["core"], spec["refine"])
+        elif spec["refine"] > 1:
+            study = _build({**r, "post": [], "domain": {**r["domain"], "n": [spec["refine"] * v for v in
+                                                                              r["domain"]["n"]]}}).study
+        case = [c["name"] for c in r["load_cases"]].index(spec["case"])
+        w = imperfect_panel(study, values, case, spec["amplitude"], spec["upto"], spec["steps"])
+        need, ok = max(w.required.values()), w.capacity >= 1.0
+        ends = f"{w.first} at {w.factor:.2f} times the load" if w.first is not None else \
+            f"no equilibrium beyond {w.factor:.2f} times the load" if w.ended == "equilibrium" else \
+            f"nothing up to {w.factor:.2f} times the load"
+        path = Path(folder) / f"{spec['name']}.json"
+        path.write_text(json.dumps({
+            "case": spec["case"], "amplitude": w.amplitude, "of": spec["of"], "bifurcation": w.bifurcation,
+            "first": w.first, "factor": w.factor, "required_factor": need, "capacity": w.capacity, "ended": w.ended,
+            "reached": w.reached, "required": w.required, "indices": w.indices,
+            "path": [dict(zip(("factor", "deflection", "rotation"), p, strict=True)) for p in w.points]}, indent=1)
+            + "\n", encoding="utf-8")
+        return {"passed": ok, "file": path.name, "path": str(path), "first": w.first, "factor": w.factor,
+                "capacity": w.capacity, "bifurcation": w.bifurcation,
+                "summary": f"{spec['case']}, {w.amplitude:g} out of flat: {ends}, {need:g} required; bifurcation of "
+                           f"the perfect shell {w.bifurcation:.2f}"}
+    return step
+
+
 _STEPS: dict[str, Callable[[dict[str, Any]], Callable[..., dict[str, Any]]]] = {
-    "design": _design_step, "vtu": _vtu_step, "plies": _plies_step}
-_PLIES = ("thickness", "angles", "per_half", "core_step", "core_range", "balanced", "min_share", "max_run", "max_turn",
-          "outer", "refine", "limit")
+    "design": _design_step, "vtu": _vtu_step, "plies": _plies_step, "imperfect": _imperfect_step}
+_OPTIONS = {"plies": ("thickness", "angles", "per_half", "core_step", "core_range", "balanced", "min_share", "max_run",
+                      "max_turn", "outer", "refine", "limit"),
+            "imperfect": ("case", "amplitude", "of", "refine", "steps", "upto")}

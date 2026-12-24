@@ -173,6 +173,7 @@ class LaminateModel:
         p = 0.5 * (self.lower + self.upper) if start is None else np.asarray(start, float)
         self.zone_of = np.zeros(mesh.ne, np.int64) if zone_of is None else np.asarray(zone_of, np.int64)
         self.shell = LaminatedShell(mesh, self.sections(p), fixed, section_of=self.zone_of, **shell)
+        self._options = shell
         self.areas = np.bincount(self.zone_of, self.shell.area, len(self.layups))
         self._thermal: torch.Tensor | None = None
         self._weight: torch.Tensor | None = None
@@ -180,6 +181,14 @@ class LaminateModel:
     @property
     def names(self) -> tuple[str, ...]:
         return self.space.names
+
+    def moved(self, mesh: ShellMesh, start: Any) -> LaminateModel:
+        """The same model on ``mesh``, the old one with its nodes moved, for the values ``start`` of the variables."""
+        fixed = np.setdiff1d(np.arange(self.shell.ndof), self.shell.free)
+        out = LaminateModel(mesh, self.layups, self.space.variables, fixed, self.zone_of, start, self.shear_model,
+                            **self._options)
+        out.shell.lumped = self.shell.lumped.copy()
+        return out
 
     def _pick(self, p: torch.Tensor, value: float | str) -> torch.Tensor:
         if not isinstance(value, str):
