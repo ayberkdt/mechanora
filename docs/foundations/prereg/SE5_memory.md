@@ -83,3 +83,34 @@ enough. Simulated outside the library: 186 MB at 107 163 DOF (pending at the sam
 | MM10 | Cholesky, LDLᵀ and LU for the order that is not a postorder | SuperLU | ≤ 1e-10 |
 
 MA1b and MA3b stay as they are.
+
+## Result (2026-12-24)
+
+Log of all runs: `docs/olcumler/se5_ilk_kosu.txt`.
+
+- **Run 1** (`f0bb8b1`): 9 passed, 2 failed, both in a helper of the test: a difference of two sparse matrices drops entries that become zero, so the pattern
+  was another one. Run 2: 11 passed.
+- **Run 3** (second part, `1c66b18`): 18 passed.
+- **Run 4** (third part, `91aac22`): 23 passed, 1 failed: the H8 bar of the checks had three blocks and two update matrices, too few for MM9 to say
+  anything. The bar was enlarged for all checks (14 update matrices). Run 5: 24 passed.
+- After run 4 one more copy went: the norm of the matrix was taken from a copy of it that lived as long as the factorisation.
+- 64 test files that use the general mesh or the direct solvers: 1 309 passed, 0 failed.
+
+| ID | Measured |
+|---|---|
+| MM1, MM3 | one array; same bits with new and used object; backward error after the second factorisation ≤ 9.7e-16 |
+| MM2 | 5.9e-14 (H8, 1 296 unknowns), 1.4e-13 (T10) |
+| MM4 to MM6, MM8 | as registered |
+| MM7 | identical arrays in six cases, in one piece and in many |
+| MM9 | no overlap; an order whose children are not the newest was among the cases |
+| MM10 | ≤ 1.5e-14 |
+
+| ID | Answer |
+|---|---|
+| MA1, MA1b | 38 475 DOF: 1 193 MB (before 1 392). 107 163 DOF: 2 201 MB in one run, 2 481 in another (before 3 153). The target of 2.4 GB was met once |
+| MA2 | not decided by the clock: the same code differed by 27 % between two runs. Factorisations per second are the same within that noise |
+| MA3, MA3b | **yes:** 256 368 DOF, 13 factorisations of 18.5 s, 280 s, 6 060 MB; all steps accepted |
+
+The first estimate of the limit (8 GB) was wrong: the session has 6 GB, and the calling process holds 560 MB of it. The largest bar therefore ran as
+`python -m toporlogy.execution.bench '{"n": 27, …}'`, without the command line around it.
+

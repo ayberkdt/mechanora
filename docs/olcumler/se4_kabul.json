@@ -1,0 +1,728 @@
+{
+ "schema": 1,
+ "created": "2026-12-24T03:27:18",
+ "environment": {
+  "python": "3.13.18",
+  "numpy": "2.5.5",
+  "scipy": "1.18.1",
+  "torch": "2.16.0+cu132",
+  "platform": "Linux-6.18.44-fc-v5705-x86_64-with-glibc2.39",
+  "processor": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+  "cores": 2,
+  "blas": "scipy-openblas 0.3.34.237.2",
+  "threads": {
+   "OMP_NUM_THREADS": "1",
+   "OPENBLAS_NUM_THREADS": "1",
+   "MKL_NUM_THREADS": null
+  },
+  "torch_threads": 1,
+  "pardiso": {
+   "loaded": false,
+   "tried": true,
+   "reason": "ModuleNotFoundError: No module named 'pypardiso'"
+  },
+  "git": "parts: 2f8bf35; bars: 607d86e"
+ },
+ "parts": [
+  {
+   "name": "assembly",
+   "size": "2048 H8 cells",
+   "value": 0.0026325310000174795,
+   "reference": 0.0202162870000393,
+   "unit": "s",
+   "against": "coordinate format, sorted and summed",
+   "better": "higher",
+   "first": 0.004824607999580621,
+   "extra": {
+    "nnz": 545625
+   },
+   "ratio": 7.679410802723717
+  },
+  {
+   "name": "factorization",
+   "size": "14399 unknowns",
+   "value": 0.15939686499950767,
+   "reference": 1.218838200999926,
+   "unit": "s",
+   "against": "SuperLU with its own order",
+   "better": "higher",
+   "first": 0.33295993899992027,
+   "extra": {
+    "method": "cholesky",
+    "factor_nnz": 5744737,
+    "fill": 11.215698792475669
+   },
+   "ratio": 7.646563193094736
+  },
+  {
+   "name": "iteration",
+   "size": "3675 unknowns, two steps to 0.4 %",
+   "value": 11,
+   "reference": 48,
+   "unit": "factorisations",
+   "against": "start from the boundary values, step halved when rejected",
+   "better": "higher",
+   "first": null,
+   "extra": {
+    "rejected_by_reference": 1
+   },
+   "ratio": 4.363636363636363
+  },
+  {
+   "name": "material",
+   "size": "20000 points, J2, stress and tangent",
+   "value": 0.010094853000737203,
+   "reference": 0.0008254889999079751,
+   "unit": "s",
+   "against": "linear elastic law",
+   "better": "lower",
+   "first": 0.014053199000045424,
+   "extra": {
+    "us_per_point": 0.5047426500368601
+   },
+   "ratio": 12.228937032307602
+  },
+  {
+   "name": "tangent",
+   "size": "1000 H8 cells",
+   "value": 0.005595116000222333,
+   "reference": 0.9313248319995182,
+   "unit": "s",
+   "against": "sum over four operands",
+   "better": "higher",
+   "first": 0.0064781050004967256,
+   "extra": {},
+   "ratio": 166.45317665666093
+  },
+  {
+   "name": "history",
+   "size": "J2, one accepted step",
+   "value": 168.0,
+   "reference": 80.0,
+   "unit": "bytes per point",
+   "against": "the material state alone",
+   "better": "lower",
+   "first": null,
+   "extra": {
+    "state": 80.0,
+    "result": 88.0
+   },
+   "ratio": 2.1
+  },
+  {
+   "name": "gradient",
+   "size": "11253 unknowns on the grid",
+   "value": 0.003573705999770027,
+   "reference": 0.45078316500075744,
+   "unit": "s",
+   "against": "the solution itself",
+   "better": "lower",
+   "first": null,
+   "extra": {},
+   "ratio": 0.007927771658828525
+  },
+  {
+   "name": "refinement",
+   "size": "2048 to 16066 T3 cells",
+   "value": 0.18102766099946166,
+   "reference": 0.01876932399954967,
+   "unit": "s",
+   "against": "a new mesh of the same size",
+   "better": "lower",
+   "first": 0.08962953599984758,
+   "extra": {},
+   "ratio": 9.644868456839736
+  },
+  {
+   "name": "cell problem",
+   "size": "2187 unknowns, six strains",
+   "value": 0.18769112900008622,
+   "reference": 0.09740188299929287,
+   "unit": "s",
+   "against": "one elastic solution on the same mesh",
+   "better": "lower",
+   "first": 0.18264701800035255,
+   "extra": {},
+   "ratio": 1.9269763912207822
+  },
+  {
+   "name": "output",
+   "size": "4000 H8 cells, VTU",
+   "value": 0.016448467999907734,
+   "reference": 0.0005234670006757369,
+   "unit": "s",
+   "against": "the same arrays with numpy.savez",
+   "better": "lower",
+   "first": 0.017863181000393524,
+   "extra": {
+    "bytes": 473715
+   },
+   "ratio": 31.422167927824706
+  }
+ ],
+ "bars": [
+  {
+   "n": 8,
+   "law": "j2",
+   "element": "H8",
+   "method": "new",
+   "dof": 8019,
+   "unknowns": 7695,
+   "cells": 2048,
+   "points": 16384,
+   "iterations": [
+    4,
+    7
+   ],
+   "starts": [
+    "tangent",
+    "secant"
+   ],
+   "factorizations": 12,
+   "evaluations": 14,
+   "factor_methods": {
+    "cholesky": 12
+   },
+   "reasons": {},
+   "factor_nnz": 2483061,
+   "fill": 9.377649791340144,
+   "total_s": 1.6093218179994437,
+   "setup_s": 0.08828792400163366,
+   "assembly_s": 0.2984968650034716,
+   "element_s": 0.23859076400003687,
+   "sparse_s": 0.05990610100343474,
+   "factor_s": 0.8512624119957763,
+   "analysis_s": 0.0851661350006907,
+   "solve_s": 0.0868573709994962,
+   "material_s": 0.251743600001646,
+   "other_s": 0.03579543499836291,
+   "peak_mb": 663.62109375,
+   "residual": 6.3114552251737595e-15,
+   "virtual_work": 1.7249309257980315e-15,
+   "energy_mismatch": 0.015378755368294451,
+   "end_force": 404939073.5101202,
+   "speedup": 18.60763329252904,
+   "displacement_difference": 2.1141942363467336e-15,
+   "reaction_difference": 4.540412250022367e-15
+  },
+  {
+   "n": 8,
+   "law": "j2",
+   "element": "H8",
+   "method": "old",
+   "dof": 8019,
+   "unknowns": 7695,
+   "cells": 2048,
+   "points": 16384,
+   "iterations": [
+    4,
+    7
+   ],
+   "starts": [
+    "tangent",
+    "secant"
+   ],
+   "factorizations": 12,
+   "evaluations": 14,
+   "factor_methods": {
+    "superlu": 12
+   },
+   "reasons": {},
+   "factor_nnz": null,
+   "fill": null,
+   "total_s": 29.94567023899981,
+   "setup_s": 0.07268384899907687,
+   "assembly_s": 25.665708929001994,
+   "element_s": 25.586743779003882,
+   "sparse_s": 0.07896514999811188,
+   "factor_s": 3.8421310049943713,
+   "analysis_s": 0.0,
+   "solve_s": 0.10222620699823892,
+   "material_s": 0.27372390699929383,
+   "other_s": 0.06188019100591191,
+   "peak_mb": 686.48046875,
+   "residual": 5.756602018565079e-15,
+   "virtual_work": 1.8686751696145345e-15,
+   "energy_mismatch": 0.01537875536829406,
+   "end_force": 404939073.5101202
+  },
+  {
+   "n": 4,
+   "law": "j2",
+   "element": "T10",
+   "method": "new",
+   "dof": 8019,
+   "unknowns": 7695,
+   "cells": 1536,
+   "points": 6144,
+   "iterations": [
+    4,
+    7
+   ],
+   "starts": [
+    "tangent",
+    "secant"
+   ],
+   "factorizations": 12,
+   "evaluations": 14,
+   "factor_methods": {
+    "cholesky": 12
+   },
+   "reasons": {},
+   "factor_nnz": 2483061,
+   "fill": 8.741295003537973,
+   "total_s": 1.2934269360011967,
+   "setup_s": 0.08035427399954642,
+   "assembly_s": 0.2173204270129645,
+   "element_s": 0.14619320400379365,
+   "sparse_s": 0.07112722300917085,
+   "factor_s": 0.8002001230015594,
+   "analysis_s": 0.08002265499999339,
+   "solve_s": 0.07844571699570224,
+   "material_s": 0.09799560699866561,
+   "other_s": 0.01944240699231159,
+   "peak_mb": 675.69921875,
+   "residual": 1.5507294468106233e-14,
+   "virtual_work": 2.1572986630887285e-15,
+   "energy_mismatch": 0.015265027762252891,
+   "end_force": 404726025.48778397,
+   "speedup": 20.744450577125274,
+   "displacement_difference": 1.49890950346121e-14,
+   "reaction_difference": 9.969904311338407e-15
+  },
+  {
+   "n": 4,
+   "law": "j2",
+   "element": "T10",
+   "method": "old",
+   "dof": 8019,
+   "unknowns": 7695,
+   "cells": 1536,
+   "points": 6144,
+   "iterations": [
+    4,
+    7
+   ],
+   "starts": [
+    "tangent",
+    "secant"
+   ],
+   "factorizations": 12,
+   "evaluations": 14,
+   "factor_methods": {
+    "superlu": 12
+   },
+   "reasons": {},
+   "factor_nnz": null,
+   "fill": null,
+   "total_s": 26.8314311489994,
+   "setup_s": 0.07890467300057935,
+   "assembly_s": 14.992428173000008,
+   "element_s": 14.908885421000377,
+   "sparse_s": 0.08354275199963013,
+   "factor_s": 11.556585269998322,
+   "analysis_s": 0.0,
+   "solve_s": 0.1295623500027432,
+   "material_s": 0.09568229100113967,
+   "other_s": 0.057173064997186884,
+   "peak_mb": 701.5234375,
+   "residual": 1.0269380429580733e-14,
+   "virtual_work": 7.190995543629094e-16,
+   "energy_mismatch": 0.01526502776225358,
+   "end_force": 404726025.48778397
+  },
+  {
+   "n": 8,
+   "law": "drucker-prager",
+   "element": "H8",
+   "method": "new",
+   "dof": 8019,
+   "unknowns": 7695,
+   "cells": 2048,
+   "points": 16384,
+   "iterations": [
+    2,
+    7
+   ],
+   "starts": [
+    "tangent",
+    "secant"
+   ],
+   "factorizations": 10,
+   "evaluations": 12,
+   "factor_methods": {
+    "cholesky": 1,
+    "lu": 9
+   },
+   "reasons": {
+    "not symmetric: |A - A^T| up to 3.9e-03 of the largest entry": 2,
+    "not symmetric: |A - A^T| up to 2.3e-02 of the largest entry": 1,
+    "not symmetric: |A - A^T| up to 1.8e-02 of the largest entry": 6
+   },
+   "factor_nnz": 4966122,
+   "fill": 9.377649791340144,
+   "total_s": 1.6517005340010655,
+   "setup_s": 0.07471086199984711,
+   "assembly_s": 0.25208218300758745,
+   "element_s": 0.20203227800448076,
+   "sparse_s": 0.05004990500310669,
+   "factor_s": 1.008746532996156,
+   "analysis_s": 0.07762441700106137,
+   "solve_s": 0.07329083700096817,
+   "material_s": 0.20878433099824178,
+   "other_s": 0.03117223299705074,
+   "peak_mb": 696.4609375,
+   "residual": 7.526519929269078e-15,
+   "virtual_work": 2.94857094281573e-15,
+   "energy_mismatch": 0.024795771570572996,
+   "end_force": -449529583.984475,
+   "speedup": 14.561296079343535,
+   "displacement_difference": 2.8866882842426556e-15,
+   "reaction_difference": 4.773357708183575e-15
+  },
+  {
+   "n": 8,
+   "law": "drucker-prager",
+   "element": "H8",
+   "method": "old",
+   "dof": 8019,
+   "unknowns": 7695,
+   "cells": 2048,
+   "points": 16384,
+   "iterations": [
+    2,
+    7
+   ],
+   "starts": [
+    "tangent",
+    "secant"
+   ],
+   "factorizations": 10,
+   "evaluations": 12,
+   "factor_methods": {
+    "superlu": 10
+   },
+   "reasons": {},
+   "factor_nnz": null,
+   "fill": null,
+   "total_s": 24.050900509999337,
+   "setup_s": 0.07087030100046832,
+   "assembly_s": 20.93633318299362,
+   "element_s": 20.87092718599706,
+   "sparse_s": 0.06540599699656013,
+   "factor_s": 2.783616359000007,
+   "analysis_s": 0.0,
+   "solve_s": 0.07336449600188644,
+   "material_s": 0.20906745600223076,
+   "other_s": 0.04851901600159181,
+   "peak_mb": 677.484375,
+   "residual": 6.292664203159394e-15,
+   "virtual_work": 3.791019783620222e-15,
+   "energy_mismatch": 0.024795771570572625,
+   "end_force": -449529583.98447496
+  },
+  {
+   "n": 8,
+   "law": "finite-j2",
+   "element": "H8",
+   "method": "new",
+   "dof": 8019,
+   "unknowns": 7695,
+   "cells": 2048,
+   "points": 16384,
+   "iterations": [
+    4,
+    7
+   ],
+   "starts": [
+    "tangent",
+    "secant"
+   ],
+   "factorizations": 12,
+   "evaluations": 14,
+   "factor_methods": {
+    "cholesky": 12
+   },
+   "reasons": {},
+   "factor_nnz": 2483061,
+   "fill": 9.377649791340144,
+   "total_s": 9.116064771998936,
+   "setup_s": 0.07143222000013338,
+   "assembly_s": 0.6959543719895009,
+   "element_s": 0.633952132995546,
+   "sparse_s": 0.06200223899395496,
+   "factor_s": 0.8074499330032268,
+   "analysis_s": 0.07377980399905937,
+   "solve_s": 0.0802035500000784,
+   "material_s": 7.4193439000046055,
+   "other_s": 0.03933321300246462,
+   "peak_mb": 709.16015625,
+   "residual": 1.3522475544589307e-13,
+   "virtual_work": 7.651277862673121e-15,
+   "energy_mismatch": 0.015436737283816733,
+   "end_force": 403201410.7687845,
+   "speedup": 3.417673606894464,
+   "displacement_difference": 1.486712229020748e-14,
+   "reaction_difference": 1.4534974467410144e-13
+  },
+  {
+   "n": 8,
+   "law": "finite-j2",
+   "element": "H8",
+   "method": "old",
+   "dof": 8019,
+   "unknowns": 7695,
+   "cells": 2048,
+   "points": 16384,
+   "iterations": [
+    4,
+    7
+   ],
+   "starts": [
+    "tangent",
+    "secant"
+   ],
+   "factorizations": 12,
+   "evaluations": 14,
+   "factor_methods": {
+    "superlu": 12
+   },
+   "reasons": {},
+   "factor_nnz": null,
+   "fill": null,
+   "total_s": 31.155733970001165,
+   "setup_s": 0.07022477099962998,
+   "assembly_s": 20.41897400599737,
+   "element_s": 20.343572815001608,
+   "sparse_s": 0.07540119099576259,
+   "factor_s": 3.3446386350024113,
+   "analysis_s": 0.0,
+   "solve_s": 0.08829229799448512,
+   "material_s": 7.249587297003018,
+   "other_s": 0.05424173400388099,
+   "peak_mb": 717.77734375,
+   "residual": 1.229664042400426e-13,
+   "virtual_work": 5.197094397287389e-15,
+   "energy_mismatch": 0.01543673728382126,
+   "end_force": 403201410.76878566
+  },
+  {
+   "n": 14,
+   "law": "j2",
+   "element": "H8",
+   "method": "new",
+   "dof": 38475,
+   "unknowns": 37575,
+   "cells": 10976,
+   "points": 87808,
+   "iterations": [
+    5,
+    7
+   ],
+   "starts": [
+    "tangent",
+    "secant"
+   ],
+   "factorizations": 13,
+   "evaluations": 15,
+   "factor_methods": {
+    "cholesky": 13
+   },
+   "reasons": {},
+   "factor_nnz": 22524513,
+   "fill": 16.206772670725222,
+   "total_s": 14.28926657699958,
+   "setup_s": 0.8195922680006333,
+   "assembly_s": 1.7453416760035907,
+   "element_s": 1.367198930000086,
+   "sparse_s": 0.3781427460035047,
+   "factor_s": 9.855873800999689,
+   "analysis_s": 0.39874817399868334,
+   "solve_s": 0.5420986669996637,
+   "material_s": 1.4962550579984963,
+   "other_s": 0.2509492009994574,
+   "peak_mb": 1192.58203125,
+   "residual": 1.4067440077198945e-14,
+   "virtual_work": 4.364976610794665e-15,
+   "energy_mismatch": 0.015171056152611754,
+   "end_force": 404783018.82437414,
+   "speedup": 31.899943460479044,
+   "displacement_difference": 1.1926223897340549e-15,
+   "reaction_difference": 1.2317062644568008e-14
+  },
+  {
+   "n": 14,
+   "law": "j2",
+   "element": "H8",
+   "method": "old",
+   "dof": 38475,
+   "unknowns": 37575,
+   "cells": 10976,
+   "points": 87808,
+   "iterations": [
+    5,
+    7
+   ],
+   "starts": [
+    "tangent",
+    "secant"
+   ],
+   "factorizations": 13,
+   "evaluations": 15,
+   "factor_methods": {
+    "superlu": 13
+   },
+   "reasons": {},
+   "factor_nnz": null,
+   "fill": null,
+   "total_s": 455.82679589799955,
+   "setup_s": 0.8893787790002534,
+   "assembly_s": 170.51470139499907,
+   "element_s": 170.022009858998,
+   "sparse_s": 0.4926915360010753,
+   "factor_s": 280.9500409079974,
+   "analysis_s": 0.0,
+   "solve_s": 1.6900440070039622,
+   "material_s": 1.8224131260049035,
+   "other_s": 0.8495964619942242,
+   "peak_mb": 1685.51171875,
+   "residual": 1.460080273415435e-14,
+   "virtual_work": 3.637480508995556e-15,
+   "energy_mismatch": 0.015171056152612147,
+   "end_force": 404783018.824374
+  },
+  {
+   "n": 20,
+   "law": "j2",
+   "element": "H8",
+   "method": "new",
+   "dof": 107163,
+   "unknowns": 105399,
+   "cells": 32000,
+   "points": 256000,
+   "iterations": [
+    5,
+    7
+   ],
+   "starts": [
+    "tangent",
+    "secant"
+   ],
+   "factorizations": 13,
+   "evaluations": 15,
+   "factor_methods": {
+    "cholesky": 13
+   },
+   "reasons": {},
+   "factor_nnz": 88220156,
+   "fill": 21.959378457594106,
+   "total_s": 67.56861214300079,
+   "setup_s": 2.4340924459993403,
+   "assembly_s": 5.3085468519984715,
+   "element_s": 4.113391959001092,
+   "sparse_s": 1.1951548929973796,
+   "factor_s": 53.24223925000115,
+   "analysis_s": 1.3057588289993873,
+   "solve_s": 2.115544415994009,
+   "material_s": 4.740127864995884,
+   "other_s": 0.8563949310118915,
+   "peak_mb": 2480.83203125,
+   "residual": 2.8914764302576186e-12,
+   "virtual_work": 1.891509070807815e-15,
+   "energy_mismatch": 0.015093116893594744,
+   "end_force": 404735207.5976902
+  },
+  {
+   "n": 27,
+   "law": "j2",
+   "element": "H8",
+   "method": "new",
+   "dof": 256368,
+   "unknowns": 253232,
+   "cells": 78732,
+   "points": 629856,
+   "iterations": [
+    5,
+    7
+   ],
+   "starts": [
+    "tangent",
+    "secant"
+   ],
+   "factorizations": 13,
+   "evaluations": 15,
+   "factor_methods": {
+    "cholesky": 13
+   },
+   "reasons": {},
+   "factor_nnz": 295029578,
+   "fill": 30.004909938358804,
+   "total_s": 280.30407709999963,
+   "setup_s": 6.354518469000141,
+   "assembly_s": 14.281163254001513,
+   "element_s": 10.682630767001683,
+   "sparse_s": 3.5985324869998294,
+   "factor_s": 240.61331632999827,
+   "analysis_s": 3.705816187999517,
+   "solve_s": 6.323395344003075,
+   "material_s": 13.074931980996553,
+   "other_s": 2.3054540030007047,
+   "peak_mb": 6060.109375,
+   "residual": 2.611548581929639e-11,
+   "virtual_work": 1.5820780096841255e-15,
+   "energy_mismatch": 0.015048362437145206,
+   "end_force": 404710934.68771446
+  }
+ ],
+ "old_library": [
+  {
+   "commit": "c592772",
+   "note": "the library of that commit with the predictor of prototype P04, measured before this branch; its own step rejects these meshes",
+   "n": 8,
+   "dof": 8019,
+   "iterations": [
+    5,
+    8
+   ],
+   "total_s": 32.14183935700001,
+   "times": {
+    "material": 0.2574920509999288,
+    "element_products": 29.49503196200007,
+    "sparse_assembly": 0.0763847730000009,
+    "factor": 3.7186680420000187,
+    "n_factor": 13,
+    "fill_nnz": 4010708,
+    "solve": 0.09822946300005242
+   },
+   "peak_mb": 779.7890625,
+   "residual": 8.861127133108169e-15,
+   "displacement_difference_of_new": 1.4433441421213278e-15,
+   "reaction_difference_of_new": 3.515157870985059e-15
+  },
+  {
+   "commit": "c592772",
+   "note": "the library of that commit with the predictor of prototype P04, measured before this branch; its own step rejects these meshes",
+   "n": 14,
+   "dof": 38475,
+   "iterations": [
+    6,
+    8
+   ],
+   "total_s": 431.405261475,
+   "times": {
+    "material": 1.6675281340000083,
+    "element_products": 165.25033453000003,
+    "sparse_assembly": 0.6571411139999555,
+    "factor": 264.80864190399996,
+    "n_factor": 14,
+    "fill_nnz": 81458683,
+    "solve": 1.6969056210001554
+   },
+   "peak_mb": 2861.08203125,
+   "residual": 2.2914868628331726e-14,
+   "displacement_difference_of_new": 1.5111067779016718e-15,
+   "reaction_difference_of_new": 1.2317062644568005e-14
+  }
+ ],
+ "note": "acceptance runs of SE4 and SE5, 24 Dec 2026; one thread; the machine is a shared virtual one, times vary by about 30 % between runs"
+}
