@@ -1,0 +1,613 @@
+"""A config with ``domain: {type: laminate}``: thicknesses and angles of a laminated or sandwich shell, resolved and
+built by its own path into a :class:`~toporlogy.configuration.build.Setup` around
+:func:`~toporlogy.optimization.laminate_design.laminate_study`. Checks:
+``docs/foundations/prereg/SD8_laminate_yaml.md``.
+
+One consistent set of units chosen by the user (N, mm, t, s, for example); angles in degrees. Defaults in brackets:
+
+.. code-block:: yaml
+
+    name: sandwich_panel
+    domain: {type: laminate, surface: rectangle, size: [800, 500], n: [24, 16]}      # or the cylinder of type shell
+    materials:                            # E: [E1, E2, E3], G: [G12, G13, G23], nu: [nu12, nu13, nu23]; or E and nu
+      ply: {E: [171420, 9080, 9080], G: [5290, 5290, 3130], nu: [0.32, 0.32, 0.45], rho: 1.57e-9,
+            alpha: [-5.0e-7, 2.6e-5], strength: {Xt: 2323, Xc: 1200, Yt: 62.3, Yc: 199.8, S12: 92.3, S23: 80}}
+      honeycomb: {E: [1, 1, 1000], G: [1, 310, 150], nu: [0, 0, 0], rho: 5.0e-11, alpha: 2.3e-5,
+                  core: {S13: 1.5, S23: 0.85, cell: 4.8}}                         # core: {} marks a core without data
+    variables: {t45: [0.05, 0.8], t0: [0.05, 0.8, 0.3], c: [6, 40]}               # lower, upper [, start: the middle]
+    layup:                                # layers from the bottom to the top
+      symmetric: true                     # the layers end in the middle and are mirrored                   [false]
+      layers: [[ply, 45, t45], [ply, -45, t45], [ply, 0, t0]]       # material, angle, thickness; numbers or
+      middle: [honeycomb, 0, c]                                     # variables, an angle also as -name    [no middle]
+    zones: [{box: [[0, 0, -1], [100, 500, 1]], layup: {...}}]       # lay-ups of parts of the surface, the last wins []
+    masses: [{box: [[320, 170, -1], [480, 330, 1]], mass: 0.012}]   # spread evenly over the nodes in the box        []
+    supports: [{set: left, fix: [w]}, {box: [[0, 0, 0], [0, 0, 0]], fix: u}]         # set, fix: as domain type shell
+    load_cases:                           # each with at least one of loads, gravity, temperature
+      - name: launch
+        loads: [{set: top, force: [0, -120000, 0], distribute: traction}]   # as domain type shell, or {box, force}
+        gravity: [0, 0, -196133]          # force per mass on the plies of the present design and on the masses
+      - {name: cold, temperature: {uniform: -70, gradient: 0.5}}                     # ΔT = uniform + z gradient
+    objective: mass                       # or one of the responses below without a list of layers              [mass]
+    constraints:                          # all but mass are ratios to what is required, with the limit 1
+      - {type: mass, upper: 2.0}
+      - {type: frequency, f_min: 60, n_modes: 6}
+      - {type: buckling, load_factor: 1.5, n_modes: 4, cases: [launch]}
+      - {type: strength, criterion: hashin, factor: 1.5}            # one constraint for every zone, layer and mode
+      - {type: interlaminar, factor: 1.5, part: all}                # part: all | core | faces
+      - {type: sandwich, factor: 1.5, knockdown: {wrinkling: 0.5, dimpling: 0.5}}
+      - {type: delamination, G: 0.277, factor: 1.5}
+      - {type: displacement, box: [[390, 240, -1], [410, 260, 1]], component: w, limit: 3.0}
+    optimizer: gcmma                      # or mma                                                            [gcmma]
+    run: {max_iter: 60, tol: 1.0e-5}      # these are the defaults here
+    post: [{type: design, name: design}, {type: vtu, name: result}]                                          [design]
+    output: {folder: runs}
+
+``factor`` divides the limit of an index, so all loads and temperatures of the case could grow by it. The post step
+``design`` writes the values of the variables, the plies of every zone and the requirements; ``vtu`` displacements and
+the largest indices. Whole plies and sequences (:mod:`~toporlogy.optimization.stacking`), large deflections and steered
+fibres are Python only.
+"""
+from __future__ import annotations
+
+import json
+from collections.abc import Callable
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+
+from toporlogy.configuration.build import Setup, _resultant
+from toporlogy.configuration.history_build import _mapping, _num
+from toporlogy.configuration.mesh_build import (_SHELL_FIX, _check_loads, _domain_type, _loaded_fixed, _number_list,
+                                                _resolve_shell_domain, _resolve_shell_loads, _resolve_shell_supports,
+                                                _shell_components, _shell_forces, _shell_rank, _shell_sets,
+                                                _shell_surface)
+from toporlogy.configuration.registry import REGISTRY, BuildContext, ConfigError, Param, join, normalise_name, suggest
+from toporlogy.configuration.resolve import _list, _section
+from toporlogy.configuration.schema import _OUTPUT, _RUN
+
+__all__ = ["LAMINATE_KEYS", "is_laminate_config", "resolve_laminate", "build_laminate"]
+
+LAMINATE_KEYS = ("name", "domain", "materials", "variables", "layup", "zones", "masses", "supports", "load_cases",
+                 "objective", "constraints", "optimizer", "run", "output", "post", "provenance", "schema_version")
+_HERE = "domain type laminate"
+_LIMITS = {**_RUN, "max_iter": Param("max_iter", 60, int), "tol": Param("tol", 1e-5, float)}
+_STRENGTH = ("Xt", "Xc", "Yt", "Yc", "S12", "S13", "S23", "f12", "safety_factor")
+# type -> parameters with their defaults; ... marks a required one
+_RESPONSES: dict[str, dict[str, Any]] = {
+    "mass": {}, "frequency": {"f_min": ..., "n_modes": 6},
+    "buckling": {"load_factor": 1.0, "n_modes": 4, "cases": None},
+    "strength": {"criterion": "hashin", "alpha": 1.0, "factor": 1.0, "cases": None},
+    "interlaminar": {"S13": None, "S23": None, "part": "all", "factor": 1.0, "cases": None},
+    "sandwich": {"knockdown": {}, "factor": 1.0, "cases": None},
+    "delamination": {"G": ..., "G_core": None, "factor": 1.0, "cases": None},
+    "displacement": {"box": ..., "component": ..., "limit": ..., "cases": None}}
+_OBJECTIVES = ("mass", "frequency", "buckling", "displacement")
+_CHOICES = {"criterion": ("hashin", "tsai_wu"), "part": ("all", "core", "faces"), "component": _SHELL_FIX}
+_Errors = list[tuple[str, str]]
+
+
+def is_laminate_config(raw: Any) -> bool:
+    """True when the ``domain`` of ``raw`` has ``type: laminate``."""
+    return _domain_type(raw) == "laminate"
+
+
+# ============================================================================================== resolve
+def _numbers(raw: Any, path: str, n: int, errors: _Errors, positive: bool = False) -> list[float]:
+    if not isinstance(raw, (list, tuple)) or len(raw) != n:
+        errors.append((path, f"expected a list of {n} numbers, got {raw!r}"))
+        return []
+    out = [_num(v, join(path, i), errors, positive=positive) for i, v in enumerate(raw)]
+    return [] if None in out else [float(v) for v in out if v is not None]
+
+
+def _box(raw: Any, path: str, errors: _Errors) -> list[list[float]]:
+    if not isinstance(raw, list) or len(raw) != 2:
+        errors.append((path, f"expected two corners [[x, y, z], [x, y, z]], got {raw!r}"))
+        return []
+    out = [_number_list(v, join(path, i), 3, errors) for i, v in enumerate(raw)]
+    if all(out) and any(a > b for a, b in zip(*out, strict=True)):
+        errors.append((path, f"the first corner must hold the smaller coordinates, got {raw!r}"))
+    return out
+
+
+def _material(raw: Any, path: str, errors: _Errors) -> dict[str, Any]:
+    m = _mapping(raw, path, ("E", "G", "nu", "rho", "alpha", "strength", "core"), errors, "a material of the layers")
+    out: dict[str, Any] = {}
+    if "E" not in m or "nu" not in m:
+        errors.append((path, "E and nu are required"))
+        return out
+    if isinstance(m["E"], (list, tuple)):
+        out["E"] = _numbers(m["E"], join(path, "E"), 3, errors, True)
+        out["nu"] = _numbers(m["nu"], join(path, "nu"), 3, errors)
+        if "G" not in m:
+            errors.append((join(path, "G"), "three stiffnesses E need [G12, G13, G23]"))
+        else:
+            out["G"] = _numbers(m["G"], join(path, "G"), 3, errors, True)
+    else:
+        out["E"] = _num(m["E"], join(path, "E"), errors, positive=True)
+        out["nu"] = _num(m["nu"], join(path, "nu"), errors)
+        if "G" in m:
+            errors.append((join(path, "G"), "an isotropic material (one E, one nu) has no G of its own"))
+    if m.get("rho") is not None:
+        out["rho"] = _num(m["rho"], join(path, "rho"), errors, positive=True)
+    if m.get("alpha") is not None:
+        a = m["alpha"]
+        out["alpha"] = _numbers(a if isinstance(a, (list, tuple)) else [a, a], join(path, "alpha"), 2, errors)
+    if m.get("strength") is not None:
+        s = _mapping(m["strength"], join(path, "strength"), _STRENGTH, errors, "strengths of the ply")
+        for k in ("Xt", "Xc", "Yt", "Yc", "S12"):
+            if k not in s:
+                errors.append((join(join(path, "strength"), k), "required strength is missing"))
+        out["strength"] = {k: _num(v, join(join(path, "strength"), k), errors) for k, v in s.items()}
+    if "core" in m:
+        c = _mapping(m["core"], join(path, "core"), ("S13", "S23", "cell"), errors, "data of a core")
+        out["core"] = {k: _num(v, join(join(path, "core"), k), errors, positive=True) for k, v in c.items()}
+    return out
+
+
+def _variables(raw: Any, errors: _Errors) -> dict[str, list[float]]:
+    out: dict[str, list[float]] = {}
+    if not isinstance(raw, dict) or not raw:
+        errors.append(("variables", "expected a mapping name -> [lower, upper] or [lower, upper, start]"))
+        return out
+    for k, v in raw.items():
+        p, name = join("variables", str(k)), str(k)
+        if not name.isidentifier():
+            errors.append((p, "the name of a variable has letters, digits and underscores, the first is no digit"))
+        r = _numbers(v, p, 3 if isinstance(v, (list, tuple)) and len(v) == 3 else 2, errors)
+        if r and not r[0] < r[1]:
+            errors.append((p, f"lower < upper is required, got {r[:2]}"))
+        elif len(r) == 3 and not r[0] <= r[2] <= r[1]:
+            errors.append((p, f"the start must lie between {r[0]:g} and {r[1]:g}, got {r[2]:g}"))
+        out[name] = r if len(r) != 2 else [*r, 0.5 * (r[0] + r[1])]
+    return out
+
+
+def _layer(raw: Any, path: str, materials: dict[str, Any], names: dict[str, Any], errors: _Errors) -> list[Any]:
+    if isinstance(raw, dict):
+        m = _mapping(raw, path, ("material", "angle", "thickness"), errors, "a layer")
+        raw = [m.get("material"), m.get("angle", 0.0), m.get("thickness")]
+    if not isinstance(raw, list) or len(raw) != 3:
+        errors.append((path, "a layer is [material, angle, thickness]"))
+        return []
+    if raw[0] not in materials:
+        errors.append((path, f"unknown material {raw[0]!r}{suggest(str(raw[0]), list(materials)) or ''} (materials: "
+                             f"{', '.join(materials)})"))
+    for what, v in (("angle", raw[1]), ("thickness", raw[2])):
+        if isinstance(v, str):
+            name = v.removeprefix("-") if what == "angle" else v
+            if name not in names:
+                errors.append((path, f"{what}: unknown variable {v!r}{suggest(name, list(names)) or ''} (variables: "
+                                     f"{', '.join(names)})"))
+        else:
+            _num(v, f"{path} {what}", errors, positive=what == "thickness")
+    return list(raw)
+
+
+def _layup(raw: Any, path: str, materials: dict[str, Any], names: dict[str, Any], errors: _Errors) -> dict[str, Any]:
+    m = _mapping({"layers": raw} if isinstance(raw, list) else raw, path, ("layers", "symmetric", "middle"), errors,
+                 "a lay-up")
+    sym = m.get("symmetric", False)
+    if not isinstance(sym, bool):
+        errors.append((join(path, "symmetric"), f"true or false, got {sym!r}"))
+    out: dict[str, Any] = {"layers": [_layer(v, join(join(path, "layers"), i), materials, names, errors)
+                                      for i, v in enumerate(_list(m.get("layers"), join(path, "layers"), errors, 1))],
+                           "symmetric": bool(sym), "middle": None}
+    if m.get("middle") is not None:
+        out["middle"] = _layer(m["middle"], join(path, "middle"), materials, names, errors)
+    return out
+
+
+def _supports(raw: Any, sets: tuple[str, ...], errors: _Errors) -> list[dict[str, Any]]:
+    out: list[dict[str, Any]] = []
+    for i, s in enumerate(_list(raw, "supports", errors, 1)):
+        p = join("supports", i)
+        if isinstance(s, dict) and "box" in s:
+            m = _mapping(s, p, ("box", "fix"), errors, "a support {box, fix}")
+            out.append({"box": _box(m["box"], join(p, "box"), errors),
+                        "fix": _shell_components(m.get("fix", "all"), join(p, "fix"), errors)})
+        else:
+            found: _Errors = []
+            out += _resolve_shell_supports([s], sets, found, "")
+            errors += [(p + e[0].removeprefix("0"), e[1]) for e in found]
+    return out
+
+
+def _cases_of(raw: Any, sets: tuple[str, ...], errors: _Errors) -> list[dict[str, Any]]:
+    out: list[dict[str, Any]] = []
+    for i, c in enumerate(_list(raw, "load_cases", errors, 1)):
+        p = join("load_cases", i)
+        m = _mapping(c, p, ("name", "loads", "gravity", "temperature"), errors, "a load case")
+        if not any(m.get(k) for k in ("loads", "gravity", "temperature")):
+            errors.append((p, "a load case needs loads, gravity or a temperature"))
+        t = _mapping(m.get("temperature"), join(p, "temperature"), ("uniform", "gradient"), errors,
+                     "a temperature change")
+        name = str(m.get("name") or f"case{i + 1}")
+        if name in [v["name"] for v in out]:
+            errors.append((join(p, "name"), f'load case name "{name}" is used twice'))
+        loads = []
+        for j, ld in enumerate(_list(m.get("loads"), join(p, "loads"), errors)):
+            q = join(join(p, "loads"), j)
+            if isinstance(ld, dict) and "box" in ld:
+                b = _mapping(ld, q, ("box", "force"), errors, "a load {box, force}")
+                loads.append({"box": _box(b["box"], join(q, "box"), errors),
+                              "force": _numbers(b.get("force"), join(q, "force"), 3, errors)})
+            else:                                                    # one at a time: the messages carry the right index
+                found: _Errors = []
+                loads += _resolve_shell_loads([ld], "", sets, found)
+                errors += [(q + e[0].removeprefix("0"), e[1]) for e in found]
+        g = _numbers(m["gravity"], join(p, "gravity"), 3, errors) if m.get("gravity") else [0.0, 0.0, 0.0]
+        out.append({"name": name, "loads": loads, "gravity": g, "temperature": {
+            k: _num(t.get(k, 0.0), join(join(p, "temperature"), k), errors) for k in ("uniform", "gradient")}})
+    return out
+
+
+def _response(raw: Any, path: str, allowed: tuple[str, ...], cases: list[str], errors: _Errors,
+              extra: tuple[str, ...] = ()) -> dict[str, Any] | None:
+    spec = raw if isinstance(raw, dict) else {"type": raw}
+    t = normalise_name(str(spec.get("type", "")))
+    if t not in allowed:
+        errors.append((path, f"response {spec.get('type')!r} is not supported here ({_HERE}: {' | '.join(allowed)})"))
+        return None
+    known = _RESPONSES[t]
+    m = _mapping({k: v for k, v in spec.items() if k not in ("type", *extra)}, path, tuple(known), errors,
+                 f"response {t}")
+    out: dict[str, Any] = {"type": t}
+    for k, default in known.items():
+        p, v = join(path, k), m.get(k, default)
+        if v is ...:
+            errors.append((p, f"required key of the response {t} is missing"))
+        elif k == "cases":
+            names = [v] if isinstance(v, str) else v
+            if names is not None and (not isinstance(names, list) or not names or any(n not in cases for n in names)):
+                errors.append((p, f"names of load cases ({', '.join(cases)}), got {v!r}"))
+            out[k] = names
+        elif k in _CHOICES:
+            if v not in _CHOICES[k]:
+                errors.append((p, f"{' | '.join(_CHOICES[k])}, got {v!r}"))
+            out[k] = v
+        elif k == "knockdown":
+            s = _mapping(v, p, ("wrinkling", "dimpling", "crimping"), errors, "share of the theoretical load by mode")
+            out[k] = {n: _num(x, join(p, n), errors, positive=True) for n, x in s.items()}
+        elif k == "box":
+            out[k] = _box(v, p, errors)
+        elif k == "n_modes":
+            if isinstance(v, bool) or not isinstance(v, int) or v < 1:
+                errors.append((p, f"an integer >= 1, got {v!r}"))
+            out[k] = v
+        else:
+            out[k] = None if v is None else _num(v, p, errors, positive=True)
+    return out
+
+
+def _post(raw: Any, errors: _Errors) -> list[dict[str, Any]]:
+    out = []
+    for i, s in enumerate(_list(raw, "post", errors)):
+        p, spec = join("post", i), {"type": s} if isinstance(s, str) else s
+        m = _mapping(spec, p, ("type", "name"), errors, "a post step")
+        t = normalise_name(str(m.get("type", "")))
+        if t not in _STEPS:
+            errors.append((p, f"post step {m.get('type')!r} is not supported here ({_HERE}: {' | '.join(_STEPS)})"))
+            continue
+        name = m.get("name", "design" if t == "design" else "result")
+        if not isinstance(name, str) or not name or any(c in name for c in "/\\:") or name == "summary":
+            errors.append((join(p, "name"), f"a file name without a folder, not summary, got {name!r}"))
+        out.append({"type": t, "name": name})
+    return out
+
+
+def resolve_laminate(raw: dict[str, Any]) -> dict[str, Any]:
+    """Validate a config of this path and fill every default; every problem is listed in one :class:`ConfigError`. The
+    result is itself a valid input."""
+    errors: _Errors = []
+    from toporlogy.configuration.schema import SCHEMA_KEYS
+    for k in raw:
+        if k in LAMINATE_KEYS or raw[k] is None:
+            continue
+        errors.append((str(k), f"{k} is not supported by this path ({_HERE}) yet" if k in SCHEMA_KEYS else
+                       f"unknown top-level key{suggest(str(k), LAMINATE_KEYS) or ''}"))
+    for k in ("materials", "variables", "layup", "supports", "load_cases"):
+        if k not in raw:
+            errors.append((k, "required key is missing"))
+    d = raw["domain"]
+    if "thickness" in d:
+        errors.append(("domain.thickness", "the thickness follows from the layup"))
+    dom = _resolve_shell_domain({**{k: v for k, v in d.items() if k != "thickness"}, "thickness": 1.0}, errors)
+    dom.pop("thickness")
+    dom["type"], sets = "laminate", _shell_sets(dom)
+    r: dict[str, Any] = {"name": str(raw.get("name") or "study"), "domain": dom}
+    mats = raw.get("materials", {})
+    if not isinstance(mats, dict):
+        errors.append(("materials", "expected a mapping name -> material"))
+        mats = {}
+    r["materials"] = {str(k): _material(v, join("materials", str(k)), errors) for k, v in mats.items()}
+    r["variables"] = names = _variables(raw["variables"], errors) if "variables" in raw else {}
+    r["layup"] = _layup(raw["layup"], "layup", r["materials"], names, errors) if "layup" in raw else None
+    r["zones"] = []
+    for i, z in enumerate(_list(raw.get("zones"), "zones", errors)):
+        p = join("zones", i)
+        m = _mapping(z, p, ("box", "layup"), errors, "a zone {box, layup}")
+        r["zones"].append({"box": _box(m.get("box"), join(p, "box"), errors),
+                           "layup": _layup(m.get("layup"), join(p, "layup"), r["materials"], names, errors)})
+    r["masses"] = []
+    for i, z in enumerate(_list(raw.get("masses"), "masses", errors)):
+        p = join("masses", i)
+        m = _mapping(z, p, ("box", "mass"), errors, "a mass {box, mass}")
+        r["masses"].append({"box": _box(m.get("box"), join(p, "box"), errors),
+                            "mass": _num(m.get("mass"), join(p, "mass"), errors, positive=True)})
+    r["supports"] = _supports(raw["supports"], sets, errors) if "supports" in raw else []
+    r["load_cases"] = _cases_of(raw["load_cases"], sets, errors) if "load_cases" in raw else []
+    cases = [c["name"] for c in r["load_cases"]]
+    r["objective"] = _response(raw.get("objective", "mass"), "objective", _OBJECTIVES, cases, errors)
+    r["constraints"] = []
+    for i, c in enumerate(_list(raw.get("constraints"), "constraints", errors)):
+        p = join("constraints", i)
+        c = {"type": c["response"], **{k: v for k, v in c.items() if k != "response"}} \
+            if isinstance(c, dict) and isinstance(c.get("response"), str) else c
+        s = _response(c, p, tuple(_RESPONSES), cases, errors, ("upper",))
+        if s is None:
+            continue
+        up = c.get("upper") if isinstance(c, dict) else None
+        if s["type"] == "mass":
+            s["upper"] = _num(up, join(p, "upper"), errors, positive=True)
+        elif up is not None:
+            errors.append((join(p, "upper"), f"{s['type']} is a ratio to what is required, with the limit 1; the "
+                                             f"requirement is a parameter ({', '.join(_RESPONSES[s['type']])})"))
+        r["constraints"].append(s)
+    if not r["constraints"]:
+        errors.append(("constraints", "at least one constraint is required"))
+    opt = raw.get("optimizer", "gcmma")
+    kind = normalise_name(str(opt.get("type", "") if isinstance(opt, dict) else opt))
+    if kind in ("mma", "gcmma"):
+        r["optimizer"] = REGISTRY.resolve("optimizer", opt, "optimizer", errors)
+    else:
+        errors.append(("optimizer", f"mma | gcmma ({_HERE}), got {kind!r}"))
+    run = r["run"] = _section(raw.get("run"), _LIMITS, "run", errors, "run")
+    for k in ("start", "move_beta_ref"):
+        if run.get(k) is not None:
+            errors.append((join("run", k), f"run.{k} is not supported by this path ({_HERE}); a start value is the "
+                                           "third number of a variable"))
+    if run.get("max_iter", 1) < 1 or run.get("tol", 1) < 0:
+        errors.append(("run", "max_iter >= 1 and tol >= 0 are required"))
+    r["output"] = _section(raw.get("output"), _OUTPUT, "output", errors, "output")
+    r["post"] = _post(raw.get("post", ["design"]), errors)
+    r["schedule"] = None                                 # what the CLI reads of a grid config, here always none
+    if "provenance" in raw:
+        r["provenance"] = raw["provenance"]
+    if errors:
+        raise ConfigError(_tagged(errors))
+    return r
+
+
+def _tagged(errors: _Errors) -> _Errors:
+    """Every message names the path it comes from; those of the shared shell functions are renamed."""
+    out = []
+    for p, m in errors:
+        m = m.replace("domain type shell", _HERE).replace("shell path", "laminate path")
+        out.append((p, m if _HERE in m else f"{m} ({_HERE})"))
+    return out
+
+
+# ============================================================================================== build
+def _inside(points: np.ndarray, box: list[list[float]]) -> np.ndarray:
+    lo, hi = (np.asarray(v, float) for v in box)
+    slack = 1e-9 * max(1.0, float(np.abs(points).max()))
+    return np.asarray(((points >= lo - slack) & (points <= hi + slack)).all(axis=1))
+
+
+def _ply_material(name: str, m: dict[str, Any]) -> Any:
+    from toporlogy.core.linear_elastic import ElasticTensor
+    from toporlogy.core.material import OrthotropicStrength
+    from toporlogy.core.sandwich import CoreData
+    from toporlogy.optimization.laminate_design import PlyMaterial
+    try:
+        C = ElasticTensor.orthotropic(*m["E"], *m["G"], *m["nu"]) if isinstance(m["E"], list) else \
+            ElasticTensor.isotropic(m["E"], m["nu"])
+        return PlyMaterial(C, m.get("rho"), None if "alpha" not in m else (m["alpha"][0], m["alpha"][1]),
+                           OrthotropicStrength(**m["strength"]) if "strength" in m else None, name,
+                           CoreData(**m["core"]) if "core" in m else None)
+    except ValueError as e:
+        raise ConfigError(str(e), join("materials", name)) from None
+
+
+def _responses(spec: dict[str, Any], path: str, model: Any, cases: list[str]) -> list[Any]:
+    """Constraints ``response ≤ upper`` of one entry."""
+    from toporlogy.optimization import laminate_responses as lr
+    from toporlogy.optimization.local import Aggregated
+    from toporlogy.optimization.sandwich_responses import sandwich_constraints
+    from toporlogy.optimization.study import Constraint
+    t = spec["type"]
+    on = None if spec.get("cases") is None else [cases.index(n) for n in spec["cases"]]
+    upper = 1.0 / spec["factor"] if "factor" in spec else spec.get("upper", 1.0)
+    if t == "mass":
+        return [Constraint(lr.LaminateMass(), upper)]
+    if t == "frequency":
+        return [Constraint(lr.FrequencyRatio(spec["f_min"], spec["n_modes"]), 1.0)]
+    if t == "buckling":
+        return [Constraint(lr.BucklingRatio(spec["load_factor"], spec["n_modes"], cases=on), 1.0)]
+    if t == "strength":
+        return lr.ply_constraints(model, spec["criterion"], upper, alpha=spec["alpha"], cases=on)
+    if t == "sandwich":
+        return sandwich_constraints(model, spec["knockdown"], upper, cases=on)
+    if t == "displacement":
+        nodes = np.flatnonzero(_inside(model.shell.mesh.nodes, spec["box"]))
+        if not nodes.size:
+            raise ConfigError("no node lies in the box", join(path, "box"))
+        dofs = 6 * nodes + _SHELL_FIX.index(spec["component"])
+        return [Constraint(lr.DisplacementRatio(dofs, spec["limit"], cases=on), 1.0)]
+    field: Any = lr.InterlaminarIndex(spec["S13"], spec["S23"], on, part=spec["part"]) if t == "interlaminar" else \
+        lr.DelaminationIndex(spec["G"], spec["G_core"], on)
+    return [Constraint(Aggregated(field, "pmean", 20.0, adaptive=0.5, name=f"{t}_index"), upper)]
+
+
+def build_laminate(r: dict[str, Any]) -> Setup:
+    """Construct a resolved config of this path (:func:`resolve_laminate`)."""
+    try:
+        return _build(r)
+    except ConfigError as e:
+        raise ConfigError(_tagged(e.errors)) from e.__cause__
+
+
+def _build(r: dict[str, Any]) -> Setup:
+    from toporlogy.optimization.design_space import DesignVariable
+    from toporlogy.optimization.laminate_design import LaminateModel, Layer, LayUp, laminate_study
+
+    mesh, desc = _shell_surface(r["domain"])
+    mats = {k: _ply_material(k, v) for k, v in r["materials"].items()}
+
+    def layup(spec: dict[str, Any], path: str) -> LayUp:
+        layers = tuple(Layer(mats[m], a if isinstance(a, str) else float(a), t if isinstance(t, str) else float(t))
+                       for m, a, t in spec["layers"])
+        mid = spec["middle"]
+        try:
+            return LayUp(layers, spec["symmetric"], None if mid is None else Layer(mats[mid[0]], *(
+                v if isinstance(v, str) else float(v) for v in mid[1:])))
+        except ValueError as e:
+            raise ConfigError(str(e), path) from None
+    layups = [layup(r["layup"], "layup")]
+    zone, centres = np.zeros(mesh.ne, np.int64), mesh.nodes[mesh.facets].mean(axis=1)
+    for i, z in enumerate(r["zones"]):
+        on = _inside(centres, z["box"])
+        if not on.any():
+            raise ConfigError("no facet has its centre in the box", join(join("zones", i), "box"))
+        layups.append(layup(z["layup"], join(join("zones", i), "layup")))
+        zone[on] = i + 1
+    if not (zone == 0).any():
+        raise ConfigError("the zones cover the whole surface; the layup is used nowhere", "zones")
+
+    def nodes_of(spec: dict[str, Any], path: str) -> np.ndarray:
+        nodes = mesh.node_sets[spec["set"]] if "set" in spec else np.flatnonzero(_inside(mesh.nodes, spec["box"]))
+        if not nodes.size:
+            raise ConfigError("no node lies in the box", join(path, "box"))
+        return np.asarray(nodes)
+    fixed = np.unique(np.concatenate([
+        (6 * nodes_of(s, join("supports", i))[:, None] + [_SHELL_FIX.index(c) for c in s["fix"]]).ravel()
+        for i, s in enumerate(r["supports"])]))
+    _shell_rank(mesh)(fixed, "supports")
+    names = list(r["variables"])
+    start = np.array([r["variables"][k][2] for k in names])
+    try:
+        model = LaminateModel(mesh, layups, [DesignVariable(k, *r["variables"][k][:2]) for k in names], fixed, zone,
+                              start=start)
+    except ValueError as e:
+        raise ConfigError(str(e), "variables" if "variable" in str(e) else "layup") from None
+    for i, m in enumerate(r["masses"]):
+        model.shell.add_point_mass(nodes_of(m, join("masses", i)), m["mass"])
+
+    cases, notes = r["load_cases"], [f"shell: {desc}, {mesh.ne} facets, {mesh.nn} nodes"]
+    shared = [{**c, "loads": [ld for ld in c["loads"] if "box" not in ld]} for c in cases]
+    F = _shell_forces(mesh, model.shell, shared, notes)
+    for c, case in enumerate(cases):
+        for j, ld in enumerate(case["loads"]):
+            if "box" in ld:
+                nodes = nodes_of(ld, join(join(join("load_cases", c), "loads"), j))
+                F[:, c].reshape(-1, 6)[nodes, :3] += np.asarray(ld["force"]) / nodes.size
+    T = np.array([[c["temperature"][k] for k in ("uniform", "gradient")] for c in cases])
+    g, hot = np.array([c["gravity"] for c in cases]), T.any(axis=1)
+    if hot.any() and any(m.alpha is None for m in mats.values()):
+        raise ConfigError("a temperature change needs the expansion alpha of every material: "
+                          f"{', '.join(k for k, m in mats.items() if m.alpha is None)}", "materials")
+    _check_loads(np.where((hot | g.any(axis=1))[None], 1.0, F))
+    ids = [c["name"] for c in cases]
+    needs_mass = [s["type"] for s in (r["objective"], *r["constraints"]) if s["type"] in ("mass", "frequency")] + \
+        ["gravity"] * bool(g.any())
+    if needs_mass and any(m.rho is None for m in mats.values()):
+        raise ConfigError(f"{needs_mass[0]} needs the density rho of every material: "
+                          f"{', '.join(k for k, m in mats.items() if m.rho is None)}", "materials")
+    objective = _responses(r["objective"], "objective", model, ids)[0].response
+    constraints: list[Any] = []
+    for i, s in enumerate(r["constraints"]):
+        p = join("constraints", i)
+        try:
+            constraints += _responses(s, p, model, ids)
+        except ValueError as e:
+            raise e if isinstance(e, ConfigError) else ConfigError(str(e), p) from None
+    cnames = [c.response.name for c in constraints]
+    twice = sorted({n for n in [objective.name, *cnames] if [objective.name, *cnames].count(n) > 1})
+    if twice:
+        raise ConfigError(f"used twice: {', '.join(twice)}; put all of it into one entry", "constraints")
+    ctx = BuildContext(config=r, material={}, run=dict(r["run"]), n_cases=len(cases), case_weights=[1.0] * len(cases))
+    optimizer = REGISTRY.build("optimizer", r["optimizer"], ctx, "optimizer")
+    study = laminate_study(model, F, objective, constraints, optimizer, T[:, 0] if hot.any() else None,
+                           T[:, 1] if hot.any() else None, g if g.any() else None)
+    study.config = r
+    table = []
+    for c, case in enumerate(cases):
+        f = F[:, c].reshape(-1, 6)
+        table.append({"name": case["name"], "weight": 1.0, "resultant": _resultant(f[:, :3].ravel(), 3),
+                      "n_nodes": int(np.any(f != 0, axis=1).sum()), "combination": False})
+        if g[c].any():
+            notes.append(f"{case['name']}: gravity ({', '.join(f'{v:g}' for v in g[c])}) on plies and masses")
+        if hot[c]:
+            notes.append(f"{case['name']}: temperature change {T[c, 0]:g} + {T[c, 1]:g} z")
+    lower, upper = (np.array([r["variables"][k][i] for k in names]) for i in (0, 1))
+    post = [(p["type"], _STEPS[p["type"]](p["name"])) for p in r["post"]]
+    info = {"notes": notes, "start_design": (start - lower) / (upper - lower), "variables": names}
+    warnings = _loaded_fixed(F, [fixed], [0] * len(cases))
+    return Setup(study, r, fixed, table, cnames, post, warnings, None, None, {}, info)
+
+
+# ============================================================================================== post steps
+def _state(res: Any, study: Any) -> tuple[Any, Any]:
+    """Values of the variables and the state of the returned design."""
+    import torch
+
+    from toporlogy.optimization.responses import EvalContext
+    x = torch.as_tensor(np.asarray(res.xphys, float).reshape(-1))
+    q = study.interp(x)
+    return q, EvalContext(study.domain, x, q, study.physics.solve(q, study.F), physics=study.physics)
+
+
+def _design_step(name: str) -> Callable[..., dict[str, Any]]:
+    """``<name>.json``: variables, plies of every zone from the bottom to the top, mass, and every requirement with its
+    value and limit."""
+    def step(res: Any, study: Any, folder: Any) -> dict[str, Any]:
+        from toporlogy.optimization.laminate_responses import LaminateMass
+        q, ctx = _state(res, study)
+        model, values = study.physics.model, [float(v) for v in q]
+        zones: list[dict[str, Any]] = []
+        for z, lam in enumerate(model.laminates(np.array(values))):
+            mats = [x.material.name for x in model.layups[z].plies]
+            zones.append({"area": float(model.areas[z]), "thickness": lam.thickness,
+                          "layers": [[m, p.angle, p.thickness] for m, p in zip(mats, lam.plies, strict=True)]})
+        have = all(x.material.rho is not None for y in model.layups for x in y.plies)
+        variables = dict(zip(model.names, values, strict=True))
+        data = {"variables": variables, "zones": zones,
+                "mass": float(LaminateMass()(ctx)) if have else None, "feasible": bool(res.feasible),
+                "requirements": {c.key: {"value": float(res.constraint_values[c.key]), "limit": float(c.upper)}
+                                 for c in study.constraints}}
+        path = Path(folder) / f"{name}.json"
+        path.write_text(json.dumps(data, indent=1) + "\n", encoding="utf-8")
+        return {"file": path.name, "path": str(path), "variables": variables, "mass": data["mass"],
+                "summary": ", ".join(f"{k} {v:.4g}" for k, v in variables.items())}
+    return step
+
+
+def _vtu_step(name: str) -> Callable[..., dict[str, Any]]:
+    """``<name>.vtu``: displacements and rotations of every load case; for every facet the zone, the thickness and,
+    where the plies have strengths, the largest index over the plies and load cases."""
+    def step(res: Any, study: Any, folder: Any) -> dict[str, Any]:
+        from toporlogy.core.vtu import VTK_QUAD, write_cells_vtu
+        from toporlogy.optimization.laminate_responses import PlyIndex
+        q, ctx = _state(res, study)
+        model = study.physics.model
+        mesh, U = model.shell.mesh, ctx.U.numpy()
+        t = np.array([s.thickness for s in model.laminates(q.numpy())])
+        cell: dict[str, Any] = {"zone": model.zone_of.astype(float), "thickness": t[model.zone_of]}
+        strong = [x.material.strength for y in model.layups for x in y.plies if x.material.strength is not None]
+        if strong and all(s.S23 is not None for s in strong):
+            index = np.zeros(mesh.ne)
+            for z, v in PlyIndex("hashin").per_zone(ctx).items():
+                index[model.zone_of == z] = v.numpy().max(axis=(0, 2, 3))
+            cell["ply_index"] = index
+        point = {f"{what}_{c}": U[:, c].reshape(-1, 6)[:, on].copy() for c in range(U.shape[1])
+                 for what, on in (("displacement", slice(0, 3)), ("rotation", slice(3, 6)))}
+        path = write_cells_vtu(f"{folder}/{name}.vtu", mesh.nodes, mesh.facets, VTK_QUAD, point, cell,
+                               meta={"design": "optimized", "element": "laminated shell quad"})
+        return {"file": f"{name}.vtu", "path": path, "cell_arrays": sorted(cell), "point_arrays": sorted(point),
+                "summary": f"{name}.vtu: {len(cell)} cell and {len(point)} point arrays"}
+    return step
+
+
+_STEPS: dict[str, Callable[[str], Callable[..., dict[str, Any]]]] = {"design": _design_step, "vtu": _vtu_step}

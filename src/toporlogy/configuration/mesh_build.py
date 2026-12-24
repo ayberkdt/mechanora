@@ -687,6 +687,15 @@ def _resolve_shell_physics(raw: Any, errors: list[tuple[str, str]]) -> dict[str,
     return out
 
 
+def _shell_components(fix: Any, path: str, errors: list[tuple[str, str]]) -> list[str]:
+    """The components of ``fix`` (a name, a list or all) in their order."""
+    comps = list(_SHELL_FIX) if fix == "all" else [fix] if isinstance(fix, str) else fix
+    if not isinstance(comps, list) or not comps or any(c not in _SHELL_FIX for c in comps):
+        errors.append((path, f"shell components out of {list(_SHELL_FIX)} or all, got {fix!r}"))
+        return []
+    return sorted(set(comps), key=_SHELL_FIX.index)
+
+
 def _resolve_shell_supports(raw: Any, sets: tuple[str, ...], errors: list[tuple[str, str]],
                             path: str = "supports") -> list[dict[str, Any]]:
     out = []
@@ -703,12 +712,7 @@ def _resolve_shell_supports(raw: Any, sets: tuple[str, ...], errors: list[tuple[
         if name not in sets:
             errors.append((join(p, "set"), f"a named node set of the shell surface ({', '.join(sets)}), "
                                            f"got {name!r}"))
-        fix = s.get("fix", "all")
-        comps = list(_SHELL_FIX) if fix == "all" else [fix] if isinstance(fix, str) else fix
-        if not isinstance(comps, list) or not comps or any(c not in _SHELL_FIX for c in comps):
-            errors.append((join(p, "fix"), f"shell components out of {list(_SHELL_FIX)} or all, got {fix!r}"))
-            comps = []
-        out.append({"set": name, "fix": sorted(set(comps), key=_SHELL_FIX.index)})
+        out.append({"set": name, "fix": _shell_components(s.get("fix", "all"), join(p, "fix"), errors)})
     return out
 
 
@@ -1083,11 +1087,9 @@ def _shell_rigid_modes(X: np.ndarray) -> np.ndarray:
     return np.column_stack(cols)
 
 
-def _build_shell(r: dict[str, Any]) -> Setup:
-    from toporlogy.fem.shell import FlatShell, cylinder_surface, flat_rectangle
-    from toporlogy.optimization.shell_study import ShellDomain, ShellPhysics
-
-    dom = r["domain"]
+def _shell_surface(dom: dict[str, Any]) -> tuple[Any, str]:
+    """The mesh of a resolved shell surface and its description."""
+    from toporlogy.fem.shell import cylinder_surface, flat_rectangle
     n = dom["n"]
     if dom["surface"] == "cylinder":
         angle = None if dom["angle"] is None else math.radians(dom["angle"])
@@ -1097,16 +1099,17 @@ def _build_shell(r: dict[str, Any]) -> Setup:
     else:
         mesh = flat_rectangle(dom["size"][0], dom["size"][1], n[0], n[1])
         desc = f"rectangle {dom['size'][0]:g} x {dom['size'][1]:g}"
-    d: Any = ShellDomain(mesh)
-    notes = [f"shell: {desc}, {n[0]} x {n[1]} facets, t {dom['thickness']:g}, {mesh.ne} facets, {mesh.nn} nodes"]
+    return mesh, f"{desc}, {n[0]} x {n[1]} facets"
 
-    def fixed_of(specs: list[dict[str, Any]], path: str) -> np.ndarray:
-        parts = []
-        for s in specs:
-            nodes = mesh.node_sets[s["set"]]
-            parts.append((6 * nodes[:, None] + np.array([_SHELL_FIX.index(c) for c in s["fix"]])).ravel())
-        return np.unique(np.concatenate(parts))
 
+def _shell_fixed(mesh: Any, specs: list[dict[str, Any]]) -> np.ndarray:
+    """Fixed DOFs of resolved shell supports."""
+    return np.unique(np.concatenate([(6 * mesh.node_sets[s["set"]][:, None] +
+                                      np.array([_SHELL_FIX.index(c) for c in s["fix"]])).ravel() for s in specs]))
+
+
+def _shell_rank(mesh: Any) -> Callable[[np.ndarray, str], None]:
+    """``check(fixed, path)``: refuses supports that leave a rigid motion of the shell."""
     modes = _shell_rigid_modes(mesh.nodes)
 
     def check(fixed: np.ndarray, path: str) -> None:
@@ -1114,11 +1117,12 @@ def _build_shell(r: dict[str, Any]) -> Setup:
         rank = int((np.linalg.svd(Rm, compute_uv=False) > 1e-8).sum()) if len(Rm) else 0
         if rank < 6:
             raise ConfigError(f"the supports leave {6 - rank} rigid motion(s) free; the system is singular", path)
+    return check
 
-    sets, case_set = _support_sets(r, fixed_of, check)
-    shells = [FlatShell(mesh, dom["thickness"], r["material"]["nu"], fx, drill=r["physics"]["drill"]) for fx in sets]
-    shell = shells[0]                                   # the loads do not depend on the supports
-    cases = r["load_cases"]
+
+def _shell_forces(mesh: Any, shell: Any, cases: list[dict[str, Any]], notes: list[str]) -> np.ndarray:
+    """(6 nn, cases) of the resolved loads; ``shell`` gives the consistent loads. Adds to ``notes`` where a point load
+    acts."""
     F = np.zeros((shell.ndof, len(cases)))
     for c, case in enumerate(cases):
         label = f"{case['name']} load" if len(cases) > 1 else "load"
@@ -1146,8 +1150,22 @@ def _build_shell(r: dict[str, Any]) -> Setup:
                 notes.append(f"{label} {j + 1} at node {k} ({', '.join(f'{v:g}' for v in mesh.nodes[k])}), "
                              f"{float(dist.min()):.3g} from the given point")
         F[:, c] = Fc
+    return F
+
+
+def _build_shell(r: dict[str, Any]) -> Setup:
+    from toporlogy.fem.shell import FlatShell
+    from toporlogy.optimization.shell_study import ShellDomain, ShellPhysics
+
+    dom = r["domain"]
+    mesh, desc = _shell_surface(dom)
+    d: Any = ShellDomain(mesh)
+    notes = [f"shell: {desc}, t {dom['thickness']:g}, {mesh.ne} facets, {mesh.nn} nodes"]
+    sets, case_set = _support_sets(r, lambda specs, path: _shell_fixed(mesh, specs), _shell_rank(mesh))
+    shells = [FlatShell(mesh, dom["thickness"], r["material"]["nu"], fx, drill=r["physics"]["drill"]) for fx in sets]
+    F = _shell_forces(mesh, shells[0], r["load_cases"], notes)        # the loads do not depend on the supports
     _check_loads(F)
     F, col_set = _combine(r, F, case_set)
-    _check_loads(F, len(cases))
+    _check_loads(F, len(r["load_cases"]))
     return _finish(r, d, _physics_of([ShellPhysics(sh) for sh in shells], col_set), F, np.unique(np.concatenate(sets)),
                    6, 3, _loaded_fixed(F, sets, col_set), notes + _sets_note(r, col_set, len(sets)))

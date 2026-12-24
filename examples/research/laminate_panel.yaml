@@ -1,0 +1,60 @@
+# The lightest sandwich panel for four requirements: thicknesses of the carbon plies and of the core.
+# domain type laminate (src/toporlogy/configuration/laminate_build.py; docs/foundations/prereg/SD8_laminate_yaml.md).
+# Units: N, mm, t, s; angles in degrees. A panel of 800 x 500 mm on four edges with a box of 12 kg in the middle.
+# Ply: stiffness and strength measured on IM7/8552 (examples/foundations/measured/im7_8552_ply_camanho_2007); G23,
+# S23, density and expansion of the ply and everything about the honeycomb are ASSUMED round numbers, the loads are
+# invented. A demonstration, not a design for use. The step from here to whole plies is Python only:
+# examples/foundations/composite_panel.py.
+#   python -m toporlogy validate examples/research/laminate_panel.yaml
+#   python -m toporlogy run examples/research/laminate_panel.yaml --out runs/laminate_panel
+name: laminate_panel
+domain: {type: laminate, surface: rectangle, size: [800, 500], n: [12, 8]}
+materials:
+  ply:
+    E: [171420, 9080, 9080]                # E1, E2, E3
+    G: [5290, 5290, 3130]                  # G12, G13, G23
+    nu: [0.32, 0.32, 0.45]                 # nu12, nu13, nu23
+    rho: 1.57e-9
+    alpha: [-5.0e-7, 2.6e-5]
+    strength: {Xt: 2326.2, Xc: 1200.1, Yt: 62.3, Yc: 199.8, S12: 92.3, S23: 80}
+  honeycomb: {E: [1, 1, 1000], G: [1, 310, 150], nu: [0, 0, 0], rho: 5.0e-11, alpha: 2.3e-5, core: {S13: 1.5, S23: 0.85, cell: 4.8}}
+variables:                                 # lower, upper, start
+  t45: [0.05, 0.8, 0.3]
+  t0: [0.05, 0.8, 0.3]
+  t90: [0.05, 0.8, 0.3]
+  core: [6, 40, 26]
+layup:                                     # from the outside to the core, then mirrored
+  symmetric: true
+  layers: [[ply, 45, t45], [ply, -45, t45], [ply, 0, t0], [ply, 90, t90]]
+  middle: [honeycomb, 0, core]
+masses:
+  - {box: [[320, 170, -1], [480, 330, 1]], mass: 12.0e-3}
+supports:                                  # no deflection of the edges; the lower one and a corner hold the plane
+  - {set: left, fix: w}
+  - {set: right, fix: w}
+  - {set: top, fix: w}
+  - {set: bottom, fix: [v, w]}
+  - {box: [[0, 0, 0], [0, 0, 0]], fix: u}
+load_cases:
+  - name: launch_1                         # 150 N/mm along the short side and 20 g normal to the panel
+    loads: [{set: top, force: [0, -120000, 0], distribute: traction}]
+    gravity: [0, 0, -196133]
+  - name: launch_2                         # a shear flow of 60 N/mm and 20 g the other way
+    loads:
+      - {set: top, force: [48000, 0, 0], distribute: traction}
+      - {set: bottom, force: [-48000, 0, 0], distribute: traction}
+      - {set: right, force: [0, 30000, 0], distribute: traction}
+      - {set: left, force: [0, -30000, 0], distribute: traction}
+    gravity: [0, 0, 196133]
+  - name: cold                             # 70 K below the temperature of manufacture, 10 K between the faces
+    temperature: {uniform: -70, gradient: 0.5}
+objective: mass
+constraints:
+  - {type: frequency, f_min: 60}
+  - {type: buckling, load_factor: 1.5, cases: [launch_1, launch_2]}
+  - {type: strength, criterion: hashin, factor: 1.5}
+  - {type: sandwich, factor: 1.5, knockdown: {wrinkling: 0.5, dimpling: 0.5}}
+  - {type: delamination, G: 0.2774, factor: 1.5}
+optimizer: gcmma
+run: {max_iter: 40, tol: 1.0e-5}
+post: [design, vtu]

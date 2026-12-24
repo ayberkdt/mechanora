@@ -233,7 +233,10 @@ def resolve(raw: dict[str, Any]) -> dict[str, Any]:
         system = None if raw.get("units") is None else U.UnitSystem.from_config(raw["units"])
     except U.UnitError as e:
         raise ConfigError(str(e), "units" if "units" in str(e) else "schema_version") from None
+    from toporlogy.configuration.laminate_build import is_laminate_config, resolve_laminate
     from toporlogy.configuration.mesh_build import is_mesh_config, resolve_mesh
+    if is_laminate_config(raw):                         # domain type laminate: own path, plain numbers
+        return {**resolve_laminate(raw), "schema_version": version, "units": None}
     with U.use(system):
         r = resolve_mesh(raw) if is_mesh_config(raw) else _resolve(raw)   # domain type mesh: own path
     r["schema_version"] = version

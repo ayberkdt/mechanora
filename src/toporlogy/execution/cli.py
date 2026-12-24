@@ -212,6 +212,12 @@ def _free_dofs(ph: Any) -> str:
 
 def _problem_line(s: Setup) -> str:
     st, d = s.study, s.study.domain
+    if "variables" in s.info:
+        return (f"{s.info['notes'][0].removeprefix('shell: ')} | {d.n_design} variables | "
+                f"{_free_dofs(st.physics)} free DOFs | "
+                f"{len(s.cases)} load case{'s' if len(s.cases) != 1 else ''} | {st.optimizer.name} | "
+                f"{len(st.constraints)} constraint{'s' if len(st.constraints) != 1 else ''} | max "
+                f"{s.config['run']['max_iter']} it")
     grid = " x ".join(str(n) for n in d.shape)
     el = (getattr(_groups(st.physics)[0], "element", None) or getattr(getattr(d, "mesh", None), "element", None)
           or {2: "Q4", 3: "H8"}.get(getattr(d, "dim", 0), "?"))
@@ -225,7 +231,11 @@ def _problem_line(s: Setup) -> str:
 
 def _result_line(sm: dict[str, Any]) -> str:
     parts = [sm["status"], f"{sm['objective_name']} {fobj(sm['objective'])}"]
-    parts += [f"{c['name']} {fval(c['value'])} <= {fval(c['upper'])}" for c in sm["constraints"]]
+    cs = sm["constraints"]
+    if len(cs) > 6:                               # the four closest to their limit; `show` lists all of them
+        cs = sorted(cs, key=lambda c: c["value"] / c["upper"] if c["upper"] else c["value"], reverse=True)[:4]
+    parts += [f"{c['name']} {fval(c['value'])} <= {fval(c['upper'])}" for c in cs]
+    parts += [f"+{len(sm['constraints']) - len(cs)} more"] * (len(cs) < len(sm["constraints"]))
     it = f"{sm['iterations']}/{sm['max_iter']} it" if sm.get("max_iter") else f"{sm['iterations']} it"
     parts += [it, f"{fsec(sm['seconds'])} s", f"grey {fpct(sm['grey_fraction'])}"]
     return " | ".join(parts)
@@ -427,7 +437,16 @@ def cmd_validate(a: argparse.Namespace) -> int:
     d = st.domain
     ph = _groups(st.physics)[0]
     out(kv("CONFIG", f"{src}  valid"))
-    if is_grid(d):
+    if r["domain"].get("type") == "laminate":     # configuration/laminate_build.py
+        m = ph.model
+        out(kv("shell", s.info["notes"][0].removeprefix("shell: ")))
+        for z, y in enumerate(m.layups):
+            text = " / ".join(f"{x.material.name} {x.angle} t {x.thickness}" for x in y.listed)
+            out(kv(f"layup {z}" if z else "layup", text + (" | mirrored" if y.symmetric else "")))
+        out(kv("variables", ", ".join(f"{k} [{fval(a)}, {fval(b)}]" for k, a, b in zip(m.names, m.lower, m.upper,
+                                                                                      strict=True))))
+        n_act = d.ndof
+    elif is_grid(d):
         size = " x ".join(fval(n * d.h) for n in d.shape)
         el = getattr(ph, "element", None) or ("H8" if d.dim == 3 else "Q4")
         out(kv("grid", f"{' x '.join(str(n) for n in d.shape)} elements ({d.dim}-D, {el}), "
@@ -454,8 +473,9 @@ def cmd_validate(a: argparse.Namespace) -> int:
             + ("  (combination)" if c.get("combination") else ""))
     _print_bc(s)
     _print_features(s)
-    out(kv("chain", " -> ".join(component_str("link", lk) for lk in r["chain"])))
-    out(kv("interp", component_str("interpolation", r["interpolation"])))
+    if "chain" in r:                              # a laminate has neither: its variables are numbers of their own
+        out(kv("chain", " -> ".join(component_str("link", lk) for lk in r["chain"])))
+        out(kv("interp", component_str("interpolation", r["interpolation"])))
     out(kv("objective", component_str("response", r["objective"])))
     if st.constraints:
         out(kv("constraints", "; ".join(f"{n} <= {fval(c.upper)}" for n, c in zip(s.constraint_names,

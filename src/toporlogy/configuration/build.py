@@ -224,6 +224,9 @@ def build(resolved: dict[str, Any]) -> Setup:
     if (resolved.get("domain") or {}).get("type") in ("mesh", "shell"):
         from toporlogy.configuration.mesh_build import build_mesh
         return build_mesh(resolved)                    # domain type mesh or shell: own path (mesh_build.py)
+    if (resolved.get("domain") or {}).get("type") == "laminate":
+        from toporlogy.configuration.laminate_build import build_laminate
+        return build_laminate(resolved)
     from toporlogy.boundary import AllNodes, Combination, LoadCase
     from toporlogy.design.chain import Chain, DensityFilter, HeavisideProjection
     from toporlogy.design.manufacturing import GroupAverage, Tying, validate_chain

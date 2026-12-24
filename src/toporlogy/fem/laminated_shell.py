@@ -437,8 +437,9 @@ class LaminatedShell:
         return assemble_vector(self.ndof, self.edof, np.einsum("eqij,ei,eq->ej", self.B, r, self.dA))
 
     def acceleration_load(self, a: Any) -> np.ndarray:
-        """Load of a uniform acceleration field ``a`` (3,), e.g. gravity: ∫ρ dz a per area."""
-        return self.surface_load(self._masses()[:, 0, None] * np.asarray(a, float))
+        """Load of a uniform field ``a`` (3,), force per mass, on the shell and its point masses: gravity, or the
+        negative of the acceleration of the supports."""
+        return np.asarray(self.mass_matrix() @ np.tile(np.r_[np.asarray(a, float), np.zeros(3)], self.mesh.nn))
 
     # ------------------------------------------------------------------------------------------ results
     def strain_matrix(self, at: str = "centre") -> np.ndarray:
@@ -573,9 +574,9 @@ class LaminatedShell:
             Np[:, 2, 6 * i + 3], Np[:, 2, 6 * i + 4] = pt["N"][i] * d[:, 1], -pt["N"][i] * d[:, 0]
         return Nu, Np
 
-    def mass_matrix(self, rho: Any = 1.0, I: Any = None) -> sp.csr_matrix:
+    def mass_matrix(self, rho: Any = 1.0, I: Any = None, points: bool = True) -> sp.csr_matrix:
         """Consistent mass (6 nn, 6 nn) with the rotary inertia of the sections; ``rho``: factor per element; ``I``
-        (ne, 3): inertias [∫ρ, ∫ρz, ∫ρz²] instead of those of the sections. Point masses are added."""
+        (ne, 3): inertias [∫ρ, ∫ρz, ∫ρz²] instead of those of the sections; ``points``: with the point masses."""
         I = (self._masses() if I is None else np.asarray(I, float)) * self._factors(rho)[:, None]
         Me = np.zeros((self.mesh.ne, 24, 24))
         for k, pt in enumerate(self._pts):
@@ -585,7 +586,7 @@ class LaminatedShell:
             Me += w * (I[:, 0, None, None] * uu + I[:, 1, None, None] * (up + up.transpose(0, 2, 1)) +
                        I[:, 2, None, None] * pp)
         M = self.assemble(Me)
-        return (M + sp.diags(self.lumped)).tocsr() if self.lumped.any() else M
+        return (M + sp.diags(self.lumped)).tocsr() if points and self.lumped.any() else M
 
     def modes(self, k: int = 6, E: Any = 1.0, rho: Any = 1.0, C: Any = None,
               I: Any = None) -> tuple[np.ndarray, np.ndarray]:

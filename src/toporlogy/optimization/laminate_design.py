@@ -175,6 +175,7 @@ class LaminateModel:
         self.shell = LaminatedShell(mesh, self.sections(p), fixed, section_of=self.zone_of, **shell)
         self.areas = np.bincount(self.zone_of, self.shell.area, len(self.layups))
         self._thermal: torch.Tensor | None = None
+        self._weight: torch.Tensor | None = None
 
     @property
     def names(self) -> tuple[str, ...]:
@@ -241,16 +242,37 @@ class LaminateModel:
         r = torch.einsum("zia,ca->ciz", state.rT[:, :6], torch.stack([dT0, dT1], -1))
         return torch.einsum("nzi,ciz->nc", self._thermal, r)
 
+    def weight(self, state: LaminateState, field: torch.Tensor) -> torch.Tensor:
+        """Loads (6 nn, nc) of the uniform fields (nc, 3), force per mass, on the plies and the point masses."""
+        if state.I is None:
+            raise ValueError("a gravity field needs the density rho of every ply material")
+        s, e = self.shell, np.zeros((self.shell.ndof, 3))
+        for c in range(3):
+            e[c::6, c] = 1.0
+        if self._weight is None:                                    # ∫ρ = 1 and ∫ρz = 1 in every zone: (6 nn, nz, 2, 3)
+            out = np.zeros((s.ndof, len(self.layups), 2, 3))
+            for z in range(len(self.layups)):
+                for j in (0, 1):
+                    unit = np.zeros((s.mesh.ne, 3))
+                    unit[self.zone_of == z, j] = 1.0
+                    out[:, z, j] = s.mass_matrix(1.0, unit, points=False) @ e
+            self._weight = torch.from_numpy(out)
+        points = torch.from_numpy(s.lumped[:, None] * e) @ field.T
+        return torch.einsum("nzjk,zj,ck->nc", self._weight, state.I[:, :2], field) + points
+
 
 class LaminatePhysics:
     """Physics of a ``Study`` whose variables are those of ``model``: ``solve(p, F)`` → U (6 nn, nc). ``dT0``, ``dT1``:
-    temperature change ΔT₀ + z ΔT₁ of every load case, uniform over the shell (default none)."""
+    temperature change ΔT₀ + z ΔT₁ of every load case, uniform over the shell (default none). ``gravity`` (nc, 3): a
+    field in every load case, force per mass, that acts on the plies of the present design and on the point masses
+    (default none)."""
 
     name = "laminate"
     element = "mitc4-laminate"
 
-    def __init__(self, model: LaminateModel, dT0: Any = None, dT1: Any = None) -> None:
+    def __init__(self, model: LaminateModel, dT0: Any = None, dT1: Any = None, gravity: Any = None) -> None:
         self.model = model
+        self.gravity = None if gravity is None else np.atleast_2d(np.asarray(gravity, float))
         self.state_dofs, self.free = model.shell.ndof, model.shell.free
         self.dT0, self.dT1 = (None if v is None else np.atleast_1d(np.asarray(v, float)) for v in (dT0, dT1))
         self.n_solves = 0
@@ -268,11 +290,17 @@ class LaminatePhysics:
         return out[0], out[1]
 
     def total_load(self, p: torch.Tensor, F: Any) -> torch.Tensor:
-        """Mechanical and thermal loads (6 nn, nc)."""
+        """Mechanical and thermal loads and the weight (6 nn, nc)."""
         f = torch.as_tensor(np.asarray(F, float))
         f = f[:, None] if f.ndim == 1 else f
         T = self.temperatures(f.shape[1])
-        return f if T is None else f + self.model.thermal_load(self.model.state(p), *T)
+        if T is not None:
+            f = f + self.model.thermal_load(self.model.state(p), *T)
+        if self.gravity is not None:
+            if self.gravity.shape != (f.shape[1], 3):
+                raise ValueError(f"gravity has the shape {self.gravity.shape} for {f.shape[1]} load case(s)")
+            f = f + self.model.weight(self.model.state(p), torch.from_numpy(self.gravity))
+        return f
 
     def solve(self, p: torch.Tensor, F: Any) -> torch.Tensor:
         self.n_solves += 1
@@ -310,9 +338,9 @@ class VariableRange(torch.nn.Module):
 
 
 def laminate_study(model: LaminateModel, loads: Any, objective: Any, constraints: Sequence[Constraint], optimizer: Any,
-                   dT0: Any = None, dT1: Any = None, **options: Any) -> Study:
-    """The ``Study`` of ``model`` under ``loads`` (6 nn,) or (6 nn, nc). Its design vector is in [0, 1]ⁿ;
-    ``study.interp`` gives the values of the variables. ``options`` go to ``Study``."""
+                   dT0: Any = None, dT1: Any = None, gravity: Any = None, **options: Any) -> Study:
+    """The ``Study`` of ``model`` under ``loads`` (6 nn,) or (6 nn, nc) and what :class:`LaminatePhysics` adds to them.
+    Its design vector is in [0, 1]ⁿ; ``study.interp`` gives the values of the variables. ``options`` go to ``Study``."""
     d: Any = VariableDomain(model.space.dim, model.shell.ndof)
-    return Study(d, LaminatePhysics(model, dT0, dT1), loads, Chain([Embed(d)]), VariableRange(model.lower, model.upper),
-                 objective, constraints, optimizer, **options)
+    return Study(d, LaminatePhysics(model, dT0, dT1, gravity), loads, Chain([Embed(d)]),
+                 VariableRange(model.lower, model.upper), objective, constraints, optimizer, **options)
