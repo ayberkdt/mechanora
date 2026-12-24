@@ -50,7 +50,7 @@ Buradaki hiçbir sonuç uçuşa uygunluk ya da sertifikasyon iddiası değildir.
 
 **4. Hangi prototipler üretim koduna taşındı?** P01 (uygunluk), P02 (geçerlilik), P04 (öngörücü), P09 (olaylar), P10 (NEML), P11, P19 ve P20 (hız), P13 (delik), P14 (YKN), P21 (amaç ölçeği). P17'nin yalnız reddetme kuralı taşındı, düzeltme terimi taşınmadı. D'de P05 (katmanlı eleman) taşındı. Taşınmayanlar: P03, P06, P07, P08, P12, P15, P16, P18. P13, P17 ve P20'nin geçerlilik koşulları [17](17_PROTOTYPES_REVISITED.md) numaralı belgede.
 
-**5. Kaç test eklendi?** 5 211'den A–C sonunda 6 091'e, D sonunda 6 461'e; hızlı takım 5 029'dan 5 907'ye ve 6 265'e. Hiçbir test silinmedi. Üç durum "desteklenmez" listesinden çıktı, çünkü artık destekleniyor. D'nin on üç kaydında ilk koşuda kalan sınamalar duruyor: gerçek sapmalar beklenen başarısızlık olarak, testin kendi kusurları kayıtta.
+**5. Kaç test eklendi?** 5 211'den A–C sonunda 6 091'e, D sonunda 6 463'e; hızlı takım 5 029'dan 5 907'ye ve 6 267'ye. Hiçbir test silinmedi. Üç durum "desteklenmez" listesinden çıktı, çünkü artık destekleniyor. D'nin on üç kaydında ilk koşuda kalan sınamalar duruyor: gerçek sapmalar beklenen başarısızlık olarak, testin kendi kusurları kayıtta.
 
 **6. Hangi bağımsız yazılımlarla karşılaştırıldı?** NEML 1.5.4 (dokuz yasa, 47 geçmiş), Intel MKL PARDISO ve SuperLU (doğrusal çözüm), YKN (iddia zincirleri). D: pyfe3d 0.12.3 (kabuk; frekans %0,02, burkulma %0,03), SciPy'nin SLSQP'si (aynı tasarım problemleri), Uncertis (Koiter yasası: küçük kusurda %0,6 içinde aynı, duvarın onda birinde %5,6 güvensiz yanda [SD12]). NAFEMS R0031'in iki laminat örneği basılı hedeflerle. Abaqus, CalculiX, Code_Aster gibi ikinci bir FE koduyla doğrusal olmayan karşılaştırma yapılmadı.
 
@@ -67,8 +67,11 @@ Buradaki hiçbir sonuç uçuşa uygunluk ya da sertifikasyon iddiası değildir.
 | hızlı takım, desteklenen en eski sürümler, NEML ve YKN kurulu | 5 754 geçti, 18 atlandı, 131 beklenen başarısızlık, **1 başarısız**: `main`'de de vardı, testin kendi referansındaydı, onarıldı | `se9_tam_takim_3.txt` |
 | 184 yavaş test | 148 geçti, 30 beklenen başarısızlık, 1 beklenmeyen geçiş; 4'ü CUDA ya da gmsh istediği için atlandı, 1'i 6 GB'a sığmadığı için koşulamadı | `yavas_takim_24_aralik.txt` |
 | `main`'deki 27 YAML örneği, aynı ortamda onar iterasyon | hepsi bitine kadar aynı | `ornekler_main_ile_ayni.txt` |
+| **D:** hızlı takım, kullanıcının sürümleri ve PARDISO | ilk koşuda 5 başarısız: numba'nın iş parçacığı hatası (3), yanlış fark adımı (1), yuvarlamaya bağlı eski bir beklenen başarısızlık (1) [SE12]. Onarımdan sonra 6 051 geçti, 1 başarısız, 75 atlandı, 137 beklenen başarısızlık | `sd_tam_takim_1.txt`, `sd_tam_takim_2.txt` |
+| **D:** hızlı takım, güncel sürümler | 6 041 geçti, 1 başarısız, 85 atlandı, 135 beklenen başarısızlık | `sd_tam_takim_3.txt` |
+| **D:** 19 test dosyası, en eski sürümler | 499 geçti, 1 başarısız (aynı fark adımı, onarıldı), 6 atlandı, 12 beklenen başarısızlık | `sd_en_eski_surumler.txt` |
 
-Beklenen başarısızlık olarak duran iki eski sınama (GTN çubuğu DX02, Mooney–Rivlin A03) artık geçiyor. Davranışı bilerek değişenler: bir adımın varsayılan başlangıcı (eskisi `start="boundary"` ile istenebilir), yanlış bildirilen simetrinin reddi, geçerlilik sınırında uyarı.
+D'nin iki tam koşusunda kalan tek başarısızlık aynıdır: atlanan testlerin listesinde yeni bir kontrol eksikti; liste tamamlandı ve o dosya geçiyor. Beklenen başarısızlık olarak duran iki eski sınama (GTN çubuğu DX02, Mooney–Rivlin A03) artık geçiyor. Davranışı bilerek değişenler: bir adımın varsayılan başlangıcı (eskisi `start="boundary"` ile istenebilir), yanlış bildirilen simetrinin reddi, geçerlilik sınırında uyarı.
 
 **10. Neler doğrulanmadı?** Windows (hiç koşulmadı), Windows'ta PARDISO, CUDA, gmsh yolu, 6 GB'tan çok bellek isteyen bir yavaş test, bu dalın GitHub CI'ı ve ondaki iki yeni iş (NEML, YKN), bir milyon serbestlik, ızgara çözücüsünün süresinin ±%2 içinde kaldığı (bu makinede ölçüm saçılımı daha büyük).
 

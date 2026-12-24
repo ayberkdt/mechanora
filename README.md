@@ -945,10 +945,13 @@ The research plan and its status are in [`docs/gelistirme_plani.md`](docs/gelist
 ## Development
 
 ```bash
-python -m pytest tests/toporlogy -m "not slow"                  # main suite (4891 pass, 115 strict xfail on 23 Dec 2026)
+python -m pytest tests/toporlogy -m "not slow" -n auto --dist loadfile   # main suite, one process per core (as in CI)
 python -m pytest tests/toporlogy/test_baseline.py -m baseline   # bitwise baseline of the examples (~3.5 min)
 python -m pytest tests/toporlogy -m slow                        # pre-registered sweeps and full example runs (weekly in CI)
 ```
+
+The main suite takes 34 minutes on two cores: 6042 tests pass, 135 are recorded failures (NumPy 2.5, 25 Dec 2026). Set
+`OMP_NUM_THREADS=1` when several processes run.
 
 Guard rails for refactoring (`tests/toporlogy`):
 
