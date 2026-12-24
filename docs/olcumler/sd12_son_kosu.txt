@@ -1,0 +1,32 @@
+CY1 [0, 90, 90, 0] waves (1, 4) deviation 0.005388971364629569 share of the plate without curvature 0.2824343486761392
+.CY1 [0, 90] waves (2, 4) deviation 0.007190642716452311 share of the plate without curvature 0.08530086595595891
+.CY1 [90, 0] waves (2, 4) deviation 0.007265996554657539 share of the plate without curvature 0.08463943910300623
+.CY2 8 0.3 0.01 bifurcation 0.991069265472826 share 0.8608126896085164 one wave 0.8496742742817941 0.013109041504330898 Koiter's law 0.8544755052652852 equilibrium
+.CY2 8 0.3 0.1 bifurcation 0.991069265472826 share 0.5856994765376627 one wave 0.5765224337205718 0.01591792839329287 Koiter's law 0.6108931210496591 equilibrium
+.CY2 10 0.25 0.03 bifurcation 1.0005645001302383 share 0.7566041468605583 one wave 0.7472129535815638 0.012568295602987556 Koiter's law 0.7604411618892484 equilibrium
+.CY2 6 0.3 0.15 bifurcation 0.9734692420670853 share 0.5128243692013815 one wave 0.5041183165497591 0.017269859804356136 Koiter's law 0.5484539812311429 equilibrium
+.CY3 0.49921875 0.65859375
+.CY4 without axial, 0.3 out of flat: no equilibrium beyond 1.15 times the load, 1.5 required; bifurcation of the perfect shell 1.76; that is 0.65 of it, NASA SP-8007 for isotropic cylinders in axial compression: not known (package uncertis)
+CY4 with axial, 0.3 out of flat: no equilibrium beyond 1.15 times the load, 1.5 required; bifurcation of the perfect shell 1.76; that is 0.65 of it, NASA SP-8007 for isotropic cylinders in axial compression: 0.50
+.
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+9 passed in 34.49s
+
+Uncertis a96ba78, not part of the tests:
+d = 0.0001: Uncertis (Koiter's law) 0.98438, one wave 0.98433, difference -0.01%
+d = 0.001: Uncertis (Koiter's law) 0.95144, one wave 0.95092, difference -0.05%
+d = 0.01: Uncertis (Koiter's law) 0.85448, one wave 0.84967, difference -0.56%
+d = 0.03: Uncertis (Koiter's law) 0.76198, one wave 0.74892, difference -1.71%
+d = 0.1: Uncertis (Koiter's law) 0.61089, one wave 0.57652, difference -5.63%
+d = 0.15: Uncertis (Koiter's law) 0.54845, one wave 0.50412, difference -8.08%
+R/t 100 NASA SP-8007 through the bridge 0.5812705470956102
+R/t 318 NASA SP-8007 through the bridge 0.39458918486674177
+R/t 500 NASA SP-8007 through the bridge 0.32173055595873434
+R/t 1000 NASA SP-8007 through the bridge 0.22384609266531696
+R/t 1500 NASA SP-8007 through the bridge None

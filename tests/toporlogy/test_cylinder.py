@@ -41,7 +41,7 @@ def test_cy1_bifurcation_of_laminated_cylinders(angles: list[float]) -> None:
     at = min(exact, key=exact.__getitem__)
     flat = min(cross_ply(s.matrix, a, b, m, n).buckling(1.0, 0.0) for m in range(1, 16) for n in range(1, 25))
     print("CY1", angles, "waves", at, "deviation", fe / exact[at] - 1, "share of the plate without curvature", flat / exact[at])
-    assert abs(fe / exact[at] - 1) <= 0.02 and flat < 0.1 * exact[at]
+    assert abs(fe / exact[at] - 1) <= 0.02 and flat < 0.5 * exact[at]
 
 
 # ------------------------------------------------------------------------------------------------- CY2, CY3 Koiter

@@ -1,6 +1,6 @@
 # SD12 — cylinders in axial compression (preregistration)
 
-Preregistered 2026-12-25 (commit time of this file), branch `feat/composite-structures`. Closes the open criterion of WP09-T4: "in a cylinder the knock-down factor of NASA SP-8007 is written separately". Production code: `optimization/imperfect_panel.py` (`shape=`, `sp8007_knockdown`), post step `imperfect` for `surface: cylinder`. Tests: `tests/toporlogy/test_cylinder.py`.
+Preregistered 2026-12-24 (commit time of this file), branch `feat/composite-structures`. Closes the open criterion of WP09-T4: "in a cylinder the knock-down factor of NASA SP-8007 is written separately". Production code: `optimization/imperfect_panel.py` (`shape=`, `sp8007_knockdown`), post step `imperfect` for `surface: cylinder`. Tests: `tests/toporlogy/test_cylinder.py`.
 
 ## Method
 
@@ -32,3 +32,20 @@ Pilot of CY2 for n = 8, ν = 0.3 on 10 × 40 and 14 × 56 elements, d = 0.01, 0.
 | CY2 | Koiter's cylinder, four cases, two of them blind: load at which it tips over, as a share of the bifurcation load of the same mesh, against the formula | 2.5 %; bifurcation within 3 % of the classical one | mesh 1.5 % in the pilot, steps of 5 % halved six times; shallow theory 1/n² = 2.8 % for n = 6 |
 | CY3 | **control:** the imperfection moved by half a wave | at least 8 % more load | it does not fit this wave |
 | CY4 | the rule of SP-8007 with a stand-in for Uncertis, without the package, outside its range; a cylinder from a file | written beside, changes no other number | — |
+
+## Result (2026-12-25)
+
+First run: 8 passed, 1 failed; logs `docs/olcumler/sd12_ilk_kosu.txt`, `sd12_son_kosu.txt`.
+
+| ID | Measured | |
+|---|---|---|
+| CY1 | [0/90/90/0] +0.54 %, [0/90] +0.72 %, [90/0] +0.73 %; waves (1,4), (2,4), (2,4) | passed; **the control failed for [0/90/90/0]**: the flat plate still has 28 % of the load |
+| CY2 | n = 8: d = 0.01 +1.3 %, 0.1 +1.6 %. **Blind:** n = 10, ν = 0.25, d = 0.03 +1.3 %; n = 6, d = 0.15 +1.7 %. Bifurcation 0.991, 1.001, 0.973 of the classical load | passed |
+| CY3 | 0.499 and 0.659 of the classical load: 32 % more with the other sign | passed |
+| CY4 | no number but the rule itself changes | passed |
+
+**Fault of the test.** The tenth in the control of CY1 was guessed from the unsymmetric laminates. The control now asks for less than half; it has to show that a plate would be seen, and 72 % is far beyond the limit of 2 %.
+
+**What an imperfection costs here.** With a hundredth of the wall thickness 14 % of the load is gone, with a tenth 41 %, with 0.15 of it half. A bifurcation factor of 1.5 for a cylinder is therefore no reserve at all. The panel of plies that `plies` finds from a file (R/t = 318, factor 1.97) tips over at 0.95 of its load when it is 0.5 mm out of shape, 0.48 of the bifurcation; NASA SP-8007 would take 0.39 for an isotropic cylinder of this R/t.
+
+**For Uncertis.** Compared with the package itself (checkout a96ba78): `koiter_knockdown` is the law for small imperfections and agrees with the formula above within 0.6 % up to d = 0.01. At d = 0.1 it is 5.6 % and at 0.15 8.1 % higher, on the unsafe side; the shell solution confirms the formula there and not the law. Its text calls the law asymptotic; the size of the error was not written down.

@@ -165,7 +165,7 @@ splitting the strain increment of a failing material point, a derivative through
 
 ## 24 December 2026 — implementation program, sprint D (composites)
 
-Records: `prereg/SD1` … `SD11`. Rows above that these slices change:
+Records: `prereg/SD1` … `SD12`. Rows above that these slices change:
 
 | Row | Now | Record |
 |---|---|---|
@@ -173,9 +173,9 @@ Records: `prereg/SD1` … `SD11`. Rows above that these slices change:
 | Z1–Z3, Z12 MMB | the propagation load follows fracture mechanics within 4 % at four mode ratios with `history="current"`. The 54 % of Z12 came from the frozen toughness, which stays the default because recorded results use it | SD4 |
 | Sandwich structures | new: core shear, wrinkling, dimpling, crimping; L4; against theory and three-dimensional bifurcations, not against tests | SD5 |
 | Stacking sequences, fibre steering | new: integer program with a bound, checked against 43 046 721 enumerated sequences; whole plies and core sheets for all limits of a study, also from a file; steered shells with a smallest radius | SD6, SD10 |
-| Post-buckling of shells | new, L3: moderate rotations, imperfections, limit points; all local limits of a study on the imperfect shell, also from a file; not a design response | SD7a, SD11 |
+| Post-buckling of shells | new, L3: moderate rotations, imperfections, limit points; all local limits of a study on the imperfect shell, also from a file; Koiter's cylinder within 1.7 %; not a design response | SD7a, SD11, SD12 |
 | Delamination growth under compression | new, L4: a bound of the released energy for all sizes and shapes, a growth limit that is exact for straight blisters; one loading | SD7b |
 | Base motion | new, L3: harmonic, random, shock for the grid and the shells | SD9 |
 
-Still open: debonding of a face from its core, inserts and joints, strength of a hole in compression, cylinders with
-measured imperfections and a knock-down factor (WP09-T4), delamination under repeated loads, damage inside the shell.
+Still open: debonding of a face from its core, inserts and joints, strength of a hole in compression, measured
+shapes of imperfections, delamination under repeated loads, damage inside the shell.

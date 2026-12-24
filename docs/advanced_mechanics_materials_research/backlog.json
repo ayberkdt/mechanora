@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "date": "2026-12-24",
+ "date": "2026-12-25",
  "source": "schemas/research_tasks.json (titles, dependencies, acceptance criteria)",
  "program": "Advanced Mechanics & Materials Implementation Program (phases 0 to 10, sprints A to F)",
  "states": {
@@ -67,7 +67,8 @@
   "SD8": "docs/foundations/prereg/SD8_laminate_yaml.md",
   "SD9": "docs/foundations/prereg/SD9_base_motion.md",
   "SD10": "docs/foundations/prereg/SD10_whole_plies.md",
-  "SD11": "docs/foundations/prereg/SD11_imperfect_panel.md"
+  "SD11": "docs/foundations/prereg/SD11_imperfect_panel.md",
+  "SD12": "docs/foundations/prereg/SD12_cylinder.md"
  },
  "tasks": [
   {
@@ -549,16 +550,17 @@
    "id": "WP09-T4",
    "phase": 5,
    "sprint": "D",
-   "state": "partly",
+   "state": "done",
    "slices": [
     "SD1",
     "SD2",
     "SD7a",
-    "SD11"
+    "SD11",
+    "SD12"
    ],
    "results": [
     "met: LS11, plates within 1 % at 32 x 32 and order 2; pyfe3d 0.03 %",
-    "open: cylinders in compression and their knock-down factor were not run"
+    "met: the post step imperfect writes the factor of NASA SP-8007 (from Uncertis) beside the computed share; laminated cylinders within 0.73 % of the closed form, the loss by an axisymmetric imperfection within 1.7 %, two of four cases blind"
    ],
    "evidence": [
     "src/toporlogy/fem/laminated_shell.py",
@@ -567,9 +569,10 @@
     "tests/toporlogy/test_laminated_shell.py",
     "tests/toporlogy/test_shell_nonlinear.py",
     "src/toporlogy/optimization/imperfect_panel.py",
-    "tests/toporlogy/test_imperfect_panel.py"
+    "tests/toporlogy/test_imperfect_panel.py",
+    "tests/toporlogy/test_cylinder.py"
    ],
-   "left": "cylinders with measured imperfections and the knock-down factor of NASA SP-8007 beside them; mode jumping"
+   "left": "measured shapes of imperfections, complete cylinders, mode jumping"
   },
   {
    "id": "WP10-T1",

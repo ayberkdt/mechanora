@@ -89,8 +89,8 @@ Uygulama sırasında çıkan yeni riskler:
 | S01 | Katman hasarı modeli dokuz delikli deneyle karşılaştırıldı | İkinci laminatın dört deliği kör sınamada −%1,1 ile +%7,9 arasında; ilk laminatta 2 ve 8 mm %10 sınırını aşıyor (**başarısız**, kayıtta) | SD3 |
 | S03 | Bant yüksekliği malzemeden geliyor, ağdan değil | Yükseklik 0,8–3,3 mm iken dayanım %2'den az değişiyor; 0,4 mm'de %12 yüksek | SD3 PD11 |
 | S08 | Katman hasarı modeli de katmanların ayrılmasını hesaba katmıyor | **Açık.** Sınanan iki laminatın katmanları ince (0,131 ve 0,125 mm); üst üste gelen aynı yönlü katmanlar için sınır belgede yazılı, kod uyarmıyor | SD3 |
-| S20 | 93 işin 22'si bitti, 7'si kısmen | Denetimde | `BACKLOG.md` |
-| S25 | Kusurlu ve büyük sehimli çözüm artık her laminat çalışması için var, YAML'dan da (`post: imperfect`) | Panelin burkulma katsayısı 3,06; 0,5 mm kusurla ilk sınıra 1,60'ta varılıyor. Kusurun büyüklüğü varsayım; ölçülmüş kusur yok, silindirler denenmedi | SD7a, SD11 |
+| S20 | 93 işin 23'ü bitti, 6'sı kısmen | Denetimde | `BACKLOG.md` |
+| S25 | Kusurlu ve büyük sehimli çözüm artık her laminat çalışması için var, YAML'dan da (`post: imperfect`) | Panelin burkulma katsayısı 3,06; 0,5 mm kusurla ilk sınıra 1,60'ta varılıyor. Silindirde kayıp kapalı biçimle %1,7 içinde uyuşuyor: duvarın onda biri kadar kusur yükün %41'ini götürüyor. Kusurun büyüklüğü varsayım; ölçülmüş kusur yok | SD7a, SD11, SD12 |
 
 Yeni riskler:
 

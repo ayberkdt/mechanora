@@ -460,10 +460,14 @@ CLAIMS: tuple[Claim, ...] = (
                   P + "SD11_imperfect_panel.md"),
          Evidence(T + "test_imperfect_panel.py::test_ip2_the_panel_by_two_codes", "internal_oracle",
                   "indices of plies and wrinkling along the path against a second code, relative", "4.4e-8",
-                  P + "SD11_imperfect_panel.md")),
-        "strips, an arch and a sandwich panel; dead loads",
-        "No comparison with a tested panel, and no measured imperfection. Cylinders were not tried. The panel example "
-        "reaches its first limit at 1.60 times the load, where the bifurcation factor is 3.06.",
+                  P + "SD11_imperfect_panel.md"),
+         Evidence(T + "test_cylinder.py::test_cy2_koiters_cylinder", "analytic",
+                  "load at which a cylinder with an axisymmetric imperfection tips over against Galerkin's formula with "
+                  "one wave, largest difference in per cent", "+1.7 %", P + "SD12_cylinder.md",
+                  ("8-0.3-0.01", "8-0.3-0.1", "10-0.25-0.03", "6-0.3-0.15"))),
+        "strips, an arch, a sandwich panel and a quarter of a cylinder; dead loads",
+        "No comparison with a tested panel, and no measured imperfection. The panel example reaches its first limit at "
+        "1.60 times the load, where the bifurcation factor is 3.06.",
         (Source("southwell_1932", "not read", "idea of the growing deflection"),)),
     Claim(
         "base_motion",

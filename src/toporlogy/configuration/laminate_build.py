@@ -63,7 +63,8 @@ there too [2; 1: not];
 surface deviates by ``amplitude`` (no default: measure or assume it) along the buckling mode of the load case ``case``
 [the first], the load grows in ``steps`` [30] up to ``upto`` [1.5 times the largest required factor], and the strengths
 and local instabilities of the study are taken from the bent shell. ``of``: the ``design`` [default] or the name of a
-step ``plies`` before it. The step fails when a limit is reached before its required factor.
+step ``plies`` before it. The step fails when a limit is reached before its required factor. On a cylinder the design
+factor of NASA SP-8007 stands beside the result when the package ``uncertis`` is installed.
 
 Steered fibres are Python only.
 """

@@ -13,6 +13,7 @@ Her satır denetlenen commit'teki (`c592772`) kod sembolüne, teste ve belgeye b
 | C038 | İstif tasarımı, laminasyon parametreleri | 7 | 5 | SD6; katman düşürme yok |
 | C039, C040 | Kohezif yasa, MMB | 4 | 4 | SD4: %54 sapma kapandı; kırılma mekaniğiyle fark %4'ün altında |
 | C041 | Kapanma tekniği (VCCT) ve yorulmayla delaminasyon | 7 | 4 | SD4 yalnız kapanma tekniği; yorulma yok |
+| C106 | Kabuk ve kompozit burkulması, kusura duyarlılık | 7 | 4 | SD1, SD11, SD12; Koiter katsayıları (a, b) hesaplanmıyor, yol izleniyor |
 | C133 | Şok tepki spektrumu, etkin kütle, taban hareketi | 7 | 4 | SD9; Craig–Bampton ve çok eksenli tayf yok |
 
 Öteki değişiklikler [18_PROGRESS_REPORT.md](18_PROGRESS_REPORT.md) içinde.

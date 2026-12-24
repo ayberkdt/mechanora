@@ -6761,7 +6761,8 @@
    ],
    "class": "ImperfectPanel"
   },
-  "imperfect_panel": "imperfect_panel(study,values,case,amplitude,upto,steps,mode,stop,tol)"
+  "imperfect_panel": "imperfect_panel(study,values,case,amplitude,upto,steps,mode,stop,tol,shape)",
+  "sp8007_knockdown": "sp8007_knockdown(radius,thickness)"
  },
  "toporlogy.optimization.implicit": {
   "ImplicitSolveError": {

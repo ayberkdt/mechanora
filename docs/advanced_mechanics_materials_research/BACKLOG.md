@@ -1,6 +1,6 @@
 # Geliştirme listesi (üretilmiş dosya; kaynak `backlog.json` ve `schemas/research_tasks.json`)
 
-93 işin 22'i bitti, 7'si kısmen bitti, 64'i açık (2026-12-24). "Bitti", bütün kabul ölçütlerinin ölçülmüş bir sonuçla karşılandığı anlamına gelir; dayanağı aşağıda ve ilgili ön kayıtta. Yeniden üretim: `python tests/toporlogy/test_backlog.py --write`; sıradakiler: `--ready`.
+93 işin 23'i bitti, 6'si kısmen bitti, 64'i açık (2026-12-25). "Bitti", bütün kabul ölçütlerinin ölçülmüş bir sonuçla karşılandığı anlamına gelir; dayanağı aşağıda ve ilgili ön kayıtta. Yeniden üretim: `python tests/toporlogy/test_backlog.py --write`; sıradakiler: `--ready`.
 
 | Aşama | Bitti | Kısmen | Açık |
 |:---|---:|---:|---:|
@@ -9,7 +9,7 @@
 | 2 Bağımsız ve deneysel doğrulama | 4 | 1 | 5 |
 | 3 Genel türevlenebilir mekanik | 3 | 1 | 2 |
 | 4 Genel ağda yapısal optimizasyon | 0 | 1 | 3 |
-| 5 Kompozit yapı mekaniği | 7 | 2 | 2 |
+| 5 Kompozit yapı mekaniği | 8 | 1 | 2 |
 | 6 Kırılma, doğrusal olmayan kararlılık, göçme | 0 | 0 | 10 |
 | 7 Yorulma, yapı dinamiği, temas | 0 | 1 | 15 |
 | 8 Kafesler ve çok ölçekli malzemeler | 0 | 0 | 16 |
@@ -201,17 +201,17 @@ Dilim: [SE3](../foundations/prereg/SE3_history_newton.md)
 Kanıt: `src/toporlogy/fem/mesh/history.py`, `src/toporlogy/solvers/newton.py`, `tests/toporlogy/test_history_newton.py`.
 Kalan: splitting a strain increment inside a material point waits for WP15-T2.
 
-### WP09-T4 Katmanlı kabukta geometrik rijitlik ve burkulma yanıtı — kısmen
+### WP09-T4 Katmanlı kabukta geometrik rijitlik ve burkulma yanıtı — bitti
 
-Dilim: [SD1](../foundations/prereg/SD1_laminated_shell.md), [SD2](../foundations/prereg/SD2_laminate_study.md), [SD7a](../foundations/prereg/SD7a_nonlinear_shell.md), [SD11](../foundations/prereg/SD11_imperfect_panel.md)
+Dilim: [SD1](../foundations/prereg/SD1_laminated_shell.md), [SD2](../foundations/prereg/SD2_laminate_study.md), [SD7a](../foundations/prereg/SD7a_nonlinear_shell.md), [SD11](../foundations/prereg/SD11_imperfect_panel.md), [SD12](../foundations/prereg/SD12_cylinder.md)
 
 | Kabul ölçütü | Sonuç |
 |:---|:---|
 | ortotropik plakada kapalı biçim ≤ %1 | met: LS11, plates within 1 % at 32 x 32 and order 2; pyfe3d 0.03 % |
-| silindirde NASA SP-8007 azaltma katsayısı ayrı yazılır | open: cylinders in compression and their knock-down factor were not run |
+| silindirde NASA SP-8007 azaltma katsayısı ayrı yazılır | met: the post step imperfect writes the factor of NASA SP-8007 (from Uncertis) beside the computed share; laminated cylinders within 0.73 % of the closed form, the loss by an axisymmetric imperfection within 1.7 %, two of four cases blind |
 
-Kanıt: `src/toporlogy/fem/laminated_shell.py`, `src/toporlogy/optimization/laminate_responses.py`, `src/toporlogy/fem/shell_nonlinear.py`, `tests/toporlogy/test_laminated_shell.py`, `tests/toporlogy/test_shell_nonlinear.py`, `src/toporlogy/optimization/imperfect_panel.py`, `tests/toporlogy/test_imperfect_panel.py`.
-Kalan: cylinders with measured imperfections and the knock-down factor of NASA SP-8007 beside them; mode jumping.
+Kanıt: `src/toporlogy/fem/laminated_shell.py`, `src/toporlogy/optimization/laminate_responses.py`, `src/toporlogy/fem/shell_nonlinear.py`, `tests/toporlogy/test_laminated_shell.py`, `tests/toporlogy/test_shell_nonlinear.py`, `src/toporlogy/optimization/imperfect_panel.py`, `tests/toporlogy/test_imperfect_panel.py`, `tests/toporlogy/test_cylinder.py`.
+Kalan: measured shapes of imperfections, complete cylinders, mode jumping.
 
 ### WP11-T1 Eleman çarpımlarının iki adımda kurulması (yedi yer) — kısmen
 
@@ -472,7 +472,7 @@ Kalan: inserts, debonding of the faces, compression around the hole, acoustic lo
 | WP09-T1 | HistoryProblem'de teğet öngörücü, çizgi arama ve adım denetimi | 0 | A | bitti | — |
 | WP09-T2 | Doğrusal olmayan kararlılık Study yanıtı: limit yük ve son yük | 6 | E | açık | — |
 | WP09-T3 | Başlangıç burkulma sonrası katsayıları ve kusura dayanıklı tasarım | 6 | E | açık | WP09-T2 |
-| WP09-T4 | Katmanlı kabukta geometrik rijitlik ve burkulma yanıtı | 5 | D | kısmen | — |
+| WP09-T4 | Katmanlı kabukta geometrik rijitlik ve burkulma yanıtı | 5 | D | bitti | — |
 | WP10-T1 | Eşleşmeyen ağlarda yüzey-yüzey temas (küçük kayma, dual mortar) | 7 | E | açık | — |
 | WP10-T2 | Üç boyutta Coulomb sürtünmesi | 7 | E | açık | WP10-T1 |
 | WP10-T3 | Ön yüklü cıvatanın FE modeli ve 5020B formülleriyle karşılaştırma | 7 | E | açık | WP10-T1 |
