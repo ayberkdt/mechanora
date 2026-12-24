@@ -2,7 +2,7 @@
 
 `tests/toporlogy/test_catalog_ledger.py` bu kütüğü toplanan testlerle karşılaştırır: her xfail strict (XPASS koşuyu kırar), kütük toplanan strict xfail listesiyle ve test kaynaklarındaki atlama noktalarıyla birebir aynı. Beklenen başarısızlık PASS sayılmaz; atlanan bir arka ucun testi NOT VERIFIED'dır. Yeniden üretim: `python tests/toporlogy/test_catalog_ledger.py --write`.
 
-Toplam 162 strict xfail (31 tanesi yavaş pakette), 37 atlama noktası.
+Toplam 163 strict xfail (31 tanesi yavaş pakette), 37 atlama noktası.
 
 Risk düzeyleri: **low** ölçüt ya da kontrolün kendisi; kod sonucu başka testle doğrulanmış; **medium** açıklanmamış sayısal fark ya da referans yeniden üretilemiyor; **high** kullanıcıya görünen sessiz kabul (yanlış sonuç üretebilir).
 
@@ -172,6 +172,7 @@ Risk düzeyleri: **low** ölçüt ya da kontrolün kendisi; kod sonucu başka te
 | `test_in625_orientation.py::test_vi1_the_held_out_angles_lie_in_the_band[60.0]` | validation against measured data failed | core.cyclic_plasticity.Hill48, hill48_from_yields (CPU) | 60°'de tahmin 740,8 MPa, ölçüm 719,0 ± 8,1 MPa; fark 21,8, bant 21,7 MPa | medium | açık: Hill 1948 bu malzemenin akma gerilmesinin yönle değişimini üç açıdan kurarken ara açıları veremiyor; doku temelli (kristal plastisitesi) ya da ikinci dereceden olmayan bir yasa denenmeli | docs/foundations/prereg/SB5b_in625_orientation.md | — |
 | `test_in625_orientation.py::test_vi2_hill_is_closer_than_an_isotropic_law` | validation against measured data failed | core.cyclic_plasticity.Hill48, hill48_from_yields (CPU) | 30° ve 60°'de ortalama hata 23,4 MPa; yönden bağımsız yasanın hatası 10,2 MPa | medium | açık: Hill 1948 bu malzemenin akma gerilmesinin yönle değişimini üç açıdan kurarken ara açıları veremiyor; doku temelli (kristal plastisitesi) ya da ikinci dereceden olmayan bir yasa denenmeli | docs/foundations/prereg/SB5b_in625_orientation.md | — |
 | `test_in625_orientation.py::test_vi3_hill_is_closer_than_straight_lines` | validation against measured data failed | core.cyclic_plasticity.Hill48, hill48_from_yields (CPU) | 30° ve 60°'de ortalama hata 23,4 MPa; ayar açıları arasına çekilen doğruların hatası 13,9 MPa | medium | açık: Hill 1948 bu malzemenin akma gerilmesinin yönle değişimini üç açıdan kurarken ara açıları veremiyor; doku temelli (kristal plastisitesi) ya da ikinci dereceden olmayan bir yasa denenmeli | docs/foundations/prereg/SB5b_in625_orientation.md | — |
+| `test_history_adjoint.py::test_ha4_taylor_remainder[Drucker-Prager, not associated, stress at the end]` | registered criterion measures something else | optimization.history_adjoint.SolvedHistory, Drucker-Prager, H8 (CPU) | en büyük beş adımda ortanca mertebe 1,76 < 1,8. h ≥ 2e-3 için tek bir nokta iki tasarımdan yalnızca birinde akıyor; daha küçük adımlarda serinin ikinci katsayısı üçüncüye göre küçük olduğundan mertebe 1,76 → 1,89 → 1,95 → 1,98 diye 2'ye yaklaşıyor. Merkezi fark 1,3e-8 uyuyor | low | kayıtlı ölçüt korunuyor; sonradan eklenen HA4b en küçük adım çiftine bakıyor (2 ± 0,05) | docs/foundations/prereg/SC2_history_adjoint.md | — |
 
 ## 2. Atlama noktaları
 

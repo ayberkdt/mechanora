@@ -50,3 +50,42 @@ integrates with its own rule; nodes without any cell.
 
 Finite strains; contact; adaptive steps (`advance` changes the step sizes when a step fails, and the gradient is that of the steps taken, not of the control); jumps of the path; laws
 with a temperature that itself depends on the design; a run in YAML.
+
+## Result (2026-12-24)
+
+**Run 1** (`docs/olcumler/sc2_ilk_kosu.txt`, at `3f58201`): 18 passed, 3 failed.
+
+- **HA14, defect of the code.** Inside a torch function gradients are switched off, so the responses had no graph and the call was refused. Repaired: the responses are evaluated with gradients on.
+- **HA3, set-up of the check.** The gradient agreed to 5e-14, but the beam had crept by a factor of 1.37 only and 1.5 was demanded. The hold now ends at 20 000 s instead of 4000 s (factor 2.20,
+  gradient 2.6e-13). The limit is unchanged.
+- **HA4, one of eight series misses the registered criterion** (Drucker–Prager, stress at the end: median order 1.76, limit 1.8). It stays as a strict xfail. For h ≥ 2e-3 one point yields in one of the two designs
+  only. Below that the remainder is c₂h² + c₃h³ with c₃/c₂ = 273, so the order goes 1.76, 1.89, 1.95, 1.98 towards 2. The central difference agrees to 1.3e-8, so this is no sign of a wrong
+  gradient. **HA4b is post hoc:** at the smallest pair of steps, between designs in which the same points yield, all orders lie within 0.05 of 2. A first version of HA4b asked this of every pair without
+  a switch and failed for the same series.
+
+**Last run** (`docs/olcumler/sc2_son_kosu.txt`): 28 passed, 1 strict xfail.
+
+| Check | Result |
+|---|---|
+| HA1 J2 on the grid | value 3e-14 and 6e-14; gradient 9.9e-13 (2-D), 2.1e-13 (3-D); 19 and 22 % of the points plastic |
+| HA2 viscoelastic; HA3 creep | 2.3e-14; 2.6e-13 |
+| HA4 central differences | at most 4.0e-7 over the eight pairs; seven of eight series with median order at least 1.98 |
+| HA5 | the same bits |
+| HA7 | 4.9e-12 to 3.1e-9 |
+| HA8 planted faults | 1.3 without the history; 0.30 with the tangent instead of its transpose |
+| HA9 GTN by differences | 6.5e-9 |
+| HA10 | 1.1e-5 at a tolerance of 1e-3, 1.2e-10 at 1e-9 |
+
+**Cost** (one thread; Chaboche beam, 12 steps, a tenth of the points flowing): the reverse pass takes 0.54 to 0.70 of the forward run for one response and 0.71 to 0.97 for four.
+
+| Mesh | Unknowns | Forward | Reverse, 1 response | Reverse, 4 responses |
+|---|---|---|---|---|
+| H8 16 × 8 × 8 | 4 131 | 4.15 s | 2.91 s | 4.02 s |
+| H8 24 × 12 × 12 | 12 675 | 16.62 s | 11.39 s | 15.51 s |
+| T10 | 4 131 | 2.83 s | 1.52 s | 2.00 s |
+
+**Memory** (64 steps, 3 456 points): all states 48.0 MB; every 8th state 6.6 MB plus 5.2 MB for the stretch in work. The time does not change measurably (8.7, 8.0 and 7.5 s for every 1, 8 and 64 steps; the
+scatter of the machine is larger than the difference). That is why no revolve schedule is used.
+
+**What this does not show:** nothing was compared with an adjoint of another program. The three reference codes belong to this library, though they share neither the law derivative nor the assembly (HA1) with the new
+one. No design was made here.

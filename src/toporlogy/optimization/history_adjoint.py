@@ -198,8 +198,9 @@ class SolvedHistory:
         """Values (m,) of the responses and their derivatives, in one reverse pass."""
         p, N, m = self.problem, len(self.path), len(responses)
         views = [HistoryView(self) for _ in responses]
-        values = [r(v) for r, v in zip(responses, views, strict=True)]
-        seeds = [_Seeds(v, val, self) for v, val in zip(views, values, strict=True)]
+        with torch.enable_grad():                                       # inside a torch function gradients are off
+            values = [r(v) for r, v in zip(responses, views, strict=True)]
+            seeds = [_Seeds(v, val, self) for v, val in zip(views, values, strict=True)]
         ones = np.ones((p.ne, p.nq))
         zb = [np.zeros((p.ne * p.nq, self.vector.size)) for _ in range(m)]
         gw = [s.scale for s in seeds]

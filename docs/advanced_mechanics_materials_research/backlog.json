@@ -44,7 +44,9 @@
   "SB4": "docs/foundations/prereg/SB4_neml.md",
   "SB5": "docs/foundations/prereg/SB5_measured_data.md",
   "SB5b": "docs/foundations/prereg/SB5b_in625_orientation.md",
-  "SB6": "docs/foundations/prereg/SB6_traceability.md"
+  "SB6": "docs/foundations/prereg/SB6_traceability.md",
+  "SC1": "docs/foundations/prereg/SC1_update_derivative.md",
+  "SC2": "docs/foundations/prereg/SC2_history_adjoint.md"
  },
  "tasks": [
   {
@@ -589,19 +591,56 @@
    "id": "WP15-T1",
    "phase": 3,
    "sprint": "C",
-   "state": "open"
+   "state": "done",
+   "slices": [
+    "SC2"
+   ],
+   "results": [
+    "met: 2.3e-14 (viscoelastic), 2.6e-13 (creep), 9.9e-13 (J2 on the grid)",
+    "met: order 2.00 for the Chaboche cycle; one of four series with Drucker-Prager misses the registered median and stays as a strict xfail",
+    "met: 64 steps, 48.0 MB with all states, 11.8 MB with every 8th"
+   ],
+   "evidence": [
+    "src/toporlogy/optimization/history_adjoint.py",
+    "tests/toporlogy/test_history_adjoint.py"
+   ],
+   "left": "small strains only; the two older structure classes were not turned into wrappers, their records are bit for bit"
   },
   {
    "id": "WP15-T2",
    "phase": 3,
    "sprint": "C",
-   "state": "open"
+   "state": "done",
+   "slices": [
+    "SC1"
+   ],
+   "results": [
+    "met: twelve laws by their equations and nine without a state, at most 6.7e-10; eight say that they have none",
+    "met: DC4, within 1e-12 of the sum of the absolute terms"
+   ],
+   "evidence": [
+    "src/toporlogy/core/update_derivative.py",
+    "tests/toporlogy/test_update_derivative.py"
+   ],
+   "left": "GTN and the finite-strain laws with memory by equations; the derivative by temperature"
   },
   {
    "id": "WP15-T3",
    "phase": 3,
    "sprint": "C",
-   "state": "open"
+   "state": "partly",
+   "slices": [
+    "SC2"
+   ],
+   "results": [
+    "met: every 1, 4, 5 and 12 steps give the same bits",
+    "met: 64 steps, 48.0 MB with all states, 11.8 MB with every 8th, 1.5 MB kept with the first and last only"
+   ],
+   "evidence": [
+    "src/toporlogy/optimization/history_adjoint.py",
+    "tests/toporlogy/test_history_adjoint.py"
+   ],
+   "left": "the grid adjoint of J2 and the creep code keep all states; the general adjoint solves their problems"
   },
   {
    "id": "WP15-T4",

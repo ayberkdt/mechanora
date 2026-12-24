@@ -1626,6 +1626,16 @@
    "slow": false,
    "reason": "30° ve 60°'de ortalama hata 23,4 MPa; ayar açıları arasına çekilen doğruların hatası 13,9 MPa",
    "resolution": "açık: Hill 1948 bu malzemenin akma gerilmesinin yönle değişimini üç açıdan kurarken ara açıları veremiyor; doku temelli (kristal plastisitesi) ya da ikinci dereceden olmayan bir yasa denenmeli"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_history_adjoint.py::test_ha4_taylor_remainder[Drucker-Prager, not associated, stress at the end]",
+   "kind": "registered criterion measures something else",
+   "model_backend": "optimization.history_adjoint.SolvedHistory, Drucker-Prager, H8 (CPU)",
+   "reason": "en büyük beş adımda ortanca mertebe 1,76 < 1,8. h ≥ 2e-3 için tek bir nokta iki tasarımdan yalnızca birinde akıyor; daha küçük adımlarda serinin ikinci katsayısı üçüncüye göre küçük olduğundan mertebe 1,76 → 1,89 → 1,95 → 1,98 diye 2'ye yaklaşıyor. Merkezi fark 1,3e-8 uyuyor",
+   "risk": "low",
+   "resolution": "kayıtlı ölçüt korunuyor; sonradan eklenen HA4b en küçük adım çiftine bakıyor (2 ± 0,05)",
+   "record": "docs/foundations/prereg/SC2_history_adjoint.md",
+   "slow": false
   }
  ],
  "skips": [

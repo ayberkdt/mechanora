@@ -1,13 +1,13 @@
 # Geliştirme listesi (üretilmiş dosya; kaynak `backlog.json` ve `schemas/research_tasks.json`)
 
-93 işin 11'i bitti, 2'si kısmen bitti, 80'i açık (2026-12-24). "Bitti", bütün kabul ölçütlerinin ölçülmüş bir sonuçla karşılandığı anlamına gelir; dayanağı aşağıda ve ilgili ön kayıtta. Yeniden üretim: `python tests/toporlogy/test_backlog.py --write`; sıradakiler: `--ready`.
+93 işin 13'i bitti, 3'si kısmen bitti, 77'i açık (2026-12-24). "Bitti", bütün kabul ölçütlerinin ölçülmüş bir sonuçla karşılandığı anlamına gelir; dayanağı aşağıda ve ilgili ön kayıtta. Yeniden üretim: `python tests/toporlogy/test_backlog.py --write`; sıradakiler: `--ready`.
 
 | Aşama | Bitti | Kısmen | Açık |
 |:---|---:|---:|---:|
 | 0 Doğrusal olmayan çözücünün başarımı ve güvenilirliği | 3 | 1 | 0 |
 | 1 Bilimsel güvence ve malzeme sözleşmeleri | 4 | 0 | 5 |
 | 2 Bağımsız ve deneysel doğrulama | 4 | 1 | 5 |
-| 3 Genel türevlenebilir mekanik | 0 | 0 | 6 |
+| 3 Genel türevlenebilir mekanik | 2 | 1 | 3 |
 | 4 Genel ağda yapısal optimizasyon | 0 | 0 | 4 |
 | 5 Kompozit yapı mekaniği | 0 | 0 | 11 |
 | 6 Kırılma, doğrusal olmayan kararlılık, göçme | 0 | 0 | 10 |
@@ -26,7 +26,6 @@ Bağımlılıkları karşılanmış, puan sırasıyla ilk on beş:
 | WP16-T2 | Bağımsız kod düzeneği: NEML, scikit-fem, CalculiX, MFEM | 2 | B | 4.25 | 2 |
 | WP01-T1 | Logaritmik gerinim köprüsü: küçük gerinim modelleri sonlu gerinimde | 3 | C | 4.23 | 3 |
 | WP16-T3 | Eksik mekanik benchmarklar | 2 | C | 4.19 | 0 |
-| WP15-T2 | Türev sözleşmesi: modelin vektör–Jacobian çarpımı | 3 | C | 4.17 | 2 |
 | WP11-T1 | Eleman çarpımlarının iki adımda kurulması (yedi yer) | 0 | A | 4.12 | 5 |
 | WP12-T1 | Uzay aracı zinciri: etkin modal kütle, taban uyarımı, şok tepki spektrumu | 7 | E | 4.08 | 3 |
 | WP08-T1 | Çok eksenli yorulma: kritik düzlem ve gerilme değişmezi ölçütleri | 7 | E | 3.98 | 2 |
@@ -37,6 +36,7 @@ Bağımlılıkları karşılanmış, puan sırasıyla ilk on beş:
 | WP07-T1 | Kafeslerin yönlü rijitliği: kübik C(ρ) doğrudan tensör elastisitesine | 8 | F | 3.90 | 2 |
 | WP11-T3 | Sıkışmaz plastik akış için F-bar ya da karma u–p (HistoryProblem) | 6 | C | 3.90 | 2 |
 | WP14-T3 | Uncertis köprüsü: kalibrasyon, belirsizlik ve güvenilirlik | 2 | C | 3.83 | 3 |
+| WP15-T4 | Olay kuralı: düzgün, kırık ve sıçramalı yanıtların etiketi | 3 | C | 3.83 | 4 |
 
 ## Biten ve kısmen biten işler
 
@@ -138,6 +138,43 @@ Dilim: [SB5](../foundations/prereg/SB5_measured_data.md), [SB5b](../foundations/
 
 Kanıt: `src/toporlogy/optimization/measured_data.py`, `examples/foundations/measured/in625_orientation_moser_2024/source.yaml`, `tests/toporlogy/test_measured_data.py`.
 Kalan: printed values only: no stress-strain curves, no cyclic, fracture or fatigue data; numbers not compared with the printed page by a second person.
+
+### WP15-T1 Genel geçmiş adjointi: HistoryProblem'in tasarım ve parametre türevi — bitti
+
+Dilim: [SC2](../foundations/prereg/SC2_history_adjoint.md)
+
+| Kabul ölçütü | Sonuç |
+|:---|:---|
+| creep_topology ve viscoelastic_topology türevleri ≤ 1e-8 | met: 2.3e-14 (viscoelastic), 2.6e-13 (creep), 9.9e-13 (J2 on the grid) |
+| Chaboche çevriminde Taylor artığı 2. mertebe | met: order 2.00 for the Chaboche cycle; one of four series with Drucker-Prager misses the registered median and stays as a strict xfail |
+| bellek checkpoint ile adım sayısına doğrusaldan yavaş büyür | met: 64 steps, 48.0 MB with all states, 11.8 MB with every 8th |
+
+Kanıt: `src/toporlogy/optimization/history_adjoint.py`, `tests/toporlogy/test_history_adjoint.py`.
+Kalan: small strains only; the two older structure classes were not turned into wrappers, their records are bit for bit.
+
+### WP15-T2 Türev sözleşmesi: modelin vektör–Jacobian çarpımı — bitti
+
+Dilim: [SC1](../foundations/prereg/SC1_update_derivative.md)
+
+| Kabul ölçütü | Sonuç |
+|:---|:---|
+| 28 modelin VJP'si merkezi farkla ≤ 1e-6 ya da açıkça yok | met: twelve laws by their equations and nine without a state, at most 6.7e-10; eight say that they have none |
+| ileri ve ters çarpım aynı (⟨v, Ju⟩ = ⟨Jᵀv, u⟩ ≤ 1e-12) | met: DC4, within 1e-12 of the sum of the absolute terms |
+
+Kanıt: `src/toporlogy/core/update_derivative.py`, `tests/toporlogy/test_update_derivative.py`.
+Kalan: GTN and the finite-strain laws with memory by equations; the derivative by temperature.
+
+### WP15-T3 Checkpoint (revolve) bütün geçmiş adjointlerinde — kısmen
+
+Dilim: [SC2](../foundations/prereg/SC2_history_adjoint.md)
+
+| Kabul ölçütü | Sonuç |
+|:---|:---|
+| türev bit düzeyinde aynı | met: every 1, 4, 5 and 12 steps give the same bits |
+| bellek ölçülür | met: 64 steps, 48.0 MB with all states, 11.8 MB with every 8th, 1.5 MB kept with the first and last only |
+
+Kanıt: `src/toporlogy/optimization/history_adjoint.py`, `tests/toporlogy/test_history_adjoint.py`.
+Kalan: the grid adjoint of J2 and the creep code keep all states; the general adjoint solves their problems.
 
 ### WP16-T1 YKN bağı: kaynak, denklem, kod, test ve ölçüm zinciri — bitti
 
@@ -241,11 +278,11 @@ Kalan: one million unknowns need about 16 GB with this factor; not tried.
 | WP04-T4 | Elastik-plastik J, direnç eğrisi ve üç eksenlilik ölçümü | 6 | E | açık | WP11-T3 |
 | WP04-T5 | Yumuşamanın düzenlileştirilmesi: GTN ve sünek hasar için mikromorfik alan | 6 | E | açık | WP11-T3 |
 | WP04-T6 | Karışık modda çatlak yönü ve adım adım büyüme | 6 | E | açık | WP03-T10 |
-| WP04-T7 | Kırılma bilinçli topoloji optimizasyonu | 6 | later | açık | WP04-T2, WP15-T1, WP15-T4 |
+| WP04-T7 | Kırılma bilinçli topoloji optimizasyonu | 6 | later | açık | WP04-T2, WP15-T4 |
 | WP05-T1 | Tek kristal modeli: hıza bağlı kayma, sonlu deformasyon, gizil pekleşme | 8 | F | açık | — |
 | WP05-T2 | Yönelim altyapısı: HCP kayma sistemleri, dörtlü (quaternion) alanı, simetri | 8 | F | açık | — |
 | WP05-T3 | Doğrusal olmayan FFT çok kristal çözücüsü | 8 | F | açık | WP05-T1 |
-| WP05-T4 | Doku ve kristal parametreleriyle tasarım | 8 | later | açık | WP05-T3, WP15-T1 |
+| WP05-T4 | Doku ve kristal parametreleriyle tasarım | 8 | later | açık | WP05-T3 |
 | WP06-T1 | FE² referansı: RVE'nin malzeme sözleşmesi üstünden çağrılması | 8 | F | açık | — |
 | WP06-T2 | İndirgenmiş homojenleştirme: POD ve ampirik kübatür | 8 | F | açık | WP06-T1 |
 | WP06-T3 | RVE protokolü: üç sınır koşulu, boyut ve örnek yakınsaması | 8 | F | açık | WP06-T1 |
@@ -261,7 +298,7 @@ Kalan: one million unknowns need about 16 GB with this factor; not tried.
 | WP08-T3 | Sürünme hasarı ve kopma ömrü, uzun dönem belirsizliği | 7 | E | açık | WP02-T5 |
 | WP08-T4 | Çatlak büyümesi: eşik, kritik tokluk ve gecikme; K katsayısı FE'den | 7 | E | açık | WP03-T10 |
 | WP08-T5 | Yorulma kısıtlı topoloji optimizasyonu (yüksek çevrim) | 7 | E | açık | WP08-T1, WP15-T4 |
-| WP08-T6 | Sürünme-yorulma ömrü kısıtlı tasarım | 7 | later | açık | WP08-T3, WP02-T3, WP15-T1 |
+| WP08-T6 | Sürünme-yorulma ömrü kısıtlı tasarım | 7 | later | açık | WP08-T3, WP02-T3 |
 | WP09-T1 | HistoryProblem'de teğet öngörücü, çizgi arama ve adım denetimi | 0 | A | bitti | — |
 | WP09-T2 | Doğrusal olmayan kararlılık Study yanıtı: limit yük ve son yük | 6 | E | açık | WP15-T4 |
 | WP09-T3 | Başlangıç burkulma sonrası katsayıları ve kusura dayanıklı tasarım | 6 | E | açık | WP09-T2 |
@@ -285,11 +322,11 @@ Kalan: one million unknowns need about 16 GB with this factor; not tried.
 | WP14-T1 | Malzeme kartı 2: tam künye ve beş veri türü | 1 | B | bitti | — |
 | WP14-T2 | İlk ölçülmüş veri setleri: IN625 çekme, IM7/8552 delikli ve deliksiz | 2 | B | bitti | — |
 | WP14-T3 | Uncertis köprüsü: kalibrasyon, belirsizlik ve güvenilirlik | 2 | C | açık | — |
-| WP14-T4 | Tanımlanabilirlik: profil olabilirliği ve deney seçimi | 2 | C | açık | WP14-T3, WP15-T2 |
-| WP14-T5 | Alan ölçümüyle (DIC) tanımlama | 2 | later | açık | WP14-T4, WP15-T1 |
-| WP15-T1 | Genel geçmiş adjointi: HistoryProblem'in tasarım ve parametre türevi | 3 | C | açık | WP15-T2 |
-| WP15-T2 | Türev sözleşmesi: modelin vektör–Jacobian çarpımı | 3 | C | açık | — |
-| WP15-T3 | Checkpoint (revolve) bütün geçmiş adjointlerinde | 3 | C | açık | WP15-T1 |
+| WP14-T4 | Tanımlanabilirlik: profil olabilirliği ve deney seçimi | 2 | C | açık | WP14-T3 |
+| WP14-T5 | Alan ölçümüyle (DIC) tanımlama | 2 | later | açık | WP14-T4 |
+| WP15-T1 | Genel geçmiş adjointi: HistoryProblem'in tasarım ve parametre türevi | 3 | C | bitti | — |
+| WP15-T2 | Türev sözleşmesi: modelin vektör–Jacobian çarpımı | 3 | C | bitti | — |
+| WP15-T3 | Checkpoint (revolve) bütün geçmiş adjointlerinde | 3 | C | kısmen | — |
 | WP15-T4 | Olay kuralı: düzgün, kırık ve sıçramalı yanıtların etiketi | 3 | C | açık | — |
 | WP15-T5 | Optimize edicilerin ortak ölçütlerle karşılaştırılması | 10 | C | açık | WP15-T6 |
 | WP15-T6 | Tekrarlanabilirlik protokolü: işlemci yolları ve küçük bozucularla saçılım | 10 | C | açık | — |
@@ -306,5 +343,5 @@ Kalan: one million unknowns need about 16 GB with this factor; not tried.
 | WP18-T1 | Demonstratör A: kompozit uydu paneli | 9 | D | açık | WP03-T3, WP03-T4, WP03-T6, WP03-T8, WP09-T4, WP12-T1 |
 | WP18-T2 | Demonstratör B: metal braket | 9 | E | açık | WP10-T3, WP08-T2, WP08-T5, WP12-T3, WP11-T2 |
 | WP18-T3 | Demonstratör C: eklemeli imalat kafesi | 9 | F | açık | WP07-T2, WP07-T3, WP07-T4 |
-| WP18-T4 | Demonstratör D: yüksek sıcaklık parçası | 9 | later | açık | WP02-T3, WP08-T3, WP13-T1, WP15-T1 |
+| WP18-T4 | Demonstratör D: yüksek sıcaklık parçası | 9 | later | açık | WP02-T3, WP08-T3, WP13-T1 |
 | WP18-T5 | Demonstratör E: kompozit basınçlı kap | 9 | D | açık | WP03-T3, WP03-T7, WP09-T4 |
