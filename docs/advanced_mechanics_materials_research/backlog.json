@@ -64,7 +64,8 @@
   "SD6": "docs/foundations/prereg/SD6_laminate_optimization.md",
   "SD7a": "docs/foundations/prereg/SD7a_nonlinear_shell.md",
   "SD7b": "docs/foundations/prereg/SD7b_composite_panel.md",
-  "SD8": "docs/foundations/prereg/SD8_laminate_yaml.md"
+  "SD8": "docs/foundations/prereg/SD8_laminate_yaml.md",
+  "SD9": "docs/foundations/prereg/SD9_base_motion.md"
  },
  "tasks": [
   {
@@ -640,7 +641,21 @@
    "id": "WP12-T1",
    "phase": 7,
    "sprint": "E",
-   "state": "open"
+   "state": "partly",
+   "slices": [
+    "SD9"
+   ],
+   "results": [
+    "missed as written: 0.66 % off, because a consistent mass matrix shares elements between the supports and the free nodes; modes and the part on the supports together give the whole mass within 2e-15 (form written after the first run)",
+    "met: half sine and rectangle at ten durations within 0.081 % of the closed forms, damped oscillators within 2e-15 of the exponential of a matrix",
+    "met: shocks of 11 and 2 ms on the panel with eight modes within 0.02 % of the answer with all modes"
+   ],
+   "evidence": [
+    "src/toporlogy/core/shock.py",
+    "src/toporlogy/fem/base_motion.py",
+    "tests/toporlogy/test_base_motion.py"
+   ],
+   "left": "direct integration in time (WP12-T2), several supports with their own motion, response as a constraint of the optimization"
   },
   {
    "id": "WP12-T2",
@@ -964,7 +979,8 @@
    "sprint": "D",
    "state": "done",
    "slices": [
-    "SD7b"
+    "SD7b",
+    "SD9"
    ],
    "results": [
     "met: every physics of the panel has its own record, SD1 to SD7b, and the panel is checked against a solution with polynomials within 0.8 %",
@@ -976,7 +992,7 @@
     "src/toporlogy/core/sublaminate.py",
     "tests/toporlogy/test_sublaminate.py"
    ],
-   "left": "inserts, random vibration, debonding of the faces, compression around the hole"
+   "left": "inserts, debonding of the faces, compression around the hole, acoustic load"
   },
   {
    "id": "WP18-T2",

@@ -9,7 +9,8 @@ acceleration a::
 
 Here 1 + ω² h_i = (λ_i + 2iζ_i ω_i ω) h_i is the transmissibility of the oscillator i. The brackets do not depend on ω:
 they are one more shape, the *rest*, that follows the base without delay. With it the answer to a slow motion is exact
-for any number of modes. The effective masses Γ_i² of all modes add up to rᵀMr of the free degrees of freedom.
+for any number of modes. The effective masses Γ_i² of all modes add up to (Mr)ᵀ M⁻¹ (Mr) on the free degrees of freedom:
+the whole mass rᵀMr less the part that the supports carry directly, which a finer mesh makes smaller.
 
 The shapes are full vectors, so every linear result R u (a strain, a force in a bolt, a stress at a point) has the
 shapes R·``displacement`` and the same coordinates. Linear behaviour, one direction, all supports move alike.
@@ -30,14 +31,14 @@ __all__ = ["BaseMotion", "base_motion"]
 
 @dataclass(frozen=True)
 class BaseMotion:
-    """``eigenvalue`` λ (k,), damping ratios ``zeta`` (k,), ``effective_mass`` (k,), ``moving_mass`` rᵀMr of the free
-    part, ``displacement`` and ``acceleration`` (n, k + 1): shapes of the k modes and of the rest for a unit base
+    """``eigenvalue`` λ (k,), damping ratios ``zeta`` (k,), ``effective_mass`` (k,), ``total_mass`` rᵀMr,
+    ``displacement`` and ``acceleration`` (n, k + 1): shapes of the k modes and of the rest for a unit base
     acceleration, in the full vector of the degrees of freedom."""
 
     eigenvalue: np.ndarray
     zeta: np.ndarray
     effective_mass: np.ndarray
-    moving_mass: float
+    total_mass: float
     displacement: np.ndarray
     acceleration: np.ndarray
 
@@ -109,16 +110,19 @@ class BaseMotion:
 
 def base_motion(solve: Callable[[np.ndarray], np.ndarray], M: Any, r: np.ndarray, free: np.ndarray, lam: np.ndarray,
                 Phi: np.ndarray, zeta: Any = 0.02) -> BaseMotion:
-    """:class:`BaseMotion` of a structure with the mass matrix ``M`` (free × free, or all × all), the rigid motion ``r``
-    (n,) of the supports, the free degrees of freedom ``free``, eigenvalues ``lam`` (k,) and mass-normalised modes
-    ``Phi`` (free, k); ``solve(b)`` = K⁻¹ b on the free ones; ``zeta``: one damping ratio or one for every mode."""
+    """:class:`BaseMotion` of a structure with the mass matrix ``M`` (all × all, or only free × free: then the supports
+    carry nothing of the elements between them and the free nodes), the rigid motion ``r`` (n,) of the supports, the
+    free degrees of freedom ``free``, eigenvalues ``lam`` (k,) and mass-normalised modes ``Phi`` (free, k);
+    ``solve(b)`` = K⁻¹ b on the free ones; ``zeta``: one damping ratio or one for every mode."""
     r = np.asarray(r, float)
     z = np.broadcast_to(np.asarray(zeta, float), lam.shape).copy()
     if not ((z >= 0.0) & (z < 1.0)).all():
         raise ValueError("damping ratios 0 <= zeta < 1 are required")
     if not (np.asarray(lam) > 0.0).all():
         raise ValueError("a structure that is not held has no motion relative to its supports")
-    Mr = np.asarray(M @ r)[free] if M.shape[0] == r.size else np.asarray(M @ r[free])
+    whole = M.shape[0] == r.size
+    Mr = np.asarray(M @ r)[free] if whole else np.asarray(M @ r[free])
+    total = float(r @ (M @ r)) if whole else float(r[free] @ Mr)
     gam = Phi.T @ Mr
     us = np.asarray(solve(Mr)).reshape(-1)
     n, k = r.size, lam.size
@@ -127,4 +131,4 @@ def base_motion(solve: Callable[[np.ndarray], np.ndarray], M: Any, r: np.ndarray
     acc[free] = np.column_stack([Phi * gam, r[free] - Phi @ gam])
     held = np.setdiff1d(np.arange(n), free)
     acc[held, -1] = r[held]
-    return BaseMotion(np.asarray(lam, float), z, gam ** 2, float(r[free] @ Mr), disp, acc)
+    return BaseMotion(np.asarray(lam, float), z, gam ** 2, total, disp, acc)

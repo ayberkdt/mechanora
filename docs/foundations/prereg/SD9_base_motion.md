@@ -31,3 +31,22 @@ One look at the panel: 7.2 g rms at the box, 21.7 g for three times this value, 
 | BM7 | panel: two shocks, history with eight modes against all modes; the three rules | 2 %; bound holds | pulse of 2 ms reaches 700 Hz |
 | BM8 | refusals | — | — |
 | BM9 | step 7 of the panel | capacity over requirement ≥ 1 | the design has to hold |
+
+## Result (2026-12-24)
+
+First run: 34 passed, 1 failed (BM4); logs `docs/olcumler/sd9_ilk_kosu.txt`, `sd9_son_kosu.txt` (the runs include `test_vibration.py`, whose strict xfail is older).
+
+| ID | Measured | |
+|---|---|---|
+| BM1 | half sine 0.0004 % during, 0.081 % after the pulse, rectangle 0.049 %; against the exponential of a matrix 2.0e-15; control 4.9 % off | passed |
+| BM2 | slow −0.009 and −0.059 %, stiff 0.016 %; mirrored history equal | passed |
+| BM3 | transmissibility 5e-15, random 2.8e-7, history the same bits | passed |
+| BM4 | effective masses 0.66 % **above** the mass rᵀMr of the free nodes; slow motion 2.8e-10 | **missed as registered**, see below |
+| BM5 | up to 1.6 f₁ 0.35 % at most, above 4.1 %; without the rest 22 % (displacement) and 137 % (acceleration) at a node near a corner | passed |
+| BM6 | box 7.2227 g rms against 7.2459 g with all modes (−0.32 %), displacement −1e-6; Miles 6.30 g (the box is 14.6 % above it) | passed |
+| BM7 | 11 ms: +0.001 %, 2 ms: −0.017 % against all modes; sum of magnitudes 1.14 and 1.31, root of squares 1.04 and 0.92, NRL 1.10 and 1.17 times the peak | passed |
+| BM9 | 21.7 g in place of 20 g: capacity over requirement 1.40 instead of 1.44 on the coarse mesh, delamination under three plies decides | passed |
+
+**BM4, a criterion that was wrong.** "The effective masses add up to the total mass" (WP12-T1, and my registered form with rᵀMr of the free nodes) does not hold for a consistent mass matrix: the free nodes and the supports share elements. What the modes of a held structure add up to is (Mr)ᵀM⁻¹(Mr) on the free degrees of freedom. The check now adds the part that the supports carry directly, from the static condensation of the mass matrix (0.93 % of the whole mass on this mesh), and finds the whole mass to 2.0e-15. This form was written **after** the first run. The number that users see, `total_mass`, was the mass of the free nodes and is now the whole mass; for the grid code, which passes only the free part, nothing changes.
+
+**What follows for users:** the rule of the standards, "enough modes for 90 % of the mass", counts against the whole mass. The root of the squares lies 8 % below the true peak for the short shock: it is an estimate and not a bound. Miles' equation is 13 % low here: in the first shape the box moves 1.121 times as much as a single mass would, and the shape at 406 Hz adds 1.6 g to the 6.9 g of the first one.

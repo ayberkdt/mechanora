@@ -71,4 +71,4 @@ def random_response(model: Modal, E_active: np.ndarray, rho_active: np.ndarray, 
     hot = int(pool[np.argmax(vm[pool])])
     comp = s[hot] @ m.coordinates(f)[0]
     G = np.real(np.einsum("af,ab,bf->f", comp.conj(), von_mises_form(len(comp)), comp)) * (psd(f) * gravity ** 2)
-    return RandomResponse(m.frequency, m.effective_mass / m.moving_mass, a, vm, hot, f, np.maximum(G, 0.0))
+    return RandomResponse(m.frequency, m.effective_mass / m.total_mass, a, vm, hot, f, np.maximum(G, 0.0))

@@ -99,7 +99,7 @@ def test_bm3_one_oscillator() -> None:
     rel, abso = oscillator_history(x, 1e-3, f0, 0.5 / z)
     e3 = max(float(np.abs(b.history(x, 1e-3, [0])[0] - abso).max()), float(np.abs(b.history(x, 1e-3, [0], "displacement")[0] - rel).max()))
     u, a = b.shock(x, 1e-3, "abs")
-    print("BM3", e1, e2, e3, "masses", b.effective_mass, b.moving_mass)
+    print("BM3", e1, e2, e3, "masses", b.effective_mass, b.total_mass)
     assert e1 <= 1e-12 and abs(e2) <= 1e-3 and e3 <= 1e-12 and b.effective_mass[0] == pytest.approx(m, rel=1e-13)
     assert a[0] == pytest.approx(shock_spectrum(x, 1e-3, [f0], 0.5 / z)[0], rel=1e-9)
     assert u[0] == pytest.approx(largest_displacement(x, 1e-3, [f0], 0.5 / z)[0], rel=1e-9)
@@ -128,10 +128,15 @@ def full_model(zeta: float) -> BaseMotion:
 
 
 def test_bm4_masses_and_slow_motion() -> None:
-    """Effective masses of all modes against rᵀMr; a slow base is followed exactly with one mode and the rest."""
+    """Effective masses of all modes and the part of the supports against the whole mass; a slow base is followed exactly
+    with one mode and the rest."""
     every, (sh, C, I, K, M, _) = full_model(0.05), panel()
-    total = float(np.abs(every.effective_mass.sum() / every.moving_mass - 1))
     r, dev = np.tile(np.r_[UP, 0, 0, 0], sh.mesh.nn), []
+    free, fix = sh.free, np.setdiff1d(np.arange(sh.ndof), sh.free)
+    link = M[np.ix_(free, fix)] @ r[fix]                                    # condensation of the free nodes on the supports
+    direct = r[fix] @ M[np.ix_(fix, fix)] @ r[fix] - link @ np.linalg.lstsq(M[np.ix_(free, free)], link, rcond=1e-13)[0]
+    whole = float(r @ M @ r)
+    total = float(abs((every.effective_mass.sum() + direct) / whole - 1))
     static = np.zeros(sh.ndof)
     static[sh.free] = -np.linalg.solve(K, (M @ r)[sh.free])
     for k in (1, 6):
@@ -139,8 +144,10 @@ def test_bm4_masses_and_slow_motion() -> None:
         qu, qa = b.coordinates(1e-3)
         dev += [float(np.abs((b.displacement @ qu)[:, 0].real - static).max() / np.abs(static).max()),
                 float(np.abs(np.abs(b.acceleration @ qa)[:, 0] - np.abs(r)).max())]
-    print("BM4 sum of the effective masses", total, "slow motion", dev, "first share", every.effective_mass[0] / every.moving_mass)
-    assert total <= 1e-10 and max(dev) <= 1e-8
+    print("BM4 sum of the effective masses", total, "on the supports", direct / whole, "slow motion", dev, "first share",
+          every.effective_mass[0] / every.total_mass)
+    assert total <= 1e-10 and max(dev) <= 1e-8 and 0.0 < direct / whole < 0.02
+    assert every.total_mass == pytest.approx(cp.BOX_MASS + cp.A * cp.B * (8 * cp.PLY_T * 1.57e-9 + 19 * 5e-11), rel=1e-9)
 
 
 def test_bm5_frequency_response_with_few_modes() -> None:

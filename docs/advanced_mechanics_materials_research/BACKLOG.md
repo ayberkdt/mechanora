@@ -1,6 +1,6 @@
 # Geliştirme listesi (üretilmiş dosya; kaynak `backlog.json` ve `schemas/research_tasks.json`)
 
-93 işin 22'i bitti, 6'si kısmen bitti, 65'i açık (2026-12-24). "Bitti", bütün kabul ölçütlerinin ölçülmüş bir sonuçla karşılandığı anlamına gelir; dayanağı aşağıda ve ilgili ön kayıtta. Yeniden üretim: `python tests/toporlogy/test_backlog.py --write`; sıradakiler: `--ready`.
+93 işin 22'i bitti, 7'si kısmen bitti, 64'i açık (2026-12-24). "Bitti", bütün kabul ölçütlerinin ölçülmüş bir sonuçla karşılandığı anlamına gelir; dayanağı aşağıda ve ilgili ön kayıtta. Yeniden üretim: `python tests/toporlogy/test_backlog.py --write`; sıradakiler: `--ready`.
 
 | Aşama | Bitti | Kısmen | Açık |
 |:---|---:|---:|---:|
@@ -11,7 +11,7 @@
 | 4 Genel ağda yapısal optimizasyon | 0 | 1 | 3 |
 | 5 Kompozit yapı mekaniği | 7 | 2 | 2 |
 | 6 Kırılma, doğrusal olmayan kararlılık, göçme | 0 | 0 | 10 |
-| 7 Yorulma, yapı dinamiği, temas | 0 | 0 | 16 |
+| 7 Yorulma, yapı dinamiği, temas | 0 | 1 | 15 |
 | 8 Kafesler ve çok ölçekli malzemeler | 0 | 0 | 16 |
 | 9 Uçtan uca demonstratörler | 1 | 0 | 4 |
 | 10 Optimize edicilerin güvenilirliği | 0 | 0 | 2 |
@@ -36,7 +36,7 @@ Bağımlılıkları karşılanmış, puan sırasıyla ilk on beş:
 | WP11-T3 | Sıkışmaz plastik akış için F-bar ya da karma u–p (HistoryProblem) | 6 | C | 3.90 | 2 |
 | WP17-T2 | Genel ağda çok ızgara önkoşulu ve matrissiz çarpım | 4 | C | 3.88 | 1 |
 | WP14-T3 | Uncertis köprüsü: kalibrasyon, belirsizlik ve güvenilirlik | 2 | C | 3.83 | 3 |
-| WP03-T3 | İlerlemeli katman hasarı: başlangıç, enerji ile evrim, çatlak bandı | 5 | D | 3.79 | 2 |
+| WP12-T3 | Çok eksenli rastgele titreşim: çapraz tayf matrisi | 7 | E | 3.81 | 2 |
 
 ## Biten ve kısmen biten işler
 
@@ -239,6 +239,19 @@ Dilim: [SC3](../foundations/prereg/SC3_mesh_responses.md)
 Kanıt: `src/toporlogy/optimization/mesh_responses.py`, `tests/toporlogy/test_mesh_responses.py`.
 Kalan: thermoelastic loads, shells, YAML keys; the time to be measured on a quiet machine.
 
+### WP12-T1 Uzay aracı zinciri: etkin modal kütle, taban uyarımı, şok tepki spektrumu — kısmen
+
+Dilim: [SD9](../foundations/prereg/SD9_base_motion.md)
+
+| Kabul ölçütü | Sonuç |
+|:---|:---|
+| etkin kütle toplamı = toplam kütle (≤ 1e-10) | missed as written: 0.66 % off, because a consistent mass matrix shares elements between the supports and the free nodes; modes and the part on the supports together give the whole mass within 2e-15 (form written after the first run) |
+| tek serbestlikte SRS kapalı biçim ≤ %0,1 | met: half sine and rectangle at ten durations within 0.081 % of the closed forms, damped oscillators within 2e-15 of the exponential of a matrix |
+| yarım sinüs darbesi | met: shocks of 11 and 2 ms on the panel with eight modes within 0.02 % of the answer with all modes |
+
+Kanıt: `src/toporlogy/core/shock.py`, `src/toporlogy/fem/base_motion.py`, `tests/toporlogy/test_base_motion.py`.
+Kalan: direct integration in time (WP12-T2), several supports with their own motion, response as a constraint of the optimization.
+
 ### WP14-T1 Malzeme kartı 2: tam künye ve beş veri türü — bitti
 
 Dilim: [SB3](../foundations/prereg/SB3_material_card_2.md)
@@ -377,7 +390,7 @@ Kalan: one million unknowns need about 16 GB with this factor; not tried.
 
 ### WP18-T1 Demonstratör A: kompozit uydu paneli — bitti
 
-Dilim: [SD7b](../foundations/prereg/SD7b_composite_panel.md)
+Dilim: [SD7b](../foundations/prereg/SD7b_composite_panel.md), [SD9](../foundations/prereg/SD9_base_motion.md)
 
 | Kabul ölçütü | Sonuç |
 |:---|:---|
@@ -385,7 +398,7 @@ Dilim: [SD7b](../foundations/prereg/SD7b_composite_panel.md)
 | uçuş uygunluğu iddiası yok | met: the example, its record and the README say what is assumed and that it is no design for use |
 
 Kanıt: `examples/foundations/composite_panel.py`, `tests/toporlogy/test_composite_panel.py`, `src/toporlogy/core/sublaminate.py`, `tests/toporlogy/test_sublaminate.py`.
-Kalan: inserts, random vibration, debonding of the faces, compression around the hole.
+Kalan: inserts, debonding of the faces, compression around the hole, acoustic load.
 
 ## Uygulama sırasında çıkan yeni işler
 
@@ -468,9 +481,9 @@ Kalan: inserts, random vibration, debonding of the faces, compression around the
 | WP11-T2 | Genel ağda fizik operatörü: gerilme, burkulma, modal ve yük durumu desteği | 4 | C | kısmen | — |
 | WP11-T3 | Sıkışmaz plastik akış için F-bar ya da karma u–p (HistoryProblem) | 6 | C | açık | — |
 | WP11-T4 | Hedef odaklı hata kestirimi: yanıtın ve tasarım türevinin hatası | 4 | C | açık | — |
-| WP12-T1 | Uzay aracı zinciri: etkin modal kütle, taban uyarımı, şok tepki spektrumu | 7 | E | açık | — |
-| WP12-T2 | Craig–Bampton indirgemesi ve kesme hatası | 7 | E | açık | WP12-T1 |
-| WP12-T3 | Çok eksenli rastgele titreşim: çapraz tayf matrisi | 7 | E | açık | WP12-T1 |
+| WP12-T1 | Uzay aracı zinciri: etkin modal kütle, taban uyarımı, şok tepki spektrumu | 7 | E | kısmen | — |
+| WP12-T2 | Craig–Bampton indirgemesi ve kesme hatası | 7 | E | açık | — |
+| WP12-T3 | Çok eksenli rastgele titreşim: çapraz tayf matrisi | 7 | E | açık | — |
 | WP12-T4 | Genelleştirilmiş-α ile doğrusal olmayan zaman çözümü | 7 | E | açık | — |
 | WP12-T5 | Açık zaman adımlı çözücü | 7 | later | açık | WP12-T4 |
 | WP13-T1 | Eklemeli imalat artık gerilmesi: doğal gerinim yöntemi | 7 | F | açık | — |
