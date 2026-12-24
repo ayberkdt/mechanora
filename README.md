@@ -745,6 +745,9 @@ Three categories are kept apart, as in 08 of the research plan:
 | Frame invariance and objectivity | 90° rotation and mirror with orientation fields; rigid rotation of large deformations | ≤ 7e-15 | `test_frame_invariance.py` |
 | T10 mesh convergence | three-grid order, Richardson value, GCI | box cantilever: CONVERGED (order 1.47, GCI 0.07 %) on the fine sequence | `test_t10_convergence.py` |
 | Material point and path-dependent laws | J2 plasticity closed forms (uniaxial, cyclic, shear), consistent tangent by central differences, AD oracle of the hyperelastic laws | ≤ 1e-14 σ_y; tangent 1.4e-10; oracle ≤ 1.3e-14 | `test_constitutive.py`, `test_nonlinear_solvers.py` |
+| Another team's constitutive code | NEML 1.5.4 (Argonne): J2, Voce, Chaboche, Perzyna, creep; 47 histories with load reversals and holds | stress ≤ 4.3e-13, tangent ≤ 1.1e-12, plastic strain ≤ 1.7e-13; one history at a kink of the tangent is a strict xfail | `test_neml_crosscheck.py` (Python 3.11) |
+| Published tests: open holes | IM7/8552 with holes of 3.2 to 25.4 mm (Wisnom et al. 2010, one lay-up); no fitted number | −1.2 to +0.6 % for three holes, +9.5 % for the smallest (strict xfail) | `test_open_hole.py` |
+| Published tests: printed IN625 | yield stress at 30° and 60° from 0°, 45°, 90° with Hill 1948, blind (Moser et al. 2024) | failed: mean error 23.4 MPa, the isotropic criterion has 10.2 MPa | `test_in625_orientation.py` |
 | Laminates, sampling, reduced models | single ply and symmetric / balanced laminates in closed form; ABD by a second integration path; seeded MC / LHS / Sobol convergence; POD with an error bound | see the record (four pre-registered checks failed and are strict xfail) | `test_laminate.py`, `test_uq.py`, `test_rom.py`, [`laminat_uq.md`](docs/olcumler/laminat_uq.md) |
 | Surrogates and exploration | Branin, Borehole (8-D) and Forrester test functions; closed-form leave-one-out against n refits; log-EI against its asymptotic series; hypervolume against grid counting; run cache and the `explore` command on `mbb2d.yaml` | held-out Q² 0.9997 / 0.9992; co-Kriging RMSE 26× below the expensive-only GP; EGO median gap 0.0048 against 1.017 for LHS; five pre-registered checks failed and are strict xfail. Robustness: 100 % branch coverage of the six modules, 24/24 hand-made mutants killed (also with the strict xfails deselected), log-EI and the misclassification tail against mpmath at 50 digits, property tests, fault injection; five more pre-registered checks failed on floating-point rounding or a flat REML optimum and are strict xfail. Every cited source checked against its Crossref or arXiv record | `test_surrogate.py`, `test_acquisition.py`, `test_exploration.py`, `test_exploration_runs.py`, `test_design_space.py`, `test_history_matching.py`, `test_kesif_kaynakca.py`, [`kesif.md`](docs/olcumler/kesif.md), [`kesif_saglamlik.md`](docs/olcumler/kesif_saglamlik.md) |
 | Reproducibility | stored baseline of the seven examples | bitwise in the reference environment; elsewhere scalars to 1e-6 | `test_baseline.py` |
@@ -755,10 +758,11 @@ Three categories are kept apart, as in 08 of the research plan:
   On a general mesh or a flat-facet shell the YAML path (`domain.type: mesh` / `shell`) offers only compliance with a
   volume constraint, MMA and a density filter; robust, connectivity, schedule, other responses and other post steps are
   refused, and the shell filter measures a straight 3-D distance, not a distance on the surface. In Python a mesh (not a
-  shell) also has stress, buckling, frequency and load-history responses. There is no NAFEMS benchmark. Incompatible modes do not remove volumetric locking in 3-D
-  on the tested mesh (H8IM error 0.72 at ν = 0.4999); use the Taylor–Hood elements there.
+  shell) also has stress, buckling, frequency and load-history responses. There is no NAFEMS benchmark. Incompatible
+  modes do not remove volumetric locking in 3-D on the tested mesh (H8IM error 0.72 at ν = 0.4999); use the
+  Taylor–Hood elements there.
 - **Independent references.** The second implementation in the tests has the same author, so it is not another
-  team's code; scikit-fem is. The Timoshenko–Goodier three-grid rate check failed (1.34–1.82) because the largest
+  team's code; scikit-fem (elements) and NEML (nine inelastic laws) are. The Timoshenko–Goodier three-grid rate check failed (1.34–1.82) because the largest
   error sits at a loaded corner; that is a strict xfail.
 - **T10 convergence of finished parts.** The finest mesh of a converging sequence on `cantilever3d` (about 750 000
   T10 elements) does not fit in 16 GB. The R-01 experiment that needs it is pre-registered but not run

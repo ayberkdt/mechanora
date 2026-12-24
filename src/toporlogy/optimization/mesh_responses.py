@@ -46,6 +46,11 @@ from toporlogy.optimization.stress import RelaxedIndex
 __all__ = ["HistoryResponse", "MeshBuckling", "MeshFailureIndex", "MeshHistory", "MeshModal", "stress_stiffness_degree"]
 
 
+def _needs_mesh_elasticity(who: str, physics: Any) -> None:
+    if not isinstance(physics, MeshElasticity):
+        raise TypeError(f"{who} needs a MeshElasticity (solid or plane cells), got {type(physics).__name__}")
+
+
 # ---------------------------------------------------------------------------------------------- stress
 class MeshFailureIndex(RelaxedIndex):
     """Failure index of the solid material at the points of a rule of ``degree`` in every cell, relaxed with the density
@@ -61,6 +66,9 @@ class MeshFailureIndex(RelaxedIndex):
     def __init__(self, domain: MeshDomain, criterion: Criterion, D: Any, szz_row: Any = None, degree: int = 1,
                  E0: float | None = None, form: str = "ratio", q: float = 0.5, penal: float = 3.0, exclude: Any = None,
                  cases: Any = None) -> None:
+        if not isinstance(domain, MeshDomain):
+            raise TypeError(f"MeshFailureIndex needs a MeshDomain, got {type(domain).__name__}; a grid Domain has "
+                            "toporlogy.optimization.stress.FailureIndex, a shell has no stress response")
         super().__init__(form, q, penal, E0, cases)
         mesh, k = domain.mesh, 3 if domain.dim == 2 else 6
         self.domain, self.criterion = domain, criterion
@@ -126,6 +134,7 @@ class MeshBuckling(LinearBuckling):
     :class:`~toporlogy.fem.buckling.LinearBuckling`. ``degree``: quadrature (default exact on straight cells)."""
 
     def __init__(self, physics: MeshElasticity, degree: int | None = None) -> None:
+        _needs_mesh_elasticity("MeshBuckling", physics)
         p = physics.problem
         self.model: Any = physics                                                              # not a grid model
         self.dim = p.mesh.dim
@@ -211,6 +220,7 @@ class MeshModal(Modal):
 
     def __init__(self, elastic: MeshElasticity, mass: Any = None, n_modes: int = 6, sigma: float = 0.0,
                  tol: float = 0.0, cluster_tol: float = 1e-3, repeated: str = "warn") -> None:
+        _needs_mesh_elasticity("MeshModal", elastic)
         if repeated not in ("warn", "raise", "ignore"):
             raise ValueError("repeated: warn | raise | ignore")
         if n_modes < 1:

@@ -72,3 +72,6 @@ No limit was changed.
 
 **What this does not show:** the load factors and frequencies were compared with beam theory and with the grid code of this library, not with another program. A design that meets a linear buckling
 limit can collapse below it, because the analysis knows neither imperfections nor yielding. The three designs show that the pieces work together; nothing says that they are the best ones.
+
+**Added after the complete suite (24 December 2026):** the compatibility matrix names these combinations: six rules for what works, seven for what is refused, and each refusal at build time has a probe in `test_compatibility.py`. Writing the probes
+showed that `MeshFailureIndex`, `MeshBuckling` and `MeshModal` failed on a shell with an `AttributeError`; they now refuse it by name. No number changed.
