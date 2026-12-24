@@ -26,7 +26,8 @@ K, G, SY = 160e9, 80e9, 400e6                               # synthetic metal [P
 
 def _system(element: str = "H8") -> tuple[sp.csr_matrix, Any]:
     """Elastic stiffness of a clamped bar on its free DOFs and its order."""
-    m = box(8, 3, 3, 4.0, 1.0, 1.0) if element == "H8" else box(4, 2, 2, 4.0, 1.0, 1.0, element=element)
+    # 12 x 5 x 5 since run 4: the first bar, 8 x 3 x 3, had three blocks and only two update matrices
+    m = box(12, 5, 5, 4.0, 1.0, 1.0) if element == "H8" else box(4, 2, 2, 4.0, 1.0, 1.0, element=element)
     p = ElasticProblem(m, isotropic_stiffness(1.0, 0.3))
     free = np.setdiff1d(np.arange(p.ndof), m.dofs(m.nodes_where(lambda X: X[:, 0] < 1e-9)))
     A = p.K[free][:, free].tocsr()

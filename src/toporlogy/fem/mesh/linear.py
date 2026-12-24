@@ -112,8 +112,10 @@ class Factorization:
         if self.structure != "general" and not symmetric:
             raise ValueError(f"the matrix is declared {self.structure!r} but the largest |A - A^T| is "
                              f"{rep.asymmetry:.1e} of the largest entry")
-        size = abs(A)
-        self._norms = tuple(float(size.sum(axis=a).max()) if A.nnz else 0.0 for a in (1, 0))   # of A and of Aᵀ
+        size = np.abs(A.data)
+        rows = np.add.reduceat(size, A.indptr[:-1][np.diff(A.indptr) > 0]) if A.nnz else np.zeros(1)
+        self._norms = (float(rows.max()), float(np.bincount(A.indices, weights=size).max(initial=0.0)))   # A and Aᵀ
+        del size
         if not p.symmetric:
             self._to_superlu("the pattern of the matrix is not symmetric", t0)
             return
