@@ -50,8 +50,11 @@ Also here: consistent mass with the rotary inertia of the section and natural fr
 membrane resultants and linear buckling, whose factor is that of the perfect elastic shell and not a collapse load;
 loads from pressure, edges, acceleration and temperature; strains, resultants and ply stresses. The transverse shear
 stress between the plies comes from the gradients of the strains (:mod:`~toporlogy.core.laminate_section`). The gradient
-of an element is the plane fitted to the strains at the centres of the elements around it that have the same section and
-no crease to it; at a border it is one-sided, and there the shear resultant of the element corrects the result.
+of an element is the slope of the plane fitted to the strains at the centres of the elements around it that have the
+same section and no crease to it. At a border this plane is one-sided and picks up half a cell of the curvature of the
+field, which is taken out again with the slopes of the slopes; what the gradients then miss of the shear resultant of
+the element is added with the distribution F(z). On meshes with distorted cells the strains at the centres are only
+first order accurate, and so is this stress.
 
 Not here: large rotations, stress stiffness of moments, warping of thick sections beyond the first-order theory, a
 better in-plane bending than that of the bilinear element. Checks: ``docs/foundations/prereg/SD1_laminated_shell.md``.
@@ -84,6 +87,7 @@ _C = np.array([[-1.0, -1.0], [1.0, -1.0], [1.0, 1.0], [-1.0, 1.0]])
 _G = 1.0 / np.sqrt(3.0)
 _GAUSS = tuple((p * _G, q * _G) for p in (-1, 1) for q in (-1, 1))
 _NORMAL_AXIS = 1e-3                              # smallest tangential part of ``axis`` over its length
+_BORDER = 4                                      # corrections of one-sided gradients; each halves what is left
 
 
 def _shape(xi: float, eta: float) -> tuple[np.ndarray, np.ndarray]:
@@ -227,7 +231,7 @@ class LaminatedShell:
         self._order = MeshOrder(mesh.nodes, 6)
         self._min_ordered = smallest_ordered(solver)
         self._cache: tuple[np.ndarray, np.ndarray, sp.csr_matrix, Factorization] | None = None
-        self._near: tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray] | None = None
+        self._near: tuple[torch.Tensor, ...] | None = None
         self.n_factorizations = 0
 
     # ------------------------------------------------------------------------------------------ element
@@ -471,10 +475,11 @@ class LaminatedShell:
                                                  np.repeat(T1[on, None], e.shape[1], 1))))
         return out
 
-    def _patches(self) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
-        """Pairs (i, j) of neighbours, weights w (pairs, 2) and turns T (pairs, 3, 3) with which the gradient of a
-        strain e at the centre of element i is Σ_j w ⊗ (T e_j − e_i): the least squares plane through e_i over the
-        elements that share a node with i (same section, no crease)."""
+    def _patches(self) -> tuple[torch.Tensor, ...]:
+        """Pairs (i, j) of neighbours (elements that share a node, same section, no crease) and what turns the values of
+        a field at their centres into its gradient at the centre of i: weights w (pairs, 2) of the least squares plane
+        through the own value, the turn T (pairs, 3, 3) of the strains and q (pairs, 2, 2) of the axes from j to i, and
+        S (ne, 2, 2, 2), the gradient that this plane finds in the quadratics ½ d_b d_c."""
         if self._near is None:
             ne = self.mesh.ne
             R, x0 = self._point(0.0, 0.0)["R"], self._X.mean(axis=1)
@@ -483,34 +488,44 @@ class LaminatedShell:
             i, j = key // ne, key % ne
             i, j = i[i != j], j[i != j]
             d = np.einsum("pai,pi->pa", R[i, :2], x0[j] - x0[i])                              # in the plane of i
-            M = np.stack([np.bincount(i, d[:, a] * d[:, b], ne) for a, b in ((0, 0), (0, 1), (1, 1))], axis=1)
-            val, vec = np.linalg.eigh(M[:, [0, 1, 1, 2]].reshape(ne, 2, 2))
+
+            def total(v: np.ndarray) -> np.ndarray:
+                out = np.stack([np.bincount(i, c, ne) for c in v.reshape(len(i), -1).T], axis=1)
+                return out.reshape(ne, *v.shape[1:])
+
+            val, vec = np.linalg.eigh(total(d[:, :, None] * d[:, None, :]))
             known = val > 1e-6 * np.maximum(val[:, -1:], 1e-300)                              # no neighbour that way: 0
             Mi = np.einsum("eak,ek,ebk->eab", vec, np.where(known, 1.0 / np.where(known, val, 1.0), 0.0), vec)
+            w = np.einsum("pab,pb->pa", Mi[i], d)
+            S = total(0.5 * w[:, :, None, None] * d[:, None, :, None] * d[:, None, None, :])
             q = np.einsum("pai,pbi->pab", R[i, :2], R[j, :2])                                 # axes of i against j
             a, b = q[:, 0], q[:, 1]
             T = np.stack([np.stack([a[:, 0] ** 2, a[:, 1] ** 2, a[:, 0] * a[:, 1]], 1),
                           np.stack([b[:, 0] ** 2, b[:, 1] ** 2, b[:, 0] * b[:, 1]], 1),
                           np.stack([2 * a[:, 0] * b[:, 0], 2 * a[:, 1] * b[:, 1],
                                     a[:, 0] * b[:, 1] + a[:, 1] * b[:, 0]], 1)], 1)           # strains of j in i
-            self._near = (i, j, np.einsum("pab,pb->pa", Mi[i], d), T)
+            self._near = tuple(torch.from_numpy(v) for v in (i, j, w, T, q, S))
         return self._near
 
     def strain_gradients(self, u: Any) -> tuple[Any, Any]:
         """Derivatives (ne, 6) of [ε⁰, κ] along x and y of the element frames at the centres (module notes); Torch in,
         Torch out."""
-        i, j, w, T = self._patches()
-        if isinstance(u, torch.Tensor):
-            e = self.strains(u)[:, 0, :6].reshape(-1, 2, 3)
-            it, wt = torch.from_numpy(i), torch.from_numpy(w)
-            jump = torch.einsum("pkl,pcl->pck", torch.from_numpy(T), e[torch.from_numpy(j)]) - e[it]
-            zero = torch.zeros(self.mesh.ne, 6, dtype=e.dtype)
-            gt = [zero.index_add(0, it, (wt[:, a, None, None] * jump).reshape(-1, 6)) for a in (0, 1)]
-            return gt[0], gt[1]
-        en = np.asarray(self.strains(u))[:, 0, :6].reshape(-1, 2, 3)
-        jn = (np.einsum("pkl,pcl->pck", T, en[j]) - en[i]).reshape(-1, 6)
-        g = [np.stack([np.bincount(i, w[:, a] * jn[:, c], self.mesh.ne) for c in range(6)], axis=1) for a in (0, 1)]
-        return g[0], g[1]
+        if not isinstance(u, torch.Tensor):
+            gx, gy = self.strain_gradients(torch.from_numpy(np.array(u, float)))
+            return gx.numpy(), gy.numpy()
+        i, j, w, T, q, S = self._patches()
+        ne, e = self.mesh.ne, self.strains(u)[:, 0, :6].reshape(-1, 2, 3)
+
+        def slope(there: torch.Tensor, own: torch.Tensor) -> torch.Tensor:
+            jump = w.reshape(len(i), 2, *([1] * (own.ndim - 1))) * (there - own[i])[:, None]
+            return torch.zeros(ne, *jump.shape[1:], dtype=u.dtype).index_add(0, i, jump)
+
+        first = slope(torch.einsum("pkl,pcl->pck", T, e[j]), e)                               # (ne, 2, 2, 3)
+        g = first
+        for _ in range(_BORDER):                                                # H: curvature of the field
+            H = slope(torch.einsum("pab,pkl,pbcl->pack", q, T, g[j]), g)
+            g = first - torch.einsum("eabc,ebcxk->eaxk", S, 0.5 * (H + H.transpose(1, 2)))
+        return g[:, 0].reshape(ne, 6), g[:, 1].reshape(ne, 6)
 
     def shear_stresses(self, u: Any, places: Sequence[float] = (-1.0, 0.0, 1.0)) -> list[np.ndarray]:
         """For every section the transverse shear stresses [τ_xz, τ_yz] (its elements, plies, places, 2) in the axes of

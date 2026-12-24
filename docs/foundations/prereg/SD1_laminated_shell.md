@@ -62,3 +62,39 @@ Pilots, scripts not kept in the repository, all with the code of this commit:
 | LS14 | refusals; a fold keeps its edge | — | — |
 
 Not checked here: large rotations; stresses at free edges, where no plate theory holds; temperature gradients within an element.
+
+## Result
+
+Added after the runs; everything above is as committed before the first one. Logs: `docs/olcumler/sd1_ilk_kosu.txt`, `docs/olcumler/sd1_son_kosu.txt`. Last run in three environments (Python 3.13, NumPy 2.5.5; Python 3.12, NumPy 2.2.6, with pyfe3d; Python 3.11, NumPy 1.26.4): no failure.
+
+| ID | Run 1 | Last run |
+|---|---|---|
+| LS1–LS5 | passed | plates: 0.08 % at 32 × 32, orders 1.98 to 2.03; cylinders 0.13 %, order 2 |
+| LS6a, c, d | passed | — |
+| LS6b | a/h = 100 passed, **a/h = 10 failed** | the same, kept as a strict expected failure |
+| LS6e, added after run 1 | not there | 0.4026 for the printed 0.403 |
+| LS7 | cross-ply passed, **angle-ply failed**: 2.5 and 2.9 % at the border | passed after the element was improved: 0.8 and 0.4 % |
+| LS8, LS9, LS10 | passed | roof −0.19 %, hemisphere −0.10 %, twisted beam −0.14 to −0.19 %; strip 1.055 mm, 682 MPa, 4.08 MPa; sandwich 0.1222 in, 34 306 psi, 13 401 psi |
+| LS11a | passed | — |
+| LS11b | three of four passed, **[0/90] at a/h = 100 failed** | the same, kept as a strict expected failure |
+| LS11c, added after run 1 | not there | first four modes, each against its own closed form: at most 0.56 %, order 2 |
+| LS12 | passed | frequencies 0.02 %, buckling 0.03 % with the same shear stiffness; panel 0.48 % on this mesh |
+| LS13 | **failed**: 6e-7 | passed with larger steps: 1.1e-8 at most |
+| LS14 | **failed** | passed after a wrong expectation was corrected |
+| LS15, added after run 1 | not there | limit of DR1 (1 %): at most 0.009 % between drilling scales of 1e-4 and 1e-2 |
+
+**LS6b.** The load acts on the upper face, so σ_y differs between the two sides of the 90° plies: 0.4010 above, 0.4026 below. The test read the upper side; the printed 0.403 is the lower one.
+
+**LS7.** The pilots had looked at cross-ply laminates only, where the correction with the shear resultant repairs the one-sided gradient completely. With plies at an angle it does not. The gradient of a one-sided plane is off by half a cell times the second derivative. Taking that out (four corrections, each halves the rest) brings the border to the order of the inside. The limit was not touched.
+
+**LS11b.** The closed forms of the modes (4,1) and (1,1) lie 2 % apart; on coarse meshes they change places and the order of "the third factor" means nothing.
+
+**LS13.** The difference quotient used steps of 1e-4 degrees and 1e-7 in thickness, where rounding of the solution is 1e-6 of the quotient. With steps between 3e-2 and 1e-2 degrees derivative and quotient agree to 5e-9. The limit was not touched.
+
+**LS14.** A drilling scale of zero is allowed on purpose, as in `FlatShell`; the test now uses a negative one.
+
+**LS15, risk R08.** The compliance of `FlatShell` on a curved segment changes by 0.6 to 21 % when the artificial drilling stiffness goes from 1e-4 to 1e-2 (failed check DR1). The moments of one facet have a component along the normal of the next one, and only the artificial stiffness carries it. With one director per node there is no such component: the change is 0.002 to 0.009 %. `FlatShell` is 9 % too soft in the worst case of that study (radial load, t = 0.05).
+
+**What the element does not do.** With inner nodes moved at random by a quarter of a cell, the interlaminar stress is 4 to 7 % off at 32 × 32 (displacements 0.1 %): the strains at the centres are then only first order accurate. The transverse shear stiffness belongs to the axes of the laminate, not to every direction (derivation above).
+
+**Time and memory** (one core, SuperLU): 256 × 256 elements, 396 294 unknowns: set-up 3.5 s, assembly, factorisation and solution 14.4 s, interlaminar stresses 2.2 s, ply stresses of four plies 0.6 s; peak 4.6 GB of the process, of which the strain matrices are 0.4 GB.

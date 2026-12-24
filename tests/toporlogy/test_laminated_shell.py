@@ -251,7 +251,9 @@ def test_ls6a_the_exact_solution_satisfies_elasticity(lam: Laminate, length: flo
 PRINTED = {10: (0.559, 0.403, 0.301), 100: (0.539, 0.271, 0.339)}                   # a/h: σx, σy, τxz of [0/90/90/0]
 
 
-@pytest.mark.parametrize("slender", list(PRINTED))
+@pytest.mark.parametrize("slender", [pytest.param(10, marks=pytest.mark.xfail(
+    strict=True, reason="pre-registered LS6b failed: σy at the upper side of the 90° plies is 0.4010, printed is 0.403, "
+                        "the value of the lower side; see LS6e")), 100])
 def test_ls6b_stresses_printed_for_the_problem_of_pagano(slender: int) -> None:
     """Values that arXiv 1312.4032 quotes from Pagano; three digits are printed."""
     lam = Laminate.from_angles(PLY, [0, 90, 90, 0], 0.25)
@@ -260,6 +262,16 @@ def test_ls6b_stresses_printed_for_the_problem_of_pagano(slender: int) -> None:
     got = (p.sxx[-1, -1] / slender ** 2, p.syy[2, -1] / slender ** 2, p.sxz[1, -1] / slender)
     print("LS6b", slender, got, "deflection", 100 * p.deflection() / slender ** 4)
     assert np.abs(np.array(got) - PRINTED[slender]).max() <= 6e-4
+
+
+@pytest.mark.parametrize("slender", list(PRINTED))
+def test_ls6e_the_larger_of_the_two_sides_is_printed(slender: int) -> None:
+    """Post hoc: |σy| at the lower and the upper side of the 90° plies; the load acts on the top face only."""
+    k = np.pi / slender
+    p = elasticity_bending(Laminate.from_angles(PLY, [0, 90, 90, 0], 0.25), k, k, points=21)
+    low, high = abs(p.syy[1, 0]) / slender ** 2, abs(p.syy[2, -1]) / slender ** 2
+    print("LS6e", slender, low, high)
+    assert abs(max(low, high) - PRINTED[slender][1]) <= 6e-4
 
 
 @pytest.mark.parametrize("ply", [PLY, IM7], ids=["E1/E2 = 25", "IM7/8552"])
@@ -494,8 +506,11 @@ def test_ls11a_frequencies(angles: list[float], slender: float) -> None:
     assert err[2].max() <= 0.012 and np.log2(err[1] / err[2]).min() >= 1.8
 
 
-@pytest.mark.parametrize("slender", [10, 100])
-@pytest.mark.parametrize("angles", [[0, 90, 90, 0], [0, 90]], ids=str)
+@pytest.mark.parametrize("angles, slender", [
+    ([0, 90, 90, 0], 10), ([0, 90, 90, 0], 100), ([0, 90], 10),
+    pytest.param([0, 90], 100, marks=pytest.mark.xfail(
+        strict=True, reason="pre-registered LS11b failed: order 1.13 of the third factor; modes (4,1) and (1,1) lie 2 % "
+                            "apart and change places on coarse meshes, see LS11c"))], ids=str)
 def test_ls11b_buckling_under_uniform_compression(angles: list[float], slender: float) -> None:
     s = section(angles, A / slender)
     ref = np.array(sorted(cross_ply(s.matrix, 2 * A, A, m, n).buckling(1.0, 0.0) for m in range(1, 7) for n in (1, 2, 3))[:3])
@@ -506,6 +521,28 @@ def test_ls11b_buckling_under_uniform_compression(angles: list[float], slender: 
         err.append(np.abs(lam / ref - 1))
     print("LS11b", angles, slender, *[np.round(e, 5) for e in err])
     assert err[2].max() <= 0.01 and np.log2(err[1] / err[2]).min() >= 1.8
+
+
+@pytest.mark.parametrize("slender", [10, 100])
+@pytest.mark.parametrize("angles", [[0, 90, 90, 0], [0, 90]], ids=str)
+def test_ls11c_every_buckling_mode_against_its_own_closed_form(angles: list[float], slender: float) -> None:
+    """Post hoc: the mode is recognised by its shape, the first four closed forms are followed."""
+    s = section(angles, A / slender)
+    ref = {(m, n): cross_ply(s.matrix, 2 * A, A, m, n).buckling(1.0, 0.0) for m in range(1, 7) for n in (1, 2, 3)}
+    first = sorted(ref, key=lambda k: ref[k])[:4]
+    err: dict[tuple[int, int], list[float]] = {k: [] for k in first}
+    for n in (16, 32):
+        mesh = surface(2 * A, A, 2 * n, n)
+        lam, mode = LaminatedShell(mesh, s, held(mesh, CROSS)).buckling(N=(-1.0, 0.0, 0.0), k=6)
+        x, y = mesh.nodes[:, 0], mesh.nodes[:, 1]
+        shapes = {k: np.sin(k[0] * np.pi * x / (2 * A)) * np.sin(k[1] * np.pi * y / A) for k in ref}
+        for i in range(lam.size):
+            w = mode[2::6, i]
+            k = max(ref, key=lambda q: abs(w @ shapes[q]) / np.linalg.norm(shapes[q]))
+            if k in err:
+                err[k].append(abs(lam[i] / ref[k] - 1))
+    print("LS11c", angles, slender, {k: np.round(v, 5) for k, v in err.items()})
+    assert all(len(v) == 2 and v[1] <= 0.01 and math.log2(v[0] / v[1]) >= 1.8 for v in err.values())
 
 
 # ------------------------------------------------------------------------------------------------- LS13 derivatives
@@ -527,21 +564,43 @@ def test_ls13_derivatives_in_angles_thicknesses_factors_and_loads() -> None:
         return (u * probe).sum() + 1e-3 * (tau ** 2).sum()
 
     J(*x).backward()
-    for i, (name, step) in enumerate((("angles", 1.0), ("thicknesses", 1e-3), ("factors", 1.0), ("loads", 1.0))):
+    # steps after run 1: 3e-2 degrees and 3e-5 instead of 1e-4 and 1e-7, where rounding is 100 times the limit
+    for i, (name, step) in enumerate((("angles", 3e-2), ("thicknesses", 3e-5), ("factors", 1e-3), ("loads", 3e-2))):
         d = torch.tensor(rng.normal(size=x[i].shape)) * step
         with torch.no_grad():
-            at = [float(J(*[v + (e * d if k == i else 0) for k, v in enumerate(x)])) for e in (2e-4, 1e-4, -1e-4, -2e-4)]
-        fd = (8 * (at[1] - at[2]) - (at[0] - at[3])) / 12e-4                          # fourth order
+            at = [float(J(*[v + (e * d if k == i else 0) for k, v in enumerate(x)])) for e in (2, 1, -1, -2)]
+        fd = (8 * (at[1] - at[2]) - (at[0] - at[3])) / 12                             # fourth order
         g = float((x[i].grad * d).sum())                                              # type: ignore[operator]
         print("LS13", name, g / fd - 1)
         assert abs(g / fd - 1) <= 1e-7
+
+
+# ------------------------------------------------------------------------------------------------- LS15 drilling
+@pytest.mark.parametrize("load", ["corner", "radial"])
+@pytest.mark.parametrize("t", [0.01, 0.05])
+def test_ls15_the_drilling_scale_does_not_matter(t: float, load: str) -> None:
+    """Post hoc: the segment, the loads and the limit of DR1 (test_shell_drilling.py), where the shell of flat facets
+    fails with 0.6 to 21 % between scales of 1e-4 and 1e-2."""
+    mesh = cylinder_surface(1.0, 1.0, 16, 12, angle=np.pi / 2)
+    fixed = (6 * np.arange(17)[:, None] + np.arange(6)).ravel()
+    F = np.zeros(6 * mesh.nn)
+    if load == "corner":
+        F[6 * (mesh.nn - 1) + 2] = 1.0
+    else:
+        k = 8 + 17 * 12
+        F[6 * k:6 * k + 2] = -mesh.nodes[k, :2] / np.linalg.norm(mesh.nodes[k, :2])
+    c = {d: float(F @ LaminatedShell(mesh, LaminateSection.isotropic(1.0, 0.3, t), fixed, axis=(0, 0, 1),
+                                     drill=d).solve(1.0, F).numpy()) for d in (1e-4, 1e-3, 1e-2)}
+    spread = abs(c[1e-4] - c[1e-2]) / c[1e-3]
+    print("LS15", t, load, c, spread)
+    assert spread <= 1e-2
 
 
 # ------------------------------------------------------------------------------------------------- LS14 refusals
 def test_ls14_refusals() -> None:
     mesh, s = flat_rectangle(1.0, 1.0, 2, 2), section([0, 90], 0.01)
     for kw, word in (({"shear": "reduced"}, "shear"), ({"membrane": "x"}, "membrane"), ({"directors": "x"}, "directors"),
-                     ({"axis": (0, 0, 1)}, "normal to the surface"), ({"drill": 0.0}, "drill"),
+                     ({"axis": (0, 0, 1)}, "normal to the surface"), ({"drill": -1.0}, "drill"),
                      ({"section_of": [0, 0, 0, 1]}, "section_of"), ({"fixed": [999]}, "out of range")):
         with pytest.raises(ValueError, match=word):
             LaminatedShell(mesh, s, **kw)

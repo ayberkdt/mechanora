@@ -1656,6 +1656,26 @@
    "resolution": "kayıtlı ölçüt korunuyor; sonradan eklenen LI4b, taşınabilen bir yükte on iki rastgele tasarıma bakıyor",
    "record": "docs/foundations/prereg/SE11_local_rounding.md",
    "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_laminated_shell.py::test_ls6b_stresses_printed_for_the_problem_of_pagano[10]",
+   "kind": "pre-registered check failed (test design)",
+   "model_backend": "core.laminate_elasticity.elasticity_bending (CPU)",
+   "reason": "σ_y, 90° katmanların üst yüzünde 0,4010, alt yüzünde 0,4026; yük yalnız üst yüze etkidiği için iki değer farklı. Basılı değer (0,403) alt yüzünkü, test üst yüzü okuyordu",
+   "risk": "low",
+   "resolution": "kayıtlı ölçüt korunuyor; sonradan eklenen LS6e iki yüzün büyüğünü karşılaştırıyor",
+   "record": "docs/foundations/prereg/SD1_laminated_shell.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_laminated_shell.py::test_ls11b_buckling_under_uniform_compression[[0, 90]-100]",
+   "kind": "pre-registered check failed (test design)",
+   "model_backend": "fem.laminated_shell.LaminatedShell.buckling (CPU)",
+   "reason": "(4,1) ve (1,1) burkulma biçimlerinin kapalı biçim değerleri arasında %2 var; kaba ağda sıraları değişiyor, bu yüzden 'üçüncü çarpanın' yakınsama mertebesi 1,13 çıkıyor",
+   "risk": "low",
+   "resolution": "kayıtlı ölçüt korunuyor; sonradan eklenen LS11c her biçimi şeklinden tanıyıp kendi kapalı biçimiyle karşılaştırıyor",
+   "record": "docs/foundations/prereg/SD1_laminated_shell.md",
+   "slow": false
   }
  ],
  "skips": [

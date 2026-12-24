@@ -1,0 +1,585 @@
+....................................................................F... [ 55%]
+.......................FFFF.................FFF....sssssss               [100%]
+=================================== FAILURES ===================================
+___________ test_ls6b_stresses_printed_for_the_problem_of_pagano[10] ___________
+
+slender = 10
+
+    @pytest.mark.parametrize("slender", list(PRINTED))
+    def test_ls6b_stresses_printed_for_the_problem_of_pagano(slender: int) -> None:
+        """Values that arXiv 1312.4032 quotes from Pagano; three digits are printed."""
+        lam = Laminate.from_angles(PLY, [0, 90, 90, 0], 0.25)
+        k = np.pi / slender
+        p = elasticity_bending(lam, k, k, points=21)
+        got = (p.sxx[-1, -1] / slender ** 2, p.syy[2, -1] / slender ** 2, p.sxz[1, -1] / slender)
+        print("LS6b", slender, got, "deflection", 100 * p.deflection() / slender ** 4)
+>       assert np.abs(np.array(got) - PRINTED[slender]).max() <= 6e-4
+E       AssertionError: assert np.float64(0.0020454604328050685) <= 0.0006
+E        +  where np.float64(0.0020454604328050685) = <built-in method max of numpy.ndarray object at 0x7fe7f49cdd10>()
+E        +    where <built-in method max of numpy.ndarray object at 0x7fe7f49cdd10> = array([0.00039329, 0.00204546, 0.00036922]).max
+E        +      where array([0.00039329, 0.00204546, 0.00036922]) = <ufunc 'absolute'>((array([0.55860671, 0.40095454, 0.30136922]) - (0.559, 0.403, 0.301)))
+E        +        where <ufunc 'absolute'> = np.abs
+E        +        and   array([0.55860671, 0.40095454, 0.30136922]) = <built-in function array>((np.float64(0.5586067068898558), np.float64(0.40095453956719496), np.float64(0.3013692156105493)))
+E        +          where <built-in function array> = np.array
+
+tests/toporlogy/test_laminated_shell.py:262: AssertionError
+----------------------------- Captured stdout call -----------------------------
+LS6b 10 (np.float64(0.5586067068898558), np.float64(0.40095453956719496), np.float64(0.3013692156105493)) deflection 0.7369791319023241
+___________ test_ls7_stresses_between_and_in_the_plies[[45, -45]-5] ____________
+
+angles = [45, -45], kind = 'angle', slender = 5
+
+    @pytest.mark.parametrize("slender", [5, 50])
+    @pytest.mark.parametrize("angles, kind", PLATES, ids=[str(p[0]) for p in PLATES])
+    def test_ls7_stresses_between_and_in_the_plies(angles: list[float], kind: str, slender: float) -> None:
+        s, xi = section(angles, A / slender), np.linspace(-1, 1, 5)
+        err = []
+        for n in (8, 16, 32):
+            mesh = surface(A, A, n, n)
+            shell = LaminatedShell(mesh, s, held(mesh, CROSS if kind == "cross" else ANGLE))
+            u = shell.solve(1.0, shell.surface_load(wave(A, A))).numpy()
+            c = mesh.nodes[mesh.facets].mean(axis=1)
+            tau, sig = _field(s, c[:, 0], c[:, 1], xi)
+            got = shell.shear_stresses(u, list(xi))[0]
+            ply = shell.ply_stresses(u)[0][:, 0]                                          # (ne, plies, 2, 3) in ply axes
+            z = s.laminate
+            turned = np.stack([np.einsum("ij,epj->epi", _turn(p.angle), ply[:, k]) for k, p in enumerate(z.plies)], 1)
+            err.append((np.abs(got - tau).max() / np.abs(tau).max(),
+                        np.abs(turned - sig[:, :, [0, -1]]).max() / np.abs(sig).max()))
+        e = np.array(err)
+        print(f"LS7 {angles} a/h {slender}: tau {e[:, 0]}, in-plane {e[:, 1]}")
+>       assert (e[2] <= [0.02, 0.005]).all() and math.log2(e[0, 1] / e[1, 1]) >= 1.8
+E       assert (np.False_)
+E        +  where np.False_ = <built-in method all of numpy.ndarray object at 0x7fe7f4ce7a50>()
+E        +    where <built-in method all of numpy.ndarray object at 0x7fe7f4ce7a50> = array([0.02498806, 0.0012686 ]) <= [0.02, 0.005].all
+
+tests/toporlogy/test_laminated_shell.py:335: AssertionError
+----------------------------- Captured stdout call -----------------------------
+LS7 [45, -45] a/h 5: tau [0.08403929 0.04821694 0.02498806], in-plane [0.02025375 0.00507158 0.0012686 ]
+___________ test_ls7_stresses_between_and_in_the_plies[[45, -45]-50] ___________
+
+angles = [45, -45], kind = 'angle', slender = 50
+
+    @pytest.mark.parametrize("slender", [5, 50])
+    @pytest.mark.parametrize("angles, kind", PLATES, ids=[str(p[0]) for p in PLATES])
+    def test_ls7_stresses_between_and_in_the_plies(angles: list[float], kind: str, slender: float) -> None:
+        s, xi = section(angles, A / slender), np.linspace(-1, 1, 5)
+        err = []
+        for n in (8, 16, 32):
+            mesh = surface(A, A, n, n)
+            shell = LaminatedShell(mesh, s, held(mesh, CROSS if kind == "cross" else ANGLE))
+            u = shell.solve(1.0, shell.surface_load(wave(A, A))).numpy()
+            c = mesh.nodes[mesh.facets].mean(axis=1)
+            tau, sig = _field(s, c[:, 0], c[:, 1], xi)
+            got = shell.shear_stresses(u, list(xi))[0]
+            ply = shell.ply_stresses(u)[0][:, 0]                                          # (ne, plies, 2, 3) in ply axes
+            z = s.laminate
+            turned = np.stack([np.einsum("ij,epj->epi", _turn(p.angle), ply[:, k]) for k, p in enumerate(z.plies)], 1)
+            err.append((np.abs(got - tau).max() / np.abs(tau).max(),
+                        np.abs(turned - sig[:, :, [0, -1]]).max() / np.abs(sig).max()))
+        e = np.array(err)
+        print(f"LS7 {angles} a/h {slender}: tau {e[:, 0]}, in-plane {e[:, 1]}")
+>       assert (e[2] <= [0.02, 0.005]).all() and math.log2(e[0, 1] / e[1, 1]) >= 1.8
+E       assert (np.False_)
+E        +  where np.False_ = <built-in method all of numpy.ndarray object at 0x7fe7f4c76fd0>()
+E        +    where <built-in method all of numpy.ndarray object at 0x7fe7f4c76fd0> = array([0.02498968, 0.00126843]) <= [0.02, 0.005].all
+
+tests/toporlogy/test_laminated_shell.py:335: AssertionError
+----------------------------- Captured stdout call -----------------------------
+LS7 [45, -45] a/h 50: tau [0.08414908 0.04824795 0.02498968], in-plane [0.0202425  0.00507016 0.00126843]
+_______ test_ls7_stresses_between_and_in_the_plies[[30, -30, 30, -30]-5] _______
+
+angles = [30, -30, 30, -30], kind = 'angle', slender = 5
+
+    @pytest.mark.parametrize("slender", [5, 50])
+    @pytest.mark.parametrize("angles, kind", PLATES, ids=[str(p[0]) for p in PLATES])
+    def test_ls7_stresses_between_and_in_the_plies(angles: list[float], kind: str, slender: float) -> None:
+        s, xi = section(angles, A / slender), np.linspace(-1, 1, 5)
+        err = []
+        for n in (8, 16, 32):
+            mesh = surface(A, A, n, n)
+            shell = LaminatedShell(mesh, s, held(mesh, CROSS if kind == "cross" else ANGLE))
+            u = shell.solve(1.0, shell.surface_load(wave(A, A))).numpy()
+            c = mesh.nodes[mesh.facets].mean(axis=1)
+            tau, sig = _field(s, c[:, 0], c[:, 1], xi)
+            got = shell.shear_stresses(u, list(xi))[0]
+            ply = shell.ply_stresses(u)[0][:, 0]                                          # (ne, plies, 2, 3) in ply axes
+            z = s.laminate
+            turned = np.stack([np.einsum("ij,epj->epi", _turn(p.angle), ply[:, k]) for k, p in enumerate(z.plies)], 1)
+            err.append((np.abs(got - tau).max() / np.abs(tau).max(),
+                        np.abs(turned - sig[:, :, [0, -1]]).max() / np.abs(sig).max()))
+        e = np.array(err)
+        print(f"LS7 {angles} a/h {slender}: tau {e[:, 0]}, in-plane {e[:, 1]}")
+>       assert (e[2] <= [0.02, 0.005]).all() and math.log2(e[0, 1] / e[1, 1]) >= 1.8
+E       assert (np.False_)
+E        +  where np.False_ = <built-in method all of numpy.ndarray object at 0x7fe7f4c8bd50>()
+E        +    where <built-in method all of numpy.ndarray object at 0x7fe7f4c8bd50> = array([0.02886582, 0.00139015]) <= [0.02, 0.005].all
+
+tests/toporlogy/test_laminated_shell.py:335: AssertionError
+----------------------------- Captured stdout call -----------------------------
+LS7 [30, -30, 30, -30] a/h 5: tau [0.08984431 0.05496286 0.02886582], in-plane [0.02196493 0.00554632 0.00139015]
+______ test_ls7_stresses_between_and_in_the_plies[[30, -30, 30, -30]-50] _______
+
+angles = [30, -30, 30, -30], kind = 'angle', slender = 50
+
+    @pytest.mark.parametrize("slender", [5, 50])
+    @pytest.mark.parametrize("angles, kind", PLATES, ids=[str(p[0]) for p in PLATES])
+    def test_ls7_stresses_between_and_in_the_plies(angles: list[float], kind: str, slender: float) -> None:
+        s, xi = section(angles, A / slender), np.linspace(-1, 1, 5)
+        err = []
+        for n in (8, 16, 32):
+            mesh = surface(A, A, n, n)
+            shell = LaminatedShell(mesh, s, held(mesh, CROSS if kind == "cross" else ANGLE))
+            u = shell.solve(1.0, shell.surface_load(wave(A, A))).numpy()
+            c = mesh.nodes[mesh.facets].mean(axis=1)
+            tau, sig = _field(s, c[:, 0], c[:, 1], xi)
+            got = shell.shear_stresses(u, list(xi))[0]
+            ply = shell.ply_stresses(u)[0][:, 0]                                          # (ne, plies, 2, 3) in ply axes
+            z = s.laminate
+            turned = np.stack([np.einsum("ij,epj->epi", _turn(p.angle), ply[:, k]) for k, p in enumerate(z.plies)], 1)
+            err.append((np.abs(got - tau).max() / np.abs(tau).max(),
+                        np.abs(turned - sig[:, :, [0, -1]]).max() / np.abs(sig).max()))
+        e = np.array(err)
+        print(f"LS7 {angles} a/h {slender}: tau {e[:, 0]}, in-plane {e[:, 1]}")
+>       assert (e[2] <= [0.02, 0.005]).all() and math.log2(e[0, 1] / e[1, 1]) >= 1.8
+E       assert (np.False_)
+E        +  where np.False_ = <built-in method all of numpy.ndarray object at 0x7fe7f4cd9350>()
+E        +    where <built-in method all of numpy.ndarray object at 0x7fe7f4cd9350> = array([0.02784729, 0.00135123]) <= [0.02, 0.005].all
+
+tests/toporlogy/test_laminated_shell.py:335: AssertionError
+----------------------------- Captured stdout call -----------------------------
+LS7 [30, -30, 30, -30] a/h 50: tau [0.08619592 0.05297092 0.02784729], in-plane [0.02141591 0.00539439 0.00135123]
+__________ test_ls11b_buckling_under_uniform_compression[[0, 90]-100] __________
+
+angles = [0, 90], slender = 100
+
+    @pytest.mark.parametrize("slender", [10, 100])
+    @pytest.mark.parametrize("angles", [[0, 90, 90, 0], [0, 90]], ids=str)
+    def test_ls11b_buckling_under_uniform_compression(angles: list[float], slender: float) -> None:
+        s = section(angles, A / slender)
+        ref = np.array(sorted(cross_ply(s.matrix, 2 * A, A, m, n).buckling(1.0, 0.0) for m in range(1, 7) for n in (1, 2, 3))[:3])
+        err = []
+        for n in (8, 16, 32):
+            mesh = surface(2 * A, A, 2 * n, n)
+            lam, _ = LaminatedShell(mesh, s, held(mesh, CROSS)).buckling(N=(-1.0, 0.0, 0.0), k=3)
+            err.append(np.abs(lam / ref - 1))
+        print("LS11b", angles, slender, *[np.round(e, 5) for e in err])
+>       assert err[2].max() <= 0.01 and np.log2(err[1] / err[2]).min() >= 1.8
+E       AssertionError: assert (np.float64(0.005638547681120931) <= 0.01 and np.float64(1.1312160395768696) >= 1.8)
+E        +  where np.float64(0.005638547681120931) = <built-in method max of numpy.ndarray object at 0x7fe7f49ce250>()
+E        +    where <built-in method max of numpy.ndarray object at 0x7fe7f49ce250> = array([0.00157193, 0.0029245 , 0.00563855]).max
+E        +  and   np.float64(1.1312160395768696) = <built-in method min of numpy.ndarray object at 0x7fe7f49cf210>()
+E        +    where <built-in method min of numpy.ndarray object at 0x7fe7f49cf210> = array([2.00580786, 2.01289867, 1.13121604]).min
+E        +      where array([2.00580786, 2.01289867, 1.13121604]) = <ufunc 'log2'>((array([0.00631308, 0.01180307, 0.01235086]) / array([0.00157193, 0.0029245 , 0.00563855])))
+E        +        where <ufunc 'log2'> = np.log2
+
+tests/toporlogy/test_laminated_shell.py:508: AssertionError
+----------------------------- Captured stdout call -----------------------------
+LS11b [0, 90] 100 [0.02567 0.04897 0.0373 ] [0.00631 0.0118  0.01235] [0.00157 0.00292 0.00564]
+________ test_ls13_derivatives_in_angles_thicknesses_factors_and_loads _________
+
+    def test_ls13_derivatives_in_angles_thicknesses_factors_and_loads() -> None:
+        mesh = parametric_surface(lambda s, t: (2 * s + 0.6 * t, 1.0 * t, 0.2 * np.sin(np.pi * s) * t), 8, 4)
+        shell = LaminatedShell(mesh, section([0, 45, -45, 90], 0.05), held(mesh, {"left": tuple(range(6))}))
+        F0 = shell.line_load(mesh.node_sets["right"], (0.2, 0.1, 1.0))
+        rng = np.random.default_rng(0)
+        x = [torch.tensor(v, requires_grad=True) for v in (rng.uniform(-90, 90, (mesh.ne, 4)),
+                                                           0.0125 * rng.uniform(0.7, 1.3, (mesh.ne, 4)),
+                                                           rng.uniform(0.5, 1.5, mesh.ne), F0)]
+        probe = torch.tensor(rng.normal(size=F0.shape) * np.abs(F0).max())
+    
+        def J(a: torch.Tensor, t: torch.Tensor, E: torch.Tensor, F: torch.Tensor) -> torch.Tensor:
+            Qb, Gb = in_plane_transformed(PLY, a)
+            u = shell.solve(E, F, section_matrix(Qb, Gb, t))
+            gx, gy = shell.strain_gradients(u)
+            tau = equilibrium_shear(Qb, t, gx, gy)
+            return (u * probe).sum() + 1e-3 * (tau ** 2).sum()
+    
+        J(*x).backward()
+        for i, (name, step) in enumerate((("angles", 1.0), ("thicknesses", 1e-3), ("factors", 1.0), ("loads", 1.0))):
+            d = torch.tensor(rng.normal(size=x[i].shape)) * step
+            with torch.no_grad():
+                at = [float(J(*[v + (e * d if k == i else 0) for k, v in enumerate(x)])) for e in (2e-4, 1e-4, -1e-4, -2e-4)]
+            fd = (8 * (at[1] - at[2]) - (at[0] - at[3])) / 12e-4                          # fourth order
+            g = float((x[i].grad * d).sum())                                              # type: ignore[operator]
+            print("LS13", name, g / fd - 1)
+>           assert abs(g / fd - 1) <= 1e-7
+E           assert 5.764726993540137e-07 <= 1e-07
+E            +  where 5.764726993540137e-07 = abs(((-190.10144605411716 / -190.1013364658866) - 1))
+
+tests/toporlogy/test_laminated_shell.py:537: AssertionError
+----------------------------- Captured stdout call -----------------------------
+LS13 angles 5.764726993540137e-07
+______________________________ test_ls14_refusals ______________________________
+
+    def test_ls14_refusals() -> None:
+        mesh, s = flat_rectangle(1.0, 1.0, 2, 2), section([0, 90], 0.01)
+        for kw, word in (({"shear": "reduced"}, "shear"), ({"membrane": "x"}, "membrane"), ({"directors": "x"}, "directors"),
+                         ({"axis": (0, 0, 1)}, "normal to the surface"), ({"drill": 0.0}, "drill"),
+                         ({"section_of": [0, 0, 0, 1]}, "section_of"), ({"fixed": [999]}, "out of range")):
+>           with pytest.raises(ValueError, match=word):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ValueError
+
+tests/toporlogy/test_laminated_shell.py:546: Failed
+==================================== PASSES ====================================
+____________ test_ls4_simply_supported_laminates[[0, 90, 90, 0]-5] _____________
+----------------------------- Captured stdout call -----------------------------
+LS4 [0, 90, 90, 0] a/h 5: +2.51e-04, orders 2.00 2.00, distorted +2.36e-04
+____________ test_ls4_simply_supported_laminates[[0, 90, 90, 0]-10] ____________
+----------------------------- Captured stdout call -----------------------------
+LS4 [0, 90, 90, 0] a/h 10: -1.36e-04, orders 2.03 2.01, distorted -2.72e-04
+___________ test_ls4_simply_supported_laminates[[0, 90, 90, 0]-100] ____________
+----------------------------- Captured stdout call -----------------------------
+LS4 [0, 90, 90, 0] a/h 100: -7.49e-04, orders 2.01 2.00, distorted -1.09e-03
+__________ test_ls4_simply_supported_laminates[[0, 90, 90, 0]-1000.0] __________
+----------------------------- Captured stdout call -----------------------------
+LS4 [0, 90, 90, 0] a/h 1000: -7.61e-04, orders 2.01 2.00, distorted -1.15e-03
+_________ test_ls4_simply_supported_laminates[[0, 90, 90, 0]-100000.0] _________
+----------------------------- Captured stdout call -----------------------------
+LS4 [0, 90, 90, 0] a/h 100000: -7.62e-04, orders 2.01 2.00, distorted -1.16e-03
+________________ test_ls4_simply_supported_laminates[[0, 90]-5] ________________
+----------------------------- Captured stdout call -----------------------------
+LS4 [0, 90] a/h 5: -1.43e-04, orders 2.02 2.00, distorted -3.17e-04
+_______________ test_ls4_simply_supported_laminates[[0, 90]-10] ________________
+----------------------------- Captured stdout call -----------------------------
+LS4 [0, 90] a/h 10: -5.46e-04, orders 2.01 2.00, distorted -8.47e-04
+_______________ test_ls4_simply_supported_laminates[[0, 90]-100] _______________
+----------------------------- Captured stdout call -----------------------------
+LS4 [0, 90] a/h 100: -7.67e-04, orders 2.01 2.00, distorted -1.16e-03
+_____________ test_ls4_simply_supported_laminates[[0, 90]-1000.0] ______________
+----------------------------- Captured stdout call -----------------------------
+LS4 [0, 90] a/h 1000: -7.70e-04, orders 2.01 2.00, distorted -1.19e-03
+____________ test_ls4_simply_supported_laminates[[0, 90]-100000.0] _____________
+----------------------------- Captured stdout call -----------------------------
+LS4 [0, 90] a/h 100000: -7.71e-04, orders 2.01 2.00, distorted -1.19e-03
+_______________ test_ls4_simply_supported_laminates[[45, -45]-5] _______________
+----------------------------- Captured stdout call -----------------------------
+LS4 [45, -45] a/h 5: +1.74e-04, orders 2.00 2.00, distorted +1.17e-04
+______________ test_ls4_simply_supported_laminates[[45, -45]-10] _______________
+----------------------------- Captured stdout call -----------------------------
+LS4 [45, -45] a/h 10: -2.15e-04, orders 2.02 2.00, distorted -3.85e-04
+______________ test_ls4_simply_supported_laminates[[45, -45]-100] ______________
+----------------------------- Captured stdout call -----------------------------
+LS4 [45, -45] a/h 100: -4.77e-04, orders 2.02 2.00, distorted -7.71e-04
+____________ test_ls4_simply_supported_laminates[[45, -45]-1000.0] _____________
+----------------------------- Captured stdout call -----------------------------
+LS4 [45, -45] a/h 1000: -4.81e-04, orders 2.02 2.00, distorted -8.13e-04
+___________ test_ls4_simply_supported_laminates[[45, -45]-100000.0] ____________
+----------------------------- Captured stdout call -----------------------------
+LS4 [45, -45] a/h 100000: -4.82e-04, orders 2.01 2.00, distorted -8.15e-04
+__________ test_ls4_simply_supported_laminates[[30, -30, 30, -30]-5] ___________
+----------------------------- Captured stdout call -----------------------------
+LS4 [30, -30, 30, -30] a/h 5: +4.72e-04, orders 2.01 2.00, distorted +5.18e-04
+__________ test_ls4_simply_supported_laminates[[30, -30, 30, -30]-10] __________
+----------------------------- Captured stdout call -----------------------------
+LS4 [30, -30, 30, -30] a/h 10: +5.60e-05, orders 1.98 2.00, distorted +2.59e-06
+_________ test_ls4_simply_supported_laminates[[30, -30, 30, -30]-100] __________
+----------------------------- Captured stdout call -----------------------------
+LS4 [30, -30, 30, -30] a/h 100: -4.78e-04, orders 2.01 2.00, distorted -7.25e-04
+________ test_ls4_simply_supported_laminates[[30, -30, 30, -30]-1000.0] ________
+----------------------------- Captured stdout call -----------------------------
+LS4 [30, -30, 30, -30] a/h 1000: -4.87e-04, orders 2.01 2.00, distorted -8.00e-04
+_______ test_ls4_simply_supported_laminates[[30, -30, 30, -30]-100000.0] _______
+----------------------------- Captured stdout call -----------------------------
+LS4 [30, -30, 30, -30] a/h 100000: -4.88e-04, orders 2.01 2.00, distorted -8.04e-04
+___________________ test_ls5_cylindrical_panels[[0, 90]-10] ____________________
+----------------------------- Captured stdout call -----------------------------
+LS5 [0, 90] R/h 10: -1.13e-03, orders 1.99 2.00, distorted -3.62e-03
+___________________ test_ls5_cylindrical_panels[[0, 90]-100] ___________________
+----------------------------- Captured stdout call -----------------------------
+LS5 [0, 90] R/h 100: -1.31e-03, orders 1.99 2.00, distorted -4.16e-03
+__________________ test_ls5_cylindrical_panels[[0, 90]-1000] ___________________
+----------------------------- Captured stdout call -----------------------------
+LS5 [0, 90] R/h 1000: -1.32e-03, orders 1.99 2.00, distorted -1.75e-03
+___________________ test_ls5_cylindrical_panels[[90, 0]-10] ____________________
+----------------------------- Captured stdout call -----------------------------
+LS5 [90, 0] R/h 10: -1.18e-03, orders 1.99 2.00, distorted -3.52e-03
+___________________ test_ls5_cylindrical_panels[[90, 0]-100] ___________________
+----------------------------- Captured stdout call -----------------------------
+LS5 [90, 0] R/h 100: -1.32e-03, orders 1.99 2.00, distorted -4.14e-03
+__________________ test_ls5_cylindrical_panels[[90, 0]-1000] ___________________
+----------------------------- Captured stdout call -----------------------------
+LS5 [90, 0] R/h 1000: -1.32e-03, orders 1.99 2.00, distorted -1.76e-03
+__________________ test_ls5_cylindrical_panels[[0, 90, 0]-10] __________________
+----------------------------- Captured stdout call -----------------------------
+LS5 [0, 90, 0] R/h 10: -9.03e-04, orders 2.00 2.00, distorted -2.80e-03
+_________________ test_ls5_cylindrical_panels[[0, 90, 0]-100] __________________
+----------------------------- Captured stdout call -----------------------------
+LS5 [0, 90, 0] R/h 100: -1.33e-03, orders 1.99 2.00, distorted -4.16e-03
+_________________ test_ls5_cylindrical_panels[[0, 90, 0]-1000] _________________
+----------------------------- Captured stdout call -----------------------------
+LS5 [0, 90, 0] R/h 1000: -1.33e-03, orders 1.99 2.00, distorted -1.58e-03
+__________ test_ls6b_stresses_printed_for_the_problem_of_pagano[100] ___________
+----------------------------- Captured stdout call -----------------------------
+LS6b 100 (np.float64(0.5388473269315882), np.float64(0.27100666359926556), np.float64(0.338798382851523)) deflection 0.43459876805148423
+_______ test_ls6c_the_theory_approaches_elasticity[[45, -45]-E1/E2 = 25] _______
+----------------------------- Captured stdout call -----------------------------
+LS6c [45, -45]: a/h 10 0.22% 1.00% 1.57%, orders [1.97 1.99 1.99]
+________ test_ls6c_the_theory_approaches_elasticity[[45, -45]-IM7/8552] ________
+----------------------------- Captured stdout call -----------------------------
+LS6c [45, -45]: a/h 10 0.34% 1.01% 1.43%, orders [1.97 1.99 2.  ]
+___ test_ls6c_the_theory_approaches_elasticity[[0, 45, -45, 90]-E1/E2 = 25] ____
+----------------------------- Captured stdout call -----------------------------
+LS6c [0, 45, -45, 90]: a/h 10 1.20% 2.37% 4.34%, orders [1.92 1.98 1.98]
+____ test_ls6c_the_theory_approaches_elasticity[[0, 45, -45, 90]-IM7/8552] _____
+----------------------------- Captured stdout call -----------------------------
+LS6c [0, 45, -45, 90]: a/h 10 0.49% 1.18% 2.15%, orders [1.97 1.99 1.99]
+_____ test_ls6c_the_theory_approaches_elasticity[[30, 50, -20]-E1/E2 = 25] _____
+----------------------------- Captured stdout call -----------------------------
+LS6c [30, 50, -20]: a/h 10 1.25% 1.40% 3.40%, orders [1.92 1.99 1.99]
+______ test_ls6c_the_theory_approaches_elasticity[[30, 50, -20]-IM7/8552] ______
+----------------------------- Captured stdout call -----------------------------
+LS6c [30, 50, -20]: a/h 10 0.55% 0.92% 1.98%, orders [1.95 2.   2.  ]
+_ test_ls6c_the_theory_approaches_elasticity[[45, 0, -45, 90, 90, -45, 0, 45]-E1/E2 = 25] _
+----------------------------- Captured stdout call -----------------------------
+LS6c [45, 0, -45, 90, 90, -45, 0, 45]: a/h 10 2.33% 1.30% 4.24%, orders [1.89 1.99 1.99]
+_ test_ls6c_the_theory_approaches_elasticity[[45, 0, -45, 90, 90, -45, 0, 45]-IM7/8552] _
+----------------------------- Captured stdout call -----------------------------
+LS6c [45, 0, -45, 90, 90, -45, 0, 45]: a/h 10 1.71% 0.75% 2.10%, orders [1.95 1.99 2.  ]
+__ test_ls6c_the_theory_approaches_elasticity[[30, -30, -30, 30]-E1/E2 = 25] ___
+----------------------------- Captured stdout call -----------------------------
+LS6c [30, -30, -30, 30]: a/h 10 3.20% 1.80% 6.49%, orders [1.88 1.99 1.99]
+___ test_ls6c_the_theory_approaches_elasticity[[30, -30, -30, 30]-IM7/8552] ____
+----------------------------- Captured stdout call -----------------------------
+LS6c [30, -30, -30, 30]: a/h 10 1.69% 0.92% 2.99%, orders [1.94 2.   2.  ]
+_________ test_ls6c_the_theory_approaches_elasticity[[45]-E1/E2 = 25] __________
+----------------------------- Captured stdout call -----------------------------
+LS6c [45]: a/h 10 0.28% 1.06% 4.00%, orders [2.09 1.99 1.99]
+__________ test_ls6c_the_theory_approaches_elasticity[[45]-IM7/8552] ___________
+----------------------------- Captured stdout call -----------------------------
+LS6c [45]: a/h 10 0.36% 0.72% 2.64%, orders [2.01 1.99 1.99]
+____ test_ls6c_the_theory_approaches_elasticity[[0, 90, 90, 0]-E1/E2 = 25] _____
+----------------------------- Captured stdout call -----------------------------
+LS6c [0, 90, 90, 0]: a/h 10 0.57% 1.89% 7.53%, orders [2.25 1.99 1.99]
+_____ test_ls6c_the_theory_approaches_elasticity[[0, 90, 90, 0]-IM7/8552] ______
+----------------------------- Captured stdout call -----------------------------
+LS6c [0, 90, 90, 0]: a/h 10 0.48% 0.91% 3.18%, orders [2.01 2.   2.  ]
+_ test_ls6c_the_theory_approaches_elasticity[[2, 81, -64, 81, -34, -14]-E1/E2 = 25] _
+----------------------------- Captured stdout call -----------------------------
+LS6c [2, 81, -64, 81, -34, -14]: a/h 10 1.11% 1.83% 5.20%, orders [1.86 1.99 1.99]
+_ test_ls6c_the_theory_approaches_elasticity[[2, 81, -64, 81, -34, -14]-IM7/8552] _
+----------------------------- Captured stdout call -----------------------------
+LS6c [2, 81, -64, 81, -34, -14]: a/h 10 0.45% 0.95% 2.41%, orders [1.94 2.   2.  ]
+_ test_ls6c_the_theory_approaches_elasticity[[59, -16, 9, -85, 46, 7]-E1/E2 = 25] _
+----------------------------- Captured stdout call -----------------------------
+LS6c [59, -16, 9, -85, 46, 7]: a/h 10 1.22% 2.22% 5.93%, orders [1.94 1.99 1.99]
+_ test_ls6c_the_theory_approaches_elasticity[[59, -16, 9, -85, 46, 7]-IM7/8552] _
+----------------------------- Captured stdout call -----------------------------
+LS6c [59, -16, 9, -85, 46, 7]: a/h 10 0.66% 1.12% 2.72%, orders [1.99 1.99 2.  ]
+_ test_ls6c_the_theory_approaches_elasticity[[-31, 52, -35, -8, -66, -17]-E1/E2 = 25] _
+----------------------------- Captured stdout call -----------------------------
+LS6c [-31, 52, -35, -8, -66, -17]: a/h 10 0.80% 1.21% 3.81%, orders [1.94 1.98 1.99]
+_ test_ls6c_the_theory_approaches_elasticity[[-31, 52, -35, -8, -66, -17]-IM7/8552] _
+----------------------------- Captured stdout call -----------------------------
+LS6c [-31, 52, -35, -8, -66, -17]: a/h 10 0.58% 0.57% 1.84%, orders [1.97 2.   2.  ]
+_________ test_ls7_stresses_between_and_in_the_plies[[0, 90, 90, 0]-5] _________
+----------------------------- Captured stdout call -----------------------------
+LS7 [0, 90, 90, 0] a/h 5: tau [0.01802626 0.01071154 0.00558371], in-plane [0.01940262 0.00487149 0.00121918]
+________ test_ls7_stresses_between_and_in_the_plies[[0, 90, 90, 0]-50] _________
+----------------------------- Captured stdout call -----------------------------
+LS7 [0, 90, 90, 0] a/h 50: tau [0.01375659 0.00670389 0.00348223], in-plane [0.02506097 0.00628228 0.00157164]
+____________ test_ls7_stresses_between_and_in_the_plies[[0, 90]-5] _____________
+----------------------------- Captured stdout call -----------------------------
+LS7 [0, 90] a/h 5: tau [0.02786509 0.01599302 0.00826524], in-plane [0.02442035 0.00612085 0.0015312 ]
+____________ test_ls7_stresses_between_and_in_the_plies[[0, 90]-50] ____________
+----------------------------- Captured stdout call -----------------------------
+LS7 [0, 90] a/h 50: tau [0.02786509 0.01599302 0.00826524], in-plane [0.02442035 0.00612085 0.0015312 ]
+_________________________ test_ls9a_scordelis_lo_roof __________________________
+----------------------------- Captured stdout call -----------------------------
+LS9a [0.2990473541087332, 0.30069660304176166, 0.3014117331468541]
+_____________________________ test_ls9b_hemisphere _____________________________
+----------------------------- Captured stdout call -----------------------------
+LS9b [0.09275634083669905, 0.0932994521856028, 0.09350087443411546]
+_____________________ test_ls9c_twisted_beam[0.32-limits0] _____________________
+----------------------------- Captured stdout call -----------------------------
+LS9c 0.32 [0.9981148061871526, 0.9984639028701876]
+____________________ test_ls9c_twisted_beam[0.0032-limits1] ____________________
+----------------------------- Captured stdout call -----------------------------
+LS9c 0.0032 [0.998637547576138, 0.9982307203662227]
+_______________ test_ls9d_membrane_locking_of_distorted_elements _______________
+----------------------------- Captured stdout call -----------------------------
+LS9d 0.28700229803760013 0.11200425592789476
+______________________ test_ls10a_nafems_laminated_strip _______________________
+----------------------------- Captured stdout call -----------------------------
+LS10a 1.0553410511218702 682.2414744003786 4.077524888424532
+__________________________ test_ls10b_nafems_sandwich __________________________
+----------------------------- Captured stdout call -----------------------------
+LS10b 0.12217204627679276 [ 3.43058724e+04  1.34005551e+04 -9.76620513e+00]
+__________________ test_ls11a_frequencies[[0, 90, 90, 0]-10] ___________________
+----------------------------- Captured stdout call -----------------------------
+LS11a [0, 90, 90, 0] 10 [0.014   0.04557 0.0066  0.00985] [0.00348 0.01189 0.00165 0.00165] [0.00087 0.00295 0.00041 0.00041]
+__________________ test_ls11a_frequencies[[0, 90, 90, 0]-100] __________________
+----------------------------- Captured stdout call -----------------------------
+LS11a [0, 90, 90, 0] 100 [0.01912 0.06343 0.0782  0.18154] [0.00473 0.01514 0.01869 0.04066] [0.00118 0.00374 0.00462 0.0099 ]
+______________________ test_ls11a_frequencies[[0, 90]-10] ______________________
+----------------------------- Captured stdout call -----------------------------
+LS11a [0, 90] 10 [0.01725 0.04765 0.04765 0.01358] [0.00427 0.01336 0.01336 0.00165] [0.00107 0.00332 0.00332 0.00041]
+_____________________ test_ls11a_frequencies[[0, 90]-100] ______________________
+----------------------------- Captured stdout call -----------------------------
+LS11a [0, 90] 100 [0.01927 0.07503 0.07503 0.08037] [0.00476 0.01791 0.01791 0.01919] [0.00119 0.00443 0.00443 0.00475]
+_______ test_ls11b_buckling_under_uniform_compression[[0, 90, 90, 0]-10] _______
+----------------------------- Captured stdout call -----------------------------
+LS11b [0, 90, 90, 0] 10 [0.01521 0.01742 0.02508] [0.00377 0.00432 0.00618] [0.00094 0.00108 0.00154]
+______ test_ls11b_buckling_under_uniform_compression[[0, 90, 90, 0]-100] _______
+----------------------------- Captured stdout call -----------------------------
+LS11b [0, 90, 90, 0] 100 [0.02728 0.02537 0.05609] [0.00671 0.00624 0.01352] [0.00167 0.00155 0.00335]
+__________ test_ls11b_buckling_under_uniform_compression[[0, 90]-10] ___________
+----------------------------- Captured stdout call -----------------------------
+LS11b [0, 90] 10 [0.02183 0.03512 0.05794] [0.00539 0.00855 0.01392] [0.00134 0.00212 0.00345]
+_____________ test_ls12_same_answers_as_an_independent_code[panel] _____________
+----------------------------- Captured stdout call -----------------------------
+LS12 panel: own shear stiffness [-0.00468 -0.00264 -0.00183], theirs [-0.00475 -0.00283 -0.00194]
+_____________ test_ls12_same_answers_as_an_independent_code[skew] ______________
+----------------------------- Captured stdout call -----------------------------
+LS12 skew: own shear stiffness [0.00064 0.00218 0.00188 0.00291 0.00084], theirs [-0.00014  0.00016 -0.00013  0.00021 -0.     ]
+_____________ test_ls12_same_answers_as_an_independent_code[shear] _____________
+----------------------------- Captured stdout call -----------------------------
+LS12 shear: own shear stiffness [0.0047  0.00525 0.01169], theirs [-3.1e-04 -2.6e-04  8.0e-05]
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  pyfe3d is not installed (extra oracle)
+============================= slowest 12 durations =============================
+0.99s call     tests/toporlogy/test_laminated_shell.py::test_ls11b_buckling_under_uniform_compression[[0, 90, 90, 0]-10]
+0.90s call     tests/toporlogy/test_laminated_shell.py::test_ls9b_hemisphere
+0.86s call     tests/toporlogy/test_laminated_shell.py::test_ls5_control_flat_facets_miss_the_curvature_terms
+0.81s call     tests/toporlogy/test_laminated_shell.py::test_ls11a_frequencies[[0, 90, 90, 0]-100]
+0.79s call     tests/toporlogy/test_laminated_shell.py::test_ls9a_scordelis_lo_roof
+0.76s call     tests/toporlogy/test_laminated_shell.py::test_ls11b_buckling_under_uniform_compression[[0, 90]-10]
+0.72s call     tests/toporlogy/test_laminated_shell.py::test_ls11a_frequencies[[0, 90]-10]
+0.70s call     tests/toporlogy/test_laminated_shell.py::test_ls11a_frequencies[[0, 90, 90, 0]-10]
+0.69s call     tests/toporlogy/test_shell_crosscheck.py::test_ls12_same_answers_as_an_independent_code[panel]
+0.66s call     tests/toporlogy/test_laminated_shell.py::test_ls4_simply_supported_laminates[[0, 90]-1000.0]
+0.63s call     tests/toporlogy/test_laminated_shell.py::test_ls11b_buckling_under_uniform_compression[[0, 90, 90, 0]-100]
+0.60s call     tests/toporlogy/test_laminated_shell.py::test_ls11b_buckling_under_uniform_compression[[0, 90]-100]
+=========================== short test summary info ============================
+PASSED tests/toporlogy/test_laminated_shell.py::test_ls1_rigid_motions_of_a_warped_mesh_make_no_strain[normals of the mesh-smooth-mitc-mitc]
+PASSED tests/toporlogy/test_laminated_shell.py::test_ls1_rigid_motions_of_a_warped_mesh_make_no_strain[normals of the mesh-smooth-mitc-bilinear]
+PASSED tests/toporlogy/test_laminated_shell.py::test_ls1_rigid_motions_of_a_warped_mesh_make_no_strain[normals of the mesh-smooth-one_point-mitc]
+PASSED tests/toporlogy/test_laminated_shell.py::test_ls1_rigid_motions_of_a_warped_mesh_make_no_strain[normals of the mesh-smooth-one_point-bilinear]
+PASSED tests/toporlogy/test_laminated_shell.py::test_ls1_rigid_motions_of_a_warped_mesh_make_no_strain[normals of the mesh-smooth-full-mitc]
+PASSED tests/toporlogy/test_laminated_shell.py::test_ls1_rigid_motions_of_a_warped_mesh_make_no_strain[normals of the mesh-smooth-full-bilinear]
+PASSED tests/toporlogy/test_laminated_shell.py::test_ls1_rigid_motions_of_a_warped_mesh_make_no_strain[normals of the mesh-facet-mitc-mitc]
+PASSED tests/toporlogy/test_laminated_shell.py::test_ls1_rigid_motions_of_a_warped_mesh_make_no_strain[normals of the mesh-facet-mitc-bilinear]
+PASSED tests/toporlogy/test_laminated_shell.py::test_ls1_rigid_motions_of_a_warped_mesh_make_no_strain[normals of the mesh-facet-one_point-mitc]
+PASSED tests/toporlogy/test_laminated_shell.py::test_ls1_rigid_motions_of_a_warped_mesh_make_no_strain[normals of the mesh-facet-one_point-bilinear]
+PASSED tests/toporlogy/test_laminated_shell.py::test_ls1_rigid_motions_of_a_warped_mesh_make_no_strain[normals of the mesh-facet-full-mitc]
+PASSED tests/toporlogy/test_laminated_shell.py::test_ls1_rigid_motions_of_a_warped_mesh_make_no_strain[normals of the mesh-facet-full-bilinear]
+PASSED tests/toporlogy/test_laminated_shell.py::test_ls1_rigid_motions_of_a_warped_mesh_make_no_strain[normals averaged-smooth-mitc-mitc]
+PASSED tests/toporlogy/test_laminated_shell.py::test_ls1_rigid_motions_of_a_warped_mesh_make_no_strain[normals averaged-smooth-mitc-bilinear]
+PASSED tests/toporlogy/test_laminated_shell.py::test_ls1_rigid_motions_of_a_warped_mesh_make_no_strain[normals averaged-smooth-one_point-mitc]
+PASSED tests/toporlogy/test_laminated_shell.py::test_ls1_rigid_motions_of_a_warped_mesh_make_no_strain[normals averaged-smooth-one_point-bilinear]
+PASSED tests/toporlogy/test_laminated_shell.py::test_ls1_rigid_motions_of_a_warped_mesh_make_no_strain[normals averaged-smooth-full-mitc]
+PASSED tests/toporlogy/test_laminated_shell.py::test_ls1_rigid_motions_of_a_warped_mesh_make_no_strain[normals averaged-smooth-full-bilinear]
+PASSED tests/toporlogy/test_laminated_shell.py::test_ls1_rigid_motions_of_a_warped_mesh_make_no_strain[normals averaged-facet-mitc-mitc]
+PASSED tests/toporlogy/test_laminated_shell.py::test_ls1_rigid_motions_of_a_warped_mesh_make_no_strain[normals averaged-facet-mitc-bilinear]
+PASSED tests/toporlogy/test_laminated_shell.py::test_ls1_rigid_motions_of_a_warped_mesh_make_no_strain[normals averaged-facet-one_point-mitc]
+PASSED tests/toporlogy/test_laminated_shell.py::test_ls1_rigid_motions_of_a_warped_mesh_make_no_strain[normals averaged-facet-one_point-bilinear]
+PASSED tests/toporlogy/test_laminated_shell.py::test_ls1_rigid_motions_of_a_warped_mesh_make_no_strain[normals averaged-facet-full-mitc]
+PASSED tests/toporlogy/test_laminated_shell.py::test_ls1_rigid_motions_of_a_warped_mesh_make_no_strain[normals averaged-facet-full-bilinear]
+PASSED tests/toporlogy/test_laminated_shell.py::test_ls2_one_isotropic_layer_is_the_flat_shell_of_the_library
+PASSED tests/toporlogy/test_laminated_shell.py::test_ls3_patch_test_of_an_unsymmetric_laminate[mitc]
+PASSED tests/toporlogy/test_laminated_shell.py::test_ls3_patch_test_of_an_unsymmetric_laminate[bilinear]
+PASSED tests/toporlogy/test_laminated_shell.py::test_ls4_simply_supported_laminates[[0, 90, 90, 0]-5]
+PASSED tests/toporlogy/test_laminated_shell.py::test_ls4_simply_supported_laminates[[0, 90, 90, 0]-10]
+PASSED tests/toporlogy/test_laminated_shell.py::test_ls4_simply_supported_laminates[[0, 90, 90, 0]-100]
+PASSED tests/toporlogy/test_laminated_shell.py::test_ls4_simply_supported_laminates[[0, 90, 90, 0]-1000.0]
+PASSED tests/toporlogy/test_laminated_shell.py::test_ls4_simply_supported_laminates[[0, 90, 90, 0]-100000.0]
+PASSED tests/toporlogy/test_laminated_shell.py::test_ls4_simply_supported_laminates[[0, 90]-5]
+PASSED tests/toporlogy/test_laminated_shell.py::test_ls4_simply_supported_laminates[[0, 90]-10]
+PASSED tests/toporlogy/test_laminated_shell.py::test_ls4_simply_supported_laminates[[0, 90]-100]
+PASSED tests/toporlogy/test_laminated_shell.py::test_ls4_simply_supported_laminates[[0, 90]-1000.0]
+PASSED tests/toporlogy/test_laminated_shell.py::test_ls4_simply_supported_laminates[[0, 90]-100000.0]
+PASSED tests/toporlogy/test_laminated_shell.py::test_ls4_simply_supported_laminates[[45, -45]-5]
+PASSED tests/toporlogy/test_laminated_shell.py::test_ls4_simply_supported_laminates[[45, -45]-10]
+PASSED tests/toporlogy/test_laminated_shell.py::test_ls4_simply_supported_laminates[[45, -45]-100]
+PASSED tests/toporlogy/test_laminated_shell.py::test_ls4_simply_supported_laminates[[45, -45]-1000.0]
+PASSED tests/toporlogy/test_laminated_shell.py::test_ls4_simply_supported_laminates[[45, -45]-100000.0]
+PASSED tests/toporlogy/test_laminated_shell.py::test_ls4_simply_supported_laminates[[30, -30, 30, -30]-5]
+PASSED tests/toporlogy/test_laminated_shell.py::test_ls4_simply_supported_laminates[[30, -30, 30, -30]-10]
+PASSED tests/toporlogy/test_laminated_shell.py::test_ls4_simply_supported_laminates[[30, -30, 30, -30]-100]
+PASSED tests/toporlogy/test_laminated_shell.py::test_ls4_simply_supported_laminates[[30, -30, 30, -30]-1000.0]
+PASSED tests/toporlogy/test_laminated_shell.py::test_ls4_simply_supported_laminates[[30, -30, 30, -30]-100000.0]
+PASSED tests/toporlogy/test_laminated_shell.py::test_ls4_control_the_full_shear_field_locks
+PASSED tests/toporlogy/test_laminated_shell.py::test_ls5_cylindrical_panels[[0, 90]-10]
+PASSED tests/toporlogy/test_laminated_shell.py::test_ls5_cylindrical_panels[[0, 90]-100]
+PASSED tests/toporlogy/test_laminated_shell.py::test_ls5_cylindrical_panels[[0, 90]-1000]
+PASSED tests/toporlogy/test_laminated_shell.py::test_ls5_cylindrical_panels[[90, 0]-10]
+PASSED tests/toporlogy/test_laminated_shell.py::test_ls5_cylindrical_panels[[90, 0]-100]
+PASSED tests/toporlogy/test_laminated_shell.py::test_ls5_cylindrical_panels[[90, 0]-1000]
+PASSED tests/toporlogy/test_laminated_shell.py::test_ls5_cylindrical_panels[[0, 90, 0]-10]
+PASSED tests/toporlogy/test_laminated_shell.py::test_ls5_cylindrical_panels[[0, 90, 0]-100]
+PASSED tests/toporlogy/test_laminated_shell.py::test_ls5_cylindrical_panels[[0, 90, 0]-1000]
+PASSED tests/toporlogy/test_laminated_shell.py::test_ls5_control_flat_facets_miss_the_curvature_terms
+PASSED tests/toporlogy/test_laminated_shell.py::test_ls6a_the_exact_solution_satisfies_elasticity[4.0-[45, -45]]
+PASSED tests/toporlogy/test_laminated_shell.py::test_ls6a_the_exact_solution_satisfies_elasticity[4.0-[0, 45, -45, 90]]
+PASSED tests/toporlogy/test_laminated_shell.py::test_ls6a_the_exact_solution_satisfies_elasticity[4.0-[30, 50, -20]]
+PASSED tests/toporlogy/test_laminated_shell.py::test_ls6a_the_exact_solution_satisfies_elasticity[4.0-[45, 0, -45, 90, 90, -45, 0, 45]]
+PASSED tests/toporlogy/test_laminated_shell.py::test_ls6a_the_exact_solution_satisfies_elasticity[4.0-sandwich]
+PASSED tests/toporlogy/test_laminated_shell.py::test_ls6a_the_exact_solution_satisfies_elasticity[10.0-[45, -45]]
+PASSED tests/toporlogy/test_laminated_shell.py::test_ls6a_the_exact_solution_satisfies_elasticity[10.0-[0, 45, -45, 90]]
+PASSED tests/toporlogy/test_laminated_shell.py::test_ls6a_the_exact_solution_satisfies_elasticity[10.0-[30, 50, -20]]
+PASSED tests/toporlogy/test_laminated_shell.py::test_ls6a_the_exact_solution_satisfies_elasticity[10.0-[45, 0, -45, 90, 90, -45, 0, 45]]
+PASSED tests/toporlogy/test_laminated_shell.py::test_ls6a_the_exact_solution_satisfies_elasticity[10.0-sandwich]
+PASSED tests/toporlogy/test_laminated_shell.py::test_ls6b_stresses_printed_for_the_problem_of_pagano[100]
+PASSED tests/toporlogy/test_laminated_shell.py::test_ls6c_the_theory_approaches_elasticity[[45, -45]-E1/E2 = 25]
+PASSED tests/toporlogy/test_laminated_shell.py::test_ls6c_the_theory_approaches_elasticity[[45, -45]-IM7/8552]
+PASSED tests/toporlogy/test_laminated_shell.py::test_ls6c_the_theory_approaches_elasticity[[0, 45, -45, 90]-E1/E2 = 25]
+PASSED tests/toporlogy/test_laminated_shell.py::test_ls6c_the_theory_approaches_elasticity[[0, 45, -45, 90]-IM7/8552]
+PASSED tests/toporlogy/test_laminated_shell.py::test_ls6c_the_theory_approaches_elasticity[[30, 50, -20]-E1/E2 = 25]
+PASSED tests/toporlogy/test_laminated_shell.py::test_ls6c_the_theory_approaches_elasticity[[30, 50, -20]-IM7/8552]
+PASSED tests/toporlogy/test_laminated_shell.py::test_ls6c_the_theory_approaches_elasticity[[45, 0, -45, 90, 90, -45, 0, 45]-E1/E2 = 25]
+PASSED tests/toporlogy/test_laminated_shell.py::test_ls6c_the_theory_approaches_elasticity[[45, 0, -45, 90, 90, -45, 0, 45]-IM7/8552]
+PASSED tests/toporlogy/test_laminated_shell.py::test_ls6c_the_theory_approaches_elasticity[[30, -30, -30, 30]-E1/E2 = 25]
+PASSED tests/toporlogy/test_laminated_shell.py::test_ls6c_the_theory_approaches_elasticity[[30, -30, -30, 30]-IM7/8552]
+PASSED tests/toporlogy/test_laminated_shell.py::test_ls6c_the_theory_approaches_elasticity[[45]-E1/E2 = 25]
+PASSED tests/toporlogy/test_laminated_shell.py::test_ls6c_the_theory_approaches_elasticity[[45]-IM7/8552]
+PASSED tests/toporlogy/test_laminated_shell.py::test_ls6c_the_theory_approaches_elasticity[[0, 90, 90, 0]-E1/E2 = 25]
+PASSED tests/toporlogy/test_laminated_shell.py::test_ls6c_the_theory_approaches_elasticity[[0, 90, 90, 0]-IM7/8552]
+PASSED tests/toporlogy/test_laminated_shell.py::test_ls6c_the_theory_approaches_elasticity[[2, 81, -64, 81, -34, -14]-E1/E2 = 25]
+PASSED tests/toporlogy/test_laminated_shell.py::test_ls6c_the_theory_approaches_elasticity[[2, 81, -64, 81, -34, -14]-IM7/8552]
+PASSED tests/toporlogy/test_laminated_shell.py::test_ls6c_the_theory_approaches_elasticity[[59, -16, 9, -85, 46, 7]-E1/E2 = 25]
+PASSED tests/toporlogy/test_laminated_shell.py::test_ls6c_the_theory_approaches_elasticity[[59, -16, 9, -85, 46, 7]-IM7/8552]
+PASSED tests/toporlogy/test_laminated_shell.py::test_ls6c_the_theory_approaches_elasticity[[-31, 52, -35, -8, -66, -17]-E1/E2 = 25]
+PASSED tests/toporlogy/test_laminated_shell.py::test_ls6c_the_theory_approaches_elasticity[[-31, 52, -35, -8, -66, -17]-IM7/8552]
+PASSED tests/toporlogy/test_laminated_shell.py::test_ls6d_controls_wrong_shear_models_do_not_approach_elasticity
+PASSED tests/toporlogy/test_laminated_shell.py::test_ls7_stresses_between_and_in_the_plies[[0, 90, 90, 0]-5]
+PASSED tests/toporlogy/test_laminated_shell.py::test_ls7_stresses_between_and_in_the_plies[[0, 90, 90, 0]-50]
+PASSED tests/toporlogy/test_laminated_shell.py::test_ls7_stresses_between_and_in_the_plies[[0, 90]-5]
+PASSED tests/toporlogy/test_laminated_shell.py::test_ls7_stresses_between_and_in_the_plies[[0, 90]-50]
+PASSED tests/toporlogy/test_laminated_shell.py::test_ls8_temperature_of_a_free_unsymmetric_plate[100.0-0.0]
+PASSED tests/toporlogy/test_laminated_shell.py::test_ls8_temperature_of_a_free_unsymmetric_plate[0.0-3000.0]
+PASSED tests/toporlogy/test_laminated_shell.py::test_ls8_temperature_of_a_free_unsymmetric_plate[100.0--2000.0]
+PASSED tests/toporlogy/test_laminated_shell.py::test_ls9a_scordelis_lo_roof
+PASSED tests/toporlogy/test_laminated_shell.py::test_ls9b_hemisphere
+PASSED tests/toporlogy/test_laminated_shell.py::test_ls9c_twisted_beam[0.32-limits0]
+PASSED tests/toporlogy/test_laminated_shell.py::test_ls9c_twisted_beam[0.0032-limits1]
+PASSED tests/toporlogy/test_laminated_shell.py::test_ls9d_membrane_locking_of_distorted_elements
+PASSED tests/toporlogy/test_laminated_shell.py::test_ls10a_nafems_laminated_strip
+PASSED tests/toporlogy/test_laminated_shell.py::test_ls10b_nafems_sandwich
+PASSED tests/toporlogy/test_laminated_shell.py::test_ls11a_frequencies[[0, 90, 90, 0]-10]
+PASSED tests/toporlogy/test_laminated_shell.py::test_ls11a_frequencies[[0, 90, 90, 0]-100]
+PASSED tests/toporlogy/test_laminated_shell.py::test_ls11a_frequencies[[0, 90]-10]
+PASSED tests/toporlogy/test_laminated_shell.py::test_ls11a_frequencies[[0, 90]-100]
+PASSED tests/toporlogy/test_laminated_shell.py::test_ls11b_buckling_under_uniform_compression[[0, 90, 90, 0]-10]
+PASSED tests/toporlogy/test_laminated_shell.py::test_ls11b_buckling_under_uniform_compression[[0, 90, 90, 0]-100]
+PASSED tests/toporlogy/test_laminated_shell.py::test_ls11b_buckling_under_uniform_compression[[0, 90]-10]
+PASSED tests/toporlogy/test_laminated_shell.py::test_ls14_a_folded_plate_keeps_its_edge
+PASSED tests/toporlogy/test_shell_crosscheck.py::test_ls12_same_answers_as_an_independent_code[panel]
+PASSED tests/toporlogy/test_shell_crosscheck.py::test_ls12_same_answers_as_an_independent_code[skew]
+PASSED tests/toporlogy/test_shell_crosscheck.py::test_ls12_same_answers_as_an_independent_code[shear]
+SKIPPED [3] tests/toporlogy/test_shell_crosscheck.py:119: pyfe3d is not installed (extra oracle)
+SKIPPED [4] tests/toporlogy/test_shell_crosscheck.py:128: pyfe3d is not installed (extra oracle)
+FAILED tests/toporlogy/test_laminated_shell.py::test_ls6b_stresses_printed_for_the_problem_of_pagano[10]
+FAILED tests/toporlogy/test_laminated_shell.py::test_ls7_stresses_between_and_in_the_plies[[45, -45]-5]
+FAILED tests/toporlogy/test_laminated_shell.py::test_ls7_stresses_between_and_in_the_plies[[45, -45]-50]
+FAILED tests/toporlogy/test_laminated_shell.py::test_ls7_stresses_between_and_in_the_plies[[30, -30, 30, -30]-5]
+FAILED tests/toporlogy/test_laminated_shell.py::test_ls7_stresses_between_and_in_the_plies[[30, -30, 30, -30]-50]
+FAILED tests/toporlogy/test_laminated_shell.py::test_ls11b_buckling_under_uniform_compression[[0, 90]-100]
+FAILED tests/toporlogy/test_laminated_shell.py::test_ls13_derivatives_in_angles_thicknesses_factors_and_loads
+FAILED tests/toporlogy/test_laminated_shell.py::test_ls14_refusals - Failed: ...
+8 failed, 115 passed, 7 skipped in 29.52s

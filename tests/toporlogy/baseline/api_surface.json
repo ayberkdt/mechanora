@@ -3019,7 +3019,8 @@
   },
   "Ply": {
    "attrs": [
-    "alpha"
+    "alpha",
+    "rho"
    ],
    "class": "Ply"
   },
@@ -3035,6 +3036,52 @@
   "ply_reduced_stiffness": "ply_reduced_stiffness(material)",
   "transformed_reduced_stiffness": "transformed_reduced_stiffness(Q,angles_deg)",
   "transformed_thermal_expansion": "transformed_thermal_expansion(alpha,angles_deg)"
+ },
+ "toporlogy.core.laminate_elasticity": {
+  "BendingProfile": {
+   "attrs": [
+    "deflection"
+   ],
+   "class": "BendingProfile"
+  },
+  "elasticity_bending": "elasticity_bending(laminate,kx,ky,q0,points)",
+  "first_order_bending": "first_order_bending(section,kx,ky,q0,places,recovery)"
+ },
+ "toporlogy.core.laminate_section": {
+  "LaminateSection": {
+   "attrs": [
+    "A",
+    "B",
+    "D",
+    "isotropic",
+    "k",
+    "mass",
+    "ply_stresses",
+    "shear",
+    "shear_from_gradients",
+    "shear_stiffness",
+    "shear_stresses",
+    "strains",
+    "thermal",
+    "thickness"
+   ],
+   "class": "LaminateSection"
+  },
+  "SHEAR_CORRECTION": "<float>",
+  "SHEAR_MODELS": "<tuple>",
+  "ShearFlow": {
+   "attrs": [
+    "at"
+   ],
+   "class": "ShearFlow"
+  },
+  "equilibrium_shear": "equilibrium_shear(Qbar,thicknesses,e_x,e_y,places)",
+  "in_plane_transformed": "in_plane_transformed(material,angles_deg)",
+  "ply_stress_matrix": "ply_stress_matrix(Q,angles_deg,thicknesses,places)",
+  "ply_transverse_shear": "ply_transverse_shear(material)",
+  "rotated_shear": "rotated_shear(G,angles_deg)",
+  "section_matrix": "section_matrix(Qbar,Gbar,thicknesses,shear,k)",
+  "shear_flow": "shear_flow(Qbar,thicknesses,abd)"
  },
  "toporlogy.core.larc04": {
   "LaRC04LinearShear": {
@@ -4596,6 +4643,38 @@
   },
   "homogenize_fft": "homogenize_fft(E,nu,D,cases,rtol,max_iter)"
  },
+ "toporlogy.fem.laminated_shell": {
+  "DIRECTORS": "<tuple>",
+  "LaminatedShell": {
+   "attrs": [
+    "acceleration_load",
+    "assemble",
+    "boundary_edges",
+    "buckling",
+    "element_stiffness",
+    "factorized",
+    "geometric_matrix",
+    "line_load",
+    "mass",
+    "mass_matrix",
+    "modes",
+    "ply_stresses",
+    "pressure_load",
+    "resultants",
+    "shear_stresses",
+    "solve",
+    "strain_gradients",
+    "strain_matrix",
+    "strains",
+    "surface_load",
+    "thermal_load"
+   ],
+   "class": "LaminatedShell"
+  },
+  "MEMBRANES": "<tuple>",
+  "SHEARS": "<tuple>",
+  "corner_directors": "corner_directors(mesh,crease)"
+ },
  "toporlogy.fem.lattice": {
   "lattice_stiffness": "lattice_stiffness(name,density,n,nu,void,subsamples,full)",
   "lattice_table": "lattice_table(names,densities,n)"
@@ -5524,17 +5603,21 @@
   "ShellMesh": {
    "attrs": [
     "ne",
-    "nn"
+    "nn",
+    "normals"
    ],
    "class": "ShellMesh"
   },
   "bending_matrix": "bending_matrix(a,b,t,nu)",
+  "boundary_edges": "boundary_edges(mesh,nodes)",
   "cylinder_surface": "cylinder_surface(radius,length,n_theta,n_z,angle)",
   "drilling_matrix": "drilling_matrix(a,b,t,nu,drill)",
+  "edge_load": "edge_load(mesh,nodes,force,moment)",
   "facet_frame": "facet_frame(X)",
   "facet_matrix": "facet_matrix(X,t,nu,drill)",
   "flat_rectangle": "flat_rectangle(lx,ly,nx,ny)",
-  "membrane_matrix": "membrane_matrix(a,b,t,nu)"
+  "membrane_matrix": "membrane_matrix(a,b,t,nu)",
+  "parametric_surface": "parametric_surface(f,nx,ny,normal)"
  },
  "toporlogy.fem.steady_heat": {
   "FaceSet": {
