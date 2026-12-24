@@ -19,7 +19,7 @@ from toporlogy.fem.laminated_shell import LaminatedShell
 from toporlogy.fem.shell import ShellMesh, flat_rectangle
 from toporlogy.fem.shell_nonlinear import EquilibriumPoint, NonlinearShell
 from toporlogy.optimization.design_space import DesignVariable
-from toporlogy.optimization.laminate_design import LaminateModel, LaminatePhysics, Layer, LayUp, PlyMaterial
+from toporlogy.optimization.laminate_design import LaminateModel, LaminatePhysics, DesignLayer, LayUp, PlyMaterial
 from toporlogy.optimization.laminate_responses import DelaminationIndex, LaminateMass
 from toporlogy.optimization.local import Aggregated
 from toporlogy.optimization.responses import EvalContext
@@ -245,8 +245,8 @@ CORE = PlyMaterial(ElasticTensor.orthotropic(1.0, 1.0, 1000.0, 1.0, 400.0, 200.0
 
 def test_dg7_index_and_derivatives() -> None:
     v = [DesignVariable("a", -90, 90), DesignVariable("t", 0.05, 0.4), DesignVariable("c", 5.0, 40.0), DesignVariable("u", 0.05, 0.3)]
-    lay = LayUp((Layer(CFRP, "a", "t"), Layer(CFRP, 90.0, "u"), Layer(CFRP, "-a", "t"), Layer(CORE, 0.0, "c"),
-                 Layer(CFRP, "a", "u"), Layer(CFRP, 0.0, "t")))
+    lay = LayUp((DesignLayer(CFRP, "a", "t"), DesignLayer(CFRP, 90.0, "u"), DesignLayer(CFRP, "-a", "t"), DesignLayer(CORE, 0.0, "c"),
+                 DesignLayer(CFRP, "a", "u"), DesignLayer(CFRP, 0.0, "t")))
     mesh = flat_rectangle(300.0, 200.0, 8, 6)
     m = LaminateModel(mesh, lay, v, held(mesh, {"left": tuple(range(6))}))
     F = np.stack([m.shell.line_load(mesh.node_sets["right"], (-9000.0, 3000.0, 0.0)), m.shell.pressure_load(-0.02)], 1)
@@ -267,7 +267,7 @@ def test_dg7_index_and_derivatives() -> None:
         ev = st.evaluate(x)
         a, b = np.vstack([ev.df0, ev.dg])[1], _differences(st, x, 1e-4)[1]
         err.append(float(np.abs(a - b).max() / np.abs(b).max()))
-    plain = LaminateModel(mesh, LayUp((Layer(CFRP, 0.0, 0.2), Layer(CFRP, 90.0, 0.2), Layer(CFRP, 45.0, "t")), True), v[1:2],
+    plain = LaminateModel(mesh, LayUp((DesignLayer(CFRP, 0.0, 0.2), DesignLayer(CFRP, 90.0, 0.2), DesignLayer(CFRP, 45.0, "t")), True), v[1:2],
                           m.shell.fixed)
     print("DG7 against the section by section value", worst, "derivatives", err)
     assert worst <= 1e-8 and max(err) <= 1e-5
@@ -287,6 +287,6 @@ def test_dg8_refusals() -> None:
         with pytest.raises(ValueError, match="G > 0"):
             DelaminationIndex(*bad)
     mesh = flat_rectangle(10.0, 10.0, 1, 1)
-    single = LaminateModel(mesh, LayUp((Layer(CFRP, 0.0, "t"),)), [DesignVariable("t", 0.1, 1.0)], held(mesh, {"left": (0, 1, 2)}))
+    single = LaminateModel(mesh, LayUp((DesignLayer(CFRP, 0.0, "t"),)), [DesignVariable("t", 0.1, 1.0)], held(mesh, {"left": (0, 1, 2)}))
     with pytest.raises(ValueError, match="no interface"):
         DelaminationIndex(0.3).interfaces(single)

@@ -57,7 +57,7 @@ from toporlogy.fem.mesh.laminate_damage import NotchedLaminate, transfer_length
 from toporlogy.fem.shell import ShellMesh, flat_rectangle
 from toporlogy.fem.shell_nonlinear import NonlinearShell, imperfect
 from toporlogy.optimization.design_space import DesignVariable
-from toporlogy.optimization.laminate_design import (LaminateModel, LaminatePhysics, LayUp, Layer, PlyMaterial,
+from toporlogy.optimization.laminate_design import (LaminateModel, LaminatePhysics, LayUp, DesignLayer, PlyMaterial,
                                                     laminate_study)
 from toporlogy.optimization.laminate_failure import ply_failure_index
 from toporlogy.optimization.laminate_responses import (BucklingRatio, DelaminationIndex, FrequencyRatio,
@@ -154,8 +154,8 @@ def continuous_problem(cells: int) -> Study:
     p = Panel(cells)
     v = [DesignVariable("t45", 0.05, 0.8), DesignVariable("t0", 0.05, 0.8), DesignVariable("t90", 0.05, 0.8),
          DesignVariable("c", 6.0, 40.0)]
-    face = (Layer(p.ply, 45.0, "t45"), Layer(p.ply, -45.0, "t45"), Layer(p.ply, 0.0, "t0"), Layer(p.ply, 90.0, "t90"))
-    m = p.model(LayUp(face, True, Layer(p.core, 0.0, "c")), v)
+    face = tuple(DesignLayer(p.ply, a, t) for a, t in ((45.0, "t45"), (-45.0, "t45"), (0.0, "t0"), (90.0, "t90")))
+    m = p.model(LayUp(face, True, DesignLayer(p.core, 0.0, "c")), v)
     dT0, dT1 = p.temperatures(20.0)
     c = [Constraint(FrequencyRatio(F_MIN, 6), 1.0), Constraint(BucklingRatio(BUCKLING, 4, cases=[0, 1]), 1.0),
          Constraint(Aggregated(DelaminationIndex(p.tough.matrix_tension), "pmean", 20.0, adaptive=0.5,
@@ -180,9 +180,9 @@ def continuous_design(cells: int, iterations: int = 60) -> dict[str, Any]:
 # ------------------------------------------------------------------------------------------------- 2 whole plies
 def laid(p: Panel, half: tuple[float, ...], core: float, held: bool = False) -> tuple[LaminateModel, torch.Tensor]:
     """The model of a finished stack; its only variable is the thickness of the core."""
-    face = tuple(Layer(p.ply, a, PLY_T) for a in half)
+    face = tuple(DesignLayer(p.ply, a, PLY_T) for a in half)
     v = DesignVariable("c", 0.5 * core, 1.5 * core)
-    return (p.model(LayUp(face, True, Layer(p.core, 0.0, "c")), [v], held),
+    return (p.model(LayUp(face, True, DesignLayer(p.core, 0.0, "c")), [v], held),
             torch.tensor([float(core)], dtype=torch.float64))
 
 

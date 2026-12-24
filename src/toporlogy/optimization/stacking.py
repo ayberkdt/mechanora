@@ -48,7 +48,7 @@ from scipy.optimize import Bounds, LinearConstraint, milp
 from toporlogy.core.laminate import Laminate, Ply, transformed_reduced_stiffness, ply_reduced_stiffness
 from toporlogy.core.laminate_section import LaminateSection
 
-__all__ = ["StackingRules", "broken_rules", "Catalogue", "Cut", "StackResult", "StackingSearch", "plate_check",
+__all__ = ["StackingRules", "broken_rules", "Catalogue", "BoundCut", "StackResult", "StackingSearch", "plate_check",
            "shell_check"]
 
 
@@ -132,7 +132,7 @@ class Catalogue:
 
 
 @dataclass(frozen=True)
-class Cut:
+class BoundCut:
     """``G`` (8, 8) and ``g`` of one shape (module notes), with ``rest``: the part of its energy outside C : G."""
 
     G: np.ndarray
@@ -162,7 +162,7 @@ class StackResult:
     shares: np.ndarray | None = None
 
 
-Check = Callable[[LaminateSection], tuple[dict[str, float], list[Cut]]]
+Check = Callable[[LaminateSection], tuple[dict[str, float], list[BoundCut]]]
 
 
 class StackingSearch:
@@ -180,7 +180,7 @@ class StackingSearch:
         self.catalogue, self.slots, self.rules, self.check, self.core, self.shear = (catalogue, slots, rules, check,
                                                                                      core, shear)
         self.n_entries = len(catalogue.entries)
-        self.cuts: list[Cut] = []
+        self.cuts: list[BoundCut] = []
         self.checked: dict[tuple[int, ...], tuple[dict[str, float], np.ndarray]] = {}      # margins, shear stiffness
         t, m = catalogue.ply.thickness, catalogue.size
         half = 0.5 * (core.thickness if core is not None else 0.0) + slots * m * t
@@ -347,7 +347,7 @@ def plate_check(a: float, b: float, loads: Sequence[tuple[float, float, float]],
     G[:, 3, 4] = G[:, 4, 3] = al ** 2 * be ** 2
     G[:, 5, 5] = 4.0 * al ** 2 * be ** 2
 
-    def check(section: LaminateSection) -> tuple[dict[str, float], list[Cut]]:
+    def check(section: LaminateSection) -> tuple[dict[str, float], list[BoundCut]]:
         margins, cuts = {}, []
         for i, (Nx, Ny, need) in enumerate(loads):
             g = (Nx * al ** 2 + Ny * be ** 2) * need
@@ -356,7 +356,7 @@ def plate_check(a: float, b: float, loads: Sequence[tuple[float, float, float]],
                 raise ValueError(f"load {i} does not compress the plate")
             lam = np.einsum("kij,ij->k", G[on], section.matrix) / g[on]
             margins[f"buckling {i}"] = float(lam.min())
-            cuts += [Cut(x, float(v), 0.0, f"buckling {i}") for x, v in zip(G[on], g[on], strict=True)]
+            cuts += [BoundCut(x, float(v), 0.0, f"buckling {i}") for x, v in zip(G[on], g[on], strict=True)]
         return margins, cuts
 
     return check
@@ -380,7 +380,7 @@ def shell_check(shell: Any, buckling: Sequence[tuple[Any, float]] = (), frequenc
         whole = shell.stiffness_form(torch.from_numpy(C), phi).numpy()
         return G, whole - np.einsum("kij,ij->k", G, C[0])
 
-    def check(section: LaminateSection) -> tuple[dict[str, float], list[Cut]]:
+    def check(section: LaminateSection) -> tuple[dict[str, float], list[BoundCut]]:
         C = np.broadcast_to(section.matrix, (shell.mesh.ne, 8, 8)).copy()
         margins, cuts = {}, []
         for i, (N, need) in enumerate(buckling):
@@ -392,7 +392,7 @@ def shell_check(shell: Any, buckling: Sequence[tuple[Any, float]] = (), frequenc
             G, rest = form(phi, C)
             state = np.array(np.broadcast_to(_state(N, shell), (shell.mesh.ne, 4, 3)))
             g = -shell.geometric_form(torch.from_numpy(state), phi).numpy()
-            cuts += [Cut(G[k], float(g[k]) * need, float(rest[k]), name) for k in range(lam.size)]
+            cuts += [BoundCut(G[k], float(g[k]) * need, float(rest[k]), name) for k in range(lam.size)]
         if frequency is not None:
             if section.mass is None:
                 raise ValueError("a frequency needs the density of every ply")
@@ -402,7 +402,7 @@ def shell_check(shell: Any, buckling: Sequence[tuple[Any, float]] = (), frequenc
             margins["frequency"] = float(w[0]) ** 2 / need
             G, rest = form(phi, C)
             g = shell.mass_form(torch.from_numpy(I), phi).numpy() * need
-            cuts += [Cut(G[k], float(g[k]), float(rest[k]), "frequency") for k in range(w.size)]
+            cuts += [BoundCut(G[k], float(g[k]), float(rest[k]), "frequency") for k in range(w.size)]
         if further is not None:
             margins.update(further(section))
         return margins, cuts

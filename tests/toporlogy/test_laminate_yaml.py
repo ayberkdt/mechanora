@@ -23,7 +23,7 @@ from toporlogy.execution.cli import main
 from toporlogy.fem.laminated_shell import LaminatedShell
 from toporlogy.fem.shell import flat_rectangle, parametric_surface
 from toporlogy.optimization.design_space import DesignVariable
-from toporlogy.optimization.laminate_design import LaminateModel, LaminatePhysics, Layer, LayUp, PlyMaterial, laminate_study
+from toporlogy.optimization.laminate_design import LaminateModel, LaminatePhysics, DesignLayer, LayUp, PlyMaterial, laminate_study
 from toporlogy.optimization.laminate_responses import (BucklingRatio, DelaminationIndex, DisplacementRatio, FrequencyRatio,
                                                        LaminateMass, ply_constraints)
 from toporlogy.optimization.local import Aggregated
@@ -51,7 +51,7 @@ def test_yl1_the_configuration_is_the_python_study() -> None:
     mesh = flat_rectangle(800, 500, 6, 4)
     s = mesh.node_sets
     v = [DesignVariable("t45", 0.05, 0.8), DesignVariable("t0", 0.05, 0.8), DesignVariable("t90", 0.05, 0.8), DesignVariable("core", 6, 40)]
-    lay = LayUp((Layer(ply, 45, "t45"), Layer(ply, -45, "t45"), Layer(ply, 0, "t0"), Layer(ply, 90, "t90")), True, Layer(core, 0, "core"))
+    lay = LayUp((DesignLayer(ply, 45, "t45"), DesignLayer(ply, -45, "t45"), DesignLayer(ply, 0, "t0"), DesignLayer(ply, 90, "t90")), True, DesignLayer(core, 0, "core"))
     m = LaminateModel(mesh, lay, v, sorted({*held(mesh, {"left": (2,), "right": (2,), "top": (2,), "bottom": (1, 2)}), 0}))
     near = (np.abs(mesh.nodes[:, :2] - (400, 250)) <= 80 + 1e-9).all(axis=1)
     m.shell.add_point_mass(np.flatnonzero(near), 0.012)
@@ -110,7 +110,7 @@ def test_yl4_weight_of_the_present_design() -> None:
     """Load of a gravity field against the mass matrix, and its part in the derivatives; control: the same load held."""
     mesh = parametric_surface(lambda s, t: (100 * s, 60 * t, 12 * np.sin(np.pi * s)), 6, 5)
     v = [DesignVariable("a", -90, 90), DesignVariable("t", 0.05, 0.4), DesignVariable("u", 0.1, 0.3)]
-    lay = [LayUp((Layer(CFRP, "a", "t"), Layer(CFRP, 90.0, 0.2))), LayUp((Layer(CFRP, 0.0, "u"),))]
+    lay = [LayUp((DesignLayer(CFRP, "a", "t"), DesignLayer(CFRP, 90.0, 0.2))), LayUp((DesignLayer(CFRP, 0.0, "u"),))]
     zone = (np.arange(mesh.ne) % 3 == 0).astype(int)
     m = LaminateModel(mesh, lay, v, held(mesh, {"left": tuple(range(6))}), zone)
     m.shell.add_point_mass(mesh.node_sets["right"], 2e-6)

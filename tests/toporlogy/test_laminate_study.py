@@ -17,7 +17,7 @@ from toporlogy.core.material import OrthotropicStrength
 from toporlogy.fem.laminated_shell import LaminatedShell
 from toporlogy.fem.shell import ShellMesh, flat_rectangle, parametric_surface
 from toporlogy.optimization.design_space import DesignVariable
-from toporlogy.optimization.laminate_design import (LaminateModel, LaminatePhysics, LayUp, Layer, PlyMaterial,
+from toporlogy.optimization.laminate_design import (LaminateModel, LaminatePhysics, LayUp, DesignLayer, PlyMaterial,
                                                     laminate_study)
 from toporlogy.optimization.laminate_failure import first_ply_failure
 from toporlogy.optimization.laminate_responses import (BucklingRatio, DisplacementRatio, FrequencyRatio,
@@ -43,8 +43,8 @@ def _two_zones() -> tuple[LaminateModel, np.ndarray]:
     """Slightly curved, skew cantilever; an outer zone symmetric and balanced in one angle, an inner one unsymmetric."""
     v = [DesignVariable("a", -90, 90), DesignVariable("b", -90, 90), DesignVariable("ta", 0.1, 1.0),
          DesignVariable("tb", 0.1, 1.0), DesignVariable("tc", 0.1, 1.0)]
-    one = LayUp((Layer(CFRP, "a", "ta"), Layer(CFRP, "-a", "ta"), Layer(CFRP, "b", "tb"), Layer(CFRP, 90.0, "tc")), True)
-    two = LayUp((Layer(CFRP, "a", "ta"), Layer(CFRP, "b", "tc"), Layer(CFRP, 0.0, 0.3)))
+    one = LayUp((DesignLayer(CFRP, "a", "ta"), DesignLayer(CFRP, "-a", "ta"), DesignLayer(CFRP, "b", "tb"), DesignLayer(CFRP, 90.0, "tc")), True)
+    two = LayUp((DesignLayer(CFRP, "a", "ta"), DesignLayer(CFRP, "b", "tc"), DesignLayer(CFRP, 0.0, 0.3)))
     mesh = parametric_surface(lambda s, t: (300 * s + 50 * t, 200 * t, 20 * np.sin(np.pi * s) * t), 10, 6)
     zone = (mesh.nodes[mesh.facets].mean(axis=1)[:, 0] > 150).astype(int)
     m = LaminateModel(mesh, [one, two], v, held(mesh, {"left": tuple(range(6))}), zone)
@@ -59,9 +59,9 @@ def test_st1_ply_index_of_constant_strains_is_that_of_laminate_theory(criterion:
     mesh = parametric_surface(lambda s, t: (30 * s + 5 * t * s, 20 * t + 3 * s * t, 0 * s), 3, 2)
     for _ in range(5):
         n = int(rng.integers(2, 6))
-        lay = LayUp(tuple(Layer(CFRP, float(a), float(t)) for a, t in zip(rng.uniform(-90, 90, n), rng.uniform(0.1, 0.4, n),
+        lay = LayUp(tuple(DesignLayer(CFRP, float(a), float(t)) for a, t in zip(rng.uniform(-90, 90, n), rng.uniform(0.1, 0.4, n),
                                                                          strict=True)))
-        lay = LayUp((*lay.layers, Layer(CFRP, "x", 0.2)))
+        lay = LayUp((*lay.layers, DesignLayer(CFRP, "x", 0.2)))
         model = LaminateModel(mesh, lay, [DesignVariable("x", -90, 90)])
         p = np.array([float(rng.uniform(-90, 90))])
         lam = model.laminates(p)[0]
@@ -113,7 +113,7 @@ def test_st2_derivatives_of_all_responses() -> None:
 def _square() -> LaminateModel:
     v = [DesignVariable("t0", 0.5, 1.5), DesignVariable("t90", 0.5, 1.5)]
     mesh = flat_rectangle(200.0, 200.0, 8, 8)
-    return LaminateModel(mesh, LayUp((Layer(CFRP, 0.0, "t0"), Layer(CFRP, 90.0, "t90"))), v,
+    return LaminateModel(mesh, LayUp((DesignLayer(CFRP, 0.0, "t0"), DesignLayer(CFRP, 90.0, "t90"))), v,
                          held(mesh, {"left": (1, 2, 3), "right": (1, 2, 3), "bottom": (0, 2, 4), "top": (0, 2, 4)}))
 
 
@@ -135,7 +135,7 @@ def test_st3b_the_same_with_a_response_that_sees_the_pair() -> None:
 def test_st3_a_double_frequency_has_a_derivative_when_both_modes_are_taken() -> None:
     v = [DesignVariable("t0", 0.5, 1.5), DesignVariable("t90", 0.5, 1.5)]
     mesh = flat_rectangle(200.0, 200.0, 8, 8)
-    model = LaminateModel(mesh, LayUp((Layer(CFRP, 0.0, "t0"), Layer(CFRP, 90.0, "t90"))), v,
+    model = LaminateModel(mesh, LayUp((DesignLayer(CFRP, 0.0, "t0"), DesignLayer(CFRP, 90.0, "t90"))), v,
                           held(mesh, {"left": (1, 2, 3), "right": (1, 2, 3), "bottom": (0, 2, 4), "top": (0, 2, 4)}))
     x, out = np.array([0.5, 0.5]), {}
     for n in (2, 3):                                                                 # (1,1) | (1,2) and (2,1) coincide
@@ -151,7 +151,7 @@ def test_st3_a_double_frequency_has_a_derivative_when_both_modes_are_taken() -> 
 # ------------------------------------------------------------------------------------------------- ST4 to ST6 designs
 def test_st4_the_angle_of_the_highest_frequency() -> None:
     mesh, h = flat_rectangle(200.0, 200.0, 16, 16), 2.0
-    lay = LayUp(tuple(Layer(CFRP, s, h / 8) for s in ("a", "-a") * 4))
+    lay = LayUp(tuple(DesignLayer(CFRP, s, h / 8) for s in ("a", "-a") * 4))
     model = LaminateModel(mesh, lay, [DesignVariable("a", 0, 90)],
                           held(mesh, {"left": (0, 2, 3), "right": (0, 2, 3), "bottom": (1, 2, 4), "top": (1, 2, 4)}))
     fr = FrequencyRatio(1.0, 3)
@@ -182,7 +182,7 @@ def test_st5_the_lightest_plate_that_does_not_buckle() -> None:
     mesh = flat_rectangle(a, b, 32, 16)
     middle = int(np.argmin(np.linalg.norm(mesh.nodes - [a / 2, 0, 0], axis=1)))
     fixed = [*held(mesh, {"left": (1, 2, 3), "right": (1, 2, 3), "bottom": (2, 4), "top": (2, 4)}), 6 * middle]
-    model = LaminateModel(mesh, LayUp((Layer(CFRP, 0.0, "t0"), Layer(CFRP, 90.0, "t90")), True), v, fixed)
+    model = LaminateModel(mesh, LayUp((DesignLayer(CFRP, 0.0, "t0"), DesignLayer(CFRP, 90.0, "t90")), True), v, fixed)
     F = model.shell.line_load(mesh.node_sets["right"], (-N * b, 0, 0)) + \
         model.shell.line_load(mesh.node_sets["left"], (N * b, 0, 0))
     st = laminate_study(model, F, LaminateMass(), [Constraint(BucklingRatio(1.0, 4, 20.0), 1.0)], MMA(move=0.1))
@@ -215,8 +215,8 @@ def _strong(cons: Any, x0: float, iterations: int, tol: float) -> tuple[float, f
     """Mass over that of SLSQP on laminate theory, largest index of the design, result of the study."""
     N, best = MEMBRANE, _best_thickness()
     mesh = flat_rectangle(100.0, 100.0, 4, 4)
-    model = LaminateModel(mesh, LayUp((Layer(CFRP, 0.0, "a"), Layer(CFRP, 45.0, "b"), Layer(CFRP, -45.0, "c"),
-                                       Layer(CFRP, 90.0, "d")), True),
+    model = LaminateModel(mesh, LayUp((DesignLayer(CFRP, 0.0, "a"), DesignLayer(CFRP, 45.0, "b"), DesignLayer(CFRP, -45.0, "c"),
+                                       DesignLayer(CFRP, 90.0, "d")), True),
                           [DesignVariable(k, 0.02, 3.0) for k in "abcd"],
                           [0, 1, 2, 3, 4, 6 * 4 + 1])                                 # statically determined
     F = sum(model.shell.line_load(mesh.node_sets[k], f) for k, f in
@@ -277,12 +277,12 @@ def test_st7_the_model_is_the_shell_of_its_laminates(limit: float) -> None:
 
 def test_st8_interlaminar_index_of_the_nafems_strip() -> None:
     ply = PlyMaterial(ElasticTensor.orthotropic(1e5, 5e3, 5e3, 3e3, 3e3, 2e3, 0.4, 0.4, 0.3))
-    layers = [Layer(ply, a, t) for a, t in zip([0.0, 90.0, 0.0, 90.0, 0.0, 90.0], [.1, .1, .1, .4, .1, .1], strict=True)]
+    layers = [DesignLayer(ply, a, t) for a, t in zip([0.0, 90.0, 0.0, 90.0, 0.0, 90.0], [.1, .1, .1, .4, .1, .1], strict=True)]
     mesh = flat_rectangle(25.0, 5.0, 50, 10)
     X = mesh.nodes
     fixed = [6 * int(k) + 2 for k in np.flatnonzero(np.abs(X[:, 0] - 10) < 1e-9)] + \
         held(mesh, {"right": (0, 4, 5), "bottom": (1, 3, 5)})
-    model = LaminateModel(mesh, LayUp((*layers, Layer(ply, 0.0, "t"))), [DesignVariable("t", 0.05, 0.15)], fixed)
+    model = LaminateModel(mesh, LayUp((*layers, DesignLayer(ply, 0.0, "t"))), [DesignVariable("t", 0.05, 0.15)], fixed)
     F = model.shell.line_load(mesh.node_sets["right"], (0, 0, -25.0))
     physics = LaminatePhysics(model)
     p = torch.tensor([0.1], dtype=torch.float64)
@@ -298,21 +298,21 @@ def test_st9_refusals() -> None:
     mesh = flat_rectangle(1.0, 1.0, 1, 1)
     v = [DesignVariable("a", -90, 90)]
     with pytest.raises(ValueError, match="not declared"):
-        LaminateModel(mesh, LayUp((Layer(CFRP, "b", 0.1),)), v)
+        LaminateModel(mesh, LayUp((DesignLayer(CFRP, "b", 0.1),)), v)
     with pytest.raises(ValueError, match="not used"):
-        LaminateModel(mesh, LayUp((Layer(CFRP, 0.0, 0.1),)), v)
+        LaminateModel(mesh, LayUp((DesignLayer(CFRP, 0.0, 0.1),)), v)
     with pytest.raises(ValueError, match="only an angle"):
-        LaminateModel(mesh, LayUp((Layer(CFRP, 0.0, "-a"),)), [DesignVariable("a", 0.1, 1)])
+        LaminateModel(mesh, LayUp((DesignLayer(CFRP, 0.0, "-a"),)), [DesignVariable("a", 0.1, 1)])
     with pytest.raises(ValueError, match="must be positive"):
-        LaminateModel(mesh, LayUp((Layer(CFRP, 0.0, "a"),)), [DesignVariable("a", 0.0, 1)])
+        LaminateModel(mesh, LayUp((DesignLayer(CFRP, 0.0, "a"),)), [DesignVariable("a", 0.0, 1)])
     with pytest.raises(ValueError, match="continuous"):
-        LaminateModel(mesh, LayUp((Layer(CFRP, "a", 0.1),)), [DesignVariable("a", 0, 90, "integer")])
+        LaminateModel(mesh, LayUp((DesignLayer(CFRP, "a", 0.1),)), [DesignVariable("a", 0, 90, "integer")])
     with pytest.raises(TypeError, match="ElasticTensor"):
         PlyMaterial("carbon")                                                         # type: ignore[arg-type]
-    with pytest.raises(ValueError, match="at least one Layer"):
+    with pytest.raises(ValueError, match="at least one DesignLayer"):
         LayUp(())
     bare = PlyMaterial(CFRP.stiffness)
-    model = LaminateModel(mesh, LayUp((Layer(bare, "a", 0.1),)), v, held(mesh, {"left": tuple(range(6))}))
+    model = LaminateModel(mesh, LayUp((DesignLayer(bare, "a", 0.1),)), v, held(mesh, {"left": tuple(range(6))}))
     p, U = torch.tensor([10.0], dtype=torch.float64), torch.zeros(model.shell.ndof, 1, dtype=torch.float64)
     ctx = EvalContext(None, None, p, U, physics=LaminatePhysics(model))                               # type: ignore[arg-type]
     for r, word in ((LaminateMass(), "density"), (FrequencyRatio(1.0), "density"), (PlyIndex(), "strength"),

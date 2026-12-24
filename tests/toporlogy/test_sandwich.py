@@ -18,7 +18,7 @@ from toporlogy.core.sandwich import (CoreData, Face, SandwichSection, core_suppo
 from toporlogy.fem.laminated_shell import LaminatedShell
 from toporlogy.fem.shell import flat_rectangle
 from toporlogy.optimization.design_space import DesignVariable
-from toporlogy.optimization.laminate_design import LaminateModel, LayUp, Layer, PlyMaterial, laminate_study
+from toporlogy.optimization.laminate_design import LaminateModel, LayUp, DesignLayer, PlyMaterial, laminate_study
 from toporlogy.optimization.laminate_responses import BucklingRatio, InterlaminarIndex, LaminateMass
 from toporlogy.optimization.local import Aggregated
 from toporlogy.optimization.sandwich_responses import SANDWICH_MODES, SandwichIndex, sandwich_constraints
@@ -232,8 +232,8 @@ CORE = PlyMaterial(honeycomb(1000.0, 400.0, 200.0), 5e-11, (2e-5, 2e-5), None, "
 def test_sw8_derivatives() -> None:
     v = [DesignVariable("a", -90, 90), DesignVariable("t", 0.05, 0.4), DesignVariable("c", 5.0, 40.0),
          DesignVariable("ph", -90, 90), DesignVariable("u", 0.05, 0.3)]
-    lay = LayUp((Layer(CFRP, "a", "t"), Layer(CFRP, 90.0, "u"), Layer(CFRP, "-a", "t"), Layer(CORE, "ph", "c"),
-                 Layer(CFRP, "a", "u"), Layer(CFRP, 0.0, "t")))
+    lay = LayUp((DesignLayer(CFRP, "a", "t"), DesignLayer(CFRP, 90.0, "u"), DesignLayer(CFRP, "-a", "t"), DesignLayer(CORE, "ph", "c"),
+                 DesignLayer(CFRP, "a", "u"), DesignLayer(CFRP, 0.0, "t")))
     mesh = flat_rectangle(300.0, 200.0, 8, 6)
     m = LaminateModel(mesh, lay, v, held(mesh, {"left": tuple(range(6))}))
     F = np.stack([m.shell.line_load(mesh.node_sets["right"], (-60.0, 25.0, 0.0)), m.shell.pressure_load(-0.02)], 1)
@@ -260,7 +260,7 @@ def test_sw9_the_lightest_sandwich_plate() -> None:
     # the closed form has one uniform membrane force: the edges move freely in the plane, the middle lines hold the plate
     fix = held(mesh, {"left": (2, 3), "right": (2, 3), "bottom": (2, 4), "top": (2, 4)}) + \
         [6 * k + i for k, xyz in enumerate(mesh.nodes) for i in (0, 1) if abs(xyz[i] - b / 2) < 1e-9]
-    model = LaminateModel(mesh, LayUp((Layer(al, 0.0, "tf"),), True, Layer(foam, 0.0, "tc")), v, sorted(set(fix)))
+    model = LaminateModel(mesh, LayUp((DesignLayer(al, 0.0, "tf"),), True, DesignLayer(foam, 0.0, "tc")), v, sorted(set(fix)))
     P = N0 * b                                                                         # line_load takes the whole force
     F = model.shell.line_load(mesh.node_sets["left"], (P, 0, 0)) + model.shell.line_load(mesh.node_sets["right"], (-P, 0, 0))
 
@@ -309,8 +309,8 @@ def test_sw10_wrong_models_are_seen() -> None:
 
 
 def test_sw11_lay_ups_with_a_core_and_refusals() -> None:
-    face = (Layer(CFRP, 0.0, 0.2), Layer(CFRP, 90.0, 0.1))
-    core = Layer(CORE, 0.0, "c")
+    face = (DesignLayer(CFRP, 0.0, 0.2), DesignLayer(CFRP, 90.0, 0.1))
+    core = DesignLayer(CORE, 0.0, "c")
     v = [DesignVariable("c", 5.0, 40.0)]
     mesh = flat_rectangle(100.0, 100.0, 2, 2)
     short, full = LayUp(face, True, core), LayUp((*face, core, *face[::-1]))
@@ -323,7 +323,7 @@ def test_sw11_lay_ups_with_a_core_and_refusals() -> None:
     with pytest.raises(ValueError, match="symmetric"):
         LayUp(face, False, core)
     with pytest.raises(ValueError, match="no zone has a core"):
-        sandwich_constraints(LaminateModel(mesh, LayUp((*face, Layer(CFRP, 0.0, "c"))), v))
+        sandwich_constraints(LaminateModel(mesh, LayUp((*face, DesignLayer(CFRP, 0.0, "c"))), v))
     with pytest.raises(ValueError, match="S13 and S23"):
         CoreData(S13=1.0)
     with pytest.raises(ValueError, match="mode"):

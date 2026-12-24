@@ -455,18 +455,17 @@ def build_laminate(r: dict[str, Any]) -> Setup:
 
 def _build(r: dict[str, Any]) -> Setup:
     from toporlogy.optimization.design_space import DesignVariable
-    from toporlogy.optimization.laminate_design import LaminateModel, Layer, LayUp, laminate_study
+    from toporlogy.optimization.laminate_design import LaminateModel, DesignLayer, LayUp, laminate_study
 
     mesh, desc = _shell_surface(r["domain"])
     mats = {k: _ply_material(k, v) for k, v in r["materials"].items()}
 
     def layup(spec: dict[str, Any], path: str) -> LayUp:
-        layers = tuple(Layer(mats[m], a if isinstance(a, str) else float(a), t if isinstance(t, str) else float(t))
-                       for m, a, t in spec["layers"])
-        mid = spec["middle"]
+        def one(row: Any) -> DesignLayer:
+            return DesignLayer(mats[row[0]], *(v if isinstance(v, str) else float(v) for v in row[1:]))
         try:
-            return LayUp(layers, spec["symmetric"], None if mid is None else Layer(mats[mid[0]], *(
-                v if isinstance(v, str) else float(v) for v in mid[1:])))
+            return LayUp(tuple(map(one, spec["layers"])), spec["symmetric"],
+                         None if spec["middle"] is None else one(spec["middle"]))
         except ValueError as e:
             raise ConfigError(str(e), path) from None
     layups = [layup(r["layup"], "layup")]

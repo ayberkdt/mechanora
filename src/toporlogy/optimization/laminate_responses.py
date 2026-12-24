@@ -37,7 +37,7 @@ from toporlogy.core.laminate_section import equilibrium_shear, ply_stress_matrix
 from toporlogy.core.sandwich import bending_along, compression
 from toporlogy.core.sublaminate import released_energy
 from toporlogy.optimization.aggregates import pnorm
-from toporlogy.optimization.laminate_design import LaminateModel, LaminatePhysics, LaminateState
+from toporlogy.optimization.laminate_design import LaminateModel, LaminatePhysics, ZoneSections
 from toporlogy.optimization.laminate_failure import PLY_CRITERIA, failure_modes, mode_indices
 from toporlogy.optimization.local import Aggregated, LocalField
 from toporlogy.optimization.responses import EvalContext, Response
@@ -47,7 +47,7 @@ __all__ = ["laminate_state", "LaminateMass", "PlyIndex", "LayerIndex", "ply_cons
            "DelaminationIndex", "FrequencyRatio", "BucklingRatio", "DisplacementRatio"]
 
 
-def laminate_state(ctx: EvalContext, who: str = "this response") -> tuple[LaminateModel, LaminateState]:
+def laminate_state(ctx: EvalContext, who: str = "this response") -> tuple[LaminateModel, ZoneSections]:
     """Model and zones of the design of ``ctx``, computed once per evaluation."""
     if not isinstance(ctx.physics, LaminatePhysics):
         raise ValueError(f"{who} needs the physics LaminatePhysics, got {type(ctx.physics).__name__}")

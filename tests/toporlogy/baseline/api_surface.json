@@ -5817,8 +5817,7 @@
    ],
    "class": "NonlinearShell"
   },
-  "imperfect": "imperfect(mesh,shape,amplitude)",
-  "southwell": "southwell(factors,deflections)"
+  "imperfect": "imperfect(mesh,shape,amplitude)"
  },
  "toporlogy.fem.steady_heat": {
   "FaceSet": {
@@ -6775,6 +6774,10 @@
   }
  },
  "toporlogy.optimization.laminate_design": {
+  "DesignLayer": {
+   "attrs": [],
+   "class": "DesignLayer"
+  },
   "LaminateModel": {
    "attrs": [
     "elements",
@@ -6797,10 +6800,6 @@
    ],
    "class": "LaminatePhysics"
   },
-  "LaminateState": {
-   "attrs": [],
-   "class": "LaminateState"
-  },
   "LayUp": {
    "attrs": [
     "core",
@@ -6811,10 +6810,6 @@
     "symmetric"
    ],
    "class": "LayUp"
-  },
-  "Layer": {
-   "attrs": [],
-   "class": "Layer"
   },
   "PlyMaterial": {
    "attrs": [
@@ -6837,6 +6832,10 @@
     "forward"
    ],
    "class": "VariableRange"
+  },
+  "ZoneSections": {
+   "attrs": [],
+   "class": "ZoneSections"
   },
   "ZoneState": {
    "attrs": [],
@@ -7496,19 +7495,19 @@
   }
  },
  "toporlogy.optimization.stacking": {
+  "BoundCut": {
+   "attrs": [
+    "name",
+    "rest"
+   ],
+   "class": "BoundCut"
+  },
   "Catalogue": {
    "attrs": [
     "directions",
     "size"
    ],
    "class": "Catalogue"
-  },
-  "Cut": {
-   "attrs": [
-    "name",
-    "rest"
-   ],
-   "class": "Cut"
   },
   "StackResult": {
    "attrs": [

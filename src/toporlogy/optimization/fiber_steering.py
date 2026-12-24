@@ -36,7 +36,7 @@ from toporlogy.core.laminate_section import (LaminateSection, ply_transverse_she
 from toporlogy.fem.laminated_shell import LaminatedShell
 from toporlogy.fem.shell import ShellMesh
 from toporlogy.optimization.design_space import DesignSpace, DesignVariable
-from toporlogy.optimization.laminate_design import LaminateState, PlyMaterial
+from toporlogy.optimization.laminate_design import ZoneSections, PlyMaterial
 from toporlogy.optimization.local import LocalField
 from toporlogy.optimization.responses import EvalContext
 
@@ -149,7 +149,7 @@ class SteeredModel:
         """Angles (elements, layers) in degrees at the centres of the elements."""
         return np.asarray(self._values(torch.as_tensor(np.asarray(p, float)), self._N))
 
-    def state(self, p: torch.Tensor) -> LaminateState:
+    def state(self, p: torch.Tensor) -> ZoneSections:
         ang = self._values(p, self._N)
         ne, n = ang.shape
         Q = self._Q.expand(ne, n, 3, 3).reshape(-1, 3, 3)
@@ -159,7 +159,7 @@ class SteeredModel:
         if all(x.material.rho is not None for x in self.layers):
             rho = torch.tensor([x.material.rho for x in self.layers], dtype=p.dtype)
             I = section_inertia(rho, self._t).expand(ne, 3)
-        return LaminateState([], section_matrix(Qb, Gb, t, self.shear_model), None, I)
+        return ZoneSections([], section_matrix(Qb, Gb, t, self.shear_model), None, I)
 
     def elements(self, per_element: torch.Tensor) -> torch.Tensor:
         """The sections already belong to the elements."""

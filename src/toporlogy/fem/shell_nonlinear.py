@@ -20,7 +20,8 @@ by a given amplitude along a mode, and the deflection then grows from the start.
 limit of the strength, or turns, is the answer that the linear analysis cannot give. It depends on the shape and size of
 the imperfection, which have to be measured or assumed.
 
-:func:`southwell` finds the bifurcation factor again from the growing deflection of a slightly imperfect panel.
+:func:`~toporlogy.solvers.imperfection.southwell` finds the bifurcation factor again from the growing deflection of a
+slightly imperfect panel.
 """
 from __future__ import annotations
 
@@ -38,7 +39,7 @@ from toporlogy.fem.shell import ShellMesh
 from toporlogy.solvers.continuation import (ArcLengthSettings, ContinuationPath, arc_length, displacement_control)
 from toporlogy.solvers.newton import LinearSolveFailure, Linearization, NewtonSettings, newton
 
-__all__ = ["EquilibriumPoint", "NonlinearShell", "imperfect", "southwell"]
+__all__ = ["EquilibriumPoint", "NonlinearShell", "imperfect"]
 
 
 @dataclass
@@ -206,9 +207,3 @@ def imperfect(mesh: ShellMesh, shape: Any, amplitude: float) -> ShellMesh:
     return ShellMesh(mesh.nodes + d * (amplitude / size), mesh.facets, dict(mesh.node_sets))
 
 
-def southwell(factors: Any, deflections: Any) -> tuple[float, float]:
-    """(critical factor, amplitude of the imperfection) from the deflections δ that a slightly imperfect structure adds
-    at the load ``factors`` P: δ/P against δ is a straight line of the slope 1/P_cr."""
-    P, d = np.asarray(factors, float), np.asarray(deflections, float)
-    slope, start = np.polyfit(d, d / P, 1)
-    return float(1.0 / slope), float(start / slope)

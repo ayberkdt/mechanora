@@ -12,7 +12,8 @@ from toporlogy.core.laminate_section import LaminateSection
 from toporlogy.core.linear_elastic import ElasticTensor
 from toporlogy.fem.laminated_shell import LaminatedShell
 from toporlogy.fem.shell import ShellMesh, flat_rectangle, parametric_surface
-from toporlogy.fem.shell_nonlinear import NonlinearShell, imperfect, southwell
+from toporlogy.fem.shell_nonlinear import NonlinearShell, imperfect
+from toporlogy.solvers.imperfection import southwell
 
 E, NU, T = 1e5, 0.316, 1.0
 D, A = E * T ** 3 / 12 / (1 - NU ** 2), E * T / (1 - NU ** 2)
@@ -88,7 +89,8 @@ def test_ns4_southwell_finds_the_bifurcation_of_a_sandwich() -> None:
     dof = 6 * int(np.abs(phi[2::6, 0]).argmax()) + 2
     P = np.linspace(0.3, 0.9, 13) * lamc[0]
     d = np.array([abs(p.u[dof]) for p in NonlinearShell(bent, F).load_steps(P)])
-    found, size = southwell(P, d)
+    fit = southwell(P, d, (P[0], P[-1]))
+    found, size = fit.lam_cr, fit.amplitude
     print("NS4 linear", lamc, "Southwell", found, "ratio", found / lamc[0] - 1, "imperfection", size, "largest deflection", d.max())
     assert abs(found / lamc[0] - 1) <= 0.01 and abs(size / 0.01 - 1) <= 0.1
 

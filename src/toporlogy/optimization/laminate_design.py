@@ -39,7 +39,7 @@ from toporlogy.fem.shell import ShellMesh
 from toporlogy.optimization.design_space import DesignSpace, DesignVariable
 from toporlogy.optimization.study import Constraint, Study
 
-__all__ = ["PlyMaterial", "Layer", "LayUp", "ZoneState", "LaminateState", "LaminateModel", "LaminatePhysics",
+__all__ = ["PlyMaterial", "DesignLayer", "LayUp", "ZoneState", "ZoneSections", "LaminateModel", "LaminatePhysics",
            "VariableDomain", "VariableRange", "laminate_study"]
 
 
@@ -62,7 +62,7 @@ class PlyMaterial:
 
 
 @dataclass(frozen=True)
-class Layer:
+class DesignLayer:
     """``angle`` in degrees or the name of a variable, with a minus sign for the opposite angle; ``thickness`` or the
     name of a variable."""
 
@@ -76,14 +76,14 @@ class LayUp:
     """Layers from the bottom to the top; ``symmetric``: up to the middle, the upper half is their mirror image, with
     the single layer ``middle`` between the halves where it is given."""
 
-    layers: tuple[Layer, ...]
+    layers: tuple[DesignLayer, ...]
     symmetric: bool = False
-    middle: Layer | None = None
+    middle: DesignLayer | None = None
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "layers", tuple(self.layers))
-        if not self.layers or not all(isinstance(v, Layer) for v in self.layers):
-            raise ValueError("a lay-up needs at least one Layer")
+        if not self.layers or not all(isinstance(v, DesignLayer) for v in self.layers):
+            raise ValueError("a lay-up needs at least one DesignLayer")
         if self.middle is not None and not self.symmetric:
             raise ValueError("a middle layer belongs to a symmetric lay-up")
         cores = [k for k, x in enumerate(self.plies) if x.material.core is not None]
@@ -94,12 +94,12 @@ class LayUp:
             raise ValueError("the core of a sandwich needs a face below and above it")
 
     @property
-    def listed(self) -> tuple[Layer, ...]:
+    def listed(self) -> tuple[DesignLayer, ...]:
         """The layers without their mirror images."""
         return self.layers if self.middle is None else (*self.layers, self.middle)
 
     @property
-    def plies(self) -> tuple[Layer, ...]:
+    def plies(self) -> tuple[DesignLayer, ...]:
         return self.listed + self.layers[::-1] if self.symmetric else self.layers
 
     @property
@@ -119,7 +119,7 @@ class ZoneState:
     ``alpha_bar`` and the transverse shear stiffnesses ``Gbar`` (n, 2, 2) in the axes of the laminate (``alpha_bar``
     None when a material has no expansion)."""
 
-    layers: tuple[Layer, ...]
+    layers: tuple[DesignLayer, ...]
     angles: torch.Tensor
     t: torch.Tensor
     Q: torch.Tensor
@@ -129,7 +129,7 @@ class ZoneState:
 
 
 @dataclass
-class LaminateState:
+class ZoneSections:
     """All zones: sections ``C`` (nz, 8, 8), thermal resultants ``rT`` (nz, 8, 2) per unit of [ΔT₀, ΔT₁], inertias
     ``I`` (nz, 3); ``rT`` or ``I`` is None when a material lacks the property."""
 
@@ -191,7 +191,7 @@ class LaminateModel:
         """The laminates of the zones for the values ``p`` of the variables."""
         q = torch.as_tensor(np.asarray(p, float))
 
-        def ply(x: Layer) -> Ply:
+        def ply(x: DesignLayer) -> Ply:
             m = x.material
             return Ply(m.stiffness, float(self._pick(q, x.angle)), float(self._pick(q, x.thickness)), m.alpha, m.rho)
         return [Laminate(tuple(ply(x) for x in y.plies)) for y in self.layups]
@@ -199,7 +199,7 @@ class LaminateModel:
     def sections(self, p: Any) -> list[LaminateSection]:
         return [LaminateSection(lam, self.shear_model) for lam in self.laminates(p)]
 
-    def state(self, p: torch.Tensor) -> LaminateState:
+    def state(self, p: torch.Tensor) -> ZoneSections:
         """Everything about the zones that depends on the design."""
         zones, C, rT, I = [], [], [], []
         for y in self.layups:
@@ -220,14 +220,14 @@ class LaminateModel:
             C.append(section_matrix(Qb, Gb, t, self.shear_model))
             zones.append(ZoneState(plies, ang, t, Q, Qb, al, Gb))
         n = len(self.layups)
-        return LaminateState(zones, torch.stack(C), torch.stack(rT) if len(rT) == n else None,
+        return ZoneSections(zones, torch.stack(C), torch.stack(rT) if len(rT) == n else None,
                              torch.stack(I) if len(I) == n else None)
 
     def elements(self, per_zone: torch.Tensor) -> torch.Tensor:
         """Values of the zones for every element."""
         return per_zone[torch.from_numpy(self.zone_of)]
 
-    def thermal_load(self, state: LaminateState, dT0: torch.Tensor, dT1: torch.Tensor) -> torch.Tensor:
+    def thermal_load(self, state: ZoneSections, dT0: torch.Tensor, dT1: torch.Tensor) -> torch.Tensor:
         """Loads (6 nn, nc) of the temperature changes ΔT₀ + z ΔT₁ (nc,) each."""
         if state.rT is None:
             raise ValueError("a temperature change needs the thermal expansion alpha of every ply material")
@@ -242,7 +242,7 @@ class LaminateModel:
         r = torch.einsum("zia,ca->ciz", state.rT[:, :6], torch.stack([dT0, dT1], -1))
         return torch.einsum("nzi,ciz->nc", self._thermal, r)
 
-    def weight(self, state: LaminateState, field: torch.Tensor) -> torch.Tensor:
+    def weight(self, state: ZoneSections, field: torch.Tensor) -> torch.Tensor:
         """Loads (6 nn, nc) of the uniform fields (nc, 3), force per mass, on the plies and the point masses."""
         if state.I is None:
             raise ValueError("a gravity field needs the density rho of every ply material")
