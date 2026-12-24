@@ -4,8 +4,8 @@ Kaynak: `tests/toporlogy/_vv_layers.py` (dosya → katman sınıflaması elle, d
 
 | Katman | core | geometry | boundary | design | fem | solvers | optimization | optimizers | configuration | execution | post | references |
 |:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| U unit / property | 63/898 | 3/30 | 1/11 | 16/197 | 35/440 | 9/128 | 32/429 | 8/117 | 16/193 | 5/44 | 7/91 | — |
-| MP material point | 60/755 | — | — | 10/150 | 32/328 | 2/44 | 22/251 | 7/115 | 8/109 | 1/13 | 4/55 | — |
+| U unit / property | 64/904 | 3/30 | 1/11 | 16/197 | 35/440 | 9/128 | 32/429 | 8/117 | 16/193 | 5/44 | 7/91 | — |
+| MP material point | 61/761 | — | — | 10/150 | 32/328 | 2/44 | 22/251 | 7/115 | 8/109 | 1/13 | 4/55 | — |
 | EL element patch / quadrature | 27/288 | — | — | 3/32 | 34/389 | 3/55 | 6/74 | 3/36 | 3/40 | 2/23 | 3/40 | — |
 | AS assembly / BC / reactions | 37/448 | 1/23 | 7/77 | 3/75 | 42/488 | 8/115 | 6/121 | 2/59 | 8/129 | 1/19 | 1/20 | — |
 | AN analytical / MMS | 89/1127 | — | 1/11 | 12/187 | 84/946 | 12/177 | 43/535 | 9/144 | 22/291 | 3/36 | 4/59 | — |
@@ -13,7 +13,7 @@ Kaynak: `tests/toporlogy/_vv_layers.py` (dosya → katman sınıflaması elle, d
 | OG optimization / KKT / gradient | 43/483 | — | 4/40 | 24/279 | 62/623 | 8/104 | 71/690 | 28/320 | 39/445 | 11/125 | 4/69 | — |
 | E2E end-to-end geometry | 9/102 | 5/39 | — | 4/34 | 9/108 | — | 15/133 | 2/27 | 13/110 | 5/34 | 13/114 | — |
 | IC integration / compatibility | 31/313 | 2/34 | 4/30 | 17/190 | 32/319 | 2/10 | 33/322 | 12/140 | 51/494 | 23/197 | 4/35 | 1/11 |
-| PF performance | 3/35 | — | 2/25 | 1/14 | 7/80 | 5/61 | 4/27 | 1/14 | 2/22 | 2/11 | — | — |
+| PF performance | 4/41 | — | 2/25 | 1/14 | 7/80 | 5/61 | 4/27 | 1/14 | 2/22 | 2/11 | — | — |
 
 Boş hücreler (açık risk adayı; her biri bir risk değildir, örn. `references` için çoğu katman anlamsız):
 
@@ -107,6 +107,7 @@ Katman sınıflaması (dosya → katmanlar):
 - `test_fem_rates_investigation.py`: EL, AN
 - `test_finite_gtn.py`: MP, AN, IS, AS
 - `test_finite_gtn_nucleation_coalescence.py`: MP, AN, IS
+- `test_finite_kernel.py`: MP, U, PF
 - `test_finite_perzyna.py`: U, MP, AN, IS, AS
 - `test_finite_plasticity.py`: U, MP, AN, IS
 - `test_finite_viscoelastic.py`: U, MP, AN, IS, EL

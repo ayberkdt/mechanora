@@ -2739,7 +2739,9 @@
    ],
    "class": "FinitePerzynaHencky"
   },
+  "POINTS": "<int>",
   "finite_history_evaluate": "finite_history_evaluate(model,kin,committed,request)",
+  "first_piola_tangent": "first_piola_tangent(dtau,P,Finv)",
   "log_frechet_tensor": "log_frechet_tensor(A)"
  },
  "toporlogy.core.finite_viscoelastic": {
@@ -3420,6 +3422,7 @@
   "SPECTRAL_FUNCTIONS": "<tuple>",
   "spectral_frechet": "spectral_frechet(A,H,f,p)",
   "spectral_function": "spectral_function(A,f,p)",
+  "spectral_function_with_derivative": "spectral_function_with_derivative(A,f,p)",
   "spectral_hvp": "spectral_hvp(A,G,H,f,p)",
   "spectral_second": "spectral_second(A,H,K,f,p)",
   "spectral_vjp": "spectral_vjp(A,G,f,p)"
