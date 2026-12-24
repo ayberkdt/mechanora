@@ -11,7 +11,7 @@ made in the same process a moment earlier, and counts. Two parts:
   balance. ``method="old"`` runs the same problem with the element products and the factorisation the library had
   until December 2026 (four-operand sum, SuperLU with its own column order).
 
-:func:`compare` sets two records side by side and names the ratios that got worse.
+:func:`compare_records` sets two records side by side and names the ratios that got worse.
 """
 from __future__ import annotations
 
@@ -39,8 +39,8 @@ from toporlogy.fem.mesh.history import HistoryProblem, StepRejected
 from toporlogy.fem.mesh.linear import Factorization
 from toporlogy.fem.mesh.mesh import Mesh, box, rectangle
 
-__all__ = ["ELEMENTS", "LAWS", "METHODS", "PARTS", "Part", "bar_table", "compare", "part_table", "record", "run_bar",
-           "run_parts"]
+__all__ = ["ELEMENTS", "LAWS", "METHODS", "PARTS", "Part", "bar_table", "bars_against_old", "compare_records", "part_table",
+           "record", "run_bar", "run_parts"]
 
 SCHEMA = 1
 K, G, SY, H = 160e9, 80e9, 400e6, 2e9                       # synthetic metal [Pa]
@@ -381,7 +381,7 @@ def record(parts: Sequence[Part] = (), bars: Sequence[dict[str, Any]] = ()) -> d
             "parts": [{**asdict(p), "ratio": p.ratio} for p in parts], "bars": list(bars)}
 
 
-def compare(new: dict[str, Any], old: dict[str, Any], worse: float = 1.5) -> list[str]:
+def compare_records(new: dict[str, Any], old: dict[str, Any], worse: float = 1.5) -> list[str]:
     """What got worse by more than the factor ``worse``: ratios of the parts of equal size, speed-ups and numbers of
     factorisations of equal bars. Seconds are not compared: they belong to the machine."""
     if not worse > 1.0:

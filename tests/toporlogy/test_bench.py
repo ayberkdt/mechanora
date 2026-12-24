@@ -84,21 +84,21 @@ def test_bn7_comparison_finds_what_got_worse() -> None:
     parts = bench.run_parts(["tangent", "material", "iteration"], quick=True)
     bar = {"n": 2, "law": "j2", "element": "H8", "method": "new", "factorizations": 10, "speedup": 20.0}
     old = json.loads(json.dumps(bench.record(parts, [bar])))
-    assert bench.compare(old, old) == []
+    assert bench.compare_records(old, old) == []
     new = copy.deepcopy(old)
     new["parts"][0]["ratio"] /= 3.0                          # tangent: higher is better
     new["parts"][1]["ratio"] *= 3.0                          # material: lower is better
     new["bars"][0] |= {"factorizations": 30, "speedup": 5.0}
-    found = bench.compare(new, old)
+    found = bench.compare_records(new, old)
     assert len(found) == 4 and found[0].startswith("tangent") and found[1].startswith("material")
     new["bars"][0]["failed"] = "MemoryError"
-    assert any("MemoryError" in f for f in bench.compare(new, old))
+    assert any("MemoryError" in f for f in bench.compare_records(new, old))
     new["parts"][0]["ratio"] = 100.0 * old["parts"][0]["ratio"]          # better is not worse
-    assert not any(f.startswith("tangent") for f in bench.compare(new, old))
+    assert not any(f.startswith("tangent") for f in bench.compare_records(new, old))
     with pytest.raises(ValueError, match="schema"):
-        bench.compare(new, {"schema": 0})
+        bench.compare_records(new, {"schema": 0})
     with pytest.raises(ValueError, match="worse"):
-        bench.compare(new, old, worse=1.0)
+        bench.compare_records(new, old, worse=1.0)
 
 
 def test_bn8_a_run_that_fails_says_so() -> None:

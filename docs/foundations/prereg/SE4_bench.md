@@ -31,7 +31,7 @@ measured separately, for ratios instead of times, and for a record that a later 
 | BN4 | the iteration part is a count: two runs agree; fewer factorisations than with the old start | exact |
 | BN5 | whole problem, J2 (H8, T10), finite J2, Drucker–Prager: all quantities of the table; new against old | residual ≤ 1e-10, virtual work ≤ 1e-9, displacement and reactions ≤ 1e-9, equal iterations |
 | BN6 | energy mismatch of the two-step J2 bar | in (0, 5 %) |
-| BN7 | `compare`: nothing between equal records; four planted losses found; an improvement is not a loss; refusals | exact |
+| BN7 | `compare_records`: nothing between equal records; four planted losses found; an improvement is not a loss; refusals | exact |
 | BN8 | a run that is stopped reports why | — |
 | BN9 | the command: record written, exit code 1 when something got worse, 2 for a wrong name | — |
 

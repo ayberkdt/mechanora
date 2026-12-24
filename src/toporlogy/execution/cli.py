@@ -996,7 +996,7 @@ def cmd_bench(a: argparse.Namespace) -> int:
         Path(a.json).write_text(json.dumps(rec, indent=1) + "\n", encoding="utf-8")
         out(kv("RECORD", str(a.json)))
     if before is not None:
-        worse = bench.compare(rec, before, a.worse)
+        worse = bench.compare_records(rec, before, a.worse)
         for w in worse:
             out(kv("WORSE", w))
         if worse:

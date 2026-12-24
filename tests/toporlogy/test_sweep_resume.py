@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import csv
 import json
+import sys
 from pathlib import Path
 
 import pytest
@@ -86,8 +87,7 @@ def test_r6_manifest_holds_environment_and_resources(tmp_path: Path) -> None:
     m = json.loads((out / "sweep_manifest.json").read_text(encoding="utf-8"))
     assert {"python", "numpy", "torch", "git"} <= set(m["environment"])
     assert all(r["seconds"] > 0 for r in m["runs"])
-    try:
-        import psutil  # noqa: F401
-        assert all(r["peak_memory_bytes"] > 0 for r in m["runs"])
-    except ImportError:
-        assert all(r["peak_memory_bytes"] is None for r in m["runs"])
+    # until 24 Dec 2026 the size came from psutil (None without it); now the operating system is asked itself. The Windows
+    # call has not been run yet, so None is still allowed there
+    sizes = [r["peak_memory_bytes"] for r in m["runs"]]
+    assert all((v is None and sys.platform == "win32") or v > 0 for v in sizes)

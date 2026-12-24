@@ -4004,7 +4004,8 @@
    "class": "Part"
   },
   "bar_table": "bar_table(bars)",
-  "compare": "compare(new,old,worse)",
+  "bars_against_old": "bars_against_old(n,law,element,timeout)",
+  "compare_records": "compare_records(new,old,worse)",
   "part_table": "part_table(parts)",
   "record": "record(parts,bars)",
   "run_bar": "run_bar(n,law,element,method,save,timeout)",
