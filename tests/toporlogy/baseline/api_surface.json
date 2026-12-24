@@ -5746,6 +5746,61 @@
   "inverse_load_factors": "inverse_load_factors(ctx,n_modes,case,penal_g,E0,preload_case,cluster_tol,density_threshold,exclude)",
   "reliability": "reliability(mu,diag,spurious_share,localized_share)"
  },
+ "toporlogy.optimization.card_data": {
+  "CARD_PROPERTIES": "<dict>",
+  "CalibrationRecord": {
+   "attrs": [
+    "residual"
+   ],
+   "class": "CalibrationRecord"
+  },
+  "CardProperty": {
+   "attrs": [
+    "at",
+    "extrapolation",
+    "given_in",
+    "label",
+    "law"
+   ],
+   "class": "CardProperty"
+  },
+  "Comparison": {
+   "attrs": [
+    "inside",
+    "preregistered"
+   ],
+   "class": "Comparison"
+  },
+  "Correlation": {
+   "attrs": [],
+   "class": "Correlation"
+  },
+  "DATA_CLASSES": "<dict>",
+  "Datum": {
+   "attrs": [
+    "calibration",
+    "note",
+    "range",
+    "reason",
+    "samples",
+    "source",
+    "std",
+    "where"
+   ],
+   "class": "Datum"
+  },
+  "NOT_RECORDED": "<str>",
+  "PROPERTY_FACTORS": "<dict>",
+  "RECORD_FIELDS": "<dict>",
+  "card_date": "card_date(v,path)",
+  "read_calibration": "read_calibration(raw)",
+  "read_comparisons": "read_comparisons(raw,used)",
+  "read_correlation": "read_correlation(raw,data)",
+  "read_datum": "read_datum(path,raw,sources,calibrations,value)",
+  "read_properties": "read_properties(raw,sources,calibrations,extrapolation,label)",
+  "read_record": "read_record(raw)",
+  "read_sources": "read_sources(raw)"
+ },
  "toporlogy.optimization.cell_topology": {
   "CELL_OBJECTIVES": "<tuple>",
   "CellConstraintWarning": {
@@ -6308,9 +6363,19 @@
  },
  "toporlogy.optimization.material_cards": {
   "MATERIAL_MODELS": "<tuple>",
+  "MATERIAL_MODELS_2": "<tuple>",
   "MaterialCard": {
    "attrs": [
     "check",
+    "classes",
+    "comparisons",
+    "correlation",
+    "covariance",
+    "datum",
+    "label",
+    "on_outside",
+    "record",
+    "schema",
     "synthetic",
     "to_dict"
    ],

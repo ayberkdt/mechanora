@@ -1,0 +1,15 @@
+# Every number is invented. The card shows how a rubber carries its range of stretches.
+schema: 2
+name: demonstration rubber
+date: 2026-12-24
+model: arruda_boyce
+units: {stress: MPa}
+parameters: {mu: 1.0, N: 26.0, kappa: 1000.0}
+data:
+  all: {class: synthetic, reason: "round numbers of the size of a soft rubber, no material behind them"}
+validity:
+  stretch: [0.4, 5.0]
+  volume: [0.95, 1.05]
+record:
+  grade: none
+  extrapolation: forbid

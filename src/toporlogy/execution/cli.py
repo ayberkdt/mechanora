@@ -895,8 +895,38 @@ def _limits(items: Sequence[str]) -> dict[str, tuple[float | None, float | None]
     return lim
 
 
+def _show_card(path: str) -> int:
+    """``materials --card``: every number of a material card with its class, and the 22 fields of its record."""
+    import yaml
+
+    from toporlogy.optimization.material_cards import load_material_card
+    try:
+        card = load_material_card(yaml.safe_load(Path(path).read_text(encoding="utf-8")))
+    except OSError as e:
+        err(kv("ERROR", f"cannot read the card {path}: {e.strerror or e}"))
+        return EXIT_CONFIG
+    except (ValueError, yaml.YAMLError) as e:
+        err(kv("ERROR", f"{path}: {e}"))
+        return EXIT_CONFIG
+    out(kv("CARD", f"{card.name}  (schema {card.schema}, model {card.kind or 'none'})"))
+    out(kv("numbers", card.label))
+    rows = []
+    for key, kind in card.classes().items():
+        prop = card.properties.get(key.removeprefix("properties.")) if key.startswith("properties.") else None
+        d = prop.datum if prop is not None else card.datum(key)
+        of = "" if d is None else f"[{d.source}] {d.where}" if d.source != "NOT RECORDED" else (
+            f"calibration {d.calibration}" if d.calibration else d.reason)
+        rows.append((key, kind, of))
+    for line in table(("number", "class", "from"), rows, (False, False, False)):
+        out("  " + line)
+    for key, value in card.record().items():
+        out(f"  {key:18s} {value}")
+    return EXIT_OK
+
+
 def cmd_materials(a: argparse.Namespace) -> int:
-    """List the engineering materials, print one of them with its sources, or rank them by a selection index."""
+    """List the engineering materials, print one of them with its sources, rank them by a selection index, or show a
+    material card."""
     from toporlogy.core.material_data import DATA_SOURCES, ENGINEERING_MATERIALS, PROPERTY_UNITS, engineering_material
     from toporlogy.core.material_selection import SELECTION_INDICES, rank_materials
 
@@ -905,6 +935,8 @@ def cmd_materials(a: argparse.Namespace) -> int:
             return fval(m.at(key, T) / _SHOW[PROPERTY_UNITS[key]][0])
         except (KeyError, ValueError):
             return "-"
+    if a.card:
+        return _show_card(a.card)
     if a.indices:
         for line in table(("index", "formula", "goal"), [(i.id, i.formula(), i.goal) for i in
                                                          SELECTION_INDICES.values()], (False, False, False)):
@@ -1072,6 +1104,8 @@ def parser() -> argparse.ArgumentParser:
     m.add_argument("--limit", action="append", default=[], metavar="PROPERTY>=V|<=V",
                    help="with --rank: a limit in the printed units, e.g. --limit Fty>=250 (repeatable)")
     m.add_argument("--indices", action="store_true", help="list the selection indices")
+    m.add_argument("--card", metavar="FILE", help="show a material card (YAML): class and source of every number, 22 "
+                   "fields of its record")
     b = sub.add_parser("bench", help="measure ten parts of an analysis against references, and whole problems")
     b.add_argument("--part", action="append", default=[], metavar="NAME", help="only this part (repeatable)")
     b.add_argument("--quick", action="store_true", help="small sizes")

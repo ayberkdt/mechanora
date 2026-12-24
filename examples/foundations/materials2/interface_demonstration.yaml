@@ -1,0 +1,14 @@
+# Every number is invented except that the penalty is a numerical choice in any card of this kind.
+schema: 2
+name: demonstration interface
+date: 2026-12-24
+model: cohesive
+units: {stress: MPa, toughness: N/mm}
+parameters: {penalty: 1.0e+15, normal_strength: 30.0, shear_strength: 60.0, G_Ic: 0.3, G_IIc: 0.9, eta: 2.0}
+data:
+  all: {class: synthetic, reason: round numbers of the size of a tough epoxy laminate}
+  penalty:
+    class: assumed
+    reason: a numerical parameter, stiff against the layers and soft enough for the solver
+    range: [1.0e+14, 1.0e+16]
+validity: {}

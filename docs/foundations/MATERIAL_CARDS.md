@@ -63,7 +63,7 @@ messages are re-raised with the path `parameters`.
 **provenance**: `source` (non-empty), `synthetic` (a real boolean), `date` (YYYY-MM-DD), and `license`, which is required when
 `synthetic` is false. A card with `synthetic: false` must name a real source (the word "synthetic" is refused) and a license.
 The module checks that provenance is stated, never that it is true: loading a card with `synthetic: false` proves nothing about
-the data. Optional fields of the plan (grade, test method, version, uncertainty, batch) are **not implemented**.
+the data. Grade, test method, uncertainty and the class of every single number need schema 2 (below).
 
 **validity**: closed ranges `[lo, hi]` for `temperature` [K, lo >= 0], `time` [>= 0], `strain_rate` [>= 0, magnitude; box
 coordinate `rate`] and `stress` [signed]. Required: thermoelastic: temperature; generalized_maxwell: time (and temperature
@@ -72,6 +72,61 @@ stress, strain_rate; drucker_prager: stress; curing_thermoelastic: temperature, 
 stress=)` takes SI values (scalars or arrays) and raises `ValidityBoxError` (a `ValueError`) outside; an undeclared coordinate
 raises `ValueError`. The box is not enforced by the models themselves: the caller (or a driver) calls `check`, except that
 the property functions of the temperature-dependent models refuse a temperature outside the validity range by themselves.
+
+## Schema 2
+A card with `schema: 2` says what each of its numbers is. Pre-registration and results: `prereg/SB3_material_card_2.md`; examples:
+`examples/foundations/materials2/`. `toporlogy materials --card FILE` prints a card with the class and source of every number.
+
+```yaml
+schema: 2
+name: aluminium 6061-T6 sheet, handbook minimum values
+date: 2026-12-24
+model: physical_j2
+units: {stress: MPa, angle: deg}
+parameters:                       # as in schema 1
+  elasticity: {E: 68258.1, nu: 0.33}
+  yield_stress: 241.317
+  hardening: 600.0
+data:                             # every number needs a class; the entry of a block covers what is in it, "all" the rest
+  elasticity: {class: literature, source: mil, where: "Table 3.6.2.0(b1), p. 3-264"}
+  yield_stress: {class: literature, source: mil, where: "Table 3.6.2.0(b1), p. 3-264, Fty, A basis"}
+  hardening: {class: assumed, reason: line from yield to ultimate strength over 8 % elongation, range: [0.0, 1500.0]}
+validity: {stress: [-289.58, 289.58], rotation: [0.0, 0.55]}
+sources:
+  mil: {title: "MIL-HDBK-5J, 2003", link: NOT RECORDED, licence: US government work, read: the quoted table}
+record: {grade: 6061-T6, heat_treatment: T6, extrapolation: warn}
+```
+
+| class | meaning | required | allowed besides |
+|---|---|---|---|
+| `measured` | read from a test, directly or from a digitised figure | `source`, `where` | `std`, `samples`, `note` |
+| `literature` | a parameter as published | `source`, `where` | `std`, `samples`, `note` |
+| `fitted` | found from test data | `calibration` (a key of that block) | `std`, `note` |
+| `assumed` | chosen | `reason`, `range` | |
+| `synthetic` | invented for a demonstration | `reason` | `std` |
+
+The label of a card follows from these classes: `demonstration` as soon as one number is invented, `with assumptions` as soon as one is assumed, otherwise
+`sourced`. A card of schema 1 that is not synthetic reads `NOT RECORDED`: it cannot say what its numbers are.
+
+| block | content |
+|---|---|
+| `sources` | per key `title`, `link`, `licence`, `read` (what of the source was read); all four are required, `NOT RECORDED` is allowed for link and licence |
+| `calibration` | per key `data` (names of the tests), `method`, `date`, optional `residual` |
+| `validation` | list of comparisons: `data`, `quantity`, `unit`, `predicted`, `measured`, `band`, `date`, `preregistered` (a file, or `false`). The verdict is calculated. Data of a calibration are refused |
+| `correlation` | `parameters` and `matrix`; with the `std` of the numbers `card.covariance()` gives the covariance in SI units |
+| `record` | the written ones of the 22 fields: designation, grade, heat_treatment, process, orientation, specimen, loading, test_method, uncertainty, samples, acquisition, extrapolation (`forbid` or `warn`). The other ten follow from the card |
+| `properties` | nine groups (elastic, strength, plastic, rate, thermal, damage, fracture, fatigue, creep) of properties with `unit` and class, as `value` or as `values` over `T` [K], `rate` [1/s] and `angle` [deg]. `card.properties["k"].at(temperature=…)`, `.law()` gives a function of temperature for the thermal and thermoelastic models |
+| `validity` | the ranges of schema 1, and `rotation` (needs `units.angle`), `strain`, `stretch`, `volume` |
+
+**Models of schema 2 only:** `chaboche` (elasticity, yield_stress, C, gamma, Q, b), `finite_j2` (as physical_j2), `mooney_rivlin` (C10, C01, kappa), `gent` (mu, Jm,
+kappa), `arruda_boyce` (mu, N, kappa), `ogden` (mu, alpha, kappa), `cohesive` (penalty [Pa/m], normal_strength, shear_strength, G_Ic, G_IIc
+[`units.toughness`], eta), `orthotropic` (E1, E2, E3, G12, G13, G23, nu12, nu13, nu23). A card may also hold only properties, without a model.
+
+**Limits in a calculation.** `HistoryProblem(mesh, card.model, validity=card.validity, on_outside=card.on_outside)` compares every step with the ranges of the
+card. With `extrapolation: forbid` a step outside is rejected, otherwise a warning is given. The rubber laws need a range of stretches, and a card is refused when its
+ranges contain a state at which the law loses strong ellipticity (`prereg/SB2_validity.md`).
+
+A card states where a number comes from. It does not prove it.
 
 ## What the unit checks catch (and what they do not)
 When a `validity.stress` range is declared, two checks look for a mislabelled stress unit. With A = max(|lo|, |hi|):
@@ -88,5 +143,5 @@ against the other numbers of the same card, not against the world.
 
 ## Limits
 Cards describe the models that exist; there is no card for a model that is not in `core`. The 1-D/3-D material-point driver
-is `core.constitutive.drive_material_point`; the FEM hook-up is not part of this slice. No card in the repository carries real
-data; a real card needs source, license and date and is the data owner's responsibility.
+is `core.constitutive.drive_material_point`. The cards of schema 1 in the repository are all synthetic; the first cards with sourced and measured numbers are in
+`examples/foundations/materials2/`.

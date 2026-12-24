@@ -8,7 +8,7 @@ field:
   rare (``unusual``). Constructors turn the entries marked ``warn`` into a :class:`ValidityWarning`; none of them stops
   a calculation.
 * :func:`effective_ranges` and :func:`excess` compare a calculated state with ranges of rotation, strain, stretch,
-  rate, stress, temperature and time, from the law or from a material card.
+  volume, rate, stress, temperature and time, from the law or from a material card.
   :class:`~toporlogy.fem.mesh.history.HistoryProblem` does it after every step.
 
 **Strong ellipticity** of the finite-strain laws: the acoustic tensor Q_ik(N) = A_iJkL N_J N_L, A = ∂P/∂F, has to be
@@ -305,6 +305,7 @@ QUANTITIES: Mapping[str, tuple[str, str, float, bool]] = {
     "rotation": ("rad", "degrees", 180.0 / math.pi, False),
     "strain": ("1", "%", 100.0, False),
     "stretch": ("1", "", 1.0, True),
+    "volume": ("1", "", 1.0, True),
     "rate": ("1/s", "1/s", 1.0, False),
     "stress": ("Pa", "MPa", 1e-6, False),
     "temperature": ("K", "K", 1.0, True),
@@ -333,7 +334,8 @@ class Excess:
 def effective_ranges(ranges: Mapping[str, tuple[float, float]]) -> dict[str, tuple[float, float]]:
     """``ranges`` (SI units, names of :data:`QUANTITIES`) as they are compared with a state. The largest value in the
     body counts against the upper end of rotation, strain, rate, stress and time, for stress against the larger absolute
-    value of the two ends: a part of the body is always at rest or unloaded. Stretch and temperature have two ends."""
+    value of the two ends: a part of the body is always at rest or unloaded. Stretch, volume and temperature have two
+    ends."""
     out = {}
     for name, pair in ranges.items():
         if name not in QUANTITIES:
@@ -378,14 +380,17 @@ def point_values(quantity: str, H: np.ndarray, measure: str, dt: float = 0.0, H0
                  stress: np.ndarray | None = None, below: float = 0.0) -> np.ndarray:
     """``quantity`` at n points from the displacement gradients ``H`` (n, dim, dim): rotation |½ curl u|; strain, the
     largest absolute principal strain (logarithmic for ``measure`` "finite"; values up to ``below`` may be given as an
-    upper bound); stretch, all principal stretches (n, dim); rate, the largest principal strain rate since ``H0``;
-    stress, von Mises of ``stress`` (n, 3, 3), a second Piola–Kirchhoff stress for "finite"."""
+    upper bound); stretch, all principal stretches (n, dim); volume, the ratio J of the volumes; rate, the largest
+    principal strain rate since ``H0``; stress, von Mises of ``stress`` (n, 3, 3), a second Piola–Kirchhoff stress for
+    "finite"."""
     d = H.shape[1]
     if quantity == "rotation":
         W = 0.5 * (H - np.swapaxes(H, 1, 2))
         return np.asarray(np.sqrt(0.5 * np.einsum("nij,nij->n", W, W)))
     if quantity == "stretch":
         return _stretches(H)
+    if quantity == "volume":
+        return np.asarray(np.linalg.det(np.eye(d) + H) if measure == "finite" else 1.0 + np.trace(H, axis1=1, axis2=2))
     if quantity == "strain":
         if measure == "finite":
             with np.errstate(divide="ignore"):
