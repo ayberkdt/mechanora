@@ -1,16 +1,20 @@
 """The table "From requirements to a checked part" of README.md: every line of YAML in it builds as written ("…" stands
-for the keys added here), and the two commands run."""
+for the keys added here), and the two commands run. The example of a load history runs as it stands."""
 from __future__ import annotations
 
+import re
 from pathlib import Path
 from typing import Any
 
+import numpy as np
 import pytest
 import yaml
 
 from toporlogy.configuration.build import build_setup
 from toporlogy.core.material_data import ENGINEERING_MATERIALS
+from toporlogy.core.viscoplastic import PhysicalJ2
 from toporlogy.execution.cli import main
+from toporlogy.fem.mesh import rectangle
 
 README = (Path(__file__).resolve().parents[2] / "README.md").read_text(encoding="utf-8")
 TABLE = README.split("**From requirements to a checked part.**", 1)[1].split("\n\n", 2)[1]
@@ -84,3 +88,20 @@ def test_commands(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     cfg.write_text(yaml.safe_dump({**BASE, "run": {"max_iter": 2}}), encoding="utf-8")
     main(["run", str(cfg), "--out", str(tmp_path / "r"), "-q"])
     assert main(["report", str(tmp_path / "r")]) == 0 and (tmp_path / "r" / "report.html").is_file()
+
+
+def test_the_example_of_a_load_history_runs_as_it_stands() -> None:
+    """The Python block of "Load histories on general meshes", with a mesh, a law and loads in front of it."""
+    code = next(b for b in re.findall(r"```python\n(.*?)```", README, re.S) if "SolvedHistory" in b)
+    mesh = rectangle(6, 2, 2.0, 1.0, element="T6")
+    x = mesh.points[:, 0]
+    left, end = np.flatnonzero(x < 1e-9), np.flatnonzero(x > 2.0 - 1e-9)
+    fixed = np.concatenate([2 * left, 2 * left + 1])
+    f = np.zeros(2 * mesh.n_nodes)
+    f[2 * end + 1] = -1.0 / len(end)
+    given = {"mesh": mesh, "law": PhysicalJ2(160e9, 80e9, 400e6, 5e9), "loads": [1e7 * f, 2e7 * f, 0.0 * f], "fixed": fixed,
+             "zeros": np.zeros(len(fixed)), "tip": 2 * end[0] + 1, "scale": np.full(mesh.n_cells, 0.9)}
+    exec(code, given)
+    work, tip = given["gradients"]
+    assert len(given["values"]) == 2 and work.scale.shape == (mesh.n_cells,) and len(tip.loads) == 3
+    assert set(work.parameters) >= {"K", "G", "yield_stress"} and np.abs(work.scale).max() > 0.0

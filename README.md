@@ -618,6 +618,7 @@ A part that yields, creeps or relaxes remembers its loads, so its response needs
 of any step, by the design, the material parameters, the loads and the initial state.
 
 ```python
+from toporlogy.core.constitutive import TimeStep
 from toporlogy.fem.mesh.history import HistoryProblem
 from toporlogy.optimization.history_adjoint import HistoryStep, SolvedHistory, external_work
 
