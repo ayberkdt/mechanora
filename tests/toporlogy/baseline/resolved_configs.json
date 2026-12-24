@@ -3273,8 +3273,8 @@
   "optimizer": {
    "albefa": 0.1,
    "asydecr": 0.7,
-   "asyincr": 1.2,
-   "asyinit": 0.5,
+   "asyincr": 1.05,
+   "asyinit": 0.1,
    "asymax": 10.0,
    "asymin": 0.01,
    "c": 1000.0,
@@ -3306,7 +3306,7 @@
   "run": {
    "checkpoint_every": 0,
    "feasibility_tol": 0.001,
-   "max_iter": 400,
+   "max_iter": 600,
    "move_beta_ref": null,
    "seed": 0,
    "start": null,

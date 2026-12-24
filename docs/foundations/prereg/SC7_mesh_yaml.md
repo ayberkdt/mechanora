@@ -51,8 +51,18 @@ Quadratic cells in YAML; projection and its schedule; orthotropic cells and stre
 | Check | Result |
 |---|---|
 | MY1, MY3 | nine studies, value and gradient equal to the last bit, also from the resolved configuration |
-| MY2 | exit code 0; volume 0.276 against 0.51 for a uniform column; buckling limit reached, lowest frequency at least 8 % above its limit; 18 s |
+| MY2 | exit code 0; volume 0.273 (0.276 before the correction below) against 0.51 for a uniform column; buckling limit reached, lowest frequency at least 8 % above its limit; 25 s |
 | MY4 | 19 refusals and 7 on a shell, each at its key |
 | MY5 | volume 0.500 → 0.350, stress at 1.0001 of the limit |
 
-**What this does not show:** the column is grey (71 %), because the mesh path has no projection; its volume is not that of a part. Stress at the centre of a linear cell is a coarse measure.
+**Corrected after the first run with the oldest supported versions** (24 December 2026, NumPy 1.26.4, SciPy 1.12.0): there the example of MY2 did not converge within 400 iterations. That was not a matter of the versions. With other perturbations of the mesh (seeds 1 to 3) it did not converge in the main environment either, and in
+four of the twelve runs of the table a limit was missed, by 0.2 to 3 % (`docs/olcumler/sc7_ayarlar.txt`). After the first 100 steps the largest change of a density per step stayed between 0.02 and 0.2, the move limit; the registered run had stopped in a quiet moment.
+
+| Setting of MMA | Runs that converge | Volume |
+|---|---|---|
+| default asymptotes, 400 iterations | 3 of 12 (four meshes, three environments) | 0.270 to 0.280 |
+| `asyinit: 0.1, asyincr: 1.05`, 400 iterations | 24 of 24 (eight meshes, three environments), after 239 to 386 iterations | 0.2734 to 0.2745 |
+
+The example now uses the second setting and allows 600 iterations. The limit of MY2 did not change. GCMMA with its defaults reaches the same volume (0.2731 to 0.2736), but in one of four runs only within 400 iterations and at four times the cost.
+
+**What this does not show:** the column is grey (70 %), because the mesh path has no projection; its volume is not that of a part. Stress at the centre of a linear cell is a coarse measure.
