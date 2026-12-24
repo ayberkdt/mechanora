@@ -46,6 +46,7 @@ from typing import Any
 import numpy as np
 
 from toporlogy.core.constitutive import InadmissibleState
+from toporlogy.core.validity import warn_unusual
 
 __all__ = ["CohesiveLaw", "CohesiveUpdate"]
 
@@ -97,6 +98,8 @@ class CohesiveLaw:
             if not 2.0 * g / s > l0:
                 raise ValueError(f"CohesiveLaw: {nm} needs delta_f = 2Gc/strength > delta_0 = strength/K "
                                  f"({2.0 * g / s:.6g} <= {l0:.6g}); raise K or check Gc, strength")
+        if self.GIIc < self.GIc:
+            warn_unusual(self)
 
     def initial_state(self, n: int) -> dict[str, np.ndarray]:
         z = np.zeros(n)

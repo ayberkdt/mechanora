@@ -50,6 +50,7 @@ from toporlogy.core import tensor as T
 from toporlogy.core.constitutive import (ConstitutiveFailure, HistoryUpdate, Kinematics, MaterialRequest,
                                          MaterialResponse, ReturnMappingFailure, StateStore, TimeStep,
                                          drive_material_point, require_step, small_strain_history_evaluate)
+from toporlogy.core.validity import warn_unusual
 
 __all__ = ["R_GAS", "NOT_IMPLEMENTED", "ArrheniusFactor", "NortonCreep", "NortonBaileyCreep", "LoadSegment",
            "CreepRun", "CreepStepLimit", "integrate_creep"]
@@ -313,6 +314,8 @@ class NortonCreep(_IsotropicCreep):
         self.arrhenius = arrhenius
         self._needs_temperature = arrhenius is not None
         self._avg_cache: tuple[tuple[bytes, bytes], np.ndarray] | None = None     # memo of the last step average
+        if self.n < 1.0:
+            warn_unusual(self)
 
     def _rate_factory(self, committed: Mapping[str, np.ndarray], step: TimeStep, n: int):  # noqa: ANN202
         F: Any = 1.0
@@ -352,6 +355,8 @@ class NortonBaileyCreep(_IsotropicCreep):
         self.n, self.m, self.t_ref = _pos(n, "n"), _pos(m, "m"), _pos(t_ref, "t_ref [s]")
         if hardening not in ("time", "strain"):
             raise ValueError("hardening: 'time' or 'strain'")
+        if self.n < 1.0:
+            warn_unusual(self)
         self.hardening = hardening
 
     def initial_state(self, n: int) -> dict[str, np.ndarray]:

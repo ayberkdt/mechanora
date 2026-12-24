@@ -47,6 +47,7 @@ import numpy as np
 from toporlogy.core import tensor as T
 from toporlogy.core.constitutive import (InadmissibleState, Kinematics, MaterialRequest, MaterialResponse)
 from toporlogy.core.spectral import spectral_frechet, spectral_function
+from toporlogy.core.validity import warn_unusual
 
 __all__ = ["MooneyRivlin", "Ogden", "Gent", "ArrudaBoyce", "FiberTension", "ARRUDA_BOYCE_COEFFICIENTS",
            "arruda_boyce_mu0"]
@@ -225,13 +226,20 @@ class Gent(_PhysicalHyperelastic):
 
 
 class ArrudaBoyce(_PhysicalHyperelastic):
-    """Five-term Arruda–Boyce expansion ψ = μ Σ c_i/N^(i−1) (Ī₁^i − 3^i) + ½κ (ln J)² (module notes); N > 0."""
+    """Five-term Arruda–Boyce expansion ψ = μ Σ c_i/N^(i−1) (Ī₁^i − 3^i) + ½κ (ln J)² (module notes). A chain of N
+    segments of length l starts with the end-to-end distance √N l and is straight at N l, so N > 1 is required; below
+    about 2.4 the series is off by more than 1 % in the unloaded body already and a
+    :class:`~toporlogy.core.validity.ValidityWarning` says so."""
 
     name = "arruda_boyce"
 
     def __init__(self, mu: float, N: float, kappa: float) -> None:
         self.mu, self.N, self.kappa = _pos("mu", mu), _pos("N", N), _pos("kappa", kappa)
+        if self.N <= 1.0:
+            raise ValueError(f"ArrudaBoyce: N > 1 is required, got {self.N:g}: a chain of N segments is straight at "
+                             "the chain stretch sqrt(N), which the unloaded body (chain stretch 1) would have reached")
         self.mu0 = arruda_boyce_mu0(self.mu, self.N)
+        warn_unusual(self)
 
     def _iso(self, I1b: np.ndarray, I2b: np.ndarray) -> tuple[np.ndarray, ...]:
         z = np.zeros_like(I1b)
@@ -246,7 +254,8 @@ class ArrudaBoyce(_PhysicalHyperelastic):
 
 
 class Ogden(_PhysicalHyperelastic):
-    """ψ = Σ_i (2μ_i/α_i²)(Σ_j λ̄_j^α_i − 3) + ½κ (ln J)²; μ₀ = Σ μ_i; α_i ≠ 0, μ_i > 0 (module notes)."""
+    """ψ = Σ_i (2μ_i/α_i²)(Σ_j λ̄_j^α_i − 3) + ½κ (ln J)²; μ₀ = Σ μ_i; α_i ≠ 0, μ_i > 0 (module notes). An exponent
+    with |α_i| < 1 is accepted with a :class:`~toporlogy.core.validity.ValidityWarning`."""
 
     name = "ogden"
 
@@ -260,6 +269,8 @@ class Ogden(_PhysicalHyperelastic):
         self.mu, self.alpha = tuple(m), tuple(a)
         self.kappa = _pos("kappa", kappa)
         self.mu0 = float(sum(m))
+        if any(abs(v) < 1.0 for v in a):
+            warn_unusual(self)
 
     def _iso(self, I1b: np.ndarray, I2b: np.ndarray) -> tuple[np.ndarray, ...]:
         z = np.zeros_like(I1b)

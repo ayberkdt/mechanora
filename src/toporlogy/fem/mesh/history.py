@@ -51,12 +51,19 @@ with B the non-linear strain matrix (δE = B δu, built from F) and the geometri
 explicitly (the material and geometric contributions are not taken twice). Dead loads only (no follower pressure);
 ``StepResult.stress`` is then S at the quadrature points and ``f_ext``/reactions are referential nodal forces. An
 inadmissible deformation (det F ≤ 0 at a point) is a ``ConstitutiveFailure`` and rejects the step like any other.
+
+Validity (``docs/foundations/prereg/SB2_validity.md``): after every step the largest rotation and strain of a
+small-strain analysis are compared with the limits of :mod:`toporlogy.core.validity` (about 0.4° for a metal, 5 %
+strain), and with ``validity`` any further range, for example that of a material card. What is outside is in
+``StepResult.outside`` and is said once as a warning; the result is not touched. ``on_outside="stop"`` rejects the step
+instead, ``"ignore"`` leaves the comparison out.
 """
 from __future__ import annotations
 
 import math
 import time
-from collections.abc import Callable, Sequence
+import warnings
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -64,6 +71,8 @@ import numpy as np
 
 from toporlogy.core.constitutive import (ConstitutiveFailure, Kinematics, MaterialRequest, StateStore, TimeStep)
 from toporlogy.core import tensor as T
+from toporlogy.core.validity import (DEFAULT_STRAIN, Excess, SmallStrainWarning, ValidityWarning,
+                                     effective_ranges, excess, point_values, rotation_limit)
 from toporlogy.fem.mesh import kernels as kn
 from toporlogy.fem.mesh.assembly import Pattern, assemble_vector
 from toporlogy.fem.mesh.linear import Factorization, smallest_ordered
@@ -100,6 +109,7 @@ class StepResult:
     record: StepRecord | None = None  # residual, correction and step length of every iteration
     cost: StepCost = field(default_factory=StepCost)
     negative: int | None = None      # negative eigenvalues of the tangent at the end (``stability=True``)
+    outside: tuple[Excess, ...] = ()  # what left its range of validity (module notes)
 
 
 @dataclass
@@ -198,10 +208,13 @@ class _StepProblem:
 
 class HistoryProblem:
     """Small-strain solid with a history material on ``mesh`` (module notes). ``solver``: direct solver of the tangent
-    systems, one of :data:`toporlogy.fem.mesh.linear.SOLVERS`."""
+    systems, one of :data:`toporlogy.fem.mesh.linear.SOLVERS`. ``validity``: ranges in SI units by the names of
+    :data:`toporlogy.core.validity.QUANTITIES`, or an object with such ``ranges`` (the validity box of a material card),
+    beside the default limits of a small-strain law; ``on_outside`` warn | stop | ignore."""
 
     def __init__(self, mesh: Mesh, model: Any, thickness: float = 1.0, plane: str = "strain",
-                 degree: int | None = None, solver: str = "auto") -> None:
+                 degree: int | None = None, solver: str = "auto", validity: Any = None,
+                 on_outside: str = "warn") -> None:
         kin = getattr(model, "kinematics", None)
         if not (kin == "small" or (kin == "finite" and getattr(model, "physical", False))):
             raise ValueError("HistoryProblem: small-strain models, or finite-strain models in physical units "
@@ -215,8 +228,14 @@ class HistoryProblem:
                              "needs a local condensation that is not implemented)")
         if mesh.dim == 3 and thickness != 1.0:
             raise ValueError("thickness applies to 2-D meshes only")
+        if on_outside not in ("warn", "stop", "ignore"):
+            raise ValueError(f"on_outside: warn | stop | ignore, got {on_outside!r}")
         self.mesh, self.model = mesh, model
         self.measure = str(model.kinematics)
+        given: Mapping[str, tuple[float, float]] = getattr(validity, "ranges", validity) or {}
+        default = {"rotation": (0.0, rotation_limit(model)), "strain": (0.0, DEFAULT_STRAIN)} if kin == "small" else {}
+        self.validity, self.on_outside = effective_ranges({**default, **given}), on_outside
+        self._said: set[str] = set()                                       # quantities already warned about
         self.dim = int(mesh.dim)
         self.k = 3 if self.dim == 2 else 6
         self.plane = "3d" if self.dim == 3 else "strain"
@@ -264,10 +283,10 @@ class HistoryProblem:
                 H[:, i, j] = H[:, j, i] = 0.5 * eps[:, v]
         return H
 
-    def _full_grad(self, u: np.ndarray) -> np.ndarray:
-        """Displacement gradients ∂u/∂X (ne, nq, dim, dim)."""
-        Ue = u[self.cell_dofs].reshape(self.ne, -1, self.dim)
-        return np.einsum("eni,eqnj->eqij", Ue, self.geom.dNdx)
+    def _full_grad(self, u: np.ndarray, cells: slice = slice(None)) -> np.ndarray:
+        """Displacement gradients ∂u/∂X (ne, nq, dim, dim) of the ``cells``."""
+        dofs = self.cell_dofs[cells]
+        return np.einsum("eni,eqnj->eqij", u[dofs].reshape(len(dofs), -1, self.dim), self.geom.dNdx[cells])
 
     def _evaluate(self, u: np.ndarray, step: TimeStep, energy: bool = False) -> Any:
         H = self._full_grad(u).reshape(-1, self.dim, self.dim) if self.measure == "finite" else self._grad(u)
@@ -334,6 +353,56 @@ class HistoryProblem:
         f, K = self.linearize(u, step)
         return tangent_check(lambda x: self.linearize(x, step)[0], K, np.asarray(u, float).reshape(self.ndof),
                              directions)
+
+    # ------------------------------------------------------------------ validity
+    def _full_stress(self, r: Any) -> np.ndarray:
+        """Stress tensors (n, 3, 3) of a response, with the out-of-plane component of plane strain."""
+        if self.dim == 3:
+            return np.asarray(T.voigt_to_stress(r.stress))
+        if "sigma_zz" not in r.diagnostics:
+            raise ValueError("validity: a stress range needs the out-of-plane stress, which this law does not report "
+                             "in 2-D")
+        s = np.zeros((len(r.stress), 3, 3))
+        s[:, :2, :2] = T.voigt_to_stress(r.stress)
+        s[:, 2, 2] = r.diagnostics["sigma_zz"]
+        return s
+
+    def _outside(self, u: np.ndarray, r: Any, step: TimeStep) -> tuple[Excess, ...]:
+        """What leaves the ranges ``self.validity`` in the converged state ``u`` with the response ``r``."""
+        values: dict[str, Any] = {k: [] for k, (lo, hi) in self.validity.items() if lo > 0.0 or hi < math.inf}
+        fields = [k for k in values if k not in ("temperature", "time")]
+        sig = self._full_stress(r).reshape(self.ne, self.nq, 3, 3) if "stress" in fields else None
+        for s in self._cell_blocks() if fields else ():
+            H, H0 = self._full_grad(u, s), self._full_grad(self.u, s) if "rate" in fields else None
+            shape, flat = H.shape[:2], (-1, self.dim, self.dim)
+            for k in fields:
+                v = point_values(k, H.reshape(flat), self.measure, step.dt, None if H0 is None else H0.reshape(flat),
+                                 None if sig is None else sig[s].reshape(-1, 3, 3), self.validity[k][1])
+                values[k].append(v.reshape(*shape, -1))
+        found = []
+        for k, parts in values.items():
+            if k in fields:
+                v = np.concatenate(parts)
+            else:
+                x = step.t_next if k == "time" else step.temperature
+                if x is None:
+                    continue
+                v = np.broadcast_to(np.asarray(x, float).reshape(-1), (self.ne * self.nq,)).reshape(self.ne, self.nq, 1)
+            e = excess(k, v, *self.validity[k], self.dV)
+            if e is not None:
+                found.append(e)
+        return tuple(found)
+
+    def _say(self, outside: tuple[Excess, ...], t: float) -> None:
+        """One warning per quantity and problem."""
+        for x in outside:
+            if x.quantity in self._said:
+                continue
+            self._said.add(x.quantity)
+            small = self.measure == "small" and x.quantity in ("rotation", "strain")
+            why = ("a small-strain law leaves out the strain of a rotation and the change of the areas; a law for "
+                   "finite strains does not") if small else "the material law has not been established there"
+            warnings.warn(f"t = {t:g} s: {x}: {why}", SmallStrainWarning if small else ValidityWarning, stacklevel=3)
 
     # ------------------------------------------------------------------ step
     def _start(self, kind: str, prob: _StepProblem, pd: np.ndarray) -> np.ndarray | None:
@@ -411,13 +480,12 @@ class HistoryProblem:
             reason = (f"no convergence in {max_iter} Newton iterations (residual {rmax:.3e})"
                       if rec.code in ("max_iterations", "converged") else rec.reason)
         else:
-            self.cost.add(cost)
-            self.n_rejected += 1
-            err = StepRejected(f"step to t = {step.t_next}: {reason}")
-            err.record, err.cost = rec, cost
-            raise err
+            raise self._rejected(step, reason, rec, cost)
         assert out.lin is not None
         u, r, fint, res = out.lin.aux
+        outside = () if self.on_outside == "ignore" else self._outside(u, r, step)
+        if outside and self.on_outside == "stop":
+            raise self._rejected(step, "outside the range of validity: " + "; ".join(map(str, outside)), rec, cost)
         negative = self._negative(prob.assemble(out.lin), free, cost) if stability else None
         self.store.set_trial(r.trial_state)
         self.store.commit()
@@ -433,8 +501,16 @@ class HistoryProblem:
             for name, val in (("energy", r.energy), ("dissipation", r.dissipation)):
                 if val is not None and name not in diag:
                     diag[name] = np.asarray(val).reshape(self.ne, self.nq).copy()
+        self._say(outside, step.t_next)
         return StepResult(u.copy(), r.stress.reshape(self.ne, self.nq, self.k).copy(), res[pd].copy(), rec.iterations,
-                          rec.residuals[-1] * prob.scale, diag, kind, rec, cost, negative)
+                          rec.residuals[-1] * prob.scale, diag, kind, rec, cost, negative, outside)
+
+    def _rejected(self, step: TimeStep, reason: str, rec: StepRecord | None, cost: StepCost) -> StepRejected:
+        self.cost.add(cost)
+        self.n_rejected += 1
+        err = StepRejected(f"step to t = {step.t_next}: {reason}")
+        err.record, err.cost = rec, cost
+        return err
 
     def _negative(self, K: Any, free: np.ndarray, cost: StepCost) -> int | None:
         """Negative eigenvalues of the tangent on the free DOFs; None for one that is not symmetric or not solvable."""

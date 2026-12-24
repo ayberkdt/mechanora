@@ -31,6 +31,7 @@ import numpy as np
 from toporlogy.core import tensor as T
 from toporlogy.core.constitutive import (HistoryUpdate, Kinematics, MaterialRequest, MaterialResponse,
                                          ReturnMappingFailure, require_step, small_strain_history_evaluate)
+from toporlogy.core.validity import warn_unusual
 
 __all__ = ["BOLTZMANN", "AVOGADRO", "GAS_CONSTANT", "PhysicalJ2", "Perzyna", "DruckerPrager", "eyring_rate",
            "eyring_stress", "eyring_log_rate", "eyring_stress_from_log_rate", "eyring_rate_molar",
@@ -283,6 +284,8 @@ class Perzyna(_SmallStrainBase):
         self.sigma_ref = _finite_pos("sigma_ref", sigma_ref)
         self.m = _finite_pos("m", m)
         self.local_tol, self.local_max_iter = float(local_tol), int(local_max_iter)
+        if self.m < 1.0:
+            warn_unusual(self)
 
     def update(self, eps: np.ndarray, committed: Mapping[str, np.ndarray],
                request: MaterialRequest = _DEFAULT_REQUEST) -> HistoryUpdate:

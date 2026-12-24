@@ -3585,6 +3585,46 @@
   "adiabatic_temperature_rise": "adiabatic_temperature_rise(latent_heat,dX,rho,cp)",
   "mix_isotropic": "mix_isotropic(phi,amorphous,crystal,rule)"
  },
+ "toporlogy.core.validity": {
+  "DEFAULT_ROTATION": "<float>",
+  "DEFAULT_STRAIN": "<float>",
+  "DEFORMATIONS": "<dict>",
+  "EllipticityRange": {
+   "attrs": [],
+   "class": "EllipticityRange"
+  },
+  "Excess": {
+   "attrs": [],
+   "class": "Excess"
+  },
+  "Limit": {
+   "attrs": [
+    "warn"
+   ],
+   "class": "Limit"
+  },
+  "QUANTITIES": "<dict>",
+  "SmallStrainWarning": {
+   "attrs": [],
+   "class": "SmallStrainWarning"
+  },
+  "ValidityWarning": {
+   "attrs": [],
+   "class": "ValidityWarning"
+  },
+  "effective_ranges": "effective_ranges(ranges)",
+  "ellipticity_margin": "ellipticity_margin(model,F,directions)",
+  "ellipticity_range": "ellipticity_range(model,names,points,directions)",
+  "excess": "excess(quantity,values,low,high,volume)",
+  "finite_acoustic_tensor": "finite_acoustic_tensor(model,F,N)",
+  "inverse_langevin": "inverse_langevin(x)",
+  "limits_of": "limits_of(model,numeric)",
+  "ogden_term_polyconvex": "ogden_term_polyconvex(alpha)",
+  "point_values": "point_values(quantity,H,measure,dt,H0,stress,below)",
+  "rotation_limit": "rotation_limit(model,share)",
+  "series_limit": "series_limit(N,tolerance)",
+  "warn_unusual": "warn_unusual(model)"
+ },
  "toporlogy.core.verdict": {
   "BINARY_DESIGN": "<str>",
   "EVALUATED": "<tuple>",
@@ -4819,6 +4859,7 @@
   "StepResult": {
    "attrs": [
     "negative",
+    "outside",
     "record",
     "start"
    ],
