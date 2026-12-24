@@ -50,7 +50,8 @@
   "SC3": "docs/foundations/prereg/SC3_mesh_responses.md",
   "SC4": "docs/foundations/prereg/SC4_events.md",
   "SC5": "docs/foundations/prereg/SC5_objective_weight.md",
-  "SE8": "docs/foundations/prereg/SE8_rounding_level.md"
+  "SE8": "docs/foundations/prereg/SE8_rounding_level.md",
+  "SC7": "docs/foundations/prereg/SC7_mesh_yaml.md"
  },
  "tasks": [
   {
@@ -921,8 +922,17 @@
   },
   {
    "id": "NEW-8",
-   "title": "Genel ağ yanıtlarının YAML anahtarları: kırılma indeksi, burkulma, frekans, yük geçmişi",
+   "title": "Genel ağ yanıtlarının YAML anahtarları: gerilme, burkulma, en düşük frekans, hacim ve esneklik; amaç ya da kısıt olarak (SC7)",
    "from": "SC3",
+   "serves": [
+    "WP11-T2"
+   ],
+   "state": "done"
+  },
+  {
+   "id": "NEW-9",
+   "title": "Genel ağın YAML yolunda kalanlar: ikinci derece elemanlar, projeksiyon, yük geçmişi",
+   "from": "SC7",
    "serves": [
     "WP11-T2"
    ],

@@ -480,7 +480,7 @@ constraints:
 |:---|:---|:---|
 | Orthotropic, rotated and plane-strain elasticity, also per element (`angle_field`, `axis_field`), in `Elasticity`, `Modal`, `LinearBuckling`, `FailureIndex` and the T10 re-analysis | isotropic case = closed forms to 1e-14; 2-D plane strain = 3-D slab with w = 0 to 1e-10; two-orientation strip in parallel / series = Voigt / Reuss to 1e-14; gradients ≤ 2e-7 | [`eleman_yonu.md`](docs/olcumler/eleman_yonu.md) |
 | Several solid phases + void sharing one unit D (`material.phases`, `multiphase_simp`); `phase_volume`, `mass`, `cost`; `phase_report` | one phase = SIMP bit for bit; two-material bar in series / parallel to 1e-14; gradients ≤ 1.6e-7; no published compliance to compare with (NOT VERIFIED) | [`cok_malzeme.md`](docs/olcumler/cok_malzeme.md) |
-| Density optimisation on a general mesh (`optimization.mesh_topology`; in `Study` through `MeshDomain`; YAML `domain.type: mesh` with Q4 / T3 / H8 / T4, load cases, combinations, per-case supports, compliance + volume, MMA, VTU output) | equals the grid path on `Mesh.from_domain` (filter ≤ 1e-14, compliance 2.7e-14); gradient on distorted Q4 / T3 meshes ≤ 2e-8 | [`ag_topoloji_onkayit.md`](docs/olcumler/ag_topoloji_onkayit.md) |
+| Density optimisation on a general mesh (`optimization.mesh_topology`; in `Study` through `MeshDomain`; YAML `domain.type: mesh` with Q4 / T3 / H8 / T4, load cases, combinations, per-case supports, VTU output; compliance, volume, stress, buckling and lowest frequency as objective or limit, MMA or GCMMA: [`SC7`](docs/foundations/prereg/SC7_mesh_yaml.md)) | equals the grid path on `Mesh.from_domain` (filter ≤ 1e-14, compliance 2.7e-14); gradient on distorted Q4 / T3 meshes ≤ 2e-8 | [`ag_topoloji_onkayit.md`](docs/olcumler/ag_topoloji_onkayit.md) |
 | Flat-facet shell (`fem.shell`: rectangular facets in 3-D, 6 DOFs per node, membrane + Mindlin bending + drilling penalty; YAML `domain.type: shell` on a cylinder or rectangle, same keys as the mesh path) | six rigid modes on a curved segment; pressurised tube equals its exact faceted solution (≤ 6e-10); pinched ring and Navier plate converge at second order; gradient 1.8e-11; bending patch 1.12e-12 (strict xfail); drilling scale changes curved compliance by 5 % (choice, not validated) | [`kabuk_onkayit.md`](docs/olcumler/kabuk_onkayit.md) |
 | Mindlin–Reissner plate (`fem.plate`: Q4, bending 2 × 2, shear 1 point) | Navier series of the hard simply supported plate: centre deflection 2.2e-4 (a/t = 10) and 3.1e-4 (a/t = 100) at 32 × 32, second order; thin limit 3.1e-4; full shear integration locks; design gradient 8.8e-7 | [`plaka_onkayit.md`](docs/olcumler/plaka_onkayit.md) |
 | Thermoelastic compliance (`physics: thermoelastic`: uniform temperature rise, design-dependent thermal load) | ΔT = 0 equals elasticity to 6e-14; value equals the direct solve exactly; design gradient 4.5e-8 (2-D) / 1.2e-9 (3-D) | [`termoelastik_study_onkayit.md`](docs/olcumler/termoelastik_study_onkayit.md) |
@@ -645,8 +645,8 @@ and is 0.9 % softer below yielding ([record](docs/foundations/prereg/SC6_overloa
 [`SE6`](docs/foundations/prereg/SE6_finite_kernel.md), `BENCHMARKS.md`.
 
 **Limits.** Gradients for small strains only (finite-strain laws are solved, not differentiated). In 2-D plane strain
-only. No contact in a history. No derivative through a jump. The YAML path offers viscoelastic and creep histories; the
-rest is Python.
+only. No contact in a history. No derivative through a jump. YAML offers viscoelastic and creep histories on the grid;
+histories on a mesh are Python.
 
 ## Keeping the part in one body
 
@@ -755,10 +755,11 @@ Three categories are kept apart, as in 08 of the research plan:
 ## Known limitations
 
 - **Geometry of the analysis.** The full optimisation runs on the regular grid (undistorted square/cube elements).
-  On a general mesh or a flat-facet shell the YAML path (`domain.type: mesh` / `shell`) offers only compliance with a
-  volume constraint, MMA and a density filter; robust, connectivity, schedule, other responses and other post steps are
-  refused, and the shell filter measures a straight 3-D distance, not a distance on the surface. In Python a mesh (not a
-  shell) also has stress, buckling, frequency and load-history responses. There is no NAFEMS benchmark. Incompatible
+  On a general mesh (`domain.type: mesh`) a config can ask for compliance, volume, stress, buckling and the lowest
+  frequency, on a flat-facet shell (`shell`) only for compliance with a volume constraint. Both have a density filter and
+  no projection, so designs stay grey; robust, connectivity, schedule, other responses and other post steps are refused,
+  and the shell filter measures a straight 3-D distance, not a distance on the surface. Quadratic cells and load
+  histories on a mesh are Python only. There is no NAFEMS benchmark. Incompatible
   modes do not remove volumetric locking in 3-D on the tested mesh (H8IM error 0.72 at ν = 0.4999); use the
   Taylor–Hood elements there.
 - **Independent references.** The second implementation in the tests has the same author, so it is not another

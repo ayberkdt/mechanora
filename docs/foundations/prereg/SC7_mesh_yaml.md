@@ -35,3 +35,24 @@ The anchors of the older mesh and shell configurations (AY1 to AY6, AX1 to AX8, 
 ## Not in this slice
 
 Quadratic cells in YAML; projection and its schedule; orthotropic cells and strengths of other criteria; load histories.
+
+## Result (2026-12-24)
+
+**Run 1** (`docs/olcumler/sc7_ilk_kosu.txt`, at `485973d`): 28 passed, 9 failed. All nine were faults of the set-up; the production code was not changed after it.
+
+- **MY1, five cases:** the study written in Python took the length of the loaded edge as 1. The configuration divides by the computed length, which is 1 up to its last bit, so the loads differed there. The Python side divides now as well.
+- **MY1, held load:** the load to be held buckled the beam by itself, and the code said so. It is 25 times smaller now.
+- **MY2:** the design was not converged after 150 iterations, so the exit code was 1. The example now allows 400 and stops at 225 with the same tolerance.
+- **MY4, one refusal:** objective and constraint were both the compliance, and the error about the name came before the one about the missing bound.
+- **MY5:** after 30 iterations the design was 0.4 % over its limit, because the scale that ties the aggregate to the largest stress still moved. The table had set no number of iterations. With 90 allowed it converges after 82.
+
+**Last run** (`docs/olcumler/sc7_son_kosu.txt`): 37 passed.
+
+| Check | Result |
+|---|---|
+| MY1, MY3 | nine studies, value and gradient equal to the last bit, also from the resolved configuration |
+| MY2 | exit code 0; volume 0.276 against 0.51 for a uniform column; buckling limit reached, lowest frequency at least 8 % above its limit; 18 s |
+| MY4 | 19 refusals and 7 on a shell, each at its key |
+| MY5 | volume 0.500 → 0.350, stress at 1.0001 of the limit |
+
+**What this does not show:** the column is grey (71 %), because the mesh path has no projection; its volume is not that of a part. Stress at the centre of a linear cell is a coarse measure.

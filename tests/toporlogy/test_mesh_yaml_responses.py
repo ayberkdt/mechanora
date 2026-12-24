@@ -37,13 +37,13 @@ BUCKLING = {"type": "buckling", "load_factor": 0.02, "n_modes": 3}
 FREQUENCY = {"type": "min_frequency", "f_min": 0.01, "n_modes": 2}
 
 
-def plane(element: str = "Q4", **changes: Any) -> dict[str, Any]:
-    """A cantilever of distorted cells with two loads: along the beam and across it."""
+def plane(element: str = "Q4", across: float = 0.05, **changes: Any) -> dict[str, Any]:
+    """A cantilever of distorted cells with two loads: along the beam and ``across`` it."""
     return {"name": "t", "domain": {"type": "mesh", "generator": "rectangle", "n": [18, 6], "size": [3.0, 1.0],
                                     "element": element, "perturb": 0.02, "seed": 4},
             "supports": [{"set": "left", "fix": "all"}],
             "load_cases": [{"name": "along", "loads": [{"set": "right", "force": [-1.0, 0.0], "distribute": "traction"}]},
-                           {"name": "across", "loads": [{"point": [3.0, 0.0], "force": [0.0, -0.05]}]}],
+                           {"name": "across", "loads": [{"point": [3.0, 0.0], "force": [0.0, -across]}]}],
             "chain": [{"type": "density_filter", "rmin": 0.3}], "objective": "compliance", "constraints": [VOLUME],
             **copy.deepcopy(changes)}
 
@@ -64,7 +64,9 @@ CASES: dict[str, dict[str, Any]] = {
         **STRESS, "criterion": "tresca", "aggregate": "ks", "parameter": 20.0, "adaptive": None, "cases": [1],
         "exclude": [{"type": "ball", "center": [3.0, 0.0], "radius": 0.4}, {"type": "box", "lo": [0, 0], "hi": [0.2, 1.0]}]}),
     "buckling": plane(constraints=[VOLUME, {"response": BUCKLING}]),
-    "buckling with a held load": plane(objective={"type": "buckling", "n_modes": 3, "case": 0, "preload_case": 1}),
+    # run 1 held a load of 0.05, which buckles the beam by itself
+    "buckling with a held load": plane(across=0.002, objective={"type": "buckling", "n_modes": 3, "case": 0,
+                                                                "preload_case": 1}),
     "frequency": plane(physics={"type": "modal", "n_modes": 4}, material={"rho": 2.5},
                        constraints=[VOLUME, {"response": FREQUENCY}, {"response": BUCKLING, "name": "column"}]),
     "volume and compliance": plane(objective="volume", constraints=[{"response": "compliance", "upper": 300.0, "scale": 0.01}]),
@@ -88,8 +90,11 @@ def python_study(name: str) -> Study:
     if d3:
         F[3 * m.node_sets["right"] + 2, 0] = -1.0 / len(m.node_sets["right"])
     else:
-        F[:, 0] = elastic.problem.traction(m.facet_sets["right"], [-1.0, 0.0])
-        F[2 * int(np.argmin(np.linalg.norm(m.points - [3.0, 0.0], axis=1))) + 1, 1] = -0.05
+        end = m.facet_sets["right"]
+        area = float(elastic.problem.facet_geometry(end)[0].dS.sum())                  # 1, up to its last bit (run 1)
+        F[:, 0] = elastic.problem.traction(end, np.array([-1.0, 0.0]) / area)
+        F[2 * int(np.argmin(np.linalg.norm(m.points - [3.0, 0.0], axis=1))) + 1, 1] = \
+            -0.002 if "held" in name else -0.05
     chain = Chain([Embed(d), MeshFilterLink(d, 0.5 if d3 else 0.3), Passive(d)])                     # type: ignore[arg-type]
     physics: Any = elastic
     volume = Constraint(MeshVolume(d), 0.5)
@@ -180,7 +185,7 @@ REFUSED: dict[str, tuple[dict[str, Any], str, str]] = {
     "objective": (plane(objective="robust_compliance"), "objective", "robust_compliance"),
     "constraint": (one("grey_level"), "constraints.0.response", "grey_level"),
     "maximize": (plane(objective={"type": "maximize", "response": "compliance"}), "objective.response", "maximize"),
-    "no bound": (one("compliance"), "constraints.0.upper", "no default bound"),
+    "no bound": (one("compliance", objective="volume"), "constraints.0.upper", "no default bound"),
 }
 
 
@@ -207,11 +212,12 @@ def test_my4_a_shell_takes_none_of_them(key: str, value: Any, path: str) -> None
 
 # ---------------------------------------------------------------------------------------------- MY5
 def test_my5_gcmma_with_a_stress_limit() -> None:
-    cfg = plane("T3", objective="volume", optimizer="gcmma", run={"max_iter": 30}, load_cases=[
+    cfg = plane("T3", objective="volume", optimizer="gcmma", load_cases=[
         {"loads": [{"set": "right", "force": [0.0, -1.0], "distribute": "traction"}]}], constraints=[
             {"response": {**STRESS, "sigma_lim": 60.0}}])
     study = build_setup(cfg).study
     assert isinstance(study.optimizer, GCMMA)
-    r = study.run(max_iter=30)
-    print(f"MY5: volume {r.history['f0'][0]:.3f} to {r.objective:.3f}, stress {list(r.constraint_values.values())[0]:.3f}")
+    r = study.run(max_iter=90)                                                # run 1: 30, where it was 0.4 % over the limit
+    print(f"MY5: volume {r.history['f0'][0]:.3f} to {r.objective:.3f}, stress {list(r.constraint_values.values())[0]:.4f}, "
+          f"{r.iterations} iterations")
     assert r.feasible and r.objective < r.history["f0"][0]

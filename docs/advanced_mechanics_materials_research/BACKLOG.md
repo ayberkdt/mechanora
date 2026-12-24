@@ -274,7 +274,8 @@ Kalan: one million unknowns need about 16 GB with this factor; not tried.
 | NEW-5 | İddia özetlerinin kapsamı: listelenen modüllerin içe aktardıkları da izlensin | SB6 | WP16-T1 | açık |
 | NEW-6 | İlk değeri sıfıra yakın amaç kısıtı ezmesin: MMA ve GCMMA amacın ağırlığını düşürüp uyarıyor. WP15-T5'in ikinci ölçütünün bir parçası; ölçek hâlâ ilk değerden geliyor | SC5 | WP15-T5 | bitti |
 | NEW-7 | Bütünüyle kopmuş parçadan sonra çözüm: artık, K u'nun yuvarlama düzeyindeyse adım kabul ediliyor | SE8 | WP03-T3, WP15-T4 | bitti |
-| NEW-8 | Genel ağ yanıtlarının YAML anahtarları: kırılma indeksi, burkulma, frekans, yük geçmişi | SC3 | WP11-T2 | açık |
+| NEW-8 | Genel ağ yanıtlarının YAML anahtarları: gerilme, burkulma, en düşük frekans, hacim ve esneklik; amaç ya da kısıt olarak (SC7) | SC3 | WP11-T2 | bitti |
+| NEW-9 | Genel ağın YAML yolunda kalanlar: ikinci derece elemanlar, projeksiyon, yük geçmişi | SC7 | WP11-T2 | açık |
 
 ## Bütün işler
 
