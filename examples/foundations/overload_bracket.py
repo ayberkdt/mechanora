@@ -66,7 +66,7 @@ class Bracket:
         top = np.intersect1d(np.unique(self.mesh.cells), np.flatnonzero(self.mesh.points[:, 1] > SIZE - 1e-9))
         self.fixed = np.concatenate([2 * top, 2 * top + 1])
         law = load_material_card(yaml.safe_load(CARD.read_text(encoding="utf-8"))).model
-        self.law = PhysicalJ2(law.K, law.G, law.yield_stress, hardening * law.hardening)
+        self.law = PhysicalJ2(law.K, law.G, law.sy, hardening * law.H)
         self.E, self.nu = 9 * law.K * law.G / (3 * law.K + law.G), (3 * law.K - 2 * law.G) / (6 * law.K + 2 * law.G)
         self.domain = MeshDomain(self.mesh)
         end = self.mesh.facets_where(lambda X: (X[:, 0] > SIZE - 1e-9) & (X[:, 1] > 0.75 * ARM - 1e-9))
@@ -80,7 +80,8 @@ class Bracket:
 
     def peak(self, h: Any) -> torch.Tensor:
         """Mean displacement of the loaded edge at the full load, mm."""
-        return -1e3 * h.u[int(np.argmax(h.loads.detach().abs().sum(dim=1)))][torch.as_tensor(self.tip)].mean()
+        full = int(h.loads.detach().abs().sum(dim=1).argmax())
+        return -1e3 * h.u[full][torch.as_tensor(self.tip)].mean()
 
     def sag(self, h: Any) -> torch.Tensor:
         """What is left of it after the release, mm."""
@@ -158,7 +159,8 @@ def compare(cells: int = 30, iterations: int = 60) -> dict[str, Any]:
                            "below_yield": {}, "hardening": {}}
     for name, r in (("elastic", elastic), ("overload", overload)):
         w = simp(torch.tensor(r.xphys)).numpy()
-        out["design"][name] = judge(b, w)
+        share = float(r.xphys @ b.domain.cell_volume / b.domain.cell_volume.sum())
+        out["design"][name] = {**judge(b, w), "volume": share}
         out["below_yield"][name] = judge(b, w, (1.0, 0.0), 0.2 * LOAD)["peak_mm"]
         out["cut_out"][name] = judge(cut_out(b, r.xphys, 2 * cells), None, FINE)
         out["hardening"][name] = {str(k): judge(Bracket(cells, k), w)["peak_mm"] for k in (0.5, 2.5)}
@@ -167,32 +169,34 @@ def compare(cells: int = 30, iterations: int = 60) -> dict[str, Any]:
 
 
 def figure(b: Bracket, result: dict[str, Any], path: str) -> None:
+    """Both layouts with the plastic strain that is left in them."""
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
     from matplotlib.collections import PolyCollection
-    fig, axes = plt.subplots(1, 2, figsize=(9.0, 4.9), constrained_layout=True)
+    from matplotlib.colors import ListedColormap
+    fig, axes = plt.subplots(1, 2, figsize=(9.0, 5.2), layout="constrained")
     simp = SIMP(b.domain, penal=3.0, emin_ratio=1e-6)                                                     # type: ignore[arg-type]
-    shown = None
+    shades = ListedColormap(plt.get_cmap("Blues")(np.linspace(0.22, 1.0, 256)))
+    tri = 1e3 * b.mesh.points[b.mesh.cells[:, :3]]
+    shown: Any = None
     for ax, name in zip(axes, ("elastic", "overload"), strict=True):
         d = result["design"][name]
         x = np.array(d["density"])
         problem = HistoryProblem(b.mesh, b.law, on_outside="ignore")
         SolvedHistory(problem, b.path(), simp(torch.tensor(x)).numpy(), max_iter=100)
-        p = problem.store.committed["alpha"].reshape(b.mesh.n_cells, -1).mean(axis=1)
+        p = problem.store.committed["alpha"].reshape(b.mesh.n_cells, -1).max(axis=1)
         solid = x > 0.5
-        tri = 1e3 * b.mesh.points[b.mesh.cells[:, :3]]
-        ax.add_collection(PolyCollection(tri, facecolors="#eceae6", edgecolors="none"))
-        shown = PolyCollection(tri[solid], array=100 * p[solid], cmap="Blues", edgecolors="face", linewidths=0.2)
-        shown.set_clim(-0.25, 1.0)
+        ax.add_collection(PolyCollection(tri, facecolors="#efeeea", edgecolors="face", linewidths=0.3))
+        shown = PolyCollection(tri[solid], array=100 * p[solid], cmap=shades, edgecolors="face", linewidths=0.3)
+        shown.set_clim(0.0, 2.0)
         ax.add_collection(shown)
-        ax.set(xlim=(-2, 102), ylim=(-8, 102), aspect="equal", xticks=[], yticks=[],
-               title=f"{'Laid out for stiffness' if name == 'elastic' else 'Laid out for the overload'}\\n"
-                     f"{d['peak_mm']:.2f} mm at full load, {d['sag_mm']:.2f} mm left after release")
+        ax.set(xlim=(-2, 102), ylim=(-2, 102), aspect="equal", xticks=[], yticks=[])
+        head = "Laid out for stiffness" if name == "elastic" else "Laid out for the overload"
+        ax.set_title(f"{head}\n{d['peak_mm']:.2f} mm at full load, {d['sag_mm']:.2f} mm left", fontsize=11, loc="left")
         for side in ax.spines.values():
             side.set_visible(False)
-    assert shown is not None
-    fig.colorbar(shown, ax=axes, shrink=0.7, label="plastic strain after release, %")
+    fig.colorbar(shown, ax=axes, shrink=0.75, label="largest plastic strain in the triangle, %", extend="max")
     fig.savefig(path, dpi=150)
 
 

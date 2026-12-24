@@ -1,0 +1,29 @@
+$ pytest … at 0c572bb (first run)
+E       AttributeError: 'PhysicalJ2' object has no attribute 'yield_stress'
+E       AttributeError: 'PhysicalJ2' object has no attribute 'yield_stress'
+FAILED tests/toporlogy/test_overload_bracket.py::test_ob1_and_ob6_on_a_coarse_mesh
+FAILED tests/toporlogy/test_overload_bracket.py::test_the_load_and_the_part
+2 failed, 80 passed, 1 deselected, 1 xfailed, 1 warning in 25.96s
+
+$ python examples/foundations/overload_bracket.py (first run of the full comparison)
+design:
+  elastic  volume 0.35, peak_mm 2.145, sag_mm 0.386, plastic_strain 0.02392, yielded_share 0.1032, buckling_factor 4.189
+  overload volume 0.35, peak_mm 1.802, sag_mm 0.028, plastic_strain 0.006413, yielded_share 0.06813, buckling_factor 4.81
+cut_out:
+  elastic  volume 0.3533, peak_mm 1.816, sag_mm 0.1851, plastic_strain 0.02001, yielded_share 0.06511, buckling_factor 3.951
+  overload volume 0.3568, peak_mm 1.681, sag_mm 0.04128, plastic_strain 0.01585, yielded_share 0.04623, buckling_factor 4.166
+displacement at a fifth of the load, mm: {'elastic': 0.3518, 'overload': 0.3548}
+with 0.5 and 2.5 times the hardening, mm: {'elastic': {'0.5': 2.355444279313671, '2.5': 1.9883641601857505}, 'overload': {'0.5': 1.8025222925962783, '2.5': 1.800759301492011}}
+
+real	1m11.315s
+user	1m10.676s
+sys	0m0.352s
+
+$ pytest tests/toporlogy/test_overload_bracket.py, with the slow test (results commit)
+design: peak 2.779 and 1.952 mm, sag 1.0144 and 0.0930 mm, volume 0.3546 and 0.3544
+OB6: central difference 1.9e-09
+.design: peak 2.145 and 1.802 mm, sag 0.3860 and 0.0280 mm, volume 0.3500 and 0.3500
+cut_out: peak 1.816 and 1.681 mm, sag 0.1851 and 0.0413 mm, volume 0.3533 and 0.3568
+OB3 at a fifth of the load {'elastic': 0.35182631160800615, 'overload': 0.3548078632569503}; OB4 {'elastic': {'0.5': 2.355444279313671, '2.5': 1.9883641601857505}, 'overload': {'0.5': 1.8025222925962783, '2.5': 1.800759301492011}}; OB5 buckling [3.950993016120072, 4.16604806007935]; plastic strain [0.020008658974552413, 0.01584765528110502]
+3 passed, 112 warnings in 93.06s (0:01:33)
+real	1m35.573s
