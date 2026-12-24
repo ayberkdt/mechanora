@@ -64,7 +64,7 @@ log `docs/olcumler/se3_ilk_kosu.txt`.
 **Run 1** (`docs/olcumler/se3_ilk_kosu.txt`, at `36c7d65`): 24 passed, 3 failed, all three in HN1.
 
 - **HN1 failed in the test.** Its path unloads the J2 bar from 0.4 to 0.3 %, an elastic step, and the previous loop rejects that step too
-  (as it does a GTN step from 2e-4 to 5e-4). The new default rejected it in the same way, so there was nothing to compare. The
+  (as it does a GTN step from 2e-4 to 5e-4). The new code with the old start rejected it in the same way, so there was nothing to compare. The
   check now compares rejections as well (run 2, `se3_ikinci_kosu.txt`): 27 passed.
 - **A weak case of HN5:** the cantilever never yields, because H8 cells lock in bending. A T10 cantilever that yields was added after the first run
   (post hoc): accepted.
@@ -87,3 +87,30 @@ log `docs/olcumler/se3_ilk_kosu.txt`.
 
 **HN11 is worth a sentence.** The iteration converges on the straight column at 2.5 to 5 % shortening although that equilibrium is unstable
 in both bending planes. Only the count of negative eigenvalues says so; `stability=True` asks for it.
+
+## The new default (second commit, 2026-12-24)
+
+`step` now starts with "auto" and line search. Two older tests failed at once and showed two faults of the new start:
+
+- **Unloading to a stress-free state** (A03b, tol 1e-11). The residual was measured against the largest force of the iterates. The old
+  start always had a large one, by accident: its first iterate strains the outermost elements. The new start goes straight to the
+  unloaded state, where all forces vanish. The scale now includes the force at the start of the step. (Run 1 of ASM_FEA had
+  met the same fault in another form.)
+- **A step without free unknowns** (A02) ended in an error of the factorisation. It now ends after one evaluation.
+
+**Complete fast suite with the new default:** 4 999 passed, 17 skipped, 116 expected failures, 6 rounding-level passes, 0 failed
+(`docs/olcumler/se3_tam_takim.txt`; Linux, two processes).
+
+**Records that changed:**
+
+| Record | Before | Now |
+|---|---|---|
+| ASM_D2e DX02 (GTN bar, 20 steps) | strict expected failure since the first run | passes with its preregistered thresholds: 5 iterations at most, reaction balance 2.2e-11 |
+| ASM_FEA A03 (Mooney–Rivlin, Δλ = 0.05) | strict expected failure | passes: worst 1.2e-13 |
+| SE2 FA12, J2 T10 | strict expected failure | passes: both solvers agree to 5.7e-15 |
+| H6e (rollback of a creep step) | a step with `max_iter=0` was rejected | the new start needs no correction there; the test asks for the old start, because a rejection is its subject |
+
+HN1, HN2, HN3, HN5 and HN7 compare with the old start and now ask for it by name. No threshold was changed.
+
+**What stays open:** a body that can still move is solved without a word when its load is balanced (HN14); the smallest pivot is in the
+factorisation report, but no limit is set on it. Splitting a strain increment waits for WP15-T2.

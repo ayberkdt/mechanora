@@ -47,3 +47,7 @@ hoc DX02b with 200 steps and the preregistered thresholds, committed in `28d0317
 Scope: GTN with nucleation and coalescence works in the small-strain FE history solver on a homogeneous and a
 clamped (non-homogeneous) bar with a consistent global tangent. The global Newton needs small increments here (no line
 search). Localisation, regularisation, finite-strain FE with the options and failure remain open.
+
+**Note of 2026-12-24:** DX02 passes with the thresholds above since `HistoryProblem` starts from the tangent or the last increment and has a
+line search (`SE3_history_newton.md`): at most 5 iterations per step, reaction balance 2.2e-11, porosity between 0.020882 and
+0.041412. The marker and the ledger entry were removed.

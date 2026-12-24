@@ -5,7 +5,6 @@ from __future__ import annotations
 import copy
 
 import numpy as np
-import pytest
 from scipy.optimize import brentq
 
 from toporlogy.core.constitutive import MaterialRequest, TimeStep
@@ -71,12 +70,10 @@ def test_DX01_homogeneous_bar_against_a_stress_controlled_material_point():
 
 
 # --------------------------------------------------------------------------------------------------------- DX02
-@pytest.mark.xfail(strict=True, reason="ASM D2e run 1, pre-registered check failed: the first step (nominal strain "
-                   "1e-3) is rejected; the global Newton of HistoryProblem starts from the boundary-only displacement "
-                   "(0.006 uniaxial strain in the end layer, strongly porous-plastic) and diverges without a line "
-                   "search (iterate strains 0.006, 0.021, 0.042, 1.9, then cosh overflow); post hoc DX02b uses 200 "
-                   "steps")
 def test_DX02_clamped_bar_equilibrium_porosity_field_and_global_tangent():
+    """Failed in run 1 of ASM D2e (first step rejected, strict xfail until 24 Dec 2026): the Newton loop started with the
+    whole increment in the end layer and had no line search. Passes with the thresholds as preregistered since
+    HistoryProblem starts from the tangent or the last increment (SE3_history_newton.md)."""
     clamped_bar("DX02", 20)
 
 

@@ -14,19 +14,21 @@ commit-after-convergence:
   :data:`~toporlogy.fem.mesh.linear.ORDER_MIN` unknowns on in a nested dissection of the mesh.
 
 The iteration is :func:`toporlogy.solvers.newton.newton` on the free DOFs, stopped when the largest free residual is
-below ``tol`` times the largest internal or external nodal force of the iterates so far. ``step(start=...)`` chooses
-the first iterate (``docs/foundations/prereg/SE3_history_newton.md``):
+below ``tol`` times the largest internal or external nodal force met in the step, its start included (a step that
+unloads the body ends without a force to compare with). ``step(start=...)`` chooses the first iterate
+(``docs/foundations/prereg/SE3_history_newton.md``):
 
-* ``"boundary"``: the last displacement with the new prescribed values written in. The whole increment then sits in
-  the elements next to the boundary, whose strain is larger by the number of elements along the part; on fine meshes
-  and with quadratic tetrahedra the iteration does not come back from there (finding P04), even in an elastic step;
-* ``"tangent"``: K_ff Δu_f = −(R_f + K_fp Δu_p) with the tangent at the last state, one more factorisation;
+* ``"auto"`` (default): secant, and tangent when there is no secant or when the iteration from there fails;
 * ``"secant"``: the last accepted increment, scaled to the new one; refused (→ tangent) without a previous step, when
   the load turns by more than about 18° or changes its size by more than a factor 5;
-* ``"auto"``: secant, and tangent when there is no secant or when the iteration from there fails.
+* ``"tangent"``: K_ff Δu_f = −(R_f + K_fp Δu_p) with the tangent at the last state, one more factorisation;
+* ``"boundary"``: the last displacement with the new prescribed values written in, the only start until 24 Dec 2026
+  (then without line search). The whole increment sits in the elements next to the boundary, whose strain is larger by
+  the number of elements along the part; on fine meshes and with quadratic tetrahedra the iteration does not come back
+  from there (finding P04), even in an elastic step.
 
-``line_search=True`` shortens a correction that does not decrease the norm of the residual (Armijo rule of the shared
-Newton solver) and one that leaves the domain of the material. ``stability=True`` factorises the tangent at the
+``line_search`` (default on) shortens a correction that does not decrease the norm of the residual (Armijo rule of the
+shared Newton solver) and one that leaves the domain of the material. ``stability=True`` factorises the tangent at the
 converged state once more and counts its negative eigenvalues (``StepResult.negative``): with one or more the
 equilibrium is not stable for the given loads and prescribed displacements. Without it the iteration can converge to
 such a state without a word. :meth:`HistoryProblem.advance` steps to a given time and halves a rejected step.
@@ -94,7 +96,7 @@ class StepResult:
     iterations: int
     residual: float
     diagnostics: dict[str, np.ndarray] = field(default_factory=dict)
-    start: str = "boundary"          # first iterate that led to convergence
+    start: str = "auto"              # first iterate that led to convergence
     record: StepRecord | None = None  # residual, correction and step length of every iteration
     cost: StepCost = field(default_factory=StepCost)
     negative: int | None = None      # negative eigenvalues of the tangent at the end (``stability=True``)
@@ -118,13 +120,15 @@ class HistoryPath:
 
 @dataclass
 class _Increment:
-    """The last accepted step: its end displacement and load, their increments and the time step."""
+    """The last accepted step: its end displacement and load, their increments, the time step and the largest internal
+    force at its end."""
 
     u: np.ndarray
     f: np.ndarray
     du: np.ndarray
     df: np.ndarray
     dt: float
+    fmax: float
 
 
 class _StepProblem:
@@ -158,8 +162,8 @@ class _StepProblem:
         return Linearization(res[self.free], Ke, 0.0, pi, (u, r, fint, res))
 
     def measure(self, lin: Linearization, x: np.ndarray) -> tuple[float, float]:
-        # force scale: the largest internal force of this step's iterates, not only the current one (an unloading step
-        # that ends stress-free has f_int → 0, and a relative test on it alone cannot pass; ASM FE-A run 1, A03)
+        # force scale: the largest internal force met in this step, not only the current one (an unloading step can end
+        # stress-free, f_int → 0, and a relative test on that alone cannot pass; ASM FE-A run 1, A03)
         self.scale = max(self.scale, float(np.abs(lin.aux[2]).max()))
         return float(np.abs(lin.residual).max(initial=0.0)) / self.scale, math.inf
 
@@ -316,12 +320,13 @@ class HistoryProblem:
         """First iterate of the free DOFs (module notes); None when this start does not exist here."""
         u0, free = self.u, prob.free
         dp = prob.u[pd] - u0[pd]
-        if kind == "boundary":
+        if kind == "boundary" or not len(free):
             return np.array(u0[free])
         if kind == "secant":
             last = self._last
             if last is None or not np.array_equal(last.u, u0):
                 return None
+            prob.scale = max(prob.scale, last.fmax)
             new, old = dp, last.du[pd]
             if not np.any(old) and not np.any(new):                        # load control
                 new, old = prob.f - last.f, last.df
@@ -337,12 +342,13 @@ class HistoryProblem:
             lin = prob.at(u0)
         except ConstitutiveFailure:
             return None
+        prob.scale = max(prob.scale, float(np.abs(lin.aux[2]).max()))
         K = prob.assemble(lin)
         return np.asarray(u0[free] - prob.solve_with(K, lin.residual + K[free][:, pd] @ dp))
 
     def step(self, step: TimeStep, f_ext: np.ndarray | None = None,
              prescribed: tuple[Sequence[int], Sequence[float]] | None = None, tol: float = 1e-10,
-             max_iter: int = 25, start: str = "boundary", line_search: bool = False,
+             max_iter: int = 25, start: str = "auto", line_search: bool = True,
              energy: bool | None = None, stability: bool = False) -> StepResult:
         """One time step to t + dt with external nodal forces ``f_ext`` (ndof,) and prescribed displacements
         ``prescribed = (dofs, values)`` at t + dt. Commits the material state on convergence; raises
@@ -390,13 +396,13 @@ class HistoryProblem:
             err.record, err.cost = rec, cost
             raise err
         assert out.lin is not None
-        u, r, _, res = out.lin.aux
+        u, r, fint, res = out.lin.aux
         negative = self._negative(prob.assemble(out.lin), free, cost) if stability else None
         self.store.set_trial(r.trial_state)
         self.store.commit()
         old = self._last
         f_old = old.f if old is not None else np.zeros(self.ndof)
-        self._last = _Increment(u, f.copy(), u - self.u, f - f_old, step.dt)
+        self._last = _Increment(u, f.copy(), u - self.u, f - f_old, step.dt, float(np.abs(fint).max()))
         self.u = u.copy()
         self.times.append(step.t_next)
         self.cost.add(cost)
@@ -426,14 +432,13 @@ class HistoryProblem:
         (f_ext, prescribed) of :meth:`step` at time t, ``temperature(t)`` kelvin. A rejected step is halved, down to
         ``dt_min`` (default dt / 1024), and two accepted steps in a row let it grow by 1.5 again
         (:func:`toporlogy.solvers.continuation.load_control`). ``keep``: "all" results or only the "last" one.
-        ``options`` go to :meth:`step`; the starts default to "auto" with line search. The step sizes are part of the
-        answer of a path- or rate-dependent material: they are in ``times``."""
+        ``options`` go to :meth:`step`. The step sizes are part of the answer of a path- or rate-dependent material:
+        they are in ``times``."""
         if keep not in ("all", "last"):
             raise ValueError("keep: all | last")
         t0 = self.times[-1] if self.times else 0.0
         if not (t_end > t0 and dt > 0.0):
             raise ValueError(f"advance: t_end > {t0:g} and dt > 0 are required, got {t_end!r} and {dt!r}")
-        options = {"start": "auto", "line_search": True, **options}
         path = HistoryPath(False, t0)
         span = t_end - t0
 

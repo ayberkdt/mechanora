@@ -1169,16 +1169,6 @@
   },
   {
    "kind": "pre-registered check failed (test design)",
-   "model_backend": "core.hyperelastic.MooneyRivlin + fem.mesh.history.HistoryProblem finite branch (CPU)",
-   "risk": "low",
-   "record": "docs/foundations/prereg/ASM_FEA_finite_history.md",
-   "slow": false,
-   "nodeid": "tests/toporlogy/test_fea_finite_history.py::test_A03_homogeneous_uniaxial_vs_material_point",
-   "reason": "the Mooney-Rivlin part steps lambda by 0.05 on 0.5 m elements; HistoryProblem.step's first iterate (previous interior nodes, new end displacement) inverts an element of the nearly incompressible law (kappa/mu0 = 71) at lambda = 1.1 and the step is rejected by design (the caller retries with a smaller step), which the test did not do; the MR material-point oracle also passed an invalid brentq rtol (4e-16 < 4 eps), never reached in the run",
-   "resolution": "post hoc test_A03b_posthoc_homogeneous_uniaxial_mr_fifty_steps: F1 part unchanged, MR with 50 equal steps to lambda = 1.5, oracle rtol 1e-15; thresholds unchanged; MR worst 2.7e-12 rel"
-  },
-  {
-   "kind": "pre-registered check failed (test design)",
    "model_backend": "core.phase_field.split_energy + fem.mesh.phase_field.PhaseFieldProblem (CPU)",
    "risk": "low",
    "record": "docs/foundations/prereg/ASM_P1_phase_field.md",
@@ -1398,16 +1388,6 @@
    "resolution": "post hoc test_DE01b_post_hoc_inactive_nucleation_bitwise_until_the_porosity_collapses (bitwise before the collapse; after it |P - P_ref| / max|P| <= 1e-10 and f <= 1e-20, thresholds set after the diagnosis)"
   },
   {
-   "kind": "pre-registered check failed",
-   "model_backend": "fem.mesh.history.HistoryProblem (small strain) with core.porous_plasticity.GTN (nucleation, coalescence) (CPU)",
-   "risk": "low",
-   "record": "docs/foundations/prereg/ASM_D2e_fea_gtn.md",
-   "slow": false,
-   "nodeid": "tests/toporlogy/test_fea_gtn.py::test_DX02_clamped_bar_equilibrium_porosity_field_and_global_tangent",
-   "reason": "the first step (nominal strain 1e-3) of the clamped H8 bar is rejected: the global Newton starts from the boundary-only displacement (0.006 uniaxial strain in the end layer, strongly porous-plastic) and diverges without a line search (iterate strains 0.006, 0.021, 0.042, 1.9, then cosh overflow in the GTN trial); the rejection is raised, not silent",
-   "resolution": "post hoc test_DX02b_post_hoc_clamped_bar_with_200_steps (nominal increment 1e-4); open: a line search or a Dirichlet predictor in HistoryProblem"
-  },
-  {
    "nodeid": "tests/toporlogy/test_material_data.py::test_md1_laws_against_high_precision_equations",
    "kind": "pre-registered check failed",
    "model_backend": "core.material_data LogPolynomial (CPU)",
@@ -1554,16 +1534,6 @@
    "reason": "kare kesitli çubuğun en küçük iki özdeğeri eşit; aralarına konan kaydırma matrisi tekil yapıyor (pivot oranı 1e-14)",
    "risk": "low",
    "resolution": "post hoc test_fa4b_post_hoc_shifts_inside_gaps",
-   "record": "docs/foundations/prereg/SE2_mesh_factorization.md",
-   "slow": false
-  },
-  {
-   "nodeid": "tests/toporlogy/test_mesh_factorization.py::test_fa12_history_problem[J2 T10]",
-   "kind": "pre-registered check failed (Newton loop)",
-   "model_backend": "fem.mesh.history.HistoryProblem (CPU)",
-   "reason": "adım iki çözücüyle de reddediliyor: Newton döngüsü yer değiştirme artımının tamamını en dıştaki eleman sırasında başlatıyor (P04)",
-   "risk": "low",
-   "resolution": "SE3 dilimi: öngörücü",
    "record": "docs/foundations/prereg/SE2_mesh_factorization.md",
    "slow": false
   }

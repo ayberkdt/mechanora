@@ -19,6 +19,7 @@ from toporlogy.fem.mesh.history import HistoryProblem, StepRejected
 from toporlogy.fem.mesh.mesh import Mesh, box, rectangle
 
 K, G, SY = 160e9, 80e9, 400e6                               # synthetic metal [Pa]
+OLD: dict[str, Any] = {"start": "boundary", "line_search": False}      # default of ``step`` until 24 Dec 2026
 
 
 def j2() -> PhysicalJ2:
@@ -82,7 +83,7 @@ HN1 = {
 
 
 @pytest.mark.parametrize("name", HN1)
-def test_hn1_the_default_call_is_unchanged(name: str) -> None:
+def test_hn1_the_old_start_is_unchanged(name: str) -> None:
     make, element, strains = HN1[name]
     if element == "Q4":
         m = rectangle(8, 2, 4.0, 1.0)
@@ -98,7 +99,7 @@ def test_hn1_the_default_call_is_unchanged(name: str) -> None:
     for k, e in enumerate(strains):
         step = TimeStep(0.5 * k, 0.5)
         try:
-            r = new.step(step, prescribed=(pd, pv(e)))
+            r = new.step(step, prescribed=(pd, pv(e)), **OLD)
         except StepRejected:                                 # then the old loop rejects it too (run 1: it cannot unload)
             with pytest.raises((StepRejected, ConstitutiveFailure)), np.errstate(all="ignore"):
                 old_step(old, step, None, (pd, pv(e)))
@@ -123,9 +124,9 @@ def test_hn2_j2_bar_of_the_finding() -> None:
     print(f"HN2 {p.ndof} unknowns: iterations {[r.iterations for r in its]}, starts {[r.start for r in its]}, "
           f"factorisations {p.cost.factorizations}, methods {p.cost.methods}")
     q = HistoryProblem(m, j2())
-    q.step(TimeStep(0.0, 1.0), prescribed=(pd, pv(0.002)))
+    q.step(TimeStep(0.0, 1.0), prescribed=(pd, pv(0.002)), **OLD)
     with pytest.raises(StepRejected):
-        q.step(TimeStep(1.0, 1.0), prescribed=(pd, pv(0.004)))
+        q.step(TimeStep(1.0, 1.0), prescribed=(pd, pv(0.004)), **OLD)
 
 
 @pytest.mark.parametrize("element", ["H8", "T10"])
@@ -137,7 +138,7 @@ def test_hn3_an_elastic_step_needs_no_correction(element: str) -> None:
         assert r.iterations == 0
     if element == "T10":
         with pytest.raises(StepRejected):
-            HistoryProblem(m, j2()).step(TimeStep(0.0, 1.0), prescribed=(pd, pv(5e-4)))
+            HistoryProblem(m, j2()).step(TimeStep(0.0, 1.0), prescribed=(pd, pv(5e-4)), **OLD)
 
 
 @pytest.mark.parametrize("name", ["J2", "Chaboche", "finite J2"])
@@ -240,7 +241,7 @@ def test_hn5_problems_that_were_not_explored(name: str) -> None:
                 break
             t += dt
         return out
-    new, old = run(start="auto", line_search=True), run()
+    new, old = run(start="auto", line_search=True), run(**OLD)
     print(f"HN5 {name} ({3 * m.n_nodes if m.dim == 3 else 2 * m.n_nodes} unknowns): {' '.join(new)}   old start: "
           f"{' '.join(old)}; largest share of points that flow {max(flow):.2f}")
     assert "x" not in new
@@ -266,7 +267,7 @@ def test_hn7_line_search_on_unloading() -> None:
             p.step(TimeStep(float(k), 1.0), prescribed=(pd, pv(e)), start="auto", line_search=search)
         if not search:
             with pytest.raises(StepRejected):
-                p.step(TimeStep(2.0, 1.0), prescribed=(pd, pv(0.003)), start="auto")
+                p.step(TimeStep(2.0, 1.0), prescribed=(pd, pv(0.003)), start="auto", line_search=False)
         else:
             r = p.step(TimeStep(2.0, 1.0), prescribed=(pd, pv(0.003)), start="auto", line_search=True)
             print(f"HN7 with line search: {r.iterations} iterations, step lengths {r.record.step_lengths}")

@@ -372,13 +372,10 @@ FA12 = {
 }
 
 
-_NEWTON = pytest.mark.xfail(strict=True, reason="pre-registered FA12 for T10 failed on the first run (24 Dec 2026): the "
-                            "step is rejected with both solvers; the Newton loop starts with the whole displacement "
-                            "increment in the outermost row of elements (P04), subject of slice SE3")
-
-
-@pytest.mark.parametrize("name", [pytest.param(n, marks=_NEWTON) if n == "J2 T10" else n for n in FA12])
+@pytest.mark.parametrize("name", FA12)
 def test_fa12_history_problem(name: str) -> None:
+    """J2 T10 failed on the first run (24 Dec 2026): both solvers rejected the step, because the Newton loop started with
+    the whole increment in the outermost row of elements. It passes since the default start changed (SE3)."""
     make, mesh, method, sign = FA12[name]
     m = mesh()
     a, b = m.nodes_where(lambda X: X[:, 0] < 1e-9), m.nodes_where(lambda X: X[:, 0] > 4.0 - 1e-9)

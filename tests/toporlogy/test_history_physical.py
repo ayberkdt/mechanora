@@ -77,8 +77,9 @@ def test_h6e_creep_rollback() -> None:
         f[3 * right] = load(t) / len(right)
         if k == 7:
             before = {key: v.copy() for key, v in hp.store.committed.items()}
-            with pytest.raises(StepRejected):
-                hp.step(TimeStep(tp, t - tp), f_ext=f, prescribed=(sup, np.zeros(len(sup))), tol=1e-12, max_iter=0)
+            with pytest.raises(StepRejected):                  # the default start needs no correction here (SE3)
+                hp.step(TimeStep(tp, t - tp), f_ext=f, prescribed=(sup, np.zeros(len(sup))), tol=1e-12, max_iter=0,
+                        start="boundary")
             assert all(np.array_equal(hp.store.committed[key], before[key]) for key in before)
         r = hp.step(TimeStep(tp, t - tp), f_ext=f, prescribed=(sup, np.zeros(len(sup))), tol=1e-12)
         tp = t
