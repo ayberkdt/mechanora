@@ -146,7 +146,8 @@ Written 2026-12-03 at the end of the session (deadline 22:00 +0300), template of
 ## 24 December 2026 — implementation program, sprints A to C
 
 Records: `prereg/SE1` … `SE11`, `SB1` … `SB6`, `SC1` … `SC7`. Open and finished tasks:
-[`BACKLOG.md`](../advanced_mechanics_materials_research/BACKLOG.md). Rows above that these slices change:
+[`BACKLOG.md`](../advanced_mechanics_materials_research/BACKLOG.md); report (Turkish):
+[`18_PROGRESS_REPORT.md`](../advanced_mechanics_materials_research/18_PROGRESS_REPORT.md). Rows above that these slices change:
 
 | Row | Now | Record |
 |---|---|---|

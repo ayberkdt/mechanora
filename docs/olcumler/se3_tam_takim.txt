@@ -3,16 +3,16 @@ bringing up nodes...
 bringing up nodes...
 =============================== warnings summary ===============================
 tests/toporlogy/test_spectral_second.py::test_sd1_block_matrix_oracle_random_spd[log-1000.0-3]
-  /home/claude/venv/lib/python3.13/site-packages/scipy/_lib/_util.py:1138: RuntimeWarning: logm result may be inaccurate, approximate err = 3.2082976791214866e-13
+  …/_util.py:1138: RuntimeWarning: logm result may be inaccurate, approximate err = 3.2082976791214866e-13
     return f(*arrays, *other_args, **kwargs)
 tests/toporlogy/test_spectral_second.py::test_sd1_block_matrix_oracle_random_spd[log-1000.0-3]
-  /home/claude/venv/lib/python3.13/site-packages/scipy/_lib/_util.py:1138: RuntimeWarning: logm result may be inaccurate, approximate err = 3.2063948940685815e-13
+  …/_util.py:1138: RuntimeWarning: logm result may be inaccurate, approximate err = 3.2063948940685815e-13
     return f(*arrays, *other_args, **kwargs)
 tests/toporlogy/test_spectral_second.py::test_sd1_block_matrix_oracle_random_spd[log-1000.0-2]
-  /home/claude/venv/lib/python3.13/site-packages/scipy/_lib/_util.py:1138: RuntimeWarning: logm result may be inaccurate, approximate err = 3.211883582796572e-13
+  …/_util.py:1138: RuntimeWarning: logm result may be inaccurate, approximate err = 3.211883582796572e-13
     return f(*arrays, *other_args, **kwargs)
 tests/toporlogy/test_spectral_second.py::test_sd1_block_matrix_oracle_random_spd[log-1000.0-2]
-  /home/claude/venv/lib/python3.13/site-packages/scipy/_lib/_util.py:1138: RuntimeWarning: logm result may be inaccurate, approximate err = 3.2118837094686194e-13
+  …/_util.py:1138: RuntimeWarning: logm result may be inaccurate, approximate err = 3.2118837094686194e-13
     return f(*arrays, *other_args, **kwargs)
 tests/toporlogy/test_fem_assembly_constraints.py::test_fa6c_constant_traction_on_a_curved_facet_high_rule[T6]
 tests/toporlogy/test_fem_assembly_constraints.py::test_fa6c_constant_traction_on_a_curved_facet_high_rule[Q9]
@@ -41,7 +41,7 @@ tests/toporlogy/test_bc.py::test_body_force_matrix_and_design_dependent_complian
   src/toporlogy/boundary/loads.py:533: UserWarning: Sparse invariant checks are implicitly disabled. Memory errors (e.g. SEGFAULT) will occur when operating on a sparse tensor which violates the invariants, but checks incur performance over
     self._G = torch.sparse_coo_tensor(np.vstack([Gc.row, Gc.col]),  # type: ignore[arg-type]
 tests/toporlogy/test_mesh_verification.py: 286 warnings
-  /home/claude/venv/lib/python3.13/site-packages/skfem/element/discrete_field.py:77: DeprecationWarning: Writing 'u.value' is unnecessary and can be replaced by 'u'.
+  …/discrete_field.py:77: DeprecationWarning: Writing 'u.value' is unnecessary and can be replaced by 'u'.
     warn("Writing 'u.value' is unnecessary "
 tests/toporlogy/test_angle3d.py::test_fa7_direction_only_design_beats_fibres_along_x
 tests/toporlogy/test_angle3d.py::test_fa7_direction_only_design_aligns_with_the_bending_stress
@@ -70,19 +70,19 @@ tests/toporlogy/test_angle3d.py::test_fa7_direction_only_design_aligns_with_the_
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
 =================================== XPASSES ====================================
 ___________ test_j7_alpha_uniform_over_gauss_points_as_registered[2] ___________
-[gw1] linux -- Python 3.13.18 /home/claude/venv/bin/python
+[gw1] linux -- Python 3.13.18 …/python
 ----------------------------- Captured stdout call -----------------------------
 J7 alpha 2D: per step 1.5e-15, relative to the path maximum 7.1e-16
 _____________ test_kb3_bending_patch_on_unequal_rectangles[0.001] ______________
-[gw0] linux -- Python 3.13.18 /home/claude/venv/bin/python
+[gw0] linux -- Python 3.13.18 …/python
 ----------------------------- Captured stdout call -----------------------------
 KB3: bending patch (drill 0.001) 5.03e-13
 _____________ test_rl2b_whole_cluster_aggregate_is_differentiable ______________
-[gw1] linux -- Python 3.13.18 /home/claude/venv/bin/python
+[gw1] linux -- Python 3.13.18 …/python
 ----------------------------- Captured stdout call -----------------------------
   whole cluster: |D+ - D-|/|D| 2.096e-06; AD vs FD 5.33e-07
 ________ test_DC06b_posthoc_unload_reload_from_reached_opening_refusals ________
-[gw0] linux -- Python 3.13.18 /home/claude/venv/bin/python
+[gw0] linux -- Python 3.13.18 …/python
 ----------------------------- Captured stdout call -----------------------------
 DC06b from 1.37959 mm: unload secant 1.6e-10; |dD| 0.0e+00 J; a unchanged True; reload P 9.1e-12; crack monotone True
 ----------------------------- verification status ------------------------------

@@ -21,7 +21,8 @@ kaydından ve yeni küçük hesaplardan çıkarıldı. Bu dosya 24 Aralık 2026'
 - Malzeme yasası pahalıysa kazanç küçülür. Sonlu gerinimde sürenin %81'i malzemedeydi.
 - 2 000 bilinmeyenin altında eski çözücü kullanılıyor; orada çarpanlama hızlanmaz.
 - Ölçüler çubuk içindir. Aynı bilinmeyen sayısında küp gibi bir gövdenin ayırıcıları daha büyük, çarpanı daha doludur.
-- PARDISO kurulu bir makinede eski yolun kendisi de hızlıdır. O karşılaştırma yapılmadı.
+- PARDISO'nun kurulu olması sonucu değiştirmiyor: eski geçmiş çözücüsü onu hiç kullanmıyor, genel matrisi SuperLU ile çarpanlıyordu. PARDISO kuruluyken (NumPy 2.2.6,
+  SciPy 1.14.1, tek iş parçacığı) 8 019 serbestlikte J2 30,3 → 1,7 s, Drucker–Prager 24,7 → 1,9 s; 38 475 serbestlikte J2 400 s'de bitmeyen koşu yerine 16,5 s.
 - P20'nin eski koşusu kütüphanenin kendi adımıyla değil, P04'ün öngörücüsüyle yapılabilmişti: kütüphane o ağda adımı reddediyordu.
 
 ## P13: delikli IM7/8552 laminatı

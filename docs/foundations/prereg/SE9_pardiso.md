@@ -57,6 +57,8 @@ into two failures and its slowness (`docs/olcumler/se9_onceki.txt`: 2 failed, 2 
 
 Looking into OB6 showed something worse: in a third variant of the same run the design loop ended, because the release of the load did not converge within 60 iterations. That is treated in SE10.
 
+**PA5, second run** (`docs/olcumler/se9_tam_takim_2.txt`, at `064636a`, after the repairs): **no failure**; 5 699 passed, 75 skipped, 131 xfailed, 2 xpassed in 1 207 s.
+
 **Added after that run:**
 
 | ID | Check | Limit | Reason for the limit | Result |

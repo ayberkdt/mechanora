@@ -96,6 +96,9 @@ The energy column is the error of two backward Euler steps, not of the solution;
 **Limits.** One million DOF was not tried: at the measured growth the factor alone needs about 16 GB. The numbers are for bars; a compact body has larger
 separators and a denser factor at the same number of unknowns. PARDISO is not installed here, so its path is NOT VERIFIED.
 
+**Where PARDISO is installed** (added on 24 Dec 2026 after SE9; NumPy 2.2.6, SciPy 1.14.1, one thread): the former history solver never used it, because it factorised the tangent as a general matrix with SuperLU. The comparison is therefore the same: 30.3 s and 1.65 s for J2, 24.7 s and 1.88 s for Drucker–Prager, both at 8 019 DOF.
+At 38 475 DOF the new way takes 16.5 s, and the former had not finished after 400 s.
+
 The ten parts (ratio to the reference): assembly 7.7, factorisation 7.7, iteration 4.4, element tangent 166; cost in units of the reference: material 12
 elastic laws, history 2.1, gradient 0.008 solutions, refinement 9.6 meshes, cell problem 1.9 solutions, output 31 times `numpy.savez`.
 
