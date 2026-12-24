@@ -4578,6 +4578,7 @@
   "zz_indicators": "zz_indicators(mesh,u,kappa)"
  },
  "toporlogy.fem.mesh.assembly": {
+  "PIECE": "<int>",
   "Pattern": {
    "attrs": [
     "assemble",

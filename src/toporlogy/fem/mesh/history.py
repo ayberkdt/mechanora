@@ -152,6 +152,7 @@ class _StepProblem:
         r = self.hp._evaluate(u, self.step, energy=self.energy)
         t1 = time.perf_counter()
         fint, Ke = self.hp._internal(r, u)
+        r.tangent = None                                      # it is in the element matrices now
         self.cost.material_s += t1 - t0
         self.cost.element_s += time.perf_counter() - t1
         self.cost.evaluations += 1
@@ -177,8 +178,10 @@ class _StepProblem:
 
     def solve_with(self, K: Any, rhs: np.ndarray) -> np.ndarray:
         t0 = time.perf_counter()
+        last = [K]
+        del K                                                 # given up inside ``factorize``, before the factor is made
         try:
-            f = self.hp.factorize(K, self.free)
+            f = self.hp.factorize(last.pop(), self.free)
             t1 = time.perf_counter()
             dx = f.solve(rhs)
         except RuntimeError as e:
@@ -317,7 +320,9 @@ class HistoryProblem:
 
     def factorize(self, K: Any, free: np.ndarray) -> Factorization:
         """Factorisation of the block of the global tangent ``K`` on the DOFs ``free``."""
-        return Factorization(K[free][:, free], "general", order=self.order, unknowns=free, min_size=self.min_ordered)
+        A = K[free][:, free]
+        del K
+        return Factorization(A, "general", order=self.order, unknowns=free, min_size=self.min_ordered)
 
     def integrate(self, values: np.ndarray) -> float:
         """∫ of a point field (ne · nq values) over the undeformed body (thickness included)."""
@@ -358,8 +363,9 @@ class HistoryProblem:
         except ConstitutiveFailure:
             return None
         prob.scale = max(prob.scale, float(np.abs(lin.aux[2]).max()))
-        K = prob.assemble(lin)
-        return np.asarray(u0[free] - prob.solve_with(K, lin.residual + K[free][:, pd] @ dp))
+        tangent = [prob.assemble(lin)]
+        rhs = lin.residual + tangent[0][free][:, pd] @ dp
+        return np.asarray(u0[free] - prob.solve_with(tangent.pop(), rhs))
 
     def step(self, step: TimeStep, f_ext: np.ndarray | None = None,
              prescribed: tuple[Sequence[int] | np.ndarray, Sequence[float] | np.ndarray] | None = None,

@@ -46,3 +46,26 @@ All tests of SE1 to SE4 have to pass unchanged.
 
 Run: `OMP_NUM_THREADS=1 python -m pytest tests/toporlogy/test_factor_memory.py -q -s -p no:randomly -p no:cacheprovider`; log
 `docs/olcumler/se5_ilk_kosu.txt`.
+
+## Second part (registered 2026-12-24, before its first run)
+
+After the first part 107 163 DOF still took 3 005 MB (before: 3 153), and the bar of MA3 was stopped again. The limit of this machine turned
+out to be 6 GB for the session, not 8 GB. A look at the process showed what was left: building the sparsity pattern sorts all element entries
+in 64-bit integers (1.2 GB at the peak, 0.3 GB of it never given back), and the global tangent and the point tangents stay
+alive while the factor is made.
+
+- **Pattern:** built from the summed coordinate format and a look-up per row, in 32-bit integers, piece by piece; assembly adds the entries
+  in the same order as `bincount`, piece by piece. Explored outside the library on H8 and T10: the same structure and the same bits, 0.9 s
+  instead of 1.5 s and 325 MB instead of 1 182 MB at the peak (32 000 H8 cells).
+- **History solver:** point tangents are released once they are in the element matrices, the global tangent once its block on
+  the free DOFs has been cut out.
+
+| ID | Check | Reference | Threshold |
+|---|---|---|---|
+| MM7 | structure and assembled values: H8, T10, Q9, T3 with random element matrices; rectangular blocks; an empty mesh part | the previous construction and `bincount`, written in the test | identical arrays, bit for bit |
+| MM8 | point tangents and the global tangent are released before the factor is made | — | exact (weak references) |
+
+| ID | Question | Expected before the run |
+|---|---|---|
+| MA1b | peak memory at 107 163 DOF | below 2.4 GB |
+| MA3b | 256 368 DOF within 6 GB | the steps are accepted |

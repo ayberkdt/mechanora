@@ -1,6 +1,7 @@
 """Memory of the direct solution and of the history solver (docs/foundations/prereg/SE5_memory.md, MM1-MM6)."""
 from __future__ import annotations
 
+import weakref
 from typing import Any
 
 import numpy as np
@@ -12,6 +13,7 @@ from toporlogy.core.constitutive import TimeStep
 from toporlogy.core.linear_elastic import isotropic_stiffness
 from toporlogy.core.viscoplastic import DruckerPrager, PhysicalJ2
 from toporlogy.fem.mesh import kernels as kn
+from toporlogy.fem.mesh.assembly import Pattern
 from toporlogy.fem.mesh.history import HistoryProblem, _StepProblem
 from toporlogy.fem.mesh.mesh import box, rectangle
 from toporlogy.fem.mesh.problem import ElasticProblem
@@ -174,3 +176,71 @@ def test_mm6_what_is_kept() -> None:
     assert lin.matrix.shape == (p.ne, 24, 24)
     prob.solve(lin, lin.residual)
     assert lin.matrix is None
+
+
+# ---------------------------------------------------------------------------------------------- second part
+def _previous_pattern(rows: np.ndarray, shape: tuple[int, int], cols: np.ndarray, Ke: np.ndarray) -> sp.csr_matrix:
+    """The pattern and the assembly as they were before this slice."""
+    r = np.repeat(rows, cols.shape[1], axis=1).ravel()
+    c = np.tile(cols, (1, rows.shape[1])).ravel()
+    key, inv = np.unique(r * shape[1] + c, return_inverse=True)
+    A = sp.csr_matrix((np.zeros(len(key)), (key // shape[1], key % shape[1])), shape=shape)
+    A.sort_indices()
+    A.data = np.bincount(inv.astype(np.int64), weights=Ke.ravel(), minlength=len(key))
+    return A
+
+
+@pytest.mark.parametrize("case", ["H8", "T10", "Q9", "T3", "rectangular", "unused rows"])
+def test_mm7_pattern_and_assembly(case: str, monkeypatch: pytest.MonkeyPatch) -> None:
+    import toporlogy.fem.mesh.assembly as asm
+    rng = np.random.default_rng(4)
+    if case in ("H8", "T10"):
+        m = box(5, 4, 3, element=case)
+    else:
+        m = rectangle(9, 7, element=case if case in ("Q9", "T3") else "Q4")
+    rows = np.asarray(m.cell_dofs(m.dim), np.int64)
+    n = m.dim * m.n_nodes
+    cols, shape = rows, (n, n)
+    if case == "rectangular":
+        cols, shape = np.asarray(m.cell_dofs(1), np.int64), (n, m.n_nodes)
+    if case == "unused rows":
+        rows, shape = rows + 6, (n + 11, n)
+    Ke = rng.normal(size=(len(rows), rows.shape[1], cols.shape[1]))
+    want = _previous_pattern(rows, shape, cols, Ke)
+    for piece in (asm.PIECE, 1000):                          # in one piece and in many
+        monkeypatch.setattr(asm, "PIECE", piece)
+        got = Pattern(rows, shape, cols).assemble(Ke)
+        assert np.array_equal(got.indptr, want.indptr) and np.array_equal(got.indices, want.indices)
+        assert got.indices.dtype == want.indices.dtype and np.array_equal(got.data, want.data)
+
+
+def test_mm8_released_before_the_factor_is_made(monkeypatch: pytest.MonkeyPatch) -> None:
+    import toporlogy.fem.mesh.history as h
+    m = box(6, 3, 3, 4.0, 1.0, 1.0)
+    p = HistoryProblem(m, PhysicalJ2(K, G, SY, hardening=2e9))
+    seen: dict[str, Any] = {}
+    evaluate, assemble, real = p._evaluate, p.pattern.assemble, h.Factorization
+
+    def watched_evaluate(*a: Any, **k: Any) -> Any:
+        r = evaluate(*a, **k)
+        seen["point tangents"] = weakref.ref(r.tangent)
+        return r
+
+    def watched_assemble(Ke: np.ndarray) -> Any:
+        seen["element matrices"] = weakref.ref(Ke)
+        A = assemble(Ke)
+        seen["global tangent"] = weakref.ref(A)
+        return A
+    alive: list[list[str]] = []
+
+    def factorization(*a: Any, **k: Any) -> Any:
+        alive.append([name for name, r in seen.items() if r() is not None])
+        return real(*a, **k)
+    monkeypatch.setattr(p, "_evaluate", watched_evaluate)
+    monkeypatch.setattr(p.pattern, "assemble", watched_assemble)
+    monkeypatch.setattr(h, "Factorization", factorization)
+    a, b = m.nodes_where(lambda X: X[:, 0] < 1e-9), m.nodes_where(lambda X: X[:, 0] > 4.0 - 1e-9)
+    pd = np.concatenate([m.dofs(a), 3 * b])
+    r = p.step(TimeStep(0.0, 1.0), prescribed=(pd, np.concatenate([np.zeros(3 * len(a)), np.full(len(b), 0.02)])))
+    print(f"MM8: {len(alive)} factorisations in {r.iterations} iterations; still alive when each was made: {alive}")
+    assert len(alive) >= 3 and all(names == [] for names in alive)
