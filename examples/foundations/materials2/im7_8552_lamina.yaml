@@ -1,0 +1,44 @@
+# IM7/8552 ply from the measured values of Camanho, Maimi and Davila (2007); the transverse plane is an assumption.
+schema: 2
+name: IM7/8552 ply
+date: 2026-12-24
+model: orthotropic
+units: {stress: GPa}
+parameters: {E1: 171.42, E2: 9.08, E3: 9.08, G12: 5.29, G13: 5.29, G23: 3.0, nu12: 0.32, nu13: 0.32, nu23: 0.45}
+data:
+  E1: {class: measured, source: camanho, where: Table 1, std: 2.38}
+  E2: {class: measured, source: camanho, where: Table 1, std: 0.09}
+  G12: {class: measured, source: camanho, where: Table 1, std: 0.13}
+  nu12: {class: measured, source: camanho, where: Table 1, std: 0.02}
+  E3: {class: assumed, reason: same as E2 across the fibres, range: [8.0, 10.0]}
+  G13: {class: assumed, reason: same as G12 across the fibres, range: [4.5, 6.0]}
+  nu13: {class: assumed, reason: same as nu12 across the fibres, range: [0.28, 0.36]}
+  G23: {class: assumed, reason: E2 / (2 (1 + nu23)) rounded down; does not enter the in-plane stiffness of a laminate, range: [2.5, 4.0]}
+  nu23: {class: assumed, reason: usual size for carbon in epoxy; does not enter the in-plane stiffness of a laminate, range: [0.35, 0.55]}
+properties:
+  strength:
+    Xt: {value: 2326.2, unit: MPa, class: measured, source: camanho, where: Table 2, std: 134.1}
+    Xc: {value: 1200.1, unit: MPa, class: measured, source: camanho, where: Table 2, std: 145.7}
+    Yt: {value: 62.3, unit: MPa, class: measured, source: camanho, where: Table 2, std: 5.3}
+    Yc: {value: 199.8, unit: MPa, class: measured, source: camanho, where: Table 2, std: 20.5}
+    S12: {value: 92.3, unit: MPa, class: measured, source: camanho, where: Table 2, std: 0.6}
+  fracture:
+    G_Ic: {value: 0.2774, unit: kJ/m^2, class: measured, source: camanho, where: "Table 3, G2+"}
+    G_IIc: {value: 0.7879, unit: kJ/m^2, class: measured, source: camanho, where: "Table 3, G6"}
+    G_fibre_tension: {value: 81.5, unit: kJ/m^2, class: measured, source: camanho, where: "Table 5, G1+", std: 6.1}
+    G_fibre_compression: {value: 106.3, unit: kJ/m^2, class: measured, source: camanho, where: "Table 5, G1-", std: 2.2}
+validity: {}
+record:
+  designation: Hexcel IM7/8552 unidirectional prepreg
+  orientation: axis 1 along the fibres, 2 in the plane, 3 through the thickness
+  loading: tension, compression and shear of the ply
+  test_method: ASTM D3039 (E1, E2, nu12), ASTM D3518 (G12)
+  uncertainty: standard deviation of the specimens
+  acquisition: printed table, read by an automatic reader
+  extrapolation: warn
+sources:
+  camanho:
+    title: "P. P. Camanho, P. Maimi, C. G. Davila (2007), Prediction of size effects in notched laminates using continuum damage mechanics, Composites Science and Technology 67(13):2715-2727, accepted manuscript"
+    link: https://ntrs.nasa.gov/citations/20070035071
+    licence: accepted manuscript on the NASA technical reports server
+    read: Tables 1, 2, 3 and 5

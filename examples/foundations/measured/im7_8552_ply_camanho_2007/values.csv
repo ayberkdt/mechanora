@@ -1,0 +1,14 @@
+quantity,value,sd,unit,place,role
+E1,171.42,2.38,GPa,Table 1,input
+E2,9.08,0.09,GPa,Table 1,input
+G12,5.29,0.13,GPa,Table 1,input
+nu12,0.32,0.02,1,Table 1,input
+Xt,2326.2,134.1,MPa,Table 2,input
+Xc,1200.1,145.7,MPa,Table 2,input
+Yt,62.3,5.3,MPa,Table 2,input
+Yc,199.8,20.5,MPa,Table 2,input
+S12,92.3,0.6,MPa,Table 2,input
+G_opening,0.2774,,kJ/m^2,Table 3,input
+G_sliding,0.7879,,kJ/m^2,Table 3,input
+G_fibre_tension,81.5,6.1,kJ/m^2,Table 5,input
+G_fibre_compression,106.3,2.2,kJ/m^2,Table 5,input

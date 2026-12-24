@@ -2633,6 +2633,7 @@
    ],
    "class": "Hill48"
   },
+  "hill48_from_yields": "hill48_from_yields(along,between,across,angle)",
   "hill_matrix": "hill_matrix(F,G,H,L,M,N)"
  },
  "toporlogy.core.damage": {
@@ -5098,6 +5099,27 @@
    "class": "SteadyResult"
   }
  },
+ "toporlogy.fem.mesh.open_hole": {
+  "OpenHole": {
+   "attrs": [
+    "edge_concentration",
+    "solve"
+   ],
+   "class": "OpenHole"
+  },
+  "OpenHoleResult": {
+   "attrs": [],
+   "class": "OpenHoleResult"
+  },
+  "calibrate_flaw": "calibrate_flaw(strength,diameter,width,measured)",
+  "calibrate_point": "calibrate_point(strength,diameter,width,measured,plate)",
+  "edge_strength": "edge_strength(strength,diameter,width,plate)",
+  "flaw_strength": "flaw_strength(strength,diameter,width,flaw)",
+  "layup_toughness": "layup_toughness(angles_deg,fibre,opening,sliding)",
+  "point_strength": "point_strength(strength,diameter,width,distance,plate)",
+  "strip_concentration": "strip_concentration(ratio,plate)",
+  "strip_mesh": "strip_mesh(diameter,width,length,first,growth,around)"
+ },
  "toporlogy.fem.mesh.phase_field": {
   "PhaseFieldProblem": {
    "attrs": [
@@ -6445,6 +6467,20 @@
   "fit_prony_free_times": "fit_prony_free_times(record,starts,rel_sigma,tau_bounds)",
   "identifiability_report": "identifiability_report(jac,names,scale,weighted_residuals,rank_rtol,cond_limit)",
   "log_spaced_taus": "log_spaced_taus(lo,hi,n)"
+ },
+ "toporlogy.optimization.measured_data": {
+  "MEASURED_ROLES": "<tuple>",
+  "MeasuredData": {
+   "attrs": [
+    "column",
+    "rows",
+    "text",
+    "value"
+   ],
+   "class": "MeasuredData"
+  },
+  "data_checksum": "data_checksum(path)",
+  "read_measured": "read_measured(folder)"
  },
  "toporlogy.optimization.mesh_study": {
   "MeshDomain": {

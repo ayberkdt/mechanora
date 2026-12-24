@@ -44,7 +44,7 @@ from toporlogy.core import tensor as T
 from toporlogy.core.constitutive import (HistoryUpdate, Kinematics, MaterialRequest, MaterialResponse,
                                          ReturnMappingFailure, small_strain_history_evaluate)
 
-__all__ = ["Chaboche", "Hill48", "hill_matrix"]
+__all__ = ["Chaboche", "Hill48", "hill48_from_yields", "hill_matrix"]
 
 _DEFAULT_REQUEST = MaterialRequest()
 _EYE = np.eye(3)
@@ -230,6 +230,24 @@ def hill_matrix(F: float, G: float, H: float, L: float, M: float, N: float) -> n
     A[:3, :3] = [[G + H, -H, -G], [-H, F + H, -F], [-G, -F, F + G]]
     A[3, 3], A[4, 4], A[5, 5] = L, M, N
     return A
+
+
+def hill48_from_yields(along: float, between: float, across: float, angle: float = 45.0
+                       ) -> tuple[float, float, float, float, float, float]:
+    """(F, G, H, L, M, N) of :class:`Hill48` for a body that is the same in all directions across its axis 3 (the build
+    direction of a printed part, the axis of a bar), from three uniaxial yield stresses: ``along`` axis 3, ``across``
+    it, and ``between``, at ``angle`` degrees from it. They belong to ``yield_stress = along``: with c = cos θ,
+    s = sin θ
+
+        (along / y(θ))² = F c⁴ + G (c² − s²)² + H s⁴ + 2 M s² c² ,   F = G = ½ ,   L = M ,   N = F + 2 H ."""
+    y0, y1, y2, t = float(along), float(between), float(across), math.radians(float(angle))
+    if not (min(y0, y1, y2) > 0.0 and 0.0 < angle < 90.0):
+        raise ValueError("hill48_from_yields: yield stresses > 0 and an angle between 0 and 90 degrees are required")
+    c, s = math.cos(t), math.sin(t)
+    F = G = 0.5
+    H = (y0 / y2) ** 2 - G
+    M = ((y0 / y1) ** 2 - F * c ** 4 - G * (c * c - s * s) ** 2 - H * s ** 4) / (2.0 * s * s * c * c)
+    return F, G, H, M, M, F + 2.0 * H
 
 
 class Hill48(_Base):

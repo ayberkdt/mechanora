@@ -63,6 +63,25 @@ REFERENCES: tuple[Reference, ...] = (
               "Non-Linearity", "NASA/TM-2005-213530",
               note="LaRC04: Secs. 3.1-4.2 and Appendix (Table 6, Eqs. 132-166) read; linear-shear form implemented"),
     # --- plates, sandwich -------------------------------------------------------------------
+    # --- laminates with a hole ----------------------------------------------------------------
+    Reference("whitney_nuismer_1974", "J. M. Whitney, R. J. Nuismer", 1974,
+              "Stress fracture criteria for laminated composites containing stress concentrations",
+              "Journal of Composite Materials 8:253-265", note="point-stress criterion; memory, not confirmed"),
+    Reference("waddoups_1971", "M. E. Waddoups, J. R. Eisenmann, B. E. Kaminski", 1971,
+              "Macroscopic fracture mechanics of advanced composite materials",
+              "Journal of Composite Materials 5:446-454", note="inherent flaw at a hole; memory, not confirmed"),
+    Reference("camanho_2007", "P. P. Camanho, P. Maimí, C. G. Dávila", 2007,
+              "Prediction of size effects in notched laminates using continuum damage mechanics",
+              "Composites Science and Technology 67(13):2715-2727",
+              url="https://ntrs.nasa.gov/citations/20070035071",
+              note="ply properties and open-hole strengths of IM7/8552; Tables 1, 2, 3, 5, 7, 8 and Section 2.2 of the "
+              "manuscript read by an automatic reader"),
+    Reference("wisnom_2010", "M. R. Wisnom, S. R. Hallett and others", 2010, "Scaling effects in notched composites",
+              "Journal of Composite Materials, preprint",
+              url="https://research-information.bris.ac.uk/ws/files/22917156/"
+              "Wisnom_JCM_2010_Notched_scaling_overview_preprint.pdf",
+              note="open-hole strengths of IM7/8552 against size; one row of Table 1 and the description of the tests "
+              "read by an automatic reader"),
     Reference("mil_hdbk_17_3f_2002", "U.S. Department of Defense", 2002,
               "MIL-HDBK-17-3F: Composite Materials Handbook, Volume 3 — Polymer Matrix Composites: Materials Usage, "
               "Design, and Analysis", "DoD, Washington DC", note="§5.7.1 orthotropic plate buckling"),
