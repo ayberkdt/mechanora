@@ -168,8 +168,10 @@ class _StepProblem:
         return float(np.abs(lin.residual).max(initial=0.0)) / self.scale, math.inf
 
     def assemble(self, lin: Linearization) -> Any:
+        """The sparse tangent; the element matrices are given up."""
         t0 = time.perf_counter()
         K = self.hp.pattern.assemble(lin.matrix).tocsr()
+        lin.matrix = None
         self.cost.assembly_s += time.perf_counter() - t0
         return K
 
@@ -218,7 +220,6 @@ class HistoryProblem:
         self.thickness = float(thickness)
         deg = kn.default_degree(mesh.ref, mesh.cell_points()) if degree is None else int(degree)
         self.geom = kn.geometry(mesh.ref, mesh.cell_points(), rule(mesh.ref.cell, deg))
-        self.B = kn.strain_matrix(self.geom.dNdx)                          # (ne, nq, k, nloc)
         self.dV = self.geom.dV * (self.thickness if self.dim == 2 else 1.0)
         self.cell_dofs = mesh.cell_dofs(self.dim)
         self.ndof = mesh.n_nodes * self.dim
@@ -234,9 +235,21 @@ class HistoryProblem:
         self._last: _Increment | None = None
 
     # ------------------------------------------------------------------ kinematics
+    @property
+    def B(self) -> np.ndarray:
+        """Strain matrices (ne, nq, k, nloc) of all points. Not stored: the largest array of the problem after the
+        factor; the solver builds it cell block by cell block (one per cent of the time of an iteration)."""
+        return kn.strain_matrix(self.geom.dNdx)
+
+    def _cell_blocks(self) -> list[slice]:
+        return kn.cell_blocks(self.ne, 8 * self.nq * self.k * self.cell_dofs.shape[1])
+
     def _grad(self, u: np.ndarray) -> np.ndarray:
         """Symmetric small-strain tensors as displacement gradients (n_points, dim, dim) (sym part only)."""
-        eps = np.einsum("eqkj,ej->eqk", self.B, u[self.cell_dofs]).reshape(-1, self.k)
+        e = np.empty((self.ne, self.nq, self.k))
+        for s in self._cell_blocks():
+            e[s] = np.einsum("eqkj,ej->eqk", kn.strain_matrix(self.geom.dNdx[s]), u[self.cell_dofs[s]])
+        eps = e.reshape(-1, self.k)
         H = np.zeros((len(eps), self.dim, self.dim))
         if self.dim == 2:
             H[:, 0, 0], H[:, 1, 1] = eps[:, 0], eps[:, 1]
@@ -273,17 +286,19 @@ class HistoryProblem:
         """Internal force (ndof,) and element tangents (ne, nloc, nloc) of the material response ``r`` at ``u``."""
         sig = r.stress.reshape(self.ne, self.nq, self.k)
         C = r.tangent.reshape(self.ne, self.nq, self.k, self.k)
+        dN = self.geom.dNdx                                                               # (ne, nq, nn, dim)
+        nn, nloc = dN.shape[2], self.cell_dofs.shape[1]
+        fe, Ke = np.empty((self.ne, nloc)), np.empty((self.ne, nloc, nloc))
         if self.measure == "small":
-            fe, Ke = kn.bts(self.B, sig, self.dV), kn.btcb(self.B, C, self.dV)
+            for s in self._cell_blocks():
+                B = kn.strain_matrix(dN[s])
+                fe[s], Ke[s] = kn.bts(B, sig[s], self.dV[s]), kn.btcb(B, C[s], self.dV[s])
             return assemble_vector(self.ndof, self.cell_dofs, fe), Ke
         F = np.eye(self.dim) + self._full_grad(u if u is not None else self.u)            # (ne, nq, dim, dim)
-        dN = self.geom.dNdx                                                               # (ne, nq, nn, dim)
         S = np.zeros((self.ne, self.nq, self.dim, self.dim))
         for v, (j, k) in enumerate(T.voigt_pairs(self.dim)):
             S[..., j, k] = S[..., k, j] = sig[..., v]
-        nn, nloc = dN.shape[2], self.B.shape[3]
-        fe, Ke = np.empty((self.ne, nloc)), np.empty((self.ne, nloc, nloc))
-        for s in kn.cell_blocks(self.ne, 8 * self.nq * self.k * nloc):                    # B(F) is not kept
+        for s in self._cell_blocks():                                                     # B(F) is not kept
             B = self._nonlinear_B(F[s], dN[s])
             fe[s], Ke[s] = kn.bts(B, sig[s], self.dV[s]), kn.btcb(B, C[s], self.dV[s])
             G = np.ascontiguousarray(dN[s].transpose(0, 1, 3, 2))

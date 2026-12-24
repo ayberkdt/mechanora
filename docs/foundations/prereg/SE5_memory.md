@@ -1,0 +1,48 @@
+# SE5 — memory of the direct solution and of the history solver (preregistration)
+
+Preregistered 2026-12-24 (commit time of this file), branch `feat/solver-engineering`; section 0.1 ("memory-efficient assembly", "Bellek artışı
+ölçülmeli") and 0.4 (250 000 DOF) of the implementation program. Production code: `solvers/supernodal.py`, `fem/mesh/history.py`.
+Tests: `tests/toporlogy/test_factor_memory.py`.
+
+## Why
+
+The first try of AC4 (SE4) ended in the memory limit: the bar with 256 368 DOF was stopped by the operating system at more than 5.8 GB, although
+the factor should take about 2.2 GB. Measured at 107 163 DOF: the arrays that were alive came to 1.3 GB, the process held 2.8 GB. Three causes:
+
+1. The factor was made of thousands of separate blocks. They alternate with the update matrices, which are freed, and the holes between them do
+   not go back to the operating system.
+2. The strain matrices B of all points were stored: 281 MB at 107 163 DOF, half of it zeros.
+3. The element matrices stayed alive while the assembled tangent was factorised.
+
+## Method
+
+- The factor lies in one array. Pivot blocks and the rows below them are filled, factorised and solved in place. A second factorisation with
+  the same object writes over the first; if it fails there is no factor left, instead of the old one.
+- Index maps in 32-bit integers where the numbers allow it, without the entries that said "not here".
+- B is built cell block by cell block. Explored before this commit, outside the library: 0.29 s instead of 0.25 s per evaluation of 32 000 cells,
+  the same bits.
+- The element matrices are given up when the tangent has been assembled.
+
+## Checks
+
+| ID | Check | Reference | Threshold |
+|---|---|---|---|
+| MM1 | all blocks of the factor are views of one array of the predicted size (Cholesky, LDLᵀ, LU); a second factorisation uses the same memory | `peak_entries` | exact |
+| MM2 | solutions of the Cholesky, H8 and T10 | the previous implementation, written in the test | ≤ 1e-12 relative |
+| MM3 | second factorisation with other values against a new object: Cholesky, LDLᵀ, LU | — | bit for bit |
+| MM4 | a factorisation that fails leaves no factor behind | — | `RuntimeError` from `solve` |
+| MM5 | strains, forces and element tangents without a stored B: H8, T10, Q4, Q9 | B stored, whole arrays | bit for bit |
+| MM6 | element matrices are released by `solve`; no array of the size of B in the problem | — | exact |
+
+All tests of SE1 to SE4 have to pass unchanged.
+
+## Acceptance (one recorded run each)
+
+| ID | Question | Expected before the run |
+|---|---|---|
+| MA1 | peak memory at 38 475 and 107 163 DOF; before: 1 392 and 3 153 MB, of which about 550 MB are the libraries | 107 163: below 2.6 GB |
+| MA2 | time at 107 163 DOF; before: 64.8 s | not more than 5 % longer |
+| MA3 | 256 368 DOF in 8 GB (AC4 of SE4) | the steps are accepted |
+
+Run: `OMP_NUM_THREADS=1 python -m pytest tests/toporlogy/test_factor_memory.py -q -s -p no:randomly -p no:cacheprovider`; log
+`docs/olcumler/se5_ilk_kosu.txt`.

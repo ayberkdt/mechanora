@@ -38,6 +38,11 @@ Only the lower triangle of an update matrix is formed in the two symmetric facto
 in few consecutive runs of the front of its parent (separators are kept together), so an update matrix is added run by
 run, as slices of dense matrices, and entry by entry only where the runs are short.
 
+The factor lies in one array (``docs/foundations/prereg/SE5_memory.md``): the pivot block and the rows below it are
+filled, factorised and solved in place there, only the update matrices are arrays of their own, and a second
+factorisation with the same object writes over the first. Many separate blocks, freed and made again with every
+matrix, left holes between them that the process did not get back.
+
 The LDLᵀ and the LU exchange rows inside a pivot block only. A pivot block can then be singular or badly scaled
 although the matrix is not: an exact zero pivot raises :class:`PivotError`, and the caller has to check the residual
 (:class:`toporlogy.fem.mesh.linear.Factorization` does, and goes to SuperLU with full row pivoting).
@@ -87,9 +92,10 @@ class _Block:
     start: int                      # first position in the elimination order
     stop: int                       # one past the last
     struct: np.ndarray              # positions (in the order) of the later unknowns coupled to the block, ascending
-    a_src: np.ndarray               # indices into A_upper.data of the entries assembled into this front
-    a_dst11: np.ndarray             # their flat positions in F11 (ns × ns) or -1
-    a_dst21: np.ndarray             # their flat positions in F21 (len(struct) × ns) or -1 (aligned with a_src)
+    src11: np.ndarray               # indices into A_upper.data of the entries that belong to F11 (ns × ns)
+    dst11: np.ndarray               # their flat positions there
+    src21: np.ndarray               # the same for F21 (len(struct) × ns)
+    dst21: np.ndarray
     # per child: number, unknowns of its struct inside this block (k1), their positions in the block, positions of the
     # others in the struct (torch index tensors), and the runs (from, to, target start) of both or None (entry by entry)
     children: list[tuple[int, int, Any, Any, tuple[list[Run], list[Run]] | None]]
@@ -123,6 +129,7 @@ class _Supernodal:
         self._bounds = self._given                                # after amalgamation (set by the analysis)
         self._pattern: tuple[np.ndarray, np.ndarray] | None = None
         self._blocks: list[_Block] = []
+        self._store = np.zeros(0)                            # the factor, block after block
         self.factor_nnz = 0                                  # stored entries of L (dense blocks, both parts)
         self.n_analyses = 0
 
@@ -154,6 +161,25 @@ class _Supernodal:
                 or not np.array_equal(self._pattern[1], A.indices)):
             self._analyse(A)
         return np.asarray(A.data, float)
+
+    def _storage(self, sides: int = 1) -> list[tuple[np.ndarray, ...]]:
+        """Zeroed views (ns, ns) and ``sides`` times (len(struct), ns) of the one array of the factor, per block."""
+        sizes = [(blk.stop - blk.start, len(blk.struct)) for blk in self._blocks]
+        total = sum(ns * (ns + sides * nr) for ns, nr in sizes)
+        if len(self._store) == total:
+            self._store[:] = 0.0
+        else:
+            self._store = np.zeros(0)                        # freed before the new one is made
+            self._store = np.zeros(total)
+        out, o = [], 0
+        for ns, nr in sizes:
+            views = [self._store[o:o + ns * ns].reshape(ns, ns)]
+            o += ns * ns
+            for _ in range(sides):
+                views.append(self._store[o:o + nr * ns].reshape(nr, ns))
+                o += nr * ns
+            out.append(tuple(views))
+        return out
 
     def peak_entries(self) -> tuple[int, int]:
         """(entries of the factor as stored, largest number of entries held at once by factor, fronts and pending
@@ -216,16 +242,18 @@ class _Supernodal:
             parts = [r[r >= s1]] + [st[st >= s1] for _, st in pending[b]]
             struct = np.unique(np.concatenate(parts)) if parts else np.zeros(0, np.int64)
             in11 = r < s1
-            d11 = np.where(in11, (r - s0) * ns + c, -1)
-            d21 = np.where(in11, -1, np.searchsorted(struct, r) * ns + c)
+            r2 = r[~in11]
+            maps = (src[in11], (r[in11] - s0) * ns + c[in11], src[~in11], np.searchsorted(struct, r2) * ns + c[~in11])
+            if max(A.nnz, ns * (ns + len(struct))) < 2 ** 31:
+                maps = tuple(x.astype(np.int32) for x in maps)       # half the memory
             children = []
             for child, st in pending[b]:
                 k1 = int(np.searchsorted(st, s1))
                 p1, p2 = st[:k1] - s0, np.searchsorted(struct, st[k1:])
-                r1, r2 = _runs(p1, 0) if k1 else [], _runs(p2, k1) if len(p2) else []
-                worth = len(st) ** 2 >= RUN_ENTRIES * (len(r1) + len(r2)) ** 2
-                children.append((child, k1, torch.from_numpy(p1), torch.from_numpy(p2), (r1, r2) if worth else None))
-            blocks.append(_Block(s0, s1, struct, src, d11, d21, children))
+                u1, u2 = _runs(p1, 0) if k1 else [], _runs(p2, k1) if len(p2) else []
+                worth = len(st) ** 2 >= RUN_ENTRIES * (len(u1) + len(u2)) ** 2
+                children.append((child, k1, torch.from_numpy(p1), torch.from_numpy(p2), (u1, u2) if worth else None))
+            blocks.append(_Block(s0, s1, struct, *maps, children))
             nnz += ns * (ns + 1) // 2 + ns * len(struct)
             if len(struct):
                 pending[int(blk_of[struct[0]])].append((b, struct))
@@ -259,30 +287,26 @@ class SupernodalCholesky(_Supernodal):
     def factor(self, A_upper: sp.csr_matrix) -> None:
         import torch                       # lazily: toporlogy loads PARDISO before torch (toporlogy/__init__)
         data = self._values(A_upper)
+        self._L11, self._L21 = [], []                        # no factor while the new one is being made
         updates: dict[int, Any] = {}
         L11s: list[torch.Tensor] = []
         L21s: list[torch.Tensor] = []
-        for b, blk in enumerate(self._blocks):
-            ns, nsr = blk.stop - blk.start, len(blk.struct)
-            F11 = np.zeros((ns, ns))
-            F21 = np.zeros((nsr, ns))
-            F22 = np.zeros((nsr, nsr))
-            m11 = blk.a_dst11 >= 0
-            F11.ravel()[blk.a_dst11[m11]] = data[blk.a_src[m11]]
-            F21.ravel()[blk.a_dst21[~m11]] = data[blk.a_src[~m11]]
-            T11, T21, T22 = torch.from_numpy(F11), torch.from_numpy(F21), torch.from_numpy(F22)
-            _extend_add(blk, updates, T11, T21, T22)
+        info = torch.empty((), dtype=torch.int32)
+        for b, (blk, (F11, F21)) in enumerate(zip(self._blocks, self._storage(), strict=True)):
+            nsr = len(blk.struct)
+            F11.reshape(-1)[blk.dst11] = data[blk.src11]
+            F21.reshape(-1)[blk.dst21] = data[blk.src21]
+            L11, L21, T22 = torch.from_numpy(F11), torch.from_numpy(F21), torch.zeros((nsr, nsr), dtype=torch.float64)
+            _extend_add(blk, updates, L11, L21, T22)
             # F11 and F22 are complete in their lower triangles only; Cholesky reads the lower one
-            L11, info = torch.linalg.cholesky_ex(T11)
+            torch.linalg.cholesky_ex(L11, out=(L11, info))
             if int(info) != 0:
                 raise CholeskyPivotError(
                     f"supernodal Cholesky: block {b} (order positions {blk.start}..{blk.stop - 1}) is not positive "
                     f"definite (pivot {int(info)}): the matrix is singular or not SPD at these values")
             if nsr:
-                L21 = torch.linalg.solve_triangular(L11.mT, T21, upper=True, left=False)
+                torch.linalg.solve_triangular(L11.mT, L21, upper=True, left=False, out=L21)
                 updates[b] = _minus_lower(T22, L21, L21.mT)      # F22 − L21 L21ᵀ
-            else:
-                L21 = T21
             L11s.append(L11)
             L21s.append(L21)
         self._L11, self._L21 = L11s, L21s
@@ -357,7 +381,7 @@ class SupernodalLDL(_Supernodal):
     def __init__(self, order: np.ndarray, blocks: np.ndarray, amalgamate: int = AMALGAMATE) -> None:
         super().__init__(order, blocks, amalgamate)
         self._D: list[tuple[Any, Any]] = []
-        self._X: list[Any] = []
+        self._Xt: list[Any] = []                             # Xᵀ, stored like F21
         self._pivots: list[np.ndarray] = []
         self.negative = 0
 
@@ -367,20 +391,21 @@ class SupernodalLDL(_Supernodal):
     def factor(self, A_upper: sp.csr_matrix) -> None:
         import torch
         data = self._values(A_upper)
+        self._D, self._Xt = [], []
         updates: dict[int, Any] = {}
         Ds: list[tuple[Any, Any]] = []
         Xs: list[Any] = []
         sizes: list[np.ndarray] = []
         negative = 0
-        for b, blk in enumerate(self._blocks):
+        for b, (blk, (F11, X21)) in enumerate(zip(self._blocks, self._storage(), strict=True)):
             ns, nr = blk.stop - blk.start, len(blk.struct)
-            F11, F21, F22 = np.zeros((ns, ns)), np.zeros((nr, ns)), np.zeros((nr, nr))
-            m = blk.a_dst11 >= 0
-            F11.ravel()[blk.a_dst11[m]] = data[blk.a_src[m]]
-            F21.ravel()[blk.a_dst21[~m]] = data[blk.a_src[~m]]
-            T11, T21, T22 = torch.from_numpy(F11), torch.from_numpy(F21), torch.from_numpy(F22)
-            _extend_add(blk, updates, T11, T21, T22)
-            LD, piv, info = torch.linalg.ldl_factor_ex(T11)               # reads the lower triangle
+            F21 = np.zeros((nr, ns))
+            F11.reshape(-1)[blk.dst11] = data[blk.src11]
+            F21.reshape(-1)[blk.dst21] = data[blk.src21]
+            LD, T21, T22 = torch.from_numpy(F11), torch.from_numpy(F21), torch.zeros((nr, nr), dtype=torch.float64)
+            _extend_add(blk, updates, LD, T21, T22)
+            piv, info = torch.empty(ns, dtype=torch.int32), torch.empty((), dtype=torch.int32)
+            torch.linalg.ldl_factor_ex(LD, out=(LD, piv, info))           # reads the lower triangle
             if int(info) != 0:
                 raise PivotError(f"supernodal LDL: block {b} (order positions {blk.start}..{blk.stop - 1}) is "
                                  f"singular (pivot {int(info)})")
@@ -393,12 +418,13 @@ class SupernodalLDL(_Supernodal):
                 off = torch.diagonal(LD, -1).numpy()[k]
                 mid, rad = 0.5 * (d[k] + d[k + 1]), np.hypot(0.5 * (d[k] - d[k + 1]), off)
                 sizes.append(np.abs(np.concatenate([mid + rad, mid - rad])))
-            X = torch.linalg.ldl_solve(LD, piv, T21.mT) if nr else T21.mT
+            Xt = torch.from_numpy(X21)
             if nr:
-                updates[b] = _minus_lower(T22, T21, X)
+                Xt.copy_(torch.linalg.ldl_solve(LD, piv, T21.mT).mT)
+                updates[b] = _minus_lower(T22, T21, Xt.mT)
             Ds.append((LD, piv))
-            Xs.append(X)
-        self._D, self._X, self._pivots, self.negative = Ds, Xs, sizes, negative
+            Xs.append(Xt)
+        self._D, self._Xt, self._pivots, self.negative = Ds, Xs, sizes, negative
 
     def solve(self, B: np.ndarray) -> np.ndarray:
         """Solve with the current factor; ``B`` (n,) or (n, k) in the original numbering."""
@@ -408,13 +434,13 @@ class SupernodalLDL(_Supernodal):
         B = np.asarray(B, float)
         Yn = B.reshape(self.n, -1)[self.order]
         Y = torch.from_numpy(Yn)
-        for blk, X in zip(self._blocks, self._X, strict=True):
+        for blk, Xt in zip(self._blocks, self._Xt, strict=True):
             if len(blk.struct):
-                Yn[blk.struct] -= (X.mT @ Y[blk.start:blk.stop]).numpy()
-        for blk, (LD, piv), X in zip(reversed(self._blocks), reversed(self._D), reversed(self._X), strict=True):
+                Yn[blk.struct] -= (Xt @ Y[blk.start:blk.stop]).numpy()
+        for blk, (LD, piv), Xt in zip(reversed(self._blocks), reversed(self._D), reversed(self._Xt), strict=True):
             y = torch.linalg.ldl_solve(LD, piv, Y[blk.start:blk.stop])
             if len(blk.struct):
-                y = y - X @ torch.from_numpy(Yn[blk.struct])
+                y = y - Xt.mT @ torch.from_numpy(Yn[blk.struct])
             Y[blk.start:blk.stop] = y
         out = np.empty_like(Yn)
         out[self.order] = Yn
@@ -426,7 +452,7 @@ class SupernodalLU(_Supernodal):
 
     def __init__(self, order: np.ndarray, blocks: np.ndarray, amalgamate: int = AMALGAMATE) -> None:
         super().__init__(order, blocks, amalgamate)
-        self._f: list[tuple[Any, Any, Any, Any]] = []          # LU, row order, L21, U12 per block
+        self._f: list[tuple[Any, Any, Any, Any]] = []          # LU, row order, L21, U12ᵀ per block
 
     def pivots(self) -> np.ndarray:
         return np.abs(np.concatenate([f[0].diagonal().numpy() for f in self._f]))
@@ -441,20 +467,22 @@ class SupernodalLU(_Supernodal):
             raise ValueError("mirrored: one value per entry of the upper triangle")
         later = self._row_is_later(A_upper)                    # (i, j) lies below the diagonal in the order
         low, up = np.where(later, data, mirrored), np.where(later, mirrored, data)
+        self._f = []
         updates: dict[int, Any] = {}
         out: list[tuple[Any, Any, Any, Any]] = []
-        for b, blk in enumerate(self._blocks):
+        for b, (blk, (F11, F21, U12)) in enumerate(zip(self._blocks, self._storage(2), strict=True)):
             ns, nr = blk.stop - blk.start, len(blk.struct)
-            F11, F21, F12t, F22 = np.zeros((ns, ns)), np.zeros((nr, ns)), np.zeros((nr, ns)), np.zeros((nr, nr))
-            m = blk.a_dst11 >= 0
-            row, col = np.divmod(blk.a_dst11[m], ns)
-            F11[col, row] = up[blk.a_src[m]]                   # the diagonal is written twice with the same value
-            F11[row, col] = low[blk.a_src[m]]
-            F21.ravel()[blk.a_dst21[~m]] = low[blk.a_src[~m]]
-            F12t.ravel()[blk.a_dst21[~m]] = up[blk.a_src[~m]]
-            T11, T21, T12, T22 = (torch.from_numpy(F) for F in (F11, F21, F12t, F22))
-            _extend_add(blk, updates, T11, T21, T22, T12)
-            LU, piv, info = torch.linalg.lu_factor_ex(T11)
+            F12t = np.zeros((nr, ns))
+            row, col = np.divmod(blk.dst11, ns)
+            F11[col, row] = up[blk.src11]                      # the diagonal is written twice with the same value
+            F11[row, col] = low[blk.src11]
+            F21.reshape(-1)[blk.dst21] = low[blk.src21]
+            F12t.reshape(-1)[blk.dst21] = up[blk.src21]
+            LU, L21, T12, U12t = (torch.from_numpy(F) for F in (F11, F21, F12t, U12))
+            T22 = torch.zeros((nr, nr), dtype=torch.float64)
+            _extend_add(blk, updates, LU, L21, T22, T12)
+            piv, info = torch.empty(ns, dtype=torch.int32), torch.empty((), dtype=torch.int32)
+            torch.linalg.lu_factor_ex(LU, out=(LU, piv, info))
             if int(info) != 0:
                 raise PivotError(f"supernodal LU: block {b} (order positions {blk.start}..{blk.stop - 1}) is "
                                  f"singular (pivot {int(info)})")
@@ -463,12 +491,11 @@ class SupernodalLU(_Supernodal):
                 if q != k:
                     perm[k], perm[q] = perm[q].clone(), perm[k].clone()
             if nr:
-                L21 = torch.linalg.solve_triangular(LU, T21, upper=True, left=False)
-                U12 = torch.linalg.solve_triangular(LU, T12.mT[perm], upper=False, unitriangular=True)
-                updates[b] = T22.addmm_(L21, U12, alpha=-1.0)
-            else:
-                L21, U12 = T21, T12.mT
-            out.append((LU, perm, L21, U12))
+                torch.linalg.solve_triangular(LU, L21, upper=True, left=False, out=L21)
+                torch.index_select(T12, 1, perm, out=U12t)     # P F12, transposed
+                torch.linalg.solve_triangular(LU, U12t.mT, upper=False, unitriangular=True, out=U12t.mT)
+                updates[b] = T22.addmm_(L21, U12t.mT, alpha=-1.0)
+            out.append((LU, perm, L21, U12t))
         self._f = out
 
     def _row_is_later(self, A: sp.csr_matrix) -> np.ndarray:
@@ -486,16 +513,16 @@ class SupernodalLU(_Supernodal):
         B = np.asarray(B, float)
         Yn = B.reshape(self.n, -1)[self.order]
         Y = torch.from_numpy(Yn)
-        for blk, (LU, perm, L21, U12) in zip(self._blocks, self._f, strict=True):
+        for blk, (LU, perm, L21, U12t) in zip(self._blocks, self._f, strict=True):
             r = Y[blk.start:blk.stop]
             y = solve(LU.mT, r, upper=False) if transpose else solve(LU, r[perm], upper=False, unitriangular=True)
             Y[blk.start:blk.stop] = y
             if len(blk.struct):
-                Yn[blk.struct] -= ((U12.mT if transpose else L21) @ y).numpy()
-        for blk, (LU, perm, L21, U12) in zip(reversed(self._blocks), reversed(self._f), strict=True):
+                Yn[blk.struct] -= ((U12t if transpose else L21) @ y).numpy()
+        for blk, (LU, perm, L21, U12t) in zip(reversed(self._blocks), reversed(self._f), strict=True):
             r = Y[blk.start:blk.stop].clone()
             if len(blk.struct):
-                r -= (L21.mT if transpose else U12) @ torch.from_numpy(Yn[blk.struct])
+                r -= (L21 if transpose else U12t).mT @ torch.from_numpy(Yn[blk.struct])
             if transpose:
                 y = torch.empty_like(r)
                 y[perm] = solve(LU.mT, r, upper=True, unitriangular=True)

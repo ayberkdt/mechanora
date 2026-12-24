@@ -4,7 +4,7 @@ Kaynak: `tests/toporlogy/_vv_layers.py` (dosya → katman sınıflaması elle, d
 
 | Katman | core | geometry | boundary | design | fem | solvers | optimization | optimizers | configuration | execution | post | references |
 |:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| U unit / property | 62/889 | 3/30 | 1/11 | 16/197 | 34/431 | 8/119 | 32/429 | 8/117 | 16/193 | 5/44 | 7/91 | — |
+| U unit / property | 63/894 | 3/30 | 1/11 | 16/197 | 35/436 | 9/124 | 32/429 | 8/117 | 16/193 | 5/44 | 7/91 | — |
 | MP material point | 60/755 | — | — | 10/150 | 32/328 | 2/44 | 22/251 | 7/115 | 8/109 | 1/13 | 4/55 | — |
 | EL element patch / quadrature | 27/288 | — | — | 3/32 | 34/389 | 3/55 | 6/74 | 3/36 | 3/40 | 2/23 | 3/40 | — |
 | AS assembly / BC / reactions | 37/448 | 1/23 | 7/77 | 3/75 | 42/488 | 8/115 | 6/121 | 2/59 | 8/129 | 1/19 | 1/20 | — |
@@ -13,7 +13,7 @@ Kaynak: `tests/toporlogy/_vv_layers.py` (dosya → katman sınıflaması elle, d
 | OG optimization / KKT / gradient | 43/483 | — | 4/40 | 24/279 | 62/623 | 8/104 | 71/690 | 28/320 | 39/445 | 11/125 | 4/69 | — |
 | E2E end-to-end geometry | 9/102 | 5/39 | — | 4/34 | 9/108 | — | 15/133 | 2/27 | 13/110 | 5/34 | 13/114 | — |
 | IC integration / compatibility | 31/313 | 2/34 | 4/30 | 17/190 | 32/319 | 2/10 | 33/322 | 12/140 | 51/494 | 23/197 | 4/35 | 1/11 |
-| PF performance | 2/26 | — | 2/25 | 1/14 | 6/71 | 4/52 | 4/27 | 1/14 | 2/22 | 2/11 | — | — |
+| PF performance | 3/31 | — | 2/25 | 1/14 | 7/76 | 5/57 | 4/27 | 1/14 | 2/22 | 2/11 | — | — |
 
 Boş hücreler (açık risk adayı; her biri bir risk değildir, örn. `references` için çoğu katman anlamsız):
 
@@ -95,6 +95,7 @@ Katman sınıflaması (dosya → katmanlar):
 - `test_enf_tie.py`: MP, EL, AS, AN
 - `test_exploration.py`: AN, OG
 - `test_exploration_runs.py`: OG, IC
+- `test_factor_memory.py`: U, PF
 - `test_fail_safe.py`: AN, IS, OG, IC, E2E
 - `test_fatigue.py`: U, AN, IS
 - `test_fault_injection.py`: IC

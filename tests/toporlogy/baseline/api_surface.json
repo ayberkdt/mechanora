@@ -4767,6 +4767,7 @@
   },
   "HistoryProblem": {
    "attrs": [
+    "B",
     "advance",
     "factorize",
     "integrate",
