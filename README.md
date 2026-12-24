@@ -637,14 +637,14 @@ material; below yielding it is 0.9 % softer ([record](docs/foundations/prereg/SC
 
 | Capability | Verified by | Record |
 |:---|:---|:---|
-| Gradient of a load history for 21 laws, small strain; states kept at every step or found again at every k-th | three older adjoints of the library to 1e-12, 2e-14 and 3e-13; differences ≤ 3e-9 for parameters, loads, supports and initial state; forgetting the history or the transpose is off by 130 % and 30 % | [`SC2`](docs/foundations/prereg/SC2_history_adjoint.md) |
-| Stress of any criterion, linear buckling with preload, natural frequencies, and histories inside `Study` (`optimization.mesh_responses`, Python) | the grid code on a grid ≤ 4.3e-13; Taylor test on seven elements; column and cantilever against beam theory ≤ 0.2 % | [`SC3`](docs/foundations/prereg/SC3_mesh_responses.md) |
+| Gradient of a load history for the 14 small-strain laws whose update has a derivative (J2, Perzyna, Chaboche, Drucker–Prager, Hill 1948, creep, viscoelasticity, damage and others); states kept at every step or found again at every k-th | three older adjoints of the library to 1e-12, 2e-14 and 3e-13; differences ≤ 3e-9 for parameters, loads, supports and initial state; forgetting the history or the transpose is off by 130 % and 30 % | [`SC2`](docs/foundations/prereg/SC2_history_adjoint.md) |
+| Stress of any criterion, linear buckling with preload, natural frequencies, and histories inside `Study` (`optimization.mesh_responses`; all but the histories also from YAML) | the grid code on a grid ≤ 4.3e-13; Taylor test on seven elements; column and cantilever against beam theory ≤ 0.2 % | [`SC3`](docs/foundations/prereg/SC3_mesh_responses.md), [`SC7`](docs/foundations/prereg/SC7_mesh_yaml.md) |
 | Responses without a derivative (`optimization.events`): kinks give both sides, jumps raise `DerivativeRefused` | contact, yielding, softening, crossing eigenvalues, limit point; the sudden load drop of a bar found at 0.0195–0.0203 of its step (exact 0.0196) | [`SC4`](docs/foundations/prereg/SC4_events.md) |
 | Newton with a start from the last step or the tangent, line search, step control, validity warnings, rounding-level stop | seven laws on five meshes; energy balance; a torn bar | [`SE3`](docs/foundations/prereg/SE3_history_newton.md), [`SE8`](docs/foundations/prereg/SE8_rounding_level.md) |
 | Nine laws against NEML 1.5.4, 47 histories | stress ≤ 4.3e-13, tangent ≤ 1.1e-12 | [`SB4`](docs/foundations/prereg/SB4_neml.md) |
 
-**Speed** (one thread, 6 GiB, bar with J2 plasticity in two steps, H8): 38 475 unknowns 431 → 14.3 s, 107 163 in 68 s and
-2.2 to 2.5 GB, 256 368 in 280 s and 6.1 GB. Records: [`SE1`](docs/foundations/prereg/SE1_element_products.md) to
+**Speed** (one thread, 6 GiB, bar with J2 plasticity in two steps, H8): 38 475 degrees of freedom in 14.3 s instead of
+431 s; 107 163 in 68 s and 2.2 to 2.5 GB; 256 368 in 280 s and 6.1 GB. Records: [`SE1`](docs/foundations/prereg/SE1_element_products.md) to
 [`SE6`](docs/foundations/prereg/SE6_finite_kernel.md), `BENCHMARKS.md`.
 
 **Limits.** Gradients for small strains only (finite-strain laws are solved, not differentiated). In 2-D plane strain
