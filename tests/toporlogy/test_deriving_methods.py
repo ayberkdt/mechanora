@@ -84,7 +84,8 @@ def test_worst_load_case_compliance_from_a_function() -> None:
     x0 = 0.3 + 0.5 * np.random.default_rng(2).random(d.n_design)
     ev = st.evaluate(x0)
     per_case = (st.F * ev.U).sum(axis=0)
-    assert per_case.max() <= ev.f0 <= per_case.max() + math.log(2) / 0.5
+    top = per_case.max() * (1.0 - 1e-14)                          # the sum here and there may differ in the last bits
+    assert top <= ev.f0 <= per_case.max() + math.log(2) / 0.5
     assert _fd4(lambda h: study_gradcheck(st, x0, "objective", n_dirs=4, h=h, seed=3)) <= TOL
     res = st.run(max_iter=15)
     sum_st, _ = _study(T.Compliance(), [T.Constraint(T.Volume(), 0.5)])

@@ -46,7 +46,7 @@ x...........................................x........................... [ 38%]
 ...........x...................................X.x...x........x.....
 =================================== FAILURES ===================================
 _________________ test_o12_gmg_direct_coarse_solve_same_result _________________
-[gw0] linux -- Python 3.12.3 /home/claude/venvref/bin/python
+[gw0] linux -- Python 3.12.3 python
 
 monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f29c680baa0>
 
@@ -76,7 +76,7 @@ E        +        where <toporlogy.solvers.gmg.GMGSolver object at 0x7f29b66ffb0
 
 tests/toporlogy/test_ordering.py:232: AssertionError
 ______________________ test_fa6_steps_down_with_a_reason _______________________
-[gw0] linux -- Python 3.12.3 /home/claude/venvref/bin/python
+[gw0] linux -- Python 3.12.3 python
 
     def test_fa6_steps_down_with_a_reason() -> None:
         b = np.random.default_rng(2).standard_normal(80)
@@ -173,7 +173,7 @@ tests/toporlogy/test_nonlinear_heat.py::test_nh7_steady_one_dimensional_kirchhof
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
 =================================== XPASSES ====================================
 ___________ test_j7_alpha_uniform_over_gauss_points_as_registered[2] ___________
-[gw1] linux -- Python 3.12.3 /home/claude/venvref/bin/python
+[gw1] linux -- Python 3.12.3 python
 ----------------------------- Captured stdout call -----------------------------
 J7 alpha 2D: per step 3.6e-14, relative to the path maximum 1.0e-14
 ----------------------------- verification status ------------------------------

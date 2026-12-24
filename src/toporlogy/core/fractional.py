@@ -34,9 +34,9 @@ from typing import Any
 
 import numpy as np
 from scipy.integrate import IntegrationWarning, quad
-from scipy.optimize import nnls
 from scipy.special import cosdg, gamma, gammaln, rgamma, sindg
 
+from toporlogy.core.least_squares import nonnegative_least_squares
 from toporlogy.core.viscoelastic import GeneralizedMaxwell, PronySeries, _pos, _time
 
 __all__ = ["mittag_leffler", "fractional_maxwell_relaxation", "fractional_maxwell_creep",
@@ -326,7 +326,7 @@ class FractionalPronyFit:
 def _prony_fit_on(target_fit: np.ndarray, t_fit: np.ndarray, taus: np.ndarray, G0: float) -> tuple[float, np.ndarray]:
     A = np.concatenate([np.ones((t_fit.size, 1)), np.exp(-t_fit[:, None] / taus[None, :])], axis=1)
     w = G0 / target_fit                                       # row weights: relative error, columns in units of G0
-    sol, _ = nnls(A * w[:, None], np.ones(t_fit.size), maxiter=100 * A.shape[1])
+    sol = nonnegative_least_squares(A * w[:, None], np.ones(t_fit.size), 100 * A.shape[1])
     return float(sol[0] * G0), sol[1:] * G0
 
 
@@ -339,8 +339,8 @@ def prony_error_budget(G_inf: float, G1: float, tau: float, alpha: float, n_bran
     Method: relaxation times τ_i log-spaced on ``tau_span`` (default [t_lo, 10 t_hi]; with N−1 a power of two the
     grids of the successive N are nested), columns {1, e^{-t/τ_i}}, rows at ``n_fit`` log-spaced times of ``window``
     (default [1e-4 τ, 1e4 τ]) weighted by 1/G(t) (relative error), solved by non-negative least squares
-    (``scipy.optimize.nnls``); G∞' = the coefficient of the constant column. The errors are measured on ``n_eval``
-    times and ``n_omega`` frequencies that are not the fit points. The target is computed once for all N."""
+    (:mod:`toporlogy.core.least_squares`); G∞' = the coefficient of the constant column. The errors are measured on
+    ``n_eval`` times and ``n_omega`` frequencies that are not the fit points. The target is computed once for all N."""
     G_inf, G1, tau, a = _zener_params(G_inf, G1, tau, alpha)
     t_lo, t_hi = (1e-4 * tau, 1e4 * tau) if window is None else (float(window[0]), float(window[1]))
     if not (math.isfinite(t_lo) and math.isfinite(t_hi) and 0.0 < t_lo < t_hi):

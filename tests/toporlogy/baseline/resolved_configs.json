@@ -3177,6 +3177,152 @@
    }
   ]
  },
+ "examples/research/mesh_column2d.yaml": {
+  "chain": [
+   {
+    "type": "embed"
+   },
+   {
+    "rmin": 0.35,
+    "type": "density_filter"
+   },
+   {
+    "type": "passive"
+   }
+  ],
+  "combinations": [],
+  "constraints": [
+   {
+    "name": null,
+    "response": {
+     "case": 0,
+     "exclude": null,
+     "load_factor": 1.6,
+     "n_modes": 4,
+     "penal_g": 3.0,
+     "preload_case": null,
+     "rho": 50.0,
+     "scale": null,
+     "type": "buckling"
+    },
+    "scale": null,
+    "upper": null
+   },
+   {
+    "name": null,
+    "response": {
+     "E_unit": 1.0,
+     "f_min": 0.00248,
+     "length_unit": 1.0,
+     "n_modes": 3,
+     "rho": 50.0,
+     "rho_unit": 1.0,
+     "type": "min_frequency"
+    },
+    "scale": null,
+    "upper": null
+   }
+  ],
+  "domain": {
+   "element": "Q4",
+   "generator": "rectangle",
+   "n": [
+    48,
+    12
+   ],
+   "perturb": 0.02,
+   "seed": 0,
+   "size": [
+    8.0,
+    2.0
+   ],
+   "type": "mesh"
+  },
+  "interpolation": {
+   "emin_ratio": 1e-06,
+   "penal": 3.0,
+   "type": "simp"
+  },
+  "load_cases": [
+   {
+    "loads": [
+     {
+      "distribute": "traction",
+      "force": [
+       -0.002,
+       0.0
+      ],
+      "set": "right"
+     }
+    ],
+    "name": "axial",
+    "supports": null,
+    "weight": 1.0
+   }
+  ],
+  "material": {
+   "E0": 1.0,
+   "nu": 0.3,
+   "plane": "stress",
+   "rho": 1.0
+  },
+  "name": "mesh_column2d",
+  "objective": {
+   "type": "volume"
+  },
+  "optimizer": {
+   "albefa": 0.1,
+   "asydecr": 0.7,
+   "asyincr": 1.2,
+   "asyinit": 0.5,
+   "asymax": 10.0,
+   "asymin": 0.01,
+   "c": 1000.0,
+   "d": 1.0,
+   "move": 0.2,
+   "normalise": "first",
+   "raa0": 1e-05,
+   "type": "mma"
+  },
+  "output": {
+   "folder": "runs",
+   "snapshot_every": 0
+  },
+  "physics": {
+   "cluster_tol": 0.001,
+   "n_modes": 4,
+   "repeated": "warn",
+   "rhomin_ratio": 0.0,
+   "sigma": 0.0,
+   "tol": 0.0,
+   "type": "modal"
+  },
+  "post": [
+   {
+    "name": "result",
+    "type": "vtu"
+   }
+  ],
+  "run": {
+   "checkpoint_every": 0,
+   "feasibility_tol": 0.001,
+   "max_iter": 400,
+   "move_beta_ref": null,
+   "seed": 0,
+   "start": null,
+   "tol": 0.005
+  },
+  "schedule": null,
+  "supports": [
+   {
+    "fix": [
+     "x",
+     "y"
+    ],
+    "set": "left"
+   }
+  ]
+ },
  "examples/research/michell_cantilever2d.yaml": {
   "chain": [
    {

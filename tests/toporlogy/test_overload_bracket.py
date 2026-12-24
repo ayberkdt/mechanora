@@ -39,7 +39,7 @@ def test_ob1_and_ob6_on_a_coarse_mesh(ex: dict[str, Any]) -> None:
     d = np.random.default_rng(1).normal(size=len(overload.x)) * ((overload.x > 0.05) & (overload.x < 0.95))
     slope = float(e.df0 @ d)
     central = min(abs((study.evaluate(overload.x + h * d, False).f0 - study.evaluate(overload.x - h * d, False).f0) / (2 * h) - slope)
-                  for h in (1e-3, 1e-4, 1e-5)) / abs(slope)
+                  for h in (1e-3, 1e-4, 1e-5, 1e-6, 1e-7)) / abs(slope)       # a point may switch within 1e-5 of the design
     print(f"OB6: central difference {central:.1e}")
     assert central <= 1e-5
 

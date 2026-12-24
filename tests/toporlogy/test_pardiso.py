@@ -1,5 +1,6 @@
 """The direct solvers where PARDISO is installed: no search for the library per factorisation, and no matrix that is taken
-for symmetric without being so (docs/foundations/prereg/SE9_pardiso.md, PA1-PA4)."""
+for symmetric without being so; least squares that end in every version of SciPy
+(docs/foundations/prereg/SE9_pardiso.md, PA1-PA4, PA6, PA7)."""
 from __future__ import annotations
 
 import json
@@ -9,12 +10,14 @@ import sys
 import textwrap
 import time
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 
 import numpy as np
 import pytest
 import scipy.sparse as sp
 
+from toporlogy.core import least_squares
 from toporlogy.fem.elements import D_iso, D_plane_stress
 from toporlogy.fem.mesh import ElasticProblem, box, perturb, rectangle
 from toporlogy.fem.mesh.kernels import geometry, mass
@@ -160,3 +163,56 @@ def _timed(A: sp.csr_matrix) -> float:
     t0 = time.perf_counter()
     asymmetry_probe(A)
     return time.perf_counter() - t0
+
+
+# ---------------------------------------------------------------------------------------------- PA6, PA7: after the first run
+def _dependent(seed: int, m: int = 40, n: int = 6) -> tuple[np.ndarray, np.ndarray]:
+    """Columns of exponentials whose times lie partly far beyond the data, and data with a little noise."""
+    rng = np.random.default_rng(seed)
+    t = np.logspace(-3, 0, m)
+    A = np.column_stack([np.ones(m), np.exp(-t[:, None] / 10.0 ** rng.uniform(-3.0, 3.0, n - 1))])
+    x = np.where(rng.random(n) < 0.4, 0.0, rng.uniform(0.1, 1.0, n))
+    return A, A @ x + 1e-3 * rng.standard_normal(m)
+
+
+@pytest.mark.parametrize("gives_up", [False, True])
+def test_pa6_non_negative_least_squares(gives_up: bool, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Conditions of the optimum for 60 problems with nearly dependent columns; ``gives_up``: ``nnls`` always fails."""
+    if gives_up:
+        def nnls(*a: Any, **k: Any) -> Any:
+            raise RuntimeError("Maximum number of iterations reached.")
+        monkeypatch.setattr(least_squares, "nnls", nnls)
+    worst = 0.0
+    for seed in range(60):
+        A, b = _dependent(seed)
+        x = least_squares.nonnegative_least_squares(A, b)
+        g = A.T @ (A @ x - b) / (np.linalg.norm(A, axis=0) * np.linalg.norm(b))
+        assert (x >= 0.0).all()
+        worst = max(worst, float(np.abs(g[x > 0.0]).max(initial=0.0)), float((-g).max(initial=0.0)))
+    print(f"PA6: largest violation of the conditions {worst:.1e}")
+    assert worst <= 1e-12
+
+
+def test_pa7_a_zero_on_the_diagonal_is_not_given_to_pardiso() -> None:
+    """pypardiso calls the matrix [[0, 1], [1, 0]] singular, because the second row of its upper triangle is empty. PARDISO is
+    played here; it must not be asked."""
+    class Solver:
+        def __init__(self, mtype: int) -> None:
+            raise AssertionError("PARDISO was asked")
+    s = DirectSolver("splu")
+    s._pp = SimpleNamespace(PyPardisoSolver=Solver, pardiso_wrapper=SimpleNamespace(PyPardisoError=ArithmeticError))
+    A = sp.csr_matrix(np.array([[0.0, 1.0, 0.0], [1.0, 0.0, 0.0], [0.0, 0.0, 2.0]]))
+    s.factor(sp.triu(A).tocsr())
+    assert np.abs(s.solve(np.array([3.0, 5.0, 4.0])) - [5.0, 3.0, 2.0]).max() <= 1e-15
+
+
+def test_pa6_a_column_that_only_rounding_would_let_in() -> None:
+    """Equal columns, zero columns, columns that nearly cancel, and a right side that no column can reach: it ends."""
+    rng = np.random.default_rng(7)
+    a = rng.uniform(0.1, 1.0, 30)
+    for A, b in ((np.column_stack([a, a, a]), 2.0 * a), (np.column_stack([a, 0.0 * a]), a), (np.column_stack([a, a + 1e-9]), -a),
+                 (np.column_stack([a, -a * (1.0 - 1e-9), rng.random(30)]), a + 1e-6 * rng.standard_normal(30)),
+                 (np.zeros((5, 2)), np.ones(5)), (rng.random((4, 9)), rng.random(4))):
+        x = least_squares.active_set(A, b, 1000)
+        g = A.T @ (A @ x - b) / max(float(np.linalg.norm(A)) * float(np.linalg.norm(b)), 1e-300)
+        assert (x >= 0.0).all() and np.isfinite(x).all() and g.min() >= -1e-12 and np.abs(g[x > 0.0]).max(initial=0.0) <= 1e-12

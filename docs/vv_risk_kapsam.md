@@ -4,16 +4,16 @@ Kaynak: `tests/toporlogy/_vv_layers.py` (dosya → katman sınıflaması elle, d
 
 | Katman | core | geometry | boundary | design | fem | solvers | optimization | optimizers | configuration | execution | post | references |
 |:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| U unit / property | 68/963 | 3/30 | 1/11 | 16/197 | 39/495 | 10/133 | 35/464 | 9/124 | 18/226 | 6/60 | 7/91 | — |
+| U unit / property | 69/971 | 3/30 | 1/11 | 16/197 | 39/498 | 10/136 | 35/464 | 9/124 | 18/226 | 6/60 | 7/91 | — |
 | MP material point | 65/811 | — | — | 10/150 | 33/351 | 2/44 | 22/251 | 7/115 | 8/109 | 1/13 | 4/55 | — |
 | EL element patch / quadrature | 27/288 | — | — | 3/32 | 34/389 | 3/55 | 6/74 | 3/36 | 3/40 | 2/23 | 3/40 | — |
-| AS assembly / BC / reactions | 39/491 | 1/23 | 7/77 | 4/93 | 45/536 | 9/120 | 8/160 | 3/77 | 8/129 | 1/19 | 1/20 | — |
+| AS assembly / BC / reactions | 40/499 | 1/23 | 7/77 | 4/93 | 45/539 | 9/123 | 8/160 | 3/77 | 8/129 | 1/19 | 1/20 | — |
 | AN analytical / MMS | 96/1217 | — | 1/11 | 13/205 | 88/1018 | 12/177 | 48/593 | 11/169 | 22/291 | 3/36 | 4/59 | — |
 | IS independent solver / implementation | 64/777 | — | 1/14 | 9/159 | 55/730 | 12/200 | 23/303 | 6/110 | 18/253 | 3/42 | 3/47 | — |
 | OG optimization / KKT / gradient | 48/550 | — | 4/40 | 27/305 | 66/677 | 8/104 | 76/747 | 31/351 | 40/450 | 12/130 | 4/69 | — |
-| E2E end-to-end geometry | 12/142 | 5/39 | — | 7/60 | 12/148 | — | 19/176 | 4/50 | 14/115 | 6/39 | 13/114 | — |
-| IC integration / compatibility | 34/343 | 2/34 | 4/30 | 18/195 | 34/341 | 2/10 | 37/357 | 13/145 | 54/532 | 25/218 | 4/35 | 1/11 |
-| PF performance | 4/42 | — | 2/25 | 1/14 | 8/85 | 6/66 | 4/27 | 1/14 | 2/22 | 2/11 | — | — |
+| E2E end-to-end geometry | 12/143 | 5/39 | — | 7/60 | 13/155 | — | 19/176 | 4/50 | 14/116 | 6/40 | 13/114 | — |
+| IC integration / compatibility | 34/344 | 2/34 | 4/30 | 18/195 | 35/348 | 2/10 | 37/357 | 13/145 | 54/533 | 25/219 | 4/35 | 1/11 |
+| PF performance | 5/50 | — | 2/25 | 1/14 | 8/88 | 6/69 | 4/27 | 1/14 | 2/22 | 2/11 | — | — |
 
 Boş hücreler (açık risk adayı; her biri bir risk değildir, örn. `references` için çoğu katman anlamsız):
 

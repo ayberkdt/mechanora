@@ -3065,6 +3065,10 @@
   "lattice_level": "lattice_level(name,density,samples)",
   "wall_thickness": "wall_thickness(name,density)"
  },
+ "toporlogy.core.least_squares": {
+  "active_set": "active_set(A,b,maxiter)",
+  "nonnegative_least_squares": "nonnegative_least_squares(A,b,maxiter)"
+ },
  "toporlogy.core.linear_elastic": {
   "ElasticTensor": {
    "attrs": [
