@@ -143,6 +143,17 @@ def test_vd5_polyconvex_laws_have_no_limit(name: str) -> None:
         assert r.lost_at is None and (r.refused_at is None or name == "Gent")
 
 
+def test_vd5b_rounding_is_not_a_loss_of_ellipticity() -> None:
+    """Added after run 1: the exponential of the fibre energy (convex, so never a loss) grows until the shear stiffness
+    drowns in its rounding, then leaves float64."""
+    names = tuple(n for n in V.DEFORMATIONS if n != "uniform expansion")
+    found = V.ellipticity_range(ENERGY["FiberTension"](), names)
+    for n, r in found.items():
+        print(f"VD5b FiberTension, {n}: lost {r.lost_at}, refused {r.refused_at}, checked to {r.checked_to:.4g}")
+    assert all(r.lost_at is None for r in found.values())
+    assert found["isochoric tension"].refused_at is not None
+
+
 def test_vd6_planted_faults_are_seen(monkeypatch: pytest.MonkeyPatch) -> None:
     # an acoustic tensor without the initial stress calls the SVK law elliptic in every compression
     whole = V._moduli
@@ -253,9 +264,10 @@ def turn(angle: float) -> np.ndarray:
 STRONG: dict[str, tuple[Callable[[], Any], float]] = {
     "PhysicalJ2": (lambda: PhysicalJ2(K, G, SY, hardening=2e9), SY), "Perzyna": (lambda: Perzyna(K, G, SY, 2e9, 1.0, SY, 5.0), SY),
     "Chaboche": (lambda: Chaboche(K, G, SY, C=(60e9,), gamma=(600.0,)), SY),
-    "Hill48": (lambda: Hill48(K, G, SY, hardening=2e9), SY), "DruckerPrager": (lambda: DruckerPrager(K, G, 0.2, SY, 2e9), SY),
+    "Hill48": (lambda: Hill48(K, G, SY, (0.40, 0.55, 0.60, 1.6, 1.5, 1.4)), SY),
+    "DruckerPrager": (lambda: DruckerPrager(K, G, 0.2, SY, 2e9), SY),
     "GTN": (lambda: GTN(K, G, SY, 1.5, 1.0, 2.25, 0.02), SY),
-    "IsotropicDamage": (lambda: IsotropicDamage(20e9, 12e9, 1e-4, 100.0, 0.01), 3e6)}
+    "IsotropicDamage": (lambda: IsotropicDamage(20e9, 12e9, 3e6, 100.0, 0.01), 3e6)}
 
 
 @pytest.mark.parametrize("name", STRONG)

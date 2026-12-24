@@ -74,3 +74,53 @@ card itself is SB3.
 
 Run: `OMP_NUM_THREADS=1 python -m pytest tests/toporlogy/test_validity.py -q -s -p no:randomly -p no:cacheprovider`; log
 `docs/olcumler/sb2_ilk_kosu.txt`.
+
+## Result (2026-12-24)
+
+**Run 1** (`docs/olcumler/sb2_ilk_kosu.txt`, at `3124355`): 67 passed, 3 failed.
+
+- **VD7 found an error of mine.** For small arguments the inverse Langevin function used four terms of its series where the comment said five; the error was 3.9e-13
+  instead of 1e-13. With the fifth term: 2.9e-14.
+- **VD11, Hill48 and IsotropicDamage:** the tests called two constructors with wrong arguments. Corrected; the limit was not touched.
+- **Found after run 1, while the table below was made:** `ellipticity_range` ended with an error for FiberTension, whose exponential energy leaves float64, and after
+  a first repair it reported a loss of ellipticity at a stretch of 5.2 for a law that cannot lose it: the shear stiffness (1e6 Pa) had drowned in the rounding of
+  a fibre stiffness of 1e34 Pa. The search now gives no answer where the smallest eigenvalue is below 1e-12 of the largest. Test VD5b was added; it is post hoc.
+- **Run 2:** 71 passed, 14 s.
+
+| Check | Result |
+|---|---|
+| VD1 | six laws within 4.7e-7 of the closed form |
+| VD2 | 0.8744745 and 0.7056195, within 3.6e-7 of the values by hand |
+| VD3 | at most 1.3e-10 |
+| VD4 | exponents 1.5, 2, 4, −3, −5: smallest margin 3e-4, never negative; the six others lose ellipticity exactly at the predicted stretch (2.109, 2.520, 4.358, 1.842, 1.913, 2.799) |
+| VD7, VD8 | 2.9e-14; 1.0000000 % |
+| VD11 | 1.00000 % of the strength for seven laws |
+| VD13 | stopped at 0.4043° of 0.4051° |
+
+**First loss of strong ellipticity** (stretch, or shear; "–": none up to a stretch of 8 or 0.1, a shear of 6, an expansion of 2):
+
+| Law | isochoric tension | isochoric compression | plane strain | simple shear | uniaxial strain, compressed | uniform expansion | uniform compression |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Saint-Venant–Kirchhoff, ν = 0.3 | – | – | – | – | 0.706 | – | 0.874 |
+| neo-Hooke with ½κ(J − 1)² | – | – | – | – | – | – | – |
+| Mooney–Rivlin, Gent, Arruda–Boyce, Ogden α = 2; bulk over shear modulus 1000 | – | – | – | – | – | 1.396 | – |
+| Ogden α = 0.5; bulk over shear modulus 10 | 4.92 | 0.191 | 3.38 | 3.09 | – | 1.459 | – |
+| the same, 1000 | 5.78 | 0.173 | 3.73 | 3.46 | – | 1.396 | – |
+| the same, 10 000 | 5.79 | 0.173 | 3.73 | 3.46 | – | 1.396 | – |
+| Ogden α = 1.3, and Mooney–Rivlin with C01; 10 to 10 000 | – | – | – | – | – | 1.40 to 1.46 | – |
+| finite J2, elastic part, metal | 3.36 | 0.270 | 2.59 | 2.20 | 0.115 | 1.743 | – |
+
+**What this says about P02.**
+
+- The Saint-Venant–Kirchhoff law is worse than P02 found: a uniform compression by 13 % is enough.
+- |α| = 1 is the right place for a warning. Below it the loss stays at a finite stretch when the body becomes incompressible (last three rows of Ogden 0.5); for
+  α = 1.3 and for C01 > 0, which are not polyconvex in isochoric stretches either, no loss was found inside the range. These are therefore recorded and do not warn.
+- The loss at an expansion of 1.396 belongs to the volumetric energy ½κ(ln J)² of the library: J = e, a volume 2.7 times as large. It has no meaning for a rubber
+  and a large one for anybody who uses these laws for a foam.
+
+**Cost of the guard:** 7 ms per step at 8 019 DOF and 36 ms at 38 475 DOF, that is 0.7 % and 0.4 % of the step.
+
+**Side effect on existing calculations:** none of the results changes. Analyses that turn a small-strain body by more than its limit now warn once.
+
+**Complete fast suite with this slice** (`docs/olcumler/sb2_tam_takim.txt`): 5 183 passed, 17 skipped, 119 expected failures, 5 unexpected passes of
+rounding-level markers, 1 failed. The failure was a generated table (`docs/vv_risk_kapsam.md`) that had not been written again after VD5b was added.

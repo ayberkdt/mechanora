@@ -87,7 +87,8 @@ class Limit:
 @dataclass(frozen=True)
 class EllipticityRange:
     """One deformation followed from the unloaded state: ``lost_at`` the first stretch (or shear) without strong
-    ellipticity, None when it holds up to ``checked_to``; ``refused_at`` where the law itself gives up."""
+    ellipticity, None when it holds up to ``checked_to``; ``refused_at`` where the law itself gives up or its numbers
+    leave the range in which rounding allows an answer."""
 
     lost_at: float | None
     refused_at: float | None
@@ -99,7 +100,11 @@ def _moduli(model: Any, F: np.ndarray) -> np.ndarray:
     """A_iJkL = ∂P_iJ/∂F_kL (n, 3, 3, 3, 3) = δ_ik S_JL + F_iM ℂ_MJNL F_kN of the unused law at F (n, 3, 3)."""
     n = len(F)
     step = TimeStep(0.0, 0.0) if model.state_fields else None
-    r = model.evaluate(Kinematics(F - np.eye(3), "finite"), None, model.initial_state(n), MaterialRequest(step=step))
+    with np.errstate(over="ignore", invalid="ignore"):
+        r = model.evaluate(Kinematics(F - np.eye(3), "finite"), None, model.initial_state(n),
+                           MaterialRequest(step=step))
+    if not (np.isfinite(r.stress).all() and np.isfinite(r.tangent).all()):               # an exponential law, far out
+        raise ArithmeticError("the law gives a stress or a tangent that is not finite")
     S, C = T.voigt_to_stress(r.stress), T.stiffness_to_tensor(r.tangent)
     X = (F @ C.reshape(n, 3, 27)).reshape(n, 3, 3, 3, 3)                                 # F_iM ℂ_MJNL
     A: np.ndarray = np.einsum("nkN,niJNL->niJkL", F, X)
@@ -125,14 +130,15 @@ def finite_acoustic_tensor(model: Any, F: np.ndarray, N: np.ndarray) -> np.ndarr
     return _acoustic(_moduli(model, np.asarray(F, float).reshape(-1, 3, 3)), np.asarray(N, float).reshape(-1, 3))
 
 
-def _smallest(A: np.ndarray, directions: int, rounds: int = 9) -> np.ndarray:
+def _smallest(A: np.ndarray, directions: int, rounds: int = 9) -> tuple[np.ndarray, np.ndarray]:
     """Smallest eigenvalue (n,) of the acoustic tensor over all directions: a sample of the half sphere, then ``rounds``
-    of 25 directions around the best one, each round 2.5 times closer."""
-    def low(N: np.ndarray) -> np.ndarray:
+    of 25 directions around the best one, each round 2.5 times closer. And the largest one of the sample."""
+    def eigenvalues(N: np.ndarray) -> np.ndarray:
         Q = _acoustic(A, N)
-        return np.asarray(np.linalg.eigvalsh(0.5 * (Q + np.swapaxes(Q, 2, 3)))[:, :, 0])
+        return np.asarray(np.linalg.eigvalsh(0.5 * (Q + np.swapaxes(Q, 2, 3))))
     N0 = fibonacci_sphere(2 * directions)[:directions]                                      # Q(−N) = Q(N)
-    v = low(N0)
+    w = eigenvalues(N0)
+    v = w[:, :, 0]
     at = v.argmin(axis=1)
     best, n = N0[at], np.arange(len(A))
     grid = np.array([(a, b) for a in (-1.0, -0.5, 0.0, 0.5, 1.0) for b in (-1.0, -0.5, 0.0, 0.5, 1.0)])
@@ -145,21 +151,22 @@ def _smallest(A: np.ndarray, directions: int, rounds: int = 9) -> np.ndarray:
         t2 = np.cross(best, t1)
         N = best[:, None] + radius * (grid[None, :, :1] * t1[:, None] + grid[None, :, 1:] * t2[:, None])
         N /= np.linalg.norm(N, axis=2, keepdims=True)
-        v = low(N)
+        v = eigenvalues(N)[:, :, 0]
         at = v.argmin(axis=1)
         best, out = N[n, at], np.minimum(out, v[n, at])
         radius /= 2.5
-    return np.asarray(out)
+    return np.asarray(out), np.asarray(w[:, :, 2].max(axis=1))
 
 
 def ellipticity_margin(model: Any, F: np.ndarray, directions: int = 400) -> np.ndarray:
     """Smallest eigenvalue (n,) of the acoustic tensor over all directions, divided by the same number of the
-    undeformed law. Positive: strongly elliptic, as far as a search over directions can tell."""
+    undeformed law. Positive: strongly elliptic, as far as a search over directions can tell. NaN where the sign is lost
+    in rounding, that is below 1e-12 of the largest eigenvalue."""
     if model.kinematics != "finite":
         raise ValueError("ellipticity_margin: a finite-strain law is needed")
     A = _moduli(model, np.concatenate([np.eye(3)[None], np.asarray(F, float).reshape(-1, 3, 3)]))
-    v = _smallest(A, directions)
-    return np.asarray(v[1:] / v[0])
+    v, largest = _smallest(A, directions)
+    return np.asarray(np.where(np.abs(v) > 1e-12 * largest, v / v[0], np.nan)[1:])
 
 
 def _diag(a: float, b: float, c: float) -> np.ndarray:
@@ -203,7 +210,9 @@ def ellipticity_range(model: Any, names: tuple[str, ...] | None = None, points: 
                 got = np.append(got, one)
         bad = np.flatnonzero(~(got > 0.0))
         lost = None
-        if len(bad):
+        if len(bad) and math.isnan(got[bad[0]]):
+            refused, last = float(xs[bad[0]]), int(bad[0]) - 1
+        elif len(bad):
             k = int(bad[0])
             lo, hi, refused = float(xs[k - 1]), float(xs[k]), None
             while abs(hi - lo) > 1e-6 * abs(hi):
@@ -238,7 +247,8 @@ def inverse_langevin(x: Any) -> np.ndarray:
         b = b - step
         if np.all(np.abs(step) <= 1e-14 * np.maximum(1.0, np.abs(b))):
             break
-    series = 3.0 * v * (1.0 + v ** 2 * (3.0 / 5.0 + v ** 2 * (99.0 / 175.0 + v ** 2 * 513.0 / 875.0)))
+    y = v * v
+    series = 3.0 * v * (1.0 + y * (3.0 / 5.0 + y * (99.0 / 175.0 + y * (513.0 / 875.0 + y * 42039.0 / 67375.0))))
     return np.asarray(np.where(small, series, b))
 
 
