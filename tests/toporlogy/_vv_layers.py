@@ -43,6 +43,7 @@ FILE_LAYERS: dict[str, tuple[str, ...]] = {
     "test_conformance.py": ("MP", "AN"),
     "test_validity.py": ("AN", "MP", "U"),
     "test_material_card2.py": ("U", "IC", "IS"),
+    "test_neml_crosscheck.py": ("IS", "MP"),
     "test_speedups.py": ("IS", "OG", "PF"),
     "test_aggregates.py": ("U", "OG"), "test_api_surface.py": ("IC",), "test_architecture.py": ("IC",),
     "test_baseline.py": ("IC",), "test_baseline_policy.py": ("IC",), "test_bc.py": ("AS",),

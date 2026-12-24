@@ -2,7 +2,7 @@
 
 `tests/toporlogy/test_catalog_ledger.py` bu kütüğü toplanan testlerle karşılaştırır: her xfail strict (XPASS koşuyu kırar), kütük toplanan strict xfail listesiyle ve test kaynaklarındaki atlama noktalarıyla birebir aynı. Beklenen başarısızlık PASS sayılmaz; atlanan bir arka ucun testi NOT VERIFIED'dır. Yeniden üretim: `python tests/toporlogy/test_catalog_ledger.py --write`.
 
-Toplam 155 strict xfail (31 tanesi yavaş pakette), 35 atlama noktası.
+Toplam 155 strict xfail (31 tanesi yavaş pakette), 36 atlama noktası.
 
 Risk düzeyleri: **low** ölçüt ya da kontrolün kendisi; kod sonucu başka testle doğrulanmış; **medium** açıklanmamış sayısal fark ya da referans yeniden üretilemiyor; **high** kullanıcıya görünen sessiz kabul (yanlış sonuç üretebilir).
 
@@ -174,6 +174,7 @@ Risk düzeyleri: **low** ölçüt ya da kontrolün kendisi; kod sonucu başka te
 | test_core.py | `pytest.skip(f"pypardiso not installed ({pardiso.state()['reason']}); set TOPORLOGY_PYLIB to test it")` | pypardiso + MKL | PARDISO doğrudan çözücü | NOT VERIFIED |
 | test_gmg.py | `@pytest.mark.skipif(not torch.cuda.is_available(), reason="CUDA graphs need a GPU")` | CUDA | GMG CUDA grafı yeniden kullanımı | NOT VERIFIED |
 | test_modal.py | `pytest.importorskip("aerokit.fem.elements", reason="optional cross-check against the general FE element library")` | aerokit (depo dışı) | eleman kütle matrisi çapraz denetimi | NOT VERIFIED |
+| test_neml_crosscheck.py | `pytestmark = [pytest.mark.neml, pytest.mark.skipif(not HAVE, reason="NEML is not installed (Python 3.8 to 3.11)")]` | neml (isteğe bağlı, Python 3.11) | plastisite, sünme ve viskoplastisite yasalarının bağımsız kodla karşılaştırması | NOT VERIFIED |
 | test_post_cantilever.py | `pytest.importorskip("gmsh")                      # T10 re-analysis below; conftest: skip without gmsh` | gmsh | T10 yeniden analiz | NOT VERIFIED |
 | test_post_verify.py | `tetfem = pytest.importorskip("aerokit.bracket.tetfem")` | aerokit (depo dışı) | T10 rijitliği eski tetfem'e karşı | NOT VERIFIED |
 | test_post_verify.py | `pytest.importorskip("gmsh")` | gmsh | gmsh tet ağı | NOT VERIFIED |

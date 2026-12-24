@@ -13,9 +13,11 @@ on:
       - src/toporlogy/solvers/**
       - src/toporlogy/fem/**
       - src/toporlogy/post/**
+      - src/toporlogy/core/**
       - tests/toporlogy/conftest.py
       - tests/toporlogy/_verification.py
       - tests/toporlogy/test_baseline*.py
+      - tests/toporlogy/test_neml_crosscheck.py
       - tests/toporlogy/baseline/**
 
 concurrency:
@@ -78,6 +80,36 @@ jobs:
         with:
           name: env-report-gmsh
           path: env-report-gmsh.json
+
+  neml:
+    # an independent constitutive code (Argonne, MIT licence); its wheels end at Python 3.11 and were built for numpy 1
+    name: NEML (inelastic laws against another code)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: System libraries for vtk (collection imports the post modules)
+        run: sudo apt-get update && sudo apt-get install -y libgl1 libxrender1
+      - name: Install (CPU torch, post, dev, oracle = neml)
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install "numpy<2" -e ".[post,dev,oracle]"
+      - name: NEML tests
+        env:
+          TOPORLOGY_ENV_REPORT: env-report-neml.json
+        run: python -m pytest tests/toporlogy/test_neml_crosscheck.py -m neml -q
+      - name: Refuse a run that skipped everything
+        run: python -c "import json; b = json.load(open('env-report-neml.json'))['backends']['neml']; print(b); assert b['status'] == 'VERIFIED'"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: env-report-neml
+          path: env-report-neml.json
 
   baseline:
     name: baseline (numerical mode on Linux)

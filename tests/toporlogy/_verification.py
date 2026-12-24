@@ -19,6 +19,7 @@ BACKENDS = {
     "pardiso": "PARDISO direct solver (pypardiso + MKL)",
     "gmsh": "gmsh tetrahedral meshing and T10 re-analysis",
     "cuda": "CUDA (GPU multigrid)",
+    "neml": "NEML 1.5 (independent constitutive code, Argonne)",
 }
 OUTCOMES: dict[str, list[tuple[str, str, str]]] = {b: [] for b in BACKENDS}     # backend -> (test, outcome, reason)
 BASELINE: dict[str, Any] = {}                                                    # filled by test_baseline
@@ -52,7 +53,7 @@ def environment() -> dict[str, Any]:
         "numpy": np.__version__, "scipy": scipy.__version__, "torch": torch.__version__,
         "cuda_available": bool(torch.cuda.is_available()), "blas": blas,
         "pardiso": pardiso.state(),
-        "optional": {d: _version(d) for d in ("pypardiso", "gmsh", "pyvista", "vtk", "numba")},
+        "optional": {d: _version(d) for d in ("pypardiso", "gmsh", "pyvista", "vtk", "numba", "neml")},
     }
 
 

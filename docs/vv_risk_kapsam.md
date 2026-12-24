@@ -5,11 +5,11 @@ Kaynak: `tests/toporlogy/_vv_layers.py` (dosya → katman sınıflaması elle, d
 | Katman | core | geometry | boundary | design | fem | solvers | optimization | optimizers | configuration | execution | post | references |
 |:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | U unit / property | 66/945 | 3/30 | 1/11 | 16/197 | 37/480 | 9/128 | 33/446 | 8/117 | 17/210 | 5/44 | 7/91 | — |
-| MP material point | 63/790 | — | — | 10/150 | 33/351 | 2/44 | 22/251 | 7/115 | 8/109 | 1/13 | 4/55 | — |
+| MP material point | 64/796 | — | — | 10/150 | 33/351 | 2/44 | 22/251 | 7/115 | 8/109 | 1/13 | 4/55 | — |
 | EL element patch / quadrature | 27/288 | — | — | 3/32 | 34/389 | 3/55 | 6/74 | 3/36 | 3/40 | 2/23 | 3/40 | — |
 | AS assembly / BC / reactions | 37/448 | 1/23 | 7/77 | 3/75 | 42/488 | 8/115 | 6/121 | 2/59 | 8/129 | 1/19 | 1/20 | — |
 | AN analytical / MMS | 91/1155 | — | 1/11 | 12/187 | 85/969 | 12/177 | 43/535 | 9/144 | 22/291 | 3/36 | 4/59 | — |
-| IS independent solver / implementation | 59/696 | — | 1/14 | 8/141 | 52/670 | 12/200 | 20/247 | 5/92 | 18/253 | 3/42 | 3/47 | — |
+| IS independent solver / implementation | 60/702 | — | 1/14 | 8/141 | 52/670 | 12/200 | 20/247 | 5/92 | 18/253 | 3/42 | 3/47 | — |
 | OG optimization / KKT / gradient | 43/483 | — | 4/40 | 24/279 | 62/623 | 8/104 | 71/690 | 28/320 | 39/445 | 11/125 | 4/69 | — |
 | E2E end-to-end geometry | 9/102 | 5/39 | — | 4/34 | 9/108 | — | 15/133 | 2/27 | 13/110 | 5/34 | 13/114 | — |
 | IC integration / compatibility | 32/330 | 2/34 | 4/30 | 17/190 | 33/336 | 2/10 | 34/339 | 12/140 | 52/511 | 23/197 | 4/35 | 1/11 |
@@ -196,6 +196,7 @@ Katman sınıflaması (dosya → katmanlar):
 - `test_moduli_foundations.py`: U, AN
 - `test_multi_material.py`: MP, AN, OG
 - `test_multistart.py`: OG, IC
+- `test_neml_crosscheck.py`: IS, MP
 - `test_newmark.py`: AN, OG
 - `test_newton_shared.py`: AS, IC
 - `test_nonlinear.py`: MP, AN, OG

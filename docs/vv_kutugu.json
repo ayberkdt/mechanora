@@ -1588,6 +1588,13 @@
    "status_when_skipped": "NOT VERIFIED"
   },
   {
+   "file": "tests/toporlogy/test_neml_crosscheck.py",
+   "site": "pytestmark = [pytest.mark.neml, pytest.mark.skipif(not HAVE, reason=\"NEML is not installed (Python 3.8 to 3.11)\")]",
+   "backend": "neml (isteğe bağlı, Python 3.11)",
+   "covers": "plastisite, sünme ve viskoplastisite yasalarının bağımsız kodla karşılaştırması",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
    "file": "tests/toporlogy/test_post_cantilever.py",
    "site": "pytest.importorskip(\"gmsh\")                      # T10 re-analysis below; conftest: skip without gmsh",
    "backend": "gmsh",
