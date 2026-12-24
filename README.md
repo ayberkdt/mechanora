@@ -340,7 +340,7 @@ module, class and config component has one name: there are no alias modules and 
 | Design chain | `design` (`chain`, `pde_filter`, `interp`, `phases`, `manufacturing`) | cone density filter, Helmholtz (PDE) filter, tanh projection, keep/void regions; SIMP, RAMP, Hashin–Shtrikman and multi-phase interpolation; AM overhang filter, symmetry, extrusion and pattern tying, casting/milling pull direction |
 | Physics | `fem`, `solvers` | Q4, Q4IM, H8 and H8IM elasticity with any material D (per element if needed) or element tensors (`tensor_elastic`); geometrically non-linear elasticity; heat conduction, steady and transient (`transient_heat`); thermoelasticity (`thermoelastic`, also as Study physics `physics: {type: thermoelastic, alpha, delta_T}` with compliance F_totᵀ U); Newmark dynamics (`dynamics_newmark`); modal analysis; linear buckling; periodic homogenisation (`homogenization`, large voxel cells `homogenization_fft`); steady heat with convection and radiation (`steady_heat`); laminar flow and conjugate heat (`flow`); `thermomechanical`; harmonic and random vibration (`harmonic`, `random_response`); Mindlin–Reissner plate bending (`plate`, Q4 with reduced shear); layered shells (`laminated_shell`, `shell_nonlinear`) and structures on moving supports (`base_motion`); the general-mesh package `fem.mesh`; direct (SuperLU, supernodal Cholesky), multigrid, Newton and arc-length solvers (`solvers.newton`, `solvers.continuation`) |
 | Responses | `optimization` | compliance, end compliance, volume, phase volume, mass, cost; robust minimum solid/void size; maximum thickness; one-body constraints; eigenfrequencies; von Mises stress and failure indices; buckling load factor; displacement; temperature, dissipated flow power and pressure drop; compliance after a loss (`fail_safe`); vibration amplitude (`harmonic`); sums and ratios of responses; least-volume trusses (`truss_layout`) |
-| Method toolkit | `optimization` (`aggregates`, `local`, `benchmark`, `diagnostics`, `stress_recovery`, `stress_singularity`, `implicit`, `mode_tracking`, `uq`, `pareto`, `identification`, `rom`, `laminate_failure`) | six smooth aggregates with proven bounds; any local criterion as one aggregated constraint or as an augmented Lagrangian; evaluation of the thresholded design; optimizer-independent first-order optimality; stress output types; peak-stress convergence diagnosis; implicit differentiation of a residual; mode tracking by MAC; sampling and uncertainty propagation; Pareto scalarisations; parameter identification; POD reduced models; first-ply failure |
+| Method toolkit | `optimization` (`aggregates`, `local`, `benchmark`, `diagnostics`, `stress_recovery`, `stress_singularity`, `implicit`, `mode_tracking`, `uq`, `pareto`, `identification`, `rom`, `laminate_failure`) | six smooth aggregates with proven bounds; any local criterion as one aggregated constraint or as an augmented Lagrangian; evaluation of the thresholded design; optimizer-independent first-order optimality; stress output types; peak-stress convergence diagnosis; implicit differentiation of a residual; mode tracking by MAC; sampling and uncertainty propagation; Pareto scalarisations; parameter identification; POD reduced models; first-ply failure; lay-ups (`laminate_design`, `laminate_responses`, `stacking`, `whole_plies`, `fiber_steering`) |
 | Preliminary design | `optimization` (`design_space`, `surrogate`, `acquisition`, `history_matching`, `exploration`), `execution.exploration_runs` | Gaussian-process (Kriging) surrogate with REML hyperparameters and closed-form leave-one-out; recursive two-fidelity co-Kriging; log expected improvement, probability of feasibility, 2-D expected hypervolume improvement; history-matching waves that rule out the space that cannot meet the requirements; diverse candidates verified by real runs; a run cache keyed by the resolved config and the source code |
 | Optimisation | `optimizers`, `optimization.study` | OC and SiMPL (volume-like constraints, one or several), MMA and GCMMA (any number of constraints), continuation of β and of the interpolation exponent, multiplier updates, move-limit control; run folders with git revision |
 | Configuration | `configuration` (`registry`, `catalog`, `units`) | YAML components; schema version and unit-checked values; versioned catalogs of elements, physics, solvers, benchmarks and materials; a compatibility matrix checked at build time |
@@ -675,15 +675,17 @@ constraints:
   - {type: strength, criterion: hashin, factor: 1.5}
   - {type: sandwich, factor: 1.5, knockdown: {wrinkling: 0.5, dimpling: 0.5}}
   - {type: delamination, G: 0.2774, factor: 1.5}
+post: [design, {type: plies, thickness: 0.131, core_step: 1, outer: [45, -45]}]          # whole plies that can be laid
 ```
 
 The complete file, with materials, supports and a box of 12 kg, is
-[`laminate_panel.yaml`](examples/research/laminate_panel.yaml).
+[`laminate_panel.yaml`](examples/research/laminate_panel.yaml). It ends with plies of 0.106 mm, which nobody can lay; the
+last step finds the lightest stack of whole plies and millimetres of core for the same limits, 9.8 % heavier, and
+excludes every lighter combination.
 
 <img src="docs/assets/composite_panel.png" width="680" alt="Bars of the capacity over the requirement for each way in which a satellite panel of 1.04 kg can fail. The lowest frequency, at 1.03, decides; the first ply with large deflections, at 1.29, random vibration, at 1.32, and the growth of delaminations under three plies, at 1.36, come next.">
 
-[`composite_panel.py`](examples/foundations/composite_panel.py) takes the same panel to whole plies: 1.038 kg, 7.7 % more
-than the continuous thicknesses, with a bound that excludes every lighter combination of plies and core sheets. Then it
+[`composite_panel.py`](examples/foundations/composite_panel.py) takes the same panel on a finer mesh to 1.038 kg and then
 looks at each way to fail on its own: ply, core, wrinkling and dimpling of the faces, buckling, an imperfect panel with
 large deflections, a hole, delaminations, random vibration and shock. The strengths of the ply are measured ones; the data
 of the honeycomb and the loads are assumed, and the file says which. It is a demonstration and not a design for use
@@ -693,6 +695,7 @@ of the honeycomb and the loads are assumed, and the file says which. It is a dem
 |:---|:---|:---|
 | Layered shell: membrane, bending, transverse shear, heat, interlaminar stresses | plates 0.08 % at 32 × 32, second order; Scordelis–Lo roof −0.19 %, pinched hemisphere −0.10 %, twisted beam −0.14 to −0.19 %; NAFEMS strip 1.055 mm (1.06) and 682 MPa (683.9), sandwich plate 0.1222 in (0.123); pyfe3d: frequencies 0.02 %, buckling 0.03 % | [`SD1`](docs/foundations/prereg/SD1_laminated_shell.md) |
 | Design by thickness and angle, zone by zone; limits on displacement, frequency, buckling, every ply and every interface | best [±θ]₄ for the frequency 44.9993°; strength design within 1e-8 of SLSQP | [`SD2`](docs/foundations/prereg/SD2_laminate_study.md) |
+| From thicknesses to whole plies and core sheets, all limits of the study at once, checked on a second mesh | the lightest of 252 laminates that were computed one by one; four lighter combinations excluded, their best sequences below the bounds | [`SD10`](docs/foundations/prereg/SD10_whole_plies.md) |
 | Stacking sequences with the rules of manufacture, by an integer program with a bound; steered fibres with a smallest radius | 64 plies: the best of all 43 046 721 sequences; 24 plies found and 22 excluded; of the 64 % that steering promises on one panel, 16 % are left at a radius of 635 mm | [`SD6`](docs/foundations/prereg/SD6_laminate_optimization.md) |
 | Sandwich: core shear, wrinkling, dimpling, crimping | wrinkling 0.1 to 2.5 % above a bifurcation in three dimensions; plate within 0.5 % of Allen's formula | [`SD5`](docs/foundations/prereg/SD5_sandwich.md) |
 | Progressive damage of the plies around a hole (`core.ply_damage`, `fem.mesh.laminate_damage`) | nine published tests, nothing fitted to a hole: −1.1 to +7.9 % on the second laminate, blind; −0.3 to +14.5 % on the first, where the limit of 10 % was missed at 2 and 8 mm | [`SD3`](docs/foundations/prereg/SD3_ply_damage.md) |
@@ -706,8 +709,8 @@ of the honeycomb and the loads are assumed, and the file says which. It is a dem
 factor is not a collapse load. The instabilities of the faces were compared with theory and not with tests, whose scatter
 is about a factor of two, so the knock-down factors are the user's. The delamination limit is for one loading, not for
 repeated ones. No debonding of a face from its core, no inserts or joints, and no strength of a hole in compression. On
-strongly distorted meshes the interlaminar stresses are 4 to 7 % off. Stacking sequences, steering, large deflections,
-damage and moving supports are Python. The optima are local; only the search over sequences has a bound.
+strongly distorted meshes the interlaminar stresses are 4 to 7 % off. Steering, large deflections, damage and moving
+supports are Python. The optima are local; only the search over sequences has a bound.
 
 ## Keeping the part in one body
 

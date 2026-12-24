@@ -142,14 +142,14 @@ Kalan: holes below 6 mm are predicted too strong (pull-out); thick plies and oth
 
 ### WP03-T6 İstif tasarımı: laminasyon parametreleri, katman yüzdeleri, simetri ve denge — bitti
 
-Dilim: [SD6](../foundations/prereg/SD6_laminate_optimization.md), [SD7b](../foundations/prereg/SD7b_composite_panel.md)
+Dilim: [SD6](../foundations/prereg/SD6_laminate_optimization.md), [SD7b](../foundations/prereg/SD7b_composite_panel.md), [SD10](../foundations/prereg/SD10_whole_plies.md)
 
 | Kabul ölçütü | Sonuç |
 |:---|:---|
 | yayımlanmış burkulma örneği | met: the 64-ply problem, 242 823.1 and 695 781.3, equal to the best of all 43 046 721 sequences |
-| sürekli çözüm ile yuvarlanmış istif arasındaki fark raporlanır | met: 0 and 0.005 % there; 7.7 % of the mass for the panel of SD7b with whole plies and core sheets |
+| sürekli çözüm ile yuvarlanmış istif arasındaki fark raporlanır | met: 0 and 0.005 % there; 7.7 % of the mass for the panel of SD7b with whole plies and core sheets; from a file too: 8 to 10 % on the panel with all of its limits, every lighter combination excluded (SD10) |
 
-Kanıt: `src/toporlogy/core/lamination.py`, `src/toporlogy/optimization/stacking.py`, `tests/toporlogy/test_laminate_optimization.py`.
+Kanıt: `src/toporlogy/core/lamination.py`, `src/toporlogy/optimization/stacking.py`, `tests/toporlogy/test_laminate_optimization.py`, `src/toporlogy/optimization/whole_plies.py`, `tests/toporlogy/test_whole_plies.py`.
 Kalan: plies that end between zones with a rule for their continuity.
 
 ### WP03-T7 Lif yolu sürekliliği ve eğrilik kısıtı — bitti
@@ -415,7 +415,7 @@ Kalan: inserts, debonding of the faces, compression around the hole, acoustic lo
 | NEW-9 | Genel ağın YAML yolunda kalanlar: ikinci derece elemanlar, projeksiyon, yük geçmişi | SC7 | WP11-T2 | açık |
 | NEW-10 | GTN, boşluk çekirdeklenmesi ve birleşmesiyle: 0,1 gerinim tek adımda gelirse bir nokta 5 s'ye kadar sürüyor; yasanın adımı kendi içinde bölmesi gerek | SE11 | WP04-T5 | açık |
 | NEW-11 | Delikli laminat basmada: ölçülmüş dayanım kümesi bulunup kıvrılma bandının tahmini kör denenecek; panelin deliği şimdi yalnız çekmede hesaplanıyor | SD7b | WP03-T3 | açık |
-| NEW-12 | Tam katmanlı istif araması, büyük sehim ve ilerlemeli hasar yapılandırma dosyasından | SD8 | WP03-T3, WP03-T6 | açık |
+| NEW-12 | Büyük sehim, kusurlu panel ve ilerlemeli hasar yapılandırma dosyasından (tam katmanlı arama SD10'da yapıldı) | SD8 | WP03-T3, WP03-T6 | açık |
 | NEW-13 | Yüz ile çekirdek arasındaki ayrılma: kritik enerji için ölçüm, delaminasyon indisinin G_core girdisi hazır | SD7b | WP03-T8 | açık |
 
 ## Bütün işler

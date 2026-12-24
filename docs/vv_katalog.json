@@ -5443,6 +5443,20 @@
     "enforced": ""
    },
    {
+    "id": "laminate_whole_plies",
+    "when": {
+     "domain": "laminate in YAML",
+     "post": "plies"
+    },
+    "status": "SUPPORTED",
+    "reason": "lightest lay-up of whole plies for the constraints of the study: symmetric, one ply material, one zone, objective mass",
+    "evidence": [
+     "tests/toporlogy/test_whole_plies.py::test_wp2_against_every_sequence",
+     "tests/toporlogy/test_whole_plies.py::test_wp5_from_the_file"
+    ],
+    "enforced": ""
+   },
+   {
     "id": "laminate_nonlinear",
     "when": {
      "physics": "NonlinearShell",
@@ -5463,7 +5477,7 @@
      "response": "any other"
     },
     "status": "UNSUPPORTED",
-    "reason": "stacking sequences, large deflections, progressive damage and steered fibres are Python only",
+    "reason": "large deflections, progressive damage and steered fibres are Python only",
     "evidence": [],
     "enforced": "component"
    },

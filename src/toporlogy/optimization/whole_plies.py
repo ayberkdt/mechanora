@@ -11,7 +11,8 @@ displacement) have no cuts. A combination that they stop is excluded only when a
 ``limit`` sequences it is left ``open``, and a heavier design that is found later is not proven to be the lightest.
 
 **Finer mesh.** A sequence that passes is computed again on the mesh of ``finer``. Its modes there are cuts too, so the
-bound knows both meshes.
+bound knows both meshes. What fails on the coarse mesh is not looked at on the finer one: a coarse mesh that is too
+soft costs mass.
 
 **Exact values** (:func:`exact_margins`). The optimisation sees smooth aggregates. Here every limit is compared with
 the largest entry of its field and with the lowest eigenvalue.
@@ -76,7 +77,8 @@ class WholePlies:
     """``half``: angles from the outside to the middle, None when nothing was found; ``core``: thickness of the sheet;
     ``mass``; ``margins``: capacity over requirement of every limit, on the finer mesh where there is one; ``rows``:
     every combination that was looked at, with its result ``taken``, ``excluded``, ``open`` or ``rules`` (no sequence
-    satisfies them); ``checked``: number of sequences that were computed."""
+    satisfies them), the ``margin`` of its best sequence and the ``bound`` for all of them (None: no limit gives a cut);
+    ``checked``: number of sequences that were computed."""
 
     half: tuple[float, ...] | None = None
     core: float | None = None
@@ -196,11 +198,15 @@ def whole_plies(build: Build, stock: PlyStock, finer: Build | None = None, limit
         out.checked += r.checked
         result = "taken" if r.margin >= 1.0 else "excluded" if r.bound < 1.0 else "open"
         worst = min(r.margins, key=r.margins.__getitem__)
-        out.rows.append({**row, "result": result, "checked": r.checked, "margin": r.margin, "bound": r.bound,
+        bound: float | None = r.bound if search.cuts else None
+        if r.margin == r.bound:                                           # every sequence was computed
+            bound = r.margin
+        out.rows.append({**row, "result": result, "checked": r.checked, "margin": r.margin, "bound": bound,
                          "fails_by": None if result == "taken" else worst, "half": list(r.half)})
         if say is not None:
             say(f"  {n * per} plies per half{'' if thick is None else f', core {thick:g}'}: {result} (margin "
-                f"{r.margin:.3f} by {worst}, bound {r.bound:.3f}, {r.checked} checked)")
+                f"{r.margin:.3f} by {worst}, {'no bound' if bound is None else f'bound {bound:.3f}'}, {r.checked} "
+                "checked)")
         if result == "taken":
             study, values = (build if finer is None else finer)(r.half, thick)
             tag = "" if finer is None else " (finer mesh)"

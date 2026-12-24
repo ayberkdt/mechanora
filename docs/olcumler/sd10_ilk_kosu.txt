@@ -1,0 +1,236 @@
+FWP2 best of every combination {(1, 4.0): 0.229, (1, 5.0): 0.285, (1, 6.0): 0.311, (2, 4.0): 0.948, (2, 5.0): 1.142, (2, 6.0): 1.142, (3, 4.0): 1.106, (3, 5.0): 1.556, (3, 6.0): 2.038} found (-45.0, 45.0) 5.0 17 True [{'plies_per_half': 1, 'core': 4.0, 'mass_per_area': 5.925e-10, 'result': 'excluded', 'checked': 1, 'margin': 0.05513112354006355, 'bound': 0.9116787496411872, 'fails_by': 'zone 0 dimpling', 'half': [90.0]}, {'plies_per_half': 1, 'core': 5.0, 'mass_per_area': 6.425e-10, 'result': 'excluded', 'checked': 3, 'margin': 0.08167948441906146, 'bound': 0.47916199063575526, 'fails_by': 'zone 0 dimpling', 'half': [-45.0]}, {'plies_per_half': 1, 'core': 6.0, 'mass_per_area': 6.925e-10, 'result': 'excluded', 'checked': 3, 'margin': 0.08172026792962384, 'bound': 0.6505341522034138, 'fails_by': 'zone 0 dimpling', 'half': [45.0]}, {'plies_per_half': 2, 'core': 4.0, 'mass_per_area': 9.85e-10, 'result': 'excluded', 'checked': 6, 'margin': 0.947725309150986, 'bound': 0.9508904795722878, 'fails_by': 'frequency_ratio (finer mesh)', 'half': [-45.0, 45.0]}, {'plies_per_half': 2, 'core': 5.0, 'mass_per_area': 1.035e-09, 'result': 'taken', 'checked': 4, 'margin': 1.1421225526472498, 'bound': 1.4842659441121746, 'fails_by': None, 'half': [-45.0, 45.0]}]
+.WP4 (-45.0, 45.0) 4.0 {'buckling_ratio': 2.0682016470086384, 'frequency_ratio': 1.0553148607081224, 'zone 0 layer 0 fibre_tension': 103.49078713289451, 'zone 0 layer 0 fibre_compression': 35.63114853430736, 'zone 0 layer 0 matrix_tension': 48.28954717420153, 'zone 0 layer 0 matrix_compression': 5.203160386895783, 'zone 0 layer 1 fibre_tension': 107.19650168586902, 'zone 0 layer 1 fibre_compression': 35.63114853430743, 'zone 0 layer 1 matrix_tension': 51.953951081991654, 'zone 0 layer 1 matrix_compression': 5.203160386895784, 'zone 0 wrinkling': 13.202737987748831, 'zone 0 dimpling': 1.1420981675035822, 'zone 0 crimping': 99.98961772229849, 'zone 0 core shear': 18.94061948299928, 'displacement_ratio': 1.6698512051903525} finer 0.947725309150969 with it (-45.0, 45.0) 5.0
+.FWP5 ok [-45/45/0/90], core 21: mass 0.001078 (+8.2%), smallest capacity 1.326 (frequency_ratio) 23
+WP5 next lighter core, best of twelve 0.9366142861454544
+.WP5 plies failed no lay-up of the stock meets the constraints (3 combinations, 0 left open)
+.FFFFFFFFF.
+=================================== FAILURES ===================================
+____________________________ test_wp1_exact_margins ____________________________
+
+    def test_wp1_exact_margins() -> None:
+        """Uniform compression: first ply failure of laminate theory, lowest eigenvalues; the smooth values differ."""
+        half = (45.0, 0.0, -45.0, 90.0, 0.0)
+    
+        def need(m: LaminateModel) -> list[Constraint]:
+            return [*ply_constraints(m, "hashin", 1 / 1.5), Constraint(FrequencyRatio(40.0, 6), 1.0),
+                    Constraint(BucklingRatio(1.5, 4, cases=[0]), 1.0), Constraint(LaminateMass(), 1e-3)]
+        study, v = builder((6, 4), need, Nx=-300.0, p=0.0)(half, None)
+        m, sh = exact_margins(study, v), study.physics.model.shell
+        lam = Laminate(tuple(Ply(CFRP.stiffness, a, T) for a in (*half, *half[::-1])))
+>       theory = first_ply_failure(lam, STRENGTH, "hashin", N=[-300.0, 0, 0]).factor / 1.5
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'FirstPlyFailure' object has no attribute 'factor'
+
+tests/toporlogy/test_whole_plies.py:77: AttributeError
+_____________________ test_wp3_requirements_without_a_cut ______________________
+
+    def test_wp3_requirements_without_a_cut() -> None:
+        """Strength alone: a combination is excluded by computing all of its sequences, and left open otherwise."""
+        b = builder((2, 2), lambda m: ply_constraints(m, "hashin", 1 / 1.5), Nx=-500.0, p=0.0)
+        w, short = whole_plies(b, stock((1, 2, 3, 4)), None, 100), whole_plies(b, stock((1, 2, 3)), None, 3)
+>       load = {n: max(first_ply_failure(Laminate(tuple(Ply(CFRP.stiffness, a, T) for a in (*h, *h[::-1]))), STRENGTH, "hashin",
+                                         N=[-500.0, 0, 0]).factor / 1.5 for h in product(ANGLES, repeat=n)) for n in (1, 2, 3)}
+
+tests/toporlogy/test_whole_plies.py:145: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+.0 = <itertools.product object at 0x7fd2e534c340>
+
+    load = {n: max(first_ply_failure(Laminate(tuple(Ply(CFRP.stiffness, a, T) for a in (*h, *h[::-1]))), STRENGTH, "hashin",
+>                                    N=[-500.0, 0, 0]).factor / 1.5 for h in product(ANGLES, repeat=n)) for n in (1, 2, 3)}
+                                                       ^^^^^^
+E   AttributeError: 'FirstPlyFailure' object has no attribute 'factor'
+
+tests/toporlogy/test_whole_plies.py:146: AttributeError
+__________ test_wp6_refused_options[change0-post[0].thickness-number] __________
+
+change = {'thickness': None}, path = 'post[0].thickness', text = 'number'
+
+    @pytest.mark.parametrize(("change", "path", "text"), [
+        ({"thickness": None}, "post[0].thickness", "number"), ({"thickness": -1}, "post[0].thickness", "> 0"),
+        ({"core_step": None}, "post[0].core_step", "required"), ({"core_range": [6.2, 6.8]}, "post[0].core_range", "no multiple of 1"),
+        ({"per_half": [5, 4]}, "post[0].per_half", "fewest, most"), ({"limit": 0}, "post[0].limit", "integer >= 1"),
+        ({"angles": []}, "post[0].angles", "list of angles"), ({"rule": 1}, "post[0]", "rule"),
+        ({"balanced": "yes"}, "post[0].balanced", "true or false")])
+    def test_wp6_refused_options(change: dict[str, Any], path: str, text: str) -> None:
+        with pytest.raises(ConfigError) as e:
+            resolve_laminate(small(post=[{**STEP, **change}]))
+>       assert any(p.startswith(path) and text in m for p, m in e.value.errors), e.value.errors
+E       AssertionError: [('post.0.thickness', 'expected a number, got None (domain type laminate)')]
+E       assert False
+E        +  where False = any(<generator object test_wp6_refused_options.<locals>.<genexpr> at 0x7fd2e74c2200>)
+
+tests/toporlogy/test_whole_plies.py:201: AssertionError
+___________ test_wp6_refused_options[change1-post[0].thickness-> 0] ____________
+
+change = {'thickness': -1}, path = 'post[0].thickness', text = '> 0'
+
+    @pytest.mark.parametrize(("change", "path", "text"), [
+        ({"thickness": None}, "post[0].thickness", "number"), ({"thickness": -1}, "post[0].thickness", "> 0"),
+        ({"core_step": None}, "post[0].core_step", "required"), ({"core_range": [6.2, 6.8]}, "post[0].core_range", "no multiple of 1"),
+        ({"per_half": [5, 4]}, "post[0].per_half", "fewest, most"), ({"limit": 0}, "post[0].limit", "integer >= 1"),
+        ({"angles": []}, "post[0].angles", "list of angles"), ({"rule": 1}, "post[0]", "rule"),
+        ({"balanced": "yes"}, "post[0].balanced", "true or false")])
+    def test_wp6_refused_options(change: dict[str, Any], path: str, text: str) -> None:
+        with pytest.raises(ConfigError) as e:
+            resolve_laminate(small(post=[{**STEP, **change}]))
+>       assert any(p.startswith(path) and text in m for p, m in e.value.errors), e.value.errors
+E       AssertionError: [('post.0.thickness', 'must be > 0, got -1 (domain type laminate)')]
+E       assert False
+E        +  where False = any(<generator object test_wp6_refused_options.<locals>.<genexpr> at 0x7fd2e536d7b0>)
+
+tests/toporlogy/test_whole_plies.py:201: AssertionError
+_________ test_wp6_refused_options[change2-post[0].core_step-required] _________
+
+change = {'core_step': None}, path = 'post[0].core_step', text = 'required'
+
+    @pytest.mark.parametrize(("change", "path", "text"), [
+        ({"thickness": None}, "post[0].thickness", "number"), ({"thickness": -1}, "post[0].thickness", "> 0"),
+        ({"core_step": None}, "post[0].core_step", "required"), ({"core_range": [6.2, 6.8]}, "post[0].core_range", "no multiple of 1"),
+        ({"per_half": [5, 4]}, "post[0].per_half", "fewest, most"), ({"limit": 0}, "post[0].limit", "integer >= 1"),
+        ({"angles": []}, "post[0].angles", "list of angles"), ({"rule": 1}, "post[0]", "rule"),
+        ({"balanced": "yes"}, "post[0].balanced", "true or false")])
+    def test_wp6_refused_options(change: dict[str, Any], path: str, text: str) -> None:
+        with pytest.raises(ConfigError) as e:
+            resolve_laminate(small(post=[{**STEP, **change}]))
+>       assert any(p.startswith(path) and text in m for p, m in e.value.errors), e.value.errors
+E       AssertionError: [('post.0.core_step', 'required, because the thickness of the core is a variable (domain type laminate)')]
+E       assert False
+E        +  where False = any(<generator object test_wp6_refused_options.<locals>.<genexpr> at 0x7fd2e536e110>)
+
+tests/toporlogy/test_whole_plies.py:201: AssertionError
+____ test_wp6_refused_options[change3-post[0].core_range-no multiple of 1] _____
+
+change = {'core_range': [6.2, 6.8]}, path = 'post[0].core_range'
+text = 'no multiple of 1'
+
+    @pytest.mark.parametrize(("change", "path", "text"), [
+        ({"thickness": None}, "post[0].thickness", "number"), ({"thickness": -1}, "post[0].thickness", "> 0"),
+        ({"core_step": None}, "post[0].core_step", "required"), ({"core_range": [6.2, 6.8]}, "post[0].core_range", "no multiple of 1"),
+        ({"per_half": [5, 4]}, "post[0].per_half", "fewest, most"), ({"limit": 0}, "post[0].limit", "integer >= 1"),
+        ({"angles": []}, "post[0].angles", "list of angles"), ({"rule": 1}, "post[0]", "rule"),
+        ({"balanced": "yes"}, "post[0].balanced", "true or false")])
+    def test_wp6_refused_options(change: dict[str, Any], path: str, text: str) -> None:
+        with pytest.raises(ConfigError) as e:
+            resolve_laminate(small(post=[{**STEP, **change}]))
+>       assert any(p.startswith(path) and text in m for p, m in e.value.errors), e.value.errors
+E       AssertionError: [('post.0.core_range', 'no multiple of 1 lies in [6.2, 6.8] (domain type laminate)')]
+E       assert False
+E        +  where False = any(<generator object test_wp6_refused_options.<locals>.<genexpr> at 0x7fd2e536ea70>)
+
+tests/toporlogy/test_whole_plies.py:201: AssertionError
+_______ test_wp6_refused_options[change4-post[0].per_half-fewest, most] ________
+
+change = {'per_half': [5, 4]}, path = 'post[0].per_half', text = 'fewest, most'
+
+    @pytest.mark.parametrize(("change", "path", "text"), [
+        ({"thickness": None}, "post[0].thickness", "number"), ({"thickness": -1}, "post[0].thickness", "> 0"),
+        ({"core_step": None}, "post[0].core_step", "required"), ({"core_range": [6.2, 6.8]}, "post[0].core_range", "no multiple of 1"),
+        ({"per_half": [5, 4]}, "post[0].per_half", "fewest, most"), ({"limit": 0}, "post[0].limit", "integer >= 1"),
+        ({"angles": []}, "post[0].angles", "list of angles"), ({"rule": 1}, "post[0]", "rule"),
+        ({"balanced": "yes"}, "post[0].balanced", "true or false")])
+    def test_wp6_refused_options(change: dict[str, Any], path: str, text: str) -> None:
+        with pytest.raises(ConfigError) as e:
+            resolve_laminate(small(post=[{**STEP, **change}]))
+>       assert any(p.startswith(path) and text in m for p, m in e.value.errors), e.value.errors
+E       AssertionError: [('post.0.per_half', 'expected [fewest, most] plies in a half, got [5, 4] (domain type laminate)')]
+E       assert False
+E        +  where False = any(<generator object test_wp6_refused_options.<locals>.<genexpr> at 0x7fd2e536f4c0>)
+
+tests/toporlogy/test_whole_plies.py:201: AssertionError
+_________ test_wp6_refused_options[change5-post[0].limit-integer >= 1] _________
+
+change = {'limit': 0}, path = 'post[0].limit', text = 'integer >= 1'
+
+    @pytest.mark.parametrize(("change", "path", "text"), [
+        ({"thickness": None}, "post[0].thickness", "number"), ({"thickness": -1}, "post[0].thickness", "> 0"),
+        ({"core_step": None}, "post[0].core_step", "required"), ({"core_range": [6.2, 6.8]}, "post[0].core_range", "no multiple of 1"),
+        ({"per_half": [5, 4]}, "post[0].per_half", "fewest, most"), ({"limit": 0}, "post[0].limit", "integer >= 1"),
+        ({"angles": []}, "post[0].angles", "list of angles"), ({"rule": 1}, "post[0]", "rule"),
+        ({"balanced": "yes"}, "post[0].balanced", "true or false")])
+    def test_wp6_refused_options(change: dict[str, Any], path: str, text: str) -> None:
+        with pytest.raises(ConfigError) as e:
+            resolve_laminate(small(post=[{**STEP, **change}]))
+>       assert any(p.startswith(path) and text in m for p, m in e.value.errors), e.value.errors
+E       AssertionError: [('post.0.limit', 'an integer >= 1, got 0 (domain type laminate)')]
+E       assert False
+E        +  where False = any(<generator object test_wp6_refused_options.<locals>.<genexpr> at 0x7fd2e74c26b0>)
+
+tests/toporlogy/test_whole_plies.py:201: AssertionError
+_______ test_wp6_refused_options[change6-post[0].angles-list of angles] ________
+
+change = {'angles': []}, path = 'post[0].angles', text = 'list of angles'
+
+    @pytest.mark.parametrize(("change", "path", "text"), [
+        ({"thickness": None}, "post[0].thickness", "number"), ({"thickness": -1}, "post[0].thickness", "> 0"),
+        ({"core_step": None}, "post[0].core_step", "required"), ({"core_range": [6.2, 6.8]}, "post[0].core_range", "no multiple of 1"),
+        ({"per_half": [5, 4]}, "post[0].per_half", "fewest, most"), ({"limit": 0}, "post[0].limit", "integer >= 1"),
+        ({"angles": []}, "post[0].angles", "list of angles"), ({"rule": 1}, "post[0]", "rule"),
+        ({"balanced": "yes"}, "post[0].balanced", "true or false")])
+    def test_wp6_refused_options(change: dict[str, Any], path: str, text: str) -> None:
+        with pytest.raises(ConfigError) as e:
+            resolve_laminate(small(post=[{**STEP, **change}]))
+>       assert any(p.startswith(path) and text in m for p, m in e.value.errors), e.value.errors
+E       AssertionError: [('post.0.angles', 'expected a list of angles, got [] (domain type laminate)')]
+E       assert False
+E        +  where False = any(<generator object test_wp6_refused_options.<locals>.<genexpr> at 0x7fd2e74c17b0>)
+
+tests/toporlogy/test_whole_plies.py:201: AssertionError
+________________ test_wp6_refused_options[change7-post[0]-rule] ________________
+
+change = {'rule': 1}, path = 'post[0]', text = 'rule'
+
+    @pytest.mark.parametrize(("change", "path", "text"), [
+        ({"thickness": None}, "post[0].thickness", "number"), ({"thickness": -1}, "post[0].thickness", "> 0"),
+        ({"core_step": None}, "post[0].core_step", "required"), ({"core_range": [6.2, 6.8]}, "post[0].core_range", "no multiple of 1"),
+        ({"per_half": [5, 4]}, "post[0].per_half", "fewest, most"), ({"limit": 0}, "post[0].limit", "integer >= 1"),
+        ({"angles": []}, "post[0].angles", "list of angles"), ({"rule": 1}, "post[0]", "rule"),
+        ({"balanced": "yes"}, "post[0].balanced", "true or false")])
+    def test_wp6_refused_options(change: dict[str, Any], path: str, text: str) -> None:
+        with pytest.raises(ConfigError) as e:
+            resolve_laminate(small(post=[{**STEP, **change}]))
+>       assert any(p.startswith(path) and text in m for p, m in e.value.errors), e.value.errors
+E       AssertionError: [('post.0.rule', 'unknown key of a post step (keys: type, name, thickness, angles, per_half, core_step, core_range, balanced, min_share, max_run, max_turn, outer, refine, limit) (domain type laminate)')]
+E       assert False
+E        +  where False = any(<generator object test_wp6_refused_options.<locals>.<genexpr> at 0x7fd2e74c0c70>)
+
+tests/toporlogy/test_whole_plies.py:201: AssertionError
+_______ test_wp6_refused_options[change8-post[0].balanced-true or false] _______
+
+change = {'balanced': 'yes'}, path = 'post[0].balanced', text = 'true or false'
+
+    @pytest.mark.parametrize(("change", "path", "text"), [
+        ({"thickness": None}, "post[0].thickness", "number"), ({"thickness": -1}, "post[0].thickness", "> 0"),
+        ({"core_step": None}, "post[0].core_step", "required"), ({"core_range": [6.2, 6.8]}, "post[0].core_range", "no multiple of 1"),
+        ({"per_half": [5, 4]}, "post[0].per_half", "fewest, most"), ({"limit": 0}, "post[0].limit", "integer >= 1"),
+        ({"angles": []}, "post[0].angles", "list of angles"), ({"rule": 1}, "post[0]", "rule"),
+        ({"balanced": "yes"}, "post[0].balanced", "true or false")])
+    def test_wp6_refused_options(change: dict[str, Any], path: str, text: str) -> None:
+        with pytest.raises(ConfigError) as e:
+            resolve_laminate(small(post=[{**STEP, **change}]))
+>       assert any(p.startswith(path) and text in m for p, m in e.value.errors), e.value.errors
+E       AssertionError: [('post.0.balanced', "true or false, got 'yes' (domain type laminate)")]
+E       assert False
+E        +  where False = any(<generator object test_wp6_refused_options.<locals>.<genexpr> at 0x7fd2e74c0400>)
+
+tests/toporlogy/test_whole_plies.py:201: AssertionError
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+FAILED tests/toporlogy/test_whole_plies.py::test_wp1_exact_margins - Attribut...
+FAILED tests/toporlogy/test_whole_plies.py::test_wp3_requirements_without_a_cut
+FAILED tests/toporlogy/test_whole_plies.py::test_wp6_refused_options[change0-post[0].thickness-number]
+FAILED tests/toporlogy/test_whole_plies.py::test_wp6_refused_options[change1-post[0].thickness-> 0]
+FAILED tests/toporlogy/test_whole_plies.py::test_wp6_refused_options[change2-post[0].core_step-required]
+FAILED tests/toporlogy/test_whole_plies.py::test_wp6_refused_options[change3-post[0].core_range-no multiple of 1]
+FAILED tests/toporlogy/test_whole_plies.py::test_wp6_refused_options[change4-post[0].per_half-fewest, most]
+FAILED tests/toporlogy/test_whole_plies.py::test_wp6_refused_options[change5-post[0].limit-integer >= 1]
+FAILED tests/toporlogy/test_whole_plies.py::test_wp6_refused_options[change6-post[0].angles-list of angles]
+FAILED tests/toporlogy/test_whole_plies.py::test_wp6_refused_options[change7-post[0]-rule]
+FAILED tests/toporlogy/test_whole_plies.py::test_wp6_refused_options[change8-post[0].balanced-true or false]
+11 failed, 5 passed in 190.15s (0:03:10)

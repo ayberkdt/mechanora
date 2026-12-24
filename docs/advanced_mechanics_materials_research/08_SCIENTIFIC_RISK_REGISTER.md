@@ -96,9 +96,9 @@ Yeni riskler:
 
 | # | Risk | O | E | Puan | Belirti | Önlem | İş |
 |---|---|:---:|:---:|:---:|---|---|---|
-| S28 | Yüzey levhası kararsızlıklarının kuramdan gelen değerinin dayanım sanılması | 4 | 4 | 16 | azaltma katsayısı verilmemiş tasarım | YAML ve Python `knockdown` alıyor; örnekte 0,5; model 3-B çözümün en çok %2,5 üstünde | WP03-T7 |
+| S28 | Yüzey levhası kararsızlıklarının kuramdan gelen değerinin dayanım sanılması | 4 | 4 | 16 | azaltma katsayısı verilmemiş tasarım | YAML ve Python `knockdown` alıyor; örnekte 0,5; model 3-B çözümün en çok %2,5 üstünde | WP03-T8 |
 | S29 | Bal peteği ve bindirme verisinin varsayım olduğunun unutulması | 4 | 4 | 16 | "ASSUMED" sözlüğü boş ya da silinmiş | örnek, varsaydığı her sayıyı çıktısına yazıyor; ölçüm yok | WP14-T2 |
-| S30 | Kalınlık tasarımının tam katmanlı laminatta geçmemesi | 5 | 3 | 15 | aynı katman payıyla on iki dizilişin onu kalıyor | tam katmanlı arama ve ince ağda yeniden sınama; YAML yolu bunu yapmaz, belgede yazılı | WP03-T8 |
+| S30 | Kalınlık tasarımının tam katmanlı laminatta geçmemesi | 5 | 3 | 15 | aynı katman payıyla on iki dizilişin onu kalıyor | tam katmanlı arama ve ince ağda yeniden sınama; YAML'da `post: plies` adımı (SD10) | WP03-T6 |
 | S31 | Kohezif yasanın eski kuralının (varsayılan) mod oranı değişen çatlakta kullanılması | 3 | 4 | 12 | `mode_mix_drift` büyük | `history="current"`; varsayılan eski kayıtlar için duruyor | WP03-T4 |
 
 ## 6. Gözden geçirme kuralı

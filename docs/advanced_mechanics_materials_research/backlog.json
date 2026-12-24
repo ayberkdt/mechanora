@@ -65,7 +65,8 @@
   "SD7a": "docs/foundations/prereg/SD7a_nonlinear_shell.md",
   "SD7b": "docs/foundations/prereg/SD7b_composite_panel.md",
   "SD8": "docs/foundations/prereg/SD8_laminate_yaml.md",
-  "SD9": "docs/foundations/prereg/SD9_base_motion.md"
+  "SD9": "docs/foundations/prereg/SD9_base_motion.md",
+  "SD10": "docs/foundations/prereg/SD10_whole_plies.md"
  },
  "tasks": [
   {
@@ -272,16 +273,19 @@
    "state": "done",
    "slices": [
     "SD6",
-    "SD7b"
+    "SD7b",
+    "SD10"
    ],
    "results": [
     "met: the 64-ply problem, 242 823.1 and 695 781.3, equal to the best of all 43 046 721 sequences",
-    "met: 0 and 0.005 % there; 7.7 % of the mass for the panel of SD7b with whole plies and core sheets"
+    "met: 0 and 0.005 % there; 7.7 % of the mass for the panel of SD7b with whole plies and core sheets; from a file too: 8 to 10 % on the panel with all of its limits, every lighter combination excluded (SD10)"
    ],
    "evidence": [
     "src/toporlogy/core/lamination.py",
     "src/toporlogy/optimization/stacking.py",
-    "tests/toporlogy/test_laminate_optimization.py"
+    "tests/toporlogy/test_laminate_optimization.py",
+    "src/toporlogy/optimization/whole_plies.py",
+    "tests/toporlogy/test_whole_plies.py"
    ],
    "left": "plies that end between zones with a rule for their continuity"
   },
@@ -1125,7 +1129,7 @@
   },
   {
    "id": "NEW-12",
-   "title": "Tam katmanlı istif araması, büyük sehim ve ilerlemeli hasar yapılandırma dosyasından",
+   "title": "Büyük sehim, kusurlu panel ve ilerlemeli hasar yapılandırma dosyasından (tam katmanlı arama SD10'da yapıldı)",
    "from": "SD8",
    "serves": [
     "WP03-T3",

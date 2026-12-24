@@ -35,9 +35,11 @@ EXAMPLE = Path(__file__).resolve().parents[2] / "examples" / "research" / "lamin
 
 
 def small(**changes: Any) -> dict[str, Any]:
-    """The example on 6 × 4 facets with other top-level keys."""
+    """The example on 6 × 4 facets with other top-level keys, without the step ``plies`` (SD10), which came later and
+    has demands of its own on the lay-up (test_whole_plies.py)."""
     cfg = read_config(EXAMPLE)
     cfg["domain"]["n"] = [6, 4]
+    cfg["post"] = [p for p in cfg["post"] if p in ("design", "vtu")]
     return {**cfg, **changes}
 
 

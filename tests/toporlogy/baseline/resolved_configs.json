@@ -3191,6 +3191,36 @@
    {
     "name": "result",
     "type": "vtu"
+   },
+   {
+    "angles": [
+     45.0,
+     -45.0,
+     0.0,
+     90.0
+    ],
+    "balanced": true,
+    "core_range": [
+     6.0,
+     40.0
+    ],
+    "core_step": 1.0,
+    "limit": 60,
+    "max_run": 2,
+    "max_turn": null,
+    "min_share": 0.1,
+    "name": "plies",
+    "outer": [
+     45.0,
+     -45.0
+    ],
+    "per_half": [
+     4,
+     8
+    ],
+    "refine": 2,
+    "thickness": 0.131,
+    "type": "plies"
    }
   ],
   "run": {

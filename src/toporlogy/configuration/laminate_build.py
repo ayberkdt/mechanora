@@ -54,7 +54,8 @@ the largest indices.
 that meets the same constraints (:mod:`~toporlogy.optimization.whole_plies`; the objective must be the mass, the lay-up
 symmetric and the same everywhere). ``angles`` [those of the layup]; ``per_half``: fewest and most plies in a half
 [1, 16]; ``core_range`` [the limits of its variable]; rules ``balanced`` [true], ``min_share`` [0], ``max_run``,
-``max_turn``, ``outer`` [none]; ``refine``: what passes is computed again on a mesh so many times finer [2; 1: not];
+``max_turn``, ``outer`` [none]; ``refine``: what passes is computed again on a mesh so many times finer and has to pass
+there too [2; 1: not];
 ``limit``: most sequences computed for one combination [60]. The step fails when nothing is found.
 
 Large deflections and steered fibres are Python only.
@@ -729,7 +730,8 @@ def _plies_step(spec: dict[str, Any]) -> Callable[..., dict[str, Any]]:
         m, mid = y.layers[0].material, r["layup"]["middle"]
         sheets: list[float] = [] if mid is None else _sheets(spec) if spec["core_step"] else [float(mid[2])]
         inner = None if y.middle is None else y.middle.material
-        cores = tuple(Ply(inner.stiffness, float(mid[1]), c, inner.alpha, inner.rho) for c in sheets)
+        cores = () if inner is None else tuple(
+            Ply(inner.stiffness, float(mid[1]), c, inner.alpha, inner.rho) for c in sheets)
         rules = StackingRules(spec["balanced"], spec["min_share"], spec["max_run"], spec["max_turn"],
                               None if spec["outer"] is None else tuple(spec["outer"]))
         plies = Catalogue(Ply(m.stiffness, 0.0, t, m.alpha, m.rho), tuple((a,) for a in spec["angles"]))

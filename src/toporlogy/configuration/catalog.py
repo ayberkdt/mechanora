@@ -1336,7 +1336,7 @@ RULES: tuple[Rule, ...] = (
          "load histories and the other responses are Python API or grid", enforced="component"),
     Rule("shell_yaml_responses", {"domain": "shell in YAML", "response": "other_than_compliance_volume"}, UNSUPPORTED,
          "compliance as objective, volume as constraint, mma", enforced="component"),
-    # laminated shells (docs/foundations/prereg/SD1_laminated_shell.md to SD8_laminate_yaml.md)
+    # laminated shells (docs/foundations/prereg/SD1_laminated_shell.md to SD10_whole_plies.md)
     Rule("laminate_study", {"physics": "LaminatePhysics", "response": "LaminateMass|PlyIndex|InterlaminarIndex|"
                                                                       "DelaminationIndex|SandwichIndex|FrequencyRatio|"
                                                                       "BucklingRatio|DisplacementRatio"}, SUPPORTED,
@@ -1351,12 +1351,16 @@ RULES: tuple[Rule, ...] = (
          "the study of laminate_study from a file; optimizer mma or gcmma",
          (T + "test_laminate_yaml.py::test_yl1_the_configuration_is_the_python_study",
           T + "test_laminate_yaml.py::test_yl3_the_example_from_the_command_line")),
+    Rule("laminate_whole_plies", {"domain": "laminate in YAML", "post": "plies"}, SUPPORTED,
+         "lightest lay-up of whole plies for the constraints of the study: symmetric, one ply material, one zone, "
+         "objective mass", (T + "test_whole_plies.py::test_wp2_against_every_sequence",
+                            T + "test_whole_plies.py::test_wp5_from_the_file")),
     Rule("laminate_nonlinear", {"physics": "NonlinearShell", "response": "path with large deflections"}, SUPPORTED,
          "rotations below about ten degrees, elastic plies; an analysis without derivatives",
          (T + "test_shell_nonlinear.py::test_ns4_southwell_finds_the_bifurcation_of_a_sandwich",
           T + "test_shell_nonlinear.py::test_ns5_a_shallow_arch_snaps_through")),
     Rule("laminate_yaml_responses", {"domain": "laminate in YAML", "response": "any other"}, UNSUPPORTED,
-         "stacking sequences, large deflections, progressive damage and steered fibres are Python only",
+         "large deflections, progressive damage and steered fibres are Python only",
          enforced="component"),
     Rule("laminate_responses_elsewhere", {"physics": "other_than_LaminatePhysics", "response": "LaminateMass|PlyIndex|"
                                                                                                "FrequencyRatio"},

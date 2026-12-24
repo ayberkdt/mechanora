@@ -401,7 +401,7 @@ CLAIMS: tuple[Claim, ...] = (
         "stiffness is linear in the choice of the plies: every linear cut bounds all sequences",
         P + "SD6_laminate_optimization.md",
         ("the requirement is a lowest eigenvalue", "a finite set of angles, plies of one thickness"),
-        ("toporlogy.optimization.stacking", "toporlogy.core.lamination"),
+        ("toporlogy.optimization.stacking", "toporlogy.core.lamination", "toporlogy.optimization.whole_plies"),
         (Evidence(T + "test_laminate_optimization.py::test_lo3_the_best_of_43_million_sequences", "published",
                   "buckling factor of the 64-ply problem (printed: 242 823.1)", "242 823.101",
                   P + "SD6_laminate_optimization.md", ("1.0-242823.1", "2.0-695781.3")),
@@ -410,7 +410,10 @@ CLAIMS: tuple[Claim, ...] = (
                   P + "SD6_laminate_optimization.md", ("free", "balanced", "workshop", "runs", "shares")),
          Evidence(T + "test_laminate_optimization.py::test_lo5_finite_elements_against_all_sequences",
                   "internal_oracle", "finite element checks until the best of 186 sequences is proven", "4",
-                  P + "SD6_laminate_optimization.md")),
+                  P + "SD6_laminate_optimization.md"),
+         Evidence(T + "test_whole_plies.py::test_wp2_against_every_sequence", "internal_oracle",
+                  "lightest sandwich for all limits of a study against 252 laminates on two meshes: sequences computed "
+                  "until it is proven", "17", P + "SD10_whole_plies.md")),
         "symmetric laminates of one zone, within the discrete model that is searched",
         "Strength has no cut: a sequence can only be rejected after it was computed. No plies that end inside the "
         "part. The bound says nothing about continuous thicknesses or steered fibres.",

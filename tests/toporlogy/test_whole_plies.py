@@ -74,7 +74,7 @@ def test_wp1_exact_margins() -> None:
     study, v = builder((6, 4), need, Nx=-300.0, p=0.0)(half, None)
     m, sh = exact_margins(study, v), study.physics.model.shell
     lam = Laminate(tuple(Ply(CFRP.stiffness, a, T) for a in (*half, *half[::-1])))
-    theory = first_ply_failure(lam, STRENGTH, "hashin", N=[-300.0, 0, 0]).factor / 1.5
+    theory = first_ply_failure(lam, STRENGTH, "hashin", N=[-300.0, 0, 0]).load_factor / 1.5
     f, b = sh.modes(1)[0][0] / (2 * np.pi), sh.buckling(study.F[:, 0], 2)[0][0]
     smooth = float(study.evaluate((v - 0.5 * T) / T, gradients=False).values["buckling_ratio"])
     err = [min(x for k, x in m.items() if k.startswith("zone")) / theory - 1, m["frequency_ratio"] / (f / 40.0) ** 2 - 1,
@@ -123,7 +123,7 @@ def test_wp2_against_every_sequence() -> None:
     assert (len(w.half or ()), w.core) == first and w.half in passing[first] and w.proven
     assert [(r["plies_per_half"], r["core"]) for r in w.rows] == order[:order.index(first) + 1]
     for r in w.rows[:-1]:
-        assert r["result"] == "excluded" and best[r["plies_per_half"], r["core"]] <= max(r["bound"], r["margin"]) * (1 + 1e-6)
+        assert r["result"] == "excluded" and best[r["plies_per_half"], r["core"]] <= r["bound"] * (1 + 1e-6)
     study, v = meshes()[1](w.half, w.core)
     assert w.margins == pytest.approx(exact_margins(study, v), rel=1e-9)
     assert w.mass == pytest.approx(study.evaluate((v - study.physics.model.lower) / v, gradients=False).f0, rel=1e-12)
@@ -143,12 +143,12 @@ def test_wp3_requirements_without_a_cut() -> None:
     b = builder((2, 2), lambda m: ply_constraints(m, "hashin", 1 / 1.5), Nx=-500.0, p=0.0)
     w, short = whole_plies(b, stock((1, 2, 3, 4)), None, 100), whole_plies(b, stock((1, 2, 3)), None, 3)
     load = {n: max(first_ply_failure(Laminate(tuple(Ply(CFRP.stiffness, a, T) for a in (*h, *h[::-1]))), STRENGTH, "hashin",
-                                     N=[-500.0, 0, 0]).factor / 1.5 for h in product(ANGLES, repeat=n)) for n in (1, 2, 3)}
+                                     N=[-500.0, 0, 0]).load_factor / 1.5 for h in product(ANGLES, repeat=n)) for n in (1, 2, 3)}
     print("WP3", w.half, w.proven, w.rows, "theory", load, "short", short.found, short.proven, short.rows)
     assert w.proven and w.core is None and len(w.half or ()) == next(n for n, x in load.items() if x >= 1.0)
     assert [r["checked"] for r in w.rows[:-1]] == [4 ** r["plies_per_half"] for r in w.rows[:-1]]
     assert all(r["margin"] == pytest.approx(load[r["plies_per_half"]], rel=1e-9) for r in w.rows[:-1])
-    assert not short.proven and [r["result"] for r in short.rows[:2]] == ["open", "open"]
+    assert not short.proven and [(r["result"], r["bound"]) for r in short.rows[:2]] == [("open", None)] * 2
 
 
 # ------------------------------------------------------------------------------------------------- WP5, WP6 from a file
@@ -190,11 +190,11 @@ def test_wp5_a_stock_that_is_too_small(tmp_path: Path) -> None:
 
 
 @pytest.mark.parametrize(("change", "path", "text"), [
-    ({"thickness": None}, "post[0].thickness", "number"), ({"thickness": -1}, "post[0].thickness", "> 0"),
-    ({"core_step": None}, "post[0].core_step", "required"), ({"core_range": [6.2, 6.8]}, "post[0].core_range", "no multiple of 1"),
-    ({"per_half": [5, 4]}, "post[0].per_half", "fewest, most"), ({"limit": 0}, "post[0].limit", "integer >= 1"),
-    ({"angles": []}, "post[0].angles", "list of angles"), ({"rule": 1}, "post[0]", "rule"),
-    ({"balanced": "yes"}, "post[0].balanced", "true or false")])
+    ({"thickness": None}, "post.0.thickness", "number"), ({"thickness": -1}, "post.0.thickness", "> 0"),
+    ({"core_step": None}, "post.0.core_step", "required"), ({"core_range": [6.2, 6.8]}, "post.0.core_range", "no multiple of 1"),
+    ({"per_half": [5, 4]}, "post.0.per_half", "fewest, most"), ({"limit": 0}, "post.0.limit", "integer >= 1"),
+    ({"angles": []}, "post.0.angles", "list of angles"), ({"rule": 1}, "post.0.rule", "unknown key"),
+    ({"balanced": "yes"}, "post.0.balanced", "true or false")])
 def test_wp6_refused_options(change: dict[str, Any], path: str, text: str) -> None:
     with pytest.raises(ConfigError) as e:
         resolve_laminate(small(post=[{**STEP, **change}]))

@@ -1986,6 +1986,7 @@
   "LAMINATE_KEYS": "<tuple>",
   "build_laminate": "build_laminate(r)",
   "is_laminate_config": "is_laminate_config(raw)",
+  "laid_study": "laid_study(r,thickness,half,core,refine)",
   "resolve_laminate": "resolve_laminate(raw)"
  },
  "toporlogy.configuration.mesh_build": {
@@ -6867,6 +6868,7 @@
  "toporlogy.optimization.laminate_responses": {
   "BucklingRatio": {
    "attrs": [
+    "membrane_forces",
     "name",
     "needs"
    ],
@@ -7539,7 +7541,7 @@
   },
   "broken_rules": "broken_rules(half,rules,directions,middle)",
   "plate_check": "plate_check(a,b,loads,waves)",
-  "shell_check": "shell_check(shell,buckling,frequency,n_modes,further)"
+  "shell_check": "shell_check(shell,buckling,frequency,n_modes,further,strict)"
  },
  "toporlogy.optimization.strength": {
   "CRITERIA": "<tuple>",
@@ -7942,6 +7944,28 @@
   "multistart": "multistart(structure,starts,volume,rmin,kw)",
   "optimize_viscoelastic": "optimize_viscoelastic(structure,volume,rmin,step_index,penal,emin,max_iter,move,x0,steps,tol,kkt_tol,extra_constraints)",
   "perturbed_starts": "perturbed_starts(n,volume,n_cells,amplitude,seed)"
+ },
+ "toporlogy.optimization.whole_plies": {
+  "PlyStock": {
+   "attrs": [
+    "combinations",
+    "cores"
+   ],
+   "class": "PlyStock"
+  },
+  "WholePlies": {
+   "attrs": [
+    "checked",
+    "core",
+    "found",
+    "half",
+    "mass",
+    "proven"
+   ],
+   "class": "WholePlies"
+  },
+  "exact_margins": "exact_margins(study,values)",
+  "whole_plies": "whole_plies(build,stock,finer,limit,say)"
  },
  "toporlogy.optimizers": {
   "BetaContinuation": {

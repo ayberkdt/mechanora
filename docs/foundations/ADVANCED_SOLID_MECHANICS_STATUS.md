@@ -165,14 +165,14 @@ splitting the strain increment of a failing material point, a derivative through
 
 ## 24 December 2026 — implementation program, sprint D (composites)
 
-Records: `prereg/SD1` … `SD9`. Rows above that these slices change:
+Records: `prereg/SD1` … `SD10`. Rows above that these slices change:
 
 | Row | Now | Record |
 |---|---|---|
 | K2–K4 progressive damage, laminate FE | layered shell L4: linear and thermal analysis, frequency, buckling, interlaminar stress, all as design responses; ply damage L3 on solid meshes. **Compared with published tests** of open holes: −1.1 to +7.9 % (four holes, blind), but two of five holes of the other laminate miss the limit of 10 % | SD1–SD3 |
 | Z1–Z3, Z12 MMB | the propagation load follows fracture mechanics within 4 % at four mode ratios with `history="current"`. The 54 % of Z12 came from the frozen toughness, which stays the default because recorded results use it | SD4 |
 | Sandwich structures | new: core shear, wrinkling, dimpling, crimping; L4; against theory and three-dimensional bifurcations, not against tests | SD5 |
-| Stacking sequences, fibre steering | new: integer program with a bound, checked against 43 046 721 enumerated sequences; steered shells with a smallest radius | SD6 |
+| Stacking sequences, fibre steering | new: integer program with a bound, checked against 43 046 721 enumerated sequences; whole plies and core sheets for all limits of a study, also from a file; steered shells with a smallest radius | SD6, SD10 |
 | Post-buckling of shells | new, L3: moderate rotations, imperfections, limit points; not a design response | SD7a |
 | Delamination growth under compression | new, L4: a bound of the released energy for all sizes and shapes, a growth limit that is exact for straight blisters; one loading | SD7b |
 | Base motion | new, L3: harmonic, random, shock for the grid and the shells | SD9 |
