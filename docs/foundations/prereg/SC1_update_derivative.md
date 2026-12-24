@@ -77,7 +77,7 @@ Finite-strain laws by equations; GTN by equations; the derivative by temperature
 | DC8 | within 1e-10 for changes without volume |
 | DC11 | parameters along six steps, products in reverse: ≤ 1.1e-11 for the 15 cases with parameters |
 
-**The equations and the updates were written from different unknowns, and all twelve laws satisfy them to rounding.** That is also a check of the laws, independent of NEML, for the seven that NEML does not have.
+**The equations and the updates were written from different unknowns, and all twelve laws satisfy them to rounding.** That is also a check of the laws, and the first one by a second writing for the seven that were not compared with NEML.
 
 **Cost** (one thread, 64 000 points, all of them flowing or not as in the tests): 11 to 69 µs per point for the first product of a step, 0.5 µs for a second one with stresses only; the law itself takes 1 to 40 µs.
 Points where nothing evolves are left out of the expensive part.

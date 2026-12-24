@@ -293,6 +293,8 @@ def rotation_limit(model: Any, share: float = 0.01) -> float:
     Infinite for a finite-strain law."""
     if model.kinematics != "small":
         return math.inf
+    if getattr(model, "laws", None):                                                       # several laws in one body
+        return min(rotation_limit(m, share) for m in model.laws)
     G, strength = getattr(model, "G", getattr(model, "mu", None)), _strength(model)
     if strength is None or not isinstance(G, float) or not G > 0.0:
         return DEFAULT_ROTATION

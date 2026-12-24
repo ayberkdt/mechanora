@@ -49,11 +49,12 @@ from toporlogy.core.creep import NortonBaileyCreep, NortonCreep
 from toporlogy.core.creep_plasticity import CreepPlasticJ2
 from toporlogy.core.cyclic_plasticity import Chaboche, Hill48
 from toporlogy.core.damage import IsotropicDamage
+from toporlogy.core.regions import MaterialRegions
 from toporlogy.core.viscoelastic import GeneralizedMaxwell
 from toporlogy.core.viscoelastic_aniso import AnisotropicMaxwell
 from toporlogy.core.viscoplastic import DruckerPrager, Perzyna, PhysicalJ2
 
-__all__ = ["EQUATIONS", "DerivativeUnavailable", "LawEquations", "StateVector", "UpdateDerivative",
+__all__ = ["EQUATIONS", "DerivativeUnavailable", "LawEquations", "RegionDerivative", "StateVector", "UpdateDerivative",
            "derivative_method", "derivative_parameters", "update_derivative"]
 
 _H = 1e-30                                     # complex step: no difference is formed, so nothing cancels
@@ -567,14 +568,21 @@ EQUATIONS: dict[type, Callable[[Any], LawEquations]] = {
 
 # ---------------------------------------------------------------------------------------------- the derivative
 def derivative_method(model: Any) -> str:
-    """How the update of ``model`` can be differentiated: equations | tangent | differences (module notes)."""
+    """How the update of ``model`` can be differentiated: equations | tangent | differences (module notes). For a body
+    with several laws the least exact of theirs."""
+    if type(model) is MaterialRegions:
+        found = {derivative_method(m) for m in model.laws}
+        return next(k for k in ("differences", "equations", "tangent") if k in found)
     if type(model) in EQUATIONS:
         return "equations"
     return "tangent" if not tuple(model.state_fields) else "differences"
 
 
 def derivative_parameters(model: Any) -> dict[str, float]:
-    """Names and values of the parameters with a derivative; empty where none is offered."""
+    """Names and values of the parameters with a derivative; empty where none is offered. The parameters of the k-th law
+    of a body with several are called ``k.name``."""
+    if type(model) is MaterialRegions:
+        return {f"{k}.{n}": v for k, m in enumerate(model.laws) for n, v in derivative_parameters(m).items()}
     if derivative_method(model) != "equations":
         return {}
     q = EQUATIONS[type(model)](model)
@@ -641,7 +649,7 @@ class UpdateDerivative:
         if state_bar is not None:
             out[:, 6:] = self.state.pack(state_bar, n) if isinstance(state_bar, Mapping) else state_bar
         back, par = np.zeros((n, 6 + nz)), np.zeros(len(self.names))
-        rows = 6 if state_bar is None else 6 + nz                              # a second product often has stresses only
+        rows = 6 if state_bar is None else 6 + nz                             # a second product often has stresses only
         for s, D in self._parts(rows):
             v = np.einsum("nij,ni->nj", D, out[s, :rows])
             back[s] = v[:, :6 + nz]
@@ -661,6 +669,45 @@ class UpdateDerivative:
             x[:, 6 + nz:] = np.asarray(parameters, float)[None]
         y = np.concatenate([np.einsum("nij,nj->ni", D, x[s]) for s, D in self._parts()])
         return y[:, self._at] / self._w, y[:, 6:]
+
+
+class RegionDerivative:
+    """:class:`UpdateDerivative` of a body with several laws, put together from those of its regions."""
+
+    def __init__(self, model: MaterialRegions, parts: list[UpdateDerivative | None]) -> None:
+        self.model, self.state, self.n = model, StateVector(model), len(model.index)
+        self._parts = [(i, d, np.concatenate([np.arange(self.state.size)[self.state[f]] for f in m.state_fields])
+                        if tuple(m.state_fields) else np.zeros(0, int))
+                       for i, d, m in zip(model.points, parts, model.laws, strict=True) if d is not None]
+        self._names = [tuple(derivative_parameters(m)) for m in model.laws]
+        self.names = tuple(f"{k}.{n}" for k, names in enumerate(self._names) for n in names)
+        first = np.cumsum([0, *map(len, self._names)])
+        self._own = [slice(int(first[k]), int(first[k + 1])) for k, d in enumerate(parts) if d is not None]
+        self.margin: np.ndarray | None = np.full(self.n, np.nan)
+        for i, d, _ in self._parts:
+            if d.margin is not None:
+                self.margin[i] = d.margin
+
+    def vjp(self, stress_bar: np.ndarray | None = None, state_bar: Mapping[str, np.ndarray] | np.ndarray | None = None
+            ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+        z = self.state.pack(state_bar, self.n) if isinstance(state_bar, Mapping) else state_bar
+        back = np.zeros((self.n, self.state.size)) if z is None else np.array(z)             # fields without a law stay
+        par, strain = np.zeros(len(self.names)), np.zeros((self.n, len(self._parts[0][1]._at)))
+        for (i, d, c), own in zip(self._parts, self._own, strict=True):
+            e, b, p = d.vjp(None if stress_bar is None else np.asarray(stress_bar)[i],
+                            None if z is None else z[np.ix_(i, c)])
+            strain[i], back[np.ix_(i, c)], par[own] = e, b, p
+        return strain, back, par
+
+    def jvp(self, strain: np.ndarray | None = None, state: Mapping[str, np.ndarray] | None = None,
+            parameters: np.ndarray | None = None) -> tuple[np.ndarray, np.ndarray]:
+        z = np.zeros((self.n, self.state.size)) if state is None else self.state.pack(state, self.n)
+        out, stress = z.copy(), np.zeros((self.n, len(self._parts[0][1]._at)))
+        for (i, d, c), own in zip(self._parts, self._own, strict=True):
+            s, b = d.jvp(None if strain is None else np.asarray(strain)[i], d.state.unpack(z[np.ix_(i, c)]),
+                         None if parameters is None else np.asarray(parameters)[own])
+            stress[i], out[np.ix_(i, c)] = s, b
+        return stress, out
 
 
 def _complex(fun: Callable[..., np.ndarray], args: list[np.ndarray], which: int, columns: int) -> np.ndarray:
@@ -723,7 +770,7 @@ def _by_differences(model: Any, p: _Point, z: StateVector, s: slice, step: float
 
 def update_derivative(model: Any, kin: Kinematics, committed: Mapping[str, np.ndarray], request: MaterialRequest,
                       response: MaterialResponse | None = None, differences: bool = False,
-                      step: float = 1e-4) -> UpdateDerivative:
+                      step: float = 1e-4) -> UpdateDerivative | RegionDerivative:
     """The derivative of ``model.evaluate(kin, None, committed, request)`` for a small-strain law (module notes).
     ``response``: what that call returned, if it is at hand. ``differences=True`` allows the approximate way for laws
     without equations; ``step`` is its relative step."""
@@ -733,6 +780,16 @@ def update_derivative(model: Any, kin: Kinematics, committed: Mapping[str, np.nd
     if how == "differences" and not differences:
         raise DerivativeUnavailable(f"{model.name}: the equations of this law are not written down for derivatives; "
                                     "differences=True takes them by differences, with about nine digits")
+    if type(model) is MaterialRegions:
+        parts: list[UpdateDerivative | None] = []
+        for k, m in enumerate(model.laws):
+            if not len(model.points[k]):
+                parts.append(None)
+                continue
+            d = update_derivative(m, *model.part(k, kin, committed, request), None, differences, step)
+            assert isinstance(d, UpdateDerivative)
+            parts.append(d)
+        return RegionDerivative(model, parts)
     if response is None:
         response = model.evaluate(kin, None, committed, request)
     n, z = kin.n, StateVector(model)

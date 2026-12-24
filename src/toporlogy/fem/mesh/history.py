@@ -4,8 +4,10 @@
 One material state per quadrature point, physical time steps, Newton with the material's algorithmic tangent and
 commit-after-convergence:
 
-* the model is used as given — physical parameters, no element-modulus scaling (the design-density coupling of
-  physical history models is not part of this slice);
+* the model is used as given, in physical parameters. ``scale`` (one number per cell, default 1) multiplies the
+  stress of the law and its tangent in the forces of the cell: a law whose moduli, strengths and viscosities are all
+  multiplied by that number, with the same strains and the same inelastic strains. It is the coupling to a design
+  density (:mod:`toporlogy.optimization.history_adjoint`). ``StepResult.stress`` stays the stress of the law;
 * every Newton iterate evaluates the model on the committed state; the trial state of the converged iterate is
   committed once; a failed step (no convergence or a ``ConstitutiveFailure``) commits nothing, restores the last
   accepted displacement and raises :class:`StepRejected`, so the caller can retry with a smaller step;
@@ -37,8 +39,8 @@ A material point that fails (return mapping) shortens the correction or rejects 
 increment of such a point is not implemented: its consistent tangent needs the derivative of the state update with
 respect to the previous state, which the constitutive contract does not provide yet.
 
-2-D meshes are plane strain (the model's embedding). Plane stress, dynamics and design sensitivities are not
-implemented here.
+2-D meshes are plane strain (the model's embedding). Plane stress and dynamics are not implemented here; gradients are
+in :mod:`toporlogy.optimization.history_adjoint`.
 
 Finite strain (ASM task FE-A slice; ``docs/foundations/prereg/ASM_FEA_finite_history.md``): a model with
 ``kinematics == "finite"`` and physical parameters (``physical = True``; the unit-modulus NeoHooke and SVK stay with
@@ -169,7 +171,7 @@ class _StepProblem:
         res = fint - self.f
         pi = None
         if self.conservative and r.energy is not None:
-            pi = float(self.hp.integrate(r.energy)) - float(self.f @ u)
+            pi = float(np.sum(self.hp._dVs.reshape(-1) * r.energy)) - float(self.f @ u)
         return Linearization(res[self.free], Ke, 0.0, pi, (u, r, fint, res))
 
     def measure(self, lin: Linearization, x: np.ndarray) -> tuple[float, float]:
@@ -210,11 +212,11 @@ class HistoryProblem:
     """Small-strain solid with a history material on ``mesh`` (module notes). ``solver``: direct solver of the tangent
     systems, one of :data:`toporlogy.fem.mesh.linear.SOLVERS`. ``validity``: ranges in SI units by the names of
     :data:`toporlogy.core.validity.QUANTITIES`, or an object with such ``ranges`` (the validity box of a material card),
-    beside the default limits of a small-strain law; ``on_outside`` warn | stop | ignore."""
+    beside the default limits of a small-strain law; ``on_outside`` warn | stop | ignore. ``scale``: module notes."""
 
     def __init__(self, mesh: Mesh, model: Any, thickness: float = 1.0, plane: str = "strain",
                  degree: int | None = None, solver: str = "auto", validity: Any = None,
-                 on_outside: str = "warn") -> None:
+                 on_outside: str = "warn", scale: Any = None) -> None:
         kin = getattr(model, "kinematics", None)
         if not (kin == "small" or (kin == "finite" and getattr(model, "physical", False))):
             raise ValueError("HistoryProblem: small-strain models, or finite-strain models in physical units "
@@ -249,7 +251,17 @@ class HistoryProblem:
         self.pattern = Pattern(self.cell_dofs, (self.ndof, self.ndof))
         self.min_ordered = smallest_ordered(solver)
         self.order = MeshOrder(mesh.points, self.dim)
-        self.store = StateStore(model, self.ne * self.nq)
+        self.restart(scale)
+
+    def restart(self, scale: Any = None) -> None:
+        """Back to the undeformed body at time zero with the factors ``scale`` per cell (None: 1). Mesh, elimination
+        order and sparsity pattern are kept, so a design loop does not pay for them again."""
+        w = np.ones(self.ne) if scale is None else np.array(scale, float).reshape(-1)
+        if w.shape != (self.ne,) or not (np.isfinite(w).all() and w.min(initial=1.0) > 0.0):
+            raise ValueError(f"scale: {self.ne} finite numbers > 0, one per cell")
+        self.scale = w
+        self._dVs = self.dV if scale is None else self.dV * w[:, None]
+        self.store = StateStore(self.model, self.ne * self.nq)
         self.u = np.zeros(self.ndof)
         self.times: list[float] = []
         self.n_rejected = 0
@@ -314,7 +326,7 @@ class HistoryProblem:
         if self.measure == "small":
             for s in self._cell_blocks():
                 B = kn.strain_matrix(dN[s])
-                fe[s], Ke[s] = kn.bts(B, sig[s], self.dV[s]), kn.btcb(B, C[s], self.dV[s])
+                fe[s], Ke[s] = kn.bts(B, sig[s], self._dVs[s]), kn.btcb(B, C[s], self._dVs[s])
             return assemble_vector(self.ndof, self.cell_dofs, fe), Ke
         F = np.eye(self.dim) + self._full_grad(u if u is not None else self.u)            # (ne, nq, dim, dim)
         S = np.zeros((self.ne, self.nq, self.dim, self.dim))
@@ -322,9 +334,9 @@ class HistoryProblem:
             S[..., j, k] = S[..., k, j] = sig[..., v]
         for s in self._cell_blocks():                                                     # B(F) is not kept
             B = self._nonlinear_B(F[s], dN[s])
-            fe[s], Ke[s] = kn.bts(B, sig[s], self.dV[s]), kn.btcb(B, C[s], self.dV[s])
+            fe[s], Ke[s] = kn.bts(B, sig[s], self._dVs[s]), kn.btcb(B, C[s], self._dVs[s])
             G = np.ascontiguousarray(dN[s].transpose(0, 1, 3, 2))
-            Kg = kn.btcb(G, S[s], self.dV[s])                                              # ∇N S ∇Nᵀ (m, nn, nn)
+            Kg = kn.btcb(G, S[s], self._dVs[s])                                            # ∇N S ∇Nᵀ (m, nn, nn)
             K4 = Ke[s].reshape(-1, nn, self.dim, nn, self.dim)
             for i in range(self.dim):
                 K4[:, :, i, :, i] += Kg

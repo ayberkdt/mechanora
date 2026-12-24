@@ -3500,6 +3500,19 @@
   "spectral_moments": "spectral_moments(f,S,orders)",
   "von_mises_form": "von_mises_form(n)"
  },
+ "toporlogy.core.regions": {
+  "MaterialRegions": {
+   "attrs": [
+    "conservative",
+    "evaluate",
+    "initial_state",
+    "name",
+    "of_cells",
+    "part"
+   ],
+   "class": "MaterialRegions"
+  }
+ },
  "toporlogy.core.spectral": {
   "SPECTRAL_FUNCTIONS": "<tuple>",
   "spectral_frechet": "spectral_frechet(A,H,f,p)",
@@ -3657,6 +3670,13 @@
     "stress"
    ],
    "class": "LawEquations"
+  },
+  "RegionDerivative": {
+   "attrs": [
+    "jvp",
+    "vjp"
+   ],
+   "class": "RegionDerivative"
   },
   "StateVector": {
    "attrs": [
@@ -4935,6 +4955,7 @@
     "factorize",
     "integrate",
     "linearize",
+    "restart",
     "step",
     "tangent_check"
    ],
@@ -6266,6 +6287,46 @@
    ],
    "class": "HarmonicResponse"
   }
+ },
+ "toporlogy.optimization.history_adjoint": {
+  "HistoryGradient": {
+   "attrs": [
+    "near_switch"
+   ],
+   "class": "HistoryGradient"
+  },
+  "HistoryResponses": {
+   "attrs": [
+    "evaluate"
+   ],
+   "class": "HistoryResponses"
+  },
+  "HistoryStep": {
+   "attrs": [
+    "f_ext",
+    "prescribed"
+   ],
+   "class": "HistoryStep"
+  },
+  "HistoryView": {
+   "attrs": [
+    "reactions",
+    "state",
+    "stress"
+   ],
+   "class": "HistoryView"
+  },
+  "KEEP": "<int>",
+  "SolvedHistory": {
+   "attrs": [
+    "gradients",
+    "value"
+   ],
+   "class": "SolvedHistory"
+  },
+  "end_compliance": "end_compliance(view)",
+  "external_work": "external_work(view)",
+  "point_pnorm": "point_pnorm(values,view,P)"
  },
  "toporlogy.optimization.history_matching": {
   "DEFAULT_CUTOFF": "<float>",
