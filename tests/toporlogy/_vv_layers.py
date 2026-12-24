@@ -38,6 +38,7 @@ FILE_LAYERS: dict[str, tuple[str, ...]] = {
     "test_mesh_factorization.py": ("U", "AS", "IS", "PF"),
     "test_history_newton.py": ("AS", "IS", "AN"),
     "test_release_start.py": ("AS", "IS"),
+    "test_local_iterations.py": ("MP", "AN", "AS"),
     "test_bench.py": ("U", "PF"),
     "test_factor_memory.py": ("U", "PF"),
     "test_pardiso.py": ("U", "AS", "PF"),

@@ -2383,6 +2383,7 @@
    ],
    "class": "Kinematics"
   },
+  "LOCAL_ROUNDING": "<float64>",
   "LinearElastic": {
    "attrs": [
     "conservative",
@@ -2469,6 +2470,7 @@
   "neo_hooke_energy_torch": "neo_hooke_energy_torch(kappa,mu)",
   "neo_hooke_response": "neo_hooke_response(E,Jm1,kappa,mu,energy)",
   "require_step": "require_step(model,request,temperature)",
+  "settled": "settled(g,slope,x,tol)",
   "small_strain_history_evaluate": "small_strain_history_evaluate(model,kin,committed,request)",
   "svk_energy_torch": "svk_energy_torch(D6)"
  },

@@ -7,9 +7,10 @@ contract of :mod:`toporlogy.core.constitutive` (``update(eps (n, 3, 3), committe
 ``evaluate`` = the shared helper; 3-D and plane strain, plane stress refused). Tension-positive Cauchy stress, Voigt
 order [xx, yy, zz, yz, xz, xy] with engineering-shear strain. Rate independent: a time step in the request is ignored.
 Yield tolerance: a point is plastic only if the trial yield value f* exceeds ``local_tol`` σ_y (the tolerance of the
-local solve); a rounding-level f*, e.g. at the start of a global iteration from the converged state of a plastic step,
-is elastic, so an unloading iteration starts from the elastic, not the elastoplastic, tangent (ASM_C1C2 Result). The
-diagnostic ``yield_residual`` is q − σ_y − R at plastic points and f* (≤ ``local_tol`` σ_y) at elastic ones.
+local solve, which also ends where the unknown is settled to its last digits, :func:`~.constitutive.settled`); a
+rounding-level f*, e.g. at the start of a global iteration from the converged state of a plastic step, is elastic, so
+an unloading iteration starts from the elastic, not the elastoplastic, tangent (ASM_C1C2 Result). The diagnostic
+``yield_residual`` is q − σ_y − R at plastic points and f* (≤ ``local_tol`` σ_y) at elastic ones.
 Not provided: finite strain, temperature dependence, rate dependence, Ohno–Wang, Barlat, kinematic hardening with
 Hill48.
 
@@ -42,7 +43,7 @@ import numpy as np
 
 from toporlogy.core import tensor as T
 from toporlogy.core.constitutive import (HistoryUpdate, Kinematics, MaterialRequest, MaterialResponse,
-                                         ReturnMappingFailure, small_strain_history_evaluate)
+                                         ReturnMappingFailure, settled, small_strain_history_evaluate)
 
 __all__ = ["Chaboche", "Hill48", "hill48_from_yields", "hill_matrix"]
 
@@ -177,7 +178,7 @@ class Chaboche(_Base):
             x = 0.5 * (lo + hi)
             for k in range(self.local_max_iter + 1):
                 g, dg, eta, a = self._g(x, st, Xp, pp)
-                if np.all(np.abs(g) <= self.local_tol * self.sy):
+                if np.all(settled(g, dg, x, self.local_tol * self.sy)):
                     break
                 if k == self.local_max_iter:
                     raise ReturnMappingFailure(f"Chaboche return mapping not converged in {self.local_max_iter} "
@@ -360,12 +361,12 @@ class Hill48(_Base):
                 dq = -np.einsum("ni,ni,ni->n", c, self.Mw ** 2 / (1.0 + x[:, None] * self.Mw) ** 3, c) / q
                 pnew = pp + x * q / (2.0 * self.G)
                 g = q - self.kappa(pnew)
-                if np.all(np.abs(g) <= self.local_tol * self.sy):
+                dg = dq - self.dkappa(pnew) * (q + x * dq) / (2.0 * self.G)
+                if np.all(settled(g, dg, x, self.local_tol * self.sy)):
                     break
                 if k == self.local_max_iter:
                     raise ReturnMappingFailure(f"Hill48 return mapping not converged in {self.local_max_iter} "
                                                "local iterations")
-                dg = dq - self.dkappa(pnew) * (q + x * dq) / (2.0 * self.G)
                 lo = np.where(g > 0.0, x, lo)
                 hi = np.where(g < 0.0, x, hi)
                 xn = x - g / dg

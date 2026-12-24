@@ -30,7 +30,7 @@ import numpy as np
 
 from toporlogy.core import tensor as T
 from toporlogy.core.constitutive import (HistoryUpdate, Kinematics, MaterialRequest, MaterialResponse,
-                                         ReturnMappingFailure, require_step, small_strain_history_evaluate)
+                                         ReturnMappingFailure, require_step, settled, small_strain_history_evaluate)
 from toporlogy.core.validity import warn_unusual
 
 __all__ = ["BOLTZMANN", "AVOGADRO", "GAS_CONSTANT", "PhysicalJ2", "Perzyna", "DruckerPrager", "eyring_rate",
@@ -162,12 +162,13 @@ class PhysicalJ2(_SmallStrainBase):
                 x = fp / (3.0 * self.G + self.dkappa(pp))            # left of the root (convex decreasing g)
                 for k in range(self.local_max_iter + 1):
                     g = qp - 3.0 * self.G * x - self.kappa(pp + x)
-                    if np.all(np.abs(g) <= self.local_tol * self.sy):
+                    slope = 3.0 * self.G + self.dkappa(pp + x)
+                    if np.all(settled(g, slope, x, self.local_tol * self.sy)):
                         break
                     if k == self.local_max_iter:
                         raise ReturnMappingFailure(f"PhysicalJ2 return mapping not converged in "
                                                    f"{self.local_max_iter} local iterations")
-                    x = x + g / (3.0 * self.G + self.dkappa(pp + x))
+                    x = x + g / slope
                     its[np.flatnonzero(plastic)] += 1
                 dp[plastic] = x
         nhat = np.zeros_like(s_tr)

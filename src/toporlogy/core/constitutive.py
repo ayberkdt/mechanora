@@ -73,7 +73,7 @@ __all__ = ["KINEMATICS", "ConstitutiveFailure", "InadmissibleState", "ReturnMapp
            "require_step", "small_strain_history_evaluate", "SaintVenantKirchhoff", "NeoHooke",
            "LinearElastic",
            "J2Plasticity", "neo_hooke_response", "energy_oracle", "svk_energy_torch", "neo_hooke_energy_torch",
-           "MaterialPointHistory", "drive_material_point"]
+           "MaterialPointHistory", "drive_material_point", "LOCAL_ROUNDING", "settled"]
 
 KINEMATICS = ("small", "finite")
 PLANES = ("3d", "stress", "strain")
@@ -96,6 +96,21 @@ class ReturnMappingFailure(ConstitutiveFailure):
     """The local return mapping did not converge (or produced a non-finite increment)."""
 
     code = "return_mapping"
+
+
+LOCAL_ROUNDING = 4.0 * np.finfo(float).eps
+
+
+def settled(g: np.ndarray, slope: np.ndarray, x: np.ndarray, tol: float) -> np.ndarray:
+    """Which points of a local Newton iteration are done: where the residual ``g`` is within ``tol``, or where the
+    correction g/``slope`` is within ``LOCAL_ROUNDING`` of the unknown ``x`` itself, so that no step can improve it.
+
+    The second comes first where the trial stress is 1e2 to 1e3 times the yield stress. A residual that is the
+    difference of two such numbers cannot reach a tolerance given in yield stresses. Physical bodies do not get there,
+    the nearly empty cells of a design do (``docs/foundations/prereg/SE11_local_rounding.md``)."""
+    with np.errstate(invalid="ignore", over="ignore"):
+        last = LOCAL_ROUNDING * np.abs(slope * x)
+        return np.asarray((np.abs(g) <= tol) | ((np.abs(g) <= last) & np.isfinite(last)))
 
 
 # ----------------------------------------------------------------------------------------------- protocol types
@@ -489,8 +504,8 @@ class J2Plasticity:
     (``saturation_stress`` σ_∞ None: linear). Elastic law σ = K tr(ε − ε_p) 1 + 2μ (ε − ε_p)_dev, K = 1/(3(1 − 2ν)),
     μ = 1/(2(1 + ν)). Backward-Euler radial return: trial s* = 2μ(dev ε − ε_p), q* = √(3/2)‖s*‖; if
     f* = q* − κ(α_n) > 0, Δγ solves g(Δγ) = q* − 3μΔγ − κ(α_n + Δγ) = 0 (closed form for linear hardening, scalar
-    Newton otherwise, tolerance ``local_tol`` · σ_y, at most ``local_max_iter`` iterations), n̂ = s*/‖s*‖,
-    s = (1 − 3μΔγ/q*) s*, ε_p ← ε_p + √(3/2) Δγ n̂, α ← α + Δγ. Algorithmic tangent
+    Newton otherwise, :func:`settled` with ``local_tol`` · σ_y, at most ``local_max_iter`` iterations),
+    n̂ = s*/‖s*‖, s = (1 − 3μΔγ/q*) s*, ε_p ← ε_p + √(3/2) Δγ n̂, α ← α + Δγ. Algorithmic tangent
 
         C = K 1⊗1 + 2μ θ I_dev − 2μ θ̄ n̂⊗n̂,   θ = 1 − 3μΔγ/q*,   θ̄ = 3μ/(3μ + κ'(α_{n+1})) − (1 − θ);
 
@@ -584,14 +599,15 @@ class J2Plasticity:
                 ok = np.zeros(len(x), bool)
                 for _k in range(self.local_max_iter):
                     g = qp - 3.0 * self.mu * x - self.kappa(ap + x)
-                    ok = np.abs(g) <= self.local_tol * self.sy
+                    slope = 3.0 * self.mu + self.dkappa(ap + x)
+                    ok = settled(g, slope, x, self.local_tol * self.sy)
                     its[np.flatnonzero(plastic)[~ok]] += 1
                     if ok.all():
                         break
-                    x = x + g / (3.0 * self.mu + self.dkappa(ap + x))
+                    x = x + g / slope
                 else:
                     g = qp - 3.0 * self.mu * x - self.kappa(ap + x)
-                    ok = np.abs(g) <= self.local_tol * self.sy
+                    ok = settled(g, 3.0 * self.mu + self.dkappa(ap + x), x, self.local_tol * self.sy)
                 if not (ok.all() and np.all(np.isfinite(x)) and np.all(x >= 0)):
                     raise ReturnMappingFailure(f"J2 return mapping: {int((~ok).sum())} points not converged in "
                                                f"{self.local_max_iter} local iterations")
