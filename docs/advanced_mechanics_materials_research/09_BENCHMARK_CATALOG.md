@@ -44,7 +44,7 @@
 | B26 | Ağdan bağımsız hasar<br>*çatlak bandı, mikromorfik alan* | dissipasyon, yük–yer değiştirme | G_c · alan (kapalı biçim) | %1; sabit | **depoda**<br>`test_damage.py` | WP02, WP04 |
 | B27 | Açık delikli IM7/8552 laminat<br>*kohezif çatlak; ikinci aşamada katman hasarı* | beş çapta dayanım | Camanho, Maimí ve Dávila 2007 (NTRS 20070035071) (deney) | deney saçılımı %2,8–5,8; ağdan bağımsız (P13: %0,02) | **prototip**<br>P13 | WP03, WP14, WP16 |
 | B28 | Ters boyut etkisi (kalın katman blokları)<br>*delaminasyon baskın kırılma* | çapla artan dayanım | Wisnom ve Hallett 2009 (deney) | eğilimin işareti; — | **planlı**<br>WP03-T3 ve T4'ün negatif kontrolü | WP03 |
-| B29 | IN625 çekme, dört gerinim hızı<br>*hıza bağlı plastisite* | gerilme–gerinim eğrisi | AM Bench 2022, 10.18434/mds2-2760 (deney) | tekrar deneylerin saçılımı; — | **planlı**<br>WP14-T2 | WP14, WP02 |
+| B29 | IN625 çekme, iki gerinim hızı<br>*hıza bağlı plastisite* | gerilme–gerinim eğrisi | AM Bench 2022, 10.18434/mds2-2760 (deney) | tekrar deneylerin saçılımı; — | **planlı**<br>WP14-T2 | WP14, WP02 |
 | B30 | IN718 baskı kirişi<br>*artık gerilme* | sehim, gerinim alanı | AM Bench 2022, 10.18434/mds2-2711 (deney) | ölçüm belirsizliği; — | **planlı**<br>WP13-T1 | WP13 |
 | B31 | Katmanlı plaka, Navier (FSDT)<br>*katmanlı kabuk elemanı* | orta sehim | w* = 0,6627 ([0/90/90/0], a/h = 10) (kapalı biçim (P05'te çözüldü)) | %0,1 (n = 32); 2,00 (ölçülen) | **prototip**<br>P05 | WP03 |
 | B32 | Pagano'nun 3-B laminat çözümü<br>*katmanlar arası gerilme* | σ_xz, σ_zz dağılımı | Pagano 1970 açılacak (kapalı biçim (elastisite)) | %5 (a/h ≥ 10); — | **planlı**<br>WP03-T2 | WP03 |
@@ -63,7 +63,7 @@
 | B26 | Ağdan bağımsız hasar | Tek çubuk; yapısal hâli WP04-T5 | — |
 | B27 | Açık delikli IM7/8552 laminat | — | NTRS'te kamuya açık el yazması; sayılar kaynak gösterilerek kullanılır |
 | B28 | Ters boyut etkisi (kalın katman blokları) | — | sayılar açık kopyadan okunacak |
-| B29 | IN625 çekme, dört gerinim hızı | — | NIST açık lisansı |
+| B29 | IN625 çekme, iki gerinim hızı | — | NIST açık lisansı |
 | B30 | IN718 baskı kirişi | — | NIST açık lisansı |
 
 ## 4. Programda istenen yirmi beş problem

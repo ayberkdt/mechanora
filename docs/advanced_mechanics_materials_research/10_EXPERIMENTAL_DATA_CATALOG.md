@@ -35,7 +35,7 @@ Amaç, hangi modelin hangi ölçümle sınanabileceğini bugünkü gerçek eriş
 | Al 7075-T6 | yok | aranmadı | aranmadı | yok | her şey |
 | Ti-6Al-4V | depoda, tavlı levha ve sac (MIL-HDBK-5J) [R] | Johnson–Cook sabitleri (FAA) [R] | Johnson–Cook kopması (FAA) [R] | k, c_p, α (NIST) [R] | çevrim, HCP parametreleri |
 | Inconel 718 | yok; yalnız k ve α (NIST) [R] | aranmadı | aranmadı | yok | E(θ), σ_y(θ), sürünme |
-| Inconel 625 (AM) | AM Bench [A] | AM Bench, dört hız [A] | — | kısmi | çevrim |
+| Inconel 625 (AM) | AM Bench [A] | AM Bench, iki hız [K]; yöne bağlı akma beş açıda, depoda [K] | — | kısmi | çevrim |
 | Paslanmaz çelik (304, 316) | E, k, α (NIST) [R] | aranmadı | aranmadı | var (düşük sıcaklık) [R] | dayanım, sürünme |
 | IM7/8552 | NTRS, NCAMP | — | tokluklar NTRS'te [K] | oda + ΔT kür | kesme doğrusal olmayışı |
 | IM7/977-3 | aranmadı | — | aranmadı | aranmadı | her şey |

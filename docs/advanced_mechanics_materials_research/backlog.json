@@ -1,0 +1,835 @@
+{
+ "schema": 1,
+ "date": "2026-12-24",
+ "source": "schemas/research_tasks.json (titles, dependencies, acceptance criteria)",
+ "program": "Advanced Mechanics & Materials Implementation Program (phases 0 to 10, sprints A to F)",
+ "states": {
+  "done": "every acceptance criterion met",
+  "partly": "usable, with a criterion or a place still open",
+  "open": "not begun",
+  "dropped": "given up, with the reason in left"
+ },
+ "phases": {
+  "0": "Doğrusal olmayan çözücünün başarımı ve güvenilirliği",
+  "1": "Bilimsel güvence ve malzeme sözleşmeleri",
+  "2": "Bağımsız ve deneysel doğrulama",
+  "3": "Genel türevlenebilir mekanik",
+  "4": "Genel ağda yapısal optimizasyon",
+  "5": "Kompozit yapı mekaniği",
+  "6": "Kırılma, doğrusal olmayan kararlılık, göçme",
+  "7": "Yorulma, yapı dinamiği, temas",
+  "8": "Kafesler ve çok ölçekli malzemeler",
+  "9": "Uçtan uca demonstratörler",
+  "10": "Optimize edicilerin güvenilirliği"
+ },
+ "sprints": {
+  "A": "Çözücü mühendisliği",
+  "B": "Bilimsel temel",
+  "C": "Genel mekanik bütünleştirmesi",
+  "D": "Kompozit mühendisliği",
+  "E": "Kırılma ve ömür",
+  "F": "Çok ölçekli malzemeler",
+  "later": "araştırma ufku (M7)"
+ },
+ "slices": {
+  "SE1": "docs/foundations/prereg/SE1_element_products.md",
+  "SE2": "docs/foundations/prereg/SE2_mesh_factorization.md",
+  "SE3": "docs/foundations/prereg/SE3_history_newton.md",
+  "SE4": "docs/foundations/prereg/SE4_bench.md",
+  "SE5": "docs/foundations/prereg/SE5_memory.md",
+  "SE6": "docs/foundations/prereg/SE6_finite_kernel.md",
+  "SB1": "docs/foundations/prereg/SB1_conformance.md",
+  "SB2": "docs/foundations/prereg/SB2_validity.md",
+  "SB3": "docs/foundations/prereg/SB3_material_card_2.md",
+  "SB4": "docs/foundations/prereg/SB4_neml.md",
+  "SB5": "docs/foundations/prereg/SB5_measured_data.md",
+  "SB5b": "docs/foundations/prereg/SB5b_in625_orientation.md",
+  "SB6": "docs/foundations/prereg/SB6_traceability.md"
+ },
+ "tasks": [
+  {
+   "id": "WP01-T1",
+   "phase": 3,
+   "sprint": "C",
+   "state": "open"
+  },
+  {
+   "id": "WP01-T2",
+   "phase": 1,
+   "sprint": "B",
+   "state": "done",
+   "slices": [
+    "SB1"
+   ],
+   "results": [
+    "met: 32 cases of 28 classes in one parametrised test",
+    "met: all three fail as soon as isotropy is claimed for them",
+    "met: CF2 fails for a law of the library without a case"
+   ],
+   "evidence": [
+    "src/toporlogy/core/conformance.py",
+    "tests/toporlogy/test_conformance.py"
+   ],
+   "left": "cohesive and interface laws have another contract; plane stress and changing temperature are not covered"
+  },
+  {
+   "id": "WP01-T3",
+   "phase": 1,
+   "sprint": "B",
+   "state": "done",
+   "slices": [
+    "SB2"
+   ],
+   "results": [
+    "met: 0.4 degrees without a strength, otherwise the angle at which the false stress reaches 1 % of it; warns, stops only on request",
+    "met: the validity box of a card reaches the solver"
+   ],
+   "evidence": [
+    "src/toporlogy/core/validity.py",
+    "src/toporlogy/fem/mesh/history.py",
+    "tests/toporlogy/test_validity.py"
+   ]
+  },
+  {
+   "id": "WP01-T4",
+   "phase": 3,
+   "sprint": "later",
+   "state": "open"
+  },
+  {
+   "id": "WP01-T5",
+   "phase": 5,
+   "sprint": "D",
+   "state": "open"
+  },
+  {
+   "id": "WP02-T1",
+   "phase": 1,
+   "sprint": "B",
+   "state": "done",
+   "slices": [
+    "SB2",
+    "SB3"
+   ],
+   "results": [
+    "met: N <= 1 refused, N < 2.42 and |alpha| < 1 warn",
+    "met: MaterialCard.ellipticity"
+   ],
+   "evidence": [
+    "src/toporlogy/core/validity.py",
+    "src/toporlogy/optimization/material_cards.py"
+   ],
+   "left": "seven one-parameter deformations, not every deformation"
+  },
+  {
+   "id": "WP02-T2",
+   "phase": 1,
+   "sprint": "C",
+   "state": "open"
+  },
+  {
+   "id": "WP02-T3",
+   "phase": 1,
+   "sprint": "C",
+   "state": "open"
+  },
+  {
+   "id": "WP02-T4",
+   "phase": 8,
+   "sprint": "F",
+   "state": "open"
+  },
+  {
+   "id": "WP02-T5",
+   "phase": 1,
+   "sprint": "C",
+   "state": "open"
+  },
+  {
+   "id": "WP03-T1",
+   "phase": 5,
+   "sprint": "D",
+   "state": "open"
+  },
+  {
+   "id": "WP03-T2",
+   "phase": 5,
+   "sprint": "D",
+   "state": "open"
+  },
+  {
+   "id": "WP03-T3",
+   "phase": 5,
+   "sprint": "D",
+   "state": "open"
+  },
+  {
+   "id": "WP03-T4",
+   "phase": 5,
+   "sprint": "D",
+   "state": "open"
+  },
+  {
+   "id": "WP03-T5",
+   "phase": 2,
+   "sprint": "B",
+   "state": "done",
+   "slices": [
+    "SB5"
+   ],
+   "results": [
+    "met: inputs, band and criteria in SB5 before the calculation",
+    "met: table with test scatter and model band"
+   ],
+   "evidence": [
+    "src/toporlogy/fem/mesh/open_hole.py",
+    "tests/toporlogy/test_open_hole.py",
+    "examples/foundations/measured/im7_8552_open_hole_wisnom_2010/source.yaml"
+   ],
+   "left": "holes below 6 mm are predicted too strong (pull-out); thick plies and other lay-ups not tried"
+  },
+  {
+   "id": "WP03-T6",
+   "phase": 5,
+   "sprint": "D",
+   "state": "open"
+  },
+  {
+   "id": "WP03-T7",
+   "phase": 5,
+   "sprint": "D",
+   "state": "open"
+  },
+  {
+   "id": "WP03-T8",
+   "phase": 5,
+   "sprint": "D",
+   "state": "open"
+  },
+  {
+   "id": "WP03-T9",
+   "phase": 5,
+   "sprint": "D",
+   "state": "open"
+  },
+  {
+   "id": "WP03-T10",
+   "phase": 5,
+   "sprint": "D",
+   "state": "open"
+  },
+  {
+   "id": "WP04-T1",
+   "phase": 6,
+   "sprint": "E",
+   "state": "open"
+  },
+  {
+   "id": "WP04-T2",
+   "phase": 6,
+   "sprint": "E",
+   "state": "open"
+  },
+  {
+   "id": "WP04-T3",
+   "phase": 6,
+   "sprint": "E",
+   "state": "open"
+  },
+  {
+   "id": "WP04-T4",
+   "phase": 6,
+   "sprint": "E",
+   "state": "open"
+  },
+  {
+   "id": "WP04-T5",
+   "phase": 6,
+   "sprint": "E",
+   "state": "open"
+  },
+  {
+   "id": "WP04-T6",
+   "phase": 6,
+   "sprint": "E",
+   "state": "open"
+  },
+  {
+   "id": "WP04-T7",
+   "phase": 6,
+   "sprint": "later",
+   "state": "open"
+  },
+  {
+   "id": "WP05-T1",
+   "phase": 8,
+   "sprint": "F",
+   "state": "open"
+  },
+  {
+   "id": "WP05-T2",
+   "phase": 8,
+   "sprint": "F",
+   "state": "open"
+  },
+  {
+   "id": "WP05-T3",
+   "phase": 8,
+   "sprint": "F",
+   "state": "open"
+  },
+  {
+   "id": "WP05-T4",
+   "phase": 8,
+   "sprint": "later",
+   "state": "open"
+  },
+  {
+   "id": "WP06-T1",
+   "phase": 8,
+   "sprint": "F",
+   "state": "open"
+  },
+  {
+   "id": "WP06-T2",
+   "phase": 8,
+   "sprint": "F",
+   "state": "open"
+  },
+  {
+   "id": "WP06-T3",
+   "phase": 8,
+   "sprint": "F",
+   "state": "open"
+  },
+  {
+   "id": "WP06-T4",
+   "phase": 8,
+   "sprint": "F",
+   "state": "open"
+  },
+  {
+   "id": "WP06-T5",
+   "phase": 8,
+   "sprint": "later",
+   "state": "open"
+  },
+  {
+   "id": "WP07-T1",
+   "phase": 8,
+   "sprint": "F",
+   "state": "open"
+  },
+  {
+   "id": "WP07-T2",
+   "phase": 8,
+   "sprint": "F",
+   "state": "open"
+  },
+  {
+   "id": "WP07-T3",
+   "phase": 8,
+   "sprint": "F",
+   "state": "open"
+  },
+  {
+   "id": "WP07-T4",
+   "phase": 8,
+   "sprint": "F",
+   "state": "open"
+  },
+  {
+   "id": "WP07-T5",
+   "phase": 8,
+   "sprint": "later",
+   "state": "open"
+  },
+  {
+   "id": "WP08-T1",
+   "phase": 7,
+   "sprint": "E",
+   "state": "open"
+  },
+  {
+   "id": "WP08-T2",
+   "phase": 7,
+   "sprint": "E",
+   "state": "open"
+  },
+  {
+   "id": "WP08-T3",
+   "phase": 7,
+   "sprint": "E",
+   "state": "open"
+  },
+  {
+   "id": "WP08-T4",
+   "phase": 7,
+   "sprint": "E",
+   "state": "open"
+  },
+  {
+   "id": "WP08-T5",
+   "phase": 7,
+   "sprint": "E",
+   "state": "open"
+  },
+  {
+   "id": "WP08-T6",
+   "phase": 7,
+   "sprint": "later",
+   "state": "open"
+  },
+  {
+   "id": "WP09-T1",
+   "phase": 0,
+   "sprint": "A",
+   "state": "done",
+   "slices": [
+    "SE3"
+   ],
+   "results": [
+    "met: 32 x 8 x 8 cells in two steps, 4 and 7 iterations",
+    "met: one step of 1 % instead of 0.05 %",
+    "met for results; three expected failures became passes and one test asks for the old start, all listed in SE3"
+   ],
+   "evidence": [
+    "src/toporlogy/fem/mesh/history.py",
+    "src/toporlogy/solvers/newton.py",
+    "tests/toporlogy/test_history_newton.py"
+   ],
+   "left": "splitting a strain increment inside a material point waits for WP15-T2"
+  },
+  {
+   "id": "WP09-T2",
+   "phase": 6,
+   "sprint": "E",
+   "state": "open"
+  },
+  {
+   "id": "WP09-T3",
+   "phase": 6,
+   "sprint": "E",
+   "state": "open"
+  },
+  {
+   "id": "WP09-T4",
+   "phase": 5,
+   "sprint": "D",
+   "state": "open"
+  },
+  {
+   "id": "WP10-T1",
+   "phase": 7,
+   "sprint": "E",
+   "state": "open"
+  },
+  {
+   "id": "WP10-T2",
+   "phase": 7,
+   "sprint": "E",
+   "state": "open"
+  },
+  {
+   "id": "WP10-T3",
+   "phase": 7,
+   "sprint": "E",
+   "state": "open"
+  },
+  {
+   "id": "WP10-T4",
+   "phase": 7,
+   "sprint": "E",
+   "state": "open"
+  },
+  {
+   "id": "WP11-T1",
+   "phase": 0,
+   "sprint": "A",
+   "state": "partly",
+   "slices": [
+    "SE1"
+   ],
+   "results": [
+    "met: 8.9e-16 at worst",
+    "met: 146 times on 2 000 H8 cells; 30 times for the run with 38 475 unknowns",
+    "met: SE1 lists what was left alone and why"
+   ],
+   "evidence": [
+    "src/toporlogy/fem/mesh/kernels.py",
+    "tests/toporlogy/test_element_products.py"
+   ],
+   "left": "four of the seven places; creep_topology, viscoelastic_topology and kernels.stiffness keep the old product, because their records are bit for bit and can only be renewed on the reference machine"
+  },
+  {
+   "id": "WP11-T2",
+   "phase": 4,
+   "sprint": "C",
+   "state": "open"
+  },
+  {
+   "id": "WP11-T3",
+   "phase": 6,
+   "sprint": "C",
+   "state": "open"
+  },
+  {
+   "id": "WP11-T4",
+   "phase": 4,
+   "sprint": "C",
+   "state": "open"
+  },
+  {
+   "id": "WP12-T1",
+   "phase": 7,
+   "sprint": "E",
+   "state": "open"
+  },
+  {
+   "id": "WP12-T2",
+   "phase": 7,
+   "sprint": "E",
+   "state": "open"
+  },
+  {
+   "id": "WP12-T3",
+   "phase": 7,
+   "sprint": "E",
+   "state": "open"
+  },
+  {
+   "id": "WP12-T4",
+   "phase": 7,
+   "sprint": "E",
+   "state": "open"
+  },
+  {
+   "id": "WP12-T5",
+   "phase": 7,
+   "sprint": "later",
+   "state": "open"
+  },
+  {
+   "id": "WP13-T1",
+   "phase": 7,
+   "sprint": "F",
+   "state": "open"
+  },
+  {
+   "id": "WP13-T2",
+   "phase": 1,
+   "sprint": "later",
+   "state": "open"
+  },
+  {
+   "id": "WP13-T3",
+   "phase": 1,
+   "sprint": "later",
+   "state": "open"
+  },
+  {
+   "id": "WP14-T1",
+   "phase": 1,
+   "sprint": "B",
+   "state": "done",
+   "slices": [
+    "SB3"
+   ],
+   "results": [
+    "met: 22 fields, a missing one is printed as NOT RECORDED",
+    "met: measured, literature, fitted, assumed, synthetic; a card without classes is refused",
+    "met: schema 1 is read as before"
+   ],
+   "evidence": [
+    "src/toporlogy/optimization/card_data.py",
+    "tests/toporlogy/test_material_card2.py",
+    "docs/foundations/MATERIAL_CARDS.md"
+   ],
+   "left": "the cards of schema 1 in the repository were not rewritten"
+  },
+  {
+   "id": "WP14-T2",
+   "phase": 2,
+   "sprint": "B",
+   "state": "done",
+   "slices": [
+    "SB5",
+    "SB5b"
+   ],
+   "results": [
+    "met: four sets with values, licence, checksum and what was read of the source",
+    "met: role of every row, fixed before the calculation"
+   ],
+   "evidence": [
+    "src/toporlogy/optimization/measured_data.py",
+    "examples/foundations/measured/in625_orientation_moser_2024/source.yaml",
+    "tests/toporlogy/test_measured_data.py"
+   ],
+   "left": "printed values only: no stress-strain curves, no cyclic, fracture or fatigue data; numbers not compared with the printed page by a second person"
+  },
+  {
+   "id": "WP14-T3",
+   "phase": 2,
+   "sprint": "C",
+   "state": "open"
+  },
+  {
+   "id": "WP14-T4",
+   "phase": 2,
+   "sprint": "C",
+   "state": "open"
+  },
+  {
+   "id": "WP14-T5",
+   "phase": 2,
+   "sprint": "later",
+   "state": "open"
+  },
+  {
+   "id": "WP15-T1",
+   "phase": 3,
+   "sprint": "C",
+   "state": "open"
+  },
+  {
+   "id": "WP15-T2",
+   "phase": 3,
+   "sprint": "C",
+   "state": "open"
+  },
+  {
+   "id": "WP15-T3",
+   "phase": 3,
+   "sprint": "C",
+   "state": "open"
+  },
+  {
+   "id": "WP15-T4",
+   "phase": 3,
+   "sprint": "C",
+   "state": "open"
+  },
+  {
+   "id": "WP15-T5",
+   "phase": 10,
+   "sprint": "C",
+   "state": "open"
+  },
+  {
+   "id": "WP15-T6",
+   "phase": 10,
+   "sprint": "C",
+   "state": "open"
+  },
+  {
+   "id": "WP16-T1",
+   "phase": 2,
+   "sprint": "B",
+   "state": "done",
+   "slices": [
+    "SB6"
+   ],
+   "results": [
+    "met: 98 objects with 102 decorators",
+    "met: twelve claims",
+    "met: derived from code digests and a confirmed run"
+   ],
+   "evidence": [
+    "src/toporlogy/configuration/claims.py",
+    "src/toporlogy/configuration/ykn.py",
+    "tests/toporlogy/test_claims.py",
+    "docs/vv_iddialar.md"
+   ],
+   "left": "digests see the modules a claim lists, not everything they import"
+  },
+  {
+   "id": "WP16-T2",
+   "phase": 2,
+   "sprint": "B",
+   "state": "partly",
+   "slices": [
+    "SB4"
+   ],
+   "results": [
+    "open: the job is written and has not run on GitHub",
+    "met: the run report says NOT VERIFIED, and the job refuses a run that skipped everything",
+    "met: conversion table in SB4"
+   ],
+   "evidence": [
+    "tests/toporlogy/test_neml_crosscheck.py",
+    "tests/toporlogy/test_skfem_crosscheck.py",
+    ".github/workflows/backends.yml"
+   ],
+   "left": "CalculiX and MFEM are not connected; no nonlinear field problem has been compared with a second finite element code"
+  },
+  {
+   "id": "WP16-T3",
+   "phase": 2,
+   "sprint": "C",
+   "state": "open"
+  },
+  {
+   "id": "WP16-T4",
+   "phase": 2,
+   "sprint": "C",
+   "state": "open"
+  },
+  {
+   "id": "WP16-T5",
+   "phase": 2,
+   "sprint": "B",
+   "state": "done",
+   "slices": [
+    "SB6"
+   ],
+   "results": [
+    "met: test_limits_have_reasons.py reads the tables of new preregistrations",
+    "met: the 112 older files are exempt by name"
+   ],
+   "evidence": [
+    "tests/toporlogy/test_limits_have_reasons.py",
+    "docs/foundations/TOLERANCES.md"
+   ]
+  },
+  {
+   "id": "WP17-T1",
+   "phase": 0,
+   "sprint": "A",
+   "state": "done",
+   "slices": [
+    "SE4",
+    "SE5"
+   ],
+   "results": [
+    "met: ten parts",
+    "met: every part is a ratio to a reference of the same run"
+   ],
+   "evidence": [
+    "src/toporlogy/execution/bench.py",
+    "tests/toporlogy/test_bench.py",
+    "docs/olcumler/se4_kabul.json"
+   ],
+   "left": "PARDISO and Windows were not measured"
+  },
+  {
+   "id": "WP17-T5",
+   "phase": 0,
+   "sprint": "A",
+   "state": "done",
+   "slices": [
+    "SE2",
+    "SE5"
+   ],
+   "results": [
+    "met: 5.4e-13 at worst",
+    "met: 20 times at 37 800 unknowns, one thread",
+    "met: the reason is in the factorisation report; negative pivots are counted"
+   ],
+   "evidence": [
+    "src/toporlogy/solvers/supernodal.py",
+    "src/toporlogy/solvers/ordering.py",
+    "src/toporlogy/fem/mesh/linear.py",
+    "tests/toporlogy/test_mesh_factorization.py"
+   ],
+   "left": "one million unknowns need about 16 GB with this factor; not tried"
+  },
+  {
+   "id": "WP17-T2",
+   "phase": 4,
+   "sprint": "C",
+   "state": "open"
+  },
+  {
+   "id": "WP17-T3",
+   "phase": 8,
+   "sprint": "F",
+   "state": "open"
+  },
+  {
+   "id": "WP17-T4",
+   "phase": 4,
+   "sprint": "later",
+   "state": "open"
+  },
+  {
+   "id": "WP18-T1",
+   "phase": 9,
+   "sprint": "D",
+   "state": "open"
+  },
+  {
+   "id": "WP18-T2",
+   "phase": 9,
+   "sprint": "E",
+   "state": "open"
+  },
+  {
+   "id": "WP18-T3",
+   "phase": 9,
+   "sprint": "F",
+   "state": "open"
+  },
+  {
+   "id": "WP18-T4",
+   "phase": 9,
+   "sprint": "later",
+   "state": "open"
+  },
+  {
+   "id": "WP18-T5",
+   "phase": 9,
+   "sprint": "D",
+   "state": "open"
+  }
+ ],
+ "added": [
+  {
+   "id": "NEW-1",
+   "title": "Malzeme noktası için derlenmiş kod: sonlu gerinimde sürenin %60'ı malzeme yasasında",
+   "from": "SE6",
+   "serves": [
+    "WP15-T1",
+    "WP06-T1"
+   ],
+   "state": "open"
+  },
+  {
+   "id": "NEW-2",
+   "title": "Bir milyon serbestlik: çarpan yaklaşık 16 GB; diske taşan ya da sıkıştırılmış çarpan, yoksa WP17-T2",
+   "from": "SE5",
+   "serves": [
+    "WP17-T2"
+   ],
+   "state": "open"
+  },
+  {
+   "id": "NEW-3",
+   "title": "Küçük delikte (3 mm) lif çekilmesi ve yarılma: düz kohezif çatlak %9,5 yüksek kalıyor",
+   "from": "SB5",
+   "serves": [
+    "WP03-T3",
+    "WP03-T4"
+   ],
+   "state": "open"
+  },
+  {
+   "id": "NEW-4",
+   "title": "Baskı IN625'te 30°–60° arası plato: Hill 1948 yerine doku temelli model; aynı tabloların %5, 10 ve 20 gerinimdeki gerilmeleri hiç kullanılmadı ve kör sınama için ayrıldı",
+   "from": "SB5b",
+   "serves": [
+    "WP05-T1",
+    "WP02-T4"
+   ],
+   "state": "open"
+  },
+  {
+   "id": "NEW-5",
+   "title": "İddia özetlerinin kapsamı: listelenen modüllerin içe aktardıkları da izlensin",
+   "from": "SB6",
+   "serves": [
+    "WP16-T1"
+   ],
+   "state": "open"
+  }
+ ]
+}

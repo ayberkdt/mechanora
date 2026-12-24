@@ -221,7 +221,7 @@ Akma başlangıcında gerilme sürekli, teğet sıçrar: parametreye göre türe
 | B12 | Çevrimsel tek eksenli plastisite | gerilme, teğet, ratcheting | NEML 1.5.4 (P10): ≤ 2,7e-13 | yerel çözücü toleransı | depoda |
 | B13 | Oransal olmayan iki eksenli plastisite | gerilme yolu | NEML 1.5.4 (P10), dört yasa | yerel çözücü toleransı | prototip |
 | B26 | Ağdan bağımsız hasar | dissipasyon, yük–yer değiştirme | G_c · alan | %1 | depoda |
-| B29 | IN625 çekme, dört gerinim hızı | gerilme–gerinim eğrisi | AM Bench 2022, 10.18434/mds2-2760 | tekrar deneylerin saçılımı | planlı |
+| B29 | IN625 çekme, iki gerinim hızı | gerilme–gerinim eğrisi | AM Bench 2022, 10.18434/mds2-2760 | tekrar deneylerin saçılımı | planlı |
 
 ## 15. Beklenen yakınsama davranışı
 

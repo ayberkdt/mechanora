@@ -167,13 +167,13 @@ Kart içinde yalnız SI. Girişte `units:` zorunlu; ksi, kJ/m², MPa√m gibi bi
 
 - Sentetik veri: %95 aralığın kapsaması, 200 tekrarla binom hatası içinde.
 - Tanımlanamayan durum bilerek kurulur: tek gerinim hızıyla Perzyna n; profil düz çıkmalı (negatif kontrol).
-- IN625 çekme [ölçülmüş]: dört hızdan üçü kalibrasyon, biri doğrulama.
+- IN625 çekme [ölçülmüş]: iki hız var (0,01 ve 0,001 1/s). İkisi bir hız duyarlılığını belirler, doğrulamaya üçüncü bir hız gerekir. *Düzeltme, 24 Aralık 2026: ilk metin dört hız diyordu; tablolar okununca iki olduğu görüldü.*
 - IM7/8552 [ölçülmüş]: deliksiz numune kalibrasyon, beş delik çapı doğrulama. P13 bunun ilk, ön kayıtsız hâli.
 
 | Kimlik | Problem | Karşılaştırılan | Referans | Eşiğin dayanağı | Durum |
 |---|---|---|---|---|---|
 | B27 | Açık delikli IM7/8552 laminat | beş çapta dayanım | Camanho, Maimí ve Dávila 2007 (NTRS 20070035071) | deney saçılımı %2,8–5,8 | prototip |
-| B29 | IN625 çekme, dört gerinim hızı | gerilme–gerinim eğrisi | AM Bench 2022, 10.18434/mds2-2760 | tekrar deneylerin saçılımı | planlı |
+| B29 | IN625 çekme, iki gerinim hızı | gerilme–gerinim eğrisi | AM Bench 2022, 10.18434/mds2-2760 | tekrar deneylerin saçılımı | planlı |
 
 **Öncelikli malzemelerin veri durumu** ayrıntısıyla `10_EXPERIMENTAL_DATA_CATALOG.md` içinde. IM7/8552 ve IN625 için açık ve ulaşılabilir set var. Al 6061-T6 ve Ti-6Al-4V için depoda el kitabı değerleri, Al 2024-T3 ve Ti-6Al-4V için Johnson–Cook sabitleri var. IN718 için yalnız ısıl özellikler var; akma eğrisi yok. Al 7075, IM7/977-3 ve bal peteği için bu turda arama yapılmadı.
 

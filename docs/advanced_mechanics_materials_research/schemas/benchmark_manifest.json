@@ -583,7 +583,7 @@
   },
   {
    "id": "B29",
-   "name": "IN625 çekme, dört gerinim hızı",
+   "name": "IN625 çekme, iki gerinim hızı",
    "physics": "hıza bağlı plastisite",
    "quantities": [
     "gerilme–gerinim eğrisi"
