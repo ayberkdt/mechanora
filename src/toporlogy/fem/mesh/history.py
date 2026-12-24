@@ -347,8 +347,8 @@ class HistoryProblem:
         return np.asarray(u0[free] - prob.solve_with(K, lin.residual + K[free][:, pd] @ dp))
 
     def step(self, step: TimeStep, f_ext: np.ndarray | None = None,
-             prescribed: tuple[Sequence[int], Sequence[float]] | None = None, tol: float = 1e-10,
-             max_iter: int = 25, start: str = "auto", line_search: bool = True,
+             prescribed: tuple[Sequence[int] | np.ndarray, Sequence[float] | np.ndarray] | None = None,
+             tol: float = 1e-10, max_iter: int = 25, start: str = "auto", line_search: bool = True,
              energy: bool | None = None, stability: bool = False) -> StepResult:
         """One time step to t + dt with external nodal forces ``f_ext`` (ndof,) and prescribed displacements
         ``prescribed = (dofs, values)`` at t + dt. Commits the material state on convergence; raises

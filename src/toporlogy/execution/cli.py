@@ -1,6 +1,6 @@
 """Command line: ``python -m toporlogy <command>``.
 
-Commands: ``run``, ``validate``, ``show``, ``compare``, ``list``, ``explore``, ``materials``
+Commands: ``run``, ``validate``, ``show``, ``report``, ``compare``, ``list``, ``explore``, ``materials``, ``bench``
 (``python -m toporlogy <command> -h``).
 Exit codes: 0 = ok; 1 = run finished but not converged, a constraint violated or unverified, an objective unverified
 or a post step failed (connectivity verdict FAIL, manufacturing checks); 2 = config or input error (incl.
@@ -35,7 +35,7 @@ from toporlogy.execution.runs import read_run, write_sweep_csv
 __all__ = ["main"]
 
 PROG = "python -m toporlogy"
-COMMANDS = ("run", "validate", "show", "compare", "list", "explore", "materials", "report")
+COMMANDS = ("run", "validate", "show", "compare", "list", "explore", "materials", "report", "bench")
 EXIT_OK, EXIT_FAIL, EXIT_CONFIG = 0, 1, 2
 LABEL = 14                       # width of the label column of key-value output (fits "CONFIG ERROR")
 
@@ -185,24 +185,14 @@ def _write_manifest(path: Path, manifest: dict[str, Any]) -> None:
 
 
 def _environment() -> dict[str, Any]:
-    import platform
-
-    import numpy
-    import torch
-
-    from toporlogy.execution.record import git_revision
-    return {"python": platform.python_version(), "numpy": numpy.__version__, "torch": torch.__version__,
-            "platform": platform.platform(), "git": git_revision(Path(__file__).parent)}
+    from toporlogy.execution.record import environment
+    e = environment()
+    return {k: e[k] for k in ("python", "numpy", "torch", "platform", "git")}
 
 
 def _peak_memory() -> int | None:
-    """Peak memory of this process so far (bytes; Windows peak working set, elsewhere RSS), None without psutil."""
-    try:
-        import psutil
-    except ImportError:
-        return None
-    info = psutil.Process().memory_info()
-    return int(getattr(info, "peak_wset", info.rss))
+    from toporlogy.execution.record import peak_memory
+    return peak_memory()
 
 
 def _finished(folder: Path) -> bool:
@@ -972,6 +962,49 @@ def cmd_materials(a: argparse.Namespace) -> int:
     return EXIT_OK
 
 
+# ============================================================================================== bench
+def cmd_bench(a: argparse.Namespace) -> int:
+    from toporlogy.execution import bench
+    if (a.old or a.law != "j2" or a.element != "H8") and not a.bar:
+        err(kv("ERROR", "--law, --element and --old belong to --bar N"))
+        return EXIT_CONFIG
+    before = None
+    try:
+        if a.compare:
+            before = json.loads(Path(a.compare).read_text(encoding="utf-8"))
+        parts = [] if a.no_parts else bench.run_parts(a.part or None, a.quick)
+    except (ValueError, FileNotFoundError) as e:
+        err(kv("ERROR", str(e)))
+        return EXIT_CONFIG
+    if parts:
+        head, rows = bench.part_table(parts)
+        for line in table(head, rows, (False, False, True, True, False, True, False)):
+            out(line)
+    bars: list[dict[str, Any]] = []
+    for n in a.bar:
+        bars += (bench.bars_against_old(n, a.law, a.element, a.timeout) if a.old else
+                 [bench.run_bar(n, a.law, a.element, timeout=a.timeout)])
+    if bars:
+        head, rows = bench.bar_table(bars)
+        for line in table(head, rows, (False, *[True] * (len(head) - 1))):
+            out(line)
+    rec = bench.record(parts, bars)
+    env = rec["environment"]
+    out(kv("MACHINE", f"{env['processor']}, {env['cores']} cores, {env['blas']}, threads "
+           + (", ".join(f"{k}={v}" for k, v in env["threads"].items() if v) or "not set") + f"; {env['platform']}"))
+    if a.json:
+        Path(a.json).write_text(json.dumps(rec, indent=1) + "\n", encoding="utf-8")
+        out(kv("RECORD", str(a.json)))
+    if before is not None:
+        worse = bench.compare(rec, before, a.worse)
+        for w in worse:
+            out(kv("WORSE", w))
+        if worse:
+            return EXIT_FAIL
+        out(kv("COMPARE", f"no ratio or count worse by more than a factor {a.worse:g} than in {a.compare}"))
+    return EXIT_FAIL if any("failed" in b for b in bars) else EXIT_OK
+
+
 # ============================================================================================== parser
 def parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog=PROG, description="Density-based topology optimisation from a YAML/JSON "
@@ -1039,6 +1072,22 @@ def parser() -> argparse.ArgumentParser:
     m.add_argument("--limit", action="append", default=[], metavar="PROPERTY>=V|<=V",
                    help="with --rank: a limit in the printed units, e.g. --limit Fty>=250 (repeatable)")
     m.add_argument("--indices", action="store_true", help="list the selection indices")
+    b = sub.add_parser("bench", help="measure ten parts of an analysis against references, and whole problems")
+    b.add_argument("--part", action="append", default=[], metavar="NAME", help="only this part (repeatable)")
+    b.add_argument("--quick", action="store_true", help="small sizes")
+    b.add_argument("--no-parts", action="store_true", help="only the bars of --bar")
+    b.add_argument("--bar", type=int, nargs="+", default=[], metavar="N",
+                   help="elastic-plastic bar 4N x N x N in two steps, each size in a process of its own "
+                        "(N = 8, 14, 20, 27: about 8 000, 38 000, 107 000, 256 000 unknowns)")
+    b.add_argument("--law", default="j2", choices=("j2", "finite-j2", "drucker-prager"), help="material of the bar")
+    b.add_argument("--element", default="H8", choices=("H8", "T10"))
+    b.add_argument("--old", action="store_true", help="the bar also with the element products and the factorisation "
+                   "of the library before December 2026 (slow)")
+    b.add_argument("--timeout", type=float, metavar="S", help="give up a bar after S seconds")
+    b.add_argument("--json", metavar="FILE", help="write the record")
+    b.add_argument("--compare", metavar="FILE", help="ratios and counts against an earlier record; exit code 1 when "
+                   "one is worse by more than --worse")
+    b.add_argument("--worse", type=float, default=1.5, metavar="F", help="factor for --compare (default 1.5)")
     return p
 
 
@@ -1051,7 +1100,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         args[0] = args[0].lower()
     a = parser().parse_args(args)
     handlers = {"run": cmd_run, "validate": cmd_validate, "show": cmd_show, "compare": cmd_compare,
-                "list": cmd_list, "explore": cmd_explore, "materials": cmd_materials, "report": cmd_report}
+                "list": cmd_list, "explore": cmd_explore, "materials": cmd_materials, "report": cmd_report,
+                "bench": cmd_bench}
     if a.command in ("run", "explore"):
         return _with_torch_threads(lambda: _dispatch(handlers, a))
     return _dispatch(handlers, a)

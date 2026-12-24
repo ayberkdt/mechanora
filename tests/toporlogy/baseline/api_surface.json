@@ -3987,6 +3987,26 @@
   "phase_start": "phase_start(n_fields,n_design,fractions)"
  },
  "toporlogy.execution": {},
+ "toporlogy.execution.bench": {
+  "ELEMENTS": "<tuple>",
+  "LAWS": "<dict>",
+  "METHODS": "<tuple>",
+  "PARTS": "<dict>",
+  "Part": {
+   "attrs": [
+    "better",
+    "first",
+    "ratio"
+   ],
+   "class": "Part"
+  },
+  "bar_table": "bar_table(bars)",
+  "compare": "compare(new,old,worse)",
+  "part_table": "part_table(parts)",
+  "record": "record(parts,bars)",
+  "run_bar": "run_bar(n,law,element,method,save,timeout)",
+  "run_parts": "run_parts(names,quick)"
+ },
  "toporlogy.execution.cli": {
   "main": "main(argv)"
  },
@@ -4027,7 +4047,9 @@
    ],
    "class": "Recorder"
   },
-  "git_revision": "git_revision(path)"
+  "environment": "environment()",
+  "git_revision": "git_revision(path)",
+  "peak_memory": "peak_memory()"
  },
  "toporlogy.execution.report": {
   "write_report": "write_report(folder,out)"
