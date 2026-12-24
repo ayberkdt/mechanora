@@ -171,9 +171,7 @@ class Sublaminate:
         lam, e = self.laminate, np.asarray(strains, float)
         zm = 0.5 * (lam.z[:-1] + lam.z[1:])[self.on]
         eps = e[..., None, :3] + zm[:, None] * e[..., None, 3:6]
-        if dT0 or dT1:
-            if lam.alpha_bar is None:
-                raise ValueError("a temperature change needs the thermal expansion of every ply")
+        if dT0 or dT1:                                                       # refuses plies without an expansion
             eps = eps - (dT0 + zm * dT1)[:, None] * lam.alpha_bar[self.on]
         return np.asarray(np.einsum("kij,...kj,k->...i", lam.Qbar[self.on], eps, lam.thicknesses[self.on]))
 

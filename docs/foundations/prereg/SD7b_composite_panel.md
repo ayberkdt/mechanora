@@ -49,3 +49,50 @@ Pilots of both parts were run and are not kept. Delaminations: circle 14.68197 =
 | PN8 | **control:** the polynomial solution without core shear | at least 2 % off | twice the limit of PN2 |
 
 The exclusion of the lighter combinations uses the coarser mesh and assumes that the finer one does not raise a frequency; PN3 checks it for the neighbours.
+
+## Result
+
+Added after the runs; everything above is as committed before the first one. Logs: `docs/olcumler/sd7b_ilk_kosu.txt`, `docs/olcumler/sd7b_son_kosu.txt`, output of the example `docs/olcumler/sd7b_panel.txt`.
+
+| ID | Run 1 | Last run |
+|---|---|---|
+| DG1 | passed | circle and mapped ellipse 7e-12; turned 9e-16; long ellipse 1.012 of the strip |
+| DG2 | passed | without coupling −0.5 to +0.7 %; [45/0/90] −7 to −21 %, [45/90/−45] −4 to −9 % (safe side); D alone 58 to 164 % too high |
+| DG3 | passed | 0.01 to 0.22 %; largest value 1.3329 at n = 3 n_c |
+| DG4 | **failed** by its control: one direction alone was at least 4.1 % too small instead of 5 % | R 2.5e-9 from the direct maximum; control with a known answer, equal compression of an isotropic ply: 0.65 = (1 + ν)/2 |
+| DG5 | passed | share of R rising from 0.05 to 0.93–0.96 at 1000 times the buckling load; Hutchinson and Suo at 1.05 times: 0.2 to 0.4 % |
+| DG6 | passed | 0.015–0.027 at 1.3 times to 0.50–0.66 at 20 times the buckling load |
+| DG7 | **failed**: 6e-5 instead of 1e-8 | 5e-15; derivatives 3.5e-6 |
+| DG8 | **failed**: the refusal came from another function | passed |
+| PN1 | **failed**: the plate of the test could turn about its edge | plate and cantilever 0.02 to 0.4 %; all modes 1e-15 |
+| PN2 | passed | frequency −0.009 %, bifurcation +0.28 and +0.76 %, deflection −0.13 % |
+| PN3 | passed | with 18 mm none of the twelve, with 19 mm two: [±45/0/90] and its mirror image |
+| PN4 | **failed**: SLSQP did not report convergence | mass 1e-6 from SLSQP; slow test |
+| PN5 | passed | −0.3 to −5.3 %; first ply at 1.98 times the load, linear analysis 2.56 |
+| PN6 | passed | +7.7 %; 2e-9 |
+| PN7 | passed, not run before | see the table below |
+| PN8 | passed | 9.7 % |
+
+**The panel** (default mesh, checks on 48 × 30 elements): 1.038 kg, faces [−45/45/0/90], core 19 mm.
+
+| Requirement | Capacity over requirement |
+|---|---:|
+| lowest frequency 60.9 Hz (square of the ratio) | 1.03 |
+| first ply, 0.5 mm imperfection and large deflections | 1.29 |
+| growth of a delamination under 3, 2, 1 plies | 1.36, 1.42, 1.72 |
+| dimpling with half of its theoretical load | 1.53 |
+| fibre compression, linear | 1.66 |
+| bifurcation under the first launch case | 2.03 |
+| wrinkling with half of its theoretical load, linear and with large deflections | 2.14, 1.49 |
+| matrix tension (cooling), shear of the core, hole of 8 mm in tension | 2.49, 2.50, 2.59 |
+| the others | above 3.5 |
+
+First mode: 95.9 % of the mass normal to the panel.
+
+**What the steps contribute.** The continuous design weighs 0.964 kg; whole plies and core sheets cost 7.7 %. In every sequence the shares of the plies are the same, but ten of the twelve fail, by dimpling or by the growth of a delamination under three plies: a design by thickness alone would have missed it. The linear analysis puts the first ply failure at 2.5 times the load. With an imperfection of 0.5 mm on the side to which the load bends the panel, and with large deflections, it comes at 1.94.
+
+**Why the growth criterion and not the size.** At 1.5 times the loads a delamination of 5 mm under the outer ply already opens. A rule that no delamination may open would ask for flaws below the size that an inspection finds. The energy says that none of them grows, whatever its size, in one loading.
+
+**Faults of the tests.** DG4: a threshold guessed for random states; the formula itself was right. DG7: the index has 1e-12 below its root, so that its derivative exists at zero; the comparison is now one of the squares. DG8: two checks of a missing expansion could never be reached and were removed from `core/sandwich.py` and `core/sublaminate.py`; the laminate itself refuses. PN1: supports. PN4: the aggregated constraints adapt their factor from call to call, so SLSQP finds the optimum after 16 steps and then wanders within 1e-5; the test now asks for the mass and for feasibility.
+
+**Not shown:** strength of the hole in compression (no measured value in the repository), debonding of the face from the core (critical energy not known), growth of delaminations in shear and under repeated loads, inserts, random vibration. The optimum of the continuous step is a local one; two starts and two optimisers give the same.

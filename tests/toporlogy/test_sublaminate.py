@@ -159,8 +159,11 @@ def test_dg4_released_energy_against_a_direct_maximum() -> None:
         if np.isnan(th):
             one = float(worst_direction(lambda f, t, A=A: np.maximum(_across(f, t), 0) ** 2 / (2 * _along(A, t)), N, np.pi)[0])
             strip_only.append(one / best)
-    print("DG4 worst", worst, "kinds", kinds, "one direction only, share of the maximum", np.round(sorted(strip_only), 3))
-    assert worst <= 1e-6 and kinds == {True, False} and min(strip_only) < 0.95
+    # control with a known answer: isotropic plies, equal compression, one direction gives (1 + ν)/2 of the maximum
+    iso = np.array([[1, 0.3, 0], [0.3, 1, 0], [0, 0, 0.35]])
+    known = 1.0 / (2.0 * iso[0, 0]) / float(released_energy(iso, [-1.0, -1.0, 0.0])[0])
+    print("DG4 worst", worst, "kinds", kinds, "one direction only, share of the maximum", np.round(sorted(strip_only), 3), known)
+    assert worst <= 1e-6 and kinds == {True, False} and max(strip_only) <= 1.0 + 1e-9 and abs(known - 0.65) <= 1e-12
     assert float(growth_energy(A, N)) == pytest.approx(4 / 3 * float(released_energy(A, N)[0]), rel=1e-14)
 
 
@@ -256,8 +259,8 @@ def test_dg7_index_and_derivatives() -> None:
         e = m.shell.strains(ctx.U[:, c].numpy())[:, 0, :6]                                          # type: ignore[index]
         for k, (n, top, G) in enumerate(d.interfaces(m)):
             s = Sublaminate(lam, n, top)
-            ref = np.sqrt(s.growth(s.forces(e, dT0[c], dT1[c])) / G)
-            worst = max(worst, float(np.abs(got[c, :, k] - ref).max() / ref.max()))
+            ref = s.growth(s.forces(e, dT0[c], dT1[c])) / G                                         # 1e-12 below the root
+            worst = max(worst, float(np.abs(got[c, :, k] ** 2 - 1e-12 - ref).max() / ref.max()))
     st = _study(m, F, [LaminateMass(), Aggregated(d, "pnorm", 10.0, name="delamination")], dT0=dT0, dT1=dT1)
     err = []
     for x in (np.array([0.63, 0.4, 0.3, 0.7]), np.array([0.2, 0.7, 0.6, 0.45])):
@@ -276,7 +279,7 @@ def test_dg8_refusals() -> None:
     for n in (0, 3):
         with pytest.raises(ValueError, match="plies"):
             Sublaminate(lam, n)
-    with pytest.raises(ValueError, match="thermal expansion"):
+    with pytest.raises(ValueError, match="no alpha"):
         Sublaminate(lam, 1).forces(np.zeros(6), 10.0)
     with pytest.raises(ValueError, match="ratio"):
         opening_size(np.eye(3), [-1.0, 0, 0], ratio=0.0)

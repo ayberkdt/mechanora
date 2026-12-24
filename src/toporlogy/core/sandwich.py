@@ -367,9 +367,7 @@ class SandwichSection:
         lam, e = self.laminate, np.asarray(strains, float)
         zm = 0.5 * (lam.z[:-1] + lam.z[1:])
         eps = e[..., None, :3] + zm[:, None] * e[..., None, 3:6]
-        if dT0 or dT1:
-            if lam.alpha_bar is None:
-                raise ValueError("a temperature change needs the thermal expansion of every ply")
+        if dT0 or dT1:                                                       # refuses plies without an expansion
             eps = eps - (dT0 + zm * dT1)[:, None] * lam.alpha_bar
         n = np.einsum("kij,...kj->...ki", lam.Qbar, eps) * lam.thicknesses[:, None]
         return np.stack([n[..., :self.core, :].sum(-2), n[..., self.core + 1:, :].sum(-2)], -2)

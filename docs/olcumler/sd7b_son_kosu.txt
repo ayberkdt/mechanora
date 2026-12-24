@@ -1,0 +1,100 @@
+DG1 circle 6.957767695325856e-12 ellipse 6.956879516906156e-12 turned 8.881784197001252e-16 long ellipse over strip [1.0507458162467627, 1.023753812395592, 1.0119124295532855]
+.DG2 [0.0] load that opens over that of the shell: reduced [ 0.0031 -0.0033 -0.0054 -0.0025] D alone [ 0.003 -0.003 -0.005 -0.003]
+.DG2 [45.0, -45.0] load that opens over that of the shell: reduced [0.0044 0.0032 0.007  0.0061] D alone [1.406 1.416 1.408 1.448]
+.DG2 [45.0, 0.0, 90.0] load that opens over that of the shell: reduced [-0.1446 -0.2073 -0.123  -0.0744] D alone [0.576 0.635 0.912 0.729]
+.DG2 [45.0, 90.0, -45.0] load that opens over that of the shell: reduced [-0.0884 -0.0861 -0.0395 -0.0472] D alone [1.515 1.497 1.548 1.638]
+.DG3 n_c/n, deviation, G over n²/2a [[ 8.00000e-01 -2.17000e-03  6.78520e-01]
+ [ 5.00000e-01 -5.70000e-04  1.24928e+00]
+ [ 3.33330e-01 -3.10000e-04  1.33292e+00]
+ [ 2.00000e-01 -1.90000e-04  1.27976e+00]
+ [ 1.00000e-01 -1.20000e-04  1.16986e+00]]
+.DG4 worst 2.462563573196741e-09 kinds {False, True} one direction only, share of the maximum [0.959 0.983 0.984 0.998 1.   ] 0.65
+.DG5 near buckling
+[0.0036 0.0024 0.0018]
+share of R
+[0.049 0.092 0.163 0.302 0.421 0.526 0.61  0.668 0.71  0.756 0.797 0.831
+ 0.858 0.887 0.911 0.934]
+[0.057 0.107 0.189 0.349 0.481 0.591 0.673 0.724 0.761 0.799 0.835 0.863
+ 0.885 0.909 0.929 0.948]
+[0.062 0.116 0.206 0.378 0.518 0.632 0.711 0.759 0.791 0.825 0.856 0.881
+ 0.901 0.922 0.939 0.955]
+.DG6 [45.0, -45.0] all directions [0.027 0.089 0.2   0.337 0.476 0.519 0.652]
+.DG6 [30.0] all directions [0.027 0.088 0.194 0.321 0.454 0.567 0.663]
+.DG6 [45.0, 0.0, 90.0] all directions [0.023 0.078 0.179 0.312 0.455 0.571 0.664]
+.DG6 [20.0] one direction [0.015 0.052 0.125 0.226 0.342 0.434 0.499]
+.DG7 against the section by section value 4.840591109374773e-15 derivatives [1.8575726733097338e-06, 3.4851674962671368e-06]
+..SW1 5.207526099448856e-06 [-0.00033322225920073834, -0.0001666388934609131] 1.0724754417879012e-13 opposite face -0.0
+.SW2 9.138775725103798e-05 -3.098199474749208e-11
+.SW3 honeycomb {'compression': 0.0096, 'bending': 0.012, 'one face': 0.0113, 'shear': 0.0095}
+.SW3 weak honeycomb {'compression': 0.0053, 'bending': 0.0062, 'one face': 0.006, 'shear': 0.0053}
+.SW3 foam {'compression': 0.0037, 'bending': 0.0038, 'one face': 0.0038, 'shear': 0.0037}
+.SW3 foam, thick faces {'bending': 0.004, 'one face': 0.0039}
+.SW3 weak foam {'compression': 0.0014, 'bending': 0.0017, 'one face': 0.0017, 'shear': 0.0014}
+.SW3b [0.0048 0.0159 0.0254 0.0119 0.0195 0.0144]
+.SW4 -0.0001162170231779891 [(0.0, 2.6779708525825896e-05), (0.0, 2.476190018363411e-06), (0.0, 3.3122169451615946e-09)]
+.SW5 1.734723475976807e-18 -2.5751386906858187e-05 wavelength 418.879020478639 against three dimensions -0.005925847452824984
+.SW6 2.220446049250313e-16 [array([0.82293243, 0.82293243]), array([0.82293243, 0.82293243])]
+.SW7 False deflection -0.00650635839422431 face force -0.010153445575929454 core shear 0.004822562905190342
+xSW7 True deflection -0.0005888614135669545 face force -0.0008235222352607208 core shear 0.004822562905190342
+.SW8 {'mass': '1.4e-11', 'wrinkling': '6.5e-07', 'dimpling': '1.6e-06', 'crimping': '1.2e-09', 'core': '3.1e-09'}
+.SW9 [0.45945482 5.65137455] 0.000789805244043718 {'wrinkling': 0.7711979181967564, 'dimpling': 1.0052548533379708, 'crimping': 0.39212221637114264, 'buckling': np.float64(1.0008754885399311)} SLSQP [0.4602582 5.6489067] 0.0007908157766464331 {'wrinkling': 0.7711733709343661, 'dimpling': 1.0000000000000004, 'crimping': 0.39215863390179356, 'buckling': np.float64(0.9999999999999983)}
+.SW10 turned core 1.9997494558381586 handbook in bending -0.2625115495923481
+..
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+============================= slowest 6 durations ==============================
+13.59s call     tests/toporlogy/test_sandwich.py::test_sw9_the_lightest_sandwich_plate
+8.74s call     tests/toporlogy/test_sublaminate.py::test_dg6_no_blister_releases_more[angles2-alpha2]
+6.82s call     tests/toporlogy/test_sandwich.py::test_sw3b_laminated_faces_and_a_turned_core
+6.79s call     tests/toporlogy/test_sublaminate.py::test_dg6_no_blister_releases_more[angles3-alpha3]
+5.82s call     tests/toporlogy/test_sublaminate.py::test_dg6_no_blister_releases_more[angles0-alpha0]
+5.36s call     tests/toporlogy/test_sublaminate.py::test_dg6_no_blister_releases_more[angles1-alpha1]
+=========================== short test summary info ============================
+XFAIL tests/toporlogy/test_sandwich.py::test_sw7_allens_strip[as registered] - pre-registered SW7 failed: face force 1.015 % > 1 %; the thin-face formula leaves out the bending stiffness of the core, 0.94 % here; see the complete formula
+30 passed, 1 xfailed in 73.07s (0:01:13)
+PN1 plate [0.65699184 0.07297667 0.07289887] cantilever [0.61318393 0.18837182 0.06484476] all modes [1. 1. 1.] of the total [0.9404711 0.9404711 0.9404711]
+.PN2 polynomials [[np.float64(60.96104723435922), np.float64(3.0342308735568633), np.float64(22.813983026928813), np.float64(-1.5521568413106848)], [np.float64(60.90976990392212), np.float64(3.0334771958500792), np.float64(22.811552606419276), np.float64(-1.556252343982006)]] shell [60.90447432  3.04184937 22.98543098 -1.55420247] deviation [-8.69414012e-05  2.75992511e-03  7.62238203e-03 -1.31718394e-03]
+.PN3 (-45.0, 45.0, 0.0, 90.0) 19.0 1.038144 checked 16 pass {18.0: [], 19.0: [(45.0, -45.0, 0.0, 90.0), (-45.0, 45.0, 0.0, 90.0)]}
+.PN4 GCMMA 0.947551243508953 ['frequency_ratio', 'zone 0 dimpling'] SLSQP 0.9475505542991008 2.8270556975407146e-06 18
+.PN5 {'bifurcation': 3.1325100414629707, 'amplitude_mm': 0.5, 'first_ply_failure': 1.980957684777265, 'wrinkling': 2.2946203758297754, 'largest_factor_computed': 2.3493825310972283, 'deflection_mm': 12.731047367505635, 'rotation': 0.07672003499633835} deflection [-0.0033 -0.0076 -0.012  -0.0166 -0.0214 -0.0264 -0.0318 -0.0377 -0.0444
+ -0.0525] first ply failure of the linear analysis 2.5631599267906138
+.PN6 {'strength_mpa': 404.4565507802755, 'first_damage_mpa': 182.64051728211805, 'face_stress_mpa': 95.41984732824427, 'margin': 2.8258031014515246, 'passed_largest_load': 1.0, 'tested_mpa': 375.7} [{'outer_plies': 1, 'opens_from_mm': 5.905777182014089, 'energy_n_mm': 0.06286773358404193, 'energy_over_critical': 0.22663206050483756}, {'outer_plies': 2, 'opens_from_mm': 7.725946085466242, 'energy_n_mm': 0.12248027447644222, 'energy_over_critical': 0.44152946819193306}, {'outer_plies': 3, 'opens_from_mm': 14.713433472422736, 'energy_n_mm': 0.13463133515045678, 'energy_over_critical': 0.4853328592301975}, {'outer_plies': 4, 'opens_from_mm': 20.33590155907658, 'energy_n_mm': 0.38305315450593014, 'energy_over_critical': None}] [0.47605888344283376, 0.664476837964976, 0.6966583518699805] [0.4760588834451969, 0.664476837966669, 0.6966583518715954]
+.PN8 without the shear of the core 67.4296307173469 shell 61.44762019545858
+.
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+============================= slowest 9 durations ==============================
+101.89s call     tests/toporlogy/test_composite_panel.py::test_pn4_continuous_design_against_slsqp
+48.59s call     tests/toporlogy/test_composite_panel.py::test_pn3_every_sequence_with_the_next_core
+6.05s call     tests/toporlogy/test_composite_panel.py::test_pn2_panel_against_a_polynomial_solution
+4.19s call     tests/toporlogy/test_composite_panel.py::test_pn6_hole_and_delaminations
+1.80s call     tests/toporlogy/test_composite_panel.py::test_pn5_an_imperfect_panel
+1.46s call     tests/toporlogy/test_composite_panel.py::test_pn8_a_wrong_model_is_seen
+0.28s call     tests/toporlogy/test_composite_panel.py::test_pn1_effective_masses
+
+(2 durations < 0.005s hidden.  Use -vv to show these durations.)
+7 passed, 1 deselected in 164.77s (0:02:44)
+PN7 {'assumed': {'G23': 3130.0, 'nu23': 0.45, 'S23': 80.0, 'ply density': 1.57e-09, 'ply expansion': (-5e-07, 2.6e-05), 'core Ez, GL, GW': (1000.0, 310.0, 150.0), 'core density': 5e-11, 'core S13, S23': (1.5, 0.85), 'core cell': 4.8, 'core expansion': (2.3e-05, 2.3e-05)}, 'continuous': {'thicknesses': {'t45': 0.10762695902292158, 't0': 0.10925667579521815, 't90': 0.1279599809080107, 'c': 19.791137866367066}, 'panel_mass_kg': 0.9641257992121811, 'feasible': True, 'iterations': 23, 'active': ['frequency_ratio', 'zone 0 dimpling']}, 'whole_plies': {'half': (-45.0, 45.0, 0.0, 90.0), 'core': 19.0, 'panel_mass_kg': 1.038144, 'checked': 25, 'excluded': [{'plies': 4, 'core': 6, 'panel_mass_kg': 0.7781440000000001, 'margin': 0.13275842247200437, 'bound': 0.1350276724315212, 'needed': 1.0, 'checked': 1, 'result': 'no sequence is stiff enough'}, {'plies': 4, 'core': 7, 'panel_mass_kg': 0.7981440000000001, 'margin': 0.17458872383448312, 'bound': 0.17706666565430612, 'needed': 1.0, 'checked': 1, 'result': 'no sequence is stiff enough'}, {'plies': 4, 'core': 8, 'panel_mass_kg': 0.8181440000000001, 'margin': 0.22169720756312197, 'bound': 0.22437496320781353, 'needed': 1.0, 'checked': 1, 'result': 'no sequence is stiff enough'}, {'plies': 4, 'core': 9, 'panel_mass_kg': 0.838144, 'margin': 0.2739505885506656, 'bound': 0.27681978254167805, 'needed': 1.0, 'checked': 1, 'result': 'no sequence is stiff enough'}, {'plies': 4, 'core': 10, 'panel_mass_kg': 0.858144, 'margin': 0.3312216887021664, 'bound': 0.3342743963217172, 'needed': 1.0, 'checked': 1, 'result': 'no sequence is stiff enough'}, {'plies': 4, 'core': 11, 'panel_mass_kg': 0.878144, 'margin': 0.39338882732341784, 'bound': 0.396617532618977, 'needed': 1.0, 'checked': 1, 'result': 'no sequence is stiff enough'}, {'plies': 4, 'core': 12, 'panel_mass_kg': 0.898144, 'margin': 0.4603353306977878, 'bound': 0.46373289141407237, 'needed': 1.0, 'checked': 1, 'result': 'no sequence is stiff enough'}, {'plies': 4, 'core': 13, 'panel_mass_kg': 0.9181440000000001, 'margin': 0.5319491263621161, 'bound': 0.5355087440448982, 'needed': 1.0, 'checked': 1, 'result': 'no sequence is stiff enough'}, {'plies': 4, 'core': 14, 'panel_mass_kg': 0.9381440000000001, 'margin': 0.608122400005367, 'bound': 0.6118375941140468, 'needed': 1.0, 'checked': 1, 'result': 'no sequence is stiff enough'}, {'plies': 5, 'core': 6, 'panel_mass_kg': 0.9426800000000001, 'margin': 0.14658965440703706, 'bound': 0.18516983053846373, 'needed': 1.0, 'checked': 1, 'result': 'no sequence is stiff enough'}, {'plies': 4, 'core': 15, 'panel_mass_kg': 0.9581440000000001, 'margin': 0.6887513001833673, 'bound': 0.6926158853981667, 'needed': 1.0, 'checked': 1, 'result': 'no sequence is stiff enough'}, {'plies': 5, 'core': 7, 'panel_mass_kg': 0.9626800000000001, 'margin': 0.1923276730087029, 'bound': 0.24100892781507285, 'needed': 1.0, 'checked': 1, 'result': 'no sequence is stiff enough'}, {'plies': 4, 'core': 16, 'panel_mass_kg': 0.9781440000000001, 'margin': 0.7080357614860786, 'bound': 0.7777437466626118, 'needed': 1.0, 'checked': 1, 'result': 'no sequence is stiff enough'}, {'plies': 5, 'core': 8, 'panel_mass_kg': 0.9826800000000001, 'margin': 0.24377952085712173, 'bound': 0.3035449292696452, 'needed': 1.0, 'checked': 1, 'result': 'no sequence is stiff enough'}, {'plies': 4, 'core': 17, 'panel_mass_kg': 0.9981440000000001, 'margin': 0.725249975164861, 'bound': 0.8671247661053023, 'needed': 1.0, 'checked': 1, 'result': 'no sequence is stiff enough'}, {'plies': 5, 'core': 9, 'panel_mass_kg': 1.00268, 'margin': 0.30079595622609223, 'bound': 0.3725740312630699, 'needed': 1.0, 'checked': 1, 'result': 'no sequence is stiff enough'}, {'plies': 4, 'core': 18, 'panel_mass_kg': 1.018144, 'margin': 0.741339902559545, 'bound': 0.9606657900427652, 'needed': 1.0, 'checked': 1, 'result': 'no sequence is stiff enough'}, {'plies': 5, 'core': 10, 'panel_mass_kg': 1.02268, 'margin': 0.36323462453462696, 'bound': 0.4479021363728858, 'needed': 1.0, 'checked': 1, 'result': 'no sequence is stiff enough'}], 'broken_rules': []}, 'margins': {'frequency': 1.0303763868286377, 'buckling, launch 1': 2.027899577158735, 'buckling, launch 2': 15.465628091009906, 'fibre tension': 4.20361627305755, 'fibre compression': 1.6631591971474713, 'matrix tension': 2.493790905736555, 'matrix compression': 3.5759626976323062, 'wrinkling': 2.137333344884037, 'dimpling': 1.5254845311622052, 'crimping': 13.126673948789204, 'core shear': 2.501039358898147, 'shear between the plies': 240.1391121778312, 'delamination, 1 outer ply': 1.7233689385903521, 'delamination, 2 outer plies': 1.4190168967680057, 'delamination, 3 outer plies': 1.3557915658185973}, 'dynamics': {'frequencies_hz': [60.90447432318147, 237.20601975254093, 243.5046263262901, 458.0779380066773, 483.6489361588467, 573.7526641794987, 574.5170820565451, 630.4131246963386], 'effective_mass_share': [[1.706000669352566e-37, 1.4556147476600543e-38, 0.9591348571118907], [9.107799837701919e-33, 5.085119393370189e-32, 5.411740229905997e-32], [4.475508398591011e-36, 1.1155470032955795e-34, 4.186964918148974e-32], [5.852322943775156e-32, 1.2183759516413634e-32, 2.8337738655257544e-06], [1.1849393902844492e-30, 9.809547005852658e-33, 0.004040780450947808], [0.9380724020883876, 9.551710189556625e-31, 7.632590968699089e-30], [4.1103593027862485e-27, 5.589683120252534e-32, 0.0018814043748914121], [6.709226490791375e-31, 0.9226469632036702, 7.7282867268527e-34]], 'total_mass_kg': 13.038144000000047}, 'beyond_buckling': {'bifurcation': 3.0624249287783236, 'amplitude_mm': 0.5, 'first_ply_failure': 1.9360365613179675, 'wrinkling': 2.241292378796771, 'largest_factor_computed': 2.296818696583743, 'deflection_mm': 12.73414754915031, 'rotation': 0.07903455781089612}, 'hole': {'strength_mpa': 404.4565507802755, 'first_damage_mpa': 182.64051728211805, 'face_stress_mpa': 104.02361185276607, 'margin': 2.592081698738033, 'passed_largest_load': 1.0, 'tested_mpa': 375.7}, 'delaminations': [{'outer_plies': 1, 'opens_from_mm': 5.288442155637543, 'energy_n_mm': 0.09340065772326717, 'energy_over_critical': 0.3367002801848132}, {'outer_plies': 2, 'opens_from_mm': 7.468749497142643, 'energy_n_mm': 0.13776259761972245, 'energy_over_critical': 0.4966207556586967}, {'outer_plies': 3, 'opens_from_mm': 14.039028769564968, 'energy_n_mm': 0.1509108971454139, 'energy_over_critical': 0.5440190956936334}, {'outer_plies': 4, 'opens_from_mm': 19.688086469757263, 'energy_n_mm': 0.4135323832444674, 'energy_over_critical': None}], 'governing': 'frequency'} from 24 to 48 elements {'frequency': -0.0176, 'buckling, launch 1': -0.0067, 'buckling, launch 2': -0.0194, 'fibre tension': -0.0016, 'fibre compression': -0.0064, 'matrix tension': -0.0, 'matrix compression': -0.0035, 'wrinkling': -0.0086, 'dimpling': -0.0178, 'crimping': -0.0, 'core shear': -0.0651, 'shear between the plies': -0.0737, 'delamination, 1 outer ply': -0.0121, 'delamination, 2 outer plies': -0.016, 'delamination, 3 outer plies': -0.0155}
+.
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+============================= slowest 3 durations ==============================
+276.33s call     tests/toporlogy/test_composite_panel.py::test_pn7_complete_run
+
+(2 durations < 0.005s hidden.  Use -vv to show these durations.)
+1 passed, 7 deselected in 276.99s (0:04:36)

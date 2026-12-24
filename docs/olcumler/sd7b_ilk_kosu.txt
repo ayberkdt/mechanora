@@ -1,0 +1,196 @@
+DG1 circle 6.957767695325856e-12 ellipse 6.956879516906156e-12 turned 8.881784197001252e-16 long ellipse over strip [1.0507458162467627, 1.023753812395592, 1.0119124295532855]
+.DG2 [0.0] load that opens over that of the shell: reduced [ 0.0031 -0.0033 -0.0054 -0.0025] D alone [ 0.003 -0.003 -0.005 -0.003]
+.DG2 [45.0, -45.0] load that opens over that of the shell: reduced [0.0044 0.0032 0.007  0.0061] D alone [1.406 1.416 1.408 1.448]
+.DG2 [45.0, 0.0, 90.0] load that opens over that of the shell: reduced [-0.1446 -0.2073 -0.123  -0.0744] D alone [0.576 0.635 0.912 0.729]
+.DG2 [45.0, 90.0, -45.0] load that opens over that of the shell: reduced [-0.0884 -0.0861 -0.0395 -0.0472] D alone [1.515 1.497 1.548 1.638]
+.DG3 n_c/n, deviation, G over n²/2a [[ 8.00000e-01 -2.17000e-03  6.78520e-01]
+ [ 5.00000e-01 -5.70000e-04  1.24928e+00]
+ [ 3.33330e-01 -3.10000e-04  1.33292e+00]
+ [ 2.00000e-01 -1.90000e-04  1.27976e+00]
+ [ 1.00000e-01 -1.20000e-04  1.16986e+00]]
+.DG4 worst 2.462563573196741e-09 kinds {False, True} one direction only, share of the maximum [0.959 0.983 0.984 0.998 1.   ]
+FDG5 near buckling
+[0.0036 0.0024 0.0018]
+share of R
+[0.049 0.092 0.163 0.302 0.421 0.526 0.61  0.668 0.71  0.756 0.797 0.831
+ 0.858 0.887 0.911 0.934]
+[0.057 0.107 0.189 0.349 0.481 0.591 0.673 0.724 0.761 0.799 0.835 0.863
+ 0.885 0.909 0.929 0.948]
+[0.062 0.116 0.206 0.378 0.518 0.632 0.711 0.759 0.791 0.825 0.856 0.881
+ 0.901 0.922 0.939 0.955]
+.DG6 [45.0, -45.0] all directions [0.027 0.089 0.2   0.337 0.476 0.519 0.652]
+.DG6 [30.0] all directions [0.027 0.088 0.194 0.321 0.454 0.567 0.663]
+.DG6 [45.0, 0.0, 90.0] all directions [0.023 0.078 0.179 0.312 0.455 0.571 0.664]
+.DG6 [20.0] one direction [0.015 0.052 0.125 0.226 0.342 0.434 0.499]
+.DG7 against the section by section value 6.099629270158906e-05 derivatives [1.8575726733097338e-06, 3.4851674962671368e-06]
+FF
+=================================== FAILURES ===================================
+______________ test_dg4_released_energy_against_a_direct_maximum _______________
+
+    def test_dg4_released_energy_against_a_direct_maximum() -> None:
+        """max over E = L Lᵀ of −N : E − ½ E : A : E."""
+        rng, worst, kinds, strip_only = np.random.default_rng(5), 0.0, set(), []
+        for k in range(24):
+            lam = Laminate.from_angles(PLY, list(rng.choice([0.0, 45.0, -45.0, 90.0, 20.0], size=3)), T)
+            N = rng.normal(size=3) * (1.0, 1.0, 0.4) - (1.5 * (k % 2), 1.5 * (k % 2), 0.0)
+            A = lam.A / np.abs(lam.A).max()
+    
+            def lost(v: np.ndarray, A: np.ndarray = A, N: np.ndarray = N) -> float:
+                e = np.array([v[0] ** 2, v[1] ** 2 + v[2] ** 2, 2 * v[0] * v[1]])
+                return float(N @ e + 0.5 * e @ A @ e)
+            best = -min(minimize(lost, rng.normal(size=3), method="BFGS", options={"gtol": 1e-12}).fun for _ in range(8))
+            R, th = released_energy(A, N)
+            kinds.add(bool(np.isnan(th)))
+            worst = max(worst, abs(float(R) - best) / max(abs(best), 1e-3))
+            if np.isnan(th):
+                one = float(worst_direction(lambda f, t, A=A: np.maximum(_across(f, t), 0) ** 2 / (2 * _along(A, t)), N, np.pi)[0])
+                strip_only.append(one / best)
+        print("DG4 worst", worst, "kinds", kinds, "one direction only, share of the maximum", np.round(sorted(strip_only), 3))
+>       assert worst <= 1e-6 and kinds == {True, False} and min(strip_only) < 0.95
+E       assert (2.462563573196741e-09 <= 1e-06 and {False, True} == {False, True}
+E         
+E         Use -v to get more diff and 0.9594674457331819 < 0.95)
+E        +  where 0.9594674457331819 = min([0.9978297753380526, 0.9833537390638903, 0.9594674457331819, 0.9842362549906881, 0.9999992420801516])
+
+tests/toporlogy/test_sublaminate.py:163: AssertionError
+________________________ test_dg7_index_and_derivatives ________________________
+
+    def test_dg7_index_and_derivatives() -> None:
+        v = [DesignVariable("a", -90, 90), DesignVariable("t", 0.05, 0.4), DesignVariable("c", 5.0, 40.0), DesignVariable("u", 0.05, 0.3)]
+        lay = LayUp((Layer(CFRP, "a", "t"), Layer(CFRP, 90.0, "u"), Layer(CFRP, "-a", "t"), Layer(CORE, 0.0, "c"),
+                     Layer(CFRP, "a", "u"), Layer(CFRP, 0.0, "t")))
+        mesh = flat_rectangle(300.0, 200.0, 8, 6)
+        m = LaminateModel(mesh, lay, v, held(mesh, {"left": tuple(range(6))}))
+        F = np.stack([m.shell.line_load(mesh.node_sets["right"], (-9000.0, 3000.0, 0.0)), m.shell.pressure_load(-0.02)], 1)
+        dT0, dT1, q = [-60.0, 20.0], [0.0, 1.0], torch.tensor([35.0, 0.2, 12.0, 0.15], dtype=torch.float64)
+        phys, d = LaminatePhysics(m, dT0, dT1), DelaminationIndex(0.3, 0.8)
+        ctx = EvalContext(None, None, q, phys.solve(q, F), physics=phys)                                # type: ignore[arg-type]
+        got, lam, worst = d.per_zone(ctx)[0].numpy()[..., 0], m.laminates(q.numpy())[0], 0.0
+        assert [i[:2] for i in d.interfaces(m)] == [(1, False), (2, False), (1, True), (3, False), (2, True)]
+        for c in (0, 1):
+            e = m.shell.strains(ctx.U[:, c].numpy())[:, 0, :6]                                          # type: ignore[index]
+            for k, (n, top, G) in enumerate(d.interfaces(m)):
+                s = Sublaminate(lam, n, top)
+                ref = np.sqrt(s.growth(s.forces(e, dT0[c], dT1[c])) / G)
+                worst = max(worst, float(np.abs(got[c, :, k] - ref).max() / ref.max()))
+        st = _study(m, F, [LaminateMass(), Aggregated(d, "pnorm", 10.0, name="delamination")], dT0=dT0, dT1=dT1)
+        err = []
+        for x in (np.array([0.63, 0.4, 0.3, 0.7]), np.array([0.2, 0.7, 0.6, 0.45])):
+            ev = st.evaluate(x)
+            a, b = np.vstack([ev.df0, ev.dg])[1], _differences(st, x, 1e-4)[1]
+            err.append(float(np.abs(a - b).max() / np.abs(b).max()))
+        plain = LaminateModel(mesh, LayUp((Layer(CFRP, 0.0, 0.2), Layer(CFRP, 90.0, 0.2), Layer(CFRP, 45.0, "t")), True), v[1:2],
+                              m.shell.fixed)
+        print("DG7 against the section by section value", worst, "derivatives", err)
+>       assert worst <= 1e-8 and max(err) <= 1e-5
+E       assert (6.099629270158906e-05 <= 1e-08)
+
+tests/toporlogy/test_sublaminate.py:270: AssertionError
+______________________________ test_dg8_refusals _______________________________
+
+    def test_dg8_refusals() -> None:
+        lam = Laminate.from_angles(PLY, [0.0, 90.0, 0.0], T)
+        for n in (0, 3):
+            with pytest.raises(ValueError, match="plies"):
+                Sublaminate(lam, n)
+>       with pytest.raises(ValueError, match="thermal expansion"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'thermal expansion'
+E         Actual message: 'thermal strain requested but plies [0, 1, 2] have no alpha'
+
+tests/toporlogy/test_sublaminate.py:279: AssertionError
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+FAILED tests/toporlogy/test_sublaminate.py::test_dg4_released_energy_against_a_direct_maximum
+FAILED tests/toporlogy/test_sublaminate.py::test_dg7_index_and_derivatives - ...
+FAILED tests/toporlogy/test_sublaminate.py::test_dg8_refusals - AssertionErro...
+3 failed, 11 passed in 29.21s
+PN1 plate [0.65699184 0.07297667 0.07289887] cantilever [0.61318393 0.18837182 0.06484476] all modes [1.06308045e-58 1.19272525e-56 8.63271464e-01] of the total [0.9404711 0.9404711 0.9404711]
+FPN2 polynomials [[np.float64(60.96104723435922), np.float64(3.0342308735568633), np.float64(22.813983026928813), np.float64(-1.5521568413106848)], [np.float64(60.90976990392212), np.float64(3.0334771958500792), np.float64(22.811552606419276), np.float64(-1.556252343982006)]] shell [60.90447432  3.04184937 22.98543098 -1.55420247] deviation [-8.69414012e-05  2.75992511e-03  7.62238203e-03 -1.31718394e-03]
+.PN3 (-45.0, 45.0, 0.0, 90.0) 19.0 1.038144 checked 16 pass {18.0: [], 19.0: [(45.0, -45.0, 0.0, 90.0), (-45.0, 45.0, 0.0, 90.0)]}
+.PN4 GCMMA 0.947551243508953 ['frequency_ratio', 'zone 0 dimpling'] SLSQP 0.9475482932589052 Iteration limit reached 100
+FPN5 {'bifurcation': 3.1325100414629707, 'amplitude_mm': 0.5, 'first_ply_failure': 1.980957684777265, 'wrinkling': 2.2946203758297754, 'largest_factor_computed': 2.3493825310972283, 'deflection_mm': 12.731047367505635, 'rotation': 0.07672003499633835} deflection [-0.0033 -0.0076 -0.012  -0.0166 -0.0214 -0.0264 -0.0318 -0.0377 -0.0444
+ -0.0525] first ply failure of the linear analysis 2.5631599267906138
+.PN6 {'strength_mpa': 404.4565507802755, 'first_damage_mpa': 182.64051728211805, 'face_stress_mpa': 95.41984732824427, 'margin': 2.8258031014515246, 'passed_largest_load': 1.0, 'tested_mpa': 375.7} [{'outer_plies': 1, 'opens_from_mm': 5.905777182014089, 'energy_n_mm': 0.06286773358404193, 'energy_over_critical': 0.22663206050483756}, {'outer_plies': 2, 'opens_from_mm': 7.725946085466242, 'energy_n_mm': 0.12248027447644222, 'energy_over_critical': 0.44152946819193306}, {'outer_plies': 3, 'opens_from_mm': 14.713433472422736, 'energy_n_mm': 0.13463133515045678, 'energy_over_critical': 0.4853328592301975}, {'outer_plies': 4, 'opens_from_mm': 20.33590155907658, 'energy_n_mm': 0.38305315450593014, 'energy_over_critical': None}] [0.47605888344283376, 0.664476837964976, 0.6966583518699805] [0.4760588834451969, 0.664476837966669, 0.6966583518715954]
+.PN8 without the shear of the core 67.4296307173469 shell 61.44762019545858
+.
+=================================== FAILURES ===================================
+__________________________ test_pn1_effective_masses ___________________________
+
+    def test_pn1_effective_masses() -> None:
+        """Closed forms: simply supported plate 64/(π⁴ m² n²), cantilever 0.6131, 0.1883, 0.0647; all modes together."""
+        sec = LaminateSection.isotropic(70000.0, 0.3, 1.0, rho=2.7e-9)
+        m = flat_rectangle(300.0, 200.0, 24, 16)
+        sh = LaminatedShell(m, sec, held(m, {"left": (0, 1, 2, 3), "right": (0, 1, 2, 3), "bottom": (0, 1, 2, 4), "top": (0, 1, 2, 4)}))
+        mass, total = sh.effective_masses(sh.modes(12)[1])
+        plate = np.sort(mass[:, 2] / total)[::-1][:3]
+        beam = flat_rectangle(200.0, 10.0, 40, 2)
+        cantilever = LaminatedShell(beam, LaminateSection.isotropic(70000.0, 0.0, 1.0, rho=2.7e-9), held(beam, {"left": tuple(range(6))}))
+        share, whole = cantilever.effective_masses(cantilever.modes(8)[1])
+        first = np.sort(share[:, 2] / whole)[::-1][:3]
+        small = flat_rectangle(30.0, 20.0, 3, 2)
+        few = LaminatedShell(small, sec, held(small, {"left": (0, 1, 2)}))
+        few.add_point_mass(small.node_sets["right"], 1e-6)
+        K, M, on = few.factorized()[0].toarray(), few.mass_matrix().toarray(), few.free
+        mu, v = eigh(M[np.ix_(on, on)], K)                              # the drilling rotations have no mass: μ = 0
+        phi = np.zeros((few.ndof, int((mu > 1e-9 * mu.max()).sum())))
+        phi[on] = v[:, mu > 1e-9 * mu.max()]
+        every, everything = few.effective_masses(phi)
+        r = np.zeros((few.ndof, 3))
+        for c in range(3):
+            r[c::6, c] = 1.0
+        red = (M @ r)[on]                                               # what the free nodes see when the supports move
+        want = np.einsum("ic,ic->c", red, np.linalg.lstsq(M[np.ix_(on, on)], red, rcond=1e-12)[0])
+        print("PN1 plate", plate, "cantilever", first, "all modes", every.sum(axis=0) / want, "of the total", want / everything)
+        assert np.abs(plate / (64 / np.pi ** 4 * np.array([1, 1 / 9, 1 / 9])) - 1).max() <= 0.02
+        assert np.abs(first / np.array([0.61308, 0.18830, 0.06474]) - 1).max() <= 0.02
+>       assert np.abs(every.sum(axis=0) / want - 1).max() <= 1e-6 and (want < everything).all()
+E       AssertionError: assert (np.float64(1.0) <= 1e-06)
+E        +  where np.float64(1.0) = <built-in method max of numpy.ndarray object at 0x7f8eaf0be5b0>()
+E        +    where <built-in method max of numpy.ndarray object at 0x7f8eaf0be5b0> = array([1.        , 1.        , 0.13672854]).max
+E        +      where array([1.        , 1.        , 0.13672854]) = <ufunc 'absolute'>(((array([2.61946665e-64, 2.93891590e-62, 2.12713047e-06]) / array([2.46403427e-06, 2.46403427e-06, 2.46403427e-06])) - 1))
+E        +        where <ufunc 'absolute'> = np.abs
+E        +        and   array([2.61946665e-64, 2.93891590e-62, 2.12713047e-06]) = <built-in method sum of numpy.ndarray object at 0x7f8eaf0bdd70>(axis=0)
+E        +          where <built-in method sum of numpy.ndarray object at 0x7f8eaf0bdd70> = array([[2.61946665e-64, 2.93891590e-62, 2.12713047e-06]]).sum
+
+tests/toporlogy/test_composite_panel.py:58: AssertionError
+___________________ test_pn4_continuous_design_against_slsqp ___________________
+
+    def test_pn4_continuous_design_against_slsqp() -> None:
+        """The same functions, another optimizer, another start."""
+        first, study = cp.continuous_design(12), cp.continuous_problem(12)
+        calls: dict[bytes, Any] = {}
+    
+        def ev(x: np.ndarray) -> Any:
+            k = np.asarray(x, float).tobytes()
+            if k not in calls:
+                calls[k] = study.evaluate(np.clip(x, 0, 1))
+            return calls[k]
+        x0, scale = np.array([0.6, 0.2, 0.5, 0.8]), ev(np.array([0.6, 0.2, 0.5, 0.8])).f0
+        out = minimize(lambda x: ev(x).f0 / scale, x0, jac=lambda x: ev(x).df0 / scale, method="SLSQP", bounds=[(0, 1)] * 4,
+                       constraints={"type": "ineq", "fun": lambda x: -ev(x).g, "jac": lambda x: -ev(x).dg},
+                       options={"ftol": 1e-9, "maxiter": 100})
+        print("PN4 GCMMA", first["panel_mass_kg"], first["active"], "SLSQP", out.fun * scale * 1e3, out.message, out.nit)
+>       assert out.success and first["feasible"] and abs(first["panel_mass_kg"] / (out.fun * scale * 1e3) - 1) <= 2e-3
+E       assert (False)
+E        +  where False =      message: Iteration limit reached\n     success: False\n      status: 9\n         fun: 0.35029511765578714\n          ...482e-01  2.514e-01]\n        nfev: 470\n        njev: 101\n multipliers: [ 7.034e-02  0.000e+00 ...  0.000e+00  0.000e+00].success
+
+tests/toporlogy/test_composite_panel.py:153: AssertionError
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+FAILED tests/toporlogy/test_composite_panel.py::test_pn1_effective_masses - A...
+FAILED tests/toporlogy/test_composite_panel.py::test_pn4_continuous_design_against_slsqp
+2 failed, 5 passed, 1 deselected in 434.19s (0:07:14)

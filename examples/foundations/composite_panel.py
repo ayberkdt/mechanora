@@ -1,9 +1,9 @@
 """A sandwich panel of a small satellite, from the loads to a stack of plies that can be laid, with one result for every
 way in which it can fail.
 
-    python examples/foundations/composite_panel.py                     # about 3 min
-    python examples/foundations/composite_panel.py --cells 12          # coarse, about 1 min
-    python examples/foundations/composite_panel.py --json panel.json
+    python examples/foundations/composite_panel.py                     # about 4 min
+    python examples/foundations/composite_panel.py --cells 12          # coarse, about 1.5 min
+    python examples/foundations/composite_panel.py --json panel.json --figure panel.png
 
 The panel, 800 × 500 mm, closes a bay of the satellite and rests on frames along its four edges; in its middle sits an
 electronics box of 12 kg. Faces of carbon fibre plies, core of honeycomb.
@@ -390,11 +390,47 @@ def run(cells: int = 24, say: Callable[[str], None] = print) -> dict[str, Any]:
             "governing": min(third, key=third.__getitem__)}
 
 
+def figure(result: dict[str, Any], path: str, most: float = 6.0) -> None:
+    """Capacity over requirement of every way to fail."""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    ink, soft = "#191919", "#666666"
+    names = {"frequency": "lowest frequency (squared)", "crimping": "shear crimping of the core"}
+    v = {names.get(k, k): x for k, x in result["margins"].items()}
+    for key, name in (("first_ply_failure", "first ply"), ("wrinkling", "wrinkling")):
+        if result["beyond_buckling"][key] is not None:
+            v[f"{name}, large deflections"] = result["beyond_buckling"][key] / SAFETY
+    v["hole of 8 mm in a face, tension"] = result["hole"]["margin"]
+    rows = sorted(v.items(), key=lambda q: q[1], reverse=True)
+    beyond, rows = [(k, x) for k, x in rows if x > most], [(k, x) for k, x in rows if x <= most]
+    fig, ax = plt.subplots(figsize=(9.0, 0.32 * len(rows) + 1.5), layout="constrained")
+    ax.barh([k for k, _ in rows], [x for _, x in rows], height=0.62, color="#257de0")
+    for i, (_, x) in enumerate(rows):
+        ax.text(x + 0.05, i, f"{x:.2f}", va="center", color=ink, fontsize=9)
+    ax.plot([1.0, 1.0], [-0.6, len(rows) - 0.4], color=ink, lw=1.2)
+    ax.text(1.0, len(rows) - 0.35, "required", ha="center", va="bottom", color=ink, fontsize=9)
+    w = result["whole_plies"]
+    face = "/".join(f"{a:g}" for a in w["half"])
+    ax.set_title(f"Capacity over requirement: {w['panel_mass_kg']:.2f} kg, faces [{face}], core {w['core']:g} mm\n",
+                 loc="left", fontsize=11, color=ink)
+    ax.set_xlabel("above the scale: " + ", ".join(f"{k} {x:.0f}" for k, x in reversed(beyond)), loc="left", fontsize=9,
+                  color=soft)
+    ax.set_xticks([])
+    ax.tick_params(length=0, labelsize=9, labelcolor=ink)
+    for side in ax.spines.values():
+        side.set_visible(False)
+    fig.savefig(path, dpi=150)
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--cells", type=int, default=24)
     ap.add_argument("--json", type=Path)
+    ap.add_argument("--figure", default="")
     a = ap.parse_args()
     result = run(a.cells)
     if a.json:
         a.json.write_text(json.dumps(result, indent=1, default=float) + "\n", encoding="utf-8")
+    if a.figure:
+        figure(result, a.figure)
