@@ -1,13 +1,13 @@
 # Geliştirme listesi (üretilmiş dosya; kaynak `backlog.json` ve `schemas/research_tasks.json`)
 
-93 işin 13'i bitti, 4'si kısmen bitti, 76'i açık (2026-12-24). "Bitti", bütün kabul ölçütlerinin ölçülmüş bir sonuçla karşılandığı anlamına gelir; dayanağı aşağıda ve ilgili ön kayıtta. Yeniden üretim: `python tests/toporlogy/test_backlog.py --write`; sıradakiler: `--ready`.
+93 işin 14'i bitti, 4'si kısmen bitti, 75'i açık (2026-12-24). "Bitti", bütün kabul ölçütlerinin ölçülmüş bir sonuçla karşılandığı anlamına gelir; dayanağı aşağıda ve ilgili ön kayıtta. Yeniden üretim: `python tests/toporlogy/test_backlog.py --write`; sıradakiler: `--ready`.
 
 | Aşama | Bitti | Kısmen | Açık |
 |:---|---:|---:|---:|
 | 0 Doğrusal olmayan çözücünün başarımı ve güvenilirliği | 3 | 1 | 0 |
 | 1 Bilimsel güvence ve malzeme sözleşmeleri | 4 | 0 | 5 |
 | 2 Bağımsız ve deneysel doğrulama | 4 | 1 | 5 |
-| 3 Genel türevlenebilir mekanik | 2 | 1 | 3 |
+| 3 Genel türevlenebilir mekanik | 3 | 1 | 2 |
 | 4 Genel ağda yapısal optimizasyon | 0 | 1 | 3 |
 | 5 Kompozit yapı mekaniği | 0 | 0 | 11 |
 | 6 Kırılma, doğrusal olmayan kararlılık, göçme | 0 | 0 | 10 |
@@ -189,6 +189,18 @@ Dilim: [SC2](../foundations/prereg/SC2_history_adjoint.md)
 Kanıt: `src/toporlogy/optimization/history_adjoint.py`, `tests/toporlogy/test_history_adjoint.py`.
 Kalan: the grid adjoint of J2 and the creep code keep all states; the general adjoint solves their problems.
 
+### WP15-T4 Olay kuralı: düzgün, kırık ve sıçramalı yanıtların etiketi — bitti
+
+Dilim: [SC4](../foundations/prereg/SC4_events.md)
+
+| Kabul ölçütü | Sonuç |
+|:---|:---|
+| bilinen beş olayda doğru etiket | met: six events, seven responses, all with the right class; four of them with closed forms of both slopes |
+| sıçramada türev döndürülmez, hata verilir | met: DerivativeRefused with the step and the place, 0.0195 to 0.0203 of the step against 0.0196 |
+
+Kanıt: `src/toporlogy/optimization/events.py`, `src/toporlogy/optimization/history_adjoint.py`, `tests/toporlogy/test_events.py`.
+Kalan: jumps tried on a bar only; a derivative through a jump is not offered (P17); no adjoint for contact, phase field and cohesive cracks.
+
 ### WP16-T1 YKN bağı: kaynak, denklem, kod, test ve ölçüm zinciri — bitti
 
 Dilim: [SB6](../foundations/prereg/SB6_traceability.md)
@@ -291,7 +303,7 @@ Kalan: one million unknowns need about 16 GB with this factor; not tried.
 | WP04-T4 | Elastik-plastik J, direnç eğrisi ve üç eksenlilik ölçümü | 6 | E | açık | WP11-T3 |
 | WP04-T5 | Yumuşamanın düzenlileştirilmesi: GTN ve sünek hasar için mikromorfik alan | 6 | E | açık | WP11-T3 |
 | WP04-T6 | Karışık modda çatlak yönü ve adım adım büyüme | 6 | E | açık | WP03-T10 |
-| WP04-T7 | Kırılma bilinçli topoloji optimizasyonu | 6 | later | açık | WP04-T2, WP15-T4 |
+| WP04-T7 | Kırılma bilinçli topoloji optimizasyonu | 6 | later | açık | WP04-T2 |
 | WP05-T1 | Tek kristal modeli: hıza bağlı kayma, sonlu deformasyon, gizil pekleşme | 8 | F | açık | — |
 | WP05-T2 | Yönelim altyapısı: HCP kayma sistemleri, dörtlü (quaternion) alanı, simetri | 8 | F | açık | — |
 | WP05-T3 | Doğrusal olmayan FFT çok kristal çözücüsü | 8 | F | açık | WP05-T1 |
@@ -310,16 +322,16 @@ Kalan: one million unknowns need about 16 GB with this factor; not tried.
 | WP08-T2 | Çok eksenli rastgele yorulma: gerilme çapraz tayfından ömür | 7 | E | açık | WP12-T3, WP08-T1 |
 | WP08-T3 | Sürünme hasarı ve kopma ömrü, uzun dönem belirsizliği | 7 | E | açık | WP02-T5 |
 | WP08-T4 | Çatlak büyümesi: eşik, kritik tokluk ve gecikme; K katsayısı FE'den | 7 | E | açık | WP03-T10 |
-| WP08-T5 | Yorulma kısıtlı topoloji optimizasyonu (yüksek çevrim) | 7 | E | açık | WP08-T1, WP15-T4 |
+| WP08-T5 | Yorulma kısıtlı topoloji optimizasyonu (yüksek çevrim) | 7 | E | açık | WP08-T1 |
 | WP08-T6 | Sürünme-yorulma ömrü kısıtlı tasarım | 7 | later | açık | WP08-T3, WP02-T3 |
 | WP09-T1 | HistoryProblem'de teğet öngörücü, çizgi arama ve adım denetimi | 0 | A | bitti | — |
-| WP09-T2 | Doğrusal olmayan kararlılık Study yanıtı: limit yük ve son yük | 6 | E | açık | WP15-T4 |
+| WP09-T2 | Doğrusal olmayan kararlılık Study yanıtı: limit yük ve son yük | 6 | E | açık | — |
 | WP09-T3 | Başlangıç burkulma sonrası katsayıları ve kusura dayanıklı tasarım | 6 | E | açık | WP09-T2 |
 | WP09-T4 | Katmanlı kabukta geometrik rijitlik ve burkulma yanıtı | 5 | D | açık | WP03-T1 |
 | WP10-T1 | Eşleşmeyen ağlarda yüzey-yüzey temas (küçük kayma, dual mortar) | 7 | E | açık | — |
 | WP10-T2 | Üç boyutta Coulomb sürtünmesi | 7 | E | açık | WP10-T1 |
 | WP10-T3 | Ön yüklü cıvatanın FE modeli ve 5020B formülleriyle karşılaştırma | 7 | E | açık | WP10-T1 |
-| WP10-T4 | Temas içeren tasarımda türev: etkin küme adjointi ve üçüncü ortam | 7 | E | açık | WP10-T1, WP15-T4 |
+| WP10-T4 | Temas içeren tasarımda türev: etkin küme adjointi ve üçüncü ortam | 7 | E | açık | WP10-T1 |
 | WP11-T1 | Eleman çarpımlarının iki adımda kurulması (yedi yer) | 0 | A | kısmen | — |
 | WP11-T2 | Genel ağda fizik operatörü: gerilme, burkulma, modal ve yük durumu desteği | 4 | C | kısmen | — |
 | WP11-T3 | Sıkışmaz plastik akış için F-bar ya da karma u–p (HistoryProblem) | 6 | C | açık | — |
@@ -340,7 +352,7 @@ Kalan: one million unknowns need about 16 GB with this factor; not tried.
 | WP15-T1 | Genel geçmiş adjointi: HistoryProblem'in tasarım ve parametre türevi | 3 | C | bitti | — |
 | WP15-T2 | Türev sözleşmesi: modelin vektör–Jacobian çarpımı | 3 | C | bitti | — |
 | WP15-T3 | Checkpoint (revolve) bütün geçmiş adjointlerinde | 3 | C | kısmen | — |
-| WP15-T4 | Olay kuralı: düzgün, kırık ve sıçramalı yanıtların etiketi | 3 | C | açık | — |
+| WP15-T4 | Olay kuralı: düzgün, kırık ve sıçramalı yanıtların etiketi | 3 | C | bitti | — |
 | WP15-T5 | Optimize edicilerin ortak ölçütlerle karşılaştırılması | 10 | C | açık | WP15-T6 |
 | WP15-T6 | Tekrarlanabilirlik protokolü: işlemci yolları ve küçük bozucularla saçılım | 10 | C | açık | — |
 | WP16-T1 | YKN bağı: kaynak, denklem, kod, test ve ölçüm zinciri | 2 | B | bitti | — |

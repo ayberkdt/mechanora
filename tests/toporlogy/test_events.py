@@ -13,6 +13,7 @@ from toporlogy.core.constitutive import TimeStep
 from toporlogy.core.creep import NortonCreep
 from toporlogy.core.cyclic_plasticity import Chaboche
 from toporlogy.core.damage import IsotropicDamage
+from toporlogy.core.regions import MaterialRegions
 from toporlogy.core.viscoelastic import GeneralizedMaxwell, PronySeries
 from toporlogy.core.viscoplastic import DruckerPrager, PhysicalJ2
 from toporlogy.fem.elements import D_iso, D_plane_strain
@@ -154,7 +155,7 @@ def test_ev2_six_events() -> None:
     for k, (left, right) in want.items():
         size = max(abs(left), abs(right))
         assert abs(d[k].left - left) <= 1e-3 * size and abs(d[k].right - right) <= 1e-3 * size, k
-    assert d["limit point, displacement"].jump < -1.0
+    assert d["limit point, displacement"].jump < -1.0 and math.isnan(d["limit point, displacement"].right)   # vertical
 
 
 def test_ev3_the_adjoint_gives_one_side() -> None:
@@ -186,8 +187,8 @@ def bar(elastic: int, levels: tuple[float, ...], scale: Any = None, check: bool 
     h, n = 0.1, elastic + 1
     m = rectangle(n, 1, n * h, h)
     weak = m.points[m.cells].mean(axis=1)[:, 0] < h
-    law = IsotropicDamage(30e9 / 3, 30e9 / 2, np.repeat(np.where(weak, STRENGTH, 1e3 * STRENGTH), 4),
-                          0.5 * 5 * E0_CRACK * h * STRENGTH, np.repeat(np.where(weak, h, 1e-9), 4))
+    law = MaterialRegions.of_cells([PhysicalJ2(30e9 / 3, 30e9 / 2, 1e15), IsotropicDamage(
+        30e9 / 3, 30e9 / 2, STRENGTH, 0.5 * 5 * E0_CRACK * h * STRENGTH, h)], weak.astype(int), 4)
     left, right = np.flatnonzero(m.points[:, 0] < 1e-12), np.flatnonzero(m.points[:, 0] > n * h - 1e-12)
     dofs = np.concatenate([2 * left, 2 * right, 2 * np.arange(m.n_nodes) + 1])
     path = [H.HistoryStep(TimeStep(k, 1.0), None, (dofs, np.concatenate([
@@ -196,20 +197,20 @@ def bar(elastic: int, levels: tuple[float, ...], scale: Any = None, check: bool 
 
 
 def test_ev5_no_derivative_through_a_jump() -> None:
-    long = bar(8, (0.5, 0.9, 6.0, 6.5))
+    long = bar(8, (0.5, 0.9, 6.0))
     assert long.problem.store.committed["damage"][0] > 0.99                                      # it stepped over the drop
     with pytest.raises(DerivativeRefused, match="step 3, between 0") as e:
         long.gradients([H.external_work])
     print(f"EV5: {e.value}; softening in the steps {list(long.softening)}")
     assert list(long.softening) == [2] and set(long.softening[2]) == {0, 1, 2, 3}                 # the weak cell
-    _, (g,) = bar(8, (0.5, 0.9, 6.0, 6.5), check=False).gradients([H.external_work])
+    _, (g,) = bar(8, (0.5, 0.9, 6.0), check=False).gradients([H.external_work])
     assert np.isfinite(g.scale).all()
     with pytest.raises(StepRejected):                                                           # small steps find the end
         bar(8, (0.5, 0.9, 0.98, 1.02))
 
 
 def test_ev5_a_gradual_softening_is_accepted() -> None:
-    levels = (0.5, 0.9, 1.1, 1.3, 6.0)
+    levels = (0.5, 0.9, 1.1, 1.3, 1.6)                                  # run 2 ended behind the complete failure at 1.67
     rng = np.random.default_rng(3)
     w, d = rng.uniform(0.9, 1.1, 3), rng.normal(size=3)
     run = bar(2, levels, w)
@@ -260,14 +261,14 @@ def test_ev7_trace() -> None:
     before = {k: v.copy() for k, v in run.problem.store.committed.items()}, run.problem.u.copy(), list(run.problem.times)
     for n in range(len(run.path)):
         t = run.trace(n)
-        assert t.continuous and t.share <= 0.2 and 0.0 <= t.start < t.end <= 1.0
+        assert t.continuous and t.share <= 0.25 and 0.0 <= t.start < t.end <= 1.0
     after = run.problem.store.committed
     assert all(np.array_equal(before[0][k], after[k]) for k in after)
     assert np.array_equal(before[1], run.problem.u) and before[2] == run.problem.times                # it left no trace
     t = bar(8, (0.5, 0.9, 6.0)).trace(2)
     peak = (1.0 - 0.9) / (6.0 - 0.9)
     print(f"EV7: jump at {peak:.4f} of the step, found between {t.start:.4f} and {t.end:.4f}: {t.reason[:60]}")
-    assert not t.continuous and t.start <= peak <= t.end
+    assert not t.continuous and t.start <= peak <= t.end and t.end - t.start <= 2.0 ** -9
 
 
 def test_ev8_the_check_can_be_left_out() -> None:

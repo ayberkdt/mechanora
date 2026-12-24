@@ -66,3 +66,5 @@ tutar, kayan sınırın katkısını görmez. Tek çubuk için kapalı biçimle 
 
 **Kural.** Kütüphanede kopma işi ya da son yük türevlenecekse önce olay sınıfı bildirilmeli (WP15-T4). Sınıf sıçrama ise ya düzeltilmiş türev verilmeli ya da
 türev reddedilmelidir.
+
+**Durum (SC4).** Kural artık kodda: `SolvedHistory.gradients` yumuşayan adımları arıyor, yolu sıçrıyorsa türevi reddediyor. Düzeltilmiş türev verilmiyor.

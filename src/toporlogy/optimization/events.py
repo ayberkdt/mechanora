@@ -46,7 +46,6 @@ __all__ = ["CLASSES", "DerivativeRefused", "Directional", "classify", "region_of
 CLASSES = ("smooth", "piecewise smooth", "directional", "discontinuous", "undefined")
 
 _FLAT = 1.3                          # largest over smallest |f(h) - f(0)| of the last three halvings: a jump below it
-_STEEP = 0.9                         # exponent a of |f(h) - f(0)| ~ h^a below which there is no slope
 _SETTLED = 0.05                      # change of the difference quotient over the last halving, relative to its scale
 
 
@@ -75,7 +74,7 @@ class Directional:
         return 0.5 * (self.left + self.right)
 
 
-def _side(h: np.ndarray, d: np.ndarray, scale: float, noise: float) -> tuple[str, float]:
+def _side(h: np.ndarray, d: np.ndarray, noise: float) -> tuple[str, float]:
     """Behaviour of d(h) = f(h) - f(0) for h -> 0: (finite | jump | undefined, slope)."""
     last = np.abs(d[-4:])
     if (last <= 2.0 * noise).all():
@@ -85,8 +84,9 @@ def _side(h: np.ndarray, d: np.ndarray, scale: float, noise: float) -> tuple[str
         return "finite", float(d[k] / h[k])
     if last.max() <= _FLAT * last.min() and abs(np.sign(d[-4:]).sum()) == 4:
         return "jump", math.nan
-    s, a = d / h, float(np.polyfit(np.log(h[-4:]), np.log(last), 1)[0])
-    if a < _STEEP or abs(s[-1] - s[-2]) > _SETTLED * scale or abs(s[-2] - s[-3]) > 2.0 * _SETTLED * scale:
+    s = d / h                                                        # grows without end at a vertical tangent
+    scale = float(np.abs(s).max())
+    if abs(s[-1] - s[-2]) > _SETTLED * scale or abs(s[-2] - s[-3]) > 2.0 * _SETTLED * scale:
         return "undefined", math.nan
     return "finite", float(2.0 * s[-1] - s[-2])
 
@@ -108,7 +108,7 @@ def classify(f: Callable[[float], float], span: float, levels: int = 8, tol: flo
         raise ValueError("classify: the response is not finite in the range")
     eps = 1e-12 * float(np.abs(values).max()) if noise is None else float(noise)
     scale = max(float(np.abs((up - f0) / h).max()), float(np.abs((down - f0) / h).max()), 1e-300)
-    (kr, right), (kl, left) = _side(h, up - f0, scale, eps), _side(h, down - f0, scale, eps)
+    (kr, right), (kl, left) = _side(h, up - f0, eps), _side(h, down - f0, eps)
     left = -left
     gap = float((2.0 * up[-1] - up[-2]) - (2.0 * down[-1] - down[-2])) if "jump" in (kl, kr) else 0.0
     if "jump" in (kl, kr):

@@ -36,10 +36,10 @@ A jump needs a material that softens. If (sigma(eps) - sigma(eps')) . (eps - eps
 every point, the internal force grows with the displacement, and there is one equilibrium for each load, which changes
 gradually with it. Laws with hardening and associated flow are of this kind. So the work is computed for every step,
 between its old and its new strain, at the price of one call of the law. A step in which it is negative at some points
-is repeated in halves, always following the half in which the strain of these points changes more: on a continuous path
-that part shrinks, a jump stays (:meth:`SolvedHistory.trace`, six to twenty solutions). A path steeper than 200 times
-the mean of its step counts as a jump too, and a jump that carries less than a fifth of the strain of its step is not
-seen. ``check=False`` leaves all of this out.
+is repeated in parts, short enough that the strain of these points changes by at most a quarter of its change in the
+whole step (:meth:`SolvedHistory.trace`, five solutions or more). At a jump no part is short enough, or no equilibrium
+is found. A path steeper than 250 times the mean of its step counts as a jump too, and a jump that carries less than a
+quarter of the strain of its step is not seen. ``check=False`` leaves all of this out.
 
 Small-strain laws only. A law that offers no derivative is refused before anything is solved.
 """
@@ -67,8 +67,8 @@ __all__ = ["KEEP", "HistoryGradient", "HistoryResponses", "HistoryStep", "Histor
 
 KEEP = 512 * 1024 ** 2                       # bytes of states kept without checkpoints
 _NEAR = 1e-6                                 # of the yield stress
-_SMALL = 0.2                                 # share of the strain of a step that a short part of it may carry
-_HALVINGS = 10
+_SHARE = 0.25                                # of the strain of a step that one part of it may carry
+_SHORTEST = 2.0 ** -10                       # part of a step
 
 
 @dataclass(frozen=True)
@@ -144,7 +144,8 @@ class HistoryGradient:
 
 @dataclass(frozen=True)
 class StepTrace:
-    """A step repeated in halves: ``share`` of its strain falls between the fractions ``start`` and ``end``."""
+    """A step repeated in parts. ``share`` of its strain falls between the fractions ``start`` and ``end``: the part
+    that carries most of it on a continuous path, the shortest one tried at a jump."""
 
     step: int
     continuous: bool
@@ -183,7 +184,7 @@ class SolvedHistory:
                 raise ValueError(f"initial: {model.name} has no state field {', '.join(sorted(unknown))}")
             problem.store.restore({**problem.store.committed, **initial})
         self.problem, self.path, self.differences, self.check = problem, list(path), differences, check
-        self.options, self.softening = options, dict[int, np.ndarray]()         # step -> points that softened in it
+        self.options, self.softening = options, dict[int, np.ndarray]()        # step -> points that softened in it
         self.scale, self._dVs = problem.scale, problem._dVs      # a restart makes new ones, so this run keeps its own
         self.vector, n_points = StateVector(model), problem.ne * problem.nq
         self._shape = (problem.ne, problem.nq, problem.k)
@@ -306,11 +307,10 @@ class SolvedHistory:
         floor = 1e-12 * float(np.abs(stress).max(initial=0.0)) * float(np.abs(self._strain(self.u[n])).max(initial=0.0))
         return np.flatnonzero(np.sum(ds * de, axis=1) < -(1e-9 * size + floor))
 
-    def trace(self, n: int, points: np.ndarray | None = None, halvings: int = _HALVINGS) -> StepTrace:
-        """Repeats the step ``n`` in halves, always inside the half in which the strain of the ``points`` (default:
-        all) changes more (module notes)."""
-        p = copy.copy(self.problem)                                     # shares the mesh; what a run changes is replaced
-        p.restart(self.scale)
+    def trace(self, n: int, points: np.ndarray | None = None) -> StepTrace:
+        """Repeats the step ``n`` in parts short enough for the strain of the ``points`` (default: all; module
+        notes)."""
+        p = copy.copy(self.problem)                                   # shares the mesh; what a run changes is replaced
         p.on_outside = "ignore"
         s = self.path[n]
         t, u0 = s.step, self.u[n - 1] if n else np.zeros(p.ndof)
@@ -333,22 +333,24 @@ class SolvedHistory:
             r = p.step(TimeStep(t.t + a * t.dt, (b - a) * t.dt, *T), f0 + b * (self.f[n] - f0),
                        (pd, u0[pd] + b * (self.u[n] - u0)[pd]), **self.options)
             return r.u, p.store.checkpoint()
-        a, b, u, z, share = 0.0, 1.0, u0, self._before(n), 1.0
-        for _ in range(halvings):
-            mid = 0.5 * (a + b)
+        a, size, u, z = 0.0, 0.2, u0, self._before(n)
+        worst = StepTrace(n, True, 0.0, 0.0, 0.0)
+        while a < 1.0:
+            b, reason, share = 1.0 if a + size > 1.0 - 1e-9 else a + size, "", math.inf
             try:
-                um, zm = part(a, mid, u, z)
-                ub, _ = part(mid, b, um, zm)
+                ub, zb = part(a, b, u, z)
+                share = change(ub - u) / whole
             except StepRejected as e:
-                return StepTrace(n, False, a, b, share, f"no equilibrium was found on the way ({e})")
-            first, second = change(um - u), change(ub - um)
-            if first >= second:
-                b, share = mid, first / whole
+                reason = f"no equilibrium was found there ({e})"
+            if share <= _SHARE:
+                if share > worst.share:
+                    worst = StepTrace(n, True, a, b, share)
+                a, u, z, size = b, ub, zb, 2.0 * size
+            elif size > _SHORTEST:
+                size *= 0.5
             else:
-                a, u, z, share = mid, um, zm, second / whole
-            if share <= _SMALL:
-                return StepTrace(n, True, a, b, share)
-        return StepTrace(n, False, a, b, share)
+                return StepTrace(n, False, a, b, share, reason)
+        return worst
 
     def _tangent(self, C: np.ndarray) -> Any:
         p, nloc = self.problem, self.problem.cell_dofs.shape[1]

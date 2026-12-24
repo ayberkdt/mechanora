@@ -47,7 +47,8 @@
   "SB6": "docs/foundations/prereg/SB6_traceability.md",
   "SC1": "docs/foundations/prereg/SC1_update_derivative.md",
   "SC2": "docs/foundations/prereg/SC2_history_adjoint.md",
-  "SC3": "docs/foundations/prereg/SC3_mesh_responses.md"
+  "SC3": "docs/foundations/prereg/SC3_mesh_responses.md",
+  "SC4": "docs/foundations/prereg/SC4_events.md"
  },
  "tasks": [
   {
@@ -660,7 +661,20 @@
    "id": "WP15-T4",
    "phase": 3,
    "sprint": "C",
-   "state": "open"
+   "state": "done",
+   "slices": [
+    "SC4"
+   ],
+   "results": [
+    "met: six events, seven responses, all with the right class; four of them with closed forms of both slopes",
+    "met: DerivativeRefused with the step and the place, 0.0195 to 0.0203 of the step against 0.0196"
+   ],
+   "evidence": [
+    "src/toporlogy/optimization/events.py",
+    "src/toporlogy/optimization/history_adjoint.py",
+    "tests/toporlogy/test_events.py"
+   ],
+   "left": "jumps tried on a bar only; a derivative through a jump is not offered (P17); no adjoint for contact, phase field and cohesive cracks"
   },
   {
    "id": "WP15-T5",

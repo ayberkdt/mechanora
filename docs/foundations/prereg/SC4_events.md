@@ -43,3 +43,36 @@ once, with and without line search. Nothing of the new code was run but ruff and
 
 A derivative *through* a jump. P17 found a jump term for one bar; whether it can be computed in a finite element model, where the critical state has to be found first, stays a research question. Contact, phase field and
 cohesive cracks have no adjoint in the library; `classify` works on them, as on any function.
+
+## Result (2026-12-24)
+
+**Run 1** (`docs/olcumler/sc4_ilk_kosu.txt`, at `81b2704`): 14 passed, 4 failed.
+
+- **EV1, defect of the code:** 9 of 200 smooth and 6 of 200 kinked functions were called undefined. The code fitted an exponent to |f(h) − f(0)|, and that means nothing where the difference passes through zero. The fit is gone; a
+  vertical tangent is recognised by a quotient that does not settle.
+- **EV5, faults of the checks:** one bar was given strengths per point, for which the damage law offers no derivative; it is now built from two laws (`MaterialRegions`). The other had one step too many behind the complete failure.
+- **EV7, weak result:** the jump was reported "between 0 and 1 of the step", because the search stopped at the first half that did not converge. `trace` was written anew: it walks through the whole step in parts that change
+  the strain by at most a quarter, and halves the part until it fits or is shorter than 2⁻¹⁰. The registered share of a fifth became a quarter with it.
+
+**Run 2:** 17 passed, 1 failed. EV5 with gradual softening was refused, wrongly. Its last step ended behind the complete failure of the weak cell, and there the *equilibrium* solver rejects any further step: all forces are a millionth of
+what they were, and the relative tolerance lies below the rounding of K u. This is a limit of `HistoryProblem`, found here and treated separately (SE8). The check now ends before the failure. In the same run the right side of the limit
+point was called finite, because its quotient was judged by the scale of the other side; each side now has its own.
+
+**Last run** (`docs/olcumler/sc4_son_kosu.txt`): 18 passed.
+
+| Event | Class | Left | Right | Closed form |
+|---|---|---|---|---|
+| contact closes, compliance | directional | −2.500e-4 | −5.000e-4 | −2.5e-4, −5e-4 |
+| a cell yields, displacement | directional | −4.079e-3 | −2.500e-3 | within 1e-3 |
+| a cell yields, plastic strain | directional | −2.632e-3 | 0 | within 1e-3 |
+| a cell softens, stress | directional | 3.00e6 | −7.50e5 | 3e6, −7.5e5 |
+| two eigenvalues cross, smaller one | directional | 5.11e-4 | 4.6e-6 | none used |
+| the same, KS of both | smooth | 2.58e-4 | 2.58e-4 | none used |
+| limit point, displacement | discontinuous | — | vertical | jump −1.35 |
+
+- **Jump in a finite element path (EV5):** refused at the right step and between 0.0195 and 0.0203 of it; closed form 0.0196. With two elastic cells instead of eight the same law gives a derivative that agrees with differences to 3.9e-11.
+- **No false alarm (EV6):** in the six continuous paths no point softened, also with non-associated Drucker–Prager.
+- **Price:** 7 % of the reverse pass where nothing softens. A softening step is repeated in about ten parts (29 parts for three steps).
+
+**What this does not show:** `classify` looks along one direction and at one design. The search inside a step sees no jump that carries less than a quarter of the strain change of the softening points, and calls a path steeper than 250
+times its mean a jump. Jumps were tried on a bar only. A derivative through a jump is still not available: P17's extra term holds for one bar with one drop, and its conditions are in `17_PROTOTYPES_REVISITED.md`.
