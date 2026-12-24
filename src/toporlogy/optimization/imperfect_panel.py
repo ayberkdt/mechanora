@@ -13,9 +13,10 @@ reaches 1 ends the elastic path; its load factor over the required factor is the
 * The amplitude has no default. It has to be measured or assumed, and the result depends on it. A mode is a bad shape
   for most structures, but not the worst one for every structure.
 * Where the structure would jump, at a limit point or after an unstable bifurcation, the path ends
-  (``ended = "equilibrium"``). A solver under load control may land on a state far away and not notice. So every step is
-  compared with the one that the tangent predicts; where it is more than :data:`JUMP` times as large, or where no
-  equilibrium is found, the step is halved, and after :data:`HALVINGS` times the last state counts as the end.
+  (``ended = "equilibrium"``). A solver under load control lands on a stable state far away and does not notice. Between
+  the two lies a region where the tangent has a negative eigenvalue. So the tangent is examined at the new state and
+  half way to it; where it has one, or where no equilibrium is found, the step is halved, and after :data:`HALVINGS`
+  times the last state counts as the end.
 * Rotations have to stay moderate (:mod:`toporlogy.fem.shell_nonlinear`); beyond 10 degrees a warning is given.
 
 An analysis of a finished design: it has no derivative and is no constraint. Checks:
@@ -41,7 +42,7 @@ from toporlogy.optimization.responses import EvalContext
 
 __all__ = ["ImperfectPanel", "imperfect_panel"]
 
-STEEP, JUMP, HALVINGS = math.radians(10.0), 10.0, 6
+STEEP, HALVINGS = math.radians(10.0), 6
 
 
 @dataclass
@@ -115,14 +116,13 @@ def _bent(model: LaminateModel, nl: NonlinearShell) -> LaminateModel:
 
 def _advance(nl: NonlinearShell, last: EquilibriumPoint, f: float, tol: float) -> tuple[EquilibriumPoint, bool]:
     """The equilibrium at the factor ``f`` on the path through ``last``, or the last one before a jump and False."""
-    h, halved, free = f - last.factor, 0, nl.shell.free
+    h, halved = f - last.factor, 0
     while last.factor < f * (1.0 - 1e-12):
-        x = last.u[free]
-        slope = np.linalg.norm(nl.solve(nl.linearize(x, last.factor), nl.load))
         step = min(h, f - last.factor)
         try:
             new = nl.load_steps([last.factor + step], tol, 30, last)[0]
-            smooth = np.linalg.norm(new.u[free] - x) <= JUMP * slope * step
+            half = EquilibriumPoint(last.factor + 0.5 * step, 0.5 * (last.u + new.u), 0.0)
+            smooth = nl.stable(new) and nl.stable(half)
         except RuntimeError:
             smooth = False
         if smooth:

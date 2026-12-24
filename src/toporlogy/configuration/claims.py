@@ -442,6 +442,30 @@ CLAIMS: tuple[Claim, ...] = (
         "For shapes other than the straight one, 4/3 R as a limit for the growth at the front is an estimate. No "
         "growth in shear under plies that stay flat, no repeated loads, no comparison with tests."),
     Claim(
+        "imperfect_panel",
+        "A shell that is not perfectly flat is followed under a growing load to the first limit of its plies, faces or "
+        "core, or to the load at which it jumps.",
+        "nodes moved along a buckling mode; strains with the quadratic terms of the slopes; at every step no negative "
+        "eigenvalue of the tangent at the new state and half way to it",
+        P + "SD11_imperfect_panel.md",
+        ("rotations below about ten degrees", "elastic plies up to the first limit",
+         "shape of the imperfection from one mode, amplitude given by the user"),
+        ("toporlogy.optimization.imperfect_panel", "toporlogy.fem.shell_nonlinear"),
+        (Evidence(T + "test_imperfect_panel.py::test_ip1_crooked_column", "analytic",
+                  "load at which a crooked column reaches its strength against the formula of Ayrton, Perry and "
+                  "Robertson, largest difference in per cent", "−0.40 %", P + "SD11_imperfect_panel.md",
+                  ("200.0-60.0-0.2", "60.0-100.0-0.1", "60.0-300.0-0.5")),
+         Evidence(T + "test_imperfect_panel.py::test_ip5_an_arch_that_jumps", "analytic",
+                  "load at which an arch tips over sideways, over the closed form", "0.989",
+                  P + "SD11_imperfect_panel.md"),
+         Evidence(T + "test_imperfect_panel.py::test_ip2_the_panel_by_two_codes", "internal_oracle",
+                  "indices of plies and wrinkling along the path against a second code, relative", "4.4e-8",
+                  P + "SD11_imperfect_panel.md")),
+        "strips, an arch and a sandwich panel; dead loads",
+        "No comparison with a tested panel, and no measured imperfection. Cylinders were not tried. The panel example "
+        "reaches its first limit at 1.60 times the load, where the bifurcation factor is 3.06.",
+        (Source("southwell_1932", "not read", "idea of the growing deflection"),)),
+    Claim(
         "base_motion",
         "A few modes and the static answer of the others give the motion of a structure on moving supports as all "
         "modes do, for harmonic, random and transient motion.",

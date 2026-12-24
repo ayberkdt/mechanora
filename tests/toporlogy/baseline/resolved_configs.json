@@ -3221,6 +3221,16 @@
     "refine": 2,
     "thickness": 0.131,
     "type": "plies"
+   },
+   {
+    "amplitude": 0.5,
+    "case": "launch_1",
+    "name": "imperfect",
+    "of": "plies",
+    "refine": 1,
+    "steps": 15,
+    "type": "imperfect",
+    "upto": null
    }
   ],
   "run": {

@@ -1336,7 +1336,7 @@ RULES: tuple[Rule, ...] = (
          "load histories and the other responses are Python API or grid", enforced="component"),
     Rule("shell_yaml_responses", {"domain": "shell in YAML", "response": "other_than_compliance_volume"}, UNSUPPORTED,
          "compliance as objective, volume as constraint, mma", enforced="component"),
-    # laminated shells (docs/foundations/prereg/SD1_laminated_shell.md to SD10_whole_plies.md)
+    # laminated shells (docs/foundations/prereg/SD1_laminated_shell.md to SD11_imperfect_panel.md)
     Rule("laminate_study", {"physics": "LaminatePhysics", "response": "LaminateMass|PlyIndex|InterlaminarIndex|"
                                                                       "DelaminationIndex|SandwichIndex|FrequencyRatio|"
                                                                       "BucklingRatio|DisplacementRatio"}, SUPPORTED,
@@ -1355,12 +1355,17 @@ RULES: tuple[Rule, ...] = (
          "lightest lay-up of whole plies for the constraints of the study: symmetric, one ply material, one zone, "
          "objective mass", (T + "test_whole_plies.py::test_wp2_against_every_sequence",
                             T + "test_whole_plies.py::test_wp5_from_the_file")),
+    Rule("laminate_imperfect", {"domain": "laminate in YAML", "post": "imperfect"}, SUPPORTED,
+         "limits of the study with large deflections on a surface that deviates along a buckling mode; one load case; "
+         "ends at the first limit or jump", (T + "test_imperfect_panel.py::test_ip1_crooked_column",
+                                             T + "test_imperfect_panel.py::test_ip5_an_arch_that_jumps",
+                                             T + "test_imperfect_panel.py::test_ip6_from_the_file")),
     Rule("laminate_nonlinear", {"physics": "NonlinearShell", "response": "path with large deflections"}, SUPPORTED,
          "rotations below about ten degrees, elastic plies; an analysis without derivatives",
          (T + "test_shell_nonlinear.py::test_ns4_southwell_finds_the_bifurcation_of_a_sandwich",
           T + "test_shell_nonlinear.py::test_ns5_a_shallow_arch_snaps_through")),
     Rule("laminate_yaml_responses", {"domain": "laminate in YAML", "response": "any other"}, UNSUPPORTED,
-         "large deflections, progressive damage and steered fibres are Python only",
+         "progressive damage and steered fibres are Python only",
          enforced="component"),
     Rule("laminate_responses_elsewhere", {"physics": "other_than_LaminatePhysics", "response": "LaminateMass|PlyIndex|"
                                                                                                "FrequencyRatio"},

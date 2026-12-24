@@ -74,6 +74,14 @@ def test_vibration() -> None:
     assert build(snippet("post: [{type: random_vibration", ", [2000, 0.026]")).post[0][0] == "random_vibration"
 
 
+def test_laminated_panel() -> None:
+    """The excerpt of the section on laminated shells with the materials, supports and masses of the file it names."""
+    text = README.split("## Laminated and sandwich shells", 1)[1].split("```yaml", 1)[1].split("```", 1)[0]
+    file = yaml.safe_load((Path(__file__).resolve().parents[2] / "examples/research/laminate_panel.yaml").read_text(encoding="utf-8"))
+    s = build_setup({**{k: file[k] for k in ("materials", "supports", "masses")}, **yaml.safe_load(text)})
+    assert [k for k, _ in s.post] == ["plies", "imperfect"] and len(s.study.constraints) == 3 + 2 * 4 + 4
+
+
 def test_bolts_and_optimum() -> None:
     more = ", " + yaml.safe_dump(BOLTS, default_flow_style=True).strip()[1:-1].replace("\n", " ")
     assert build(snippet("post: [{type: bolt_check", more)).post[0][0] == "bolt_check"

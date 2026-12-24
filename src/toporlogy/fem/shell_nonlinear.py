@@ -133,6 +133,14 @@ class NonlinearShell:
             raise LinearSolveFailure("the solution is not finite")
         return out
 
+    def stable(self, point: EquilibriumPoint) -> bool:
+        """True when the tangent at the displacements and the factor of ``point`` has no negative eigenvalue: a small
+        push under this dead load makes a small deflection."""
+        lin = self.linearize(point.u[self.shell.free], point.factor)
+        f = Factorization(lin.matrix, "symmetric_indefinite", order=self.shell._order, unknowns=self.shell.free,
+                          min_size=1)
+        return f.report.negative == 0
+
     # ------------------------------------------------------------------------------------------ paths
     def _point(self, x: np.ndarray, lam: float) -> EquilibriumPoint:
         u = self.full(x)

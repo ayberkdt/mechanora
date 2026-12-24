@@ -5457,6 +5457,21 @@
     "enforced": ""
    },
    {
+    "id": "laminate_imperfect",
+    "when": {
+     "domain": "laminate in YAML",
+     "post": "imperfect"
+    },
+    "status": "SUPPORTED",
+    "reason": "limits of the study with large deflections on a surface that deviates along a buckling mode; one load case; ends at the first limit or jump",
+    "evidence": [
+     "tests/toporlogy/test_imperfect_panel.py::test_ip1_crooked_column",
+     "tests/toporlogy/test_imperfect_panel.py::test_ip5_an_arch_that_jumps",
+     "tests/toporlogy/test_imperfect_panel.py::test_ip6_from_the_file"
+    ],
+    "enforced": ""
+   },
+   {
     "id": "laminate_nonlinear",
     "when": {
      "physics": "NonlinearShell",
@@ -5477,7 +5492,7 @@
      "response": "any other"
     },
     "status": "UNSUPPORTED",
-    "reason": "large deflections, progressive damage and steered fibres are Python only",
+    "reason": "progressive damage and steered fibres are Python only",
     "evidence": [],
     "enforced": "component"
    },

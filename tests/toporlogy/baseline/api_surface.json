@@ -5814,6 +5814,7 @@
     "path",
     "resultants",
     "solve",
+    "stable",
     "strains"
    ],
    "class": "NonlinearShell"
@@ -6750,6 +6751,18 @@
   "verify_model_jacobian": "verify_model_jacobian(model,jacobian,theta,scale)",
   "weighted_rms": "weighted_rms(model,observations,theta)"
  },
+ "toporlogy.optimization.imperfect_panel": {
+  "ImperfectPanel": {
+   "attrs": [
+    "capacity",
+    "ended",
+    "factor",
+    "first"
+   ],
+   "class": "ImperfectPanel"
+  },
+  "imperfect_panel": "imperfect_panel(study,values,case,amplitude,upto,steps,mode,stop,tol)"
+ },
  "toporlogy.optimization.implicit": {
   "ImplicitSolveError": {
    "attrs": [],
@@ -6783,6 +6796,7 @@
    "attrs": [
     "elements",
     "laminates",
+    "moved",
     "names",
     "sections",
     "state",

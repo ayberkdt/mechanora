@@ -1,0 +1,48 @@
+1 continuous thicknesses
+  0.964 kg, {'t45': 0.108, 't0': 0.109, 't90': 0.128, 'c': 19.791} mm, active: frequency_ratio, zone 0 dimpling
+2 whole plies, lightest combination first
+  4 plies per half, core 6: excluded (margin 0.133 by frequency_ratio, bound 0.135, 1 checked)
+  4 plies per half, core 7: excluded (margin 0.175 by frequency_ratio, bound 0.177, 1 checked)
+  4 plies per half, core 8: excluded (margin 0.222 by frequency_ratio, bound 0.224, 1 checked)
+  4 plies per half, core 9: excluded (margin 0.274 by frequency_ratio, bound 0.277, 1 checked)
+  4 plies per half, core 10: excluded (margin 0.331 by frequency_ratio, bound 0.334, 1 checked)
+  4 plies per half, core 11: excluded (margin 0.393 by frequency_ratio, bound 0.397, 1 checked)
+  4 plies per half, core 12: excluded (margin 0.460 by frequency_ratio, bound 0.464, 1 checked)
+  4 plies per half, core 13: excluded (margin 0.532 by frequency_ratio, bound 0.536, 1 checked)
+  4 plies per half, core 14: excluded (margin 0.608 by frequency_ratio, bound 0.612, 1 checked)
+  5 plies per half, core 6: excluded (margin 0.147 by frequency_ratio, bound 0.185, 1 checked)
+  4 plies per half, core 15: excluded (margin 0.689 by frequency_ratio, bound 0.693, 1 checked)
+  5 plies per half, core 7: excluded (margin 0.192 by frequency_ratio, bound 0.241, 1 checked)
+  4 plies per half, core 16: excluded (margin 0.708 by zone 0 dimpling, bound 0.778, 1 checked)
+  5 plies per half, core 8: excluded (margin 0.244 by frequency_ratio, bound 0.304, 1 checked)
+  4 plies per half, core 17: excluded (margin 0.725 by zone 0 dimpling, bound 0.867, 1 checked)
+  5 plies per half, core 9: excluded (margin 0.301 by frequency_ratio, bound 0.373, 1 checked)
+  4 plies per half, core 18: excluded (margin 0.741 by zone 0 dimpling, bound 0.961, 1 checked)
+  5 plies per half, core 10: excluded (margin 0.363 by frequency_ratio, bound 0.448, 1 checked)
+  4 plies per half, core 19: taken (margin 1.030 by frequency_ratio (finer mesh), bound 1.030, 7 checked)
+  face (-45.0, 45.0, 0.0, 90.0), core 19 mm, 1.038 kg
+3 capacity over requirement with the real stack on the finer mesh
+  frequency                            1.03
+  buckling, launch 1                   2.03
+  buckling, launch 2                  15.47
+  fibre tension                        4.20
+  fibre compression                    1.66
+  matrix tension                       2.49
+  matrix compression                   3.58
+  wrinkling                            2.14
+  dimpling                             1.53
+  crimping                            13.13
+  core shear                           2.50
+  shear between the plies            240.14
+  delamination, 1 outer ply            1.72
+  delamination, 2 outer plies          1.42
+  delamination, 3 outer plies          1.36
+  frequencies [ 60.9 237.2 243.5 458.1] Hz; share of the mass that moves normal to the panel [0.959 0.    0.    0.   ]
+4 launch case 1 with an imperfection of 0.5 mm: bifurcation 3.06 times the load, deflection 4.8 mm at the required 1.5; reached first at 1.60 (delamination), 1.72 (dimpling), 1.91 (core shear), 1.94 (first ply), 2.24 (wrinkling)
+5 hole of 8 mm in a face in tension: strength 404 MPa, stress 104 MPa, capacity over requirement 2.59; tested with 24 such plies: 376 MPa
+6 delaminations at 1.5 times the loads
+  under 1: opens from 5.3 mm, energy at most 0.0934 N/mm, 0.34 of the critical value
+  under 2: opens from 7.5 mm, energy at most 0.1378 N/mm, 0.50 of the critical value
+  under 3: opens from 14.0 mm, energy at most 0.1509 N/mm, 0.54 of the critical value
+  under 4: opens from 19.7 mm, energy at most 0.4135 N/mm (face from core: critical value not known)
+7 moving frame: box at 21.4 g (three times the rms of random vibration) and 17.3 g (shock, at most 20.2); with 21.4 g in the launch cases the smallest capacity over requirement is 1.32 (delamination, 3 outer plies)

@@ -27,3 +27,25 @@ Pilots on the panel of SD7b (24 × 16 elements, 0.5 mm): first ply 1.937 and wri
 | IP5 | sine arch that tips over sideways when its thrust is the second Euler load, at a fifth of the symmetric limit load, imperfection 1e-3 of the thickness | −5 to +0.5 %; no state on the far side | (1e-3)^(2/3) = 1 % for an unstable bifurcation; step of 10 %, halved six times |
 | IP6 | steps `plies` and `imperfect` from the example file against the functions; 8 mm out of flat has to fail; refusals | 1e-12 | the same functions |
 | PN5 | the panel: deflection against the amplified imperfection, first ply below the linear one, capacity at least 1 | 8 % as before | — |
+
+## Result (2026-12-25)
+
+First run: 6 passed, 4 failed; logs `docs/olcumler/sd11_ilk_kosu.txt`, `sd11_son_kosu.txt`.
+
+| ID | Measured | |
+|---|---|---|
+| IP1 | −0.31, −0.23, −0.40 % against the closed form; bifurcation 0.02 and −0.27 %. Linear strength 1.4 to 10 times too high | passed; **the control failed for the slender column**: its bifurcation is only 7 % above the load it carries |
+| IP2 | plies 4.1e-8, wrinkling 4.4e-8, bifurcation 3e-16 | passed |
+| IP3 | 8 limits with a stress, largest difference 0.05 % | passed (run 2) |
+| IP4 | gravity against pressure 1e-16; 80 K change the load by 0.20 % | **missed as registered** (1e-6); see below |
+| IP5 | first version: **went on to 1.5 times the load from the far side**; now the path ends at 0.989 of the closed form | **failed, fault of the code** |
+| IP6 | the file gives the numbers of the functions; 8 mm out of flat fails at 1.46; refusals | passed |
+| PN5 | first ply 1.98 as before; delamination 1.66, dimpling 1.78, core shear 1.99 on the coarse mesh | passed |
+
+**IP5 found a fault of the method.** The registered rule compared a step with ten times the prediction of its tangent. Close to a limit point the tangent is so soft that its prediction becomes as large as the jump, and the rule let it pass: the solver landed on the arch that had already tipped over and went on from there. Now the inertia of the tangent is examined at the new state and half way to it (`NonlinearShell.stable`). Between a state and one behind a jump lies a region with a negative eigenvalue, whatever the step. An analysis under load control without such a check can report a panel as sound that has already jumped.
+
+**Faults of the tests.** IP1: a slender column carries nearly its Euler load however crooked it is; the control for the bifurcation now belongs to the two stocky ones. IP3: a factor was multiplied in place of divided, and the count of limits that carry a stress was guessed. IP4: I expected that free expansion changes nothing. The strip becomes 0.21 % longer, and the quadratic strains know that; the check now allows 1.5 times this strain. This limit was written **after** the first run.
+
+**The panel on 24 × 16 elements** (complete output of the example: `docs/olcumler/sd11_panel.txt`): bifurcation 3.06 times the load; reached at 1.60 (delamination), 1.72 (dimpling), 1.91 (core shear), 1.94 (first ply) and 2.24 (wrinkling). The search over whole plies now excludes 18 lighter combinations by its bound alone, the one with 18 mm of core with 0.961.
+
+**What it says about the panel.** The continuous optimum of the example file lies at the limits of the flat panel, dimpling among them. With 0.5 mm out of flat it reaches dimpling at 1.31 times the load, where 1.5 is required: an optimum under linear limits has no reserve for its own imperfection. The stack of whole plies holds.

@@ -203,15 +203,15 @@ Kalan: splitting a strain increment inside a material point waits for WP15-T2.
 
 ### WP09-T4 Katmanlı kabukta geometrik rijitlik ve burkulma yanıtı — kısmen
 
-Dilim: [SD1](../foundations/prereg/SD1_laminated_shell.md), [SD2](../foundations/prereg/SD2_laminate_study.md), [SD7a](../foundations/prereg/SD7a_nonlinear_shell.md)
+Dilim: [SD1](../foundations/prereg/SD1_laminated_shell.md), [SD2](../foundations/prereg/SD2_laminate_study.md), [SD7a](../foundations/prereg/SD7a_nonlinear_shell.md), [SD11](../foundations/prereg/SD11_imperfect_panel.md)
 
 | Kabul ölçütü | Sonuç |
 |:---|:---|
 | ortotropik plakada kapalı biçim ≤ %1 | met: LS11, plates within 1 % at 32 x 32 and order 2; pyfe3d 0.03 % |
 | silindirde NASA SP-8007 azaltma katsayısı ayrı yazılır | open: cylinders in compression and their knock-down factor were not run |
 
-Kanıt: `src/toporlogy/fem/laminated_shell.py`, `src/toporlogy/optimization/laminate_responses.py`, `src/toporlogy/fem/shell_nonlinear.py`, `tests/toporlogy/test_laminated_shell.py`, `tests/toporlogy/test_shell_nonlinear.py`.
-Kalan: imperfect cylinders, mode jumping.
+Kanıt: `src/toporlogy/fem/laminated_shell.py`, `src/toporlogy/optimization/laminate_responses.py`, `src/toporlogy/fem/shell_nonlinear.py`, `tests/toporlogy/test_laminated_shell.py`, `tests/toporlogy/test_shell_nonlinear.py`, `src/toporlogy/optimization/imperfect_panel.py`, `tests/toporlogy/test_imperfect_panel.py`.
+Kalan: cylinders with measured imperfections and the knock-down factor of NASA SP-8007 beside them; mode jumping.
 
 ### WP11-T1 Eleman çarpımlarının iki adımda kurulması (yedi yer) — kısmen
 
@@ -390,7 +390,7 @@ Kalan: one million unknowns need about 16 GB with this factor; not tried.
 
 ### WP18-T1 Demonstratör A: kompozit uydu paneli — bitti
 
-Dilim: [SD7b](../foundations/prereg/SD7b_composite_panel.md), [SD9](../foundations/prereg/SD9_base_motion.md)
+Dilim: [SD7b](../foundations/prereg/SD7b_composite_panel.md), [SD9](../foundations/prereg/SD9_base_motion.md), [SD10](../foundations/prereg/SD10_whole_plies.md), [SD11](../foundations/prereg/SD11_imperfect_panel.md)
 
 | Kabul ölçütü | Sonuç |
 |:---|:---|
@@ -415,7 +415,7 @@ Kalan: inserts, debonding of the faces, compression around the hole, acoustic lo
 | NEW-9 | Genel ağın YAML yolunda kalanlar: ikinci derece elemanlar, projeksiyon, yük geçmişi | SC7 | WP11-T2 | açık |
 | NEW-10 | GTN, boşluk çekirdeklenmesi ve birleşmesiyle: 0,1 gerinim tek adımda gelirse bir nokta 5 s'ye kadar sürüyor; yasanın adımı kendi içinde bölmesi gerek | SE11 | WP04-T5 | açık |
 | NEW-11 | Delikli laminat basmada: ölçülmüş dayanım kümesi bulunup kıvrılma bandının tahmini kör denenecek; panelin deliği şimdi yalnız çekmede hesaplanıyor | SD7b | WP03-T3 | açık |
-| NEW-12 | Büyük sehim, kusurlu panel ve ilerlemeli hasar yapılandırma dosyasından (tam katmanlı arama SD10'da yapıldı) | SD8 | WP03-T3, WP03-T6 | açık |
+| NEW-12 | İlerlemeli katman hasarı yapılandırma dosyasından (tam katmanlı arama SD10'da, kusurlu panel SD11'de yapıldı) | SD8 | WP03-T3, WP03-T6 | açık |
 | NEW-13 | Yüz ile çekirdek arasındaki ayrılma: kritik enerji için ölçüm, delaminasyon indisinin G_core girdisi hazır | SD7b | WP03-T8 | açık |
 
 ## Bütün işler

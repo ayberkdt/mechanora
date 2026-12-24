@@ -90,7 +90,7 @@ Uygulama sırasında çıkan yeni riskler:
 | S03 | Bant yüksekliği malzemeden geliyor, ağdan değil | Yükseklik 0,8–3,3 mm iken dayanım %2'den az değişiyor; 0,4 mm'de %12 yüksek | SD3 PD11 |
 | S08 | Katman hasarı modeli de katmanların ayrılmasını hesaba katmıyor | **Açık.** Sınanan iki laminatın katmanları ince (0,131 ve 0,125 mm); üst üste gelen aynı yönlü katmanlar için sınır belgede yazılı, kod uyarmıyor | SD3 |
 | S20 | 93 işin 22'si bitti, 7'si kısmen | Denetimde | `BACKLOG.md` |
-| S25 | Panelde burkulma katsayısının yanında kusurlu yol da hesaplanıyor | Doğrusal hesap ilk katman kırılmasını yükün 2,5 katında, 0,5 mm kusurlu panel 1,94 katında buluyor | SD7a, SD7b |
+| S25 | Kusurlu ve büyük sehimli çözüm artık her laminat çalışması için var, YAML'dan da (`post: imperfect`) | Panelin burkulma katsayısı 3,06; 0,5 mm kusurla ilk sınıra 1,60'ta varılıyor. Kusurun büyüklüğü varsayım; ölçülmüş kusur yok, silindirler denenmedi | SD7a, SD11 |
 
 Yeni riskler:
 
@@ -100,6 +100,8 @@ Yeni riskler:
 | S29 | Bal peteği ve bindirme verisinin varsayım olduğunun unutulması | 4 | 4 | 16 | "ASSUMED" sözlüğü boş ya da silinmiş | örnek, varsaydığı her sayıyı çıktısına yazıyor; ölçüm yok | WP14-T2 |
 | S30 | Kalınlık tasarımının tam katmanlı laminatta geçmemesi | 5 | 3 | 15 | aynı katman payıyla on iki dizilişin onu kalıyor | tam katmanlı arama ve ince ağda yeniden sınama; YAML'da `post: plies` adımı (SD10) | WP03-T6 |
 | S31 | Kohezif yasanın eski kuralının (varsayılan) mod oranı değişen çatlakta kullanılması | 3 | 4 | 12 | `mode_mix_drift` büyük | `history="current"`; varsayılan eski kayıtlar için duruyor | WP03-T4 |
+
+| S32 | Yük denetimli çözücünün göçmüş parçadan sonra uzaktaki kararlı durumdan devam etmesi, "tutuyor" demesi | 3 | 5 | 15 | tanjantın yarı yolda negatif özdeğeri | `NonlinearShell.stable` her adımda; SD11'in kemer sınaması ilk sürümü bu hatayla yakaladı | WP09-T2 |
 
 ## 6. Gözden geçirme kuralı
 

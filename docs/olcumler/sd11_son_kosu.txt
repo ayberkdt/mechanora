@@ -1,0 +1,36 @@
+IP1 200.0 exact 0.9344207967704149 path 0.9315112773932378 -0.0031137142786559213 bifurcation 1.0001749367950434 linear 9.483662788813671 zone 0 layer 0 fibre_compression limit
+.IP1 60.0 exact 0.7051349256738815 path 0.7034970152554164 -0.002322832636462824 bifurcation 0.9973308305909708 linear 1.422549418338061 zone 0 layer 0 fibre_compression limit
+.IP1 60.0 exact 0.7037835548879707 path 0.7009513879912032 -0.004024201584560183 bifurcation 0.9973308305909708 linear 4.267648255005547 zone 0 layer 0 fibre_compression limit
+.IP2 -3.3306690738754696e-16 [4.1156010932574816e-08, 4.441583967285112e-08] reached {'delamination': 1.658, 'zone 0 layer 0 fibre_compression': 2.61, 'zone 0 layer 0 matrix_tension': 2.971, 'zone 0 layer 1 fibre_compression': 2.613, 'zone 0 layer 1 matrix_tension': 2.985, 'zone 0 layer 3 fibre_compression': 1.981, 'zone 0 layer 3 matrix_tension': 2.887, 'zone 0 wrinkling': 2.295, 'zone 0 dimpling': 1.778, 'zone 0 core shear': 1.992} delamination
+.IP3 8 limits, largest difference 0.0005393169403045128 range
+.IP4 1.234607182177925 0.0020329604566831083 0.7851037446074502 -1.1102230246251565e-16
+.IP5 tips over at 0.9890625 of the closed form; symmetric limit 4.881069923166345 linear 1.0419077562170496 equilibrium deflection [0.13496008 0.15363838 0.26618124]
+.IP6
+   imperfect_2 failed, imperfect_3 failed
+   [-45/45/0/90], core 21: mass 0.001078 (+8.2%), smallest capacity 1.326 (frequency_ratio)
+   launch_1, 0.5 out of flat: delamination_index at 1.89 times the load, 1.5 required; bifurcation of the perfect shell 4.01
+   launch_1, 0.5 out of flat: zone 0 dimpling at 1.31 times the load, 1.5 required; bifurcation of the perfect shell 3.95
+   launch_1, 8 out of flat: delamination_index at 1.46 times the load, 1.5 required; bifurcation of the perfect shell 4.01
+..PN5 {'bifurcation': 3.132510041462958, 'amplitude_mm': 0.5, 'reached': {'delamination': 1.6595997800769577, 'dimpling': 1.779309717442848, 'core shear': 1.9916080667612164, 'first ply': 1.981516134966606, 'wrinkling': 2.2949299528487077, 'crimping': None}, 'first': 'delamination', 'factor': 1.6595997800769577, 'capacity': 1.1063998533846384, 'deflection_mm': 4.594418582414308, 'rotation': 0.02616783933135389} deflection [ 0.0603  0.0506  0.0409  0.0314  0.022   0.0126  0.0032 -0.0064 -0.0164
+ -0.0271] first ply failure of the linear analysis 2.5631599267906138
+.
+=============================== warnings summary ===============================
+tests/toporlogy/test_imperfect_panel.py::test_ip2_the_panel_by_two_codes
+  tests/toporlogy/test_imperfect_panel.py:93: ValidityWarning: the surface turns by 11 degrees: the theory of moderate rotations is left
+    r = imperfect_panel(*cp.study_of(p, half, core), 0, 0.5, upto=float(old["f"][-1]), steps=20, stop="all")
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+============================= slowest 5 durations ==============================
+33.78s call     tests/toporlogy/test_imperfect_panel.py::test_ip6_from_the_file
+6.35s call     tests/toporlogy/test_imperfect_panel.py::test_ip2_the_panel_by_two_codes
+3.21s call     tests/toporlogy/test_composite_panel.py::test_pn5_an_imperfect_panel
+1.36s call     tests/toporlogy/test_imperfect_panel.py::test_ip1_crooked_column[200.0-60.0-0.2]
+1.00s call     tests/toporlogy/test_imperfect_panel.py::test_ip5_an_arch_that_jumps
+10 passed, 7 deselected, 1 warning in 49.24s

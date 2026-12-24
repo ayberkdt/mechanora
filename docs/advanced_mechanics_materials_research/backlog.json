@@ -66,7 +66,8 @@
   "SD7b": "docs/foundations/prereg/SD7b_composite_panel.md",
   "SD8": "docs/foundations/prereg/SD8_laminate_yaml.md",
   "SD9": "docs/foundations/prereg/SD9_base_motion.md",
-  "SD10": "docs/foundations/prereg/SD10_whole_plies.md"
+  "SD10": "docs/foundations/prereg/SD10_whole_plies.md",
+  "SD11": "docs/foundations/prereg/SD11_imperfect_panel.md"
  },
  "tasks": [
   {
@@ -552,7 +553,8 @@
    "slices": [
     "SD1",
     "SD2",
-    "SD7a"
+    "SD7a",
+    "SD11"
    ],
    "results": [
     "met: LS11, plates within 1 % at 32 x 32 and order 2; pyfe3d 0.03 %",
@@ -563,9 +565,11 @@
     "src/toporlogy/optimization/laminate_responses.py",
     "src/toporlogy/fem/shell_nonlinear.py",
     "tests/toporlogy/test_laminated_shell.py",
-    "tests/toporlogy/test_shell_nonlinear.py"
+    "tests/toporlogy/test_shell_nonlinear.py",
+    "src/toporlogy/optimization/imperfect_panel.py",
+    "tests/toporlogy/test_imperfect_panel.py"
    ],
-   "left": "imperfect cylinders, mode jumping"
+   "left": "cylinders with measured imperfections and the knock-down factor of NASA SP-8007 beside them; mode jumping"
   },
   {
    "id": "WP10-T1",
@@ -984,7 +988,9 @@
    "state": "done",
    "slices": [
     "SD7b",
-    "SD9"
+    "SD9",
+    "SD10",
+    "SD11"
    ],
    "results": [
     "met: every physics of the panel has its own record, SD1 to SD7b, and the panel is checked against a solution with polynomials within 0.8 %",
@@ -1129,7 +1135,7 @@
   },
   {
    "id": "NEW-12",
-   "title": "Büyük sehim, kusurlu panel ve ilerlemeli hasar yapılandırma dosyasından (tam katmanlı arama SD10'da yapıldı)",
+   "title": "İlerlemeli katman hasarı yapılandırma dosyasından (tam katmanlı arama SD10'da, kusurlu panel SD11'de yapıldı)",
    "from": "SD8",
    "serves": [
     "WP03-T3",
