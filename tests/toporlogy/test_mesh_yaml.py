@@ -109,6 +109,7 @@ def _grid_and_mesh() -> tuple[Study, Study]:
     return build_setup(copy.deepcopy(GRID)).study, build_setup(mesh).study
 
 
+@pytest.mark.rounding_level
 @pytest.mark.xfail(strict=True, reason="pre-registered AY2 FAILED on the first run: centroids 0, value 9.6e-13 "
                    "(start) / 2.0e-13 (random), gradient 2.2e-12 (start, > 1e-12) / 5.8e-13 (random), 10-iteration MMA "
                    "history 1.46e-8 (> 1e-8). cond(K) = 3.0e4 at x = 0.4, eps cond = 6.7e-12: two direct solvers "

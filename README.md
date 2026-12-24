@@ -110,7 +110,7 @@ pip install -e ".[post,fast,mesh,dev]" # everything
 | `fast` | pypardiso | MKL PARDISO direct solver (SuperLU otherwise) |
 | `mesh` | gmsh | tetrahedral (T10) re-analysis of the finished part |
 | `plot` | matplotlib | plots |
-| `dev` | pytest, pytest-timeout, hypothesis, mypy, ruff, scikit-fem | tests and static checks |
+| `dev` | pytest, pytest-timeout, pytest-xdist, hypothesis, mypy, ruff, scikit-fem | tests and static checks |
 
 On Windows, torch and MKL each ship `libiomp5md.dll`, and loading MKL after torch aborts the process. `import toporlogy`
 loads PARDISO first, so import it **before** torch. If torch came first, the direct solver falls back to SuperLU.

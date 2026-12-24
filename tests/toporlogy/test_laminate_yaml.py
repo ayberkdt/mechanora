@@ -125,7 +125,7 @@ def test_yl4_weight_of_the_present_design() -> None:
     tip = DisplacementRatio(6 * mesh.node_sets["right"] + 2, 1.0)
     x = np.array([0.6, 0.5, 0.4])
     st = _study(m, np.zeros((m.shell.ndof, 2)), [LaminateMass(), tip], gravity=g)
-    ev, fd = st.evaluate(x), _differences(st, x, 1e-4)
+    ev, fd = st.evaluate(x), _differences(st, x, 3e-3)              # 1e-4 lies in the round-off region (SE12)
     d = float(np.abs(np.vstack([ev.df0, ev.dg]) - fd).max() / np.abs(fd).max())
     held_load = LaminatePhysics(m, gravity=g).total_load(st.interp(torch.from_numpy(x)), np.zeros((m.shell.ndof, 2))).numpy()
     control = _study(m, held_load, [LaminateMass(), tip]).evaluate(x)

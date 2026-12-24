@@ -158,3 +158,10 @@ With SciPy 1.12.0 and these changes the ten affected files give 245 passed, H9b 
 `test_DF07c_post_hoc_fe_bar_with_a_local_bracket` (the local Newton iteration of the GTN model stops at a residual of
 9.3e-13 and is refused) and `test_V3_irregular_ramp_hold_unload_against_hereditary_oracle` (the reference of the test
 overflows in SciPy 1.12's `expm`; the library is not involved).
+
+## One thread or two (25 Dec 2026)
+
+Until now the complete runs with PARDISO hid that some expected failures depend on the number of threads: the first
+surface that a test made set all later tests of the same process to two. The cause is repaired in the library;
+`SE12_thread_count.md` has the numbers. RR2, RS3, DL0 at t = 0.01, AY2, SX1 for the rectangle and U8 carry the marker
+`rounding_level` since then, with unchanged limits.

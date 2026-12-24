@@ -12,8 +12,8 @@ Kaynak: `tests/toporlogy/_vv_layers.py` (dosya → katman sınıflaması elle, d
 | IS independent solver / implementation | 79/924 | — | 1/14 | 9/159 | 70/877 | 13/206 | 32/387 | 12/165 | 21/277 | 6/65 | 3/47 | — |
 | OG optimization / KKT / gradient | 56/641 | — | 4/40 | 27/305 | 74/768 | 8/104 | 83/811 | 36/399 | 42/466 | 14/146 | 4/69 | — |
 | E2E end-to-end geometry | 18/188 | 5/39 | — | 7/60 | 19/200 | — | 24/211 | 8/77 | 18/144 | 10/68 | 13/114 | — |
-| IC integration / compatibility | 38/373 | 2/34 | 4/30 | 18/195 | 39/377 | 2/10 | 41/385 | 17/172 | 58/562 | 29/247 | 4/35 | 1/11 |
-| PF performance | 5/50 | — | 2/25 | 1/14 | 8/88 | 6/69 | 4/27 | 1/14 | 2/22 | 2/11 | — | — |
+| IC integration / compatibility | 38/373 | 2/34 | 4/30 | 18/195 | 39/377 | 2/10 | 41/387 | 17/172 | 58/562 | 29/249 | 4/35 | 1/11 |
+| PF performance | 5/50 | — | 2/25 | 1/14 | 8/88 | 6/69 | 4/29 | 1/14 | 2/22 | 2/13 | — | — |
 
 Boş hücreler (açık risk adayı; her biri bir risk değildir, örn. `references` için çoğu katman anlamsız):
 
