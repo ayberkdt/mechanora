@@ -628,9 +628,12 @@ values, gradients = run.gradients([external_work, lambda h: h.u[-1, tip]])     #
 gradients[0].scale, gradients[0].parameters
 ```
 
-[`overload_bracket.py`](examples/foundations/overload_bracket.py) lays out a bracket for an overload beyond yielding. Cut
-out and computed again on a finer mesh, it keeps 22 % of the permanent sag of the stiffest layout with 1 % more material,
-and is 0.9 % softer below yielding ([record](docs/foundations/prereg/SC6_overload_bracket.md)).
+<img src="docs/assets/overload_bracket.png" width="680" alt="Two brackets of equal volume, coloured by plastic strain. The left one, laid out for stiffness, yields in its thin upper left leg. The right one, laid out for the overload, has a thicker leg there and hardly yields.">
+
+[`overload_bracket.py`](examples/foundations/overload_bracket.py) lays out a bracket for an overload beyond yielding. The
+picture shows the meshes of the design, whose grey cells flatter the result. Cut out as solid parts and computed again on
+a finer mesh, the right one still moves 7 % less at the full load and keeps 22 % of the permanent sag, with 1 % more
+material; below yielding it is 0.9 % softer ([record](docs/foundations/prereg/SC6_overload_bracket.md)).
 
 | Capability | Verified by | Record |
 |:---|:---|:---|
