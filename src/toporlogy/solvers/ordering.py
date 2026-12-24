@@ -179,9 +179,9 @@ class OrderedPattern:
         t = sp.csr_matrix((np.arange(1, A.nnz + 1, dtype=np.int64), A.indices, A.indptr), shape=A.shape).T.tocsr()
         t.sort_indices()
         self.symmetric = bool(np.array_equal(t.indptr, A.indptr) and np.array_equal(t.indices, A.indices))
-        short = np.int32 if A.nnz < 2 ** 31 else np.int64
-        self.mirror = (t.data - 1).astype(short)
-        self.upper = np.flatnonzero(A.indices >= rows).astype(short)
+        short: Any = np.int32 if A.nnz < 2 ** 31 else np.int64
+        self.mirror: np.ndarray = (t.data - 1).astype(short)
+        self.upper: np.ndarray = np.flatnonzero(A.indices >= rows).astype(short)
         self.upper_indices = A.indices[self.upper].copy()
         self.upper_indptr = np.concatenate([[0], np.cumsum(np.bincount(rows[self.upper], minlength=n))]
                                            ).astype(A.indptr.dtype)

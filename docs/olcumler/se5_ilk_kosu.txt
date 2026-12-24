@@ -89,3 +89,17 @@ pardiso  NOT VERIFIED  no test of this backend was selected
 gmsh     NOT VERIFIED  no test of this backend was selected
 cuda     NOT VERIFIED  no test of this backend was selected
 11 passed in 0.21s
+
+# third run: second part (MM7, MM8), HEAD 1c66b18 + type annotations
+MM1/MM3 cholesky: 76032 entries in one array, backward error after the second factorisation 4.9e-17
+.MM1/MM3 ldl: 76032 entries in one array, backward error after the second factorisation 7.1e-17
+.MM1/MM3 lu: 92160 entries in one array, backward error after the second factorisation 5.0e-17
+.MM2 H8: 384 unknowns, difference 9.4e-14
+.MM2 T10: 600 unknowns, difference 1.4e-13
+.............MM8: 6 factorisations in 5 iterations; still alive when each was made: [[], [], [], [], [], []]
+.
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+18 passed in 0.50s

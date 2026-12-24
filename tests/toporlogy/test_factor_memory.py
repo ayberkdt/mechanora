@@ -244,3 +244,65 @@ def test_mm8_released_before_the_factor_is_made(monkeypatch: pytest.MonkeyPatch)
     r = p.step(TimeStep(0.0, 1.0), prescribed=(pd, np.concatenate([np.zeros(3 * len(a)), np.full(len(b), 0.02)])))
     print(f"MM8: {len(alive)} factorisations in {r.iterations} iterations; still alive when each was made: {alive}")
     assert len(alive) >= 3 and all(names == [] for names in alive)
+
+
+# ---------------------------------------------------------------------------------------------- third part
+def _odd_order() -> tuple[sp.csr_matrix, np.ndarray, np.ndarray]:
+    """A plate cut into 4 x 4 groups of nodes in a random order: blocks whose children are not the last ones made."""
+    m = rectangle(19, 19, element="Q4")
+    p = ElasticProblem(m, isotropic_stiffness(1.0, 0.3)[np.ix_([0, 1, 5], [0, 1, 5])])
+    free = np.setdiff1d(np.arange(p.ndof), m.dofs(m.nodes_where(lambda X: X[:, 0] < 1e-9)))
+    A = p.K[free][:, free].tocsr()
+    A.sort_indices()
+    X = m.points[free // 2]
+    group = np.minimum((4 * X[:, 0]).astype(int), 3) + 4 * np.minimum((4 * X[:, 1]).astype(int), 3)
+    parts = [np.flatnonzero(group == g) for g in np.random.default_rng(3).permutation(16)]
+    return A, np.concatenate(parts), np.array([len(q) for q in parts])
+
+
+@pytest.mark.parametrize("case", ["H8", "T10", "odd order"])
+def test_mm9_places_of_the_update_matrices(case: str) -> None:
+    if case == "odd order":
+        A, order, blocks = _odd_order()
+        s = SupernodalCholesky(order, blocks)
+        s.factor(sp.triu(A, format="csr"))
+    else:
+        A, p = _system(case)
+        s = SupernodalCholesky(p.order, p.blocks)
+        s.factor(p.upper_triangle(A.data))
+    parent = {c[0]: b for b, blk in enumerate(s._blocks) for c in blk.children}
+    held = [(b, parent[b], blk.at, blk.at + len(blk.struct) ** 2) for b, blk in enumerate(s._blocks) if len(blk.struct)]
+    assert len(held) >= 3 and max(h[3] for h in held) == s._updates
+    for i, (a0, a1, lo, hi) in enumerate(held):
+        for b0, b1, lo2, hi2 in held[i + 1:]:
+            assert b0 > a1 or b1 < a0 or hi <= lo2 or hi2 <= lo          # not alive together, or apart
+    last_first = all(set(c[0] for c in blk.children) <= set(_newest(s, b, len(blk.children)))
+                     for b, blk in enumerate(s._blocks))
+    print(f"MM9 {case}: {len(held)} update matrices in {s._updates} entries (one after the other: "
+          f"{sum(h[3] - h[2] for h in held)}); children always the newest: {last_first}")
+    assert last_first == (case != "odd order")
+
+
+def _newest(s: Any, b: int, k: int) -> list[int]:
+    """The k update matrices made last among those alive before block b."""
+    used = {c[0] for blk in s._blocks[:b] for c in blk.children}
+    return [i for i in range(b - 1, -1, -1) if len(s._blocks[i].struct) and i not in used][:k]
+
+
+@pytest.mark.parametrize("kind", ["cholesky", "ldl", "lu"])
+def test_mm10_order_that_is_not_a_postorder(kind: str) -> None:
+    import scipy.sparse.linalg as spla
+    A, order, blocks = _odd_order()
+    if kind == "ldl":
+        A = _shift(A, 0.3)
+    if kind == "lu":
+        rows = np.repeat(np.arange(A.shape[0]), np.diff(A.indptr))
+        A.data = A.data * (1.0 + 0.05 * np.sign(A.indices - rows))
+    s: Any = {"cholesky": SupernodalCholesky, "ldl": SupernodalLDL, "lu": SupernodalLU}[kind](order, blocks)
+    U = sp.triu(A, format="csr")
+    s.factor(U, *((sp.tril(A).T.tocsr().data,) if kind == "lu" else ()))
+    b = np.random.default_rng(5).normal(size=A.shape[0])
+    x, y = s.solve(b), spla.splu(A.tocsc()).solve(b)
+    d = float(np.abs(x - y).max() / np.abs(y).max())
+    print(f"MM10 {kind}: {A.shape[0]} unknowns, difference {d:.1e}")
+    assert d <= 1e-10

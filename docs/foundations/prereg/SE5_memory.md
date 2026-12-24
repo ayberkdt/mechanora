@@ -69,3 +69,17 @@ alive while the factor is made.
 |---|---|---|
 | MA1b | peak memory at 107 163 DOF | below 2.4 GB |
 | MA3b | 256 368 DOF within 6 GB | the steps are accepted |
+
+## Third part (registered 2026-12-24, before its first run)
+
+With the second part 107 163 DOF took 2 678 MB, not the 2.4 GB expected. After a factorisation the process still held 760 MB that belonged to
+nothing: update matrices grow towards the root of the elimination tree, and a gap left by a child is too short for its parent.
+The update matrices now share one array. The analysis knows when each of them is made and used up, and gives it the first gap that is long
+enough. Simulated outside the library: 186 MB at 107 163 DOF (pending at the same time: 172), 793 MB at 256 368 (612).
+
+| ID | Check | Reference | Threshold |
+|---|---|---|---|
+| MM9 | places: two update matrices that are alive at the same time never share an entry; none reaches past the array; H8, T10, and an order that is not a postorder | pairwise comparison | exact |
+| MM10 | Cholesky, LDLᵀ and LU for the order that is not a postorder | SuperLU | ≤ 1e-10 |
+
+MA1b and MA3b stay as they are.
