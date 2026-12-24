@@ -594,6 +594,8 @@ class Study:
             s["inner_evaluations"] = int(self.optimizer.n_inner_total)
         if hasattr(self.optimizer, "subproblem_failures"):       # MMA: dual solves that did not converge this run
             s["subproblem_failures"] = int(self.optimizer.subproblem_failures)
+        if getattr(self.optimizer, "objective_weight", 1.0) != 1.0:                # reduced in this run (MMA, GCMMA)
+            s["objective_weight"] = float(self.optimizer.objective_weight)         # type: ignore[attr-defined]
         s["torch_threads"] = self.torch_threads
         if hasattr(self.physics, "model_epoch"):
             s["reset_on_model_change"] = self.reset_on_model_change

@@ -4,11 +4,39 @@ Problem form: ``min f0(x)`` s.t. ``g_i(x) ≤ 0`` (i = 1…m), ``0 ≤ x ≤ 1``
 """
 from __future__ import annotations
 
+import warnings
 from collections.abc import Callable
 
 import numpy as np
 
-__all__ = ["Optimizer"]
+__all__ = ["ObjectiveWeightWarning", "Optimizer", "lighter_objective"]
+
+
+class ObjectiveWeightWarning(RuntimeWarning):
+    """The objective outweighed a constraint that can be met; its weight was reduced (:func:`lighter_objective`)."""
+
+
+def lighter_objective(solve: Callable[[float], tuple[np.ndarray, np.ndarray]], lam: np.ndarray, c: float,
+                      name: str) -> tuple[float, np.ndarray, np.ndarray] | None:
+    """Repairs a subproblem in which a multiplier has reached the penalty ``c`` of the artificial variables.
+
+    MMA and GCMMA let a constraint be violated at the price ``c`` per unit, so that a subproblem always has a
+    solution. If the objective is scaled too large, its gradient outweighs that price, and a constraint that could be
+    met is given up, in the final design as well. ``solve(weight)`` solves the subproblem with the objective times
+    ``weight`` and returns (design, multipliers). With the weight 0 it tells whether the constraints can be met at all
+    from here: if not (an infeasible start, contradictory constraints), None is returned and nothing changes.
+    Otherwise the weight falls by tens until every multiplier is below c / 2."""
+    if not np.any(lam >= c) or np.any(solve(0.0)[1] >= c):
+        return None
+    weight = 1.0
+    x = np.zeros(0)
+    while np.any(lam >= 0.5 * c) and weight > 1e-15:
+        weight *= 0.1
+        x, lam = solve(weight)
+    warnings.warn(f"{name}: the multiplier of a constraint that can be met reached the penalty c = {c:g}; the weight "
+                  f"of the objective was reduced by {weight:.0e}. Its first value, by which it is divided, was probably "
+                  "close to zero", ObjectiveWeightWarning, stacklevel=4)
+    return weight, x, lam
 
 
 class Optimizer:

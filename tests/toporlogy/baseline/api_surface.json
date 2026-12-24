@@ -7512,6 +7512,10 @@
   }
  },
  "toporlogy.optimizers.base": {
+  "ObjectiveWeightWarning": {
+   "attrs": [],
+   "class": "ObjectiveWeightWarning"
+  },
   "Optimizer": {
    "attrs": [
     "kkt_multipliers",
@@ -7526,7 +7530,8 @@
     "value_fn"
    ],
    "class": "Optimizer"
-  }
+  },
+  "lighter_objective": "lighter_objective(solve,lam,c,name)"
  },
  "toporlogy.optimizers.gcmma": {
   "GCMMA": {

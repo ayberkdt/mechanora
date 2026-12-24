@@ -43,7 +43,7 @@ import numpy as np
 import scipy.optimize as so
 
 from toporlogy.optimizers._mma_core import mma_asymptote
-from toporlogy.optimizers.base import Optimizer
+from toporlogy.optimizers.base import Optimizer, lighter_objective
 from toporlogy.references import cite
 
 __all__ = ["GCMMA", "conservative_subproblem"]
@@ -117,6 +117,8 @@ class GCMMA(Optimizer):
         Evaluations without gradients made inside the steps of this run (one per candidate tested).
     last_inner : int
         Inner iterations of the last step.
+    objective_weight : float
+        1 unless the objective outweighed a constraint that can be met (notes of :mod:`toporlogy.optimizers.mma`).
     """
 
     name = "GCMMA"
@@ -154,6 +156,7 @@ class GCMMA(Optimizer):
         self.low: np.ndarray | None = None
         self.upp: np.ndarray | None = None
         self.f0_scale: float | None = None
+        self.objective_weight = 1.0
         self.last_lambda: np.ndarray = np.zeros(0)
 
     def restart(self) -> None:
@@ -165,7 +168,7 @@ class GCMMA(Optimizer):
         return self.last_lambda.copy() if self.last_lambda.size else None
 
     def objective_scale(self, f0: float) -> float:
-        return float(self.f0_scale) if self.f0_scale is not None else 1.0
+        return self.objective_weight * (float(self.f0_scale) if self.f0_scale is not None else 1.0)
 
     def step(self, x: np.ndarray, f0: float, df0: np.ndarray, g: np.ndarray, dg: np.ndarray,
              constraint_fn: Callable[[np.ndarray], np.ndarray] | None = None) -> np.ndarray:
@@ -181,7 +184,7 @@ class GCMMA(Optimizer):
             raise ValueError("GCMMA needs value_fn (Study sets it; standalone: opt.value_fn = lambda x: (f0, g))")
         if self.normalise == "first" and self.f0_scale is None:
             self.f0_scale = 1.0 / abs(f0) if abs(f0) > 1e-300 else 1.0
-        s = self.f0_scale if self.f0_scale is not None else 1.0
+        s = self.objective_scale(f0)
         self.k += 1
         if self.xold1 is None or self.xold2 is None:
             self.xold1, self.xold2 = x.copy(), x.copy()
@@ -192,10 +195,24 @@ class GCMMA(Optimizer):
         df = np.vstack([np.asarray(df0, float).reshape(1, n) * s, dg])
         f = np.concatenate([[f0 * s], g])
         rho = np.maximum(self.rho_min, self.rho_init / n * np.abs(df).sum(axis=1))
-        inner = 0
+
+        def solve(weight: float) -> tuple[np.ndarray, np.ndarray]:
+            w = np.concatenate([[weight], np.ones(g.size)])
+            return conservative_subproblem(x, low, upp, df * w[:, None], f * w, np.maximum(self.rho_min, rho * w),
+                                           self.move, self.albefa, self.c, self.d)[:2]
+        inner, first = 0, self.normalise is not None
         while True:
             xnew, lam, approx, _ = conservative_subproblem(x, low, upp, df, f, rho, self.move, self.albefa,
                                                            self.c, self.d)
+            if first:                                                 # before the scale is used in any comparison
+                first = False
+                lighter = lighter_objective(solve, lam, self.c, "GCMMA")
+                if lighter is not None:
+                    self.objective_weight *= lighter[0]
+                    s *= lighter[0]
+                    df[0], f[0] = df[0] * lighter[0], f[0] * lighter[0]
+                    rho[0] = max(self.rho_min, rho[0] * lighter[0])
+                    continue
             xnew = np.clip(xnew, 0.0, 1.0)
             if self.max_inner == 0 or self.value_fn is None:
                 break
