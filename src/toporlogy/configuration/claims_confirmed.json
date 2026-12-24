@@ -8,7 +8,7 @@
    "numpy": "2.5.5",
    "scipy": "1.18.1",
    "torch": "2.16.0+cu132",
-   "commit": "f48b98f"
+   "commit": "2c6b9af"
   },
   {
    "date": "2026-12-24",
@@ -18,7 +18,7 @@
    "scipy": "1.12.0",
    "torch": "2.2.2+cu121",
    "neml": "1.5.4",
-   "commit": "f48b98f"
+   "commit": "2c6b9af"
   }
  ],
  "modules": {
@@ -27,8 +27,8 @@
    "rev": 1
   },
   "toporlogy.core.cyclic_plasticity": {
-   "digest": "dac77789c1d56035",
-   "rev": 1
+   "digest": "1aaa91ff66009806",
+   "rev": 2
   },
   "toporlogy.core.finite_plasticity": {
    "digest": "2a0c0518924cace8",
@@ -75,8 +75,8 @@
    "rev": 1
   },
   "toporlogy.fem.mesh.history": {
-   "digest": "52e1b3565d40b728",
-   "rev": 2
+   "digest": "74a766c468b6766a",
+   "rev": 3
   },
   "toporlogy.fem.mesh.interface": {
    "digest": "9aa6186b770317a1",
@@ -87,8 +87,8 @@
    "rev": 1
   },
   "toporlogy.fem.mesh.linear": {
-   "digest": "8d1827cb1a31c737",
-   "rev": 1
+   "digest": "cf039547843d1241",
+   "rev": 2
   },
   "toporlogy.fem.mesh.open_hole": {
    "digest": "db778f124ca6b5fc",
@@ -123,8 +123,8 @@
    "rev": 1
   },
   "toporlogy.optimization.mesh_responses": {
-   "digest": "da2a63db89dd654f",
-   "rev": 1
+   "digest": "e760c75b3be542bb",
+   "rev": 2
   },
   "toporlogy.optimization.stress": {
    "digest": "a54dceb1996795d0",
