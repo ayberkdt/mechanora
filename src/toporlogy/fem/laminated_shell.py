@@ -180,6 +180,7 @@ class LaminatedShell:
                  fixed: Sequence[int] | np.ndarray = (), section_of: Any = None, axis: Any = (1.0, 0.0, 0.0),
                  directors: str | np.ndarray = "smooth", crease: float = 30.0, shear: str = "mitc",
                  membrane: str = "mitc", drill: float = DRILL, solver: str = "auto") -> None:
+        self.lumped = np.zeros(6 * mesh.nn)                                            # :meth:`add_point_mass`
         self.sections = (sections,) if isinstance(sections, LaminateSection) else tuple(sections)
         if not self.sections or not all(isinstance(s, LaminateSection) for s in self.sections):
             raise TypeError("sections: a LaminateSection or a list of them")
@@ -550,28 +551,47 @@ class LaminatedShell:
         """Total mass."""
         return float((self._masses()[:, 0] * self.area).sum())
 
-    def mass_matrix(self, rho: Any = 1.0) -> sp.csr_matrix:
-        """Consistent mass (6 nn, 6 nn) with the rotary inertia of the sections; ``rho``: factor per element."""
-        I = self._masses() * self._factors(rho)[:, None]
+    def add_point_mass(self, nodes: Any, mass: float, inertia: Any = 0.0) -> None:
+        """Mass of an object without stiffness, shared equally by ``nodes``: ``mass`` in every direction, ``inertia``
+        (one number or three about the global axes) on their rotations. Part of the mass matrix, not of :attr:`mass`."""
+        n = np.unique(np.asarray(nodes, np.int64))
+        if not n.size or n.min() < 0 or n.max() >= self.mesh.nn or not mass >= 0.0:
+            raise ValueError("a point mass needs existing nodes and a mass >= 0")
+        for c in range(3):
+            self.lumped[6 * n + c] += mass / n.size
+            self.lumped[6 * n + 3 + c] += np.broadcast_to(np.asarray(inertia, float), (3,))[c] / n.size
+
+    def _motion(self, pt: dict[str, np.ndarray]) -> tuple[np.ndarray, np.ndarray]:
+        """u and φ at a point as matrices (ne, 3, 24)."""
+        Nu, Np = np.zeros((self.mesh.ne, 3, 24)), np.zeros((self.mesh.ne, 3, 24))
+        for i in range(4):
+            Nu[:, :, 6 * i:6 * i + 3] = pt["N"][i] * np.eye(3)
+            d = self.directors[:, i]                                           # φ = θ × d
+            Np[:, 0, 6 * i + 4], Np[:, 0, 6 * i + 5] = pt["N"][i] * d[:, 2], -pt["N"][i] * d[:, 1]
+            Np[:, 1, 6 * i + 3], Np[:, 1, 6 * i + 5] = -pt["N"][i] * d[:, 2], pt["N"][i] * d[:, 0]
+            Np[:, 2, 6 * i + 3], Np[:, 2, 6 * i + 4] = pt["N"][i] * d[:, 1], -pt["N"][i] * d[:, 0]
+        return Nu, Np
+
+    def mass_matrix(self, rho: Any = 1.0, I: Any = None) -> sp.csr_matrix:
+        """Consistent mass (6 nn, 6 nn) with the rotary inertia of the sections; ``rho``: factor per element; ``I``
+        (ne, 3): inertias [∫ρ, ∫ρz, ∫ρz²] instead of those of the sections. Point masses are added."""
+        I = (self._masses() if I is None else np.asarray(I, float)) * self._factors(rho)[:, None]
         Me = np.zeros((self.mesh.ne, 24, 24))
         for k, pt in enumerate(self._pts):
-            Nu, Np = np.zeros((self.mesh.ne, 3, 24)), np.zeros((self.mesh.ne, 3, 24))
-            for i in range(4):
-                Nu[:, :, 6 * i:6 * i + 3] = pt["N"][i] * np.eye(3)
-                d = self.directors[:, i]                                       # φ = θ × d
-                Np[:, 0, 6 * i + 4], Np[:, 0, 6 * i + 5] = pt["N"][i] * d[:, 2], -pt["N"][i] * d[:, 1]
-                Np[:, 1, 6 * i + 3], Np[:, 1, 6 * i + 5] = -pt["N"][i] * d[:, 2], pt["N"][i] * d[:, 0]
-                Np[:, 2, 6 * i + 3], Np[:, 2, 6 * i + 4] = pt["N"][i] * d[:, 1], -pt["N"][i] * d[:, 0]
+            Nu, Np = self._motion(pt)
             w = self.dA[:, k, None, None]
             uu, up, pp = (np.einsum("eia,eib->eab", a, b) for a, b in ((Nu, Nu), (Nu, Np), (Np, Np)))
             Me += w * (I[:, 0, None, None] * uu + I[:, 1, None, None] * (up + up.transpose(0, 2, 1)) +
                        I[:, 2, None, None] * pp)
-        return self.assemble(Me)
+        M = self.assemble(Me)
+        return (M + sp.diags(self.lumped)).tocsr() if self.lumped.any() else M
 
-    def modes(self, k: int = 6, E: Any = 1.0, rho: Any = 1.0) -> tuple[np.ndarray, np.ndarray]:
-        """The ``k`` lowest circular frequencies ω and their mass-normalised modes (6 nn, k)."""
-        K, fact = self.factorized(E)
-        M = self.mass_matrix(rho)[self.free][:, self.free]
+    def modes(self, k: int = 6, E: Any = 1.0, rho: Any = 1.0, C: Any = None,
+              I: Any = None) -> tuple[np.ndarray, np.ndarray]:
+        """The ``k`` lowest circular frequencies ω and their mass-normalised modes (6 nn, k); ``C`` and ``I``: sections
+        and inertias of the elements instead of those of the object."""
+        K, fact = self.factorized(E, C)
+        M = self.mass_matrix(rho, I)[self.free][:, self.free]
         M = ((M + M.T) * 0.5).tocsr()
         lam, V = lowest_modes(K, M, lambda b: fact.solve(b).reshape(-1), k)
         full = np.zeros((self.ndof, k))
@@ -597,23 +617,63 @@ class LaminatedShell:
                 Kg[:, c::6, c::6] += h
         return self.assemble(Kg)
 
-    def buckling(self, F: Any = None, k: int = 4, E: Any = 1.0, N: Any = None) -> tuple[np.ndarray, np.ndarray]:
+    def buckling(self, F: Any = None, k: int = 4, E: Any = 1.0, N: Any = None,
+                 C: Any = None) -> tuple[np.ndarray, np.ndarray]:
         """The ``k`` smallest positive factors at which the perfect elastic shell bifurcates, and their modes (6 nn, k),
         for the load ``F`` (6 nn,), or for a membrane state ``N`` found otherwise (:meth:`geometric_matrix`; e.g. the
-        resultants of a restrained temperature change). Fewer factors come back when the state has fewer: tension does
-        not buckle."""
+        resultants of a restrained temperature change). ``C``: sections of the elements instead of those of the object.
+        Fewer factors come back when the state has fewer: tension does not buckle."""
         if (F is None) == (N is None):
             raise ValueError("give either the load F or the membrane state N")
-        K, fact = self.factorized(E)
+        K, fact = self.factorized(E, C)
         if N is None:
-            u = np.asarray(self.solve(E, F))
-            N = self.resultants(u, at="gauss")[:, :, :3] * self._factors(E)[:, None, None]
+            e = np.asarray(self.strains(np.asarray(self.solve(E, F, C)), "gauss"))
+            N = np.einsum("eij,eqj->eqi", self._sections(C)[:, :3], e) * self._factors(E)[:, None, None]
         Kg = self.geometric_matrix(N)[self.free][:, self.free]
         mu, Phi = largest_inverse_factors(K, ((Kg + Kg.T) * 0.5).tocsr(), lambda b: fact.solve(b).reshape(-1), k)
         keep = mu > 1e-12 * max(float(np.abs(mu).max()), 1e-300)
         full = np.zeros((self.ndof, int(keep.sum())))
         full[self.free] = Phi[:, keep]
         return 1.0 / mu[keep], full
+
+    # ------------------------------------------------------------------------------------------ energies of shapes
+    def _shape_values(self, phi: Any) -> np.ndarray:
+        p = np.asarray(phi.detach() if isinstance(phi, torch.Tensor) else phi, float)
+        p = p[:, None] if p.ndim == 1 else p
+        if p.shape[0] != self.ndof:
+            raise ValueError(f"shapes have {p.shape[0]} rows, the shell {self.ndof} degrees of freedom")
+        return p[self.edof]                                                              # (ne, 24, k)
+
+    def stiffness_form(self, C: torch.Tensor, phi: Any) -> torch.Tensor:
+        """φᵀ K(C) φ (k,) of the shapes ``phi`` (6 nn, k) for sections ``C`` (ne, 8, 8), differentiable in C. With the
+        two forms below it gives the derivatives of eigenvalues: those of the Rayleigh quotient of a fixed mode."""
+        p = self._shape_values(phi)
+        s = np.einsum("eqij,ejk->eqik", self.B, p)
+        W = np.einsum("eqik,eqjk,eq->ekij", s, s, self.dA)
+        d = np.einsum("eqk,eq->ek", np.einsum("eqj,ejk->eqk", self.Bd, p) ** 2, self.dA) * self.drill
+        return torch.einsum("eij,ekij->k", C, torch.from_numpy(W)) + torch.einsum("e,ek->k", C[:, 2, 2],
+                                                                                  torch.from_numpy(d))
+
+    def mass_form(self, I: torch.Tensor, phi: Any) -> torch.Tensor:
+        """φᵀ M(I) φ (k,) for inertias ``I`` (ne, 3), point masses included; differentiable in I."""
+        p = self._shape_values(phi)
+        V = np.zeros((self.mesh.ne, 3, p.shape[2]))
+        for k, pt in enumerate(self._pts):
+            u, r = (np.einsum("eia,eak->eik", m, p) for m in self._motion(pt))
+            for a, v in enumerate(((u * u).sum(1), 2.0 * (u * r).sum(1), (r * r).sum(1))):
+                V[:, a] += self.dA[:, k, None] * v
+        full = np.asarray(phi.detach() if isinstance(phi, torch.Tensor) else phi, float).reshape(self.ndof, -1)
+        return torch.einsum("ea,eak->k", I, torch.from_numpy(V)) + torch.from_numpy(self.lumped @ full ** 2)
+
+    def geometric_form(self, N: torch.Tensor, phi: Any) -> torch.Tensor:
+        """φᵀ K_g(N) φ (k,) for membrane resultants ``N`` (ne, 4, 3) at the Gauss points; differentiable in N."""
+        p = self._shape_values(phi).reshape(self.mesh.ne, 4, 6, -1)[:, :, :3]                        # (ne, 4, 3, k)
+        G = np.empty((self.mesh.ne, 4, 3, p.shape[3]))
+        for q, pt in enumerate(self._pts):
+            x, y = (np.einsum("en,enck->eck", pt["g"][:, a], p) for a in (0, 1))
+            for a, v in enumerate(((x * x).sum(1), (y * y).sum(1), 2.0 * (x * y).sum(1))):
+                G[:, q, a] = self.dA[:, q, None] * v
+        return torch.einsum("eqa,eqak->k", N, torch.from_numpy(G))
 
     def boundary_edges(self, nodes: Any) -> np.ndarray:
         """Free edges between ``nodes`` (:func:`~toporlogy.fem.shell.boundary_edges`)."""

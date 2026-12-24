@@ -51,7 +51,8 @@ from toporlogy.core.laminate import (Laminate, _is_torch, abd_matrix, in_plane_r
 from toporlogy.core.linear_elastic import ElasticTensor
 
 __all__ = ["SHEAR_MODELS", "SHEAR_CORRECTION", "ply_transverse_shear", "rotated_shear", "ShearFlow", "shear_flow",
-           "equilibrium_shear", "section_matrix", "ply_stress_matrix", "in_plane_transformed", "LaminateSection"]
+           "equilibrium_shear", "section_matrix", "section_inertia", "thermal_matrix", "ply_stress_matrix",
+           "in_plane_transformed", "in_plane_expansion", "LaminateSection"]
 
 SHEAR_MODELS = ("energy", "constant")
 SHEAR_CORRECTION = 5.0 / 6.0
@@ -185,6 +186,26 @@ def section_matrix(Qbar: Any, Gbar: Any, thicknesses: Any, shear: str = "energy"
     top = xp.concatenate([K, zero], -1)
     low = xp.concatenate([zero.swapaxes(-1, -2), As], -1)
     return xp.concatenate([top, low], -2)
+
+
+def section_inertia(rho: Any, thicknesses: Any) -> Any:
+    """[∫ρ dz, ∫ρz dz, ∫ρz² dz] (..., 3) of laminates with ply densities ρ and thicknesses (..., n)."""
+    xp = _ns(rho, thicknesses)
+    ref = next((a for a in (rho, thicknesses) if _is_torch(a)), None)
+    r, z = _like(xp, rho, ref), ply_interfaces(_like(xp, thicknesses, ref))
+    return xp.stack([(r * (z[..., 1:] ** p - z[..., :-1] ** p) / p).sum(-1) for p in (1, 2, 3)], -1)
+
+
+def thermal_matrix(Qbar: Any, alpha_bar: Any, thicknesses: Any) -> Any:
+    """(..., 6, 2): [N_T, M_T] per unit of [ΔT₀, ΔT₁] in ΔT = ΔT₀ + z ΔT₁, for Q̄ (..., n, 3, 3) and expansions
+    ᾱ (..., n, 3) in the axes of the laminate."""
+    xp = _ns(Qbar, alpha_bar, thicknesses)
+    ref = next((a for a in (Qbar, alpha_bar, thicknesses) if _is_torch(a)), None)
+    Qb, al, t = (_like(xp, a, ref) for a in (Qbar, alpha_bar, thicknesses))
+    q, z = xp.einsum("...kij,...kj->...ki", Qb, al), ply_interfaces(t)
+    m0, m1, m2 = (((z[..., 1:] ** p - z[..., :-1] ** p) / p)[..., None] for p in (1, 2, 3))
+    N0, N1, M1 = ((q * m).sum(-2) for m in (m0, m1, m2))
+    return xp.stack([xp.concatenate([N0, N1], -1), xp.concatenate([N1, M1], -1)], -1)
 
 
 def ply_stress_matrix(Q: Any, angles_deg: Any, thicknesses: Any, places: Sequence[float] = (-1.0, 1.0)) -> Any:
@@ -323,3 +344,13 @@ def in_plane_transformed(material: ElasticTensor, angles_deg: Any) -> tuple[Any,
     ang = angles_deg if _is_torch(angles_deg) else np.asarray(angles_deg, float)
     Qb = transformed_reduced_stiffness(ply_reduced_stiffness(material), ang.reshape(-1))
     return Qb.reshape(*ang.shape, 3, 3), rotated_shear(ply_transverse_shear(material), ang)
+
+
+def in_plane_expansion(alpha: Any, angles_deg: Any) -> Any:
+    """ᾱ (..., 3) = [α_x, α_y, α_xy (engineering)] of plies with the expansions (α₁, α₂) at the angles (...); NumPy or
+    Torch."""
+    xp = _ns(angles_deg)
+    ang = angles_deg if _is_torch(angles_deg) else np.asarray(angles_deg, float)
+    c, s = xp.cos(ang * (math.pi / 180.0)), xp.sin(ang * (math.pi / 180.0))
+    a1, a2 = float(alpha[0]), float(alpha[1])
+    return xp.stack([c * c * a1 + s * s * a2, s * s * a1 + c * c * a2, 2.0 * c * s * (a1 - a2)], -1)
