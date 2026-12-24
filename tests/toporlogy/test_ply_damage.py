@@ -8,6 +8,7 @@ from typing import Any
 
 import numpy as np
 import pytest
+from scipy.integrate import trapezoid
 
 from toporlogy.core.constitutive import Kinematics, MaterialRequest, TimeStep
 from toporlogy.core.laminate import Laminate
@@ -79,7 +80,7 @@ def test_pd1_energy_per_crack_area_does_not_depend_on_the_band(mode: str) -> Non
         law = LaminateDamage(EL, UD, TOUGH, [(0.0, 1.0)], [[[w, band]]] if comp else [[[band, w]]], wide="weaken")
         assert mode not in law.weakened                                                  # the others may be, they rest
         o, _, _ = one_stress(law, comp, sign * r[1:] * X / E)
-        work = float(np.trapezoid(np.abs(np.r_[0.0, o[:, 1]]), np.abs(np.r_[0.0, o[:, 0]])))
+        work = float(trapezoid(np.abs(np.r_[0.0, o[:, 1]]), np.abs(np.r_[0.0, o[:, 0]])))
         out.append((work * band / G - 1, float(np.abs(o[:, 1]).max()) / X - 1, float(o[-1, 3]) * band / G - 1))
     print("PD1", mode, np.array(out))
     assert np.abs(np.array(out)[:, 0]).max() <= 0.01 and np.abs(np.array(out)[:, 1]).max() <= 1e-6

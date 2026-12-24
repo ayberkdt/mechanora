@@ -142,9 +142,11 @@ class NonlinearShell:
     def _points(self, path: ContinuationPath) -> list[EquilibriumPoint]:
         return [self._point(p.x, p.lam) for p in path.points]
 
-    def load_steps(self, factors: Sequence[float], tol: float = 1e-9, max_iter: int = 30) -> list[EquilibriumPoint]:
-        """Equilibria at the load ``factors``, one after the other. Raises where there is none."""
-        x, out = np.zeros(len(self.shell.free)), []
+    def load_steps(self, factors: Sequence[float], tol: float = 1e-9, max_iter: int = 30,
+                   start: EquilibriumPoint | None = None) -> list[EquilibriumPoint]:
+        """Equilibria at the load ``factors``, one after the other, from rest or from the point ``start``. Raises where
+        there is none."""
+        x, out = np.zeros(len(self.shell.free)) if start is None else start.u[self.shell.free], []
         size = float(np.linalg.norm(self.load))
         for lam in factors:
             prob = _Fixed(self, float(lam))

@@ -6,12 +6,14 @@
   every element (:mod:`~toporlogy.optimization.laminate_failure`; 1 = first-ply failure, linear analysis);
 * :class:`InterlaminarIndex` - a local field: √((τ₁₃/S₁₃)² + (τ₂₃/S₂₃)²) from the transverse shear stresses that follow
   from equilibrium (:mod:`~toporlogy.core.laminate_section`), at the bottom, the middle and the top of every ply;
+* :class:`DelaminationIndex` - a local field: √(G/G_c) for the growth of a delamination under the outer plies, for every
+  interface up to the middle of the lay-up (:mod:`~toporlogy.core.sublaminate`);
 * :class:`FrequencyRatio` - aggregate of (f_min/f_i)² over the lowest modes, ≤ 1 when all lie above f_min;
 * :class:`BucklingRatio` - aggregate of λ_min/λ_i over the lowest modes and the load cases, ≤ 1 when no perfect elastic
   shell bifurcates below λ_min times the load. A bifurcation factor is not a collapse load;
 * :class:`DisplacementRatio` - aggregate of |u_i|/limit over chosen degrees of freedom.
 
-The two fields go into :class:`~toporlogy.optimization.local.Aggregated` (one smooth constraint) or into
+The fields go into :class:`~toporlogy.optimization.local.Aggregated` (one smooth constraint) or into
 :class:`~toporlogy.optimization.local.AugmentedLagrangian`. At the optimum of a laminate several plies are at their
 limit in different modes, and one aggregate over all of them hides which. :func:`ply_constraints` therefore makes one
 constraint for every zone, layer and mode (:class:`LayerIndex`), which is what MMA and GCMMA need to end in such a
@@ -32,6 +34,8 @@ import torch
 
 from toporlogy.core.laminate import in_plane_rotation
 from toporlogy.core.laminate_section import equilibrium_shear, ply_stress_matrix, shear_flow
+from toporlogy.core.sandwich import bending_along, compression
+from toporlogy.core.sublaminate import released_energy
 from toporlogy.optimization.aggregates import pnorm
 from toporlogy.optimization.laminate_design import LaminateModel, LaminatePhysics, LaminateState
 from toporlogy.optimization.laminate_failure import PLY_CRITERIA, failure_modes, mode_indices
@@ -40,7 +44,7 @@ from toporlogy.optimization.responses import EvalContext, Response
 from toporlogy.optimization.study import Constraint
 
 __all__ = ["laminate_state", "LaminateMass", "PlyIndex", "LayerIndex", "ply_constraints", "InterlaminarIndex",
-           "FrequencyRatio", "BucklingRatio", "DisplacementRatio"]
+           "DelaminationIndex", "FrequencyRatio", "BucklingRatio", "DisplacementRatio"]
 
 
 def laminate_state(ctx: EvalContext, who: str = "this response") -> tuple[LaminateModel, LaminateState]:
@@ -60,6 +64,23 @@ def _cases(ctx: EvalContext, cases: Sequence[int] | None) -> list[int]:
     if not out or min(out) < 0 or max(out) >= n:
         raise ValueError(f"load cases {out} of {n}")
     return out
+
+
+def _ply_forces(ctx: EvalContext, cases: list[int], z: int, who: str) -> torch.Tensor:
+    """(cases, elements of zone ``z``, layers, 3): membrane force of every layer at the centres of the elements, in the
+    axes of the laminate."""
+    model, state = laminate_state(ctx, who)
+    assert ctx.U is not None
+    T, zs = ctx.physics.temperatures(ctx.U.shape[1]), state.zones[z]
+    on = torch.from_numpy(np.flatnonzero(model.zone_of == z))
+    e = torch.stack([model.shell.strains(ctx.U[:, c])[:, 0, :6] for c in cases])[:, on]                 # (nc, ne, 6)
+    zm = torch.cumsum(zs.t, 0) - 0.5 * zs.t.sum() - 0.5 * zs.t
+    eps = e[:, :, None, :3] + zm[:, None] * e[:, :, None, 3:]                                           # (nc, ne, n, 3)
+    if T is not None:
+        if zs.alpha_bar is None:
+            raise ValueError("a temperature change needs the thermal expansion alpha of every ply material")
+        eps = eps - ((T[0][cases][:, None] + T[1][cases][:, None] * zm)[..., None] * zs.alpha_bar)[:, None]
+    return torch.einsum("kij,cekj->ceki", zs.Qbar, eps) * zs.t[:, None]
 
 
 class LaminateMass(Response):
@@ -270,6 +291,54 @@ class InterlaminarIndex(_PlyField):
                     S.append((a["S13"], a["S23"]))
             r = tau[:, :, on] / torch.tensor(S, dtype=tau.dtype)[:, None]
             out[z] = torch.sqrt((r * r).sum(-1) + 1e-12)
+        return out
+
+
+class DelaminationIndex(_PlyField):
+    """√((4/3) R/G_c) of :mod:`~toporlogy.core.sublaminate`: ≤ 1 where a delamination under the outer plies cannot grow
+    in one loading, whatever its size. ``G``: critical energy release rate between two plies; the value of pure opening
+    is on the safe side. One entry for every interface, from the outside to the middle of the lay-up (counted in
+    layers), on the lower and then on the upper side. In a sandwich the interfaces of each face count; that between face
+    and core only when its own critical value ``G_core`` is given. :meth:`interfaces` names the entries."""
+
+    name = "delamination_index"
+
+    def __init__(self, G: float, G_core: float | None = None, cases: Sequence[int] | None = None,
+                 zones: Sequence[int] | None = None) -> None:
+        super().__init__(cases, zones)
+        if not G > 0 or (G_core is not None and not G_core > 0):
+            raise ValueError("G > 0 and G_core > 0 are required")
+        self.G, self.G_core = float(G), None if G_core is None else float(G_core)
+
+    def interfaces(self, model: LaminateModel, z: int = 0) -> list[tuple[int, bool, float]]:
+        """(number of outer layers, on the upper side, critical value) of every entry of zone ``z``."""
+        y = model.layups[z]
+        n, core = len(y.plies), y.core
+        most = (n // 2, n // 2) if core is None else (core, n - 1 - core)
+        out = [(m, top, self.G) for top, k in zip((False, True), most, strict=True)
+               for m in range(1, k + (1 if core is None else 0))]
+        if core is not None and self.G_core is not None:
+            out += [(most[0], False, self.G_core), (most[1], True, self.G_core)]
+        if not out:
+            raise ValueError(f"DelaminationIndex: zone {z} has no interface between plies")
+        return out
+
+    def per_zone(self, ctx: EvalContext) -> dict[int, torch.Tensor]:
+        model, state = laminate_state(ctx, "DelaminationIndex")
+        cases, out = _cases(ctx, self.cases), {}
+        for z in self._zones(model):
+            zs, n, parts = state.zones[z], _ply_forces(ctx, cases, z, "DelaminationIndex"), []
+            k = n.shape[2]
+            for m, top, G in self.interfaces(model, z):
+                on = slice(k - m, k) if top else slice(0, m)
+                A, N = (zs.Qbar[on] * zs.t[on][:, None, None]).sum(0), n[:, :, on].sum(2)
+                _, th = released_energy(A.detach().numpy(), N.detach().numpy())
+                whole = 0.5 * (N * torch.linalg.solve(A, N[..., None])[..., 0]).sum(-1)
+                at = np.nan_to_num(th)
+                one = compression(N, at).clamp_min(0.0) ** 2 / (2.0 * bending_along(A, at))
+                R = torch.where(torch.from_numpy(np.isnan(th)), whole, one)
+                parts.append(torch.sqrt(4.0 / 3.0 * R / G + 1e-12))
+            out[z] = torch.stack(parts, -1)[..., None]
         return out
 
 

@@ -599,6 +599,16 @@ class LaminatedShell:
         full[self.free] = V
         return np.sqrt(np.maximum(lam, 0.0)), full
 
+    def effective_masses(self, phi: Any, rho: Any = 1.0, I: Any = None) -> tuple[np.ndarray, float]:
+        """(k, 3) effective masses of the modes ``phi`` for a motion of all supports along x, y and z, and the total
+        mass with the point masses. Over all modes they add up to the total less what the supports carry directly."""
+        M, p = self.mass_matrix(rho, I), np.asarray(phi, float).reshape(self.ndof, -1)
+        r = np.zeros((self.ndof, 3))
+        for c in range(3):
+            r[c::6, c] = 1.0
+        gamma = p.T @ (M @ r)
+        return gamma ** 2 / np.einsum("ik,ik->k", p, M @ p)[:, None], float(r[:, 0] @ (M @ r[:, 0]))
+
     # ------------------------------------------------------------------------------------------ buckling
     def geometric_matrix(self, N: Any) -> sp.csr_matrix:
         """Stress stiffness ∫ N_αβ u,α·u,β dA of the membrane resultants N = [N_x, N_y, N_xy] in the frames of the

@@ -147,6 +147,8 @@ FILE_LAYERS: dict[str, tuple[str, ...]] = {
     "test_shell_nonlinear.py": ("U", "AS", "AN", "IS"),
     "test_ply_damage.py": ("U", "MP", "AS", "AN", "IS"),
     "test_laminate_optimization.py": ("U", "AN", "IS", "OG"),
+    "test_sublaminate.py": ("U", "AS", "AN", "IS", "OG"),
+    "test_composite_panel.py": ("AS", "AN", "IS", "OG", "E2E"),
     "test_shell_study.py": ("OG", "IC"),
     "test_mesh_topology.py": ("EL", "OG"),
     "test_grid_refusals.py": ("U", "IC"),

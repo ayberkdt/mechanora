@@ -45,7 +45,7 @@ honeycomb and 0.5 to 0.63 instead of 0.79 for solid cores; crimping needs none. 
 from __future__ import annotations
 
 import math
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from functools import lru_cache
 from typing import Any, NamedTuple
@@ -60,8 +60,8 @@ from toporlogy.core.linear_elastic import ElasticTensor
 from toporlogy.references import cite
 
 __all__ = ["CoreData", "CoreSupport", "core_support", "Face", "face_section", "SandwichSection", "WrinklingMode",
-           "neutral_offset", "compression", "bending_along", "wrinkling_value", "wrinkling_index", "dimpling_index",
-           "crimping_index"]
+           "neutral_offset", "compression", "bending_along", "worst_direction", "wrinkling_value", "wrinkling_index",
+           "dimpling_index", "crimping_index"]
 
 _SEPARATE = 18.0                                   # e⁻¹⁸ is left of one face at the other: they no longer interact
 _CHUNK = 2_000_000
@@ -107,6 +107,25 @@ def bending_along(D: Any, theta: Any) -> Any:
     c, s = xp.cos(th), xp.sin(th)
     v = (c * c, s * s, 2.0 * c * s)
     return sum(v[i] * v[j] * D[..., i, j] for i in range(3) for j in range(3))
+
+
+def worst_direction(f: Callable[[np.ndarray, np.ndarray], np.ndarray], N: Any, period: float,
+                    directions: int = 36) -> tuple[np.ndarray, np.ndarray]:
+    """(largest value, θ [radians]) of ``f(N, θ)`` over the directions of one ``period``, for resultants ``N`` (..., 3).
+    ``f`` gets N (n, 1, 3) and θ (n, m) and returns (n, m). The best of equally spaced ``directions`` is refined."""
+    n = np.asarray(N, float)
+    shape, n = n.shape[:-1], n.reshape(-1, 3)
+    t = np.tile(period * np.arange(directions) / directions, (len(n), 1))
+    m, d = np.arange(len(n)), period / directions
+    v = f(n[:, None], t)
+    j = v.argmax(axis=1)
+    best, at = v[m, j], t[m, j]
+    for _ in range(12):
+        t = at[:, None] + d * np.linspace(-1.0, 1.0, 5)
+        v = f(n[:, None], t)
+        j = v.argmax(axis=1)
+        best, at, d = v[m, j], t[m, j], 0.5 * d
+    return best.reshape(shape), np.mod(at, period).reshape(shape)
 
 
 class Face(NamedTuple):
@@ -295,23 +314,13 @@ def dimpling_index(face: Any, N: Any, cell: float, knockdown: float = 1.0,
                    directions: int = 36) -> tuple[np.ndarray, np.ndarray]:
     """(index, θ [radians]) of buckling of a face with the bending stiffness ``face`` (3, 3) into cells whose largest
     inner circle has the diameter ``cell``, for its resultants ``N`` (..., 3)."""
-    D, n = np.asarray(face, float), np.asarray(N, float)
-    shape, n = n.shape[:-1], n.reshape(-1, 3)
+    D = np.asarray(face, float)
 
-    def total(tt: np.ndarray) -> np.ndarray:
-        return np.asarray(sum(np.maximum(compression(n[:, None], a), 0.0) * cell ** 2 / (24.0 * bending_along(D, a))
+    def total(n: np.ndarray, tt: np.ndarray) -> np.ndarray:
+        return np.asarray(sum(np.maximum(compression(n, a), 0.0) * cell ** 2 / (24.0 * bending_along(D, a))
                               for a in (tt, tt + 0.5 * np.pi)))
-    t = np.tile(0.5 * np.pi * np.arange(directions) / directions, (len(n), 1))
-    m, d = np.arange(len(n)), 0.5 * np.pi / directions
-    v = total(t)
-    j = v.argmax(axis=1)
-    best, at = v[m, j], t[m, j]
-    for _ in range(12):
-        t = at[:, None] + d * np.linspace(-1.0, 1.0, 5)
-        v = total(t)
-        j = v.argmax(axis=1)
-        best, at, d = v[m, j], t[m, j], 0.5 * d
-    return (best / knockdown).reshape(shape), at.reshape(shape)
+    best, at = worst_direction(total, N, 0.5 * np.pi, directions)
+    return best / knockdown, at
 
 
 def crimping_index(shear_stiffness: Any, N: Any, knockdown: float = 1.0) -> Any:

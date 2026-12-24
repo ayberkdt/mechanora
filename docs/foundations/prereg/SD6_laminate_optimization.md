@@ -64,3 +64,5 @@ Added after the runs; everything above is as committed before the first one. Log
 **LO2 changed the method.** The support function describes the set of all laminates exactly, but looking for a violated direction at random does not work in eight dimensions. `distance_to_laminates` solves a linear program instead.
 
 **Faults of the tests.** LO3 compared two numbers that are equal without a tolerance. In LO4 the rule "no two equal plies in a row" cannot be met by a solid symmetric laminate, whose middle ply is doubled by its mirror image; the search said so, and the set now allows runs of three. In LO8 the default stop of `Study`, a design change below 1 %, ended the run after two steps; the study reported the result as not feasible.
+
+**Changed afterwards (SD7b).** A sequence that was checked is excluded from the integer program, and a second call of `run` goes on where the first one ended. Before, a requirement without a cut (a ply strength, for example) could reject a sequence and the program proposed the same one again. LO3 to LO6 and LO9 give the same results.

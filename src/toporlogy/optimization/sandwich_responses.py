@@ -26,7 +26,7 @@ import torch
 from toporlogy.core.sandwich import (Face, bending_along, compression, core_support, crimping_index, dimpling_index,
                                      face_section, wrinkling_index, wrinkling_value)
 from toporlogy.optimization.laminate_design import LaminateModel, ZoneState
-from toporlogy.optimization.laminate_responses import InterlaminarIndex, _cases, _PlyField, laminate_state
+from toporlogy.optimization.laminate_responses import InterlaminarIndex, _cases, _ply_forces, _PlyField, laminate_state
 from toporlogy.optimization.local import Aggregated
 from toporlogy.optimization.responses import EvalContext
 from toporlogy.optimization.study import Constraint
@@ -54,25 +54,13 @@ class SandwichIndex(_PlyField):
     def face_resultants(self, ctx: EvalContext) -> dict[int, torch.Tensor]:
         """Zone → membrane resultants (cases, elements, 2, 3) of the lower and the upper face at the centres of the
         elements, in the axes of the laminate."""
-        model, state = laminate_state(ctx, "SandwichIndex")
-        cases = _cases(ctx, self.cases)
-        assert ctx.U is not None
-        T = ctx.physics.temperatures(ctx.U.shape[1])
-        e = torch.stack([model.shell.strains(ctx.U[:, c])[:, 0, :6] for c in cases])                  # (nc, ne, 6)
-        out = {}
+        model, _ = laminate_state(ctx, "SandwichIndex")
+        cases, out = _cases(ctx, self.cases), {}
         for z in self._zones(model):
-            zs, core = state.zones[z], model.layups[z].core
+            core = model.layups[z].core
             if core is None:
                 raise ValueError(f"{self.name}: zone {z} has no core; mark it with PlyMaterial(core=CoreData(...))")
-            on = torch.from_numpy(np.flatnonzero(model.zone_of == z))
-            top = torch.cumsum(zs.t, 0) - 0.5 * zs.t.sum()
-            zm = top - 0.5 * zs.t
-            eps = e[:, on, None, :3] + zm[:, None] * e[:, on, None, 3:]                               # (nc, ne, n, 3)
-            if T is not None:
-                if zs.alpha_bar is None:
-                    raise ValueError("a temperature change needs the thermal expansion alpha of every ply material")
-                eps = eps - ((T[0][cases][:, None] + T[1][cases][:, None] * zm)[..., None] * zs.alpha_bar)[:, None]
-            n = torch.einsum("kij,cekj->ceki", zs.Qbar, eps) * zs.t[:, None]
+            n = _ply_forces(ctx, cases, z, "SandwichIndex")
             out[z] = torch.stack([n[:, :, :core].sum(2), n[:, :, core + 1:].sum(2)], 2)
         return out
 

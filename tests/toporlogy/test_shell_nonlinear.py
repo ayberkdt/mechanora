@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import numpy as np
 import pytest
+from scipy.integrate import trapezoid
 from scipy.optimize import brentq
 from test_laminate_study import CFRP, held
 
@@ -46,7 +47,7 @@ def test_ns2_strip_with_fixed_ends_under_pressure() -> None:
         k = np.sqrt(S / D)
         return q / S * (x * (L - x) / 2 - (1 - np.cosh(k * (x - L / 2)) / np.cosh(k * L / 2)) / k ** 2)
     xs = np.linspace(0, L, 20001)
-    S = brentq(lambda s: float(np.trapezoid(np.gradient(w(xs, s), xs, edge_order=2) ** 2, xs)) / 2 / L * A - s, 1e-3, 1e4)
+    S = brentq(lambda s: float(trapezoid(np.gradient(w(xs, s), xs, edge_order=2) ** 2, xs)) / 2 / L * A - s, 1e-3, 1e4)
     out = []
     for n in (10, 20, 40):
         sh = strip(flat_rectangle(L, 10.0, n, 1))

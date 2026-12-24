@@ -23,9 +23,10 @@ collects these cuts from the modes of the finite element model. The problem with
     max t   subject to the cuts and the rules,   x ∈ {0, 1} (mixed integer) or x ∈ [0, 1] (linear program),
 
 gives a laminate and an upper bound for all others. The laminate is then checked with the complete model, its modes are
-added as cuts, and so on. When its margin reaches the bound, no other sequence is better: the search ends with a proof
-and not with a good guess. Two things weaken the proof: N may depend on the lay-up when the structure is statically
-indeterminate, and the transverse shear stiffness differs a little between two lay-ups.
+added as cuts, the sequence itself is excluded, and so on. When the best margin reaches the bound of the sequences that
+are left, none is better: the search ends with a proof and not with a good guess. Two things weaken the proof: N may
+depend on the lay-up when the structure is statically indeterminate, and the transverse shear stiffness differs a little
+between two lay-ups.
 
 **Rules** (:class:`StackingRules`), linear in x: balance of +θ and −θ, a smallest share of every direction, at most so
 many equal plies in a row, a largest change of angle from ply to ply, allowed outer plies. :func:`broken_rules` checks a
@@ -180,6 +181,7 @@ class StackingSearch:
                                                                                      core, shear)
         self.n_entries = len(catalogue.entries)
         self.cuts: list[Cut] = []
+        self.checked: dict[tuple[int, ...], tuple[dict[str, float], np.ndarray]] = {}      # margins, shear stiffness
         t, m = catalogue.ply.thickness, catalogue.size
         half = 0.5 * (core.thickness if core is not None else 0.0) + slots * m * t
         Q = ply_reduced_stiffness(catalogue.ply.material)
@@ -272,6 +274,12 @@ class StackingSearch:
             A.append(np.append(np.einsum("skij,ij->sk", self.parts, c.G).ravel(), -c.g) / size)
             lo.append(-fixed / size)
             hi.append(np.inf)
+        for done in self.checked if whole else ():                                      # not again
+            a = np.zeros((self.slots, self.n_entries))
+            a[np.arange(self.slots), done] = 1.0
+            A.append(np.append(a.ravel(), 0.0))
+            lo.append(-np.inf)
+            hi.append(self.slots - 1.0)
         cost = np.zeros(n + 1)
         cost[-1] = -1.0
         kind = np.append(np.full(n, int(whole)), 0)
@@ -279,6 +287,8 @@ class StackingSearch:
                    bounds=Bounds(np.append(np.zeros(n), -1e6), np.append(np.ones(n), 1e6)),
                    options={"time_limit": time_limit, "mip_rel_gap": 1e-9})
         if res.x is None:
+            if self.checked and res.status == 2:                                         # all of them were checked
+                return np.zeros((self.slots, self.n_entries)), -np.inf, True
             raise ValueError(f"no sequence of {self.slots} slots satisfies the rules ({res.message})")
         bound = -float(res.mip_dual_bound) if whole and res.mip_dual_bound is not None else float(res.x[-1])
         return res.x[:-1].reshape(self.slots, self.n_entries), bound, bool(res.status == 0)
@@ -295,36 +305,34 @@ class StackingSearch:
 
     def run(self, rounds: int = 60, tol: float = 1e-4, enough: float | None = None) -> StackResult:
         """Rounds of problem and check until the margin is within ``tol`` (relative) of the bound, or until it reaches
-        ``enough``, or until the bound falls below ``enough``: then no sequence with this many plies does it."""
-        choice = [int(v) for v in self.first()]
-        best: tuple[float, list[int], dict[str, float]] | None = None
+        ``enough``, or until the bound falls below ``enough``: then no sequence with this many plies does it. Sequences
+        that an earlier call has checked are not checked again: a second call goes on where the first one ended."""
         history: list[tuple[float, float]] = []
-        seen: set[tuple[int, ...]] = set()
-        bound = np.inf
-        shear = np.zeros((2, 2))
+
+        def best() -> tuple[int, ...]:
+            return max(self.checked, key=lambda k: min(self.checked[k][0].values()))
+        choice = None if self.checked else tuple(int(v) for v in self.first())
         for _ in range(rounds):
-            key = tuple(choice)
-            if key in seen:                                                         # the bound is met by a known one
+            if choice is not None:
+                section = self.section(choice)
+                margins, cuts = self.check(section)
+                self.cuts += cuts
+                self.checked[choice] = margins, section.shear_stiffness
+            top = best()
+            most = min(self.checked[top][0].values())
+            x, bound, _ = self.solve(self.checked[top][1], True)
+            if choice is not None:
+                history.append((min(self.checked[choice][0].values()), bound))
+            if most >= bound * (1.0 - tol) or (enough is not None and (most >= enough or bound < enough)):
                 break
-            seen.add(key)
-            section = self.section(choice)
-            margins, cuts = self.check(section)
-            self.cuts += cuts
-            shear = np.maximum(shear, section.shear_stiffness) if best is None else shear
-            m = min(margins.values())
-            if best is None or m > best[0]:
-                best, shear = (m, choice, margins), section.shear_stiffness
-            x, bound, _ = self.solve(shear, True)
-            history.append((m, bound))
-            if best[0] >= bound * (1.0 - tol) or (enough is not None and (best[0] >= enough or bound < enough)):
-                break
-            choice = [int(v) for v in x.argmax(axis=1)]
-        assert best is not None
-        x, relaxed, _ = self.solve(shear, False)
-        half = self.angles(best[1])
+            choice = tuple(int(v) for v in x.argmax(axis=1))
+        x, relaxed, _ = self.solve(self.checked[top][1], False)
+        half = self.angles(top)
         broken = broken_rules(half, self.rules, self.catalogue.directions, self.core is None)
-        return StackResult(half, self.laminate(best[1]), best[0], float(bound), relaxed, best[2], broken, len(seen),
-                           history, bool(best[0] >= bound * (1.0 - max(tol, 1e-3))), x)
+        proven = bool(most >= bound * (1.0 - max(tol, 1e-3)))
+        margins = self.checked[top][0]
+        return StackResult(half, self.laminate(top), most, max(most, float(bound)), relaxed, margins, broken,
+                           len(self.checked), history, proven, x)
 
 
 def plate_check(a: float, b: float, loads: Sequence[tuple[float, float, float]], waves: int = 8) -> Check:
