@@ -26,13 +26,26 @@ last bit. ``every=None`` keeps all states up to :data:`KEEP` bytes and every √
 
 **Where the derivative has two sides.** A quadrature point on the yield surface has two one-sided derivatives; the side
 the calculation took is used. ``near_switch`` counts the points that were within 1e-6 of the yield stress of the other
-side in some step. A jump of the path (snap-through, a peak load passed under load control) is not differentiable at
-all and is not recognised here.
+side in some step, and ``label`` is then "directional" (:mod:`toporlogy.optimization.events`).
+
+**Where the path jumps** (a peak load passed under load control, a sudden loss of load in a softening body) the
+derivative of the computed numbers is not the change of the response, and :class:`DerivativeRefused` is raised. Usually
+the forward run stops at such a point by itself, because no equilibrium is found; a long step can step over it.
+
+A jump needs a material that softens. If (sigma(eps) - sigma(eps')) . (eps - eps') > 0 for any two strains of a step at
+every point, the internal force grows with the displacement, and there is one equilibrium for each load, which changes
+gradually with it. Laws with hardening and associated flow are of this kind. So the work is computed for every step,
+between its old and its new strain, at the price of one call of the law. A step in which it is negative at some points
+is repeated in halves, always following the half in which the strain of these points changes more: on a continuous path
+that part shrinks, a jump stays (:meth:`SolvedHistory.trace`, six to twenty solutions). A path steeper than 200 times
+the mean of its step counts as a jump too, and a jump that carries less than a fifth of the strain of its step is not
+seen. ``check=False`` leaves all of this out.
 
 Small-strain laws only. A law that offers no derivative is refused before anything is solved.
 """
 from __future__ import annotations
 
+import copy
 import math
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
@@ -46,13 +59,16 @@ from toporlogy.core.update_derivative import (DerivativeUnavailable, StateVector
                                               derivative_parameters, update_derivative)
 from toporlogy.fem.mesh import kernels as kn
 from toporlogy.fem.mesh.assembly import assemble_vector
-from toporlogy.fem.mesh.history import HistoryProblem
+from toporlogy.fem.mesh.history import HistoryProblem, StepRejected
+from toporlogy.optimization.events import DerivativeRefused
 
-__all__ = ["KEEP", "HistoryGradient", "HistoryResponses", "HistoryStep", "HistoryView", "SolvedHistory",
+__all__ = ["KEEP", "HistoryGradient", "HistoryResponses", "HistoryStep", "HistoryView", "SolvedHistory", "StepTrace",
            "end_compliance", "external_work", "point_pnorm"]
 
 KEEP = 512 * 1024 ** 2                       # bytes of states kept without checkpoints
 _NEAR = 1e-6                                 # of the yield stress
+_SMALL = 0.2                                 # share of the strain of a step that a short part of it may carry
+_HALVINGS = 10
 
 
 @dataclass(frozen=True)
@@ -119,16 +135,39 @@ class HistoryGradient:
     initial_state: dict[str, np.ndarray] = field(default_factory=dict)
     near_switch: int = 0
 
+    @property
+    def label(self) -> str:
+        """Class of the response at this design (:data:`toporlogy.optimization.events.CLASSES`), as far as the switches
+        of the law tell: "directional" if a point stood on one."""
+        return "directional" if self.near_switch else "smooth"
+
+
+@dataclass(frozen=True)
+class StepTrace:
+    """A step repeated in halves: ``share`` of its strain falls between the fractions ``start`` and ``end``."""
+
+    step: int
+    continuous: bool
+    start: float
+    end: float
+    share: float
+    reason: str = ""
+
+    def __str__(self) -> str:
+        where = f"step {self.step + 1}, between {self.start:.4g} and {self.end:.4g} of it"
+        return where + (f": {self.reason}" if self.reason else f": {100 * self.share:.0f} % of its strain")
+
 
 class SolvedHistory:
     """``problem``, restarted with ``scale`` and solved along ``path``; ``options`` go to
     :meth:`~toporlogy.fem.mesh.history.HistoryProblem.step`. ``initial``: state fields at the start that are not zero,
     for example a plastic strain from forming. ``differences=True`` allows laws whose derivative can only be had by
-    differences (:mod:`toporlogy.core.update_derivative`). A rejected step raises ``StepRejected``."""
+    differences (:mod:`toporlogy.core.update_derivative`). ``check``: look for jumps (module notes). A rejected step
+    raises ``StepRejected``."""
 
     def __init__(self, problem: HistoryProblem, path: Sequence[HistoryStep], scale: Any = None,
                  every: int | None = None, initial: Mapping[str, np.ndarray] | None = None, differences: bool = False,
-                 **options: Any) -> None:
+                 check: bool = True, **options: Any) -> None:
         model = problem.model
         if problem.measure != "small":
             raise DerivativeUnavailable(f"{model.name}: gradients of a history are written for small-strain laws")
@@ -143,7 +182,8 @@ class SolvedHistory:
             if unknown:
                 raise ValueError(f"initial: {model.name} has no state field {', '.join(sorted(unknown))}")
             problem.store.restore({**problem.store.committed, **initial})
-        self.problem, self.path, self.differences = problem, list(path), differences
+        self.problem, self.path, self.differences, self.check = problem, list(path), differences, check
+        self.options, self.softening = options, dict[int, np.ndarray]()         # step -> points that softened in it
         self.scale, self._dVs = problem.scale, problem._dVs      # a restart makes new ones, so this run keeps its own
         self.vector, n_points = StateVector(model), problem.ne * problem.nq
         self._shape = (problem.ne, problem.nq, problem.k)
@@ -165,9 +205,10 @@ class SolvedHistory:
         self.cost = problem.cost
 
     # ---------------------------------------------------------------- states along the known displacements
-    def _call(self, n: int, state: dict[str, np.ndarray], tangent: bool) -> tuple[Kinematics, MaterialRequest, Any]:
+    def _call(self, n: int, state: dict[str, np.ndarray], tangent: bool, u: np.ndarray | None = None
+              ) -> tuple[Kinematics, MaterialRequest, Any]:
         p = self.problem
-        kin = Kinematics(p._grad(self.u[n]), "small", p.plane)
+        kin = Kinematics(p._grad(self.u[n] if u is None else u), "small", p.plane)
         request = MaterialRequest(tangent=tangent, step=self.path[n].step)
         return kin, request, p.model.evaluate(kin, None, state, request)
 
@@ -195,7 +236,8 @@ class SolvedHistory:
 
     def gradients(self, responses: Sequence[Callable[[HistoryView], torch.Tensor]]
                   ) -> tuple[np.ndarray, list[HistoryGradient]]:
-        """Values (m,) of the responses and their derivatives, in one reverse pass."""
+        """Values (m,) of the responses and their derivatives, in one reverse pass. Raises :class:`DerivativeRefused`
+        where the path jumps (module notes)."""
         p, N, m = self.problem, len(self.path), len(responses)
         views = [HistoryView(self) for _ in responses]
         with torch.enable_grad():                                       # inside a torch function gradients are off
@@ -208,12 +250,17 @@ class SolvedHistory:
         gt, near = [np.zeros(len(names)) for _ in range(m)], 0
         loads: list[list[np.ndarray]] = [[] for _ in range(m)]
         prescribed: list[list[np.ndarray]] = [[] for _ in range(m)]
+        self.softening = {}
         for n in reversed(range(N)):
             old = self._before(n)
             kin, request, r = self._call(n, old, True)
             d = update_derivative(p.model, kin, old, request, r, self.differences)
             if d.margin is not None:
                 near += int(np.sum(np.abs(d.margin) <= _NEAR))
+            if self.check:
+                soft = self._softens(n, old, r.stress)
+                if len(soft):
+                    self.softening[n] = soft
             held = self.path[n].prescribed
             pd = np.zeros(0, np.int64) if held is None else np.asarray(held[0], np.int64).reshape(-1)
             free = np.setdiff1d(np.unique(p.cell_dofs), pd)
@@ -239,9 +286,69 @@ class SolvedHistory:
                 gw[i] = gw[i] + np.einsum("eqk,eqk,eq->e", strain, sig, p.dV)
                 loads[i].append(seeds[i].loads[n] - lam[:, i])
                 prescribed[i].append((seeds[i].u[n] + self._collect(back[i][0] + e2, ones))[pd])
+        for n in sorted(self.softening):
+            found = self.trace(n, self.softening[n])
+            if not found.continuous:
+                raise DerivativeRefused(f"the path jumps: {found}. The derivative of the computed numbers would not be "
+                                        "the change of the response; check=False returns it all the same")
         out = [HistoryGradient(gw[i], dict(zip(names, map(float, gt[i]), strict=True)), loads[i][::-1],
                                prescribed[i][::-1], self.vector.unpack(zb[i]), near) for i in range(m)]
         return np.array([float(v.detach()) for v in values]), out
+
+    # ---------------------------------------------------------------- jumps
+    def _softens(self, n: int, old: dict[str, np.ndarray], stress: np.ndarray) -> np.ndarray:
+        """Points where the stress falls while the strain grows in step n (module notes)."""
+        p = self.problem
+        before = self.u[n - 1] if n else np.zeros(p.ndof)
+        ds = stress - self._call(n, old, False, before)[2].stress
+        de = self._strain(self.u[n] - before).reshape(ds.shape)
+        size = np.linalg.norm(ds, axis=1) * np.linalg.norm(de, axis=1)
+        floor = 1e-12 * float(np.abs(stress).max(initial=0.0)) * float(np.abs(self._strain(self.u[n])).max(initial=0.0))
+        return np.flatnonzero(np.sum(ds * de, axis=1) < -(1e-9 * size + floor))
+
+    def trace(self, n: int, points: np.ndarray | None = None, halvings: int = _HALVINGS) -> StepTrace:
+        """Repeats the step ``n`` in halves, always inside the half in which the strain of the ``points`` (default:
+        all) changes more (module notes)."""
+        p = copy.copy(self.problem)                                     # shares the mesh; what a run changes is replaced
+        p.restart(self.scale)
+        p.on_outside = "ignore"
+        s = self.path[n]
+        t, u0 = s.step, self.u[n - 1] if n else np.zeros(p.ndof)
+        f0 = self.f[n - 1] if n else np.zeros(p.ndof)
+        pd = np.zeros(0, np.int64) if s.prescribed is None else np.asarray(s.prescribed[0], np.int64).reshape(-1)
+
+        def change(du: np.ndarray) -> float:
+            e = np.abs(self._strain(du).reshape(-1, p.k))
+            return float((e if points is None else e[points]).max(initial=0.0))
+        whole = max(change(self.u[n] - u0), 1e-300)
+        hot = None if t.temperature is None or t.temperature_prev is None else \
+            (np.asarray(t.temperature_prev), np.asarray(t.temperature) - np.asarray(t.temperature_prev))
+
+        def part(a: float, b: float, u: np.ndarray, z: dict[str, np.ndarray]
+                 ) -> tuple[np.ndarray, dict[str, np.ndarray]]:
+            p.restart(self.scale)
+            p.u = u.copy()
+            p.store.restore(z)
+            T = (None, None) if hot is None else (hot[0] + b * hot[1], hot[0] + a * hot[1])
+            r = p.step(TimeStep(t.t + a * t.dt, (b - a) * t.dt, *T), f0 + b * (self.f[n] - f0),
+                       (pd, u0[pd] + b * (self.u[n] - u0)[pd]), **self.options)
+            return r.u, p.store.checkpoint()
+        a, b, u, z, share = 0.0, 1.0, u0, self._before(n), 1.0
+        for _ in range(halvings):
+            mid = 0.5 * (a + b)
+            try:
+                um, zm = part(a, mid, u, z)
+                ub, _ = part(mid, b, um, zm)
+            except StepRejected as e:
+                return StepTrace(n, False, a, b, share, f"no equilibrium was found on the way ({e})")
+            first, second = change(um - u), change(ub - um)
+            if first >= second:
+                b, share = mid, first / whole
+            else:
+                a, u, z, share = mid, um, zm, second / whole
+            if share <= _SMALL:
+                return StepTrace(n, True, a, b, share)
+        return StepTrace(n, False, a, b, share)
 
     def _tangent(self, C: np.ndarray) -> Any:
         p, nloc = self.problem, self.problem.cell_dofs.shape[1]
