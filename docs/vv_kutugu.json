@@ -1880,6 +1880,13 @@
    "backend": "işletim sistemi (Linux VmHWM, macOS ru_maxrss, Windows K32GetProcessMemoryInfo)",
    "covers": "tepe belleğin okunması",
    "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_claims.py",
+   "site": "memory = pytest.importorskip(\"ykn.memory.notes\")",
+   "backend": "ykn",
+   "covers": "TR9: YKN'nin kendi denetçisi notları okuyor ve aynı durumları türetiyor",
+   "status_when_skipped": "NOT VERIFIED"
   }
  ]
 }

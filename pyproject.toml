@@ -28,7 +28,7 @@ toporlogy = "toporlogy.execution.cli:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-toporlogy = ["py.typed"]
+toporlogy = ["py.typed", "configuration/claims_confirmed.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

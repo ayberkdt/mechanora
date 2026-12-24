@@ -48,6 +48,19 @@ def pytest_collection_modifyitems(session: pytest.Session, config: pytest.Config
                                     if m.name == "xfail" else m for m in i.own_markers]
 
 
+@pytest.fixture(scope="session", autouse=True)
+def _environment_in_the_junit_report(request: pytest.FixtureRequest) -> None:
+    """``--junitxml`` reports say where they were made (read by ``toporlogy.configuration.claims --confirm``)."""
+    if getattr(request.config.option, "xmlpath", None):
+        env = V.environment()
+        write = request.getfixturevalue("record_testsuite_property")
+        for k in ("python", "system", "numpy", "scipy", "torch"):
+            write(k, env[k])
+        write("commit", (env["git_sha"] or "")[:7])
+        if env["optional"]["neml"]:
+            write("neml", env["optional"]["neml"])
+
+
 def pytest_collection_finish(session: pytest.Session) -> None:
     path = os.environ.get("TOPORLOGY_COLLECT_DUMP")             # test_catalog_ledger.py: collection in a subprocess
     if path:

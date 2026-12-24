@@ -20,6 +20,7 @@ BACKENDS = {
     "gmsh": "gmsh tetrahedral meshing and T10 re-analysis",
     "cuda": "CUDA (GPU multigrid)",
     "neml": "NEML 1.5 (independent constitutive code, Argonne)",
+    "ykn": "YKN (note checker; reads the exported claims)",
 }
 OUTCOMES: dict[str, list[tuple[str, str, str]]] = {b: [] for b in BACKENDS}     # backend -> (test, outcome, reason)
 BASELINE: dict[str, Any] = {}                                                    # filled by test_baseline

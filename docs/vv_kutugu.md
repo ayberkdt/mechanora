@@ -2,7 +2,7 @@
 
 `tests/toporlogy/test_catalog_ledger.py` bu kütüğü toplanan testlerle karşılaştırır: her xfail strict (XPASS koşuyu kırar), kütük toplanan strict xfail listesiyle ve test kaynaklarındaki atlama noktalarıyla birebir aynı. Beklenen başarısızlık PASS sayılmaz; atlanan bir arka ucun testi NOT VERIFIED'dır. Yeniden üretim: `python tests/toporlogy/test_catalog_ledger.py --write`.
 
-Toplam 162 strict xfail (31 tanesi yavaş pakette), 36 atlama noktası.
+Toplam 162 strict xfail (31 tanesi yavaş pakette), 37 atlama noktası.
 
 Risk düzeyleri: **low** ölçüt ya da kontrolün kendisi; kod sonucu başka testle doğrulanmış; **medium** açıklanmamış sayısal fark ya da referans yeniden üretilemiyor; **high** kullanıcıya görünen sessiz kabul (yanlış sonuç üretebilir).
 
@@ -213,3 +213,4 @@ Risk düzeyleri: **low** ölçüt ya da kontrolün kendisi; kod sonucu başka te
 | test_lattice.py | `pytest.importorskip("pyvista")` | pyvista (post extra) | LT2b yüzey alanları ve LT10 kademeli kafesin STL olarak yazılması | NOT VERIFIED |
 | test_core.py | `pytest.skip("PARDISO not loaded")` | PARDISO (pypardiso + MKL) | pozitif tanımlı olmayan matrisin PARDISO tarafından reddedilip SuperLU ile çözülmesi; aynı davranışın taklit çözücüyle sınandığı test her ortamda koşuyor | NOT VERIFIED |
 | test_bench.py | `pytest.skip("peak memory cannot be read on this platform")` | işletim sistemi (Linux VmHWM, macOS ru_maxrss, Windows K32GetProcessMemoryInfo) | tepe belleğin okunması | NOT VERIFIED |
+| test_claims.py | `memory = pytest.importorskip("ykn.memory.notes")` | ykn | TR9: YKN'nin kendi denetçisi notları okuyor ve aynı durumları türetiyor | NOT VERIFIED |

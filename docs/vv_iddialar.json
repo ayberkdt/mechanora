@@ -1,0 +1,758 @@
+{
+ "schema": 1,
+ "runs": [],
+ "claims": [
+  {
+   "id": "mesh_elements",
+   "statement": "The displacement elements of the general mesh have the stiffness, the loads and the solution of an independent finite element code, and the plane ones converge at the rates of their degree.",
+   "equation": "find u with integral(eps(v) : D : eps(u)) = integral(v . b); error of order k + 1 in the displacement and k in energy",
+   "written_in": "docs/olcumler/fem_genel_onkayit.md",
+   "assumptions": [
+    "small strains, linear elasticity",
+    "straight edges; corners moved by up to 0.2 of a cell"
+   ],
+   "code": [
+    "toporlogy.fem.mesh.problem:ElasticProblem",
+    "toporlogy.fem.mesh.reference:get",
+    "toporlogy.fem.mesh.assembly"
+   ],
+   "evidence": [
+    {
+     "test": "tests/toporlogy/test_mesh_verification.py::test_v2_scikit_fem_stiffness_load_and_solution",
+     "kind": "external_solver",
+     "shows": "stiffness, load and displacement against scikit-fem on the same distorted mesh, worst relative difference",
+     "number": "1.7e-14",
+     "record": "docs/olcumler/fem_genel.md",
+     "cases": [
+      "T3",
+      "T6",
+      "T4",
+      "T10",
+      "Q4",
+      "Q9",
+      "H8"
+     ]
+    },
+    {
+     "test": "tests/toporlogy/test_mesh_verification.py::test_v3_mms_convergence_on_distorted_mesh",
+     "kind": "mms",
+     "shows": "order of the displacement error on distorted meshes; the lowest one, T3 (theory: 2)",
+     "number": "1.902",
+     "record": "docs/olcumler/fem_genel.md",
+     "cases": [
+      "Q4",
+      "T3",
+      "Q9",
+      "T6"
+     ]
+    }
+   ],
+   "scope": "Q4, Q9, T3, T6, H8, T4, T10 with a smooth solution",
+   "not_shown": "The rates of the solid elements are in the slow suite; T4 and T10 missed their registered limit on the coarse series and met it one refinement later. Elements of low order lock in bending and near incompressibility.",
+   "sources": [],
+   "gaps": [],
+   "state": "incomplete",
+   "label": "NOT VERIFIED",
+   "reasons": [
+    "no confirmed run of toporlogy.fem.mesh.problem",
+    "no confirmed run of toporlogy.fem.mesh.reference",
+    "no confirmed run of toporlogy.fem.mesh.assembly",
+    "no result of tests/toporlogy/test_mesh_verification.py::test_v2_scikit_fem_stiffness_load_and_solution[T3]",
+    "no result of tests/toporlogy/test_mesh_verification.py::test_v2_scikit_fem_stiffness_load_and_solution[T6]",
+    "no result of tests/toporlogy/test_mesh_verification.py::test_v2_scikit_fem_stiffness_load_and_solution[T4]",
+    "no result of tests/toporlogy/test_mesh_verification.py::test_v2_scikit_fem_stiffness_load_and_solution[T10]",
+    "no result of tests/toporlogy/test_mesh_verification.py::test_v2_scikit_fem_stiffness_load_and_solution[Q4]",
+    "no result of tests/toporlogy/test_mesh_verification.py::test_v2_scikit_fem_stiffness_load_and_solution[Q9]",
+    "no result of tests/toporlogy/test_mesh_verification.py::test_v2_scikit_fem_stiffness_load_and_solution[H8]",
+    "no result of tests/toporlogy/test_mesh_verification.py::test_v3_mms_convergence_on_distorted_mesh[Q4]",
+    "no result of tests/toporlogy/test_mesh_verification.py::test_v3_mms_convergence_on_distorted_mesh[T3]",
+    "no result of tests/toporlogy/test_mesh_verification.py::test_v3_mms_convergence_on_distorted_mesh[Q9]",
+    "no result of tests/toporlogy/test_mesh_verification.py::test_v3_mms_convergence_on_distorted_mesh[T6]"
+   ]
+  },
+  {
+   "id": "linear_buckling",
+   "statement": "The lowest eigenvalue of the linear buckling analysis converges to Euler's load of a slender column.",
+   "equation": "(K - lambda G(sigma)) phi = 0; P = pi^2 E I / (4 L^2) for a clamped-free column",
+   "written_in": "docs/literatur_2026-11-21.md",
+   "assumptions": [
+    "linear elastic prebuckling state",
+    "perfect geometry and loads"
+   ],
+   "code": [
+    "toporlogy.fem.buckling:LinearBuckling"
+   ],
+   "evidence": [
+    {
+     "test": "tests/toporlogy/test_buckling.py::test_euler_column_2d_converges",
+     "kind": "analytic",
+     "shows": "critical load over Euler's load, eight elements across the section",
+     "number": "1.007",
+     "record": "docs/literatur_2026-11-21.md",
+     "cases": []
+    },
+    {
+     "test": "tests/toporlogy/test_buckling.py::test_euler_column_3d_h8im",
+     "kind": "analytic",
+     "shows": "critical load over Euler's load, elements with incompatible modes",
+     "number": "0.9975",
+     "record": "README.md",
+     "cases": []
+    }
+   ],
+   "scope": "slenderness 40 (2-D) and a square section (3-D), regular grids",
+   "not_shown": "The eigenvalue is not the load at which a real part collapses: imperfections, plasticity and the path after buckling are not in it.",
+   "sources": [
+    {
+     "key": "cook_2002",
+     "read": "no record",
+     "used": ""
+    },
+    {
+     "key": "ferrari_sigmund_2019",
+     "read": "no record",
+     "used": ""
+    }
+   ],
+   "gaps": [],
+   "state": "incomplete",
+   "label": "NOT VERIFIED",
+   "reasons": [
+    "no confirmed run of toporlogy.fem.buckling",
+    "no result of tests/toporlogy/test_buckling.py::test_euler_column_2d_converges",
+    "no result of tests/toporlogy/test_buckling.py::test_euler_column_3d_h8im"
+   ]
+  },
+  {
+   "id": "history_newton",
+   "statement": "The step of the nonlinear history solver reaches equilibrium with a consistent tangent, and the state it finds does not depend on the start of the iteration.",
+   "equation": "r(u) = f_int(u, state) - f = 0, K = dr/du; correction K du = -r with a line search on the residual",
+   "written_in": "docs/foundations/prereg/SE3_history_newton.md",
+   "assumptions": [
+    "quasi-static",
+    "the material law returns its consistent tangent"
+   ],
+   "code": [
+    "toporlogy.fem.mesh.history:HistoryProblem",
+    "toporlogy.solvers.newton",
+    "toporlogy.fem.mesh.kernels"
+   ],
+   "evidence": [
+    {
+     "test": "tests/toporlogy/test_history_newton.py::test_hn4_the_state_does_not_depend_on_the_start",
+     "kind": "internal_oracle",
+     "shows": "displacement and stress of two starts of the iteration, worst relative difference",
+     "number": "1.5e-9",
+     "record": "docs/foundations/prereg/SE3_history_newton.md",
+     "cases": [
+      "J2",
+      "Chaboche",
+      "finite J2"
+     ]
+    },
+    {
+     "test": "tests/toporlogy/test_history_newton.py::test_hn10_tangent_check",
+     "kind": "gradient",
+     "shows": "assembled tangent against differences of the force, best step",
+     "number": "2.4e-10",
+     "record": "docs/foundations/prereg/SE3_history_newton.md",
+     "cases": []
+    },
+    {
+     "test": "tests/toporlogy/test_history_newton.py::test_hn13_energy_balance",
+     "kind": "analytic",
+     "shows": "virtual work of the end state, relative",
+     "number": "9e-13",
+     "record": "docs/foundations/prereg/SE3_history_newton.md",
+     "cases": []
+    },
+    {
+     "test": "tests/toporlogy/test_fea_finite_history.py::test_A04_affine_patch",
+     "kind": "analytic",
+     "shows": "stress in distorted patches under an affine map, finite strain, relative",
+     "number": "2.9e-12",
+     "record": "docs/foundations/prereg/ASM_FEA_finite_history.md",
+     "cases": []
+    }
+   ],
+   "scope": "small-strain and finite-strain laws on H8, T10, Q4, T6 and T3 meshes up to the peak of the load",
+   "not_shown": "No path following past a limit load, no contact inside this step, no inertia.",
+   "sources": [],
+   "gaps": [],
+   "state": "incomplete",
+   "label": "NOT VERIFIED",
+   "reasons": [
+    "no confirmed run of toporlogy.fem.mesh.history",
+    "no confirmed run of toporlogy.solvers.newton",
+    "no confirmed run of toporlogy.fem.mesh.kernels",
+    "no result of tests/toporlogy/test_history_newton.py::test_hn4_the_state_does_not_depend_on_the_start[J2]",
+    "no result of tests/toporlogy/test_history_newton.py::test_hn4_the_state_does_not_depend_on_the_start[Chaboche]",
+    "no result of tests/toporlogy/test_history_newton.py::test_hn4_the_state_does_not_depend_on_the_start[finite J2]",
+    "no result of tests/toporlogy/test_history_newton.py::test_hn10_tangent_check",
+    "no result of tests/toporlogy/test_history_newton.py::test_hn13_energy_balance",
+    "no result of tests/toporlogy/test_fea_finite_history.py::test_A04_affine_patch"
+   ]
+  },
+  {
+   "id": "mesh_factorisation",
+   "statement": "The own factorisation with nested dissection returns the solution of SuperLU for symmetric and unsymmetric matrices of general meshes.",
+   "equation": "P K P^T = L L^T, or L U with row exchanges inside a block; separators from the graph of the nodes",
+   "written_in": "docs/foundations/prereg/SE2_mesh_factorization.md",
+   "assumptions": [
+    "the pattern of the matrix is that of a mesh",
+    "exchanges inside a block are enough, otherwise SuperLU takes over"
+   ],
+   "code": [
+    "toporlogy.solvers.supernodal",
+    "toporlogy.solvers.ordering:mesh_dissection",
+    "toporlogy.fem.mesh.linear:Factorization"
+   ],
+   "evidence": [
+    {
+     "test": "tests/toporlogy/test_mesh_factorization.py::test_fa3_cholesky",
+     "kind": "external_solver",
+     "shows": "solution against SuperLU, worst relative difference",
+     "number": "5.4e-13",
+     "record": "docs/foundations/prereg/SE2_mesh_factorization.md",
+     "cases": [
+      "H8",
+      "T10",
+      "Q9",
+      "T4"
+     ]
+    },
+    {
+     "test": "tests/toporlogy/test_mesh_factorization.py::test_fa5_tangent_that_is_not_symmetric",
+     "kind": "external_solver",
+     "shows": "Drucker-Prager tangent, solution against SuperLU",
+     "number": "5.0e-14",
+     "record": "docs/foundations/prereg/SE2_mesh_factorization.md",
+     "cases": []
+    },
+    {
+     "test": "tests/toporlogy/test_mesh_factorization.py::test_fa12_history_problem",
+     "kind": "internal_oracle",
+     "shows": "whole histories with both solvers, worst relative difference",
+     "number": "1.7e-14",
+     "record": "docs/foundations/prereg/SE2_mesh_factorization.md",
+     "cases": [
+      "J2 H8",
+      "finite J2 H8",
+      "Drucker-Prager H8"
+     ]
+    }
+   ],
+   "scope": "real float64 matrices of 2 000 to 250 000 unknowns, one process",
+   "not_shown": "PARDISO was not at hand for a comparison. Speed is recorded in SE4_bench.md for bars; a compact body fills more.",
+   "sources": [
+    {
+     "key": "george_1973",
+     "read": "not read",
+     "used": "idea of the ordering"
+    }
+   ],
+   "gaps": [],
+   "state": "incomplete",
+   "label": "NOT VERIFIED",
+   "reasons": [
+    "no confirmed run of toporlogy.solvers.supernodal",
+    "no confirmed run of toporlogy.solvers.ordering",
+    "no confirmed run of toporlogy.fem.mesh.linear",
+    "no result of tests/toporlogy/test_mesh_factorization.py::test_fa3_cholesky[H8]",
+    "no result of tests/toporlogy/test_mesh_factorization.py::test_fa3_cholesky[T10]",
+    "no result of tests/toporlogy/test_mesh_factorization.py::test_fa3_cholesky[Q9]",
+    "no result of tests/toporlogy/test_mesh_factorization.py::test_fa3_cholesky[T4]",
+    "no result of tests/toporlogy/test_mesh_factorization.py::test_fa5_tangent_that_is_not_symmetric",
+    "no result of tests/toporlogy/test_mesh_factorization.py::test_fa12_history_problem[J2 H8]",
+    "no result of tests/toporlogy/test_mesh_factorization.py::test_fa12_history_problem[finite J2 H8]",
+    "no result of tests/toporlogy/test_mesh_factorization.py::test_fa12_history_problem[Drucker-Prager H8]"
+   ]
+  },
+  {
+   "id": "chaboche_update",
+   "statement": "The implicit update of the Chaboche law solves the backward Euler equations of the law and returns their derivative.",
+   "equation": "X_i' = 2/3 C_i e_p' - gamma_i X_i p', R = Q (1 - exp(-b p)), |s - X|_vM = sigma_y + R",
+   "written_in": "docs/foundations/prereg/ASM_C1C2_cyclic_hill.md",
+   "assumptions": [
+    "small strains, additive split",
+    "the hardening rules are the textbook forms; no primary text was read",
+    "constant temperature"
+   ],
+   "code": [
+    "toporlogy.core.cyclic_plasticity:Chaboche"
+   ],
+   "evidence": [
+    {
+     "test": "tests/toporlogy/test_neml_crosscheck.py::test_nl1_to_nl3_same_steps_same_stress",
+     "kind": "external_solver",
+     "shows": "stress in every step against NEML 1.5.4, worst relative difference",
+     "number": "3.2e-13",
+     "record": "docs/foundations/prereg/SB4_neml.md",
+     "cases": [
+      "Chaboche: monotonic",
+      "Chaboche: cyclic",
+      "Chaboche: non-proportional",
+      "Chaboche: tension and torsion out of phase"
+     ]
+    },
+    {
+     "test": "tests/toporlogy/test_conformance.py::test_cf1_law_conforms",
+     "kind": "gradient",
+     "shows": "sixteen checks of the law; tangent against differences, worst law of 32",
+     "number": "5.6e-9",
+     "record": "docs/foundations/prereg/SB1_conformance.md",
+     "cases": [
+      "Chaboche"
+     ]
+    }
+   ],
+   "scope": "strains to 2 %, proportional and non-proportional paths, up to several backstresses",
+   "not_shown": "No comparison with cyclic tests of a metal: ratcheting and mean-stress relaxation are not validated.",
+   "sources": [],
+   "gaps": [],
+   "state": "incomplete",
+   "label": "NOT VERIFIED",
+   "reasons": [
+    "no confirmed run of toporlogy.core.cyclic_plasticity",
+    "no result of tests/toporlogy/test_neml_crosscheck.py::test_nl1_to_nl3_same_steps_same_stress[Chaboche: monotonic]",
+    "no result of tests/toporlogy/test_neml_crosscheck.py::test_nl1_to_nl3_same_steps_same_stress[Chaboche: cyclic]",
+    "no result of tests/toporlogy/test_neml_crosscheck.py::test_nl1_to_nl3_same_steps_same_stress[Chaboche: non-proportional]",
+    "no result of tests/toporlogy/test_neml_crosscheck.py::test_nl1_to_nl3_same_steps_same_stress[Chaboche: tension and torsion out of phase]",
+    "no result of tests/toporlogy/test_conformance.py::test_cf1_law_conforms[Chaboche]"
+   ]
+  },
+  {
+   "id": "finite_j2",
+   "statement": "The finite-strain J2 update satisfies the multiplicative flow equations with the exponential map, keeps plastic volume and turns with the body.",
+   "equation": "F = F_e F_p, tau = dW/d(ln V_e), F_p(n+1) = exp(dp N) F_p(n), |dev tau|_vM = sigma_y(p)",
+   "written_in": "docs/foundations/prereg/ASM_F1_finite_j2.md",
+   "assumptions": [
+    "isotropic Hencky energy, no plastic spin",
+    "isotropic hardening",
+    "textbooks named in the record were not read"
+   ],
+   "code": [
+    "toporlogy.core.finite_plasticity:FiniteJ2Hencky",
+    "toporlogy.core.spectral"
+   ],
+   "evidence": [
+    {
+     "test": "tests/toporlogy/test_finite_plasticity.py::test_F02_uniaxial_load_unload_closed_form",
+     "kind": "analytic",
+     "shows": "axial stress of loading and unloading against the closed form, over the yield stress",
+     "number": "2.2e-13",
+     "record": "docs/foundations/prereg/ASM_F1_finite_j2.md",
+     "cases": []
+    },
+    {
+     "test": "tests/toporlogy/test_finite_plasticity.py::test_F05_F06_det_fp_and_full_residual_all_histories",
+     "kind": "analytic",
+     "shows": "stress against the full equations written independently, relative",
+     "number": "1.1e-12",
+     "record": "docs/foundations/prereg/ASM_F1_finite_j2.md",
+     "cases": []
+    },
+    {
+     "test": "tests/toporlogy/test_finite_plasticity.py::test_F07_tangent_vs_central_fd",
+     "kind": "gradient",
+     "shows": "tangent against differences, worst case (repeated eigenvalues)",
+     "number": "3.9e-9",
+     "record": "docs/foundations/prereg/ASM_F1_finite_j2.md",
+     "cases": []
+    },
+    {
+     "test": "tests/toporlogy/test_finite_plasticity.py::test_F04_objectivity_superposed_rotation",
+     "kind": "analytic",
+     "shows": "stress of the turned body, relative",
+     "number": "1.6e-12",
+     "record": "docs/foundations/prereg/ASM_F1_finite_j2.md",
+     "cases": []
+    }
+   ],
+   "scope": "material point and homogeneous patches, linear and Voce hardening",
+   "not_shown": "No published finite-strain benchmark, no kinematic hardening, no localisation, no comparison with tests.",
+   "sources": [],
+   "gaps": [],
+   "state": "incomplete",
+   "label": "NOT VERIFIED",
+   "reasons": [
+    "no confirmed run of toporlogy.core.finite_plasticity",
+    "no confirmed run of toporlogy.core.spectral",
+    "no result of tests/toporlogy/test_finite_plasticity.py::test_F02_uniaxial_load_unload_closed_form",
+    "no result of tests/toporlogy/test_finite_plasticity.py::test_F05_F06_det_fp_and_full_residual_all_histories",
+    "no result of tests/toporlogy/test_finite_plasticity.py::test_F07_tangent_vs_central_fd",
+    "no result of tests/toporlogy/test_finite_plasticity.py::test_F04_objectivity_superposed_rotation"
+   ]
+  },
+  {
+   "id": "ellipticity_limits",
+   "statement": "The stretch at which a hyperelastic law loses strong ellipticity is found where the closed forms put it.",
+   "equation": "min over |m| = |n| = 1 of (m x n) : dP/dF : (m x n) = 0; Ogden terms are polyconvex for alpha >= 3/2 or alpha <= -3",
+   "written_in": "docs/foundations/prereg/SB2_validity.md",
+   "assumptions": [
+    "the energy is smooth",
+    "seven one-parameter deformations, not every deformation"
+   ],
+   "code": [
+    "toporlogy.core.validity:ellipticity_range",
+    "toporlogy.core.hyperelastic"
+   ],
+   "evidence": [
+    {
+     "test": "tests/toporlogy/test_validity.py::test_vd1_uniform_expansion_exact",
+     "kind": "analytic",
+     "shows": "loss under uniform expansion against the closed form, worst law, relative",
+     "number": "4.7e-7",
+     "record": "docs/foundations/prereg/SB2_validity.md",
+     "cases": [
+      "MooneyRivlin",
+      "MooneyRivlin C01",
+      "Gent",
+      "ArrudaBoyce",
+      "Ogden",
+      "FiniteJ2Hencky"
+     ]
+    },
+    {
+     "test": "tests/toporlogy/test_validity.py::test_vd2_saint_venant_kirchhoff_exact",
+     "kind": "analytic",
+     "shows": "loss of the Saint-Venant-Kirchhoff law under uniform compression and uniaxial strain",
+     "number": "3.6e-7",
+     "record": "docs/foundations/prereg/SB2_validity.md",
+     "cases": []
+    },
+    {
+     "test": "tests/toporlogy/test_validity.py::test_vd4_other_exponents_lose_ellipticity",
+     "kind": "published",
+     "shows": "Ogden exponents outside the polyconvex range; predicted stretch met, for example",
+     "number": "2.109",
+     "record": "docs/foundations/prereg/SB2_validity.md",
+     "cases": [
+      "0.5",
+      "1.0",
+      "1.4",
+      "-1.0",
+      "-2.0",
+      "-2.9"
+     ]
+    }
+   ],
+   "scope": "stretches of 0.1 to 8, shear to 6",
+   "not_shown": "Ellipticity is a property of the law. A part can buckle or a crack can grow long before it is lost.",
+   "sources": [
+    {
+     "key": "hartmann_neff_2003",
+     "read": "abstract only",
+     "used": "convexity of powers of the invariants"
+    },
+    {
+     "key": "ball_1977",
+     "read": "not read",
+     "used": "polyconvexity"
+    }
+   ],
+   "gaps": [],
+   "state": "incomplete",
+   "label": "NOT VERIFIED",
+   "reasons": [
+    "no confirmed run of toporlogy.core.validity",
+    "no confirmed run of toporlogy.core.hyperelastic",
+    "no result of tests/toporlogy/test_validity.py::test_vd1_uniform_expansion_exact[MooneyRivlin]",
+    "no result of tests/toporlogy/test_validity.py::test_vd1_uniform_expansion_exact[MooneyRivlin C01]",
+    "no result of tests/toporlogy/test_validity.py::test_vd1_uniform_expansion_exact[Gent]",
+    "no result of tests/toporlogy/test_validity.py::test_vd1_uniform_expansion_exact[ArrudaBoyce]",
+    "no result of tests/toporlogy/test_validity.py::test_vd1_uniform_expansion_exact[Ogden]",
+    "no result of tests/toporlogy/test_validity.py::test_vd1_uniform_expansion_exact[FiniteJ2Hencky]",
+    "no result of tests/toporlogy/test_validity.py::test_vd2_saint_venant_kirchhoff_exact",
+    "no result of tests/toporlogy/test_validity.py::test_vd4_other_exponents_lose_ellipticity[0.5]",
+    "no result of tests/toporlogy/test_validity.py::test_vd4_other_exponents_lose_ellipticity[1.0]",
+    "no result of tests/toporlogy/test_validity.py::test_vd4_other_exponents_lose_ellipticity[1.4]",
+    "no result of tests/toporlogy/test_validity.py::test_vd4_other_exponents_lose_ellipticity[-1.0]",
+    "no result of tests/toporlogy/test_validity.py::test_vd4_other_exponents_lose_ellipticity[-2.0]",
+    "no result of tests/toporlogy/test_validity.py::test_vd4_other_exponents_lose_ellipticity[-2.9]"
+   ]
+  },
+  {
+   "id": "phase_field_energy",
+   "statement": "The phase-field model of a crack dissipates the given fracture energy, and its residuals and tangents are derivatives of one energy.",
+   "equation": "integral(g(d) psi+ + psi- + Gc / c_w (w(d) / l + l |grad d|^2)), AT1: w = d, c_w = 8/3; AT2: w = d^2, c_w = 2",
+   "written_in": "docs/foundations/prereg/ASM_P1_phase_field.md",
+   "assumptions": [
+    "small strains, linear elastic bulk",
+    "spectral split of the energy",
+    "damage never heals",
+    "sources named in the record were not read"
+   ],
+   "code": [
+    "toporlogy.fem.mesh.phase_field:PhaseFieldProblem",
+    "toporlogy.core.phase_field"
+   ],
+   "evidence": [
+    {
+     "test": "tests/toporlogy/test_phase_field.py::test_PF02_at2_profile_and_surface_energy",
+     "kind": "analytic",
+     "shows": "AT2: error of the fracture energy with four elements per length",
+     "number": "2.60e-3",
+     "record": "docs/foundations/prereg/ASM_P1_phase_field.md",
+     "cases": []
+    },
+    {
+     "test": "tests/toporlogy/test_phase_field.py::test_PF03_at1_profile_and_initiation_thresholds",
+     "kind": "analytic",
+     "shows": "AT1: the same",
+     "number": "1.95e-3",
+     "record": "docs/foundations/prereg/ASM_P1_phase_field.md",
+     "cases": []
+    },
+    {
+     "test": "tests/toporlogy/test_phase_field.py::test_PF06_residual_and_tangent_consistency",
+     "kind": "gradient",
+     "shows": "residuals and tangent blocks against differences, worst of sixteen cases",
+     "number": "1.3e-10",
+     "record": "docs/foundations/prereg/ASM_P1_phase_field.md",
+     "cases": []
+    }
+   ],
+   "scope": "one-dimensional profiles, homogeneous bodies and a small plane problem on Q4, T3, H8 and T4",
+   "not_shown": "No structural benchmark: neither a crack path nor a peak load of a notched part was compared with anything.",
+   "sources": [],
+   "gaps": [],
+   "state": "incomplete",
+   "label": "NOT VERIFIED",
+   "reasons": [
+    "no confirmed run of toporlogy.fem.mesh.phase_field",
+    "no confirmed run of toporlogy.core.phase_field",
+    "no result of tests/toporlogy/test_phase_field.py::test_PF02_at2_profile_and_surface_energy",
+    "no result of tests/toporlogy/test_phase_field.py::test_PF03_at1_profile_and_initiation_thresholds",
+    "no result of tests/toporlogy/test_phase_field.py::test_PF06_residual_and_tangent_consistency"
+   ]
+  },
+  {
+   "id": "delamination_dcb",
+   "statement": "A cohesive layer reproduces linear elastic fracture mechanics while a delamination grows in a double cantilever beam.",
+   "equation": "traction = (1 - d) K jump, area under the curve = G_Ic; load from G(a) = G_Ic",
+   "written_in": "docs/foundations/prereg/ASM_Z3c_dcb_separation.md",
+   "assumptions": [
+    "pure opening, plane strain",
+    "the crack stays in its layer",
+    "the bilinear law; its sources were not read"
+   ],
+   "code": [
+    "toporlogy.fem.mesh.delamination",
+    "toporlogy.fem.mesh.interface",
+    "toporlogy.core.cohesive:CohesiveLaw"
+   ],
+   "evidence": [
+    {
+     "test": "tests/toporlogy/test_dcb_separation.py::test_DCL03_propagation_against_lefm",
+     "kind": "analytic",
+     "shows": "load against LEFM while the crack grows by 11 mm, worst relative difference",
+     "number": "2.22e-3",
+     "record": "docs/foundations/prereg/ASM_Z3c_dcb_separation.md",
+     "cases": []
+    },
+    {
+     "test": "tests/toporlogy/test_dcb_separation.py::test_DCL04_energy_with_exact_dissipation",
+     "kind": "analytic",
+     "shows": "work, stored energy and dissipation, relative imbalance",
+     "number": "2.97e-5",
+     "record": "docs/foundations/prereg/ASM_Z3c_dcb_separation.md",
+     "cases": []
+    }
+   ],
+   "scope": "one specimen, medium mesh",
+   "not_shown": "No comparison with a tested specimen. The order of the peak loads under refinement is not settled (DCL05).",
+   "sources": [],
+   "gaps": [],
+   "state": "incomplete",
+   "label": "NOT VERIFIED",
+   "reasons": [
+    "no confirmed run of toporlogy.fem.mesh.delamination",
+    "no confirmed run of toporlogy.fem.mesh.interface",
+    "no confirmed run of toporlogy.core.cohesive",
+    "no result of tests/toporlogy/test_dcb_separation.py::test_DCL03_propagation_against_lefm",
+    "no result of tests/toporlogy/test_dcb_separation.py::test_DCL04_energy_with_exact_dissipation"
+   ]
+  },
+  {
+   "id": "open_hole_strength",
+   "statement": "A straight cohesive crack with the fibre-breaking energy of the plies predicts the tensile strength of IM7/8552 laminates with holes of 6 to 25 mm to about 1 % of the mean of the tests, with no number adjusted.",
+   "equation": "elastic strip, traction on the crack line falls linearly from the strength without a hole to zero; area = sum over plies of t_k cos(angle_k) G_fibre / h",
+   "written_in": "docs/foundations/prereg/SB5_measured_data.md",
+   "assumptions": [
+    "one flat crack; plies do not separate or split",
+    "strength without a hole measured on the same laminate",
+    "energy of an inclined ply counted by the cosine (own argument)"
+   ],
+   "code": [
+    "toporlogy.fem.mesh.open_hole:OpenHole",
+    "toporlogy.fem.mesh.open_hole:layup_toughness"
+   ],
+   "evidence": [
+    {
+     "test": "tests/toporlogy/test_open_hole.py::test_vo3_the_largest_hole_agrees_with_clean_fibre_breakage",
+     "kind": "experimental",
+     "shows": "strength with a hole of 25.4 mm, difference to the mean of the tests in per cent",
+     "number": "+0.3 %",
+     "record": "docs/foundations/prereg/SB5_measured_data.md",
+     "cases": []
+    },
+    {
+     "test": "tests/toporlogy/test_open_hole.py::test_vo4_smaller_holes_agree_as_well",
+     "kind": "experimental",
+     "shows": "strength with holes of 6.35 and 12.7 mm, largest difference in per cent",
+     "number": "−1.2 %",
+     "record": "docs/foundations/prereg/SB5_measured_data.md",
+     "cases": [
+      "6.35",
+      "12.7"
+     ]
+    },
+    {
+     "test": "tests/toporlogy/test_open_hole.py::test_oh2_condensed_solver_against_the_general_one",
+     "kind": "internal_oracle",
+     "shows": "condensed solver against the general interface elements, relative",
+     "number": "2.1e-14",
+     "record": "docs/foundations/prereg/SB5_measured_data.md",
+     "cases": []
+    }
+   ],
+   "scope": "two quasi-isotropic laminates of thin plies, tension, width over diameter 5 to 6",
+   "not_shown": "Below 6 mm the prediction is too strong (9.5 % at 3.2 mm, a failed check). Thick plies, other lay-ups and compression were not tried.",
+   "sources": [
+    {
+     "key": "camanho_2007",
+     "read": "parts read",
+     "used": "Tables 1, 2, 3, 5, 7, 8 and Section 2.2"
+    },
+    {
+     "key": "wisnom_2010",
+     "read": "parts read",
+     "used": "Table 1, one row, and the description of the tests"
+    }
+   ],
+   "gaps": [],
+   "state": "incomplete",
+   "label": "NOT VERIFIED",
+   "reasons": [
+    "no confirmed run of toporlogy.fem.mesh.open_hole",
+    "no result of tests/toporlogy/test_open_hole.py::test_vo3_the_largest_hole_agrees_with_clean_fibre_breakage",
+    "no result of tests/toporlogy/test_open_hole.py::test_vo4_smaller_holes_agree_as_well[6.35]",
+    "no result of tests/toporlogy/test_open_hole.py::test_vo4_smaller_holes_agree_as_well[12.7]",
+    "no result of tests/toporlogy/test_open_hole.py::test_oh2_condensed_solver_against_the_general_one"
+   ]
+  },
+  {
+   "id": "larc04",
+   "statement": "The LaRC04 criteria with linear shear are those of the source: uniaxial strengths, fracture plane and kink band.",
+   "equation": "six expressions of Table 6; fracture plane from the maximum of the Mohr-Coulomb index over the angle",
+   "written_in": "docs/foundations/prereg/ASM_K1c_larc04.md",
+   "assumptions": [
+    "linear shear response",
+    "transversely isotropic ply"
+   ],
+   "code": [
+    "toporlogy.core.larc04:LaRC04LinearShear"
+   ],
+   "evidence": [
+    {
+     "test": "tests/toporlogy/test_larc04.py::test_k01_uniaxial_strengths",
+     "kind": "analytic",
+     "shows": "index at each uniaxial strength, distance from one",
+     "number": "4.4e-16",
+     "record": "docs/foundations/prereg/ASM_K1c_larc04.md",
+     "cases": []
+    },
+    {
+     "test": "tests/toporlogy/test_larc04.py::test_k02b_plane_stress_search_vs_eq64_oracle",
+     "kind": "analytic",
+     "shows": "search over the angle against a dense one",
+     "number": "1.0e-11",
+     "record": "docs/foundations/prereg/ASM_K1c_larc04.md",
+     "cases": []
+    },
+    {
+     "test": "tests/toporlogy/test_larc04.py::test_k08_parameters_and_refusals",
+     "kind": "published",
+     "shows": "derived parameters against the formulas of the source by hand; kink angle in degrees",
+     "number": "7.097",
+     "record": "docs/foundations/prereg/ASM_K1c_larc04.md",
+     "cases": []
+    }
+   ],
+   "scope": "a ply under in-plane and three-dimensional stress",
+   "not_shown": "The figures of the source were not compared; no failure envelope of a tested laminate was predicted.",
+   "sources": [
+    {
+     "key": "pinho_davila_2005",
+     "read": "parts read",
+     "used": "Sections 3.1 to 4.2, Appendix, Table 6"
+    }
+   ],
+   "gaps": [],
+   "state": "incomplete",
+   "label": "NOT VERIFIED",
+   "reasons": [
+    "no confirmed run of toporlogy.core.larc04",
+    "no result of tests/toporlogy/test_larc04.py::test_k01_uniaxial_strengths",
+    "no result of tests/toporlogy/test_larc04.py::test_k02b_plane_stress_search_vs_eq64_oracle",
+    "no result of tests/toporlogy/test_larc04.py::test_k08_parameters_and_refusals"
+   ]
+  },
+  {
+   "id": "creep_gradient",
+   "statement": "The gradient of a compliance after creep includes the history of the creep strain.",
+   "equation": "dJ/dx of J(u(T)) with e_c' = A (q / s0)^n N integrated by backward Euler, by differentiating every step",
+   "written_in": "docs/foundations/prereg/CO_creep_topology.md",
+   "assumptions": [
+    "secondary creep, constant temperature",
+    "density scales stiffness and creep rate as documented in the module"
+   ],
+   "code": [
+    "toporlogy.optimization.creep_topology:CreepStructure"
+   ],
+   "evidence": [
+    {
+     "test": "tests/toporlogy/test_creep_topology.py::test_co3_gradient_matches_fd",
+     "kind": "gradient",
+     "shows": "derivative in a random direction against differences, best step",
+     "number": "7.1e-11",
+     "record": "docs/foundations/prereg/CO_creep_topology.md",
+     "cases": []
+    },
+    {
+     "test": "tests/toporlogy/test_creep_topology.py::test_co2_forward_equals_history_fem",
+     "kind": "internal_oracle",
+     "shows": "displacement in every step against the general history solver",
+     "number": "5.9e-16",
+     "record": "docs/foundations/prereg/CO_creep_topology.md",
+     "cases": [
+      "1.0",
+      "0.4"
+     ]
+    },
+    {
+     "test": "tests/toporlogy/test_creep_topology.py::test_co4b_detached_history_strong_creep_posthoc",
+     "kind": "gradient",
+     "shows": "negative control: gradient without the history, relative error",
+     "number": "1.3e-2",
+     "record": "docs/foundations/prereg/CO_creep_topology.md",
+     "cases": []
+    }
+   ],
+   "scope": "plane cantilever, ten steps, exponents 1 to 5",
+   "not_shown": "A converged design is a local one. No creep test of a part was compared.",
+   "sources": [],
+   "gaps": [],
+   "state": "incomplete",
+   "label": "NOT VERIFIED",
+   "reasons": [
+    "no confirmed run of toporlogy.optimization.creep_topology",
+    "no result of tests/toporlogy/test_creep_topology.py::test_co3_gradient_matches_fd",
+    "no result of tests/toporlogy/test_creep_topology.py::test_co2_forward_equals_history_fem[1.0]",
+    "no result of tests/toporlogy/test_creep_topology.py::test_co2_forward_equals_history_fem[0.4]",
+    "no result of tests/toporlogy/test_creep_topology.py::test_co4b_detached_history_strong_creep_posthoc"
+   ]
+  }
+ ]
+}

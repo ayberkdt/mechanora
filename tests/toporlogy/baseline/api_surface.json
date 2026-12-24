@@ -1560,6 +1560,52 @@
   "validate_material": "validate_material(m)",
   "write": "write(folder)"
  },
+ "toporlogy.configuration.claims": {
+  "CLAIMS": "<tuple>",
+  "CONFIRMED": "<PosixPath>",
+  "Claim": {
+   "attrs": [
+    "gaps",
+    "modules",
+    "nodes",
+    "sources"
+   ],
+   "class": "Claim"
+  },
+  "ClaimState": {
+   "attrs": [
+    "reasons"
+   ],
+   "class": "ClaimState"
+  },
+  "EVIDENCE_KINDS": "<tuple>",
+  "Evidence": {
+   "attrs": [
+    "cases",
+    "nodes"
+   ],
+   "class": "Evidence"
+  },
+  "INDEPENDENT": "<tuple>",
+  "READING": "<tuple>",
+  "Source": {
+   "attrs": [
+    "used"
+   ],
+   "class": "Source"
+  },
+  "chain_defects": "chain_defects(c,root)",
+  "claim_state": "claim_state(c,run,root)",
+  "claims_dict": "claims_dict(run,root)",
+  "confirm": "confirm(reports,root,claims,before)",
+  "confirmed_run": "confirmed_run(path)",
+  "label": "label(s)",
+  "module_digest": "<_lru_cache_wrapper>",
+  "render_claims": "render_claims(run,root)",
+  "source_digest": "source_digest(text)",
+  "test_digest": "<_lru_cache_wrapper>",
+  "write_claims": "write_claims(folder,run,root)"
+ },
  "toporlogy.configuration.components": {
   "annotations": "<_Feature>",
   "register_all": "register_all()"
@@ -2143,6 +2189,15 @@
   "material_value": "material_value(text,kind,system)",
   "parse_quantity": "parse_quantity(text)",
   "use": "use(system)"
+ },
+ "toporlogy.configuration.ykn": {
+  "Citation": {
+   "attrs": [],
+   "class": "Citation"
+  },
+  "citations": "citations()",
+  "write_ykn": "write_ykn(folder,notes)",
+  "ykn_notes": "ykn_notes(run,root,claims,cited)"
  },
  "toporlogy.core": {},
  "toporlogy.core.anisotropy": {

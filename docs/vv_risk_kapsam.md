@@ -4,7 +4,7 @@ Kaynak: `tests/toporlogy/_vv_layers.py` (dosya → katman sınıflaması elle, d
 
 | Katman | core | geometry | boundary | design | fem | solvers | optimization | optimizers | configuration | execution | post | references |
 |:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| U unit / property | 67/953 | 3/30 | 1/11 | 16/197 | 37/480 | 9/128 | 34/454 | 8/117 | 17/210 | 5/44 | 7/91 | — |
+| U unit / property | 67/953 | 3/30 | 1/11 | 16/197 | 37/480 | 9/128 | 34/454 | 8/117 | 18/226 | 6/60 | 7/91 | — |
 | MP material point | 64/798 | — | — | 10/150 | 33/351 | 2/44 | 22/251 | 7/115 | 8/109 | 1/13 | 4/55 | — |
 | EL element patch / quadrature | 27/288 | — | — | 3/32 | 34/389 | 3/55 | 6/74 | 3/36 | 3/40 | 2/23 | 3/40 | — |
 | AS assembly / BC / reactions | 37/448 | 1/23 | 7/77 | 3/75 | 42/488 | 8/115 | 6/121 | 2/59 | 8/129 | 1/19 | 1/20 | — |
@@ -12,7 +12,7 @@ Kaynak: `tests/toporlogy/_vv_layers.py` (dosya → katman sınıflaması elle, d
 | IS independent solver / implementation | 61/721 | — | 1/14 | 8/141 | 53/687 | 12/200 | 21/264 | 5/92 | 18/253 | 3/42 | 3/47 | — |
 | OG optimization / KKT / gradient | 43/483 | — | 4/40 | 24/279 | 62/623 | 8/104 | 71/690 | 28/320 | 39/445 | 11/125 | 4/69 | — |
 | E2E end-to-end geometry | 10/119 | 5/39 | — | 4/34 | 10/125 | — | 16/150 | 2/27 | 13/110 | 5/34 | 13/114 | — |
-| IC integration / compatibility | 33/338 | 2/34 | 4/30 | 17/190 | 33/336 | 2/10 | 35/347 | 12/140 | 52/511 | 23/197 | 4/35 | 1/11 |
+| IC integration / compatibility | 33/338 | 2/34 | 4/30 | 17/190 | 33/336 | 2/10 | 35/347 | 12/140 | 53/527 | 24/213 | 4/35 | 1/11 |
 | PF performance | 4/42 | — | 2/25 | 1/14 | 7/80 | 5/61 | 4/27 | 1/14 | 2/22 | 2/11 | — | — |
 
 Boş hücreler (açık risk adayı; her biri bir risk değildir, örn. `references` için çoğu katman anlamsız):
@@ -59,6 +59,7 @@ Katman sınıflaması (dosya → katmanlar):
 - `test_cell_topology.py`: OG, AN
 - `test_checkpoint.py`: OG, IC
 - `test_checkpoint_adjoint.py`: OG, PF
+- `test_claims.py`: U, IC
 - `test_cli.py`: IC
 - `test_cli_physics.py`: IC, E2E
 - `test_cli_threads.py`: IC, PF
@@ -159,6 +160,7 @@ Katman sınıflaması (dosya → katmanlar):
 - `test_larc04.py`: U, MP, AN, IS
 - `test_lattice.py`: U, AN, IS, OG, IC, E2E
 - `test_lengthscale.py`: U, OG
+- `test_limits_have_reasons.py`: U, IC
 - `test_linear_elastic.py`: U, MP
 - `test_locate_zero.py`: AN
 - `test_manufacturing.py`: U, OG

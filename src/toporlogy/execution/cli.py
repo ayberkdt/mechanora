@@ -35,7 +35,8 @@ from toporlogy.execution.runs import read_run, write_sweep_csv
 __all__ = ["main"]
 
 PROG = "python -m toporlogy"
-COMMANDS = ("run", "validate", "show", "compare", "list", "explore", "materials", "report", "bench")
+COMMANDS = ("run", "validate", "show", "compare", "list", "explore", "materials", "report", "bench",
+            "evidence")
 EXIT_OK, EXIT_FAIL, EXIT_CONFIG = 0, 1, 2
 LABEL = 14                       # width of the label column of key-value output (fits "CONFIG ERROR")
 
@@ -995,6 +996,68 @@ def cmd_materials(a: argparse.Namespace) -> int:
 
 
 # ============================================================================================== bench
+def cmd_evidence(a: argparse.Namespace) -> int:
+    """State of the main claims (:mod:`toporlogy.configuration.claims`), the chain of one, the sources of an object."""
+    import textwrap
+
+    from toporlogy.configuration import claims as C
+    from toporlogy.references import REFERENCES
+    root, run = C.repository(), C.confirmed_run()
+    if a.ykn:
+        from toporlogy.configuration.ykn import write_ykn, ykn_notes
+        print(f"{write_ykn(Path(a.ykn), ykn_notes(run, root))} notes in {a.ykn}; ykn check --store {a.ykn}")
+        return EXIT_OK
+
+    def show(key: str, text: str) -> None:
+        print("\n".join(textwrap.wrap(text, 116, initial_indent=f"  {key:14s}", subsequent_indent=" " * 16,
+                                      break_on_hyphens=False, break_long_words=False)))
+
+    def chain(c: C.Claim) -> None:
+        s = C.claim_state(c, run, root)
+        print(f"{c.id}: {C.label(s)}")
+        for r in s.reasons:
+            show("because", r)
+        show("statement", c.statement)
+        show("equation", f"{c.equation} ({c.written_in})")
+        for x in c.sources:
+            show("source", f"{REFERENCES[x.key].format()} {x.read}" + (f": {x.used}" if x.used else ""))
+        show("assumed", "; ".join(c.assumptions))
+        show("code", ", ".join(c.code))
+        for e in c.evidence:
+            show("test", f"{e.test}, {e.kind}: {e.shows}: {e.number} ({e.record})")
+        show("shown for", c.scope)
+        show("not shown", c.not_shown)
+    if a.name is None:
+        runs = ", ".join(r.get("date", "?") for r in run["runs"]) or "none"
+        print(f"{len(C.CLAIMS)} main claims; confirmed runs of their tests: {runs}\n")
+        for c in C.CLAIMS:
+            print(f"{c.id:20s} {C.label(C.claim_state(c, run, root))}")
+            print("\n".join(textwrap.wrap(c.statement, 112, initial_indent="    ", subsequent_indent="    ")))
+        print("\nEverything else: see docs/vv_katalog.md; what stands in neither is NOT VERIFIED.")
+        return EXIT_OK
+    found = [c for c in C.CLAIMS if a.name == c.id]
+    if not found:
+        def fits(x: str) -> bool:
+            module, _, obj = x.partition(":")
+            return a.name in (obj, module, module.removeprefix("toporlogy."), module.rsplit(".", 1)[-1])
+        found = [c for c in C.CLAIMS if any(fits(x) for x in c.code)]
+    for c in found:
+        chain(c)
+        print()
+    cited = []
+    if a.name not in {c.id for c in C.CLAIMS}:
+        from toporlogy.configuration.ykn import citations
+        cited = [o for o in citations() if o.name == a.name or o.name.endswith(f".{a.name}")]
+    for o in cited:
+        print(f"{o.name} names as its sources")
+        for k in o.keys:
+            show("source", REFERENCES[k].format())
+    if found or cited:
+        return EXIT_OK
+    print(f"{a.name}: NOT VERIFIED here: no main claim and no citation names it. docs/vv_katalog.md may know more.")
+    return EXIT_FAIL
+
+
 def cmd_bench(a: argparse.Namespace) -> int:
     from toporlogy.execution import bench
     if (a.old or a.law != "j2" or a.element != "H8") and not a.bar:
@@ -1106,6 +1169,10 @@ def parser() -> argparse.ArgumentParser:
     m.add_argument("--indices", action="store_true", help="list the selection indices")
     m.add_argument("--card", metavar="FILE", help="show a material card (YAML): class and source of every number, 22 "
                    "fields of its record")
+    q = sub.add_parser("evidence", help="what the main claims of the library rest on, and whether the code on this "
+                       "machine is the code that was tested")
+    q.add_argument("name", nargs="?", help="a claim, a module or an object, e.g. open_hole_strength or Chaboche")
+    q.add_argument("--ykn", metavar="DIR", help="write every citation and claim as notes for YKN")
     b = sub.add_parser("bench", help="measure ten parts of an analysis against references, and whole problems")
     b.add_argument("--part", action="append", default=[], metavar="NAME", help="only this part (repeatable)")
     b.add_argument("--quick", action="store_true", help="small sizes")
@@ -1135,7 +1202,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     a = parser().parse_args(args)
     handlers = {"run": cmd_run, "validate": cmd_validate, "show": cmd_show, "compare": cmd_compare,
                 "list": cmd_list, "explore": cmd_explore, "materials": cmd_materials, "report": cmd_report,
-                "bench": cmd_bench}
+                "bench": cmd_bench, "evidence": cmd_evidence}
     if a.command in ("run", "explore"):
         return _with_torch_threads(lambda: _dispatch(handlers, a))
     return _dispatch(handlers, a)
