@@ -51,7 +51,11 @@
   "SC4": "docs/foundations/prereg/SC4_events.md",
   "SC5": "docs/foundations/prereg/SC5_objective_weight.md",
   "SE8": "docs/foundations/prereg/SE8_rounding_level.md",
-  "SC7": "docs/foundations/prereg/SC7_mesh_yaml.md"
+  "SC7": "docs/foundations/prereg/SC7_mesh_yaml.md",
+  "SC6": "docs/foundations/prereg/SC6_overload_bracket.md",
+  "SE9": "docs/foundations/prereg/SE9_pardiso.md",
+  "SE10": "docs/foundations/prereg/SE10_release.md",
+  "SE11": "docs/foundations/prereg/SE11_local_rounding.md"
  },
  "tasks": [
   {
@@ -935,6 +939,15 @@
    "from": "SC7",
    "serves": [
     "WP11-T2"
+   ],
+   "state": "open"
+  },
+  {
+   "id": "NEW-10",
+   "title": "GTN, boşluk çekirdeklenmesi ve birleşmesiyle: 0,1 gerinim tek adımda gelirse bir nokta 5 s'ye kadar sürüyor; yasanın adımı kendi içinde bölmesi gerek",
+   "from": "SE11",
+   "serves": [
+    "WP04-T5"
    ],
    "state": "open"
   }

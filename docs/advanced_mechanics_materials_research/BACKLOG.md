@@ -276,6 +276,7 @@ Kalan: one million unknowns need about 16 GB with this factor; not tried.
 | NEW-7 | Bütünüyle kopmuş parçadan sonra çözüm: artık, K u'nun yuvarlama düzeyindeyse adım kabul ediliyor | SE8 | WP03-T3, WP15-T4 | bitti |
 | NEW-8 | Genel ağ yanıtlarının YAML anahtarları: gerilme, burkulma, en düşük frekans, hacim ve esneklik; amaç ya da kısıt olarak (SC7) | SC3 | WP11-T2 | bitti |
 | NEW-9 | Genel ağın YAML yolunda kalanlar: ikinci derece elemanlar, projeksiyon, yük geçmişi | SC7 | WP11-T2 | açık |
+| NEW-10 | GTN, boşluk çekirdeklenmesi ve birleşmesiyle: 0,1 gerinim tek adımda gelirse bir nokta 5 s'ye kadar sürüyor; yasanın adımı kendi içinde bölmesi gerek | SE11 | WP04-T5 | açık |
 
 ## Bütün işler
 

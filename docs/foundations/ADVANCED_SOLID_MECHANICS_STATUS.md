@@ -145,12 +145,12 @@ Written 2026-12-03 at the end of the session (deadline 22:00 +0300), template of
 
 ## 24 December 2026 — implementation program, sprints A to C
 
-Records: `prereg/SE1` … `SE9`, `SB1` … `SB6`, `SC1` … `SC7`. Open and finished tasks:
+Records: `prereg/SE1` … `SE11`, `SB1` … `SB6`, `SC1` … `SC7`. Open and finished tasks:
 [`BACKLOG.md`](../advanced_mechanics_materials_research/BACKLOG.md). Rows above that these slices change:
 
 | Row | Now | Record |
 |---|---|---|
-| FE-A small and finite strain, `HistoryProblem` | L3; start from the last step or the tangent, line search, step control, validity warnings, stop at the rounding level; symmetric and unsymmetric factorisation in a nested dissection | SE1–SE6, SE8, SB2 |
+| FE-A small and finite strain, `HistoryProblem` | L3; start from the last step or the tangent, line search, step control, validity warnings, stop at the rounding level; symmetric and unsymmetric factorisation in a nested dissection; a release starts with the stiffness of the released body; laws answer in nearly empty cells too | SE1–SE6, SE8–SE11, SB2 |
 | FE-C history adjoint | L4 for small strain: one adjoint for the 14 small-strain laws whose update has a derivative, on every element, for any response | SC1, SC2 |
 | Material point laws | nine of them against NEML 1.5.4; one conformance suite for 28 classes with 23 planted faults | SB1, SB4 |
 | K1/Z open-hole strength of IM7/8552 | **compared with published tests**: cohesive model without a fitted number inside the band for three of four holes of the second laminate, 9.5 % too high at 3.175 mm. V is partial for this one quantity | SB5 |
