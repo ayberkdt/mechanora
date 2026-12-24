@@ -1,6 +1,26 @@
 {
  "schema": 1,
- "runs": [],
+ "runs": [
+  {
+   "date": "2026-12-24",
+   "python": "3.13.18",
+   "system": "Linux",
+   "numpy": "2.5.5",
+   "scipy": "1.18.1",
+   "torch": "2.16.0+cu132",
+   "commit": "75e4212"
+  },
+  {
+   "date": "2026-12-24",
+   "python": "3.11.18",
+   "system": "Linux",
+   "numpy": "1.26.4",
+   "scipy": "1.12.0",
+   "torch": "2.2.2+cu121",
+   "neml": "1.5.4",
+   "commit": "75e4212"
+  }
+ ],
  "claims": [
   {
    "id": "mesh_elements",
@@ -51,30 +71,15 @@
    "not_shown": "The rates of the solid elements are in the slow suite; T4 and T10 missed their registered limit on the coarse series and met it one refinement later. Elements of low order lock in bending and near incompressibility.",
    "sources": [],
    "gaps": [],
-   "state": "incomplete",
-   "label": "NOT VERIFIED",
-   "reasons": [
-    "no confirmed run of toporlogy.fem.mesh.problem",
-    "no confirmed run of toporlogy.fem.mesh.reference",
-    "no confirmed run of toporlogy.fem.mesh.assembly",
-    "no result of tests/toporlogy/test_mesh_verification.py::test_v2_scikit_fem_stiffness_load_and_solution[T3]",
-    "no result of tests/toporlogy/test_mesh_verification.py::test_v2_scikit_fem_stiffness_load_and_solution[T6]",
-    "no result of tests/toporlogy/test_mesh_verification.py::test_v2_scikit_fem_stiffness_load_and_solution[T4]",
-    "no result of tests/toporlogy/test_mesh_verification.py::test_v2_scikit_fem_stiffness_load_and_solution[T10]",
-    "no result of tests/toporlogy/test_mesh_verification.py::test_v2_scikit_fem_stiffness_load_and_solution[Q4]",
-    "no result of tests/toporlogy/test_mesh_verification.py::test_v2_scikit_fem_stiffness_load_and_solution[Q9]",
-    "no result of tests/toporlogy/test_mesh_verification.py::test_v2_scikit_fem_stiffness_load_and_solution[H8]",
-    "no result of tests/toporlogy/test_mesh_verification.py::test_v3_mms_convergence_on_distorted_mesh[Q4]",
-    "no result of tests/toporlogy/test_mesh_verification.py::test_v3_mms_convergence_on_distorted_mesh[T3]",
-    "no result of tests/toporlogy/test_mesh_verification.py::test_v3_mms_convergence_on_distorted_mesh[Q9]",
-    "no result of tests/toporlogy/test_mesh_verification.py::test_v3_mms_convergence_on_distorted_mesh[T6]"
-   ]
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
   },
   {
    "id": "linear_buckling",
    "statement": "The lowest eigenvalue of the linear buckling analysis converges to Euler's load of a slender column.",
    "equation": "(K - lambda G(sigma)) phi = 0; P = pi^2 E I / (4 L^2) for a clamped-free column",
-   "written_in": "docs/literatur_2026-11-21.md",
+   "written_in": "src/toporlogy/fem/buckling.py",
    "assumptions": [
     "linear elastic prebuckling state",
     "perfect geometry and loads"
@@ -115,13 +120,9 @@
     }
    ],
    "gaps": [],
-   "state": "incomplete",
-   "label": "NOT VERIFIED",
-   "reasons": [
-    "no confirmed run of toporlogy.fem.buckling",
-    "no result of tests/toporlogy/test_buckling.py::test_euler_column_2d_converges",
-    "no result of tests/toporlogy/test_buckling.py::test_euler_column_3d_h8im"
-   ]
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
   },
   {
    "id": "history_newton",
@@ -179,19 +180,9 @@
    "not_shown": "No path following past a limit load, no contact inside this step, no inertia.",
    "sources": [],
    "gaps": [],
-   "state": "incomplete",
-   "label": "NOT VERIFIED",
-   "reasons": [
-    "no confirmed run of toporlogy.fem.mesh.history",
-    "no confirmed run of toporlogy.solvers.newton",
-    "no confirmed run of toporlogy.fem.mesh.kernels",
-    "no result of tests/toporlogy/test_history_newton.py::test_hn4_the_state_does_not_depend_on_the_start[J2]",
-    "no result of tests/toporlogy/test_history_newton.py::test_hn4_the_state_does_not_depend_on_the_start[Chaboche]",
-    "no result of tests/toporlogy/test_history_newton.py::test_hn4_the_state_does_not_depend_on_the_start[finite J2]",
-    "no result of tests/toporlogy/test_history_newton.py::test_hn10_tangent_check",
-    "no result of tests/toporlogy/test_history_newton.py::test_hn13_energy_balance",
-    "no result of tests/toporlogy/test_fea_finite_history.py::test_A04_affine_patch"
-   ]
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
   },
   {
    "id": "mesh_factorisation",
@@ -252,21 +243,9 @@
     }
    ],
    "gaps": [],
-   "state": "incomplete",
-   "label": "NOT VERIFIED",
-   "reasons": [
-    "no confirmed run of toporlogy.solvers.supernodal",
-    "no confirmed run of toporlogy.solvers.ordering",
-    "no confirmed run of toporlogy.fem.mesh.linear",
-    "no result of tests/toporlogy/test_mesh_factorization.py::test_fa3_cholesky[H8]",
-    "no result of tests/toporlogy/test_mesh_factorization.py::test_fa3_cholesky[T10]",
-    "no result of tests/toporlogy/test_mesh_factorization.py::test_fa3_cholesky[Q9]",
-    "no result of tests/toporlogy/test_mesh_factorization.py::test_fa3_cholesky[T4]",
-    "no result of tests/toporlogy/test_mesh_factorization.py::test_fa5_tangent_that_is_not_symmetric",
-    "no result of tests/toporlogy/test_mesh_factorization.py::test_fa12_history_problem[J2 H8]",
-    "no result of tests/toporlogy/test_mesh_factorization.py::test_fa12_history_problem[finite J2 H8]",
-    "no result of tests/toporlogy/test_mesh_factorization.py::test_fa12_history_problem[Drucker-Prager H8]"
-   ]
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
   },
   {
    "id": "chaboche_update",
@@ -310,16 +289,9 @@
    "not_shown": "No comparison with cyclic tests of a metal: ratcheting and mean-stress relaxation are not validated.",
    "sources": [],
    "gaps": [],
-   "state": "incomplete",
-   "label": "NOT VERIFIED",
-   "reasons": [
-    "no confirmed run of toporlogy.core.cyclic_plasticity",
-    "no result of tests/toporlogy/test_neml_crosscheck.py::test_nl1_to_nl3_same_steps_same_stress[Chaboche: monotonic]",
-    "no result of tests/toporlogy/test_neml_crosscheck.py::test_nl1_to_nl3_same_steps_same_stress[Chaboche: cyclic]",
-    "no result of tests/toporlogy/test_neml_crosscheck.py::test_nl1_to_nl3_same_steps_same_stress[Chaboche: non-proportional]",
-    "no result of tests/toporlogy/test_neml_crosscheck.py::test_nl1_to_nl3_same_steps_same_stress[Chaboche: tension and torsion out of phase]",
-    "no result of tests/toporlogy/test_conformance.py::test_cf1_law_conforms[Chaboche]"
-   ]
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
   },
   {
    "id": "finite_j2",
@@ -373,16 +345,9 @@
    "not_shown": "No published finite-strain benchmark, no kinematic hardening, no localisation, no comparison with tests.",
    "sources": [],
    "gaps": [],
-   "state": "incomplete",
-   "label": "NOT VERIFIED",
-   "reasons": [
-    "no confirmed run of toporlogy.core.finite_plasticity",
-    "no confirmed run of toporlogy.core.spectral",
-    "no result of tests/toporlogy/test_finite_plasticity.py::test_F02_uniaxial_load_unload_closed_form",
-    "no result of tests/toporlogy/test_finite_plasticity.py::test_F05_F06_det_fp_and_full_residual_all_histories",
-    "no result of tests/toporlogy/test_finite_plasticity.py::test_F07_tangent_vs_central_fd",
-    "no result of tests/toporlogy/test_finite_plasticity.py::test_F04_objectivity_superposed_rotation"
-   ]
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
   },
   {
    "id": "ellipticity_limits",
@@ -442,35 +407,19 @@
    "sources": [
     {
      "key": "hartmann_neff_2003",
-     "read": "abstract only",
-     "used": "convexity of powers of the invariants"
+     "read": "parts read",
+     "used": "Lemmas 2.2 and 2.4 as excerpts"
     },
     {
      "key": "ball_1977",
      "read": "not read",
-     "used": "polyconvexity"
+     "used": "as cited in arXiv 2612.12827"
     }
    ],
    "gaps": [],
-   "state": "incomplete",
-   "label": "NOT VERIFIED",
-   "reasons": [
-    "no confirmed run of toporlogy.core.validity",
-    "no confirmed run of toporlogy.core.hyperelastic",
-    "no result of tests/toporlogy/test_validity.py::test_vd1_uniform_expansion_exact[MooneyRivlin]",
-    "no result of tests/toporlogy/test_validity.py::test_vd1_uniform_expansion_exact[MooneyRivlin C01]",
-    "no result of tests/toporlogy/test_validity.py::test_vd1_uniform_expansion_exact[Gent]",
-    "no result of tests/toporlogy/test_validity.py::test_vd1_uniform_expansion_exact[ArrudaBoyce]",
-    "no result of tests/toporlogy/test_validity.py::test_vd1_uniform_expansion_exact[Ogden]",
-    "no result of tests/toporlogy/test_validity.py::test_vd1_uniform_expansion_exact[FiniteJ2Hencky]",
-    "no result of tests/toporlogy/test_validity.py::test_vd2_saint_venant_kirchhoff_exact",
-    "no result of tests/toporlogy/test_validity.py::test_vd4_other_exponents_lose_ellipticity[0.5]",
-    "no result of tests/toporlogy/test_validity.py::test_vd4_other_exponents_lose_ellipticity[1.0]",
-    "no result of tests/toporlogy/test_validity.py::test_vd4_other_exponents_lose_ellipticity[1.4]",
-    "no result of tests/toporlogy/test_validity.py::test_vd4_other_exponents_lose_ellipticity[-1.0]",
-    "no result of tests/toporlogy/test_validity.py::test_vd4_other_exponents_lose_ellipticity[-2.0]",
-    "no result of tests/toporlogy/test_validity.py::test_vd4_other_exponents_lose_ellipticity[-2.9]"
-   ]
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
   },
   {
    "id": "phase_field_energy",
@@ -517,15 +466,9 @@
    "not_shown": "No structural benchmark: neither a crack path nor a peak load of a notched part was compared with anything.",
    "sources": [],
    "gaps": [],
-   "state": "incomplete",
-   "label": "NOT VERIFIED",
-   "reasons": [
-    "no confirmed run of toporlogy.fem.mesh.phase_field",
-    "no confirmed run of toporlogy.core.phase_field",
-    "no result of tests/toporlogy/test_phase_field.py::test_PF02_at2_profile_and_surface_energy",
-    "no result of tests/toporlogy/test_phase_field.py::test_PF03_at1_profile_and_initiation_thresholds",
-    "no result of tests/toporlogy/test_phase_field.py::test_PF06_residual_and_tangent_consistency"
-   ]
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
   },
   {
    "id": "delamination_dcb",
@@ -564,19 +507,13 @@
    "not_shown": "No comparison with a tested specimen. The order of the peak loads under refinement is not settled (DCL05).",
    "sources": [],
    "gaps": [],
-   "state": "incomplete",
-   "label": "NOT VERIFIED",
-   "reasons": [
-    "no confirmed run of toporlogy.fem.mesh.delamination",
-    "no confirmed run of toporlogy.fem.mesh.interface",
-    "no confirmed run of toporlogy.core.cohesive",
-    "no result of tests/toporlogy/test_dcb_separation.py::test_DCL03_propagation_against_lefm",
-    "no result of tests/toporlogy/test_dcb_separation.py::test_DCL04_energy_with_exact_dissipation"
-   ]
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
   },
   {
    "id": "open_hole_strength",
-   "statement": "A straight cohesive crack with the fibre-breaking energy of the plies predicts the tensile strength of IM7/8552 laminates with holes of 6 to 25 mm to about 1 % of the mean of the tests, with no number adjusted.",
+   "statement": "A straight cohesive crack with the fibre-breaking energy of the plies predicts the tensile strength of a second IM7/8552 laminate with holes of 6 to 25 mm to about 1 % of the mean of the tests, with no number adjusted.",
    "equation": "elastic strip, traction on the crack line falls linearly from the strength without a hole to zero; area = sum over plies of t_k cos(angle_k) G_fibre / h",
    "written_in": "docs/foundations/prereg/SB5_measured_data.md",
    "assumptions": [
@@ -617,7 +554,7 @@
      "cases": []
     }
    ],
-   "scope": "two quasi-isotropic laminates of thin plies, tension, width over diameter 5 to 6",
+   "scope": "the laminate [45/90/-45/0]4s of thin plies in tension, width over diameter 5; on the first laminate, where the energy was chosen after the results were seen, the largest difference is 6.2 %",
    "not_shown": "Below 6 mm the prediction is too strong (9.5 % at 3.2 mm, a failed check). Thick plies, other lay-ups and compression were not tried.",
    "sources": [
     {
@@ -632,15 +569,9 @@
     }
    ],
    "gaps": [],
-   "state": "incomplete",
-   "label": "NOT VERIFIED",
-   "reasons": [
-    "no confirmed run of toporlogy.fem.mesh.open_hole",
-    "no result of tests/toporlogy/test_open_hole.py::test_vo3_the_largest_hole_agrees_with_clean_fibre_breakage",
-    "no result of tests/toporlogy/test_open_hole.py::test_vo4_smaller_holes_agree_as_well[6.35]",
-    "no result of tests/toporlogy/test_open_hole.py::test_vo4_smaller_holes_agree_as_well[12.7]",
-    "no result of tests/toporlogy/test_open_hole.py::test_oh2_condensed_solver_against_the_general_one"
-   ]
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
   },
   {
    "id": "larc04",
@@ -690,14 +621,9 @@
     }
    ],
    "gaps": [],
-   "state": "incomplete",
-   "label": "NOT VERIFIED",
-   "reasons": [
-    "no confirmed run of toporlogy.core.larc04",
-    "no result of tests/toporlogy/test_larc04.py::test_k01_uniaxial_strengths",
-    "no result of tests/toporlogy/test_larc04.py::test_k02b_plane_stress_search_vs_eq64_oracle",
-    "no result of tests/toporlogy/test_larc04.py::test_k08_parameters_and_refusals"
-   ]
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
   },
   {
    "id": "creep_gradient",
@@ -744,15 +670,9 @@
    "not_shown": "A converged design is a local one. No creep test of a part was compared.",
    "sources": [],
    "gaps": [],
-   "state": "incomplete",
-   "label": "NOT VERIFIED",
-   "reasons": [
-    "no confirmed run of toporlogy.optimization.creep_topology",
-    "no result of tests/toporlogy/test_creep_topology.py::test_co3_gradient_matches_fd",
-    "no result of tests/toporlogy/test_creep_topology.py::test_co2_forward_equals_history_fem[1.0]",
-    "no result of tests/toporlogy/test_creep_topology.py::test_co2_forward_equals_history_fem[0.4]",
-    "no result of tests/toporlogy/test_creep_topology.py::test_co4b_detached_history_strong_creep_posthoc"
-   ]
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
   }
  ]
 }

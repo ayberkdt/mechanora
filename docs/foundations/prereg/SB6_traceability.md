@@ -49,3 +49,30 @@ looked at. No test of this slice was run.
 
 The digests cover the modules that a claim lists, not everything they import. A state says that the chain is complete and current; whether the statement is true is
 decided by the evidence, and a wrong test would not be noticed. The older status documents are not converted.
+
+## Result (2026-12-24)
+
+**Run 1** (`docs/olcumler/sb6_ilk_kosu.txt`, at `75e4212`, with YKN 43af8a1): 75 passed, 3 failed.
+
+- **TR1, flaw of the check:** the search for forbidden field names found "state" inside "statement".
+- **TR7, flaw of the check:** the key `3dsystems_1989` starts with a digit; an id of YKN has to start with a letter, so the note is called `n3dsystems_1989`. The test expected the bare key.
+- **TR12:** no confirmed run existed yet. This is the state the slice starts from.
+- **Run 2,** after a confirmed run: 78 passed, 6 s.
+
+**The confirmed run** took two environments: 33 test functions under Python 3.13 (153 s, 95 of them for the delamination), the NEML comparison under Python 3.11 (7 s). All twelve claims are grounded.
+
+| Check | Result |
+|---|---|
+| TR2 | all fifteen planted faults named, among them "4.5e-16" for a printed 4.4e-16 and "4.4e-1" as a part of it |
+| TR3 | a change in any of the 23 modules makes exactly its claims stale |
+| TR4 | the same digest under Python 3.11, 3.12 and 3.13 for the sample and for all 251 files of the library |
+| TR7 | 98 objects with 102 citation decorators, all exported; P14 had seen 3 |
+| TR9 | YKN finds no defect in 309 or 310 notes and derives the same state for each of the twelve claims in the six situations |
+| `toporlogy evidence` | 2.4 s, most of it import |
+
+**While writing the chains down, one statement had to be narrowed.** The first text of the open-hole claim said "within the scatter of the tests" for both laminates. The difference at 12.7 mm is 1.2 % with a standard deviation
+of 1.0 %, and the first laminate, on which the choice of the energy was made, has one hole with 6.2 %. The claim now speaks of the second laminate only.
+
+**What the table makes visible:** for eight of the twelve claims no primary source was read, for one there is no record of it. Their equations are written down and partly derived in the records, and the chain says so.
+
+**Not verified:** the CI job has not run on GitHub. Digests see the listed modules only.

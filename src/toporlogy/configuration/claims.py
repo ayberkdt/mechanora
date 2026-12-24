@@ -108,8 +108,7 @@ CLAIMS: tuple[Claim, ...] = (
     Claim(
         "mesh_elements",
         "The displacement elements of the general mesh have the stiffness, the loads and the solution of an "
-        "independent finite "
-        "element code, and the plane ones converge at the rates of their degree.",
+        "independent finite element code, and the plane ones converge at the rates of their degree.",
         "find u with integral(eps(v) : D : eps(u)) = integral(v . b); error of order k + 1 in the displacement and k "
         "in energy",
         "docs/olcumler/fem_genel_onkayit.md",
@@ -125,13 +124,13 @@ CLAIMS: tuple[Claim, ...] = (
                   "docs/olcumler/fem_genel.md", ("Q4", "T3", "Q9", "T6"))),
         "Q4, Q9, T3, T6, H8, T4, T10 with a smooth solution",
         "The rates of the solid elements are in the slow suite; T4 and T10 missed their registered limit on the "
-        "coarse series "
-        "and met it one refinement later. Elements of low order lock in bending and near incompressibility."),
+        "coarse series and met it one refinement later. Elements of low order lock in bending and near "
+        "incompressibility."),
     Claim(
         "linear_buckling",
         "The lowest eigenvalue of the linear buckling analysis converges to Euler's load of a slender column.",
         "(K - lambda G(sigma)) phi = 0; P = pi^2 E I / (4 L^2) for a clamped-free column",
-        "docs/literatur_2026-11-21.md",
+        "src/toporlogy/fem/buckling.py",
         ("linear elastic prebuckling state", "perfect geometry and loads"),
         ("toporlogy.fem.buckling:LinearBuckling",),
         (Evidence(T + "test_buckling.py::test_euler_column_2d_converges", "analytic",
@@ -141,14 +140,12 @@ CLAIMS: tuple[Claim, ...] = (
                   "critical load over Euler's load, elements with incompatible modes", "0.9975", "README.md")),
         "slenderness 40 (2-D) and a square section (3-D), regular grids",
         "The eigenvalue is not the load at which a real part collapses: imperfections, plasticity and the path after "
-        "buckling "
-        "are not in it.",
+        "buckling are not in it.",
         (Source("cook_2002", "no record"), Source("ferrari_sigmund_2019", "no record"))),
     Claim(
         "history_newton",
         "The step of the nonlinear history solver reaches equilibrium with a consistent tangent, and the state it "
-        "finds does not "
-        "depend on the start of the iteration.",
+        "finds does not depend on the start of the iteration.",
         "r(u) = f_int(u, state) - f = 0, K = dr/du; correction K du = -r with a line search on the residual",
         P + "SE3_history_newton.md",
         ("quasi-static", "the material law returns its consistent tangent"),
@@ -169,8 +166,7 @@ CLAIMS: tuple[Claim, ...] = (
     Claim(
         "mesh_factorisation",
         "The own factorisation with nested dissection returns the solution of SuperLU for symmetric and unsymmetric "
-        "matrices of "
-        "general meshes.",
+        "matrices of general meshes.",
         "P K P^T = L L^T, or L U with row exchanges inside a block; separators from the graph of the nodes",
         P + "SE2_mesh_factorization.md",
         ("the pattern of the matrix is that of a mesh", "exchanges inside a block are enough, otherwise SuperLU "
@@ -212,8 +208,7 @@ CLAIMS: tuple[Claim, ...] = (
     Claim(
         "finite_j2",
         "The finite-strain J2 update satisfies the multiplicative flow equations with the exponential map, keeps "
-        "plastic volume "
-        "and turns with the body.",
+        "plastic volume and turns with the body.",
         "F = F_e F_p, tau = dW/d(ln V_e), F_p(n+1) = exp(dp N) F_p(n), |dev tau|_vM = sigma_y(p)",
         P + "ASM_F1_finite_j2.md",
         ("isotropic Hencky energy, no plastic spin", "isotropic hardening", "textbooks named in the record were not "
@@ -252,13 +247,12 @@ CLAIMS: tuple[Claim, ...] = (
                   P + "SB2_validity.md", ("0.5", "1.0", "1.4", "-1.0", "-2.0", "-2.9"))),
         "stretches of 0.1 to 8, shear to 6",
         "Ellipticity is a property of the law. A part can buckle or a crack can grow long before it is lost.",
-        (Source("hartmann_neff_2003", "abstract only", "convexity of powers of the invariants"),
-         Source("ball_1977", "not read", "polyconvexity"))),
+        (Source("hartmann_neff_2003", "parts read", "Lemmas 2.2 and 2.4 as excerpts"),
+         Source("ball_1977", "not read", "as cited in arXiv 2612.12827"))),
     Claim(
         "phase_field_energy",
         "The phase-field model of a crack dissipates the given fracture energy, and its residuals and tangents are "
-        "derivatives of "
-        "one energy.",
+        "derivatives of one energy.",
         "integral(g(d) psi+ + psi- + Gc / c_w (w(d) / l + l |grad d|^2)), AT1: w = d, c_w = 8/3; AT2: w = d^2, c_w = 2",
         P + "ASM_P1_phase_field.md",
         ("small strains, linear elastic bulk", "spectral split of the energy", "damage never heals",
@@ -292,11 +286,11 @@ CLAIMS: tuple[Claim, ...] = (
         "No comparison with a tested specimen. The order of the peak loads under refinement is not settled (DCL05)."),
     Claim(
         "open_hole_strength",
-        "A straight cohesive crack with the fibre-breaking energy of the plies predicts the tensile strength of IM7/8552 "
-        "laminates with holes of 6 to 25 mm to about 1 % of the mean of the tests, with no number adjusted.",
+        "A straight cohesive crack with the fibre-breaking energy of the plies predicts the tensile strength of a "
+        "second IM7/8552 laminate with holes of 6 to 25 mm to about 1 % of the mean of the tests, with no number "
+        "adjusted.",
         "elastic strip, traction on the crack line falls linearly from the strength without a hole to zero; area = "
-        "sum over plies "
-        "of t_k cos(angle_k) G_fibre / h",
+        "sum over plies of t_k cos(angle_k) G_fibre / h",
         P + "SB5_measured_data.md",
         ("one flat crack; plies do not separate or split", "strength without a hole measured on the same laminate",
          "energy of an inclined ply counted by the cosine (own argument)"),
@@ -311,10 +305,10 @@ CLAIMS: tuple[Claim, ...] = (
          Evidence(T + "test_open_hole.py::test_oh2_condensed_solver_against_the_general_one", "internal_oracle",
                   "condensed solver against the general interface elements, relative",
                   "2.1e-14", P + "SB5_measured_data.md")),
-        "two quasi-isotropic laminates of thin plies, tension, width over diameter 5 to 6",
+        "the laminate [45/90/-45/0]4s of thin plies in tension, width over diameter 5; on the first laminate, where "
+        "the energy was chosen after the results were seen, the largest difference is 6.2 %",
         "Below 6 mm the prediction is too strong (9.5 % at 3.2 mm, a failed check). Thick plies, other lay-ups and "
-        "compression were "
-        "not tried.",
+        "compression were not tried.",
         (Source("camanho_2007", "parts read", "Tables 1, 2, 3, 5, 7, 8 and Section 2.2"),
          Source("wisnom_2010", "parts read", "Table 1, one row, and the description of the tests"))),
     Claim(
@@ -577,7 +571,7 @@ def render_claims(run: Mapping[str, Any] | None = None, root: Path | None = None
         L += ["", f"## {c.id}", "", c.statement, "", f"**{label(s)}** (`{s.name}`)" + ("" if not s.reasons else ": "
               + "; ".join(s.reasons)), "", f"- **Denklem:** {c.equation} (`{c.written_in}`)",
               "- **Kaynak:** " + ("; ".join(_reference(x) for x in c.sources) or
-                                  "birincil metin okunmadı; denklem kayıtta yazılı ve orada türetildi"),
+                                  "gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı"),
               "- **Kabuller:** " + "; ".join(c.assumptions), "- **Kod:** " + ", ".join(f"`{x}`" for x in c.code),
               f"- **Gösterildiği yer:** {c.scope}", f"- **Göstermediği:** {c.not_shown}", "",
               "| Test | Tür | Ne karşılaştırılıyor | Sayı | Kayıt |", "|:---|:---|:---|---:|:---|"]
@@ -595,7 +589,7 @@ def write_claims(folder: Path, run: Mapping[str, Any] | None = None, root: Path 
     return [md, js]
 
 
-def main(argv: Sequence[str] | None = None) -> int:
+def _main(argv: Sequence[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--tests", action="store_true", help="print the test functions of the claims, one per line")
     ap.add_argument("--confirm", nargs="+", metavar="JUNIT", help="reports of pytest --junitxml")
@@ -620,4 +614,4 @@ def main(argv: Sequence[str] | None = None) -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(_main())
