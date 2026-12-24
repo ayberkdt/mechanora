@@ -36,3 +36,23 @@ Three of the five failures are this one: RR1, RR2 and WP2. The other two are fau
 | TC1 | a new process with one torch thread computes the signed distance of a sphere; number of threads afterwards | 1 | the caller chose it |
 | TC2 | control: one of the two loops alone, without the guard | more than 1 where numba and torch share one OpenMP, else skipped | this is the fault; on Windows the two have separate ones |
 | TC3 | the complete fast suite again in the same environment, with a plugin that compares the number of threads before and after every test | no failure; no test leaves another number | the finding came from there |
+
+## Result (2026-12-25)
+
+Logs: `docs/olcumler/se12_ilk_kosu.txt`, `se12_son_kosu.txt` (three environments), `sd_tam_takim_2.txt`.
+
+| ID | Run 1 | Last run |
+|---|---|---|
+| TC1 | passed, but see TC2 | passed; with the former `post/sdf.py` it fails: 2 threads |
+| TC2 | **skipped in all three environments: the control did not see the fault** | passed, 2 threads after the loop alone |
+| TC3 | 1 failed, 6 051 passed, 75 skipped, 137 xfailed, 3 xpassed in 1 952 s, two processes, at `38257c6`; no test left another number of threads | the one failure is the list of skipped tests, where the new control was missing |
+
+**Fault of the test.** torch sets the stored number of threads once more when it is asked for the first time. The new process set one thread and never asked before the loop, so the first question, after the loop, repaired
+the damage. In a process that has used torch the question has been asked long before. The test asks first now. Without the control TC1 would have passed for the wrong reason.
+
+**Correction.** The finding above says that PARDISO with more than one thread does not always round in the same way. That was a guess to explain RR1, and it could not be shown: 1 500 factorisations with two threads have
+the same bits, and so have 300 repetitions of RR1 with two threads and 60 after the loop of numba. What differed between the two evaluations of RR1 in that one run is not known. In the second complete run it passed.
+
+**Speed.** WP2 took 121 s in the second run; in the first it had not finished after 900 s.
+
+numba also switches nested parallel regions on, which this does not set back. With one thread it has no effect.

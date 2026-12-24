@@ -2,7 +2,7 @@
 
 `tests/toporlogy/test_catalog_ledger.py` bu kütüğü toplanan testlerle karşılaştırır: her xfail strict (XPASS koşuyu kırar), kütük toplanan strict xfail listesiyle ve test kaynaklarındaki atlama noktalarıyla birebir aynı. Beklenen başarısızlık PASS sayılmaz; atlanan bir arka ucun testi NOT VERIFIED'dır. Yeniden üretim: `python tests/toporlogy/test_catalog_ledger.py --write`.
 
-Toplam 175 strict xfail (34 tanesi yavaş pakette), 39 atlama noktası.
+Toplam 175 strict xfail (34 tanesi yavaş pakette), 40 atlama noktası.
 
 Risk düzeyleri: **low** ölçüt ya da kontrolün kendisi; kod sonucu başka testle doğrulanmış; **medium** açıklanmamış sayısal fark ya da referans yeniden üretilemiyor; **high** kullanıcıya görünen sessiz kabul (yanlış sonuç üretebilir).
 
@@ -229,3 +229,4 @@ Risk düzeyleri: **low** ölçüt ya da kontrolün kendisi; kod sonucu başka te
 | test_bench.py | `pytest.skip("peak memory cannot be read on this platform")` | işletim sistemi (Linux VmHWM, macOS ru_maxrss, Windows K32GetProcessMemoryInfo) | tepe belleğin okunması | NOT VERIFIED |
 | test_claims.py | `memory = pytest.importorskip("ykn.memory.notes")` | ykn | TR9: YKN'nin kendi denetçisi notları okuyor ve aynı durumları türetiyor | NOT VERIFIED |
 | test_shell_crosscheck.py | `@pytest.mark.skipif(not HAVE, reason="pyfe3d is not installed (extra oracle)")` | pyfe3d (isteğe bağlı) | katmanlı kabuğun bağımsız sonlu eleman koduyla karşılaştırması: kaydın yeniden hesaplanması ve kesit matrisleri; kaydedilmiş yanıtlarla karşılaştırma her ortamda koşuyor | NOT VERIFIED |
+| test_cli_threads.py | `pytest.skip("numba and torch do not share an OpenMP here, or there is one core")` | işletim sistemi (Linux'ta ortak OpenMP) ve en az iki çekirdek | TC2: numba'nın paralel döngüsünün torch'un iş parçacığı sayısını değiştirdiğini gösteren negatif kontrol | TC1 yine koşar; hatanın orada görülebildiği gösterilmemiş olur |

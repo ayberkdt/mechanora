@@ -2031,6 +2031,13 @@
    "backend": "pyfe3d (isteğe bağlı)",
    "covers": "katmanlı kabuğun bağımsız sonlu eleman koduyla karşılaştırması: kaydın yeniden hesaplanması ve kesit matrisleri; kaydedilmiş yanıtlarla karşılaştırma her ortamda koşuyor",
    "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_cli_threads.py",
+   "site": "pytest.skip(\"numba and torch do not share an OpenMP here, or there is one core\")",
+   "backend": "işletim sistemi (Linux'ta ortak OpenMP) ve en az iki çekirdek",
+   "covers": "TC2: numba'nın paralel döngüsünün torch'un iş parçacığı sayısını değiştirdiğini gösteren negatif kontrol",
+   "status_when_skipped": "TC1 yine koşar; hatanın orada görülebildiği gösterilmemiş olur"
   }
  ]
 }

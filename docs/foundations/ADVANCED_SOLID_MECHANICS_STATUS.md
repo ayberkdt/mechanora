@@ -165,7 +165,7 @@ splitting the strain increment of a failing material point, a derivative through
 
 ## 24 December 2026 — implementation program, sprint D (composites)
 
-Records: `prereg/SD1` … `SD12`. Rows above that these slices change:
+Records: `prereg/SD1` … `SD12`; the number of threads: `SE12`. Rows above that these slices change:
 
 | Row | Now | Record |
 |---|---|---|
