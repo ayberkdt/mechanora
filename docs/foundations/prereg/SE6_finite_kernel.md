@@ -43,3 +43,26 @@ The existing tests of the laws (tangents against differences, energy, objectivit
 
 Run: `OMP_NUM_THREADS=1 python -m pytest tests/toporlogy/test_finite_kernel.py -q -s -p no:randomly -p no:cacheprovider`; log
 `docs/olcumler/se6_ilk_kosu.txt`.
+
+## Result (2026-12-24)
+
+**Run 1** (`docs/olcumler/se6_ilk_kosu.txt`, at `93f0159`): 19 passed, 1 failed.
+
+- **FK4 failed as written:** a tangent evaluated in blocks of 100 or 7 points differs from one block in the last bit. The vectorised log and exp of
+  NumPy treat the entries that do not fill a vector register differently. Asking for equal bits was wrong for a law that uses them. The check stays as an
+  expected failure (rounding level); FK4b (post hoc) asks for 1e-13 and finds 1.1e-15.
+- Run 2: 20 passed, 1 expected failure. 17 test files that use the finite-strain laws or the spectral functions: 570 passed, 0 failed.
+
+| ID | Measured |
+|---|---|
+| FK1 | value: same bits; derivative ≤ 6.6e-16 for all five functions, with repeated and nearly repeated eigenvalues |
+| FK2 | stress, state, energy, dissipation: same bits; tangent ≤ 8.0e-16; 63 to 74 % of the points flow (Maxwell: all) |
+| FK3 | S: same bits; ℂ ≤ 8.5e-16 in 3-D and plane strain |
+| FK5 | without the geometric term 1.2e-2 |
+| FK6 | 8.0 against 24.2 µs per point, 3.0 times (4 000 points). At 16 000 to 20 000 points 12 against 47 µs, because the blocks stay in the cache |
+
+**FA1 was missed by a little:** the bar with finite J2 takes 4.8 s instead of 9.1 s, 1.9 times faster and not twice. Its material part fell from
+7.4 to 2.8 s; assembly and factorisation, which this slice does not touch, are now 36 % of the run. Against the old way (31.2 s) the gain is 6.5 times
+instead of 3.4. The material is still the largest part (60 %): eigenvalues, inverses and small products of about the same size each, without a
+single dominant cause. A further step would need compiled code for one point.
+

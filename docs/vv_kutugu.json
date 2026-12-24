@@ -1546,6 +1546,16 @@
    "resolution": "sonradan eklenen BN4b (3 hücre); ölçünün varsayılan boyutu 6 hücre",
    "record": "docs/foundations/prereg/SE4_bench.md",
    "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_finite_kernel.py::test_fk4_blocks",
+   "kind": "pre-registered check failed (test design)",
+   "model_backend": "core.finite_plasticity.finite_history_evaluate (CPU)",
+   "reason": "blok boyutundan bağımsızlık bit düzeyinde istenmişti; NumPy'nin vektörleştirilmiş log ve exp işlevleri dizinin son birkaç elemanını farklı yuvarlıyor",
+   "risk": "low",
+   "resolution": "sonradan eklenen FK4b: aynı karşılaştırma 1e-13 göreli eşikle",
+   "record": "docs/foundations/prereg/SE6_finite_kernel.md",
+   "slow": false
   }
  ],
  "skips": [
