@@ -27,3 +27,20 @@ first load step, at every trial step of the line search, by the return mapping. 
 | LI2 | negative controls: with the former condition each law refuses at least one size; with an end at a relative correction of 1e-3, LI1 finds the error | caught | a check that cannot fail shows nothing |
 | LI3 | the four plastic laws, two steps, strains of norm 1e-3, 1e-2, 0.1 (trial stress up to 50 σ_y): same bits as with the former condition | exact | the new condition is weaker than the old one only above 100 σ_y |
 | LI4 | the three refused beams, three load steps from two different first iterates; displacements apart | accepted; 1e-6 | as UL2: residual 1e-10 and cells down to 1e-6 |
+
+## Result
+
+Added after the runs; everything above is as committed before the first one. Logs: `docs/olcumler/se11_ilk_kosu.txt`, `docs/olcumler/se11_son_kosu.txt`.
+
+| ID | Run 1 | Last run, three environments (NumPy 1.26.4, 2.2.6, 2.5.5) |
+|---|---|---|
+| LI1 | passed | largest error 2.4 eps |
+| LI2 | passed | every law refused at least one size before; an early end errs by 3e6 eps and more |
+| LI3 | passed | same bits |
+| LI4 | H8 passed, **both T6 beams failed** | the same: kept as strict expected failures |
+| LI4b, added after run 1 | not there | former condition: 2, 2 and 2 of 12 designs refused with Voce hardening, 2, 2 and 1 with `Chaboche`; now none; the two starts at most 1.8e-7 apart |
+
+**Why LI4 failed.** The laws no longer refuse, but the load is seven to ten times what these two beams can carry. In twenty steps the end of the Voce beam goes to 18 and that of the `Chaboche` beam to 3 500, with a length of 3. A single step to half of that load is not found within 100 iterations, and need not be. The set-up is
+at fault, not the condition. The registered check stays as it is.
+
+**LI4b (post hoc).** Twelve random designs with cells down to 1e-6, solid where they are held and loaded, go through four steps of load, release and reversal at 4e6, where the end deflects by 1 % of the length. This is the case that matters for the optimisation, and there the former condition refused one design in six.

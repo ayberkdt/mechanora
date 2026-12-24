@@ -1636,6 +1636,26 @@
    "resolution": "kayıtlı ölçüt korunuyor; sonradan eklenen HA4b en küçük adım çiftine bakıyor (2 ± 0,05)",
    "record": "docs/foundations/prereg/SC2_history_adjoint.md",
    "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_local_iterations.py::test_li4_beams_with_nearly_empty_cells[T6-PhysicalJ2]",
+   "kind": "pre-registered check failed (test design)",
+   "model_backend": "fem.mesh.history.HistoryProblem, PhysicalJ2, T6 (CPU)",
+   "reason": "Voce pekleşmeli J2: yük, kirişin göçme yükünün yedi ila on katı; küçük adımlarla gidildiğinde uç, boyu 3 olan kirişte 18 ile 3 500 arasında yer değiştiriyor. Yerel iterasyon artık durumu reddetmiyor, ama bu yük tek adımda 100 Newton iterasyonunda bulunmuyor",
+   "risk": "low",
+   "resolution": "kayıtlı ölçüt korunuyor; sonradan eklenen LI4b, taşınabilen bir yükte on iki rastgele tasarıma bakıyor",
+   "record": "docs/foundations/prereg/SE11_local_rounding.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_local_iterations.py::test_li4_beams_with_nearly_empty_cells[T6-Chaboche]",
+   "kind": "pre-registered check failed (test design)",
+   "model_backend": "fem.mesh.history.HistoryProblem, Chaboche, T6 (CPU)",
+   "reason": "Chaboche: yük, kirişin göçme yükünün yedi ila on katı; küçük adımlarla gidildiğinde uç, boyu 3 olan kirişte 18 ile 3 500 arasında yer değiştiriyor. Yerel iterasyon artık durumu reddetmiyor, ama bu yük tek adımda 100 Newton iterasyonunda bulunmuyor",
+   "risk": "low",
+   "resolution": "kayıtlı ölçüt korunuyor; sonradan eklenen LI4b, taşınabilen bir yükte on iki rastgele tasarıma bakıyor",
+   "record": "docs/foundations/prereg/SE11_local_rounding.md",
+   "slow": false
   }
  ],
  "skips": [

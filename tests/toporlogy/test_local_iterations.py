@@ -1,5 +1,5 @@
 """Local iterations of the laws at strains where rounding decides (docs/foundations/prereg/SE11_local_rounding.md,
-LI1-LI4)."""
+LI1-LI4 and, added after the first run, LI4b)."""
 from __future__ import annotations
 
 from collections.abc import Callable
@@ -171,33 +171,69 @@ def test_li3_same_bits_at_ordinary_strains(name: str, monkeypatch: pytest.Monkey
 
 
 # ---------------------------------------------------------------------------------------------- LI4
-def _beam(kind: str, law: Any) -> tuple[HistoryProblem, np.ndarray, tuple[np.ndarray, np.ndarray]]:
-    if kind == "T6":
-        m: Mesh = perturb(rectangle(16, 5, 3.0, 1.0, element="T6"), 0.02, seed=1)
-        w = np.random.default_rng(2).choice([1e-6, 1e-3, 0.1, 1.0], m.n_cells, p=[0.15, 0.1, 0.15, 0.6])
-    else:
-        m = perturb(box(8, 3, 3, 3.0, 1.0, 1.0, element="H8"), 0.02, seed=1)
-        w = np.random.default_rng(4).choice([1e-6, 1e-3, 0.1, 1.0], m.n_cells, p=[0.1, 0.1, 0.1, 0.7])
+COLLAPSED = pytest.mark.xfail(strict=True, raises=StepRejected, reason="load of seven to ten times the collapse load")
+
+
+def _beam(m: Mesh, law: Any, factors: np.ndarray, load: float
+          ) -> tuple[HistoryProblem, np.ndarray, tuple[np.ndarray, np.ndarray]]:
     x = m.points[:, 0]
     left, end = np.flatnonzero(x < 1e-9), np.flatnonzero(x > 3.0 - 1e-9)
     held = np.concatenate([m.dim * left + k for k in range(m.dim)])
     f = np.zeros(m.n_nodes * m.dim)
-    f[m.dim * end + 1] = -2.5e7 / len(end)
-    return HistoryProblem(m, law, on_outside="ignore", scale=w), f, (held, np.zeros(len(held)))
+    f[m.dim * end + 1] = -load / len(end)
+    return HistoryProblem(m, law, on_outside="ignore", scale=factors), f, (held, np.zeros(len(held)))
 
 
-@pytest.mark.parametrize(("kind", "name"), [("T6", "PhysicalJ2"), ("T6", "Chaboche"), ("H8", "PhysicalJ2")])
+def _registered(kind: str) -> tuple[Mesh, np.ndarray]:
+    if kind == "T6":
+        m = perturb(rectangle(16, 5, 3.0, 1.0, element="T6"), 0.02, seed=1)
+        return m, np.random.default_rng(2).choice([1e-6, 1e-3, 0.1, 1.0], m.n_cells, p=[0.15, 0.1, 0.15, 0.6])
+    m = perturb(box(8, 3, 3, 3.0, 1.0, 1.0, element="H8"), 0.02, seed=1)
+    return m, np.random.default_rng(4).choice([1e-6, 1e-3, 0.1, 1.0], m.n_cells, p=[0.1, 0.1, 0.1, 0.7])
+
+
+@pytest.mark.parametrize(("kind", "name"), [pytest.param("T6", "PhysicalJ2", marks=COLLAPSED),
+                                            pytest.param("T6", "Chaboche", marks=COLLAPSED), ("H8", "PhysicalJ2")])
 def test_li4_beams_with_nearly_empty_cells(kind: str, name: str, monkeypatch: pytest.MonkeyPatch) -> None:
-    p, f, hold = _beam(kind, LAWS[name])
+    m, w = _registered(kind)
+    p, f, hold = _beam(m, LAWS[name], w, 2.5e7)
     with monkeypatch.context() as before:
         before.setattr(constitutive, "LOCAL_ROUNDING", 0.0)
         with pytest.raises(StepRejected, match="return"):
             p.step(TimeStep(0.0, DT), 0.5 * f, hold, max_iter=100)
     ends = []
     for start in ("auto", "boundary"):
-        p, f, hold = _beam(kind, LAWS[name])
+        p, f, hold = _beam(m, LAWS[name], w, 2.5e7)
         r = [p.step(TimeStep(float(n), DT), a * f, hold, start=start, max_iter=100) for n, a in enumerate((0.5, 0.8, 1.0))]
         ends.append(p.u.copy())
     print(f"LI4 {name}, {kind}: {[x.iterations for x in r]} iterations, largest displacement {np.abs(p.u).max():.2g}, "
           f"the two starts {np.abs(ends[0] - ends[1]).max() / np.abs(ends[0]).max():.1e} apart")
     assert np.abs(ends[0] - ends[1]).max() <= 1e-6 * np.abs(ends[0]).max()
+
+
+# --------------------------------------------------------------------------------- LI4b (after the first run)
+@pytest.mark.parametrize("name", ["PhysicalJ2", "Chaboche"])
+def test_li4b_random_designs_at_a_load_they_carry(name: str, monkeypatch: pytest.MonkeyPatch) -> None:
+    m = perturb(rectangle(16, 5, 3.0, 1.0, element="T6"), 0.02, seed=1)
+    x = m.points[m.cells][:, :, 0]
+    ends = ((x > 3.0 - 1e-9) | (x < 1e-9)).any(1)
+    refused, apart, tip = [0, 0], [], []
+    for seed in range(12):
+        w = np.random.default_rng(seed).choice([1e-6, 1e-3, 0.1, 1.0], m.n_cells, p=[0.15, 0.1, 0.15, 0.6])
+        w[ends] = 1.0                                                 # what is held and loaded is solid
+        u = []
+        for value, start in ((0.0, "auto"), (4.0 * EPS, "auto"), (4.0 * EPS, "tangent")):
+            monkeypatch.setattr(constitutive, "LOCAL_ROUNDING", value)
+            p, f, hold = _beam(m, LAWS[name], w, 4e6)
+            try:
+                for n, a in enumerate((0.5, 1.0, 0.0, -0.5)):
+                    p.step(TimeStep(float(n), DT), a * f, hold, start=start, max_iter=100)
+                    if n == 1:
+                        tip.append(np.abs(p.u[f != 0]).max())
+                u.append(p.u.copy())
+            except StepRejected:
+                refused[value > 0] += 1
+        apart.append(np.abs(u[-1] - u[-2]).max() / np.abs(u[-1]).max())
+    print(f"LI4b {name}: refused {refused[0]} of 12 designs before, {refused[1]} now; deflection {np.median(tip):.2g} of a "
+          f"length of 3; the two starts {max(apart):.1e} apart")
+    assert refused[0] > 0 and refused[1] == 0 and max(apart) <= 1e-6
