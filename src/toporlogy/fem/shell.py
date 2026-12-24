@@ -19,11 +19,12 @@ torch autograd function (dc/dE_e = −λ_eᵀ K_e⁰ u_e), so a design gradient 
 KB1-KB11 in ``docs/olcumler/kabuk_onkayit.md``. Study: :mod:`toporlogy.optimization.shell_study`; YAML:
 ``domain: {type: shell}`` (:mod:`toporlogy.configuration.mesh_build`). Consistent loads: :meth:`FlatShell.pressure_load`
 (uniform pressure) and :meth:`FlatShell.line_load` (uniform line load along boundary edges, SX2 in
-``docs/olcumler/kabuk_onkayit.md``). Not here: non-rectangular facets.
+``docs/olcumler/kabuk_onkayit.md``). Not here: non-rectangular facets, laminates and curved elements; those are in
+:mod:`toporlogy.fem.laminated_shell`, which shares the mesh class of this module.
 """
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -35,7 +36,8 @@ import torch
 from toporlogy.fem.plate import SHEAR_FACTOR
 
 __all__ = ["ShellMesh", "FlatShell", "facet_frame", "membrane_matrix", "bending_matrix", "drilling_matrix",
-           "facet_matrix", "flat_rectangle", "cylinder_surface", "DRILL"]
+           "facet_matrix", "flat_rectangle", "cylinder_surface", "parametric_surface", "boundary_edges", "edge_load",
+           "DRILL"]
 
 DRILL = 1e-1
 _CORNERS = np.array([[-1.0, -1.0], [1.0, -1.0], [1.0, 1.0], [-1.0, 1.0]])
@@ -179,13 +181,15 @@ def facet_matrix(X: Any, t: float, nu: float = 0.3, drill: float = DRILL) -> np.
 
 @dataclass(frozen=True)
 class ShellMesh:
-    """Surface of rectangular facets: ``nodes`` (nn, 3), ``facets`` (ne, 4) node indices in corner order;
-    ``node_sets``: named node index arrays (the generators name their edges, see :func:`flat_rectangle` and
-    :func:`cylinder_surface`)."""
+    """Surface of four-node facets: ``nodes`` (nn, 3), ``facets`` (ne, 4) node indices in corner order;
+    ``node_sets``: named node index arrays (the generators name their edges, see :func:`flat_rectangle`,
+    :func:`cylinder_surface` and :func:`parametric_surface`); ``normals`` (nn, 3): unit normals of the surface at the
+    nodes where they are known. :class:`FlatShell` needs rectangles and does not use the normals."""
 
     nodes: np.ndarray
     facets: np.ndarray
     node_sets: dict[str, np.ndarray] = field(default_factory=dict)
+    normals: np.ndarray | None = None
 
     def __post_init__(self) -> None:
         X = np.asarray(self.nodes, float)
@@ -204,6 +208,12 @@ class ShellMesh:
             if a.ndim != 1 or (a.size and (not np.issubdtype(a.dtype, np.integer) or a.min() < 0 or a.max() >= len(X))):
                 raise ValueError(f"node set {name!r} must be a 1-D integer array of node indices in [0, {len(X)})")
             sets[str(name)] = a.astype(np.int64)
+        if self.normals is not None:
+            n = np.asarray(self.normals, float)
+            size = np.linalg.norm(n, axis=1) if n.shape == X.shape else np.zeros(1)
+            if n.shape != X.shape or not (np.isfinite(size).all() and (size > 0).all()):
+                raise ValueError(f"normals must be {X.shape} finite vectors that are not zero, got shape {n.shape}")
+            object.__setattr__(self, "normals", n / size[:, None])
         object.__setattr__(self, "nodes", X)
         object.__setattr__(self, "facets", F.astype(np.int64))
         object.__setattr__(self, "node_sets", sets)
@@ -230,7 +240,7 @@ def flat_rectangle(lx: float, ly: float, nx: int, ny: int) -> ShellMesh:
     facets = np.column_stack([n0, n0 + 1, n0 + nx + 2, n0 + nx + 1])
     cols, rows = (nx + 1) * np.arange(ny + 1), np.arange(nx + 1)
     sets = {"left": cols, "right": cols + nx, "bottom": rows, "top": rows + (nx + 1) * ny}
-    return ShellMesh(nodes, facets, sets)
+    return ShellMesh(nodes, facets, sets, np.tile([0.0, 0.0, 1.0], (len(nodes), 1)))
 
 
 def cylinder_surface(radius: float, length: float, n_theta: int, n_z: int, angle: float | None = None) -> ShellMesh:
@@ -264,7 +274,61 @@ def cylinder_surface(radius: float, length: float, n_theta: int, n_z: int, angle
     sets = {"bottom": np.arange(nt), "top": nt * n_z + np.arange(nt)}
     if not closed:
         sets.update(start=nt * np.arange(n_z + 1), end=n_theta + nt * np.arange(n_z + 1))
-    return ShellMesh(nodes, facets, sets)
+    return ShellMesh(nodes, facets, sets, np.column_stack([np.cos(T.ravel()), np.sin(T.ravel()), np.zeros(T.size)]))
+
+
+def parametric_surface(f: Callable[[np.ndarray, np.ndarray], Any], nx: int, ny: int,
+                       normal: Callable[[np.ndarray, np.ndarray], Any] | None = None) -> ShellMesh:
+    """The surface f(s, t) → three arrays x, y, z for s, t ∈ [0, 1], with nx × ny facets on a regular grid of s and t;
+    node i + (nx + 1) j at (i/nx, j/ny). ``normal(s, t)``: three arrays along the normal f,s × f,t; without it the
+    normals come from central differences of f. Node sets ``left right bottom top``: s = 0, s = 1, t = 0, t = 1."""
+    if nx < 1 or ny < 1:
+        raise ValueError(f"need nx and ny >= 1, got {nx}, {ny}")
+    flat = flat_rectangle(1.0, 1.0, nx, ny)
+    s, t = flat.nodes[:, 0], flat.nodes[:, 1]
+
+    def at(a: np.ndarray, b: np.ndarray) -> np.ndarray:
+        return np.stack([np.broadcast_to(np.asarray(v, float), a.shape) for v in f(a, b)], axis=1)
+    if normal is None:
+        h = 1e-5
+        n = np.cross(at(s + h, t) - at(s - h, t), at(s, t + h) - at(s, t - h))
+    else:
+        n = np.stack([np.broadcast_to(np.asarray(v, float), s.shape) for v in normal(s, t)], axis=1)
+    return ShellMesh(at(s, t), flat.facets, flat.node_sets, n)
+
+
+def boundary_edges(mesh: ShellMesh, nodes: Any) -> np.ndarray:
+    """(n_edges, 2) node pairs of the facet edges that belong to one facet only and have both corners in ``nodes``;
+    sorted pairs, in ascending order."""
+    inset = np.zeros(mesh.nn, bool)
+    inset[np.asarray(nodes, np.int64).ravel()] = True
+    f = mesh.facets
+    e = np.sort(np.stack([f, np.roll(f, -1, axis=1)], axis=-1).reshape(-1, 2), axis=1)
+    pairs, count = np.unique(e, axis=0, return_counts=True)
+    keep = (count == 1) & inset[pairs[:, 0]] & inset[pairs[:, 1]]
+    return np.asarray(pairs[keep])
+
+
+def edge_load(mesh: ShellMesh, nodes: Any, force: Any, moment: Any = (0.0, 0.0, 0.0)) -> np.ndarray:
+    """Consistent nodal load (6 nn,) of a uniform line load along the boundary edges of ``nodes``
+    (:func:`boundary_edges`) with total ``force`` (3,) in global axes: q = force / L (L the summed edge length),
+    q L_e / 2 to both ends of every edge (the bilinear shape functions are linear along an edge); ``moment``: the same
+    for the rotations. ``ValueError`` when ``nodes`` holds no boundary edge or a vector is not finite."""
+    f, m = np.asarray(force, float), np.asarray(moment, float)
+    for name, v in (("force", f), ("moment", m)):
+        if v.shape != (3,) or not np.isfinite(v).all():
+            raise ValueError(f"line load {name} must be a finite 3-vector, got {v!r}")
+    edges = boundary_edges(mesh, nodes)
+    if not len(edges):
+        raise ValueError("the node set holds no boundary edge of a facet (a line load needs at least one edge "
+                         "with both corners in the set)")
+    L = np.linalg.norm(mesh.nodes[edges[:, 1]] - mesh.nodes[edges[:, 0]], axis=1)
+    share = (L / (2.0 * L.sum()))[:, None] * np.concatenate([f, m])            # (n_edges, 6) per end
+    F = np.zeros(6 * mesh.nn)
+    for end in range(2):
+        for d in range(6):
+            np.add.at(F, 6 * edges[:, end] + d, share[:, d])
+    return F
 
 
 class _Solve(torch.autograd.Function):
@@ -347,34 +411,12 @@ class FlatShell:
 
     def _boundary_edges(self, nodes: Any) -> np.ndarray:
         """(n_edges, 2) node pairs of the facet edges that belong to one facet only (boundary edges) and have both
-        corners in ``nodes``; sorted pairs, in ascending order."""
-        inset = np.zeros(self.mesh.nn, bool)
-        inset[np.asarray(nodes, np.int64).ravel()] = True
-        f = self.mesh.facets
-        e = np.sort(np.stack([f, np.roll(f, -1, axis=1)], axis=-1).reshape(-1, 2), axis=1)
-        pairs, count = np.unique(e, axis=0, return_counts=True)
-        keep = (count == 1) & inset[pairs[:, 0]] & inset[pairs[:, 1]]
-        return pairs[keep]
+        corners in ``nodes``; sorted pairs, in ascending order (:func:`boundary_edges`)."""
+        return boundary_edges(self.mesh, nodes)
 
     def line_load(self, nodes: Any, force: Any) -> np.ndarray:
-        """Consistent nodal load (6 nn,) of a uniform line load along the boundary edges of ``nodes``
-        (:meth:`_boundary_edges`) with total ``force`` (3,) in global axes: q = force / L (L the summed edge length),
-        q L_e / 2 to both ends of every edge (the bilinear shape functions are linear along an edge); rotations get
-        nothing. ``ValueError`` when ``nodes`` holds no boundary edge or the force is not a finite 3-vector."""
-        f = np.asarray(force, float)
-        if f.shape != (3,) or not np.isfinite(f).all():
-            raise ValueError(f"line load force must be a finite 3-vector, got {force!r}")
-        edges = self._boundary_edges(nodes)
-        if not len(edges):
-            raise ValueError("the node set holds no boundary edge of a facet (a line load needs at least one edge "
-                             "with both corners in the set)")
-        L = np.linalg.norm(self.mesh.nodes[edges[:, 1]] - self.mesh.nodes[edges[:, 0]], axis=1)
-        share = (L / (2.0 * L.sum()))[:, None] * f                                 # (n_edges, 3) per end
-        F = np.zeros(self.ndof)
-        for end in range(2):
-            for d in range(3):
-                np.add.at(F, 6 * edges[:, end] + d, share[:, d])
-        return F
+        """Load of a total ``force`` (3,) spread evenly over the boundary edges of ``nodes`` (:func:`edge_load`)."""
+        return edge_load(self.mesh, nodes, force)
 
     def _forward(self, E: np.ndarray, F: np.ndarray) -> tuple[np.ndarray, Any]:
         e = self._moduli(E)

@@ -5,6 +5,10 @@ REFERENCES: tuple[Reference, ...] = (
     # --- laminate theory, micromechanics ----------------------------------------------------
     Reference("reddy_2004", "J. N. Reddy", 2004, "Mechanics of Laminated Composite Plates and Shells: Theory and "
               "Analysis", "CRC Press, Boca Raton", "2nd ed.", note="classical lamination theory (CLT), ABD matrices"),
+    Reference("pagano_1970", "N. J. Pagano", 1970, "Exact solutions for rectangular bidirectional composites and "
+              "sandwich plates", "J. Composite Materials 4(1):20-34", doi="10.1177/002199837000400102",
+              note="three-dimensional solution of simply supported cross-ply plates; record and DOI checked, the paper "
+                   "itself not read; values quoted by others are compared in tests/toporlogy/test_laminated_shell.py"),
     Reference("tsai_pagano_1968", "S. W. Tsai, N. J. Pagano", 1968, "Invariant properties of composite materials",
               "in S. W. Tsai, J. C. Halpin, N. J. Pagano (eds.), Composite Materials Workshop, Technomic, "
               "Stamford CT", note="material invariants U1..U5"),

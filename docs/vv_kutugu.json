@@ -1924,6 +1924,13 @@
    "backend": "ykn",
    "covers": "TR9: YKN'nin kendi denetçisi notları okuyor ve aynı durumları türetiyor",
    "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_shell_crosscheck.py",
+   "site": "@pytest.mark.skipif(not HAVE, reason=\"pyfe3d is not installed (extra oracle)\")",
+   "backend": "pyfe3d (isteğe bağlı)",
+   "covers": "katmanlı kabuğun bağımsız sonlu eleman koduyla karşılaştırması: kaydın yeniden hesaplanması ve kesit matrisleri; kaydedilmiş yanıtlarla karşılaştırma her ortamda koşuyor",
+   "status_when_skipped": "NOT VERIFIED"
   }
  ]
 }
