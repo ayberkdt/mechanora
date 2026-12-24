@@ -2,7 +2,7 @@
 
 `tests/toporlogy/test_catalog_ledger.py` bu kütüğü toplanan testlerle karşılaştırır: her xfail strict (XPASS koşuyu kırar), kütük toplanan strict xfail listesiyle ve test kaynaklarındaki atlama noktalarıyla birebir aynı. Beklenen başarısızlık PASS sayılmaz; atlanan bir arka ucun testi NOT VERIFIED'dır. Yeniden üretim: `python tests/toporlogy/test_catalog_ledger.py --write`.
 
-Toplam 153 strict xfail (31 tanesi yavaş pakette), 34 atlama noktası.
+Toplam 154 strict xfail (31 tanesi yavaş pakette), 34 atlama noktası.
 
 Risk düzeyleri: **low** ölçüt ya da kontrolün kendisi; kod sonucu başka testle doğrulanmış; **medium** açıklanmamış sayısal fark ya da referans yeniden üretilemiyor; **high** kullanıcıya görünen sessiz kabul (yanlış sonuç üretebilir).
 
@@ -163,6 +163,7 @@ Risk düzeyleri: **low** ölçüt ya da kontrolün kendisi; kod sonucu başka te
 | `test_mesh_factorization.py::test_fa2_fill_against_superlu[H8]` | pre-registered check failed (hypothesis) | solvers.ordering.mesh_dissection + SupernodalCholesky (CPU) | 3 528 bilinmeyende çarpanın bir üçgeni COLAMD'ın L + U'sunun yarısından 1,48 kat büyük: 64 düğümlük yoğun yapraklar ve küçük çubukta iyi olan en az derece sırası | low | 37 800 bilinmeyende oran 1'in altında (FA11, slow); küçük sistemler zaten eski çözücüde kalıyor | docs/foundations/prereg/SE2_mesh_factorization.md | — |
 | `test_mesh_factorization.py::test_fa2_fill_against_superlu[T4]` | pre-registered check failed (hypothesis) | solvers.ordering.mesh_dissection + SupernodalCholesky (CPU) | 3 528 bilinmeyende çarpanın bir üçgeni COLAMD'ın L + U'sunun yarısından 1,67 kat büyük: 64 düğümlük yoğun yapraklar ve küçük çubukta iyi olan en az derece sırası | low | 37 800 bilinmeyende oran 1'in altında (FA11, slow); küçük sistemler zaten eski çözücüde kalıyor | docs/foundations/prereg/SE2_mesh_factorization.md | — |
 | `test_mesh_factorization.py::test_fa4_symmetric_indefinite[H8-1]` | pre-registered check failed (flaw of the check) | solvers.supernodal.SupernodalLDL (CPU) | kare kesitli çubuğun en küçük iki özdeğeri eşit; aralarına konan kaydırma matrisi tekil yapıyor (pivot oranı 1e-14) | low | post hoc test_fa4b_post_hoc_shifts_inside_gaps | docs/foundations/prereg/SE2_mesh_factorization.md | — |
+| `test_bench.py::test_bn4_iterations_are_counted_not_timed` | pre-registered check failed (test design) | execution.bench, fem.mesh.history.HistoryProblem (CPU) | enine 2 hücreli çubukta (243 bilinmeyen) eski ve yeni başlangıç aynı dokuz çarpanlamayı istiyor; fark ancak 3 hücrede başlıyor (9'a 11), 6 hücrede 11'e 48 | low | sonradan eklenen BN4b (3 hücre); ölçünün varsayılan boyutu 6 hücre | docs/foundations/prereg/SE4_bench.md | — |
 
 ## 2. Atlama noktaları
 

@@ -139,7 +139,12 @@ def _factorization(quick: bool) -> Part:
 
 
 def _iteration(quick: bool) -> Part:
-    m, pd, pv, _ = _bar(2 if quick else 3)
+    return _iterations(3 if quick else 6)
+
+
+def _iterations(n: int) -> Part:
+    """On coarse meshes both starts need about the same number; the difference grows with the mesh (BN4)."""
+    m, pd, pv, _ = _bar(n)
     count = []
     reference: dict[str, Any] = {"start": "boundary", "line_search": False}
     for options in ({}, reference):

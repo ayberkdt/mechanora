@@ -1,0 +1,64 @@
+# python -m pytest tests/toporlogy/test_bench.py -q -s -p no:randomly -p no:cacheprovider (OMP_NUM_THREADS=1), HEAD aad2695
+BN1 Intel(R) Xeon(R) Processor @ 2.10GHz, scipy-openblas 0.3.34.237.2; peak 572 -> 1144 MB
+.BN2 assembly: 0.00015 against 0.00101 s, ratio 6.71
+BN2 factorization: 0.00509 against 0.00903 s, ratio 1.77
+BN2 iteration: 9 against 9 factorisations, ratio 1
+BN2 material: 0.00107 against 8.55e-05 s, ratio 12.6
+BN2 tangent: 0.000561 against 0.0893 s, ratio 159
+BN2 history: 168 against 80 bytes per point, ratio 2.1
+BN2 gradient: 0.000495 against 0.00895 s, ratio 0.0553
+BN2 refinement: 0.00452 against 0.00138 s, ratio 3.28
+BN2 cell problem: 0.0229 against 0.00825 s, ratio 2.78
+BN2 output: 0.00084 against 0.000223 s, ratio 3.77
+..FBN5 j2 H8: du 1.5e-15, dR 1.2e-15, energy 1.7e-02
+.BN5 finite-j2 H8: du 2.9e-14, dR 8.6e-14, energy 1.7e-02
+.BN5 drucker-prager H8: du 9.5e-16, dR 1.7e-15, energy 2.3e-02
+.BN5 j2 T10: du 6.0e-15, dR 2.6e-15, energy 1.8e-02
+....ERROR         unknown part speed; parts: assembly, factorization, iteration, material, tangent, history, gradient, refinement, cell problem, output
+.
+=================================== FAILURES ===================================
+__________________ test_bn4_iterations_are_counted_not_timed ___________________
+
+    def test_bn4_iterations_are_counted_not_timed() -> None:
+        a, b = (bench.run_parts(["iteration"], quick=True)[0] for _ in range(2))
+>       assert (a.value, a.reference, a.extra) == (b.value, b.reference, b.extra) and a.value < a.reference
+E       AssertionError: assert ((9, 9, {'reje...eference': 0}) == (9, 9, {'reje...eference': 0})
+E         
+E         Use -v to get more diff and 9 < 9)
+E        +  where 9 = Part(name='iteration', size='243 unknowns, two steps to 0.4 %', value=9, reference=9, unit='factorisations', against='... from the boundary values, step halved when rejected', better='higher', first=None, extra={'rejected_by_reference': 0}).value
+E        +  and   9 = Part(name='iteration', size='243 unknowns, two steps to 0.4 %', value=9, reference=9, unit='factorisations', against='... from the boundary values, step halved when rejected', better='higher', first=None, extra={'rejected_by_reference': 0}).reference
+
+tests/toporlogy/test_bench.py:52: AssertionError
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+FAILED tests/toporlogy/test_bench.py::test_bn4_iterations_are_counted_not_timed
+1 failed, 11 passed in 24.88s
+
+# second run: BN4 kept as a strict expected failure, BN4b added
+BN1 Intel(R) Xeon(R) Processor @ 2.10GHz, scipy-openblas 0.3.34.237.2; peak 573 -> 1146 MB
+.BN2 assembly: 0.000188 against 0.00113 s, ratio 5.99
+BN2 factorization: 0.00518 against 0.00916 s, ratio 1.77
+BN2 iteration: 9 against 11 factorisations, ratio 1.22
+BN2 material: 0.00107 against 8.87e-05 s, ratio 12.1
+BN2 tangent: 0.000532 against 0.094 s, ratio 177
+BN2 history: 168 against 80 bytes per point, ratio 2.1
+BN2 gradient: 0.000439 against 0.00885 s, ratio 0.0496
+BN2 refinement: 0.00485 against 0.00144 s, ratio 3.36
+BN2 cell problem: 0.0227 against 0.00824 s, ratio 2.76
+BN2 output: 0.000823 against 0.000248 s, ratio 3.31
+..x.BN5 j2 H8: du 1.5e-15, dR 1.2e-15, energy 1.7e-02
+.BN5 finite-j2 H8: du 2.9e-14, dR 8.6e-14, energy 1.7e-02
+.BN5 drucker-prager H8: du 9.5e-16, dR 1.7e-15, energy 2.3e-02
+.BN5 j2 T10: du 6.0e-15, dR 2.6e-15, energy 1.8e-02
+....ERROR         unknown part speed; parts: assembly, factorization, iteration, material, tangent, history, gradient, refinement, cell problem, output
+.
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+XFAIL tests/toporlogy/test_bench.py::test_bn4_iterations_are_counted_not_timed - pre-registered BN4 failed on the first run (24 Dec 2026): the small size of the part was a bar with 2 cells across (243 unknowns), where the old and the new start need the same nine factorisations; the difference begins at 3 cells (9 against 11) and is 11 against 48 at 6
+12 passed, 1 xfailed in 24.65s

@@ -1536,6 +1536,16 @@
    "resolution": "post hoc test_fa4b_post_hoc_shifts_inside_gaps",
    "record": "docs/foundations/prereg/SE2_mesh_factorization.md",
    "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_bench.py::test_bn4_iterations_are_counted_not_timed",
+   "kind": "pre-registered check failed (test design)",
+   "model_backend": "execution.bench, fem.mesh.history.HistoryProblem (CPU)",
+   "reason": "enine 2 hücreli çubukta (243 bilinmeyen) eski ve yeni başlangıç aynı dokuz çarpanlamayı istiyor; fark ancak 3 hücrede başlıyor (9'a 11), 6 hücrede 11'e 48",
+   "risk": "low",
+   "resolution": "sonradan eklenen BN4b (3 hücre); ölçünün varsayılan boyutu 6 hücre",
+   "record": "docs/foundations/prereg/SE4_bench.md",
+   "slow": false
   }
  ],
  "skips": [

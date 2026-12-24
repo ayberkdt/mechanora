@@ -47,7 +47,15 @@ def test_bn3_element_products() -> None:
     assert bench.run_parts(["tangent"], quick=True)[0].ratio >= 5.0
 
 
+@pytest.mark.xfail(strict=True, reason="pre-registered BN4 failed on the first run (24 Dec 2026): the small size of the "
+                   "part was a bar with 2 cells across (243 unknowns), where the old and the new start need the same nine "
+                   "factorisations; the difference begins at 3 cells (9 against 11) and is 11 against 48 at 6")
 def test_bn4_iterations_are_counted_not_timed() -> None:
+    a, b = (bench._iterations(2) for _ in range(2))
+    assert (a.value, a.reference, a.extra) == (b.value, b.reference, b.extra) and a.value < a.reference
+
+
+def test_bn4b_post_hoc_iterations_at_three_cells() -> None:
     a, b = (bench.run_parts(["iteration"], quick=True)[0] for _ in range(2))
     assert (a.value, a.reference, a.extra) == (b.value, b.reference, b.extra) and a.value < a.reference
 
