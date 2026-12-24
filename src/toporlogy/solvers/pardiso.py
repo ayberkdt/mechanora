@@ -5,6 +5,12 @@ OpenMP DLLs are looked for in, in this order: ``$TOPORLOGY_MKL_BIN``, then a ``m
 any ``sys.path`` entry that contains the ``pypardiso`` package. Load-order constraint (measured 13 Nov 2026 on
 Windows): torch and MKL each ship ``libiomp5md.dll``; loading MKL after torch aborts the process ("OMP: Error #15"),
 loading it first works. :func:`load` therefore refuses to load MKL once torch is imported.
+
+pypardiso looks for the MKL library whenever a solver object is made, and a
+:class:`~toporlogy.solvers.direct.DirectSolver` makes one per factorisation. When the library is not on the search path
+of the system, as after ``pip install pypardiso``, that is a search through the whole environment: 150 to 230 ms each
+time (24 Dec 2026, Linux). :func:`load` therefore leaves the file that was found in ``$PYPARDISO_MKL_RT``, which
+pypardiso reads first (``docs/foundations/prereg/SE9_pardiso.md``).
 """
 from __future__ import annotations
 
@@ -61,7 +67,11 @@ def load() -> Any:
                 os.environ.setdefault("PYPARDISO_MKL_RT", os.path.join(folder, rt[0]))
         import pypardiso
         A = sp.csr_matrix(np.array([[2.0, 0.0], [0.0, 4.0]]))
-        pypardiso.PyPardisoSolver(mtype=2).solve(sp.triu(A, format="csr"), np.ones(2))
+        first = pypardiso.PyPardisoSolver(mtype=2)
+        first.solve(sp.triu(A, format="csr"), np.ones(2))
+        found = getattr(getattr(first, "libmkl", None), "_name", None)
+        if found:
+            os.environ.setdefault("PYPARDISO_MKL_RT", str(found))
         _STATE.update(module=pypardiso, reason="ok")
     except Exception as exc:  # noqa: BLE001 - optional accelerator
         _STATE.update(module=None, reason=f"{type(exc).__name__}: {exc}")

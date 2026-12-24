@@ -1885,6 +1885,13 @@
    "status_when_skipped": "NOT VERIFIED"
   },
   {
+   "file": "tests/toporlogy/test_pardiso.py",
+   "site": "pytest.skip(\"PARDISO not loaded: nothing to search for\")",
+   "backend": "PARDISO (pypardiso + MKL)",
+   "covers": "PARDISO kitaplığının her çarpanlamada yeniden aranmaması; aynı davranışın taklit paketle sınandığı test her ortamda koşuyor",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
    "file": "tests/toporlogy/test_bench.py",
    "site": "pytest.skip(\"peak memory cannot be read on this platform\")",
    "backend": "işletim sistemi (Linux VmHWM, macOS ru_maxrss, Windows K32GetProcessMemoryInfo)",

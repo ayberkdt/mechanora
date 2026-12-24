@@ -2,7 +2,7 @@
 
 `tests/toporlogy/test_catalog_ledger.py` bu kütüğü toplanan testlerle karşılaştırır: her xfail strict (XPASS koşuyu kırar), kütük toplanan strict xfail listesiyle ve test kaynaklarındaki atlama noktalarıyla birebir aynı. Beklenen başarısızlık PASS sayılmaz; atlanan bir arka ucun testi NOT VERIFIED'dır. Yeniden üretim: `python tests/toporlogy/test_catalog_ledger.py --write`.
 
-Toplam 163 strict xfail (31 tanesi yavaş pakette), 37 atlama noktası.
+Toplam 163 strict xfail (31 tanesi yavaş pakette), 38 atlama noktası.
 
 Risk düzeyleri: **low** ölçüt ya da kontrolün kendisi; kod sonucu başka testle doğrulanmış; **medium** açıklanmamış sayısal fark ya da referans yeniden üretilemiyor; **high** kullanıcıya görünen sessiz kabul (yanlış sonuç üretebilir).
 
@@ -213,5 +213,6 @@ Risk düzeyleri: **low** ölçüt ya da kontrolün kendisi; kod sonucu başka te
 | test_thermomechanical.py | `skf = pytest.importorskip("skfem", reason="scikit-fem (dev extra) is the independent reference")` | scikit-fem (dev extra) | TM3: ısı ve termoelastik sistemin bağımsız montajı (2-B ve 3-B) | NOT VERIFIED |
 | test_lattice.py | `pytest.importorskip("pyvista")` | pyvista (post extra) | LT2b yüzey alanları ve LT10 kademeli kafesin STL olarak yazılması | NOT VERIFIED |
 | test_core.py | `pytest.skip("PARDISO not loaded")` | PARDISO (pypardiso + MKL) | pozitif tanımlı olmayan matrisin PARDISO tarafından reddedilip SuperLU ile çözülmesi; aynı davranışın taklit çözücüyle sınandığı test her ortamda koşuyor | NOT VERIFIED |
+| test_pardiso.py | `pytest.skip("PARDISO not loaded: nothing to search for")` | PARDISO (pypardiso + MKL) | PARDISO kitaplığının her çarpanlamada yeniden aranmaması; aynı davranışın taklit paketle sınandığı test her ortamda koşuyor | NOT VERIFIED |
 | test_bench.py | `pytest.skip("peak memory cannot be read on this platform")` | işletim sistemi (Linux VmHWM, macOS ru_maxrss, Windows K32GetProcessMemoryInfo) | tepe belleğin okunması | NOT VERIFIED |
 | test_claims.py | `memory = pytest.importorskip("ykn.memory.notes")` | ykn | TR9: YKN'nin kendi denetçisi notları okuyor ve aynı durumları türetiyor | NOT VERIFIED |

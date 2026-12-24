@@ -39,6 +39,7 @@ FILE_LAYERS: dict[str, tuple[str, ...]] = {
     "test_history_newton.py": ("AS", "IS", "AN"),
     "test_bench.py": ("U", "PF"),
     "test_factor_memory.py": ("U", "PF"),
+    "test_pardiso.py": ("U", "AS", "PF"),
     "test_finite_kernel.py": ("MP", "U", "PF"),
     "test_conformance.py": ("MP", "AN"),
     "test_update_derivative.py": ("MP", "IS", "OG"),

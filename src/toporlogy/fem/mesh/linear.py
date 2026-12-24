@@ -19,6 +19,9 @@ are factorised as L U and are never symmetrised. The solution must reach a backw
 at most two corrections; if it does not, or a pivot block is singular, SuperLU with full row pivoting takes over. Each
 step down is recorded with its reason in ``report`` (:class:`~toporlogy.solvers.diagnostics.FactorReport`). A ``"spd"``
 system stays with PARDISO where that is loaded.
+
+A matrix that is declared symmetric is checked to be so on every path, since the solvers of such a system read one
+triangle only (:func:`asymmetry_probe`, ``docs/foundations/prereg/SE9_pardiso.md``).
 """
 from __future__ import annotations
 
@@ -29,6 +32,7 @@ from typing import Any
 import numpy as np
 import scipy.sparse as sp
 import scipy.sparse.linalg as spla
+from scipy.linalg.blas import dasum
 
 from toporlogy.fem.elastic import checked_residual, matrix_norm1
 from toporlogy.fem.mechanisms import SolveResidualError
@@ -39,8 +43,8 @@ from toporlogy.solvers.ordering import MeshOrder
 from toporlogy.solvers.supernodal import (CholeskyPivotError, PivotError, SupernodalCholesky, SupernodalLDL,
                                           SupernodalLU)
 
-__all__ = ["STRUCTURES", "ORDER_MIN", "ORDERED_TOL", "SOLVERS", "smallest_ordered", "Factorization", "jacobi_pcg",
-           "condition_1norm", "jacobi_scaled"]
+__all__ = ["STRUCTURES", "ORDER_MIN", "ORDERED_TOL", "PROBE_TOL", "SOLVERS", "asymmetry_probe", "smallest_ordered",
+           "Factorization", "jacobi_pcg", "condition_1norm", "jacobi_scaled"]
 
 STRUCTURES = ("spd", "symmetric_indefinite", "general")
 ORDER_MIN = 2000
@@ -48,6 +52,8 @@ ORDER_MIN = 2000
 otherwise: below about this size the dense blocks gain nothing over SuperLU."""
 ORDERED_TOL = 1e-13
 """Largest normwise backward error ‖b − A x‖∞ / (‖A‖∞ ‖x‖∞ + ‖b‖∞) accepted from the supernodal factorisations."""
+PROBE_TOL = 1e-13
+"""Largest :func:`asymmetry_probe` of a matrix that is taken for symmetric."""
 SOLVERS = ("auto", "dissection", "own")
 """Choices of the mesh problems: the nested dissection from :data:`ORDER_MIN` unknowns, always, never."""
 
@@ -57,6 +63,16 @@ def smallest_ordered(solver: str) -> int:
     if solver not in SOLVERS:
         raise ValueError(f"solver: {' | '.join(SOLVERS)}, got {solver!r}")
     return {"auto": ORDER_MIN, "dissection": 1, "own": sys.maxsize}[solver]
+
+
+def asymmetry_probe(A: sp.csr_matrix) -> float:
+    """|v·(A w) − w·(A v)| over the sum of all |a_ij|, for two fixed random vectors: zero up to rounding when A is
+    symmetric. One entry that differs from its mirror by d shows as about d over that sum. Costs three passes over the
+    entries and no copy of the matrix."""
+    rng = np.random.default_rng(20261224)
+    v, w = (rng.uniform(0.5, 1.5, A.shape[0]) * rng.choice((-1.0, 1.0), A.shape[0]) for _ in range(2))
+    size = float(dasum(A.data)) if A.nnz else 0.0
+    return abs(float(v @ (A @ w)) - float(w @ (A @ v))) / size if size > 0.0 else 0.0
 
 
 class Factorization:
@@ -83,6 +99,11 @@ class Factorization:
             self._factor_ordered(order, np.arange(self.n) if unknowns is None else unknowns)
             return
         t0 = time.perf_counter()
+        if structure != "general":
+            off = asymmetry_probe(A)
+            if not off <= PROBE_TOL:
+                raise ValueError(f"the matrix is declared {structure!r} but it is not symmetric: v.(A w) and w.(A v) "
+                                 f"differ by {off:.1e} of the sum of its entries")
         self._upper = sp.triu(A, format="csr")
         if structure == "spd":
             self.solver = solver if solver is not None else DirectSolver()
