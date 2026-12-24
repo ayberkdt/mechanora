@@ -3641,6 +3641,42 @@
   "adiabatic_temperature_rise": "adiabatic_temperature_rise(latent_heat,dX,rho,cp)",
   "mix_isotropic": "mix_isotropic(phi,amorphous,crystal,rule)"
  },
+ "toporlogy.core.update_derivative": {
+  "DerivativeUnavailable": {
+   "attrs": [],
+   "class": "DerivativeUnavailable"
+  },
+  "EQUATIONS": "<dict>",
+  "LawEquations": {
+   "attrs": [
+    "branch",
+    "margin",
+    "named",
+    "parameters",
+    "residual",
+    "stress"
+   ],
+   "class": "LawEquations"
+  },
+  "StateVector": {
+   "attrs": [
+    "pack",
+    "unpack"
+   ],
+   "class": "StateVector"
+  },
+  "UpdateDerivative": {
+   "attrs": [
+    "jvp",
+    "matrix",
+    "vjp"
+   ],
+   "class": "UpdateDerivative"
+  },
+  "derivative_method": "derivative_method(model)",
+  "derivative_parameters": "derivative_parameters(model)",
+  "update_derivative": "update_derivative(model,kin,committed,request,response,differences,step)"
+ },
  "toporlogy.core.validity": {
   "DEFAULT_ROTATION": "<float>",
   "DEFAULT_STRAIN": "<float>",
