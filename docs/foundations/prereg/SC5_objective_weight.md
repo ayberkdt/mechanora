@@ -30,3 +30,27 @@ code was not run.
 | OW7 | the tests that reach c, and all others that use MMA or GCMMA | all pass; a changed anchor is reported | existing results are kept; where the constraint could be met the old result was wrong by design |
 
 **Expected difficulties:** GM11 of SC3 and the example `cold_plate2d` reach c several times. If their constraint could be met, their designs change.
+
+## Result (2026-12-24)
+
+**Run 1** (`docs/olcumler/sc5_ilk_kosu.txt`): 5 passed, 5 failed. OW1 and OW2 failed on a wrong import in the test. **OW4 found a fault of the rule:** in the last step before a distant volume bound is reached, the constraint can be met *only just*, with a
+multiplier above c. That is no heavy objective. The rule now also asks that the present design meets the constraint, or that this happens three times in a row.
+
+**Run 2:** 8 passed, 2 failed: the prototype script switches all warnings off when it is loaded, so the warning of OW1 was not seen. The test keeps its filter out.
+
+**Run 3:** all ten passed, but **OW7 found a second fault:** in the example with fibre angles only (`test_angle3d.py`, FA7) the volume does not depend on the design variables and stands exactly at its bound. Its multiplier goes to c through the curvature that
+MMA adds, the rule reduced the weight, and the compliance after 40 steps was 151.7 instead of 93.95. The rule now also asks that the new design violates the linearised constraint. A check for this case was added (post hoc).
+
+**Last run** (`docs/olcumler/sc5_son_kosu.txt`):
+
+| Check | Result |
+|---|---|
+| OW1 inverter, fourth start | MMA: objective −1.225, no violation, weight 0.1, stationarity 1e-8 (before: −1.614 with 58 % too much volume). GCMMA: −1.117, no violation, weight 0.1 |
+| OW3 quadratic | from a first value of 1e-7 the weight falls to 1e-5 and the error is 6.1e-3 (MMA), 1.6e-9 (current scaling), 3.4e-11 (GCMMA) |
+| OW4, OW5, OW6 | as registered |
+| OW7 | see the end of the log: all tests that use these optimisers pass with unchanged anchors |
+
+The first half of the acceptance criterion is **not** met as written: the scale still comes from the first value. P21 had shown that a scale from the first gradient cures one start and spoils another. What is met is the purpose: the first value no longer
+decides whether the constraints hold.
+
+**What this does not show:** that the optimisers are compared fairly (the rest of WP15-T5), or that a reduced weight gives a better local optimum.

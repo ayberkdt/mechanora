@@ -1,0 +1,52 @@
+$ pytest tests/toporlogy/test_objective_weight.py, last run (results commit)
+OW1 MMA: first value 3.61e-04, objective -1.225, violation 0.0e+00, weight 1e-01, stationarity 9.7e-09
+.OW1 GCMMA: first value 3.61e-04, objective -1.117, violation 0.0e+00, weight 1e-01, stationarity 8.8e-02
+...OW3 MMA: error 5.2e-03 from a first value of 1, 6.1e-03 from 1e-7 with weight 1e-05
+.OW3 MMA: error 6.0e-03 from a first value of 1, 1.6e-09 from 1e-7 with weight 1e-05
+.OW3 GCMMA: error 8.2e-12 from a first value of 1, 3.4e-11 from 1e-7 with weight 1e-05
+.....
+=============================== warnings summary ===============================
+tests/toporlogy/test_objective_weight.py::test_ow4_constraints_that_cannot_be_met_change_nothing
+  tests/toporlogy/test_objective_weight.py:103: MMASubproblemWarning: MMA step 16: the subproblem dual did not converge (ABNORMAL: , 2 L-BFGS-B iterations, residual 1.94e-03 > 1.2e-06); the step uses the last multipliers
+    x = opt.step(x, float(np.sum((x - 1) ** 2)) + 1.0, 2 * (x - 1), np.array([x.mean() / 0.2 - 1.0]), g / 0.2)
+tests/toporlogy/test_objective_weight.py::test_ow4_a_constraint_without_influence_changes_nothing
+  tests/toporlogy/test_objective_weight.py:120: MMASubproblemWarning: MMA step 1: the subproblem dual did not converge (ABNORMAL: , 1 L-BFGS-B iterations, residual 2.50e-06 > 1.0e-06); the step uses the last multipliers
+    x = opt.step(x, float(np.sum((x - t) ** 2)) + 1e-6, 2 * (x - t), np.array([2e-16]), np.zeros((1, 6)))
+tests/toporlogy/test_objective_weight.py::test_ow4_a_constraint_without_influence_changes_nothing
+  tests/toporlogy/test_objective_weight.py:120: MMASubproblemWarning: MMA step 2: the subproblem dual did not converge (ABNORMAL: , 1 L-BFGS-B iterations, residual 1.67e-06 > 1.0e-06); the step uses the last multipliers
+    x = opt.step(x, float(np.sum((x - t) ** 2)) + 1e-6, 2 * (x - t), np.array([2e-16]), np.zeros((1, 6)))
+tests/toporlogy/test_objective_weight.py::test_ow4_a_constraint_without_influence_changes_nothing
+  tests/toporlogy/test_objective_weight.py:120: MMASubproblemWarning: MMA step 8: the subproblem dual did not converge (ABNORMAL: , 10 L-BFGS-B iterations, residual 1.27e-06 > 1.0e-06); the step uses the last multipliers
+    x = opt.step(x, float(np.sum((x - t) ** 2)) + 1e-6, 2 * (x - t), np.array([2e-16]), np.zeros((1, 6)))
+tests/toporlogy/test_objective_weight.py::test_ow4_a_constraint_without_influence_changes_nothing
+  tests/toporlogy/test_objective_weight.py:120: MMASubproblemWarning: MMA step 9: the subproblem dual did not converge (ABNORMAL: , 7 L-BFGS-B iterations, residual 2.47e-06 > 1.0e-06); the step uses the last multipliers
+    x = opt.step(x, float(np.sum((x - t) ** 2)) + 1e-6, 2 * (x - t), np.array([2e-16]), np.zeros((1, 6)))
+tests/toporlogy/test_objective_weight.py::test_ow4_a_constraint_without_influence_changes_nothing
+  tests/toporlogy/test_objective_weight.py:120: MMASubproblemWarning: MMA step 12: the subproblem dual did not converge (ABNORMAL: , 7 L-BFGS-B iterations, residual 3.58e-06 > 1.0e-06); the step uses the last multipliers
+    x = opt.step(x, float(np.sum((x - t) ** 2)) + 1e-6, 2 * (x - t), np.array([2e-16]), np.zeros((1, 6)))
+tests/toporlogy/test_objective_weight.py::test_ow4_a_constraint_without_influence_changes_nothing
+  tests/toporlogy/test_objective_weight.py:120: MMASubproblemWarning: MMA step 13: the subproblem dual did not converge (ABNORMAL: , 10 L-BFGS-B iterations, residual 2.17e-06 > 1.0e-06); the step uses the last multipliers
+    x = opt.step(x, float(np.sum((x - t) ** 2)) + 1e-6, 2 * (x - t), np.array([2e-16]), np.zeros((1, 6)))
+tests/toporlogy/test_objective_weight.py::test_ow6_without_scaling_nothing_is_touched
+  tests/toporlogy/test_objective_weight.py:72: MMASubproblemWarning: MMA step 3: the subproblem dual did not converge (ABNORMAL: , 1 L-BFGS-B iterations, residual 6.75e-01 > 1.4e-06); the step uses the last multipliers
+    x = opt.step(x, f0, df0, g, dg)
+tests/toporlogy/test_objective_weight.py::test_ow6_without_scaling_nothing_is_touched
+  tests/toporlogy/test_objective_weight.py:72: MMASubproblemWarning: MMA step 14: the subproblem dual did not converge (ABNORMAL: , 1 L-BFGS-B iterations, residual 2.46e+00 > 1.9e-06); the step uses the last multipliers
+    x = opt.step(x, f0, df0, g, dg)
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+11 passed, 9 warnings in 11.39s
+
+$ all fast tests that use MMA, GCMMA or a study
+XFAIL tests/toporlogy/test_lattice.py::test_lt1b_iterations_do_not_grow_with_the_grid - pre-registered LT1b passed (44 and 42 iterations) until the cells were corrected (LT13) and FAILS since: 36 and 51. The number depends on how the voxels meet, which differs between 12³ and 24³ (36 to 91 up to 48³). Post hoc LT1c refines one and the same cell
+1860 passed, 6 skipped, 46 xfailed, 1 xpassed, 24 warnings in 435.16s (0:07:15)
+
+$ run 3 of the same tests, before the second repair
+XFAIL tests/toporlogy/test_lattice.py::test_lt1b_iterations_do_not_grow_with_the_grid - pre-registered LT1b passed (44 and 42 iterations) until the cells were corrected (LT13) and FAILS since: 36 and 51. The number depends on how the voxels meet, which differs between 12³ and 24³ (36 to 91 up to 48³). Post hoc LT1c refines one and the same cell
+FAILED tests/toporlogy/test_angle3d.py::test_fa7_direction_only_design_beats_fibres_along_x
+1 failed, 1806 passed, 6 skipped, 44 xfailed, 1 xpassed, 13 warnings in 343.49s (0:05:43)

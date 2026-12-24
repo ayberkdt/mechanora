@@ -22,8 +22,8 @@ Defaults and why
     max(|f0|, 1e-9) at every step (the convention of ``topo3d.optimize_stress``); ``None`` uses f0 as given.
     MMA is not scale-invariant (raa0 and the y penalty c are absolute), so f0 = O(1) keeps the defaults meaningful.
     A first value close to zero (an output displacement, a difference) makes the objective so heavy that constraints
-    are given up; the weight is then reduced (:func:`~toporlogy.optimizers.base.lighter_objective`,
-    ``objective_weight``; ``docs/foundations/prereg/SC5_objective_weight.md``). Not with ``None``.
+    are given up; the weight is then reduced (:class:`~toporlogy.optimizers.base.ObjectiveWeight`,
+    ``docs/foundations/prereg/SC5_objective_weight.md``). Not with ``None``.
 
 Constraints are passed through as the study gives them (``Constraint.g`` is already a relative violation for a
 volume bound), so their scale is the caller's choice.
@@ -46,7 +46,7 @@ import numpy as np
 
 from toporlogy.optimizers._mma_core import mma_asymptote, mma_multi
 from toporlogy.references import cite
-from toporlogy.optimizers.base import Optimizer, lighter_objective
+from toporlogy.optimizers.base import ObjectiveWeight, Optimizer
 
 __all__ = ["MMA", "MMASubproblemWarning"]
 
@@ -80,8 +80,8 @@ class MMA(Optimizer):
         Steps since the last reset.
     last_lambda : numpy.ndarray
         Subproblem multipliers of the last step (m,).
-    objective_weight : float
-        1 unless the objective outweighed a constraint since the last reset (module notes).
+    weight : ObjectiveWeight
+        ``weight.value`` is 1 unless the objective outweighed a constraint since the last reset (module notes).
     """
 
     name = "MMA"
@@ -107,6 +107,7 @@ class MMA(Optimizer):
         # (4.06e-8, _mma_core.mma_multi) and 1e-3 × the default run.feasibility_tol
         self.dual_tol = 1e-6
         self.last_subproblem: dict = {}
+        self.weight = ObjectiveWeight()
         self.reset()
 
     def kkt_multipliers(self) -> np.ndarray | None:
@@ -115,7 +116,7 @@ class MMA(Optimizer):
 
     def objective_scale(self, f0: float) -> float:
         first = float(self.f0_scale) if self.f0_scale is not None else 1.0
-        return self.objective_weight * (1.0 / max(abs(f0), 1e-9) if self.normalise == "current" else first)
+        return self.weight.value * (1.0 / max(abs(f0), 1e-9) if self.normalise == "current" else first)
 
     def restart(self) -> None:
         """New run: ``reset()`` and count the resets of this run only (n_resets = β steps of the run)."""
@@ -131,7 +132,7 @@ class MMA(Optimizer):
         self.low: np.ndarray | None = None
         self.upp: np.ndarray | None = None
         self.f0_scale: float | None = None
-        self.objective_weight = 1.0
+        self.weight.reset()
         self.last_lambda: np.ndarray = np.zeros(0)
         self.n_resets += 1
 
@@ -164,7 +165,7 @@ class MMA(Optimizer):
         self.low, self.upp = mma_asymptote(self.k, x, self.xold1, self.xold2, self.low, self.upp, xmin, xmax,
                                            self.asyinit, self.asydecr, self.asyincr, self.asymin, self.asymax)
         info: dict = {}
-        df = df0 * self._scale(f0) * self.objective_weight
+        df = df0 * self._scale(f0) * self.weight.value
 
         def solve(weight: float) -> tuple[np.ndarray, np.ndarray]:
             return mma_multi(x, xmin, xmax, self.low, self.upp, df * weight, g, dg, move=self.move,  # type: ignore[arg-type]
@@ -172,11 +173,10 @@ class MMA(Optimizer):
         xnew, lam = solve(1.0)
         if self.normalise is not None:
             first = dict(info)
-            lighter = lighter_objective(solve, lam, self.c, "MMA")
+            lighter = self.weight.check(solve, lam, g, g + dg @ (xnew - x), self.c, "MMA")
             if lighter is None:
                 info = first
             else:
-                self.objective_weight *= lighter[0]
                 xnew, lam = lighter[1:]
         self.last_subproblem = info
         tol = self.dual_tol * (1.0 + float(np.max(np.abs(g))))

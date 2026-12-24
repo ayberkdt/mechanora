@@ -48,7 +48,9 @@
   "SC1": "docs/foundations/prereg/SC1_update_derivative.md",
   "SC2": "docs/foundations/prereg/SC2_history_adjoint.md",
   "SC3": "docs/foundations/prereg/SC3_mesh_responses.md",
-  "SC4": "docs/foundations/prereg/SC4_events.md"
+  "SC4": "docs/foundations/prereg/SC4_events.md",
+  "SC5": "docs/foundations/prereg/SC5_objective_weight.md",
+  "SE8": "docs/foundations/prereg/SE8_rounding_level.md"
  },
  "tasks": [
   {
@@ -895,6 +897,34 @@
    "from": "SB6",
    "serves": [
     "WP16-T1"
+   ],
+   "state": "open"
+  },
+  {
+   "id": "NEW-6",
+   "title": "İlk değeri sıfıra yakın amaç kısıtı ezmesin: MMA ve GCMMA amacın ağırlığını düşürüp uyarıyor. WP15-T5'in ikinci ölçütünün bir parçası; ölçek hâlâ ilk değerden geliyor",
+   "from": "SC5",
+   "serves": [
+    "WP15-T5"
+   ],
+   "state": "done"
+  },
+  {
+   "id": "NEW-7",
+   "title": "Bütünüyle kopmuş parçadan sonra çözüm: artık, K u'nun yuvarlama düzeyindeyse adım kabul ediliyor",
+   "from": "SE8",
+   "serves": [
+    "WP03-T3",
+    "WP15-T4"
+   ],
+   "state": "done"
+  },
+  {
+   "id": "NEW-8",
+   "title": "Genel ağ yanıtlarının YAML anahtarları: kırılma indeksi, burkulma, frekans, yük geçmişi",
+   "from": "SC3",
+   "serves": [
+    "WP11-T2"
    ],
    "state": "open"
   }

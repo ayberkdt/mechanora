@@ -265,13 +265,16 @@ Kalan: one million unknowns need about 16 GB with this factor; not tried.
 
 ## Uygulama sırasında çıkan yeni işler
 
-| Kimlik | İş | Nereden | Hangi işe yarar |
-|:---|:---|:---|:---|
-| NEW-1 | Malzeme noktası için derlenmiş kod: sonlu gerinimde sürenin %60'ı malzeme yasasında | SE6 | WP15-T1, WP06-T1 |
-| NEW-2 | Bir milyon serbestlik: çarpan yaklaşık 16 GB; diske taşan ya da sıkıştırılmış çarpan, yoksa WP17-T2 | SE5 | WP17-T2 |
-| NEW-3 | Küçük delikte (3 mm) lif çekilmesi ve yarılma: düz kohezif çatlak %9,5 yüksek kalıyor | SB5 | WP03-T3, WP03-T4 |
-| NEW-4 | Baskı IN625'te 30°–60° arası plato: Hill 1948 yerine doku temelli model; aynı tabloların %5, 10 ve 20 gerinimdeki gerilmeleri hiç kullanılmadı ve kör sınama için ayrıldı | SB5b | WP05-T1, WP02-T4 |
-| NEW-5 | İddia özetlerinin kapsamı: listelenen modüllerin içe aktardıkları da izlensin | SB6 | WP16-T1 |
+| Kimlik | İş | Nereden | Hangi işe yarar | Durum |
+|:---|:---|:---|:---|:---|
+| NEW-1 | Malzeme noktası için derlenmiş kod: sonlu gerinimde sürenin %60'ı malzeme yasasında | SE6 | WP15-T1, WP06-T1 | açık |
+| NEW-2 | Bir milyon serbestlik: çarpan yaklaşık 16 GB; diske taşan ya da sıkıştırılmış çarpan, yoksa WP17-T2 | SE5 | WP17-T2 | açık |
+| NEW-3 | Küçük delikte (3 mm) lif çekilmesi ve yarılma: düz kohezif çatlak %9,5 yüksek kalıyor | SB5 | WP03-T3, WP03-T4 | açık |
+| NEW-4 | Baskı IN625'te 30°–60° arası plato: Hill 1948 yerine doku temelli model; aynı tabloların %5, 10 ve 20 gerinimdeki gerilmeleri hiç kullanılmadı ve kör sınama için ayrıldı | SB5b | WP05-T1, WP02-T4 | açık |
+| NEW-5 | İddia özetlerinin kapsamı: listelenen modüllerin içe aktardıkları da izlensin | SB6 | WP16-T1 | açık |
+| NEW-6 | İlk değeri sıfıra yakın amaç kısıtı ezmesin: MMA ve GCMMA amacın ağırlığını düşürüp uyarıyor. WP15-T5'in ikinci ölçütünün bir parçası; ölçek hâlâ ilk değerden geliyor | SC5 | WP15-T5 | bitti |
+| NEW-7 | Bütünüyle kopmuş parçadan sonra çözüm: artık, K u'nun yuvarlama düzeyindeyse adım kabul ediliyor | SE8 | WP03-T3, WP15-T4 | bitti |
+| NEW-8 | Genel ağ yanıtlarının YAML anahtarları: kırılma indeksi, burkulma, frekans, yük geçmişi | SC3 | WP11-T2 | açık |
 
 ## Bütün işler
 

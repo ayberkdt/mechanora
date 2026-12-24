@@ -7512,6 +7512,13 @@
   }
  },
  "toporlogy.optimizers.base": {
+  "ObjectiveWeight": {
+   "attrs": [
+    "check",
+    "reset"
+   ],
+   "class": "ObjectiveWeight"
+  },
   "ObjectiveWeightWarning": {
    "attrs": [],
    "class": "ObjectiveWeightWarning"
@@ -7530,8 +7537,7 @@
     "value_fn"
    ],
    "class": "Optimizer"
-  },
-  "lighter_objective": "lighter_objective(solve,lam,c,name)"
+  }
  },
  "toporlogy.optimizers.gcmma": {
   "GCMMA": {

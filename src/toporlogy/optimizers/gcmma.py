@@ -43,7 +43,7 @@ import numpy as np
 import scipy.optimize as so
 
 from toporlogy.optimizers._mma_core import mma_asymptote
-from toporlogy.optimizers.base import Optimizer, lighter_objective
+from toporlogy.optimizers.base import ObjectiveWeight, Optimizer
 from toporlogy.references import cite
 
 __all__ = ["GCMMA", "conservative_subproblem"]
@@ -117,8 +117,9 @@ class GCMMA(Optimizer):
         Evaluations without gradients made inside the steps of this run (one per candidate tested).
     last_inner : int
         Inner iterations of the last step.
-    objective_weight : float
-        1 unless the objective outweighed a constraint that can be met (notes of :mod:`toporlogy.optimizers.mma`).
+    weight : ObjectiveWeight
+        ``weight.value`` is 1 unless the objective outweighed a constraint that can be met (notes of
+        :mod:`toporlogy.optimizers.mma`).
     """
 
     name = "GCMMA"
@@ -147,6 +148,7 @@ class GCMMA(Optimizer):
         self.n_inner_total = 0
         self.n_not_conservative = 0
         self.last_inner = 0
+        self.weight = ObjectiveWeight()
         self.reset()
 
     def reset(self) -> None:
@@ -156,7 +158,7 @@ class GCMMA(Optimizer):
         self.low: np.ndarray | None = None
         self.upp: np.ndarray | None = None
         self.f0_scale: float | None = None
-        self.objective_weight = 1.0
+        self.weight.reset()
         self.last_lambda: np.ndarray = np.zeros(0)
 
     def restart(self) -> None:
@@ -168,7 +170,7 @@ class GCMMA(Optimizer):
         return self.last_lambda.copy() if self.last_lambda.size else None
 
     def objective_scale(self, f0: float) -> float:
-        return self.objective_weight * (float(self.f0_scale) if self.f0_scale is not None else 1.0)
+        return self.weight.value * (float(self.f0_scale) if self.f0_scale is not None else 1.0)
 
     def step(self, x: np.ndarray, f0: float, df0: np.ndarray, g: np.ndarray, dg: np.ndarray,
              constraint_fn: Callable[[np.ndarray], np.ndarray] | None = None) -> np.ndarray:
@@ -206,9 +208,8 @@ class GCMMA(Optimizer):
                                                            self.c, self.d)
             if first:                                                 # before the scale is used in any comparison
                 first = False
-                lighter = lighter_objective(solve, lam, self.c, "GCMMA")
+                lighter = self.weight.check(solve, lam, g, g + dg @ (xnew - x), self.c, "GCMMA")
                 if lighter is not None:
-                    self.objective_weight *= lighter[0]
                     s *= lighter[0]
                     df[0], f[0] = df[0] * lighter[0], f[0] * lighter[0]
                     rho[0] = max(self.rho_min, rho[0] * lighter[0])

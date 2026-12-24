@@ -65,8 +65,9 @@ def render(data: dict[str, Any], tasks: dict[str, dict[str, Any]]) -> str:
             L += ["", "Kanıt: " + ", ".join(f"`{e}`" for e in r["evidence"]) + "."]
             L += ["Kalan: " + r["left"] + "."] if r.get("left") else []
             L.append("")
-    L += ["## Uygulama sırasında çıkan yeni işler", "", "| Kimlik | İş | Nereden | Hangi işe yarar |", "|:---|:---|:---|:---|"]
-    L += [f"| {n['id']} | {n['title']} | {n['from']} | {', '.join(n['serves'])} |" for n in data["added"]]
+    L += ["## Uygulama sırasında çıkan yeni işler", "", "| Kimlik | İş | Nereden | Hangi işe yarar | Durum |",
+          "|:---|:---|:---|:---|:---|"]
+    L += [f"| {n['id']} | {n['title']} | {n['from']} | {', '.join(n['serves'])} | {LABEL[n['state']]} |" for n in data["added"]]
     L += ["", "## Bütün işler", "", "| İş | Başlık | Aşama | Sprint | Durum | Bekledikleri |", "|:---|:---|---:|:---|:---|:---|"]
     for r in rows:
         waits = [d for d in tasks[r["id"]]["depends_on"] if at[d]["state"] == "open"]

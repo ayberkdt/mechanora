@@ -11,7 +11,6 @@ from typing import Any
 import numpy as np
 import pytest
 
-import toporlogy as T
 from toporlogy.optimizers.base import ObjectiveWeightWarning
 from toporlogy.optimizers.gcmma import GCMMA
 from toporlogy.optimizers.mma import MMA
@@ -24,13 +23,14 @@ def prototype() -> Any:
     spec = importlib.util.spec_from_file_location("p21_optimiser_comparison", P21)
     assert spec is not None and spec.loader is not None
     m = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(m)
+    with warnings.catch_warnings():                                       # the script switches all warnings off
+        spec.loader.exec_module(m)
     return m
 
 
 def inverter(make: Callable[[], Any], seed: int, iterations: int) -> tuple[Any, float]:
     p = prototype()
-    study = T.study_from_dict(p.config("inverter", "MMA"))
+    study = p.study_from_dict(p.config("inverter", "MMA"))
     study.optimizer = make()
     x0 = p.start(tuple(study.domain.shape), p.VOL["inverter"], seed)
     return study.run(x0, max_iter=iterations, tol=1e-6), float(study.evaluate(x0).f0)
@@ -86,7 +86,7 @@ def test_ow3_the_optimum_does_not_depend_on_the_first_value(make: Callable[[], A
             warnings.simplefilter("always")
             x = drive(opt, quadratic(size, first - at0), x0, 80)
         said = sum(issubclass(k.category, ObjectiveWeightWarning) for k in w)
-        out.append((float(np.abs(x - BEST).max()), float(opt.objective_weight), said))
+        out.append((float(np.abs(x - BEST).max()), float(opt.weight.value), said))
     print(f"OW3 {make().name}: error {out[0][0]:.1e} from a first value of 1, {out[1][0]:.1e} from 1e-7 with weight {out[1][1]:.0e}")
     assert out[0][0] <= 2e-2 and out[1][0] <= 2e-2 and out[1][1] < 1.0 and out[1][2] >= 1
     assert make().name != "MMA" or out[0][1] == 1.0
@@ -101,13 +101,24 @@ def test_ow4_constraints_that_cannot_be_met_change_nothing() -> None:
             warnings.simplefilter("error", ObjectiveWeightWarning)
             for _ in range(20):
                 x = opt.step(x, float(np.sum((x - 1) ** 2)) + 1.0, 2 * (x - 1), np.array([x.mean() / 0.2 - 1.0]), g / 0.2)
-        assert opt.objective_weight == 1.0 and x.mean() == pytest.approx(0.2, abs=1e-3)
+        assert opt.weight.value == 1.0 and x.mean() == pytest.approx(0.2, abs=1e-3)
     x, opt2 = np.full(20, 0.5), MMA(move=0.1)
     with warnings.catch_warnings():
         warnings.simplefilter("error", ObjectiveWeightWarning)
         for _ in range(5):                                                           # mean at most 0.3 and at least 0.7
             x = opt2.step(x, 1.0, np.ones(20), np.array([x.mean() / 0.3 - 1.0, 1.0 - x.mean() / 0.7]), np.vstack([g / 0.3, -g / 0.7]))
-    assert opt2.objective_weight == 1.0
+    assert opt2.weight.value == 1.0
+
+
+def test_ow4_a_constraint_without_influence_changes_nothing() -> None:
+    """Added after run 3: a volume that does not depend on the design variables stands exactly at its bound."""
+    for opt in (MMA(move=0.1), GCMMA(move=0.1, max_inner=0)):
+        x, t = np.full(6, 0.5), np.array([0.9, 0.1, 0.7, 0.3, 0.6, 0.4])
+        with warnings.catch_warnings():
+            warnings.simplefilter("error", ObjectiveWeightWarning)
+            for _ in range(60):
+                x = opt.step(x, float(np.sum((x - t) ** 2)) + 1e-6, 2 * (x - t), np.array([2e-16]), np.zeros((1, 6)))
+        assert opt.weight.value == 1.0
 
 
 def test_ow5_the_multipliers_refer_to_the_weighted_objective() -> None:
@@ -130,4 +141,4 @@ def test_ow6_without_scaling_nothing_is_touched() -> None:
     with warnings.catch_warnings():
         warnings.simplefilter("error", ObjectiveWeightWarning)
         x = drive(opt, quadratic(3e7, 0.0), x0, 80)
-    assert opt.objective_weight == 1.0 and max(quadratic(1.0, 0.0)(x)[2]) > 0.1            # the user's weight, the user's result
+    assert opt.weight.value == 1.0 and max(quadratic(1.0, 0.0)(x)[2]) > 0.1            # the user's weight, the user's result
