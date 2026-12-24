@@ -1315,7 +1315,7 @@
    "slow": false,
    "nodeid": "tests/toporlogy/test_mmb.py::test_EM03_propagation_against_mixed_mode_lefm",
    "reason": "max |P - P_L|/P_L 0.537 in the window (19 steps); no interface point separated by D_MAX = 2.8035 mm (a_sep = a0, P still rising to 274.7 N); the points ahead of the tip start damage in shear with delta_n <= 0 under the bending compression, so the ASM_Z1 history rule freezes B0 = 1 (9 of 14 points B0 > 0.95) and their lambda_f is that of G_IIc; G at D_MAX 616 J/m^2 against G_c(B_LEFM = 0.532) = 445 J/m^2 (LEFM critical load at a0 233.5 N)",
-   "resolution": "open: a cohesive law whose propagation toughness follows the mode mix during the process (variable-mode law, sources not read) or a mode-mix-consistent formulation is needed before MMB propagation can be verified; elastic reference, control, energy and unload/reload pass (EM01, EM02, EM04, EM06)"
+   "resolution": "closed on 24 Dec 2026 by CohesiveLaw(history=\"current\"), whose toughness follows the mode mix: loads within 4 % of LEFM at four mode ratios (docs/foundations/prereg/SD4_cohesive_mode_history.md). This test keeps the frozen rule, the default, and its failure; elastic reference, control, energy and unload/reload pass (EM01, EM02, EM04, EM06)"
   },
   {
    "kind": "pre-registered check failed",
@@ -1325,7 +1325,7 @@
    "slow": false,
    "nodeid": "tests/toporlogy/test_mmb.py::test_EM05_onset_mode_mix_against_lefm_partition",
    "reason": "median onset B0 0.980 (min 0.588, max 1.000, 14 points) against the LEFM partition B(a0) 0.532 (interaction integral, ASM L2b), |diff| 0.448 > 0.1; no interface point separated by D_MAX = 2.8035 mm (a_sep = a0, P still rising to 274.7 N); the points ahead of the tip start damage in shear with delta_n <= 0 under the bending compression, so the ASM_Z1 history rule freezes B0 = 1 (9 of 14 points B0 > 0.95) and their lambda_f is that of G_IIc; G at D_MAX 616 J/m^2 against G_c(B_LEFM = 0.532) = 445 J/m^2 (LEFM critical load at a0 233.5 N)",
-   "resolution": "open (as EM03)"
+   "resolution": "explained by SD4: the points ahead of the tip do start in shear, so the onset mix is not the partition of the crack; with history=\"current\" the propagation follows LEFM all the same. The criterion compares two different things and stays as registered"
   },
   {
    "kind": "pre-registered check failed",
@@ -1335,7 +1335,7 @@
    "slow": true,
    "nodeid": "tests/toporlogy/test_mmb.py::test_EM07_mesh_sensitivity",
    "reason": "fine vs LEFM 5.36e-1 (as EM03, no separation by D_MAX on coarse, medium or fine); P_max ordering |f-m|/P_f 7.34e-4 <= |m-c|/P_f 7.36e-4 and damaged length 4.5 (medium), 9.1 (fine) elements pass",
-   "resolution": "open (as EM03)"
+   "resolution": "closed on 24 Dec 2026 by CohesiveLaw(history=\"current\"), whose toughness follows the mode mix: loads within 4 % of LEFM at four mode ratios (docs/foundations/prereg/SD4_cohesive_mode_history.md). This test keeps the frozen rule, the default, and its failure; elastic reference, control, energy and unload/reload pass (EM01, EM02, EM04, EM06)"
   },
   {
    "kind": "pre-registered check failed (test design)",
@@ -1705,6 +1705,46 @@
    "risk": "low",
    "resolution": "kesitler 1e-13, yer değiştirmeler 1e-9 sınırıyla sınanıyor (post hoc); kayıtlı ölçüt korunuyor",
    "record": "docs/foundations/prereg/SD2_laminate_study.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_cohesive_mode_history.py::test_cm5_energy_of_a_full_separation",
+   "kind": "pre-registered check failed (wrong reference)",
+   "model_backend": "core.cohesive.CohesiveLaw(history='current') (CPU)",
+   "reason": "kayıtlı formül λ₀/λ_f oranını bütün mod oranlarında aynı saydı; saf modlar arasında %6'ya kadar değişiyor, birkaç mod oranından geçen yol %1,7 farklı enerji harcıyor",
+   "risk": "low",
+   "resolution": "kayıtlı ölçüt korunuyor; sonradan eklenen CM5b enerjiyi yasanın sayısal integraliyle 1e-4 içinde doğruluyor",
+   "record": "docs/foundations/prereg/SD4_cohesive_mode_history.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_cohesive_mode_history.py::test_cm7_finer_meshes",
+   "kind": "pre-registered check failed (path, not law)",
+   "model_backend": "fem.mesh.delamination.propagate_mmb + CohesiveLaw(history='current') (CPU)",
+   "reason": "ince ağda kol yer değiştirmesiyle denetim küçük bir geri sıçramanın üstünden atlıyor; işin %2,4'ü dengede görünmüyor. Yükler kırılma mekaniğinin %1,1 içinde",
+   "risk": "low",
+   "resolution": "çatlağı büyümenin başından izleyen denetimle (CM7b) aynı sınır iki ağda da tutuyor: 4,4e-3; kayıtlı ölçüt korunuyor",
+   "record": "docs/foundations/prereg/SD4_cohesive_mode_history.md",
+   "slow": true
+  },
+  {
+   "nodeid": "tests/toporlogy/test_cohesive_mode_history.py::test_cm8_other_mode_ratios[0.35]",
+   "kind": "pre-registered check failed (path, not law)",
+   "model_backend": "fem.mesh.delamination.propagate_mmb + CohesiveLaw(history='current') (CPU)",
+   "reason": "enerji dengesi %1,09 > %1: adımlar üzerindeki yamuk kuralının hatası; yükler kırılma mekaniğinin %3,7 içinde",
+   "risk": "low",
+   "resolution": "adımlar yarıya inince (CM8b) hata 2,8e-3'e düşüyor; kayıtlı ölçüt korunuyor",
+   "record": "docs/foundations/prereg/SD4_cohesive_mode_history.md",
+   "slow": true
+  },
+  {
+   "nodeid": "tests/toporlogy/test_sandwich.py::test_sw7_allens_strip[as registered]",
+   "kind": "pre-registered check failed (wrong reference)",
+   "model_backend": "fem.laminated_shell.LaminatedShell (CPU)",
+   "reason": "yüz kuvveti %1,015 farklı, sınır %1; kayıtlı ince yüz formülü çekirdeğin eğilme rijitliğini (burada %0,94) atıyor",
+   "risk": "low",
+   "resolution": "Allen'ın üçüncü terimiyle ('complete formula') fark 8e-4; kayıtlı ölçüt korunuyor",
+   "record": "docs/foundations/prereg/SD5_sandwich.md",
    "slow": false
   }
  ],

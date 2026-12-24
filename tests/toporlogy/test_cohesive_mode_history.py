@@ -10,7 +10,8 @@ import pytest
 
 from toporlogy.core.cohesive import CohesiveLaw
 from toporlogy.fem.mesh.crack_closure import crack_closure, energy_release
-from toporlogy.fem.mesh.delamination import (DCB, lefm_curve, mmb_compliance, mmb_model, propagate_mmb)
+from toporlogy.fem.mesh.delamination import (DCB, lefm_curve, lever_control, lever_separation_control, mmb_compliance,
+                                             mmb_model, propagate_mmb)
 from toporlogy.fem.mesh.jintegral import crack_mesh, domain_integrals
 from toporlogy.fem.mesh.mesh import rectangle
 from toporlogy.fem.mesh.problem import Dirichlet, ElasticProblem
@@ -109,16 +110,37 @@ def test_cm4_energy_balance_of_a_turning_path() -> None:
     assert err[0] <= 2e-3 and err[1] <= 0.6 * err[0]
 
 
-def test_cm5_energy_of_a_full_separation() -> None:
-    kw = {"shear_strength": 30e6 * np.sqrt(3.0)}
-    l, old = law(**kw), law("frozen", **kw)
-    n = 6000
+def _full_separations(n: int = 6000) -> dict[str, np.ndarray]:
     s = np.linspace(0, 1, n + 1)[1:]
     first = np.linspace(0, 3e-6, 300)
     shear_first = np.concatenate([np.stack([0 * first - 1e-8, first, 0 * first], 1),
                                   np.stack([5e-5 * s, 3e-6 + 3e-5 * s, 0 * s], 1)])[:, None]
-    paths = {"shear, then opening": shear_first, "turning": _turning(n) * 2.0,
-             "opening, then shear": np.stack([8e-6 * np.sin(1.5 * s), 6e-5 * s ** 2, 0 * s], axis=1)[:, None]}
+    return {"shear, then opening": shear_first, "turning": _turning(n) * 2.0,
+            "opening, then shear": np.stack([8e-6 * np.sin(1.5 * s), 6e-5 * s ** 2, 0 * s], axis=1)[:, None]}
+
+
+def test_cm5b_energy_of_a_full_separation_by_quadrature() -> None:
+    """Post hoc: ∫½Kλ² dd along the path (trapezoidal rule), which assumes nothing about ρ; and the control."""
+    kw = {"shear_strength": 30e6 * np.sqrt(3.0)}
+    l, old = law(**kw), law("frozen", **kw)
+    for name, path in _full_separations(24000).items():
+        st, u = follow(l, path)
+        d = np.concatenate([[0.0], [v.trial_state["damage"][0] for v in u]])
+        Y = 0.5 * l.K * np.concatenate([[0.0], [v.diagnostics["effective_separation"][0] for v in u]]) ** 2
+        ref, got = float((0.5 * (Y[1:] + Y[:-1]) * np.diff(d)).sum()), float(l.cumulative_dissipation(st)[0])
+        print("CM5b", name, got, ref, "damage", d[-1])
+        assert d[-1] == 1.0 and abs(got / ref - 1) <= 0.01 and l.GIc <= got <= l.GIIc
+    st, _ = follow(old, _full_separations()["shear, then opening"])
+    assert abs(float(old.cumulative_dissipation(st)[0]) / old.GIIc - 1) <= 1e-9
+
+
+@pytest.mark.xfail(strict=True, reason="pre-registered CM5 failed: 1.7 % > 1 % on the path that starts in shear; the "
+                                       "formula takes rho = lambda0/lambda_f as equal for all mixes, but it changes by "
+                                       "up to 6 % between the pure modes; see CM5b")
+def test_cm5_energy_of_a_full_separation() -> None:
+    kw = {"shear_strength": 30e6 * np.sqrt(3.0)}
+    l, old = law(**kw), law("frozen", **kw)
+    paths = _full_separations()
     for name, path in paths.items():
         st, u = follow(l, path)
         d = np.array([v.trial_state["damage"][0] for v in u])
@@ -129,25 +151,35 @@ def test_cm5_energy_of_a_full_separation() -> None:
         got = float(l.cumulative_dissipation(st)[0])
         print("CM5", name, got, ref, "damage", d[-1])
         assert d[-1] == 1.0 and abs(got / ref - 1) <= 0.01 and l.GIc <= got <= l.GIIc
-    st, _ = follow(old, shear_first)
+    st, _ = follow(old, paths["shear, then opening"])
     assert abs(float(old.cumulative_dissipation(st)[0]) / old.GIIc - 1) <= 1e-9
 
 
 # ------------------------------------------------------------------------------------------------- CM6 to CM8 bending
-@functools.lru_cache(maxsize=None)
+@functools.cache
 def _reference(mesh: str, alpha: float) -> dict[str, np.ndarray]:
     B = energy_release("mmb", SPEC, D2, 400, 8, GRID, alpha)["B"]
     C = mmb_compliance(SPEC, D2, law(), *MESHES[mesh], alpha, GRID)["C"]
     return {**lefm_curve(GRID, C, law().toughness(B), SPEC.width), "B": B}
 
 
-def _bend(mesh: str, alpha: float) -> dict[str, Any]:
-    """Load over that of fracture mechanics at every accepted step of the window a = 38 to 46 mm."""
+def _bend(mesh: str, alpha: float, finer: int = 1, follow: bool = False) -> dict[str, Any]:
+    """Load over that of fracture mechanics at every accepted step of the window a = 38 to 46 mm. ``finer``: how many
+    times shorter the steps are; ``follow``: control of the local separation from the start of the growth on, so that
+    the path cannot jump over a part where the lever displacement goes back."""
     cu, l = _reference(mesh, alpha), law()
     end = float(np.interp(46 * MM, cu["a"], cu["opening"]))
     model = mmb_model(SPEC, D2, l, *MESHES[mesh], alpha)
-    levers = np.unique(np.append(np.arange(1, int(end / (0.025 * MM)) + 1) * 0.025 * MM, end))
-    path = propagate_mmb(model, levers, end, 2.0 * l.GIc / l.N / 20.0)
+    dv = 0.025 * MM / finer
+    levers = np.unique(np.append(np.arange(1, int(end / dv) + 1) * dv, end))
+    step = 2.0 * l.GIc / l.N / 20.0 / finer
+    if follow:
+        path = lever_control(model, levers[levers < 0.8 * cu["opening"][0]])
+        assert path.rejected is None
+        path.switch = len(path.opening)
+        path = lever_separation_control(model, end, step, path=path)
+    else:
+        path = propagate_mmb(model, levers, end, step)
     a = path.arrays()
     sel = cu["a"] >= 38 * MM - 1e-12
     win = (a["opening"] >= cu["opening"][sel][0]) & (a["opening"] <= end * (1 + 1e-12))
@@ -155,9 +187,9 @@ def _bend(mesh: str, alpha: float) -> dict[str, Any]:
     balance = a["work"][-1] - a["bulk_energy"][-1] - a["interface_energy"][-1] - a["dissipation_exact"][-1]
     out = {"dev": dev, "growth": a["a_sep"][-1] - SPEC.a0, "balance": abs(balance) / a["work"][-1],
            "P_max": float(a["load"].max()), "rejected": path.rejected, "B": cu["B"][5], "steps": len(a["load"])}
-    print(f"MMB {mesh} alpha {alpha}: B {out['B']:.3f}, load/LEFM - 1 from {dev.min():+.4f} to {dev.max():+.4f} at "
-          f"{win.sum()} steps, growth {out['growth'] / MM:.2f} mm, balance {out['balance']:.1e}, P_max {out['P_max']:.2f} N, "
-          f"{out['steps']} steps, switch {path.switch}")
+    print(f"MMB {mesh} alpha {alpha} finer {finer} follow {follow}: B {out['B']:.3f}, load/LEFM - 1 from "
+          f"{dev.min():+.4f} to {dev.max():+.4f} at {win.sum()} steps, growth {out['growth'] / MM:.2f} mm, balance "
+          f"{out['balance']:.1e}, P_max {out['P_max']:.2f} N, {out['steps']} steps, switch {path.switch}")
     return out
 
 
@@ -171,15 +203,34 @@ def test_cm6_mixed_mode_bending_follows_fracture_mechanics() -> None:
 
 
 @pytest.mark.slow
+@pytest.mark.xfail(strict=True, reason="pre-registered CM7 failed by its energy balance alone: on the fine mesh the lever "
+                                       "control jumps over a small instability, 2.4 % of the work is not accounted for; "
+                                       "loads within 1.1 % of fracture mechanics. See CM7b")
 def test_cm7_finer_meshes() -> None:
     m, f = _bend("medium", 0.45), _bend("fine", 0.45)
     assert _holds(m) and _holds(f) and abs(m["P_max"] / f["P_max"] - 1) <= 0.01
 
 
 @pytest.mark.slow
-@pytest.mark.parametrize("alpha", [0.35, 0.60, 0.80])
+def test_cm7b_finer_meshes_with_a_path_that_follows_the_crack() -> None:
+    """Post hoc: the same criterion, with control of the local separation from the start of the growth."""
+    m, f = _bend("medium", 0.45, follow=True), _bend("fine", 0.45, follow=True)
+    assert _holds(m) and _holds(f) and abs(m["P_max"] / f["P_max"] - 1) <= 0.01
+
+
+@pytest.mark.slow
+@pytest.mark.parametrize("alpha", [
+    pytest.param(0.35, marks=pytest.mark.xfail(strict=True, reason=(
+        "pre-registered CM8 failed at this ratio by its energy balance alone: 1.09 % > 1 %, the error of the trapezoidal "
+        "rule over the steps; loads within 3.7 % of fracture mechanics. See CM8b"))), 0.60, 0.80])
 def test_cm8_other_mode_ratios(alpha: float) -> None:
     assert _holds(_bend("medium", alpha))
+
+
+@pytest.mark.slow
+def test_cm8b_the_first_ratio_with_steps_half_as_long() -> None:
+    """Post hoc: the same criterion; the balance error falls by the factor of four of the rule."""
+    assert _holds(_bend("medium", 0.35, finer=2))
 
 
 # ------------------------------------------------------------------------------------------------- CM9 crack closure

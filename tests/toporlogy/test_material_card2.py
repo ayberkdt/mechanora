@@ -325,6 +325,15 @@ def test_mr9_new_models_are_the_ones_built_by_hand(name: str) -> None:
     assert np.allclose(a, b, rtol=1e-14, atol=0.0)
 
 
+def test_mr9b_the_cohesive_card_chooses_the_rule_of_the_mode_mix() -> None:
+    p = {"penalty": 1e15, "normal_strength": 30.0, "shear_strength": 60.0, "G_Ic": 0.3, "G_IIc": 0.9, "eta": 2.0}
+    for word, expected in ((None, "frozen"), ("frozen", "frozen"), ("current", "current")):
+        card = load_material_card(model_card("cohesive", p if word is None else {**p, "history": word}, {}, toughness="N/mm"))
+        assert card.model.history == expected and load_material_card(card.to_dict()).model.history == expected
+    with pytest.raises(ValueError, match="history"):
+        load_material_card(model_card("cohesive", {**p, "history": "last"}, {}, toughness="N/mm"))
+
+
 def test_mr10_a_card_cannot_claim_stretches_without_ellipticity() -> None:
     card = load_material_card(read(TWO / "rubber_demonstration.yaml"))
     assert abs((card.ellipticity["uniform expansion"].lost_at or 0.0) - 1.3963) <= 1e-3

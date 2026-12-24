@@ -45,12 +45,13 @@ import re
 import warnings
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
+from functools import partial
 from typing import Any, NoReturn
 
 import numpy as np
 
 from toporlogy.core.creep import ArrheniusFactor, NortonBaileyCreep, NortonCreep
-from toporlogy.core.cohesive import CohesiveLaw
+from toporlogy.core.cohesive import HISTORIES, CohesiveLaw
 from toporlogy.core.cure import (Arrhenius, ChemicalShrinkage, CuringThermoElasticPoint, KamalSourour, NthOrder)
 from toporlogy.core.cyclic_plasticity import Chaboche
 from toporlogy.core.finite_plasticity import FiniteJ2Hencky
@@ -531,8 +532,9 @@ def _build_ogden(b: _Block, tdom: tuple[float, float] | None, info: _Info) -> An
 
 
 def _build_cohesive(b: _Block, tdom: tuple[float, float] | None, info: _Info) -> Any:
-    return _from_numbers(b, CohesiveLaw, penalty="Pa/m", normal_strength="stress", shear_strength="stress",
-                         G_Ic="toughness", G_IIc="toughness", eta="1")
+    history = b.choice("history", HISTORIES, required=False) or "frozen"
+    return _from_numbers(b, partial(CohesiveLaw, history=history), penalty="Pa/m", normal_strength="stress",
+                         shear_strength="stress", G_Ic="toughness", G_IIc="toughness", eta="1")
 
 
 def _build_orthotropic(b: _Block, tdom: tuple[float, float] | None, info: _Info) -> Any:

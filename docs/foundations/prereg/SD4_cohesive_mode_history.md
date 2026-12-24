@@ -57,3 +57,28 @@ Pilots, scripts not kept in the repository:
 | CM10 | refusals: unknown rule, wrong specimen, tip inside an element | — | — |
 
 The window of a mode ratio: lever displacements of the fracture mechanics curve from a = 38 to 46 mm, as in EM03; B from crack closure on a mesh of 400 × 16 elements.
+
+## Result
+
+Added after the runs; everything above is as committed before the first one. Logs: `docs/olcumler/sd4_ilk_kosu.txt` (fast checks), `docs/olcumler/sd4_uzun_kosu.txt` (CM7, CM8 and the runs added after them).
+
+| ID | Run 1 | Last run |
+|---|---|---|
+| CM1 to CM4 | passed | the same |
+| CM5 | **failed**: 1.72 % | the same, kept as a strict expected failure |
+| CM5b, added after run 1 | not there | energy of a full separation against a quadrature: 485.13 / 485.18, 702.63 / 702.65, 687.27 / 687.26 J/m² |
+| CM6 | passed: load −4.0 to +0.4 % on the coarse mesh | the same |
+| CM7 | **failed** by the energy balance of the fine mesh, 2.4 %; loads −1.5 to −0.6 % (medium) and −1.1 to −0.8 % (fine), peak loads 0.02 % apart | the same, kept as a strict expected failure |
+| CM7b, added after run 1 | not there | balance 4.4e-3 on both meshes, peak loads equal to five digits, loads as before |
+| CM8, α = 0.60 and 0.80, blind | passed: +2.2 to +3.4 % and +1.8 to +3.0 % | the same |
+| CM8, α = 0.35, blind | **failed** by the energy balance, 1.09 %; loads +1.6 to +3.7 % | the same, kept as a strict expected failure |
+| CM8b, added after run 1 | not there | steps half as long: balance 2.8e-3, loads +1.6 to +3.9 % |
+| CM9, CM10 | passed | closure against compliance ≤ 5e-4, J against closure ≤ 3.5e-4, mode mix 0.5298 against 0.5321 |
+
+**The 54 % are gone.** The propagation load of the MMB test follows fracture mechanics within 4 % at four mode ratios, three of them never tried before the commit. The cause was not the element and not the mesh. The points ahead of the crack are first sheared under compression by the loading lever, and the frozen rule kept the toughness of pure shear for them. Refining the mesh therefore never helped.
+
+**CM7 and CM8 at 0.35 failed by the balance and not by the load.** Both are faults of the path and not of the law: on the fine mesh the lever displacement passes a small snap-back, which a displacement-controlled path jumps over, and the work of the steps is a trapezoidal sum. With a path that follows the crack, or with shorter steps, the same limit holds.
+
+**CM5.** The registered formula took λ₀/λ_f as the same number for every mode ratio. It changes by up to 6 % between the pure modes here, so a path through several ratios dissipates 1.7 % more or less than that formula. The energy itself is what the quadrature of the law gives. The text of the module says so now.
+
+**Default unchanged.** `history="frozen"` stays the default of `CohesiveLaw`, because recorded results depend on it. For a mode ratio that changes along the path `history="current"` is the right choice; `mode_mix_drift` says when that is.

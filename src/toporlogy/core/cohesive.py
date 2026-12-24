@@ -33,10 +33,11 @@ that any of them gave so far,
 
 On a proportional path this is the law above. On any other, d cannot fall and D = Y Δd ≥ 0. The energy that a full
 separation takes is ∫ G_c(B) dω with ω the share of the energy at the damage d, ω = dρ/(1 − d(1 − ρ)), ρ = λ₀/λ_f: a
-mean of G_c over the mode mixes on the way, weighted with the energy spent there. ω(d) is the same function for every
-mix only when ρ is, that is for S/N = √(G_IIc/G_Ic); this ratio is recommended, and ``mode_mix_drift`` reports |B − B₀|
-as before. The threshold depends on the direction of δ as well as on its size, so the tangent is not symmetric
-(``symmetric_tangent`` is False): solvers must not symmetrise it. Derivation and tests:
+mean of G_c over the mode mixes on the way, weighted with the energy spent there. ρ is the same for the pure modes when
+S/N = √(G_IIc/G_Ic); this ratio is recommended. Between them the quadratic onset and the Benzeggagh–Kenane toughness
+still differ in their dependence on B (ρ changes by up to 6 % for η = 2.25), and the weights with them.
+``mode_mix_drift`` reports |B − B₀| as before. The threshold depends on the direction of δ as well as on its size, so
+the tangent is not symmetric (``symmetric_tangent`` is False): solvers must not symmetrise it. Derivation and tests:
 ``docs/foundations/prereg/SD4_cohesive_mode_history.md``. A crack tip that is compressed and sheared before it opens
 (mixed-mode bending) needs this rule; with the frozen one it keeps the toughness of pure shear.
 
