@@ -23,10 +23,10 @@ Pilots on the panel of SD7b (24 × 16 elements, 0.5 mm): first ply 1.937 and wri
 | IP1 | crooked column, three cases, against P/t + 6 P a₀/((1 − P/P_cr) t²) = strength; **control:** linear strength and bifurcation | 0.5 %; both at least 10 % too high | 60 elements, moderate rotations below 3 degrees, interpolation between 40 steps |
 | IP2 | panel: 20 load steps by the separately written loop of SD7b, plies and wrinkling | 1e-6 | same path, other code for the limits; tolerance of the equilibrium 1e-8 |
 | IP3 | all limits of a sandwich plate at 1/1000 of the load with an imperfection of 1e-6 mm against the linear analysis | 0.1 % | quadratic terms of the size of the load |
-| IP4 | strip that expands freely: 80 K change nothing; gravity against the same pressure | 1e-6 | exact |
+| IP4 | strip that expands freely: 80 K change nothing; gravity against the same pressure | 1e-6 | I expected no effect at all, only rounding of the equilibrium |
 | IP5 | sine arch that tips over sideways when its thrust is the second Euler load, at a fifth of the symmetric limit load, imperfection 1e-3 of the thickness | −5 to +0.5 %; no state on the far side | (1e-3)^(2/3) = 1 % for an unstable bifurcation; step of 10 %, halved six times |
 | IP6 | steps `plies` and `imperfect` from the example file against the functions; 8 mm out of flat has to fail; refusals | 1e-12 | the same functions |
-| PN5 | the panel: deflection against the amplified imperfection, first ply below the linear one, capacity at least 1 | 8 % as before | — |
+| PN5 | the panel: deflection against the amplified imperfection, first ply below the linear one, capacity at least 1 | 8 % as before | the limit of SD7b: one mode only |
 
 ## Result (2026-12-25)
 
