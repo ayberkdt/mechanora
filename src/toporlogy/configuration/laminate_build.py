@@ -797,7 +797,7 @@ def _plies_step(spec: dict[str, Any]) -> Callable[..., dict[str, Any]]:
 def _imperfect_step(spec: dict[str, Any]) -> Callable[..., dict[str, Any]]:
     """``<name>.json``: the path of the imperfect shell, every limit with the factor at which it is reached."""
     def step(res: Any, study: Any, folder: Any) -> dict[str, Any]:
-        from toporlogy.optimization.imperfect_panel import imperfect_panel
+        from toporlogy.optimization.imperfect_panel import imperfect_panel, sp8007_knockdown
         r, values = study.config, _state(res, study)[0].numpy()
         if spec["of"] != "design":
             d = json.loads((Path(folder) / f"{spec['of']}.json").read_text(encoding="utf-8"))
@@ -813,9 +813,15 @@ def _imperfect_step(spec: dict[str, Any]) -> Callable[..., dict[str, Any]]:
         ends = f"{w.first} at {w.factor:.2f} times the load" if w.first is not None else \
             f"no equilibrium beyond {w.factor:.2f} times the load" if w.ended == "equilibrium" else \
             f"nothing up to {w.factor:.2f} times the load"
-        path = Path(folder) / f"{spec['name']}.json"
+        path, more, tail = Path(folder) / f"{spec['name']}.json", {}, ""
+        if r["domain"]["surface"] == "cylinder":                       # beside the result, never in it
+            t = study.physics.model.laminates(values)[0].thickness
+            rule = sp8007_knockdown(r["domain"]["radius"], t)
+            more = {"share_of_bifurcation": w.factor / w.bifurcation, "sp8007": rule}
+            tail = f"; that is {w.factor / w.bifurcation:.2f} of it, NASA SP-8007 for isotropic cylinders in axial " \
+                   f"compression: {'not known (package uncertis)' if rule is None else f'{rule:.2f}'}"
         path.write_text(json.dumps({
-            "case": spec["case"], "amplitude": w.amplitude, "of": spec["of"], "bifurcation": w.bifurcation,
+            "case": spec["case"], "amplitude": w.amplitude, "of": spec["of"], "bifurcation": w.bifurcation, **more,
             "first": w.first, "factor": w.factor, "required_factor": need, "capacity": w.capacity, "ended": w.ended,
             "reached": w.reached, "required": w.required, "indices": w.indices,
             "path": [dict(zip(("factor", "deflection", "rotation"), p, strict=True)) for p in w.points]}, indent=1)
@@ -823,7 +829,7 @@ def _imperfect_step(spec: dict[str, Any]) -> Callable[..., dict[str, Any]]:
         return {"passed": ok, "file": path.name, "path": str(path), "first": w.first, "factor": w.factor,
                 "capacity": w.capacity, "bifurcation": w.bifurcation,
                 "summary": f"{spec['case']}, {w.amplitude:g} out of flat: {ends}, {need:g} required; bifurcation of "
-                           f"the perfect shell {w.bifurcation:.2f}"}
+                           f"the perfect shell {w.bifurcation:.2f}{tail}"}
     return step
 
 

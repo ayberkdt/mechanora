@@ -19,12 +19,18 @@ reaches 1 ends the elastic path; its load factor over the required factor is the
   times the last state counts as the end.
 * Rotations have to stay moderate (:mod:`toporlogy.fem.shell_nonlinear`); beyond 10 degrees a warning is given.
 
+**Cylinders in compression** lose the most: an imperfection of a tenth of the wall takes 40 % of the bifurcation load.
+The design rule for them, the lower bound of NASA SP-8007 to old tests, is not part of this library.
+:func:`sp8007_knockdown` asks the package Uncertis for it, and the post step ``imperfect`` writes it beside the computed
+value, never into it. The rule is for isotropic cylinders in axial compression.
+
 An analysis of a finished design: it has no derivative and is no constraint. Checks:
-``docs/foundations/prereg/SD11_imperfect_panel.md``.
+``docs/foundations/prereg/SD11_imperfect_panel.md``, ``SD12_cylinder.md``.
 """
 from __future__ import annotations
 
 import copy
+import importlib
 import math
 import warnings
 from dataclasses import dataclass, field
@@ -40,7 +46,7 @@ from toporlogy.optimization.laminate_responses import BucklingRatio, LayerIndex
 from toporlogy.optimization.local import Aggregated
 from toporlogy.optimization.responses import EvalContext
 
-__all__ = ["ImperfectPanel", "imperfect_panel"]
+__all__ = ["ImperfectPanel", "imperfect_panel", "sp8007_knockdown"]
 
 STEEP, HALVINGS = math.radians(10.0), 6
 
@@ -76,6 +82,18 @@ class ImperfectPanel:
     def capacity(self) -> float:
         """``factor`` over the largest required factor (>= 1: met)."""
         return self.factor / max(self.required.values())
+
+
+def sp8007_knockdown(radius: float, thickness: float) -> float | None:
+    """The design factor of NASA/SP-8007-2020/REV 2 for an isotropic cylinder in axial compression, computed by
+    ``uncertis.engineering.aerospace.shell_buckling``; None without that package, or outside its range R/t < 1500."""
+    try:
+        rule = importlib.import_module("uncertis.engineering.aerospace.shell_buckling")
+    except ImportError:
+        return None
+    if radius / thickness >= rule.SP8007_MAX_RADIUS_TO_THICKNESS:
+        return None
+    return float(rule.sp8007_axial_knockdown(radius, thickness))
 
 
 def _of_one_case(constraints: list[Any], case: int) -> dict[str, tuple[Any, float]]:
@@ -135,10 +153,11 @@ def _advance(nl: NonlinearShell, last: EquilibriumPoint, f: float, tol: float) -
 
 
 def imperfect_panel(study: Any, values: Any, case: int, amplitude: float, upto: float | None = None, steps: int = 30,
-                    mode: int = 0, stop: str = "first", tol: float = 1e-8) -> ImperfectPanel:
+                    mode: int = 0, stop: str = "first", tol: float = 1e-8, shape: Any = None) -> ImperfectPanel:
     """The path of the module notes for the load case ``case`` of a laminate study with the ``values`` of its variables.
 
-    ``amplitude``: largest deviation of the surface along buckling mode number ``mode``. The factors go in ``steps``
+    ``amplitude``: largest deviation of the surface along buckling mode number ``mode``, or along ``shape`` (6 nn,), for
+    example a measured one, with the sign that it has. The factors go in ``steps``
     equal steps up to ``upto`` (default 1.5 times the largest required factor). ``stop="all"`` goes on after the first
     limit, as if the plies stayed elastic, until all limits are reached."""
     if not amplitude > 0.0 or steps < 1 or mode < 0 or stop not in ("first", "all"):
@@ -164,9 +183,10 @@ def imperfect_panel(study: Any, values: Any, case: int, amplitude: float, upto: 
         assert ctx.U is not None
         moves = np.arange(model.shell.ndof) % 6 < 3
         side = 1.0 if float(phi[moves, mode] @ ctx.U[:, case].numpy()[moves]) >= 0.0 else -1.0
+        away = side * phi[:, mode] if shape is None else np.asarray(shape, float).reshape(model.shell.ndof)
         T = phys.temperatures(F.shape[1])
         t0, t1 = (0.0, 0.0) if T is None else (float(T[0][case]), float(T[1][case]))
-        curved = model.moved(imperfect(model.shell.mesh, side * phi[:, mode], amplitude), q.numpy())
+        curved = model.moved(imperfect(model.shell.mesh, away, amplitude), q.numpy())
         nl = NonlinearShell(curved.shell, load.numpy(), None, t0, t1)
         one = copy.copy(phys)
         one.model, one.gravity = _bent(curved, nl), None
