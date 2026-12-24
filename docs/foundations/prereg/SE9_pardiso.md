@@ -59,6 +59,9 @@ Looking into OB6 showed something worse: in a third variant of the same run the 
 
 **PA5, second run** (`docs/olcumler/se9_tam_takim_2.txt`, at `064636a`, after the repairs): **no failure**; 5 699 passed, 75 skipped, 131 xfailed, 2 xpassed in 1 207 s.
 
+**The same suite with the oldest supported versions** (`docs/olcumler/se9_tam_takim_3.txt`, at `2eca217`; Python 3.11, NumPy 1.26.4, SciPy 1.12.0, torch 2.2.2, with NEML and YKN installed): 5 754 passed, 1 failed, 18 skipped, 131 xfailed, 3 xpassed in 1 242 s. The failure is older than the program (checked at `d35af2e`), and it was the reference of the test that failed,
+not the library: `scipy.linalg.expm` of SciPy 1.12 overflows for 2 × 2 matrices with entries of 1e4, where newer versions do not. The reference uses a 3 × 3 matrix now and passes in all three environments. An earlier run with these versions showed that the example of SC7 settled by chance only; that is repaired there.
+
 **Added after that run:**
 
 | ID | Check | Limit | Reason for the limit | Result |
