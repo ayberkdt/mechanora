@@ -1,6 +1,6 @@
 # SD10 — from the thicknesses of a study to whole plies and core sheets (preregistration)
 
-Preregistered 2026-12-25 (commit time of this file), branch `feat/composite-structures`. Continues SD6 and SD7b (WP03-T6). Production code: `optimization/whole_plies.py`; post step `plies` of `configuration/laminate_build.py`; `optimization/stacking.py:shell_check(strict=)`; `optimization/laminate_responses.py:BucklingRatio.membrane_forces`. The panel of `examples/foundations/composite_panel.py` now uses the module; before, the search was written out in the example. Tests: `tests/toporlogy/test_whole_plies.py`; PN3 and PN7 of SD7b keep checking the panel.
+Preregistered 2026-12-24 (commit time of this file), branch `feat/composite-structures`. Continues SD6 and SD7b (WP03-T6). Production code: `optimization/whole_plies.py`; post step `plies` of `configuration/laminate_build.py`; `optimization/stacking.py:shell_check(strict=)`; `optimization/laminate_responses.py:BucklingRatio.membrane_forces`. The panel of `examples/foundations/composite_panel.py` now uses the module; before, the search was written out in the example. Tests: `tests/toporlogy/test_whole_plies.py`; PN3 and PN7 of SD7b keep checking the panel.
 
 ## Why
 
@@ -31,7 +31,7 @@ Pilots: the panel of SD7b on the coarse mesh gives the same result as before (4 
 | WP5 | the example file on 6 × 4 facets, optimisation and step; the finished lay-up written into a file of its own; all twelve sequences with the next lighter core; a stock that is too small | 1e-9; none passes; the run fails | the same model; the claim |
 | WP6 | faulty options and studies | refused at the right key | — |
 
-## Result (2026-12-25)
+## Result (2026-12-24)
 
 First run: 5 passed, 11 failed; logs `docs/olcumler/sd10_ilk_kosu.txt`, `sd10_son_kosu.txt`. All failures were faults of the tests: a wrong name of an attribute (WP1, WP3) and a wrong way to write the path of a key (WP6). No limit was touched. (The first line above named the task WP03-T8 by mistake; it is WP03-T6.)
 

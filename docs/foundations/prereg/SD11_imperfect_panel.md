@@ -1,6 +1,6 @@
 # SD11 — the limits of a panel that is not flat (preregistration)
 
-Preregistered 2026-12-25 (commit time of this file), branch `feat/composite-structures`. Risk S25, the highest score of the register: a linear buckling factor taken for the load at which a panel fails. Work package WP09-T4 (part) and WP18-T1. Production code: `optimization/imperfect_panel.py`, `optimization/laminate_design.py:LaminateModel.moved`, post step `imperfect` of `configuration/laminate_build.py`. Step 4 of `examples/foundations/composite_panel.py` uses it. Tests: `tests/toporlogy/test_imperfect_panel.py`; PN5 of SD7b.
+Preregistered 2026-12-24 (commit time of this file), branch `feat/composite-structures`. Risk S25, the highest score of the register: a linear buckling factor taken for the load at which a panel fails. Work package WP09-T4 (part) and WP18-T1. Production code: `optimization/imperfect_panel.py`, `optimization/laminate_design.py:LaminateModel.moved`, post step `imperfect` of `configuration/laminate_build.py`. Step 4 of `examples/foundations/composite_panel.py` uses it. Tests: `tests/toporlogy/test_imperfect_panel.py`; PN5 of SD7b.
 
 ## Method
 
@@ -28,7 +28,7 @@ Pilots on the panel of SD7b (24 × 16 elements, 0.5 mm): first ply 1.937 and wri
 | IP6 | steps `plies` and `imperfect` from the example file against the functions; 8 mm out of flat has to fail; refusals | 1e-12 | the same functions |
 | PN5 | the panel: deflection against the amplified imperfection, first ply below the linear one, capacity at least 1 | 8 % as before | the limit of SD7b: one mode only |
 
-## Result (2026-12-25)
+## Result (2026-12-24)
 
 First run: 6 passed, 4 failed; logs `docs/olcumler/sd11_ilk_kosu.txt`, `sd11_son_kosu.txt`.
 

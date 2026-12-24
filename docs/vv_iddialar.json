@@ -8,7 +8,7 @@
    "numpy": "2.5.5",
    "scipy": "1.18.1",
    "torch": "2.16.0+cu132",
-   "commit": "2c6b9af"
+   "commit": "44a3349"
   },
   {
    "date": "2026-12-24",
@@ -18,7 +18,7 @@
    "scipy": "1.12.0",
    "torch": "2.2.2+cu121",
    "neml": "1.5.4",
-   "commit": "2c6b9af"
+   "commit": "44a3349"
   }
  ],
  "claims": [
@@ -568,6 +568,478 @@
      "used": "Table 1, one row, and the description of the tests"
     }
    ],
+   "gaps": [],
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
+  },
+  {
+   "id": "notched_laminate",
+   "statement": "The tensile strength of a second IM7/8552 laminate with holes of 3 to 25 mm follows from the stiffness, the strengths and the fracture energies of its plies to within 8 % of the mean of the tests, with no number adjusted.",
+   "equation": "m(r) = exp(A (1 - r)) / r for four damage modes of every ply, A = 2 l X^2 / (2 E G - l X^2): the energy G per crack area does not depend on the band l; height of the band X_t t / (2 S_L)",
+   "written_in": "docs/foundations/prereg/SD3_ply_damage.md",
+   "assumptions": [
+    "plies stay together; thin plies",
+    "the crack of the laminate runs along a row of elements",
+    "the height of the band is a property of the plies (shear lag, own estimate), not of the mesh"
+   ],
+   "code": [
+    "toporlogy.core.ply_damage:LaminateDamage",
+    "toporlogy.fem.mesh.laminate_damage:NotchedLaminate"
+   ],
+   "evidence": [
+    {
+     "test": "tests/toporlogy/test_ply_damage.py::test_pd10_a_second_laminate_and_laboratory",
+     "kind": "experimental",
+     "shows": "strength with holes of 3.175 to 25.4 mm, blind, largest difference to the mean of the tests in per cent (slow test)",
+     "number": "+7.9",
+     "record": "docs/foundations/prereg/SD3_ply_damage.md",
+     "cases": []
+    },
+    {
+     "test": "tests/toporlogy/test_ply_damage.py::test_pd7_a_laminate_without_a_hole",
+     "kind": "experimental",
+     "shows": "strength of the first laminate without a hole, difference to the test in per cent",
+     "number": "+3.4 %",
+     "record": "docs/foundations/prereg/SD3_ply_damage.md",
+     "cases": []
+    },
+    {
+     "test": "tests/toporlogy/test_ply_damage.py::test_pd1_energy_per_crack_area_does_not_depend_on_the_band",
+     "kind": "analytic",
+     "shows": "energy per crack area for five bands, largest difference in per cent",
+     "number": "+0.4 %",
+     "record": "docs/foundations/prereg/SD3_ply_damage.md",
+     "cases": [
+      "fibre_tension",
+      "fibre_compression",
+      "matrix_tension",
+      "matrix_compression",
+      "shear"
+     ]
+    }
+   ],
+   "scope": "laminates of plies of 0.13 mm in tension",
+   "not_shown": "On the first laminate two of five holes miss the registered limit of 10 % (+14.5 % at 2 mm, +10.2 % at 8 mm). Thick blocks of plies, compression and delamination around the hole were not tried.",
+   "sources": [
+    {
+     "key": "camanho_2007",
+     "read": "parts read",
+     "used": "Tables 1, 2, 3, 5, 7, 8 and Section 2.2"
+    },
+    {
+     "key": "wisnom_2010",
+     "read": "parts read",
+     "used": "Table 1, one row, and the description of the tests"
+    }
+   ],
+   "gaps": [],
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
+  },
+  {
+   "id": "delamination_mixed_mode",
+   "statement": "With the toughness of the present mode ratio, a cohesive layer follows fracture mechanics while a delamination grows in mixed-mode bending.",
+   "equation": "damage from the largest value of a threshold function of the present separation and mode ratio; toughness after Benzeggagh and Kenane",
+   "written_in": "docs/foundations/prereg/SD4_cohesive_mode_history.md",
+   "assumptions": [
+    "plane strain",
+    "the crack stays in its layer",
+    "bilinear law"
+   ],
+   "code": [
+    "toporlogy.core.cohesive:CohesiveLaw",
+    "toporlogy.fem.mesh.interface",
+    "toporlogy.fem.mesh.crack_closure"
+   ],
+   "evidence": [
+    {
+     "test": "tests/toporlogy/test_cohesive_mode_history.py::test_cm6_mixed_mode_bending_follows_fracture_mechanics",
+     "kind": "analytic",
+     "shows": "load of propagation on the coarse mesh against fracture mechanics, largest difference in per cent",
+     "number": "−4.0",
+     "record": "docs/foundations/prereg/SD4_cohesive_mode_history.md",
+     "cases": []
+    },
+    {
+     "test": "tests/toporlogy/test_cohesive_mode_history.py::test_cm5b_energy_of_a_full_separation_by_quadrature",
+     "kind": "analytic",
+     "shows": "energy of a separation through several mode ratios, in J/m2 (quadrature: 702.65)",
+     "number": "702.63",
+     "record": "docs/foundations/prereg/SD4_cohesive_mode_history.md",
+     "cases": []
+    },
+    {
+     "test": "tests/toporlogy/test_cohesive_mode_history.py::test_cm9a_crack_closure_against_the_compliance",
+     "kind": "analytic",
+     "shows": "energy release rate from the closure of the crack against the compliance",
+     "number": "5e-4",
+     "record": "docs/foundations/prereg/SD4_cohesive_mode_history.md",
+     "cases": [
+      "Q9-dcb-None",
+      "Q9-enf-None",
+      "Q9-mmb-0.45",
+      "Q9-mmb-0.8",
+      "Q4-dcb-None",
+      "Q4-enf-None",
+      "Q4-mmb-0.45",
+      "Q4-mmb-0.8"
+     ]
+    }
+   ],
+   "scope": "one specimen at mode ratios of 0.35 to 0.80 (finer meshes and the other ratios are slow tests)",
+   "not_shown": "No comparison with a tested specimen. The older rule, which keeps the toughness of the first damage, is still the default and was 54 % off in this test.",
+   "sources": [
+    {
+     "key": "turon_2006",
+     "read": "abstract only",
+     "used": "form of the threshold"
+    },
+    {
+     "key": "krueger_2004",
+     "read": "abstract only",
+     "used": "closure formulas"
+    }
+   ],
+   "gaps": [],
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
+  },
+  {
+   "id": "laminated_shell",
+   "statement": "The layered shell converges to the closed forms of laminated plates, gives the stresses of published benchmarks, and has the frequencies and buckling loads of another team's element.",
+   "equation": "first-order shear theory; transverse shear strain interpolated from the middles of the edges; stresses between the plies from equilibrium, shear stiffness from their energy",
+   "written_in": "docs/foundations/prereg/SD1_laminated_shell.md",
+   "assumptions": [
+    "linear elastic plies, small displacements",
+    "straight lines across the thickness stay straight"
+   ],
+   "code": [
+    "toporlogy.fem.laminated_shell:LaminatedShell",
+    "toporlogy.core.laminate_section:LaminateSection"
+   ],
+   "evidence": [
+    {
+     "test": "tests/toporlogy/test_laminated_shell.py::test_ls4_simply_supported_laminates",
+     "kind": "analytic",
+     "shows": "deflection of simply supported plates, 32 x 32 elements, largest difference in per cent",
+     "number": "0.08 %",
+     "record": "docs/foundations/prereg/SD1_laminated_shell.md",
+     "cases": [
+      "[0, 90, 90, 0]-5",
+      "[0, 90, 90, 0]-10",
+      "[0, 90, 90, 0]-100",
+      "[0, 90, 90, 0]-1000.0",
+      "[0, 90, 90, 0]-100000.0",
+      "[0, 90]-5",
+      "[0, 90]-10",
+      "[0, 90]-100",
+      "[0, 90]-1000.0",
+      "[0, 90]-100000.0",
+      "[45, -45]-5",
+      "[45, -45]-10",
+      "[45, -45]-100",
+      "[45, -45]-1000.0",
+      "[45, -45]-100000.0",
+      "[30, -30, 30, -30]-5",
+      "[30, -30, 30, -30]-10",
+      "[30, -30, 30, -30]-100",
+      "[30, -30, 30, -30]-1000.0",
+      "[30, -30, 30, -30]-100000.0"
+     ]
+    },
+    {
+     "test": "tests/toporlogy/test_laminated_shell.py::test_ls10a_nafems_laminated_strip",
+     "kind": "published",
+     "shows": "NAFEMS R0031/1, bending stress (target 683.9 MPa)",
+     "number": "682 MPa",
+     "record": "docs/foundations/prereg/SD1_laminated_shell.md",
+     "cases": []
+    },
+    {
+     "test": "tests/toporlogy/test_laminated_shell.py::test_ls10b_nafems_sandwich",
+     "kind": "published",
+     "shows": "NAFEMS R0031/3, deflection (target 0.123 in)",
+     "number": "0.1222 in",
+     "record": "docs/foundations/prereg/SD1_laminated_shell.md",
+     "cases": []
+    },
+    {
+     "test": "tests/toporlogy/test_shell_crosscheck.py::test_ls12_same_answers_as_an_independent_code",
+     "kind": "external_solver",
+     "shows": "buckling factors against recorded results of pyfe3d with the same shear stiffness, largest difference in per cent",
+     "number": "0.03 %",
+     "record": "docs/foundations/prereg/SD1_laminated_shell.md",
+     "cases": [
+      "panel",
+      "skew",
+      "shear"
+     ]
+    },
+    {
+     "test": "tests/toporlogy/test_laminated_shell.py::test_ls13_derivatives_in_angles_thicknesses_factors_and_loads",
+     "kind": "gradient",
+     "shows": "derivatives by angles, thicknesses and loads against differences",
+     "number": "1.1e-8",
+     "record": "docs/foundations/prereg/SD1_laminated_shell.md",
+     "cases": []
+    }
+   ],
+   "scope": "flat plates and curved shells, length over thickness 5 to 1000 for stresses, linear analysis",
+   "not_shown": "No comparison with a tested panel. Interlaminar stresses are 4 to 7 % off on strongly distorted meshes. Two registered checks were missed and stay in the suite: a printed stress at a/h = 10 read on the wrong side of a ply, and the order of convergence of one buckling mode.",
+   "sources": [
+    {
+     "key": "ko_lee_bathe_2017",
+     "read": "abstract only",
+     "used": "membrane strains of distorted elements"
+    },
+    {
+     "key": "pagano_1970",
+     "read": "not read",
+     "used": "values quoted by others"
+    },
+    {
+     "key": "krysl_2022",
+     "read": "read",
+     "used": "limits of the classic shell problems"
+    }
+   ],
+   "gaps": [],
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
+  },
+  {
+   "id": "stacking_search",
+   "statement": "The search over stacking sequences ends with the best sequence of its set and a bound that shows it.",
+   "equation": "the lowest factor of buckling and the lowest squared frequency are concave in the stiffness, and the stiffness is linear in the choice of the plies: every linear cut bounds all sequences",
+   "written_in": "docs/foundations/prereg/SD6_laminate_optimization.md",
+   "assumptions": [
+    "the requirement is a lowest eigenvalue",
+    "a finite set of angles, plies of one thickness"
+   ],
+   "code": [
+    "toporlogy.optimization.stacking",
+    "toporlogy.core.lamination",
+    "toporlogy.optimization.whole_plies"
+   ],
+   "evidence": [
+    {
+     "test": "tests/toporlogy/test_laminate_optimization.py::test_lo3_the_best_of_43_million_sequences",
+     "kind": "published",
+     "shows": "buckling factor of the 64-ply problem (printed: 242 823.1)",
+     "number": "242 823.101",
+     "record": "docs/foundations/prereg/SD6_laminate_optimization.md",
+     "cases": [
+      "1.0-242823.1",
+      "2.0-695781.3"
+     ]
+    },
+    {
+     "test": "tests/toporlogy/test_laminate_optimization.py::test_lo4_rules_against_all_65536_sequences",
+     "kind": "internal_oracle",
+     "shows": "best factor under five sets of rules against all 65 536 sequences, relative",
+     "number": "2e-16",
+     "record": "docs/foundations/prereg/SD6_laminate_optimization.md",
+     "cases": [
+      "free",
+      "balanced",
+      "workshop",
+      "runs",
+      "shares"
+     ]
+    },
+    {
+     "test": "tests/toporlogy/test_laminate_optimization.py::test_lo5_finite_elements_against_all_sequences",
+     "kind": "internal_oracle",
+     "shows": "finite element checks until the best of 186 sequences is proven",
+     "number": "4",
+     "record": "docs/foundations/prereg/SD6_laminate_optimization.md",
+     "cases": []
+    },
+    {
+     "test": "tests/toporlogy/test_whole_plies.py::test_wp2_against_every_sequence",
+     "kind": "internal_oracle",
+     "shows": "lightest sandwich for all limits of a study against 252 laminates on two meshes: sequences computed until it is proven",
+     "number": "17",
+     "record": "docs/foundations/prereg/SD10_whole_plies.md",
+     "cases": []
+    }
+   ],
+   "scope": "symmetric laminates of one zone, within the discrete model that is searched",
+   "not_shown": "Strength has no cut: a sequence can only be rejected after it was computed. No plies that end inside the part. The bound says nothing about continuous thicknesses or steered fibres.",
+   "sources": [
+    {
+     "key": "leriche_haftka_1993",
+     "read": "no record",
+     "used": "origin of the 64-ply problem"
+    }
+   ],
+   "gaps": [],
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
+  },
+  {
+   "id": "delamination_growth",
+   "statement": "The energy that a thin delamination releases under compression stays below a bound that is the same for every size and shape.",
+   "equation": "released energy per area <= R = max over E >= 0 of (-N : E - 1/2 E : A : E); front of a straight blister: G <= 4/3 R",
+   "written_in": "docs/foundations/prereg/SD7b_composite_panel.md",
+   "assumptions": [
+    "rigid base, linear elastic plies",
+    "one loading"
+   ],
+   "code": [
+    "toporlogy.core.sublaminate"
+   ],
+   "evidence": [
+    {
+     "test": "tests/toporlogy/test_sublaminate.py::test_dg1_exact_sizes",
+     "kind": "analytic",
+     "shows": "size that opens: circle and mapped ellipse against exact solutions, relative",
+     "number": "7e-12",
+     "record": "docs/foundations/prereg/SD7b_composite_panel.md",
+     "cases": []
+    },
+    {
+     "test": "tests/toporlogy/test_sublaminate.py::test_dg3_straight_blister",
+     "kind": "analytic",
+     "shows": "largest energy release rate of a straight blister over R (theory: 4/3)",
+     "number": "1.3329",
+     "record": "docs/foundations/prereg/SD7b_composite_panel.md",
+     "cases": []
+    },
+    {
+     "test": "tests/toporlogy/test_sublaminate.py::test_dg4_released_energy_against_a_direct_maximum",
+     "kind": "internal_oracle",
+     "shows": "closed form of R against a direct maximisation, relative",
+     "number": "2.5e-9",
+     "record": "docs/foundations/prereg/SD7b_composite_panel.md",
+     "cases": []
+    },
+    {
+     "test": "tests/toporlogy/test_sublaminate.py::test_dg5_round_blister_far_beyond_buckling",
+     "kind": "analytic",
+     "shows": "share of R that a round blister releases at 1000 times its buckling load, von Karman's equations",
+     "number": "0.96",
+     "record": "docs/foundations/prereg/SD7b_composite_panel.md",
+     "cases": []
+    }
+   ],
+   "scope": "delaminations under the outer plies of a flat laminate or face, in compression",
+   "not_shown": "For shapes other than the straight one, 4/3 R as a limit for the growth at the front is an estimate. No growth in shear under plies that stay flat, no repeated loads, no comparison with tests.",
+   "sources": [],
+   "gaps": [],
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
+  },
+  {
+   "id": "imperfect_panel",
+   "statement": "A shell that is not perfectly flat is followed under a growing load to the first limit of its plies, faces or core, or to the load at which it jumps.",
+   "equation": "nodes moved along a buckling mode; strains with the quadratic terms of the slopes; at every step no negative eigenvalue of the tangent at the new state and half way to it",
+   "written_in": "docs/foundations/prereg/SD11_imperfect_panel.md",
+   "assumptions": [
+    "rotations below about ten degrees",
+    "elastic plies up to the first limit",
+    "shape of the imperfection from one mode, amplitude given by the user"
+   ],
+   "code": [
+    "toporlogy.optimization.imperfect_panel",
+    "toporlogy.fem.shell_nonlinear"
+   ],
+   "evidence": [
+    {
+     "test": "tests/toporlogy/test_imperfect_panel.py::test_ip1_crooked_column",
+     "kind": "analytic",
+     "shows": "load at which a crooked column reaches its strength against the formula of Ayrton, Perry and Robertson, largest difference in per cent",
+     "number": "−0.40 %",
+     "record": "docs/foundations/prereg/SD11_imperfect_panel.md",
+     "cases": [
+      "200.0-60.0-0.2",
+      "60.0-100.0-0.1",
+      "60.0-300.0-0.5"
+     ]
+    },
+    {
+     "test": "tests/toporlogy/test_imperfect_panel.py::test_ip5_an_arch_that_jumps",
+     "kind": "analytic",
+     "shows": "load at which an arch tips over sideways, over the closed form",
+     "number": "0.989",
+     "record": "docs/foundations/prereg/SD11_imperfect_panel.md",
+     "cases": []
+    },
+    {
+     "test": "tests/toporlogy/test_imperfect_panel.py::test_ip2_the_panel_by_two_codes",
+     "kind": "internal_oracle",
+     "shows": "indices of plies and wrinkling along the path against a second code, relative",
+     "number": "4.4e-8",
+     "record": "docs/foundations/prereg/SD11_imperfect_panel.md",
+     "cases": []
+    }
+   ],
+   "scope": "strips, an arch and a sandwich panel; dead loads",
+   "not_shown": "No comparison with a tested panel, and no measured imperfection. Cylinders were not tried. The panel example reaches its first limit at 1.60 times the load, where the bifurcation factor is 3.06.",
+   "sources": [
+    {
+     "key": "southwell_1932",
+     "read": "not read",
+     "used": "idea of the growing deflection"
+    }
+   ],
+   "gaps": [],
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
+  },
+  {
+   "id": "base_motion",
+   "statement": "A few modes and the static answer of the others give the motion of a structure on moving supports as all modes do, for harmonic, random and transient motion.",
+   "equation": "u(w) = sum of Gamma_i phi_i h_i(w) a + (static answer of the modes left out) a",
+   "written_in": "docs/foundations/prereg/SD9_base_motion.md",
+   "assumptions": [
+    "linear",
+    "all supports move alike",
+    "one damping ratio for every mode"
+   ],
+   "code": [
+    "toporlogy.fem.base_motion:BaseMotion",
+    "toporlogy.core.shock"
+   ],
+   "evidence": [
+    {
+     "test": "tests/toporlogy/test_base_motion.py::test_bm1_spectrum_of_two_pulses",
+     "kind": "analytic",
+     "shows": "shock spectrum of a half sine after the pulse against the closed form, largest difference in per cent",
+     "number": "0.081 %",
+     "record": "docs/foundations/prereg/SD9_base_motion.md",
+     "cases": []
+    },
+    {
+     "test": "tests/toporlogy/test_base_motion.py::test_bm5_frequency_response_with_few_modes",
+     "kind": "internal_oracle",
+     "shows": "six modes and the rest against the solution of the whole system up to 1.6 times the first frequency, largest difference in per cent",
+     "number": "0.35 %",
+     "record": "docs/foundations/prereg/SD9_base_motion.md",
+     "cases": []
+    },
+    {
+     "test": "tests/toporlogy/test_base_motion.py::test_bm7_shock_of_the_panel",
+     "kind": "internal_oracle",
+     "shows": "largest acceleration in a shock of 2 ms, eight modes and the rest against all, in per cent",
+     "number": "−0.017 %",
+     "record": "docs/foundations/prereg/SD9_base_motion.md",
+     "cases": [
+      "0.011",
+      "0.002"
+     ]
+    }
+   ],
+   "scope": "a panel with a lumped mass, shocks of 2 and 11 ms, frequencies up to half of the last mode taken",
+   "not_shown": "No other program and no vibration test was compared. Damping is an input.",
+   "sources": [],
    "gaps": [],
    "state": "grounded",
    "label": "VERIFIED in its scope",

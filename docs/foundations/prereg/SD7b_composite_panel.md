@@ -89,7 +89,7 @@ Added after the runs; everything above is as committed before the first one. Log
 
 First mode: 95.9 % of the mass normal to the panel.
 
-**Corrected by SD11 (2026-12-25).** The row "first ply, 0.5 mm imperfection and large deflections, 1.29" is right, but this analysis had looked only at the plies and at wrinkling. With all limits of the study the growth of a delamination under three plies comes first, at 1.60 times the load: **1.07** and not 1.29 is what the imperfect panel has left over the required 1.5. Dimpling follows with 1.14 and core shear with 1.27.
+**Corrected by SD11 (2026-12-24).** The row "first ply, 0.5 mm imperfection and large deflections, 1.29" is right, but this analysis had looked only at the plies and at wrinkling. With all limits of the study the growth of a delamination under three plies comes first, at 1.60 times the load: **1.07** and not 1.29 is what the imperfect panel has left over the required 1.5. Dimpling follows with 1.14 and core shear with 1.27.
 
 **What the steps contribute.** The continuous design weighs 0.964 kg; whole plies and core sheets cost 7.7 %. In every sequence the shares of the plies are the same, but ten of the twelve fail, by dimpling or by the growth of a delamination under three plies: a design by thickness alone would have missed it. The linear analysis puts the first ply failure at 2.5 times the load. With an imperfection of 0.5 mm on the side to which the load bends the panel, and with large deflections, it comes at 1.94.
 
