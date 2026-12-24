@@ -125,7 +125,8 @@ def cases() -> dict[str, LawCase]:
         "Hill48": LawCase(Hill48(K, G, SY, (0.40, 0.55, 0.60, 1.6, 1.5, 1.4), hardening=2e9), METAL, symmetry=ORTHOTROPIC,
                        **flow, invalid=(lambda: Hill48(K, G, SY, (-0.9, 0.5, 0.5, 1.5, 1.5, 1.5)),)),
         "IsotropicDamage": LawCase(IsotropicDamage(20e9, 12e9, 3e6, 100.0, 0.01), 6 * 3e6 / 30e9, elastic=0.6 * 3e6 / 30e9,
-                                reloads=True, invalid=(lambda: IsotropicDamage(20e9, 12e9, 3e6, 100.0, 10.0),)),
+                                reloads=True, counters=("kappa",), **skew,
+                                invalid=(lambda: IsotropicDamage(20e9, 12e9, 3e6, 100.0, 10.0),)),
         "GTN": LawCase(GTN(K, G, SY, 1.5, 1.0, 2.25, 0.02), METAL, **flow, **skew,
                     invalid=(lambda: GTN(K, G, SY, 1.5, 1.0, -1.0, 0.01), lambda: GTN(K, G, SY, 1.5, 1.0, 2.25, 0.9))),
         "GTN, nucleation and coalescence": LawCase(GTN(K, G, SY, 1.5, 1.0, 2.25, 0.01, nucleation=(0.04, 0.02, 0.01),
@@ -134,7 +135,7 @@ def cases() -> dict[str, LawCase]:
         "NortonCreep": LawCase(NortonCreep(K, G, 1e-3, SY, 5.0), METAL, 10.0,
                             invalid=(lambda: NortonCreep(K, G, -1e-3, SY, 5.0),)),
         "NortonBaileyCreep": LawCase(NortonBaileyCreep(K, G, 1e-3, SY, 5.0, 0.5, 1.0, hardening="strain"), METAL, 10.0,
-                                  clock=("t_load",)),
+                                  counters=("t_load",)),
         "CreepPlasticJ2": LawCase(CreepPlasticJ2(K, G, 1e-3, SY, 5.0, SY, hardening=2e9), METAL, 10.0),
         "GeneralizedMaxwell": LawCase(GeneralizedMaxwell(prony, bulk), 0.005, 2.0,
                                    invalid=(lambda: PronySeries(1.0, np.array([-0.1]), np.array([1.0])),)),
@@ -148,11 +149,11 @@ def cases() -> dict[str, LawCase]:
         "CuringThermoElasticPoint": LawCase(
             CuringThermoElasticPoint(NthOrder(Arrhenius.from_reference(0.4, 300.0, 6e4), 1.5), _moduli(1e6, 0.45),
                                      _moduli(3e9, 0.35), expansion, ChemicalShrinkage(0.0, 0.0)), 0.005, 2.0, 300.0,
-            clock=("alpha",)),
+            counters=("alpha",)),
         "CrystallisingThermoElasticPoint": LawCase(
             CrystallisingThermoElasticPoint(Nakamura(2.0, _constant(0.5, "1/s")),
                                             CrystallineMixture(_moduli(1e9, 0.4), _moduli(5e9, 0.3), "hs_lower"), expansion,
-                                            -0.02, 1.3e5), 0.005, 2.0, 300.0, clock=("X",),
+                                            -0.02, 1.3e5), 0.005, 2.0, 300.0, counters=("X",),
             skip={"zero": "crystallisation shrinks the material: stress without strain is right"}),
     }
 

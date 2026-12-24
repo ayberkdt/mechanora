@@ -12,7 +12,7 @@ from outside can be checked too, adds the missing properties of section 1.1, and
 
 ## Method
 
-- A `LawCase` states what is claimed of a law: size of the elastic domain, isotropy or a group of rotations, symmetric tangent, fields that count time.
+- A `LawCase` states what is claimed of a law: size of the elastic domain, isotropy or a group of rotations, symmetric tangent, fields that only count.
   A check that does not fit says so with its reason and does not count as passed.
 - One closed, non-proportional strain path in 64 steps; finite-strain laws get F = exp ε. All thresholds below hold for every law.
 - The test finds the classes by itself. A new law without a case makes CF2 fail.
@@ -53,3 +53,40 @@ A pass means that the law is implemented as a consistent law of its kind. It say
 
 Run: `OMP_NUM_THREADS=1 python -m pytest tests/toporlogy/test_conformance.py -q -s -p no:randomly -p no:cacheprovider`; log
 `docs/olcumler/sb1_ilk_kosu.txt`.
+
+## Result (2026-12-24)
+
+**Run 1** (`docs/olcumler/sb1_ilk_kosu.txt`, at `0b79eae`): 57 passed, 1 failed.
+
+- **IsotropicDamage failed two claims, and the claims were wrong, not the law.** Its tangent is not symmetric while damage grows (skew part 0.24), as
+  the notes of the law say; P01 had measured zero because its single point lay on unloading. And its state field κ records the largest strain also below
+  the threshold, where it has no effect. The claim "symmetric" was dropped, and the list of fields that count time became a list of fields
+  that only count.
+- **Run 2:** 58 passed, 37 s.
+
+| Check | Cases it applies to | Worst value |
+|---|---:|---|
+| zero | 31 | 0 |
+| initial tangent | 32 | 4.7e-4 (Ogden: shear over bulk modulus) |
+| objectivity | 11 | 1.0e-12 (finite GTN) |
+| symmetry | 32 | 2.1e-12 (finite GTN) |
+| direction | 3 | 1.4e-2 (FiberTension); the smallest of the three |
+| stress from energy | 8 | 2.0e-10 (FiberTension) |
+| tangent | 32 | 5.6e-9 (finite GTN) |
+| tangent symmetric | 25 | 8.0e-16 (finite J2) |
+| energy balance, 256 steps | 29 | 0.78 % (IsotropicDamage) |
+| dissipation | 21 | never negative |
+| convergence | 32 | nowhere below the limit of 1.4 |
+| elastic domain | 17 | 0 |
+| unload and reload | 12 | 1.6e-13 (finite GTN) |
+| rollback, repeatable | 32 | same bits |
+| points | 32 | 8.9e-15 (Voce) |
+| parameters | 22 | 34 sets refused, none accepted |
+
+**All 23 planted faults were found by the named check in run 1,** among them a tangent that is 0.01 % too stiff, a symmetrised tangent of a law that is not
+associated, an energy that is 10 % too small, plastic strain that heals by one part in a million in elastic steps, and noise in the last digits. The three
+anisotropic laws fail when they are claimed to be isotropic.
+
+**Not covered:** cohesive and interface laws (their contract is another one), plane stress, temperature that changes along the path, damage or
+softening past the peak in a structure, and parameter sets that are accepted although they are doubtful (SB2).
+

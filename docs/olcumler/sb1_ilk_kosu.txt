@@ -1,0 +1,1171 @@
+# python -m pytest tests/toporlogy/test_conformance.py -q -s -p no:randomly -p no:cacheprovider (OMP_NUM_THREADS=1), HEAD 0b79eae
+CF1 SaintVenantKirchhoff: zero: 0.0e+00 ok 
+CF1 SaintVenantKirchhoff: initial tangent: 3.1e-01 ok skew part 0.0e+00
+CF1 SaintVenantKirchhoff: objectivity: 7.6e-15 ok 
+CF1 SaintVenantKirchhoff: symmetry: 3.9e-14 ok isotropic
+CF1 SaintVenantKirchhoff: direction: - n/a claimed to be isotropic
+CF1 SaintVenantKirchhoff: stress from energy: 2.5e-11 ok 
+CF1 SaintVenantKirchhoff: tangent: 9.2e-11 ok largest at 80 % of the path
+CF1 SaintVenantKirchhoff: tangent symmetric: 0.0e+00 ok 
+CF1 SaintVenantKirchhoff: energy balance: 7.5e-17 ok 8.5e-17 with 64 steps, 7.5e-17 with 256
+CF1 SaintVenantKirchhoff: dissipation: - n/a no memory
+CF1 SaintVenantKirchhoff: convergence: 0.0e+00 ok does not depend on the step
+CF1 SaintVenantKirchhoff: elastic domain: - n/a no elastic domain claimed
+CF1 SaintVenantKirchhoff: unload and reload: - n/a no elastic unloading claimed
+CF1 SaintVenantKirchhoff: rollback: 0.0e+00 ok 
+CF1 SaintVenantKirchhoff: repeatable: 0.0e+00 ok 
+CF1 SaintVenantKirchhoff: points: 8.3e-17 ok 
+CF1 SaintVenantKirchhoff: parameters: - n/a no invalid parameter sets listed
+.CF1 NeoHooke: zero: 0.0e+00 ok 
+CF1 NeoHooke: initial tangent: 3.1e-01 ok skew part 0.0e+00
+CF1 NeoHooke: objectivity: 2.2e-14 ok 
+CF1 NeoHooke: symmetry: 3.8e-14 ok isotropic
+CF1 NeoHooke: direction: - n/a claimed to be isotropic
+CF1 NeoHooke: stress from energy: 4.6e-11 ok 
+CF1 NeoHooke: tangent: 7.4e-10 ok largest at 55 % of the path
+CF1 NeoHooke: tangent symmetric: 1.9e-17 ok 
+CF1 NeoHooke: energy balance: 3.6e-06 ok 5.8e-05 with 64 steps, 3.6e-06 with 256
+CF1 NeoHooke: dissipation: - n/a no memory
+CF1 NeoHooke: convergence: 0.0e+00 ok does not depend on the step
+CF1 NeoHooke: elastic domain: - n/a no elastic domain claimed
+CF1 NeoHooke: unload and reload: - n/a no elastic unloading claimed
+CF1 NeoHooke: rollback: 0.0e+00 ok 
+CF1 NeoHooke: repeatable: 0.0e+00 ok 
+CF1 NeoHooke: points: 0.0e+00 ok 
+CF1 NeoHooke: parameters: 0.0e+00 ok 2 sets refused
+.CF1 MooneyRivlin: zero: 0.0e+00 ok 
+CF1 MooneyRivlin: initial tangent: 6.7e-04 ok skew part 0.0e+00
+CF1 MooneyRivlin: objectivity: 1.9e-14 ok 
+CF1 MooneyRivlin: symmetry: 4.7e-14 ok isotropic
+CF1 MooneyRivlin: direction: - n/a claimed to be isotropic
+CF1 MooneyRivlin: stress from energy: 1.5e-10 ok 
+CF1 MooneyRivlin: tangent: 6.4e-10 ok largest at 5 % of the path
+CF1 MooneyRivlin: tangent symmetric: 1.1e-17 ok 
+CF1 MooneyRivlin: energy balance: 1.8e-05 ok 2.9e-04 with 64 steps, 1.8e-05 with 256
+CF1 MooneyRivlin: dissipation: - n/a no memory
+CF1 MooneyRivlin: convergence: 0.0e+00 ok does not depend on the step
+CF1 MooneyRivlin: elastic domain: - n/a no elastic domain claimed
+CF1 MooneyRivlin: unload and reload: - n/a no elastic unloading claimed
+CF1 MooneyRivlin: rollback: 0.0e+00 ok 
+CF1 MooneyRivlin: repeatable: 0.0e+00 ok 
+CF1 MooneyRivlin: points: 0.0e+00 ok 
+CF1 MooneyRivlin: parameters: 0.0e+00 ok 3 sets refused
+.CF1 Gent: zero: 0.0e+00 ok 
+CF1 Gent: initial tangent: 6.7e-04 ok skew part 0.0e+00
+CF1 Gent: objectivity: 1.9e-14 ok 
+CF1 Gent: symmetry: 4.7e-14 ok isotropic
+CF1 Gent: direction: - n/a claimed to be isotropic
+CF1 Gent: stress from energy: 1.6e-10 ok 
+CF1 Gent: tangent: 6.4e-10 ok largest at 5 % of the path
+CF1 Gent: tangent symmetric: 1.2e-17 ok 
+CF1 Gent: energy balance: 1.8e-05 ok 2.9e-04 with 64 steps, 1.8e-05 with 256
+CF1 Gent: dissipation: - n/a no memory
+CF1 Gent: convergence: 0.0e+00 ok does not depend on the step
+CF1 Gent: elastic domain: - n/a no elastic domain claimed
+CF1 Gent: unload and reload: - n/a no elastic unloading claimed
+CF1 Gent: rollback: 0.0e+00 ok 
+CF1 Gent: repeatable: 0.0e+00 ok 
+CF1 Gent: points: 0.0e+00 ok 
+CF1 Gent: parameters: 0.0e+00 ok 2 sets refused
+.CF1 ArrudaBoyce: zero: 0.0e+00 ok 
+CF1 ArrudaBoyce: initial tangent: 7.2e-04 ok skew part 0.0e+00
+CF1 ArrudaBoyce: objectivity: 1.9e-14 ok 
+CF1 ArrudaBoyce: symmetry: 4.7e-14 ok isotropic
+CF1 ArrudaBoyce: direction: - n/a claimed to be isotropic
+CF1 ArrudaBoyce: stress from energy: 1.6e-10 ok 
+CF1 ArrudaBoyce: tangent: 6.4e-10 ok largest at 5 % of the path
+CF1 ArrudaBoyce: tangent symmetric: 7.9e-18 ok 
+CF1 ArrudaBoyce: energy balance: 1.8e-05 ok 2.9e-04 with 64 steps, 1.8e-05 with 256
+CF1 ArrudaBoyce: dissipation: - n/a no memory
+CF1 ArrudaBoyce: convergence: 0.0e+00 ok does not depend on the step
+CF1 ArrudaBoyce: elastic domain: - n/a no elastic domain claimed
+CF1 ArrudaBoyce: unload and reload: - n/a no elastic unloading claimed
+CF1 ArrudaBoyce: rollback: 0.0e+00 ok 
+CF1 ArrudaBoyce: repeatable: 0.0e+00 ok 
+CF1 ArrudaBoyce: points: 0.0e+00 ok 
+CF1 ArrudaBoyce: parameters: 0.0e+00 ok 1 sets refused
+.CF1 Ogden: zero: 0.0e+00 ok 
+CF1 Ogden: initial tangent: 4.7e-04 ok skew part 0.0e+00
+CF1 Ogden: objectivity: 1.9e-14 ok 
+CF1 Ogden: symmetry: 4.7e-14 ok isotropic
+CF1 Ogden: direction: - n/a claimed to be isotropic
+CF1 Ogden: stress from energy: 1.6e-10 ok 
+CF1 Ogden: tangent: 6.4e-10 ok largest at 5 % of the path
+CF1 Ogden: tangent symmetric: 1.7e-17 ok 
+CF1 Ogden: energy balance: 1.8e-05 ok 3.0e-04 with 64 steps, 1.8e-05 with 256
+CF1 Ogden: dissipation: - n/a no memory
+CF1 Ogden: convergence: 0.0e+00 ok does not depend on the step
+CF1 Ogden: elastic domain: - n/a no elastic domain claimed
+CF1 Ogden: unload and reload: - n/a no elastic unloading claimed
+CF1 Ogden: rollback: 0.0e+00 ok 
+CF1 Ogden: repeatable: 0.0e+00 ok 
+CF1 Ogden: points: 0.0e+00 ok 
+CF1 Ogden: parameters: 0.0e+00 ok 2 sets refused
+.CF1 FiberTension: zero: 0.0e+00 ok 
+CF1 FiberTension: initial tangent: 6.7e-04 ok skew part 0.0e+00
+CF1 FiberTension: objectivity: 3.6e-14 ok 
+CF1 FiberTension: symmetry: 4.0e-14 ok 3 rotations of the group
+CF1 FiberTension: direction: 1.4e-02 ok 
+CF1 FiberTension: stress from energy: 2.0e-10 ok 
+CF1 FiberTension: tangent: 8.4e-10 ok largest at 55 % of the path
+CF1 FiberTension: tangent symmetric: 5.3e-19 ok 
+CF1 FiberTension: energy balance: 1.3e-05 ok 2.0e-04 with 64 steps, 1.3e-05 with 256
+CF1 FiberTension: dissipation: - n/a no memory
+CF1 FiberTension: convergence: 0.0e+00 ok does not depend on the step
+CF1 FiberTension: elastic domain: - n/a no elastic domain claimed
+CF1 FiberTension: unload and reload: - n/a no elastic unloading claimed
+CF1 FiberTension: rollback: 0.0e+00 ok 
+CF1 FiberTension: repeatable: 0.0e+00 ok 
+CF1 FiberTension: points: 0.0e+00 ok 
+CF1 FiberTension: parameters: 0.0e+00 ok 1 sets refused
+.CF1 FiniteMaxwellHencky: zero: 0.0e+00 ok 
+CF1 FiniteMaxwellHencky: initial tangent: 1.6e-03 ok skew part 0.0e+00
+CF1 FiniteMaxwellHencky: objectivity: 1.4e-14 ok 
+CF1 FiniteMaxwellHencky: symmetry: 6.0e-14 ok isotropic
+CF1 FiniteMaxwellHencky: direction: - n/a claimed to be isotropic
+CF1 FiniteMaxwellHencky: stress from energy: - n/a the law has a memory: see the energy balance
+CF1 FiniteMaxwellHencky: tangent: 8.4e-10 ok largest at 55 % of the path
+CF1 FiniteMaxwellHencky: tangent symmetric: 1.8e-16 ok 
+CF1 FiniteMaxwellHencky: energy balance: 5.1e-06 ok 1.6e-04 with 64 steps, 5.1e-06 with 256
+CF1 FiniteMaxwellHencky: dissipation: 8.4e-03 ok 
+CF1 FiniteMaxwellHencky: convergence: 2.0e+00 ok changes 1.8e-05 and 9.1e-06
+CF1 FiniteMaxwellHencky: elastic domain: - n/a no elastic domain claimed
+CF1 FiniteMaxwellHencky: unload and reload: - n/a no elastic unloading claimed
+CF1 FiniteMaxwellHencky: rollback: 0.0e+00 ok 
+CF1 FiniteMaxwellHencky: repeatable: 0.0e+00 ok 
+CF1 FiniteMaxwellHencky: points: 0.0e+00 ok 
+CF1 FiniteMaxwellHencky: parameters: 0.0e+00 ok 1 sets refused
+.CF1 FiniteJ2Hencky: zero: 0.0e+00 ok 
+CF1 FiniteJ2Hencky: initial tangent: 3.3e-01 ok skew part 0.0e+00
+CF1 FiniteJ2Hencky: objectivity: 4.7e-13 ok 
+CF1 FiniteJ2Hencky: symmetry: 9.7e-13 ok isotropic
+CF1 FiniteJ2Hencky: direction: - n/a claimed to be isotropic
+CF1 FiniteJ2Hencky: stress from energy: - n/a the law has a memory: see the energy balance
+CF1 FiniteJ2Hencky: tangent: 2.8e-09 ok largest at 55 % of the path
+CF1 FiniteJ2Hencky: tangent symmetric: 8.0e-16 ok 
+CF1 FiniteJ2Hencky: energy balance: 1.3e-03 ok 8.9e-03 with 64 steps, 1.3e-03 with 256
+CF1 FiniteJ2Hencky: dissipation: 0.0e+00 ok 
+CF1 FiniteJ2Hencky: convergence: 1.5e+00 ok changes 3.4e-05 and 2.3e-05
+CF1 FiniteJ2Hencky: elastic domain: 0.0e+00 ok 
+CF1 FiniteJ2Hencky: unload and reload: 4.8e-14 ok 
+CF1 FiniteJ2Hencky: rollback: 0.0e+00 ok 
+CF1 FiniteJ2Hencky: repeatable: 0.0e+00 ok 
+CF1 FiniteJ2Hencky: points: 0.0e+00 ok 
+CF1 FiniteJ2Hencky: parameters: 0.0e+00 ok 1 sets refused
+.CF1 FinitePerzynaHencky: zero: 0.0e+00 ok 
+CF1 FinitePerzynaHencky: initial tangent: 3.3e-01 ok skew part 0.0e+00
+CF1 FinitePerzynaHencky: objectivity: 2.8e-13 ok 
+CF1 FinitePerzynaHencky: symmetry: 4.9e-13 ok isotropic
+CF1 FinitePerzynaHencky: direction: - n/a claimed to be isotropic
+CF1 FinitePerzynaHencky: stress from energy: - n/a the law has a memory: see the energy balance
+CF1 FinitePerzynaHencky: tangent: 2.1e-09 ok largest at 80 % of the path
+CF1 FinitePerzynaHencky: tangent symmetric: 7.0e-16 ok 
+CF1 FinitePerzynaHencky: energy balance: 1.2e-03 ok 8.0e-03 with 64 steps, 1.2e-03 with 256
+CF1 FinitePerzynaHencky: dissipation: 8.6e-03 ok 
+CF1 FinitePerzynaHencky: convergence: 1.4e+00 ok changes 5.8e-05 and 4.0e-05
+CF1 FinitePerzynaHencky: elastic domain: 0.0e+00 ok 
+CF1 FinitePerzynaHencky: unload and reload: - n/a no elastic unloading claimed
+CF1 FinitePerzynaHencky: rollback: 0.0e+00 ok 
+CF1 FinitePerzynaHencky: repeatable: 0.0e+00 ok 
+CF1 FinitePerzynaHencky: points: 0.0e+00 ok 
+CF1 FinitePerzynaHencky: parameters: 0.0e+00 ok 1 sets refused
+.CF1 FiniteGTNHencky: zero: 0.0e+00 ok 
+CF1 FiniteGTNHencky: initial tangent: 3.3e-01 ok skew part 0.0e+00
+CF1 FiniteGTNHencky: objectivity: 1.0e-12 ok 
+CF1 FiniteGTNHencky: symmetry: 2.1e-12 ok isotropic
+CF1 FiniteGTNHencky: direction: - n/a claimed to be isotropic
+CF1 FiniteGTNHencky: stress from energy: - n/a the law has a memory: see the energy balance
+CF1 FiniteGTNHencky: tangent: 5.6e-09 ok largest at 30 % of the path
+CF1 FiniteGTNHencky: tangent symmetric: 3.7e-05 n/a not claimed to be symmetric
+CF1 FiniteGTNHencky: energy balance: 2.6e-04 ok 3.8e-03 with 64 steps, 2.6e-04 with 256
+CF1 FiniteGTNHencky: dissipation: 0.0e+00 ok 
+CF1 FiniteGTNHencky: convergence: 2.1e+00 ok changes 5.3e-03 and 2.6e-03
+CF1 FiniteGTNHencky: elastic domain: 0.0e+00 ok 
+CF1 FiniteGTNHencky: unload and reload: 1.6e-13 ok 
+CF1 FiniteGTNHencky: rollback: 0.0e+00 ok 
+CF1 FiniteGTNHencky: repeatable: 0.0e+00 ok 
+CF1 FiniteGTNHencky: points: 0.0e+00 ok 
+CF1 FiniteGTNHencky: parameters: 0.0e+00 ok 1 sets refused
+.CF1 LinearElastic: zero: 0.0e+00 ok 
+CF1 LinearElastic: initial tangent: 3.1e-01 ok skew part 0.0e+00
+CF1 LinearElastic: objectivity: - n/a small strain: not objective by definition; see the rotation limit of the solver
+CF1 LinearElastic: symmetry: 4.8e-16 ok isotropic
+CF1 LinearElastic: direction: - n/a claimed to be isotropic
+CF1 LinearElastic: stress from energy: 4.9e-13 ok 
+CF1 LinearElastic: tangent: 2.5e-13 ok largest at 55 % of the path
+CF1 LinearElastic: tangent symmetric: 0.0e+00 ok 
+CF1 LinearElastic: energy balance: 3.1e-16 ok 1.5e-16 with 64 steps, 3.1e-16 with 256
+CF1 LinearElastic: dissipation: - n/a no memory
+CF1 LinearElastic: convergence: 0.0e+00 ok does not depend on the step
+CF1 LinearElastic: elastic domain: 0.0e+00 ok 
+CF1 LinearElastic: unload and reload: - n/a no elastic unloading claimed
+CF1 LinearElastic: rollback: 0.0e+00 ok 
+CF1 LinearElastic: repeatable: 0.0e+00 ok 
+CF1 LinearElastic: points: 1.2e-16 ok 
+CF1 LinearElastic: parameters: - n/a no invalid parameter sets listed
+.CF1 J2Plasticity: zero: 0.0e+00 ok 
+CF1 J2Plasticity: initial tangent: 3.1e-01 ok skew part 0.0e+00
+CF1 J2Plasticity: objectivity: - n/a small strain: not objective by definition; see the rotation limit of the solver
+CF1 J2Plasticity: symmetry: 7.5e-16 ok isotropic
+CF1 J2Plasticity: direction: - n/a claimed to be isotropic
+CF1 J2Plasticity: stress from energy: - n/a the law has a memory: see the energy balance
+CF1 J2Plasticity: tangent: 2.3e-11 ok largest at 55 % of the path
+CF1 J2Plasticity: tangent symmetric: 8.2e-18 ok 
+CF1 J2Plasticity: energy balance: 1.2e-04 ok 1.8e-03 with 64 steps, 1.2e-04 with 256
+CF1 J2Plasticity: dissipation: 0.0e+00 ok 
+CF1 J2Plasticity: convergence: 2.0e+00 ok changes 2.0e-03 and 9.9e-04
+CF1 J2Plasticity: elastic domain: 0.0e+00 ok 
+CF1 J2Plasticity: unload and reload: 6.3e-17 ok 
+CF1 J2Plasticity: rollback: 0.0e+00 ok 
+CF1 J2Plasticity: repeatable: 0.0e+00 ok 
+CF1 J2Plasticity: points: 0.0e+00 ok 
+CF1 J2Plasticity: parameters: 0.0e+00 ok 1 sets refused
+.CF1 PhysicalJ2: zero: 0.0e+00 ok 
+CF1 PhysicalJ2: initial tangent: 3.3e-01 ok skew part 0.0e+00
+CF1 PhysicalJ2: objectivity: - n/a small strain: not objective by definition; see the rotation limit of the solver
+CF1 PhysicalJ2: symmetry: 8.5e-16 ok isotropic
+CF1 PhysicalJ2: direction: - n/a claimed to be isotropic
+CF1 PhysicalJ2: stress from energy: - n/a the law has a memory: see the energy balance
+CF1 PhysicalJ2: tangent: 1.4e-11 ok largest at 5 % of the path
+CF1 PhysicalJ2: tangent symmetric: 1.2e-17 ok 
+CF1 PhysicalJ2: energy balance: 3.9e-04 ok 3.1e-03 with 64 steps, 3.9e-04 with 256
+CF1 PhysicalJ2: dissipation: 0.0e+00 ok 
+CF1 PhysicalJ2: convergence: 2.2e+00 ok changes 1.1e-03 and 5.1e-04
+CF1 PhysicalJ2: elastic domain: 0.0e+00 ok 
+CF1 PhysicalJ2: unload and reload: 1.5e-16 ok 
+CF1 PhysicalJ2: rollback: 0.0e+00 ok 
+CF1 PhysicalJ2: repeatable: 0.0e+00 ok 
+CF1 PhysicalJ2: points: 0.0e+00 ok 
+CF1 PhysicalJ2: parameters: 0.0e+00 ok 4 sets refused
+.CF1 PhysicalJ2, Voce: zero: 0.0e+00 ok 
+CF1 PhysicalJ2, Voce: initial tangent: 3.3e-01 ok skew part 0.0e+00
+CF1 PhysicalJ2, Voce: objectivity: - n/a small strain: not objective by definition; see the rotation limit of the solver
+CF1 PhysicalJ2, Voce: symmetry: 1.1e-15 ok isotropic
+CF1 PhysicalJ2, Voce: direction: - n/a claimed to be isotropic
+CF1 PhysicalJ2, Voce: stress from energy: - n/a the law has a memory: see the energy balance
+CF1 PhysicalJ2, Voce: tangent: 2.4e-11 ok largest at 55 % of the path
+CF1 PhysicalJ2, Voce: tangent symmetric: 1.8e-17 ok 
+CF1 PhysicalJ2, Voce: energy balance: 8.0e-04 ok 4.6e-03 with 64 steps, 8.0e-04 with 256
+CF1 PhysicalJ2, Voce: dissipation: 0.0e+00 ok 
+CF1 PhysicalJ2, Voce: convergence: 2.1e+00 ok changes 1.7e-03 and 8.4e-04
+CF1 PhysicalJ2, Voce: elastic domain: 0.0e+00 ok 
+CF1 PhysicalJ2, Voce: unload and reload: 1.5e-16 ok 
+CF1 PhysicalJ2, Voce: rollback: 0.0e+00 ok 
+CF1 PhysicalJ2, Voce: repeatable: 0.0e+00 ok 
+CF1 PhysicalJ2, Voce: points: 8.9e-15 ok 
+CF1 PhysicalJ2, Voce: parameters: - n/a no invalid parameter sets listed
+.CF1 Perzyna: zero: 0.0e+00 ok 
+CF1 Perzyna: initial tangent: 3.3e-01 ok skew part 0.0e+00
+CF1 Perzyna: objectivity: - n/a small strain: not objective by definition; see the rotation limit of the solver
+CF1 Perzyna: symmetry: 6.8e-16 ok isotropic
+CF1 Perzyna: direction: - n/a claimed to be isotropic
+CF1 Perzyna: stress from energy: - n/a the law has a memory: see the energy balance
+CF1 Perzyna: tangent: 3.5e-11 ok largest at 30 % of the path
+CF1 Perzyna: tangent symmetric: 7.5e-18 ok 
+CF1 Perzyna: energy balance: 4.8e-04 ok 3.8e-03 with 64 steps, 4.8e-04 with 256
+CF1 Perzyna: dissipation: 0.0e+00 ok 
+CF1 Perzyna: convergence: 2.0e+00 ok changes 2.7e-03 and 1.3e-03
+CF1 Perzyna: elastic domain: 0.0e+00 ok 
+CF1 Perzyna: unload and reload: - n/a no elastic unloading claimed
+CF1 Perzyna: rollback: 0.0e+00 ok 
+CF1 Perzyna: repeatable: 0.0e+00 ok 
+CF1 Perzyna: points: 0.0e+00 ok 
+CF1 Perzyna: parameters: 0.0e+00 ok 1 sets refused
+.CF1 DruckerPrager: zero: 0.0e+00 ok 
+CF1 DruckerPrager: initial tangent: 3.3e-01 ok skew part 0.0e+00
+CF1 DruckerPrager: objectivity: - n/a small strain: not objective by definition; see the rotation limit of the solver
+CF1 DruckerPrager: symmetry: 7.6e-16 ok isotropic
+CF1 DruckerPrager: direction: - n/a claimed to be isotropic
+CF1 DruckerPrager: stress from energy: - n/a the law has a memory: see the energy balance
+CF1 DruckerPrager: tangent: 1.4e-11 ok largest at 55 % of the path
+CF1 DruckerPrager: tangent symmetric: 8.7e-17 ok 
+CF1 DruckerPrager: energy balance: 3.1e-04 ok 2.3e-03 with 64 steps, 3.1e-04 with 256
+CF1 DruckerPrager: dissipation: 0.0e+00 ok 
+CF1 DruckerPrager: convergence: 1.9e+00 ok changes 2.5e-03 and 1.3e-03
+CF1 DruckerPrager: elastic domain: 0.0e+00 ok 
+CF1 DruckerPrager: unload and reload: 1.1e-16 ok 
+CF1 DruckerPrager: rollback: 0.0e+00 ok 
+CF1 DruckerPrager: repeatable: 0.0e+00 ok 
+CF1 DruckerPrager: points: 0.0e+00 ok 
+CF1 DruckerPrager: parameters: 0.0e+00 ok 2 sets refused
+.CF1 DruckerPrager, not associated: zero: 0.0e+00 ok 
+CF1 DruckerPrager, not associated: initial tangent: 3.3e-01 ok skew part 0.0e+00
+CF1 DruckerPrager, not associated: objectivity: - n/a small strain: not objective by definition; see the rotation limit of the solver
+CF1 DruckerPrager, not associated: symmetry: 7.8e-16 ok isotropic
+CF1 DruckerPrager, not associated: direction: - n/a claimed to be isotropic
+CF1 DruckerPrager, not associated: stress from energy: - n/a the law has a memory: see the energy balance
+CF1 DruckerPrager, not associated: tangent: 1.7e-11 ok largest at 30 % of the path
+CF1 DruckerPrager, not associated: tangent symmetric: 8.3e-02 n/a not claimed to be symmetric
+CF1 DruckerPrager, not associated: energy balance: 6.6e-04 ok 3.7e-03 with 64 steps, 6.6e-04 with 256
+CF1 DruckerPrager, not associated: dissipation: 0.0e+00 ok 
+CF1 DruckerPrager, not associated: convergence: 2.0e+00 ok changes 1.7e-03 and 8.6e-04
+CF1 DruckerPrager, not associated: elastic domain: 0.0e+00 ok 
+CF1 DruckerPrager, not associated: unload and reload: 8.6e-17 ok 
+CF1 DruckerPrager, not associated: rollback: 0.0e+00 ok 
+CF1 DruckerPrager, not associated: repeatable: 0.0e+00 ok 
+CF1 DruckerPrager, not associated: points: 0.0e+00 ok 
+CF1 DruckerPrager, not associated: parameters: - n/a no invalid parameter sets listed
+.CF1 Chaboche: zero: 0.0e+00 ok 
+CF1 Chaboche: initial tangent: 3.3e-01 ok skew part 0.0e+00
+CF1 Chaboche: objectivity: - n/a small strain: not objective by definition; see the rotation limit of the solver
+CF1 Chaboche: symmetry: 9.1e-16 ok isotropic
+CF1 Chaboche: direction: - n/a claimed to be isotropic
+CF1 Chaboche: stress from energy: - n/a the law has a memory: see the energy balance
+CF1 Chaboche: tangent: 1.7e-11 ok largest at 55 % of the path
+CF1 Chaboche: tangent symmetric: 3.2e-03 n/a not claimed to be symmetric
+CF1 Chaboche: energy balance: 2.4e-03 ok 1.1e-02 with 64 steps, 2.4e-03 with 256
+CF1 Chaboche: dissipation: 0.0e+00 ok 
+CF1 Chaboche: convergence: 2.0e+00 ok changes 1.9e-03 and 9.4e-04
+CF1 Chaboche: elastic domain: 0.0e+00 ok 
+CF1 Chaboche: unload and reload: 1.4e-16 ok 
+CF1 Chaboche: rollback: 0.0e+00 ok 
+CF1 Chaboche: repeatable: 0.0e+00 ok 
+CF1 Chaboche: points: 0.0e+00 ok 
+CF1 Chaboche: parameters: 0.0e+00 ok 2 sets refused
+.CF1 Hill48: zero: 0.0e+00 ok 
+CF1 Hill48: initial tangent: 3.3e-01 ok skew part 0.0e+00
+CF1 Hill48: objectivity: - n/a small strain: not objective by definition; see the rotation limit of the solver
+CF1 Hill48: symmetry: 0.0e+00 ok 3 rotations of the group
+CF1 Hill48: direction: 4.4e-02 ok 
+CF1 Hill48: stress from energy: - n/a the law has a memory: see the energy balance
+CF1 Hill48: tangent: 4.0e-11 ok largest at 55 % of the path
+CF1 Hill48: tangent symmetric: 1.1e-16 ok 
+CF1 Hill48: energy balance: 3.5e-04 ok 3.0e-03 with 64 steps, 3.5e-04 with 256
+CF1 Hill48: dissipation: 0.0e+00 ok 
+CF1 Hill48: convergence: 2.1e+00 ok changes 1.4e-03 and 6.8e-04
+CF1 Hill48: elastic domain: 0.0e+00 ok 
+CF1 Hill48: unload and reload: 7.7e-17 ok 
+CF1 Hill48: rollback: 0.0e+00 ok 
+CF1 Hill48: repeatable: 0.0e+00 ok 
+CF1 Hill48: points: 8.6e-15 ok 
+CF1 Hill48: parameters: 0.0e+00 ok 1 sets refused
+.CF1 IsotropicDamage: zero: 0.0e+00 ok 
+CF1 IsotropicDamage: initial tangent: 4.0e-01 ok skew part 0.0e+00
+CF1 IsotropicDamage: objectivity: - n/a small strain: not objective by definition; see the rotation limit of the solver
+CF1 IsotropicDamage: symmetry: 1.1e-15 ok isotropic
+CF1 IsotropicDamage: direction: - n/a claimed to be isotropic
+CF1 IsotropicDamage: stress from energy: - n/a the law has a memory: see the energy balance
+CF1 IsotropicDamage: tangent: 2.6e-11 ok largest at 5 % of the path
+CF1 IsotropicDamage: tangent symmetric: 2.4e-01 FAILED 
+CF1 IsotropicDamage: energy balance: 7.8e-03 ok 3.3e-02 with 64 steps, 7.8e-03 with 256
+CF1 IsotropicDamage: dissipation: 0.0e+00 ok 
+CF1 IsotropicDamage: convergence: 0.0e+00 ok does not depend on the step
+CF1 IsotropicDamage: elastic domain: 4.9e-05 FAILED 
+CF1 IsotropicDamage: unload and reload: 0.0e+00 ok 
+CF1 IsotropicDamage: rollback: 0.0e+00 ok 
+CF1 IsotropicDamage: repeatable: 0.0e+00 ok 
+CF1 IsotropicDamage: points: 0.0e+00 ok 
+CF1 IsotropicDamage: parameters: 0.0e+00 ok 1 sets refused
+FCF1 GTN: zero: 0.0e+00 ok 
+CF1 GTN: initial tangent: 3.3e-01 ok skew part 0.0e+00
+CF1 GTN: objectivity: - n/a small strain: not objective by definition; see the rotation limit of the solver
+CF1 GTN: symmetry: 9.8e-16 ok isotropic
+CF1 GTN: direction: - n/a claimed to be isotropic
+CF1 GTN: stress from energy: - n/a the law has a memory: see the energy balance
+CF1 GTN: tangent: 1.7e-11 ok largest at 55 % of the path
+CF1 GTN: tangent symmetric: 1.4e-05 n/a not claimed to be symmetric
+CF1 GTN: energy balance: 1.2e-04 ok 2.2e-03 with 64 steps, 1.2e-04 with 256
+CF1 GTN: dissipation: 0.0e+00 ok 
+CF1 GTN: convergence: 1.9e+00 ok changes 4.8e-03 and 2.5e-03
+CF1 GTN: elastic domain: 0.0e+00 ok 
+CF1 GTN: unload and reload: 1.8e-16 ok 
+CF1 GTN: rollback: 0.0e+00 ok 
+CF1 GTN: repeatable: 0.0e+00 ok 
+CF1 GTN: points: 0.0e+00 ok 
+CF1 GTN: parameters: 0.0e+00 ok 2 sets refused
+.CF1 GTN, nucleation and coalescence: zero: 0.0e+00 ok 
+CF1 GTN, nucleation and coalescence: initial tangent: 3.3e-01 ok skew part 0.0e+00
+CF1 GTN, nucleation and coalescence: objectivity: - n/a small strain: not objective by definition; see the rotation limit of the solver
+CF1 GTN, nucleation and coalescence: symmetry: 1.4e-15 ok isotropic
+CF1 GTN, nucleation and coalescence: direction: - n/a claimed to be isotropic
+CF1 GTN, nucleation and coalescence: stress from energy: - n/a the law has a memory: see the energy balance
+CF1 GTN, nucleation and coalescence: tangent: 2.1e-11 ok largest at 5 % of the path
+CF1 GTN, nucleation and coalescence: tangent symmetric: 2.7e-04 n/a not claimed to be symmetric
+CF1 GTN, nucleation and coalescence: energy balance: 2.2e-05 ok 1.7e-03 with 64 steps, 2.2e-05 with 256
+CF1 GTN, nucleation and coalescence: dissipation: 0.0e+00 ok 
+CF1 GTN, nucleation and coalescence: convergence: 2.0e+00 ok changes 4.8e-03 and 2.4e-03
+CF1 GTN, nucleation and coalescence: elastic domain: 0.0e+00 ok 
+CF1 GTN, nucleation and coalescence: unload and reload: 8.3e-17 ok 
+CF1 GTN, nucleation and coalescence: rollback: 0.0e+00 ok 
+CF1 GTN, nucleation and coalescence: repeatable: 0.0e+00 ok 
+CF1 GTN, nucleation and coalescence: points: 0.0e+00 ok 
+CF1 GTN, nucleation and coalescence: parameters: - n/a no invalid parameter sets listed
+.CF1 NortonCreep: zero: 0.0e+00 ok 
+CF1 NortonCreep: initial tangent: 3.3e-01 ok skew part 0.0e+00
+CF1 NortonCreep: objectivity: - n/a small strain: not objective by definition; see the rotation limit of the solver
+CF1 NortonCreep: symmetry: 7.1e-16 ok isotropic
+CF1 NortonCreep: direction: - n/a claimed to be isotropic
+CF1 NortonCreep: stress from energy: - n/a the law has a memory: see the energy balance
+CF1 NortonCreep: tangent: 2.1e-11 ok largest at 30 % of the path
+CF1 NortonCreep: tangent symmetric: 4.0e-18 ok 
+CF1 NortonCreep: energy balance: 6.0e-04 ok 5.1e-03 with 64 steps, 6.0e-04 with 256
+CF1 NortonCreep: dissipation: 1.6e-04 ok 
+CF1 NortonCreep: convergence: 2.1e+00 ok changes 1.6e-03 and 7.9e-04
+CF1 NortonCreep: elastic domain: - n/a no elastic domain claimed
+CF1 NortonCreep: unload and reload: - n/a no elastic unloading claimed
+CF1 NortonCreep: rollback: 0.0e+00 ok 
+CF1 NortonCreep: repeatable: 0.0e+00 ok 
+CF1 NortonCreep: points: 0.0e+00 ok 
+CF1 NortonCreep: parameters: 0.0e+00 ok 1 sets refused
+.CF1 NortonBaileyCreep: zero: 0.0e+00 ok 
+CF1 NortonBaileyCreep: initial tangent: 3.3e-01 ok skew part 0.0e+00
+CF1 NortonBaileyCreep: objectivity: - n/a small strain: not objective by definition; see the rotation limit of the solver
+CF1 NortonBaileyCreep: symmetry: 6.9e-16 ok isotropic
+CF1 NortonBaileyCreep: direction: - n/a claimed to be isotropic
+CF1 NortonBaileyCreep: stress from energy: - n/a the law has a memory: see the energy balance
+CF1 NortonBaileyCreep: tangent: 2.5e-11 ok largest at 55 % of the path
+CF1 NortonBaileyCreep: tangent symmetric: 3.8e-18 ok 
+CF1 NortonBaileyCreep: energy balance: 1.3e-03 ok 7.1e-03 with 64 steps, 1.3e-03 with 256
+CF1 NortonBaileyCreep: dissipation: 3.3e-04 ok 
+CF1 NortonBaileyCreep: convergence: 2.0e+00 ok changes 2.7e-03 and 1.4e-03
+CF1 NortonBaileyCreep: elastic domain: - n/a no elastic domain claimed
+CF1 NortonBaileyCreep: unload and reload: - n/a no elastic unloading claimed
+CF1 NortonBaileyCreep: rollback: 0.0e+00 ok 
+CF1 NortonBaileyCreep: repeatable: 0.0e+00 ok 
+CF1 NortonBaileyCreep: points: 0.0e+00 ok 
+CF1 NortonBaileyCreep: parameters: - n/a no invalid parameter sets listed
+.CF1 CreepPlasticJ2: zero: 0.0e+00 ok 
+CF1 CreepPlasticJ2: initial tangent: 3.3e-01 ok skew part 0.0e+00
+CF1 CreepPlasticJ2: objectivity: - n/a small strain: not objective by definition; see the rotation limit of the solver
+CF1 CreepPlasticJ2: symmetry: 9.0e-16 ok isotropic
+CF1 CreepPlasticJ2: direction: - n/a claimed to be isotropic
+CF1 CreepPlasticJ2: stress from energy: - n/a the law has a memory: see the energy balance
+CF1 CreepPlasticJ2: tangent: 1.4e-11 ok largest at 30 % of the path
+CF1 CreepPlasticJ2: tangent symmetric: 1.5e-17 ok 
+CF1 CreepPlasticJ2: energy balance: 4.6e-04 ok 3.8e-03 with 64 steps, 4.6e-04 with 256
+CF1 CreepPlasticJ2: dissipation: 2.0e-04 ok 
+CF1 CreepPlasticJ2: convergence: 2.1e+00 ok changes 9.5e-04 and 4.5e-04
+CF1 CreepPlasticJ2: elastic domain: - n/a no elastic domain claimed
+CF1 CreepPlasticJ2: unload and reload: - n/a no elastic unloading claimed
+CF1 CreepPlasticJ2: rollback: 0.0e+00 ok 
+CF1 CreepPlasticJ2: repeatable: 0.0e+00 ok 
+CF1 CreepPlasticJ2: points: 0.0e+00 ok 
+CF1 CreepPlasticJ2: parameters: - n/a no invalid parameter sets listed
+.CF1 GeneralizedMaxwell: zero: 0.0e+00 ok 
+CF1 GeneralizedMaxwell: initial tangent: 3.3e-01 ok skew part 0.0e+00
+CF1 GeneralizedMaxwell: objectivity: - n/a small strain: not objective by definition; see the rotation limit of the solver
+CF1 GeneralizedMaxwell: symmetry: 4.7e-16 ok isotropic
+CF1 GeneralizedMaxwell: direction: - n/a claimed to be isotropic
+CF1 GeneralizedMaxwell: stress from energy: - n/a the law has a memory: see the energy balance
+CF1 GeneralizedMaxwell: tangent: 3.0e-13 ok largest at 55 % of the path
+CF1 GeneralizedMaxwell: tangent symmetric: 0.0e+00 ok 
+CF1 GeneralizedMaxwell: energy balance: 2.6e-05 ok 4.2e-04 with 64 steps, 2.6e-05 with 256
+CF1 GeneralizedMaxwell: dissipation: 5.7e-03 ok 
+CF1 GeneralizedMaxwell: convergence: 9.4e-17 ok does not depend on the step
+CF1 GeneralizedMaxwell: elastic domain: - n/a no elastic domain claimed
+CF1 GeneralizedMaxwell: unload and reload: - n/a no elastic unloading claimed
+CF1 GeneralizedMaxwell: rollback: 0.0e+00 ok 
+CF1 GeneralizedMaxwell: repeatable: 0.0e+00 ok 
+CF1 GeneralizedMaxwell: points: 0.0e+00 ok 
+CF1 GeneralizedMaxwell: parameters: 0.0e+00 ok 1 sets refused
+.CF1 AnisotropicMaxwell: zero: 0.0e+00 ok 
+CF1 AnisotropicMaxwell: initial tangent: 4.9e-02 ok skew part 0.0e+00
+CF1 AnisotropicMaxwell: objectivity: - n/a small strain: not objective by definition; see the rotation limit of the solver
+CF1 AnisotropicMaxwell: symmetry: 0.0e+00 ok 3 rotations of the group
+CF1 AnisotropicMaxwell: direction: 8.5e-01 ok 
+CF1 AnisotropicMaxwell: stress from energy: - n/a the law has a memory: see the energy balance
+CF1 AnisotropicMaxwell: tangent: 1.5e-13 ok largest at 30 % of the path
+CF1 AnisotropicMaxwell: tangent symmetric: 0.0e+00 ok 
+CF1 AnisotropicMaxwell: energy balance: 8.7e-06 ok 1.4e-04 with 64 steps, 8.7e-06 with 256
+CF1 AnisotropicMaxwell: dissipation: 2.6e-03 ok 
+CF1 AnisotropicMaxwell: convergence: 1.1e-16 ok does not depend on the step
+CF1 AnisotropicMaxwell: elastic domain: - n/a no elastic domain claimed
+CF1 AnisotropicMaxwell: unload and reload: - n/a no elastic unloading claimed
+CF1 AnisotropicMaxwell: rollback: 0.0e+00 ok 
+CF1 AnisotropicMaxwell: repeatable: 0.0e+00 ok 
+CF1 AnisotropicMaxwell: points: 3.3e-18 ok 
+CF1 AnisotropicMaxwell: parameters: - n/a no invalid parameter sets listed
+.CF1 AdiabaticPerzyna: zero: 0.0e+00 ok 
+CF1 AdiabaticPerzyna: initial tangent: 3.3e-01 ok skew part 0.0e+00
+CF1 AdiabaticPerzyna: objectivity: - n/a small strain: not objective by definition; see the rotation limit of the solver
+CF1 AdiabaticPerzyna: symmetry: 9.5e-16 ok isotropic
+CF1 AdiabaticPerzyna: direction: - n/a claimed to be isotropic
+CF1 AdiabaticPerzyna: stress from energy: - n/a the law has a memory: see the energy balance
+CF1 AdiabaticPerzyna: tangent: 2.3e-11 ok largest at 30 % of the path
+CF1 AdiabaticPerzyna: tangent symmetric: 7.5e-18 n/a not claimed to be symmetric
+CF1 AdiabaticPerzyna: energy balance: 4.8e-04 ok 3.7e-03 with 64 steps, 4.8e-04 with 256
+CF1 AdiabaticPerzyna: dissipation: 0.0e+00 ok 
+CF1 AdiabaticPerzyna: convergence: 2.0e+00 ok changes 2.7e-03 and 1.3e-03
+CF1 AdiabaticPerzyna: elastic domain: 0.0e+00 ok 
+CF1 AdiabaticPerzyna: unload and reload: - n/a no elastic unloading claimed
+CF1 AdiabaticPerzyna: rollback: 0.0e+00 ok 
+CF1 AdiabaticPerzyna: repeatable: 0.0e+00 ok 
+CF1 AdiabaticPerzyna: points: 0.0e+00 ok 
+CF1 AdiabaticPerzyna: parameters: 0.0e+00 ok 2 sets refused
+.CF1 ThermoElasticPoint: zero: 0.0e+00 ok 
+CF1 ThermoElasticPoint: initial tangent: 3.1e-01 ok skew part 0.0e+00
+CF1 ThermoElasticPoint: objectivity: - n/a small strain: not objective by definition; see the rotation limit of the solver
+CF1 ThermoElasticPoint: symmetry: 4.9e-16 ok isotropic
+CF1 ThermoElasticPoint: direction: - n/a claimed to be isotropic
+CF1 ThermoElasticPoint: stress from energy: - n/a the law has a memory: see the energy balance
+CF1 ThermoElasticPoint: tangent: 3.8e-13 ok largest at 30 % of the path
+CF1 ThermoElasticPoint: tangent symmetric: 0.0e+00 ok 
+CF1 ThermoElasticPoint: energy balance: - n/a the law gives no energy
+CF1 ThermoElasticPoint: dissipation: - n/a no memory
+CF1 ThermoElasticPoint: convergence: 0.0e+00 ok does not depend on the step
+CF1 ThermoElasticPoint: elastic domain: 0.0e+00 ok 
+CF1 ThermoElasticPoint: unload and reload: - n/a no elastic unloading claimed
+CF1 ThermoElasticPoint: rollback: 0.0e+00 ok 
+CF1 ThermoElasticPoint: repeatable: 0.0e+00 ok 
+CF1 ThermoElasticPoint: points: 0.0e+00 ok 
+CF1 ThermoElasticPoint: parameters: 0.0e+00 ok 1 sets refused
+.CF1 CuringThermoElasticPoint: zero: 0.0e+00 ok 
+CF1 CuringThermoElasticPoint: initial tangent: 2.1e-01 ok skew part 0.0e+00
+CF1 CuringThermoElasticPoint: objectivity: - n/a small strain: not objective by definition; see the rotation limit of the solver
+CF1 CuringThermoElasticPoint: symmetry: 8.7e-16 ok isotropic
+CF1 CuringThermoElasticPoint: direction: - n/a claimed to be isotropic
+CF1 CuringThermoElasticPoint: stress from energy: - n/a the law has a memory: see the energy balance
+CF1 CuringThermoElasticPoint: tangent: 3.3e-13 ok largest at 55 % of the path
+CF1 CuringThermoElasticPoint: tangent symmetric: 0.0e+00 ok 
+CF1 CuringThermoElasticPoint: energy balance: - n/a the law gives no energy
+CF1 CuringThermoElasticPoint: dissipation: - n/a the law gives no dissipation
+CF1 CuringThermoElasticPoint: convergence: 2.0e+00 ok changes 2.7e-03 and 1.4e-03
+CF1 CuringThermoElasticPoint: elastic domain: - n/a no elastic domain claimed
+CF1 CuringThermoElasticPoint: unload and reload: - n/a no elastic unloading claimed
+CF1 CuringThermoElasticPoint: rollback: 0.0e+00 ok 
+CF1 CuringThermoElasticPoint: repeatable: 0.0e+00 ok 
+CF1 CuringThermoElasticPoint: points: 0.0e+00 ok 
+CF1 CuringThermoElasticPoint: parameters: - n/a no invalid parameter sets listed
+.CF1 CrystallisingThermoElasticPoint: zero: - n/a crystallisation shrinks the material: stress without strain is right
+CF1 CrystallisingThermoElasticPoint: initial tangent: 1.4e-01 ok skew part 0.0e+00
+CF1 CrystallisingThermoElasticPoint: objectivity: - n/a small strain: not objective by definition; see the rotation limit of the solver
+CF1 CrystallisingThermoElasticPoint: symmetry: 6.4e-16 ok isotropic
+CF1 CrystallisingThermoElasticPoint: direction: - n/a claimed to be isotropic
+CF1 CrystallisingThermoElasticPoint: stress from energy: - n/a the law has a memory: see the energy balance
+CF1 CrystallisingThermoElasticPoint: tangent: 1.2e-12 ok largest at 80 % of the path
+CF1 CrystallisingThermoElasticPoint: tangent symmetric: 0.0e+00 ok 
+CF1 CrystallisingThermoElasticPoint: energy balance: - n/a the law gives no energy
+CF1 CrystallisingThermoElasticPoint: dissipation: - n/a the law gives no dissipation
+CF1 CrystallisingThermoElasticPoint: convergence: 0.0e+00 ok does not depend on the step
+CF1 CrystallisingThermoElasticPoint: elastic domain: - n/a no elastic domain claimed
+CF1 CrystallisingThermoElasticPoint: unload and reload: - n/a no elastic unloading claimed
+CF1 CrystallisingThermoElasticPoint: rollback: 0.0e+00 ok 
+CF1 CrystallisingThermoElasticPoint: repeatable: 0.0e+00 ok 
+CF1 CrystallisingThermoElasticPoint: points: 0.0e+00 ok 
+CF1 CrystallisingThermoElasticPoint: parameters: - n/a no invalid parameter sets listed
+.CF2: 32 cases of 29 classes
+.CF3 residual stress: found by zero, symmetry, elastic domain; zero: 5.043328592578715e-10 
+.CF3 ageing without strain: found by zero, elastic domain, unload and reload; zero: 1e-09 
+.CF3 small-strain law with a rotation: found by objectivity, tangent, energy balance; objectivity: 197.32629239161372 
+.CF3 Kirchhoff stress for S: found by objectivity, tangent, energy balance; objectivity: 0.20752805681836153 
+.CF3 one softer direction: found by initial tangent, symmetry, tangent symmetric; symmetry: 9.767902549814748e-07 isotropic
+.CF3 Hill48 claimed isotropic: found by symmetry; symmetry: 0.04202862961192254 isotropic
+.CF3 AnisotropicMaxwell claimed isotropic: found by symmetry; symmetry: 0.9052355131749372 isotropic
+.CF3 FiberTension claimed isotropic: found by symmetry; symmetry: 0.014627023549895698 isotropic
+.CF3 J2 claimed to have a fibre: found by direction; direction: 5.448480295335677e-16 
+.CF3 stress not from the energy: found by stress from energy; stress from energy: 0.1000000001502236 
+.CF3 tangent 0.01 % too stiff: found by tangent; tangent: 9.999000096116441e-05 largest at 80 % of the path
+.CF3 symmetrised tangent: found by tangent; tangent: 0.04156226591891322 largest at 55 % of the path
+.CF3 skew tangent claimed symmetric: found by tangent symmetric; tangent symmetric: 0.08305283355535246 
+.CF3 energy 10 % too small: found by energy balance; energy balance: 0.008222522170514853 5.5e-03 with 64 steps, 8.2e-03 with 256
+.CF3 dissipation with the wrong sign: found by energy balance, dissipation; dissipation: -212718.29350885228 
+.CF3 error per step: found by energy balance, convergence; convergence: 0.4801042737140886 changes 8.4e-02 and 1.8e-01
+.CF3 flow inside the yield surface: found by elastic domain, unload and reload; elastic domain: 1.2000000000000002e-05 
+.CF3 healing in elastic steps: found by unload and reload; unload and reload: 7.032567849131859e-09 
+.CF3 elastic domain claimed too large: found by elastic domain; elastic domain: 0.39327453326585393 
+.CF3 writes into the committed state: found by rollback; rollback: 1.0 the committed state was changed
+.CF3 noise: found by rollback, repeatable; repeatable: 6.91393361615009e-15 
+.CF3 points that see each other: found by symmetry, points; points: 6.71998274792662e-10 
+.CF3 accepts a negative yield stress: found by parameters; parameters: 1.0 accepted: set 0
+...
+=================================== FAILURES ===================================
+____________________ test_cf1_law_conforms[IsotropicDamage] ____________________
+
+name = 'IsotropicDamage'
+
+    @pytest.mark.parametrize("name", cases())
+    def test_cf1_law_conforms(name: str) -> None:
+        found = check_law(cases()[name])
+        for check, f in found.items():
+            value = "-" if f.value is None else f"{f.value:.1e}"
+            print(f"CF1 {name}: {check}: {value} {'n/a' if f.ok is None else 'ok' if f.ok else 'FAILED'} {f.note}")
+>       assert failed_checks(found) == []
+E       AssertionError: assert ['tangent sym...astic domain'] == []
+E         
+E         Left contains 2 more items, first extra item: 'tangent symmetric'
+E         Use -v to get more diff
+
+tests/toporlogy/test_conformance.py:25: AssertionError
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+FAILED tests/toporlogy/test_conformance.py::test_cf1_law_conforms[IsotropicDamage]
+1 failed, 57 passed in 33.09s
+
+# second run: two claims about IsotropicDamage corrected
+CF1 SaintVenantKirchhoff: zero: 0.0e+00 ok 
+CF1 SaintVenantKirchhoff: initial tangent: 3.1e-01 ok skew part 0.0e+00
+CF1 SaintVenantKirchhoff: objectivity: 7.6e-15 ok 
+CF1 SaintVenantKirchhoff: symmetry: 3.9e-14 ok isotropic
+CF1 SaintVenantKirchhoff: direction: - n/a claimed to be isotropic
+CF1 SaintVenantKirchhoff: stress from energy: 2.5e-11 ok 
+CF1 SaintVenantKirchhoff: tangent: 9.2e-11 ok largest at 80 % of the path
+CF1 SaintVenantKirchhoff: tangent symmetric: 0.0e+00 ok 
+CF1 SaintVenantKirchhoff: energy balance: 7.5e-17 ok 8.5e-17 with 64 steps, 7.5e-17 with 256
+CF1 SaintVenantKirchhoff: dissipation: - n/a no memory
+CF1 SaintVenantKirchhoff: convergence: 0.0e+00 ok does not depend on the step
+CF1 SaintVenantKirchhoff: elastic domain: - n/a no elastic domain claimed
+CF1 SaintVenantKirchhoff: unload and reload: - n/a no elastic unloading claimed
+CF1 SaintVenantKirchhoff: rollback: 0.0e+00 ok 
+CF1 SaintVenantKirchhoff: repeatable: 0.0e+00 ok 
+CF1 SaintVenantKirchhoff: points: 8.3e-17 ok 
+CF1 SaintVenantKirchhoff: parameters: - n/a no invalid parameter sets listed
+.CF1 NeoHooke: zero: 0.0e+00 ok 
+CF1 NeoHooke: initial tangent: 3.1e-01 ok skew part 0.0e+00
+CF1 NeoHooke: objectivity: 2.2e-14 ok 
+CF1 NeoHooke: symmetry: 3.8e-14 ok isotropic
+CF1 NeoHooke: direction: - n/a claimed to be isotropic
+CF1 NeoHooke: stress from energy: 4.6e-11 ok 
+CF1 NeoHooke: tangent: 7.4e-10 ok largest at 55 % of the path
+CF1 NeoHooke: tangent symmetric: 1.9e-17 ok 
+CF1 NeoHooke: energy balance: 3.6e-06 ok 5.8e-05 with 64 steps, 3.6e-06 with 256
+CF1 NeoHooke: dissipation: - n/a no memory
+CF1 NeoHooke: convergence: 0.0e+00 ok does not depend on the step
+CF1 NeoHooke: elastic domain: - n/a no elastic domain claimed
+CF1 NeoHooke: unload and reload: - n/a no elastic unloading claimed
+CF1 NeoHooke: rollback: 0.0e+00 ok 
+CF1 NeoHooke: repeatable: 0.0e+00 ok 
+CF1 NeoHooke: points: 0.0e+00 ok 
+CF1 NeoHooke: parameters: 0.0e+00 ok 2 sets refused
+.CF1 MooneyRivlin: zero: 0.0e+00 ok 
+CF1 MooneyRivlin: initial tangent: 6.7e-04 ok skew part 0.0e+00
+CF1 MooneyRivlin: objectivity: 1.9e-14 ok 
+CF1 MooneyRivlin: symmetry: 4.7e-14 ok isotropic
+CF1 MooneyRivlin: direction: - n/a claimed to be isotropic
+CF1 MooneyRivlin: stress from energy: 1.5e-10 ok 
+CF1 MooneyRivlin: tangent: 6.4e-10 ok largest at 5 % of the path
+CF1 MooneyRivlin: tangent symmetric: 1.1e-17 ok 
+CF1 MooneyRivlin: energy balance: 1.8e-05 ok 2.9e-04 with 64 steps, 1.8e-05 with 256
+CF1 MooneyRivlin: dissipation: - n/a no memory
+CF1 MooneyRivlin: convergence: 0.0e+00 ok does not depend on the step
+CF1 MooneyRivlin: elastic domain: - n/a no elastic domain claimed
+CF1 MooneyRivlin: unload and reload: - n/a no elastic unloading claimed
+CF1 MooneyRivlin: rollback: 0.0e+00 ok 
+CF1 MooneyRivlin: repeatable: 0.0e+00 ok 
+CF1 MooneyRivlin: points: 0.0e+00 ok 
+CF1 MooneyRivlin: parameters: 0.0e+00 ok 3 sets refused
+.CF1 Gent: zero: 0.0e+00 ok 
+CF1 Gent: initial tangent: 6.7e-04 ok skew part 0.0e+00
+CF1 Gent: objectivity: 1.9e-14 ok 
+CF1 Gent: symmetry: 4.7e-14 ok isotropic
+CF1 Gent: direction: - n/a claimed to be isotropic
+CF1 Gent: stress from energy: 1.6e-10 ok 
+CF1 Gent: tangent: 6.4e-10 ok largest at 5 % of the path
+CF1 Gent: tangent symmetric: 1.2e-17 ok 
+CF1 Gent: energy balance: 1.8e-05 ok 2.9e-04 with 64 steps, 1.8e-05 with 256
+CF1 Gent: dissipation: - n/a no memory
+CF1 Gent: convergence: 0.0e+00 ok does not depend on the step
+CF1 Gent: elastic domain: - n/a no elastic domain claimed
+CF1 Gent: unload and reload: - n/a no elastic unloading claimed
+CF1 Gent: rollback: 0.0e+00 ok 
+CF1 Gent: repeatable: 0.0e+00 ok 
+CF1 Gent: points: 0.0e+00 ok 
+CF1 Gent: parameters: 0.0e+00 ok 2 sets refused
+.CF1 ArrudaBoyce: zero: 0.0e+00 ok 
+CF1 ArrudaBoyce: initial tangent: 7.2e-04 ok skew part 0.0e+00
+CF1 ArrudaBoyce: objectivity: 1.9e-14 ok 
+CF1 ArrudaBoyce: symmetry: 4.7e-14 ok isotropic
+CF1 ArrudaBoyce: direction: - n/a claimed to be isotropic
+CF1 ArrudaBoyce: stress from energy: 1.6e-10 ok 
+CF1 ArrudaBoyce: tangent: 6.4e-10 ok largest at 5 % of the path
+CF1 ArrudaBoyce: tangent symmetric: 7.9e-18 ok 
+CF1 ArrudaBoyce: energy balance: 1.8e-05 ok 2.9e-04 with 64 steps, 1.8e-05 with 256
+CF1 ArrudaBoyce: dissipation: - n/a no memory
+CF1 ArrudaBoyce: convergence: 0.0e+00 ok does not depend on the step
+CF1 ArrudaBoyce: elastic domain: - n/a no elastic domain claimed
+CF1 ArrudaBoyce: unload and reload: - n/a no elastic unloading claimed
+CF1 ArrudaBoyce: rollback: 0.0e+00 ok 
+CF1 ArrudaBoyce: repeatable: 0.0e+00 ok 
+CF1 ArrudaBoyce: points: 0.0e+00 ok 
+CF1 ArrudaBoyce: parameters: 0.0e+00 ok 1 sets refused
+.CF1 Ogden: zero: 0.0e+00 ok 
+CF1 Ogden: initial tangent: 4.7e-04 ok skew part 0.0e+00
+CF1 Ogden: objectivity: 1.9e-14 ok 
+CF1 Ogden: symmetry: 4.7e-14 ok isotropic
+CF1 Ogden: direction: - n/a claimed to be isotropic
+CF1 Ogden: stress from energy: 1.6e-10 ok 
+CF1 Ogden: tangent: 6.4e-10 ok largest at 5 % of the path
+CF1 Ogden: tangent symmetric: 1.7e-17 ok 
+CF1 Ogden: energy balance: 1.8e-05 ok 3.0e-04 with 64 steps, 1.8e-05 with 256
+CF1 Ogden: dissipation: - n/a no memory
+CF1 Ogden: convergence: 0.0e+00 ok does not depend on the step
+CF1 Ogden: elastic domain: - n/a no elastic domain claimed
+CF1 Ogden: unload and reload: - n/a no elastic unloading claimed
+CF1 Ogden: rollback: 0.0e+00 ok 
+CF1 Ogden: repeatable: 0.0e+00 ok 
+CF1 Ogden: points: 0.0e+00 ok 
+CF1 Ogden: parameters: 0.0e+00 ok 2 sets refused
+.CF1 FiberTension: zero: 0.0e+00 ok 
+CF1 FiberTension: initial tangent: 6.7e-04 ok skew part 0.0e+00
+CF1 FiberTension: objectivity: 3.6e-14 ok 
+CF1 FiberTension: symmetry: 4.0e-14 ok 3 rotations of the group
+CF1 FiberTension: direction: 1.4e-02 ok 
+CF1 FiberTension: stress from energy: 2.0e-10 ok 
+CF1 FiberTension: tangent: 8.4e-10 ok largest at 55 % of the path
+CF1 FiberTension: tangent symmetric: 5.3e-19 ok 
+CF1 FiberTension: energy balance: 1.3e-05 ok 2.0e-04 with 64 steps, 1.3e-05 with 256
+CF1 FiberTension: dissipation: - n/a no memory
+CF1 FiberTension: convergence: 0.0e+00 ok does not depend on the step
+CF1 FiberTension: elastic domain: - n/a no elastic domain claimed
+CF1 FiberTension: unload and reload: - n/a no elastic unloading claimed
+CF1 FiberTension: rollback: 0.0e+00 ok 
+CF1 FiberTension: repeatable: 0.0e+00 ok 
+CF1 FiberTension: points: 0.0e+00 ok 
+CF1 FiberTension: parameters: 0.0e+00 ok 1 sets refused
+.CF1 FiniteMaxwellHencky: zero: 0.0e+00 ok 
+CF1 FiniteMaxwellHencky: initial tangent: 1.6e-03 ok skew part 0.0e+00
+CF1 FiniteMaxwellHencky: objectivity: 1.4e-14 ok 
+CF1 FiniteMaxwellHencky: symmetry: 6.0e-14 ok isotropic
+CF1 FiniteMaxwellHencky: direction: - n/a claimed to be isotropic
+CF1 FiniteMaxwellHencky: stress from energy: - n/a the law has a memory: see the energy balance
+CF1 FiniteMaxwellHencky: tangent: 8.4e-10 ok largest at 55 % of the path
+CF1 FiniteMaxwellHencky: tangent symmetric: 1.8e-16 ok 
+CF1 FiniteMaxwellHencky: energy balance: 5.1e-06 ok 1.6e-04 with 64 steps, 5.1e-06 with 256
+CF1 FiniteMaxwellHencky: dissipation: 8.4e-03 ok 
+CF1 FiniteMaxwellHencky: convergence: 2.0e+00 ok changes 1.8e-05 and 9.1e-06
+CF1 FiniteMaxwellHencky: elastic domain: - n/a no elastic domain claimed
+CF1 FiniteMaxwellHencky: unload and reload: - n/a no elastic unloading claimed
+CF1 FiniteMaxwellHencky: rollback: 0.0e+00 ok 
+CF1 FiniteMaxwellHencky: repeatable: 0.0e+00 ok 
+CF1 FiniteMaxwellHencky: points: 0.0e+00 ok 
+CF1 FiniteMaxwellHencky: parameters: 0.0e+00 ok 1 sets refused
+.CF1 FiniteJ2Hencky: zero: 0.0e+00 ok 
+CF1 FiniteJ2Hencky: initial tangent: 3.3e-01 ok skew part 0.0e+00
+CF1 FiniteJ2Hencky: objectivity: 4.7e-13 ok 
+CF1 FiniteJ2Hencky: symmetry: 9.7e-13 ok isotropic
+CF1 FiniteJ2Hencky: direction: - n/a claimed to be isotropic
+CF1 FiniteJ2Hencky: stress from energy: - n/a the law has a memory: see the energy balance
+CF1 FiniteJ2Hencky: tangent: 2.8e-09 ok largest at 55 % of the path
+CF1 FiniteJ2Hencky: tangent symmetric: 8.0e-16 ok 
+CF1 FiniteJ2Hencky: energy balance: 1.3e-03 ok 8.9e-03 with 64 steps, 1.3e-03 with 256
+CF1 FiniteJ2Hencky: dissipation: 0.0e+00 ok 
+CF1 FiniteJ2Hencky: convergence: 1.5e+00 ok changes 3.4e-05 and 2.3e-05
+CF1 FiniteJ2Hencky: elastic domain: 0.0e+00 ok 
+CF1 FiniteJ2Hencky: unload and reload: 4.8e-14 ok 
+CF1 FiniteJ2Hencky: rollback: 0.0e+00 ok 
+CF1 FiniteJ2Hencky: repeatable: 0.0e+00 ok 
+CF1 FiniteJ2Hencky: points: 0.0e+00 ok 
+CF1 FiniteJ2Hencky: parameters: 0.0e+00 ok 1 sets refused
+.CF1 FinitePerzynaHencky: zero: 0.0e+00 ok 
+CF1 FinitePerzynaHencky: initial tangent: 3.3e-01 ok skew part 0.0e+00
+CF1 FinitePerzynaHencky: objectivity: 2.8e-13 ok 
+CF1 FinitePerzynaHencky: symmetry: 4.9e-13 ok isotropic
+CF1 FinitePerzynaHencky: direction: - n/a claimed to be isotropic
+CF1 FinitePerzynaHencky: stress from energy: - n/a the law has a memory: see the energy balance
+CF1 FinitePerzynaHencky: tangent: 2.1e-09 ok largest at 80 % of the path
+CF1 FinitePerzynaHencky: tangent symmetric: 7.0e-16 ok 
+CF1 FinitePerzynaHencky: energy balance: 1.2e-03 ok 8.0e-03 with 64 steps, 1.2e-03 with 256
+CF1 FinitePerzynaHencky: dissipation: 8.6e-03 ok 
+CF1 FinitePerzynaHencky: convergence: 1.4e+00 ok changes 5.8e-05 and 4.0e-05
+CF1 FinitePerzynaHencky: elastic domain: 0.0e+00 ok 
+CF1 FinitePerzynaHencky: unload and reload: - n/a no elastic unloading claimed
+CF1 FinitePerzynaHencky: rollback: 0.0e+00 ok 
+CF1 FinitePerzynaHencky: repeatable: 0.0e+00 ok 
+CF1 FinitePerzynaHencky: points: 0.0e+00 ok 
+CF1 FinitePerzynaHencky: parameters: 0.0e+00 ok 1 sets refused
+.CF1 FiniteGTNHencky: zero: 0.0e+00 ok 
+CF1 FiniteGTNHencky: initial tangent: 3.3e-01 ok skew part 0.0e+00
+CF1 FiniteGTNHencky: objectivity: 1.0e-12 ok 
+CF1 FiniteGTNHencky: symmetry: 2.1e-12 ok isotropic
+CF1 FiniteGTNHencky: direction: - n/a claimed to be isotropic
+CF1 FiniteGTNHencky: stress from energy: - n/a the law has a memory: see the energy balance
+CF1 FiniteGTNHencky: tangent: 5.6e-09 ok largest at 30 % of the path
+CF1 FiniteGTNHencky: tangent symmetric: 3.7e-05 n/a not claimed to be symmetric
+CF1 FiniteGTNHencky: energy balance: 2.6e-04 ok 3.8e-03 with 64 steps, 2.6e-04 with 256
+CF1 FiniteGTNHencky: dissipation: 0.0e+00 ok 
+CF1 FiniteGTNHencky: convergence: 2.1e+00 ok changes 5.3e-03 and 2.6e-03
+CF1 FiniteGTNHencky: elastic domain: 0.0e+00 ok 
+CF1 FiniteGTNHencky: unload and reload: 1.6e-13 ok 
+CF1 FiniteGTNHencky: rollback: 0.0e+00 ok 
+CF1 FiniteGTNHencky: repeatable: 0.0e+00 ok 
+CF1 FiniteGTNHencky: points: 0.0e+00 ok 
+CF1 FiniteGTNHencky: parameters: 0.0e+00 ok 1 sets refused
+.CF1 LinearElastic: zero: 0.0e+00 ok 
+CF1 LinearElastic: initial tangent: 3.1e-01 ok skew part 0.0e+00
+CF1 LinearElastic: objectivity: - n/a small strain: not objective by definition; see the rotation limit of the solver
+CF1 LinearElastic: symmetry: 4.8e-16 ok isotropic
+CF1 LinearElastic: direction: - n/a claimed to be isotropic
+CF1 LinearElastic: stress from energy: 4.9e-13 ok 
+CF1 LinearElastic: tangent: 2.5e-13 ok largest at 55 % of the path
+CF1 LinearElastic: tangent symmetric: 0.0e+00 ok 
+CF1 LinearElastic: energy balance: 3.1e-16 ok 1.5e-16 with 64 steps, 3.1e-16 with 256
+CF1 LinearElastic: dissipation: - n/a no memory
+CF1 LinearElastic: convergence: 0.0e+00 ok does not depend on the step
+CF1 LinearElastic: elastic domain: 0.0e+00 ok 
+CF1 LinearElastic: unload and reload: - n/a no elastic unloading claimed
+CF1 LinearElastic: rollback: 0.0e+00 ok 
+CF1 LinearElastic: repeatable: 0.0e+00 ok 
+CF1 LinearElastic: points: 1.2e-16 ok 
+CF1 LinearElastic: parameters: - n/a no invalid parameter sets listed
+.CF1 J2Plasticity: zero: 0.0e+00 ok 
+CF1 J2Plasticity: initial tangent: 3.1e-01 ok skew part 0.0e+00
+CF1 J2Plasticity: objectivity: - n/a small strain: not objective by definition; see the rotation limit of the solver
+CF1 J2Plasticity: symmetry: 7.5e-16 ok isotropic
+CF1 J2Plasticity: direction: - n/a claimed to be isotropic
+CF1 J2Plasticity: stress from energy: - n/a the law has a memory: see the energy balance
+CF1 J2Plasticity: tangent: 2.3e-11 ok largest at 55 % of the path
+CF1 J2Plasticity: tangent symmetric: 8.2e-18 ok 
+CF1 J2Plasticity: energy balance: 1.2e-04 ok 1.8e-03 with 64 steps, 1.2e-04 with 256
+CF1 J2Plasticity: dissipation: 0.0e+00 ok 
+CF1 J2Plasticity: convergence: 2.0e+00 ok changes 2.0e-03 and 9.9e-04
+CF1 J2Plasticity: elastic domain: 0.0e+00 ok 
+CF1 J2Plasticity: unload and reload: 6.3e-17 ok 
+CF1 J2Plasticity: rollback: 0.0e+00 ok 
+CF1 J2Plasticity: repeatable: 0.0e+00 ok 
+CF1 J2Plasticity: points: 0.0e+00 ok 
+CF1 J2Plasticity: parameters: 0.0e+00 ok 1 sets refused
+.CF1 PhysicalJ2: zero: 0.0e+00 ok 
+CF1 PhysicalJ2: initial tangent: 3.3e-01 ok skew part 0.0e+00
+CF1 PhysicalJ2: objectivity: - n/a small strain: not objective by definition; see the rotation limit of the solver
+CF1 PhysicalJ2: symmetry: 8.5e-16 ok isotropic
+CF1 PhysicalJ2: direction: - n/a claimed to be isotropic
+CF1 PhysicalJ2: stress from energy: - n/a the law has a memory: see the energy balance
+CF1 PhysicalJ2: tangent: 1.4e-11 ok largest at 5 % of the path
+CF1 PhysicalJ2: tangent symmetric: 1.2e-17 ok 
+CF1 PhysicalJ2: energy balance: 3.9e-04 ok 3.1e-03 with 64 steps, 3.9e-04 with 256
+CF1 PhysicalJ2: dissipation: 0.0e+00 ok 
+CF1 PhysicalJ2: convergence: 2.2e+00 ok changes 1.1e-03 and 5.1e-04
+CF1 PhysicalJ2: elastic domain: 0.0e+00 ok 
+CF1 PhysicalJ2: unload and reload: 1.5e-16 ok 
+CF1 PhysicalJ2: rollback: 0.0e+00 ok 
+CF1 PhysicalJ2: repeatable: 0.0e+00 ok 
+CF1 PhysicalJ2: points: 0.0e+00 ok 
+CF1 PhysicalJ2: parameters: 0.0e+00 ok 4 sets refused
+.CF1 PhysicalJ2, Voce: zero: 0.0e+00 ok 
+CF1 PhysicalJ2, Voce: initial tangent: 3.3e-01 ok skew part 0.0e+00
+CF1 PhysicalJ2, Voce: objectivity: - n/a small strain: not objective by definition; see the rotation limit of the solver
+CF1 PhysicalJ2, Voce: symmetry: 1.1e-15 ok isotropic
+CF1 PhysicalJ2, Voce: direction: - n/a claimed to be isotropic
+CF1 PhysicalJ2, Voce: stress from energy: - n/a the law has a memory: see the energy balance
+CF1 PhysicalJ2, Voce: tangent: 2.4e-11 ok largest at 55 % of the path
+CF1 PhysicalJ2, Voce: tangent symmetric: 1.8e-17 ok 
+CF1 PhysicalJ2, Voce: energy balance: 8.0e-04 ok 4.6e-03 with 64 steps, 8.0e-04 with 256
+CF1 PhysicalJ2, Voce: dissipation: 0.0e+00 ok 
+CF1 PhysicalJ2, Voce: convergence: 2.1e+00 ok changes 1.7e-03 and 8.4e-04
+CF1 PhysicalJ2, Voce: elastic domain: 0.0e+00 ok 
+CF1 PhysicalJ2, Voce: unload and reload: 1.5e-16 ok 
+CF1 PhysicalJ2, Voce: rollback: 0.0e+00 ok 
+CF1 PhysicalJ2, Voce: repeatable: 0.0e+00 ok 
+CF1 PhysicalJ2, Voce: points: 8.9e-15 ok 
+CF1 PhysicalJ2, Voce: parameters: - n/a no invalid parameter sets listed
+.CF1 Perzyna: zero: 0.0e+00 ok 
+CF1 Perzyna: initial tangent: 3.3e-01 ok skew part 0.0e+00
+CF1 Perzyna: objectivity: - n/a small strain: not objective by definition; see the rotation limit of the solver
+CF1 Perzyna: symmetry: 6.8e-16 ok isotropic
+CF1 Perzyna: direction: - n/a claimed to be isotropic
+CF1 Perzyna: stress from energy: - n/a the law has a memory: see the energy balance
+CF1 Perzyna: tangent: 3.5e-11 ok largest at 30 % of the path
+CF1 Perzyna: tangent symmetric: 7.5e-18 ok 
+CF1 Perzyna: energy balance: 4.8e-04 ok 3.8e-03 with 64 steps, 4.8e-04 with 256
+CF1 Perzyna: dissipation: 0.0e+00 ok 
+CF1 Perzyna: convergence: 2.0e+00 ok changes 2.7e-03 and 1.3e-03
+CF1 Perzyna: elastic domain: 0.0e+00 ok 
+CF1 Perzyna: unload and reload: - n/a no elastic unloading claimed
+CF1 Perzyna: rollback: 0.0e+00 ok 
+CF1 Perzyna: repeatable: 0.0e+00 ok 
+CF1 Perzyna: points: 0.0e+00 ok 
+CF1 Perzyna: parameters: 0.0e+00 ok 1 sets refused
+.CF1 DruckerPrager: zero: 0.0e+00 ok 
+CF1 DruckerPrager: initial tangent: 3.3e-01 ok skew part 0.0e+00
+CF1 DruckerPrager: objectivity: - n/a small strain: not objective by definition; see the rotation limit of the solver
+CF1 DruckerPrager: symmetry: 7.6e-16 ok isotropic
+CF1 DruckerPrager: direction: - n/a claimed to be isotropic
+CF1 DruckerPrager: stress from energy: - n/a the law has a memory: see the energy balance
+CF1 DruckerPrager: tangent: 1.4e-11 ok largest at 55 % of the path
+CF1 DruckerPrager: tangent symmetric: 8.7e-17 ok 
+CF1 DruckerPrager: energy balance: 3.1e-04 ok 2.3e-03 with 64 steps, 3.1e-04 with 256
+CF1 DruckerPrager: dissipation: 0.0e+00 ok 
+CF1 DruckerPrager: convergence: 1.9e+00 ok changes 2.5e-03 and 1.3e-03
+CF1 DruckerPrager: elastic domain: 0.0e+00 ok 
+CF1 DruckerPrager: unload and reload: 1.1e-16 ok 
+CF1 DruckerPrager: rollback: 0.0e+00 ok 
+CF1 DruckerPrager: repeatable: 0.0e+00 ok 
+CF1 DruckerPrager: points: 0.0e+00 ok 
+CF1 DruckerPrager: parameters: 0.0e+00 ok 2 sets refused
+.CF1 DruckerPrager, not associated: zero: 0.0e+00 ok 
+CF1 DruckerPrager, not associated: initial tangent: 3.3e-01 ok skew part 0.0e+00
+CF1 DruckerPrager, not associated: objectivity: - n/a small strain: not objective by definition; see the rotation limit of the solver
+CF1 DruckerPrager, not associated: symmetry: 7.8e-16 ok isotropic
+CF1 DruckerPrager, not associated: direction: - n/a claimed to be isotropic
+CF1 DruckerPrager, not associated: stress from energy: - n/a the law has a memory: see the energy balance
+CF1 DruckerPrager, not associated: tangent: 1.7e-11 ok largest at 30 % of the path
+CF1 DruckerPrager, not associated: tangent symmetric: 8.3e-02 n/a not claimed to be symmetric
+CF1 DruckerPrager, not associated: energy balance: 6.6e-04 ok 3.7e-03 with 64 steps, 6.6e-04 with 256
+CF1 DruckerPrager, not associated: dissipation: 0.0e+00 ok 
+CF1 DruckerPrager, not associated: convergence: 2.0e+00 ok changes 1.7e-03 and 8.6e-04
+CF1 DruckerPrager, not associated: elastic domain: 0.0e+00 ok 
+CF1 DruckerPrager, not associated: unload and reload: 8.6e-17 ok 
+CF1 DruckerPrager, not associated: rollback: 0.0e+00 ok 
+CF1 DruckerPrager, not associated: repeatable: 0.0e+00 ok 
+CF1 DruckerPrager, not associated: points: 0.0e+00 ok 
+CF1 DruckerPrager, not associated: parameters: - n/a no invalid parameter sets listed
+.CF1 Chaboche: zero: 0.0e+00 ok 
+CF1 Chaboche: initial tangent: 3.3e-01 ok skew part 0.0e+00
+CF1 Chaboche: objectivity: - n/a small strain: not objective by definition; see the rotation limit of the solver
+CF1 Chaboche: symmetry: 9.1e-16 ok isotropic
+CF1 Chaboche: direction: - n/a claimed to be isotropic
+CF1 Chaboche: stress from energy: - n/a the law has a memory: see the energy balance
+CF1 Chaboche: tangent: 1.7e-11 ok largest at 55 % of the path
+CF1 Chaboche: tangent symmetric: 3.2e-03 n/a not claimed to be symmetric
+CF1 Chaboche: energy balance: 2.4e-03 ok 1.1e-02 with 64 steps, 2.4e-03 with 256
+CF1 Chaboche: dissipation: 0.0e+00 ok 
+CF1 Chaboche: convergence: 2.0e+00 ok changes 1.9e-03 and 9.4e-04
+CF1 Chaboche: elastic domain: 0.0e+00 ok 
+CF1 Chaboche: unload and reload: 1.4e-16 ok 
+CF1 Chaboche: rollback: 0.0e+00 ok 
+CF1 Chaboche: repeatable: 0.0e+00 ok 
+CF1 Chaboche: points: 0.0e+00 ok 
+CF1 Chaboche: parameters: 0.0e+00 ok 2 sets refused
+.CF1 Hill48: zero: 0.0e+00 ok 
+CF1 Hill48: initial tangent: 3.3e-01 ok skew part 0.0e+00
+CF1 Hill48: objectivity: - n/a small strain: not objective by definition; see the rotation limit of the solver
+CF1 Hill48: symmetry: 0.0e+00 ok 3 rotations of the group
+CF1 Hill48: direction: 4.4e-02 ok 
+CF1 Hill48: stress from energy: - n/a the law has a memory: see the energy balance
+CF1 Hill48: tangent: 4.0e-11 ok largest at 55 % of the path
+CF1 Hill48: tangent symmetric: 1.1e-16 ok 
+CF1 Hill48: energy balance: 3.5e-04 ok 3.0e-03 with 64 steps, 3.5e-04 with 256
+CF1 Hill48: dissipation: 0.0e+00 ok 
+CF1 Hill48: convergence: 2.1e+00 ok changes 1.4e-03 and 6.8e-04
+CF1 Hill48: elastic domain: 0.0e+00 ok 
+CF1 Hill48: unload and reload: 7.7e-17 ok 
+CF1 Hill48: rollback: 0.0e+00 ok 
+CF1 Hill48: repeatable: 0.0e+00 ok 
+CF1 Hill48: points: 8.6e-15 ok 
+CF1 Hill48: parameters: 0.0e+00 ok 1 sets refused
+.CF1 IsotropicDamage: zero: 0.0e+00 ok 
+CF1 IsotropicDamage: initial tangent: 4.0e-01 ok skew part 0.0e+00
+CF1 IsotropicDamage: objectivity: - n/a small strain: not objective by definition; see the rotation limit of the solver
+CF1 IsotropicDamage: symmetry: 1.1e-15 ok isotropic
+CF1 IsotropicDamage: direction: - n/a claimed to be isotropic
+CF1 IsotropicDamage: stress from energy: - n/a the law has a memory: see the energy balance
+CF1 IsotropicDamage: tangent: 2.6e-11 ok largest at 5 % of the path
+CF1 IsotropicDamage: tangent symmetric: 2.4e-01 n/a not claimed to be symmetric
+CF1 IsotropicDamage: energy balance: 7.8e-03 ok 3.3e-02 with 64 steps, 7.8e-03 with 256
+CF1 IsotropicDamage: dissipation: 0.0e+00 ok 
+CF1 IsotropicDamage: convergence: 0.0e+00 ok does not depend on the step
+CF1 IsotropicDamage: elastic domain: 0.0e+00 ok 
+CF1 IsotropicDamage: unload and reload: 0.0e+00 ok 
+CF1 IsotropicDamage: rollback: 0.0e+00 ok 
+CF1 IsotropicDamage: repeatable: 0.0e+00 ok 
+CF1 IsotropicDamage: points: 0.0e+00 ok 
+CF1 IsotropicDamage: parameters: 0.0e+00 ok 1 sets refused
+.CF1 GTN: zero: 0.0e+00 ok 
+CF1 GTN: initial tangent: 3.3e-01 ok skew part 0.0e+00
+CF1 GTN: objectivity: - n/a small strain: not objective by definition; see the rotation limit of the solver
+CF1 GTN: symmetry: 9.8e-16 ok isotropic
+CF1 GTN: direction: - n/a claimed to be isotropic
+CF1 GTN: stress from energy: - n/a the law has a memory: see the energy balance
+CF1 GTN: tangent: 1.7e-11 ok largest at 55 % of the path
+CF1 GTN: tangent symmetric: 1.4e-05 n/a not claimed to be symmetric
+CF1 GTN: energy balance: 1.2e-04 ok 2.2e-03 with 64 steps, 1.2e-04 with 256
+CF1 GTN: dissipation: 0.0e+00 ok 
+CF1 GTN: convergence: 1.9e+00 ok changes 4.8e-03 and 2.5e-03
+CF1 GTN: elastic domain: 0.0e+00 ok 
+CF1 GTN: unload and reload: 1.8e-16 ok 
+CF1 GTN: rollback: 0.0e+00 ok 
+CF1 GTN: repeatable: 0.0e+00 ok 
+CF1 GTN: points: 0.0e+00 ok 
+CF1 GTN: parameters: 0.0e+00 ok 2 sets refused
+.CF1 GTN, nucleation and coalescence: zero: 0.0e+00 ok 
+CF1 GTN, nucleation and coalescence: initial tangent: 3.3e-01 ok skew part 0.0e+00
+CF1 GTN, nucleation and coalescence: objectivity: - n/a small strain: not objective by definition; see the rotation limit of the solver
+CF1 GTN, nucleation and coalescence: symmetry: 1.4e-15 ok isotropic
+CF1 GTN, nucleation and coalescence: direction: - n/a claimed to be isotropic
+CF1 GTN, nucleation and coalescence: stress from energy: - n/a the law has a memory: see the energy balance
+CF1 GTN, nucleation and coalescence: tangent: 2.1e-11 ok largest at 5 % of the path
+CF1 GTN, nucleation and coalescence: tangent symmetric: 2.7e-04 n/a not claimed to be symmetric
+CF1 GTN, nucleation and coalescence: energy balance: 2.2e-05 ok 1.7e-03 with 64 steps, 2.2e-05 with 256
+CF1 GTN, nucleation and coalescence: dissipation: 0.0e+00 ok 
+CF1 GTN, nucleation and coalescence: convergence: 2.0e+00 ok changes 4.8e-03 and 2.4e-03
+CF1 GTN, nucleation and coalescence: elastic domain: 0.0e+00 ok 
+CF1 GTN, nucleation and coalescence: unload and reload: 8.3e-17 ok 
+CF1 GTN, nucleation and coalescence: rollback: 0.0e+00 ok 
+CF1 GTN, nucleation and coalescence: repeatable: 0.0e+00 ok 
+CF1 GTN, nucleation and coalescence: points: 0.0e+00 ok 
+CF1 GTN, nucleation and coalescence: parameters: - n/a no invalid parameter sets listed
+.CF1 NortonCreep: zero: 0.0e+00 ok 
+CF1 NortonCreep: initial tangent: 3.3e-01 ok skew part 0.0e+00
+CF1 NortonCreep: objectivity: - n/a small strain: not objective by definition; see the rotation limit of the solver
+CF1 NortonCreep: symmetry: 7.1e-16 ok isotropic
+CF1 NortonCreep: direction: - n/a claimed to be isotropic
+CF1 NortonCreep: stress from energy: - n/a the law has a memory: see the energy balance
+CF1 NortonCreep: tangent: 2.1e-11 ok largest at 30 % of the path
+CF1 NortonCreep: tangent symmetric: 4.0e-18 ok 
+CF1 NortonCreep: energy balance: 6.0e-04 ok 5.1e-03 with 64 steps, 6.0e-04 with 256
+CF1 NortonCreep: dissipation: 1.6e-04 ok 
+CF1 NortonCreep: convergence: 2.1e+00 ok changes 1.6e-03 and 7.9e-04
+CF1 NortonCreep: elastic domain: - n/a no elastic domain claimed
+CF1 NortonCreep: unload and reload: - n/a no elastic unloading claimed
+CF1 NortonCreep: rollback: 0.0e+00 ok 
+CF1 NortonCreep: repeatable: 0.0e+00 ok 
+CF1 NortonCreep: points: 0.0e+00 ok 
+CF1 NortonCreep: parameters: 0.0e+00 ok 1 sets refused
+.CF1 NortonBaileyCreep: zero: 0.0e+00 ok 
+CF1 NortonBaileyCreep: initial tangent: 3.3e-01 ok skew part 0.0e+00
+CF1 NortonBaileyCreep: objectivity: - n/a small strain: not objective by definition; see the rotation limit of the solver
+CF1 NortonBaileyCreep: symmetry: 6.9e-16 ok isotropic
+CF1 NortonBaileyCreep: direction: - n/a claimed to be isotropic
+CF1 NortonBaileyCreep: stress from energy: - n/a the law has a memory: see the energy balance
+CF1 NortonBaileyCreep: tangent: 2.5e-11 ok largest at 55 % of the path
+CF1 NortonBaileyCreep: tangent symmetric: 3.8e-18 ok 
+CF1 NortonBaileyCreep: energy balance: 1.3e-03 ok 7.1e-03 with 64 steps, 1.3e-03 with 256
+CF1 NortonBaileyCreep: dissipation: 3.3e-04 ok 
+CF1 NortonBaileyCreep: convergence: 2.0e+00 ok changes 2.7e-03 and 1.4e-03
+CF1 NortonBaileyCreep: elastic domain: - n/a no elastic domain claimed
+CF1 NortonBaileyCreep: unload and reload: - n/a no elastic unloading claimed
+CF1 NortonBaileyCreep: rollback: 0.0e+00 ok 
+CF1 NortonBaileyCreep: repeatable: 0.0e+00 ok 
+CF1 NortonBaileyCreep: points: 0.0e+00 ok 
+CF1 NortonBaileyCreep: parameters: - n/a no invalid parameter sets listed
+.CF1 CreepPlasticJ2: zero: 0.0e+00 ok 
+CF1 CreepPlasticJ2: initial tangent: 3.3e-01 ok skew part 0.0e+00
+CF1 CreepPlasticJ2: objectivity: - n/a small strain: not objective by definition; see the rotation limit of the solver
+CF1 CreepPlasticJ2: symmetry: 9.0e-16 ok isotropic
+CF1 CreepPlasticJ2: direction: - n/a claimed to be isotropic
+CF1 CreepPlasticJ2: stress from energy: - n/a the law has a memory: see the energy balance
+CF1 CreepPlasticJ2: tangent: 1.4e-11 ok largest at 30 % of the path
+CF1 CreepPlasticJ2: tangent symmetric: 1.5e-17 ok 
+CF1 CreepPlasticJ2: energy balance: 4.6e-04 ok 3.8e-03 with 64 steps, 4.6e-04 with 256
+CF1 CreepPlasticJ2: dissipation: 2.0e-04 ok 
+CF1 CreepPlasticJ2: convergence: 2.1e+00 ok changes 9.5e-04 and 4.5e-04
+CF1 CreepPlasticJ2: elastic domain: - n/a no elastic domain claimed
+CF1 CreepPlasticJ2: unload and reload: - n/a no elastic unloading claimed
+CF1 CreepPlasticJ2: rollback: 0.0e+00 ok 
+CF1 CreepPlasticJ2: repeatable: 0.0e+00 ok 
+CF1 CreepPlasticJ2: points: 0.0e+00 ok 
+CF1 CreepPlasticJ2: parameters: - n/a no invalid parameter sets listed
+.CF1 GeneralizedMaxwell: zero: 0.0e+00 ok 
+CF1 GeneralizedMaxwell: initial tangent: 3.3e-01 ok skew part 0.0e+00
+CF1 GeneralizedMaxwell: objectivity: - n/a small strain: not objective by definition; see the rotation limit of the solver
+CF1 GeneralizedMaxwell: symmetry: 4.7e-16 ok isotropic
+CF1 GeneralizedMaxwell: direction: - n/a claimed to be isotropic
+CF1 GeneralizedMaxwell: stress from energy: - n/a the law has a memory: see the energy balance
+CF1 GeneralizedMaxwell: tangent: 3.0e-13 ok largest at 55 % of the path
+CF1 GeneralizedMaxwell: tangent symmetric: 0.0e+00 ok 
+CF1 GeneralizedMaxwell: energy balance: 2.6e-05 ok 4.2e-04 with 64 steps, 2.6e-05 with 256
+CF1 GeneralizedMaxwell: dissipation: 5.7e-03 ok 
+CF1 GeneralizedMaxwell: convergence: 9.4e-17 ok does not depend on the step
+CF1 GeneralizedMaxwell: elastic domain: - n/a no elastic domain claimed
+CF1 GeneralizedMaxwell: unload and reload: - n/a no elastic unloading claimed
+CF1 GeneralizedMaxwell: rollback: 0.0e+00 ok 
+CF1 GeneralizedMaxwell: repeatable: 0.0e+00 ok 
+CF1 GeneralizedMaxwell: points: 0.0e+00 ok 
+CF1 GeneralizedMaxwell: parameters: 0.0e+00 ok 1 sets refused
+.CF1 AnisotropicMaxwell: zero: 0.0e+00 ok 
+CF1 AnisotropicMaxwell: initial tangent: 4.9e-02 ok skew part 0.0e+00
+CF1 AnisotropicMaxwell: objectivity: - n/a small strain: not objective by definition; see the rotation limit of the solver
+CF1 AnisotropicMaxwell: symmetry: 0.0e+00 ok 3 rotations of the group
+CF1 AnisotropicMaxwell: direction: 8.5e-01 ok 
+CF1 AnisotropicMaxwell: stress from energy: - n/a the law has a memory: see the energy balance
+CF1 AnisotropicMaxwell: tangent: 1.5e-13 ok largest at 30 % of the path
+CF1 AnisotropicMaxwell: tangent symmetric: 0.0e+00 ok 
+CF1 AnisotropicMaxwell: energy balance: 8.7e-06 ok 1.4e-04 with 64 steps, 8.7e-06 with 256
+CF1 AnisotropicMaxwell: dissipation: 2.6e-03 ok 
+CF1 AnisotropicMaxwell: convergence: 1.1e-16 ok does not depend on the step
+CF1 AnisotropicMaxwell: elastic domain: - n/a no elastic domain claimed
+CF1 AnisotropicMaxwell: unload and reload: - n/a no elastic unloading claimed
+CF1 AnisotropicMaxwell: rollback: 0.0e+00 ok 
+CF1 AnisotropicMaxwell: repeatable: 0.0e+00 ok 
+CF1 AnisotropicMaxwell: points: 3.3e-18 ok 
+CF1 AnisotropicMaxwell: parameters: - n/a no invalid parameter sets listed
+.CF1 AdiabaticPerzyna: zero: 0.0e+00 ok 
+CF1 AdiabaticPerzyna: initial tangent: 3.3e-01 ok skew part 0.0e+00
+CF1 AdiabaticPerzyna: objectivity: - n/a small strain: not objective by definition; see the rotation limit of the solver
+CF1 AdiabaticPerzyna: symmetry: 9.5e-16 ok isotropic
+CF1 AdiabaticPerzyna: direction: - n/a claimed to be isotropic
+CF1 AdiabaticPerzyna: stress from energy: - n/a the law has a memory: see the energy balance
+CF1 AdiabaticPerzyna: tangent: 2.3e-11 ok largest at 30 % of the path
+CF1 AdiabaticPerzyna: tangent symmetric: 7.5e-18 n/a not claimed to be symmetric
+CF1 AdiabaticPerzyna: energy balance: 4.8e-04 ok 3.7e-03 with 64 steps, 4.8e-04 with 256
+CF1 AdiabaticPerzyna: dissipation: 0.0e+00 ok 
+CF1 AdiabaticPerzyna: convergence: 2.0e+00 ok changes 2.7e-03 and 1.3e-03
+CF1 AdiabaticPerzyna: elastic domain: 0.0e+00 ok 
+CF1 AdiabaticPerzyna: unload and reload: - n/a no elastic unloading claimed
+CF1 AdiabaticPerzyna: rollback: 0.0e+00 ok 
+CF1 AdiabaticPerzyna: repeatable: 0.0e+00 ok 
+CF1 AdiabaticPerzyna: points: 0.0e+00 ok 
+CF1 AdiabaticPerzyna: parameters: 0.0e+00 ok 2 sets refused
+.CF1 ThermoElasticPoint: zero: 0.0e+00 ok 
+CF1 ThermoElasticPoint: initial tangent: 3.1e-01 ok skew part 0.0e+00
+CF1 ThermoElasticPoint: objectivity: - n/a small strain: not objective by definition; see the rotation limit of the solver
+CF1 ThermoElasticPoint: symmetry: 4.9e-16 ok isotropic
+CF1 ThermoElasticPoint: direction: - n/a claimed to be isotropic
+CF1 ThermoElasticPoint: stress from energy: - n/a the law has a memory: see the energy balance
+CF1 ThermoElasticPoint: tangent: 3.8e-13 ok largest at 30 % of the path
+CF1 ThermoElasticPoint: tangent symmetric: 0.0e+00 ok 
+CF1 ThermoElasticPoint: energy balance: - n/a the law gives no energy
+CF1 ThermoElasticPoint: dissipation: - n/a no memory
+CF1 ThermoElasticPoint: convergence: 0.0e+00 ok does not depend on the step
+CF1 ThermoElasticPoint: elastic domain: 0.0e+00 ok 
+CF1 ThermoElasticPoint: unload and reload: - n/a no elastic unloading claimed
+CF1 ThermoElasticPoint: rollback: 0.0e+00 ok 
+CF1 ThermoElasticPoint: repeatable: 0.0e+00 ok 
+CF1 ThermoElasticPoint: points: 0.0e+00 ok 
+CF1 ThermoElasticPoint: parameters: 0.0e+00 ok 1 sets refused
+.CF1 CuringThermoElasticPoint: zero: 0.0e+00 ok 
+CF1 CuringThermoElasticPoint: initial tangent: 2.1e-01 ok skew part 0.0e+00
+CF1 CuringThermoElasticPoint: objectivity: - n/a small strain: not objective by definition; see the rotation limit of the solver
+CF1 CuringThermoElasticPoint: symmetry: 8.7e-16 ok isotropic
+CF1 CuringThermoElasticPoint: direction: - n/a claimed to be isotropic
+CF1 CuringThermoElasticPoint: stress from energy: - n/a the law has a memory: see the energy balance
+CF1 CuringThermoElasticPoint: tangent: 3.3e-13 ok largest at 55 % of the path
+CF1 CuringThermoElasticPoint: tangent symmetric: 0.0e+00 ok 
+CF1 CuringThermoElasticPoint: energy balance: - n/a the law gives no energy
+CF1 CuringThermoElasticPoint: dissipation: - n/a the law gives no dissipation
+CF1 CuringThermoElasticPoint: convergence: 2.0e+00 ok changes 2.7e-03 and 1.4e-03
+CF1 CuringThermoElasticPoint: elastic domain: - n/a no elastic domain claimed
+CF1 CuringThermoElasticPoint: unload and reload: - n/a no elastic unloading claimed
+CF1 CuringThermoElasticPoint: rollback: 0.0e+00 ok 
+CF1 CuringThermoElasticPoint: repeatable: 0.0e+00 ok 
+CF1 CuringThermoElasticPoint: points: 0.0e+00 ok 
+CF1 CuringThermoElasticPoint: parameters: - n/a no invalid parameter sets listed
+.CF1 CrystallisingThermoElasticPoint: zero: - n/a crystallisation shrinks the material: stress without strain is right
+CF1 CrystallisingThermoElasticPoint: initial tangent: 1.4e-01 ok skew part 0.0e+00
+CF1 CrystallisingThermoElasticPoint: objectivity: - n/a small strain: not objective by definition; see the rotation limit of the solver
+CF1 CrystallisingThermoElasticPoint: symmetry: 6.4e-16 ok isotropic
+CF1 CrystallisingThermoElasticPoint: direction: - n/a claimed to be isotropic
+CF1 CrystallisingThermoElasticPoint: stress from energy: - n/a the law has a memory: see the energy balance
+CF1 CrystallisingThermoElasticPoint: tangent: 1.2e-12 ok largest at 80 % of the path
+CF1 CrystallisingThermoElasticPoint: tangent symmetric: 0.0e+00 ok 
+CF1 CrystallisingThermoElasticPoint: energy balance: - n/a the law gives no energy
+CF1 CrystallisingThermoElasticPoint: dissipation: - n/a the law gives no dissipation
+CF1 CrystallisingThermoElasticPoint: convergence: 0.0e+00 ok does not depend on the step
+CF1 CrystallisingThermoElasticPoint: elastic domain: - n/a no elastic domain claimed
+CF1 CrystallisingThermoElasticPoint: unload and reload: - n/a no elastic unloading claimed
+CF1 CrystallisingThermoElasticPoint: rollback: 0.0e+00 ok 
+CF1 CrystallisingThermoElasticPoint: repeatable: 0.0e+00 ok 
+CF1 CrystallisingThermoElasticPoint: points: 0.0e+00 ok 
+CF1 CrystallisingThermoElasticPoint: parameters: - n/a no invalid parameter sets listed
+.CF2: 32 cases of 29 classes
+.CF3 residual stress: found by zero, symmetry, elastic domain; zero: 5.043328592578715e-10 
+.CF3 ageing without strain: found by zero, elastic domain, unload and reload; zero: 1e-09 
+.CF3 small-strain law with a rotation: found by objectivity, tangent, energy balance; objectivity: 197.32629239161372 
+.CF3 Kirchhoff stress for S: found by objectivity, tangent, energy balance; objectivity: 0.20752805681836153 
+.CF3 one softer direction: found by initial tangent, symmetry, tangent symmetric; symmetry: 9.767902549814748e-07 isotropic
+.CF3 Hill48 claimed isotropic: found by symmetry; symmetry: 0.04202862961192254 isotropic
+.CF3 AnisotropicMaxwell claimed isotropic: found by symmetry; symmetry: 0.9052355131749372 isotropic
+.CF3 FiberTension claimed isotropic: found by symmetry; symmetry: 0.014627023549895698 isotropic
+.CF3 J2 claimed to have a fibre: found by direction; direction: 5.448480295335677e-16 
+.CF3 stress not from the energy: found by stress from energy; stress from energy: 0.1000000001502236 
+.CF3 tangent 0.01 % too stiff: found by tangent; tangent: 9.999000096116441e-05 largest at 80 % of the path
+.CF3 symmetrised tangent: found by tangent; tangent: 0.04156226591891322 largest at 55 % of the path
+.CF3 skew tangent claimed symmetric: found by tangent symmetric; tangent symmetric: 0.08305283355535246 
+.CF3 energy 10 % too small: found by energy balance; energy balance: 0.008222522170514853 5.5e-03 with 64 steps, 8.2e-03 with 256
+.CF3 dissipation with the wrong sign: found by energy balance, dissipation; dissipation: -212718.29350885228 
+.CF3 error per step: found by energy balance, convergence; convergence: 0.4801042737140886 changes 8.4e-02 and 1.8e-01
+.CF3 flow inside the yield surface: found by elastic domain, unload and reload; elastic domain: 1.2000000000000002e-05 
+.CF3 healing in elastic steps: found by unload and reload; unload and reload: 7.032567849131859e-09 
+.CF3 elastic domain claimed too large: found by elastic domain; elastic domain: 0.39327453326585393 
+.CF3 writes into the committed state: found by rollback; rollback: 1.0 the committed state was changed
+.CF3 noise: found by rollback, repeatable; repeatable: 6.91393361615009e-15 
+.CF3 points that see each other: found by symmetry, points; points: 6.71998274792662e-10 
+.CF3 accepts a negative yield stress: found by parameters; parameters: 1.0 accepted: set 0
+...
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+58 passed in 36.76s

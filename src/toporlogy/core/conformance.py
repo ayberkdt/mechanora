@@ -4,7 +4,7 @@
 :func:`check_law` drives a law (any object with the interface of
 :class:`~toporlogy.core.constitutive.ConstitutiveModel`) along a closed, non-proportional strain path and measures what
 has to hold for a law of its kind. Not every property has to hold for every law, so a :class:`LawCase` states what is
-claimed: an elastic domain, isotropy or a group of rotations, a symmetric tangent, state fields that count time. A check
+claimed: an elastic domain, isotropy or a group of rotations, a symmetric tangent, state fields that only count. A check
 that does not apply says so and gives the reason; it does not count as passed.
 
 ==================  ================================================================================================
@@ -67,8 +67,9 @@ class LawCase:
     for the path in seconds (0: the law does not know time); ``temperature``: kelvin, constant along the path;
     ``elastic``: strain size within which the response is elastic (None: no such domain); ``reloads``: a small step
     back after flow is elastic; ``symmetry``: None for an isotropic law, else rotations that leave the law unchanged;
-    ``symmetric_tangent``; ``clock``: state fields that change with time alone; ``invalid``: constructors with
-    parameters that have to be refused; ``skip``: check → reason, for one that does not fit the law."""
+    ``symmetric_tangent``; ``counters``: state fields that change without any effect on the response so far (time
+    under load, largest strain met); ``invalid``: constructors with parameters that have to be refused; ``skip``:
+    check → reason, for one that does not fit the law."""
 
     model: Any
     amplitude: float
@@ -78,7 +79,7 @@ class LawCase:
     reloads: bool = False
     symmetry: tuple[np.ndarray, ...] | None = None
     symmetric_tangent: bool = True
-    clock: tuple[str, ...] = ()
+    counters: tuple[str, ...] = ()
     invalid: tuple[Callable[[], Any], ...] = ()
     skip: Mapping[str, str] | None = None
 
@@ -180,11 +181,11 @@ class _Driver:
         return max(float(self.plain(self.steps)["size"]), 1e-300)
 
     def state_change(self, a: Mapping[str, Any], b: Mapping[str, Any]) -> float:
-        """Largest change of a state field relative to its size (at least 1); fields that count time are left out."""
+        """Largest change of a state field relative to its size (at least 1); fields that only count are left out."""
         worst = 0.0
         for k in b:
             x, y = np.asarray(a[k], float), np.asarray(b[k], float)
-            if k not in self.case.clock and y.size:
+            if k not in self.case.counters and y.size:
                 worst = max(worst, float(np.abs(x - y).max()) / max(1.0, float(np.abs(y).max())))
         return worst
 
