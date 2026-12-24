@@ -24,3 +24,17 @@ Pilots, not kept: tangent 4e-11; strip with 40 elements 0.016 % (deflection) and
 | NS6 | refusals | — | — |
 
 Not checked here: rotations above ten degrees, curved shells that collapse with mode jumps, plasticity.
+
+## Result
+
+Added after the run; everything above is as committed before it. Log: `docs/olcumler/sd7a_ilk_kosu.txt`. All six checks passed in the first run.
+
+| ID | Result |
+|---|---|
+| NS1 | 1e-10; 6e-5 |
+| NS2 | 40 elements: deflection 0.016 %, force 0.035 %; orders 2.4 and 1.6 |
+| NS3 | −0.35 % at w = 0.24 t to −2.3 % at w = 1.9 t |
+| NS4, not run before | bifurcation factor 77.07 linear, 76.84 from Southwell's line, −0.30 %; imperfection 0.01009 mm instead of 0.01 |
+| NS5, not run before | two limit points passed; largest error 0.34 % of the limit load; largest slope 7.9° |
+
+The deviation from Levy grows with the load and does not shrink with the mesh. The strip and the arch, whose closed forms solve the same equations exactly, agree ten times better, so the few terms of the old series are the likelier reason. This was not examined further.

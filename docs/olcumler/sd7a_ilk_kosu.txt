@@ -1,0 +1,28 @@
+NS1 tangent 9.598948778729724e-11 small load against the linear shell 6.0561825250615055e-05
+.NS2 deflection and force [(0.003578679490526593, 0.004018926081851948), (0.0008362322638906239, 0.0010851265125555454), (0.00016078105724792735, 0.0003545853328899007)] orders [2.37880626 1.61365849] deflection over thickness 2.363687168842607
+.NS3 [-0.0035 -0.0044 -0.0059 -0.0099 -0.0123 -0.0154 -0.0169 -0.0188 -0.0225]
+.NS4 linear [77.07303876 84.28037431] Southwell 76.84434896353726 ratio -0.002967182833138793 imperfection 0.010085119960022247 largest deflection 0.09353755891614164
+.NS5 points 11 largest error over the limit load 0.003352823708977371 limit -0.0020369363942003282 turning points 2 rotation 0.13827472050711226
+..
+==================================== PASSES ====================================
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+============================= slowest 5 durations ==============================
+1.29s call     tests/toporlogy/test_shell_nonlinear.py::test_ns3_clamped_square_plate
+0.98s call     tests/toporlogy/test_shell_nonlinear.py::test_ns4_southwell_finds_the_bifurcation_of_a_sandwich
+0.19s call     tests/toporlogy/test_shell_nonlinear.py::test_ns2_strip_with_fixed_ends_under_pressure
+0.16s call     tests/toporlogy/test_shell_nonlinear.py::test_ns5_a_shallow_arch_snaps_through
+0.07s call     tests/toporlogy/test_shell_nonlinear.py::test_ns1_tangent_and_small_loads
+=========================== short test summary info ============================
+PASSED tests/toporlogy/test_shell_nonlinear.py::test_ns1_tangent_and_small_loads
+PASSED tests/toporlogy/test_shell_nonlinear.py::test_ns2_strip_with_fixed_ends_under_pressure
+PASSED tests/toporlogy/test_shell_nonlinear.py::test_ns3_clamped_square_plate
+PASSED tests/toporlogy/test_shell_nonlinear.py::test_ns4_southwell_finds_the_bifurcation_of_a_sandwich
+PASSED tests/toporlogy/test_shell_nonlinear.py::test_ns5_a_shallow_arch_snaps_through
+PASSED tests/toporlogy/test_shell_nonlinear.py::test_ns6_refusals
+6 passed in 3.24s
