@@ -1,0 +1,47 @@
+LO1 5.029096561598393e-16
+.LO2 stacks 0.0 bounds 7.434394577732206e-10 a point outside 0.10894437771985403
+.LO3 1.0 margin 242823.10100476653 bound 242823.10100476554 mixtures 242823.10100476554 all 43046721 sequences 242823.10100476557 (45.0, 45.0, 45.0, 45.0, 45.0, 45.0, 45.0, 45.0, 45.0, 45.0, 45.0, 45.0, 45.0, 45.0, 45.0, 45.0)
+.LO3 2.0 margin 695781.3203415452 bound 695781.3203415426 mixtures 695814.2406724108 all 43046721 sequences 695781.3203415426 (45.0, 90.0, 90.0, 90.0, 90.0, 45.0, 90.0, 90.0, 90.0, 90.0, 90.0, 90.0, 90.0, 90.0, 90.0, 45.0)
+.LO4 free (45.0, 90.0, 90.0, 90.0, 45.0, 90.0, 90.0, 90.0) 0.7527472242025188 all 0.7527472242025188 [-45.  90.  90.  90.  45.  90.  90.  90.] mixtures 0.7533697583733964
+.LO4 balanced (45.0, 90.0, 90.0, 90.0, -45.0, 90.0, 90.0, 90.0) 0.7527472242025188 all 0.7527472242025188 [-45.  90.  90.  90.  45.  90.  90.  90.] mixtures 0.7533697583733964
+.LO4 workshop (45.0, 90.0, 90.0, 45.0, 90.0, -45.0, -45.0, 0.0) 0.7330396231219879 all 0.7330396231219878 [-45.  90.  90. -45.  90.  45.  45.   0.] mixtures 0.7400337682427134
+.LO4 runs (90.0, -45.0, 90.0, -45.0, 90.0, 45.0, 90.0, 45.0) 0.7520109984003372 all 0.7520109984003371 [ 90. -45.  90.  45.  90.  45.  90. -45.] mixtures 0.7533697583733965
+.LO4 shares (0.0, 90.0, 90.0, 45.0, 45.0, -45.0, -45.0, 0.0) 0.5615999576736286 all 0.5615999576736285 [  0.  90.  90.  45.  45. -45. -45.   0.] mixtures 0.5615999576736285
+.LO5 (-45.0, 45.0, 45.0, -45.0, 0.0) 0.5167696009099756 bound 0.5167696009100102 checked 4 of 186 best of all (0.5167696009099756, (-45.0, 45.0, 45.0, -45.0, 0.0)) {'buckling 0': 0.5167696009099756, 'frequency': 2.3077395870513686}
+.LO6 24 plies (-45.0, -45.0, 0.0, 45.0, 45.0, 45.0, 90.0, -45.0, 90.0, 45.0, 0.0, -45.0) {'buckling 0': 1.1019192381335898, 'buckling 1': 2.6265085828866415, 'frequency': 1.889862415208537} two plies fewer: at most 0.9163420657287876 mixtures 1.2044342809762087
+.LO7 traced paths 1.4335334468830974e-06 derivatives [1.03298506e-12 3.27351177e-11 7.75341274e-11]
+.LO8 factor, smallest radius, divergence: free (0.43006850912743627, 39.04160997764434, 0.02458052088330504) with 635 mm (0.3055332653961564, 634.9879801309551, 0.0019900290068684454) best straight fibres 0.26264676219950317 price 0.2895707104525016
+..
+==================================== PASSES ====================================
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+============================= slowest 8 durations ==============================
+171.49s call     tests/toporlogy/test_laminate_optimization.py::test_lo8_the_price_of_a_turning_radius
+17.11s call     tests/toporlogy/test_laminate_optimization.py::test_lo3_the_best_of_43_million_sequences[2.0-695781.3]
+16.53s call     tests/toporlogy/test_laminate_optimization.py::test_lo3_the_best_of_43_million_sequences[1.0-242823.1]
+14.66s call     tests/toporlogy/test_laminate_optimization.py::test_lo5_finite_elements_against_all_sequences
+9.48s call     tests/toporlogy/test_laminate_optimization.py::test_lo7_curvature_of_the_paths
+5.83s call     tests/toporlogy/test_laminate_optimization.py::test_lo2_the_set_of_all_laminates
+2.82s call     tests/toporlogy/test_laminate_optimization.py::test_lo4_rules_against_all_65536_sequences[shares]
+1.60s call     tests/toporlogy/test_laminate_optimization.py::test_lo6_the_thinnest_laminate_and_the_price_of_whole_plies
+=========================== short test summary info ============================
+PASSED tests/toporlogy/test_laminate_optimization.py::test_lo1_stiffness_from_twelve_numbers
+PASSED tests/toporlogy/test_laminate_optimization.py::test_lo2_the_set_of_all_laminates
+PASSED tests/toporlogy/test_laminate_optimization.py::test_lo3_the_best_of_43_million_sequences[1.0-242823.1]
+PASSED tests/toporlogy/test_laminate_optimization.py::test_lo3_the_best_of_43_million_sequences[2.0-695781.3]
+PASSED tests/toporlogy/test_laminate_optimization.py::test_lo4_rules_against_all_65536_sequences[free]
+PASSED tests/toporlogy/test_laminate_optimization.py::test_lo4_rules_against_all_65536_sequences[balanced]
+PASSED tests/toporlogy/test_laminate_optimization.py::test_lo4_rules_against_all_65536_sequences[workshop]
+PASSED tests/toporlogy/test_laminate_optimization.py::test_lo4_rules_against_all_65536_sequences[runs]
+PASSED tests/toporlogy/test_laminate_optimization.py::test_lo4_rules_against_all_65536_sequences[shares]
+PASSED tests/toporlogy/test_laminate_optimization.py::test_lo5_finite_elements_against_all_sequences
+PASSED tests/toporlogy/test_laminate_optimization.py::test_lo6_the_thinnest_laminate_and_the_price_of_whole_plies
+PASSED tests/toporlogy/test_laminate_optimization.py::test_lo7_curvature_of_the_paths
+PASSED tests/toporlogy/test_laminate_optimization.py::test_lo8_the_price_of_a_turning_radius
+PASSED tests/toporlogy/test_laminate_optimization.py::test_lo9_refusals_and_the_rule_checker
+14 passed in 242.99s (0:04:02)

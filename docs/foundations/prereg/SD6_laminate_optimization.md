@@ -34,3 +34,33 @@ Pilots, not kept: the 64-ply problem of LO3 gives 242 823.10 and 695 781.32 with
 | LO9 | the rule checker by hand, refusals | — | — |
 
 Not checked here: strength inside the search (it can be a further check, without a cut), several zones with ply drops, gaps and overlaps.
+
+## Result
+
+Added after the runs; everything above is as committed before the first one. Logs: `docs/olcumler/sd6_ilk_kosu.txt`, `docs/olcumler/sd6_son_kosu.txt`.
+
+| ID | Run 1 | Last run |
+|---|---|---|
+| LO1 | passed | 5e-16 |
+| LO2 | **failed**: 2000 random directions did not find the point outside | passed with a linear program for the distance: stacks 0, bounds 7e-10, point outside 0.109 |
+| LO3 | **failed** by rounding, 1e-15 | 242 823.101 and 695 781.320, equal to the best of all 43 046 721 sequences to 5e-15 and to the published numbers; whole plies cost 0 and 0.005 % |
+| LO4 | **failed**: one set of rules has no solution | five sets, each equal to the best of 65 536 sequences to 2e-16 |
+| LO5 | passed | the best of 186 admissible sequences found and proven after 4 finite element checks |
+| LO6 | passed | 24 plies; with 22 plies no sequence passes 0.916 of the requirements |
+| LO7 | passed | paths 1.4e-6, derivatives 1e-12 to 8e-11 |
+| LO8 | **failed**: the optimiser stopped after two steps | passed, slow test: see below |
+| LO9 | passed | passed |
+
+| Panel of LO8, same mass | Buckling factor | Smallest radius (mm) | κ⊥ (1/mm) |
+|---|---:|---:|---:|
+| best straight fibres | 0.263 | ∞ | 0 |
+| steered, radius at least 635 mm | 0.306 (+16 %) | 635.0 | 0.0020 |
+| steered, no limit | 0.430 (+64 %) | 39 | 0.025 |
+
+**The price of the turning radius is 29 %** of what the free design promises. Most of the gain from steering that the free design shows cannot be laid. The convergence of the paths is also twelve times larger in it. These are local optima of one start; there is no bound here as there is for the sequences.
+
+**What the bound is worth.** With the same few finite element analyses that a genetic algorithm needs for one part of its first generation, LO5 and LO6 end with a statement about all sequences. In LO6 this excludes the next thinner laminate, which no search without a bound can do.
+
+**LO2 changed the method.** The support function describes the set of all laminates exactly, but looking for a violated direction at random does not work in eight dimensions. `distance_to_laminates` solves a linear program instead.
+
+**Faults of the tests.** LO3 compared two numbers that are equal without a tolerance. In LO4 the rule "no two equal plies in a row" cannot be met by a solid symmetric laminate, whose middle ply is doubled by its mirror image; the search said so, and the set now allows runs of three. In LO8 the default stop of `Study`, a design change below 1 %, ended the run after two steps; the study reported the result as not feasible.

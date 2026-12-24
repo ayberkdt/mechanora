@@ -11,8 +11,8 @@ import torch
 from test_laminate_study import CFRP, _differences, held
 
 from toporlogy.core.laminate import Laminate, Ply, abd_matrix
-from toporlogy.core.lamination import (LaminationParameters, lamination_parameters, laminate_stiffness, leaves_the_set,
-                                       support)
+from toporlogy.core.lamination import (LaminationParameters, distance_to_laminates, lamination_parameters,
+                                       laminate_stiffness, support)
 from toporlogy.core.linear_elastic import ElasticTensor
 from toporlogy.fem.laminated_shell import LaminatedShell
 from toporlogy.fem.shell import flat_rectangle
@@ -48,8 +48,7 @@ def test_lo1_stiffness_from_twelve_numbers() -> None:
 
 def test_lo2_the_set_of_all_laminates() -> None:
     rng = np.random.default_rng(5)
-    inside = max(leaves_the_set(lamination_parameters([*a, *a[::-1]]), None, 200, k)
-                 for k, a in enumerate(rng.uniform(-90, 90, (20, 6))))
+    inside = max(distance_to_laminates(lamination_parameters([*a, *a[::-1]])) for a in rng.uniform(-90, 90, (20, 5)))
     # single components: ¼(ξᴬ + 1)³ − 1 ≤ ξᴰ ≤ ¼(ξᴬ − 1)³ + 1, reached by 0° and 90° plies in two blocks
     worst = 0.0
     for x in (-0.6, 0.1, 0.7):
@@ -62,7 +61,7 @@ def test_lo2_the_set_of_all_laminates() -> None:
             v = support([-s * lam, 0, 0, 0], [s, 0, 0, 0], (0.0, 90.0), 2000)
             worst = max(worst, 1e-2 * abs(v - (s * (0.25 * (x - s) ** 3 + s) - s * lam * x)))
     zero = np.zeros(4)
-    beyond = leaves_the_set(LaminationParameters(np.array([0.5, -0.8, 0, 0]), zero, np.array([0.5, -0.8, 0, 0])))
+    beyond = distance_to_laminates(LaminationParameters(np.array([0.5, -0.8, 0, 0]), zero, np.array([0.5, -0.8, 0, 0])))
     print("LO2 stacks", inside, "bounds", worst, "a point outside", beyond)
     assert inside <= 1e-3 and worst <= 1e-5 and beyond >= 0.05
 
@@ -93,12 +92,12 @@ def test_lo3_the_best_of_43_million_sequences(ratio: float, published: float) ->
         best = max(best, float(low.max()))
     print("LO3", ratio, "margin", r.margin, "bound", r.bound, "mixtures", r.relaxed, "all", 3 ** 16, "sequences", best, r.half[::2])
     assert r.proven and abs(r.margin / best - 1) <= 1e-9 and abs(r.margin / published - 1) <= 1e-7
-    assert r.relaxed >= r.margin and r.relaxed / r.margin - 1 <= 1e-3
+    assert -1e-12 <= r.relaxed / r.margin - 1 <= 1e-3
 
 
 # ------------------------------------------------------------------------------------------------- LO4, LO5 rules
 RULES = {"free": StackingRules(balanced=False), "balanced": StackingRules(),
-         "workshop": StackingRules(True, 0.1, 2, 45.0, (45.0, -45.0)), "runs": StackingRules(True, 0.0, 1, None, None),
+         "workshop": StackingRules(True, 0.1, 2, 45.0, (45.0, -45.0)), "runs": StackingRules(True, 0.0, 3, None, None),
          "shares": StackingRules(True, 0.24, None, None, (0.0,))}
 
 
@@ -201,6 +200,7 @@ def test_lo7_curvature_of_the_paths() -> None:
         laminate_study(m, F, LaminateMass(), [Constraint(Aggregated(PlyIndex(), "pnorm", 10.0), 1.0)], GCMMA()).evaluate(x)
 
 
+@pytest.mark.slow
 def test_lo8_the_price_of_a_turning_radius() -> None:
     m, F = _panel()
     out: dict[float | None, tuple[float, float, float]] = {}
@@ -211,7 +211,7 @@ def test_lo8_the_price_of_a_turning_radius() -> None:
         if R is not None:
             c.append(Constraint(Aggregated(TurningIndex(R), "pmean", 20.0, adaptive=0.5), 1.0))
         study = laminate_study(m, F, b, c, GCMMA())
-        res = study.run(start, max_iter=40)
+        res = study.run(start, max_iter=80, tol=1e-5)
         p = np.asarray(study.interp(torch.tensor(np.asarray(res.x))))
         study.evaluate(np.asarray(res.x), gradients=False)
         out[R] = (float(b.last[0][0]), 1.0 / float(np.abs(m.curvature(p, 9)).max()), float(np.abs(m.divergence(p)).max()))
@@ -240,8 +240,9 @@ def test_lo9_refusals_and_the_rule_checker() -> None:
         Catalogue(PLY, ((0.0,), (45.0, -45.0)))
     with pytest.raises(ValueError, match="single plies"):
         StackingSearch(Catalogue(PLY, ((0.0, 0.0), (45.0, -45.0))), 4, StackingRules(max_run=4), one)
-    with pytest.raises(ValueError, match="satisfies the rules"):
-        StackingSearch(Catalogue(PLY, FOUR), 3, StackingRules(True, 0.25), one).run()
+    for rules in (StackingRules(True, 0.25), StackingRules(max_run=1)):       # too few plies; the middle ply is doubled
+        with pytest.raises(ValueError, match="satisfies the rules"):
+            StackingSearch(Catalogue(PLY, FOUR), 3, rules, one).run()
     with pytest.raises(ValueError, match="does not compress"):
         plate_check(100.0, 100.0, [(-1.0, 0.0, 1.0)])(StackingSearch(Catalogue(PLY, FOUR), 2, StackingRules(), one).section([0, 0]))
     with pytest.raises(ValueError, match="buckling load or a frequency"):

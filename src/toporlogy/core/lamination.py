@@ -20,18 +20,18 @@ allowed angles the largest is taken over that set. For single components this gi
 """
 from __future__ import annotations
 
-import math
 from dataclasses import dataclass
 from typing import Any
 
 import numpy as np
+from scipy.optimize import linprog
 
 from toporlogy.core.laminate import ply_interfaces, ply_reduced_stiffness
 from toporlogy.core.linear_elastic import ElasticTensor
 from toporlogy.references import cite
 
 __all__ = ["LaminationParameters", "angle_functions", "ply_invariants", "invariant_matrices", "lamination_parameters",
-           "laminate_stiffness", "support", "leaves_the_set"]
+           "laminate_stiffness", "support", "distance_to_laminates"]
 
 
 def angle_functions(angles_deg: Any) -> np.ndarray:
@@ -99,12 +99,18 @@ def support(a: Any, d: Any, angles_deg: Any = None, points: int = 400) -> float:
     return float(0.5 * w @ best)
 
 
-def leaves_the_set(xi: LaminationParameters, angles_deg: Any = None, directions: int = 2000, seed: int = 0) -> float:
-    """Largest amount by which ξ leaves the set of the symmetric laminates over random ``directions`` (≤ 0: none found).
-    A test of necessary conditions."""
-    rng, p = np.random.default_rng(seed), np.concatenate([xi.A, xi.D])
-    worst = -math.inf
-    for v in rng.normal(size=(directions, 8)):
-        v = v / np.linalg.norm(v)
-        worst = max(worst, float(v @ p) - support(v[:4], v[4:], angles_deg, 60))
-    return worst
+def distance_to_laminates(xi: LaminationParameters, angles_deg: Any = None, slots: int = 40) -> float:
+    """Smallest distance (largest difference of one component) between (ξᴬ, ξᴰ) and those of the symmetric laminates of
+    ``slots`` equal slots per half, each a mixture of ``angles_deg`` (default: every 2.5°): a linear program. Zero for
+    every laminate with such angles up to the width of the slots; > 0 for a point that no lay-up has."""
+    th = np.arange(-90.0, 90.0, 2.5) if angles_deg is None else np.asarray(angles_deg, float)
+    c, u = angle_functions(th), np.arange(slots + 1) / slots
+    w = np.stack([np.repeat(np.diff(u)[:, None], 4, 1), np.repeat(np.diff(u ** 3)[:, None], 4, 1)], -1)   # A and D
+    M = np.concatenate([np.einsum("si,ki->isk", w[..., i], c).reshape(4, -1) for i in (0, 1)])            # (8, S K)
+    p, n = np.concatenate([xi.A, xi.D]), M.shape[1]
+    one = np.kron(np.eye(slots), np.ones(len(th)))
+    res = linprog(np.append(np.zeros(n), 1.0), np.block([[M, -np.ones((8, 1))], [-M, -np.ones((8, 1))]]),
+                  np.concatenate([p, -p]), np.hstack([one, np.zeros((slots, 1))]), np.ones(slots), method="highs")
+    if not res.success:
+        raise RuntimeError(f"distance_to_laminates: {res.message}")
+    return float(res.x[-1])
