@@ -42,3 +42,14 @@ sources:
     link: https://ntrs.nasa.gov/citations/20070035071
     licence: accepted manuscript on the NASA technical reports server
     read: Tables 1, 2, 3 and 5
+# Open-hole tension of [45/90/-45/0]4s, 4 mm thick: a cohesive crack with the fibre energy of this card and the measured strength without a
+# hole (929 MPa) against the tests of Wisnom, Hallett and others (2010). The band was fixed before the calculation, not before the tests were known.
+validation:
+  - {data: [im7_8552_open_hole_wisnom_2010 3.175 mm], quantity: "open-hole strength of [45/90/-45/0]4s", unit: MPa, predicted: 523.61, measured: 478.0,
+     band: 40.84, date: 2026-12-24, preregistered: docs/foundations/prereg/SB5_measured_data.md}
+  - {data: [im7_8552_open_hole_wisnom_2010 6.35 mm], quantity: "open-hole strength of [45/90/-45/0]4s", unit: MPa, predicted: 435.57, measured: 433.0,
+     band: 29.31, date: 2026-12-24, preregistered: docs/foundations/prereg/SB5_measured_data.md}
+  - {data: [im7_8552_open_hole_wisnom_2010 12.7 mm], quantity: "open-hole strength of [45/90/-45/0]4s", unit: MPa, predicted: 369.60, measured: 374.0,
+     band: 21.85, date: 2026-12-24, preregistered: docs/foundations/prereg/SB5_measured_data.md}
+  - {data: [im7_8552_open_hole_wisnom_2010 25.4 mm], quantity: "open-hole strength of [45/90/-45/0]4s", unit: MPa, predicted: 331.93, measured: 331.0,
+     band: 28.60, date: 2026-12-24, preregistered: docs/foundations/prereg/SB5_measured_data.md}

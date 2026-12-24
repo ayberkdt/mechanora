@@ -233,14 +233,12 @@ class OpenHole:
         self._pairs = np.stack([np.arange(n - 1), np.arange(1, n)], axis=1)
 
     def edge_concentration(self) -> float:
-        """Stress at the hole edge over the remote stress, with the ligament closed (linear extrapolation of the nodal
-        tractions to the edge)."""
-        n = len(self.x)
-        M = np.zeros((n, n))
-        for (i, j), h in zip(self._pairs, np.diff(self.x), strict=True):
-            M[np.ix_((i, j), (i, j))] += h / 6.0 * np.array([[2.0, 1.0], [1.0, 2.0]])
-        t = np.linalg.solve(M, self.g)
-        return float(t[0] / (self.g.sum() / (0.5 * self.width)))
+        """Stress at the hole edge over the remote stress, with the ligament closed: a parabola through the nodal
+        tractions of the four nodes behind the corner node, whose own traction carries the error of the curved edge."""
+        size = np.diff(self.x)
+        t = self.g[1:5] / (0.5 * (size[:4] + size[1:5]))
+        edge = np.polyval(np.polyfit(self.x[1:5] - self.x[0], t, 2), 0.0)
+        return float(edge / (self.g.sum() / (0.5 * self.width)))
 
     def _cohesive(self, law: CohesiveLaw, u: np.ndarray, state: dict[str, np.ndarray]
                   ) -> tuple[np.ndarray, np.ndarray, Any]:
@@ -280,7 +278,12 @@ class OpenHole:
               drop: float = 0.1, tol: float = 1e-10) -> OpenHoleResult:
         """The path of a crack with the cohesive ``strength`` N [Pa] and ``toughness`` G [J/m²]. ``penalty`` [Pa/m]:
         initial stiffness of the law, default 200 N²/G, so that softening starts at 1/400 of the critical opening 2G/N;
-        ``steps`` per critical opening. The path ends when the stress is ``drop`` below its peak."""
+        ``steps`` per critical opening. The path ends when the stress is ``drop`` below its peak. The cells at the hole
+        edge have to be smaller than a quarter of the length E G/N² that governs the cohesive zone."""
+        zone_length, first = self.modulus * toughness / strength ** 2, float(self.x[1] - self.x[0])
+        if first > 0.25 * zone_length:
+            raise ValueError(f"OpenHole: cells of {first:.3g} m at the hole edge do not resolve a cohesive zone of the "
+                             f"length E G/N^2 = {zone_length:.3g} m; give a smaller `first`")
         k = 200.0 * strength ** 2 / toughness if penalty is None else float(penalty)
         law = CohesiveLaw(k, strength, strength, toughness, toughness, 1.0)
         u, end = np.zeros(len(self.x)), 0.0

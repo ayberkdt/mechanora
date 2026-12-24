@@ -1,0 +1,11 @@
+scan,angle [deg],E [GPa],E sd [GPa],yield stress [MPa],yield sd [MPa],stress at 5 [MPa],sd at 5 [MPa],stress at 10 [MPa],sd at 10 [MPa],stress at 20 [MPa],sd at 20 [MPa],ultimate [MPa],ultimate sd [MPa],strain at ultimate [1],strain sd [1],n [1],note,role
+XY,0,149.5,8.7,653.8,9.3,789.2,8.6,865.0,8.1,1014.7,8.5,1139.4,14.4,0.294,0.008,12,,calibration
+XY,30,180.8,29.2,715.9,20.1,851.8,17.7,943.4,19.7,1117.2,22.7,1247.4,24.7,0.288,0.009,9,,validation
+XY,45,186.0,33.0,721.1,8.0,848.6,13.7,942.2,14.0,1117.3,14.1,1251.0,21.3,0.291,0.015,12,,calibration
+XY,60,168.3,9.7,719.0,8.1,853.4,9.5,951.9,14.1,1126.3,19.4,1241.9,21.3,0.280,0.015,12,,validation
+XY,90,160.5,9.0,746.8,7.3,901.8,6.2,1010.0,7.3,1184.5,9.6,1241.1,15.8,0.240,0.008,12,,calibration
+X,0,164.7,11.6,620.7,10.1,729.5,5.4,792.6,5.7,925.1,8.5,1192.9,37.8,0.400,0.016,12,,calibration
+X,30,,,,,,,,,,,,,,,,invalid: failure outside the gauge length,validation
+X,45,,,,,,,,,,,,,,,,invalid: failure outside the gauge length,validation
+X,60,172.2,11.5,692.9,8.9,827.7,7.8,923.0,8.4,1095.9,11.8,1195.6,24.6,0.271,0.016,12,takes the place of 45 degrees,calibration
+X,90,127.4,11.0,701.5,4.7,851.8,5.0,967.4,8.5,1151.8,14.8,1197.9,23.9,0.232,0.008,12,,calibration

@@ -33,3 +33,31 @@ written down from the paper.
 VI3 is the harder question: three numbers and a ruler also interpolate. If the straight lines do as well, the data do not speak for Hill's law, only for a smooth curve.
 
 What fails stays in the list, and the data set is stored with its roles either way.
+
+## Data (read after the commit above)
+
+Tables 3 and 4 of the article, copied from the publisher's page on 24 December 2026, licence CC BY 4.0; the correction published in February 2024 concerns the chemical composition only. The ± is the standard deviation over the
+specimens (12, and 9 for XY at 30°). Stored as `examples/foundations/measured/in625_orientation_moser_2024` with the roles that the rule above gives.
+
+- **XY strategy:** all five angles valid. 0°, 45°, 90° calibrate, 30° and 60° validate.
+- **X-only strategy:** 30° and 45° invalid (failure outside the gauge length). 60° takes the place of 45°, and nothing is left to validate.
+
+## Result (2026-12-24): the prediction failed
+
+| Angle | Measured | Hill 1948 | Band 2 s | Isotropic | Straight lines |
+|---:|---:|---:|---:|---:|---:|
+| 30° | 715.9 ± 20.1 MPa | 690.8 (−3.5 %) | 42.4 | 707.2 | 698.7 |
+| 60° | 719.0 ± 8.1 MPa | 740.8 (+3.0 %) | 21.7 | 707.2 | 729.7 |
+
+| ID | Outcome |
+|---|---|
+| VI1 | holds at 30°, **fails at 60°**: 21.8 MPa apart with a band of 21.7 MPa |
+| VI2 | **fails**: mean error 23.4 MPa, an isotropic law with one number has 10.2 MPa |
+| VI3 | **fails**: straight lines between the calibration angles have 13.9 MPa |
+
+The measured stress rises by 62 MPa over the first 30°, stays level up to 60° and rises again to 90°. Hill's quadratic form rises evenly and cannot do that. Calibrated at three angles it is worse between them than no
+anisotropy at all. VI1 at 60° misses by 0.1 MPa and alone would mean little; VI2 and VI3 are clear.
+
+**Consequences.** The three checks stay in the test suite as expected failures. The notes of `hill48_from_yields` warn of this. The material card of this alloy (`examples/foundations/materials2/in625_lpbf_as_built.yaml`) holds
+the measured table over the angle and no model. A plateau between 30° and 60° is what a texture with a cube axis along the build direction could give; that is a guess to be tested with the crystal model of the library (`core/crystal.py`)
+on data not yet used, for example the flow stresses at 5, 10 and 20 % strain of the same tables, which are stored but were not used here.

@@ -1,0 +1,52 @@
+VI 30 degrees: measured 715.9 ± 20.1 MPa; Hill 690.8 (-3.5 %), ± 6.7 from the calibration, band 42.4; isotropic 707.2, straight lines 698.7
+VI 60 degrees: measured 719.0 ± 8.1 MPa; Hill 740.8 (+3.0 %), ± 7.2 from the calibration, band 21.7; isotropic 707.2, straight lines 729.7
+..FVI2: mean error Hill 23.4 MPa, isotropic 10.2 MPa
+FVI3: mean error Hill 23.4 MPa, straight lines 13.9 MPa
+FMD1 im7_8552_open_hole_camanho_2007: 6 rows, 1 calibration, 4 validation, 1 input
+.MD1 im7_8552_open_hole_wisnom_2010: 5 rows, 0 calibration, 4 validation, 1 input
+.MD1 im7_8552_ply_camanho_2007: 13 rows, 0 calibration, 0 validation, 13 input
+.MD1 in625_orientation_moser_2024: 10 rows, 6 calibration, 4 validation, 0 input
+...................
+=================================== FAILURES ===================================
+______________ test_vi1_the_held_out_angles_lie_in_the_band[60.0] ______________
+
+angle = 60.0
+
+    @pytest.mark.parametrize("angle", [30.0, 60.0])
+    def test_vi1_the_held_out_angles_lie_in_the_band(angle: float) -> None:
+        p = prediction()[angle]
+>       assert abs(p["hill"] - p["measured"]) <= p["band"]
+E       assert 21778936.480582833 <= 21718162.565027058
+E        +  where 21778936.480582833 = abs((740778936.4805828 - 719000000.0))
+
+tests/toporlogy/test_in625_orientation.py:78: AssertionError
+________________ test_vi2_hill_is_closer_than_an_isotropic_law _________________
+
+    def test_vi2_hill_is_closer_than_an_isotropic_law() -> None:
+        print(f"VI2: mean error Hill {error('hill') / 1e6:.1f} MPa, isotropic {error('isotropic') / 1e6:.1f} MPa")
+>       assert error("hill") < error("isotropic")
+E       AssertionError: assert 23436783.749711215 < 10216666.666666627
+E        +  where 23436783.749711215 = error('hill')
+E        +  and   10216666.666666627 = error('isotropic')
+
+tests/toporlogy/test_in625_orientation.py:87: AssertionError
+_________________ test_vi3_hill_is_closer_than_straight_lines __________________
+
+    def test_vi3_hill_is_closer_than_straight_lines() -> None:
+        print(f"VI3: mean error Hill {error('hill') / 1e6:.1f} MPa, straight lines {error('lines') / 1e6:.1f} MPa")
+>       assert error("hill") < error("lines")
+E       AssertionError: assert 23436783.749711215 < 13950000.0
+E        +  where 23436783.749711215 = error('hill')
+E        +  and   13950000.0 = error('lines')
+
+tests/toporlogy/test_in625_orientation.py:92: AssertionError
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+FAILED tests/toporlogy/test_in625_orientation.py::test_vi1_the_held_out_angles_lie_in_the_band[60.0]
+FAILED tests/toporlogy/test_in625_orientation.py::test_vi2_hill_is_closer_than_an_isotropic_law
+FAILED tests/toporlogy/test_in625_orientation.py::test_vi3_hill_is_closer_than_straight_lines
+3 failed, 24 passed in 0.32s

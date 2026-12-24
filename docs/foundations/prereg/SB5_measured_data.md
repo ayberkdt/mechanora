@@ -72,3 +72,51 @@ A pass says that this model describes two quasi-isotropic lay-ups of one materia
 
 Run: `OMP_NUM_THREADS=1 python -m pytest tests/toporlogy/test_open_hole.py tests/toporlogy/test_measured_data.py -q -s -p no:randomly -p no:cacheprovider`; log
 `docs/olcumler/sb5_ilk_kosu.txt`.
+
+## Result (2026-12-24)
+
+**Run 1** (`docs/olcumler/sb5_ilk_kosu.txt`, at `6f811cb`): 33 passed, 7 failed.
+
+**Open-hole strength of the second laminate, nothing adjusted** (MPa; in brackets the difference to the mean of the tests):
+
+| Hole | Test (s) | Edge | Point stress | Inherent flaw | Cohesive, low | **Cohesive, high** | Band 2 s |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+| 3.175 mm | 478 (14.8) | 297 (−38 %) | 595 (+24 %) | 591 (+24 %) | 416 (−13 %) | **524 (+9.5 %)** | 40.8 |
+| 6.35 mm | 433 (8.8) | 297 (−32 %) | 466 (+8 %) | 466 (+8 %) | 358 (−17 %) | **436 (+0.6 %)** | 29.3 |
+| 12.7 mm | 374 (3.8) | 297 (−21 %) | 385 (+3 %) | 374 (+0.1 %) | 326 (−13 %) | **370 (−1.2 %)** | 21.9 |
+| 25.4 mm | 331 (9.9) | 297 (−10 %) | 341 (+3 %) | 321 (−3 %) | 310 (−6 %) | **332 (+0.3 %)** | 28.6 |
+
+Mean absolute error on the second laminate: edge 25.2 %, point stress 9.5 %, inherent flaw 8.6 %, cohesive low 12.4 %, cohesive high **2.9 %**. On the first laminate, which the high toughness was chosen
+on: 37.0, 5.6, 4.8, 17.4 and 2.1 %.
+
+| ID | Outcome |
+|---|---|
+| VO2 | holds: every strength lies between the low and the high value |
+| VO3 | holds: 332 against 331 MPa at 25.4 mm |
+| VO4 | holds for 6.35 and 12.7 mm; **fails for 3.175 mm** (45.6 MPa against a band of 40.8 MPa), as expected there. Kept as an expected failure |
+| VO5 | **fails**: the lengths calibrated on the first laminate overestimate the smallest hole of the second by 24 %. Kept as an expected failure |
+
+**What this says, and what it does not.** With the energy of broken fibres, counted by the cosine, a straight cohesive crack predicts the size effect of a second lay-up of the same material from the
+strength without a hole to about 1 % for holes of 6 mm and more. It is too strong for the 3 mm hole, where the paper reports pull-out. The two classical criteria need a notched test and carry over worse. The statement is limited: one
+material, two quasi-isotropic lay-ups, thin plies, tension; the model was fixed before I read the second paper, but I had read it before the calculation; and four points are few.
+
+**Errors of mine that run 1 showed**
+
+- **OH1:** 4.6 to 5.2 % too much stress at the hole edge. The method took the traction of the corner node, which carries the error of the curved edge. It now extrapolates from the four nodes behind it: 0.5 to
+  0.7 %. The strengths do not use this number.
+- **OH3:** the cells did not resolve the cohesive zone of the brittle case (5 µm cells, 12 µm zone length), and the iteration failed. The solver now refuses such a mesh, and the test uses a zone of 0.1 mm. It then
+  gave 0.9991 of the edge strength where the lower bound said 1; the bound had left no room for the accuracy of the edge stress. Kept as an expected failure, OH3b (post hoc) uses 0.99.
+- **OH6:** a reference number was typed wrongly in the test; it is now read from the file of P13.
+
+| Check | Result |
+|---|---|
+| OH2 | the condensed solver equals the general one to 2.1e-14 of the strength at 14 loads up to the peak |
+| OH4 | 1.5e-14 |
+| OH5 | cells −0.065 %, steps −0.001 %, penalty +0.008 %, length +0.025 % |
+| OH6 | the ten numbers of P13 within 0.42 % |
+| time | about 0.2 s per strength; the general solver took 4 to 34 s |
+
+**Added after run 1:** the four comparisons stand in the card of the ply with their bands, and VO6 checks that they are what the code gives today.
+
+**Not verified:** nobody has held the numbers against the printed pages; the load direction of the second set and the meaning of the numbers in brackets in its table (taken as coefficients of variation) come from the text,
+not from a statement in the table.

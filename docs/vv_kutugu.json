@@ -1566,6 +1566,66 @@
    "resolution": "sonradan eklenen NL2b: teğet yalnız iki kodun da aşım gerilmesi gördüğü adımlarda karşılaştırılıyor",
    "record": "docs/foundations/prereg/SB4_neml.md",
    "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_open_hole.py::test_vo4_smaller_holes_agree_as_well[3.175]",
+   "kind": "validation against measured data failed",
+   "model_backend": "fem.mesh.open_hole.OpenHole, IM7/8552 [45/90/-45/0]4s (CPU)",
+   "reason": "en küçük delikte (3,175 mm) dayanım %9,5 yüksek tahmin ediliyor: 523,6 MPa, ölçüm 478 MPa, bant 40,8 MPa. Makale küçük numunelerde lif sıyrılması bildiriyor; düz tek çatlak modeli bunu içermiyor",
+   "risk": "medium",
+   "resolution": "açık: ayrılma ve yarılma içeren model (WP03); o zamana kadar geçerlilik temiz kırılmayla sınırlı",
+   "record": "docs/foundations/prereg/SB5_measured_data.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_open_hole.py::test_vo5_calibrated_lengths_carry_over_to_the_other_layup",
+   "kind": "validation against measured data failed",
+   "model_backend": "fem.mesh.open_hole.point_strength, flaw_strength (CPU)",
+   "reason": "bir laminatın 6 mm deliğinde ayarlanan uzunluklar öteki laminatın 3,175 mm deliğinde %24 fazla veriyor (6,35 mm'de %8, 12,7 ve 25,4 mm'de en çok %3)",
+   "risk": "medium",
+   "resolution": "açık: bu uzunluklar malzeme sabiti değil; her laminat ve boyut için delikli deney gerekir",
+   "record": "docs/foundations/prereg/SB5_measured_data.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_open_hole.py::test_oh3_limits_of_the_toughness",
+   "kind": "pre-registered check failed (test design)",
+   "model_backend": "fem.mesh.open_hole.OpenHole (CPU)",
+   "reason": "küçük toklukta dayanım kenar gerilmesi ölçütünün 0,9991 katı; alt sınır 1 olarak yazılmıştı ve kenar gerilmesinin doğruluğuna (OH1, %0,5–1) yer bırakmıyordu",
+   "risk": "low",
+   "resolution": "sonradan eklenen OH3b: alt sınır 0,99",
+   "record": "docs/foundations/prereg/SB5_measured_data.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_in625_orientation.py::test_vi1_the_held_out_angles_lie_in_the_band[60.0]",
+   "kind": "validation against measured data failed",
+   "model_backend": "core.cyclic_plasticity.Hill48, hill48_from_yields (CPU)",
+   "risk": "medium",
+   "record": "docs/foundations/prereg/SB5b_in625_orientation.md",
+   "slow": false,
+   "reason": "60°'de tahmin 740,8 MPa, ölçüm 719,0 ± 8,1 MPa; fark 21,8, bant 21,7 MPa",
+   "resolution": "açık: Hill 1948 bu malzemenin akma gerilmesinin yönle değişimini üç açıdan kurarken ara açıları veremiyor; doku temelli (kristal plastisitesi) ya da ikinci dereceden olmayan bir yasa denenmeli"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_in625_orientation.py::test_vi2_hill_is_closer_than_an_isotropic_law",
+   "kind": "validation against measured data failed",
+   "model_backend": "core.cyclic_plasticity.Hill48, hill48_from_yields (CPU)",
+   "risk": "medium",
+   "record": "docs/foundations/prereg/SB5b_in625_orientation.md",
+   "slow": false,
+   "reason": "30° ve 60°'de ortalama hata 23,4 MPa; yönden bağımsız yasanın hatası 10,2 MPa",
+   "resolution": "açık: Hill 1948 bu malzemenin akma gerilmesinin yönle değişimini üç açıdan kurarken ara açıları veremiyor; doku temelli (kristal plastisitesi) ya da ikinci dereceden olmayan bir yasa denenmeli"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_in625_orientation.py::test_vi3_hill_is_closer_than_straight_lines",
+   "kind": "validation against measured data failed",
+   "model_backend": "core.cyclic_plasticity.Hill48, hill48_from_yields (CPU)",
+   "risk": "medium",
+   "record": "docs/foundations/prereg/SB5b_in625_orientation.md",
+   "slow": false,
+   "reason": "30° ve 60°'de ortalama hata 23,4 MPa; ayar açıları arasına çekilen doğruların hatası 13,9 MPa",
+   "resolution": "açık: Hill 1948 bu malzemenin akma gerilmesinin yönle değişimini üç açıdan kurarken ara açıları veremiyor; doku temelli (kristal plastisitesi) ya da ikinci dereceden olmayan bir yasa denenmeli"
   }
  ],
  "skips": [

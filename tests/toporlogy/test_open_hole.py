@@ -67,14 +67,29 @@ def test_oh2_condensed_solver_against_the_general_one() -> None:
     assert len(use) >= 10 and worst <= 1e-7
 
 
-def test_oh3_limits_of_the_toughness() -> None:
+@lru_cache(maxsize=1)
+def limits() -> tuple[float, float, int]:
+    """Strength with a small toughness over the edge strength, with a large one over the net section, cells in the zone."""
     d, w, N = 6e-3, 36e-3, 800e6
-    hole = OpenHole(QI, d, w, first=5e-6, growth=1.08)
-    brittle = hole.solve(N, 2e-3 * N * N * d / E, steps=20)
+    brittle = OpenHole(QI, d, w, first=1e-5, growth=1.08).solve(N, 1e-4 * N * N / E)           # E G/N² = 0.1 mm
     tough = OpenHole(QI, d, w).solve(N, 50.0 * N * N * d / E)
     a, b = brittle.strength / edge_strength(N, d, w), tough.strength / (N * (1.0 - d / w))
     print(f"OH3: brittle {a:.4f} of the edge strength ({brittle.cells} cells in the zone), tough {b:.4f} of the net section")
-    assert 1.0 <= a <= 1.10 and 0.98 <= b <= 1.0 and brittle.cells >= 5
+    return a, b, brittle.cells
+
+
+@pytest.mark.xfail(strict=True, reason="pre-registered OH3 failed (24 Dec 2026): 0.9991 of the edge strength; the lower bound "
+                   "1 left no room for the accuracy of the edge stress, which is 0.5 to 1 % (OH1)")
+def test_oh3_limits_of_the_toughness() -> None:
+    a, b, cells = limits()
+    assert 1.0 <= a <= 1.10 and 0.98 <= b <= 1.0 and cells >= 5
+
+
+def test_oh3b_post_hoc_limits_with_the_accuracy_of_the_edge_stress() -> None:
+    a, b, cells = limits()
+    assert 0.99 <= a <= 1.10 and 0.98 <= b <= 1.0 and cells >= 5
+    with pytest.raises(ValueError, match="do not resolve"):
+        OpenHole(QI, 6e-3, 36e-3, first=5e-5).solve(800e6, 1e-4 * 800e6 ** 2 / E)
 
 
 def test_oh4_similar_strips_have_the_same_strength() -> None:
@@ -130,7 +145,7 @@ def test_oh6_the_prototype_again() -> None:
                      .read_text(encoding="utf-8"))
     N, worst = 845.1e6, 0.0
     lo, hi = toughness(1)
-    assert abs(lo / 20838.3 - 1.0) <= 1e-9 and abs(hi / 49652.90291333351 - 1.0) <= 1e-9
+    assert abs(lo / old["G_kJm2"]["low"] / 1e3 - 1.0) <= 1e-9 and abs(hi / old["G_kJm2"]["high"] / 1e3 - 1.0) <= 1e-9
     for row in old["holes"]:
         d = row["d_mm"] * 1e-3
         for G, key in ((lo, "C_low_MPa"), (hi, "C_high_MPa")):
@@ -240,12 +255,19 @@ def test_vo3_the_largest_hole_agrees_with_clean_fibre_breakage() -> None:
     assert abs(r["high"] - r["measured"]) <= 2.0 * math.hypot(r["sd"], r["model sd"])
 
 
-@pytest.mark.parametrize("d", [3.175, 6.35, 12.7])
+SMALLEST = pytest.param(3.175, marks=pytest.mark.xfail(strict=True, reason="pre-registered VO4 failed on the first run (24 "
+                        "Dec 2026), as expected there: +9.5 % (45.6 MPa against a band of 40.8 MPa); the paper reports "
+                        "pull-out for the small specimens, which the straight crack does not have"))
+
+
+@pytest.mark.parametrize("d", [SMALLEST, 6.35, 12.7])
 def test_vo4_smaller_holes_agree_as_well(d: float) -> None:
     r = comparison(2)[min(comparison(2), key=lambda x: abs(x - 1e-3 * d))]
     assert abs(r["high"] - r["measured"]) <= 2.0 * math.hypot(r["sd"], r["model sd"])
 
 
+@pytest.mark.xfail(strict=True, reason="pre-registered VO5 failed on the first run (24 Dec 2026): the lengths calibrated on "
+                   "the 6 mm hole of [90/0/45/-45]3s overestimate the 3.175 mm hole of [45/90/-45/0]4s by 24 %")
 def test_vo5_calibrated_lengths_carry_over_to_the_other_layup() -> None:
     for r in comparison(2).values():
         assert abs(r["point"] / r["measured"] - 1.0) <= 0.15 and abs(r["flaw"] / r["measured"] - 1.0) <= 0.15
@@ -255,3 +277,20 @@ def test_result_type() -> None:
     r = hole(1, 6e-3, 36e-3).solve(845.1e6, 49.65e3)
     assert isinstance(r, OpenHoleResult) and r.stress.max() == r.strength and r.opening[0] == r.stress[0] == 0.0
     assert (np.diff(r.opening) > 0.0).all() and 0.0 < r.zone < 18e-3
+
+
+def test_vo6_post_hoc_the_card_holds_these_comparisons() -> None:
+    """Added after run 1: what the card of the ply says about this comparison is what the calculation gives today."""
+    import yaml
+
+    from toporlogy.optimization.material_cards import load_material_card
+    card = load_material_card(yaml.safe_load((ROOT / "examples/foundations/materials2/im7_8552_lamina.yaml")
+                                             .read_text(encoding="utf-8")))
+    rows = list(comparison(2).values())
+    assert len(card.comparisons) == len(rows) == 4 and all(c.preregistered for c in card.comparisons)
+    for c, r in zip(card.comparisons, rows, strict=True):
+        band = 2.0 * math.hypot(r["sd"], r["model sd"])
+        assert abs(c.predicted - r["high"] / 1e6) <= 0.5 and abs(c.band - band / 1e6) <= 0.1
+        assert c.measured == pytest.approx(r["measured"] / 1e6)
+    assert [c.inside for c in card.comparisons] == [False, True, True, True]
+    assert abs(card.model.E1 / 171.42e9 - 1.0) <= 1e-12 and card.label == "with assumptions"

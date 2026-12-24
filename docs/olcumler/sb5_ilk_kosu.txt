@@ -1,0 +1,169 @@
+OH1 d/w = 0.167: 3.2281, handbook fit 3.0857
+FOH1 d/w = 0.200: 3.2762, handbook fit 3.1331
+FOH1 d/w = 0.400: 3.9136, handbook fit 3.7217
+FOH2: 14 loads up to the largest stress 473.0 MPa, difference 2.1e-14
+.FOH4: 1.5e-14
+.OH5 half the cell size: -0.065 %
+OH5 twice the steps: -0.001 %
+OH5 four times the penalty: +0.008 %
+OH5 twice the length: +0.025 %
+.F...VO1 Camanho 2007, [90/0/45/-45]3s
+   d mm    test    sd             edge            point             flaw              low             high     2 s
+  2.000   555.7  15.3   273.9 (-50.7%)   639.9 (+15.2%)   623.0 (+12.1%)   460.2 (-17.2%)   565.5 ( +1.8%)    44.1
+  4.000   480.6  21.4   273.9 (-43.0%)   505.5 ( +5.2%)   505.7 ( +5.2%)   380.9 (-20.7%)   482.5 ( +0.4%)    50.1
+  6.000   438.7  25.3   273.9 (-37.6%)   438.7 ( +0.0%)   438.7 ( -0.0%)   346.4 (-21.0%)   431.8 ( -1.6%)    55.7
+  8.000   375.7  15.1   273.9 (-27.1%)   400.8 ( +6.7%)   397.6 ( +5.8%)   327.9 (-12.7%)   398.9 ( +6.2%)    37.0
+ 10.000   373.7  14.1   273.9 (-26.7%)   376.8 ( +0.8%)   370.3 ( -0.9%)   316.7 (-15.3%)   376.3 ( +0.7%)    34.7
+VO1 mean absolute error: edge 37.0 %, point 5.6 %, flaw 4.8 %, low 17.4 %, high 2.1 %
+VO1 Wisnom 2010, [45/90/-45/0]4s
+   d mm    test    sd             edge            point             flaw              low             high     2 s
+  3.175   478.0  14.8   296.5 (-38.0%)   594.7 (+24.4%)   591.3 (+23.7%)   416.2 (-12.9%)   523.6 ( +9.5%)    40.8
+  6.350   433.0   8.8   296.5 (-31.5%)   466.2 ( +7.7%)   465.7 ( +7.5%)   357.7 (-17.4%)   435.6 ( +0.6%)    29.3
+ 12.700   374.0   3.8   296.5 (-20.7%)   385.1 ( +3.0%)   374.2 ( +0.1%)   325.9 (-12.9%)   369.6 ( -1.2%)    21.9
+ 25.400   331.0   9.9   296.5 (-10.4%)   341.4 ( +3.1%)   321.1 ( -3.0%)   309.8 ( -6.4%)   331.9 ( +0.3%)    28.6
+VO1 mean absolute error: edge 25.2 %, point 9.5 %, flaw 8.6 %, low 12.4 %, high 2.9 %
+...F..F.MD1 im7_8552_open_hole_camanho_2007: 6 rows, 1 calibration, 4 validation, 1 input
+.MD1 im7_8552_open_hole_wisnom_2010: 5 rows, 0 calibration, 4 validation, 1 input
+.MD1 im7_8552_ply_camanho_2007: 13 rows, 0 calibration, 0 validation, 13 input
+...................
+=================================== FAILURES ===================================
+______________ test_oh1_stress_concentration[0.16666666666666666] ______________
+
+ratio = 0.16666666666666666
+
+    @pytest.mark.parametrize("ratio", [1.0 / 6.0, 0.2, 0.4])
+    def test_oh1_stress_concentration(ratio: float) -> None:
+        s = OpenHole(QI, 6e-3, 6e-3 / ratio, first=2.5e-5, around=48).edge_concentration()
+        print(f"OH1 d/w = {ratio:.3f}: {s:.4f}, handbook fit {strip_concentration(ratio):.4f}")
+>       assert abs(s / strip_concentration(ratio) - 1.0) <= 0.01
+E       assert 0.04612239990711653 <= 0.01
+E        +  where 0.04612239990711653 = abs(((3.228072195513384 / 3.0857499999999995) - 1.0))
+E        +    where 3.0857499999999995 = strip_concentration(0.16666666666666666)
+
+tests/toporlogy/test_open_hole.py:33: AssertionError
+______________________ test_oh1_stress_concentration[0.2] ______________________
+
+ratio = 0.2
+
+    @pytest.mark.parametrize("ratio", [1.0 / 6.0, 0.2, 0.4])
+    def test_oh1_stress_concentration(ratio: float) -> None:
+        s = OpenHole(QI, 6e-3, 6e-3 / ratio, first=2.5e-5, around=48).edge_concentration()
+        print(f"OH1 d/w = {ratio:.3f}: {s:.4f}, handbook fit {strip_concentration(ratio):.4f}")
+>       assert abs(s / strip_concentration(ratio) - 1.0) <= 0.01
+E       assert 0.045680028934740324 <= 0.01
+E        +  where 0.045680028934740324 = abs(((3.2761991850548555 / 3.1330799999999996) - 1.0))
+E        +    where 3.1330799999999996 = strip_concentration(0.2)
+
+tests/toporlogy/test_open_hole.py:33: AssertionError
+______________________ test_oh1_stress_concentration[0.4] ______________________
+
+ratio = 0.4
+
+    @pytest.mark.parametrize("ratio", [1.0 / 6.0, 0.2, 0.4])
+    def test_oh1_stress_concentration(ratio: float) -> None:
+        s = OpenHole(QI, 6e-3, 6e-3 / ratio, first=2.5e-5, around=48).edge_concentration()
+        print(f"OH1 d/w = {ratio:.3f}: {s:.4f}, handbook fit {strip_concentration(ratio):.4f}")
+>       assert abs(s / strip_concentration(ratio) - 1.0) <= 0.01
+E       assert 0.051577335379385136 <= 0.01
+E        +  where 0.051577335379385136 = abs(((3.9136062954724733 / 3.7216533333333333) - 1.0))
+E        +    where 3.7216533333333333 = strip_concentration(0.4)
+
+tests/toporlogy/test_open_hole.py:33: AssertionError
+_______________________ test_oh3_limits_of_the_toughness _______________________
+
+    def test_oh3_limits_of_the_toughness() -> None:
+        d, w, N = 6e-3, 36e-3, 800e6
+        hole = OpenHole(QI, d, w, first=5e-6, growth=1.08)
+>       brittle = hole.solve(N, 2e-3 * N * N * d / E, steps=20)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_open_hole.py:73: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <toporlogy.fem.mesh.open_hole.OpenHole object at 0x7fd527fdefd0>
+strength = 800000000.0, toughness = 128.0, penalty = None, steps = 20
+drop = 0.1, tol = 1e-10
+
+    def solve(self, strength: float, toughness: float, penalty: float | None = None, steps: int = 60,
+              drop: float = 0.1, tol: float = 1e-10) -> OpenHoleResult:
+        """The path of a crack with the cohesive ``strength`` N [Pa] and ``toughness`` G [J/m²]. ``penalty`` [Pa/m]:
+        initial stiffness of the law, default 200 N²/G, so that softening starts at 1/400 of the critical opening 2G/N;
+        ``steps`` per critical opening. The path ends when the stress is ``drop`` below its peak."""
+        k = 200.0 * strength ** 2 / toughness if penalty is None else float(penalty)
+        law = CohesiveLaw(k, strength, strength, toughness, toughness, 1.0)
+        u, end = np.zeros(len(self.x)), 0.0
+        state = law.initial_state(self._w.size)
+        onset, largest = 0.5 * strength / k, toughness / strength / steps                   # of one crack face
+        W = 0.5 * self.width
+        opening, stress, displacement = [0.0], [0.0], [0.0]
+        peak, zone, cells, complete, inc = 0.0, 0.0, 0, False, 0.5 * onset
+        for _ in range(400 * steps):
+            got = self._equilibrium(law, u, end, float(u[0]) + inc, state, tol)
+            if got is None:
+                inc *= 0.5
+                if inc < 1e-9 * largest:
+>                   raise ArithmeticError(f"OpenHole: no equilibrium beyond the edge opening {2.0 * float(u[0]):g} m")
+E                   ArithmeticError: OpenHole: no equilibrium beyond the edge opening 1.9e-09 m
+
+src/toporlogy/fem/mesh/open_hole.py:297: ArithmeticError
+_________________________ test_oh6_the_prototype_again _________________________
+
+    def test_oh6_the_prototype_again() -> None:
+        """P13 solved the same equations with the general solver, load steps of 2 % and a penalty of 1e15 Pa/m."""
+        old = json.loads((ROOT / "docs/advanced_mechanics_materials_research/prototypes/results/p13_open_hole_against_tests.json")
+                         .read_text(encoding="utf-8"))
+        N, worst = 845.1e6, 0.0
+        lo, hi = toughness(1)
+>       assert abs(lo / 20838.3 - 1.0) <= 1e-9 and abs(hi / 49652.90291333351 - 1.0) <= 1e-9
+E       assert (2.220446049250313e-16 <= 1e-09 and 3.1820530543846814e-08 <= 1e-09)
+E        +  where 2.220446049250313e-16 = abs(((20838.300000000003 / 20838.3) - 1.0))
+E        +  and   3.1820530543846814e-08 = abs(((49652.9013333518 / 49652.90291333351) - 1.0))
+
+tests/toporlogy/test_open_hole.py:133: AssertionError
+_________________ test_vo4_smaller_holes_agree_as_well[3.175] __________________
+
+d = 3.175
+
+    @pytest.mark.parametrize("d", [3.175, 6.35, 12.7])
+    def test_vo4_smaller_holes_agree_as_well(d: float) -> None:
+        r = comparison(2)[min(comparison(2), key=lambda x: abs(x - 1e-3 * d))]
+>       assert abs(r["high"] - r["measured"]) <= 2.0 * math.hypot(r["sd"], r["model sd"])
+E       assert 45611412.71709365 <= (2.0 * 20419672.996446356)
+E        +  where 45611412.71709365 = abs((523611412.71709365 - 478000000.0))
+E        +  and   20419672.996446356 = <built-in function hypot>(14770200.0, 14099795.645391477)
+E        +    where <built-in function hypot> = math.hypot
+
+tests/toporlogy/test_open_hole.py:246: AssertionError
+__________ test_vo5_calibrated_lengths_carry_over_to_the_other_layup ___________
+
+    def test_vo5_calibrated_lengths_carry_over_to_the_other_layup() -> None:
+        for r in comparison(2).values():
+>           assert abs(r["point"] / r["measured"] - 1.0) <= 0.15 and abs(r["flaw"] / r["measured"] - 1.0) <= 0.15
+E           assert (0.24417634446549719 <= 0.15)
+E            +  where 0.24417634446549719 = abs(((594716292.6545076 / 478000000.0) - 1.0))
+
+tests/toporlogy/test_open_hole.py:251: AssertionError
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+============================= slowest 5 durations ==============================
+4.19s call     tests/toporlogy/test_open_hole.py::test_vo1_table
+2.18s call     tests/toporlogy/test_open_hole.py::test_oh2_condensed_solver_against_the_general_one
+1.27s call     tests/toporlogy/test_open_hole.py::test_oh5_numerical_choices
+0.86s call     tests/toporlogy/test_open_hole.py::test_oh3_limits_of_the_toughness
+0.39s call     tests/toporlogy/test_open_hole.py::test_oh4_similar_strips_have_the_same_strength
+=========================== short test summary info ============================
+FAILED tests/toporlogy/test_open_hole.py::test_oh1_stress_concentration[0.16666666666666666]
+FAILED tests/toporlogy/test_open_hole.py::test_oh1_stress_concentration[0.2]
+FAILED tests/toporlogy/test_open_hole.py::test_oh1_stress_concentration[0.4]
+FAILED tests/toporlogy/test_open_hole.py::test_oh3_limits_of_the_toughness - ...
+FAILED tests/toporlogy/test_open_hole.py::test_oh6_the_prototype_again - asse...
+FAILED tests/toporlogy/test_open_hole.py::test_vo4_smaller_holes_agree_as_well[3.175]
+FAILED tests/toporlogy/test_open_hole.py::test_vo5_calibrated_lengths_carry_over_to_the_other_layup
+7 failed, 33 passed in 9.89s
+
+real	0m13.231s
+user	0m12.726s
+sys	0m0.373s

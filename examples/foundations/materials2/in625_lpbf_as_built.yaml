@@ -1,0 +1,34 @@
+# Printed IN625 without heat treatment: measured tensile properties against the angle between load and build direction (XY scan strategy).
+# No model: Hill's law, calibrated at 0, 45 and 90 degrees, missed the angles between them (docs/foundations/prereg/SB5b_in625_orientation.md).
+schema: 2
+name: IN625, laser powder bed fusion, as built, XY scan strategy
+date: 2026-12-24
+properties:
+  strength:
+    yield_stress: {angle: [0.0, 30.0, 45.0, 60.0, 90.0], values: [653.8, 715.9, 721.1, 719.0, 746.8], unit: MPa, class: measured, source: moser,
+                   where: "Table 3, 0.2 % offset as true stress", samples: 12, note: "standard deviations 9.3, 20.1, 8.0, 8.1, 7.3 MPa; 9 specimens at 30 degrees"}
+    ultimate_stress: {angle: [0.0, 30.0, 45.0, 60.0, 90.0], values: [1139.4, 1247.4, 1251.0, 1241.9, 1241.1], unit: MPa, class: measured, source: moser,
+                      where: "Table 3, as true stress", samples: 12, note: "standard deviations 14.4, 24.7, 21.3, 21.3, 15.8 MPa"}
+  elastic:
+    E: {angle: [0.0, 30.0, 45.0, 60.0, 90.0], values: [149.5, 180.8, 186.0, 168.3, 160.5], unit: GPa, class: measured, source: moser, where: Table 3,
+        samples: 12, note: "standard deviations 8.7, 29.2, 33.0, 9.7, 9.0 GPa"}
+validity: {}
+record:
+  designation: UNS N06625
+  grade: IN625, powder lot of the build AMB2022-625-CBM-B2
+  heat_treatment: none
+  process: laser powder bed fusion, EOS M270, scan direction turned by 90 degrees from layer to layer
+  orientation: angle between the load and the build direction
+  specimen: cut from blocks by wire erosion, 1.5 mm thick, gauge length 3 mm, no contour material
+  loading: tension, about 0.001 1/s, room temperature
+  test_method: servo-hydraulic, displacement control, extensometer; modulus after ASTM E3076
+  uncertainty: standard deviation over the specimens of three blocks
+  samples: 12, 9 at 30 degrees
+  acquisition: printed table
+  extrapolation: forbid
+sources:
+  moser:
+    title: "N. Moser and others (2024), AM Bench 2022 Macroscale Tensile Challenge at Different Orientations (CHAL-AMB2022-04-MaTTO) and Summary of Predictions, Integrating Materials and Manufacturing Innovation 13:155-174"
+    link: https://doi.org/10.1007/s40192-023-00333-3
+    licence: CC BY 4.0
+    read: Tables 3 and 4, the sections on build, specimens and tests, and the correction of 2024

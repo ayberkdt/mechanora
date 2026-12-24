@@ -239,7 +239,11 @@ def hill48_from_yields(along: float, between: float, across: float, angle: float
     it, and ``between``, at ``angle`` degrees from it. They belong to ``yield_stress = along``: with c = cos θ,
     s = sin θ
 
-        (along / y(θ))² = F c⁴ + G (c² − s²)² + H s⁴ + 2 M s² c² ,   F = G = ½ ,   L = M ,   N = F + 2 H ."""
+        (along / y(θ))² = F c⁴ + G (c² − s²)² + H s⁴ + 2 M s² c² ,   F = G = ½ ,   L = M ,   N = F + 2 H .
+
+    The curve between the three angles follows from the quadratic form, not from the material. For printed IN625 it was
+    wrong there by more than a constant (``docs/foundations/prereg/SB5b_in625_orientation.md``): check an angle between
+    them before using it."""
     y0, y1, y2, t = float(along), float(between), float(across), math.radians(float(angle))
     if not (min(y0, y1, y2) > 0.0 and 0.0 < angle < 90.0):
         raise ValueError("hill48_from_yields: yield stresses > 0 and an angle between 0 and 90 degrees are required")
