@@ -103,7 +103,8 @@ class GCMMA(Optimizer):
         Move limit (1 = none, Svanberg's GCMMA).
     max_inner : int
         Inner iterations per step at most; the last candidate is taken if none is conservative (counted in
-        ``n_not_conservative``).
+        ``n_not_conservative``). A candidate without a finite value (a design whose state cannot be computed) is never
+        taken: the design then stays as it is.
     rho_init, rho_min : float
         Start value factor and floor of the curvature parameters.
     conservative_tol : float
@@ -221,11 +222,13 @@ class GCMMA(Optimizer):
             fn = np.concatenate([[float(f0n) * s], np.atleast_1d(np.asarray(gn, float)).reshape(-1)])
             fa = approx(xnew)
             excess = fn - fa
-            bad = excess > self.conservative_tol * (1.0 + np.abs(fn))
+            bad = ~(excess <= self.conservative_tol * (1.0 + np.abs(fn))) | ~np.isfinite(fn)
             if not bad.any():
                 break
             if inner >= self.max_inner:
                 self.n_not_conservative += 1
+                if not np.isfinite(fn).all():
+                    xnew = x.copy()
                 break
             inner += 1
             dd = float(np.sum((upp - low) * (xnew - x) ** 2 / ((upp - xnew) * (xnew - low))))

@@ -397,6 +397,9 @@ class _Seeds:
             if x is None:
                 continue
             v = x.detach().numpy()
+            if not np.isfinite(v).all():
+                raise ValueError(f"the derivative of a response by {kind if key is None else f'{kind} {key}'} is not "
+                                 "finite at this design")
             if kind in ("u", "scale", "loads"):
                 setattr(self, kind, v.copy())
             elif kind == "reactions":
@@ -475,6 +478,10 @@ def external_work(view: HistoryView) -> torch.Tensor:
 
 
 def point_pnorm(values: torch.Tensor, view: HistoryView, P: float = 8.0) -> torch.Tensor:
-    """(Σ v |x|^P / Σ v)^(1/P) of a field over the points (ne, nq), weighted with their volume: a smooth maximum."""
+    """(Σ v |x|^P / Σ v)^(1/P) of a field over the points (ne, nq), weighted with their volume: a smooth maximum. Zero,
+    with the derivative zero, for a field that is zero everywhere (no point has yielded yet)."""
+    top = values.detach().abs().max()
+    if not float(top) > 0.0:
+        return (0.0 * values).sum()
     v = view.volume / view.volume.sum()
-    return ((v * values.abs() ** P).sum()) ** (1.0 / P)
+    return top * ((v * (values / top).abs() ** P).sum()) ** (1.0 / P)

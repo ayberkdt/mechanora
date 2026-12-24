@@ -20,7 +20,7 @@ from toporlogy.design.interp import SIMP
 from toporlogy.fem.buckling import BucklingClusterWarning
 from toporlogy.fem.elastic import Elasticity
 from toporlogy.fem.elements import D_iso, D_plane_strain, D_plane_stress
-from toporlogy.fem.mesh.history import HistoryProblem
+from toporlogy.fem.mesh.history import HistoryProblem, StepRejected
 from toporlogy.fem.mesh.mesh import Mesh, box, perturb, rectangle
 from toporlogy.fem.modal import Modal
 from toporlogy.optimization import buckling, mesh_responses as M
@@ -32,6 +32,7 @@ from toporlogy.optimization.responses import Compliance, EvalContext
 from toporlogy.optimization.strength import Criterion
 from toporlogy.optimization.stress import FailureIndex, VonMises
 from toporlogy.optimization.study import Constraint, Study
+from toporlogy.optimizers.gcmma import GCMMA
 from toporlogy.optimizers.mma import MMA
 
 NU = 0.3
@@ -434,6 +435,27 @@ def test_gm11_a_history_in_a_study(monkeypatch: pytest.MonkeyPatch) -> None:
     r = s.run(np.full(dom.n_design, 0.7), max_iter=15, tol=1e-3)
     print(f"GM11: squared sag {r.history['f0'][0]:.3g} to {r.objective:.3g} at the same volume")
     assert r.feasible and r.objective <= 0.5 * r.history["f0"][0]
+
+
+def test_ob7_a_study_goes_on_when_a_candidate_cannot_be_solved(monkeypatch: pytest.MonkeyPatch) -> None:
+    """SC6, OB7: GCMMA asks for designs whose load history has no solution; they are refused and counted."""
+    dom, problem, path = loaded("T3")
+    tip = int(np.argmax(problem.mesh.points[:, 0]))
+    physics = M.MeshHistory(dom, problem, path, {"tip": lambda h: 1e2 * h.u[2, 2 * tip + 1].abs()})
+    step = HistoryProblem.step
+
+    def weak(self: HistoryProblem, *a: Any, **k: Any) -> Any:
+        if self.scale.mean() < 0.3:
+            raise StepRejected("step to t = 1: no convergence (planted)")
+        return step(self, *a, **k)
+    monkeypatch.setattr(HistoryProblem, "step", weak)
+    s = study(dom, physics, np.zeros((dom.ndof, 1)), MeshVolume(dom), [Constraint(M.HistoryResponse("tip"), upper=1e3)], 0.4)
+    s.optimizer = GCMMA(move=0.3)
+    r = s.run(np.full(dom.n_design, 0.9), max_iter=8, tol=1e-3)
+    assert r.settings["unsolved_candidates"] >= 1 and problem.scale.mean() >= 0.3 and r.objective < 0.8
+    s.optimizer = MMA(move=0.3)                                                # MMA does not ask, so it ends with the error
+    with pytest.raises(StepRejected, match="planted"):
+        s.run(np.full(dom.n_design, 0.9), max_iter=8, tol=1e-3)
 
 
 # ---------------------------------------------------------------------------------------------- GM12: refusals

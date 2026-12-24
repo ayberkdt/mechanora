@@ -7,11 +7,11 @@ Kaynak: `tests/toporlogy/_vv_layers.py` (dosya → katman sınıflaması elle, d
 | U unit / property | 68/963 | 3/30 | 1/11 | 16/197 | 38/490 | 9/128 | 35/464 | 9/124 | 18/226 | 6/60 | 7/91 | — |
 | MP material point | 65/811 | — | — | 10/150 | 33/351 | 2/44 | 22/251 | 7/115 | 8/109 | 1/13 | 4/55 | — |
 | EL element patch / quadrature | 27/288 | — | — | 3/32 | 34/389 | 3/55 | 6/74 | 3/36 | 3/40 | 2/23 | 3/40 | — |
-| AS assembly / BC / reactions | 39/489 | 1/23 | 7/77 | 4/92 | 44/529 | 8/115 | 8/158 | 3/76 | 8/129 | 1/19 | 1/20 | — |
-| AN analytical / MMS | 96/1216 | — | 1/11 | 13/204 | 88/1017 | 12/177 | 48/592 | 11/168 | 22/291 | 3/36 | 4/59 | — |
-| IS independent solver / implementation | 64/775 | — | 1/14 | 9/158 | 55/728 | 12/200 | 23/301 | 6/109 | 18/253 | 3/42 | 3/47 | — |
-| OG optimization / KKT / gradient | 47/543 | — | 4/40 | 25/296 | 65/670 | 8/104 | 74/737 | 30/344 | 39/445 | 11/125 | 4/69 | — |
-| E2E end-to-end geometry | 11/136 | 5/39 | — | 5/51 | 11/142 | — | 17/167 | 3/44 | 13/110 | 5/34 | 13/114 | — |
+| AS assembly / BC / reactions | 39/491 | 1/23 | 7/77 | 4/93 | 44/531 | 8/115 | 8/160 | 3/77 | 8/129 | 1/19 | 1/20 | — |
+| AN analytical / MMS | 96/1217 | — | 1/11 | 13/205 | 88/1018 | 12/177 | 48/593 | 11/169 | 22/291 | 3/36 | 4/59 | — |
+| IS independent solver / implementation | 64/777 | — | 1/14 | 9/159 | 55/730 | 12/200 | 23/303 | 6/110 | 18/253 | 3/42 | 3/47 | — |
+| OG optimization / KKT / gradient | 47/545 | — | 4/40 | 26/300 | 65/672 | 8/104 | 75/742 | 30/346 | 39/445 | 11/125 | 4/69 | — |
+| E2E end-to-end geometry | 11/137 | 5/39 | — | 6/55 | 11/143 | — | 18/171 | 3/45 | 13/110 | 5/34 | 13/114 | — |
 | IC integration / compatibility | 33/338 | 2/34 | 4/30 | 17/190 | 33/336 | 2/10 | 35/347 | 12/140 | 53/527 | 24/213 | 4/35 | 1/11 |
 | PF performance | 4/42 | — | 2/25 | 1/14 | 7/80 | 5/61 | 4/27 | 1/14 | 2/22 | 2/11 | — | — |
 
@@ -216,6 +216,7 @@ Katman sınıflaması (dosya → katmanlar):
 - `test_onebody.py`: OG, E2E
 - `test_open_hole.py`: AN, IS, E2E
 - `test_ordering.py`: AS, PF
+- `test_overload_bracket.py`: OG, E2E
 - `test_pareto.py`: AN, OG
 - `test_pde_filter.py`: U, OG
 - `test_periodic_filter.py`: U, OG

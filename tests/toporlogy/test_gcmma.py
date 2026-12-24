@@ -136,6 +136,26 @@ def test_mbb_gcmma_vs_mma() -> None:
     assert _mbb(GCMMA()).optimizer.value_fn is None       # Study clears what it set
 
 
+def test_a_candidate_without_a_value_is_refused() -> None:
+    """SC6, OB7: below a mean of 0.4 the "structure" cannot be computed (inf); the optimum of the rest is just above."""
+    opt = GCMMA(move=0.3)
+    x, asked = np.full(8, 0.9), []
+
+    def value(z: np.ndarray) -> tuple[float, np.ndarray]:
+        asked.append(float(z.mean()))
+        return (float(z.sum()), np.array([-1.0])) if z.mean() >= 0.4 else (np.inf, np.array([np.inf]))
+    opt.value_fn = value
+    for _ in range(30):
+        new = opt.step(x, float(x.sum()), np.ones(8), np.array([-1.0]), np.zeros((1, 8)))
+        assert np.isfinite(new).all() and new.mean() >= 0.4 and new.sum() <= x.sum() + 1e-9
+        x = new
+    assert min(asked) < 0.4 and x.mean() <= 0.45
+    opt.max_inner = 0                                                              # one candidate only, and it is refused
+    opt.value_fn = lambda z: (np.inf, np.array([np.inf]))
+    opt.max_inner = 1
+    assert np.array_equal(opt.step(x, float(x.sum()), np.ones(8), np.array([-1.0]), np.zeros((1, 8))), x)
+
+
 def test_validation() -> None:
     for bad in (lambda: GCMMA(move=0.0), lambda: GCMMA(normalise="current"), lambda: GCMMA(rho_init=0.0),
                 lambda: GCMMA(asydecr=1.5)):

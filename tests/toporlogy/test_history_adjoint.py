@@ -400,6 +400,17 @@ def test_ha9_differences_on_request() -> None:
     assert e <= 1e-5 and g.parameters == {}
 
 
+def test_ha9_fields_that_are_still_zero() -> None:
+    """Post hoc (found by the pilot of SC6): the p-norm of the plastic strain before anything yields had the derivative nan."""
+    problem, path = cyclic()
+    run = H.SolvedHistory(problem, [H.HistoryStep(s.step, 0.01 * s.f_ext, s.prescribed) for s in path])     # type: ignore[operator]
+    f = RESPONSES["plastic strain, p-norm"]
+    v, (g,) = run.gradients([f])
+    assert v[0] == 0.0 and np.array_equal(g.scale, np.zeros(problem.ne))
+    with pytest.raises(ValueError, match="not finite"):
+        run.gradients([lambda h: h.state("alpha").sum().sqrt()])
+
+
 # ---------------------------------------------------------------------------------------------- HA10, HA11: accuracy, cost
 def test_ha10_the_error_follows_the_tolerance_of_the_equilibrium() -> None:
     problem, path = cyclic()
