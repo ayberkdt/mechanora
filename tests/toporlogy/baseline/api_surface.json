@@ -1562,7 +1562,7 @@
  },
  "toporlogy.configuration.claims": {
   "CLAIMS": "<tuple>",
-  "CONFIRMED": "<PosixPath>",
+  "CONFIRMED": "<Path>",
   "Claim": {
    "attrs": [
     "gaps",

@@ -17,7 +17,7 @@ import os
 import pkgutil
 import subprocess
 import sys
-from pathlib import Path
+from pathlib import Path, PurePath
 from typing import Any
 
 import pytest
@@ -42,7 +42,8 @@ def _describe(obj: Any) -> Any:
     """A fingerprint that survives a move but tells two same-named objects apart (geometry.Cylinder vs
     post.primitives.Cylinder): function -> "qualname(parameter names)"; class -> {"class": qualname, "attrs": public
     attribute names defined in toporlogy}; data -> "<type>". None for modules and objects defined outside toporlogy.
-    What a class inherits from another package (torch.nn.Module) depends on that package's version and is left out."""
+    What a class inherits from another package (torch.nn.Module) depends on that package's version and is left out, and
+    a path is "<Path>", because the name of its class depends on the operating system."""
     if inspect.ismodule(obj):
         return None
     if inspect.isclass(obj) or inspect.isfunction(obj):
@@ -56,7 +57,7 @@ def _describe(obj: Any) -> Any:
         except (TypeError, ValueError):
             params = "?"
         return f"{obj.__qualname__}({params})"
-    return f"<{type(obj).__name__}>"
+    return "<Path>" if isinstance(obj, PurePath) else f"<{type(obj).__name__}>"
 
 
 def _compatible(want: Any, got: Any) -> bool:
