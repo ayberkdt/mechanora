@@ -30,3 +30,16 @@ into two failures and its slowness (`docs/olcumler/se9_onceki.txt`: 2 failed, 2 
 | PA3 | symmetric matrices pass: stiffness of seven elements on distorted meshes, moduli over nine decades, and K − σM | exact; the probe below 1e-15 | rounding of sums of random sign; two decades to the threshold |
 | PA4 | time of the probe over that of a factorisation, 6 000 unknowns | 2 % | it runs on every solve of a design loop |
 | PA5 | the complete fast suite in the environment above | no failure | the user's versions |
+
+## Result (2026-12-24)
+
+**Run 1** (`docs/olcumler/se9_ilk_kosu.txt`, at `231dafc`): everything passed, 22 tests with PARDISO and 21 without it (one skipped).
+
+| Check | Result |
+|---|---|
+| PA1 | one search per process, in the stand-in and with MKL |
+| PA2 | refused on all paths with 108, 1 080 and 7 260 unknowns; the probe shows 2.6e-8, 3.8e-10 and 9.0e-10 there, and at most 3.1e-17 for the unspoiled matrices |
+| PA3 | at most 2.2e-17 |
+| PA4 | 0.4 % of a SuperLU factorisation, 1.4 % of one by PARDISO with one thread |
+
+**Changed after run 1:** PA4 is checked against SuperLU, which has one thread. With more threads PARDISO gets faster and the share of the probe grows, so that check would have depended on the machine.

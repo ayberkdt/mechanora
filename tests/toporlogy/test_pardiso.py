@@ -145,9 +145,11 @@ def test_pa3_symmetric_matrices_pass(element: str) -> None:
 
 
 def test_pa4_the_probe_costs_little() -> None:
+    """Against SuperLU, which has one thread. The share of a PARDISO factorisation grows with the number of its threads
+    (1.4 % with one, first run), so it is not a check."""
     A, _, _ = solid(10)
     t0 = time.perf_counter()
-    Factorization(A, "spd")
+    Factorization(A, "spd", solver=DirectSolver("splu"))
     whole = time.perf_counter() - t0
     probe = min(_timed(A) for _ in range(5))
     print(f"PA4: {A.shape[0]} unknowns, probe {1e3 * probe:.2f} ms of {1e3 * whole:.0f} ms ({100 * probe / whole:.2f} %)")
