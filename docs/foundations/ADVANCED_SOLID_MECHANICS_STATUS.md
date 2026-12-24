@@ -145,17 +145,17 @@ Written 2026-12-03 at the end of the session (deadline 22:00 +0300), template of
 
 ## 24 December 2026 — implementation program, sprints A to C
 
-Records: `prereg/SE1` … `SE8`, `SB1` … `SB6`, `SC1` … `SC6`. Open and finished tasks:
+Records: `prereg/SE1` … `SE9`, `SB1` … `SB6`, `SC1` … `SC7`. Open and finished tasks:
 [`BACKLOG.md`](../advanced_mechanics_materials_research/BACKLOG.md). Rows above that these slices change:
 
 | Row | Now | Record |
 |---|---|---|
 | FE-A small and finite strain, `HistoryProblem` | L3; start from the last step or the tangent, line search, step control, validity warnings, stop at the rounding level; symmetric and unsymmetric factorisation in a nested dissection | SE1–SE6, SE8, SB2 |
-| FE-C history adjoint | L4 for small strain: one adjoint for every law with a derivative, on every element, for any response | SC1, SC2 |
+| FE-C history adjoint | L4 for small strain: one adjoint for the 14 small-strain laws whose update has a derivative, on every element, for any response | SC1, SC2 |
 | Material point laws | nine of them against NEML 1.5.4; one conformance suite for 28 classes with 23 planted faults | SB1, SB4 |
 | K1/Z open-hole strength of IM7/8552 | **compared with published tests**: cohesive model without a fitted number inside the band for three of four holes of the second laminate, 9.5 % too high at 3.175 mm. V is partial for this one quantity | SB5 |
 | C2 Hill48 | **compared with published tests** of printed IN625: failed (mean error 23.4 MPa, isotropic 10.2 MPa) | SB5b |
-| Stress, linear buckling, frequencies on a general mesh as design responses | L4 | SC3 |
+| Stress, linear buckling, frequencies on a general mesh as design responses | L4; also from YAML with linear cells | SC3, SC7 |
 | D1 damage in a structure | L3 on a bar; a sudden drop of the load is found and its derivative refused | SC4 |
 | Design with J2 plasticity on a general mesh | L4: one demonstration in two dimensions | SC6 |
 

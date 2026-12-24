@@ -1,4 +1,4 @@
-"""Exact gradients of a history on a general mesh, for every law with a derivative of its update (WP15-T1).
+"""Exact gradients of a history on a general mesh, for small-strain laws with a derivative of their update (WP15-T1).
 
 :class:`SolvedHistory` runs a :class:`~toporlogy.fem.mesh.history.HistoryProblem` along a path of loads and prescribed
 displacements and differentiates any scalar J of what came out: displacements of all steps, reactions, state and
