@@ -72,7 +72,11 @@ def _views(s: Any) -> list[Any]:
 
 
 def _shift(A: sp.csr_matrix, factor: float) -> sp.csr_matrix:
-    return (A - factor * sp.diags(A.diagonal())).tocsr()
+    """A − factor · diag(A) with the pattern of A (a sparse difference drops the entries that are zero; run 1)."""
+    B = A.copy()
+    rows = np.repeat(np.arange(A.shape[0]), np.diff(A.indptr))
+    B.data[A.indices == rows] *= 1.0 - factor
+    return B
 
 
 @pytest.mark.parametrize("kind", ["cholesky", "ldl", "lu"])
