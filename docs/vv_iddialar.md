@@ -2,7 +2,7 @@
 
 Hiçbir iddiada "doğrulandı" alanı yoktur. Durum, zincirden, eldeki kodun özetinden ve son onaylı koşudan her seferinde yeniden türetilir: kod ya da test değiştiyse `stale`, bir halka eksikse ya da test geçmediyse `incomplete`, ikisi de yoksa `grounded`. Yalnız sonuncusu VERIFIED diye yazılır ve yalnız iddianın kapsamı içinde geçerlidir. Yeniden üretim: `python -m toporlogy.configuration.claims --write docs`.
 
-Son onaylı koşu: date 2026-12-24, python 3.13.18, system Linux, numpy 2.5.5, scipy 1.18.1, torch 2.16.0+cu132, commit 75e4212; date 2026-12-24, python 3.11.18, system Linux, numpy 1.26.4, scipy 1.12.0, torch 2.2.2+cu121, neml 1.5.4, commit 75e4212.
+Son onaylı koşu: date 2026-12-24, python 3.13.18, system Linux, numpy 2.5.5, scipy 1.18.1, torch 2.16.0+cu132, commit f48b98f; date 2026-12-24, python 3.11.18, system Linux, numpy 1.26.4, scipy 1.12.0, torch 2.2.2+cu121, neml 1.5.4, commit f48b98f.
 
 | İddia | Durum | Ölçülen | Kanıtın türü |
 |:---|:---|:---|:---|
@@ -18,6 +18,9 @@ Son onaylı koşu: date 2026-12-24, python 3.13.18, system Linux, numpy 2.5.5, s
 | [`open_hole_strength`](#open_hole_strength) | VERIFIED in its scope | +0.3 %; −1.2 %; 2.1e-14 | experimental, internal_oracle |
 | [`larc04`](#larc04) | VERIFIED in its scope | 4.4e-16; 1.0e-11; 7.097 | analytic, published |
 | [`creep_gradient`](#creep_gradient) | VERIFIED in its scope | 7.1e-11; 5.9e-16; 1.3e-2 | gradient, internal_oracle |
+| [`history_gradient`](#history_gradient) | VERIFIED in its scope | 9.9e-13; 1e-10; 3.1e-9; 1.3 | internal_oracle, analytic, gradient |
+| [`mesh_responses`](#mesh_responses) | VERIFIED in its scope | 4.3e-13; 5.7e-7; −0.05 % | internal_oracle, gradient, analytic |
+| [`derivative_events`](#derivative_events) | VERIFIED in its scope | 1e-3; 0.0203; no point softened | analytic |
 
 ## mesh_elements
 
@@ -244,3 +247,61 @@ The gradient of a compliance after creep includes the history of the creep strai
 | `test_creep_topology.py::test_co3_gradient_matches_fd` | gradient | derivative in a random direction against differences, best step | 7.1e-11 | `docs/foundations/prereg/CO_creep_topology.md` |
 | `test_creep_topology.py::test_co2_forward_equals_history_fem` (2 durum) | internal_oracle | displacement in every step against the general history solver | 5.9e-16 | `docs/foundations/prereg/CO_creep_topology.md` |
 | `test_creep_topology.py::test_co4b_detached_history_strong_creep_posthoc` | gradient | negative control: gradient without the history, relative error | 1.3e-2 | `docs/foundations/prereg/CO_creep_topology.md` |
+
+## history_gradient
+
+The gradient of any response of a load history on a general mesh is that of the computed path, by the factor of every cell, the parameters of the law, the loads, the supports and the initial state.
+
+**VERIFIED in its scope** (`grounded`)
+
+- **Denklem:** K_n(T) lambda_n = -(dJ/du_n + terms of the state at n), stepping backwards through the derivative of the update x_n = g(x_(n-1), eps_n, theta) (`docs/foundations/prereg/SC2_history_adjoint.md`)
+- **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı
+- **Kabuller:** small strains, quasi-static; the law has a derivative of its update; no point of the path at a switch; the points next to one are counted
+- **Kod:** `toporlogy.optimization.history_adjoint:SolvedHistory`, `toporlogy.core.update_derivative`, `toporlogy.core.regions`, `toporlogy.fem.mesh.history:HistoryProblem`
+- **Gösterildiği yer:** J2, Chaboche, Drucker-Prager, viscoelastic and creep laws on Q4, T6 and H8 meshes, up to twelve steps with a load that turns
+- **Göstermediği:** No adjoint of another program was compared, and no finite strain. One of eight Taylor series misses its registered order (1.76 instead of 1.8).
+
+| Test | Tür | Ne karşılaştırılıyor | Sayı | Kayıt |
+|:---|:---|:---|---:|:---|
+| `test_history_adjoint.py::test_ha1_the_grid_adjoint_of_j2_plasticity` (2 durum) | internal_oracle | J2 against the older path adjoint of the regular grid, 2-D and 3-D, relative | 9.9e-13 | `docs/foundations/prereg/SC2_history_adjoint.md` |
+| `test_history_adjoint.py::test_ha6_work_of_an_elastic_body` | analytic | derivatives of the work of an elastic body by factors and support displacements; registered limit | 1e-10 | `docs/foundations/prereg/SC2_history_adjoint.md` |
+| `test_history_adjoint.py::test_ha7_parameters_loads_supports_and_initial_state` | gradient | six parameters, loads, supports and initial strain against differences, worst relative | 3.1e-9 | `docs/foundations/prereg/SC2_history_adjoint.md` |
+| `test_history_adjoint.py::test_ha8_a_forgotten_history_is_seen` | gradient | negative control: gradient without the history, relative error | 1.3 | `docs/foundations/prereg/SC2_history_adjoint.md` |
+
+## mesh_responses
+
+Stress of any criterion, linear buckling with a held load and natural frequencies on a general mesh have the values of the regular grid code, the loads of beam theory and exact gradients.
+
+**VERIFIED in its scope** (`grounded`)
+
+- **Denklem:** f = sigma^T P sigma + q^T sigma; (K + K_s(preload) - lambda G) phi = 0; (K - omega^2 M) phi = 0; derivatives of the eigenvalues by the Rayleigh quotient (`docs/foundations/prereg/SC3_mesh_responses.md`)
+- **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı
+- **Kabuller:** linear elastic; eigenvalues: a cluster is taken whole by the aggregate
+- **Kod:** `toporlogy.optimization.mesh_responses`, `toporlogy.optimization.stress:RelaxedIndex`, `toporlogy.fem.buckling`, `toporlogy.fem.modal`
+- **Gösterildiği yer:** distorted plane and solid meshes; column and cantilever twenty times as long as high
+- **Göstermediği:** A linear buckling factor is not a collapse load. No other program was compared. The design runs show that the pieces work together, not that a design is the best one.
+
+| Test | Tür | Ne karşılaştırılıyor | Sayı | Kayıt |
+|:---|:---|:---|---:|:---|
+| `test_mesh_responses.py::test_gm2_buckling_on_a_grid` (4 durum) | internal_oracle | load factors against the grid code, relative | 4.3e-13 | `docs/foundations/prereg/SC3_mesh_responses.md` |
+| `test_mesh_responses.py::test_gm4_differences_on_distorted_meshes` (7 durum) | gradient | six responses on each of seven elements against differences, worst relative | 5.7e-7 | `docs/foundations/prereg/SC3_mesh_responses.md` |
+| `test_mesh_responses.py::test_gm5_column_and_cantilever` (3 durum) | analytic | critical load of a column against beam theory in per cent, T6 | −0.05 % | `docs/foundations/prereg/SC3_mesh_responses.md` |
+
+## derivative_events
+
+A gradient of a load history is refused when the path jumps inside a step, and one next to a switch of the law is marked as one-sided.
+
+**VERIFIED in its scope** (`grounded`)
+
+- **Denklem:** a jump needs a point with (sigma(eps_n) - sigma(eps_(n-1))) : (eps_n - eps_(n-1)) < 0; such a step is repeated in parts until its strain change shrinks with the part (`docs/foundations/prereg/SC4_events.md`)
+- **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı
+- **Kabuller:** small strains; a jump carries at least a quarter of the strain change of the softening points
+- **Kod:** `toporlogy.optimization.events`, `toporlogy.optimization.history_adjoint:SolvedHistory`
+- **Gösterildiği yer:** a bar with a softening cell; six continuous paths of five laws
+- **Göstermediği:** Smaller jumps are not seen. The derivative through a jump itself is not available.
+
+| Test | Tür | Ne karşılaştırılıyor | Sayı | Kayıt |
+|:---|:---|:---|---:|:---|
+| `test_events.py::test_ev2_six_events` | analytic | one-sided slopes at contact, yielding and softening against closed forms; registered limit | 1e-3 | `docs/foundations/prereg/SC4_events.md` |
+| `test_events.py::test_ev5_no_derivative_through_a_jump` | analytic | sudden drop of the load of a bar: end of the part of the step that holds it (closed form 0.0196) | 0.0203 | `docs/foundations/prereg/SC4_events.md` |
+| `test_events.py::test_ev6_continuous_paths_pass` (6 durum) | analytic | no false alarm on six paths that are continuous by theory | no point softened | `docs/foundations/prereg/SC4_events.md` |

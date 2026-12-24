@@ -76,3 +76,6 @@ of 1.0 %, and the first laminate, on which the choice of the energy was made, ha
 **What the table makes visible:** for eight of the twelve claims no primary source was read, for one there is no record of it. Their equations are written down and partly derived in the records, and the chain says so.
 
 **Not verified:** the CI job has not run on GitHub. Digests see the listed modules only.
+
+**After Sprint C (24 December 2026):** three claims were added, `history_gradient`, `mesh_responses` and `derivative_events`. The history solver, the buckling code and `core.validity` had changed in the meantime, so
+`history_newton`, `linear_buckling` and `ellipticity_limits` were stale. All tests ran again in both environments, and all fifteen claims are grounded. For the three new ones the equations were derived in the records and no primary source was read.

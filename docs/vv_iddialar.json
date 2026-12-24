@@ -8,7 +8,7 @@
    "numpy": "2.5.5",
    "scipy": "1.18.1",
    "torch": "2.16.0+cu132",
-   "commit": "75e4212"
+   "commit": "f48b98f"
   },
   {
    "date": "2026-12-24",
@@ -18,7 +18,7 @@
    "scipy": "1.12.0",
    "torch": "2.2.2+cu121",
    "neml": "1.5.4",
-   "commit": "75e4212"
+   "commit": "f48b98f"
   }
  ],
  "claims": [
@@ -668,6 +668,187 @@
    ],
    "scope": "plane cantilever, ten steps, exponents 1 to 5",
    "not_shown": "A converged design is a local one. No creep test of a part was compared.",
+   "sources": [],
+   "gaps": [],
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
+  },
+  {
+   "id": "history_gradient",
+   "statement": "The gradient of any response of a load history on a general mesh is that of the computed path, by the factor of every cell, the parameters of the law, the loads, the supports and the initial state.",
+   "equation": "K_n(T) lambda_n = -(dJ/du_n + terms of the state at n), stepping backwards through the derivative of the update x_n = g(x_(n-1), eps_n, theta)",
+   "written_in": "docs/foundations/prereg/SC2_history_adjoint.md",
+   "assumptions": [
+    "small strains, quasi-static",
+    "the law has a derivative of its update",
+    "no point of the path at a switch; the points next to one are counted"
+   ],
+   "code": [
+    "toporlogy.optimization.history_adjoint:SolvedHistory",
+    "toporlogy.core.update_derivative",
+    "toporlogy.core.regions",
+    "toporlogy.fem.mesh.history:HistoryProblem"
+   ],
+   "evidence": [
+    {
+     "test": "tests/toporlogy/test_history_adjoint.py::test_ha1_the_grid_adjoint_of_j2_plasticity",
+     "kind": "internal_oracle",
+     "shows": "J2 against the older path adjoint of the regular grid, 2-D and 3-D, relative",
+     "number": "9.9e-13",
+     "record": "docs/foundations/prereg/SC2_history_adjoint.md",
+     "cases": [
+      "2",
+      "3"
+     ]
+    },
+    {
+     "test": "tests/toporlogy/test_history_adjoint.py::test_ha6_work_of_an_elastic_body",
+     "kind": "analytic",
+     "shows": "derivatives of the work of an elastic body by factors and support displacements; registered limit",
+     "number": "1e-10",
+     "record": "docs/foundations/prereg/SC2_history_adjoint.md",
+     "cases": []
+    },
+    {
+     "test": "tests/toporlogy/test_history_adjoint.py::test_ha7_parameters_loads_supports_and_initial_state",
+     "kind": "gradient",
+     "shows": "six parameters, loads, supports and initial strain against differences, worst relative",
+     "number": "3.1e-9",
+     "record": "docs/foundations/prereg/SC2_history_adjoint.md",
+     "cases": []
+    },
+    {
+     "test": "tests/toporlogy/test_history_adjoint.py::test_ha8_a_forgotten_history_is_seen",
+     "kind": "gradient",
+     "shows": "negative control: gradient without the history, relative error",
+     "number": "1.3",
+     "record": "docs/foundations/prereg/SC2_history_adjoint.md",
+     "cases": []
+    }
+   ],
+   "scope": "J2, Chaboche, Drucker-Prager, viscoelastic and creep laws on Q4, T6 and H8 meshes, up to twelve steps with a load that turns",
+   "not_shown": "No adjoint of another program was compared, and no finite strain. One of eight Taylor series misses its registered order (1.76 instead of 1.8).",
+   "sources": [],
+   "gaps": [],
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
+  },
+  {
+   "id": "mesh_responses",
+   "statement": "Stress of any criterion, linear buckling with a held load and natural frequencies on a general mesh have the values of the regular grid code, the loads of beam theory and exact gradients.",
+   "equation": "f = sigma^T P sigma + q^T sigma; (K + K_s(preload) - lambda G) phi = 0; (K - omega^2 M) phi = 0; derivatives of the eigenvalues by the Rayleigh quotient",
+   "written_in": "docs/foundations/prereg/SC3_mesh_responses.md",
+   "assumptions": [
+    "linear elastic",
+    "eigenvalues: a cluster is taken whole by the aggregate"
+   ],
+   "code": [
+    "toporlogy.optimization.mesh_responses",
+    "toporlogy.optimization.stress:RelaxedIndex",
+    "toporlogy.fem.buckling",
+    "toporlogy.fem.modal"
+   ],
+   "evidence": [
+    {
+     "test": "tests/toporlogy/test_mesh_responses.py::test_gm2_buckling_on_a_grid",
+     "kind": "internal_oracle",
+     "shows": "load factors against the grid code, relative",
+     "number": "4.3e-13",
+     "record": "docs/foundations/prereg/SC3_mesh_responses.md",
+     "cases": [
+      "None-2",
+      "None-3",
+      "1-2",
+      "1-3"
+     ]
+    },
+    {
+     "test": "tests/toporlogy/test_mesh_responses.py::test_gm4_differences_on_distorted_meshes",
+     "kind": "gradient",
+     "shows": "six responses on each of seven elements against differences, worst relative",
+     "number": "5.7e-7",
+     "record": "docs/foundations/prereg/SC3_mesh_responses.md",
+     "cases": [
+      "T3",
+      "T6",
+      "Q4",
+      "Q9",
+      "T4",
+      "T10",
+      "H8"
+     ]
+    },
+    {
+     "test": "tests/toporlogy/test_mesh_responses.py::test_gm5_column_and_cantilever",
+     "kind": "analytic",
+     "shows": "critical load of a column against beam theory in per cent, T6",
+     "number": "−0.05 %",
+     "record": "docs/foundations/prereg/SC3_mesh_responses.md",
+     "cases": [
+      "T6-n0",
+      "Q9-n1",
+      "Q4-n2"
+     ]
+    }
+   ],
+   "scope": "distorted plane and solid meshes; column and cantilever twenty times as long as high",
+   "not_shown": "A linear buckling factor is not a collapse load. No other program was compared. The design runs show that the pieces work together, not that a design is the best one.",
+   "sources": [],
+   "gaps": [],
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
+  },
+  {
+   "id": "derivative_events",
+   "statement": "A gradient of a load history is refused when the path jumps inside a step, and one next to a switch of the law is marked as one-sided.",
+   "equation": "a jump needs a point with (sigma(eps_n) - sigma(eps_(n-1))) : (eps_n - eps_(n-1)) < 0; such a step is repeated in parts until its strain change shrinks with the part",
+   "written_in": "docs/foundations/prereg/SC4_events.md",
+   "assumptions": [
+    "small strains",
+    "a jump carries at least a quarter of the strain change of the softening points"
+   ],
+   "code": [
+    "toporlogy.optimization.events",
+    "toporlogy.optimization.history_adjoint:SolvedHistory"
+   ],
+   "evidence": [
+    {
+     "test": "tests/toporlogy/test_events.py::test_ev2_six_events",
+     "kind": "analytic",
+     "shows": "one-sided slopes at contact, yielding and softening against closed forms; registered limit",
+     "number": "1e-3",
+     "record": "docs/foundations/prereg/SC4_events.md",
+     "cases": []
+    },
+    {
+     "test": "tests/toporlogy/test_events.py::test_ev5_no_derivative_through_a_jump",
+     "kind": "analytic",
+     "shows": "sudden drop of the load of a bar: end of the part of the step that holds it (closed form 0.0196)",
+     "number": "0.0203",
+     "record": "docs/foundations/prereg/SC4_events.md",
+     "cases": []
+    },
+    {
+     "test": "tests/toporlogy/test_events.py::test_ev6_continuous_paths_pass",
+     "kind": "analytic",
+     "shows": "no false alarm on six paths that are continuous by theory",
+     "number": "no point softened",
+     "record": "docs/foundations/prereg/SC4_events.md",
+     "cases": [
+      "one step far into the plastic range",
+      "to the collapse load and back",
+      "full reversals in one step",
+      "Drucker-Prager, 3-D",
+      "creep at constant load",
+      "viscoelastic, loaded and released"
+     ]
+    }
+   ],
+   "scope": "a bar with a softening cell; six continuous paths of five laws",
+   "not_shown": "Smaller jumps are not seen. The derivative through a jump itself is not available.",
    "sources": [],
    "gaps": [],
    "state": "grounded",

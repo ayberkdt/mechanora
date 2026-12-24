@@ -349,6 +349,76 @@ CLAIMS: tuple[Claim, ...] = (
                   "1.3e-2", P + "CO_creep_topology.md")),
         "plane cantilever, ten steps, exponents 1 to 5",
         "A converged design is a local one. No creep test of a part was compared."),
+    Claim(
+        "history_gradient",
+        "The gradient of any response of a load history on a general mesh is that of the computed path, by the "
+        "factor of every cell, the parameters of the law, the loads, the supports and the initial state.",
+        "K_n(T) lambda_n = -(dJ/du_n + terms of the state at n), stepping backwards through the derivative of the "
+        "update x_n = g(x_(n-1), eps_n, theta)",
+        P + "SC2_history_adjoint.md",
+        ("small strains, quasi-static", "the law has a derivative of its update",
+         "no point of the path at a switch; the points next to one are counted"),
+        ("toporlogy.optimization.history_adjoint:SolvedHistory", "toporlogy.core.update_derivative",
+         "toporlogy.core.regions", "toporlogy.fem.mesh.history:HistoryProblem"),
+        (Evidence(T + "test_history_adjoint.py::test_ha1_the_grid_adjoint_of_j2_plasticity", "internal_oracle",
+                  "J2 against the older path adjoint of the regular grid, 2-D and 3-D, relative", "9.9e-13",
+                  P + "SC2_history_adjoint.md", ("2", "3")),
+         Evidence(T + "test_history_adjoint.py::test_ha6_work_of_an_elastic_body", "analytic",
+                  "derivatives of the work of an elastic body by factors and support displacements; registered limit",
+                  "1e-10", P + "SC2_history_adjoint.md"),
+         Evidence(T + "test_history_adjoint.py::test_ha7_parameters_loads_supports_and_initial_state", "gradient",
+                  "six parameters, loads, supports and initial strain against differences, worst relative", "3.1e-9",
+                  P + "SC2_history_adjoint.md"),
+         Evidence(T + "test_history_adjoint.py::test_ha8_a_forgotten_history_is_seen", "gradient",
+                  "negative control: gradient without the history, relative error", "1.3",
+                  P + "SC2_history_adjoint.md")),
+        "J2, Chaboche, Drucker-Prager, viscoelastic and creep laws on Q4, T6 and H8 meshes, up to twelve steps with a "
+        "load that turns",
+        "No adjoint of another program was compared, and no finite strain. One of eight Taylor series misses its "
+        "registered order (1.76 instead of 1.8)."),
+    Claim(
+        "mesh_responses",
+        "Stress of any criterion, linear buckling with a held load and natural frequencies on a general mesh have the "
+        "values of the regular grid code, the loads of beam theory and exact gradients.",
+        "f = sigma^T P sigma + q^T sigma; (K + K_s(preload) - lambda G) phi = 0; (K - omega^2 M) phi = 0; derivatives "
+        "of the eigenvalues by the Rayleigh quotient",
+        P + "SC3_mesh_responses.md",
+        ("linear elastic", "eigenvalues: a cluster is taken whole by the aggregate"),
+        ("toporlogy.optimization.mesh_responses", "toporlogy.optimization.stress:RelaxedIndex",
+         "toporlogy.fem.buckling", "toporlogy.fem.modal"),
+        (Evidence(T + "test_mesh_responses.py::test_gm2_buckling_on_a_grid", "internal_oracle",
+                  "load factors against the grid code, relative", "4.3e-13", P + "SC3_mesh_responses.md",
+                  ("None-2", "None-3", "1-2", "1-3")),
+         Evidence(T + "test_mesh_responses.py::test_gm4_differences_on_distorted_meshes", "gradient",
+                  "six responses on each of seven elements against differences, worst relative", "5.7e-7",
+                  P + "SC3_mesh_responses.md", ("T3", "T6", "Q4", "Q9", "T4", "T10", "H8")),
+         Evidence(T + "test_mesh_responses.py::test_gm5_column_and_cantilever", "analytic",
+                  "critical load of a column against beam theory in per cent, T6", "−0.05 %",
+                  P + "SC3_mesh_responses.md", ("T6-n0", "Q9-n1", "Q4-n2"))),
+        "distorted plane and solid meshes; column and cantilever twenty times as long as high",
+        "A linear buckling factor is not a collapse load. No other program was compared. The design runs show that the "
+        "pieces work together, not that a design is the best one."),
+    Claim(
+        "derivative_events",
+        "A gradient of a load history is refused when the path jumps inside a step, and one next to a switch of the "
+        "law is marked as one-sided.",
+        "a jump needs a point with (sigma(eps_n) - sigma(eps_(n-1))) : (eps_n - eps_(n-1)) < 0; such a step is "
+        "repeated in parts until its strain change shrinks with the part",
+        P + "SC4_events.md",
+        ("small strains", "a jump carries at least a quarter of the strain change of the softening points"),
+        ("toporlogy.optimization.events", "toporlogy.optimization.history_adjoint:SolvedHistory"),
+        (Evidence(T + "test_events.py::test_ev2_six_events", "analytic",
+                  "one-sided slopes at contact, yielding and softening against closed forms; registered limit", "1e-3",
+                  P + "SC4_events.md"),
+         Evidence(T + "test_events.py::test_ev5_no_derivative_through_a_jump", "analytic",
+                  "sudden drop of the load of a bar: end of the part of the step that holds it (closed form 0.0196)",
+                  "0.0203", P + "SC4_events.md"),
+         Evidence(T + "test_events.py::test_ev6_continuous_paths_pass", "analytic",
+                  "no false alarm on six paths that are continuous by theory", "no point softened", P + "SC4_events.md",
+                  ("one step far into the plastic range", "to the collapse load and back", "full reversals in one step",
+                   "Drucker-Prager, 3-D", "creep at constant load", "viscoelastic, loaded and released"))),
+        "a bar with a softening cell; six continuous paths of five laws",
+        "Smaller jumps are not seen. The derivative through a jump itself is not available."),
 )
 
 
