@@ -36,7 +36,6 @@ import argparse
 import json
 import math
 from collections.abc import Callable
-from itertools import product
 from pathlib import Path
 from typing import Any
 
@@ -44,7 +43,6 @@ import numpy as np
 import torch
 
 from toporlogy.core.laminate import Ply
-from toporlogy.core.laminate_section import LaminateSection
 from toporlogy.core.linear_elastic import ElasticTensor
 from toporlogy.core.material import OrthotropicStrength
 from toporlogy.core.ply_damage import PlyElasticity, PlyToughness, matrix_friction, transverse_shear_strength
@@ -66,8 +64,9 @@ from toporlogy.optimization.local import Aggregated
 from toporlogy.optimization.measured_data import read_measured
 from toporlogy.optimization.responses import EvalContext
 from toporlogy.optimization.sandwich_responses import SANDWICH_MODES, SandwichIndex, sandwich_constraints
-from toporlogy.optimization.stacking import Catalogue, StackingRules, StackingSearch, broken_rules, shell_check
+from toporlogy.optimization.stacking import Catalogue, StackingRules, broken_rules
 from toporlogy.optimization.study import Constraint, Study
+from toporlogy.optimization.whole_plies import PlyStock, whole_plies
 from toporlogy.optimizers.gcmma import GCMMA
 
 HERE = Path(__file__).resolve().parent
@@ -149,6 +148,15 @@ class Panel:
 
 
 # ------------------------------------------------------------------------------------------------- 1 continuous design
+def requirements(p: Panel, m: LaminateModel) -> list[Constraint]:
+    """Everything that the design has to meet."""
+    return [Constraint(FrequencyRatio(F_MIN, 6), 1.0), Constraint(BucklingRatio(BUCKLING, 4, cases=[0, 1]), 1.0),
+            Constraint(Aggregated(DelaminationIndex(p.tough.matrix_tension), "pmean", 20.0, adaptive=0.5,
+                                  name="delamination"), 1.0 / SAFETY),
+            *ply_constraints(m, "hashin", 1.0 / SAFETY),
+            *sandwich_constraints(m, {"wrinkling": KNOCKDOWN, "dimpling": KNOCKDOWN}, 1.0 / SAFETY)]
+
+
 def continuous_problem(cells: int) -> Study:
     """Mass and all requirements over the thicknesses of the groups ±45, 0, 90 of a face and of the core."""
     p = Panel(cells)
@@ -156,13 +164,7 @@ def continuous_problem(cells: int) -> Study:
          DesignVariable("c", 6.0, 40.0)]
     face = tuple(DesignLayer(p.ply, a, t) for a, t in ((45.0, "t45"), (-45.0, "t45"), (0.0, "t0"), (90.0, "t90")))
     m = p.model(LayUp(face, True, DesignLayer(p.core, 0.0, "c")), v)
-    dT0, dT1 = p.temperatures(20.0)
-    c = [Constraint(FrequencyRatio(F_MIN, 6), 1.0), Constraint(BucklingRatio(BUCKLING, 4, cases=[0, 1]), 1.0),
-         Constraint(Aggregated(DelaminationIndex(p.tough.matrix_tension), "pmean", 20.0, adaptive=0.5,
-                               name="delamination"), 1.0 / SAFETY),
-         *ply_constraints(m, "hashin", 1.0 / SAFETY),
-         *sandwich_constraints(m, {"wrinkling": KNOCKDOWN, "dimpling": KNOCKDOWN}, 1.0 / SAFETY)]
-    return laminate_study(m, p.loads(m.shell), LaminateMass(), c, GCMMA(), dT0, dT1)
+    return laminate_study(m, p.loads(m.shell), LaminateMass(), requirements(p, m), GCMMA(), *p.temperatures(20.0))
 
 
 def continuous_design(cells: int, iterations: int = 60) -> dict[str, Any]:
@@ -219,44 +221,26 @@ def all_margins(p: Panel, half: tuple[float, ...], core: float, acc: float = ACC
     return out
 
 
-def whole_plies(cells: int, cores: tuple[int, ...] = tuple(range(6, 41)), plies: tuple[int, ...] = (4, 5, 6, 7, 8),
-                say: Callable[[str], None] = print) -> dict[str, Any]:
-    """The lightest combination of plies per face and core sheet, lightest first (module notes). The search runs on
-    ``cells`` elements along the panel. A stack that passes there is computed again on twice as many; when it fails, the
-    search asks for as much more as the finer mesh takes away."""
-    p, fine, checked, rows = Panel(cells), Panel(2 * cells), 0, []
-    ply = Ply(p.ply.stiffness, 0.0, PLY_T, p.ply.alpha, p.ply.rho)
-    unit = (2 * PLY_T * ASSUMED["ply density"] * A * B * 1e3, ASSUMED["core density"] * A * B * 1e3)   # kg per ply, mm
-    m, q = laid(p, (45.0, -45.0, 0.0, 90.0), 20.0)
-    C = m.elements(m.state(q).C)
-    u = m.shell.solve(1.0, p.loads(m.shell), C)
-    N = [np.einsum("eij,eqj->eqi", C.numpy()[:, :3], m.shell.strains(u[:, c].numpy(), "gauss"))
-         for c in (0, 1)]                                                 # hardly depends on the stack: held in one way
-    for n, c in sorted(product(plies, cores), key=lambda v: v[0] * unit[0] + v[1] * unit[1]):
-        def further(section: LaminateSection, n: int = n, c: int = c) -> dict[str, float]:
-            half = tuple(float(v.angle) for v in section.laminate.plies[:n])
-            own = ("frequency", "buckling, launch 1", "buckling, launch 2")
-            return {k: v for k, v in all_margins(p, half, c).items() if k not in own}
-        core = Ply(p.core.stiffness, 0.0, float(c), p.core.alpha, p.core.rho)
-        check = shell_check(m.shell, [(v, BUCKLING) for v in N], F_MIN, 4, further)
-        s = StackingSearch(Catalogue(ply, ANGLES), n, RULES, check, core)
-        need, final, r = 1.0, 0.0, s.run(rounds=40, enough=1.0)           # a bound below it excludes all sequences
-        while final < 1.0 and r.margin >= need:
-            final = min(all_margins(fine, r.half, c).values())
-            if final < 1.0:
-                need = 1.0001 * r.margin / final
-                r = s.run(rounds=40, enough=need)
-        checked += r.checked
-        why = "taken" if final >= 1.0 else ("no sequence is stiff enough" if r.bound < need else
-                                            f"best sequence fails by {min(r.margins, key=r.margins.__getitem__)}")
-        rows.append({"plies": n, "core": c, "panel_mass_kg": n * unit[0] + c * unit[1], "margin": r.margin,
-                     "bound": r.bound, "needed": need, "checked": r.checked, "result": why})
-        say(f"  {n} plies, core {c} mm, {rows[-1]['panel_mass_kg']:.3f} kg: {why} (margin {r.margin:.3f}, bound "
-            f"{r.bound:.3f}, needed {need:.3f}, {r.checked} checked)")
-        if final >= 1.0:
-            return {"half": r.half, "core": float(c), "panel_mass_kg": rows[-1]["panel_mass_kg"], "checked": checked,
-                    "excluded": rows[:-1], "broken_rules": broken_rules(r.half, RULES, (0.0, 45.0, -45.0, 90.0), False)}
-    raise RuntimeError("no combination of the lists meets the requirements")
+def lightest_stack(cells: int, cores: tuple[int, ...] = tuple(range(6, 41)), plies: tuple[int, ...] = (4, 5, 6, 7, 8),
+                   say: Callable[[str], None] = print) -> dict[str, Any]:
+    """The lightest combination of plies per face and core sheet on ``cells`` elements along the panel that also passes
+    on twice as many (:func:`~toporlogy.optimization.whole_plies.whole_plies`)."""
+    p, fine = Panel(cells), Panel(2 * cells)
+
+    def study(q: Panel) -> Callable[[tuple[float, ...], float | None], tuple[Study, torch.Tensor]]:
+        def build(half: tuple[float, ...], core: float | None) -> tuple[Study, torch.Tensor]:
+            assert core is not None
+            m, v = laid(q, half, core)
+            return laminate_study(m, q.loads(m.shell), LaminateMass(), requirements(q, m), GCMMA(),
+                                  *q.temperatures(2 * len(half) * PLY_T + core)), v
+        return build
+    stock = PlyStock(Catalogue(Ply(p.ply.stiffness, 0.0, PLY_T, p.ply.alpha, p.ply.rho), ANGLES), RULES, plies,
+                     tuple(Ply(p.core.stiffness, 0.0, float(c), p.core.alpha, p.core.rho) for c in cores))
+    w = whole_plies(study(p), stock, study(fine), 40, say)
+    if w.half is None:
+        raise RuntimeError("no combination of the lists meets the requirements")
+    return {"half": w.half, "core": w.core, "panel_mass_kg": w.mass * 1e3, "checked": w.checked, "proven": w.proven,
+            "excluded": w.rows[:-1], "broken_rules": broken_rules(w.half, RULES, (0.0, 45.0, -45.0, 90.0), False)}
 
 
 # ------------------------------------------------------------------------------------------------- 3 to 6
@@ -384,7 +368,7 @@ def run(cells: int = 24, say: Callable[[str], None] = print) -> dict[str, Any]:
     say(f"  {first['panel_mass_kg']:.3f} kg, {({k: round(v, 3) for k, v in first['thicknesses'].items()})} mm, active: "
         f"{', '.join(first['active'])}")
     say("2 whole plies, lightest combination first")
-    second = whole_plies(cells, say=say)
+    second = lightest_stack(cells, say=say)
     half, core = tuple(second["half"]), second["core"]
     say(f"  face {half}, core {core:g} mm, {second['panel_mass_kg']:.3f} kg")
     fine = Panel(2 * cells)

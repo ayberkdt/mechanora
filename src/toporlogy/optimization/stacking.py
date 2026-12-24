@@ -363,11 +363,13 @@ def plate_check(a: float, b: float, loads: Sequence[tuple[float, float, float]],
 
 
 def shell_check(shell: Any, buckling: Sequence[tuple[Any, float]] = (), frequency: float | None = None,
-                n_modes: int = 6, further: Callable[[LaminateSection], dict[str, float]] | None = None) -> Check:
+                n_modes: int = 6, further: Callable[[LaminateSection], dict[str, float]] | None = None,
+                strict: bool = True) -> Check:
     """The ``check`` of a :class:`~toporlogy.fem.laminated_shell.LaminatedShell` whose elements all have the section
     that is searched. ``buckling``: pairs (membrane state N as its method ``buckling`` takes it, required factor),
     ``frequency``: lowest allowed frequency [cycles per time]; ``further(section)``: other margins, without cuts, so
-    that the bound does not know them."""
+    that the bound does not know them. ``strict``: refuse a membrane state that does not buckle the shell; otherwise
+    its margin is inf."""
     import torch
     if not buckling and frequency is None:
         raise ValueError("shell_check needs a buckling load or a frequency")
@@ -387,7 +389,10 @@ def shell_check(shell: Any, buckling: Sequence[tuple[Any, float]] = (), frequenc
             lam, phi = shell.buckling(N=N, k=n_modes, C=C)
             name = f"buckling {i}"
             if not lam.size:
-                raise ValueError(f"{name}: this membrane state does not buckle the shell")
+                if strict:
+                    raise ValueError(f"{name}: this membrane state does not buckle the shell")
+                margins[name] = float("inf")
+                continue
             margins[name] = float(lam[0]) / need
             G, rest = form(phi, C)
             state = np.array(np.broadcast_to(_state(N, shell), (shell.mesh.ne, 4, 3)))

@@ -119,7 +119,7 @@ def test_pn2_panel_against_a_polynomial_solution() -> None:
 # ------------------------------------------------------------------------------------------------- PN3, PN4 whole plies
 @functools.cache
 def coarse() -> dict[str, Any]:
-    return cp.whole_plies(12, tuple(range(16, 22)), (4, 5), say=lambda s: None)
+    return cp.lightest_stack(12, tuple(range(16, 22)), (4, 5), say=lambda s: None)
 
 
 def test_pn3_every_sequence_with_the_next_core() -> None:
@@ -131,8 +131,9 @@ def test_pn3_every_sequence_with_the_next_core() -> None:
     print("PN3", r["half"], r["core"], r["panel_mass_kg"], "checked", r["checked"], "pass", passes)
     assert passes[r["core"] - 1] == [] and tuple(r["half"]) in passes[r["core"]] and len(passes[r["core"]]) <= 6
     assert r["broken_rules"] == []
-    masses = [x["panel_mass_kg"] for x in r["excluded"]]
-    assert masses == sorted(masses) and masses[-1] < r["panel_mass_kg"] and all(x["bound"] < x["needed"] or x["margin"] < 1.0 for x in r["excluded"])
+    masses = [x["mass_per_area"] * cp.A * cp.B * 1e3 for x in r["excluded"]]
+    assert masses == sorted(masses) and masses[-1] < r["panel_mass_kg"]
+    assert r["proven"] and all(x["result"] == "excluded" and x["bound"] < 1.0 for x in r["excluded"])
 
 
 @pytest.mark.slow

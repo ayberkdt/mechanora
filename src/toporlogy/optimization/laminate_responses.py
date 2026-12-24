@@ -382,16 +382,23 @@ class BucklingRatio(Response):
         self.factor, self.n_modes, self.p, self.cases = float(factor), int(n_modes), float(p), cases
         self.last: list[np.ndarray] = []
 
-    def __call__(self, ctx: EvalContext) -> torch.Tensor:
-        model, s = laminate_state(ctx, "BucklingRatio")
-        cases, sh, C = _cases(ctx, self.cases), model.shell, model.elements(s.C)
+    def membrane_forces(self, ctx: EvalContext, s: ZoneSections) -> list[tuple[int, torch.Tensor]]:
+        """(load case, N (ne, 4, 3) at the Gauss points) with the temperature of the case taken out."""
+        model, C, out = ctx.physics.model, ctx.physics.model.elements(s.C), []
         assert ctx.U is not None
-        T, mu = ctx.physics.temperatures(ctx.U.shape[1]), []
-        self.last = []
-        for c in cases:
-            N = torch.einsum("eij,eqj->eqi", C[:, :3], sh.strains(ctx.U[:, c], "gauss"))
+        T = ctx.physics.temperatures(ctx.U.shape[1])
+        for c in _cases(ctx, self.cases):
+            N = torch.einsum("eij,eqj->eqi", C[:, :3], model.shell.strains(ctx.U[:, c], "gauss"))
             if T is not None and s.rT is not None:
                 N = N - model.elements(s.rT[:, :3] @ torch.stack([T[0][c], T[1][c]]))[:, None]
+            out.append((c, N))
+        return out
+
+    def __call__(self, ctx: EvalContext) -> torch.Tensor:
+        model, s = laminate_state(ctx, "BucklingRatio")
+        sh, C, mu = model.shell, model.elements(s.C), []
+        self.last = []
+        for _, N in self.membrane_forces(ctx, s):
             lam, phi = sh.buckling(N=N.detach().numpy(), k=self.n_modes, C=C.detach().numpy())
             self.last.append(lam)
             if lam.size:

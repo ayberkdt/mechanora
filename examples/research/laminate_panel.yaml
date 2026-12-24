@@ -3,7 +3,8 @@
 # Units: N, mm, t, s; angles in degrees. A panel of 800 x 500 mm on four edges with a box of 12 kg in the middle.
 # Ply: stiffness and strength measured on IM7/8552 (examples/foundations/measured/im7_8552_ply_camanho_2007); G23,
 # S23, density and expansion of the ply and everything about the honeycomb are ASSUMED round numbers, the loads are
-# invented. A demonstration, not a design for use. The step from here to whole plies is Python only:
+# invented. A demonstration, not a design for use. The last step of ``post`` finds the lightest lay-up of whole plies and
+# whole millimetres of core for the same requirements. Large deflections, holes, delaminations one by one, vibration:
 # examples/foundations/composite_panel.py.
 #   python -m toporlogy validate examples/research/laminate_panel.yaml
 #   python -m toporlogy run examples/research/laminate_panel.yaml --out runs/laminate_panel
@@ -57,4 +58,7 @@ constraints:
   - {type: delamination, G: 0.2774, factor: 1.5}
 optimizer: gcmma
 run: {max_iter: 40, tol: 1.0e-5}
-post: [design, vtu]
+post:
+  - design
+  - vtu
+  - {type: plies, thickness: 0.131, core_step: 1, per_half: [4, 8], min_share: 0.1, max_run: 2, outer: [45, -45]}

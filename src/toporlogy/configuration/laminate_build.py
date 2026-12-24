@@ -39,13 +39,25 @@ One consistent set of units chosen by the user (N, mm, t, s, for example); angle
       - {type: displacement, box: [[390, 240, -1], [410, 260, 1]], component: w, limit: 3.0}
     optimizer: gcmma                      # or mma                                                            [gcmma]
     run: {max_iter: 60, tol: 1.0e-5}      # these are the defaults here
-    post: [{type: design, name: design}, {type: vtu, name: result}]                                          [design]
+    post:                                 #                                                                    [design]
+      - {type: design, name: design}
+      - {type: vtu, name: result}
+      - {type: plies, name: plies, thickness: 0.131, core_step: 1, angles: [0, 45, -45, 90], per_half: [1, 16],
+         balanced: true, min_share: 0.1, max_run: 2, max_turn: 90, outer: [45, -45], refine: 2, limit: 60}
     output: {folder: runs}
 
 ``factor`` divides the limit of an index, so all loads and temperatures of the case could grow by it. The post step
 ``design`` writes the values of the variables, the plies of every zone and the requirements; ``vtu`` displacements and
-the largest indices. Whole plies and sequences (:mod:`~toporlogy.optimization.stacking`), large deflections and steered
-fibres are Python only.
+the largest indices.
+
+``plies`` looks for the lightest lay-up of whole plies of one ``thickness`` and core sheets in steps of ``core_step``
+that meets the same constraints (:mod:`~toporlogy.optimization.whole_plies`; the objective must be the mass, the lay-up
+symmetric and the same everywhere). ``angles`` [those of the layup]; ``per_half``: fewest and most plies in a half
+[1, 16]; ``core_range`` [the limits of its variable]; rules ``balanced`` [true], ``min_share`` [0], ``max_run``,
+``max_turn``, ``outer`` [none]; ``refine``: what passes is computed again on a mesh so many times finer [2; 1: not];
+``limit``: most sequences computed for one combination [60]. The step fails when nothing is found.
+
+Large deflections and steered fibres are Python only.
 """
 from __future__ import annotations
 
@@ -66,7 +78,7 @@ from toporlogy.configuration.registry import REGISTRY, BuildContext, ConfigError
 from toporlogy.configuration.resolve import _list, _section
 from toporlogy.configuration.schema import _OUTPUT, _RUN
 
-__all__ = ["LAMINATE_KEYS", "is_laminate_config", "resolve_laminate", "build_laminate"]
+__all__ = ["LAMINATE_KEYS", "is_laminate_config", "resolve_laminate", "build_laminate", "laid_study"]
 
 LAMINATE_KEYS = ("name", "domain", "materials", "variables", "layup", "zones", "masses", "supports", "load_cases",
                  "objective", "constraints", "optimizer", "run", "output", "post", "provenance", "schema_version")
@@ -281,20 +293,94 @@ def _response(raw: Any, path: str, allowed: tuple[str, ...], cases: list[str], e
     return out
 
 
-def _post(raw: Any, errors: _Errors) -> list[dict[str, Any]]:
+def _post(raw: Any, r: dict[str, Any], errors: _Errors) -> list[dict[str, Any]]:
     out = []
     for i, s in enumerate(_list(raw, "post", errors)):
         p, spec = join("post", i), {"type": s} if isinstance(s, str) else s
-        m = _mapping(spec, p, ("type", "name"), errors, "a post step")
-        t = normalise_name(str(m.get("type", "")))
+        t = normalise_name(str(spec.get("type", ""))) if isinstance(spec, dict) else ""
+        m = _mapping(spec, p, ("type", "name", *(_PLIES if t == "plies" else ())), errors, "a post step")
         if t not in _STEPS:
             errors.append((p, f"post step {m.get('type')!r} is not supported here ({_HERE}: {' | '.join(_STEPS)})"))
             continue
-        name = m.get("name", "design" if t == "design" else "result")
+        name = m.get("name", "result" if t == "vtu" else t)
         if not isinstance(name, str) or not name or any(c in name for c in "/\\:") or name == "summary":
             errors.append((join(p, "name"), f"a file name without a folder, not summary, got {name!r}"))
-        out.append({"type": t, "name": name})
+        out.append({"type": t, "name": name, **(_plies_options(m, p, r, errors) if t == "plies" else {})})
     return out
+
+
+def _whole(v: Any, path: str, errors: _Errors) -> int:
+    if isinstance(v, bool) or not isinstance(v, int) or v < 1:
+        errors.append((path, f"an integer >= 1, got {v!r}"))
+        return 1
+    return v
+
+
+def _plies_options(m: dict[str, Any], path: str, r: dict[str, Any], errors: _Errors) -> dict[str, Any]:
+    """Options of the post step ``plies`` with their defaults; refuses a study that has no such step."""
+    y, own = r.get("layup") or {}, len(errors)
+    layers, mid = y.get("layers") or [], y.get("middle")
+    if r.get("zones"):
+        errors.append((path, "plies: one layup for the whole surface is required, this file has zones"))
+    if not y.get("symmetric"):
+        errors.append((path, "plies: the layup must be symmetric"))
+    if len({v[0] for v in layers if v}) > 1:
+        errors.append((path, "plies: all layers of the layup must have the same material"))
+    if (r.get("objective") or {}).get("type") != "mass":
+        errors.append((path, "plies: the objective must be mass, the step looks for the lightest lay-up"))
+    if mid and isinstance(mid[1], str):
+        errors.append((path, "plies: the angle of the middle layer must be a number"))
+    angles = m.get("angles")
+    if angles is None:
+        angles = [v[1] for v in layers if v]
+        if any(isinstance(a, str) for a in angles):
+            errors.append((join(path, "angles"), "required, because angles of the layup are variables"))
+            angles = []
+        angles = list(dict.fromkeys(angles))
+    elif not isinstance(angles, list) or not angles:
+        errors.append((join(path, "angles"), f"expected a list of angles, got {angles!r}"))
+        angles = []
+    per = m.get("per_half", [1, 16])
+    if not isinstance(per, list) or len(per) != 2 or any(isinstance(v, bool) or not isinstance(v, int) for v in per) \
+            or not 1 <= per[0] <= per[1]:
+        errors.append((join(path, "per_half"), f"expected [fewest, most] plies in a half, got {per!r}"))
+    if not isinstance(m.get("balanced", True), bool):
+        errors.append((join(path, "balanced"), f"true or false, got {m['balanced']!r}"))
+    out: dict[str, Any] = {
+        "thickness": None if "thickness" not in m else _num(m["thickness"], join(path, "thickness"), errors,
+                                                             positive=True),
+        "angles": [_num(a, join(join(path, "angles"), i), errors) for i, a in enumerate(angles)], "per_half": per,
+        "balanced": m.get("balanced", True),
+        "min_share": _num(m.get("min_share", 0.0), join(path, "min_share"), errors),
+        "max_run": None if m.get("max_run") is None else _whole(m["max_run"], join(path, "max_run"), errors),
+        "max_turn": None if m.get("max_turn") is None else _num(m["max_turn"], join(path, "max_turn"), errors,
+                                                                positive=True),
+        "outer": None if m.get("outer") is None else [_num(a, join(path, "outer"), errors) for a in _list(
+            m["outer"], join(path, "outer"), errors, 1)],
+        "refine": _whole(m.get("refine", 2), join(path, "refine"), errors),
+        "limit": _whole(m.get("limit", 60), join(path, "limit"), errors), "core_step": None, "core_range": None}
+    if out["thickness"] is None and len(errors) == own:
+        errors.append((join(path, "thickness"), "required key is missing: the thickness of one ply"))
+    if mid is None or not isinstance(mid[2], str):
+        for k in ("core_step", "core_range"):
+            if m.get(k) is not None:
+                errors.append((join(path, k), "the layup has no middle layer whose thickness is a variable"))
+        return out
+    if m.get("core_step") is None:
+        errors.append((join(path, "core_step"), "required, because the thickness of the core is a variable"))
+        return out
+    out["core_step"] = _num(m["core_step"], join(path, "core_step"), errors, positive=True)
+    span = m.get("core_range") or (r["variables"].get(mid[2]) or [0.0, 0.0])[:2]
+    out["core_range"] = _numbers(span, join(path, "core_range"), 2, errors, True)
+    if out["core_step"] and out["core_range"] and not _sheets(out):
+        errors.append((join(path, "core_range"), f"no multiple of {out['core_step']:g} lies in {out['core_range']}"))
+    return out
+
+
+def _sheets(p: dict[str, Any]) -> list[float]:
+    """The multiples of ``core_step`` in ``core_range``."""
+    s, (lo, hi) = p["core_step"], p["core_range"]
+    return [k * s for k in range(int(np.ceil(lo / s - 1e-9)), int(np.floor(hi / s + 1e-9)) + 1) if k > 0]
 
 
 def resolve_laminate(raw: dict[str, Any]) -> dict[str, Any]:
@@ -371,7 +457,7 @@ def resolve_laminate(raw: dict[str, Any]) -> dict[str, Any]:
     if run.get("max_iter", 1) < 1 or run.get("tol", 1) < 0:
         errors.append(("run", "max_iter >= 1 and tol >= 0 are required"))
     r["output"] = _section(raw.get("output"), _OUTPUT, "output", errors, "output")
-    r["post"] = _post(raw.get("post", ["design"]), errors)
+    r["post"] = _post(raw.get("post", ["design"]), r, errors)
     r["schedule"] = None                                 # what the CLI reads of a grid config, here always none
     if "provenance" in raw:
         r["provenance"] = raw["provenance"]
@@ -545,7 +631,7 @@ def _build(r: dict[str, Any]) -> Setup:
         if hot[c]:
             notes.append(f"{case['name']}: temperature change {T[c, 0]:g} + {T[c, 1]:g} z")
     lower, upper = (np.array([r["variables"][k][i] for k in names]) for i in (0, 1))
-    post = [(p["type"], _STEPS[p["type"]](p["name"])) for p in r["post"]]
+    post = [(p["type"], _STEPS[p["type"]](p)) for p in r["post"]]
     info = {"notes": notes, "start_design": (start - lower) / (upper - lower), "variables": names}
     warnings = _loaded_fixed(F, [fixed], [0] * len(cases))
     return Setup(study, r, fixed, table, cnames, post, warnings, None, None, {}, info)
@@ -562,7 +648,7 @@ def _state(res: Any, study: Any) -> tuple[Any, Any]:
     return q, EvalContext(study.domain, x, q, study.physics.solve(q, study.F), physics=study.physics)
 
 
-def _design_step(name: str) -> Callable[..., dict[str, Any]]:
+def _design_step(spec: dict[str, Any]) -> Callable[..., dict[str, Any]]:
     """``<name>.json``: variables, plies of every zone from the bottom to the top, mass, and every requirement with its
     value and limit."""
     def step(res: Any, study: Any, folder: Any) -> dict[str, Any]:
@@ -580,16 +666,18 @@ def _design_step(name: str) -> Callable[..., dict[str, Any]]:
                 "mass": float(LaminateMass()(ctx)) if have else None, "feasible": bool(res.feasible),
                 "requirements": {c.key: {"value": float(res.constraint_values[c.key]), "limit": float(c.upper)}
                                  for c in study.constraints}}
-        path = Path(folder) / f"{name}.json"
+        path = Path(folder) / f"{spec['name']}.json"
         path.write_text(json.dumps(data, indent=1) + "\n", encoding="utf-8")
         return {"file": path.name, "path": str(path), "variables": variables, "mass": data["mass"],
                 "summary": ", ".join(f"{k} {v:.4g}" for k, v in variables.items())}
     return step
 
 
-def _vtu_step(name: str) -> Callable[..., dict[str, Any]]:
+def _vtu_step(spec: dict[str, Any]) -> Callable[..., dict[str, Any]]:
     """``<name>.vtu``: displacements and rotations of every load case; for every facet the zone, the thickness and,
     where the plies have strengths, the largest index over the plies and load cases."""
+    name = spec["name"]
+
     def step(res: Any, study: Any, folder: Any) -> dict[str, Any]:
         from toporlogy.core.vtu import VTK_QUAD, write_cells_vtu
         from toporlogy.optimization.laminate_responses import PlyIndex
@@ -613,4 +701,65 @@ def _vtu_step(name: str) -> Callable[..., dict[str, Any]]:
     return step
 
 
-_STEPS: dict[str, Callable[[str], Callable[..., dict[str, Any]]]] = {"design": _design_step, "vtu": _vtu_step}
+def laid_study(r: dict[str, Any], thickness: float, half: tuple[float, ...], core: float | None, refine: int = 1
+               ) -> tuple[Any, np.ndarray]:
+    """(study, values of its variables) of the resolved config ``r`` with a finished lay-up in place of its own: plies
+    of one thickness at the angles ``half`` from the outside to the middle, a core of the thickness ``core``."""
+    ply, mid = r["layup"]["layers"][0][0], r["layup"]["middle"]
+    layers, middle = [[ply, float(a), float(thickness)] for a in half], None
+    if mid is None or core is None:                                   # a study has a variable: here the outer ply
+        t, layers[0][2], middle = float(thickness), "laid", mid
+    else:
+        t, middle = float(core), [mid[0], mid[1], "laid"]
+    c = {**r, "domain": {**r["domain"], "n": [refine * v for v in r["domain"]["n"]]}, "post": [],
+         "layup": {"symmetric": True, "layers": layers, "middle": middle}, "variables": {"laid": [0.5 * t, 1.5 * t, t]}}
+    return _build(c).study, np.array([t])
+
+
+def _plies_step(spec: dict[str, Any]) -> Callable[..., dict[str, Any]]:
+    """``<name>.json``: the lightest lay-up of whole plies, its margins, and every combination that was looked at."""
+    def step(res: Any, study: Any, folder: Any) -> dict[str, Any]:
+        from functools import partial
+
+        from toporlogy.core.laminate import Ply
+        from toporlogy.optimization.laminate_responses import LaminateMass
+        from toporlogy.optimization.stacking import Catalogue, StackingRules
+        from toporlogy.optimization.whole_plies import PlyStock, whole_plies
+        r, t, y = study.config, spec["thickness"], study.physics.model.layups[0]
+        m, mid = y.layers[0].material, r["layup"]["middle"]
+        sheets: list[float] = [] if mid is None else _sheets(spec) if spec["core_step"] else [float(mid[2])]
+        inner = None if y.middle is None else y.middle.material
+        cores = tuple(Ply(inner.stiffness, float(mid[1]), c, inner.alpha, inner.rho) for c in sheets)
+        rules = StackingRules(spec["balanced"], spec["min_share"], spec["max_run"], spec["max_turn"],
+                              None if spec["outer"] is None else tuple(spec["outer"]))
+        plies = Catalogue(Ply(m.stiffness, 0.0, t, m.alpha, m.rho), tuple((a,) for a in spec["angles"]))
+        stock = PlyStock(plies, rules, tuple(range(spec["per_half"][0], spec["per_half"][1] + 1)), cores)
+
+        def build(refine: int, half: tuple[float, ...], core: float | None) -> tuple[Any, np.ndarray]:
+            return laid_study(r, t, half, core, refine)
+        w = whole_plies(partial(build, 1), stock, partial(build, spec["refine"]) if spec["refine"] > 1 else None,
+                        spec["limit"])
+        smooth = float(LaminateMass()(_state(res, study)[1]))
+        data: dict[str, Any] = {"found": w.found, "proven": w.proven, "mass_before": smooth, "sequences": w.checked}
+        open_ = sum(v["result"] == "open" for v in w.rows)
+        path = Path(folder) / f"{spec['name']}.json"
+        text = f"no lay-up of the stock meets the constraints ({len(w.rows)} combinations, {open_} left open)"
+        if w.half is not None:
+            worst = min(w.margins, key=w.margins.__getitem__)
+            names = [r["layup"]["layers"][0][0], *([] if mid is None else [mid[0]])]
+            data.update(mass=w.mass, price=w.mass / smooth - 1.0, half=list(w.half), core=w.core, margins=w.margins,
+                        governing=worst, layup={"symmetric": True, "layers": [[names[0], a, t] for a in w.half],
+                                                "middle": None if mid is None else [names[1], mid[1], w.core]})
+            text = (f"[{'/'.join(f'{a:g}' for a in w.half)}]{'' if w.core is None else f', core {w.core:g}'}: mass "
+                    f"{w.mass:.4g} ({data['price']:+.1%}), smallest capacity {w.margins[worst]:.3f} ({worst})"
+                    f"{'' if w.proven else f'; {open_} lighter combinations left open'}")
+        path.write_text(json.dumps({**data, "combinations": w.rows}, indent=1) + "\n", encoding="utf-8")
+        return {"passed": w.found, "file": path.name, "path": str(path), "proven": w.proven, "summary": text,
+                **{k: data[k] for k in ("mass", "half", "core", "governing") if k in data}}
+    return step
+
+
+_STEPS: dict[str, Callable[[dict[str, Any]], Callable[..., dict[str, Any]]]] = {
+    "design": _design_step, "vtu": _vtu_step, "plies": _plies_step}
+_PLIES = ("thickness", "angles", "per_half", "core_step", "core_range", "balanced", "min_share", "max_run", "max_turn",
+          "outer", "refine", "limit")
