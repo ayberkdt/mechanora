@@ -117,7 +117,7 @@ class PlyIndex(_PlyField):
         self.criterion, self.alpha, self.modes = criterion, float(alpha), modes
 
     def mode_names(self, model: LaminateModel) -> tuple[str, ...]:
-        s = next(x.material.strength for y in model.layups for x in y.layers if x.material.strength is not None)
+        s = next(x.material.strength for y in model.layups for x in y.listed if x.material.strength is not None)
         return tuple(m.name for m in failure_modes(self.criterion, s, self.alpha))
 
     def stresses(self, ctx: EvalContext) -> dict[int, torch.Tensor]:
@@ -197,7 +197,7 @@ def ply_constraints(model: LaminateModel, criterion: str = "hashin", upper: floa
     field, out = PlyIndex(criterion, alpha, "all", cases, zones), []
     names = field.mode_names(model)
     for z in field._zones(model):
-        for k, x in enumerate(model.layups[z].layers):
+        for k, x in enumerate(model.layups[z].listed):
             if x.material.strength is None:
                 continue
             for m, mode in enumerate(names):
@@ -209,16 +209,21 @@ def ply_constraints(model: LaminateModel, criterion: str = "hashin", upper: floa
 
 class InterlaminarIndex(_PlyField):
     """Index of the transverse shear stresses (module notes). ``S13``, ``S23``: strengths; by default S13 (or S12) and
-    S23 of the strength of every layer, divided by its safety factor. A layer without strength needs them given."""
+    S23 of the strength of every layer, divided by its safety factor, and those of a core. A layer without strength
+    needs them given. ``part``: ``"all"`` layers, only the ``"core"`` of a sandwich, or only its ``"faces"``."""
 
     name = "interlaminar_index"
 
     def __init__(self, S13: float | None = None, S23: float | None = None, cases: Sequence[int] | None = None,
-                 zones: Sequence[int] | None = None, places: Sequence[float] = (-1.0, 0.0, 1.0)) -> None:
+                 zones: Sequence[int] | None = None, places: Sequence[float] = (-1.0, 0.0, 1.0),
+                 part: str = "all") -> None:
         super().__init__(cases, zones)
         if (S13 is None) != (S23 is None) or any(v is not None and not v > 0 for v in (S13, S23)):
             raise ValueError("give both S13 > 0 and S23 > 0, or none")
+        if part not in ("all", "core", "faces"):
+            raise ValueError(f"part: all | core | faces, got {part!r}")
         self.S, self.places = None if S13 is None or S23 is None else (float(S13), float(S23)), tuple(places)
+        self.part = part
 
     def stresses(self, ctx: EvalContext) -> dict[int, torch.Tensor]:
         """Zone → [τ₁₃, τ₂₃] (cases, elements, plies, places, 2) in ply axes."""
@@ -246,17 +251,24 @@ class InterlaminarIndex(_PlyField):
         model, _ = laminate_state(ctx, "InterlaminarIndex")
         out = {}
         for z, tau in self.stresses(ctx).items():
-            S = []
-            for x in model.layups[z].plies:
+            S, on, core = [], [], model.layups[z].core
+            if self.part != "all" and core is None:
+                raise ValueError(f"InterlaminarIndex(part={self.part!r}): zone {z} has no core")
+            for k, x in enumerate(model.layups[z].plies):
+                if self.part != "all" and (k == core) != (self.part == "core"):
+                    continue
+                on.append(k)
                 if self.S is not None:
                     S.append(self.S)
+                elif x.material.core is not None and x.material.core.S13 and x.material.core.S23:
+                    S.append((x.material.core.S13, x.material.core.S23))
                 elif x.material.strength is None:
                     raise ValueError(f"InterlaminarIndex: layer material {x.material.name!r} has no strength; give S13 "
                                      "and S23")
                 else:
                     a = x.material.strength.allowables()
                     S.append((a["S13"], a["S23"]))
-            r = tau / torch.tensor(S, dtype=tau.dtype)[:, None]
+            r = tau[:, :, on] / torch.tensor(S, dtype=tau.dtype)[:, None]
             out[z] = torch.sqrt((r * r).sum(-1) + 1e-12)
         return out
 

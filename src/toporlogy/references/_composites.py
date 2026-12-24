@@ -104,6 +104,9 @@ REFERENCES: tuple[Reference, ...] = (
               "Engineering Materials Advisory Services (EMAS)", note="sandwich beam stiffness and stresses"),
     Reference("ley_lin_1999", "R. P. Ley, W. Lin, U. Mbanefo", 1999, "Facesheet Wrinkling in Sandwich Structures",
               "NASA/CR-1999-208994", note="Table 3 and Eqs. 7-8: wrinkling coefficients k1, k2"),
+    Reference("sullins_1969", "R. T. Sullins, G. W. Smith, E. E. Spier", 1969, "Manual for structural stability "
+              "analysis of sandwich plates and shells", "NASA CR-1457", note="intracellular buckling, wrinkling, shear "
+              "crimping; section 2 read by an automatic reader from a scan with garbled equations"),
     Reference("hoff_mautner_1945", "N. J. Hoff, S. E. Mautner", 1945, "The buckling of sandwich-type panels",
               "J. Aeronautical Sciences 12(3):285-297",
               note="wrinkling design coefficient 0.5 (quoted via ley_lin_1999; original not read)"),

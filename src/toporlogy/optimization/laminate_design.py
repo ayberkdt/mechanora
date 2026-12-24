@@ -3,7 +3,8 @@
 A shell is divided into zones; every zone has a :class:`LayUp`, a list of layers from the bottom to the top. The angle
 and the thickness of a layer are numbers or names of :class:`~toporlogy.optimization.design_space.DesignVariable`\\ s,
 so layers and zones share variables where they have the same name and ``"-name"`` turns a layer the other way (balanced
-pairs). A symmetric lay-up lists the layers up to the middle.
+pairs). A symmetric lay-up lists the layers up to the middle and, where there is one, the layer in the middle: the core
+of a sandwich.
 
 :class:`LaminateModel` holds the :class:`~toporlogy.fem.laminated_shell.LaminatedShell` and turns the values p of the
 variables into the sections of the zones (Torch, so every quantity has its derivative):
@@ -31,6 +32,7 @@ from toporlogy.core.laminate_section import (LaminateSection, in_plane_expansion
                                              section_inertia, section_matrix, thermal_matrix)
 from toporlogy.core.linear_elastic import ElasticTensor
 from toporlogy.core.material import OrthotropicStrength
+from toporlogy.core.sandwich import CoreData
 from toporlogy.design.chain import Chain, Embed
 from toporlogy.fem.laminated_shell import LaminatedShell
 from toporlogy.fem.shell import ShellMesh
@@ -44,13 +46,15 @@ __all__ = ["PlyMaterial", "Layer", "LayUp", "ZoneState", "LaminateState", "Lamin
 @dataclass(frozen=True)
 class PlyMaterial:
     """What a layer is made of: ``stiffness`` in ply axes, density ``rho``, thermal expansion ``alpha`` = (α₁, α₂) and
-    ``strength``; only what the responses ask for is needed."""
+    ``strength``; only what the responses ask for is needed. ``core`` marks the core of a sandwich
+    (:class:`~toporlogy.core.sandwich.CoreData`)."""
 
     stiffness: ElasticTensor
     rho: float | None = None
     alpha: tuple[float, float] | None = None
     strength: OrthotropicStrength | None = None
     name: str = "ply"
+    core: CoreData | None = None
 
     def __post_init__(self) -> None:
         if not isinstance(self.stiffness, ElasticTensor):
@@ -69,24 +73,44 @@ class Layer:
 
 @dataclass(frozen=True)
 class LayUp:
-    """Layers from the bottom to the top; ``symmetric``: up to the middle, the upper half is their mirror image."""
+    """Layers from the bottom to the top; ``symmetric``: up to the middle, the upper half is their mirror image, with
+    the single layer ``middle`` between the halves where it is given."""
 
     layers: tuple[Layer, ...]
     symmetric: bool = False
+    middle: Layer | None = None
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "layers", tuple(self.layers))
         if not self.layers or not all(isinstance(v, Layer) for v in self.layers):
             raise ValueError("a lay-up needs at least one Layer")
+        if self.middle is not None and not self.symmetric:
+            raise ValueError("a middle layer belongs to a symmetric lay-up")
+        cores = [k for k, x in enumerate(self.plies) if x.material.core is not None]
+        if len(cores) > 1:
+            raise ValueError(f"a sandwich has one core, got the layers {cores}: in a symmetric lay-up the core is the "
+                             "middle layer")
+        if cores and not 0 < cores[0] < len(self.plies) - 1:
+            raise ValueError("the core of a sandwich needs a face below and above it")
+
+    @property
+    def listed(self) -> tuple[Layer, ...]:
+        """The layers without their mirror images."""
+        return self.layers if self.middle is None else (*self.layers, self.middle)
 
     @property
     def plies(self) -> tuple[Layer, ...]:
-        return self.layers + self.layers[::-1] if self.symmetric else self.layers
+        return self.listed + self.layers[::-1] if self.symmetric else self.layers
+
+    @property
+    def core(self) -> int | None:
+        """Number of the core among ``plies``, None without one."""
+        return next((k for k, x in enumerate(self.plies) if x.material.core is not None), None)
 
     @property
     def names(self) -> set[str]:
         """Names of the variables it uses."""
-        return {str(v).lstrip("-") for y in self.layers for v in (y.angle, y.thickness) if isinstance(v, str)}
+        return {str(v).lstrip("-") for y in self.listed for v in (y.angle, y.thickness) if isinstance(v, str)}
 
 
 @dataclass
@@ -135,14 +159,14 @@ class LaminateModel:
             if v.kind != "continuous" or v.log:
                 raise ValueError(f"variable {v.name}: only continuous variables on a linear scale have a derivative")
         for y in self.layups:
-            for x in y.layers:
+            for x in y.listed:
                 if isinstance(x.thickness, str) and x.thickness.startswith("-"):
                     raise ValueError(f"thickness {x.thickness!r}: only an angle can have the opposite sign")
         self.shear_model = shear_model
         self.lower = np.array([v.lower for v in self.space.variables])
         self.upper = np.array([v.upper for v in self.space.variables])
         for name, low in zip(self.space.names, self.lower, strict=True):
-            if low <= 0.0 and any(x.thickness == name for y in self.layups for x in y.layers):
+            if low <= 0.0 and any(x.thickness == name for y in self.layups for x in y.listed):
                 raise ValueError(f"thickness variable {name}: its lower bound must be positive")
         p = 0.5 * (self.lower + self.upper) if start is None else np.asarray(start, float)
         self.zone_of = np.zeros(mesh.ne, np.int64) if zone_of is None else np.asarray(zone_of, np.int64)

@@ -18,6 +18,15 @@ y is continuous between the plies, so the state at the top is Π exp(M_k t_k) ti
 free and the load acts at the top. The solution satisfies every equation of linear elasticity and is therefore the only
 one with this period.
 
+**Bifurcation** (:func:`bifurcation_factor`). A laminate whose plies carry the stresses λσ⁰ in their plane (σ⁰: x, y,
+xy, constant in every ply) has a neighbouring equilibrium of the same period when the equations of the increments,
+
+    X′ = −k_x σ_x − k_y τ_xy + sU ,   Y′ = −k_x τ_xy − k_y σ_y + sV ,   S′ = k_x X + k_y Y + sW ,
+    s = λ(σ⁰_x k_x² + σ⁰_y k_y² + 2τ⁰_xy k_x k_y) ,
+
+have a solution with both faces free. The smallest λ > 0 contains every way in which the endless plate can buckle with
+this period: as a whole, by shear crimping, and by wrinkling of the faces of a sandwich.
+
 **First order** (:func:`first_order_bending`): the same amplitudes in the theory of
 :mod:`toporlogy.core.laminate_section`, five equations.
 
@@ -28,8 +37,10 @@ w = W sin αx sin βy, σ_x and σ_y with sin αx sin βy. This is the problem t
 """
 from __future__ import annotations
 
+import math
 from collections.abc import Sequence
 from dataclasses import dataclass
+from typing import Any
 
 import numpy as np
 from scipy.linalg import expm
@@ -38,7 +49,7 @@ from toporlogy.core.laminate import Laminate
 from toporlogy.core.laminate_section import LaminateSection
 from toporlogy.references import cite
 
-__all__ = ["BendingProfile", "elasticity_bending", "first_order_bending"]
+__all__ = ["BendingProfile", "elasticity_bending", "layer_stiffness", "bifurcation_factor", "first_order_bending"]
 
 
 @dataclass(frozen=True)
@@ -118,6 +129,66 @@ def elasticity_bending(laminate: Laminate, kx: float, ky: float, q0: float = 1.0
         rows.append([(z + at) * h, *(Y[:, :3].T * h), *sig.T, *(Y[:, 3:].T * E)])
         y, z = Y[-1], z + tk
     return BendingProfile(*(np.array(v) for v in zip(*rows, strict=True)))
+
+
+def layer_stiffness(M: np.ndarray, thickness: float) -> tuple[np.ndarray, int]:
+    """(K, count) of a layer whose amplitudes obey y′ = M y: the symmetric stiffness (6, 6) between the displacements
+    [U, V, W] of its bottom and its top and the forces per area on these two faces, and the number of its own
+    bifurcation loads with both faces held that have been passed (0 without initial stress). A thin sublayer comes from
+    the matrix exponential, thicker ones from joining two equal halves, so nothing grows with the thickness."""
+    grow = float(np.abs(np.linalg.eigvals(M)).max()) * thickness
+    n = max(0, int(np.ceil(np.log2(max(grow, 1e-300)))) + 1)
+    T = expm(M * (thickness / 2 ** n))
+    c = np.linalg.solve(T[:3, 3:], np.hstack([-T[:3, :3], np.eye(3)]))                # stresses at the bottom
+    K = np.vstack([-c, T[3:, 3:] @ c + np.hstack([T[3:, :3], np.zeros((3, 3))])])
+    K, count = 0.5 * (K + K.T), 0
+    for _ in range(n):
+        a, b, d = K[:3, :3], K[:3, 3:], K[3:, 3:]
+        mid = a + d
+        count = 2 * count + int((np.linalg.eigvalsh(mid) < 0.0).sum())
+        x = np.linalg.solve(mid, np.hstack([b.T, b]))
+        K = np.vstack([np.hstack([a, np.zeros((3, 3))]) - b @ x, np.hstack([np.zeros((3, 3)), d]) - b.T @ x])
+        K = 0.5 * (K + K.T)
+    return K, count
+
+
+def bifurcation_factor(laminate: Laminate, stress: Any, kx: float, ky: float, highest: float = 1e6,
+                       tol: float = 1e-9) -> float:
+    """The smallest λ > 0 at which the laminate with the ply stresses λ ``stress`` (n_plies, 3) [σ_x, σ_y, τ_xy] in the
+    axes of the laminate has a neighbouring equilibrium with the wave numbers kx, ky (module notes); inf when there is
+    none up to ``highest``. The number of bifurcation loads below a given λ is counted (Wittrick and Williams), so none
+    can be missed. Exact for this problem, but only as linear as the material: a stress above the strength of a ply is
+    no answer."""
+    if not kx ** 2 + ky ** 2 > 0.0:
+        raise ValueError("the mode needs a finite period: kx or ky must differ from zero")
+    Cs, t = _turned(laminate), laminate.thicknesses
+    s0 = np.asarray(stress, float).reshape(len(Cs), 3)
+    g = s0 @ np.array([kx ** 2, ky ** 2, 2.0 * kx * ky])
+    if not (g < 0.0).any():
+        return float("inf")                                              # no ply is compressed along the wave
+    h, E, n = float(t.sum()), max(float(np.abs(C).max()) for C in Cs), len(Cs)
+    laws = [(_law(C / E, kx * h, ky * h)[0], float(tk), float(v) * h ** 2 / E) for C, tk, v in
+            zip(Cs, t / h, g, strict=True)]
+
+    def passed(lam: float) -> int:
+        K, count = np.zeros((3 * n + 3, 3 * n + 3)), 0
+        for i, (M, tk, s) in enumerate(laws):
+            A = M.copy()
+            A[[3, 4, 5], [0, 1, 2]] += lam * s
+            k, c = layer_stiffness(A, tk)
+            K[3 * i:3 * i + 6, 3 * i:3 * i + 6] += k
+            count += c
+        return count + int((np.linalg.eigvalsh(K) < 0.0).sum())
+
+    low, up = 0.0, 1e-9 * highest
+    while passed(up) == 0:
+        low, up = up, 4.0 * up
+        if low >= highest:
+            return float("inf")
+    while up - low > tol * up:
+        mid = 0.5 * (low + up) if low > 0.25 * up else max(math.sqrt(low * up), 0.25 * up)
+        low, up = (mid, up) if passed(mid) == 0 else (low, mid)
+    return 0.5 * (low + up)
 
 
 def first_order_bending(section: LaminateSection, kx: float, ky: float, q0: float = 1.0,
