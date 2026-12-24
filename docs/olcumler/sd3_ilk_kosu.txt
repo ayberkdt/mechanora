@@ -1,0 +1,192 @@
+FFFFFPD2 matrix: secant 8.881784197001252e-15 closed 1.0 again 0.9999999999999912
+PD2 fibre: tension after a kink band 0.0016210368936840482 compression after a tension crack 1.0
+.PD3 tangents beyond 1e-6: 4 of 10000 balance median, largest 0.0002922183804800303 0.0013780038824713046
+.PD4 mixed energy [0.0007852970696562434, 0.0007034584930571963, 0.0005555668044427975] points that begin 884
+.PD5 angle -1.4432899320127035e-15 envelope 0.0 0.0019622569341675167
+.PD6 stress and end displacement against the closed form [(np.float64(2.8721746762450016), np.float64(0.0002056720322531902), np.float64(1.5528780885274671)), (np.float64(16.177535133186826), np.float64(9.99999359629101), np.float64(1.0)), (np.float64(38.353135916787814), np.float64(0.000534504995729046), np.float64(1.0))] spent/G {5: 1.0017159293383981, 11: 11.118267572177883, 21: 1.0301566050913051} wrong band {5: 4.258759344987045, 21: 1.0139903202349918}
+FPD7 strength 873.9801930289132 strain 0.013570178508925446
+.hole 6 mm, band 1.65, cells 0.4: 434.8 MPa, passed True , crack 0.80 mm, 53 points, jumps 0
+hole 6 mm, band 1.65, cells 0.2: 437.2 MPa, passed True , crack 0.86 mm, 52 points, jumps 0
+PD8 434.8137169390422 437.22456392992575 measured 438.7 spent [1.68399693e+01 3.43333527e-01 8.07210782e-01 4.04264406e-03
+ 1.29157934e+00]
+.PD12 r of short, equal and long time, without viscosity [1.0000000004768341, 1.237614354659997, 1.474147084180953, 1.4741470846532883]
+F
+=================================== FAILURES ===================================
+__ test_pd1_energy_per_crack_area_does_not_depend_on_the_band[fibre_tension] ___
+
+mode = 'fibre_tension'
+
+    @pytest.mark.parametrize("mode", DAMAGE_MODES)
+    def test_pd1_energy_per_crack_area_does_not_depend_on_the_band(mode: str) -> None:
+        comp, sign, strength, E = MODES[mode]
+        X, G, out = UD.allowables()[strength], getattr(TOUGH, mode), []
+        for part in (0.05, 0.3, 0.8):                                                      # of the widest band
+            band = part * widest_band(E, G, X)
+            A = 2 * band * X ** 2 / (2 * E * G - band * X ** 2)
+            r = np.concatenate([[0.0, 1.0], 1.0 + np.linspace(0.0, 30.0, 1200)[1:] ** 1.0 / A])
+            others = {k: 0.8 * widest_band(MODES[k][3], getattr(TOUGH, k), UD.allowables()[MODES[k][2]]) for k in DAMAGE_MODES}
+            w = min(band, *(v for k, v in others.items() if (MODES[k][0] > 0) == (comp > 0)))
+            law = LaminateDamage(EL, UD, TOUGH, [(0.0, 1.0)], [[[w, band]]] if comp else [[[band, w]]], wide="weaken")
+            if law.weakened.get(mode):
+>               raise AssertionError("the mode under test must keep its strength")
+E               AssertionError: the mode under test must keep its strength
+
+tests/toporlogy/test_ply_damage.py:78: AssertionError
+_ test_pd1_energy_per_crack_area_does_not_depend_on_the_band[fibre_compression] _
+
+mode = 'fibre_compression'
+
+    @pytest.mark.parametrize("mode", DAMAGE_MODES)
+    def test_pd1_energy_per_crack_area_does_not_depend_on_the_band(mode: str) -> None:
+        comp, sign, strength, E = MODES[mode]
+        X, G, out = UD.allowables()[strength], getattr(TOUGH, mode), []
+        for part in (0.05, 0.3, 0.8):                                                      # of the widest band
+            band = part * widest_band(E, G, X)
+            A = 2 * band * X ** 2 / (2 * E * G - band * X ** 2)
+            r = np.concatenate([[0.0, 1.0], 1.0 + np.linspace(0.0, 30.0, 1200)[1:] ** 1.0 / A])
+            others = {k: 0.8 * widest_band(MODES[k][3], getattr(TOUGH, k), UD.allowables()[MODES[k][2]]) for k in DAMAGE_MODES}
+            w = min(band, *(v for k, v in others.items() if (MODES[k][0] > 0) == (comp > 0)))
+            law = LaminateDamage(EL, UD, TOUGH, [(0.0, 1.0)], [[[w, band]]] if comp else [[[band, w]]], wide="weaken")
+            if law.weakened.get(mode):
+>               raise AssertionError("the mode under test must keep its strength")
+E               AssertionError: the mode under test must keep its strength
+
+tests/toporlogy/test_ply_damage.py:78: AssertionError
+__ test_pd1_energy_per_crack_area_does_not_depend_on_the_band[matrix_tension] __
+
+mode = 'matrix_tension'
+
+    @pytest.mark.parametrize("mode", DAMAGE_MODES)
+    def test_pd1_energy_per_crack_area_does_not_depend_on_the_band(mode: str) -> None:
+        comp, sign, strength, E = MODES[mode]
+        X, G, out = UD.allowables()[strength], getattr(TOUGH, mode), []
+        for part in (0.05, 0.3, 0.8):                                                      # of the widest band
+            band = part * widest_band(E, G, X)
+            A = 2 * band * X ** 2 / (2 * E * G - band * X ** 2)
+            r = np.concatenate([[0.0, 1.0], 1.0 + np.linspace(0.0, 30.0, 1200)[1:] ** 1.0 / A])
+            others = {k: 0.8 * widest_band(MODES[k][3], getattr(TOUGH, k), UD.allowables()[MODES[k][2]]) for k in DAMAGE_MODES}
+            w = min(band, *(v for k, v in others.items() if (MODES[k][0] > 0) == (comp > 0)))
+            law = LaminateDamage(EL, UD, TOUGH, [(0.0, 1.0)], [[[w, band]]] if comp else [[[band, w]]], wide="weaken")
+            if law.weakened.get(mode):
+>               raise AssertionError("the mode under test must keep its strength")
+E               AssertionError: the mode under test must keep its strength
+
+tests/toporlogy/test_ply_damage.py:78: AssertionError
+_ test_pd1_energy_per_crack_area_does_not_depend_on_the_band[matrix_compression] _
+
+mode = 'matrix_compression'
+
+    @pytest.mark.parametrize("mode", DAMAGE_MODES)
+    def test_pd1_energy_per_crack_area_does_not_depend_on_the_band(mode: str) -> None:
+        comp, sign, strength, E = MODES[mode]
+        X, G, out = UD.allowables()[strength], getattr(TOUGH, mode), []
+        for part in (0.05, 0.3, 0.8):                                                      # of the widest band
+            band = part * widest_band(E, G, X)
+            A = 2 * band * X ** 2 / (2 * E * G - band * X ** 2)
+            r = np.concatenate([[0.0, 1.0], 1.0 + np.linspace(0.0, 30.0, 1200)[1:] ** 1.0 / A])
+            others = {k: 0.8 * widest_band(MODES[k][3], getattr(TOUGH, k), UD.allowables()[MODES[k][2]]) for k in DAMAGE_MODES}
+            w = min(band, *(v for k, v in others.items() if (MODES[k][0] > 0) == (comp > 0)))
+            law = LaminateDamage(EL, UD, TOUGH, [(0.0, 1.0)], [[[w, band]]] if comp else [[[band, w]]], wide="weaken")
+            if law.weakened.get(mode):
+>               raise AssertionError("the mode under test must keep its strength")
+E               AssertionError: the mode under test must keep its strength
+
+tests/toporlogy/test_ply_damage.py:78: AssertionError
+______ test_pd1_energy_per_crack_area_does_not_depend_on_the_band[shear] _______
+
+mode = 'shear'
+
+    @pytest.mark.parametrize("mode", DAMAGE_MODES)
+    def test_pd1_energy_per_crack_area_does_not_depend_on_the_band(mode: str) -> None:
+        comp, sign, strength, E = MODES[mode]
+        X, G, out = UD.allowables()[strength], getattr(TOUGH, mode), []
+        for part in (0.05, 0.3, 0.8):                                                      # of the widest band
+            band = part * widest_band(E, G, X)
+            A = 2 * band * X ** 2 / (2 * E * G - band * X ** 2)
+            r = np.concatenate([[0.0, 1.0], 1.0 + np.linspace(0.0, 30.0, 1200)[1:] ** 1.0 / A])
+            others = {k: 0.8 * widest_band(MODES[k][3], getattr(TOUGH, k), UD.allowables()[MODES[k][2]]) for k in DAMAGE_MODES}
+            w = min(band, *(v for k, v in others.items() if (MODES[k][0] > 0) == (comp > 0)))
+            law = LaminateDamage(EL, UD, TOUGH, [(0.0, 1.0)], [[[w, band]]] if comp else [[[band, w]]], wide="weaken")
+            if law.weakened.get(mode):
+>               raise AssertionError("the mode under test must keep its strength")
+E               AssertionError: the mode under test must keep its strength
+
+tests/toporlogy/test_ply_damage.py:78: AssertionError
+_____________________ test_pd6_a_bar_through_its_snap_back _____________________
+
+    def test_pd6_a_bar_through_its_snap_back() -> None:
+        out, spent = [], {}
+        for cells in (5, 11, 21):
+            hp, load, c, end, h = _bar(cells)
+            X, E, G = 0.99 * 2326.2, EL.E1, TOUGH.fibre_tension
+            A = 2 * h * X ** 2 / (2 * E * G - h * X ** 2)
+            r = np.concatenate([[0.5, 1.0], 1.0 + np.linspace(0, 14.0, 60)[1:] / A])
+            rows: list[tuple[float, float]] = []
+            path = hp.follow(load, c, r * X / E * h, _held(hp),
+                             watch=lambda u, lam, res, rows=rows, end=end: rows.append((lam * 2326.2, float(u[end]))))
+            assert path.ok and not path.jumps
+            s = X * np.where(r > 1, np.exp(A * (1 - np.maximum(r, 1.0))), r)
+            u = s / E * (20.0 - h) + r * X / E * h                                              # closed form
+            got = np.array(rows)
+            out.append((np.abs(got[:, 0] / s - 1).max(), np.abs(got[:, 1] / u - 1).max(), u.max() / u[-1]))
+            spent[cells] = float(np.einsum("n,nka->", hp.dV.reshape(-1), hp.store.committed["dissipated"])) / G
+        wrong = {}
+        for cells in (5, 21):
+            hp, load, c, end, h = _bar(cells, True)
+            A = 2 * (0.99 * 2326.2) ** 2 / (2 * EL.E1 * TOUGH.fibre_tension - (0.99 * 2326.2) ** 2)
+            path = hp.follow(load, c, np.concatenate([[1.0], 1 + np.linspace(0, 14, 40)[1:] / A]) * 0.99 * 2326.2 / EL.E1 * h, _held(hp))
+            wrong[cells] = float(np.einsum("n,nka->", hp.dV.reshape(-1), hp.store.committed["dissipated"])) / TOUGH.fibre_tension
+        print("PD6 stress and end displacement against the closed form", out, "spent/G", spent, "wrong band", wrong)
+>       assert max(max(a, b) for a, b, _ in out) <= 2e-3 and max(abs(v - 1) for v in spent.values()) <= 0.01
+E       assert (np.float64(38.353135916787814) <= 0.002)
+E        +  where np.float64(38.353135916787814) = max(<generator object test_pd6_a_bar_through_its_snap_back.<locals>.<genexpr> at 0x7fca4b107100>)
+
+tests/toporlogy/test_ply_damage.py:235: AssertionError
+___________________ test_pd12_viscosity_cooling_and_refusals ___________________
+
+    def test_pd12_viscosity_cooling_and_refusals() -> None:
+        e = np.array([[0.02, -0.004, 0.0]])
+        fast = LaminateDamage(EL, UD, TOUGH, [(0.0, 1.0)], 0.1, viscosity=1.0)
+        st = fast.initial_state(1)
+        r = [fast.evaluate(kin(e), None, st, MaterialRequest(step=TimeStep(0.0, dt))) for dt in (1e-9, 1.0, 1e9)]
+        full = LaminateDamage(EL, UD, TOUGH, [(0.0, 1.0)], 0.1).evaluate(kin(e), None, st)
+        x = [float(v.trial_state["r"][0, 0, 0]) for v in (*r, full)]
+        print("PD12 r of short, equal and long time, without viscosity", x)
+        assert abs(x[0] - 1) <= 1e-8 and abs(x[1] - 1 - 0.5 * (x[3] - 1)) <= 1e-3 and abs(x[2] - x[3]) <= 1e-8
+        cold = LaminateDamage(EL, UD, TOUGH, [(0.0, 1.0), (90.0, 1.0)], 0.02, expansion=(-5.5e-6, 25.8e-6), cooling=-100.0)
+        s = cold.evaluate(kin([0.0, 0.0, 0.0]), None, cold.initial_state(1))
+>       assert s.stress[0, 0] > 0.0 and abs(s.stress[0, 0] / s.stress[0, 1] - 1) <= 1e-12                 # held while it cools
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       assert (np.float64(-32.65523991102175) > 0.0)
+
+tests/toporlogy/test_ply_damage.py:325: AssertionError
+==================================== PASSES ====================================
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+============================= slowest 6 durations ==============================
+61.87s call     tests/toporlogy/test_ply_damage.py::test_pd4_mixed_matrix_cracks_and_initiation
+9.12s call     tests/toporlogy/test_ply_damage.py::test_pd1_energy_per_crack_area_does_not_depend_on_the_band[fibre_compression]
+8.64s call     tests/toporlogy/test_ply_damage.py::test_pd1_energy_per_crack_area_does_not_depend_on_the_band[matrix_compression]
+8.62s call     tests/toporlogy/test_ply_damage.py::test_pd1_energy_per_crack_area_does_not_depend_on_the_band[matrix_tension]
+8.51s call     tests/toporlogy/test_ply_damage.py::test_pd1_energy_per_crack_area_does_not_depend_on_the_band[fibre_tension]
+7.36s call     tests/toporlogy/test_ply_damage.py::test_pd8_a_hole_of_6_mm_and_the_mesh_along_the_ligament
+=========================== short test summary info ============================
+PASSED tests/toporlogy/test_ply_damage.py::test_pd2_unloading_reloading_and_closure
+PASSED tests/toporlogy/test_ply_damage.py::test_pd3_random_paths
+PASSED tests/toporlogy/test_ply_damage.py::test_pd4_mixed_matrix_cracks_and_initiation
+PASSED tests/toporlogy/test_ply_damage.py::test_pd5_kink_band_against_larc04
+PASSED tests/toporlogy/test_ply_damage.py::test_pd7_a_laminate_without_a_hole
+PASSED tests/toporlogy/test_ply_damage.py::test_pd8_a_hole_of_6_mm_and_the_mesh_along_the_ligament
+FAILED tests/toporlogy/test_ply_damage.py::test_pd1_energy_per_crack_area_does_not_depend_on_the_band[fibre_tension]
+FAILED tests/toporlogy/test_ply_damage.py::test_pd1_energy_per_crack_area_does_not_depend_on_the_band[fibre_compression]
+FAILED tests/toporlogy/test_ply_damage.py::test_pd1_energy_per_crack_area_does_not_depend_on_the_band[matrix_tension]
+FAILED tests/toporlogy/test_ply_damage.py::test_pd1_energy_per_crack_area_does_not_depend_on_the_band[matrix_compression]
+FAILED tests/toporlogy/test_ply_damage.py::test_pd1_energy_per_crack_area_does_not_depend_on_the_band[shear]
+FAILED tests/toporlogy/test_ply_damage.py::test_pd6_a_bar_through_its_snap_back
+FAILED tests/toporlogy/test_ply_damage.py::test_pd12_viscosity_cooling_and_refusals
+7 failed, 6 passed, 3 deselected in 119.99s (0:01:59)

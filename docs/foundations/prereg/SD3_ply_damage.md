@@ -49,3 +49,42 @@ The measured strengths of Camanho et al. were known when the model was written, 
 | PD12 | viscosity, thermal stresses, refusals | — | — |
 
 Not checked here: compression with a hole, unloading of a structure, delamination, bending, other materials.
+
+## Result
+
+Added after the runs; everything above is as committed before the first one. Logs: `docs/olcumler/sd3_ilk_kosu.txt`, `docs/olcumler/sd3_uzun_kosu.txt` (PD9 to PD11, first run), `docs/olcumler/sd3_son_kosu.txt`.
+
+| ID | Run 1 | Last run |
+|---|---|---|
+| PD1 | **failed**: fault of the test | energies +0.1 to +0.4 %, strengths exact |
+| PD2 | passed | 1e-14; 0.2 % of the tension is left after a kink band |
+| PD3 | passed | 4 of 10 000 tangents beyond 1e-6, no history ever fell, balance 3e-4 median, 1.4e-3 largest |
+| PD4 | passed | 0.06 to 0.08 %; the same 884 of 2000 points begin |
+| PD5 | passed | angle 1e-15, envelope 0 to +0.2 % |
+| PD6 | **failed**: faults of the test | stress and end displacement 5e-5 to 1.6e-4, energy 0.01 to 0.17 %; the ends go back to 1/2.6 to 1/3.0 of their displacement at the largest load; wrong band: energy ratio 4.20 |
+| PD7 | passed | 874.0 MPa, +3.4 % |
+| PD8 | passed | 434.8 and 437.2 MPa, −0.9 and −0.3 % |
+| PD9 | **failed**: 2 mm +14.5 %, 8 mm +10.2 % | the same, kept as a strict expected failure |
+| PD10, blind | passed | +7.9, −1.1, −0.5, +0.6 % |
+| PD11 | passed | height × ½, 1, 2: 444.7, 437.2, 444.3 MPa; × ¼: 490; half the energy width: 514 |
+| PD12 | **failed**: fault of the test | passed |
+
+| Hole (mm) | Test (MPa) | This model | Error | Simulation in the paper |
+|---:|---:|---:|---:|---:|
+| Camanho et al.: 2 | 555.7 ± 15.3 | 636.1 | +14.5 % | 553.6 |
+| 4 | 480.6 ± 21.4 | 485.9 | +1.1 % | 463.0 |
+| 6 (known from the pilot) | 438.7 ± 25.3 | 437.2 | −0.3 % | 430.0 |
+| 8 | 375.7 ± 15.1 | 414.0 | +10.2 % | 415.0 |
+| 10 | 373.7 ± 14.1 | 393.3 | +5.2 % | 405.6 |
+| Wisnom et al.: 3.175, blind | 478 | 515.7 | +7.9 % | — |
+| 6.35, blind | 433 | 428.1 | −1.1 % | — |
+| 12.7, blind | 374 | 372.1 | −0.5 % | — |
+| 25.4, blind | 331 | 333.1 | +0.6 % | — |
+
+**The acceptance criterion of WP03-T3 is not met as it was written**, 10 % for all five holes. At 2 mm the reason is clear. The band is 1.65 mm high and averages the stress peak of a hole of the same size; the smallest hole of the second laminate shows the same tendency. `NotchedLaminate` warns when the band is higher than half the hole. At 8 mm the model is 0.2 % beyond the limit and as far off as the simulation of the paper. The test value there lies as low as the one for 10 mm, which no size effect explains, but this does not change the result of the check.
+
+**What the model adds.** The cohesive crack of SB5 needs the strength of the laminate without a hole and the toughness of the lay-up, and the choice between its two toughness values decides about 20 % of the strength. Here both follow from the plies, and the four strengths of the second laboratory come out blind within 8 %.
+
+**What decides the result is the height of the band.** From 0.8 to 3.3 mm it changes the strength by less than 2 %, below that the laminate becomes too strong, by 12 % at 0.4 mm. A finer mesh across the crack is therefore not a better one. The estimate from the shear strength of the interfaces lies in the plateau. For other materials and thick blocked plies this has to be looked at again, since delamination takes over there.
+
+**Faults of the tests.** PD1 asked for 80 % of the widest band, where the option for wide bands begins; it now takes 75 %. PD6 measured the last stresses relative to themselves and made steps so large that all cells of the bar softened together. That is a warning for users too: right after the first damage the steps must be small, or the damage does not find the weakest place. PD12 expected tension in a cooled laminate that is held; the fibres put it into compression, and the check is now against `Laminate.thermal_resultants`. While PD1 was repaired, a combination of a very wide band and a weakened matrix turned up for which the kink band has no stable path; it is refused now.

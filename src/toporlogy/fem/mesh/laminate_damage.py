@@ -31,9 +31,14 @@ estimate from ply data, not a measured length; the strength should be given toge
 −θ, so the mirror image of the one is the other. The load is an even tension at the far end. The path is followed by the
 opening of the first element beside the hole, through the largest load. Nothing is taken from tests with a hole, not
 even the strength of the laminate without one: that follows from the plies (:func:`laminate_strength`).
+
+Against nine measured strengths of IM7/8552 the errors are −1 to +10 % for holes from 3 to 25 mm. A hole smaller than
+twice the height of the band is not resolved: the band averages the stress peak away, +14 % for 2 mm. This case gives a
+warning (``docs/foundations/prereg/SD3_ply_damage.md``).
 """
 from __future__ import annotations
 
+import warnings
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 from typing import Any
@@ -43,6 +48,7 @@ import numpy as np
 from toporlogy.core.constitutive import Kinematics
 from toporlogy.core.material import OrthotropicStrength
 from toporlogy.core.ply_damage import DAMAGE_MODES, LaminateDamage, PlyElasticity, PlyToughness
+from toporlogy.core.validity import ValidityWarning
 from toporlogy.fem.mesh.history import HistoryProblem
 from toporlogy.fem.mesh.mesh import Mesh
 from toporlogy.fem.mesh.open_hole import strip_mesh
@@ -146,6 +152,9 @@ class NotchedLaminate:
             raise ValueError("a quarter of the strip needs a balanced lay-up: the same share of +θ and −θ")
         self.mesh, self.ligament = strip_mesh(diameter, width, length, first, growth, around, 0.5 * band)
         self.width, self.layers = float(width), list(layers)
+        if band > 0.5 * diameter:
+            warnings.warn(f"the crack band ({band:.3g}) is higher than half the hole ({diameter:.3g}): it averages the "
+                          "stress peak away, and the strength comes out too high", ValidityWarning, stacklevel=2)
         turned = [(90.0 + a, f) for a, f in layers]                                       # the load is along y
         w = band_widths(self.mesh, [a for a, _ in turned], (0.0, 1.0), (0.0, 0.0) if mirrored else None)
         self.law = LaminateDamage(elastic, strength, toughness, turned, w, **{"viscosity": 1e-3, **options})

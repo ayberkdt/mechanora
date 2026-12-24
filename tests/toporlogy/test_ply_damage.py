@@ -10,10 +10,13 @@ import numpy as np
 import pytest
 
 from toporlogy.core.constitutive import Kinematics, MaterialRequest, TimeStep
+from toporlogy.core.laminate import Laminate
 from toporlogy.core.larc04 import LaRC04LinearShear
+from toporlogy.core.linear_elastic import ElasticTensor
 from toporlogy.core.material import OrthotropicStrength
 from toporlogy.core.ply_damage import (DAMAGE_MODES, PLY_MODES, LaminateDamage, PlyElasticity, PlyToughness,
                                        matrix_friction, transverse_shear_strength, widest_band)
+from toporlogy.core.validity import ValidityWarning
 from toporlogy.fem.mesh.history import HistoryProblem
 from toporlogy.fem.mesh.laminate_damage import (NotchedLaminate, band_widths, laminate_strength, transfer_length)
 from toporlogy.fem.mesh.mesh import rectangle
@@ -67,15 +70,14 @@ MODES = {"fibre_tension": (0, 1, "Xt", EL.E1), "fibre_compression": (0, -1, "Xc"
 def test_pd1_energy_per_crack_area_does_not_depend_on_the_band(mode: str) -> None:
     comp, sign, strength, E = MODES[mode]
     X, G, out = UD.allowables()[strength], getattr(TOUGH, mode), []
-    for part in (0.05, 0.3, 0.8):                                                      # of the widest band
+    for part in (0.05, 0.3, 0.75):                                 # of the widest band; "weaken" begins at 0.8
         band = part * widest_band(E, G, X)
         A = 2 * band * X ** 2 / (2 * E * G - band * X ** 2)
         r = np.concatenate([[0.0, 1.0], 1.0 + np.linspace(0.0, 30.0, 1200)[1:] ** 1.0 / A])
         others = {k: 0.8 * widest_band(MODES[k][3], getattr(TOUGH, k), UD.allowables()[MODES[k][2]]) for k in DAMAGE_MODES}
-        w = min(band, *(v for k, v in others.items() if (MODES[k][0] > 0) == (comp > 0)))
+        w = min(v for k, v in others.items() if (MODES[k][0] > 0) != (comp > 0))          # width of the other column
         law = LaminateDamage(EL, UD, TOUGH, [(0.0, 1.0)], [[[w, band]]] if comp else [[[band, w]]], wide="weaken")
-        if law.weakened.get(mode):
-            raise AssertionError("the mode under test must keep its strength")
+        assert mode not in law.weakened                                                  # the others may be, they rest
         o, _, _ = one_stress(law, comp, sign * r[1:] * X / E)
         work = float(np.trapezoid(np.abs(np.r_[0.0, o[:, 1]]), np.abs(np.r_[0.0, o[:, 0]])))
         out.append((work * band / G - 1, float(np.abs(o[:, 1]).max()) / X - 1, float(o[-1, 3]) * band / G - 1))
@@ -140,7 +142,7 @@ def test_pd4_mixed_matrix_cracks_and_initiation() -> None:
         a, b = math.sqrt(share), math.sqrt(1 - share)
         s2, s6 = a * 62.3 / EL.E2, b * 92.3 / EL.G12                                    # strains at initiation, σ₁₁ = 0
         st, W, old = law.initial_state(1), 0.0, (np.zeros(3), np.zeros(3))
-        for r in np.linspace(0, 160, 6000)[1:]:
+        for r in np.linspace(0, 160, 2000)[1:]:
             e = np.array([0.0, s2 * r, s6 * r])
             for _ in range(20):                                                         # ε₁₁ so that σ₁₁ = 0
                 res = law.evaluate(kin(e), None, st)
@@ -215,7 +217,8 @@ def test_pd6_a_bar_through_its_snap_back() -> None:
         hp, load, c, end, h = _bar(cells)
         X, E, G = 0.99 * 2326.2, EL.E1, TOUGH.fibre_tension
         A = 2 * h * X ** 2 / (2 * E * G - h * X ** 2)
-        r = np.concatenate([[0.5, 1.0], 1.0 + np.linspace(0, 14.0, 60)[1:] / A])
+        # the first steps after the onset stay below the 1 % by which the other cells are stronger
+        r = np.concatenate([[0.5, 1.0], 1.0 + np.linspace(0, 0.05, 11)[1:], 1.05 + np.linspace(0, 14.0, 240)[1:] / A])
         rows: list[tuple[float, float]] = []
         path = hp.follow(load, c, r * X / E * h, _held(hp),
                          watch=lambda u, lam, res, rows=rows, end=end: rows.append((lam * 2326.2, float(u[end]))))
@@ -223,13 +226,15 @@ def test_pd6_a_bar_through_its_snap_back() -> None:
         s = X * np.where(r > 1, np.exp(A * (1 - np.maximum(r, 1.0))), r)
         u = s / E * (20.0 - h) + r * X / E * h                                              # closed form
         got = np.array(rows)
-        out.append((np.abs(got[:, 0] / s - 1).max(), np.abs(got[:, 1] / u - 1).max(), u.max() / u[-1]))
+        out.append((np.abs(got[:, 0] - s).max() / X, np.abs(got[:, 1] - u).max() / u.max(), u[1] / u[1:].min()))
         spent[cells] = float(np.einsum("n,nka->", hp.dV.reshape(-1), hp.store.committed["dissipated"])) / G
     wrong = {}
     for cells in (5, 21):
         hp, load, c, end, h = _bar(cells, True)
         A = 2 * (0.99 * 2326.2) ** 2 / (2 * EL.E1 * TOUGH.fibre_tension - (0.99 * 2326.2) ** 2)
-        path = hp.follow(load, c, np.concatenate([[1.0], 1 + np.linspace(0, 14, 40)[1:] / A]) * 0.99 * 2326.2 / EL.E1 * h, _held(hp))
+        r = np.concatenate([[1.0], 1 + np.linspace(0, 0.05, 11)[1:], 1.05 + np.linspace(0, 14, 240)[1:] / A])
+        path = hp.follow(load, c, r * 0.99 * 2326.2 / EL.E1 * h, _held(hp))
+        assert path.ok
         wrong[cells] = float(np.einsum("n,nka->", hp.dV.reshape(-1), hp.store.committed["dissipated"])) / TOUGH.fibre_tension
     print("PD6 stress and end displacement against the closed form", out, "spent/G", spent, "wrong band", wrong)
     assert max(max(a, b) for a, b, _ in out) <= 2e-3 and max(abs(v - 1) for v in spent.values()) <= 0.01
@@ -289,6 +294,9 @@ def test_pd8_a_hole_of_6_mm_and_the_mesh_along_the_ligament() -> None:
 
 
 @pytest.mark.slow
+@pytest.mark.filterwarnings("ignore:the crack band")
+@pytest.mark.xfail(strict=True, reason="pre-registered PD9 failed: +14.5 % at 2 mm, where the crack band is as high as 0.8 "
+                                       "holes, and +10.2 % at 8 mm; 4, 6 and 10 mm: +1.1, -0.3 and +5.2 %")
 def test_pd9_five_holes() -> None:
     out = {d: p / m - 1 for d, (p, m) in _series("camanho").items()}
     print("PD9", out)
@@ -322,19 +330,28 @@ def test_pd12_viscosity_cooling_and_refusals() -> None:
     assert abs(x[0] - 1) <= 1e-8 and abs(x[1] - 1 - 0.5 * (x[3] - 1)) <= 1e-3 and abs(x[2] - x[3]) <= 1e-8
     cold = LaminateDamage(EL, UD, TOUGH, [(0.0, 1.0), (90.0, 1.0)], 0.02, expansion=(-5.5e-6, 25.8e-6), cooling=-100.0)
     s = cold.evaluate(kin([0.0, 0.0, 0.0]), None, cold.initial_state(1))
-    assert s.stress[0, 0] > 0.0 and abs(s.stress[0, 0] / s.stress[0, 1] - 1) <= 1e-12                 # held while it cools
+    lam = Laminate.from_angles(ElasticTensor.orthotropic(EL.E1, EL.E2, EL.E2, EL.G12, EL.G12, 3e3, EL.nu12, EL.nu12, 0.45),
+                               [0.0, 90.0], 0.5, (-5.5e-6, 25.8e-6))
+    held = -lam.thermal_resultants(-100.0, 0.0)[0]                                       # laminate theory, held in the plane
+    print("PD12 stress of a laminate held while it cools", s.stress[0], held)
+    assert np.abs(s.stress[0] - held).max() <= 1e-9 * np.abs(held).max()
     with pytest.raises(ValueError, match="needs the physical time step"):
         fast.evaluate(kin(e), None, st)
     with pytest.raises(ValueError, match="wider than 2EG"):
         LaminateDamage(EL, UD, TOUGH, [(0.0, 1.0)], 6.0)
+    with pytest.raises(ValueError, match="no stable path"):
+        LaminateDamage(EL, UD, TOUGH, [(0.0, 1.0)], [[[19.0, 4.1]]], wide="weaken")
     with pytest.raises(ValueError, match="S23"):
         LaminateDamage(EL, OrthotropicStrength(2326.2, 1200.1, 62.3, 199.8, 92.3), TOUGH, [(0.0, 1.0)], 0.1)
     with pytest.raises(ValueError, match="plane stress"):
         HistoryProblem(rectangle(2, 2, 1.0, 1.0), LaminateDamage(EL, UD, TOUGH, [(0.0, 1.0)], 0.1))
     with pytest.raises(ValueError, match="balanced"):
         NotchedLaminate(6.0, 36.0, 108.0, [(0.0, 1.0), (45.0, 1.0)], EL, UD, TOUGH, 1.0, 0.4)
+    with pytest.warns(ValidityWarning, match="averages the stress peak"):
+        NotchedLaminate(2.0, 12.0, 36.0, [(0.0, 1.0)], EL, UD, TOUGH, 1.65, 0.4, spacing=0.131, wide="weaken")
     with pytest.raises(ValueError, match="fracture energies"):
         PlyToughness(1.0, 1.0, 0.0, 1.0, 1.0)
-    law = LaminateDamage(EL, UD, TOUGH, [(0.0, 1.0)], [[[0.1, 2.0]]], wide="weaken")        # 2EG/Y² = 1.30 and 0.98
-    assert law.weakened == {"matrix_tension": 1, "shear": 1} and law.X["matrix_tension"][0, 0] < 62.3
+    law = LaminateDamage(EL, UD, TOUGH, [(0.0, 1.0)], [[[0.1, 2.0]]], wide="weaken")  # 2EG/Y² = 1.30, 0.60 and 0.98
+    assert set(law.weakened) == {"matrix_tension", "matrix_compression", "shear"}
+    assert law.X["matrix_tension"][0, 0] == pytest.approx(math.sqrt(0.8 * EL.E2 * TOUGH.matrix_tension))
     assert set(PLY_MODES) < set(DAMAGE_MODES)

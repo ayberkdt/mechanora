@@ -232,6 +232,14 @@ class LaminateDamage:
             raise ValueError("kinking: no misalignment angle gives X_c, S12 or the friction is too large for it")
         t = (1.0 - np.sqrt(np.maximum(disc, 0.0))) / (2.0 * (q + self.eta))
         self.misalignment = np.arctan(t)
+        # the stress σ₂₂ that a kink band sees rises as the fibres lose their load (Poisson); at fixed strain the index
+        # must grow more slowly than the history, or the point has no answer after its initiation
+        c, sn = np.cos(self.misalignment), np.sin(self.misalignment)
+        feedback = (self.A["fibre_compression"] + 1.0) * E.nu12 * E.E2 / E.E1 * X["fibre_compression"] * \
+            (sn * c + self.eta * c * c) / X["shear"]
+        if kinking and feedback.max() >= 1.0:
+            raise ValueError("kinking: with this crack band and shear strength the kink band has no stable path at "
+                             "a fixed strain; smaller elements, or kinking=False")
         a1, a2 = expansion
         self.free = np.array([a1 * cooling, a2 * cooling, 0.0])                              # stress-free ply strain
         c, sn = np.cos(np.deg2rad(self.angles)), np.sin(np.deg2rad(self.angles))

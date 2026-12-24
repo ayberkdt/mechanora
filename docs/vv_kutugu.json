@@ -1746,6 +1746,16 @@
    "resolution": "Allen'ın üçüncü terimiyle ('complete formula') fark 8e-4; kayıtlı ölçüt korunuyor",
    "record": "docs/foundations/prereg/SD5_sandwich.md",
    "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_ply_damage.py::test_pd9_five_holes",
+   "kind": "pre-registered check failed (model limit)",
+   "model_backend": "fem.mesh.laminate_damage.NotchedLaminate + core.ply_damage.LaminateDamage (CPU)",
+   "reason": "kabul ölçütü beş delikte de %10 idi; 2 mm delikte +%14,5 (çatlak bandı 1,65 mm, deliğin 0,8 katı; gerilme tepesini ortalıyor), 8 mm delikte +%10,2. 4, 6 ve 10 mm: +%1,1, −%0,3, +%5,2",
+   "risk": "medium",
+   "resolution": "sınır belgelendi: bant deliğin yarısından yüksekse ValidityWarning. İkinci laboratuvarın dört deliği kör koşuda −%1,1 ile +%7,9 arasında (PD10). Kayıtlı ölçüt korunuyor",
+   "record": "docs/foundations/prereg/SD3_ply_damage.md",
+   "slow": true
   }
  ],
  "skips": [
