@@ -2,7 +2,7 @@
 
 Hiçbir iddiada "doğrulandı" alanı yoktur. Durum, zincirden, eldeki kodun özetinden ve son onaylı koşudan her seferinde yeniden türetilir: kod ya da test değiştiyse `stale`, bir halka eksikse ya da test geçmediyse `incomplete`, ikisi de yoksa `grounded`. Yalnız sonuncusu VERIFIED diye yazılır ve yalnız iddianın kapsamı içinde geçerlidir. Yeniden üretim: `python -m toporlogy.configuration.claims --write docs`.
 
-Son onaylı koşu: date 2026-12-24, python 3.13.18, system Linux, numpy 2.5.5, scipy 1.18.1, torch 2.16.0+cu132, commit 44a3349; date 2026-12-24, python 3.11.18, system Linux, numpy 1.26.4, scipy 1.12.0, torch 2.2.2+cu121, neml 1.5.4, commit 44a3349.
+Son onaylı koşu: date 2026-12-25, python 3.13.18, system Linux, numpy 2.5.5, scipy 1.18.1, torch 2.16.0+cu132, commit 21b0686; date 2026-12-25, python 3.11.18, system Linux, numpy 1.26.4, scipy 1.12.0, torch 2.2.2+cu121, neml 1.5.4, commit 21b0686.
 
 | İddia | Durum | Ölçülen | Kanıtın türü |
 |:---|:---|:---|:---|
@@ -21,7 +21,7 @@ Son onaylı koşu: date 2026-12-24, python 3.13.18, system Linux, numpy 2.5.5, s
 | [`laminated_shell`](#laminated_shell) | VERIFIED in its scope | 0.08 %; 682 MPa; 0.1222 in; 0.03 %; 1.1e-8 | analytic, published, external_solver, gradient |
 | [`stacking_search`](#stacking_search) | VERIFIED in its scope | 242 823.101; 2e-16; 4; 17 | published, internal_oracle |
 | [`delamination_growth`](#delamination_growth) | VERIFIED in its scope | 7e-12; 1.3329; 2.5e-9; 0.96 | analytic, internal_oracle |
-| [`imperfect_panel`](#imperfect_panel) | VERIFIED in its scope | −0.40 %; 0.989; 4.4e-8 | analytic, internal_oracle |
+| [`imperfect_panel`](#imperfect_panel) | VERIFIED in its scope | −0.40 %; 0.989; 4.4e-8; +1.7 % | analytic, internal_oracle |
 | [`base_motion`](#base_motion) | VERIFIED in its scope | 0.081 %; 0.35 %; −0.017 % | analytic, internal_oracle |
 | [`larc04`](#larc04) | VERIFIED in its scope | 4.4e-16; 1.0e-11; 7.097 | analytic, published |
 | [`creep_gradient`](#creep_gradient) | VERIFIED in its scope | 7.1e-11; 5.9e-16; 1.3e-2 | gradient, internal_oracle |
@@ -326,14 +326,15 @@ A shell that is not perfectly flat is followed under a growing load to the first
 - **Kaynak:** R. V. Southwell (1932), not read: idea of the growing deflection
 - **Kabuller:** rotations below about ten degrees; elastic plies up to the first limit; shape of the imperfection from one mode, amplitude given by the user
 - **Kod:** `toporlogy.optimization.imperfect_panel`, `toporlogy.fem.shell_nonlinear`
-- **Gösterildiği yer:** strips, an arch and a sandwich panel; dead loads
-- **Göstermediği:** No comparison with a tested panel, and no measured imperfection. Cylinders were not tried. The panel example reaches its first limit at 1.60 times the load, where the bifurcation factor is 3.06.
+- **Gösterildiği yer:** strips, an arch, a sandwich panel and a quarter of a cylinder; dead loads
+- **Göstermediği:** No comparison with a tested panel, and no measured imperfection. The panel example reaches its first limit at 1.60 times the load, where the bifurcation factor is 3.06.
 
 | Test | Tür | Ne karşılaştırılıyor | Sayı | Kayıt |
 |:---|:---|:---|---:|:---|
 | `test_imperfect_panel.py::test_ip1_crooked_column` (3 durum) | analytic | load at which a crooked column reaches its strength against the formula of Ayrton, Perry and Robertson, largest difference in per cent | −0.40 % | `docs/foundations/prereg/SD11_imperfect_panel.md` |
 | `test_imperfect_panel.py::test_ip5_an_arch_that_jumps` | analytic | load at which an arch tips over sideways, over the closed form | 0.989 | `docs/foundations/prereg/SD11_imperfect_panel.md` |
 | `test_imperfect_panel.py::test_ip2_the_panel_by_two_codes` | internal_oracle | indices of plies and wrinkling along the path against a second code, relative | 4.4e-8 | `docs/foundations/prereg/SD11_imperfect_panel.md` |
+| `test_cylinder.py::test_cy2_koiters_cylinder` (4 durum) | analytic | load at which a cylinder with an axisymmetric imperfection tips over against Galerkin's formula with one wave, largest difference in per cent | +1.7 % | `docs/foundations/prereg/SD12_cylinder.md` |
 
 ## base_motion
 

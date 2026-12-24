@@ -2,23 +2,23 @@
  "schema": 1,
  "runs": [
   {
-   "date": "2026-12-24",
+   "date": "2026-12-25",
    "python": "3.13.18",
    "system": "Linux",
    "numpy": "2.5.5",
    "scipy": "1.18.1",
    "torch": "2.16.0+cu132",
-   "commit": "44a3349"
+   "commit": "21b0686"
   },
   {
-   "date": "2026-12-24",
+   "date": "2026-12-25",
    "python": "3.11.18",
    "system": "Linux",
    "numpy": "1.26.4",
    "scipy": "1.12.0",
    "torch": "2.2.2+cu121",
    "neml": "1.5.4",
-   "commit": "44a3349"
+   "commit": "21b0686"
   }
  ],
  "modules": {
@@ -163,8 +163,8 @@
    "rev": 1
   },
   "toporlogy.optimization.imperfect_panel": {
-   "digest": "5849546e4b1245b1",
-   "rev": 1
+   "digest": "dbcc5f9ca1f7d539",
+   "rev": 2
   },
   "toporlogy.optimization.mesh_responses": {
    "digest": "e760c75b3be542bb",
@@ -318,6 +318,30 @@
   },
   "tests/toporlogy/test_creep_topology.py::test_co4b_detached_history_strong_creep_posthoc": {
    "digest": "fecc7bd437a904a8",
+   "rev": 1,
+   "outcome": "passed",
+   "run": 0
+  },
+  "tests/toporlogy/test_cylinder.py::test_cy2_koiters_cylinder[10-0.25-0.03]": {
+   "digest": "a2be68ed80720d06",
+   "rev": 1,
+   "outcome": "passed",
+   "run": 0
+  },
+  "tests/toporlogy/test_cylinder.py::test_cy2_koiters_cylinder[6-0.3-0.15]": {
+   "digest": "a2be68ed80720d06",
+   "rev": 1,
+   "outcome": "passed",
+   "run": 0
+  },
+  "tests/toporlogy/test_cylinder.py::test_cy2_koiters_cylinder[8-0.3-0.01]": {
+   "digest": "a2be68ed80720d06",
+   "rev": 1,
+   "outcome": "passed",
+   "run": 0
+  },
+  "tests/toporlogy/test_cylinder.py::test_cy2_koiters_cylinder[8-0.3-0.1]": {
+   "digest": "a2be68ed80720d06",
    "rev": 1,
    "outcome": "passed",
    "run": 0
