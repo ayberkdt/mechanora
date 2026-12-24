@@ -39,8 +39,8 @@ from toporlogy.fem.mesh.history import HistoryProblem, StepRejected
 from toporlogy.fem.mesh.linear import Factorization
 from toporlogy.fem.mesh.mesh import Mesh, box, rectangle
 
-__all__ = ["ELEMENTS", "LAWS", "METHODS", "PARTS", "Part", "bar_table", "bars_against_old", "compare_records", "part_table",
-           "record", "run_bar", "run_parts"]
+__all__ = ["ELEMENTS", "LAWS", "METHODS", "PARTS", "Part", "bar_table", "bars_against_old", "compare_records",
+           "part_table", "record", "run_bar", "run_parts"]
 
 SCHEMA = 1
 K, G, SY, H = 160e9, 80e9, 400e6, 2e9                       # synthetic metal [Pa]

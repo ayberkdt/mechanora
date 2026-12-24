@@ -2249,6 +2249,32 @@
    "class": "CohesiveUpdate"
   }
  },
+ "toporlogy.core.conformance": {
+  "CHECKS": "<tuple>",
+  "LawCase": {
+   "attrs": [
+    "clock",
+    "duration",
+    "elastic",
+    "invalid",
+    "reloads",
+    "skip",
+    "symmetric_tangent",
+    "symmetry",
+    "temperature"
+   ],
+   "class": "LawCase"
+  },
+  "LawFinding": {
+   "attrs": [
+    "note"
+   ],
+   "class": "LawFinding"
+  },
+  "check_law": "check_law(case,only,steps)",
+  "failed_checks": "failed_checks(findings)",
+  "strain_path": "strain_path(s)"
+ },
  "toporlogy.core.constitutive": {
   "ConstitutiveFailure": {
    "attrs": [
