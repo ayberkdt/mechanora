@@ -1556,6 +1556,16 @@
    "resolution": "sonradan eklenen FK4b: aynı karşılaştırma 1e-13 göreli eşikle",
    "record": "docs/foundations/prereg/SE6_finite_kernel.md",
    "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_neml_crosscheck.py::test_nl1_to_nl3_same_steps_same_stress[Perzyna 1: relaxation]",
+   "kind": "pre-registered check failed (test design)",
+   "model_backend": "core.viscoplastic.Perzyna, NEML 1.5.4 (CPU)",
+   "reason": "uzun beklemeden sonra gerilme akma yüzeyine son bite kadar oturuyor; teğet orada sıçrıyor. Bir kod bir yuvarlama üstte, öteki bir yuvarlama altta: teğet farkı 0,18, gerilme farkı 2,4e-15",
+   "risk": "low",
+   "resolution": "sonradan eklenen NL2b: teğet yalnız iki kodun da aşım gerilmesi gördüğü adımlarda karşılaştırılıyor",
+   "record": "docs/foundations/prereg/SB4_neml.md",
+   "slow": false
   }
  ],
  "skips": [

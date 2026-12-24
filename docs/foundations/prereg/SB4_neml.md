@@ -58,3 +58,40 @@ CalculiX and MFEM (the rest of WP16-T2).
 
 Run, with Python 3.11, numpy 1.26 and neml 1.5.4: `python -m pytest tests/toporlogy/test_neml_crosscheck.py -q -s -p no:cacheprovider`; log
 `docs/olcumler/sb4_ilk_kosu.txt`.
+
+## Result (2026-12-24)
+
+**Run 1** (`docs/olcumler/sb4_ilk_kosu.txt`, at `ba6db25`; Python 3.11, numpy 1.26.4, neml 1.5.4): 45 passed, 7 failed. **The stresses of all 47 pairs agreed
+in run 1, to 4.3e-13 or better.**
+
+- **NL3, creep and J2 (six pairs):** I had read the plastic strain at the place that NEML's own list of names gives. For the combined model that list has another
+  order than the store. NL9 shows it without toporlogy: the strain without creep from the store, given to NEML's plastic model alone, returns the same stress
+  bit for bit and the last entry of the store as plastic strain. Read there, the six pairs agree to 1.0e-13. The limit was not touched.
+- **NL2, Perzyna with exponent 1 after a long hold: the criterion was wrong.** The stress relaxes until it rests on the yield surface to the last bit. The tangent jumps
+  there, and one code sits a rounding (4e-16 of the yield stress) above the surface, the other a rounding below it. The difference of the tangents is 0.18, that of the
+  stresses 2.4e-15. The pair is kept as an expected failure. NL2b (post hoc) compares the tangent only where both codes see an overstress: 1.1e-15 in 154 steps.
+- **Run 3** after these corrections: 53 passed, 1 expected failure, 8 s.
+
+| Law | Pairs | Stress | Tangent | Plastic strain |
+|---|---:|---:|---:|---:|
+| J2, linear hardening | 4 | 5.2e-15 | 1.4e-14 | 1.5e-14 |
+| J2, Voce | 4 | 1.2e-13 | 1.4e-13 | 1.7e-14 |
+| Armstrong–Frederick | 4 | 3.4e-13 | 5.2e-13 | 1.6e-13 |
+| Chaboche | 4 | 3.2e-13 | 5.3e-13 | 1.7e-13 |
+| Perzyna, exponent 5 | 6 | 2.0e-13 | 4.5e-13 | 7.5e-14 |
+| Perzyna, exponent 1 | 6 | 2.3e-14 | 6.4e-14 (NL2b) | 2.3e-14 |
+| Norton creep | 6 | 7.9e-14 | 7.7e-14 | not reported by NEML |
+| Norton creep, Arrhenius | 7 | 4.3e-13 | 1.1e-12 | not reported by NEML |
+| creep and J2 | 6 | 8.1e-14 | 1.1e-13 | 1.0e-13 |
+
+| Negative control | Difference |
+|---|---:|
+| NL4, shear factor left out | 7.8e-2 |
+| NL5, viscosity not converted | 2.5e-2 |
+| NL6, one parameter wrong by 1 % | 4.3e-4 |
+| NL7, twice the steps in the other code | 1.6e-3 |
+
+**What this proves.** The two implementations solve the same equations. An error in the equations that both teams share would not be seen, and nothing here says that
+a real metal follows them.
+
+**Not verified:** the CI job has not run on GitHub yet; the wheel used here is for Linux on x86-64.

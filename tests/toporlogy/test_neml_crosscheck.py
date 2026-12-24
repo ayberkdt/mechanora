@@ -30,6 +30,8 @@ CONVERSIONS = {
     "tangent": "NEML returns it in the Mandel basis: C_voigt becomes diag(m) C diag(m) with m = (1, 1, 1, sqrt 2, …)",
     "Voce hardening": "NEML: s0 + R (1 - exp(-d alpha)); toporlogy: saturation_stress = s0 + R",
     "backstress": "NEML stores the opposite sign and one tensor per term; toporlogy the sum",
+    "state of creep and plasticity": "NEML 1.5.4 stores the strain without creep and then the history of the plastic "
+                                     "model, but names them the other way round (NL9)",
     "Perzyna": "NEML writes the flow with the Frobenius norm of the stress: its eta is s (2/3)^((n + 1)/(2 n)) of the "
                "law dp/dt = ((q - kappa)/s)^n",
     "Norton creep": "NEML: A q^n; toporlogy: A (q/sigma_ref)^n"}
@@ -154,10 +156,18 @@ def ours(law: Any, path: Path) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     return np.array(sig), np.array(tan), np.array(al)
 
 
+def place_of_alpha(model: Any) -> int | None:
+    """Entry of NEML's store with the equivalent plastic strain (:data:`CONVERSIONS`, last item)."""
+    names = model.report_internal_variable_names()
+    if "alpha" not in names:
+        return None
+    return len(names) - 1 if "plastic_strain_5" in names else names.index("alpha")
+
+
 def theirs(model: Any, path: Path, strain: Callable[[np.ndarray], np.ndarray] = T.tensor_to_mandel
            ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     eps, t, temp = path
-    names = model.report_internal_variable_names()
+    place = place_of_alpha(model)
     h, s, e0, u, p = model.init_store(), np.zeros(6), np.zeros(6), 0.0, 0.0
     sig, tan, al = [], [], []
     before = 0.0
@@ -166,7 +176,7 @@ def theirs(model: Any, path: Path, strain: Callable[[np.ndarray], np.ndarray] = 
         s, h, A, u, p = model.update_sd(e, e0, float(temp[k]), float(temp[k]), float(t[k]), before, s, h, u, p)
         sig.append(np.array(s))
         tan.append(np.array(A))
-        al.append(float(h[names.index("alpha")]) if "alpha" in names else np.nan)
+        al.append(np.nan if place is None else float(h[place]))
         e0, before = e, float(t[k])
     return np.array(sig), np.array(tan), np.array(al)
 
@@ -181,7 +191,15 @@ CASES += [(law, path) for law in RATE for path in ("relaxation", "jumps of the s
 CASES.append(("Norton creep, Arrhenius", "jumps of the temperature"))
 
 
-@pytest.mark.parametrize(("law", "path"), CASES, ids=[f"{a}: {b}" for a, b in CASES])
+AT_THE_KINK = ("Perzyna 1", "relaxation")
+KINK = [pytest.mark.rounding_level,
+        pytest.mark.xfail(strict=True, reason="pre-registered NL2 failed on the first run (24 Dec 2026): after a long hold "
+                          "the stress rests on the yield surface to the last bit, where the tangent jumps; one code is a "
+                          "rounding above it, the other below")]
+
+
+@pytest.mark.parametrize(("law", "path"), [pytest.param(*c, marks=KINK if c == AT_THE_KINK else ()) for c in CASES],
+                         ids=[f"{a}: {b}" for a, b in CASES])
 def test_nl1_to_nl3_same_steps_same_stress(law: str, path: str) -> None:
     mine, other = pairs()[law]
     way = paths()[path]
@@ -195,6 +213,47 @@ def test_nl1_to_nl3_same_steps_same_stress(law: str, path: str) -> None:
           f"{np.abs(s_).max():.0f} MPa, elastic {np.abs(elastic).max():.0f} MPa")
     assert gap(elastic, s_) > 0.05                                                     # the inelastic part is at work
     assert ds <= 1e-9 and dc <= 1e-7 and not da > 1e-9
+
+
+def test_nl2b_post_hoc_tangent_where_it_has_one_value() -> None:
+    """After run 1: the pair of :data:`AT_THE_KINK`, the tangent only in the steps with an overstress that both codes
+    see. In the others NEML answers with the elastic tangent."""
+    mine, other = pairs()[AT_THE_KINK[0]]
+    way = paths()[AT_THE_KINK[1]]
+    (s, C, a), (s_, C_, a_) = ours(mine, way), theirs(other, way)
+
+    def overstress(sig: np.ndarray, alpha: np.ndarray) -> np.ndarray:
+        d = T.deviator(T.mandel_to_tensor(sig))
+        return np.asarray(np.sqrt(1.5 * np.einsum("nij,nij->n", d, d)) - (SY + 2000.0 * alpha))
+    over = np.minimum(overstress(s, a), overstress(s_, a_))
+    kink = np.abs(over) <= 1e-9 * SY
+    diff = np.abs(C - C_).max(axis=(1, 2)) / np.abs(C_).max()
+    elastic = T.stiffness_to_mandel(mine.Ce6)
+    print(f"NL2b: {kink.sum()} of {len(kink)} steps on the yield surface; elsewhere {diff[~kink].max():.1e}; stress "
+          f"{gap(s, s_):.1e}, plastic strain {gap(a, a_):.1e}")
+    assert gap(s, s_) <= 1e-9 and gap(a, a_) <= 1e-9
+    assert diff[~kink].max() <= 1e-7 and (~kink).sum() >= 100
+    assert max(gap(C_[k], elastic) for k in np.flatnonzero(kink & (diff > 1e-7))) <= 1e-12
+
+
+def test_nl9_post_hoc_where_neml_keeps_the_plastic_strain() -> None:
+    """After run 1: the strain without creep in the store of NEML's combined model, given to its plastic model alone,
+    returns the same stress and, as plastic strain, the last entry of the store. toporlogy takes no part in this."""
+    both, alone = pairs()["creep and J2"][1], pairs()["J2 linear"][1]
+    eps, t, temp = paths()["cyclic"]
+    h, s, e0, u, p = both.init_store(), np.zeros(6), np.zeros(6), 0.0, 0.0
+    h1, s1, f0, u1, p1 = alone.init_store(), np.zeros(6), np.zeros(6), 0.0, 0.0
+    before, worst = 0.0, 0.0
+    for k in range(len(t)):
+        e = np.asarray(T.tensor_to_mandel(eps[k]))
+        args = (float(temp[k]), float(temp[k]), float(t[k]), before)
+        s, h, _, u, p = both.update_sd(e, e0, *args, s, h, u, p)
+        f = np.array(h[6:12])
+        s1, h1, _, u1, p1 = alone.update_sd(f, f0, *args, s1, h1, u1, p1)
+        worst = max(worst, float(np.abs(s1 - s).max()) / SY, abs(float(h1[-1]) - float(h[-1])))
+        e0, f0, before = e, f, float(t[k])
+    print(f"NL9: {worst:.1e}; plastic strain at the end {float(h[-1]):.4f}")
+    assert worst <= 1e-9 and float(h[-1]) > 0.05
 
 
 def test_nl4_a_missing_shear_factor_is_seen() -> None:
@@ -236,5 +295,5 @@ def test_nl7_the_agreement_is_one_of_the_steps() -> None:
 
 def test_nl8_every_conversion_is_written_down() -> None:
     assert set(CONVERSIONS) == {"units", "vectors", "tangent", "Voce hardening", "backstress", "Perzyna",
-                                "Norton creep"}
+                                "Norton creep", "state of creep and plasticity"}
     assert set(pairs()) == set(NAMES)
