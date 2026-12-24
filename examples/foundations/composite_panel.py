@@ -17,17 +17,18 @@ strength and on the growth of delaminations, and only half of the theoretical lo
 Steps: (1) thicknesses of the ply groups and of the core as continuous variables; (2) whole plies, sequences and core
 sheets in steps of 1 mm, lightest combination first, every lighter one excluded, accepted only when it passes on a finer
 mesh; (3) all requirements with the real stack on that mesh; (4) an imperfect panel with large deflections; (5) damage
-around a hole of 8 mm in a face; (6) delaminations under the outer plies. Steps 1 to 3 take the residual stresses of
-manufacture as a case of their own, steps 4 and 5 leave them out.
+around a hole of 8 mm in a face; (6) delaminations under the outer plies; (7) random vibration and a shock of the
+frame: the acceleration of the box takes the place of the 20 g, and the strengths are checked again. Steps 1 to 3 take
+the residual stresses of manufacture as a case of their own, steps 4 and 5 leave them out.
 
 **What is measured and what is assumed.** Stiffness, strength and fracture energies of the ply are the measured values
 of IM7/8552 in ``measured/im7_8552_ply_camanho_2007``. Everything in :data:`ASSUMED` is a round number of the usual
 size: the third direction of the ply, its density and expansion, and all data of the honeycomb. For a real panel they
 have to come from data sheets and tests. The loads are invented, and were chosen so that more than one requirement
-decides. This is a demonstration of the method and not a design for use: no inserts, no joints, no random vibration or
-acoustic load, no fatigue, no moisture.
+decides. This is a demonstration of the method and not a design for use: no inserts, no joints, no acoustic load, no
+fatigue, no moisture.
 
-Checks: ``docs/foundations/prereg/SD7b_composite_panel.md``.
+Checks: ``docs/foundations/prereg/SD7b_composite_panel.md``, step 7 ``SD9_base_motion.md``.
 """
 from __future__ import annotations
 
@@ -47,7 +48,9 @@ from toporlogy.core.laminate_section import LaminateSection
 from toporlogy.core.linear_elastic import ElasticTensor
 from toporlogy.core.material import OrthotropicStrength
 from toporlogy.core.ply_damage import PlyElasticity, PlyToughness, matrix_friction, transverse_shear_strength
+from toporlogy.core.random_vibration import PSD
 from toporlogy.core.sandwich import CoreData, SandwichSection
+from toporlogy.core.shock import half_sine
 from toporlogy.core.sublaminate import Sublaminate
 from toporlogy.fem.laminated_shell import LaminatedShell
 from toporlogy.fem.mesh.laminate_damage import NotchedLaminate, transfer_length
@@ -79,7 +82,9 @@ BOX_MASS, BOX = 12e-3, 160.0                                              # t, m
 G0 = 9806.65                                                              # mm/s²
 NY, NXY, ACC, DT0, GRADIENT = 150.0, 60.0, 20.0, -70.0, 10.0              # N/mm, N/mm, g, K, K between the faces
 F_MIN, BUCKLING, SAFETY, KNOCKDOWN = 60.0, 1.5, 1.5, 0.5
-SURFACE = 8e-9                                                            # t/mm²: for the inertia load of the panel
+SURFACE = 8e-9                                       # t/mm²: inertia of the panel with cables and small equipment
+RANDOM = ((20.0, 50.0, 800.0, 2000.0), (0.01, 0.04, 0.04, 0.01))                                   # Hz, g²/Hz
+SHOCK, DAMPING = (10.0, 0.011), 0.05                                                               # half sine: g, s
 ANGLES = ((0.0,), (45.0,), (-45.0,), (90.0,))
 RULES = StackingRules(balanced=True, min_share=0.1, max_run=2, max_turn=None, outer=(45.0, -45.0))
 
@@ -125,17 +130,17 @@ class Panel:
         m.shell.add_point_mass(self.box, BOX_MASS)
         return m
 
-    def loads(self, sh: LaminatedShell) -> np.ndarray:
-        """(6 nn, 3) forces of the three cases."""
+    def loads(self, sh: LaminatedShell, acc: float = ACC) -> np.ndarray:
+        """(6 nn, 3) forces of the three cases, with ``acc`` [g] normal to the panel."""
         s = self.mesh.node_sets
 
         def normal(g: float) -> np.ndarray:
             f = sh.surface_load((0.0, 0.0, SURFACE * g * G0))
             f[6 * self.box + 2] += BOX_MASS * g * G0 / self.box.size
             return f
-        one = sh.line_load(s["top"], (0.0, -NY * A, 0.0)) + normal(-ACC)
+        one = sh.line_load(s["top"], (0.0, -NY * A, 0.0)) + normal(-acc)
         two = sh.line_load(s["top"], (NXY * A, 0, 0)) + sh.line_load(s["bottom"], (-NXY * A, 0, 0)) + \
-            sh.line_load(s["right"], (0, NXY * B, 0)) + sh.line_load(s["left"], (0, -NXY * B, 0)) + normal(ACC)
+            sh.line_load(s["right"], (0, NXY * B, 0)) + sh.line_load(s["left"], (0, -NXY * B, 0)) + normal(acc)
         return np.stack([one, two, 0.0 * one], axis=1)
 
     @staticmethod
@@ -181,17 +186,17 @@ def laid(p: Panel, half: tuple[float, ...], core: float, held: bool = False) -> 
             torch.tensor([float(core)], dtype=torch.float64))
 
 
-def state_of(p: Panel, half: tuple[float, ...], core: float) -> EvalContext:
+def state_of(p: Panel, half: tuple[float, ...], core: float, acc: float = ACC) -> EvalContext:
     """Displacements of the three load cases of a finished stack."""
     m, q = laid(p, half, core)
     phys = LaminatePhysics(m, *p.temperatures(2 * len(half) * PLY_T + core))
-    return EvalContext(None, None, q, phys.solve(q, p.loads(m.shell)), physics=phys)            # type: ignore[arg-type]
+    return EvalContext(None, None, q, phys.solve(q, p.loads(m.shell, acc)), physics=phys)       # type: ignore[arg-type]
 
 
-def all_margins(p: Panel, half: tuple[float, ...], core: float) -> dict[str, float]:
+def all_margins(p: Panel, half: tuple[float, ...], core: float, acc: float = ACC) -> dict[str, float]:
     """Capacity over requirement (≥ 1: met) of every way to fail, from the complete model of the stack. The entry of the
     frequency is the square of its ratio."""
-    ctx = state_of(p, half, core)
+    ctx = state_of(p, half, core, acc)
     m = ctx.physics.model
     f, b = FrequencyRatio(F_MIN, 6), BucklingRatio(BUCKLING, 4, cases=[0, 1])
     f(ctx)
@@ -266,6 +271,26 @@ def dynamics(p: Panel, half: tuple[float, ...], core: float, modes: int = 8) -> 
     mass, total = m.shell.effective_masses(phi, I=I)
     return {"frequencies_hz": (w / (2 * np.pi)).tolist(), "effective_mass_share": (mass / total).tolist(),
             "total_mass_kg": total * 1e3}
+
+
+def vibration(p: Panel, half: tuple[float, ...], core: float, modes: int = 12) -> dict[str, Any]:
+    """Acceleration of the box when the frame moves normal to the panel, in g: three times the root mean square under
+    random vibration, and the largest value of a half-sine shock with its upper bound from the shock spectrum. The box
+    is most of the mass: the larger of the two takes the place of the 20 g in the launch cases, and the smallest
+    capacity over requirement of the strengths and local instabilities is found again."""
+    m, q = laid(p, half, core, True)
+    s = m.state(q)
+    assert s.I is not None
+    b = m.shell.base_motion((0.0, 0.0, 1.0), modes, DAMPING, m.elements(s.C).numpy(), m.elements(s.I).numpy())
+    rows, dt = 6 * p.box + 2, SHOCK[1] / 200
+    rms = float(b.rms(PSD(*RANDOM), 1000)[1][rows].max())
+    pulse = np.r_[half_sine(SHOCK[0], SHOCK[1], dt), np.zeros(1600)]
+    peak, bound = (float(np.abs(v).max()) for v in (b.history(pulse, dt, rows), b.shock(pulse, dt, "abs")[1][rows]))
+    acc = max(3.0 * rms, peak)
+    again = {k: v for k, v in all_margins(p, half, core, acc).items() if k != "frequency"}
+    worst = min(again, key=again.__getitem__)
+    return {"box_rms_g": rms, "box_3_sigma_g": 3.0 * rms, "shock_box_g": peak, "shock_bound_g": bound,
+            "acceleration_g": acc, "margin": again[worst], "governing": worst}
 
 
 def beyond_buckling(p: Panel, half: tuple[float, ...], core: float, amplitude: float = 0.5) -> dict[str, Any]:
@@ -384,9 +409,13 @@ def run(cells: int = 24, say: Callable[[str], None] = print) -> dict[str, Any]:
         say(f"  under {r['outer_plies']}: opens from {r['opens_from_mm']:.1f} mm, energy at most "
             f"{r['energy_n_mm']:.4f} N/mm" +
             (f", {g:.2f} of the critical value" if g is not None else " (face from core: critical value not known)"))
+    seventh = vibration(fine, half, core)
+    say("7 moving frame: box at {box_3_sigma_g:.1f} g (three times the rms of random vibration) and {shock_box_g:.1f} "
+        "g (shock, at most {shock_bound_g:.1f}); with {acceleration_g:.1f} g in the launch cases the smallest capacity "
+        "over requirement is {margin:.2f} ({governing})".format(**seventh))
     fourth.pop("path")
     return {"assumed": ASSUMED, "continuous": first, "whole_plies": second, "margins": third, "dynamics": dyn,
-            "beyond_buckling": fourth, "hole": fifth, "delaminations": sixth,
+            "beyond_buckling": fourth, "hole": fifth, "delaminations": sixth, "vibration": seventh,
             "governing": min(third, key=third.__getitem__)}
 
 
@@ -402,6 +431,7 @@ def figure(result: dict[str, Any], path: str, most: float = 6.0) -> None:
         if result["beyond_buckling"][key] is not None:
             v[f"{name}, large deflections"] = result["beyond_buckling"][key] / SAFETY
     v["hole of 8 mm in a face, tension"] = result["hole"]["margin"]
+    v["random vibration and shock"] = result["vibration"]["margin"]
     rows = sorted(v.items(), key=lambda q: q[1], reverse=True)
     beyond, rows = [(k, x) for k, x in rows if x > most], [(k, x) for k, x in rows if x <= most]
     fig, ax = plt.subplots(figsize=(9.0, 0.32 * len(rows) + 1.5), layout="constrained")

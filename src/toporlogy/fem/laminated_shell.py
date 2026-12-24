@@ -69,6 +69,7 @@ import scipy.sparse as sp
 import torch
 
 from toporlogy.core.laminate_section import LaminateSection
+from toporlogy.fem.base_motion import BaseMotion, base_motion
 from toporlogy.fem.buckling import largest_inverse_factors
 from toporlogy.fem.mesh import kernels as kn
 from toporlogy.fem.mesh.assembly import Pattern, assemble_vector
@@ -609,6 +610,15 @@ class LaminatedShell:
             r[c::6, c] = 1.0
         gamma = p.T @ (M @ r)
         return gamma ** 2 / np.einsum("ik,ik->k", p, M @ p)[:, None], float(r[:, 0] @ (M @ r[:, 0]))
+
+    def base_motion(self, direction: Any, k: int = 12, zeta: Any = 0.02, C: Any = None, I: Any = None) -> BaseMotion:
+        """The shell on supports that all move along ``direction`` (3,), from ``k`` modes with the damping ratio
+        ``zeta`` (one or one per mode) and the static rest; ``C`` and ``I`` as for :meth:`modes`."""
+        d = np.asarray(direction, float)
+        w, phi = self.modes(k, C=C, I=I)
+        r = np.tile(np.r_[d / np.linalg.norm(d), np.zeros(3)], self.mesh.nn)
+        fact = self.factorized(1.0, C)[1]
+        return base_motion(fact.solve, self.mass_matrix(1.0, I), r, self.free, w ** 2, phi[self.free], zeta)
 
     # ------------------------------------------------------------------------------------------ buckling
     def geometric_matrix(self, N: Any) -> sp.csr_matrix:

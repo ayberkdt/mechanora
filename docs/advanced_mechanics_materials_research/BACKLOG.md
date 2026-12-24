@@ -1,6 +1,6 @@
 # Geliştirme listesi (üretilmiş dosya; kaynak `backlog.json` ve `schemas/research_tasks.json`)
 
-93 işin 14'i bitti, 4'si kısmen bitti, 75'i açık (2026-12-24). "Bitti", bütün kabul ölçütlerinin ölçülmüş bir sonuçla karşılandığı anlamına gelir; dayanağı aşağıda ve ilgili ön kayıtta. Yeniden üretim: `python tests/toporlogy/test_backlog.py --write`; sıradakiler: `--ready`.
+93 işin 22'i bitti, 6'si kısmen bitti, 65'i açık (2026-12-24). "Bitti", bütün kabul ölçütlerinin ölçülmüş bir sonuçla karşılandığı anlamına gelir; dayanağı aşağıda ve ilgili ön kayıtta. Yeniden üretim: `python tests/toporlogy/test_backlog.py --write`; sıradakiler: `--ready`.
 
 | Aşama | Bitti | Kısmen | Açık |
 |:---|---:|---:|---:|
@@ -9,11 +9,11 @@
 | 2 Bağımsız ve deneysel doğrulama | 4 | 1 | 5 |
 | 3 Genel türevlenebilir mekanik | 3 | 1 | 2 |
 | 4 Genel ağda yapısal optimizasyon | 0 | 1 | 3 |
-| 5 Kompozit yapı mekaniği | 0 | 0 | 11 |
+| 5 Kompozit yapı mekaniği | 7 | 2 | 2 |
 | 6 Kırılma, doğrusal olmayan kararlılık, göçme | 0 | 0 | 10 |
 | 7 Yorulma, yapı dinamiği, temas | 0 | 0 | 16 |
 | 8 Kafesler ve çok ölçekli malzemeler | 0 | 0 | 16 |
-| 9 Uçtan uca demonstratörler | 0 | 0 | 5 |
+| 9 Uçtan uca demonstratörler | 1 | 0 | 4 |
 | 10 Optimize edicilerin güvenilirliği | 0 | 0 | 2 |
 
 ## Sıradaki işler
@@ -22,7 +22,6 @@ Bağımlılıkları karşılanmış, puan sırasıyla ilk on beş:
 
 | İş | Başlık | Aşama | Sprint | Puan | Açtığı işler |
 |:---|:---|---:|:---|---:|---:|
-| WP03-T1 | Katmanlı MITC4 kabuk: A, B, D, kesme rijitliği ve katman geri kazanımı | 5 | D | 4.31 | 6 |
 | WP16-T2 | Bağımsız kod düzeneği: NEML, scikit-fem, CalculiX, MFEM | 2 | B | 4.25 | 2 |
 | WP01-T1 | Logaritmik gerinim köprüsü: küçük gerinim modelleri sonlu gerinimde | 3 | C | 4.23 | 3 |
 | WP16-T3 | Eksik mekanik benchmarklar | 2 | C | 4.19 | 0 |
@@ -30,13 +29,14 @@ Bağımlılıkları karşılanmış, puan sırasıyla ilk on beş:
 | WP12-T1 | Uzay aracı zinciri: etkin modal kütle, taban uyarımı, şok tepki spektrumu | 7 | E | 4.08 | 3 |
 | WP08-T1 | Çok eksenli yorulma: kritik düzlem ve gerilme değişmezi ölçütleri | 7 | E | 3.98 | 2 |
 | WP11-T2 | Genel ağda fizik operatörü: gerilme, burkulma, modal ve yük durumu desteği | 4 | C | 3.96 | 4 |
-| WP03-T10 | VCCT ve J ile kohezif sonuçların çapraz denetimi | 5 | D | 3.94 | 2 |
 | WP15-T6 | Tekrarlanabilirlik protokolü: işlemci yolları ve küçük bozucularla saçılım | 10 | C | 3.94 | 1 |
+| WP08-T4 | Çatlak büyümesi: eşik, kritik tokluk ve gecikme; K katsayısı FE'den | 7 | E | 3.92 | 0 |
 | WP06-T4 | Isıl-elastik homojenleştirme: etkin genleşme ve iletkenlik aynı kayıtta | 8 | F | 3.90 | 1 |
 | WP07-T1 | Kafeslerin yönlü rijitliği: kübik C(ρ) doğrudan tensör elastisitesine | 8 | F | 3.90 | 2 |
 | WP11-T3 | Sıkışmaz plastik akış için F-bar ya da karma u–p (HistoryProblem) | 6 | C | 3.90 | 2 |
 | WP17-T2 | Genel ağda çok ızgara önkoşulu ve matrissiz çarpım | 4 | C | 3.88 | 1 |
 | WP14-T3 | Uncertis köprüsü: kalibrasyon, belirsizlik ve güvenilirlik | 2 | C | 3.83 | 3 |
+| WP03-T3 | İlerlemeli katman hasarı: başlangıç, enerji ile evrim, çatlak bandı | 5 | D | 3.79 | 2 |
 
 ## Biten ve kısmen biten işler
 
@@ -76,6 +76,58 @@ Dilim: [SB2](../foundations/prereg/SB2_validity.md), [SB3](../foundations/prereg
 Kanıt: `src/toporlogy/core/validity.py`, `src/toporlogy/optimization/material_cards.py`.
 Kalan: seven one-parameter deformations, not every deformation.
 
+### WP03-T1 Katmanlı MITC4 kabuk: A, B, D, kesme rijitliği ve katman geri kazanımı — bitti
+
+Dilim: [SD1](../foundations/prereg/SD1_laminated_shell.md)
+
+| Kabul ölçütü | Sonuç |
+|:---|:---|
+| Navier FSDT: n = 32'de ≤ %0,1, mertebe ≥ 1,9, a/h = 10…1000 | met: 0.08 % at 32 x 32, orders 1.98 to 2.03, a/h from 5 to 1e5 |
+| NAFEMS ya da Pagano örneklerinde katman gerilmesi | met: NAFEMS R0031/1 682 of 683.9 MPa, interlaminar 4.08 of 4.1 MPa; Pagano's printed stresses |
+| izotropik katmanda FlatShell ile ≤ 1e-12 | met: LS2, the same integrals within 1e-12 on flat rectangles |
+
+Kanıt: `src/toporlogy/fem/laminated_shell.py`, `src/toporlogy/core/laminate_section.py`, `tests/toporlogy/test_laminated_shell.py`, `tests/toporlogy/test_shell_crosscheck.py`.
+Kalan: interlaminar stress is 4 to 7 % off on strongly distorted meshes; triangles; layered shells in Kratos were not available for a comparison.
+
+### WP03-T2 Katman gerilmesi, ilk katman kırılması ve arayüz kayması Study yanıtı olarak — bitti
+
+Dilim: [SD2](../foundations/prereg/SD2_laminate_study.md)
+
+| Kabul ölçütü | Sonuç |
+|:---|:---|
+| düz plakada CLT ile ≤ 1e-10 | met: ST1, laminate theory within 2e-6 in the index with its smoothed root, sections equal to 1e-13 |
+| Taylor artığı 2. mertebe | met: derivatives against fourth order differences, 3e-13 to 9e-9 (Hashin 8e-5 at its kinks) |
+| Pagano kayma dağılımı | met: shear between the plies within 0.6 to 2.3 % of three-dimensional elasticity at a/h = 10 |
+
+Kanıt: `src/toporlogy/optimization/laminate_design.py`, `src/toporlogy/optimization/laminate_responses.py`, `tests/toporlogy/test_laminate_study.py`.
+Kalan: LaRC04 as a design response; first ply failure only.
+
+### WP03-T3 İlerlemeli katman hasarı: başlangıç, enerji ile evrim, çatlak bandı — kısmen
+
+Dilim: [SD3](../foundations/prereg/SD3_ply_damage.md)
+
+| Kabul ölçütü | Sonuç |
+|:---|:---|
+| tek elemanda dissipasyon = G_c · alan (≤ %1), eleman boyundan bağımsız | met: +0.1 to +0.4 % for bands from 0.2 to 3 mm |
+| açık delik: beş çapın hepsinde hata ≤ %10 | missed: +14.5 % at 2 mm and +10.2 % at 8 mm; the other three within 5.2 %, four holes of a second laboratory within 7.9 % blind |
+| hasar azalmaz, D ≥ 0 | met: 2000 random histories, damage never fell, every step dissipates |
+
+Kanıt: `src/toporlogy/core/ply_damage.py`, `src/toporlogy/fem/mesh/laminate_damage.py`, `tests/toporlogy/test_ply_damage.py`.
+Kalan: holes smaller than twice the crack band; delamination together with damage in the plies; holes in compression have no measured values here.
+
+### WP03-T4 Değişken mod oranlı kohezif yasa — bitti
+
+Dilim: [SD4](../foundations/prereg/SD4_cohesive_mode_history.md)
+
+| Kabul ölçütü | Sonuç |
+|:---|:---|
+| MMB yayılma yükü LEFM'den ≤ %5 (bugün %54) | met: -1.1 to -0.8 % on the fine mesh at the ratio of the old failure, +1.6 to +3.9 % at three others, blind |
+| oransal yolda eski yasa ile ≤ 1e-10 | met: CM1, 400 directions within 1e-10 |
+| D ≥ 0 her yolda | met: CM3, every energy increment of the random paths is not negative |
+
+Kanıt: `src/toporlogy/core/cohesive.py`, `tests/toporlogy/test_cohesive_mode_history.py`.
+Kalan: the frozen rule stays the default because recorded results depend on it.
+
 ### WP03-T5 Açık delik doğrulama dizisi (IM7/8552, beş çap) — bitti
 
 Dilim: [SB5](../foundations/prereg/SB5_measured_data.md)
@@ -87,6 +139,54 @@ Dilim: [SB5](../foundations/prereg/SB5_measured_data.md)
 
 Kanıt: `src/toporlogy/fem/mesh/open_hole.py`, `tests/toporlogy/test_open_hole.py`, `examples/foundations/measured/im7_8552_open_hole_wisnom_2010/source.yaml`.
 Kalan: holes below 6 mm are predicted too strong (pull-out); thick plies and other lay-ups not tried.
+
+### WP03-T6 İstif tasarımı: laminasyon parametreleri, katman yüzdeleri, simetri ve denge — bitti
+
+Dilim: [SD6](../foundations/prereg/SD6_laminate_optimization.md), [SD7b](../foundations/prereg/SD7b_composite_panel.md)
+
+| Kabul ölçütü | Sonuç |
+|:---|:---|
+| yayımlanmış burkulma örneği | met: the 64-ply problem, 242 823.1 and 695 781.3, equal to the best of all 43 046 721 sequences |
+| sürekli çözüm ile yuvarlanmış istif arasındaki fark raporlanır | met: 0 and 0.005 % there; 7.7 % of the mass for the panel of SD7b with whole plies and core sheets |
+
+Kanıt: `src/toporlogy/core/lamination.py`, `src/toporlogy/optimization/stacking.py`, `tests/toporlogy/test_laminate_optimization.py`.
+Kalan: plies that end between zones with a rule for their continuity.
+
+### WP03-T7 Lif yolu sürekliliği ve eğrilik kısıtı — bitti
+
+Dilim: [SD6](../foundations/prereg/SD6_laminate_optimization.md)
+
+| Kabul ölçütü | Sonuç |
+|:---|:---|
+| en küçük dönüş yarıçapı kısıtı son tasarımda ölçülür | met: 635.0 mm measured at other points of the result, limit 635 mm |
+| kısıtsız tasarıma göre bedel raporlanır | met: 29 % of the buckling load of the design without the limit |
+
+Kanıt: `src/toporlogy/optimization/fiber_steering.py`, `tests/toporlogy/test_laminate_optimization.py`.
+Kalan: gaps and overlaps are reported by a measure and not modelled.
+
+### WP03-T8 Sandviç: çekirdek kesmesi, yüzey buruşması ve hücre içi burkulma — bitti
+
+Dilim: [SD5](../foundations/prereg/SD5_sandwich.md)
+
+| Kabul ölçütü | Sonuç |
+|:---|:---|
+| Allen kapalı biçimleri ≤ %1 | met: deflection -0.06 %, faces -0.08 %, core shear +0.48 %; with the thin-face formula alone 1.015 % for the faces, kept as a failed check |
+| buruşma yükü NASA/CR-1999-208994'ün formülleriyle | met: the formulas of the report for solid cores and honeycombs in SW2, and 0.1 to 2.5 % above three-dimensional elasticity |
+
+Kanıt: `src/toporlogy/core/sandwich.py`, `src/toporlogy/optimization/sandwich_responses.py`, `tests/toporlogy/test_sandwich.py`.
+Kalan: no comparison with wrinkling tests, whose scatter is a factor of about two; cores that are crushed.
+
+### WP03-T10 VCCT ve J ile kohezif sonuçların çapraz denetimi — bitti
+
+Dilim: [SD4](../foundations/prereg/SD4_cohesive_mode_history.md)
+
+| Kabul ölçütü | Sonuç |
+|:---|:---|
+| DCB, ENF ve MMB'de VCCT ile enerji salımı ≤ %1 | met: crack closure against the compliance within 5e-4 on DCB, ENF and MMB |
+| J ile VCCT farkı ≤ %1 | met: 3.5e-4 on DCB and MMB |
+
+Kanıt: `src/toporlogy/fem/mesh/crack_closure.py`, `tests/toporlogy/test_cohesive_mode_history.py`.
+Kalan: straight fronts in two dimensions.
 
 ### WP09-T1 HistoryProblem'de teğet öngörücü, çizgi arama ve adım denetimi — bitti
 
@@ -100,6 +200,18 @@ Dilim: [SE3](../foundations/prereg/SE3_history_newton.md)
 
 Kanıt: `src/toporlogy/fem/mesh/history.py`, `src/toporlogy/solvers/newton.py`, `tests/toporlogy/test_history_newton.py`.
 Kalan: splitting a strain increment inside a material point waits for WP15-T2.
+
+### WP09-T4 Katmanlı kabukta geometrik rijitlik ve burkulma yanıtı — kısmen
+
+Dilim: [SD1](../foundations/prereg/SD1_laminated_shell.md), [SD2](../foundations/prereg/SD2_laminate_study.md), [SD7a](../foundations/prereg/SD7a_nonlinear_shell.md)
+
+| Kabul ölçütü | Sonuç |
+|:---|:---|
+| ortotropik plakada kapalı biçim ≤ %1 | met: LS11, plates within 1 % at 32 x 32 and order 2; pyfe3d 0.03 % |
+| silindirde NASA SP-8007 azaltma katsayısı ayrı yazılır | open: cylinders in compression and their knock-down factor were not run |
+
+Kanıt: `src/toporlogy/fem/laminated_shell.py`, `src/toporlogy/optimization/laminate_responses.py`, `src/toporlogy/fem/shell_nonlinear.py`, `tests/toporlogy/test_laminated_shell.py`, `tests/toporlogy/test_shell_nonlinear.py`.
+Kalan: imperfect cylinders, mode jumping.
 
 ### WP11-T1 Eleman çarpımlarının iki adımda kurulması (yedi yer) — kısmen
 
@@ -263,6 +375,18 @@ Dilim: [SE2](../foundations/prereg/SE2_mesh_factorization.md), [SE5](../foundati
 Kanıt: `src/toporlogy/solvers/supernodal.py`, `src/toporlogy/solvers/ordering.py`, `src/toporlogy/fem/mesh/linear.py`, `tests/toporlogy/test_mesh_factorization.py`.
 Kalan: one million unknowns need about 16 GB with this factor; not tried.
 
+### WP18-T1 Demonstratör A: kompozit uydu paneli — bitti
+
+Dilim: [SD7b](../foundations/prereg/SD7b_composite_panel.md)
+
+| Kabul ölçütü | Sonuç |
+|:---|:---|
+| her fizik kendi V&V kaydıyla | met: every physics of the panel has its own record, SD1 to SD7b, and the panel is checked against a solution with polynomials within 0.8 % |
+| uçuş uygunluğu iddiası yok | met: the example, its record and the README say what is assumed and that it is no design for use |
+
+Kanıt: `examples/foundations/composite_panel.py`, `tests/toporlogy/test_composite_panel.py`, `src/toporlogy/core/sublaminate.py`, `tests/toporlogy/test_sublaminate.py`.
+Kalan: inserts, random vibration, debonding of the faces, compression around the hole.
+
 ## Uygulama sırasında çıkan yeni işler
 
 | Kimlik | İş | Nereden | Hangi işe yarar | Durum |
@@ -277,6 +401,9 @@ Kalan: one million unknowns need about 16 GB with this factor; not tried.
 | NEW-8 | Genel ağ yanıtlarının YAML anahtarları: gerilme, burkulma, en düşük frekans, hacim ve esneklik; amaç ya da kısıt olarak (SC7) | SC3 | WP11-T2 | bitti |
 | NEW-9 | Genel ağın YAML yolunda kalanlar: ikinci derece elemanlar, projeksiyon, yük geçmişi | SC7 | WP11-T2 | açık |
 | NEW-10 | GTN, boşluk çekirdeklenmesi ve birleşmesiyle: 0,1 gerinim tek adımda gelirse bir nokta 5 s'ye kadar sürüyor; yasanın adımı kendi içinde bölmesi gerek | SE11 | WP04-T5 | açık |
+| NEW-11 | Delikli laminat basmada: ölçülmüş dayanım kümesi bulunup kıvrılma bandının tahmini kör denenecek; panelin deliği şimdi yalnız çekmede hesaplanıyor | SD7b | WP03-T3 | açık |
+| NEW-12 | Tam katmanlı istif araması, büyük sehim ve ilerlemeli hasar yapılandırma dosyasından | SD8 | WP03-T3, WP03-T6 | açık |
+| NEW-13 | Yüz ile çekirdek arasındaki ayrılma: kritik enerji için ölçüm, delaminasyon indisinin G_core girdisi hazır | SD7b | WP03-T8 | açık |
 
 ## Bütün işler
 
@@ -286,28 +413,28 @@ Kalan: one million unknowns need about 16 GB with this factor; not tried.
 | WP01-T2 | Uygunluk takımı: her sözleşme modeli için nesnellik, izotropi, teğet, enerji ve dissipasyon sınaması | 1 | B | bitti | — |
 | WP01-T3 | Küçük gerinim geçerlik bekçisi: dönme ve gerinim sınırı aşılınca uyarı | 1 | B | bitti | — |
 | WP01-T4 | Isıl ayrıştırma F = Fe Fp Fθ ve sıcaklığa bağlı sonlu plastisite | 3 | later | açık | WP01-T1, WP02-T2 |
-| WP01-T5 | Eğrisel taban: yalnız kabuk için kovaryant ve kontravaryant bileşenler | 5 | D | açık | WP03-T1 |
+| WP01-T5 | Eğrisel taban: yalnız kabuk için kovaryant ve kontravaryant bileşenler | 5 | D | açık | — |
 | WP02-T1 | Parametre geçerliliği: eliptiklik alanı ve geçersiz parametrelerin reddi | 1 | B | bitti | — |
 | WP02-T2 | Johnson–Cook yasasının sözleşmeye bağlanması | 1 | C | açık | WP01-T1 |
 | WP02-T3 | Birleşik viskoplastik Chaboche: hız, statik toparlanma, sıcaklık | 1 | C | açık | — |
 | WP02-T4 | Barlat ailesi (Yld2004-18p) ve dokudan katsayı | 8 | F | açık | — |
 | WP02-T5 | Termodinamik künye: model kendi potansiyelini, içsel değişkenlerini ve GSM durumunu bildirir | 1 | C | açık | — |
-| WP03-T1 | Katmanlı MITC4 kabuk: A, B, D, kesme rijitliği ve katman geri kazanımı | 5 | D | açık | — |
-| WP03-T2 | Katman gerilmesi, ilk katman kırılması ve arayüz kayması Study yanıtı olarak | 5 | D | açık | WP03-T1 |
-| WP03-T3 | İlerlemeli katman hasarı: başlangıç, enerji ile evrim, çatlak bandı | 5 | D | açık | WP03-T1 |
-| WP03-T4 | Değişken mod oranlı kohezif yasa | 5 | D | açık | — |
+| WP03-T1 | Katmanlı MITC4 kabuk: A, B, D, kesme rijitliği ve katman geri kazanımı | 5 | D | bitti | — |
+| WP03-T2 | Katman gerilmesi, ilk katman kırılması ve arayüz kayması Study yanıtı olarak | 5 | D | bitti | — |
+| WP03-T3 | İlerlemeli katman hasarı: başlangıç, enerji ile evrim, çatlak bandı | 5 | D | kısmen | — |
+| WP03-T4 | Değişken mod oranlı kohezif yasa | 5 | D | bitti | — |
 | WP03-T5 | Açık delik doğrulama dizisi (IM7/8552, beş çap) | 2 | B | bitti | — |
-| WP03-T6 | İstif tasarımı: laminasyon parametreleri, katman yüzdeleri, simetri ve denge | 5 | D | açık | WP03-T1 |
-| WP03-T7 | Lif yolu sürekliliği ve eğrilik kısıtı | 5 | D | açık | WP03-T2 |
-| WP03-T8 | Sandviç: çekirdek kesmesi, yüzey buruşması ve hücre içi burkulma | 5 | D | açık | WP03-T1 |
-| WP03-T9 | Puck, LaRC05 ve 3-B Hashin | 5 | D | açık | WP03-T2 |
-| WP03-T10 | VCCT ve J ile kohezif sonuçların çapraz denetimi | 5 | D | açık | — |
+| WP03-T6 | İstif tasarımı: laminasyon parametreleri, katman yüzdeleri, simetri ve denge | 5 | D | bitti | — |
+| WP03-T7 | Lif yolu sürekliliği ve eğrilik kısıtı | 5 | D | bitti | — |
+| WP03-T8 | Sandviç: çekirdek kesmesi, yüzey buruşması ve hücre içi burkulma | 5 | D | bitti | — |
+| WP03-T9 | Puck, LaRC05 ve 3-B Hashin | 5 | D | açık | — |
+| WP03-T10 | VCCT ve J ile kohezif sonuçların çapraz denetimi | 5 | D | bitti | — |
 | WP04-T1 | Faz alanı: kapalı biçimli yarılma ve yapısal benchmark dizisi | 6 | E | açık | — |
 | WP04-T2 | Bağımsız dayanım yüzeyli faz alanı | 6 | E | açık | WP04-T1, WP04-T3 |
 | WP04-T3 | Faz alanı çözücüsü: hızlandırılmış ardışık ve monolitik adımlar | 6 | E | açık | WP04-T1 |
 | WP04-T4 | Elastik-plastik J, direnç eğrisi ve üç eksenlilik ölçümü | 6 | E | açık | WP11-T3 |
 | WP04-T5 | Yumuşamanın düzenlileştirilmesi: GTN ve sünek hasar için mikromorfik alan | 6 | E | açık | WP11-T3 |
-| WP04-T6 | Karışık modda çatlak yönü ve adım adım büyüme | 6 | E | açık | WP03-T10 |
+| WP04-T6 | Karışık modda çatlak yönü ve adım adım büyüme | 6 | E | açık | — |
 | WP04-T7 | Kırılma bilinçli topoloji optimizasyonu | 6 | later | açık | WP04-T2 |
 | WP05-T1 | Tek kristal modeli: hıza bağlı kayma, sonlu deformasyon, gizil pekleşme | 8 | F | açık | — |
 | WP05-T2 | Yönelim altyapısı: HCP kayma sistemleri, dörtlü (quaternion) alanı, simetri | 8 | F | açık | — |
@@ -326,13 +453,13 @@ Kalan: one million unknowns need about 16 GB with this factor; not tried.
 | WP08-T1 | Çok eksenli yorulma: kritik düzlem ve gerilme değişmezi ölçütleri | 7 | E | açık | — |
 | WP08-T2 | Çok eksenli rastgele yorulma: gerilme çapraz tayfından ömür | 7 | E | açık | WP12-T3, WP08-T1 |
 | WP08-T3 | Sürünme hasarı ve kopma ömrü, uzun dönem belirsizliği | 7 | E | açık | WP02-T5 |
-| WP08-T4 | Çatlak büyümesi: eşik, kritik tokluk ve gecikme; K katsayısı FE'den | 7 | E | açık | WP03-T10 |
+| WP08-T4 | Çatlak büyümesi: eşik, kritik tokluk ve gecikme; K katsayısı FE'den | 7 | E | açık | — |
 | WP08-T5 | Yorulma kısıtlı topoloji optimizasyonu (yüksek çevrim) | 7 | E | açık | WP08-T1 |
 | WP08-T6 | Sürünme-yorulma ömrü kısıtlı tasarım | 7 | later | açık | WP08-T3, WP02-T3 |
 | WP09-T1 | HistoryProblem'de teğet öngörücü, çizgi arama ve adım denetimi | 0 | A | bitti | — |
 | WP09-T2 | Doğrusal olmayan kararlılık Study yanıtı: limit yük ve son yük | 6 | E | açık | — |
 | WP09-T3 | Başlangıç burkulma sonrası katsayıları ve kusura dayanıklı tasarım | 6 | E | açık | WP09-T2 |
-| WP09-T4 | Katmanlı kabukta geometrik rijitlik ve burkulma yanıtı | 5 | D | açık | WP03-T1 |
+| WP09-T4 | Katmanlı kabukta geometrik rijitlik ve burkulma yanıtı | 5 | D | kısmen | — |
 | WP10-T1 | Eşleşmeyen ağlarda yüzey-yüzey temas (küçük kayma, dual mortar) | 7 | E | açık | — |
 | WP10-T2 | Üç boyutta Coulomb sürtünmesi | 7 | E | açık | WP10-T1 |
 | WP10-T3 | Ön yüklü cıvatanın FE modeli ve 5020B formülleriyle karşılaştırma | 7 | E | açık | WP10-T1 |
@@ -370,8 +497,8 @@ Kalan: one million unknowns need about 16 GB with this factor; not tried.
 | WP17-T2 | Genel ağda çok ızgara önkoşulu ve matrissiz çarpım | 4 | C | açık | — |
 | WP17-T3 | Mikro çözümlerin paralel yürütülmesi | 8 | F | açık | WP06-T1 |
 | WP17-T4 | Dağıtık bellek (MPI) | 4 | later | açık | WP17-T2 |
-| WP18-T1 | Demonstratör A: kompozit uydu paneli | 9 | D | açık | WP03-T3, WP03-T4, WP03-T6, WP03-T8, WP09-T4, WP12-T1 |
+| WP18-T1 | Demonstratör A: kompozit uydu paneli | 9 | D | bitti | — |
 | WP18-T2 | Demonstratör B: metal braket | 9 | E | açık | WP10-T3, WP08-T2, WP08-T5, WP12-T3 |
 | WP18-T3 | Demonstratör C: eklemeli imalat kafesi | 9 | F | açık | WP07-T2, WP07-T3, WP07-T4 |
 | WP18-T4 | Demonstratör D: yüksek sıcaklık parçası | 9 | later | açık | WP02-T3, WP08-T3, WP13-T1 |
-| WP18-T5 | Demonstratör E: kompozit basınçlı kap | 9 | D | açık | WP03-T3, WP03-T7, WP09-T4 |
+| WP18-T5 | Demonstratör E: kompozit basınçlı kap | 9 | D | açık | — |

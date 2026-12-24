@@ -55,7 +55,16 @@
   "SC6": "docs/foundations/prereg/SC6_overload_bracket.md",
   "SE9": "docs/foundations/prereg/SE9_pardiso.md",
   "SE10": "docs/foundations/prereg/SE10_release.md",
-  "SE11": "docs/foundations/prereg/SE11_local_rounding.md"
+  "SE11": "docs/foundations/prereg/SE11_local_rounding.md",
+  "SD1": "docs/foundations/prereg/SD1_laminated_shell.md",
+  "SD2": "docs/foundations/prereg/SD2_laminate_study.md",
+  "SD3": "docs/foundations/prereg/SD3_ply_damage.md",
+  "SD4": "docs/foundations/prereg/SD4_cohesive_mode_history.md",
+  "SD5": "docs/foundations/prereg/SD5_sandwich.md",
+  "SD6": "docs/foundations/prereg/SD6_laminate_optimization.md",
+  "SD7a": "docs/foundations/prereg/SD7a_nonlinear_shell.md",
+  "SD7b": "docs/foundations/prereg/SD7b_composite_panel.md",
+  "SD8": "docs/foundations/prereg/SD8_laminate_yaml.md"
  },
  "tasks": [
   {
@@ -160,25 +169,81 @@
    "id": "WP03-T1",
    "phase": 5,
    "sprint": "D",
-   "state": "open"
+   "state": "done",
+   "slices": [
+    "SD1"
+   ],
+   "results": [
+    "met: 0.08 % at 32 x 32, orders 1.98 to 2.03, a/h from 5 to 1e5",
+    "met: NAFEMS R0031/1 682 of 683.9 MPa, interlaminar 4.08 of 4.1 MPa; Pagano's printed stresses",
+    "met: LS2, the same integrals within 1e-12 on flat rectangles"
+   ],
+   "evidence": [
+    "src/toporlogy/fem/laminated_shell.py",
+    "src/toporlogy/core/laminate_section.py",
+    "tests/toporlogy/test_laminated_shell.py",
+    "tests/toporlogy/test_shell_crosscheck.py"
+   ],
+   "left": "interlaminar stress is 4 to 7 % off on strongly distorted meshes; triangles; layered shells in Kratos were not available for a comparison"
   },
   {
    "id": "WP03-T2",
    "phase": 5,
    "sprint": "D",
-   "state": "open"
+   "state": "done",
+   "slices": [
+    "SD2"
+   ],
+   "results": [
+    "met: ST1, laminate theory within 2e-6 in the index with its smoothed root, sections equal to 1e-13",
+    "met: derivatives against fourth order differences, 3e-13 to 9e-9 (Hashin 8e-5 at its kinks)",
+    "met: shear between the plies within 0.6 to 2.3 % of three-dimensional elasticity at a/h = 10"
+   ],
+   "evidence": [
+    "src/toporlogy/optimization/laminate_design.py",
+    "src/toporlogy/optimization/laminate_responses.py",
+    "tests/toporlogy/test_laminate_study.py"
+   ],
+   "left": "LaRC04 as a design response; first ply failure only"
   },
   {
    "id": "WP03-T3",
    "phase": 5,
    "sprint": "D",
-   "state": "open"
+   "state": "partly",
+   "slices": [
+    "SD3"
+   ],
+   "results": [
+    "met: +0.1 to +0.4 % for bands from 0.2 to 3 mm",
+    "missed: +14.5 % at 2 mm and +10.2 % at 8 mm; the other three within 5.2 %, four holes of a second laboratory within 7.9 % blind",
+    "met: 2000 random histories, damage never fell, every step dissipates"
+   ],
+   "evidence": [
+    "src/toporlogy/core/ply_damage.py",
+    "src/toporlogy/fem/mesh/laminate_damage.py",
+    "tests/toporlogy/test_ply_damage.py"
+   ],
+   "left": "holes smaller than twice the crack band; delamination together with damage in the plies; holes in compression have no measured values here"
   },
   {
    "id": "WP03-T4",
    "phase": 5,
    "sprint": "D",
-   "state": "open"
+   "state": "done",
+   "slices": [
+    "SD4"
+   ],
+   "results": [
+    "met: -1.1 to -0.8 % on the fine mesh at the ratio of the old failure, +1.6 to +3.9 % at three others, blind",
+    "met: CM1, 400 directions within 1e-10",
+    "met: CM3, every energy increment of the random paths is not negative"
+   ],
+   "evidence": [
+    "src/toporlogy/core/cohesive.py",
+    "tests/toporlogy/test_cohesive_mode_history.py"
+   ],
+   "left": "the frozen rule stays the default because recorded results depend on it"
   },
   {
    "id": "WP03-T5",
@@ -203,19 +268,58 @@
    "id": "WP03-T6",
    "phase": 5,
    "sprint": "D",
-   "state": "open"
+   "state": "done",
+   "slices": [
+    "SD6",
+    "SD7b"
+   ],
+   "results": [
+    "met: the 64-ply problem, 242 823.1 and 695 781.3, equal to the best of all 43 046 721 sequences",
+    "met: 0 and 0.005 % there; 7.7 % of the mass for the panel of SD7b with whole plies and core sheets"
+   ],
+   "evidence": [
+    "src/toporlogy/core/lamination.py",
+    "src/toporlogy/optimization/stacking.py",
+    "tests/toporlogy/test_laminate_optimization.py"
+   ],
+   "left": "plies that end between zones with a rule for their continuity"
   },
   {
    "id": "WP03-T7",
    "phase": 5,
    "sprint": "D",
-   "state": "open"
+   "state": "done",
+   "slices": [
+    "SD6"
+   ],
+   "results": [
+    "met: 635.0 mm measured at other points of the result, limit 635 mm",
+    "met: 29 % of the buckling load of the design without the limit"
+   ],
+   "evidence": [
+    "src/toporlogy/optimization/fiber_steering.py",
+    "tests/toporlogy/test_laminate_optimization.py"
+   ],
+   "left": "gaps and overlaps are reported by a measure and not modelled"
   },
   {
    "id": "WP03-T8",
    "phase": 5,
    "sprint": "D",
-   "state": "open"
+   "state": "done",
+   "slices": [
+    "SD5"
+   ],
+   "results": [
+    "met: deflection -0.06 %, faces -0.08 %, core shear +0.48 %; with the thin-face formula alone 1.015 % for the faces, kept as a failed check",
+    "met: the formulas of the report for solid cores and honeycombs in SW2, and 0.1 to 2.5 % above three-dimensional elasticity"
+   ],
+   "evidence": [
+    "src/toporlogy/core/sandwich.py",
+    "src/toporlogy/optimization/sandwich_responses.py",
+    "tests/toporlogy/test_sandwich.py"
+   ],
+   "left": "no comparison with wrinkling tests, whose scatter is a factor of about two; cores that are crushed"
   },
   {
    "id": "WP03-T9",
@@ -227,7 +331,19 @@
    "id": "WP03-T10",
    "phase": 5,
    "sprint": "D",
-   "state": "open"
+   "state": "done",
+   "slices": [
+    "SD4"
+   ],
+   "results": [
+    "met: crack closure against the compliance within 5e-4 on DCB, ENF and MMB",
+    "met: 3.5e-4 on DCB and MMB"
+   ],
+   "evidence": [
+    "src/toporlogy/fem/mesh/crack_closure.py",
+    "tests/toporlogy/test_cohesive_mode_history.py"
+   ],
+   "left": "straight fronts in two dimensions"
   },
   {
    "id": "WP04-T1",
@@ -427,7 +543,24 @@
    "id": "WP09-T4",
    "phase": 5,
    "sprint": "D",
-   "state": "open"
+   "state": "partly",
+   "slices": [
+    "SD1",
+    "SD2",
+    "SD7a"
+   ],
+   "results": [
+    "met: LS11, plates within 1 % at 32 x 32 and order 2; pyfe3d 0.03 %",
+    "open: cylinders in compression and their knock-down factor were not run"
+   ],
+   "evidence": [
+    "src/toporlogy/fem/laminated_shell.py",
+    "src/toporlogy/optimization/laminate_responses.py",
+    "src/toporlogy/fem/shell_nonlinear.py",
+    "tests/toporlogy/test_laminated_shell.py",
+    "tests/toporlogy/test_shell_nonlinear.py"
+   ],
+   "left": "imperfect cylinders, mode jumping"
   },
   {
    "id": "WP10-T1",
@@ -829,7 +962,21 @@
    "id": "WP18-T1",
    "phase": 9,
    "sprint": "D",
-   "state": "open"
+   "state": "done",
+   "slices": [
+    "SD7b"
+   ],
+   "results": [
+    "met: every physics of the panel has its own record, SD1 to SD7b, and the panel is checked against a solution with polynomials within 0.8 %",
+    "met: the example, its record and the README say what is assumed and that it is no design for use"
+   ],
+   "evidence": [
+    "examples/foundations/composite_panel.py",
+    "tests/toporlogy/test_composite_panel.py",
+    "src/toporlogy/core/sublaminate.py",
+    "tests/toporlogy/test_sublaminate.py"
+   ],
+   "left": "inserts, random vibration, debonding of the faces, compression around the hole"
   },
   {
    "id": "WP18-T2",
@@ -948,6 +1095,34 @@
    "from": "SE11",
    "serves": [
     "WP04-T5"
+   ],
+   "state": "open"
+  },
+  {
+   "id": "NEW-11",
+   "title": "Delikli laminat basmada: ölçülmüş dayanım kümesi bulunup kıvrılma bandının tahmini kör denenecek; panelin deliği şimdi yalnız çekmede hesaplanıyor",
+   "from": "SD7b",
+   "serves": [
+    "WP03-T3"
+   ],
+   "state": "open"
+  },
+  {
+   "id": "NEW-12",
+   "title": "Tam katmanlı istif araması, büyük sehim ve ilerlemeli hasar yapılandırma dosyasından",
+   "from": "SD8",
+   "serves": [
+    "WP03-T3",
+    "WP03-T6"
+   ],
+   "state": "open"
+  },
+  {
+   "id": "NEW-13",
+   "title": "Yüz ile çekirdek arasındaki ayrılma: kritik enerji için ölçüm, delaminasyon indisinin G_core girdisi hazır",
+   "from": "SD7b",
+   "serves": [
+    "WP03-T8"
    ],
    "state": "open"
   }
