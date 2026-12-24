@@ -268,11 +268,11 @@ def test_hn7_line_search_on_unloading() -> None:
         p = HistoryProblem(m, j2())
         for k, e in enumerate((0.003, 0.006)):
             p.step(TimeStep(float(k), 1.0), prescribed=(pd, pv(e)), start="auto", line_search=search)
-        if not search:
+        if not search:                                                # "tangent" meets the end at once since SE10
             with pytest.raises(StepRejected):
-                p.step(TimeStep(2.0, 1.0), prescribed=(pd, pv(0.003)), start="auto", line_search=False)
+                p.step(TimeStep(2.0, 1.0), prescribed=(pd, pv(0.003)), start="boundary", line_search=False)
         else:
-            r = p.step(TimeStep(2.0, 1.0), prescribed=(pd, pv(0.003)), start="auto", line_search=True)
+            r = p.step(TimeStep(2.0, 1.0), prescribed=(pd, pv(0.003)), start="boundary", line_search=True)
             print(f"HN7 with line search: {r.iterations} iterations, step lengths {r.record.step_lengths}")
 
 
@@ -380,7 +380,7 @@ def test_hn12_cost_and_record() -> None:
     r2 = p.step(TimeStep(1.0, 1.0), prescribed=(pd, pv(0.02)), start="auto")
     print(f"HN12 residuals {[f'{x:.0e}' for x in r1.record.residuals]}, orders {r1.record.order}, {r2.record.order}")
     assert r1.start == "tangent" and r2.start == "secant"
-    assert r1.cost.evaluations == r1.iterations + 2 and r1.cost.factorizations == r1.iterations + 1
+    assert r1.cost.evaluations == r1.iterations + 3 and r1.cost.factorizations == r1.iterations + 1      # one probe
     assert r2.cost.evaluations == r2.iterations + 1 and r2.cost.factorizations == r2.iterations
     assert p.cost.factorizations == r1.cost.factorizations + r2.cost.factorizations
     assert sum(p.cost.methods.values()) == p.cost.factorizations and p.cost.material_s > 0.0 and p.cost.factor_s > 0.0

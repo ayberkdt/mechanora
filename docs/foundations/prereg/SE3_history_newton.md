@@ -112,5 +112,7 @@ in both bending planes. Only the count of negative eigenvalues says so; `stabili
 
 HN1, HN2, HN3, HN5 and HN7 compare with the old start and now ask for it by name. No threshold was changed.
 
+Since [SE10](SE10_release.md) the start `"tangent"` meets the end of the unloading step of HN7 without any iteration, so its negative control starts from `"boundary"`: rejected without the search, 6 iterations with it. HN12 counts one evaluation more in a first step.
+
 **What stays open:** a body that can still move is solved without a word when its load is balanced (HN14); the smallest pivot is in the
 factorisation report, but no limit is set on it. Splitting a strain increment waits for WP15-T2.

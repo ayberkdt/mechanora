@@ -60,3 +60,5 @@ Added after the runs; everything above is as committed before the first one. Log
 
 **What it costs.** A step that starts from rest or goes on loading: one evaluation of the law. A release: one to four factorisations. Over 33 beams with two reversals each (six laws, loads and prescribed displacements, script not kept) the factorisations fell from 2 148 to 1 920. In six of them they
 grew, most in two T6 beams with grey cells under a prescribed displacement: 51 → 63 (Drucker–Prager) and 84 → 103 (J2). There the first iterate is no longer what holds the iteration up. Perzyna and Chaboche hardly change.
+
+**Older checks.** Two of SE3 noticed the change and were adapted, both without touching a limit. The unloading step of HN7 converged without the line search too, so its negative control uses the start `"boundary"` now. HN12 counts the additional evaluation.
