@@ -115,8 +115,9 @@ class LayUp:
 
 @dataclass
 class ZoneState:
-    """The plies of one zone for one design: ``angles`` (n,), ``t`` (n,), ``Q`` (n, 3, 3) in ply axes, ``Qbar`` and
-    ``alpha_bar`` in the axes of the laminate (``alpha_bar`` None when a material has no expansion)."""
+    """The plies of one zone for one design: ``angles`` (n,), ``t`` (n,), ``Q`` (n, 3, 3) in ply axes, ``Qbar``,
+    ``alpha_bar`` and the transverse shear stiffnesses ``Gbar`` (n, 2, 2) in the axes of the laminate (``alpha_bar``
+    None when a material has no expansion)."""
 
     layers: tuple[Layer, ...]
     angles: torch.Tensor
@@ -124,6 +125,7 @@ class ZoneState:
     Q: torch.Tensor
     Qbar: torch.Tensor
     alpha_bar: torch.Tensor | None
+    Gbar: torch.Tensor
 
 
 @dataclass
@@ -213,8 +215,9 @@ class LaminateModel:
                 rT.append(torch.cat([r, torch.zeros(2, 2, dtype=p.dtype)]))
             if all(x.material.rho is not None for x in plies):
                 I.append(section_inertia(torch.tensor([x.material.rho for x in plies], dtype=p.dtype), t))
-            C.append(section_matrix(Qb, rotated_shear(G, ang), t, self.shear_model))
-            zones.append(ZoneState(plies, ang, t, Q, Qb, al))
+            Gb: torch.Tensor = rotated_shear(G, ang)
+            C.append(section_matrix(Qb, Gb, t, self.shear_model))
+            zones.append(ZoneState(plies, ang, t, Q, Qb, al, Gb))
         n = len(self.layups)
         return LaminateState(zones, torch.stack(C), torch.stack(rT) if len(rT) == n else None,
                              torch.stack(I) if len(I) == n else None)

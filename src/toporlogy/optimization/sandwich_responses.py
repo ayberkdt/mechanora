@@ -23,8 +23,8 @@ from collections.abc import Mapping, Sequence
 import numpy as np
 import torch
 
-from toporlogy.core.sandwich import (bending_along, compression, core_support, crimping_index, dimpling_index,
-                                     face_matrices, neutral_offset, wrinkling_index, wrinkling_value)
+from toporlogy.core.sandwich import (Face, bending_along, compression, core_support, crimping_index, dimpling_index,
+                                     face_section, wrinkling_index, wrinkling_value)
 from toporlogy.optimization.laminate_design import LaminateModel, ZoneState
 from toporlogy.optimization.laminate_responses import InterlaminarIndex, _cases, _PlyField, laminate_state
 from toporlogy.optimization.local import Aggregated
@@ -77,11 +77,11 @@ class SandwichIndex(_PlyField):
         return out
 
     def _wrinkling(self, model: LaminateModel, z: int, zs: ZoneState, core: int, N: torch.Tensor) -> torch.Tensor:
-        layer, t, Q = zs.layers[core], zs.t, zs.Qbar
-        faces = [(*face_matrices(Q[s], t[s]), t[s].sum()) for s in (slice(0, core), slice(core + 1, None))]
-        tc, phi = t[core], torch.deg2rad(zs.angles[core])
+        layer = zs.layers[core]
+        faces = [face_section(zs.Qbar[s], zs.Gbar[s], zs.t[s]) for s in (slice(0, core), slice(core + 1, None))]
+        tc, phi = zs.t[core], torch.deg2rad(zs.angles[core])
         tc0, phi0 = float(tc.detach()), float(phi.detach())
-        m = wrinkling_index([tuple(v.detach().numpy() for v in f) for f in faces], N.detach().numpy(),
+        m = wrinkling_index([Face(*(v.detach().numpy() for v in f)) for f in faces], N.detach().numpy(),
                             layer.material.stiffness, tc0, math.degrees(phi0))
         th, k = m.theta, 2.0 * np.pi / m.wavelength
         self.last[z] = (np.rad2deg(th), m.wavelength)
@@ -90,9 +90,7 @@ class SandwichIndex(_PlyField):
         kk = torch.from_numpy(k)
         terms = torch.from_numpy(sup.terms(k * tc0, th - phi0)) + torch.from_numpy(dx) * (kk * (tc - tc0)) - \
             torch.from_numpy(dt) * (phi - phi0)
-        return wrinkling_value(kk, [bending_along(f[0], th) for f in faces],
-                               [neutral_offset(f[1], f[2], th, i == 1) for i, f in enumerate(faces)],
-                               [compression(N[:, :, i], th) for i in (0, 1)], terms, tc)
+        return wrinkling_value(kk, th, faces, [compression(N[:, :, i], th) for i in (0, 1)], terms, tc)
 
     def per_zone(self, ctx: EvalContext) -> dict[int, torch.Tensor]:
         model, state = laminate_state(ctx, "SandwichIndex")
@@ -109,7 +107,7 @@ class SandwichIndex(_PlyField):
                     raise ValueError(f"dimpling: the core of zone {z} has no cell size")
                 parts = []
                 for i, s in enumerate((slice(0, core), slice(core + 1, None))):
-                    D, n = face_matrices(zs.Qbar[s], zs.t[s])[0], N[:, :, i]
+                    D, n = face_section(zs.Qbar[s], zs.Gbar[s], zs.t[s]).bending, N[:, :, i]
                     _, th = dimpling_index(D.detach().numpy(), n.detach().numpy(), data.cell)
                     r = [compression(n, a).clamp_min(0.0) / bending_along(D, a) for a in (th, th + 0.5 * np.pi)]
                     parts.append((r[0] + r[1]) * data.cell ** 2 / 24.0)

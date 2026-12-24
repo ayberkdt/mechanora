@@ -9,13 +9,14 @@ index = 1/load factor.
 
 **Wrinkling.** The deflections w_b, w_t of the two faces in waves cos k(cx + sy) are held by the core,
 
-    [D_b k⁴ + P_b, R; R, D_t k⁴ + P_t] w = λ k² diag(n_b, n_t) w ,
+    [r_b D_b k⁴ + P_b, R; R, r_t D_t k⁴ + P_t] w = λ k² diag(n_b, n_t) w ,   r = 1/(1 + D k²/S) ,
 
-and the index is the largest 1/λ over all k and θ. P and R are the forces per area and deflection on a face and on the
-opposite one. The core is an orthotropic layer in three dimensions (state equations of
-:mod:`~toporlogy.core.laminate_elasticity`); its surface follows the face, which does not stretch but turns about its
-neutral plane at the distance o from the core, so the surface moves by w along the normal and by o ∂w/∂x′ in the plane.
-With K(ξ, θ)/t_c, ξ = k t_c, the stiffness of the core between its surfaces, and η = k o,
+and the index is the largest 1/λ over all k and θ; S(θ) is the transverse shear stiffness of the face, which matters for
+fibre plies (E₁/G₁₃ ~ 30). P and R are the forces per area and deflection on a face and on the opposite one. The core is
+an orthotropic layer in three dimensions (state equations of :mod:`~toporlogy.core.laminate_elasticity`); its surface
+follows the face, which does not stretch but turns by r ∂w/∂x′ about its neutral plane at the distance o from the core,
+so the surface moves by w along the normal and by o r ∂w/∂x′ in the plane. With K(ξ, θ)/t_c, ξ = k t_c, the stiffness of
+the core between its surfaces, and η = k o r,
 
     P = a + 2ηb + η²d ,   R = a′ + (η_b + η_t) b′ − η_b η_t d′ ,
 
@@ -44,19 +45,21 @@ honeycomb and 0.5 to 0.63 instead of 0.79 for solid cores; crimping needs none. 
 from __future__ import annotations
 
 import math
+from collections.abc import Sequence
 from dataclasses import dataclass
 from functools import lru_cache
-from typing import Any
+from typing import Any, NamedTuple
 
 import numpy as np
 from scipy.interpolate import RectBivariateSpline
 
-from toporlogy.core.laminate import Laminate, Ply, abd_matrix
+from toporlogy.core.laminate import Laminate, Ply
 from toporlogy.core.laminate_elasticity import _law, _turned, layer_stiffness
+from toporlogy.core.laminate_section import ply_transverse_shear, rotated_shear, section_matrix
 from toporlogy.core.linear_elastic import ElasticTensor
 from toporlogy.references import cite
 
-__all__ = ["CoreData", "CoreSupport", "core_support", "SandwichSection", "WrinklingMode", "face_matrices",
+__all__ = ["CoreData", "CoreSupport", "core_support", "Face", "face_section", "SandwichSection", "WrinklingMode",
            "neutral_offset", "compression", "bending_along", "wrinkling_value", "wrinkling_index", "dimpling_index",
            "crimping_index"]
 
@@ -106,13 +109,31 @@ def bending_along(D: Any, theta: Any) -> Any:
     return sum(v[i] * v[j] * D[..., i, j] for i in range(3) for j in range(3))
 
 
-def face_matrices(Qbar: Any, thicknesses: Any) -> tuple[Any, Any]:
-    """(D − B A⁻¹ B, A⁻¹ B) of a face about its middle plane, (3, 3) each: its bending stiffness about its own neutral
-    plane, and what shifts this plane away from the middle; NumPy or Torch."""
-    K = abd_matrix(Qbar, thicknesses)
-    A, B, D = K[..., :3, :3], K[..., :3, 3:], K[..., 3:, 3:]
+class Face(NamedTuple):
+    """A face of a sandwich: ``bending`` D − B A⁻¹ B (3, 3) about its own neutral plane, ``shift`` A⁻¹ B (3, 3) of this
+    plane from the middle of the face, transverse ``shear`` stiffness (2, 2) and ``thickness``. NumPy or Torch."""
+
+    bending: Any
+    shift: Any
+    shear: Any
+    thickness: Any
+
+    def along(self, theta: Any, upper: bool) -> tuple[Any, Any, Any]:
+        """(D, S, o) of the module notes along ``theta`` (radians)."""
+        xp = _xp(self.shear)
+        th = theta if xp is np else xp.as_tensor(theta, dtype=self.shear.dtype)
+        c, s = xp.cos(th), xp.sin(th)
+        G = self.shear
+        return (bending_along(self.bending, theta), G[0, 0] * c * c + 2.0 * G[0, 1] * c * s + G[1, 1] * s * s,
+                neutral_offset(self.shift, self.thickness, theta, upper))
+
+
+def face_section(Qbar: Any, Gbar: Any, thicknesses: Any) -> Face:
+    """The :class:`Face` made of plies with the stiffnesses Q̄ (n, 3, 3), Ḡ (n, 2, 2) and ``thicknesses`` (n,)."""
+    K = section_matrix(Qbar, Gbar, thicknesses)
+    A, B, D = K[:3, :3], K[:3, 3:6], K[3:6, 3:6]
     S = _xp(K).linalg.inv(A) @ B
-    return D - B @ S, S
+    return Face(D - B @ S, S, K[6:, 6:], thicknesses.sum())
 
 
 def neutral_offset(shift: Any, thickness: Any, theta: Any, upper: bool) -> Any:
@@ -207,14 +228,18 @@ def _largest(a1: Any, a2: Any, b: Any, n1: Any, n2: Any) -> Any:
     return mu.clamp_min(0.0) if xp is not np else np.maximum(mu, 0.0)
 
 
-def wrinkling_value(k: Any, bending: Any, offsets: Any, n: Any, terms: Any, tc: Any) -> Any:
-    """The largest 1/λ of the module notes at one wave: ``k``; ``bending``, ``offsets`` and compressions ``n`` of the
-    lower and the upper face along the wave (pairs); ``terms`` of :class:`CoreSupport` at k t_c. NumPy or Torch."""
+def wrinkling_value(k: Any, theta: Any, faces: Sequence[Face], n: Any, terms: Any, tc: Any) -> Any:
+    """The largest 1/λ of the module notes for the wave ``k`` along ``theta``: the lower and the upper one of ``faces``
+    with their compressions ``n`` along the wave; ``terms`` of :class:`CoreSupport` at k t_c. NumPy or Torch."""
     a, a1, b, b1, d, d1 = terms
-    e0, e1, k2 = k * offsets[0], k * offsets[1], k * k
-    low = bending[0] * k2 + (a + 2.0 * e0 * b + e0 * e0 * d) / (tc * k2)
-    up = bending[1] * k2 + (a + 2.0 * e1 * b + e1 * e1 * d) / (tc * k2)
-    return _largest(low, up, (a1 + (e0 + e1) * b1 - e0 * e1 * d1) / (tc * k2), n[0], n[1])
+    k2, bend, e = k * k, [], []
+    for i, f in enumerate(faces):
+        D, S, o = f.along(theta, i == 1)
+        r = 1.0 / (1.0 + D * k2 / S)
+        bend.append(D * k2 * r)
+        e.append(k * o * r)
+    low, up = (v + (a + 2.0 * x * b + x * x * d) / (tc * k2) for v, x in zip(bend, e, strict=True))
+    return _largest(low, up, (a1 + (e[0] + e[1]) * b1 - e[0] * e[1] * d1) / (tc * k2), n[0], n[1])
 
 
 @dataclass(frozen=True)
@@ -227,24 +252,22 @@ class WrinklingMode:
 
 
 @cite("ley_lin_1999", note="the two classical limits and the collected coefficients; the support is derived here")
-def wrinkling_index(faces: Any, N: Any, core: ElasticTensor, tc: float, angle: float = 0.0, knockdown: float = 1.0,
-                    directions: int = 24, waves: int = 72, rounds: int = 16) -> WrinklingMode:
-    """Index of wrinkling (module notes). ``faces``: (bending stiffness, shift, thickness) of the lower and the upper
-    face (:func:`face_matrices`); ``N`` (..., 2, 3): their membrane resultants, all in the axes of the laminate;
-    ``angle``: of axis 1 of the core, in degrees. The largest value is looked for on a grid of ``directions`` ×
-    ``waves`` and then in ``rounds`` smaller grids around it; the longest wave is 21 times the thickness of the core."""
+def wrinkling_index(faces: Sequence[Face], N: Any, core: ElasticTensor, tc: float, angle: float = 0.0,
+                    knockdown: float = 1.0, directions: int = 24, waves: int = 72, rounds: int = 16) -> WrinklingMode:
+    """Index of wrinkling (module notes). ``faces``: the lower and the upper :class:`Face`; ``N`` (..., 2, 3): their
+    membrane resultants, all in the axes of the laminate; ``angle``: of axis 1 of the core, in degrees. The largest
+    value is looked for on a grid of ``directions`` × ``waves`` and then in ``rounds`` smaller grids around it; the
+    longest wave is 21 times the thickness of the core."""
     n = np.asarray(N, float)
     shape, n, sup, phi = n.shape[:-2], n.reshape(-1, 2, 3), core_support(core), math.radians(angle)
     # a free wave of a face on its support has D k⁴ ~ P: the shortest one for all cores and directions
-    stiff = min(float(bending_along(np.asarray(f[0]), np.linspace(0, np.pi, 13)).min()) for f in faces)
+    stiff = min(float(bending_along(np.asarray(f.bending), np.linspace(0, np.pi, 13)).min()) for f in faces)
     top = 4.0 * (2.0 * float(sup.terms(sup.high, 0.0)[0]) / tc / stiff) ** 0.25
     kmin = 3.0 * sup.low / tc
     k, th = np.geomspace(kmin, max(top, 20.0 / tc), waves), np.pi * np.arange(directions) / directions
 
     def index(kk: np.ndarray, tt: np.ndarray, load: np.ndarray) -> np.ndarray:
-        D = [bending_along(np.asarray(f[0]), tt) for f in faces]
-        o = [neutral_offset(np.asarray(f[1]), float(f[2]), tt, i == 1) for i, f in enumerate(faces)]
-        return np.asarray(wrinkling_value(kk, D, o, [compression(load[..., i, :], tt) for i in (0, 1)],
+        return np.asarray(wrinkling_value(kk, tt, faces, [compression(load[..., i, :], tt) for i in (0, 1)],
                                           sup.terms(kk * tc, tt - phi), tc))
 
     K, T = (v.ravel() for v in np.meshgrid(k, th, indexing="ij"))
@@ -319,10 +342,11 @@ class SandwichSection:
             raise ValueError(f"the core must have a face below and above it: layer {self.core} of {n}")
 
     @property
-    def faces(self) -> list[tuple[np.ndarray, np.ndarray, float]]:
-        """(bending stiffness, shift, thickness) of the lower and the upper face (:func:`face_matrices`)."""
-        Q, t, c = self.laminate.Qbar, self.laminate.thicknesses, self.core
-        return [(*face_matrices(Q[i], t[i]), float(t[i].sum())) for i in (slice(0, c), slice(c + 1, None))]
+    def faces(self) -> list[Face]:
+        """The lower and the upper face."""
+        lam, c = self.laminate, self.core
+        G = rotated_shear(np.array([ply_transverse_shear(p.material) for p in lam.plies]), lam.angles)
+        return [face_section(lam.Qbar[i], G[i], lam.thicknesses[i]) for i in (slice(0, c), slice(c + 1, None))]
 
     @property
     def core_thickness(self) -> float:
@@ -349,4 +373,5 @@ class SandwichSection:
     def dimpling(self, N: Any, cell: float, knockdown: float = 1.0) -> np.ndarray:
         """(..., 2): :func:`dimpling_index` of the two faces."""
         n = np.asarray(N, float)
-        return np.stack([dimpling_index(f[0], n[..., i, :], cell, knockdown)[0] for i, f in enumerate(self.faces)], -1)
+        return np.stack([dimpling_index(f.bending, n[..., i, :], cell, knockdown)[0]
+                         for i, f in enumerate(self.faces)], -1)

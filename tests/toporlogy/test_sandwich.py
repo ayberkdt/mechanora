@@ -13,7 +13,7 @@ from toporlogy.core.laminate import Laminate, Ply
 from toporlogy.core.laminate_elasticity import bifurcation_factor, first_order_bending
 from toporlogy.core.laminate_section import LaminateSection
 from toporlogy.core.linear_elastic import ElasticTensor
-from toporlogy.core.sandwich import (CoreData, SandwichSection, core_support, crimping_index, dimpling_index,
+from toporlogy.core.sandwich import (CoreData, Face, SandwichSection, core_support, crimping_index, dimpling_index,
                                      wrinkling_index)
 from toporlogy.fem.laminated_shell import LaminatedShell
 from toporlogy.fem.shell import flat_rectangle
@@ -60,7 +60,7 @@ def test_sw1_support_of_the_core_in_its_limits() -> None:
 
 def test_sw2_formulas_of_the_handbooks() -> None:
     tf, D = 0.5, EF * 0.5 ** 3 / 12 * np.diag([1.0, 1.0, 0.5])
-    flat = [(D, np.zeros((3, 3)), 0.0)] * 2                                            # the face held at its middle plane
+    flat = [Face(D, np.zeros((3, 3)), 1e12 * np.eye(2), 0.0)] * 2                      # thin faces, held at their middle
     r = wrinkling_index(flat, BOTH, honeycomb(1000.0, 400.0, 200.0, 1e-6), 20.0)
     thin = float(1 / r.index) / tf / (np.sqrt(2 / 3) * np.sqrt(EF * 1000.0 * tf / 20.0)) - 1
     r = wrinkling_index(flat, BOTH, iso(100.0, 0.0), 100.0)
@@ -195,15 +195,23 @@ def test_sw6_buckling_into_the_cells() -> None:
 
 
 # ------------------------------------------------------------------------------------------------- SW7 Allen
-def test_sw7_allens_strip() -> None:
+@pytest.mark.parametrize("core_bending", [
+    pytest.param(False, id="as registered", marks=pytest.mark.xfail(strict=True, reason=(
+        "pre-registered SW7 failed: face force 1.015 % > 1 %; the thin-face formula leaves out the bending stiffness of "
+        "the core, 0.94 % here; see the complete formula"))),
+    pytest.param(True, id="complete formula")])
+def test_sw7_allens_strip(core_bending: bool) -> None:
+    """Post hoc: ``core_bending`` adds Allen's third term E_c t_c³/12, which the registered formula left out."""
     tf, tc, Gc, L, q, nu = 0.5, 20.0, 40.0, 400.0, 0.01, 0.3
     s = sandwich(tf, iso(2.6 * Gc, 0.3), tc)
     mesh = flat_rectangle(L, 20.0, 40, 2)
     fix = held(mesh, {"left": (0, 2), "right": (2,)}) + [6 * k + c for k in range(mesh.nn) for c in (1, 3)]
     sh = LaminatedShell(mesh, LaminateSection(s.laminate), sorted(set(fix)))
-    u = np.asarray(sh.solve(1.0, sh.pressure_load(q)))
+    u = np.asarray(sh.solve(1.0, sh.pressure_load(q))).ravel()
     d, E1 = tc + tf, EF / (1 - nu ** 2)
     D = E1 * tf * d ** 2 / 2 + E1 * tf ** 3 / 6
+    Dc = 2.6 * Gc / (1 - 0.3 ** 2) * tc ** 3 / 12 if core_bending else 0.0
+    share, D = D / (D + Dc), D + Dc
     w = 5 * q * L ** 4 / 384 / D + q * L ** 2 / 8 / (Gc * d ** 2 / tc)
     deflection = float(np.abs(u.reshape(-1, 6)[:, 2]).max()) / w - 1
     x = sh.mesh.nodes[sh.mesh.facets].mean(axis=1)[:, 0]
@@ -211,9 +219,9 @@ def test_sw7_allens_strip() -> None:
     mid, quarter = np.argmin(np.abs(x - L / 2)), np.argmin(np.abs(x - L / 4))
     N = s.face_resultants(e[mid])
     M = q * x[mid] * (L - x[mid]) / 2
-    face = float(np.abs(N[:, 0]).max()) / (M / d) - 1
-    tau = float(np.abs(np.asarray(sh.shear_stresses(u, [0.0]))[quarter, 1, 0, 0])) / (q * (L / 2 - x[quarter]) / d) - 1
-    print("SW7 deflection", deflection, "face force", face, "core shear", tau)
+    face = float(np.abs(N[:, 0]).max()) / (M / d * share) - 1
+    tau = float(np.abs(np.asarray(sh.shear_stresses(u, [0.0])[0])[quarter, 1, 0, 0])) / (q * (L / 2 - x[quarter]) / d) - 1
+    print("SW7", core_bending, "deflection", deflection, "face force", face, "core shear", tau)
     assert max(abs(deflection), abs(face), abs(tau)) <= 0.01
 
 
@@ -249,10 +257,12 @@ def test_sw9_the_lightest_sandwich_plate() -> None:
     foam = PlyMaterial(iso(60.0, 0.3), 1.2e-10, None, None, "foam", CoreData(cell=20.0))
     v = [DesignVariable("tf", 0.1, 1.5), DesignVariable("tc", 5.0, 50.0)]
     mesh = flat_rectangle(b, b, 24, 24)
-    model = LaminateModel(mesh, LayUp((Layer(al, 0.0, "tf"),), True, Layer(foam, 0.0, "tc")), v,
-                          held(mesh, {"left": (1, 2, 3), "right": (1, 2, 3), "bottom": (2, 4), "top": (2, 4)}) +
-                          [6 * int(mesh.node_sets["bottom"][len(mesh.node_sets["bottom"]) // 2])])
-    F = model.shell.line_load(mesh.node_sets["left"], (N0, 0, 0)) + model.shell.line_load(mesh.node_sets["right"], (-N0, 0, 0))
+    # the closed form has one uniform membrane force: the edges move freely in the plane, the middle lines hold the plate
+    fix = held(mesh, {"left": (2, 3), "right": (2, 3), "bottom": (2, 4), "top": (2, 4)}) + \
+        [6 * k + i for k, xyz in enumerate(mesh.nodes) for i in (0, 1) if abs(xyz[i] - b / 2) < 1e-9]
+    model = LaminateModel(mesh, LayUp((Layer(al, 0.0, "tf"),), True, Layer(foam, 0.0, "tc")), v, sorted(set(fix)))
+    P = N0 * b                                                                         # line_load takes the whole force
+    F = model.shell.line_load(mesh.node_sets["left"], (P, 0, 0)) + model.shell.line_load(mesh.node_sets["right"], (-P, 0, 0))
 
     def closed(q: np.ndarray) -> dict[str, float]:
         lam = model.laminates(q)[0]

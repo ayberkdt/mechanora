@@ -39,3 +39,28 @@ Pilots, not kept: handbook limits 1.0001 (honeycomb) and 1 + 2e-8 (solid) with t
 | SW11 | lay-ups with a core, refusals | — | — |
 
 Not checked here: any comparison with a test; it needs measured waviness, cell size and core properties of one panel. **NOT VERIFIED** against experiments.
+
+## Result
+
+Added after the runs; everything above is as committed before the first one. Logs: `docs/olcumler/sd5_ilk_kosu.txt`, `docs/olcumler/sd5_son_kosu.txt`.
+
+| ID | Run 1 | Last run |
+|---|---|---|
+| SW1, SW2 | passed | 5e-6, 3e-4, 1e-13; 9e-5 and 3e-11 |
+| SW3 | passed, up to 2.6 % | after the change below 0.1 to 1.2 % above three dimensions |
+| SW3b, blind | **failed**: 2.6 to 6.0 % | passed after the change: 0.5 to 2.5 % |
+| SW4 | passed | thin plate 1.2e-4; halved plies identical; energy solution 3e-9 to 3e-5 above |
+| SW5 | passed | same limit to 3e-5; −0.6 % against three dimensions |
+| SW6 | passed | 2e-16; turned laminate identical |
+| SW7 | **failed**: fault of the test, then 1.015 % for the force in the faces | the same, kept as a strict expected failure |
+| SW7 with the complete formula, added after run 1 | not there | deflection −0.06 %, faces −0.08 %, core shear +0.48 % |
+| SW8 | passed | 1e-11 to 2e-6 |
+| SW9 | **failed**: two faults of the test | passed: mass −0.13 %, limits of dimpling and buckling active in both |
+| SW10 | passed | 2.000; the formula for two equal faces is 26 % low in bending |
+| SW11 | passed | passed |
+
+**SW3b changed the method.** Carbon faces have E₁/G₁₃ near 30, and at the short waves of wrinkling their own transverse shear matters. The registered model left it out and was up to 6 % too high. The bending term of a face is now D k⁴/(1 + D k²/S) with the shear stiffness S of the face laminate, and the rotation that moves the surface of the core is reduced by the same factor. This took the largest error over all eleven cases from 6.0 to 2.5 %, always on the unsafe side. What is left is small against the scatter of tests, a factor of about two.
+
+**SW7.** The thin-face formula leaves out the bending stiffness of the core, 0.94 % of the whole here. Allen's formula has a third term for it. (In the first run the test also took a list for an array.)
+
+**SW9.** The test had two faults. `line_load` takes the whole force, not the force per length, so the first plate was loaded 500 times too little and went to its smallest thickness. Then the loaded edges were held in the plane, which adds a transverse compression that the closed form does not have. With edges that move freely the limits are met as registered.
