@@ -42,6 +42,7 @@ import scipy.sparse as sp
 from toporlogy.core.cross_spectra import CrossSpectra, autocorrelation, largest_of
 from toporlogy.core.irregular_noise import modulated_covariance
 from toporlogy.core.random_vibration import rms_von_mises
+from toporlogy.core.spectral_fatigue import PlaneDamage, plane_damage
 from toporlogy.core.stress_peaks import StressProcess
 from toporlogy.fem.frequency_response import FrequencyResponse
 from toporlogy.fem.modal_analysis import StructuralModel
@@ -142,14 +143,23 @@ def random_answer(transfer: Callable[[np.ndarray], tuple[np.ndarray, np.ndarray 
 # ----------------------------------------------------------------------------------------------------- the structure
 @dataclass(frozen=True)
 class RandomStress:
-    """RMS von Mises stresses ``rms`` (elements,) and what is needed for their peaks: stresses of the ``shapes``
-    (elements, components, coordinates) and covariances of the coordinates and of their rates."""
+    """RMS von Mises stresses ``rms`` (elements,) and what is needed for their peaks and for fatigue: stresses of the
+    ``shapes`` (elements, components, coordinates), covariances of the coordinates and of their rates, and the spectral
+    ``moments`` (4, coordinates, coordinates) ∫f^j Re S df, j = 0, 1, 2, 4."""
 
     rms: np.ndarray
     shapes: np.ndarray
     covariance: np.ndarray
     rate: np.ndarray
     cross: np.ndarray
+    moments: np.ndarray
+
+    def damage(self, C: float, k: float, kind: str = "normal", method: str = "tovo_benasciutti",
+               elements: Any = None) -> PlaneDamage:
+        """Damage in a unit of time on the worst plane of every element (or of ``elements``) for the S–N line
+        N = C Δs^−k: ``kind`` normal | shear (:mod:`toporlogy.core.spectral_fatigue`)."""
+        s = self.shapes if elements is None else self.shapes[np.asarray(elements, np.int64)]
+        return plane_damage(np.einsum("ear,jrs,ebs->ejab", s, self.moments, s, optimize=True), C, k, kind, method)
 
     def process(self, element: int) -> StressProcess:
         """The stress of one element as a random process, for its share above a level and its largest value."""
@@ -258,8 +268,16 @@ class MultiAxisRandom:
         if self.motion is not None and not self.strained:
             S[:, :, -self.spectra.size:] = 0.0                                                         # a rigid motion
         C = self._covariance(0, 0, self.strained)
-        return RandomStress(rms_von_mises(S, C), S, C, self._covariance(1, 1, self.strained),
-                            self._covariance(0, 1, self.strained))
+        rate = self._covariance(1, 1, self.strained)
+        X = np.einsum("rjf,fjs->rsf", self.coordinates(self.frequency), self.spectra.factor(self.frequency))
+        if self.motion is not None and not self.strained:
+            X[-self.spectra.size:] = 0.0
+        Y = X.reshape(len(X), -1)
+        one = np.real((Y * np.tile(self.weight * self.frequency, X.shape[1])) @ Y.conj().T)
+        q = 4.0 * math.pi ** 2
+        four = self._covariance(2, 2, self.strained) / q ** 2
+        return RandomStress(rms_von_mises(S, C), S, C, rate, self._covariance(0, 1, self.strained),
+                            np.stack([C, one, rate / q, four]))
 
     # ------------------------------------------------------------------------------------------------ chosen places
     def at(self, places: Any, of: str = "acceleration") -> RandomAnswer:

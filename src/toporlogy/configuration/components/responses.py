@@ -202,6 +202,27 @@ def register_responses() -> None:
             p.config_scale = 1.0
         return parts[0] if regions is None else _ResponseGroup("stress", parts)
 
+    def fatigue(ctx: BuildContext, blocks: list, strength: float, k: float, life: float,
+                torsion_ratio: float = 0.5773502691896258, repeats: float = 1.0, aggregate: str = "pnorm",
+                parameter: float = 8.0, q: float = 0.5, adaptive: float | None = 0.5, exclude: Any = None) -> Any:
+        """Fatigue under a programme of blocks [{amplitude, cycles, mean: 0, case: 0}, ...]: the stress of load case
+        times mean plus amplitude, one block after the other. strength: amplitude in fully reversed tension that is
+        borne life cycles, k: exponent of the S-N line, torsion_ratio: limit in torsion over the one in tension
+        (1/sqrt(3): von Mises without mean stress). The value is damage^(1/k) of one programme, aggregated over the
+        elements as for stress; the upper default repeats^(-1/k) asks for that many programmes
+        (toporlogy.optimization.fatigue)."""
+        from toporlogy.optimization.fatigue import FatigueIndex
+        from toporlogy.optimization.local import Aggregated
+        if material_model(ctx).elasticity is not None:
+            raise ValueError("fatigue is written for an isotropic solid (plane stress or 3-D)")
+        if not repeats > 0.0:
+            raise ValueError("repeats > 0 is required")
+        field = FatigueIndex(ctx.domain, blocks, strength, k, life, torsion_ratio, ctx.material["nu"],
+                             ctx.material["E0"], q, None if not exclude else _region_mask(exclude, ctx.domain))
+        r = Aggregated(field, aggregate, parameter, adaptive, name="fatigue")
+        r.config_upper, r.config_scale = float(repeats) ** (-1.0 / float(k)), 1.0
+        return r
+
     def stress_augmented_lagrangian(ctx: BuildContext, objective: Any, sigma_lim: float | None = None,
                                     form: str = "polynomial", mu0: float = 10.0, alpha: float = 1.1,
                                     mu_max: float = 1.0e4, penal: float = 3.0, q: float = 0.5, exclude: Any = None,
@@ -381,6 +402,7 @@ def register_responses() -> None:
     register("response", "spin_stability", spin_stability, units=placed)
     register("response", "axis_tilt", axis_tilt, units=placed)
     register("response", "stress", stress, nested={"exclude": "shape[]"}, units={"sigma_lim": "force/length^2"})
+    register("response", "fatigue", fatigue, nested={"exclude": "shape[]"}, units={"strength": "force/length^2"})
     register("response", "stress_augmented_lagrangian", stress_augmented_lagrangian,
              nested={"objective": "response", "exclude": "shape[]"}, types={"reference": None},
              units={"sigma_lim": "force/length^2"})

@@ -571,15 +571,17 @@ def register_mechanical() -> None:
     def multi_axis_random(ctx: BuildContext, inputs: list, coherence: list | None = None, Q: float = 25.0,
                           duration: float = 60.0, probability: float = 0.5, n_modes: int | None = None,
                           added_mass: float = 0.0, added_mass_at: Any = None, gravity: float | None = None,
-                          allowable: float | None = None, safety: float = 1.0, volume: Any = "constraint",
+                          allowable: float | None = None, safety: float = 1.0, sn_C: float | None = None,
+                          sn_k: float | None = None, sn_on: str = "normal", volume: Any = "constraint",
                           threshold: float = 0.5) -> Any:
         """Random vibration of the finished 0/1 design with all inputs = [{axis, psd: [[Hz, g²/Hz], ...], about: null |
         point}, ...] at once: supports that move together along axis, or turn about the point (rad/s² in place of g)
         with axis as vector of the turn. coherence: null (independent) or the matrix of their coherences, refused when
         no process can have it. Q = 1/(2 zeta); n_modes null: all that the spectra reach. Reports RMS values, the von
         Mises stress that is not passed in duration seconds with the given probability (exact crossing rate, no
-        "three sigma") with its margin allowable / (safety stress) - 1, and what each input does alone. Writes
-        multi_axis_random.json (fem.multi_axis_random)."""
+        "three sigma") with its margin allowable / (safety stress) - 1, and what each input does alone. sn_C, sn_k:
+        damage in duration on the worst plane for the S-N line N = C range^-k, counted from the normal stress or the
+        shear stress of the plane (sn_on normal | shear). Writes multi_axis_random.json (fem.multi_axis_random)."""
         import torch
 
         from toporlogy.core.cross_spectra import CrossSpectra
@@ -597,6 +599,8 @@ def register_mechanical() -> None:
             raise ValueError("inputs: a list of {axis, psd} with an optional about")
         if not Q > 0.5:
             raise ValueError("Q > 0.5 is required (Q = 1 / (2 zeta))")
+        if (sn_C is None) != (sn_k is None) or sn_on not in ("normal", "shear"):
+            raise ValueError("fatigue needs both sn_C and sn_k, and sn_on normal | shear")
         d, g, law = ctx.domain, _gravity(ctx, gravity), _mass_law(ctx, "linear")
         X, dim = np.asarray(d.node_coords(), float), d.dim
         shapes, spectra = [], []
@@ -656,10 +660,59 @@ def register_mechanical() -> None:
                 rec["margin"] = float(allowable) / (float(safety) * top) - 1.0
                 rec["passed"] = bool(rec["margin"] >= 0.0)
                 text += f", margin {rec['margin']:+.2f}"
+            if sn_C is not None and sn_k is not None:
+                on = np.flatnonzero(solid)
+                worst = stress.damage(float(sn_C), float(sn_k), sn_on, elements=on)
+                i = int(np.argmax(worst.rate))
+                rec["fatigue_damage"] = float(worst.rate[i]) * float(duration)
+                rec["fatigue_plane"] = worst.normal[i].tolist()
+                rec["fatigue_cell"] = [int(v) for v in np.unravel_index(int(act[on[i]]), d.shape)]
+                text += f", damage {rec['fatigue_damage']:.3g} in {float(duration):g} s"
             if folder is not None:
                 Path(folder, "multi_axis_random.json").write_text(json.dumps(rec, indent=1) + "\n", encoding="utf-8",
                                                                   newline="\n")
             rec["summary"] = text
+            return rec
+        return step
+
+    def fatigue_check(ctx: BuildContext, blocks: list, strength: float, k: float, life: float,
+                      torsion_ratio: float = 0.5773502691896258, repeats: float = 1.0, exclude: Any = None,
+                      volume: Any = "constraint", threshold: float = 0.5) -> Any:
+        """How long does the finished 0/1 design live under the programme of blocks of the response fatigue (same
+        arguments)? Damage of one programme at the worst solid element, number of programmes until the damage is one,
+        and with repeats whether that many are borne. Element centres only: a notch that the mesh does not show is not
+        in it. Writes fatigue_check.json (optimization.fatigue)."""
+        import torch
+
+        from toporlogy.configuration.helpers import _region_mask
+        from toporlogy.fem.elastic import Elasticity
+        from toporlogy.optimization.fatigue import FatigueIndex
+        from toporlogy.optimization.responses import EvalContext
+        if type(ctx.physics) is not Elasticity:
+            raise ValueError("fatigue_check needs physics elasticity")
+        field = FatigueIndex(ctx.domain, blocks, strength, k, life, torsion_ratio, ctx.material["nu"],
+                             ctx.material["E0"], 0.0, None if not exclude else _region_mask(exclude, ctx.domain))
+
+        def step(res: Any, study: Any, folder: Any) -> dict[str, Any]:
+            d = study.domain
+            x, label = _binary(study, res, volume, threshold)
+            xt = torch.as_tensor(np.asarray(x, float))
+            E = study.interp(xt).detach()
+            U = ctx.physics.solve_numpy(E.numpy().ravel()[d.active_elements], np.asarray(study.F, float))
+            index = field.solid_ratio(EvalContext(d, xt, E, torch.as_tensor(U), interp=study.interp)).numpy()[:, 0]
+            index = np.where(np.asarray(x).ravel()[field.elements] > 0.5, index, 0.0)
+            hot = int(np.argmax(index))
+            times = float(field.programmes(float(index[hot])))
+            rec: dict[str, Any] = {
+                "design": label, "damage": float(index[hot]) ** field.k, "programmes": times,
+                "index": float(index[hot]), "repeats": float(repeats), "passed": bool(times >= float(repeats)),
+                "hottest_cell": [int(v) for v in np.unravel_index(int(field.elements[hot]), d.shape)]}
+            rec["summary"] = (f"damage {rec['damage']:.3g} in one programme, {times:.4g} programmes until failure at "
+                              f"cell {rec['hottest_cell']} ({'enough' if rec['passed'] else 'NOT enough'} for "
+                              f"{float(repeats):g})")
+            if folder is not None:
+                Path(folder, "fatigue_check.json").write_text(json.dumps(rec, indent=1) + "\n", encoding="utf-8",
+                                                              newline="\n")
             return rec
         return step
 
@@ -887,6 +940,8 @@ def register_mechanical() -> None:
              types={"axis": None, "volume": None}, units={"allowable": "force/length^2", "added_mass": "mass"})
     register("post", "multi_axis_random", multi_axis_random, nested={"added_mass_at": "selector"},
              types={"volume": None}, units={"allowable": "force/length^2", "added_mass": "mass"})
+    register("post", "fatigue_check", fatigue_check, nested={"exclude": "shape[]"}, types={"volume": None},
+             units={"strength": "force/length^2"})
     register("post", "campbell", campbell, nested={"added_mass_at": "selector"}, types={"axis": None, "volume": None},
              units={"point": "length", "allowable": "force/length^2", "added_mass": "mass"})
     register("response", "fail_safe_compliance", fail_safe_compliance, types={"size": None, "stride": None,
