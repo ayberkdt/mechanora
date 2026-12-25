@@ -33,6 +33,35 @@ MAC for complex vectors, for spans and over the coordinates; the veering index o
 
 `test_mode_tracking.py` (MT1-MT6), `test_eigen.py` and `test_modal.py` must still pass with their old limits.
 
-## Result
+## Result (2026-12-25)
 
-*(after the first run)*
+First run: 4 passed, 2 failed; log `docs/olcumler/dy9_ilk_kosu.txt`. Last run: 6 of 6, `dy9_son_kosu.txt`. **The definition of the tracked frequency was replaced after its measurement in DI5.**
+
+| ID | Measured | |
+|---|---|---|
+| DI1 | phase 1.2e-15, turned span 2.8e-14, nested 1 and 1/3, angle 1e-12 to 7e-6 of itself (F2 repaired); worst single MAC of a turned basis 0.09 | the check of the coordinates was changed, see below |
+| DI2 | index 0.9996 at equal masses, 0.0008 and 0.0099 at the ends, κ = ∓λ/4 in closed form; zero without the coupling | passed |
+| DI3 | curves 1.5e-14; all six crossings from 101 values; the pair with a gap of 0.1 veers, eleven values instead of five | **missed as registered**: nine values show four of the six crossings |
+| DI4 | final definition: 2.1e-9 at five places, the crossing included, 2.5e-10 in a general direction; the first frequency has the slopes −0.0017 and −0.0048 there. Registered definition: 1.7e-9 and 1.3e-9 | passed |
+| DI5 | see below | measurement |
+| DI6 | smallest MAC 0.9999; all refused | passed |
+
+**DI5: the registered definition is differentiable and useless.** λ_r = Σλ_it_i²/Σt_i² is an arithmetic mean over a window of modes. An optimiser raises it by moving the motion into fast modes or out of the window, and leaves a slow remainder that hardly counts. With t_i = (M₀r)ᵀφ_i the motion of the void counted as well. In a bar of 144 elements the value fell from 0.0139 to 0.0050 and rose again; with 12 modes in the window it ended at a fifth of its best value, with a quarter of the motion left in the window. The derivative was right all the time.
+
+The harmonic mean over all modes has none of this: 1/λ_r = Σ_i MAC_i/λ_i = rᵀMK⁻¹Mr / rᵀMr. It counts the slow part most, has no window, needs one static solution in place of an eigenvalue solution, and its derivative needs nothing more. This is Rayleigh's quotient with the deflection under the body's own inertia load; the identity with the sum over all modes is checked to 1e-3 in DI4. `tracked_frequency` is this now.
+
+**The same bar, 60 steps for the lowest frequency** (grey designs of half the volume, and the same as 0/1 designs):
+
+| Objective | Steps | Swing of f₁ in the second half | f₁ grey | f₁ as 0/1 |
+|---|---:|---:|---:|---:|
+| first frequency by number | 60 | 63 % | 0.01360 | 0.01199 |
+| aggregate of four (KS) | 60 | 87 % | 0.01168 | 0.01225 |
+| first bending motion | 36, stopped by itself | 0.2 % | 0.01779 | 0.01225 |
+
+The grey values suggest a gain of 31 % and more. The 0/1 designs say what it is worth: nothing against the aggregate, 2 % against the number. What the motion brings is a smooth way to the same design, in fewer steps and without eigenvalue solutions. This is one small example.
+
+**DI1.** Soft elements change the modes everywhere, so the median of the coordinate MAC was 0.93 and not 0.95 as I had guessed. The check is now one of the definition, one disagreeing coordinate among thirty, and the beam with the soft spot stays as a measurement: the lowest values lie at 10 to 12 beside the soft elements between 12 and 14.
+
+**DI3.** Two curves that cross twice within one step are back in their places. Nobody who looks at the two ends can see it. The docstring of `crossings` says so.
+
+**What follows for users.** Ask for a frequency by its number when a launcher forbids everything below 40 Hz; use the aggregate then. Ask for a motion when a motion matters. A derivative that agrees with differences does not make a formulation good.

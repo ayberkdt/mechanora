@@ -101,13 +101,13 @@ def register_responses() -> None:
         _need_modal(ctx, "frequency")
         return Frequency(k, E_unit, rho_unit, length_unit)
 
-    def tracked_frequency(ctx: BuildContext, mode: int = 1, n_modes: int = 6, E_unit: float = 1.0,
-                          rho_unit: float = 1.0, length_unit: float = 1.0) -> Any:
-        """Frequency in Hz of the motion that is mode ``mode`` of the first design, followed by its shape among the
-        lowest n_modes and not by its number: no jump of the derivative where two frequencies cross."""
+    def tracked_frequency(ctx: BuildContext, mode: int = 1, E_unit: float = 1.0, rho_unit: float = 1.0,
+                          length_unit: float = 1.0) -> Any:
+        """Frequency in Hz of the motion that is mode ``mode`` of the first design, followed by its shape and not by its
+        number: no jump of the derivative where two frequencies cross, one static solution."""
         from toporlogy.optimization.dynamics import TrackedFrequency
         _need_modal(ctx, "tracked_frequency")
-        return TrackedFrequency(mode, n_modes, None, E_unit, rho_unit, length_unit)
+        return TrackedFrequency(mode, None, E_unit, rho_unit, length_unit)
 
     def eigenvalue(ctx: BuildContext, k: int = 1) -> Any:
         """lambda_k = omega_k^2 in model units (only differentiable while simple)."""

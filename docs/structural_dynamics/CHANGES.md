@@ -11,3 +11,5 @@ Bu program sırasında **var olan** bir fonksiyonun verdiği sayı, kabul ettiğ
 | DY3 | `fem.harmonic.HarmonicElasticity.base_load` | kendi toplamı | `Modal.whole_mass`; aynı sayılar | yok |
 | DY4 | `fem.modal.lowest_modes` (`Modal`, `MeshModal`, `LaminatedShell.modes`) | tek Lanczos koşusu; tekrarlı özdeğerlerin kopyasını sessizce atlayabiliyordu (F1: 900 durumda 2) | tamamlayan ikinci kısa koşu; eksik yoksa sonuç bit bit aynı | tekrarlı modu olan simetrik yapılar; özdeğer çözümü %9–34 daha uzun sürer |
 | DY4 | `fem.buckling.largest_inverse_factors` (`LinearBuckling`, `MeshBuckling`, `LaminatedShell.buckling`) | aynı kusur (F7: 210 durumda 11) | aynı onarım | kare kolon ve plakaların yüksek burkulma çarpanları; denenen hiçbir durumda en düşük çarpan yanlış değildi |
+| DY9 | `solvers.eigen.mac` | karmaşık vektörlerin sanal kısmını atardı | karmaşık modları da karşılaştırır; gerçek vektörlerde aynı sayılar | yok |
+| DY9 | `optimization.mode_tracking.subspace_angle` | açıyı arkkosinüsle bulurdu, 1e-8'in altı görünmezdi (F2) | `subspace_angles` ile, 1e-15'e kadar | çok küçük açıları okuyanlar |

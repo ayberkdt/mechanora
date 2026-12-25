@@ -189,15 +189,17 @@
 "section": "1.1. Genelleştirilmiş özdeğer problemleri",
 "item": "Modların ayrışması ve birleşmesi.",
 "before": 1,
-"now": 1,
+"now": 3,
 "code": [
-"solvers/eigen.py:track_sweep"
+"solvers/eigen.py:track_sweep",
+"solvers/mode_identity.py:follow_modes"
 ],
 "tests": [
-"test_eigen.py"
+"test_eigen.py",
+"test_mode_identity.py"
 ],
 "note": "yalnız MAC ile kesişme",
-"slice": ""
+"slice": "DY9"
 },
 {
 "wp": "WP01",
@@ -405,15 +407,17 @@
 "section": "1.1. Genelleştirilmiş özdeğer problemleri",
 "item": "Mod kümesi güvenilirliği.",
 "before": 2,
-"now": 2,
+"now": 3,
 "code": [
-"solvers/eigen.py:eigen_report"
+"solvers/eigen.py:eigen_report",
+"solvers/eigen_count.py:certified_modes"
 ],
 "tests": [
-"test_eigen.py"
+"test_eigen.py",
+"test_eigen_count.py"
 ],
 "note": "kümenin tam olduğu kanıtlanmıyor",
-"slice": ""
+"slice": "DY8"
 },
 {
 "wp": "WP01",
@@ -603,26 +607,32 @@
 "section": "1.3. Gelişmiş modal analiz",
 "item": "Modal mass.",
 "before": 1,
-"now": 1,
+"now": 3,
 "code": [
-"fem/modal.py:lowest_modes"
+"fem/modal.py:lowest_modes",
+"fem/modal_analysis.py:modal_analysis"
 ],
 "tests": [
-"test_modal.py"
+"test_modal.py",
+"test_modal_analysis.py"
 ],
 "note": "yalnız kütle normalizasyonu",
-"slice": ""
+"slice": "DY8"
 },
 {
 "wp": "WP01",
 "section": "1.3. Gelişmiş modal analiz",
 "item": "Modal stiffness.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
-"note": "",
-"slice": ""
+"now": 3,
+"code": [
+"fem/modal_analysis.py:modal_analysis"
+],
+"tests": [
+"test_modal_analysis.py"
+],
+"note": "kütleye göre normlu modda λ",
+"slice": "DY8"
 },
 {
 "wp": "WP01",
@@ -680,11 +690,15 @@
 "section": "1.3. Gelişmiş modal analiz",
 "item": "Cumulative effective mass.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
+"now": 3,
+"code": [
+"fem/modal_analysis.py:ModalReport"
+],
+"tests": [
+"test_modal_analysis.py"
+],
 "note": "",
-"slice": ""
+"slice": "DY8"
 },
 {
 "wp": "WP01",
@@ -736,15 +750,17 @@
 "section": "1.3. Gelişmiş modal analiz",
 "item": "Modal energy localization.",
 "before": 1,
-"now": 1,
+"now": 3,
 "code": [
-"optimization/buckling.py:BucklingKS"
+"optimization/buckling.py:BucklingKS",
+"fem/modal_analysis.py:ModalReport"
 ],
 "tests": [
-"test_buckling.py"
+"test_buckling.py",
+"test_modal_analysis.py"
 ],
 "note": "yalnız burkulma modunda",
-"slice": ""
+"slice": "DY8"
 },
 {
 "wp": "WP01",
@@ -777,11 +793,16 @@
 "section": "1.3. Gelişmiş modal analiz",
 "item": "Prestressed modal analysis.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
+"now": 3,
+"code": [
+"fem/modal_analysis.py:modal_analysis",
+"configuration/components/mechanical.py:register_mechanical"
+],
+"tests": [
+"test_modal_analysis.py"
+],
 "note": "",
-"slice": ""
+"slice": "DY8"
 },
 {
 "wp": "WP01",
@@ -810,58 +831,68 @@
 "section": "1.3. Gelişmiş modal analiz",
 "item": "Serbest-serbest sistemler.",
 "before": 2,
-"now": 2,
+"now": 3,
 "code": [
-"solvers/eigen.py:shift_invert_modes"
+"solvers/eigen.py:shift_invert_modes",
+"solvers/eigen_count.py:certified_modes"
 ],
 "tests": [
-"test_eigen.py"
+"test_eigen.py",
+"test_modal_analysis.py"
 ],
 "note": "",
-"slice": ""
+"slice": "DY8"
 },
 {
 "wp": "WP01",
 "section": "1.3. Gelişmiş modal analiz",
 "item": "Elastik mesnetli yapılar.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
+"now": 3,
+"code": [
+"fem/modal_analysis.py:ground_springs"
+],
+"tests": [
+"test_modal_analysis.py"
+],
 "note": "",
-"slice": ""
+"slice": "DY8"
 },
 {
 "wp": "WP01",
 "section": "1.3. Gelişmiş modal analiz",
 "item": "Noktasal kütleler ve dönel ataletler.",
 "before": 2,
-"now": 2,
+"now": 3,
 "code": [
 "fem/modal.py:Modal",
-"fem/laminated_shell.py:LaminatedShell"
+"fem/laminated_shell.py:LaminatedShell",
+"fem/modal_analysis.py:carried_mass"
 ],
 "tests": [
 "test_modal.py",
-"test_laminated_shell.py"
+"test_laminated_shell.py",
+"test_modal_analysis.py"
 ],
 "note": "dönel atalet yalnız kabukta",
-"slice": ""
+"slice": "DY8"
 },
 {
 "wp": "WP01",
 "section": "1.3. Gelişmiş modal analiz",
 "item": "Tutarlı ve lumped mass formulasyonlarının karşılaştırılması.",
 "before": 1,
-"now": 1,
+"now": 3,
 "code": [
-"fem/mesh/problem.py:ElasticProblem"
+"fem/mesh/problem.py:ElasticProblem",
+"fem/modal_analysis.py:lumped_mass"
 ],
 "tests": [
-"test_mesh_elements.py"
+"test_mesh_elements.py",
+"test_modal_analysis.py"
 ],
 "note": "HRZ matrisi var, modal karşılaştırma yok",
-"slice": ""
+"slice": "DY8"
 },
 {
 "wp": "WP01",
@@ -884,44 +915,61 @@
 "section": "1.4. Mode tracking ve mode identification",
 "item": "Complex MAC.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
+"now": 3,
+"code": [
+"solvers/eigen.py:mac"
+],
+"tests": [
+"test_mode_identity.py"
+],
 "note": "",
-"slice": ""
+"slice": "DY9"
 },
 {
 "wp": "WP01",
 "section": "1.4. Mode tracking ve mode identification",
 "item": "Coordinate MAC.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
+"now": 3,
+"code": [
+"solvers/mode_identity.py:coordinate_mac"
+],
+"tests": [
+"test_mode_identity.py"
+],
 "note": "",
-"slice": ""
+"slice": "DY9"
 },
 {
 "wp": "WP01",
 "section": "1.4. Mode tracking ve mode identification",
 "item": "Modal strain energy-based tracking.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
-"note": "",
-"slice": ""
+"now": 2,
+"code": [
+"solvers/eigen.py:mac",
+"solvers/mode_identity.py:follow_modes"
+],
+"tests": [
+"test_mode_identity.py"
+],
+"note": "M yerine K verilerek",
+"slice": "DY9"
 },
 {
 "wp": "WP01",
 "section": "1.4. Mode tracking ve mode identification",
 "item": "Subspace MAC.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
+"now": 3,
+"code": [
+"solvers/mode_identity.py:subspace_mac"
+],
+"tests": [
+"test_mode_identity.py"
+],
 "note": "",
-"slice": ""
+"slice": "DY9"
 },
 {
 "wp": "WP01",
@@ -958,69 +1006,85 @@
 "section": "1.4. Mode tracking ve mode identification",
 "item": "Mode crossing.",
 "before": 2,
-"now": 2,
+"now": 3,
 "code": [
-"solvers/eigen.py:track_sweep"
+"solvers/eigen.py:track_sweep",
+"solvers/mode_identity.py:follow_modes",
+"solvers/mode_identity.py:interaction"
 ],
 "tests": [
-"test_eigen.py"
+"test_eigen.py",
+"test_mode_identity.py"
 ],
 "note": "",
-"slice": ""
+"slice": "DY9"
 },
 {
 "wp": "WP01",
 "section": "1.4. Mode tracking ve mode identification",
 "item": "Mode veering.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
+"now": 3,
+"code": [
+"solvers/mode_identity.py:interaction"
+],
+"tests": [
+"test_mode_identity.py"
+],
 "note": "",
-"slice": ""
+"slice": "DY9"
 },
 {
 "wp": "WP01",
 "section": "1.4. Mode tracking ve mode identification",
 "item": "Eigenvalue switching.",
 "before": 2,
-"now": 2,
+"now": 3,
 "code": [
 "solvers/eigen.py:track_sweep",
-"optimization/mode_tracking.py:track_modes"
+"optimization/mode_tracking.py:track_modes",
+"solvers/mode_identity.py:follow_modes",
+"optimization/dynamics.py:TrackedFrequency"
 ],
 "tests": [
 "test_eigen.py",
-"test_mode_tracking.py"
+"test_mode_tracking.py",
+"test_mode_identity.py"
 ],
 "note": "",
-"slice": ""
+"slice": "DY9"
 },
 {
 "wp": "WP01",
 "section": "1.4. Mode tracking ve mode identification",
 "item": "Mode localization.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
-"note": "",
-"slice": ""
+"now": 2,
+"code": [
+"fem/modal_analysis.py:ModalReport"
+],
+"tests": [
+"test_modal_analysis.py"
+],
+"note": "pay ölçüsü; yerelleşme olgusunun incelemesi yok",
+"slice": "DY8"
 },
 {
 "wp": "WP01",
 "section": "1.4. Mode tracking ve mode identification",
 "item": "Mode correspondence.",
 "before": 2,
-"now": 2,
+"now": 3,
 "code": [
-"optimization/mode_tracking.py:track_modes"
+"optimization/mode_tracking.py:track_modes",
+"solvers/mode_identity.py:follow_modes"
 ],
 "tests": [
-"test_mode_tracking.py"
+"test_mode_tracking.py",
+"test_mode_identity.py"
 ],
 "note": "optimizasyonda yalnız burkulmada raporlanıyor",
-"slice": ""
+"slice": "DY9"
 },
 {
 "wp": "WP02",

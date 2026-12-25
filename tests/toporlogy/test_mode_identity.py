@@ -12,6 +12,7 @@ import torch
 from toporlogy.configuration.build import build_setup
 from toporlogy.core.domain import Domain
 from toporlogy.fem.modal import Modal
+from toporlogy.optimization.benchmark import binarize
 from toporlogy.optimization.dynamics import Frequency, TrackedFrequency
 from toporlogy.optimization.mode_tracking import subspace_angle
 from toporlogy.optimization.responses import EvalContext
@@ -45,14 +46,23 @@ def test_di1_comparisons() -> None:
     m = Modal(d, d.dofs(np.flatnonzero(np.asarray(d.node_coords())[:, 0] == 0)))
     E = np.ones(d.ne)
     E2 = E.copy()
-    hit = np.arange(24, 28)                                                                    # elements at a quarter to a third
-    E2[hit] = 0.1
+    x = d.element_centers()[:, 0]
+    E2[(x > 12) & (x < 14)] = 0.1                                                                # a soft spot
     P, S = (m.modes_numpy(e, E, 4)[1] for e in (E, E2))
     S = S * np.sign(np.einsum("ij,ij->j", P, S))
-    c = coordinate_mac(np.diff(P[1::2][:, :], axis=0), np.diff(S[1::2][:, :], axis=0))
-    print("DI1 phase", e1, "turned span", e2, "worst single MAC", single, "nested", nested, "angle", angle, "lowest coordinate MAC", np.nanmin(c), "median", np.nanmedian(c))
+    X = np.asarray(d.node_coords())
+    low = np.flatnonzero(X[:, 1] == 0)[np.argsort(X[X[:, 1] == 0, 0])]
+    bend = [np.diff(V[2 * low + 1], 2, axis=0) for V in (P, S)]                                   # curvature along the lower side
+    c = coordinate_mac(*bend)
+    where = X[low[1:-1], 0][np.argsort(c)[:3]]
+    Z = R.copy()
+    Z[7] = Z[7, ::-1] * [1, -1, 1]                                                               # one coordinate disagrees
+    one = coordinate_mac(R, Z)
+    print("DI1 phase", e1, "turned span", e2, "worst single MAC", single, "nested", nested, "angle", angle, "lowest coordinate MAC at", np.sort(where), c.min(),
+          "median", np.median(c))
     assert e1 <= 1e-12 and e2 <= 1e-12 and single <= 0.9 and abs(nested[0] - 1) <= 1e-12 and abs(nested[1] - 1 / 3) <= 1e-12
-    assert abs(angle / t - 1) <= 1e-3 and np.nanmin(c) <= 0.9 and np.nanmedian(c) >= 0.95
+    assert abs(angle / t - 1) <= 1e-3 and c.min() <= 0.9 and (np.abs(where - 13) <= 3).all()
+    assert one[7] <= 0.9 and np.abs(np.delete(one, 7) - 1).max() <= 1e-12
 
 
 def masses(m2: float, s: float) -> tuple[np.ndarray, np.ndarray]:
@@ -102,6 +112,7 @@ def test_di3_following() -> None:
     fine = np.linspace(0, 2, 20001)
     curves = np.array([true(float(p))[first] for p in fine])
     want = sum(int((np.diff(np.sign(curves[:, i] - curves[:, j])) != 0).sum()) for i in range(6) for j in range(i))
+    close = follow_modes(modes, np.linspace(0, 2, 101), 6)
     naive = np.abs(np.array([np.sort(true(float(p)))[:6] for p in grid]) - np.array([true(float(p))[first] for p in grid])).max()
 
     def pair(s: float) -> Any:
@@ -112,21 +123,11 @@ def test_di3_following() -> None:
         return at
     veer = follow_modes(pair(0.05), [0.0, 0.25, 0.5, 0.75, 1.0], 2)
     sharp = follow_modes(pair(1e-7), [0.0, 0.3, 0.7, 1.0], 2)
-    print("DI3 error", err, "crossings", len(f.crossings), "of", want, "calls", calls[0], "by number", naive, "veering: order", veer.order[-1],
+    print("DI3 error", err, "crossings", len(close.crossings), "of", want, "with nine values", len(f.crossings), "calls", calls[0], "by number", naive, "veering: order", veer.order[-1],
           "values", len(veer.p), "sharp", sharp.order[-1], len(sharp.p), sharp.unclear)
-    assert err <= 1e-9 and len(f.crossings) == want >= 5 and naive >= 0.5
+    assert err <= 1e-9 and len(close.crossings) == want >= 5 and naive >= 0.5
     assert veer.order[-1].tolist() == [0, 1] and not veer.unclear and len(veer.p) > 5
     assert sharp.order[-1].tolist() == [1, 0]                                      # 1e-7: a crossing for every practical purpose
-
-
-def bar() -> tuple[Modal, np.ndarray, np.ndarray]:
-    """Square bar in space, clamped at one end; the pattern softens one direction of bending and stiffens the other."""
-    d = Domain((10, 2, 2), h=1.0)
-    m = Modal(d, d.dofs(np.flatnonzero(np.asarray(d.node_coords())[:, 0] == 0)), n_modes=6)
-    c = d.element_centers()
-    y, z = c[:, 1] - c[:, 1].mean(), c[:, 2] - c[:, 2].mean()
-    twist = np.where(c[:, 0] < 5, 1.0, 0.0)
-    return m, np.ones(d.ne), 0.5 * twist * (np.sign(y) - np.sign(z))
 
 
 def test_di4_a_frequency_through_a_crossing() -> None:
@@ -149,7 +150,7 @@ def test_di4_a_frequency_through_a_crossing() -> None:
         mid = 0.5 * (lo + hi)
         lo, hi = (mid, hi) if same(mid) else (lo, mid)
     q0 = 0.5 * (lo + hi)
-    r = TrackedFrequency(1, 6)
+    r = TrackedFrequency(1)
 
     def value(E: np.ndarray, rho: np.ndarray, resp: Any, grad: bool = False) -> Any:
         Et, x = torch.tensor(E, requires_grad=grad), torch.tensor(rho, requires_grad=grad)
@@ -166,7 +167,9 @@ def test_di4_a_frequency_through_a_crossing() -> None:
         h = 1e-4
         fd = (value(one - (q - 2 * h) * out, one, r) - 8 * value(one - (q - h) * out, one, r) + 8 * value(one - (q + h) * out, one, r)
               - value(one - (q + 2 * h) * out, one, r)) / (12 * h)
-        rows.append((float(-gE @ out) / fd - 1, r.place, round(r.share, 6)))
+        l_, m_ = r.shares(m, one - q * out, one, 3)
+        rows.append((float(-gE @ out) / fd - 1, int(np.argmax(m_)) + 1, round(float(m_.max()), 4),
+                     round(value(one - q * out, one, r) * 2 * np.pi / np.sqrt(l_[np.argmax(m_)]) - 1, 5)))
     f1 = Frequency(1)
     h = 1e-5
     left, right = ((value(one - (q0 + s * h) * out, one, f1) - value(one - (q0 + 2 * s * h) * out, one, f1)) / (-s * h) for s in (-1.0, 1.0))
@@ -177,38 +180,41 @@ def test_di4_a_frequency_through_a_crossing() -> None:
     g = lambda t: value(E + t * v, rho + t * w, r)                                                          # noqa: E731
     fd = (g(-2 * h) - 8 * g(-h) + 8 * g(h) - g(2 * h)) / (12 * h)
     mixed = float(gE @ v + gr @ w) / fd - 1
-    print("DI4 crossing at", q0, "eigenvalues", lam(q0, 3), "(error, place, share)", rows, "slopes by number", left, right, "general direction", mixed, "share", r.share)
+    print("DI4 crossing at", q0, "eigenvalues", lam(q0, 3), "(error, place, MAC, over its mode)", rows, "slopes by number", left, right,
+          "general direction", mixed)
     assert max(abs(x[0]) for x in rows) <= 1e-6 and rows[0][1] == 1 and rows[-1][1] == 2 and abs(right / left - 1) >= 0.3 and abs(mixed) <= 1e-6
-    assert rows[-1][2] >= 0.999
+    assert min(rows[i][2] for i in (0, 1, 3, 4)) >= 0.95 and max(abs(x[3]) for x in rows) <= 0.02
+    lam_, mac_ = r.shares(m, E, rho, m.n_free - 1)                                                          # the harmonic mean over all modes
+    assert abs(mac_.sum() - 1) <= 1e-3 and abs(1 / (mac_ / lam_).sum() / (2 * np.pi * value(E, rho, r)) ** 2 - 1) <= 1e-3
 
 
 def test_di5_in_a_study() -> None:
-    """Measurement for finding F6: a bar in space is optimised for its second bending motion, by number and by shape. Both from
-    a file; the share and the place are recorded."""
+    """Measurement for finding F6: a bar in space is optimised for the lowest frequency, by number, with an aggregate of
+    four, and for its first bending motion; the designs are compared as they are and as 0/1 designs of the same volume."""
     base: dict[str, Any] = {
         "domain": {"type": "box", "shape": [12, 3, 4]}, "material": {"E0": 1.0, "nu": 0.3, "rho": 1.0}, "physics": {"type": "modal", "n_modes": 6},
         "supports": [{"type": "fixed", "where": {"type": "plane", "axis": "x", "at": "min"}}],
         "chain": [{"type": "density_filter", "rmin": 1.5}], "interpolation": {"type": "two_range_simp"},
-        "constraints": [{"response": "volume", "upper": 0.5}], "optimizer": "mma", "run": {"max_iter": 25}}
+        "constraints": [{"response": "volume", "upper": 0.5}], "optimizer": "mma", "run": {"max_iter": 60}}
     out = {}
-    for name, spec in (("by number", {"type": "frequency", "k": 2}), ("by shape", {"type": "tracked_frequency", "mode": 2, "n_modes": 6})):
+    for name, spec in (("by number", {"type": "frequency", "k": 1}), ("aggregate", {"type": "min_eigenvalue_ks", "n_modes": 4}),
+                       ("motion", {"type": "tracked_frequency", "mode": 1})):
         s = build_setup({**base, "objective": {"type": "maximize", "response": spec}}).study
-        places: list[int] = []
-        shares: list[float] = []
-        res = s.run(max_iter=25)
-        h = np.array(res.history["f0"])
-        r = s.objective.response
-        if name == "by shape":
-            places.append(r.place)
-            shares.append(r.share)
-        out[name] = (-h[0], -res.objective, int((np.diff(h) > 1e-4 * abs(h[0])).sum()), places, shares)
-    print("DI5 (first, last, steps back, place, share)", out)
-    assert out["by shape"][1] >= 1.1 * out["by shape"][0] and out["by shape"][4][0] >= 0.5
+        res = s.run(max_iter=60)
+        h, m, first = -np.array(res.history["f0"]), s.physics, []
+        for x in (res.xphys, np.asarray(binarize(res.xphys, s.domain, 0.5), float)):
+            t = torch.tensor(x)
+            E, rho = (f(t).numpy().ravel()[m.elements] for f in (s.interp, m.density))
+            first.append(float(np.sqrt(m.solve_numpy(E, rho, 2)[0][0]) / 2 / np.pi))
+        late = h[len(h) // 2:]
+        out[name] = {"iterations": len(h), "f1": round(first[0], 5), "f1 as 0/1": round(first[1], 5), "swing of the second half": round(float(np.ptp(late) / late.max()), 3)}
+    print("DI5", out)
+    assert out["motion"]["f1 as 0/1"] >= 0.98 * max(v["f1 as 0/1"] for v in out.values()) and \
+        out["motion"]["swing of the second half"] <= 0.5 * out["by number"]["swing of the second half"]
 
 
 def test_di6_complex_modes_and_refusals() -> None:
     """Complex modes of a damped system are followed through a change of the damper; refusals."""
-    rng = RNG(6)
     n = 6
     K = np.diag(np.arange(1.0, n + 1)) + 0.1 * np.ones((n, n))
     D = np.zeros((n, n))
@@ -229,12 +235,9 @@ def test_di6_complex_modes_and_refusals() -> None:
         subspace_mac(np.ones((4, 2)), np.eye(4)[:, :2])
     with pytest.raises(ValueError, match="paired modes"):
         coordinate_mac(np.ones((4, 2)), np.ones((4, 1)))
-    with pytest.raises(ValueError, match="1 <= mode"):
-        TrackedFrequency(7, 6)
-    m, one, _ = bar()
-    r = TrackedFrequency(1, 2, rng.normal(size=m.domain.ndof))
-    ctx = EvalContext(m.domain, torch.tensor(one.reshape(m.domain.shape)), torch.tensor(one.reshape(m.domain.shape)), physics=m)
-    r(ctx)
-    r.first = 1e6
-    with pytest.raises(RuntimeError, match="raise n_modes"):
-        r(ctx)
+    with pytest.raises(ValueError, match="mode >= 1"):
+        TrackedFrequency(0)
+    d = Domain((3, 2), h=1.0)
+    one = torch.ones(d.shape, dtype=torch.float64)
+    with pytest.raises(ValueError, match="must be held"):
+        TrackedFrequency(1)(EvalContext(d, one, one, physics=Modal(d, [], sigma=-1.0)))

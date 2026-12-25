@@ -25,11 +25,11 @@ Denetlenen durum: `main`, `e88f961` (25 Aralık 2026). Genel denetim [önceki pr
 | No | Bulgu | Kanıt | Önem |
 |:---|:---|:---|:---|
 | F1 | `fem/modal.lowest_modes` tekrarlı özdeğerin bir kopyasını sessizce atlayabiliyor. Tek başlangıç vektörlü Lanczos, tam aritmetikte her özuzaydan bir vektör görür; öteki kopyalar yuvarlamayla gelir ve gelmeyebilir. Aynı fonksiyonu `Modal`, `MeshModal` ve `LaminatedShell` kullanıyor | yoğun çözümle karşılaştırılan 900 koşunun 2'si: ankastre küp 6³, k = 10 (dokuzuncu özdeğer 1,05184 yerine 1,07810); serbest küp 3³, k = 12 | yüksek: "en düşük k mod" listesinde eksik mod var, hiçbir uyarı yok **Onarıldı: DY4.** |
-| F2 | İki mod aynı altuzayı gerdiğinde `mode_tracking.subspace_angle` 1e-8 gösteriyor, çünkü açıyı arkkosinüsle buluyor; `solvers/eigen.subspace_angles` aynı işi 1e-15'e kadar yapıyor | kod; iki kopya | düşük |
+| F2 | İki mod aynı altuzayı gerdiğinde `mode_tracking.subspace_angle` 1e-8 gösteriyor, çünkü açıyı arkkosinüsle buluyor; `solvers/eigen.subspace_angles` aynı işi 1e-15'e kadar yapıyor | kod; iki kopya | düşük **Onarıldı: DY9.** |
 | F3 | Kütlenin dönmeye ilişkin yanı yalnız ızgarada ve yalnız atalet tensörü bileşeni olarak var: asal eksen, asal moment, momentum, serbest cisim, ağ ve yüzey yok | kod | eksik |
 | F4 | Izgaranın `random_response` fonksiyonu kütle matrisinin yalnız serbest bloğunu veriyor. Tutulan düğümlerle paylaşılan atalet yükten düşüyor, etkin kütle payı da serbest düğümlerin kütlesine bölünüyor | konsol, 1. mod: 10×2 ağda pay 0,657, bütün kütleyle 0,614; 80×16 ağda 0,618 ve 0,613; kiriş kuramı 0,6131 | orta: ince ağda kaybolur, kaba ağda "kütlenin %90'ı" kuralını yanlış tarafta sağlatır **Onarıldı: DY3.** |
 | F5 | `HarmonicResponse` verilen frekanslarda değerlendiriyor. Tepe iki nokta arasındaysa amaç onu görmüyor; ne kadar kaçtığı raporlanmıyor | kod; ölçümü DY12 diliminde | orta |
-| F6 | Mod optimizasyonu sıra numarasıyla: `Eigenvalue(k)` k'inci özdeğeri izler, k'inci modu değil | kod; ölçümü DY9 diliminde | orta |
+| F6 | Mod optimizasyonu sıra numarasıyla: `Eigenvalue(k)` k'inci özdeğeri izler, k'inci modu değil | kod; ölçümü DY9 diliminde | orta. `tracked_frequency` eklendi; sıraya bağlı yanıtlar aynen duruyor: DY9 |
 | F7 | Burkulma çözücüsü `largest_inverse_factors` de tekrarlı çarpanların kopyasını atlıyor (DY4 yazılırken bulundu) | kare kolon ve plakalarda 210 durumun 11'i, yoğun cebire göre; en düşük çarpan hiçbirinde etkilenmedi | yüksek: simetrik tasarımda mod kümesi eksik, toplulaştırılmış kısıtın türevi yanlış olabilir. **Onarıldı: DY4.** |
 
 ## 4. Hiç olmayanlar

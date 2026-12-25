@@ -13,7 +13,7 @@ Sınıf 3 deneysel doğrulama anlamına gelmez: referans kapalı biçim, ikinci 
 
 | Paket | Konu | Madde | Önce 3 / 2 / 1 / 0 | Şimdi 3 / 2 / 1 / 0 |
 |:---|:---|---:|:---:|:---:|
-| [WP01](#wp01) | Spektral mekanik ve modal analiz | 71 | 13 / 16 / 6 / 36 | 32 / 12 / 6 / 21 |
+| [WP01](#wp01) | Spektral mekanik ve modal analiz | 71 | 13 / 16 / 6 / 36 | 50 / 8 / 2 / 11 |
 | [WP02](#wp02) | Rezonans ve frekans alanı | 52 | 1 / 7 / 6 / 38 | 1 / 7 / 6 / 38 |
 | [WP03](#wp03) | Sönüm | 22 | 0 / 4 / 7 / 11 | 0 / 4 / 7 / 11 |
 | [WP04](#wp04) | Zaman alanı ve doğrusal olmayan dinamik | 46 | 0 / 3 / 3 / 40 | 1 / 3 / 3 / 39 |
@@ -49,7 +49,7 @@ Spektral mekanik ve modal analiz.
 | Sıfıra yakın frekanslı modlar. | 2 | 3 | `solvers/eigen.py:shift_invert_modes`<br>`solvers/eigen_count.py:modes_in_band` | `test_eigen.py`<br>`test_eigen_count.py` | DY4 | — |
 | Tekrarlı özdeğerler. | 2 | 3 | `solvers/eigen.py:eigen_report`<br>`fem/modal.py:find_clusters`<br>`solvers/eigen_count.py:with_missed`<br>`fem/modal.py:lowest_modes`<br>`fem/buckling.py:largest_inverse_factors` | `test_eigen.py`<br>`test_modal.py`<br>`test_eigen_count.py` | DY4 | F1 ve F7 onarıldı |
 | Birbirine yakın özdeğer kümeleri. | 2 | 3 | `solvers/eigen.py:eigen_report`<br>`solvers/eigen_count.py:enclosures`<br>`solvers/eigen_derivatives.py:mode_derivatives` | `test_eigen.py`<br>`test_eigen_count.py`<br>`test_eigen_derivatives.py` | DY4 | — |
-| Modların ayrışması ve birleşmesi. | 1 | 1 | `solvers/eigen.py:track_sweep` | `test_eigen.py` | — | yalnız MAC ile kesişme |
+| Modların ayrışması ve birleşmesi. | 1 | 3 | `solvers/eigen.py:track_sweep`<br>`solvers/mode_identity.py:follow_modes` | `test_eigen.py`<br>`test_mode_identity.py` | DY9 | yalnız MAC ile kesişme |
 | Özdeğerlerin koşulluluğu. | 0 | 3 | `solvers/polynomial_eigen.py:QuadraticModes` | `test_polynomial_eigen.py` | DY5 | — |
 | Spektral pertürbasyon teorisi. | 0 | 3 | `solvers/eigen_derivatives.py:group_rates`<br>`solvers/eigen_derivatives.py:eigenvalue_hessian` | `test_eigen_derivatives.py` | DY6 | — |
 | Özdeğer ve özvektör duyarlılıkları. | 2 | 3 | `fem/modal.py:Modal`<br>`solvers/eigen_derivatives.py:mode_adjoint`<br>`solvers/eigen_derivatives.py:mode_derivatives` | `test_modal.py`<br>`test_eigen_derivatives.py` | DY6 | özdeğer türevi var, özvektör türevi yok |
@@ -63,7 +63,7 @@ Spektral mekanik ve modal analiz.
 | Kütle normalizasyonu. | 3 | 3 | `solvers/eigen.py:eigen_report`<br>`fem/modal.py:lowest_modes` | `test_eigen.py`<br>`test_modal.py` | — | — |
 | Özdeğer koşulluluğu. | 0 | 3 | `solvers/polynomial_eigen.py:QuadraticModes` | `test_polynomial_eigen.py` | DY5 | — |
 | Spektral ayrım. | 0 | 2 | `solvers/eigen_count.py:enclosures` | `test_eigen_count.py` | DY4 | simetrik problem |
-| Mod kümesi güvenilirliği. | 2 | 2 | `solvers/eigen.py:eigen_report` | `test_eigen.py` | — | kümenin tam olduğu kanıtlanmıyor |
+| Mod kümesi güvenilirliği. | 2 | 3 | `solvers/eigen.py:eigen_report`<br>`solvers/eigen_count.py:certified_modes` | `test_eigen.py`<br>`test_eigen_count.py` | DY8 | kümenin tam olduğu kanıtlanmıyor |
 | Fiziksel yorumlama sınırları. | 0 | 0 | — | — | — | — |
 | Lanczos. | 3 | 3 | `fem/modal.py:lowest_modes` | `test_modal.py` | — | ARPACK, tek vektör |
 | Arnoldi. | 0 | 3 | `solvers/polynomial_eigen.py:quadratic_modes_near` | `test_polynomial_eigen.py` | DY5 | kopyaları tamamlayan ikinci koşuyla |
@@ -78,37 +78,37 @@ Spektral mekanik ve modal analiz.
 | Matrix-free modal analysis. | 0 | 0 | — | — | — | — |
 | Natural frequencies. | 3 | 3 | `fem/modal.py:Modal`<br>`optimization/mesh_responses.py:MeshModal`<br>`fem/laminated_shell.py:LaminatedShell` | `test_modal.py`<br>`test_mesh_responses.py`<br>`test_laminated_shell.py` | — | üç ayrı yol |
 | Mode shapes. | 3 | 3 | `fem/modal.py:Modal` | `test_modal.py` | — | — |
-| Modal mass. | 1 | 1 | `fem/modal.py:lowest_modes` | `test_modal.py` | — | yalnız kütle normalizasyonu |
-| Modal stiffness. | 0 | 0 | — | — | — | — |
+| Modal mass. | 1 | 3 | `fem/modal.py:lowest_modes`<br>`fem/modal_analysis.py:modal_analysis` | `test_modal.py`<br>`test_modal_analysis.py` | DY8 | yalnız kütle normalizasyonu |
+| Modal stiffness. | 0 | 3 | `fem/modal_analysis.py:modal_analysis` | `test_modal_analysis.py` | DY8 | kütleye göre normlu modda λ |
 | Modal damping. | 1 | 2 | `fem/harmonic.py:modal_response`<br>`solvers/polynomial_eigen.py:QuadraticModes` | `test_vibration.py`<br>`test_polynomial_eigen.py` | DY5 | sönüm oranı karmaşık modlardan |
 | Modal participation factors. | 2 | 3 | `fem/base_motion.py:base_motion`<br>`fem/modal.py:Modal` | `test_base_motion.py`<br>`test_body_motion.py` | DY3 | ötelenme ve taban dönmesi |
 | Effective modal mass. | 2 | 3 | `fem/base_motion.py:BaseMotion`<br>`fem/modal.py:Modal` | `test_base_motion.py`<br>`test_body_motion.py` | DY3 | F4 onarıldı; altı yönlü rapor DY8 |
-| Cumulative effective mass. | 0 | 0 | — | — | — | — |
+| Cumulative effective mass. | 0 | 3 | `fem/modal_analysis.py:ModalReport` | `test_modal_analysis.py` | DY8 | — |
 | Modal orthogonality. | 3 | 3 | `solvers/eigen.py:eigen_report` | `test_eigen.py` | — | — |
 | Modal strain energy. | 2 | 2 | `fem/modal.py:Modal` | `test_modal.py` | — | ızgara ve ağ, eleman başına |
 | Modal kinetic energy. | 2 | 2 | `fem/modal.py:Modal` | `test_modal.py` | — | — |
-| Modal energy localization. | 1 | 1 | `optimization/buckling.py:BucklingKS` | `test_buckling.py` | — | yalnız burkulma modunda |
+| Modal energy localization. | 1 | 3 | `optimization/buckling.py:BucklingKS`<br>`fem/modal_analysis.py:ModalReport` | `test_buckling.py`<br>`test_modal_analysis.py` | DY8 | yalnız burkulma modunda |
 | Modal stress recovery. | 1 | 1 | `fem/random_response.py:random_response` | `test_vibration.py` | — | rastgele titreşimin içinde |
 | Modal displacement recovery. | 0 | 0 | — | — | — | — |
-| Prestressed modal analysis. | 0 | 0 | — | — | — | — |
+| Prestressed modal analysis. | 0 | 3 | `fem/modal_analysis.py:modal_analysis`<br>`configuration/components/mechanical.py:register_mechanical` | `test_modal_analysis.py` | DY8 | — |
 | Thermally prestressed modal analysis. | 0 | 0 | — | — | — | — |
 | Geometrik olarak doğrusal olmayan denge durumlarının çevresinde modal analiz. | 0 | 0 | — | — | — | — |
-| Serbest-serbest sistemler. | 2 | 2 | `solvers/eigen.py:shift_invert_modes` | `test_eigen.py` | — | — |
-| Elastik mesnetli yapılar. | 0 | 0 | — | — | — | — |
-| Noktasal kütleler ve dönel ataletler. | 2 | 2 | `fem/modal.py:Modal`<br>`fem/laminated_shell.py:LaminatedShell` | `test_modal.py`<br>`test_laminated_shell.py` | — | dönel atalet yalnız kabukta |
-| Tutarlı ve lumped mass formulasyonlarının karşılaştırılması. | 1 | 1 | `fem/mesh/problem.py:ElasticProblem` | `test_mesh_elements.py` | — | HRZ matrisi var, modal karşılaştırma yok |
+| Serbest-serbest sistemler. | 2 | 3 | `solvers/eigen.py:shift_invert_modes`<br>`solvers/eigen_count.py:certified_modes` | `test_eigen.py`<br>`test_modal_analysis.py` | DY8 | — |
+| Elastik mesnetli yapılar. | 0 | 3 | `fem/modal_analysis.py:ground_springs` | `test_modal_analysis.py` | DY8 | — |
+| Noktasal kütleler ve dönel ataletler. | 2 | 3 | `fem/modal.py:Modal`<br>`fem/laminated_shell.py:LaminatedShell`<br>`fem/modal_analysis.py:carried_mass` | `test_modal.py`<br>`test_laminated_shell.py`<br>`test_modal_analysis.py` | DY8 | dönel atalet yalnız kabukta |
+| Tutarlı ve lumped mass formulasyonlarının karşılaştırılması. | 1 | 3 | `fem/mesh/problem.py:ElasticProblem`<br>`fem/modal_analysis.py:lumped_mass` | `test_mesh_elements.py`<br>`test_modal_analysis.py` | DY8 | HRZ matrisi var, modal karşılaştırma yok |
 | Modal Assurance Criterion — MAC. | 3 | 3 | `solvers/eigen.py:mac` | `test_eigen.py`<br>`test_mode_tracking.py` | — | — |
-| Complex MAC. | 0 | 0 | — | — | — | — |
-| Coordinate MAC. | 0 | 0 | — | — | — | — |
-| Modal strain energy-based tracking. | 0 | 0 | — | — | — | — |
-| Subspace MAC. | 0 | 0 | — | — | — | — |
+| Complex MAC. | 0 | 3 | `solvers/eigen.py:mac` | `test_mode_identity.py` | DY9 | — |
+| Coordinate MAC. | 0 | 3 | `solvers/mode_identity.py:coordinate_mac` | `test_mode_identity.py` | DY9 | — |
+| Modal strain energy-based tracking. | 0 | 2 | `solvers/eigen.py:mac`<br>`solvers/mode_identity.py:follow_modes` | `test_mode_identity.py` | DY9 | M yerine K verilerek |
+| Subspace MAC. | 0 | 3 | `solvers/mode_identity.py:subspace_mac` | `test_mode_identity.py` | DY9 | — |
 | Principal angles. | 3 | 3 | `solvers/eigen.py:subspace_angles` | `test_eigen.py` | — | ikinci bir kopyası arccos ile (F2) |
 | Mode clustering. | 3 | 3 | `solvers/eigen.py:eigen_report` | `test_eigen.py` | — | — |
-| Mode crossing. | 2 | 2 | `solvers/eigen.py:track_sweep` | `test_eigen.py` | — | — |
-| Mode veering. | 0 | 0 | — | — | — | — |
-| Eigenvalue switching. | 2 | 2 | `solvers/eigen.py:track_sweep`<br>`optimization/mode_tracking.py:track_modes` | `test_eigen.py`<br>`test_mode_tracking.py` | — | — |
-| Mode localization. | 0 | 0 | — | — | — | — |
-| Mode correspondence. | 2 | 2 | `optimization/mode_tracking.py:track_modes` | `test_mode_tracking.py` | — | optimizasyonda yalnız burkulmada raporlanıyor |
+| Mode crossing. | 2 | 3 | `solvers/eigen.py:track_sweep`<br>`solvers/mode_identity.py:follow_modes`<br>`solvers/mode_identity.py:interaction` | `test_eigen.py`<br>`test_mode_identity.py` | DY9 | — |
+| Mode veering. | 0 | 3 | `solvers/mode_identity.py:interaction` | `test_mode_identity.py` | DY9 | — |
+| Eigenvalue switching. | 2 | 3 | `solvers/eigen.py:track_sweep`<br>`optimization/mode_tracking.py:track_modes`<br>`solvers/mode_identity.py:follow_modes`<br>`optimization/dynamics.py:TrackedFrequency` | `test_eigen.py`<br>`test_mode_tracking.py`<br>`test_mode_identity.py` | DY9 | — |
+| Mode localization. | 0 | 2 | `fem/modal_analysis.py:ModalReport` | `test_modal_analysis.py` | DY8 | pay ölçüsü; yerelleşme olgusunun incelemesi yok |
+| Mode correspondence. | 2 | 3 | `optimization/mode_tracking.py:track_modes`<br>`solvers/mode_identity.py:follow_modes` | `test_mode_tracking.py`<br>`test_mode_identity.py` | DY9 | optimizasyonda yalnız burkulmada raporlanıyor |
 
 ## WP02
 

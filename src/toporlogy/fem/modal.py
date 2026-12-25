@@ -318,6 +318,12 @@ class Modal:
         self.n_eigen_solves += 1
         return lowest_modes(K, M, self.solver.solve, k, self.sigma, self.tol)
 
+    def static(self, E_active: np.ndarray, b: np.ndarray) -> np.ndarray:
+        """K(E)⁻¹ b on the free DOFs (n_free,) or (n_free, k)."""
+        full = np.zeros((self.domain.ndof, *np.shape(b)[1:]))
+        full[self.free] = b
+        return np.asarray(self.elastic.solve_numpy(np.asarray(E_active, float), full))[self.free].reshape(np.shape(b))
+
     def full_modes(self, Phi: np.ndarray) -> np.ndarray:
         """Free-DOF vectors (n_free, k) → box numbering (ndof, k), zeros on fixed / unused DOFs."""
         out = np.zeros((self.domain.ndof, Phi.shape[1]))

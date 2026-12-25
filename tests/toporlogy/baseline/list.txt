@@ -194,7 +194,7 @@ response  - objective or constraint response (43)
                                 mu0=10.0  alpha=1.1  mu_max=10000.0  penal=3.0  q=0.5
                                 exclude=null  cases=null  reference=first  criterion=null
   thermal_compliance            reference=null [temperature]
-  tracked_frequency             mode=1  n_modes=6  E_unit=1.0  rho_unit=1.0  length_unit=1.0
+  tracked_frequency             mode=1  E_unit=1.0  rho_unit=1.0  length_unit=1.0
   transient_thermal_compliance  (no parameters)
   volume                        weighted=false
   weighted_sum                  responses=?  weights=null  references=null

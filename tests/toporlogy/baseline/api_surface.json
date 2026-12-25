@@ -5780,6 +5780,7 @@
     "n_elements",
     "n_free",
     "solve_numpy",
+    "static",
     "stiffness",
     "whole_mass"
    ],
@@ -6619,7 +6620,9 @@
    "attrs": [
     "name",
     "needs",
-    "reset_scale"
+    "reset_scale",
+    "shares",
+    "start"
    ],
    "class": "TrackedFrequency"
   },
@@ -7376,6 +7379,7 @@
     "n_elements",
     "n_free",
     "solve_numpy",
+    "static",
     "stiffness",
     "whole_mass"
    ],

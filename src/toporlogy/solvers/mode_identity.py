@@ -115,7 +115,8 @@ class Followed:
 
     @property
     def crossings(self) -> list[tuple[float, int, int]]:
-        """(p between two values, mode, mode) where two modes change their places."""
+        """(p between two values, mode, mode) where two modes change their places. Two that cross twice within one step
+        are back in their places and are not seen: give enough values."""
         out = []
         for s in range(1, len(self.p)):
             a, b = self.order[s - 1], self.order[s]

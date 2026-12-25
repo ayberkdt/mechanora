@@ -277,6 +277,9 @@ class MeshModal(Modal):
         self.n_eigen_solves += 1
         return lowest_modes(K, M, lambda b: fact.solve(b).reshape(-1), k, self.sigma, self.tol)
 
+    def static(self, E_active: np.ndarray, b: np.ndarray) -> np.ndarray:
+        return np.asarray(self.elastic.factorized(np.asarray(E_active, float))[1].solve(b)).reshape(np.shape(b))
+
     def element_modal_energies(self, modes: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
         pe = modes[self.edof]
         kq, mq = (np.einsum("eak,eab,ebk->ek", pe, A, pe, optimize=True) for A in (self.elastic.ke, self.me))
