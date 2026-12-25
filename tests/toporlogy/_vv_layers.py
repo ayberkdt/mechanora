@@ -182,6 +182,7 @@ FILE_LAYERS: dict[str, tuple[str, ...]] = {
     "test_resonance.py": ("U", "AN", "IS"),
     "test_reduced_response.py": ("U", "AN", "IS", "PF"),
     "test_band_design.py": ("U", "IS", "OG", "E2E"),
+    "test_transient_response.py": ("U", "AN", "IS"),
     "test_implicit.py": ("U", "OG"),
     "test_mode_tracking.py": ("U", "AN"),
     "test_sweep_resume.py": ("IC",),
