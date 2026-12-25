@@ -31,6 +31,25 @@ Every model is a function g(s) of the exponent of the motion e^{st}, with its de
 | DM7 | Caughey: prescribed ratios, Rayleigh, edge of the negative band against a square root, poles of a matrix with this damping | 1e-14 times the condition; 1e-14; 1e-12; 1e-10 | rounding, magnified by the condition that the function reports |
 | DM8 | refusals: structural damping off the axis, values out of range, equal frequencies, internal variables of a power law | — | — |
 
-## Result
+## Result (2026-12-25)
 
-Not run yet.
+First run: 4 passed, 4 failed; log `docs/olcumler/dy10_ilk_kosu.txt`. Last run: 8 of 8, `dy10_son_kosu.txt`. The module was not changed between the two.
+
+| ID | Measured | |
+|---|---|---|
+| DM1 | 4.5e-16; derivatives 2.2e-11; stiffness from the loss alone 1.2e-11; with a loss factor of 0.2 the stiffness grows by 34 % per decade | passed |
+| DM2 | inversion of the Laplace transform 6.3e-15, ODE 5.2e-13, transfer function 6.8e-16 | the reference failed first, see below |
+| DM3 | 24 of 24 poles, 2.1e-14; energies: 0.17 % at a loss factor of 0.015, 0.46 % at 0.15; order 0.98 | **missed as registered**: order 0.44 |
+| DM4 | 207 bands of 200 series, ends 1.3e-14; a band 0.08 % wide found that 401 points do not see; work per cycle 2e-11 | passed |
+| DM5 | closed form 6.8e-10 (time −1e-9 instead of 0); −0.25 %, −2.5 % and −10.9 % of the amplitude for η = 0.01, 0.1 and 0.5; causal model 0 | passed |
+| DM6 | 3.4e-16; structural damping over four decades misses by 24 % whatever the number of terms, the constant loss model 4.7e-8; spread 0.94 to 1.03 of the bound | **missed as registered**: four combinations known, not three |
+| DM7 | 9.6e-18 of the condition 2591; Rayleigh 0; edge 0; the poles as prescribed, the one above the edge grows | a wrong field name in the test |
+| DM8 | all refused | passed |
+
+**DM2.** Talbot's contour with 60 points does not enclose the poles at the last time (|Im s| t = 36) and missed by 2.1e-5. 160 points and 60 digits do.
+
+**DM3.** The estimate from energies has a linear and a quadratic error of opposite sign here, and at the three registered loss factors they nearly cancel. Between 0.001 and 0.01 the order is 0.98. The error itself stays below 0.5 % up to a loss factor of 0.15 of the soft part.
+
+**DM6.** With 40 frequencies and 1 % noise the second moment of the two times is known better than I had guessed. The statement that matters holds: the two amplitudes have a spread of 312 % and the two times one of 63 and 66 %, while the curve is fitted to the noise.
+
+**What follows for users.** A loss factor alone is enough at one resonance. Over a band of decades it contradicts itself: no passive solid follows it closer than 24 % at 0.3 over four decades. Use `ConstantLoss` or a relaxation series there. A fit with a negative term is not wrong by itself; `active_bands` says where it would feed a vibration.

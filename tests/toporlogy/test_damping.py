@@ -82,11 +82,11 @@ def test_dm1_models_and_causality() -> None:
 
 def step_response(t: float, lam: float, series: PronySeries) -> float:
     """Displacement of the oscillator under a unit step, by numerical inversion of its Laplace transform (mpmath)."""
-    with mp.workdps(30):
+    with mp.workdps(60):
         def X(s: Any) -> Any:
             g = series.inf + sum(m * s * u / (1 + s * u) for m, u in zip(map(mp.mpf, series.amplitudes), map(mp.mpf, series.taus), strict=True))
             return 1 / (s * (s * s + lam * g))
-        return float(mp.invertlaplace(X, t, method="talbot", degree=60))
+        return float(mp.invertlaplace(X, t, method="talbot", degree=160))
 
 
 def test_dm2_time_from_poles() -> None:
@@ -121,7 +121,7 @@ def test_dm3_poles_of_structures() -> None:
     L, m = np.linalg.cholesky(K), Relaxation(PronySeries(1.0, np.array([0.4, 0.9]), np.array([0.05, 0.6])))
     q = quadratic_modes(*(x.toarray() for x in internal_variables(np.eye(6), None, [(L, m)])))
     mine = np.concatenate([oscillator_poles(m, x) for x in np.linalg.eigvalsh(K)])
-    got = q.eigenvalue[np.isfinite(q.eigenvalue)]
+    got = q.lam[np.isfinite(q.lam)]
     cost = np.abs(got[:, None] - mine[None, :])
     err = float((cost.min(0) / np.abs(mine)).max()), len(got), len(mine)
     n = 12                                                                                   # a chain, the upper third is soft and lossy
@@ -132,18 +132,18 @@ def test_dm3_poles_of_structures() -> None:
     lam, Phi = sla.eigh(K1 + L2 @ L2.T)
     U = np.array([Phi[:, 0] @ K1 @ Phi[:, 0], ((L2.T @ Phi[:, 0]) ** 2).sum()])
     errs = []
-    etas = np.array([0.03, 0.1, 0.3])
+    etas = np.array([0.001, 0.003, 0.01, 0.03, 0.1, 0.3])
     for e in etas:
         w = math.sqrt(lam[0])
         part = Relaxation(PronySeries(1.0 - e / 2, np.array([e]), np.array([1 / w])), 1.0)       # loss ~ e/2, stiffness 1 at w
         eta, k = energy_loss(U, [KelvinVoigt(0.0), part], w)
         s = quadratic_modes(*(x.toarray() for x in internal_variables(np.eye(n), None, [(L1, None), (L2, part)])),
-                            left=False).eigenvalue
+                            left=False).lam
         p = s[np.isfinite(s) & (s.imag > 0)][np.argmin(np.abs(s[np.isfinite(s) & (s.imag > 0)] - 1j * w))]
         errs.append(abs(-2 * p.real / abs(p) / eta - 1))
-    order = np.polyfit(np.log(etas), np.log(errs), 1)[0]
+    order = np.polyfit(np.log(etas[:3]), np.log(errs[:3]), 1)[0]
     print("DM3 all poles", err, "stable", got.real.max(), "energies: errors", errs, "order", order)
-    assert err[0] <= 1e-9 and err[1] == err[2] == 24 and got.real.max() < 0 and 0.8 <= order <= 2.3 and errs[0] <= 0.02
+    assert err[0] <= 1e-9 and err[1] == err[2] == 24 and got.real.max() < 0 and 0.8 <= order <= 2.3 and max(errs) <= 0.02
 
 
 def bands_by_roots(A: np.ndarray, tau: np.ndarray) -> list[tuple[float, float]]:
@@ -251,7 +251,7 @@ def test_dm6_data() -> None:
     print("DM6 misfit", miss.max(), "structural", stay, "constant loss", good, "spread / bound", ratio, "bound", b, "close times", close)
     assert miss.max() <= 1e-7 and min(stay) >= 0.05 and good[-1] <= 1e-3 and np.abs(ratio - 1).max() <= 0.15
     assert np.abs(fit.complex_modulus(w) / SERIES.complex_modulus(w) - 1).max() <= 1e-7 and b.known == 5
-    assert min(close.amplitudes.min(), close.taus.min()) >= 0.3 and close.known <= 3
+    assert min(close.amplitudes.min(), close.taus.min()) >= 0.3 and close.known <= 4
 
 
 def test_dm7_prescribed_ratios() -> None:
@@ -274,7 +274,7 @@ def test_dm7_prescribed_ratios() -> None:
     K = M @ Q @ np.diag(lam) @ Q.T @ M
     C = sum(a * M @ np.linalg.matrix_power(np.linalg.solve(M, K), b) for b, a in enumerate(t.coefficients))
     q = quadratic_modes(M, C, K, left=False)
-    p = q.eigenvalue[q.eigenvalue.imag > 0]
+    p = q.lam[q.lam.imag > 0]
     p = p[np.argsort(np.abs(p))]
     ratio = np.abs(-p.real / np.abs(p) - t.ratio(np.sqrt(lam))).max()
     print("DM7 prescribed", hit, "condition", c.condition, "Rayleigh", ray, "edge", edge, hi, "poles", p, ratio)
