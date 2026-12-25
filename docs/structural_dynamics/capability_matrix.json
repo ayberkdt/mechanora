@@ -1953,11 +1953,15 @@
 "section": "4.1. Zaman integrasyonu",
 "item": "Lie-group integration, uygun dönel sistemlerde.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
-"note": "",
-"slice": ""
+"now": 3,
+"code": [
+"core/rigid_motion.py:integrate_rotation"
+],
+"tests": [
+"test_rigid_motion.py"
+],
+"note": "katı cisim",
+"slice": "DY2"
 },
 {
 "wp": "WP04",
@@ -7265,5 +7269,66 @@
 ],
 "note": "",
 "slice": "DY1"
+},
+{
+"wp": "EK",
+"section": "",
+"item": "Serbest dönmenin kapalı çözümü: açısal hız ve yönelim.",
+"before": 0,
+"now": 3,
+"code": [
+"core/rigid_motion.py:FreeRotation"
+],
+"tests": [
+"test_rigid_motion.py"
+],
+"note": "",
+"slice": "DY2"
+},
+{
+"wp": "EK",
+"section": "",
+"item": "Açısal momentumu koruyan dönme integratörleri (2., 4., 6. mertebe).",
+"before": 0,
+"now": 3,
+"code": [
+"core/rigid_motion.py:integrate_rotation"
+],
+"tests": [
+"test_rigid_motion.py"
+],
+"note": "",
+"slice": "DY2"
+},
+{
+"wp": "EK",
+"section": "",
+"item": "Spin kararlılığı: üç eksen, iç sönüm, yutasyon frekansı.",
+"before": 0,
+"now": 3,
+"code": [
+"core/rigid_motion.py:spin_verdict"
+],
+"tests": [
+"test_rigid_motion.py"
+],
+"note": "",
+"slice": "DY2"
+},
+{
+"wp": "EK",
+"section": "",
+"item": "Kütleçekim gradyanı torku ve yörüngede küçük dönmeler.",
+"before": 0,
+"now": 3,
+"code": [
+"core/rigid_motion.py:gravity_gradient_torque",
+"core/rigid_motion.py:libration_eigenvalues"
+],
+"tests": [
+"test_rigid_motion.py"
+],
+"note": "dairesel yörünge",
+"slice": "DY2"
 }
 ]

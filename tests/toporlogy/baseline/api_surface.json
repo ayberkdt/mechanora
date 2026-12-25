@@ -3666,6 +3666,34 @@
    "class": "MaterialRegions"
   }
  },
+ "toporlogy.core.rigid_motion": {
+  "FreeRotation": {
+   "attrs": [
+    "attitude",
+    "period",
+    "rates"
+   ],
+   "class": "FreeRotation"
+  },
+  "RotationHistory": {
+   "attrs": [
+    "energy",
+    "momentum_in_space",
+    "rates"
+   ],
+   "class": "RotationHistory"
+  },
+  "SpinVerdict": {
+   "attrs": [
+    "stable"
+   ],
+   "class": "SpinVerdict"
+  },
+  "gravity_gradient_torque": "gravity_gradient_torque(J,position,mu)",
+  "integrate_rotation": "integrate_rotation(J,w0,dt,steps,R0,torque,method,order,keep)",
+  "libration_eigenvalues": "libration_eigenvalues(roll,pitch,yaw)",
+  "spin_verdict": "spin_verdict(J,axis,rtol)"
+ },
  "toporlogy.core.sandwich": {
   "CoreData": {
    "attrs": [

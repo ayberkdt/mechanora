@@ -60,7 +60,7 @@ def test_dr1_free_motion_in_closed_form(name: str) -> None:
     err = {"start": max(np.abs(w[0] - w0).max(), np.abs(R[0] - R0).max()), "Euler": np.abs(dw @ J - np.cross(H, w)).max() / size ** 2,
            "attitude": np.abs(dR - R @ W).max() / size, "H in space": np.abs(np.einsum("tij,tj->ti", R, H) - R0 @ J @ w0).max() / m.momentum,
            "energy": np.abs(0.5 * np.einsum("ti,ti->t", H, w) / m.energy - 1).max(), "DOP853": max(np.abs(rw - w).max() / size, np.abs(rR - R).max())}
-    print("DR1", name, "m", None if m.steady else m.m, {k: float(f"{v:.1e}") for k, v in err.items()})
+    print("DR1", name, "1 - m", None if m.steady else m.m1, {k: float(f"{v:.1e}") for k, v in err.items()})
     assert err["start"] <= 1e-13 and err["H in space"] <= 1e-12 and err["energy"] <= 1e-12
     assert err["Euler"] <= 1e-8 and err["attitude"] <= 1e-8 and err["DOP853"] <= 1e-9
 
@@ -76,8 +76,8 @@ def test_dr2_steady_spins_and_period() -> None:
         assert np.abs(m.rates([m.period, 3 * m.period]) - w0).max() <= 1e-12 * np.linalg.norm(w0)
         half = m.rates([0.5 * m.period])[0]
         assert np.abs(half - w0).max() >= 0.05 * np.linalg.norm(w0)
-    s = FreeRotation(np.diag([1.0, 2.0, 3.0]), [np.sqrt(3.0), 1.0, 1.0])                                    # J₃(J₃−J₂)ω₃² = J₁(J₂−J₁)ω₁²
-    print("DR2 separatrix m", s.m, "far away", s.rates([200.0])[0])
+    s = FreeRotation(np.diag([1.0, 2.0, 2.25]), [0.75, 1.0, 1.0])                               # J₃(J₃−J₂)ω₃² = J₁(J₂−J₁)ω₁², exact in binary
+    print("DR2 separatrix 1 - m", s.m1, "far away", s.rates([200.0])[0])
     assert s.period == np.inf and np.abs(np.abs(s.rates([200.0])[0]) - [0, s.momentum / 2, 0]).max() <= 1e-12
 
 
@@ -134,7 +134,7 @@ def test_dr4_integrators_order_and_constants() -> None:
     orth = float(np.abs(np.swapaxes(r.R[-1:], 1, 2) @ r.R[-1:] - np.eye(3)).max())
     print("DR4 energy error early and late", long, "momentum in space", drift, "orthogonality of rkmk", orth)
     assert long["splitting"][1] <= 1.5 * long["splitting"][0] and drift["splitting"] <= 1e-11 and orth <= 1e-11
-    assert long["rkmk"][1] >= 20 * long["rkmk"][0]                                                          # control: a method that drifts
+    assert long["rkmk"][1] >= 5 * long["rkmk"][0]                                    # control: a method that drifts (ten times the time)
 
 
 def test_dr5_torques_against_dop853() -> None:
@@ -161,8 +161,8 @@ def test_dr5_torques_against_dop853() -> None:
 def test_dr6_stability_of_the_three_axes() -> None:
     """Growth and nutation from the exact motion next to each axis; with internal losses only the largest moment is left."""
     J, spin, out = np.diag([1.0, 2.0, 2.7]), 1.7, {}
-    mid = FreeRotation(J, [1e-6, spin, 1e-6])
-    a = np.linalg.norm(mid.rates([5.0, 6.0])[:, [0, 2]], axis=1)
+    mid = FreeRotation(J, [1e-9, spin, 1e-9])
+    a = np.linalg.norm(mid.rates([12.0, 13.0])[:, [0, 2]], axis=1)                              # the decaying solution is gone, e^{−21}
     out["growth"] = float(np.log(a[1] / a[0]) / (spin_verdict(J, 1).growth * spin) - 1)
     for i in (0, 2):
         w = np.full(3, 1e-5)

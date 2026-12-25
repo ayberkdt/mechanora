@@ -53,6 +53,8 @@ $$\omega_1=\sqrt{\tfrac{2TJ_3-H^2}{J_1(J_3-J_1)}}\,\mathrm{cn}\,\tau,\quad \omeg
 
 $$\tau=t\sqrt{\tfrac{(J_3-J_2)(H^2-2TJ_1)}{J_1J_2J_3}},\qquad k^2=\tfrac{(J_2-J_1)(2TJ_3-H^2)}{(J_3-J_2)(H^2-2TJ_1)}.$$
 
+Yönelim de kapalıdır: H çevresindeki dönme φ(t) = Ht/J₃ + (H/λ)(1/J₁ − 1/J₃) Π(n; am τ | k²), n = −J₃(J₂ − J₁)/(J₁(J₃ − J₂)). Ortanca eksenin yakınında 1 − k² sıfıra gider ve k² içinde basamaklarını yitirir; bu yüzden 1 − k² doğrudan durumdan hesaplanır.
+
 **Kararlılık.** i ekseni çevresinde Ω ile dönüşün küçük sapmaları s² = −Ω²(J_i − J_j)(J_i − J_k)/(J_jJ_k) ile büyür ya da salınır: en büyük ve en küçük eksen salınımlı, ortanca eksen üstel. İç sönüm enerjiyi düşürür, momentumu düşürmez; verilen H'de en küçük enerji H²/2J₃ olduğundan **yalnız en büyük eksen** kararlı kalır.
 
 **Montgomery açısı.** Bir polhod periyodu T sonra cisim, H çevresinde ΔΘ = 2ET/H − Λ kadar dönmüş olur; Λ, Π̂'nin birim kürede çevrelediği katı açıdır. Bu, yönelimin integratörden bağımsız sınamasıdır.

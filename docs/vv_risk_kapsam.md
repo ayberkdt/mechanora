@@ -4,12 +4,12 @@ Kaynak: `tests/toporlogy/_vv_layers.py` (dosya → katman sınıflaması elle, d
 
 | Katman | core | geometry | boundary | design | fem | solvers | optimization | optimizers | configuration | execution | post | references |
 |:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| U unit / property | 82/1108 | 3/30 | 1/11 | 16/197 | 52/635 | 11/142 | 45/559 | 16/183 | 23/269 | 10/87 | 7/91 | — |
+| U unit / property | 83/1116 | 3/30 | 1/11 | 16/197 | 52/635 | 11/142 | 45/559 | 16/183 | 23/269 | 10/87 | 7/91 | — |
 | MP material point | 69/854 | — | — | 10/150 | 37/394 | 2/44 | 24/275 | 8/127 | 8/109 | 1/13 | 4/55 | — |
 | EL element patch / quadrature | 30/342 | — | — | 3/32 | 37/443 | 3/55 | 8/101 | 4/48 | 4/55 | 2/23 | 3/40 | — |
 | AS assembly / BC / reactions | 49/592 | 1/23 | 7/77 | 4/93 | 54/632 | 10/129 | 11/188 | 3/77 | 8/129 | 1/19 | 1/20 | — |
-| AN analytical / MMS | 112/1380 | — | 1/11 | 13/205 | 104/1181 | 13/183 | 59/695 | 18/228 | 27/333 | 7/63 | 4/59 | — |
-| IS independent solver / implementation | 79/924 | — | 1/14 | 9/159 | 70/877 | 13/206 | 32/387 | 12/165 | 21/277 | 6/65 | 3/47 | — |
+| AN analytical / MMS | 113/1388 | — | 1/11 | 13/205 | 104/1181 | 13/183 | 59/695 | 18/228 | 27/333 | 7/63 | 4/59 | — |
+| IS independent solver / implementation | 80/932 | — | 1/14 | 9/159 | 70/877 | 13/206 | 32/387 | 12/165 | 21/277 | 6/65 | 3/47 | — |
 | OG optimization / KKT / gradient | 57/656 | — | 4/40 | 27/305 | 75/783 | 8/104 | 84/826 | 36/399 | 43/481 | 14/146 | 4/69 | — |
 | E2E end-to-end geometry | 19/203 | 5/39 | — | 7/60 | 20/215 | — | 25/226 | 8/77 | 19/159 | 10/68 | 13/114 | — |
 | IC integration / compatibility | 39/388 | 2/34 | 4/30 | 18/195 | 40/392 | 2/10 | 42/402 | 17/172 | 59/577 | 29/249 | 4/35 | 1/11 |
@@ -258,6 +258,7 @@ Katman sınıflaması (dosya → katmanlar):
 - `test_research_examples.py`: IC
 - `test_residual.py`: AS
 - `test_result_contract.py`: IC, OG
+- `test_rigid_motion.py`: U, AN, IS
 - `test_robust.py`: OG
 - `test_rom.py`: IS, AN
 - `test_saddle.py`: U, AN, IS

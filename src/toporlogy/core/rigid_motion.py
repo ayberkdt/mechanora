@@ -6,7 +6,8 @@ mass in body axes and Π̇ = Π × ω + τ. Without a torque R Π and the energy
 used inside; inertia tensors of any orientation are accepted.
 
 **Free motion** (:class:`FreeRotation`). The tip of ω runs around the principal axis that is called 3 here: the one of
-the largest moment when H² > 2TJ₂, the one of the smallest otherwise. With Jacobi functions of the parameter m,
+the largest moment when H² > 2TJ₂, the one of the smallest otherwise. With Jacobi functions of the parameter m, of which
+1 − m is carried because it vanishes on the separatrix between the two,
 
     ω₁ = w₁ cn u,   ω₂ = ± w₂ sn u,   ω₃ = ± w₃ dn u,   u = λt + u₀ ,
 
@@ -38,7 +39,7 @@ from dataclasses import dataclass
 from typing import Any
 
 import numpy as np
-from scipy.special import ellipj, ellipk, ellipkinc, elliprf, elliprj
+from scipy.special import elliprf, elliprj
 
 from toporlogy.core.mass_properties import EQUAL, principal_axes
 from toporlogy.core.tensor import check_rotation, rotation_from_rotvec
@@ -54,15 +55,34 @@ COMPOSITION = {2: (1.0,), 4: (1.0 / (4.0 - 4.0 ** (1.0 / 3.0)),) * 2 + (1.0 - 4.
                6: (*_W6, 1.0 - 2.0 * sum(_W6), *_W6[::-1])}
 
 
-def _third_kind(n: float, am: np.ndarray, m: float) -> np.ndarray:
-    """Incomplete elliptic integral Π(n; am | m) = ∫ dθ/((1 − n sin²θ) √(1 − m sin²θ)) for any amplitude."""
+def _jacobi(u: np.ndarray, m1: float) -> np.ndarray:
+    """Amplitude am(u | 1 − m1) by the arithmetic–geometric mean. The complementary parameter m1 is the argument: near
+    the separatrix it is tiny, and 1 − m would not hold its digits."""
+    if m1 <= 0.0:
+        return np.asarray(2.0 * np.arctan(np.tanh(0.5 * u)))                  # Gudermannian: sn = tanh, cn = 1/cosh
+    a, b = 1.0, math.sqrt(m1)
+    ratios: list[float] = []
+    while len(ratios) < 12 and (not ratios or abs(ratios[-1]) > 1e-17):
+        a, b, c = 0.5 * (a + b), math.sqrt(a * b), 0.5 * (a - b)
+        ratios.append(c / a)
+    am = 2.0 ** len(ratios) * a * u
+    for r in reversed(ratios):
+        am = 0.5 * (am + np.arcsin(r * np.sin(am)))
+    return np.asarray(am)
+
+
+def _incomplete(am: np.ndarray, m1: float, n: float | None = None) -> np.ndarray:
+    """Incomplete elliptic integral of the first kind, F(am | m) = ∫ dθ/√(1 − m sin²θ), or with ``n`` of the third kind,
+    ∫ dθ/((1 − n sin²θ) √(1 − m sin²θ)), for any amplitude; m = 1 − ``m1``."""
     k = np.round(am / math.pi)
     s, c = np.sin(am - k * math.pi), np.cos(am - k * math.pi)
-    d, p = 1.0 - m * s * s, 1.0 - n * s * s
-    part = s * elliprf(c * c, d, 1.0) + n / 3.0 * s ** 3 * elliprj(c * c, d, 1.0, p)
-    if m >= 1.0:                                                            # one half turn takes for ever
+    d = c * c + m1 * s * s                                                  # 1 − m s² without cancellation
+    part = s * elliprf(c * c, d, 1.0)
+    if n is not None:
+        part = part + n / 3.0 * s ** 3 * elliprj(c * c, d, 1.0, 1.0 - n * s * s)
+    if m1 <= 0.0:                                                           # half a turn takes for ever
         return np.asarray(part)
-    whole = elliprf(0.0, 1.0 - m, 1.0) + n / 3.0 * elliprj(0.0, 1.0 - m, 1.0, 1.0 - n)
+    whole = elliprf(0.0, m1, 1.0) + (0.0 if n is None else n / 3.0 * elliprj(0.0, m1, 1.0, 1.0 - n))
     return np.asarray(part + 2.0 * k * whole)
 
 
@@ -97,22 +117,27 @@ class FreeRotation:
         self._amplitude = (math.sqrt(num / (j1 * (j3 - j1))), math.sqrt(num / (j2 * (j3 - j2))),
                            math.sqrt(den / (j3 * (j3 - j1))))
         self.rate = math.sqrt((j3 - j2) * den / (j1 * j2 * j3))
-        self.m = min(max((j2 - j1) * num / ((j3 - j2) * den), 0.0), 1.0)
+        # 1 − m, zero on the separatrix between the motions about axis 1 and those about axis 3
+        near = j3 * (j3 - j2) * v[2] ** 2 - j1 * (j2 - j1) * v[0] ** 2
+        self.m1 = min(max((j3 - j1) * near / ((j3 - j2) * den), 0.0), 1.0)
         s3 = 1.0 if v[2] >= 0.0 else -1.0
         self._sign = (1.0, s3 * math.copysign(1.0, j3 - j2), s3)
         self._am0 = math.atan2(self._sign[1] * v[1] / self._amplitude[1], v[0] / self._amplitude[0])
-        self._u0 = float(ellipkinc(self._am0, self.m))
+        self._u0 = float(_incomplete(np.array(self._am0), self.m1))
         self._Q = self.R0 @ A @ self._euler(np.zeros(1))[0].T
 
     @property
     def period(self) -> float:
         """Time after which ω returns in body axes, 4K(m)/λ; 0 for a steady spin, inf on the separatrix."""
-        return 0.0 if self.steady else math.inf if self.m >= 1.0 else float(4.0 * ellipk(self.m) / self.rate)
+        return 0.0 if self.steady else math.inf if self.m1 == 0.0 else float(4.0 * elliprf(0.0, self.m1, 1.0)
+                                                                              / self.rate)
 
     def _principal_rates(self, t: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
-        sn, cn, dn, am = ellipj(self.rate * t + self._u0, self.m)
+        am = _jacobi(self.rate * t + self._u0, self.m1)
+        sn, cn = np.sin(am), np.cos(am)
+        dn = np.sqrt(cn * cn + self.m1 * sn * sn)
         a, s = self._amplitude, self._sign
-        return np.stack([s[0] * a[0] * cn, s[1] * a[1] * sn, s[2] * a[2] * dn], axis=-1), np.asarray(am)
+        return np.stack([s[0] * a[0] * cn, s[1] * a[1] * sn, s[2] * a[2] * dn], axis=-1), am
 
     def _euler(self, t: np.ndarray) -> np.ndarray:
         """(nt, 3, 3) attitude of the axes 1, 2, 3 against axes whose third one lies along the angular momentum."""
@@ -120,8 +145,8 @@ class FreeRotation:
         j1, j2, j3 = self._j
         h, H = v * np.array([j1, j2, j3]) / self.momentum, self.momentum      # the angular momentum in body axes
         n = -j3 * (j2 - j1) / (j1 * (j3 - j2))
-        phi = H * t / j3 + H / self.rate * (1.0 / j1 - 1.0 / j3) * (_third_kind(n, am, self.m)
-                                                                    - _third_kind(n, np.array(self._am0), self.m))
+        phi = H * t / j3 + H / self.rate * (1.0 / j1 - 1.0 / j3) * (_incomplete(am, self.m1, n)
+                                                                    - _incomplete(np.array(self._am0), self.m1, n))
         across = np.hypot(h[..., 0], h[..., 1])
         sp, cp = h[..., 0] / across, h[..., 1] / across                      # R = Rz(φ) Rx(θ) Rz(ψ)
         cf, sf, ct, st, z = np.cos(phi), np.sin(phi), h[..., 2], across, np.zeros_like(phi)

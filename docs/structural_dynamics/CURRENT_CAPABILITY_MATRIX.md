@@ -16,7 +16,7 @@ Sınıf 3 deneysel doğrulama anlamına gelmez: referans kapalı biçim, ikinci 
 | [WP01](#wp01) | Spektral mekanik ve modal analiz | 71 | 13 / 16 / 6 / 36 | 13 / 16 / 6 / 36 |
 | [WP02](#wp02) | Rezonans ve frekans alanı | 52 | 1 / 7 / 6 / 38 | 1 / 7 / 6 / 38 |
 | [WP03](#wp03) | Sönüm | 22 | 0 / 4 / 7 / 11 | 0 / 4 / 7 / 11 |
-| [WP04](#wp04) | Zaman alanı ve doğrusal olmayan dinamik | 46 | 0 / 3 / 3 / 40 | 0 / 3 / 3 / 40 |
+| [WP04](#wp04) | Zaman alanı ve doğrusal olmayan dinamik | 46 | 0 / 3 / 3 / 40 | 1 / 3 / 3 / 39 |
 | [WP05](#wp05) | Rastgele titreşim ve şok | 25 | 5 / 7 / 1 / 12 | 5 / 7 / 1 / 12 |
 | [WP06](#wp06) | Rotor, aeroelastisite, bağlaşık dinamik | 26 | 0 / 0 / 0 / 26 | 0 / 0 / 0 / 26 |
 | [WP07](#wp07) | Yorulma | 50 | 0 / 0 / 20 / 30 | 0 / 0 / 20 / 30 |
@@ -30,7 +30,7 @@ Sınıf 3 deneysel doğrulama anlamına gelmez: referans kapalı biçim, ikinci 
 | [WP15](#wp15) | Doğrulama ve validasyon | 66 | 15 / 6 / 5 / 40 | 15 / 6 / 5 / 40 |
 | [WP16](#wp16) | Bilimsel güvence, YKN, Uncertis | 13 | 0 / 3 / 0 / 10 | 0 / 3 / 0 / 10 |
 | [WP17](#wp17) | Demonstrasyonlar | 21 | 0 / 0 / 0 / 21 | 0 / 0 / 0 / 21 |
-| [EK](#ek) | Kütle, atalet, momentum ve dönme (programa ek istek) | 7 | 0 / 3 / 0 / 4 | 6 / 1 / 0 / 0 |
+| [EK](#ek) | Kütle, atalet, momentum ve dönme (programa ek istek) | 11 | 0 / 3 / 0 / 8 | 10 / 1 / 0 / 0 |
 
 ## WP01
 
@@ -212,7 +212,7 @@ Zaman alanı ve doğrusal olmayan dinamik.
 | Implicit dynamics. | 2 | 2 | `fem/dynamics_newmark.py:Newmark` | `test_newmark.py` | — | doğrusal |
 | Energy-momentum methods. | 0 | 0 | — | — | — | — |
 | Adaptive time integration. | 0 | 0 | — | — | — | — |
-| Lie-group integration, uygun dönel sistemlerde. | 0 | 0 | — | — | — | — |
+| Lie-group integration, uygun dönel sistemlerde. | 0 | 3 | `core/rigid_motion.py:integrate_rotation` | `test_rigid_motion.py` | DY2 | katı cisim |
 | Kararlılık. | 1 | 1 | `fem/dynamics_newmark.py:Newmark` | `test_newmark.py` | — | — |
 | Sayısal sönüm. | 0 | 0 | — | — | — | — |
 | Faz hatası. | 0 | 0 | — | — | — | — |
@@ -740,3 +740,7 @@ Kütle, atalet, momentum ve dönme (programa ek istek).
 | Statik ve dinamik balans, iki düzlemde düzeltme, yatak kuvvetleri. | 0 | 3 | `core/mass_properties.py:Unbalance` | `test_mass_distribution.py` | DY1 | — |
 | Tasarım kısıtı olarak merkez, atalet, spin kararlılığı ve eksen eğikliği; taşınan donanımla. | 2 | 3 | `optimization/mass_responses.py:SpinStability`<br>`optimization/mass_responses.py:AxisTilt` | `test_mass_distribution.py` | DY1 | YAML yalnız ızgarada; kabuk yok |
 | Bitmiş parçanın kütle raporu: tasarım, 0/1 geometri, yüzey. | 0 | 2 | `configuration/components/mechanical.py:mass_report` | `test_mass_distribution.py` | DY1 | — |
+| Serbest dönmenin kapalı çözümü: açısal hız ve yönelim. | 0 | 3 | `core/rigid_motion.py:FreeRotation` | `test_rigid_motion.py` | DY2 | — |
+| Açısal momentumu koruyan dönme integratörleri (2., 4., 6. mertebe). | 0 | 3 | `core/rigid_motion.py:integrate_rotation` | `test_rigid_motion.py` | DY2 | — |
+| Spin kararlılığı: üç eksen, iç sönüm, yutasyon frekansı. | 0 | 3 | `core/rigid_motion.py:spin_verdict` | `test_rigid_motion.py` | DY2 | — |
+| Kütleçekim gradyanı torku ve yörüngede küçük dönmeler. | 0 | 3 | `core/rigid_motion.py:gravity_gradient_torque`<br>`core/rigid_motion.py:libration_eigenvalues` | `test_rigid_motion.py` | DY2 | dairesel yörünge |
