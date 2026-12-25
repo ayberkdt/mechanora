@@ -3,7 +3,6 @@ from __future__ import annotations
 
 import json
 import math
-from functools import lru_cache
 from types import SimpleNamespace
 from typing import Any
 
@@ -56,9 +55,16 @@ def oblique(M: int, seed: int) -> np.ndarray:
     return np.asarray((r[..., 0] / s[0]) ** 2 + (r[..., 1] / s[1]) ** 2 < 1)
 
 
-def holes(M: int) -> PeriodicCell:
+def holes(M: int, light: float = 1e-9) -> PeriodicCell:
     """A solid frame about a hole of light stiff nothing."""
-    return cell(M, ~square(M, 0.3), E=(1e-6, 1.0), rho=(1e-9, 1.0))
+    return cell(M, ~square(M, 0.3), E=(1e-6, 1.0), rho=(light, 1.0))
+
+
+def blocks() -> PeriodicCell:
+    """Heavy blocks joined by thin ligaments, holes between them; the void five times as fast as the solid."""
+    b = np.zeros((8, 8), bool)
+    b[1:7, 1:7] = b[3:5, :] = b[:, 3:5] = True
+    return cell(8, b, E=(1e-6, 1.0), rho=(4e-8, 1.0))
 
 
 # ---------------------------------------------------------------------------------------------------- solver
@@ -111,9 +117,14 @@ def test_bw2_a_uniform_medium() -> None:
         for name, p in (("somewhere", rng.uniform(-np.pi, np.pi, dim)), ("at rest", np.zeros(dim)), ("corner", np.full(dim, np.pi))):
             want = np.sort(np.concatenate([f((p + 2 * np.pi * np.array(m)) / M) for m in np.ndindex(*(M,) * dim)]))[:n]
             got = c.bands(p, n).omega[:n]
-            out[dim, M, name] = float(np.abs(got - want).max() / want[-1])
-    print("BW2", {k: f"{v:.1e}" for k, v in out.items()})
-    assert max(out.values()) <= 1e-9 and max(v for k, v in out.items() if k[2] != "at rest") <= 1e-11
+            out[dim, M, name] = float(np.abs(got ** 2 - want ** 2).max() / want[-1] ** 2)
+    c, A = PeriodicCell.from_grid(Domain((10, 10), 0.1), 1.0, 1.0, 0.3), np.array([[10, 3], [0, 10]])                     # an oblique lattice
+    f, k = stencil(2, 0.1, 0.3), np.array([0.7, -2.1])
+    y = PeriodicCell(c.points, 0.1 * A, c.cells, c.Ke, c.Me, 2, c.kind, c.E, c.rho)
+    want = np.sort(np.concatenate([f(0.1 * k + 2 * np.pi * np.linalg.solve(A.astype(float), np.array(m, float))) for m in np.ndindex(10, 10)]))[:12]
+    out[2, 10, "oblique lattice"] = float(np.abs(y.bands(y.phase(k), 12).omega[:12] ** 2 - want ** 2).max() / want[-1] ** 2)
+    print("BW2 (squares of the frequencies)", {k: f"{v:.1e}" for k, v in out.items()})
+    assert max(out.values()) <= 1e-11
 
 
 def layered(N: int, across: int = 1, nu: float = 0.0) -> PeriodicCell:
@@ -150,12 +161,10 @@ def test_bw3_layers_and_other_lattices() -> None:
     w0, v0 = (np.array([q[k] for q in want]) for k in (0, 1))
     order = np.log2((f[0] - w0) / (f[1] - w0))
     ends = [float(np.abs((4 * a[2] - a[1]) / 3 / b - 1).max()) for a, b in ((f, w0), (v, v0))]
-    c = layered(10, 10, 0.3)
-    turned = PeriodicCell(c.points, [[1.0, 0.0], [0.0, 1.0]], c.cells, c.Ke, c.Me, 2, c.kind, c.E, c.rho)
-    y = PeriodicCell(c.points, [[1.0, 0.3], [0.0, 1.0]], c.cells, c.Ke, c.Me, 2, c.kind, c.E, c.rho)       # layers across x: a shift along y is free
-    k = np.array([0.7, -2.1])
-    same = float(np.abs(y.bands(y.phase(k), 8).omega[:8] / turned.bands(turned.phase(k), 8).omega[:8] - 1).max())
-    one = cell(8, square(8))
+    one, k, same = cell(8, oblique(8, 1)), np.array([0.7, -2.1]), 0.0
+    for lat in ([[1.0, 1.0], [0.0, 1.0]], [[1.0, 0.0], [-2.0, 1.0]]):                                          # other vectors of the same lattice
+        y = PeriodicCell(one.points, lat, one.cells, one.Ke, one.Me, 2, one.kind, one.E, one.rho)
+        same = max(same, float(np.abs(y.bands(y.phase(k), 8).omega[:8] / one.bands(one.phase(k), 8).omega[:8] - 1).max()))
     two = PeriodicCell.from_grid(Domain((16, 8), 0.125), np.tile(one.E.reshape(8, 8), (2, 1)).ravel(), np.tile(one.rho.reshape(8, 8), (2, 1)).ravel(), 0.3)
     both = np.sort(np.concatenate([one.bands([0.9 + a, 0.4], 8).omega[:8] for a in (0.0, np.pi)]))[:8]
     fold = float(np.abs(two.bands([1.8, 0.4], 8).omega[:8] / both - 1).max())
@@ -184,13 +193,13 @@ def test_bw4_a_plate_with_free_surfaces() -> None:
     out = {}
     for k in (1.0, 2.5, 5.0):
         want, err = lamb(k, 5), []
-        for m in (1, 2):
+        for m in (1, 2, 4):
             mesh = rectangle(m, 4 * m, 0.25, 1.0, "Q9")
             c = PeriodicCell.from_mesh(mesh, D_plane_strain(0.3), 1.0, [[0.25, 0.0]])
             err.append(np.abs(c.bands([0.25 * k], 5).omega[:5] / want - 1).max())
-        out[k] = (want.round(5).tolist(), float(err[0]), float(err[1]), float(err[0] / err[1]))
-    print("BW4 (frequencies, error with 4 and with 8 elements through the thickness, ratio)", out)
-    assert all(v[2] <= 1e-4 and v[3] >= 11 for v in out.values())
+        out[k] = (want.round(5).tolist(), *(float(e) for e in err), float(err[1] / err[2]))
+    print("BW4 (frequencies, error with 4, 8 and 16 elements through the thickness, ratio of the last two)", out)
+    assert all(v[3] <= 1e-4 and v[4] >= 11 for v in out.values())
 
 
 # ---------------------------------------------------------------------------------------------------- velocity
@@ -215,14 +224,14 @@ def test_bw5_group_velocity_and_its_limit() -> None:
                 ok = np.isfinite(v).all(axis=1)
                 diff = max(diff, float(np.abs(v[ok] - fd[ok]).max() / np.abs(fd).max()))
         near[name] = round(float(top), 4)
-    c, d = cells["inclusion"], np.array([0.8, 0.6])
-    b = c.bands([0.0, 0.0], 8)
-    g = [i for i in b.groups if len(i) > 1 and b.omega[i[0]] > 0.1 and max(i) < 8][0]
+    c, d = cells["uniform"], np.array([0.8, 0.6])
+    b = c.bands([np.pi, 0.0], 4)                                                                          # two waves there and back
+    g = b.groups[0]
     s = c.group_velocity(b, d)[list(g)]
     e = 1e-4
-    one = (c.bands(e * d, 8, b).omega[list(g)] - b.omega[list(g)]) / e
+    one = (c.bands(b.phase + e * d, 4, b).omega[list(g)] - b.omega[list(g)]) / e
     print("BW5 against differences", diff, "largest share of the limit", near, "where bands", g, "meet: slopes", s, "one-sided", one)
-    assert diff <= 1e-6 and over <= 1 + 1e-9 and np.abs(s - one).max() <= 1e-3 and near["uniform"] >= 0.95 and near["layers"] >= 0.8
+    assert diff <= 1e-6 and over <= 1 + 1e-9 and np.abs(s - one).max() <= 1e-3 and near["uniform"] >= 0.95 and near["layers"] >= 0.8 and abs(s).min() > 0.1 and s[0] < 0 < s[-1]
 
 
 # ---------------------------------------------------------------------------------------------------- proof
@@ -243,26 +252,23 @@ def searched(c: PeriodicCell, n: int, samples: int, seed: int) -> tuple[float, f
 def test_bw6_a_gap_for_all_waves() -> None:
     """The enclosures against samples and searches; a cell whose bands overlap; cells without symmetry, where the edges of the zone
     promise a gap that is smaller or not there."""
-    out = {}
-    for name, c, n, tol in (("inclusion", cell(8, square(8)), 3, 0.02), ("holes", holes(8), 3, 0.05), ("oblique", cell(8, oblique(8, 4)), 2, 0.02)):
+    out, lies = {}, {}
+    for name, c, n, tol in (("inclusion", cell(8, square(8)), 3, 0.02), ("holes", blocks(), 3, 0.05), ("oblique", cell(8, oblique(8, 4)), 2, 0.006), ("other", cell(8, oblique(8, 1)), 2, 0.02)):
         g = c.gap(n, tol)
+        W = np.stack([c.bands(p, n + 1).omega[n - 1:n + 1] for p in edges(2, 24)])
+        lo, hi = W[:, 0].max(), W[:, 1].min()
+        lies[name] = (round(float(2 * (hi - lo) / (hi + lo)), 4), np.round(g.width, 4).tolist(), g.open, g.closed)
+        if g.closed:
+            continue
         a, b = searched(c, n, 300, 5)
         mid = 0.5 * (g.bottom[0] + g.top[1])
         out[name] = (g.bottom, a, g.top, b, g.solves, g.open)
-        if not g.closed:
-            assert g.bottom[0] - 1e-6 * mid <= a <= g.bottom[1] and g.top[0] <= b <= g.top[1] + 1e-6 * mid
-            assert g.bottom[1] - g.bottom[0] <= tol * mid * 1.001 and g.top[1] - g.top[0] <= tol * mid * 1.001
-    lies = {}
-    for seed in (4, 1):
-        c = cell(8, oblique(8, seed))
-        W = np.stack([c.bands(p, 3).omega[:3] for p in edges(2, 24)])
-        lo, hi = W[:, 1].max(), W[:, 2].min()
-        g = c.gap(2, 0.02)
-        lies[seed] = (round(2 * (hi - lo) / (hi + lo), 4), np.round(g.width, 4).tolist(), g.open, g.closed)
+        assert g.bottom[0] - 1e-6 * mid <= a <= g.bottom[1] and g.top[0] <= b <= g.top[1] + 1e-6 * mid
+        assert g.bottom[1] - g.bottom[0] <= tol * mid * 1.001 and g.top[1] - g.top[0] <= tol * mid * 1.001
     u = cell(8, np.zeros((8, 8))).gap(2, 0.05)
     print("BW6 (enclosure of the largest below, found; of the smallest above, found; solutions; open)", out, "edges promise, proven", lies, "uniform closed", u.closed)
-    assert out["inclusion"][5] and out["oblique"][5] and u.closed and not u.open
-    assert lies[4][0] > 1.2 * lies[4][1][1] and lies[1][0] > 0.02 and lies[1][3]
+    assert all(v[5] for v in out.values()) and len(out) == 3 and u.closed and not u.open
+    assert lies["oblique"][0] > 1.2 * lies["oblique"][1][1] and lies["other"][0] > 0.02 and lies["other"][3]
     with pytest.raises(RuntimeError, match="boxes of phases are open"):
         cell(8, square(8)).gap(3, 0.001, most=60)
 
@@ -305,7 +311,7 @@ def test_bw7_waves_that_decay() -> None:
 
 
 def finite(b: np.ndarray, N: int, w: float, E: tuple[float, float], rho: tuple[float, float], nu: float) -> float:
-    """Mean motion of the free end of N cells in a row between rollers, whose other end moves by one."""
+    """Mean motion, with its sign, of the free end of N cells in a row between rollers, whose other end moves by one."""
     M = len(b)
     d = Domain((M * N, M), 1.0 / M)
     X = np.asarray(d.node_coords())
@@ -321,7 +327,7 @@ def finite(b: np.ndarray, N: int, w: float, E: tuple[float, float], rho: tuple[f
     u[at[2 * left]] = 1.0
     rest = np.setdiff1d(np.arange(A.shape[0]), held)
     u[rest] = spla.spsolve(A[rest][:, rest], -(A @ u)[rest])
-    return float(np.abs(u[at[2 * right]]).mean())
+    return float(u[at[2 * right]].mean())
 
 
 def parity(q: Any, M: int) -> np.ndarray:
@@ -339,10 +345,12 @@ def test_bw8_a_finite_structure() -> None:
     for share in (0.2, 0.5, 0.8):
         w = g.bottom[1] + share * (g.top[0] - g.bottom[1])
         q = c.decay(w, 0)
-        slow = float(q.decay[parity(q, 8) > 0.5][0])
-        t = [finite(b, N, w, (1.0, 50.0), (1.0, 7.0), 0.3) for N in (3, 5, 7)]
-        out[round(w, 3)] = (slow, math.log(t[1] / t[2]) / 2, float(t[1]))
-    print("BW8 (decay of the wave, of the row per cell, motion after 5 cells)", out)
+        mu = q.mu[(parity(q, 8) > 0.5) & (np.abs(q.mu) < 1)][:2]                                          # both are real here
+        t = [finite(b, N, w, (1.0, 50.0), (1.0, 7.0), 0.3) for N in (5, 7, 9)]
+        rest = [t[i + 1] - float(mu[1].real) ** 2 * t[i] for i in (0, 1)]                                # without the second wave
+        out[round(w, 3)] = (float(-math.log(abs(mu[0]))), math.log(rest[0] / rest[1]) / 2, math.log(t[0] / t[1]) / 2, float(-math.log(abs(mu[1]))), t[0])
+        assert abs(mu.imag).max() == 0.0
+    print("BW8 (decay of the slowest wave, of the row per cell without the second one, as it is, decay of the second one, motion after 5 cells)", out)
     assert all(abs(v[1] / v[0] - 1) <= 1e-6 for v in out.values())
 
 
@@ -430,54 +438,69 @@ def test_bw11_long_waves() -> None:
     assert all(v[1] <= 1e-3 and abs(v[2] - 2) <= 0.05 for v in out.values())
 
 
-def study(n: int, stiffness: float | None, M: int = 16, iterations: int = 60) -> dict[str, Any]:
+def study(n: int, stiffness: float | None, M: int = 16, iterations: int = 60, mirrors: bool = False) -> dict[str, Any]:
     cons: list[dict[str, Any]] = [{"response": "volume", "upper": 0.8}]
     if stiffness is not None:
-        cons += [{"response": {"type": "effective_stiffness", "i": i, "j": i, "negate": True}, "upper": -stiffness} for i in (0, 1)]
+        cons += [{"name": f"C{i}", "response": {"type": "effective_stiffness", "i": i, "j": i, "negate": True}, "upper": -stiffness} for i in (0, 1)]
     return {"material": {"E0": 1.0, "nu": 0.34, "rho": 1.0}, "domain": {"type": "box", "shape": [M, M], "h": 1.0 / M},
             "supports": [{"type": "fixed", "where": {"type": "plane", "axis": "x", "at": "min"}}],
             "load_cases": [{"loads": [{"type": "force", "where": {"type": "plane", "axis": "x", "at": "max"}, "force": [1, 0]}]}],
             "interpolation": {"type": "simp", "penal": 3.0, "emin_ratio": 0.02},
-            "chain": [{"type": "density_filter", "rmin": 1.6, "periodic": True}, {"type": "heaviside_projection", "beta": 1.0}],
-            "objective": {"type": "maximize", "response": {"type": "band_gap", "band": n, "density_ratio": 0.154, "per": 4}}, "constraints": cons,
+            "chain": [{"type": "symmetry", "planes": {"x": "mid", "y": "mid"}}] * mirrors + [{"type": "density_filter", "rmin": 1.6, "periodic": True}, {"type": "heaviside_projection", "beta": 1.0}],
+            "objective": {"type": "maximize", "response": {"type": "band_gap", "band": n, "density_ratio": 0.154, "per": 4}}, "constraints": cons, "optimizer": "mma",
             "schedule": {"type": "beta_continuation", "beta_max": 32, "every": 15}, "run": {"max_iter": iterations}}
 
 
-@lru_cache(maxsize=4)
 def designed(stiffness: float | None) -> np.ndarray:
-    st = build_setup(study(3, stiffness))
+    s = build_setup(study(3, stiffness, mirrors=True)).study
     r2 = ((centres(16) - 0.5) ** 2).sum(-1)
-    res = st.study.run(x0=np.clip(0.3 + 0.6 * np.exp(-r2 / 0.05), 0, 1).ravel(), max_iter=60)
+    res = s.run(x0=np.asarray(s._reduce(np.clip(0.3 + 0.6 * np.exp(-r2 / 0.05), 0, 1).ravel())), max_iter=60)
     return np.asarray(res.xphys.reshape(16, 16) > 0.5)
 
 
+def joined(big: int, lig: int) -> np.ndarray:
+    """Blocks joined by ligaments in the middle of their sides."""
+    b, lo, a = np.zeros((16, 16), bool), (16 - big) // 2, (16 - lig) // 2
+    b[lo:lo + big, lo:lo + big] = b[a:a + lig, :] = b[:, a:a + lig] = True
+    return b
+
+
+@pytest.mark.slow
 def test_bw12_demonstration_a_cell_that_stops_waves() -> None:
     """Demonstration D: a stiff heavy and a soft light material; gap proven for all waves, static stiffness, mass, a finite row of cells,
-    a mesh twice as fine; what a demanded static stiffness costs."""
+    a mesh twice as fine; what a demanded static stiffness costs, and what blocks with ligaments do."""
     E, rho, out = (0.02, 1.0), (0.154, 1.0), {}
-    for name, x in (("a square of the same size", None), ("designed", designed(None)), ("designed, stiffness 0.1", designed(0.1))):
-        if x is None:
-            side = math.sqrt(designed(None).mean()) / 2
-            x = square(16, side)
+
+    def static(c: PeriodicCell) -> float:
+        C = homogenize_elasticity(Domain((16, 16), 1 / 16), c.E, 0.34).C
+        return float(min(C[0, 0], C[1, 1]))
+    for demand in (None, 0.15, 0.3):
+        x = designed(demand)
         c = cell(16, x, E, rho, 0.34)
         g = c.gap(3, 0.02)
-        fine = cell(32, np.kron(x, np.ones((2, 2))), E, rho, 0.34).gap(3, 0.05)
-        C = homogenize_elasticity(Domain((16, 16), 1 / 16), c.E, 0.34).C
         w = 0.5 * (g.bottom[0] + g.top[1])
-        out[name] = {"width": np.round(g.width, 4).tolist(), "from": round(g.bottom[1], 4), "to": round(g.top[0], 4), "fine": np.round(fine.width, 4).tolist(), "stiffness": round(float(min(C[0, 0], C[1, 1])), 4),
-                     "mass": round(float(c.rho.mean()), 4), "after 5 cells": float(finite(x, 5, w, E, rho, 0.34)), "solves": g.solves}
-    for x in (designed(None), designed(0.1)):
+        out[demand] = {"width": np.round(g.width, 4).tolist(), "from": round(g.bottom[1], 4), "to": round(g.top[0], 4), "stiffness": round(static(c), 4), "mass": round(float(c.rho.mean()), 4),
+                       "motion after 5 cells": abs(finite(x, 5, w, E, rho, 0.34)), "decay of the slowest wave": float(c.decay(w, 0).decay[0]), "solves": g.solves}
         print("\n".join("".join("#" if v else "." for v in row) for row in x), "\n")
-    print("BW12", json.dumps(out, indent=1))
-    a, b, s = (out[k] for k in ("designed", "designed, stiffness 0.1", "a square of the same size"))
-    assert a["width"][0] >= 0.8 and a["fine"][0] >= 0.8 * a["width"][0] and a["after 5 cells"] <= 1e-3 and a["width"][1] >= s["width"][0]
-    assert b["stiffness"] >= 0.095 and b["width"][1] < a["width"][0]
+    fine = cell(32, np.kron(x, np.ones((2, 2))), E, rho, 0.34).gap(3, 0.1)
+    family = []
+    for big, lig in ((14, 2), (14, 4), (12, 2), (12, 4), (12, 6), (10, 4), (10, 2), (8, 4)):
+        c = cell(16, joined(big, lig), E, rho, 0.34)
+        W = np.stack([c.bands(p, 4).omega[2:4] for p in edges(2, 4)])
+        lo, hi = W[:, 0].max(), W[:, 1].min()
+        family.append((big, lig, round(static(c), 3), round(2 * (hi - lo) / (hi + lo), 3)))
+    best = max(v[3] for v in family if v[2] >= 0.3)
+    print("BW12", json.dumps({str(k): v for k, v in out.items()}, indent=1), "mesh twice as fine", np.round(fine.width, 4), "blocks (size, ligament, stiffness, at most this gap)", family, "best that is stiff enough", best)
+    a, m, b = out[None], out[0.15], out[0.3]
+    assert a["width"][0] >= 0.8 and a["motion after 5 cells"] <= 1e-3 and b["motion after 5 cells"] <= 0.1
+    assert m["stiffness"] >= 0.1425 and b["stiffness"] >= 0.285 and a["width"][0] > m["width"][1] and m["width"][0] > b["width"][1]
+    assert b["width"][0] > best and fine.open and fine.width[1] >= 0.8 * b["width"][0]
 
 
 def test_bw13_study_files(tmp_path: Any) -> None:
     """The response and the report in a study file; hertz; refusals."""
     c = study(3, None, 10, 12)
-    c["domain"]["keep"] = [{"type": "box", "min": [0.3, 0.3], "max": [0.7, 0.7]}]
+    c["domain"]["keep"] = [{"type": "box", "lo": [0.3, 0.3], "hi": [0.7, 0.7]}]
     c["post"] = [{"type": "band_structure", "density_ratio": 0.154, "band": 3, "tol": 0.05, "per": 4}]
     st = build_setup(c)
     res = st.study.run(max_iter=12)
@@ -487,15 +510,36 @@ def test_bw13_study_files(tmp_path: Any) -> None:
     print("BW13", out["summary"], "history", [round(-v, 3) for v in res.history["f0"][::4]])
     x = np.asarray(res.xphys)
     from toporlogy.optimization.benchmark import binarize
-    b = binarize(x, st.study.domain, 0.8, 0.5)
+    b = binarize(x, st.study.domain, None, 0.5)
     d = st.study.domain
     again = PeriodicCell.from_grid(d, 0.02 + 0.98 * np.asarray(b).ravel(), 0.154 + 0.846 * np.asarray(b).ravel(), 0.34).bands(np.pi * np.array(rec["phases_over_pi"][5]), 8).omega[:8] / (2 * np.pi)
     assert np.abs(again / np.array(rec["bands_hz"][5]) - 1).max() <= 1e-9 and rec["open"] and rec["band"] == 3 and len(rows) == 14
+    c["post"][0].update(tol=0.001, most=60)
+    late = build_setup(c)
+    rest = late.post[0][1](res, st.study, None)
+    assert not rest["open"] and "boxes of phases are open" in rest["undecided"]
     for bad, text in (({"density_ratio": 0.0}, "density_ratio"), ({"band": 0}, "n >= 1"), ({"phases": "corners"}, "phases")):
         q = json.loads(json.dumps(study(3, None, 10)))
         q["objective"]["response"].update(bad)
         with pytest.raises(ConfigError, match=text):
             build_setup(q)
+
+
+def test_bw15_post_hoc_a_start_that_is_nearly_right() -> None:
+    """The waves of the last design as the start for the next one: vectors that are good to some digits have to get better. The first
+    version dropped their corrections as rounding and never settled."""
+    c, worst, sizes = cell(16, square(16)), 0.0, []
+    for change in (1e-3, 1e-6, 1e-9, 0.0):
+        E = c.E.copy()
+        E[[40, 41, 150]] *= 1 + change                                                                     # a few elements only
+        for p in ([0.0, 0.0], [np.pi, 0.0], [0.4, 1.1]):
+            K, M = c.matrices(p)
+            r = lowest_hermitian(K, M, 6, c._mass_below(), c.with_fields(E=E).bands(p, 6).X)
+            ref = sla.eigh(K.toarray(), M.toarray(), eigvals_only=True, subset_by_index=[0, 11])
+            worst = max(worst, float(np.abs(r.lam - ref[:len(r.lam)]).max() / ref[6]))
+            sizes.append(r.size)
+    print("BW15", worst, "size of the space", sizes)
+    assert worst <= 1e-10 and max(sizes) <= 120
 
 
 def test_bw14_refusals() -> None:

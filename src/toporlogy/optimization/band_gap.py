@@ -15,8 +15,9 @@ The phases of the design are samples. What a finished design has for all waves i
 
 **Start.** A uniform cell has no gap and, by symmetry, no derivative that leads to one: begin with something in the
 middle. **Two solids** need the ratio of their densities (``density_ratio``) and moduli (the interpolation of the
-study). **Holes**: the density of the void has to be small against its modulus, ``density_ratio`` well below
-``emin_ratio``, or the waves of the void appear among the bands.
+study). **Holes**: the waves of the void have to lie above the bands that matter. With ``density_ratio`` equal to
+``emin_ratio`` they are as fast as in the solid, which is enough for holes smaller than the wavelength; a smaller ratio
+is safer and makes the proof longer.
 """
 from __future__ import annotations
 

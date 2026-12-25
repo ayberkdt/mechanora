@@ -123,6 +123,7 @@ Kaynağı, sayfası ve lisansı bu çalışmada okunmamış gerçek malzeme değ
 | Yanıt | elasticity | elasticity_gmg | modal | nonlinear_elasticity | tensor_elasticity | thermoelastic | transient_heat | dynamics_newmark | plate | heat_conduction | flow | conjugate_heat | thermomechanical | free_body |
 |:---|:---|:---|:---|:---|:---|:---|:---|:---|:---|:---|:---|:---|:---|:---|
 | axis_tilt | SUPPORTED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED |
+| band_gap | SUPPORTED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED |
 | band_peak | SUPPORTED | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) |
 | band_rms | SUPPORTED | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) |
 | band_stress | SUPPORTED | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) |
@@ -187,6 +188,20 @@ Gerekçe ve kanıt (yalnız boş olmayanlar):
 - `axis_tilt` × `conjugate_heat`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
 - `axis_tilt` × `thermomechanical`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
 - `axis_tilt` × `free_body`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
+- `band_gap` × `elasticity`: SUPPORTED — tested with physics elasticity [test_periodic_waves.py::test_bw10_the_derivative_of_a_gap]
+- `band_gap` × `elasticity_gmg`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
+- `band_gap` × `modal`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
+- `band_gap` × `nonlinear_elasticity`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
+- `band_gap` × `tensor_elasticity`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
+- `band_gap` × `thermoelastic`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
+- `band_gap` × `transient_heat`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
+- `band_gap` × `dynamics_newmark`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
+- `band_gap` × `plate`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
+- `band_gap` × `heat_conduction`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
+- `band_gap` × `flow`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
+- `band_gap` × `conjugate_heat`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
+- `band_gap` × `thermomechanical`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
+- `band_gap` × `free_body`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
 - `band_peak` × `elasticity`: SUPPORTED — own small model of the band for each design [test_band_design.py::test_bd1_peaks_and_their_derivatives]
 - `band_peak` × `elasticity_gmg`: UNSUPPORTED — needs physics elasticity
 - `band_peak` × `modal`: UNSUPPORTED — needs physics elasticity

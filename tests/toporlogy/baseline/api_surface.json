@@ -1910,6 +1910,29 @@
   "register_thermal": "register_thermal()",
   "stefan_boltzmann_of": "stefan_boltzmann_of(ctx,given)"
  },
+ "toporlogy.configuration.components.waves": {
+  "BuildContext": {
+   "attrs": [
+    "bc",
+    "chain",
+    "domain",
+    "fixed",
+    "interfaces",
+    "interp",
+    "n_cases",
+    "objective",
+    "part",
+    "path",
+    "physics",
+    "robust",
+    "solver"
+   ],
+   "class": "BuildContext"
+  },
+  "annotations": "<_Feature>",
+  "register": "<method>",
+  "register_waves": "register_waves()"
+ },
  "toporlogy.configuration.helpers": {
   "Applied": {
    "attrs": [
@@ -4741,6 +4764,49 @@
   },
   "base_motion": "base_motion(solve,M,r,free,lam,Phi,zeta)"
  },
+ "toporlogy.fem.bloch": {
+  "BandGap": {
+   "attrs": [
+    "closed",
+    "open",
+    "width"
+   ],
+   "class": "BandGap"
+  },
+  "Bands": {
+   "attrs": [],
+   "class": "Bands"
+  },
+  "PeriodicCell": {
+   "attrs": [
+    "bands",
+    "count",
+    "decay",
+    "dynamic_mass",
+    "energies",
+    "from_grid",
+    "from_mesh",
+    "gap",
+    "group_velocity",
+    "matrices",
+    "mirrored",
+    "path",
+    "phase",
+    "speed_limit",
+    "volumes",
+    "wave_vector",
+    "with_fields"
+   ],
+   "class": "PeriodicCell"
+  },
+  "WaveNumbers": {
+   "attrs": [
+    "decay",
+    "travelling"
+   ],
+   "class": "WaveNumbers"
+  }
+ },
  "toporlogy.fem.body_motion": {
   "BodyFrame": {
    "attrs": [],
@@ -6649,6 +6715,16 @@
    ],
    "class": "ExcludedBand"
   }
+ },
+ "toporlogy.optimization.band_gap": {
+  "RelativeBandGap": {
+   "attrs": [
+    "name",
+    "needs"
+   ],
+   "class": "RelativeBandGap"
+  },
+  "edges": "edges(dim,per)"
  },
  "toporlogy.optimization.benchmark": {
   "binarize": "binarize(xphys,domain,volume,threshold)",
@@ -9850,6 +9926,14 @@
   "mass_orthonormal": "mass_orthonormal(V,A,M)",
   "whirl_count": "whirl_count(M,G,K,omega)",
   "whirl_modes": "whirl_modes(M,C,K,k,inverse,start,tol,rounds,most)"
+ },
+ "toporlogy.solvers.hermitian_modes": {
+  "HermitianModes": {
+   "attrs": [],
+   "class": "HermitianModes"
+  },
+  "hermitian_negative": "hermitian_negative(A,near,size)",
+  "lowest_hermitian": "lowest_hermitian(K,M,n,mass_below,start,block,rtol,most)"
  },
  "toporlogy.solvers.imperfection": {
   "ImperfectProblem": {

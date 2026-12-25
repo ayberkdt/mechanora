@@ -19,8 +19,10 @@ and then ∂λ/∂φ_j = Σ_e u_eᴴ i[K_e − ω²M_e, X_e] u_e for uᴴMu = 1,
 the largest eigenvalue of one small Hermitian matrix against another, and the brackets add up to 2ω. With λ = ω² this is
 |∂ω/∂φ_j| ≤ max_e V_e(ω): no wave of this frequency is faster, whatever its phases. For waves much longer than an
 element V_e tends to the largest wave speed of the material times |∇X|. X = x is a choice, and not the best: the phase
-does better to change where waves are slow. A few weighted Laplace solutions put it there, so that a light void of any
-stiffness does not spoil the bound.
+does better to change where waves are slow, and a few weighted Laplace solutions put it there. A light void counts as
+well: the faster its waves, the more of the phase has to change in the walls and ligaments beside it, and the longer
+the proof below. A cell of blocks and ligaments needed 92, 344, 1220 and 1368 solutions with a void 1, 2, 5 and 32
+times as fast as the solid, for the same answer.
 
 **A gap for all waves** (:meth:`PeriodicCell.gap`): the largest ω_n and the smallest ω_{n+1} over all φ, enclosed.
 Around a phase φ₀ at which the q lowest waves are known, N(δ) = K(φ₀ + δ) − sM(φ₀ + δ) is looked at with the phase in
@@ -117,7 +119,7 @@ class BandGap:
     def width(self) -> tuple[float, float]:
         """Bounds of the width over the frequency in the middle, 2(top − bottom)/(top + bottom)."""
         def w(t: float, b: float) -> float:
-            return 2.0 * (t - b) / (t + b) if t + b > 0.0 else 0.0
+            return -2.0 if math.isinf(b) else 2.0 * (t - b) / (t + b) if t + b > 0.0 else 0.0
         return w(self.top[0], self.bottom[1]), w(self.top[1], self.bottom[0])
 
 
@@ -427,7 +429,7 @@ class PeriodicCell:
             if a.max() < best:
                 best, field = float(a.max()), Y
             q = min(2.0 + 0.5 * (r + 1), 12.0)
-            w = np.sqrt(w * speed ** 2 * np.maximum(a / a.max(), 1e-4) ** (q - 2.0))                         # damped
+            w = np.sqrt(w * speed ** 2 * np.maximum((a / a.max()) ** (q - 2.0), 1e-9))                       # damped
         return field
 
     def _phase_fields(self) -> np.ndarray:
@@ -535,7 +537,7 @@ class PeriodicCell:
         np.add.at(out, self.dofs, Z)
         return out
 
-    def gap(self, n: int, tol: float = 0.01, start: int = 2, extra: int = 4, most: int = 5000) -> BandGap:
+    def gap(self, n: int, tol: float = 0.01, start: int = 2, extra: int = 4, most: int = 20000) -> BandGap:
         """Largest ω_n and smallest ω_{n+1} over all phases, enclosed (module notes) to ``tol`` of the frequency between
         them; ``start``: boxes over half a period at the beginning; ``extra``: waves used above the gap; ``most``:
         eigenvalue solutions. Ends as soon as two waves show that the bands overlap; the enclosures say nothing then."""

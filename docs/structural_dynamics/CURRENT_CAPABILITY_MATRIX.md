@@ -23,13 +23,13 @@ Sınıf 3 deneysel doğrulama anlamına gelmez: referans kapalı biçim, ikinci 
 | [WP08](#wp08) | Kırılma ve çatlak büyümesi | 23 | 0 / 9 / 1 / 13 | 0 / 9 / 1 / 13 |
 | [WP09](#wp09) | Kusura duyarlı tasarım | 16 | 3 / 5 / 0 / 8 | 3 / 5 / 0 / 8 |
 | [WP10](#wp10) | Kompozit ve sandviç | 30 | 1 / 4 / 3 / 22 | 1 / 4 / 3 / 22 |
-| [WP11](#wp11) | Dinamik metamalzeme | 23 | 0 / 0 / 0 / 23 | 0 / 0 / 0 / 23 |
+| [WP11](#wp11) | Dinamik metamalzeme | 23 | 0 / 0 / 0 / 23 | 14 / 4 / 1 / 4 |
 | [WP12](#wp12) | Dinamik topoloji optimizasyonu | 30 | 5 / 9 / 2 / 14 | 10 / 8 / 1 / 11 |
 | [WP13](#wp13) | Genel ağda üretilebilirlik | 17 | 4 / 8 / 1 / 4 | 4 / 8 / 1 / 4 |
 | [WP14](#wp14) | Başarım | 45 | 4 / 6 / 3 / 32 | 4 / 6 / 3 / 32 |
 | [WP15](#wp15) | Doğrulama ve validasyon | 66 | 15 / 6 / 5 / 40 | 15 / 6 / 5 / 40 |
 | [WP16](#wp16) | Bilimsel güvence, YKN, Uncertis | 13 | 0 / 3 / 0 / 10 | 0 / 3 / 0 / 10 |
-| [WP17](#wp17) | Demonstrasyonlar | 21 | 0 / 0 / 0 / 21 | 0 / 0 / 0 / 21 |
+| [WP17](#wp17) | Demonstrasyonlar | 21 | 0 / 0 / 0 / 21 | 5 / 1 / 0 / 15 |
 | [EK](#ek) | Kütle, atalet, momentum ve dönme (programa ek istek) | 13 | 0 / 3 / 0 / 10 | 12 / 1 / 0 / 0 |
 
 ## WP01
@@ -469,29 +469,29 @@ Dinamik metamalzeme.
 
 | Madde | Önce | Şimdi | Kod | Test | Dilim | Not |
 |:---|:---:|:---:|:---|:---|:---|:---|
-| Bloch–Floquet periodicity. | 0 | 0 | — | — | — | — |
-| Wave propagation. | 0 | 0 | — | — | — | — |
-| Dispersion relations. | 0 | 0 | — | — | — | — |
-| Phononic crystals. | 0 | 0 | — | — | — | — |
-| Brillouin zones. | 0 | 0 | — | — | — | — |
-| Frequency band structures. | 0 | 0 | — | — | — | — |
-| Group velocity. | 0 | 0 | — | — | — | — |
-| Phase velocity. | 0 | 0 | — | — | — | — |
-| Elastic wave attenuation. | 0 | 0 | — | — | — | — |
-| Local resonance. | 0 | 0 | — | — | — | — |
-| Bragg scattering. | 0 | 0 | — | — | — | — |
-| Stop bands. | 0 | 0 | — | — | — | — |
-| Dynamic homogenization. | 0 | 0 | — | — | — | — |
-| Frequency-dependent effective mass. | 0 | 0 | — | — | — | — |
+| Bloch–Floquet periodicity. | 0 | 3 | `fem/bloch.py:PeriodicCell` | `test_periodic_waves.py` | DY20 | — |
+| Wave propagation. | 0 | 3 | `fem/bloch.py:PeriodicCell` | `test_periodic_waves.py` | DY20 | sonlu sıra ile karşılaştırıldı; zaman alanı yok |
+| Dispersion relations. | 0 | 3 | `fem/bloch.py:PeriodicCell` | `test_periodic_waves.py` | DY20 | — |
+| Phononic crystals. | 0 | 3 | `fem/bloch.py:PeriodicCell`<br>`optimization/band_gap.py:RelativeBandGap` | `test_periodic_waves.py` | DY20 | — |
+| Brillouin zones. | 0 | 3 | `fem/bloch.py:PeriodicCell` | `test_periodic_waves.py` | DY20 | kenar yürüyüşü yalnız resim; kanıt bütün bölgede |
+| Frequency band structures. | 0 | 3 | `fem/bloch.py:PeriodicCell`<br>`configuration/components/waves.py:register_waves` | `test_periodic_waves.py` | DY20 | — |
+| Group velocity. | 0 | 3 | `fem/bloch.py:PeriodicCell` | `test_periodic_waves.py` | DY20 | — |
+| Phase velocity. | 0 | 2 | `fem/bloch.py:PeriodicCell` | `test_periodic_waves.py` | DY20 | ω/|k|; ayrı işlev yok |
+| Elastic wave attenuation. | 0 | 3 | `fem/bloch.py:PeriodicCell` | `test_periodic_waves.py` | DY20 | — |
+| Local resonance. | 0 | 3 | `fem/bloch.py:PeriodicCell` | `test_periodic_waves.py` | DY20 | kütle içinde kütle zinciri ve ağlı hücre |
+| Bragg scattering. | 0 | 3 | `fem/bloch.py:PeriodicCell` | `test_periodic_waves.py` | DY20 | katmanlı ortam |
+| Stop bands. | 0 | 3 | `fem/bloch.py:BandGap` | `test_periodic_waves.py` | DY20 | bütün dalgalar için kanıtlı |
+| Dynamic homogenization. | 0 | 1 | `fem/bloch.py:PeriodicCell` | `test_periodic_waves.py` | DY20 | yalnız etkin kütle |
+| Frequency-dependent effective mass. | 0 | 3 | `fem/bloch.py:PeriodicCell` | `test_periodic_waves.py` | DY20 | — |
 | Frequency-dependent effective stiffness. | 0 | 0 | — | — | — | — |
-| Bandgap maximization. | 0 | 0 | — | — | — | — |
+| Bandgap maximization. | 0 | 3 | `optimization/band_gap.py:RelativeBandGap` | `test_periodic_waves.py` | DY20 | iki katı; delikli hücre tasarımı denenmedi |
 | Target-frequency vibration isolation. | 0 | 0 | — | — | — | — |
-| Broadband vibration attenuation. | 0 | 0 | — | — | — | — |
-| Locally resonant lattices. | 0 | 0 | — | — | — | — |
+| Broadband vibration attenuation. | 0 | 2 | `optimization/band_gap.py:RelativeBandGap` | `test_periodic_waves.py` | DY20 | göreli genişlik; belli bir banda yerleştirme yok |
+| Locally resonant lattices. | 0 | 2 | `fem/bloch.py:PeriodicCell` | `test_periodic_waves.py` | DY20 | çözümleme var, tasarım yok |
 | Graded phononic structures. | 0 | 0 | — | — | — | — |
 | Anisotropic wave control. | 0 | 0 | — | — | — | — |
-| Waveguides. | 0 | 0 | — | — | — | — |
-| Multi-material dynamic metamaterials. | 0 | 0 | — | — | — | — |
+| Waveguides. | 0 | 2 | `fem/bloch.py:PeriodicCell` | `test_periodic_waves.py` | DY20 | serbest yüzeyli şerit; hat kusuru yok |
+| Multi-material dynamic metamaterials. | 0 | 3 | `optimization/band_gap.py:RelativeBandGap` | `test_periodic_waves.py` | DY20 | iki malzeme, ortak Poisson oranı |
 
 ## WP12
 
@@ -720,12 +720,12 @@ Demonstrasyonlar.
 | Dinamik gerilme. | 0 | 0 | — | — | — | — |
 | Fatigue lifetime. | 0 | 0 | — | — | — | — |
 | Kütle. | 0 | 0 | — | — | — | — |
-| Dispersion relation. | 0 | 0 | — | — | — | — |
-| Bandgap. | 0 | 0 | — | — | — | — |
-| Sonlu yapı FRF. | 0 | 0 | — | — | — | — |
-| Transmissibility. | 0 | 0 | — | — | — | — |
-| Kütle. | 0 | 0 | — | — | — | — |
-| Statik rijitlik. | 0 | 0 | — | — | — | — |
+| Dispersion relation. | 0 | 3 | `fem/bloch.py:PeriodicCell` | `test_periodic_waves.py` | DY20 | — |
+| Bandgap. | 0 | 3 | `optimization/band_gap.py:RelativeBandGap` | `test_periodic_waves.py` | DY20 | — |
+| Sonlu yapı FRF. | 0 | 2 | `fem/bloch.py:PeriodicCell` | `test_periodic_waves.py` | DY20 | boşluğun ortasında ve üç frekansta; bütün eğri değil |
+| Transmissibility. | 0 | 3 | `fem/bloch.py:PeriodicCell` | `test_periodic_waves.py` | DY20 | boşluk içinde, sönümsüz |
+| Kütle. | 0 | 3 | `optimization/band_gap.py:RelativeBandGap` | `test_periodic_waves.py` | DY20 | — |
+| Statik rijitlik. | 0 | 3 | `optimization/band_gap.py:RelativeBandGap` | `test_periodic_waves.py` | DY20 | homojenleştirilmiş |
 
 ## EK
 

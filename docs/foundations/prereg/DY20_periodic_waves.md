@@ -41,3 +41,55 @@ The modules were tried out while they were written, more than in earlier slices:
 | BW12 | **demonstration D**: cell of a stiff heavy and a soft light material designed for the gap above band 3, without and with a demanded static stiffness of 0.1; proof, mesh twice as fine, mass, stiffness, five cells in a row | proven width at least 0.8; the fine mesh keeps 80 % of it; motion after 5 cells at most 1e-3; not worse than a square of the same size; stiffness at least 0.095; stiffness costs width | the first run was seen; the mesh is coarse; the claim of the demonstration; 5 % for the 0/1 design |
 | BW13 | study file with response and report; hertz; refusals | 1e-9; messages | rounding |
 | BW14 | refusals of the cell | messages | a wrong lattice gives numbers that look right |
+
+## Result (2026-12-25)
+
+First run: 7 passed, 7 failed; log `docs/olcumler/dy20_ilk_kosu.txt`. Last run: 15 passed (BW15 was added after the first run), `dy20_son_kosu.txt`, 7 minutes with the slow demonstration. Every number below is from the last log unless it says otherwise.
+
+**A defect of a module** appeared when the demonstration was run again: the block Lanczos iteration dropped the corrections of start vectors that were good to six digits already, and did not settle within 400 vectors. The orthogonalisation keeps them now, and BW15 looks after it. Smaller ones: the width of a closed gap was not a number; the report cut the finished design at the bound of its volume, which a gap does not reach (a threshold now); a weight in the phase field could make its matrix singular.
+
+| ID | Measured | |
+|---|---|---|
+| BW1 | 3.4e-12; bounds 2.3e-13 wide; 3 to 10 waves returned where 3 or 7 were asked for; 0 wrong counts of 54 | passed |
+| BW2 | 2.7e-15 for the squares of the frequencies; an oblique lattice 1.4e-15 | **limit missed in the first run**: 2e-8 at rest where 1e-9 was asked for. A frequency of zero is the root of a rounding error; squares are compared now |
+| BW3 | orders 1.994 to 2.000; extrapolated 4.3e-7, velocity 3.2e-6; other vectors of the same lattice 2.6e-15; two cells 3.0e-14 | set-up: the first version compared two different lattices, whose waves are not the same set |
+| BW4 | with 4, 8, 16 elements 2.7e-3 to 1.4e-2, 1.9e-4 to 1.1e-3, 1.2e-5 to 6.9e-5; ratios of the last two 15.2 to 15.5 | **missed as registered**: 1e-4 was asked for with 8 elements and needs 16 |
+| BW5 | 1.0e-8; where two waves cross with slopes ±0.5057 one-sided differences agree to 3.9e-6; the limit is never exceeded; the fastest waves reach 100 % of it in the uniform cell, 92 % in layers, 53 % with the inclusion, 43 % with holes | the first version looked at a point where the slopes are zero and showed nothing |
+| BW6 | 332, 1220 and 1580 solutions; samples and searches always inside the enclosures | set-up: the gap of the oblique cell is 1.2 % wide, not the 9.8 % that the samples before this commit had left, and needs a tolerance of 0.6 % |
+| BW7 | layers 4.4e-13 with and without losses; phases of the bands 3.2e-13; pairs 1.3e-11; slowest decay in the proven gap 0.76 to 2.09 per cell; below the gap 6.7e-16 | passed |
+| BW8 | 2e-10 to 6e-10 | set-up: at one frequency a second wave decays only 12 % faster (2.293 against 2.054), so that a row of 7 cells still differs by 8e-4; it is subtracted with its own factor |
+| BW9 | 8.2e-14; effective mass exact to the last digit; both edges of the gap inside the enclosures; meshed cell 2.7e-12; its effective mass is −65.4 just above the resonance and 3.0 at rest | passed |
+| BW10 | 3.6e-9; −0.1013 against a sampled gap of −0.0997 | passed |
+| BW11 | order 2.0004; 5.8e-5 to 7.0e-5 | passed |
+| BW12 | see below | **replaced**. As registered it could not run (OC takes no bound on a stiffness, MMA does), and with MMA the demand of 0.1 changed the gap by less than the enclosures can tell apart, while the design without a demand was the reference itself, a square. Demands of 0.15 and 0.3, mirror planes and blocks with ligaments as the reference were chosen after these runs had been seen |
+| BW13 | the report agrees with the cell to better than 1e-9; both answers, and "undecided"; refused | see the defect above |
+| BW14 | refused | passed |
+| BW15 | 9.2e-14; the space has at most 63 vectors | post hoc |
+
+**The edges of the zone are not enough.** The usual walk Γ X M Γ, 24 steps an edge, against the proof:
+
+| Cell | Edges promise | Proven for all waves |
+|---|---:|:---|
+| square inclusion | 42.7 % | 38.7 to 42.7 % |
+| blocks with ligaments, holes between them | 20.3 % | 10.3 to 20.3 % |
+| turned ellipse, seed 4 | 15.0 % | 0.04 to 1.24 % |
+| turned ellipse, seed 1 | 3.7 % | the bands overlap |
+
+The two ellipses were searched for among 40 random ones: they show that it happens, not how often.
+
+**Demonstration D.** A stiff heavy material (modulus 1, density 1) and a soft light one (0.02 and 0.154), ν = 0.34 for both, 16 x 16 elements, gap above band 3 enclosed to 2 %:
+
+| Demanded static stiffness | Reached | Mass | Gap over its middle, proven | Motion after 5 cells | Decay per cell |
+|---:|---:|---:|:---|---:|---:|
+| none | 0.075 | 0.630 | 0.958 to 0.998 | 1.3e-5 | 2.40 |
+| 0.15 | 0.148 | 0.802 | 0.869 to 0.909 | 3.2e-5 | 2.21 |
+| 0.30 | 0.304 | 0.815 | 0.545 to 0.585 | 8.7e-4 | 1.55 |
+
+(Motion and decay at the frequency in the middle.) Without a demand the design is a square block, for which nobody needs an optimiser. With a demand of 0.3 the blocks touch at their **corners**. Of eight blocks with ligaments in the middle of their sides the best one that is stiff enough has a gap of at most 0.352. On a mesh twice as fine the gap of the design lies between 0.41 and 0.61. The corners touch in single nodes, which are hinges in this mesh: what a made corner with a radius does is **not shown**.
+
+**What follows for users.**
+
+* The bands along the edges are a picture. The step `band_structure` says what is true, or that it could not decide.
+* A proof in the plane took 92 to 1580 solutions here, 1 to 60 s; the one cell in space that was tried took 4688 and 4 minutes.
+* The faster the void, the longer the proof: 92, 344, 1220, 1368 solutions with a void 1, 2, 5, 32 times as fast as the solid, for the same answer (measured after the last run).
+* No measured gap was compared: **NOT VERIFIED** against tests.

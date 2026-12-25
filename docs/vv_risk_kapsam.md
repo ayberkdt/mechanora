@@ -4,15 +4,15 @@ Kaynak: `tests/toporlogy/_vv_layers.py` (dosya → katman sınıflaması elle, d
 
 | Katman | core | geometry | boundary | design | fem | solvers | optimization | optimizers | configuration | execution | post | references |
 |:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| U unit / property | 99/1262 | 4/38 | 1/11 | 16/197 | 67/773 | 22/234 | 55/657 | 16/183 | 30/339 | 10/87 | 7/91 | — |
+| U unit / property | 100/1277 | 4/38 | 1/11 | 16/197 | 68/788 | 23/249 | 56/672 | 16/183 | 31/354 | 10/87 | 7/91 | — |
 | MP material point | 70/862 | — | — | 10/150 | 37/394 | 3/52 | 24/275 | 8/127 | 8/109 | 1/13 | 4/55 | — |
 | EL element patch / quadrature | 30/342 | — | — | 3/32 | 37/443 | 3/55 | 8/101 | 4/48 | 4/55 | 2/23 | 3/40 | — |
 | AS assembly / BC / reactions | 49/592 | 1/23 | 7/77 | 4/93 | 54/632 | 10/129 | 11/188 | 3/77 | 8/129 | 1/19 | 1/20 | — |
-| AN analytical / MMS | 128/1526 | — | 1/11 | 13/205 | 118/1311 | 24/275 | 68/785 | 18/228 | 33/395 | 7/63 | 4/59 | — |
-| IS independent solver / implementation | 95/1072 | 1/8 | 1/14 | 9/159 | 84/1009 | 23/292 | 41/479 | 12/165 | 27/341 | 6/65 | 3/47 | — |
-| OG optimization / KKT / gradient | 62/702 | 1/8 | 4/40 | 27/305 | 80/829 | 10/116 | 88/866 | 36/399 | 47/521 | 14/146 | 4/69 | — |
-| E2E end-to-end geometry | 23/240 | 6/47 | — | 7/60 | 24/252 | 1/6 | 29/263 | 8/77 | 23/196 | 10/68 | 13/114 | — |
-| IC integration / compatibility | 42/419 | 2/34 | 4/30 | 18/195 | 43/423 | 3/18 | 45/433 | 17/172 | 61/600 | 29/249 | 4/35 | 1/11 |
+| AN analytical / MMS | 129/1541 | — | 1/11 | 13/205 | 119/1326 | 25/290 | 69/800 | 18/228 | 34/410 | 7/63 | 4/59 | — |
+| IS independent solver / implementation | 96/1087 | 1/8 | 1/14 | 9/159 | 85/1024 | 24/307 | 42/494 | 12/165 | 28/356 | 6/65 | 3/47 | — |
+| OG optimization / KKT / gradient | 63/717 | 1/8 | 4/40 | 27/305 | 81/844 | 11/131 | 89/881 | 36/399 | 48/536 | 14/146 | 4/69 | — |
+| E2E end-to-end geometry | 24/255 | 6/47 | — | 7/60 | 25/267 | 2/21 | 30/278 | 8/77 | 24/211 | 10/68 | 13/114 | — |
+| IC integration / compatibility | 43/434 | 2/34 | 4/30 | 18/195 | 44/438 | 4/33 | 46/448 | 17/172 | 62/615 | 29/249 | 4/35 | 1/11 |
 | PF performance | 6/58 | — | 2/25 | 1/14 | 9/96 | 7/77 | 4/29 | 1/14 | 2/22 | 2/13 | — | — |
 
 Boş hücreler (açık risk adayı; her biri bir risk değildir, örn. `references` için çoğu katman anlamsız):
@@ -245,6 +245,7 @@ Katman sınıflaması (dosya → katmanlar):
 - `test_pareto.py`: AN, OG
 - `test_pde_filter.py`: U, OG
 - `test_periodic_filter.py`: U, OG
+- `test_periodic_waves.py`: U, AN, IS, OG, E2E, IC
 - `test_phase_angle.py`: OG, IC
 - `test_phase_field.py`: U, MP, EL, AS, AN
 - `test_plastic_sensitivity.py`: MP, OG, IC

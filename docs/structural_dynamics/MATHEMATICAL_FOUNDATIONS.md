@@ -247,3 +247,25 @@ Paydanın işareti dönme ekseni en büyük momente aitse artı, en küçüğe a
 **Rastgele gerilme.** s = aᵀσ düzlemdeki bileşen; momentleri λ_j = aᵀΛ_j a, Λ_j = ∫f^j Re S_σ df (j = 0, 1, 2, 4). Bin düzlem bin küçük çarpımdır. Hasar tek boyutlu süreç formülleriyle hesaplanır; geniş bant formülleri **uydurmadır** ve iki tepeli spektrumda az hasar verir.
 
 **Ömür için tasarım.** Blok b: genlik s_b, n_b çevrim. Miner toplamı D = Σ n_b/N_b = I^k, I = (Σ (n_b/N₀)(s_b/σ_N)^k)^{1/k}. I gerilme/gerilmedir, yükle birinci dereceden büyür; I ≤ 1 ile D ≤ 1 aynı şeydir. Yağmur akışı sayımının türevi iki çevrim birleştiğinde sıçrar; bu yüzden tasarım içinde bloklar kullanılır.
+
+## 17. Periyodik yapılarda dalgalar (DY20)
+
+**Bloch koşulu.** u(x + L_j) = e^{iφ_j}u(x), φ_j = k·L_j. Karşılıklı yüzlerin düğümleri aynı bilinmeyenlerdir (faz farkıyla), u = T(φ)p; Hermit özdeğer problemi T^HKT p = ω²T^HMT p. ω(φ) her fazda 2π periyotludur, ω(−φ) = ω(φ).
+
+**Sayım.** K(φ) − sM(φ) = LDL^H'nin negatif pivot sayısı s'nin altındaki bant sayısıdır. Blok Lanczos yinelenen özdeğerlerin kopyalarını bulur, sayım bunu denetler.
+
+**Hız sınırı.** Fazı bir düğüm alanı X ile bütün düğümlere yaymak bantları değiştirmez (X bir örgü vektörü boyunca bir artar). Türev o zaman eleman toplamıdır: ∂λ/∂φ = Σ u_e^H i[K_e − ω²M_e, X_e]u_e. Her terim ρ(i[K_e − ω²M_e, X_e]; K_e/ω + ωM_e) ile sınırlanır, parantezlerin toplamı 2ω'dır. X serbesttir; fazı dalgaların yavaş olduğu yere koymak sınırı küçültür.
+
+**Bütün dalgalar için boşluk.** φ₀ çevresinde N(δ) = K(φ₀+δ) − sM(φ₀+δ):
+
+* ω_n² < s: N(δ) n bilinen dalga üzerinde negatif. Birinci mertebe kısım δ'da doğrusal küçük matristir; en büyük özdeğeri dışbükeydir, kutunun köşesinde en büyüktür.
+* ω_{n+1}² > s: N(δ) bu n dalgaya M-dik her şeyde pozitif (max–min). Bilinen üst dalgalarda birinci mertebe tamdır; bilinmeyenlerde alt sınır sayımdan gelir; aralarındaki bağ N′x'in bilinmeyen kısmıdır, M⁻¹ normuyla hesaplanır; kareye tamamlama ile düşülür.
+* Kalan ikinci mertebedir: ½[Δ,[Δ,N_e]], K_e/w + wM_e'ye karşı.
+
+Geçmeyen kutu bölünür. Kenar boyunca yürüyüş (Γ X M Γ) bir resimdir, kanıt değildir.
+
+**Sönen dalgalar.** ω verilince bilinmeyen μ = e^{iφ}: iç düğümler yok edilir, bir yüzün boyutunda μ²P + μQ + R karesel problemi kalır. Kayıpsızda μ ile 1/μ̄ çift gelir. |μ| = 1 bantların dalgalarıdır; ln|μ|, sonlu bir yapıya eklenen bir hücrenin getirdiğidir.
+
+**Etkin kütle.** Sınırı tek parça hareket eden hücrede kuvvet/ivme: M(ω) = ΣM + ω²L_jL_j^T/(ω_j² − ω²). İç rezonansın hemen üstünde negatiftir.
+
+**Tasarım.** a = (Σω^p)^{1/p} alt bantlar, b = (Σω^{−p})^{−1/p} üst bantlar, değer 2(b − a)/(b + a): örneklenen boşluğun altındadır, bantların kesişmesinde de türevlenebilir.

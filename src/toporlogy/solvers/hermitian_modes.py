@@ -78,21 +78,26 @@ def hermitian_negative(A: Any, near: np.ndarray | None = None, size: float | Non
     return n, bool(size > SAFETY * max(float(off), float(np.finfo(float).eps * entries)))
 
 
-def _orthonormal(W: np.ndarray, MW: np.ndarray, Q: list[np.ndarray], MQ: list[np.ndarray], M: Any
+def _orthonormal(W: np.ndarray, Q: list[np.ndarray], MQ: list[np.ndarray], M: Any, s: np.ndarray
                  ) -> tuple[np.ndarray, np.ndarray]:
-    """What the columns of W bring that the M-orthonormal blocks Q do not have, M-orthonormal, and M times it."""
+    """What the columns of W bring that the M-orthonormal blocks Q do not have, M-orthonormal, and M times it; ``s``:
+    roots of the diagonal of M. Directions are kept as long as they are above rounding: the corrections of vectors that
+    are good to six digits are six digits smaller than these and nearly parallel, and nothing else improves them."""
+    before = np.linalg.norm(s[:, None] * W, axis=0)
     for _ in range(2):
         for q, mq in zip(Q, MQ, strict=True):
-            c = mq.conj().T @ W
-            W, MW = W - q @ c, MW - mq @ c
-        G = W.conj().T @ MW
-        g = np.sqrt(np.maximum(np.real(np.diagonal(G)), 1e-300))
-        e, V = np.linalg.eigh(0.5 * (G + G.conj().T) / np.outer(g, g))
-        keep = e > 1e-12 * max(e[-1], 1e-300)
-        T = V[:, keep] / g[:, None] / np.sqrt(e[keep])
-        W = W @ T
-        MW = np.asarray(M @ W)
-    return W, MW
+            W = W - q @ (mq.conj().T @ W)
+        size = np.linalg.norm(s[:, None] * W, axis=0)
+        on = size > 1e-13 * before
+        if not on.any():
+            return W[:, :0], W[:, :0]
+        Y, R, _ = sla.qr(s[:, None] * W[:, on] / size[on], mode="economic", pivoting=True)
+        d = np.abs(np.diagonal(R))
+        W = Y[:, :len(d)][:, d > 1e-13 * d[0]] / s[:, None]                       # M-orthogonal up to a small condition
+        G = W.conj().T @ np.asarray(M @ W)
+        W = sla.solve_triangular(np.linalg.cholesky(0.5 * (G + G.conj().T)).conj(), W.T, lower=True).T
+        before = np.linalg.norm(s[:, None] * W, axis=0)
+    return W, np.asarray(M @ W)
 
 
 def _bounded(K: Any, M: Any, d: np.ndarray, theta: np.ndarray, X: np.ndarray, s: float
@@ -123,16 +128,16 @@ def lowest_hermitian(K: Any, M: Any, n: int, mass_below: np.ndarray, start: np.n
         return HermitianModes(lam[:m], lo, hi, X[:, :m], s, rho, N, 0)
     ratio = np.real(K.diagonal()) / np.real(M.diagonal())
     sigma = -1e-4 * float(np.median(ratio))
-    f, used = _ldl(sp.csc_matrix(K - sigma * M)), 1
+    f, used, root = _ldl(sp.csc_matrix(K - sigma * M)), 1, np.sqrt(np.real(M.diagonal()))
     rng = np.random.default_rng(0)
     while True:
         V = rng.standard_normal((N, block)) + 1j * rng.standard_normal((N, block))
         if start is not None:
             V = np.hstack([np.asarray(start), V[:, :max(block - start.shape[1], 1)]])
-        W, MW = _orthonormal(V, np.asarray(M @ V), [], [], M)
+        W, MW = _orthonormal(V, [], [], M, root)
         Q, MQ, AQ = [W], [MW], [_solve(f, MW)]
         while True:
-            W, MW = _orthonormal(AQ[-1], np.asarray(M @ AQ[-1]), Q, MQ, M)
+            W, MW = _orthonormal(AQ[-1], Q, MQ, M, root)
             if not W.shape[1]:
                 break
             Q, MQ, AQ = [*Q, W], [*MQ, MW], [*AQ, _solve(f, MW)]

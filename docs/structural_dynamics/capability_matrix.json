@@ -5239,154 +5239,212 @@
 "section": "11.1. Matematiksel temel",
 "item": "Bloch–Floquet periodicity.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
+"now": 3,
+"code": [
+"fem/bloch.py:PeriodicCell"
+],
+"tests": [
+"test_periodic_waves.py"
+],
 "note": "",
-"slice": ""
+"slice": "DY20"
 },
 {
 "wp": "WP11",
 "section": "11.1. Matematiksel temel",
 "item": "Wave propagation.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
-"note": "",
-"slice": ""
+"now": 3,
+"code": [
+"fem/bloch.py:PeriodicCell"
+],
+"tests": [
+"test_periodic_waves.py"
+],
+"note": "sonlu sıra ile karşılaştırıldı; zaman alanı yok",
+"slice": "DY20"
 },
 {
 "wp": "WP11",
 "section": "11.1. Matematiksel temel",
 "item": "Dispersion relations.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
+"now": 3,
+"code": [
+"fem/bloch.py:PeriodicCell"
+],
+"tests": [
+"test_periodic_waves.py"
+],
 "note": "",
-"slice": ""
+"slice": "DY20"
 },
 {
 "wp": "WP11",
 "section": "11.1. Matematiksel temel",
 "item": "Phononic crystals.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
+"now": 3,
+"code": [
+"fem/bloch.py:PeriodicCell",
+"optimization/band_gap.py:RelativeBandGap"
+],
+"tests": [
+"test_periodic_waves.py"
+],
 "note": "",
-"slice": ""
+"slice": "DY20"
 },
 {
 "wp": "WP11",
 "section": "11.1. Matematiksel temel",
 "item": "Brillouin zones.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
-"note": "",
-"slice": ""
+"now": 3,
+"code": [
+"fem/bloch.py:PeriodicCell"
+],
+"tests": [
+"test_periodic_waves.py"
+],
+"note": "kenar yürüyüşü yalnız resim; kanıt bütün bölgede",
+"slice": "DY20"
 },
 {
 "wp": "WP11",
 "section": "11.1. Matematiksel temel",
 "item": "Frequency band structures.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
+"now": 3,
+"code": [
+"fem/bloch.py:PeriodicCell",
+"configuration/components/waves.py:register_waves"
+],
+"tests": [
+"test_periodic_waves.py"
+],
 "note": "",
-"slice": ""
+"slice": "DY20"
 },
 {
 "wp": "WP11",
 "section": "11.1. Matematiksel temel",
 "item": "Group velocity.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
+"now": 3,
+"code": [
+"fem/bloch.py:PeriodicCell"
+],
+"tests": [
+"test_periodic_waves.py"
+],
 "note": "",
-"slice": ""
+"slice": "DY20"
 },
 {
 "wp": "WP11",
 "section": "11.1. Matematiksel temel",
 "item": "Phase velocity.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
-"note": "",
-"slice": ""
+"now": 2,
+"code": [
+"fem/bloch.py:PeriodicCell"
+],
+"tests": [
+"test_periodic_waves.py"
+],
+"note": "ω/|k|; ayrı işlev yok",
+"slice": "DY20"
 },
 {
 "wp": "WP11",
 "section": "11.1. Matematiksel temel",
 "item": "Elastic wave attenuation.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
+"now": 3,
+"code": [
+"fem/bloch.py:PeriodicCell"
+],
+"tests": [
+"test_periodic_waves.py"
+],
 "note": "",
-"slice": ""
+"slice": "DY20"
 },
 {
 "wp": "WP11",
 "section": "11.1. Matematiksel temel",
 "item": "Local resonance.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
-"note": "",
-"slice": ""
+"now": 3,
+"code": [
+"fem/bloch.py:PeriodicCell"
+],
+"tests": [
+"test_periodic_waves.py"
+],
+"note": "kütle içinde kütle zinciri ve ağlı hücre",
+"slice": "DY20"
 },
 {
 "wp": "WP11",
 "section": "11.1. Matematiksel temel",
 "item": "Bragg scattering.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
-"note": "",
-"slice": ""
+"now": 3,
+"code": [
+"fem/bloch.py:PeriodicCell"
+],
+"tests": [
+"test_periodic_waves.py"
+],
+"note": "katmanlı ortam",
+"slice": "DY20"
 },
 {
 "wp": "WP11",
 "section": "11.1. Matematiksel temel",
 "item": "Stop bands.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
-"note": "",
-"slice": ""
+"now": 3,
+"code": [
+"fem/bloch.py:BandGap"
+],
+"tests": [
+"test_periodic_waves.py"
+],
+"note": "bütün dalgalar için kanıtlı",
+"slice": "DY20"
 },
 {
 "wp": "WP11",
 "section": "11.1. Matematiksel temel",
 "item": "Dynamic homogenization.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
-"note": "",
-"slice": ""
+"now": 1,
+"code": [
+"fem/bloch.py:PeriodicCell"
+],
+"tests": [
+"test_periodic_waves.py"
+],
+"note": "yalnız etkin kütle",
+"slice": "DY20"
 },
 {
 "wp": "WP11",
 "section": "11.1. Matematiksel temel",
 "item": "Frequency-dependent effective mass.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
+"now": 3,
+"code": [
+"fem/bloch.py:PeriodicCell"
+],
+"tests": [
+"test_periodic_waves.py"
+],
 "note": "",
-"slice": ""
+"slice": "DY20"
 },
 {
 "wp": "WP11",
@@ -5404,11 +5462,15 @@
 "section": "11.2. Tasarım",
 "item": "Bandgap maximization.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
-"note": "",
-"slice": ""
+"now": 3,
+"code": [
+"optimization/band_gap.py:RelativeBandGap"
+],
+"tests": [
+"test_periodic_waves.py"
+],
+"note": "iki katı; delikli hücre tasarımı denenmedi",
+"slice": "DY20"
 },
 {
 "wp": "WP11",
@@ -5426,22 +5488,30 @@
 "section": "11.2. Tasarım",
 "item": "Broadband vibration attenuation.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
-"note": "",
-"slice": ""
+"now": 2,
+"code": [
+"optimization/band_gap.py:RelativeBandGap"
+],
+"tests": [
+"test_periodic_waves.py"
+],
+"note": "göreli genişlik; belli bir banda yerleştirme yok",
+"slice": "DY20"
 },
 {
 "wp": "WP11",
 "section": "11.2. Tasarım",
 "item": "Locally resonant lattices.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
-"note": "",
-"slice": ""
+"now": 2,
+"code": [
+"fem/bloch.py:PeriodicCell"
+],
+"tests": [
+"test_periodic_waves.py"
+],
+"note": "çözümleme var, tasarım yok",
+"slice": "DY20"
 },
 {
 "wp": "WP11",
@@ -5470,22 +5540,30 @@
 "section": "11.2. Tasarım",
 "item": "Waveguides.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
-"note": "",
-"slice": ""
+"now": 2,
+"code": [
+"fem/bloch.py:PeriodicCell"
+],
+"tests": [
+"test_periodic_waves.py"
+],
+"note": "serbest yüzeyli şerit; hat kusuru yok",
+"slice": "DY20"
 },
 {
 "wp": "WP11",
 "section": "11.2. Tasarım",
 "item": "Multi-material dynamic metamaterials.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
-"note": "",
-"slice": ""
+"now": 3,
+"code": [
+"optimization/band_gap.py:RelativeBandGap"
+],
+"tests": [
+"test_periodic_waves.py"
+],
+"note": "iki malzeme, ortak Poisson oranı",
+"slice": "DY20"
 },
 {
 "wp": "WP12",
@@ -7847,66 +7925,90 @@
 "section": "Demonstrasyon D — Dinamik metamaterial",
 "item": "Dispersion relation.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
+"now": 3,
+"code": [
+"fem/bloch.py:PeriodicCell"
+],
+"tests": [
+"test_periodic_waves.py"
+],
 "note": "",
-"slice": ""
+"slice": "DY20"
 },
 {
 "wp": "WP17",
 "section": "Demonstrasyon D — Dinamik metamaterial",
 "item": "Bandgap.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
+"now": 3,
+"code": [
+"optimization/band_gap.py:RelativeBandGap"
+],
+"tests": [
+"test_periodic_waves.py"
+],
 "note": "",
-"slice": ""
+"slice": "DY20"
 },
 {
 "wp": "WP17",
 "section": "Demonstrasyon D — Dinamik metamaterial",
 "item": "Sonlu yapı FRF.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
-"note": "",
-"slice": ""
+"now": 2,
+"code": [
+"fem/bloch.py:PeriodicCell"
+],
+"tests": [
+"test_periodic_waves.py"
+],
+"note": "boşluğun ortasında ve üç frekansta; bütün eğri değil",
+"slice": "DY20"
 },
 {
 "wp": "WP17",
 "section": "Demonstrasyon D — Dinamik metamaterial",
 "item": "Transmissibility.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
-"note": "",
-"slice": ""
+"now": 3,
+"code": [
+"fem/bloch.py:PeriodicCell"
+],
+"tests": [
+"test_periodic_waves.py"
+],
+"note": "boşluk içinde, sönümsüz",
+"slice": "DY20"
 },
 {
 "wp": "WP17",
 "section": "Demonstrasyon D — Dinamik metamaterial",
 "item": "Kütle.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
+"now": 3,
+"code": [
+"optimization/band_gap.py:RelativeBandGap"
+],
+"tests": [
+"test_periodic_waves.py"
+],
 "note": "",
-"slice": ""
+"slice": "DY20"
 },
 {
 "wp": "WP17",
 "section": "Demonstrasyon D — Dinamik metamaterial",
 "item": "Statik rijitlik.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
-"note": "",
-"slice": ""
+"now": 3,
+"code": [
+"optimization/band_gap.py:RelativeBandGap"
+],
+"tests": [
+"test_periodic_waves.py"
+],
+"note": "homojenleştirilmiş",
+"slice": "DY20"
 },
 {
 "wp": "EK",

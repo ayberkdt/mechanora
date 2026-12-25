@@ -28,7 +28,9 @@ Kabul ölçütleri ilk koşudan önce `docs/foundations/prereg/DY*.md` içinde s
 | DY15 | Zaman integrasyonu: genelleştirilmiş-α ailesi, spektral özellikler | WP04 | mertebe, sayısal sönüm eğrisi kuramla |
 | DY16 | Çok eksenli rastgele titreşim: çapraz spektrum matrisi | WP05 | Lyapunov ve zaman benzetimi ile |
 | DY17 | Dönen yapılar: girdap (whirl), sayım, kritik hız, yataklar, iç sönüm, uzayda dönen esnek cisim | WP06, EK | iki serbestlik dereceli rotor, gerilmeli kiriş kuramı, Bryan halkası, serbest dönen rijit cisim |
-| DY18+ | Harmonik denge ve devam (continuation), spektral ve çok eksenli yorulma, Bloch dalgaları, kusurlu göçme, demonstrasyonlar | WP04–WP12, WP17 | aşağıda "Yapılmayanlar" |
+| DY18 | Genliğe bağlı titreşim: harmonik denge, dallar, Floquet; ince parçalar için tam kübik model; ani yük | WP04 | eliptik kapalı çözüm, atış yöntemi, Mathieu haritası |
+| DY19 | Çok eksenli ve spektral yorulma, ömre göre tasarım | WP07 | kapalı biçimler; benzetilmiş geçmişte sayım |
+| DY20 | Periyodik yapılarda dalgalar, kanıtlı bant boşluğu, hücre tasarımı | WP11, WP17 D | kapalı bağıntılar; bütün bölgede kanıt; sonlu sıra |
 
 ## Sprintlere eşleme
 
@@ -40,7 +42,9 @@ Kabul ölçütleri ilk koşudan önce `docs/foundations/prereg/DY*.md` içinde s
 | D (lineer dinamik tasarım) | DY9'un tasarım bölümü, DY14 |
 | C | DY15, DY16 |
 | (E'den önce) WP06 rotor bölümü | DY17 |
-| E–H | DY18+ |
+| F (doğrusal olmayan titreşim) | DY18 |
+| E (yorulma) | DY19 |
+| G (periyodik yapılar), H (Demonstrasyon D) | DY20 |
 
 ## Kural
 
