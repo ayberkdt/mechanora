@@ -16,8 +16,8 @@ Sınıf 3 deneysel doğrulama anlamına gelmez: referans kapalı biçim, ikinci 
 | [WP01](#wp01) | Spektral mekanik ve modal analiz | 71 | 13 / 16 / 6 / 36 | 50 / 8 / 2 / 11 |
 | [WP02](#wp02) | Rezonans ve frekans alanı | 52 | 1 / 7 / 6 / 38 | 43 / 7 / 0 / 2 |
 | [WP03](#wp03) | Sönüm | 22 | 0 / 4 / 7 / 11 | 19 / 2 / 0 / 1 |
-| [WP04](#wp04) | Zaman alanı ve doğrusal olmayan dinamik | 46 | 0 / 3 / 3 / 40 | 1 / 3 / 3 / 39 |
-| [WP05](#wp05) | Rastgele titreşim ve şok | 25 | 5 / 7 / 1 / 12 | 5 / 7 / 1 / 12 |
+| [WP04](#wp04) | Zaman alanı ve doğrusal olmayan dinamik | 46 | 0 / 3 / 3 / 40 | 14 / 2 / 2 / 28 |
+| [WP05](#wp05) | Rastgele titreşim ve şok | 25 | 5 / 7 / 1 / 12 | 6 / 7 / 1 / 11 |
 | [WP06](#wp06) | Rotor, aeroelastisite, bağlaşık dinamik | 26 | 0 / 0 / 0 / 26 | 0 / 0 / 0 / 26 |
 | [WP07](#wp07) | Yorulma | 50 | 0 / 0 / 20 / 30 | 0 / 0 / 20 / 30 |
 | [WP08](#wp08) | Kırılma ve çatlak büyümesi | 23 | 0 / 9 / 1 / 13 | 0 / 9 / 1 / 13 |
@@ -204,24 +204,24 @@ Zaman alanı ve doğrusal olmayan dinamik.
 
 | Madde | Önce | Şimdi | Kod | Test | Dilim | Not |
 |:---|:---:|:---:|:---|:---|:---|:---|
-| Newmark-beta. | 2 | 2 | `fem/dynamics_newmark.py:Newmark` | `test_newmark.py` | — | yalnız ortalama ivme, ızgara |
-| HHT-alpha. | 0 | 0 | — | — | — | — |
-| Generalized-alpha. | 0 | 0 | — | — | — | — |
-| Central difference. | 0 | 0 | — | — | — | — |
-| Explicit dynamics. | 0 | 0 | — | — | — | — |
-| Implicit dynamics. | 2 | 2 | `fem/dynamics_newmark.py:Newmark` | `test_newmark.py` | — | doğrusal |
+| Newmark-beta. | 2 | 3 | `fem/dynamics_newmark.py:Newmark`<br>`solvers/time_schemes.py:Scheme`<br>`fem/transient.py:TransientResponse` | `test_newmark.py`<br>`test_transient_response.py` | DY15 | yalnız ortalama ivme, ızgara |
+| HHT-alpha. | 0 | 3 | `solvers/time_schemes.py:Scheme` | `test_transient_response.py` | DY15 | — |
+| Generalized-alpha. | 0 | 3 | `solvers/time_schemes.py:Scheme` | `test_transient_response.py` | DY15 | — |
+| Central difference. | 0 | 3 | `fem/transient.py:TransientResponse` | `test_transient_response.py` | DY15 | — |
+| Explicit dynamics. | 0 | 2 | `fem/transient.py:TransientResponse`<br>`solvers/time_schemes.py:largest_eigenvalue` | `test_transient_response.py` | DY15 | doğrusal, elastik |
+| Implicit dynamics. | 2 | 3 | `fem/dynamics_newmark.py:Newmark`<br>`fem/transient.py:TransientResponse` | `test_newmark.py`<br>`test_transient_response.py` | DY15 | doğrusal |
 | Energy-momentum methods. | 0 | 0 | — | — | — | — |
-| Adaptive time integration. | 0 | 0 | — | — | — | — |
+| Adaptive time integration. | 0 | 3 | `fem/transient.py:TransientResponse` | `test_transient_response.py` | DY15 | adım hatası kestirimdir |
 | Lie-group integration, uygun dönel sistemlerde. | 0 | 3 | `core/rigid_motion.py:integrate_rotation` | `test_rigid_motion.py` | DY2 | katı cisim |
-| Kararlılık. | 1 | 1 | `fem/dynamics_newmark.py:Newmark` | `test_newmark.py` | — | — |
-| Sayısal sönüm. | 0 | 0 | — | — | — | — |
-| Faz hatası. | 0 | 0 | — | — | — | — |
-| Enerji korunumu. | 2 | 2 | `fem/dynamics_newmark.py:Newmark` | `test_newmark.py` | — | — |
-| Momentum korunumu. | 0 | 0 | — | — | — | — |
-| Yüksek frekans davranışı. | 0 | 0 | — | — | — | — |
-| Rijit sistemlerde performans. | 0 | 0 | — | — | — | — |
+| Kararlılık. | 1 | 3 | `fem/dynamics_newmark.py:Newmark`<br>`solvers/time_schemes.py:Scheme` | `test_newmark.py`<br>`test_transient_response.py` | DY15 | — |
+| Sayısal sönüm. | 0 | 3 | `solvers/time_schemes.py:Scheme` | `test_transient_response.py` | DY15 | — |
+| Faz hatası. | 0 | 3 | `solvers/time_schemes.py:Scheme` | `test_transient_response.py` | DY15 | — |
+| Enerji korunumu. | 2 | 3 | `fem/dynamics_newmark.py:Newmark`<br>`fem/transient.py:History` | `test_newmark.py`<br>`test_transient_response.py` | DY15 | — |
+| Momentum korunumu. | 0 | 3 | `fem/transient.py:TransientResponse` | `test_transient_response.py` | DY15 | — |
+| Yüksek frekans davranışı. | 0 | 3 | `solvers/time_schemes.py:Scheme` | `test_transient_response.py` | DY15 | — |
+| Rijit sistemlerde performans. | 0 | 2 | `solvers/time_schemes.py:Branches` | `test_transient_response.py` | DY15 | çok hızlı gevşeme; mekanik kısıt yok |
 | Nonlineer problemlerde yakınsama. | 0 | 0 | — | — | — | — |
-| Zaman adımı hassasiyeti. | 0 | 0 | — | — | — | — |
+| Zaman adımı hassasiyeti. | 0 | 3 | `fem/transient.py:TransientResponse` | `test_transient_response.py` | DY15 | — |
 | Geometric nonlinearity. | 1 | 1 | `fem/nonlinear.py:NonlinearElasticity`<br>`fem/shell_nonlinear.py:NonlinearShell` | `test_nonlinear.py`<br>`test_shell_nonlinear.py` | — | yalnız durağan |
 | Material nonlinearity. | 1 | 1 | `fem/mesh/history.py:HistoryProblem` | `test_history_fem.py` | — | yalnız durağan benzeri |
 | Nonlinear normal modes. | 0 | 0 | — | — | — | — |
@@ -275,13 +275,13 @@ Rastgele titreşim ve şok.
 | Peak response estimation. | 0 | 0 | — | — | — | — |
 | Shock response spectrum — SRS. | 3 | 3 | `core/shock.py:shock_spectrum` | `test_base_motion.py` | — | — |
 | Pseudo-velocity shock spectrum. | 0 | 0 | — | — | — | — |
-| Modal transient response. | 3 | 3 | `fem/base_motion.py:BaseMotion` | `test_base_motion.py` | — | — |
+| Modal transient response. | 3 | 3 | `fem/base_motion.py:BaseMotion`<br>`fem/transient.py:TransientResponse` | `test_base_motion.py`<br>`test_transient_response.py` | DY15 | — |
 | Random vibration fatigue. | 2 | 2 | `core/random_vibration.py:dirlik_damage_rate` | `test_vibration.py` | — | tek eksenli eşdeğer gerilme |
 | Modal combination methods. | 2 | 2 | `core/shock.py:combine_modes` | `test_base_motion.py` | — | abs, SRSS, NRL |
 | SRSS ve CQC. | 1 | 1 | `core/shock.py:combine_modes` | `test_base_motion.py` | — | CQC yok |
 | Missing-mass correction. | 2 | 2 | `fem/base_motion.py:base_motion` | `test_base_motion.py` | — | — |
 | Residual flexibility correction. | 3 | 3 | `fem/base_motion.py:base_motion` | `test_base_motion.py` | — | — |
-| Modal truncation error estimation. | 0 | 0 | — | — | — | — |
+| Modal truncation error estimation. | 0 | 3 | `fem/transient.py:TransientResponse`<br>`fem/frequency_response.py:ModalExpansion` | `test_transient_response.py`<br>`test_frequency_response.py` | DY15 | sınır; yer değiştirme için |
 
 ## WP06
 

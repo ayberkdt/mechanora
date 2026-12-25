@@ -6231,6 +6231,27 @@
   },
   "solid_thermal_stress": "solid_thermal_stress(te,T,E0,elements)"
  },
+ "toporlogy.fem.transient": {
+  "History": {
+   "attrs": [
+    "bound",
+    "factorisations",
+    "largest",
+    "rejected",
+    "steps"
+   ],
+   "class": "History"
+  },
+  "TransientResponse": {
+   "attrs": [
+    "base",
+    "explicit",
+    "modal",
+    "run"
+   ],
+   "class": "TransientResponse"
+  }
+ },
  "toporlogy.fem.transient_heat": {
   "TransientHeat": {
    "attrs": [
@@ -9878,5 +9899,45 @@
    ],
    "class": "SupernodalLU"
   }
+ },
+ "toporlogy.solvers.time_schemes": {
+  "Branches": {
+   "attrs": [
+    "advance",
+    "copy",
+    "energy",
+    "factors",
+    "force",
+    "known",
+    "stiffness"
+   ],
+   "class": "Branches"
+  },
+  "OscillatorErrors": {
+   "attrs": [],
+   "class": "OscillatorErrors"
+  },
+  "Scheme": {
+   "attrs": [
+    "generalized_alpha",
+    "hht",
+    "newmark",
+    "oscillator",
+    "second_order",
+    "step_matrix",
+    "unconditional"
+   ],
+   "class": "Scheme"
+  },
+  "TimeStepper": {
+   "attrs": [
+    "accept",
+    "begin",
+    "effective",
+    "step"
+   ],
+   "class": "TimeStepper"
+  },
+  "largest_eigenvalue": "largest_eigenvalue(K,m,elements)"
  }
 }

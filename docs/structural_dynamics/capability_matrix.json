@@ -2263,74 +2263,96 @@
 "section": "4.1. Zaman integrasyonu",
 "item": "Newmark-beta.",
 "before": 2,
-"now": 2,
+"now": 3,
 "code": [
-"fem/dynamics_newmark.py:Newmark"
+"fem/dynamics_newmark.py:Newmark",
+"solvers/time_schemes.py:Scheme",
+"fem/transient.py:TransientResponse"
 ],
 "tests": [
-"test_newmark.py"
+"test_newmark.py",
+"test_transient_response.py"
 ],
 "note": "yalnız ortalama ivme, ızgara",
-"slice": ""
+"slice": "DY15"
 },
 {
 "wp": "WP04",
 "section": "4.1. Zaman integrasyonu",
 "item": "HHT-alpha.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
+"now": 3,
+"code": [
+"solvers/time_schemes.py:Scheme"
+],
+"tests": [
+"test_transient_response.py"
+],
 "note": "",
-"slice": ""
+"slice": "DY15"
 },
 {
 "wp": "WP04",
 "section": "4.1. Zaman integrasyonu",
 "item": "Generalized-alpha.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
+"now": 3,
+"code": [
+"solvers/time_schemes.py:Scheme"
+],
+"tests": [
+"test_transient_response.py"
+],
 "note": "",
-"slice": ""
+"slice": "DY15"
 },
 {
 "wp": "WP04",
 "section": "4.1. Zaman integrasyonu",
 "item": "Central difference.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
+"now": 3,
+"code": [
+"fem/transient.py:TransientResponse"
+],
+"tests": [
+"test_transient_response.py"
+],
 "note": "",
-"slice": ""
+"slice": "DY15"
 },
 {
 "wp": "WP04",
 "section": "4.1. Zaman integrasyonu",
 "item": "Explicit dynamics.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
-"note": "",
-"slice": ""
+"now": 2,
+"code": [
+"fem/transient.py:TransientResponse",
+"solvers/time_schemes.py:largest_eigenvalue"
+],
+"tests": [
+"test_transient_response.py"
+],
+"note": "doğrusal, elastik",
+"slice": "DY15"
 },
 {
 "wp": "WP04",
 "section": "4.1. Zaman integrasyonu",
 "item": "Implicit dynamics.",
 "before": 2,
-"now": 2,
+"now": 3,
 "code": [
-"fem/dynamics_newmark.py:Newmark"
+"fem/dynamics_newmark.py:Newmark",
+"fem/transient.py:TransientResponse"
 ],
 "tests": [
-"test_newmark.py"
+"test_newmark.py",
+"test_transient_response.py"
 ],
 "note": "doğrusal",
-"slice": ""
+"slice": "DY15"
 },
 {
 "wp": "WP04",
@@ -2348,11 +2370,15 @@
 "section": "4.1. Zaman integrasyonu",
 "item": "Adaptive time integration.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
-"note": "",
-"slice": ""
+"now": 3,
+"code": [
+"fem/transient.py:TransientResponse"
+],
+"tests": [
+"test_transient_response.py"
+],
+"note": "adım hatası kestirimdir",
+"slice": "DY15"
 },
 {
 "wp": "WP04",
@@ -2374,85 +2400,109 @@
 "section": "4.1. Zaman integrasyonu",
 "item": "Kararlılık.",
 "before": 1,
-"now": 1,
+"now": 3,
 "code": [
-"fem/dynamics_newmark.py:Newmark"
+"fem/dynamics_newmark.py:Newmark",
+"solvers/time_schemes.py:Scheme"
 ],
 "tests": [
-"test_newmark.py"
+"test_newmark.py",
+"test_transient_response.py"
 ],
 "note": "",
-"slice": ""
+"slice": "DY15"
 },
 {
 "wp": "WP04",
 "section": "4.1. Zaman integrasyonu",
 "item": "Sayısal sönüm.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
+"now": 3,
+"code": [
+"solvers/time_schemes.py:Scheme"
+],
+"tests": [
+"test_transient_response.py"
+],
 "note": "",
-"slice": ""
+"slice": "DY15"
 },
 {
 "wp": "WP04",
 "section": "4.1. Zaman integrasyonu",
 "item": "Faz hatası.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
+"now": 3,
+"code": [
+"solvers/time_schemes.py:Scheme"
+],
+"tests": [
+"test_transient_response.py"
+],
 "note": "",
-"slice": ""
+"slice": "DY15"
 },
 {
 "wp": "WP04",
 "section": "4.1. Zaman integrasyonu",
 "item": "Enerji korunumu.",
 "before": 2,
-"now": 2,
+"now": 3,
 "code": [
-"fem/dynamics_newmark.py:Newmark"
+"fem/dynamics_newmark.py:Newmark",
+"fem/transient.py:History"
 ],
 "tests": [
-"test_newmark.py"
+"test_newmark.py",
+"test_transient_response.py"
 ],
 "note": "",
-"slice": ""
+"slice": "DY15"
 },
 {
 "wp": "WP04",
 "section": "4.1. Zaman integrasyonu",
 "item": "Momentum korunumu.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
+"now": 3,
+"code": [
+"fem/transient.py:TransientResponse"
+],
+"tests": [
+"test_transient_response.py"
+],
 "note": "",
-"slice": ""
+"slice": "DY15"
 },
 {
 "wp": "WP04",
 "section": "4.1. Zaman integrasyonu",
 "item": "Yüksek frekans davranışı.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
+"now": 3,
+"code": [
+"solvers/time_schemes.py:Scheme"
+],
+"tests": [
+"test_transient_response.py"
+],
 "note": "",
-"slice": ""
+"slice": "DY15"
 },
 {
 "wp": "WP04",
 "section": "4.1. Zaman integrasyonu",
 "item": "Rijit sistemlerde performans.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
-"note": "",
-"slice": ""
+"now": 2,
+"code": [
+"solvers/time_schemes.py:Branches"
+],
+"tests": [
+"test_transient_response.py"
+],
+"note": "çok hızlı gevşeme; mekanik kısıt yok",
+"slice": "DY15"
 },
 {
 "wp": "WP04",
@@ -2470,11 +2520,15 @@
 "section": "4.1. Zaman integrasyonu",
 "item": "Zaman adımı hassasiyeti.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
+"now": 3,
+"code": [
+"fem/transient.py:TransientResponse"
+],
+"tests": [
+"test_transient_response.py"
+],
 "note": "",
-"slice": ""
+"slice": "DY15"
 },
 {
 "wp": "WP04",
@@ -3031,13 +3085,15 @@
 "before": 3,
 "now": 3,
 "code": [
-"fem/base_motion.py:BaseMotion"
+"fem/base_motion.py:BaseMotion",
+"fem/transient.py:TransientResponse"
 ],
 "tests": [
-"test_base_motion.py"
+"test_base_motion.py",
+"test_transient_response.py"
 ],
 "note": "",
-"slice": ""
+"slice": "DY15"
 },
 {
 "wp": "WP05",
@@ -3119,11 +3175,17 @@
 "section": "",
 "item": "Modal truncation error estimation.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
-"note": "",
-"slice": ""
+"now": 3,
+"code": [
+"fem/transient.py:TransientResponse",
+"fem/frequency_response.py:ModalExpansion"
+],
+"tests": [
+"test_transient_response.py",
+"test_frequency_response.py"
+],
+"note": "sınır; yer değiştirme için",
+"slice": "DY15"
 },
 {
 "wp": "WP06",

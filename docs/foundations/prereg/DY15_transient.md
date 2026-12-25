@@ -31,6 +31,25 @@ One family of schemes with the coefficients of Newmark, Hilber–Hughes–Taylor
 | TI7 | 4 and 12 modes against all under a step, a ramp and noise, two loads | error ≤ bound; 1 % for the ramp with 12 modes; bound at most 50 times the error | the claim itself; slow load; a step is the worst case |
 | TI8 | pulse and slow load: steps that follow against equal ones, as many; refusals | 5e-3 for a tolerance of 1e-4; at most 14 factorisations; equal steps at least twice the error | errors of 1000 steps add up; steps are powers of two; the pulse needs short steps |
 
-## Result
+## Result (2026-12-25)
 
-Not run yet.
+First run: 6 passed, 2 failed; log `docs/olcumler/dy15_ilk_kosu.txt`. Last run: 8 of 8, `dy15_son_kosu.txt`. One improvement of the module after the first run (accelerations).
+
+| ID | Measured | |
+|---|---|---|
+| TI1 | stepper 1.2e-15; radius never above 1 by more than 2.9e-15; fastest vibration 0.0001, 0.50008, 0.80008, 1; closed forms 3.3e-15; orders 1.997 to 2.000 and 2.994 to 3.000 | passed |
+| TI2 | orders 2.00 for displacements and velocities (1.96 for ρ = 0); at 480 steps 6e-5 to 3.6e-4 and 2.6e-4 to 1.4e-3; **accelerations** of all but the average acceleration had order 1.1 to 1.2, now 2.00 | passed; see below |
+| TI3 | work and energy 7.7e-15; largest rise of the energy 5.2e-5; momentum 5.0e-11 | passed |
+| TI4 | wave 1.9e-15 through five reflections; largest eigenvalue reached to 1.2e-12, bound 1.40 times the exact one by rows and by elements alike; stable at 0.999 of the limit | passed |
+| TI5 | order 1.999, 6.8e-5; four of six modes 3.5e-8; steps against modes 4.0e-7; very fast relaxation 7.5e-5 | passed |
+| TI6 | 8.2e-5 and 2.7e-4 | passed |
+| TI7 | a step reaches 0.74 of the bound, a sudden ramp 0.26, noise 0.010; loads that start slowly 0.04 % off with 12 modes, a step 7.9 % | the first run used all modes twice (the modes are kept); **missed as registered** for the ramp, see below |
+| TI8 | 1.1 % with 533 steps, 49 rejected, 13 factorisations, steps 512 times apart; as many equal steps: 23.6 % | **missed as registered**: 0.5 % |
+
+**Accelerations.** The schemes with α_m ≠ α_f fulfil the equation of motion between the ends of a step, and the number that they call a_n belongs to the time t_n − (α_f − α_m)Δt. Read at t_n it is of first order: 5.3 % off for ρ = 0 where the displacement was 0.04 % off. The module moves it to t_n by straight lines: 0.57 %, order two. A shock test is judged by accelerations.
+
+**TI7.** One of the two loads of the ramp was the ramp backwards, which starts with a jump. A jump needs many modes whatever comes after it. With loads that start from zero the error is 0.04 %.
+
+**TI8.** The tolerance holds the error of a step; the errors of 533 steps add up to 1.1 % for 0.01 %. That is a property of all such estimates.
+
+**What follows for users.** Before a modal transient is trusted, look at the bound: for a sudden load it is close to the true error (0.74), for noise it is a hundred times larger, because it adds up all ups and downs of the load. Numerical damping takes nothing from the vibrations that a mesh carries well: at 100 steps in a period ρ = 0.8 adds a damping ratio of 1e-6.

@@ -8,6 +8,7 @@ g_m: relaxation of the material m (:class:`~toporlogy.core.damping.Relaxation`),
 not depend on the frequency has no meaning in time and is refused.
 
 * :meth:`TransientResponse.run`: step by step with a scheme of the generalised-α family, relaxing branches included.
+  The accelerations of these schemes belong to a time (α_f − α_m)Δt before the end of the step and are moved to it.
   With ``tol`` the step follows the solution: the difference between the scheme and the Taylor series,
   |β − 1/6| Δt² |a₁ − a₀| (Zienkiewicz and Xie), is held below ``tol`` times the largest displacement so far. Steps are
   the first one times powers of two, so that a factorisation serves again.
@@ -163,6 +164,7 @@ class TransientResponse:
             sto.append(br.energy(u))
             wrk.append(work)
         U, V, A = (np.stack([o[i] for o in out], axis=1) for i in range(3))
+        A = _on_time(np.array(times), A, st.alpha_f - st.alpha_m)
         E = {"kinetic": np.array(kin), "stored": np.array(sto), "work": np.array(wrk)}
         E["lost"] = E["work"] - (E["kinetic"] + E["stored"] - E["kinetic"][0] - E["stored"][0])
         self.last = (u, v, a)
@@ -284,6 +286,18 @@ class TransientResponse:
         U, V, A = (np.stack([o[i] for o in out], axis=1) for i in range(3))
         self.last = (u, mid, a)
         return History(h * np.arange(n + 1), U, V, A, steps=n)
+
+
+def _on_time(t: np.ndarray, A: np.ndarray, late: float) -> np.ndarray:
+    """The accelerations at the times ``t``. The equation of motion between the ends of a step makes a_n that of the
+    time t_n − (α_f − α_m)Δt; taken as it is, it is of first order only. Straight lines between these times."""
+    if late == 0.0 or t.size < 3:
+        return A
+    s = t.copy()
+    s[1:] -= late * np.diff(t)
+    j = np.clip(np.searchsorted(s, t, side="right") - 1, 0, t.size - 2)
+    x = (t - s[j]) / (s[j + 1] - s[j])
+    return np.asarray((1.0 - x) * A[:, j] + x * A[:, j + 1])
 
 
 def _hold(A: np.ndarray, row: int | None, dt: float, b: np.ndarray | None = None

@@ -160,3 +160,15 @@ $$\sum_q s_q\lambda_q^{\mathsf T}(dT_q)u_q=\sum_{ij}P_{ij}\,v_i^{\mathsf T}(dA)v
 Değerin hatası kalıntıların çarpımı, türevin hatası toplamı mertebesindedir; bu yüzden küçük model istenen türev doğruluğunun karesine kadar kurulur.
 
 **Yasak bant.** 1 − min_i |λ_i − λ_c|/λ_d ≤ 0. Kareli biçim bandın ortasında türevsizdir ve denemede tasarımı bozdu.
+
+## 12. Zaman alanı (DY15)
+
+Genelleştirilmiş-α ailesinde hareket denklemi adımın içinde bir noktada yazılır; ikinci mertebe γ = ½ − α_m + α_f, koşulsuz kararlılık α_m ≤ α_f ≤ ½ ve β ≥ ¼ + ½(α_f − α_m). Çok hızlı titreşimden bir adımda ρ kadarı kalır. **a_n, t_n − (α_f − α_m)Δt anına aittir**; t_n'de okunursa birinci mertebedir, modül onu t_n'ye taşır.
+
+**Gevşeyen malzeme.** Yer değiştirme adım içinde doğruysa q_i¹ = e^{−x}q_i⁰ + g_i(1 − e^{−x})/x (u₁ − u₀), x = Δt/τ_i, tamdır. Her malzeme ve gevşeme süresi için yapının vektörü boyunda tek bir vektör yeter.
+
+**Dışarıda bırakılan modların hatası.** Birim basamakta viskoz sönümlü salınıcının statik yanıtından uzaklığı o yanıtı hiç aşmaz; her yük basamakların toplamı olduğundan
+
+$$|c^{\mathsf T}e(t)|\le\sqrt{\sum_{i>k}\frac{c_i^2}{\lambda_i}}\sqrt{\sum_{i>k}\frac{b_i^2}{\lambda_i}}\;\big(|p(0)|+\mathrm{TV}(p)\big).$$
+
+**Açık yöntem.** Köşegen kütlede Δt < 2/ω_max; ω²_max ≤ en büyük eleman özdeğeri ve ≤ |D^{−½}KD^{−½}| satır toplamı. İki uçlu çubukta Δt = h/c ile düğüm değerleri d'Alembert çözümüne tam eşittir.
