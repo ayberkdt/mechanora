@@ -11,8 +11,8 @@ Kaynak: `tests/toporlogy/_vv_layers.py` (dosya → katman sınıflaması elle, d
 | AN analytical / MMS | 129/1541 | — | 1/11 | 13/205 | 119/1326 | 25/290 | 69/800 | 18/228 | 34/410 | 7/63 | 4/59 | — |
 | IS independent solver / implementation | 96/1087 | 1/8 | 1/14 | 9/159 | 85/1024 | 24/307 | 42/494 | 12/165 | 28/356 | 6/65 | 3/47 | — |
 | OG optimization / KKT / gradient | 63/717 | 1/8 | 4/40 | 27/305 | 81/844 | 11/131 | 89/881 | 36/399 | 48/536 | 14/146 | 4/69 | — |
-| E2E end-to-end geometry | 24/255 | 6/47 | — | 7/60 | 25/267 | 2/21 | 30/278 | 8/77 | 24/211 | 10/68 | 13/114 | — |
-| IC integration / compatibility | 43/434 | 2/34 | 4/30 | 18/195 | 44/438 | 4/33 | 46/448 | 17/172 | 62/615 | 29/249 | 4/35 | 1/11 |
+| E2E end-to-end geometry | 24/256 | 6/47 | — | 7/60 | 25/268 | 2/21 | 30/278 | 8/77 | 24/212 | 10/69 | 13/114 | — |
+| IC integration / compatibility | 43/435 | 2/34 | 4/30 | 18/195 | 44/439 | 4/33 | 46/448 | 17/172 | 62/616 | 29/250 | 4/35 | 1/11 |
 | PF performance | 6/58 | — | 2/25 | 1/14 | 9/96 | 7/77 | 4/29 | 1/14 | 2/22 | 2/13 | — | — |
 
 Boş hücreler (açık risk adayı; her biri bir risk değildir, örn. `references` için çoğu katman anlamsız):

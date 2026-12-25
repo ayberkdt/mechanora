@@ -24,7 +24,7 @@ Sınıf 3 deneysel doğrulama anlamına gelmez: referans kapalı biçim, ikinci 
 | [WP09](#wp09) | Kusura duyarlı tasarım | 16 | 3 / 5 / 0 / 8 | 3 / 5 / 0 / 8 |
 | [WP10](#wp10) | Kompozit ve sandviç | 30 | 1 / 4 / 3 / 22 | 1 / 4 / 3 / 22 |
 | [WP11](#wp11) | Dinamik metamalzeme | 23 | 0 / 0 / 0 / 23 | 14 / 4 / 1 / 4 |
-| [WP12](#wp12) | Dinamik topoloji optimizasyonu | 30 | 5 / 9 / 2 / 14 | 10 / 8 / 1 / 11 |
+| [WP12](#wp12) | Dinamik topoloji optimizasyonu | 30 | 5 / 9 / 2 / 14 | 11 / 8 / 1 / 10 |
 | [WP13](#wp13) | Genel ağda üretilebilirlik | 17 | 4 / 8 / 1 / 4 | 4 / 8 / 1 / 4 |
 | [WP14](#wp14) | Başarım | 45 | 4 / 6 / 3 / 32 | 4 / 6 / 3 / 32 |
 | [WP15](#wp15) | Doğrulama ve validasyon | 66 | 15 / 6 / 5 / 40 | 15 / 6 / 5 / 40 |
@@ -510,7 +510,7 @@ Dinamik topoloji optimizasyonu.
 | Transient stress. | 0 | 0 | — | — | — | — |
 | Random vibration response. | 0 | 2 | `optimization/band.py:BandMeanSquare` | `test_band_design.py` | DY14 | bir yöndeki yanıtın RMS değeri; ızgara |
 | Shock response. | 0 | 0 | — | — | — | — |
-| Fatigue damage. | 0 | 0 | — | — | — | — |
+| Fatigue damage. | 0 | 3 | `optimization/fatigue.py:FatigueIndex` | `test_multiaxial_fatigue.py` | DY19 | yük blokları; ölçülmüş ömür yok |
 | Crack growth. | 0 | 0 | — | — | — | — |
 | Collapse load. | 0 | 0 | — | — | — | — |
 | Thermal performance. | 3 | 3 | `optimization/thermal.py:TemperatureRatio` | `test_steady_heat.py` | — | — |

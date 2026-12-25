@@ -5728,11 +5728,15 @@
 "section": "",
 "item": "Fatigue damage.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
-"note": "",
-"slice": ""
+"now": 3,
+"code": [
+"optimization/fatigue.py:FatigueIndex"
+],
+"tests": [
+"test_multiaxial_fatigue.py"
+],
+"note": "yük blokları; ölçülmüş ömür yok",
+"slice": "DY19"
 },
 {
 "wp": "WP12",
