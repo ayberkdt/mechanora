@@ -68,11 +68,20 @@ def band_peak(fr: FrequencyResponse, forces: Any, places: Any, lo: float, hi: fl
     """The largest response between the circular frequencies ``lo`` and ``hi`` with a proof (module notes): of one
     place to one force, or for several the root of the sum of squares over the places for the worst force pattern with
     the sum of squares one. ``kind``: displacement | velocity | acceleration. ``k``: number of modes (None: all below
-    twice ``hi``)."""
+    twice ``hi``). With materials that have a damping of their own, or single dampers, the small model of
+    :meth:`~toporlogy.fem.frequency_response.FrequencyResponse.reduced` takes the place of the modes: its maximum is
+    enclosed, and its distance to the structure is bounded at the frequencies of a fine grid. That needs some damping in
+    every part."""
     if kind not in ORDERS:
         raise ValueError(f"kind: one of {sorted(ORDERS)}")
     if not 0.0 < lo < hi:
         raise ValueError("0 < lo < hi is required")
+    if fr.coupled:
+        small = fr.reduced(forces, places, lo, hi, 0.1 * rtol, k)
+        if not small.proven:
+            raise ValueError("a part has no damping at all: the largest response has no bound; give it a small loss "
+                             "factor")
+        return small.largest(ORDERS[kind], rtol)
     n = _enough(fr, hi, 2.0, k)
     e = fr.expansion(forces, places, n, min(corrections, 1) if fr.ratios is not None else corrections)
     _check_damped(fr, lo, hi)

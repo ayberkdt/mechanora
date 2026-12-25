@@ -101,6 +101,17 @@ REFERENCES: tuple[Reference, ...] = (
               "A regularity result for the singular values of a transfer matrix and a quadratically convergent "
               "algorithm for computing its L-infinity norm", "Systems & Control Letters 15(1):1-7",
               note="largest gain from the imaginary eigenvalues at a level; the reference of the tests, memory"),
+    Reference("grimme_1997", "E. J. Grimme", 1997, "Krylov projection methods for model reduction",
+              "PhD thesis, University of Illinois at Urbana-Champaign",
+              note="moments matched by solutions at chosen frequencies; memory, not confirmed"),
+    Reference("rozza_2008", "G. Rozza, D. B. P. Huynh, A. T. Patera", 2008,
+              "Reduced basis approximation and a posteriori error estimation for affinely parametrized elliptic "
+              "coercive partial differential equations",
+              "Archives of Computational Methods in Engineering 15(3):229-275",
+              note="greedy basis with a residual bound, split into parts that do not depend on the parameter; memory"),
+    Reference("nakatsukasa_2018", "Y. Nakatsukasa, O. Sète, L. N. Trefethen", 2018,
+              "The AAA algorithm for rational approximation", "SIAM Journal on Scientific Computing 40(3):A1494-A1522",
+              note="barycentric rational function with greedy support points; written from memory, tested"),
     Reference("caughey_1960", "T. K. Caughey", 1960, "Classical normal modes in damped linear dynamic systems",
               "Journal of Applied Mechanics 27(2):269-271",
               note="series of damping matrices that keep the undamped modes; memory, not confirmed"),

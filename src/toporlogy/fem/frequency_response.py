@@ -51,6 +51,7 @@ from toporlogy.references import cite
 from toporlogy.solvers.dynamic_stiffness import DynamicStiffness
 from toporlogy.solvers.eigen_count import CertifiedModes, SpectrumCounter, certified_modes
 from toporlogy.solvers.enclosure import Arc, product
+from toporlogy.solvers.reduced_response import ReducedResponse, reduce_response
 
 __all__ = ["FrequencyResponse", "ModalExpansion", "Transfer", "cycle_peak", "phasor"]
 
@@ -284,11 +285,18 @@ class FrequencyResponse:
 
     # ---------------------------------------------------------------------------------------------------- modes
     @property
+    def coupled(self) -> bool:
+        """True when the damping couples the undamped modes: materials of different damping, or single dampers."""
+        g = self.parts[0][1]
+        return self.viscous is not None or any(q is not g and q != g for _, q in self.parts[1:])
+
+    @property
     def modulus(self) -> Any:
         """The one modulus function of the whole structure; refused when there are several, or dampers."""
         g = self.parts[0][1]
-        if self.viscous is not None or any(q is not g and q != g for _, q in self.parts[1:]):
-            raise ValueError("materials with different damping, or single dampers, couple the modes: use direct")
+        if self.coupled:
+            raise ValueError("materials with different damping, or single dampers, couple the modes: use reduced, or "
+                             "direct")
         return KelvinVoigt(0.0) if g is None else g
 
     def modes(self, k: int) -> CertifiedModes:
@@ -341,6 +349,30 @@ class FrequencyResponse:
     def modal(self, omega: Any, forces: Any, places: Any, k: int = 20, corrections: int = 1) -> Transfer:
         """From the ``k`` lowest modes and ``corrections`` ≥ 0 terms for the others, with the bound (module notes)."""
         return self.expansion(forces, places, k, corrections)(_positive(omega))
+
+    def reduced(self, forces: Any, places: Any, lo: float, hi: float, rtol: float = 1e-6, k: int | None = None
+                ) -> ReducedResponse:
+        """A small model for the band [lo, hi] with a bound of its error, for materials with a damping of their own and
+        for single dampers (:mod:`toporlogy.solvers.reduced_response`). It starts from ``k`` undamped modes (None: those
+        up to 1.5 times ``hi``) and the static answers, and adds full solutions until the bound is ``rtol`` of the
+        largest response."""
+        if self.ratios is not None:
+            raise ValueError("damping ratios belong to modes: use modal")
+        s = self.structure
+        if s.order is None or s.blocks is None:
+            counter = SpectrumCounter(s.K, s.M)
+            order, blocks = counter.order, counter.blocks
+        else:
+            order, blocks = s.order, s.blocks
+        n, most = 10 if k is None else int(k), s.free.size - 2
+        m = self.modes(min(n, most))
+        while k is None and m.below < (1.5 * hi) ** 2 and m.lam.size < most:
+            n *= 2
+            m = self.modes(min(n, most))
+        B, C = self.pattern(forces), self.pattern(places)
+        elastic = m.lam[m.lam > 1e-9 * abs(m.lam[-1])]
+        x = self.operator.solve(0.1j * math.sqrt(float(elastic[0])), np.hstack([B, C]))
+        return reduce_response(self.operator, B, C, lo, hi, order, blocks, rtol, [m.Phi, x.real])
 
     # ------------------------------------------------------------------------------------------- moving supports
     def base(self, omega: Any, direction: Any, places: Any, k: int | None = None, corrections: int = 1) -> Transfer:

@@ -128,7 +128,7 @@ class _Small:
             s = complex(np.mean([rough[j][0] for j in g]))
             Y = self.roots(s)[1][:, [int(starts[j][1] or 0) for j in g]]
             theta = np.zeros(len(g), complex)
-            for _ in range(6):                                                             # inverse iteration in a block
+            for _ in range(6):                                                            # inverse iteration in a block
                 A, D = self.stiffness(s) + s * s * self.M, self.rate(s)
                 Y = np.linalg.qr(np.linalg.lstsq(A, D @ Y, rcond=1e-300)[0])[0]
                 L = Y
