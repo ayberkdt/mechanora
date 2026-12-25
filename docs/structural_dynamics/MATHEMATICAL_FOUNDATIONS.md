@@ -102,3 +102,27 @@ Basit λ: λ′ = φᵀ(K′ − λM′)φ. Özvektör için
 $$\begin{bmatrix}K-\lambda M&-M\varphi\\-\varphi^{\mathsf T}M&0\end{bmatrix}\begin{Bmatrix}\varphi'\\ \lambda'\end{Bmatrix}=\begin{Bmatrix}-(K'-\lambda M')\varphi\\ \tfrac12\varphi^{\mathsf T}M'\varphi\end{Bmatrix}$$
 
 λ basit olduğu sürece tekil değildir. m katlı kümede tek tek vektörlerin türevi yoktur; ΦᵀK′Φ − λΦᵀM′Φ'nin özdeğerleri **yönlü** türevlerdir, kümenin izdüşürücüsü P = ΦΦᵀM ise küme dışındaki aralık açık kaldıkça düzgündür.
+
+## 7. Sönüm (DY10)
+
+Doğrusal bir malzeme e^{st} gerinimine E·g(s)·e^{st} gerilmesiyle yanıt verir; g(iω) = (E′ + iE″)/E. Prony dizisi için g(s) = (M∞ + Σ M_i sτ_i/(1 + sτ_i))/E: frekans ve zaman aynı sayılardan çıkar.
+
+**Pasiflik.** Hiçbir gerinim geçmişi verilenden çok iş geri vermez ⇔ g(s)/s pozitif gerçel ⇔ Im g(iω) ≥ 0 (ω > 0). M_i ≥ 0 yeterlidir. Negatif terimli bir uydurmada F(u) = Σ M_iτ_i/(1 + e^{2u}τ_i²), u = ln ω, sıfırları bir aralıkta |F(a)| + |F(b)| > L(b − a) ile dışlanır.
+
+**Nedensellik.** E″ tek başına E′'yi belirler:
+
+$$E'(\omega)-E'(0)=\frac{2\omega^2}{\pi}\,\mathrm{P}\!\!\int_0^\infty\frac{E''(x)}{x(\omega^2-x^2)}\,dx .$$
+
+Kayıp katsayısı sabitse rijitlik her frekansta aynı kalamaz; g(s) = (s/ω₀)^{2γ}/cos πγ, γ = atan(η)/π. Yapısal sönümlü (1 + iη) salınıcı darbeden önce hareket eder: −½ Im (1 − iη)^{−1/2} ≈ −η/4, sonraki genliğin birimiyle.
+
+**İç değişkenler.** K_m = L_mL_mᵀ ile her dal kendi bilinmeyenini alır; üç matris de simetrik ve yarı pozitif belirlidir, bu yüzden bütün kutuplar sol yarı düzlemdedir.
+
+## 8. Frekans yanıtı ve kesme hatası (DY11)
+
+T(s) = s²M + sC + Σ_m g_m(s)K_m, H(ω) = CᵀT(iω)⁻¹B. Bütün yapıda tek g varsa ν_i = λ_i + μ, ẑ = μ + (ω² − iωα)/g ile
+
+$$H=\sum_{i\le k}\frac{c_ib_i}{g\lambda_i-\omega^2+i\omega\alpha}+\frac1g\sum_{j<q}\hat z^{\,j}\,C^{\mathsf T}(A^{-1}M)^jR_B+e,\qquad |e|\le\frac{|\hat z|^q}{|g|}\max_{\nu\ge N}\frac{\nu}{|\nu-\hat z|}\sqrt{\sum_{i>k}\frac{c_i^2}{\nu_i^2}}\sqrt{\sum_{i>k}\frac{b_i^2}{\nu_i^{2q}}} .$$
+
+N sayımla bulunur (altında tam k mod vardır); iki toplam düzeltme vektörlerinin kütlesidir. Sınır ayrık yapı içindir, ağ hatasını kapsamaz.
+
+**Çevrim boyunca en büyük değer.** y = Re(x e^{iωt}) için max yᵀVy = ½(xᴴVx + |xᵀVx|).

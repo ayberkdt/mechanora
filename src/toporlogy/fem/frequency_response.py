@@ -15,15 +15,16 @@ those of the undamped one. With z = ω² − iωα, ν_i = λ_i + μ, A = K + μ
     H = Σ_{i≤k} c_i b_i/(g λ_i − z)  +  (1/g) Σ_{j<q} ẑ^j Cᵀ(A⁻¹M)^j R_B,     R_B = A⁻¹B less its part in the k modes.
 
 The first term of the sum is the static answer of the modes left out (mode acceleration); every further one costs one
-solution for each force and gains a factor |ẑ|/ν_{k+1}. What still misses is Σ_{i>k} (c_i b_i/ν_i)(ẑ^q ν_i^{1−q})/(g(ν_i
+solution for each force and gains a factor |ẑ|/ν_{k+1}. What still misses is Σ_{i>k} c_i b_i ν_i^{−q−1} · ẑ^q ν_i/(g(ν_i
 − ẑ)), so that by Cauchy and Schwarz ::
 
-    |error| ≤ |ẑ|^q/|g| · max_{ν ≥ N} ν^{1−q}/|ν − ẑ| · √(CᵀR_C) √(BᵀR_B).
+    |error| ≤ |ẑ|^q/|g| · max_{ν ≥ N} ν/|ν − ẑ| · √(Σ_{i>k} c_i²/ν_i²) √(Σ_{i>k} b_i²/ν_i^{2q}).
 
-N = (a number below which exactly the k modes lie, by counting) + μ. Nothing in it is estimated; it holds for the
-discrete structure up to the rounding of the modes. Above the computed modes it grows and says so. μ > 0 is used for a
-body that is free or has buckled, where K has no inverse. With damping ratios ζ_i for the modes instead of a modulus
-function the same holds with q = 1 and |λ − ω² + 2iζω√λ| in place of |g(ν − ẑ)|.
+Both sums are at hand: they are the masses R_CᵀMR_C and WᵀMW of the vectors that make the terms. N = (a number below
+which exactly the k modes lie, by counting) + μ. Nothing is estimated; the bound holds for the discrete structure up to
+the rounding of the modes. Above the computed modes it grows and says so. μ > 0 is used for a body that is free or has
+buckled, where K has no inverse. With damping ratios ζ_i for the modes instead of a modulus function the same holds with
+q ≤ 1 and |λ − ω² + 2iζω√λ| in place of |g(ν − ẑ)|.
 
 **Supports that move.** All together: the motion relative to them is that of the force −M r a₀
 (:meth:`FrequencyResponse.base`). Each in its own way, or any point with a prescribed motion: the unknowns stay in the
@@ -225,32 +226,31 @@ class FrequencyResponse:
         def rest(b: np.ndarray) -> np.ndarray:                                    # A⁻¹b without the k modes
             x = A.refined(b)
             return np.asarray(x - Phi @ (Phi.T @ (s.M @ x)))
-        terms, W = [], rest(B)
-        RB = np.maximum(np.einsum("ij,ij->j", B, W), 0.0)
-        RC = RB if same else np.maximum(np.einsum("ij,ij->j", C, rest(C)), 0.0)
-        for j in range(q):
-            terms.append(C.T @ W)
-            if j + 1 < q:
-                W = rest(s.M @ W)
-        size = np.sqrt(np.outer(RC, RB))
+        W = [rest(B)]
+        for _ in range(q - 1):
+            W.append(rest(s.M @ W[-1]))
+        V = W[0] if same else rest(C)
+        terms = [C.T @ x for x in W[:q]]
+
+        def mass(x: np.ndarray, y: np.ndarray) -> np.ndarray:
+            return np.maximum(np.einsum("ij,ij->j", x, s.M @ y), 0.0)
+        static = np.sqrt(np.outer(np.maximum(np.einsum("ij,ij->j", C, V), 0.0),                       # Σ c²/ν, Σ b²/ν
+                                  np.maximum(np.einsum("ij,ij->j", B, W[0]), 0.0)))
+        a = (q - 1) // 2                                                               # equal shares for equal patterns
+        right = mass(W[a], W[q - 1 - a]) if same and q else mass(W[-1], W[-1])
+        size = static if q == 0 else np.sqrt(np.outer(right if same else mass(V, V), right))
         if self.ratios is not None:
-            return self._with_ratios(w, m, mu, pB, pC, terms, size)
+            return self._with_ratios(w, m, mu, pB, pC, terms, static, size)
         g = np.array([complex(self.modulus(1j * x)) for x in w])
         z = w ** 2 - 1j * w * self.alpha
         H = np.einsum("ip,im,iw->pmw", pC, pB, 1.0 / (g * lam[:, None] - z), optimize=True)
         h = mu + z / g
         for j, S in enumerate(terms):
             H = H + S[:, :, None] * (h ** j / g)
-        with np.errstate(divide="ignore", invalid="ignore"):
-            top = np.where(h.real >= N, 1.0 / np.maximum(np.abs(h.imag), 1e-300), 1.0 / np.abs(N - h)) if math.isfinite(
-                N) else np.zeros(w.size)
-        factor = np.abs(h) ** q / np.abs(g) * top * (N ** (1.0 - q) if math.isfinite(N) else 0.0)
-        if q == 0:                                                                # ν/|ν − ẑ| is largest elsewhere
-            factor = (1.0 + np.abs(h) * top) / np.abs(g)
-        return Transfer(w, H, size[:, :, None] * factor)
+        return Transfer(w, H, size[:, :, None] * np.abs(h) ** q / np.abs(g) * _largest(h, N))
 
     def _with_ratios(self, w: np.ndarray, m: CertifiedModes, mu: float, pB: np.ndarray, pC: np.ndarray,
-                     terms: list[np.ndarray], size: np.ndarray) -> Transfer:
+                     terms: list[np.ndarray], static: np.ndarray, size: np.ndarray) -> Transfer:
         assert self.ratios is not None
         zeta = np.broadcast_to(self.ratios, m.lam.shape) if self.ratios.size == 1 else self.ratios[:m.lam.size]
         if zeta.size < m.lam.size:
@@ -258,16 +258,17 @@ class FrequencyResponse:
         root = np.sqrt(np.maximum(m.lam, 0.0))
         d = m.lam[:, None] - w ** 2 + 2j * (zeta * root)[:, None] * w
         H = np.einsum("ip,im,iw->pmw", pC, pB, 1.0 / d, optimize=True)
+        for S in terms:
+            H = H + S[:, :, None]
         worst, N = float(self.ratios.max()), m.below
         if not math.isfinite(N):
             return Transfer(w, H, np.zeros(H.shape))
-        # (ν/|d|)|ν⁻¹d − 1| for one term, ν/|d| for none; both fall with λ beyond ω²
-        num = (w ** 2 + mu + 2.0 * worst * w * math.sqrt(N)) if terms else np.full(w.size, N + mu)
-        with np.errstate(divide="ignore"):
-            factor = np.where(w ** 2 < N, num / np.maximum(N - w ** 2, 1e-300), np.inf)
-        if terms:
-            H = H + terms[0][:, :, None]
-        return Transfer(w, H, size[:, :, None] * factor)
+        # ν/|d| ≤ ν/(λ − ω²) falls with λ beyond ω²; with the static term 1/d − 1/ν = (μ + ω² − 2iζω√λ)/(ν d)
+        near = np.where(w ** 2 < N, 1.0 / np.maximum(N - w ** 2, 1e-300), np.inf)
+        if not terms:
+            return Transfer(w, H, static[:, :, None] * (N + mu) * near)
+        return Transfer(w, H, (size[:, :, None] * (mu + w ** 2) * (N + mu)
+                               + static[:, :, None] * 2.0 * worst * w * math.sqrt(N)) * near)
 
     # ------------------------------------------------------------------------------------------- moving supports
     def base(self, omega: Any, direction: Any, places: Any, k: int | None = None, corrections: int = 1) -> Transfer:
@@ -302,6 +303,16 @@ class FrequencyResponse:
         U, f = self.operator.driven(1j * float(omega), d, np.asarray(motion),
                                     None if forces is None else self.pattern(forces))
         return self._on_all(U), f
+
+
+def _largest(h: np.ndarray, N: float) -> np.ndarray:
+    """max of ν/|ν − h| over ν ≥ N. With t = 1/ν it is 1/|1 − ht|, and |1 − ht| is smallest at t = Re h/|h|² ∈ (0, 1/N]
+    or at 1/N."""
+    if not math.isfinite(N):
+        return np.ones(h.size)
+    size = np.maximum(np.abs(h) ** 2, 1e-300)
+    t = np.clip(h.real / size, 0.0, 1.0 / N)
+    return np.asarray(1.0 / np.maximum(np.abs(1.0 - h * t), 1e-300))
 
 
 def _positive(omega: Any) -> np.ndarray:

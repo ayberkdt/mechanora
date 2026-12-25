@@ -106,7 +106,7 @@ def test_fr2_the_bound_holds() -> None:
         for name in ("structural", "relaxation", "constant loss"):
             e = [rows[f"{b} {name} {q}"][1] for q in range(4)]
             assert e[1] <= 0.5 * e[0] and e[2] <= 0.5 * e[1]
-    assert max(v[2] for key, v in rows.items() if not key.endswith("0")) <= 30
+    assert max(v[2] for key, v in rows.items() if not key.endswith("0")) <= 2
 
 
 def test_fr3_viscoelastic_rod() -> None:
@@ -195,7 +195,9 @@ def test_fr6_largest_value_of_a_cycle() -> None:
             far = math.sqrt(np.einsum("it,ij,jt->t", y, V, y).max())
             worst = max(worst, abs(cycle_peak(x, V) / far - 1))
             over = max(over, math.sqrt((x.conj() @ V @ x).real) / far)
+        assert over <= math.sqrt(2) + 1e-9
     e = cycle_peak(np.array([3.0, 4.0j]))
+    circle = abs(cycle_peak(np.array([1.0, 1.0j])) - 1)                                       # and the root of squares gives √2
     m = held((8, 3))
     s = structural_model(m)
     U = FrequencyResponse(s, StructuralLoss(0.1)).direct([0.05], [s.ndof - 1]).value[:, 0, 0]
@@ -204,7 +206,7 @@ def test_fr6_largest_value_of_a_cycle() -> None:
     vm = cycle_peak(sig if sig.shape[-1] == 3 else sig.T, von_mises_form(3))
     at = np.asarray(m.domain.element_centers())[vm.argmax()]
     print("FR6 against phases", worst, "root of squares over it", over, "ellipse", e, "hottest element at", at, vm.max())
-    assert worst <= 1e-7 and 1.3 <= over <= math.sqrt(2) + 1e-9 and abs(e - 4) <= 1e-14 and at[0] < 1
+    assert worst <= 1e-7 and max(abs(e - 4), circle) <= 1e-14 and at[0] < 1
 
 
 def test_fr7_many_forces() -> None:

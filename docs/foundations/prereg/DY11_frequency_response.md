@@ -31,6 +31,23 @@ One operator T(s) = s²M + sC + Σ g_m(s) K_m on a common pattern, factorised by
 | FR7 | reciprocity, also with a gyroscopic term of the other sign; largest singular value against 3000 random patterns of forces; the worst pattern | 1e-12; reached to 95 %, never exceeded; 1e-12 | rounding; volume of a cap in six dimensions |
 | FR8 | against `HarmonicElasticity` on the grid; general mesh and laminated shell, directly and from modes; refusals | 1e-10; error ≤ bound; — | two factorisations of one matrix; the claim itself; — |
 
-## Result
+## Result (2026-12-25)
 
-Not run yet.
+First run: 7 passed, 1 failed; log `docs/olcumler/dy11_ilk_kosu.txt`. Last run: 8 of 8, `dy11_son_kosu.txt`. **The bound of the modal answer was replaced by a sharper one after the first run.**
+
+| ID | Measured | |
+|---|---|---|
+| FR1 | 3.7e-15 for all functions, inverses and models; 1/H_ii is the condensed stiffness to 1.2e-15 and differs from T_ii by up to a factor 47 | passed |
+| FR2 | the error never exceeds the bound in 28 combinations of 400 frequencies and nine pairs of places; at driving points the bound is 1.02 to 1.08 times the error (damping ratios: 1.5) | passed; bound changed, see below |
+| FR3 | 23.7, 6.2 and 1.55 %, orders 1.94 and 1.99 | passed |
+| FR4 | 2.6e-14; shares of the two materials, the dampers and the ground at 0.9: 20, 68, 12 % (dampers and ground together) | passed |
+| FR5 | 2.5e-13; Newton 1.1e-13; force 0.505 | passed |
+| FR6 | 1.1e-8; ellipse and circle exact; hottest element at the root | **missed as registered**: largest ratio of the root of squares 1.29974, I had asked for 1.3 |
+| FR7 | reciprocity 1.7e-15 and 7.5e-15; without the change of sign 0.90; random patterns reach 98.3 to 99.9 % | passed |
+| FR8 | grid 0 (the same solver on the same matrix: a check of the assembly, not an independent one); mesh and shell error/bound 0.98 and 0.92, error 1.6e-5 and 3.4e-6 | passed |
+
+**The bound.** The registered one put all of the decay with the frequency of the modes left out into the factor max ν^{1−q}/|ν − ẑ| and was 5.6 to 23 times the error, more with every correction. Cauchy and Schwarz may weigh the sums as they like. With Σc²/ν² and Σb²/ν^{2q}, which the correction terms contain already, the same work gives a bound 2 to 8 % above the error at driving points. It cannot be improved much: at a driving point it is an equality when all modes left out have one frequency.
+
+**FR6.** The guess was about the largest of 80 random numbers. The check asks for the exact values of an ellipse and of a circle now, where the root of squares is √2 too high.
+
+**What follows for users.** `modal(..., k, corrections=2)` costs one more solution for each force than the usual mode acceleration, gains a factor of 9 to 17 in the lower half of the band, and says how far it is off. A static correction alone was 21 to 83 % off somewhere in that half with ten modes, near an antiresonance.

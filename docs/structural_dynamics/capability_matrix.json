@@ -1091,137 +1091,173 @@
 "section": "2.1. Frequency response functions",
 "item": "Receptance.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
+"now": 3,
+"code": [
+"fem/frequency_response.py:Transfer"
+],
+"tests": [
+"test_frequency_response.py"
+],
 "note": "",
-"slice": ""
+"slice": "DY11"
 },
 {
 "wp": "WP02",
 "section": "2.1. Frequency response functions",
 "item": "Mobility.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
+"now": 3,
+"code": [
+"fem/frequency_response.py:Transfer"
+],
+"tests": [
+"test_frequency_response.py"
+],
 "note": "",
-"slice": ""
+"slice": "DY11"
 },
 {
 "wp": "WP02",
 "section": "2.1. Frequency response functions",
 "item": "Accelerance.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
+"now": 3,
+"code": [
+"fem/frequency_response.py:Transfer"
+],
+"tests": [
+"test_frequency_response.py"
+],
 "note": "",
-"slice": ""
+"slice": "DY11"
 },
 {
 "wp": "WP02",
 "section": "2.1. Frequency response functions",
 "item": "Mechanical impedance.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
+"now": 3,
+"code": [
+"fem/frequency_response.py:Transfer"
+],
+"tests": [
+"test_frequency_response.py"
+],
 "note": "",
-"slice": ""
+"slice": "DY11"
 },
 {
 "wp": "WP02",
 "section": "2.1. Frequency response functions",
 "item": "Frequency response functions — FRF.",
 "before": 1,
-"now": 1,
+"now": 3,
 "code": [
-"fem/harmonic.py:HarmonicElasticity"
+"fem/harmonic.py:HarmonicElasticity",
+"fem/frequency_response.py:FrequencyResponse"
 ],
 "tests": [
-"test_vibration.py"
+"test_vibration.py",
+"test_frequency_response.py"
 ],
-"note": "ızgarada yer değiştirme genliği",
-"slice": ""
+"note": "ızgara, genel ağ, tabakalı kabuk",
+"slice": "DY11"
 },
 {
 "wp": "WP02",
 "section": "2.1. Frequency response functions",
 "item": "Transfer functions.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
+"now": 3,
+"code": [
+"fem/frequency_response.py:Transfer"
+],
+"tests": [
+"test_frequency_response.py"
+],
 "note": "",
-"slice": ""
+"slice": "DY11"
 },
 {
 "wp": "WP02",
 "section": "2.1. Frequency response functions",
 "item": "Frequency response matrices.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
+"now": 3,
+"code": [
+"fem/frequency_response.py:Transfer"
+],
+"tests": [
+"test_frequency_response.py"
+],
 "note": "",
-"slice": ""
+"slice": "DY11"
 },
 {
 "wp": "WP02",
 "section": "2.1. Frequency response functions",
 "item": "MIMO frequency response.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
+"now": 3,
+"code": [
+"fem/frequency_response.py:Transfer"
+],
+"tests": [
+"test_frequency_response.py"
+],
 "note": "",
-"slice": ""
+"slice": "DY11"
 },
 {
 "wp": "WP02",
 "section": "2.1. Frequency response functions",
 "item": "Dynamic stiffness.",
 "before": 2,
-"now": 2,
+"now": 3,
 "code": [
-"fem/harmonic.py:HarmonicElasticity"
+"fem/harmonic.py:HarmonicElasticity",
+"solvers/dynamic_stiffness.py:DynamicStiffness"
 ],
 "tests": [
-"test_vibration.py"
+"test_vibration.py",
+"test_frequency_response.py"
 ],
 "note": "ızgara; oransal ve yapısal sönüm",
-"slice": ""
+"slice": "DY11"
 },
 {
 "wp": "WP02",
 "section": "2.1. Frequency response functions",
 "item": "Direct harmonic response.",
 "before": 2,
-"now": 2,
+"now": 3,
 "code": [
-"fem/harmonic.py:HarmonicElasticity"
+"fem/harmonic.py:HarmonicElasticity",
+"fem/frequency_response.py:FrequencyResponse"
 ],
 "tests": [
-"test_vibration.py"
+"test_vibration.py",
+"test_frequency_response.py"
 ],
 "note": "yalnız ızgara",
-"slice": ""
+"slice": "DY11"
 },
 {
 "wp": "WP02",
 "section": "2.1. Frequency response functions",
 "item": "Modal harmonic response.",
 "before": 2,
-"now": 2,
+"now": 3,
 "code": [
-"fem/harmonic.py:modal_response"
+"fem/harmonic.py:modal_response",
+"fem/frequency_response.py:FrequencyResponse"
 ],
 "tests": [
-"test_vibration.py"
+"test_vibration.py",
+"test_frequency_response.py"
 ],
-"note": "kesme hatası için sınır yok",
-"slice": ""
+"note": "kesme hatasının sınırıyla",
+"slice": "DY11"
 },
 {
 "wp": "WP02",
@@ -1243,52 +1279,65 @@
 "section": "2.1. Frequency response functions",
 "item": "Force excitation.",
 "before": 2,
-"now": 2,
+"now": 3,
 "code": [
-"fem/harmonic.py:HarmonicElasticity"
+"fem/harmonic.py:HarmonicElasticity",
+"fem/frequency_response.py:FrequencyResponse"
 ],
 "tests": [
-"test_vibration.py"
+"test_vibration.py",
+"test_frequency_response.py"
 ],
 "note": "",
-"slice": ""
+"slice": "DY11"
 },
 {
 "wp": "WP02",
 "section": "2.1. Frequency response functions",
 "item": "Prescribed displacement excitation.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
+"now": 3,
+"code": [
+"fem/frequency_response.py:FrequencyResponse",
+"solvers/dynamic_stiffness.py:DynamicStiffness"
+],
+"tests": [
+"test_frequency_response.py"
+],
 "note": "",
-"slice": ""
+"slice": "DY11"
 },
 {
 "wp": "WP02",
 "section": "2.1. Frequency response functions",
 "item": "Distributed excitation.",
 "before": 2,
-"now": 2,
+"now": 3,
 "code": [
-"fem/harmonic.py:HarmonicElasticity"
+"fem/harmonic.py:HarmonicElasticity",
+"fem/frequency_response.py:FrequencyResponse"
 ],
 "tests": [
-"test_vibration.py"
+"test_vibration.py",
+"test_frequency_response.py"
 ],
 "note": "",
-"slice": ""
+"slice": "DY11"
 },
 {
 "wp": "WP02",
 "section": "2.1. Frequency response functions",
 "item": "Complex-valued displacement, velocity and acceleration fields.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
+"now": 3,
+"code": [
+"fem/frequency_response.py:FrequencyResponse"
+],
+"tests": [
+"test_frequency_response.py"
+],
 "note": "",
-"slice": ""
+"slice": "DY11"
 },
 {
 "wp": "WP02",
@@ -1350,15 +1399,17 @@
 "section": "2.2. Rezonans analizi",
 "item": "Dynamic amplification factors.",
 "before": 1,
-"now": 1,
+"now": 3,
 "code": [
-"core/random_vibration.py:sdof_transmissibility"
+"core/random_vibration.py:sdof_transmissibility",
+"fem/frequency_response.py:FrequencyResponse"
 ],
 "tests": [
-"test_vibration.py"
+"test_vibration.py",
+"test_frequency_response.py"
 ],
 "note": "tek serbestlik",
-"slice": ""
+"slice": "DY11"
 },
 {
 "wp": "WP02",
@@ -1402,22 +1453,31 @@
 "section": "2.2. Rezonans analizi",
 "item": "Frequency-dependent transmissibility.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
+"now": 3,
+"code": [
+"fem/frequency_response.py:FrequencyResponse"
+],
+"tests": [
+"test_frequency_response.py"
+],
 "note": "",
-"slice": ""
+"slice": "DY11"
 },
 {
 "wp": "WP02",
 "section": "2.2. Rezonans analizi",
 "item": "Rezonans altında gerilme alanları.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
+"now": 3,
+"code": [
+"fem/frequency_response.py:cycle_peak",
+"fem/frequency_response.py:phasor"
+],
+"tests": [
+"test_frequency_response.py"
+],
 "note": "",
-"slice": ""
+"slice": "DY11"
 },
 {
 "wp": "WP02",
@@ -1435,11 +1495,15 @@
 "section": "2.2. Rezonans analizi",
 "item": "Harmonik yük altında kritik noktaların tespiti.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
-"note": "",
-"slice": ""
+"now": 2,
+"code": [
+"fem/frequency_response.py:cycle_peak"
+],
+"tests": [
+"test_frequency_response.py"
+],
+"note": "bir frekansta alanın en büyüğü; bant boyunca değil",
+"slice": "DY11"
 },
 {
 "wp": "WP02",
@@ -1457,11 +1521,15 @@
 "section": "2.2. Rezonans analizi",
 "item": "Phase response.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
+"now": 3,
+"code": [
+"fem/frequency_response.py:Transfer"
+],
+"tests": [
+"test_frequency_response.py"
+],
 "note": "",
-"slice": ""
+"slice": "DY11"
 },
 {
 "wp": "WP02",
@@ -1720,196 +1788,242 @@
 "section": "",
 "item": "Rayleigh damping.",
 "before": 2,
-"now": 2,
+"now": 3,
 "code": [
 "fem/harmonic.py:Damping",
-"fem/dynamics_newmark.py:Newmark"
+"fem/dynamics_newmark.py:Newmark",
+"core/damping.py:Caughey",
+"fem/frequency_response.py:FrequencyResponse"
 ],
 "tests": [
 "test_vibration.py",
-"test_newmark.py"
+"test_newmark.py",
+"test_damping.py",
+"test_frequency_response.py"
 ],
 "note": "",
-"slice": ""
+"slice": "DY10"
 },
 {
 "wp": "WP03",
 "section": "",
 "item": "Caughey damping.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
+"now": 3,
+"code": [
+"core/damping.py:Caughey"
+],
+"tests": [
+"test_damping.py"
+],
 "note": "",
-"slice": ""
+"slice": "DY10"
 },
 {
 "wp": "WP03",
 "section": "",
 "item": "Modal damping.",
 "before": 2,
-"now": 2,
+"now": 3,
 "code": [
-"fem/base_motion.py:BaseMotion"
+"fem/base_motion.py:BaseMotion",
+"fem/frequency_response.py:FrequencyResponse"
 ],
 "tests": [
-"test_base_motion.py"
+"test_base_motion.py",
+"test_frequency_response.py"
 ],
 "note": "",
-"slice": ""
+"slice": "DY11"
 },
 {
 "wp": "WP03",
 "section": "",
 "item": "Non-proportional damping.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
+"now": 3,
+"code": [
+"solvers/dynamic_stiffness.py:DynamicStiffness",
+"core/damping.py:internal_variables"
+],
+"tests": [
+"test_damping.py",
+"test_frequency_response.py"
+],
 "note": "",
-"slice": ""
+"slice": "DY11"
 },
 {
 "wp": "WP03",
 "section": "",
 "item": "Hysteretic damping.",
 "before": 1,
-"now": 1,
+"now": 3,
 "code": [
-"fem/harmonic.py:Damping"
+"fem/harmonic.py:Damping",
+"core/damping.py:StructuralLoss",
+"core/damping.py:ConstantLoss"
 ],
 "tests": [
-"test_vibration.py"
+"test_vibration.py",
+"test_damping.py"
 ],
 "note": "tek kayıp katsayısı",
-"slice": ""
+"slice": "DY10"
 },
 {
 "wp": "WP03",
 "section": "",
 "item": "Structural loss factor.",
 "before": 2,
-"now": 2,
+"now": 3,
 "code": [
-"fem/harmonic.py:Damping"
+"fem/harmonic.py:Damping",
+"core/damping.py:StructuralLoss",
+"core/damping.py:energy_loss"
 ],
 "tests": [
-"test_vibration.py"
+"test_vibration.py",
+"test_damping.py"
 ],
 "note": "",
-"slice": ""
+"slice": "DY10"
 },
 {
 "wp": "WP03",
 "section": "",
 "item": "Complex stiffness.",
 "before": 2,
-"now": 2,
+"now": 3,
 "code": [
-"fem/harmonic.py:Damping"
+"fem/harmonic.py:Damping",
+"solvers/dynamic_stiffness.py:DynamicStiffness"
 ],
 "tests": [
-"test_vibration.py"
+"test_vibration.py",
+"test_frequency_response.py"
 ],
-"note": "bütün yapıda tek katsayı",
-"slice": ""
+"note": "her malzemeye kendi modülü",
+"slice": "DY11"
 },
 {
 "wp": "WP03",
 "section": "",
 "item": "Viscoelastic damping.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
+"now": 3,
+"code": [
+"core/damping.py:Relaxation"
+],
+"tests": [
+"test_damping.py",
+"test_frequency_response.py"
+],
 "note": "",
-"slice": ""
+"slice": "DY10"
 },
 {
 "wp": "WP03",
 "section": "",
 "item": "Generalized Maxwell models.",
 "before": 1,
-"now": 1,
+"now": 3,
 "code": [
-"core/viscoelastic.py:GeneralizedMaxwell"
+"core/viscoelastic.py:GeneralizedMaxwell",
+"core/damping.py:Relaxation",
+"core/damping.py:internal_variables"
 ],
 "tests": [
-"test_viscoelastic.py"
+"test_viscoelastic.py",
+"test_damping.py"
 ],
 "note": "dinamik çözücüye bağlı değil",
-"slice": ""
+"slice": "DY10"
 },
 {
 "wp": "WP03",
 "section": "",
 "item": "Kelvin–Voigt models.",
 "before": 1,
-"now": 1,
+"now": 3,
 "code": [
-"core/viscoelastic.py:kelvin_voigt_creep"
+"core/viscoelastic.py:kelvin_voigt_creep",
+"core/damping.py:KelvinVoigt"
 ],
 "tests": [
-"test_viscoelastic.py"
+"test_viscoelastic.py",
+"test_damping.py"
 ],
 "note": "kapalı biçim",
-"slice": ""
+"slice": "DY10"
 },
 {
 "wp": "WP03",
 "section": "",
 "item": "Standard Linear Solid.",
 "before": 1,
-"now": 1,
+"now": 3,
 "code": [
-"core/viscoelastic.py:sls_relaxation"
+"core/viscoelastic.py:sls_relaxation",
+"core/damping.py:Relaxation"
 ],
 "tests": [
-"test_viscoelastic.py"
+"test_viscoelastic.py",
+"test_damping.py"
 ],
-"note": "kapalı biçim",
-"slice": ""
+"note": "tek dallı Relaxation",
+"slice": "DY10"
 },
 {
 "wp": "WP03",
 "section": "",
 "item": "Fractional viscoelastic damping.",
 "before": 1,
-"now": 1,
+"now": 3,
 "code": [
-"core/fractional.py:fractional_zener_modulus"
+"core/fractional.py:fractional_zener_modulus",
+"core/damping.py:FractionalZener"
 ],
 "tests": [
-"test_fractional.py"
+"test_fractional.py",
+"test_damping.py",
+"test_frequency_response.py"
 ],
 "note": "malzeme noktası",
-"slice": ""
+"slice": "DY10"
 },
 {
 "wp": "WP03",
 "section": "",
 "item": "Frequency-dependent damping.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
+"now": 3,
+"code": [
+"core/damping.py:Relaxation",
+"solvers/dynamic_stiffness.py:DynamicStiffness"
+],
+"tests": [
+"test_frequency_response.py"
+],
 "note": "",
-"slice": ""
+"slice": "DY11"
 },
 {
 "wp": "WP03",
 "section": "",
 "item": "Temperature-dependent damping.",
 "before": 1,
-"now": 1,
+"now": 2,
 "code": [
-"core/viscoelastic.py:WLFShift"
+"core/viscoelastic.py:WLFShift",
+"core/damping.py:Relaxation"
 ],
 "tests": [
-"test_viscoelastic_temperature.py"
+"test_viscoelastic_temperature.py",
+"test_damping.py"
 ],
-"note": "durağan yük geçmişinde",
-"slice": ""
+"note": "kaydırma katsayısıyla, malzeme başına tek sıcaklık",
+"slice": "DY10"
 },
 {
 "wp": "WP03",
@@ -1927,81 +2041,110 @@
 "section": "",
 "item": "Nedensellik.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
+"now": 3,
+"code": [
+"core/damping.py:structural_precursor",
+"core/damping.py:ConstantLoss"
+],
+"tests": [
+"test_damping.py"
+],
 "note": "",
-"slice": ""
+"slice": "DY10"
 },
 {
 "wp": "WP03",
 "section": "",
 "item": "Pasiflik.",
 "before": 1,
-"now": 1,
+"now": 3,
 "code": [
-"core/fractional.py:is_passive"
+"core/fractional.py:is_passive",
+"core/damping.py:active_bands"
 ],
 "tests": [
-"test_fractional.py"
+"test_fractional.py",
+"test_damping.py"
 ],
 "note": "yalnız kesirli modülde",
-"slice": ""
+"slice": "DY10"
 },
 {
 "wp": "WP03",
 "section": "",
 "item": "Enerji disipasyonu.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
+"now": 3,
+"code": [
+"solvers/dynamic_stiffness.py:DynamicStiffness",
+"solvers/dynamic_stiffness.py:work_given"
+],
+"tests": [
+"test_frequency_response.py"
+],
 "note": "",
-"slice": ""
+"slice": "DY11"
 },
 {
 "wp": "WP03",
 "section": "",
 "item": "Fiziksel olmayan negatif sönüm.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
+"now": 3,
+"code": [
+"core/damping.py:active_bands",
+"core/damping.py:Caughey"
+],
+"tests": [
+"test_damping.py"
+],
 "note": "",
-"slice": ""
+"slice": "DY10"
 },
 {
 "wp": "WP03",
 "section": "",
 "item": "Sönüm matrisi koşulluluğu.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
+"now": 3,
+"code": [
+"core/damping.py:Caughey"
+],
+"tests": [
+"test_damping.py"
+],
 "note": "",
-"slice": ""
+"slice": "DY10"
 },
 {
 "wp": "WP03",
 "section": "",
 "item": "Sönüm parametrelerinin deneysel tanımlanabilirliği.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
-"note": "",
-"slice": ""
+"now": 3,
+"code": [
+"core/damping.py:relaxation_spread"
+],
+"tests": [
+"test_damping.py"
+],
+"note": "verilen modelde Cramér–Rao sınırı",
+"slice": "DY10"
 },
 {
 "wp": "WP03",
 "section": "",
 "item": "Farklı sönüm modellerinin geçerlilik aralıkları.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
-"note": "",
-"slice": ""
+"now": 2,
+"code": [
+"core/damping.py:relaxation_fit"
+],
+"tests": [
+"test_damping.py"
+],
+"note": "bant içi uyum ve nedensellik; malzeme verisi yok",
+"slice": "DY10"
 },
 {
 "wp": "WP04",
