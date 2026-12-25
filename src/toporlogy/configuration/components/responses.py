@@ -284,17 +284,50 @@ def register_responses() -> None:
     register("response", "transient_thermal_compliance", transient_thermal_compliance)
     register("response", "dynamic_compliance", dynamic_compliance)
 
-    def centre_of_mass(ctx: BuildContext, axis: str = "x") -> Any:
-        """Coordinate of the centre of mass of the physical density along axis x | y | z (length unit; material rho
-        as the density of solid, x̄ linear). No state solve."""
-        from toporlogy.optimization.mass_responses import CentreOfMass
-        return CentreOfMass(axis, float(ctx.material.get("rho", 1.0)))
+    def _equipment(masses: list | None, positions: list | None) -> Any:
+        """Masses that the design carries: one position each."""
+        from toporlogy.core.mass_properties import point_masses
+        if not masses and not positions:
+            return None
+        if len(masses or []) != len(positions or []):
+            raise ValueError(f"{len(masses or [])} masses for {len(positions or [])} positions")
+        return point_masses(masses, positions)
 
-    def inertia(ctx: BuildContext, i: str = "z", j: str | None = None) -> Any:
-        """Component I_ij of the inertia tensor about the centre of mass (mass·length²; j null = i). No state
-        solve."""
+    def centre_of_mass(ctx: BuildContext, axis: str = "x", masses: list | None = None,
+                       positions: list | None = None) -> Any:
+        """Coordinate of the centre of mass of the physical density along axis x | y | z (length unit; material rho
+        as the density of solid, x̄ linear), together with point masses the design carries: masses [m, ...] at
+        positions [[x, y, z], ...]. No state solve."""
+        from toporlogy.optimization.mass_responses import CentreOfMass
+        fixed = _equipment(masses, positions)
+        rho = float(ctx.material.get("rho", 1.0)) if fixed is None else _density(ctx, "centre_of_mass with masses")
+        return CentreOfMass(axis, rho, fixed)
+
+    def inertia(ctx: BuildContext, i: str = "z", j: str | None = None, masses: list | None = None,
+                positions: list | None = None) -> Any:
+        """Component I_ij of the inertia tensor about the centre of mass (mass·length²; j null = i; products carry the
+        minus sign), with point masses as in centre_of_mass. No state solve."""
         from toporlogy.optimization.mass_responses import InertiaComponent
-        return InertiaComponent(i, j, _density(ctx, "inertia"))
+        return InertiaComponent(i, j, _density(ctx, "inertia"), fixed=_equipment(masses, positions))
+
+    def spin_stability(ctx: BuildContext, axis: str = "z", masses: list | None = None,
+                       positions: list | None = None) -> Any:
+        """Largest moment of inertia across the axis over the one about it: below 1 a spin about the axis stays, also
+        when the body loses energy inside; upper: 0.95 leaves 5 %. Point masses as in centre_of_mass. Use it with
+        axis_tilt. No state solve."""
+        from toporlogy.optimization.mass_responses import SpinStability
+        fixed = _equipment(masses, positions)
+        rho = float(ctx.material.get("rho", 1.0)) if fixed is None else _density(ctx, "spin_stability with masses")
+        return SpinStability(axis, rho, fixed)
+
+    def axis_tilt(ctx: BuildContext, axis: str = "z", masses: list | None = None,
+                  positions: list | None = None) -> Any:
+        """Angle (rad, first order) between the axis and the principal axis of inertia next to it. Point masses as in
+        centre_of_mass. No state solve."""
+        from toporlogy.optimization.mass_responses import AxisTilt
+        fixed = _equipment(masses, positions)
+        rho = float(ctx.material.get("rho", 1.0)) if fixed is None else _density(ctx, "axis_tilt with masses")
+        return AxisTilt(axis, rho, fixed)
 
     def scenario_compliance(ctx: BuildContext, measure: str = "mean", k: float = 0.0, alpha: float = 0.95,
                             scale: float = 1.0) -> Any:
@@ -334,8 +367,11 @@ def register_responses() -> None:
 
     register("response", "effective_stiffness", effective_stiffness)
     register("response", "effective_poisson", effective_poisson)
-    register("response", "centre_of_mass", centre_of_mass)
-    register("response", "inertia", inertia)
+    placed = {"masses": "mass", "positions": length}
+    register("response", "centre_of_mass", centre_of_mass, units=placed)
+    register("response", "inertia", inertia, units=placed)
+    register("response", "spin_stability", spin_stability, units=placed)
+    register("response", "axis_tilt", axis_tilt, units=placed)
     register("response", "stress", stress, nested={"exclude": "shape[]"}, units={"sigma_lim": "force/length^2"})
     register("response", "stress_augmented_lagrangian", stress_augmented_lagrangian,
              nested={"objective": "response", "exclude": "shape[]"}, types={"reference": None},

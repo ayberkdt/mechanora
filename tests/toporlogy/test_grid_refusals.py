@@ -23,7 +23,6 @@ from toporlogy.fem.shell import FlatShell, cylinder_surface
 from toporlogy.optimization import connectivity as cn
 from toporlogy.optimization.dynamics import LinearMass, TwoRangeMass, TwoRangeSIMP
 from toporlogy.optimization.lengthscale import GreyLevel, LocalVolume
-from toporlogy.optimization.mass_responses import CentreOfMass, InertiaComponent
 from toporlogy.optimization.mesh_study import MeshDomain, MeshElasticity, MeshFilterLink, MeshVolume
 from toporlogy.optimization.responses import Compliance, Cost, EvalContext, Mass, Volume
 from toporlogy.optimization.robust import RobustSet
@@ -113,8 +112,6 @@ REFUSED: dict[str, tuple[Callable[[Any], Any], str | None]] = {
     "tie_regions": (lambda d: cn.tie_regions(d, _ifc(d)), None),
     "bridge": (lambda d: cn.bridge(d, _x(d).numpy(), _ifc(d)), None),
     "one_body": (lambda d: cn.one_body(d, _ifc(d)), None),
-    "CentreOfMass": (lambda d: CentreOfMass()(_ctx(d)), None),
-    "InertiaComponent": (lambda d: InertiaComponent()(_ctx(d)), None),
     "RobustSet": (_robust, None),
 }
 

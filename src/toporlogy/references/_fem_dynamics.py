@@ -18,6 +18,15 @@ REFERENCES: tuple[Reference, ...] = (
     Reference("craig_kurdila_2006", "R. R. Craig, A. J. Kurdila", 2006, "Fundamentals of Structural Dynamics",
               "John Wiley & Sons, Hoboken NJ", "2nd ed.",
               note="mode superposition, mode-acceleration method; memory, not confirmed"),
+    # --- mass distribution and rotation ----------------------------------------------------------
+    Reference("wensing_2018", "P. M. Wensing, S. Kim, J.-J. E. Slotine", 2018,
+              "Linear matrix inequalities for physically consistent inertial parameter identification: a statistical "
+              "perspective on the mass distribution", "IEEE Robotics and Automation Letters 3(1):60-67",
+              doi="10.1109/LRA.2017.2729659", url="https://arxiv.org/abs/1701.04395",
+              note="pseudo-inertia matrix; read in arXiv 1701.04395: Definition 7 and Sigma = tr(I)/2 1 - I"),
+    Reference("davis_kahan_1970", "C. Davis, W. M. Kahan", 1970, "The rotation of eigenvectors by a perturbation. III",
+              "SIAM Journal on Numerical Analysis 7(1):1-46",
+              note="bound of the angle between eigenvectors by perturbation over gap; memory, not confirmed; tested"),
     # --- random vibration ------------------------------------------------------------------------
     Reference("miles_1954", "J. W. Miles", 1954, "On structural fatigue under random loading",
               "Journal of the Aeronautical Sciences 21(11):753-762",
