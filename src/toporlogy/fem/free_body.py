@@ -61,7 +61,7 @@ class FreeBodyElasticity:
         out[dofs] = False
         R[out] = 0.0
         self._about, self._motions = about, np.eye(R.shape[1])
-        if fixed.size:                                                             # motions that the real supports leave
+        if fixed.size:                                                          # motions that the real supports leave
             _, s, Vt = np.linalg.svd(R[fixed])
             self._motions = Vt[int((s > 1e-9 * max(float(s[0]), 1e-300)).sum()):].T
         if not self._motions.shape[1]:

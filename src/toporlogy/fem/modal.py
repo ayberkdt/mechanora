@@ -49,6 +49,7 @@ from toporlogy.core.domain import Domain, require_grid
 from toporlogy.fem.elastic import Elasticity
 from toporlogy.fem.mechanisms import check_moduli
 from toporlogy.solvers.direct import DirectSolver
+from toporlogy.solvers.eigen_count import with_missed
 
 __all__ = ["Modal", "element_mass", "find_clusters", "lowest_modes", "RepeatedEigenvalueWarning", "SPLU_MAX_DOF"]
 
@@ -110,16 +111,35 @@ def find_clusters(lam: np.ndarray, rel_tol: float) -> list[np.ndarray]:
 def lowest_modes(K: sp.spmatrix, M: sp.spmatrix, solve: Callable[[np.ndarray], np.ndarray], k: int, sigma: float = 0.0,
                  tol: float = 0.0) -> tuple[np.ndarray, np.ndarray]:
     """Lowest ``k`` eigenpairs of K φ = λ M φ by shift-invert Lanczos: λ (k,) ascending, M-orthonormal Φ (n, k).
-    ``solve(b)`` applies (K − σM)⁻¹ to one vector."""
+    ``solve(b)`` applies (K − σM)⁻¹ to one vector; ``sigma`` lies below λ₁. One Lanczos run can miss copies of repeated
+    eigenvalues; a second, short one in the complement of the first finds them
+    (:func:`~toporlogy.solvers.eigen_count.with_missed`)."""
     nf = K.shape[0]
-    op = spla.LinearOperator((nf, nf), matvec=solve, dtype=float)
     v0 = np.random.default_rng(0).standard_normal(nf)
-    ncv = min(nf, max(2 * k + 1, k + 16))
-    _, V = spla.eigsh(K, k=k, M=M, sigma=sigma, which="LM", OPinv=op, tol=tol, ncv=ncv, v0=v0)
-    # Rayleigh–Ritz in span(V): exact M-orthonormality and refined eigenvalues.
-    Kr, Mr = V.T @ (K @ V), V.T @ (M @ V)
-    lam, Q = sla.eigh(0.5 * (Kr + Kr.T), 0.5 * (Mr + Mr.T))
-    return lam, V @ Q
+
+    def run(inverse: Callable[[np.ndarray], np.ndarray], m: int, start: np.ndarray, eps: float) -> np.ndarray:
+        op = spla.LinearOperator((nf, nf), matvec=inverse, dtype=float)
+        return np.asarray(spla.eigsh(K, k=m, M=M, sigma=sigma, which="LM", OPinv=op, tol=eps,
+                                     ncv=min(nf, max(2 * m + 1, m + 16)), v0=start)[1])
+
+    def rayleigh_ritz(V: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+        # in span(V): exact M-orthonormality and refined eigenvalues
+        Kr, Mr = V.T @ (K @ V), V.T @ (M @ V)
+        lam, Q = sla.eigh(0.5 * (Kr + Kr.T), 0.5 * (Mr + Mr.T))
+        return lam, V @ Q
+
+    def outside(theta: np.ndarray, Phi: np.ndarray, x: np.ndarray, eps: float) -> tuple[float, np.ndarray]:
+        y = run(lambda b: solve(b) - Phi @ (theta * (Phi.T @ b)), 1, x, eps)[:, 0]
+        return float(1.0 / ((y @ (K @ y)) / (y @ (M @ y)) - sigma)), y
+
+    def ritz(V: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+        lam, V = rayleigh_ritz(V)
+        return 1.0 / (lam - sigma), V
+    lam, Phi = rayleigh_ritz(run(solve, k, v0, tol))
+    if k >= nf - 1 or not lam[0] > sigma:                                  # everything, or a shift inside the spectrum
+        return lam, Phi
+    _, full, missed = with_missed(1.0 / (lam - sigma), Phi, outside, ritz, v0[::-1], tol)
+    return rayleigh_ritz(full) if missed else (lam, Phi)
 
 
 class Modal:

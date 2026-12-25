@@ -27,6 +27,12 @@ REFERENCES: tuple[Reference, ...] = (
     Reference("davis_kahan_1970", "C. Davis, W. M. Kahan", 1970, "The rotation of eigenvectors by a perturbation. III",
               "SIAM Journal on Numerical Analysis 7(1):1-46",
               note="bound of the angle between eigenvectors by perturbation over gap; memory, not confirmed; tested"),
+    Reference("parlett_1998", "B. N. Parlett", 1998, "The Symmetric Eigenvalue Problem", "SIAM, Philadelphia",
+              "Classics in Applied Mathematics 20",
+              note="spectrum slicing by inertia, residual bounds of Ritz values; memory, not confirmed; tested"),
+    Reference("mathias_1998", "R. Mathias", 1998, "Quadratic residual bounds for the Hermitian eigenvalue problem",
+              "SIAM Journal on Matrix Analysis and Applications 19(2):541-550",
+              note="error of Ritz values at most residual squared over gap; memory, not confirmed; tested"),
     Reference("landau_lifshitz_1976", "L. D. Landau, E. M. Lifshitz", 1976, "Mechanics",
               "Butterworth-Heinemann, Oxford", "3rd ed.",
               note="section 37: free rotation of an asymmetrical top in Jacobi elliptic functions; memory, not "

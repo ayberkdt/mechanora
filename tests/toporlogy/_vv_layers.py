@@ -172,6 +172,7 @@ FILE_LAYERS: dict[str, tuple[str, ...]] = {
     "test_dynamics_program.py": ("U", "IC"),
     "test_rigid_motion.py": ("U", "AN", "IS"),
     "test_body_motion.py": ("U", "AN", "IS", "OG", "E2E"),
+    "test_eigen_count.py": ("U", "IS", "AN"),
     "test_implicit.py": ("U", "OG"),
     "test_mode_tracking.py": ("U", "AN"),
     "test_sweep_resume.py": ("IC",),
