@@ -31,7 +31,7 @@ import scipy.optimize as sopt
 
 from toporlogy.fem.frequency_response import FrequencyResponse, ModalExpansion
 from toporlogy.references import cite
-from toporlogy.solvers.enclosure import BandMaximum, largest_over
+from toporlogy.solvers.enclosure import Arc, BandMaximum, largest_over
 from toporlogy.solvers.nonlinear_eigen import DampedPoles, damped_poles, zeros_near
 
 __all__ = ["ORDERS", "ResonanceReport", "band_peak", "damping_from_width", "half_power", "resonances", "separation"]
@@ -64,28 +64,39 @@ def _check_damped(fr: FrequencyResponse, lo: float, hi: float) -> None:
 
 @cite("boyd_balakrishnan_1990", note="their method is the independent reference of the tests; this one encloses")
 def band_peak(fr: FrequencyResponse, forces: Any, places: Any, lo: float, hi: float, kind: str = "displacement",
-              k: int | None = None, corrections: int = 2, rtol: float = 1e-4) -> BandMaximum:
+              k: int | None = None, corrections: int = 2, rtol: float = 1e-4, base: Any = None) -> BandMaximum:
     """The largest response between the circular frequencies ``lo`` and ``hi`` with a proof (module notes): of one
     place to one force, or for several the root of the sum of squares over the places for the worst force pattern with
     the sum of squares one. ``kind``: displacement | velocity | acceleration. ``k``: number of modes (None: all below
     twice ``hi``). With materials that have a damping of their own, or single dampers, the small model of
     :meth:`~toporlogy.fem.frequency_response.FrequencyResponse.reduced` takes the place of the modes: its maximum is
     enclosed, and its distance to the structure is bounded at the frequencies of a fine grid. That needs some damping in
-    every part."""
+    every part. ``base``: direction of a unit acceleration of the supports instead of ``forces``; the acceleration is
+    absolute then (the transmissibility), displacement and velocity are relative to the supports."""
     if kind not in ORDERS:
         raise ValueError(f"kind: one of {sorted(ORDERS)}")
     if not 0.0 < lo < hi:
         raise ValueError("0 < lo < hi is required")
+    rigid = np.zeros((1, 1))
+    if base is not None:
+        if forces is not None:
+            raise ValueError("give forces or a moving base")
+        forces, rigid = fr.moving_base(base, places)
+        rigid = rigid if kind == "acceleration" else 0.0 * rigid
     if fr.coupled:
         small = fr.reduced(forces, places, lo, hi, 0.1 * rtol, k)
         if not small.proven:
             raise ValueError("a part has no damping at all: the largest response has no bound; give it a small loss "
                              "factor")
-        return small.largest(ORDERS[kind], rtol)
+        return small.largest(ORDERS[kind], rtol, rigid)
     n = _enough(fr, hi, 2.0, k)
     e = fr.expansion(forces, places, n, min(corrections, 1) if fr.ratios is not None else corrections)
     _check_damped(fr, lo, hi)
-    return largest_over(lambda a, b: e.arc(a, b, ORDERS[kind]), lo, hi, rtol, _guesses(fr, e))
+
+    def on(a: np.ndarray, b: np.ndarray) -> tuple[Arc, np.ndarray]:
+        f, out = e.arc(a, b, ORDERS[kind])
+        return f + rigid[:, :, None], out
+    return largest_over(on, lo, hi, rtol, _guesses(fr, e))
 
 
 def _guesses(fr: FrequencyResponse, e: ModalExpansion) -> np.ndarray:

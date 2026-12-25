@@ -56,7 +56,7 @@ from toporlogy.core.viscoelastic import PronySeries
 from toporlogy.references import cite
 
 __all__ = ["Caughey", "ConstantLoss", "FractionalZener", "KelvinVoigt", "Relaxation", "RelaxationSpread",
-           "StructuralLoss", "active_bands", "caughey", "energy_loss", "internal_variables", "loss_factor",
+           "StructuralLoss", "Together", "active_bands", "caughey", "energy_loss", "internal_variables", "loss_factor",
            "oscillator_poles", "relaxation_fit", "relaxation_spread", "structural_precursor"]
 
 
@@ -228,6 +228,26 @@ class FractionalZener:
 
     def shifted(self, aT: float) -> FractionalZener:
         return FractionalZener(self.G_inf, self.G1, self.tau * _positive(aT), self.alpha, self.reference)
+
+
+@dataclass(frozen=True)
+class Together:
+    """g = 1 + Σ (g_m − 1): several mechanisms in one material, such as a loss factor and a viscous part."""
+
+    models: tuple[Any, ...]
+
+    @property
+    def causal(self) -> bool:
+        return all(m.causal for m in self.models)
+
+    def __call__(self, s: Any) -> np.ndarray:
+        return np.asarray(1.0 + sum((m(s) - 1.0 for m in self.models), np.zeros(np.shape(s), complex)))
+
+    def rate(self, s: Any) -> np.ndarray:
+        return np.asarray(sum((m.rate(s) for m in self.models), np.zeros(np.shape(s), complex)))
+
+    def curvature(self, lo: Any, hi: Any) -> np.ndarray:
+        return np.asarray(sum((m.curvature(lo, hi) for m in self.models), np.zeros(np.shape(lo))))
 
 
 def _positive(x: float) -> float:

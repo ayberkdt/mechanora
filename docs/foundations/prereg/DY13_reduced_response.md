@@ -48,6 +48,6 @@ First run: 6 passed, 2 failed; log `docs/olcumler/dy13_ilk_kosu.txt`. Last run: 
 
 **AD5.** (1) The five poles at negative frequencies lie far from every sample and are known to 2.9e-6 only. That is conditioning, not a defect. (2) With 0.1 % noise the algorithm loses modes: with errors measured against the largest value it finds two of five to 1 %, with every sample weighted by its own size three; the others are 7 % off. It takes the values at its support points as they are, noise included. An estimate from noisy measurements needs least squares over all samples; that is not done here, and the module says what it is for.
 
-**A bound that is a hundred times too large costs little.** In AD1 it is 4 to 670 times the error. The next full solution takes the error down by a factor of 100 to 1000 (AD2), so that the pessimism costs one solution of six.
+**A bound that is far too large costs little.** In AD1 it is 4 to 90 times the error at the frequency where it comes closest to it, and the largest bound is 67 to 20 000 times the largest error. The next full solution takes the error down by a factor of 100 to 1000 (AD2), so that the pessimism costs one solution of six.
 
 **What follows for users.** For one damping function use `modal`; for several materials `reduced`. A sweep with fixed steps has no place in a structure with light damping: ten thousand steps over seven resonances with a loss factor of 0.005 still miss a third of a peak between two of them.

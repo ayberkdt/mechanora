@@ -141,8 +141,9 @@ class ReducedResponse:
         rows = [np.ones(w.size, complex) if g is None else np.asarray(g(1j * w), complex) for _, g in self.T.parts]
         return np.stack([*rows, *([] if self.T.C is None else [1j * w]), -w ** 2 + 0.0j])
 
-    def _solve(self, w: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
-        """(θ, y_b (ω, r, m), y_c (ω, r, p), H̃ (ω, p, m))."""
+    def coordinates(self, w: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+        """(θ (matrices, ω), y_b (ω, r, m), y_c (ω, r, p), H̃ (ω, p, m)): Vy_b and Vy_c are the answers to the forces and
+        to the places, T = Σ_a θ_a A_a."""
         th = self._weights(w)
         A = np.einsum("aw,aij->wij", th, np.stack(self.small), optimize=True)
         b, c = self.V.T @ self.B, self.V.T @ self.C
@@ -153,7 +154,7 @@ class ReducedResponse:
     def value(self, omega: Any) -> np.ndarray:
         """H̃ (places, forces, frequencies)."""
         w = np.atleast_1d(np.asarray(omega, float))
-        return np.concatenate([np.moveaxis(self._solve(x)[3], 0, -1) for x in _pieces(w)], axis=-1)
+        return np.concatenate([np.moveaxis(self.coordinates(x)[3], 0, -1) for x in _pieces(w)], axis=-1)
 
     def _norms(self, th: np.ndarray, y: np.ndarray, first: int) -> np.ndarray:
         """‖b − TVy‖ in D⁻¹, (ω, columns), for the fixed columns from ``first`` on."""
@@ -172,7 +173,7 @@ class ReducedResponse:
             return np.full((self.C.shape[1], self.B.shape[1], w.size), np.inf)
         out = []
         for x in _pieces(w):
-            th, yb, yc, _ = self._solve(x)
+            th, yb, yc, _ = self.coordinates(x)
             nb = self._norms(th, yb, 0)
             nc = nb if self.same else self._norms(th, yc, self.B.shape[1])
             ratio = np.full(x.size, np.inf)
@@ -262,11 +263,16 @@ class ReducedResponse:
         H = Arc(np.moveaxis(H0, 0, -1), np.moveaxis(H1, 0, -1), np.moveaxis(rest, 0, -1), h)
         return H * (1j * w).power(order), np.zeros(lo.shape)
 
-    def largest(self, order: int = 0, rtol: float = 1e-4) -> BandMaximum:
-        """The largest spectral norm of (iω)^``order`` H over the band: enclosed for the small model on the whole band,
-        widened by the largest bound on :meth:`grid` (module notes)."""
+    def largest(self, order: int = 0, rtol: float = 1e-4, offset: Any = 0.0) -> BandMaximum:
+        """The largest spectral norm of ``offset`` + (iω)^``order`` H over the band: enclosed for the small model on the
+        whole band, widened by the largest bound on :meth:`grid` (module notes)."""
         x = self.grid()
-        top = largest_over(lambda a, b: self.arc(a, b, order), self.lo, self.hi, rtol, x[::4])
+        add = np.broadcast_to(np.asarray(offset, float), (self.C.shape[1], self.B.shape[1]))[:, :, None]
+
+        def on(a: np.ndarray, b: np.ndarray) -> tuple[Arc, np.ndarray]:
+            f, out = self.arc(a, b, order)
+            return f + add, out
+        top = largest_over(on, self.lo, self.hi, rtol, x[::4])
         e = float((np.sqrt((self.bound(x) ** 2).sum(axis=(0, 1))) * x ** order).max())
         at = float(np.sqrt((self.bound(top.at) ** 2).sum()) * top.at ** order)
         return BandMaximum(top.value, top.at, max(top.value - at, 0.0), top.upper + e, top.evaluations, top.between)

@@ -1109,6 +1109,15 @@ RESPONSE_MATRIX: dict[str, dict[str, Cell]] = {
                     "own complex solve per frequency") if p == "elasticity" else
                Cell(UNSUPPORTED, reason="needs physics elasticity", enforced="component")) for p in PHYS}
        for r in ("harmonic_compliance", "harmonic_displacement")},
+    **{r: {p: (Cell(SUPPORTED, (T + "test_band_design.py::" + t,), "own small model of the band for each design")
+               if p == "elasticity" else
+               Cell(UNSUPPORTED, reason="needs physics elasticity", enforced="component")) for p in PHYS}
+       for r, t in (("band_peak", "test_bd1_peaks_and_their_derivatives"),
+                    ("band_rms", "test_bd3_mean_square"), ("band_stress", "test_bd5_stress"))},
+    "excluded_band": _row(
+        elasticity=_MODAL_ONLY, elasticity_gmg=_MODAL_ONLY, nonlinear_elasticity=_MODAL_ONLY, **_MODAL_ONLY_T,
+        modal=Cell(SUPPORTED, (T + "test_band_design.py::test_bd4_a_band_without_resonance",),
+                   "all modes up to beyond the band")),
     "fail_safe_compliance": {p: (Cell(SUPPORTED, (T + "test_fail_safe.py::test_fs1_value_against_a_dense_solve",
                                                   T + "test_fail_safe.py::test_fs2_gradient"),
                                       "one factorisation per damage case") if p == "elasticity" else

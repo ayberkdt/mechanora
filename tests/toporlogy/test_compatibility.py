@@ -124,6 +124,8 @@ STATE = {  # response spec (objective) for a state response
     "harmonic_compliance": {"type": "harmonic_compliance", "frequency": 0.1},
     "harmonic_displacement": {"type": "harmonic_displacement", "frequency": 0.1, "direction": "y",
                               "where": {"type": "point", "at": ["max", "min"]}},
+    "band_peak": {"type": "band_peak", "band": [0.05, 0.1]}, "band_rms": {"type": "band_rms", "band": [0.05, 0.1]},
+    "band_stress": {"type": "band_stress", "band": [0.05, 0.1]},
     "transient_thermal_compliance": "transient_thermal_compliance",
     "dynamic_compliance": "dynamic_compliance",
     "thermal_compliance": "thermal_compliance",
@@ -139,7 +141,7 @@ EIGEN = {"frequency": {"type": "maximize", "response": {"type": "frequency"}},
          "tracked_frequency": {"type": "maximize", "response": {"type": "tracked_frequency"}},
          "eigenvalue": {"type": "maximize", "response": {"type": "eigenvalue"}},
          "min_eigenvalue_ks": {"type": "maximize", "response": {"type": "min_eigenvalue_ks"}},
-         "min_frequency": None}           # constraint only (see below)
+         "min_frequency": None, "excluded_band": None}           # constraints only (see below)
 
 
 def cell_probe(response: str, physics: str) -> dict[str, Any]:
@@ -151,6 +153,8 @@ def cell_probe(response: str, physics: str) -> dict[str, Any]:
         return mod(base, physics=ph, objective=obj, constraints=cons)
     if response == "min_frequency":
         return mod(base, physics=ph, constraints=[VOL, {"response": {"type": "min_frequency", "f_min": 1.0}}])
+    if response == "excluded_band":
+        return mod(base, physics=ph, constraints=[VOL, {"response": {"type": response, "band": [0.05, 0.1]}}])
     if response in EIGEN:
         return mod(base, physics=ph, objective=EIGEN[response])
     spec = STATE[response]
@@ -167,7 +171,8 @@ def cell_pattern(response: str, physics: str) -> str:
         return r"needs physics modal"
     if response in ("end_compliance", "end_strain_energy"):
         return r"needs physics nonlinear_elasticity"
-    if response in ("fail_safe_compliance", "harmonic_compliance", "harmonic_displacement"):
+    if response in ("fail_safe_compliance", "harmonic_compliance", "harmonic_displacement", "band_peak", "band_rms",
+                    "band_stress"):
         return r"needs physics elasticity"
     if response == "transient_thermal_compliance":
         return r"needs physics transient_heat"

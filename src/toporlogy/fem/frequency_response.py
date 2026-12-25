@@ -375,10 +375,9 @@ class FrequencyResponse:
         return reduce_response(self.operator, B, C, lo, hi, order, blocks, rtol, [m.Phi, x.real])
 
     # ------------------------------------------------------------------------------------------- moving supports
-    def base(self, omega: Any, direction: Any, places: Any, k: int | None = None, corrections: int = 1) -> Transfer:
-        """Absolute acceleration of ``places`` for a unit acceleration of all supports along ``direction``; the
-        magnitude is the transmissibility. ``k``: from so many modes, with a bound; None: directly. Mass-proportional
-        damping acts on the motion relative to the supports."""
+    def moving_base(self, direction: Any, places: Any) -> tuple[np.ndarray, np.ndarray]:
+        """(load, rigid): the force −M r (ndof, 1) on the relative motion for a unit acceleration of all supports along
+        ``direction``, and what the ``places`` (p, 1) would do if the structure were rigid."""
         s = self.structure
         e = np.zeros(s.per_node)
         v = np.asarray(direction, float).reshape(-1)
@@ -386,11 +385,18 @@ class FrequencyResponse:
         r = np.tile(e, s.nodes.shape[0])
         load = np.zeros((s.ndof, 1))
         load[s.free, 0] = -np.asarray(s.whole @ r).reshape(-1)[s.free]
-        t = self.direct(omega, load, places) if k is None else self.modal(omega, load, places, k, corrections)
         a = np.asarray(places)
         rigid = r[np.atleast_1d(a)] if a.dtype.kind in "iu" and a.ndim <= 1 else np.asarray(places, float).reshape(
             s.ndof, -1).T @ r
-        return Transfer(t.omega, rigid[:, None, None] + t.accelerance,
+        return load, np.asarray(rigid)[:, None]
+
+    def base(self, omega: Any, direction: Any, places: Any, k: int | None = None, corrections: int = 1) -> Transfer:
+        """Absolute acceleration of ``places`` for a unit acceleration of all supports along ``direction``; the
+        magnitude is the transmissibility. ``k``: from so many modes, with a bound; None: directly. Mass-proportional
+        damping acts on the motion relative to the supports."""
+        load, rigid = self.moving_base(direction, places)
+        t = self.direct(omega, load, places) if k is None else self.modal(omega, load, places, k, corrections)
+        return Transfer(t.omega, rigid[:, :, None] + t.accelerance,
                         None if t.bound is None else t.omega ** 2 * t.bound)
 
     def driven(self, omega: float, dofs: Any, motion: Any, forces: Any = None) -> tuple[np.ndarray, np.ndarray]:

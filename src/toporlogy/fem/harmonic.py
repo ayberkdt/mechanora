@@ -28,6 +28,7 @@ import scipy.sparse as sp
 import scipy.sparse.linalg as spla
 import torch
 
+from toporlogy.core.damping import KelvinVoigt, StructuralLoss, Together
 from toporlogy.core.domain import Domain
 from toporlogy.fem.modal import Modal
 from toporlogy.references import cite
@@ -50,6 +51,11 @@ class Damping:
     def factors(self, omega: float) -> tuple[complex, complex]:
         """(k, m): the system matrix is k K + m M."""
         return 1.0 + 1j * (self.eta + omega * self.beta), -omega ** 2 + 1j * omega * self.alpha
+
+    @property
+    def modulus(self) -> Together:
+        """The stiffness part as a modulus function (:mod:`toporlogy.core.damping`)."""
+        return Together((StructuralLoss(self.eta), KelvinVoigt(self.beta)))
 
 
 class HarmonicElasticity:

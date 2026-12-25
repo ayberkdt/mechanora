@@ -1,0 +1,36 @@
+# DY14 — design for a band of frequencies: peaks, mean square, stress, and bands without a resonance (preregistration)
+
+Preregistered 2026-12-25 (commit time of this file), branch `feat/structural-dynamics`. WP02, section 2.4, and the linear part of WP12. Repairs finding F5 for design responses. Production code: `optimization/band.py`; YAML responses `band_peak`, `band_rms`, `band_stress`, `excluded_band`, post step `frequency_response`; `Together` in `core/damping.py`; moving supports in `band_peak` of `fem/resonance.py`. Tests: `tests/toporlogy/test_band_design.py`.
+
+## Need
+
+`harmonic_compliance` and `harmonic_displacement` see the frequencies of a list. An optimiser moves a resonance between two of them and calls it a success. There is no response for the stress of a vibration, none that keeps a band free of natural frequencies, and no comparison that shows what a high first frequency is worth.
+
+## Method
+
+The small model of DY13 for each design. Peaks between the frequencies are its local maxima; the derivative of a maximum is the partial derivative there, and with u ≈ Vy it is a contraction with a small matrix, whatever the number of frequencies. The mean square is integrated with Gauss points on a grid that is dense at every resonance. The stress uses full solutions at the worst frequencies. The excluded band is a symmetric function of the eigenvalues.
+
+**Considered and not used:** a p-norm integral over the frequency (smooth, but its value depends on the width of the peaks); a constraint for each natural frequency by its number (crossings); full solutions at each peak for scalar responses (a factorisation each; the small model has an error of 1e-6).
+
+**Limits:** regular grids, one damping for the whole structure. A local maximum that appears or vanishes changes the p-norm by its own share. Local modes of thin material are kept away by the mass law `two_range`, as before. Between resonances an optimiser may lower the static stiffness; a static constraint is the user's task.
+
+## Known before this commit
+
+`ruff` and `mypy`. **Not run before this commit:** the module, its use from files, and every test below.
+
+## Checks
+
+| ID | Check | Limit | Reason for the limit |
+|---|---|---|---|
+| BD1 | peak responses: compliance of two cases, displacement, velocity, acceleration, transmissibility, relative motion, over three resonances with structural and Rayleigh damping: derivative against differences; the largest peak against the proven interval of DY12 | 1e-6; inside to 1e-6; sum between 1 and n^{1/12} of the largest | fourth order differences with 2e-4 and a model error of 1e-9; rtol 1e-6; definition |
+| BD2 | square bar with a double mode: derivative in a direction that parts the pair, before, at and after the crossing | 1e-6 | as BD1 |
+| BD3 | RMS under a spectrum with a corner against adaptive quadrature of full solutions, two kinds; derivative | 1e-6 | four Gauss points on a tenth of a half width; 1e-9 of the quadrature |
+| BD4 | excluded band: sign on both sides, derivative, refusal when modes are missing; a study that has to clear 15 % on both sides of a natural frequency, checked with counted modes | 1e-6; none inside by more than 0.2 %; first frequency at least 70 % of the free one | as BD1; tolerance of MMA for a constraint; room for the price |
+| BD5 | stress over a band against full solutions at 421 frequencies; derivative | 1e-6; 1e-5 | the grid is finer at the peak; the maximiser is found to 1e-9, its error enters the derivative at first order |
+| BD6 | console on a shaking base: highest first frequency against smallest peak of the tip acceleration from 0.7 to 1.4 of that frequency, as 0/1 designs of one volume, static compliance at most four times that of the first | peak at most half; static compliance at most 1.3 times its limit | a resonance inside the band against one below it; loss by thresholding |
+| BD7 | study and post step from a file, with a force and with a moving base | bounds in order, limit not passed | — |
+| BD8 | refusals | — | — |
+
+## Result
+
+Not run yet.

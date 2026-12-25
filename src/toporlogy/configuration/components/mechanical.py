@@ -310,6 +310,71 @@ def register_mechanical() -> None:
                                 np.repeat(np.asarray(e, float) / nodes.size, nodes.size), r, aggregate, parameter,
                                 weights, None if r is not None else _case_weights(ctx, None), "harmonic_displacement")
 
+    def _band_model(ctx: BuildContext, where: Any, direction: Any, base: Any, damping: tuple[float, float, float],
+                    mass: str, added_mass: float, added_mass_at: Any) -> tuple[Any, dict[str, Any]]:
+        d, e, a, b = ctx.domain, *damping
+        out: dict[str, Any] = {"base": None if base is None else np.asarray(_vector(base, d.dim), float),
+                               "case_weights": None if base is not None else _case_weights(ctx, None)}
+        if (where is None) != (direction is None):
+            raise ValueError("give where together with direction, or neither (dynamic compliance)")
+        if where is not None:
+            nodes = np.asarray(checked_selector(ctx, where).select(d), np.int64)
+            out["dofs"] = np.concatenate([d.dim * nodes + k for k in range(d.dim)])
+            out["coefficients"] = np.repeat(np.asarray(_vector(direction, d.dim), float) / nodes.size, nodes.size)
+        return _harmonic_model(ctx, mass, e, a, b, added_mass, added_mass_at), out
+
+    def band_peak(ctx: BuildContext, band: Any, where: Any = None, direction: Any = None, base: Any = None,
+                  kind: str = "displacement", loss_factor: float = 0.02, alpha: float = 0.0, beta: float = 0.0,
+                  mass: str = "two_range", added_mass: float = 0.0, added_mass_at: Any = None, p: float = 12.0) -> Any:
+        """Largest vibration in a whole band of frequencies: band [f1, f2] in Hz, or a list of bands. Of the dynamic
+        compliance |F.u| of the load cases, or with where and direction of the mean motion of these nodes, as
+        displacement | velocity | acceleration; with base (axis or vector) for a unit acceleration of the supports
+        (acceleration: the transmissibility). Peaks are found between frequencies too, and put together with a p-norm.
+        Damping loss_factor, alpha, beta; mass and added mass as harmonic_compliance (optimization.band)."""
+        from toporlogy.optimization.band import BandPeak
+        model, kw = _band_model(ctx, where, direction, base, (loss_factor, alpha, beta), mass, added_mass,
+                                added_mass_at)
+        return BandPeak(model, band, float(p), kind=kind, **kw)
+
+    def band_rms(ctx: BuildContext, band: Any, where: Any = None, direction: Any = None, base: Any = None,
+                 kind: str = "displacement", loss_factor: float = 0.02, alpha: float = 0.0, beta: float = 0.0,
+                 mass: str = "two_range", added_mass: float = 0.0, added_mass_at: Any = None,
+                 spectrum: list | None = None) -> Any:
+        """Root of the integral of S(f) |response|^2 over the band [f1, f2] in Hz (or bands), resolved at every
+        resonance; spectrum [[Hz, density], ...] (null: 1): the RMS value under that random excitation. Other
+        parameters as band_peak (optimization.band)."""
+        from toporlogy.core.random_vibration import PSD
+        from toporlogy.optimization.band import BandMeanSquare
+        model, kw = _band_model(ctx, where, direction, base, (loss_factor, alpha, beta), mass, added_mass,
+                                added_mass_at)
+        return BandMeanSquare(model, band, None if spectrum is None else PSD.from_table(spectrum), kind=kind, **kw)
+
+    def band_stress(ctx: BuildContext, band: Any, base: Any = None, loss_factor: float = 0.02, alpha: float = 0.0,
+                    beta: float = 0.0, mass: str = "two_range", added_mass: float = 0.0, added_mass_at: Any = None,
+                    P: float = 8.0, relax: float = 0.5, most: int = 3) -> Any:
+        """Largest von Mises stress of the solid over a cycle and over the elements (P-norm, density relaxed with the
+        power relax) at the worst frequencies of the band [f1, f2] in Hz (or bands), at most `most` of them, under
+        the load cases or a unit base acceleration. Damping and mass as band_peak (optimization.band)."""
+        from toporlogy.optimization.band import BandStress
+        model, kw = _band_model(ctx, None, None, None, (loss_factor, alpha, beta), mass, added_mass, added_mass_at)
+        return BandStress(model, band, float(ctx.material["E0"]), float(P), float(relax), int(most),
+                          None if base is None else np.asarray(_vector(base, ctx.domain.dim), float))
+
+    def excluded_band(ctx: BuildContext, band: list, n_modes: int = 6, rho: float = 30.0, E_unit: float = 1.0,
+                      rho_unit: float = 1.0, length_unit: float = 1.0) -> Any:
+        """Constraint: no natural frequency in the band [f1, f2] in Hz, as 1 - min_i ((lambda_i - middle)/half width)^2
+        <= 0 with a smooth lower bound over the modes up to beyond the band (upper 0, scale 1 by default). Physics
+        modal; units as frequency (optimization.band)."""
+        from toporlogy.fem.modal import Modal
+        from toporlogy.optimization.band import ExcludedBand
+        from toporlogy.optimization.dynamics import omega_squared_factor
+        if not isinstance(ctx.physics, Modal):
+            raise ValueError("excluded_band needs physics modal")
+        r = ExcludedBand(band, int(n_modes), float(rho), omega_squared_factor(E_unit, rho_unit, length_unit))
+        r.config_upper = 0.0
+        r.config_scale = 1.0
+        return r
+
     def modal_report(ctx: BuildContext, n_modes: int = 10, share: float = 0.9, preload: float = 0.0,
                      volume: Any = "constraint", threshold: float = 0.5) -> Any:
         """Natural frequencies of the finished 0/1 design with their proof: counted, with bounds, effective masses in
@@ -355,6 +420,86 @@ def register_mechanical() -> None:
             if folder is not None:
                 Path(folder, "modal_report.json").write_text(json.dumps(rec, indent=1) + "\n", encoding="utf-8",
                                                              newline="\n")
+            return rec
+        return step
+
+    def frequency_response(ctx: BuildContext, band: list, watch_at: Any, watch: Any, force_at: Any = None,
+                           force: Any = None, base: Any = None, kind: str = "acceleration", loss_factor: float = 0.02,
+                           alpha: float = 0.0, beta: float = 0.0, added_mass: float = 0.0, added_mass_at: Any = None,
+                           limit: float | None = None, volume: Any = "constraint", threshold: float = 0.5) -> Any:
+        """Vibration of the finished 0/1 design between band [f1, f2] in Hz: mean motion of the nodes watch_at along
+        watch (displacement | velocity | acceleration) for a unit force spread over force_at along force, or for a
+        unit acceleration of the supports along base (acceleration: absolute, the transmissibility). Largest value
+        over the band with a lower and an upper bound that no sampling can miss, resonances with natural, damped and
+        peak frequency, damping ratio and half-power width, antiresonances (for a force), and the curve with the bound
+        of the modes left out. With limit: passed when the upper bound is below it. Writes frequency_response.json and
+        frequency_response.csv (fem.resonance)."""
+        import torch
+
+        from toporlogy.core.damping import KelvinVoigt, StructuralLoss, Together
+        from toporlogy.fem.elastic import Elasticity
+        from toporlogy.fem.frequency_response import FrequencyResponse
+        from toporlogy.fem.modal import Modal
+        from toporlogy.fem.modal_analysis import structural_model
+        from toporlogy.fem.resonance import ORDERS, resonances
+        from toporlogy.fem.resonance import band_peak as largest
+        if type(ctx.physics) not in (Elasticity, Modal):
+            raise ValueError("frequency_response needs physics elasticity or modal")
+        if (force_at is None) != (force is None) or (force is None) == (base is None):
+            raise ValueError("give force_at together with force, or base")
+        lo, hi = (2.0 * np.pi * float(v) for v in band)
+        law, d = _mass_law(ctx, "linear"), ctx.domain
+
+        def pattern(at: Any, along: Any) -> np.ndarray:
+            nodes = np.asarray(checked_selector(ctx, at).select(d), np.int64)
+            out = np.zeros(d.ndof)
+            for k, c in enumerate(np.asarray(_vector(along, d.dim), float)):
+                out[d.dim * nodes + k] = c / nodes.size
+            return out
+        see = pattern(watch_at, watch)
+        push = None if force is None else pattern(force_at, force)
+        lead = None if base is None else np.asarray(_vector(base, d.dim), float)
+
+        def step(res: Any, study: Any, folder: Any) -> dict[str, Any]:
+            x, label = _binary(study, res, volume, threshold)
+            xt, act = torch.as_tensor(np.asarray(x, float)), d.active_elements
+            E, rho = (f(xt).detach().numpy().ravel()[act] for f in (study.interp, law))
+            fixed = [int(i) for i in ctx.physics.fixed]
+            model = Modal(d, fixed, nu=float(ctx.material["nu"]), element=ctx.physics.element,
+                          sigma=0.0 if fixed else -1.0)
+            _load_mass(ctx, model, added_mass, added_mass_at)
+            r = FrequencyResponse(structural_model(model, E, rho),
+                                  Together((StructuralLoss(float(loss_factor)), KelvinVoigt(float(beta)))),
+                                  alpha=float(alpha))
+            w = np.linspace(lo, hi, 400)
+            rec: dict[str, Any] = {"design": label, "kind": kind, "band_hz": [float(v) for v in band]}
+            if push is not None:
+                q = resonances(r, push, see, lo, hi, kind)
+                top = q.maximum
+                rec["resonances"] = q.table()
+                rec["antiresonances_hz"] = [float(z.imag / (2 * np.pi)) for z in q.zeros]
+                t = r.modal(w, push, see, r.modes(1).lam.size, 2)
+                curve = np.abs(t.value[0, 0]) * w ** ORDERS[kind]
+            else:
+                top = largest(r, None, see, lo, hi, kind, base=lead)
+                load, rigid = r.moving_base(lead, see)
+                t = r.modal(w, load, see, r.modes(1).lam.size, 2)
+                rest = float(rigid[0, 0]) if kind == "acceleration" else 0.0
+                curve = np.abs(rest + t.value[0, 0] * (1j * w) ** ORDERS[kind])
+            bound = (np.zeros((1, 1, w.size)) if t.bound is None else t.bound)[0, 0] * w ** ORDERS[kind]
+            rec |= {"largest": top.value, "largest_at_hz": top.at / (2 * np.pi), "lower": top.lower, "upper": top.upper,
+                    "evaluations": top.evaluations, "largest_of_400_frequencies": float(curve.max())}
+            if limit is not None:
+                rec["passed"] = bool(top.upper <= float(limit))
+            rec["summary"] = (f"largest {kind} {top.value:.5g} at {rec['largest_at_hz']:.5g} Hz, between "
+                              f"{top.lower:.5g} and {top.upper:.5g} (400 frequencies show {curve.max():.5g})")
+            if folder is not None:
+                Path(folder, "frequency_response.json").write_text(json.dumps(rec, indent=1) + "\n", encoding="utf-8",
+                                                                   newline="\n")
+                rows = ["frequency_hz,response,bound"] + [f"{a:.9g},{b:.9g},{c:.3g}" for a, b, c in zip(
+                    w / (2 * np.pi), curve, bound, strict=True)]
+                Path(folder, "frequency_response.csv").write_text("\n".join(rows) + "\n", encoding="utf-8",
+                                                                  newline="\n")
             return rec
         return step
 
@@ -569,7 +714,17 @@ def register_mechanical() -> None:
     register("response", "harmonic_displacement", harmonic_displacement,
              nested={"where": "selector", "added_mass_at": "selector"},
              types={"direction": None, "base": None, "frequency": None}, units={"added_mass": "mass"})
+    register("response", "band_peak", band_peak, nested={"where": "selector", "added_mass_at": "selector"},
+             types={"direction": None, "base": None, "band": None}, units={"added_mass": "mass"})
+    register("response", "band_rms", band_rms, nested={"where": "selector", "added_mass_at": "selector"},
+             types={"direction": None, "base": None, "band": None}, units={"added_mass": "mass"})
+    register("response", "band_stress", band_stress, nested={"added_mass_at": "selector"},
+             types={"base": None, "band": None}, units={"added_mass": "mass"})
+    register("response", "excluded_band", excluded_band)
     register("post", "modal_report", modal_report)
+    register("post", "frequency_response", frequency_response,
+             nested={"watch_at": "selector", "force_at": "selector", "added_mass_at": "selector"},
+             types={"watch": None, "force": None, "base": None}, units={"added_mass": "mass"})
     register("post", "random_vibration", random_vibration, nested={"added_mass_at": "selector"},
              types={"axis": None, "volume": None}, units={"allowable": "force/length^2", "added_mass": "mass"})
     register("response", "fail_safe_compliance", fail_safe_compliance, types={"size": None, "stride": None,
