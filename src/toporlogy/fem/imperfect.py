@@ -155,6 +155,11 @@ class ImperfectStructure:
         bend = second_force(self.solid, self.solid._gradient(self.solid.whole(x)) + self.Hp, G, G)[self.solid.free]
         return _Point(float(c @ x), x, lam, v, float(l1[0]), float(solve(-bend)[1][0]))
 
+    @staticmethod
+    def _sideways(lam: float) -> str:
+        return (f"the structure leaves this path sideways at the load {lam:.6g} or before, not at its largest load: "
+                "give the deviation a part along that mode")
+
     def _largest(self, x: np.ndarray) -> float:
         return float(np.linalg.norm(self.solid.whole(x).reshape(-1, self.solid.dim), axis=1).max())
 
@@ -163,6 +168,15 @@ class ImperfectStructure:
             return int(SpectrumCounter(self.tangent(self.solid.whole(x)), self.solid.M).at(0.0).negative)
         except ShiftError:                                                                 # at the limit of stability
             return 0
+
+    def _stable(self, at: LimitPoint) -> bool:
+        """Whether the zero eigenvalue of a limit point is the lowest one."""
+        M, v = self.solid.M, at.mode[self.solid.free]
+        size = float(v @ (self.solid.K @ v)) / float(v @ (M @ v))
+        try:
+            return SpectrumCounter(self.tangent(at.u), M).below(-1e-3 * size) == 0
+        except ShiftError:                                                          # an eigenvalue at this very number
+            return False
 
     def _climb(self, step: float, most: float) -> tuple[list[_Point], np.ndarray, float, list[Any]] | None:
         """From rest to the first point beyond the maximum: (the last two points, direction c of the last step, its
@@ -189,8 +203,7 @@ class ImperfectStructure:
                 h *= 0.5
                 if h < 1e-7 * step:
                     if unstable - lam <= 0.01 * abs(lam):
-                        raise ValueError(f"the structure leaves this path sideways at the load {lam:.6g}, before its "
-                                         "largest load: give the deviation a part along that mode")
+                        raise ValueError(self._sideways(lam))
                     raise RuntimeError(f"the path could not be followed beyond the load {lam:.6g}")
                 continue
             path.append((self._largest(new.x), new.lam))
@@ -257,7 +270,8 @@ class ImperfectStructure:
     def limit(self, step: float, start: LimitPoint | None = None, most: float = math.inf) -> LimitPoint | None:
         """The first maximum of the load (module notes), or None when the largest displacement of a node reaches
         ``most`` without one. ``step``: first increment of that displacement, for instance a fifth of the thickness of
-        a thin part; ``start``: limit point of a structure that differs little, from which the search begins."""
+        a thin part; ``start``: limit point of a structure that differs little, from which the search begins; if it
+        ends at a state that has lost its stability before, the path is followed from rest instead."""
         if not step > 0.0:
             raise ValueError("step > 0 is required")
         if start is not None:
@@ -266,7 +280,7 @@ class ImperfectStructure:
             x = start.u[self.solid.free]
             now = self._point(float(c @ x), c, x, start.load)
             near = None if now is None else self._top([now], c, step * float(c @ v), [])
-            if near is not None:
+            if near is not None and self._stable(near):
                 return near
         end = self._climb(step, most)
         if end is None:
@@ -274,6 +288,8 @@ class ImperfectStructure:
         top = self._top(*end)
         if top is None:
             raise RuntimeError("the limit point did not settle")
+        if not self._stable(top):
+            raise ValueError(self._sideways(top.load))
         return top
 
     def worst(self, W: Any, size: float, step: float, start: LimitPoint | None = None, tol: float = 1e-6,

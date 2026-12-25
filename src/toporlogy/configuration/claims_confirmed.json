@@ -27,7 +27,7 @@
    "numpy": "2.5.3",
    "scipy": "1.18.1",
    "torch": "2.16.0+cu132",
-   "commit": "ee07b53"
+   "commit": "f30fe8c"
   }
  ],
  "modules": {
@@ -144,8 +144,8 @@
    "rev": 1
   },
   "toporlogy.fem.imperfect": {
-   "digest": "e457304a406e4351",
-   "rev": 1
+   "digest": "2fb3f8c47f88f74f",
+   "rev": 2
   },
   "toporlogy.fem.koiter": {
    "digest": "d49edfdc4e5ea404",

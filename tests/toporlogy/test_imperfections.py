@@ -12,7 +12,7 @@ import scipy.sparse.linalg as spla
 from toporlogy.fem.buckling import largest_inverse_factors
 from toporlogy.fem.cubic_model import StVKSolid
 from toporlogy.fem.elements import D_iso, D_plane_stress
-from toporlogy.fem.imperfect import ImperfectStructure
+from toporlogy.fem.imperfect import ImperfectStructure, LimitPoint
 from toporlogy.fem.koiter import PostBuckling, critical_state, shape_fields, stress_stiffness
 from toporlogy.fem.mesh.mesh import Mesh, box, rectangle
 from toporlogy.optimization.mesh_responses import MeshModal
@@ -481,6 +481,11 @@ def test_ko12_post_hoc_a_path_that_turns_back() -> None:
     assert lam[side] <= 1 <= lam[side + 1]
     with pytest.raises(ValueError, match="sideways"):
         I.limit(0.3)
+    j = int(turns[0][0])                                                       # a start next to the maximum of the unstable path
+    zero, x = np.zeros(1), [p.x for p in path.points]
+    start = LimitPoint(path.lam[j], so.whole(x[j]), so.whole(x[j + 1] - x[j]), -1.0, zero, zero, zero)
+    with pytest.raises(ValueError, match="sideways"):
+        I.limit(0.3, start)
 
 
 def test_ko13_post_hoc_in_space() -> None:

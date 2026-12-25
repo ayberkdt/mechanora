@@ -40,9 +40,9 @@ Much was tried while the modules were written: the column at slenderness 10 to 4
 
 ## Result (2026-12-25)
 
-First run: 5 passed, 6 failed; log `docs/olcumler/dy21_ilk_kosu.txt`. Last run: 13 passed in 127 s, `dy21_son_kosu.txt`; KO12 and KO13 were added after the first run. Every number below is from the last log unless it says otherwise.
+First run: 5 passed, 6 failed; log `docs/olcumler/dy21_ilk_kosu.txt`. Last run: 13 passed in 156 s (two other test runs beside it), `dy21_son_kosu.txt`; KO12 and KO13 were added after the first run. Every number below is from the last log unless it says otherwise.
 
-**Defects of the modules that the first run showed:** the two copies of a double mode of a slender frame, apart by 2e-5 through rounding, were taken for two modes and stopped `critical_state`; the last step of a path of the small energy was too long for a load to 1e-5 when two modes act together (1.5e-3 in the first run; the step is repeated in shorter ones now); the search for the maximum gave up when one start of Newton's method failed (a design that snaps, KO9); a perfect column was reported as a path that "could not be followed" and not as one that is left sideways.
+**Defects of the modules that the first run showed:** the two copies of a double mode of a slender frame, apart by 2e-5 through rounding, were taken for two modes and stopped `critical_state`; the last step of a path of the small energy was too long for a load to 1e-5 when two modes act together (1.5e-3 in the first run; the step is repeated in shorter ones now); the search for the maximum gave up when one start of Newton's method failed (a design that snaps, KO9); a perfect column was reported as a path that "could not be followed" and not as one that is left sideways. **Found when the finished module was read once more:** a search that starts from the limit point of a neighbour did not look whether the state it ends at had lost its stability before; it does now, and follows the path from rest in that case (last lines of KO12). No number of the table changed.
 
 | ID | Measured | |
 |---|---|---|

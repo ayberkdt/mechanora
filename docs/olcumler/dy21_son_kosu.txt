@@ -20,17 +20,17 @@ neml     NOT VERIFIED  no test of this backend was selected
 ykn      NOT VERIFIED  no test of this backend was selected
 pyfe3d   NOT VERIFIED  no test of this backend was selected
 ============================= slowest 13 durations =============================
-31.72s call     tests/toporlogy/test_imperfections.py::test_ko6_the_worst_shape
-30.78s call     tests/toporlogy/test_imperfections.py::test_ko3_two_modes_together
-12.41s call     tests/toporlogy/test_imperfections.py::test_ko8_random_and_measured_shapes
-12.04s call     tests/toporlogy/test_imperfections.py::test_ko13_post_hoc_in_space
-8.99s call     tests/toporlogy/test_imperfections.py::test_ko4_arch_that_loses_load
-8.20s call     tests/toporlogy/test_imperfections.py::test_ko10_frame_that_has_no_critical_point
-5.81s call     tests/toporlogy/test_imperfections.py::test_ko9_design_for_the_load_that_is_carried
-4.37s call     tests/toporlogy/test_imperfections.py::test_ko12_post_hoc_a_path_that_turns_back
-4.27s call     tests/toporlogy/test_imperfections.py::test_ko11_refusals
-3.92s call     tests/toporlogy/test_imperfections.py::test_ko5_paths_of_the_small_energy
-2.23s call     tests/toporlogy/test_imperfections.py::test_ko1_column_against_the_elastica
-0.93s call     tests/toporlogy/test_imperfections.py::test_ko7_what_changes_the_largest_load
-0.82s call     tests/toporlogy/test_imperfections.py::test_ko2_a_path_that_is_known
-13 passed in 126.68s (0:02:06)
+39.19s call     tests/toporlogy/test_imperfections.py::test_ko3_two_modes_together
+34.89s call     tests/toporlogy/test_imperfections.py::test_ko6_the_worst_shape
+14.44s call     tests/toporlogy/test_imperfections.py::test_ko8_random_and_measured_shapes
+13.40s call     tests/toporlogy/test_imperfections.py::test_ko13_post_hoc_in_space
+12.41s call     tests/toporlogy/test_imperfections.py::test_ko4_arch_that_loses_load
+8.94s call     tests/toporlogy/test_imperfections.py::test_ko10_frame_that_has_no_critical_point
+8.78s call     tests/toporlogy/test_imperfections.py::test_ko9_design_for_the_load_that_is_carried
+7.94s call     tests/toporlogy/test_imperfections.py::test_ko12_post_hoc_a_path_that_turns_back
+5.41s call     tests/toporlogy/test_imperfections.py::test_ko11_refusals
+4.59s call     tests/toporlogy/test_imperfections.py::test_ko5_paths_of_the_small_energy
+3.23s call     tests/toporlogy/test_imperfections.py::test_ko1_column_against_the_elastica
+1.14s call     tests/toporlogy/test_imperfections.py::test_ko7_what_changes_the_largest_load
+0.97s call     tests/toporlogy/test_imperfections.py::test_ko2_a_path_that_is_known
+13 passed in 155.72s (0:02:35)
