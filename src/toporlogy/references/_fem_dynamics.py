@@ -27,6 +27,21 @@ REFERENCES: tuple[Reference, ...] = (
     Reference("davis_kahan_1970", "C. Davis, W. M. Kahan", 1970, "The rotation of eigenvectors by a perturbation. III",
               "SIAM Journal on Numerical Analysis 7(1):1-46",
               note="bound of the angle between eigenvectors by perturbation over gap; memory, not confirmed; tested"),
+    Reference("landau_lifshitz_1976", "L. D. Landau, E. M. Lifshitz", 1976, "Mechanics",
+              "Butterworth-Heinemann, Oxford", "3rd ed.",
+              note="section 37: free rotation of an asymmetrical top in Jacobi elliptic functions; memory, not "
+                   "confirmed; checked against Euler's equations"),
+    Reference("montgomery_1991", "R. Montgomery", 1991,
+              "How much does the rigid body rotate? A Berry's phase from the 18th century",
+              "American Journal of Physics 59(5):394-398",
+              note="turn about the angular momentum after one polhode period, 2ET/H minus a solid angle; memory, not "
+                   "confirmed; checked numerically"),
+    Reference("yoshida_1990", "H. Yoshida", 1990, "Construction of higher order symplectic integrators",
+              "Physics Letters A 150(5-7):262-268",
+              note="symmetric compositions of orders 4 and 6; coefficients from memory, the orders are measured"),
+    Reference("hughes_1986", "P. C. Hughes", 1986, "Spacecraft Attitude Dynamics", "John Wiley & Sons, New York",
+              note="gravity gradient torque, libration on a circular orbit, spin with internal losses; memory, not "
+                   "confirmed; checked against simulation"),
     # --- random vibration ------------------------------------------------------------------------
     Reference("miles_1954", "J. W. Miles", 1954, "On structural fatigue under random loading",
               "Journal of the Aeronautical Sciences 21(11):753-762",

@@ -477,10 +477,10 @@ def register_mechanical() -> None:
                    "principal_axes": p.axes.T.tolist(), "kind": p.kind}
             if a is not None:
                 u = whole.unbalance(whole.centre if point is None else point, a)
-                J = whole.moment(a)
+                largest = whole.moment(a) >= p.moments[2] * (1.0 - 1e-6) and p.kind != "spherical"
                 out |= {"static_unbalance": float(np.linalg.norm(u.static)),
                         "couple_unbalance": float(np.linalg.norm(u.couple)), "tilt_deg": float(np.degrees(p.tilt(a))),
-                        "spin": "stays" if p.moments[2] * (1 - 1e-6) <= J and p.kind != "spherical" else "does not stay"}
+                        "spin": "stays" if largest else "does not stay"}
             return out
 
         def step(res: Any, study: Any, folder: Any) -> dict[str, Any]:
