@@ -1033,6 +1033,7 @@ PHYSICS_INDEPENDENT: dict[str, tuple[str, ...]] = {
     "axis_tilt": (T + "test_mass_distribution.py::test_dm10_responses_and_their_derivatives",),
     "effective_stiffness": (T + "test_homogenization.py::test_h15_h16_study_responses_value_and_gradient",),
     "effective_poisson": (T + "test_homogenization.py::test_h15_h16_study_responses_value_and_gradient",),
+    "band_gap": (T + "test_periodic_waves.py::test_bw10_the_derivative_of_a_gap",),
     "dilated_volume": (T + "test_robust.py::test_gradcheck_robust_compliance_and_dilated_volume",),
     "local_volume": (T + "test_lengthscale.py::test_gradcheck_local_volume_and_grey",),
     "grey_level": (T + "test_lengthscale.py::test_gradcheck_local_volume_and_grey",),

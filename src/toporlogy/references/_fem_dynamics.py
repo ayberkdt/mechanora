@@ -243,6 +243,26 @@ REFERENCES: tuple[Reference, ...] = (
               note="SDOF closed forms, piecewise-exact recurrence, Rayleigh damping, modal analysis"),
     Reference("clough_penzien_1993", "R. W. Clough, J. Penzien", 1993, "Dynamics of Structures",
               "McGraw-Hill, New York", "2nd ed.", note="harmonic response, hysteretic damping"),
+    Reference("bloch_1929", "F. Bloch", 1929, "Über die Quantenmechanik der Elektronen in Kristallgittern",
+              "Zeitschrift für Physik 52:555-600",
+              note="waves u(x + L) = exp(i k L) u(x) of a periodic medium; memory, not confirmed"),
+    Reference("rytov_1956", "S. M. Rytov", 1956, "Acoustical properties of a thinly laminated medium",
+              "Soviet Physics - Acoustics 2:68-80",
+              note="dispersion of a layered medium; memory, not confirmed; derived again from transfer matrices in the "
+                   "tests"),
+    Reference("lamb_1917", "H. Lamb", 1917, "On waves in an elastic plate",
+              "Proceedings of the Royal Society A 93(648):114-128",
+              note="dispersion of a free plate; memory, not confirmed; the roots are checked in the tests by the free "
+                   "surfaces of the field they give"),
+    Reference("mace_manconi_2008", "B. R. Mace, E. Manconi", 2008,
+              "Modelling wave propagation in two-dimensional structures using finite element analysis",
+              "Journal of Sound and Vibration 318(4-5):884-902",
+              note="wave numbers of a frequency from the dynamic stiffness of one cell; memory, not confirmed"),
+    Reference("sigmund_jensen_2003", "O. Sigmund, J. S. Jensen", 2003,
+              "Systematic design of phononic band-gap materials and structures by topology optimization",
+              "Philosophical Transactions of the Royal Society A 361(1806):1001-1019",
+              note="largest relative gap between two bands as the aim; memory, not confirmed; the smooth form used "
+                   "here is another one"),
     # --- non-linear statics and path following ---------------------------------------------------
     Reference("crisfield_1981", "M. A. Crisfield", 1981,
               "A fast incremental/iterative solution procedure that handles \"snap-through\"",
