@@ -1,0 +1,311 @@
+"""Frequency response functions of a structure: directly, or from its modes with a bound of what they leave out.
+
+    H(ω) = Cᵀ T(iω)⁻¹ B,        T(iω) = Σ_m g_m(iω) K_m + iω(αM + C_v) − ω²M
+
+B: the forces (columns), C: the places that are watched. H is the receptance, iωH the mobility, −ω²H the accelerance;
+their inverses, for as many forces as places, are the dynamic stiffness, the impedance and the apparent mass
+(:class:`Transfer`). The inverse belongs to the whole set of places: 1/H_ii is something else, the stiffness that one
+place shows while the others are free.
+
+**Direct** (:meth:`FrequencyResponse.direct`): one factorisation for each frequency; every damping; a rounding error.
+
+**Modal** (:meth:`FrequencyResponse.modal`): when one modulus function belongs to the whole structure, the modes stay
+those of the undamped one. With z = ω² − iωα, ν_i = λ_i + μ, A = K + μM and ẑ = μ + z/g::
+
+    H = Σ_{i≤k} c_i b_i/(g λ_i − z)  +  (1/g) Σ_{j<q} ẑ^j Cᵀ(A⁻¹M)^j R_B,     R_B = A⁻¹B less its part in the k modes.
+
+The first term of the sum is the static answer of the modes left out (mode acceleration); every further one costs one
+solution for each force and gains a factor |ẑ|/ν_{k+1}. What still misses is Σ_{i>k} (c_i b_i/ν_i)(ẑ^q ν_i^{1−q})/(g(ν_i
+− ẑ)), so that by Cauchy and Schwarz ::
+
+    |error| ≤ |ẑ|^q/|g| · max_{ν ≥ N} ν^{1−q}/|ν − ẑ| · √(CᵀR_C) √(BᵀR_B).
+
+N = (a number below which exactly the k modes lie, by counting) + μ. Nothing in it is estimated; it holds for the
+discrete structure up to the rounding of the modes. Above the computed modes it grows and says so. μ > 0 is used for a
+body that is free or has buckled, where K has no inverse. With damping ratios ζ_i for the modes instead of a modulus
+function the same holds with q = 1 and |λ − ω² + 2iζω√λ| in place of |g(ν − ẑ)|.
+
+**Supports that move.** All together: the motion relative to them is that of the force −M r a₀
+(:meth:`FrequencyResponse.base`). Each in its own way, or any point with a prescribed motion: the unknowns stay in the
+model and are driven (:meth:`FrequencyResponse.driven`).
+
+**Over a cycle.** The components of a field reach their largest values at different times. For a quadratic measure
+xᵀVx of the field Re(x e^{iωt}) the largest value of the cycle is ½(xᴴVx + |xᵀVx|) (:func:`cycle_peak`): the von Mises
+stress, or the longest semi-axis of the ellipse that a point runs through. The root of the squared amplitudes,
+√(xᴴVx), lies above it by up to a factor √2.
+"""
+from __future__ import annotations
+
+import math
+from collections.abc import Callable, Sequence
+from dataclasses import dataclass
+from typing import Any
+
+import numpy as np
+import scipy.sparse as sp
+
+from toporlogy.core.damping import KelvinVoigt
+from toporlogy.fem.modal_analysis import StructuralModel
+from toporlogy.references import cite
+from toporlogy.solvers.dynamic_stiffness import DynamicStiffness
+from toporlogy.solvers.eigen_count import CertifiedModes, SpectrumCounter, certified_modes
+
+__all__ = ["FrequencyResponse", "Transfer", "cycle_peak", "phasor"]
+
+
+# ------------------------------------------------------------------------------------------------------ the result
+@dataclass(frozen=True)
+class Transfer:
+    """Response ``value`` (places, forces, frequencies), complex, to unit forces e^{iωt} at the circular frequencies
+    ``omega``; ``bound`` of its error, same shape, where one is known."""
+
+    omega: np.ndarray
+    value: np.ndarray
+    bound: np.ndarray | None = None
+
+    @property
+    def mobility(self) -> np.ndarray:
+        """Velocity for a unit force, iωH."""
+        return np.asarray(1j * self.omega * self.value)
+
+    @property
+    def accelerance(self) -> np.ndarray:
+        """Acceleration for a unit force, −ω²H."""
+        return np.asarray(-self.omega ** 2 * self.value)
+
+    @property
+    def phase(self) -> np.ndarray:
+        """Angle of H in rad, continuous along the frequencies as long as they are dense."""
+        return np.asarray(np.unwrap(np.angle(self.value), axis=-1))
+
+    @property
+    def stiffness(self) -> np.ndarray:
+        """Forces for a unit displacement of one place with the others held, H⁻¹ (places, places, frequencies)."""
+        H = np.moveaxis(self.value, -1, 0)
+        if H.shape[1] != H.shape[2]:
+            raise ValueError("the inverse needs as many forces as places, and the same ones")
+        return np.moveaxis(np.linalg.inv(H), 0, -1)
+
+    @property
+    def impedance(self) -> np.ndarray:
+        """Forces for a unit velocity, H⁻¹/(iω)."""
+        return np.asarray(self.stiffness / (1j * self.omega))
+
+    @property
+    def apparent_mass(self) -> np.ndarray:
+        """Forces for a unit acceleration, −H⁻¹/ω²."""
+        return np.asarray(-self.stiffness / self.omega ** 2)
+
+    @property
+    def singular_values(self) -> np.ndarray:
+        """(min(places, forces), frequencies), falling: the first is the largest response, in the root of the sum of
+        squares, to forces with the sum of squares one. Two that peak together belong to a repeated resonance."""
+        return np.linalg.svd(np.moveaxis(self.value, -1, 0), compute_uv=False).T
+
+    def worst_forces(self, j: int) -> tuple[float, np.ndarray]:
+        """(gain, forces): the unit force pattern with the largest response at frequency number ``j``."""
+        _, s, Vh = np.linalg.svd(self.value[:, :, j])
+        return float(s[0]), Vh[0].conj()
+
+
+def phasor(field: Callable[[np.ndarray], Any], U: np.ndarray) -> np.ndarray:
+    """A linear ``field`` of the displacements (stresses, strains) for complex ones."""
+    u = np.asarray(U)
+    return np.asarray(field(u.real)) + 1j * np.asarray(field(u.imag))
+
+
+def cycle_peak(x: np.ndarray, form: np.ndarray | None = None) -> np.ndarray:
+    """Largest value over a cycle of √(yᵀVy), y = Re(x e^{iωt}), for amplitudes ``x`` (..., n) and the symmetric V ≥ 0
+    ``form`` (None: length of the vector); for stresses give
+    :func:`~toporlogy.core.random_vibration.von_mises_form`."""
+    x = np.asarray(x, complex)
+    y = x if form is None else x @ np.asarray(form, float)
+    mean, swing = (x.conj() * y).sum(-1).real, np.abs((x * y).sum(-1))
+    return np.asarray(np.sqrt(np.maximum(0.5 * (mean + swing), 0.0)))
+
+
+# --------------------------------------------------------------------------------------------------- the structure
+class FrequencyResponse:
+    """Frequency responses of ``structure`` (module notes).
+
+    ``damping``: modulus function of the whole structure (:mod:`toporlogy.core.damping`); or ``parts``
+    [(K_m, function), ...] on the free unknowns with one for each material (None: elastic). ``alpha``: damping
+    proportional to the mass, 1/time; ``viscous``: matrix of dampers on the free unknowns; ``ratios``: damping ratio of
+    each mode, or one, instead of ``damping`` (modal answers only)."""
+
+    def __init__(self, structure: StructuralModel, damping: Any = None,
+                 parts: Sequence[tuple[Any, Any]] | None = None, alpha: float = 0.0, viscous: Any = None,
+                 ratios: Any = None) -> None:
+        if parts is not None and damping is not None:
+            raise ValueError("give one damping for the structure, or parts with their own")
+        if ratios is not None and (damping is not None or parts is not None or viscous is not None or alpha):
+            raise ValueError("damping ratios of the modes stand alone")
+        if not (math.isfinite(alpha) and alpha >= 0.0):
+            raise ValueError("alpha must be >= 0")
+        self.structure, self.alpha, self.viscous = structure, float(alpha), viscous
+        self.parts = [(structure.K, damping)] if parts is None else list(parts)
+        z = None if ratios is None else np.atleast_1d(np.asarray(ratios, float))
+        if z is not None and not ((z >= 0.0) & (z < 1.0)).all():
+            raise ValueError("damping ratios 0 <= zeta < 1 are required")
+        self.ratios = z
+        C = None if viscous is None else sp.csr_matrix(viscous)
+        if self.alpha:
+            C = sp.csr_matrix(self.alpha * structure.M if C is None else C + self.alpha * structure.M)
+        self.operator = DynamicStiffness(structure.M, self.parts, C, structure.order)
+        self._modes: CertifiedModes | None = None
+
+    # ----------------------------------------------------------------------------------------- forces and places
+    def pattern(self, where: Any) -> np.ndarray:
+        """(n_free, m) from degrees of freedom of the whole structure (one column each) or from columns (ndof, m)."""
+        s = self.structure
+        a = np.asarray(where)
+        if a.dtype.kind in "iu" and a.ndim <= 1:
+            d = np.atleast_1d(a).astype(np.int64)
+            if d.size and (d.min() < 0 or d.max() >= s.ndof):
+                raise ValueError(f"degrees of freedom lie in [0, {s.ndof})")
+            full = np.zeros((s.ndof, d.size))
+            full[d, np.arange(d.size)] = 1.0
+        else:
+            full = np.asarray(where, float)
+            full = full[:, None] if full.ndim == 1 else full
+            if full.shape[0] != s.ndof:
+                raise ValueError(f"columns need {s.ndof} rows, got {full.shape[0]}")
+        return np.asarray(full[s.free])
+
+    def _on_all(self, U: np.ndarray) -> np.ndarray:
+        out = np.zeros((self.structure.ndof, *U.shape[1:]), U.dtype)
+        out[self.structure.free] = U
+        return out
+
+    def direct(self, omega: Any, forces: Any, places: Any = None) -> Transfer:
+        """One solution for each frequency; ``places`` None: all degrees of freedom."""
+        if self.ratios is not None:
+            raise ValueError("damping ratios belong to modes: use modal")
+        w, B = _positive(omega), self.pattern(forces)
+        C = None if places is None else self.pattern(places)
+        rows = []
+        for x in w:
+            U = self.operator.solve(1j * x, B)
+            rows.append(self._on_all(U) if C is None else C.T @ U)
+        return Transfer(w, np.stack(rows, axis=-1))
+
+    # ---------------------------------------------------------------------------------------------------- modes
+    @property
+    def modulus(self) -> Any:
+        """The one modulus function of the whole structure; refused when there are several, or dampers."""
+        g = self.parts[0][1]
+        if self.viscous is not None or any(q is not g and q != g for _, q in self.parts[1:]):
+            raise ValueError("materials with different damping, or single dampers, couple the modes: use direct")
+        return KelvinVoigt(0.0) if g is None else g
+
+    def modes(self, k: int) -> CertifiedModes:
+        """The ``k`` lowest modes, counted; kept until more are asked for."""
+        if self._modes is None or self._modes.lam.size < k:
+            s = self.structure
+            self._modes = certified_modes(s.K, s.M, k, s.order, s.blocks)
+        return self._modes
+
+    @cite("craig_kurdila_2006", note="mode acceleration; the series and its bound are derived here")
+    def modal(self, omega: Any, forces: Any, places: Any, k: int = 20, corrections: int = 1) -> Transfer:
+        """From the ``k`` lowest modes and ``corrections`` ≥ 0 terms for the others, with the bound (module notes)."""
+        w, B, C = _positive(omega), self.pattern(forces), self.pattern(places)
+        q = int(corrections)
+        if q < 0 or (self.ratios is not None and q > 1):
+            raise ValueError("corrections >= 0 (with damping ratios 0 or 1) are required")
+        s, m = self.structure, self.modes(k)
+        lam, Phi = m.lam, m.Phi
+        mu = 0.0
+        if not m.lower[0] > 1e-6 * min(m.below, float(lam[-1])):
+            mu = max(0.0, -float(m.lower[0])) + 1e-3 * (m.below if math.isfinite(m.below) else float(lam[-1]))
+        same = B.shape == C.shape and np.array_equal(B, C)
+        pB, pC = Phi.T @ B, Phi.T @ C
+        N = m.below + mu
+        A = SpectrumCounter(s.K, s.M, s.order, s.blocks).at(-mu)
+
+        def rest(b: np.ndarray) -> np.ndarray:                                    # A⁻¹b without the k modes
+            x = A.refined(b)
+            return np.asarray(x - Phi @ (Phi.T @ (s.M @ x)))
+        terms, W = [], rest(B)
+        RB = np.maximum(np.einsum("ij,ij->j", B, W), 0.0)
+        RC = RB if same else np.maximum(np.einsum("ij,ij->j", C, rest(C)), 0.0)
+        for j in range(q):
+            terms.append(C.T @ W)
+            if j + 1 < q:
+                W = rest(s.M @ W)
+        size = np.sqrt(np.outer(RC, RB))
+        if self.ratios is not None:
+            return self._with_ratios(w, m, mu, pB, pC, terms, size)
+        g = np.array([complex(self.modulus(1j * x)) for x in w])
+        z = w ** 2 - 1j * w * self.alpha
+        H = np.einsum("ip,im,iw->pmw", pC, pB, 1.0 / (g * lam[:, None] - z), optimize=True)
+        h = mu + z / g
+        for j, S in enumerate(terms):
+            H = H + S[:, :, None] * (h ** j / g)
+        with np.errstate(divide="ignore", invalid="ignore"):
+            top = np.where(h.real >= N, 1.0 / np.maximum(np.abs(h.imag), 1e-300), 1.0 / np.abs(N - h)) if math.isfinite(
+                N) else np.zeros(w.size)
+        factor = np.abs(h) ** q / np.abs(g) * top * (N ** (1.0 - q) if math.isfinite(N) else 0.0)
+        if q == 0:                                                                # ν/|ν − ẑ| is largest elsewhere
+            factor = (1.0 + np.abs(h) * top) / np.abs(g)
+        return Transfer(w, H, size[:, :, None] * factor)
+
+    def _with_ratios(self, w: np.ndarray, m: CertifiedModes, mu: float, pB: np.ndarray, pC: np.ndarray,
+                     terms: list[np.ndarray], size: np.ndarray) -> Transfer:
+        assert self.ratios is not None
+        zeta = np.broadcast_to(self.ratios, m.lam.shape) if self.ratios.size == 1 else self.ratios[:m.lam.size]
+        if zeta.size < m.lam.size:
+            raise ValueError(f"{m.lam.size} modes and {zeta.size} damping ratios")
+        root = np.sqrt(np.maximum(m.lam, 0.0))
+        d = m.lam[:, None] - w ** 2 + 2j * (zeta * root)[:, None] * w
+        H = np.einsum("ip,im,iw->pmw", pC, pB, 1.0 / d, optimize=True)
+        worst, N = float(self.ratios.max()), m.below
+        if not math.isfinite(N):
+            return Transfer(w, H, np.zeros(H.shape))
+        # (ν/|d|)|ν⁻¹d − 1| for one term, ν/|d| for none; both fall with λ beyond ω²
+        num = (w ** 2 + mu + 2.0 * worst * w * math.sqrt(N)) if terms else np.full(w.size, N + mu)
+        with np.errstate(divide="ignore"):
+            factor = np.where(w ** 2 < N, num / np.maximum(N - w ** 2, 1e-300), np.inf)
+        if terms:
+            H = H + terms[0][:, :, None]
+        return Transfer(w, H, size[:, :, None] * factor)
+
+    # ------------------------------------------------------------------------------------------- moving supports
+    def base(self, omega: Any, direction: Any, places: Any, k: int | None = None, corrections: int = 1) -> Transfer:
+        """Absolute acceleration of ``places`` for a unit acceleration of all supports along ``direction``; the
+        magnitude is the transmissibility. ``k``: from so many modes, with a bound; None: directly. Mass-proportional
+        damping acts on the motion relative to the supports."""
+        s = self.structure
+        e = np.zeros(s.per_node)
+        v = np.asarray(direction, float).reshape(-1)
+        e[:v.size] = v / np.linalg.norm(v)
+        r = np.tile(e, s.nodes.shape[0])
+        load = np.zeros((s.ndof, 1))
+        load[s.free, 0] = -np.asarray(s.whole @ r).reshape(-1)[s.free]
+        t = self.direct(omega, load, places) if k is None else self.modal(omega, load, places, k, corrections)
+        a = np.asarray(places)
+        rigid = r[np.atleast_1d(a)] if a.dtype.kind in "iu" and a.ndim <= 1 else np.asarray(places, float).reshape(
+            s.ndof, -1).T @ r
+        return Transfer(t.omega, rigid[:, None, None] + t.accelerance,
+                        None if t.bound is None else t.omega ** 2 * t.bound)
+
+    def driven(self, omega: float, dofs: Any, motion: Any, forces: Any = None) -> tuple[np.ndarray, np.ndarray]:
+        """(motion of all degrees of freedom, forces on ``dofs``) when these are moved by ``motion`` e^{iωt}. The driven
+        degrees of freedom must not be held by the supports of the model."""
+        if self.ratios is not None:
+            raise ValueError("damping ratios belong to modes")
+        s = self.structure
+        place = np.full(s.ndof, -1, np.int64)
+        place[s.free] = np.arange(s.free.size)
+        d = place[np.atleast_1d(np.asarray(dofs, np.int64))]
+        if (d < 0).any():
+            raise ValueError("a driven degree of freedom is held by a support of the model")
+        U, f = self.operator.driven(1j * float(omega), d, np.asarray(motion),
+                                    None if forces is None else self.pattern(forces))
+        return self._on_all(U), f
+
+
+def _positive(omega: Any) -> np.ndarray:
+    w = np.atleast_1d(np.asarray(omega, float))
+    if w.ndim != 1 or not w.size or not np.isfinite(w).all() or (w < 0.0).any():
+        raise ValueError("circular frequencies >= 0 are required")
+    return w
