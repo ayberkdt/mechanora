@@ -65,7 +65,10 @@ class StVKSolid:
         self.dim = self.dN.shape[3]
         self.edof, self.free, self.ndof = model.edof, np.asarray(model.free), int(model.domain.ndof)
         self.pairs = voigt_pairs(self.dim)
-        self.K, self.M = sp.csr_matrix(model.stiffness(e)), sp.csr_matrix(model.mass_matrix(r))
+        self.M = sp.csr_matrix(model.mass_matrix(r))
+        #: stiffness at rest from the same points as everything here; on curved cells it differs a little from the
+        #: model's own, which has another rule
+        self.K = self.tangent(np.zeros(self.ndof))
 
     # --------------------------------------------------------------------------------------------- at the points
     def _gradient(self, u: np.ndarray) -> np.ndarray:

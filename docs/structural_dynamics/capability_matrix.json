@@ -2142,11 +2142,15 @@
 "section": "",
 "item": "Amplitude-dependent damping.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
-"note": "",
-"slice": ""
+"now": 2,
+"code": [
+"solvers/periodic.py:HarmonicBalance"
+],
+"tests": [
+"test_nonlinear_vibration.py"
+],
+"note": "hızın karesiyle sürtünme; malzeme modeli değil",
+"slice": "DY18"
 },
 {
 "wp": "WP03",
@@ -2535,17 +2539,20 @@
 "section": "4.2. Doğrusal olmayan titreşimler",
 "item": "Geometric nonlinearity.",
 "before": 1,
-"now": 1,
+"now": 3,
 "code": [
 "fem/nonlinear.py:NonlinearElasticity",
-"fem/shell_nonlinear.py:NonlinearShell"
+"fem/shell_nonlinear.py:NonlinearShell",
+"fem/cubic_model.py:StVKSolid",
+"fem/cubic_model.py:CubicModel"
 ],
 "tests": [
 "test_nonlinear.py",
-"test_shell_nonlinear.py"
+"test_shell_nonlinear.py",
+"test_nonlinear_vibration.py"
 ],
-"note": "yalnız durağan",
-"slice": ""
+"note": "dinamikte küçük model; malzeme elastik",
+"slice": "DY18"
 },
 {
 "wp": "WP04",
@@ -2567,176 +2574,242 @@
 "section": "4.2. Doğrusal olmayan titreşimler",
 "item": "Nonlinear normal modes.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
+"now": 3,
+"code": [
+"solvers/periodic.py:HarmonicBalance"
+],
+"tests": [
+"test_nonlinear_vibration.py"
+],
 "note": "",
-"slice": ""
+"slice": "DY18"
 },
 {
 "wp": "WP04",
 "section": "4.2. Doğrusal olmayan titreşimler",
 "item": "Amplitude-dependent frequencies.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
+"now": 3,
+"code": [
+"solvers/periodic.py:HarmonicBalance",
+"fem/cubic_model.py:CubicModel"
+],
+"tests": [
+"test_nonlinear_vibration.py"
+],
 "note": "",
-"slice": ""
+"slice": "DY18"
 },
 {
 "wp": "WP04",
 "section": "4.2. Doğrusal olmayan titreşimler",
 "item": "Duffing-type responses.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
+"now": 3,
+"code": [
+"solvers/periodic.py:HarmonicBalance"
+],
+"tests": [
+"test_nonlinear_vibration.py"
+],
 "note": "",
-"slice": ""
+"slice": "DY18"
 },
 {
 "wp": "WP04",
 "section": "4.2. Doğrusal olmayan titreşimler",
 "item": "Hardening and softening behavior.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
+"now": 3,
+"code": [
+"solvers/periodic.py:HarmonicBalance",
+"fem/cubic_model.py:CubicModel"
+],
+"tests": [
+"test_nonlinear_vibration.py"
+],
 "note": "",
-"slice": ""
+"slice": "DY18"
 },
 {
 "wp": "WP04",
 "section": "4.2. Doğrusal olmayan titreşimler",
 "item": "Harmonic balance.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
+"now": 3,
+"code": [
+"solvers/periodic.py:HarmonicBalance"
+],
+"tests": [
+"test_nonlinear_vibration.py"
+],
 "note": "",
-"slice": ""
+"slice": "DY18"
 },
 {
 "wp": "WP04",
 "section": "4.2. Doğrusal olmayan titreşimler",
 "item": "Multi-harmonic balance.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
+"now": 3,
+"code": [
+"solvers/periodic.py:HarmonicBalance"
+],
+"tests": [
+"test_nonlinear_vibration.py"
+],
 "note": "",
-"slice": ""
+"slice": "DY18"
 },
 {
 "wp": "WP04",
 "section": "4.2. Doğrusal olmayan titreşimler",
 "item": "Shooting methods.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
+"now": 3,
+"code": [
+"solvers/periodic.py:shoot"
+],
+"tests": [
+"test_nonlinear_vibration.py"
+],
 "note": "",
-"slice": ""
+"slice": "DY18"
 },
 {
 "wp": "WP04",
 "section": "4.2. Doğrusal olmayan titreşimler",
 "item": "Periodic orbit continuation.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
+"now": 3,
+"code": [
+"solvers/periodic.py:HarmonicBalance"
+],
+"tests": [
+"test_nonlinear_vibration.py"
+],
 "note": "",
-"slice": ""
+"slice": "DY18"
 },
 {
 "wp": "WP04",
 "section": "4.2. Doğrusal olmayan titreşimler",
 "item": "Floquet stability analysis.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
+"now": 3,
+"code": [
+"solvers/periodic.py:multipliers"
+],
+"tests": [
+"test_nonlinear_vibration.py"
+],
 "note": "",
-"slice": ""
+"slice": "DY18"
 },
 {
 "wp": "WP04",
 "section": "4.2. Doğrusal olmayan titreşimler",
 "item": "Parametric resonance.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
-"note": "",
-"slice": ""
+"now": 2,
+"code": [
+"solvers/periodic.py:multipliers"
+],
+"tests": [
+"test_nonlinear_vibration.py"
+],
+"note": "Mathieu ile; yapı için hazır bağlantı yok",
+"slice": "DY18"
 },
 {
 "wp": "WP04",
 "section": "4.2. Doğrusal olmayan titreşimler",
 "item": "Internal resonance.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
-"note": "",
-"slice": ""
+"now": 3,
+"code": [
+"solvers/periodic.py:HarmonicBalance"
+],
+"tests": [
+"test_nonlinear_vibration.py"
+],
+"note": "iki modlu sistemde",
+"slice": "DY18"
 },
 {
 "wp": "WP04",
 "section": "4.2. Doğrusal olmayan titreşimler",
 "item": "Subharmonic and superharmonic resonance.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
+"now": 3,
+"code": [
+"solvers/periodic.py:HarmonicBalance"
+],
+"tests": [
+"test_nonlinear_vibration.py"
+],
 "note": "",
-"slice": ""
+"slice": "DY18"
 },
 {
 "wp": "WP04",
 "section": "4.2. Doğrusal olmayan titreşimler",
 "item": "Jump phenomena.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
+"now": 3,
+"code": [
+"solvers/periodic.py:HarmonicBalance"
+],
+"tests": [
+"test_nonlinear_vibration.py"
+],
 "note": "",
-"slice": ""
+"slice": "DY18"
 },
 {
 "wp": "WP04",
 "section": "4.2. Doğrusal olmayan titreşimler",
 "item": "Snap-through dynamics.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
-"note": "",
-"slice": ""
+"now": 2,
+"code": [
+"solvers/sudden_load.py:motion_from_rest"
+],
+"tests": [
+"test_nonlinear_vibration.py"
+],
+"note": "duruştaki şekillerle küçük model; atladıktan sonrası için değil",
+"slice": "DY18"
 },
 {
 "wp": "WP04",
 "section": "4.2. Doğrusal olmayan titreşimler",
 "item": "Dynamic buckling.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
-"note": "",
-"slice": ""
+"now": 2,
+"code": [
+"solvers/sudden_load.py:sudden_load_limit"
+],
+"tests": [
+"test_nonlinear_vibration.py"
+],
+"note": "ani yük; tek serbestlikte enerji ölçütüyle doğrulandı",
+"slice": "DY18"
 },
 {
 "wp": "WP04",
 "section": "4.2. Doğrusal olmayan titreşimler",
 "item": "Transient nonlinear structural instability.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
-"note": "",
-"slice": ""
+"now": 2,
+"code": [
+"solvers/sudden_load.py:motion_from_rest"
+],
+"tests": [
+"test_nonlinear_vibration.py"
+],
+"note": "küçük model",
+"slice": "DY18"
 },
 {
 "wp": "WP04",

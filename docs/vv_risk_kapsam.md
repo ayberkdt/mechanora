@@ -4,12 +4,12 @@ Kaynak: `tests/toporlogy/_vv_layers.py` (dosya → katman sınıflaması elle, d
 
 | Katman | core | geometry | boundary | design | fem | solvers | optimization | optimizers | configuration | execution | post | references |
 |:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| U unit / property | 97/1238 | 4/38 | 1/11 | 16/197 | 65/749 | 21/222 | 53/633 | 16/183 | 29/327 | 10/87 | 7/91 | — |
+| U unit / property | 98/1250 | 4/38 | 1/11 | 16/197 | 66/761 | 22/234 | 54/645 | 16/183 | 29/327 | 10/87 | 7/91 | — |
 | MP material point | 70/862 | — | — | 10/150 | 37/394 | 3/52 | 24/275 | 8/127 | 8/109 | 1/13 | 4/55 | — |
 | EL element patch / quadrature | 30/342 | — | — | 3/32 | 37/443 | 3/55 | 8/101 | 4/48 | 4/55 | 2/23 | 3/40 | — |
 | AS assembly / BC / reactions | 49/592 | 1/23 | 7/77 | 4/93 | 54/632 | 10/129 | 11/188 | 3/77 | 8/129 | 1/19 | 1/20 | — |
-| AN analytical / MMS | 126/1502 | — | 1/11 | 13/205 | 116/1287 | 23/263 | 66/761 | 18/228 | 32/383 | 7/63 | 4/59 | — |
-| IS independent solver / implementation | 93/1048 | 1/8 | 1/14 | 9/159 | 82/985 | 22/280 | 39/455 | 12/165 | 26/329 | 6/65 | 3/47 | — |
+| AN analytical / MMS | 127/1514 | — | 1/11 | 13/205 | 117/1299 | 24/275 | 67/773 | 18/228 | 32/383 | 7/63 | 4/59 | — |
+| IS independent solver / implementation | 94/1060 | 1/8 | 1/14 | 9/159 | 83/997 | 23/292 | 40/467 | 12/165 | 26/329 | 6/65 | 3/47 | — |
 | OG optimization / KKT / gradient | 61/690 | 1/8 | 4/40 | 27/305 | 79/817 | 10/116 | 87/854 | 36/399 | 46/509 | 14/146 | 4/69 | — |
 | E2E end-to-end geometry | 23/240 | 6/47 | — | 7/60 | 24/252 | 1/6 | 29/263 | 8/77 | 23/196 | 10/68 | 13/114 | — |
 | IC integration / compatibility | 41/407 | 2/34 | 4/30 | 18/195 | 42/411 | 3/18 | 44/421 | 17/172 | 60/588 | 29/249 | 4/35 | 1/11 |
@@ -234,6 +234,7 @@ Katman sınıflaması (dosya → katmanlar):
 - `test_nonlinear_heat.py`: EL, AS, AN
 - `test_nonlinear_orientation.py`: MP, OG
 - `test_nonlinear_solvers.py`: MP, AN, IS, OG, AS
+- `test_nonlinear_vibration.py`: U, AN, IS
 - `test_objective_weight.py`: U, AN, OG
 - `test_onebody.py`: OG, E2E
 - `test_open_hole.py`: AN, IS, E2E

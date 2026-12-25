@@ -223,3 +223,17 @@ Paydanın işareti dönme ekseni en büyük momente aitse artı, en küçüğe a
 **İçten sönümlü mil.** Eşik hız Ω* = ω₀(1 + c_dış/(βk)); üstünde ileri dönme (forward whirl) büyür.
 
 **Halka.** n dalgalı iki ilerleyen dalga 4nΩ/(n²+1) kadar ayrılır (Bryan); titreşimli jiroskobun ilkesi.
+
+## 15. Genliğe bağlı titreşim (DY18)
+
+**Küçük model tam polinomdur.** Green–Lagrange gerinimi ve doğrusal malzeme (St. Venant–Kirchhoff) ile u = Vq için gerinim y(q) = (q_i, q_iq_j) içinde doğrusaldır; enerji ½yᵀGy, G = ∫PᵀDP bir kez hesaplanır. Katsayı uydurulmaz: kuvvet ve rijitlik ağınkilerle 1e-15'e kadar aynıdır.
+
+**Hangi şekiller.** İnce parça eğilirken düzleminde ikinci mertebe bir hareket yapar. Bu hareket statikten gelir: −K⁻¹f₂(v_i, v_j). Yalnız eğilme modlarıyla kurulan model ankastre kirişte sertleşmeyi 2,3–2,8 kat fazla verir; türevlerle fark %0,4.
+
+**Harmonik denge.** q = a₀ + Σ_{k≤H}(a_k cos kτ + b_k sin kτ); kuvvet N > (p+1)H noktada hesaplanır, p dereceli polinomda ilk H harmoniğe katlanma olmaz. Kalan tek hata kuvvetin H'den yüksek harmonikleridir ve çözümle birlikte verilir.
+
+**Dal.** Bilinmeyen (z, ω); adım teğet boyunca, büyüklüğe göre ölçülür. dω/ds = 0 katlanmadır (genlik sıçraması). Korunumlu sistemde yalnız kosinüslerle yazılan serbest hareketler bir parametreli ailedir (doğrusal olmayan normal mod).
+
+**Kararlılık.** δq̈M + (C+f_v)δq̇ + (K+f_q)δq = 0; monodromi matrisinin özdeğerleri birim çember içindeyse kararlıdır. +1'den çıkış katlanma, −1'den çıkış periyot ikilenmesi, karmaşık çift ikinci frekanstır. Altıncı mertebe Gauss sıralaması, sönümsüz hareketin çarpanlarını çember üzerinde tutar.
+
+**Ani yük.** Tek serbestlikte sınır: W(q*) = p q*, W′(q*) = p. Çok serbestlikte hareket zamanda izlenir; bulunan sınır izlenen süreye aittir.

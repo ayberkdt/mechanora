@@ -24,20 +24,20 @@ __all__ = ["SuddenLoad", "energy_limit", "motion_from_rest", "sudden_load_limit"
 
 @dataclass(frozen=True)
 class SuddenLoad:
-    """``survived`` and ``failed``: factors of the load that enclose the limit; ``largest``: the largest value of the
-    measure at both; ``runs``: motions that were followed."""
+    """``survived`` and ``failed``: factors of the load that enclose the limit; ``largest`` value of the measure under
+    the first; ``runs``: motions that were followed."""
 
     survived: float
     failed: float
-    largest: tuple[float, float]
+    largest: float
     runs: int
 
 
 def motion_from_rest(system: NonlinearSystem, load: Any, end: float,
                      stop: Callable[[np.ndarray], bool] | None = None, rtol: float = 1e-9,
-                     history: Callable[[float], float] | None = None) -> tuple[np.ndarray, np.ndarray]:
-    """(times, q (n, nt)) of the motion from rest under ``load`` (n,) times ``history(t)`` (None: 1 from the start),
-    until ``end`` or until ``stop(q)``."""
+                     history: Callable[[float], float] | None = None) -> tuple[np.ndarray, np.ndarray, bool]:
+    """(times, q (n, nt), whether it stopped early) of the motion from rest under ``load`` (n,) times ``history(t)``
+    (None: 1 from the start), until ``end`` or until ``stop(q)``."""
     n, p, Mi = system.n, np.asarray(load, float), np.linalg.inv(system.M)
 
     def rhs(t: float, y: np.ndarray) -> np.ndarray:
@@ -55,7 +55,7 @@ def motion_from_rest(system: NonlinearSystem, load: Any, end: float,
                        max_step=1.5 / top)
     if s.status < 0:
         raise RuntimeError(f"the motion could not be followed: {s.message}")
-    return s.t, s.y[:n]
+    return s.t, s.y[:n], s.status == 1
 
 
 def sudden_load_limit(system: NonlinearSystem, load: Any, measure: Any, level: float, end: float, lo: float, hi: float,
@@ -65,23 +65,23 @@ def sudden_load_limit(system: NonlinearSystem, load: Any, measure: Any, level: f
     m, p = np.asarray(measure, float), np.asarray(load, float)
     runs = 0
 
-    def top(f: float) -> float:
+    def fails(f: float) -> tuple[bool, float]:
         nonlocal runs
         runs += 1
-        _, q = motion_from_rest(system, f * p, end, lambda x: float(m @ x) > level)
-        return float((m @ q).max())
-    a, b = top(lo), top(hi)
-    if not a <= level < b:
-        raise ValueError(f"the limit does not lie between {lo:.6g} (largest value {a:.4g}) and {hi:.6g} ({b:.4g}), "
-                         f"level {level:.4g}")
+        _, q, left = motion_from_rest(system, f * p, end, lambda x: float(m @ x) > level)
+        return left, float((m @ q).max())
+    (one, a), (two, _) = fails(lo), fails(hi)
+    if one or not two:
+        raise ValueError(f"the limit does not lie between {lo:.6g} and {hi:.6g}: the measure "
+                         + (f"passes {level:.4g} at the first" if one else f"stays below {level:.4g} at the second"))
     while hi - lo > tol * hi:
         c = 0.5 * (lo + hi)
-        x = top(c)
-        if x > level:
-            hi, b = c, x
+        left, x = fails(c)
+        if left:
+            hi = c
         else:
             lo, a = c, x
-    return SuddenLoad(lo, hi, (a, b), runs)
+    return SuddenLoad(lo, hi, a, runs)
 
 
 def energy_limit(energy: np.ndarray, load: float = 1.0) -> tuple[float, float]:

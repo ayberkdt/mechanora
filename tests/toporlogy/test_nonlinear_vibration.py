@@ -73,7 +73,7 @@ def test_nv1_free_motions_against_the_elliptic_integral() -> None:
     out = {}
     for name, beta, top in (("hardening", 1.0, 3.0), ("softening", -1.0, 0.9)):
         err = []
-        for H in (1, 3, 5, 9, 15):
+        for H in (1, 3, 5, 9, 15) + ((21,) if beta < 0 else ()):
             hb = HarmonicBalance(oscillator(1.0, beta), harmonics=H, even=True)
             b = hb.follow(hb.family([1.0], 1.0, 0.05), 0.0, 9.0, largest=lambda m: float(m([0.0])[0, 0]) > top, stability=False, step=0.1)
             e = max(abs(m.omega / elliptic(1.0, beta, float(m([0.0])[0, 0])) - 1) for m in b.motions)
@@ -97,15 +97,15 @@ def test_nv2_resonance_with_folds() -> None:
     for i in np.linspace(3, len(b.motions) - 3, 12).astype(int):
         m = b.motions[i]
         start = np.concatenate([m([0.0])[:, 0], m.velocity([0.0])[:, 0]])
-        y, X = shoot(s, lambda t, w=m.omega: np.array([F * math.cos(w * t)]), m.period, start)
+        y, X = shoot(s, lambda t, w=m.omega: np.array([F * math.cos(w * t)]), m.period, start * 1.001)
         mu = np.linalg.eigvals(X)
         assert m.multipliers is not None
         err = [max(err[0], float(np.abs(y - start).max())), max(err[1], float(max(np.abs(m.multipliers - v).min() for v in mu)))]
     up = b.motions[max(folds, key=lambda i: b.motions[i].omega)]
     w = 1.02 * up.omega
-    t = np.linspace(0, 400 * 2 * math.pi / w, 400 * 64 + 1)
+    t = 2 * math.pi / w * np.concatenate([[0.0], np.linspace(398, 400, 1441)])
     r = sint.solve_ivp(lambda x, y: [y[1], F * math.cos(w * x) - 2 * zeta * y[1] - y[0] - y[0] ** 3], (0, t[-1]), [up([0.0])[0, 0], up.velocity([0.0])[0, 0]], t_eval=t, rtol=1e-10, atol=1e-12, method="DOP853")
-    after, low = float(np.abs(r.y[0, -640:]).max()), float(hb.follow(hb.solve(3.0), 0.9 * w, 3.1, up=False, step=0.1).motions[-1].largest([1.0]))
+    after, low = float(np.abs(r.y[0, 1:]).max()), float(hb.follow(hb.solve(3.0), 0.9 * w, 3.1, up=False, step=0.1).motions[-1].largest([1.0]))
     lower = hb.solve(w, min((m for m in b.motions if m.omega > w), key=lambda m: m.omega))
     print("NV2 points", len(b.motions), "events", b.events, "folds", folds, "changes of stability", flips, "against shooting (state, multipliers)", err, "upper fold", up.omega, up.largest([1.0]),
           "2 % beyond it, in time", after, "lower branch", lower.largest([1.0]), low, "left out", max(m.beyond for m in b.motions))
@@ -113,33 +113,42 @@ def test_nv2_resonance_with_folds() -> None:
 
 
 def test_nv3_other_resonances() -> None:
-    """A spring that is not symmetric, driven near a third and a half of its frequency and near three times it, against the motion in time
-    after the start has died out: all harmonics; period doubling is announced where the motion of twice the period begins."""
-    s = oscillator(1.0, 0.6, 0.03, 0.5)
+    """A spring without symmetry where the second harmonic is largest, a symmetric one where the third is, a drive at three times the
+    frequency of a large motion, and the ordinary resonance, against the motion in time after the start has died out: all harmonics;
+    period doubling is announced where the motion of twice the period begins."""
     out = []
-    for w, F in ((0.345, 0.25), (0.505, 0.2), (0.9, 0.05)):
-        hb = HarmonicBalance(s, {1: ([F], None)}, harmonics=24)
-        b = hb.follow(hb.solve(0.2), 0.19, w, step=0.05, stability=False) if w < 0.9 else hb.follow(hb.solve(0.7), 0.69, w, step=0.05, stability=False)
-        m = hb.solve(w, b.motions[-1])
-        N, T = 128, 2 * math.pi / w
-        t = np.concatenate([[0.0], 200 * T + T * np.arange(N) / N])
+    for name, beta, square, zeta, F, order in (("second", 0.6, 0.5, 0.03, 0.25, 1), ("third", 1.0, 0.0, 0.03, 1.0, 1), ("one third", 1.0, 0.0, 0.005, 1.0, 3), ("first", 0.6, 0.5, 0.03, 0.05, 1)):
+        s = oscillator(1.0, beta, zeta, square)
+        hb = HarmonicBalance(s, {order: ([F], None)}, harmonics=24)
+        if name == "one third":
+            A = brentq(lambda x: elliptic(1.0, 1.0, x) - 1.4, 1e-6, 5)
+            m = hb.solve(1.4, PeriodicMotion(1.4, np.array([[0.0, A]]), np.zeros((1, 2)), 0.0))
+        else:
+            b = hb.follow(hb.solve(0.15 if name != "first" else 0.7), 0.14, 0.75 if name != "first" else 0.9, step=0.05)
+            k = {"second": 2, "third": 3, "first": 1}[name]
+            m = max((v for v in b.motions if v.stable), key=lambda v, k=k: math.hypot(v.a[0, k], v.b[0, k]))
+            m = hb.solve(m.omega, m)
+        N, T = 128, m.period
+        t = np.concatenate([[0.0], (200 if zeta > 0.01 else 900) * T + T * np.arange(N) / N])
         y0 = [m([0.0])[0, 0] * 1.001, m.velocity([0.0])[0, 0]]
-        r = sint.solve_ivp(lambda x, y, w=w, F=F: [y[1], F * math.cos(w * x) - 0.06 * y[1] - y[0] - 0.5 * y[0] ** 2 - 0.6 * y[0] ** 3], (0, t[-1]), y0, t_eval=t, rtol=1e-11, atol=1e-13, method="DOP853")
+        r = sint.solve_ivp(lambda x, y, w=m.omega, F=F, o=order, z=zeta, sq=square, be=beta: [y[1], F * math.cos(o * w * x) - 2 * z * y[1] - y[0] - sq * y[0] ** 2 - be * y[0] ** 3], (0, t[-1]), y0, t_eval=t, rtol=1e-11, atol=1e-13, method="DOP853")
         c = np.fft.rfft(r.y[0, 1:]) / N
         got = np.concatenate([[m.a[0, 0]], 0.5 * (m.a[0, 1:] - 1j * m.b[0, 1:])])
-        out.append((w, float(np.abs(c[:25] - got).max() / np.abs(c).max()), [round(float(2 * abs(v)), 4) for v in got[:4]], m.stable))
-    hard = NonlinearSystem(np.eye(1), np.eye(1) * 0.1, -np.eye(1), lambda q, v, t: q ** 3, lambda q, v, t: ((3 * q ** 2)[None], None))        # two wells
-    hb = HarmonicBalance(hard, {1: ([0.0], None)}, harmonics=12)
-    first = PeriodicMotion(1.2, np.array([[1.0]]), np.zeros((1, 1)), 0.0)
-    seen, last = [], first
-    for F in np.arange(0.01, 0.4, 0.01):
-        hb = HarmonicBalance(hard, {1: ([F], None)}, harmonics=12)
-        last = hb.solve(1.2, last)
-        assert last.multipliers is not None
-        seen.append((float(F), complex(last.multipliers[0]), last.stable))
-    first_bad = next(v for v in seen if not v[2])
-    print("NV3 (frequency, largest difference of a harmonic, amplitudes 0 to 3, stable)", out, "two wells: first loss of stability at", first_bad)
-    assert all(v[1] <= 1e-6 for v in out) and out[0][2][3] > 0.3 * out[0][2][1] and out[1][2][2] > 0.3 * out[1][2][1] and first_bad[1].real < -1 and abs(first_bad[1].imag) < 1e-9
+        out.append((name, m.omega, float(np.abs(c[:25] - got).max() / np.abs(c).max()), [round(float(2 * abs(v)), 4) for v in got[:4]], m.stable))
+    two = NonlinearSystem(np.eye(1), np.eye(1) * 0.2, -np.eye(1), lambda q, v, t: q ** 3, lambda q, v, t: ((3 * q ** 2)[None], None))        # two wells
+    hb = HarmonicBalance(two, {1: ([0.2], None)}, harmonics=14)
+    b = hb.follow(hb.solve(2.6, PeriodicMotion(2.6, np.array([[1.0]]), np.zeros((1, 1)), 0.0)), 1.0, 2.7, up=False, step=0.01)
+    i, kind = b.events[0]
+    mu, repeats = complex(np.asarray(b.motions[i + 1].multipliers)[0]), []
+    for f in (1.01, 0.985):
+        w = f * b.motions[i].omega
+        T = 2 * math.pi / w
+        r = sint.solve_ivp(lambda x, y, w=w: [y[1], 0.2 * math.cos(w * x) - 0.2 * y[1] + y[0] - y[0] ** 3], (0, 602 * T), [1.0, 0.0], t_eval=T * np.array([600, 601, 602]), rtol=1e-11, atol=1e-13, method="DOP853")
+        repeats.append((f, abs(float(r.y[0, 1] - r.y[0, 0])), abs(float(r.y[0, 2] - r.y[0, 0]))))
+    print("NV3 (largest harmonic, frequency, largest difference of a harmonic, amplitudes 0 to 3, stable)", out, "two wells:", kind, "at", b.motions[i].omega, "multiplier", mu, "(frequency over it, change after one period, after two)", repeats)
+    assert all(v[2] <= 1e-6 and v[4] for v in out) and out[0][3][2] > 0.3 * out[0][3][1] and out[1][3][3] > 0.3 * out[1][3][1] and out[2][3][1] > 5 * out[2][3][3]
+    assert kind == "period doubling" and mu.real < -1 and abs(mu.imag) < 1e-9
+    assert repeats[0][1] <= 1e-6 and repeats[1][1] >= 0.01 and repeats[1][2] <= 1e-6
 
 
 def test_nv4_a_stiffness_that_pulsates() -> None:
@@ -256,11 +265,12 @@ def test_nv7_an_arch_that_softens() -> None:
     w = math.sqrt(lam[j])
     shape = c.shapes[s.free].T @ (s.M @ Phi[:, j])
     a = 1.0 / abs(full[mid, j])
-    out, was = [], (None, None)
-    for size in (0.15, 0.3, 0.6):
-        p = small.family(shape, w, size * a, was[0])
-        q = big.family(Phi[:, j], w, size * a, was[1], tol=1e-10)
-        was = p, q
+    out, was = [], None
+    for size in 0.05 * np.arange(1, 12):
+        p = was = small.family(shape, w, size * a, was)
+        if round(20 * size) not in (3, 7, 11):
+            continue
+        q = big.family(Phi[:, j], w, size * a, PeriodicMotion(p.omega, c.shapes[s.free] @ p.a, c.shapes[s.free] @ p.b, 0.0), tol=1e-10)
         out.append((size, p.omega / w, q.omega / w, (p.omega - q.omega) / (q.omega - w), p.beyond))
     print("NV7 unknowns", c.r, s.free.size, "(amplitude over depth, small, all, difference over the shift, left out)", out)
     assert all(v[2] < 1 for v in out) and all(abs(v[3]) <= 0.02 for v in out) and out[2][2] < 0.97
@@ -365,11 +375,11 @@ def test_nv10_a_load_that_comes_suddenly() -> None:
     peak = max(range(1, 109), key=lambda i: path[i][1] if path[i][1] > path[i - 1][1] and path[i][1] > path[i + 1][1] else -1)
     limit = path[peak][1]
     w = math.sqrt(sla.eigh(y.K, y.M, eigvals_only=True)[0])
-    snap = sudden_load_limit(y, p * limit, m, 2.5, 60 * 2 * math.pi / w, 0.3, 1.05, 2e-3)
-    t, q = motion_from_rest(y, 0.6 * limit * p, 40 / w)
+    snap = sudden_load_limit(y, p * limit, m, 2.5, 25 * 2 * math.pi / w, 0.5, 1.05, 5e-3)
+    t, q, _ = motion_from_rest(y, 0.6 * limit * p, 40 / w)
     v = np.gradient(q, t, axis=1, edge_order=2)
     e = 0.5 * np.einsum("at,ab,bt->t", v, y.M, v) + c.energy(q) - 0.6 * limit * p @ q
-    print("NV10 one degree of freedom: static", static, "sudden", sudden, "in time", (r.survived, r.failed), "arch: static limit", limit, "at", path[peak][0], "sudden over static", (snap.survived, snap.failed), "largest deflections", snap.largest,
+    print("NV10 one degree of freedom: static", static, "sudden", sudden, "in time", (r.survived, r.failed), "arch: static limit", limit, "at", path[peak][0], "sudden over static", (snap.survived, snap.failed), "largest deflection", snap.largest,
           "energy", float(np.abs(e[3:-3]).max() / c.energy(q).max()))
     assert r.survived <= sudden * (1 + 1e-6) and r.failed >= sudden * (1 - 1e-6) and r.failed / r.survived - 1 <= 1.1e-6
     assert 0.5 < snap.survived < 1.0 and np.abs(e[3:-3]).max() / c.energy(q).max() <= 0.02
@@ -387,3 +397,22 @@ def test_nv11_refusals() -> None:
     with pytest.raises(ValueError, match="does not lie between"):
         sudden_load_limit(oscillator(), [1.0], [1.0], 50.0, 10.0, 0.1, 0.2)
     assert HarmonicBalance(s, {1: ([1.0], None)}).solve(0.2).stable and brentq(lambda x: elliptic(1, 1, x) - 1.1, 0, 3) > 0
+
+
+def test_nv12_post_hoc_damping_that_grows_with_the_motion() -> None:
+    """Added after the preregistration: drag c|q̇|q̇ beside viscous damping. Motions against shooting; the peak against the damping ratio
+    ζ + 4cωA/3π of the same loss in a cycle."""
+    zeta, c = 0.005, 0.2
+    s = NonlinearSystem(np.eye(1), np.eye(1) * 2 * zeta, np.eye(1), lambda q, v, t: c * np.abs(v) * v, lambda q, v, t: (np.zeros((1, 1, q.shape[1])), (2 * c * np.abs(v))[None]), None, 0)
+    out = []
+    for F in (0.002, 0.02, 0.2):
+        hb = HarmonicBalance(s, {1: ([F], None)}, harmonics=15, samples=512)
+        m = hb.solve(1.0)
+        A = float(m.largest([1.0]))
+        y0 = np.array([m([0.0])[0, 0], m.velocity([0.0])[0, 0]])
+        y, X = shoot(s, lambda t, F=F: np.array([F * math.cos(t)]), m.period, y0 * 1.01)
+        assert m.multipliers is not None
+        same = brentq(lambda a, F=F: F / (2 * (zeta + 4 * c * a / (3 * math.pi))) - a, 1e-9, 1e3)
+        out.append((F, A, F / (2 * zeta), A / same - 1, float(np.abs(y - y0).max() / A), float(np.abs(np.sort(np.abs(m.multipliers)) - np.sort(np.abs(np.linalg.eigvals(X)))).max()), m.beyond))
+    print("NV12 (load, peak, peak without drag, against the same loss in a cycle, against shooting, multipliers, left out)", out)
+    assert all(abs(v[3]) <= 0.01 and v[4] <= 1e-4 and v[5] <= 1e-4 for v in out) and out[2][1] < 0.1 * out[2][2]

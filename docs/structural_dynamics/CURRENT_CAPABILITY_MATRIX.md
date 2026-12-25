@@ -15,8 +15,8 @@ Sınıf 3 deneysel doğrulama anlamına gelmez: referans kapalı biçim, ikinci 
 |:---|:---|---:|:---:|:---:|
 | [WP01](#wp01) | Spektral mekanik ve modal analiz | 71 | 13 / 16 / 6 / 36 | 50 / 8 / 2 / 11 |
 | [WP02](#wp02) | Rezonans ve frekans alanı | 52 | 1 / 7 / 6 / 38 | 43 / 7 / 0 / 2 |
-| [WP03](#wp03) | Sönüm | 22 | 0 / 4 / 7 / 11 | 19 / 2 / 0 / 1 |
-| [WP04](#wp04) | Zaman alanı ve doğrusal olmayan dinamik | 46 | 0 / 3 / 3 / 40 | 14 / 2 / 2 / 28 |
+| [WP03](#wp03) | Sönüm | 22 | 0 / 4 / 7 / 11 | 19 / 3 / 0 / 0 |
+| [WP04](#wp04) | Zaman alanı ve doğrusal olmayan dinamik | 46 | 0 / 3 / 3 / 40 | 27 / 6 / 1 / 12 |
 | [WP05](#wp05) | Rastgele titreşim ve şok | 25 | 5 / 7 / 1 / 12 | 21 / 4 / 0 / 0 |
 | [WP06](#wp06) | Rotor, aeroelastisite, bağlaşık dinamik | 26 | 0 / 0 / 0 / 26 | 11 / 0 / 0 / 15 |
 | [WP07](#wp07) | Yorulma | 50 | 0 / 0 / 20 / 30 | 0 / 0 / 20 / 30 |
@@ -189,7 +189,7 @@ Sönüm.
 | Fractional viscoelastic damping. | 1 | 3 | `core/fractional.py:fractional_zener_modulus`<br>`core/damping.py:FractionalZener` | `test_fractional.py`<br>`test_damping.py`<br>`test_frequency_response.py` | DY10 | malzeme noktası |
 | Frequency-dependent damping. | 0 | 3 | `core/damping.py:Relaxation`<br>`solvers/dynamic_stiffness.py:DynamicStiffness` | `test_frequency_response.py` | DY11 | — |
 | Temperature-dependent damping. | 1 | 2 | `core/viscoelastic.py:WLFShift`<br>`core/damping.py:Relaxation` | `test_viscoelastic_temperature.py`<br>`test_damping.py` | DY10 | kaydırma katsayısıyla, malzeme başına tek sıcaklık |
-| Amplitude-dependent damping. | 0 | 0 | — | — | — | — |
+| Amplitude-dependent damping. | 0 | 2 | `solvers/periodic.py:HarmonicBalance` | `test_nonlinear_vibration.py` | DY18 | hızın karesiyle sürtünme; malzeme modeli değil |
 | Nedensellik. | 0 | 3 | `core/damping.py:structural_precursor`<br>`core/damping.py:ConstantLoss` | `test_damping.py` | DY10 | — |
 | Pasiflik. | 1 | 3 | `core/fractional.py:is_passive`<br>`core/damping.py:active_bands` | `test_fractional.py`<br>`test_damping.py` | DY10 | yalnız kesirli modülde |
 | Enerji disipasyonu. | 0 | 3 | `solvers/dynamic_stiffness.py:DynamicStiffness`<br>`solvers/dynamic_stiffness.py:work_given` | `test_frequency_response.py` | DY11 | — |
@@ -222,24 +222,24 @@ Zaman alanı ve doğrusal olmayan dinamik.
 | Rijit sistemlerde performans. | 0 | 2 | `solvers/time_schemes.py:Branches` | `test_transient_response.py` | DY15 | çok hızlı gevşeme; mekanik kısıt yok |
 | Nonlineer problemlerde yakınsama. | 0 | 0 | — | — | — | — |
 | Zaman adımı hassasiyeti. | 0 | 3 | `fem/transient.py:TransientResponse` | `test_transient_response.py` | DY15 | — |
-| Geometric nonlinearity. | 1 | 1 | `fem/nonlinear.py:NonlinearElasticity`<br>`fem/shell_nonlinear.py:NonlinearShell` | `test_nonlinear.py`<br>`test_shell_nonlinear.py` | — | yalnız durağan |
+| Geometric nonlinearity. | 1 | 3 | `fem/nonlinear.py:NonlinearElasticity`<br>`fem/shell_nonlinear.py:NonlinearShell`<br>`fem/cubic_model.py:StVKSolid`<br>`fem/cubic_model.py:CubicModel` | `test_nonlinear.py`<br>`test_shell_nonlinear.py`<br>`test_nonlinear_vibration.py` | DY18 | dinamikte küçük model; malzeme elastik |
 | Material nonlinearity. | 1 | 1 | `fem/mesh/history.py:HistoryProblem` | `test_history_fem.py` | — | yalnız durağan benzeri |
-| Nonlinear normal modes. | 0 | 0 | — | — | — | — |
-| Amplitude-dependent frequencies. | 0 | 0 | — | — | — | — |
-| Duffing-type responses. | 0 | 0 | — | — | — | — |
-| Hardening and softening behavior. | 0 | 0 | — | — | — | — |
-| Harmonic balance. | 0 | 0 | — | — | — | — |
-| Multi-harmonic balance. | 0 | 0 | — | — | — | — |
-| Shooting methods. | 0 | 0 | — | — | — | — |
-| Periodic orbit continuation. | 0 | 0 | — | — | — | — |
-| Floquet stability analysis. | 0 | 0 | — | — | — | — |
-| Parametric resonance. | 0 | 0 | — | — | — | — |
-| Internal resonance. | 0 | 0 | — | — | — | — |
-| Subharmonic and superharmonic resonance. | 0 | 0 | — | — | — | — |
-| Jump phenomena. | 0 | 0 | — | — | — | — |
-| Snap-through dynamics. | 0 | 0 | — | — | — | — |
-| Dynamic buckling. | 0 | 0 | — | — | — | — |
-| Transient nonlinear structural instability. | 0 | 0 | — | — | — | — |
+| Nonlinear normal modes. | 0 | 3 | `solvers/periodic.py:HarmonicBalance` | `test_nonlinear_vibration.py` | DY18 | — |
+| Amplitude-dependent frequencies. | 0 | 3 | `solvers/periodic.py:HarmonicBalance`<br>`fem/cubic_model.py:CubicModel` | `test_nonlinear_vibration.py` | DY18 | — |
+| Duffing-type responses. | 0 | 3 | `solvers/periodic.py:HarmonicBalance` | `test_nonlinear_vibration.py` | DY18 | — |
+| Hardening and softening behavior. | 0 | 3 | `solvers/periodic.py:HarmonicBalance`<br>`fem/cubic_model.py:CubicModel` | `test_nonlinear_vibration.py` | DY18 | — |
+| Harmonic balance. | 0 | 3 | `solvers/periodic.py:HarmonicBalance` | `test_nonlinear_vibration.py` | DY18 | — |
+| Multi-harmonic balance. | 0 | 3 | `solvers/periodic.py:HarmonicBalance` | `test_nonlinear_vibration.py` | DY18 | — |
+| Shooting methods. | 0 | 3 | `solvers/periodic.py:shoot` | `test_nonlinear_vibration.py` | DY18 | — |
+| Periodic orbit continuation. | 0 | 3 | `solvers/periodic.py:HarmonicBalance` | `test_nonlinear_vibration.py` | DY18 | — |
+| Floquet stability analysis. | 0 | 3 | `solvers/periodic.py:multipliers` | `test_nonlinear_vibration.py` | DY18 | — |
+| Parametric resonance. | 0 | 2 | `solvers/periodic.py:multipliers` | `test_nonlinear_vibration.py` | DY18 | Mathieu ile; yapı için hazır bağlantı yok |
+| Internal resonance. | 0 | 3 | `solvers/periodic.py:HarmonicBalance` | `test_nonlinear_vibration.py` | DY18 | iki modlu sistemde |
+| Subharmonic and superharmonic resonance. | 0 | 3 | `solvers/periodic.py:HarmonicBalance` | `test_nonlinear_vibration.py` | DY18 | — |
+| Jump phenomena. | 0 | 3 | `solvers/periodic.py:HarmonicBalance` | `test_nonlinear_vibration.py` | DY18 | — |
+| Snap-through dynamics. | 0 | 2 | `solvers/sudden_load.py:motion_from_rest` | `test_nonlinear_vibration.py` | DY18 | duruştaki şekillerle küçük model; atladıktan sonrası için değil |
+| Dynamic buckling. | 0 | 2 | `solvers/sudden_load.py:sudden_load_limit` | `test_nonlinear_vibration.py` | DY18 | ani yük; tek serbestlikte enerji ölçütüyle doğrulandı |
+| Transient nonlinear structural instability. | 0 | 2 | `solvers/sudden_load.py:motion_from_rest` | `test_nonlinear_vibration.py` | DY18 | küçük model |
 | Contact-induced vibration, mevcut temas altyapısı yeterli olduğunda. | 0 | 0 | — | — | — | — |
 | Maksimum transient displacement. | 0 | 0 | — | — | — | — |
 | Maksimum transient acceleration. | 0 | 0 | — | — | — | — |

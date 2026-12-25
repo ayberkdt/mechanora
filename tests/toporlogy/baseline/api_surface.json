@@ -4750,6 +4750,33 @@
   "gauss_operators": "gauss_operators(dim)",
   "largest_inverse_factors": "largest_inverse_factors(K,KG,solve,k,tol)"
  },
+ "toporlogy.fem.cubic_model": {
+  "CubicModel": {
+   "attrs": [
+    "K",
+    "energy",
+    "force",
+    "load",
+    "r",
+    "static",
+    "system",
+    "tangent"
+   ],
+   "class": "CubicModel"
+  },
+  "StVKSolid": {
+   "attrs": [
+    "energy",
+    "force",
+    "on",
+    "parts",
+    "shapes",
+    "system",
+    "tangent"
+   ],
+   "class": "StVKSolid"
+  }
+ },
  "toporlogy.fem.dynamics_newmark": {
   "Newmark": {
    "attrs": [
@@ -9908,6 +9935,49 @@
   "load": "load()",
   "state": "state()"
  },
+ "toporlogy.solvers.periodic": {
+  "Branch": {
+   "attrs": [
+    "largest",
+    "omega",
+    "why"
+   ],
+   "class": "Branch"
+  },
+  "HarmonicBalance": {
+   "attrs": [
+    "family",
+    "follow",
+    "motion",
+    "residual",
+    "solve"
+   ],
+   "class": "HarmonicBalance"
+  },
+  "NonlinearSystem": {
+   "attrs": [
+    "degree",
+    "energy",
+    "force",
+    "n",
+    "tangent"
+   ],
+   "class": "NonlinearSystem"
+  },
+  "PeriodicMotion": {
+   "attrs": [
+    "largest",
+    "multipliers",
+    "period",
+    "stable",
+    "turn",
+    "velocity"
+   ],
+   "class": "PeriodicMotion"
+  },
+  "multipliers": "multipliers(system,motion,steps)",
+  "shoot": "shoot(system,load,period,state,tol,rounds,method)"
+ },
  "toporlogy.solvers.polynomial_eigen": {
   "QuadraticModes": {
    "attrs": [
@@ -9979,6 +10049,15 @@
   "block_triangular_preconditioner": "block_triangular_preconditioner(A_hat,S_hat,B)",
   "factorised_solver": "factorised_solver(M,kind,drop_tol,fill_factor)",
   "saddle_solve": "saddle_solve(op,f,g,preconditioner,S_hat,A_hat,rtol,maxiter,max_restarts,null_vector,gauge_weights)"
+ },
+ "toporlogy.solvers.sudden_load": {
+  "SuddenLoad": {
+   "attrs": [],
+   "class": "SuddenLoad"
+  },
+  "energy_limit": "energy_limit(energy,load)",
+  "motion_from_rest": "motion_from_rest(system,load,end,stop,rtol,history)",
+  "sudden_load_limit": "sudden_load_limit(system,load,measure,level,end,lo,hi,tol)"
  },
  "toporlogy.solvers.supernodal": {
   "AMALGAMATE": "<int>",
