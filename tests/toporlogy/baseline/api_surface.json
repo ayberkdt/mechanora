@@ -4917,6 +4917,7 @@
     "buckling",
     "effective_masses",
     "element_stiffness",
+    "elimination",
     "factorized",
     "geometric_form",
     "geometric_matrix",
@@ -5770,6 +5771,7 @@
     "check_cluster_weights",
     "density",
     "eigenvalues",
+    "element_bilinear",
     "element_modal_energies",
     "full_modes",
     "low_density_share",
@@ -5791,6 +5793,32 @@
   "element_mass": "element_mass(dim)",
   "find_clusters": "find_clusters(lam,rel_tol)",
   "lowest_modes": "lowest_modes(K,M,solve,k,sigma,tol)"
+ },
+ "toporlogy.fem.modal_analysis": {
+  "ModalReport": {
+   "attrs": [
+    "cumulative",
+    "effective",
+    "frequency",
+    "modes_for",
+    "table"
+   ],
+   "class": "ModalReport"
+  },
+  "StructuralModel": {
+   "attrs": [
+    "blocks",
+    "ndof",
+    "order",
+    "plus"
+   ],
+   "class": "StructuralModel"
+  },
+  "carried_mass": "carried_mass(nodes,patch,body,per_node)",
+  "ground_springs": "ground_springs(ndof,dofs,stiffness)",
+  "lumped_mass": "lumped_mass(model,rho)",
+  "modal_analysis": "modal_analysis(model,k,tol)",
+  "structural_model": "structural_model(model,E,rho)"
  },
  "toporlogy.fem.nonlinear": {
   "CUTOFF_POLICIES": "<tuple>",
@@ -6587,6 +6615,14 @@
    ],
    "class": "Negated"
   },
+  "TrackedFrequency": {
+   "attrs": [
+    "name",
+    "needs",
+    "reset_scale"
+   ],
+   "class": "TrackedFrequency"
+  },
   "TwoRangeMass": {
    "attrs": [
     "forward"
@@ -7331,6 +7367,7 @@
     "check_cluster_weights",
     "density",
     "eigenvalues",
+    "element_bilinear",
     "element_modal_energies",
     "full_modes",
     "low_density_share",
@@ -9263,6 +9300,59 @@
   "subspace_angles": "subspace_angles(Phi_a,Phi_b,M)",
   "track_sweep": "track_sweep(lams,Phis,M,mac_min,margin)"
  },
+ "toporlogy.solvers.eigen_count": {
+  "BandModes": {
+   "attrs": [],
+   "class": "BandModes"
+  },
+  "CertifiedModes": {
+   "attrs": [],
+   "class": "CertifiedModes"
+  },
+  "Enclosures": {
+   "attrs": [],
+   "class": "Enclosures"
+  },
+  "SAFETY": "<float>",
+  "ShiftedPencil": {
+   "attrs": [
+    "certain",
+    "refined",
+    "solve"
+   ],
+   "class": "ShiftedPencil"
+  },
+  "SpectrumCounter": {
+   "attrs": [
+    "at",
+    "below"
+   ],
+   "class": "SpectrumCounter"
+  },
+  "certified_modes": "certified_modes(K,M,k,order,blocks,tol,gap)",
+  "complement": "complement(solve,M,Phi)",
+  "enclosures": "enclosures(K,M,lam,Phi,others_above,others_below,group_rtol,pencil)",
+  "modes_in_band": "modes_in_band(K,M,hi,lo,order,blocks,largest,tol)",
+  "with_missed": "with_missed(theta,Phi,outside,ritz,start,tol,limit)"
+ },
+ "toporlogy.solvers.eigen_derivatives": {
+  "GroupRates": {
+   "attrs": [],
+   "class": "GroupRates"
+  },
+  "ModeAdjoint": {
+   "attrs": [
+    "rate"
+   ],
+   "class": "ModeAdjoint"
+  },
+  "complement_solve": "complement_solve(K,M,solve,lam,Phi,mu,R,group,rtol,maxit)",
+  "eigenvalue_hessian": "eigenvalue_hessian(K,M,solve,lam,Phi,i,first,second)",
+  "group_rates": "group_rates(lam,Phi,dK,dM)",
+  "mode_adjoint": "mode_adjoint(K,M,solve,lam,Phi,group,h,G,rtol)",
+  "mode_derivatives": "mode_derivatives(K,M,solve,lam,Phi,group,dK,dM,rtol)",
+  "quadratic_rates": "quadratic_rates(M,C,lam,X,Y,dM,dC,dK)"
+ },
  "toporlogy.solvers.gmg": {
   "GMGConvergenceError": {
    "attrs": [],
@@ -9354,6 +9444,22 @@
   "mode_amplitude": "mode_amplitude(path,phi)",
   "southwell": "southwell(lam,delta,window)"
  },
+ "toporlogy.solvers.mode_identity": {
+  "Followed": {
+   "attrs": [
+    "crossings"
+   ],
+   "class": "Followed"
+  },
+  "Interaction": {
+   "attrs": [],
+   "class": "Interaction"
+  },
+  "coordinate_mac": "coordinate_mac(A,B)",
+  "follow_modes": "follow_modes(modes,values,k,clear,smallest,group_rtol)",
+  "interaction": "interaction(lam,Phi,dK,dM)",
+  "subspace_mac": "subspace_mac(A,B,M)"
+ },
  "toporlogy.solvers.newton": {
   "CODES": "<tuple>",
   "LinearSolveFailure": {
@@ -9435,6 +9541,23 @@
   "available": "available()",
   "load": "load()",
   "state": "state()"
+ },
+ "toporlogy.solvers.polynomial_eigen": {
+  "QuadraticModes": {
+   "attrs": [
+    "damped",
+    "damping",
+    "infinite",
+    "missed",
+    "natural",
+    "stable",
+    "zero"
+   ],
+   "class": "QuadraticModes"
+  },
+  "polynomial_residual": "polynomial_residual(M,C,K,lam,X,left,norms)",
+  "quadratic_modes": "quadratic_modes(M,C,K,left,refine,rtol)",
+  "quadratic_modes_near": "quadratic_modes_near(M,C,K,sigma,k,left,tol)"
  },
  "toporlogy.solvers.saddle": {
   "BlockPreconditioner": {

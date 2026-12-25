@@ -39,6 +39,11 @@ REFERENCES: tuple[Reference, ...] = (
     Reference("dailey_1989", "R. L. Dailey", 1989, "Eigenvector derivatives with repeated eigenvalues",
               "AIAA Journal 27(4):486-491",
               note="differentiable basis of a repeated eigenvalue; memory, not confirmed; tested"),
+    Reference("du_bois_2011", "J. L. du Bois, S. Adhikari, N. A. J. Lieven", 2011,
+              "On the quantification of eigenvalue curve veering: a veering index",
+              "Journal of Applied Mechanics 78(4):041007",
+              note="modal dependence factor, cross-sensitivity quotient, veering index; definitions and the example of "
+                   "two masses read in the authors' conference paper of 2009, the article itself not"),
     Reference("tisseur_meerbergen_2001", "F. Tisseur, K. Meerbergen", 2001, "The quadratic eigenvalue problem",
               "SIAM Review 43(2):235-286",
               note="linearisations, spectral properties of gyroscopic and damped systems; memory, not confirmed"),

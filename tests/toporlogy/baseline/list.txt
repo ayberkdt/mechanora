@@ -139,7 +139,7 @@ physics  - physics model (state solve) (14)
                         source_density=0.0 [power/length^3]  power=0.0 [power]  source=null
                         element=null  checkpoint_every=null
 
-response  - objective or constraint response (42)
+response  - objective or constraint response (43)
   axis_tilt                     axis=z  masses=null [mass]  positions=null [length]
   buckling                      load_factor=null  n_modes=6  rho=50.0  case=0  penal_g=3.0
                                 scale=null  preload_case=null  exclude=null
@@ -194,6 +194,7 @@ response  - objective or constraint response (42)
                                 mu0=10.0  alpha=1.1  mu_max=10000.0  penal=3.0  q=0.5
                                 exclude=null  cases=null  reference=first  criterion=null
   thermal_compliance            reference=null [temperature]
+  tracked_frequency             mode=1  n_modes=6  E_unit=1.0  rho_unit=1.0  length_unit=1.0
   transient_thermal_compliance  (no parameters)
   volume                        weighted=false
   weighted_sum                  responses=?  weights=null  references=null
@@ -217,7 +218,7 @@ schedule  - continuation schedule (4)
   robust_continuation         beta0=1.0  beta_max=32.0  every=50  tol=null  volume_every=20
                               target=null  update_volume=true
 
-post  - post-processing step after the run (17)
+post  - post-processing step after the run (18)
   bolt_check            positions=? [length]  axis=?  thread=?  bolt_E=? [force/length^2]
                         bolt_Ftu=? [force/length^2]  bolt_Fty=? [force/length^2]
                         bolt_Fsu=? [force/length^2]  grip_thickness=? [length]
@@ -252,6 +253,7 @@ post  - post-processing step after the run (17)
   measure_lengthscale   threshold=0.5  outside=void  upsample=null  smooth=0.0 [elements]
                         margin=0.0 [length]  percentiles=[1.0, 5.0, 50.0]  radii=[] [length]
   michell_reference     max_nodes=400  max_ratio=null  volume=constraint  threshold=0.5
+  modal_report          n_modes=10  share=0.9  preload=0.0  volume=constraint  threshold=0.5
   phase_report          surfaces=true
   random_vibration      axis=?  psd=?  Q=25.0  n_modes=12  added_mass=0.0 [mass]
                         added_mass_at=null  gravity=null  sigma=3.0

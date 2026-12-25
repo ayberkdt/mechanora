@@ -136,6 +136,7 @@ STATE = {  # response spec (objective) for a state response
 HEAT_RESPONSES = ("thermal_compliance", "mean_temperature", "peak_temperature")
 FLOW_RESPONSES = ("flow_dissipation", "pressure_drop")
 EIGEN = {"frequency": {"type": "maximize", "response": {"type": "frequency"}},
+         "tracked_frequency": {"type": "maximize", "response": {"type": "tracked_frequency"}},
          "eigenvalue": {"type": "maximize", "response": {"type": "eigenvalue"}},
          "min_eigenvalue_ks": {"type": "maximize", "response": {"type": "min_eigenvalue_ks"}},
          "min_frequency": None}           # constraint only (see below)

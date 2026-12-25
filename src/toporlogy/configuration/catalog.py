@@ -1176,6 +1176,10 @@ RESPONSE_MATRIX: dict[str, dict[str, Cell]] = {
                                                   "difference",
                                               T + "test_nonlinear_orientation.py::test_n4_end_compliance_gradient_"
                                                   "with_a_field"))),
+    "tracked_frequency": _row(
+        elasticity=_MODAL_ONLY, elasticity_gmg=_MODAL_ONLY, nonlinear_elasticity=_MODAL_ONLY, **_MODAL_ONLY_T,
+        modal=Cell(SUPPORTED, (T + "test_mode_identity.py::test_di4_a_frequency_through_a_crossing",),
+                   "follows a motion, not a number")),
     **{r: _row(elasticity=_MODAL_ONLY, elasticity_gmg=_MODAL_ONLY, nonlinear_elasticity=_MODAL_ONLY, **_MODAL_ONLY_T,
                modal=Cell(SUPPORTED, (T + "test_modal.py::test_response_gradients",
                                       T + "test_modal.py::test_eigenpairs_match_dense")))

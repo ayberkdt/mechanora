@@ -161,6 +161,7 @@ Kaynağı, sayfası ve lisansı bu çalışmada okunmamış gerçek malzeme değ
 | stress | SUPPORTED | NOT VERIFIED | UNSUPPORTED (catalog) | NOT VERIFIED | NOT VERIFIED | SUPPORTED | UNSUPPORTED (catalog) | UNSUPPORTED (catalog) | NOT VERIFIED | UNSUPPORTED (catalog) | UNSUPPORTED (catalog) | UNSUPPORTED (catalog) | SUPPORTED | SUPPORTED |
 | stress_augmented_lagrangian | SUPPORTED | NOT VERIFIED | UNSUPPORTED (catalog) | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | UNSUPPORTED (catalog) | UNSUPPORTED (catalog) | NOT VERIFIED | UNSUPPORTED (catalog) | UNSUPPORTED (catalog) | UNSUPPORTED (catalog) | NOT VERIFIED | NOT VERIFIED |
 | thermal_compliance | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | SUPPORTED | UNSUPPORTED (component) | SUPPORTED | SUPPORTED | UNSUPPORTED (component) |
+| tracked_frequency | UNSUPPORTED (component) | UNSUPPORTED (component) | SUPPORTED | UNSUPPORTED (component) | NOT VERIFIED | NOT VERIFIED | UNSUPPORTED (component) | UNSUPPORTED (component) | NOT VERIFIED | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | NOT VERIFIED | UNSUPPORTED (component) |
 | transient_thermal_compliance | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | SUPPORTED | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) |
 | volume | SUPPORTED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED |
 | weighted_sum | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED |
@@ -651,6 +652,16 @@ Gerekçe ve kanıt (yalnız boş olmayanlar):
 - `thermal_compliance` × `conjugate_heat`: SUPPORTED [test_flow.py::test_nf14_design_gradients_through_flow_and_heat]
 - `thermal_compliance` × `thermomechanical`: SUPPORTED [test_thermomechanical.py::test_tm5_design_gradients]
 - `thermal_compliance` × `free_body`: UNSUPPORTED — needs physics heat_conduction, conjugate_heat or thermomechanical
+- `tracked_frequency` × `elasticity`: UNSUPPORTED — needs physics modal
+- `tracked_frequency` × `elasticity_gmg`: UNSUPPORTED — needs physics modal
+- `tracked_frequency` × `modal`: SUPPORTED — follows a motion, not a number [test_mode_identity.py::test_di4_a_frequency_through_a_crossing]
+- `tracked_frequency` × `nonlinear_elasticity`: UNSUPPORTED — needs physics modal
+- `tracked_frequency` × `transient_heat`: UNSUPPORTED — needs physics modal
+- `tracked_frequency` × `dynamics_newmark`: UNSUPPORTED — needs physics modal
+- `tracked_frequency` × `heat_conduction`: UNSUPPORTED — needs physics modal
+- `tracked_frequency` × `flow`: UNSUPPORTED — needs physics modal
+- `tracked_frequency` × `conjugate_heat`: UNSUPPORTED — needs physics modal
+- `tracked_frequency` × `free_body`: UNSUPPORTED — needs physics modal
 - `transient_thermal_compliance` × `elasticity`: UNSUPPORTED — needs physics transient_heat
 - `transient_thermal_compliance` × `elasticity_gmg`: UNSUPPORTED — needs physics transient_heat
 - `transient_thermal_compliance` × `modal`: UNSUPPORTED — needs physics transient_heat

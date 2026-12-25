@@ -35,12 +35,31 @@ warns). Limits: KS is a lower bound with error ≤ s·log(n)/ρ; large ρ approa
 for the optimizer), small ρ under-estimates λ_1; it treats repeated eigenvalues only through smoothing, not through
 the exact sub-gradient / bound formulation for multiple eigenvalues. ``kind = "pnorm"`` gives
 ``(Σ (λ_i/s)^(−P))^(−1/P) · s`` with P = ρ (also a lower bound of the min).
+
+A frequency by what moves, not by its number
+--------------------------------------------
+``Eigenvalue(k)`` belongs to a place in the sorted list. When two frequencies cross, another motion takes the place and
+the response follows it: its derivative jumps. :class:`TrackedFrequency` belongs to a motion r. With s = M₀r from the
+first design and t_i = sᵀφ_i over the lowest n modes,
+
+    λ_r = Σ_i λ_i t_i² / Σ_i t_i² ,
+
+the mean of ω² over the modes that hold the motion, each with its share. It equals λ_j while r is mode j alone, passes
+through crossings without a kink, and between two modes that veer it changes from one to the other as fast as the motion
+does. With g = Σ t_iφ_i, h = Σ λ_it_iφ_i and the solutions ψ_i of (K − λ_iM)ψ_i = s on the complement of the n modes
+(:func:`~toporlogy.solvers.eigen_derivatives.complement_solve`),
+
+    dλ_r = [gᵀdK g − 2gᵀdM h + λ_r gᵀdM g − 2 Σ_i t_i(λ_i − λ_r) ψ_iᵀ(dK − λ_idM)φ_i] / Σ t_i² :
+
+the divisions by λ_i − λ_j among the n modes have cancelled. The set of n modes still ends somewhere; choose n so large
+that the motion is well inside (``share`` near 1 for one mode).
 """
 from __future__ import annotations
 
 import math
 from typing import Any
 
+import numpy as np
 import torch
 
 from toporlogy.core.domain import Domain
@@ -48,10 +67,11 @@ from toporlogy.design.chain import nonnegative
 from toporlogy.fem.modal import Modal
 from toporlogy.optimization.responses import EvalContext, Response
 from toporlogy.optimization.study import Constraint
+from toporlogy.solvers.eigen_derivatives import complement_solve
 
 __all__ = ["LinearMass", "TwoRangeMass", "TwoRangeSIMP", "eigenvalues", "Eigenvalue", "Frequency",
-           "MinEigenvalueKS", "EigenvalueGap", "FrequencyMargin", "min_frequency_constraint", "Negated",
-           "omega_squared_factor"]
+           "MinEigenvalueKS", "EigenvalueGap", "FrequencyMargin", "TrackedFrequency", "min_frequency_constraint",
+           "Negated", "omega_squared_factor"]
 
 
 # ============================================================================================ interpolations
@@ -223,6 +243,78 @@ class EigenvalueGap(_ModalResponse):
     def __call__(self, ctx: EvalContext) -> torch.Tensor:
         lam = eigenvalues(ctx, self.k + 1)
         return (lam[self.k] - lam[self.k - 1]) / self.scale
+
+
+class _Tracked(torch.autograd.Function):
+    @staticmethod
+    def forward(ctx: Any, E: torch.Tensor, rho: torch.Tensor, model: Modal, response: TrackedFrequency) -> torch.Tensor:
+        E_np, r_np = (v.detach().cpu().double().numpy() for v in (E, rho))
+        n = min(response.n_modes, model.n_free - 2)
+        lam, Phi = model.solve_numpy(E_np, r_np, n + 1)
+        if response.sensor is None:
+            M0 = model.mass_matrix(r_np)
+            r = Phi[:, response.mode - 1] if response.reference is None else response.reference[model.free]
+            response.sensor = np.asarray(M0 @ r) / math.sqrt(float(r @ (M0 @ r)))
+        s = response.sensor
+        t = Phi[:, :n].T @ s
+        D = float(t @ t)
+        if 0.05 * response.first >= D:
+            raise RuntimeError(f"{response.name}: the {n} lowest modes hold only {D / response.first:.0%} of what they "
+                               "held of the motion at first; raise n_modes")
+        response.first = max(response.first, D)
+        value = float((lam[:n] * t ** 2).sum() / D)
+        response.share, response.place = float((t ** 2).max() / D), int(np.argmax(t ** 2)) + 1
+        response.modes = (lam, Phi)
+        if any(ctx.needs_input_grad[:2]):
+            K, M, X = model.stiffness(E_np), model.mass_matrix(r_np), Phi[:, :n]
+            g, h = X @ t, X @ (lam[:n] * t)
+            A, B, wK, wM = [g, g, g], [g, h, g], [1.0, 0.0, 0.0], [0.0, -2.0, value]
+            for i in range(n):
+                c = -2.0 * t[i] * (lam[i] - value)
+                if abs(c) > 1e-14 * max(value, 1e-300) * math.sqrt(D):
+                    psi = complement_solve(K, M, model.solver.solve, lam, Phi, float(lam[i]), s, range(n), 1e-12)[0]
+                    A, B, wK, wM = [*A, c * psi], [*B, X[:, i]], [*wK, 1.0], [*wM, -float(lam[i])]
+            kq, mq = model.element_bilinear(np.column_stack(A), np.column_stack(B))
+            ctx.grads = kq @ np.array(wK) / D, mq @ np.array(wM) / D
+        ctx.device, ctx.dtypes = E.device, (E.dtype, rho.dtype)
+        return torch.tensor(value, dtype=torch.float64, device=E.device)
+
+    @staticmethod
+    def backward(ctx: Any, w: torch.Tensor) -> tuple[Any, Any, None, None]:
+        a, b = (float(w) * torch.from_numpy(v).to(device=ctx.device, dtype=d) for v, d in zip(ctx.grads, ctx.dtypes,
+                                                                                            strict=True))
+        return a, b, None, None
+
+
+class TrackedFrequency(_ModalResponse):
+    """Frequency in Hz of a motion that is followed by its shape (module notes): mode ``mode`` of the first design, or
+    the displacement ``reference`` (ndof,), among the lowest ``n_modes``. After an evaluation ``share`` is the part of
+    the motion that its largest mode holds, 1 when it is one mode, and ``place`` the present number of that mode."""
+
+    def __init__(self, mode: int = 1, n_modes: int = 6, reference: np.ndarray | None = None, E_unit: float = 1.0,
+                 rho_unit: float = 1.0, length_unit: float = 1.0) -> None:
+        if not 1 <= mode <= n_modes:
+            raise ValueError("1 <= mode <= n_modes is required")
+        self.mode, self.n_modes = int(mode), int(n_modes)
+        self.reference = None if reference is None else np.asarray(reference, float).reshape(-1)
+        self.c = omega_squared_factor(E_unit, rho_unit, length_unit)
+        self.name = f"tracked_frequency_{self.mode}"
+        self.reset_scale()
+
+    def reset_scale(self) -> None:
+        """Forget the motion: the next design gives it."""
+        self.sensor: np.ndarray | None = None
+        self.first, self.share, self.place = 0.0, 1.0, self.mode
+        self.modes: tuple[np.ndarray, np.ndarray] | None = None
+
+    def __call__(self, ctx: EvalContext) -> torch.Tensor:
+        model = ctx.physics
+        if not isinstance(model, Modal):
+            raise TypeError("eigenvalue responses need a Modal physics object")
+        act = torch.as_tensor(model.elements, dtype=torch.long, device=ctx.E.device)
+        rho = model.density(ctx.xphys).reshape(-1)[act]
+        lam: torch.Tensor = _Tracked.apply(ctx.E.reshape(-1)[act], rho, model, self)
+        return torch.sqrt(self.c * lam) / (2.0 * math.pi)
 
 
 class FrequencyMargin(_ModalResponse):
