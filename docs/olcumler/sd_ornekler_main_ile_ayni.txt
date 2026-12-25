@@ -1,0 +1,32 @@
+Every YAML example that main (d35af2e) has: ten iterations with main and with the branch (11ea22f, Sprint D), in one environment
+(Linux, Python 3.12.3, NumPy 2.2.6, SciPy 1.14.1, torch 2.5.1, PARDISO, one thread). "same bits": objective, constraints and the
+hashes of the design vector and of the physical density are identical.
+
+examples/cantilever3d.yaml: same bits (not converged, 8 s)
+examples/eigenfrequency2d.yaml: same bits (not converged, 5 s)
+examples/lbracket_bore3d.yaml: same bits (not converged, 57 s)
+examples/mbb2d.yaml: same bits (not converged, 5 s)
+examples/multiload3d.yaml: same bits (not converged, 6 s)
+examples/research/buckling_column2d.yaml: same bits (not converged, 6 s)
+examples/research/cold_plate2d.yaml: same bits (not converged, constraint violated, 25 s)
+examples/research/double_pipe2d.yaml: same bits (not converged, 19 s)
+examples/research/fail_safe2d.yaml: same bits (not converged, 25 s)
+examples/research/fiber_angle_cantilever2d.yaml: same bits (not converged, 5 s)
+examples/research/fiber_angle_cantilever3d.yaml: same bits (not converged, 6 s)
+examples/research/fiber_matrix_angle_cantilever2d.yaml: same bits (not converged, 5 s)
+examples/research/graded_gyroid3d.yaml: same bits (not converged, 86 s)
+examples/research/heat_sink2d.yaml: same bits (not converged, 5 s)
+examples/research/hot_bracket2d.yaml: same bits (not converged, 5 s)
+examples/research/inverter2d.yaml: same bits (not converged, 5 s)
+examples/research/mbb_simpl2d.yaml: same bits (not converged, 5 s)
+examples/research/mesh_cantilever2d.yaml: same bits (not converged, 4 s)
+examples/research/michell_cantilever2d.yaml: same bits (not converged, 26 s)
+examples/research/radiator_fin2d.yaml: same bits (not converged, 6 s)
+examples/research/shell_cylinder.yaml: same bits (not converged, 5 s)
+examples/research/stress_al_lbracket2d.yaml: same bits (not converged, connectivity_gate failed, 5 s)
+examples/research/stress_lbracket2d.yaml: same bits (not converged, connectivity_gate failed, discrete_check failed, 5 s)
+examples/research/units_cantilever2d.yaml: same bits (not converged, 4 s)
+examples/research/vibration_bracket2d.yaml: same bits (not converged, 6 s)
+examples/split_connectivity2d.yaml: same bits (not converged, 5 s)
+examples/symmetric_am3d.yaml: same bits (not converged, 13 s)
+same 27 different 0
