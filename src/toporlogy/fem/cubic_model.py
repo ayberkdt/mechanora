@@ -92,6 +92,12 @@ class StVKSolid:
         return np.bincount(self.edof.ravel(), weights=fe.reshape(len(fe), -1).ravel(), minlength=self.ndof)
 
     # -------------------------------------------------------------------------------------------- the whole solid
+    def whole(self, x: np.ndarray) -> np.ndarray:
+        """(ndof, …) from the free degrees of freedom, zero at the supports."""
+        u = np.zeros((self.ndof, *np.shape(x)[1:]))
+        u[self.free] = x
+        return u
+
     def parts(self, u: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
         """(K u, f₂(u), f₃(u)) over all degrees of freedom."""
         H = self._gradient(u)
@@ -176,16 +182,11 @@ class StVKSolid:
         check a small model."""
         n, fr = self.free.size, self.free
 
-        def full(q: np.ndarray) -> np.ndarray:
-            u = np.zeros(self.ndof)
-            u[fr] = q
-            return u
-
         def force(Q: np.ndarray, V: np.ndarray, tau: np.ndarray) -> np.ndarray:
-            return np.column_stack([(b + c)[fr] for _, b, c in (self.parts(full(q)) for q in Q.T)])
+            return np.column_stack([(b + c)[fr] for _, b, c in (self.parts(self.whole(q)) for q in Q.T)])
 
         def tangent(Q: np.ndarray, V: np.ndarray, tau: np.ndarray) -> tuple[np.ndarray, None]:
-            return np.stack([(self.tangent(full(q)) - self.K).toarray() for q in Q.T], axis=2), None
+            return np.stack([(self.tangent(self.whole(q)) - self.K).toarray() for q in Q.T], axis=2), None
         return NonlinearSystem(self.M.toarray(), np.zeros((n, n)) if C is None else np.asarray(C, float),
                                self.K.toarray(), force, tangent, None, 3)
 

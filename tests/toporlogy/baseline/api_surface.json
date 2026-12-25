@@ -4873,7 +4873,8 @@
     "parts",
     "shapes",
     "system",
-    "tangent"
+    "tangent",
+    "whole"
    ],
    "class": "StVKSolid"
   }
@@ -5191,6 +5192,49 @@
    "class": "FFTHomogenized"
   },
   "homogenize_fft": "homogenize_fft(E,nu,D,cases,rtol,max_iter)"
+ },
+ "toporlogy.fem.imperfect": {
+  "ImperfectStructure": {
+   "attrs": [
+    "force",
+    "limit",
+    "linearize",
+    "solve",
+    "tangent",
+    "worst"
+   ],
+   "class": "ImperfectStructure"
+  },
+  "LimitPoint": {
+   "attrs": [],
+   "class": "LimitPoint"
+  }
+ },
+ "toporlogy.fem.koiter": {
+  "CriticalState": {
+   "attrs": [],
+   "class": "CriticalState"
+  },
+  "PostBuckling": {
+   "attrs": [
+    "a",
+    "b",
+    "follow",
+    "limit_loads",
+    "needed",
+    "norm",
+    "numbers",
+    "probability",
+    "sample",
+    "worst"
+   ],
+   "class": "PostBuckling"
+  },
+  "bordered_solver": "bordered_solver(K,Q,R)",
+  "critical_state": "critical_state(solid,f,modes,steps,near,limit)",
+  "second_force": "second_force(solid,H,X,Y,unit)",
+  "shape_fields": "shape_fields(points,direction,deviation,length,measured,keep)",
+  "stress_stiffness": "stress_stiffness(solid,S)"
  },
  "toporlogy.fem.laminated_shell": {
   "DIRECTORS": "<tuple>",

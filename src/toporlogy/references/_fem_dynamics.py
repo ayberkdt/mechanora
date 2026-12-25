@@ -280,4 +280,9 @@ REFERENCES: tuple[Reference, ...] = (
     Reference("bazant_cedolin_1991", "Z. P. Bažant, L. Cedolin", 1991,
               "Stability of Structures: Elastic, Inelastic, Fracture and Damage Theories",
               "Oxford University Press, New York", note="von Mises truss snap-through"),
+    # --- limit points and imperfections -----------------------------------------------------------------------
+    Reference("wriggers_simo_1990", "P. Wriggers, J. C. Simo", 1990,
+              "A general procedure for the direct computation of turning and bifurcation points",
+              "International Journal for Numerical Methods in Engineering 30(1):155-176",
+              doi="10.1002/nme.1620300110", note="extended systems for limit points; record seen, text not read"),
 )
