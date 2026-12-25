@@ -22,7 +22,8 @@ found (deflation). It is a check that rests on a random start vector and not a p
 **Bounds** (:func:`enclosures`). With M-orthonormal Ritz vectors Φ of a group of m values θ, the residual
 R = KΦ − MΦ diag(θ) and ρ = ‖M^(−1/2) R‖₂, there are m eigenvalues within ρ of the θ. If the other eigenvalues keep a
 distance g > 2ρ from the group, the error is at most ρ²/(g − ρ), and the angle between the span of Φ and the true
-eigenspace has sin ≤ ρ/g. A count gives the distance to the eigenvalues that were not computed.
+eigenspace has sin ≤ ρ/g. A count gives the distance to the eigenvalues that were not computed. Groups whose intervals
+touch are taken together: until then nobody knows which eigenvalue belongs to which.
 """
 from __future__ import annotations
 
@@ -329,40 +330,79 @@ def _mass_norms(M: sp.csr_matrix, R: np.ndarray) -> np.ndarray:
     return np.asarray(0.5 * (G + G.T))
 
 
+def _bounds(theta: np.ndarray, W: np.ndarray, groups: list[np.ndarray], above: float, below: float
+            ) -> tuple[np.ndarray, np.ndarray, np.ndarray, list[np.ndarray]]:
+    """(error, sine, ρ (k,), groups) of ascending Ritz values with the Gram matrix ``W`` of their residuals, when every
+    other eigenvalue is at least ``above`` or at most ``below``. Each group has as many eigenvalues within ρ as it has
+    members, but which ones is known only while the intervals are apart: groups whose intervals touch become one, and
+    one that touches the others has no bound."""
+    def size(g: np.ndarray) -> float:
+        return math.sqrt(max(float(np.linalg.eigvalsh(W[np.ix_(g, g)])[-1]), 0.0))
+    groups, rho = list(groups), [size(g) for g in groups]
+    i = 0
+    while i + 1 < len(groups):
+        if theta[groups[i][-1]] + rho[i] >= theta[groups[i + 1][0]] - rho[i + 1]:
+            groups[i:i + 2] = [np.concatenate(groups[i:i + 2])]
+            rho[i:i + 2] = [size(groups[i])]
+            i = max(i - 1, 0)
+        else:
+            i += 1
+    err, sine = np.empty(theta.size), np.empty(theta.size)
+    for i, g in enumerate(groups):
+        r = rho[i]
+        up = min([above] + ([theta[groups[i + 1][0]] - rho[i + 1]] if i + 1 < len(groups) else [])) - theta[g[-1]]
+        down = theta[g[0]] - max([below] + ([theta[groups[i - 1][-1]] + rho[i - 1]] if i else []))
+        gap = min(up, down)
+        err[g] = math.inf if gap <= r else min(r, r * r / (gap - r)) if gap > 2.0 * r else r
+        sine[g] = min(1.0, r / gap) if gap > r else 1.0
+    return err, sine, np.repeat(rho, [len(g) for g in groups]), groups
+
+
 @cite("mathias_1998", "davis_kahan_1970", note="quadratic error of Ritz values with a gap, angle of the subspace; from "
                                                "memory, tested")
 def enclosures(K: Any, M: Any, lam: np.ndarray, Phi: np.ndarray, others_above: float = math.inf,
-               others_below: float = -math.inf, group_rtol: float = 1e-6) -> Enclosures:
+               others_below: float = -math.inf, group_rtol: float = 1e-6, pencil: ShiftedPencil | None = None
+               ) -> Enclosures:
     """Bounds for the eigenvalues that belong to the pairs ``lam`` (k,) ascending and ``Phi`` (n, k), M-orthonormal
     (module notes). ``others_above`` and ``others_below``: every eigenvalue that is not among the pairs is at least the
     one or at most the other, which a count shows; without them (∞ and −∞) the pairs are taken to be all there is.
-    Values closer than ``group_rtol`` are bounded as a group. The rounding of φᵀKφ, eps |φ|ᵀ(|K| + |λ||M|)|φ|, is
-    added to the bounds."""
+    Values closer than ``group_rtol`` are bounded as a group. The rounding of φᵀKφ, eps |φ|ᵀ(|K| + |λ||M|)|φ|, is added
+    to the bounds.
+
+    ``pencil``: K − σM with no eigenvalue below σ. The bounds are then found for ν = 1/(λ − σ) in Mφ = ν(K − σM)φ, with
+    residuals in the norm of (K − σM)⁻¹. That needs no inverse of M and holds with massless unknowns."""
     K, M = sp.csr_matrix(K), sp.csr_matrix(M)
     lam, Phi = np.asarray(lam, float), np.asarray(Phi, float)
     k = lam.size
     if Phi.shape != (K.shape[0], k) or not k or (np.diff(lam) < 0).any():
         raise ValueError("eigenvalues ascending, one column of Phi for each")
-    G = Phi.T @ (M @ Phi)
-    if np.abs(G - np.eye(k)).max() > 1e-8:
+    if np.abs(Phi.T @ (M @ Phi) - np.eye(k)).max() > 1e-8:
         raise ValueError("the vectors must be M-orthonormal")
-    W = _mass_norms(M, np.asarray(K @ Phi - (M @ Phi) * lam))
-    cut = np.flatnonzero(np.diff(lam) > group_rtol * np.maximum(np.abs(lam[1:]), 1e-300)) + 1
+    s = 0.0 if pencil is None else pencil.sigma
+    cut = np.flatnonzero(np.diff(lam) > group_rtol * np.maximum(np.abs(lam[1:] - s), 1e-300)) + 1
     groups = [np.asarray(g) for g in np.split(np.arange(k), cut)]
-    rho = np.array([math.sqrt(max(float(np.linalg.eigvalsh(W[np.ix_(g, g)])[-1]), 0.0)) for g in groups])
     F = np.abs(Phi)
     rounding = np.finfo(float).eps * (np.einsum("ij,ij->j", F, abs(K) @ F) + np.abs(lam) * np.einsum(
         "ij,ij->j", F, abs(M) @ F))
-    lower, upper, sine = np.empty(k), np.empty(k), np.empty(k)
-    for i, g in enumerate(groups):
-        r = rho[i]
-        up = min([others_above] + ([lam[groups[i + 1][0]] - rho[i + 1]] if i + 1 < len(groups) else [])) - lam[g[-1]]
-        down = lam[g[0]] - max([others_below] + ([lam[groups[i - 1][-1]] + rho[i - 1]] if i else []))
-        gap = min(up, down)
-        err = (min(r, r * r / (gap - r)) if gap > 2.0 * r else r) + rounding[g].max()
-        lower[g], upper[g] = lam[g] - err, lam[g] + err
-        sine[g] = min(1.0, r / gap) if gap > r else 1.0
-    return Enclosures(lower, upper, sine, np.repeat(rho, [len(g) for g in groups]), groups)
+    rounding = np.concatenate([np.full(len(g), rounding[g].max()) for g in groups])
+    if pencil is None:
+        err, sine, rho, groups = _bounds(lam, _mass_norms(M, np.asarray(K @ Phi - (M @ Phi) * lam)), groups,
+                                         others_above, others_below)
+        return Enclosures(lam - err - rounding, lam + err + rounding, sine, rho, groups)
+    if pencil.negative or not lam[0] > s:
+        raise ValueError("the shift of the pencil must lie below every eigenvalue")
+    nu = 1.0 / (lam - s)
+    V = Phi * np.sqrt(nu)                                                        # orthonormal in K − σM
+    R = np.asarray(M @ V - (pencil.A @ V) * nu)
+    Z = np.column_stack([pencil.refined(r) for r in R.T])
+    W = R.T @ Z
+    back = np.arange(k)[::-1]                                                    # ν ascending
+    err, sine, rho, turned = _bounds(
+        nu[back], 0.5 * (W + W.T)[np.ix_(back, back)], [np.sort(k - 1 - g) for g in groups[::-1]], math.inf,
+        1.0 / (others_above - s) if math.isfinite(others_above) else 0.0)
+    err, sine, rho, groups = err[back], sine[back], rho[back], [np.sort(k - 1 - g) for g in turned[::-1]]
+    high = np.where(nu > err, s + 1.0 / np.maximum(nu - err, 1e-300), math.inf)
+    return Enclosures(s + 1.0 / (nu + err) - rounding, high + rounding, sine, rho, groups)
 
 
 # ---------------------------------------------------------------------------------------------------- all together
@@ -428,5 +468,5 @@ def certified_modes(K: Any, M: Any, k: int, order: np.ndarray | None = None, blo
     H, G = Phi.T @ (c.K @ Phi), Phi.T @ (c.M @ Phi)
     lam, Q = sla.eigh(0.5 * (H + H.T), 0.5 * (G + G.T))
     Phi = Phi @ Q
-    e = enclosures(c.K, c.M, lam, Phi, others_above=s)
+    e = enclosures(c.K, c.M, lam, Phi, others_above=s, pencil=p)
     return CertifiedModes(lam, Phi, e.lower, e.upper, s, int((e.upper < 0.0).sum()), e.groups, e.sine, c.n_factor)

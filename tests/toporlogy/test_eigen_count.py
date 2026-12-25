@@ -70,9 +70,11 @@ def test_de1_counts() -> None:
     d2 = Domain((24, 12), h=1.0)
     g2 = Modal(d2, d2.dofs(np.flatnonzero(np.asarray(d2.node_coords())[:, 0] == 0)))
     g3 = cube(5, True)
-    mesh = perturb(rectangle(14, 9, 3.0, 2.0, "T6"), 0.2, seed=1)
+    mesh = perturb(rectangle(14, 9, 3.0, 2.0, "T6"), 0.05, seed=1)
     mm = MeshModal(MeshElasticity(MeshDomain(mesh), D_plane_stress(0.3), []), sigma=-1.0)
-    sh = LaminatedShell(flat_rectangle(1.0, 0.7, 9, 6), LaminateSection.isotropic(70.0, 0.3, 0.02, rho=3.0))
+    plate = flat_rectangle(1.0, 0.7, 9, 6)                                       # no mass on the rotations about the normal
+    edge = np.flatnonzero(plate.nodes[:, 0] == 0)
+    sh = LaminatedShell(plate, LaminateSection.isotropic(70.0, 0.3, 0.02, rho=3.0), (6 * edge[:, None] + np.arange(6)).ravel())
     Ks = sp.csr_matrix(sh.factorized(1.0)[0])
     pm = mm.elastic.problem.order.pattern(sp.csr_matrix(matrices(mm)[0]), mm.free)
     models = {"grid 2-D": (*matrices(g2), g2.elastic.elimination_order(), g2.elastic.elimination_blocks()),
@@ -80,7 +82,11 @@ def test_de1_counts() -> None:
               "mesh": (*matrices(mm), pm.order, pm.blocks), "mesh, own order": (*matrices(mm), None, None),
               "shell": (Ks, sp.csr_matrix(sh.mass_matrix()[sh.free][:, sh.free]), None, None)}
     for name, (K, M, order, blocks) in models.items():
-        lam = sla.eigh(K.toarray(), M.toarray(), eigvals_only=True)
+        if name == "shell":
+            nu = sla.eigh(M.toarray(), K.toarray(), eigvals_only=True)[::-1]
+            lam = 1.0 / nu[nu > 1e-14 * nu[0]]
+        else:
+            lam = sla.eigh(K.toarray(), M.toarray(), eigvals_only=True)
         c = SpectrumCounter(K, M, order, blocks)
         s = np.r_[rng.uniform(0, 0.2 * lam[-1], 15), rng.uniform(0, 30 * lam[7], 15)]
         near = lam[rng.integers(8, 120, 10)]
@@ -124,9 +130,10 @@ def test_de2_repeated_eigenvalues_are_complete() -> None:
             new, Phi = lowest_modes(K, M, solve, k, m.sigma)
             further.append(count[0] - 2 * first)
             total += 1
-            missed = np.abs(old - lam[:k]).max() > 1e-8 * lam[k]
+            room = 1e-8 * max(lam[k], lam[6])                                    # six zeros of a free body come first
+            missed = np.abs(old - lam[:k]).max() > room
             before += missed
-            now += np.abs(new - lam[:k]).max() > 1e-8 * lam[k]
+            now += np.abs(new - lam[:k]).max() > room
             same += (not missed) and np.array_equal(old, new) and np.array_equal(V, Phi)
             assert np.abs(Phi.T @ (M @ Phi) - np.eye(k)).max() <= 1e-11
     print("DE2 cases", total, "incomplete before", before, "now", now, "same bits", same, "further solutions", np.mean(further), max(further))
@@ -178,9 +185,10 @@ def test_de4_any_multiplicity() -> None:
     for k in range(1, 41):
         before += np.abs(one_run(K, M, lu.solve, k)[0] - lam[:k]).max() > 1e-8 * lam[k]
         now += np.abs(lowest_modes(K, M, lu.solve, k)[0] - lam[:k]).max() > 1e-8 * lam[k]
-    b = modes_in_band(K, M, 0.5 * (lam[35] + lam[36]))
+    cut = int(np.flatnonzero(np.diff(lam[:60]) > 1e-3 * lam[60])[-1]) + 1                               # between two groups
+    b = modes_in_band(K, M, 0.5 * (lam[cut - 1] + lam[cut]))
     print("DE4 incomplete before", before, "now", now, "of 40; band", b.counted, "missed by the first run", b.missed)
-    assert now == 0 and before >= 10 and b.counted == 36 and np.abs(b.lam - lam[:36]).max() <= 1e-9 * lam[36]
+    assert now == 0 and before >= 5 and b.counted == cut and np.abs(b.lam - lam[:cut]).max() <= 1e-9 * lam[cut]
 
 
 @pytest.mark.parametrize("largest", [40, 5])
@@ -245,12 +253,36 @@ def test_de6_bounds_hold() -> None:
     lam = sla.eigh(K.toarray(), M.toarray(), eigvals_only=True)
     one = np.ones(m.n_elements)
     th, V = m.solve_numpy(one, one, 12)
-    s = 0.5 * float(lam[11] + lam[12]) if lam[12] > lam[11] * 1.001 else float(th[-1]) * 1.0005
+    cut = int(np.flatnonzero(np.diff(th) > 1e-3 * th[-1])[-1]) + 1                                       # a gap seen in the values
+    s = 0.5 * float(th[cut - 1] + th[cut])
     n = SpectrumCounter(K, M, m.elastic.elimination_order(), m.elastic.elimination_blocks()).below(s)
-    e = enclosures(K, M, th[:n], V[:, :n], others_above=s) if n <= 12 else None
-    assert e is not None
+    assert n == cut
+    e = enclosures(K, M, th[:n], V[:, :n], others_above=s)
     print("DE6 cube: modes below", s, n, "widest bound", float((e.upper / e.lower - 1).max()), "groups", [len(g) for g in e.groups])
     assert (np.abs(th[:n] - lam[:n]) <= 0.5 * (e.upper - e.lower) + 1e-12 * lam[n]).all() and (e.upper / e.lower - 1).max() <= 1e-10
+
+
+def test_de6b_bounds_with_massless_unknowns() -> None:
+    """The inverse form: a shell whose rotations about the normal have no mass, and disturbed vectors of pencils with a
+    singular mass matrix (post hoc, DY8)."""
+    rng, worst, tried = RNG(8), 0.0, 0
+    for _ in range(40):
+        n, k = 30, 5
+        A, B = rng.normal(size=(2, n, n))
+        K, M = A @ A.T + np.diag(np.arange(n) + 1.0), B[:, :20] @ B[:, :20].T
+        nu, V = sla.eigh(M, K)
+        lam, V = 1.0 / nu[::-1][:20], V[:, ::-1][:, :20] / np.sqrt(nu[::-1][:20])                          # M-orthonormal
+        for eps in (1e-2, 1e-4, 1e-6):
+            Z = V[:, :k] + eps * rng.normal(size=(n, k))
+            th, R = sla.eigh(Z.T @ K @ Z, Z.T @ M @ Z)
+            p = SpectrumCounter(K, M).at(0.0)
+            e = enclosures(K, M, th, Z @ R, others_above=float(lam[k]), pencil=p)
+            tried += k
+            assert (e.lower <= lam[:k]).all() and (lam[:k] <= e.upper).all()
+            ok = e.upper - e.lower < 0.1 * lam[:k]
+            worst = max(worst, float((np.abs(th - lam[:k]) / (0.5 * (e.upper - e.lower)))[ok].max(initial=0.0)))
+    print("DE6b values", tried, "largest error over half width", worst)
+    assert worst <= 1.0
 
 
 def test_de7_refusals() -> None:

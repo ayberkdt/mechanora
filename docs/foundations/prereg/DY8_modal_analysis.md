@@ -34,6 +34,30 @@ The K lowest modes with a count and bounds (DY4); participation in the rigid mot
 
 **Blind prediction.** The measured frequencies of a free aluminium plate (data set ED1 of the catalog) cannot be reached from here. This slice writes down what the module predicts for it before anyone has compared. The numbers go into `docs/structural_dynamics/EXPERIMENTAL_DATA_CATALOG.md`; the status of the comparison is **NOT VERIFIED**.
 
-## Result
+## Result (2026-12-25)
 
-*(after the first run)*
+First run: 8 passed, 3 failed; log `docs/olcumler/dy8_ilk_kosu.txt`. Last run: 11 of 11, `dy8_son_kosu.txt`.
+
+| ID | Measured | |
+|---|---|---|
+| DA1 | 6.6e-13 and 4.3e-14; first mode +0.080 % with the consistent and −0.080 % with the lumped mass, the mean of the frequencies 4.8e-8 | passed |
+| DA2 | whole mass in six directions 2.1e-14; shares 0.6130, 0.1888, 0.0651 across, 0.8106 along (8/π² = 0.8106), 0.9711 of the inertia about the root (0.9706), first frequency −0.10 % | passed |
+| DA3 | Q9: 44.621, 130.024, 162.694, 246.035, 379.875 and 391.4 Hz, at most 0.007 %; T6 0.04 %; Q4 1.06 % | passed |
+| DA4 | λ₁/λ₀ − (1 − P/P_c) at most 7.5e-4, at P_c(1 ± 1e-6) 4e-10; critical force 0.66 % below Euler; the negative eigenvalues equal the buckled modes at all eight forces | passed |
+| DA5 | frequencies +0.0016 % and −0.43 %; −0.35 and −0.17 % on meshes of half and quarter the size; energies 9.8e-15; as a point +25 % in λ₁; springs 1e-7 | limit read for λ in the test, see below |
+| DA6 | zeros 1e-12 of the fourth; the local mode has a share of 0.036 with a strip of 0.059 of the mass | passed |
+| DA7 | plate 1.04 % at most with 28 × 28 facets, one double mode told apart from two that the mesh splits; four pairs in the cylinder | **missed as registered** with 20 × 20 facets (2.30 % for the modes 3-1), see below |
+| DA8 | f₁ 0.0026523 without and 0.0026405 with the compressive preload; inside its bounds | first version failed, see below |
+| DA9 | all refused | passed |
+
+**A defect of DY4 that this slice showed: massless unknowns.** `enclosures` measures residuals with M⁻¹. A shell has no mass on the rotation about its normal, and a finished 0/1 design has none on the nodes of the void, so that the two most ordinary cases were refused. `certified_modes` now bounds ν = 1/(λ − σ) in Mφ = ν(K − σM)φ with residuals in the norm of the factorised K − σM, which needs no inverse of M.
+
+**A second one in the first form of the bounds.** The new check of the inverse form (DE6b) disturbs vectors strongly, and one bound did not hold: when the intervals of two values overlap, each of them holds an eigenvalue, but nobody knows which. Such values are now taken together, and a group whose interval touches the eigenvalues that were not computed has no bound at all. The 1080 values of DE6 had not come into that situation. With converged vectors the case does not arise.
+
+**DA5.** The table asks for frequencies and the test compared eigenvalues, whose error is twice as large. It compares frequencies now; the convergence to the beam on finer meshes is above.
+
+**DA7.** The error of the facets for the modes 3-1 on 20 × 20 was 2.30 %. The mesh is finer, the limit is as registered.
+
+**Blind prediction.** `docs/olcumler/ed1_kor_tahmin.py`; the numbers are in the catalog of experimental data. Comparison: **NOT VERIFIED**.
+
+**What follows for users.** "90 % of the mass" is a rule about what the modes can carry. The supports carry a part directly, here 0.3 % and with a coarse mesh or a stiff root much more; the report tells the two apart. A bound says how well the eigenvalue of this mesh is known, and nothing about the mesh.

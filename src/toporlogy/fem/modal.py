@@ -49,7 +49,7 @@ from toporlogy.core.domain import Domain, require_grid
 from toporlogy.fem.elastic import Elasticity
 from toporlogy.fem.mechanisms import check_moduli
 from toporlogy.solvers.direct import DirectSolver
-from toporlogy.solvers.eigen_count import with_missed
+from toporlogy.solvers.eigen_count import complement, with_missed
 
 __all__ = ["Modal", "element_mass", "find_clusters", "lowest_modes", "RepeatedEigenvalueWarning", "SPLU_MAX_DOF"]
 
@@ -128,8 +128,8 @@ def lowest_modes(K: sp.spmatrix, M: sp.spmatrix, solve: Callable[[np.ndarray], n
         lam, Q = sla.eigh(0.5 * (Kr + Kr.T), 0.5 * (Mr + Mr.T))
         return lam, V @ Q
 
-    def outside(theta: np.ndarray, Phi: np.ndarray, x: np.ndarray, eps: float) -> tuple[float, np.ndarray]:
-        y = run(lambda b: solve(b) - Phi @ (theta * (Phi.T @ b)), 1, x, eps)[:, 0]
+    def outside(_: np.ndarray, Phi: np.ndarray, x: np.ndarray, eps: float) -> tuple[float, np.ndarray]:
+        y = run(complement(solve, M, Phi), 1, x, eps)[:, 0]
         return float(1.0 / ((y @ (K @ y)) / (y @ (M @ y)) - sigma)), y
 
     def ritz(V: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
@@ -338,6 +338,14 @@ class Modal:
             kq = self.geom * self.elastic.element_energy(modes)
         mq = self.mgeom * np.einsum("eak,ab,ebk->ek", Pe, self.ME, Pe)
         return kq, mq
+
+    def element_bilinear(self, A: np.ndarray, B: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+        """The forms of :meth:`element_modal_energies` for two sets of vectors on the free DOFs (n_free, k): a_eᵀK_e b_e
+        and a_eᵀM_e b_e (na, k), from the squares of sum and difference."""
+        a, b = np.linalg.norm(A, axis=0), np.linalg.norm(B, axis=0)
+        s = np.where((a > 0.0) & (b > 0.0), b / np.maximum(a, 1e-300), 1.0)                      # vectors of one length
+        (kp, mp), (km, mm) = (self.element_modal_energies(self.full_modes(A * s + t * B)) for t in (1.0, -1.0))
+        return 0.25 * (kp - km) / s, 0.25 * (mp - mm) / s
 
     # ------------------------------------------------------------------ autograd
     def density(self, xphys: torch.Tensor) -> torch.Tensor:

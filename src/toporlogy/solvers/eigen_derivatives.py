@@ -25,8 +25,8 @@ for each vector of the group gives
 
     dJ = Σ_i a_iᵀ(dK − λ_i dM)φ_i − ½ (g_iᵀφ_i) φ_iᵀdMφ_i ,   a_i = h_i φ_i − ψ_i ,
 
-for any number of parameters. **Second derivatives** (:func:`eigenvalue_hessian`) need the first derivative of the vector
-and nothing more.
+for any number of parameters. **Second derivatives** (:func:`eigenvalue_hessian`) need the first derivative of the
+vector and nothing more.
 """
 from __future__ import annotations
 
@@ -169,7 +169,7 @@ def mode_adjoint(K: Any, M: Any, solve: Solve, lam: np.ndarray, Phi: np.ndarray,
     if g.size == 1:
         return ModeAdjoint(left, P, lam[g], np.diag(S).copy(), most)
     w, Q = np.linalg.eigh(0.5 * (S + S.T))                                     # −½ tr(S ΦᵀdMΦ) in the basis of S
-    if np.ptp(lam[g]) <= 1e-9 * max(abs(lam[g]).max(), 1e-300):
+    if np.ptp(lam[g]) <= 1e-9 * max(float(np.abs(lam[g]).max()), 1e-300):
         return ModeAdjoint(left @ Q, P @ Q, np.full(g.size, lam[g].mean()), w, most)
     if np.abs(S - np.diag(np.diag(S))).max() > 1e-8 * size:
         raise ValueError("values that are only close need a function of each vector alone, or treat them as equal")

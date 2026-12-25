@@ -105,9 +105,10 @@ def test_dv2_repeated_eigenvalues() -> None:
     span = d @ P[:, pair].T + P[:, pair] @ d.T
     f = fd4(lambda p: projector((K + p * dK).toarray(), (M + p * dM).toarray(), pair), 1e-3)
     e2 = np.abs(span - f).max() / np.abs(f).max()
-    K2, r2 = K + 1e-3 * m.stiffness(np.linspace(0, 1, E.size)), M                                             # the pair splits a little
+    odd = rng.uniform(0, 1e-3, E.size)                                                                        # the pair splits a little
+    K2, r2 = m.stiffness(E + odd), M
     l2, P2 = sla.eigh(K2.toarray(), r2.toarray())
-    m.solve_numpy(E + 1e-3 * np.linspace(0, 1, E.size), r, 2)
+    m.solve_numpy(E + odd, r, 2)
     _, d2 = mode_derivatives(K2, r2, m.solver.solve, l2[:12], P2[:, :12], pair, dK, dM)
     s2 = d2 @ P2[:, pair].T + P2[:, pair] @ d2.T
     f2 = fd4(lambda p: projector((K2 + p * dK).toarray(), (r2 + p * dM).toarray(), pair), 1e-3)
@@ -161,7 +162,7 @@ def test_dv3_adjoint_in_all_elements() -> None:
     print("DV3 single (error, elements against matrices, iterations)", out, "double pair", e)
     assert max(abs(x[0]) for x in out.values()) <= 1e-6 and max(abs(x[1]) for x in out.values()) <= 1e-10 and abs(e) <= 1e-6
     with pytest.raises(ValueError, match="are turned"):
-        mode_adjoint(K, M, m.solver.solve, lam, P, pair, 2.0, np.column_stack([W @ P[:, pair[0]], 0 * P[:, 0]]))
+        mode_adjoint(K, M, m.solver.solve, lam, P, pair, 2.0, np.column_stack([np.ones(len(P)), 0 * P[:, 0]]) * rng.normal(size=(len(P), 1)))
 
 
 def test_dv4_second_derivatives() -> None:

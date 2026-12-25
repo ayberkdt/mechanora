@@ -1,0 +1,273 @@
+DE1 random pencils 480 wrong 0 refused 0
+FDE2 cases 180 incomplete before 7 now 5 same bits 173 further solutions 31.2 90
+FDE3 cases 72 incomplete before 10 now 0
+.FDE5 largest 40 (modes, factorisations, missed, error, angle) [(26, 3, 0, 2.7e-15, 1.8e-14), (51, 5, 0, 1.4e-15, 2.9e-14), (0, 2, 0, 0.0, 0.0), (0, 2, 0, 0.0, 0.0), (26, 3, 0, 7.4e-15, 2.2e-13), (50, 5, 0, 2.1e-15, 2.6e-13), (0, 2, 0, 0.0, 0.0), (18, 3, 0, 2.5e-15, 1.9e-14)]
+.FDE6 values 1080 largest error over bound 0.21328357655026206 sine over bound 0.23068340025320636 two by two 0.9476368012969149 claimed gap -0.00025125628140703526 -0.0024937810560445137
+F.
+=================================== FAILURES ===================================
+_______________________________ test_de1_counts ________________________________
+
+    def test_de1_counts() -> None:
+        """Against dense algebra: random pencils, and finite element matrices with the order of the grid, of a mesh and an order
+        found here; right next to eigenvalues; refused at one."""
+        rng, wrong, refused, total = RNG(0), 0, 0, 0
+        for i in range(40):
+            n = int(rng.integers(5, 60))
+            A, B = rng.normal(size=(2, n, n))
+            K, M = A + A.T, B @ B.T + 0.1 * np.eye(n)
+            lam = sla.eigh(K, M, eigvals_only=True)
+            c = SpectrumCounter(K, M)
+            for s in rng.uniform(1.1 * lam[0], 1.1 * lam[-1], 12):
+                total += 1
+                try:
+                    wrong += c.below(float(s)) != int((lam < s).sum())
+                except ShiftError:
+                    refused += 1
+        print("DE1 random pencils", total, "wrong", wrong, "refused", refused)
+        assert wrong == 0 and refused <= 0.02 * total
+        d2 = Domain((24, 12), h=1.0)
+        g2 = Modal(d2, d2.dofs(np.flatnonzero(np.asarray(d2.node_coords())[:, 0] == 0)))
+        g3 = cube(5, True)
+        mesh = perturb(rectangle(14, 9, 3.0, 2.0, "T6"), 0.2, seed=1)
+>       mm = MeshModal(MeshElasticity(MeshDomain(mesh), D_plane_stress(0.3), []), sigma=-1.0)
+                                      ^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_eigen_count.py:74: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/toporlogy/optimization/mesh_study.py:69: in __init__
+    geo = ElasticProblem(mesh, np.eye(k)).geom                   # geometry only (D unused)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/mesh/problem.py:279: in __init__
+    super().__init__(mesh, mesh.dim, thickness, degree, solver)
+src/toporlogy/fem/mesh/problem.py:137: in __init__
+    self.geom = kn.geometry(self.ref, mesh.cell_points(), rule(self.ref.cell, self.degree))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/mesh/kernels.py:115: in geometry
+    check_jacobian(np.concatenate([detJ, np.linalg.det(Jn)], axis=1), element_scale(ref, X), cells)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+detJ = array([[0.08623022, 0.08623022, 0.08623022, ..., 0.08623022, 0.08623022,
+        0.08623022],
+       [0.04866986, 0.04...856807],
+       [0.06582342, 0.06582342, 0.06582342, ..., 0.06582342, 0.06582342,
+        0.06582342]], shape=(252, 9))
+scale = array([0.20989925, 0.20989925, 0.16652517, 0.16652517, 0.05601856,
+       0.05601856, 0.1538377 , 0.1538377 , 0.120597...4297666, 0.10724721,
+       0.10724721, 0.04938272, 0.07536542, 0.04938272, 0.03733894,
+       0.12447888, 0.12447888])
+cells = None, what = ''
+
+    def check_jacobian(detJ: np.ndarray, scale: np.ndarray, cells: np.ndarray | None = None, what: str = "") -> None:
+        """Raise if any detJ (ne, npts) is negative or ≈ 0 relative to the cell scale (ne,). ``cells``: global cell
+        numbers for the message (default 0 … ne − 1)."""
+        ids = np.arange(len(detJ)) if cells is None else np.asarray(cells)
+        rel = detJ / scale[:, None]
+        neg = (rel < -DETJ_TOL).any(axis=1)
+        if neg.any():
+            bad = ids[neg]
+>           raise InvertedElementError(f"{int(neg.sum())} inverted cell(s){what} (detJ < 0 at a quadrature point or "
+                                       f"node), first: {bad[:10].tolist()}; min detJ/s_e = {rel.min():.3e}", bad)
+E           toporlogy.fem.mesh.kernels.InvertedElementError: 35 inverted cell(s) (detJ < 0 at a quadrature point or node), first: [4, 25, 26, 32, 41, 42, 46, 51, 60, 65]; min detJ/s_e = -6.506e-01
+
+src/toporlogy/fem/mesh/kernels.py:73: InvertedElementError
+__________________ test_de2_repeated_eigenvalues_are_complete __________________
+
+    def test_de2_repeated_eigenvalues_are_complete() -> None:
+        """Finding F1: cubes, squares and square bars for many k against dense algebra; where one run was complete, the same bits."""
+        models: list[tuple[str, Modal]] = [("clamped cube 5", cube(5)), ("clamped cube 6", cube(6)), ("free cube 3", cube(3, True))]
+        for n in (9, 12):
+            d = Domain((n, n), h=1.0)
+            X = np.asarray(d.node_coords())
+            models.append((f"clamped square {n}", Modal(d, d.dofs(np.flatnonzero((X == 0).any(1) | (n == X).any(1))))))
+        d = Domain((12, 3, 3), h=1.0)
+        models.append(("square bar", Modal(d, d.dofs(np.flatnonzero(np.asarray(d.node_coords())[:, 0] == 0)))))
+        before, now, total, same, further = 0, 0, 0, 0, []
+        for _name, m in models:
+            K, M = matrices(m)
+            lam = sla.eigh(K.toarray(), M.toarray(), eigvals_only=True)
+            one = np.ones(m.n_elements)
+            m.solve_numpy(one, one, 1)
+            count = [0]
+    
+            def solve(b: np.ndarray, m: Modal = m, count: list[int] = count) -> np.ndarray:
+                count[0] += 1
+                return np.asarray(m.solver.solve(b))
+            for k in range(1, 31):
+                count[0] = 0
+                old, V = one_run(K, M, solve, k, m.sigma)
+                first = count[0]
+                new, Phi = lowest_modes(K, M, solve, k, m.sigma)
+                further.append(count[0] - 2 * first)
+                total += 1
+                missed = np.abs(old - lam[:k]).max() > 1e-8 * lam[k]
+                before += missed
+                now += np.abs(new - lam[:k]).max() > 1e-8 * lam[k]
+                same += (not missed) and np.array_equal(old, new) and np.array_equal(V, Phi)
+                assert np.abs(Phi.T @ (M @ Phi) - np.eye(k)).max() <= 1e-11
+        print("DE2 cases", total, "incomplete before", before, "now", now, "same bits", same, "further solutions", np.mean(further), max(further))
+>       assert now == 0 and before >= 2 and same == total - before
+E       assert (np.int64(5) == 0)
+
+tests/toporlogy/test_eigen_count.py:133: AssertionError
+__________________________ test_de4_any_multiplicity ___________________________
+
+    def test_de4_any_multiplicity() -> None:
+        """Six equal and separate structures: every eigenvalue six times (and the double ones of a square twelve times)."""
+        d = Domain((5, 5), h=1.0)
+        X = np.asarray(d.node_coords())
+        m = Modal(d, d.dofs(np.flatnonzero((X == 0).any(1) | (X == 5).any(1))))
+        K1, M1 = matrices(m)
+        K, M = sp.csr_matrix(sp.block_diag([K1] * 6)), sp.csr_matrix(sp.block_diag([M1] * 6))
+        lam = np.sort(np.repeat(sla.eigh(K1.toarray(), M1.toarray(), eigvals_only=True), 6))
+        lu = spla.splu(K.tocsc())
+        before, now = 0, 0
+        for k in range(1, 41):
+            before += np.abs(one_run(K, M, lu.solve, k)[0] - lam[:k]).max() > 1e-8 * lam[k]
+            now += np.abs(lowest_modes(K, M, lu.solve, k)[0] - lam[:k]).max() > 1e-8 * lam[k]
+>       b = modes_in_band(K, M, 0.5 * (lam[35] + lam[36]))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_eigen_count.py:181: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/toporlogy/solvers/eigen_count.py:232: in modes_in_band
+    n_hi = c.below(hi)
+           ^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <toporlogy.solvers.eigen_count.SpectrumCounter object at 0x7f494bc3b450>
+sigma = np.float64(2.0203524031202456)
+
+    def below(self, sigma: float) -> int:
+        """Number of eigenvalues below ``sigma``; refused when the factorisation is not accurate enough to tell."""
+        p = self.at(sigma)
+        if not p.certain:
+>           raise ShiftError(f"there is an eigenvalue at σ = {sigma:.6g} to the accuracy of the factorisation "
+                             f"(distance {p.distance:.2e}, error {p.error:.2e}): move the shift")
+E           toporlogy.solvers.eigen.ShiftError: there is an eigenvalue at σ = 2.02035 to the accuracy of the factorisation (distance 5.04e-16, error 5.59e-17): move the shift
+
+src/toporlogy/solvers/eigen_count.py:173: ShiftError
+_______________________ test_de5_every_mode_of_a_band[5] _______________________
+
+largest = 5
+
+    @pytest.mark.parametrize("largest", [40, 5])
+    def test_de5_every_mode_of_a_band(largest: int) -> None:
+        rng, out = RNG(5), []
+        for m in (cube(6), cube(4, True)):
+            K, M = matrices(m)
+            lam, V = sla.eigh(K.toarray(), M.toarray())
+            order, blocks = m.elastic.elimination_order(), m.elastic.elimination_blocks()
+            for lo, hi in ((None, float(lam[25] * 1.001)), (float(lam[10] * 1.001), float(lam[60] * 1.001)), (1.0001 * lam[7], 1.0002 * lam[7]),
+                           (*np.sort(rng.uniform(0, lam[90], 2)),)):
+>               b = modes_in_band(K, M, hi, lo, order, blocks, largest)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_eigen_count.py:195: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+K = <Compressed Sparse Row sparse matrix of dtype 'float64'
+	with 19773 stored elements and shape (375, 375)>
+M = <Compressed Sparse Row sparse matrix of dtype 'float64'
+	with 19773 stored elements and shape (375, 375)>
+hi = 0.8843359674122866, lo = None
+order = array([  0,   1,   2,   3,   4,   5,   6,   7,   8,   9,  10,  11,  12,
+        13,  14,  15,  16,  17,  18,  19,  20,..., 203, 204, 205, 206, 207, 208, 209, 210, 211, 212, 213,
+       214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224])
+blocks = array([150, 150,  75]), largest = 5, tol = 0.0
+
+    def modes_in_band(K: Any, M: Any, hi: float, lo: float | None = None, order: np.ndarray | None = None,
+                      blocks: np.ndarray | None = None, largest: int = 40, tol: float = 0.0) -> BandModes:
+        """Every eigenpair with lo ≤ λ < hi (``lo`` None: from below the spectrum), as many as were counted (module notes).
+        ``largest``: number of modes in a slice."""
+        c = SpectrumCounter(K, M, order, blocks)
+        if lo is not None and not lo < hi:
+            raise ValueError("lo < hi is required")
+        n_hi = c.below(hi)
+        if lo is None:                                                         # a shift with nothing below it
+            size = max(abs(hi), 1e-300)
+            a = -1e-2 * size if hi > -1e-3 * size else 2.0 * hi
+            while c.below(a) > 0:
+                a = a - 10.0 * max(abs(a), size)
+            n_lo = 0
+        else:
+            a, n_lo = lo, c.below(lo)
+        todo, lams, Phis, missed = [(a, hi, n_lo, n_hi)], [], [], 0
+        while todo:
+            x, y, nx, ny = todo.pop()
+            m = ny - nx
+            if m == 0:
+                continue
+            for share in (0.5, 0.4, 0.6, 0.45, 0.55, 0.3, 0.7):                 # a shift that is not at an eigenvalue
+                p = c.at(x + share * (y - x))
+                if p.certain:
+                    break
+            else:
+>               raise ShiftError(f"no shift between {x:.6g} and {y:.6g} is away from an eigenvalue")
+E               toporlogy.solvers.eigen.ShiftError: no shift between -1.03046e-14 and 1.50811e-14 is away from an eigenvalue
+
+src/toporlogy/solvers/eigen_count.py:252: ShiftError
+_____________________________ test_de6_bounds_hold _____________________________
+
+    def test_de6_bounds_hold() -> None:
+        """Disturbed vectors of pencils with single and repeated eigenvalues: every bound holds; a two by two pencil shows that
+        the quadratic bound is sharp; control: with a gap that is claimed too large it fails."""
+        rng, ratio, sines, tried = RNG(6), [], [], 0
+        for _ in range(60):
+            n, k = 40, 6
+            lam = np.sort(rng.uniform(1, 10, n))
+            if rng.random() < 0.5:
+                lam[2:4] = lam[2]                                                                              # a double one
+            L = np.tril(rng.normal(size=(n, n)), -1) * 0.1 + np.diag(rng.uniform(0.5, 2, n))
+            Q = np.linalg.qr(rng.normal(size=(n, n)))[0]
+            M, K = L @ L.T, L @ (Q * lam) @ Q.T @ L.T
+            Phi = sla.solve_triangular(L.T, Q, lower=False)                                                    # exact vectors
+            for eps in (1e-2, 1e-4, 1e-6):
+                V = Phi[:, :k] + eps * rng.normal(size=(n, k))
+                H, G = V.T @ K @ V, V.T @ M @ V
+                th, R = sla.eigh(0.5 * (H + H.T), 0.5 * (G + G.T))
+                e = enclosures(K, M, th, V @ R, others_above=float(lam[k]))
+                tried += k
+                room = 1e-13 * lam[-1]
+                assert (e.lower <= lam[:k] + room).all() and (lam[:k] <= e.upper + room).all()
+                half = 0.5 * (e.upper - e.lower)
+                ok = (half < 0.1) & (np.abs(th - lam[:k]) > 1e-12)
+                ratio += (np.abs(th - lam[:k]) / half)[ok].tolist()
+                for g in e.groups:
+                    if e.sine[g[0]] < 0.5:
+                        a = float(np.sin(subspace_angles((V @ R)[:, g], Phi[:, g], M).max()))
+                        sines.append(a / e.sine[g[0]])
+                        assert a <= e.sine[g[0]] * (1 + 1e-9) + 1e-13
+        g_, r = 1.0, 0.05
+        K2 = np.array([[0.0, r], [r, g_]])
+        true = float(np.linalg.eigvalsh(K2)[0])
+        honest = enclosures(K2, np.eye(2), np.zeros(1), np.eye(2)[:, :1], others_above=g_)
+        lie = enclosures(K2, np.eye(2), np.zeros(1), np.eye(2)[:, :1], others_above=10 * g_)
+        print("DE6 values", tried, "largest error over bound", max(ratio), "sine over bound", max(sines), "two by two", true / honest.lower[0],
+              "claimed gap", lie.lower[0], true)
+        assert max(ratio) <= 1 + 1e-6 and true / honest.lower[0] >= 0.9 and lie.lower[0] > true
+        m = cube(6)
+        K, M = matrices(m)
+        lam = sla.eigh(K.toarray(), M.toarray(), eigvals_only=True)
+        one = np.ones(m.n_elements)
+        th, V = m.solve_numpy(one, one, 12)
+        s = 0.5 * float(lam[11] + lam[12]) if lam[12] > lam[11] * 1.001 else float(th[-1]) * 1.0005
+        n = SpectrumCounter(K, M, m.elastic.elimination_order(), m.elastic.elimination_blocks()).below(s)
+        e = enclosures(K, M, th[:n], V[:, :n], others_above=s) if n <= 12 else None
+>       assert e is not None
+E       assert None is not None
+
+tests/toporlogy/test_eigen_count.py:251: AssertionError
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+FAILED tests/toporlogy/test_eigen_count.py::test_de1_counts - toporlogy.fem.m...
+FAILED tests/toporlogy/test_eigen_count.py::test_de2_repeated_eigenvalues_are_complete
+FAILED tests/toporlogy/test_eigen_count.py::test_de4_any_multiplicity - topor...
+FAILED tests/toporlogy/test_eigen_count.py::test_de5_every_mode_of_a_band[5]
+FAILED tests/toporlogy/test_eigen_count.py::test_de6_bounds_hold - assert Non...
+5 failed, 3 passed in 26.54s

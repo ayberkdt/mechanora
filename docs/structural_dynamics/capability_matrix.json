@@ -21,66 +21,93 @@
 "section": "1.1. Genelleştirilmiş özdeğer problemleri",
 "item": "Simetrik olmayan özdeğer problemleri.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
+"now": 3,
+"code": [
+"solvers/polynomial_eigen.py:quadratic_modes"
+],
+"tests": [
+"test_polynomial_eigen.py"
+],
 "note": "",
-"slice": ""
+"slice": "DY5"
 },
 {
 "wp": "WP01",
 "section": "1.1. Genelleştirilmiş özdeğer problemleri",
 "item": "Karmaşık özdeğerler.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
+"now": 3,
+"code": [
+"solvers/polynomial_eigen.py:quadratic_modes"
+],
+"tests": [
+"test_polynomial_eigen.py"
+],
 "note": "",
-"slice": ""
+"slice": "DY5"
 },
 {
 "wp": "WP01",
 "section": "1.1. Genelleştirilmiş özdeğer problemleri",
 "item": "Quadratic eigenvalue problems.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
+"now": 3,
+"code": [
+"solvers/polynomial_eigen.py:quadratic_modes",
+"solvers/polynomial_eigen.py:quadratic_modes_near"
+],
+"tests": [
+"test_polynomial_eigen.py"
+],
 "note": "",
-"slice": ""
+"slice": "DY5"
 },
 {
 "wp": "WP01",
 "section": "1.1. Genelleştirilmiş özdeğer problemleri",
 "item": "Polynomial eigenvalue problems.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
-"note": "",
-"slice": ""
+"now": 1,
+"code": [
+"solvers/polynomial_eigen.py:quadratic_modes"
+],
+"tests": [
+"test_polynomial_eigen.py"
+],
+"note": "yalnız ikinci derece",
+"slice": "DY5"
 },
 {
 "wp": "WP01",
 "section": "1.1. Genelleştirilmiş özdeğer problemleri",
 "item": "Sönümlü sistemlerin özdeğer problemleri.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
+"now": 3,
+"code": [
+"solvers/polynomial_eigen.py:quadratic_modes"
+],
+"tests": [
+"test_polynomial_eigen.py"
+],
 "note": "",
-"slice": ""
+"slice": "DY5"
 },
 {
 "wp": "WP01",
 "section": "1.1. Genelleştirilmiş özdeğer problemleri",
 "item": "Singüler kütle ve rijitlik matrisleri.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
+"now": 3,
+"code": [
+"solvers/polynomial_eigen.py:quadratic_modes",
+"solvers/eigen_count.py:SpectrumCounter"
+],
+"tests": [
+"test_polynomial_eigen.py",
+"test_eigen_count.py"
+],
 "note": "",
-"slice": ""
+"slice": "DY5"
 },
 {
 "wp": "WP01",
@@ -105,47 +132,57 @@
 "section": "1.1. Genelleştirilmiş özdeğer problemleri",
 "item": "Sıfıra yakın frekanslı modlar.",
 "before": 2,
-"now": 2,
+"now": 3,
 "code": [
-"solvers/eigen.py:shift_invert_modes"
+"solvers/eigen.py:shift_invert_modes",
+"solvers/eigen_count.py:modes_in_band"
 ],
 "tests": [
-"test_eigen.py"
+"test_eigen.py",
+"test_eigen_count.py"
 ],
 "note": "",
-"slice": ""
+"slice": "DY4"
 },
 {
 "wp": "WP01",
 "section": "1.1. Genelleştirilmiş özdeğer problemleri",
 "item": "Tekrarlı özdeğerler.",
 "before": 2,
-"now": 2,
+"now": 3,
 "code": [
 "solvers/eigen.py:eigen_report",
-"fem/modal.py:find_clusters"
+"fem/modal.py:find_clusters",
+"solvers/eigen_count.py:with_missed",
+"fem/modal.py:lowest_modes",
+"fem/buckling.py:largest_inverse_factors"
 ],
 "tests": [
 "test_eigen.py",
-"test_modal.py"
+"test_modal.py",
+"test_eigen_count.py"
 ],
-"note": "küme altuzayı karşılaştırılıyor; eksik kopya görülmüyor (F1)",
-"slice": ""
+"note": "F1 ve F7 onarıldı",
+"slice": "DY4"
 },
 {
 "wp": "WP01",
 "section": "1.1. Genelleştirilmiş özdeğer problemleri",
 "item": "Birbirine yakın özdeğer kümeleri.",
 "before": 2,
-"now": 2,
+"now": 3,
 "code": [
-"solvers/eigen.py:eigen_report"
+"solvers/eigen.py:eigen_report",
+"solvers/eigen_count.py:enclosures",
+"solvers/eigen_derivatives.py:mode_derivatives"
 ],
 "tests": [
-"test_eigen.py"
+"test_eigen.py",
+"test_eigen_count.py",
+"test_eigen_derivatives.py"
 ],
 "note": "",
-"slice": ""
+"slice": "DY4"
 },
 {
 "wp": "WP01",
@@ -167,70 +204,94 @@
 "section": "1.1. Genelleştirilmiş özdeğer problemleri",
 "item": "Özdeğerlerin koşulluluğu.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
+"now": 3,
+"code": [
+"solvers/polynomial_eigen.py:QuadraticModes"
+],
+"tests": [
+"test_polynomial_eigen.py"
+],
 "note": "",
-"slice": ""
+"slice": "DY5"
 },
 {
 "wp": "WP01",
 "section": "1.1. Genelleştirilmiş özdeğer problemleri",
 "item": "Spektral pertürbasyon teorisi.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
+"now": 3,
+"code": [
+"solvers/eigen_derivatives.py:group_rates",
+"solvers/eigen_derivatives.py:eigenvalue_hessian"
+],
+"tests": [
+"test_eigen_derivatives.py"
+],
 "note": "",
-"slice": ""
+"slice": "DY6"
 },
 {
 "wp": "WP01",
 "section": "1.1. Genelleştirilmiş özdeğer problemleri",
 "item": "Özdeğer ve özvektör duyarlılıkları.",
 "before": 2,
-"now": 2,
+"now": 3,
 "code": [
-"fem/modal.py:Modal"
+"fem/modal.py:Modal",
+"solvers/eigen_derivatives.py:mode_adjoint",
+"solvers/eigen_derivatives.py:mode_derivatives"
 ],
 "tests": [
-"test_modal.py"
+"test_modal.py",
+"test_eigen_derivatives.py"
 ],
 "note": "özdeğer türevi var, özvektör türevi yok",
-"slice": ""
+"slice": "DY6"
 },
 {
 "wp": "WP01",
 "section": "1.1. Genelleştirilmiş özdeğer problemleri",
 "item": "Özalana ait türevler.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
+"now": 3,
+"code": [
+"solvers/eigen_derivatives.py:mode_derivatives"
+],
+"tests": [
+"test_eigen_derivatives.py"
+],
 "note": "",
-"slice": ""
+"slice": "DY6"
 },
 {
 "wp": "WP01",
 "section": "1.1. Genelleştirilmiş özdeğer problemleri",
 "item": "Spektral projektörler.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
-"note": "",
-"slice": ""
+"now": 2,
+"code": [
+"solvers/eigen_derivatives.py:mode_derivatives"
+],
+"tests": [
+"test_eigen_derivatives.py"
+],
+"note": "projektörün türevi; projektörün kendisi yoğun cebirle, testte",
+"slice": "DY6"
 },
 {
 "wp": "WP01",
 "section": "1.1. Genelleştirilmiş özdeğer problemleri",
 "item": "Eigenvalue bounds ve hata tahminleri.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
+"now": 3,
+"code": [
+"solvers/eigen_count.py:enclosures"
+],
+"tests": [
+"test_eigen_count.py"
+],
 "note": "",
-"slice": ""
+"slice": "DY4"
 },
 {
 "wp": "WP01",
@@ -314,22 +375,30 @@
 "section": "1.1. Genelleştirilmiş özdeğer problemleri",
 "item": "Özdeğer koşulluluğu.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
+"now": 3,
+"code": [
+"solvers/polynomial_eigen.py:QuadraticModes"
+],
+"tests": [
+"test_polynomial_eigen.py"
+],
 "note": "",
-"slice": ""
+"slice": "DY5"
 },
 {
 "wp": "WP01",
 "section": "1.1. Genelleştirilmiş özdeğer problemleri",
 "item": "Spektral ayrım.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
-"note": "",
-"slice": ""
+"now": 2,
+"code": [
+"solvers/eigen_count.py:enclosures"
+],
+"tests": [
+"test_eigen_count.py"
+],
+"note": "simetrik problem",
+"slice": "DY4"
 },
 {
 "wp": "WP01",
@@ -377,11 +446,15 @@
 "section": "1.2. Gelişmiş özdeğer çözücüleri",
 "item": "Arnoldi.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
-"note": "",
-"slice": ""
+"now": 3,
+"code": [
+"solvers/polynomial_eigen.py:quadratic_modes_near"
+],
+"tests": [
+"test_polynomial_eigen.py"
+],
+"note": "kopyaları tamamlayan ikinci koşuyla",
+"slice": "DY5"
 },
 {
 "wp": "WP01",
@@ -458,11 +531,16 @@
 "section": "1.2. Gelişmiş özdeğer çözücüleri",
 "item": "Spectrum slicing.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
+"now": 3,
+"code": [
+"solvers/eigen_count.py:SpectrumCounter",
+"solvers/eigen_count.py:modes_in_band"
+],
+"tests": [
+"test_eigen_count.py"
+],
 "note": "",
-"slice": ""
+"slice": "DY4"
 },
 {
 "wp": "WP01",
@@ -551,15 +629,17 @@
 "section": "1.3. Gelişmiş modal analiz",
 "item": "Modal damping.",
 "before": 1,
-"now": 1,
+"now": 2,
 "code": [
-"fem/harmonic.py:modal_response"
+"fem/harmonic.py:modal_response",
+"solvers/polynomial_eigen.py:QuadraticModes"
 ],
 "tests": [
-"test_vibration.py"
+"test_vibration.py",
+"test_polynomial_eigen.py"
 ],
-"note": "kullanıcının verdiği oran",
-"slice": ""
+"note": "sönüm oranı karmaşık modlardan",
+"slice": "DY5"
 },
 {
 "wp": "WP01",

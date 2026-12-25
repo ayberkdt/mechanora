@@ -13,4 +13,11 @@ Erişim durumu 25 Aralık 2026. "Kapalı": bu oturumun ağ ayarı siteye izin ve
 
 **ED1 neden öncelikli:** geometri, malzeme, ölçüm düzeni ve ham veri açık; yapı basit; sınır koşulu (serbest) mesnet belirsizliği taşımıyor. Bilinmeyenler: ivmeölçerin kütlesi (sayfada yok), gerçek elastisite modülü (70 GPa anma değeri), iplerin etkisi.
 
+**ED1 için kör tahmin (25 Aralık 2026, DY8, `docs/olcumler/ed1_kor_tahmin.py`).** Kayıttaki anma değerleriyle (70 GPa, 0,33, 2700 kg/m³), ivmeölçerin kütlesi olmadan, 64 × 64 facet; ayrıklaştırma hatası ilk on iki modda en çok %0,4. Karşılaştırma: **NOT VERIFIED**. Veriye ulaşan kişi bu tabloyu değiştirmeden karşılaştırmalı; tahmin edilen büyüklükler tek bir E ile ölçeklenir (f ∝ √E), bu yüzden asıl sınama frekansların **oranlarıdır**.
+
+| Mod | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 |
+|:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| f (Hz) | 76,6 | 110,5 | 143,6 | 195,1 | 203,2 | 335,4 | 364,9 | 373,9 | 392,0 | 452,3 | 596,8 | 614,2 |
+| f / f₁ | 1 | 1,443 | 1,875 | 2,547 | 2,653 | 4,379 | 4,764 | 4,881 | 5,117 | 5,905 | 7,791 | 8,018 |
+
 **Eksik:** sönüm için sıcaklık ve frekans taramalı ölçüm, çok eksenli titreşim masası verisi, kusuru ölçülmüş silindir. Bunlar için açık veri aranmadı.

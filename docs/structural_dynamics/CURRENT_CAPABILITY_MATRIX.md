@@ -13,7 +13,7 @@ Sınıf 3 deneysel doğrulama anlamına gelmez: referans kapalı biçim, ikinci 
 
 | Paket | Konu | Madde | Önce 3 / 2 / 1 / 0 | Şimdi 3 / 2 / 1 / 0 |
 |:---|:---|---:|:---:|:---:|
-| [WP01](#wp01) | Spektral mekanik ve modal analiz | 71 | 13 / 16 / 6 / 36 | 16 / 13 / 6 / 36 |
+| [WP01](#wp01) | Spektral mekanik ve modal analiz | 71 | 13 / 16 / 6 / 36 | 32 / 12 / 6 / 21 |
 | [WP02](#wp02) | Rezonans ve frekans alanı | 52 | 1 / 7 / 6 / 38 | 1 / 7 / 6 / 38 |
 | [WP03](#wp03) | Sönüm | 22 | 0 / 4 / 7 / 11 | 0 / 4 / 7 / 11 |
 | [WP04](#wp04) | Zaman alanı ve doğrusal olmayan dinamik | 46 | 0 / 3 / 3 / 40 | 1 / 3 / 3 / 39 |
@@ -39,48 +39,48 @@ Spektral mekanik ve modal analiz.
 | Madde | Önce | Şimdi | Kod | Test | Dilim | Not |
 |:---|:---:|:---:|:---|:---|:---|:---|
 | Simetrik genelleştirilmiş özdeğer problemleri. | 2 | 2 | `fem/modal.py:lowest_modes`<br>`solvers/eigen.py:shift_invert_modes` | `test_modal.py`<br>`test_eigen.py` | — | F1: tekrarlı özdeğerin kopyaları sessizce kaçabiliyor |
-| Simetrik olmayan özdeğer problemleri. | 0 | 0 | — | — | — | — |
-| Karmaşık özdeğerler. | 0 | 0 | — | — | — | — |
-| Quadratic eigenvalue problems. | 0 | 0 | — | — | — | — |
-| Polynomial eigenvalue problems. | 0 | 0 | — | — | — | — |
-| Sönümlü sistemlerin özdeğer problemleri. | 0 | 0 | — | — | — | — |
-| Singüler kütle ve rijitlik matrisleri. | 0 | 0 | — | — | — | — |
+| Simetrik olmayan özdeğer problemleri. | 0 | 3 | `solvers/polynomial_eigen.py:quadratic_modes` | `test_polynomial_eigen.py` | DY5 | — |
+| Karmaşık özdeğerler. | 0 | 3 | `solvers/polynomial_eigen.py:quadratic_modes` | `test_polynomial_eigen.py` | DY5 | — |
+| Quadratic eigenvalue problems. | 0 | 3 | `solvers/polynomial_eigen.py:quadratic_modes`<br>`solvers/polynomial_eigen.py:quadratic_modes_near` | `test_polynomial_eigen.py` | DY5 | — |
+| Polynomial eigenvalue problems. | 0 | 1 | `solvers/polynomial_eigen.py:quadratic_modes` | `test_polynomial_eigen.py` | DY5 | yalnız ikinci derece |
+| Sönümlü sistemlerin özdeğer problemleri. | 0 | 3 | `solvers/polynomial_eigen.py:quadratic_modes` | `test_polynomial_eigen.py` | DY5 | — |
+| Singüler kütle ve rijitlik matrisleri. | 0 | 3 | `solvers/polynomial_eigen.py:quadratic_modes`<br>`solvers/eigen_count.py:SpectrumCounter` | `test_polynomial_eigen.py`<br>`test_eigen_count.py` | DY5 | — |
 | Rijit cisim modları. | 2 | 3 | `solvers/eigen.py:shift_invert_modes`<br>`fem/body_motion.py:rigid_motions`<br>`fem/body_motion.py:BodyMotion` | `test_eigen.py`<br>`test_body_motion.py` | DY3 | serbest cismin modlarının momentumu ölçülür |
-| Sıfıra yakın frekanslı modlar. | 2 | 2 | `solvers/eigen.py:shift_invert_modes` | `test_eigen.py` | — | — |
-| Tekrarlı özdeğerler. | 2 | 2 | `solvers/eigen.py:eigen_report`<br>`fem/modal.py:find_clusters` | `test_eigen.py`<br>`test_modal.py` | — | küme altuzayı karşılaştırılıyor; eksik kopya görülmüyor (F1) |
-| Birbirine yakın özdeğer kümeleri. | 2 | 2 | `solvers/eigen.py:eigen_report` | `test_eigen.py` | — | — |
+| Sıfıra yakın frekanslı modlar. | 2 | 3 | `solvers/eigen.py:shift_invert_modes`<br>`solvers/eigen_count.py:modes_in_band` | `test_eigen.py`<br>`test_eigen_count.py` | DY4 | — |
+| Tekrarlı özdeğerler. | 2 | 3 | `solvers/eigen.py:eigen_report`<br>`fem/modal.py:find_clusters`<br>`solvers/eigen_count.py:with_missed`<br>`fem/modal.py:lowest_modes`<br>`fem/buckling.py:largest_inverse_factors` | `test_eigen.py`<br>`test_modal.py`<br>`test_eigen_count.py` | DY4 | F1 ve F7 onarıldı |
+| Birbirine yakın özdeğer kümeleri. | 2 | 3 | `solvers/eigen.py:eigen_report`<br>`solvers/eigen_count.py:enclosures`<br>`solvers/eigen_derivatives.py:mode_derivatives` | `test_eigen.py`<br>`test_eigen_count.py`<br>`test_eigen_derivatives.py` | DY4 | — |
 | Modların ayrışması ve birleşmesi. | 1 | 1 | `solvers/eigen.py:track_sweep` | `test_eigen.py` | — | yalnız MAC ile kesişme |
-| Özdeğerlerin koşulluluğu. | 0 | 0 | — | — | — | — |
-| Spektral pertürbasyon teorisi. | 0 | 0 | — | — | — | — |
-| Özdeğer ve özvektör duyarlılıkları. | 2 | 2 | `fem/modal.py:Modal` | `test_modal.py` | — | özdeğer türevi var, özvektör türevi yok |
-| Özalana ait türevler. | 0 | 0 | — | — | — | — |
-| Spektral projektörler. | 0 | 0 | — | — | — | — |
-| Eigenvalue bounds ve hata tahminleri. | 0 | 0 | — | — | — | — |
+| Özdeğerlerin koşulluluğu. | 0 | 3 | `solvers/polynomial_eigen.py:QuadraticModes` | `test_polynomial_eigen.py` | DY5 | — |
+| Spektral pertürbasyon teorisi. | 0 | 3 | `solvers/eigen_derivatives.py:group_rates`<br>`solvers/eigen_derivatives.py:eigenvalue_hessian` | `test_eigen_derivatives.py` | DY6 | — |
+| Özdeğer ve özvektör duyarlılıkları. | 2 | 3 | `fem/modal.py:Modal`<br>`solvers/eigen_derivatives.py:mode_adjoint`<br>`solvers/eigen_derivatives.py:mode_derivatives` | `test_modal.py`<br>`test_eigen_derivatives.py` | DY6 | özdeğer türevi var, özvektör türevi yok |
+| Özalana ait türevler. | 0 | 3 | `solvers/eigen_derivatives.py:mode_derivatives` | `test_eigen_derivatives.py` | DY6 | — |
+| Spektral projektörler. | 0 | 2 | `solvers/eigen_derivatives.py:mode_derivatives` | `test_eigen_derivatives.py` | DY6 | projektörün türevi; projektörün kendisi yoğun cebirle, testte |
+| Eigenvalue bounds ve hata tahminleri. | 0 | 3 | `solvers/eigen_count.py:enclosures` | `test_eigen_count.py` | DY4 | — |
 | Özdeğer artığı. | 3 | 3 | `solvers/eigen.py:eigen_report` | `test_eigen.py` | — | — |
 | Normalize edilmiş backward error. | 3 | 3 | `solvers/eigen.py:eigen_report` | `test_eigen.py` | — | — |
 | Rayleigh quotient tutarlılığı. | 3 | 3 | `solvers/eigen.py:eigen_report` | `test_eigen.py` | — | — |
 | Ortogonallik hatası. | 3 | 3 | `solvers/eigen.py:eigen_report` | `test_eigen.py` | — | — |
 | Kütle normalizasyonu. | 3 | 3 | `solvers/eigen.py:eigen_report`<br>`fem/modal.py:lowest_modes` | `test_eigen.py`<br>`test_modal.py` | — | — |
-| Özdeğer koşulluluğu. | 0 | 0 | — | — | — | — |
-| Spektral ayrım. | 0 | 0 | — | — | — | — |
+| Özdeğer koşulluluğu. | 0 | 3 | `solvers/polynomial_eigen.py:QuadraticModes` | `test_polynomial_eigen.py` | DY5 | — |
+| Spektral ayrım. | 0 | 2 | `solvers/eigen_count.py:enclosures` | `test_eigen_count.py` | DY4 | simetrik problem |
 | Mod kümesi güvenilirliği. | 2 | 2 | `solvers/eigen.py:eigen_report` | `test_eigen.py` | — | kümenin tam olduğu kanıtlanmıyor |
 | Fiziksel yorumlama sınırları. | 0 | 0 | — | — | — | — |
 | Lanczos. | 3 | 3 | `fem/modal.py:lowest_modes` | `test_modal.py` | — | ARPACK, tek vektör |
-| Arnoldi. | 0 | 0 | — | — | — | — |
+| Arnoldi. | 0 | 3 | `solvers/polynomial_eigen.py:quadratic_modes_near` | `test_polynomial_eigen.py` | DY5 | kopyaları tamamlayan ikinci koşuyla |
 | Shift-and-invert. | 3 | 3 | `solvers/eigen.py:shift_invert_modes` | `test_eigen.py` | — | — |
 | LOBPCG. | 0 | 0 | — | — | — | — |
 | Block Krylov methods. | 0 | 0 | — | — | — | — |
 | Jacobi–Davidson. | 0 | 0 | — | — | — | — |
 | Subspace iteration. | 0 | 0 | — | — | — | — |
 | Rayleigh quotient iteration. | 0 | 0 | — | — | — | — |
-| Spectrum slicing. | 0 | 0 | — | — | — | — |
+| Spectrum slicing. | 0 | 3 | `solvers/eigen_count.py:SpectrumCounter`<br>`solvers/eigen_count.py:modes_in_band` | `test_eigen_count.py` | DY4 | — |
 | Preconditioned eigensolvers. | 0 | 0 | — | — | — | — |
 | Matrix-free modal analysis. | 0 | 0 | — | — | — | — |
 | Natural frequencies. | 3 | 3 | `fem/modal.py:Modal`<br>`optimization/mesh_responses.py:MeshModal`<br>`fem/laminated_shell.py:LaminatedShell` | `test_modal.py`<br>`test_mesh_responses.py`<br>`test_laminated_shell.py` | — | üç ayrı yol |
 | Mode shapes. | 3 | 3 | `fem/modal.py:Modal` | `test_modal.py` | — | — |
 | Modal mass. | 1 | 1 | `fem/modal.py:lowest_modes` | `test_modal.py` | — | yalnız kütle normalizasyonu |
 | Modal stiffness. | 0 | 0 | — | — | — | — |
-| Modal damping. | 1 | 1 | `fem/harmonic.py:modal_response` | `test_vibration.py` | — | kullanıcının verdiği oran |
+| Modal damping. | 1 | 2 | `fem/harmonic.py:modal_response`<br>`solvers/polynomial_eigen.py:QuadraticModes` | `test_vibration.py`<br>`test_polynomial_eigen.py` | DY5 | sönüm oranı karmaşık modlardan |
 | Modal participation factors. | 2 | 3 | `fem/base_motion.py:base_motion`<br>`fem/modal.py:Modal` | `test_base_motion.py`<br>`test_body_motion.py` | DY3 | ötelenme ve taban dönmesi |
 | Effective modal mass. | 2 | 3 | `fem/base_motion.py:BaseMotion`<br>`fem/modal.py:Modal` | `test_base_motion.py`<br>`test_body_motion.py` | DY3 | F4 onarıldı; altı yönlü rapor DY8 |
 | Cumulative effective mass. | 0 | 0 | — | — | — | — |

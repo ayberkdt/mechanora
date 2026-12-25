@@ -1,0 +1,153 @@
+DA1 {'consistent': 6.574740751830177e-13, 'lumped': 4.3076653355456074e-14} over exact {'consistent': array([0.00080345, 0.00724943, 0.02023692]), 'lumped': array([-0.00080293, -0.00720784, -0.01991917])} mean of the frequencies [4.83095040e-08 3.86452378e-06 2.90478445e-05] mass 7.75
+.DA2 everything 2.1316282072803006e-14 {'transverse': array([0.61300727, 0.18880362, 0.06506607]), 'axial': np.float64(0.810569468658917), 'root': np.float64(0.9711188309803276), 'f1': np.float64(-0.001001888103745796)} modes for 90 % [9 4 0] held [0.00288675 0.00288675 0.00865103]
+.DA3 Q4 [ 44.69190714 130.54875417 162.72838266 247.76885319 383.91545373
+ 391.89530595] [0.00154421 0.0039895  0.00017445 0.00698579 0.01056977 0.00116316] proved below 466.2225313465981 widest bound 6.06674710468269e-11
+.DA3 Q9 [ 44.62051383 130.02430657 162.69384005 246.0347632  379.874571
+ 391.42260052] [-5.57149788e-05 -4.37855243e-05 -3.78607831e-05 -6.19256372e-05
+ -6.69360301e-05 -4.44499171e-05] proved below 461.9174708249414 widest bound 9.236433839987512e-11
+.DA3 T6 [ 44.62452228 130.04231038 162.69967003 246.10174225 380.05617249
+ 391.44596908] [ 3.41141435e-05  9.46733586e-05 -2.02808783e-06  2.10291596e-04
+  4.11088407e-04  1.52490238e-05] proved below 462.1411581403927 widest bound 8.680811625083606e-11
+.DA4 critical force over Euler 0.9934251845967899 λ₁/λ₀ − (1 − P/P_c) [-0.000749245590518699, 7.047536279780608e-05, 9.402992669638177e-05, 3.388706217764825e-05, 3.748670548794986e-10, -3.751131521511135e-10, -0.00028284835344416503, -4.04769858383027] negative against buckled [(0, 0), (0, 0), (0, 0), (0, 0), (0, 0), (1, 1), (1, 1), (2, 2)]
+.DA5 [ 3.19456473e-05 -8.63804924e-03] energy 9.769962616701378e-15 5.329070518200751e-15 as a point 0.2506284036759332
+FDA6 share that takes part [0.79128191 0.67854292 0.58728599 0.03595138 0.03602282 0.05745554] strip 0.058823529411764705 λ [6.34945200e-17 9.11143052e-17 1.03596926e-16 8.34676878e-05] held [2.84217094e-14 2.84217094e-14 0.00000000e+00]
+.FF.
+=================================== FAILURES ===================================
+__________________________ test_da5_object_on_a_beam ___________________________
+
+    def test_da5_object_on_a_beam() -> None:
+        """A body with mass, offset and rotary inertia on the end of a massless beam: two frequencies from the flexibility of the
+        beam; the mass matrix gives the energy of every rigid motion; as a point the offset is lost."""
+        m = cantilever((80, 4), 0.25)
+        X = np.asarray(m.domain.node_coords(), float)
+        L, EI, GA = 20.0, 1 / 12, 0.5 * 5 / 6
+        tip = np.flatnonzero(np.abs(X[:, 0] - L) < 1e-9)
+        body = MassDistribution.from_inertia(2.0, [L + 1.5, 0.5, 0.0], np.diag([1.0, 1.0, 3.0]))
+        A = carried_mass(X, tip, body)
+        r = modal_analysis(structural_model(m, 1.0, 1e-9).plus(M=A), 2)
+        C = np.array([[L ** 3 / 3 / EI + L / GA, L ** 2 / 2 / EI], [L ** 2 / 2 / EI, L / EI]])                      # flexibility at the end
+        e = 1.5
+        Mt = np.array([[2.0, 2.0 * e], [2.0 * e, 3.0 + 2.0 * e * e]])
+        want = 1.0 / np.sort(np.linalg.eigvals(C @ Mt).real)[::-1]
+        R = rigid_motions(X, body.centre[:2])
+        energy = float(np.abs(R.T @ (A @ R) - np.diag([2.0, 2.0, 3.0])).max())
+        d3 = Domain((3, 2, 2), h=1.0)
+        X3 = np.asarray(d3.node_coords(), float)
+        B = np.random.default_rng(3).normal(size=(3, 3))
+        b3 = MassDistribution.from_inertia(1.7, [4.0, 2.0, -1.0], np.trace(B @ B.T) * np.eye(3) - B @ B.T)
+        A3 = carried_mass(X3, np.flatnonzero(X3[:, 0] == 3), b3)
+        R3 = rigid_motions(X3, b3.centre)
+        w3 = np.zeros((6, 6))
+        w3[:3, :3], w3[3:, 3:] = 1.7 * np.eye(3), b3.inertia
+        energy3 = float(np.abs(R3.T @ (A3 @ R3) - w3).max())
+        point = modal_analysis(structural_model(m, 1.0, 1e-9).plus(M=carried_mass(X, tip, MassDistribution.from_inertia(2.0, [L, 0.5, 0], np.eye(3) * 1e-6))), 1)
+        print("DA5", r.eigenvalue[:2] / want - 1, "energy", energy, energy3, "as a point", point.eigenvalue[0] / want[0] - 1)
+>       assert np.abs(r.eigenvalue[:2] / want - 1).max() <= 5e-3 and max(energy, energy3) <= 1e-12 and point.eigenvalue[0] / want[0] - 1 >= 0.05
+E       AssertionError: assert (np.float64(0.00863804923728173) <= 0.005)
+E        +  where np.float64(0.00863804923728173) = <built-in method max of numpy.ndarray object at 0x7fce35a876f0>()
+E        +    where <built-in method max of numpy.ndarray object at 0x7fce35a876f0> = array([3.19456473e-05, 8.63804924e-03]).max
+E        +      where array([3.19456473e-05, 8.63804924e-03]) = <ufunc 'absolute'>(((array([1.24767855e-05, 6.85634956e-03]) / array([1.24763869e-05, 6.91609110e-03])) - 1))
+E        +        where <ufunc 'absolute'> = np.abs
+
+tests/toporlogy/test_modal_analysis.py:160: AssertionError
+_______________________________ test_da7_shells ________________________________
+
+    def test_da7_shells() -> None:
+        """A square plate of isotropic layers on simple supports: Navier's frequencies with their double ones; a short cylinder:
+        every mode with waves around it is double."""
+        a, t = 1.0, 0.01
+        plate = flat_rectangle(a, a, 20, 20)
+        P = plate.nodes
+        rim = np.flatnonzero((np.abs(P[:, :2]) < 1e-9).any(1) | (np.abs(P[:, :2] - a) < 1e-9).any(1))
+        s = LaminatedShell(plate, LaminateSection.isotropic(70e9, 0.3, t, rho=2700.0), np.unique(np.r_[6 * rim, 6 * rim + 1, 6 * rim + 2]))
+>       r = modal_analysis(structural_model(s), 6)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_modal_analysis.py:189: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/toporlogy/fem/modal_analysis.py:208: in modal_analysis
+    c = certified_modes(model.K, model.M, k, model.order, model.blocks, tol)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/solvers/eigen_count.py:431: in certified_modes
+    e = enclosures(c.K, c.M, lam, Phi, others_above=s)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/solvers/eigen_count.py:349: in enclosures
+    W = _mass_norms(M, np.asarray(K @ Phi - (M @ Phi) * lam))
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+M = <Compressed Sparse Row sparse matrix of dtype 'float64'
+	with 16517 stored elements and shape (2406, 2406)>
+R = array([[-2.70477054e-12,  1.26743130e-11,  1.15977505e-11,
+        -1.64089992e-11,  2.66114203e-12, -6.57834898e-12],...,  4.42512792e-14,  4.59888000e-14,
+         1.72761082e-15,  5.09534820e-14, -2.71414458e-14]],
+      shape=(2406, 6))
+
+    def _mass_norms(M: sp.csr_matrix, R: np.ndarray) -> np.ndarray:
+        """RᵀM⁻¹R by conjugate gradients with the diagonal of M, which is close to M whatever the mesh."""
+        d = M.diagonal()
+        if not (d > 0.0).all():
+>           raise ValueError("bounds need a mass on every unknown")
+E           ValueError: bounds need a mass on every unknown
+
+src/toporlogy/solvers/eigen_count.py:312: ValueError
+_____________________________ test_da8_from_a_file _____________________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-12/test_da8_from_a_file0')
+
+    def test_da8_from_a_file(tmp_path: Any) -> None:
+        cfg = {"domain": {"type": "box", "shape": [24, 12]}, "material": {"E0": 1.0, "nu": 0.3, "rho": 1.0},
+               "supports": [{"type": "fixed", "where": {"type": "plane", "axis": "x", "at": "min"}}],
+               "load_cases": [{"loads": [{"type": "force", "where": {"type": "point", "at": ["max", "mid"]}, "force": [-1e-3, 0.0]}]}],
+               "chain": [{"type": "density_filter", "rmin": 1.5}, {"type": "heaviside_projection", "beta": 8}], "objective": "compliance",
+               "constraints": [{"response": "volume", "upper": 0.5}], "optimizer": "mma", "run": {"max_iter": 8},
+               "post": [{"type": "modal_report", "n_modes": 5}, {"type": "modal_report", "n_modes": 5, "preload": 1.0}]}
+        setup = build_setup(cfg)
+        res = setup.study.run(max_iter=8)
+>       out = [step(res, setup.study, tmp_path) for _, step in setup.post]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_modal_analysis.py:210: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/toporlogy/configuration/components/mechanical.py:344: in step
+    r = modal_analysis(s, int(n_modes))
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/modal_analysis.py:208: in modal_analysis
+    c = certified_modes(model.K, model.M, k, model.order, model.blocks, tol)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/solvers/eigen_count.py:431: in certified_modes
+    e = enclosures(c.K, c.M, lam, Phi, others_above=s)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/solvers/eigen_count.py:349: in enclosures
+    W = _mass_norms(M, np.asarray(K @ Phi - (M @ Phi) * lam))
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+M = <Compressed Sparse Row sparse matrix of dtype 'float64'
+	with 10360 stored elements and shape (624, 624)>
+R = array([[-4.75628852e-24,  2.06795153e-24, -2.48154184e-24,
+         0.00000000e+00,  3.30872245e-24],
+       [ 0.00000...
+       [-1.32348898e-23, -2.64697796e-23,  7.44462551e-24,
+        -2.64697796e-23, -3.30872245e-23]], shape=(624, 5))
+
+    def _mass_norms(M: sp.csr_matrix, R: np.ndarray) -> np.ndarray:
+        """RᵀM⁻¹R by conjugate gradients with the diagonal of M, which is close to M whatever the mesh."""
+        d = M.diagonal()
+        if not (d > 0.0).all():
+>           raise ValueError("bounds need a mass on every unknown")
+E           ValueError: bounds need a mass on every unknown
+
+src/toporlogy/solvers/eigen_count.py:312: ValueError
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+FAILED tests/toporlogy/test_modal_analysis.py::test_da5_object_on_a_beam - As...
+FAILED tests/toporlogy/test_modal_analysis.py::test_da7_shells - ValueError: ...
+FAILED tests/toporlogy/test_modal_analysis.py::test_da8_from_a_file - ValueEr...
+3 failed, 8 passed in 2.54s

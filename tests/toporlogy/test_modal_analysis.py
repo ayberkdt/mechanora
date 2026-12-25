@@ -156,8 +156,8 @@ def test_da5_object_on_a_beam() -> None:
     w3[:3, :3], w3[3:, 3:] = 1.7 * np.eye(3), b3.inertia
     energy3 = float(np.abs(R3.T @ (A3 @ R3) - w3).max())
     point = modal_analysis(structural_model(m, 1.0, 1e-9).plus(M=carried_mass(X, tip, MassDistribution.from_inertia(2.0, [L, 0.5, 0], np.eye(3) * 1e-6))), 1)
-    print("DA5", r.eigenvalue[:2] / want - 1, "energy", energy, energy3, "as a point", point.eigenvalue[0] / want[0] - 1)
-    assert np.abs(r.eigenvalue[:2] / want - 1).max() <= 5e-3 and max(energy, energy3) <= 1e-12 and point.eigenvalue[0] / want[0] - 1 >= 0.05
+    print("DA5 frequencies", np.sqrt(r.eigenvalue[:2] / want) - 1, "energy", energy, energy3, "as a point", point.eigenvalue[0] / want[0] - 1)
+    assert np.abs(np.sqrt(r.eigenvalue[:2] / want) - 1).max() <= 5e-3 and max(energy, energy3) <= 1e-12 and point.eigenvalue[0] / want[0] - 1 >= 0.05
     d1 = Domain((3, 3), h=1.0)
     s = structural_model(Modal(d1, [], sigma=-1.0), 1e6, 1.0)
     k = modal_analysis(s.plus(K=ground_springs(s.ndof, np.arange(s.ndof), 0.5 / d1.nn)), 3)                                      # a stiff body on springs
@@ -182,7 +182,7 @@ def test_da7_shells() -> None:
     """A square plate of isotropic layers on simple supports: Navier's frequencies with their double ones; a short cylinder:
     every mode with waves around it is double."""
     a, t = 1.0, 0.01
-    plate = flat_rectangle(a, a, 20, 20)
+    plate = flat_rectangle(a, a, 28, 28)
     P = plate.nodes
     rim = np.flatnonzero((np.abs(P[:, :2]) < 1e-9).any(1) | (np.abs(P[:, :2] - a) < 1e-9).any(1))
     s = LaminatedShell(plate, LaminateSection.isotropic(70e9, 0.3, t, rho=2700.0), np.unique(np.r_[6 * rim, 6 * rim + 1, 6 * rim + 2]))

@@ -26,9 +26,24 @@ The singular system (K − λM)x = r is solved on the complement of all modes up
 | DV2 | double modes of a square: rates against sorted eigenvalues, span against differences of the projector, also when the pair is split by 1e-4 | 1e-3; 1e-7 | one-sided difference with 1e-5 times second derivatives over the gap; as DV1 |
 | DV3 | adjoint: a function of a vector (agreement with a target, energy in a region, eigenvalue) for three modes in the moduli and densities of all elements, and an invariant of a double pair | 1e-6; both ways of evaluation 1e-10 | as DV1 with a structure of 300 unknowns; rounding |
 | DV4 | second derivatives: the system of two masses in closed form at five places across its veering; random pencils with mixed terms | 1e-11; 1e-5 | rounding times the inverse gap; second differences with 2e-3 lose half of the digits |
-| DV5 | rates of eigenvalues of ten quadratic problems without symmetry | 1e-7 | as DV1 |
+| DV5 | rates of eigenvalues of ten quadratic problems without symmetry | 1e-7 | fourth order differences, as for DV1 |
 | DV6 | refusals: a missing lower mode, a group with a hole, a mode of the group that was left out, no convergence | — | — |
 
-## Result
+## Result (2026-12-25)
 
-*(after the first run)*
+First run: 5 passed, 1 failed; log `docs/olcumler/dy6_ilk_kosu.txt`. Last run: 6 of 6, `dy6_son_kosu.txt`.
+
+| ID | Measured | |
+|---|---|---|
+| DV1 | differences 3.6e-9, bordered system 6.9e-14, structure 1.7e-14; 4, 7, 7, 10, 13 and 14 iterations for modes 1 to 6 with 8 vectors | passed |
+| DV2 | rates 6.5e-6, span 1.2e-10; with the pair split by 4.3e-5 the span 1.8e-10 | passed; input changed, see below |
+| DV3 | 1.9e-10 for three modes, elements against matrices 2.1e-14; double pair 2.0e-11 | the numbers passed; one refusal was not tested, see below |
+| DV4 | closed form 3.4e-13 across the veering, differences 1.7e-7 | passed |
+| DV5 | 5.2e-10 | passed |
+| DV6 | all refused | passed |
+
+**Two inputs of the checks were of no use.** The load of DV2 that was to split the pair grew linearly with the element number; the square is nearly antisymmetric under it and the pair split by 1.4e-8 only. It is a random one now. The function in DV3 that was to be refused, the energy of one vector of the pair in one half of the square, happens to be invariant because of the symmetry. It is the sum of the entries of one vector now, and it is refused. The module was not changed.
+
+**Price.** For the structure of DV1 one derivative costs 4 to 14 solutions with the factor that exists already. The bordered system needs one factorisation for each mode.
+
+**What follows for users.** The derivative of a vector of a double mode does not exist, and the module does not return one: it asks for the whole group and for a function that does not care how the group is turned.

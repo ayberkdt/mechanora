@@ -28,12 +28,32 @@ Sparse: Arnoldi with a shift on (x, λx), in which only Q(σ) is factorised; cop
 | DQ2 | singular M: roots 1/3, 1/2, 1, ±i, ∞; a free damped block with six zero eigenvalues split off and six more | 1e-13; numbers exact, zeros 1e-10, others 1e-10 | rounding; rounding times the condition, 1e3 |
 | DQ3 | 150 constructed problems with roots in closed form, up to two at zero and two at infinity: numbers, error over κ·eps, backward error, left vectors | exact; 50; 1e-14; 1e-13 | first order perturbation theory with a backward error of a few eps·√n |
 | DQ4 | five sets of units with sizes from 1e-3 to 1e11, weak and strong dampers: backward error; **control:** the pencil without scaling | 1e-14; at least 1e-10 for one of them | as DQ3; the scaling is the reason for the method |
-| DQ5 | proportional damping in closed form, also beyond critical; round shaft in its turning frame, ±i(ω ± Ω); internal damping makes it unstable above ω and not below | 50 κ·eps; 1e-13; exact verdicts | as DQ3 |
+| DQ5 | proportional damping in closed form, also beyond critical; round shaft in its turning frame, ±i(ω ± Ω); internal damping makes it unstable above ω and not below | 50 κ·eps; 1e-13; exact verdicts | first order perturbation theory, as for DQ3 |
 | DQ6 | sparse against dense for a cantilever with dashpots, gyroscopic coupling and an unsymmetric term, four shifts, left vectors, condition | 1e-11; residuals 1e-13; condition within 50 % | rounding times the condition; the norms of sparse matrices are estimates |
 | DQ6b | four equal structures, k = 2, 4 … 24: complete; **control:** one run of the library | none incomplete; at least 3 incomplete | separates a copy from rounding |
 | DQ7 | left vectors: derivative of λ against differences for 20 random problems | 1e-4 | central differences with 1e-4: h² times third derivatives of order κ² |
 | DQ8 | refusals | — | — |
 
-## Result
+## Result (2026-12-25)
 
-*(after the first run)*
+First run: 6 passed, 3 failed; log `docs/olcumler/dy5_ilk_kosu.txt`. Last run: 9 of 9, `dy5_son_kosu.txt`. Nothing in the solver was wrong; the three failures are mistakes of the checks.
+
+| ID | Measured | |
+|---|---|---|
+| DQ1 | 44 eigenvalues 8.6e-13 at most; weave speed 1.1e-14, capsize speed 0; double root 1.8e-7 with κ = 4.2e8; stable at 5 m/s, unstable at 3 and 8 | the table passed; a further line of the test failed, see below |
+| DQ2 | five finite roots 1.1e-15, one infinite; free body: 6 zeros split off, 12 in all, the largest 7.6e-16; others 5.2e-14 | passed |
+| DQ3 | numbers of zero and infinite roots right in 150 of 150; error 3.4 κ·eps at most; backward error 8.9e-16 | passed |
+| DQ4 | backward error 8.9e-16 for all five sets of units; without scaling 7.9e-15, 2.6e-4, 1.1e-9, 5.7e-8 and 1.6e-6 | passed |
+| DQ5 | 8.0 κ·eps at most, 128 real eigenvalues beyond critical damping; shaft 8.9e-16; stable at 0.5 and 0.95 ω, unstable at 1.05 and 2 ω | passed; the test compared 0.95 with 0.9499999999999998 |
+| DQ6 | 9.2e-15 at most, backward error 3.7e-14, left vectors 9.3e-16 | passed |
+| DQ6b | one run is incomplete in 6 of 12 cases, the module in none | passed |
+| DQ7 | 7.9e-6 | **missed as registered** (2.0e-4 with the step 1e-4), see below |
+| DQ8 | all refused | passed |
+
+**DQ1.** I had added κ ≤ 1e3 at 5 m/s to the test, as a contrast to the double root, without writing it into the table. The capsize eigenvalue −0.323 has κ = 2.5e3 there, because it is small against the others. The contrast is now 1e4.
+
+**DQ7.** The third derivative of an eigenvalue grows like κ³ and not κ², so that the step was too long. With 2e-5 the error is smaller by the square of the ratio, as it must be.
+
+**Speed.** The first version took left vectors from one singular value decomposition per eigenvalue, 77 s for 336 unknowns. They now come from the same algorithm applied to the adjoint matrices, and the norms are computed once: 6 s for all 672 eigenvalues with both sets of vectors (one core), of which the QZ algorithm takes most.
+
+**What follows for users.** `stable` is a verdict on λ²M + λC + K and nothing else: no gyroscopic term that was left out can show up in it. Without scaling, a structure in SI units can lose twelve of its sixteen digits.

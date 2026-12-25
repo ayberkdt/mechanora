@@ -37,6 +37,7 @@ from typing import Any
 
 import numpy as np
 import scipy.linalg as sla
+import scipy.optimize as sopt
 import scipy.sparse as sp
 import scipy.sparse.linalg as spla
 
@@ -107,12 +108,13 @@ def _three(M: Any, C: Any, K: Any) -> tuple[Any, Any, Any]:
     return out[0], out[1], out[2]
 
 
-def polynomial_residual(M: Any, C: Any, K: Any, lam: np.ndarray, X: np.ndarray, left: bool = False) -> np.ndarray:
+def polynomial_residual(M: Any, C: Any, K: Any, lam: np.ndarray, X: np.ndarray, left: bool = False,
+                        norms: tuple[float, float, float] | None = None) -> np.ndarray:
     """Backward errors (k,) of the pairs (λ, x), or of (λ, y) with yᴴQ(λ) = 0 for ``left`` (module notes). For λ = ∞
-    the pair belongs to M x = 0."""
+    the pair belongs to M x = 0. ``norms``: those of M, C and K where they are known."""
     M, C, K = (A.conj().T if left else A for A in _three(M, C, K))
     lam = np.asarray(np.conj(lam) if left else lam, complex)
-    m, c, k = _norm(M), _norm(C), _norm(K)
+    m, c, k = (_norm(M), _norm(C), _norm(K)) if norms is None else norms
     fin = np.isfinite(lam)
     s, a = np.where(fin, lam, 0.0), np.abs(np.where(fin, lam, 0.0))
     big = a > 1.0                                                        # reversed polynomial: no overflow
@@ -126,8 +128,9 @@ def polynomial_residual(M: Any, C: Any, K: Any, lam: np.ndarray, X: np.ndarray, 
     return np.asarray(np.linalg.norm(R, axis=0) / np.maximum(size * np.linalg.norm(X, axis=0), 1e-300))
 
 
-def _condition(M: Any, C: Any, K: Any, lam: np.ndarray, X: np.ndarray, Y: np.ndarray) -> np.ndarray:
-    m, c, k = _norm(M), _norm(C), _norm(K)
+def _condition(M: Any, C: Any, K: Any, lam: np.ndarray, X: np.ndarray, Y: np.ndarray,
+               norms: tuple[float, float, float]) -> np.ndarray:
+    m, c, k = norms
     a = np.abs(lam)
     with np.errstate(divide="ignore", invalid="ignore", over="ignore"):
         d = np.einsum("ij,ij->j", Y.conj(), 2.0 * lam * (M @ X) + C @ X)
@@ -216,20 +219,31 @@ def quadratic_modes(M: Any, C: Any, K: Any, left: bool = True, refine: bool = Tr
                     ) -> QuadraticModes:
     """All 2n eigenvalues of (λ²M + λC + K) x = 0 by dense algebra (module notes). ``refine``: one step of Newton's
     method on every finite pair that is not at rounding; ``rtol``: ranks of M and K are decided at rtol·‖·‖ (default
-    n·eps)."""
+    n·eps). ``left``: also the left vectors, which are the right ones of the problem with the matrices Mᴴ, Cᴴ, Kᴴ."""
     M, C, K = (A.toarray() if sp.issparse(A) else A for A in _three(M, C, K))
-    m, c, k = _norm(M), _norm(C), _norm(K)
-    n = M.shape[0]
-    if m == 0.0 and c == 0.0:
+    if not (M.any() or C.any()):
         raise ValueError("M and C are both zero: there is no eigenvalue")
+    size = (_norm(M), _norm(C), _norm(K))
+    lam, X, zeros, infs = _all_pairs(M, C, K, size, refine, rtol)
+    Y, cond = None, np.full(lam.size, np.nan)
+    if left:
+        other, W, _, _ = _all_pairs(M.conj().T, C.conj().T, K.conj().T, size, refine, rtol)
+        Y = _left_vectors(M, C, K, size, lam, X, np.conj(other), W)
+        cond = _condition(M, C, K, lam, X, Y, size)
+    return QuadraticModes(lam, X, Y, polynomial_residual(M, C, K, lam, X, norms=size), cond, zeros, infs)
+
+
+def _all_pairs(M: np.ndarray, C: np.ndarray, K: np.ndarray, size: tuple[float, float, float], refine: bool,
+               rtol: float | None) -> tuple[np.ndarray, np.ndarray, int, int]:
+    """(λ, X, zeros, infinities) by growing modulus; ``size``: the norms of the three matrices."""
+    (m, c, k), n = size, M.shape[0]
     ratio = c / math.sqrt(m * k) if m > 0.0 and k > 0.0 else math.inf
     if ratio <= 10.0 or m == 0.0 or k == 0.0:
         gamma = math.sqrt(k / m) if m > 0.0 and k > 0.0 else (k / c if k > 0.0 else c / m) if c > 0.0 else 1.0
         lam, X, zeros, infs = _solve_scaled(M, C, K, gamma if gamma > 0.0 else 1.0, rtol)
     else:                                                                # strong damping: two groups, each its scaling
         cut = math.sqrt(k / m)
-        big = _solve_scaled(M, C, K, c / m, rtol)
-        low = _solve_scaled(M, C, K, k / c, rtol)
+        big, low = _solve_scaled(M, C, K, c / m, rtol), _solve_scaled(M, C, K, k / c, rtol)
         zeros, infs = low[2], big[3]
         ob = np.argsort(-np.abs(big[0]), kind="stable")[:n]
         ol = np.argsort(np.abs(low[0]), kind="stable")[:n]
@@ -239,22 +253,16 @@ def quadratic_modes(M: Any, C: Any, K: Any, left: bool = True, refine: bool = Tr
             lam, X, zeros, infs = _solve_scaled(M, C, K, cut, rtol)
     lam, X = np.asarray(lam, complex), np.asarray(X, complex)
     if refine:
-        lam, X = _newton(M, C, K, lam, X)
+        lam, X = _newton(M, C, K, size, lam, X)
     order = np.lexsort((np.where(np.isfinite(lam), lam.imag, 0.0), np.abs(lam)))
-    lam, X = lam[order], X[:, order]
-    Y = None
-    if left:
-        Y = _left_vectors(M, C, K, lam, X)
-    eta = polynomial_residual(M, C, K, lam, X)
-    cond = np.full(lam.size, np.nan) if Y is None else _condition(M, C, K, lam, X, Y)
-    return QuadraticModes(lam, X, Y, eta, cond, zeros, infs)
+    return lam[order], X[:, order], zeros, infs
 
 
-def _newton(M: np.ndarray, C: np.ndarray, K: np.ndarray, lam: np.ndarray, X: np.ndarray
-            ) -> tuple[np.ndarray, np.ndarray]:
+def _newton(M: np.ndarray, C: np.ndarray, K: np.ndarray, size: tuple[float, float, float], lam: np.ndarray,
+            X: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     """One Newton step on [Q(λ)x, xᴴx − 1] for the pairs that are not at rounding; kept where it helps."""
     n = M.shape[0]
-    eta = polynomial_residual(M, C, K, lam, X)
+    eta = polynomial_residual(M, C, K, lam, X, norms=size)
     lam, X = lam.copy(), X.copy()
     for i in np.flatnonzero(np.isfinite(lam) & (lam != 0.0) & (eta > 4.0 * np.finfo(float).eps)):
         s, x = lam[i], X[:, i]
@@ -271,7 +279,7 @@ def _newton(M: np.ndarray, C: np.ndarray, K: np.ndarray, lam: np.ndarray, X: np.
         if not (np.isfinite(d).all() and np.linalg.norm(x1) > 0.0):
             continue
         x1 = x1 / np.linalg.norm(x1)
-        if polynomial_residual(M, C, K, np.array([s1]), x1[:, None])[0] < eta[i]:
+        if polynomial_residual(M, C, K, np.array([s1]), x1[:, None], norms=size)[0] < eta[i]:
             lam[i], X[:, i] = s1, x1
     return lam, X
 
@@ -296,20 +304,29 @@ def _biorthogonal(U: np.ndarray, D: np.ndarray) -> np.ndarray:
     return np.asarray(U @ np.linalg.inv(D).conj().T) if np.linalg.cond(D) < 1e8 else U
 
 
-def _left_vectors(M: np.ndarray, C: np.ndarray, K: np.ndarray, lam: np.ndarray, X: np.ndarray) -> np.ndarray:
-    """yᴴQ(λ) = 0 for every pair. In a group of equal eigenvalues the left vectors belong to the group; they are chosen
-    biorthogonal to X with respect to 2λM + C where that is possible."""
+def _left_vectors(M: np.ndarray, C: np.ndarray, K: np.ndarray, norms: tuple[float, float, float], lam: np.ndarray,
+                  X: np.ndarray, other: np.ndarray, W: np.ndarray) -> np.ndarray:
+    """yᴴQ(λ) = 0 for every pair, from the pairs (``other``, ``W``) of the adjoint problem. In a group of equal
+    eigenvalues the left vectors belong to the group; they are chosen biorthogonal to X with respect to 2λM + C where
+    that is possible. A vector that does not fit its eigenvalue is taken from the singular vectors of Q(λ) instead."""
     n, k = X.shape
-    Y = np.empty((n, k), complex)
+    a, b = np.isfinite(lam), np.isfinite(other)
+    size = float(np.abs(lam[a]).max(initial=1.0))
+    cost = np.abs(np.where(a, lam, 0.0)[:, None] - np.where(b, other, 0.0)[None, :]) / size
+    cost[a[:, None] != b[None, :]] = 10.0
+    _, pick = sopt.linear_sum_assignment(cost)
+    Y = np.asarray(W[:, pick], complex)
+    unfit = polynomial_residual(M, C, K, lam, Y, True, norms) > 1e-13
     for g in _groups(lam):
-        finite = bool(np.isfinite(lam[g[0]]))
+        finite = bool(a[g[0]])
         s = complex(lam[g].mean()) if finite else 0.0
-        Q = s * s * M + s * C + K if finite else M
-        U = np.linalg.svd(Q / max(abs(s), 1.0) ** 2)[0][:, max(n - len(g), 0):]          # smallest singular values
-        if U.shape[1] == len(g):
-            Y[:, g] = _biorthogonal(U, U.conj().T @ ((2.0 * s * M + C) @ X[:, g] if finite else X[:, g]))
-        else:
-            Y[:, g] = U[:, -1:]
+        if unfit[g].any():
+            Q = s * s * M + s * C + K if finite else M
+            U = np.linalg.svd(Q / max(abs(s), 1.0) ** 2)[0][:, max(n - len(g), 0):]      # smallest singular values
+            Y[:, g] = U if U.shape[1] == len(g) else U[:, -1:]
+        if len(g) > 1:
+            Y[:, g] = _biorthogonal(Y[:, g], Y[:, g].conj().T @ (
+                (2.0 * s * M + C) @ X[:, g] if finite else X[:, g]))
     return _unit(Y)
 
 
@@ -329,8 +346,8 @@ def quadratic_modes_near(M: Any, C: Any, K: Any, sigma: complex, k: int = 6, lef
         lu = spla.splu(sp.csc_matrix(s * s * M + s * C + K, dtype=kind))
     except RuntimeError as e:
         raise ShiftError(f"Q(σ) is singular at σ = {sigma}: the shift is an eigenvalue") from e
-    m, kn = _norm(M), _norm(K)
-    g = math.sqrt(kn / m) if m > 0.0 and kn > 0.0 else 1.0                      # the vectors are (x, λx/γ)
+    size = (_norm(M), _norm(C), _norm(K))
+    g = math.sqrt(size[2] / size[0]) if size[0] > 0.0 and size[2] > 0.0 else 1.0           # the vectors are (x, λx/γ)
     D, MH = sp.csr_matrix(C + s * M), sp.csr_matrix(M.conj().T)
     DH = sp.csr_matrix(D.conj().T)
 
@@ -366,8 +383,8 @@ def quadratic_modes_near(M: Any, C: Any, K: Any, sigma: complex, k: int = 6, lef
             U = L[:, on]
             Y[:, q] = _biorthogonal(U, U.conj().T @ (2.0 * lam[q[0]] * (M @ X[:, q]) + C @ X[:, q]))
         Y = _unit(Y)
-        cond = _condition(M, C, K, lam, X, Y)
-    return QuadraticModes(lam, X, Y, polynomial_residual(M, C, K, lam, X), cond, missed=missed)
+        cond = _condition(M, C, K, lam, X, Y, size)
+    return QuadraticModes(lam, X, Y, polynomial_residual(M, C, K, lam, X, norms=size), cond, missed=missed)
 
 
 def _outer(op: Any, n: int, k: int, tol: float, kind: Any) -> tuple[np.ndarray, np.ndarray, int]:
