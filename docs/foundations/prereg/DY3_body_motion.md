@@ -42,6 +42,33 @@ Finding F4 with its numbers (share 0.657 instead of 0.614 on 10 × 2 elements, 0
 
 Existing checks that must still pass with their old limits: `test_vibration.py`, `test_base_motion.py`, `test_composite_panel.py`, `test_modal.py`. HR7 compares `random_response` with a reference that uses the same reduced mass matrix; its reference is corrected in this slice together with the code, because it would otherwise test the defect.
 
-## Result
+## Result (2026-12-25)
 
-*(after the first run)*
+First run: 15 passed, 6 failed; log `docs/olcumler/dy3_ilk_kosu.txt`. Last run: 21 of 21, `dy3_son_kosu.txt`.
+
+| ID | Measured | |
+|---|---|---|
+| DT1 | grids 1.5e-15, straight T3, Q4, T6, Q9, T4, T10 8e-16, shell 3e-16; lumping adds m h²/3 to J to 2e-15 | **missed as registered** for distorted H8: 9.0e-6, see below |
+| DT1b | curved T6 3.4e-9, Q9 1.3e-10, T10 7.5e-10, distorted H8 9.0e-6 | passed; the rule stays |
+| DT2 | 1.6e-14; with the old positions L is off by 66 % and more | passed |
+| DT3 | energies 2e-16, momentum of the rest 2e-16; other splits leave more | passed |
+| DT4 | rotation 7e-16, deformation 1.4e-13, Eckart's condition 8e-15 | passed |
+| DT4b | turned by −0.2706 rad without angular momentum, as the integral says to 1e-16 | first version was **empty**, see below |
+| DT5 | λ/λ₇ of the rigid modes 2e-15, outside R 8e-16, momentum of the elastic ones 1.4e-15 | passed |
+| DT6 | bordered system 8.6e-14, other supports 8.5e-14, reactions 1.5e-13, accelerations 3e-14; half against whole 3.5e-15 | passed |
+| DT7 | bar 1.8e-15; beam −0.095 % and −0.054 % | passed |
+| DT8 | 5.8e-10 at most; 0 and 1 further solutions | **missed as registered** (1.8e-7 with the step 1e-3), see below |
+| DT9 | 2.0e-13 over 200 steps | passed |
+| DT10 | share of the first mode 0.61299, 0.61297, 0.61297 against 0.613076 (−0.014 to −0.018 %); before the repair +1.68, +0.82 and +0.40 %; masses 4e-16, answers 5e-7 | passed |
+| DT11 | derivatives 1.6e-9 and 1.7e-9; compliance 23.3 → 3.87 in twelve steps; one free motion with a symmetry plane | passed |
+| DT12 | all refused | passed |
+
+**DT1, distorted H8.** I had counted the hexahedron among the elements whose mass is integrated exactly on straight edges. A trilinear map is not affine: N_a N_b det J has degree 4 in each direction and the rule of `MeshModal` is exact to 3. With a rule of degree 4 the same mesh gives 1.5e-16, which is now a check of its own; the element is measured with the curved ones. A change of the rule is not worth it: 9e-6 in J for corners moved by 15 % is far below the discretisation error of a frequency.
+
+**DT4b.** The cycle that I had registered moved every mass along its own radius. Such a motion has no angular momentum for any amplitude, so the body did not turn and the check compared zero with zero. The cycle now moves the masses outwards and sideways in turn, and the check asks for at least 0.05 rad.
+
+**DT8.** The difference quotient, not the derivative, was wrong: the error falls by 16 for each halving of the step (1.8e-7, 1.1e-8, 7e-10), as fourth order differences do. The step is now 2.5e-4; the limit is as registered.
+
+**Existing checks.** HR7 passes with its corrected reference and its old limits. HR12 (cantilever, 200 × 8 elements): the share of the first mode is now 0.61301 against 0.61308 of the beam; it was 0.61506. `determinate_supports` had two messages for the same refusal; it has one.
+
+**What follows for users.** Shares of the effective mass from `random_vibration` were too high, by 1.7 % on two elements through the depth and by 0.4 % on eight; accelerations and stresses change by the missing load of one row of elements. A structure that flies is designed with physics `free_body`: a support that does not exist in flight changes the load path, and the design with it.

@@ -41,9 +41,9 @@ __all__ = ["FreeBodyElasticity"]
 
 class FreeBodyElasticity:
     """Study physics ``free_body`` (module notes) on the regular grid. ``mass``: module x̄ → density per element.
-    ``fixed``: degrees of freedom that are really held (a symmetry plane), none by default; the other arguments as for
-    :class:`~toporlogy.fem.elastic.Elasticity`. ``held``: the degrees of freedom that hold the free motions during the
-    solution."""
+    ``fixed``: degrees of freedom that are really held (a symmetry plane), none by default; the other arguments as
+    for :class:`~toporlogy.fem.elastic.Elasticity`. ``held``: the degrees of freedom that hold the free motions
+    during the solution."""
 
     name = "free_body"
     needs_density = True

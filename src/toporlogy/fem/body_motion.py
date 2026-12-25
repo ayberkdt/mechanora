@@ -70,12 +70,11 @@ def determinate_supports(R: Any) -> np.ndarray:
     R = np.asarray(R, float)
     size = np.abs(R).max(axis=0)
     k = R.shape[1]
-    if not k or R.shape[0] < k or not size.all():
-        raise ValueError(f"{k} motions of {R.shape[0]} degrees of freedom cannot be held")
-    _, r, p = sla.qr((R / size).T, mode="economic", pivoting=True)
-    if abs(r[k - 1, k - 1]) <= 1e-9 * abs(r[0, 0]):
-        raise ValueError("these nodes cannot hold the body: they lie on a line or in one point")
-    return np.asarray(np.sort(p[:k]))
+    if k and R.shape[0] >= k and size.all():
+        _, r, p = sla.qr((R / size).T, mode="economic", pivoting=True)
+        if abs(r[k - 1, k - 1]) > 1e-9 * abs(r[0, 0]):
+            return np.asarray(np.sort(p[:k]))
+    raise ValueError("these nodes cannot hold the body: there are too few of them, or they lie on a line")
 
 
 @dataclass(frozen=True)
@@ -133,8 +132,6 @@ class BodyMotion:
     # ------------------------------------------------------------------ mass
     def _second_moments(self, Y: np.ndarray) -> np.ndarray:
         """∫ρ y (X − C)ᵀ dV (dim, dim) for nodal positions ``y``; the mass must be the same in every direction."""
-        if self.per_node != self.dim:
-            raise ValueError("a frame needs nodes with displacements alone; the rotations of a shell are not positions")
         d, Z = self.dim, self.X - self.centre
         out, first = np.zeros((d, d)), None
         for j in range(d):
@@ -205,6 +202,8 @@ class BodyMotion:
     @cite("eckart_1935", note="axes in which the vibrations have no angular momentum to first order; from memory")
     def frame(self, u: Any) -> BodyFrame:
         """Axes that turn with the body displaced by ``u`` (n,), of any size (module notes)."""
+        if self.per_node != self.dim:
+            raise ValueError("a frame needs nodes with displacements alone; the rotations of a shell are not positions")
         U = np.asarray(u, float).reshape(self.X.shape)
         c = self.centre + (self.MR[:, :self.dim].T @ U.ravel()) / self.A[0, 0]
         y = self.X + U - c

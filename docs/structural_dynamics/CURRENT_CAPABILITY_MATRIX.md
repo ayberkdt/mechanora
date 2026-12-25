@@ -13,7 +13,7 @@ Sınıf 3 deneysel doğrulama anlamına gelmez: referans kapalı biçim, ikinci 
 
 | Paket | Konu | Madde | Önce 3 / 2 / 1 / 0 | Şimdi 3 / 2 / 1 / 0 |
 |:---|:---|---:|:---:|:---:|
-| [WP01](#wp01) | Spektral mekanik ve modal analiz | 71 | 13 / 16 / 6 / 36 | 13 / 16 / 6 / 36 |
+| [WP01](#wp01) | Spektral mekanik ve modal analiz | 71 | 13 / 16 / 6 / 36 | 16 / 13 / 6 / 36 |
 | [WP02](#wp02) | Rezonans ve frekans alanı | 52 | 1 / 7 / 6 / 38 | 1 / 7 / 6 / 38 |
 | [WP03](#wp03) | Sönüm | 22 | 0 / 4 / 7 / 11 | 0 / 4 / 7 / 11 |
 | [WP04](#wp04) | Zaman alanı ve doğrusal olmayan dinamik | 46 | 0 / 3 / 3 / 40 | 1 / 3 / 3 / 39 |
@@ -30,7 +30,7 @@ Sınıf 3 deneysel doğrulama anlamına gelmez: referans kapalı biçim, ikinci 
 | [WP15](#wp15) | Doğrulama ve validasyon | 66 | 15 / 6 / 5 / 40 | 15 / 6 / 5 / 40 |
 | [WP16](#wp16) | Bilimsel güvence, YKN, Uncertis | 13 | 0 / 3 / 0 / 10 | 0 / 3 / 0 / 10 |
 | [WP17](#wp17) | Demonstrasyonlar | 21 | 0 / 0 / 0 / 21 | 0 / 0 / 0 / 21 |
-| [EK](#ek) | Kütle, atalet, momentum ve dönme (programa ek istek) | 11 | 0 / 3 / 0 / 8 | 10 / 1 / 0 / 0 |
+| [EK](#ek) | Kütle, atalet, momentum ve dönme (programa ek istek) | 13 | 0 / 3 / 0 / 10 | 12 / 1 / 0 / 0 |
 
 ## WP01
 
@@ -45,7 +45,7 @@ Spektral mekanik ve modal analiz.
 | Polynomial eigenvalue problems. | 0 | 0 | — | — | — | — |
 | Sönümlü sistemlerin özdeğer problemleri. | 0 | 0 | — | — | — | — |
 | Singüler kütle ve rijitlik matrisleri. | 0 | 0 | — | — | — | — |
-| Rijit cisim modları. | 2 | 2 | `solvers/eigen.py:shift_invert_modes` | `test_eigen.py` | — | sayılıyor, ayrıştırılmıyor |
+| Rijit cisim modları. | 2 | 3 | `solvers/eigen.py:shift_invert_modes`<br>`fem/body_motion.py:rigid_motions`<br>`fem/body_motion.py:BodyMotion` | `test_eigen.py`<br>`test_body_motion.py` | DY3 | serbest cismin modlarının momentumu ölçülür |
 | Sıfıra yakın frekanslı modlar. | 2 | 2 | `solvers/eigen.py:shift_invert_modes` | `test_eigen.py` | — | — |
 | Tekrarlı özdeğerler. | 2 | 2 | `solvers/eigen.py:eigen_report`<br>`fem/modal.py:find_clusters` | `test_eigen.py`<br>`test_modal.py` | — | küme altuzayı karşılaştırılıyor; eksik kopya görülmüyor (F1) |
 | Birbirine yakın özdeğer kümeleri. | 2 | 2 | `solvers/eigen.py:eigen_report` | `test_eigen.py` | — | — |
@@ -81,8 +81,8 @@ Spektral mekanik ve modal analiz.
 | Modal mass. | 1 | 1 | `fem/modal.py:lowest_modes` | `test_modal.py` | — | yalnız kütle normalizasyonu |
 | Modal stiffness. | 0 | 0 | — | — | — | — |
 | Modal damping. | 1 | 1 | `fem/harmonic.py:modal_response` | `test_vibration.py` | — | kullanıcının verdiği oran |
-| Modal participation factors. | 2 | 2 | `fem/base_motion.py:base_motion` | `test_base_motion.py` | — | tek yön |
-| Effective modal mass. | 2 | 2 | `fem/base_motion.py:BaseMotion` | `test_base_motion.py` | — | tek yön; ızgarada pay yanlış tabana bölünüyor (F4) |
+| Modal participation factors. | 2 | 3 | `fem/base_motion.py:base_motion`<br>`fem/modal.py:Modal` | `test_base_motion.py`<br>`test_body_motion.py` | DY3 | ötelenme ve taban dönmesi |
+| Effective modal mass. | 2 | 3 | `fem/base_motion.py:BaseMotion`<br>`fem/modal.py:Modal` | `test_base_motion.py`<br>`test_body_motion.py` | DY3 | F4 onarıldı; altı yönlü rapor DY8 |
 | Cumulative effective mass. | 0 | 0 | — | — | — | — |
 | Modal orthogonality. | 3 | 3 | `solvers/eigen.py:eigen_report` | `test_eigen.py` | — | — |
 | Modal strain energy. | 2 | 2 | `fem/modal.py:Modal` | `test_modal.py` | — | ızgara ve ağ, eleman başına |
@@ -744,3 +744,5 @@ Kütle, atalet, momentum ve dönme (programa ek istek).
 | Açısal momentumu koruyan dönme integratörleri (2., 4., 6. mertebe). | 0 | 3 | `core/rigid_motion.py:integrate_rotation` | `test_rigid_motion.py` | DY2 | — |
 | Spin kararlılığı: üç eksen, iç sönüm, yutasyon frekansı. | 0 | 3 | `core/rigid_motion.py:spin_verdict` | `test_rigid_motion.py` | DY2 | — |
 | Kütleçekim gradyanı torku ve yörüngede küçük dönmeler. | 0 | 3 | `core/rigid_motion.py:gravity_gradient_torque`<br>`core/rigid_motion.py:libration_eigenvalues` | `test_rigid_motion.py` | DY2 | dairesel yörünge |
+| Şekil değiştiren cismin momentumu, ortalama eksenleri ve dönen çerçevesi. | 0 | 3 | `fem/body_motion.py:BodyMotion` | `test_body_motion.py` | DY3 | — |
+| Tutulmayan cisim fiziği: yükü tasarımın ataleti dengeler; türevleriyle. | 0 | 3 | `fem/free_body.py:FreeBodyElasticity` | `test_body_motion.py` | DY3 | YAML physics free_body; düzenli ızgara |

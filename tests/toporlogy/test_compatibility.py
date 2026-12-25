@@ -102,6 +102,8 @@ def physics_for(p: str) -> tuple[dict[str, Any], dict[str, Any]]:
     if p == "thermomechanical":
         return B2, {"type": p, "alpha": 1e-2, "heat": {"source_density": 1.0, "sinks": [
             {"where": {"type": "plane", "axis": "x", "at": "min"}, "value": 0.0}]}}
+    if p == "free_body":
+        return {k: v for k, v in B2.items() if k != "supports"}, {"type": p}
     if p == "plate":
         return HEAT_BASE, {"type": p, "thickness": 0.1, "pressure": 1.0}         # own load, no load cases
     return (B3 if p == "elasticity_gmg" else B2), {"type": p}

@@ -1,0 +1,60 @@
+DT1 {'grid 2': 6.7e-16, 'lumped 2': 1.4e-15, 'grid 3': 1.5e-15, 'lumped 3': 2.1e-15, 'T3': 2.3e-16, 'Q4': 2.5e-16, 'T6': 8e-16, 'Q9': 3.8e-16, 'T4': 4.7e-16, 'T10': 3.1e-16, 'H8, exact rule': 1.5e-16, 'shell': 3.1e-16} curved {'T6 curved': 3.3987133619281115e-09, 'Q9 curved': 1.3047813963424178e-10, 'T10 curved': 7.484777815435296e-10, 'H8': 8.974149407925416e-06}
+.DT2 2 8.435774806783884e-15 reference positions 1.4161468365471404
+.DT2 3 1.6203574733641125e-14 reference positions 0.6628716518413784
+.DT3 plane energies -2.220446049250313e-16 momentum of the rest 1.8862370653038916e-16 5.560444716016554e-17 other splits 3.895131206466118e-07
+.DT3 solid energies 2.220446049250313e-16 momentum of the rest 4.486258209071514e-17 7.496500961628627e-17 other splits 2.112839973422709e-06
+.DT3 shell energies 2.220446049250313e-16 momentum of the rest 9.67329938590983e-17 2.0152707053978815e-17 other splits 1.3328253576361249e-06
+.DT4 2 {'rotation': 2.7755575615628914e-16, 'centre': 1.9737298215558337e-16, 'deformation': 3.6114722614403577e-14, 'follows': 2.7755575615628914e-16, 'condition': 7.517672485863056e-15} other rotations 0.00011720028444650588
+.DT4 3 {'rotation': 6.833565779710912e-16, 'centre': 1.937843824800273e-15, 'deformation': 1.3857141539313204e-13, 'follows': 7.052286442398216e-16, 'condition': 5.195867136390858e-15} other rotations 0.022138594361799546
+.DT4b turned by -0.27056768426798594 of -0.27056768426798594 with the mean angular velocity 1.0807438210576852e-20
+.DT5 2 λ [-1.69297293e-15  5.82040550e-17  1.49861678e-16] rigid modes outside R 8.331114570487639e-16 momentum 1.3699296111103107e-15
+.DT5 3 λ [-1.89924939e-15 -6.85890792e-16 -3.51515050e-16  2.84861404e-16
+  3.77939051e-16  7.91053817e-16] rigid modes outside R 7.128630480905222e-16 momentum 5.294748282115547e-16
+.DT6 2 {'bordered system': 1.0936306784789038e-14, 'other supports': 2.5864147939012123e-15, 'reactions': np.float64(4.770522280047562e-15), 'acceleration': 1.7704693557971923e-16, 'angular': 3.259369115960514e-14}
+.DT6 3 {'bordered system': 8.585186149576751e-14, 'other supports': 8.483653067650164e-14, 'reactions': np.float64(1.4561313344950767e-13), 'acceleration': 8.421136230016201e-17, 'angular': 6.634286883956293e-16}
+.DT6b motions left 1 half against whole 3.5404047870410916e-15
+.DT7 bar 1.7763568394002505e-15 beam [-0.0009488307583336297, -0.0005449134881058137]
+.DT8 False [-5.313842699194993e-10, -9.026046576821045e-11]
+.DT8 True [5.844902339902092e-11, -5.842486494600507e-10]
+.DT9 1.9563880836668332e-13 energy 1.3405792572554491 53623.44915452571
+.DT10 share of the first mode [-0.00013657725668936305, -0.0001752042861461467, -0.0001782159207845968] before [0.01678585484010764, 0.008223482523479042, 0.004004702957048911] {'shift masses': np.float64(4.440892098500626e-16), 'shift answer': 5.256609084685781e-07, 'rocking masses': np.float64(0.0), 'rocking answer': 6.041429160765855e-08}
+.DT11 -1.5912324791145238e-09 1.7085515224835035e-09 compliance 23.261443479614027 to 3.8741036491542835 acceleration [0.00546061 0.00163818 0.        ] [ 0.          0.         -0.00025725] motions of the half 1
+.F
+=================================== FAILURES ===================================
+______________________________ test_dt12_refusals ______________________________
+
+    def test_dt12_refusals() -> None:
+        d, m, rho, X = solid(2)
+        with pytest.raises(ValueError, match="mass matrix of the order"):
+            BodyMotion(np.eye(4), X)
+        with pytest.raises(ValueError, match="differs between directions"):
+            BodyMotion(np.diag(np.tile([1.0, 2.0], d.nn)), X).distribution                                     # noqa: B018
+        with pytest.raises(ValueError, match="not defined"):
+            BodyMotion(np.eye(9), np.array([[0.0, 0, 0], [1, 0, 0], [2, 0, 0]])).frame(np.zeros(9))
+        with pytest.raises(ValueError, match="rotations of a shell"):
+            BodyMotion(np.eye(24), np.eye(4, 3), 6).frame(np.zeros(24))
+        with pytest.raises(ValueError, match="cannot hold the body"):
+            determinate_supports(rigid_motions(np.array([[0.0, 0, 0], [1, 0, 0], [2, 0, 0]])))
+        with pytest.raises(ValueError, match="hold the body in every direction"):
+            FreeBodyElasticity(d, LinearMass(d), d.dofs(np.arange(3)))
+        with pytest.raises(ValueError, match="must cover all"):
+            base_motion(lambda b: b, np.eye(3), np.ones(4), np.arange(1, 4), np.ones(1), np.ones((3, 1)))
+        with pytest.raises(ValueError, match="needs the physical density"):
+            FreeBodyElasticity(d, LinearMass(d)).solve(torch.ones(d.ne), np.zeros(d.ndof))
+>       with pytest.raises(Exception, match="needs physics|elasticity"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'needs physics|elasticity'
+E         Actual message: 'physics: unsupported combination (catalog): response buckling with physics free_body: a free body buckles with its rigid motions free; the supports of the solution would hold them'
+
+tests/toporlogy/test_body_motion.py:451: AssertionError
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+FAILED tests/toporlogy/test_body_motion.py::test_dt12_refusals - AssertionErr...
+1 failed, 20 passed in 1.31s

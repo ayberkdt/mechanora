@@ -10,6 +10,7 @@ import scipy.linalg as sla
 import torch
 
 from toporlogy.configuration.build import build_setup
+from toporlogy.configuration.registry import ConfigError
 from toporlogy.core.domain import Domain
 from toporlogy.core.laminate_section import LaminateSection
 from toporlogy.core.mass_properties import mass_properties, point_masses
@@ -24,6 +25,7 @@ from toporlogy.fem.free_body import FreeBodyElasticity
 from toporlogy.fem.laminated_shell import LaminatedShell
 from toporlogy.fem.mesh import kernels as kn
 from toporlogy.fem.mesh.mesh import Mesh, box, perturb, rectangle
+from toporlogy.fem.mesh.quadrature import rule
 from toporlogy.fem.modal import Modal
 from toporlogy.fem.random_response import random_response
 from toporlogy.fem.shell import flat_rectangle
@@ -54,7 +56,7 @@ def test_dt1_mass_of_a_matrix() -> None:
         J = np.asarray(want.inertia)
         err[f"grid {dim}"] = max(rel(got.mass, want.mass), rel(got.centre, want.centre), rel(got.inertia, J) if dim == 3 else
                                  rel(got.inertia[2, 2], J[2, 2]))
-        lumped = np.bincount(m.edof.ravel(), weights=np.repeat(rho * m.mgeom / d.nodes_per_element, m.edof.shape[1]), minlength=d.ndof)
+        lumped = np.bincount(m.edof.ravel(), weights=np.repeat(rho * m.mgeom / 2 ** dim, m.edof.shape[1]), minlength=d.ndof)
         b = BodyMotion(np.diag(lumped), X).distribution
         excess = (b.inertia - got.inertia)[2, 2] / (got.mass * d.h ** 2)
         err[f"lumped {dim}"] = max(rel(b.mass, got.mass), rel(b.centre, got.centre), abs(excess - 1 / 3))
@@ -71,11 +73,15 @@ def test_dt1_mass_of_a_matrix() -> None:
             want = kn.cell_moments(mesh.ref, mesh.cell_points()).properties(rho)
             v = max(rel(got.mass, want.mass), rel(got.centre, want.centre),
                     rel(got.inertia[2, 2], np.asarray(want.inertia)[2, 2]) if flat else rel(got.inertia, want.inertia))
-            (curved if bent else err)[f"{e}{' curved' if bent else ''}"] = v
+            (curved if bent or e == "H8" else err)[f"{e}{' curved' if bent else ''}"] = v              # not affine: rule
+            if e == "H8":
+                g = kn.geometry(mesh.ref, mesh.cell_points(), rule(mesh.ref.cell, 4))
+                M = model.elastic.problem.pattern.assemble(rho[:, None, None] * kn.mass(g, 1.0, 3, 1.0))
+                err["H8, exact rule"] = rel(BodyMotion(M, mesh.points).distribution.inertia, want.inertia)
     a, b_, t, r = 2.0, 1.2, 0.05, 3.0
     s = LaminateSection.isotropic(70.0, 0.3, t, rho=r)
     shell = LaminatedShell(flat_rectangle(a, b_, 5, 4), s)
-    got = BodyMotion(shell.mass_matrix(), shell.mesh.points, 6).distribution
+    got = BodyMotion(shell.mass_matrix(), shell.mesh.nodes, 6).distribution
     m_ = r * a * b_ * t
     err["shell"] = max(rel(got.mass, m_), rel(got.inertia, m_ / 12 * np.diag([b_ ** 2 + t ** 2, a ** 2 + t ** 2, a ** 2 + b_ ** 2])))
     print("DT1", {k: float(f"{v:.1e}") for k, v in err.items()}, "curved", curved)
@@ -115,10 +121,10 @@ def test_dt3_the_rest_carries_no_momentum(kind: str) -> None:
     rng = RNG(4)
     if kind == "shell":
         mesh = flat_rectangle(2.0, 1.2, 5, 4)
-        mesh.points[:, 2] = 0.2 * np.sin(2.0 * mesh.points[:, 0])
+        mesh.nodes[:, 2] = 0.2 * np.sin(2.0 * mesh.nodes[:, 0])
         s = LaminatedShell(mesh, LaminateSection.isotropic(70.0, 0.3, 0.05, rho=3.0))
         M: Any = s.mass_matrix()
-        b = BodyMotion(M, mesh.points, 6)
+        b = BodyMotion(M, mesh.nodes, 6)
     else:
         d, m, rho, X = solid(2 if kind == "plane" else 3)
         M = m.whole_mass(rho)
@@ -162,7 +168,8 @@ def test_dt4_axes_that_turn_with_the_body(dim: int) -> None:
         others.append(left(Q @ sla.expm(S - S.T)))
     T = random_rotations(1, rng)[0] if dim == 3 else np.array([[0.0, -1.0], [1.0, 0.0]])
     g = b.frame(x @ T.T - X)
-    cond = np.cross(((X - b.centre) @ f.rotation.T), (M @ (x - f.centre).ravel()).reshape(X.shape)).sum(0)
+    p, q = (X - b.centre) @ f.rotation.T, (M @ (x - f.centre).ravel()).reshape(X.shape)
+    cond = p.T @ q - q.T @ p                                                                              # Σ p × q as a matrix
     err = {"rotation": rel(f.rotation, Q), "centre": rel(f.centre, [7.0, -9.0, 11.0][:dim]), "deformation": rel(f.deformation, grow),
            "follows": rel(g.rotation, T @ f.rotation), "condition": float(np.abs(cond).max() / left(Q) ** 0.5 / b.distribution.mass)}
     print("DT4", dim, err, "other rotations", min(others) / left(Q) - 1)
@@ -177,10 +184,11 @@ def test_dt4b_turning_without_angular_momentum() -> None:
     M = np.eye(12)
     b = BodyMotion(M, X)
 
-    def shape(s: float) -> np.ndarray:                                            # two independent changes of shape, 90° apart
+    along = np.stack([-X[:, 1], X[:, 0]], 1)
+
+    def shape(s: float) -> np.ndarray:                                            # outwards and sideways, 90° apart
         c1, c2 = 0.3 * np.cos(s), 0.3 * np.sin(s)
-        radial = 1 + c1 * np.cos(2 * ang) + c2 * np.sin(2 * ang)
-        return X * radial[:, None]
+        return X * (1 + c1 * np.cos(2 * ang))[:, None] + along * (c2 * np.cos(2 * ang))[:, None]
     n = 4000
     s = np.linspace(0, 2 * np.pi, n + 1)
     x = np.array([shape(v) for v in s])
@@ -192,7 +200,7 @@ def test_dt4b_turning_without_angular_momentum() -> None:
     f = b.frame(x[-1] @ R.T - X)
     turned = float(np.arctan2(f.rotation[1, 0], f.rotation[0, 0]))
     print("DT4b turned by", turned, "of", th, "with the mean angular velocity", zero)
-    assert abs(turned - th) <= 1e-12 and zero <= 1e-12
+    assert abs(turned - th) <= 1e-12 and zero <= 1e-12 and abs(th) >= 0.05
 
 
 @pytest.mark.parametrize("dim", [2, 3])
@@ -323,7 +331,7 @@ def test_dt8_design_derivatives(symmetric: bool) -> None:
         n = m.mech.n_adjoint_solves
         d = float(value(x, k, True) @ v)
         solves = m.mech.n_adjoint_solves - n
-        h = 1e-3
+        h = 2.5e-4
         fd = (value(x - 2 * h * v, k) - 8 * value(x - h * v, k) + 8 * value(x + h * v, k) - value(x + 2 * h * v, k)) / (12 * h)
         err.append(d / fd - 1)
         assert solves == k
@@ -441,5 +449,5 @@ def test_dt12_refusals() -> None:
         base_motion(lambda b: b, np.eye(3), np.ones(4), np.arange(1, 4), np.ones(1), np.ones((3, 1)))
     with pytest.raises(ValueError, match="needs the physical density"):
         FreeBodyElasticity(d, LinearMass(d)).solve(torch.ones(d.ne), np.zeros(d.ndof))
-    with pytest.raises(Exception, match="needs physics|elasticity"):
+    with pytest.raises(ConfigError, match="rigid motions free"):
         build_setup(_config(constraints=[{"response": "volume", "upper": 0.5}, {"response": "buckling", "upper": 1.0}]))

@@ -87,15 +87,18 @@
 "section": "1.1. Genelleştirilmiş özdeğer problemleri",
 "item": "Rijit cisim modları.",
 "before": 2,
-"now": 2,
+"now": 3,
 "code": [
-"solvers/eigen.py:shift_invert_modes"
+"solvers/eigen.py:shift_invert_modes",
+"fem/body_motion.py:rigid_motions",
+"fem/body_motion.py:BodyMotion"
 ],
 "tests": [
-"test_eigen.py"
+"test_eigen.py",
+"test_body_motion.py"
 ],
-"note": "sayılıyor, ayrıştırılmıyor",
-"slice": ""
+"note": "serbest cismin modlarının momentumu ölçülür",
+"slice": "DY3"
 },
 {
 "wp": "WP01",
@@ -563,30 +566,34 @@
 "section": "1.3. Gelişmiş modal analiz",
 "item": "Modal participation factors.",
 "before": 2,
-"now": 2,
+"now": 3,
 "code": [
-"fem/base_motion.py:base_motion"
+"fem/base_motion.py:base_motion",
+"fem/modal.py:Modal"
 ],
 "tests": [
-"test_base_motion.py"
+"test_base_motion.py",
+"test_body_motion.py"
 ],
-"note": "tek yön",
-"slice": ""
+"note": "ötelenme ve taban dönmesi",
+"slice": "DY3"
 },
 {
 "wp": "WP01",
 "section": "1.3. Gelişmiş modal analiz",
 "item": "Effective modal mass.",
 "before": 2,
-"now": 2,
+"now": 3,
 "code": [
-"fem/base_motion.py:BaseMotion"
+"fem/base_motion.py:BaseMotion",
+"fem/modal.py:Modal"
 ],
 "tests": [
-"test_base_motion.py"
+"test_base_motion.py",
+"test_body_motion.py"
 ],
-"note": "tek yön; ızgarada pay yanlış tabana bölünüyor (F4)",
-"slice": ""
+"note": "F4 onarıldı; altı yönlü rapor DY8",
+"slice": "DY3"
 },
 {
 "wp": "WP01",
@@ -7330,5 +7337,35 @@
 ],
 "note": "dairesel yörünge",
 "slice": "DY2"
+},
+{
+"wp": "EK",
+"section": "",
+"item": "Şekil değiştiren cismin momentumu, ortalama eksenleri ve dönen çerçevesi.",
+"before": 0,
+"now": 3,
+"code": [
+"fem/body_motion.py:BodyMotion"
+],
+"tests": [
+"test_body_motion.py"
+],
+"note": "",
+"slice": "DY3"
+},
+{
+"wp": "EK",
+"section": "",
+"item": "Tutulmayan cisim fiziği: yükü tasarımın ataleti dengeler; türevleriyle.",
+"before": 0,
+"now": 3,
+"code": [
+"fem/free_body.py:FreeBodyElasticity"
+],
+"tests": [
+"test_body_motion.py"
+],
+"note": "YAML physics free_body; düzenli ızgara",
+"slice": "DY3"
 }
 ]

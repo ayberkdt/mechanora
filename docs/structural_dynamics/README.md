@@ -16,5 +16,6 @@
 | [SCIENTIFIC_RISK_REGISTER.md](SCIENTIFIC_RISK_REGISTER.md) | sonucu sessizce yanlış yapabilecek şeyler |
 | [SOLVER_PERFORMANCE_PLAN.md](SOLVER_PERFORMANCE_PLAN.md) | özdeğer ve frekans çözücülerinin ölçüm planı |
 | [VALIDATION_PROTOCOL.md](VALIDATION_PROTOCOL.md) | bir sonucun ne zaman doğrulanmış sayıldığı |
+| [CHANGES.md](CHANGES.md) | var olan fonksiyonlarda değişen sayı, girdi ve imzalar |
 
 Her dilimin yöntemi, ilk koşudan önce yazılmış sınırları ve ölçülen sonucu `docs/foundations/prereg/DY*.md` içindedir. Buradaki hiçbir sonuç uçuşa uygunluk ya da sertifikasyon iddiası değildir.

@@ -73,6 +73,10 @@ geometrinin kütle özellikleridir, yaklaşık değil **tam** olarak. Toplanmı�
 
 **Atalet yükü dengesi (inertia relief).** Serbest cisme etkiyen f, rijit ivme α = (RᵀMR)⁻¹Rᵀf verir; kalan f − MRα kendi içinde dengededir ve K u = f − MRα, RᵀMu = 0 tek çözümlüdür.
 
+**Dönen eksenler ve momentum.** Büyük harekette Q, ∫ρ (x − c)(X − C)ᵀ dV'nin kutupsal ayrışımındaki dönmedir (Eckart koşulu ∫ρ Q(X − C) × (x − c) dV = 0). Q, ortalama açısal hızın integrali değildir: biçimini kapalı bir çevrimde değiştiren cisim, açısal momentumu hep sıfırken dönmüş olabilir. `test_dt4b` bunun sayısal örneğidir (−0,2706 rad).
+
+**Serbest cismin tasarım türevi.** [[K, MR], [RᵀM, 0]] (u, α) = (f, 0) sistemi simetriktir; herhangi bir yanıtın eşlenik çözümü (λ, β) aynı sistemin başka yükle çözümüdür ve dJ = −λᵀdK u − λᵀdM(Rα) − (Rβ)ᵀdM u. Merkezin, atalet tensörünün ve ivmenin türevi ayrıca gerekmez; RᵀMu = 0 koşulu onları içerir. Uyumluluk için λ = u, β = α olduğundan ek çözüm yoktur.
+
 ## 4. Özdeğerleri saymak ve sınırlamak (DY4)
 
 **Sayım.** M ≻ 0 için K − σM'nin eksi özdeğer sayısı, λ < σ olan özdeğerlerin sayısıdır (Sylvester). LDLᵀ bunu verir; band için iki sayımın farkı alınır.

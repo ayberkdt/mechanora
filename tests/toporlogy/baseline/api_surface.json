@@ -4591,6 +4591,29 @@
   },
   "base_motion": "base_motion(solve,M,r,free,lam,Phi,zeta)"
  },
+ "toporlogy.fem.body_motion": {
+  "BodyFrame": {
+   "attrs": [],
+   "class": "BodyFrame"
+  },
+  "BodyMotion": {
+   "attrs": [
+    "balance",
+    "distribution",
+    "frame",
+    "mean",
+    "momentum",
+    "without_rigid_part"
+   ],
+   "class": "BodyMotion"
+  },
+  "MeanMotion": {
+   "attrs": [],
+   "class": "MeanMotion"
+  },
+  "determinate_supports": "determinate_supports(R)",
+  "rigid_motions": "rigid_motions(X,about,per_node)"
+ },
  "toporlogy.fem.buckling": {
   "BucklingClusterWarning": {
    "attrs": [],
@@ -4789,6 +4812,25 @@
     "stiffness"
    ],
    "class": "FollowerPressure"
+  }
+ },
+ "toporlogy.fem.free_body": {
+  "FreeBodyElasticity": {
+   "attrs": [
+    "acceleration",
+    "add_point_mass",
+    "densities",
+    "describe",
+    "free",
+    "mass_times",
+    "n_solves",
+    "name",
+    "needs_density",
+    "solve",
+    "solve_numpy",
+    "solver"
+   ],
+   "class": "FreeBodyElasticity"
   }
  },
  "toporlogy.fem.grid_spd": {
@@ -5736,7 +5778,8 @@
     "n_elements",
     "n_free",
     "solve_numpy",
-    "stiffness"
+    "stiffness",
+    "whole_mass"
    ],
    "class": "Modal"
   },
@@ -7296,7 +7339,8 @@
     "n_elements",
     "n_free",
     "solve_numpy",
-    "stiffness"
+    "stiffness",
+    "whole_mass"
    ],
    "class": "MeshModal"
   },

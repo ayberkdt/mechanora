@@ -91,7 +91,7 @@ interpolation  - physical density -> element modulus (7)
 solver  - linear solver (1)
   direct  method=auto
 
-physics  - physics model (state solve) (13)
+physics  - physics model (state solve) (14)
   conjugate_heat        viscosity=? [force*time/length^2]  alpha_max=? [force*time/length^4]
                         k_fluid=? [power/length/temperature]  k_solid=? [power/length/temperature]
                         heat_capacity=? [energy/length^3/temperature]  density=0.0 [mass/length^3]
@@ -109,6 +109,8 @@ physics  - physics model (state solve) (13)
   flow                  viscosity=? [force*time/length^2]  alpha_max=? [force*time/length^4]
                         density=0.0 [mass/length^3]  inlets=null  outlets=null  symmetry=null
                         warm_start=true  rtol=1e-10  max_iter=30  element=null
+  free_body             element=null  solver=direct  mass=linear  rhomin_ratio=0.0
+                        mass_threshold=0.1  mass_q=6.0  added_mass=0.0 [mass]  added_mass_at=null
   heat_conduction       conductivity=1.0 [power/length/temperature]
                         source_density=0.0 [power/length^3]  power=0.0 [power]  source=null
                         sink_temperature=0.0 [temperature]  surfaces=null  interface=null
