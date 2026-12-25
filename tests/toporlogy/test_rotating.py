@@ -244,8 +244,10 @@ def test_ro6_losses_in_the_shaft() -> None:
         out.append((ratio, brentq(lambda x, s=s: grow(x, s), lo, hi, xtol=1e-6 * w0) / want - 1, grow(0.5 * want, s), grow(1.5 * want, s)))
     outer = RotatingStructure(m, E, rho, (0, 0, 1), (3.0, 3.0, 0.0), [Bearing(disc, 0.0, 0.1 * mass * w0)])
     still = [grow(f * w0, outer) for f in (0.5, 1.5, 4.0)]
-    print("RO6 (outside over inside damping, threshold against theory, growth below, above)", out, "damping that stands still", still)
-    assert all(abs(v[1]) <= 2e-3 and v[2] < 0 < v[3] for v in out) and max(still) < 0
+    felt = [float(outer.modes(f * w0, 4).lam.real.min() / w0) for f in (0.5, 1.5, 4.0)]
+    print("RO6 (outside over inside damping, threshold against theory, growth below, above)", out, "damping that stands still", still, felt)
+    # modes with a node at the disc do not feel this damper: their growth is a zero, whose sign is rounding
+    assert all(abs(v[1]) <= 2e-3 and v[2] < 0 < v[3] for v in out) and max(still) <= 1e-9 and max(felt) <= -1e-3
 
 
 def test_ro7_bearings_that_differ_by_direction() -> None:

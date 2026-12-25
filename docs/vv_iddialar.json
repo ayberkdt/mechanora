@@ -28,6 +28,15 @@
    "scipy": "1.18.1",
    "torch": "2.16.0+cu132",
    "commit": "f30fe8c"
+  },
+  {
+   "date": "2026-12-25",
+   "python": "3.13.18",
+   "system": "Linux",
+   "numpy": "2.5.3",
+   "scipy": "1.18.1",
+   "torch": "2.16.0+cu132",
+   "commit": "9d2d6c0"
   }
  ],
  "claims": [

@@ -28,6 +28,15 @@
    "scipy": "1.18.1",
    "torch": "2.16.0+cu132",
    "commit": "f30fe8c"
+  },
+  {
+   "date": "2026-12-25",
+   "python": "3.13.18",
+   "system": "Linux",
+   "numpy": "2.5.3",
+   "scipy": "1.18.1",
+   "torch": "2.16.0+cu132",
+   "commit": "9d2d6c0"
   }
  ],
  "modules": {
@@ -1422,50 +1431,50 @@
    "run": 0
   },
   "tests/toporlogy/test_rigid_motion.py::test_dr1_free_motion_in_closed_form[about the largest]": {
-   "digest": "c68082ebf0134a0c",
-   "rev": 1,
+   "digest": "d711b3d590df2533",
+   "rev": 2,
    "outcome": "passed",
    "run": 0
   },
   "tests/toporlogy/test_rigid_motion.py::test_dr1_free_motion_in_closed_form[about the smallest]": {
-   "digest": "c68082ebf0134a0c",
-   "rev": 1,
+   "digest": "d711b3d590df2533",
+   "rev": 2,
    "outcome": "passed",
    "run": 0
   },
   "tests/toporlogy/test_rigid_motion.py::test_dr1_free_motion_in_closed_form[almost steady]": {
-   "digest": "c68082ebf0134a0c",
-   "rev": 1,
+   "digest": "d711b3d590df2533",
+   "rev": 2,
    "outcome": "passed",
    "run": 0
   },
   "tests/toporlogy/test_rigid_motion.py::test_dr1_free_motion_in_closed_form[backwards]": {
-   "digest": "c68082ebf0134a0c",
-   "rev": 1,
+   "digest": "d711b3d590df2533",
+   "rev": 2,
    "outcome": "passed",
    "run": 0
   },
   "tests/toporlogy/test_rigid_motion.py::test_dr1_free_motion_in_closed_form[close to the separatrix]": {
-   "digest": "c68082ebf0134a0c",
-   "rev": 1,
+   "digest": "d711b3d590df2533",
+   "rev": 2,
    "outcome": "passed",
    "run": 0
   },
   "tests/toporlogy/test_rigid_motion.py::test_dr1_free_motion_in_closed_form[oblate]": {
-   "digest": "c68082ebf0134a0c",
-   "rev": 1,
+   "digest": "d711b3d590df2533",
+   "rev": 2,
    "outcome": "passed",
    "run": 0
   },
   "tests/toporlogy/test_rigid_motion.py::test_dr1_free_motion_in_closed_form[prolate]": {
-   "digest": "c68082ebf0134a0c",
-   "rev": 1,
+   "digest": "d711b3d590df2533",
+   "rev": 2,
    "outcome": "passed",
    "run": 0
   },
   "tests/toporlogy/test_rigid_motion.py::test_dr1_free_motion_in_closed_form[slender]": {
-   "digest": "c68082ebf0134a0c",
-   "rev": 1,
+   "digest": "d711b3d590df2533",
+   "rev": 2,
    "outcome": "passed",
    "run": 0
   },
