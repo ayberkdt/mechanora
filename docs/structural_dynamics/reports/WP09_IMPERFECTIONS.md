@@ -36,3 +36,19 @@ Tarih: 2026-12-25. Ayrıntı: `docs/foundations/prereg/DY21_imperfections.md`.
 | taşınan yüke göre | +%9,6 | +%7,7 | +%8,1 |
 
 Doğrusal analizi büyütmek kemeri burkulmadan önce daha esnek yapıyor; kemer daha çok çöküyor ve kazancı kaybediyor. Bu tek bir yapıdır; genelleme değildir.
+
+## Dalın regresyon koşusu
+
+`f30fe8c`, 25 Aralık 2026, Linux, Python 3.13, iki çekirdek, 8 GB bellek, tek iş parçacığı. Bu commit'ten sonra yalnız `fem/imperfect.py`, onun testi ve belgeler değişti; onlar yeniden koşuldu.
+
+| Küme | Geçen | Beklenen hata | Beklenmeden geçen | Atlanan | Kalan | Koşamayan |
+|:---|---:|---:|---:|---:|---:|---:|
+| hızlı testler (316 dosya + DY21) | 6400 | 137 | 5 | 75 | 0 | 0 |
+| yavaş testler (189) | 149 | 34 | 0 | 4 | 1 | 1 |
+| `-m baseline`: saklanan örnek sonuçları (8 örnek) | 8 | – | – | – | 0 | 0 |
+
+* **Kalan:** `test_cell_projection.py::test_ip3_square_cell_with_projection`. Hacim 0,50000378 çıkıyor, sınır 0,5000005. `main` (`e88f961`) aynı ortamda aynı sayıyla kalıyor; bu dalın işi değil, düzeltilmedi.
+* **Koşamayan:** `test_fem_rates_investigation.py::test_f4_4b_third_solved_level_when_memory_allows[T4]`, 8 GB belleğe sığmıyor.
+* **Atlananlar:** gmsh, CUDA, PARDISO ve `ykn` bu ortamda yok. NEML ile karşılaştırma ayrı bir Python 3.11 ortamında koşuldu: 86 geçti, 1 beklenen hata.
+* **Örnekler:** saklanan sonuçlarla en büyük göreli fark 4,9e-10 (izin 1e-6); ortam farklı olduğu için bit bit aynılık aranmıyor.
+* **Windows** denenmedi.
