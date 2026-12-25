@@ -78,6 +78,25 @@ REFERENCES: tuple[Reference, ...] = (
     Reference("hughes_1986", "P. C. Hughes", 1986, "Spacecraft Attitude Dynamics", "John Wiley & Sons, New York",
               note="gravity gradient torque, libration on a circular orbit, spin with internal losses; memory, not "
                    "confirmed; checked against simulation"),
+    # --- damping ---------------------------------------------------------------------------------
+    Reference("kjartansson_1979", "E. Kjartansson", 1979, "Constant Q-wave propagation and attenuation",
+              "Journal of Geophysical Research 84(B9):4737-4748",
+              note="power law modulus with a loss factor that does not depend on the frequency; memory, not confirmed; "
+                   "loss factor and causality are tested"),
+    Reference("crandall_1970", "S. H. Crandall", 1970, "The role of damping in vibration theory",
+              "Journal of Sound and Vibration 11(1):3-18",
+              note="structural damping is not causal; memory, not confirmed"),
+    Reference("johnson_kienholz_1982", "C. D. Johnson, D. A. Kienholz", 1982,
+              "Finite element prediction of damping in structures with constrained viscoelastic layers",
+              "AIAA Journal 20(9):1284-1290",
+              note="loss factor of a mode from strain energies; memory, not confirmed; compared with complex poles"),
+    Reference("golla_hughes_1985", "D. F. Golla, P. C. Hughes", 1985,
+              "Dynamics of viscoelastic structures: a time-domain, finite element formulation",
+              "Journal of Applied Mechanics 52(4):897-906",
+              note="internal coordinates for viscoelastic structures; memory, not confirmed"),
+    Reference("caughey_1960", "T. K. Caughey", 1960, "Classical normal modes in damped linear dynamic systems",
+              "Journal of Applied Mechanics 27(2):269-271",
+              note="series of damping matrices that keep the undamped modes; memory, not confirmed"),
     # --- random vibration ------------------------------------------------------------------------
     Reference("miles_1954", "J. W. Miles", 1954, "On structural fatigue under random loading",
               "Journal of the Aeronautical Sciences 21(11):753-762",
