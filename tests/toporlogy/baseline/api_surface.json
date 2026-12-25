@@ -2557,6 +2557,27 @@
    "class": "CreepPlasticJ2"
   }
  },
+ "toporlogy.core.cross_spectra": {
+  "CrossSpectra": {
+   "attrs": [
+    "band",
+    "corners",
+    "factor",
+    "from_table",
+    "histories",
+    "mean_square",
+    "size",
+    "turned"
+   ],
+   "class": "CrossSpectra"
+  },
+  "autocorrelation": "autocorrelation(f,S,lag)",
+  "combine_correlated": "combine_correlated(peaks,correlation)",
+  "cqc_correlation": "cqc_correlation(omega,zeta)",
+  "largest_of": "largest_of(m0,m2,duration,probability)",
+  "nearest_coherence": "nearest_coherence(C,steps)",
+  "pseudo_velocity": "pseudo_velocity(f,displacement)"
+ },
  "toporlogy.core.crystal": {
   "SLIP_FAMILIES": "<dict>",
   "TEXTURE_COMPONENTS": "<dict>",
@@ -3040,6 +3061,10 @@
    "class": "Ogden"
   },
   "arruda_boyce_mu0": "arruda_boyce_mu0(mu,N)"
+ },
+ "toporlogy.core.irregular_noise": {
+  "blow_kurtosis": "blow_kurtosis(omega,zeta,amplitude,rate,size_kurtosis)",
+  "modulated_covariance": "modulated_covariance(omega,zeta,participation,density,envelope,times)"
  },
  "toporlogy.core.johnson_cook": {
   "JCState": {
@@ -3837,6 +3862,19 @@
   "spectral_hvp": "spectral_hvp(A,G,H,f,p)",
   "spectral_second": "spectral_second(A,H,K,f,p)",
   "spectral_vjp": "spectral_vjp(A,G,f,p)"
+ },
+ "toporlogy.core.stress_peaks": {
+  "StressProcess": {
+   "attrs": [
+    "crossing_rate",
+    "exceedance",
+    "largest",
+    "rms"
+   ],
+   "class": "StressProcess"
+  },
+  "quadratic_exceedance": "quadratic_exceedance(values,level,n)",
+  "sphere_rule": "<_lru_cache_wrapper>"
  },
  "toporlogy.core.sublaminate": {
   "Sublaminate": {
@@ -4914,6 +4952,7 @@
   "FrequencyResponse": {
    "attrs": [
     "base",
+    "beyond",
     "coupled",
     "direct",
     "driven",
@@ -5940,6 +5979,41 @@
   "lumped_mass": "lumped_mass(model,rho)",
   "modal_analysis": "modal_analysis(model,k,tol)",
   "structural_model": "structural_model(model,E,rho)"
+ },
+ "toporlogy.fem.multi_axis_random": {
+  "MultiAxisRandom": {
+   "attrs": [
+    "at",
+    "coordinates",
+    "covariance",
+    "modulated",
+    "rms",
+    "stress"
+   ],
+   "class": "MultiAxisRandom"
+  },
+  "RandomAnswer": {
+   "attrs": [
+    "autocorrelation",
+    "bound",
+    "coherence",
+    "covariance",
+    "error",
+    "largest",
+    "rms",
+    "spectrum"
+   ],
+   "class": "RandomAnswer"
+  },
+  "RandomStress": {
+   "attrs": [
+    "process"
+   ],
+   "class": "RandomStress"
+  },
+  "frequency_panels": "frequency_panels(lo,hi,resonances,corners,n,base)",
+  "random_answer": "random_answer(transfer,spectra,resonances)",
+  "separate_supports": "separate_supports(structure,dofs,motions)"
  },
  "toporlogy.fem.nonlinear": {
   "CUTOFF_POLICIES": "<tuple>",

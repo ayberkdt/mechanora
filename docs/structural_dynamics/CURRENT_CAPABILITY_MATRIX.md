@@ -17,7 +17,7 @@ Sınıf 3 deneysel doğrulama anlamına gelmez: referans kapalı biçim, ikinci 
 | [WP02](#wp02) | Rezonans ve frekans alanı | 52 | 1 / 7 / 6 / 38 | 43 / 7 / 0 / 2 |
 | [WP03](#wp03) | Sönüm | 22 | 0 / 4 / 7 / 11 | 19 / 2 / 0 / 1 |
 | [WP04](#wp04) | Zaman alanı ve doğrusal olmayan dinamik | 46 | 0 / 3 / 3 / 40 | 14 / 2 / 2 / 28 |
-| [WP05](#wp05) | Rastgele titreşim ve şok | 25 | 5 / 7 / 1 / 12 | 6 / 7 / 1 / 11 |
+| [WP05](#wp05) | Rastgele titreşim ve şok | 25 | 5 / 7 / 1 / 12 | 21 / 4 / 0 / 0 |
 | [WP06](#wp06) | Rotor, aeroelastisite, bağlaşık dinamik | 26 | 0 / 0 / 0 / 26 | 0 / 0 / 0 / 26 |
 | [WP07](#wp07) | Yorulma | 50 | 0 / 0 / 20 / 30 | 0 / 0 / 20 / 30 |
 | [WP08](#wp08) | Kırılma ve çatlak büyümesi | 23 | 0 / 9 / 1 / 13 | 0 / 9 / 1 / 13 |
@@ -258,27 +258,27 @@ Rastgele titreşim ve şok.
 | Madde | Önce | Şimdi | Kod | Test | Dilim | Not |
 |:---|:---:|:---:|:---|:---|:---|:---|
 | Power spectral density — PSD. | 3 | 3 | `core/random_vibration.py:PSD` | `test_vibration.py` | — | — |
-| Cross spectral density — CSD. | 0 | 0 | — | — | — | — |
-| Çok eksenli rastgele titreşim. | 0 | 0 | — | — | — | — |
-| Korelasyonlu uyarımlar. | 0 | 0 | — | — | — | — |
-| Çoklu mesnet uyarımı. | 0 | 0 | — | — | — | — |
-| Stationary random processes. | 2 | 2 | `core/random_vibration.py:gaussian_history`<br>`fem/base_motion.py:BaseMotion` | `test_vibration.py`<br>`test_base_motion.py` | — | tek eksen |
-| Nonstationary random processes. | 0 | 0 | — | — | — | — |
-| Gaussian ve non-Gaussian yükler. | 0 | 0 | — | — | — | — |
-| RMS displacement. | 2 | 2 | `fem/base_motion.py:BaseMotion` | `test_base_motion.py` | — | tek eksen |
-| RMS velocity. | 0 | 0 | — | — | — | — |
-| RMS acceleration. | 2 | 2 | `fem/base_motion.py:BaseMotion`<br>`fem/random_response.py:random_response` | `test_base_motion.py`<br>`test_vibration.py` | — | tek eksen |
-| RMS stress. | 2 | 2 | `core/random_vibration.py:rms_von_mises` | `test_vibration.py` | — | tek eksen |
+| Cross spectral density — CSD. | 0 | 3 | `core/cross_spectra.py:CrossSpectra` | `test_multi_axis_random.py` | DY16 | — |
+| Çok eksenli rastgele titreşim. | 0 | 3 | `fem/multi_axis_random.py:MultiAxisRandom` | `test_multi_axis_random.py` | DY16 | — |
+| Korelasyonlu uyarımlar. | 0 | 3 | `core/cross_spectra.py:CrossSpectra`<br>`fem/multi_axis_random.py:MultiAxisRandom` | `test_multi_axis_random.py` | DY16 | — |
+| Çoklu mesnet uyarımı. | 0 | 3 | `fem/multi_axis_random.py:separate_supports` | `test_multi_axis_random.py` | DY16 | — |
+| Stationary random processes. | 2 | 3 | `core/random_vibration.py:gaussian_history`<br>`fem/base_motion.py:BaseMotion`<br>`fem/multi_axis_random.py:MultiAxisRandom` | `test_vibration.py`<br>`test_base_motion.py`<br>`test_multi_axis_random.py` | DY16 | — |
+| Nonstationary random processes. | 0 | 2 | `core/irregular_noise.py:modulated_covariance`<br>`fem/multi_axis_random.py:MultiAxisRandom` | `test_multi_axis_random.py` | DY16 | düzey zamanla değişir, spektrumun biçimi değişmez |
+| Gaussian ve non-Gaussian yükler. | 0 | 2 | `core/irregular_noise.py:blow_kurtosis` | `test_multi_axis_random.py` | DY16 | darbe dizisinin basıklığı; başka dağılım yok |
+| RMS displacement. | 2 | 3 | `fem/base_motion.py:BaseMotion`<br>`fem/multi_axis_random.py:MultiAxisRandom` | `test_base_motion.py`<br>`test_multi_axis_random.py` | DY16 | — |
+| RMS velocity. | 0 | 3 | `fem/multi_axis_random.py:MultiAxisRandom` | `test_multi_axis_random.py` | DY16 | — |
+| RMS acceleration. | 2 | 3 | `fem/base_motion.py:BaseMotion`<br>`fem/random_response.py:random_response`<br>`fem/multi_axis_random.py:MultiAxisRandom` | `test_base_motion.py`<br>`test_vibration.py`<br>`test_multi_axis_random.py` | DY16 | — |
+| RMS stress. | 2 | 3 | `core/random_vibration.py:rms_von_mises`<br>`fem/multi_axis_random.py:RandomStress` | `test_vibration.py`<br>`test_multi_axis_random.py` | DY16 | — |
 | Spectral moments. | 3 | 3 | `core/random_vibration.py:spectral_moments` | `test_vibration.py` | — | — |
-| Autocorrelation functions. | 0 | 0 | — | — | — | — |
-| Coherence. | 0 | 0 | — | — | — | — |
-| Peak response estimation. | 0 | 0 | — | — | — | — |
+| Autocorrelation functions. | 0 | 3 | `core/cross_spectra.py:autocorrelation` | `test_multi_axis_random.py` | DY16 | — |
+| Coherence. | 0 | 3 | `core/cross_spectra.py:CrossSpectra`<br>`fem/multi_axis_random.py:RandomAnswer` | `test_multi_axis_random.py` | DY16 | — |
+| Peak response estimation. | 0 | 3 | `core/stress_peaks.py:StressProcess`<br>`core/cross_spectra.py:largest_of` | `test_multi_axis_random.py` | DY16 | aşım hızı kesin, en büyük değer kestirim |
 | Shock response spectrum — SRS. | 3 | 3 | `core/shock.py:shock_spectrum` | `test_base_motion.py` | — | — |
-| Pseudo-velocity shock spectrum. | 0 | 0 | — | — | — | — |
+| Pseudo-velocity shock spectrum. | 0 | 3 | `core/cross_spectra.py:pseudo_velocity` | `test_multi_axis_random.py` | DY16 | — |
 | Modal transient response. | 3 | 3 | `fem/base_motion.py:BaseMotion`<br>`fem/transient.py:TransientResponse` | `test_base_motion.py`<br>`test_transient_response.py` | DY15 | — |
 | Random vibration fatigue. | 2 | 2 | `core/random_vibration.py:dirlik_damage_rate` | `test_vibration.py` | — | tek eksenli eşdeğer gerilme |
-| Modal combination methods. | 2 | 2 | `core/shock.py:combine_modes` | `test_base_motion.py` | — | abs, SRSS, NRL |
-| SRSS ve CQC. | 1 | 1 | `core/shock.py:combine_modes` | `test_base_motion.py` | — | CQC yok |
+| Modal combination methods. | 2 | 3 | `core/shock.py:combine_modes`<br>`core/cross_spectra.py:combine_correlated` | `test_base_motion.py`<br>`test_multi_axis_random.py` | DY16 | abs, SRSS, NRL, CQC |
+| SRSS ve CQC. | 1 | 3 | `core/shock.py:combine_modes`<br>`core/cross_spectra.py:cqc_correlation` | `test_base_motion.py`<br>`test_multi_axis_random.py` | DY16 | — |
 | Missing-mass correction. | 2 | 2 | `fem/base_motion.py:base_motion` | `test_base_motion.py` | — | — |
 | Residual flexibility correction. | 3 | 3 | `fem/base_motion.py:base_motion` | `test_base_motion.py` | — | — |
 | Modal truncation error estimation. | 0 | 3 | `fem/transient.py:TransientResponse`<br>`fem/frequency_response.py:ModalExpansion` | `test_transient_response.py`<br>`test_frequency_response.py` | DY15 | sınır; yer değiştirme için |

@@ -2868,141 +2868,179 @@
 "section": "",
 "item": "Cross spectral density — CSD.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
+"now": 3,
+"code": [
+"core/cross_spectra.py:CrossSpectra"
+],
+"tests": [
+"test_multi_axis_random.py"
+],
 "note": "",
-"slice": ""
+"slice": "DY16"
 },
 {
 "wp": "WP05",
 "section": "",
 "item": "Çok eksenli rastgele titreşim.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
+"now": 3,
+"code": [
+"fem/multi_axis_random.py:MultiAxisRandom"
+],
+"tests": [
+"test_multi_axis_random.py"
+],
 "note": "",
-"slice": ""
+"slice": "DY16"
 },
 {
 "wp": "WP05",
 "section": "",
 "item": "Korelasyonlu uyarımlar.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
+"now": 3,
+"code": [
+"core/cross_spectra.py:CrossSpectra",
+"fem/multi_axis_random.py:MultiAxisRandom"
+],
+"tests": [
+"test_multi_axis_random.py"
+],
 "note": "",
-"slice": ""
+"slice": "DY16"
 },
 {
 "wp": "WP05",
 "section": "",
 "item": "Çoklu mesnet uyarımı.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
+"now": 3,
+"code": [
+"fem/multi_axis_random.py:separate_supports"
+],
+"tests": [
+"test_multi_axis_random.py"
+],
 "note": "",
-"slice": ""
+"slice": "DY16"
 },
 {
 "wp": "WP05",
 "section": "",
 "item": "Stationary random processes.",
 "before": 2,
-"now": 2,
+"now": 3,
 "code": [
 "core/random_vibration.py:gaussian_history",
-"fem/base_motion.py:BaseMotion"
+"fem/base_motion.py:BaseMotion",
+"fem/multi_axis_random.py:MultiAxisRandom"
 ],
 "tests": [
 "test_vibration.py",
-"test_base_motion.py"
+"test_base_motion.py",
+"test_multi_axis_random.py"
 ],
-"note": "tek eksen",
-"slice": ""
+"note": "",
+"slice": "DY16"
 },
 {
 "wp": "WP05",
 "section": "",
 "item": "Nonstationary random processes.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
-"note": "",
-"slice": ""
+"now": 2,
+"code": [
+"core/irregular_noise.py:modulated_covariance",
+"fem/multi_axis_random.py:MultiAxisRandom"
+],
+"tests": [
+"test_multi_axis_random.py"
+],
+"note": "düzey zamanla değişir, spektrumun biçimi değişmez",
+"slice": "DY16"
 },
 {
 "wp": "WP05",
 "section": "",
 "item": "Gaussian ve non-Gaussian yükler.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
-"note": "",
-"slice": ""
+"now": 2,
+"code": [
+"core/irregular_noise.py:blow_kurtosis"
+],
+"tests": [
+"test_multi_axis_random.py"
+],
+"note": "darbe dizisinin basıklığı; başka dağılım yok",
+"slice": "DY16"
 },
 {
 "wp": "WP05",
 "section": "",
 "item": "RMS displacement.",
 "before": 2,
-"now": 2,
+"now": 3,
 "code": [
-"fem/base_motion.py:BaseMotion"
+"fem/base_motion.py:BaseMotion",
+"fem/multi_axis_random.py:MultiAxisRandom"
 ],
 "tests": [
-"test_base_motion.py"
+"test_base_motion.py",
+"test_multi_axis_random.py"
 ],
-"note": "tek eksen",
-"slice": ""
+"note": "",
+"slice": "DY16"
 },
 {
 "wp": "WP05",
 "section": "",
 "item": "RMS velocity.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
+"now": 3,
+"code": [
+"fem/multi_axis_random.py:MultiAxisRandom"
+],
+"tests": [
+"test_multi_axis_random.py"
+],
 "note": "",
-"slice": ""
+"slice": "DY16"
 },
 {
 "wp": "WP05",
 "section": "",
 "item": "RMS acceleration.",
 "before": 2,
-"now": 2,
+"now": 3,
 "code": [
 "fem/base_motion.py:BaseMotion",
-"fem/random_response.py:random_response"
+"fem/random_response.py:random_response",
+"fem/multi_axis_random.py:MultiAxisRandom"
 ],
 "tests": [
 "test_base_motion.py",
-"test_vibration.py"
+"test_vibration.py",
+"test_multi_axis_random.py"
 ],
-"note": "tek eksen",
-"slice": ""
+"note": "",
+"slice": "DY16"
 },
 {
 "wp": "WP05",
 "section": "",
 "item": "RMS stress.",
 "before": 2,
-"now": 2,
+"now": 3,
 "code": [
-"core/random_vibration.py:rms_von_mises"
+"core/random_vibration.py:rms_von_mises",
+"fem/multi_axis_random.py:RandomStress"
 ],
 "tests": [
-"test_vibration.py"
+"test_vibration.py",
+"test_multi_axis_random.py"
 ],
-"note": "tek eksen",
-"slice": ""
+"note": "",
+"slice": "DY16"
 },
 {
 "wp": "WP05",
@@ -3024,33 +3062,47 @@
 "section": "",
 "item": "Autocorrelation functions.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
+"now": 3,
+"code": [
+"core/cross_spectra.py:autocorrelation"
+],
+"tests": [
+"test_multi_axis_random.py"
+],
 "note": "",
-"slice": ""
+"slice": "DY16"
 },
 {
 "wp": "WP05",
 "section": "",
 "item": "Coherence.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
+"now": 3,
+"code": [
+"core/cross_spectra.py:CrossSpectra",
+"fem/multi_axis_random.py:RandomAnswer"
+],
+"tests": [
+"test_multi_axis_random.py"
+],
 "note": "",
-"slice": ""
+"slice": "DY16"
 },
 {
 "wp": "WP05",
 "section": "",
 "item": "Peak response estimation.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
-"note": "",
-"slice": ""
+"now": 3,
+"code": [
+"core/stress_peaks.py:StressProcess",
+"core/cross_spectra.py:largest_of"
+],
+"tests": [
+"test_multi_axis_random.py"
+],
+"note": "aşım hızı kesin, en büyük değer kestirim",
+"slice": "DY16"
 },
 {
 "wp": "WP05",
@@ -3072,11 +3124,15 @@
 "section": "",
 "item": "Pseudo-velocity shock spectrum.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
+"now": 3,
+"code": [
+"core/cross_spectra.py:pseudo_velocity"
+],
+"tests": [
+"test_multi_axis_random.py"
+],
 "note": "",
-"slice": ""
+"slice": "DY16"
 },
 {
 "wp": "WP05",
@@ -3115,30 +3171,34 @@
 "section": "",
 "item": "Modal combination methods.",
 "before": 2,
-"now": 2,
+"now": 3,
 "code": [
-"core/shock.py:combine_modes"
+"core/shock.py:combine_modes",
+"core/cross_spectra.py:combine_correlated"
 ],
 "tests": [
-"test_base_motion.py"
+"test_base_motion.py",
+"test_multi_axis_random.py"
 ],
-"note": "abs, SRSS, NRL",
-"slice": ""
+"note": "abs, SRSS, NRL, CQC",
+"slice": "DY16"
 },
 {
 "wp": "WP05",
 "section": "",
 "item": "SRSS ve CQC.",
 "before": 1,
-"now": 1,
+"now": 3,
 "code": [
-"core/shock.py:combine_modes"
+"core/shock.py:combine_modes",
+"core/cross_spectra.py:cqc_correlation"
 ],
 "tests": [
-"test_base_motion.py"
+"test_base_motion.py",
+"test_multi_axis_random.py"
 ],
-"note": "CQC yok",
-"slice": ""
+"note": "",
+"slice": "DY16"
 },
 {
 "wp": "WP05",

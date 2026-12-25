@@ -33,3 +33,27 @@ The matrix of spectra is D^½ C D^½ with auto spectra as lines in log-log and a
 | RV9 | rising and falling level against an ODE solver and the long run; a structure; kurtosis of blows against integrals, the rule of thumb and a simulation | 1e-9, 1e-10; 0.03; 1e-6, 1 %, 4.5 standard errors | tolerance of the solver; the static part of 1 %; quadrature; terms of order ζ²; one number |
 | RV10 | stress of a rod and a beam from the largest velocity; pseudo-velocity of a pulse at low frequencies; autocorrelation in closed form | 0.1 %, 3 %; 0.2 %; 1e-3, 1e-13 | mesh of 200; shear and the first column of elements; f T = 0.02; the band is cut at 0.01 f |
 | RV11 | the step of a study: one input against `random_vibration`; metres and millimetres; refusal | 1 % for stress, 2 % for accelerations; 1e-7; a message | as RV4, with 12 modes there; rounding of two factorisations; nothing may pass in silence |
+
+## Result (2026-12-25)
+
+First run: 7 passed, 4 failed; log `docs/olcumler/dy16_ilk_kosu.txt` (two wrong import lines of the test file came before it). Last run: 11 of 11, `dy16_son_kosu.txt`. One defect of a module and one number of points were changed after the first run, and one test was wrong.
+
+| ID | Measured | |
+|---|---|---|
+| RV1 | rows 8.9e-16; smallest eigenvalue between them −4.6e-16 of the trace; **entry by entry 50 of 50 tables describe a process that does not exist**; closest matrix 2.1e-15 (distance 0.52779); 6.784 g | the first run stopped: a list of pairs was not recognised (`core/cross_spectra.py`, repaired) |
+| RV2 | covariance 1.5, coherence 1.1 standard errors; lag 40 of 40 samples | passed, after the same repair |
+| RV3 | 6.2e-9 and 1.1e-7; three modes: error 0.03 to 0.045 of the bound, bound 0.4 %, 1.5 %, 2.5 % of the largest value | the first run compared all modes with themselves (the modes are kept in the object) |
+| RV4 | 6.2e-14 and 3.2e-14; four modes 0.10 of the bound; one axis 1.6e-6 for stress, 0.25 % for accelerations | passed, after the repair of RV1 |
+| RV5 | 4.0e-13 and 4.5e-13; 1.5e-14 and 4.2e-14; independent supports 8.7 times the stress | passed |
+| RV6 | at most 2.6e-14 for shares and rates; mixtures 1.0e-8 and 1.9e-5, now 1.1e-6; 4.5e-13; 4.0e-9 | the share for five components had 24 points around, now 40 |
+| RV7 | 1.1 standard errors; crossings at 1, 2, 2.5, 3 RMS counted 0.03354, 0.007265, 0.002325, 0.000572, computed 0.03308, 0.007265, 0.002331, 0.000581 (at most 1.1 standard errors); median of the largest value 3.50, estimate 3.67 RMS | passed |
+| RV8 | 3.8e-8; frequencies 0.6 % apart; along and across the exact RMS is 1221 and 134.9, with the correlation 1221 and 134.9, root of the sum of squares 868 and 868; shock: 5706 and 320 in time, 5713 and 632 with the correlation, 4065 and 4065 without | passed |
+| RV9 | 7.7e-14 and 1.1e-15; 0.684, 0.959, 1.0003 against 0.683, 0.959, 1; kurtosis 0.1998 (rule 0.2), 2e-14 against the integral, simulated 0.197 ± 0.011 | passed |
+| RV10 | 0.99999 and 1.7276 (√3 = 1.7321); 5e-4; 2.5e-4 and 4e-16 | passed |
+| RV11 | −1.2e-6 and 2.3e-5; metres and millimetres 5e-13; refused | passed |
+
+**What follows for users.**
+
+* *Three times RMS is not the largest value.* For the plate of RV11 the von Mises stress that is not passed in 60 s with probability ½ is 4.9 times its RMS value, in 120 s 5.1 times. "Three sigma" is passed several times in such a test. Whether that matters is a question for the criterion, not for the analysis; the factor should be known.
+* *The root of the sum of squares is on the unsafe side along the shaking direction (29 % low) and wrong by a factor of 6.4 across* when two modes lie 0.6 % apart. The correlation repairs both for noise. For a short pulse it still gives twice the true value across: it was derived for broad-band noise that lasts.
+* *Four supports that move independently* are not a base: with a spectrum of accelerations that is flat down to a fiftieth of the first frequency, the slow relative motion made 8.7 times the stress of the rigid base.

@@ -172,3 +172,30 @@ Genelleştirilmiş-α ailesinde hareket denklemi adımın içinde bir noktada ya
 $$|c^{\mathsf T}e(t)|\le\sqrt{\sum_{i>k}\frac{c_i^2}{\lambda_i}}\sqrt{\sum_{i>k}\frac{b_i^2}{\lambda_i}}\;\big(|p(0)|+\mathrm{TV}(p)\big).$$
 
 **Açık yöntem.** Köşegen kütlede Δt < 2/ω_max; ω²_max ≤ en büyük eleman özdeğeri ve ≤ |D^{−½}KD^{−½}| satır toplamı. İki uçlu çubukta Δt = h/c ile düğüm değerleri d'Alembert çözümüne tam eşittir.
+
+## 13. Birlikte hareket eden rastgele girdiler (DY16)
+
+**Fiziksel matris.** m girdinin tek yanlı spektrum matrisi S(f) her frekansta Hermit ve pozitif yarı tanımlı olmalıdır; yoksa girdilerin bir bileşimi negatif güç taşır. Tablo öge öge okunursa bu iki satır arasında bozulur (denenen 50 rastgele tablonun 50'sinde). Burada
+
+$$S=D^{1/2}CD^{1/2},\qquad C(f)=(1-s)C_j+sC_{j+1},$$
+
+D köşegen öz spektrumlar (log-log doğrular), C karmaşık koherans. Köşegeni bir olan iki PSD matrisin ağırlıklı ortalaması yine öyledir; verilen frekanslarda denetim yeter.
+
+**Yanıt.** u = Σ şekil × koordinat; koordinatların ∫(iω)^a Q S Qᴴ(−iω)^b df matrisleri durağan her şeyi taşır. Dışarıda bırakılan modlar için |E_pj(ω)| sınırı varsa Minkowski ile
+
+$$|\sigma_p-\tilde\sigma_p|\le\Big(\int\big(\textstyle\sum_j|E_{pj}|\sqrt{S_{jj}}\big)^2df\Big)^{1/2}.$$
+
+**Ayrı hareket eden mesnetler.** R_j: j. mesnedin birim hareketine yapının gecikmesiz cevabı, K_ff R_f = −K_fs R_s. R gerilme taşır ve koordinatı −x/ω²'dir; spektrumun başladığı frekansın altı bilinmez.
+
+**von Mises gerilmesinin düzey aşımı.** z = Wσ, σ_v = |z|, z = Σ^{1/2}w, w ∈ ℝ^r standart normal, w = ρd:
+
+$$P(\sigma_v>s)=\big\langle Q(\tfrac r2,\tfrac{s^2}{2d^{\mathsf T}\Sigma d})\big\rangle_d,\qquad
+\nu(s)=\int_{|d|=1}\frac{e^{-\rho^2/2}\rho^{r-1}}{(2\pi)^{r/2}\sqrt{d^{\mathsf T}\Sigma d}}\;E\big[(n\cdot\dot z)^+\,\big|\,z=sn\big]dS,\quad \rho=\frac{s}{\sqrt{d^{\mathsf T}\Sigma d}} .$$
+
+İkisi de kesindir (r ≤ 5 boyutlu küre üzerinde integral). ż'nin koşullu ortalaması E[ż zᵀ]Σ⁻¹z sıfır değildir: farklı fazlı modlarda gerilme noktası döner. **En büyük değer kestirimdir**: P(maks ≤ s) ≈ F e^{−νT/F}; bağımsız aşım varsayar, dar bantta güvenli tarafta kalır.
+
+**Yükselip alçalan düzey.** Beyaz gürültü × parça parça doğrusal I(t): E[ξ_iξ̄_j] = ½(PS₀Pᵀ)_ij∫e^{(s_i+s̄_j)(t−τ)}I dτ kapalı biçimdedir; zaman adımı yoktur.
+
+**Darbeler.** Rastgele anlarda n darbe/zaman: κ₄/κ₂² = (E[Y⁴]/E[Y²]²)∫h⁴/(n(∫h²)²) ≈ 1,5ζω/n × büyüklüklerin basıklığı. 1/(ζω) süresine çok darbe düşüyorsa yanıt Gauss'a yakındır.
+
+**Hız ve gerilme.** Tek modda titreşen çubukta σ_max = ρc v_max, dikdörtgen kesitli kirişte √3ρc v_max; boydan bağımsız. Şok spektrumunu hız olarak çizmenin nedeni budur.

@@ -58,10 +58,11 @@ class CrossSpectra:
             raise ValueError("at least one input is required")
         if coherence is None:
             rows: list[tuple[float, Any]] = [(self.psd[0].frequency[0], np.eye(m))]
-        elif isinstance(coherence, np.ndarray) or np.ndim(coherence[0]) == 1:
-            rows = [(self.psd[0].frequency[0], coherence)]
-        else:
+        elif all(isinstance(v, tuple | list) and len(v) == 2 and np.ndim(v[0]) == 0 and np.shape(v[1]) == (m, m)
+                 for v in coherence) and len(coherence):
             rows = [(float(f), C) for f, C in coherence]
+        else:
+            rows = [(self.psd[0].frequency[0], coherence)]
         self.frequency = np.array([f for f, _ in rows])
         if not (self.frequency > 0.0).all() or (np.diff(self.frequency) <= 0.0).any():
             raise ValueError("the frequencies of the coherence must be positive and grow")

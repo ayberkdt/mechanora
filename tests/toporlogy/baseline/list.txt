@@ -229,7 +229,7 @@ schedule  - continuation schedule (4)
   robust_continuation         beta0=1.0  beta_max=32.0  every=50  tol=null  volume_every=20
                               target=null  update_volume=true
 
-post  - post-processing step after the run (19)
+post  - post-processing step after the run (20)
   bolt_check            positions=? [length]  axis=?  thread=?  bolt_E=? [force/length^2]
                         bolt_Ftu=? [force/length^2]  bolt_Fty=? [force/length^2]
                         bolt_Fsu=? [force/length^2]  grip_thickness=? [length]
@@ -269,6 +269,10 @@ post  - post-processing step after the run (19)
                         margin=0.0 [length]  percentiles=[1.0, 5.0, 50.0]  radii=[] [length]
   michell_reference     max_nodes=400  max_ratio=null  volume=constraint  threshold=0.5
   modal_report          n_modes=10  share=0.9  preload=0.0  volume=constraint  threshold=0.5
+  multi_axis_random     inputs=?  coherence=null  Q=25.0  duration=60.0  probability=0.5
+                        n_modes=null  added_mass=0.0 [mass]  added_mass_at=null  gravity=null
+                        allowable=null [force/length^2]  safety=1.0  volume=constraint
+                        threshold=0.5
   phase_report          surfaces=true
   random_vibration      axis=?  psd=?  Q=25.0  n_modes=12  added_mass=0.0 [mass]
                         added_mass_at=null  gravity=null  sigma=3.0

@@ -609,7 +609,7 @@ def register_mechanical() -> None:
                 turn = rigid_motions(X, np.asarray(v["about"], float))[:, dim:]
                 along, size = np.array([1.0]) if dim == 2 else np.asarray(_vector(v["axis"], 3), float), 1.0
                 shapes.append(turn @ (along / np.linalg.norm(along)))
-            spectra.append(PSD.from_table(np.column_stack([table[:, 0], table[:, 1] * size ** 2])))
+            spectra.append(PSD(tuple(table[:, 0]), tuple(table[:, 1] * size ** 2)))
         cross = CrossSpectra(spectra, None if coherence is None else np.asarray(coherence, float))
         _load_mass(ctx, Modal(d, [int(i) for i in ctx.physics.fixed], nu=float(ctx.material["nu"])), added_mass,
                    added_mass_at)                                                                             # checks

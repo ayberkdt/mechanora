@@ -12,7 +12,8 @@ import scipy.linalg as sla
 import scipy.special as ssp
 import torch
 
-from toporlogy.configuration import ConfigError, build_setup
+from toporlogy.configuration.build import build_setup
+from toporlogy.configuration.registry import ConfigError
 from toporlogy.core.cross_spectra import (CrossSpectra, autocorrelation, combine_correlated, cqc_correlation, largest_of, nearest_coherence,
                                           pseudo_velocity)
 from toporlogy.core.damping import KelvinVoigt, StructuralLoss
@@ -146,7 +147,7 @@ def test_rv3_white_noise_against_lyapunov() -> None:
     got = [F @ r.covariance(of) @ F.T for of in ("displacement", "velocity")]
     err = [float(np.abs(a - b).max() / np.abs(b).max()) for a, b in zip(got, (P[:n, :n], P[n:, n:]), strict=True)]
     band = CrossSpectra([PSD((0.2 * w[0] / 6.28, w[2] / 6.28), (v, v)) for v in levels], C)
-    few, all_ = (MultiAxisRandom(fr, band, forces=dofs, k=k) for k in (3, s.free.size - 2))
+    few, all_ = (MultiAxisRandom(FrequencyResponse(s, damping, alpha=alpha), band, forces=dofs, k=k) for k in (3, s.free.size - 2))      # modes are kept
     share = []
     for of in ("displacement", "velocity", "acceleration"):
         a, b = few.at(np.arange(s.ndof)[s.free], of), all_.at(np.arange(s.ndof)[s.free], of)
@@ -185,7 +186,7 @@ def test_rv4_a_base_with_three_motions() -> None:
     Z = np.einsum("ecn,fns->fecs", S, X)
     vm = np.sqrt(np.einsum("f,fecs,cd,feds->e", r.weight, Z.conj(), V, Z, optimize=True).real)
     err = float(np.abs(r.rms()[s.free] - a).max() / a.max()), float(np.abs(r.stress(field).rms - vm).max() / vm.max())
-    few = MultiAxisRandom(fr, x, motion=R, k=4)
+    few = MultiAxisRandom(FrequencyResponse(s, loss), x, motion=R, k=4)
     p = few.at(np.arange(s.ndof), "acceleration")
     e = np.abs(p.rms[s.free] - a)
     one = PSD(tuple(f), (1, 2, 1, 3, 1))

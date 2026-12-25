@@ -66,7 +66,7 @@ def quadratic_exceedance(values: Any, level: Any, n: int | None = None) -> np.nd
     v, s = np.asarray(values, float).reshape(-1), np.asarray(level, float)
     if not (v > 0.0).all():
         raise ValueError("positive values are required")
-    d, w = sphere_rule(v.size, _points(v.size) if n is None else n)
+    d, w = sphere_rule(v.size, max(_points(v.size), 40) if n is None else n)
     size = (d * d) @ v
     x = np.maximum(s, 0.0)[..., None] ** 2 / (2.0 * size)
     return np.asarray(gammaincc(0.5 * v.size, x) @ w / w.sum())
