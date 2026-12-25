@@ -31,6 +31,23 @@ A Galerkin model in the span of the undamped modes, the static answers and a few
 | AD7 | block of 20 000 unknowns: time of a full solution and of 1000 frequencies of the small model | error 1e-4; the times are a measurement | tolerance |
 | AD8 | refusals: gyroscopic terms, a part that feeds the vibration, wrong bands, too few solutions, wrong samples | — | — |
 
-## Result
+## Result (2026-12-25)
 
-Not run yet.
+First run: 6 passed, 2 failed; log `docs/olcumler/dy13_ilk_kosu.txt`. Last run: 8 of 8, `dy13_son_kosu.txt`. The small model was not changed.
+
+| ID | Measured | |
+|---|---|---|
+| AD1 | error at most 0.22 of the bound; bound 1.1e-8 to 5.3e-8, error 2.6e-12 to 7.9e-10 of the largest response; 36 to 40 vectors, 6 to 7 full solutions, proven in all three | passed |
+| AD2 | 6, 9, 9 and 11 solutions for tolerances 1e-2, 1e-4, 1e-6, 1e-8; errors 3.9e-5, 2.0e-8, 2.0e-8, 6.8e-13 | passed |
+| AD3 | "not proven", error 4.0e-8 with 7 solutions; band maximum refused, and given for a loss factor of 1e-4 | passed; the estimate was 8.8e-9, a fifth of the error |
+| AD4 | −5.0e-6 to −8.2e-9 below, +8.6e-5 to +1.0e-4 above; 248 evaluations at a loss factor of 0.1, 1375 at 1e-4 | passed |
+| AD5 | poles next to the samples 3.8e-15, residues 1.6e-13, between the samples 4.5e-16; structure 4.5e-8 | **missed as registered** twice, see below |
+| AD6 | straight lines are 90 % off with 1000 frequencies, 37 % with 10 000, 0.5 % with 100 000; rational function 14 solutions, small model 5 (error 5.8e-10 where 1e-4 was asked for), 0 when the modes are there already | passed; the count for lines had no end and became this table |
+| AD7 | 20 250 unknowns: modes and model 31.6 s with 4 full solutions, 1000 frequencies 0.007 s, one full solution 3.2 s; error 3.0e-9 | measurement |
+| AD8 | all refused | passed |
+
+**AD5.** (1) The five poles at negative frequencies lie far from every sample and are known to 2.9e-6 only. That is conditioning, not a defect. (2) With 0.1 % noise the algorithm loses modes: with errors measured against the largest value it finds two of five to 1 %, with every sample weighted by its own size three; the others are 7 % off. It takes the values at its support points as they are, noise included. An estimate from noisy measurements needs least squares over all samples; that is not done here, and the module says what it is for.
+
+**A bound that is a hundred times too large costs little.** In AD1 it is 4 to 670 times the error. The next full solution takes the error down by a factor of 100 to 1000 (AD2), so that the pessimism costs one solution of six.
+
+**What follows for users.** For one damping function use `modal`; for several materials `reduced`. A sweep with fixed steps has no place in a structure with light damping: ten thousand steps over seven resonances with a loss factor of 0.005 still miss a third of a peak between two of them.

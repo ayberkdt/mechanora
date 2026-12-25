@@ -27,7 +27,7 @@ __all__ = ["RationalFit", "rational_fit"]
 @dataclass(frozen=True)
 class RationalFit:
     """``support`` points z_j, ``values`` (j, functions), ``weights``; ``error``: largest error at the samples over the
-    largest value of each function."""
+    largest value of each function, or over each value for a relative fit."""
 
     support: np.ndarray
     values: np.ndarray
@@ -61,9 +61,9 @@ class RationalFit:
 
 
 @cite("nakatsukasa_2018")
-def rational_fit(z: Any, F: Any, rtol: float = 1e-10, most: int = 100) -> RationalFit:
+def rational_fit(z: Any, F: Any, rtol: float = 1e-10, most: int = 100, relative: bool = False) -> RationalFit:
     """The fit of the samples ``F`` (points,) or (points, functions) at ``z`` to ``rtol`` of the largest value of each
-    function, with at most ``most`` support points."""
+    function, or of every single value with ``relative``, with at most ``most`` support points."""
     x = np.asarray(z, complex).reshape(-1)
     f = np.asarray(F, complex)
     f = f[:, None] if f.ndim == 1 else f
@@ -73,21 +73,23 @@ def rational_fit(z: Any, F: Any, rtol: float = 1e-10, most: int = 100) -> Ration
         raise ValueError("the points must be different")
     size = np.maximum(np.abs(f).max(axis=0), 1e-300)
     g = f / size
+    weigh = 1.0 / np.maximum(np.abs(g), 1e-12) if relative else np.ones(g.shape)
     used = np.zeros(x.size, bool)
     r = np.broadcast_to(g.mean(axis=0), g.shape)
     support: list[int] = []
     best: RationalFit | None = None
     for _ in range(min(most, x.size // 2)):
-        j = int(np.argmax(np.abs(g - r).max(axis=1) * ~used))
+        j = int(np.argmax((np.abs(g - r) * weigh).max(axis=1) * ~used))
         support.append(j)
         used[j] = True
         s, rest = np.array(support), ~used
         C = 1.0 / (x[rest][:, None] - x[s][None, :])
-        A = np.vstack([(g[rest, k][:, None] - g[s, k][None, :]) * C for k in range(g.shape[1])])   # Loewner matrix
+        A = np.vstack([(g[rest, k][:, None] - g[s, k][None, :]) * C * weigh[rest, k][:, None]
+                       for k in range(g.shape[1])])                                                # Loewner matrix
         w = np.linalg.svd(A, full_matrices=False)[2][-1].conj() if A.shape[0] >= len(s) else sla.null_space(A)[:, 0]
         r = g.copy()
         r[rest] = (C @ (w[:, None] * g[s])) / (C @ w)[:, None]
-        err = float(np.abs(g - r).max())
+        err = float((np.abs(g - r) * weigh).max())
         fit = RationalFit(x[s], f[s], w, err)
         best = fit if best is None or err < best.error else best
         if err <= rtol:

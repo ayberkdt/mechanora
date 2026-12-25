@@ -1,0 +1,79 @@
+AD1 (error/bound, bound, error, vectors, full solutions, proven) {'steel and rubber': (0.010711418905048451, 1.1047818341165744e-08, 2.2710441954533444e-11, 36, 6, True, 7), 'with a damper': (0.025135098749993354, 5.272907941848225e-08, 7.876024065696766e-10, 36, 6, True, 7), 'mass damping only in the steel': (0.2238528764857442, 5.073706690834894e-08, 2.5506021807162426e-12, 40, 7, True, 8)}
+.AD2 (solutions, vectors, error) {0.01: (6, 12, 3.918642029129538e-05), 0.0001: (9, 18, 1.9640199478690757e-08), 1e-06: (9, 18, 1.9640199478690757e-08), 1e-08: (11, 22, 6.761048738123389e-13)}
+.AD3 proven False error 4.017574775339839e-08 estimate 8.75209365132905e-09 solutions 7
+.AD4 (lower, upper) over the reference [(-5.0418616400760286e-06, 8.623363949222806e-05, 248), (-1.0074401102233566e-07, 0.00010068081972525178, 292), (-9.39200416327779e-08, 8.61964096985357e-05, 418), (-8.187604150222683e-09, 9.18840241457275e-05, 1375)]
+.AD5 poles 2.871064555438551e-06 residues 5.0619794327251855e-06 between 4.483373565222416e-16 terms 11 structure [9.13609734e-13 2.25173195e-09 1.27633389e-11 9.16453436e-10
+ 4.53360323e-08] with 0.1 % noise [8.18826708e-05 3.84034755e-01 1.11466724e-03 7.22216947e-02
+ 2.54611584e-01] 43
+FFAD7 unknowns 20250 modes and model 31.571293588 s, 1000 frequencies 0.007126534000001072 s, one full solution 3.363150591 s, full solutions 4 vectors 19 error 2.9600315350597142e-09
+..
+=================================== FAILURES ===================================
+____________________________ test_ad5_rational_fits ____________________________
+
+    def test_ad5_rational_fits() -> None:
+        """Samples of a rational function give it back with its poles; samples of a structure give frequencies and damping of the
+        modes that they show; with noise as good as the noise lets them."""
+        rng = RNG(5)
+        p = np.concatenate([-0.01 * np.arange(1, 6) + 1j * np.arange(1, 6), -0.01 * np.arange(1, 6) - 1j * np.arange(1, 6)])
+        c = rng.normal(size=(10, 2)) + 1j * rng.normal(size=(10, 2))
+        z = 1j * np.linspace(0.3, 6, 300)
+        F = (1 / (z[:, None] - p)) @ c
+        fit = rational_fit(z, F, 1e-13)
+        got = fit.poles
+        near = got[np.abs(got[:, None] - p[None, :]).argmin(0)]
+        again = np.abs(fit.residues(near) - c).max()
+        x = 1j * rng.uniform(0.3, 6, 100)
+        between = np.abs(fit(x) - (1 / (x[:, None] - p)) @ c).max() / np.abs(F).max()
+        _, r = sandwich((8, 2, 1), StructuralLoss(0.01))
+        m = r.modes(8)
+        true = damped_poles(r.operator, m.lam, m.Phi).s[:5]
+        w = np.linspace(0.3 * true[0].imag, 1.05 * true[4].imag, 600)
+        f, q = [int(r.structure.free[-1])], [int(r.structure.free[-1]), int(r.structure.free[-2]), int(r.structure.free[10])]
+        H = np.moveaxis(direct(r, w, r.pattern(f), r.pattern(q))[:, 0], 0, -1)
+        s = rational_fit(1j * w, H, 1e-9).poles
+        clean = np.abs(s[:, None] - true[None, :]).min(0) / np.abs(true)
+        noisy = H * (1 + 1e-3 * (rng.normal(size=H.shape) + 1j * rng.normal(size=H.shape)))
+        t = rational_fit(1j * w, noisy, 5e-3)
+        s = t.poles
+        rough = np.abs(s[:, None] - true[None, :]).min(0) / np.abs(true)
+        print("AD5 poles", np.abs(near - p).max(), "residues", again, "between", between, "terms", fit.support.size, "structure", clean, "with 0.1 % noise", rough, t.support.size)
+>       assert np.abs(near - p).max() <= 1e-9 and again <= 1e-7 and between <= 1e-11 and clean.max() <= 1e-5 and rough.max() <= 1e-2
+E       AssertionError: assert (np.float64(2.871064555438551e-06) <= 1e-09)
+E        +  where np.float64(2.871064555438551e-06) = <built-in method max of numpy.ndarray object at 0x7f527d095e90>()
+E        +    where <built-in method max of numpy.ndarray object at 0x7f527d095e90> = array([6.67433589e-16, 1.34686505e-15, 9.38066857e-16, 3.75675587e-15,\n       3.62526495e-15, 9.35774780e-10, 1.71692463e-08, 1.26851129e-06,\n       2.87106456e-06, 1.54757829e-06]).max
+E        +      where array([6.67433589e-16, 1.34686505e-15, 9.38066857e-16, 3.75675587e-15,\n       3.62526495e-15, 9.35774780e-10, 1.71692463e-08, 1.26851129e-06,\n       2.87106456e-06, 1.54757829e-06]) = <ufunc 'absolute'>((array([-0.01      +1.j        , -0.02      +2.j        ,\n       -0.03      +3.j        , -0.04      +4.j        ,\n    ...   ,\n       -0.01999998-2.j        , -0.03000029-2.99999877j,\n       -0.04000031-3.99999715j, -0.05000121-4.99999903j]) - array([-0.01+1.j, -0.02+2.j, -0.03+3.j, -0.04+4.j, -0.05+5.j, -0.01-1.j,\n       -0.02-2.j, -0.03-3.j, -0.04-4.j, -0.05-5.j])))
+E        +        where <ufunc 'absolute'> = np.abs
+
+tests/toporlogy/test_reduced_response.py:166: AssertionError
+______________________ test_ad6_solutions_that_are_needed ______________________
+
+    def test_ad6_solutions_that_are_needed() -> None:
+        """Full solutions for an error of 1e-4 of the largest response everywhere in the band: a sweep with straight lines, a
+        rational function with greedy samples, the small model. A measurement."""
+        d = Domain((60, 8), h=0.25)
+        m = Modal(d, d.dofs(np.flatnonzero(np.asarray(d.node_coords())[:, 0] == 0)), nu=0.3)
+        r = FrequencyResponse(structural_model(m), StructuralLoss(0.005))
+        lam = r.modes(8).lam
+        lo, hi = 0.5 * math.sqrt(lam[0]), math.sqrt(lam[6])
+        f = [int(r.structure.free[-1])]
+        e = r.expansion(f, f, 20, 4)
+        x = np.unique(np.concatenate([np.linspace(lo, hi, 20001), *(np.sqrt(v) * (1 + 0.0025 * np.linspace(-20, 20, 801)) for v in lam)]))
+        x = x[(x >= lo) & (x <= hi)]
+        H, top = e(x), 0.0
+        H, top = H.value[0, 0], float(np.abs(H.value).max())
+>       lines = next(n for n in (2 ** np.arange(5, 18)) if np.abs(np.interp(x, g := np.linspace(lo, hi, n), e(g).value[0, 0]) - H).max() <= 1e-4 * top)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       StopIteration
+
+tests/toporlogy/test_reduced_response.py:183: StopIteration
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+FAILED tests/toporlogy/test_reduced_response.py::test_ad5_rational_fits - Ass...
+FAILED tests/toporlogy/test_reduced_response.py::test_ad6_solutions_that_are_needed
+2 failed, 6 passed in 59.00s

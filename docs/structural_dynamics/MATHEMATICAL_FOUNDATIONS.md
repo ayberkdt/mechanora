@@ -140,3 +140,11 @@ $$R_{1/f}=\frac1{|f_0|}\Big(\frac{R_f}{|f_0|}+\frac{U^2}{1-U}\Big),\qquad U=\fra
 ‖f₀ + f₁δ‖ δ'da dışbükeydir, en büyüğü uçtadır; R eklenince aralığın tamamı için üst sınır olur. Dallan-sınırla ile en büyük değer [alt, üst] arasında bulunur, dışarıda bırakılan modların sınırı içindedir.
 
 **Yarı güç genişliği.** y = (ω₂² − ω₁²)/(ω₂² + ω₁²): yapısal sönümde η = y, viskoz sönümde ζ = sin(½ arctan y); ikisi de tek rezonans için kesindir.
+
+## 10. İndirgenmiş frekans yanıtı ve hatasının sınırı (DY13)
+
+V gerçek bir taban, H̃ = CᵀV(VᵀT(iω)V)⁻¹VᵀB. T simetrik olduğundan hata **tam olarak** iki kalıntının çarpımıdır: H − H̃ = r_cᵀT⁻¹r_b. Pasif sönümde D(ω) = Im T(iω) ≻ 0 ve |uᴴT u| ≥ uᴴD u, ayrıca D(ω) ⪰ β(ω)D(ω_c), β = min_m Im g_m(iω)/Im g_m(iω_c); buradan
+
+$$|H-\tilde H|\le\frac{\lVert r_c\rVert_{D^{-1}}\lVert r_b\rVert_{D^{-1}}}{\beta(\omega)} .$$
+
+Sınır, rezonanslar arasında yaklaşık Q kadar kötümserdir; iki kalıntı da taban büyüdükçe üstel düştüğü için bunun bedeli bir iki çözümdür. Hiç sönümü olmayan bir parça varsa D tekildir ve sınır **yoktur**; o durumda yalnız kestirim verilir ve adı kestirimdir.

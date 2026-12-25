@@ -1606,88 +1606,122 @@
 "section": "2.3. Adaptive frequency sweep",
 "item": "Adaptive frequency sampling.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
+"now": 3,
+"code": [
+"solvers/reduced_response.py:reduce_response"
+],
+"tests": [
+"test_reduced_response.py"
+],
 "note": "",
-"slice": ""
+"slice": "DY13"
 },
 {
 "wp": "WP02",
 "section": "2.3. Adaptive frequency sweep",
 "item": "Error-controlled frequency refinement.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
+"now": 3,
+"code": [
+"solvers/reduced_response.py:reduce_response",
+"solvers/enclosure.py:largest_over"
+],
+"tests": [
+"test_reduced_response.py",
+"test_resonance.py"
+],
 "note": "",
-"slice": ""
+"slice": "DY13"
 },
 {
 "wp": "WP02",
 "section": "2.3. Adaptive frequency sweep",
 "item": "Pole-guided sampling.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
+"now": 3,
+"code": [
+"solvers/reduced_response.py:ReducedResponse"
+],
+"tests": [
+"test_reduced_response.py"
+],
 "note": "",
-"slice": ""
+"slice": "DY13"
 },
 {
 "wp": "WP02",
 "section": "2.3. Adaptive frequency sweep",
 "item": "Rational interpolation.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
-"note": "",
-"slice": ""
+"now": 2,
+"code": [
+"solvers/rational.py:rational_fit"
+],
+"tests": [
+"test_reduced_response.py"
+],
+"note": "gürültüsüz örnekler için; %0,1 gürültüde modların bir bölümü kaçıyor",
+"slice": "DY13"
 },
 {
 "wp": "WP02",
 "section": "2.3. Adaptive frequency sweep",
 "item": "Krylov-based frequency response approximation.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
+"now": 3,
+"code": [
+"solvers/reduced_response.py:reduce_response"
+],
+"tests": [
+"test_reduced_response.py"
+],
 "note": "",
-"slice": ""
+"slice": "DY13"
 },
 {
 "wp": "WP02",
 "section": "2.3. Adaptive frequency sweep",
 "item": "Adaptive rational approximation.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
-"note": "",
-"slice": ""
+"now": 2,
+"code": [
+"solvers/rational.py:rational_fit"
+],
+"tests": [
+"test_reduced_response.py"
+],
+"note": "AAA; en küçük kareler değil",
+"slice": "DY13"
 },
 {
 "wp": "WP02",
 "section": "2.3. Adaptive frequency sweep",
 "item": "Reduced-order frequency response.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
-"note": "",
-"slice": ""
+"now": 3,
+"code": [
+"solvers/reduced_response.py:ReducedResponse"
+],
+"tests": [
+"test_reduced_response.py"
+],
+"note": "pasif sönümde kanıtlı sınırla",
+"slice": "DY13"
 },
 {
 "wp": "WP02",
 "section": "2.3. Adaptive frequency sweep",
 "item": "Gerektiğinde direkt çözümle otomatik doğrulama.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
-"note": "",
-"slice": ""
+"now": 2,
+"code": [
+"solvers/reduced_response.py:ReducedResponse"
+],
+"tests": [
+"test_reduced_response.py"
+],
+"note": "sınır her frekansta hesaplanır; ayrıca doğrudan çözüm isteğe bağlı",
+"slice": "DY13"
 },
 {
 "wp": "WP02",
