@@ -56,7 +56,7 @@ def random_response(model: Modal, E_active: np.ndarray, rho_active: np.ndarray, 
         full = np.zeros(d.ndof)
         full[fr] = b
         return np.asarray(static.solve_numpy(E_active, full)[fr, 0])
-    m = base_motion(solve, model.mass_matrix(rho_active), r, fr, lam, Phi, zeta)
+    m = base_motion(solve, model.whole_mass(rho_active), r, fr, lam, Phi, zeta)
     f, cu, ca = m.covariance(psd, n_grid, gravity ** 2)
     acc = m.acceleration[fr]
     a = np.zeros(d.ndof)

@@ -256,6 +256,24 @@ class Modal:
             M = (M + sp.diags(self.point_mass)).tocsr()
         return M
 
+    def _mass_forces(self, rho: np.ndarray, ve: np.ndarray) -> np.ndarray:
+        """ρ_e M_e v_e per element (na, nloc)."""
+        return np.asarray((self.mgeom * rho)[:, None] * (ve @ self.ME))
+
+    def whole_mass(self, rho_active: np.ndarray) -> spla.LinearOperator:
+        """The mass matrix over all degrees of freedom of the box, those of the supports included, as an operator. A
+        total mass, a momentum and the load of a moving base need it: :meth:`mass_matrix` leaves out what hangs between
+        the supports and the free nodes. Point masses sit on free degrees of freedom."""
+        rho, n = np.asarray(rho_active, float), int(self.domain.ndof)
+
+        def times(v: np.ndarray) -> np.ndarray:
+            v = np.asarray(v, float).reshape(-1)
+            out = np.bincount(self.edof.ravel(), weights=self._mass_forces(rho, v[self.edof]).ravel(), minlength=n)
+            if np.any(self.point_mass):
+                out[self.free] += self.point_mass * v[self.free]
+            return np.asarray(out)
+        return spla.LinearOperator((n, n), matvec=times, rmatvec=times, dtype=float)
+
     # ------------------------------------------------------------------ eigen solve (NumPy)
     def solve_numpy(self, E_active: np.ndarray, rho_active: np.ndarray, k: int) -> tuple[np.ndarray, np.ndarray]:
         """Lowest ``k`` eigenpairs: λ (k,) ascending and M-orthonormal Φ (n_free, k)."""

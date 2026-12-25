@@ -110,19 +110,21 @@ class BaseMotion:
 
 def base_motion(solve: Callable[[np.ndarray], np.ndarray], M: Any, r: np.ndarray, free: np.ndarray, lam: np.ndarray,
                 Phi: np.ndarray, zeta: Any = 0.02) -> BaseMotion:
-    """:class:`BaseMotion` of a structure with the mass matrix ``M`` (all × all, or only free × free: then the supports
-    carry nothing of the elements between them and the free nodes), the rigid motion ``r`` (n,) of the supports, the
-    free degrees of freedom ``free``, eigenvalues ``lam`` (k,) and mass-normalised modes ``Phi`` (free, k);
-    ``solve(b)`` = K⁻¹ b on the free ones; ``zeta``: one damping ratio or one for every mode."""
+    """:class:`BaseMotion` of a structure with the mass matrix ``M`` (n, n) over all degrees of freedom, those of the
+    supports included, the rigid motion ``r`` (n,) of the supports, the free degrees of freedom ``free``, eigenvalues
+    ``lam`` (k,) and mass-normalised modes ``Phi`` (free, k); ``solve(b)`` = K⁻¹ b on the free ones; ``zeta``: one
+    damping ratio or one for every mode."""
     r = np.asarray(r, float)
+    if M.shape != (r.size, r.size):
+        raise ValueError(f"the mass matrix must cover all {r.size} degrees of freedom, got {M.shape}: the elements "
+                         "next to the supports are part of the load")
     z = np.broadcast_to(np.asarray(zeta, float), lam.shape).copy()
     if not ((z >= 0.0) & (z < 1.0)).all():
         raise ValueError("damping ratios 0 <= zeta < 1 are required")
     if not (np.asarray(lam) > 0.0).all():
         raise ValueError("a structure that is not held has no motion relative to its supports")
-    whole = M.shape[0] == r.size
-    Mr = np.asarray(M @ r)[free] if whole else np.asarray(M @ r[free])
-    total = float(r @ (M @ r)) if whole else float(r[free] @ Mr)
+    carried = np.asarray(M @ r).reshape(-1)
+    Mr, total = carried[free], float(r @ carried)
     gam = Phi.T @ Mr
     us = np.asarray(solve(Mr)).reshape(-1)
     n, k = r.size, lam.size

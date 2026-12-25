@@ -36,6 +36,10 @@ REFERENCES: tuple[Reference, ...] = (
               "American Journal of Physics 59(5):394-398",
               note="turn about the angular momentum after one polhode period, 2ET/H minus a solid angle; memory, not "
                    "confirmed; checked numerically"),
+    Reference("eckart_1935", "C. Eckart", 1935, "Some studies concerning rotating axes and polyatomic molecules",
+              "Physical Review 47(7):552-558",
+              note="axes that turn with a vibrating body, sum of m (Q X) x x = 0; memory, not confirmed; the "
+                   "condition is tested"),
     Reference("yoshida_1990", "H. Yoshida", 1990, "Construction of higher order symplectic integrators",
               "Physics Letters A 150(5-7):262-268",
               note="symmetric compositions of orders 4 and 6; coefficients from memory, the orders are measured"),

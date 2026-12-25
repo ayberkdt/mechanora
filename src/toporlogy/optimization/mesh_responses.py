@@ -258,6 +258,9 @@ class MeshModal(Modal):
         M = self._reduced(np.asarray(rho_active, float)[:, None, None] * self.me)
         return (M + sp.diags(self.point_mass)).tocsr() if self.point_mass.any() else M
 
+    def _mass_forces(self, rho: np.ndarray, ve: np.ndarray) -> np.ndarray:
+        return np.asarray(rho[:, None] * np.einsum("eab,eb->ea", self.me, ve))
+
     def solve_numpy(self, E_active: np.ndarray, rho_active: np.ndarray, k: int) -> tuple[np.ndarray, np.ndarray]:
         if not 1 <= k < self.n_free:
             raise ValueError(f"k must lie in [1, {self.n_free - 1}]")

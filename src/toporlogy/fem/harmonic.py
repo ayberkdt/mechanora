@@ -65,14 +65,9 @@ class HarmonicElasticity:
 
     def base_load(self, rho: np.ndarray, direction: np.ndarray) -> np.ndarray:
         """−M r on all box DOFs (unit base acceleration along ``direction``), fixed DOFs left at zero."""
-        m, d = self.modal, self.domain
-        r = np.tile(np.asarray(direction, float), d.nn)
-        fe = -(m.mgeom * np.asarray(rho, float))[:, None] * (r[m.edof] @ m.ME)
-        f = np.bincount(m.edof.ravel(), weights=fe.ravel(), minlength=d.ndof)
-        if np.any(m.point_mass):
-            f[self.free] -= m.point_mass * r[self.free]
+        d = self.domain
         out = np.zeros(d.ndof)
-        out[self.free] = f[self.free]
+        out[self.free] = -self.modal.whole_mass(rho).matvec(np.tile(np.asarray(direction, float), d.nn))[self.free]
         return out
 
     def _solve(self, K: sp.csr_matrix, M: sp.csr_matrix, omega: float, B: np.ndarray) -> tuple[Any, np.ndarray]:

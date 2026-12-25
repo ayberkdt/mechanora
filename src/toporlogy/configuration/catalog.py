@@ -193,6 +193,17 @@ PHYSICS: tuple[Physics, ...] = (
                                                  T + "test_gmg.py::test_gradients",
                                                  T + "test_gmg.py::test_fail_closed_without_fallback"),
             "E_active scales ONE unit D (per-element D refused)"),
+    Physics("free_body", "K(E) u + M(x) R a = f, R^T M(x) u = 0 (linear, small strain; R the free rigid motions, a the "
+                         "rigid acceleration)", "K(E), linear in the element moduli",
+            "K symmetric positive definite on supports without redundancy (they carry nothing)",
+            "direct (solver: direct); the adjoint is the same solution", ("cpu",), (2, 3), ("Q4", "Q4IM", "H8", "H8IM"),
+            "none, or symmetry planes along the axes; one support set",
+            "direct solve; relative residual <= 1e-6 or backward error <= 1e-14 accepted, else SolveResidualError",
+            "assembled sparse K and its factor",
+            (T + "test_body_motion.py::test_dt6_free_body_against_the_bordered_system",
+             T + "test_body_motion.py::test_dt7_bar_and_beam_in_closed_form",
+             T + "test_body_motion.py::test_dt8_design_derivatives"),
+            "E_active scales K; mass from the density (linear or two-range)"),
     Physics("modal", "K(E) phi = lambda M(x) phi (generalised eigenproblem)", "K(E), M(x)",
             "K SPD on the free DOFs, M SPD; repeated eigenvalues detected (KS aggregation)",
             "shift-invert eigensolver (sigma) with the direct solver", ("cpu",), (2, 3), ("Q4", "Q4IM", "H8", "H8IM"),
@@ -1011,7 +1022,7 @@ class Cell:
 
 PHYS = ("elasticity", "elasticity_gmg", "modal", "nonlinear_elasticity", "tensor_elasticity", "thermoelastic",
         "transient_heat", "dynamics_newmark", "plate", "heat_conduction", "flow", "conjugate_heat",
-        "thermomechanical")
+        "thermomechanical", "free_body")
 
 # responses that do not read the study's physics (no state solve, or an own auxiliary solve); evidence with elasticity
 PHYSICS_INDEPENDENT: dict[str, tuple[str, ...]] = {
@@ -1049,9 +1060,9 @@ _OTHER_STATE = {p: Cell(UNSUPPORTED, reason=f"needs the static state u (displace
                                  ("conjugate_heat", "velocity, pressure and temperature"))}
 _NO_DISPLACEMENT = (*TRANSIENT_PHYSICS, *_OTHER_STATE)
 _STATE_T = {**{p: _NO_STATE_TRANSIENT for p in TRANSIENT_PHYSICS}, **_OTHER_STATE}
-_MODAL_ONLY_T = {p: _MODAL_ONLY for p in _NO_DISPLACEMENT}
+_MODAL_ONLY_T = {p: _MODAL_ONLY for p in (*_NO_DISPLACEMENT, "free_body")}
 _NONLINEAR_ONLY_T = {p: Cell(UNSUPPORTED, reason="needs physics nonlinear_elasticity", enforced="component")
-                     for p in _NO_DISPLACEMENT}
+                     for p in (*_NO_DISPLACEMENT, "free_body")}
 
 
 def _row(**cells: Cell) -> dict[str, Cell]:
@@ -1080,7 +1091,10 @@ RESPONSE_MATRIX: dict[str, dict[str, Cell]] = {
                               "c = F_totᵀ U; the thermal load follows the temperature of the design"),
         plate=Cell(SUPPORTED, (T + "test_plate.py::test_pq1_pq2_study_value_and_gradient",
                                T + "test_plate.py::test_py1_yaml_equals_python_plate_study"),
-                   "c = Fᵀ w with the plate's own load (pressure / transverse force)")),
+                   "c = Fᵀ w with the plate's own load (pressure / transverse force)"),
+        free_body=Cell(SUPPORTED, (T + "test_body_motion.py::test_dt7_bar_and_beam_in_closed_form",
+                                   T + "test_body_motion.py::test_dt11_study_from_a_file"),
+                       "the inertia forces do no work on a displacement in the mean axes")),
     "robust_compliance": _row(
         **_STATE_T,
         elasticity=Cell(SUPPORTED, (T + "test_robust.py::test_gradcheck_robust_compliance_and_dilated_volume",)),
@@ -1112,9 +1126,13 @@ RESPONSE_MATRIX: dict[str, dict[str, Cell]] = {
         nonlinear_elasticity=Cell(SUPPORTED, (T + "test_nonlinear.py::test_v5_large_deflection_cantilever_elastica",
                                               T + "test_nonlinear.py::test_v6_end_compliance_gradient_finite_"
                                                   "difference")),
-        thermomechanical=Cell(SUPPORTED, (T + "test_thermomechanical.py::test_tm5_design_gradients",))),
+        thermomechanical=Cell(SUPPORTED, (T + "test_thermomechanical.py::test_tm5_design_gradients",)),
+        free_body=Cell(SUPPORTED, (T + "test_body_motion.py::test_dt6_free_body_against_the_bordered_system",
+                                   T + "test_body_motion.py::test_dt8_design_derivatives"),
+                       "measured in the mean axes of the body")),
     "stress": _row(
         **_STATE_T,
+        free_body=Cell(SUPPORTED, (T + "test_body_motion.py::test_dt11_study_from_a_file",)),
         thermoelastic=Cell(SUPPORTED, (T + "test_thermomechanical.py::test_tm2_clamped_plate_stress",),
                            "von Mises without the thermal strain; uniform temperature rise"),
         thermomechanical=Cell(SUPPORTED, (T + "test_thermomechanical.py::test_tm5_design_gradients",
@@ -1135,6 +1153,8 @@ RESPONSE_MATRIX: dict[str, dict[str, Cell]] = {
                                     T + "test_independent_buckling.py::test_load_factors_equal_the_dense_"
                                         "independent_solution")),
         elasticity_gmg=Cell(UNSUPPORTED, reason="buckling needs plain Elasticity (direct solver)", enforced="catalog"),
+        free_body=Cell(UNSUPPORTED, reason="a free body buckles with its rigid motions free; the supports of the "
+                                           "solution would hold them", enforced="catalog"),
         modal=_NO_STATE,
         nonlinear_elasticity=Cell(UNSUPPORTED, reason="linear buckling about a linear prestress; not defined on the "
                                                       "non-linear state", enforced="catalog")),

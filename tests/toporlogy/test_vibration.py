@@ -157,8 +157,11 @@ def test_hr7_random_response_against_dense_integration() -> None:
     f = out.grid
     S, w = 4.0 * p(f), 2 * math.pi * f
     C = M @ V @ np.diag(2 * z * np.sqrt(lam)) @ V.T @ M
-    R = np.tile(r, d.nn)[fr]
-    U = np.stack([np.linalg.solve(K + 1j * v * C - v ** 2 * M, -M @ R) for v in w], axis=1)
+    R, whole = np.tile(r, d.nn)[fr], np.zeros((d.ndof, d.ndof))
+    for i, q in zip(m.edof, rho, strict=True):                          # with the mass between free nodes and supports (DY3)
+        whole[np.ix_(i, i)] += q * m.mgeom * m.ME
+    load = -(whole @ np.tile(r, d.nn))[fr]
+    U = np.stack([np.linalg.solve(K + 1j * v * C - v ** 2 * M, load) for v in w], axis=1)
     acc = np.sqrt(trapezoid(S * np.abs(R[:, None] - w ** 2 * U) ** 2, f, axis=1))
     full = np.zeros((d.ndof, len(f)), complex)
     full[fr] = U
