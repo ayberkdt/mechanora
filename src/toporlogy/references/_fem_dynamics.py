@@ -129,6 +129,22 @@ REFERENCES: tuple[Reference, ...] = (
     Reference("caughey_1960", "T. K. Caughey", 1960, "Classical normal modes in damped linear dynamic systems",
               "Journal of Applied Mechanics 27(2):269-271",
               note="series of damping matrices that keep the undamped modes; memory, not confirmed"),
+    # --- vibrations of large amplitude -----------------------------------------------------------
+    Reference("nayfeh_balachandran_1995", "A. H. Nayfeh, B. Balachandran", 1995, "Applied Nonlinear Dynamics",
+              "Wiley, New York", note="shooting, monodromy matrix, kinds of loss of stability; memory, not confirmed"),
+    Reference("cameron_griffin_1989", "T. M. Cameron, J. H. Griffin", 1989,
+              "An alternating frequency/time domain method for calculating the steady-state response of nonlinear "
+              "dynamic systems", "Journal of Applied Mechanics 56(1):149-154",
+              note="force evaluated in time, balance in frequency; memory, not confirmed"),
+    Reference("woinowsky_krieger_1950", "S. Woinowsky-Krieger", 1950,
+              "The effect of an axial force on the vibration of hinged bars",
+              "Journal of Applied Mechanics 17(1):35-36",
+              note="frequency of a hinged beam between fixed ends against its amplitude; memory, not confirmed; the "
+                   "elliptic integral is derived again in the test"),
+    Reference("idelsohn_cardona_1985", "S. R. Idelsohn, A. Cardona", 1985,
+              "A reduction method for nonlinear structural dynamic analysis",
+              "Computer Methods in Applied Mechanics and Engineering 49(3):253-279",
+              note="derivatives of modes as shapes; memory, not confirmed; the static form is derived in the notes"),
     # --- rotating structures ---------------------------------------------------------------------
     Reference("wittrick_williams_1971", "W. H. Wittrick, F. W. Williams", 1971,
               "A general algorithm for computing natural frequencies of elastic structures",

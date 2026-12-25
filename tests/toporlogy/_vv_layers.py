@@ -185,6 +185,7 @@ FILE_LAYERS: dict[str, tuple[str, ...]] = {
     "test_transient_response.py": ("U", "AN", "IS"),
     "test_multi_axis_random.py": ("U", "AN", "IS", "IC"),
     "test_rotating.py": ("U", "AN", "IS"),
+    "test_nonlinear_vibration.py": ("U", "AN", "IS"),
     "test_implicit.py": ("U", "OG"),
     "test_mode_tracking.py": ("U", "AN"),
     "test_sweep_resume.py": ("IC",),
