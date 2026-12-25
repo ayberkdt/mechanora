@@ -663,6 +663,69 @@ def register_mechanical() -> None:
             return rec
         return step
 
+    def campbell(ctx: BuildContext, rates: list, axis: Any = "z", point: list | None = None, n_modes: int = 6,
+                 critical: int = 2, internal: float = 0.0, added_mass: float = 0.0, added_mass_at: Any = None,
+                 allowable: float | None = None, safety: float = 1.0, volume: Any = "constraint",
+                 threshold: float = 0.5) -> Any:
+        """The finished 0/1 design turns with its supports about axis (vector; in the plane always normal to it) through
+        point (null: centre of mass) at the rates (rad/s, growing): n_modes lowest motions with Coriolis terms, stress
+        stiffening and spin softening, their frequency on the rotor and as seen from outside, sense of whirl and growth
+        (internal: beta of the losses C = beta K of the material), critical speeds, and the von Mises stress of the
+        spin at the last rate with its margin allowable / (safety stress) - 1. Writes campbell.json and campbell.csv
+        (fem.rotating)."""
+        import torch
+
+        from toporlogy.core.random_vibration import von_mises_form
+        from toporlogy.fem.elastic import Elasticity
+        from toporlogy.fem.modal import Modal
+        from toporlogy.fem.rotating import RotatingStructure
+        from toporlogy.optimization.stress import centroid_stress
+        if type(ctx.physics) not in (Elasticity, Modal):
+            raise ValueError("campbell needs physics elasticity or modal")
+        w = np.asarray(rates, float).reshape(-1)
+        if not w.size or not np.isfinite(w).all() or w[0] < 0.0 or (np.diff(w) <= 0.0).any():
+            raise ValueError("rates must be numbers >= 0 (rad/s) that grow")
+        d, law = ctx.domain, _mass_law(ctx, "linear")
+        along = (0.0, 0.0, 1.0) if d.dim == 2 else tuple(np.asarray(_vector(axis, 3), float))
+        nu, fixed = float(ctx.material["nu"]), [int(i) for i in ctx.physics.fixed]
+        _load_mass(ctx, Modal(d, fixed, nu=nu), added_mass, added_mass_at)                                   # checks
+
+        def step(res: Any, study: Any, folder: Any) -> dict[str, Any]:
+            x, label = _binary(study, res, volume, threshold)
+            xt, act = torch.as_tensor(np.asarray(x, float)), d.active_elements
+            E, rho = (f(xt).detach().numpy().ravel()[act] for f in (study.interp, law))
+            model = _load_mass(ctx, Modal(d, fixed, nu=nu, element=ctx.physics.element, sigma=0.0 if fixed else -1.0),
+                               added_mass, added_mass_at)
+            s = RotatingStructure(model, E, rho, along, point, internal=float(internal))
+            c = s.campbell(w, int(n_modes), int(critical) if fixed else 0)
+            sig = centroid_stress(d, torch.as_tensor(w[-1] ** 2 * s.steady)[:, None], nu, float(ctx.material["E0"]))
+            v = sig[:, :, 0].numpy()[np.asarray(x).ravel()[act] > 0.5]
+            top = float(np.sqrt(np.einsum("ea,ab,eb->e", v, von_mises_form(v.shape[1]), v).max()))
+            seen = np.abs(c.rates[:, None] + np.sign(c.whirl) * c.lam.imag) / (2.0 * np.pi)
+            rec: dict[str, Any] = {
+                "design": label, "rates": w.tolist(), "frequencies_hz": (c.lam.imag / (2.0 * np.pi)).tolist(),
+                "seen_from_outside_hz": seen.tolist(), "whirl": c.whirl.tolist(), "growth": c.lam.real.tolist(),
+                "stable": bool(c.stable.all()), "critical_speeds": c.critical.tolist(), "stress_at_top_rate": top}
+            first, last = rec["frequencies_hz"][0][0], rec["frequencies_hz"][-1][0]
+            text = (f"f1 {first:.5g} Hz at {w[0]:.4g} rad/s, {last:.5g} Hz at {w[-1]:.4g}; "
+                    f"{'stable' if rec['stable'] else 'A MOTION GROWS'}; stress of the spin {top:.4g}")
+            if c.critical.size:
+                text += f"; first critical speed {c.critical[0]:.5g} rad/s"
+            if allowable is not None:
+                rec["margin"] = float(allowable) / (float(safety) * max(top, 1e-300)) - 1.0
+                rec["passed"] = bool(rec["margin"] >= 0.0 and rec["stable"])
+                text += f", margin {rec['margin']:+.2f}"
+            rec["summary"] = text
+            if folder is not None:
+                Path(folder, "campbell.json").write_text(json.dumps(rec, indent=1) + "\n", encoding="utf-8",
+                                                         newline="\n")
+                rows = ["rate,frequency_hz,seen_from_outside_hz,whirl,growth"] + [
+                    f"{a:.9g},{z.imag / (2.0 * np.pi):.9g},{o:.9g},{h:.4g},{z.real:.6g}" for a, line, out, turn in zip(
+                        w, c.lam, seen, c.whirl, strict=True) for z, o, h in zip(line, out, turn, strict=True)]
+                Path(folder, "campbell.csv").write_text("\n".join(rows) + "\n", encoding="utf-8", newline="\n")
+            return rec
+        return step
+
     def bolt_check(ctx: BuildContext, positions: list, axis: Any, thread: Any, bolt_E: float, bolt_Ftu: float,
                    bolt_Fty: float, bolt_Fsu: float, grip_thickness: list, grip_E: list, bearing: float, hole: float,
                    fs_ultimate: float, fs_yield: float, fs_separation: float, fs_slip: float = 1.0,
@@ -824,6 +887,8 @@ def register_mechanical() -> None:
              types={"axis": None, "volume": None}, units={"allowable": "force/length^2", "added_mass": "mass"})
     register("post", "multi_axis_random", multi_axis_random, nested={"added_mass_at": "selector"},
              types={"volume": None}, units={"allowable": "force/length^2", "added_mass": "mass"})
+    register("post", "campbell", campbell, nested={"added_mass_at": "selector"}, types={"axis": None, "volume": None},
+             units={"point": "length", "allowable": "force/length^2", "added_mass": "mass"})
     register("response", "fail_safe_compliance", fail_safe_compliance, types={"size": None, "stride": None,
                                                                              "protect": None})
     register("post", "damage_check", damage_check, types={"size": None, "stride": None, "protect": None,

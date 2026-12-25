@@ -129,6 +129,23 @@ REFERENCES: tuple[Reference, ...] = (
     Reference("caughey_1960", "T. K. Caughey", 1960, "Classical normal modes in damped linear dynamic systems",
               "Journal of Applied Mechanics 27(2):269-271",
               note="series of damping matrices that keep the undamped modes; memory, not confirmed"),
+    # --- rotating structures ---------------------------------------------------------------------
+    Reference("wittrick_williams_1971", "W. H. Wittrick, F. W. Williams", 1971,
+              "A general algorithm for computing natural frequencies of elastic structures",
+              "Quarterly Journal of Mechanics and Applied Mathematics 24(3):263-284",
+              note="frequencies counted by negative pivots; memory, not confirmed; the count is tested"),
+    Reference("southwell_gough_1921", "R. V. Southwell, B. S. Gough", 1921,
+              "The free transverse vibration of airscrew blades", "Aeronautical Research Committee R&M 766",
+              note="frequency of a blade against the square of the speed; memory, not confirmed"),
+    Reference("smith_1933", "D. M. Smith", 1933,
+              "The motion of a rotor carried by a flexible shaft in flexible bearings",
+              "Proceedings of the Royal Society of London A 142:92-118",
+              note="losses inside the shaft and the speed at which they make it whirl; memory, not confirmed; the "
+                   "formula is derived in the tests"),
+    Reference("likins_1966", "P. W. Likins", 1966,
+              "Effects of energy dissipation on the free body motions of spacecraft",
+              "JPL Technical Report 32-860", note="a body that loses energy ends in a spin about the axis of its "
+                                                  "largest moment of inertia; memory, not confirmed"),
     # --- random vibration ------------------------------------------------------------------------
     Reference("miles_1954", "J. W. Miles", 1954, "On structural fatigue under random loading",
               "Journal of the Aeronautical Sciences 21(11):753-762",
