@@ -1,0 +1,120 @@
+FA1 against all subsets 1.1857181902996672e-13 triangle over half its side 1.1547005383792517 ellipse -1.1102230246251565e-16 one point 0.0
+.FA2 calibration (tension, torsion) {'findley': (1.0000000000000002, 1.0000000000000004), 'crossland': (0.9999999999999999, 1.0), 'dang van': (1.0, 1.0), 'sines': (0.9999999999999997, 1.0)} in phase [2.220446049250313e-16, -1.1102230246251565e-16, -1.1102230246251565e-16] a quarter apart -3.3306690738754696e-16 other axes 3.3306690738754696e-16
+.FA3 (found over the best of 800 000, shear amplitude, normal stress on it) [(9.521701427317453e-08, -5.2895786539775e-07, -9.712034731990116e-09), (7.536370749683385e-07, -1.1501750307729708e-06, -1.0468717235312397e-06), (-1.2836809054617149e-06, -7.432457760359057e-07, -2.8893224949255725e-06), (-6.337992153326866e-08, -2.4546052412866004e-08, -3.855255226392629e-06), (-4.8795745608565255e-06, -5.969186956833461e-06, -1.2140725436093902e-07), (-1.6189077823858256e-06, -2.134622158478372e-06, -6.485389905108718e-07)] missed by 10 degrees 0.010484321858703738 directions 1251
+FFA4 tension 4.440892098500626e-16 2.0262236333223882e-11 torsion 2.220446049250313e-16 2.220446049250313e-16
+.FA5 (spectral over counted damage for k = 3, 5, 10) {'resonance': {'narrow_band': [0.965, 0.972, 1.047], 'tovo_benasciutti': [0.938, 0.92, 0.941], 'dirlik': [0.952, 0.956, 1.03], 'error of the count': [0.017, 0.031, 0.102]}, 'flat band': {'narrow_band': [1.13, 1.175, 1.278], 'tovo_benasciutti': [0.94, 0.862, 0.807], 'dirlik': [0.942, 0.925, 0.982], 'error of the count': [0.003, 0.005, 0.023]}, 'two peaks': {'narrow_band': [0.993, 0.987, 0.752], 'tovo_benasciutti': [0.607, 0.501, 0.354], 'dirlik': [0.561, 0.492, 0.365], 'error of the count': [0.01, 0.024, 0.064]}}
+FFA6 moments 4.440892098500626e-16 (spectral over counted on the worst plane, counted there over the worst of the grid, median over all planes, the grid's worst plane by counts in the spectral ranking) {'normal': (0.8558975837018922, 1.0371537905622157, 0.9005533658712797, 1.0), 'shear': (0.8156219109488005, 1.1265394619061724, 0.8605143118044102, 1.0)}
+FFA7 spectral over counted 1.0351536756858357 scatter 0.036302545508672464 plane [ 9.84148300e-01  1.77347464e-01 -1.28972908e-17] von Mises over the plane: here 0.7748196543842651 smallest and largest 0.7748196543842651 12.98643951015431
+.FA8 against Miner's sum 1.3322676295501878e-15 derivative 1.995981158131599e-11 programmes 1.7101288284942382e-09 1.7101288284942367e-09
+.FA9 (programmes, index, hottest cell, material) {'stiffest': (1.1602120212424034, 0.9755370612763489, [15, 16], 511.9999386399493, '0/1 at volume 0.5'), 'longest life': (6.583540270017553, 0.7304493112853517, [16, 15], 511.99746600927983, '0/1 at volume 0.5')} life 5.674428595359341
+.FA10 damage by normal and shear stress 1.5363086398269228e-21 2.4004743658617776e-23 [0.9733968435743805, 0.2291256967680255, -5.5728564979749234e-18] [-0.6882904496206181, -0.16197720291716708, 0.7071206705338052] twice as long 2.0
+.
+=================================== FAILURES ===================================
+___________________________ test_fa3_no_worse_plane ____________________________
+
+    def test_fa3_no_worse_plane() -> None:
+        """Stresses out of phase with a mean: the plane that the search finds against 800 000 planes in closed form (the path of a sinusoidal
+        stress is an ellipse); what a grid of planes 10 degrees apart misses."""
+        rng, out, coarse = RNG(2), [], []
+        a = np.radians(np.arange(0, 180, 10))
+        th, ph = np.meshgrid(np.radians(np.arange(5, 90, 10)), np.concatenate([a, a + math.pi]))
+        G = np.column_stack([(np.sin(th) * np.cos(ph)).ravel(), (np.sin(th) * np.sin(ph)).ravel(), np.cos(th).ravel()])
+        for _ in range(6):
+            m, c, s = (rng.normal(size=6) * v for v in (0.3, 1.0, 1.0))
+            k = float(rng.uniform(0.1, 0.6))
+            v, p = worst_plane(history(m, c, s), lambda x, k=k: x.shear + k * x.normal_max)
+            n = rng.normal(size=(800_000, 3))
+            n /= np.linalg.norm(n, axis=1)[:, None]
+            ta, sn = ellipse_planes(m, c, s, n)
+            one = ellipse_planes(m, c, s, p.normal[None])
+            ta2, sn2 = ellipse_planes(m, c, s, G)
+            out.append((v / float((ta + k * sn).max()) - 1, p.shear / float(one[0][0]) - 1, p.normal_max / float(one[1][0]) - 1))
+            coarse.append(1 - float((ta2 + k * sn2).max()) / v)
+        print("FA3 (found over the best of 800 000, shear amplitude, normal stress on it)", out, "missed by 10 degrees", max(coarse), "directions", len(directions(25)))
+>       assert all(v[0] >= -1e-6 and v[0] <= 2e-4 and abs(v[1]) <= 1e-5 and abs(v[2]) <= 1e-5 for v in out)
+E       assert False
+E        +  where False = all(<generator object test_fa3_no_worse_plane.<locals>.<genexpr> at 0x7f0ca7637060>)
+
+tests/toporlogy/test_multiaxial_fatigue.py:137: AssertionError
+___________________ test_fa5_spectra_against_rainflow_counts ___________________
+
+    def test_fa5_spectra_against_rainflow_counts() -> None:
+        """Damage from moments against counts in simulated histories: one resonance, a flat band, two peaks; three exponents."""
+        f = np.linspace(0.05, 30, 4000)
+        shapes = {"resonance": 1 / ((1 - (f / 5) ** 2) ** 2 + (0.04 * f / 5) ** 2), "flat band": np.where((f > 1) & (f < 20), 1.0, 1e-12),
+                  "two peaks": 1 / ((1 - (f / 2) ** 2) ** 2 + (0.1 * f / 2) ** 2) + 0.05 / ((1 - (f / 15) ** 2) ** 2 + (0.1 * f / 15) ** 2)}
+        out = {}
+        for name, S in shapes.items():
+            m = spectral_moments(f, S)
+            sigma = math.sqrt(m[0])
+            ks = (3.0, 5.0, 10.0)
+            got = np.array([[counted(gaussian_history(lambda q, S=S: np.interp(q, f, S), 400.0, 1 / 600, seed)[1] / sigma, k) for k in ks] for seed in range(16)]) / 400.0
+            mean, err = got.mean(0), got.std(0, ddof=1) / 4 / got.mean(0)
+            m = m / m[0]
+            out[name] = {w: [round(float(damage_rate(m, 1.0, k, w) / mean[i]), 3) for i, k in enumerate(ks)] for w in ("narrow_band", "tovo_benasciutti", "dirlik")} | {"error of the count": err.round(3).tolist()}
+        print("FA5 (spectral over counted damage for k = 3, 5, 10)", out)
+>       assert all(abs(v - 1) <= 0.15 for s in out.values() for v in s["tovo_benasciutti"][:2]) and all(v >= 0.9 for s in out.values() for v in s["narrow_band"])
+E       assert (False)
+E        +  where False = all(<generator object test_fa5_spectra_against_rainflow_counts.<locals>.<genexpr> at 0x7f0ca84693f0>)
+
+tests/toporlogy/test_multiaxial_fatigue.py:174: AssertionError
+_________________ test_fa6_the_worst_plane_of_a_random_stress __________________
+
+    def test_fa6_the_worst_plane_of_a_random_stress() -> None:
+        """Six correlated components: moments on a plane against the spectrum of the resolved history; the plane found from the moments against
+        rainflow counts on all planes of a grid; damage on it; shear alike."""
+        rng = RNG(4)
+        A = rng.normal(size=(3, 6, 6))
+        peak = (4.0, 7.0, 11.0)
+        f = np.linspace(0.5, 25, 1500)
+        S = sum(np.einsum("ab,cb->ac", a, a)[None] * (1 / ((1 - (f / p) ** 2) ** 2 + (0.1 * f / p) ** 2))[:, None, None] * np.exp(-((f - p) / 6) ** 2)[:, None, None] for a, p in zip(A, peak, strict=True))
+        x = CrossSpectra.from_table(f, S + 0j)
+        M = spectral_moment_matrices(f, S)
+        n = np.array([0.3, -0.5, 0.8]) / math.sqrt(0.98)
+        a = resolved_normal(n)
+        direct = spectral_moments(f, np.einsum("a,fab,b->f", a, S, a))
+        same = float(np.abs(np.einsum("a,jab,b->j", a, M, a) / direct - 1).max())
+        k, N = 5.0, directions(5)
+        out = {}
+        time = [x.histories(200.0, 1 / 400, s)[1] for s in range(6)]
+        for kind in ("normal", "shear"):
+            worst = plane_damage(M, 1.0, k, kind)
+            if kind == "normal":
+                rows = resolved_normal(N)
+            else:
+                from toporlogy.core.critical_plane import _axes
+                r = []
+                for v in N:
+                    p, q = _axes(v)
+                    B = np.stack([resolved_shear(v, p), resolved_shear(v, q)])
+                    w, X = np.linalg.eigh(B @ M[0] @ B.T)
+                    r.append(X[:, 1] @ B)
+                rows = np.array(r)
+            count = np.mean([[counted(r @ h, k) / 200.0 for r in rows] for h in time], axis=0)
+            on = np.mean([counted(worst.row[0] @ h, k) / 200.0 for h in time])
+            each = damage_rate(np.einsum("na,jab,nb->jn", rows, M, rows), 1.0, k)
+            out[kind] = (float(worst.rate[0] / on), float(on / count.max()), float(np.median(each / count)), float(each[np.argmax(count)] / each.max()))
+        print("FA6 moments", same, "(spectral over counted on the worst plane, counted there over the worst of the grid, median over all planes, the grid's worst plane by counts in the spectral ranking)", out)
+>       assert same <= 1e-12 and all(0.85 <= v[0] <= 1.15 and v[1] >= 0.97 for v in out.values())
+E       assert (4.440892098500626e-16 <= 1e-12 and False)
+E        +  where False = all(<generator object test_fa6_the_worst_plane_of_a_random_stress.<locals>.<genexpr> at 0x7f0ca767b100>)
+
+tests/toporlogy/test_multiaxial_fatigue.py:212: AssertionError
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+============================= slowest 5 durations ==============================
+16.81s call     tests/toporlogy/test_multiaxial_fatigue.py::test_fa5_spectra_against_rainflow_counts
+5.70s call     tests/toporlogy/test_multiaxial_fatigue.py::test_fa2_criteria_in_closed_form
+4.80s call     tests/toporlogy/test_multiaxial_fatigue.py::test_fa3_no_worse_plane
+4.10s call     tests/toporlogy/test_multiaxial_fatigue.py::test_fa7_a_shaken_structure
+3.53s call     tests/toporlogy/test_multiaxial_fatigue.py::test_fa9_a_bracket_for_many_cycles
+=========================== short test summary info ============================
+FAILED tests/toporlogy/test_multiaxial_fatigue.py::test_fa3_no_worse_plane - ...
+FAILED tests/toporlogy/test_multiaxial_fatigue.py::test_fa5_spectra_against_rainflow_counts
+FAILED tests/toporlogy/test_multiaxial_fatigue.py::test_fa6_the_worst_plane_of_a_random_stress
+3 failed, 7 passed in 46.32s

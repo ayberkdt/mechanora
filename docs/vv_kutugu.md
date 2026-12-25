@@ -2,7 +2,7 @@
 
 `tests/toporlogy/test_catalog_ledger.py` bu kütüğü toplanan testlerle karşılaştırır: her xfail strict (XPASS koşuyu kırar), kütük toplanan strict xfail listesiyle ve test kaynaklarındaki atlama noktalarıyla birebir aynı. Beklenen başarısızlık PASS sayılmaz; atlanan bir arka ucun testi NOT VERIFIED'dır. Yeniden üretim: `python tests/toporlogy/test_catalog_ledger.py --write`.
 
-Toplam 175 strict xfail (34 tanesi yavaş pakette), 40 atlama noktası.
+Toplam 177 strict xfail (34 tanesi yavaş pakette), 40 atlama noktası.
 
 Risk düzeyleri: **low** ölçüt ya da kontrolün kendisi; kod sonucu başka testle doğrulanmış; **medium** açıklanmamış sayısal fark ya da referans yeniden üretilemiyor; **high** kullanıcıya görünen sessiz kabul (yanlış sonuç üretebilir).
 
@@ -185,6 +185,8 @@ Risk düzeyleri: **low** ölçüt ya da kontrolün kendisi; kod sonucu başka te
 | `test_cohesive_mode_history.py::test_cm8_other_mode_ratios[0.35]` | pre-registered check failed (path, not law) | fem.mesh.delamination.propagate_mmb + CohesiveLaw(history='current') (CPU) | enerji dengesi %1,09 > %1: adımlar üzerindeki yamuk kuralının hatası; yükler kırılma mekaniğinin %3,7 içinde | low | adımlar yarıya inince (CM8b) hata 2,8e-3'e düşüyor; kayıtlı ölçüt korunuyor | docs/foundations/prereg/SD4_cohesive_mode_history.md | evet |
 | `test_sandwich.py::test_sw7_allens_strip[as registered]` | pre-registered check failed (wrong reference) | fem.laminated_shell.LaminatedShell (CPU) | yüz kuvveti %1,015 farklı, sınır %1; kayıtlı ince yüz formülü çekirdeğin eğilme rijitliğini (burada %0,94) atıyor | low | Allen'ın üçüncü terimiyle ('complete formula') fark 8e-4; kayıtlı ölçüt korunuyor | docs/foundations/prereg/SD5_sandwich.md | — |
 | `test_ply_damage.py::test_pd9_five_holes` | pre-registered check failed (model limit) | fem.mesh.laminate_damage.NotchedLaminate + core.ply_damage.LaminateDamage (CPU) | kabul ölçütü beş delikte de %10 idi; 2 mm delikte +%14,5 (çatlak bandı 1,65 mm, deliğin 0,8 katı; gerilme tepesini ortalıyor), 8 mm delikte +%10,2. 4, 6 ve 10 mm: +%1,1, −%0,3, +%5,2 | medium | sınır belgelendi: bant deliğin yarısından yüksekse ValidityWarning. İkinci laboratuvarın dört deliği kör koşuda −%1,1 ile +%7,9 arasında (PD10). Kayıtlı ölçüt korunuyor | docs/foundations/prereg/SD3_ply_damage.md | evet |
+| `test_multiaxial_fatigue.py::test_fa5_two_peaks_as_registered` | pre-registered check failed (limit of a published fit) | core.spectral_fatigue (CPU) | iki tepeli spektrumda k = 5 için Tovo–Benasciutti hasarı sayılan hasarın 0,845 katı, istenen 0,85–1,15; on altı adet 400 s geçmişte standart hata %2,7 | medium | iki tepeli spektrumlar için ayrı bir formül (ör. iki modlu yöntem) ya da simüle edilmiş geçmişte sayım; o güne kadar dar bant hasarı güvenli taraftadır | docs/foundations/prereg/DY19_fatigue.md | — |
+| `test_multiaxial_fatigue.py::test_fa6_damage_as_registered` | pre-registered check failed (limit of a published fit) | core.spectral_fatigue (CPU) | en kötü düzlemdeki kesme gerilmesinin spektral hasarı sayılanın 0,816 katı, istenen 0,85–1,15; düzlem doğru, sapma tek süreç formülünün geniş banttaki sapmasıdır | medium | geniş bant için sayımla ölçeklenmiş hasar ya da daha iyi bir formül; düzlemin seçimi etkilenmiyor | docs/foundations/prereg/DY19_fatigue.md | — |
 
 ## 2. Atlama noktaları
 

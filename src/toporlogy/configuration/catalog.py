@@ -1152,6 +1152,17 @@ RESPONSE_MATRIX: dict[str, dict[str, Cell]] = {
         modal=_NO_STATE,
         nonlinear_elasticity=Cell(NOT_VERIFIED, reason="builds; the small-strain stress of the stress response on a "
                                                        "large-displacement state is not a verified measure (risk)")),
+    "fatigue": _row(
+        **_STATE_T,
+        **{p: Cell(UNSUPPORTED, reason=f"a block scales the stress of a load case with its amplitude; {why}",
+                   enforced="catalog")
+           for p, why in (("thermoelastic", "the thermal stress does not follow it"),
+                          ("thermomechanical", "the thermal stress does not follow it"),
+                          ("nonlinear_elasticity", "the stress of large displacements is not proportional to it"))},
+        elasticity=Cell(SUPPORTED, (T + "test_multiaxial_fatigue.py::test_fa8_the_index_of_a_programme",
+                                    T + "test_multiaxial_fatigue.py::test_fa9_a_bracket_for_many_cycles"),
+                        "blocks of proportional loading, one after the other"),
+        modal=_NO_STATE),
     "stress_augmented_lagrangian": _row(
         **_STATE_T,
         elasticity=Cell(SUPPORTED, (T + "test_stress.py::test_gradient_augmented_lagrangian",)),

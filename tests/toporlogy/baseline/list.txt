@@ -139,7 +139,7 @@ physics  - physics model (state solve) (14)
                         source_density=0.0 [power/length^3]  power=0.0 [power]  source=null
                         element=null  checkpoint_every=null
 
-response  - objective or constraint response (47)
+response  - objective or constraint response (48)
   axis_tilt                     axis=z  masses=null [mass]  positions=null [length]
   band_peak                     band=?  where=null  direction=null  base=null  kind=displacement
                                 loss_factor=0.02  alpha=0.0  beta=0.0  mass=two_range
@@ -171,6 +171,9 @@ response  - objective or constraint response (47)
                                 length_unit=1.0
   fail_safe_compliance          size=?  stride=null  protect=["loads"]  loss=1.0  floor=1e-09
                                 aggregate=pnorm  parameter=12.0  weights=null  scale=1.0
+  fatigue                       blocks=?  strength=? [force/length^2]  k=?  life=?
+                                torsion_ratio=0.5773502691896258  repeats=1.0  aggregate=pnorm
+                                parameter=8.0  q=0.5  adaptive=0.5  exclude=null
   flow_dissipation              (no parameters)
   fluid_volume                  weighted=false
   frequency                     k=1  E_unit=1.0  rho_unit=1.0  length_unit=1.0
@@ -229,7 +232,7 @@ schedule  - continuation schedule (4)
   robust_continuation         beta0=1.0  beta_max=32.0  every=50  tol=null  volume_every=20
                               target=null  update_volume=true
 
-post  - post-processing step after the run (21)
+post  - post-processing step after the run (22)
   bolt_check            positions=? [length]  axis=?  thread=?  bolt_E=? [force/length^2]
                         bolt_Ftu=? [force/length^2]  bolt_Fty=? [force/length^2]
                         bolt_Fsu=? [force/length^2]  grip_thickness=? [length]
@@ -247,6 +250,9 @@ post  - post-processing step after the run (21)
                         volume=constraint  threshold=0.5  max_ratio=null
   discrete_check        volume=constraint  threshold=0.5  max_ratio=null
   export                formats=["stl"]  name=part  print_stock=true  length_unit=null
+  fatigue_check         blocks=?  strength=? [force/length^2]  k=?  life=?
+                        torsion_ratio=0.5773502691896258  repeats=1.0  exclude=null
+                        volume=constraint  threshold=0.5
   finalize              preserve=null  name=part  write=true  upsample=4  interp_order=1
                         sigma=null [length]  volume_match=threshold  level=0.5
                         r_open=null [length]  max_open_loss=0.02  r_close=null [length]
@@ -274,8 +280,8 @@ post  - post-processing step after the run (21)
   modal_report          n_modes=10  share=0.9  preload=0.0  volume=constraint  threshold=0.5
   multi_axis_random     inputs=?  coherence=null  Q=25.0  duration=60.0  probability=0.5
                         n_modes=null  added_mass=0.0 [mass]  added_mass_at=null  gravity=null
-                        allowable=null [force/length^2]  safety=1.0  volume=constraint
-                        threshold=0.5
+                        allowable=null [force/length^2]  safety=1.0  sn_C=null  sn_k=null
+                        sn_on=normal  volume=constraint  threshold=0.5
   phase_report          surfaces=true
   random_vibration      axis=?  psd=?  Q=25.0  n_modes=12  added_mass=0.0 [mass]
                         added_mass_at=null  gravity=null  sigma=3.0

@@ -32,3 +32,27 @@ Planes: the shear path on a plane has the radius of its smallest circle as ampli
 | FA8 | index against Miner's sum by hand, derivative against differences of fourth order, refusals | 1e-9; 1e-8 | rounding of a root of the sixth degree; differences |
 | FA9 | bracket: life of the design with the least damage over that of the stiffest one, same material, both cut to 0/1 | at least 3 | the corner decides, and a fifth less stress there is a factor of 3.8 at k = 6 |
 | FA10 | study files: linear in time, both kinds, refusals | 1e-12 | definition |
+
+## Result (2026-12-25)
+
+First run: 7 passed, 3 failed; log `docs/olcumler/dy19_ilk_kosu.txt`. Last run: 10 passed and two registered limits kept as strict expected failures, `dy19_son_kosu.txt`. No module was wrong; Dirlik's formula was written for many processes at once, and a set-up of a check was.
+
+| ID | Measured | |
+|---|---|---|
+| FA1 | 1.2e-13; triangle 1/√3 of its side (half the side is 13 % less); ellipse 1e-16 | passed |
+| FA2 | 4e-16 for all; other axes 3e-16 | passed |
+| FA3 | 1.5e-7 to 2.1e-6 above the best of 800 000 planes; shear and normal stress on the plane 2.2e-7; planes 10 degrees apart miss 1.0 % | the first run had 720 instants, whose polygon is 5e-6 smaller than the ellipse; it has 4320 now |
+| FA4 | 2.0e-11 | passed |
+| FA5 | resonance 1.00, 1.00, 1.05; flat band 0.94, 0.86, 0.81; two peaks 0.98, **0.845**, 0.76 (Tovo and Benasciutti, k = 3, 5, 10); Dirlik 0.79 to 1.15; narrow band 1.03 to 1.67 | **missed as registered** for two peaks and k = 5, kept as an expected failure; in the first run the simulated spectrum went on beyond its end |
+| FA6 | 4e-16; the plane from the moments has 1.04 (normal) and 1.13 (shear) times the largest count of a grid of 51 planes; damage there 0.856 and **0.816** of the count | **missed as registered** for the shear stress, kept as an expected failure: the error is that of the formula for one process |
+| FA7 | 1.035 of the count, scatter 3.6 %; a von Mises stress of the same spectrum gives 0.77 of the damage at the hottest element and up to 13 times too much elsewhere | passed |
+| FA8 | 1.3e-15; 2.0e-11 | passed |
+| FA9 | 1.16 against 6.58 programmes: 5.7 times the life at the same volume; index 0.976 and 0.730 | passed |
+| FA10 | exact; both kinds; refused | passed |
+
+**What follows for users.**
+
+* The two usual formulas for wide bands are **on the unsafe side** for two peaks: at k = 5 they give 83 to 85 % of the counted damage, at k = 10 76 to 79 %. The narrow-band damage is on the safe side, by up to 67 %.
+* An equivalent von Mises spectrum is no substitute for a plane: at the hottest element of a plate it was 23 % too low, elsewhere 13 times too high.
+* The life of FA9 is one of element centres on a mesh whose elements are as large as the radius of the corner. It ranks designs; it is not a life of a part.
+* No measured life was compared: **NOT VERIFIED** against tests.

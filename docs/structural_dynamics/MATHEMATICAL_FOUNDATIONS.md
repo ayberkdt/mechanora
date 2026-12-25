@@ -237,3 +237,13 @@ Paydanın işareti dönme ekseni en büyük momente aitse artı, en küçüğe a
 **Kararlılık.** δq̈M + (C+f_v)δq̇ + (K+f_q)δq = 0; monodromi matrisinin özdeğerleri birim çember içindeyse kararlıdır. +1'den çıkış katlanma, −1'den çıkış periyot ikilenmesi, karmaşık çift ikinci frekanstır. Altıncı mertebe Gauss sıralaması, sönümsüz hareketin çarpanlarını çember üzerinde tutar.
 
 **Ani yük.** Tek serbestlikte sınır: W(q*) = p q*, W′(q*) = p. Çok serbestlikte hareket zamanda izlenir; bulunan sınır izlenen süreye aittir.
+
+## 16. Çok eksenli ve spektral yorulma (DY19)
+
+**Genlik.** Bir düzlemde kesme gerilmesinin ucu kapalı bir eğri çizer; genlik o eğriyi içine alan en küçük çemberin yarıçapıdır (en uzun kirişin yarısı değil: %13'e kadar az). Deviatör için beş boyutta en küçük küre.
+
+**Ölçütler** (f çekme, t burulma dayanım genliği): Findley τ_a + kσ_n,max, k/√(1+k²) = 2t/f − 1; Crossland √J₂,a + (3t/f − √3)p_max; Dang Van: elastik yerleşimden sonra kalan gerilme −(küre merkezi), sonra her an için Tresca kesmesi + 3(t/f − ½)p.
+
+**Rastgele gerilme.** s = aᵀσ düzlemdeki bileşen; momentleri λ_j = aᵀΛ_j a, Λ_j = ∫f^j Re S_σ df (j = 0, 1, 2, 4). Bin düzlem bin küçük çarpımdır. Hasar tek boyutlu süreç formülleriyle hesaplanır; geniş bant formülleri **uydurmadır** ve iki tepeli spektrumda az hasar verir.
+
+**Ömür için tasarım.** Blok b: genlik s_b, n_b çevrim. Miner toplamı D = Σ n_b/N_b = I^k, I = (Σ (n_b/N₀)(s_b/σ_N)^k)^{1/k}. I gerilme/gerilmedir, yükle birinci dereceden büyür; I ≤ 1 ile D ≤ 1 aynı şeydir. Yağmur akışı sayımının türevi iki çevrim birleştiğinde sıçrar; bu yüzden tasarım içinde bloklar kullanılır.

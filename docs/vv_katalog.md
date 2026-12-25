@@ -143,6 +143,7 @@ Kaynağı, sayfası ve lisansı bu çalışmada okunmamış gerçek malzeme değ
 | end_strain_energy | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | SUPPORTED | UNSUPPORTED (component) | NOT VERIFIED | UNSUPPORTED (component) | UNSUPPORTED (component) | NOT VERIFIED | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | NOT VERIFIED | UNSUPPORTED (component) |
 | excluded_band | UNSUPPORTED (component) | UNSUPPORTED (component) | SUPPORTED | UNSUPPORTED (component) | NOT VERIFIED | NOT VERIFIED | UNSUPPORTED (component) | UNSUPPORTED (component) | NOT VERIFIED | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | NOT VERIFIED | UNSUPPORTED (component) |
 | fail_safe_compliance | SUPPORTED | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) |
+| fatigue | SUPPORTED | NOT VERIFIED | UNSUPPORTED (catalog) | UNSUPPORTED (catalog) | NOT VERIFIED | UNSUPPORTED (catalog) | UNSUPPORTED (catalog) | UNSUPPORTED (catalog) | NOT VERIFIED | UNSUPPORTED (catalog) | UNSUPPORTED (catalog) | UNSUPPORTED (catalog) | UNSUPPORTED (catalog) | NOT VERIFIED |
 | flow_dissipation | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | SUPPORTED | NOT VERIFIED | UNSUPPORTED (component) | UNSUPPORTED (component) |
 | fluid_volume | SUPPORTED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED |
 | frequency | UNSUPPORTED (component) | UNSUPPORTED (component) | SUPPORTED | UNSUPPORTED (component) | NOT VERIFIED | NOT VERIFIED | UNSUPPORTED (component) | UNSUPPORTED (component) | NOT VERIFIED | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | NOT VERIFIED | UNSUPPORTED (component) |
@@ -436,6 +437,16 @@ Gerekçe ve kanıt (yalnız boş olmayanlar):
 - `fail_safe_compliance` × `conjugate_heat`: UNSUPPORTED — needs physics elasticity
 - `fail_safe_compliance` × `thermomechanical`: UNSUPPORTED — needs physics elasticity
 - `fail_safe_compliance` × `free_body`: UNSUPPORTED — needs physics elasticity
+- `fatigue` × `elasticity`: SUPPORTED — blocks of proportional loading, one after the other [test_multiaxial_fatigue.py::test_fa8_the_index_of_a_programme; test_multiaxial_fatigue.py::test_fa9_a_bracket_for_many_cycles]
+- `fatigue` × `modal`: UNSUPPORTED — needs the static state u; physics modal solves an eigenproblem only
+- `fatigue` × `nonlinear_elasticity`: UNSUPPORTED — a block scales the stress of a load case with its amplitude; the stress of large displacements is not proportional to it
+- `fatigue` × `thermoelastic`: UNSUPPORTED — a block scales the stress of a load case with its amplitude; the thermal stress does not follow it
+- `fatigue` × `transient_heat`: UNSUPPORTED — needs the static state u; the transient physics integrates a time history (no static state)
+- `fatigue` × `dynamics_newmark`: UNSUPPORTED — needs the static state u; the transient physics integrates a time history (no static state)
+- `fatigue` × `heat_conduction`: UNSUPPORTED — needs the static state u (displacements); the state of heat_conduction is the nodal temperature
+- `fatigue` × `flow`: UNSUPPORTED — needs the static state u (displacements); the state of flow is velocity and pressure
+- `fatigue` × `conjugate_heat`: UNSUPPORTED — needs the static state u (displacements); the state of conjugate_heat is velocity, pressure and temperature
+- `fatigue` × `thermomechanical`: UNSUPPORTED — a block scales the stress of a load case with its amplitude; the thermal stress does not follow it
 - `flow_dissipation` × `elasticity`: UNSUPPORTED — needs physics flow or conjugate_heat
 - `flow_dissipation` × `elasticity_gmg`: UNSUPPORTED — needs physics flow or conjugate_heat
 - `flow_dissipation` × `modal`: UNSUPPORTED — needs physics flow or conjugate_heat

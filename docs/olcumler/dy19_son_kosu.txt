@@ -1,0 +1,22 @@
+FA1 against all subsets 1.1857181902996672e-13 triangle over half its side 1.1547005383792517 ellipse -1.1102230246251565e-16 one point 0.0
+.FA2 calibration (tension, torsion) {'findley': (1.0000000000000002, 1.0000000000000004), 'crossland': (0.9999999999999999, 1.0), 'dang van': (1.0, 1.0), 'sines': (0.9999999999999997, 1.0)} in phase [2.220446049250313e-16, -1.1102230246251565e-16, -1.1102230246251565e-16] a quarter apart -3.3306690738754696e-16 other axes 3.3306690738754696e-16
+.FA3 (found over the best of 800 000, shear amplitude, normal stress on it) [(6.341630396367037e-07, -4.689746702091213e-09, -2.708844815124678e-09), (2.1454324725667107e-06, -4.285203059062326e-08, -1.5578366374668917e-09), (1.5274194842263e-07, -3.1484033935491595e-08, -3.105318646667854e-08), (1.2678076499739177e-06, -8.284681052295184e-09, -1.4347971111217106e-07), (4.983251078449769e-07, -2.2213552119954016e-07, -3.795885239465946e-08), (8.056648461707283e-07, -2.4343926874337285e-08, -8.482300339895943e-08)] missed by 10 degrees 0.010485639088006371 directions 1251
+.FA4 tension 4.440892098500626e-16 2.0262236333223882e-11 torsion 2.220446049250313e-16 2.220446049250313e-16
+.FA5 (spectral over counted damage for k = 3, 5, 10) {'resonance': {'narrow_band': [1.03, 1.056, 1.173], 'tovo_benasciutti': [1.001, 1.0, 1.054], 'dirlik': [1.016, 1.039, 1.154], 'error of the count': [0.017, 0.032, 0.105]}, 'flat band': {'narrow_band': [1.13, 1.175, 1.278], 'tovo_benasciutti': [0.94, 0.862, 0.807], 'dirlik': [0.942, 0.925, 0.982], 'error of the count': [0.003, 0.005, 0.023]}, 'two peaks': {'narrow_band': [1.608, 1.665, 1.618], 'tovo_benasciutti': [0.982, 0.845, 0.763], 'dirlik': [0.909, 0.83, 0.787], 'error of the count': [0.013, 0.027, 0.07]}}
+.xFA6 moments 4.440892098500626e-16 (spectral over counted on the worst plane, counted there over the worst of the grid, median over all planes, the grid's worst plane by counts in the spectral ranking) {'normal': (0.8558975837018922, 1.0371537905622157, 0.9005533658712797, 1.0), 'shear': (0.8156219109488005, 1.1265394619061724, 0.8605143118044102, 1.0)}
+.xFA7 spectral over counted 1.0351536756858357 scatter 0.036302545508672464 plane [ 9.84148300e-01  1.77347464e-01 -1.28972908e-17] von Mises over the plane: here 0.7748196543842651 smallest and largest 0.7748196543842651 12.98643951015431
+.FA8 against Miner's sum 1.3322676295501878e-15 derivative 1.995981158131599e-11 programmes 1.7101288284942382e-09 1.7101288284942367e-09
+.FA9 (programmes, index, hottest cell, material) {'stiffest': (1.1602120212424034, 0.9755370612763489, [15, 16], 511.9999386399493, '0/1 at volume 0.5'), 'longest life': (6.583540270017553, 0.7304493112853517, [16, 15], 511.99746600927983, '0/1 at volume 0.5')} life 5.674428595359341
+.FA10 damage by normal and shear stress 1.5363086398269228e-21 2.4004743658617776e-23 [0.9733968435743805, 0.2291256967680255, -5.5728564979749234e-18] [-0.6882904496206181, -0.16197720291716708, 0.7071206705338052] twice as long 2.0
+.
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+XFAIL tests/toporlogy/test_multiaxial_fatigue.py::test_fa5_two_peaks_as_registered - pre-registered FA5 FAILED for two peaks and k = 5: 0.845 of the counted damage, demanded within 15 %. The formula gives too little for two peaks (module notes)
+XFAIL tests/toporlogy/test_multiaxial_fatigue.py::test_fa6_damage_as_registered - pre-registered FA6 FAILED for the shear stress: 0.82 of the counted damage on the worst plane, demanded within 15 %. The error is that of the formula for one wide-band process (FA5); the plane is the right one
+10 passed, 2 xfailed in 36.33s

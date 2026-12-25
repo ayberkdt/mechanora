@@ -66,6 +66,8 @@ class FatigueIndex(VonMises):
         """(elements, blocks): amplitudes s of the solid material, over the strength."""
         if ctx.U is None:
             raise ValueError("FatigueIndex needs U")
+        if getattr(ctx.physics, "solid_stress_offset", None) is not None:
+            raise ValueError("fatigue scales the stress of a load case; a thermal stress does not follow its amplitude")
         if max(b[0] for b in self.blocks) >= ctx.U.shape[1]:
             raise ValueError(f"a block names load case {max(b[0] for b in self.blocks)}, there are {ctx.U.shape[1]}")
         s = centroid_stress(self.domain, ctx.U, self.nu, self._modulus(ctx), self.elements)

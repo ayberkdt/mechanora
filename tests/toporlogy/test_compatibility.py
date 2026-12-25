@@ -114,6 +114,7 @@ STATE = {  # response spec (objective) for a state response
     "robust_compliance": "robust_compliance",
     "displacement": {"type": "displacement", "where": {"type": "point", "at": ["max", "min"]}, "direction": "y"},
     "stress": {"type": "stress", "sigma_lim": 1.0},
+    "fatigue": {"type": "fatigue", "blocks": [{"amplitude": 1.0, "cycles": 1e4}], "strength": 1.0, "k": 5, "life": 1e6},
     "stress_augmented_lagrangian": {"type": "stress_augmented_lagrangian", "objective": "volume",
                                     "sigma_lim": 1.0},
     "end_compliance": "end_compliance",
@@ -187,7 +188,7 @@ def cell_pattern(response: str, physics: str) -> str:
                r"state u"
     if physics == "modal":
         return rf"unsupported combination \(catalog\): response {response} with physics modal: needs the static state u"
-    return rf"unsupported combination \(catalog\): response buckling with physics {physics}"
+    return rf"unsupported combination \(catalog\): response {response} with physics {physics}"
 
 
 UNSUPPORTED_CELLS = [(r, p) for r, row in RESPONSE_MATRIX.items() for p, c in row.items()

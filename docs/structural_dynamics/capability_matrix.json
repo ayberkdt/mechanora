@@ -3825,15 +3825,18 @@
 "section": "7.1. Klasik yorulma",
 "item": "High-cycle fatigue.",
 "before": 1,
-"now": 1,
+"now": 2,
 "code": [
-"core/fatigue.py:stress_life"
+"core/fatigue.py:stress_life",
+"core/critical_plane.py:EnduranceLimits",
+"optimization/fatigue.py:FatigueIndex"
 ],
 "tests": [
-"test_fatigue.py"
+"test_fatigue.py",
+"test_multiaxial_fatigue.py"
 ],
-"note": "",
-"slice": ""
+"note": "ölçülmüş ömürle karşılaştırma yok",
+"slice": "DY19"
 },
 {
 "wp": "WP07",
@@ -3885,125 +3888,169 @@
 "section": "7.1. Klasik yorulma",
 "item": "Palmgren–Miner damage accumulation.",
 "before": 1,
-"now": 1,
+"now": 3,
 "code": [
-"core/fatigue.py:miner_damage"
+"core/fatigue.py:miner_damage",
+"optimization/fatigue.py:FatigueIndex"
 ],
 "tests": [
-"test_fatigue.py"
+"test_fatigue.py",
+"test_multiaxial_fatigue.py"
 ],
-"note": "",
-"slice": ""
+"note": "bloklar; sıra etkisi yok",
+"slice": "DY19"
 },
 {
 "wp": "WP07",
 "section": "7.2. Çok eksenli yorulma",
 "item": "Critical plane methods.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
+"now": 3,
+"code": [
+"core/critical_plane.py:worst_plane"
+],
+"tests": [
+"test_multiaxial_fatigue.py"
+],
 "note": "",
-"slice": ""
+"slice": "DY19"
 },
 {
 "wp": "WP07",
 "section": "7.2. Çok eksenli yorulma",
 "item": "Findley criterion.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
+"now": 3,
+"code": [
+"core/critical_plane.py:EnduranceLimits"
+],
+"tests": [
+"test_multiaxial_fatigue.py"
+],
 "note": "",
-"slice": ""
+"slice": "DY19"
 },
 {
 "wp": "WP07",
 "section": "7.2. Çok eksenli yorulma",
 "item": "Brown–Miller.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
-"note": "",
-"slice": ""
+"now": 2,
+"code": [
+"core/critical_plane.py:strain_parameters"
+],
+"tests": [
+"test_multiaxial_fatigue.py"
+],
+"note": "parametre; ömür denklemi yok",
+"slice": "DY19"
 },
 {
 "wp": "WP07",
 "section": "7.2. Çok eksenli yorulma",
 "item": "Fatemi–Socie.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
-"note": "",
-"slice": ""
+"now": 2,
+"code": [
+"core/critical_plane.py:strain_parameters"
+],
+"tests": [
+"test_multiaxial_fatigue.py"
+],
+"note": "parametre; ömür denklemi yok",
+"slice": "DY19"
 },
 {
 "wp": "WP07",
 "section": "7.2. Çok eksenli yorulma",
 "item": "Dang Van.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
+"now": 3,
+"code": [
+"core/critical_plane.py:EnduranceLimits"
+],
+"tests": [
+"test_multiaxial_fatigue.py"
+],
 "note": "",
-"slice": ""
+"slice": "DY19"
 },
 {
 "wp": "WP07",
 "section": "7.2. Çok eksenli yorulma",
 "item": "Crossland.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
+"now": 3,
+"code": [
+"core/critical_plane.py:EnduranceLimits"
+],
+"tests": [
+"test_multiaxial_fatigue.py"
+],
 "note": "",
-"slice": ""
+"slice": "DY19"
 },
 {
 "wp": "WP07",
 "section": "7.2. Çok eksenli yorulma",
 "item": "Sines.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
+"now": 3,
+"code": [
+"core/critical_plane.py:EnduranceLimits"
+],
+"tests": [
+"test_multiaxial_fatigue.py"
+],
 "note": "",
-"slice": ""
+"slice": "DY19"
 },
 {
 "wp": "WP07",
 "section": "7.2. Çok eksenli yorulma",
 "item": "Non-proportional loading.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
-"note": "",
-"slice": ""
+"now": 3,
+"code": [
+"core/critical_plane.py:smallest_ball",
+"core/critical_plane.py:worst_plane"
+],
+"tests": [
+"test_multiaxial_fatigue.py"
+],
+"note": "değişken genlikte sayım yok",
+"slice": "DY19"
 },
 {
 "wp": "WP07",
 "section": "7.2. Çok eksenli yorulma",
 "item": "Phase differences between stress components.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
+"now": 3,
+"code": [
+"core/critical_plane.py:worst_plane",
+"core/spectral_fatigue.py:plane_damage"
+],
+"tests": [
+"test_multiaxial_fatigue.py"
+],
 "note": "",
-"slice": ""
+"slice": "DY19"
 },
 {
 "wp": "WP07",
 "section": "7.2. Çok eksenli yorulma",
 "item": "Multiaxial strain histories.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
-"note": "",
-"slice": ""
+"now": 2,
+"code": [
+"core/critical_plane.py:strain_parameters"
+],
+"tests": [
+"test_multiaxial_fatigue.py"
+],
+"note": "tekrarlı geçmiş",
+"slice": "DY19"
 },
 {
 "wp": "WP07",
@@ -4021,82 +4068,99 @@
 "section": "7.3. Spektral yorulma",
 "item": "Spectral fatigue.",
 "before": 1,
-"now": 1,
+"now": 3,
 "code": [
-"core/random_vibration.py:dirlik_damage_rate"
+"core/random_vibration.py:dirlik_damage_rate",
+"core/spectral_fatigue.py:damage_rate"
 ],
 "tests": [
-"test_vibration.py"
+"test_vibration.py",
+"test_multiaxial_fatigue.py"
 ],
-"note": "",
-"slice": ""
+"note": "iki tepede az hasar verir",
+"slice": "DY19"
 },
 {
 "wp": "WP07",
 "section": "7.3. Spektral yorulma",
 "item": "Narrow-band approximation.",
 "before": 1,
-"now": 1,
+"now": 3,
 "code": [
-"core/random_vibration.py:narrow_band_damage_rate"
+"core/random_vibration.py:narrow_band_damage_rate",
+"core/spectral_fatigue.py:damage_rate"
 ],
 "tests": [
-"test_vibration.py"
+"test_vibration.py",
+"test_multiaxial_fatigue.py"
 ],
 "note": "",
-"slice": ""
+"slice": "DY19"
 },
 {
 "wp": "WP07",
 "section": "7.3. Spektral yorulma",
 "item": "Dirlik method.",
 "before": 1,
-"now": 1,
+"now": 3,
 "code": [
-"core/random_vibration.py:dirlik_damage_rate"
+"core/random_vibration.py:dirlik_damage_rate",
+"core/spectral_fatigue.py:damage_rate"
 ],
 "tests": [
-"test_vibration.py"
+"test_vibration.py",
+"test_multiaxial_fatigue.py"
 ],
 "note": "",
-"slice": ""
+"slice": "DY19"
 },
 {
 "wp": "WP07",
 "section": "7.3. Spektral yorulma",
 "item": "Tovo–Benasciutti.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
-"note": "",
-"slice": ""
+"now": 3,
+"code": [
+"core/spectral_fatigue.py:tovo_benasciutti_damage_rate"
+],
+"tests": [
+"test_multiaxial_fatigue.py"
+],
+"note": "iki tepede k = 5 için kayıtlı sınır tutmadı",
+"slice": "DY19"
 },
 {
 "wp": "WP07",
 "section": "7.3. Spektral yorulma",
 "item": "Wide-band fatigue.",
 "before": 1,
-"now": 1,
+"now": 3,
 "code": [
-"core/random_vibration.py:dirlik_damage_rate"
+"core/random_vibration.py:dirlik_damage_rate",
+"core/spectral_fatigue.py:damage_rate"
 ],
 "tests": [
-"test_vibration.py"
+"test_vibration.py",
+"test_multiaxial_fatigue.py"
 ],
 "note": "",
-"slice": ""
+"slice": "DY19"
 },
 {
 "wp": "WP07",
 "section": "7.3. Spektral yorulma",
 "item": "Multiaxial spectral fatigue.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
-"note": "",
-"slice": ""
+"now": 3,
+"code": [
+"core/spectral_fatigue.py:plane_damage",
+"fem/multi_axis_random.py:RandomStress"
+],
+"tests": [
+"test_multiaxial_fatigue.py"
+],
+"note": "düzlemde tek bileşen; normal ve kesme birlikte değil",
+"slice": "DY19"
 },
 {
 "wp": "WP07",
@@ -4114,15 +4178,18 @@
 "section": "7.3. Spektral yorulma",
 "item": "PSD-to-damage methods.",
 "before": 1,
-"now": 1,
+"now": 3,
 "code": [
-"core/random_vibration.py:dirlik_damage_rate"
+"core/random_vibration.py:dirlik_damage_rate",
+"core/spectral_fatigue.py:damage_rate",
+"fem/multi_axis_random.py:RandomStress"
 ],
 "tests": [
-"test_vibration.py"
+"test_vibration.py",
+"test_multiaxial_fatigue.py"
 ],
 "note": "",
-"slice": ""
+"slice": "DY19"
 },
 {
 "wp": "WP07",
@@ -4232,33 +4299,45 @@
 "section": "7.5. Yorulmaya dayanıklı optimizasyon",
 "item": "Minimize mass subject to fatigue lifetime.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
-"note": "",
-"slice": ""
+"now": 2,
+"code": [
+"optimization/fatigue.py:FatigueIndex"
+],
+"tests": [
+"test_multiaxial_fatigue.py"
+],
+"note": "kısıt olarak var; amaç olarak denendi",
+"slice": "DY19"
 },
 {
 "wp": "WP07",
 "section": "7.5. Yorulmaya dayanıklı optimizasyon",
 "item": "Maximize predicted lifetime.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
-"note": "",
-"slice": ""
+"now": 3,
+"code": [
+"optimization/fatigue.py:FatigueIndex"
+],
+"tests": [
+"test_multiaxial_fatigue.py"
+],
+"note": "eleman merkezinde, iki boyutlu örnek",
+"slice": "DY19"
 },
 {
 "wp": "WP07",
 "section": "7.5. Yorulmaya dayanıklı optimizasyon",
 "item": "Minimize accumulated fatigue damage.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
+"now": 3,
+"code": [
+"optimization/fatigue.py:FatigueIndex"
+],
+"tests": [
+"test_multiaxial_fatigue.py"
+],
 "note": "",
-"slice": ""
+"slice": "DY19"
 },
 {
 "wp": "WP07",

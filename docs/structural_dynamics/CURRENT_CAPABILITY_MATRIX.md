@@ -19,7 +19,7 @@ Sınıf 3 deneysel doğrulama anlamına gelmez: referans kapalı biçim, ikinci 
 | [WP04](#wp04) | Zaman alanı ve doğrusal olmayan dinamik | 46 | 0 / 3 / 3 / 40 | 27 / 6 / 1 / 12 |
 | [WP05](#wp05) | Rastgele titreşim ve şok | 25 | 5 / 7 / 1 / 12 | 21 / 4 / 0 / 0 |
 | [WP06](#wp06) | Rotor, aeroelastisite, bağlaşık dinamik | 26 | 0 / 0 / 0 / 26 | 11 / 0 / 0 / 15 |
-| [WP07](#wp07) | Yorulma | 50 | 0 / 0 / 20 / 30 | 0 / 0 / 20 / 30 |
+| [WP07](#wp07) | Yorulma | 50 | 0 / 0 / 20 / 30 | 17 / 5 / 13 / 15 |
 | [WP08](#wp08) | Kırılma ve çatlak büyümesi | 23 | 0 / 9 / 1 / 13 | 0 / 9 / 1 / 13 |
 | [WP09](#wp09) | Kusura duyarlı tasarım | 16 | 3 / 5 / 0 / 8 | 3 / 5 / 0 / 8 |
 | [WP10](#wp10) | Kompozit ve sandviç | 30 | 1 / 4 / 3 / 22 | 1 / 4 / 3 / 22 |
@@ -334,30 +334,30 @@ Yorulma.
 | Gerber. | 0 | 0 | — | — | — | — |
 | Haigh diagrams. | 0 | 0 | — | — | — | — |
 | Mean stress corrections. | 1 | 1 | `core/fatigue.py:goodman_amplitude` | `test_fatigue.py` | — | — |
-| High-cycle fatigue. | 1 | 1 | `core/fatigue.py:stress_life` | `test_fatigue.py` | — | — |
+| High-cycle fatigue. | 1 | 2 | `core/fatigue.py:stress_life`<br>`core/critical_plane.py:EnduranceLimits`<br>`optimization/fatigue.py:FatigueIndex` | `test_fatigue.py`<br>`test_multiaxial_fatigue.py` | DY19 | ölçülmüş ömürle karşılaştırma yok |
 | Low-cycle fatigue. | 1 | 1 | `core/fatigue.py:strain_life` | `test_fatigue.py` | — | — |
 | Variable-amplitude fatigue. | 1 | 1 | `core/fatigue.py:miner_damage` | `test_fatigue.py` | — | — |
 | Rainflow counting. | 1 | 1 | `core/fatigue.py:rainflow` | `test_fatigue.py` | — | ASTM E1049 ile aynı olduğu iddia edilmiyor |
-| Palmgren–Miner damage accumulation. | 1 | 1 | `core/fatigue.py:miner_damage` | `test_fatigue.py` | — | — |
-| Critical plane methods. | 0 | 0 | — | — | — | — |
-| Findley criterion. | 0 | 0 | — | — | — | — |
-| Brown–Miller. | 0 | 0 | — | — | — | — |
-| Fatemi–Socie. | 0 | 0 | — | — | — | — |
-| Dang Van. | 0 | 0 | — | — | — | — |
-| Crossland. | 0 | 0 | — | — | — | — |
-| Sines. | 0 | 0 | — | — | — | — |
-| Non-proportional loading. | 0 | 0 | — | — | — | — |
-| Phase differences between stress components. | 0 | 0 | — | — | — | — |
-| Multiaxial strain histories. | 0 | 0 | — | — | — | — |
+| Palmgren–Miner damage accumulation. | 1 | 3 | `core/fatigue.py:miner_damage`<br>`optimization/fatigue.py:FatigueIndex` | `test_fatigue.py`<br>`test_multiaxial_fatigue.py` | DY19 | bloklar; sıra etkisi yok |
+| Critical plane methods. | 0 | 3 | `core/critical_plane.py:worst_plane` | `test_multiaxial_fatigue.py` | DY19 | — |
+| Findley criterion. | 0 | 3 | `core/critical_plane.py:EnduranceLimits` | `test_multiaxial_fatigue.py` | DY19 | — |
+| Brown–Miller. | 0 | 2 | `core/critical_plane.py:strain_parameters` | `test_multiaxial_fatigue.py` | DY19 | parametre; ömür denklemi yok |
+| Fatemi–Socie. | 0 | 2 | `core/critical_plane.py:strain_parameters` | `test_multiaxial_fatigue.py` | DY19 | parametre; ömür denklemi yok |
+| Dang Van. | 0 | 3 | `core/critical_plane.py:EnduranceLimits` | `test_multiaxial_fatigue.py` | DY19 | — |
+| Crossland. | 0 | 3 | `core/critical_plane.py:EnduranceLimits` | `test_multiaxial_fatigue.py` | DY19 | — |
+| Sines. | 0 | 3 | `core/critical_plane.py:EnduranceLimits` | `test_multiaxial_fatigue.py` | DY19 | — |
+| Non-proportional loading. | 0 | 3 | `core/critical_plane.py:smallest_ball`<br>`core/critical_plane.py:worst_plane` | `test_multiaxial_fatigue.py` | DY19 | değişken genlikte sayım yok |
+| Phase differences between stress components. | 0 | 3 | `core/critical_plane.py:worst_plane`<br>`core/spectral_fatigue.py:plane_damage` | `test_multiaxial_fatigue.py` | DY19 | — |
+| Multiaxial strain histories. | 0 | 2 | `core/critical_plane.py:strain_parameters` | `test_multiaxial_fatigue.py` | DY19 | tekrarlı geçmiş |
 | Cyclic plasticity coupling. | 0 | 0 | — | — | — | — |
-| Spectral fatigue. | 1 | 1 | `core/random_vibration.py:dirlik_damage_rate` | `test_vibration.py` | — | — |
-| Narrow-band approximation. | 1 | 1 | `core/random_vibration.py:narrow_band_damage_rate` | `test_vibration.py` | — | — |
-| Dirlik method. | 1 | 1 | `core/random_vibration.py:dirlik_damage_rate` | `test_vibration.py` | — | — |
-| Tovo–Benasciutti. | 0 | 0 | — | — | — | — |
-| Wide-band fatigue. | 1 | 1 | `core/random_vibration.py:dirlik_damage_rate` | `test_vibration.py` | — | — |
-| Multiaxial spectral fatigue. | 0 | 0 | — | — | — | — |
+| Spectral fatigue. | 1 | 3 | `core/random_vibration.py:dirlik_damage_rate`<br>`core/spectral_fatigue.py:damage_rate` | `test_vibration.py`<br>`test_multiaxial_fatigue.py` | DY19 | iki tepede az hasar verir |
+| Narrow-band approximation. | 1 | 3 | `core/random_vibration.py:narrow_band_damage_rate`<br>`core/spectral_fatigue.py:damage_rate` | `test_vibration.py`<br>`test_multiaxial_fatigue.py` | DY19 | — |
+| Dirlik method. | 1 | 3 | `core/random_vibration.py:dirlik_damage_rate`<br>`core/spectral_fatigue.py:damage_rate` | `test_vibration.py`<br>`test_multiaxial_fatigue.py` | DY19 | — |
+| Tovo–Benasciutti. | 0 | 3 | `core/spectral_fatigue.py:tovo_benasciutti_damage_rate` | `test_multiaxial_fatigue.py` | DY19 | iki tepede k = 5 için kayıtlı sınır tutmadı |
+| Wide-band fatigue. | 1 | 3 | `core/random_vibration.py:dirlik_damage_rate`<br>`core/spectral_fatigue.py:damage_rate` | `test_vibration.py`<br>`test_multiaxial_fatigue.py` | DY19 | — |
+| Multiaxial spectral fatigue. | 0 | 3 | `core/spectral_fatigue.py:plane_damage`<br>`fem/multi_axis_random.py:RandomStress` | `test_multiaxial_fatigue.py` | DY19 | düzlemde tek bileşen; normal ve kesme birlikte değil |
 | FFT-based fatigue analysis. | 0 | 0 | — | — | — | — |
-| PSD-to-damage methods. | 1 | 1 | `core/random_vibration.py:dirlik_damage_rate` | `test_vibration.py` | — | — |
+| PSD-to-damage methods. | 1 | 3 | `core/random_vibration.py:dirlik_damage_rate`<br>`core/spectral_fatigue.py:damage_rate`<br>`fem/multi_axis_random.py:RandomStress` | `test_vibration.py`<br>`test_multiaxial_fatigue.py` | DY19 | — |
 | Ply-level fatigue. | 0 | 0 | — | — | — | — |
 | Progressive stiffness degradation. | 1 | 1 | `core/ply_damage.py:LaminateDamage` | `test_ply_damage.py` | — | durağan yükte, çevrim sayısıyla değil |
 | Residual strength. | 0 | 0 | — | — | — | — |
@@ -367,9 +367,9 @@ Yorulma.
 | Çok eksenli kompozit yorulması. | 0 | 0 | — | — | — | — |
 | Sıcaklık ve çevresel etkiler. | 0 | 0 | — | — | — | — |
 | Yük oranına bağlı davranış. | 0 | 0 | — | — | — | — |
-| Minimize mass subject to fatigue lifetime. | 0 | 0 | — | — | — | — |
-| Maximize predicted lifetime. | 0 | 0 | — | — | — | — |
-| Minimize accumulated fatigue damage. | 0 | 0 | — | — | — | — |
+| Minimize mass subject to fatigue lifetime. | 0 | 2 | `optimization/fatigue.py:FatigueIndex` | `test_multiaxial_fatigue.py` | DY19 | kısıt olarak var; amaç olarak denendi |
+| Maximize predicted lifetime. | 0 | 3 | `optimization/fatigue.py:FatigueIndex` | `test_multiaxial_fatigue.py` | DY19 | eleman merkezinde, iki boyutlu örnek |
+| Minimize accumulated fatigue damage. | 0 | 3 | `optimization/fatigue.py:FatigueIndex` | `test_multiaxial_fatigue.py` | DY19 | — |
 | Robust fatigue design. | 0 | 0 | — | — | — | — |
 | Fatigue reliability constraints. | 0 | 0 | — | — | — | — |
 

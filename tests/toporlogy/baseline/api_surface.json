@@ -2557,6 +2557,29 @@
    "class": "CreepPlasticJ2"
   }
  },
+ "toporlogy.core.critical_plane": {
+  "EnduranceLimits": {
+   "attrs": [
+    "crossland",
+    "dang_van",
+    "findley",
+    "repeated",
+    "sines"
+   ],
+   "class": "EnduranceLimits"
+  },
+  "MaterialPlane": {
+   "attrs": [],
+   "class": "MaterialPlane"
+  },
+  "directions": "<_lru_cache_wrapper>",
+  "invariant_amplitudes": "invariant_amplitudes(stress)",
+  "on_plane": "on_plane(stress,normal)",
+  "six": "six(stress)",
+  "smallest_ball": "smallest_ball(points,tol)",
+  "strain_parameters": "strain_parameters(strain,stress,yield_stress,S,k)",
+  "worst_plane": "worst_plane(stress,measure,level,rounds)"
+ },
  "toporlogy.core.cross_spectra": {
   "CrossSpectra": {
    "attrs": [
@@ -3862,6 +3885,18 @@
   "spectral_hvp": "spectral_hvp(A,G,H,f,p)",
   "spectral_second": "spectral_second(A,H,K,f,p)",
   "spectral_vjp": "spectral_vjp(A,G,f,p)"
+ },
+ "toporlogy.core.spectral_fatigue": {
+  "PlaneDamage": {
+   "attrs": [],
+   "class": "PlaneDamage"
+  },
+  "damage_rate": "damage_rate(m,C,k,method)",
+  "plane_damage": "plane_damage(moments,C,k,kind,method,level,refine)",
+  "resolved_normal": "resolved_normal(n)",
+  "resolved_shear": "resolved_shear(n,s)",
+  "spectral_moment_matrices": "spectral_moment_matrices(f,S,orders,weight)",
+  "tovo_benasciutti_damage_rate": "tovo_benasciutti_damage_rate(m,C,k)"
  },
  "toporlogy.core.stress_peaks": {
   "StressProcess": {
@@ -6034,6 +6069,7 @@
   },
   "RandomStress": {
    "attrs": [
+    "damage",
     "process"
    ],
    "class": "RandomStress"
@@ -7047,6 +7083,20 @@
   },
   "damage_patches": "damage_patches(domain,size,stride,protect)",
   "damage_scan": "damage_scan(physics,E_active,F,patches,loss,E_floor,weights,gradient)"
+ },
+ "toporlogy.optimization.fatigue": {
+  "FatigueIndex": {
+   "attrs": [
+    "amplitudes",
+    "density",
+    "name",
+    "needs",
+    "programmes",
+    "solid_ratio",
+    "weights"
+   ],
+   "class": "FatigueIndex"
+  }
  },
  "toporlogy.optimization.fiber_steering": {
   "AngleGrid": {
