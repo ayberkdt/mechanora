@@ -1,15 +1,17 @@
 """Component constructors: mechanical design: fail-safe compliance and the damage check of a finished design, harmonic
-response, and the random-vibration check of a finished design."""
+response, the random-vibration check and the mass properties of a finished design."""
 from __future__ import annotations
 
 import json
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
 import numpy as np
 
 from toporlogy.configuration import units
-from toporlogy.configuration.helpers import _case_weights, _density, _vector, checked_selector
+from toporlogy.configuration.helpers import (_case_weights, _density, _design, _post_state, _vector,
+                                            checked_selector)
 from toporlogy.configuration.registry import BuildContext, ConfigError, register
 
 PROTECT = ("loads", "supports")
@@ -308,6 +310,199 @@ def register_mechanical() -> None:
                                 np.repeat(np.asarray(e, float) / nodes.size, nodes.size), r, aggregate, parameter,
                                 weights, None if r is not None else _case_weights(ctx, None), "harmonic_displacement")
 
+    def _band_model(ctx: BuildContext, where: Any, direction: Any, base: Any, damping: tuple[float, float, float],
+                    mass: str, added_mass: float, added_mass_at: Any) -> tuple[Any, dict[str, Any]]:
+        d, e, a, b = ctx.domain, *damping
+        out: dict[str, Any] = {"base": None if base is None else np.asarray(_vector(base, d.dim), float),
+                               "case_weights": None if base is not None else _case_weights(ctx, None)}
+        if (where is None) != (direction is None):
+            raise ValueError("give where together with direction, or neither (dynamic compliance)")
+        if where is not None:
+            nodes = np.asarray(checked_selector(ctx, where).select(d), np.int64)
+            out["dofs"] = np.concatenate([d.dim * nodes + k for k in range(d.dim)])
+            out["coefficients"] = np.repeat(np.asarray(_vector(direction, d.dim), float) / nodes.size, nodes.size)
+        return _harmonic_model(ctx, mass, e, a, b, added_mass, added_mass_at), out
+
+    def band_peak(ctx: BuildContext, band: Any, where: Any = None, direction: Any = None, base: Any = None,
+                  kind: str = "displacement", loss_factor: float = 0.02, alpha: float = 0.0, beta: float = 0.0,
+                  mass: str = "two_range", added_mass: float = 0.0, added_mass_at: Any = None, p: float = 12.0) -> Any:
+        """Largest vibration in a whole band of frequencies: band [f1, f2] in Hz, or a list of bands. Of the dynamic
+        compliance |F.u| of the load cases, or with where and direction of the mean motion of these nodes, as
+        displacement | velocity | acceleration; with base (axis or vector) for a unit acceleration of the supports
+        (acceleration: the transmissibility). Peaks are found between frequencies too, and put together with a p-norm.
+        Damping loss_factor, alpha, beta; mass and added mass as harmonic_compliance (optimization.band)."""
+        from toporlogy.optimization.band import BandPeak
+        model, kw = _band_model(ctx, where, direction, base, (loss_factor, alpha, beta), mass, added_mass,
+                                added_mass_at)
+        return BandPeak(model, band, float(p), kind=kind, **kw)
+
+    def band_rms(ctx: BuildContext, band: Any, where: Any = None, direction: Any = None, base: Any = None,
+                 kind: str = "displacement", loss_factor: float = 0.02, alpha: float = 0.0, beta: float = 0.0,
+                 mass: str = "two_range", added_mass: float = 0.0, added_mass_at: Any = None,
+                 spectrum: list | None = None) -> Any:
+        """Root of the integral of S(f) |response|^2 over the band [f1, f2] in Hz (or bands), resolved at every
+        resonance; spectrum [[Hz, density], ...] (null: 1): the RMS value under that random excitation. Other
+        parameters as band_peak (optimization.band)."""
+        from toporlogy.core.random_vibration import PSD
+        from toporlogy.optimization.band import BandMeanSquare
+        model, kw = _band_model(ctx, where, direction, base, (loss_factor, alpha, beta), mass, added_mass,
+                                added_mass_at)
+        return BandMeanSquare(model, band, None if spectrum is None else PSD.from_table(spectrum), kind=kind, **kw)
+
+    def band_stress(ctx: BuildContext, band: Any, base: Any = None, loss_factor: float = 0.02, alpha: float = 0.0,
+                    beta: float = 0.0, mass: str = "two_range", added_mass: float = 0.0, added_mass_at: Any = None,
+                    P: float = 8.0, relax: float = 0.5, most: int = 3) -> Any:
+        """Largest von Mises stress of the solid over a cycle and over the elements (P-norm, density relaxed with the
+        power relax) at the worst frequencies of the band [f1, f2] in Hz (or bands), at most `most` of them, under
+        the load cases or a unit base acceleration. Damping and mass as band_peak (optimization.band)."""
+        from toporlogy.optimization.band import BandStress
+        model, kw = _band_model(ctx, None, None, None, (loss_factor, alpha, beta), mass, added_mass, added_mass_at)
+        return BandStress(model, band, float(ctx.material["E0"]), float(P), float(relax), int(most),
+                          None if base is None else np.asarray(_vector(base, ctx.domain.dim), float))
+
+    def excluded_band(ctx: BuildContext, band: list, n_modes: int = 6, rho: float = 30.0, E_unit: float = 1.0,
+                      rho_unit: float = 1.0, length_unit: float = 1.0) -> Any:
+        """Constraint: no natural frequency in the band [f1, f2] in Hz, as 1 - min_i |lambda_i - middle|/half width
+        <= 0 with a smooth lower bound over the modes up to beyond the band (upper 0, scale 1 by default). Begin with a
+        design whose frequencies lie where they shall stay. Physics modal; units as frequency (optimization.band)."""
+        from toporlogy.fem.modal import Modal
+        from toporlogy.optimization.band import ExcludedBand
+        from toporlogy.optimization.dynamics import omega_squared_factor
+        if not isinstance(ctx.physics, Modal):
+            raise ValueError("excluded_band needs physics modal")
+        r = ExcludedBand(band, int(n_modes), float(rho), omega_squared_factor(E_unit, rho_unit, length_unit))
+        r.config_upper = 0.0
+        r.config_scale = 1.0
+        return r
+
+    def modal_report(ctx: BuildContext, n_modes: int = 10, share: float = 0.9, preload: float = 0.0,
+                     volume: Any = "constraint", threshold: float = 0.5) -> Any:
+        """Natural frequencies of the finished 0/1 design with their proof: counted, with bounds, effective masses in
+        all directions about the centre of mass, share of the structure that takes part, number of modes for the share
+        of the mass. preload: this factor times the first load case acts as a steady load that stiffens or softens the
+        structure (0: none). Writes modal_report.json (fem.modal_analysis)."""
+        import torch
+
+        from toporlogy.fem.buckling import LinearBuckling
+        from toporlogy.fem.elastic import Elasticity
+        from toporlogy.fem.modal import Modal
+        from toporlogy.fem.modal_analysis import modal_analysis, structural_model
+        if type(ctx.physics) not in (Elasticity, Modal):
+            raise ValueError("modal_report needs physics elasticity or modal")
+        law = _mass_law(ctx, "linear")
+
+        def step(res: Any, study: Any, folder: Any) -> dict[str, Any]:
+            d = study.domain
+            x, label = _binary(study, res, volume, threshold)
+            xt, act = torch.as_tensor(np.asarray(x, float)), d.active_elements
+            E, rho = (f(xt).detach().numpy().ravel()[act] for f in (study.interp, law))
+            fixed = [int(i) for i in ctx.physics.fixed]
+            model = Modal(d, fixed, nu=float(ctx.material["nu"]), element=ctx.physics.element,
+                          sigma=0.0 if fixed else -1.0)
+            if isinstance(ctx.physics, Modal):
+                model.point_mass[:] = ctx.physics.point_mass
+            s = structural_model(model, E, rho)
+            if preload:
+                static = Elasticity(d, fixed, nu=float(ctx.material["nu"]), element=ctx.physics.element)
+                u = float(preload) * static.solve_numpy(E, np.asarray(study.F, float)[:, 0])[:, 0]
+                s = replace(s, K=(s.K + LinearBuckling(static).geometric_matrix(E, u)).tocsr())
+            r = modal_analysis(s, int(n_modes))
+            names = ["x", "y", "z", "rx", "ry", "rz"] if d.dim == 3 else ["x", "y", "rz"]
+            rec: dict[str, Any] = {
+                "design": label, "modes": r.table(), "directions": names, "complete_below_hz":
+                    float(np.sqrt(max(r.below, 0.0)) / (2 * np.pi)) if np.isfinite(r.below) else None,
+                "buckled_modes": r.negative, "total": r.total.tolist(), "on_the_supports": r.held.tolist(),
+                "modes_for_share": dict(zip(names, r.modes_for(float(share)).tolist(), strict=True))}
+            rec["summary"] = (f"f1 {r.frequency[0]:.5g} Hz, {len(r.frequency)} modes and no other below "
+                              f"{rec['complete_below_hz'] or 0:.5g} Hz; modes for {float(share):.0%} of the mass "
+                              f"{rec['modes_for_share']}"
+                              + (f"; {r.negative} modes have buckled" if r.negative else ""))
+            if folder is not None:
+                Path(folder, "modal_report.json").write_text(json.dumps(rec, indent=1) + "\n", encoding="utf-8",
+                                                             newline="\n")
+            return rec
+        return step
+
+    def frequency_response(ctx: BuildContext, band: list, watch_at: Any, watch: Any, force_at: Any = None,
+                           force: Any = None, base: Any = None, kind: str = "acceleration", loss_factor: float = 0.02,
+                           alpha: float = 0.0, beta: float = 0.0, added_mass: float = 0.0, added_mass_at: Any = None,
+                           limit: float | None = None, volume: Any = "constraint", threshold: float = 0.5) -> Any:
+        """Vibration of the finished 0/1 design between band [f1, f2] in Hz: mean motion of the nodes watch_at along
+        watch (displacement | velocity | acceleration) for a unit force spread over force_at along force, or for a
+        unit acceleration of the supports along base (acceleration: absolute, the transmissibility). Largest value
+        over the band with a lower and an upper bound that no sampling can miss, resonances with natural, damped and
+        peak frequency, damping ratio and half-power width, antiresonances (for a force), and the curve with the bound
+        of the modes left out. With limit: passed when the upper bound is below it. Writes frequency_response.json and
+        frequency_response.csv (fem.resonance)."""
+        import torch
+
+        from toporlogy.core.damping import KelvinVoigt, StructuralLoss, Together
+        from toporlogy.fem.elastic import Elasticity
+        from toporlogy.fem.frequency_response import FrequencyResponse
+        from toporlogy.fem.modal import Modal
+        from toporlogy.fem.modal_analysis import structural_model
+        from toporlogy.fem.resonance import ORDERS, resonances
+        from toporlogy.fem.resonance import band_peak as largest
+        if type(ctx.physics) not in (Elasticity, Modal):
+            raise ValueError("frequency_response needs physics elasticity or modal")
+        if (force_at is None) != (force is None) or (force is None) == (base is None):
+            raise ValueError("give force_at together with force, or base")
+        lo, hi = (2.0 * np.pi * float(v) for v in band)
+        law, d = _mass_law(ctx, "linear"), ctx.domain
+
+        def pattern(at: Any, along: Any) -> np.ndarray:
+            nodes = np.asarray(checked_selector(ctx, at).select(d), np.int64)
+            out = np.zeros(d.ndof)
+            for k, c in enumerate(np.asarray(_vector(along, d.dim), float)):
+                out[d.dim * nodes + k] = c / nodes.size
+            return out
+        see = pattern(watch_at, watch)
+        push = None if force is None else pattern(force_at, force)
+        lead = None if base is None else np.asarray(_vector(base, d.dim), float)
+
+        def step(res: Any, study: Any, folder: Any) -> dict[str, Any]:
+            x, label = _binary(study, res, volume, threshold)
+            xt, act = torch.as_tensor(np.asarray(x, float)), d.active_elements
+            E, rho = (f(xt).detach().numpy().ravel()[act] for f in (study.interp, law))
+            fixed = [int(i) for i in ctx.physics.fixed]
+            model = Modal(d, fixed, nu=float(ctx.material["nu"]), element=ctx.physics.element,
+                          sigma=0.0 if fixed else -1.0)
+            _load_mass(ctx, model, added_mass, added_mass_at)
+            r = FrequencyResponse(structural_model(model, E, rho),
+                                  Together((StructuralLoss(float(loss_factor)), KelvinVoigt(float(beta)))),
+                                  alpha=float(alpha))
+            w = np.linspace(lo, hi, 400)
+            rec: dict[str, Any] = {"design": label, "kind": kind, "band_hz": [float(v) for v in band]}
+            if push is not None:
+                q = resonances(r, push, see, lo, hi, kind)
+                top = q.maximum
+                rec["resonances"] = q.table()
+                rec["antiresonances_hz"] = [float(z.imag / (2 * np.pi)) for z in q.zeros]
+                t = r.modal(w, push, see, r.modes(1).lam.size, 2)
+                curve = np.abs(t.value[0, 0]) * w ** ORDERS[kind]
+            else:
+                top = largest(r, None, see, lo, hi, kind, base=lead)
+                load, rigid = r.moving_base(lead, see)
+                t = r.modal(w, load, see, r.modes(1).lam.size, 2)
+                rest = float(rigid[0, 0]) if kind == "acceleration" else 0.0
+                curve = np.abs(rest + t.value[0, 0] * (1j * w) ** ORDERS[kind])
+            bound = (np.zeros((1, 1, w.size)) if t.bound is None else t.bound)[0, 0] * w ** ORDERS[kind]
+            rec |= {"largest": top.value, "largest_at_hz": top.at / (2 * np.pi), "lower": top.lower, "upper": top.upper,
+                    "evaluations": top.evaluations, "largest_of_400_frequencies": float(curve.max())}
+            if limit is not None:
+                rec["passed"] = bool(top.upper <= float(limit))
+            rec["summary"] = (f"largest {kind} {top.value:.5g} at {rec['largest_at_hz']:.5g} Hz, between "
+                              f"{top.lower:.5g} and {top.upper:.5g} (400 frequencies show {curve.max():.5g})")
+            if folder is not None:
+                Path(folder, "frequency_response.json").write_text(json.dumps(rec, indent=1) + "\n", encoding="utf-8",
+                                                                   newline="\n")
+                rows = ["frequency_hz,response,bound"] + [f"{a:.9g},{b:.9g},{c:.3g}" for a, b, c in zip(
+                    w / (2 * np.pi), curve, bound, strict=True)]
+                Path(folder, "frequency_response.csv").write_text("\n".join(rows) + "\n", encoding="utf-8",
+                                                                  newline="\n")
+            return rec
+        return step
+
     def random_vibration(ctx: BuildContext, axis: Any, psd: list, Q: float = 25.0, n_modes: int = 12,
                          added_mass: float = 0.0, added_mass_at: Any = None, gravity: float | None = None,
                          sigma: float = 3.0, allowable: float | None = None,
@@ -370,6 +565,217 @@ def register_mechanical() -> None:
                 Path(folder, "random_vibration.json").write_text(json.dumps(rec, indent=1) + "\n", encoding="utf-8",
                                                                  newline="\n")
             rec["summary"] = text
+            return rec
+        return step
+
+    def multi_axis_random(ctx: BuildContext, inputs: list, coherence: list | None = None, Q: float = 25.0,
+                          duration: float = 60.0, probability: float = 0.5, n_modes: int | None = None,
+                          added_mass: float = 0.0, added_mass_at: Any = None, gravity: float | None = None,
+                          allowable: float | None = None, safety: float = 1.0, sn_C: float | None = None,
+                          sn_k: float | None = None, sn_on: str = "normal", volume: Any = "constraint",
+                          threshold: float = 0.5) -> Any:
+        """Random vibration of the finished 0/1 design with all inputs = [{axis, psd: [[Hz, g²/Hz], ...], about: null |
+        point}, ...] at once: supports that move together along axis, or turn about the point (rad/s² in place of g)
+        with axis as vector of the turn. coherence: null (independent) or the matrix of their coherences, refused when
+        no process can have it. Q = 1/(2 zeta); n_modes null: all that the spectra reach. Reports RMS values, the von
+        Mises stress that is not passed in duration seconds with the given probability (exact crossing rate, no
+        "three sigma") with its margin allowable / (safety stress) - 1, and what each input does alone. sn_C, sn_k:
+        damage in duration on the worst plane for the S-N line N = C range^-k, counted from the normal stress or the
+        shear stress of the plane (sn_on normal | shear). Writes multi_axis_random.json (fem.multi_axis_random)."""
+        import torch
+
+        from toporlogy.core.cross_spectra import CrossSpectra
+        from toporlogy.core.random_vibration import PSD
+        from toporlogy.fem.body_motion import rigid_motions
+        from toporlogy.fem.elastic import Elasticity
+        from toporlogy.fem.frequency_response import FrequencyResponse
+        from toporlogy.fem.modal import Modal
+        from toporlogy.fem.modal_analysis import structural_model
+        from toporlogy.fem.multi_axis_random import MultiAxisRandom
+        from toporlogy.optimization.stress import centroid_stress
+        if type(ctx.physics) not in (Elasticity, Modal):
+            raise ValueError("multi_axis_random needs physics elasticity or modal")
+        if not inputs or any(set(v) - {"axis", "psd", "about"} or not {"axis", "psd"} <= set(v) for v in inputs):
+            raise ValueError("inputs: a list of {axis, psd} with an optional about")
+        if not Q > 0.5:
+            raise ValueError("Q > 0.5 is required (Q = 1 / (2 zeta))")
+        if (sn_C is None) != (sn_k is None) or sn_on not in ("normal", "shear"):
+            raise ValueError("fatigue needs both sn_C and sn_k, and sn_on normal | shear")
+        d, g, law = ctx.domain, _gravity(ctx, gravity), _mass_law(ctx, "linear")
+        X, dim = np.asarray(d.node_coords(), float), d.dim
+        shapes, spectra = [], []
+        for v in inputs:
+            table = np.asarray(v["psd"], float)
+            if v.get("about") is None:
+                along, size = np.asarray(_vector(v["axis"], dim), float), g
+                shapes.append(np.tile(along / np.linalg.norm(along), d.nn))
+            else:
+                turn = rigid_motions(X, np.asarray(v["about"], float))[:, dim:]
+                along, size = np.array([1.0]) if dim == 2 else np.asarray(_vector(v["axis"], 3), float), 1.0
+                shapes.append(turn @ (along / np.linalg.norm(along)))
+            spectra.append(PSD(tuple(table[:, 0]), tuple(table[:, 1] * size ** 2)))
+        cross = CrossSpectra(spectra, None if coherence is None else np.asarray(coherence, float))
+        _load_mass(ctx, Modal(d, [int(i) for i in ctx.physics.fixed], nu=float(ctx.material["nu"])), added_mass,
+                   added_mass_at)                                                                             # checks
+
+        def step(res: Any, study: Any, folder: Any) -> dict[str, Any]:
+            x, label = _binary(study, res, volume, threshold)
+            xt, act = torch.as_tensor(np.asarray(x, float)), d.active_elements
+            E, rho = (f(xt).detach().numpy().ravel()[act] for f in (study.interp, law))
+            solid = np.asarray(x).ravel()[act] > 0.5
+            nu = float(ctx.material["nu"])
+            model = _load_mass(ctx, Modal(d, [int(i) for i in ctx.physics.fixed], nu=nu, element=ctx.physics.element),
+                               added_mass, added_mass_at)
+            fr = FrequencyResponse(structural_model(model, E, rho), ratios=0.5 / float(Q))
+
+            def field(u: np.ndarray) -> np.ndarray:
+                s = centroid_stress(d, torch.as_tensor(u)[:, None], nu, float(ctx.material["E0"]))[:, :, 0].numpy()
+                return np.asarray(s * solid[:, None])
+            every = MultiAxisRandom(fr, cross, motion=np.stack(shapes, axis=1), k=n_modes)
+            stress = every.stress(field)
+            nodes = np.unique(d.edof[act[solid]] // dim)
+
+            def lively(a: Any) -> float:
+                return float(np.linalg.norm(a.rms("acceleration").reshape(-1, dim)[nodes], axis=1).max()) / g
+            hot, top = 0, 0.0
+            for e in np.argsort(-stress.rms)[:20]:
+                s = stress.process(int(e)).largest(float(duration), float(probability))
+                hot, top = (int(e), s) if s > top else (hot, top)
+            alone = [MultiAxisRandom(fr, CrossSpectra([p]), motion=r, k=every.k) for p, r in zip(
+                spectra, shapes, strict=True)]
+            unit = float(stress.rms[hot])
+            rec: dict[str, Any] = {
+                "design": label, "Q": float(Q), "modes": every.k, "frequencies_hz": every.resonances[:, 0].tolist(),
+                "input_rms": [p.rms() / (g if v.get("about") is None else 1.0) for p, v in zip(
+                    spectra, inputs, strict=True)],
+                "peak_grms": lively(every), "peak_grms_alone": [lively(a) for a in alone],
+                "stress_rms": unit, "stress_rms_alone": [float(a.stress(field).rms.max()) for a in alone],
+                "stress_largest": top, "duration": float(duration), "probability": float(probability),
+                "largest_over_rms": top / unit, "above_three_rms": float(stress.process(hot).exceedance(3.0 * unit)),
+                "hottest_cell": [int(v) for v in np.unravel_index(int(act[hot]), d.shape)]}
+            text = (f"{rec['peak_grms']:.3g} g rms at the liveliest point, von Mises {unit:.4g} rms and "
+                    f"{top:.4g} not passed in {float(duration):g} s with probability {float(probability):g} "
+                    f"({top / unit:.3g} times rms); each input alone {max(rec['stress_rms_alone']):.4g} rms at most")
+            if allowable is not None:
+                rec["margin"] = float(allowable) / (float(safety) * top) - 1.0
+                rec["passed"] = bool(rec["margin"] >= 0.0)
+                text += f", margin {rec['margin']:+.2f}"
+            if sn_C is not None and sn_k is not None:
+                on = np.flatnonzero(solid)
+                worst = stress.damage(float(sn_C), float(sn_k), sn_on, elements=on)
+                i = int(np.argmax(worst.rate))
+                rec["fatigue_damage"] = float(worst.rate[i]) * float(duration)
+                rec["fatigue_plane"] = worst.normal[i].tolist()
+                rec["fatigue_cell"] = [int(v) for v in np.unravel_index(int(act[on[i]]), d.shape)]
+                text += f", damage {rec['fatigue_damage']:.3g} in {float(duration):g} s"
+            if folder is not None:
+                Path(folder, "multi_axis_random.json").write_text(json.dumps(rec, indent=1) + "\n", encoding="utf-8",
+                                                                  newline="\n")
+            rec["summary"] = text
+            return rec
+        return step
+
+    def fatigue_check(ctx: BuildContext, blocks: list, strength: float, k: float, life: float,
+                      torsion_ratio: float = 0.5773502691896258, repeats: float = 1.0, exclude: Any = None,
+                      volume: Any = "constraint", threshold: float = 0.5) -> Any:
+        """How long does the finished 0/1 design live under the programme of blocks of the response fatigue (same
+        arguments)? Damage of one programme at the worst solid element, number of programmes until the damage is one,
+        and with repeats whether that many are borne. Element centres only: a notch that the mesh does not show is not
+        in it. Writes fatigue_check.json (optimization.fatigue)."""
+        import torch
+
+        from toporlogy.configuration.helpers import _region_mask
+        from toporlogy.fem.elastic import Elasticity
+        from toporlogy.optimization.fatigue import FatigueIndex
+        from toporlogy.optimization.responses import EvalContext
+        if type(ctx.physics) is not Elasticity:
+            raise ValueError("fatigue_check needs physics elasticity")
+        field = FatigueIndex(ctx.domain, blocks, strength, k, life, torsion_ratio, ctx.material["nu"],
+                             ctx.material["E0"], 0.0, None if not exclude else _region_mask(exclude, ctx.domain))
+
+        def step(res: Any, study: Any, folder: Any) -> dict[str, Any]:
+            d = study.domain
+            x, label = _binary(study, res, volume, threshold)
+            xt = torch.as_tensor(np.asarray(x, float))
+            E = study.interp(xt).detach()
+            U = ctx.physics.solve_numpy(E.numpy().ravel()[d.active_elements], np.asarray(study.F, float))
+            index = field.solid_ratio(EvalContext(d, xt, E, torch.as_tensor(U), interp=study.interp)).numpy()[:, 0]
+            index = np.where(np.asarray(x).ravel()[field.elements] > 0.5, index, 0.0)
+            hot = int(np.argmax(index))
+            times = float(field.programmes(float(index[hot])))
+            rec: dict[str, Any] = {
+                "design": label, "damage": float(index[hot]) ** field.k, "programmes": times,
+                "index": float(index[hot]), "repeats": float(repeats), "passed": bool(times >= float(repeats)),
+                "hottest_cell": [int(v) for v in np.unravel_index(int(field.elements[hot]), d.shape)]}
+            rec["summary"] = (f"damage {rec['damage']:.3g} in one programme, {times:.4g} programmes until failure at "
+                              f"cell {rec['hottest_cell']} ({'enough' if rec['passed'] else 'NOT enough'} for "
+                              f"{float(repeats):g})")
+            if folder is not None:
+                Path(folder, "fatigue_check.json").write_text(json.dumps(rec, indent=1) + "\n", encoding="utf-8",
+                                                              newline="\n")
+            return rec
+        return step
+
+    def campbell(ctx: BuildContext, rates: list, axis: Any = "z", point: list | None = None, n_modes: int = 6,
+                 critical: int = 2, internal: float = 0.0, added_mass: float = 0.0, added_mass_at: Any = None,
+                 allowable: float | None = None, safety: float = 1.0, volume: Any = "constraint",
+                 threshold: float = 0.5) -> Any:
+        """The finished 0/1 design turns with its supports about axis (vector; in the plane always normal to it) through
+        point (null: centre of mass) at the rates (rad/s, growing): n_modes lowest motions with Coriolis terms, stress
+        stiffening and spin softening, their frequency on the rotor and as seen from outside, sense of whirl and growth
+        (internal: beta of the losses C = beta K of the material), critical speeds, and the von Mises stress of the
+        spin at the last rate with its margin allowable / (safety stress) - 1. Writes campbell.json and campbell.csv
+        (fem.rotating)."""
+        import torch
+
+        from toporlogy.core.random_vibration import von_mises_form
+        from toporlogy.fem.elastic import Elasticity
+        from toporlogy.fem.modal import Modal
+        from toporlogy.fem.rotating import RotatingStructure
+        from toporlogy.optimization.stress import centroid_stress
+        if type(ctx.physics) not in (Elasticity, Modal):
+            raise ValueError("campbell needs physics elasticity or modal")
+        w = np.asarray(rates, float).reshape(-1)
+        if not w.size or not np.isfinite(w).all() or w[0] < 0.0 or (np.diff(w) <= 0.0).any():
+            raise ValueError("rates must be numbers >= 0 (rad/s) that grow")
+        d, law = ctx.domain, _mass_law(ctx, "linear")
+        along = (0.0, 0.0, 1.0) if d.dim == 2 else tuple(np.asarray(_vector(axis, 3), float))
+        nu, fixed = float(ctx.material["nu"]), [int(i) for i in ctx.physics.fixed]
+        _load_mass(ctx, Modal(d, fixed, nu=nu), added_mass, added_mass_at)                                   # checks
+
+        def step(res: Any, study: Any, folder: Any) -> dict[str, Any]:
+            x, label = _binary(study, res, volume, threshold)
+            xt, act = torch.as_tensor(np.asarray(x, float)), d.active_elements
+            E, rho = (f(xt).detach().numpy().ravel()[act] for f in (study.interp, law))
+            model = _load_mass(ctx, Modal(d, fixed, nu=nu, element=ctx.physics.element, sigma=0.0 if fixed else -1.0),
+                               added_mass, added_mass_at)
+            s = RotatingStructure(model, E, rho, along, point, internal=float(internal))
+            c = s.campbell(w, int(n_modes), int(critical) if fixed else 0)
+            sig = centroid_stress(d, torch.as_tensor(w[-1] ** 2 * s.steady)[:, None], nu, float(ctx.material["E0"]))
+            v = sig[:, :, 0].numpy()[np.asarray(x).ravel()[act] > 0.5]
+            top = float(np.sqrt(np.einsum("ea,ab,eb->e", v, von_mises_form(v.shape[1]), v).max()))
+            seen = np.abs(c.rates[:, None] + np.sign(c.whirl) * c.lam.imag) / (2.0 * np.pi)
+            rec: dict[str, Any] = {
+                "design": label, "rates": w.tolist(), "frequencies_hz": (c.lam.imag / (2.0 * np.pi)).tolist(),
+                "seen_from_outside_hz": seen.tolist(), "whirl": c.whirl.tolist(), "growth": c.lam.real.tolist(),
+                "stable": bool(c.stable.all()), "critical_speeds": c.critical.tolist(), "stress_at_top_rate": top}
+            first, last = rec["frequencies_hz"][0][0], rec["frequencies_hz"][-1][0]
+            text = (f"f1 {first:.5g} Hz at {w[0]:.4g} rad/s, {last:.5g} Hz at {w[-1]:.4g}; "
+                    f"{'stable' if rec['stable'] else 'A MOTION GROWS'}; stress of the spin {top:.4g}")
+            if c.critical.size:
+                text += f"; first critical speed {c.critical[0]:.5g} rad/s"
+            if allowable is not None:
+                rec["margin"] = float(allowable) / (float(safety) * max(top, 1e-300)) - 1.0
+                rec["passed"] = bool(rec["margin"] >= 0.0 and rec["stable"])
+                text += f", margin {rec['margin']:+.2f}"
+            rec["summary"] = text
+            if folder is not None:
+                Path(folder, "campbell.json").write_text(json.dumps(rec, indent=1) + "\n", encoding="utf-8",
+                                                         newline="\n")
+                rows = ["rate,frequency_hz,seen_from_outside_hz,whirl,growth"] + [
+                    f"{a:.9g},{z.imag / (2.0 * np.pi):.9g},{o:.9g},{h:.4g},{z.real:.6g}" for a, line, out, turn in zip(
+                        w, c.lam, seen, c.whirl, strict=True) for z, o, h in zip(line, out, turn, strict=True)]
+                Path(folder, "campbell.csv").write_text("\n".join(rows) + "\n", encoding="utf-8", newline="\n")
             return rec
         return step
 
@@ -454,7 +860,61 @@ def register_mechanical() -> None:
             return out
         return step
 
+    def mass_report(ctx: BuildContext, axis: Any = None, point: list | None = None, masses: list | None = None,
+                    positions: list | None = None, threshold: float = 0.5) -> Any:
+        """Mass, centre, principal moments and axes of the design (densities as they are, and cut at threshold) and,
+        after a finalize step, of the finished surface; with point masses it carries. axis (x | y | z or a vector)
+        through point (default: the centre of mass): static and couple unbalance, tilt of the nearest principal axis and
+        whether a spin about it stays when energy is lost. Writes mass_properties.json."""
+        from toporlogy.core.mass_properties import MassDistribution, grid_moments, point_masses, polyhedron_mass
+        if len(masses or []) != len(positions or []):
+            raise ValueError(f"{len(masses or [])} masses for {len(positions or [])} positions")
+        gear = point_masses(masses, positions) if masses else None
+        rho = _density(ctx, "mass_properties")
+        a = None if axis is None else _vector(axis, 3, "axis")
+        state = _post_state(ctx)
+
+        def describe(body: MassDistribution) -> dict[str, Any]:
+            whole = body if gear is None else body + gear
+            p = whole.principal
+            out = {"mass": whole.mass, "structure": body.mass, "centre": whole.centre.tolist(),
+                   "inertia": whole.inertia.tolist(), "principal_moments": p.moments.tolist(),
+                   "principal_axes": p.axes.T.tolist(), "kind": p.kind}
+            if a is not None:
+                u = whole.unbalance(whole.centre if point is None else point, a)
+                largest = whole.moment(a) >= p.moments[2] * (1.0 - 1e-6) and p.kind != "spherical"
+                out |= {"static_unbalance": float(np.linalg.norm(u.static)),
+                        "couple_unbalance": float(np.linalg.norm(u.couple)), "tilt_deg": float(np.degrees(p.tilt(a))),
+                        "spin": "stays" if largest else "does not stay"}
+            return out
+
+        def step(res: Any, study: Any, folder: Any) -> dict[str, Any]:
+            xp, label = _design(state, res)
+            cells = grid_moments(study.domain)
+
+            def of(density: np.ndarray) -> MassDistribution:
+                q = cells.properties(rho * density.reshape(-1))
+                return MassDistribution.from_inertia(q.mass, q.centre, q.inertia)
+            table = {"density": describe(of(xp)), "cut": describe(of((xp > threshold).astype(float)))}
+            if state.get("result") is not None and study.domain.dim == 3:
+                table["surface"] = describe(polyhedron_mass(state["result"].V, state["result"].F, rho))
+            out: dict[str, Any] = {"design": label, **table}
+            if folder is not None:
+                Path(folder, "mass_properties.json").write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8",
+                                                                newline="\n")
+            last, first = table[list(table)[-1]], table["density"]
+            shift = float(np.linalg.norm(np.subtract(last["centre"], first["centre"])))
+            text = f"mass {last['mass']:.4g} ({list(table)[-1]}), centre {np.round(last['centre'], 4).tolist()}, " \
+                   f"{shift:.3g} from the design's"
+            if a is not None:
+                text += f"; tilt {last['tilt_deg']:.3g} deg, spin {last['spin']}"
+            out["summary"] = text
+            return out
+        return step
+
     press = "force/length^2"
+    register("post", "mass_properties", mass_report, types={"axis": None},
+             units={"point": "length", "masses": "mass", "positions": "length"})
     register("post", "bolt_check", bolt_check, nested={"where": "selector"},
              types={"axis": None, "thread": None, "volume": None},
              units={"positions": "length", "bolt_E": press, "bolt_Ftu": press, "bolt_Fty": press, "bolt_Fsu": press,
@@ -465,8 +925,25 @@ def register_mechanical() -> None:
     register("response", "harmonic_displacement", harmonic_displacement,
              nested={"where": "selector", "added_mass_at": "selector"},
              types={"direction": None, "base": None, "frequency": None}, units={"added_mass": "mass"})
+    register("response", "band_peak", band_peak, nested={"where": "selector", "added_mass_at": "selector"},
+             types={"direction": None, "base": None, "band": None}, units={"added_mass": "mass"})
+    register("response", "band_rms", band_rms, nested={"where": "selector", "added_mass_at": "selector"},
+             types={"direction": None, "base": None, "band": None}, units={"added_mass": "mass"})
+    register("response", "band_stress", band_stress, nested={"added_mass_at": "selector"},
+             types={"base": None, "band": None}, units={"added_mass": "mass"})
+    register("response", "excluded_band", excluded_band)
+    register("post", "modal_report", modal_report)
+    register("post", "frequency_response", frequency_response,
+             nested={"watch_at": "selector", "force_at": "selector", "added_mass_at": "selector"},
+             types={"watch": None, "force": None, "base": None}, units={"added_mass": "mass"})
     register("post", "random_vibration", random_vibration, nested={"added_mass_at": "selector"},
              types={"axis": None, "volume": None}, units={"allowable": "force/length^2", "added_mass": "mass"})
+    register("post", "multi_axis_random", multi_axis_random, nested={"added_mass_at": "selector"},
+             types={"volume": None}, units={"allowable": "force/length^2", "added_mass": "mass"})
+    register("post", "fatigue_check", fatigue_check, nested={"exclude": "shape[]"}, types={"volume": None},
+             units={"strength": "force/length^2"})
+    register("post", "campbell", campbell, nested={"added_mass_at": "selector"}, types={"axis": None, "volume": None},
+             units={"point": "length", "allowable": "force/length^2", "added_mass": "mass"})
     register("response", "fail_safe_compliance", fail_safe_compliance, types={"size": None, "stride": None,
                                                                              "protect": None})
     register("post", "damage_check", damage_check, types={"size": None, "stride": None, "protect": None,

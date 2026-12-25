@@ -1,0 +1,131 @@
+DQ1 8.597567102697212e-13 weave 1.135906808694747e-14 capsize 0.0 double root [3.78290405-1.8217779e-07j 3.78290405+1.8217779e-07j] condition there [4.24595374e+08 4.24595374e+08] at 5 m/s 2524.897168343095 stable at 5 True at 3 False
+FDQ2 1.1102230246251565e-15 infinite 1 free body: split off 6 zeros 12 7.637204340207638e-16 others 5.249444529422064e-14 backward 9.639632347309773e-16
+.DQ3 numbers right 150 of 150; error over κ eps 3.435406946305822 backward error 8.86510482215185e-16
+.DQ4 (sizes of M, C, K, backward error, without scaling) [(1, 1, 1, 8.872958743929973e-16, 7.926878840198956e-15), (0.001, 100.0, 100000000000.0, 8.558789979741031e-16, 0.0002579688014436233), (1000000.0, 1.0, 0.001, 8.842778787806063e-16, 1.1327002882821e-09), (1.0, 100000.0, 1.0, 7.380851284563744e-16, 5.6797095180924493e-08), (0.001, 100000000.0, 1000000000.0, 7.987953802931197e-16, 1.6341366067052229e-06)]
+.DQ5 error over κ eps, real eigenvalues, stable [(2.099247053033109, 0, True), (7.967991285485095, 128, True)] shaft 8.881784197001252e-16 stable by speed {0.5: True, 0.9499999999999998: True, 1.05: False, 2.0: False}
+FDQ6 (shift, number, error, backward, left, missed) [(0.0, 8, 7.625844400394044e-15, 3.738828484708046e-14, 9.262241907591498e-16, 0), (0.3j, 6, 6.66161483943391e-16, 2.234271471289757e-16, 9.293803858582394e-17, 0), ((-0.05+0.8j), 10, 2.250130944603393e-16, 1.7889658349531101e-16, 9.497343749983735e-17, 0), (0.2, 5, 9.241956158700937e-15, 2.4773827129015595e-16, 8.216522201362495e-17, 0)]
+.DQ6b incomplete with one run 6 now 0 of 12, taken in 12
+.DQ7 0.0001979525780966631
+F.
+=================================== FAILURES ===================================
+________________________ test_dq1_the_bicycle_benchmark ________________________
+
+    def test_dq1_the_bicycle_benchmark() -> None:
+        worst = 0.0
+        for v in range(1, 11):
+            re, im = WEAVE[v]
+            m = quadratic_modes(*bicycle(float(v)))
+            worst = max(worst, float(matched(m.lam, np.array([re + 1j * im, re - 1j * im, *REAL[v]])).max()))
+        still = quadratic_modes(*bicycle(0.0))
+        worst = max(worst, float(matched(still.lam, np.array([3.13164324790656, 5.53094371765393, -3.13164324790656, -5.53094371765393])).max()))
+        weave = quadratic_modes(*bicycle(4.29238253634111))
+        capsize = quadratic_modes(*bicycle(6.02426201538837))
+        double = quadratic_modes(*bicycle(0.68428307889246))
+        at = np.argsort(np.abs(double.lam - 3.78290405129320))[:2]
+        far = quadratic_modes(*bicycle(5.0))
+        print("DQ1", worst, "weave", np.abs(weave.lam.real).min(), "capsize", np.abs(capsize.lam.real).min(), "double root", double.lam[at],
+              "condition there", double.condition[at], "at 5 m/s", far.condition.max(), "stable at 5", far.stable, "at 3", quadratic_modes(*bicycle(3.0)).stable)
+        assert worst <= 2e-12 and np.abs(weave.lam.real).min() <= 1e-12 and np.abs(capsize.lam.real).min() <= 1e-12
+>       assert np.abs(double.lam[at] - 3.78290405129320).max() <= 1e-5 and double.condition[at].min() >= 1e5 and far.condition.max() <= 1e3
+E       AssertionError: assert (np.float64(1.8217778976483423e-07) <= 1e-05 and np.float64(424595374.2956809) >= 100000.0 and np.float64(2524.897168343095) <= 1000.0)
+E        +  where np.float64(1.8217778976483423e-07) = <built-in method max of numpy.ndarray object at 0x7ff03e805e30>()
+E        +    where <built-in method max of numpy.ndarray object at 0x7ff03e805e30> = array([1.8217779e-07, 1.8217779e-07]).max
+E        +      where array([1.8217779e-07, 1.8217779e-07]) = <ufunc 'absolute'>((array([3.78290405-1.8217779e-07j, 3.78290405+1.8217779e-07j]) - 3.7829040512932))
+E        +        where <ufunc 'absolute'> = np.abs
+E        +  and   np.float64(424595374.2956809) = <built-in method min of numpy.ndarray object at 0x7ff03e805b30>()
+E        +    where <built-in method min of numpy.ndarray object at 0x7ff03e805b30> = array([4.24595374e+08, 4.24595374e+08]).min
+E        +  and   np.float64(2524.897168343095) = <built-in method max of numpy.ndarray object at 0x7ff03e805d10>()
+E        +    where <built-in method max of numpy.ndarray object at 0x7ff03e805d10> = array([2524.89716834,  287.73268494,  287.73268494,  437.44471704]).max
+E        +      where array([2524.89716834,  287.73268494,  287.73268494,  437.44471704]) = QuadraticModes(lam=array([ -0.32286643+0.j        ,  -0.77534188-4.46486771j,\n        -0.77534188+4.46486771j, -14.078...076e-17]), condition=array([2524.89716834,  287.73268494,  287.73268494,  437.44471704]), zero=0, infinite=0, missed=0).condition
+
+tests/toporlogy/test_polynomial_eigen.py:63: AssertionError
+____________________________ test_dq5_closed_forms _____________________________
+
+    def test_dq5_closed_forms() -> None:
+        """Proportional damping: λ = −ζω ± iω√(1 − ζ²), below and above critical damping. A mass on a round shaft, seen from the
+        turning frame: ±i(ω ± Ω), unstable above ω with damping in the shaft."""
+        _, K, M = cantilever((8, 3))
+        K, M = K.toarray(), M.toarray()
+        w2 = sla.eigh(K, M, eigvals_only=True)
+        out = []
+        for a, b in ((1e-3, 0.02), (0.5, 3.0)):
+            z = 0.5 * (a + b * w2)
+            want = np.concatenate([-z + np.sqrt(z * z - w2 + 0j), -z - np.sqrt(z * z - w2 + 0j)])
+            m = quadratic_modes(M, a * M + b * K, K)
+            order = matched(m.lam, want) / (np.abs(m.lam) * m.condition * EPS)
+            out.append((float(order.max()), int((np.abs(want.imag) < 1e-12).sum()), m.stable))
+        w, W, mass = 3.0, 1.2, 2.0
+        turn = np.array([[0.0, -1.0], [1.0, 0.0]])
+        g = quadratic_modes(mass * np.eye(2), 2 * mass * W * turn, mass * (w * w - W * W) * np.eye(2))
+        e = matched(g.lam, 1j * np.array([w + W, w - W, -w - W, W - w])).max()
+        c = 0.1
+        speeds = {}
+        for W in (0.5 * w, 0.95 * w, 1.05 * w, 2.0 * w):                                                       # internal damping c ẋ in the shaft
+            speeds[W / w] = quadratic_modes(mass * np.eye(2), 2 * mass * W * turn + c * np.eye(2), mass * (w * w - W * W) * np.eye(2)).stable
+        print("DQ5 error over κ eps, real eigenvalues, stable", out, "shaft", e, "stable by speed", speeds)
+        assert max(v[0] for v in out) <= 50 and out[1][1] > 0 and all(v[2] for v in out) and e <= 1e-13
+>       assert speeds == {0.5: True, 0.95: True, 1.05: False, 2.0: False}
+E       assert {0.5: True, 0...e, 2.0: False} == {0.5: True, 0...e, 2.0: False}
+E         
+E         Omitting 3 identical items, use -vv to show
+E         Left contains 1 more item:
+E         {0.9499999999999998: True}
+E         Right contains 1 more item:
+E         {0.95: True}
+E         Use -v to get more diff
+
+tests/toporlogy/test_polynomial_eigen.py:178: AssertionError
+__________________ test_dq7_left_vectors_give_the_derivative ___________________
+
+    def test_dq7_left_vectors_give_the_derivative() -> None:
+        """dλ = −yᴴ(λ²dM + λdC + dK)x / yᴴ(2λM + C)x against differences."""
+        rng, err = RNG(7), 0.0
+        for _ in range(20):
+            n = 8
+            M, C, K = np.eye(n) + 0.2 * rng.normal(size=(n, n)), rng.normal(size=(n, n)), rng.normal(size=(n, n))
+            dM, dC, dK = rng.normal(size=(3, n, n))
+            m, h = quadratic_modes(M, C, K), 1e-4
+            assert m.Y is not None
+            up, dn = (quadratic_modes(M + t * dM, C + t * dC, K + t * dK).lam for t in (h, -h))
+            ok = m.condition < 30
+            for i in np.flatnonzero(ok):
+                x, y, s = m.X[:, i], m.Y[:, i], m.lam[i]
+                d = -(y.conj() @ (s * s * dM + s * dC + dK) @ x) / (y.conj() @ (2 * s * M + C) @ x)
+                fd = (up[np.argmin(np.abs(up - s - h * d))] - dn[np.argmin(np.abs(dn - s + h * d))]) / (2 * h)
+                err = max(err, abs(d - fd) / (1 + abs(d)))
+        print("DQ7", err)
+>       assert err <= 1e-4
+E       assert np.float64(0.0001979525780966631) <= 0.0001
+
+tests/toporlogy/test_polynomial_eigen.py:252: AssertionError
+=============================== warnings summary ===============================
+tests/toporlogy/test_polynomial_eigen.py::test_dq6b_repeated_eigenvalues
+tests/toporlogy/test_polynomial_eigen.py::test_dq6b_repeated_eigenvalues
+tests/toporlogy/test_polynomial_eigen.py::test_dq6b_repeated_eigenvalues
+  /home/claude/toporlogy/tests/toporlogy/test_polynomial_eigen.py:216: DeprecationWarning: `block_diag` is switching to the sparse array interface.
+  
+          For the case where input arrays are numpy arrays, this function is
+          switching to returning a sparse array instead of sparse matrix.
+          Recover the sparse matrix return value by making one input a sparse matrix.
+          For example, block_diag([coo_matrix(A), B]).
+          Avoid this message for sparse array output using block_diag([coo_array(A), B]).
+          For more information, see the spmatrix to sparray migration guide
+          https://docs.scipy.org/doc/scipy/reference/sparse.migration_to_sparray.html
+  
+          This function will be changed no earlier than v1.20.
+          
+    M, C, K = (sp.csr_matrix(sp.block_diag([A] * 4)) for A in (M1, C1, K1))
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+FAILED tests/toporlogy/test_polynomial_eigen.py::test_dq1_the_bicycle_benchmark
+FAILED tests/toporlogy/test_polynomial_eigen.py::test_dq5_closed_forms - asse...
+FAILED tests/toporlogy/test_polynomial_eigen.py::test_dq7_left_vectors_give_the_derivative
+3 failed, 6 passed, 3 warnings in 90.80s (0:01:30)

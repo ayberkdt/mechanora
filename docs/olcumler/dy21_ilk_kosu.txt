@@ -1,0 +1,350 @@
+KO1 load and coefficient over the beam theory - 1 [(-0.0020292035939276643, -0.01647424795450514, 3.494729135906399e-11, np.float64(0.0)), (-0.000508006032943431, -0.004146723262669072, 3.9656190810583286e-10, np.float64(0.0))] extrapolated -9.401792820199854e-07 -3.7548365390382976e-05
+.KO2 strain 0.0003186592976099346 shape 5.6957555570538464e-11 load -1.217155265464953e-10 a 0.002849017792828437 0.0028490679855946075 b -0.0037488183204196722 -0.003749020944265878
+.FKO4 sag 2.4132696721719946 a 5.475834098085327e-11 b -0.014028360055380095 | eps, loss small, whole [(0.0025, 0.009598123960477878, 0.009592537210944219), (0.01, 0.02440477142542341, 0.02435417806100204), (0.04, 0.0628300618538411, 0.062303035739336154)] orders [0.6720924662559543, 0.6775665834648509] | path follower 0.062364105402824555 32
+.KO5 one mode 6.597508308003874e-06 18 two modes 0.0014551692900013347 ['none', 'found', 'found', 'found', 'found', 'found', 'found', 'found', 'found', 'found', 'found', 'found']
+FKO6 worst: small 0.8906740717760068 whole 0.8960183680974998 after iteration 0.8956205071212802 overlap 0.9944074857247484 size 0.09999999999999973 | best of 60 others 0.9499499822371004 | first mode of the same size 0.9520280621176554 | column, energy norm: 1 - cos 3.212389654405623e-05
+FKO7 errors by width, by shape, of the sum; load over linear analysis [(np.float64(-8.653483485332458e-10), np.float64(4.570357869937425e-09), np.float64(-1.5543122344752192e-15), np.float64(1.0028662400534099)), (np.float64(-1.777298909155789e-07), np.float64(-4.374639495097199e-08), np.float64(5.551115123125783e-15), np.float64(0.8958683935379741))]
+.KO8 share, sampled, closed [(0.93, 0.077, 0.07681664311261603), (0.95, 0.26875, 0.2814236029513887), (0.97, 0.61225, 0.6137520245127052)] largest deviation over its standard error 1.7824335962217814 | rms against the whole solid [0.0017536213660085545, 0.013625484094544517] scatter 0.025519994921915902 | points 19 99 % before [0.90381817 1.01197061] after [0.89502096 0.96667736] whole 0.9320287098590977
+FFKO10 kL 3.726384696454175 over beam theory [1.0022944196597807, 1.010145824073297, 1.0081607669460073] limit 1.0022352035960191 | with a deviation [0.9569934529956882, 1.757281005028711] 203.66222222222146
+.F
+=================================== FAILURES ===================================
+_________________________ test_ko3_two_modes_together __________________________
+
+    def test_ko3_two_modes_together() -> None:
+        """Triangular frame: critical load against slope-deflection equations, the three weak directions of its double mode, and the largest
+        load of the whole solid with the worst imperfection."""
+        k = sopt.brentq(lambda k: 2 * (math.sin(k) - k * math.cos(k)) - (k - math.sin(k)), 3.5, 4.4)           # 2s = sc, c = 2
+        load = []
+        for L, n in ((20.0, 6), (40.0, 10), (80.0, 16)):
+            so, f = triangle(L, n)
+>           load.append(critical_state(so, f, modes=2).load / math.sqrt(3) * 12 * L * L / k ** 2)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_imperfections.py:174: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/toporlogy/fem/koiter.py:194: in critical_state
+    s = _march(solid, p, a.lam + step, a.x + jump, 0.25 * float(np.linalg.norm(jump)), scale)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/koiter.py:154: in _march
+    val, Phi = _lowest(solid, K, 1, scale)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/koiter.py:130: in _lowest
+    c = certified_modes(K + scale * solid.M, solid.M, k)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/solvers/eigen_count.py:464: in certified_modes
+    found = c.below(s)
+            ^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <toporlogy.solvers.eigen_count.SpectrumCounter object at 0x7f9ce2dec950>
+sigma = 4.0017424803209807e-07
+
+    def below(self, sigma: float) -> int:
+        """Number of eigenvalues below ``sigma``; refused when the factorisation is not accurate enough to tell."""
+        p = self.at(sigma)
+        if not p.certain:
+>           raise ShiftError(f"there is an eigenvalue at σ = {sigma:.6g} to the accuracy of the factorisation "
+                             f"(distance {p.distance:.2e}, error {p.error:.2e}): move the shift")
+E           toporlogy.solvers.eigen.ShiftError: there is an eigenvalue at σ = 4.00174e-07 to the accuracy of the factorisation (distance 3.85e-12, error 5.36e-15): move the shift
+
+src/toporlogy/solvers/eigen_count.py:190: ShiftError
+______________________ test_ko5_paths_of_the_small_energy ______________________
+
+    def test_ko5_paths_of_the_small_energy() -> None:
+        """Largest loads by the paths: closed form for one mode; two modes with random coefficients against the equations of a critical
+        point solved from there."""
+        so, f, _, _ = arch(100.0, 20.0, 8, spread=True)
+        pb = PostBuckling(so, f, critical_state(so, f))
+        err, kinds = [], []
+        for A, B in ((0.0, -3.0), (2.0, 0.0), (1.5, -1.0), (-1.0, 0.5)):
+            pb.A[0, 0, 0], pb.B[0, 0, 0, 0], pb.load = A, B, 1.0
+            pb.A[0, 0, 1] = pb.A[0, 1, 0] = pb.A[1, 0, 0] = -1.0
+            for at in ((0, 0, 0, 1), (0, 0, 1, 0), (0, 1, 0, 0), (1, 0, 0, 0), (0, 0, 1, 1), (0, 1, 0, 1), (0, 1, 1, 0), (1, 0, 0, 1), (1, 0, 1, 0), (1, 1, 0, 0)):
+                pb.B[at] = 0.0
+            for share in (0.6, 0.9, 0.99):
+                err += [float(pb.limit_loads(np.array([[g]]))[0]) - share for g in pb.needed(share) if math.isfinite(g)]
+        rng = RNG(3)
+        so, f = triangle(40.0, 4)
+        two = PostBuckling(so, f, critical_state(so, f, modes=2))
+        worst = 0.0
+        for _ in range(12):
+            A, B = (rng.standard_normal((3,) * k) for k in (3, 4))
+            two.A = sum(np.transpose(A, p) for p in ((0, 1, 2), (0, 2, 1), (1, 0, 2), (1, 2, 0), (2, 0, 1), (2, 1, 0))) / 6
+            two.A[:2, :2, 2] = two.A[:2, 2, :2] = two.A[2, :2, :2] = -np.diag([1.0, 1.2])
+            two.A[:, 2, 2] = two.A[2, :, 2] = two.A[2, 2, :] = 0.0
+            Q = rng.standard_normal((3, 3))
+            two.B = np.zeros((3,) * 4)
+            two.B[:2, :2, :2, :2] = -np.einsum("ij,kl->ijkl", np.eye(2), np.eye(2)) + 0.2 * np.einsum("i,j,k,l->ijkl", *(Q[0, :2],) * 4)
+            two.B = sum(np.transpose(two.B, p) for p in ((0, 1, 2, 3), (0, 2, 1, 3), (0, 3, 2, 1))) / 3
+            two.load, two.mu, two.h = 1.0, np.array([0.0, 0.1]), np.zeros(2)
+            g = 0.02 * rng.standard_normal((1, 2))
+            load, _, places = two.follow(g)
+            if not np.isfinite(load[0]):
+                kinds.append("none")
+                continue
+            kap = np.zeros((1, 3, 3))
+            kap[0, :2, 2] = -g[0]
+    
+            def critical(z: np.ndarray, g: np.ndarray = g, kap: np.ndarray = kap) -> np.ndarray:
+                r, J, _ = two._terms(z[None, :2], z[None, 2], g, kap)
+                return np.concatenate([r[0], J[0] @ z[3:], [z[3:] @ z[3:] - 1]])
+            x0 = places[~np.isnan(places[:, 0, 0])][-1][0]
+            J = two._terms(x0[None], load - 1, g, kap)[1][0]
+            z = sopt.fsolve(critical, np.concatenate([x0, load - 1, np.linalg.eigh(J)[1][:, 0]]), xtol=1e-13)
+            assert np.abs(critical(z)).max() <= 1e-10
+            worst = max(worst, abs(1 + z[2] - load[0]))
+            kinds.append("found")
+        print("KO5 one mode", max(map(abs, err)), len(err), "two modes", worst, kinds)
+>       assert max(map(abs, err)) <= 1e-5 and len(err) == 18 and worst <= 1e-5 and kinds.count("found") >= 8
+E       assert (6.597508308003874e-06 <= 1e-05 and 18 == 18 and np.float64(0.0014551692900013347) <= 1e-05)
+E        +  where 6.597508308003874e-06 = max(<map object at 0x7f9ce0c55ff0>)
+E        +    where <map object at 0x7f9ce0c55ff0> = map(abs, [-1.781493474961593e-08, -1.781493474961593e-08, -2.1475933920100942e-08, -2.1475933920100942e-08, 1.6137557956596993e-10, 1.6137557956596993e-10, ...])
+E        +  and   18 = len([-1.781493474961593e-08, -1.781493474961593e-08, -2.1475933920100942e-08, -2.1475933920100942e-08, 1.6137557956596993e-10, 1.6137557956596993e-10, ...])
+
+tests/toporlogy/test_imperfections.py:265: AssertionError
+___________________________ test_ko6_the_worst_shape ___________________________
+
+    def test_ko6_the_worst_shape() -> None:
+        """Of all deviations of one size: small energy, whole solid, 60 random ones, and the first buckling mode, which is what is usually
+        taken. Measured by strain energy the worst shape is the mode."""
+        so, f, _, normal = arch(100.0, 20.0, 16)
+        st = critical_state(so, f)
+        pb = PostBuckling(so, f, st)
+        W, size = pb.norm(12.5), 0.1
+        psi, small = pb.worst(size, W)
+        first = ImperfectStructure(so, f, psi)
+        start = first.limit(0.3)
+        assert start is not None
+        worst, p = first.worst(W, size, 0.3, start)
+        rng, others = RNG(1), []
+        lu = spla.splu(W.tocsc())
+        for i in range(60):
+            eta = lu.solve(W.diagonal() * rng.standard_normal(so.ndof)) if i % 2 else worst.psi + 0.02 * lu.solve(W.diagonal() * rng.standard_normal(so.ndof))
+            q = ImperfectStructure(so, f, eta * size / math.sqrt(eta @ (W @ eta))).limit(0.3)
+            others.append(math.inf if q is None else q.load / st.load)
+        mode = st.modes[:, 0] * size / math.sqrt(st.modes[:, 0] @ (W @ st.modes[:, 0]))
+        usual = ImperfectStructure(so, f, mode).limit(0.3)
+        assert usual is not None
+        long, g = column(40.0, 16)
+        q = PostBuckling(long, g, critical_state(long, g))
+        K = long.K
+        y = spla.splu(K.tocsc()).solve(q.P[long.free, 0])
+        m = q.state.modes[long.free, 0]
+        cos = abs(float(y @ (K @ m))) / math.sqrt(float(y @ (K @ y)) * float(m @ (K @ m)))
+        same = abs(float(worst.psi @ (W @ psi))) / size ** 2
+        print("KO6 worst: small", small, "whole", start.load / st.load, "after iteration", p.load / st.load, "overlap", same, "size",
+              math.sqrt(worst.psi @ (W @ worst.psi)), "| best of 60 others", min(others), "| first mode of the same size", usual.load / st.load,
+              "| column, energy norm: 1 - cos", 1 - cos)
+>       assert p.load <= start.load and min(others) >= p.load / st.load * (1 - 1e-9) and same >= 0.98 and 1 - cos <= 1e-5
+E       assert (0.00024778230478647844 <= 0.00024789237697541165 and 0.9499499822371004 >= ((0.00024778230478647844 / 0.0002766599277442908) * (1 - 1e-09)) and 0.9944074857247484 >= 0.98 and (1 - 0.9999678761034559) <= 1e-05)
+E        +  where 0.00024778230478647844 = LimitPoint(load=0.00024778230478647844, u=array([ 0.08868788,  0.11343315,  0.        ,  0.        , -0.08912545,\n    ...736337e-08, -2.85067825e-07]), path=array([[6.27151416e+00, 2.47782305e-04],\n       [6.27151419e+00, 2.47782305e-04]])).load
+E        +  and   0.00024789237697541165 = LimitPoint(load=0.00024789237697541165, u=array([ 0.08859331,  0.11327509,  0.        ,  0.        , -0.08903694,\n    ...  [6.25893797e+00, 2.47892373e-04],\n       [6.26035580e+00, 2.47892377e-04],\n       [6.26035632e+00, 2.47892377e-04]])).load
+E        +  and   0.9499499822371004 = min([0.9936934117150067, 0.988318965647704, 0.9499499822371004, 0.976976403750456, 0.9845579276057728, 0.9584032499170486, ...])
+E        +  and   0.00024778230478647844 = LimitPoint(load=0.00024778230478647844, u=array([ 0.08868788,  0.11343315,  0.        ,  0.        , -0.08912545,\n    ...736337e-08, -2.85067825e-07]), path=array([[6.27151416e+00, 2.47782305e-04],\n       [6.27151419e+00, 2.47782305e-04]])).load
+E        +  and   0.0002766599277442908 = CriticalState(load=0.0002766599277442908, u=array([ 5.28104555e-02,  5.90304146e-02,  0.00000000e+00,  0.00000000e+00,...00000000e+00],\n       [ 1.66208414e-02],\n       [-2.18263081e-02]]), values=array([0.]), linear=0.00027441169888118595).load
+
+tests/toporlogy/test_imperfections.py:299: AssertionError
+_____________________ test_ko8_random_and_measured_shapes ______________________
+
+    def test_ko8_random_and_measured_shapes() -> None:
+        """Random normal deviations of an arch: sampled loads against the closed distribution, single shapes against the whole solid with
+        and without the change of the critical load, and what a measurement at nine points leaves open."""
+        so, f, mesh, normal = arch(100.0, 20.0, 16)
+        st = critical_state(so, f)
+        pb = PostBuckling(so, f, st)
+        _, F = shape_fields(mesh.points, normal, 0.1, 12.0)
+        G = pb.numbers(F)
+        spread = float(np.linalg.norm(G[:, 0]))
+        N, z = 4000, RNG(2).standard_normal((4000, len(G)))
+        alone = pb.limit_loads(z @ G[:, :1])
+        shares = [(s, float((alone < s).mean()), pb.probability(s, spread)) for s in (0.93, 0.95, 0.97)]
+        off = max(abs(a - b) / math.sqrt(b * (1 - b) / N) for _, a, b in shares)
+        pairs = []
+        for k in range(20):
+            psi = F @ z[k]
+            p = ImperfectStructure(so, f, psi).limit(0.3)
+            assert p is not None
+            pairs.append((p.load / st.load, float(pb.limit_loads(pb.numbers(psi)[None])[0]), float(alone[k])))
+        e = np.array(pairs)
+        rms = [float(np.sqrt(((e[:, 0] - e[:, k]) ** 2).mean())) for k in (1, 2)]
+        truth = F @ z[0]
+        at = np.flatnonzero((np.abs(mesh.points[:, 0][:, None] - np.linspace(5, 95, 9)).min(axis=1) < 3.2)
+                            & (np.abs(np.linalg.norm(mesh.points - [50, 20 - 72.5], axis=1) - 72.5) < 1e-6))
+        known = (truth.reshape(-1, 2) * normal).sum(1)[at]
+        mean, left = shape_fields(mesh.points, normal, 0.1, 12.0, (at, known, 0.002))
+        after, before = pb.sample(left, 1000, 4, mean), pb.sample(F, 1000, 4)
+        band = [np.quantile(v, (0.005, 0.995)) for v in (before, after)]
+        print("KO8 share, sampled, closed", shares, "largest deviation over its standard error", off, "| rms against the whole solid", rms, "scatter",
+              e[:, 0].std(), "| points", at.size, "99 % before", band[0], "after", band[1], "whole", pairs[0][0])
+        assert off <= 4 and rms[0] <= 0.5 * rms[1] and rms[0] <= 0.1 * e[:, 0].std() + 2e-3
+>       assert band[1][0] - 2e-3 <= pairs[0][0] <= band[1][1] + 2e-3 and np.diff(band[1])[0] <= 0.6 * np.diff(band[0])[0]
+E       assert (0.9320287098590977 <= (np.float64(0.9666773610489694) + 0.002) and np.float64(0.07165640477444235) <= (0.6 * np.float64(0.10815244408531366)))
+
+tests/toporlogy/test_imperfections.py:361: AssertionError
+_________________ test_ko9_design_for_the_load_that_is_carried _________________
+
+    def test_ko9_design_for_the_load_that_is_carried() -> None:
+        """Widths of an arch of given volume, once for the critical load of the linear analysis and once for the largest load of the whole
+        solid with the worst deviation of 0.1 thickness (root mean square)."""
+        so, f, _, _ = arch(100.0, 10.0, 16)
+        W = PostBuckling(so, f, critical_state(so, f)).norm(12.5)
+        V, size = so.dV.sum(axis=1), 0.1
+    
+        def update(b: np.ndarray, g: np.ndarray) -> np.ndarray:
+            """Optimality criteria for a load of degree one in the widths, 0.2 <= b, symmetric."""
+            r = 0.5 * (g + g[::-1]) / V
+            r = np.maximum(r, 1e-9 * r.max())
+    
+            def new(m: float) -> np.ndarray:
+                return np.clip(b * np.sqrt(r / m), np.maximum(0.2, 0.8 * b), 1.2 * b)
+            return new(sopt.brentq(lambda m: float(new(m) @ V) - V.sum(), 1e-3 * r.min(), 1e3 * r.max(), xtol=1e-16, rtol=1e-12))
+    
+        def carried(b: np.ndarray, size: float, psi: Any = None, start: Any = None, model: Any = None) -> tuple[Any, Any]:
+            s = StVKSolid(so.model if model is None else model, b)
+            psi = linear_buckling(s, f, b)[2] if psi is None else psi
+            I = ImperfectStructure(s, f, psi * size / math.sqrt(psi @ (W @ psi)))
+            return I.worst(W, size, 0.3, start)
+        one = np.ones(len(V))
+        b = one
+        for _ in range(60):
+            b = update(b, linear_buckling(StVKSolid(so.model, b), f, b)[1])
+        linear, b, psi, p, history = b, one, None, None, []
+        for _ in range(20):
+            I, p = carried(b, size, psi, p)
+            psi = I.psi
+            history.append(p.load)
+            b = update(b, p.by_factor / b)
+        out = {}
+        for name, w in (("uniform", one), ("linear", linear), ("carried", b)):
+>           out[name] = (linear_buckling(StVKSolid(so.model, w), f, w)[0], carried(w, 1e-3)[1].load, carried(w, size)[1].load)
+                                                                           ^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_imperfections.py:397: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/toporlogy/test_imperfections.py:384: in carried
+    return I.worst(W, size, 0.3, start)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/imperfect.py:279: in worst
+    now, at = self, self.limit(step, start)
+                    ^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <toporlogy.fem.imperfect.ImperfectStructure object at 0x7f9ce0f82a50>
+step = 0.3, start = None, most = inf
+
+    @cite("wriggers_simo_1990", note="extended systems for limit points; not read. The derivative of the load follows "
+                                     "from the null vector (module notes)")
+    def limit(self, step: float, start: LimitPoint | None = None, most: float = math.inf) -> LimitPoint | None:
+        """The first maximum of the load (module notes), or None when the largest displacement of a node reaches
+        ``most`` without one. ``step``: first increment of that displacement, for instance a fifth of the thickness of
+        a thin part; ``start``: limit point of a structure that differs little, from which the search begins."""
+        if not step > 0.0:
+            raise ValueError("step > 0 is required")
+        if start is not None:
+            v = start.mode[self.solid.free]
+            c = np.asarray(self.solid.M @ v) / math.sqrt(float(v @ (self.solid.M @ v)))
+            x = start.u[self.solid.free]
+            now = self._point(float(c @ x), c, x, start.load)
+            near = None if now is None else self._top([now], c, step * float(c @ v), [])
+            if near is not None:
+                return near
+        end = self._climb(step, most)
+        if end is None:
+            return None
+        top = self._top(*end)
+        if top is None:
+>           raise RuntimeError("the limit point did not settle")
+E           RuntimeError: the limit point did not settle
+
+src/toporlogy/fem/imperfect.py:271: RuntimeError
+______________________________ test_ko11_refusals ______________________________
+
+    def test_ko11_refusals() -> None:
+        so, f = column(20.0, 8)
+        with pytest.raises(ValueError, match="only under the opposite"):
+            critical_state(so, -f)
+        with pytest.raises(ValueError, match="load on the free"):
+            critical_state(so, 0 * f)
+        tri, g = triangle(40.0, 4)
+        with pytest.raises(ValueError, match="ask for 2 modes"):
+            critical_state(tri, g)
+        two = PostBuckling(tri, g, critical_state(tri, g, modes=2))
+        with pytest.raises(ValueError, match="one mode"):
+            two.needed(0.9)
+        pb = PostBuckling(so, f, critical_state(so, f))
+        assert pb.needed(0.9) == (-math.inf, math.inf) and pb.limit_loads(np.array([[1e-6]]))[0] == math.inf
+        I = ImperfectStructure(so, f, 0.01 * pb.state.modes[:, 0])
+        assert I.limit(0.3, most=10.0) is None
+        with pytest.raises(ValueError, match="sideways"):
+>           ImperfectStructure(so, f, 0 * f).limit(0.3)
+
+tests/toporlogy/test_imperfections.py:448: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/toporlogy/fem/imperfect.py:266: in limit
+    end = self._climb(step, most)
+          ^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <toporlogy.fem.imperfect.ImperfectStructure object at 0x7f9ce0c783d0>
+step = 0.3, most = inf
+
+    def _climb(self, step: float, most: float) -> tuple[list[_Point], np.ndarray, float, list[Any]] | None:
+        """From rest to the first point beyond the maximum: (the last two points, direction c of the last step, its
+        length, the path), or None when the displacements reach ``most`` before."""
+        M = self.solid.M
+        x, lam, l1 = np.zeros(self.load.size), 0.0, 1.0
+        v = np.asarray(spla.splu(sp.csc_matrix(self.tangent(self.solid.whole(x)))).solve(self.load))
+        path, h = [(0.0, 0.0)], float(step)
+        while True:
+            size = math.sqrt(float(v @ (M @ v)))
+            v, l1 = v / size, l1 / size
+            c = np.asarray(M @ v)
+            ds, s = h / self._largest(v), float(c @ x)
+            new, left = self._point(s + ds, c, x + ds * v, lam + ds * l1), False
+            if new is not None:
+                way = new.x - x
+                off = float(np.linalg.norm(way - 0.5 * ds * (v + new.v)) / np.linalg.norm(way))
+                turn = 1.0 / math.sqrt(float(new.v @ (M @ new.v)))                 # cosine of the angle, as cᵀv = 1
+                if off > 0.5 or turn < (0.5 if new.l1 > 0.0 else 0.9):
+                    new = None
+                elif new.l1 > 0.0 and self._negative(new.x) > 0:
+                    new, left = None, True
+            if new is None:
+                h *= 0.5
+                if h < 1e-7 * step:
+                    if left:
+                        raise ValueError(f"the structure leaves this path sideways at the load {lam:.6g}, before its "
+                                         "largest load: give the deviation a part along that mode")
+>                   raise RuntimeError(f"the path could not be followed beyond the load {lam:.6g}")
+E                   RuntimeError: the path could not be followed beyond the load 0.000513607
+
+src/toporlogy/fem/imperfect.py:194: RuntimeError
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+============================= slowest 12 durations =============================
+19.86s call     tests/toporlogy/test_imperfections.py::test_ko6_the_worst_shape
+8.66s call     tests/toporlogy/test_imperfections.py::test_ko8_random_and_measured_shapes
+6.12s call     tests/toporlogy/test_imperfections.py::test_ko4_arch_that_loses_load
+5.76s call     tests/toporlogy/test_imperfections.py::test_ko10_frame_that_has_no_critical_point
+3.46s call     tests/toporlogy/test_imperfections.py::test_ko9_design_for_the_load_that_is_carried
+3.15s call     tests/toporlogy/test_imperfections.py::test_ko11_refusals
+2.34s call     tests/toporlogy/test_imperfections.py::test_ko5_paths_of_the_small_energy
+1.85s call     tests/toporlogy/test_imperfections.py::test_ko3_two_modes_together
+1.64s call     tests/toporlogy/test_imperfections.py::test_ko1_column_against_the_elastica
+0.89s call     tests/toporlogy/test_imperfections.py::test_ko7_what_changes_the_largest_load
+0.54s call     tests/toporlogy/test_imperfections.py::test_ko2_a_path_that_is_known
+
+(1 durations < 0.005s hidden.  Use -vv to show these durations.)
+=========================== short test summary info ============================
+FAILED tests/toporlogy/test_imperfections.py::test_ko3_two_modes_together - t...
+FAILED tests/toporlogy/test_imperfections.py::test_ko5_paths_of_the_small_energy
+FAILED tests/toporlogy/test_imperfections.py::test_ko6_the_worst_shape - asse...
+FAILED tests/toporlogy/test_imperfections.py::test_ko8_random_and_measured_shapes
+FAILED tests/toporlogy/test_imperfections.py::test_ko9_design_for_the_load_that_is_carried
+FAILED tests/toporlogy/test_imperfections.py::test_ko11_refusals - RuntimeErr...
+6 failed, 5 passed in 54.52s

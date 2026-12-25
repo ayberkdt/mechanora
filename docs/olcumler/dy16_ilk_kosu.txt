@@ -1,0 +1,404 @@
+FFRV3 against Lyapunov (displacement, velocity) [6.208347059420284e-09, 1.0823505097824194e-07] three modes: error over bound, error, bound over the largest [(0.0, 0.0, 9.232977318003483e-31), (0.0, 0.0, 3.09990224484996e-30), (0.0, 0.0, 5.040259839474449e-30)]
+.FRV5 driven supports (acceleration, stress) [4.0138335394196134e-13, 4.4634436785540673e-13] both alike (1.5069409516817396e-14, 4.1634256256444145e-14) independent over alike, largest stress 8.695238800417544
+.RV6 one component (share, rate), three (share, rate), turning [2.631228568361621e-14, 8.881784197001252e-16, 4.3298697960381105e-15, 5.218048215738236e-15, 1.1102230246251565e-15] mixtures against Imhof [1.0137669814724859e-08, 1.8647257827186792e-05] largest value, tensor against scalar 4.5063952569535104e-13 against the short formula 4.03487332434338e-09
+FRV7 covariance in standard errors 1.112032248039571 levels (rms, counted, exact, in standard errors, share, exact share) [(1.0, 0.03353580827863566, 0.03307698910494544, 1.1014018196055626, 0.3213704223554932, 0.3173379751007341), (2.0, 0.0072653487331646735, 0.007264666603441503, 0.0024126287676943864, 0.044889626132448644, 0.04465750648470984), (2.5, 0.0023254822651072003, 0.0023307049680172482, -0.03070405131438311, 0.011996937603674875, 0.0120382345424194), (3.0, 0.000572453839800162, 0.0005808210787605182, -0.11385696958645257, 0.0024881970141635832, 0.0025782789211136895)] largest in a stretch: median 3.4965098952201625 estimate 3.665418549059571 cycles 57.69159732350884 values above the 90 % estimate 0.08
+.RV8 correlation 3.7976431332964466e-08 two frequencies apart by 0.006304939010928656 RMS along and across: exact [1220.51361204  134.87711495] with correlation [1220.5076645   134.87707223] root of squares [868.29425056 868.29425056] shock: history [5706.50946596  319.67719269] {'cqc': array([5713.34187028,  632.01854356]), 'srss': array([4064.60135633, 4064.59886881]), 'abs': array([5814.6006544 , 5810.17482433])}
+.RV9 against the ODE 7.703359864097552e-14 long run 1.099019968303353e-15 structure after 5, 20, 2000 periods over the stationary value [0.68409953 0.95904029 1.00030595] expected [0.68301677 0.95864352 1.        ] kurtosis 0.19976028765481424 rule 0.2 two modes 0.6060240516773034 integral 0.6060240516773129 simulated (0.1967920087498467, 0.010999183429940334)
+.RV10 stress over rho c v: rod, beam [0.9999871490153455, 1.727619145191567] pulse [0.99979816 0.99958992 0.99954638] autocorrelation [0.00025466 0.00025468 0.00025453 0.00024016] band 4.440892098500626e-16
+.RV11 one input: stress -1.201792724114803e-06 acceleration 2.328285486608017e-05 largest over rms 4.934206819092023 5.0698756081741205 three at once over the worst alone 1.1155007257608724 units 5.193623309196482e-13 12.2 g rms at the liveliest point, von Mises 1.394e+05 rms and 7.069e+05 not passed in 120 s with probability 0.5 (5.07 times rms); each input alone 1.25e+05 rms at most
+.
+=================================== FAILURES ===================================
+_______________________ test_rv1_spectra_that_can_exist ________________________
+
+a = (np.float64(20.0), array([[ 1.        +0.j        , -0.79469348-0.60701094j,
+         0.40654056-0.91363273j],
+       ... 0.23150993+0.97283254j],
+       [ 0.40654056+0.91363273j,  0.23150993-0.97283254j,
+         1.        +0.j        ]]))
+
+    @array_function_dispatch(_ndim_dispatcher)
+    def ndim(a):
+        """
+        Return the number of dimensions of an array.
+    
+        Parameters
+        ----------
+        a : array_like
+            Input array.  If it is not already an ndarray, a conversion is
+            attempted.
+    
+        Returns
+        -------
+        number_of_dimensions : int
+            The number of dimensions in `a`.  Scalars are zero-dimensional.
+    
+        See Also
+        --------
+        ndarray.ndim : equivalent method
+        shape : dimensions of array
+        ndarray.shape : dimensions of array
+    
+        Examples
+        --------
+        >>> import numpy as np
+        >>> np.ndim([[1,2,3],[4,5,6]])
+        2
+        >>> np.ndim(np.array([[1,2,3],[4,5,6]]))
+        2
+        >>> np.ndim(1)
+        0
+    
+        """
+        try:
+>           return a.ndim
+                   ^^^^^^
+E           AttributeError: 'tuple' object has no attribute 'ndim'
+
+/usr/local/lib/python3.13/site-packages/numpy/_core/fromnumeric.py:3554: AttributeError
+
+During handling of the above exception, another exception occurred:
+
+    def test_rv1_spectra_that_can_exist() -> None:
+        """Tables of matrices are met at their rows and stay physical between them, where a table read entry by entry does not; impossible
+        ones are refused with the frequency; other axes; the closest possible matrix in closed form; the level of a standard's spectrum."""
+        rng, met, worst, bad = RNG(0), 0.0, 0.0, 0
+        f = np.array([20.0, 60.0, 150.0, 400.0, 900.0, 2000.0])
+        q = np.geomspace(20, 2000, 4000)
+        for _ in range(50):
+            d = 10 ** rng.uniform(-3, 0, (6, 3))
+            C = np.stack([coherence(rng, 3, int(rng.integers(1, 4))) for _ in f])
+            S = np.sqrt(d[:, :, None] * d[:, None, :]) * C
+>           x = CrossSpectra.from_table(f, S)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_multi_axis_random.py:71: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/toporlogy/core/cross_spectra.py:95: in from_table
+    return cls([PSD(tuple(f), tuple(d.real[:, j])) for j in range(A.shape[1])],
+src/toporlogy/core/cross_spectra.py:61: in __init__
+    elif isinstance(coherence, np.ndarray) or np.ndim(coherence[0]) == 1:
+                                              ^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+a = (np.float64(20.0), array([[ 1.        +0.j        , -0.79469348-0.60701094j,
+         0.40654056-0.91363273j],
+       ... 0.23150993+0.97283254j],
+       [ 0.40654056+0.91363273j,  0.23150993-0.97283254j,
+         1.        +0.j        ]]))
+
+    @array_function_dispatch(_ndim_dispatcher)
+    def ndim(a):
+        """
+        Return the number of dimensions of an array.
+    
+        Parameters
+        ----------
+        a : array_like
+            Input array.  If it is not already an ndarray, a conversion is
+            attempted.
+    
+        Returns
+        -------
+        number_of_dimensions : int
+            The number of dimensions in `a`.  Scalars are zero-dimensional.
+    
+        See Also
+        --------
+        ndarray.ndim : equivalent method
+        shape : dimensions of array
+        ndarray.shape : dimensions of array
+    
+        Examples
+        --------
+        >>> import numpy as np
+        >>> np.ndim([[1,2,3],[4,5,6]])
+        2
+        >>> np.ndim(np.array([[1,2,3],[4,5,6]]))
+        2
+        >>> np.ndim(1)
+        0
+    
+        """
+        try:
+            return a.ndim
+        except AttributeError:
+>           return asarray(a).ndim
+                   ^^^^^^^^^^
+E           ValueError: setting an array element with a sequence. The requested array has an inhomogeneous shape after 1 dimensions. The detected shape was (2,) + inhomogeneous part.
+
+/usr/local/lib/python3.13/site-packages/numpy/_core/fromnumeric.py:3556: ValueError
+___________________ test_rv2_histories_that_belong_together ____________________
+
+a = (np.float64(5.0), array([[1.        +0.j        , 0.30901699+0.95105652j,
+        0.6       +0.j        ],
+       [0.3...    0.1854102 -0.57063391j],
+       [0.6       +0.j        , 0.1854102 +0.57063391j,
+        1.        +0.j        ]]))
+
+    @array_function_dispatch(_ndim_dispatcher)
+    def ndim(a):
+        """
+        Return the number of dimensions of an array.
+    
+        Parameters
+        ----------
+        a : array_like
+            Input array.  If it is not already an ndarray, a conversion is
+            attempted.
+    
+        Returns
+        -------
+        number_of_dimensions : int
+            The number of dimensions in `a`.  Scalars are zero-dimensional.
+    
+        See Also
+        --------
+        ndarray.ndim : equivalent method
+        shape : dimensions of array
+        ndarray.shape : dimensions of array
+    
+        Examples
+        --------
+        >>> import numpy as np
+        >>> np.ndim([[1,2,3],[4,5,6]])
+        2
+        >>> np.ndim(np.array([[1,2,3],[4,5,6]]))
+        2
+        >>> np.ndim(1)
+        0
+    
+        """
+        try:
+>           return a.ndim
+                   ^^^^^^
+E           AttributeError: 'tuple' object has no attribute 'ndim'
+
+/usr/local/lib/python3.13/site-packages/numpy/_core/fromnumeric.py:3554: AttributeError
+
+During handling of the above exception, another exception occurred:
+
+    def test_rv2_histories_that_belong_together() -> None:
+        """Two inputs of which one is the other 0.04 s later, and a third that shares half of it: covariance, coherence and the lag, from
+        64 records, against the spectra in units of their own scatter."""
+        tau, f = 0.04, np.linspace(5, 100, 2000)
+        g = np.exp(2j * np.pi * f * tau)
+        c = 0.6
+        C = np.zeros((f.size, 3, 3), complex) + np.eye(3)
+        C[:, 0, 1], C[:, 1, 0], C[:, 0, 2], C[:, 2, 0], C[:, 1, 2], C[:, 2, 1] = g, g.conj(), c, c, c * g.conj(), c * g
+>       x = CrossSpectra([PSD((5, 30, 100), (1, 4, 1)), PSD((5, 30, 100), (1, 4, 1)), flat(0.5, 5, 100)], list(zip(f, C, strict=True)))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_multi_axis_random.py:105: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/toporlogy/core/cross_spectra.py:61: in __init__
+    elif isinstance(coherence, np.ndarray) or np.ndim(coherence[0]) == 1:
+                                              ^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+a = (np.float64(5.0), array([[1.        +0.j        , 0.30901699+0.95105652j,
+        0.6       +0.j        ],
+       [0.3...    0.1854102 -0.57063391j],
+       [0.6       +0.j        , 0.1854102 +0.57063391j,
+        1.        +0.j        ]]))
+
+    @array_function_dispatch(_ndim_dispatcher)
+    def ndim(a):
+        """
+        Return the number of dimensions of an array.
+    
+        Parameters
+        ----------
+        a : array_like
+            Input array.  If it is not already an ndarray, a conversion is
+            attempted.
+    
+        Returns
+        -------
+        number_of_dimensions : int
+            The number of dimensions in `a`.  Scalars are zero-dimensional.
+    
+        See Also
+        --------
+        ndarray.ndim : equivalent method
+        shape : dimensions of array
+        ndarray.shape : dimensions of array
+    
+        Examples
+        --------
+        >>> import numpy as np
+        >>> np.ndim([[1,2,3],[4,5,6]])
+        2
+        >>> np.ndim(np.array([[1,2,3],[4,5,6]]))
+        2
+        >>> np.ndim(1)
+        0
+    
+        """
+        try:
+            return a.ndim
+        except AttributeError:
+>           return asarray(a).ndim
+                   ^^^^^^^^^^
+E           ValueError: setting an array element with a sequence. The requested array has an inhomogeneous shape after 1 dimensions. The detected shape was (2,) + inhomogeneous part.
+
+/usr/local/lib/python3.13/site-packages/numpy/_core/fromnumeric.py:3556: ValueError
+______________________ test_rv4_a_base_with_three_motions ______________________
+
+a = (np.float64(0.0021375526726184926), array([[ 1.        +0.j        , -0.79636032+0.33252746j,
+        -0.60963194-0.18... 0.05693708+0.22032658j],
+       [-0.60963194+0.18673819j,  0.05693708-0.22032658j,
+         1.        +0.j        ]]))
+
+    @array_function_dispatch(_ndim_dispatcher)
+    def ndim(a):
+        """
+        Return the number of dimensions of an array.
+    
+        Parameters
+        ----------
+        a : array_like
+            Input array.  If it is not already an ndarray, a conversion is
+            attempted.
+    
+        Returns
+        -------
+        number_of_dimensions : int
+            The number of dimensions in `a`.  Scalars are zero-dimensional.
+    
+        See Also
+        --------
+        ndarray.ndim : equivalent method
+        shape : dimensions of array
+        ndarray.shape : dimensions of array
+    
+        Examples
+        --------
+        >>> import numpy as np
+        >>> np.ndim([[1,2,3],[4,5,6]])
+        2
+        >>> np.ndim(np.array([[1,2,3],[4,5,6]]))
+        2
+        >>> np.ndim(1)
+        0
+    
+        """
+        try:
+>           return a.ndim
+                   ^^^^^^
+E           AttributeError: 'tuple' object has no attribute 'ndim'
+
+/usr/local/lib/python3.13/site-packages/numpy/_core/fromnumeric.py:3554: AttributeError
+
+During handling of the above exception, another exception occurred:
+
+    def test_rv4_a_base_with_three_motions() -> None:
+        """Two translations and a rotation with complex coherences, a loss factor that is the same everywhere: RMS accelerations and von
+        Mises stresses of every element against solutions of the whole system at the points of the integral; one axis alone against
+        fem.random_response."""
+        m, s = held((8, 3))
+        loss = StructuralLoss(0.06)
+        fr = FrequencyResponse(s, loss)
+        w = np.sqrt(sla.eigh(s.K.toarray(), s.M.toarray(), eigvals_only=True, subset_by_index=(0, 7))) / (2 * np.pi)
+        f = np.geomspace(0.3 * w[0], w[4], 5)
+>       x = CrossSpectra([PSD(tuple(f), tuple(v)) for v in ((1, 2, 1, 3, 1), (2, 1, 1, 1, 2), (.02, .01, .02, .05, .01))],
+                         [(v, coherence(RNG(i), 3, 2)) for i, v in enumerate(f)])
+
+tests/toporlogy/test_multi_axis_random.py:171: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/toporlogy/core/cross_spectra.py:61: in __init__
+    elif isinstance(coherence, np.ndarray) or np.ndim(coherence[0]) == 1:
+                                              ^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+a = (np.float64(0.0021375526726184926), array([[ 1.        +0.j        , -0.79636032+0.33252746j,
+        -0.60963194-0.18... 0.05693708+0.22032658j],
+       [-0.60963194+0.18673819j,  0.05693708-0.22032658j,
+         1.        +0.j        ]]))
+
+    @array_function_dispatch(_ndim_dispatcher)
+    def ndim(a):
+        """
+        Return the number of dimensions of an array.
+    
+        Parameters
+        ----------
+        a : array_like
+            Input array.  If it is not already an ndarray, a conversion is
+            attempted.
+    
+        Returns
+        -------
+        number_of_dimensions : int
+            The number of dimensions in `a`.  Scalars are zero-dimensional.
+    
+        See Also
+        --------
+        ndarray.ndim : equivalent method
+        shape : dimensions of array
+        ndarray.shape : dimensions of array
+    
+        Examples
+        --------
+        >>> import numpy as np
+        >>> np.ndim([[1,2,3],[4,5,6]])
+        2
+        >>> np.ndim(np.array([[1,2,3],[4,5,6]]))
+        2
+        >>> np.ndim(1)
+        0
+    
+        """
+        try:
+            return a.ndim
+        except AttributeError:
+>           return asarray(a).ndim
+                   ^^^^^^^^^^
+E           ValueError: setting an array element with a sequence. The requested array has an inhomogeneous shape after 1 dimensions. The detected shape was (2,) + inhomogeneous part.
+
+/usr/local/lib/python3.13/site-packages/numpy/_core/fromnumeric.py:3556: ValueError
+___________________ test_rv6_von_mises_peaks_in_closed_form ____________________
+
+    def test_rv6_von_mises_peaks_in_closed_form() -> None:
+        """One component: Rice; three alike: Maxwell; a stress that turns: the envelope of a narrow band; shares of time of mixtures against
+        Imhof's integral; the largest value of a scalar against its own formula."""
+        s = np.array([0.5, 1.0, 2.0, 4.0])
+        one = StressProcess(np.diag([2.0, 0, 0]), np.diag([50.0, 0, 0]))
+        err = [float(np.abs(one.exceedance(s) / ssp.erfc(s / 2.0) - 1).max()), float(np.abs(one.crossing_rate(s) / (2 * 5 / (2 * np.pi) * np.exp(-s * s / 4)) - 1).max())]
+        three = StressProcess(np.eye(3) * 1.5, np.eye(3) * 7.0, form=np.eye(3))
+        x = s / math.sqrt(1.5)
+        err += [float(np.abs(three.exceedance(s) / ssp.gammaincc(1.5, x * x / 2) - 1).max()),
+                float(np.abs(three.crossing_rate(s) / (math.sqrt(7 / (2 * np.pi)) * 4 * np.pi * s * s * (2 * np.pi * 1.5) ** -1.5 * np.exp(-x * x / 2)) - 1).max())]
+        l0, l1, l2 = 1.3, 1.3 * 10.0, 1.3 * 103.0
+        turn = StressProcess(np.eye(2) * l0, np.eye(2) * l2, np.array([[0, l1], [-l1, 0]]), form=np.eye(2))
+        err += [float(np.abs(turn.crossing_rate(s) / (math.sqrt((l2 - l1 * l1 / l0) / (2 * np.pi)) * s / l0 * np.exp(-s * s / (2 * l0))) - 1).max())]
+    
+        def imhof(v: np.ndarray, q: float) -> float:
+            def g(u: float) -> float:
+                return math.sin(0.5 * float(np.arctan(v * u).sum()) - 0.5 * q * u) / (u * float(np.prod((1 + (v * u) ** 2) ** 0.25)))
+            return 0.5 + sint.quad(g, 0, 3000, limit=20000, epsabs=1e-11)[0] / math.pi
+        mix = []
+        for v in ([1.0, 0.4, 0.05], [1.0, 0.7, 0.3, 0.2, 0.01]):
+            a = np.array(v)
+            mix.append(max(abs(float(quadratic_exceedance(a, q)) - imhof(a, q * q)) for q in (0.8, 1.5, 2.5)))
+        scalar = max(abs(StressProcess(np.diag([2.0, 0, 0]), np.diag([50.0, 0, 0])).largest(T, p) / largest_of(2.0, 50.0 / (4 * np.pi ** 2), T, p) - 1) for T in (0.0, 0.1, 10.0, 1e5) for p in (0.1, 0.5, 0.99))
+        many = largest_of(1.0, 1.0, 1e6) / math.sqrt(2 * math.log(2e6 / math.log(2)))
+        print("RV6 one component (share, rate), three (share, rate), turning", err, "mixtures against Imhof", mix, "largest value, tensor against scalar", scalar, "against the short formula", many - 1)
+>       assert max(err) <= 1e-9 and max(mix) <= 1e-5 and scalar <= 1e-9 and abs(many - 1) <= 1e-4
+E       assert (2.631228568361621e-14 <= 1e-09 and 1.8647257827186792e-05 <= 1e-05)
+E        +  where 2.631228568361621e-14 = max([2.631228568361621e-14, 8.881784197001252e-16, 4.3298697960381105e-15, 5.218048215738236e-15, 1.1102230246251565e-15])
+E        +  and   1.8647257827186792e-05 = max([1.0137669814724859e-08, 1.8647257827186792e-05])
+
+tests/toporlogy/test_multi_axis_random.py:262: AssertionError
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+FAILED tests/toporlogy/test_multi_axis_random.py::test_rv1_spectra_that_can_exist
+FAILED tests/toporlogy/test_multi_axis_random.py::test_rv2_histories_that_belong_together
+FAILED tests/toporlogy/test_multi_axis_random.py::test_rv4_a_base_with_three_motions
+FAILED tests/toporlogy/test_multi_axis_random.py::test_rv6_von_mises_peaks_in_closed_form
+4 failed, 7 passed in 9.72s

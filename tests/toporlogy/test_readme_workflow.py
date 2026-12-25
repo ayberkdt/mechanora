@@ -74,6 +74,15 @@ def test_vibration() -> None:
     assert build(snippet("post: [{type: random_vibration", ", [2000, 0.026]")).post[0][0] == "random_vibration"
 
 
+def test_dynamics() -> None:
+    """Modes, the largest vibration of a band and a number of cycles."""
+    assert build(snippet("post: [{type: modal_report")).post[0][0] == "modal_report"
+    assert build({"objective": snippet("{type: band_peak", MASS)}).study.objective.name == "band_peak"
+    more = ', strength: "100 MPa", k: 8, life: 1.0e+6'
+    s = build({"constraints": [*BASE["constraints"], {"response": snippet("{type: fatigue", more), "upper": 1.0}]})
+    assert s.study.constraints[1].response.name == "fatigue" and len(s.config["constraints"][1]["response"]["blocks"]) == 2
+
+
 def test_laminated_panel() -> None:
     """The excerpt of the section on laminated shells with the materials, supports and masses of the file it names."""
     text = README.split("## Laminated and sandwich shells", 1)[1].split("```yaml", 1)[1].split("```", 1)[0]

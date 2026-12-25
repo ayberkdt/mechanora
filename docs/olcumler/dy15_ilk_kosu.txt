@@ -1,0 +1,73 @@
+TI1 (stepper, radius - 1, left of the fastest, order of the period, of the damping) {'average acceleration': (1.1934897514720433e-15, 1.3322676295501878e-15, 0.9999999999999996, 1.9998846139019122, inf, True, True), 'HHT -0.1': (6.106226635438361e-16, -1.0124356908391974e-10, 0.8181818181840262, 1.9997912825170456, 2.999168996901779, True, True), 'HHT -0.3': (1.0547118733938987e-15, -1.8373758070566737e-10, 0.5384615386144727, 1.9997356770365835, 2.999065042599428, True, True), 'rho 0': (2.220446049250313e-16, -4.998001346123715e-09, 0.00010000666651128703, 1.996780986820749, 2.993897924668351, True, True), 'rho 0.5': (2.220446049250313e-16, -1.851727660096003e-10, 0.5000780075420067, 1.9997348480828574, 2.999062604713743, True, True), 'rho 0.8': (2.7755575615628914e-16, -6.8588468238317546e-12, 0.8000778746028395, 1.9998806210876734, 2.99963282165939, True, True), 'rho 1': (4.718447854656915e-16, 2.886579864025407e-15, 1.0, 1.99988460692475, inf, True, True)} closed forms (np.float64(1.5543122344752192e-15), np.float64(3.3306690738754696e-15)) 20 steps 0.008171242600255813 central differences beyond 2 (np.float64(1.221301093164731), False)
+.TI2 (errors of u, v, a at 480 steps, orders) {'average acceleration': (array([6.54515442e-05, 2.55639056e-04, 1.23190693e-03]), array([2.00204808, 2.00011279, 1.99597974])), 'HHT -0.1': (array([7.76243650e-05, 3.27061215e-04, 5.81107950e-03]), array([2.00399104, 2.00035875, 1.23054469])), 'rho 0': (array([0.0003587 , 0.00136306, 0.05347327]), array([2.00796405, 1.96342605, 1.08010737])), 'rho 0.8': (array([5.88329214e-05, 3.10543060e-04, 6.36292200e-03]), array([2.00331399, 1.99759564, 1.22722624]))}
+.TI3 work and energy 7.733830445201651e-15 energy after the load, last over first 0.9479682783484752 largest rise 5.1967682325636915e-05 momentum {'average acceleration': 4.8678912859906274e-11, 'HHT -0.1': 4.9162438703450613e-11, 'HHT -0.3': 4.925255969046015e-11, 'rho 0': 4.9687938705328156e-11, 'rho 0.5': 4.9311817325754095e-11, 'rho 0.8': 4.913363290851605e-11, 'rho 1': 4.897437801366358e-11}
+.TI4 wave 1.924386576016938e-15 largest eigenvalue over the exact one: rows (0.9999999999987914, 1.3979242647886065) elements 1.3979242647886065 stays below 24.420426072842503 steps 134 consistent and lumped mass 0.7410285122902315
+.TI5 two materials [0.001084190422842094, 0.0002717204948934578, 6.797179397859537e-05] order 1.9991152814695365 four of six modes 3.5210692055231205e-08 all modes against steps 3.9619975491732013e-07 very fast relaxation 7.532675955832778e-05
+.TI6 {'relaxing': np.float64(8.206476730066396e-05), 'viscous': np.float64(0.0002708609427617615)}
+.TI7 (error/bound, error over the largest) {('step', 4): (0.0, 0.0), ('step', 12): (0.0, 0.0), ('ramp', 4): (0.0, 0.0), ('ramp', 12): (0.0, 0.0), ('noise', 4): (0.0, 0.0), ('noise', 12): (0.0, 0.0)}
+FTI8 following 0.011188532604682472 steps 533 rejected 49 factors 13 longest over shortest 512.0000000000003 equal steps 0.2361653704244658
+F
+=================================== FAILURES ===================================
+___________________________ test_ti7_modes_left_out ____________________________
+
+    def test_ti7_modes_left_out() -> None:
+        """Few modes against all of them under a step, a ramp and noise: the error of the displacement stays below its bound."""
+        m, s = held((8, 2, 2))
+        r = TransientResponse(s, KelvinVoigt(0.05))
+        rng = RNG(5)
+        dt, n = 0.1, 3000
+        out = {}
+        walk = np.cumsum(rng.normal(size=n + 1)) * 0.02
+        for name, p in (("step", np.ones(n + 1)), ("ramp", np.minimum(np.arange(n + 1) * dt / 150, 1)), ("noise", walk)):
+            two = np.stack([p, -0.5 * p[::-1]])
+            f = [s.ndof - 1, s.ndof - 3]
+            every = r.modal(f, two, dt, f, k=m.n_free - 2)
+            for k in (4, 12):
+                h = r.modal(f, two, dt, f, k=k)
+                assert h.bound is not None
+                err = np.abs(h.u - every.u).max(axis=1)
+                out[name, k] = (float((err / h.bound).max()), float((err / np.abs(every.u).max(axis=1)).max()))
+        print("TI7 (error/bound, error over the largest)", out)
+>       assert max(v[0] for v in out.values()) <= 1.0 and out["ramp", 12][1] <= 1e-2 and max(v[0] for v in out.values()) >= 0.02
+E       assert (0.0 <= 1.0 and 0.0 <= 0.01 and 0.0 >= 0.02)
+E        +  where 0.0 = max(<generator object test_ti7_modes_left_out.<locals>.<genexpr> at 0x7f4defb27ed0>)
+E        +  and   0.0 = max(<generator object test_ti7_modes_left_out.<locals>.<genexpr> at 0x7f4defb246c0>)
+
+tests/toporlogy/test_transient_response.py:244: AssertionError
+___________________ test_ti8_steps_that_follow_and_refusals ____________________
+
+    def test_ti8_steps_that_follow_and_refusals() -> None:
+        """A short pulse and a long, slow load after it: the same error with fewer steps than equal ones; what is refused."""
+        m, s = held((8, 2))
+        tip = [s.ndof - 1]
+        lam = np.sort(sla.eigh(s.K.toarray(), s.M.toarray(), eigvals_only=True))
+        T1 = 2 * math.pi / math.sqrt(lam[0])
+    
+        def load(t: Any) -> Any:
+            x = np.asarray(t, float)
+            return np.where(x < 0.05 * T1, 20 * np.sin(math.pi * x / (0.05 * T1)), 0.0) + 0.5 * (1 - np.cos(2 * math.pi * np.clip(x - 10 * T1, 0, None) / (30 * T1)))
+        end = 40 * T1
+        g = KelvinVoigt(0.02 * T1)
+        fine = np.linspace(0, end, 80001)
+        ref = TransientResponse(s, g).modal(tip, load(fine), fine[1], tip, k=m.n_free - 2)
+        r = TransientResponse(s, g)
+        a = r.run(tip, load, T1 / 200, end, tip, tol=1e-4)
+        ea = float(np.abs(a.u[0] - np.interp(a.t, fine, ref.u[0])).max() / np.abs(ref.u).max())
+        eq = r.run(tip, load, end / a.steps, end, tip)
+        ee = float(np.abs(eq.u[0] - np.interp(eq.t, fine, ref.u[0])).max() / np.abs(ref.u).max())
+        print("TI8 following", ea, "steps", a.steps, "rejected", a.rejected, "factors", a.factorisations, "longest over shortest", np.diff(a.t).max() / np.diff(a.t)[:-1].min(), "equal steps", ee)
+>       assert ea <= 5e-3 and a.factorisations <= 14 and np.diff(a.t).max() >= 8 * np.diff(a.t)[:-1].min() and ee >= 2 * ea
+E       assert (0.011188532604682472 <= 0.005)
+
+tests/toporlogy/test_transient_response.py:267: AssertionError
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+FAILED tests/toporlogy/test_transient_response.py::test_ti7_modes_left_out - ...
+FAILED tests/toporlogy/test_transient_response.py::test_ti8_steps_that_follow_and_refusals
+2 failed, 6 passed in 9.73s

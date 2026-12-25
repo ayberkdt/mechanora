@@ -1,0 +1,8254 @@
+[
+{
+"wp": "WP01",
+"section": "1.1. Genelleştirilmiş özdeğer problemleri",
+"item": "Simetrik genelleştirilmiş özdeğer problemleri.",
+"before": 2,
+"now": 2,
+"code": [
+"fem/modal.py:lowest_modes",
+"solvers/eigen.py:shift_invert_modes"
+],
+"tests": [
+"test_modal.py",
+"test_eigen.py"
+],
+"note": "F1: tekrarlı özdeğerin kopyaları sessizce kaçabiliyor",
+"slice": ""
+},
+{
+"wp": "WP01",
+"section": "1.1. Genelleştirilmiş özdeğer problemleri",
+"item": "Simetrik olmayan özdeğer problemleri.",
+"before": 0,
+"now": 3,
+"code": [
+"solvers/polynomial_eigen.py:quadratic_modes"
+],
+"tests": [
+"test_polynomial_eigen.py"
+],
+"note": "",
+"slice": "DY5"
+},
+{
+"wp": "WP01",
+"section": "1.1. Genelleştirilmiş özdeğer problemleri",
+"item": "Karmaşık özdeğerler.",
+"before": 0,
+"now": 3,
+"code": [
+"solvers/polynomial_eigen.py:quadratic_modes"
+],
+"tests": [
+"test_polynomial_eigen.py"
+],
+"note": "",
+"slice": "DY5"
+},
+{
+"wp": "WP01",
+"section": "1.1. Genelleştirilmiş özdeğer problemleri",
+"item": "Quadratic eigenvalue problems.",
+"before": 0,
+"now": 3,
+"code": [
+"solvers/polynomial_eigen.py:quadratic_modes",
+"solvers/polynomial_eigen.py:quadratic_modes_near"
+],
+"tests": [
+"test_polynomial_eigen.py"
+],
+"note": "",
+"slice": "DY5"
+},
+{
+"wp": "WP01",
+"section": "1.1. Genelleştirilmiş özdeğer problemleri",
+"item": "Polynomial eigenvalue problems.",
+"before": 0,
+"now": 1,
+"code": [
+"solvers/polynomial_eigen.py:quadratic_modes"
+],
+"tests": [
+"test_polynomial_eigen.py"
+],
+"note": "yalnız ikinci derece",
+"slice": "DY5"
+},
+{
+"wp": "WP01",
+"section": "1.1. Genelleştirilmiş özdeğer problemleri",
+"item": "Sönümlü sistemlerin özdeğer problemleri.",
+"before": 0,
+"now": 3,
+"code": [
+"solvers/polynomial_eigen.py:quadratic_modes"
+],
+"tests": [
+"test_polynomial_eigen.py"
+],
+"note": "",
+"slice": "DY5"
+},
+{
+"wp": "WP01",
+"section": "1.1. Genelleştirilmiş özdeğer problemleri",
+"item": "Singüler kütle ve rijitlik matrisleri.",
+"before": 0,
+"now": 3,
+"code": [
+"solvers/polynomial_eigen.py:quadratic_modes",
+"solvers/eigen_count.py:SpectrumCounter"
+],
+"tests": [
+"test_polynomial_eigen.py",
+"test_eigen_count.py"
+],
+"note": "",
+"slice": "DY5"
+},
+{
+"wp": "WP01",
+"section": "1.1. Genelleştirilmiş özdeğer problemleri",
+"item": "Rijit cisim modları.",
+"before": 2,
+"now": 3,
+"code": [
+"solvers/eigen.py:shift_invert_modes",
+"fem/body_motion.py:rigid_motions",
+"fem/body_motion.py:BodyMotion"
+],
+"tests": [
+"test_eigen.py",
+"test_body_motion.py"
+],
+"note": "serbest cismin modlarının momentumu ölçülür",
+"slice": "DY3"
+},
+{
+"wp": "WP01",
+"section": "1.1. Genelleştirilmiş özdeğer problemleri",
+"item": "Sıfıra yakın frekanslı modlar.",
+"before": 2,
+"now": 3,
+"code": [
+"solvers/eigen.py:shift_invert_modes",
+"solvers/eigen_count.py:modes_in_band"
+],
+"tests": [
+"test_eigen.py",
+"test_eigen_count.py"
+],
+"note": "",
+"slice": "DY4"
+},
+{
+"wp": "WP01",
+"section": "1.1. Genelleştirilmiş özdeğer problemleri",
+"item": "Tekrarlı özdeğerler.",
+"before": 2,
+"now": 3,
+"code": [
+"solvers/eigen.py:eigen_report",
+"fem/modal.py:find_clusters",
+"solvers/eigen_count.py:with_missed",
+"fem/modal.py:lowest_modes",
+"fem/buckling.py:largest_inverse_factors"
+],
+"tests": [
+"test_eigen.py",
+"test_modal.py",
+"test_eigen_count.py"
+],
+"note": "F1 ve F7 onarıldı",
+"slice": "DY4"
+},
+{
+"wp": "WP01",
+"section": "1.1. Genelleştirilmiş özdeğer problemleri",
+"item": "Birbirine yakın özdeğer kümeleri.",
+"before": 2,
+"now": 3,
+"code": [
+"solvers/eigen.py:eigen_report",
+"solvers/eigen_count.py:enclosures",
+"solvers/eigen_derivatives.py:mode_derivatives"
+],
+"tests": [
+"test_eigen.py",
+"test_eigen_count.py",
+"test_eigen_derivatives.py"
+],
+"note": "",
+"slice": "DY4"
+},
+{
+"wp": "WP01",
+"section": "1.1. Genelleştirilmiş özdeğer problemleri",
+"item": "Modların ayrışması ve birleşmesi.",
+"before": 1,
+"now": 3,
+"code": [
+"solvers/eigen.py:track_sweep",
+"solvers/mode_identity.py:follow_modes"
+],
+"tests": [
+"test_eigen.py",
+"test_mode_identity.py"
+],
+"note": "yalnız MAC ile kesişme",
+"slice": "DY9"
+},
+{
+"wp": "WP01",
+"section": "1.1. Genelleştirilmiş özdeğer problemleri",
+"item": "Özdeğerlerin koşulluluğu.",
+"before": 0,
+"now": 3,
+"code": [
+"solvers/polynomial_eigen.py:QuadraticModes"
+],
+"tests": [
+"test_polynomial_eigen.py"
+],
+"note": "",
+"slice": "DY5"
+},
+{
+"wp": "WP01",
+"section": "1.1. Genelleştirilmiş özdeğer problemleri",
+"item": "Spektral pertürbasyon teorisi.",
+"before": 0,
+"now": 3,
+"code": [
+"solvers/eigen_derivatives.py:group_rates",
+"solvers/eigen_derivatives.py:eigenvalue_hessian"
+],
+"tests": [
+"test_eigen_derivatives.py"
+],
+"note": "",
+"slice": "DY6"
+},
+{
+"wp": "WP01",
+"section": "1.1. Genelleştirilmiş özdeğer problemleri",
+"item": "Özdeğer ve özvektör duyarlılıkları.",
+"before": 2,
+"now": 3,
+"code": [
+"fem/modal.py:Modal",
+"solvers/eigen_derivatives.py:mode_adjoint",
+"solvers/eigen_derivatives.py:mode_derivatives"
+],
+"tests": [
+"test_modal.py",
+"test_eigen_derivatives.py"
+],
+"note": "özdeğer türevi var, özvektör türevi yok",
+"slice": "DY6"
+},
+{
+"wp": "WP01",
+"section": "1.1. Genelleştirilmiş özdeğer problemleri",
+"item": "Özalana ait türevler.",
+"before": 0,
+"now": 3,
+"code": [
+"solvers/eigen_derivatives.py:mode_derivatives"
+],
+"tests": [
+"test_eigen_derivatives.py"
+],
+"note": "",
+"slice": "DY6"
+},
+{
+"wp": "WP01",
+"section": "1.1. Genelleştirilmiş özdeğer problemleri",
+"item": "Spektral projektörler.",
+"before": 0,
+"now": 2,
+"code": [
+"solvers/eigen_derivatives.py:mode_derivatives"
+],
+"tests": [
+"test_eigen_derivatives.py"
+],
+"note": "projektörün türevi; projektörün kendisi yoğun cebirle, testte",
+"slice": "DY6"
+},
+{
+"wp": "WP01",
+"section": "1.1. Genelleştirilmiş özdeğer problemleri",
+"item": "Eigenvalue bounds ve hata tahminleri.",
+"before": 0,
+"now": 3,
+"code": [
+"solvers/eigen_count.py:enclosures"
+],
+"tests": [
+"test_eigen_count.py"
+],
+"note": "",
+"slice": "DY4"
+},
+{
+"wp": "WP01",
+"section": "1.1. Genelleştirilmiş özdeğer problemleri",
+"item": "Özdeğer artığı.",
+"before": 3,
+"now": 3,
+"code": [
+"solvers/eigen.py:eigen_report"
+],
+"tests": [
+"test_eigen.py"
+],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP01",
+"section": "1.1. Genelleştirilmiş özdeğer problemleri",
+"item": "Normalize edilmiş backward error.",
+"before": 3,
+"now": 3,
+"code": [
+"solvers/eigen.py:eigen_report"
+],
+"tests": [
+"test_eigen.py"
+],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP01",
+"section": "1.1. Genelleştirilmiş özdeğer problemleri",
+"item": "Rayleigh quotient tutarlılığı.",
+"before": 3,
+"now": 3,
+"code": [
+"solvers/eigen.py:eigen_report"
+],
+"tests": [
+"test_eigen.py"
+],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP01",
+"section": "1.1. Genelleştirilmiş özdeğer problemleri",
+"item": "Ortogonallik hatası.",
+"before": 3,
+"now": 3,
+"code": [
+"solvers/eigen.py:eigen_report"
+],
+"tests": [
+"test_eigen.py"
+],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP01",
+"section": "1.1. Genelleştirilmiş özdeğer problemleri",
+"item": "Kütle normalizasyonu.",
+"before": 3,
+"now": 3,
+"code": [
+"solvers/eigen.py:eigen_report",
+"fem/modal.py:lowest_modes"
+],
+"tests": [
+"test_eigen.py",
+"test_modal.py"
+],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP01",
+"section": "1.1. Genelleştirilmiş özdeğer problemleri",
+"item": "Özdeğer koşulluluğu.",
+"before": 0,
+"now": 3,
+"code": [
+"solvers/polynomial_eigen.py:QuadraticModes"
+],
+"tests": [
+"test_polynomial_eigen.py"
+],
+"note": "",
+"slice": "DY5"
+},
+{
+"wp": "WP01",
+"section": "1.1. Genelleştirilmiş özdeğer problemleri",
+"item": "Spektral ayrım.",
+"before": 0,
+"now": 2,
+"code": [
+"solvers/eigen_count.py:enclosures"
+],
+"tests": [
+"test_eigen_count.py"
+],
+"note": "simetrik problem",
+"slice": "DY4"
+},
+{
+"wp": "WP01",
+"section": "1.1. Genelleştirilmiş özdeğer problemleri",
+"item": "Mod kümesi güvenilirliği.",
+"before": 2,
+"now": 3,
+"code": [
+"solvers/eigen.py:eigen_report",
+"solvers/eigen_count.py:certified_modes"
+],
+"tests": [
+"test_eigen.py",
+"test_eigen_count.py"
+],
+"note": "kümenin tam olduğu kanıtlanmıyor",
+"slice": "DY8"
+},
+{
+"wp": "WP01",
+"section": "1.1. Genelleştirilmiş özdeğer problemleri",
+"item": "Fiziksel yorumlama sınırları.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP01",
+"section": "1.2. Gelişmiş özdeğer çözücüleri",
+"item": "Lanczos.",
+"before": 3,
+"now": 3,
+"code": [
+"fem/modal.py:lowest_modes"
+],
+"tests": [
+"test_modal.py"
+],
+"note": "ARPACK, tek vektör",
+"slice": ""
+},
+{
+"wp": "WP01",
+"section": "1.2. Gelişmiş özdeğer çözücüleri",
+"item": "Arnoldi.",
+"before": 0,
+"now": 3,
+"code": [
+"solvers/polynomial_eigen.py:quadratic_modes_near"
+],
+"tests": [
+"test_polynomial_eigen.py"
+],
+"note": "kopyaları tamamlayan ikinci koşuyla",
+"slice": "DY5"
+},
+{
+"wp": "WP01",
+"section": "1.2. Gelişmiş özdeğer çözücüleri",
+"item": "Shift-and-invert.",
+"before": 3,
+"now": 3,
+"code": [
+"solvers/eigen.py:shift_invert_modes"
+],
+"tests": [
+"test_eigen.py"
+],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP01",
+"section": "1.2. Gelişmiş özdeğer çözücüleri",
+"item": "LOBPCG.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP01",
+"section": "1.2. Gelişmiş özdeğer çözücüleri",
+"item": "Block Krylov methods.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP01",
+"section": "1.2. Gelişmiş özdeğer çözücüleri",
+"item": "Jacobi–Davidson.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP01",
+"section": "1.2. Gelişmiş özdeğer çözücüleri",
+"item": "Subspace iteration.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP01",
+"section": "1.2. Gelişmiş özdeğer çözücüleri",
+"item": "Rayleigh quotient iteration.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP01",
+"section": "1.2. Gelişmiş özdeğer çözücüleri",
+"item": "Spectrum slicing.",
+"before": 0,
+"now": 3,
+"code": [
+"solvers/eigen_count.py:SpectrumCounter",
+"solvers/eigen_count.py:modes_in_band"
+],
+"tests": [
+"test_eigen_count.py"
+],
+"note": "",
+"slice": "DY4"
+},
+{
+"wp": "WP01",
+"section": "1.2. Gelişmiş özdeğer çözücüleri",
+"item": "Preconditioned eigensolvers.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP01",
+"section": "1.2. Gelişmiş özdeğer çözücüleri",
+"item": "Matrix-free modal analysis.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP01",
+"section": "1.3. Gelişmiş modal analiz",
+"item": "Natural frequencies.",
+"before": 3,
+"now": 3,
+"code": [
+"fem/modal.py:Modal",
+"optimization/mesh_responses.py:MeshModal",
+"fem/laminated_shell.py:LaminatedShell"
+],
+"tests": [
+"test_modal.py",
+"test_mesh_responses.py",
+"test_laminated_shell.py"
+],
+"note": "üç ayrı yol",
+"slice": ""
+},
+{
+"wp": "WP01",
+"section": "1.3. Gelişmiş modal analiz",
+"item": "Mode shapes.",
+"before": 3,
+"now": 3,
+"code": [
+"fem/modal.py:Modal"
+],
+"tests": [
+"test_modal.py"
+],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP01",
+"section": "1.3. Gelişmiş modal analiz",
+"item": "Modal mass.",
+"before": 1,
+"now": 3,
+"code": [
+"fem/modal.py:lowest_modes",
+"fem/modal_analysis.py:modal_analysis"
+],
+"tests": [
+"test_modal.py",
+"test_modal_analysis.py"
+],
+"note": "yalnız kütle normalizasyonu",
+"slice": "DY8"
+},
+{
+"wp": "WP01",
+"section": "1.3. Gelişmiş modal analiz",
+"item": "Modal stiffness.",
+"before": 0,
+"now": 3,
+"code": [
+"fem/modal_analysis.py:modal_analysis"
+],
+"tests": [
+"test_modal_analysis.py"
+],
+"note": "kütleye göre normlu modda λ",
+"slice": "DY8"
+},
+{
+"wp": "WP01",
+"section": "1.3. Gelişmiş modal analiz",
+"item": "Modal damping.",
+"before": 1,
+"now": 2,
+"code": [
+"fem/harmonic.py:modal_response",
+"solvers/polynomial_eigen.py:QuadraticModes"
+],
+"tests": [
+"test_vibration.py",
+"test_polynomial_eigen.py"
+],
+"note": "sönüm oranı karmaşık modlardan",
+"slice": "DY5"
+},
+{
+"wp": "WP01",
+"section": "1.3. Gelişmiş modal analiz",
+"item": "Modal participation factors.",
+"before": 2,
+"now": 3,
+"code": [
+"fem/base_motion.py:base_motion",
+"fem/modal.py:Modal"
+],
+"tests": [
+"test_base_motion.py",
+"test_body_motion.py"
+],
+"note": "ötelenme ve taban dönmesi",
+"slice": "DY3"
+},
+{
+"wp": "WP01",
+"section": "1.3. Gelişmiş modal analiz",
+"item": "Effective modal mass.",
+"before": 2,
+"now": 3,
+"code": [
+"fem/base_motion.py:BaseMotion",
+"fem/modal.py:Modal"
+],
+"tests": [
+"test_base_motion.py",
+"test_body_motion.py"
+],
+"note": "F4 onarıldı; altı yönlü rapor DY8",
+"slice": "DY3"
+},
+{
+"wp": "WP01",
+"section": "1.3. Gelişmiş modal analiz",
+"item": "Cumulative effective mass.",
+"before": 0,
+"now": 3,
+"code": [
+"fem/modal_analysis.py:ModalReport"
+],
+"tests": [
+"test_modal_analysis.py"
+],
+"note": "",
+"slice": "DY8"
+},
+{
+"wp": "WP01",
+"section": "1.3. Gelişmiş modal analiz",
+"item": "Modal orthogonality.",
+"before": 3,
+"now": 3,
+"code": [
+"solvers/eigen.py:eigen_report"
+],
+"tests": [
+"test_eigen.py"
+],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP01",
+"section": "1.3. Gelişmiş modal analiz",
+"item": "Modal strain energy.",
+"before": 2,
+"now": 2,
+"code": [
+"fem/modal.py:Modal"
+],
+"tests": [
+"test_modal.py"
+],
+"note": "ızgara ve ağ, eleman başına",
+"slice": ""
+},
+{
+"wp": "WP01",
+"section": "1.3. Gelişmiş modal analiz",
+"item": "Modal kinetic energy.",
+"before": 2,
+"now": 2,
+"code": [
+"fem/modal.py:Modal"
+],
+"tests": [
+"test_modal.py"
+],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP01",
+"section": "1.3. Gelişmiş modal analiz",
+"item": "Modal energy localization.",
+"before": 1,
+"now": 3,
+"code": [
+"optimization/buckling.py:BucklingKS",
+"fem/modal_analysis.py:ModalReport"
+],
+"tests": [
+"test_buckling.py",
+"test_modal_analysis.py"
+],
+"note": "yalnız burkulma modunda",
+"slice": "DY8"
+},
+{
+"wp": "WP01",
+"section": "1.3. Gelişmiş modal analiz",
+"item": "Modal stress recovery.",
+"before": 1,
+"now": 1,
+"code": [
+"fem/random_response.py:random_response"
+],
+"tests": [
+"test_vibration.py"
+],
+"note": "rastgele titreşimin içinde",
+"slice": ""
+},
+{
+"wp": "WP01",
+"section": "1.3. Gelişmiş modal analiz",
+"item": "Modal displacement recovery.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP01",
+"section": "1.3. Gelişmiş modal analiz",
+"item": "Prestressed modal analysis.",
+"before": 0,
+"now": 3,
+"code": [
+"fem/modal_analysis.py:modal_analysis",
+"configuration/components/mechanical.py:register_mechanical"
+],
+"tests": [
+"test_modal_analysis.py"
+],
+"note": "",
+"slice": "DY8"
+},
+{
+"wp": "WP01",
+"section": "1.3. Gelişmiş modal analiz",
+"item": "Thermally prestressed modal analysis.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP01",
+"section": "1.3. Gelişmiş modal analiz",
+"item": "Geometrik olarak doğrusal olmayan denge durumlarının çevresinde modal analiz.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP01",
+"section": "1.3. Gelişmiş modal analiz",
+"item": "Serbest-serbest sistemler.",
+"before": 2,
+"now": 3,
+"code": [
+"solvers/eigen.py:shift_invert_modes",
+"solvers/eigen_count.py:certified_modes"
+],
+"tests": [
+"test_eigen.py",
+"test_modal_analysis.py"
+],
+"note": "",
+"slice": "DY8"
+},
+{
+"wp": "WP01",
+"section": "1.3. Gelişmiş modal analiz",
+"item": "Elastik mesnetli yapılar.",
+"before": 0,
+"now": 3,
+"code": [
+"fem/modal_analysis.py:ground_springs"
+],
+"tests": [
+"test_modal_analysis.py"
+],
+"note": "",
+"slice": "DY8"
+},
+{
+"wp": "WP01",
+"section": "1.3. Gelişmiş modal analiz",
+"item": "Noktasal kütleler ve dönel ataletler.",
+"before": 2,
+"now": 3,
+"code": [
+"fem/modal.py:Modal",
+"fem/laminated_shell.py:LaminatedShell",
+"fem/modal_analysis.py:carried_mass"
+],
+"tests": [
+"test_modal.py",
+"test_laminated_shell.py",
+"test_modal_analysis.py"
+],
+"note": "dönel atalet yalnız kabukta",
+"slice": "DY8"
+},
+{
+"wp": "WP01",
+"section": "1.3. Gelişmiş modal analiz",
+"item": "Tutarlı ve lumped mass formulasyonlarının karşılaştırılması.",
+"before": 1,
+"now": 3,
+"code": [
+"fem/mesh/problem.py:ElasticProblem",
+"fem/modal_analysis.py:lumped_mass"
+],
+"tests": [
+"test_mesh_elements.py",
+"test_modal_analysis.py"
+],
+"note": "HRZ matrisi var, modal karşılaştırma yok",
+"slice": "DY8"
+},
+{
+"wp": "WP01",
+"section": "1.4. Mode tracking ve mode identification",
+"item": "Modal Assurance Criterion — MAC.",
+"before": 3,
+"now": 3,
+"code": [
+"solvers/eigen.py:mac"
+],
+"tests": [
+"test_eigen.py",
+"test_mode_tracking.py"
+],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP01",
+"section": "1.4. Mode tracking ve mode identification",
+"item": "Complex MAC.",
+"before": 0,
+"now": 3,
+"code": [
+"solvers/eigen.py:mac"
+],
+"tests": [
+"test_mode_identity.py"
+],
+"note": "",
+"slice": "DY9"
+},
+{
+"wp": "WP01",
+"section": "1.4. Mode tracking ve mode identification",
+"item": "Coordinate MAC.",
+"before": 0,
+"now": 3,
+"code": [
+"solvers/mode_identity.py:coordinate_mac"
+],
+"tests": [
+"test_mode_identity.py"
+],
+"note": "",
+"slice": "DY9"
+},
+{
+"wp": "WP01",
+"section": "1.4. Mode tracking ve mode identification",
+"item": "Modal strain energy-based tracking.",
+"before": 0,
+"now": 2,
+"code": [
+"solvers/eigen.py:mac",
+"solvers/mode_identity.py:follow_modes"
+],
+"tests": [
+"test_mode_identity.py"
+],
+"note": "M yerine K verilerek",
+"slice": "DY9"
+},
+{
+"wp": "WP01",
+"section": "1.4. Mode tracking ve mode identification",
+"item": "Subspace MAC.",
+"before": 0,
+"now": 3,
+"code": [
+"solvers/mode_identity.py:subspace_mac"
+],
+"tests": [
+"test_mode_identity.py"
+],
+"note": "",
+"slice": "DY9"
+},
+{
+"wp": "WP01",
+"section": "1.4. Mode tracking ve mode identification",
+"item": "Principal angles.",
+"before": 3,
+"now": 3,
+"code": [
+"solvers/eigen.py:subspace_angles"
+],
+"tests": [
+"test_eigen.py"
+],
+"note": "ikinci bir kopyası arccos ile (F2)",
+"slice": ""
+},
+{
+"wp": "WP01",
+"section": "1.4. Mode tracking ve mode identification",
+"item": "Mode clustering.",
+"before": 3,
+"now": 3,
+"code": [
+"solvers/eigen.py:eigen_report"
+],
+"tests": [
+"test_eigen.py"
+],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP01",
+"section": "1.4. Mode tracking ve mode identification",
+"item": "Mode crossing.",
+"before": 2,
+"now": 3,
+"code": [
+"solvers/eigen.py:track_sweep",
+"solvers/mode_identity.py:follow_modes",
+"solvers/mode_identity.py:interaction"
+],
+"tests": [
+"test_eigen.py",
+"test_mode_identity.py"
+],
+"note": "",
+"slice": "DY9"
+},
+{
+"wp": "WP01",
+"section": "1.4. Mode tracking ve mode identification",
+"item": "Mode veering.",
+"before": 0,
+"now": 3,
+"code": [
+"solvers/mode_identity.py:interaction"
+],
+"tests": [
+"test_mode_identity.py"
+],
+"note": "",
+"slice": "DY9"
+},
+{
+"wp": "WP01",
+"section": "1.4. Mode tracking ve mode identification",
+"item": "Eigenvalue switching.",
+"before": 2,
+"now": 3,
+"code": [
+"solvers/eigen.py:track_sweep",
+"optimization/mode_tracking.py:track_modes",
+"solvers/mode_identity.py:follow_modes",
+"optimization/dynamics.py:TrackedFrequency"
+],
+"tests": [
+"test_eigen.py",
+"test_mode_tracking.py",
+"test_mode_identity.py"
+],
+"note": "",
+"slice": "DY9"
+},
+{
+"wp": "WP01",
+"section": "1.4. Mode tracking ve mode identification",
+"item": "Mode localization.",
+"before": 0,
+"now": 2,
+"code": [
+"fem/modal_analysis.py:ModalReport"
+],
+"tests": [
+"test_modal_analysis.py"
+],
+"note": "pay ölçüsü; yerelleşme olgusunun incelemesi yok",
+"slice": "DY8"
+},
+{
+"wp": "WP01",
+"section": "1.4. Mode tracking ve mode identification",
+"item": "Mode correspondence.",
+"before": 2,
+"now": 3,
+"code": [
+"optimization/mode_tracking.py:track_modes",
+"solvers/mode_identity.py:follow_modes"
+],
+"tests": [
+"test_mode_tracking.py",
+"test_mode_identity.py"
+],
+"note": "optimizasyonda yalnız burkulmada raporlanıyor",
+"slice": "DY9"
+},
+{
+"wp": "WP02",
+"section": "2.1. Frequency response functions",
+"item": "Receptance.",
+"before": 0,
+"now": 3,
+"code": [
+"fem/frequency_response.py:Transfer"
+],
+"tests": [
+"test_frequency_response.py"
+],
+"note": "",
+"slice": "DY11"
+},
+{
+"wp": "WP02",
+"section": "2.1. Frequency response functions",
+"item": "Mobility.",
+"before": 0,
+"now": 3,
+"code": [
+"fem/frequency_response.py:Transfer"
+],
+"tests": [
+"test_frequency_response.py"
+],
+"note": "",
+"slice": "DY11"
+},
+{
+"wp": "WP02",
+"section": "2.1. Frequency response functions",
+"item": "Accelerance.",
+"before": 0,
+"now": 3,
+"code": [
+"fem/frequency_response.py:Transfer"
+],
+"tests": [
+"test_frequency_response.py"
+],
+"note": "",
+"slice": "DY11"
+},
+{
+"wp": "WP02",
+"section": "2.1. Frequency response functions",
+"item": "Mechanical impedance.",
+"before": 0,
+"now": 3,
+"code": [
+"fem/frequency_response.py:Transfer"
+],
+"tests": [
+"test_frequency_response.py"
+],
+"note": "",
+"slice": "DY11"
+},
+{
+"wp": "WP02",
+"section": "2.1. Frequency response functions",
+"item": "Frequency response functions — FRF.",
+"before": 1,
+"now": 3,
+"code": [
+"fem/harmonic.py:HarmonicElasticity",
+"fem/frequency_response.py:FrequencyResponse"
+],
+"tests": [
+"test_vibration.py",
+"test_frequency_response.py"
+],
+"note": "ızgara, genel ağ, tabakalı kabuk",
+"slice": "DY11"
+},
+{
+"wp": "WP02",
+"section": "2.1. Frequency response functions",
+"item": "Transfer functions.",
+"before": 0,
+"now": 3,
+"code": [
+"fem/frequency_response.py:Transfer"
+],
+"tests": [
+"test_frequency_response.py"
+],
+"note": "",
+"slice": "DY11"
+},
+{
+"wp": "WP02",
+"section": "2.1. Frequency response functions",
+"item": "Frequency response matrices.",
+"before": 0,
+"now": 3,
+"code": [
+"fem/frequency_response.py:Transfer"
+],
+"tests": [
+"test_frequency_response.py"
+],
+"note": "",
+"slice": "DY11"
+},
+{
+"wp": "WP02",
+"section": "2.1. Frequency response functions",
+"item": "MIMO frequency response.",
+"before": 0,
+"now": 3,
+"code": [
+"fem/frequency_response.py:Transfer"
+],
+"tests": [
+"test_frequency_response.py"
+],
+"note": "",
+"slice": "DY11"
+},
+{
+"wp": "WP02",
+"section": "2.1. Frequency response functions",
+"item": "Dynamic stiffness.",
+"before": 2,
+"now": 3,
+"code": [
+"fem/harmonic.py:HarmonicElasticity",
+"solvers/dynamic_stiffness.py:DynamicStiffness"
+],
+"tests": [
+"test_vibration.py",
+"test_frequency_response.py"
+],
+"note": "ızgara; oransal ve yapısal sönüm",
+"slice": "DY11"
+},
+{
+"wp": "WP02",
+"section": "2.1. Frequency response functions",
+"item": "Direct harmonic response.",
+"before": 2,
+"now": 3,
+"code": [
+"fem/harmonic.py:HarmonicElasticity",
+"fem/frequency_response.py:FrequencyResponse"
+],
+"tests": [
+"test_vibration.py",
+"test_frequency_response.py"
+],
+"note": "yalnız ızgara",
+"slice": "DY11"
+},
+{
+"wp": "WP02",
+"section": "2.1. Frequency response functions",
+"item": "Modal harmonic response.",
+"before": 2,
+"now": 3,
+"code": [
+"fem/harmonic.py:modal_response",
+"fem/frequency_response.py:FrequencyResponse"
+],
+"tests": [
+"test_vibration.py",
+"test_frequency_response.py"
+],
+"note": "kesme hatasının sınırıyla",
+"slice": "DY11"
+},
+{
+"wp": "WP02",
+"section": "2.1. Frequency response functions",
+"item": "Base excitation.",
+"before": 3,
+"now": 3,
+"code": [
+"fem/base_motion.py:base_motion"
+],
+"tests": [
+"test_base_motion.py"
+],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP02",
+"section": "2.1. Frequency response functions",
+"item": "Force excitation.",
+"before": 2,
+"now": 3,
+"code": [
+"fem/harmonic.py:HarmonicElasticity",
+"fem/frequency_response.py:FrequencyResponse"
+],
+"tests": [
+"test_vibration.py",
+"test_frequency_response.py"
+],
+"note": "",
+"slice": "DY11"
+},
+{
+"wp": "WP02",
+"section": "2.1. Frequency response functions",
+"item": "Prescribed displacement excitation.",
+"before": 0,
+"now": 3,
+"code": [
+"fem/frequency_response.py:FrequencyResponse",
+"solvers/dynamic_stiffness.py:DynamicStiffness"
+],
+"tests": [
+"test_frequency_response.py"
+],
+"note": "",
+"slice": "DY11"
+},
+{
+"wp": "WP02",
+"section": "2.1. Frequency response functions",
+"item": "Distributed excitation.",
+"before": 2,
+"now": 3,
+"code": [
+"fem/harmonic.py:HarmonicElasticity",
+"fem/frequency_response.py:FrequencyResponse"
+],
+"tests": [
+"test_vibration.py",
+"test_frequency_response.py"
+],
+"note": "",
+"slice": "DY11"
+},
+{
+"wp": "WP02",
+"section": "2.1. Frequency response functions",
+"item": "Complex-valued displacement, velocity and acceleration fields.",
+"before": 0,
+"now": 3,
+"code": [
+"fem/frequency_response.py:FrequencyResponse"
+],
+"tests": [
+"test_frequency_response.py"
+],
+"note": "",
+"slice": "DY11"
+},
+{
+"wp": "WP02",
+"section": "2.2. Rezonans analizi",
+"item": "Resonance peak detection.",
+"before": 0,
+"now": 3,
+"code": [
+"fem/resonance.py:band_peak",
+"fem/resonance.py:resonances"
+],
+"tests": [
+"test_resonance.py"
+],
+"note": "bandın tamamı için kanıtla",
+"slice": "DY12"
+},
+{
+"wp": "WP02",
+"section": "2.2. Rezonans analizi",
+"item": "Antiresonance detection.",
+"before": 0,
+"now": 3,
+"code": [
+"solvers/nonlinear_eigen.py:zeros_near"
+],
+"tests": [
+"test_resonance.py"
+],
+"note": "",
+"slice": "DY12"
+},
+{
+"wp": "WP02",
+"section": "2.2. Rezonans analizi",
+"item": "Repeated resonance.",
+"before": 0,
+"now": 3,
+"code": [
+"solvers/nonlinear_eigen.py:damped_poles",
+"fem/frequency_response.py:Transfer"
+],
+"tests": [
+"test_resonance.py"
+],
+"note": "",
+"slice": "DY12"
+},
+{
+"wp": "WP02",
+"section": "2.2. Rezonans analizi",
+"item": "Closely spaced resonances.",
+"before": 0,
+"now": 3,
+"code": [
+"fem/resonance.py:ResonanceReport"
+],
+"tests": [
+"test_resonance.py"
+],
+"note": "örtüşme ölçüsü",
+"slice": "DY12"
+},
+{
+"wp": "WP02",
+"section": "2.2. Rezonans analizi",
+"item": "Resonant amplification factors.",
+"before": 0,
+"now": 3,
+"code": [
+"fem/resonance.py:band_peak"
+],
+"tests": [
+"test_resonance.py"
+],
+"note": "",
+"slice": "DY12"
+},
+{
+"wp": "WP02",
+"section": "2.2. Rezonans analizi",
+"item": "Dynamic amplification factors.",
+"before": 1,
+"now": 3,
+"code": [
+"core/random_vibration.py:sdof_transmissibility",
+"fem/frequency_response.py:FrequencyResponse"
+],
+"tests": [
+"test_vibration.py",
+"test_frequency_response.py"
+],
+"note": "tek serbestlik",
+"slice": "DY11"
+},
+{
+"wp": "WP02",
+"section": "2.2. Rezonans analizi",
+"item": "Half-power bandwidth.",
+"before": 0,
+"now": 3,
+"code": [
+"fem/resonance.py:half_power",
+"fem/resonance.py:damping_from_width"
+],
+"tests": [
+"test_resonance.py"
+],
+"note": "",
+"slice": "DY12"
+},
+{
+"wp": "WP02",
+"section": "2.2. Rezonans analizi",
+"item": "Quality factor.",
+"before": 1,
+"now": 3,
+"code": [
+"fem/base_motion.py:BaseMotion",
+"fem/resonance.py:ResonanceReport"
+],
+"tests": [
+"test_base_motion.py",
+"test_resonance.py"
+],
+"note": "",
+"slice": "DY12"
+},
+{
+"wp": "WP02",
+"section": "2.2. Rezonans analizi",
+"item": "Frequency separation margins.",
+"before": 0,
+"now": 3,
+"code": [
+"fem/resonance.py:separation"
+],
+"tests": [
+"test_resonance.py"
+],
+"note": "",
+"slice": "DY12"
+},
+{
+"wp": "WP02",
+"section": "2.2. Rezonans analizi",
+"item": "Frequency-dependent transmissibility.",
+"before": 0,
+"now": 3,
+"code": [
+"fem/frequency_response.py:FrequencyResponse"
+],
+"tests": [
+"test_frequency_response.py"
+],
+"note": "",
+"slice": "DY11"
+},
+{
+"wp": "WP02",
+"section": "2.2. Rezonans analizi",
+"item": "Rezonans altında gerilme alanları.",
+"before": 0,
+"now": 3,
+"code": [
+"fem/frequency_response.py:cycle_peak",
+"fem/frequency_response.py:phasor"
+],
+"tests": [
+"test_frequency_response.py"
+],
+"note": "",
+"slice": "DY11"
+},
+{
+"wp": "WP02",
+"section": "2.2. Rezonans analizi",
+"item": "Rezonans altında yerel enerji yoğunluğu.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP02",
+"section": "2.2. Rezonans analizi",
+"item": "Harmonik yük altında kritik noktaların tespiti.",
+"before": 0,
+"now": 3,
+"code": [
+"fem/frequency_response.py:cycle_peak",
+"optimization/band.py:BandStress"
+],
+"tests": [
+"test_frequency_response.py",
+"test_band_design.py"
+],
+"note": "bir frekansta alanın en büyüğü; bant boyunca değil",
+"slice": "DY11, DY14"
+},
+{
+"wp": "WP02",
+"section": "2.2. Rezonans analizi",
+"item": "Frekans aralığı boyunca maksimum tepki.",
+"before": 0,
+"now": 3,
+"code": [
+"fem/resonance.py:band_peak",
+"solvers/enclosure.py:largest_over"
+],
+"tests": [
+"test_resonance.py"
+],
+"note": "alt ve üst sınırla",
+"slice": "DY12"
+},
+{
+"wp": "WP02",
+"section": "2.2. Rezonans analizi",
+"item": "Phase response.",
+"before": 0,
+"now": 3,
+"code": [
+"fem/frequency_response.py:Transfer"
+],
+"tests": [
+"test_frequency_response.py"
+],
+"note": "",
+"slice": "DY11"
+},
+{
+"wp": "WP02",
+"section": "2.2. Rezonans analizi",
+"item": "Pole-zero analysis.",
+"before": 0,
+"now": 3,
+"code": [
+"solvers/nonlinear_eigen.py:damped_poles",
+"solvers/nonlinear_eigen.py:zeros_near"
+],
+"tests": [
+"test_resonance.py"
+],
+"note": "",
+"slice": "DY12"
+},
+{
+"wp": "WP02",
+"section": "2.2. Rezonans analizi",
+"item": "Rezonans kaynaklarının modal ayrıştırılması.",
+"before": 0,
+"now": 3,
+"code": [
+"fem/frequency_response.py:ModalExpansion",
+"solvers/nonlinear_eigen.py:DampedPoles"
+],
+"tests": [
+"test_resonance.py"
+],
+"note": "",
+"slice": "DY12"
+},
+{
+"wp": "WP02",
+"section": "2.3. Adaptive frequency sweep",
+"item": "Adaptive frequency sampling.",
+"before": 0,
+"now": 3,
+"code": [
+"solvers/reduced_response.py:reduce_response"
+],
+"tests": [
+"test_reduced_response.py"
+],
+"note": "",
+"slice": "DY13"
+},
+{
+"wp": "WP02",
+"section": "2.3. Adaptive frequency sweep",
+"item": "Error-controlled frequency refinement.",
+"before": 0,
+"now": 3,
+"code": [
+"solvers/reduced_response.py:reduce_response",
+"solvers/enclosure.py:largest_over"
+],
+"tests": [
+"test_reduced_response.py",
+"test_resonance.py"
+],
+"note": "",
+"slice": "DY13"
+},
+{
+"wp": "WP02",
+"section": "2.3. Adaptive frequency sweep",
+"item": "Pole-guided sampling.",
+"before": 0,
+"now": 3,
+"code": [
+"solvers/reduced_response.py:ReducedResponse"
+],
+"tests": [
+"test_reduced_response.py"
+],
+"note": "",
+"slice": "DY13"
+},
+{
+"wp": "WP02",
+"section": "2.3. Adaptive frequency sweep",
+"item": "Rational interpolation.",
+"before": 0,
+"now": 2,
+"code": [
+"solvers/rational.py:rational_fit"
+],
+"tests": [
+"test_reduced_response.py"
+],
+"note": "gürültüsüz örnekler için; %0,1 gürültüde modların bir bölümü kaçıyor",
+"slice": "DY13"
+},
+{
+"wp": "WP02",
+"section": "2.3. Adaptive frequency sweep",
+"item": "Krylov-based frequency response approximation.",
+"before": 0,
+"now": 3,
+"code": [
+"solvers/reduced_response.py:reduce_response"
+],
+"tests": [
+"test_reduced_response.py"
+],
+"note": "",
+"slice": "DY13"
+},
+{
+"wp": "WP02",
+"section": "2.3. Adaptive frequency sweep",
+"item": "Adaptive rational approximation.",
+"before": 0,
+"now": 2,
+"code": [
+"solvers/rational.py:rational_fit"
+],
+"tests": [
+"test_reduced_response.py"
+],
+"note": "AAA; en küçük kareler değil",
+"slice": "DY13"
+},
+{
+"wp": "WP02",
+"section": "2.3. Adaptive frequency sweep",
+"item": "Reduced-order frequency response.",
+"before": 0,
+"now": 3,
+"code": [
+"solvers/reduced_response.py:ReducedResponse"
+],
+"tests": [
+"test_reduced_response.py"
+],
+"note": "pasif sönümde kanıtlı sınırla",
+"slice": "DY13"
+},
+{
+"wp": "WP02",
+"section": "2.3. Adaptive frequency sweep",
+"item": "Gerektiğinde direkt çözümle otomatik doğrulama.",
+"before": 0,
+"now": 2,
+"code": [
+"solvers/reduced_response.py:ReducedResponse"
+],
+"tests": [
+"test_reduced_response.py"
+],
+"note": "sınır her frekansta hesaplanır; ayrıca doğrudan çözüm isteğe bağlı",
+"slice": "DY13"
+},
+{
+"wp": "WP02",
+"section": "2.4. Rezonansa dayanıklı optimizasyon",
+"item": "Belirli modların doğal frekansını artırma.",
+"before": 2,
+"now": 2,
+"code": [
+"optimization/dynamics.py:MinEigenvalueKS",
+"optimization/dynamics.py:Eigenvalue"
+],
+"tests": [
+"test_modal.py"
+],
+"note": "sıra numarasıyla, mod kimliğiyle değil",
+"slice": ""
+},
+{
+"wp": "WP02",
+"section": "2.4. Rezonansa dayanıklı optimizasyon",
+"item": "Bir frekans aralığından doğal frekansları uzaklaştırma.",
+"before": 0,
+"now": 3,
+"code": [
+"optimization/band.py:ExcludedBand"
+],
+"tests": [
+"test_band_design.py"
+],
+"note": "",
+"slice": "DY14"
+},
+{
+"wp": "WP02",
+"section": "2.4. Rezonansa dayanıklı optimizasyon",
+"item": "Frekans ayırma marjını maksimum yapma.",
+"before": 1,
+"now": 2,
+"code": [
+"optimization/dynamics.py:EigenvalueGap",
+"optimization/band.py:ExcludedBand"
+],
+"tests": [
+"test_modal.py",
+"test_band_design.py"
+],
+"note": "bant verilir; genişliği en büyüklenmez",
+"slice": "DY14"
+},
+{
+"wp": "WP02",
+"section": "2.4. Rezonansa dayanıklı optimizasyon",
+"item": "Maksimum FRF tepkisini minimize etme.",
+"before": 1,
+"now": 3,
+"code": [
+"optimization/harmonic.py:HarmonicResponse",
+"optimization/band.py:BandPeak"
+],
+"tests": [
+"test_vibration.py",
+"test_band_design.py"
+],
+"note": "ızgara; tepe noktalar arasında da bulunur",
+"slice": "DY14"
+},
+{
+"wp": "WP02",
+"section": "2.4. Rezonansa dayanıklı optimizasyon",
+"item": "Frekans bandı boyunca integre dinamik tepkiyi minimize etme.",
+"before": 2,
+"now": 3,
+"code": [
+"optimization/harmonic.py:HarmonicResponse",
+"optimization/band.py:BandMeanSquare"
+],
+"tests": [
+"test_vibration.py",
+"test_band_design.py"
+],
+"note": "",
+"slice": "DY14"
+},
+{
+"wp": "WP02",
+"section": "2.4. Rezonansa dayanıklı optimizasyon",
+"item": "Harmonik gerilme tepkisini minimize etme.",
+"before": 0,
+"now": 3,
+"code": [
+"optimization/band.py:BandStress"
+],
+"tests": [
+"test_band_design.py"
+],
+"note": "",
+"slice": "DY14"
+},
+{
+"wp": "WP02",
+"section": "2.4. Rezonansa dayanıklı optimizasyon",
+"item": "Harmonik ivmeyi minimize etme.",
+"before": 0,
+"now": 3,
+"code": [
+"optimization/band.py:BandPeak"
+],
+"tests": [
+"test_band_design.py"
+],
+"note": "",
+"slice": "DY14"
+},
+{
+"wp": "WP02",
+"section": "2.4. Rezonansa dayanıklı optimizasyon",
+"item": "Rezonans altında enerji yoğunluğunu minimize etme.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP02",
+"section": "2.4. Rezonansa dayanıklı optimizasyon",
+"item": "Titreşim iletimini azaltma.",
+"before": 0,
+"now": 3,
+"code": [
+"optimization/band.py:BandPeak"
+],
+"tests": [
+"test_band_design.py"
+],
+"note": "hareketli taban, mutlak ivme",
+"slice": "DY14"
+},
+{
+"wp": "WP02",
+"section": "2.4. Rezonansa dayanıklı optimizasyon",
+"item": "Belirsiz uyarım frekanslarına karşı robust design.",
+"before": 0,
+"now": 2,
+"code": [
+"optimization/band.py:BandPeak"
+],
+"tests": [
+"test_band_design.py"
+],
+"note": "belirsizlik bant olarak; olasılık dağılımı yok",
+"slice": "DY14"
+},
+{
+"wp": "WP02",
+"section": "2.4. Rezonansa dayanıklı optimizasyon",
+"item": "Çok sayıda uyarım içeren min-max dynamic design.",
+"before": 1,
+"now": 2,
+"code": [
+"optimization/harmonic.py:HarmonicResponse",
+"optimization/band.py:BandPeak"
+],
+"tests": [
+"test_vibration.py",
+"test_band_design.py"
+],
+"note": "birden çok bant ve yük durumu, p-norm ile",
+"slice": "DY14"
+},
+{
+"wp": "WP03",
+"section": "",
+"item": "Rayleigh damping.",
+"before": 2,
+"now": 3,
+"code": [
+"fem/harmonic.py:Damping",
+"fem/dynamics_newmark.py:Newmark",
+"core/damping.py:Caughey",
+"fem/frequency_response.py:FrequencyResponse"
+],
+"tests": [
+"test_vibration.py",
+"test_newmark.py",
+"test_damping.py",
+"test_frequency_response.py"
+],
+"note": "",
+"slice": "DY10"
+},
+{
+"wp": "WP03",
+"section": "",
+"item": "Caughey damping.",
+"before": 0,
+"now": 3,
+"code": [
+"core/damping.py:Caughey"
+],
+"tests": [
+"test_damping.py"
+],
+"note": "",
+"slice": "DY10"
+},
+{
+"wp": "WP03",
+"section": "",
+"item": "Modal damping.",
+"before": 2,
+"now": 3,
+"code": [
+"fem/base_motion.py:BaseMotion",
+"fem/frequency_response.py:FrequencyResponse"
+],
+"tests": [
+"test_base_motion.py",
+"test_frequency_response.py"
+],
+"note": "",
+"slice": "DY11"
+},
+{
+"wp": "WP03",
+"section": "",
+"item": "Non-proportional damping.",
+"before": 0,
+"now": 3,
+"code": [
+"solvers/dynamic_stiffness.py:DynamicStiffness",
+"core/damping.py:internal_variables"
+],
+"tests": [
+"test_damping.py",
+"test_frequency_response.py"
+],
+"note": "",
+"slice": "DY11"
+},
+{
+"wp": "WP03",
+"section": "",
+"item": "Hysteretic damping.",
+"before": 1,
+"now": 3,
+"code": [
+"fem/harmonic.py:Damping",
+"core/damping.py:StructuralLoss",
+"core/damping.py:ConstantLoss"
+],
+"tests": [
+"test_vibration.py",
+"test_damping.py"
+],
+"note": "tek kayıp katsayısı",
+"slice": "DY10"
+},
+{
+"wp": "WP03",
+"section": "",
+"item": "Structural loss factor.",
+"before": 2,
+"now": 3,
+"code": [
+"fem/harmonic.py:Damping",
+"core/damping.py:StructuralLoss",
+"core/damping.py:energy_loss"
+],
+"tests": [
+"test_vibration.py",
+"test_damping.py"
+],
+"note": "",
+"slice": "DY10"
+},
+{
+"wp": "WP03",
+"section": "",
+"item": "Complex stiffness.",
+"before": 2,
+"now": 3,
+"code": [
+"fem/harmonic.py:Damping",
+"solvers/dynamic_stiffness.py:DynamicStiffness"
+],
+"tests": [
+"test_vibration.py",
+"test_frequency_response.py"
+],
+"note": "her malzemeye kendi modülü",
+"slice": "DY11"
+},
+{
+"wp": "WP03",
+"section": "",
+"item": "Viscoelastic damping.",
+"before": 0,
+"now": 3,
+"code": [
+"core/damping.py:Relaxation"
+],
+"tests": [
+"test_damping.py",
+"test_frequency_response.py"
+],
+"note": "",
+"slice": "DY10"
+},
+{
+"wp": "WP03",
+"section": "",
+"item": "Generalized Maxwell models.",
+"before": 1,
+"now": 3,
+"code": [
+"core/viscoelastic.py:GeneralizedMaxwell",
+"core/damping.py:Relaxation",
+"core/damping.py:internal_variables"
+],
+"tests": [
+"test_viscoelastic.py",
+"test_damping.py"
+],
+"note": "dinamik çözücüye bağlı değil",
+"slice": "DY10"
+},
+{
+"wp": "WP03",
+"section": "",
+"item": "Kelvin–Voigt models.",
+"before": 1,
+"now": 3,
+"code": [
+"core/viscoelastic.py:kelvin_voigt_creep",
+"core/damping.py:KelvinVoigt"
+],
+"tests": [
+"test_viscoelastic.py",
+"test_damping.py"
+],
+"note": "kapalı biçim",
+"slice": "DY10"
+},
+{
+"wp": "WP03",
+"section": "",
+"item": "Standard Linear Solid.",
+"before": 1,
+"now": 3,
+"code": [
+"core/viscoelastic.py:sls_relaxation",
+"core/damping.py:Relaxation"
+],
+"tests": [
+"test_viscoelastic.py",
+"test_damping.py"
+],
+"note": "tek dallı Relaxation",
+"slice": "DY10"
+},
+{
+"wp": "WP03",
+"section": "",
+"item": "Fractional viscoelastic damping.",
+"before": 1,
+"now": 3,
+"code": [
+"core/fractional.py:fractional_zener_modulus",
+"core/damping.py:FractionalZener"
+],
+"tests": [
+"test_fractional.py",
+"test_damping.py",
+"test_frequency_response.py"
+],
+"note": "malzeme noktası",
+"slice": "DY10"
+},
+{
+"wp": "WP03",
+"section": "",
+"item": "Frequency-dependent damping.",
+"before": 0,
+"now": 3,
+"code": [
+"core/damping.py:Relaxation",
+"solvers/dynamic_stiffness.py:DynamicStiffness"
+],
+"tests": [
+"test_frequency_response.py"
+],
+"note": "",
+"slice": "DY11"
+},
+{
+"wp": "WP03",
+"section": "",
+"item": "Temperature-dependent damping.",
+"before": 1,
+"now": 2,
+"code": [
+"core/viscoelastic.py:WLFShift",
+"core/damping.py:Relaxation"
+],
+"tests": [
+"test_viscoelastic_temperature.py",
+"test_damping.py"
+],
+"note": "kaydırma katsayısıyla, malzeme başına tek sıcaklık",
+"slice": "DY10"
+},
+{
+"wp": "WP03",
+"section": "",
+"item": "Amplitude-dependent damping.",
+"before": 0,
+"now": 2,
+"code": [
+"solvers/periodic.py:HarmonicBalance"
+],
+"tests": [
+"test_nonlinear_vibration.py"
+],
+"note": "hızın karesiyle sürtünme; malzeme modeli değil",
+"slice": "DY18"
+},
+{
+"wp": "WP03",
+"section": "",
+"item": "Nedensellik.",
+"before": 0,
+"now": 3,
+"code": [
+"core/damping.py:structural_precursor",
+"core/damping.py:ConstantLoss"
+],
+"tests": [
+"test_damping.py"
+],
+"note": "",
+"slice": "DY10"
+},
+{
+"wp": "WP03",
+"section": "",
+"item": "Pasiflik.",
+"before": 1,
+"now": 3,
+"code": [
+"core/fractional.py:is_passive",
+"core/damping.py:active_bands"
+],
+"tests": [
+"test_fractional.py",
+"test_damping.py"
+],
+"note": "yalnız kesirli modülde",
+"slice": "DY10"
+},
+{
+"wp": "WP03",
+"section": "",
+"item": "Enerji disipasyonu.",
+"before": 0,
+"now": 3,
+"code": [
+"solvers/dynamic_stiffness.py:DynamicStiffness",
+"solvers/dynamic_stiffness.py:work_given"
+],
+"tests": [
+"test_frequency_response.py"
+],
+"note": "",
+"slice": "DY11"
+},
+{
+"wp": "WP03",
+"section": "",
+"item": "Fiziksel olmayan negatif sönüm.",
+"before": 0,
+"now": 3,
+"code": [
+"core/damping.py:active_bands",
+"core/damping.py:Caughey"
+],
+"tests": [
+"test_damping.py"
+],
+"note": "",
+"slice": "DY10"
+},
+{
+"wp": "WP03",
+"section": "",
+"item": "Sönüm matrisi koşulluluğu.",
+"before": 0,
+"now": 3,
+"code": [
+"core/damping.py:Caughey"
+],
+"tests": [
+"test_damping.py"
+],
+"note": "",
+"slice": "DY10"
+},
+{
+"wp": "WP03",
+"section": "",
+"item": "Sönüm parametrelerinin deneysel tanımlanabilirliği.",
+"before": 0,
+"now": 3,
+"code": [
+"core/damping.py:relaxation_spread"
+],
+"tests": [
+"test_damping.py"
+],
+"note": "verilen modelde Cramér–Rao sınırı",
+"slice": "DY10"
+},
+{
+"wp": "WP03",
+"section": "",
+"item": "Farklı sönüm modellerinin geçerlilik aralıkları.",
+"before": 0,
+"now": 2,
+"code": [
+"core/damping.py:relaxation_fit"
+],
+"tests": [
+"test_damping.py"
+],
+"note": "bant içi uyum ve nedensellik; malzeme verisi yok",
+"slice": "DY10"
+},
+{
+"wp": "WP04",
+"section": "4.1. Zaman integrasyonu",
+"item": "Newmark-beta.",
+"before": 2,
+"now": 3,
+"code": [
+"fem/dynamics_newmark.py:Newmark",
+"solvers/time_schemes.py:Scheme",
+"fem/transient.py:TransientResponse"
+],
+"tests": [
+"test_newmark.py",
+"test_transient_response.py"
+],
+"note": "yalnız ortalama ivme, ızgara",
+"slice": "DY15"
+},
+{
+"wp": "WP04",
+"section": "4.1. Zaman integrasyonu",
+"item": "HHT-alpha.",
+"before": 0,
+"now": 3,
+"code": [
+"solvers/time_schemes.py:Scheme"
+],
+"tests": [
+"test_transient_response.py"
+],
+"note": "",
+"slice": "DY15"
+},
+{
+"wp": "WP04",
+"section": "4.1. Zaman integrasyonu",
+"item": "Generalized-alpha.",
+"before": 0,
+"now": 3,
+"code": [
+"solvers/time_schemes.py:Scheme"
+],
+"tests": [
+"test_transient_response.py"
+],
+"note": "",
+"slice": "DY15"
+},
+{
+"wp": "WP04",
+"section": "4.1. Zaman integrasyonu",
+"item": "Central difference.",
+"before": 0,
+"now": 3,
+"code": [
+"fem/transient.py:TransientResponse"
+],
+"tests": [
+"test_transient_response.py"
+],
+"note": "",
+"slice": "DY15"
+},
+{
+"wp": "WP04",
+"section": "4.1. Zaman integrasyonu",
+"item": "Explicit dynamics.",
+"before": 0,
+"now": 2,
+"code": [
+"fem/transient.py:TransientResponse",
+"solvers/time_schemes.py:largest_eigenvalue"
+],
+"tests": [
+"test_transient_response.py"
+],
+"note": "doğrusal, elastik",
+"slice": "DY15"
+},
+{
+"wp": "WP04",
+"section": "4.1. Zaman integrasyonu",
+"item": "Implicit dynamics.",
+"before": 2,
+"now": 3,
+"code": [
+"fem/dynamics_newmark.py:Newmark",
+"fem/transient.py:TransientResponse"
+],
+"tests": [
+"test_newmark.py",
+"test_transient_response.py"
+],
+"note": "doğrusal",
+"slice": "DY15"
+},
+{
+"wp": "WP04",
+"section": "4.1. Zaman integrasyonu",
+"item": "Energy-momentum methods.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP04",
+"section": "4.1. Zaman integrasyonu",
+"item": "Adaptive time integration.",
+"before": 0,
+"now": 3,
+"code": [
+"fem/transient.py:TransientResponse"
+],
+"tests": [
+"test_transient_response.py"
+],
+"note": "adım hatası kestirimdir",
+"slice": "DY15"
+},
+{
+"wp": "WP04",
+"section": "4.1. Zaman integrasyonu",
+"item": "Lie-group integration, uygun dönel sistemlerde.",
+"before": 0,
+"now": 3,
+"code": [
+"core/rigid_motion.py:integrate_rotation"
+],
+"tests": [
+"test_rigid_motion.py"
+],
+"note": "katı cisim",
+"slice": "DY2"
+},
+{
+"wp": "WP04",
+"section": "4.1. Zaman integrasyonu",
+"item": "Kararlılık.",
+"before": 1,
+"now": 3,
+"code": [
+"fem/dynamics_newmark.py:Newmark",
+"solvers/time_schemes.py:Scheme"
+],
+"tests": [
+"test_newmark.py",
+"test_transient_response.py"
+],
+"note": "",
+"slice": "DY15"
+},
+{
+"wp": "WP04",
+"section": "4.1. Zaman integrasyonu",
+"item": "Sayısal sönüm.",
+"before": 0,
+"now": 3,
+"code": [
+"solvers/time_schemes.py:Scheme"
+],
+"tests": [
+"test_transient_response.py"
+],
+"note": "",
+"slice": "DY15"
+},
+{
+"wp": "WP04",
+"section": "4.1. Zaman integrasyonu",
+"item": "Faz hatası.",
+"before": 0,
+"now": 3,
+"code": [
+"solvers/time_schemes.py:Scheme"
+],
+"tests": [
+"test_transient_response.py"
+],
+"note": "",
+"slice": "DY15"
+},
+{
+"wp": "WP04",
+"section": "4.1. Zaman integrasyonu",
+"item": "Enerji korunumu.",
+"before": 2,
+"now": 3,
+"code": [
+"fem/dynamics_newmark.py:Newmark",
+"fem/transient.py:History"
+],
+"tests": [
+"test_newmark.py",
+"test_transient_response.py"
+],
+"note": "",
+"slice": "DY15"
+},
+{
+"wp": "WP04",
+"section": "4.1. Zaman integrasyonu",
+"item": "Momentum korunumu.",
+"before": 0,
+"now": 3,
+"code": [
+"fem/transient.py:TransientResponse"
+],
+"tests": [
+"test_transient_response.py"
+],
+"note": "",
+"slice": "DY15"
+},
+{
+"wp": "WP04",
+"section": "4.1. Zaman integrasyonu",
+"item": "Yüksek frekans davranışı.",
+"before": 0,
+"now": 3,
+"code": [
+"solvers/time_schemes.py:Scheme"
+],
+"tests": [
+"test_transient_response.py"
+],
+"note": "",
+"slice": "DY15"
+},
+{
+"wp": "WP04",
+"section": "4.1. Zaman integrasyonu",
+"item": "Rijit sistemlerde performans.",
+"before": 0,
+"now": 2,
+"code": [
+"solvers/time_schemes.py:Branches"
+],
+"tests": [
+"test_transient_response.py"
+],
+"note": "çok hızlı gevşeme; mekanik kısıt yok",
+"slice": "DY15"
+},
+{
+"wp": "WP04",
+"section": "4.1. Zaman integrasyonu",
+"item": "Nonlineer problemlerde yakınsama.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP04",
+"section": "4.1. Zaman integrasyonu",
+"item": "Zaman adımı hassasiyeti.",
+"before": 0,
+"now": 3,
+"code": [
+"fem/transient.py:TransientResponse"
+],
+"tests": [
+"test_transient_response.py"
+],
+"note": "",
+"slice": "DY15"
+},
+{
+"wp": "WP04",
+"section": "4.2. Doğrusal olmayan titreşimler",
+"item": "Geometric nonlinearity.",
+"before": 1,
+"now": 3,
+"code": [
+"fem/nonlinear.py:NonlinearElasticity",
+"fem/shell_nonlinear.py:NonlinearShell",
+"fem/cubic_model.py:StVKSolid",
+"fem/cubic_model.py:CubicModel"
+],
+"tests": [
+"test_nonlinear.py",
+"test_shell_nonlinear.py",
+"test_nonlinear_vibration.py"
+],
+"note": "dinamikte küçük model; malzeme elastik",
+"slice": "DY18"
+},
+{
+"wp": "WP04",
+"section": "4.2. Doğrusal olmayan titreşimler",
+"item": "Material nonlinearity.",
+"before": 1,
+"now": 1,
+"code": [
+"fem/mesh/history.py:HistoryProblem"
+],
+"tests": [
+"test_history_fem.py"
+],
+"note": "yalnız durağan benzeri",
+"slice": ""
+},
+{
+"wp": "WP04",
+"section": "4.2. Doğrusal olmayan titreşimler",
+"item": "Nonlinear normal modes.",
+"before": 0,
+"now": 3,
+"code": [
+"solvers/periodic.py:HarmonicBalance"
+],
+"tests": [
+"test_nonlinear_vibration.py"
+],
+"note": "",
+"slice": "DY18"
+},
+{
+"wp": "WP04",
+"section": "4.2. Doğrusal olmayan titreşimler",
+"item": "Amplitude-dependent frequencies.",
+"before": 0,
+"now": 3,
+"code": [
+"solvers/periodic.py:HarmonicBalance",
+"fem/cubic_model.py:CubicModel"
+],
+"tests": [
+"test_nonlinear_vibration.py"
+],
+"note": "",
+"slice": "DY18"
+},
+{
+"wp": "WP04",
+"section": "4.2. Doğrusal olmayan titreşimler",
+"item": "Duffing-type responses.",
+"before": 0,
+"now": 3,
+"code": [
+"solvers/periodic.py:HarmonicBalance"
+],
+"tests": [
+"test_nonlinear_vibration.py"
+],
+"note": "",
+"slice": "DY18"
+},
+{
+"wp": "WP04",
+"section": "4.2. Doğrusal olmayan titreşimler",
+"item": "Hardening and softening behavior.",
+"before": 0,
+"now": 3,
+"code": [
+"solvers/periodic.py:HarmonicBalance",
+"fem/cubic_model.py:CubicModel"
+],
+"tests": [
+"test_nonlinear_vibration.py"
+],
+"note": "",
+"slice": "DY18"
+},
+{
+"wp": "WP04",
+"section": "4.2. Doğrusal olmayan titreşimler",
+"item": "Harmonic balance.",
+"before": 0,
+"now": 3,
+"code": [
+"solvers/periodic.py:HarmonicBalance"
+],
+"tests": [
+"test_nonlinear_vibration.py"
+],
+"note": "",
+"slice": "DY18"
+},
+{
+"wp": "WP04",
+"section": "4.2. Doğrusal olmayan titreşimler",
+"item": "Multi-harmonic balance.",
+"before": 0,
+"now": 3,
+"code": [
+"solvers/periodic.py:HarmonicBalance"
+],
+"tests": [
+"test_nonlinear_vibration.py"
+],
+"note": "",
+"slice": "DY18"
+},
+{
+"wp": "WP04",
+"section": "4.2. Doğrusal olmayan titreşimler",
+"item": "Shooting methods.",
+"before": 0,
+"now": 3,
+"code": [
+"solvers/periodic.py:shoot"
+],
+"tests": [
+"test_nonlinear_vibration.py"
+],
+"note": "",
+"slice": "DY18"
+},
+{
+"wp": "WP04",
+"section": "4.2. Doğrusal olmayan titreşimler",
+"item": "Periodic orbit continuation.",
+"before": 0,
+"now": 3,
+"code": [
+"solvers/periodic.py:HarmonicBalance"
+],
+"tests": [
+"test_nonlinear_vibration.py"
+],
+"note": "",
+"slice": "DY18"
+},
+{
+"wp": "WP04",
+"section": "4.2. Doğrusal olmayan titreşimler",
+"item": "Floquet stability analysis.",
+"before": 0,
+"now": 3,
+"code": [
+"solvers/periodic.py:multipliers"
+],
+"tests": [
+"test_nonlinear_vibration.py"
+],
+"note": "",
+"slice": "DY18"
+},
+{
+"wp": "WP04",
+"section": "4.2. Doğrusal olmayan titreşimler",
+"item": "Parametric resonance.",
+"before": 0,
+"now": 2,
+"code": [
+"solvers/periodic.py:multipliers"
+],
+"tests": [
+"test_nonlinear_vibration.py"
+],
+"note": "Mathieu ile; yapı için hazır bağlantı yok",
+"slice": "DY18"
+},
+{
+"wp": "WP04",
+"section": "4.2. Doğrusal olmayan titreşimler",
+"item": "Internal resonance.",
+"before": 0,
+"now": 3,
+"code": [
+"solvers/periodic.py:HarmonicBalance"
+],
+"tests": [
+"test_nonlinear_vibration.py"
+],
+"note": "iki modlu sistemde",
+"slice": "DY18"
+},
+{
+"wp": "WP04",
+"section": "4.2. Doğrusal olmayan titreşimler",
+"item": "Subharmonic and superharmonic resonance.",
+"before": 0,
+"now": 3,
+"code": [
+"solvers/periodic.py:HarmonicBalance"
+],
+"tests": [
+"test_nonlinear_vibration.py"
+],
+"note": "",
+"slice": "DY18"
+},
+{
+"wp": "WP04",
+"section": "4.2. Doğrusal olmayan titreşimler",
+"item": "Jump phenomena.",
+"before": 0,
+"now": 3,
+"code": [
+"solvers/periodic.py:HarmonicBalance"
+],
+"tests": [
+"test_nonlinear_vibration.py"
+],
+"note": "",
+"slice": "DY18"
+},
+{
+"wp": "WP04",
+"section": "4.2. Doğrusal olmayan titreşimler",
+"item": "Snap-through dynamics.",
+"before": 0,
+"now": 2,
+"code": [
+"solvers/sudden_load.py:motion_from_rest"
+],
+"tests": [
+"test_nonlinear_vibration.py"
+],
+"note": "duruştaki şekillerle küçük model; atladıktan sonrası için değil",
+"slice": "DY18"
+},
+{
+"wp": "WP04",
+"section": "4.2. Doğrusal olmayan titreşimler",
+"item": "Dynamic buckling.",
+"before": 0,
+"now": 2,
+"code": [
+"solvers/sudden_load.py:sudden_load_limit"
+],
+"tests": [
+"test_nonlinear_vibration.py"
+],
+"note": "ani yük; tek serbestlikte enerji ölçütüyle doğrulandı",
+"slice": "DY18"
+},
+{
+"wp": "WP04",
+"section": "4.2. Doğrusal olmayan titreşimler",
+"item": "Transient nonlinear structural instability.",
+"before": 0,
+"now": 2,
+"code": [
+"solvers/sudden_load.py:motion_from_rest"
+],
+"tests": [
+"test_nonlinear_vibration.py"
+],
+"note": "küçük model",
+"slice": "DY18"
+},
+{
+"wp": "WP04",
+"section": "4.2. Doğrusal olmayan titreşimler",
+"item": "Contact-induced vibration, mevcut temas altyapısı yeterli olduğunda.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP04",
+"section": "4.3. Nonlineer dinamik optimizasyon",
+"item": "Maksimum transient displacement.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP04",
+"section": "4.3. Nonlineer dinamik optimizasyon",
+"item": "Maksimum transient acceleration.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP04",
+"section": "4.3. Nonlineer dinamik optimizasyon",
+"item": "Maksimum dinamik gerilme.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP04",
+"section": "4.3. Nonlineer dinamik optimizasyon",
+"item": "Kalıcı deformasyon.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP04",
+"section": "4.3. Nonlineer dinamik optimizasyon",
+"item": "Dinamik burkulma sınırı.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP04",
+"section": "4.3. Nonlineer dinamik optimizasyon",
+"item": "Plastik enerji disipasyonu.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP04",
+"section": "4.3. Nonlineer dinamik optimizasyon",
+"item": "Dinamik yük altında hasar.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP04",
+"section": "4.3. Nonlineer dinamik optimizasyon",
+"item": "Belirli bir yük geçmişinin tamamı boyunca dayanım.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP04",
+"section": "4.3. Nonlineer dinamik optimizasyon",
+"item": "Şok sonrası yapısal performans.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP05",
+"section": "",
+"item": "Power spectral density — PSD.",
+"before": 3,
+"now": 3,
+"code": [
+"core/random_vibration.py:PSD"
+],
+"tests": [
+"test_vibration.py"
+],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP05",
+"section": "",
+"item": "Cross spectral density — CSD.",
+"before": 0,
+"now": 3,
+"code": [
+"core/cross_spectra.py:CrossSpectra"
+],
+"tests": [
+"test_multi_axis_random.py"
+],
+"note": "",
+"slice": "DY16"
+},
+{
+"wp": "WP05",
+"section": "",
+"item": "Çok eksenli rastgele titreşim.",
+"before": 0,
+"now": 3,
+"code": [
+"fem/multi_axis_random.py:MultiAxisRandom"
+],
+"tests": [
+"test_multi_axis_random.py"
+],
+"note": "",
+"slice": "DY16"
+},
+{
+"wp": "WP05",
+"section": "",
+"item": "Korelasyonlu uyarımlar.",
+"before": 0,
+"now": 3,
+"code": [
+"core/cross_spectra.py:CrossSpectra",
+"fem/multi_axis_random.py:MultiAxisRandom"
+],
+"tests": [
+"test_multi_axis_random.py"
+],
+"note": "",
+"slice": "DY16"
+},
+{
+"wp": "WP05",
+"section": "",
+"item": "Çoklu mesnet uyarımı.",
+"before": 0,
+"now": 3,
+"code": [
+"fem/multi_axis_random.py:separate_supports"
+],
+"tests": [
+"test_multi_axis_random.py"
+],
+"note": "",
+"slice": "DY16"
+},
+{
+"wp": "WP05",
+"section": "",
+"item": "Stationary random processes.",
+"before": 2,
+"now": 3,
+"code": [
+"core/random_vibration.py:gaussian_history",
+"fem/base_motion.py:BaseMotion",
+"fem/multi_axis_random.py:MultiAxisRandom"
+],
+"tests": [
+"test_vibration.py",
+"test_base_motion.py",
+"test_multi_axis_random.py"
+],
+"note": "",
+"slice": "DY16"
+},
+{
+"wp": "WP05",
+"section": "",
+"item": "Nonstationary random processes.",
+"before": 0,
+"now": 2,
+"code": [
+"core/irregular_noise.py:modulated_covariance",
+"fem/multi_axis_random.py:MultiAxisRandom"
+],
+"tests": [
+"test_multi_axis_random.py"
+],
+"note": "düzey zamanla değişir, spektrumun biçimi değişmez",
+"slice": "DY16"
+},
+{
+"wp": "WP05",
+"section": "",
+"item": "Gaussian ve non-Gaussian yükler.",
+"before": 0,
+"now": 2,
+"code": [
+"core/irregular_noise.py:blow_kurtosis"
+],
+"tests": [
+"test_multi_axis_random.py"
+],
+"note": "darbe dizisinin basıklığı; başka dağılım yok",
+"slice": "DY16"
+},
+{
+"wp": "WP05",
+"section": "",
+"item": "RMS displacement.",
+"before": 2,
+"now": 3,
+"code": [
+"fem/base_motion.py:BaseMotion",
+"fem/multi_axis_random.py:MultiAxisRandom"
+],
+"tests": [
+"test_base_motion.py",
+"test_multi_axis_random.py"
+],
+"note": "",
+"slice": "DY16"
+},
+{
+"wp": "WP05",
+"section": "",
+"item": "RMS velocity.",
+"before": 0,
+"now": 3,
+"code": [
+"fem/multi_axis_random.py:MultiAxisRandom"
+],
+"tests": [
+"test_multi_axis_random.py"
+],
+"note": "",
+"slice": "DY16"
+},
+{
+"wp": "WP05",
+"section": "",
+"item": "RMS acceleration.",
+"before": 2,
+"now": 3,
+"code": [
+"fem/base_motion.py:BaseMotion",
+"fem/random_response.py:random_response",
+"fem/multi_axis_random.py:MultiAxisRandom"
+],
+"tests": [
+"test_base_motion.py",
+"test_vibration.py",
+"test_multi_axis_random.py"
+],
+"note": "",
+"slice": "DY16"
+},
+{
+"wp": "WP05",
+"section": "",
+"item": "RMS stress.",
+"before": 2,
+"now": 3,
+"code": [
+"core/random_vibration.py:rms_von_mises",
+"fem/multi_axis_random.py:RandomStress"
+],
+"tests": [
+"test_vibration.py",
+"test_multi_axis_random.py"
+],
+"note": "",
+"slice": "DY16"
+},
+{
+"wp": "WP05",
+"section": "",
+"item": "Spectral moments.",
+"before": 3,
+"now": 3,
+"code": [
+"core/random_vibration.py:spectral_moments"
+],
+"tests": [
+"test_vibration.py"
+],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP05",
+"section": "",
+"item": "Autocorrelation functions.",
+"before": 0,
+"now": 3,
+"code": [
+"core/cross_spectra.py:autocorrelation"
+],
+"tests": [
+"test_multi_axis_random.py"
+],
+"note": "",
+"slice": "DY16"
+},
+{
+"wp": "WP05",
+"section": "",
+"item": "Coherence.",
+"before": 0,
+"now": 3,
+"code": [
+"core/cross_spectra.py:CrossSpectra",
+"fem/multi_axis_random.py:RandomAnswer"
+],
+"tests": [
+"test_multi_axis_random.py"
+],
+"note": "",
+"slice": "DY16"
+},
+{
+"wp": "WP05",
+"section": "",
+"item": "Peak response estimation.",
+"before": 0,
+"now": 3,
+"code": [
+"core/stress_peaks.py:StressProcess",
+"core/cross_spectra.py:largest_of"
+],
+"tests": [
+"test_multi_axis_random.py"
+],
+"note": "aşım hızı kesin, en büyük değer kestirim",
+"slice": "DY16"
+},
+{
+"wp": "WP05",
+"section": "",
+"item": "Shock response spectrum — SRS.",
+"before": 3,
+"now": 3,
+"code": [
+"core/shock.py:shock_spectrum"
+],
+"tests": [
+"test_base_motion.py"
+],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP05",
+"section": "",
+"item": "Pseudo-velocity shock spectrum.",
+"before": 0,
+"now": 3,
+"code": [
+"core/cross_spectra.py:pseudo_velocity"
+],
+"tests": [
+"test_multi_axis_random.py"
+],
+"note": "",
+"slice": "DY16"
+},
+{
+"wp": "WP05",
+"section": "",
+"item": "Modal transient response.",
+"before": 3,
+"now": 3,
+"code": [
+"fem/base_motion.py:BaseMotion",
+"fem/transient.py:TransientResponse"
+],
+"tests": [
+"test_base_motion.py",
+"test_transient_response.py"
+],
+"note": "",
+"slice": "DY15"
+},
+{
+"wp": "WP05",
+"section": "",
+"item": "Random vibration fatigue.",
+"before": 2,
+"now": 2,
+"code": [
+"core/random_vibration.py:dirlik_damage_rate"
+],
+"tests": [
+"test_vibration.py"
+],
+"note": "tek eksenli eşdeğer gerilme",
+"slice": ""
+},
+{
+"wp": "WP05",
+"section": "",
+"item": "Modal combination methods.",
+"before": 2,
+"now": 3,
+"code": [
+"core/shock.py:combine_modes",
+"core/cross_spectra.py:combine_correlated"
+],
+"tests": [
+"test_base_motion.py",
+"test_multi_axis_random.py"
+],
+"note": "abs, SRSS, NRL, CQC",
+"slice": "DY16"
+},
+{
+"wp": "WP05",
+"section": "",
+"item": "SRSS ve CQC.",
+"before": 1,
+"now": 3,
+"code": [
+"core/shock.py:combine_modes",
+"core/cross_spectra.py:cqc_correlation"
+],
+"tests": [
+"test_base_motion.py",
+"test_multi_axis_random.py"
+],
+"note": "",
+"slice": "DY16"
+},
+{
+"wp": "WP05",
+"section": "",
+"item": "Missing-mass correction.",
+"before": 2,
+"now": 2,
+"code": [
+"fem/base_motion.py:base_motion"
+],
+"tests": [
+"test_base_motion.py"
+],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP05",
+"section": "",
+"item": "Residual flexibility correction.",
+"before": 3,
+"now": 3,
+"code": [
+"fem/base_motion.py:base_motion"
+],
+"tests": [
+"test_base_motion.py"
+],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP05",
+"section": "",
+"item": "Modal truncation error estimation.",
+"before": 0,
+"now": 3,
+"code": [
+"fem/transient.py:TransientResponse",
+"fem/frequency_response.py:ModalExpansion"
+],
+"tests": [
+"test_transient_response.py",
+"test_frequency_response.py"
+],
+"note": "sınır; yer değiştirme için",
+"slice": "DY15"
+},
+{
+"wp": "WP06",
+"section": "6.1. Rotordynamics",
+"item": "Gyroscopic matrices.",
+"before": 0,
+"now": 3,
+"code": [
+"fem/rotating.py:RotatingStructure",
+"solvers/gyroscopic.py:whirl_modes"
+],
+"tests": [
+"test_rotating.py"
+],
+"note": "",
+"slice": "DY17"
+},
+{
+"wp": "WP06",
+"section": "6.1. Rotordynamics",
+"item": "Coriolis effects.",
+"before": 0,
+"now": 3,
+"code": [
+"fem/rotating.py:RotatingStructure"
+],
+"tests": [
+"test_rotating.py"
+],
+"note": "",
+"slice": "DY17"
+},
+{
+"wp": "WP06",
+"section": "6.1. Rotordynamics",
+"item": "Centrifugal stiffening.",
+"before": 0,
+"now": 3,
+"code": [
+"fem/rotating.py:RotatingStructure"
+],
+"tests": [
+"test_rotating.py"
+],
+"note": "dönmenin gerilmesinde birinci mertebe",
+"slice": "DY17"
+},
+{
+"wp": "WP06",
+"section": "6.1. Rotordynamics",
+"item": "Rotating beam dynamics.",
+"before": 0,
+"now": 3,
+"code": [
+"fem/rotating.py:RotatingStructure"
+],
+"tests": [
+"test_rotating.py"
+],
+"note": "katı eleman; kabuk yok",
+"slice": "DY17"
+},
+{
+"wp": "WP06",
+"section": "6.1. Rotordynamics",
+"item": "Rotor unbalance response.",
+"before": 0,
+"now": 3,
+"code": [
+"fem/rotating.py:RotatingStructure"
+],
+"tests": [
+"test_rotating.py"
+],
+"note": "",
+"slice": "DY17"
+},
+{
+"wp": "WP06",
+"section": "6.1. Rotordynamics",
+"item": "Critical speeds.",
+"before": 0,
+"now": 3,
+"code": [
+"fem/rotating.py:RotatingStructure"
+],
+"tests": [
+"test_rotating.py"
+],
+"note": "",
+"slice": "DY17"
+},
+{
+"wp": "WP06",
+"section": "6.1. Rotordynamics",
+"item": "Forward and backward whirl.",
+"before": 0,
+"now": 3,
+"code": [
+"fem/rotating.py:RotatingModes"
+],
+"tests": [
+"test_rotating.py"
+],
+"note": "",
+"slice": "DY17"
+},
+{
+"wp": "WP06",
+"section": "6.1. Rotordynamics",
+"item": "Campbell diagrams.",
+"before": 0,
+"now": 3,
+"code": [
+"fem/rotating.py:Campbell"
+],
+"tests": [
+"test_rotating.py"
+],
+"note": "nokta kümesi; hız boyunca mod takibi yok",
+"slice": "DY17"
+},
+{
+"wp": "WP06",
+"section": "6.1. Rotordynamics",
+"item": "Anisotropic bearings.",
+"before": 0,
+"now": 3,
+"code": [
+"fem/rotating.py:Bearing"
+],
+"tests": [
+"test_rotating.py"
+],
+"note": "",
+"slice": "DY17"
+},
+{
+"wp": "WP06",
+"section": "6.1. Rotordynamics",
+"item": "Rotor stability.",
+"before": 0,
+"now": 3,
+"code": [
+"fem/rotating.py:RotatingStructure",
+"solvers/gyroscopic.py:whirl_count"
+],
+"tests": [
+"test_rotating.py"
+],
+"note": "",
+"slice": "DY17"
+},
+{
+"wp": "WP06",
+"section": "6.1. Rotordynamics",
+"item": "Speed-dependent modal analysis.",
+"before": 0,
+"now": 3,
+"code": [
+"fem/rotating.py:RotatingStructure"
+],
+"tests": [
+"test_rotating.py"
+],
+"note": "",
+"slice": "DY17"
+},
+{
+"wp": "WP06",
+"section": "6.2. Aeroelasticity",
+"item": "Reduced-order aerodynamic loading.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP06",
+"section": "6.2. Aeroelasticity",
+"item": "Static divergence.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP06",
+"section": "6.2. Aeroelasticity",
+"item": "Flutter.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP06",
+"section": "6.2. Aeroelasticity",
+"item": "Vibration–aerodynamic coupling.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP06",
+"section": "6.2. Aeroelasticity",
+"item": "Unsteady aerodynamic models.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP06",
+"section": "6.2. Aeroelasticity",
+"item": "Added mass.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP06",
+"section": "6.2. Aeroelasticity",
+"item": "Fluid-induced vibration.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP06",
+"section": "6.2. Aeroelasticity",
+"item": "Lock-in behavior.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP06",
+"section": "6.2. Aeroelasticity",
+"item": "Aeroelastic stability boundaries.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP06",
+"section": "6.3. Multiphysics dynamics",
+"item": "Thermoelastic damping.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP06",
+"section": "6.3. Multiphysics dynamics",
+"item": "Thermally induced modal changes.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP06",
+"section": "6.3. Multiphysics dynamics",
+"item": "Fluid–structure interaction.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP06",
+"section": "6.3. Multiphysics dynamics",
+"item": "Piezoelectric structural dynamics.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP06",
+"section": "6.3. Multiphysics dynamics",
+"item": "Aktif ve pasif titreşim kontrolü.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP06",
+"section": "6.3. Multiphysics dynamics",
+"item": "Taşıyıcı yapıyla titreşim izolatörünün eş zamanlı tasarımı.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP07",
+"section": "7.1. Klasik yorulma",
+"item": "Stress-life methods.",
+"before": 1,
+"now": 1,
+"code": [
+"core/fatigue.py:stress_life"
+],
+"tests": [
+"test_fatigue.py"
+],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP07",
+"section": "7.1. Klasik yorulma",
+"item": "Strain-life methods.",
+"before": 1,
+"now": 1,
+"code": [
+"core/fatigue.py:strain_life"
+],
+"tests": [
+"test_fatigue.py"
+],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP07",
+"section": "7.1. Klasik yorulma",
+"item": "S–N curves.",
+"before": 1,
+"now": 1,
+"code": [
+"core/fatigue.py:basquin_life"
+],
+"tests": [
+"test_fatigue.py"
+],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP07",
+"section": "7.1. Klasik yorulma",
+"item": "ε–N curves.",
+"before": 1,
+"now": 1,
+"code": [
+"core/fatigue.py:strain_life"
+],
+"tests": [
+"test_fatigue.py"
+],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP07",
+"section": "7.1. Klasik yorulma",
+"item": "Basquin.",
+"before": 1,
+"now": 1,
+"code": [
+"core/fatigue.py:basquin_life"
+],
+"tests": [
+"test_fatigue.py"
+],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP07",
+"section": "7.1. Klasik yorulma",
+"item": "Coffin–Manson.",
+"before": 1,
+"now": 1,
+"code": [
+"core/fatigue.py:strain_life_amplitude"
+],
+"tests": [
+"test_fatigue.py"
+],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP07",
+"section": "7.1. Klasik yorulma",
+"item": "Morrow.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP07",
+"section": "7.1. Klasik yorulma",
+"item": "Smith–Watson–Topper.",
+"before": 1,
+"now": 1,
+"code": [
+"core/fatigue.py:swt_parameter"
+],
+"tests": [
+"test_fatigue.py"
+],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP07",
+"section": "7.1. Klasik yorulma",
+"item": "Goodman.",
+"before": 1,
+"now": 1,
+"code": [
+"core/fatigue.py:goodman_amplitude"
+],
+"tests": [
+"test_fatigue.py"
+],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP07",
+"section": "7.1. Klasik yorulma",
+"item": "Gerber.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP07",
+"section": "7.1. Klasik yorulma",
+"item": "Haigh diagrams.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP07",
+"section": "7.1. Klasik yorulma",
+"item": "Mean stress corrections.",
+"before": 1,
+"now": 1,
+"code": [
+"core/fatigue.py:goodman_amplitude"
+],
+"tests": [
+"test_fatigue.py"
+],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP07",
+"section": "7.1. Klasik yorulma",
+"item": "High-cycle fatigue.",
+"before": 1,
+"now": 2,
+"code": [
+"core/fatigue.py:stress_life",
+"core/critical_plane.py:EnduranceLimits",
+"optimization/fatigue.py:FatigueIndex"
+],
+"tests": [
+"test_fatigue.py",
+"test_multiaxial_fatigue.py"
+],
+"note": "ölçülmüş ömürle karşılaştırma yok",
+"slice": "DY19"
+},
+{
+"wp": "WP07",
+"section": "7.1. Klasik yorulma",
+"item": "Low-cycle fatigue.",
+"before": 1,
+"now": 1,
+"code": [
+"core/fatigue.py:strain_life"
+],
+"tests": [
+"test_fatigue.py"
+],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP07",
+"section": "7.1. Klasik yorulma",
+"item": "Variable-amplitude fatigue.",
+"before": 1,
+"now": 1,
+"code": [
+"core/fatigue.py:miner_damage"
+],
+"tests": [
+"test_fatigue.py"
+],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP07",
+"section": "7.1. Klasik yorulma",
+"item": "Rainflow counting.",
+"before": 1,
+"now": 1,
+"code": [
+"core/fatigue.py:rainflow"
+],
+"tests": [
+"test_fatigue.py"
+],
+"note": "ASTM E1049 ile aynı olduğu iddia edilmiyor",
+"slice": ""
+},
+{
+"wp": "WP07",
+"section": "7.1. Klasik yorulma",
+"item": "Palmgren–Miner damage accumulation.",
+"before": 1,
+"now": 3,
+"code": [
+"core/fatigue.py:miner_damage",
+"optimization/fatigue.py:FatigueIndex"
+],
+"tests": [
+"test_fatigue.py",
+"test_multiaxial_fatigue.py"
+],
+"note": "bloklar; sıra etkisi yok",
+"slice": "DY19"
+},
+{
+"wp": "WP07",
+"section": "7.2. Çok eksenli yorulma",
+"item": "Critical plane methods.",
+"before": 0,
+"now": 3,
+"code": [
+"core/critical_plane.py:worst_plane"
+],
+"tests": [
+"test_multiaxial_fatigue.py"
+],
+"note": "",
+"slice": "DY19"
+},
+{
+"wp": "WP07",
+"section": "7.2. Çok eksenli yorulma",
+"item": "Findley criterion.",
+"before": 0,
+"now": 3,
+"code": [
+"core/critical_plane.py:EnduranceLimits"
+],
+"tests": [
+"test_multiaxial_fatigue.py"
+],
+"note": "",
+"slice": "DY19"
+},
+{
+"wp": "WP07",
+"section": "7.2. Çok eksenli yorulma",
+"item": "Brown–Miller.",
+"before": 0,
+"now": 2,
+"code": [
+"core/critical_plane.py:strain_parameters"
+],
+"tests": [
+"test_multiaxial_fatigue.py"
+],
+"note": "parametre; ömür denklemi yok",
+"slice": "DY19"
+},
+{
+"wp": "WP07",
+"section": "7.2. Çok eksenli yorulma",
+"item": "Fatemi–Socie.",
+"before": 0,
+"now": 2,
+"code": [
+"core/critical_plane.py:strain_parameters"
+],
+"tests": [
+"test_multiaxial_fatigue.py"
+],
+"note": "parametre; ömür denklemi yok",
+"slice": "DY19"
+},
+{
+"wp": "WP07",
+"section": "7.2. Çok eksenli yorulma",
+"item": "Dang Van.",
+"before": 0,
+"now": 3,
+"code": [
+"core/critical_plane.py:EnduranceLimits"
+],
+"tests": [
+"test_multiaxial_fatigue.py"
+],
+"note": "",
+"slice": "DY19"
+},
+{
+"wp": "WP07",
+"section": "7.2. Çok eksenli yorulma",
+"item": "Crossland.",
+"before": 0,
+"now": 3,
+"code": [
+"core/critical_plane.py:EnduranceLimits"
+],
+"tests": [
+"test_multiaxial_fatigue.py"
+],
+"note": "",
+"slice": "DY19"
+},
+{
+"wp": "WP07",
+"section": "7.2. Çok eksenli yorulma",
+"item": "Sines.",
+"before": 0,
+"now": 3,
+"code": [
+"core/critical_plane.py:EnduranceLimits"
+],
+"tests": [
+"test_multiaxial_fatigue.py"
+],
+"note": "",
+"slice": "DY19"
+},
+{
+"wp": "WP07",
+"section": "7.2. Çok eksenli yorulma",
+"item": "Non-proportional loading.",
+"before": 0,
+"now": 3,
+"code": [
+"core/critical_plane.py:smallest_ball",
+"core/critical_plane.py:worst_plane"
+],
+"tests": [
+"test_multiaxial_fatigue.py"
+],
+"note": "değişken genlikte sayım yok",
+"slice": "DY19"
+},
+{
+"wp": "WP07",
+"section": "7.2. Çok eksenli yorulma",
+"item": "Phase differences between stress components.",
+"before": 0,
+"now": 3,
+"code": [
+"core/critical_plane.py:worst_plane",
+"core/spectral_fatigue.py:plane_damage"
+],
+"tests": [
+"test_multiaxial_fatigue.py"
+],
+"note": "",
+"slice": "DY19"
+},
+{
+"wp": "WP07",
+"section": "7.2. Çok eksenli yorulma",
+"item": "Multiaxial strain histories.",
+"before": 0,
+"now": 2,
+"code": [
+"core/critical_plane.py:strain_parameters"
+],
+"tests": [
+"test_multiaxial_fatigue.py"
+],
+"note": "tekrarlı geçmiş",
+"slice": "DY19"
+},
+{
+"wp": "WP07",
+"section": "7.2. Çok eksenli yorulma",
+"item": "Cyclic plasticity coupling.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP07",
+"section": "7.3. Spektral yorulma",
+"item": "Spectral fatigue.",
+"before": 1,
+"now": 3,
+"code": [
+"core/random_vibration.py:dirlik_damage_rate",
+"core/spectral_fatigue.py:damage_rate"
+],
+"tests": [
+"test_vibration.py",
+"test_multiaxial_fatigue.py"
+],
+"note": "iki tepede az hasar verir",
+"slice": "DY19"
+},
+{
+"wp": "WP07",
+"section": "7.3. Spektral yorulma",
+"item": "Narrow-band approximation.",
+"before": 1,
+"now": 3,
+"code": [
+"core/random_vibration.py:narrow_band_damage_rate",
+"core/spectral_fatigue.py:damage_rate"
+],
+"tests": [
+"test_vibration.py",
+"test_multiaxial_fatigue.py"
+],
+"note": "",
+"slice": "DY19"
+},
+{
+"wp": "WP07",
+"section": "7.3. Spektral yorulma",
+"item": "Dirlik method.",
+"before": 1,
+"now": 3,
+"code": [
+"core/random_vibration.py:dirlik_damage_rate",
+"core/spectral_fatigue.py:damage_rate"
+],
+"tests": [
+"test_vibration.py",
+"test_multiaxial_fatigue.py"
+],
+"note": "",
+"slice": "DY19"
+},
+{
+"wp": "WP07",
+"section": "7.3. Spektral yorulma",
+"item": "Tovo–Benasciutti.",
+"before": 0,
+"now": 3,
+"code": [
+"core/spectral_fatigue.py:tovo_benasciutti_damage_rate"
+],
+"tests": [
+"test_multiaxial_fatigue.py"
+],
+"note": "iki tepede k = 5 için kayıtlı sınır tutmadı",
+"slice": "DY19"
+},
+{
+"wp": "WP07",
+"section": "7.3. Spektral yorulma",
+"item": "Wide-band fatigue.",
+"before": 1,
+"now": 3,
+"code": [
+"core/random_vibration.py:dirlik_damage_rate",
+"core/spectral_fatigue.py:damage_rate"
+],
+"tests": [
+"test_vibration.py",
+"test_multiaxial_fatigue.py"
+],
+"note": "",
+"slice": "DY19"
+},
+{
+"wp": "WP07",
+"section": "7.3. Spektral yorulma",
+"item": "Multiaxial spectral fatigue.",
+"before": 0,
+"now": 3,
+"code": [
+"core/spectral_fatigue.py:plane_damage",
+"fem/multi_axis_random.py:RandomStress"
+],
+"tests": [
+"test_multiaxial_fatigue.py"
+],
+"note": "düzlemde tek bileşen; normal ve kesme birlikte değil",
+"slice": "DY19"
+},
+{
+"wp": "WP07",
+"section": "7.3. Spektral yorulma",
+"item": "FFT-based fatigue analysis.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP07",
+"section": "7.3. Spektral yorulma",
+"item": "PSD-to-damage methods.",
+"before": 1,
+"now": 3,
+"code": [
+"core/random_vibration.py:dirlik_damage_rate",
+"core/spectral_fatigue.py:damage_rate",
+"fem/multi_axis_random.py:RandomStress"
+],
+"tests": [
+"test_vibration.py",
+"test_multiaxial_fatigue.py"
+],
+"note": "",
+"slice": "DY19"
+},
+{
+"wp": "WP07",
+"section": "7.4. Kompozit yorulması",
+"item": "Ply-level fatigue.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP07",
+"section": "7.4. Kompozit yorulması",
+"item": "Progressive stiffness degradation.",
+"before": 1,
+"now": 1,
+"code": [
+"core/ply_damage.py:LaminateDamage"
+],
+"tests": [
+"test_ply_damage.py"
+],
+"note": "durağan yükte, çevrim sayısıyla değil",
+"slice": ""
+},
+{
+"wp": "WP07",
+"section": "7.4. Kompozit yorulması",
+"item": "Residual strength.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP07",
+"section": "7.4. Kompozit yorulması",
+"item": "Matrix cracking.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP07",
+"section": "7.4. Kompozit yorulması",
+"item": "Fiber fatigue.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP07",
+"section": "7.4. Kompozit yorulması",
+"item": "Delamination fatigue.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP07",
+"section": "7.4. Kompozit yorulması",
+"item": "Çok eksenli kompozit yorulması.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP07",
+"section": "7.4. Kompozit yorulması",
+"item": "Sıcaklık ve çevresel etkiler.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP07",
+"section": "7.4. Kompozit yorulması",
+"item": "Yük oranına bağlı davranış.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP07",
+"section": "7.5. Yorulmaya dayanıklı optimizasyon",
+"item": "Minimize mass subject to fatigue lifetime.",
+"before": 0,
+"now": 2,
+"code": [
+"optimization/fatigue.py:FatigueIndex"
+],
+"tests": [
+"test_multiaxial_fatigue.py"
+],
+"note": "kısıt olarak var; amaç olarak denendi",
+"slice": "DY19"
+},
+{
+"wp": "WP07",
+"section": "7.5. Yorulmaya dayanıklı optimizasyon",
+"item": "Maximize predicted lifetime.",
+"before": 0,
+"now": 3,
+"code": [
+"optimization/fatigue.py:FatigueIndex"
+],
+"tests": [
+"test_multiaxial_fatigue.py"
+],
+"note": "eleman merkezinde, iki boyutlu örnek",
+"slice": "DY19"
+},
+{
+"wp": "WP07",
+"section": "7.5. Yorulmaya dayanıklı optimizasyon",
+"item": "Minimize accumulated fatigue damage.",
+"before": 0,
+"now": 3,
+"code": [
+"optimization/fatigue.py:FatigueIndex"
+],
+"tests": [
+"test_multiaxial_fatigue.py"
+],
+"note": "",
+"slice": "DY19"
+},
+{
+"wp": "WP07",
+"section": "7.5. Yorulmaya dayanıklı optimizasyon",
+"item": "Robust fatigue design.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP07",
+"section": "7.5. Yorulmaya dayanıklı optimizasyon",
+"item": "Fatigue reliability constraints.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP08",
+"section": "",
+"item": "Linear elastic fracture mechanics.",
+"before": 2,
+"now": 2,
+"code": [
+"fem/mesh/jintegral.py:domain_integrals"
+],
+"tests": [
+"test_jintegral.py"
+],
+"note": "2-B",
+"slice": ""
+},
+{
+"wp": "WP08",
+"section": "",
+"item": "Stress intensity factors.",
+"before": 2,
+"now": 2,
+"code": [
+"fem/mesh/jintegral.py:domain_integrals"
+],
+"tests": [
+"test_jintegral.py"
+],
+"note": "2-B",
+"slice": ""
+},
+{
+"wp": "WP08",
+"section": "",
+"item": "Mode I, Mode II, Mode III.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP08",
+"section": "",
+"item": "Mixed-mode fracture.",
+"before": 2,
+"now": 2,
+"code": [
+"fem/mesh/jintegral.py:domain_integrals",
+"core/cohesive.py:CohesiveLaw"
+],
+"tests": [
+"test_jintegral.py",
+"test_mmb.py"
+],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP08",
+"section": "",
+"item": "J-integral.",
+"before": 2,
+"now": 2,
+"code": [
+"fem/mesh/jintegral.py:domain_integrals"
+],
+"tests": [
+"test_jintegral.py"
+],
+"note": "2-B, doğrusal",
+"slice": ""
+},
+{
+"wp": "WP08",
+"section": "",
+"item": "Interaction integral.",
+"before": 2,
+"now": 2,
+"code": [
+"fem/mesh/jintegral.py:domain_integrals"
+],
+"tests": [
+"test_jintegral.py"
+],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP08",
+"section": "",
+"item": "VCCT.",
+"before": 2,
+"now": 2,
+"code": [
+"fem/mesh/crack_closure.py:energy_release"
+],
+"tests": [
+"test_cohesive_mode_history.py"
+],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP08",
+"section": "",
+"item": "R-curves.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP08",
+"section": "",
+"item": "Crack initiation.",
+"before": 2,
+"now": 2,
+"code": [
+"core/cohesive.py:CohesiveLaw",
+"fem/mesh/phase_field.py:PhaseFieldProblem"
+],
+"tests": [
+"test_cohesive.py",
+"test_phase_field.py"
+],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP08",
+"section": "",
+"item": "Crack propagation.",
+"before": 2,
+"now": 2,
+"code": [
+"fem/mesh/delamination.py:propagate_mmb"
+],
+"tests": [
+"test_mmb.py"
+],
+"note": "verilen yolda",
+"slice": ""
+},
+{
+"wp": "WP08",
+"section": "",
+"item": "Crack closure.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP08",
+"section": "",
+"item": "Paris law.",
+"before": 1,
+"now": 1,
+"code": [
+"core/fatigue.py:paris_life"
+],
+"tests": [
+"test_fatigue.py"
+],
+"note": "sabit genlik, sabit Y",
+"slice": ""
+},
+{
+"wp": "WP08",
+"section": "",
+"item": "Walker law.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP08",
+"section": "",
+"item": "Forman law.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP08",
+"section": "",
+"item": "NASGRO-type crack growth models.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP08",
+"section": "",
+"item": "Fatigue thresholds.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP08",
+"section": "",
+"item": "Near-instability crack growth.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP08",
+"section": "",
+"item": "Variable-amplitude crack growth.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP08",
+"section": "",
+"item": "Load sequence effects.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP08",
+"section": "",
+"item": "Crack retardation.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP08",
+"section": "",
+"item": "Cohesive fatigue.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP08",
+"section": "",
+"item": "Phase-field fatigue.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP08",
+"section": "",
+"item": "Delamination propagation.",
+"before": 2,
+"now": 2,
+"code": [
+"fem/mesh/delamination.py:propagate_mmb"
+],
+"tests": [
+"test_mmb.py"
+],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP09",
+"section": "",
+"item": "Nonlinear buckling.",
+"before": 2,
+"now": 3,
+"code": [
+"fem/shell_nonlinear.py:NonlinearShell",
+"fem/nonlinear.py:NonlinearElasticity",
+"fem/koiter.py:critical_state"
+],
+"tests": [
+"test_shell_nonlinear.py",
+"test_nonlinear.py",
+"test_imperfections.py"
+],
+"note": "",
+"slice": "DY21"
+},
+{
+"wp": "WP09",
+"section": "",
+"item": "Post-buckling response.",
+"before": 2,
+"now": 3,
+"code": [
+"solvers/imperfection.py:imperfection_study",
+"fem/koiter.py:PostBuckling"
+],
+"tests": [
+"test_imperfection.py",
+"test_imperfections.py"
+],
+"note": "",
+"slice": "DY21"
+},
+{
+"wp": "WP09",
+"section": "",
+"item": "Limit point detection.",
+"before": 3,
+"now": 3,
+"code": [
+"solvers/continuation.py:locate_critical",
+"fem/imperfect.py:ImperfectStructure"
+],
+"tests": [
+"test_bifurcation.py",
+"test_imperfections.py"
+],
+"note": "",
+"slice": "DY21"
+},
+{
+"wp": "WP09",
+"section": "",
+"item": "Bifurcation tracking.",
+"before": 2,
+"now": 2,
+"code": [
+"solvers/continuation.py:locate_critical"
+],
+"tests": [
+"test_bifurcation.py"
+],
+"note": "çatallanma yük boyunca bulunuyor; bir parametre değişirken izlenmiyor",
+"slice": "DY21"
+},
+{
+"wp": "WP09",
+"section": "",
+"item": "Branch switching.",
+"before": 2,
+"now": 2,
+"code": [
+"solvers/continuation.py:switch_branch"
+],
+"tests": [
+"test_bifurcation.py"
+],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP09",
+"section": "",
+"item": "Arc-length continuation.",
+"before": 3,
+"now": 3,
+"code": [
+"solvers/continuation.py:arc_length"
+],
+"tests": [
+"test_continuation.py"
+],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP09",
+"section": "",
+"item": "Snap-through.",
+"before": 3,
+"now": 3,
+"code": [
+"solvers/continuation.py:arc_length"
+],
+"tests": [
+"test_continuation.py"
+],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP09",
+"section": "",
+"item": "Snap-back.",
+"before": 0,
+"now": 3,
+"code": [
+"solvers/continuation.py:arc_length"
+],
+"tests": [
+"test_imperfections.py"
+],
+"note": "",
+"slice": "DY21"
+},
+{
+"wp": "WP09",
+"section": "",
+"item": "Koiter perturbation theory.",
+"before": 0,
+"now": 3,
+"code": [
+"fem/koiter.py:PostBuckling"
+],
+"tests": [
+"test_imperfections.py"
+],
+"note": "",
+"slice": "DY21"
+},
+{
+"wp": "WP09",
+"section": "",
+"item": "Imperfection sensitivity.",
+"before": 2,
+"now": 3,
+"code": [
+"solvers/imperfection.py:imperfection_study",
+"optimization/imperfect_panel.py:imperfect_panel",
+"fem/koiter.py:PostBuckling",
+"fem/imperfect.py:ImperfectStructure"
+],
+"tests": [
+"test_imperfection.py",
+"test_imperfect_panel.py",
+"test_imperfections.py"
+],
+"note": "analiz; tasarım yanıtı değil",
+"slice": "DY21"
+},
+{
+"wp": "WP09",
+"section": "",
+"item": "Worst-case imperfections.",
+"before": 0,
+"now": 2,
+"code": [
+"fem/imperfect.py:ImperfectStructure"
+],
+"tests": [
+"test_imperfections.py"
+],
+"note": "durağan noktadır; bütün biçimlerin en kötüsü olduğu kanıtlanmıyor, 60 rastgele biçimle sınandı",
+"slice": "DY21"
+},
+{
+"wp": "WP09",
+"section": "",
+"item": "Multiple-mode imperfections.",
+"before": 0,
+"now": 3,
+"code": [
+"fem/koiter.py:PostBuckling"
+],
+"tests": [
+"test_imperfections.py"
+],
+"note": "",
+"slice": "DY21"
+},
+{
+"wp": "WP09",
+"section": "",
+"item": "Random imperfection fields.",
+"before": 0,
+"now": 3,
+"code": [
+"fem/koiter.py:shape_fields"
+],
+"tests": [
+"test_imperfections.py"
+],
+"note": "",
+"slice": "DY21"
+},
+{
+"wp": "WP09",
+"section": "",
+"item": "Measured imperfection fields.",
+"before": 0,
+"now": 2,
+"code": [
+"fem/koiter.py:shape_fields"
+],
+"tests": [
+"test_imperfections.py"
+],
+"note": "alan ölçülen noktalara koşullanıyor; ölçülmüş gerçek bir biçim denenmedi",
+"slice": "DY21"
+},
+{
+"wp": "WP09",
+"section": "",
+"item": "Manufacturing-induced residual stresses.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP09",
+"section": "",
+"item": "Collapse load sensitivity.",
+"before": 0,
+"now": 3,
+"code": [
+"fem/imperfect.py:LimitPoint"
+],
+"tests": [
+"test_imperfections.py"
+],
+"note": "",
+"slice": "DY21"
+},
+{
+"wp": "WP10",
+"section": "",
+"item": "Layerwise theories.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP10",
+"section": "",
+"item": "Higher-order shear deformation theories.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP10",
+"section": "",
+"item": "Continuum shell elements.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP10",
+"section": "",
+"item": "Solid-shell elements.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP10",
+"section": "",
+"item": "Interlaminar stress recovery.",
+"before": 3,
+"now": 3,
+"code": [
+"fem/laminated_shell.py:LaminatedShell"
+],
+"tests": [
+"test_laminated_shell.py"
+],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP10",
+"section": "",
+"item": "Ply-level progressive damage.",
+"before": 2,
+"now": 2,
+"code": [
+"core/ply_damage.py:LaminateDamage"
+],
+"tests": [
+"test_ply_damage.py"
+],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP10",
+"section": "",
+"item": "Hashin.",
+"before": 2,
+"now": 2,
+"code": [
+"optimization/laminate_failure.py:first_ply_failure"
+],
+"tests": [
+"test_laminate.py"
+],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP10",
+"section": "",
+"item": "Puck.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP10",
+"section": "",
+"item": "LaRC04 ve uygun ileri kırılma kriterleri.",
+"before": 1,
+"now": 1,
+"code": [
+"core/larc04.py:LaRC04LinearShear"
+],
+"tests": [
+"test_larc04.py"
+],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP10",
+"section": "",
+"item": "Fiber kinking.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP10",
+"section": "",
+"item": "Matrix cracking.",
+"before": 2,
+"now": 2,
+"code": [
+"core/ply_damage.py:LaminateDamage"
+],
+"tests": [
+"test_ply_damage.py"
+],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP10",
+"section": "",
+"item": "Delamination initiation and growth.",
+"before": 2,
+"now": 2,
+"code": [
+"core/cohesive.py:CohesiveLaw",
+"core/sublaminate.py:Sublaminate"
+],
+"tests": [
+"test_cohesive.py",
+"test_sublaminate.py"
+],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP10",
+"section": "",
+"item": "Compression-after-impact.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP10",
+"section": "",
+"item": "Open-hole compression.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP10",
+"section": "",
+"item": "Bearing failure.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP10",
+"section": "",
+"item": "Face–core debonding.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP10",
+"section": "",
+"item": "Core crushing.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP10",
+"section": "",
+"item": "Honeycomb anisotropy.",
+"before": 1,
+"now": 1,
+"code": [
+"core/sandwich.py:CoreData"
+],
+"tests": [
+"test_sandwich.py"
+],
+"note": "veri varsayım",
+"slice": ""
+},
+{
+"wp": "WP10",
+"section": "",
+"item": "Insert modeling.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP10",
+"section": "",
+"item": "Sandwich joint failures.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP10",
+"section": "",
+"item": "Ply drops.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP10",
+"section": "",
+"item": "Manufacturing residual stress.",
+"before": 1,
+"now": 1,
+"code": [
+"fem/mesh/cure_slab.py:CureSlab"
+],
+"tests": [
+"test_cure_slab.py"
+],
+"note": "plaka kesiti",
+"slice": ""
+},
+{
+"wp": "WP10",
+"section": "",
+"item": "Cure-induced distortion.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP10",
+"section": "",
+"item": "Dinamik yük altında kompozit hasarı.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP10",
+"section": "",
+"item": "Kompozit yorulması.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP10",
+"section": "",
+"item": "Hasarlı laminatın modal analizi.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP10",
+"section": "",
+"item": "Hasarın doğal frekanslara etkisi.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP10",
+"section": "",
+"item": "Delaminasyonun mod şekillerine etkisi.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP10",
+"section": "",
+"item": "Vibration-based damage detection.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP10",
+"section": "",
+"item": "Modal parametrelerden hasar yeri ve boyutunun belirlenmesi.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP11",
+"section": "11.1. Matematiksel temel",
+"item": "Bloch–Floquet periodicity.",
+"before": 0,
+"now": 3,
+"code": [
+"fem/bloch.py:PeriodicCell"
+],
+"tests": [
+"test_periodic_waves.py"
+],
+"note": "",
+"slice": "DY20"
+},
+{
+"wp": "WP11",
+"section": "11.1. Matematiksel temel",
+"item": "Wave propagation.",
+"before": 0,
+"now": 3,
+"code": [
+"fem/bloch.py:PeriodicCell"
+],
+"tests": [
+"test_periodic_waves.py"
+],
+"note": "sonlu sıra ile karşılaştırıldı; zaman alanı yok",
+"slice": "DY20"
+},
+{
+"wp": "WP11",
+"section": "11.1. Matematiksel temel",
+"item": "Dispersion relations.",
+"before": 0,
+"now": 3,
+"code": [
+"fem/bloch.py:PeriodicCell"
+],
+"tests": [
+"test_periodic_waves.py"
+],
+"note": "",
+"slice": "DY20"
+},
+{
+"wp": "WP11",
+"section": "11.1. Matematiksel temel",
+"item": "Phononic crystals.",
+"before": 0,
+"now": 3,
+"code": [
+"fem/bloch.py:PeriodicCell",
+"optimization/band_gap.py:RelativeBandGap"
+],
+"tests": [
+"test_periodic_waves.py"
+],
+"note": "",
+"slice": "DY20"
+},
+{
+"wp": "WP11",
+"section": "11.1. Matematiksel temel",
+"item": "Brillouin zones.",
+"before": 0,
+"now": 3,
+"code": [
+"fem/bloch.py:PeriodicCell"
+],
+"tests": [
+"test_periodic_waves.py"
+],
+"note": "kenar yürüyüşü yalnız resim; kanıt bütün bölgede",
+"slice": "DY20"
+},
+{
+"wp": "WP11",
+"section": "11.1. Matematiksel temel",
+"item": "Frequency band structures.",
+"before": 0,
+"now": 3,
+"code": [
+"fem/bloch.py:PeriodicCell",
+"configuration/components/waves.py:register_waves"
+],
+"tests": [
+"test_periodic_waves.py"
+],
+"note": "",
+"slice": "DY20"
+},
+{
+"wp": "WP11",
+"section": "11.1. Matematiksel temel",
+"item": "Group velocity.",
+"before": 0,
+"now": 3,
+"code": [
+"fem/bloch.py:PeriodicCell"
+],
+"tests": [
+"test_periodic_waves.py"
+],
+"note": "",
+"slice": "DY20"
+},
+{
+"wp": "WP11",
+"section": "11.1. Matematiksel temel",
+"item": "Phase velocity.",
+"before": 0,
+"now": 2,
+"code": [
+"fem/bloch.py:PeriodicCell"
+],
+"tests": [
+"test_periodic_waves.py"
+],
+"note": "ω/|k|; ayrı işlev yok",
+"slice": "DY20"
+},
+{
+"wp": "WP11",
+"section": "11.1. Matematiksel temel",
+"item": "Elastic wave attenuation.",
+"before": 0,
+"now": 3,
+"code": [
+"fem/bloch.py:PeriodicCell"
+],
+"tests": [
+"test_periodic_waves.py"
+],
+"note": "",
+"slice": "DY20"
+},
+{
+"wp": "WP11",
+"section": "11.1. Matematiksel temel",
+"item": "Local resonance.",
+"before": 0,
+"now": 3,
+"code": [
+"fem/bloch.py:PeriodicCell"
+],
+"tests": [
+"test_periodic_waves.py"
+],
+"note": "kütle içinde kütle zinciri ve ağlı hücre",
+"slice": "DY20"
+},
+{
+"wp": "WP11",
+"section": "11.1. Matematiksel temel",
+"item": "Bragg scattering.",
+"before": 0,
+"now": 3,
+"code": [
+"fem/bloch.py:PeriodicCell"
+],
+"tests": [
+"test_periodic_waves.py"
+],
+"note": "katmanlı ortam",
+"slice": "DY20"
+},
+{
+"wp": "WP11",
+"section": "11.1. Matematiksel temel",
+"item": "Stop bands.",
+"before": 0,
+"now": 3,
+"code": [
+"fem/bloch.py:BandGap"
+],
+"tests": [
+"test_periodic_waves.py"
+],
+"note": "bütün dalgalar için kanıtlı",
+"slice": "DY20"
+},
+{
+"wp": "WP11",
+"section": "11.1. Matematiksel temel",
+"item": "Dynamic homogenization.",
+"before": 0,
+"now": 1,
+"code": [
+"fem/bloch.py:PeriodicCell"
+],
+"tests": [
+"test_periodic_waves.py"
+],
+"note": "yalnız etkin kütle",
+"slice": "DY20"
+},
+{
+"wp": "WP11",
+"section": "11.1. Matematiksel temel",
+"item": "Frequency-dependent effective mass.",
+"before": 0,
+"now": 3,
+"code": [
+"fem/bloch.py:PeriodicCell"
+],
+"tests": [
+"test_periodic_waves.py"
+],
+"note": "",
+"slice": "DY20"
+},
+{
+"wp": "WP11",
+"section": "11.1. Matematiksel temel",
+"item": "Frequency-dependent effective stiffness.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP11",
+"section": "11.2. Tasarım",
+"item": "Bandgap maximization.",
+"before": 0,
+"now": 3,
+"code": [
+"optimization/band_gap.py:RelativeBandGap"
+],
+"tests": [
+"test_periodic_waves.py"
+],
+"note": "iki katı; delikli hücre tasarımı denenmedi",
+"slice": "DY20"
+},
+{
+"wp": "WP11",
+"section": "11.2. Tasarım",
+"item": "Target-frequency vibration isolation.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP11",
+"section": "11.2. Tasarım",
+"item": "Broadband vibration attenuation.",
+"before": 0,
+"now": 2,
+"code": [
+"optimization/band_gap.py:RelativeBandGap"
+],
+"tests": [
+"test_periodic_waves.py"
+],
+"note": "göreli genişlik; belli bir banda yerleştirme yok",
+"slice": "DY20"
+},
+{
+"wp": "WP11",
+"section": "11.2. Tasarım",
+"item": "Locally resonant lattices.",
+"before": 0,
+"now": 2,
+"code": [
+"fem/bloch.py:PeriodicCell"
+],
+"tests": [
+"test_periodic_waves.py"
+],
+"note": "çözümleme var, tasarım yok",
+"slice": "DY20"
+},
+{
+"wp": "WP11",
+"section": "11.2. Tasarım",
+"item": "Graded phononic structures.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP11",
+"section": "11.2. Tasarım",
+"item": "Anisotropic wave control.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP11",
+"section": "11.2. Tasarım",
+"item": "Waveguides.",
+"before": 0,
+"now": 2,
+"code": [
+"fem/bloch.py:PeriodicCell"
+],
+"tests": [
+"test_periodic_waves.py"
+],
+"note": "serbest yüzeyli şerit; hat kusuru yok",
+"slice": "DY20"
+},
+{
+"wp": "WP11",
+"section": "11.2. Tasarım",
+"item": "Multi-material dynamic metamaterials.",
+"before": 0,
+"now": 3,
+"code": [
+"optimization/band_gap.py:RelativeBandGap"
+],
+"tests": [
+"test_periodic_waves.py"
+],
+"note": "iki malzeme, ortak Poisson oranı",
+"slice": "DY20"
+},
+{
+"wp": "WP12",
+"section": "",
+"item": "Kütle.",
+"before": 3,
+"now": 3,
+"code": [
+"optimization/responses.py:Volume"
+],
+"tests": [
+"test_core.py"
+],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP12",
+"section": "",
+"item": "Statik rijitlik.",
+"before": 3,
+"now": 3,
+"code": [
+"optimization/responses.py:Compliance"
+],
+"tests": [
+"test_core.py"
+],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP12",
+"section": "",
+"item": "Gerilme.",
+"before": 3,
+"now": 3,
+"code": [
+"optimization/stress.py:FailureIndex"
+],
+"tests": [
+"test_stress.py"
+],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP12",
+"section": "",
+"item": "Doğal frekans.",
+"before": 2,
+"now": 3,
+"code": [
+"optimization/dynamics.py:FrequencyMargin",
+"optimization/dynamics.py:TrackedFrequency"
+],
+"tests": [
+"test_modal.py",
+"test_mode_identity.py"
+],
+"note": "",
+"slice": "DY9"
+},
+{
+"wp": "WP12",
+"section": "",
+"item": "Frekans bandı.",
+"before": 0,
+"now": 3,
+"code": [
+"optimization/band.py:ExcludedBand",
+"optimization/band.py:BandPeak"
+],
+"tests": [
+"test_band_design.py"
+],
+"note": "",
+"slice": "DY14"
+},
+{
+"wp": "WP12",
+"section": "",
+"item": "Modal participation.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP12",
+"section": "",
+"item": "Rezonans tepkisi.",
+"before": 1,
+"now": 3,
+"code": [
+"optimization/harmonic.py:HarmonicResponse",
+"optimization/band.py:BandPeak"
+],
+"tests": [
+"test_vibration.py",
+"test_band_design.py"
+],
+"note": "verilen frekans noktalarında",
+"slice": "DY14"
+},
+{
+"wp": "WP12",
+"section": "",
+"item": "Transient displacement.",
+"before": 1,
+"now": 1,
+"code": [
+"optimization/transient.py:DynamicCompliance"
+],
+"tests": [
+"test_transient_study.py"
+],
+"note": "yalnız zaman ortalaması",
+"slice": ""
+},
+{
+"wp": "WP12",
+"section": "",
+"item": "Transient stress.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP12",
+"section": "",
+"item": "Random vibration response.",
+"before": 0,
+"now": 2,
+"code": [
+"optimization/band.py:BandMeanSquare"
+],
+"tests": [
+"test_band_design.py"
+],
+"note": "bir yöndeki yanıtın RMS değeri; ızgara",
+"slice": "DY14"
+},
+{
+"wp": "WP12",
+"section": "",
+"item": "Shock response.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP12",
+"section": "",
+"item": "Fatigue damage.",
+"before": 0,
+"now": 3,
+"code": [
+"optimization/fatigue.py:FatigueIndex"
+],
+"tests": [
+"test_multiaxial_fatigue.py"
+],
+"note": "yük blokları; ölçülmüş ömür yok",
+"slice": "DY19"
+},
+{
+"wp": "WP12",
+"section": "",
+"item": "Crack growth.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP12",
+"section": "",
+"item": "Collapse load.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP12",
+"section": "",
+"item": "Thermal performance.",
+"before": 3,
+"now": 3,
+"code": [
+"optimization/thermal.py:TemperatureRatio"
+],
+"tests": [
+"test_steady_heat.py"
+],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP12",
+"section": "",
+"item": "Hasar toleransı.",
+"before": 2,
+"now": 2,
+"code": [
+"optimization/fail_safe.py:FailSafeCompliance"
+],
+"tests": [
+"test_fail_safe.py"
+],
+"note": "parça kaybı modeli",
+"slice": ""
+},
+{
+"wp": "WP12",
+"section": "",
+"item": "Eigenvalue aggregation.",
+"before": 3,
+"now": 3,
+"code": [
+"optimization/dynamics.py:MinEigenvalueKS"
+],
+"tests": [
+"test_modal.py"
+],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP12",
+"section": "",
+"item": "Cluster-invariant eigenvalue sensitivities.",
+"before": 0,
+"now": 3,
+"code": [
+"solvers/eigen_derivatives.py:group_rates",
+"optimization/band.py:ExcludedBand"
+],
+"tests": [
+"test_eigen_derivatives.py",
+"test_band_design.py"
+],
+"note": "",
+"slice": "DY6"
+},
+{
+"wp": "WP12",
+"section": "",
+"item": "Adjoint frequency-domain sensitivities.",
+"before": 2,
+"now": 3,
+"code": [
+"fem/harmonic.py:HarmonicElasticity",
+"optimization/band.py:BandPeak"
+],
+"tests": [
+"test_vibration.py",
+"test_band_design.py"
+],
+"note": "",
+"slice": "DY14"
+},
+{
+"wp": "WP12",
+"section": "",
+"item": "Transient adjoints.",
+"before": 2,
+"now": 2,
+"code": [
+"fem/dynamics_newmark.py:Newmark"
+],
+"tests": [
+"test_newmark.py"
+],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP12",
+"section": "",
+"item": "Complex-valued differentiation.",
+"before": 2,
+"now": 2,
+"code": [
+"fem/harmonic.py:HarmonicElasticity"
+],
+"tests": [
+"test_vibration.py"
+],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP12",
+"section": "",
+"item": "Topology derivatives.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP12",
+"section": "",
+"item": "Shape derivatives.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP12",
+"section": "",
+"item": "Multi-objective optimization.",
+"before": 2,
+"now": 2,
+"code": [
+"optimization/pareto.py:nondominated"
+],
+"tests": [
+"test_pareto.py"
+],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP12",
+"section": "",
+"item": "Robust optimization.",
+"before": 2,
+"now": 2,
+"code": [
+"optimization/robust.py:Robust"
+],
+"tests": [
+"test_robust.py"
+],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP12",
+"section": "",
+"item": "Reliability-based design optimization.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP12",
+"section": "",
+"item": "Chance constraints.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP12",
+"section": "",
+"item": "Worst-case design.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP12",
+"section": "",
+"item": "Risk-aware optimization.",
+"before": 2,
+"now": 2,
+"code": [
+"optimization/uq.py:ScenarioCompliance"
+],
+"tests": [
+"test_uq.py"
+],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP12",
+"section": "",
+"item": "Pareto frontier exploration.",
+"before": 2,
+"now": 2,
+"code": [
+"optimization/exploration.py:explore"
+],
+"tests": [
+"test_exploration.py"
+],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP13",
+"section": "",
+"item": "Density projection.",
+"before": 3,
+"now": 3,
+"code": [
+"design/chain.py:HeavisideProjection"
+],
+"tests": [
+"test_core.py"
+],
+"note": "genel ağda yok",
+"slice": ""
+},
+{
+"wp": "WP13",
+"section": "",
+"item": "Heaviside continuation.",
+"before": 3,
+"now": 3,
+"code": [
+"optimizers/schedule.py:BetaContinuation"
+],
+"tests": [
+"test_core.py"
+],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP13",
+"section": "",
+"item": "Robust eroded/intermediate/dilated formulations.",
+"before": 3,
+"now": 3,
+"code": [
+"optimization/robust.py:Robust"
+],
+"tests": [
+"test_robust.py"
+],
+"note": "ızgara",
+"slice": ""
+},
+{
+"wp": "WP13",
+"section": "",
+"item": "PDE filters.",
+"before": 3,
+"now": 3,
+"code": [
+"design/pde_filter.py:HelmholtzFilter"
+],
+"tests": [
+"test_pde_filter.py"
+],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP13",
+"section": "",
+"item": "Mesh-independent length-scale control.",
+"before": 2,
+"now": 2,
+"code": [
+"optimization/lengthscale.py:LocalVolume"
+],
+"tests": [
+"test_lengthscale.py"
+],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP13",
+"section": "",
+"item": "Minimum feature size.",
+"before": 2,
+"now": 2,
+"code": [
+"optimization/robust.py:Robust"
+],
+"tests": [
+"test_lengthscale.py"
+],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP13",
+"section": "",
+"item": "Maximum feature size.",
+"before": 2,
+"now": 2,
+"code": [
+"optimization/lengthscale.py:LocalVolume"
+],
+"tests": [
+"test_lengthscale.py"
+],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP13",
+"section": "",
+"item": "Connectivity.",
+"before": 2,
+"now": 2,
+"code": [
+"optimization/connectivity.py:one_body"
+],
+"tests": [
+"test_onebody.py"
+],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP13",
+"section": "",
+"item": "Overhang constraints.",
+"before": 2,
+"now": 2,
+"code": [
+"design/manufacturing.py:AMFilter"
+],
+"tests": [
+"test_manufacturing.py"
+],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP13",
+"section": "",
+"item": "Machining constraints.",
+"before": 1,
+"now": 1,
+"code": [
+"design/manufacturing.py:Casting"
+],
+"tests": [
+"test_manufacturing.py"
+],
+"note": "tek yön çekme",
+"slice": ""
+},
+{
+"wp": "WP13",
+"section": "",
+"item": "Casting constraints.",
+"before": 2,
+"now": 2,
+"code": [
+"design/manufacturing.py:Casting"
+],
+"tests": [
+"test_manufacturing.py"
+],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP13",
+"section": "",
+"item": "Manufacturing tolerances.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP13",
+"section": "",
+"item": "Stress singularity treatment.",
+"before": 2,
+"now": 2,
+"code": [
+"optimization/stress_singularity.py:assess_peak"
+],
+"tests": [
+"test_stress_singularity.py"
+],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP13",
+"section": "",
+"item": "Adaptive remeshing.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP13",
+"section": "",
+"item": "Level-set methods.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP13",
+"section": "",
+"item": "Body-fitted reanalysis.",
+"before": 2,
+"now": 2,
+"code": [
+"post/verify.py:reverify"
+],
+"tests": [
+"test_post_verify.py"
+],
+"note": "durağan",
+"slice": ""
+},
+{
+"wp": "WP13",
+"section": "",
+"item": "Shape optimization after topology optimization.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP14",
+"section": "",
+"item": "Matrix-free FEM.",
+"before": 2,
+"now": 2,
+"code": [
+"fem/elastic_gmg.py:ElasticityGMG"
+],
+"tests": [
+"test_gmg.py"
+],
+"note": "3-B ızgara, durağan",
+"slice": ""
+},
+{
+"wp": "WP14",
+"section": "",
+"item": "Sparse assembly optimization.",
+"before": 3,
+"now": 3,
+"code": [
+"fem/mesh/assembly.py:Pattern"
+],
+"tests": [
+"test_mesh_assembly.py"
+],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP14",
+"section": "",
+"item": "Element batching.",
+"before": 3,
+"now": 3,
+"code": [
+"fem/mesh/kernels.py:btcb"
+],
+"tests": [
+"test_element_products.py"
+],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP14",
+"section": "",
+"item": "Vectorized constitutive updates.",
+"before": 3,
+"now": 3,
+"code": [
+"core/conformance.py:check_law"
+],
+"tests": [
+"test_conformance.py"
+],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP14",
+"section": "",
+"item": "Algebraic multigrid.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP14",
+"section": "",
+"item": "Geometric multigrid.",
+"before": 2,
+"now": 2,
+"code": [
+"solvers/gmg.py:GMGSolver"
+],
+"tests": [
+"test_gmg.py"
+],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP14",
+"section": "",
+"item": "Domain decomposition.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP14",
+"section": "",
+"item": "Additive Schwarz.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP14",
+"section": "",
+"item": "Block preconditioners.",
+"before": 2,
+"now": 2,
+"code": [
+"solvers/saddle.py:SaddleOperator"
+],
+"tests": [
+"test_saddle.py"
+],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP14",
+"section": "",
+"item": "Schur complement methods.",
+"before": 1,
+"now": 1,
+"code": [
+"solvers/saddle.py:SaddleOperator"
+],
+"tests": [
+"test_saddle.py"
+],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP14",
+"section": "",
+"item": "Distributed sparse solvers.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP14",
+"section": "",
+"item": "GPU acceleration.",
+"before": 1,
+"now": 1,
+"code": [
+"solvers/gmg.py:GMGSolver"
+],
+"tests": [
+"test_gmg.py"
+],
+"note": "bu ortamda CUDA yok",
+"slice": ""
+},
+{
+"wp": "WP14",
+"section": "",
+"item": "Mixed-precision methods.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP14",
+"section": "",
+"item": "Iterative refinement.",
+"before": 3,
+"now": 3,
+"code": [
+"solvers/diagnostics.py:iterative_refinement"
+],
+"tests": [
+"test_solver_diagnostics.py"
+],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP14",
+"section": "",
+"item": "Deflation.",
+"before": 2,
+"now": 2,
+"code": [
+"solvers/gmg_deflation.py:IslandDeflation"
+],
+"tests": [
+"test_gmg.py"
+],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP14",
+"section": "",
+"item": "Krylov subspace recycling.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP14",
+"section": "",
+"item": "Corotational kernels.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP14",
+"section": "",
+"item": "Sparse eigensolvers.",
+"before": 2,
+"now": 2,
+"code": [
+"fem/modal.py:lowest_modes"
+],
+"tests": [
+"test_modal.py"
+],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP14",
+"section": "",
+"item": "Reduced-order modeling.",
+"before": 1,
+"now": 1,
+"code": [
+"optimization/rom.py:PODModel"
+],
+"tests": [
+"test_rom.py"
+],
+"note": "durağan",
+"slice": ""
+},
+{
+"wp": "WP14",
+"section": "",
+"item": "Component mode synthesis.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP14",
+"section": "",
+"item": "Craig–Bampton reduction.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP14",
+"section": "",
+"item": "Guyan reduction.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP14",
+"section": "",
+"item": "POD.",
+"before": 2,
+"now": 2,
+"code": [
+"optimization/rom.py:PODModel"
+],
+"tests": [
+"test_rom.py"
+],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP14",
+"section": "",
+"item": "Hyper-reduction.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP14",
+"section": "",
+"item": "Adaptive model order selection.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP14",
+"section": "",
+"item": "100.000 DOF.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP14",
+"section": "",
+"item": "250.000 DOF.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP14",
+"section": "",
+"item": "500.000 DOF.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP14",
+"section": "",
+"item": "1.000.000 DOF.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP14",
+"section": "",
+"item": "Donanım uygunsa daha büyük problemler.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP14",
+"section": "",
+"item": "Eleman türü ve ağ büyüklüğü.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP14",
+"section": "",
+"item": "Fizik modeli.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP14",
+"section": "",
+"item": "Matrisin sparsity özellikleri.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP14",
+"section": "",
+"item": "Çözücü türü.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP14",
+"section": "",
+"item": "Tolerans.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP14",
+"section": "",
+"item": "Artık.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP14",
+"section": "",
+"item": "İterasyon sayısı.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP14",
+"section": "",
+"item": "Donanım.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP14",
+"section": "",
+"item": "İş parçacığı sayısı.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP14",
+"section": "",
+"item": "Peak RAM ve VRAM.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP14",
+"section": "",
+"item": "Assembly time.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP14",
+"section": "",
+"item": "Factorization time.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP14",
+"section": "",
+"item": "Solve time.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP14",
+"section": "",
+"item": "Gradient time.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP14",
+"section": "",
+"item": "Total optimization time.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP15",
+"section": "15.1. Analitik doğrulama",
+"item": "Single-degree-of-freedom oscillator.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP15",
+"section": "15.1. Analitik doğrulama",
+"item": "Multi-degree-of-freedom systems.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP15",
+"section": "15.1. Analitik doğrulama",
+"item": "Damped oscillators.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP15",
+"section": "15.1. Analitik doğrulama",
+"item": "Euler–Bernoulli beams.",
+"before": 2,
+"now": 2,
+"code": [
+"tests/toporlogy/test_mesh_responses.py:"
+],
+"tests": [
+"test_mesh_responses.py"
+],
+"note": "frekans, burkulma",
+"slice": ""
+},
+{
+"wp": "WP15",
+"section": "15.1. Analitik doğrulama",
+"item": "Timoshenko beams.",
+"before": 2,
+"now": 2,
+"code": [
+"tests/toporlogy/test_timoshenko_cantilever.py:"
+],
+"tests": [
+"test_timoshenko_cantilever.py"
+],
+"note": "durağan",
+"slice": ""
+},
+{
+"wp": "WP15",
+"section": "15.1. Analitik doğrulama",
+"item": "Kirchhoff plates.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP15",
+"section": "15.1. Analitik doğrulama",
+"item": "Mindlin plates.",
+"before": 3,
+"now": 3,
+"code": [
+"fem/plate.py:MindlinPlate"
+],
+"tests": [
+"test_plate.py"
+],
+"note": "durağan",
+"slice": ""
+},
+{
+"wp": "WP15",
+"section": "15.1. Analitik doğrulama",
+"item": "Laminated plates.",
+"before": 3,
+"now": 3,
+"code": [
+"fem/laminated_shell.py:LaminatedShell"
+],
+"tests": [
+"test_laminated_shell.py"
+],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP15",
+"section": "15.1. Analitik doğrulama",
+"item": "Cylindrical shells.",
+"before": 3,
+"now": 3,
+"code": [
+"fem/laminated_shell.py:LaminatedShell"
+],
+"tests": [
+"test_cylinder.py"
+],
+"note": "burkulma",
+"slice": ""
+},
+{
+"wp": "WP15",
+"section": "15.1. Analitik doğrulama",
+"item": "Rotating beams.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP15",
+"section": "15.1. Analitik doğrulama",
+"item": "Coupled oscillators.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP15",
+"section": "15.1. Analitik doğrulama",
+"item": "Duffing oscillator.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP15",
+"section": "15.1. Analitik doğrulama",
+"item": "Parametrically excited oscillators.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP15",
+"section": "15.1. Analitik doğrulama",
+"item": "Fracture mechanics solutions.",
+"before": 2,
+"now": 2,
+"code": [
+"fem/mesh/jintegral.py:domain_integrals"
+],
+"tests": [
+"test_jintegral.py"
+],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP15",
+"section": "15.1. Analitik doğrulama",
+"item": "Klasik yorulma ve çatlak büyümesi çözümleri.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP15",
+"section": "15.2. Bağımsız yazılımlarla karşılaştırma",
+"item": "Abaqus.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP15",
+"section": "15.2. Bağımsız yazılımlarla karşılaştırma",
+"item": "CalculiX.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP15",
+"section": "15.2. Bağımsız yazılımlarla karşılaştırma",
+"item": "Code_Aster.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP15",
+"section": "15.2. Bağımsız yazılımlarla karşılaştırma",
+"item": "OpenSees.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP15",
+"section": "15.2. Bağımsız yazılımlarla karşılaştırma",
+"item": "NEML.",
+"before": 3,
+"now": 3,
+"code": [
+"tests/toporlogy/test_neml_crosscheck.py:"
+],
+"tests": [
+"test_neml_crosscheck.py"
+],
+"note": "bünye yasaları",
+"slice": ""
+},
+{
+"wp": "WP15",
+"section": "15.2. Bağımsız yazılımlarla karşılaştırma",
+"item": "scikit-fem.",
+"before": 3,
+"now": 3,
+"code": [
+"tests/toporlogy/test_skfem_crosscheck.py:"
+],
+"tests": [
+"test_skfem_crosscheck.py"
+],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP15",
+"section": "15.2. Bağımsız yazılımlarla karşılaştırma",
+"item": "pyfe3d.",
+"before": 3,
+"now": 3,
+"code": [
+"tests/toporlogy/test_shell_crosscheck.py:"
+],
+"tests": [
+"test_shell_crosscheck.py"
+],
+"note": "kabuk",
+"slice": ""
+},
+{
+"wp": "WP15",
+"section": "15.2. Bağımsız yazılımlarla karşılaştırma",
+"item": "SLEPc.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP15",
+"section": "15.2. Bağımsız yazılımlarla karşılaştırma",
+"item": "PETSc.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP15",
+"section": "15.2. Bağımsız yazılımlarla karşılaştırma",
+"item": "FEniCSx.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP15",
+"section": "15.2. Bağımsız yazılımlarla karşılaştırma",
+"item": "MOOSE.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP15",
+"section": "15.2. Bağımsız yazılımlarla karşılaştırma",
+"item": "Diğer uygun bilimsel açık kaynak yazılımlar.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP15",
+"section": "15.2. Bağımsız yazılımlarla karşılaştırma",
+"item": "Özfrekanslar ve mod şekilleri.",
+"before": 2,
+"now": 2,
+"code": [
+"tests/toporlogy/test_shell_crosscheck.py:"
+],
+"tests": [
+"test_shell_crosscheck.py",
+"test_modal.py"
+],
+"note": "kabuk frekansı pyfe3d ile %0,02",
+"slice": ""
+},
+{
+"wp": "WP15",
+"section": "15.2. Bağımsız yazılımlarla karşılaştırma",
+"item": "Sönümlü sistemler.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP15",
+"section": "15.2. Bağımsız yazılımlarla karşılaştırma",
+"item": "FRF eğrileri.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP15",
+"section": "15.2. Bağımsız yazılımlarla karşılaştırma",
+"item": "Modal katılım faktörleri.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP15",
+"section": "15.2. Bağımsız yazılımlarla karşılaştırma",
+"item": "Transient response.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP15",
+"section": "15.2. Bağımsız yazılımlarla karşılaştırma",
+"item": "Kompozit hasarı.",
+"before": 1,
+"now": 1,
+"code": [
+"tests/toporlogy/test_ply_damage.py:"
+],
+"tests": [
+"test_ply_damage.py"
+],
+"note": "deneyle, ikinci kodla değil",
+"slice": ""
+},
+{
+"wp": "WP15",
+"section": "15.2. Bağımsız yazılımlarla karşılaştırma",
+"item": "Nonlineer burkulma.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP15",
+"section": "15.2. Bağımsız yazılımlarla karşılaştırma",
+"item": "Göçme yükleri.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP15",
+"section": "15.2. Bağımsız yazılımlarla karşılaştırma",
+"item": "Çatlak büyümesi.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP15",
+"section": "15.2. Bağımsız yazılımlarla karşılaştırma",
+"item": "Yorulma ömrü.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP15",
+"section": "15.2. Bağımsız yazılımlarla karşılaştırma",
+"item": "Random vibration.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP15",
+"section": "15.3. Deneysel validasyon",
+"item": "NAFEMS benchmarkları.",
+"before": 1,
+"now": 1,
+"code": [
+"tests/toporlogy/test_laminated_shell.py:"
+],
+"tests": [
+"test_laminated_shell.py"
+],
+"note": "R0031, durağan",
+"slice": ""
+},
+{
+"wp": "WP15",
+"section": "15.3. Deneysel validasyon",
+"item": "NASA teknik raporları ve erişilebilir veri setleri.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP15",
+"section": "15.3. Deneysel validasyon",
+"item": "Sandviç panel deneyleri.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP15",
+"section": "15.3. Deneysel validasyon",
+"item": "Kompozit kupon deneyleri.",
+"before": 1,
+"now": 1,
+"code": [
+"optimization/measured_data.py:"
+],
+"tests": [
+"test_measured_data.py"
+],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP15",
+"section": "15.3. Deneysel validasyon",
+"item": "Modal testler.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP15",
+"section": "15.3. Deneysel validasyon",
+"item": "Deneysel FRF ölçümleri.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP15",
+"section": "15.3. Deneysel validasyon",
+"item": "Titreşim masası testleri.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP15",
+"section": "15.3. Deneysel validasyon",
+"item": "Yorulma deneyleri.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP15",
+"section": "15.3. Deneysel validasyon",
+"item": "Açık delik çekme ve basınç deneyleri.",
+"before": 2,
+"now": 2,
+"code": [
+"fem/mesh/open_hole.py:"
+],
+"tests": [
+"test_open_hole.py",
+"test_ply_damage.py"
+],
+"note": "yalnız çekme",
+"slice": ""
+},
+{
+"wp": "WP15",
+"section": "15.3. Deneysel validasyon",
+"item": "Silindir burkulması deneyleri.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP15",
+"section": "15.3. Deneysel validasyon",
+"item": "Delaminasyon deneyleri.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP15",
+"section": "15.3. Deneysel validasyon",
+"item": "Hasarlı yapıların dinamik testleri.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP15",
+"section": "15.4. Sayısal güvenilirlik",
+"item": "Code verification.",
+"before": 3,
+"now": 3,
+"code": [
+"fem/mesh/manufactured.py:"
+],
+"tests": [
+"test_fem_mms.py"
+],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP15",
+"section": "15.4. Sayısal güvenilirlik",
+"item": "Solution verification.",
+"before": 3,
+"now": 3,
+"code": [
+"optimization/stress_singularity.py:assess_peak"
+],
+"tests": [
+"test_stress_singularity.py"
+],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP15",
+"section": "15.4. Sayısal güvenilirlik",
+"item": "Experimental validation.",
+"before": 1,
+"now": 1,
+"code": [
+"optimization/measured_data.py:"
+],
+"tests": [
+"test_measured_data.py"
+],
+"note": "üç yayımlanmış deney",
+"slice": ""
+},
+{
+"wp": "WP15",
+"section": "15.4. Sayısal güvenilirlik",
+"item": "Manufactured solutions.",
+"before": 3,
+"now": 3,
+"code": [
+"fem/mesh/manufactured.py:"
+],
+"tests": [
+"test_fem_mms.py",
+"test_fem_mms_extended.py"
+],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP15",
+"section": "15.4. Sayısal güvenilirlik",
+"item": "Mesh convergence.",
+"before": 3,
+"now": 3,
+"code": [
+"post/verify.py:mesh_convergence"
+],
+"tests": [
+"test_t10_convergence.py"
+],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP15",
+"section": "15.4. Sayısal güvenilirlik",
+"item": "Time-step convergence.",
+"before": 3,
+"now": 3,
+"code": [
+"tests/toporlogy/test_history_time_convergence.py:"
+],
+"tests": [
+"test_history_time_convergence.py",
+"test_newmark.py"
+],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP15",
+"section": "15.4. Sayısal güvenilirlik",
+"item": "Frequency-grid convergence.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP15",
+"section": "15.4. Sayısal güvenilirlik",
+"item": "Modal truncation convergence.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP15",
+"section": "15.4. Sayısal güvenilirlik",
+"item": "Richardson extrapolation.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP15",
+"section": "15.4. Sayısal güvenilirlik",
+"item": "Grid Convergence Index.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP15",
+"section": "15.4. Sayısal güvenilirlik",
+"item": "Error estimators.",
+"before": 2,
+"now": 2,
+"code": [
+"fem/mesh/adaptivity.py:zz_indicators"
+],
+"tests": [
+"test_adaptivity.py"
+],
+"note": "2-B Poisson",
+"slice": ""
+},
+{
+"wp": "WP15",
+"section": "15.4. Sayısal güvenilirlik",
+"item": "Sensitivity verification.",
+"before": 3,
+"now": 3,
+"code": [
+"optimization/diagnostics.py:gradcheck"
+],
+"tests": [
+"test_gradients.py"
+],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP15",
+"section": "15.4. Sayısal güvenilirlik",
+"item": "Taylor remainder tests.",
+"before": 3,
+"now": 3,
+"code": [
+"tests/toporlogy/test_taylor_remainder.py:"
+],
+"tests": [
+"test_taylor_remainder.py"
+],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP15",
+"section": "15.4. Sayısal güvenilirlik",
+"item": "Fault injection.",
+"before": 3,
+"now": 3,
+"code": [
+"tests/toporlogy/test_fault_injection.py:"
+],
+"tests": [
+"test_fault_injection.py"
+],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP15",
+"section": "15.4. Sayısal güvenilirlik",
+"item": "Mutation testing.",
+"before": 1,
+"now": 1,
+"code": [
+"tests/toporlogy/test_exploration.py:"
+],
+"tests": [
+"test_exploration.py"
+],
+"note": "yalnız keşif dilimi, bir kez",
+"slice": ""
+},
+{
+"wp": "WP15",
+"section": "15.4. Sayısal güvenilirlik",
+"item": "Reproducibility tests.",
+"before": 3,
+"now": 3,
+"code": [
+"tests/toporlogy/test_baseline.py:"
+],
+"tests": [
+"test_baseline.py"
+],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP16",
+"section": "",
+"item": "Material parameter identification.",
+"before": 2,
+"now": 2,
+"code": [
+"optimization/material_identification.py:"
+],
+"tests": [
+"test_material_identification.py"
+],
+"note": "Uncertis'e bağlı değil",
+"slice": ""
+},
+{
+"wp": "WP16",
+"section": "",
+"item": "Modal model updating.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP16",
+"section": "",
+"item": "Structural health monitoring.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP16",
+"section": "",
+"item": "Experimental data assimilation.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP16",
+"section": "",
+"item": "Bayesian parameter estimation.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP16",
+"section": "",
+"item": "Fisher information.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP16",
+"section": "",
+"item": "Experimental design.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP16",
+"section": "",
+"item": "Optimal sensor placement.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP16",
+"section": "",
+"item": "Uncertainty propagation.",
+"before": 2,
+"now": 2,
+"code": [
+"optimization/uq.py:propagate"
+],
+"tests": [
+"test_uq.py"
+],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP16",
+"section": "",
+"item": "Reliability analysis.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP16",
+"section": "",
+"item": "Sensitivity analysis.",
+"before": 2,
+"now": 2,
+"code": [
+"optimization/uq.py:sobol_indices"
+],
+"tests": [
+"test_uq.py"
+],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP16",
+"section": "",
+"item": "Model discrepancy.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP16",
+"section": "",
+"item": "Goal-oriented inverse problems.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP17",
+"section": "Demonstrasyon A — Fırlatma yükleri altında uydu yapısı",
+"item": "Statik yük.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP17",
+"section": "Demonstrasyon A — Fırlatma yükleri altında uydu yapısı",
+"item": "Minimum doğal frekans.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP17",
+"section": "Demonstrasyon A — Fırlatma yükleri altında uydu yapısı",
+"item": "Rezonans ayırma marjı.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP17",
+"section": "Demonstrasyon A — Fırlatma yükleri altında uydu yapısı",
+"item": "Çok eksenli random vibration.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP17",
+"section": "Demonstrasyon A — Fırlatma yükleri altında uydu yapısı",
+"item": "Shock response.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP17",
+"section": "Demonstrasyon A — Fırlatma yükleri altında uydu yapısı",
+"item": "Kompozit dayanımı.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP17",
+"section": "Demonstrasyon A — Fırlatma yükleri altında uydu yapısı",
+"item": "Delaminasyon.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP17",
+"section": "Demonstrasyon A — Fırlatma yükleri altında uydu yapısı",
+"item": "Yorulma.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP17",
+"section": "Demonstrasyon A — Fırlatma yükleri altında uydu yapısı",
+"item": "Geometrik kusurlar.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP17",
+"section": "Demonstrasyon A — Fırlatma yükleri altında uydu yapısı",
+"item": "Üretilebilirlik.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP17",
+"section": "Demonstrasyon B — Titreşime dayanıklı kompozit braket",
+"item": "Statik compliance.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP17",
+"section": "Demonstrasyon B — Titreşime dayanıklı kompozit braket",
+"item": "Harmonik response.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP17",
+"section": "Demonstrasyon B — Titreşime dayanıklı kompozit braket",
+"item": "Dinamik gerilme.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP17",
+"section": "Demonstrasyon B — Titreşime dayanıklı kompozit braket",
+"item": "Fatigue lifetime.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP17",
+"section": "Demonstrasyon B — Titreşime dayanıklı kompozit braket",
+"item": "Kütle.",
+"before": 0,
+"now": 0,
+"code": [],
+"tests": [],
+"note": "",
+"slice": ""
+},
+{
+"wp": "WP17",
+"section": "Demonstrasyon D — Dinamik metamaterial",
+"item": "Dispersion relation.",
+"before": 0,
+"now": 3,
+"code": [
+"fem/bloch.py:PeriodicCell"
+],
+"tests": [
+"test_periodic_waves.py"
+],
+"note": "",
+"slice": "DY20"
+},
+{
+"wp": "WP17",
+"section": "Demonstrasyon D — Dinamik metamaterial",
+"item": "Bandgap.",
+"before": 0,
+"now": 3,
+"code": [
+"optimization/band_gap.py:RelativeBandGap"
+],
+"tests": [
+"test_periodic_waves.py"
+],
+"note": "",
+"slice": "DY20"
+},
+{
+"wp": "WP17",
+"section": "Demonstrasyon D — Dinamik metamaterial",
+"item": "Sonlu yapı FRF.",
+"before": 0,
+"now": 2,
+"code": [
+"fem/bloch.py:PeriodicCell"
+],
+"tests": [
+"test_periodic_waves.py"
+],
+"note": "boşluğun ortasında ve üç frekansta; bütün eğri değil",
+"slice": "DY20"
+},
+{
+"wp": "WP17",
+"section": "Demonstrasyon D — Dinamik metamaterial",
+"item": "Transmissibility.",
+"before": 0,
+"now": 3,
+"code": [
+"fem/bloch.py:PeriodicCell"
+],
+"tests": [
+"test_periodic_waves.py"
+],
+"note": "boşluk içinde, sönümsüz",
+"slice": "DY20"
+},
+{
+"wp": "WP17",
+"section": "Demonstrasyon D — Dinamik metamaterial",
+"item": "Kütle.",
+"before": 0,
+"now": 3,
+"code": [
+"optimization/band_gap.py:RelativeBandGap"
+],
+"tests": [
+"test_periodic_waves.py"
+],
+"note": "",
+"slice": "DY20"
+},
+{
+"wp": "WP17",
+"section": "Demonstrasyon D — Dinamik metamaterial",
+"item": "Statik rijitlik.",
+"before": 0,
+"now": 3,
+"code": [
+"optimization/band_gap.py:RelativeBandGap"
+],
+"tests": [
+"test_periodic_waves.py"
+],
+"note": "homojenleştirilmiş",
+"slice": "DY20"
+},
+{
+"wp": "EK",
+"section": "",
+"item": "Kütle merkezi: nokta kütleler, kapalı yüzey, ağ, ızgara, montaj.",
+"before": 2,
+"now": 3,
+"code": [
+"core/mass_properties.py:MassDistribution",
+"core/mass_properties.py:polyhedron_mass",
+"fem/mesh/kernels.py:cell_moments"
+],
+"tests": [
+"test_mass_distribution.py"
+],
+"note": "önce yalnız ızgara tasarımı",
+"slice": "DY1"
+},
+{
+"wp": "EK",
+"section": "",
+"item": "Atalet tensörü, paralel eksen, birleştirme ve çıkarma.",
+"before": 2,
+"now": 3,
+"code": [
+"core/mass_properties.py:MassDistribution"
+],
+"tests": [
+"test_mass_distribution.py"
+],
+"note": "",
+"slice": "DY1"
+},
+{
+"wp": "EK",
+"section": "",
+"item": "Asal eksenler, eşit momentler, eksenin belirsizliği ve türevi.",
+"before": 0,
+"now": 3,
+"code": [
+"core/mass_properties.py:principal_axes",
+"core/mass_properties.py:principal_rates"
+],
+"tests": [
+"test_mass_distribution.py"
+],
+"note": "",
+"slice": "DY1"
+},
+{
+"wp": "EK",
+"section": "",
+"item": "Fiziksel gerçekleştirilebilirlik (üçgen eşitsizliği, sözde atalet).",
+"before": 0,
+"now": 3,
+"code": [
+"core/mass_properties.py:MassDistribution"
+],
+"tests": [
+"test_mass_distribution.py"
+],
+"note": "",
+"slice": "DY1"
+},
+{
+"wp": "EK",
+"section": "",
+"item": "Statik ve dinamik balans, iki düzlemde düzeltme, yatak kuvvetleri.",
+"before": 0,
+"now": 3,
+"code": [
+"core/mass_properties.py:Unbalance"
+],
+"tests": [
+"test_mass_distribution.py"
+],
+"note": "",
+"slice": "DY1"
+},
+{
+"wp": "EK",
+"section": "",
+"item": "Tasarım kısıtı olarak merkez, atalet, spin kararlılığı ve eksen eğikliği; taşınan donanımla.",
+"before": 2,
+"now": 3,
+"code": [
+"optimization/mass_responses.py:SpinStability",
+"optimization/mass_responses.py:AxisTilt"
+],
+"tests": [
+"test_mass_distribution.py"
+],
+"note": "YAML yalnız ızgarada; kabuk yok",
+"slice": "DY1"
+},
+{
+"wp": "EK",
+"section": "",
+"item": "Bitmiş parçanın kütle raporu: tasarım, 0/1 geometri, yüzey.",
+"before": 0,
+"now": 2,
+"code": [
+"configuration/components/mechanical.py:mass_report"
+],
+"tests": [
+"test_mass_distribution.py"
+],
+"note": "",
+"slice": "DY1"
+},
+{
+"wp": "EK",
+"section": "",
+"item": "Serbest dönmenin kapalı çözümü: açısal hız ve yönelim.",
+"before": 0,
+"now": 3,
+"code": [
+"core/rigid_motion.py:FreeRotation"
+],
+"tests": [
+"test_rigid_motion.py"
+],
+"note": "",
+"slice": "DY2"
+},
+{
+"wp": "EK",
+"section": "",
+"item": "Açısal momentumu koruyan dönme integratörleri (2., 4., 6. mertebe).",
+"before": 0,
+"now": 3,
+"code": [
+"core/rigid_motion.py:integrate_rotation"
+],
+"tests": [
+"test_rigid_motion.py"
+],
+"note": "",
+"slice": "DY2"
+},
+{
+"wp": "EK",
+"section": "",
+"item": "Spin kararlılığı: üç eksen, iç sönüm, yutasyon frekansı.",
+"before": 0,
+"now": 3,
+"code": [
+"core/rigid_motion.py:spin_verdict"
+],
+"tests": [
+"test_rigid_motion.py"
+],
+"note": "",
+"slice": "DY2"
+},
+{
+"wp": "EK",
+"section": "",
+"item": "Kütleçekim gradyanı torku ve yörüngede küçük dönmeler.",
+"before": 0,
+"now": 3,
+"code": [
+"core/rigid_motion.py:gravity_gradient_torque",
+"core/rigid_motion.py:libration_eigenvalues"
+],
+"tests": [
+"test_rigid_motion.py"
+],
+"note": "dairesel yörünge",
+"slice": "DY2"
+},
+{
+"wp": "EK",
+"section": "",
+"item": "Şekil değiştiren cismin momentumu, ortalama eksenleri ve dönen çerçevesi.",
+"before": 0,
+"now": 3,
+"code": [
+"fem/body_motion.py:BodyMotion"
+],
+"tests": [
+"test_body_motion.py"
+],
+"note": "",
+"slice": "DY3"
+},
+{
+"wp": "EK",
+"section": "",
+"item": "Tutulmayan cisim fiziği: yükü tasarımın ataleti dengeler; türevleriyle.",
+"before": 0,
+"now": 3,
+"code": [
+"fem/free_body.py:FreeBodyElasticity"
+],
+"tests": [
+"test_body_motion.py"
+],
+"note": "YAML physics free_body; düzenli ızgara",
+"slice": "DY3"
+}
+]

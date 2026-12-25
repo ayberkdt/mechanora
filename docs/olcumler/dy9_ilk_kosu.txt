@@ -1,0 +1,103 @@
+DI1 phase 1.2212453270876722e-15 turned span 2.8199664825478976e-14 worst single MAC 0.09091785106335933 nested (0.9999999999999996, 0.3333333333333332) angle 9.999932602741211e-13 lowest coordinate MAC 0.4002817291698125 median 0.9318856014101852
+FDI2 largest index 0.9995661605206074 at m₂ = 2.0 smallest gap at 2.0 ends 0.0008295278727774116 0.009921531635466994 κ [[-0.375     0.375   ]
+ [ 0.390625 -0.390625]] [-0.375    -0.390625] without coupling [0.0, 0.0, 0.0]
+.DI3 error 1.4654943925052066e-14 crossings 4 of 6 calls 9 by number 3.463092806235278 veering: order [0 1] values 11 sharp [1 0] 4 []
+FDI4 crossing at 0.8242337084262172 eigenvalues [0.00020594 0.00020594 0.00252375] (error, place, share) [(-1.0723822940761352e-09, 1, 1.0), (8.268925544285821e-10, 1, 1.0), (3.1212121776036383e-10, 2, 1.0), (-1.4123990865755331e-09, 2, 1.0), (1.7113803707502484e-09, 2, 1.0)] slopes by number -0.0017097209595567234 -0.0048328739401474335 general direction -1.3115523112006144e-09 share 0.9977991538027873
+.DI5 (first, last, steps back, place, share) {'by number': (np.float64(0.0021484839958804103), 0.013810927742962015, 0, [], []), 'by shape': (np.float64(0.0021484839958804103), 0.010984099075777949, 6, [5], [0.8116520265539062])}
+.DI6 complex [1.02916737 1.44481065 1.75904544 2.02498637] 0.999870419218032
+.
+=================================== FAILURES ===================================
+_____________________________ test_di1_comparisons _____________________________
+
+    def test_di1_comparisons() -> None:
+        """Invariance to scale, sign and phase, to a turn inside a span; a local change found by its coordinates; finding F2: an
+        angle of 1e-12 is resolved."""
+        rng = RNG(1)
+        n = 30
+        B = rng.normal(size=(n, n))
+        M = B @ B.T + n * np.eye(n)
+        A = rng.normal(size=(n, 3)) + 1j * rng.normal(size=(n, 3))
+        phase = np.exp(1j * rng.uniform(0, 6, 3)) * rng.uniform(0.1, 9, 3)
+        e1 = np.abs(np.diag(mac(A, A * phase, M)) - 1).max() + np.abs(mac(A, A * phase, M) - mac(A, A, M)).max()
+        R = A.real
+        T = rng.normal(size=(3, 3))
+        e2 = abs(subspace_mac(R, R @ T, M) - 1)
+        single = np.diag(mac(R, R @ np.linalg.qr(T)[0], M)).min()
+        nested = subspace_mac(R[:, :1], R, M), subspace_mac(R, R[:, :1], M)
+        Q = np.linalg.qr(rng.normal(size=(n, 4)))[0]
+        t = 1e-12
+        tilted = np.column_stack([np.cos(t) * Q[:, 0] + np.sin(t) * Q[:, 2], Q[:, 1]])
+        angle = subspace_angle(Q[:, :2], tilted)
+        d = Domain((20, 2), h=1.0)
+        m = Modal(d, d.dofs(np.flatnonzero(np.asarray(d.node_coords())[:, 0] == 0)))
+        E = np.ones(d.ne)
+        E2 = E.copy()
+        hit = np.arange(24, 28)                                                                    # elements at a quarter to a third
+        E2[hit] = 0.1
+        P, S = (m.modes_numpy(e, E, 4)[1] for e in (E, E2))
+        S = S * np.sign(np.einsum("ij,ij->j", P, S))
+        c = coordinate_mac(np.diff(P[1::2][:, :], axis=0), np.diff(S[1::2][:, :], axis=0))
+        print("DI1 phase", e1, "turned span", e2, "worst single MAC", single, "nested", nested, "angle", angle, "lowest coordinate MAC", np.nanmin(c), "median", np.nanmedian(c))
+        assert e1 <= 1e-12 and e2 <= 1e-12 and single <= 0.9 and abs(nested[0] - 1) <= 1e-12 and abs(nested[1] - 1 / 3) <= 1e-12
+>       assert abs(angle / t - 1) <= 1e-3 and np.nanmin(c) <= 0.9 and np.nanmedian(c) >= 0.95
+E       assert (6.739725878834868e-06 <= 0.001 and np.float64(0.4002817291698125) <= 0.9 and np.float64(0.9318856014101852) >= 0.95)
+E        +  where 6.739725878834868e-06 = abs(((9.999932602741211e-13 / 1e-12) - 1))
+E        +  and   np.float64(0.4002817291698125) = <function nanmin at 0x7fda8ad306b0>(array([       nan,        nan, 0.98827916, 0.95440156, 0.95440156,\n       0.98432778, 0.95137885, 0.95137885, 0.980091...6186541, 0.93241902,\n       0.93241902, 0.95701746, 0.92787197, 0.92787197, 0.95653918,\n       0.93496463, 0.93496463]))
+E        +    where <function nanmin at 0x7fda8ad306b0> = np.nanmin
+E        +  and   np.float64(0.9318856014101852) = <function nanmedian at 0x7fda8ad31430>(array([       nan,        nan, 0.98827916, 0.95440156, 0.95440156,\n       0.98432778, 0.95137885, 0.95137885, 0.980091...6186541, 0.93241902,\n       0.93241902, 0.95701746, 0.92787197, 0.92787197, 0.95653918,\n       0.93496463, 0.93496463]))
+E        +    where <function nanmedian at 0x7fda8ad31430> = np.nanmedian
+
+tests/toporlogy/test_mode_identity.py:55: AssertionError
+______________________________ test_di3_following ______________________________
+
+    def test_di3_following() -> None:
+        """Six modes whose curves cross many times, hidden by a rotation: every curve is found, with every crossing; two that
+        veer keep their places; an exchange within less than the smallest step is reported."""
+        rng = RNG(3)
+        n = 9
+        Q = np.linalg.qr(rng.normal(size=(n, n)))[0]
+        a, b = rng.uniform(1, 5, n), rng.uniform(-3, 3, n)
+        a[6:] += 40.0
+        true = lambda p: a + b * p + np.sin(3 * p + np.arange(n))                                               # noqa: E731
+        calls = [0]
+    
+        def modes(p: float) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+            calls[0] += 1
+            lam, V = sla.eigh((Q * true(p)) @ Q.T)
+            return lam, V, np.eye(n)
+        grid = np.linspace(0, 2, 9)
+        f = follow_modes(modes, grid, 6)
+        first = np.argsort(true(0.0))[:6]
+        err = max(float(np.abs(f.lam[s] - true(float(p))[first]).max()) for s, p in enumerate(f.p))
+        fine = np.linspace(0, 2, 20001)
+        curves = np.array([true(float(p))[first] for p in fine])
+        want = sum(int((np.diff(np.sign(curves[:, i] - curves[:, j])) != 0).sum()) for i in range(6) for j in range(i))
+        naive = np.abs(np.array([np.sort(true(float(p)))[:6] for p in grid]) - np.array([true(float(p))[first] for p in grid])).max()
+    
+        def pair(s: float) -> Any:
+            def at(p: float) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+                K = np.array([[1 + p, s, 0], [s, 2 - p, 0], [0, 0, 9.0]])
+                lam, V = np.linalg.eigh(K)
+                return lam, V, np.eye(3)
+            return at
+        veer = follow_modes(pair(0.05), [0.0, 0.25, 0.5, 0.75, 1.0], 2)
+        sharp = follow_modes(pair(1e-7), [0.0, 0.3, 0.7, 1.0], 2)
+        print("DI3 error", err, "crossings", len(f.crossings), "of", want, "calls", calls[0], "by number", naive, "veering: order", veer.order[-1],
+              "values", len(veer.p), "sharp", sharp.order[-1], len(sharp.p), sharp.unclear)
+>       assert err <= 1e-9 and len(f.crossings) == want >= 5 and naive >= 0.5
+E       assert (1.4654943925052066e-14 <= 1e-09 and 4 == 6)
+E        +  where 4 = len([(0.625, 0, 1), (1.375, 0, 1), (1.375, 1, 2), (1.875, 0, 2)])
+E        +    where [(0.625, 0, 1), (1.375, 0, 1), (1.375, 1, 2), (1.875, 0, 2)] = Followed(p=array([0.  , 0.25, 0.5 , 0.75, 1.  , 1.25, 1.5 , 1.75, 2.  ]), lam=array([[ 0.24860584,  2.7640463 ,  3.067..., 1.],\n       [1., 1., 1., 1., 1., 1.],\n       [1., 1., 1., 1., 1., 1.],\n       [1., 1., 1., 1., 1., 1.]]), unclear=[]).crossings
+
+tests/toporlogy/test_mode_identity.py:117: AssertionError
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+FAILED tests/toporlogy/test_mode_identity.py::test_di1_comparisons - assert (...
+FAILED tests/toporlogy/test_mode_identity.py::test_di3_following - assert (1....
+2 failed, 4 passed in 4.82s

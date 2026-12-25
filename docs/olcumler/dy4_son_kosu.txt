@@ -1,0 +1,23 @@
+DE1 random pencils 480 wrong 0 refused 0
+DE1 grid 2-D 624 wrong 0 of 50 refused at eigenvalues 10 of 10
+DE1 grid 3-D, free 648 wrong 0 of 50 refused at eigenvalues 10 of 10
+DE1 mesh 1102 wrong 0 of 50 refused at eigenvalues 10 of 10
+DE1 mesh, own order 1102 wrong 0 of 50 refused at eigenvalues 10 of 10
+DE1 shell 378 wrong 0 of 50 refused at eigenvalues 10 of 10
+.DE2 cases 180 incomplete before 2 now 0 same bits 178 further solutions 31.466666666666665 90
+.DE3 cases 72 incomplete before 10 now 0
+.DE4 incomplete before 7 now 0 of 40; band 48 missed by the first run 0
+.DE5 largest 40 (modes, factorisations, missed, error, angle) [(26, 3, 0, 2.7e-15, 1.8e-14), (51, 5, 0, 1.4e-15, 2.9e-14), (0, 2, 0, 0.0, 0.0), (0, 2, 0, 0.0, 0.0), (26, 3, 0, 7.4e-15, 2.2e-13), (50, 5, 0, 2.1e-15, 2.6e-13), (0, 2, 0, 0.0, 0.0), (18, 3, 0, 2.5e-15, 1.9e-14)]
+.DE5 largest 5 (modes, factorisations, missed, error, angle) [(26, 18, 0, 2.8e-15, 1.9e-14), (51, 40, 0, 1.7e-15, 3.3e-14), (0, 2, 0, 0.0, 0.0), (0, 2, 0, 0.0, 0.0), (26, 50, 0, 8.2e-15, 2.2e-13), (50, 36, 0, 2.6e-15, 8.2e-14), (0, 2, 0, 0.0, 0.0), (18, 11, 0, 2.4e-15, 5.8e-14)]
+.DE6 values 1080 largest error over bound 0.2132835764822127 sine over bound 0.23068340025320636 two by two 0.9476368012969149 claimed gap -0.00025125628140703526 -0.0024937810560445137
+DE6 cube: modes below 1.237460738856125 11 widest bound 5.329070518200751e-15 groups [3, 3, 3, 2]
+.DE6b values 600 largest error over half width 0.5323711798458338
+..
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+9 passed in 26.35s

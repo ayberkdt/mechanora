@@ -1,0 +1,66 @@
+DV1 differences 3.5881595472631034e-09 bordered system 6.855023166306494e-14 structure 1.6916572219170498e-14 iterations [4, 7, 7, 10, 13, 14]
+.DV2 pair [0, 1] rates [-0.00819943 -0.00512763] 6.525063366761307e-06 span 1.1713625547824655e-10 split by 1.4439823114997807e-08 span 2.176813460541335e-10
+.DV3 single (error, elements against matrices, iterations) {0: (-1.9498169745446603e-10, -2.142730437526552e-14, 4), 2: (-1.690592110747957e-10, -5.440092820663267e-15, 7), 5: (1.8481105534817743e-10, 8.881784197001252e-16, 14)} double pair -2.0025425762071336e-11
+FDV4 closed form 3.3728575488112256e-13 differences 1.6838459405737694e-07
+.DV5 5.247158332357992e-10
+..
+=================================== FAILURES ===================================
+_______________________ test_dv3_adjoint_in_all_elements _______________________
+
+    def test_dv3_adjoint_in_all_elements() -> None:
+        """Functions of vectors and eigenvalues in the moduli and densities of all elements against differences: agreement with a
+        target shape, share of the kinetic energy in a region; and an invariant of a double pair."""
+        rng, out = RNG(4), {}
+        m, E, r = structure()
+        lam, P = m.solve_numpy(E, r, 8)
+        K, M = m.stiffness(E), m.mass_matrix(r)
+        t = rng.normal(size=P.shape[0])
+        half = np.zeros(E.size)
+        half[E.size // 2:] = 1.0
+        W = m.mass_matrix(half)
+        v, w = rng.normal(size=E.size), rng.normal(size=E.size)
+    
+        def value(p: float, i: int) -> float:
+            s, V = sla.eigh(m.stiffness(E + p * v).toarray(), m.mass_matrix(r + p * w).toarray(), subset_by_index=[0, 7])
+            x = V[:, i]
+            return float((t @ x) ** 2 * 1e-3 + 3.0 * (x @ (W @ x)) + s[i] * 7.0)
+        for i in (0, 2, 5):
+            x = P[:, i]
+            a = mode_adjoint(K, M, m.solver.solve, lam, P, [i], 7.0, 2e-3 * (t @ x) * t + 6.0 * (W @ x))
+            A, R = m.full_modes(a.left), m.full_modes(a.right)
+            kq = np.einsum("eak,ab,ebk->ek", A[m.edof], m.KE * m.geom, R[m.edof]).sum(1)                          # per element, one pass
+            mq = -np.einsum("eak,ab,ebk,k->e", A[m.edof], m.ME * m.mgeom, R[m.edof], a.lam) - 0.5 * np.einsum(
+                "eak,ab,ebk,k->e", R[m.edof], m.ME * m.mgeom, R[m.edof], a.share)
+            want = fd4(lambda p, i=i: value(p, i), 1e-3)                                                       # type: ignore[misc]
+            got = float(kq @ v + mq @ w)
+            out[i] = (got / want - 1, a.rate(m.stiffness(v), m.mass_matrix(w)) / got - 1, a.iterations)
+        m, E, r = structure(True)
+        lam, P = m.solve_numpy(E, r, 12)
+        K, M = m.stiffness(E), m.mass_matrix(r)
+        pair = next([i, i + 1] for i in range(10) if lam[i + 1] - lam[i] < 1e-10 * lam[i])
+        half = np.zeros(E.size)
+        half[E.size // 2:] = 1.0
+        W, v, w = m.mass_matrix(half), rng.normal(size=E.size), rng.normal(size=E.size)
+    
+        def both(p: float) -> float:
+            s, V = sla.eigh(m.stiffness(E + p * v).toarray(), m.mass_matrix(r + p * w).toarray(), subset_by_index=[0, 11])
+            return float(np.einsum("ij,ij->", V[:, pair], W @ V[:, pair]) + 2.0 * s[pair].sum())
+        a = mode_adjoint(K, M, m.solver.solve, lam, P, pair, 2.0, 2.0 * (W @ P[:, pair]))
+        e = a.rate(m.stiffness(v), m.mass_matrix(w)) / fd4(both, 1e-3) - 1
+        print("DV3 single (error, elements against matrices, iterations)", out, "double pair", e)
+        assert max(abs(x[0]) for x in out.values()) <= 1e-6 and max(abs(x[1]) for x in out.values()) <= 1e-10 and abs(e) <= 1e-6
+>       with pytest.raises(ValueError, match="are turned"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/toporlogy/test_eigen_derivatives.py:163: Failed
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+FAILED tests/toporlogy/test_eigen_derivatives.py::test_dv3_adjoint_in_all_elements
+1 failed, 5 passed in 0.53s

@@ -49,6 +49,7 @@ from toporlogy.core.domain import Domain, require_grid
 from toporlogy.fem.elastic import Elasticity
 from toporlogy.fem.mechanisms import check_moduli
 from toporlogy.solvers.direct import DirectSolver
+from toporlogy.solvers.eigen_count import complement, with_missed
 
 __all__ = ["Modal", "element_mass", "find_clusters", "lowest_modes", "RepeatedEigenvalueWarning", "SPLU_MAX_DOF"]
 
@@ -110,16 +111,35 @@ def find_clusters(lam: np.ndarray, rel_tol: float) -> list[np.ndarray]:
 def lowest_modes(K: sp.spmatrix, M: sp.spmatrix, solve: Callable[[np.ndarray], np.ndarray], k: int, sigma: float = 0.0,
                  tol: float = 0.0) -> tuple[np.ndarray, np.ndarray]:
     """Lowest ``k`` eigenpairs of K φ = λ M φ by shift-invert Lanczos: λ (k,) ascending, M-orthonormal Φ (n, k).
-    ``solve(b)`` applies (K − σM)⁻¹ to one vector."""
+    ``solve(b)`` applies (K − σM)⁻¹ to one vector; ``sigma`` lies below λ₁. One Lanczos run can miss copies of repeated
+    eigenvalues; a second, short one in the complement of the first finds them
+    (:func:`~toporlogy.solvers.eigen_count.with_missed`)."""
     nf = K.shape[0]
-    op = spla.LinearOperator((nf, nf), matvec=solve, dtype=float)
     v0 = np.random.default_rng(0).standard_normal(nf)
-    ncv = min(nf, max(2 * k + 1, k + 16))
-    _, V = spla.eigsh(K, k=k, M=M, sigma=sigma, which="LM", OPinv=op, tol=tol, ncv=ncv, v0=v0)
-    # Rayleigh–Ritz in span(V): exact M-orthonormality and refined eigenvalues.
-    Kr, Mr = V.T @ (K @ V), V.T @ (M @ V)
-    lam, Q = sla.eigh(0.5 * (Kr + Kr.T), 0.5 * (Mr + Mr.T))
-    return lam, V @ Q
+
+    def run(inverse: Callable[[np.ndarray], np.ndarray], m: int, start: np.ndarray, eps: float) -> np.ndarray:
+        op = spla.LinearOperator((nf, nf), matvec=inverse, dtype=float)
+        return np.asarray(spla.eigsh(K, k=m, M=M, sigma=sigma, which="LM", OPinv=op, tol=eps,
+                                     ncv=min(nf, max(2 * m + 1, m + 16)), v0=start)[1])
+
+    def rayleigh_ritz(V: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+        # in span(V): exact M-orthonormality and refined eigenvalues
+        Kr, Mr = V.T @ (K @ V), V.T @ (M @ V)
+        lam, Q = sla.eigh(0.5 * (Kr + Kr.T), 0.5 * (Mr + Mr.T))
+        return lam, V @ Q
+
+    def outside(_: np.ndarray, Phi: np.ndarray, x: np.ndarray, eps: float) -> tuple[float, np.ndarray]:
+        y = run(complement(solve, M, Phi), 1, x, eps)[:, 0]
+        return float(1.0 / ((y @ (K @ y)) / (y @ (M @ y)) - sigma)), y
+
+    def ritz(V: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+        lam, V = rayleigh_ritz(V)
+        return 1.0 / (lam - sigma), V
+    lam, Phi = rayleigh_ritz(run(solve, k, v0, tol))
+    if k >= nf - 1 or not lam[0] > sigma:                                  # everything, or a shift inside the spectrum
+        return lam, Phi
+    _, full, missed = with_missed(1.0 / (lam - sigma), Phi, outside, ritz, v0[::-1], tol)
+    return rayleigh_ritz(full) if missed else (lam, Phi)
 
 
 class Modal:
@@ -256,6 +276,24 @@ class Modal:
             M = (M + sp.diags(self.point_mass)).tocsr()
         return M
 
+    def _mass_forces(self, rho: np.ndarray, ve: np.ndarray) -> np.ndarray:
+        """ρ_e M_e v_e per element (na, nloc)."""
+        return np.asarray((self.mgeom * rho)[:, None] * (ve @ self.ME))
+
+    def whole_mass(self, rho_active: np.ndarray) -> spla.LinearOperator:
+        """The mass matrix over all degrees of freedom of the box, those of the supports included, as an operator. A
+        total mass, a momentum and the load of a moving base need it: :meth:`mass_matrix` leaves out what hangs between
+        the supports and the free nodes. Point masses sit on free degrees of freedom."""
+        rho, n = np.asarray(rho_active, float), int(self.domain.ndof)
+
+        def times(v: np.ndarray) -> np.ndarray:
+            v = np.asarray(v, float).reshape(-1)
+            out = np.bincount(self.edof.ravel(), weights=self._mass_forces(rho, v[self.edof]).ravel(), minlength=n)
+            if np.any(self.point_mass):
+                out[self.free] += self.point_mass * v[self.free]
+            return np.asarray(out)
+        return spla.LinearOperator((n, n), matvec=times, rmatvec=times, dtype=float)
+
     # ------------------------------------------------------------------ eigen solve (NumPy)
     def solve_numpy(self, E_active: np.ndarray, rho_active: np.ndarray, k: int) -> tuple[np.ndarray, np.ndarray]:
         """Lowest ``k`` eigenpairs: λ (k,) ascending and M-orthonormal Φ (n_free, k)."""
@@ -280,6 +318,12 @@ class Modal:
         self.n_eigen_solves += 1
         return lowest_modes(K, M, self.solver.solve, k, self.sigma, self.tol)
 
+    def static(self, E_active: np.ndarray, b: np.ndarray) -> np.ndarray:
+        """K(E)⁻¹ b on the free DOFs (n_free,) or (n_free, k)."""
+        full = np.zeros((self.domain.ndof, *np.shape(b)[1:]))
+        full[self.free] = b
+        return np.asarray(self.elastic.solve_numpy(np.asarray(E_active, float), full))[self.free].reshape(np.shape(b))
+
     def full_modes(self, Phi: np.ndarray) -> np.ndarray:
         """Free-DOF vectors (n_free, k) → box numbering (ndof, k), zeros on fixed / unused DOFs."""
         out = np.zeros((self.domain.ndof, Phi.shape[1]))
@@ -300,6 +344,14 @@ class Modal:
             kq = self.geom * self.elastic.element_energy(modes)
         mq = self.mgeom * np.einsum("eak,ab,ebk->ek", Pe, self.ME, Pe)
         return kq, mq
+
+    def element_bilinear(self, A: np.ndarray, B: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+        """The forms of :meth:`element_modal_energies` for two sets of vectors on the free DOFs (n_free, k): a_eᵀK_e b_e
+        and a_eᵀM_e b_e (na, k), from the squares of sum and difference."""
+        a, b = np.linalg.norm(A, axis=0), np.linalg.norm(B, axis=0)
+        s = np.where((a > 0.0) & (b > 0.0), b / np.maximum(a, 1e-300), 1.0)                      # vectors of one length
+        (kp, mp), (km, mm) = (self.element_modal_energies(self.full_modes(A * s + t * B)) for t in (1.0, -1.0))
+        return 0.25 * (kp - km) / s, 0.25 * (mp - mm) / s
 
     # ------------------------------------------------------------------ autograd
     def density(self, xphys: torch.Tensor) -> torch.Tensor:

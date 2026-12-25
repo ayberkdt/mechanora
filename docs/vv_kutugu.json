@@ -1756,6 +1756,26 @@
    "resolution": "sınır belgelendi: bant deliğin yarısından yüksekse ValidityWarning. İkinci laboratuvarın dört deliği kör koşuda −%1,1 ile +%7,9 arasında (PD10). Kayıtlı ölçüt korunuyor",
    "record": "docs/foundations/prereg/SD3_ply_damage.md",
    "slow": true
+  },
+  {
+   "nodeid": "tests/toporlogy/test_multiaxial_fatigue.py::test_fa5_two_peaks_as_registered",
+   "kind": "pre-registered check failed (limit of a published fit)",
+   "model_backend": "core.spectral_fatigue (CPU)",
+   "reason": "iki tepeli spektrumda k = 5 için Tovo–Benasciutti hasarı sayılan hasarın 0,845 katı, istenen 0,85–1,15; on altı adet 400 s geçmişte standart hata %2,7",
+   "risk": "medium",
+   "resolution": "iki tepeli spektrumlar için ayrı bir formül (ör. iki modlu yöntem) ya da simüle edilmiş geçmişte sayım; o güne kadar dar bant hasarı güvenli taraftadır",
+   "record": "docs/foundations/prereg/DY19_fatigue.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_multiaxial_fatigue.py::test_fa6_damage_as_registered",
+   "kind": "pre-registered check failed (limit of a published fit)",
+   "model_backend": "core.spectral_fatigue (CPU)",
+   "reason": "en kötü düzlemdeki kesme gerilmesinin spektral hasarı sayılanın 0,816 katı, istenen 0,85–1,15; düzlem doğru, sapma tek süreç formülünün geniş banttaki sapmasıdır",
+   "risk": "medium",
+   "resolution": "geniş bant için sayımla ölçeklenmiş hasar ya da daha iyi bir formül; düzlemin seçimi etkilenmiyor",
+   "record": "docs/foundations/prereg/DY19_fatigue.md",
+   "slow": false
   }
  ],
  "skips": [

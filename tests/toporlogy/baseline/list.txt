@@ -91,7 +91,7 @@ interpolation  - physical density -> element modulus (7)
 solver  - linear solver (1)
   direct  method=auto
 
-physics  - physics model (state solve) (13)
+physics  - physics model (state solve) (14)
   conjugate_heat        viscosity=? [force*time/length^2]  alpha_max=? [force*time/length^4]
                         k_fluid=? [power/length/temperature]  k_solid=? [power/length/temperature]
                         heat_capacity=? [energy/length^3/temperature]  density=0.0 [mass/length^3]
@@ -109,6 +109,8 @@ physics  - physics model (state solve) (13)
   flow                  viscosity=? [force*time/length^2]  alpha_max=? [force*time/length^4]
                         density=0.0 [mass/length^3]  inlets=null  outlets=null  symmetry=null
                         warm_start=true  rtol=1e-10  max_iter=30  element=null
+  free_body             element=null  solver=direct  mass=linear  rhomin_ratio=0.0
+                        mass_threshold=0.1  mass_q=6.0  added_mass=0.0 [mass]  added_mass_at=null
   heat_conduction       conductivity=1.0 [power/length/temperature]
                         source_density=0.0 [power/length^3]  power=0.0 [power]  source=null
                         sink_temperature=0.0 [temperature]  surfaces=null  interface=null
@@ -137,10 +139,21 @@ physics  - physics model (state solve) (13)
                         source_density=0.0 [power/length^3]  power=0.0 [power]  source=null
                         element=null  checkpoint_every=null
 
-response  - objective or constraint response (40)
+response  - objective or constraint response (49)
+  axis_tilt                     axis=z  masses=null [mass]  positions=null [length]
+  band_gap                      band=?  density_ratio=?  phases=edges  per=4  upper=3  p=100.0
+  band_peak                     band=?  where=null  direction=null  base=null  kind=displacement
+                                loss_factor=0.02  alpha=0.0  beta=0.0  mass=two_range
+                                added_mass=0.0 [mass]  added_mass_at=null  p=12.0
+  band_rms                      band=?  where=null  direction=null  base=null  kind=displacement
+                                loss_factor=0.02  alpha=0.0  beta=0.0  mass=two_range
+                                added_mass=0.0 [mass]  added_mass_at=null  spectrum=null
+  band_stress                   band=?  base=null  loss_factor=0.02  alpha=0.0  beta=0.0
+                                mass=two_range  added_mass=0.0 [mass]  added_mass_at=null  P=8.0
+                                relax=0.5  most=3
   buckling                      load_factor=null  n_modes=6  rho=50.0  case=0  penal_g=3.0
                                 scale=null  preload_case=null  exclude=null
-  centre_of_mass                axis=x
+  centre_of_mass                axis=x  masses=null [mass]  positions=null [length]
   compliance                    weights=null
   compliance_case               case=0
   conduction_connectivity       sink=null  kmin_ratio=0.001  penal=3.0  aggregate=pnorm  p=8.0
@@ -155,8 +168,13 @@ response  - objective or constraint response (40)
   eigenvalue                    k=1
   end_compliance                weights=null
   end_strain_energy             weights=null
+  excluded_band                 band=?  n_modes=6  rho=30.0  E_unit=1.0  rho_unit=1.0
+                                length_unit=1.0
   fail_safe_compliance          size=?  stride=null  protect=["loads"]  loss=1.0  floor=1e-09
                                 aggregate=pnorm  parameter=12.0  weights=null  scale=1.0
+  fatigue                       blocks=?  strength=? [force/length^2]  k=?  life=?
+                                torsion_ratio=0.5773502691896258  repeats=1.0  aggregate=pnorm
+                                parameter=8.0  q=0.5  adaptive=0.5  exclude=null
   flow_dissipation              (no parameters)
   fluid_volume                  weighted=false
   frequency                     k=1  E_unit=1.0  rho_unit=1.0  length_unit=1.0
@@ -167,7 +185,7 @@ response  - objective or constraint response (40)
   harmonic_displacement         where=?  direction=?  frequency=?  base=null  loss_factor=0.02
                                 alpha=0.0  beta=0.0  mass=two_range  added_mass=0.0 [mass]
                                 added_mass_at=null  aggregate=sum  parameter=null  weights=null
-  inertia                       i=z  j=null
+  inertia                       i=z  j=null  masses=null [mass]  positions=null [length]
   local_volume                  t_max=null [length]  radius=null [elements]  member=null  p=16.0
                                 aggregate=pmean  adaptive=0.0  outside=void  source=xphys
   mass                          (no parameters)
@@ -183,6 +201,7 @@ response  - objective or constraint response (40)
   robust_compliance             realisations=["eroded", "intermediate", "dilated"]  aggregate=ks
                                 rho=50.0  p=16.0  scale=null  weights=null
   scenario_compliance           measure=mean  k=0.0  alpha=0.95  scale=1.0
+  spin_stability                axis=z  masses=null [mass]  positions=null [length]
   stress                        sigma_lim=null [force/length^2]  aggregate=pnorm  parameter=8.0
                                 q=0.5  adaptive=0.5  exclude=null  cases=null  criterion=null
                                 regions=null  clustering=stress_level  realisations=null
@@ -190,6 +209,7 @@ response  - objective or constraint response (40)
                                 mu0=10.0  alpha=1.1  mu_max=10000.0  penal=3.0  q=0.5
                                 exclude=null  cases=null  reference=first  criterion=null
   thermal_compliance            reference=null [temperature]
+  tracked_frequency             mode=1  E_unit=1.0  rho_unit=1.0  length_unit=1.0
   transient_thermal_compliance  (no parameters)
   volume                        weighted=false
   weighted_sum                  responses=?  weights=null  references=null
@@ -213,7 +233,9 @@ schedule  - continuation schedule (4)
   robust_continuation         beta0=1.0  beta_max=32.0  every=50  tol=null  volume_every=20
                               target=null  update_volume=true
 
-post  - post-processing step after the run (16)
+post  - post-processing step after the run (23)
+  band_structure        density_ratio=?  band=null  bands=8  per=12  tol=0.01  volume=null
+                        threshold=0.5  most=5000
   bolt_check            positions=? [length]  axis=?  thread=?  bolt_E=? [force/length^2]
                         bolt_Ftu=? [force/length^2]  bolt_Fty=? [force/length^2]
                         bolt_Fsu=? [force/length^2]  grip_thickness=? [length]
@@ -222,12 +244,18 @@ post  - post-processing step after the run (16)
                         torque=null [force*length]  nut_factor=null  preload=null [force]
                         scatter=0.35  relaxation=0.05  count=1  load_plane=1.0  friction=null
                         threads_in_shear=true  where=null  volume=constraint  threshold=0.5
+  campbell              rates=?  axis=z  point=null [length]  n_modes=6  critical=2  internal=0.0
+                        added_mass=0.0 [mass]  added_mass_at=null  allowable=null [force/length^2]
+                        safety=1.0  volume=constraint  threshold=0.5
   connectivity_gate     threshold=0.5  connectivity=face  robust_thresholds=[0.3, 0.7]
                         erosion=true  voids=fail  repair=none  section=2
   damage_check          size=?  stride=null  protect=["loads"]  loss=1.0  floor=1e-09
                         volume=constraint  threshold=0.5  max_ratio=null
   discrete_check        volume=constraint  threshold=0.5  max_ratio=null
   export                formats=["stl"]  name=part  print_stock=true  length_unit=null
+  fatigue_check         blocks=?  strength=? [force/length^2]  k=?  life=?
+                        torsion_ratio=0.5773502691896258  repeats=1.0  exclude=null
+                        volume=constraint  threshold=0.5
   finalize              preserve=null  name=part  write=true  upsample=4  interp_order=1
                         sigma=null [length]  volume_match=threshold  level=0.5
                         r_open=null [length]  max_open_loss=0.02  r_close=null [length]
@@ -236,6 +264,10 @@ post  - post-processing step after the run (16)
                         smooth_iter=20  lam=0.5  mu=-0.53  pass_band=0.1  relax_iter=5
                         project_to_implicit=true  feature_tol=null  feature_angle_deg=60.0
                         adaptive_radius=0.0  target_faces=null  envelope=voxel
+  frequency_response    band=?  watch_at=?  watch=?  force_at=null  force=null  base=null
+                        kind=acceleration  loss_factor=0.02  alpha=0.0  beta=0.0
+                        added_mass=0.0 [mass]  added_mass_at=null  limit=null  volume=constraint
+                        threshold=0.5
   homogenize            bc=periodic
   lattice_infill        cell_size=? [length]  cell=null  rho_min=null  solid_above=0.9
                         void_below=null  skin=0.0 [length]  points_per_cell=null  formats=["stl"]
@@ -243,9 +275,16 @@ post  - post-processing step after the run (16)
                         wall_method=ray  build_direction=[0.0, 0.0, 1.0]  overhang_deg=45.0
                         plate_level=null [length]  max_overhang_fraction=null
                         min_concave_radius=null [length]
+  mass_properties       axis=null  point=null [length]  masses=null [mass]
+                        positions=null [length]  threshold=0.5
   measure_lengthscale   threshold=0.5  outside=void  upsample=null  smooth=0.0 [elements]
                         margin=0.0 [length]  percentiles=[1.0, 5.0, 50.0]  radii=[] [length]
   michell_reference     max_nodes=400  max_ratio=null  volume=constraint  threshold=0.5
+  modal_report          n_modes=10  share=0.9  preload=0.0  volume=constraint  threshold=0.5
+  multi_axis_random     inputs=?  coherence=null  Q=25.0  duration=60.0  probability=0.5
+                        n_modes=null  added_mass=0.0 [mass]  added_mass_at=null  gravity=null
+                        allowable=null [force/length^2]  safety=1.0  sn_C=null  sn_k=null
+                        sn_on=normal  volume=constraint  threshold=0.5
   phase_report          surfaces=true
   random_vibration      axis=?  psd=?  Q=25.0  n_modes=12  added_mass=0.0 [mass]
                         added_mass_at=null  gravity=null  sigma=3.0

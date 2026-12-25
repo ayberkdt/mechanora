@@ -97,7 +97,7 @@ def _chol_m(M: Any) -> np.ndarray:
 
 
 def _vecs(Phi: np.ndarray, n: int, name: str = "Phi") -> np.ndarray:
-    Phi = np.asarray(Phi, float)
+    Phi = np.asarray(Phi, complex if np.iscomplexobj(Phi) else float)
     if Phi.ndim == 1:
         Phi = Phi[:, None]
     if Phi.ndim != 2 or Phi.shape[0] != n:
@@ -109,9 +109,9 @@ def _vecs(Phi: np.ndarray, n: int, name: str = "Phi") -> np.ndarray:
 
 # ---------------------------------------------------------------------------------------------------- MAC, angles
 def mac(Phi_a: np.ndarray, Phi_b: np.ndarray, M: Any = None) -> np.ndarray:
-    """Modal assurance criterion matrix ``MAC_ij = (a_iᵀ M b_j)² / ((a_iᵀ M a_i)(b_jᵀ M b_j))`` (ka × kb), in [0, 1];
-    ``M=None`` is the identity. Invariant to the sign and the scale of every vector."""
-    Phi_a = np.asarray(Phi_a, float)
+    """Modal assurance criterion matrix ``MAC_ij = |a_iᴴ M b_j|² / ((a_iᴴ M a_i)(b_jᴴ M b_j))`` (ka × kb), in [0, 1];
+    ``M=None`` is the identity. Invariant to the sign, the scale and, for complex modes, the phase of every vector."""
+    Phi_a = np.asarray(Phi_a, complex if np.iscomplexobj(Phi_a) else float)
     Phi_a = Phi_a[:, None] if Phi_a.ndim == 1 else Phi_a
     n = Phi_a.shape[0]
     if np.asarray(Phi_b).shape[0] != n:
@@ -125,8 +125,12 @@ def mac(Phi_a: np.ndarray, Phi_b: np.ndarray, M: Any = None) -> np.ndarray:
         if M.shape[0] != n:
             raise ValueError(f"M has {M.shape[0]} rows, vectors have {n}")
         Ma, Mb = M @ Phi_a, M @ Phi_b
-    cross = Phi_a.T @ Mb
-    na, nb = np.einsum("ij,ij->j", Phi_a, Ma), np.einsum("ij,ij->j", Phi_b, Mb)
+    if np.iscomplexobj(Phi_a) or np.iscomplexobj(Phi_b):
+        cross = np.abs(Phi_a.conj().T @ Mb)
+        na, nb = (np.einsum("ij,ij->j", a.conj(), b).real for a, b in ((Phi_a, Ma), (Phi_b, Mb)))
+    else:
+        cross = Phi_a.T @ Mb
+        na, nb = np.einsum("ij,ij->j", Phi_a, Ma), np.einsum("ij,ij->j", Phi_b, Mb)
     if np.any(na <= 0.0) or np.any(nb <= 0.0):
         raise ValueError("MAC needs vectors of positive M-norm (M positive definite on the given modes, "
                          "no zero vector)")

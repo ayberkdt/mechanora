@@ -1,0 +1,22 @@
+BD1 (derivative, outside of the proven interval, peaks, sum over largest) {'compliance of two cases': (-6.227521831547733e-10, nan, 3, 1.0000000000000002), 'displacement': (-1.6637657918039395e-10, -1.7574474098225323e-08, 3, 1.0000000000000004), 'velocity': (-2.903610685223157e-11, -2.344713956325961e-08, 3, 1.000000037049534), 'acceleration': (1.5280670062622903e-09, -1.324544389502691e-06, 3, 1.0017883680049426), 'transmissibility': (-8.185674360561279e-11, -1.2460283471682487e-08, 3, 1.0091235977829716), 'relative displacement': (-1.4123369140861541e-10, -8.228164816159733e-10, 3, 1.0)}
+.BD2 (split of the pair, derivative) [(np.float64(0.001189364547438787), 1.9399712058998375e-08), (np.float64(2.731148640577885e-14), -1.2171417207440527e-09), (np.float64(0.0011891867105391363), 3.1347855422581006e-09)]
+.BD3 (value, derivative) {'displacement': (2.2737367544323206e-13, 1.4744538923139316e-10), 'transmissibility': (2.4424906541753444e-13, 2.0386899723945362e-08)}
+.BD4 inside 0.8627204859006884 clear -0.011250410927859278 derivative 1.5707435352396715e-12 one mode to begin with 5.551115123125783e-16 band [np.float64(0.018581110383802776), np.float64(0.02513914934279199)] before [0.01292027 0.02186013 0.02779627 0.0324339 ] after [0.0185811  0.02629278 0.03525004 0.03897309]
+.BD5 value 1.3491532335763168e-07 largest element over the sum 0.9338741209981404 derivative -4.873967895946407e-10 at 1.0000260627811266 0.000217973335614019
+.BD6 band [0.0010333264676006214, 0.002066652935201243] volumes 0.5 0.4921875 {'highest frequency': {'f1': 0.0014761806680008878, 'static': 135.02094608112967, 'largest acceleration': 46.534999939409566, 'at': 0.001476468984537656}, 'smallest peak': {'f1': 0.0004194589639471829, 'static': 477.57425722543144, 'largest acceleration': 0.2321995471736761, 'at': 0.002066526796716428}}
+.BD7 largest acceleration 30004 at 0.019999 Hz, between 30004 and 30005 (400 frequencies show 30005) | largest acceleration 73.424 at 0.0016372 Hz, between 73.424 and 73.43 (400 frequencies show 49.22) | {'mode': 1, 'undamped_hz': 0.0016370294234508563, 'damped_hz': 0.0016371112646927288, 'damping_ratio': 0.009998500387383162, 'peak_hz': None, 'peak_value': None, 'half_power_hz': [None, None], 'quality': None, 'overlap': 7.966106147598121, 'residue': [-0.024811883663185652, -2.481436460348291]} [0.0016373190950563278, 0.010755431399075309, 0.01696880585059347]
+..
+=============================== warnings summary ===============================
+tests/toporlogy/test_band_design.py::test_bd4_a_band_without_resonance
+  /home/claude/toporlogy/src/toporlogy/optimization/study.py:524: MMASubproblemWarning: MMA step 1: the subproblem dual did not converge (ABNORMAL: , 3 L-BFGS-B iterations, residual 3.00e-01 > 1.9e-06); the step uses the last multipliers
+    xnew = self.optimizer.step(x, ev.f0, ev.df0, ev.g, ev.dg, cfn)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+8 passed, 1 warning in 14.70s

@@ -1,0 +1,14 @@
+DV1 differences 3.5881595472631034e-09 bordered system 6.855023166306494e-14 structure 1.6916572219170498e-14 iterations [4, 7, 7, 10, 13, 14]
+.DV2 pair [0, 1] rates [-0.00819943 -0.00512763] 6.525063366761307e-06 span 1.1713625547824655e-10 split by 4.3402597789343744e-05 span 1.8290420070803908e-10
+.DV3 single (error, elements against matrices, iterations) {0: (-1.9498169745446603e-10, -2.142730437526552e-14, 4), 2: (-1.690592110747957e-10, -5.440092820663267e-15, 7), 5: (1.8481105534817743e-10, 8.881784197001252e-16, 14)} double pair -2.0025425762071336e-11
+.DV4 closed form 3.3728575488112256e-13 differences 1.6838459405737694e-07
+.DV5 5.247158332357992e-10
+..
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+6 passed in 0.52s

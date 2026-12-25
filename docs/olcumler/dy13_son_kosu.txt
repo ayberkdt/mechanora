@@ -1,0 +1,27 @@
+AD1 (error/bound, bound, error, vectors, full solutions, proven) {'steel and rubber': (0.010711418905048451, 1.1047818341165744e-08, 2.2710441954533444e-11, 36, 6, True, 7), 'with a damper': (0.025135098749993354, 5.272907941848225e-08, 7.876024065696766e-10, 36, 6, True, 7), 'mass damping only in the steel': (0.2238528764857442, 5.073706690834894e-08, 2.5506021807162426e-12, 40, 7, True, 8)}
+.AD2 (solutions, vectors, error) {0.01: (6, 12, 3.918642029129538e-05), 0.0001: (9, 18, 1.9640199478690757e-08), 1e-06: (9, 18, 1.9640199478690757e-08), 1e-08: (11, 22, 6.761048738123389e-13)}
+.AD3 proven False error 4.017574775339839e-08 estimate 8.75209365132905e-09 solutions 7
+.AD4 (lower, upper) over the reference [(-5.0418616400760286e-06, 8.623363949222806e-05, 248), (-1.0074401102233566e-07, 0.00010068081972525178, 292), (-9.39200416327779e-08, 8.61964096985357e-05, 418), (-8.187604150222683e-09, 9.18840241457275e-05, 1375)]
+.AD5 poles 3.756755865433588e-15 mirrored ones 2.871064555438551e-06 residues 1.627738409949166e-13 between 4.483373565222416e-16 terms 11 structure [9.13609734e-13 2.25173195e-09 1.27633389e-11 9.16453436e-10
+ 4.53360323e-08] with 0.1 % noise, relative [5.86669648e-05 6.59916628e-02 1.18727718e-03 1.30737688e-03
+ 7.57485142e-02] 97 absolute [8.18826708e-05 3.84034755e-01 1.11466724e-03 7.22216947e-02
+ 2.54611584e-01]
+.AD6 error of straight lines {1000: 0.9025493431871787, 10000: 0.36980412565178, 100000: 0.005293086592984154} full solutions: rational (with the exact error at hand) 14 small model 5 error 5.845371108545633e-10 from modes 0
+.AD7 unknowns 20250 modes and model 36.525268782000005 s, 1000 frequencies 0.006895877999994582 s, one full solution 3.5223686639999983 s, full solutions 4 vectors 19 error 2.9600315350597142e-09
+..RS1 distance over rest 0.9998257190804536 a tenth of the interval leaves 0.009985449705525623
+.RS2 outside by 0.0 width 9.815801911283728e-07 place over half width 0.0004075066586014427 evaluations from 1e-6 to 0.25 [155, 147, 139, 133, 127, 119, 109, 103, 103, 103]
+.RS3 (lower, upper) over the reference [('-4.5e-09', '4.8e-07', 134), ('-4.1e-09', '4.0e-07', 125), ('3.5e-11', '4.8e-07', 127), ('-2.4e-08', '4.9e-07', 128), ('-1.0e-08', '4.7e-07', 126), ('-1.1e-10', '8.6e-07', 138), ('-3.9e-10', '4.8e-07', 140), ('-8.1e-11', '4.8e-07', 138), ('-1.7e-08', '7.1e-07', 83), ('-3.6e-09', '5.4e-07', 76), ('-7.9e-07', '6.6e-11', 62), ('-6.6e-07', '2.2e-12', 58)]
+.RS4 maximum 85.7029367102718 enclosed (np.float64(-6.2827855630276375e-06), np.float64(3.0537599366997625e-05)) evaluations 145 seen by a sweep {100: 0.6809071219852505, 1000: 0.9605007686611817, 10000: 0.9714449306139935}
+.RS5 one material (error, backward, factors) {'constant loss': (2.5923707636972793e-13, 3.914204566101075e-16, 0), 'relaxation': (2.5227859985500516e-13, 3.909084245068053e-16, 0), 'fractional': (2.5691417133439667e-13, 3.6959617458248366e-16, 0)} double mode 4.4273143121946095e-13 two materials 1.305024491479049e-15 9 of 9 residues 4.664198850545153e-14
+.RS5b error 1.68399656943428e-13 the ten lowest 1.0236256287043943e-13 backward 4.036559669132324e-15 factors 19 ratios 0.019491413805239763 0.1187260402852349 162
+.RS6 driving point {0.0: 6.226130722097878e-13, 0.05: 6.221689842893665e-13} zeros 7 between resonances [1, 1, 1, 1, 1, 1, 1] apart 4.4075019420209595e-14 6 off the axis 2
+.RS7 (ratio, viscous, structural, usual rule) [(0.001, 5.684341886080802e-14, 8.43769498715119e-14, 5.000009859479349e-07), (0.05, 1.3322676295501878e-15, 8.881784197001252e-16, 0.0012555011963786278), (0.3, 0.0, 1.887379141862766e-15, 0.054092553389455844)] peaks [0.01685255 0.08438193 0.10031761 0.26900082] [0.01685254 0.08438193 0.10031761 0.26900078] maximum -3.9386945926978e-09 overlap [10.07462855 10.07462855] [1.00478254        nan] row {'mode': 1, 'undamped_hz': 0.002682279273171355, 'damped_hz': 0.0026825809447606668, 'damping_ratio': 0.014994940440582553, 'peak_hz': 0.002682165841045984, 'peak_value': 29721.513602214098, 'half_power_hz': [0.0026415079034730372, 0.002721993012764648], 'quality': 33.32499470589097, 'overlap': 0.05992639806589231, 'residue': [-0.11262940604189398, -7.510316130597036]}
+..
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+17 passed in 68.08s (0:01:08)

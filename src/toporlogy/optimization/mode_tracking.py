@@ -13,11 +13,10 @@ from dataclasses import dataclass
 from typing import Any
 
 import numpy as np
-import scipy.linalg as sla
 import scipy.sparse as sp
 from scipy.optimize import linear_sum_assignment
 
-from toporlogy.solvers.eigen import mac
+from toporlogy.solvers.eigen import mac, subspace_angles
 
 __all__ = ["Tracking", "track_modes", "clusters", "subspace_angle"]
 
@@ -45,21 +44,13 @@ def clusters(lam: np.ndarray, cluster_tol: float = 1e-6) -> list[list[int]]:
     return out
 
 
-def _orthonormal(V: np.ndarray, M: Any) -> np.ndarray:
-    G = V.T @ np.asarray(M @ V)
-    L = np.linalg.cholesky(0.5 * (G + G.T))
-    return np.asarray(sla.solve_triangular(L, V.T, lower=True).T)
-
-
 def subspace_angle(A: np.ndarray, B: np.ndarray, M: Any = None) -> float:
-    """Largest principal angle (rad) between span(A) and span(B) in the M inner product."""
+    """Largest principal angle (rad) between span(A) and span(B) in the M inner product, π/2 for spans of different
+    dimension; :func:`~toporlogy.solvers.eigen.subspace_angles` resolves angles down to 1e-15."""
     A, B = np.asarray(A, float), np.asarray(B, float)
-    M = _M(M, A.shape[0])
-    Qa, Qb = _orthonormal(A, M), _orthonormal(B, M)
-    s = np.linalg.svd(Qa.T @ np.asarray(M @ Qb), compute_uv=False)
     if A.shape[1] != B.shape[1]:
         return float(np.pi / 2)
-    return float(np.arccos(np.clip(s.min(), -1.0, 1.0)))
+    return float(subspace_angles(A, B, M).max())
 
 
 @dataclass

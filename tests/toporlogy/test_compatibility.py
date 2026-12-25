@@ -102,6 +102,8 @@ def physics_for(p: str) -> tuple[dict[str, Any], dict[str, Any]]:
     if p == "thermomechanical":
         return B2, {"type": p, "alpha": 1e-2, "heat": {"source_density": 1.0, "sinks": [
             {"where": {"type": "plane", "axis": "x", "at": "min"}, "value": 0.0}]}}
+    if p == "free_body":
+        return {k: v for k, v in B2.items() if k != "supports"}, {"type": p}
     if p == "plate":
         return HEAT_BASE, {"type": p, "thickness": 0.1, "pressure": 1.0}         # own load, no load cases
     return (B3 if p == "elasticity_gmg" else B2), {"type": p}
@@ -112,6 +114,7 @@ STATE = {  # response spec (objective) for a state response
     "robust_compliance": "robust_compliance",
     "displacement": {"type": "displacement", "where": {"type": "point", "at": ["max", "min"]}, "direction": "y"},
     "stress": {"type": "stress", "sigma_lim": 1.0},
+    "fatigue": {"type": "fatigue", "blocks": [{"amplitude": 1.0, "cycles": 1e4}], "strength": 1.0, "k": 5, "life": 1e6},
     "stress_augmented_lagrangian": {"type": "stress_augmented_lagrangian", "objective": "volume",
                                     "sigma_lim": 1.0},
     "end_compliance": "end_compliance",
@@ -122,6 +125,8 @@ STATE = {  # response spec (objective) for a state response
     "harmonic_compliance": {"type": "harmonic_compliance", "frequency": 0.1},
     "harmonic_displacement": {"type": "harmonic_displacement", "frequency": 0.1, "direction": "y",
                               "where": {"type": "point", "at": ["max", "min"]}},
+    "band_peak": {"type": "band_peak", "band": [0.05, 0.1]}, "band_rms": {"type": "band_rms", "band": [0.05, 0.1]},
+    "band_stress": {"type": "band_stress", "band": [0.05, 0.1]},
     "transient_thermal_compliance": "transient_thermal_compliance",
     "dynamic_compliance": "dynamic_compliance",
     "thermal_compliance": "thermal_compliance",
@@ -134,9 +139,10 @@ STATE = {  # response spec (objective) for a state response
 HEAT_RESPONSES = ("thermal_compliance", "mean_temperature", "peak_temperature")
 FLOW_RESPONSES = ("flow_dissipation", "pressure_drop")
 EIGEN = {"frequency": {"type": "maximize", "response": {"type": "frequency"}},
+         "tracked_frequency": {"type": "maximize", "response": {"type": "tracked_frequency"}},
          "eigenvalue": {"type": "maximize", "response": {"type": "eigenvalue"}},
          "min_eigenvalue_ks": {"type": "maximize", "response": {"type": "min_eigenvalue_ks"}},
-         "min_frequency": None}           # constraint only (see below)
+         "min_frequency": None, "excluded_band": None}           # constraints only (see below)
 
 
 def cell_probe(response: str, physics: str) -> dict[str, Any]:
@@ -148,6 +154,8 @@ def cell_probe(response: str, physics: str) -> dict[str, Any]:
         return mod(base, physics=ph, objective=obj, constraints=cons)
     if response == "min_frequency":
         return mod(base, physics=ph, constraints=[VOL, {"response": {"type": "min_frequency", "f_min": 1.0}}])
+    if response == "excluded_band":
+        return mod(base, physics=ph, constraints=[VOL, {"response": {"type": response, "band": [0.05, 0.1]}}])
     if response in EIGEN:
         return mod(base, physics=ph, objective=EIGEN[response])
     spec = STATE[response]
@@ -164,7 +172,8 @@ def cell_pattern(response: str, physics: str) -> str:
         return r"needs physics modal"
     if response in ("end_compliance", "end_strain_energy"):
         return r"needs physics nonlinear_elasticity"
-    if response in ("fail_safe_compliance", "harmonic_compliance", "harmonic_displacement"):
+    if response in ("fail_safe_compliance", "harmonic_compliance", "harmonic_displacement", "band_peak", "band_rms",
+                    "band_stress"):
         return r"needs physics elasticity"
     if response == "transient_thermal_compliance":
         return r"needs physics transient_heat"
@@ -179,7 +188,7 @@ def cell_pattern(response: str, physics: str) -> str:
                r"state u"
     if physics == "modal":
         return rf"unsupported combination \(catalog\): response {response} with physics modal: needs the static state u"
-    return rf"unsupported combination \(catalog\): response buckling with physics {physics}"
+    return rf"unsupported combination \(catalog\): response {response} with physics {physics}"
 
 
 UNSUPPORTED_CELLS = [(r, p) for r, row in RESPONSE_MATRIX.items() for p, c in row.items()

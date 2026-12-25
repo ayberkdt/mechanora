@@ -1,0 +1,371 @@
+BW1 values 3.4022986409145375e-12 width of the bounds 2.306680948931233e-13 numbers returned [3, 7, 3, 7, 3, 7, 3, 7, 6, 10, 4, 8, 4, 8, 3, 7, 4, 8] wrong counts 0 of 54
+.BW2 {(2, 6, 'somewhere'): '1.0e-15', (2, 6, 'at rest'): '2.3e-09', (2, 6, 'corner'): '1.6e-15', (2, 14, 'somewhere'): '1.1e-15', (2, 14, 'at rest'): '2.0e-08', (2, 14, 'corner'): '1.7e-15', (3, 3, 'somewhere'): '6.8e-16', (3, 3, 'at rest'): '1.1e-08', (3, 3, 'corner'): '8.8e-16', (3, 5, 'somewhere'): '1.0e-15', (3, 5, 'at rest'): '3.1e-09', (3, 5, 'corner'): '5.1e-16'}
+FBW3 order [2.    2.    2.    1.994 2.    1.994] extrapolated frequency and velocity [4.283263286275485e-07, 3.1772340463032123e-06] other lattice 0.02602246599642588 two cells 1.7319479184152442e-14
+FBW4 (frequencies, error with 4 and with 8 elements through the thickness, ratio) {1.0: ([0.2617, 1.03953, 2.24601, 3.45247, 4.24422], 0.002664837865890002, 0.00018773923747028576, 14.194357566365296), 2.5: ([1.11052, 2.39833, 3.24717, 3.53133, 5.09642], 0.003311448136421813, 0.0002477374379221686, 13.366765088860596), 5.0: ([2.66576, 3.4301, 4.90057, 5.57027, 6.70188], 0.014119988388016536, 0.0010538654208718246, 13.39828417212473)}
+FBW5 against differences 2.2457574613686688e-08 largest share of the limit {'inclusion': 0.5314, 'layers': 0.9231, 'holes': 0.4259, 'uniform': 1.0} where bands (3, 4) meet: slopes [-8.05898489e-13  1.96742044e-12] one-sided [-3.67740061e-06  1.31980959e-05]
+.BW6 (enclosure of the largest below, found; of the smallest above, found; solutions; open) {'inclusion': ((2.553842353134984, 2.6187801855872075), 2.553842353134052, (3.8743541893503335, 3.939285467557256), 3.9391685491079307, 332, True), 'holes': ((3.1785382409244405, inf), 3.1785382409226774, (0.0, 2.919336719157555), 3.0277682223897324, 8, False), 'oblique': ((2.047479041723501, 2.0886965457256568), 2.0481318499732266, (2.033053854489914, 2.07427135849207), 2.073626877902667, 1372, False)} edges promise, proven {4: (np.float64(0.15), [-0.027, 0.013], False, False), 1: (np.float64(0.0365), [nan, -0.0089], False, True)} uniform closed True
+FBW7 layers 4.390350534048214e-13 phase of a band 3.60483876905403e-13 pairs 8.669324544814075e-12 slowest decay in the gap 0.7637556647714051 2.0859402482749214 below it 5.551115123125785e-16
+.BW8 (decay of the wave, of the row per cell, motion after 5 cells) {2.889: (1.6975363134094499, 1.6975398882003574, 0.0004194637478777713), 3.247: (1.8853395703653617, 1.8854437541230376, 0.00016067363979357365), 3.604: (2.0542894156358034, 2.0559904310684645, 6.0020629078916974e-05)}
+FBW9 chain 8.171241461241152e-14 mass 0.0 gap (0.15712881642796656, 0.15734431147555683) 0.15712881642800228 (0.27364578370499304, 0.2738612787525833) 0.27386127875258304 meshed cell 2.6912731931355e-12 mass just above the resonance -65.3778749750552 at rest 3.0
+.BW10 3.753369393066919e-09 value -0.10126966265581142 sampled gap -0.09974945919010349
+.BW11 (speeds, deviation at 0.05 rad per cell, order) {0: ([0.4672, 0.8423], 5.807658522727355e-05, 2.000417162183768), 30: ([0.5072, 0.8188], 6.638747346376928e-05, 2.0004391212750696), 45: ([0.5215, 0.8098], 6.998997731511025e-05, 2.000395193724305)}
+.FF.
+=================================== FAILURES ===================================
+__________________________ test_bw2_a_uniform_medium ___________________________
+
+    def test_bw2_a_uniform_medium() -> None:
+        """A cell of one material folds the plane waves of the grid: every band, in the plane and in space."""
+        out, rng = {}, RNG(1)
+        for dim, M, n in ((2, 6, 72), (2, 14, 14), (3, 3, 81), (3, 5, 10)):
+            c = PeriodicCell.from_grid(Domain((M,) * dim, 1.0 / M), 1.0, 1.0, 0.3)
+            f = stencil(dim, 1.0 / M, 0.3)
+            for name, p in (("somewhere", rng.uniform(-np.pi, np.pi, dim)), ("at rest", np.zeros(dim)), ("corner", np.full(dim, np.pi))):
+                want = np.sort(np.concatenate([f((p + 2 * np.pi * np.array(m)) / M) for m in np.ndindex(*(M,) * dim)]))[:n]
+                got = c.bands(p, n).omega[:n]
+                out[dim, M, name] = float(np.abs(got - want).max() / want[-1])
+        print("BW2", {k: f"{v:.1e}" for k, v in out.items()})
+>       assert max(out.values()) <= 1e-9 and max(v for k, v in out.items() if k[2] != "at rest") <= 1e-11
+E       AssertionError: assert (1.9727905917461896e-08 <= 1e-09)
+E        +  where 1.9727905917461896e-08 = max(dict_values([1.0375205926252489e-15, 2.289102116878354e-09, 1.5593330686637596e-15, 1.0606068804204655e-15, 1.97279059..., 1.1171019198098761e-08, 8.814241131618314e-16, 1.0179658240935827e-15, 3.072437366961069e-09, 5.106512960785976e-16]))
+E        +    where dict_values([1.0375205926252489e-15, 2.289102116878354e-09, 1.5593330686637596e-15, 1.0606068804204655e-15, 1.97279059..., 1.1171019198098761e-08, 8.814241131618314e-16, 1.0179658240935827e-15, 3.072437366961069e-09, 5.106512960785976e-16]) = <built-in method values of dict object at 0x7f729dd0c500>()
+E        +      where <built-in method values of dict object at 0x7f729dd0c500> = {(2, 6, 'somewhere'): 1.0375205926252489e-15, (2, 6, 'at rest'): 2.289102116878354e-09, (2, 6, 'corner'): 1.5593330686637596e-15, (2, 14, 'somewhere'): 1.0606068804204655e-15, ...}.values
+
+tests/toporlogy/test_periodic_waves.py:116: AssertionError
+______________________ test_bw3_layers_and_other_lattices ______________________
+
+    def test_bw3_layers_and_other_lattices() -> None:
+        """Layers against the relation from their transfer matrices: order, extrapolated frequency and group velocity; the same structure
+        with another lattice vector; a cell of two cells."""
+        p = 1.1
+        grid = np.linspace(1e-6, 14, 14001)
+        want: list[tuple[float, float]] = []
+        for s in (1.0, math.sqrt(0.5)):                                                                            # along x and across it: G = E/2
+            g = np.array([rytov(w, s) for w in grid]) - math.cos(p)
+            for i in np.flatnonzero(g[:-1] * g[1:] < 0):
+                w = sopt.brentq(lambda v, s=s: rytov(v, s) - math.cos(p), grid[i], grid[i + 1], xtol=1e-14)
+                slope = (rytov(w + 1e-5, s) - rytov(w - 1e-5, s)) / 2e-5
+                want.append((w, -math.sin(p) / slope))
+        want = sorted(want)[:6]
+        f, v = [], []
+        for N in (20, 40, 80):
+            c = layered(N)
+            b = c.bands([p, 0.0], 6)
+            f.append(b.omega[:6])
+            v.append(c.group_velocity(b)[:6, 0])
+        w0, v0 = (np.array([q[k] for q in want]) for k in (0, 1))
+        order = np.log2((f[0] - w0) / (f[1] - w0))
+        ends = [float(np.abs((4 * a[2] - a[1]) / 3 / b - 1).max()) for a, b in ((f, w0), (v, v0))]
+        c = layered(10, 10, 0.3)
+        turned = PeriodicCell(c.points, [[1.0, 0.0], [0.0, 1.0]], c.cells, c.Ke, c.Me, 2, c.kind, c.E, c.rho)
+        y = PeriodicCell(c.points, [[1.0, 0.3], [0.0, 1.0]], c.cells, c.Ke, c.Me, 2, c.kind, c.E, c.rho)       # layers across x: a shift along y is free
+        k = np.array([0.7, -2.1])
+        same = float(np.abs(y.bands(y.phase(k), 8).omega[:8] / turned.bands(turned.phase(k), 8).omega[:8] - 1).max())
+        one = cell(8, square(8))
+        two = PeriodicCell.from_grid(Domain((16, 8), 0.125), np.tile(one.E.reshape(8, 8), (2, 1)).ravel(), np.tile(one.rho.reshape(8, 8), (2, 1)).ravel(), 0.3)
+        both = np.sort(np.concatenate([one.bands([0.9 + a, 0.4], 8).omega[:8] for a in (0.0, np.pi)]))[:8]
+        fold = float(np.abs(two.bands([1.8, 0.4], 8).omega[:8] / both - 1).max())
+        print("BW3 order", order.round(3), "extrapolated frequency and velocity", ends, "other lattice", same, "two cells", fold)
+>       assert (abs(order - 2) <= 0.05).all() and ends[0] <= 5e-6 and ends[1] <= 5e-5 and same <= 1e-10 and fold <= 1e-10
+E       assert (np.True_ and 4.283263286275485e-07 <= 5e-06 and 3.1772340463032123e-06 <= 5e-05 and 0.02602246599642588 <= 1e-10)
+E        +  where np.True_ = <built-in method all of numpy.ndarray object at 0x7f729a56f7b0>()
+E        +    where <built-in method all of numpy.ndarray object at 0x7f729a56f7b0> = array([0.00037197, 0.00037181, 0.00044211, 0.00632695, 0.00044211,\n       0.00632695]) <= 0.05.all
+E        +      where array([0.00037197, 0.00037181, 0.00044211, 0.00632695, 0.00044211,\n       0.00632695]) = abs((array([1.99962803, 1.99962819, 2.00044211, 1.99367305, 2.00044211,\n       1.99367305]) - 2))
+
+tests/toporlogy/test_periodic_waves.py:163: AssertionError
+_____________________ test_bw4_a_plate_with_free_surfaces ______________________
+
+    def test_bw4_a_plate_with_free_surfaces() -> None:
+        """A strip that repeats in one direction only: guided waves against the roots of the Rayleigh-Lamb equations."""
+        out = {}
+        for k in (1.0, 2.5, 5.0):
+            want, err = lamb(k, 5), []
+            for m in (1, 2):
+                mesh = rectangle(m, 4 * m, 0.25, 1.0, "Q9")
+                c = PeriodicCell.from_mesh(mesh, D_plane_strain(0.3), 1.0, [[0.25, 0.0]])
+                err.append(np.abs(c.bands([0.25 * k], 5).omega[:5] / want - 1).max())
+            out[k] = (want.round(5).tolist(), float(err[0]), float(err[1]), float(err[0] / err[1]))
+        print("BW4 (frequencies, error with 4 and with 8 elements through the thickness, ratio)", out)
+>       assert all(v[2] <= 1e-4 and v[3] >= 11 for v in out.values())
+E       assert False
+E        +  where False = all(<generator object test_bw4_a_plate_with_free_surfaces.<locals>.<genexpr> at 0x7f729a583370>)
+
+tests/toporlogy/test_periodic_waves.py:193: AssertionError
+_________________________ test_bw6_a_gap_for_all_waves _________________________
+
+    def test_bw6_a_gap_for_all_waves() -> None:
+        """The enclosures against samples and searches; a cell whose bands overlap; cells without symmetry, where the edges of the zone
+        promise a gap that is smaller or not there."""
+        out = {}
+        for name, c, n, tol in (("inclusion", cell(8, square(8)), 3, 0.02), ("holes", holes(8), 3, 0.05), ("oblique", cell(8, oblique(8, 4)), 2, 0.02)):
+            g = c.gap(n, tol)
+            a, b = searched(c, n, 300, 5)
+            mid = 0.5 * (g.bottom[0] + g.top[1])
+            out[name] = (g.bottom, a, g.top, b, g.solves, g.open)
+            if not g.closed:
+                assert g.bottom[0] - 1e-6 * mid <= a <= g.bottom[1] and g.top[0] <= b <= g.top[1] + 1e-6 * mid
+                assert g.bottom[1] - g.bottom[0] <= tol * mid * 1.001 and g.top[1] - g.top[0] <= tol * mid * 1.001
+        lies = {}
+        for seed in (4, 1):
+            c = cell(8, oblique(8, seed))
+            W = np.stack([c.bands(p, 3).omega[:3] for p in edges(2, 24)])
+            lo, hi = W[:, 1].max(), W[:, 2].min()
+            g = c.gap(2, 0.02)
+            lies[seed] = (round(2 * (hi - lo) / (hi + lo), 4), np.round(g.width, 4).tolist(), g.open, g.closed)
+        u = cell(8, np.zeros((8, 8))).gap(2, 0.05)
+        print("BW6 (enclosure of the largest below, found; of the smallest above, found; solutions; open)", out, "edges promise, proven", lies, "uniform closed", u.closed)
+>       assert out["inclusion"][5] and out["oblique"][5] and u.closed and not u.open
+E       assert (True and False)
+
+tests/toporlogy/test_periodic_waves.py:264: AssertionError
+_________________________ test_bw8_a_finite_structure __________________________
+
+    def test_bw8_a_finite_structure() -> None:
+        """What one more cell adds to a finite row of cells against the slowest wave that decays."""
+        b, out = square(8), {}
+        c = cell(8, b)
+        g = c.gap(3, 0.03)
+        for share in (0.2, 0.5, 0.8):
+            w = g.bottom[1] + share * (g.top[0] - g.bottom[1])
+            q = c.decay(w, 0)
+            slow = float(q.decay[parity(q, 8) > 0.5][0])
+            t = [finite(b, N, w, (1.0, 50.0), (1.0, 7.0), 0.3) for N in (3, 5, 7)]
+            out[round(w, 3)] = (slow, math.log(t[1] / t[2]) / 2, float(t[1]))
+        print("BW8 (decay of the wave, of the row per cell, motion after 5 cells)", out)
+>       assert all(abs(v[1] / v[0] - 1) <= 1e-6 for v in out.values())
+E       assert False
+E        +  where False = all(<generator object test_bw8_a_finite_structure.<locals>.<genexpr> at 0x7f729a546c00>)
+
+tests/toporlogy/test_periodic_waves.py:346: AssertionError
+_______________ test_bw12_demonstration_a_cell_that_stops_waves ________________
+
+    def test_bw12_demonstration_a_cell_that_stops_waves() -> None:
+        """Demonstration D: a stiff heavy and a soft light material; gap proven for all waves, static stiffness, mass, a finite row of cells,
+        a mesh twice as fine; what a demanded static stiffness costs."""
+        E, rho, out = (0.02, 1.0), (0.154, 1.0), {}
+>       for name, x in (("a square of the same size", None), ("designed", designed(None)), ("designed, stiffness 0.1", designed(0.1))):
+                                                                                                                       ^^^^^^^^^^^^^
+
+tests/toporlogy/test_periodic_waves.py:458: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/toporlogy/test_periodic_waves.py:448: in designed
+    st = build_setup(study(3, stiffness))
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/configuration/build.py:429: in build_setup
+    return build(resolve(apply_overrides(raw, overrides)))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/configuration/build.py:382: in build
+    constraints.append(_constraint(c, cp, part, objective.name, cnames))
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+c = {'response': {'type': 'effective_stiffness', 'i': 1, 'j': 1, 'negate': True}, 'upper': -0.1, 'scale': None, 'name': None}
+cp = 'constraints.2'
+resp = <toporlogy.optimization.homogenization_responses.EffectiveStiffness object at 0x7f729a053d90>
+objective_name = 'neg_band_gap', cnames = ['volume', 'effective_stiffness']
+
+    def _constraint(c: dict[str, Any], cp: str, resp: Any, objective_name: str, cnames: list[str]) -> Any:
+        """The Constraint of one built response of constraint entry ``c`` (path ``cp``); records its name in ``cnames``.
+        Bound: ``c.upper``, else the response's ``config_upper``; scale likewise."""
+        from toporlogy.optimization.responses import Volume
+        from toporlogy.optimization.study import Constraint
+        if resp.name == objective_name or resp.name in cnames:
+>           raise ConfigError(f'response name "{resp.name}" is used twice; set {cp}.name', cp)
+E           toporlogy.configuration.registry.ConfigError: constraints.2: response name "effective_stiffness" is used twice; set constraints.2.name
+
+src/toporlogy/configuration/build.py:205: ConfigError
+____________________________ test_bw13_study_files _____________________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-121/test_bw13_study_files0')
+
+    def test_bw13_study_files(tmp_path: Any) -> None:
+        """The response and the report in a study file; hertz; refusals."""
+        c = study(3, None, 10, 12)
+        c["domain"]["keep"] = [{"type": "box", "min": [0.3, 0.3], "max": [0.7, 0.7]}]
+        c["post"] = [{"type": "band_structure", "density_ratio": 0.154, "band": 3, "tol": 0.05, "per": 4}]
+>       st = build_setup(c)
+             ^^^^^^^^^^^^^^
+
+tests/toporlogy/test_periodic_waves.py:482: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/toporlogy/configuration/build.py:429: in build_setup
+    return build(resolve(apply_overrides(raw, overrides)))
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/configuration/resolve.py:241: in resolve
+    r = resolve_mesh(raw) if is_mesh_config(raw) else _resolve(raw)   # domain type mesh: own path
+                                                      ^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+raw = {'material': {'E0': 1.0, 'nu': 0.34, 'rho': 1.0}, 'domain': {'type': 'box', 'shape': [10, 10], 'h': 0.1, 'keep': [{'ty...d_cases': [{'loads': [{'type': 'force', 'where': {'type': 'plane', 'axis': 'x', 'at': 'max'}, 'force': [1, 0]}]}], ...}
+
+    def _resolve(raw: dict[str, Any]) -> dict[str, Any]:
+        errors: list[tuple[str, str]] = []
+        for k in raw:
+            if k not in SCHEMA_KEYS:
+                errors.append((k, f"unknown top-level key{suggest(k, SCHEMA_KEYS) or ''}"))
+        r: dict[str, Any] = {"name": str(raw.get("name") or "study")}
+        R = REGISTRY.resolve
+    
+        r["domain"] = R("domain", raw["domain"], "domain", errors) if "domain" in raw else None
+        mat = raw.get("material")
+        if isinstance(mat, dict) and "catalog" in mat:
+            from toporlogy.configuration.catalog import material_section
+            try:
+                mat = material_section(mat, U.active())
+            except ValueError as e:
+                errors.append(("material.catalog", str(e)))
+                mat = {k: v for k, v in mat.items() if k != "catalog"}
+        r["material"] = _section(mat, _MATERIAL, "material", errors, "material")
+        r["physics"] = R("physics", raw.get("physics", _DEFAULTS["physics"]), "physics", errors)
+        no_load = r["physics"] is not None and r["physics"]["type"] in (*NO_LOAD_PHYSICS, *THERMAL_LOAD_PHYSICS)
+        sinks_only = r["physics"] is not None and r["physics"]["type"] in UNHELD_PHYSICS
+        for k in _REQUIRED + (() if no_load else ("load_cases",)):
+            if k not in raw and not (k == "supports" and sinks_only):
+                errors.append((k, "required key is missing"))
+        r["supports"] = [R("support", s, join("supports", i), errors)
+                         for i, s in enumerate(_list(raw.get("supports"), "supports", errors, 1 if "supports" in raw
+                                                     else 0))]
+        cases = []
+        lc_min = 0 if no_load else (1 if "load_cases" in raw else 0)
+        for i, c in enumerate(_list(raw.get("load_cases"), "load_cases", errors, lc_min)):
+            cp = join("load_cases", i)
+            if not isinstance(c, dict):
+                errors.append((cp, "expected a mapping with loads (and optional name, weight, supports)"))
+                continue
+            head = _section({k: v for k, v in c.items() if k not in ("loads", "supports")}, _CASE, cp, errors,
+                            "load case")
+            if "loads" not in c:
+                errors.append((join(cp, "loads"), "required key of load case is missing"))
+            loads = [R("load", s, join(join(cp, "loads"), j), errors)
+                     for j, s in enumerate(_list(c.get("loads"), join(cp, "loads"), errors, 1 if "loads" in c else 0))]
+            sup = None
+            if c.get("supports") is not None:
+                sup = [R("support", s, join(join(cp, "supports"), j), errors)
+                       for j, s in enumerate(_list(c["supports"], join(cp, "supports"), errors, 1))]
+            cases.append({"name": head.get("name") or f"case{i + 1}", "weight": head.get("weight", 1.0),
+                          "supports": sup, "loads": loads})
+        names_seen = [c["name"] for c in cases]
+        for i, n in enumerate(names_seen):
+            if n in names_seen[:i]:
+                errors.append((join(join("load_cases", i), "name"), f'load case name "{n}" is used twice'))
+        r["load_cases"] = cases
+        combos = []
+        for i, cb in enumerate(_list(raw.get("combinations"), "combinations", errors)):
+            cp = join("combinations", i)
+            s = _section(cb, _COMBINATION, cp, errors, "combination")
+            f = s.get("factors")
+            if f is not None:
+                if not isinstance(f, dict) or not f:
+                    errors.append((join(cp, "factors"), "expected a mapping load case name -> factor"))
+                    f = {}
+                fac = {}
+                for k, v in f.items():
+                    if k not in names_seen:
+                        errors.append((join(join(cp, "factors"), str(k)), f'unknown load case{suggest(k, names_seen)}'))
+                    try:
+                        fac[str(k)] = Param(str(k), None, float).coerce(v, join(join(cp, "factors"), str(k)))
+                    except ConfigError as e:
+                        errors.extend(e.errors)
+                s["factors"] = fac
+            if s.get("name") is not None:
+                s["name"] = str(s["name"])
+                if s["name"] in names_seen:
+                    errors.append((join(cp, "name"), f'name "{s["name"]}" is used twice'))
+                names_seen.append(s["name"])
+            combos.append(s)
+        r["combinations"] = combos
+    
+        rb_raw = raw.get("robust")
+        sized = isinstance(rb_raw, dict) and rb_raw.get("min_solid") is not None
+        chain_raw = _list(raw.get("chain", [{"type": "density_filter"}] if sized else _DEFAULTS["chain"]), "chain",
+                          errors)
+        chain_raw = _resolve_robust(raw, r, chain_raw, errors)
+        links = [R("link", s, join("chain", i), errors) for i, s in enumerate(chain_raw)]
+        if all(lk is not None for lk in links):
+            ok = cast(list[dict[str, Any]], links)          # the same list, every entry checked just above
+            if not any(lk["type"] == "embed" for lk in ok):
+                lead = 0
+                while lead < len(ok) and ok[lead]["type"] in _TYING:
+                    lead += 1
+                links.insert(lead, R("link", "embed", "chain", errors))
+            if r["robust"] is not None and not any(lk["type"] == "heaviside_projection" for lk in ok):
+                at = next((i for i, lk in enumerate(ok) if lk["type"] == "passive"), len(ok))
+                links.insert(at, R("link", {"type": "heaviside_projection", "beta": 1.0,
+                                            "eta": r["robust"].get("eta_i") or 0.5}, "chain", errors))
+            if not any(lk["type"] == "passive" for lk in ok):
+                links.append(R("link", "passive", "chain", errors))
+        r["chain"] = links
+        r["interpolation"] = R("interpolation", raw.get("interpolation", _DEFAULTS["interpolation"]), "interpolation",
+                               errors)
+        r["objective"] = R("response", raw.get("objective", _DEFAULTS["objective"]), "objective", errors)
+    
+        cons = []
+        for i, c in enumerate(_list(raw.get("constraints", []), "constraints", errors)):
+            cp = join("constraints", i)
+            if isinstance(c, dict) and "response" not in c and "type" in c:     # shorthand {type: volume, upper: 0.5}
+                c = {"response": {k: v for k, v in c.items() if k not in _CONSTRAINT},
+                     **{k: v for k, v in c.items() if k in _CONSTRAINT}}
+            if not isinstance(c, dict):
+                errors.append((cp, "expected a mapping with response and upper"))
+                continue
+            if "response" not in c:
+                errors.append((join(cp, "response"), "required key of constraint is missing"))
+                continue
+            head = _section({k: v for k, v in c.items() if k != "response"}, _CONSTRAINT, cp, errors, "constraint")
+            cons.append({"response": R("response", c["response"], join(cp, "response"), errors), **head})
+        r["constraints"] = cons
+        r["optimizer"] = R("optimizer", raw.get("optimizer", _DEFAULTS["optimizer"]), "optimizer", errors)
+        sch = raw.get("schedule")
+        r["schedule"] = None if sch in (None, "none") else R("schedule", sch, "schedule", errors)
+        r["connectivity"] = _resolve_connectivity(raw, errors)
+        r["run"] = _section(raw.get("run"), _RUN, "run", errors, "run")
+        r["output"] = _section(raw.get("output"), _OUTPUT, "output", errors, "output")
+        post_raw = list(_list(raw.get("post", []), "post", errors))
+        cb = r["connectivity"]
+        if cb is not None and cb.get("gate") and not any(_type_of(p) == "connectivity_gate" for p in post_raw):
+            post_raw.insert(0, {"type": "connectivity_gate", "threshold": cb["threshold"], "repair": cb["repair"],
+                                "section": cb["repair_section"]})
+        r["post"] = [R("post", s, join("post", i), errors) for i, s in enumerate(post_raw)]
+        seen: list[str] = []
+        for i, p in enumerate(r["post"]):
+            if p is None:
+                continue
+            if p["type"] in _NEEDS_FINALIZE and "finalize" not in seen:
+                errors.append((join("post", i), f"post step {p['type']} needs a finalize step before it"))
+            seen.append(p["type"])
+        if "provenance" in raw:
+            r["provenance"] = raw["provenance"]
+        run = r["run"]
+        if run.get("max_iter", 1) < 1:
+            errors.append(("run.max_iter", "must be >= 1"))
+        if run.get("tol", 1) < 0:
+            errors.append(("run.tol", "must be >= 0"))
+        if errors:
+>           raise ConfigError(errors)
+E           toporlogy.configuration.registry.ConfigError: domain.keep.0.min: unknown parameter of shape box (parameters: lo, hi, op); domain.keep.0.max: unknown parameter of shape box (parameters: lo, hi, op); domain.keep.0.lo: required parameter of shape box is missing; domain.keep.0.hi: required parameter of shape box is missing
+
+src/toporlogy/configuration/resolve.py:391: ConfigError
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+============================= slowest 8 durations ==============================
+67.26s call     tests/toporlogy/test_periodic_waves.py::test_bw6_a_gap_for_all_waves
+32.00s call     tests/toporlogy/test_periodic_waves.py::test_bw12_demonstration_a_cell_that_stops_waves
+6.95s call     tests/toporlogy/test_periodic_waves.py::test_bw8_a_finite_structure
+6.56s call     tests/toporlogy/test_periodic_waves.py::test_bw7_waves_that_decay
+6.06s call     tests/toporlogy/test_periodic_waves.py::test_bw5_group_velocity_and_its_limit
+0.87s call     tests/toporlogy/test_periodic_waves.py::test_bw10_the_derivative_of_a_gap
+0.72s call     tests/toporlogy/test_periodic_waves.py::test_bw9_effective_mass
+0.58s call     tests/toporlogy/test_periodic_waves.py::test_bw2_a_uniform_medium
+=========================== short test summary info ============================
+FAILED tests/toporlogy/test_periodic_waves.py::test_bw2_a_uniform_medium - As...
+FAILED tests/toporlogy/test_periodic_waves.py::test_bw3_layers_and_other_lattices
+FAILED tests/toporlogy/test_periodic_waves.py::test_bw4_a_plate_with_free_surfaces
+FAILED tests/toporlogy/test_periodic_waves.py::test_bw6_a_gap_for_all_waves
+FAILED tests/toporlogy/test_periodic_waves.py::test_bw8_a_finite_structure - ...
+FAILED tests/toporlogy/test_periodic_waves.py::test_bw12_demonstration_a_cell_that_stops_waves
+FAILED tests/toporlogy/test_periodic_waves.py::test_bw13_study_files - toporl...
+7 failed, 7 passed in 122.07s (0:02:02)

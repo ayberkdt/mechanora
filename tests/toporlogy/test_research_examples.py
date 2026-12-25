@@ -22,7 +22,7 @@ def test_examples_are_found() -> None:
                                           "fiber_matrix_angle_cantilever2d", "graded_gyroid3d", "heat_sink2d",
                                           "hot_bracket2d", "inverter2d", "laminate_panel", "mbb_simpl2d",
                                           "mesh_cantilever2d", "mesh_column2d", "michell_cantilever2d",
-                                          "radiator_fin2d", "shell_cylinder", "stress_al_lbracket2d",
+                                          "phononic_cell2d", "radiator_fin2d", "shell_cylinder", "stress_al_lbracket2d",
                                           "stress_lbracket2d", "units_cantilever2d", "vibration_bracket2d"]
 
 

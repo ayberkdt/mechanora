@@ -78,6 +78,8 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from itertools import product
+from typing import Any
+
 import numpy as np
 import scipy.sparse as sp
 import scipy.sparse.linalg as spla
@@ -86,6 +88,7 @@ from toporlogy.core.tensor import voigt_pairs
 from toporlogy.fem.elastic import Elasticity
 from toporlogy.fem.elements import H8_CORNER, Q4_CORNER
 from toporlogy.references import cite
+from toporlogy.solvers.eigen_count import with_missed
 from toporlogy.solvers.direct import DirectSolver
 
 __all__ = ["gauss_operators", "largest_inverse_factors", "LinearBuckling", "BucklingClusterWarning"]
@@ -132,20 +135,36 @@ def gauss_operators(dim: int) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
 def largest_inverse_factors(K: sp.spmatrix, KG: sp.spmatrix, solve: Callable[[np.ndarray], np.ndarray], k: int,
                             tol: float = 1e-10) -> tuple[np.ndarray, np.ndarray]:
     """The ``k`` largest μ of −K_G φ = μ K φ (descending) and their K-orthonormal vectors (n, k). ``solve(b)`` applies
-    K⁻¹ to one vector."""
+    K⁻¹ to one vector. A second, short iteration in the complement of the first takes in copies of repeated values that
+    the first one missed (:func:`~toporlogy.solvers.eigen_count.with_missed`): a square column has every bending mode
+    twice."""
     n = K.shape[0]
     Minv = spla.LinearOperator((n, n), matvec=solve, dtype=float)
     v0 = np.random.default_rng(0).standard_normal(n)                         # fixed start: reproducible runs
-    mu, Phi = spla.eigsh(-KG, k=k, M=K, Minv=Minv, which="LA", tol=tol, v0=v0, ncv=min(n - 1, max(2 * k + 2, 24)),
-                         maxiter=20 * n)
-    # Rayleigh–Ritz in the returned span: K-orthonormal modes and consistent μ to round-off
-    Kr = Phi.T @ (K @ Phi)
-    Gr = -(Phi.T @ (KG @ Phi))
-    Lc = np.linalg.cholesky(0.5 * (Kr + Kr.T))
-    Li = np.linalg.inv(Lc)
-    mu, V = np.linalg.eigh(Li @ (0.5 * (Gr + Gr.T)) @ Li.T)
-    order = np.argsort(-mu)
-    return mu[order], Phi @ (Li.T @ V[:, order])
+
+    def run(A: Any, m: int, start: np.ndarray, eps: float) -> np.ndarray:
+        return np.asarray(spla.eigsh(A, k=m, M=K, Minv=Minv, which="LA", tol=eps, v0=start,
+                                     ncv=min(n - 1, max(2 * m + 2, 24)), maxiter=20 * n)[1])
+
+    def ritz(Phi: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+        # Rayleigh–Ritz in the returned span: K-orthonormal modes and consistent μ to round-off
+        Kr = Phi.T @ (K @ Phi)
+        Gr = -(Phi.T @ (KG @ Phi))
+        Lc = np.linalg.cholesky(0.5 * (Kr + Kr.T))
+        Li = np.linalg.inv(Lc)
+        mu, V = np.linalg.eigh(Li @ (0.5 * (Gr + Gr.T)) @ Li.T)
+        order = np.argsort(-mu)
+        return mu[order], Phi @ (Li.T @ V[:, order])
+
+    def outside(mu: np.ndarray, Phi: np.ndarray, x: np.ndarray, eps: float) -> tuple[float, np.ndarray]:
+        KP = np.asarray(K @ Phi)
+        A = spla.LinearOperator((n, n), matvec=lambda v: -(KG @ v) - KP @ (mu * (KP.T @ v)), dtype=float)
+        y = run(A, 1, x, eps)[:, 0]
+        return -float((y @ (KG @ y)) / (y @ (K @ y))), y
+    mu, Phi = ritz(run(-KG, k, v0, tol))
+    if k < n - 2 and mu[-1] > 1e-9 * mu[0]:                                  # not after the last value that buckles
+        mu, Phi, _ = with_missed(mu, Phi, outside, ritz, v0[::-1], tol)
+    return mu, Phi
 
 
 @cite("cook_2002", "ferrari_sigmund_2019", "ferrari_sigmund_guest_2021",

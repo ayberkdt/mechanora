@@ -57,6 +57,36 @@ def register_physics() -> None:
             phys.add_point_mass(nodes, float(added_mass) / len(nodes))
         return phys
 
+    def free_body(ctx: BuildContext, element: str | None = None, solver: Any = "direct", mass: str = "linear",
+                  rhomin_ratio: float = 0.0, mass_threshold: float = 0.1, mass_q: float = 6.0, added_mass: float = 0.0,
+                  added_mass_at: Any = None) -> Any:
+        """Static elasticity of a body that nothing holds (launcher, satellite, a part in a drop): the loads accelerate
+        it and its own inertia balances them (inertia relief). supports only for what is really held, a symmetry
+        plane; without them all rigid motions are free. rho0 = material.rho; mass "linear" or "two_range";
+        added_mass (total) spread over the nodes of added_mass_at. One support set, along x / y / z."""
+        from toporlogy.fem.free_body import FreeBodyElasticity
+        from toporlogy.optimization.dynamics import LinearMass, TwoRangeMass
+        bcs, d = ctx.bc, ctx.domain
+        if len({id(bcs.constraints(i)) for i in range(len(bcs.cases))}) > 1:
+            raise ValueError("free_body needs one support set (no per-case supports)")
+        cs = bcs.constraints(0)
+        if cs.needs_extension:
+            raise ValueError("free_body supports symmetry planes along x / y / z only (no oblique rollers, pinned "
+                             "bores or springs)")
+        rho0 = _density(ctx, "free_body")
+        if mass not in ("linear", "two_range"):
+            raise ValueError(f'mass: linear | two_range, got "{mass}"')
+        law = LinearMass(d, rho0=rho0, rhomin_ratio=rhomin_ratio) if mass == "linear" else \
+            TwoRangeMass(d, rho0=rho0, threshold=mass_threshold, q=mass_q)
+        phys = FreeBodyElasticity(d, law, cs.fixed, nu=ctx.material["nu"], element=element, solver=solver,
+                                  elasticity=material_model(ctx).elasticity)
+        if added_mass:
+            if added_mass_at is None:
+                raise ValueError("added_mass needs added_mass_at (a selector)")
+            nodes = checked_selector(ctx, added_mass_at, "added_mass_at").select(d)
+            phys.add_point_mass(nodes, float(added_mass) / len(nodes))
+        return phys
+
     def elasticity_gmg(ctx: BuildContext, element: str | None = None, tol: float = 1e-8, maxit: int = 300,
                        direct_below: int = 4000, fallback_max_elements: int = 120_000, warm_start: bool = True,
                        allow_inexact: bool = False) -> Any:
@@ -79,6 +109,8 @@ def register_physics() -> None:
 
     register("physics", "elasticity_gmg", elasticity_gmg, units={"direct_below": "active elements",
                                                                  "fallback_max_elements": "active elements"})
+    register("physics", "free_body", free_body, nested={"solver": "solver", "added_mass_at": "selector"},
+             units={"added_mass": "mass"})
     register("physics", "modal", modal, nested={"added_mass_at": "selector"},
              units={"added_mass": "mass (total)", "sigma": "eigenvalue"})
 

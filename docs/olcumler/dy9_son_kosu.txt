@@ -1,0 +1,16 @@
+DI1 phase 1.2212453270876722e-15 turned span 2.8199664825478976e-14 worst single MAC 0.09091785106335933 nested (0.9999999999999996, 0.3333333333333332) angle 9.999932602741211e-13 lowest coordinate MAC at [10. 11. 12.] 0.014526412212504823 median 0.9610124745104427
+.DI2 largest index 0.9995661605206074 at m₂ = 2.0 smallest gap at 2.0 ends 0.0008295278727774116 0.009921531635466994 κ [[-0.375     0.375   ]
+ [ 0.390625 -0.390625]] [-0.375    -0.390625] without coupling [0.0, 0.0, 0.0]
+.DI3 error 1.4654943925052066e-14 crossings 6 of 6 with nine values 4 calls 110 by number 3.463092806235278 veering: order [0 1] values 11 sharp [1 0] 4 []
+.DI4 crossing at 0.8242337084262172 eigenvalues [0.00020594 0.00020594 0.00252375] (error, place, MAC, over its mode) [(-7.065609208822821e-10, 1, 1.0, np.float64(0.0)), (8.541882756674113e-10, 1, 1.0, np.float64(0.0)), (2.106134822099648e-09, 2, 0.7524, np.float64(0.0)), (-1.7694031795301157e-09, 2, 1.0, np.float64(0.0)), (1.3769620998971277e-09, 2, 1.0, np.float64(0.0))] slopes by number -0.0017097209595567234 -0.0048328739401474335 general direction -2.543392163545377e-10
+.DI5 {'by number': {'iterations': 60, 'f1': 0.0136, 'f1 as 0/1': 0.01199, 'swing of the second half': 0.634}, 'aggregate': {'iterations': 60, 'f1': 0.01168, 'f1 as 0/1': 0.01225, 'swing of the second half': 0.866}, 'motion': {'iterations': 36, 'f1': 0.01779, 'f1 as 0/1': 0.01225, 'swing of the second half': 0.002}}
+.DI6 complex [1.02916737 1.44481065 1.75904544 2.02498637] 0.999870419218032
+.
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+6 passed in 7.85s

@@ -4,7 +4,7 @@ Configurations for the methods added since 21 Nov 2026. They live in this sub-fo
 covers the files directly in `examples/`, whose numbers are tied to the reference environment; these are covered by
 `tests/toporlogy/test_research_examples.py` (they build, run a few iterations, and their gradients are checked in
 the module tests). Sizes are small: most run in under a minute on a laptop, `fail_safe2d` and `cold_plate2d` in about one,
-`graded_gyroid3d` in about two.
+`graded_gyroid3d` and `phononic_cell2d` in about two.
 
 | File | Shows |
 |:---|:---|
@@ -29,6 +29,7 @@ the module tests). Sizes are small: most run in under a minute on a laptop, `fai
 | `fail_safe2d.yaml` | a cantilever that survives the loss of any 6 × 6 patch; `--set objective=compliance` shows what the stiffest one loses |
 | `vibration_bracket2d.yaml` | a bracket with a 2 kg motor at 50 Hz, then a random-vibration test of the finished design against its yield strength |
 | `michell_cantilever2d.yaml` | the optimum compared with the best truss for the same load and supports |
+| `phononic_cell2d.yaml` | a cell of steel in epoxy that lets no wave pass in a wide range of frequencies although it has to be stiff; the gap of the finished cell is proven for all wave vectors (`docs/foundations/prereg/DY20_periodic_waves.md`) |
 | `graded_gyroid3d.yaml` | a cantilever with a graded gyroid infill, exported as a printable STL |
 
 Run one: `python -m toporlogy run examples/research/hot_bracket2d.yaml --out runs/hot`, then

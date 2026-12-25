@@ -1,0 +1,36 @@
+# Cell of steel in epoxy (10 x 10 mm, repeated in both directions) that lets no wave in the plane pass in the widest
+# possible range of frequencies, although a static stiffness of 0.3 of the steel is demanded. The finished 0/1 cell is
+# then examined for all wave vectors: band_structure.json has the enclosed edges of the gap, in Hz, and says whether it
+# is proven. Method and checks: docs/foundations/prereg/DY20_periodic_waves.md
+# The kept core starts the design: a uniform cell has no gap and no derivative towards one. Supports and loads are asked
+# for by every study; neither the gap nor the effective stiffness uses them. One Poisson ratio for both materials.
+name: phononic_cell2d
+units: {length: mm, force: N}
+domain:
+  type: box
+  shape: [16, 16]
+  h: "0.625 mm"
+  thickness: "1 mm"
+  keep: [{type: box, lo: [3, 3], hi: [7, 7]}]                           # steel core
+material: {E0: "200 GPa", nu: 0.34, rho: "7800 kg/m^3"}
+supports:
+  - {type: fixed, where: {type: plane, axis: x, at: min}}
+load_cases:
+  - {loads: [{type: force, where: {type: plane, axis: x, at: max}, force: ["1 N", "0 N"]}]}
+interpolation: {type: simp, penal: 3.0, emin_ratio: 0.02}               # epoxy: 4 GPa
+chain:
+  - {type: symmetry, planes: {x: mid, y: mid}}
+  - {type: density_filter, rmin: 1.6, periodic: true}
+  - {type: heaviside_projection, beta: 1.0, eta: 0.5}
+objective:
+  type: maximize
+  response: {type: band_gap, band: 3, density_ratio: 0.154, per: 4}     # epoxy: 1200 kg/m^3
+constraints:
+  - {response: volume, upper: 0.8}
+  - {name: C11, response: {type: effective_stiffness, i: 0, j: 0, negate: true}, upper: -60000}     # N/mm^2
+  - {name: C22, response: {type: effective_stiffness, i: 1, j: 1, negate: true}, upper: -60000}
+optimizer: {type: mma, move: 0.2}
+schedule: {type: beta_continuation, beta_max: 32, every: 15}
+run: {max_iter: 110, tol: 0.01}
+post:
+  - {type: band_structure, band: 3, density_ratio: 0.154, tol: 0.05}

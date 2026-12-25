@@ -1910,6 +1910,29 @@
   "register_thermal": "register_thermal()",
   "stefan_boltzmann_of": "stefan_boltzmann_of(ctx,given)"
  },
+ "toporlogy.configuration.components.waves": {
+  "BuildContext": {
+   "attrs": [
+    "bc",
+    "chain",
+    "domain",
+    "fixed",
+    "interfaces",
+    "interp",
+    "n_cases",
+    "objective",
+    "part",
+    "path",
+    "physics",
+    "robust",
+    "solver"
+   ],
+   "class": "BuildContext"
+  },
+  "annotations": "<_Feature>",
+  "register": "<method>",
+  "register_waves": "register_waves()"
+ },
  "toporlogy.configuration.helpers": {
   "Applied": {
    "attrs": [
@@ -2557,6 +2580,50 @@
    "class": "CreepPlasticJ2"
   }
  },
+ "toporlogy.core.critical_plane": {
+  "EnduranceLimits": {
+   "attrs": [
+    "crossland",
+    "dang_van",
+    "findley",
+    "repeated",
+    "sines"
+   ],
+   "class": "EnduranceLimits"
+  },
+  "MaterialPlane": {
+   "attrs": [],
+   "class": "MaterialPlane"
+  },
+  "directions": "<_lru_cache_wrapper>",
+  "invariant_amplitudes": "invariant_amplitudes(stress)",
+  "on_plane": "on_plane(stress,normal)",
+  "six": "six(stress)",
+  "smallest_ball": "smallest_ball(points,tol)",
+  "strain_parameters": "strain_parameters(strain,stress,yield_stress,S,k)",
+  "worst_plane": "worst_plane(stress,measure,level,rounds)"
+ },
+ "toporlogy.core.cross_spectra": {
+  "CrossSpectra": {
+   "attrs": [
+    "band",
+    "corners",
+    "factor",
+    "from_table",
+    "histories",
+    "mean_square",
+    "size",
+    "turned"
+   ],
+   "class": "CrossSpectra"
+  },
+  "autocorrelation": "autocorrelation(f,S,lag)",
+  "combine_correlated": "combine_correlated(peaks,correlation)",
+  "cqc_correlation": "cqc_correlation(omega,zeta)",
+  "largest_of": "largest_of(m0,m2,duration,probability)",
+  "nearest_coherence": "nearest_coherence(C,steps)",
+  "pseudo_velocity": "pseudo_velocity(f,displacement)"
+ },
  "toporlogy.core.crystal": {
   "SLIP_FAMILIES": "<dict>",
   "TEXTURE_COMPONENTS": "<dict>",
@@ -2718,6 +2785,83 @@
    "class": "IsotropicDamage"
   },
   "crack_band_width": "crack_band_width(points,normal)"
+ },
+ "toporlogy.core.damping": {
+  "Caughey": {
+   "attrs": [
+    "negative",
+    "ratio"
+   ],
+   "class": "Caughey"
+  },
+  "ConstantLoss": {
+   "attrs": [
+    "causal",
+    "curvature",
+    "exponent",
+    "rate",
+    "shifted"
+   ],
+   "class": "ConstantLoss"
+  },
+  "FractionalZener": {
+   "attrs": [
+    "causal",
+    "curvature",
+    "rate",
+    "reference",
+    "shifted"
+   ],
+   "class": "FractionalZener"
+  },
+  "KelvinVoigt": {
+   "attrs": [
+    "causal",
+    "curvature",
+    "rate"
+   ],
+   "class": "KelvinVoigt"
+  },
+  "Relaxation": {
+   "attrs": [
+    "causal",
+    "curvature",
+    "rate",
+    "reference",
+    "shifted",
+    "terms"
+   ],
+   "class": "Relaxation"
+  },
+  "RelaxationSpread": {
+   "attrs": [],
+   "class": "RelaxationSpread"
+  },
+  "StructuralLoss": {
+   "attrs": [
+    "causal",
+    "curvature",
+    "rate"
+   ],
+   "class": "StructuralLoss"
+  },
+  "Together": {
+   "attrs": [
+    "causal",
+    "curvature",
+    "rate"
+   ],
+   "class": "Together"
+  },
+  "active_bands": "active_bands(amplitudes,taus)",
+  "caughey": "caughey(omega,zeta)",
+  "energy_loss": "energy_loss(energies,models,omega)",
+  "internal_variables": "internal_variables(M,C,parts)",
+  "loss_factor": "loss_factor(model,omega)",
+  "oscillator_poles": "oscillator_poles(model,lam)",
+  "relaxation_fit": "relaxation_fit(omega,modulus,taus)",
+  "relaxation_spread": "relaxation_spread(series,omega,noise)",
+  "structural_precursor": "structural_precursor(eta)"
  },
  "toporlogy.core.domain": {
   "Domain": {
@@ -2964,6 +3108,10 @@
   },
   "arruda_boyce_mu0": "arruda_boyce_mu0(mu,N)"
  },
+ "toporlogy.core.irregular_noise": {
+  "blow_kurtosis": "blow_kurtosis(omega,zeta,amplitude,rate,size_kurtosis)",
+  "modulated_covariance": "modulated_covariance(omega,zeta,participation,density,envelope,times)"
+ },
  "toporlogy.core.johnson_cook": {
   "JCState": {
    "attrs": [],
@@ -3201,11 +3349,56 @@
   "wave_speeds": "wave_speeds(C6,n,rho)"
  },
  "toporlogy.core.mass_properties": {
+  "ElementMoments": {
+   "attrs": [
+    "properties"
+   ],
+   "class": "ElementMoments"
+  },
+  "MassDistribution": {
+   "attrs": [
+    "from_inertia",
+    "inertia",
+    "inertia_about",
+    "moment",
+    "moved",
+    "principal",
+    "pseudo_inertia",
+    "radii",
+    "realizable",
+    "spatial",
+    "unbalance",
+    "without"
+   ],
+   "class": "MassDistribution"
+  },
   "MassProperties": {
    "attrs": [],
    "class": "MassProperties"
   },
-  "mass_properties": "mass_properties(domain,xphys,rho0,density,about)"
+  "PrincipalAxes": {
+   "attrs": [
+    "direction",
+    "gap",
+    "kind",
+    "tilt",
+    "uncertainty"
+   ],
+   "class": "PrincipalAxes"
+  },
+  "Unbalance": {
+   "attrs": [
+    "bearing_forces",
+    "corrections"
+   ],
+   "class": "Unbalance"
+  },
+  "grid_moments": "grid_moments(domain)",
+  "mass_properties": "mass_properties(domain,xphys,rho0,density,about,fixed)",
+  "point_masses": "point_masses(masses,points,inertias)",
+  "polyhedron_mass": "polyhedron_mass(vertices,faces,density)",
+  "principal_axes": "principal_axes(J,rtol)",
+  "principal_rates": "principal_rates(J,dJ,rtol)"
  },
  "toporlogy.core.material": {
   "Orthotropic": {
@@ -3621,6 +3814,34 @@
    "class": "MaterialRegions"
   }
  },
+ "toporlogy.core.rigid_motion": {
+  "FreeRotation": {
+   "attrs": [
+    "attitude",
+    "period",
+    "rates"
+   ],
+   "class": "FreeRotation"
+  },
+  "RotationHistory": {
+   "attrs": [
+    "energy",
+    "momentum_in_space",
+    "rates"
+   ],
+   "class": "RotationHistory"
+  },
+  "SpinVerdict": {
+   "attrs": [
+    "stable"
+   ],
+   "class": "SpinVerdict"
+  },
+  "gravity_gradient_torque": "gravity_gradient_torque(J,position,mu)",
+  "integrate_rotation": "integrate_rotation(J,w0,dt,steps,R0,torque,method,order,keep)",
+  "libration_eigenvalues": "libration_eigenvalues(roll,pitch,yaw)",
+  "spin_verdict": "spin_verdict(J,axis,rtol)"
+ },
  "toporlogy.core.sandwich": {
   "CoreData": {
    "attrs": [
@@ -3687,6 +3908,31 @@
   "spectral_hvp": "spectral_hvp(A,G,H,f,p)",
   "spectral_second": "spectral_second(A,H,K,f,p)",
   "spectral_vjp": "spectral_vjp(A,G,f,p)"
+ },
+ "toporlogy.core.spectral_fatigue": {
+  "PlaneDamage": {
+   "attrs": [],
+   "class": "PlaneDamage"
+  },
+  "damage_rate": "damage_rate(m,C,k,method)",
+  "plane_damage": "plane_damage(moments,C,k,kind,method,level,refine)",
+  "resolved_normal": "resolved_normal(n)",
+  "resolved_shear": "resolved_shear(n,s)",
+  "spectral_moment_matrices": "spectral_moment_matrices(f,S,orders,weight)",
+  "tovo_benasciutti_damage_rate": "tovo_benasciutti_damage_rate(m,C,k)"
+ },
+ "toporlogy.core.stress_peaks": {
+  "StressProcess": {
+   "attrs": [
+    "crossing_rate",
+    "exceedance",
+    "largest",
+    "rms"
+   ],
+   "class": "StressProcess"
+  },
+  "quadratic_exceedance": "quadratic_exceedance(values,level,n)",
+  "sphere_rule": "<_lru_cache_wrapper>"
  },
  "toporlogy.core.sublaminate": {
   "Sublaminate": {
@@ -4518,6 +4764,72 @@
   },
   "base_motion": "base_motion(solve,M,r,free,lam,Phi,zeta)"
  },
+ "toporlogy.fem.bloch": {
+  "BandGap": {
+   "attrs": [
+    "closed",
+    "open",
+    "width"
+   ],
+   "class": "BandGap"
+  },
+  "Bands": {
+   "attrs": [],
+   "class": "Bands"
+  },
+  "PeriodicCell": {
+   "attrs": [
+    "bands",
+    "count",
+    "decay",
+    "dynamic_mass",
+    "energies",
+    "from_grid",
+    "from_mesh",
+    "gap",
+    "group_velocity",
+    "matrices",
+    "mirrored",
+    "path",
+    "phase",
+    "speed_limit",
+    "volumes",
+    "wave_vector",
+    "with_fields"
+   ],
+   "class": "PeriodicCell"
+  },
+  "WaveNumbers": {
+   "attrs": [
+    "decay",
+    "travelling"
+   ],
+   "class": "WaveNumbers"
+  }
+ },
+ "toporlogy.fem.body_motion": {
+  "BodyFrame": {
+   "attrs": [],
+   "class": "BodyFrame"
+  },
+  "BodyMotion": {
+   "attrs": [
+    "balance",
+    "distribution",
+    "frame",
+    "mean",
+    "momentum",
+    "without_rigid_part"
+   ],
+   "class": "BodyMotion"
+  },
+  "MeanMotion": {
+   "attrs": [],
+   "class": "MeanMotion"
+  },
+  "determinate_supports": "determinate_supports(R)",
+  "rigid_motions": "rigid_motions(X,about,per_node)"
+ },
  "toporlogy.fem.buckling": {
   "BucklingClusterWarning": {
    "attrs": [],
@@ -4538,6 +4850,34 @@
   },
   "gauss_operators": "gauss_operators(dim)",
   "largest_inverse_factors": "largest_inverse_factors(K,KG,solve,k,tol)"
+ },
+ "toporlogy.fem.cubic_model": {
+  "CubicModel": {
+   "attrs": [
+    "K",
+    "energy",
+    "force",
+    "load",
+    "r",
+    "static",
+    "system",
+    "tangent"
+   ],
+   "class": "CubicModel"
+  },
+  "StVKSolid": {
+   "attrs": [
+    "energy",
+    "force",
+    "on",
+    "parts",
+    "shapes",
+    "system",
+    "tangent",
+    "whole"
+   ],
+   "class": "StVKSolid"
+  }
  },
  "toporlogy.fem.dynamics_newmark": {
   "Newmark": {
@@ -4718,6 +5058,68 @@
    "class": "FollowerPressure"
   }
  },
+ "toporlogy.fem.free_body": {
+  "FreeBodyElasticity": {
+   "attrs": [
+    "acceleration",
+    "add_point_mass",
+    "densities",
+    "describe",
+    "free",
+    "mass_times",
+    "n_solves",
+    "name",
+    "needs_density",
+    "solve",
+    "solve_numpy",
+    "solver"
+   ],
+   "class": "FreeBodyElasticity"
+  }
+ },
+ "toporlogy.fem.frequency_response": {
+  "FrequencyResponse": {
+   "attrs": [
+    "base",
+    "beyond",
+    "coupled",
+    "direct",
+    "driven",
+    "expansion",
+    "modal",
+    "modes",
+    "modulus",
+    "moving_base",
+    "pattern",
+    "reduced"
+   ],
+   "class": "FrequencyResponse"
+  },
+  "ModalExpansion": {
+   "attrs": [
+    "arc",
+    "bound",
+    "contributions"
+   ],
+   "class": "ModalExpansion"
+  },
+  "Transfer": {
+   "attrs": [
+    "accelerance",
+    "apparent_mass",
+    "bound",
+    "impedance",
+    "mobility",
+    "phase",
+    "singular_values",
+    "stiffness",
+    "worst_forces"
+   ],
+   "class": "Transfer"
+  },
+  "cycle_peak": "cycle_peak(x,form)",
+  "phasor": "phasor(field,U)"
+ },
  "toporlogy.fem.grid_spd": {
   "GridSPD": {
    "attrs": [
@@ -4734,7 +5136,8 @@
     "alpha",
     "beta",
     "eta",
-    "factors"
+    "factors",
+    "modulus"
    ],
    "class": "Damping"
   },
@@ -4790,6 +5193,49 @@
   },
   "homogenize_fft": "homogenize_fft(E,nu,D,cases,rtol,max_iter)"
  },
+ "toporlogy.fem.imperfect": {
+  "ImperfectStructure": {
+   "attrs": [
+    "force",
+    "limit",
+    "linearize",
+    "solve",
+    "tangent",
+    "worst"
+   ],
+   "class": "ImperfectStructure"
+  },
+  "LimitPoint": {
+   "attrs": [],
+   "class": "LimitPoint"
+  }
+ },
+ "toporlogy.fem.koiter": {
+  "CriticalState": {
+   "attrs": [],
+   "class": "CriticalState"
+  },
+  "PostBuckling": {
+   "attrs": [
+    "a",
+    "b",
+    "follow",
+    "limit_loads",
+    "needed",
+    "norm",
+    "numbers",
+    "probability",
+    "sample",
+    "worst"
+   ],
+   "class": "PostBuckling"
+  },
+  "bordered_solver": "bordered_solver(K,Q,R)",
+  "critical_state": "critical_state(solid,f,modes,steps,near,limit)",
+  "second_force": "second_force(solid,H,X,Y,unit)",
+  "shape_fields": "shape_fields(points,direction,deviation,length,measured,keep)",
+  "stress_stiffness": "stress_stiffness(solid,S)"
+ },
  "toporlogy.fem.laminated_shell": {
   "DIRECTORS": "<tuple>",
   "LaminatedShell": {
@@ -4802,6 +5248,7 @@
     "buckling",
     "effective_masses",
     "element_stiffness",
+    "elimination",
     "factorized",
     "geometric_form",
     "geometric_matrix",
@@ -5308,6 +5755,7 @@
   "btcb": "btcb(B,C,w,left)",
   "bts": "bts(B,s,w)",
   "cell_blocks": "cell_blocks(ne,bytes_per_cell)",
+  "cell_moments": "cell_moments(ref,X,thickness)",
   "check_jacobian": "check_jacobian(detJ,scale,cells,what)",
   "conduction": "conduction(g,k,thickness)",
   "default_degree": "default_degree(ref,X)",
@@ -5654,6 +6102,7 @@
     "check_cluster_weights",
     "density",
     "eigenvalues",
+    "element_bilinear",
     "element_modal_energies",
     "full_modes",
     "low_density_share",
@@ -5662,7 +6111,9 @@
     "n_elements",
     "n_free",
     "solve_numpy",
-    "stiffness"
+    "static",
+    "stiffness",
+    "whole_mass"
    ],
    "class": "Modal"
   },
@@ -5674,6 +6125,68 @@
   "element_mass": "element_mass(dim)",
   "find_clusters": "find_clusters(lam,rel_tol)",
   "lowest_modes": "lowest_modes(K,M,solve,k,sigma,tol)"
+ },
+ "toporlogy.fem.modal_analysis": {
+  "ModalReport": {
+   "attrs": [
+    "cumulative",
+    "effective",
+    "frequency",
+    "modes_for",
+    "table"
+   ],
+   "class": "ModalReport"
+  },
+  "StructuralModel": {
+   "attrs": [
+    "blocks",
+    "ndof",
+    "order",
+    "plus"
+   ],
+   "class": "StructuralModel"
+  },
+  "carried_mass": "carried_mass(nodes,patch,body,per_node)",
+  "ground_springs": "ground_springs(ndof,dofs,stiffness)",
+  "lumped_mass": "lumped_mass(model,rho)",
+  "modal_analysis": "modal_analysis(model,k,tol)",
+  "structural_model": "structural_model(model,E,rho)"
+ },
+ "toporlogy.fem.multi_axis_random": {
+  "MultiAxisRandom": {
+   "attrs": [
+    "at",
+    "coordinates",
+    "covariance",
+    "modulated",
+    "rms",
+    "stress"
+   ],
+   "class": "MultiAxisRandom"
+  },
+  "RandomAnswer": {
+   "attrs": [
+    "autocorrelation",
+    "bound",
+    "coherence",
+    "covariance",
+    "error",
+    "largest",
+    "rms",
+    "spectrum"
+   ],
+   "class": "RandomAnswer"
+  },
+  "RandomStress": {
+   "attrs": [
+    "damage",
+    "process"
+   ],
+   "class": "RandomStress"
+  },
+  "frequency_panels": "frequency_panels(lo,hi,resonances,corners,n,base)",
+  "random_answer": "random_answer(transfer,spectra,resonances)",
+  "separate_supports": "separate_supports(structure,dofs,motions)"
  },
  "toporlogy.fem.nonlinear": {
   "CUTOFF_POLICIES": "<tuple>",
@@ -5769,6 +6282,62 @@
    "class": "RandomResponse"
   },
   "random_response": "random_response(model,E_active,rho_active,psd,direction,zeta,n_modes,gravity,E_solid,elements,n_grid)"
+ },
+ "toporlogy.fem.resonance": {
+  "ORDERS": "<dict>",
+  "ResonanceReport": {
+   "attrs": [
+    "quality",
+    "table"
+   ],
+   "class": "ResonanceReport"
+  },
+  "band_peak": "band_peak(fr,forces,places,lo,hi,kind,k,corrections,rtol,base)",
+  "damping_from_width": "damping_from_width(lower,upper,kind)",
+  "half_power": "half_power(magnitude,peak,reach)",
+  "resonances": "resonances(fr,force,place,lo,hi,kind,k,corrections,rtol)",
+  "separation": "separation(frequencies,excitations)"
+ },
+ "toporlogy.fem.rotating": {
+  "Bearing": {
+   "attrs": [
+    "damping",
+    "split",
+    "stiffness"
+   ],
+   "class": "Bearing"
+  },
+  "Campbell": {
+   "attrs": [
+    "stable"
+   ],
+   "class": "Campbell"
+  },
+  "RotatingModes": {
+   "attrs": [
+    "below",
+    "counted",
+    "frequency",
+    "growth",
+    "seen_from_outside"
+   ],
+   "class": "RotatingModes"
+  },
+  "RotatingStructure": {
+   "attrs": [
+    "campbell",
+    "critical_speeds",
+    "floquet",
+    "matrices",
+    "modes",
+    "reduced",
+    "response",
+    "small",
+    "southwell",
+    "whirl"
+   ],
+   "class": "RotatingStructure"
+  }
  },
  "toporlogy.fem.shell": {
   "DRILL": "<float>",
@@ -5949,6 +6518,27 @@
    "class": "ThermoMechanicalPhysics"
   },
   "solid_thermal_stress": "solid_thermal_stress(te,T,E0,elements)"
+ },
+ "toporlogy.fem.transient": {
+  "History": {
+   "attrs": [
+    "bound",
+    "factorisations",
+    "largest",
+    "rejected",
+    "steps"
+   ],
+   "class": "History"
+  },
+  "TransientResponse": {
+   "attrs": [
+    "base",
+    "explicit",
+    "modal",
+    "run"
+   ],
+   "class": "TransientResponse"
+  }
  },
  "toporlogy.fem.transient_heat": {
   "TransientHeat": {
@@ -6139,6 +6729,46 @@
   "ks_lower": "ks_lower(g,rho,weights)",
   "pmean": "pmean(g,p,weights)",
   "pnorm": "pnorm(g,p,weights)"
+ },
+ "toporlogy.optimization.band": {
+  "BandMeanSquare": {
+   "attrs": [
+    "name",
+    "needs"
+   ],
+   "class": "BandMeanSquare"
+  },
+  "BandPeak": {
+   "attrs": [
+    "name",
+    "needs"
+   ],
+   "class": "BandPeak"
+  },
+  "BandStress": {
+   "attrs": [
+    "name",
+    "needs"
+   ],
+   "class": "BandStress"
+  },
+  "ExcludedBand": {
+   "attrs": [
+    "name",
+    "needs"
+   ],
+   "class": "ExcludedBand"
+  }
+ },
+ "toporlogy.optimization.band_gap": {
+  "RelativeBandGap": {
+   "attrs": [
+    "name",
+    "needs"
+   ],
+   "class": "RelativeBandGap"
+  },
+  "edges": "edges(dim,per)"
  },
  "toporlogy.optimization.benchmark": {
   "binarize": "binarize(xphys,domain,volume,threshold)",
@@ -6470,6 +7100,16 @@
    ],
    "class": "Negated"
   },
+  "TrackedFrequency": {
+   "attrs": [
+    "name",
+    "needs",
+    "reset_scale",
+    "shares",
+    "start"
+   ],
+   "class": "TrackedFrequency"
+  },
   "TwoRangeMass": {
    "attrs": [
     "forward"
@@ -6563,6 +7203,20 @@
   },
   "damage_patches": "damage_patches(domain,size,stride,protect)",
   "damage_scan": "damage_scan(physics,E_active,F,patches,loss,E_floor,weights,gradient)"
+ },
+ "toporlogy.optimization.fatigue": {
+  "FatigueIndex": {
+   "attrs": [
+    "amplitudes",
+    "density",
+    "name",
+    "needs",
+    "programmes",
+    "solid_ratio",
+    "weights"
+   ],
+   "class": "FatigueIndex"
+  }
  },
  "toporlogy.optimization.fiber_steering": {
   "AngleGrid": {
@@ -7038,19 +7692,37 @@
   }
  },
  "toporlogy.optimization.mass_responses": {
+  "AxisTilt": {
+   "attrs": [
+    "name",
+    "needs",
+    "properties"
+   ],
+   "class": "AxisTilt"
+  },
   "CentreOfMass": {
    "attrs": [
     "name",
-    "needs"
+    "needs",
+    "properties"
    ],
    "class": "CentreOfMass"
   },
   "InertiaComponent": {
    "attrs": [
     "name",
-    "needs"
+    "needs",
+    "properties"
    ],
    "class": "InertiaComponent"
+  },
+  "SpinStability": {
+   "attrs": [
+    "name",
+    "needs",
+    "properties"
+   ],
+   "class": "SpinStability"
   }
  },
  "toporlogy.optimization.material_cards": {
@@ -7196,6 +7868,7 @@
     "check_cluster_weights",
     "density",
     "eigenvalues",
+    "element_bilinear",
     "element_modal_energies",
     "full_modes",
     "low_density_share",
@@ -7204,7 +7877,9 @@
     "n_elements",
     "n_free",
     "solve_numpy",
-    "stiffness"
+    "static",
+    "stiffness",
+    "whole_mass"
    ],
    "class": "MeshModal"
   },
@@ -9090,6 +9765,25 @@
   },
   "METHODS": "<tuple>"
  },
+ "toporlogy.solvers.dynamic_stiffness": {
+  "DynamicStiffness": {
+   "attrs": [
+    "driven",
+    "factor",
+    "matrix",
+    "moduli",
+    "rate",
+    "solve",
+    "work_taken"
+   ],
+   "class": "DynamicStiffness"
+  },
+  "SingularDynamicStiffness": {
+   "attrs": [],
+   "class": "SingularDynamicStiffness"
+  },
+  "work_given": "work_given(F,U)"
+ },
  "toporlogy.solvers.eigen": {
   "BucklingResult": {
    "attrs": [],
@@ -9126,6 +9820,78 @@
   "shift_invert_modes": "shift_invert_modes(K,M,k,sigma,assume_psd,expected_zero,zero_tol,refuse_rtol,cluster_rtol,tol,seed)",
   "subspace_angles": "subspace_angles(Phi_a,Phi_b,M)",
   "track_sweep": "track_sweep(lams,Phis,M,mac_min,margin)"
+ },
+ "toporlogy.solvers.eigen_count": {
+  "BandModes": {
+   "attrs": [],
+   "class": "BandModes"
+  },
+  "CertifiedModes": {
+   "attrs": [],
+   "class": "CertifiedModes"
+  },
+  "Enclosures": {
+   "attrs": [],
+   "class": "Enclosures"
+  },
+  "SAFETY": "<float>",
+  "ShiftedPencil": {
+   "attrs": [
+    "certain",
+    "refined",
+    "solve"
+   ],
+   "class": "ShiftedPencil"
+  },
+  "SpectrumCounter": {
+   "attrs": [
+    "at",
+    "below"
+   ],
+   "class": "SpectrumCounter"
+  },
+  "certified_modes": "certified_modes(K,M,k,order,blocks,tol,gap)",
+  "complement": "complement(solve,M,Phi)",
+  "enclosures": "enclosures(K,M,lam,Phi,others_above,others_below,group_rtol,pencil)",
+  "modes_in_band": "modes_in_band(K,M,hi,lo,order,blocks,largest,tol)",
+  "with_missed": "with_missed(theta,Phi,outside,ritz,start,tol,limit)"
+ },
+ "toporlogy.solvers.eigen_derivatives": {
+  "GroupRates": {
+   "attrs": [],
+   "class": "GroupRates"
+  },
+  "ModeAdjoint": {
+   "attrs": [
+    "rate"
+   ],
+   "class": "ModeAdjoint"
+  },
+  "complement_solve": "complement_solve(K,M,solve,lam,Phi,mu,R,group,rtol,maxit)",
+  "eigenvalue_hessian": "eigenvalue_hessian(K,M,solve,lam,Phi,i,first,second)",
+  "group_rates": "group_rates(lam,Phi,dK,dM)",
+  "mode_adjoint": "mode_adjoint(K,M,solve,lam,Phi,group,h,G,rtol)",
+  "mode_derivatives": "mode_derivatives(K,M,solve,lam,Phi,group,dK,dM,rtol)",
+  "quadratic_rates": "quadratic_rates(M,C,lam,X,Y,dM,dC,dK)"
+ },
+ "toporlogy.solvers.enclosure": {
+  "Arc": {
+   "attrs": [
+    "constant",
+    "inverse",
+    "largest",
+    "power",
+    "variable"
+   ],
+   "class": "Arc"
+  },
+  "BandMaximum": {
+   "attrs": [],
+   "class": "BandMaximum"
+  },
+  "largest_over": "largest_over(matrix,lo,hi,rtol,start,max_intervals)",
+  "product": "product(weights,arcs)",
+  "spectral_norm": "spectral_norm(A)"
  },
  "toporlogy.solvers.gmg": {
   "GMGConvergenceError": {
@@ -9196,6 +9962,23 @@
    "class": "BlackBoxTransfer"
   }
  },
+ "toporlogy.solvers.gyroscopic": {
+  "WhirlModes": {
+   "attrs": [],
+   "class": "WhirlModes"
+  },
+  "mass_orthonormal": "mass_orthonormal(V,A,M)",
+  "whirl_count": "whirl_count(M,G,K,omega)",
+  "whirl_modes": "whirl_modes(M,C,K,k,inverse,start,tol,rounds,most)"
+ },
+ "toporlogy.solvers.hermitian_modes": {
+  "HermitianModes": {
+   "attrs": [],
+   "class": "HermitianModes"
+  },
+  "hermitian_negative": "hermitian_negative(A,near,size)",
+  "lowest_hermitian": "lowest_hermitian(K,M,n,mass_below,start,block,rtol,most)"
+ },
  "toporlogy.solvers.imperfection": {
   "ImperfectProblem": {
    "attrs": [
@@ -9217,6 +10000,22 @@
   "imperfection_study": "imperfection_study(problem,phi,lam_cr,amplitude,settings,spectrum,lam_stop,stop,refine)",
   "mode_amplitude": "mode_amplitude(path,phi)",
   "southwell": "southwell(lam,delta,window)"
+ },
+ "toporlogy.solvers.mode_identity": {
+  "Followed": {
+   "attrs": [
+    "crossings"
+   ],
+   "class": "Followed"
+  },
+  "Interaction": {
+   "attrs": [],
+   "class": "Interaction"
+  },
+  "coordinate_mac": "coordinate_mac(A,B)",
+  "follow_modes": "follow_modes(modes,values,k,clear,smallest,group_rtol)",
+  "interaction": "interaction(lam,Phi,dK,dM)",
+  "subspace_mac": "subspace_mac(A,B,M)"
  },
  "toporlogy.solvers.newton": {
   "CODES": "<tuple>",
@@ -9274,6 +10073,20 @@
   },
   "newton": "newton(problem,x0,scale,settings,load_factor,describe)"
  },
+ "toporlogy.solvers.nonlinear_eigen": {
+  "DampedPoles": {
+   "attrs": [
+    "damped",
+    "natural",
+    "ratio",
+    "residues"
+   ],
+   "class": "DampedPoles"
+  },
+  "bordered": "bordered(T,b,c)",
+  "damped_poles": "damped_poles(T,lam,Phi,tol,rounds)",
+  "zeros_near": "zeros_near(T,b,c,V,lo,hi,tol,rounds)"
+ },
  "toporlogy.solvers.ordering": {
   "LEAF_NODES": "<int>",
   "MeshOrder": {
@@ -9299,6 +10112,93 @@
   "available": "available()",
   "load": "load()",
   "state": "state()"
+ },
+ "toporlogy.solvers.periodic": {
+  "Branch": {
+   "attrs": [
+    "largest",
+    "omega",
+    "why"
+   ],
+   "class": "Branch"
+  },
+  "HarmonicBalance": {
+   "attrs": [
+    "family",
+    "follow",
+    "motion",
+    "residual",
+    "solve"
+   ],
+   "class": "HarmonicBalance"
+  },
+  "NonlinearSystem": {
+   "attrs": [
+    "degree",
+    "energy",
+    "force",
+    "n",
+    "tangent"
+   ],
+   "class": "NonlinearSystem"
+  },
+  "PeriodicMotion": {
+   "attrs": [
+    "largest",
+    "multipliers",
+    "period",
+    "stable",
+    "turn",
+    "velocity"
+   ],
+   "class": "PeriodicMotion"
+  },
+  "multipliers": "multipliers(system,motion,steps)",
+  "shoot": "shoot(system,load,period,state,tol,rounds,method)"
+ },
+ "toporlogy.solvers.polynomial_eigen": {
+  "QuadraticModes": {
+   "attrs": [
+    "damped",
+    "damping",
+    "infinite",
+    "missed",
+    "natural",
+    "stable",
+    "zero"
+   ],
+   "class": "QuadraticModes"
+  },
+  "polynomial_residual": "polynomial_residual(M,C,K,lam,X,left,norms)",
+  "quadratic_modes": "quadratic_modes(M,C,K,left,refine,rtol)",
+  "quadratic_modes_near": "quadratic_modes_near(M,C,K,sigma,k,left,tol)"
+ },
+ "toporlogy.solvers.rational": {
+  "RationalFit": {
+   "attrs": [
+    "poles",
+    "residues"
+   ],
+   "class": "RationalFit"
+  },
+  "rational_fit": "rational_fit(z,F,rtol,most,relative)"
+ },
+ "toporlogy.solvers.reduced_response": {
+  "ReducedResponse": {
+   "attrs": [
+    "add",
+    "arc",
+    "bound",
+    "change",
+    "coordinates",
+    "grid",
+    "largest",
+    "solve_at",
+    "value"
+   ],
+   "class": "ReducedResponse"
+  },
+  "reduce_response": "reduce_response(T,B,C,lo,hi,order,blocks,rtol,start,most,krylov)"
  },
  "toporlogy.solvers.saddle": {
   "BlockPreconditioner": {
@@ -9327,6 +10227,15 @@
   "block_triangular_preconditioner": "block_triangular_preconditioner(A_hat,S_hat,B)",
   "factorised_solver": "factorised_solver(M,kind,drop_tol,fill_factor)",
   "saddle_solve": "saddle_solve(op,f,g,preconditioner,S_hat,A_hat,rtol,maxiter,max_restarts,null_vector,gauge_weights)"
+ },
+ "toporlogy.solvers.sudden_load": {
+  "SuddenLoad": {
+   "attrs": [],
+   "class": "SuddenLoad"
+  },
+  "energy_limit": "energy_limit(energy,load)",
+  "motion_from_rest": "motion_from_rest(system,load,end,stop,rtol,history)",
+  "sudden_load_limit": "sudden_load_limit(system,load,measure,level,end,lo,hi,tol)"
  },
  "toporlogy.solvers.supernodal": {
   "AMALGAMATE": "<int>",
@@ -9371,5 +10280,45 @@
    ],
    "class": "SupernodalLU"
   }
+ },
+ "toporlogy.solvers.time_schemes": {
+  "Branches": {
+   "attrs": [
+    "advance",
+    "copy",
+    "energy",
+    "factors",
+    "force",
+    "known",
+    "stiffness"
+   ],
+   "class": "Branches"
+  },
+  "OscillatorErrors": {
+   "attrs": [],
+   "class": "OscillatorErrors"
+  },
+  "Scheme": {
+   "attrs": [
+    "generalized_alpha",
+    "hht",
+    "newmark",
+    "oscillator",
+    "second_order",
+    "step_matrix",
+    "unconditional"
+   ],
+   "class": "Scheme"
+  },
+  "TimeStepper": {
+   "attrs": [
+    "accept",
+    "begin",
+    "effective",
+    "step"
+   ],
+   "class": "TimeStepper"
+  },
+  "largest_eigenvalue": "largest_eigenvalue(K,m,elements)"
  }
 }

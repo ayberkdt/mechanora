@@ -1,0 +1,332 @@
+FDT2 2 8.435774806783884e-15 reference positions 1.4161468365471404
+.DT2 3 1.6203574733641125e-14 reference positions 0.6628716518413784
+.DT3 plane energies -2.220446049250313e-16 momentum of the rest 1.8862370653038916e-16 5.560444716016554e-17 other splits 3.895131206466118e-07
+.DT3 solid energies 2.220446049250313e-16 momentum of the rest 4.486258209071514e-17 7.496500961628627e-17 other splits 2.112839973422709e-06
+.FFDT4 3 {'rotation': 6.833565779710912e-16, 'centre': 1.937843824800273e-15, 'deformation': 1.3857141539313204e-13, 'follows': 7.052286442398216e-16, 'condition': 4.789940016360323e-15} other rotations 0.022138594361799546
+.DT4b turned by 8.045094381341712e-17 of -1.116056703245199e-17 with the mean angular velocity 1.2034669077491215e-20
+.DT5 2 λ [-1.69297293e-15  5.82040550e-17  1.49861678e-16] rigid modes outside R 8.331114570487639e-16 momentum 1.3699296111103107e-15
+.DT5 3 λ [-1.89924939e-15 -6.85890792e-16 -3.51515050e-16  2.84861404e-16
+  3.77939051e-16  7.91053817e-16] rigid modes outside R 7.128630480905222e-16 momentum 5.294748282115547e-16
+.DT6 2 {'bordered system': 1.0936306784789038e-14, 'other supports': 2.5864147939012123e-15, 'reactions': np.float64(4.770522280047562e-15), 'acceleration': 1.7704693557971923e-16, 'angular': 3.259369115960514e-14}
+.DT6 3 {'bordered system': 8.585186149576751e-14, 'other supports': 8.483653067650164e-14, 'reactions': np.float64(1.4561313344950767e-13), 'acceleration': 8.421136230016201e-17, 'angular': 6.634286883956293e-16}
+.DT6b motions left 1 half against whole 3.5404047870410916e-15
+.DT7 bar 1.7763568394002505e-15 beam [-0.0009488307583336297, -0.0005449134881058137]
+.DT8 False [-1.1043847081282365e-07, -1.715936359669712e-08]
+FDT8 True [2.021512246486168e-08, -1.8200091700393273e-07]
+FDT9 1.9563880836668332e-13 energy 1.3405792572554491 53623.44915452571
+.DT10 share of the first mode [-0.00013657725668936305, -0.0001752042861461467, -0.0001782159207845968] before [0.01678585484010764, 0.008223482523479042, 0.004004702957048911] {'shift masses': np.float64(4.440892098500626e-16), 'shift answer': 5.256609084685781e-07, 'rocking masses': np.float64(0.0), 'rocking answer': 6.041429160765855e-08}
+.DT11 -1.5912324791145238e-09 1.7085515224835035e-09 compliance 23.261443479614027 to 3.8741036491542835 acceleration [0.00546061 0.00163818 0.        ] [ 0.          0.         -0.00025725] motions of the half 1
+.F
+=================================== FAILURES ===================================
+__________________________ test_dt1_mass_of_a_matrix ___________________________
+
+    def test_dt1_mass_of_a_matrix() -> None:
+        """RᵀMR against the mass properties found without a matrix: grid, straight and curved meshes, shell; a lumped matrix."""
+        err: dict[str, float] = {}
+        for dim in (2, 3):
+            d, m, rho, X = solid(dim)
+            got, want = BodyMotion(m.whole_mass(rho), X).distribution, mass_properties(d, rho.reshape(d.shape), 1.0)
+            J = np.asarray(want.inertia)
+            err[f"grid {dim}"] = max(rel(got.mass, want.mass), rel(got.centre, want.centre), rel(got.inertia, J) if dim == 3 else
+                                     rel(got.inertia[2, 2], J[2, 2]))
+>           lumped = np.bincount(m.edof.ravel(), weights=np.repeat(rho * m.mgeom / d.nodes_per_element, m.edof.shape[1]), minlength=d.ndof)
+                                                                                   ^^^^^^^^^^^^^^^^^^^
+E           AttributeError: 'Domain' object has no attribute 'nodes_per_element'
+
+tests/toporlogy/test_body_motion.py:57: AttributeError
+_________________ test_dt3_the_rest_carries_no_momentum[shell] _________________
+
+kind = 'shell'
+
+    @pytest.mark.parametrize("kind", ["plane", "solid", "shell"])
+    def test_dt3_the_rest_carries_no_momentum(kind: str) -> None:
+        rng = RNG(4)
+        if kind == "shell":
+            mesh = flat_rectangle(2.0, 1.2, 5, 4)
+>           mesh.points[:, 2] = 0.2 * np.sin(2.0 * mesh.points[:, 0])
+                                                   ^^^^^^^^^^^
+E           AttributeError: 'ShellMesh' object has no attribute 'points'
+
+tests/toporlogy/test_body_motion.py:118: AttributeError
+___________________ test_dt4_axes_that_turn_with_the_body[2] ___________________
+
+dim = 2
+
+    @pytest.mark.parametrize("dim", [2, 3])
+    def test_dt4_axes_that_turn_with_the_body(dim: int) -> None:
+        """The rotation is found again exactly when the deformation is measured in it; no other rotation leaves less; the axes
+        follow a motion of the whole; control: the angular velocity of the mean axes does not integrate to them."""
+        rng = RNG(5)
+        d, m, rho, X = solid(dim)
+        M = m.whole_mass(rho)
+        b = BodyMotion(M, X)
+        grow = b.without_rigid_part(0.05 * rng.normal(size=X.size)).reshape(X.shape)
+        Q = random_rotations(1, rng)[0] if dim == 3 else np.array([[-0.8, -0.6], [0.6, -0.8]])
+        x = (X - b.centre + grow) @ Q.T + [7.0, -9.0, 11.0][:dim]
+        f = b.frame(x - X)
+    
+        def left(R: np.ndarray) -> float:
+            e = ((x - f.centre) @ R - (X - b.centre)).ravel()
+            return float(e @ (M @ e))
+        others = []
+        for _ in range(50):
+            S = rng.normal(size=(dim, dim)) * 0.01
+            others.append(left(Q @ sla.expm(S - S.T)))
+        T = random_rotations(1, rng)[0] if dim == 3 else np.array([[0.0, -1.0], [1.0, 0.0]])
+        g = b.frame(x @ T.T - X)
+>       cond = np.cross(((X - b.centre) @ f.rotation.T), (M @ (x - f.centre).ravel()).reshape(X.shape)).sum(0)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_body_motion.py:165: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+a = array([[ 3.61762809, -0.46486877],
+       [ 3.19762809, -1.02486877],
+       [ 2.77762809, -1.58486877],
+       [ 2.35... 2.19513123],
+       [-2.68237191,  1.63513123],
+       [-3.10237191,  1.07513123],
+       [-3.52237191,  0.51513123]])
+b = array([[ 0.0819245 , -0.01294429],
+       [ 0.1142175 , -0.03075965],
+       [ 0.04638501, -0.0237201 ],
+       [ 0.02... 0.07579981],
+       [-0.09367145,  0.05878482],
+       [-0.09313378,  0.02793136],
+       [-0.05350219,  0.00902075]])
+axisa = 1, axisb = 1, axisc = -1, axis = None
+
+    @array_function_dispatch(_cross_dispatcher)
+    def cross(a, b, axisa=-1, axisb=-1, axisc=-1, axis=None):
+        """
+        Return the cross product of two (arrays of) vectors.
+    
+        The cross product of `a` and `b` in :math:`R^3` is a vector perpendicular
+        to both `a` and `b`.  If `a` and `b` are arrays of vectors, the vectors
+        are defined by the last axis of `a` and `b` by default, and these axes
+        must have 3 dimensions.
+    
+        Parameters
+        ----------
+        a : array_like
+            Components of the first vector(s).
+        b : array_like
+            Components of the second vector(s).
+        axisa : int, optional
+            Axis of `a` that defines the vector(s).  By default, the last axis.
+        axisb : int, optional
+            Axis of `b` that defines the vector(s).  By default, the last axis.
+        axisc : int, optional
+            Axis of `c` containing the cross product vector(s).  By default, the last axis.
+        axis : int, optional
+            If defined, the axis of `a`, `b` and `c` that defines the vector(s)
+            and cross product(s).  Overrides `axisa`, `axisb` and `axisc`.
+    
+        Returns
+        -------
+        c : ndarray
+            Vector cross product(s).
+    
+        Raises
+        ------
+        ValueError
+            When the dimension of the vector(s) in `a` or `b` does not equal 3.
+    
+        See Also
+        --------
+        inner : Inner product
+        outer : Outer product.
+        linalg.cross : An Array API compatible variation of ``np.cross``.
+        ix_ : Construct index arrays.
+    
+        Notes
+        -----
+        Supports full broadcasting of the inputs.
+    
+        Examples
+        --------
+        Vector cross-product.
+    
+        >>> import numpy as np
+        >>> x = [1, 2, 3]
+        >>> y = [4, 5, 6]
+        >>> np.cross(x, y)
+        array([-3,  6, -3])
+    
+        One vector with dimension 2.
+    
+        >>> x = [1, 2, 0]
+        >>> y = [4, 5, 6]
+        >>> np.cross(x, y)
+        array([12, -6, -3])
+    
+        Both vectors with dimension 2.
+    
+        >>> x = [1, 2, 0]
+        >>> y = [4, 5, 0]
+        >>> np.cross(x, y)
+        array([0, 0, -3])
+    
+        Multiple vector cross-products. Note that the direction of the cross
+        product vector is defined by the *right-hand rule*.
+    
+        >>> x = np.array([[1,2,3], [4,5,6]])
+        >>> y = np.array([[4,5,6], [1,2,3]])
+        >>> np.cross(x, y)
+        array([[-3,  6, -3],
+               [ 3, -6,  3]])
+    
+        The orientation of `c` can be changed using the `axisc` keyword.
+    
+        >>> np.cross(x, y, axisc=0)
+        array([[-3,  3],
+               [ 6, -6],
+               [-3,  3]])
+    
+        Change the vector definition of `x` and `y` using `axisa` and `axisb`.
+    
+        >>> x = np.array([[1,2,3], [4,5,6], [7, 8, 9]])
+        >>> y = np.array([[7, 8, 9], [4,5,6], [1,2,3]])
+        >>> np.cross(x, y)
+        array([[ -6,  12,  -6],
+               [  0,   0,   0],
+               [  6, -12,   6]])
+        >>> np.cross(x, y, axisa=0, axisb=0)
+        array([[-24,  48, -24],
+               [-30,  60, -30],
+               [-36,  72, -36]])
+    
+        """
+        if axis is not None:
+            axisa, axisb, axisc = (axis,) * 3
+        a = asarray(a)
+        b = asarray(b)
+    
+        if (a.ndim < 1) or (b.ndim < 1):
+            raise ValueError("At least one array has zero dimension")
+    
+        # Check axisa and axisb are within bounds
+        axisa = normalize_axis_index(axisa, a.ndim, msg_prefix='axisa')
+        axisb = normalize_axis_index(axisb, b.ndim, msg_prefix='axisb')
+    
+        # Move working axis to the end of the shape
+        a = moveaxis(a, axisa, -1)
+        b = moveaxis(b, axisb, -1)
+        if a.shape[-1] != 3 or b.shape[-1] != 3:
+>           raise ValueError(
+                f"Both input arrays must be (arrays of) 3-dimensional vectors, "
+                f"but they are {a.shape[-1]} and {b.shape[-1]} dimensional instead."
+            )
+E           ValueError: Both input arrays must be (arrays of) 3-dimensional vectors, but they are 2 and 2 dimensional instead.
+
+/usr/local/lib/python3.13/site-packages/numpy/_core/numeric.py:1680: ValueError
+______________________ test_dt8_design_derivatives[False] ______________________
+
+symmetric = False
+
+    @pytest.mark.parametrize("symmetric", [False, True])
+    def test_dt8_design_derivatives(symmetric: bool) -> None:
+        """Compliance (no further solution) and a functional that is not its own adjoint, against fourth order differences."""
+        m, X, x = free_model(2, 3, symmetric)
+        rng = RNG(5)
+        F, g = rng.normal(size=(m.domain.ndof, 2)), rng.normal(size=(m.domain.ndof, 2))
+        F[m.fixed] = 0.0
+        v = rng.normal(size=x.size)
+    
+        def value(z: np.ndarray, k: int, grad: bool = False) -> Any:
+            t = torch.tensor(z, requires_grad=grad)
+            U = m.solve(0.01 + t ** 3, F, t)
+            J = (torch.as_tensor(F) * U).sum() if k == 0 else (torch.as_tensor(g) * U).sum() + 0.1 * (U ** 2).sum()
+            if not grad:
+                return float(J)
+            J.backward()
+            return t.grad.numpy()                                                                                # type: ignore[union-attr]
+        err = []
+        for k in (0, 1):
+            n = m.mech.n_adjoint_solves
+            d = float(value(x, k, True) @ v)
+            solves = m.mech.n_adjoint_solves - n
+            h = 1e-3
+            fd = (value(x - 2 * h * v, k) - 8 * value(x - h * v, k) + 8 * value(x + h * v, k) - value(x + 2 * h * v, k)) / (12 * h)
+            err.append(d / fd - 1)
+            assert solves == k
+        print("DT8", symmetric, err)
+>       assert np.abs(err).max() <= 1e-7
+E       AssertionError: assert np.float64(1.1043847081282365e-07) <= 1e-07
+E        +  where np.float64(1.1043847081282365e-07) = <built-in method max of numpy.ndarray object at 0x7f6b718e3b10>()
+E        +    where <built-in method max of numpy.ndarray object at 0x7f6b718e3b10> = array([1.10438471e-07, 1.71593636e-08]).max
+E        +      where array([1.10438471e-07, 1.71593636e-08]) = <ufunc 'absolute'>([-1.1043847081282365e-07, -1.715936359669712e-08])
+E        +        where <ufunc 'absolute'> = np.abs
+
+tests/toporlogy/test_body_motion.py:331: AssertionError
+______________________ test_dt8_design_derivatives[True] _______________________
+
+symmetric = True
+
+    @pytest.mark.parametrize("symmetric", [False, True])
+    def test_dt8_design_derivatives(symmetric: bool) -> None:
+        """Compliance (no further solution) and a functional that is not its own adjoint, against fourth order differences."""
+        m, X, x = free_model(2, 3, symmetric)
+        rng = RNG(5)
+        F, g = rng.normal(size=(m.domain.ndof, 2)), rng.normal(size=(m.domain.ndof, 2))
+        F[m.fixed] = 0.0
+        v = rng.normal(size=x.size)
+    
+        def value(z: np.ndarray, k: int, grad: bool = False) -> Any:
+            t = torch.tensor(z, requires_grad=grad)
+            U = m.solve(0.01 + t ** 3, F, t)
+            J = (torch.as_tensor(F) * U).sum() if k == 0 else (torch.as_tensor(g) * U).sum() + 0.1 * (U ** 2).sum()
+            if not grad:
+                return float(J)
+            J.backward()
+            return t.grad.numpy()                                                                                # type: ignore[union-attr]
+        err = []
+        for k in (0, 1):
+            n = m.mech.n_adjoint_solves
+            d = float(value(x, k, True) @ v)
+            solves = m.mech.n_adjoint_solves - n
+            h = 1e-3
+            fd = (value(x - 2 * h * v, k) - 8 * value(x - h * v, k) + 8 * value(x + h * v, k) - value(x + 2 * h * v, k)) / (12 * h)
+            err.append(d / fd - 1)
+            assert solves == k
+        print("DT8", symmetric, err)
+>       assert np.abs(err).max() <= 1e-7
+E       AssertionError: assert np.float64(1.8200091700393273e-07) <= 1e-07
+E        +  where np.float64(1.8200091700393273e-07) = <built-in method max of numpy.ndarray object at 0x7f6b6f7120d0>()
+E        +    where <built-in method max of numpy.ndarray object at 0x7f6b6f7120d0> = array([2.02151225e-08, 1.82000917e-07]).max
+E        +      where array([2.02151225e-08, 1.82000917e-07]) = <ufunc 'absolute'>([2.021512246486168e-08, -1.8200091700393273e-07])
+E        +        where <ufunc 'absolute'> = np.abs
+
+tests/toporlogy/test_body_motion.py:331: AssertionError
+______________________________ test_dt12_refusals ______________________________
+
+    def test_dt12_refusals() -> None:
+        d, m, rho, X = solid(2)
+        with pytest.raises(ValueError, match="mass matrix of the order"):
+            BodyMotion(np.eye(4), X)
+        with pytest.raises(ValueError, match="differs between directions"):
+            BodyMotion(np.diag(np.tile([1.0, 2.0], d.nn)), X).distribution                                     # noqa: B018
+        with pytest.raises(ValueError, match="not defined"):
+            BodyMotion(np.eye(9), np.array([[0.0, 0, 0], [1, 0, 0], [2, 0, 0]])).frame(np.zeros(9))
+>       with pytest.raises(ValueError, match="rotations of a shell"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'rotations of a shell'
+E         Actual message: 'cannot reshape array of size 24 into shape (4,3)'
+
+tests/toporlogy/test_body_motion.py:434: AssertionError
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+FAILED tests/toporlogy/test_body_motion.py::test_dt1_mass_of_a_matrix - Attri...
+FAILED tests/toporlogy/test_body_motion.py::test_dt3_the_rest_carries_no_momentum[shell]
+FAILED tests/toporlogy/test_body_motion.py::test_dt4_axes_that_turn_with_the_body[2]
+FAILED tests/toporlogy/test_body_motion.py::test_dt8_design_derivatives[False]
+FAILED tests/toporlogy/test_body_motion.py::test_dt8_design_derivatives[True]
+FAILED tests/toporlogy/test_body_motion.py::test_dt12_refusals - AssertionErr...
+6 failed, 15 passed in 1.55s

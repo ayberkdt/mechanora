@@ -35,6 +35,9 @@ is built by [`test_readme_workflow.py`](tests/toporlogy/test_readme_workflow.py)
 | What if a member fails? | `objective: {type: fail_safe_compliance, size: 6}`; for any design `post: [{type: damage_check, size: 6}]` |
 | What does the motor do to it? | `{type: harmonic_compliance, frequency: 50, added_mass: "2 kg", …}` |
 | Does it survive the launch? | `post: [{type: random_vibration, axis: y, psd: [[20, 0.026], …], allowable: "@al_6061_t6.Fty"}]` |
+| Which natural frequencies, and is none missing? | `post: [{type: modal_report, n_modes: 10}]` |
+| How strongly does it vibrate anywhere in a band? | `{type: band_peak, band: [20, 2000], added_mass: "2 kg", …}` |
+| How long does it last? | `{type: fatigue, blocks: [{amplitude: 1, cycles: 1.0e+6}, {amplitude: 2, cycles: 1.0e+4}], …}` |
 | Do the bolts hold? | `post: [{type: bolt_check, thread: M6, torque: "8 N*m", …}]` |
 | Could a better design exist? | `post: [michell_reference]` |
 | What do I hand over? | `toporlogy report RUN`: one HTML page with the design, the checks and the tests behind them |
@@ -45,9 +48,13 @@ is built by [`test_readme_workflow.py`](tests/toporlogy/test_readme_workflow.py)
   anisotropic; per-element orientation; phases with their own elasticity tensors; a constitutive protocol with
   hyperelastic laws and small-strain J2 plasticity; classical lamination theory; property records with their
   sources, high-rate strength, crystal texture and lattices;
-- **mechanics:** linear and geometrically non-linear elasticity; Newton and arc-length path following; structural
-  dynamics, harmonic and random vibration; modal analysis and linear buckling; periodic homogenisation, also of
-  large voxel cells by FFT; general-mesh elements (Q4, Q9, T3, T6, H8, T4, T10) and a Taylor–Hood u-p formulation;
+- **mechanics:** linear and geometrically non-linear elasticity; Newton and arc-length path following; harmonic and
+  random vibration; modal analysis and linear buckling; periodic homogenisation, also of large voxel cells by FFT; general-mesh elements (Q4, Q9, T3, T6, H8, T4, T10) and a Taylor–Hood u-p formulation;
+- **dynamics:** mass, axes and momentum of bodies that turn; modes that are counted, so that none is missing; the
+  largest vibration of a whole band between proven bounds; general damping; random loads on several axes at once;
+  rotating structures; large amplitudes; fatigue under stresses out of phase; waves in periodic structures with band
+  gaps proven for all directions; what a structure carries with an imperfect shape
+  ([below](#structural-dynamics));
 - **heat and flow:** steady conduction with convection and radiation from surfaces that follow the design, transient
   heat, laminar flow, conjugate heat transfer, and thermoelasticity with the temperature of the design;
 - **design:** a differentiable design chain with density, phase and fibre-angle blocks; four optimisers (OC, MMA,
@@ -92,7 +99,7 @@ expected failure (see [Verification](#verification-and-validation)).
 **Contents:** [Gallery](#what-it-looks-like) · [Inside](#what-is-inside) · [Install](#install) ·
 [Quickstart](#quickstart) · [Configuration](#configuration) · [Python API](#python-api) ·
 [Architecture](#architecture) · [Materials](#materials-and-tensors) · [Physics](#physics) ·
-[Heat, flow, service](#heat-flow-and-design-for-service) · [Stress](#stress) · [Buckling](#buckling) ·
+[Heat, flow, service](#heat-flow-and-design-for-service) · [Dynamics](#structural-dynamics) · [Stress](#stress) · [Buckling](#buckling) ·
 [Load histories](#load-histories-on-general-meshes) · [Composites](#laminated-and-sandwich-shells) ·
 [One body](#keeping-the-part-in-one-body) · [Solvers](#solvers) · [Verification](#verification-and-validation) ·
 [Limitations](#known-limitations) · [Development](#development) · [Licence](#licence)
@@ -334,12 +341,12 @@ module, class and config component has one name: there are no alias modules and 
 
 | Stage | Module | Provides |
 |:---|:---|:---|
-| Tensors and materials | `core` (`tensor`, `linear_elastic`, `anisotropy`, `material`, `material_field`, `constitutive`, `laminate`, `mass_properties`, `vtu`; `material_data`, `material_selection`, `johnson_cook`, `crystal`, `lattice`, `heat_transfer`, `bolted_joint`, `random_vibration`, `shock`; `laminate_section`, `lamination`, `sandwich`, `sublaminate`, `ply_damage`, `cohesive`) | tensor algebra, linear elastic family, directional analysis, failure strengths, phase material fields, the constitutive protocol (SVK, neo-Hooke, J2 plasticity), lamination theory, mass properties, VTU I/O; sourced material records and Ashby indices, high-rate strength, texture, lattice laws; relations for thermal boundary conditions, bolts, vibration and shock that need no mesh; sections, instabilities and damage of laminates and sandwiches |
+| Tensors and materials | `core` (`tensor`, `linear_elastic`, `anisotropy`, `material`, `material_field`, `constitutive`, `laminate`, `mass_properties`, `vtu`; `material_data`, `material_selection`, `johnson_cook`, `crystal`, `lattice`, `heat_transfer`, `bolted_joint`, `random_vibration`, `shock`; `rigid_motion`, `damping`, `cross_spectra`, `stress_peaks`, `irregular_noise`, `critical_plane`, `spectral_fatigue`; `laminate_section`, `lamination`, `sandwich`, `sublaminate`, `ply_damage`, `cohesive`) | tensor algebra, linear elastic family, directional analysis, failure strengths, phase material fields, the constitutive protocol (SVK, neo-Hooke, J2 plasticity), lamination theory, mass properties, VTU I/O; sourced material records and Ashby indices, high-rate strength, texture, lattice laws; relations for thermal boundary conditions, bolts, vibration, shock, rotation, damping and fatigue that need no mesh; sections, instabilities and damage of laminates and sandwiches |
 | Geometry | `geometry` | CSG primitives, STL voxelisation with partial volumes, bore detection |
 | Boundary conditions | `boundary` | 18 geometric selectors; 5 support types (fixed, roller, symmetry, pinned bore, springs); nodal and 9 distributed load types incl. bearing and remote loads; load cases and combinations; resultant and rigid-body checks |
 | Design chain | `design` (`chain`, `pde_filter`, `interp`, `phases`, `manufacturing`) | cone density filter, Helmholtz (PDE) filter, tanh projection, keep/void regions; SIMP, RAMP, Hashin–Shtrikman and multi-phase interpolation; AM overhang filter, symmetry, extrusion and pattern tying, casting/milling pull direction |
-| Physics | `fem`, `solvers` | Q4, Q4IM, H8 and H8IM elasticity with any material D (per element if needed) or element tensors (`tensor_elastic`); geometrically non-linear elasticity; heat conduction, steady and transient (`transient_heat`); thermoelasticity (`thermoelastic`, also as Study physics `physics: {type: thermoelastic, alpha, delta_T}` with compliance F_totᵀ U); Newmark dynamics (`dynamics_newmark`); modal analysis; linear buckling; periodic homogenisation (`homogenization`, large voxel cells `homogenization_fft`); steady heat with convection and radiation (`steady_heat`); laminar flow and conjugate heat (`flow`); `thermomechanical`; harmonic and random vibration (`harmonic`, `random_response`); Mindlin–Reissner plate bending (`plate`, Q4 with reduced shear); layered shells (`laminated_shell`, `shell_nonlinear`) and structures on moving supports (`base_motion`); the general-mesh package `fem.mesh`; direct (SuperLU, supernodal Cholesky), multigrid, Newton and arc-length solvers (`solvers.newton`, `solvers.continuation`) |
-| Responses | `optimization` | compliance, end compliance, volume, phase volume, mass, cost; robust minimum solid/void size; maximum thickness; one-body constraints; eigenfrequencies; von Mises stress and failure indices; buckling load factor; displacement; temperature, dissipated flow power and pressure drop; compliance after a loss (`fail_safe`); vibration amplitude (`harmonic`); sums and ratios of responses; least-volume trusses (`truss_layout`) |
+| Physics | `fem`, `solvers` | Q4, Q4IM, H8 and H8IM elasticity with any material D (per element if needed) or element tensors (`tensor_elastic`); geometrically non-linear elasticity; heat conduction, steady and transient (`transient_heat`); thermoelasticity (`thermoelastic`, also as Study physics `physics: {type: thermoelastic, alpha, delta_T}` with compliance F_totᵀ U); Newmark dynamics (`dynamics_newmark`); modal analysis; linear buckling; periodic homogenisation (`homogenization`, large voxel cells `homogenization_fft`); steady heat with convection and radiation (`steady_heat`); laminar flow and conjugate heat (`flow`); `thermomechanical`; harmonic and random vibration (`harmonic`, `random_response`); Mindlin–Reissner plate bending (`plate`, Q4 with reduced shear); layered shells (`laminated_shell`, `shell_nonlinear`) and structures on moving supports (`base_motion`); [structural dynamics](#structural-dynamics) (`modal_analysis`, `body_motion`, `free_body`, `frequency_response`, `resonance`, `transient`, `multi_axis_random`, `rotating`, `cubic_model`, `bloch`, `koiter`, `imperfect`); the general-mesh package `fem.mesh`; direct (SuperLU, supernodal Cholesky), multigrid, Newton and arc-length solvers (`solvers.newton`, `solvers.continuation`) |
+| Responses | `optimization` | compliance, end compliance, volume, phase volume, mass, cost; robust minimum solid/void size; maximum thickness; one-body constraints; eigenfrequencies; von Mises stress and failure indices; buckling load factor; displacement; temperature, dissipated flow power and pressure drop; compliance after a loss (`fail_safe`); vibration amplitude (`harmonic`), peaks, mean square and stress of a band (`band`); cycles (`fatigue`); gap between bands of waves (`band_gap`); sums and ratios of responses; least-volume trusses (`truss_layout`) |
 | Method toolkit | `optimization` (`aggregates`, `local`, `benchmark`, `diagnostics`, `stress_recovery`, `stress_singularity`, `implicit`, `mode_tracking`, `uq`, `pareto`, `identification`, `rom`, `laminate_failure`) | six smooth aggregates with proven bounds; any local criterion as one aggregated constraint or as an augmented Lagrangian; evaluation of the thresholded design; optimizer-independent first-order optimality; stress output types; peak-stress convergence diagnosis; implicit differentiation of a residual; mode tracking by MAC; sampling and uncertainty propagation; Pareto scalarisations; parameter identification; POD reduced models; first-ply failure; lay-ups (`laminate_design`, `laminate_responses`, `stacking`, `whole_plies`, `imperfect_panel`, `fiber_steering`) |
 | Preliminary design | `optimization` (`design_space`, `surrogate`, `acquisition`, `history_matching`, `exploration`), `execution.exploration_runs` | Gaussian-process (Kriging) surrogate with REML hyperparameters and closed-form leave-one-out; recursive two-fidelity co-Kriging; log expected improvement, probability of feasibility, 2-D expected hypervolume improvement; history-matching waves that rule out the space that cannot meet the requirements; diverse candidates verified by real runs; a run cache keyed by the resolved config and the source code |
 | Optimisation | `optimizers`, `optimization.study` | OC and SiMPL (volume-like constraints, one or several), MMA and GCMMA (any number of constraints), continuation of β and of the interpolation exponent, multiplier updates, move-limit control; run folders with git revision |
@@ -526,6 +533,34 @@ Added on 22 December 2026, preregistered like the rest; overview, open points an
 | Numbers for thermal boundary conditions (`core.heat_transfer`: view factors, grey enclosures, fins, convection, contact, melting) | contour and area integrals 1e-12, similarity solutions 2 %, plastic contact model 1.5 % | [`TMD_T8`](docs/foundations/prereg/TMD_T8_heat_transfer.md) |
 | Lattice infill (interpolation `lattice`, `lattice_infill` → STL) | homogeniser = direct solver; bulk modulus below the Hashin–Shtrikman bound; exported density = design density per cell | [`TMD_T10`](docs/foundations/prereg/TMD_T10_lattice.md) |
 | Least-volume trusses and Michell's number (`optimization.truss_layout`, `michell_reference`) | optimum proven by its dual in every run (gap ≤ 1.8e-16); Michell's cantilever approached with second order | [`TMD_T11`](docs/foundations/prereg/TMD_T11_truss_layout.md) |
+
+## Structural dynamics
+
+Added on 25 December 2026 after a program of seventeen packages; its state, item by item, is in
+[`docs/structural_dynamics/`](docs/structural_dynamics/README.md), with a report for each part of the work (in Turkish).
+Nothing here has been compared with a measurement; a blind prediction for a published impact test is registered and
+not yet evaluated ([`EXPERIMENTAL_DATA_CATALOG.md`](docs/structural_dynamics/EXPERIMENTAL_DATA_CATALOG.md)).
+
+| Capability | Verified by | Record |
+|:---|:---|:---|
+| Mass, centre, inertia, principal axes and how well they are known, balance in two planes (`core.mass_properties`; responses `centre_of_mass`, `inertia`, `spin_stability`, `axis_tilt`; step `mass_properties`) | polyhedra 1.1e-15; a body a million sizes from the origin 1.3e-11; seven elements against their boundary 3.9e-15 | [`DY1`](docs/foundations/prereg/DY1_mass_distribution.md) |
+| Rotation of a rigid body: closed form, integrators that keep the momentum, stability of a spin, gravity gradient (`core.rigid_motion`) | DOP853 4.3e-10; Montgomery's angle 5e-15; momentum after 20 000 steps 4.9e-14 | [`DY2`](docs/foundations/prereg/DY2_rigid_motion.md) |
+| Momentum of flexible bodies, and bodies without supports (`fem.body_motion`; `physics: free_body`) | momentum in large motion 1.6e-14; bordered system 8.6e-14; free beam −0.095 % | [`DY3`](docs/foundations/prereg/DY3_body_motion.md) |
+| Modes with a count and bounds, effective masses in six directions, preload (`solvers.eigen_count`, `fem.modal_analysis`; step `modal_report`) | 730 counts without an error; NAFEMS FV32 0.007 % with Q9; 1080 eigenvalues inside their bounds | [`DY4`](docs/foundations/prereg/DY4_eigen_count.md), [`DY8`](docs/foundations/prereg/DY8_modal_analysis.md) |
+| Damping of any form, gyroscopic terms, viscoelastic materials (`solvers.polynomial_eigen`, `core.damping`) | the published bicycle benchmark 8.6e-13; 24 of 24 viscoelastic poles 2.1e-14 | [`DY5`](docs/foundations/prereg/DY5_quadratic_eigen.md), [`DY10`](docs/foundations/prereg/DY10_damping.md) |
+| Derivatives of modes; one motion followed through crossings (`solvers.eigen_derivatives`, `solvers.mode_identity`; response `tracked_frequency`) | differences 3.6e-9; all six crossings of a family of curves; the study by number swings by 63 %, by motion 0.2 % | [`DY6`](docs/foundations/prereg/DY6_eigen_derivatives.md), [`DY9`](docs/foundations/prereg/DY9_mode_identity.md) |
+| Frequency response with an error bound; the largest value of a band between two bounds (`fem.frequency_response`, `fem.resonance`, `solvers.reduced_response`; step `frequency_response`) | 40 closed forms inside an enclosure 9.8e-7 wide; a sweep of 100 frequencies sees 68 % of the same peak, one of 10 000 sees 97 % | [`DY11`](docs/foundations/prereg/DY11_frequency_response.md), [`DY12`](docs/foundations/prereg/DY12_resonance.md), [`DY13`](docs/foundations/prereg/DY13_reduced_response.md) |
+| Design for a band: `band_peak`, `band_rms`, `band_stress`, `excluded_band` | derivatives 1.5e-9; on one cantilever the tip accelerates 200 times less than with the highest first frequency | [`DY14`](docs/foundations/prereg/DY14_band_design.md) |
+| Time integration on grids, meshes and shells (`fem.transient`) | one step 3.3e-15; wave in a bar 1.9e-15; energy 7.7e-15 | [`DY15`](docs/foundations/prereg/DY15_transient.md) |
+| Random loads on several axes at once, supports that move apart, largest von Mises stress of a duration (`fem.multi_axis_random`; step `multi_axis_random`) | Lyapunov equation 1.1e-7; crossings counted in time within 1.1 standard errors | [`DY16`](docs/foundations/prereg/DY16_multi_axis_random.md) |
+| Rotating structures: whirl, critical speeds, unround rotors, losses, a flexible body in space (`fem.rotating`; step `campbell`) | rotor with two degrees of freedom 4.5e-7; blade 5.5e-5; no whirl missed at 39 places | [`DY17`](docs/foundations/prereg/DY17_rotating.md) |
+| Large amplitudes: folds, stability, sudden loads, thin parts on few shapes (`solvers.periodic`, `fem.cubic_model`) | elliptic integral 3.9e-12; shooting 7.9e-12; beam between walls 9e-9 | [`DY18`](docs/foundations/prereg/DY18_nonlinear_vibration.md) |
+| Fatigue: critical planes, damage of random stresses, design for a number of cycles (`core.critical_plane`, `core.spectral_fatigue`; response `fatigue`; steps `fatigue_check`, `multi_axis_random`) | four criteria 4e-16; derivative 2.0e-11; an L-bracket lasts 5.7 times as long at the same volume, on one mesh | [`DY19`](docs/foundations/prereg/DY19_fatigue.md) |
+| Waves in periodic structures: bands, decay, effective mass, cells designed for a gap (`fem.bloch`; response `band_gap`; step `band_structure`) | plane waves 2.7e-15; layers 4.4e-13; a gap that the usual picture shows as 15 % is at most 1.24 % wide | [`DY20`](docs/foundations/prereg/DY20_periodic_waves.md) |
+| Imperfections: behaviour after buckling, worst, random and measured shapes, the largest load and its derivatives (`fem.koiter`, `fem.imperfect`) | elastica 9.4e-7 and 3.8e-5; triangular frame 1.00003 of beam theory; derivatives 9.2e-9; an arch designed for the linear critical load promises 13 % more and carries 0.8 % more with the worst deviation, one designed for the load it carries 8.1 % | [`DY21`](docs/foundations/prereg/DY21_imperfections.md) |
+
+Limits that were written down before the first run and not met stand in the records as missed; those that concern users
+are repeated under [Known limitations](#known-limitations).
 
 ## Stress
 
@@ -819,6 +854,7 @@ Three categories are kept apart, as in 08 of the research plan:
 | Another team's constitutive code | NEML 1.5.4 (Argonne): J2, Voce, Chaboche, Perzyna, creep; 47 histories with load reversals and holds | stress ≤ 4.3e-13, tangent ≤ 1.1e-12, plastic strain ≤ 1.7e-13; one history at a kink of the tangent is a strict xfail | `test_neml_crosscheck.py` (Python 3.11) |
 | Published tests: open holes | IM7/8552 with holes of 3.2 to 25.4 mm (Wisnom et al. 2010, one lay-up); no fitted number | −1.2 to +0.6 % for three holes, +9.5 % for the smallest (strict xfail) | `test_open_hole.py` |
 | Published tests: open holes, ply by ply | the same four and five of Camanho et al. 2007 (2 to 10 mm) | −1.1 to +7.9 % (blind); +14.5, +1.1, −0.3, +10.2, +5.2 % (strict xfail: the limit was 10 %) | `test_ply_damage.py` |
+| Published dynamics | bicycle benchmark (Meijaard et al. 2007): 44 eigenvalues; NAFEMS FV32: six frequencies, values taken from another program's manual | 8.6e-13; 0.007 % with Q9, 1.06 % with Q4 | `test_polynomial_eigen.py`, `test_modal_analysis.py` |
 | Another team's shell | pyfe3d 0.12.3, quadrilateral with the same transverse shear stiffness | frequencies 0.02 %, buckling 0.03 % | `test_shell_crosscheck.py` |
 | Published tests: printed IN625 | yield stress at 30° and 60° from 0°, 45°, 90° with Hill 1948, blind (Moser et al. 2024) | failed: mean error 23.4 MPa, the isotropic criterion has 10.2 MPa | `test_in625_orientation.py` |
 | Laminates, sampling, reduced models | single ply and symmetric / balanced laminates in closed form; ABD by a second integration path; seeded MC / LHS / Sobol convergence; POD with an error bound | see the record (four pre-registered checks failed and are strict xfail) | `test_laminate.py`, `test_uq.py`, `test_rom.py`, [`laminat_uq.md`](docs/olcumler/laminat_uq.md) |
@@ -833,7 +869,8 @@ Three categories are kept apart, as in 08 of the research plan:
   no projection, so designs stay grey; robust, connectivity, schedule, other responses and other post steps are refused,
   and the shell filter measures a straight 3-D distance, not a distance on the surface. Laminated shells (`laminate`) are
   designed by thickness and angle, not by density. Quadratic cells and load
-  histories on a mesh are Python only. The only NAFEMS benchmarks are the two laminated plates of R0031. Incompatible
+  histories on a mesh are Python only. The only NAFEMS benchmarks are the two laminated plates of R0031 and the tapered
+  membrane FV32. Incompatible
   modes do not remove volumetric locking in 3-D on the tested mesh (H8IM error 0.72 at ν = 0.4999); use the
   Taylor–Hood elements there.
 - **Independent references.** The second implementation in the tests has the same author, so it is not another
@@ -909,12 +946,28 @@ Three categories are kept apart, as in 08 of the research plan:
   - Flow is laminar, steady and without buoyancy; the largest optimised cases are two-dimensional.
   - `core.heat_transfer`, Dirlik's density and the bolt stiffness were written from memory and checked mathematically,
     not against the original papers.
-  - Bolts: no thread stripping, prying or fatigue. Vibration and shock: one axis at a time, all supports move alike.
+  - Bolts: no thread stripping, prying or fatigue. The steps `random_vibration` and the shock analysis take one axis at a
+    time with all supports moving alike; `multi_axis_random` takes several.
   - Fail-safe design removes square patches one at a time; it does not follow a crack or a load redistribution with
     plasticity.
   - The Michell reference is not a strict bound for a plane sheet at a finite volume fraction.
   - The continuation of the exponent is a heuristic: it finds the merged double pipe and makes the half MBB beam 3.7 %
     worse.
+- **Structural dynamics.**
+  - No measured vibration, fatigue life, rotor or band gap was compared.
+  - Fatigue: the usual formulas for wide-band stresses give too little damage for two peaks far apart (0.76 to 0.98 of a
+    count); two registered limits were missed for this reason. The damage is that of element centres and knows no
+    notch, no scatter and no order of the loads.
+  - A structure is linear in every band, random, rotating and wave calculation. Large amplitudes are an analysis of
+    solids in Python, without contact, plasticity, shells or a design response.
+  - Rotating shells are refused; no fluid, no blades that turn at another rate than the shaft.
+  - Imperfections: elastic solids and dead loads, in Python only. The largest load is the first maximum of one path and
+    the worst deviation a stationary one, neither proven to be the lowest; both depend on the size and the smoothness
+    that are assumed for the deviation. Thin shells need many solid elements; residual stresses are missing.
+  - A band gap is proven for the discrete cell in the plane; in space a proof takes thousands of eigenvalue solutions.
+  - Not started: aeroelasticity, fatigue of composites, solid-shell elements, contact vibration, component mode
+    synthesis, updating of models from measurements
+    ([list](docs/structural_dynamics/DEVELOPMENT_ROADMAP.md)).
 - **Coupled and transient physics.** Thermoelasticity is one-way (temperature → displacement). Transient heat and
   Newmark dynamics keep the whole time history in the autograd graph by default; `checkpoint_every: m` keeps only
   every m-th state (one more forward march; the backward peak of a segment is not measured).

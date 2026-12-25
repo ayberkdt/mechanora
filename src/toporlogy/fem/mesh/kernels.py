@@ -16,12 +16,13 @@ from typing import Any
 
 import numpy as np
 
+from toporlogy.core.mass_properties import ElementMoments
 from toporlogy.fem.mesh.quadrature import QuadratureRule, rule
 from toporlogy.fem.mesh.reference import ReferenceElement, get
 
 __all__ = ["InvertedElementError", "DegenerateElementError", "DETJ_TOL", "Geometry", "geometry", "check_jacobian",
-           "element_scale", "strain_matrix", "stiffness", "mass", "lumped_mass_hrz", "conduction", "body_load",
-           "FacetGeometry", "facet_geometry", "facet_load", "facet_mass", "facet_reference", "gradients",
+           "element_scale", "strain_matrix", "stiffness", "mass", "cell_moments", "lumped_mass_hrz", "conduction",
+           "body_load", "FacetGeometry", "facet_geometry", "facet_load", "facet_mass", "facet_reference", "gradients",
            "stiffness_degree", "is_curved", "default_degree", "BLOCK_BYTES", "cell_blocks", "btcb", "bts"]
 
 DETJ_TOL = 1e-12
@@ -245,6 +246,27 @@ def mass(g: Geometry, rho: float | np.ndarray = 1.0, ncomp: int | None = None, t
     w = g.dV * r[:, None] * (thickness if g.ref.dim == 2 else 1.0)
     m = np.einsum("qa,qb,eq->eab", g.N, g.N, w)
     return np.einsum("eab,ij->eaibj", m, np.eye(ncomp)).reshape(len(m), g.ref.n_nodes * ncomp, -1)
+
+
+def cell_moments(ref: ReferenceElement, X: np.ndarray, thickness: float = 1.0) -> ElementMoments:
+    """Volume, centre and central second moment of every cell with nodes ``X`` (ne, nn, dim), exact also for curved
+    cells: x xᵀ det J is a polynomial. 2-D cells are plates of ``thickness`` about the plane z = 0."""
+    p, dim = int(ref.degree), int(ref.dim)
+    degree = (dim + 2) * p - 1 if ref.kind == "Q" else 2 * p + dim * (p - 1)
+    g = geometry(ref, X, rule(ref.cell, degree))
+    w = g.dV * (thickness if dim == 2 else 1.0)
+    V = w.sum(axis=1)
+    near = X.mean(axis=1)
+    d = g.x - near[:, None, :]
+    first = np.einsum("eq,eqi->ei", w, d) / V[:, None]
+    d = d - first[:, None, :]
+    S = np.zeros((len(X), 3, 3))
+    S[:, :dim, :dim] = np.einsum("eq,eqi,eqj->eij", w, d, d, optimize=True) / V[:, None, None]
+    if dim == 2:
+        S[:, 2, 2] = thickness ** 2 / 12.0
+    c = np.zeros((len(X), 3))
+    c[:, :dim] = near + first
+    return ElementMoments(V, c, S)
 
 
 def lumped_mass_hrz(M: np.ndarray) -> np.ndarray:

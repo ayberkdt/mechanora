@@ -1,0 +1,18 @@
+# Titreşim ortamı dokümanları: sürüm, kapsam, sınır
+
+Tarih: 2026-12-25. Kaynaklar bugün web üzerinden arandı. "Ne okundu" sütunu bağlayıcıdır: tamamı okunmamış bir doküman okunmuş sayılmaz. Bu depo hiçbirine **uygunluk iddia etmez**; aşağıdaki sayılar yalnız örnek girdi ve değerlendirme yöntemi olarak kullanılır.
+
+| Doküman | Sürüm ve tarih | Kapsam | Ne okundu | Burada kullanımı |
+|:---|:---|:---|:---|:---|
+| [NASA-STD-7001](https://standards.nasa.gov/standard/NASA/NASA-STD-7001) Payload Vibroacoustic Test Criteria | **C, 2026-07-14** ([metin](https://standards.nasa.gov/system/files/tmp/NASA-STD-7001C%20%20-%20Final%207-14-2026.pdf)); 7001B'nin (2017) yerini alıyor | Uzay yükü donanımının akustik ve rastgele titreşim ortamı ve test düzeyleri; A, B, C sınıfı. Fırlatma araçları, sondaj roketi yükleri, uçak, balon ve yer donanımı kapsam dışı; D sınıfı için yalnız yol gösterici | Web özet aracıyla ilk 100 000 karakter (toplam 116 720); Ek C'nin sonu görülmedi | Tablo 2'deki en az işçilik spektrumu (50 kg altı bileşenler): 20 Hz'te 0,01 g²/Hz, +3 dB/oktav ile 80 Hz'te 0,04, 500 Hz'e kadar düz, −3 dB/oktav ile 2000 Hz'te 0,01; toplam 6,8 g rms. RV1 bu toplamı spektrumdan yeniden buluyor |
+| [ECSS-E-ST-10-03](https://ecss.nl/standard/ecss-e-st-10-03c-rev-1-testing/) Testing | **C Rev.1, 2022-05-31** | Uzay bölümü ögelerinin ve ekipmanının fırlatma öncesi yerde testle doğrulanması. Uzay sistemi testi, tek başına yazılım, iki fazlı ısı taşıma, fırlatıcı ve yer donanımı kapsam dışı; takımuydu programlarını kapsamıyor | Kapsam sayfası ve değişiklik listesi; gereksinim tabloları okunmadı | Kullanılmadı |
+| [ECSS-E-HB-32-26A](https://ecss.nl/hbstms/ecss-e-hb-32-26a-spacecraft-mechanical-loads-analysis-handbook/) Spacecraft mechanical loads analysis handbook | **A, 2013-02-19**; CEN/TR 17603-32-26:2022 olarak da yayımlandı | Avrupa projeleri için önerilen mühendislik uygulamaları (el kitabı, gereksinim değil): yük çevrimleri, sinüs, geçici, rastgele yükler, bağlaşık yük analizi | Kapsam sayfası ve içindekiler | Kullanılmadı |
+| [NASA-HDBK-7005](https://everyspec.com/NASA/NASA-NASA-HDBK/NASA_HDBK_7005_95/) Dynamic Environmental Criteria | **2001-03-13**. 2019 tarihli bir [bildiri](https://ntrs.nasa.gov/citations/20190026820) el kitabının revizyonunu anlatıyor; yeni sürümün yayımlanıp yayımlanmadığını doğrulayamadım | Dinamik ortamların, yüklerin ve yanıtların kestirimi, ölçüt ve test yöntemleri (el kitabı) | İçindekiler: 2.2.11 "Cross-Spectra and Coherence Functions" bölümü var; bölüm okunmadı | Kullanılmadı |
+| [GSFC-STD-7000](https://standards.nasa.gov/node/791) GEVS | **B, 2021-04-28**; yeniden doğrulama tarihi 2026-04-28 olarak yazılı, NASA sitesinde "active" ve idari uzatması olan bir kopya duruyor | GSFC yük, alt sistem ve bileşenlerinin çevre doğrulama programı için yol gösterici | Kapak, kayıt sayfası | Kullanılmadı |
+
+## Bu dokümanlardan çıkan ve kodu ilgilendiren iki nokta
+
+1. **Eksenler tek tek.** NASA-STD-7001C rastgele titreşim testini üç dik eksenin her birinde ister; aynı anda çok eksenli uyarım, eksenler arası çapraz spektrum ve koherans için okunan bölümde bir hüküm bulunmadı. `multi_axis_random` bu yüzden bir test ölçütü değil, uçuş gibi aynı anda çok eksenli ortamlar için bir çözümleme aracıdır.
+2. **"Üç sigma" bir ölçüt metninden gelmiyor.** Okunan bölümde tepe için üç sigma kuralı yoktu. Depodaki `random_vibration` adımı `sigma: 3` ile çarpar; bu bir alışkanlıktır. `multi_axis_random` onun yerine, verilen sürede verilen olasılıkla aşılmayan gerilmeyi hesaplar.
+
+Test süreleri (7001C, okunan bölüm): yeterlik 2 dakika/eksen, protoflight ve kabul 1 dakika/eksen. Örneklerdeki `duration` değerleri bunlara göre seçildi.

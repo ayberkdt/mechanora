@@ -1,0 +1,124 @@
+BW1 values 3.4020634228139863e-12 width of the bounds 2.306680948931233e-13 numbers returned [3, 7, 3, 7, 3, 7, 3, 7, 6, 10, 4, 8, 4, 8, 3, 7, 4, 8] wrong counts 0 of 54
+.BW2 (squares of the frequencies) {(2, 6, 'somewhere'): '1.0e-15', (2, 6, 'at rest'): '7.1e-16', (2, 6, 'corner'): '9.9e-16', (2, 14, 'somewhere'): '2.2e-15', (2, 14, 'at rest'): '2.4e-15', (2, 14, 'corner'): '2.7e-15', (3, 3, 'somewhere'): '8.3e-16', (3, 3, 'at rest'): '6.8e-16', (3, 3, 'corner'): '8.7e-16', (3, 5, 'somewhere'): '1.1e-15', (3, 5, 'at rest'): '1.0e-15', (3, 5, 'corner'): '1.8e-15', (2, 10, 'oblique lattice'): '1.4e-15'}
+.BW3 order [2.    2.    2.    1.994 2.    1.994] extrapolated frequency and velocity [4.2832633040390533e-07, 3.1772342177216473e-06] other lattice 2.55351295663786e-15 two cells 3.008704396734174e-14
+.BW4 (frequencies, error with 4, 8 and 16 elements through the thickness, ratio of the last two) {1.0: ([0.2617, 1.03953, 2.24601, 3.45247, 4.24422], 0.002664837865890002, 0.00018773923747028576, 1.209670755741854e-05, 15.519862456718732), 2.5: ([1.11052, 2.39833, 3.24717, 3.53133, 5.09642], 0.003311448136421813, 0.00024773743792239067, 1.6150116938451475e-05, 15.339668366893232), 5.0: ([2.66576, 3.4301, 4.90057, 5.57027, 6.70188], 0.014119988388016536, 0.0010538654208713805, 6.949925938237733e-05, 15.1636928254606)}
+.BW5 against differences 9.961575703752292e-09 largest share of the limit {'inclusion': 0.5314, 'layers': 0.9231, 'holes': 0.4259, 'uniform': 1.0} where bands (0, 1) meet: slopes [-0.5057314  0.5057314] one-sided [-0.50572754  0.50573526]
+.BW6 (enclosure of the largest below, found; of the smallest above, found; solutions; open) {'inclusion': ((2.5538423531349865, 2.61878018558721), 2.5538423531340544, (3.8743541893503335, 3.939285467557256), 3.939168549107933, 332, True), 'holes': ((2.538610891309419, 2.679847321767587), 2.538610891305424, (2.969609896559133, 3.110846327017301), 3.110846327023466, 1220, True), 'oblique': ((2.048084328841891, 2.0604496888937613), 2.0481318499732284, (2.0613369950630633, 2.073702355114934), 2.073626877902663, 1580, True)} edges promise, proven {'inclusion': (0.4268, [0.3867, 0.4267], True, False), 'holes': (0.2026, [0.1026, 0.2026], True, False), 'oblique': (0.15, [0.0004, 0.0124], True, False), 'other': (0.0365, [-2.0, -0.0089], False, True)} uniform closed True
+.BW7 layers 4.390350534048214e-13 phase of a band 3.2355190577581357e-13 pairs 1.3039415859760426e-11 slowest decay in the gap 0.7637556647714051 2.0859402482749214 below it 6.661338147750937e-16
+.BW8 (decay of the slowest wave, of the row per cell without the second one, as it is, decay of the second one, motion after 5 cells) {2.889: (1.6975363134094512, 1.6975363139741044, 1.6975398882003565, 3.523796471848152, -0.0004194637478777709), 3.247: (1.885339570365363, 1.8853395707538572, 1.885443754123039, 3.035047981253437, -0.00016067363979357441), 3.604: (2.054289415635803, 2.0542894168474937, 2.0559904310684574, 2.292952576014898, -6.0020629078912915e-05)}
+.BW9 chain 8.171241461241152e-14 mass 0.0 gap (0.15712881642796656, 0.15734431147555683) 0.15712881642800228 (0.27364578370499304, 0.2738612787525833) 0.27386127875258304 meshed cell 2.6912731931355e-12 mass just above the resonance -65.3778749750552 at rest 3.0
+.BW10 3.578034091233917e-09 value -0.10126966265581187 sampled gap -0.09974945919010346
+.BW11 (speeds, deviation at 0.05 rad per cell, order) {0: ([0.4672, 0.8423], 5.807658056500298e-05, 2.000417261888396), 30: ([0.5072, 0.8188], 6.63874705497669e-05, 2.000439192703434), 45: ([0.5215, 0.8098], 6.998998102691889e-05, 2.000395109939552)}
+.................
+................
+..############..
+..############..
+..############..
+..############..
+..############..
+..############..
+..############..
+..############..
+..############..
+..############..
+..############..
+..############..
+................
+................ 
+
+................
+.##############.
+.##############.
+.##############.
+.##############.
+.##############.
+.##############.
+.##############.
+.##############.
+.##############.
+.##############.
+.##############.
+.##############.
+.##############.
+.##############.
+................ 
+
+#..............#
+##.##########.##
+.##############.
+.##############.
+.##############.
+.##############.
+.##############.
+.##############.
+.##############.
+.##############.
+.##############.
+.##############.
+.##############.
+.##############.
+##.##########.##
+#..............# 
+
+BW12 {
+ "None": {
+  "width": [
+   0.9581,
+   0.9981
+  ],
+  "from": 0.8698,
+  "to": 2.4695,
+  "stiffness": 0.0753,
+  "mass": 0.6299,
+  "motion after 5 cells": 1.3288820414839595e-05,
+  "decay of the slowest wave": 2.396464601048763,
+  "solves": 448
+ },
+ "0.15": {
+  "width": [
+   0.8693,
+   0.9093
+  ],
+  "from": 1.0691,
+  "to": 2.7129,
+  "stiffness": 0.1481,
+  "mass": 0.8017,
+  "motion after 5 cells": 3.177349839265516e-05,
+  "decay of the slowest wave": 2.2106465310346635,
+  "solves": 1356
+ },
+ "0.3": {
+  "width": [
+   0.5452,
+   0.5852
+  ],
+  "from": 1.5417,
+  "to": 2.6971,
+  "stiffness": 0.3041,
+  "mass": 0.8149,
+  "motion after 5 cells": 0.0008721959868681038,
+  "decay of the slowest wave": 1.5494870142326433,
+  "solves": 944
+ }
+} mesh twice as fine [0.4089 0.6089] blocks (size, ligament, stiffness, at most this gap) [(14, 2, 0.377, np.float64(0.352)), (14, 4, 0.501, np.float64(0.052)), (12, 2, 0.281, np.float64(0.465)), (12, 4, 0.414, np.float64(0.122)), (12, 6, 0.544, np.float64(-0.07)), (10, 4, 0.363, np.float64(-0.034)), (10, 2, 0.23, np.float64(0.227)), (8, 4, 0.328, np.float64(-0.033))] best that is stiff enough 0.352
+.BW13 no wave between 0.15375 and 0.41186 Hz above band 3, proven for all directions (relative width at least 0.913) history [-0.175, 0.704, 0.829]
+.BW15 9.15722337291381e-14 size of the space [52, 63, 63, 52, 63, 63, 52, 63, 63, 33, 51, 35]
+..
+=============================== warnings summary ===============================
+tests/toporlogy/test_periodic_waves.py::test_bw12_demonstration_a_cell_that_stops_waves
+  /home/claude/toporlogy/src/toporlogy/optimization/study.py:524: MMASubproblemWarning: MMA step 1: the subproblem dual did not converge (ABNORMAL: , 5 L-BFGS-B iterations, residual 7.18e-02 > 1.5e-06); the step uses the last multipliers
+    xnew = self.optimizer.step(x, ev.f0, ev.df0, ev.g, ev.dg, cfn)
+
+tests/toporlogy/test_periodic_waves.py::test_bw12_demonstration_a_cell_that_stops_waves
+  /home/claude/toporlogy/src/toporlogy/optimization/study.py:524: MMASubproblemWarning: MMA step 1: the subproblem dual did not converge (ABNORMAL: , 10 L-BFGS-B iterations, residual 3.81e-03 > 1.1e-06); the step uses the last multipliers
+    xnew = self.optimizer.step(x, ev.f0, ev.df0, ev.g, ev.dg, cfn)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+15 passed, 2 warnings in 420.91s (0:07:00)

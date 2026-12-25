@@ -101,6 +101,14 @@ def register_responses() -> None:
         _need_modal(ctx, "frequency")
         return Frequency(k, E_unit, rho_unit, length_unit)
 
+    def tracked_frequency(ctx: BuildContext, mode: int = 1, E_unit: float = 1.0, rho_unit: float = 1.0,
+                          length_unit: float = 1.0) -> Any:
+        """Frequency in Hz of the motion that is mode ``mode`` of the first design, followed by its shape and not by its
+        number: no jump of the derivative where two frequencies cross, one static solution."""
+        from toporlogy.optimization.dynamics import TrackedFrequency
+        _need_modal(ctx, "tracked_frequency")
+        return TrackedFrequency(mode, None, E_unit, rho_unit, length_unit)
+
     def eigenvalue(ctx: BuildContext, k: int = 1) -> Any:
         """lambda_k = omega_k^2 in model units (only differentiable while simple)."""
         from toporlogy.optimization.dynamics import Eigenvalue
@@ -194,6 +202,27 @@ def register_responses() -> None:
             p.config_scale = 1.0
         return parts[0] if regions is None else _ResponseGroup("stress", parts)
 
+    def fatigue(ctx: BuildContext, blocks: list, strength: float, k: float, life: float,
+                torsion_ratio: float = 0.5773502691896258, repeats: float = 1.0, aggregate: str = "pnorm",
+                parameter: float = 8.0, q: float = 0.5, adaptive: float | None = 0.5, exclude: Any = None) -> Any:
+        """Fatigue under a programme of blocks [{amplitude, cycles, mean: 0, case: 0}, ...]: the stress of load case
+        times mean plus amplitude, one block after the other. strength: amplitude in fully reversed tension that is
+        borne life cycles, k: exponent of the S-N line, torsion_ratio: limit in torsion over the one in tension
+        (1/sqrt(3): von Mises without mean stress). The value is damage^(1/k) of one programme, aggregated over the
+        elements as for stress; the upper default repeats^(-1/k) asks for that many programmes
+        (toporlogy.optimization.fatigue)."""
+        from toporlogy.optimization.fatigue import FatigueIndex
+        from toporlogy.optimization.local import Aggregated
+        if material_model(ctx).elasticity is not None:
+            raise ValueError("fatigue is written for an isotropic solid (plane stress or 3-D)")
+        if not repeats > 0.0:
+            raise ValueError("repeats > 0 is required")
+        field = FatigueIndex(ctx.domain, blocks, strength, k, life, torsion_ratio, ctx.material["nu"],
+                             ctx.material["E0"], q, None if not exclude else _region_mask(exclude, ctx.domain))
+        r = Aggregated(field, aggregate, parameter, adaptive, name="fatigue")
+        r.config_upper, r.config_scale = float(repeats) ** (-1.0 / float(k)), 1.0
+        return r
+
     def stress_augmented_lagrangian(ctx: BuildContext, objective: Any, sigma_lim: float | None = None,
                                     form: str = "polynomial", mu0: float = 10.0, alpha: float = 1.1,
                                     mu_max: float = 1.0e4, penal: float = 3.0, q: float = 0.5, exclude: Any = None,
@@ -284,17 +313,50 @@ def register_responses() -> None:
     register("response", "transient_thermal_compliance", transient_thermal_compliance)
     register("response", "dynamic_compliance", dynamic_compliance)
 
-    def centre_of_mass(ctx: BuildContext, axis: str = "x") -> Any:
-        """Coordinate of the centre of mass of the physical density along axis x | y | z (length unit; material rho
-        as the density of solid, x̄ linear). No state solve."""
-        from toporlogy.optimization.mass_responses import CentreOfMass
-        return CentreOfMass(axis, float(ctx.material.get("rho", 1.0)))
+    def _equipment(masses: list | None, positions: list | None) -> Any:
+        """Masses that the design carries: one position each."""
+        from toporlogy.core.mass_properties import point_masses
+        if not masses and not positions:
+            return None
+        if len(masses or []) != len(positions or []):
+            raise ValueError(f"{len(masses or [])} masses for {len(positions or [])} positions")
+        return point_masses(masses, positions)
 
-    def inertia(ctx: BuildContext, i: str = "z", j: str | None = None) -> Any:
-        """Component I_ij of the inertia tensor about the centre of mass (mass·length²; j null = i). No state
-        solve."""
+    def centre_of_mass(ctx: BuildContext, axis: str = "x", masses: list | None = None,
+                       positions: list | None = None) -> Any:
+        """Coordinate of the centre of mass of the physical density along axis x | y | z (length unit; material rho
+        as the density of solid, x̄ linear), together with point masses the design carries: masses [m, ...] at
+        positions [[x, y, z], ...]. No state solve."""
+        from toporlogy.optimization.mass_responses import CentreOfMass
+        fixed = _equipment(masses, positions)
+        rho = float(ctx.material.get("rho", 1.0)) if fixed is None else _density(ctx, "centre_of_mass with masses")
+        return CentreOfMass(axis, rho, fixed)
+
+    def inertia(ctx: BuildContext, i: str = "z", j: str | None = None, masses: list | None = None,
+                positions: list | None = None) -> Any:
+        """Component I_ij of the inertia tensor about the centre of mass (mass·length²; j null = i; products carry the
+        minus sign), with point masses as in centre_of_mass. No state solve."""
         from toporlogy.optimization.mass_responses import InertiaComponent
-        return InertiaComponent(i, j, _density(ctx, "inertia"))
+        return InertiaComponent(i, j, _density(ctx, "inertia"), fixed=_equipment(masses, positions))
+
+    def spin_stability(ctx: BuildContext, axis: str = "z", masses: list | None = None,
+                       positions: list | None = None) -> Any:
+        """Largest moment of inertia across the axis over the one about it: below 1 a spin about the axis stays, also
+        when the body loses energy inside; upper: 0.95 leaves 5 %. Point masses as in centre_of_mass. Use it with
+        axis_tilt. No state solve."""
+        from toporlogy.optimization.mass_responses import SpinStability
+        fixed = _equipment(masses, positions)
+        rho = float(ctx.material.get("rho", 1.0)) if fixed is None else _density(ctx, "spin_stability with masses")
+        return SpinStability(axis, rho, fixed)
+
+    def axis_tilt(ctx: BuildContext, axis: str = "z", masses: list | None = None,
+                  positions: list | None = None) -> Any:
+        """Angle (rad, first order) between the axis and the principal axis of inertia next to it. Point masses as in
+        centre_of_mass. No state solve."""
+        from toporlogy.optimization.mass_responses import AxisTilt
+        fixed = _equipment(masses, positions)
+        rho = float(ctx.material.get("rho", 1.0)) if fixed is None else _density(ctx, "axis_tilt with masses")
+        return AxisTilt(axis, rho, fixed)
 
     def scenario_compliance(ctx: BuildContext, measure: str = "mean", k: float = 0.0, alpha: float = 0.95,
                             scale: float = 1.0) -> Any:
@@ -334,9 +396,13 @@ def register_responses() -> None:
 
     register("response", "effective_stiffness", effective_stiffness)
     register("response", "effective_poisson", effective_poisson)
-    register("response", "centre_of_mass", centre_of_mass)
-    register("response", "inertia", inertia)
+    placed = {"masses": "mass", "positions": length}
+    register("response", "centre_of_mass", centre_of_mass, units=placed)
+    register("response", "inertia", inertia, units=placed)
+    register("response", "spin_stability", spin_stability, units=placed)
+    register("response", "axis_tilt", axis_tilt, units=placed)
     register("response", "stress", stress, nested={"exclude": "shape[]"}, units={"sigma_lim": "force/length^2"})
+    register("response", "fatigue", fatigue, nested={"exclude": "shape[]"}, units={"strength": "force/length^2"})
     register("response", "stress_augmented_lagrangian", stress_augmented_lagrangian,
              nested={"objective": "response", "exclude": "shape[]"}, types={"reference": None},
              units={"sigma_lim": "force/length^2"})
@@ -352,6 +418,7 @@ def register_responses() -> None:
     register("response", "conduction_connectivity", conduction_connectivity, types={"reference": None})
     register("response", "coupling_compliance", coupling_compliance, types={"reference": None})
     register("response", "frequency", frequency)
+    register("response", "tracked_frequency", tracked_frequency)
     register("response", "eigenvalue", eigenvalue)
     register("response", "min_eigenvalue_ks", min_eigenvalue_ks)
     register("response", "maximize", maximize, nested={"response": "response"})

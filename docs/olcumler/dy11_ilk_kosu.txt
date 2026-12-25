@@ -1,0 +1,75 @@
+FR1 {'structural': 2.460281127810957e-15, 'constant loss': 2.1435080550803273e-15, 'Kelvin-Voigt': 1.4677091537105352e-15, 'relaxation': 2.750998782837982e-15, 'fractional': 3.655726630528309e-15} 1/H_ii is the condensed stiffness 1.1896507953492859e-15 and not T_ii 46.57930605153716
+.FR2 held structural 0 error/bound 1.0 relative error at low frequencies 1.7e+01 bound/error of driving points 1.06
+FR2 held structural 1 error/bound 0.202 relative error at low frequencies 5.9e-01 bound/error of driving points 5.66
+FR2 held structural 2 error/bound 0.082 relative error at low frequencies 6.6e-02 bound/error of driving points 13.54
+FR2 held structural 3 error/bound 0.051 relative error at low frequencies 1.1e-02 bound/error of driving points 20.78
+FR2 held relaxation 0 error/bound 0.999 relative error at low frequencies 5.7e+00 bound/error of driving points 1.06
+FR2 held relaxation 1 error/bound 0.202 relative error at low frequencies 2.1e-01 bound/error of driving points 5.65
+FR2 held relaxation 2 error/bound 0.082 relative error at low frequencies 2.4e-02 bound/error of driving points 13.53
+FR2 held relaxation 3 error/bound 0.051 relative error at low frequencies 4.0e-03 bound/error of driving points 20.71
+FR2 held constant loss 0 error/bound 0.999 relative error at low frequencies 6.9e+00 bound/error of driving points 1.06
+FR2 held constant loss 1 error/bound 0.202 relative error at low frequencies 2.6e-01 bound/error of driving points 5.65
+FR2 held constant loss 2 error/bound 0.082 relative error at low frequencies 2.9e-02 bound/error of driving points 13.54
+FR2 held constant loss 3 error/bound 0.051 relative error at low frequencies 4.7e-03 bound/error of driving points 20.75
+FR2 held ratios 0 error/bound 1.0 relative error at low frequencies 2.1e+01 bound/error of driving points 1.06
+FR2 held ratios 1 error/bound 0.212 relative error at low frequencies 6.9e-01 bound/error of driving points 5.92
+FR2 free structural 0 error/bound 0.998 relative error at low frequencies 2.5e+01 bound/error of driving points 1.08
+FR2 free structural 1 error/bound 0.15 relative error at low frequencies 3.1e-01 bound/error of driving points 7.58
+FR2 free structural 2 error/bound 0.067 relative error at low frequencies 1.9e-02 bound/error of driving points 15.9
+FR2 free structural 3 error/bound 0.046 relative error at low frequencies 3.3e-03 bound/error of driving points 23.0
+FR2 free relaxation 0 error/bound 0.998 relative error at low frequencies 6.2e+00 bound/error of driving points 1.08
+FR2 free relaxation 1 error/bound 0.15 relative error at low frequencies 7.9e-02 bound/error of driving points 7.57
+FR2 free relaxation 2 error/bound 0.067 relative error at low frequencies 1.1e-02 bound/error of driving points 15.9
+FR2 free relaxation 3 error/bound 0.046 relative error at low frequencies 2.2e-03 bound/error of driving points 23.0
+FR2 free constant loss 0 error/bound 0.998 relative error at low frequencies 1.0e+01 bound/error of driving points 1.08
+FR2 free constant loss 1 error/bound 0.15 relative error at low frequencies 1.3e-01 bound/error of driving points 7.59
+FR2 free constant loss 2 error/bound 0.067 relative error at low frequencies 7.7e-03 bound/error of driving points 15.91
+FR2 free constant loss 3 error/bound 0.046 relative error at low frequencies 1.3e-03 bound/error of driving points 23.02
+FR2 free ratios 0 error/bound 0.998 relative error at low frequencies 6.7e+01 bound/error of driving points 1.08
+FR2 free ratios 1 error/bound 0.138 relative error at low frequencies 8.3e-01 bound/error of driving points 7.9
+.FR3 errors [0.23674803709298906, 0.06185670474720957, 0.015547793715407477] orders [1.93635058 1.99222011]
+.FR4 balance 2.6201263381153694e-14 shares [0.20373395 0.67899998 0.11726606]
+.FR5 relative and driven 2.5276149457684707e-13 Newton 1.1135771070565949e-13 modal error/bound 0.16230796560965252 middle 1.1032872634983393e-16 force -0.5050832995291209
+.FR6 against phases 1.0780318415726242e-08 root of squares over it 1.2997427631425427 ellipse 4.0 hottest element at [0.5 0.5] 12.650338609854801
+FFR7 reciprocity (np.float64(1.7294561849617276e-15), np.float64(7.475955126227056e-15)) without it 0.9046114636925127 random patterns reach 0.9829995678008768 0.9993319209614505 worst forces 4.440892098500626e-16
+.FR8 grid 0.0 mesh and shell: error/bound, error {'mesh': (0.18457727871520216, 1.620881389333138e-05), 'shell': (0.0011548723250276354, 3.353194690654029e-06)}
+.
+=================================== FAILURES ===================================
+______________________ test_fr6_largest_value_of_a_cycle _______________________
+
+    def test_fr6_largest_value_of_a_cycle() -> None:
+        """Von Mises stress and displacement over a cycle against 20 000 phases."""
+        rng = RNG(2)
+        t = np.linspace(0, 2 * np.pi, 20001)
+        worst, over = 0.0, 0.0
+        for n in (3, 6):
+            V = von_mises_form(n)
+            for _ in range(40):
+                x = rng.normal(size=n) + 1j * rng.normal(size=n)
+                y = np.real(x[:, None] * np.exp(1j * t))
+                far = math.sqrt(np.einsum("it,ij,jt->t", y, V, y).max())
+                worst = max(worst, abs(cycle_peak(x, V) / far - 1))
+                over = max(over, math.sqrt((x.conj() @ V @ x).real) / far)
+        e = cycle_peak(np.array([3.0, 4.0j]))
+        m = held((8, 3))
+        s = structural_model(m)
+        U = FrequencyResponse(s, StructuralLoss(0.1)).direct([0.05], [s.ndof - 1]).value[:, 0, 0]
+        import torch
+        sig = phasor(lambda u: centroid_stress(m.domain, torch.from_numpy(u)[:, None], 0.3).numpy()[..., 0], U)
+        vm = cycle_peak(sig if sig.shape[-1] == 3 else sig.T, von_mises_form(3))
+        at = np.asarray(m.domain.element_centers())[vm.argmax()]
+        print("FR6 against phases", worst, "root of squares over it", over, "ellipse", e, "hottest element at", at, vm.max())
+>       assert worst <= 1e-7 and 1.3 <= over <= math.sqrt(2) + 1e-9 and abs(e - 4) <= 1e-14 and at[0] < 1
+E       assert (np.float64(1.0780318415726242e-08) <= 1e-07 and 1.3 <= 1.2997427631425427)
+
+tests/toporlogy/test_frequency_response.py:207: AssertionError
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+FAILED tests/toporlogy/test_frequency_response.py::test_fr6_largest_value_of_a_cycle
+1 failed, 7 passed in 1.25s

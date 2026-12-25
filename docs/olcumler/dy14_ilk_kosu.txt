@@ -1,0 +1,257 @@
+BD1 (derivative, outside of the proven interval, peaks, sum over largest) {'compliance of two cases': (-3.6312381441749864e-06, nan, 3, 0.9999842757230339), 'displacement': (1.424333777588771e-06, 5.2516520250289744e-05, 3, 0.9999469208870144), 'velocity': (2.4142189358755672e-08, 0.00021449629035985573, 3, 0.999785027846144), 'acceleration': (7.851823946580794e-08, 0.00016580208285366105, 4, 1.0019558212801993), 'transmissibility': (7.99844251275772e-07, 0.00020842573653712115, 3, 1.0089126139170246), 'relative displacement': (1.4642867718350772e-07, 2.2588484646313134e-05, 3, 0.9999766153249366)}
+FBD2 (split of the pair, derivative) [(np.float64(0.001189364547438787), -1.8314420417775423e-05), (np.float64(2.731148640577885e-14), 2.0842210755045443e-06), (np.float64(0.0011891867105391363), -1.8320898751422732e-06)]
+FBD3 (value, derivative) {'displacement': (2.2715163083830703e-13, -8.983369603754454e-11), 'transmissibility': (2.438049762076844e-13, -2.0653478927101787e-10)}
+.FBD5 value 1.3491518768837807e-07 largest element over the sum 0.9338741209984275 derivative 1.4451062568809903e-10 at 1.000026062784273 0.00021797332671447123
+.FF.
+=================================== FAILURES ===================================
+_____________________ test_bd1_peaks_and_their_derivatives _____________________
+
+    def test_bd1_peaks_and_their_derivatives() -> None:
+        """Every kind of peak response: against the proven maximum of the same structure, and its derivative against differences,
+        over three resonances."""
+        m, X = model((12, 4), Damping(0.02, 0.001, 0.05))
+        rng = RNG(0)
+        x, v = rng.uniform(0.4, 0.9, m.domain.ne), rng.normal(size=m.domain.ne)
+        F, f = loads(m, X), natural(m, x)
+        band = [0.6 * f[0], 1.05 * f[2]]
+        tip = np.array([m.domain.ndof - 1, m.domain.ndof - 2])
+        see = {"dofs": tip, "coefficients": np.array([0.8, 0.6])}
+        rows = {}
+        s = structural_model(m.modal, x ** 3, x)
+        fr = FrequencyResponse(s, m.damping.modulus, alpha=0.001)
+        C = np.zeros((m.domain.ndof, 1))
+        C[tip, 0] = see["coefficients"]
+        for name, kw, load, sure in (
+                ("compliance of two cases", {"case_weights": [1.0, 0.5]}, F, None), ("displacement", see, F[:, :1], "displacement"),
+                ("velocity", {**see, "kind": "velocity"}, F[:, :1], "velocity"), ("acceleration", {**see, "kind": "acceleration"}, F[:, :1], "acceleration"),
+                ("transmissibility", {**see, "kind": "acceleration", "base": np.array([0.0, 1.0])}, None, "acceleration"),
+                ("relative displacement", {**see, "base": np.array([0.6, 0.8])}, None, "displacement")):
+            r = BandPeak(m, band, 12.0, rtol=1e-9, **kw)
+            J, g = evaluate(r, m, x, load, True)
+            fd = slope(lambda y, r=r, load=load: evaluate(r, m, y, load)[0], x, v, 2e-4)
+            top = max(q for _, q in r.found)
+            ref = math.nan
+            if sure:
+                p = band_peak(fr, None if load is None else load, C, TWO * band[0], TWO * band[1], sure, rtol=1e-6, base=kw.get("base"))
+                ref = max(top / p.upper - 1, 1 - top / p.lower)
+            rows[name] = (float(g @ v) / fd - 1, ref, len(r.found), J / top)
+        print("BD1 (derivative, outside of the proven interval, peaks, sum over largest)", rows)
+>       assert max(abs(q[0]) for q in rows.values()) <= 1e-6 and max(q[1] for q in rows.values() if q[1] == q[1]) <= 1e-6
+E       assert (3.6312381441749864e-06 <= 1e-06)
+E        +  where 3.6312381441749864e-06 = max(<generator object test_bd1_peaks_and_their_derivatives.<locals>.<genexpr> at 0x7feee516f300>)
+
+tests/toporlogy/test_band_design.py:89: AssertionError
+_____________________ test_bd2_double_modes_are_no_matter ______________________
+
+    def test_bd2_double_modes_are_no_matter() -> None:
+        """A square bar whose first two modes are equal: the derivative in a direction that parts them, and while they cross."""
+        m, _ = model((6, 2, 2), Damping(0.03))
+        n = m.domain.ne
+        y, z = np.asarray(m.domain.element_centers())[:, 1], np.asarray(m.domain.element_centers())[:, 2]
+        one, v = np.full(n, 0.7), np.where((y > 1) == (z > 1), 1.0, -1.0) * 0.5 + RNG(1).normal(size=n) * 0.2
+        F = np.zeros((m.domain.ndof, 1))
+        F[-1], F[-2] = 1.0, 0.4
+        f = natural(m, one, 4)
+        r = BandPeak(m, [0.7 * f[0], 1.3 * f[0]], rtol=1e-9)
+        out = []
+        for q in (-1e-3, 0.0, 1e-3):
+            x = one + q * v
+            _, g = evaluate(r, m, x, F, True)
+            lam = natural(m, x, 2)
+            out.append((lam[1] / lam[0] - 1, float(g @ v) / slope(lambda y: evaluate(r, m, y, F)[0], x, v, 1e-4) - 1))
+        print("BD2 (split of the pair, derivative)", out)
+>       assert abs(out[1][0]) <= 1e-9 and max(abs(e) for _, e in out) <= 1e-6
+E       assert (np.float64(2.731148640577885e-14) <= 1e-09 and 1.8314420417775423e-05 <= 1e-06)
+E        +  where np.float64(2.731148640577885e-14) = abs(np.float64(2.731148640577885e-14))
+E        +  and   1.8314420417775423e-05 = max(<generator object test_bd2_double_modes_are_no_matter.<locals>.<genexpr> at 0x7feee50cc740>)
+
+tests/toporlogy/test_band_design.py:110: AssertionError
+______________________ test_bd4_a_band_without_resonance _______________________
+
+    def test_bd4_a_band_without_resonance() -> None:
+        """Sign, bound and derivative of the constraint; a study that has to clear a band: no natural frequency is left in it."""
+        d = Domain((10, 4))
+        m = Modal(d, d.dofs(np.flatnonzero(np.asarray(d.node_coords())[:, 0] == 0)), nu=0.3, n_modes=5)
+        rng = RNG(3)
+        x, v = rng.uniform(0.4, 0.9, d.ne), rng.normal(size=d.ne)
+        f = np.sqrt(m.solve_numpy(x ** 3, x, 5)[0]) / TWO
+    
+        def g(y: np.ndarray, band: tuple[float, float], back: bool = False, k: int = 5) -> tuple[float, np.ndarray]:
+            t = torch.tensor(y.reshape(d.shape), requires_grad=back)
+            c = ExcludedBand(band, k)(EvalContext(d, t, t ** 3, physics=m))
+            if back:
+                c.backward()
+            return float(c), np.zeros(0) if t.grad is None else t.grad.numpy().ravel()
+>       inside, clear = g(x, (0.9 * f[1], 1.2 * f[1]))[0], g(x, (1.05 * f[1], 0.95 * f[2]))[0]
+                                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_band_design.py:155: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/toporlogy/test_band_design.py:151: in g
+    c = ExcludedBand(band, k)(EvalContext(d, t, t ** 3, physics=m))
+        ^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <toporlogy.optimization.band.ExcludedBand object at 0x7feee50d11d0>
+band = (np.float64(0.01518298988300391), np.float64(0.014287478204517413))
+n_modes = 5, rho = 30.0, factor = 1.0
+
+    def __init__(self, band: Sequence[float], n_modes: int = 6, rho: float = 30.0, factor: float = 1.0) -> None:
+        lo, hi = (float(v) for v in band)
+        if not 0.0 <= lo < hi:
+>           raise ValueError("0 <= f1 < f2 is required")
+E           ValueError: 0 <= f1 < f2 is required
+
+src/toporlogy/optimization/band.py:322: ValueError
+____________ test_bd6_the_highest_frequency_is_not_the_best_design _____________
+
+    def test_bd6_the_highest_frequency_is_not_the_best_design() -> None:
+        """A console on a shaking base, for a band around its best first frequency: the design with the highest first frequency
+        against the one with the smallest peak of the tip acceleration, both as 0/1 designs of one volume. A measurement with a limit."""
+        base: dict[str, Any] = {
+            "domain": {"type": "box", "shape": [40, 16]}, "material": {"E0": 1.0, "nu": 0.3, "rho": 1.0},
+            "supports": [{"type": "fixed", "where": {"type": "plane", "axis": "x", "at": "min"}}],
+            "chain": [{"type": "density_filter", "rmin": 1.8}, {"type": "heaviside_projection", "beta": 4.0}], "interpolation": {"type": "two_range_simp"},
+            "constraints": [{"response": "volume", "upper": 0.5}], "optimizer": "mma", "run": {"max_iter": 60}}
+        s = build_setup({**base, "physics": {"type": "modal", "n_modes": 4}, "objective": {"type": "maximize", "response": {"type": "min_eigenvalue_ks", "n_modes": 3}}}).study
+        high = np.asarray(binarize(s.run(max_iter=60).xphys, s.domain, 0.5), float)
+    
+        def check(z: np.ndarray, band: list[float] | None = None) -> dict[str, float]:
+            d = s.domain
+            t = torch.as_tensor(z)
+            E, rho = s.interp(t).numpy().ravel(), z.ravel()
+            q = structural_model(Modal(d, s.physics.fixed, nu=0.3), E, rho)
+            r = FrequencyResponse(q, Damping(0.03).modulus)
+            out = {"f1": float(modal_analysis(q, 2).frequency[0])}
+            X = np.asarray(d.node_coords())
+            tip = int(np.flatnonzero((X[:, 0] == 40) & (X[:, 1] == 8))[0])
+            F = np.zeros(d.ndof)
+            F[2 * tip + 1] = 1.0
+            out["static"] = float(Modal(d, s.physics.fixed, nu=0.3).static(E, F[q.free]) @ F[q.free])
+            if band:
+                p = band_peak(r, None, [2 * tip + 1], TWO * band[0], TWO * band[1], "acceleration", base=[0.0, 1.0], rtol=1e-3)
+                out["largest acceleration"], out["at"] = p.upper, p.at / TWO
+            return out
+        f = check(high)["f1"]
+        band = [0.7 * f, 1.4 * f]
+        tip = {"type": "point", "at": ["max", "mid"]}
+        limit = 4.0 * check(high)["static"]
+        quiet = build_setup({**base, "physics": "elasticity", "load_cases": [{"loads": [{"type": "force", "where": tip, "force": [0.0, 1.0]}]}],
+                             "objective": {"type": "band_peak", "band": band, "where": tip, "direction": "y", "base": "y", "kind": "acceleration", "loss_factor": 0.03},
+                             "constraints": [{"response": "volume", "upper": 0.5}, {"response": "compliance", "upper": limit}]}).study
+        z = np.asarray(binarize(quiet.run(max_iter=60).xphys, quiet.domain, 0.5), float)
+>       rows = {"highest frequency": check(high, band), "smallest peak": check(z, band)}
+                                                                         ^^^^^^^^^^^^^^
+
+tests/toporlogy/test_band_design.py:239: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/toporlogy/test_band_design.py:221: in check
+    out = {"f1": float(modal_analysis(q, 2).frequency[0])}
+                       ^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/modal_analysis.py:208: in modal_analysis
+    c = certified_modes(model.K, model.M, k, model.order, model.blocks, tol)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/solvers/eigen_count.py:464: in certified_modes
+    found = c.below(s)
+            ^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <toporlogy.solvers.eigen_count.SpectrumCounter object at 0x7feee50763f0>
+sigma = 5.463293716832235e-12
+
+    def below(self, sigma: float) -> int:
+        """Number of eigenvalues below ``sigma``; refused when the factorisation is not accurate enough to tell."""
+        p = self.at(sigma)
+        if not p.certain:
+>           raise ShiftError(f"there is an eigenvalue at σ = {sigma:.6g} to the accuracy of the factorisation "
+                             f"(distance {p.distance:.2e}, error {p.error:.2e}): move the shift")
+E           toporlogy.solvers.eigen.ShiftError: there is an eigenvalue at σ = 5.46329e-12 to the accuracy of the factorisation (distance 9.56e-13, error 1.07e-15): move the shift
+
+src/toporlogy/solvers/eigen_count.py:190: ShiftError
+_____________________________ test_bd7_from_a_file _____________________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-65/test_bd7_from_a_file0')
+
+    def test_bd7_from_a_file(tmp_path: Any) -> None:
+        tip = {"type": "point", "at": ["max", "mid"]}
+        cfg = {"domain": {"type": "box", "shape": [16, 8]}, "material": {"E0": 1.0, "nu": 0.3, "rho": 1.0},
+               "supports": [{"type": "fixed", "where": {"type": "plane", "axis": "x", "at": "min"}}],
+               "load_cases": [{"loads": [{"type": "force", "where": tip, "force": [0.0, -1.0]}]}],
+               "chain": [{"type": "density_filter", "rmin": 1.5}], "optimizer": "mma", "run": {"max_iter": 4},
+               "objective": {"type": "band_rms", "band": [0.001, 0.02], "spectrum": [[0.001, 1.0], [0.02, 1.0]]},
+               "constraints": [{"response": "volume", "upper": 0.5}, {"response": {"type": "band_stress", "band": [0.001, 0.02]}, "upper": 1e6},
+                               {"response": {"type": "band_peak", "band": [[0.001, 0.01], [0.015, 0.02]], "where": tip, "direction": "y"}, "upper": 1e9}],
+               "post": [{"type": "frequency_response", "band": [0.001, 0.02], "watch_at": tip, "watch": "y", "force_at": tip, "force": "y"},
+                        {"type": "frequency_response", "band": [0.001, 0.02], "watch_at": tip, "watch": "y", "base": "y", "limit": 1e-3}]}
+        setup = build_setup(cfg)
+        res = setup.study.run(max_iter=4)
+>       a = setup.post[0][1](res, setup.study, tmp_path)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_band_design.py:258: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/toporlogy/configuration/components/mechanical.py:477: in step
+    q = resonances(r, push, see, lo, hi, kind)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/resonance.py:208: in resonances
+    p = damped_poles(fr.operator, m.lam, m.Phi)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/solvers/nonlinear_eigen.py:274: in damped_poles
+    return _refine(T, V, starts, tol, rounds)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+T = <toporlogy.solvers.dynamic_stiffness.DynamicStiffness object at 0x7feee0f99de0>
+V = array([[-2.84041294e-03, -2.30510598e-03, -4.67538423e-02, ...,
+        -3.56868125e-02, -2.98100353e-02, -3.21890376e...38931674e-01,  2.38203361e-02, ...,
+        -9.67074422e-02, -8.52449179e-02,  8.64448334e-02]],
+      shape=(288, 12))
+starts = [(0.010285759220847089j, 0), (0.01031161289692324j, 1), (0.06757486659167011j, 2), (0.06757666802973852j, 3), (0.10661253157623242j, 4), (0.1066126884624128j, 5), ...]
+tol = 1e-14, rounds = 6, widen = None
+
+    def _refine(T: DynamicStiffness, V: np.ndarray, starts: list[tuple[complex, int | None]], tol: float, rounds: int,
+                widen: Any = None) -> DampedPoles:
+        """Rounds of the small problem and inverse iterations in the full one (module notes)."""
+        before, small = T.n_factor, _Small(T, V)
+        pairs = small.solve(starts)
+        for turn in range(rounds + 1):
+            s = np.array([p[0] for p in pairs])
+            X = small.V @ np.stack([p[1] for p in pairs], axis=1)
+            _, eta = _backward(T, s, X)
+            bad = np.flatnonzero(eta > tol)
+            if not bad.size or turn == rounds:
+                break
+            more = []
+            for j in bad:
+                y = T.factor(s[j]).solve(T.rate(s[j]) @ X[:, j])
+                y = y / np.linalg.norm(y)
+                more += [y.real, y.imag]
+            small = _Small(T, (_widened if widen is None else widen)(small.V, np.stack(more, axis=1)))
+            pairs = small.solve([(complex(s[i]), starts[i][1]) for i in range(s.size)])
+        if bad.size:
+>           raise RuntimeError(f"the poles near {s[bad]} have a backward error of {eta[bad].max():.1e} after {rounds} "
+                               "rounds")
+E           RuntimeError: the poles near [-0.00194787+0.19480603j -0.00194787+0.19480682j] have a backward error of 1.5e-14 after 6 rounds
+
+src/toporlogy/solvers/nonlinear_eigen.py:241: RuntimeError
+=============================== warnings summary ===============================
+tests/toporlogy/test_band_design.py::test_bd1_peaks_and_their_derivatives
+  /home/claude/toporlogy/tests/toporlogy/test_band_design.py:42: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+  Consider using tensor.detach() first. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:820.)
+    return float(v), np.zeros(0) if t.grad is None else t.grad.numpy().ravel().copy()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+FAILED tests/toporlogy/test_band_design.py::test_bd1_peaks_and_their_derivatives
+FAILED tests/toporlogy/test_band_design.py::test_bd2_double_modes_are_no_matter
+FAILED tests/toporlogy/test_band_design.py::test_bd4_a_band_without_resonance
+FAILED tests/toporlogy/test_band_design.py::test_bd6_the_highest_frequency_is_not_the_best_design
+FAILED tests/toporlogy/test_band_design.py::test_bd7_from_a_file - RuntimeErr...
+5 failed, 3 passed, 1 warning in 10.10s

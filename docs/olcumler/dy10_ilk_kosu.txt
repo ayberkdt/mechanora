@@ -1,0 +1,140 @@
+DM1 2.228215459003236e-16 4.450124254873941e-16 loss factor 4.440892098500626e-16 rates 2.2029779386217403e-11 stiffness from loss 1.2316814235191487e-11 per decade 1.3355677278357534 shift (np.float64(2.2276024386878017e-16), np.float64(2.25479294225009e-16), np.float64(1.1102230246251565e-16))
+.DM2 poles [-4.10076758e-01+5.18461904j -4.10076758e-01-5.18461904j
+ -1.99134693e-02+0.j         -6.63390985e-01+0.j
+ -9.99501135e+01+0.j        ] inversion 2.0702221259716325e-05 ODE 2.0702221071311477e-05 transfer function 6.753223014464258e-16
+FFDM4 worst end 1.27675647831893e-14 bands 207 narrow [(0.9896865545695206, 0.9905116371247747)] seen by 401 points 0 work -0.31415926536429417 -0.31415926535897887
+.DM5 [(0.01, -0.00249984376230364, -6.3663818661297e-10, -6.249507854394487e-05, 0.0), (0.1, -0.02484497008701922, -6.384696105143917e-10, -0.0062011965192312335, 0.0), (0.5, -0.10864344837582009, -6.792107987152463e-10, -0.1308524129934393, 0.0)]
+.DM6 misfit 3.433175098891678e-16 structural [np.float64(0.2399682903464332), np.float64(0.25224648335844185), np.float64(0.24318281556168087)] constant loss [np.float64(0.016036519613030237), np.float64(0.00024274773733983025), np.float64(4.687717830554879e-08)] spread / bound [1.02817218 0.99696554 0.96149258 0.94496204 0.94632979] bound RelaxationSpread(inf=0.0030724443800801034, amplitudes=array([0.01733679, 0.0086852 ]), taus=array([0.03914058, 0.01703995]), known=5, condition=18.211806929234893) close times RelaxationSpread(inf=0.0031142747184177404, amplitudes=array([3.12430437, 3.12470178]), taus=array([0.66487166, 0.62852014]), known=4, condition=2073.79340786059)
+FF.
+=================================== FAILURES ===================================
+___________________________ test_dm2_time_from_poles ___________________________
+
+    def test_dm2_time_from_poles() -> None:
+        """The step response is the sum over the poles; the same system with its branches as unknowns gives the same history and
+        the same transfer function."""
+        lam, m = 5.0, Relaxation(SERIES, 1.0)
+        s = oscillator_poles(m, lam)
+        res = 1.0 / (s * (2 * s + lam * m.rate(s)))
+        t = np.array([0.05, 0.3, 1.0, 2.5, 7.0])
+        x = np.array([(res * np.exp(s * u)).sum().real for u in t]) + 1.0 / (lam * m(0.0).real)
+        ref = np.array([step_response(u, lam, SERIES) for u in t])
+        M, C, K = internal_variables(np.eye(1), None, [(np.array([[math.sqrt(lam)]]), m)])
+        M, C, K = M.toarray(), C.toarray(), K.toarray()
+        n = len(K) - 1
+    
+        def rhs(_: float, y: np.ndarray) -> np.ndarray:
+            u, v, z = y[0], y[1], y[2:]
+            return np.concatenate([[v, 1.0 - K[0, 0] * u - K[0, 1:] @ z], -(K[1:, 1:] @ z + K[1:, 0] * u) / np.diag(C)[1:]])
+        sol = sint.solve_ivp(rhs, (0, 7), np.zeros(n + 2), t_eval=t, method="DOP853", rtol=1e-12, atol=1e-14).y[0]
+        w = np.logspace(-3, 3, 13)
+        H = [np.linalg.solve(-q * q * M + 1j * q * C + K, np.eye(len(K))[:, 0])[0] * (lam * m(1j * q) - q * q) - 1 for q in w]
+        print("DM2 poles", s, "inversion", np.abs(x / ref - 1).max(), "ODE", np.abs(sol / ref - 1).max(), "transfer function", np.abs(H).max())
+>       assert np.abs(x / ref - 1).max() <= 1e-10 and np.abs(sol / ref - 1).max() <= 1e-9 and np.abs(H).max() <= 1e-11
+E       AssertionError: assert (np.float64(2.0702221259716325e-05) <= 1e-10)
+E        +  where np.float64(2.0702221259716325e-05) = <built-in method max of numpy.ndarray object at 0x7ff74e1b3990>()
+E        +    where <built-in method max of numpy.ndarray object at 0x7ff74e1b3990> = array([6.32827124e-15, 0.00000000e+00, 1.11022302e-16, 0.00000000e+00,\n       2.07022213e-05]).max
+E        +      where array([6.32827124e-15, 0.00000000e+00, 1.11022302e-16, 0.00000000e+00,\n       2.07022213e-05]) = <ufunc 'absolute'>(((array([0.0012423 , 0.03665073, 0.05169439, 0.05886577, 0.08171902]) / array([0.0012423 , 0.03665073, 0.05169439, 0.05886577, 0.08172071])) - 1))
+E        +        where <ufunc 'absolute'> = np.abs
+
+tests/toporlogy/test_damping.py:112: AssertionError
+_________________________ test_dm3_poles_of_structures _________________________
+
+    def test_dm3_poles_of_structures() -> None:
+        """All poles of a body of one material from its undamped modes; two materials: the estimate from energies is of first
+        order in the loss factor."""
+        rng = RNG(1)
+        A = rng.normal(size=(6, 6))
+        K = A @ A.T + np.eye(6)
+        L, m = np.linalg.cholesky(K), Relaxation(PronySeries(1.0, np.array([0.4, 0.9]), np.array([0.05, 0.6])))
+        q = quadratic_modes(*(x.toarray() for x in internal_variables(np.eye(6), None, [(L, m)])))
+        mine = np.concatenate([oscillator_poles(m, x) for x in np.linalg.eigvalsh(K)])
+>       got = q.eigenvalue[np.isfinite(q.eigenvalue)]
+              ^^^^^^^^^^^^
+E       AttributeError: 'QuadraticModes' object has no attribute 'eigenvalue'
+
+tests/toporlogy/test_damping.py:124: AttributeError
+________________________________ test_dm6_data _________________________________
+
+    def test_dm6_data() -> None:
+        """A series is recovered; data with structural damping cannot be fitted by any relaxing solid; the bound of the spread
+        against repeated fits; two close times are not identified."""
+        w = np.logspace(-3, 3, 61)
+        fit, miss = relaxation_fit(w, SERIES.complex_modulus(w), np.concatenate([SERIES.taus, np.logspace(-2.7, 3.2, 7)]))
+        f4 = np.logspace(-2, 2, 41)
+        stay = [relaxation_fit(f4, StructuralLoss(0.3)(1j * f4), np.logspace(-6, 6, 12 * n + 1))[1].max() for n in (2, 4, 8)]
+        good = [relaxation_fit(f4, ConstantLoss(0.3, 1.0)(1j * f4), np.logspace(-6, 6, 12 * n + 1))[1].max() for n in (1, 2, 4)]
+        s = PronySeries(1.0, np.array([0.5, 0.8]), np.array([0.05, 2.0]))
+        v = np.logspace(-2, 3, 40)
+        b = relaxation_spread(s, v, 0.01)
+        G, rng = s.complex_modulus(v), RNG(3)
+        x0 = np.log([1.0, 0.5, 0.8, 0.05, 2.0])
+    
+        def model(x: np.ndarray) -> np.ndarray:
+            q = np.exp(x)
+            z = 1j * v[:, None] * q[3:]
+            return np.asarray(q[0] + (q[1:3] * z / (1 + z)).sum(1))
+        out = []
+        for _ in range(300):
+            d = G + 0.01 * np.abs(G) * (rng.normal(size=v.size) + 1j * rng.normal(size=v.size))
+    
+            def misfit(x: np.ndarray, d: np.ndarray = d) -> np.ndarray:
+                e = (model(x) - d) / (0.01 * np.abs(G))
+                return np.concatenate([e.real, e.imag])
+            out.append(sopt.least_squares(misfit, x0, method="lm").x)
+        ratio = np.std(out, axis=0, ddof=1) / np.concatenate([[b.inf], b.amplitudes, b.taus])
+        close = relaxation_spread(PronySeries(1.0, np.array([0.5, 0.5]), np.array([1.0, 1.5])), v, 0.01)
+        print("DM6 misfit", miss.max(), "structural", stay, "constant loss", good, "spread / bound", ratio, "bound", b, "close times", close)
+        assert miss.max() <= 1e-7 and min(stay) >= 0.05 and good[-1] <= 1e-3 and np.abs(ratio - 1).max() <= 0.15
+        assert np.abs(fit.complex_modulus(w) / SERIES.complex_modulus(w) - 1).max() <= 1e-7 and b.known == 5
+>       assert min(close.amplitudes.min(), close.taus.min()) >= 0.3 and close.known <= 3
+E       assert (np.float64(0.628520137351755) >= 0.3 and 4 <= 3)
+E        +  where np.float64(0.628520137351755) = min(np.float64(3.124304365980084), np.float64(0.628520137351755))
+E        +    where np.float64(3.124304365980084) = <built-in method min of numpy.ndarray object at 0x7ff74e20cbd0>()
+E        +      where <built-in method min of numpy.ndarray object at 0x7ff74e20cbd0> = array([3.12430437, 3.12470178]).min
+E        +        where array([3.12430437, 3.12470178]) = RelaxationSpread(inf=0.0031142747184177404, amplitudes=array([3.12430437, 3.12470178]), taus=array([0.66487166, 0.62852014]), known=4, condition=2073.79340786059).amplitudes
+E        +    and   np.float64(0.628520137351755) = <built-in method min of numpy.ndarray object at 0x7ff74e20f990>()
+E        +      where <built-in method min of numpy.ndarray object at 0x7ff74e20f990> = array([0.66487166, 0.62852014]).min
+E        +        where array([0.66487166, 0.62852014]) = RelaxationSpread(inf=0.0031142747184177404, amplitudes=array([3.12430437, 3.12470178]), taus=array([0.66487166, 0.62852014]), known=4, condition=2073.79340786059).taus
+E        +  and   4 = RelaxationSpread(inf=0.0031142747184177404, amplitudes=array([3.12430437, 3.12470178]), taus=array([0.66487166, 0.62852014]), known=4, condition=2073.79340786059).known
+
+tests/toporlogy/test_damping.py:254: AssertionError
+__________________________ test_dm7_prescribed_ratios __________________________
+
+    def test_dm7_prescribed_ratios() -> None:
+        """Caughey: prescribed values, Rayleigh, the matrix, the band of negative damping in closed form, and growth there."""
+        rng = RNG(4)
+        w = np.sort(rng.uniform(1, 30, 5))
+        z = rng.uniform(0.005, 0.05, 5)
+        c = caughey(w, z)
+        hit = np.abs(c.ratio(w) / z - 1).max() / c.condition
+        r = caughey([2.0, 5.0], [0.02, 0.03])
+        al, be = r.coefficients
+        ray = abs((al / 2 + be * 2) / 2 / 0.02 - 1), abs((al / 5 + be * 5) / 2 / 0.03 - 1)
+        t = caughey([1.0, 2.0, 3.0], [0.05] * 3)
+        (lo, hi), = t.negative()
+        edge = lo / math.sqrt((25 + math.sqrt(769)) / 2) - 1
+        A = rng.normal(size=(5, 5))
+        M = A @ A.T + np.eye(5)
+        Q = sla.eigh(np.diag(rng.uniform(1, 2, 5)), M)[1]
+        lam = np.array([1.0, 2.0, 3.0, 5.0, 6.0]) ** 2
+        K = M @ Q @ np.diag(lam) @ Q.T @ M
+        C = sum(a * M @ np.linalg.matrix_power(np.linalg.solve(M, K), b) for b, a in enumerate(t.coefficients))
+        q = quadratic_modes(M, C, K, left=False)
+>       p = q.eigenvalue[q.eigenvalue.imag > 0]
+            ^^^^^^^^^^^^
+E       AttributeError: 'QuadraticModes' object has no attribute 'eigenvalue'
+
+tests/toporlogy/test_damping.py:277: AttributeError
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+FAILED tests/toporlogy/test_damping.py::test_dm2_time_from_poles - AssertionE...
+FAILED tests/toporlogy/test_damping.py::test_dm3_poles_of_structures - Attrib...
+FAILED tests/toporlogy/test_damping.py::test_dm6_data - assert (np.float64(0....
+FAILED tests/toporlogy/test_damping.py::test_dm7_prescribed_ratios - Attribut...
+4 failed, 4 passed in 6.82s

@@ -5,10 +5,10 @@
    "date": "2026-12-25",
    "python": "3.13.18",
    "system": "Linux",
-   "numpy": "2.5.5",
+   "numpy": "2.5.3",
    "scipy": "1.18.1",
    "torch": "2.16.0+cu132",
-   "commit": "21b0686"
+   "commit": "382d643"
   },
   {
    "date": "2026-12-25",
@@ -18,7 +18,16 @@
    "scipy": "1.12.0",
    "torch": "2.2.2+cu121",
    "neml": "1.5.4",
-   "commit": "21b0686"
+   "commit": "382d643"
+  },
+  {
+   "date": "2026-12-25",
+   "python": "3.13.18",
+   "system": "Linux",
+   "numpy": "2.5.3",
+   "scipy": "1.18.1",
+   "torch": "2.16.0+cu132",
+   "commit": "f30fe8c"
   }
  ],
  "claims": [
@@ -1334,6 +1343,721 @@
    ],
    "scope": "a bar with a softening cell; six continuous paths of five laws",
    "not_shown": "Smaller jumps are not seen. The derivative through a jump itself is not available.",
+   "sources": [],
+   "gaps": [],
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
+  },
+  {
+   "id": "mass_and_axes",
+   "statement": "Mass, centre, inertia and principal axes of closed surfaces, meshes and designs are those of closed forms, also for a body far from the origin.",
+   "equation": "m = integral(rho); c = integral(rho x)/m; J = integral(rho (|r|^2 1 - r r^T)), r = x - c; J = R diag(I) R^T",
+   "written_in": "docs/foundations/prereg/DY1_mass_distribution.md",
+   "assumptions": [
+    "constant density in every element or body",
+    "flat faces of a closed surface"
+   ],
+   "code": [
+    "toporlogy.core.mass_properties",
+    "toporlogy.optimization.mass_responses"
+   ],
+   "evidence": [
+    {
+     "test": "tests/toporlogy/test_mass_distribution.py::test_dm1_polyhedra_in_closed_form",
+     "kind": "analytic",
+     "shows": "volume, centre and inertia of polyhedra, worst relative difference",
+     "number": "1.1e-15",
+     "record": "docs/foundations/prereg/DY1_mass_distribution.md",
+     "cases": []
+    },
+    {
+     "test": "tests/toporlogy/test_mass_distribution.py::test_dm2_a_body_far_from_the_origin",
+     "kind": "analytic",
+     "shows": "inertia of a closed surface a million sizes from the origin, relative",
+     "number": "1.3e-11",
+     "record": "docs/foundations/prereg/DY1_mass_distribution.md",
+     "cases": []
+    },
+    {
+     "test": "tests/toporlogy/test_mass_distribution.py::test_dm7_cells_against_their_boundary",
+     "kind": "internal_oracle",
+     "shows": "moments of cells against integrals over their boundary, worst relative",
+     "number": "3.9e-15",
+     "record": "docs/foundations/prereg/DY1_mass_distribution.md",
+     "cases": [
+      "T3",
+      "T6",
+      "Q4",
+      "Q9",
+      "T4",
+      "T10",
+      "H8"
+     ]
+    },
+    {
+     "test": "tests/toporlogy/test_mass_distribution.py::test_dm6_derivatives_of_moments_and_axes",
+     "kind": "gradient",
+     "shows": "derivatives of the principal axes against differences",
+     "number": "6.1e-9",
+     "record": "docs/foundations/prereg/DY1_mass_distribution.md",
+     "cases": []
+    }
+   ],
+   "scope": "polyhedra, point masses, seven element types, designs on grids and meshes",
+   "not_shown": "The mass of a made part: weighing is not replaced. Products of inertia of thin coatings, liquids that move.",
+   "sources": [],
+   "gaps": [],
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
+  },
+  {
+   "id": "free_rotation",
+   "statement": "The free rotation of a rigid body is given in closed form, and the splitting integrators keep its momentum in space for any number of steps.",
+   "equation": "J dw/dt + w x J w = 0, dR/dt = R skew(w); elliptic functions; Montgomery's angle after one period",
+   "written_in": "docs/foundations/prereg/DY2_rigid_motion.md",
+   "assumptions": [
+    "rigid body",
+    "no torque, or a torque given as a function of time and attitude"
+   ],
+   "code": [
+    "toporlogy.core.rigid_motion"
+   ],
+   "evidence": [
+    {
+     "test": "tests/toporlogy/test_rigid_motion.py::test_dr1_free_motion_in_closed_form",
+     "kind": "external_solver",
+     "shows": "attitude and rates against DOP853 of SciPy, eight motions, worst difference",
+     "number": "4.3e-10",
+     "record": "docs/foundations/prereg/DY2_rigid_motion.md",
+     "cases": [
+      "about the largest",
+      "about the smallest",
+      "backwards",
+      "close to the separatrix",
+      "oblate",
+      "prolate",
+      "almost steady",
+      "slender"
+     ]
+    },
+    {
+     "test": "tests/toporlogy/test_rigid_motion.py::test_dr3_montgomery_angle",
+     "kind": "analytic",
+     "shows": "turning after one period of the motion against the solid angle and the energy, rad",
+     "number": "5e-15",
+     "record": "docs/foundations/prereg/DY2_rigid_motion.md",
+     "cases": [
+      "about the largest",
+      "about the smallest",
+      "backwards"
+     ]
+    },
+    {
+     "test": "tests/toporlogy/test_rigid_motion.py::test_dr4_integrators_order_and_constants",
+     "kind": "analytic",
+     "shows": "change of the momentum in space after 20 000 steps, relative",
+     "number": "4.9e-14",
+     "record": "docs/foundations/prereg/DY2_rigid_motion.md",
+     "cases": []
+    }
+   ],
+   "scope": "bodies with three different and with two equal moments, both senses of the spin",
+   "not_shown": "Next to the separatrix the registered limit was missed: the time there cannot be resolved better than the data. No measured motion was compared.",
+   "sources": [],
+   "gaps": [],
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
+  },
+  {
+   "id": "momentum_of_flexible_bodies",
+   "statement": "A meshed body has the mass, momentum and angular momentum of the continuum, its elastic motions carry none, and a free body under loads is solved without supports.",
+   "equation": "u = R a + v with R^T M v = 0; (K, M R; R^T M, 0)(v, a) = (f, ...); inertia relief f - M R (R^T M R)^-1 R^T f",
+   "written_in": "docs/foundations/prereg/DY3_body_motion.md",
+   "assumptions": [
+    "linear elasticity in the axes of the body",
+    "consistent mass"
+   ],
+   "code": [
+    "toporlogy.fem.body_motion",
+    "toporlogy.fem.free_body",
+    "toporlogy.fem.base_motion"
+   ],
+   "evidence": [
+    {
+     "test": "tests/toporlogy/test_body_motion.py::test_dt2_momentum_in_large_motion",
+     "kind": "analytic",
+     "shows": "momentum and angular momentum of a body in large motion, worst relative",
+     "number": "1.6e-14",
+     "record": "docs/foundations/prereg/DY3_body_motion.md",
+     "cases": [
+      "2",
+      "3"
+     ]
+    },
+    {
+     "test": "tests/toporlogy/test_body_motion.py::test_dt7_bar_and_beam_in_closed_form",
+     "kind": "analytic",
+     "shows": "compliance of a free beam that is pushed across at one end against beam theory",
+     "number": "−0.095 %",
+     "record": "docs/foundations/prereg/DY3_body_motion.md",
+     "cases": []
+    },
+    {
+     "test": "tests/toporlogy/test_body_motion.py::test_dt6_free_body_against_the_bordered_system",
+     "kind": "internal_oracle",
+     "shows": "displacements against the bordered system, worst relative",
+     "number": "8.6e-14",
+     "record": "docs/foundations/prereg/DY3_body_motion.md",
+     "cases": [
+      "2",
+      "3"
+     ]
+    },
+    {
+     "test": "tests/toporlogy/test_body_motion.py::test_dt10_the_mass_next_to_the_supports",
+     "kind": "analytic",
+     "shows": "effective mass of the first bending mode of a cantilever against beam theory",
+     "number": "−0.018 %",
+     "record": "docs/foundations/prereg/DY3_body_motion.md",
+     "cases": []
+    }
+   ],
+   "scope": "grids, seven elements of meshes, flat shells; small deformations on a large motion",
+   "not_shown": "Large deformations together with a large rotation. The effective mass of grid models was wrong before this work (+1.68 % on the coarsest mesh).",
+   "sources": [],
+   "gaps": [],
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
+  },
+  {
+   "id": "counted_modes",
+   "statement": "No natural mode below a frequency is missed, repeated ones included, and every computed eigenvalue comes with a bound that holds.",
+   "equation": "number of negative pivots of K - s M = number of eigenvalues below s; |lambda - theta| <= rho^2/(g - rho)",
+   "written_in": "docs/foundations/prereg/DY4_eigen_count.md",
+   "assumptions": [
+    "K symmetric, M positive definite or semidefinite",
+    "shifts that are not eigenvalues"
+   ],
+   "code": [
+    "toporlogy.solvers.eigen_count",
+    "toporlogy.fem.modal_analysis"
+   ],
+   "evidence": [
+    {
+     "test": "tests/toporlogy/test_eigen_count.py::test_de1_counts",
+     "kind": "external_solver",
+     "shows": "counts at 730 shifts against all eigenvalues from LAPACK",
+     "number": "no wrong count",
+     "record": "docs/foundations/prereg/DY4_eigen_count.md",
+     "cases": []
+    },
+    {
+     "test": "tests/toporlogy/test_eigen_count.py::test_de6_bounds_hold",
+     "kind": "external_solver",
+     "shows": "largest error of 1080 eigenvalues over its bound (0.948 in one problem of order two)",
+     "number": "0.21",
+     "record": "docs/foundations/prereg/DY4_eigen_count.md",
+     "cases": []
+    },
+    {
+     "test": "tests/toporlogy/test_modal_analysis.py::test_da3_nafems_fv32",
+     "kind": "published",
+     "shows": "six frequencies of the tapered membrane NAFEMS FV32, Q9, worst relative difference",
+     "number": "0.007 %",
+     "record": "docs/foundations/prereg/DY8_modal_analysis.md",
+     "cases": [
+      "Q9"
+     ]
+    }
+   ],
+   "scope": "grids, meshes and shells of up to some ten thousand unknowns",
+   "not_shown": "The frequencies of the continuum: the count is one of the discrete model. The target values of FV32 were read in the manual of another program, not in the NAFEMS report.",
+   "sources": [],
+   "gaps": [],
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
+  },
+  {
+   "id": "largest_response_of_a_band",
+   "statement": "The largest vibration in a band of frequencies is enclosed between two bounds, at resonances that no list of frequencies finds.",
+   "equation": "H(w) = c^T (K(iw) - w^2 M)^-1 b; a bound of |H| over an interval from its poles; intervals are cut until the bounds meet",
+   "written_in": "docs/foundations/prereg/DY12_resonance.md",
+   "assumptions": [
+    "linear, damped",
+    "every mode below a counted limit is known"
+   ],
+   "code": [
+    "toporlogy.fem.resonance",
+    "toporlogy.fem.frequency_response",
+    "toporlogy.solvers.enclosure",
+    "toporlogy.solvers.dynamic_stiffness"
+   ],
+   "evidence": [
+    {
+     "test": "tests/toporlogy/test_resonance.py::test_rs2_oscillators",
+     "kind": "analytic",
+     "shows": "width of the enclosure of the peak of 40 oscillators, the closed form always inside",
+     "number": "9.8e-7",
+     "record": "docs/foundations/prereg/DY12_resonance.md",
+     "cases": []
+    },
+    {
+     "test": "tests/toporlogy/test_resonance.py::test_rs4_a_sweep_misses_it",
+     "kind": "internal_oracle",
+     "shows": "share of the largest value that a sweep of 1000 frequencies sees",
+     "number": "96 %",
+     "record": "docs/foundations/prereg/DY12_resonance.md",
+     "cases": []
+    },
+    {
+     "test": "tests/toporlogy/test_frequency_response.py::test_fr1_two_masses",
+     "kind": "analytic",
+     "shows": "frequency response functions of two masses, worst relative difference",
+     "number": "3.7e-15",
+     "record": "docs/foundations/prereg/DY11_frequency_response.md",
+     "cases": []
+    }
+   ],
+   "scope": "viscous, structural and viscoelastic damping; displacement, velocity, acceleration, moving base",
+   "not_shown": "Damping itself is an input. No measured frequency response was compared: a prediction for a published impact test is registered and not yet evaluated.",
+   "sources": [],
+   "gaps": [],
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
+  },
+  {
+   "id": "design_for_a_band",
+   "statement": "The design responses for a band of frequencies have exact derivatives, also where modes cross, and the design with the highest first frequency is not the one that vibrates least.",
+   "equation": "value = (sum over the peaks of |H|^p)^(1/p); the peaks from a reduced model whose error is bounded",
+   "written_in": "docs/foundations/prereg/DY14_band_design.md",
+   "assumptions": [
+    "linear, damped",
+    "a peak is followed as long as it is a peak"
+   ],
+   "code": [
+    "toporlogy.optimization.band",
+    "toporlogy.solvers.reduced_response"
+   ],
+   "evidence": [
+    {
+     "test": "tests/toporlogy/test_band_design.py::test_bd1_peaks_and_their_derivatives",
+     "kind": "gradient",
+     "shows": "six kinds of response against differences, worst relative",
+     "number": "1.5e-9",
+     "record": "docs/foundations/prereg/DY14_band_design.md",
+     "cases": []
+    },
+    {
+     "test": "tests/toporlogy/test_band_design.py::test_bd6_the_highest_frequency_is_not_the_best_design",
+     "kind": "internal_oracle",
+     "shows": "largest tip acceleration of the design for the smallest peak; 46.5 for the highest frequency",
+     "number": "0.232",
+     "record": "docs/foundations/prereg/DY14_band_design.md",
+     "cases": []
+    },
+    {
+     "test": "tests/toporlogy/test_reduced_response.py::test_ad1_the_bound_holds",
+     "kind": "internal_oracle",
+     "shows": "error of the reduced model over its bound, at most",
+     "number": "0.22",
+     "record": "docs/foundations/prereg/DY13_reduced_response.md",
+     "cases": []
+    }
+   ],
+   "scope": "plane cantilevers on grids",
+   "not_shown": "One example for the second half of the statement; it depends on the band. Local optima are not excluded.",
+   "sources": [],
+   "gaps": [],
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
+  },
+  {
+   "id": "linear_transients",
+   "statement": "The time integrators have the order, the damping and the stability limit of their theory, and keep the balance of energy.",
+   "equation": "M a + C v + K u = f; generalised alpha, Newmark, central differences; G(rho) of one step in closed form",
+   "written_in": "docs/foundations/prereg/DY15_transient.md",
+   "assumptions": [
+    "linear",
+    "constant step in the statements about the order"
+   ],
+   "code": [
+    "toporlogy.solvers.time_schemes",
+    "toporlogy.fem.transient"
+   ],
+   "evidence": [
+    {
+     "test": "tests/toporlogy/test_transient_response.py::test_ti1_what_the_schemes_do",
+     "kind": "analytic",
+     "shows": "one step against closed forms, worst difference",
+     "number": "3.3e-15",
+     "record": "docs/foundations/prereg/DY15_transient.md",
+     "cases": []
+    },
+    {
+     "test": "tests/toporlogy/test_transient_response.py::test_ti4_explicit",
+     "kind": "analytic",
+     "shows": "wave in a bar at the stability limit after five reflections",
+     "number": "1.9e-15",
+     "record": "docs/foundations/prereg/DY15_transient.md",
+     "cases": []
+    },
+    {
+     "test": "tests/toporlogy/test_transient_response.py::test_ti3_energy_and_momentum",
+     "kind": "analytic",
+     "shows": "work of the loads against the energy, relative",
+     "number": "7.7e-15",
+     "record": "docs/foundations/prereg/DY15_transient.md",
+     "cases": []
+    }
+   ],
+   "scope": "grids, meshes, shells; viscoelastic materials with internal variables",
+   "not_shown": "Nonlinear motions, contact, plasticity. With its own choice of steps the integrator missed the registered limit (1.1 % where 0.5 % was asked for).",
+   "sources": [],
+   "gaps": [],
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
+  },
+  {
+   "id": "random_vibration_on_several_axes",
+   "statement": "The stresses of a structure that is shaken along several axes at once, with spectra that belong together, have the covariance and the crossing rates of the exact process.",
+   "equation": "S_u = H S_ff H^H; covariance = integral(Re S); rate of the largest von Mises stress as an integral over a sphere",
+   "written_in": "docs/foundations/prereg/DY16_multi_axis_random.md",
+   "assumptions": [
+    "Gaussian and stationary",
+    "linear"
+   ],
+   "code": [
+    "toporlogy.core.cross_spectra",
+    "toporlogy.core.stress_peaks",
+    "toporlogy.fem.multi_axis_random"
+   ],
+   "evidence": [
+    {
+     "test": "tests/toporlogy/test_multi_axis_random.py::test_rv3_white_noise_against_lyapunov",
+     "kind": "analytic",
+     "shows": "covariance under white noise against the Lyapunov equation, worst relative",
+     "number": "1.1e-7",
+     "record": "docs/foundations/prereg/DY16_multi_axis_random.md",
+     "cases": []
+    },
+    {
+     "test": "tests/toporlogy/test_multi_axis_random.py::test_rv6_von_mises_peaks_in_closed_form",
+     "kind": "analytic",
+     "shows": "shares and crossing rates in closed form, worst difference",
+     "number": "2.6e-14",
+     "record": "docs/foundations/prereg/DY16_multi_axis_random.md",
+     "cases": []
+    },
+    {
+     "test": "tests/toporlogy/test_multi_axis_random.py::test_rv7_against_histories_in_time",
+     "kind": "internal_oracle",
+     "shows": "crossings counted in a history of 400 000 steps against the rate",
+     "number": "1.1 standard errors",
+     "record": "docs/foundations/prereg/DY16_multi_axis_random.md",
+     "cases": []
+    }
+   ],
+   "scope": "forces, a base with three motions, supports that move apart",
+   "not_shown": "Crossings that come in clusters at a narrow resonance; loads that are not Gaussian apart from the two corrections; a measured flight or test.",
+   "sources": [],
+   "gaps": [],
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
+  },
+  {
+   "id": "rotating_structures",
+   "statement": "Whirl frequencies, critical speeds and the onset of instability of turning meshes agree with rotor and beam theory, and no whirl frequency is missed.",
+   "equation": "M x'' + (C + 2 W G) x' + (K + K_s(W^2) - W^2 M_c) x = f, W the rate; det = 0 at a critical speed",
+   "written_in": "docs/foundations/prereg/DY17_rotating.md",
+   "assumptions": [
+    "constant rate",
+    "small motion about the steady state"
+   ],
+   "code": [
+    "toporlogy.fem.rotating",
+    "toporlogy.solvers.gyroscopic"
+   ],
+   "evidence": [
+    {
+     "test": "tests/toporlogy/test_rotating.py::test_ro5_a_disc_at_the_end_of_a_shaft",
+     "kind": "analytic",
+     "shows": "whirl of an overhung disc against a rotor with two degrees of freedom, relative",
+     "number": "4.5e-7",
+     "record": "docs/foundations/prereg/DY17_rotating.md",
+     "cases": []
+    },
+    {
+     "test": "tests/toporlogy/test_rotating.py::test_ro3_a_blade",
+     "kind": "analytic",
+     "shows": "frequency of a turning beam over the one at rest against the theory with tension",
+     "number": "5.5e-5",
+     "record": "docs/foundations/prereg/DY17_rotating.md",
+     "cases": []
+    },
+    {
+     "test": "tests/toporlogy/test_rotating.py::test_ro4_none_is_missing",
+     "kind": "external_solver",
+     "shows": "counts against all eigenvalues from LAPACK",
+     "number": "0 wrong counts of 39",
+     "record": "docs/foundations/prereg/DY17_rotating.md",
+     "cases": []
+    },
+    {
+     "test": "tests/toporlogy/test_rotating.py::test_ro8_a_satellite_that_loses_energy",
+     "kind": "analytic",
+     "shows": "rate at which a flexible body leaves the axis of its smallest moment against its losses",
+     "number": "3.9e-6",
+     "record": "docs/foundations/prereg/DY17_rotating.md",
+     "cases": []
+    }
+   ],
+   "scope": "solids on grids and meshes; round and unround rotors; isotropic and orthotropic bearings; a free body",
+   "not_shown": "Shells, fluid films, parts that turn at different rates, a measured rotor.",
+   "sources": [],
+   "gaps": [],
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
+  },
+  {
+   "id": "vibration_with_large_amplitude",
+   "statement": "Periodic motions of nonlinear structures are followed through folds with their stability, on small models whose cubic forces are those of the mesh without an approximation.",
+   "equation": "M q'' + C q' + K q + f(q) = F(t), q a Fourier series; Floquet multipliers; f from 1/2 E(q):D:E(q) on the modes and their static derivatives",
+   "written_in": "docs/foundations/prereg/DY18_nonlinear_vibration.md",
+   "assumptions": [
+    "St. Venant-Kirchhoff material: large rotations, small strains",
+    "periodic loads"
+   ],
+   "code": [
+    "toporlogy.solvers.periodic",
+    "toporlogy.solvers.sudden_load",
+    "toporlogy.fem.cubic_model"
+   ],
+   "evidence": [
+    {
+     "test": "tests/toporlogy/test_nonlinear_vibration.py::test_nv1_free_motions_against_the_elliptic_integral",
+     "kind": "analytic",
+     "shows": "frequency of a hardening oscillator against the elliptic integral, 15 harmonics",
+     "number": "3.9e-12",
+     "record": "docs/foundations/prereg/DY18_nonlinear_vibration.md",
+     "cases": []
+    },
+    {
+     "test": "tests/toporlogy/test_nonlinear_vibration.py::test_nv2_resonance_with_folds",
+     "kind": "external_solver",
+     "shows": "states on a folded resonance curve against shooting with SciPy, worst difference",
+     "number": "7.9e-12",
+     "record": "docs/foundations/prereg/DY18_nonlinear_vibration.md",
+     "cases": []
+    },
+    {
+     "test": "tests/toporlogy/test_nonlinear_vibration.py::test_nv6_a_beam_between_walls",
+     "kind": "analytic",
+     "shows": "frequency over amplitude of a hinged beam against the elliptic integral",
+     "number": "9e-9",
+     "record": "docs/foundations/prereg/DY18_nonlinear_vibration.md",
+     "cases": []
+    }
+   ],
+   "scope": "oscillators, plane solids as thin beams and arches",
+   "not_shown": "Contact, plasticity, shells and plates; a measured backbone curve. With a softening spring 15 harmonics missed the registered 1e-9 and 21 met it.",
+   "sources": [],
+   "gaps": [],
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
+  },
+  {
+   "id": "multiaxial_fatigue",
+   "statement": "The critical plane and the equivalent amplitudes of stresses whose components are out of phase are found exactly, and a design can be made for a number of cycles.",
+   "equation": "amplitude = radius of the smallest circle around the path of the shear stress; damage D = sum n/N = index^k",
+   "written_in": "docs/foundations/prereg/DY19_fatigue.md",
+   "assumptions": [
+    "high-cycle fatigue, elastic stresses",
+    "blocks of proportional loading in the design response"
+   ],
+   "code": [
+    "toporlogy.core.critical_plane",
+    "toporlogy.core.spectral_fatigue",
+    "toporlogy.optimization.fatigue"
+   ],
+   "evidence": [
+    {
+     "test": "tests/toporlogy/test_multiaxial_fatigue.py::test_fa2_criteria_in_closed_form",
+     "kind": "analytic",
+     "shows": "four criteria in tension, torsion and out of phase, worst relative difference",
+     "number": "4e-16",
+     "record": "docs/foundations/prereg/DY19_fatigue.md",
+     "cases": []
+    },
+    {
+     "test": "tests/toporlogy/test_multiaxial_fatigue.py::test_fa8_the_index_of_a_programme",
+     "kind": "gradient",
+     "shows": "derivative of the index against differences",
+     "number": "2.0e-11",
+     "record": "docs/foundations/prereg/DY19_fatigue.md",
+     "cases": []
+    },
+    {
+     "test": "tests/toporlogy/test_multiaxial_fatigue.py::test_fa5_spectra_against_rainflow_counts",
+     "kind": "internal_oracle",
+     "shows": "smallest ratio of the damage from a spectrum to the counted one (two peaks, exponent 10)",
+     "number": "0.76",
+     "record": "docs/foundations/prereg/DY19_fatigue.md",
+     "cases": []
+    }
+   ],
+   "scope": "Findley, Crossland, Sines, Dang Van; Gaussian stresses with one or two peaks and a flat band",
+   "not_shown": "Any measured life. The formulas for wide bands give too little damage for two peaks, by up to a quarter; two registered limits were missed for this reason and stand as expected failures.",
+   "sources": [
+    {
+     "key": "findley_1959",
+     "read": "not read",
+     "used": ""
+    },
+    {
+     "key": "crossland_1956",
+     "read": "not read",
+     "used": ""
+    },
+    {
+     "key": "benasciutti_tovo_2005",
+     "read": "not read",
+     "used": ""
+    }
+   ],
+   "gaps": [],
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
+  },
+  {
+   "id": "waves_in_periodic_structures",
+   "statement": "The bands of a periodic cell are complete, and a gap between two of them is proven for all wave vectors, not only for those on the edges of the irreducible zone.",
+   "equation": "T(phi)^H (K - w^2 M) T(phi) p = 0; w_n^2 < s and w_(n+1)^2 > s in a box of phases by first-order parts taken exactly and bounded second-order ones",
+   "written_in": "docs/foundations/prereg/DY20_periodic_waves.md",
+   "assumptions": [
+    "linear, without losses",
+    "the discrete cell"
+   ],
+   "code": [
+    "toporlogy.fem.bloch",
+    "toporlogy.solvers.hermitian_modes",
+    "toporlogy.optimization.band_gap"
+   ],
+   "evidence": [
+    {
+     "test": "tests/toporlogy/test_periodic_waves.py::test_bw2_a_uniform_medium",
+     "kind": "analytic",
+     "shows": "squares of the frequencies of a uniform cell against folded plane waves, plane and space",
+     "number": "2.7e-15",
+     "record": "docs/foundations/prereg/DY20_periodic_waves.md",
+     "cases": []
+    },
+    {
+     "test": "tests/toporlogy/test_periodic_waves.py::test_bw7_waves_that_decay",
+     "kind": "analytic",
+     "shows": "decay in layers against transfer matrices",
+     "number": "4.4e-13",
+     "record": "docs/foundations/prereg/DY20_periodic_waves.md",
+     "cases": []
+    },
+    {
+     "test": "tests/toporlogy/test_periodic_waves.py::test_bw6_a_gap_for_all_waves",
+     "kind": "internal_oracle",
+     "shows": "proven width of a gap for which the edges of the zone promise 15.0 %",
+     "number": "0.04 to 1.24 %",
+     "record": "docs/foundations/prereg/DY20_periodic_waves.md",
+     "cases": []
+    },
+    {
+     "test": "tests/toporlogy/test_periodic_waves.py::test_bw10_the_derivative_of_a_gap",
+     "kind": "gradient",
+     "shows": "derivative of the design response against differences",
+     "number": "3.6e-9",
+     "record": "docs/foundations/prereg/DY20_periodic_waves.md",
+     "cases": []
+    }
+   ],
+   "scope": "square cells of 64 to 1024 elements in the plane, two materials or holes",
+   "not_shown": "A measured gap. A proof in space takes thousands of solutions; one was made. The two cells for which the edges mislead were searched for.",
+   "sources": [
+    {
+     "key": "bloch_1929",
+     "read": "not read",
+     "used": ""
+    },
+    {
+     "key": "sigmund_jensen_2003",
+     "read": "not read",
+     "used": ""
+    }
+   ],
+   "gaps": [],
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
+  },
+  {
+   "id": "imperfection_sensitivity",
+   "statement": "What an elastic structure carries beyond its critical load and with an imperfect shape follows from the exact third and fourth derivatives of its energy. The largest load of the whole solid comes with its derivatives by the design and by the shape.",
+   "equation": "energy to degree four in the critical modes and the load; [K -f; c' 0](du/ds; dl/ds) = (0; 1); at dl/ds = 0: dl = phi' dr / phi' f",
+   "written_in": "docs/foundations/prereg/DY21_imperfections.md",
+   "assumptions": [
+    "St. Venant-Kirchhoff material: large rotations, small strains",
+    "dead loads",
+    "stress-free deviations"
+   ],
+   "code": [
+    "toporlogy.fem.koiter",
+    "toporlogy.fem.imperfect",
+    "toporlogy.fem.cubic_model"
+   ],
+   "evidence": [
+    {
+     "test": "tests/toporlogy/test_imperfections.py::test_ko1_column_against_the_elastica",
+     "kind": "analytic",
+     "shows": "critical load of a column over Euler's, extrapolated to thin columns, difference from one",
+     "number": "9.4e-7",
+     "record": "docs/foundations/prereg/DY21_imperfections.md",
+     "cases": []
+    },
+    {
+     "test": "tests/toporlogy/test_imperfections.py::test_ko3_two_modes_together",
+     "kind": "analytic",
+     "shows": "critical load of a triangular frame with a double mode over slope-deflection equations",
+     "number": "1.00003",
+     "record": "docs/foundations/prereg/DY21_imperfections.md",
+     "cases": []
+    },
+    {
+     "test": "tests/toporlogy/test_imperfections.py::test_ko7_what_changes_the_largest_load",
+     "kind": "gradient",
+     "shows": "largest load by width and by shape against differences, worst relative",
+     "number": "9.2e-9",
+     "record": "docs/foundations/prereg/DY21_imperfections.md",
+     "cases": []
+    },
+    {
+     "test": "tests/toporlogy/test_imperfections.py::test_ko8_random_and_measured_shapes",
+     "kind": "internal_oracle",
+     "shows": "20 random shapes: small energy against the whole solid, root mean square over the critical load",
+     "number": "6.6e-4",
+     "record": "docs/foundations/prereg/DY21_imperfections.md",
+     "cases": []
+    }
+   ],
+   "scope": "plane columns, arches and frames of slenderness 16 to 100, a square column in space",
+   "not_shown": "Shells, plasticity, residual stresses, a measured structure or shape. The first maximum of a path is not proven to be the lowest load, nor the worst deviation the worst of all.",
    "sources": [],
    "gaps": [],
    "state": "grounded",

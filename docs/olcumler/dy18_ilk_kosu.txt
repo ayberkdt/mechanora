@@ -1,0 +1,283 @@
+NV1 (harmonics, largest error, share left out, points) {'hardening': [(1, 0.016866790665405418, 0.2927246376682615, 47), (3, 0.0013191504794216602, 0.034452449475214475, 47), (5, 5.158615696898572e-05, 0.00267168369168373, 47), (9, 7.229865461866325e-08, 9.721164728741246e-06, 47), (15, 3.9117598049642766e-12, 1.2786489929043928e-09, 47)], 'softening': [(1, 0.0856785699801148, 0.21439757476136323, 33), (3, 0.01493588194152784, 0.05020908820019769, 34), (5, 0.001263564627857816, 0.007930906717487496, 34), (9, 8.80125376312435e-06, 0.0001288282342303596, 34), (15, 4.847348189507272e-09, 1.6625807289257738e-07, 34)]}
+FNV2 points 79 events [(31, 'fold'), (49, 'fold')] folds [31, 49] changes of stability [31, 49] against shooting (state, multipliers) [0.0, 2.118736919152311e-10] upper fold 1.776323215173935 1.7245451511342922 2 % beyond it, in time 0.13174984641401452 lower branch 0.1317723637176626 0.18887366875138964 left out 8.534126945179216e-10
+FFNV4 (q, tongue, growth inside, unstable below, inside, inside, above) [(0.3, 1, 2.5497852354635686, [False, True, True, False]), (0.3, 2, 1.0357938284978723, [False, True, True, False]), (1.0, 1, 19.040986697394757, [False, True, True, False]), (1.0, 2, 1.4522518781850164, [False, True, True, False]), (3.0, 1, 1328.7743465545796, [False, True, True, False]), (3.0, 2, 12.659078182047118, [False, True, True, False])] with losses (stable, unstable) (True, True)
+.NV5 (force, stiffness, energy, stiffness against differences, rotation, stiffness at rest) {'Q4 grid': (4.954663661628967e-16, 7.879884176416524e-16, 6.661338147750939e-16, 3.532737264397164e-10, 3.1450501758387e-19, 3.6901094140690535e-16), 'H8 grid': (2.713423473344597e-16, 2.6515266417012823e-16, 3.552713678800501e-15, 1.636130223618629e-10, 3.246038823092902e-18, 3.5018901425935413e-16), 'Q9 mesh': (5.16290442201442e-16, 5.64268014789794e-16, 6.661338147750939e-16, 4.1259755489768083e-10, 5.131182475085539e-18, 0.0002734882448882788), 'T10 mesh': (4.635588662177728e-16, 1.035991491746602e-15, 8.881784197001252e-16, 4.565356299473148e-10, 1.1317355132269843e-19, 6.108685476601937e-16)}
+FNV6 hinged (amplitude over radius, exact, difference) [(1.0, 1.0891581787790703, 2.7073898678509067e-12), (2.0, 1.3177760649655268, 9.036520420835359e-10), (3.0, 1.6256766148019461, 9.23229581673013e-09)] first frequency, solid over theory 0.9993684361257088 clamped (shapes, amplitude over depth, solid, theory, ratio of the shifts) [('with', 9, 0.25936217807384987, 1.0180172528808333, 1.017946515479101, 1.003941567476691), ('with', 9, 0.5128879725827014, 1.0683532310822694, 1.0680807013149516, 1.0040030399519106), ('with', 9, 1.0456424557799824, 1.2571205451646754, 1.2560303474949313, 1.0042580798737766), ('without', 3, 0.25963329666057927, 1.051173830272564, 1.0179836849120873, 2.845569777424678), ('without', 3, 0.5198742313509107, 1.1868398232675783, 1.0698759521809142, 2.673878744204237), ('without', 3, 1.0297804799672592, 1.5731377184116215, 1.249169563535718, 2.300191525316306)]
+.FNV8 (third harmonic of the second mode, first mode, frequency, against shooting, events, points) {3.15: (0.07406479646976973, 0.7549385881953521, 1.0385443472262177, 8.83503825654941e-11, [(66, 'fold'), (84, 'fold')], 136), 4.2: (0.005689583293528476, 0.9434554061102588, 1.0626848850121842, 0.0, [(61, 'fold'), (88, 'fold')], 139)}
+.NV9 (linear peak over depth, peak, frequency over the linear one, folds) [(0.1, 0.09974058408486737, 1.0026551952665692, [], 101), (0.3, 0.29335999211040875, 1.0230621477909227, [1.024009305055366, 1.0216096548664593], 101), (1.0, 0.8484699785330714, 1.1765093271045368, [1.1765093271045368, 1.0540216005996765], 99)]
+.NV10 one degree of freedom: static 0.17700619824131092 sudden 0.13671874999999997 in time (0.158245282774038, 0.15824538638772287) arch: static limit 0.0001783488596434185 at 0.92 sudden over static (0.86103515625, 0.8625) largest deflections (2.5, 2.5000000000000004) energy 5.705334421962626e-06
+F.
+=================================== FAILURES ===================================
+_____________ test_nv1_free_motions_against_the_elliptic_integral ______________
+
+    def test_nv1_free_motions_against_the_elliptic_integral() -> None:
+        """Frequency over amplitude of a hardening and a softening spring; the error falls exponentially with the harmonics, and the share
+        that is left out says so."""
+        out = {}
+        for name, beta, top in (("hardening", 1.0, 3.0), ("softening", -1.0, 0.9)):
+            err = []
+            for H in (1, 3, 5, 9, 15):
+                hb = HarmonicBalance(oscillator(1.0, beta), harmonics=H, even=True)
+                b = hb.follow(hb.family([1.0], 1.0, 0.05), 0.0, 9.0, largest=lambda m: float(m([0.0])[0, 0]) > top, stability=False, step=0.1)
+                e = max(abs(m.omega / elliptic(1.0, beta, float(m([0.0])[0, 0])) - 1) for m in b.motions)
+                err.append((H, e, b.motions[-1].beyond, len(b.motions)))
+            out[name] = err
+        print("NV1 (harmonics, largest error, share left out, points)", out)
+>       assert all(v[-1][1] <= 1e-9 and v[0][1] > v[1][1] > v[2][1] > v[3][1] for v in out.values()) and out["hardening"][0][1] < 0.03
+E       assert (False)
+E        +  where False = all(<generator object test_nv1_free_motions_against_the_elliptic_integral.<locals>.<genexpr> at 0x7f4d4628ee90>)
+
+tests/toporlogy/test_nonlinear_vibration.py:83: AssertionError
+________________________ test_nv2_resonance_with_folds _________________________
+
+    def test_nv2_resonance_with_folds() -> None:
+        """The driven spring with damping: motions and multipliers of the branch against shooting; the two folds are where the stability
+        changes; beyond the upper one the motion falls to the lower branch, in time."""
+        F, zeta = 0.3, 0.05
+        s = oscillator(1.0, 1.0, zeta)
+        hb = HarmonicBalance(s, {1: ([F], None)}, harmonics=15)
+        b = hb.follow(hb.solve(0.4), 0.3, 3.0, step=0.1)
+        kinds = [k for _, k in b.events]
+        folds = [i for i, k in b.events if k == "fold"]
+        flips = [i for i in range(len(b.motions) - 1) if b.motions[i].stable != b.motions[i + 1].stable]
+        err = [0.0, 0.0]
+        for i in np.linspace(3, len(b.motions) - 3, 12).astype(int):
+            m = b.motions[i]
+            start = np.concatenate([m([0.0])[:, 0], m.velocity([0.0])[:, 0]])
+            y, X = shoot(s, lambda t, w=m.omega: np.array([F * math.cos(w * t)]), m.period, start)
+            mu = np.linalg.eigvals(X)
+            assert m.multipliers is not None
+            err = [max(err[0], float(np.abs(y - start).max())), max(err[1], float(max(np.abs(m.multipliers - v).min() for v in mu)))]
+        up = b.motions[max(folds, key=lambda i: b.motions[i].omega)]
+        w = 1.02 * up.omega
+        t = np.linspace(0, 400 * 2 * math.pi / w, 400 * 64 + 1)
+        r = sint.solve_ivp(lambda x, y: [y[1], F * math.cos(w * x) - 2 * zeta * y[1] - y[0] - y[0] ** 3], (0, t[-1]), [up([0.0])[0, 0], up.velocity([0.0])[0, 0]], t_eval=t, rtol=1e-10, atol=1e-12, method="DOP853")
+        after, low = float(np.abs(r.y[0, -640:]).max()), float(hb.follow(hb.solve(3.0), 0.9 * w, 3.1, up=False, step=0.1).motions[-1].largest([1.0]))
+        lower = hb.solve(w, min((m for m in b.motions if m.omega > w), key=lambda m: m.omega))
+        print("NV2 points", len(b.motions), "events", b.events, "folds", folds, "changes of stability", flips, "against shooting (state, multipliers)", err, "upper fold", up.omega, up.largest([1.0]),
+              "2 % beyond it, in time", after, "lower branch", lower.largest([1.0]), low, "left out", max(m.beyond for m in b.motions))
+>       assert kinds == ["fold", "fold"] and folds == flips and err[0] <= 1e-7 and err[1] <= 1e-6 and abs(after / lower.largest([1.0]) - 1) <= 1e-5 and up.largest([1.0]) > 3 * after
+E       AssertionError: assert (['fold', 'fold'] == ['fold', 'fold']
+E         
+E         Use -v to get more diff and [31, 49] == [31, 49]
+E         
+E         Use -v to get more diff and 0.0 <= 1e-07 and 2.118736919152311e-10 <= 1e-06 and 0.00017088031976364437 <= 1e-05)
+E        +  where 0.00017088031976364437 = abs(((0.13174984641401452 / 0.1317723637176626) - 1))
+E        +    where 0.1317723637176626 = largest([1.0])
+E        +      where largest = PeriodicMotion(omega=1.8118496794774137, a=array([[-6.79061334e-20, -1.31334633e-01,  1.46885271e-20,\n        -1.93811...e-21]]), beyond=2.038380780262608e-18, multipliers=array([-0.78485454+0.30159928j, -0.78485454-0.30159928j]), turn=nan).largest
+
+tests/toporlogy/test_nonlinear_vibration.py:112: AssertionError
+__________________________ test_nv3_other_resonances ___________________________
+
+    def test_nv3_other_resonances() -> None:
+        """A spring that is not symmetric, driven near a third and a half of its frequency and near three times it, against the motion in time
+        after the start has died out: all harmonics; period doubling is announced where the motion of twice the period begins."""
+        s = oscillator(1.0, 0.6, 0.03, 0.5)
+        out = []
+        for w, F in ((0.345, 0.25), (0.505, 0.2), (0.9, 0.05)):
+            hb = HarmonicBalance(s, {1: ([F], None)}, harmonics=24)
+            b = hb.follow(hb.solve(0.2), 0.19, w, step=0.05, stability=False) if w < 0.9 else hb.follow(hb.solve(0.7), 0.69, w, step=0.05, stability=False)
+            m = hb.solve(w, b.motions[-1])
+            N, T = 128, 2 * math.pi / w
+            t = np.concatenate([[0.0], 200 * T + T * np.arange(N) / N])
+            y0 = [m([0.0])[0, 0] * 1.001, m.velocity([0.0])[0, 0]]
+            r = sint.solve_ivp(lambda x, y, w=w, F=F: [y[1], F * math.cos(w * x) - 0.06 * y[1] - y[0] - 0.5 * y[0] ** 2 - 0.6 * y[0] ** 3], (0, t[-1]), y0, t_eval=t, rtol=1e-11, atol=1e-13, method="DOP853")
+            c = np.fft.rfft(r.y[0, 1:]) / N
+            got = np.concatenate([[m.a[0, 0]], 0.5 * (m.a[0, 1:] - 1j * m.b[0, 1:])])
+            out.append((w, float(np.abs(c[:25] - got).max() / np.abs(c).max()), [round(float(2 * abs(v)), 4) for v in got[:4]], m.stable))
+        hard = NonlinearSystem(np.eye(1), np.eye(1) * 0.1, -np.eye(1), lambda q, v, t: q ** 3, lambda q, v, t: ((3 * q ** 2)[None], None))        # two wells
+        hb = HarmonicBalance(hard, {1: ([0.0], None)}, harmonics=12)
+        first = PeriodicMotion(1.2, np.array([[1.0]]), np.zeros((1, 1)), 0.0)
+        seen, last = [], first
+        for F in np.arange(0.01, 0.4, 0.01):
+            hb = HarmonicBalance(hard, {1: ([F], None)}, harmonics=12)
+>           last = hb.solve(1.2, last)
+                   ^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_nonlinear_vibration.py:137: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <toporlogy.solvers.periodic.HarmonicBalance object at 0x7f4d46269a90>
+omega = 1.2
+start = PeriodicMotion(omega=1.2, a=array([[ 9.57541399e-01,  2.23377392e-01,  1.74379540e-02,
+         1.05783319e-03,  5.590...5e-15]]), beyond=2.5104976282080052e-12, multipliers=array([0.71589743+0.28262292j, 0.71589743-0.28262292j]), turn=nan)
+tol = 1e-12, stability = True
+
+    def solve(self, omega: float, start: PeriodicMotion | None = None, tol: float = 1e-12,
+              stability: bool = True) -> PeriodicMotion:
+        """A motion with the frequency ``omega`` near ``start`` (None: from the answer of the linear system)."""
+        z = np.linalg.solve(self._linear(omega)[0], self.F.ravel()) if start is None else self._coefficients(start)
+        out = self._newton(z, float(omega), None, 0.0, tol, 60)
+        if out is None:
+>           raise RuntimeError(f"no motion found at ω = {omega:.6g} from this start: follow the branch from one that "
+                               "is known")
+E           RuntimeError: no motion found at ω = 1.2 from this start: follow the branch from one that is known
+
+src/toporlogy/solvers/periodic.py:295: RuntimeError
+_______________________ test_nv5_the_polynomial_is_exact _______________________
+
+    def test_nv5_the_polynomial_is_exact() -> None:
+        """Force, stiffness and energy of the small model against the whole mesh for large motions on its shapes, plane and solid, grid and
+        mesh; a large rotation costs nothing."""
+        out = {}
+        d = Domain((5, 3), h=0.5, thickness=0.2)
+        e = Domain((3, 2, 2), h=1.0)
+        m3 = box(2, 2, 1, 2.0, 1.5, 1.0, "T10")
+        models = {"Q4 grid": Modal(d, d.dofs(np.arange(4)), nu=0.3, element="Q4"), "H8 grid": Modal(e, e.dofs(np.arange(9)), nu=0.3, element="H8"), "Q9 mesh": beam(6.0, 5, rise=0.7),
+                  "T10 mesh": MeshModal(MeshElasticity(MeshDomain(m3), D_iso(0.3), np.flatnonzero(np.repeat(m3.points[:, 0] < 1e-9, 3))))}
+        for name, m in models.items():
+            rng = RNG(1)
+            E = rng.uniform(0.5, 2, m.n_elements)
+            s = StVKSolid(m, E, 1.0)
+            V = np.zeros((s.ndof, 4))
+            V[s.free] = rng.normal(size=(s.free.size, 4))
+            c = s.on(V)
+            q = 0.4 * rng.normal(size=(4, 3))
+            f = np.column_stack([V.T @ s.force(V @ x) for x in q.T])
+            k = np.stack([V[s.free].T @ (s.tangent(V @ x) @ V[s.free]) for x in q.T], axis=2)
+            u = V @ q[:, 0]
+            w, h = rng.normal(size=s.ndof), 1e-5
+            w[np.setdiff1d(np.arange(s.ndof), s.free)] = 0.0
+            diff = (s.force(u + h * w) - s.force(u - h * w))[s.free] / (2 * h)
+            X = np.asarray(m.domain.node_coords() if hasattr(m.domain, "node_coords") else m.elastic.problem.mesh.points)
+            R = sla.expm(1.3 * (np.array([[0, -1.0], [1, 0]]) if s.dim == 2 else np.array([[0, -0.6, 0.4], [0.6, 0, -0.7], [-0.4, 0.7, 0]])))
+            turned = s.force((X @ R.T - X).ravel())
+            out[name] = (float(np.abs(c.K @ q + c.force(q) - f).max() / np.abs(f).max()), float(np.abs(c.K[:, :, None] + c.tangent(q)[0] - k).max() / np.abs(k).max()),
+                         abs(float(c.energy(q)[0]) / s.energy(u) - 1), float(np.abs(diff - s.tangent(u) @ w[s.free]).max() / np.abs(diff).max()), float(np.abs(turned).max() / np.abs(f).max()),
+                         float(abs(s.tangent(np.zeros(s.ndof)) - s.K).max() / abs(s.K).max()))
+        with pytest.raises(ValueError, match="added modes"):
+            StVKSolid(Modal(d, d.dofs(np.arange(4)), nu=0.3, element="Q4IM"))
+        print("NV5 (force, stiffness, energy, stiffness against differences, rotation, stiffness at rest)", out)
+>       assert all(max(v[0], v[1], v[2], v[4], v[5]) <= 1e-11 and v[3] <= 1e-7 for v in out.values())
+E       assert False
+E        +  where False = all(<generator object test_nv5_the_polynomial_is_exact.<locals>.<genexpr> at 0x7f4d462e7140>)
+
+tests/toporlogy/test_nonlinear_vibration.py:197: AssertionError
+________________________ test_nv7_an_arch_that_softens _________________________
+
+    def test_nv7_an_arch_that_softens() -> None:
+        """A shallow arch: backbone of the small model against all degrees of freedom of the mesh."""
+        model = beam(24.0, 8, rise=1.2)
+        s = StVKSolid(model)
+        lam, Phi = sla.eigh(s.K.toarray(), s.M.toarray(), subset_by_index=(0, 5))
+        full = np.zeros((s.ndof, 6))
+        full[s.free] = Phi
+        X = model.elastic.problem.mesh.points
+        mid = 2 * int(np.argmin(np.abs(X[:, 0] - 12.0) + np.abs(X[:, 1] - 1.7))) + 1
+        sym = [j for j in range(6) if abs(full[mid, j]) > 0.1 * np.abs(full[1::2, j]).max()][:3]
+        c = s.on(s.shapes(full[:, sym], lambda b: np.linalg.solve(s.K.toarray(), b)))
+        small, big = HarmonicBalance(c.system(), harmonics=4, even=True), HarmonicBalance(s.system(), harmonics=4, samples=32, even=True)
+        j = sym[0]
+        w = math.sqrt(lam[j])
+        shape = c.shapes[s.free].T @ (s.M @ Phi[:, j])
+        a = 1.0 / abs(full[mid, j])
+        out, was = [], (None, None)
+        for size in (0.15, 0.3, 0.6):
+>           p = small.family(shape, w, size * a, was[0])
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_nonlinear_vibration.py:261: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <toporlogy.solvers.periodic.HarmonicBalance object at 0x7f4d46269d90>
+shape = array([ 1.00000000e+00,  4.83554169e-17, -2.01661604e-17,  1.02999206e-18,
+       -4.05220562e-18, -2.43945489e-18,  5.42101086e-17,  9.64939934e-18,
+        1.47451495e-17])
+omega = 0.017430205544845194, size = np.float64(1.8257581508122505)
+start = PeriodicMotion(omega=0.01706520865167446, a=array([[-1.24249690e-01,  9.12879075e-01,  4.15046372e-02,
+         2.1495...,
+       [0., 0., 0., 0., 0.],
+       [0., 0., 0., 0., 0.]]), beyond=0.0009931842847427617, multipliers=None, turn=nan)
+tol = 1e-12
+
+    def family(self, shape: Any, omega: float, size: float, start: PeriodicMotion | None = None, tol: float = 1e-12
+               ) -> PeriodicMotion:
+        """A free motion near the linear mode ``shape`` (n,) of the frequency ``omega`` (or near ``start``), with the
+        share ``size`` of this shape in its first harmonic: the start of a backbone for :meth:`follow`."""
+        if not self.even or self.F.any() or np.abs(self.system.C).max() > 0.0:
+            raise ValueError("families of free motions need even=True, no drive and no damping")
+        n, v = self.system.n, np.asarray(shape, float)
+        v = v / math.sqrt(float(v @ self.system.M @ v))
+        z = np.zeros((n, self.m))
+        z[:, 1] = size * v
+        x, w = (z.ravel(), float(omega)) if start is None else (self._coefficients(start), start.omega)
+        row = np.zeros((n, self.m))
+        row[:, 1] = self.system.M @ v
+        got = self._newton(x, w, np.append(row.ravel(), 0.0), float(size), tol, 60)
+        if got is None:
+>           raise RuntimeError("no free motion of this size was found: begin with a smaller one")
+E           RuntimeError: no free motion of this size was found: begin with a smaller one
+
+src/toporlogy/solvers/periodic.py:386: RuntimeError
+_____________________ test_nv10_a_load_that_comes_suddenly _____________________
+
+    def test_nv10_a_load_that_comes_suddenly() -> None:
+        """One degree of freedom: the limit from the energy against motions in time. An arch: the sudden load against the static limit of the
+        same model; the energy of the motion is kept."""
+        W = [0.0, 0.0, 0.5, -0.55, 0.16]                                                                                # q²/2 − 0.55q³ + 0.16q⁴
+        one = NonlinearSystem(np.eye(1), np.zeros((1, 1)), np.eye(1), lambda q, v, t: 3 * W[3] * q ** 2 + 4 * W[4] * q ** 3, lambda q, v, t: ((6 * W[3] * q + 12 * W[4] * q ** 2)[None], None))
+        static, sudden = energy_limit(np.array(W))
+        r = sudden_load_limit(one, [1.0], [1.0], 2.0, 200.0, 0.5 * sudden, static, 1e-6)
+        model = beam(24.0, 8, rise=2.0)
+        s = StVKSolid(model)
+        _, Phi = sla.eigh(s.K.toarray(), s.M.toarray(), subset_by_index=(0, 5))
+        full = np.zeros((s.ndof, 6))
+        full[s.free] = Phi
+        X = model.elastic.problem.mesh.points
+        mid = 2 * int(np.argmin(np.abs(X[:, 0] - 12.0) + np.abs(X[:, 1] - 2.5))) + 1
+        sym = [j for j in range(6) if abs(full[mid, j]) > 0.1 * np.abs(full[1::2, j]).max()][:3]
+        c = s.on(s.shapes(full[:, sym], lambda b: np.linalg.solve(s.K.toarray(), b)))
+        y = c.system()
+        f = np.zeros(s.ndof)
+        f[1::2] = -1.0
+        p = c.load(np.asarray(model.whole_mass(np.ones(model.n_elements)) @ f))
+        m = -c.shapes[mid]
+        # static limit: largest load along the path, with the deflection of the middle given
+        def equilibrium(d: float, start: np.ndarray) -> np.ndarray:
+            x = start.copy()
+            for _ in range(60):
+                g = np.append(y.K @ x[:-1] + c.force(x[:-1, None])[:, 0] - x[-1] * p, m @ x[:-1] - d)
+                if np.abs(g).max() <= 1e-13:
+                    break
+                J = np.block([[y.K + c.tangent(x[:-1, None])[0][:, :, 0], -p[:, None]], [m[None, :], np.zeros((1, 1))]])
+                x = x - np.linalg.solve(J, g)
+            return x
+        x, path = np.zeros(c.r + 1), []
+        for d in np.linspace(0.02, 2.2, 110):
+            x = equilibrium(float(d), x)
+            path.append((float(d), float(x[-1])))
+        peak = max(range(1, 109), key=lambda i: path[i][1] if path[i][1] > path[i - 1][1] and path[i][1] > path[i + 1][1] else -1)
+        limit = path[peak][1]
+        w = math.sqrt(sla.eigh(y.K, y.M, eigvals_only=True)[0])
+        snap = sudden_load_limit(y, p * limit, m, 2.5, 60 * 2 * math.pi / w, 0.3, 1.05, 2e-3)
+        t, q = motion_from_rest(y, 0.6 * limit * p, 40 / w)
+        v = np.gradient(q, t, axis=1, edge_order=2)
+        e = 0.5 * np.einsum("at,ab,bt->t", v, y.M, v) + c.energy(q) - 0.6 * limit * p @ q
+        print("NV10 one degree of freedom: static", static, "sudden", sudden, "in time", (r.survived, r.failed), "arch: static limit", limit, "at", path[peak][0], "sudden over static", (snap.survived, snap.failed), "largest deflections", snap.largest,
+              "energy", float(np.abs(e[3:-3]).max() / c.energy(q).max()))
+>       assert r.survived <= sudden * (1 + 1e-6) and r.failed >= sudden * (1 - 1e-6) and r.failed / r.survived - 1 <= 1.1e-6
+E       assert (0.158245282774038 <= (0.13671874999999997 * (1 + 1e-06)))
+E        +  where 0.158245282774038 = SuddenLoad(survived=0.158245282774038, failed=0.15824538638772287, largest=(1.9999999999999998, 2.0000000000000004), runs=22).survived
+
+tests/toporlogy/test_nonlinear_vibration.py:374: AssertionError
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+============================= slowest 5 durations ==============================
+51.17s call     tests/toporlogy/test_nonlinear_vibration.py::test_nv10_a_load_that_comes_suddenly
+5.63s call     tests/toporlogy/test_nonlinear_vibration.py::test_nv6_a_beam_between_walls
+2.29s call     tests/toporlogy/test_nonlinear_vibration.py::test_nv3_other_resonances
+2.04s call     tests/toporlogy/test_nonlinear_vibration.py::test_nv9_what_a_linear_calculation_says
+1.68s call     tests/toporlogy/test_nonlinear_vibration.py::test_nv8_energy_that_moves_between_modes
+=========================== short test summary info ============================
+FAILED tests/toporlogy/test_nonlinear_vibration.py::test_nv1_free_motions_against_the_elliptic_integral
+FAILED tests/toporlogy/test_nonlinear_vibration.py::test_nv2_resonance_with_folds
+FAILED tests/toporlogy/test_nonlinear_vibration.py::test_nv3_other_resonances
+FAILED tests/toporlogy/test_nonlinear_vibration.py::test_nv5_the_polynomial_is_exact
+FAILED tests/toporlogy/test_nonlinear_vibration.py::test_nv7_an_arch_that_softens
+FAILED tests/toporlogy/test_nonlinear_vibration.py::test_nv10_a_load_that_comes_suddenly
+6 failed, 5 passed in 65.62s (0:01:05)
