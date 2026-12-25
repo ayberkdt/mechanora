@@ -169,7 +169,7 @@ def test_ko3_two_modes_together() -> None:
     load of the whole solid with the worst imperfection."""
     k = sopt.brentq(lambda k: 2 * (math.sin(k) - k * math.cos(k)) - (k - math.sin(k)), 3.5, 4.4)           # 2s = sc, c = 2
     load = []
-    for L, n in ((20.0, 6), (40.0, 10), (80.0, 16)):
+    for L, n in ((20.0, 20), (40.0, 40), (80.0, 80)):                                    # elements as long as the bars are thick
         so, f = triangle(L, n)
         load.append(critical_state(so, f, modes=2).load / math.sqrt(3) * 12 * L * L / k ** 2)
     limit = (8 * load[2] - 6 * load[1] + load[0]) / 3
@@ -286,17 +286,19 @@ def test_ko6_the_worst_shape() -> None:
     mode = st.modes[:, 0] * size / math.sqrt(st.modes[:, 0] @ (W @ st.modes[:, 0]))
     usual = ImperfectStructure(so, f, mode).limit(0.3)
     assert usual is not None
-    long, g = column(40.0, 16)
-    q = PostBuckling(long, g, critical_state(long, g))
-    K = long.K
-    y = spla.splu(K.tocsc()).solve(q.P[long.free, 0])
-    m = q.state.modes[long.free, 0]
-    cos = abs(float(y @ (K @ m))) / math.sqrt(float(y @ (K @ y)) * float(m @ (K @ m)))
+    off = []
+    for L, n in ((20.0, 12), (40.0, 24), (80.0, 48)):
+        long, g = column(L, n)
+        q = PostBuckling(long, g, critical_state(long, g))
+        K, m = long.K, q.state.modes[long.free, 0]
+        y = spla.splu(K.tocsc()).solve(q.P[long.free, 0])
+        off.append(1 - abs(float(y @ (K @ m))) / math.sqrt(float(y @ (K @ y)) * float(m @ (K @ m))))
     same = abs(float(worst.psi @ (W @ psi))) / size ** 2
     print("KO6 worst: small", small, "whole", start.load / st.load, "after iteration", p.load / st.load, "overlap", same, "size",
           math.sqrt(worst.psi @ (W @ worst.psi)), "| best of 60 others", min(others), "| first mode of the same size", usual.load / st.load,
-          "| column, energy norm: 1 - cos", 1 - cos)
-    assert p.load <= start.load and min(others) >= p.load / st.load * (1 - 1e-9) and same >= 0.98 and 1 - cos <= 1e-5
+          "| columns, energy norm: 1 - cos", off)
+    assert p.load <= start.load and min(others) >= p.load / st.load * (1 - 1e-9) and same >= 0.98
+    assert off[2] <= 1e-5 and all(abs(off[i] / off[i + 1] - 4) <= 0.1 for i in range(2))
     assert 1 - p.load / st.load >= 1.5 * (1 - usual.load / st.load)
 
 
@@ -304,7 +306,7 @@ def test_ko7_what_changes_the_largest_load() -> None:
     """Derivatives by widths and by the shape against differences, for a load that is lost sideways and for one that is lost by a snap;
     the sum over the widths is the load."""
     out = []
-    for rise, amount in ((20.0, 0.1), (4.0, 1e-3)):
+    for rise, amount in ((20.0, 0.1), (1.5, 1e-3)):
         so, f, _, _ = arch(100.0, rise, 12)
         rng = RNG(5)
         b = 1 + 0.3 * rng.uniform(-1, 1, len(so.dV))
@@ -322,8 +324,9 @@ def test_ko7_what_changes_the_largest_load() -> None:
             d1.append(q.load)
             d2.append(r.load)
         fd = [(d[0] - 8 * d[1] + 8 * d[2] - d[3]) / (12 * h) for d in (d1, d2)]
-        out.append((fd[0] / (p.by_factor @ db) - 1, fd[1] / (p.by_shape @ dpsi) - 1, p.by_factor.sum() / p.load - 1, p.load / lam))
-    print("KO7 errors by width, by shape, of the sum; load over linear analysis", out)
+        out.append((fd[0] / (p.by_factor @ db) - 1, fd[1] / (p.by_shape @ dpsi) - 1, p.by_factor.sum() / p.load - 1, p.load / lam,
+                    abs(p.mode[int(np.flatnonzero(f)[0])])))
+    print("KO7 errors by width, by shape, of the sum; load over linear analysis, share of the top in the mode", out)
     assert all(abs(v[0]) <= 1e-6 and abs(v[1]) <= 1e-6 and abs(v[2]) <= 1e-10 for v in out)
 
 
@@ -333,7 +336,8 @@ def test_ko8_random_and_measured_shapes() -> None:
     so, f, mesh, normal = arch(100.0, 20.0, 16)
     st = critical_state(so, f)
     pb = PostBuckling(so, f, st)
-    _, F = shape_fields(mesh.points, normal, 0.1, 12.0)
+    middle = np.array([50, 20 - 72.5]) + 72.5 * normal                      # the same deviation across the thickness
+    _, F = shape_fields(middle, normal, 0.1, 12.0)
     G = pb.numbers(F)
     spread = float(np.linalg.norm(G[:, 0]))
     N, z = 4000, RNG(2).standard_normal((4000, len(G)))
@@ -352,11 +356,12 @@ def test_ko8_random_and_measured_shapes() -> None:
     at = np.flatnonzero((np.abs(mesh.points[:, 0][:, None] - np.linspace(5, 95, 9)).min(axis=1) < 3.2)
                         & (np.abs(np.linalg.norm(mesh.points - [50, 20 - 72.5], axis=1) - 72.5) < 1e-6))
     known = (truth.reshape(-1, 2) * normal).sum(1)[at]
-    mean, left = shape_fields(mesh.points, normal, 0.1, 12.0, (at, known, 0.002))
+    mean, left = shape_fields(middle, normal, 0.1, 12.0, (at, known, 0.002))
     after, before = pb.sample(left, 1000, 4, mean), pb.sample(F, 1000, 4)
     band = [np.quantile(v, (0.005, 0.995)) for v in (before, after)]
     print("KO8 share, sampled, closed", shares, "largest deviation over its standard error", off, "| rms against the whole solid", rms, "scatter",
-          e[:, 0].std(), "| points", at.size, "99 % before", band[0], "after", band[1], "whole", pairs[0][0])
+          e[:, 0].std(), "| points", at.size, "99 % before", band[0], "after", band[1], "whole", pairs[0][0],
+          "| left of the push", float(np.linalg.norm(pb.numbers(left)[:, 0])) / spread)
     assert off <= 4 and rms[0] <= 0.5 * rms[1] and rms[0] <= 0.1 * e[:, 0].std() + 2e-3
     assert band[1][0] - 2e-3 <= pairs[0][0] <= band[1][1] + 2e-3 and np.diff(band[1])[0] <= 0.6 * np.diff(band[0])[0]
 

@@ -38,6 +38,26 @@ Much was tried while the modules were written: the column at slenderness 10 to 4
 | KO10 | L-frame without a critical point: largest load against beam theory for t/L → 0; a deviation of either sign | 1 %; one sign lowers it, the other does not | extrapolation; asymmetric |
 | KO11 | refusals: load that pulls, no load, one mode of a double one, leaving a path sideways, no maximum | messages | a wrong answer looks like a right one |
 
-## Result
+## Result (2026-12-25)
 
-To be written after the first run.
+First run: 5 passed, 6 failed; log `docs/olcumler/dy21_ilk_kosu.txt`. Last run: 11 passed in 91 s, `dy21_son_kosu.txt`. Every number below is from the last log unless it says otherwise.
+
+**Defects of the modules that the first run showed:** the two copies of a double mode of a slender frame, apart by 2e-5 through rounding, were taken for two modes and stopped `critical_state`; the last step of a path of the small energy was too long for a load to 1e-5 when two modes act together (1.5e-3 in the first run; the step is repeated in shorter ones now); the search for the maximum gave up when one start of Newton's method failed (a design that snaps, KO9); a perfect column was reported as a path that "could not be followed" and not as one that is left sideways.
+
+| ID | Measured | |
+|---|---|---|
+| KO1 | load over Euler − 1: −2.03e-3 and −5.08e-4, extrapolated −9.4e-7; coefficient over the elastica − 1: −1.65e-2 and −4.15e-3, extrapolated −3.8e-5 | passed |
+| KO2 | shape 5.7e-11, load 1.2e-10; first coefficient 1.8e-5, second 5.4e-5 off | passed |
+| KO3 | limit for thin bars 1.00003; trace of the cubic form 6.6e-5; difference over loss 2.2e-5, 1.3e-4, 2.0e-2, 6.3e-2 for ε = 0.003, 0.01, 0.03, 0.1 | **limit missed in the first run**: 2.2 % with elements three to five times as long as the bars are thick; the mitred ones at the joints are too stiff. Elements as long as the thickness now |
+| KO4 | loss of load 0.96, 2.44, 6.23 % for ε = 0.0025, 0.01, 0.04, small energy 0.96, 2.44, 6.28 %; exponents 0.672 and 0.678; path follower 6.24 % | passed; the arch sinks by a quarter of its rise before it buckles |
+| KO5 | one mode 3.5e-13 (18 loads); two modes 3.6e-12 (11 loads, one energy without a maximum) | defect, see above |
+| KO6 | worst shape: 0.8956 of the critical load in the whole solid (small energy 0.8907); best of 60 others 0.9499; first mode of the same size 0.9521 | **limit missed as registered**: 1 − cos of the angle between the worst shape and the mode in the norm of the strain energy is 3.2e-5 for slenderness 40, not 1e-5; it falls with the square of the slenderness (1.28e-4, 3.21e-5, 8.0e-6), which is what is checked now |
+| KO7 | by width 8.7e-10 and 8.5e-10, by shape 4.6e-9 and 9.2e-9, sum over the widths 1.6e-15 | set-up: the arch with rise 4 loses its load sideways like the other one; rise 1.5 snaps |
+| KO8 | sampled and closed shares within 1.5 standard errors; whole solid against the small energy 6.6e-4 rms with the change of the critical load, 7.6e-3 without, scatter of the loads 2.0e-2; the measurement leaves 5.6 % of the push and narrows the 99 % band from 0.909–1.004 to 0.925–0.931, whole solid 0.928 | set-up: the first version let the field vary across the thickness, which changes the thickness and is not seen by a measurement of the middle line; the band was then 34 % narrower, not 40 % |
+| KO9 | against equal widths: the design for the linear critical load promises +13.1 %, carries −2.8 % when nearly perfect and +0.8 % with the worst deviation; the design for the load that is carried +9.6, +7.7, +8.1 % | defect, see above |
+| KO10 | 1.0022 of the beam theory for thin bars; one sign of a deviation lowers the load by 4.3 %, the other raises it | passed |
+| KO11 | all messages | defect, see above |
+
+**What this says.** The question of the programme has the answer yes, for this arch: the design for the critical load of the linear analysis gains nothing that the structure can carry, because it makes the arch more flexible before it buckles, and the design for the largest load with the worst deviation gains 8 %. It is one structure of one slenderness with 16 widths, elastic, and with an assumed size and smoothness of the deviation.
+
+**What it does not say.** Nothing here was compared with an experiment. The norm of the deviation (root mean square with a length) is a choice that the result depends on.

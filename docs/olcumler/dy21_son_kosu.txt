@@ -1,0 +1,32 @@
+KO1 load and coefficient over the beam theory - 1 [(-0.0020292035939276643, -0.01647424795450514, 3.494729135906399e-11, np.float64(0.0)), (-0.000508006032943431, -0.004146723262669072, 3.9656190810583286e-10, np.float64(0.0))] extrapolated -9.401792820199854e-07 -3.7548365390382976e-05
+.KO2 strain 0.0003186592976099346 shape 5.6957555570538464e-11 load -1.217155265464953e-10 a 0.002849017792828437 0.0028490679855946075 b -0.0037488183204196722 -0.003749020944265878
+.KO3 kL 3.8566996931864557 over beam theory [1.02792793394237, 1.01638577813118, 1.0088085217079878] limit 1.000027146273064 | values [0.00000000e+00 7.31871995e-13] trace of the cubic form 6.636833792417879e-05 | eps, small, whole, difference over loss [(0.003, 0.9823138856930564, 0.9823142811012923, -2.2357487308547945e-05), (0.01, 0.9674823760314835, 0.9674867160208792, -0.00013348357546838073), (0.03, 0.942834272758396, 0.9439510373992565, -0.01992480483208083), (0.1, 0.8882757630461985, 0.8949430795267485, -0.06346384845963124)]
+.KO4 sag 2.4132696721719946 a 5.475834098085327e-11 b -0.014028360055380095 | eps, loss small, whole [(0.0025, 0.009598124070045788, 0.009592537210944219), (0.01, 0.024404773634959964, 0.02435417806100204), (0.04, 0.06283003920414099, 0.062303035739336154)] orders [0.6720924662559543, 0.6775665834648509] | path follower 0.062364105402824555 32
+.KO5 one mode 3.5083047578154947e-13 18 two modes 3.632649736573512e-12 ['none', 'found', 'found', 'found', 'found', 'found', 'found', 'found', 'found', 'found', 'found', 'found']
+.KO6 worst: small 0.8906741028492956 whole 0.8960183680974998 after iteration 0.8956205071212802 overlap 0.9944074857247484 size 0.09999999999999973 | best of 60 others 0.9499499822371004 | first mode of the same size 0.9520280621176554 | columns, energy norm: 1 - cos [0.00012832776127069678, 3.2116289287120736e-05, 8.030812275849897e-06]
+.KO7 errors by width, by shape, of the sum; load over linear analysis, share of the top in the mode [(np.float64(-8.653483485332458e-10), np.float64(4.570357869937425e-09), np.float64(-1.5543122344752192e-15), np.float64(1.0028662400534099), np.float64(0.27017656475934015)), (np.float64(-8.453548971942837e-10), np.float64(9.19008646960151e-09), np.float64(-6.661338147750939e-16), np.float64(0.627100229329844), np.float64(0.48995714604821083))]
+.KO8 share, sampled, closed [(0.93, 0.052, 0.04859897026713156), (0.95, 0.226, 0.22995526145540096), (0.97, 0.562, 0.573759339134968)] largest deviation over its standard error 1.5039056433926516 | rms against the whole solid [0.0006570949512678615, 0.007627475460224472] scatter 0.02017429315880163 | points 19 99 % before [0.90947672 1.00406221] after [0.92534083 0.93142609] whole 0.9282554803260644 | left of the push 0.05553225238451782
+.KO9 linear analysis, nearly perfect, with the worst deviation {'uniform': (np.float64(0.00016102792571375975), 0.00015002976136546987, 0.00013282587101522863), 'linear': (np.float64(0.0001821844079441613), 0.00014585732359026062, 0.00013392732973835621), 'carried': (np.float64(0.0001765224896267154), 0.00016160447538642497, 0.00014364285688714152)} gains {'uniform': (np.float64(0.0), 0.0, 0.0), 'linear': (np.float64(0.1313839331695108), -0.027810733931951437, 0.00829250141338278), 'carried': (np.float64(0.09622283740087734), 0.07714945298592668, 0.08143734190662832)} | widths [0.34 0.88 1.23 1.41 1.4  1.22 0.9  0.62] [0.34 0.84 1.14 1.25 1.2  1.09 1.02 1.11] | history [1.     1.042  1.0608 1.0731 1.0798 1.0814 1.0814 1.0814 1.0814 1.0814
+ 1.0814 1.0814 1.0814 1.0814 1.0814 1.0814 1.0814 1.0814 1.0814 1.0814]
+.KO10 kL 3.726384696454175 over beam theory [1.0022944196597807, 1.010145824073297, 1.0081607669460073] limit 1.0022352035960191 | with a deviation [0.9569934529956882, 1.757281005028711] 203.66222222222146
+..
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+============================= slowest 11 durations =============================
+28.25s call     tests/toporlogy/test_imperfections.py::test_ko3_two_modes_together
+23.34s call     tests/toporlogy/test_imperfections.py::test_ko6_the_worst_shape
+9.60s call     tests/toporlogy/test_imperfections.py::test_ko8_random_and_measured_shapes
+7.82s call     tests/toporlogy/test_imperfections.py::test_ko4_arch_that_loses_load
+6.14s call     tests/toporlogy/test_imperfections.py::test_ko10_frame_that_has_no_critical_point
+5.51s call     tests/toporlogy/test_imperfections.py::test_ko9_design_for_the_load_that_is_carried
+4.19s call     tests/toporlogy/test_imperfections.py::test_ko11_refusals
+2.73s call     tests/toporlogy/test_imperfections.py::test_ko5_paths_of_the_small_energy
+1.74s call     tests/toporlogy/test_imperfections.py::test_ko1_column_against_the_elastica
+0.80s call     tests/toporlogy/test_imperfections.py::test_ko7_what_changes_the_largest_load
+0.56s call     tests/toporlogy/test_imperfections.py::test_ko2_a_path_that_is_known
+11 passed in 90.87s (0:01:30)

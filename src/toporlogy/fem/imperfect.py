@@ -170,13 +170,13 @@ class ImperfectStructure:
         M = self.solid.M
         x, lam, l1 = np.zeros(self.load.size), 0.0, 1.0
         v = np.asarray(spla.splu(sp.csc_matrix(self.tangent(self.solid.whole(x)))).solve(self.load))
-        path, h = [(0.0, 0.0)], float(step)
+        path, h, unstable = [(0.0, 0.0)], float(step), math.inf
         while True:
             size = math.sqrt(float(v @ (M @ v)))
             v, l1 = v / size, l1 / size
             c = np.asarray(M @ v)
             ds, s = h / self._largest(v), float(c @ x)
-            new, left = self._point(s + ds, c, x + ds * v, lam + ds * l1), False
+            new = self._point(s + ds, c, x + ds * v, lam + ds * l1)
             if new is not None:
                 way = new.x - x
                 off = float(np.linalg.norm(way - 0.5 * ds * (v + new.v)) / np.linalg.norm(way))
@@ -184,11 +184,11 @@ class ImperfectStructure:
                 if off > 0.5 or turn < (0.5 if new.l1 > 0.0 else 0.9):
                     new = None
                 elif new.l1 > 0.0 and self._negative(new.x) > 0:
-                    new, left = None, True
+                    unstable, new = new.lam, None
             if new is None:
                 h *= 0.5
                 if h < 1e-7 * step:
-                    if left:
+                    if unstable - lam <= 0.01 * abs(lam):
                         raise ValueError(f"the structure leaves this path sideways at the load {lam:.6g}, before its "
                                          "largest load: give the deviation a part along that mode")
                     raise RuntimeError(f"the path could not be followed beyond the load {lam:.6g}")
@@ -225,6 +225,11 @@ class ImperfectStructure:
                 return None
             was = abs(now.l1)
             new = self._point(now.s + ds, c, x, lam)
+            for _ in range(6):                                                    # a shorter step from the last state
+                if new is not None:
+                    break
+                ds *= 0.5
+                new = self._point(now.s + ds, c, now.x + ds * now.v, now.lam + ds * now.l1)
             if new is None:
                 return None
             path.append((self._largest(new.x), new.lam))

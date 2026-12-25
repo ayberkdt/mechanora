@@ -127,7 +127,7 @@ def _lowest(solid: StVKSolid, K: Any, k: int, scale: float) -> tuple[np.ndarray,
     """The k lowest eigenvalues, with all copies of the last one, and their vectors. They are counted after a shift by
     ``scale``, their size in the unloaded structure: next to the critical load distances relative to themselves mean
     nothing."""
-    c = certified_modes(K + scale * solid.M, solid.M, k)
+    c = certified_modes(K + scale * solid.M, solid.M, k, gap=1e-3)
     return c.lam - scale, c.Phi
 
 
@@ -414,7 +414,7 @@ class PostBuckling:
             return t / np.linalg.norm(t, axis=1, keepdims=True), np.linalg.eigvalsh(J)[:, 0]
         t, low = tangent(np.arange(N), np.eye(m + 1)[m:].repeat(N, 0))
         out = np.full(N, -np.inf)
-        live = np.flatnonzero((low > 0.0) & (np.abs(x).max(axis=1) < X))
+        live, again = np.flatnonzero((low > 0.0) & (np.abs(x).max(axis=1) < X)), np.zeros(N, int)
         loads, places = [1.0 + d / self.load], [x.copy()]
         for _ in range(most):
             if not live.size:
@@ -425,11 +425,17 @@ class PostBuckling:
                 r, J, gl = self._terms(z[:, :m] * X, z[:, m] * self.load, g[i], kap[i])
                 q = np.concatenate([r / size, (np.einsum("ni,ni->n", t[i], z - old) - e[i])[:, None]], 1)
                 z = z - np.linalg.solve(matrix(J, gl, t[i]), q[:, :, None])[:, :, 0]
-            y0, s0, low0 = 1.0 + d[i] / self.load, e[i] * t[i, m], low[i]
+            y0, s0, low0, was = 1.0 + d[i] / self.load, e[i] * t[i, m], low[i], (x[i], d[i], t[i], low[i])
             x[i], d[i] = z[:, :m] * X, z[:, m] * self.load
             t[i], low[i] = tangent(i, t[i])
             y1, s1, low1 = 1.0 + d[i] / self.load, e[i] * t[i, m], low[i]
             end = np.flatnonzero((s1 <= 0.0) | (low1 <= 0.0) | (y1 >= top))
+            back = end[(again[i[end]] < 3) & (y1[end] < top)]                    # the last step again, in shorter ones
+            for new, old in zip((x, d, t, low), was, strict=True):
+                new[i[back]] = old[back]
+            e[i[back]] *= 0.25
+            again[i[back]] += 1
+            end = np.setdiff1d(end, back)
             for j in end:
                 rise = y1[j] - y0[j]
                 q = np.array([s0[j] + s1[j] - 2.0 * rise, 3.0 * rise - 2.0 * s0[j] - s1[j], s0[j], y0[j]])
@@ -440,7 +446,7 @@ class PostBuckling:
                 else:
                     out[i[j]] = float(np.polyval(q, low0[j] / (low0[j] - low1[j]))) if low1[j] <= 0.0 else np.inf
             row, spot = np.full(N, np.nan), np.full((N, m), np.nan)
-            row[i], spot[i] = y1, x[i]
+            row[i], spot[i] = 1.0 + d[i] / self.load, x[i]
             loads.append(row)
             places.append(spot)
             live = np.delete(live, end)
@@ -526,7 +532,8 @@ def shape_fields(points: np.ndarray, direction: np.ndarray, deviation: float, le
     vector ``direction`` (n, dim) times a Gaussian field with this standard ``deviation`` and the correlation
     exp(−r²/2ℓ²), ℓ = ``length``. ``measured``: (points measured (m,), values (m,), standard deviation of their
     error): the field is conditioned on them, so that only what the measurement leaves open stays random. The k fields
-    hold the share ``keep`` of the variance that is left. Dense: for some thousand points."""
+    hold the share ``keep`` of the variance that is left. For a thin part give all nodes across the thickness the point
+    of its middle surface, or the field changes the thickness too. Dense: for some thousand points."""
     X, D = np.asarray(points, float), np.asarray(direction, float)
     C = deviation ** 2 * np.exp(-((X[:, None] - X[None]) ** 2).sum(axis=2) / (2.0 * length ** 2))
     mean = np.zeros(len(X))
