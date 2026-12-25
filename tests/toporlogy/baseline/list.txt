@@ -137,10 +137,11 @@ physics  - physics model (state solve) (13)
                         source_density=0.0 [power/length^3]  power=0.0 [power]  source=null
                         element=null  checkpoint_every=null
 
-response  - objective or constraint response (40)
+response  - objective or constraint response (42)
+  axis_tilt                     axis=z  masses=null [mass]  positions=null [length]
   buckling                      load_factor=null  n_modes=6  rho=50.0  case=0  penal_g=3.0
                                 scale=null  preload_case=null  exclude=null
-  centre_of_mass                axis=x
+  centre_of_mass                axis=x  masses=null [mass]  positions=null [length]
   compliance                    weights=null
   compliance_case               case=0
   conduction_connectivity       sink=null  kmin_ratio=0.001  penal=3.0  aggregate=pnorm  p=8.0
@@ -167,7 +168,7 @@ response  - objective or constraint response (40)
   harmonic_displacement         where=?  direction=?  frequency=?  base=null  loss_factor=0.02
                                 alpha=0.0  beta=0.0  mass=two_range  added_mass=0.0 [mass]
                                 added_mass_at=null  aggregate=sum  parameter=null  weights=null
-  inertia                       i=z  j=null
+  inertia                       i=z  j=null  masses=null [mass]  positions=null [length]
   local_volume                  t_max=null [length]  radius=null [elements]  member=null  p=16.0
                                 aggregate=pmean  adaptive=0.0  outside=void  source=xphys
   mass                          (no parameters)
@@ -183,6 +184,7 @@ response  - objective or constraint response (40)
   robust_compliance             realisations=["eroded", "intermediate", "dilated"]  aggregate=ks
                                 rho=50.0  p=16.0  scale=null  weights=null
   scenario_compliance           measure=mean  k=0.0  alpha=0.95  scale=1.0
+  spin_stability                axis=z  masses=null [mass]  positions=null [length]
   stress                        sigma_lim=null [force/length^2]  aggregate=pnorm  parameter=8.0
                                 q=0.5  adaptive=0.5  exclude=null  cases=null  criterion=null
                                 regions=null  clustering=stress_level  realisations=null
@@ -213,7 +215,7 @@ schedule  - continuation schedule (4)
   robust_continuation         beta0=1.0  beta_max=32.0  every=50  tol=null  volume_every=20
                               target=null  update_volume=true
 
-post  - post-processing step after the run (16)
+post  - post-processing step after the run (17)
   bolt_check            positions=? [length]  axis=?  thread=?  bolt_E=? [force/length^2]
                         bolt_Ftu=? [force/length^2]  bolt_Fty=? [force/length^2]
                         bolt_Fsu=? [force/length^2]  grip_thickness=? [length]
@@ -243,6 +245,8 @@ post  - post-processing step after the run (16)
                         wall_method=ray  build_direction=[0.0, 0.0, 1.0]  overhang_deg=45.0
                         plate_level=null [length]  max_overhang_fraction=null
                         min_concave_radius=null [length]
+  mass_properties       axis=null  point=null [length]  masses=null [mass]
+                        positions=null [length]  threshold=0.5
   measure_lengthscale   threshold=0.5  outside=void  upsample=null  smooth=0.0 [elements]
                         margin=0.0 [length]  percentiles=[1.0, 5.0, 50.0]  radii=[] [length]
   michell_reference     max_nodes=400  max_ratio=null  volume=constraint  threshold=0.5

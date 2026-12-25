@@ -10,9 +10,9 @@ and the axes are those of the bare structure.
   largest moment. :class:`SpinStability` is λ_max(J_⊥)/J_aa, the larger of the two moments across the axis a over the
   one about it; below 1 the spin is stable, ``upper: 0.95`` leaves 5 %. A spin about a also needs a to be a principal
   axis.
-* **Tilt.** :class:`AxisTilt` is the angle (rad, first order) between a and the principal axis next to it,
-  |(J_aa 1 − J_⊥)⁻¹ p| with the products of inertia p of a. It grows without bound when J_aa meets a moment across the
-  axis: then there is no axis next to a.
+* **Tilt.** :class:`AxisTilt` is the angle (rad) between a and the principal axis next to it, θ = ½ arctan 2|q| with
+  q = (J_aa 1 − J_⊥)⁻¹ p and the products of inertia p of a. It is exact when the axis tilts in a principal plane, its
+  error is of third order otherwise, and it never exceeds 45°, where another axis comes as near.
 
 Pre-registered checks: ``docs/olcumler/kutle_ozellikleri_onkayit.md`` (MP7-MP9),
 ``docs/foundations/prereg/DY1_mass_distribution.md``.
@@ -118,8 +118,8 @@ class SpinStability(_MassResponse):
 
 
 class AxisTilt(_MassResponse):
-    """Angle (rad) between the axis and the principal axis next to it, to first order (module notes); the kink at zero
-    is rounded off by ``smooth`` (rad)."""
+    """Angle (rad) between the axis and the principal axis next to it (module notes); the kink at zero is rounded off by
+    ``smooth`` (rad)."""
 
     name = "axis_tilt"
 
@@ -133,7 +133,8 @@ class AxisTilt(_MassResponse):
         a = self.axis
         b, c = (a + 1) % 3, (a + 2) % 3
         A, B, q = J[a, a] - J[b, b], J[a, a] - J[c, c], J[b, c]
-        det = A * B - q ** 2                                                # (J_aa 1 − J_⊥)⁻¹ p in closed form
-        u, v = (B * J[a, b] + q * J[a, c]) / det, (q * J[a, b] + A * J[a, c]) / det
-        out: torch.Tensor = torch.sqrt(u ** 2 + v ** 2 + self.smooth ** 2) - self.smooth
+        u, v = B * J[a, b] + q * J[a, c], q * J[a, b] + A * J[a, c]         # adj(J_aa 1 − J_⊥) p; no division by zero
+        det, e = A * B - q ** 2, self.smooth * J[a, a] ** 2
+        out: torch.Tensor = 0.5 * torch.atan2(2.0 * torch.sqrt(u ** 2 + v ** 2 + e ** 2), torch.abs(det)) \
+            - 0.5 * torch.atan2(2.0 * e, torch.abs(det))
         return out

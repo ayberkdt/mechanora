@@ -30,6 +30,7 @@ Sınıf 3 deneysel doğrulama anlamına gelmez: referans kapalı biçim, ikinci 
 | [WP15](#wp15) | Doğrulama ve validasyon | 66 | 15 / 6 / 5 / 40 | 15 / 6 / 5 / 40 |
 | [WP16](#wp16) | Bilimsel güvence, YKN, Uncertis | 13 | 0 / 3 / 0 / 10 | 0 / 3 / 0 / 10 |
 | [WP17](#wp17) | Demonstrasyonlar | 21 | 0 / 0 / 0 / 21 | 0 / 0 / 0 / 21 |
+| [EK](#ek) | Kütle, atalet, momentum ve dönme (programa ek istek) | 7 | 0 / 3 / 0 / 4 | 6 / 1 / 0 / 0 |
 
 ## WP01
 
@@ -725,3 +726,17 @@ Demonstrasyonlar.
 | Transmissibility. | 0 | 0 | — | — | — | — |
 | Kütle. | 0 | 0 | — | — | — | — |
 | Statik rijitlik. | 0 | 0 | — | — | — | — |
+
+## EK
+
+Kütle, atalet, momentum ve dönme (programa ek istek).
+
+| Madde | Önce | Şimdi | Kod | Test | Dilim | Not |
+|:---|:---:|:---:|:---|:---|:---|:---|
+| Kütle merkezi: nokta kütleler, kapalı yüzey, ağ, ızgara, montaj. | 2 | 3 | `core/mass_properties.py:MassDistribution`<br>`core/mass_properties.py:polyhedron_mass`<br>`fem/mesh/kernels.py:cell_moments` | `test_mass_distribution.py` | DY1 | önce yalnız ızgara tasarımı |
+| Atalet tensörü, paralel eksen, birleştirme ve çıkarma. | 2 | 3 | `core/mass_properties.py:MassDistribution` | `test_mass_distribution.py` | DY1 | — |
+| Asal eksenler, eşit momentler, eksenin belirsizliği ve türevi. | 0 | 3 | `core/mass_properties.py:principal_axes`<br>`core/mass_properties.py:principal_rates` | `test_mass_distribution.py` | DY1 | — |
+| Fiziksel gerçekleştirilebilirlik (üçgen eşitsizliği, sözde atalet). | 0 | 3 | `core/mass_properties.py:MassDistribution` | `test_mass_distribution.py` | DY1 | — |
+| Statik ve dinamik balans, iki düzlemde düzeltme, yatak kuvvetleri. | 0 | 3 | `core/mass_properties.py:Unbalance` | `test_mass_distribution.py` | DY1 | — |
+| Tasarım kısıtı olarak merkez, atalet, spin kararlılığı ve eksen eğikliği; taşınan donanımla. | 2 | 3 | `optimization/mass_responses.py:SpinStability`<br>`optimization/mass_responses.py:AxisTilt` | `test_mass_distribution.py` | DY1 | YAML yalnız ızgarada; kabuk yok |
+| Bitmiş parçanın kütle raporu: tasarım, 0/1 geometri, yüzey. | 0 | 2 | `configuration/components/mechanical.py:mass_report` | `test_mass_distribution.py` | DY1 | — |

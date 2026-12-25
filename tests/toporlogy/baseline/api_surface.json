@@ -3201,11 +3201,56 @@
   "wave_speeds": "wave_speeds(C6,n,rho)"
  },
  "toporlogy.core.mass_properties": {
+  "ElementMoments": {
+   "attrs": [
+    "properties"
+   ],
+   "class": "ElementMoments"
+  },
+  "MassDistribution": {
+   "attrs": [
+    "from_inertia",
+    "inertia",
+    "inertia_about",
+    "moment",
+    "moved",
+    "principal",
+    "pseudo_inertia",
+    "radii",
+    "realizable",
+    "spatial",
+    "unbalance",
+    "without"
+   ],
+   "class": "MassDistribution"
+  },
   "MassProperties": {
    "attrs": [],
    "class": "MassProperties"
   },
-  "mass_properties": "mass_properties(domain,xphys,rho0,density,about)"
+  "PrincipalAxes": {
+   "attrs": [
+    "direction",
+    "gap",
+    "kind",
+    "tilt",
+    "uncertainty"
+   ],
+   "class": "PrincipalAxes"
+  },
+  "Unbalance": {
+   "attrs": [
+    "bearing_forces",
+    "corrections"
+   ],
+   "class": "Unbalance"
+  },
+  "grid_moments": "grid_moments(domain)",
+  "mass_properties": "mass_properties(domain,xphys,rho0,density,about,fixed)",
+  "point_masses": "point_masses(masses,points,inertias)",
+  "polyhedron_mass": "polyhedron_mass(vertices,faces,density)",
+  "principal_axes": "principal_axes(J,rtol)",
+  "principal_rates": "principal_rates(J,dJ,rtol)"
  },
  "toporlogy.core.material": {
   "Orthotropic": {
@@ -5308,6 +5353,7 @@
   "btcb": "btcb(B,C,w,left)",
   "bts": "bts(B,s,w)",
   "cell_blocks": "cell_blocks(ne,bytes_per_cell)",
+  "cell_moments": "cell_moments(ref,X,thickness)",
   "check_jacobian": "check_jacobian(detJ,scale,cells,what)",
   "conduction": "conduction(g,k,thickness)",
   "default_degree": "default_degree(ref,X)",
@@ -7038,19 +7084,37 @@
   }
  },
  "toporlogy.optimization.mass_responses": {
+  "AxisTilt": {
+   "attrs": [
+    "name",
+    "needs",
+    "properties"
+   ],
+   "class": "AxisTilt"
+  },
   "CentreOfMass": {
    "attrs": [
     "name",
-    "needs"
+    "needs",
+    "properties"
    ],
    "class": "CentreOfMass"
   },
   "InertiaComponent": {
    "attrs": [
     "name",
-    "needs"
+    "needs",
+    "properties"
    ],
    "class": "InertiaComponent"
+  },
+  "SpinStability": {
+   "attrs": [
+    "name",
+    "needs",
+    "properties"
+   ],
+   "class": "SpinStability"
   }
  },
  "toporlogy.optimization.material_cards": {

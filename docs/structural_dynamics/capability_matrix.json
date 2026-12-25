@@ -7156,5 +7156,114 @@
 "tests": [],
 "note": "",
 "slice": ""
+},
+{
+"wp": "EK",
+"section": "",
+"item": "Kütle merkezi: nokta kütleler, kapalı yüzey, ağ, ızgara, montaj.",
+"before": 2,
+"now": 3,
+"code": [
+"core/mass_properties.py:MassDistribution",
+"core/mass_properties.py:polyhedron_mass",
+"fem/mesh/kernels.py:cell_moments"
+],
+"tests": [
+"test_mass_distribution.py"
+],
+"note": "önce yalnız ızgara tasarımı",
+"slice": "DY1"
+},
+{
+"wp": "EK",
+"section": "",
+"item": "Atalet tensörü, paralel eksen, birleştirme ve çıkarma.",
+"before": 2,
+"now": 3,
+"code": [
+"core/mass_properties.py:MassDistribution"
+],
+"tests": [
+"test_mass_distribution.py"
+],
+"note": "",
+"slice": "DY1"
+},
+{
+"wp": "EK",
+"section": "",
+"item": "Asal eksenler, eşit momentler, eksenin belirsizliği ve türevi.",
+"before": 0,
+"now": 3,
+"code": [
+"core/mass_properties.py:principal_axes",
+"core/mass_properties.py:principal_rates"
+],
+"tests": [
+"test_mass_distribution.py"
+],
+"note": "",
+"slice": "DY1"
+},
+{
+"wp": "EK",
+"section": "",
+"item": "Fiziksel gerçekleştirilebilirlik (üçgen eşitsizliği, sözde atalet).",
+"before": 0,
+"now": 3,
+"code": [
+"core/mass_properties.py:MassDistribution"
+],
+"tests": [
+"test_mass_distribution.py"
+],
+"note": "",
+"slice": "DY1"
+},
+{
+"wp": "EK",
+"section": "",
+"item": "Statik ve dinamik balans, iki düzlemde düzeltme, yatak kuvvetleri.",
+"before": 0,
+"now": 3,
+"code": [
+"core/mass_properties.py:Unbalance"
+],
+"tests": [
+"test_mass_distribution.py"
+],
+"note": "",
+"slice": "DY1"
+},
+{
+"wp": "EK",
+"section": "",
+"item": "Tasarım kısıtı olarak merkez, atalet, spin kararlılığı ve eksen eğikliği; taşınan donanımla.",
+"before": 2,
+"now": 3,
+"code": [
+"optimization/mass_responses.py:SpinStability",
+"optimization/mass_responses.py:AxisTilt"
+],
+"tests": [
+"test_mass_distribution.py"
+],
+"note": "YAML yalnız ızgarada; kabuk yok",
+"slice": "DY1"
+},
+{
+"wp": "EK",
+"section": "",
+"item": "Bitmiş parçanın kütle raporu: tasarım, 0/1 geometri, yüzey.",
+"before": 0,
+"now": 2,
+"code": [
+"configuration/components/mechanical.py:mass_report"
+],
+"tests": [
+"test_mass_distribution.py"
+],
+"note": "",
+"slice": "DY1"
 }
 ]

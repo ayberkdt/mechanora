@@ -1,5 +1,5 @@
 """Component constructors: mechanical design: fail-safe compliance and the damage check of a finished design, harmonic
-response, and the random-vibration check of a finished design."""
+response, the random-vibration check and the mass properties of a finished design."""
 from __future__ import annotations
 
 import json
@@ -9,7 +9,8 @@ from typing import Any
 import numpy as np
 
 from toporlogy.configuration import units
-from toporlogy.configuration.helpers import _case_weights, _density, _vector, checked_selector
+from toporlogy.configuration.helpers import (_case_weights, _density, _design, _post_state, _vector,
+                                            checked_selector)
 from toporlogy.configuration.registry import BuildContext, ConfigError, register
 
 PROTECT = ("loads", "supports")
@@ -454,7 +455,61 @@ def register_mechanical() -> None:
             return out
         return step
 
+    def mass_report(ctx: BuildContext, axis: Any = None, point: list | None = None, masses: list | None = None,
+                    positions: list | None = None, threshold: float = 0.5) -> Any:
+        """Mass, centre, principal moments and axes of the design (densities as they are, and cut at threshold) and,
+        after a finalize step, of the finished surface; with point masses it carries. axis (x | y | z or a vector)
+        through point (default: the centre of mass): static and couple unbalance, tilt of the nearest principal axis and
+        whether a spin about it stays when energy is lost. Writes mass_properties.json."""
+        from toporlogy.core.mass_properties import MassDistribution, grid_moments, point_masses, polyhedron_mass
+        if len(masses or []) != len(positions or []):
+            raise ValueError(f"{len(masses or [])} masses for {len(positions or [])} positions")
+        gear = point_masses(masses, positions) if masses else None
+        rho = _density(ctx, "mass_properties")
+        a = None if axis is None else _vector(axis, 3, "axis")
+        state = _post_state(ctx)
+
+        def describe(body: MassDistribution) -> dict[str, Any]:
+            whole = body if gear is None else body + gear
+            p = whole.principal
+            out = {"mass": whole.mass, "structure": body.mass, "centre": whole.centre.tolist(),
+                   "inertia": whole.inertia.tolist(), "principal_moments": p.moments.tolist(),
+                   "principal_axes": p.axes.T.tolist(), "kind": p.kind}
+            if a is not None:
+                u = whole.unbalance(whole.centre if point is None else point, a)
+                J = whole.moment(a)
+                out |= {"static_unbalance": float(np.linalg.norm(u.static)),
+                        "couple_unbalance": float(np.linalg.norm(u.couple)), "tilt_deg": float(np.degrees(p.tilt(a))),
+                        "spin": "stays" if p.moments[2] * (1 - 1e-6) <= J and p.kind != "spherical" else "does not stay"}
+            return out
+
+        def step(res: Any, study: Any, folder: Any) -> dict[str, Any]:
+            xp, label = _design(state, res)
+            cells = grid_moments(study.domain)
+
+            def of(density: np.ndarray) -> MassDistribution:
+                q = cells.properties(rho * density.reshape(-1))
+                return MassDistribution.from_inertia(q.mass, q.centre, q.inertia)
+            table = {"density": describe(of(xp)), "cut": describe(of((xp > threshold).astype(float)))}
+            if state.get("result") is not None and study.domain.dim == 3:
+                table["surface"] = describe(polyhedron_mass(state["result"].V, state["result"].F, rho))
+            out: dict[str, Any] = {"design": label, **table}
+            if folder is not None:
+                Path(folder, "mass_properties.json").write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8",
+                                                                newline="\n")
+            last, first = table[list(table)[-1]], table["density"]
+            shift = float(np.linalg.norm(np.subtract(last["centre"], first["centre"])))
+            text = f"mass {last['mass']:.4g} ({list(table)[-1]}), centre {np.round(last['centre'], 4).tolist()}, " \
+                   f"{shift:.3g} from the design's"
+            if a is not None:
+                text += f"; tilt {last['tilt_deg']:.3g} deg, spin {last['spin']}"
+            out["summary"] = text
+            return out
+        return step
+
     press = "force/length^2"
+    register("post", "mass_properties", mass_report, types={"axis": None},
+             units={"point": "length", "masses": "mass", "positions": "length"})
     register("post", "bolt_check", bolt_check, nested={"where": "selector"},
              types={"axis": None, "thread": None, "volume": None},
              units={"positions": "length", "bolt_E": press, "bolt_Ftu": press, "bolt_Fty": press, "bolt_Fsu": press,

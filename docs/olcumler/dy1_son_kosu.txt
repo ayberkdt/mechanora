@@ -1,0 +1,31 @@
+DM1 {'box': 3.5802933510975697e-16, 'tetrahedron': 6.343073227951141e-16, 'octahedron': 1.0571788713251896e-15, 'prism': 3.558926166533359e-16}
+.DM1b orders {'sphere': array([1.98608877, 1.99652336]), 'cylinder': array([1.99381554, 1.99845471]), 'cone': array([1.99381554, 1.99845471]), 'torus': array([1.99728509, 1.99932061])} last error {'sphere': 0.0014267477207952073, 'cylinder': 0.0003354440948088344, 'cone': 0.0004147678024348189, 'torus': 0.00021042150750403508}
+.DM2 surface 1.3022023113373847e-11 points 5.148779557337589e-12 centre 0.0 control 32605590847864.062
+.DM3 {'sum': 6.55653743607183e-16, 'part removed': 8.28915429650139e-16, 'motion': 8.549005586471334e-16, 'momentum': 9.545977989652965e-16, 'energy': 2.363986751645207e-16, 'moment about a line': 2.482058059393583e-16, 'own inertia': 0.0, 'from inertia': 8.195671795089787e-17}
+.DM4 not possible, possible: [1106  894]
+.DM5 error 1.008203875974014e-15 largest angle over its bound 0.4456476763446612
+.DM6 {'moments': 3.7072286713377147e-09, 'axes': 6.1320118699358745e-09, 'repeated': 5.581029049164022e-07}
+.DM7 T3 1.804112415015883e-15
+.DM7 T6 1.526159610049857e-15
+.DM7 Q4 2.0816681711721725e-15
+.DM7 Q9 1.8036431755134673e-15
+.DM7 T4 2.7138785046392666e-15
+.DM7 T10 2.4608117659864484e-15
+.DM7 H8 3.947459643111682e-15
+.DM8 {'grid 2-D': 2.380175861284148e-16, 'with equipment 2-D': 2.633243832272221e-16, 'grid 3-D': 4.663981756138405e-16, 'with equipment 3-D': 6.781251975552516e-16, 'mesh of the grid': 3.340684990584539e-16}
+.DM9 against sums, left over, axis, bearings [1.98045243e-15 5.06819584e-13 2.29297258e-12 4.25713753e-15] control 0.9999999999999536
+.DM10 grid tilt 0.7325825688138207 exact 0.7950411019122489
+DM10 mesh tilt 0.13731683568171502 exact 0.13731330643782663
+DM10 {'grid centre_of_mass': 3.587130592563881e-13, 'grid inertia': 2.1522783555383285e-12, 'grid spin_stability': 5.525579993559404e-13, 'grid axis_tilt': 5.530020885657905e-12, 'mesh centre_of_mass': 1.326494469822137e-12, 'mesh inertia': 3.4228175849193576e-12, 'mesh spin_stability': 7.634892718044739e-12, 'mesh axis_tilt': 2.582600799883039e-12}
+.DM10b error over θ³ 0.058194394827144204 largest error (rad) up to 40 degrees 0.009707414214602639
+.DM11 {'compliance': 0.0004140613995880308, 'volume': 0.5, 'centre_of_mass': 27.864077669902912, 'inertia': 0.03145631067961165, 'spin_stability': 0.9135317950498228, 'axis_tilt': 0.5176320572586415} [np.float64(27.864077669902912), np.float64(0.03145631067961166), np.float64(0.9135317705648193)]
+.DM13 mass 2434 (surface), centre [12.5057, 3.9999, 6.2186], 0.431 from the design's; tilt 3.07 deg, spin does not stay {'density': (1535.9, [12.075, 4.0, 6.217], 0.515), 'cut': (1688.0, [12.861, 4.0, 6.087], 4.455), 'surface': (1533.5, [12.506, 4.0, 6.219], 3.071)}
+..
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+21 passed in 5.96s

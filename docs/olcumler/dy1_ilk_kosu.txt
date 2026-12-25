@@ -1,0 +1,176 @@
+DM1 {'box': 3.5802933510975697e-16, 'tetrahedron': 6.343073227951141e-16, 'octahedron': 1.0571788713251896e-15, 'prism': 3.558926166533359e-16}
+.DM1b orders {'sphere': array([1.98608877, 1.99652336]), 'cylinder': array([1.99381554, 1.99845471]), 'cone': array([1.99381554, 1.99845471]), 'torus': array([1.99728509, 1.99932061])} last error {'sphere': 0.0014267477207952073, 'cylinder': 0.0003354440948088344, 'cone': 0.0004147678024348189, 'torus': 0.00021042150750403508}
+.DM2 surface 1.3022023113373847e-11 points 5.148779557337589e-12 centre 0.0 control 32605590847864.062
+.DM3 {'sum': 6.55653743607183e-16, 'part removed': 8.28915429650139e-16, 'motion': 8.549005586471334e-16, 'momentum': 9.545977989652965e-16, 'energy': 2.363986751645207e-16, 'moment about a line': 2.482058059393583e-16, 'own inertia': 0.0, 'from inertia': 8.195671795089787e-17}
+.DM4 not possible, possible: [1106  894]
+.DM5 error 1.008203875974014e-15 largest angle over its bound 0.4456476763446612
+.DM6 {'moments': 3.7072286713377147e-09, 'axes': 6.1320118699358745e-09, 'repeated': 5.581029049164022e-07}
+.DM7 T3 1.804112415015883e-15
+.DM7 T6 1.6649013927816622e-15
+.DM7 Q4 2.0816681711721725e-15
+.FDM7 T4 2.7138785046392666e-15
+.FDM7 H8 3.947459643111682e-15
+.DM8 {'grid 2-D': 2.380175861284148e-16, 'with equipment 2-D': 2.633243832272221e-16, 'grid 3-D': 4.663981756138405e-16, 'with equipment 3-D': 6.781251975552516e-16, 'mesh of the grid': 3.340684990584539e-16}
+.DM9 against sums, left over, axis, bearings [1.98045243e-15 5.06819584e-13 2.29297258e-12 4.25713753e-15] control 0.9999999999999536
+.DM10 grid tilt 4.752327890132539 exact 0.7950411019122489
+FF.........
+=================================== FAILURES ===================================
+__________________ test_dm7_cells_against_their_boundary[Q9] ___________________
+
+element = 'Q9'
+
+    @pytest.mark.parametrize("element", ["T3", "T6", "Q4", "Q9", "T4", "T10", "H8"])
+    def test_dm7_cells_against_their_boundary(element: str) -> None:
+        """Distorted and, for quadratic elements, curved meshes: the sum over the cells against integrals over the boundary."""
+        flat = element in ("T3", "T6", "Q4", "Q9")
+        m = rectangle(4, 3, 2.0, 1.0, element) if flat else box(3, 2, 2, 1.5, 1.0, 0.8, element)
+        m = perturb(m, 0.15, seed=2, curved=0.05 if element in ("T6", "Q9", "T10") else 0.0)
+        if element in ("T6", "Q9", "T10"):                                        # a boundary that is curved too
+            m = Mesh(m.points + 0.03 * np.sin(2.0 * m.points[:, ::-1]), m.cells, element)
+        dim, t = m.dim, 0.3 if flat else 1.0
+>       mom = kn.cell_moments(m.ref, m.cell_points(), t)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_mass_distribution.py:253: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/toporlogy/fem/mesh/kernels.py:256: in cell_moments
+    g = geometry(ref, X, rule(ref.cell, degree))
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/mesh/kernels.py:115: in geometry
+    check_jacobian(np.concatenate([detJ, np.linalg.det(Jn)], axis=1), element_scale(ref, X), cells)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+detJ = array([[ 0.04048856,  0.0361206 ,  0.03304545,  0.03270133,  0.04284824,
+         0.03997647,  0.03570329,  0.03223595...8768,  0.05350934,  0.04162062,  0.06990469,
+         0.05124764,  0.04045845,  0.0415463 ,  0.05719755,  0.04819823]])
+scale = array([0.25063727, 0.35904124, 0.35904124, 0.38678931, 0.38678931,
+       0.25000414, 0.25053109, 0.37588789, 0.37588789, 0.32574497,
+       0.32574497, 0.25072564])
+cells = None, what = ''
+
+    def check_jacobian(detJ: np.ndarray, scale: np.ndarray, cells: np.ndarray | None = None, what: str = "") -> None:
+        """Raise if any detJ (ne, npts) is negative or ≈ 0 relative to the cell scale (ne,). ``cells``: global cell
+        numbers for the message (default 0 … ne − 1)."""
+        ids = np.arange(len(detJ)) if cells is None else np.asarray(cells)
+        rel = detJ / scale[:, None]
+        neg = (rel < -DETJ_TOL).any(axis=1)
+        if neg.any():
+            bad = ids[neg]
+>           raise InvertedElementError(f"{int(neg.sum())} inverted cell(s){what} (detJ < 0 at a quadrature point or "
+                                       f"node), first: {bad[:10].tolist()}; min detJ/s_e = {rel.min():.3e}", bad)
+E           toporlogy.fem.mesh.kernels.InvertedElementError: 1 inverted cell(s) (detJ < 0 at a quadrature point or node), first: [7]; min detJ/s_e = -4.274e-04
+
+src/toporlogy/fem/mesh/kernels.py:73: InvertedElementError
+__________________ test_dm7_cells_against_their_boundary[T10] __________________
+
+element = 'T10'
+
+    @pytest.mark.parametrize("element", ["T3", "T6", "Q4", "Q9", "T4", "T10", "H8"])
+    def test_dm7_cells_against_their_boundary(element: str) -> None:
+        """Distorted and, for quadratic elements, curved meshes: the sum over the cells against integrals over the boundary."""
+        flat = element in ("T3", "T6", "Q4", "Q9")
+        m = rectangle(4, 3, 2.0, 1.0, element) if flat else box(3, 2, 2, 1.5, 1.0, 0.8, element)
+        m = perturb(m, 0.15, seed=2, curved=0.05 if element in ("T6", "Q9", "T10") else 0.0)
+        if element in ("T6", "Q9", "T10"):                                        # a boundary that is curved too
+            m = Mesh(m.points + 0.03 * np.sin(2.0 * m.points[:, ::-1]), m.cells, element)
+        dim, t = m.dim, 0.3 if flat else 1.0
+>       mom = kn.cell_moments(m.ref, m.cell_points(), t)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_mass_distribution.py:253: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/toporlogy/fem/mesh/kernels.py:256: in cell_moments
+    g = geometry(ref, X, rule(ref.cell, degree))
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/mesh/kernels.py:115: in geometry
+    check_jacobian(np.concatenate([detJ, np.linalg.det(Jn)], axis=1), element_scale(ref, X), cells)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+detJ = array([[0.11283719, 0.12343142, 0.1367382 , ..., 0.13564972, 0.15538927,
+        0.13858069],
+       [0.06585237, 0.08...50275],
+       [0.04156711, 0.04718836, 0.04969966, ..., 0.04526407, 0.08150275,
+        0.07560422]], shape=(72, 110))
+scale = array([0.56939387, 0.56939387, 0.56939387, 0.56939387, 0.56939387,
+       0.56939387, 0.60490723, 0.60490723, 0.604907...4365871, 0.54365871,
+       0.54365871, 0.59868284, 0.59868284, 0.59868284, 0.59868284,
+       0.59868284, 0.59868284])
+cells = None, what = ''
+
+    def check_jacobian(detJ: np.ndarray, scale: np.ndarray, cells: np.ndarray | None = None, what: str = "") -> None:
+        """Raise if any detJ (ne, npts) is negative or ≈ 0 relative to the cell scale (ne,). ``cells``: global cell
+        numbers for the message (default 0 … ne − 1)."""
+        ids = np.arange(len(detJ)) if cells is None else np.asarray(cells)
+        rel = detJ / scale[:, None]
+        neg = (rel < -DETJ_TOL).any(axis=1)
+        if neg.any():
+            bad = ids[neg]
+>           raise InvertedElementError(f"{int(neg.sum())} inverted cell(s){what} (detJ < 0 at a quadrature point or "
+                                       f"node), first: {bad[:10].tolist()}; min detJ/s_e = {rel.min():.3e}", bad)
+E           toporlogy.fem.mesh.kernels.InvertedElementError: 2 inverted cell(s) (detJ < 0 at a quadrature point or node), first: [16, 70]; min detJ/s_e = -6.890e-02
+
+src/toporlogy/fem/mesh/kernels.py:73: InvertedElementError
+__________________ test_dm10_responses_and_their_derivatives ___________________
+
+    def test_dm10_responses_and_their_derivatives() -> None:
+        """Centre, inertia, spin and tilt with equipment on a grid and a mesh; the last two against the exact axes."""
+        rng, err, torch_x = np.random.default_rng(10), {}, None
+        grid = T.Domain((6, 5, 4), 0.5)
+        mesh = MeshDomain(perturb(box(3, 3, 2, 2.0, 1.5, 1.0, "T4"), 0.1, seed=1))
+        gear = point_masses([4.0], [[1.2, 0.9, 2.5]], np.array([np.diag([0.2, 0.3, 0.4])]))
+        for name, d in (("grid", grid), ("mesh", mesh)):
+            x0 = rng.uniform(0.2, 1.0, d.shape)
+            mom = grid_moments(grid) if name == "grid" else kn.cell_moments(mesh.mesh.ref, mesh.mesh.cell_points())
+            for r in (CentreOfMass("y", 2.0, gear), InertiaComponent("x", "z", 2.0, fixed=gear), SpinStability("z", 2.0, gear), AxisTilt("z", 2.0, gear)):
+                torch_x = torch.tensor(x0, requires_grad=True)
+                v = r(_context(d, torch_x))
+                v.backward()
+                D = rng.normal(size=d.shape)
+                f = [float(r(_context(d, torch.tensor(x0 + k * 1e-3 * D)))) for k in (-2, -1, 1, 2)]
+                fd = (f[0] - 8 * f[1] + 8 * f[2] - f[3]) / 12e-3
+                err[f"{name} {r.name}"] = abs(float((torch_x.grad.numpy() * D).sum()) / fd - 1)                    # type: ignore[union-attr]
+            J = np.asarray(mom.properties(2.0 * x0.reshape(-1), fixed=gear).inertia)
+            spin = float(SpinStability("z", 2.0, gear)(_context(d, torch.tensor(x0))))
+            assert 0.0 <= spin - np.linalg.eigvalsh(J[:2, :2])[1] / J[2, 2] <= 1e-4
+            p = principal_axes(J)
+            near = int(np.argmax(np.abs(p.axes[2])))
+            exact = float(np.arccos(min(1.0, abs(p.axes[2, near]))))
+            tilt = float(AxisTilt("z", 2.0, gear)(_context(d, torch.tensor(x0))))
+            print("DM10", name, "tilt", tilt, "exact", exact)
+>           assert abs(tilt - exact) <= 3 * exact ** 2 + 1e-5
+E           assert 3.9572867882202907 <= ((3 * (0.7950411019122489 ** 2)) + 1e-05)
+E            +  where 3.9572867882202907 = abs((4.752327890132539 - 0.7950411019122489))
+
+tests/toporlogy/test_mass_distribution.py:373: AssertionError
+____________________________ test_dm11_from_a_file _____________________________
+
+    def test_dm11_from_a_file() -> None:
+        """The responses with equipment from YAML have the values of the Python ones; units reach masses and positions."""
+        from toporlogy.configuration import build, resolve
+        base: dict[str, Any] = {
+            "name": "platform", "units": {"length": "mm", "force": "N"}, "domain": {"type": "box", "shape": [8, 6, 2], "h": 10.0},
+            "material": {"E0": "70 GPa", "nu": 0.33, "rho": "2700 kg/m^3"},
+            "supports": [{"type": "fixed", "where": {"type": "plane", "axis": "x", "at": "min"}}],
+            "load_cases": [{"name": "a", "loads": [{"type": "force", "where": {"type": "plane", "axis": "x", "at": "max"}, "force": [0, 0, -1]}]}],
+            "chain": [{"type": "density_filter", "rmin": 1.5}], "optimizer": {"type": "mma"}, "run": {"max_iter": 3},
+            "constraints": [{"response": "volume", "upper": 0.5}]
+            + [{"response": {"type": t, **k, "masses": ["0.2 kg"], "positions": [["2 cm", 10, 30]]}, "upper": u}
+               for t, k, u in (("centre_of_mass", {"axis": "x"}, 45.0), ("inertia", {"i": "x", "j": "z"}, 1.0), ("spin_stability", {}, 1.5), ("axis_tilt", {}, 1.0))]}
+>       study = build(resolve(base)).study
+                      ^^^^^^^^^^^^^
+E       TypeError: 'module' object is not callable
+
+tests/toporlogy/test_mass_distribution.py:390: TypeError
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+FAILED tests/toporlogy/test_mass_distribution.py::test_dm7_cells_against_their_boundary[Q9]
+FAILED tests/toporlogy/test_mass_distribution.py::test_dm7_cells_against_their_boundary[T10]
+FAILED tests/toporlogy/test_mass_distribution.py::test_dm10_responses_and_their_derivatives
+FAILED tests/toporlogy/test_mass_distribution.py::test_dm11_from_a_file - Typ...
+4 failed, 23 passed in 1.20s

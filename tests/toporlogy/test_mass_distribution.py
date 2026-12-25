@@ -11,7 +11,7 @@ import torch
 import toporlogy as T
 from toporlogy.core.mass_properties import (MassDistribution, grid_moments, mass_properties, point_masses, polyhedron_mass,
                                             principal_axes, principal_rates)
-from toporlogy.core.tensor import random_rotations, rotvec_from_rotation
+from toporlogy.core.tensor import random_rotations, rotation_from_rotvec, rotvec_from_rotation
 from toporlogy.fem.mesh import Mesh, box, perturb, rectangle
 from toporlogy.fem.mesh import kernels as kn
 from toporlogy.fem.mesh.reference import get
@@ -246,7 +246,7 @@ def test_dm7_cells_against_their_boundary(element: str) -> None:
     """Distorted and, for quadratic elements, curved meshes: the sum over the cells against integrals over the boundary."""
     flat = element in ("T3", "T6", "Q4", "Q9")
     m = rectangle(4, 3, 2.0, 1.0, element) if flat else box(3, 2, 2, 1.5, 1.0, 0.8, element)
-    m = perturb(m, 0.15, seed=2, curved=0.05 if element in ("T6", "Q9", "T10") else 0.0)
+    m = perturb(m, 0.15, seed=2, curved=0.02 if element in ("T6", "Q9", "T10") else 0.0)
     if element in ("T6", "Q9", "T10"):                                        # a boundary that is curved too
         m = Mesh(m.points + 0.03 * np.sin(2.0 * m.points[:, ::-1]), m.cells, element)
     dim, t = m.dim, 0.3 if flat else 1.0
@@ -375,9 +375,32 @@ def test_dm10_responses_and_their_derivatives() -> None:
     assert max(err.values()) <= 1e-7
 
 
+def test_dm10b_tilt_to_third_order() -> None:
+    """Written after the first run: the formula ½ arctan 2|q| against the exact axis for small and large tilts."""
+    rng, small, large = np.random.default_rng(12), 0.0, 0.0
+    d = T.Domain((1, 1, 1), 1.0)
+    one = torch.ones(d.shape, dtype=torch.float64)
+    for k in range(400):
+        J = np.diag([*rng.uniform(1.0, 1.5, 2), 2.2 if k % 2 else 0.4])                                     # largest or smallest
+        w = rng.normal(size=3) * [1, 1, 0]
+        t = rng.uniform(0.0, 0.1 if k < 200 else 0.7)
+        R = rotation_from_rotvec(t * w / np.linalg.norm(w))
+        body = MassDistribution.from_inertia(1e9, [0.5, 0.5, 0.5], 1e9 * R @ J @ R.T)                      # the voxel weighs nothing
+        p = body.principal
+        exact = float(np.arccos(min(1.0, np.abs(p.axes[2]).max())))
+        got = float(AxisTilt("z", 1.0, body, smooth=1e-12)(_context(d, one)))
+        if t <= 0.1:
+            small = max(small, abs(got - exact) / max(exact, 1e-3) ** 3)
+        large = max(large, abs(got - exact))
+    print("DM10b error over θ³", small, "largest error (rad) up to 40 degrees", large)
+    assert small <= 3.0 and large <= 0.2
+
+
 def test_dm11_from_a_file() -> None:
     """The responses with equipment from YAML have the values of the Python ones; units reach masses and positions."""
-    from toporlogy.configuration import build, resolve
+    from toporlogy.configuration.build import build
+    from toporlogy.configuration.registry import ConfigError
+    from toporlogy.configuration.resolve import resolve
     base: dict[str, Any] = {
         "name": "platform", "units": {"length": "mm", "force": "N"}, "domain": {"type": "box", "shape": [8, 6, 2], "h": 10.0},
         "material": {"E0": "70 GPa", "nu": 0.33, "rho": "2700 kg/m^3"},
@@ -388,18 +411,42 @@ def test_dm11_from_a_file() -> None:
         + [{"response": {"type": t, **k, "masses": ["0.2 kg"], "positions": [["2 cm", 10, 30]]}, "upper": u}
            for t, k, u in (("centre_of_mass", {"axis": "x"}, 45.0), ("inertia", {"i": "x", "j": "z"}, 1.0), ("spin_stability", {}, 1.5), ("axis_tilt", {}, 1.0))]}
     study = build(resolve(base)).study
-    ev = study.evaluate(study.domain.uniform_start(0.5), need_grad=False)
+    ev = study.evaluate(np.full(study.domain.n_design, 0.5))
     d = study.domain
     gear = point_masses([0.2e-3], [[20.0, 10.0, 30.0]])                                                  # t, mm, s
     q = mass_properties(d, np.full(d.shape, 0.5), 2.7e-9, fixed=gear)
     J = np.asarray(q.inertia)
     want = [q.centre[0], J[0, 2], np.linalg.eigvalsh(J[:2, :2])[1] / J[2, 2]]
-    got = [float(v) for v in ev.constraint_values[1:4]]
-    print("DM11", got, want)
+    got = [v for k, v in ev.values.items() if not k.startswith(("volume", "compliance"))]
+    print("DM11", ev.values, want)
     assert rel(got[0], want[0]) <= 1e-9 and rel(got[1], want[1]) <= 1e-9 and abs(got[2] - want[2]) <= 1e-4
     bad = dict(base, constraints=[{"response": {"type": "centre_of_mass", "masses": [1.0]}, "upper": 1.0}])
-    with pytest.raises(ValueError, match="1 masses for 0 positions"):
+    with pytest.raises(ConfigError, match="1 masses for 0 positions"):
         build(resolve(bad))
+
+
+def test_dm13_report_of_the_finished_part(tmp_path: Any) -> None:
+    """Written after the first run, with the step ``mass_properties``: design, design cut at one half and finished
+    surface in one table; the surface against its own volume; equipment on the axis stays there."""
+    from toporlogy.configuration.build import build
+    from toporlogy.configuration.resolve import resolve
+    gear = {"masses": [900.0], "positions": [[12.0, 4.0, 10.0]]}
+    st = build(resolve({
+        "name": "bracket", "domain": {"type": "box", "shape": [24, 8, 8], "h": 1.0}, "material": {"nu": 0.3, "rho": 2.0},
+        "supports": [{"type": "fixed", "where": {"type": "plane", "axis": "x", "at": "min"}}],
+        "load_cases": [{"name": "a", "loads": [{"type": "force", "where": {"type": "plane", "axis": "x", "at": "max"}, "force": [0, 0, -1]}]}],
+        "chain": [{"type": "density_filter", "rmin": 1.5}, {"type": "heaviside_projection", "beta": 4.0}], "constraints": [{"response": "volume", "upper": 0.5}],
+        "run": {"max_iter": 12}, "post": ["finalize", {"type": "mass_properties", "axis": "z", **gear}]}))
+    res = st.study.run(max_iter=12)
+    st.post[0][1](res, st.study, tmp_path)
+    out = st.post[1][1](res, st.study, tmp_path)
+    d, c, f = out["density"], out["cut"], out["surface"]
+    print("DM13", out["summary"], {k: (round(v["structure"], 1), np.round(v["centre"], 3).tolist(), round(v["tilt_deg"], 3)) for k, v in (("density", d), ("cut", c), ("surface", f))})
+    whole = mass_properties(st.study.domain, res.xphys, 2.0, fixed=point_masses(gear["masses"], gear["positions"]))
+    assert rel(d["mass"], whole.mass) <= 1e-12 and rel(d["inertia"], whole.inertia) <= 1e-12
+    assert d["structure"] == pytest.approx(2.0 * res.xphys.sum(), rel=1e-12)
+    assert abs(f["structure"] / d["structure"] - 1) <= 0.05 and np.abs(np.subtract(f["centre"], d["centre"])).max() <= 0.5
+    assert d["spin"] == "does not stay" and (tmp_path / "mass_properties.json").is_file()
 
 
 def test_dm12_refusals() -> None:

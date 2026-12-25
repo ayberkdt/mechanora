@@ -121,6 +121,7 @@ Kaynağı, sayfası ve lisansı bu çalışmada okunmamış gerçek malzeme değ
 
 | Yanıt | elasticity | elasticity_gmg | modal | nonlinear_elasticity | tensor_elasticity | thermoelastic | transient_heat | dynamics_newmark | plate | heat_conduction | flow | conjugate_heat | thermomechanical |
 |:---|:---|:---|:---|:---|:---|:---|:---|:---|:---|:---|:---|:---|:---|
+| axis_tilt | SUPPORTED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED |
 | buckling | SUPPORTED | UNSUPPORTED (catalog) | UNSUPPORTED (catalog) | UNSUPPORTED (catalog) | NOT VERIFIED | NOT VERIFIED | UNSUPPORTED (catalog) | UNSUPPORTED (catalog) | NOT VERIFIED | UNSUPPORTED (catalog) | UNSUPPORTED (catalog) | UNSUPPORTED (catalog) | NOT VERIFIED |
 | centre_of_mass | SUPPORTED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED |
 | compliance | SUPPORTED | SUPPORTED | UNSUPPORTED (catalog) | EXPERIMENTAL | SUPPORTED | SUPPORTED | UNSUPPORTED (catalog) | UNSUPPORTED (catalog) | SUPPORTED | UNSUPPORTED (catalog) | UNSUPPORTED (catalog) | UNSUPPORTED (catalog) | SUPPORTED |
@@ -155,6 +156,7 @@ Kaynağı, sayfası ve lisansı bu çalışmada okunmamış gerçek malzeme değ
 | pressure_drop | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | SUPPORTED | NOT VERIFIED | UNSUPPORTED (component) |
 | robust_compliance | SUPPORTED | NOT VERIFIED | UNSUPPORTED (catalog) | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | UNSUPPORTED (catalog) | UNSUPPORTED (catalog) | NOT VERIFIED | UNSUPPORTED (catalog) | UNSUPPORTED (catalog) | UNSUPPORTED (catalog) | NOT VERIFIED |
 | scenario_compliance | SUPPORTED | NOT VERIFIED | UNSUPPORTED (catalog) | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | UNSUPPORTED (catalog) | UNSUPPORTED (catalog) | NOT VERIFIED | UNSUPPORTED (catalog) | UNSUPPORTED (catalog) | UNSUPPORTED (catalog) | NOT VERIFIED |
+| spin_stability | SUPPORTED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED |
 | stress | SUPPORTED | NOT VERIFIED | UNSUPPORTED (catalog) | NOT VERIFIED | NOT VERIFIED | SUPPORTED | UNSUPPORTED (catalog) | UNSUPPORTED (catalog) | NOT VERIFIED | UNSUPPORTED (catalog) | UNSUPPORTED (catalog) | UNSUPPORTED (catalog) | SUPPORTED |
 | stress_augmented_lagrangian | SUPPORTED | NOT VERIFIED | UNSUPPORTED (catalog) | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | UNSUPPORTED (catalog) | UNSUPPORTED (catalog) | NOT VERIFIED | UNSUPPORTED (catalog) | UNSUPPORTED (catalog) | UNSUPPORTED (catalog) | NOT VERIFIED |
 | thermal_compliance | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | SUPPORTED | UNSUPPORTED (component) | SUPPORTED | SUPPORTED |
@@ -164,6 +166,19 @@ Kaynağı, sayfası ve lisansı bu çalışmada okunmamış gerçek malzeme değ
 
 Gerekçe ve kanıt (yalnız boş olmayanlar):
 
+- `axis_tilt` × `elasticity`: SUPPORTED — tested with physics elasticity [test_mass_distribution.py::test_dm10_responses_and_their_derivatives]
+- `axis_tilt` × `elasticity_gmg`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
+- `axis_tilt` × `modal`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
+- `axis_tilt` × `nonlinear_elasticity`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
+- `axis_tilt` × `tensor_elasticity`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
+- `axis_tilt` × `thermoelastic`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
+- `axis_tilt` × `transient_heat`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
+- `axis_tilt` × `dynamics_newmark`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
+- `axis_tilt` × `plate`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
+- `axis_tilt` × `heat_conduction`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
+- `axis_tilt` × `flow`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
+- `axis_tilt` × `conjugate_heat`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
+- `axis_tilt` × `thermomechanical`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
 - `buckling` × `elasticity`: SUPPORTED [test_buckling.py::test_gradient_buckling_ks; test_independent_buckling.py::test_load_factors_equal_the_dense_independent_solution]
 - `buckling` × `elasticity_gmg`: UNSUPPORTED — buckling needs plain Elasticity (direct solver)
 - `buckling` × `modal`: UNSUPPORTED — needs the static state u; physics modal solves an eigenproblem only
@@ -557,6 +572,19 @@ Gerekçe ve kanıt (yalnız boş olmayanlar):
 - `scenario_compliance` × `heat_conduction`: UNSUPPORTED — needs the static state u (displacements); the state of heat_conduction is the nodal temperature
 - `scenario_compliance` × `flow`: UNSUPPORTED — needs the static state u (displacements); the state of flow is velocity and pressure
 - `scenario_compliance` × `conjugate_heat`: UNSUPPORTED — needs the static state u (displacements); the state of conjugate_heat is velocity, pressure and temperature
+- `spin_stability` × `elasticity`: SUPPORTED — tested with physics elasticity [test_mass_distribution.py::test_dm10_responses_and_their_derivatives]
+- `spin_stability` × `elasticity_gmg`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
+- `spin_stability` × `modal`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
+- `spin_stability` × `nonlinear_elasticity`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
+- `spin_stability` × `tensor_elasticity`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
+- `spin_stability` × `thermoelastic`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
+- `spin_stability` × `transient_heat`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
+- `spin_stability` × `dynamics_newmark`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
+- `spin_stability` × `plate`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
+- `spin_stability` × `heat_conduction`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
+- `spin_stability` × `flow`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
+- `spin_stability` × `conjugate_heat`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
+- `spin_stability` × `thermomechanical`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
 - `stress` × `elasticity`: SUPPORTED [test_stress.py::test_gradient_aggregated_stress; test_independent_stress.py::test_s2_von_mises_index]
 - `stress` × `modal`: UNSUPPORTED — needs the static state u; physics modal solves an eigenproblem only
 - `stress` × `nonlinear_elasticity`: NOT VERIFIED — builds; the small-strain stress of the stress response on a large-displacement state is not a verified measure (risk)
