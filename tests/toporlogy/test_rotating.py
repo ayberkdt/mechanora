@@ -204,11 +204,10 @@ def test_ro5_a_disc_at_the_end_of_a_shaft() -> None:
     out = []
     for f in (0.3, 1.0, 2.5):
         O = f * w0
-        z = s.modes(O, 4)
-        seen = np.sort(O + np.sign(z.whirl) * z.lam.imag)
-        p = plain.modes(O, 4)
-        out.append((f, seen / w0, theory(O) / w0, float(np.abs(seen / theory(O) - 1).max()), float(np.abs(np.abs(z.whirl) - 1).max()),
-                    float(np.abs(np.sort(O + np.sign(p.whirl) * p.lam.imag) / theory(O) - 1).max())))
+        z, p = s.modes(O, 6), plain.modes(O, 6)
+        on, op = (np.abs(v.whirl) > 0.5 for v in (z, p))                                                            # twisting does not whirl
+        seen, wrong = (np.sort(O + np.sign(v.whirl[q]) * v.lam.imag[q])[-3:] for v, q in ((z, on), (p, op)))
+        out.append((f, seen / w0, theory(O)[-3:] / w0, float(np.abs(seen / theory(O)[-3:] - 1).max()), float(np.abs(np.abs(z.whirl[on]) - 1).max()), float(np.abs(wrong / theory(O)[-3:] - 1).max())))
     want = brentq(lambda x: np.linalg.det((k - x * x * np.diag([mass, It - Ip])) / np.diag(k)), 0.5 * w0, 1.8 * w0)
     c, X = s.critical_speeds(3)
     low = float(np.abs(s.modes(c[0], 2).lam).min() / c[0])
@@ -236,7 +235,8 @@ def test_ro6_losses_in_the_shaft() -> None:
     w0, out = math.sqrt(k / mass), []
 
     def grow(O: float, s: RotatingStructure) -> float:
-        return float(s.modes(O, 4).lam.real.max() / w0)
+        z = s.modes(O, 4)
+        return float(z.lam.real[np.abs(z.whirl) > 0.5].max() / w0)                                                  # bending; the damper does not feel twisting
     for ratio in (0.0, 0.5, 2.0):
         s = RotatingStructure(m, E, rho, (0, 0, 1), (3.0, 3.0, 0.0), [Bearing(disc, 0.0, ratio * beta * k)], internal=beta)
         want = w0 * (1 + ratio)
@@ -272,27 +272,29 @@ def test_ro7_bearings_that_differ_by_direction() -> None:
         s.modes(O)
     # a flat shaft
     m2, E2, r2, disc2 = rotor(12, (5, 7), shaft=(4, 2), both=True)
+    w1 = float(RotatingStructure(m2, E2, r2, (0, 0, 1), c).modes(0.0, 2).lam.imag.min())
     s2 = RotatingStructure(m2, E2, r2, (0, 0, 1), c, [Bearing(disc2, kb, cb)])
-    V = s2.reduced(4)
-    M, C0, K0, Cp, Kp = s2.small(O, V)
-    n = len(M)
-    Mi = np.linalg.inv(M)
+    V, err, growth = s2.reduced(4), [], []
+    for f in (0.37, 1.5):
+        O = f * w1
+        M, C0, K0, Cp, Kp = s2.small(O, V)
+        n = len(M)
+        Mi = np.linalg.inv(M)
 
-    def rhs(t: float, y: np.ndarray) -> np.ndarray:
-        u, v = y.reshape(2 * n, -1)[:n], y.reshape(2 * n, -1)[n:]
-        q = np.exp(2j * O * t)
-        return np.concatenate([v, -Mi @ ((C0 + 2 * (Cp * q).real) @ v + (K0 + 2 * (Kp * q).real) @ u)]).ravel()
-    top = math.sqrt(float(np.abs(sla.eigvals(K0, M)).max()))
-    mono = sint.solve_ivp(rhs, (0, math.pi / O), np.eye(2 * n).ravel(), method="DOP853", rtol=1e-11, atol=1e-14, max_step=1.0 / top).y[:, -1].reshape(2 * n, 2 * n)
-    mult = np.log(np.linalg.eigvals(mono).astype(complex)) * O / math.pi
-    err = []
-    for h in (1, 2, 3, 5):
-        z, _ = s2.floquet(O, 200, modes=4, harmonics=h)
-        low = mult[np.argsort(-mult.real)][:4]
-        err.append(float(max(np.abs(fold(z) - v).min() for v in fold(low)) / w0))
-    zone = [(f, float(s2.floquet(f * w0, 60, modes=4)[0].real.max() / w0)) for f in (0.6, 0.9, 1.0, 1.1, 1.2, 1.3, 1.5)]
-    print("RO7 round rotor", off, "unround rotor against the monodromy matrix with 1, 2, 3, 5 harmonics", err, "largest growth over the rate", zone)
-    assert off <= 2e-3 and err[2] <= 1e-6 and err[3] <= 1e-7
+        def rhs(t: float, y: np.ndarray, O: float = O, Mi: np.ndarray = Mi, n: int = n, C0: Any = C0, K0: Any = K0, Cp: Any = Cp, Kp: Any = Kp) -> np.ndarray:
+            u, v = y.reshape(2 * n, -1)[:n], y.reshape(2 * n, -1)[n:]
+            q = np.exp(2j * O * t)
+            return np.concatenate([v, -Mi @ ((C0 + 2 * (Cp * q).real) @ v + (K0 + 2 * (Kp * q).real) @ u)]).ravel()
+        top = math.sqrt(float(np.abs(sla.eigvals(K0, M)).max()))
+        mono = sint.solve_ivp(rhs, (0, math.pi / O), np.eye(2 * n).ravel(), method="DOP853", rtol=1e-11, atol=1e-14, max_step=1.0 / top).y[:, -1].reshape(2 * n, 2 * n)
+        mult = np.log(np.linalg.eigvals(mono).astype(complex)) * O / math.pi
+        mult = mult[np.abs(mult.real) > 1e-3 * w1]                                                                # those that feel the bearing
+        growth.append((f, float(mult.real.max() / w1), mult.size))
+        for h in (1, 2, 3, 5):
+            z, _ = s2.floquet(O, 400, modes=4, harmonics=h)
+            err.append(float(max(np.abs(fold(z) - v).min() for v in fold(mult)) / w1))
+    print("RO7 round rotor", off, "unround rotor against the monodromy matrix with 1, 2, 3, 5 harmonics, at two rates", err, "rate, largest real part, exponents compared", growth)
+    assert off <= 2e-3 and max(err[2], err[6]) <= 1e-6 and max(err[3], err[7]) <= 1e-7 and growth[0][1] < 0 < growth[1][1]
 
 
 def test_ro8_a_satellite_that_loses_energy() -> None:
@@ -332,7 +334,7 @@ def test_ro8_a_satellite_that_loses_energy() -> None:
 
 def ring(n: int, R: float, t: float) -> Mesh:
     r = rectangle(n, 1, 1.0, 1.0, "Q9")
-    a, q = 2 * np.pi * r.points[:, 0], R + t * (r.points[:, 1] - 0.5)
+    a, q = -2 * np.pi * r.points[:, 0], R + t * (r.points[:, 1] - 0.5)
     P = np.column_stack([q * np.cos(a), q * np.sin(a)])
     _, first, back = np.unique(np.round(P, 9), axis=0, return_index=True, return_inverse=True)
     return Mesh(P[first], np.asarray(back).reshape(-1)[r.cells], "Q9")
@@ -342,7 +344,7 @@ def test_ro9_waves_on_a_ring() -> None:
     """A thin ring that turns in its plane: the two waves with n periods around are split by 4nΩ/(n² + 1) (Bryan), as the drum of a
     vibrating gyroscope; curved elements on a general mesh."""
     R, t = 1.0, 0.02
-    mesh = ring(48, R, t)
+    mesh = ring(160, R, t)                                                                                      # 48 elements are 3 % too stiff
     model = MeshModal(MeshElasticity(MeshDomain(mesh), D_plane_stress(0.3), []), sigma=-1e-3)
     s = RotatingStructure(model, 1.0, 1.0)
     rest = np.sort(s.modes(0.0, 10).lam.imag)

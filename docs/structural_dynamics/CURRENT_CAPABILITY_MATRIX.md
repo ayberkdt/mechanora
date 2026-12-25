@@ -18,7 +18,7 @@ Sınıf 3 deneysel doğrulama anlamına gelmez: referans kapalı biçim, ikinci 
 | [WP03](#wp03) | Sönüm | 22 | 0 / 4 / 7 / 11 | 19 / 2 / 0 / 1 |
 | [WP04](#wp04) | Zaman alanı ve doğrusal olmayan dinamik | 46 | 0 / 3 / 3 / 40 | 14 / 2 / 2 / 28 |
 | [WP05](#wp05) | Rastgele titreşim ve şok | 25 | 5 / 7 / 1 / 12 | 21 / 4 / 0 / 0 |
-| [WP06](#wp06) | Rotor, aeroelastisite, bağlaşık dinamik | 26 | 0 / 0 / 0 / 26 | 0 / 0 / 0 / 26 |
+| [WP06](#wp06) | Rotor, aeroelastisite, bağlaşık dinamik | 26 | 0 / 0 / 0 / 26 | 11 / 0 / 0 / 15 |
 | [WP07](#wp07) | Yorulma | 50 | 0 / 0 / 20 / 30 | 0 / 0 / 20 / 30 |
 | [WP08](#wp08) | Kırılma ve çatlak büyümesi | 23 | 0 / 9 / 1 / 13 | 0 / 9 / 1 / 13 |
 | [WP09](#wp09) | Kusura duyarlı tasarım | 16 | 3 / 5 / 0 / 8 | 3 / 5 / 0 / 8 |
@@ -289,17 +289,17 @@ Rotor, aeroelastisite, bağlaşık dinamik.
 
 | Madde | Önce | Şimdi | Kod | Test | Dilim | Not |
 |:---|:---:|:---:|:---|:---|:---|:---|
-| Gyroscopic matrices. | 0 | 0 | — | — | — | — |
-| Coriolis effects. | 0 | 0 | — | — | — | — |
-| Centrifugal stiffening. | 0 | 0 | — | — | — | — |
-| Rotating beam dynamics. | 0 | 0 | — | — | — | — |
-| Rotor unbalance response. | 0 | 0 | — | — | — | — |
-| Critical speeds. | 0 | 0 | — | — | — | — |
-| Forward and backward whirl. | 0 | 0 | — | — | — | — |
-| Campbell diagrams. | 0 | 0 | — | — | — | — |
-| Anisotropic bearings. | 0 | 0 | — | — | — | — |
-| Rotor stability. | 0 | 0 | — | — | — | — |
-| Speed-dependent modal analysis. | 0 | 0 | — | — | — | — |
+| Gyroscopic matrices. | 0 | 3 | `fem/rotating.py:RotatingStructure`<br>`solvers/gyroscopic.py:whirl_modes` | `test_rotating.py` | DY17 | — |
+| Coriolis effects. | 0 | 3 | `fem/rotating.py:RotatingStructure` | `test_rotating.py` | DY17 | — |
+| Centrifugal stiffening. | 0 | 3 | `fem/rotating.py:RotatingStructure` | `test_rotating.py` | DY17 | dönmenin gerilmesinde birinci mertebe |
+| Rotating beam dynamics. | 0 | 3 | `fem/rotating.py:RotatingStructure` | `test_rotating.py` | DY17 | katı eleman; kabuk yok |
+| Rotor unbalance response. | 0 | 3 | `fem/rotating.py:RotatingStructure` | `test_rotating.py` | DY17 | — |
+| Critical speeds. | 0 | 3 | `fem/rotating.py:RotatingStructure` | `test_rotating.py` | DY17 | — |
+| Forward and backward whirl. | 0 | 3 | `fem/rotating.py:RotatingModes` | `test_rotating.py` | DY17 | — |
+| Campbell diagrams. | 0 | 3 | `fem/rotating.py:Campbell` | `test_rotating.py` | DY17 | nokta kümesi; hız boyunca mod takibi yok |
+| Anisotropic bearings. | 0 | 3 | `fem/rotating.py:Bearing` | `test_rotating.py` | DY17 | — |
+| Rotor stability. | 0 | 3 | `fem/rotating.py:RotatingStructure`<br>`solvers/gyroscopic.py:whirl_count` | `test_rotating.py` | DY17 | — |
+| Speed-dependent modal analysis. | 0 | 3 | `fem/rotating.py:RotatingStructure` | `test_rotating.py` | DY17 | — |
 | Reduced-order aerodynamic loading. | 0 | 0 | — | — | — | — |
 | Static divergence. | 0 | 0 | — | — | — | — |
 | Flutter. | 0 | 0 | — | — | — | — |

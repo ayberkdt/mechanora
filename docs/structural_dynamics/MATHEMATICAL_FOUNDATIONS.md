@@ -199,3 +199,27 @@ $$P(\sigma_v>s)=\big\langle Q(\tfrac r2,\tfrac{s^2}{2d^{\mathsf T}\Sigma d})\big
 **Darbeler.** Rastgele anlarda n darbe/zaman: κ₄/κ₂² = (E[Y⁴]/E[Y²]²)∫h⁴/(n(∫h²)²) ≈ 1,5ζω/n × büyüklüklerin basıklığı. 1/(ζω) süresine çok darbe düşüyorsa yanıt Gauss'a yakındır.
 
 **Hız ve gerilme.** Tek modda titreşen çubukta σ_max = ρc v_max, dikdörtgen kesitli kirişte √3ρc v_max; boydan bağımsız. Şok spektrumunu hız olarak çizmenin nedeni budur.
+
+## 14. Dönen yapılar (DY17)
+
+Ω sabit hızıyla dönen eksen takımında, m düğümler arası skaler kütle ve J = [e]× ile şekil fonksiyonları için **tam** denklem:
+
+$$M\ddot u+(C+2\Omega\,m\otimes J)\dot u+\big(K+\Omega^2K_\sigma+\Omega^2\,m\otimes J^2\big)u=-\Omega^2(m\otimes J^2)X .$$
+
+K_σ, birim hızın statik gerilmesinden gelir. Rijit hareketler bu mertebede tam çıkar: K_σ(θ×X) = θ×f olduğundan eksen çevresinde dönmek λ = 0, çözümün tamamını eğmek λ = ±iΩ verir.
+
+**Uzayda serbest cisim.** Kararlı dönme yalnız kütle merkezinden geçen asal eksen çevresinde vardır (yükün bileşkesi Ω²m x_⊥ ve momenti −ω×Jω sıfır olmalı). Nütasyon λ = ±iΩ√((C−A)(C−B)/(AB)). İç kayıpla birinci mertebede
+
+$$\delta\lambda=\frac{(T_0r)^{\mathsf H}K^{+}(T_0r)}{(1+i\omega_n\beta)\;r^{\mathsf H}(2i\omega_nM+2\Omega G)r},\qquad T_0=\lambda^2M+2\lambda\Omega G+\Omega^2(K_\sigma+S).$$
+
+Paydanın işareti dönme ekseni en büyük momente aitse artı, en küçüğe aitse eksidir: enerji kaybeden cisim ikinci durumda **ayrılır**. Modülün özdeğeri bu ifadeyle 4e-6'ya kadar aynı.
+
+**Sayım.** C = 0 ve K_T ≻ 0 iken T(iω) = K_T − ω²M + iωG Hermit'tir ve her x için xᴴT(iω)x, ω > 0'da bir kez sıfırdan geçer; ω'nın altındaki frekans sayısı T(iω)'nın negatif özdeğer sayısıdır. Gerçel hâli iki kat boyutlu simetrik matristir.
+
+**Kritik hız.** Dengesizlik dönen takımda durur; kritik hız (K + Ω²(K_σ + S))φ = 0 burkulma biçiminde özdeğer problemidir, diyagram taramak gerekmez.
+
+**Yatak.** Sabit takımda k = k₀1 + k₁J + (p S₁ + q S₂); dönen takımda ilk ikisi sabit, sonuncusu e^{±2iΩt} ile döner. Sönüm c dönen takımda ΩcJ yan kuvvetini de verir. Yatak yönlere göre farklıysa Floquet üsleri Hill yöntemiyle bulunur.
+
+**İçten sönümlü mil.** Eşik hız Ω* = ω₀(1 + c_dış/(βk)); üstünde ileri dönme (forward whirl) büyür.
+
+**Halka.** n dalgalı iki ilerleyen dalga 4nΩ/(n²+1) kadar ayrılır (Bryan); titreşimli jiroskobun ilkesi.

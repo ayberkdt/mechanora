@@ -6125,6 +6125,47 @@
   "resonances": "resonances(fr,force,place,lo,hi,kind,k,corrections,rtol)",
   "separation": "separation(frequencies,excitations)"
  },
+ "toporlogy.fem.rotating": {
+  "Bearing": {
+   "attrs": [
+    "damping",
+    "split",
+    "stiffness"
+   ],
+   "class": "Bearing"
+  },
+  "Campbell": {
+   "attrs": [
+    "stable"
+   ],
+   "class": "Campbell"
+  },
+  "RotatingModes": {
+   "attrs": [
+    "below",
+    "counted",
+    "frequency",
+    "growth",
+    "seen_from_outside"
+   ],
+   "class": "RotatingModes"
+  },
+  "RotatingStructure": {
+   "attrs": [
+    "campbell",
+    "critical_speeds",
+    "floquet",
+    "matrices",
+    "modes",
+    "reduced",
+    "response",
+    "small",
+    "southwell",
+    "whirl"
+   ],
+   "class": "RotatingStructure"
+  }
+ },
  "toporlogy.fem.shell": {
   "DRILL": "<float>",
   "FlatShell": {
@@ -9723,6 +9764,15 @@
    ],
    "class": "BlackBoxTransfer"
   }
+ },
+ "toporlogy.solvers.gyroscopic": {
+  "WhirlModes": {
+   "attrs": [],
+   "class": "WhirlModes"
+  },
+  "mass_orthonormal": "mass_orthonormal(V,A,M)",
+  "whirl_count": "whirl_count(M,G,K,omega)",
+  "whirl_modes": "whirl_modes(M,C,K,k,inverse,start,tol,rounds,most)"
  },
  "toporlogy.solvers.imperfection": {
   "ImperfectProblem": {

@@ -3252,121 +3252,167 @@
 "section": "6.1. Rotordynamics",
 "item": "Gyroscopic matrices.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
+"now": 3,
+"code": [
+"fem/rotating.py:RotatingStructure",
+"solvers/gyroscopic.py:whirl_modes"
+],
+"tests": [
+"test_rotating.py"
+],
 "note": "",
-"slice": ""
+"slice": "DY17"
 },
 {
 "wp": "WP06",
 "section": "6.1. Rotordynamics",
 "item": "Coriolis effects.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
+"now": 3,
+"code": [
+"fem/rotating.py:RotatingStructure"
+],
+"tests": [
+"test_rotating.py"
+],
 "note": "",
-"slice": ""
+"slice": "DY17"
 },
 {
 "wp": "WP06",
 "section": "6.1. Rotordynamics",
 "item": "Centrifugal stiffening.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
-"note": "",
-"slice": ""
+"now": 3,
+"code": [
+"fem/rotating.py:RotatingStructure"
+],
+"tests": [
+"test_rotating.py"
+],
+"note": "dönmenin gerilmesinde birinci mertebe",
+"slice": "DY17"
 },
 {
 "wp": "WP06",
 "section": "6.1. Rotordynamics",
 "item": "Rotating beam dynamics.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
-"note": "",
-"slice": ""
+"now": 3,
+"code": [
+"fem/rotating.py:RotatingStructure"
+],
+"tests": [
+"test_rotating.py"
+],
+"note": "katı eleman; kabuk yok",
+"slice": "DY17"
 },
 {
 "wp": "WP06",
 "section": "6.1. Rotordynamics",
 "item": "Rotor unbalance response.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
+"now": 3,
+"code": [
+"fem/rotating.py:RotatingStructure"
+],
+"tests": [
+"test_rotating.py"
+],
 "note": "",
-"slice": ""
+"slice": "DY17"
 },
 {
 "wp": "WP06",
 "section": "6.1. Rotordynamics",
 "item": "Critical speeds.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
+"now": 3,
+"code": [
+"fem/rotating.py:RotatingStructure"
+],
+"tests": [
+"test_rotating.py"
+],
 "note": "",
-"slice": ""
+"slice": "DY17"
 },
 {
 "wp": "WP06",
 "section": "6.1. Rotordynamics",
 "item": "Forward and backward whirl.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
+"now": 3,
+"code": [
+"fem/rotating.py:RotatingModes"
+],
+"tests": [
+"test_rotating.py"
+],
 "note": "",
-"slice": ""
+"slice": "DY17"
 },
 {
 "wp": "WP06",
 "section": "6.1. Rotordynamics",
 "item": "Campbell diagrams.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
-"note": "",
-"slice": ""
+"now": 3,
+"code": [
+"fem/rotating.py:Campbell"
+],
+"tests": [
+"test_rotating.py"
+],
+"note": "nokta kümesi; hız boyunca mod takibi yok",
+"slice": "DY17"
 },
 {
 "wp": "WP06",
 "section": "6.1. Rotordynamics",
 "item": "Anisotropic bearings.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
+"now": 3,
+"code": [
+"fem/rotating.py:Bearing"
+],
+"tests": [
+"test_rotating.py"
+],
 "note": "",
-"slice": ""
+"slice": "DY17"
 },
 {
 "wp": "WP06",
 "section": "6.1. Rotordynamics",
 "item": "Rotor stability.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
+"now": 3,
+"code": [
+"fem/rotating.py:RotatingStructure",
+"solvers/gyroscopic.py:whirl_count"
+],
+"tests": [
+"test_rotating.py"
+],
 "note": "",
-"slice": ""
+"slice": "DY17"
 },
 {
 "wp": "WP06",
 "section": "6.1. Rotordynamics",
 "item": "Speed-dependent modal analysis.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
+"now": 3,
+"code": [
+"fem/rotating.py:RotatingStructure"
+],
+"tests": [
+"test_rotating.py"
+],
 "note": "",
-"slice": ""
+"slice": "DY17"
 },
 {
 "wp": "WP06",

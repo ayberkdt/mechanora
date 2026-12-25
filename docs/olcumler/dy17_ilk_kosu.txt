@@ -1,0 +1,136 @@
+RO1 resultants (force, moment) (1.4284516179550801e-15, 3.6142913275824333e-16) symmetry (G, S, K stress) (0.0, 0.0, 0.0) neutral motions (tilt, turn), equilibrium {0: (1.9526839458700226e-13, 1.1170984534667147e-13, 9.305597459978462e-15), 1: (1.9870976614065796e-13, 1.241838205283708e-13, 1.742676564857768e-14), 2: (2.0252640016748743e-13, 1.665957409860022e-13, 1.6848332879447282e-14)}
+.RO2 (rigid value, error at 1e4, 1e5, ratio, extrapolated, tilt, turn) {0: (0.5618324162179297j, np.float64(6.665585138154739e-05), np.float64(6.6675149719154075e-06), np.float64(9.997105617656958), np.float64(2.1442642636438606e-09), 5.2986857067743156e-11, 0.0), 1: (0.4841525222965309, np.float64(0.0002153833336910882), np.float64(2.1543209779484318e-05), np.float64(9.997736451334127), np.float64(5.418233750553725e-09), 1.7338823641223927e-11, 0.0), 2: (0.6903720452649036j, np.float64(5.469490000942212e-05), np.float64(5.469428858374122e-06), np.float64(10.000111789676168), np.float64(6.800550915720064e-11), 5.582900154326096e-12, 0.0)}
+.RO3 at rest 3.5155672352520146 theory 3.5160152685884185 (rate, flapping, theory, difference, plane relation) [(3.0, 4.796823785152637, 4.797278532326822, 3.263786732587981e-05, 0.00028290135238950853), (6.0, 7.359802325863685, 7.360373019305127, 4.989686598366738e-05, 0.0004507910578892549), (12.0, 13.16919679473899, 13.170150487470549, 5.502025966452884e-05, 0.0008878134408989435)] Southwell (1.193176524721733, -0.0) theory 1.1930401080174846
+.RO4 wrong counts 0 of 39 lowest eight against all 1.0480547227694006e-14 critical 0.39962247341672114
+.RO5 (rate, seen from outside, theory, difference, whirl - 1, difference without stress) [(0.3, array([-0.98860165,  1.01140864,  3.14984803, 10.2043925 ]), array([-9.68719954, -0.98860125,  1.01140824, 10.20439255]), 2.114319125645213, 0.9999999978521328, 2.098663422154607), (1.0, array([-0.96207754,  1.03802885,  3.84984803, 10.84778601]), array([-9.12373737, -0.96207715,  1.03802845, 10.84778606]), 2.7088078014701447, 0.9999999928404336, 2.534237425362129), (2.5, array([-0.9059063 ,  1.09475857,  5.34984795, 12.36875111]), array([-8.05760348, -0.90590592,  1.09475819, 12.36875121]), 3.886785066838459, 0.9999999821609723, 2.5332704287158343)] critical [1.03953065e+00 1.03953129e+00 4.28836621e+04] theory 1.0395306090930785 lowest frequency there 0.0 turning load [-2.613788687710894e-07, -1.8568919111228155e-06, -7.014862579701742e-09]
+FRO6 (outside over inside damping, threshold against theory, growth below, above) [(0.0, 1.6721550022413822e-06, -0.004763135376092387, 0.005191099563618379), (0.5, 5.298887750804226e-07, -0.004763138057916504, 0.007784675777318428), (2.0, 6.763511162244384e-07, -0.004763135393703481, 0.015548126807257177)] damping that stands still [-1.4396284190387174e-12, 1.0189558353266748e-12, 4.4223662914125294e-13]
+FRO7 round rotor 1.8264946843897444e-08 unround rotor against the monodromy matrix with 1, 2, 3, 5 harmonics [2.2068009442560636e-14, 5.439011043738227e-13, 2.0420524158376516e-13, 1.2749786823561096e-13] largest growth over the rate [(0.6, 2.3737075384230066e-14), (0.9, 7.800050527064241e-12), (1.0, 2.732629437576501e-12), (1.1, 5.263060363355304e-15), (1.2, 4.696264800024661e-14), (1.3, 1.0638462527007653e-13), (1.5, 1.3117153335817075e-13)]
+.RO8 (growth, from the lost energy, difference, difference with the shift of the frequency) {'smallest': [(np.float64(5.837030008511089e-08), np.float64(5.841641784012847e-08), np.float64(-0.0007894656454936477), np.float64(0.0004882700123297278)), (np.float64(1.1674072724991584e-07), np.float64(1.1683272783469509e-07), np.float64(-0.0007874555912913417), np.float64(0.00048827073012947295)), (np.float64(5.8438639416061894e-09), np.float64(5.841641784012788e-09), np.float64(0.000380399496505035), np.float64(4.560319983079036e-05))], 'largest': [(np.float64(-5.545048507229178e-08), np.float64(-5.545352202332127e-08), np.float64(-5.476570141405013e-05), np.float64(2.9583389464224378e-05)), (np.float64(-1.1090092648415418e-07), np.float64(-1.109068843408093e-07), np.float64(-5.371944844123622e-05), np.float64(2.9583944204731723e-05)), (np.float64(-5.543971106072533e-09), np.float64(-5.545352202332559e-09), np.float64(-0.00024905474163483543), np.float64(3.906574317000433e-06))]}
+.FRO10 f1 2636.4 Hz at 0 rad/s, 2636.9 Hz at 300; stable; stress of the spin 2.944e+06; first critical speed 43199 rad/s, margin +80.97 frequencies [2636.40631076 2636.46436912 2636.92870752] units (3.8824499171141724e-13, 2.4646951146678475e-14) rows (12, 5)
+.
+=================================== FAILURES ===================================
+____________________ test_ro5_a_disc_at_the_end_of_a_shaft _____________________
+
+    def test_ro5_a_disc_at_the_end_of_a_shaft() -> None:
+        """Whirl speeds of an overhung disc against the two-degree-of-freedom rotor with its gyroscopic moment, seen from outside; without
+        the stress stiffness of the disc they are wrong; critical speed and the answer to a load that turns along."""
+        m, E, rho, _ = rotor(14, (12, 14))
+        s = RotatingStructure(m, E, rho, (0, 0, 1), (3.0, 3.0, 0.0))
+        k, mass, It, Ip = two_dof(m, E, rho, s)
+        w0 = math.sqrt(sla.eigh(k, np.diag([mass, It]), eigvals_only=True)[0])
+    
+        def theory(O: float) -> np.ndarray:
+            q = quadratic_modes(np.diag([mass, It]).astype(complex), np.diag([0, -1j * O * Ip]), k.astype(complex), left=False)
+            return np.sort(q.lam.imag)
+        plain = RotatingStructure(m, E, rho, (0, 0, 1), (3.0, 3.0, 0.0), stress=False)
+        out = []
+        for f in (0.3, 1.0, 2.5):
+            O = f * w0
+            z = s.modes(O, 4)
+            seen = np.sort(O + np.sign(z.whirl) * z.lam.imag)
+            p = plain.modes(O, 4)
+            out.append((f, seen / w0, theory(O) / w0, float(np.abs(seen / theory(O) - 1).max()), float(np.abs(np.abs(z.whirl) - 1).max()),
+                        float(np.abs(np.sort(O + np.sign(p.whirl) * p.lam.imag) / theory(O) - 1).max())))
+        want = brentq(lambda x: np.linalg.det((k - x * x * np.diag([mass, It - Ip])) / np.diag(k)), 0.5 * w0, 1.8 * w0)
+        c, X = s.critical_speeds(3)
+        low = float(np.abs(s.modes(c[0], 2).lam).min() / c[0])
+        b = np.zeros(s.ndof)
+        R = rigid_motions(s.nodes, BodyMotion(m.whole_mass(np.where(rho > 0.5, 1.0, 0.0)), s.nodes).centre)
+        b[:] = np.asarray(m.whole_mass(np.where(rho > 0.5, 1.0, 0.0)) @ R[:, 0]) / mass                                    # a unit force on the disc
+        ans = []
+        for f in (0.5, 0.9, 1.5):
+            O = f * want
+            u = s.response(O, b) - s.response(O)
+            ans.append(float((b @ u) / np.linalg.solve(k - O * O * np.diag([mass, It - Ip]), [1.0, 0.0])[0] - 1))
+        print("RO5 (rate, seen from outside, theory, difference, whirl - 1, difference without stress)", out, "critical", c / w0, "theory", want / w0, "lowest frequency there", low, "turning load", ans)
+>       assert all(v[3] <= 2e-3 and v[4] <= 1e-3 for v in out) and out[2][5] >= 0.05
+E       assert (False)
+E        +  where False = all(<generator object test_ro5_a_disc_at_the_end_of_a_shaft.<locals>.<genexpr> at 0x7f50254557d0>)
+
+tests/toporlogy/test_rotating.py:224: AssertionError
+_________________________ test_ro6_losses_in_the_shaft _________________________
+
+    def test_ro6_losses_in_the_shaft() -> None:
+        """A disc in the middle of a shaft that loses energy: the forward whirl grows beyond ω₀(1 + c/(βk)), c the damping from outside; below
+        it everything dies out; losses that stand still never do harm."""
+        m, E, rho, disc = rotor(14, (6, 8), both=True)
+        beta = 0.5
+        s0 = RotatingStructure(m, E, rho, (0, 0, 1), (3.0, 3.0, 0.0))
+        k, mass, *_ = two_dof(m, E, rho, s0)
+        k = 1.0 / np.linalg.inv(k)[0, 0]
+        w0, out = math.sqrt(k / mass), []
+    
+        def grow(O: float, s: RotatingStructure) -> float:
+            return float(s.modes(O, 4).lam.real.max() / w0)
+        for ratio in (0.0, 0.5, 2.0):
+            s = RotatingStructure(m, E, rho, (0, 0, 1), (3.0, 3.0, 0.0), [Bearing(disc, 0.0, ratio * beta * k)], internal=beta)
+            want = w0 * (1 + ratio)
+            lo, hi = 0.9 * want, 1.1 * want
+            out.append((ratio, brentq(lambda x, s=s: grow(x, s), lo, hi, xtol=1e-6 * w0) / want - 1, grow(0.5 * want, s), grow(1.5 * want, s)))
+        outer = RotatingStructure(m, E, rho, (0, 0, 1), (3.0, 3.0, 0.0), [Bearing(disc, 0.0, 0.1 * mass * w0)])
+        still = [grow(f * w0, outer) for f in (0.5, 1.5, 4.0)]
+        print("RO6 (outside over inside damping, threshold against theory, growth below, above)", out, "damping that stands still", still)
+>       assert all(abs(v[1]) <= 2e-3 and v[2] < 0 < v[3] for v in out) and max(still) < 0
+E       assert (True and 1.0189558353266748e-12 < 0)
+E        +  where True = all(<generator object test_ro6_losses_in_the_shaft.<locals>.<genexpr> at 0x7f5025485620>)
+E        +  and   1.0189558353266748e-12 = max([-1.4396284190387174e-12, 1.0189558353266748e-12, 4.4223662914125294e-13])
+
+tests/toporlogy/test_rotating.py:248: AssertionError
+___________________________ test_ro9_waves_on_a_ring ___________________________
+
+    def test_ro9_waves_on_a_ring() -> None:
+        """A thin ring that turns in its plane: the two waves with n periods around are split by 4nΩ/(n² + 1) (Bryan), as the drum of a
+        vibrating gyroscope; curved elements on a general mesh."""
+        R, t = 1.0, 0.02
+        mesh = ring(48, R, t)
+>       model = MeshModal(MeshElasticity(MeshDomain(mesh), D_plane_stress(0.3), []), sigma=-1e-3)
+                                         ^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_rotating.py:346: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/toporlogy/optimization/mesh_study.py:69: in __init__
+    geo = ElasticProblem(mesh, np.eye(k)).geom                   # geometry only (D unused)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/mesh/problem.py:279: in __init__
+    super().__init__(mesh, mesh.dim, thickness, degree, solver)
+src/toporlogy/fem/mesh/problem.py:137: in __init__
+    self.geom = kn.geometry(self.ref, mesh.cell_points(), rule(self.ref.cell, self.degree))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/mesh/kernels.py:115: in geometry
+    check_jacobian(np.concatenate([detJ, np.linalg.det(Jn)], axis=1), element_scale(ref, X), cells)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+detJ = array([[-0.0006498 , -0.00065487, -0.00065994, -0.00064897, -0.00065403,
+        -0.0006591 , -0.0006498 , -0.00065487...      -0.00064888, -0.00066199, -0.00066199, -0.00064749, -0.00065543,
+        -0.00066057, -0.00065543, -0.00065403]])
+scale = array([0.01745419, 0.01745419, 0.01745419, 0.01745419, 0.01745419,
+       0.01745419, 0.01745419, 0.01745419, 0.017454...1745419,
+       0.01745419, 0.01745419, 0.01745419, 0.01745419, 0.01745419,
+       0.01745419, 0.01745419, 0.01745419])
+cells = None, what = ''
+
+    def check_jacobian(detJ: np.ndarray, scale: np.ndarray, cells: np.ndarray | None = None, what: str = "") -> None:
+        """Raise if any detJ (ne, npts) is negative or ≈ 0 relative to the cell scale (ne,). ``cells``: global cell
+        numbers for the message (default 0 … ne − 1)."""
+        ids = np.arange(len(detJ)) if cells is None else np.asarray(cells)
+        rel = detJ / scale[:, None]
+        neg = (rel < -DETJ_TOL).any(axis=1)
+        if neg.any():
+            bad = ids[neg]
+>           raise InvertedElementError(f"{int(neg.sum())} inverted cell(s){what} (detJ < 0 at a quadrature point or "
+                                       f"node), first: {bad[:10].tolist()}; min detJ/s_e = {rel.min():.3e}", bad)
+E           toporlogy.fem.mesh.kernels.InvertedElementError: 48 inverted cell(s) (detJ < 0 at a quadrature point or node), first: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]; min detJ/s_e = -3.793e-02
+
+src/toporlogy/fem/mesh/kernels.py:73: InvertedElementError
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+FAILED tests/toporlogy/test_rotating.py::test_ro5_a_disc_at_the_end_of_a_shaft
+FAILED tests/toporlogy/test_rotating.py::test_ro6_losses_in_the_shaft - asser...
+FAILED tests/toporlogy/test_rotating.py::test_ro9_waves_on_a_ring - toporlogy...
+3 failed, 7 passed in 34.52s

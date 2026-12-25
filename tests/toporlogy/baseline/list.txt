@@ -229,7 +229,7 @@ schedule  - continuation schedule (4)
   robust_continuation         beta0=1.0  beta_max=32.0  every=50  tol=null  volume_every=20
                               target=null  update_volume=true
 
-post  - post-processing step after the run (20)
+post  - post-processing step after the run (21)
   bolt_check            positions=? [length]  axis=?  thread=?  bolt_E=? [force/length^2]
                         bolt_Ftu=? [force/length^2]  bolt_Fty=? [force/length^2]
                         bolt_Fsu=? [force/length^2]  grip_thickness=? [length]
@@ -238,6 +238,9 @@ post  - post-processing step after the run (20)
                         torque=null [force*length]  nut_factor=null  preload=null [force]
                         scatter=0.35  relaxation=0.05  count=1  load_plane=1.0  friction=null
                         threads_in_shear=true  where=null  volume=constraint  threshold=0.5
+  campbell              rates=?  axis=z  point=null [length]  n_modes=6  critical=2  internal=0.0
+                        added_mass=0.0 [mass]  added_mass_at=null  allowable=null [force/length^2]
+                        safety=1.0  volume=constraint  threshold=0.5
   connectivity_gate     threshold=0.5  connectivity=face  robust_thresholds=[0.3, 0.7]
                         erosion=true  voids=fail  repair=none  section=2
   damage_check          size=?  stride=null  protect=["loads"]  loss=1.0  floor=1e-09

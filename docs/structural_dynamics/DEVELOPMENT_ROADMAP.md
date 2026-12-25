@@ -27,7 +27,8 @@ Kabul ölçütleri ilk koşudan önce `docs/foundations/prereg/DY*.md` içinde s
 | DY14 | Rezonansa dayanıklı tasarım | WP02, WP12 | yalnız frekans yükseltmenin yetmediği örnek |
 | DY15 | Zaman integrasyonu: genelleştirilmiş-α ailesi, spektral özellikler | WP04 | mertebe, sayısal sönüm eğrisi kuramla |
 | DY16 | Çok eksenli rastgele titreşim: çapraz spektrum matrisi | WP05 | Lyapunov ve zaman benzetimi ile |
-| DY17+ | Rotor, spektral ve çok eksenli yorulma, harmonik denge, Bloch dalgaları, kusurlu göçme, demonstrasyonlar | WP04–WP12, WP17 | sırası DY16'dan sonra yazılır |
+| DY17 | Dönen yapılar: girdap (whirl), sayım, kritik hız, yataklar, iç sönüm, uzayda dönen esnek cisim | WP06, EK | iki serbestlik dereceli rotor, gerilmeli kiriş kuramı, Bryan halkası, serbest dönen rijit cisim |
+| DY18+ | Harmonik denge ve devam (continuation), spektral ve çok eksenli yorulma, Bloch dalgaları, kusurlu göçme, demonstrasyonlar | WP04–WP12, WP17 | aşağıda "Yapılmayanlar" |
 
 ## Sprintlere eşleme
 
@@ -38,7 +39,8 @@ Kabul ölçütleri ilk koşudan önce `docs/foundations/prereg/DY*.md` içinde s
 | B | DY10–DY13 |
 | D (lineer dinamik tasarım) | DY9'un tasarım bölümü, DY14 |
 | C | DY15, DY16 |
-| E–H | DY17+ |
+| (E'den önce) WP06 rotor bölümü | DY17 |
+| E–H | DY18+ |
 
 ## Kural
 
