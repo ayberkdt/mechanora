@@ -126,3 +126,17 @@ $$H=\sum_{i\le k}\frac{c_ib_i}{g\lambda_i-\omega^2+i\omega\alpha}+\frac1g\sum_{j
 N sayımla bulunur (altında tam k mod vardır); iki toplam düzeltme vektörlerinin kütlesidir. Sınır ayrık yapı içindir, ağ hatasını kapsamaz.
 
 **Çevrim boyunca en büyük değer.** y = Re(x e^{iωt}) için max yᵀVy = ½(xᴴVx + |xᵀVx|).
+
+## 9. Rezonans, kutup, sıfır ve kanıtlı tepe (DY12)
+
+Bir rezonansın üç frekansı vardır: √λ (sönümsüz), Im s (sönümlü serbest titreşim), yanıtın en büyük olduğu frekans. Salınıcıda ω, ω√(1 − ζ²) ve yer değiştirme için ω√(1 − 2ζ²), hız için ω, ivme için ω/√(1 − 2ζ²).
+
+**Kutup.** T(s)x = 0, xᵀT′(s)x = 1; kutbun paydası (cᵀx)(xᵀb)/(iω − s). Eşit kutuplarda vektörler x_iᵀT′x_j = δ_ij olacak biçimde seçilir. **Sıfır.** cᵀT(s)⁻¹b = 0 ⇔ [[T(s), b], [cᵀ, 0]] tekil. Kuvvet ve gözlem aynı yerdeyse sıfırlar, o yerin tutulduğu yapının doğal frekanslarıdır.
+
+**Bantta en büyük değer.** Bir aralıkta f(m + δ) = f₀ + f₁δ + r, |δ| ≤ h, |r| ≤ R. Toplam, çarpım ve tersleme bu biçimi korur:
+
+$$R_{1/f}=\frac1{|f_0|}\Big(\frac{R_f}{|f_0|}+\frac{U^2}{1-U}\Big),\qquad U=\frac{|f_1|h+R_f}{|f_0|}<1 .$$
+
+‖f₀ + f₁δ‖ δ'da dışbükeydir, en büyüğü uçtadır; R eklenince aralığın tamamı için üst sınır olur. Dallan-sınırla ile en büyük değer [alt, üst] arasında bulunur, dışarıda bırakılan modların sınırı içindedir.
+
+**Yarı güç genişliği.** y = (ω₂² − ω₁²)/(ω₂² + ω₁²): yapısal sönümde η = y, viskoz sönümde ζ = sin(½ arctan y); ikisi de tek rezonans için kesindir.

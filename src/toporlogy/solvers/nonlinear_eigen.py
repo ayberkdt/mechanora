@@ -12,6 +12,8 @@ The vectors are scaled to xᵀT′(s)x = 1. Then the response near the pole is x
 For one place that is pushed and watched, they are the natural frequencies of the structure with this place held. For
 two places there may be zeros far from the axis, in pairs ±, which turn the phase without a dip.
 
+A group of equal poles gets vectors with xᵢᵀT′(s)xⱼ = 0, so that the residues add up there too.
+
 **What is not claimed:** that all poles in a region were found. The small problem holds one for each undamped mode that
 was given (the count of those has a proof); a material whose own relaxation is as fast as the vibration adds real poles,
 which :func:`~toporlogy.core.damping.internal_variables` together with
@@ -20,6 +22,7 @@ meet on the real axis, and gyroscopic systems are refused or do not converge; th
 """
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Any
 
@@ -94,22 +97,61 @@ class _Small:
         r = np.sqrt(w[up].astype(complex))
         return np.where(r.imag < 0.0, -r, r), Y[:, up]
 
-    def solve(self, s: complex, place: int | None) -> tuple[complex, np.ndarray]:
-        """The pole number ``place``, or the one next to ``s`` (None), with its vector."""
-        j = 0
+    def settle(self, s: complex, place: int | None) -> tuple[complex, np.ndarray]:
+        """Pole number ``place``, or the one next to ``s`` (None), to seven digits, with its vector."""
         for _ in range(80):
             r, Y = self.roots(s)
             j = place if place is not None else int(np.argmin(np.abs(r - s))) if r.size else 0
             if j >= int(r.size):
                 raise RuntimeError(f"the reduced problem has {r.size} poles only")
-            change, s, y = abs(r[j] - s), complex(r[j]), Y[:, j]
+            change, s = abs(r[j] - s), complex(r[j])
             if change <= 1e-7 * abs(s):
-                break
-        else:
-            raise RuntimeError(f"the pole near s = {s:.6g} does not settle: the damping is too strong for this method, "
-                               "use quadratic_modes")
+                return s, Y[:, j]
+        raise RuntimeError(f"the pole near s = {s:.6g} does not settle: the damping is too strong for this method, use "
+                           "quadratic_modes")
+
+    def solve(self, starts: Sequence[tuple[complex, int | None]]) -> list[tuple[complex, np.ndarray]]:
+        """The poles of all ``starts``. Those that lie together are taken from one solution and finished together, so
+        that a double pole gets two vectors."""
+        rough = [self.settle(s, place) for s, place in starts]
+        out: list[tuple[complex, np.ndarray]] = list(rough)
+        left = set(range(len(starts)))
+        while left:
+            i = min(left)
+            near = 1e-5 * abs(rough[i][0])
+            g = [i] if starts[i][1] is None else sorted(
+                j for j in left if starts[j][1] is not None and abs(rough[j][0] - rough[i][0]) <= near)
+            left -= set(g)
+            if len(g) == 1:
+                out[i] = self._finish(*rough[i])
+                continue
+            s = complex(np.mean([rough[j][0] for j in g]))
+            Y = self.roots(s)[1][:, [int(starts[j][1] or 0) for j in g]]
+            theta = np.zeros(len(g), complex)
+            for _ in range(6):                                                             # inverse iteration in a block
+                A, D = self.stiffness(s) + s * s * self.M, self.rate(s)
+                Y = np.linalg.qr(np.linalg.lstsq(A, D @ Y, rcond=1e-300)[0])[0]
+                L = Y
+                if not self.T.symmetric:
+                    L = np.linalg.qr(np.linalg.lstsq(A.T, D.T @ Y.conj(), rcond=1e-300)[0])[0]
+                theta, Z = sla.eig(L.T @ A @ Y, L.T @ D @ Y)
+                Y = Y @ Z
+                step = complex(theta.mean())
+                if abs(step) <= 1e-15 * abs(s):
+                    break
+                s, theta = s - step, theta - step
+            for j, t, y in zip(g, theta, Y.T, strict=True):
+                out[j] = (s - complex(t), y / np.linalg.norm(y))
+        for (z, _), (_, place) in zip(out, starts, strict=True):
+            if place is not None and abs(z.imag) <= 1e-9 * abs(z):
+                raise RuntimeError(f"a mode does not oscillate any more (pole {z.real:.6g}): it has two real poles, "
+                                   "use quadratic_modes")
+        return out
+
+    def _finish(self, s: complex, y: np.ndarray) -> tuple[complex, np.ndarray]:
+        """Newton's method with right and left vector."""
         z = y
-        for _ in range(8):                                             # Newton with right and left vector
+        for _ in range(8):
             A, D = self.stiffness(s) + s * s * self.M, self.rate(s)
             if not self.T.symmetric:
                 z = _inverse(A.T, D.T @ z)
@@ -133,13 +175,31 @@ def _inverse(A: np.ndarray, b: np.ndarray) -> np.ndarray:
     return np.asarray(x / size) if np.isfinite(size) and size > 0.0 else np.linalg.svd(A)[2][-1].conj()
 
 
-def _span(*blocks: np.ndarray) -> np.ndarray:
+def _span(A: np.ndarray) -> np.ndarray:
     """Orthonormal basis of real columns; columns that add nothing are left out."""
-    A = np.hstack(blocks)
     A = A / np.maximum(np.linalg.norm(A, axis=0), 1e-300)
     Q, R, _ = sla.qr(A, mode="economic", pivoting=True)
     d = np.abs(np.diag(R))
     return np.asarray(Q[:, d > 1e-10 * d[0]])
+
+
+def _widened(V: np.ndarray, A: np.ndarray) -> np.ndarray:
+    """The orthonormal ``V`` and the parts of the columns ``A`` that lie outside of it, however small: a vector that is
+    right to 1e-12 still names the direction of its error to 1e-3."""
+    out = [V]
+    for a in A.T:
+        size = np.linalg.norm(a)
+        r = a
+        for _ in range(3):
+            for W in out:
+                r = r - W @ (W.T @ r)
+        d = np.linalg.norm(r)
+        if d > 1e-15 * size:
+            r = r / d
+            for W in out:
+                r = r - W @ (W.T @ r)
+            out.append((r / np.linalg.norm(r))[:, None])
+    return np.hstack(out)
 
 
 def _backward(T: DynamicStiffness, s: np.ndarray, X: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
@@ -162,7 +222,7 @@ def _refine(T: DynamicStiffness, V: np.ndarray, starts: list[tuple[complex, int 
             widen: Any = None) -> DampedPoles:
     """Rounds of the small problem and inverse iterations in the full one (module notes)."""
     before, small = T.n_factor, _Small(T, V)
-    pairs = [small.solve(s, place) for s, place in starts]
+    pairs = small.solve(starts)
     for turn in range(rounds + 1):
         s = np.array([p[0] for p in pairs])
         X = small.V @ np.stack([p[1] for p in pairs], axis=1)
@@ -175,9 +235,8 @@ def _refine(T: DynamicStiffness, V: np.ndarray, starts: list[tuple[complex, int 
             y = T.factor(s[j]).solve(T.rate(s[j]) @ X[:, j])
             y = y / np.linalg.norm(y)
             more += [y.real, y.imag]
-        small = _Small(T, (_span if widen is None else widen)(small.V, np.stack(more, axis=1)))
-        pairs = [small.solve(complex(s[i]), starts[i][1]) if i in bad else (
-            complex(s[i]), small.V.T @ X[:, i]) for i in range(s.size)]
+        small = _Small(T, (_widened if widen is None else widen)(small.V, np.stack(more, axis=1)))
+        pairs = small.solve([(complex(s[i]), starts[i][1]) for i in range(s.size)])
     if bad.size:
         raise RuntimeError(f"the poles near {s[bad]} have a backward error of {eta[bad].max():.1e} after {rounds} "
                            "rounds")
@@ -187,9 +246,14 @@ def _refine(T: DynamicStiffness, V: np.ndarray, starts: list[tuple[complex, int 
                 a, b = X[:, i], X[:, h]
                 if abs(np.vdot(a, b)) > (1.0 - 1e-9) * np.linalg.norm(a) * np.linalg.norm(b):
                     raise RuntimeError(f"two modes lead to the pole {s[i]:.6g}: use quadratic_modes")
-    scale = np.array([X[:, j] @ (T.rate(s[j]) @ X[:, j]) for j in range(s.size)])
-    if T.symmetric:
-        X = X / np.sqrt(scale.astype(complex))
+    if T.symmetric:                                      # xᵢᵀT′xⱼ = δ inside a group of equal poles
+        left = np.ones(s.size, bool)
+        for i in range(s.size):
+            if left[i]:
+                g = np.flatnonzero(left & (np.abs(s - s[i]) <= 1e-9 * abs(s[i])))
+                left[g] = False
+                G = X[:, g].T @ (T.rate(s[i]) @ X[:, g])
+                X[:, g] = X[:, g] @ np.linalg.inv(sla.sqrtm(0.5 * (G + G.T)))
     return DampedPoles(s, X, eta, T.n_factor - before)
 
 
@@ -231,10 +295,9 @@ def zeros_near(T: DynamicStiffness, b: np.ndarray, c: np.ndarray, V: np.ndarray,
     sides when force and place are not the same."""
     Z = bordered(T, b, c)
 
-    def widen(*blocks: np.ndarray) -> np.ndarray:
-        inner = _span(*(x[:-1] for x in blocks))
-        return sla.block_diag(inner, np.eye(1))
-    W = widen(np.vstack([np.asarray(V, float), np.zeros((1, V.shape[1]))]))
+    def widen(old: np.ndarray, new: np.ndarray) -> np.ndarray:                       # the last unknown stands alone
+        return np.asarray(sla.block_diag(_widened(old[:-1, :-1], new[:-1]), np.eye(1)))
+    W = np.asarray(sla.block_diag(_span(np.asarray(V, float)), np.eye(1)))
     r, _ = _Small(Z, W).roots(0.5j * (lo + hi))
     near = r[(r.imag > 0.8 * lo) & (r.imag < 1.2 * hi) & (np.abs(r.real) < r.imag)]
     if not near.size:

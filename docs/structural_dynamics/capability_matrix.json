@@ -1344,55 +1344,77 @@
 "section": "2.2. Rezonans analizi",
 "item": "Resonance peak detection.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
-"note": "",
-"slice": ""
+"now": 3,
+"code": [
+"fem/resonance.py:band_peak",
+"fem/resonance.py:resonances"
+],
+"tests": [
+"test_resonance.py"
+],
+"note": "bandın tamamı için kanıtla",
+"slice": "DY12"
 },
 {
 "wp": "WP02",
 "section": "2.2. Rezonans analizi",
 "item": "Antiresonance detection.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
+"now": 3,
+"code": [
+"solvers/nonlinear_eigen.py:zeros_near"
+],
+"tests": [
+"test_resonance.py"
+],
 "note": "",
-"slice": ""
+"slice": "DY12"
 },
 {
 "wp": "WP02",
 "section": "2.2. Rezonans analizi",
 "item": "Repeated resonance.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
+"now": 3,
+"code": [
+"solvers/nonlinear_eigen.py:damped_poles",
+"fem/frequency_response.py:Transfer"
+],
+"tests": [
+"test_resonance.py"
+],
 "note": "",
-"slice": ""
+"slice": "DY12"
 },
 {
 "wp": "WP02",
 "section": "2.2. Rezonans analizi",
 "item": "Closely spaced resonances.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
-"note": "",
-"slice": ""
+"now": 3,
+"code": [
+"fem/resonance.py:ResonanceReport"
+],
+"tests": [
+"test_resonance.py"
+],
+"note": "örtüşme ölçüsü",
+"slice": "DY12"
 },
 {
 "wp": "WP02",
 "section": "2.2. Rezonans analizi",
 "item": "Resonant amplification factors.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
+"now": 3,
+"code": [
+"fem/resonance.py:band_peak"
+],
+"tests": [
+"test_resonance.py"
+],
 "note": "",
-"slice": ""
+"slice": "DY12"
 },
 {
 "wp": "WP02",
@@ -1416,37 +1438,48 @@
 "section": "2.2. Rezonans analizi",
 "item": "Half-power bandwidth.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
+"now": 3,
+"code": [
+"fem/resonance.py:half_power",
+"fem/resonance.py:damping_from_width"
+],
+"tests": [
+"test_resonance.py"
+],
 "note": "",
-"slice": ""
+"slice": "DY12"
 },
 {
 "wp": "WP02",
 "section": "2.2. Rezonans analizi",
 "item": "Quality factor.",
 "before": 1,
-"now": 1,
+"now": 3,
 "code": [
-"fem/base_motion.py:BaseMotion"
+"fem/base_motion.py:BaseMotion",
+"fem/resonance.py:ResonanceReport"
 ],
 "tests": [
-"test_base_motion.py"
+"test_base_motion.py",
+"test_resonance.py"
 ],
 "note": "",
-"slice": ""
+"slice": "DY12"
 },
 {
 "wp": "WP02",
 "section": "2.2. Rezonans analizi",
 "item": "Frequency separation margins.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
+"now": 3,
+"code": [
+"fem/resonance.py:separation"
+],
+"tests": [
+"test_resonance.py"
+],
 "note": "",
-"slice": ""
+"slice": "DY12"
 },
 {
 "wp": "WP02",
@@ -1510,11 +1543,16 @@
 "section": "2.2. Rezonans analizi",
 "item": "Frekans aralığı boyunca maksimum tepki.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
-"note": "",
-"slice": ""
+"now": 3,
+"code": [
+"fem/resonance.py:band_peak",
+"solvers/enclosure.py:largest_over"
+],
+"tests": [
+"test_resonance.py"
+],
+"note": "alt ve üst sınırla",
+"slice": "DY12"
 },
 {
 "wp": "WP02",
@@ -1536,22 +1574,32 @@
 "section": "2.2. Rezonans analizi",
 "item": "Pole-zero analysis.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
+"now": 3,
+"code": [
+"solvers/nonlinear_eigen.py:damped_poles",
+"solvers/nonlinear_eigen.py:zeros_near"
+],
+"tests": [
+"test_resonance.py"
+],
 "note": "",
-"slice": ""
+"slice": "DY12"
 },
 {
 "wp": "WP02",
 "section": "2.2. Rezonans analizi",
 "item": "Rezonans kaynaklarının modal ayrıştırılması.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
+"now": 3,
+"code": [
+"fem/frequency_response.py:ModalExpansion",
+"solvers/nonlinear_eigen.py:DampedPoles"
+],
+"tests": [
+"test_resonance.py"
+],
 "note": "",
-"slice": ""
+"slice": "DY12"
 },
 {
 "wp": "WP02",

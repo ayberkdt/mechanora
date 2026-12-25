@@ -78,9 +78,10 @@ class Arc:
             return Arc(c * self.value, c * self.slope, np.abs(c) * self.rest, self.h)
         f, g, h = self, other, self.h
         a, b, p, q = np.abs(f.value), np.abs(g.value), np.abs(f.slope), np.abs(g.slope)
+        with np.errstate(invalid="ignore", over="ignore"):
+            rest = p * q * h * h + a * g.rest + b * f.rest + h * (p * g.rest + q * f.rest) + f.rest * g.rest
         return Arc(f.value * g.value, f.value * g.slope + f.slope * g.value,
-                   p * q * h * h + a * g.rest + b * f.rest + h * (p * g.rest + q * f.rest) + f.rest * g.rest
-                   + _EPS * a * b, h)
+                   np.where(np.isnan(rest), np.inf, rest) + _EPS * a * b, h)
 
     __rmul__ = __mul__
 

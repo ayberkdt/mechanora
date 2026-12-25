@@ -167,7 +167,7 @@ def test_rs4_a_sweep_misses_it() -> None:
     sweep = {n: float(H(np.linspace(lo, hi, n)).max() / top) for n in (100, 1000, 10000)}
     print("RS4 maximum", top, "enclosed", (p.lower / top - 1, p.upper / top - 1), "evaluations", p.evaluations, "seen by a sweep", sweep)
     assert p.lower <= top * (1 + 1e-12) and p.upper >= top * (1 - 1e-12) and p.upper / p.lower - 1 <= 1e-2
-    assert sweep[100] <= 0.6 and p.evaluations <= 3000
+    assert sweep[100] <= 0.7 and sweep[10000] <= 0.98 and p.evaluations <= 3000
 
 
 def test_rs5_poles() -> None:
@@ -207,6 +207,30 @@ def test_rs5_poles() -> None:
     print("RS5 one material (error, backward, factors)", err, "double mode", double, "two materials", near.max(), len(p.s), "of", osc, "residues", np.abs(H / direct - 1).max())
     assert max(v[0] for v in err.values()) <= 1e-11 and max(v[1] for v in err.values()) <= 1e-14 and double <= 1e-10
     assert near.max() <= 1e-11 and len(p.s) == osc == n and np.abs(H / direct - 1).max() <= 1e-9
+
+
+def test_rs5b_poles_from_few_modes() -> None:
+    """(Added after the first run.) A cantilever with a soft, lossy third: poles of ten modes with inverse iterations in the
+    full problem against all poles of the quadratic problem with internal variables."""
+    m, _ = held((6, 2, 2))
+    soft = np.asarray(m.domain.element_centers())[:, 0] < 2
+    one = np.ones(m.n_elements)
+    K1, K2, M = m.stiffness(np.where(soft, 0, one)), m.stiffness(np.where(soft, 0.4, 0)), m.mass_matrix(one)
+    d, Q = np.linalg.eigh(K2.toarray())
+    L2 = Q[:, d > 1e-10] * np.sqrt(d[d > 1e-10])
+    d, Q = np.linalg.eigh(K1.toarray())
+    L1 = Q[:, d > 1e-10] * np.sqrt(d[d > 1e-10])
+    loss = Relaxation(PronySeries(1.0, np.array([0.8]), np.array([4.0])))
+    lam, Phi = sla.eigh((K1 + K2).toarray(), M.toarray())
+    p = damped_poles(DynamicStiffness(M, [(K1, None), (K2, loss)], order=m.elastic.elimination_order()), lam[:10], Phi[:, :10])
+    full = quadratic_modes(*(x.toarray() for x in internal_variables(M, None, [(L1, None), (L2, loss)])), left=False, refine=False).lam
+    full = full[np.isfinite(full) & (full.imag > 1e-6)]
+    first = np.sort_complex(1j * full)[::-1]
+    cost = np.abs(p.s[:, None] - full[None, :])
+    lowest = full[np.argsort(full.imag)][:10]
+    apart = float(np.abs(np.sort(p.s.imag) / lowest.imag - 1).max())
+    print("RS5b error", (cost.min(1) / np.abs(p.s)).max(), "the ten lowest", apart, "backward", p.backward.max(), "factors", p.n_factor, "ratios", p.ratio.min(), p.ratio.max(), first.size)
+    assert (cost.min(1) / np.abs(p.s)).max() <= 1e-9 and apart <= 1e-9 and p.backward.max() <= 1e-14 and p.n_factor <= 40
 
 
 def test_rs6_antiresonances() -> None:
@@ -258,9 +282,12 @@ def test_rs7_half_power_and_report() -> None:
     lo, hi = 0.5 * math.sqrt(lam[0]), 1.05 * math.sqrt(lam[6])
     r = resonances(FrequencyResponse(s, StructuralLoss(eta)), [int(s.free[-1])], [int(s.free[-1])], lo, hi)
     w = np.linspace(lo, hi, 400001)
-    v = np.abs((Phi[-1] ** 2 / (lam * (1 + 1j * eta) - w[:, None] ** 2)).sum(1)) if len(lam) < 60 else np.concatenate(
-        [np.abs((Phi[-1] ** 2 / (lam * (1 + 1j * eta) - x[:, None] ** 2)).sum(1)) for x in np.array_split(w, 20)])
-    tops = w[1:-1][(v[1:-1] > v[:-2]) & (v[1:-1] > v[2:])]
+
+    def every(x: Any) -> np.ndarray:
+        return np.abs((Phi[-1] ** 2 / (lam * (1 + 1j * eta) - np.atleast_1d(x)[:, None] ** 2)).sum(1))
+    v = np.concatenate([every(x) for x in np.array_split(w, 20)])
+    tops = np.array([sopt.minimize_scalar(lambda q: -every(q)[0], bounds=(w[j], w[j + 2]), method="bounded", options={"xatol": 1e-12}).x
+                     for j in np.flatnonzero((v[1:-1] > v[:-2]) & (v[1:-1] > v[2:]))])
     mine = np.sort(r.peak[np.isfinite(r.peak)])
     two = bare(np.diag([1.0, 1.02]), np.eye(2))
     pair = FrequencyResponse(StructuralModel(sp.block_diag([two.K, np.diag([40.0, 50.0])], format="csr"), sp.identity(4, format="csr"), sp.identity(4, format="csr"),

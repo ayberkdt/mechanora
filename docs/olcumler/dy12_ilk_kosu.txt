@@ -1,0 +1,225 @@
+RS1 distance over rest 0.9998257190804536 a tenth of the interval leaves 0.009985449705525623
+.RS2 outside by 0.0 width 9.815801911283728e-07 place over half width 0.0004075066586014427 evaluations from 1e-6 to 0.25 [155, 147, 139, 133, 127, 119, 109, 103, 103, 103]
+.RS3 (lower, upper) over the reference [('-4.5e-09', '4.8e-07', 134), ('-4.1e-09', '4.0e-07', 125), ('3.5e-11', '4.8e-07', 127), ('-2.4e-08', '4.9e-07', 128), ('-1.0e-08', '4.7e-07', 126), ('-1.1e-10', '8.6e-07', 138), ('-3.9e-10', '4.8e-07', 140), ('-8.1e-11', '4.8e-07', 138), ('-1.7e-08', '7.1e-07', 83), ('-3.6e-09', '5.4e-07', 76), ('-7.9e-07', '6.6e-11', 62), ('-6.6e-07', '2.2e-12', 58)]
+.RS4 maximum 85.7029367102718 enclosed (np.float64(-6.2827855630276375e-06), np.float64(3.0537599366997625e-05)) evaluations 145 seen by a sweep {100: 0.6809071219852505, 1000: 0.9605007686611817, 10000: 0.9714449306139935}
+FRS5 one material (error, backward, factors) {'constant loss': (2.5923707672898973e-13, 3.9046849708453446e-16, 0), 'relaxation': (2.5238935144471403e-13, 3.892709487856952e-16, 0), 'fractional': (2.5691423008751734e-13, 3.7139585061982333e-16, 0)} double mode 4.4273143121946095e-13 two materials 1.305024491479049e-15 9 of 9 residues 0.06643568700419863
+FFRS7 (ratio, viscous, structural, usual rule) [(0.001, 5.684341886080802e-14, 8.43769498715119e-14, 5.000009859479349e-07), (0.05, 1.3322676295501878e-15, 8.881784197001252e-16, 0.0012555011963786278), (0.3, 0.0, 1.887379141862766e-15, 0.054092553389455844)] peaks [0.01685255 0.08438193 0.10031761 0.26900082] [0.01685227 0.0843822  0.10031768 0.269001  ] maximum -3.9386945926978e-09 overlap [10.07462855 10.07462855] [1.00478254        nan] row {'mode': 1, 'undamped_hz': 0.002682279273171355, 'damped_hz': 0.0026825809447606668, 'damping_ratio': 0.014994940440582553, 'peak_hz': 0.002682165841045984, 'peak_value': 29721.513602214098, 'half_power_hz': [0.0026415079034730372, 0.002721993012764648], 'quality': 33.32499470589097, 'overlap': 0.05992639806589231, 'residue': [-0.11262940604189575, -7.510316130597036]}
+FF
+=================================== FAILURES ===================================
+__________________________ test_rs4_a_sweep_misses_it __________________________
+
+    def test_rs4_a_sweep_misses_it() -> None:
+        """A cantilever with a loss factor of 1e-3: the proof with few modes contains the maximum of the full model; sweeps of
+        100 to 10 000 frequencies do not reach it."""
+        _, s = held((8, 2, 2), RNG(2).uniform(0.5, 1, 32))
+        lam, Phi = sla.eigh(s.K.toarray(), s.M.toarray())
+        tip = int(s.free[-1])
+        a = Phi[-1] ** 2
+        eta = 1e-3
+        lo, hi = 0.3 * math.sqrt(lam[0]), 1.2 * math.sqrt(lam[6])
+    
+        def H(w: Any) -> np.ndarray:
+            w = np.atleast_1d(w)
+            return np.abs((a / (lam * (1 + 1j * eta) - w[:, None] ** 2)).sum(1) * w ** 2)
+        top = max(-sopt.minimize_scalar(lambda x: -H(x)[0], bounds=(q * (1 - 3 * eta), q * (1 + 3 * eta)), method="bounded", options={"xatol": 1e-12}).fun
+                  for q in np.sqrt(lam[(lam > lo ** 2) & (lam < hi ** 2)]))
+        p = band_peak(FrequencyResponse(s, StructuralLoss(eta)), [tip], [tip], lo, hi, "acceleration", rtol=1e-4)
+        sweep = {n: float(H(np.linspace(lo, hi, n)).max() / top) for n in (100, 1000, 10000)}
+        print("RS4 maximum", top, "enclosed", (p.lower / top - 1, p.upper / top - 1), "evaluations", p.evaluations, "seen by a sweep", sweep)
+        assert p.lower <= top * (1 + 1e-12) and p.upper >= top * (1 - 1e-12) and p.upper / p.lower - 1 <= 1e-2
+>       assert sweep[100] <= 0.6 and p.evaluations <= 3000
+E       assert (0.6809071219852505 <= 0.6)
+
+tests/toporlogy/test_resonance.py:170: AssertionError
+________________________________ test_rs5_poles ________________________________
+
+    def test_rs5_poles() -> None:
+        """Poles of one material against its oscillators, of two materials against the quadratic problem with internal variables;
+        a double mode; residues against the direct solution."""
+        m, s = held((6, 2, 2))
+        lam, Phi = sla.eigh(s.K.toarray(), s.M.toarray())
+        k = 8
+        err = {}
+        for name, g in (("constant loss", ConstantLoss(0.1, 0.2)), ("relaxation", SOFT), ("fractional", FractionalZener(1.0, 0.5, 2.0, 0.5))):
+            T = DynamicStiffness(s.M, [(s.K, g)], order=s.order)
+            p = damped_poles(T, lam[:k], Phi[:, :k])
+            want = np.array([oscillator_poles(g, x)[0] for x in lam[:k]])
+            err[name] = float(np.abs(p.s / want - 1).max()), float(p.backward.max()), p.n_factor
+        double = float(np.diff(lam[:2])[0] / lam[0])
+        rng = RNG(3)
+        n = 9
+        A, Q = rng.normal(size=(n, n)), rng.normal(size=(n, 4))
+        L = np.linalg.cholesky(A @ A.T + np.eye(n))
+        parts = [(L, None), (Q, SOFT)]
+        full = quadratic_modes(*(x.toarray() for x in internal_variables(np.eye(n), 0.05 * np.eye(n), parts)), left=False).lam
+        K = [L @ L.T, Q @ Q.T]
+        l2, P2 = sla.eigh(K[0] + K[1])
+        T = DynamicStiffness(np.eye(n), [(K[0], None), (K[1], SOFT)], 0.05 * np.eye(n))
+        p = damped_poles(T, l2, P2)
+        near = np.abs(p.s[:, None] - full[np.isfinite(full)][None, :]).min(1) / np.abs(p.s)
+        osc = int((np.isfinite(full) & (full.imag > 1e-9)).sum())
+        T = DynamicStiffness(s.M, [(s.K, StructuralLoss(0.05))], order=s.order)
+        p2 = damped_poles(T, lam[:20], Phi[:, :20])
+        b, c = np.eye(s.free.size)[:, -1:], np.eye(s.free.size)[:, [5, -1]]
+        w = np.array([0.9, 1.01]) * math.sqrt(lam[2])
+        z = 1j * w
+        R = p2.residues(b, c)[:, 0]
+        rest = (Phi[[5, -1]][:, 20:] * Phi[-1, 20:]) @ (1 / (lam[20:, None] * (1 + 0.05j) - w ** 2))
+        H = (R[:, :, None] * (1 / (z - p2.s[:, None]) - 1 / (z + p2.s[:, None]))).sum(1) + rest
+        direct = np.stack([c.T @ T.solve(x, b[:, 0]) for x in z], axis=1)
+        print("RS5 one material (error, backward, factors)", err, "double mode", double, "two materials", near.max(), len(p.s), "of", osc, "residues", np.abs(H / direct - 1).max())
+        assert max(v[0] for v in err.values()) <= 1e-11 and max(v[1] for v in err.values()) <= 1e-14 and double <= 1e-10
+>       assert near.max() <= 1e-11 and len(p.s) == osc == n and np.abs(H / direct - 1).max() <= 1e-9
+E       AssertionError: assert (np.float64(1.305024491479049e-15) <= 1e-11 and 9 == 9 and np.float64(0.06643568700419863) <= 1e-09)
+E        +  where np.float64(1.305024491479049e-15) = <built-in method max of numpy.ndarray object at 0x7f6166d09ef0>()
+E        +    where <built-in method max of numpy.ndarray object at 0x7f6166d09ef0> = array([1.30502449e-15, 1.11779867e-15, 6.66924822e-16, 7.04644016e-16,\n       8.76141093e-16, 9.67565529e-16, 1.05956921e-15, 4.45733473e-18,\n       1.02934137e-15]).max
+E        +  and   np.float64(0.06643568700419863) = <built-in method max of numpy.ndarray object at 0x7f6166d099b0>()
+E        +    where <built-in method max of numpy.ndarray object at 0x7f6166d099b0> = array([[0.03585198, 0.01083778],\n       [0.06643569, 0.01320747]]).max
+E        +      where array([[0.03585198, 0.01083778],\n       [0.06643569, 0.01320747]]) = <ufunc 'absolute'>(((array([[ -6.57780751 +1.62606813j,   8.03849569+21.29300619j],\n       [ 25.145143   -6.72166371j, -29.53254427-82.66945133j]]) / array([[ -6.82951173 +1.62867079j,   7.79274868+21.29685783j],\n       [ 23.51990875 -6.72883276j, -30.69726962-82.67182611j]])) - 1))
+E        +        where <ufunc 'absolute'> = np.abs
+
+tests/toporlogy/test_resonance.py:209: AssertionError
+___________________________ test_rs6_antiresonances ____________________________
+
+    def test_rs6_antiresonances() -> None:
+        """At the driving point: the natural frequencies of the structure with this place held, one between any two resonances;
+        with structural damping they turn by the same angle; force and place apart: against a dense pencil."""
+        _, s = held((6, 2, 1), RNG(4).uniform(0.4, 1, 12))
+        K, M = s.K.toarray(), s.M.toarray()
+        n = len(K)
+        lam, Phi = sla.eigh(K, M)
+        j = n - 1
+        keep = np.arange(n) != j
+        held_there = sla.eigh(K[np.ix_(keep, keep)], M[np.ix_(keep, keep)], eigvals_only=True)
+        lo, hi = 0.5 * math.sqrt(lam[0]), math.sqrt(lam[7]) * 1.001
+        want = np.sqrt(held_there[(held_there > lo ** 2) & (held_there < hi ** 2)])
+        e = np.eye(n)
+        V = np.hstack([Phi[:, :14], np.linalg.solve(K, e[:, [j, 4]])])
+        out = {}
+        for eta in (0.0, 0.05):
+            T = DynamicStiffness(s.M, [(s.K, StructuralLoss(eta) if eta else None)], order=s.order)
+>           z = zeros_near(T, e[:, j], e[:, j], V, lo, hi)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_resonance.py:229: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/toporlogy/solvers/nonlinear_eigen.py:242: in zeros_near
+    found = _refine(Z, W, [(complex(x), None) for x in near], tol, rounds, widen).s
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+T = <toporlogy.solvers.dynamic_stiffness.DynamicStiffness object at 0x7f616aee14f0>
+V = array([[-2.58683182e-02,  2.04480793e-02, -3.58906941e-02, ...,
+         3.66649865e-03,  1.74637593e-03,  0.00000000e...00000000e+00,  0.00000000e+00, ...,
+         0.00000000e+00,  0.00000000e+00,  1.00000000e+00]],
+      shape=(109, 17))
+starts = [(0.04867526344001964j, None), (0.0738578660078832j, None), (0.1471344934630945j, None), (0.22335268035003403j, None), (0.23700083650476506j, None), (0.27461576958666434j, None), ...]
+tol = 1e-14, rounds = 8
+widen = <function zeros_near.<locals>.widen at 0x7f616aea31a0>
+
+    def _refine(T: DynamicStiffness, V: np.ndarray, starts: list[tuple[complex, int | None]], tol: float, rounds: int,
+                widen: Any = None) -> DampedPoles:
+        """Rounds of the small problem and inverse iterations in the full one (module notes)."""
+        before, small = T.n_factor, _Small(T, V)
+        pairs = [small.solve(s, place) for s, place in starts]
+        for turn in range(rounds + 1):
+            s = np.array([p[0] for p in pairs])
+            X = small.V @ np.stack([p[1] for p in pairs], axis=1)
+            _, eta = _backward(T, s, X)
+            bad = np.flatnonzero(eta > tol)
+            if not bad.size or turn == rounds:
+                break
+            more = []
+            for j in bad:
+                y = T.factor(s[j]).solve(T.rate(s[j]) @ X[:, j])
+                y = y / np.linalg.norm(y)
+                more += [y.real, y.imag]
+            small = _Small(T, (_span if widen is None else widen)(small.V, np.stack(more, axis=1)))
+            pairs = [small.solve(complex(s[i]), starts[i][1]) if i in bad else (
+                complex(s[i]), small.V.T @ X[:, i]) for i in range(s.size)]
+        if bad.size:
+>           raise RuntimeError(f"the poles near {s[bad]} have a backward error of {eta[bad].max():.1e} after {rounds} "
+                               "rounds")
+E           RuntimeError: the poles near [0.+0.27461002j 0.+0.4000923j  0.+0.53287635j] have a backward error of 3.7e-13 after 8 rounds
+
+src/toporlogy/solvers/nonlinear_eigen.py:182: RuntimeError
+________________________ test_rs7_half_power_and_report ________________________
+
+    def test_rs7_half_power_and_report() -> None:
+        """Damping from the width in closed form; the report of a cantilever: peaks where a fine sweep has them, two resonances
+        that overlap have one peak."""
+        rule = []
+        for z in (0.001, 0.05, 0.3):
+            v = lambda x, z=z: 1 / math.hypot(1 - x * x, 2 * z * x)                                                       # noqa: E731
+            a = half_power(v, math.sqrt(1 - 2 * z * z), (0.0, 5.0))
+            t = lambda x, z=z: 1 / math.hypot(1 - x * x, 2 * z)                                                           # noqa: E731
+            b = half_power(t, 1.0, (0.0, 5.0))
+            assert b is not None
+            rule.append((z, abs(damping_from_width(*a, "viscous") / z - 1) if a else math.nan, abs(damping_from_width(*b) / (2 * z) - 1), (b[1] - b[0]) / (2 * z) - 1))
+        _, s = held((8, 2, 1), RNG(5).uniform(0.5, 1, 16))
+        lam, Phi = sla.eigh(s.K.toarray(), s.M.toarray())
+        eta = 0.03
+        lo, hi = 0.5 * math.sqrt(lam[0]), 1.05 * math.sqrt(lam[6])
+        r = resonances(FrequencyResponse(s, StructuralLoss(eta)), [int(s.free[-1])], [int(s.free[-1])], lo, hi)
+        w = np.linspace(lo, hi, 400001)
+        v = np.abs((Phi[-1] ** 2 / (lam * (1 + 1j * eta) - w[:, None] ** 2)).sum(1)) if len(lam) < 60 else np.concatenate(
+            [np.abs((Phi[-1] ** 2 / (lam * (1 + 1j * eta) - x[:, None] ** 2)).sum(1)) for x in np.array_split(w, 20)])
+        tops = w[1:-1][(v[1:-1] > v[:-2]) & (v[1:-1] > v[2:])]
+        mine = np.sort(r.peak[np.isfinite(r.peak)])
+        two = bare(np.diag([1.0, 1.02]), np.eye(2))
+        pair = FrequencyResponse(StructuralModel(sp.block_diag([two.K, np.diag([40.0, 50.0])], format="csr"), sp.identity(4, format="csr"), sp.identity(4, format="csr"),
+                                                 np.arange(4), np.zeros((4, 1)), 1), StructuralLoss(0.1))
+        one = resonances(pair, np.array([1.0, 1.0, 0, 0]), np.array([1.0, 1.0, 0, 0]), 0.5, 2.0, k=2)
+        print("RS7 (ratio, viscous, structural, usual rule)", rule, "peaks", mine, tops, "maximum", r.maximum.value / v.max() - 1, "overlap", one.overlap, one.peak, "row", r.table()[0])
+>       assert max(max(x[1], x[2]) for x in rule) <= 1e-9 and mine.size == tops.size and np.abs(mine / tops - 1).max() <= 1e-5
+E       AssertionError: assert (8.43769498715119e-14 <= 1e-09 and 4 == 4 and np.float64(1.625077653688578e-05) <= 1e-05)
+E        +  where 8.43769498715119e-14 = max(<generator object test_rs7_half_power_and_report.<locals>.<genexpr> at 0x7f6166db0ba0>)
+E        +  and   4 = array([0.01685255, 0.08438193, 0.10031761, 0.26900082]).size
+E        +  and   4 = array([0.01685227, 0.0843822 , 0.10031768, 0.269001  ]).size
+E        +  and   np.float64(1.625077653688578e-05) = <built-in method max of numpy.ndarray object at 0x7f6166da4c30>()
+E        +    where <built-in method max of numpy.ndarray object at 0x7f6166da4c30> = array([1.62507765e-05, 3.20558436e-06, 7.08295067e-07, 6.81236167e-07]).max
+E        +      where array([1.62507765e-05, 3.20558436e-06, 7.08295067e-07, 6.81236167e-07]) = <ufunc 'absolute'>(((array([0.01685255, 0.08438193, 0.10031761, 0.26900082]) / array([0.01685227, 0.0843822 , 0.10031768, 0.269001  ])) - 1))
+E        +        where <ufunc 'absolute'> = np.abs
+
+tests/toporlogy/test_resonance.py:270: AssertionError
+______________________________ test_rs8_refusals _______________________________
+
+    def test_rs8_refusals() -> None:
+        """No largest value without damping; strong damping, gyroscopic terms, wrong input."""
+        _, s = held((6, 2))
+        w = math.sqrt(float(FrequencyResponse(s).modes(1).lam[0]))
+        tip = [int(s.free[-1])]
+        with pytest.raises(ValueError, match="without damping"):
+            band_peak(FrequencyResponse(s), tip, tip, 0.5 * w, 2 * w)
+        below = band_peak(FrequencyResponse(s), tip, tip, 0.1 * w, 0.5 * w)
+        assert below.upper / below.lower - 1 <= 1e-2 and below.at > 0.49 * w
+        K, M = np.diag([1.0, 4.0, 9.0]), np.eye(3)
+        G = np.zeros((3, 3))
+        G[0, 1], G[1, 0] = 1.0, -1.0
+        with pytest.raises(ValueError, match="gyroscopic"):
+            damped_poles(DynamicStiffness(M, [(K, None)], G), np.array([1.0, 4.0, 9.0]), M)
+>       with pytest.raises(RuntimeError, match="quadratic_modes"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE RuntimeError
+
+tests/toporlogy/test_resonance.py:288: Failed
+=============================== warnings summary ===============================
+tests/toporlogy/test_resonance.py::test_rs2_oscillators
+  /home/claude/toporlogy/src/toporlogy/solvers/enclosure.py:82: RuntimeWarning: invalid value encountered in multiply
+    p * q * h * h + a * g.rest + b * f.rest + h * (p * g.rest + q * f.rest) + f.rest * g.rest
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+FAILED tests/toporlogy/test_resonance.py::test_rs4_a_sweep_misses_it - assert...
+FAILED tests/toporlogy/test_resonance.py::test_rs5_poles - AssertionError: as...
+FAILED tests/toporlogy/test_resonance.py::test_rs6_antiresonances - RuntimeEr...
+FAILED tests/toporlogy/test_resonance.py::test_rs7_half_power_and_report - As...
+FAILED tests/toporlogy/test_resonance.py::test_rs8_refusals - Failed: DID NOT...
+5 failed, 3 passed, 1 warning in 2.52s
