@@ -1,0 +1,727 @@
+# Yetenek matrisi (üretilmiş dosya)
+
+Kaynak `capability_matrix.json`; yeniden üretim `python tests/toporlogy/test_dynamics_program.py --write`. Her satır [PROGRAM.md](PROGRAM.md) içindeki bir maddedir (EK satırları programa ek istektir). *Önce*: denetlenen commit `e88f961`; *şimdi*: bu dal. Adı geçen kod ve test dosyalarının varlığını bir test denetler.
+
+| Sınıf | Anlamı |
+|:---:|:---|
+| 3 | üretimde, bağımsız referansla doğrulandı |
+| 2 | üretimde, kapsamı sınırlı |
+| 1 | yalnız nokta ya da kesit hesabı, ya da dolaylı |
+| 0 | yok |
+
+Sınıf 3 deneysel doğrulama anlamına gelmez: referans kapalı biçim, ikinci bir kod ya da yayımlanmış sayıdır.
+
+| Paket | Konu | Madde | Önce 3 / 2 / 1 / 0 | Şimdi 3 / 2 / 1 / 0 |
+|:---|:---|---:|:---:|:---:|
+| [WP01](#wp01) | Spektral mekanik ve modal analiz | 71 | 13 / 16 / 6 / 36 | 13 / 16 / 6 / 36 |
+| [WP02](#wp02) | Rezonans ve frekans alanı | 52 | 1 / 7 / 6 / 38 | 1 / 7 / 6 / 38 |
+| [WP03](#wp03) | Sönüm | 22 | 0 / 4 / 7 / 11 | 0 / 4 / 7 / 11 |
+| [WP04](#wp04) | Zaman alanı ve doğrusal olmayan dinamik | 46 | 0 / 3 / 3 / 40 | 0 / 3 / 3 / 40 |
+| [WP05](#wp05) | Rastgele titreşim ve şok | 25 | 5 / 7 / 1 / 12 | 5 / 7 / 1 / 12 |
+| [WP06](#wp06) | Rotor, aeroelastisite, bağlaşık dinamik | 26 | 0 / 0 / 0 / 26 | 0 / 0 / 0 / 26 |
+| [WP07](#wp07) | Yorulma | 50 | 0 / 0 / 20 / 30 | 0 / 0 / 20 / 30 |
+| [WP08](#wp08) | Kırılma ve çatlak büyümesi | 23 | 0 / 9 / 1 / 13 | 0 / 9 / 1 / 13 |
+| [WP09](#wp09) | Kusura duyarlı tasarım | 16 | 3 / 5 / 0 / 8 | 3 / 5 / 0 / 8 |
+| [WP10](#wp10) | Kompozit ve sandviç | 30 | 1 / 4 / 3 / 22 | 1 / 4 / 3 / 22 |
+| [WP11](#wp11) | Dinamik metamalzeme | 23 | 0 / 0 / 0 / 23 | 0 / 0 / 0 / 23 |
+| [WP12](#wp12) | Dinamik topoloji optimizasyonu | 30 | 5 / 9 / 2 / 14 | 5 / 9 / 2 / 14 |
+| [WP13](#wp13) | Genel ağda üretilebilirlik | 17 | 4 / 8 / 1 / 4 | 4 / 8 / 1 / 4 |
+| [WP14](#wp14) | Başarım | 45 | 4 / 6 / 3 / 32 | 4 / 6 / 3 / 32 |
+| [WP15](#wp15) | Doğrulama ve validasyon | 66 | 15 / 6 / 5 / 40 | 15 / 6 / 5 / 40 |
+| [WP16](#wp16) | Bilimsel güvence, YKN, Uncertis | 13 | 0 / 3 / 0 / 10 | 0 / 3 / 0 / 10 |
+| [WP17](#wp17) | Demonstrasyonlar | 21 | 0 / 0 / 0 / 21 | 0 / 0 / 0 / 21 |
+
+## WP01
+
+Spektral mekanik ve modal analiz.
+
+| Madde | Önce | Şimdi | Kod | Test | Dilim | Not |
+|:---|:---:|:---:|:---|:---|:---|:---|
+| Simetrik genelleştirilmiş özdeğer problemleri. | 2 | 2 | `fem/modal.py:lowest_modes`<br>`solvers/eigen.py:shift_invert_modes` | `test_modal.py`<br>`test_eigen.py` | — | F1: tekrarlı özdeğerin kopyaları sessizce kaçabiliyor |
+| Simetrik olmayan özdeğer problemleri. | 0 | 0 | — | — | — | — |
+| Karmaşık özdeğerler. | 0 | 0 | — | — | — | — |
+| Quadratic eigenvalue problems. | 0 | 0 | — | — | — | — |
+| Polynomial eigenvalue problems. | 0 | 0 | — | — | — | — |
+| Sönümlü sistemlerin özdeğer problemleri. | 0 | 0 | — | — | — | — |
+| Singüler kütle ve rijitlik matrisleri. | 0 | 0 | — | — | — | — |
+| Rijit cisim modları. | 2 | 2 | `solvers/eigen.py:shift_invert_modes` | `test_eigen.py` | — | sayılıyor, ayrıştırılmıyor |
+| Sıfıra yakın frekanslı modlar. | 2 | 2 | `solvers/eigen.py:shift_invert_modes` | `test_eigen.py` | — | — |
+| Tekrarlı özdeğerler. | 2 | 2 | `solvers/eigen.py:eigen_report`<br>`fem/modal.py:find_clusters` | `test_eigen.py`<br>`test_modal.py` | — | küme altuzayı karşılaştırılıyor; eksik kopya görülmüyor (F1) |
+| Birbirine yakın özdeğer kümeleri. | 2 | 2 | `solvers/eigen.py:eigen_report` | `test_eigen.py` | — | — |
+| Modların ayrışması ve birleşmesi. | 1 | 1 | `solvers/eigen.py:track_sweep` | `test_eigen.py` | — | yalnız MAC ile kesişme |
+| Özdeğerlerin koşulluluğu. | 0 | 0 | — | — | — | — |
+| Spektral pertürbasyon teorisi. | 0 | 0 | — | — | — | — |
+| Özdeğer ve özvektör duyarlılıkları. | 2 | 2 | `fem/modal.py:Modal` | `test_modal.py` | — | özdeğer türevi var, özvektör türevi yok |
+| Özalana ait türevler. | 0 | 0 | — | — | — | — |
+| Spektral projektörler. | 0 | 0 | — | — | — | — |
+| Eigenvalue bounds ve hata tahminleri. | 0 | 0 | — | — | — | — |
+| Özdeğer artığı. | 3 | 3 | `solvers/eigen.py:eigen_report` | `test_eigen.py` | — | — |
+| Normalize edilmiş backward error. | 3 | 3 | `solvers/eigen.py:eigen_report` | `test_eigen.py` | — | — |
+| Rayleigh quotient tutarlılığı. | 3 | 3 | `solvers/eigen.py:eigen_report` | `test_eigen.py` | — | — |
+| Ortogonallik hatası. | 3 | 3 | `solvers/eigen.py:eigen_report` | `test_eigen.py` | — | — |
+| Kütle normalizasyonu. | 3 | 3 | `solvers/eigen.py:eigen_report`<br>`fem/modal.py:lowest_modes` | `test_eigen.py`<br>`test_modal.py` | — | — |
+| Özdeğer koşulluluğu. | 0 | 0 | — | — | — | — |
+| Spektral ayrım. | 0 | 0 | — | — | — | — |
+| Mod kümesi güvenilirliği. | 2 | 2 | `solvers/eigen.py:eigen_report` | `test_eigen.py` | — | kümenin tam olduğu kanıtlanmıyor |
+| Fiziksel yorumlama sınırları. | 0 | 0 | — | — | — | — |
+| Lanczos. | 3 | 3 | `fem/modal.py:lowest_modes` | `test_modal.py` | — | ARPACK, tek vektör |
+| Arnoldi. | 0 | 0 | — | — | — | — |
+| Shift-and-invert. | 3 | 3 | `solvers/eigen.py:shift_invert_modes` | `test_eigen.py` | — | — |
+| LOBPCG. | 0 | 0 | — | — | — | — |
+| Block Krylov methods. | 0 | 0 | — | — | — | — |
+| Jacobi–Davidson. | 0 | 0 | — | — | — | — |
+| Subspace iteration. | 0 | 0 | — | — | — | — |
+| Rayleigh quotient iteration. | 0 | 0 | — | — | — | — |
+| Spectrum slicing. | 0 | 0 | — | — | — | — |
+| Preconditioned eigensolvers. | 0 | 0 | — | — | — | — |
+| Matrix-free modal analysis. | 0 | 0 | — | — | — | — |
+| Natural frequencies. | 3 | 3 | `fem/modal.py:Modal`<br>`optimization/mesh_responses.py:MeshModal`<br>`fem/laminated_shell.py:LaminatedShell` | `test_modal.py`<br>`test_mesh_responses.py`<br>`test_laminated_shell.py` | — | üç ayrı yol |
+| Mode shapes. | 3 | 3 | `fem/modal.py:Modal` | `test_modal.py` | — | — |
+| Modal mass. | 1 | 1 | `fem/modal.py:lowest_modes` | `test_modal.py` | — | yalnız kütle normalizasyonu |
+| Modal stiffness. | 0 | 0 | — | — | — | — |
+| Modal damping. | 1 | 1 | `fem/harmonic.py:modal_response` | `test_vibration.py` | — | kullanıcının verdiği oran |
+| Modal participation factors. | 2 | 2 | `fem/base_motion.py:base_motion` | `test_base_motion.py` | — | tek yön |
+| Effective modal mass. | 2 | 2 | `fem/base_motion.py:BaseMotion` | `test_base_motion.py` | — | tek yön; ızgarada pay yanlış tabana bölünüyor (F4) |
+| Cumulative effective mass. | 0 | 0 | — | — | — | — |
+| Modal orthogonality. | 3 | 3 | `solvers/eigen.py:eigen_report` | `test_eigen.py` | — | — |
+| Modal strain energy. | 2 | 2 | `fem/modal.py:Modal` | `test_modal.py` | — | ızgara ve ağ, eleman başına |
+| Modal kinetic energy. | 2 | 2 | `fem/modal.py:Modal` | `test_modal.py` | — | — |
+| Modal energy localization. | 1 | 1 | `optimization/buckling.py:BucklingKS` | `test_buckling.py` | — | yalnız burkulma modunda |
+| Modal stress recovery. | 1 | 1 | `fem/random_response.py:random_response` | `test_vibration.py` | — | rastgele titreşimin içinde |
+| Modal displacement recovery. | 0 | 0 | — | — | — | — |
+| Prestressed modal analysis. | 0 | 0 | — | — | — | — |
+| Thermally prestressed modal analysis. | 0 | 0 | — | — | — | — |
+| Geometrik olarak doğrusal olmayan denge durumlarının çevresinde modal analiz. | 0 | 0 | — | — | — | — |
+| Serbest-serbest sistemler. | 2 | 2 | `solvers/eigen.py:shift_invert_modes` | `test_eigen.py` | — | — |
+| Elastik mesnetli yapılar. | 0 | 0 | — | — | — | — |
+| Noktasal kütleler ve dönel ataletler. | 2 | 2 | `fem/modal.py:Modal`<br>`fem/laminated_shell.py:LaminatedShell` | `test_modal.py`<br>`test_laminated_shell.py` | — | dönel atalet yalnız kabukta |
+| Tutarlı ve lumped mass formulasyonlarının karşılaştırılması. | 1 | 1 | `fem/mesh/problem.py:ElasticProblem` | `test_mesh_elements.py` | — | HRZ matrisi var, modal karşılaştırma yok |
+| Modal Assurance Criterion — MAC. | 3 | 3 | `solvers/eigen.py:mac` | `test_eigen.py`<br>`test_mode_tracking.py` | — | — |
+| Complex MAC. | 0 | 0 | — | — | — | — |
+| Coordinate MAC. | 0 | 0 | — | — | — | — |
+| Modal strain energy-based tracking. | 0 | 0 | — | — | — | — |
+| Subspace MAC. | 0 | 0 | — | — | — | — |
+| Principal angles. | 3 | 3 | `solvers/eigen.py:subspace_angles` | `test_eigen.py` | — | ikinci bir kopyası arccos ile (F2) |
+| Mode clustering. | 3 | 3 | `solvers/eigen.py:eigen_report` | `test_eigen.py` | — | — |
+| Mode crossing. | 2 | 2 | `solvers/eigen.py:track_sweep` | `test_eigen.py` | — | — |
+| Mode veering. | 0 | 0 | — | — | — | — |
+| Eigenvalue switching. | 2 | 2 | `solvers/eigen.py:track_sweep`<br>`optimization/mode_tracking.py:track_modes` | `test_eigen.py`<br>`test_mode_tracking.py` | — | — |
+| Mode localization. | 0 | 0 | — | — | — | — |
+| Mode correspondence. | 2 | 2 | `optimization/mode_tracking.py:track_modes` | `test_mode_tracking.py` | — | optimizasyonda yalnız burkulmada raporlanıyor |
+
+## WP02
+
+Rezonans ve frekans alanı.
+
+| Madde | Önce | Şimdi | Kod | Test | Dilim | Not |
+|:---|:---:|:---:|:---|:---|:---|:---|
+| Receptance. | 0 | 0 | — | — | — | — |
+| Mobility. | 0 | 0 | — | — | — | — |
+| Accelerance. | 0 | 0 | — | — | — | — |
+| Mechanical impedance. | 0 | 0 | — | — | — | — |
+| Frequency response functions — FRF. | 1 | 1 | `fem/harmonic.py:HarmonicElasticity` | `test_vibration.py` | — | ızgarada yer değiştirme genliği |
+| Transfer functions. | 0 | 0 | — | — | — | — |
+| Frequency response matrices. | 0 | 0 | — | — | — | — |
+| MIMO frequency response. | 0 | 0 | — | — | — | — |
+| Dynamic stiffness. | 2 | 2 | `fem/harmonic.py:HarmonicElasticity` | `test_vibration.py` | — | ızgara; oransal ve yapısal sönüm |
+| Direct harmonic response. | 2 | 2 | `fem/harmonic.py:HarmonicElasticity` | `test_vibration.py` | — | yalnız ızgara |
+| Modal harmonic response. | 2 | 2 | `fem/harmonic.py:modal_response` | `test_vibration.py` | — | kesme hatası için sınır yok |
+| Base excitation. | 3 | 3 | `fem/base_motion.py:base_motion` | `test_base_motion.py` | — | — |
+| Force excitation. | 2 | 2 | `fem/harmonic.py:HarmonicElasticity` | `test_vibration.py` | — | — |
+| Prescribed displacement excitation. | 0 | 0 | — | — | — | — |
+| Distributed excitation. | 2 | 2 | `fem/harmonic.py:HarmonicElasticity` | `test_vibration.py` | — | — |
+| Complex-valued displacement, velocity and acceleration fields. | 0 | 0 | — | — | — | — |
+| Resonance peak detection. | 0 | 0 | — | — | — | — |
+| Antiresonance detection. | 0 | 0 | — | — | — | — |
+| Repeated resonance. | 0 | 0 | — | — | — | — |
+| Closely spaced resonances. | 0 | 0 | — | — | — | — |
+| Resonant amplification factors. | 0 | 0 | — | — | — | — |
+| Dynamic amplification factors. | 1 | 1 | `core/random_vibration.py:sdof_transmissibility` | `test_vibration.py` | — | tek serbestlik |
+| Half-power bandwidth. | 0 | 0 | — | — | — | — |
+| Quality factor. | 1 | 1 | `fem/base_motion.py:BaseMotion` | `test_base_motion.py` | — | — |
+| Frequency separation margins. | 0 | 0 | — | — | — | — |
+| Frequency-dependent transmissibility. | 0 | 0 | — | — | — | — |
+| Rezonans altında gerilme alanları. | 0 | 0 | — | — | — | — |
+| Rezonans altında yerel enerji yoğunluğu. | 0 | 0 | — | — | — | — |
+| Harmonik yük altında kritik noktaların tespiti. | 0 | 0 | — | — | — | — |
+| Frekans aralığı boyunca maksimum tepki. | 0 | 0 | — | — | — | — |
+| Phase response. | 0 | 0 | — | — | — | — |
+| Pole-zero analysis. | 0 | 0 | — | — | — | — |
+| Rezonans kaynaklarının modal ayrıştırılması. | 0 | 0 | — | — | — | — |
+| Adaptive frequency sampling. | 0 | 0 | — | — | — | — |
+| Error-controlled frequency refinement. | 0 | 0 | — | — | — | — |
+| Pole-guided sampling. | 0 | 0 | — | — | — | — |
+| Rational interpolation. | 0 | 0 | — | — | — | — |
+| Krylov-based frequency response approximation. | 0 | 0 | — | — | — | — |
+| Adaptive rational approximation. | 0 | 0 | — | — | — | — |
+| Reduced-order frequency response. | 0 | 0 | — | — | — | — |
+| Gerektiğinde direkt çözümle otomatik doğrulama. | 0 | 0 | — | — | — | — |
+| Belirli modların doğal frekansını artırma. | 2 | 2 | `optimization/dynamics.py:MinEigenvalueKS`<br>`optimization/dynamics.py:Eigenvalue` | `test_modal.py` | — | sıra numarasıyla, mod kimliğiyle değil |
+| Bir frekans aralığından doğal frekansları uzaklaştırma. | 0 | 0 | — | — | — | — |
+| Frekans ayırma marjını maksimum yapma. | 1 | 1 | `optimization/dynamics.py:EigenvalueGap` | `test_modal.py` | — | yalnız basit özdeğer |
+| Maksimum FRF tepkisini minimize etme. | 1 | 1 | `optimization/harmonic.py:HarmonicResponse` | `test_vibration.py` | — | verilen frekans noktalarında; tepe kaçabilir |
+| Frekans bandı boyunca integre dinamik tepkiyi minimize etme. | 2 | 2 | `optimization/harmonic.py:HarmonicResponse` | `test_vibration.py` | — | — |
+| Harmonik gerilme tepkisini minimize etme. | 0 | 0 | — | — | — | — |
+| Harmonik ivmeyi minimize etme. | 0 | 0 | — | — | — | — |
+| Rezonans altında enerji yoğunluğunu minimize etme. | 0 | 0 | — | — | — | — |
+| Titreşim iletimini azaltma. | 0 | 0 | — | — | — | — |
+| Belirsiz uyarım frekanslarına karşı robust design. | 0 | 0 | — | — | — | — |
+| Çok sayıda uyarım içeren min-max dynamic design. | 1 | 1 | `optimization/harmonic.py:HarmonicResponse` | `test_vibration.py` | — | — |
+
+## WP03
+
+Sönüm.
+
+| Madde | Önce | Şimdi | Kod | Test | Dilim | Not |
+|:---|:---:|:---:|:---|:---|:---|:---|
+| Rayleigh damping. | 2 | 2 | `fem/harmonic.py:Damping`<br>`fem/dynamics_newmark.py:Newmark` | `test_vibration.py`<br>`test_newmark.py` | — | — |
+| Caughey damping. | 0 | 0 | — | — | — | — |
+| Modal damping. | 2 | 2 | `fem/base_motion.py:BaseMotion` | `test_base_motion.py` | — | — |
+| Non-proportional damping. | 0 | 0 | — | — | — | — |
+| Hysteretic damping. | 1 | 1 | `fem/harmonic.py:Damping` | `test_vibration.py` | — | tek kayıp katsayısı |
+| Structural loss factor. | 2 | 2 | `fem/harmonic.py:Damping` | `test_vibration.py` | — | — |
+| Complex stiffness. | 2 | 2 | `fem/harmonic.py:Damping` | `test_vibration.py` | — | bütün yapıda tek katsayı |
+| Viscoelastic damping. | 0 | 0 | — | — | — | — |
+| Generalized Maxwell models. | 1 | 1 | `core/viscoelastic.py:GeneralizedMaxwell` | `test_viscoelastic.py` | — | dinamik çözücüye bağlı değil |
+| Kelvin–Voigt models. | 1 | 1 | `core/viscoelastic.py:kelvin_voigt_creep` | `test_viscoelastic.py` | — | kapalı biçim |
+| Standard Linear Solid. | 1 | 1 | `core/viscoelastic.py:sls_relaxation` | `test_viscoelastic.py` | — | kapalı biçim |
+| Fractional viscoelastic damping. | 1 | 1 | `core/fractional.py:fractional_zener_modulus` | `test_fractional.py` | — | malzeme noktası |
+| Frequency-dependent damping. | 0 | 0 | — | — | — | — |
+| Temperature-dependent damping. | 1 | 1 | `core/viscoelastic.py:WLFShift` | `test_viscoelastic_temperature.py` | — | durağan yük geçmişinde |
+| Amplitude-dependent damping. | 0 | 0 | — | — | — | — |
+| Nedensellik. | 0 | 0 | — | — | — | — |
+| Pasiflik. | 1 | 1 | `core/fractional.py:is_passive` | `test_fractional.py` | — | yalnız kesirli modülde |
+| Enerji disipasyonu. | 0 | 0 | — | — | — | — |
+| Fiziksel olmayan negatif sönüm. | 0 | 0 | — | — | — | — |
+| Sönüm matrisi koşulluluğu. | 0 | 0 | — | — | — | — |
+| Sönüm parametrelerinin deneysel tanımlanabilirliği. | 0 | 0 | — | — | — | — |
+| Farklı sönüm modellerinin geçerlilik aralıkları. | 0 | 0 | — | — | — | — |
+
+## WP04
+
+Zaman alanı ve doğrusal olmayan dinamik.
+
+| Madde | Önce | Şimdi | Kod | Test | Dilim | Not |
+|:---|:---:|:---:|:---|:---|:---|:---|
+| Newmark-beta. | 2 | 2 | `fem/dynamics_newmark.py:Newmark` | `test_newmark.py` | — | yalnız ortalama ivme, ızgara |
+| HHT-alpha. | 0 | 0 | — | — | — | — |
+| Generalized-alpha. | 0 | 0 | — | — | — | — |
+| Central difference. | 0 | 0 | — | — | — | — |
+| Explicit dynamics. | 0 | 0 | — | — | — | — |
+| Implicit dynamics. | 2 | 2 | `fem/dynamics_newmark.py:Newmark` | `test_newmark.py` | — | doğrusal |
+| Energy-momentum methods. | 0 | 0 | — | — | — | — |
+| Adaptive time integration. | 0 | 0 | — | — | — | — |
+| Lie-group integration, uygun dönel sistemlerde. | 0 | 0 | — | — | — | — |
+| Kararlılık. | 1 | 1 | `fem/dynamics_newmark.py:Newmark` | `test_newmark.py` | — | — |
+| Sayısal sönüm. | 0 | 0 | — | — | — | — |
+| Faz hatası. | 0 | 0 | — | — | — | — |
+| Enerji korunumu. | 2 | 2 | `fem/dynamics_newmark.py:Newmark` | `test_newmark.py` | — | — |
+| Momentum korunumu. | 0 | 0 | — | — | — | — |
+| Yüksek frekans davranışı. | 0 | 0 | — | — | — | — |
+| Rijit sistemlerde performans. | 0 | 0 | — | — | — | — |
+| Nonlineer problemlerde yakınsama. | 0 | 0 | — | — | — | — |
+| Zaman adımı hassasiyeti. | 0 | 0 | — | — | — | — |
+| Geometric nonlinearity. | 1 | 1 | `fem/nonlinear.py:NonlinearElasticity`<br>`fem/shell_nonlinear.py:NonlinearShell` | `test_nonlinear.py`<br>`test_shell_nonlinear.py` | — | yalnız durağan |
+| Material nonlinearity. | 1 | 1 | `fem/mesh/history.py:HistoryProblem` | `test_history_fem.py` | — | yalnız durağan benzeri |
+| Nonlinear normal modes. | 0 | 0 | — | — | — | — |
+| Amplitude-dependent frequencies. | 0 | 0 | — | — | — | — |
+| Duffing-type responses. | 0 | 0 | — | — | — | — |
+| Hardening and softening behavior. | 0 | 0 | — | — | — | — |
+| Harmonic balance. | 0 | 0 | — | — | — | — |
+| Multi-harmonic balance. | 0 | 0 | — | — | — | — |
+| Shooting methods. | 0 | 0 | — | — | — | — |
+| Periodic orbit continuation. | 0 | 0 | — | — | — | — |
+| Floquet stability analysis. | 0 | 0 | — | — | — | — |
+| Parametric resonance. | 0 | 0 | — | — | — | — |
+| Internal resonance. | 0 | 0 | — | — | — | — |
+| Subharmonic and superharmonic resonance. | 0 | 0 | — | — | — | — |
+| Jump phenomena. | 0 | 0 | — | — | — | — |
+| Snap-through dynamics. | 0 | 0 | — | — | — | — |
+| Dynamic buckling. | 0 | 0 | — | — | — | — |
+| Transient nonlinear structural instability. | 0 | 0 | — | — | — | — |
+| Contact-induced vibration, mevcut temas altyapısı yeterli olduğunda. | 0 | 0 | — | — | — | — |
+| Maksimum transient displacement. | 0 | 0 | — | — | — | — |
+| Maksimum transient acceleration. | 0 | 0 | — | — | — | — |
+| Maksimum dinamik gerilme. | 0 | 0 | — | — | — | — |
+| Kalıcı deformasyon. | 0 | 0 | — | — | — | — |
+| Dinamik burkulma sınırı. | 0 | 0 | — | — | — | — |
+| Plastik enerji disipasyonu. | 0 | 0 | — | — | — | — |
+| Dinamik yük altında hasar. | 0 | 0 | — | — | — | — |
+| Belirli bir yük geçmişinin tamamı boyunca dayanım. | 0 | 0 | — | — | — | — |
+| Şok sonrası yapısal performans. | 0 | 0 | — | — | — | — |
+
+## WP05
+
+Rastgele titreşim ve şok.
+
+| Madde | Önce | Şimdi | Kod | Test | Dilim | Not |
+|:---|:---:|:---:|:---|:---|:---|:---|
+| Power spectral density — PSD. | 3 | 3 | `core/random_vibration.py:PSD` | `test_vibration.py` | — | — |
+| Cross spectral density — CSD. | 0 | 0 | — | — | — | — |
+| Çok eksenli rastgele titreşim. | 0 | 0 | — | — | — | — |
+| Korelasyonlu uyarımlar. | 0 | 0 | — | — | — | — |
+| Çoklu mesnet uyarımı. | 0 | 0 | — | — | — | — |
+| Stationary random processes. | 2 | 2 | `core/random_vibration.py:gaussian_history`<br>`fem/base_motion.py:BaseMotion` | `test_vibration.py`<br>`test_base_motion.py` | — | tek eksen |
+| Nonstationary random processes. | 0 | 0 | — | — | — | — |
+| Gaussian ve non-Gaussian yükler. | 0 | 0 | — | — | — | — |
+| RMS displacement. | 2 | 2 | `fem/base_motion.py:BaseMotion` | `test_base_motion.py` | — | tek eksen |
+| RMS velocity. | 0 | 0 | — | — | — | — |
+| RMS acceleration. | 2 | 2 | `fem/base_motion.py:BaseMotion`<br>`fem/random_response.py:random_response` | `test_base_motion.py`<br>`test_vibration.py` | — | tek eksen |
+| RMS stress. | 2 | 2 | `core/random_vibration.py:rms_von_mises` | `test_vibration.py` | — | tek eksen |
+| Spectral moments. | 3 | 3 | `core/random_vibration.py:spectral_moments` | `test_vibration.py` | — | — |
+| Autocorrelation functions. | 0 | 0 | — | — | — | — |
+| Coherence. | 0 | 0 | — | — | — | — |
+| Peak response estimation. | 0 | 0 | — | — | — | — |
+| Shock response spectrum — SRS. | 3 | 3 | `core/shock.py:shock_spectrum` | `test_base_motion.py` | — | — |
+| Pseudo-velocity shock spectrum. | 0 | 0 | — | — | — | — |
+| Modal transient response. | 3 | 3 | `fem/base_motion.py:BaseMotion` | `test_base_motion.py` | — | — |
+| Random vibration fatigue. | 2 | 2 | `core/random_vibration.py:dirlik_damage_rate` | `test_vibration.py` | — | tek eksenli eşdeğer gerilme |
+| Modal combination methods. | 2 | 2 | `core/shock.py:combine_modes` | `test_base_motion.py` | — | abs, SRSS, NRL |
+| SRSS ve CQC. | 1 | 1 | `core/shock.py:combine_modes` | `test_base_motion.py` | — | CQC yok |
+| Missing-mass correction. | 2 | 2 | `fem/base_motion.py:base_motion` | `test_base_motion.py` | — | — |
+| Residual flexibility correction. | 3 | 3 | `fem/base_motion.py:base_motion` | `test_base_motion.py` | — | — |
+| Modal truncation error estimation. | 0 | 0 | — | — | — | — |
+
+## WP06
+
+Rotor, aeroelastisite, bağlaşık dinamik.
+
+| Madde | Önce | Şimdi | Kod | Test | Dilim | Not |
+|:---|:---:|:---:|:---|:---|:---|:---|
+| Gyroscopic matrices. | 0 | 0 | — | — | — | — |
+| Coriolis effects. | 0 | 0 | — | — | — | — |
+| Centrifugal stiffening. | 0 | 0 | — | — | — | — |
+| Rotating beam dynamics. | 0 | 0 | — | — | — | — |
+| Rotor unbalance response. | 0 | 0 | — | — | — | — |
+| Critical speeds. | 0 | 0 | — | — | — | — |
+| Forward and backward whirl. | 0 | 0 | — | — | — | — |
+| Campbell diagrams. | 0 | 0 | — | — | — | — |
+| Anisotropic bearings. | 0 | 0 | — | — | — | — |
+| Rotor stability. | 0 | 0 | — | — | — | — |
+| Speed-dependent modal analysis. | 0 | 0 | — | — | — | — |
+| Reduced-order aerodynamic loading. | 0 | 0 | — | — | — | — |
+| Static divergence. | 0 | 0 | — | — | — | — |
+| Flutter. | 0 | 0 | — | — | — | — |
+| Vibration–aerodynamic coupling. | 0 | 0 | — | — | — | — |
+| Unsteady aerodynamic models. | 0 | 0 | — | — | — | — |
+| Added mass. | 0 | 0 | — | — | — | — |
+| Fluid-induced vibration. | 0 | 0 | — | — | — | — |
+| Lock-in behavior. | 0 | 0 | — | — | — | — |
+| Aeroelastic stability boundaries. | 0 | 0 | — | — | — | — |
+| Thermoelastic damping. | 0 | 0 | — | — | — | — |
+| Thermally induced modal changes. | 0 | 0 | — | — | — | — |
+| Fluid–structure interaction. | 0 | 0 | — | — | — | — |
+| Piezoelectric structural dynamics. | 0 | 0 | — | — | — | — |
+| Aktif ve pasif titreşim kontrolü. | 0 | 0 | — | — | — | — |
+| Taşıyıcı yapıyla titreşim izolatörünün eş zamanlı tasarımı. | 0 | 0 | — | — | — | — |
+
+## WP07
+
+Yorulma.
+
+| Madde | Önce | Şimdi | Kod | Test | Dilim | Not |
+|:---|:---:|:---:|:---|:---|:---|:---|
+| Stress-life methods. | 1 | 1 | `core/fatigue.py:stress_life` | `test_fatigue.py` | — | — |
+| Strain-life methods. | 1 | 1 | `core/fatigue.py:strain_life` | `test_fatigue.py` | — | — |
+| S–N curves. | 1 | 1 | `core/fatigue.py:basquin_life` | `test_fatigue.py` | — | — |
+| ε–N curves. | 1 | 1 | `core/fatigue.py:strain_life` | `test_fatigue.py` | — | — |
+| Basquin. | 1 | 1 | `core/fatigue.py:basquin_life` | `test_fatigue.py` | — | — |
+| Coffin–Manson. | 1 | 1 | `core/fatigue.py:strain_life_amplitude` | `test_fatigue.py` | — | — |
+| Morrow. | 0 | 0 | — | — | — | — |
+| Smith–Watson–Topper. | 1 | 1 | `core/fatigue.py:swt_parameter` | `test_fatigue.py` | — | — |
+| Goodman. | 1 | 1 | `core/fatigue.py:goodman_amplitude` | `test_fatigue.py` | — | — |
+| Gerber. | 0 | 0 | — | — | — | — |
+| Haigh diagrams. | 0 | 0 | — | — | — | — |
+| Mean stress corrections. | 1 | 1 | `core/fatigue.py:goodman_amplitude` | `test_fatigue.py` | — | — |
+| High-cycle fatigue. | 1 | 1 | `core/fatigue.py:stress_life` | `test_fatigue.py` | — | — |
+| Low-cycle fatigue. | 1 | 1 | `core/fatigue.py:strain_life` | `test_fatigue.py` | — | — |
+| Variable-amplitude fatigue. | 1 | 1 | `core/fatigue.py:miner_damage` | `test_fatigue.py` | — | — |
+| Rainflow counting. | 1 | 1 | `core/fatigue.py:rainflow` | `test_fatigue.py` | — | ASTM E1049 ile aynı olduğu iddia edilmiyor |
+| Palmgren–Miner damage accumulation. | 1 | 1 | `core/fatigue.py:miner_damage` | `test_fatigue.py` | — | — |
+| Critical plane methods. | 0 | 0 | — | — | — | — |
+| Findley criterion. | 0 | 0 | — | — | — | — |
+| Brown–Miller. | 0 | 0 | — | — | — | — |
+| Fatemi–Socie. | 0 | 0 | — | — | — | — |
+| Dang Van. | 0 | 0 | — | — | — | — |
+| Crossland. | 0 | 0 | — | — | — | — |
+| Sines. | 0 | 0 | — | — | — | — |
+| Non-proportional loading. | 0 | 0 | — | — | — | — |
+| Phase differences between stress components. | 0 | 0 | — | — | — | — |
+| Multiaxial strain histories. | 0 | 0 | — | — | — | — |
+| Cyclic plasticity coupling. | 0 | 0 | — | — | — | — |
+| Spectral fatigue. | 1 | 1 | `core/random_vibration.py:dirlik_damage_rate` | `test_vibration.py` | — | — |
+| Narrow-band approximation. | 1 | 1 | `core/random_vibration.py:narrow_band_damage_rate` | `test_vibration.py` | — | — |
+| Dirlik method. | 1 | 1 | `core/random_vibration.py:dirlik_damage_rate` | `test_vibration.py` | — | — |
+| Tovo–Benasciutti. | 0 | 0 | — | — | — | — |
+| Wide-band fatigue. | 1 | 1 | `core/random_vibration.py:dirlik_damage_rate` | `test_vibration.py` | — | — |
+| Multiaxial spectral fatigue. | 0 | 0 | — | — | — | — |
+| FFT-based fatigue analysis. | 0 | 0 | — | — | — | — |
+| PSD-to-damage methods. | 1 | 1 | `core/random_vibration.py:dirlik_damage_rate` | `test_vibration.py` | — | — |
+| Ply-level fatigue. | 0 | 0 | — | — | — | — |
+| Progressive stiffness degradation. | 1 | 1 | `core/ply_damage.py:LaminateDamage` | `test_ply_damage.py` | — | durağan yükte, çevrim sayısıyla değil |
+| Residual strength. | 0 | 0 | — | — | — | — |
+| Matrix cracking. | 0 | 0 | — | — | — | — |
+| Fiber fatigue. | 0 | 0 | — | — | — | — |
+| Delamination fatigue. | 0 | 0 | — | — | — | — |
+| Çok eksenli kompozit yorulması. | 0 | 0 | — | — | — | — |
+| Sıcaklık ve çevresel etkiler. | 0 | 0 | — | — | — | — |
+| Yük oranına bağlı davranış. | 0 | 0 | — | — | — | — |
+| Minimize mass subject to fatigue lifetime. | 0 | 0 | — | — | — | — |
+| Maximize predicted lifetime. | 0 | 0 | — | — | — | — |
+| Minimize accumulated fatigue damage. | 0 | 0 | — | — | — | — |
+| Robust fatigue design. | 0 | 0 | — | — | — | — |
+| Fatigue reliability constraints. | 0 | 0 | — | — | — | — |
+
+## WP08
+
+Kırılma ve çatlak büyümesi.
+
+| Madde | Önce | Şimdi | Kod | Test | Dilim | Not |
+|:---|:---:|:---:|:---|:---|:---|:---|
+| Linear elastic fracture mechanics. | 2 | 2 | `fem/mesh/jintegral.py:domain_integrals` | `test_jintegral.py` | — | 2-B |
+| Stress intensity factors. | 2 | 2 | `fem/mesh/jintegral.py:domain_integrals` | `test_jintegral.py` | — | 2-B |
+| Mode I, Mode II, Mode III. | 0 | 0 | — | — | — | — |
+| Mixed-mode fracture. | 2 | 2 | `fem/mesh/jintegral.py:domain_integrals`<br>`core/cohesive.py:CohesiveLaw` | `test_jintegral.py`<br>`test_mmb.py` | — | — |
+| J-integral. | 2 | 2 | `fem/mesh/jintegral.py:domain_integrals` | `test_jintegral.py` | — | 2-B, doğrusal |
+| Interaction integral. | 2 | 2 | `fem/mesh/jintegral.py:domain_integrals` | `test_jintegral.py` | — | — |
+| VCCT. | 2 | 2 | `fem/mesh/crack_closure.py:energy_release` | `test_cohesive_mode_history.py` | — | — |
+| R-curves. | 0 | 0 | — | — | — | — |
+| Crack initiation. | 2 | 2 | `core/cohesive.py:CohesiveLaw`<br>`fem/mesh/phase_field.py:PhaseFieldProblem` | `test_cohesive.py`<br>`test_phase_field.py` | — | — |
+| Crack propagation. | 2 | 2 | `fem/mesh/delamination.py:propagate_mmb` | `test_mmb.py` | — | verilen yolda |
+| Crack closure. | 0 | 0 | — | — | — | — |
+| Paris law. | 1 | 1 | `core/fatigue.py:paris_life` | `test_fatigue.py` | — | sabit genlik, sabit Y |
+| Walker law. | 0 | 0 | — | — | — | — |
+| Forman law. | 0 | 0 | — | — | — | — |
+| NASGRO-type crack growth models. | 0 | 0 | — | — | — | — |
+| Fatigue thresholds. | 0 | 0 | — | — | — | — |
+| Near-instability crack growth. | 0 | 0 | — | — | — | — |
+| Variable-amplitude crack growth. | 0 | 0 | — | — | — | — |
+| Load sequence effects. | 0 | 0 | — | — | — | — |
+| Crack retardation. | 0 | 0 | — | — | — | — |
+| Cohesive fatigue. | 0 | 0 | — | — | — | — |
+| Phase-field fatigue. | 0 | 0 | — | — | — | — |
+| Delamination propagation. | 2 | 2 | `fem/mesh/delamination.py:propagate_mmb` | `test_mmb.py` | — | — |
+
+## WP09
+
+Kusura duyarlı tasarım.
+
+| Madde | Önce | Şimdi | Kod | Test | Dilim | Not |
+|:---|:---:|:---:|:---|:---|:---|:---|
+| Nonlinear buckling. | 2 | 2 | `fem/shell_nonlinear.py:NonlinearShell`<br>`fem/nonlinear.py:NonlinearElasticity` | `test_shell_nonlinear.py`<br>`test_nonlinear.py` | — | — |
+| Post-buckling response. | 2 | 2 | `solvers/imperfection.py:imperfection_study` | `test_imperfection.py` | — | — |
+| Limit point detection. | 3 | 3 | `solvers/continuation.py:locate_critical` | `test_bifurcation.py` | — | — |
+| Bifurcation tracking. | 2 | 2 | `solvers/continuation.py:locate_critical` | `test_bifurcation.py` | — | — |
+| Branch switching. | 2 | 2 | `solvers/continuation.py:switch_branch` | `test_bifurcation.py` | — | — |
+| Arc-length continuation. | 3 | 3 | `solvers/continuation.py:arc_length` | `test_continuation.py` | — | — |
+| Snap-through. | 3 | 3 | `solvers/continuation.py:arc_length` | `test_continuation.py` | — | — |
+| Snap-back. | 0 | 0 | — | — | — | — |
+| Koiter perturbation theory. | 0 | 0 | — | — | — | — |
+| Imperfection sensitivity. | 2 | 2 | `solvers/imperfection.py:imperfection_study`<br>`optimization/imperfect_panel.py:imperfect_panel` | `test_imperfection.py`<br>`test_imperfect_panel.py` | — | analiz; tasarım yanıtı değil |
+| Worst-case imperfections. | 0 | 0 | — | — | — | — |
+| Multiple-mode imperfections. | 0 | 0 | — | — | — | — |
+| Random imperfection fields. | 0 | 0 | — | — | — | — |
+| Measured imperfection fields. | 0 | 0 | — | — | — | — |
+| Manufacturing-induced residual stresses. | 0 | 0 | — | — | — | — |
+| Collapse load sensitivity. | 0 | 0 | — | — | — | — |
+
+## WP10
+
+Kompozit ve sandviç.
+
+| Madde | Önce | Şimdi | Kod | Test | Dilim | Not |
+|:---|:---:|:---:|:---|:---|:---|:---|
+| Layerwise theories. | 0 | 0 | — | — | — | — |
+| Higher-order shear deformation theories. | 0 | 0 | — | — | — | — |
+| Continuum shell elements. | 0 | 0 | — | — | — | — |
+| Solid-shell elements. | 0 | 0 | — | — | — | — |
+| Interlaminar stress recovery. | 3 | 3 | `fem/laminated_shell.py:LaminatedShell` | `test_laminated_shell.py` | — | — |
+| Ply-level progressive damage. | 2 | 2 | `core/ply_damage.py:LaminateDamage` | `test_ply_damage.py` | — | — |
+| Hashin. | 2 | 2 | `optimization/laminate_failure.py:first_ply_failure` | `test_laminate.py` | — | — |
+| Puck. | 0 | 0 | — | — | — | — |
+| LaRC04 ve uygun ileri kırılma kriterleri. | 1 | 1 | `core/larc04.py:LaRC04LinearShear` | `test_larc04.py` | — | — |
+| Fiber kinking. | 0 | 0 | — | — | — | — |
+| Matrix cracking. | 2 | 2 | `core/ply_damage.py:LaminateDamage` | `test_ply_damage.py` | — | — |
+| Delamination initiation and growth. | 2 | 2 | `core/cohesive.py:CohesiveLaw`<br>`core/sublaminate.py:Sublaminate` | `test_cohesive.py`<br>`test_sublaminate.py` | — | — |
+| Compression-after-impact. | 0 | 0 | — | — | — | — |
+| Open-hole compression. | 0 | 0 | — | — | — | — |
+| Bearing failure. | 0 | 0 | — | — | — | — |
+| Face–core debonding. | 0 | 0 | — | — | — | — |
+| Core crushing. | 0 | 0 | — | — | — | — |
+| Honeycomb anisotropy. | 1 | 1 | `core/sandwich.py:CoreData` | `test_sandwich.py` | — | veri varsayım |
+| Insert modeling. | 0 | 0 | — | — | — | — |
+| Sandwich joint failures. | 0 | 0 | — | — | — | — |
+| Ply drops. | 0 | 0 | — | — | — | — |
+| Manufacturing residual stress. | 1 | 1 | `fem/mesh/cure_slab.py:CureSlab` | `test_cure_slab.py` | — | plaka kesiti |
+| Cure-induced distortion. | 0 | 0 | — | — | — | — |
+| Dinamik yük altında kompozit hasarı. | 0 | 0 | — | — | — | — |
+| Kompozit yorulması. | 0 | 0 | — | — | — | — |
+| Hasarlı laminatın modal analizi. | 0 | 0 | — | — | — | — |
+| Hasarın doğal frekanslara etkisi. | 0 | 0 | — | — | — | — |
+| Delaminasyonun mod şekillerine etkisi. | 0 | 0 | — | — | — | — |
+| Vibration-based damage detection. | 0 | 0 | — | — | — | — |
+| Modal parametrelerden hasar yeri ve boyutunun belirlenmesi. | 0 | 0 | — | — | — | — |
+
+## WP11
+
+Dinamik metamalzeme.
+
+| Madde | Önce | Şimdi | Kod | Test | Dilim | Not |
+|:---|:---:|:---:|:---|:---|:---|:---|
+| Bloch–Floquet periodicity. | 0 | 0 | — | — | — | — |
+| Wave propagation. | 0 | 0 | — | — | — | — |
+| Dispersion relations. | 0 | 0 | — | — | — | — |
+| Phononic crystals. | 0 | 0 | — | — | — | — |
+| Brillouin zones. | 0 | 0 | — | — | — | — |
+| Frequency band structures. | 0 | 0 | — | — | — | — |
+| Group velocity. | 0 | 0 | — | — | — | — |
+| Phase velocity. | 0 | 0 | — | — | — | — |
+| Elastic wave attenuation. | 0 | 0 | — | — | — | — |
+| Local resonance. | 0 | 0 | — | — | — | — |
+| Bragg scattering. | 0 | 0 | — | — | — | — |
+| Stop bands. | 0 | 0 | — | — | — | — |
+| Dynamic homogenization. | 0 | 0 | — | — | — | — |
+| Frequency-dependent effective mass. | 0 | 0 | — | — | — | — |
+| Frequency-dependent effective stiffness. | 0 | 0 | — | — | — | — |
+| Bandgap maximization. | 0 | 0 | — | — | — | — |
+| Target-frequency vibration isolation. | 0 | 0 | — | — | — | — |
+| Broadband vibration attenuation. | 0 | 0 | — | — | — | — |
+| Locally resonant lattices. | 0 | 0 | — | — | — | — |
+| Graded phononic structures. | 0 | 0 | — | — | — | — |
+| Anisotropic wave control. | 0 | 0 | — | — | — | — |
+| Waveguides. | 0 | 0 | — | — | — | — |
+| Multi-material dynamic metamaterials. | 0 | 0 | — | — | — | — |
+
+## WP12
+
+Dinamik topoloji optimizasyonu.
+
+| Madde | Önce | Şimdi | Kod | Test | Dilim | Not |
+|:---|:---:|:---:|:---|:---|:---|:---|
+| Kütle. | 3 | 3 | `optimization/responses.py:Volume` | `test_core.py` | — | — |
+| Statik rijitlik. | 3 | 3 | `optimization/responses.py:Compliance` | `test_core.py` | — | — |
+| Gerilme. | 3 | 3 | `optimization/stress.py:FailureIndex` | `test_stress.py` | — | — |
+| Doğal frekans. | 2 | 2 | `optimization/dynamics.py:FrequencyMargin` | `test_modal.py` | — | — |
+| Frekans bandı. | 0 | 0 | — | — | — | — |
+| Modal participation. | 0 | 0 | — | — | — | — |
+| Rezonans tepkisi. | 1 | 1 | `optimization/harmonic.py:HarmonicResponse` | `test_vibration.py` | — | verilen frekans noktalarında |
+| Transient displacement. | 1 | 1 | `optimization/transient.py:DynamicCompliance` | `test_transient_study.py` | — | yalnız zaman ortalaması |
+| Transient stress. | 0 | 0 | — | — | — | — |
+| Random vibration response. | 0 | 0 | — | — | — | — |
+| Shock response. | 0 | 0 | — | — | — | — |
+| Fatigue damage. | 0 | 0 | — | — | — | — |
+| Crack growth. | 0 | 0 | — | — | — | — |
+| Collapse load. | 0 | 0 | — | — | — | — |
+| Thermal performance. | 3 | 3 | `optimization/thermal.py:TemperatureRatio` | `test_steady_heat.py` | — | — |
+| Hasar toleransı. | 2 | 2 | `optimization/fail_safe.py:FailSafeCompliance` | `test_fail_safe.py` | — | parça kaybı modeli |
+| Eigenvalue aggregation. | 3 | 3 | `optimization/dynamics.py:MinEigenvalueKS` | `test_modal.py` | — | — |
+| Cluster-invariant eigenvalue sensitivities. | 0 | 0 | — | — | — | — |
+| Adjoint frequency-domain sensitivities. | 2 | 2 | `fem/harmonic.py:HarmonicElasticity` | `test_vibration.py` | — | — |
+| Transient adjoints. | 2 | 2 | `fem/dynamics_newmark.py:Newmark` | `test_newmark.py` | — | — |
+| Complex-valued differentiation. | 2 | 2 | `fem/harmonic.py:HarmonicElasticity` | `test_vibration.py` | — | — |
+| Topology derivatives. | 0 | 0 | — | — | — | — |
+| Shape derivatives. | 0 | 0 | — | — | — | — |
+| Multi-objective optimization. | 2 | 2 | `optimization/pareto.py:nondominated` | `test_pareto.py` | — | — |
+| Robust optimization. | 2 | 2 | `optimization/robust.py:Robust` | `test_robust.py` | — | — |
+| Reliability-based design optimization. | 0 | 0 | — | — | — | — |
+| Chance constraints. | 0 | 0 | — | — | — | — |
+| Worst-case design. | 0 | 0 | — | — | — | — |
+| Risk-aware optimization. | 2 | 2 | `optimization/uq.py:ScenarioCompliance` | `test_uq.py` | — | — |
+| Pareto frontier exploration. | 2 | 2 | `optimization/exploration.py:explore` | `test_exploration.py` | — | — |
+
+## WP13
+
+Genel ağda üretilebilirlik.
+
+| Madde | Önce | Şimdi | Kod | Test | Dilim | Not |
+|:---|:---:|:---:|:---|:---|:---|:---|
+| Density projection. | 3 | 3 | `design/chain.py:HeavisideProjection` | `test_core.py` | — | genel ağda yok |
+| Heaviside continuation. | 3 | 3 | `optimizers/schedule.py:BetaContinuation` | `test_core.py` | — | — |
+| Robust eroded/intermediate/dilated formulations. | 3 | 3 | `optimization/robust.py:Robust` | `test_robust.py` | — | ızgara |
+| PDE filters. | 3 | 3 | `design/pde_filter.py:HelmholtzFilter` | `test_pde_filter.py` | — | — |
+| Mesh-independent length-scale control. | 2 | 2 | `optimization/lengthscale.py:LocalVolume` | `test_lengthscale.py` | — | — |
+| Minimum feature size. | 2 | 2 | `optimization/robust.py:Robust` | `test_lengthscale.py` | — | — |
+| Maximum feature size. | 2 | 2 | `optimization/lengthscale.py:LocalVolume` | `test_lengthscale.py` | — | — |
+| Connectivity. | 2 | 2 | `optimization/connectivity.py:one_body` | `test_onebody.py` | — | — |
+| Overhang constraints. | 2 | 2 | `design/manufacturing.py:AMFilter` | `test_manufacturing.py` | — | — |
+| Machining constraints. | 1 | 1 | `design/manufacturing.py:Casting` | `test_manufacturing.py` | — | tek yön çekme |
+| Casting constraints. | 2 | 2 | `design/manufacturing.py:Casting` | `test_manufacturing.py` | — | — |
+| Manufacturing tolerances. | 0 | 0 | — | — | — | — |
+| Stress singularity treatment. | 2 | 2 | `optimization/stress_singularity.py:assess_peak` | `test_stress_singularity.py` | — | — |
+| Adaptive remeshing. | 0 | 0 | — | — | — | — |
+| Level-set methods. | 0 | 0 | — | — | — | — |
+| Body-fitted reanalysis. | 2 | 2 | `post/verify.py:reverify` | `test_post_verify.py` | — | durağan |
+| Shape optimization after topology optimization. | 0 | 0 | — | — | — | — |
+
+## WP14
+
+Başarım.
+
+| Madde | Önce | Şimdi | Kod | Test | Dilim | Not |
+|:---|:---:|:---:|:---|:---|:---|:---|
+| Matrix-free FEM. | 2 | 2 | `fem/elastic_gmg.py:ElasticityGMG` | `test_gmg.py` | — | 3-B ızgara, durağan |
+| Sparse assembly optimization. | 3 | 3 | `fem/mesh/assembly.py:Pattern` | `test_mesh_assembly.py` | — | — |
+| Element batching. | 3 | 3 | `fem/mesh/kernels.py:btcb` | `test_element_products.py` | — | — |
+| Vectorized constitutive updates. | 3 | 3 | `core/conformance.py:check_law` | `test_conformance.py` | — | — |
+| Algebraic multigrid. | 0 | 0 | — | — | — | — |
+| Geometric multigrid. | 2 | 2 | `solvers/gmg.py:GMGSolver` | `test_gmg.py` | — | — |
+| Domain decomposition. | 0 | 0 | — | — | — | — |
+| Additive Schwarz. | 0 | 0 | — | — | — | — |
+| Block preconditioners. | 2 | 2 | `solvers/saddle.py:SaddleOperator` | `test_saddle.py` | — | — |
+| Schur complement methods. | 1 | 1 | `solvers/saddle.py:SaddleOperator` | `test_saddle.py` | — | — |
+| Distributed sparse solvers. | 0 | 0 | — | — | — | — |
+| GPU acceleration. | 1 | 1 | `solvers/gmg.py:GMGSolver` | `test_gmg.py` | — | bu ortamda CUDA yok |
+| Mixed-precision methods. | 0 | 0 | — | — | — | — |
+| Iterative refinement. | 3 | 3 | `solvers/diagnostics.py:iterative_refinement` | `test_solver_diagnostics.py` | — | — |
+| Deflation. | 2 | 2 | `solvers/gmg_deflation.py:IslandDeflation` | `test_gmg.py` | — | — |
+| Krylov subspace recycling. | 0 | 0 | — | — | — | — |
+| Corotational kernels. | 0 | 0 | — | — | — | — |
+| Sparse eigensolvers. | 2 | 2 | `fem/modal.py:lowest_modes` | `test_modal.py` | — | — |
+| Reduced-order modeling. | 1 | 1 | `optimization/rom.py:PODModel` | `test_rom.py` | — | durağan |
+| Component mode synthesis. | 0 | 0 | — | — | — | — |
+| Craig–Bampton reduction. | 0 | 0 | — | — | — | — |
+| Guyan reduction. | 0 | 0 | — | — | — | — |
+| POD. | 2 | 2 | `optimization/rom.py:PODModel` | `test_rom.py` | — | — |
+| Hyper-reduction. | 0 | 0 | — | — | — | — |
+| Adaptive model order selection. | 0 | 0 | — | — | — | — |
+| 100.000 DOF. | 0 | 0 | — | — | — | — |
+| 250.000 DOF. | 0 | 0 | — | — | — | — |
+| 500.000 DOF. | 0 | 0 | — | — | — | — |
+| 1.000.000 DOF. | 0 | 0 | — | — | — | — |
+| Donanım uygunsa daha büyük problemler. | 0 | 0 | — | — | — | — |
+| Eleman türü ve ağ büyüklüğü. | 0 | 0 | — | — | — | — |
+| Fizik modeli. | 0 | 0 | — | — | — | — |
+| Matrisin sparsity özellikleri. | 0 | 0 | — | — | — | — |
+| Çözücü türü. | 0 | 0 | — | — | — | — |
+| Tolerans. | 0 | 0 | — | — | — | — |
+| Artık. | 0 | 0 | — | — | — | — |
+| İterasyon sayısı. | 0 | 0 | — | — | — | — |
+| Donanım. | 0 | 0 | — | — | — | — |
+| İş parçacığı sayısı. | 0 | 0 | — | — | — | — |
+| Peak RAM ve VRAM. | 0 | 0 | — | — | — | — |
+| Assembly time. | 0 | 0 | — | — | — | — |
+| Factorization time. | 0 | 0 | — | — | — | — |
+| Solve time. | 0 | 0 | — | — | — | — |
+| Gradient time. | 0 | 0 | — | — | — | — |
+| Total optimization time. | 0 | 0 | — | — | — | — |
+
+## WP15
+
+Doğrulama ve validasyon.
+
+| Madde | Önce | Şimdi | Kod | Test | Dilim | Not |
+|:---|:---:|:---:|:---|:---|:---|:---|
+| Single-degree-of-freedom oscillator. | 0 | 0 | — | — | — | — |
+| Multi-degree-of-freedom systems. | 0 | 0 | — | — | — | — |
+| Damped oscillators. | 0 | 0 | — | — | — | — |
+| Euler–Bernoulli beams. | 2 | 2 | `tests/toporlogy/test_mesh_responses.py:` | `test_mesh_responses.py` | — | frekans, burkulma |
+| Timoshenko beams. | 2 | 2 | `tests/toporlogy/test_timoshenko_cantilever.py:` | `test_timoshenko_cantilever.py` | — | durağan |
+| Kirchhoff plates. | 0 | 0 | — | — | — | — |
+| Mindlin plates. | 3 | 3 | `fem/plate.py:MindlinPlate` | `test_plate.py` | — | durağan |
+| Laminated plates. | 3 | 3 | `fem/laminated_shell.py:LaminatedShell` | `test_laminated_shell.py` | — | — |
+| Cylindrical shells. | 3 | 3 | `fem/laminated_shell.py:LaminatedShell` | `test_cylinder.py` | — | burkulma |
+| Rotating beams. | 0 | 0 | — | — | — | — |
+| Coupled oscillators. | 0 | 0 | — | — | — | — |
+| Duffing oscillator. | 0 | 0 | — | — | — | — |
+| Parametrically excited oscillators. | 0 | 0 | — | — | — | — |
+| Fracture mechanics solutions. | 2 | 2 | `fem/mesh/jintegral.py:domain_integrals` | `test_jintegral.py` | — | — |
+| Klasik yorulma ve çatlak büyümesi çözümleri. | 0 | 0 | — | — | — | — |
+| Abaqus. | 0 | 0 | — | — | — | — |
+| CalculiX. | 0 | 0 | — | — | — | — |
+| Code_Aster. | 0 | 0 | — | — | — | — |
+| OpenSees. | 0 | 0 | — | — | — | — |
+| NEML. | 3 | 3 | `tests/toporlogy/test_neml_crosscheck.py:` | `test_neml_crosscheck.py` | — | bünye yasaları |
+| scikit-fem. | 3 | 3 | `tests/toporlogy/test_skfem_crosscheck.py:` | `test_skfem_crosscheck.py` | — | — |
+| pyfe3d. | 3 | 3 | `tests/toporlogy/test_shell_crosscheck.py:` | `test_shell_crosscheck.py` | — | kabuk |
+| SLEPc. | 0 | 0 | — | — | — | — |
+| PETSc. | 0 | 0 | — | — | — | — |
+| FEniCSx. | 0 | 0 | — | — | — | — |
+| MOOSE. | 0 | 0 | — | — | — | — |
+| Diğer uygun bilimsel açık kaynak yazılımlar. | 0 | 0 | — | — | — | — |
+| Özfrekanslar ve mod şekilleri. | 2 | 2 | `tests/toporlogy/test_shell_crosscheck.py:` | `test_shell_crosscheck.py`<br>`test_modal.py` | — | kabuk frekansı pyfe3d ile %0,02 |
+| Sönümlü sistemler. | 0 | 0 | — | — | — | — |
+| FRF eğrileri. | 0 | 0 | — | — | — | — |
+| Modal katılım faktörleri. | 0 | 0 | — | — | — | — |
+| Transient response. | 0 | 0 | — | — | — | — |
+| Kompozit hasarı. | 1 | 1 | `tests/toporlogy/test_ply_damage.py:` | `test_ply_damage.py` | — | deneyle, ikinci kodla değil |
+| Nonlineer burkulma. | 0 | 0 | — | — | — | — |
+| Göçme yükleri. | 0 | 0 | — | — | — | — |
+| Çatlak büyümesi. | 0 | 0 | — | — | — | — |
+| Yorulma ömrü. | 0 | 0 | — | — | — | — |
+| Random vibration. | 0 | 0 | — | — | — | — |
+| NAFEMS benchmarkları. | 1 | 1 | `tests/toporlogy/test_laminated_shell.py:` | `test_laminated_shell.py` | — | R0031, durağan |
+| NASA teknik raporları ve erişilebilir veri setleri. | 0 | 0 | — | — | — | — |
+| Sandviç panel deneyleri. | 0 | 0 | — | — | — | — |
+| Kompozit kupon deneyleri. | 1 | 1 | `optimization/measured_data.py:` | `test_measured_data.py` | — | — |
+| Modal testler. | 0 | 0 | — | — | — | — |
+| Deneysel FRF ölçümleri. | 0 | 0 | — | — | — | — |
+| Titreşim masası testleri. | 0 | 0 | — | — | — | — |
+| Yorulma deneyleri. | 0 | 0 | — | — | — | — |
+| Açık delik çekme ve basınç deneyleri. | 2 | 2 | `fem/mesh/open_hole.py:` | `test_open_hole.py`<br>`test_ply_damage.py` | — | yalnız çekme |
+| Silindir burkulması deneyleri. | 0 | 0 | — | — | — | — |
+| Delaminasyon deneyleri. | 0 | 0 | — | — | — | — |
+| Hasarlı yapıların dinamik testleri. | 0 | 0 | — | — | — | — |
+| Code verification. | 3 | 3 | `fem/mesh/manufactured.py:` | `test_fem_mms.py` | — | — |
+| Solution verification. | 3 | 3 | `optimization/stress_singularity.py:assess_peak` | `test_stress_singularity.py` | — | — |
+| Experimental validation. | 1 | 1 | `optimization/measured_data.py:` | `test_measured_data.py` | — | üç yayımlanmış deney |
+| Manufactured solutions. | 3 | 3 | `fem/mesh/manufactured.py:` | `test_fem_mms.py`<br>`test_fem_mms_extended.py` | — | — |
+| Mesh convergence. | 3 | 3 | `post/verify.py:mesh_convergence` | `test_t10_convergence.py` | — | — |
+| Time-step convergence. | 3 | 3 | `tests/toporlogy/test_history_time_convergence.py:` | `test_history_time_convergence.py`<br>`test_newmark.py` | — | — |
+| Frequency-grid convergence. | 0 | 0 | — | — | — | — |
+| Modal truncation convergence. | 0 | 0 | — | — | — | — |
+| Richardson extrapolation. | 0 | 0 | — | — | — | — |
+| Grid Convergence Index. | 0 | 0 | — | — | — | — |
+| Error estimators. | 2 | 2 | `fem/mesh/adaptivity.py:zz_indicators` | `test_adaptivity.py` | — | 2-B Poisson |
+| Sensitivity verification. | 3 | 3 | `optimization/diagnostics.py:gradcheck` | `test_gradients.py` | — | — |
+| Taylor remainder tests. | 3 | 3 | `tests/toporlogy/test_taylor_remainder.py:` | `test_taylor_remainder.py` | — | — |
+| Fault injection. | 3 | 3 | `tests/toporlogy/test_fault_injection.py:` | `test_fault_injection.py` | — | — |
+| Mutation testing. | 1 | 1 | `tests/toporlogy/test_exploration.py:` | `test_exploration.py` | — | yalnız keşif dilimi, bir kez |
+| Reproducibility tests. | 3 | 3 | `tests/toporlogy/test_baseline.py:` | `test_baseline.py` | — | — |
+
+## WP16
+
+Bilimsel güvence, YKN, Uncertis.
+
+| Madde | Önce | Şimdi | Kod | Test | Dilim | Not |
+|:---|:---:|:---:|:---|:---|:---|:---|
+| Material parameter identification. | 2 | 2 | `optimization/material_identification.py:` | `test_material_identification.py` | — | Uncertis'e bağlı değil |
+| Modal model updating. | 0 | 0 | — | — | — | — |
+| Structural health monitoring. | 0 | 0 | — | — | — | — |
+| Experimental data assimilation. | 0 | 0 | — | — | — | — |
+| Bayesian parameter estimation. | 0 | 0 | — | — | — | — |
+| Fisher information. | 0 | 0 | — | — | — | — |
+| Experimental design. | 0 | 0 | — | — | — | — |
+| Optimal sensor placement. | 0 | 0 | — | — | — | — |
+| Uncertainty propagation. | 2 | 2 | `optimization/uq.py:propagate` | `test_uq.py` | — | — |
+| Reliability analysis. | 0 | 0 | — | — | — | — |
+| Sensitivity analysis. | 2 | 2 | `optimization/uq.py:sobol_indices` | `test_uq.py` | — | — |
+| Model discrepancy. | 0 | 0 | — | — | — | — |
+| Goal-oriented inverse problems. | 0 | 0 | — | — | — | — |
+
+## WP17
+
+Demonstrasyonlar.
+
+| Madde | Önce | Şimdi | Kod | Test | Dilim | Not |
+|:---|:---:|:---:|:---|:---|:---|:---|
+| Statik yük. | 0 | 0 | — | — | — | — |
+| Minimum doğal frekans. | 0 | 0 | — | — | — | — |
+| Rezonans ayırma marjı. | 0 | 0 | — | — | — | — |
+| Çok eksenli random vibration. | 0 | 0 | — | — | — | — |
+| Shock response. | 0 | 0 | — | — | — | — |
+| Kompozit dayanımı. | 0 | 0 | — | — | — | — |
+| Delaminasyon. | 0 | 0 | — | — | — | — |
+| Yorulma. | 0 | 0 | — | — | — | — |
+| Geometrik kusurlar. | 0 | 0 | — | — | — | — |
+| Üretilebilirlik. | 0 | 0 | — | — | — | — |
+| Statik compliance. | 0 | 0 | — | — | — | — |
+| Harmonik response. | 0 | 0 | — | — | — | — |
+| Dinamik gerilme. | 0 | 0 | — | — | — | — |
+| Fatigue lifetime. | 0 | 0 | — | — | — | — |
+| Kütle. | 0 | 0 | — | — | — | — |
+| Dispersion relation. | 0 | 0 | — | — | — | — |
+| Bandgap. | 0 | 0 | — | — | — | — |
+| Sonlu yapı FRF. | 0 | 0 | — | — | — | — |
+| Transmissibility. | 0 | 0 | — | — | — | — |
+| Kütle. | 0 | 0 | — | — | — | — |
+| Statik rijitlik. | 0 | 0 | — | — | — | — |
