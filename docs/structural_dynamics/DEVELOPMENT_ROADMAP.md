@@ -31,6 +31,7 @@ Kabul ölçütleri ilk koşudan önce `docs/foundations/prereg/DY*.md` içinde s
 | DY18 | Genliğe bağlı titreşim: harmonik denge, dallar, Floquet; ince parçalar için tam kübik model; ani yük | WP04 | eliptik kapalı çözüm, atış yöntemi, Mathieu haritası |
 | DY19 | Çok eksenli ve spektral yorulma, ömre göre tasarım | WP07 | kapalı biçimler; benzetilmiş geçmişte sayım |
 | DY20 | Periyodik yapılarda dalgalar, kanıtlı bant boşluğu, hücre tasarımı | WP11, WP17 D | kapalı bağıntılar; bütün bölgede kanıt; sonlu sıra |
+| DY21 | Burkulma sonrası davranış, en kötü ve rastgele kusur, en büyük yük ve türevi, taşınan yüke göre tasarım | WP09 | elastika; tam çözümle fark; doğrusal burkulmaya göre tasarımla karşılaştırma |
 
 ## Sprintlere eşleme
 
@@ -45,15 +46,16 @@ Kabul ölçütleri ilk koşudan önce `docs/foundations/prereg/DY*.md` içinde s
 | F (doğrusal olmayan titreşim) | DY18 |
 | E (yorulma) | DY19 |
 | G (periyodik yapılar), H (Demonstrasyon D) | DY20 |
+| (WP09) kusura duyarlı tasarım | DY21 |
 
 ## Yapılmayanlar
 
-Programın 589 maddesinin 213'ü sıfırda duruyor ([matris](CURRENT_CAPABILITY_MATRIX.md)). Aşağıdaki sıra bir öneridir: önce bugünkü sonuçları en çok değiştirebilecek olan, sonra kapsamı genişleten.
+Programın 589 maddesinin 206'sı sıfırda duruyor ([matris](CURRENT_CAPABILITY_MATRIX.md)). Aşağıdaki sıra bir öneridir: önce bugünkü sonuçları en çok değiştirebilecek olan, sonra kapsamı genişleten.
 
 | Konu | Paket | Bugünkü durum | İlk adım |
 |:---|:---|:---|:---|
 | **Ölçümle karşılaştırma** | WP13, WP15 | hiçbir titreşim, ömür ya da boşluk ölçümle karşılaştırılmadı | serbest plakanın darbe deneyi (Castro, Zenodo 10.5281/zenodo.7758683): tahmin 76,6; 110,5; 143,6; 195,1; 203,2; 335,4 Hz olarak **veriye bakmadan** kaydedildi ([ED1](EXPERIMENTAL_DATA_CATALOG.md)); veri bu ortamdan indirilemedi: **NOT VERIFIED** |
-| Kusura duyarlı göçme (Koiter) | WP09 | tek mod biçimli kusurla yol izleme var; katsayılar, en kötü ve rastgele kusur yok | DY18'in tam dördüncü derece enerjisi katsayıları uydurmadan verir; asimetrik ve çok modlu örnekte tam yolla sınama |
+| Kusurlu kabuk ve artık gerilme (Demonstrasyon C) | WP09, WP17 | düzlem kemerde ve çerçevede var (DY21); ince kabuk katı elemanla çok düğüm ister; artık gerilme yok | `NonlinearShell` için aynı üçüncü ve dördüncü türevler; ölçülmüş bir kabuk biçimi |
 | Demonstrasyon A (uydu yapısı) ve B (titreşime dayanıklı braket) | WP17 | parçaları ayrı ayrı var, bir arada değil | dayanım, ilk frekans, üç eksende rastgele titreşim ve ömür aynı çalışmada |
 | Bileşen mod sentezi (Craig–Bampton, Guyan) | WP14 | indirgenmiş yanıt var, alt yapı yok | sayılmış modlarla kesme hatasının sınırı |
 | Özdeğer çözücülerinin karşılaştırması, büyük problemler | WP01, WP14 (DY7) | en çok birkaç on bin bilinmeyen; 100 000 ile 1 000 000 arası ölçülmedi | aynı doğrulukta LOBPCG, Jacobi–Davidson ve mevcut çözücü |

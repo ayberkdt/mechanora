@@ -3883,6 +3883,213 @@
    }
   ]
  },
+ "examples/research/phononic_cell2d.yaml": {
+  "chain": [
+   {
+    "planes": {
+     "x": "mid",
+     "y": "mid"
+    },
+    "type": "symmetry"
+   },
+   {
+    "angle": null,
+    "density": true,
+    "type": "embed"
+   },
+   {
+    "backend": "auto",
+    "periodic": true,
+    "rmin": 1.6,
+    "type": "density_filter"
+   },
+   {
+    "beta": 1.0,
+    "eta": 0.5,
+    "type": "heaviside_projection"
+   },
+   {
+    "type": "passive"
+   }
+  ],
+  "combinations": [],
+  "connectivity": null,
+  "constraints": [
+   {
+    "name": null,
+    "response": {
+     "type": "volume",
+     "weighted": false
+    },
+    "scale": null,
+    "upper": 0.8
+   },
+   {
+    "name": "C11",
+    "response": {
+     "i": 0,
+     "j": 0,
+     "negate": true,
+     "type": "effective_stiffness"
+    },
+    "scale": null,
+    "upper": -60000.0
+   },
+   {
+    "name": "C22",
+    "response": {
+     "i": 1,
+     "j": 1,
+     "negate": true,
+     "type": "effective_stiffness"
+    },
+    "scale": null,
+    "upper": -60000.0
+   }
+  ],
+  "domain": {
+   "h": 0.625,
+   "keep": [
+    {
+     "hi": [
+      7,
+      7
+     ],
+     "lo": [
+      3,
+      3
+     ],
+     "op": "add",
+     "type": "box"
+    }
+   ],
+   "origin": null,
+   "shape": [
+    16,
+    16
+   ],
+   "thickness": 1.0,
+   "type": "box",
+   "void": null
+  },
+  "interpolation": {
+   "emin_ratio": 0.02,
+   "penal": 3.0,
+   "type": "simp"
+  },
+  "load_cases": [
+   {
+    "loads": [
+     {
+      "force": [
+       1.0,
+       0.0
+      ],
+      "name": null,
+      "type": "force",
+      "where": {
+       "at": "max",
+       "axis": "x",
+       "type": "plane"
+      }
+     }
+    ],
+    "name": "case1",
+    "supports": null,
+    "weight": 1.0
+   }
+  ],
+  "material": {
+   "E0": 200000.0,
+   "nu": 0.34,
+   "orthotropic": null,
+   "phases": null,
+   "plane": "stress",
+   "rho": 7.8e-09,
+   "strength": null
+  },
+  "name": "phononic_cell2d",
+  "objective": {
+   "response": {
+    "band": 3,
+    "density_ratio": 0.154,
+    "p": 100.0,
+    "per": 4,
+    "phases": "edges",
+    "type": "band_gap",
+    "upper": 3
+   },
+   "type": "maximize"
+  },
+  "optimizer": {
+   "albefa": 0.1,
+   "asydecr": 0.7,
+   "asyincr": 1.2,
+   "asyinit": 0.5,
+   "asymax": 10.0,
+   "asymin": 0.01,
+   "c": 1000.0,
+   "d": 1.0,
+   "move": 0.2,
+   "normalise": "first",
+   "raa0": 1e-05,
+   "type": "mma"
+  },
+  "output": {
+   "folder": "runs",
+   "snapshot_every": 0
+  },
+  "physics": {
+   "element": null,
+   "solver": {
+    "method": "auto",
+    "type": "direct"
+   },
+   "type": "elasticity"
+  },
+  "post": [
+   {
+    "band": 3,
+    "bands": 8,
+    "density_ratio": 0.154,
+    "most": 5000,
+    "per": 12,
+    "threshold": 0.5,
+    "tol": 0.05,
+    "type": "band_structure",
+    "volume": null
+   }
+  ],
+  "robust": null,
+  "run": {
+   "checkpoint_every": 0,
+   "feasibility_tol": 0.001,
+   "max_iter": 110,
+   "move_beta_ref": null,
+   "seed": 0,
+   "start": null,
+   "tol": 0.01
+  },
+  "schedule": {
+   "beta0": 1.0,
+   "beta_max": 32.0,
+   "every": 15,
+   "tol": null,
+   "type": "beta_continuation"
+  },
+  "supports": [
+   {
+    "dofs": "all",
+    "name": null,
+    "type": "fixed",
+    "where": {
+     "at": "min",
+     "axis": "x",
+     "type": "plane"
+    }
+   }
+  ]
+ },
  "examples/research/radiator_fin2d.yaml": {
   "chain": [
    {

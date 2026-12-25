@@ -21,7 +21,7 @@ Sınıf 3 deneysel doğrulama anlamına gelmez: referans kapalı biçim, ikinci 
 | [WP06](#wp06) | Rotor, aeroelastisite, bağlaşık dinamik | 26 | 0 / 0 / 0 / 26 | 11 / 0 / 0 / 15 |
 | [WP07](#wp07) | Yorulma | 50 | 0 / 0 / 20 / 30 | 17 / 5 / 13 / 15 |
 | [WP08](#wp08) | Kırılma ve çatlak büyümesi | 23 | 0 / 9 / 1 / 13 | 0 / 9 / 1 / 13 |
-| [WP09](#wp09) | Kusura duyarlı tasarım | 16 | 3 / 5 / 0 / 8 | 3 / 5 / 0 / 8 |
+| [WP09](#wp09) | Kusura duyarlı tasarım | 16 | 3 / 5 / 0 / 8 | 11 / 4 / 0 / 1 |
 | [WP10](#wp10) | Kompozit ve sandviç | 30 | 1 / 4 / 3 / 22 | 1 / 4 / 3 / 22 |
 | [WP11](#wp11) | Dinamik metamalzeme | 23 | 0 / 0 / 0 / 23 | 14 / 4 / 1 / 4 |
 | [WP12](#wp12) | Dinamik topoloji optimizasyonu | 30 | 5 / 9 / 2 / 14 | 11 / 8 / 1 / 10 |
@@ -409,22 +409,22 @@ Kusura duyarlı tasarım.
 
 | Madde | Önce | Şimdi | Kod | Test | Dilim | Not |
 |:---|:---:|:---:|:---|:---|:---|:---|
-| Nonlinear buckling. | 2 | 2 | `fem/shell_nonlinear.py:NonlinearShell`<br>`fem/nonlinear.py:NonlinearElasticity` | `test_shell_nonlinear.py`<br>`test_nonlinear.py` | — | — |
-| Post-buckling response. | 2 | 2 | `solvers/imperfection.py:imperfection_study` | `test_imperfection.py` | — | — |
-| Limit point detection. | 3 | 3 | `solvers/continuation.py:locate_critical` | `test_bifurcation.py` | — | — |
-| Bifurcation tracking. | 2 | 2 | `solvers/continuation.py:locate_critical` | `test_bifurcation.py` | — | — |
+| Nonlinear buckling. | 2 | 3 | `fem/shell_nonlinear.py:NonlinearShell`<br>`fem/nonlinear.py:NonlinearElasticity`<br>`fem/koiter.py:critical_state` | `test_shell_nonlinear.py`<br>`test_nonlinear.py`<br>`test_imperfections.py` | DY21 | — |
+| Post-buckling response. | 2 | 3 | `solvers/imperfection.py:imperfection_study`<br>`fem/koiter.py:PostBuckling` | `test_imperfection.py`<br>`test_imperfections.py` | DY21 | — |
+| Limit point detection. | 3 | 3 | `solvers/continuation.py:locate_critical`<br>`fem/imperfect.py:ImperfectStructure` | `test_bifurcation.py`<br>`test_imperfections.py` | DY21 | — |
+| Bifurcation tracking. | 2 | 2 | `solvers/continuation.py:locate_critical` | `test_bifurcation.py` | DY21 | çatallanma yük boyunca bulunuyor; bir parametre değişirken izlenmiyor |
 | Branch switching. | 2 | 2 | `solvers/continuation.py:switch_branch` | `test_bifurcation.py` | — | — |
 | Arc-length continuation. | 3 | 3 | `solvers/continuation.py:arc_length` | `test_continuation.py` | — | — |
 | Snap-through. | 3 | 3 | `solvers/continuation.py:arc_length` | `test_continuation.py` | — | — |
-| Snap-back. | 0 | 0 | — | — | — | — |
-| Koiter perturbation theory. | 0 | 0 | — | — | — | — |
-| Imperfection sensitivity. | 2 | 2 | `solvers/imperfection.py:imperfection_study`<br>`optimization/imperfect_panel.py:imperfect_panel` | `test_imperfection.py`<br>`test_imperfect_panel.py` | — | analiz; tasarım yanıtı değil |
-| Worst-case imperfections. | 0 | 0 | — | — | — | — |
-| Multiple-mode imperfections. | 0 | 0 | — | — | — | — |
-| Random imperfection fields. | 0 | 0 | — | — | — | — |
-| Measured imperfection fields. | 0 | 0 | — | — | — | — |
+| Snap-back. | 0 | 3 | `solvers/continuation.py:arc_length` | `test_imperfections.py` | DY21 | — |
+| Koiter perturbation theory. | 0 | 3 | `fem/koiter.py:PostBuckling` | `test_imperfections.py` | DY21 | — |
+| Imperfection sensitivity. | 2 | 3 | `solvers/imperfection.py:imperfection_study`<br>`optimization/imperfect_panel.py:imperfect_panel`<br>`fem/koiter.py:PostBuckling`<br>`fem/imperfect.py:ImperfectStructure` | `test_imperfection.py`<br>`test_imperfect_panel.py`<br>`test_imperfections.py` | DY21 | analiz; tasarım yanıtı değil |
+| Worst-case imperfections. | 0 | 2 | `fem/imperfect.py:ImperfectStructure` | `test_imperfections.py` | DY21 | durağan noktadır; bütün biçimlerin en kötüsü olduğu kanıtlanmıyor, 60 rastgele biçimle sınandı |
+| Multiple-mode imperfections. | 0 | 3 | `fem/koiter.py:PostBuckling` | `test_imperfections.py` | DY21 | — |
+| Random imperfection fields. | 0 | 3 | `fem/koiter.py:shape_fields` | `test_imperfections.py` | DY21 | — |
+| Measured imperfection fields. | 0 | 2 | `fem/koiter.py:shape_fields` | `test_imperfections.py` | DY21 | alan ölçülen noktalara koşullanıyor; ölçülmüş gerçek bir biçim denenmedi |
 | Manufacturing-induced residual stresses. | 0 | 0 | — | — | — | — |
-| Collapse load sensitivity. | 0 | 0 | — | — | — | — |
+| Collapse load sensitivity. | 0 | 3 | `fem/imperfect.py:LimitPoint` | `test_imperfections.py` | DY21 | — |
 
 ## WP10
 

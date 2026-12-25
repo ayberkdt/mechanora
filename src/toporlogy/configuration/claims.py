@@ -846,6 +846,31 @@ CLAIMS: tuple[Claim, ...] = (
         "A measured gap. A proof in space takes thousands of solutions; one was made. The two cells for which the "
         "edges mislead were searched for.",
         (Source("bloch_1929", "not read"), Source("sigmund_jensen_2003", "not read"))),
+    Claim(
+        "imperfection_sensitivity",
+        "What an elastic structure carries beyond its critical load and with an imperfect shape follows from the exact "
+        "third and fourth derivatives of its energy. The largest load of the whole solid comes with its derivatives "
+        "by the design and by the shape.",
+        "energy to degree four in the critical modes and the load; [K -f; c' 0](du/ds; dl/ds) = (0; 1); at dl/ds = 0: "
+        "dl = phi' dr / phi' f",
+        P + "DY21_imperfections.md",
+        ("St. Venant-Kirchhoff material: large rotations, small strains", "dead loads", "stress-free deviations"),
+        ("toporlogy.fem.koiter", "toporlogy.fem.imperfect", "toporlogy.fem.cubic_model"),
+        (Evidence(T + "test_imperfections.py::test_ko1_column_against_the_elastica", "analytic",
+                  "critical load of a column over Euler's, extrapolated to thin columns, difference from one", "9.4e-7",
+                  P + "DY21_imperfections.md"),
+         Evidence(T + "test_imperfections.py::test_ko3_two_modes_together", "analytic",
+                  "critical load of a triangular frame with a double mode over slope-deflection equations", "1.00003",
+                  P + "DY21_imperfections.md"),
+         Evidence(T + "test_imperfections.py::test_ko7_what_changes_the_largest_load", "gradient",
+                  "largest load by width and by shape against differences, worst relative", "9.2e-9",
+                  P + "DY21_imperfections.md"),
+         Evidence(T + "test_imperfections.py::test_ko8_random_and_measured_shapes", "internal_oracle",
+                  "20 random shapes: small energy against the whole solid, root mean square over the critical load",
+                  "6.6e-4", P + "DY21_imperfections.md")),
+        "plane columns, arches and frames of slenderness 16 to 100, a square column in space",
+        "Shells, plasticity, residual stresses, a measured structure or shape. The first maximum of a path is not "
+        "proven to be the lowest load, nor the worst deviation the worst of all."),
 )
 
 

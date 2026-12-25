@@ -19,6 +19,15 @@
    "torch": "2.2.2+cu121",
    "neml": "1.5.4",
    "commit": "382d643"
+  },
+  {
+   "date": "2026-12-25",
+   "python": "3.13.18",
+   "system": "Linux",
+   "numpy": "2.5.3",
+   "scipy": "1.18.1",
+   "torch": "2.16.0+cu132",
+   "commit": "ee07b53"
   }
  ],
  "claims": [
@@ -1993,6 +2002,63 @@
      "used": ""
     }
    ],
+   "gaps": [],
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
+  },
+  {
+   "id": "imperfection_sensitivity",
+   "statement": "What an elastic structure carries beyond its critical load and with an imperfect shape follows from the exact third and fourth derivatives of its energy. The largest load of the whole solid comes with its derivatives by the design and by the shape.",
+   "equation": "energy to degree four in the critical modes and the load; [K -f; c' 0](du/ds; dl/ds) = (0; 1); at dl/ds = 0: dl = phi' dr / phi' f",
+   "written_in": "docs/foundations/prereg/DY21_imperfections.md",
+   "assumptions": [
+    "St. Venant-Kirchhoff material: large rotations, small strains",
+    "dead loads",
+    "stress-free deviations"
+   ],
+   "code": [
+    "toporlogy.fem.koiter",
+    "toporlogy.fem.imperfect",
+    "toporlogy.fem.cubic_model"
+   ],
+   "evidence": [
+    {
+     "test": "tests/toporlogy/test_imperfections.py::test_ko1_column_against_the_elastica",
+     "kind": "analytic",
+     "shows": "critical load of a column over Euler's, extrapolated to thin columns, difference from one",
+     "number": "9.4e-7",
+     "record": "docs/foundations/prereg/DY21_imperfections.md",
+     "cases": []
+    },
+    {
+     "test": "tests/toporlogy/test_imperfections.py::test_ko3_two_modes_together",
+     "kind": "analytic",
+     "shows": "critical load of a triangular frame with a double mode over slope-deflection equations",
+     "number": "1.00003",
+     "record": "docs/foundations/prereg/DY21_imperfections.md",
+     "cases": []
+    },
+    {
+     "test": "tests/toporlogy/test_imperfections.py::test_ko7_what_changes_the_largest_load",
+     "kind": "gradient",
+     "shows": "largest load by width and by shape against differences, worst relative",
+     "number": "9.2e-9",
+     "record": "docs/foundations/prereg/DY21_imperfections.md",
+     "cases": []
+    },
+    {
+     "test": "tests/toporlogy/test_imperfections.py::test_ko8_random_and_measured_shapes",
+     "kind": "internal_oracle",
+     "shows": "20 random shapes: small energy against the whole solid, root mean square over the critical load",
+     "number": "6.6e-4",
+     "record": "docs/foundations/prereg/DY21_imperfections.md",
+     "cases": []
+    }
+   ],
+   "scope": "plane columns, arches and frames of slenderness 16 to 100, a square column in space",
+   "not_shown": "Shells, plasticity, residual stresses, a measured structure or shape. The first maximum of a path is not proven to be the lowest load, nor the worst deviation the worst of all.",
+   "sources": [],
    "gaps": [],
    "state": "grounded",
    "label": "VERIFIED in its scope",

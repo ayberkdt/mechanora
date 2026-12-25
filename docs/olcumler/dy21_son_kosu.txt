@@ -9,7 +9,9 @@ KO1 load and coefficient over the beam theory - 1 [(-0.0020292035939276643, -0.0
 .KO9 linear analysis, nearly perfect, with the worst deviation {'uniform': (np.float64(0.00016102792571375975), 0.00015002976136546987, 0.00013282587101522863), 'linear': (np.float64(0.0001821844079441613), 0.00014585732359026062, 0.00013392732973835621), 'carried': (np.float64(0.0001765224896267154), 0.00016160447538642497, 0.00014364285688714152)} gains {'uniform': (np.float64(0.0), 0.0, 0.0), 'linear': (np.float64(0.1313839331695108), -0.027810733931951437, 0.00829250141338278), 'carried': (np.float64(0.09622283740087734), 0.07714945298592668, 0.08143734190662832)} | widths [0.34 0.88 1.23 1.41 1.4  1.22 0.9  0.62] [0.34 0.84 1.14 1.25 1.2  1.09 1.02 1.11] | history [1.     1.042  1.0608 1.0731 1.0798 1.0814 1.0814 1.0814 1.0814 1.0814
  1.0814 1.0814 1.0814 1.0814 1.0814 1.0814 1.0814 1.0814 1.0814 1.0814]
 .KO10 kL 3.726384696454175 over beam theory [1.0022944196597807, 1.010145824073297, 1.0081607669460073] limit 1.0022352035960191 | with a deviation [0.9569934529956882, 1.757281005028711] 203.66222222222146
-..
+..KO12 load turns at [  1.155  -3.81   10.111 -17.437] deflection turns at [19.78  0.76 18.69] | both counts change first between [0.9857643  1.04776763]
+.KO13 load over Euler, second value, coefficient over the elastica in 13 directions: least, largest [(0.9980268007909384, np.float64(0.0006789982911631324), 0.9962359384851351, 1.0073010072455815), (0.9966288126458392, np.float64(9.259391278875711e-05), 0.9718271345047339, 0.9745736548253697)]
+.
 ----------------------------- verification status ------------------------------
 pardiso  NOT VERIFIED  no test of this backend was selected
 gmsh     NOT VERIFIED  no test of this backend was selected
@@ -17,16 +19,18 @@ cuda     NOT VERIFIED  no test of this backend was selected
 neml     NOT VERIFIED  no test of this backend was selected
 ykn      NOT VERIFIED  no test of this backend was selected
 pyfe3d   NOT VERIFIED  no test of this backend was selected
-============================= slowest 11 durations =============================
-28.25s call     tests/toporlogy/test_imperfections.py::test_ko3_two_modes_together
-23.34s call     tests/toporlogy/test_imperfections.py::test_ko6_the_worst_shape
-9.60s call     tests/toporlogy/test_imperfections.py::test_ko8_random_and_measured_shapes
-7.82s call     tests/toporlogy/test_imperfections.py::test_ko4_arch_that_loses_load
-6.14s call     tests/toporlogy/test_imperfections.py::test_ko10_frame_that_has_no_critical_point
-5.51s call     tests/toporlogy/test_imperfections.py::test_ko9_design_for_the_load_that_is_carried
-4.19s call     tests/toporlogy/test_imperfections.py::test_ko11_refusals
-2.73s call     tests/toporlogy/test_imperfections.py::test_ko5_paths_of_the_small_energy
-1.74s call     tests/toporlogy/test_imperfections.py::test_ko1_column_against_the_elastica
-0.80s call     tests/toporlogy/test_imperfections.py::test_ko7_what_changes_the_largest_load
-0.56s call     tests/toporlogy/test_imperfections.py::test_ko2_a_path_that_is_known
-11 passed in 90.87s (0:01:30)
+============================= slowest 13 durations =============================
+31.72s call     tests/toporlogy/test_imperfections.py::test_ko6_the_worst_shape
+30.78s call     tests/toporlogy/test_imperfections.py::test_ko3_two_modes_together
+12.41s call     tests/toporlogy/test_imperfections.py::test_ko8_random_and_measured_shapes
+12.04s call     tests/toporlogy/test_imperfections.py::test_ko13_post_hoc_in_space
+8.99s call     tests/toporlogy/test_imperfections.py::test_ko4_arch_that_loses_load
+8.20s call     tests/toporlogy/test_imperfections.py::test_ko10_frame_that_has_no_critical_point
+5.81s call     tests/toporlogy/test_imperfections.py::test_ko9_design_for_the_load_that_is_carried
+4.37s call     tests/toporlogy/test_imperfections.py::test_ko12_post_hoc_a_path_that_turns_back
+4.27s call     tests/toporlogy/test_imperfections.py::test_ko11_refusals
+3.92s call     tests/toporlogy/test_imperfections.py::test_ko5_paths_of_the_small_energy
+2.23s call     tests/toporlogy/test_imperfections.py::test_ko1_column_against_the_elastica
+0.93s call     tests/toporlogy/test_imperfections.py::test_ko7_what_changes_the_largest_load
+0.82s call     tests/toporlogy/test_imperfections.py::test_ko2_a_path_that_is_known
+13 passed in 126.68s (0:02:06)

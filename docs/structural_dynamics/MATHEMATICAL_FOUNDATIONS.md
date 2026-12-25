@@ -269,3 +269,21 @@ Geçmeyen kutu bölünür. Kenar boyunca yürüyüş (Γ X M Γ) bir resimdir, k
 **Etkin kütle.** Sınırı tek parça hareket eden hücrede kuvvet/ivme: M(ω) = ΣM + ω²L_jL_j^T/(ω_j² − ω²). İç rezonansın hemen üstünde negatiftir.
 
 **Tasarım.** a = (Σω^p)^{1/p} alt bantlar, b = (Σω^{−p})^{−1/p} üst bantlar, değer 2(b − a)/(b + a): örneklenen boşluğun altındadır, bantların kesişmesinde de türevlenebilir.
+
+## 18. Burkulma sonrası ve kusur (DY21)
+
+**Kritik durum.** λ_c, W″(u₀(λ)) teğetinin en küçük özdeğerinin sıfır olduğu yüktür; u₀ burkulma öncesi eğilmeyi de içerir. Denge denklemi orada tekildir; durum iki yandan alınır, yalnız modların dışındaki kısım çözülür. φᵀf ≠ 0 ise nokta çatallanma değil limit noktasıdır.
+
+**Küçük enerji.** Kritik modlar φ_i ve yükün kendisi (u′ = du₀/dλ) yönlerdir. Geri kalan her şey kendi dengesinden gelir: w_ij = −W″⁺W‴[·,·]. Dördüncü dereceye kadar tamdır:
+
+½(μ_iδ_ij + Δλ C_ij + κ_ij λ/λ_c)ξ_iξ_j + ⅙A ξ³ + 1/24 B ξ⁴ + (Δλξ³ ve Δλ²ξ² terimleri) − (Δλh_i + γ_i)ξ_i, B = 3·sim(∫N_ij D N_kl + W‴[·,·]·w), N_ij = sim(∇φ_iᵀ∇φ_j).
+
+Türevler integral olarak yazılır (enerji dördüncü derece polinomdur), fark alınmaz. Tek modda λ/λ_c = 1 + aξ + bξ²; a ≠ 0 iken b'ye Δλ'lı terimler de girer, atılırsa b yanlış çıkar (bir denemede %3).
+
+**Kusur.** Gerilmesiz sapma ψ: gerinim E(u+ψ) − E(ψ). İki sayı kümesi yeter: γ_i = p_iᵀψ yapıyı moda iter ve yükü γ^{1/2} (a ≠ 0) ya da γ^{2/3} (a = 0) kadar düşürür; κ_ij = q_ijᵀψ kritik yükün kendisini değiştirir. κ atılırsa rastgele biçimlerde hata on kat büyür (ölçüldü).
+
+**En kötü biçim.** ψᵀWψ ≤ ε² altında küçük ε için ψ ∝ W⁻¹p. Bu ilk burkulma modu **değildir**; yalnız W gerinim enerjisi olursa odur. Aynı büyüklükte (karesel ortalama) ilk mod yükün %4,8'ini, en kötü biçim %10,4'ünü götürüyor.
+
+**En büyük yük ve türevi.** Yol, kendi teğeti boyunca izlenir: [K −f; cᵀ 0]; dλ/ds = 0 limit noktasıdır. Orada φ = du/ds, Kφ = 0 ve iç kuvvetteki her değişim için dλ = φᵀdr/φᵀf. Eşlenik çözüm gerekmez: eleman genişliklerine ve biçime göre türev aynı vektörden çıkar. En kötü biçimde (tekse) tasarım türevi, biçim sabit tutularak alınır (Danskin).
+
+**Sınır.** Bulunan, yolun ilk en büyük yüküdür; başka bir dalın daha aşağıda olup olmadığı ayrı sorudur. Malzeme elastik, yük ölü yük.

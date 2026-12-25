@@ -11,10 +11,10 @@ import scipy.sparse.linalg as spla
 
 from toporlogy.fem.buckling import largest_inverse_factors
 from toporlogy.fem.cubic_model import StVKSolid
-from toporlogy.fem.elements import D_plane_stress
+from toporlogy.fem.elements import D_iso, D_plane_stress
 from toporlogy.fem.imperfect import ImperfectStructure
 from toporlogy.fem.koiter import PostBuckling, critical_state, shape_fields, stress_stiffness
-from toporlogy.fem.mesh.mesh import Mesh, rectangle
+from toporlogy.fem.mesh.mesh import Mesh, box, rectangle
 from toporlogy.optimization.mesh_responses import MeshModal
 from toporlogy.optimization.mesh_study import MeshDomain, MeshElasticity
 from toporlogy.solvers.continuation import ArcLengthSettings, arc_length
@@ -455,3 +455,58 @@ def test_ko11_refusals() -> None:
         I.limit(0.0)
     with pytest.raises(ValueError, match="deviation"):
         ImperfectStructure(so, f, np.zeros(3))
+
+
+def test_ko12_post_hoc_a_path_that_turns_back() -> None:
+    """The symmetric path of the perfect arch winds: load and deflection turn round several times. Holding the loaded point takes away one
+    negative eigenvalue of the stiffness or none, and this changes exactly where the load turns (from none to one) and where the
+    deflection turns (back). Where both counts change, a path branches off sideways; the search for the largest load refuses the first."""
+    so, f, _, _ = arch(100.0, 10.0, 12)
+    st = critical_state(so, f)
+    I, at = ImperfectStructure(so, f, 0 * f), int(np.searchsorted(so.free, int(np.flatnonzero(f)[0])))
+    path = arc_length(I, np.zeros(so.free.size), 0.0, ArcLengthSettings(ds=2.0, max_steps=200), lambda x, lam: False)
+    w, lam = -path.component(at), path.lam / st.load
+    keep, count = np.delete(np.arange(so.free.size), at), []
+    for p in path.points:
+        K = I.tangent(so.whole(p.x)).toarray()
+        count.append([int((np.linalg.eigvalsh(A) < 0).sum()) for A in (K, K[np.ix_(keep, keep)])])
+    n = np.array(count)
+    step = np.diff(n[:, 0] - n[:, 1])
+    found = [np.flatnonzero(step == k) for k in (1, -1)]
+    turns = [np.flatnonzero(np.diff(np.sign(np.diff(v))) != 0) + 1 for v in (lam, w)]
+    side = int(np.flatnonzero((np.diff(n, axis=0) != 0).all(axis=1))[0])
+    print("KO12 load turns at", np.round(lam[turns[0]], 3), "deflection turns at", np.round(w[turns[1]], 2), "| both counts change first between",
+          lam[side:side + 2])
+    assert len(turns[1]) >= 2 and all(len(a) == len(t) and np.abs(a - t).max() <= 1 for a, t in zip(found, turns, strict=True))
+    assert lam[side] <= 1 <= lam[side + 1]
+    with pytest.raises(ValueError, match="sideways"):
+        I.limit(0.3)
+
+
+def test_ko13_post_hoc_in_space() -> None:
+    """Square column of T10 elements: it buckles in every direction at once, and carries the same beyond in each of them."""
+    out = []
+    for n, k in ((8, 1), (16, 2)):
+        L = 16.0
+        mesh = box(n, k, k, L, 1.0, 1.0, "T10")
+        x = mesh.points[:, 0]
+        end, tip = np.flatnonzero(x < 1e-9), np.flatnonzero(x > L - 1e-9)
+        so = StVKSolid(MeshModal(MeshElasticity(MeshDomain(mesh), D_iso(0.0), np.sort(np.concatenate([3 * end + i for i in range(3)])))))
+        f = np.zeros(so.ndof)
+        q = np.array([[1, 4, 1]]) / 6 if k == 1 else np.array([[1, 4, 2, 4, 1]]) / 12
+        P = np.rint(2 * k * mesh.points[tip, 1:]).astype(int)
+        f[3 * tip] = -q[0, P[:, 0]] * q[0, P[:, 1]]
+        st = critical_state(so, f, modes=2)
+        pb = PostBuckling(so, f, st)
+        G = np.linalg.eigh(-pb.A[:2, :2, 2])
+        R = G[1] / np.sqrt(G[0])
+        B = np.einsum("ijkl,ip,jq,kr,ls->pqrs", pb.B[:2, :2, :2, :2], R, R, R, R)
+        a = np.linspace(0, math.pi, 13)
+        e = np.stack([np.cos(a), np.sin(a)])
+        q4 = np.einsum("pqrs,pa,qa,ra,sa->a", B, e, e, e, e)
+        size = np.linalg.norm((st.modes @ R @ e).reshape(-1, 3, 13), axis=1).max(axis=0)                 # largest displacement of each
+        b = q4 / 6 / pb.load / size ** 2 * 32 * L * L / math.pi ** 2
+        out.append((pb.load * 48 * L * L / math.pi ** 2, st.values[1] / pb.load / G[0].max(), float(b.min()), float(b.max())))
+    print("KO13 load over Euler, second value, coefficient over the elastica in 13 directions: least, largest", out)
+    assert abs(out[1][0] - 1) <= 0.01 and abs(out[1][1]) <= 1e-3
+    assert all(abs(v / (1 - 6.6 / 256) - 1) <= 0.01 for v in out[1][2:])                          # 6.6 (t/L)² from the plane column

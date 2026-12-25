@@ -19,6 +19,15 @@
    "torch": "2.2.2+cu121",
    "neml": "1.5.4",
    "commit": "382d643"
+  },
+  {
+   "date": "2026-12-25",
+   "python": "3.13.18",
+   "system": "Linux",
+   "numpy": "2.5.3",
+   "scipy": "1.18.1",
+   "torch": "2.16.0+cu132",
+   "commit": "ee07b53"
   }
  ],
  "modules": {
@@ -123,8 +132,8 @@
    "rev": 3
   },
   "toporlogy.fem.cubic_model": {
-   "digest": "ee43b58da8731717",
-   "rev": 1
+   "digest": "908364bd6637893b",
+   "rev": 2
   },
   "toporlogy.fem.free_body": {
    "digest": "1d42ee4b5996e6e5",
@@ -132,6 +141,14 @@
   },
   "toporlogy.fem.frequency_response": {
    "digest": "5293893b17a3bfe4",
+   "rev": 1
+  },
+  "toporlogy.fem.imperfect": {
+   "digest": "e457304a406e4351",
+   "rev": 1
+  },
+  "toporlogy.fem.koiter": {
+   "digest": "d49edfdc4e5ea404",
    "rev": 1
   },
   "toporlogy.fem.laminated_shell": {
@@ -707,6 +724,30 @@
    "rev": 1,
    "outcome": "passed",
    "run": 0
+  },
+  "tests/toporlogy/test_imperfections.py::test_ko1_column_against_the_elastica": {
+   "digest": "69805d8a01c22292",
+   "rev": 1,
+   "outcome": "passed",
+   "run": 2
+  },
+  "tests/toporlogy/test_imperfections.py::test_ko3_two_modes_together": {
+   "digest": "c44b5cd4d2f4caa1",
+   "rev": 1,
+   "outcome": "passed",
+   "run": 2
+  },
+  "tests/toporlogy/test_imperfections.py::test_ko7_what_changes_the_largest_load": {
+   "digest": "34edf1e08f81f9a6",
+   "rev": 1,
+   "outcome": "passed",
+   "run": 2
+  },
+  "tests/toporlogy/test_imperfections.py::test_ko8_random_and_measured_shapes": {
+   "digest": "4c96981b3185a068",
+   "rev": 1,
+   "outcome": "passed",
+   "run": 2
   },
   "tests/toporlogy/test_laminate_optimization.py::test_lo3_the_best_of_43_million_sequences[1.0-242823.1]": {
    "digest": "8b00eee75f78e92e",

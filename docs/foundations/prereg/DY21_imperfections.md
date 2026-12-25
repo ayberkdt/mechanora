@@ -40,7 +40,7 @@ Much was tried while the modules were written: the column at slenderness 10 to 4
 
 ## Result (2026-12-25)
 
-First run: 5 passed, 6 failed; log `docs/olcumler/dy21_ilk_kosu.txt`. Last run: 11 passed in 91 s, `dy21_son_kosu.txt`. Every number below is from the last log unless it says otherwise.
+First run: 5 passed, 6 failed; log `docs/olcumler/dy21_ilk_kosu.txt`. Last run: 13 passed in 127 s, `dy21_son_kosu.txt`; KO12 and KO13 were added after the first run. Every number below is from the last log unless it says otherwise.
 
 **Defects of the modules that the first run showed:** the two copies of a double mode of a slender frame, apart by 2e-5 through rounding, were taken for two modes and stopped `critical_state`; the last step of a path of the small energy was too long for a load to 1e-5 when two modes act together (1.5e-3 in the first run; the step is repeated in shorter ones now); the search for the maximum gave up when one start of Newton's method failed (a design that snaps, KO9); a perfect column was reported as a path that "could not be followed" and not as one that is left sideways.
 
@@ -57,6 +57,8 @@ First run: 5 passed, 6 failed; log `docs/olcumler/dy21_ilk_kosu.txt`. Last run: 
 | KO9 | against equal widths: the design for the linear critical load promises +13.1 %, carries −2.8 % when nearly perfect and +0.8 % with the worst deviation; the design for the load that is carried +9.6, +7.7, +8.1 % | defect, see above |
 | KO10 | 1.0022 of the beam theory for thin bars; one sign of a deviation lowers the load by 4.3 %, the other raises it | passed |
 | KO11 | all messages | defect, see above |
+| KO12, post hoc | symmetric path of the perfect arch: the load turns at 1.155, −3.81, 10.1 and −17.4 of the critical load, the deflection under it at 19.8, 0.76 and 18.7; the count of negative eigenvalues with and without that point held says the same within one step of the path | a first version compared signs of determinants, which miss two changes in one step |
+| KO13, post hoc | square column of T10 elements in space, slenderness 16: load 0.9966 of Euler's, the two values equal to 9e-5, coefficient 0.972 to 0.975 of the elastica in 13 directions (the plane column gives 0.974 there) | passed |
 
 **What this says.** The question of the programme has the answer yes, for this arch: the design for the critical load of the linear analysis gains nothing that the structure can carry, because it makes the arch more flexible before it buckles, and the design for the largest load with the worst deviation gains 8 %. It is one structure of one slenderness with 16 widths, elastic, and with an assumed size and smoothness of the deviation.
 

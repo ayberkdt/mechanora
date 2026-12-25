@@ -4663,32 +4663,36 @@
 "section": "",
 "item": "Nonlinear buckling.",
 "before": 2,
-"now": 2,
+"now": 3,
 "code": [
 "fem/shell_nonlinear.py:NonlinearShell",
-"fem/nonlinear.py:NonlinearElasticity"
+"fem/nonlinear.py:NonlinearElasticity",
+"fem/koiter.py:critical_state"
 ],
 "tests": [
 "test_shell_nonlinear.py",
-"test_nonlinear.py"
+"test_nonlinear.py",
+"test_imperfections.py"
 ],
 "note": "",
-"slice": ""
+"slice": "DY21"
 },
 {
 "wp": "WP09",
 "section": "",
 "item": "Post-buckling response.",
 "before": 2,
-"now": 2,
+"now": 3,
 "code": [
-"solvers/imperfection.py:imperfection_study"
+"solvers/imperfection.py:imperfection_study",
+"fem/koiter.py:PostBuckling"
 ],
 "tests": [
-"test_imperfection.py"
+"test_imperfection.py",
+"test_imperfections.py"
 ],
 "note": "",
-"slice": ""
+"slice": "DY21"
 },
 {
 "wp": "WP09",
@@ -4697,13 +4701,15 @@
 "before": 3,
 "now": 3,
 "code": [
-"solvers/continuation.py:locate_critical"
+"solvers/continuation.py:locate_critical",
+"fem/imperfect.py:ImperfectStructure"
 ],
 "tests": [
-"test_bifurcation.py"
+"test_bifurcation.py",
+"test_imperfections.py"
 ],
 "note": "",
-"slice": ""
+"slice": "DY21"
 },
 {
 "wp": "WP09",
@@ -4717,8 +4723,8 @@
 "tests": [
 "test_bifurcation.py"
 ],
-"note": "",
-"slice": ""
+"note": "çatallanma yük boyunca bulunuyor; bir parametre değişirken izlenmiyor",
+"slice": "DY21"
 },
 {
 "wp": "WP09",
@@ -4770,83 +4776,110 @@
 "section": "",
 "item": "Snap-back.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
+"now": 3,
+"code": [
+"solvers/continuation.py:arc_length"
+],
+"tests": [
+"test_imperfections.py"
+],
 "note": "",
-"slice": ""
+"slice": "DY21"
 },
 {
 "wp": "WP09",
 "section": "",
 "item": "Koiter perturbation theory.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
+"now": 3,
+"code": [
+"fem/koiter.py:PostBuckling"
+],
+"tests": [
+"test_imperfections.py"
+],
 "note": "",
-"slice": ""
+"slice": "DY21"
 },
 {
 "wp": "WP09",
 "section": "",
 "item": "Imperfection sensitivity.",
 "before": 2,
-"now": 2,
+"now": 3,
 "code": [
 "solvers/imperfection.py:imperfection_study",
-"optimization/imperfect_panel.py:imperfect_panel"
+"optimization/imperfect_panel.py:imperfect_panel",
+"fem/koiter.py:PostBuckling",
+"fem/imperfect.py:ImperfectStructure"
 ],
 "tests": [
 "test_imperfection.py",
-"test_imperfect_panel.py"
+"test_imperfect_panel.py",
+"test_imperfections.py"
 ],
 "note": "analiz; tasarım yanıtı değil",
-"slice": ""
+"slice": "DY21"
 },
 {
 "wp": "WP09",
 "section": "",
 "item": "Worst-case imperfections.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
-"note": "",
-"slice": ""
+"now": 2,
+"code": [
+"fem/imperfect.py:ImperfectStructure"
+],
+"tests": [
+"test_imperfections.py"
+],
+"note": "durağan noktadır; bütün biçimlerin en kötüsü olduğu kanıtlanmıyor, 60 rastgele biçimle sınandı",
+"slice": "DY21"
 },
 {
 "wp": "WP09",
 "section": "",
 "item": "Multiple-mode imperfections.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
+"now": 3,
+"code": [
+"fem/koiter.py:PostBuckling"
+],
+"tests": [
+"test_imperfections.py"
+],
 "note": "",
-"slice": ""
+"slice": "DY21"
 },
 {
 "wp": "WP09",
 "section": "",
 "item": "Random imperfection fields.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
+"now": 3,
+"code": [
+"fem/koiter.py:shape_fields"
+],
+"tests": [
+"test_imperfections.py"
+],
 "note": "",
-"slice": ""
+"slice": "DY21"
 },
 {
 "wp": "WP09",
 "section": "",
 "item": "Measured imperfection fields.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
-"note": "",
-"slice": ""
+"now": 2,
+"code": [
+"fem/koiter.py:shape_fields"
+],
+"tests": [
+"test_imperfections.py"
+],
+"note": "alan ölçülen noktalara koşullanıyor; ölçülmüş gerçek bir biçim denenmedi",
+"slice": "DY21"
 },
 {
 "wp": "WP09",
@@ -4864,11 +4897,15 @@
 "section": "",
 "item": "Collapse load sensitivity.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
+"now": 3,
+"code": [
+"fem/imperfect.py:LimitPoint"
+],
+"tests": [
+"test_imperfections.py"
+],
 "note": "",
-"slice": ""
+"slice": "DY21"
 },
 {
 "wp": "WP10",

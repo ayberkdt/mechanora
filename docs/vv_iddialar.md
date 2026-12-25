@@ -2,7 +2,7 @@
 
 Hiçbir iddiada "doğrulandı" alanı yoktur. Durum, zincirden, eldeki kodun özetinden ve son onaylı koşudan her seferinde yeniden türetilir: kod ya da test değiştiyse `stale`, bir halka eksikse ya da test geçmediyse `incomplete`, ikisi de yoksa `grounded`. Yalnız sonuncusu VERIFIED diye yazılır ve yalnız iddianın kapsamı içinde geçerlidir. Yeniden üretim: `python -m toporlogy.configuration.claims --write docs`.
 
-Son onaylı koşu: date 2026-12-25, python 3.13.18, system Linux, numpy 2.5.3, scipy 1.18.1, torch 2.16.0+cu132, commit 382d643; date 2026-12-25, python 3.11.18, system Linux, numpy 1.26.4, scipy 1.12.0, torch 2.2.2+cu121, neml 1.5.4, commit 382d643.
+Son onaylı koşu: date 2026-12-25, python 3.13.18, system Linux, numpy 2.5.3, scipy 1.18.1, torch 2.16.0+cu132, commit 382d643; date 2026-12-25, python 3.11.18, system Linux, numpy 1.26.4, scipy 1.12.0, torch 2.2.2+cu121, neml 1.5.4, commit 382d643; date 2026-12-25, python 3.13.18, system Linux, numpy 2.5.3, scipy 1.18.1, torch 2.16.0+cu132, commit ee07b53.
 
 | İddia | Durum | Ölçülen | Kanıtın türü |
 |:---|:---|:---|:---|
@@ -40,6 +40,7 @@ Son onaylı koşu: date 2026-12-25, python 3.13.18, system Linux, numpy 2.5.3, s
 | [`vibration_with_large_amplitude`](#vibration_with_large_amplitude) | VERIFIED in its scope | 3.9e-12; 7.9e-12; 9e-9 | analytic, external_solver |
 | [`multiaxial_fatigue`](#multiaxial_fatigue) | VERIFIED in its scope | 4e-16; 2.0e-11; 0.76 | analytic, gradient, internal_oracle |
 | [`waves_in_periodic_structures`](#waves_in_periodic_structures) | VERIFIED in its scope | 2.7e-15; 4.4e-13; 0.04 to 1.24 %; 3.6e-9 | analytic, internal_oracle, gradient |
+| [`imperfection_sensitivity`](#imperfection_sensitivity) | VERIFIED in its scope | 9.4e-7; 1.00003; 9.2e-9; 6.6e-4 | analytic, gradient, internal_oracle |
 
 ## mesh_elements
 
@@ -694,3 +695,23 @@ The bands of a periodic cell are complete, and a gap between two of them is prov
 | `test_periodic_waves.py::test_bw7_waves_that_decay` | analytic | decay in layers against transfer matrices | 4.4e-13 | `docs/foundations/prereg/DY20_periodic_waves.md` |
 | `test_periodic_waves.py::test_bw6_a_gap_for_all_waves` | internal_oracle | proven width of a gap for which the edges of the zone promise 15.0 % | 0.04 to 1.24 % | `docs/foundations/prereg/DY20_periodic_waves.md` |
 | `test_periodic_waves.py::test_bw10_the_derivative_of_a_gap` | gradient | derivative of the design response against differences | 3.6e-9 | `docs/foundations/prereg/DY20_periodic_waves.md` |
+
+## imperfection_sensitivity
+
+What an elastic structure carries beyond its critical load and with an imperfect shape follows from the exact third and fourth derivatives of its energy. The largest load of the whole solid comes with its derivatives by the design and by the shape.
+
+**VERIFIED in its scope** (`grounded`)
+
+- **Denklem:** energy to degree four in the critical modes and the load; [K -f; c' 0](du/ds; dl/ds) = (0; 1); at dl/ds = 0: dl = phi' dr / phi' f (`docs/foundations/prereg/DY21_imperfections.md`)
+- **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı
+- **Kabuller:** St. Venant-Kirchhoff material: large rotations, small strains; dead loads; stress-free deviations
+- **Kod:** `toporlogy.fem.koiter`, `toporlogy.fem.imperfect`, `toporlogy.fem.cubic_model`
+- **Gösterildiği yer:** plane columns, arches and frames of slenderness 16 to 100, a square column in space
+- **Göstermediği:** Shells, plasticity, residual stresses, a measured structure or shape. The first maximum of a path is not proven to be the lowest load, nor the worst deviation the worst of all.
+
+| Test | Tür | Ne karşılaştırılıyor | Sayı | Kayıt |
+|:---|:---|:---|---:|:---|
+| `test_imperfections.py::test_ko1_column_against_the_elastica` | analytic | critical load of a column over Euler's, extrapolated to thin columns, difference from one | 9.4e-7 | `docs/foundations/prereg/DY21_imperfections.md` |
+| `test_imperfections.py::test_ko3_two_modes_together` | analytic | critical load of a triangular frame with a double mode over slope-deflection equations | 1.00003 | `docs/foundations/prereg/DY21_imperfections.md` |
+| `test_imperfections.py::test_ko7_what_changes_the_largest_load` | gradient | largest load by width and by shape against differences, worst relative | 9.2e-9 | `docs/foundations/prereg/DY21_imperfections.md` |
+| `test_imperfections.py::test_ko8_random_and_measured_shapes` | internal_oracle | 20 random shapes: small energy against the whole solid, root mean square over the critical load | 6.6e-4 | `docs/foundations/prereg/DY21_imperfections.md` |

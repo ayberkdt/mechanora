@@ -18,6 +18,6 @@
 | [VALIDATION_PROTOCOL.md](VALIDATION_PROTOCOL.md) | bir sonucun ne zaman doğrulanmış sayıldığı |
 | [CHANGES.md](CHANGES.md) | var olan fonksiyonlarda değişen sayı, girdi ve imzalar |
 | [ENVIRONMENT_STANDARDS.md](ENVIRONMENT_STANDARDS.md) | NASA ve ECSS dokümanlarının sürümü, kapsamı, neresinin okunduğu |
-| [reports/](reports) | sprint raporları: [EK ve A](reports/SPRINT_EK_A.md), [B](reports/SPRINT_B.md), [D doğrusal](reports/SPRINT_D_LINEAR.md), [C](reports/SPRINT_C.md), [dönen yapılar](reports/WP06_ROTOR.md), [genliğe bağlı titreşim](reports/SPRINT_F_NONLINEAR.md), [yorulma](reports/WP07_FATIGUE.md), [periyodik yapılarda dalgalar](reports/WP11_WAVES.md) |
+| [reports/](reports) | sprint raporları: [EK ve A](reports/SPRINT_EK_A.md), [B](reports/SPRINT_B.md), [D doğrusal](reports/SPRINT_D_LINEAR.md), [C](reports/SPRINT_C.md), [dönen yapılar](reports/WP06_ROTOR.md), [genliğe bağlı titreşim](reports/SPRINT_F_NONLINEAR.md), [yorulma](reports/WP07_FATIGUE.md), [periyodik yapılarda dalgalar](reports/WP11_WAVES.md), [kusur ve taşınan yük](reports/WP09_IMPERFECTIONS.md) |
 
 Her dilimin yöntemi, ilk koşudan önce yazılmış sınırları ve ölçülen sonucu `docs/foundations/prereg/DY*.md` içindedir. Buradaki hiçbir sonuç uçuşa uygunluk ya da sertifikasyon iddiası değildir.
