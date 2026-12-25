@@ -256,7 +256,8 @@ def _refine(T: DynamicStiffness, V: np.ndarray, starts: list[tuple[complex, int 
                 g = np.flatnonzero(left & (np.abs(s - s[i]) <= 1e-9 * abs(s[i])))
                 left[g] = False
                 G = X[:, g].T @ (T.rate(s[i]) @ X[:, g])
-                X[:, g] = X[:, g] @ np.linalg.inv(sla.sqrtm(0.5 * (G + G.T)))
+                root = np.asarray(sla.sqrtm(0.5 * (G + G.T)), complex)           # SciPy 1.12 returns extended precision
+                X[:, g] = X[:, g] @ np.linalg.inv(root)
     return DampedPoles(s, X, eta, T.n_factor - before)
 
 

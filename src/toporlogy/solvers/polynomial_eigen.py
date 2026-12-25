@@ -395,9 +395,15 @@ def _outer(op: Any, n: int, k: int, tol: float, kind: Any) -> tuple[np.ndarray, 
 
     def eigs(f: Any, m: int, eps: float) -> tuple[np.ndarray, np.ndarray]:
         L = spla.LinearOperator((n, n), matvec=f, dtype=kind)
-        out: tuple[np.ndarray, np.ndarray] = spla.eigs(L, k=m, which="LM", v0=rng.standard_normal(n).astype(kind),
-                                                       tol=eps, ncv=min(n, max(2 * m + 2, m + 20)))
-        return out
+        ncv = min(n, max(2 * m + 2, m + 20))
+        while True:
+            try:
+                th, Z = spla.eigs(L, k=m, which="LM", v0=rng.standard_normal(n).astype(kind), tol=eps, ncv=ncv)
+                return np.asarray(th), np.asarray(Z)
+            except spla.ArpackNoConvergence:                       # repeated values in a complement: a larger space
+                if ncv >= min(n, 200):
+                    raise
+                ncv = min(n, 2 * ncv)
 
     def basis(Z: np.ndarray, V: np.ndarray | None = None) -> np.ndarray:
         W = np.hstack([Z.real, Z.imag]) if kind is float else Z
