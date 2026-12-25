@@ -20,6 +20,7 @@ from toporlogy.fem.modal import Modal
 from toporlogy.fem.modal_analysis import modal_analysis, structural_model
 from toporlogy.fem.resonance import band_peak
 from toporlogy.optimization.band import BandMeanSquare, BandPeak, BandStress, ExcludedBand
+from toporlogy.geometry import largest_component
 from toporlogy.optimization.benchmark import binarize
 from toporlogy.optimization.responses import EvalContext
 from toporlogy.optimization.stress import centroid_stress
@@ -39,7 +40,7 @@ def evaluate(r: Any, m: HarmonicElasticity, x: np.ndarray, F: np.ndarray | None,
     v = r(EvalContext(m.domain, t, t ** 3, F=F))
     if grad:
         v.backward()
-    return float(v), np.zeros(0) if t.grad is None else t.grad.numpy().ravel().copy()
+    return float(v.detach()), np.zeros(0) if t.grad is None else t.grad.numpy().ravel().copy()
 
 
 def slope(f: Callable[[np.ndarray], float], x: np.ndarray, v: np.ndarray, h: float) -> float:
@@ -76,15 +77,15 @@ def test_bd1_peaks_and_their_derivatives() -> None:
             ("velocity", {**see, "kind": "velocity"}, F[:, :1], "velocity"), ("acceleration", {**see, "kind": "acceleration"}, F[:, :1], "acceleration"),
             ("transmissibility", {**see, "kind": "acceleration", "base": np.array([0.0, 1.0])}, None, "acceleration"),
             ("relative displacement", {**see, "base": np.array([0.6, 0.8])}, None, "displacement")):
-        r = BandPeak(m, band, 12.0, rtol=1e-9, **kw)
+        r = BandPeak(m, band, 12.0, rtol=1e-6, **kw)
         J, g = evaluate(r, m, x, load, True)
+        top, n = max(q for _, q in r.found), len(r.found)
         fd = slope(lambda y, r=r, load=load: evaluate(r, m, y, load)[0], x, v, 2e-4)
-        top = max(q for _, q in r.found)
         ref = math.nan
         if sure:
             p = band_peak(fr, None if load is None else load, C, TWO * band[0], TWO * band[1], sure, rtol=1e-6, base=kw.get("base"))
             ref = max(top / p.upper - 1, 1 - top / p.lower)
-        rows[name] = (float(g @ v) / fd - 1, ref, len(r.found), J / top)
+        rows[name] = (float(g @ v) / fd - 1, ref, n, J / top)
     print("BD1 (derivative, outside of the proven interval, peaks, sum over largest)", rows)
     assert max(abs(q[0]) for q in rows.values()) <= 1e-6 and max(q[1] for q in rows.values() if q[1] == q[1]) <= 1e-6
     assert all(1 <= q[3] <= q[2] ** (1 / 12) + 1e-9 for q in rows.values()) and min(q[2] for q in rows.values()) >= 2
@@ -99,7 +100,7 @@ def test_bd2_double_modes_are_no_matter() -> None:
     F = np.zeros((m.domain.ndof, 1))
     F[-1], F[-2] = 1.0, 0.4
     f = natural(m, one, 4)
-    r = BandPeak(m, [0.7 * f[0], 1.3 * f[0]], rtol=1e-9)
+    r = BandPeak(m, [0.7 * f[0], 1.3 * f[0]], rtol=1e-6)
     out = []
     for q in (-1e-3, 0.0, 1e-3):
         x = one + q * v
@@ -123,7 +124,7 @@ def test_bd3_mean_square() -> None:
     rows = {}
     for name, kw, base in (("displacement", {}, None), ("transmissibility", {"kind": "acceleration"}, np.array([0.0, 1.0]))):
         F = None if base is not None else loads(m, X)[:, :1]
-        r = BandMeanSquare(m, band, psd, dofs=np.array(tip), base=base, rtol=1e-9, **kw)
+        r = BandMeanSquare(m, band, psd, dofs=np.array(tip), base=base, rtol=1e-6, **kw)
         J, g = evaluate(r, m, x, F, True)
         fd = slope(lambda y, r=r, F=F: evaluate(r, m, y, F)[0], x, v, 2e-4)
 
@@ -151,16 +152,17 @@ def test_bd4_a_band_without_resonance() -> None:
         c = ExcludedBand(band, k)(EvalContext(d, t, t ** 3, physics=m))
         if back:
             c.backward()
-        return float(c), np.zeros(0) if t.grad is None else t.grad.numpy().ravel()
-    inside, clear = g(x, (0.9 * f[1], 1.2 * f[1]))[0], g(x, (1.05 * f[1], 0.95 * f[2]))[0]
+        return float(c.detach()), np.zeros(0) if t.grad is None else t.grad.numpy().ravel()
+    j = int(np.argmax(f[1:4] / f[:3]))
+    inside, clear = g(x, (0.9 * f[1], 1.2 * f[1]))[0], g(x, (1.05 * f[j], 0.95 * f[j + 1]))[0]
     band = (0.95 * f[1], 1.2 * f[1])
     err = float(g(x, band, True)[1] @ v) / slope(lambda y: g(y, band)[0], x, v, 2e-4) - 1
-    with pytest.raises(ValueError, match="raise n_modes"):
-        g(x, (0.9 * f[1], 1.2 * f[4]), k=3)
+    few, many = g(x, (0.9 * f[1], 1.2 * f[4]), k=1)[0], g(x, (0.9 * f[1], 1.2 * f[4]), k=40)[0]
     cfg: dict[str, Any] = {
         "domain": {"type": "box", "shape": [30, 10]}, "material": {"E0": 1.0, "nu": 0.3, "rho": 1.0}, "physics": {"type": "modal", "n_modes": 6},
         "supports": [{"type": "fixed", "where": {"type": "plane", "axis": "x", "at": "min"}}], "chain": [{"type": "density_filter", "rmin": 1.5}],
-        "interpolation": {"type": "two_range_simp"}, "objective": {"type": "maximize", "response": {"type": "min_eigenvalue_ks", "n_modes": 4}},
+        "interpolation": {"type": "two_range_simp", "emin_ratio": 1e-3},                          # a stiffer void: no loose patches of thin material
+        "objective": {"type": "maximize", "response": {"type": "min_eigenvalue_ks", "n_modes": 4}},
         "constraints": [{"response": "volume", "upper": 0.5}], "optimizer": "mma", "run": {"max_iter": 40}}
     s = build_setup(cfg).study
     free = s.run(max_iter=40)
@@ -168,14 +170,16 @@ def test_bd4_a_band_without_resonance() -> None:
     def frequencies(study: Any, field: Any) -> np.ndarray:
         t = torch.as_tensor(np.asarray(field, float))
         E, rho = (q(t).detach().numpy().ravel() for q in (study.interp, study.physics.density))
-        return modal_analysis(structural_model(Modal(study.domain, study.physics.fixed, nu=0.3), E, rho), 6).frequency
+        r = modal_analysis(structural_model(Modal(study.domain, study.physics.fixed, nu=0.3), E, rho), 10)
+        assert math.sqrt(r.below) / TWO > 0.02                                                   # counted beyond the band
+        return r.frequency
     before = frequencies(s, free.xphys)
     wide = [0.85 * before[1], 1.15 * before[1]]
     cfg["constraints"] = [{"response": "volume", "upper": 0.5}, {"response": {"type": "excluded_band", "band": wide, "n_modes": 6}}]
     s2 = build_setup(cfg).study
-    after = frequencies(s2, s2.run(max_iter=60).xphys)
-    print("BD4 inside", inside, "clear", clear, "derivative", err, "band", wide, "before", before[:4], "after", after[:4])
-    assert inside > 0.5 and clear < 0 and abs(err) <= 1e-6 and wide[0] < before[1] < wide[1]
+    after = frequencies(s2, s2.run(max_iter=60, x0=free.x).xphys)                                # the design without it to begin with
+    print("BD4 inside", inside, "clear", clear, "derivative", err, "one mode to begin with", few - many, "band", wide, "before", before[:4], "after", after[:4])
+    assert inside > 0.5 and clear < 0 and abs(err) <= 1e-6 and abs(few - many) <= 1e-12 and wide[0] < before[1] < wide[1]
     assert not ((after > wide[0] * 1.002) & (after < wide[1] * 0.998)).any() and after[0] >= 0.7 * before[0]
 
 
@@ -186,7 +190,7 @@ def test_bd5_stress() -> None:
     x, v = rng.uniform(0.4, 0.9, m.domain.ne), rng.normal(size=m.domain.ne)
     f, F = natural(m, x), loads(m, X)[:, :1]
     band = [0.6 * f[0], 1.1 * f[1]]
-    r = BandStress(m, band, 1.0, 8.0, most=1, rtol=1e-9)
+    r = BandStress(m, band, 1.0, 8.0, most=1, rtol=1e-6)
     J, g = evaluate(r, m, x, F, True)
     fd = slope(lambda y: evaluate(r, m, y, F)[0], x, v, 2e-4)
     at, v0 = r.found[0]
@@ -205,18 +209,25 @@ def test_bd6_the_highest_frequency_is_not_the_best_design() -> None:
     """A console on a shaking base, for a band around its best first frequency: the design with the highest first frequency
     against the one with the smallest peak of the tip acceleration, both as 0/1 designs of one volume. A measurement with a limit."""
     base: dict[str, Any] = {
-        "domain": {"type": "box", "shape": [40, 16]}, "material": {"E0": 1.0, "nu": 0.3, "rho": 1.0},
+        "domain": {"type": "box", "shape": [40, 16], "keep": [{"type": "box", "lo": [36, 6], "hi": [40, 10]}]}, "material": {"E0": 1.0, "nu": 0.3, "rho": 1.0},
         "supports": [{"type": "fixed", "where": {"type": "plane", "axis": "x", "at": "min"}}],
         "chain": [{"type": "density_filter", "rmin": 1.8}, {"type": "heaviside_projection", "beta": 4.0}], "interpolation": {"type": "two_range_simp"},
         "constraints": [{"response": "volume", "upper": 0.5}], "optimizer": "mma", "run": {"max_iter": 60}}
-    s = build_setup({**base, "physics": {"type": "modal", "n_modes": 4}, "objective": {"type": "maximize", "response": {"type": "min_eigenvalue_ks", "n_modes": 3}}}).study
-    high = np.asarray(binarize(s.run(max_iter=60).xphys, s.domain, 0.5), float)
+    pad = {"type": "in_box", "lo": [36, 6], "hi": [40, 10]}                                        # a payload of a fifth of the structure
+    s = build_setup({**base, "physics": {"type": "modal", "n_modes": 4, "added_mass": 64.0, "added_mass_at": pad}, "objective": {"type": "maximize", "response": {"type": "min_eigenvalue_ks", "n_modes": 3}}}).study
+
+
+    def solid(res: Any, d: Domain) -> np.ndarray:                                              # 0/1, without loose pieces
+        return np.asarray(largest_component(np.asarray(binarize(res.xphys, d, 0.5)) > 0.5), float)
+    high = solid(s.run(max_iter=60), s.domain)
 
     def check(z: np.ndarray, band: list[float] | None = None) -> dict[str, float]:
         d = s.domain
         t = torch.as_tensor(z)
         E, rho = s.interp(t).numpy().ravel(), z.ravel()
-        q = structural_model(Modal(d, s.physics.fixed, nu=0.3), E, rho)
+        carry = Modal(d, s.physics.fixed, nu=0.3)
+        carry.point_mass[:] = s.physics.point_mass
+        q = structural_model(carry, E, rho)
         r = FrequencyResponse(q, Damping(0.03).modulus)
         out = {"f1": float(modal_analysis(q, 2).frequency[0])}
         X = np.asarray(d.node_coords())
@@ -233,11 +244,12 @@ def test_bd6_the_highest_frequency_is_not_the_best_design() -> None:
     tip = {"type": "point", "at": ["max", "mid"]}
     limit = 4.0 * check(high)["static"]
     quiet = build_setup({**base, "physics": "elasticity", "load_cases": [{"loads": [{"type": "force", "where": tip, "force": [0.0, 1.0]}]}],
-                         "objective": {"type": "band_peak", "band": band, "where": tip, "direction": "y", "base": "y", "kind": "acceleration", "loss_factor": 0.03},
+                         "objective": {"type": "band_peak", "band": band, "where": tip, "direction": "y", "base": "y", "kind": "acceleration", "loss_factor": 0.03,
+                                       "added_mass": 64.0, "added_mass_at": pad},
                          "constraints": [{"response": "volume", "upper": 0.5}, {"response": "compliance", "upper": limit}]}).study
-    z = np.asarray(binarize(quiet.run(max_iter=60).xphys, quiet.domain, 0.5), float)
+    z = solid(quiet.run(max_iter=60), quiet.domain)
     rows = {"highest frequency": check(high, band), "smallest peak": check(z, band)}
-    print("BD6 band", band, rows)
+    print("BD6 band", band, "volumes", high.mean(), z.mean(), rows)
     assert rows["smallest peak"]["largest acceleration"] <= 0.5 * rows["highest frequency"]["largest acceleration"]
     assert rows["smallest peak"]["f1"] < rows["highest frequency"]["f1"] and rows["smallest peak"]["static"] <= 1.3 * limit
 

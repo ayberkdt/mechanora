@@ -123,6 +123,9 @@ Kaynağı, sayfası ve lisansı bu çalışmada okunmamış gerçek malzeme değ
 | Yanıt | elasticity | elasticity_gmg | modal | nonlinear_elasticity | tensor_elasticity | thermoelastic | transient_heat | dynamics_newmark | plate | heat_conduction | flow | conjugate_heat | thermomechanical | free_body |
 |:---|:---|:---|:---|:---|:---|:---|:---|:---|:---|:---|:---|:---|:---|:---|
 | axis_tilt | SUPPORTED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED |
+| band_peak | SUPPORTED | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) |
+| band_rms | SUPPORTED | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) |
+| band_stress | SUPPORTED | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) |
 | buckling | SUPPORTED | UNSUPPORTED (catalog) | UNSUPPORTED (catalog) | UNSUPPORTED (catalog) | NOT VERIFIED | NOT VERIFIED | UNSUPPORTED (catalog) | UNSUPPORTED (catalog) | NOT VERIFIED | UNSUPPORTED (catalog) | UNSUPPORTED (catalog) | UNSUPPORTED (catalog) | NOT VERIFIED | UNSUPPORTED (catalog) |
 | centre_of_mass | SUPPORTED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED |
 | compliance | SUPPORTED | SUPPORTED | UNSUPPORTED (catalog) | EXPERIMENTAL | SUPPORTED | SUPPORTED | UNSUPPORTED (catalog) | UNSUPPORTED (catalog) | SUPPORTED | UNSUPPORTED (catalog) | UNSUPPORTED (catalog) | UNSUPPORTED (catalog) | SUPPORTED | SUPPORTED |
@@ -138,6 +141,7 @@ Kaynağı, sayfası ve lisansı bu çalışmada okunmamış gerçek malzeme değ
 | eigenvalue | UNSUPPORTED (component) | UNSUPPORTED (component) | SUPPORTED | UNSUPPORTED (component) | NOT VERIFIED | NOT VERIFIED | UNSUPPORTED (component) | UNSUPPORTED (component) | NOT VERIFIED | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | NOT VERIFIED | UNSUPPORTED (component) |
 | end_compliance | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | SUPPORTED | NOT VERIFIED | NOT VERIFIED | UNSUPPORTED (component) | UNSUPPORTED (component) | NOT VERIFIED | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | NOT VERIFIED | UNSUPPORTED (component) |
 | end_strain_energy | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | SUPPORTED | UNSUPPORTED (component) | NOT VERIFIED | UNSUPPORTED (component) | UNSUPPORTED (component) | NOT VERIFIED | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | NOT VERIFIED | UNSUPPORTED (component) |
+| excluded_band | UNSUPPORTED (component) | UNSUPPORTED (component) | SUPPORTED | UNSUPPORTED (component) | NOT VERIFIED | NOT VERIFIED | UNSUPPORTED (component) | UNSUPPORTED (component) | NOT VERIFIED | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | NOT VERIFIED | UNSUPPORTED (component) |
 | fail_safe_compliance | SUPPORTED | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) |
 | flow_dissipation | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | UNSUPPORTED (component) | SUPPORTED | NOT VERIFIED | UNSUPPORTED (component) | UNSUPPORTED (component) |
 | fluid_volume | SUPPORTED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED |
@@ -182,6 +186,48 @@ Gerekçe ve kanıt (yalnız boş olmayanlar):
 - `axis_tilt` × `conjugate_heat`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
 - `axis_tilt` × `thermomechanical`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
 - `axis_tilt` × `free_body`: NOT VERIFIED — does not read the study's physics (read from the code); combination not tested
+- `band_peak` × `elasticity`: SUPPORTED — own small model of the band for each design [test_band_design.py::test_bd1_peaks_and_their_derivatives]
+- `band_peak` × `elasticity_gmg`: UNSUPPORTED — needs physics elasticity
+- `band_peak` × `modal`: UNSUPPORTED — needs physics elasticity
+- `band_peak` × `nonlinear_elasticity`: UNSUPPORTED — needs physics elasticity
+- `band_peak` × `tensor_elasticity`: UNSUPPORTED — needs physics elasticity
+- `band_peak` × `thermoelastic`: UNSUPPORTED — needs physics elasticity
+- `band_peak` × `transient_heat`: UNSUPPORTED — needs physics elasticity
+- `band_peak` × `dynamics_newmark`: UNSUPPORTED — needs physics elasticity
+- `band_peak` × `plate`: UNSUPPORTED — needs physics elasticity
+- `band_peak` × `heat_conduction`: UNSUPPORTED — needs physics elasticity
+- `band_peak` × `flow`: UNSUPPORTED — needs physics elasticity
+- `band_peak` × `conjugate_heat`: UNSUPPORTED — needs physics elasticity
+- `band_peak` × `thermomechanical`: UNSUPPORTED — needs physics elasticity
+- `band_peak` × `free_body`: UNSUPPORTED — needs physics elasticity
+- `band_rms` × `elasticity`: SUPPORTED — own small model of the band for each design [test_band_design.py::test_bd3_mean_square]
+- `band_rms` × `elasticity_gmg`: UNSUPPORTED — needs physics elasticity
+- `band_rms` × `modal`: UNSUPPORTED — needs physics elasticity
+- `band_rms` × `nonlinear_elasticity`: UNSUPPORTED — needs physics elasticity
+- `band_rms` × `tensor_elasticity`: UNSUPPORTED — needs physics elasticity
+- `band_rms` × `thermoelastic`: UNSUPPORTED — needs physics elasticity
+- `band_rms` × `transient_heat`: UNSUPPORTED — needs physics elasticity
+- `band_rms` × `dynamics_newmark`: UNSUPPORTED — needs physics elasticity
+- `band_rms` × `plate`: UNSUPPORTED — needs physics elasticity
+- `band_rms` × `heat_conduction`: UNSUPPORTED — needs physics elasticity
+- `band_rms` × `flow`: UNSUPPORTED — needs physics elasticity
+- `band_rms` × `conjugate_heat`: UNSUPPORTED — needs physics elasticity
+- `band_rms` × `thermomechanical`: UNSUPPORTED — needs physics elasticity
+- `band_rms` × `free_body`: UNSUPPORTED — needs physics elasticity
+- `band_stress` × `elasticity`: SUPPORTED — own small model of the band for each design [test_band_design.py::test_bd5_stress]
+- `band_stress` × `elasticity_gmg`: UNSUPPORTED — needs physics elasticity
+- `band_stress` × `modal`: UNSUPPORTED — needs physics elasticity
+- `band_stress` × `nonlinear_elasticity`: UNSUPPORTED — needs physics elasticity
+- `band_stress` × `tensor_elasticity`: UNSUPPORTED — needs physics elasticity
+- `band_stress` × `thermoelastic`: UNSUPPORTED — needs physics elasticity
+- `band_stress` × `transient_heat`: UNSUPPORTED — needs physics elasticity
+- `band_stress` × `dynamics_newmark`: UNSUPPORTED — needs physics elasticity
+- `band_stress` × `plate`: UNSUPPORTED — needs physics elasticity
+- `band_stress` × `heat_conduction`: UNSUPPORTED — needs physics elasticity
+- `band_stress` × `flow`: UNSUPPORTED — needs physics elasticity
+- `band_stress` × `conjugate_heat`: UNSUPPORTED — needs physics elasticity
+- `band_stress` × `thermomechanical`: UNSUPPORTED — needs physics elasticity
+- `band_stress` × `free_body`: UNSUPPORTED — needs physics elasticity
 - `buckling` × `elasticity`: SUPPORTED [test_buckling.py::test_gradient_buckling_ks; test_independent_buckling.py::test_load_factors_equal_the_dense_independent_solution]
 - `buckling` × `elasticity_gmg`: UNSUPPORTED — buckling needs plain Elasticity (direct solver)
 - `buckling` × `modal`: UNSUPPORTED — needs the static state u; physics modal solves an eigenproblem only
@@ -366,6 +412,16 @@ Gerekçe ve kanıt (yalnız boş olmayanlar):
 - `end_strain_energy` × `flow`: UNSUPPORTED — needs physics nonlinear_elasticity
 - `end_strain_energy` × `conjugate_heat`: UNSUPPORTED — needs physics nonlinear_elasticity
 - `end_strain_energy` × `free_body`: UNSUPPORTED — needs physics nonlinear_elasticity
+- `excluded_band` × `elasticity`: UNSUPPORTED — needs physics modal
+- `excluded_band` × `elasticity_gmg`: UNSUPPORTED — needs physics modal
+- `excluded_band` × `modal`: SUPPORTED — all modes up to beyond the band [test_band_design.py::test_bd4_a_band_without_resonance]
+- `excluded_band` × `nonlinear_elasticity`: UNSUPPORTED — needs physics modal
+- `excluded_band` × `transient_heat`: UNSUPPORTED — needs physics modal
+- `excluded_band` × `dynamics_newmark`: UNSUPPORTED — needs physics modal
+- `excluded_band` × `heat_conduction`: UNSUPPORTED — needs physics modal
+- `excluded_band` × `flow`: UNSUPPORTED — needs physics modal
+- `excluded_band` × `conjugate_heat`: UNSUPPORTED — needs physics modal
+- `excluded_band` × `free_body`: UNSUPPORTED — needs physics modal
 - `fail_safe_compliance` × `elasticity`: SUPPORTED — one factorisation per damage case [test_fail_safe.py::test_fs1_value_against_a_dense_solve; test_fail_safe.py::test_fs2_gradient]
 - `fail_safe_compliance` × `elasticity_gmg`: UNSUPPORTED — needs physics elasticity
 - `fail_safe_compliance` × `modal`: UNSUPPORTED — needs physics elasticity

@@ -223,12 +223,15 @@ def _refine(T: DynamicStiffness, V: np.ndarray, starts: list[tuple[complex, int 
     """Rounds of the small problem and inverse iterations in the full one (module notes)."""
     before, small = T.n_factor, _Small(T, V)
     pairs = small.solve(starts)
+    last = np.full(len(starts), np.inf)
     for turn in range(rounds + 1):
         s = np.array([p[0] for p in pairs])
         X = small.V @ np.stack([p[1] for p in pairs], axis=1)
         _, eta = _backward(T, s, X)
-        bad = np.flatnonzero(eta > tol)
+        bad = np.flatnonzero((eta > tol) & ((eta > 1e-11) | (eta < 0.3 * last)))       # the rest is at rounding
+        last = eta
         if not bad.size or turn == rounds:
+            bad = np.flatnonzero(eta > 1e-11)
             break
         more = []
         for j in bad:

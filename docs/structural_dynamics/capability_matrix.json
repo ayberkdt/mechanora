@@ -1528,15 +1528,17 @@
 "section": "2.2. Rezonans analizi",
 "item": "Harmonik yük altında kritik noktaların tespiti.",
 "before": 0,
-"now": 2,
+"now": 3,
 "code": [
-"fem/frequency_response.py:cycle_peak"
+"fem/frequency_response.py:cycle_peak",
+"optimization/band.py:BandStress"
 ],
 "tests": [
-"test_frequency_response.py"
+"test_frequency_response.py",
+"test_band_design.py"
 ],
 "note": "bir frekansta alanın en büyüğü; bant boyunca değil",
-"slice": "DY11"
+"slice": "DY11, DY14"
 },
 {
 "wp": "WP02",
@@ -1744,78 +1746,96 @@
 "section": "2.4. Rezonansa dayanıklı optimizasyon",
 "item": "Bir frekans aralığından doğal frekansları uzaklaştırma.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
+"now": 3,
+"code": [
+"optimization/band.py:ExcludedBand"
+],
+"tests": [
+"test_band_design.py"
+],
 "note": "",
-"slice": ""
+"slice": "DY14"
 },
 {
 "wp": "WP02",
 "section": "2.4. Rezonansa dayanıklı optimizasyon",
 "item": "Frekans ayırma marjını maksimum yapma.",
 "before": 1,
-"now": 1,
+"now": 2,
 "code": [
-"optimization/dynamics.py:EigenvalueGap"
+"optimization/dynamics.py:EigenvalueGap",
+"optimization/band.py:ExcludedBand"
 ],
 "tests": [
-"test_modal.py"
+"test_modal.py",
+"test_band_design.py"
 ],
-"note": "yalnız basit özdeğer",
-"slice": ""
+"note": "bant verilir; genişliği en büyüklenmez",
+"slice": "DY14"
 },
 {
 "wp": "WP02",
 "section": "2.4. Rezonansa dayanıklı optimizasyon",
 "item": "Maksimum FRF tepkisini minimize etme.",
 "before": 1,
-"now": 1,
+"now": 3,
 "code": [
-"optimization/harmonic.py:HarmonicResponse"
+"optimization/harmonic.py:HarmonicResponse",
+"optimization/band.py:BandPeak"
 ],
 "tests": [
-"test_vibration.py"
+"test_vibration.py",
+"test_band_design.py"
 ],
-"note": "verilen frekans noktalarında; tepe kaçabilir",
-"slice": ""
+"note": "ızgara; tepe noktalar arasında da bulunur",
+"slice": "DY14"
 },
 {
 "wp": "WP02",
 "section": "2.4. Rezonansa dayanıklı optimizasyon",
 "item": "Frekans bandı boyunca integre dinamik tepkiyi minimize etme.",
 "before": 2,
-"now": 2,
+"now": 3,
 "code": [
-"optimization/harmonic.py:HarmonicResponse"
+"optimization/harmonic.py:HarmonicResponse",
+"optimization/band.py:BandMeanSquare"
 ],
 "tests": [
-"test_vibration.py"
+"test_vibration.py",
+"test_band_design.py"
 ],
 "note": "",
-"slice": ""
+"slice": "DY14"
 },
 {
 "wp": "WP02",
 "section": "2.4. Rezonansa dayanıklı optimizasyon",
 "item": "Harmonik gerilme tepkisini minimize etme.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
+"now": 3,
+"code": [
+"optimization/band.py:BandStress"
+],
+"tests": [
+"test_band_design.py"
+],
 "note": "",
-"slice": ""
+"slice": "DY14"
 },
 {
 "wp": "WP02",
 "section": "2.4. Rezonansa dayanıklı optimizasyon",
 "item": "Harmonik ivmeyi minimize etme.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
+"now": 3,
+"code": [
+"optimization/band.py:BandPeak"
+],
+"tests": [
+"test_band_design.py"
+],
 "note": "",
-"slice": ""
+"slice": "DY14"
 },
 {
 "wp": "WP02",
@@ -1833,37 +1853,47 @@
 "section": "2.4. Rezonansa dayanıklı optimizasyon",
 "item": "Titreşim iletimini azaltma.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
-"note": "",
-"slice": ""
+"now": 3,
+"code": [
+"optimization/band.py:BandPeak"
+],
+"tests": [
+"test_band_design.py"
+],
+"note": "hareketli taban, mutlak ivme",
+"slice": "DY14"
 },
 {
 "wp": "WP02",
 "section": "2.4. Rezonansa dayanıklı optimizasyon",
 "item": "Belirsiz uyarım frekanslarına karşı robust design.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
-"note": "",
-"slice": ""
+"now": 2,
+"code": [
+"optimization/band.py:BandPeak"
+],
+"tests": [
+"test_band_design.py"
+],
+"note": "belirsizlik bant olarak; olasılık dağılımı yok",
+"slice": "DY14"
 },
 {
 "wp": "WP02",
 "section": "2.4. Rezonansa dayanıklı optimizasyon",
 "item": "Çok sayıda uyarım içeren min-max dynamic design.",
 "before": 1,
-"now": 1,
+"now": 2,
 "code": [
-"optimization/harmonic.py:HarmonicResponse"
+"optimization/harmonic.py:HarmonicResponse",
+"optimization/band.py:BandPeak"
 ],
 "tests": [
-"test_vibration.py"
+"test_vibration.py",
+"test_band_design.py"
 ],
-"note": "",
-"slice": ""
+"note": "birden çok bant ve yük durumu, p-norm ile",
+"slice": "DY14"
 },
 {
 "wp": "WP03",
@@ -5187,26 +5217,33 @@
 "section": "",
 "item": "Doğal frekans.",
 "before": 2,
-"now": 2,
+"now": 3,
 "code": [
-"optimization/dynamics.py:FrequencyMargin"
+"optimization/dynamics.py:FrequencyMargin",
+"optimization/dynamics.py:TrackedFrequency"
 ],
 "tests": [
-"test_modal.py"
+"test_modal.py",
+"test_mode_identity.py"
 ],
 "note": "",
-"slice": ""
+"slice": "DY9"
 },
 {
 "wp": "WP12",
 "section": "",
 "item": "Frekans bandı.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
+"now": 3,
+"code": [
+"optimization/band.py:ExcludedBand",
+"optimization/band.py:BandPeak"
+],
+"tests": [
+"test_band_design.py"
+],
 "note": "",
-"slice": ""
+"slice": "DY14"
 },
 {
 "wp": "WP12",
@@ -5224,15 +5261,17 @@
 "section": "",
 "item": "Rezonans tepkisi.",
 "before": 1,
-"now": 1,
+"now": 3,
 "code": [
-"optimization/harmonic.py:HarmonicResponse"
+"optimization/harmonic.py:HarmonicResponse",
+"optimization/band.py:BandPeak"
 ],
 "tests": [
-"test_vibration.py"
+"test_vibration.py",
+"test_band_design.py"
 ],
 "note": "verilen frekans noktalarında",
-"slice": ""
+"slice": "DY14"
 },
 {
 "wp": "WP12",
@@ -5265,11 +5304,15 @@
 "section": "",
 "item": "Random vibration response.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
-"note": "",
-"slice": ""
+"now": 2,
+"code": [
+"optimization/band.py:BandMeanSquare"
+],
+"tests": [
+"test_band_design.py"
+],
+"note": "bir yöndeki yanıtın RMS değeri; ızgara",
+"slice": "DY14"
 },
 {
 "wp": "WP12",
@@ -5365,26 +5408,34 @@
 "section": "",
 "item": "Cluster-invariant eigenvalue sensitivities.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
+"now": 3,
+"code": [
+"solvers/eigen_derivatives.py:group_rates",
+"optimization/band.py:ExcludedBand"
+],
+"tests": [
+"test_eigen_derivatives.py",
+"test_band_design.py"
+],
 "note": "",
-"slice": ""
+"slice": "DY6"
 },
 {
 "wp": "WP12",
 "section": "",
 "item": "Adjoint frequency-domain sensitivities.",
 "before": 2,
-"now": 2,
+"now": 3,
 "code": [
-"fem/harmonic.py:HarmonicElasticity"
+"fem/harmonic.py:HarmonicElasticity",
+"optimization/band.py:BandPeak"
 ],
 "tests": [
-"test_vibration.py"
+"test_vibration.py",
+"test_band_design.py"
 ],
 "note": "",
-"slice": ""
+"slice": "DY14"
 },
 {
 "wp": "WP12",

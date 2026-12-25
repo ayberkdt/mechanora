@@ -2719,6 +2719,83 @@
   },
   "crack_band_width": "crack_band_width(points,normal)"
  },
+ "toporlogy.core.damping": {
+  "Caughey": {
+   "attrs": [
+    "negative",
+    "ratio"
+   ],
+   "class": "Caughey"
+  },
+  "ConstantLoss": {
+   "attrs": [
+    "causal",
+    "curvature",
+    "exponent",
+    "rate",
+    "shifted"
+   ],
+   "class": "ConstantLoss"
+  },
+  "FractionalZener": {
+   "attrs": [
+    "causal",
+    "curvature",
+    "rate",
+    "reference",
+    "shifted"
+   ],
+   "class": "FractionalZener"
+  },
+  "KelvinVoigt": {
+   "attrs": [
+    "causal",
+    "curvature",
+    "rate"
+   ],
+   "class": "KelvinVoigt"
+  },
+  "Relaxation": {
+   "attrs": [
+    "causal",
+    "curvature",
+    "rate",
+    "reference",
+    "shifted",
+    "terms"
+   ],
+   "class": "Relaxation"
+  },
+  "RelaxationSpread": {
+   "attrs": [],
+   "class": "RelaxationSpread"
+  },
+  "StructuralLoss": {
+   "attrs": [
+    "causal",
+    "curvature",
+    "rate"
+   ],
+   "class": "StructuralLoss"
+  },
+  "Together": {
+   "attrs": [
+    "causal",
+    "curvature",
+    "rate"
+   ],
+   "class": "Together"
+  },
+  "active_bands": "active_bands(amplitudes,taus)",
+  "caughey": "caughey(omega,zeta)",
+  "energy_loss": "energy_loss(energies,models,omega)",
+  "internal_variables": "internal_variables(M,C,parts)",
+  "loss_factor": "loss_factor(model,omega)",
+  "oscillator_poles": "oscillator_poles(model,lam)",
+  "relaxation_fit": "relaxation_fit(omega,modulus,taus)",
+  "relaxation_spread": "relaxation_spread(series,omega,noise)",
+  "structural_precursor": "structural_precursor(eta)"
+ },
  "toporlogy.core.domain": {
   "Domain": {
    "attrs": [
@@ -4833,6 +4910,48 @@
    "class": "FreeBodyElasticity"
   }
  },
+ "toporlogy.fem.frequency_response": {
+  "FrequencyResponse": {
+   "attrs": [
+    "base",
+    "coupled",
+    "direct",
+    "driven",
+    "expansion",
+    "modal",
+    "modes",
+    "modulus",
+    "moving_base",
+    "pattern",
+    "reduced"
+   ],
+   "class": "FrequencyResponse"
+  },
+  "ModalExpansion": {
+   "attrs": [
+    "arc",
+    "bound",
+    "contributions"
+   ],
+   "class": "ModalExpansion"
+  },
+  "Transfer": {
+   "attrs": [
+    "accelerance",
+    "apparent_mass",
+    "bound",
+    "impedance",
+    "mobility",
+    "phase",
+    "singular_values",
+    "stiffness",
+    "worst_forces"
+   ],
+   "class": "Transfer"
+  },
+  "cycle_peak": "cycle_peak(x,form)",
+  "phasor": "phasor(field,U)"
+ },
  "toporlogy.fem.grid_spd": {
   "GridSPD": {
    "attrs": [
@@ -4849,7 +4968,8 @@
     "alpha",
     "beta",
     "eta",
-    "factors"
+    "factors",
+    "modulus"
    ],
    "class": "Damping"
   },
@@ -5916,6 +6036,21 @@
   },
   "random_response": "random_response(model,E_active,rho_active,psd,direction,zeta,n_modes,gravity,E_solid,elements,n_grid)"
  },
+ "toporlogy.fem.resonance": {
+  "ORDERS": "<dict>",
+  "ResonanceReport": {
+   "attrs": [
+    "quality",
+    "table"
+   ],
+   "class": "ResonanceReport"
+  },
+  "band_peak": "band_peak(fr,forces,places,lo,hi,kind,k,corrections,rtol,base)",
+  "damping_from_width": "damping_from_width(lower,upper,kind)",
+  "half_power": "half_power(magnitude,peak,reach)",
+  "resonances": "resonances(fr,force,place,lo,hi,kind,k,corrections,rtol)",
+  "separation": "separation(frequencies,excitations)"
+ },
  "toporlogy.fem.shell": {
   "DRILL": "<float>",
   "FlatShell": {
@@ -6285,6 +6420,36 @@
   "ks_lower": "ks_lower(g,rho,weights)",
   "pmean": "pmean(g,p,weights)",
   "pnorm": "pnorm(g,p,weights)"
+ },
+ "toporlogy.optimization.band": {
+  "BandMeanSquare": {
+   "attrs": [
+    "name",
+    "needs"
+   ],
+   "class": "BandMeanSquare"
+  },
+  "BandPeak": {
+   "attrs": [
+    "name",
+    "needs"
+   ],
+   "class": "BandPeak"
+  },
+  "BandStress": {
+   "attrs": [
+    "name",
+    "needs"
+   ],
+   "class": "BandStress"
+  },
+  "ExcludedBand": {
+   "attrs": [
+    "name",
+    "needs"
+   ],
+   "class": "ExcludedBand"
+  }
  },
  "toporlogy.optimization.benchmark": {
   "binarize": "binarize(xphys,domain,volume,threshold)",
@@ -9267,6 +9432,25 @@
   },
   "METHODS": "<tuple>"
  },
+ "toporlogy.solvers.dynamic_stiffness": {
+  "DynamicStiffness": {
+   "attrs": [
+    "driven",
+    "factor",
+    "matrix",
+    "moduli",
+    "rate",
+    "solve",
+    "work_taken"
+   ],
+   "class": "DynamicStiffness"
+  },
+  "SingularDynamicStiffness": {
+   "attrs": [],
+   "class": "SingularDynamicStiffness"
+  },
+  "work_given": "work_given(F,U)"
+ },
  "toporlogy.solvers.eigen": {
   "BucklingResult": {
    "attrs": [],
@@ -9356,6 +9540,25 @@
   "mode_adjoint": "mode_adjoint(K,M,solve,lam,Phi,group,h,G,rtol)",
   "mode_derivatives": "mode_derivatives(K,M,solve,lam,Phi,group,dK,dM,rtol)",
   "quadratic_rates": "quadratic_rates(M,C,lam,X,Y,dM,dC,dK)"
+ },
+ "toporlogy.solvers.enclosure": {
+  "Arc": {
+   "attrs": [
+    "constant",
+    "inverse",
+    "largest",
+    "power",
+    "variable"
+   ],
+   "class": "Arc"
+  },
+  "BandMaximum": {
+   "attrs": [],
+   "class": "BandMaximum"
+  },
+  "largest_over": "largest_over(matrix,lo,hi,rtol,start,max_intervals)",
+  "product": "product(weights,arcs)",
+  "spectral_norm": "spectral_norm(A)"
  },
  "toporlogy.solvers.gmg": {
   "GMGConvergenceError": {
@@ -9520,6 +9723,20 @@
   },
   "newton": "newton(problem,x0,scale,settings,load_factor,describe)"
  },
+ "toporlogy.solvers.nonlinear_eigen": {
+  "DampedPoles": {
+   "attrs": [
+    "damped",
+    "natural",
+    "ratio",
+    "residues"
+   ],
+   "class": "DampedPoles"
+  },
+  "bordered": "bordered(T,b,c)",
+  "damped_poles": "damped_poles(T,lam,Phi,tol,rounds)",
+  "zeros_near": "zeros_near(T,b,c,V,lo,hi,tol,rounds)"
+ },
  "toporlogy.solvers.ordering": {
   "LEAF_NODES": "<int>",
   "MeshOrder": {
@@ -9562,6 +9779,33 @@
   "polynomial_residual": "polynomial_residual(M,C,K,lam,X,left,norms)",
   "quadratic_modes": "quadratic_modes(M,C,K,left,refine,rtol)",
   "quadratic_modes_near": "quadratic_modes_near(M,C,K,sigma,k,left,tol)"
+ },
+ "toporlogy.solvers.rational": {
+  "RationalFit": {
+   "attrs": [
+    "poles",
+    "residues"
+   ],
+   "class": "RationalFit"
+  },
+  "rational_fit": "rational_fit(z,F,rtol,most,relative)"
+ },
+ "toporlogy.solvers.reduced_response": {
+  "ReducedResponse": {
+   "attrs": [
+    "add",
+    "arc",
+    "bound",
+    "change",
+    "coordinates",
+    "grid",
+    "largest",
+    "solve_at",
+    "value"
+   ],
+   "class": "ReducedResponse"
+  },
+  "reduce_response": "reduce_response(T,B,C,lo,hi,order,blocks,rtol,start,most,krylov)"
  },
  "toporlogy.solvers.saddle": {
   "BlockPreconditioner": {

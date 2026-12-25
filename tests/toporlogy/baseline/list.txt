@@ -139,8 +139,17 @@ physics  - physics model (state solve) (14)
                         source_density=0.0 [power/length^3]  power=0.0 [power]  source=null
                         element=null  checkpoint_every=null
 
-response  - objective or constraint response (43)
+response  - objective or constraint response (47)
   axis_tilt                     axis=z  masses=null [mass]  positions=null [length]
+  band_peak                     band=?  where=null  direction=null  base=null  kind=displacement
+                                loss_factor=0.02  alpha=0.0  beta=0.0  mass=two_range
+                                added_mass=0.0 [mass]  added_mass_at=null  p=12.0
+  band_rms                      band=?  where=null  direction=null  base=null  kind=displacement
+                                loss_factor=0.02  alpha=0.0  beta=0.0  mass=two_range
+                                added_mass=0.0 [mass]  added_mass_at=null  spectrum=null
+  band_stress                   band=?  base=null  loss_factor=0.02  alpha=0.0  beta=0.0
+                                mass=two_range  added_mass=0.0 [mass]  added_mass_at=null  P=8.0
+                                relax=0.5  most=3
   buckling                      load_factor=null  n_modes=6  rho=50.0  case=0  penal_g=3.0
                                 scale=null  preload_case=null  exclude=null
   centre_of_mass                axis=x  masses=null [mass]  positions=null [length]
@@ -158,6 +167,8 @@ response  - objective or constraint response (43)
   eigenvalue                    k=1
   end_compliance                weights=null
   end_strain_energy             weights=null
+  excluded_band                 band=?  n_modes=6  rho=30.0  E_unit=1.0  rho_unit=1.0
+                                length_unit=1.0
   fail_safe_compliance          size=?  stride=null  protect=["loads"]  loss=1.0  floor=1e-09
                                 aggregate=pnorm  parameter=12.0  weights=null  scale=1.0
   flow_dissipation              (no parameters)
@@ -218,7 +229,7 @@ schedule  - continuation schedule (4)
   robust_continuation         beta0=1.0  beta_max=32.0  every=50  tol=null  volume_every=20
                               target=null  update_volume=true
 
-post  - post-processing step after the run (18)
+post  - post-processing step after the run (19)
   bolt_check            positions=? [length]  axis=?  thread=?  bolt_E=? [force/length^2]
                         bolt_Ftu=? [force/length^2]  bolt_Fty=? [force/length^2]
                         bolt_Fsu=? [force/length^2]  grip_thickness=? [length]
@@ -241,6 +252,10 @@ post  - post-processing step after the run (18)
                         smooth_iter=20  lam=0.5  mu=-0.53  pass_band=0.1  relax_iter=5
                         project_to_implicit=true  feature_tol=null  feature_angle_deg=60.0
                         adaptive_radius=0.0  target_faces=null  envelope=voxel
+  frequency_response    band=?  watch_at=?  watch=?  force_at=null  force=null  base=null
+                        kind=acceleration  loss_factor=0.02  alpha=0.0  beta=0.0
+                        added_mass=0.0 [mass]  added_mass_at=null  limit=null  volume=constraint
+                        threshold=0.5
   homogenize            bc=periodic
   lattice_infill        cell_size=? [length]  cell=null  rho_min=null  solid_above=0.9
                         void_below=null  skin=0.0 [length]  points_per_cell=null  formats=["stl"]

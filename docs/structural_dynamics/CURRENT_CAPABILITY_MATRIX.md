@@ -14,8 +14,8 @@ Sınıf 3 deneysel doğrulama anlamına gelmez: referans kapalı biçim, ikinci 
 | Paket | Konu | Madde | Önce 3 / 2 / 1 / 0 | Şimdi 3 / 2 / 1 / 0 |
 |:---|:---|---:|:---:|:---:|
 | [WP01](#wp01) | Spektral mekanik ve modal analiz | 71 | 13 / 16 / 6 / 36 | 50 / 8 / 2 / 11 |
-| [WP02](#wp02) | Rezonans ve frekans alanı | 52 | 1 / 7 / 6 / 38 | 1 / 7 / 6 / 38 |
-| [WP03](#wp03) | Sönüm | 22 | 0 / 4 / 7 / 11 | 0 / 4 / 7 / 11 |
+| [WP02](#wp02) | Rezonans ve frekans alanı | 52 | 1 / 7 / 6 / 38 | 43 / 7 / 0 / 2 |
+| [WP03](#wp03) | Sönüm | 22 | 0 / 4 / 7 / 11 | 19 / 2 / 0 / 1 |
 | [WP04](#wp04) | Zaman alanı ve doğrusal olmayan dinamik | 46 | 0 / 3 / 3 / 40 | 1 / 3 / 3 / 39 |
 | [WP05](#wp05) | Rastgele titreşim ve şok | 25 | 5 / 7 / 1 / 12 | 5 / 7 / 1 / 12 |
 | [WP06](#wp06) | Rotor, aeroelastisite, bağlaşık dinamik | 26 | 0 / 0 / 0 / 26 | 0 / 0 / 0 / 26 |
@@ -24,7 +24,7 @@ Sınıf 3 deneysel doğrulama anlamına gelmez: referans kapalı biçim, ikinci 
 | [WP09](#wp09) | Kusura duyarlı tasarım | 16 | 3 / 5 / 0 / 8 | 3 / 5 / 0 / 8 |
 | [WP10](#wp10) | Kompozit ve sandviç | 30 | 1 / 4 / 3 / 22 | 1 / 4 / 3 / 22 |
 | [WP11](#wp11) | Dinamik metamalzeme | 23 | 0 / 0 / 0 / 23 | 0 / 0 / 0 / 23 |
-| [WP12](#wp12) | Dinamik topoloji optimizasyonu | 30 | 5 / 9 / 2 / 14 | 5 / 9 / 2 / 14 |
+| [WP12](#wp12) | Dinamik topoloji optimizasyonu | 30 | 5 / 9 / 2 / 14 | 10 / 8 / 1 / 11 |
 | [WP13](#wp13) | Genel ağda üretilebilirlik | 17 | 4 / 8 / 1 / 4 | 4 / 8 / 1 / 4 |
 | [WP14](#wp14) | Başarım | 45 | 4 / 6 / 3 / 32 | 4 / 6 / 3 / 32 |
 | [WP15](#wp15) | Doğrulama ve validasyon | 66 | 15 / 6 / 5 / 40 | 15 / 6 / 5 / 40 |
@@ -116,58 +116,58 @@ Rezonans ve frekans alanı.
 
 | Madde | Önce | Şimdi | Kod | Test | Dilim | Not |
 |:---|:---:|:---:|:---|:---|:---|:---|
-| Receptance. | 0 | 0 | — | — | — | — |
-| Mobility. | 0 | 0 | — | — | — | — |
-| Accelerance. | 0 | 0 | — | — | — | — |
-| Mechanical impedance. | 0 | 0 | — | — | — | — |
-| Frequency response functions — FRF. | 1 | 1 | `fem/harmonic.py:HarmonicElasticity` | `test_vibration.py` | — | ızgarada yer değiştirme genliği |
-| Transfer functions. | 0 | 0 | — | — | — | — |
-| Frequency response matrices. | 0 | 0 | — | — | — | — |
-| MIMO frequency response. | 0 | 0 | — | — | — | — |
-| Dynamic stiffness. | 2 | 2 | `fem/harmonic.py:HarmonicElasticity` | `test_vibration.py` | — | ızgara; oransal ve yapısal sönüm |
-| Direct harmonic response. | 2 | 2 | `fem/harmonic.py:HarmonicElasticity` | `test_vibration.py` | — | yalnız ızgara |
-| Modal harmonic response. | 2 | 2 | `fem/harmonic.py:modal_response` | `test_vibration.py` | — | kesme hatası için sınır yok |
+| Receptance. | 0 | 3 | `fem/frequency_response.py:Transfer` | `test_frequency_response.py` | DY11 | — |
+| Mobility. | 0 | 3 | `fem/frequency_response.py:Transfer` | `test_frequency_response.py` | DY11 | — |
+| Accelerance. | 0 | 3 | `fem/frequency_response.py:Transfer` | `test_frequency_response.py` | DY11 | — |
+| Mechanical impedance. | 0 | 3 | `fem/frequency_response.py:Transfer` | `test_frequency_response.py` | DY11 | — |
+| Frequency response functions — FRF. | 1 | 3 | `fem/harmonic.py:HarmonicElasticity`<br>`fem/frequency_response.py:FrequencyResponse` | `test_vibration.py`<br>`test_frequency_response.py` | DY11 | ızgara, genel ağ, tabakalı kabuk |
+| Transfer functions. | 0 | 3 | `fem/frequency_response.py:Transfer` | `test_frequency_response.py` | DY11 | — |
+| Frequency response matrices. | 0 | 3 | `fem/frequency_response.py:Transfer` | `test_frequency_response.py` | DY11 | — |
+| MIMO frequency response. | 0 | 3 | `fem/frequency_response.py:Transfer` | `test_frequency_response.py` | DY11 | — |
+| Dynamic stiffness. | 2 | 3 | `fem/harmonic.py:HarmonicElasticity`<br>`solvers/dynamic_stiffness.py:DynamicStiffness` | `test_vibration.py`<br>`test_frequency_response.py` | DY11 | ızgara; oransal ve yapısal sönüm |
+| Direct harmonic response. | 2 | 3 | `fem/harmonic.py:HarmonicElasticity`<br>`fem/frequency_response.py:FrequencyResponse` | `test_vibration.py`<br>`test_frequency_response.py` | DY11 | yalnız ızgara |
+| Modal harmonic response. | 2 | 3 | `fem/harmonic.py:modal_response`<br>`fem/frequency_response.py:FrequencyResponse` | `test_vibration.py`<br>`test_frequency_response.py` | DY11 | kesme hatasının sınırıyla |
 | Base excitation. | 3 | 3 | `fem/base_motion.py:base_motion` | `test_base_motion.py` | — | — |
-| Force excitation. | 2 | 2 | `fem/harmonic.py:HarmonicElasticity` | `test_vibration.py` | — | — |
-| Prescribed displacement excitation. | 0 | 0 | — | — | — | — |
-| Distributed excitation. | 2 | 2 | `fem/harmonic.py:HarmonicElasticity` | `test_vibration.py` | — | — |
-| Complex-valued displacement, velocity and acceleration fields. | 0 | 0 | — | — | — | — |
-| Resonance peak detection. | 0 | 0 | — | — | — | — |
-| Antiresonance detection. | 0 | 0 | — | — | — | — |
-| Repeated resonance. | 0 | 0 | — | — | — | — |
-| Closely spaced resonances. | 0 | 0 | — | — | — | — |
-| Resonant amplification factors. | 0 | 0 | — | — | — | — |
-| Dynamic amplification factors. | 1 | 1 | `core/random_vibration.py:sdof_transmissibility` | `test_vibration.py` | — | tek serbestlik |
-| Half-power bandwidth. | 0 | 0 | — | — | — | — |
-| Quality factor. | 1 | 1 | `fem/base_motion.py:BaseMotion` | `test_base_motion.py` | — | — |
-| Frequency separation margins. | 0 | 0 | — | — | — | — |
-| Frequency-dependent transmissibility. | 0 | 0 | — | — | — | — |
-| Rezonans altında gerilme alanları. | 0 | 0 | — | — | — | — |
+| Force excitation. | 2 | 3 | `fem/harmonic.py:HarmonicElasticity`<br>`fem/frequency_response.py:FrequencyResponse` | `test_vibration.py`<br>`test_frequency_response.py` | DY11 | — |
+| Prescribed displacement excitation. | 0 | 3 | `fem/frequency_response.py:FrequencyResponse`<br>`solvers/dynamic_stiffness.py:DynamicStiffness` | `test_frequency_response.py` | DY11 | — |
+| Distributed excitation. | 2 | 3 | `fem/harmonic.py:HarmonicElasticity`<br>`fem/frequency_response.py:FrequencyResponse` | `test_vibration.py`<br>`test_frequency_response.py` | DY11 | — |
+| Complex-valued displacement, velocity and acceleration fields. | 0 | 3 | `fem/frequency_response.py:FrequencyResponse` | `test_frequency_response.py` | DY11 | — |
+| Resonance peak detection. | 0 | 3 | `fem/resonance.py:band_peak`<br>`fem/resonance.py:resonances` | `test_resonance.py` | DY12 | bandın tamamı için kanıtla |
+| Antiresonance detection. | 0 | 3 | `solvers/nonlinear_eigen.py:zeros_near` | `test_resonance.py` | DY12 | — |
+| Repeated resonance. | 0 | 3 | `solvers/nonlinear_eigen.py:damped_poles`<br>`fem/frequency_response.py:Transfer` | `test_resonance.py` | DY12 | — |
+| Closely spaced resonances. | 0 | 3 | `fem/resonance.py:ResonanceReport` | `test_resonance.py` | DY12 | örtüşme ölçüsü |
+| Resonant amplification factors. | 0 | 3 | `fem/resonance.py:band_peak` | `test_resonance.py` | DY12 | — |
+| Dynamic amplification factors. | 1 | 3 | `core/random_vibration.py:sdof_transmissibility`<br>`fem/frequency_response.py:FrequencyResponse` | `test_vibration.py`<br>`test_frequency_response.py` | DY11 | tek serbestlik |
+| Half-power bandwidth. | 0 | 3 | `fem/resonance.py:half_power`<br>`fem/resonance.py:damping_from_width` | `test_resonance.py` | DY12 | — |
+| Quality factor. | 1 | 3 | `fem/base_motion.py:BaseMotion`<br>`fem/resonance.py:ResonanceReport` | `test_base_motion.py`<br>`test_resonance.py` | DY12 | — |
+| Frequency separation margins. | 0 | 3 | `fem/resonance.py:separation` | `test_resonance.py` | DY12 | — |
+| Frequency-dependent transmissibility. | 0 | 3 | `fem/frequency_response.py:FrequencyResponse` | `test_frequency_response.py` | DY11 | — |
+| Rezonans altında gerilme alanları. | 0 | 3 | `fem/frequency_response.py:cycle_peak`<br>`fem/frequency_response.py:phasor` | `test_frequency_response.py` | DY11 | — |
 | Rezonans altında yerel enerji yoğunluğu. | 0 | 0 | — | — | — | — |
-| Harmonik yük altında kritik noktaların tespiti. | 0 | 0 | — | — | — | — |
-| Frekans aralığı boyunca maksimum tepki. | 0 | 0 | — | — | — | — |
-| Phase response. | 0 | 0 | — | — | — | — |
-| Pole-zero analysis. | 0 | 0 | — | — | — | — |
-| Rezonans kaynaklarının modal ayrıştırılması. | 0 | 0 | — | — | — | — |
-| Adaptive frequency sampling. | 0 | 0 | — | — | — | — |
-| Error-controlled frequency refinement. | 0 | 0 | — | — | — | — |
-| Pole-guided sampling. | 0 | 0 | — | — | — | — |
-| Rational interpolation. | 0 | 0 | — | — | — | — |
-| Krylov-based frequency response approximation. | 0 | 0 | — | — | — | — |
-| Adaptive rational approximation. | 0 | 0 | — | — | — | — |
-| Reduced-order frequency response. | 0 | 0 | — | — | — | — |
-| Gerektiğinde direkt çözümle otomatik doğrulama. | 0 | 0 | — | — | — | — |
+| Harmonik yük altında kritik noktaların tespiti. | 0 | 3 | `fem/frequency_response.py:cycle_peak`<br>`optimization/band.py:BandStress` | `test_frequency_response.py`<br>`test_band_design.py` | DY11, DY14 | bir frekansta alanın en büyüğü; bant boyunca değil |
+| Frekans aralığı boyunca maksimum tepki. | 0 | 3 | `fem/resonance.py:band_peak`<br>`solvers/enclosure.py:largest_over` | `test_resonance.py` | DY12 | alt ve üst sınırla |
+| Phase response. | 0 | 3 | `fem/frequency_response.py:Transfer` | `test_frequency_response.py` | DY11 | — |
+| Pole-zero analysis. | 0 | 3 | `solvers/nonlinear_eigen.py:damped_poles`<br>`solvers/nonlinear_eigen.py:zeros_near` | `test_resonance.py` | DY12 | — |
+| Rezonans kaynaklarının modal ayrıştırılması. | 0 | 3 | `fem/frequency_response.py:ModalExpansion`<br>`solvers/nonlinear_eigen.py:DampedPoles` | `test_resonance.py` | DY12 | — |
+| Adaptive frequency sampling. | 0 | 3 | `solvers/reduced_response.py:reduce_response` | `test_reduced_response.py` | DY13 | — |
+| Error-controlled frequency refinement. | 0 | 3 | `solvers/reduced_response.py:reduce_response`<br>`solvers/enclosure.py:largest_over` | `test_reduced_response.py`<br>`test_resonance.py` | DY13 | — |
+| Pole-guided sampling. | 0 | 3 | `solvers/reduced_response.py:ReducedResponse` | `test_reduced_response.py` | DY13 | — |
+| Rational interpolation. | 0 | 2 | `solvers/rational.py:rational_fit` | `test_reduced_response.py` | DY13 | gürültüsüz örnekler için; %0,1 gürültüde modların bir bölümü kaçıyor |
+| Krylov-based frequency response approximation. | 0 | 3 | `solvers/reduced_response.py:reduce_response` | `test_reduced_response.py` | DY13 | — |
+| Adaptive rational approximation. | 0 | 2 | `solvers/rational.py:rational_fit` | `test_reduced_response.py` | DY13 | AAA; en küçük kareler değil |
+| Reduced-order frequency response. | 0 | 3 | `solvers/reduced_response.py:ReducedResponse` | `test_reduced_response.py` | DY13 | pasif sönümde kanıtlı sınırla |
+| Gerektiğinde direkt çözümle otomatik doğrulama. | 0 | 2 | `solvers/reduced_response.py:ReducedResponse` | `test_reduced_response.py` | DY13 | sınır her frekansta hesaplanır; ayrıca doğrudan çözüm isteğe bağlı |
 | Belirli modların doğal frekansını artırma. | 2 | 2 | `optimization/dynamics.py:MinEigenvalueKS`<br>`optimization/dynamics.py:Eigenvalue` | `test_modal.py` | — | sıra numarasıyla, mod kimliğiyle değil |
-| Bir frekans aralığından doğal frekansları uzaklaştırma. | 0 | 0 | — | — | — | — |
-| Frekans ayırma marjını maksimum yapma. | 1 | 1 | `optimization/dynamics.py:EigenvalueGap` | `test_modal.py` | — | yalnız basit özdeğer |
-| Maksimum FRF tepkisini minimize etme. | 1 | 1 | `optimization/harmonic.py:HarmonicResponse` | `test_vibration.py` | — | verilen frekans noktalarında; tepe kaçabilir |
-| Frekans bandı boyunca integre dinamik tepkiyi minimize etme. | 2 | 2 | `optimization/harmonic.py:HarmonicResponse` | `test_vibration.py` | — | — |
-| Harmonik gerilme tepkisini minimize etme. | 0 | 0 | — | — | — | — |
-| Harmonik ivmeyi minimize etme. | 0 | 0 | — | — | — | — |
+| Bir frekans aralığından doğal frekansları uzaklaştırma. | 0 | 3 | `optimization/band.py:ExcludedBand` | `test_band_design.py` | DY14 | — |
+| Frekans ayırma marjını maksimum yapma. | 1 | 2 | `optimization/dynamics.py:EigenvalueGap`<br>`optimization/band.py:ExcludedBand` | `test_modal.py`<br>`test_band_design.py` | DY14 | bant verilir; genişliği en büyüklenmez |
+| Maksimum FRF tepkisini minimize etme. | 1 | 3 | `optimization/harmonic.py:HarmonicResponse`<br>`optimization/band.py:BandPeak` | `test_vibration.py`<br>`test_band_design.py` | DY14 | ızgara; tepe noktalar arasında da bulunur |
+| Frekans bandı boyunca integre dinamik tepkiyi minimize etme. | 2 | 3 | `optimization/harmonic.py:HarmonicResponse`<br>`optimization/band.py:BandMeanSquare` | `test_vibration.py`<br>`test_band_design.py` | DY14 | — |
+| Harmonik gerilme tepkisini minimize etme. | 0 | 3 | `optimization/band.py:BandStress` | `test_band_design.py` | DY14 | — |
+| Harmonik ivmeyi minimize etme. | 0 | 3 | `optimization/band.py:BandPeak` | `test_band_design.py` | DY14 | — |
 | Rezonans altında enerji yoğunluğunu minimize etme. | 0 | 0 | — | — | — | — |
-| Titreşim iletimini azaltma. | 0 | 0 | — | — | — | — |
-| Belirsiz uyarım frekanslarına karşı robust design. | 0 | 0 | — | — | — | — |
-| Çok sayıda uyarım içeren min-max dynamic design. | 1 | 1 | `optimization/harmonic.py:HarmonicResponse` | `test_vibration.py` | — | — |
+| Titreşim iletimini azaltma. | 0 | 3 | `optimization/band.py:BandPeak` | `test_band_design.py` | DY14 | hareketli taban, mutlak ivme |
+| Belirsiz uyarım frekanslarına karşı robust design. | 0 | 2 | `optimization/band.py:BandPeak` | `test_band_design.py` | DY14 | belirsizlik bant olarak; olasılık dağılımı yok |
+| Çok sayıda uyarım içeren min-max dynamic design. | 1 | 2 | `optimization/harmonic.py:HarmonicResponse`<br>`optimization/band.py:BandPeak` | `test_vibration.py`<br>`test_band_design.py` | DY14 | birden çok bant ve yük durumu, p-norm ile |
 
 ## WP03
 
@@ -175,28 +175,28 @@ Sönüm.
 
 | Madde | Önce | Şimdi | Kod | Test | Dilim | Not |
 |:---|:---:|:---:|:---|:---|:---|:---|
-| Rayleigh damping. | 2 | 2 | `fem/harmonic.py:Damping`<br>`fem/dynamics_newmark.py:Newmark` | `test_vibration.py`<br>`test_newmark.py` | — | — |
-| Caughey damping. | 0 | 0 | — | — | — | — |
-| Modal damping. | 2 | 2 | `fem/base_motion.py:BaseMotion` | `test_base_motion.py` | — | — |
-| Non-proportional damping. | 0 | 0 | — | — | — | — |
-| Hysteretic damping. | 1 | 1 | `fem/harmonic.py:Damping` | `test_vibration.py` | — | tek kayıp katsayısı |
-| Structural loss factor. | 2 | 2 | `fem/harmonic.py:Damping` | `test_vibration.py` | — | — |
-| Complex stiffness. | 2 | 2 | `fem/harmonic.py:Damping` | `test_vibration.py` | — | bütün yapıda tek katsayı |
-| Viscoelastic damping. | 0 | 0 | — | — | — | — |
-| Generalized Maxwell models. | 1 | 1 | `core/viscoelastic.py:GeneralizedMaxwell` | `test_viscoelastic.py` | — | dinamik çözücüye bağlı değil |
-| Kelvin–Voigt models. | 1 | 1 | `core/viscoelastic.py:kelvin_voigt_creep` | `test_viscoelastic.py` | — | kapalı biçim |
-| Standard Linear Solid. | 1 | 1 | `core/viscoelastic.py:sls_relaxation` | `test_viscoelastic.py` | — | kapalı biçim |
-| Fractional viscoelastic damping. | 1 | 1 | `core/fractional.py:fractional_zener_modulus` | `test_fractional.py` | — | malzeme noktası |
-| Frequency-dependent damping. | 0 | 0 | — | — | — | — |
-| Temperature-dependent damping. | 1 | 1 | `core/viscoelastic.py:WLFShift` | `test_viscoelastic_temperature.py` | — | durağan yük geçmişinde |
+| Rayleigh damping. | 2 | 3 | `fem/harmonic.py:Damping`<br>`fem/dynamics_newmark.py:Newmark`<br>`core/damping.py:Caughey`<br>`fem/frequency_response.py:FrequencyResponse` | `test_vibration.py`<br>`test_newmark.py`<br>`test_damping.py`<br>`test_frequency_response.py` | DY10 | — |
+| Caughey damping. | 0 | 3 | `core/damping.py:Caughey` | `test_damping.py` | DY10 | — |
+| Modal damping. | 2 | 3 | `fem/base_motion.py:BaseMotion`<br>`fem/frequency_response.py:FrequencyResponse` | `test_base_motion.py`<br>`test_frequency_response.py` | DY11 | — |
+| Non-proportional damping. | 0 | 3 | `solvers/dynamic_stiffness.py:DynamicStiffness`<br>`core/damping.py:internal_variables` | `test_damping.py`<br>`test_frequency_response.py` | DY11 | — |
+| Hysteretic damping. | 1 | 3 | `fem/harmonic.py:Damping`<br>`core/damping.py:StructuralLoss`<br>`core/damping.py:ConstantLoss` | `test_vibration.py`<br>`test_damping.py` | DY10 | tek kayıp katsayısı |
+| Structural loss factor. | 2 | 3 | `fem/harmonic.py:Damping`<br>`core/damping.py:StructuralLoss`<br>`core/damping.py:energy_loss` | `test_vibration.py`<br>`test_damping.py` | DY10 | — |
+| Complex stiffness. | 2 | 3 | `fem/harmonic.py:Damping`<br>`solvers/dynamic_stiffness.py:DynamicStiffness` | `test_vibration.py`<br>`test_frequency_response.py` | DY11 | her malzemeye kendi modülü |
+| Viscoelastic damping. | 0 | 3 | `core/damping.py:Relaxation` | `test_damping.py`<br>`test_frequency_response.py` | DY10 | — |
+| Generalized Maxwell models. | 1 | 3 | `core/viscoelastic.py:GeneralizedMaxwell`<br>`core/damping.py:Relaxation`<br>`core/damping.py:internal_variables` | `test_viscoelastic.py`<br>`test_damping.py` | DY10 | dinamik çözücüye bağlı değil |
+| Kelvin–Voigt models. | 1 | 3 | `core/viscoelastic.py:kelvin_voigt_creep`<br>`core/damping.py:KelvinVoigt` | `test_viscoelastic.py`<br>`test_damping.py` | DY10 | kapalı biçim |
+| Standard Linear Solid. | 1 | 3 | `core/viscoelastic.py:sls_relaxation`<br>`core/damping.py:Relaxation` | `test_viscoelastic.py`<br>`test_damping.py` | DY10 | tek dallı Relaxation |
+| Fractional viscoelastic damping. | 1 | 3 | `core/fractional.py:fractional_zener_modulus`<br>`core/damping.py:FractionalZener` | `test_fractional.py`<br>`test_damping.py`<br>`test_frequency_response.py` | DY10 | malzeme noktası |
+| Frequency-dependent damping. | 0 | 3 | `core/damping.py:Relaxation`<br>`solvers/dynamic_stiffness.py:DynamicStiffness` | `test_frequency_response.py` | DY11 | — |
+| Temperature-dependent damping. | 1 | 2 | `core/viscoelastic.py:WLFShift`<br>`core/damping.py:Relaxation` | `test_viscoelastic_temperature.py`<br>`test_damping.py` | DY10 | kaydırma katsayısıyla, malzeme başına tek sıcaklık |
 | Amplitude-dependent damping. | 0 | 0 | — | — | — | — |
-| Nedensellik. | 0 | 0 | — | — | — | — |
-| Pasiflik. | 1 | 1 | `core/fractional.py:is_passive` | `test_fractional.py` | — | yalnız kesirli modülde |
-| Enerji disipasyonu. | 0 | 0 | — | — | — | — |
-| Fiziksel olmayan negatif sönüm. | 0 | 0 | — | — | — | — |
-| Sönüm matrisi koşulluluğu. | 0 | 0 | — | — | — | — |
-| Sönüm parametrelerinin deneysel tanımlanabilirliği. | 0 | 0 | — | — | — | — |
-| Farklı sönüm modellerinin geçerlilik aralıkları. | 0 | 0 | — | — | — | — |
+| Nedensellik. | 0 | 3 | `core/damping.py:structural_precursor`<br>`core/damping.py:ConstantLoss` | `test_damping.py` | DY10 | — |
+| Pasiflik. | 1 | 3 | `core/fractional.py:is_passive`<br>`core/damping.py:active_bands` | `test_fractional.py`<br>`test_damping.py` | DY10 | yalnız kesirli modülde |
+| Enerji disipasyonu. | 0 | 3 | `solvers/dynamic_stiffness.py:DynamicStiffness`<br>`solvers/dynamic_stiffness.py:work_given` | `test_frequency_response.py` | DY11 | — |
+| Fiziksel olmayan negatif sönüm. | 0 | 3 | `core/damping.py:active_bands`<br>`core/damping.py:Caughey` | `test_damping.py` | DY10 | — |
+| Sönüm matrisi koşulluluğu. | 0 | 3 | `core/damping.py:Caughey` | `test_damping.py` | DY10 | — |
+| Sönüm parametrelerinin deneysel tanımlanabilirliği. | 0 | 3 | `core/damping.py:relaxation_spread` | `test_damping.py` | DY10 | verilen modelde Cramér–Rao sınırı |
+| Farklı sönüm modellerinin geçerlilik aralıkları. | 0 | 2 | `core/damping.py:relaxation_fit` | `test_damping.py` | DY10 | bant içi uyum ve nedensellik; malzeme verisi yok |
 
 ## WP04
 
@@ -502,13 +502,13 @@ Dinamik topoloji optimizasyonu.
 | Kütle. | 3 | 3 | `optimization/responses.py:Volume` | `test_core.py` | — | — |
 | Statik rijitlik. | 3 | 3 | `optimization/responses.py:Compliance` | `test_core.py` | — | — |
 | Gerilme. | 3 | 3 | `optimization/stress.py:FailureIndex` | `test_stress.py` | — | — |
-| Doğal frekans. | 2 | 2 | `optimization/dynamics.py:FrequencyMargin` | `test_modal.py` | — | — |
-| Frekans bandı. | 0 | 0 | — | — | — | — |
+| Doğal frekans. | 2 | 3 | `optimization/dynamics.py:FrequencyMargin`<br>`optimization/dynamics.py:TrackedFrequency` | `test_modal.py`<br>`test_mode_identity.py` | DY9 | — |
+| Frekans bandı. | 0 | 3 | `optimization/band.py:ExcludedBand`<br>`optimization/band.py:BandPeak` | `test_band_design.py` | DY14 | — |
 | Modal participation. | 0 | 0 | — | — | — | — |
-| Rezonans tepkisi. | 1 | 1 | `optimization/harmonic.py:HarmonicResponse` | `test_vibration.py` | — | verilen frekans noktalarında |
+| Rezonans tepkisi. | 1 | 3 | `optimization/harmonic.py:HarmonicResponse`<br>`optimization/band.py:BandPeak` | `test_vibration.py`<br>`test_band_design.py` | DY14 | verilen frekans noktalarında |
 | Transient displacement. | 1 | 1 | `optimization/transient.py:DynamicCompliance` | `test_transient_study.py` | — | yalnız zaman ortalaması |
 | Transient stress. | 0 | 0 | — | — | — | — |
-| Random vibration response. | 0 | 0 | — | — | — | — |
+| Random vibration response. | 0 | 2 | `optimization/band.py:BandMeanSquare` | `test_band_design.py` | DY14 | bir yöndeki yanıtın RMS değeri; ızgara |
 | Shock response. | 0 | 0 | — | — | — | — |
 | Fatigue damage. | 0 | 0 | — | — | — | — |
 | Crack growth. | 0 | 0 | — | — | — | — |
@@ -516,8 +516,8 @@ Dinamik topoloji optimizasyonu.
 | Thermal performance. | 3 | 3 | `optimization/thermal.py:TemperatureRatio` | `test_steady_heat.py` | — | — |
 | Hasar toleransı. | 2 | 2 | `optimization/fail_safe.py:FailSafeCompliance` | `test_fail_safe.py` | — | parça kaybı modeli |
 | Eigenvalue aggregation. | 3 | 3 | `optimization/dynamics.py:MinEigenvalueKS` | `test_modal.py` | — | — |
-| Cluster-invariant eigenvalue sensitivities. | 0 | 0 | — | — | — | — |
-| Adjoint frequency-domain sensitivities. | 2 | 2 | `fem/harmonic.py:HarmonicElasticity` | `test_vibration.py` | — | — |
+| Cluster-invariant eigenvalue sensitivities. | 0 | 3 | `solvers/eigen_derivatives.py:group_rates`<br>`optimization/band.py:ExcludedBand` | `test_eigen_derivatives.py`<br>`test_band_design.py` | DY6 | — |
+| Adjoint frequency-domain sensitivities. | 2 | 3 | `fem/harmonic.py:HarmonicElasticity`<br>`optimization/band.py:BandPeak` | `test_vibration.py`<br>`test_band_design.py` | DY14 | — |
 | Transient adjoints. | 2 | 2 | `fem/dynamics_newmark.py:Newmark` | `test_newmark.py` | — | — |
 | Complex-valued differentiation. | 2 | 2 | `fem/harmonic.py:HarmonicElasticity` | `test_vibration.py` | — | — |
 | Topology derivatives. | 0 | 0 | — | — | — | — |

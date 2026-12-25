@@ -148,3 +148,15 @@ V gerçek bir taban, H̃ = CᵀV(VᵀT(iω)V)⁻¹VᵀB. T simetrik olduğundan 
 $$|H-\tilde H|\le\frac{\lVert r_c\rVert_{D^{-1}}\lVert r_b\rVert_{D^{-1}}}{\beta(\omega)} .$$
 
 Sınır, rezonanslar arasında yaklaşık Q kadar kötümserdir; iki kalıntı da taban büyüdükçe üstel düştüğü için bunun bedeli bir iki çözümdür. Hiç sönümü olmayan bir parça varsa D tekildir ve sınır **yoktur**; o durumda yalnız kestirim verilir ve adı kestirimdir.
+
+## 11. Frekans bandı için tasarım yanıtları (DY14)
+
+v(ω, x) yanıtının banttaki yerel maksimumları v_i(x) = v(ω_i(x), x). Zarf teoremiyle dv_i/dx = ∂v/∂x |_{ω_i}; ω_i'nin türevi gerekmez. Ama ω_i'nin **yeri** Q kat daha iyi bilinmelidir: sabit frekansta ∂|H|/∂k rezonansın yanında tepedekinden Q kat büyüktür. Yer, dv/dω = 0 kökünden bulunur.
+
+Türev, herhangi sayıda frekans için küçük bir matrisle toplanır: u ≈ Vy_b, λ ≈ Vy_c ise
+
+$$\sum_q s_q\lambda_q^{\mathsf T}(dT_q)u_q=\sum_{ij}P_{ij}\,v_i^{\mathsf T}(dA)v_j=\sum_j\sigma_j\,(Vz_j)^{\mathsf T}(dA)(Vz_j),\qquad \tfrac12(P+P^{\mathsf T})=Z\sigma Z^{\mathsf T}.$$
+
+Değerin hatası kalıntıların çarpımı, türevin hatası toplamı mertebesindedir; bu yüzden küçük model istenen türev doğruluğunun karesine kadar kurulur.
+
+**Yasak bant.** 1 − min_i |λ_i − λ_c|/λ_d ≤ 0. Kareli biçim bandın ortasında türevsizdir ve denemede tasarımı bozdu.

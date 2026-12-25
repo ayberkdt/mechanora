@@ -15,14 +15,19 @@ dense at every resonance; for a random excitation with the density S this is the
 
 **Derivatives** need no further solution: with u ≈ Vy_b and λ ≈ Vy_c the sum Σ_q s_q λ_qᵀ(dT)u_q over any number of
 frequencies is Σ_ij P_ij v_iᵀ(dA)v_j with a small matrix P, and its eigenvectors turn it into element energies of as
-many vectors as V has.
+many vectors as V has. The error of a derivative goes with the root of the error of the value, so that the small model
+is made to the square of ``rtol``; six real solutions for each force bring it there, a full one at a frequency is rare.
 
 **Stress** (:class:`BandStress`): the frequencies of the largest stress are found with the small model; the value and
 its derivative come from full solutions at these frequencies.
 
-**No resonance in a band** (:class:`ExcludedBand`): 1 − min_i ((λ_i − λ_c)/λ_d)² ≤ 0 with the middle λ_c and half the
-width λ_d of the band in λ = ω². A symmetric function of all modes up to beyond the band, so that crossings and double
-modes do no harm. It moves a frequency to the nearer side; which side is better it does not know.
+**No resonance in a band** (:class:`ExcludedBand`): 1 − min_i |λ_i − λ_c|/λ_d ≤ 0 with the middle λ_c and half the width
+λ_d of the band in λ = ω². A symmetric function of all modes up to beyond the band, so that crossings and double modes
+do no harm. It moves a frequency to the nearer side; which side is better it does not know. With squares, which are
+smooth in the middle, a frequency in the middle of the band has no derivative at all, and a study went astray there.
+Begin with a design whose frequencies lie where they shall stay: a uniform grey start lies far below. Give the void a
+stiffness that holds thin material (``emin_ratio`` 1e-3): a patch of density 0.02 between empty elements of stiffness
+1e-9 vibrates by itself at almost zero frequency, inside every band.
 
 **Raising the first frequency is another aim.** It lowers the response below the first resonance and says nothing about
 the response above it, about antiresonances, or about how strongly a mode is excited
@@ -78,18 +83,16 @@ class _Design:
         T = DynamicStiffness(M, [(K, damp.modulus)], damp.alpha * M if damp.alpha else None,
                              m.elastic.elimination_order())
         most = m.n_free - 1
-        while True:                                                             # all modes up to 1.5 times the band
+        while True:                                                             # all modes up to twice the band
             k = min(r.modes, most)
             lam, Phi = m.solve_numpy(E, rho, k)
-            if lam[-1] >= (1.5 * hi) ** 2 or k == most:
+            if lam[-1] >= (2.0 * hi) ** 2 or k == most:
                 break
             r.modes = 2 * k
-        r.modes = max(6, min(r.modes, int(np.searchsorted(lam, (1.5 * hi) ** 2)) + 4))
-        S = np.hstack([B, C]) if r.dofs is not None else B
-        static = m.static(E, S[fr])
+        r.modes = max(6, min(r.modes, int(np.searchsorted(lam, (2.0 * hi) ** 2)) + 4))
         self.model: ReducedResponse = reduce_response(
-            T, B[fr], C[fr], lo, hi, m.elastic.elimination_order(), m.elastic.elimination_blocks(), r.rtol,
-            [Phi, static])
+            T, B[fr], C[fr], lo, hi, m.elastic.elimination_order(), m.elastic.elimination_blocks(), r.rtol ** 2, [Phi],
+            krylov=6)
         self.absolute = float(C[:, 0] @ self.rigid) if r.absolute else 0.0
         self.V = self.model.V
 
@@ -108,6 +111,18 @@ class _Design:
         out = [np.abs(self.parts(p)[3]) @ self.W * p ** self.r.order for p in np.array_split(
             x, max(1, math.ceil(x.size / 400)))]
         return np.concatenate(out)
+
+    def slope(self, w: float) -> float:
+        """dv/dω."""
+        x, n = np.array([float(w)]), self.r.order
+        th, yu, yl, h = self.parts(x)
+        damp, S = self.r.model.damping, self.model.small
+        dT = 1j * complex(damp.modulus.rate(1j * w)) * S[0] - 2.0 * w * S[-1] + (1j * S[1] if len(th) == 3 else 0.0)
+        dh = -np.einsum("ic,ij,jc->c", yl[0], dT, yu[0], optimize=True)
+        if self.r.absolute:
+            dh = -2.0 * w * (self.absolute - h[0]) / w ** 2 - w ** 2 * dh
+        size = np.maximum(np.abs(h[0]), 1e-300)
+        return float(self.W @ (np.real(h[0].conj() * dh) / size * w ** n + (n * w ** (n - 1) if n else 0.0) * size))
 
     def gradient(self, w: np.ndarray, a: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
         """Σ_q a_q dv(ω_q)/d(E, ρ) for the moduli and densities of the elements."""
@@ -159,7 +174,7 @@ class _BandResponse(Response):
 
     def __init__(self, model: HarmonicElasticity, bands: Any, dofs: np.ndarray | None = None,
                  coefficients: np.ndarray | None = None, base: np.ndarray | None = None, kind: str = "displacement",
-                 case_weights: Any = None, rtol: float = 1e-6, name: str = "band") -> None:
+                 case_weights: Any = None, rtol: float = 1e-4, name: str = "band") -> None:
         b = np.atleast_2d(np.asarray(bands, float))
         if b.ndim != 2 or b.shape[1] != 2 or not (np.isfinite(b).all() and (b[:, 0] > 0.0).all() and (
                 b[:, 0] < b[:, 1]).all()):
@@ -192,13 +207,18 @@ class _BandResponse(Response):
         return [(d, 2.0 * math.pi * float(a), 2.0 * math.pi * float(b)) for a, b in self.bands]
 
 
-def _peaks(f: Callable[[Any], np.ndarray], x: np.ndarray, floor: float = 1e-3) -> list[tuple[float, float]]:
+def _peaks(f: Callable[[Any], np.ndarray], x: np.ndarray, floor: float = 1e-3, slope: Callable[[float], float] | None
+           = None) -> list[tuple[float, float]]:
     """(place, value) of the local maxima of ``f`` on the sorted grid ``x`` and of its ends, refined; those below
-    ``floor`` of the largest are left out."""
+    ``floor`` of the largest are left out. At a sharp resonance the derivative of the response at a fixed frequency is Q
+    times larger beside the peak than on it; with ``slope`` the place is found to rounding."""
     v = f(x)
     out = [(float(x[j]), float(v[j])) for j, k in ((0, 1), (-1, -2)) if v[j] > v[k]]
     for j in np.flatnonzero((v[1:-1] >= v[:-2]) & (v[1:-1] > v[2:])) + 1:
-        if v[j] >= floor * v.max():
+        if v[j] >= floor * v.max() and slope is not None and slope(float(x[j - 1])) > 0.0 > slope(float(x[j + 1])):
+            at = float(sopt.brentq(slope, x[j - 1], x[j + 1], xtol=1e-300, rtol=8.9e-16))
+            out.append((at, float(f(at)[0])))
+        elif v[j] >= floor * v.max():
             best = sopt.minimize_scalar(lambda q: -float(f(q)[0]), bounds=(x[j - 1], x[j + 1]), method="bounded",
                                         options={"xatol": 1e-9 * float(x[j])})
             out.append((float(best.x), -float(best.fun)))
@@ -221,7 +241,8 @@ class BandPeak(_BandResponse):
         at, v = [], []
         for d, lo, hi in self._designs(e, r, None if self.base is not None else ctx.F):
             x = d.model.grid()
-            for place, high in _peaks(d.value, np.unique(np.concatenate([[lo], x[(x > lo) & (x < hi)], [hi]]))):
+            x = np.unique(np.concatenate([[lo], x[(x > lo) & (x < hi)], [hi]]))
+            for place, high in _peaks(d.value, x, slope=d.slope):
                 at.append(place)
                 v.append(high)
         w, a = np.array(at), np.array(v)
@@ -309,9 +330,9 @@ class BandStress(_BandResponse):
 
 
 class ExcludedBand(Response):
-    """1 − min_i ((λ_i − λ_c)/λ_d)² with a smooth lower bound of the minimum over the natural frequencies: ≤ 0 only when
-    none of them lies in the band [f₁, f₂] (Hz). ``n_modes`` must reach beyond the band; an evaluation in which they do
-    not is refused."""
+    """1 − min_i |λ_i − λ_c|/λ_d with a smooth lower bound of the minimum over the natural frequencies: ≤ 0 only when
+    none of them lies in the band [f₁, f₂] (Hz). ``n_modes``: number of modes to begin with; more are computed until the
+    last one is so far beyond the band that a further one could not change the value."""
 
     needs = frozenset({"modes"})
     name = "excluded_band"
@@ -326,8 +347,11 @@ class ExcludedBand(Response):
         self.centre, self.half, self.n_modes, self.rho = 0.5 * (a + b), 0.5 * (b - a), int(n_modes), float(rho)
 
     def __call__(self, ctx: EvalContext) -> torch.Tensor:
-        lam = eigenvalues(ctx, self.n_modes)
-        if not float(lam[-1]) >= self.centre + self.half:
-            raise ValueError(f"mode {self.n_modes} lies below the upper end of the band: raise n_modes")
-        y = ((lam - self.centre) / self.half) ** 2
-        return 1.0 + torch.logsumexp(-self.rho * y, dim=0) / self.rho
+        most = int(ctx.physics.n_free) - 2
+        while True:
+            lam = eigenvalues(ctx, min(self.n_modes, most))
+            y = (lam - self.centre).abs() / self.half
+            far = self.centre + self.half * (float(y.detach().min()) + 1.0)
+            if float(lam.detach()[-1]) >= far or self.n_modes >= most:
+                return 1.0 + torch.logsumexp(-self.rho * y, dim=0) / self.rho
+            self.n_modes = 2 * self.n_modes

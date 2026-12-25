@@ -18,6 +18,13 @@ the model before the last vectors is given then and called an estimate (:attr:`R
 frequency where the bound is largest, until it is small enough on a grid that is dense next to every resonance of the
 small model. Each such step costs one complex factorisation; a frequency of the small model costs microseconds.
 
+For one damping function D is K up to a factor, and D⁻¹[B, C], D⁻¹MD⁻¹[B, C], … add the static answer and its
+corrections for the price of a real solution each (``krylov``); every one gains a factor (ω/ω_{k+1})² beyond the k modes
+given.
+
+**Derivatives.** The value has the product of both residuals as its error. A derivative −y_cᵀVᵀ(dT)Vy_b has the sum of
+both: ask for the square of the accuracy that the derivative shall have.
+
 **Norm of a residual without the residual.** r = [b, K₁V, …, MV]z(ω) with a short vector z; the Gram matrix of these
 columns in D⁻¹ is formed once. It loses half of the digits, but the bound is a product of two such norms.
 
@@ -44,7 +51,8 @@ __all__ = ["ReducedResponse", "reduce_response"]
 
 
 class ReducedResponse:
-    """See the module notes. ``solutions``: frequencies of the full solutions that were made."""
+    """See the module notes. ``solutions``: frequencies of the full solutions that were made; ``accuracy``: bound over
+    the largest response that was reached, larger than asked for when rounding stands in the way."""
 
     def __init__(self, T: DynamicStiffness, B: np.ndarray, C: np.ndarray, lo: float, hi: float,
                  order: np.ndarray, blocks: np.ndarray) -> None:
@@ -77,11 +85,12 @@ class ReducedResponse:
         self.V = np.zeros((T.n, 0))
         self.small = [np.zeros((0, 0)) for _ in self.matrices]
         self._fixed = self.B if self.same else np.hstack([self.B, self.C])
-        self._riesz = np.asarray(self.factor.solve(self._fixed)).reshape(self._fixed.shape)
-        self._G00 = self._fixed.T @ self._riesz
+        self.riesz = np.asarray(self.factor.solve(self._fixed)).reshape(self._fixed.shape)
+        self._G00 = self._fixed.T @ self.riesz
         self._G0 = np.zeros((self._fixed.shape[1], len(self.matrices), 0))                   # fixed × (matrix, vector)
         self._G = np.zeros((len(self.matrices), 0, len(self.matrices), 0))
         self.solutions: list[float] = []
+        self.accuracy = math.inf
         self._before: int | None = None
 
     def _set(self, X: sp.csr_matrix) -> None:
@@ -122,7 +131,7 @@ class ReducedResponse:
         G = np.zeros((k, r + q, k, r + q))
         G0[:, :, :r], G[:, :r, :, :r] = self._G0, self._G
         for i in range(k):
-            G0[:, i, r:] = self._riesz.T @ AN[i]
+            G0[:, i, r:] = self.riesz.T @ AN[i]
             for j in range(k):
                 G[i, r:, j, r:] = AN[i].T @ W[j]
                 if r:
@@ -285,28 +294,41 @@ def _pieces(w: np.ndarray, size: int = 400) -> list[np.ndarray]:
 @cite("grimme_1997", note="moments of a transfer function from solutions at chosen frequencies")
 @cite("rozza_2008", note="greedy choice with a bound from residuals; the bound with the dissipation is derived here")
 def reduce_response(T: DynamicStiffness, B: np.ndarray, C: np.ndarray, lo: float, hi: float, order: np.ndarray,
-                    blocks: np.ndarray, rtol: float = 1e-6, start: Sequence[np.ndarray] = (), most: int = 60
-                    ) -> ReducedResponse:
-    """The small model whose bound on its grid is at most ``rtol`` times the largest response of each force and place.
-    ``start``: real vectors for the beginning (modes, static answers). ``most``: full solutions at most. ``order`` and
-    ``blocks``: elimination order of the unknowns for the real factor."""
+                    blocks: np.ndarray, rtol: float = 1e-6, start: Sequence[np.ndarray] = (), most: int = 60,
+                    krylov: int = 0) -> ReducedResponse:
+    """The small model whose bound on its grid is at most ``rtol`` times the largest response of each force and place,
+    or at rounding. ``start``: real vectors for the beginning (modes, static answers), ``krylov``: number of further
+    real ones for each force and place (module notes). ``most``: full solutions at most. ``order`` and ``blocks``:
+    elimination order of the unknowns for the real factor."""
     m = ReducedResponse(T, B, C, lo, hi, order, blocks)
     for A in start:
         m.add(A)
+    W = m.riesz
+    for _ in range(int(krylov)):
+        m.add(W)
+        W = np.asarray(m.factor.solve(np.asarray(T.M @ W))).reshape(W.shape)
+        W = W / np.maximum(np.linalg.norm(W, axis=0), 1e-300)
     if not m.V.shape[1]:
         m.solve_at(m.centre)
+    m.accuracy = rtol
     while True:
         x = m.grid()
-        H = np.abs(m.value(x)).max(axis=-1)
-        err = m.bound(x) if m.proven else m.change(x)
-        ratio = (err / np.maximum(rtol * H, 1e-300)[:, :, None]).max(axis=(0, 1))
-        j = int(np.argmax(ratio))
-        if ratio[j] <= 1.0 and (m.proven or len(m.solutions) >= 2):
+        H = np.maximum(np.abs(m.value(x)).max(axis=-1), 1e-300)[:, :, None]
+
+        def ratio(w: np.ndarray, H: np.ndarray = H) -> np.ndarray:
+            err = m.bound(w) if m.proven else m.change(w)
+            return np.asarray((err / (m.accuracy * H)).max(axis=(0, 1)))
+        q = ratio(x)
+        j = int(np.argmax(q))
+        if q[j] <= 1.0 and (m.proven or len(m.solutions) >= 2):
             return m
         if len(m.solutions) >= most:
-            raise RuntimeError(f"after {most} full solutions the error at ω = {x[j]:.6g} is still {ratio[j]:.1e} times "
-                               "the tolerance")
-        if not math.isfinite(ratio[j]):
+            raise RuntimeError(f"after {most} full solutions the error at ω = {x[j]:.6g} is still {q[j]:.1e} times the "
+                               "tolerance")
+        if not math.isfinite(q[j]):
             j = int(np.argmin(np.abs(x - (m.centre if not m.solutions else (
                 m.lo if len(m.solutions) == 1 else m.hi)))))
         m.solve_at(float(x[j]))
+        if m.proven:                                   # what is left where the full solution is known is rounding
+            left = float(ratio(x[j:j + 1])[0])
+            m.accuracy *= max(1.0, 4.0 * left)

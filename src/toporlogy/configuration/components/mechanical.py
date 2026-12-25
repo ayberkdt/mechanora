@@ -362,9 +362,9 @@ def register_mechanical() -> None:
 
     def excluded_band(ctx: BuildContext, band: list, n_modes: int = 6, rho: float = 30.0, E_unit: float = 1.0,
                       rho_unit: float = 1.0, length_unit: float = 1.0) -> Any:
-        """Constraint: no natural frequency in the band [f1, f2] in Hz, as 1 - min_i ((lambda_i - middle)/half width)^2
-        <= 0 with a smooth lower bound over the modes up to beyond the band (upper 0, scale 1 by default). Physics
-        modal; units as frequency (optimization.band)."""
+        """Constraint: no natural frequency in the band [f1, f2] in Hz, as 1 - min_i |lambda_i - middle|/half width
+        <= 0 with a smooth lower bound over the modes up to beyond the band (upper 0, scale 1 by default). Begin with a
+        design whose frequencies lie where they shall stay. Physics modal; units as frequency (optimization.band)."""
         from toporlogy.fem.modal import Modal
         from toporlogy.optimization.band import ExcludedBand
         from toporlogy.optimization.dynamics import omega_squared_factor
