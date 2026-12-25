@@ -9,9 +9,14 @@ g(iω) = (E′ + iE″)/E. The models:
 * :class:`ConstantLoss`: g = (s/ω₀)^{2γ}/cos πγ, γ = atan(η)/π. The loss factor is η at every frequency; the stiffness
   grows by 200 γ percent per e-fold, because it has to.
 * :class:`KelvinVoigt`: g = 1 + τs, the stiffness part of Rayleigh's damping.
-* :class:`StructuralLoss`: g = 1 + iη on the imaginary axis and nowhere else. No material does this: a structure with it
-  moves before it is hit (:func:`structural_precursor`: η/4 of the amplitude that follows). It is a good number for one
-  resonance and no model for time.
+* :class:`StructuralLoss`: g = 1 + iη for harmonic motion. No material does this: a structure with it moves before it is
+  hit (:func:`structural_precursor`: η/4 of the amplitude that follows). It is a good number for one resonance and no
+  model for time. Next to the axis it is continued as a constant, so that a harmonic response has poles s² = −λ(1 + iη);
+  they describe the response, not a free vibration.
+
+Every model gives its value, its ``rate`` dg/ds, and ``curvature(lo, hi)``, a number that |d²g/ds²| does not exceed on
+the axis between the two frequencies; with it a maximum over a band can be enclosed
+(:mod:`toporlogy.solvers.enclosure`).
 
 **Passive** means that no history of strain gets back more work than it put in. The impedance g(s)/s has to be positive
 real; on the axis Im g(iω) ≥ 0. A series with M_i ≥ 0 is passive. A fit with a negative term may still be, or may feed
@@ -72,10 +77,13 @@ class KelvinVoigt:
     def rate(self, s: Any) -> np.ndarray:
         return np.full(np.shape(s), complex(self.tau))
 
+    def curvature(self, lo: Any, hi: Any) -> np.ndarray:
+        return np.zeros(np.shape(lo))
+
 
 @dataclass(frozen=True)
 class StructuralLoss:
-    """g(iω) = 1 + iη sign ω, for harmonic motion only."""
+    """g(iω) = 1 + iη sign ω, for harmonic motion only (|Re s| < |Im s|)."""
 
     eta: float
     causal: ClassVar[bool] = False
@@ -85,7 +93,7 @@ class StructuralLoss:
 
     def __call__(self, s: Any) -> np.ndarray:
         z = np.asarray(s, complex)
-        if np.any(np.abs(z.real) > 1e-12 * np.abs(z)):
+        if np.any((np.abs(z.real) >= np.abs(z.imag)) & (z != 0.0)):
             raise ValueError("structural damping is defined for harmonic motion only (s = iω); for poles and for time "
                              "use ConstantLoss or Relaxation")
         return 1.0 + 1j * self.eta * np.sign(z.imag)
@@ -93,6 +101,9 @@ class StructuralLoss:
     def rate(self, s: Any) -> np.ndarray:
         self(s)
         return np.zeros(np.shape(s), complex)
+
+    def curvature(self, lo: Any, hi: Any) -> np.ndarray:
+        return np.zeros(np.shape(lo))
 
 
 @dataclass(frozen=True)
@@ -122,6 +133,11 @@ class ConstantLoss:
 
     def rate(self, s: Any) -> np.ndarray:
         return np.asarray(self.exponent * self(s) / np.asarray(s, complex))
+
+    def curvature(self, lo: Any, hi: Any) -> np.ndarray:                              # p(1 − p)|g|/ω² falls with ω
+        a, p = np.asarray(lo, float), self.exponent
+        with np.errstate(divide="ignore", invalid="ignore"):
+            return np.where(a > 0.0, p * (1.0 - p) * np.abs(self(1j * a)) / a ** 2, np.inf if p > 0.0 else 0.0)
 
     def shifted(self, aT: float) -> ConstantLoss:
         """The model at a temperature with the shift factor ``aT``: g(s a_T)."""
@@ -157,6 +173,11 @@ class Relaxation:
         z = np.asarray(s, complex)
         _, g, tau = self.terms
         return np.asarray((g * tau / (1.0 + z[..., None] * tau) ** 2).sum(-1))
+
+    def curvature(self, lo: Any, hi: Any) -> np.ndarray:                              # 2 Σ g_iτ_i²/|1 + iωτ_i|³ falls
+        _, g, tau = self.terms
+        a = np.asarray(lo, float)[..., None] * tau
+        return np.asarray((2.0 * g * tau ** 2 / (1.0 + a * a) ** 1.5).sum(-1))
 
     def shifted(self, aT: float) -> Relaxation:
         """The model at a temperature with the shift factor ``aT``: all relaxation times times a_T."""
@@ -197,6 +218,13 @@ class FractionalZener:
         z = self._power(s)
         return np.asarray(self.G1 * self.alpha * z / (np.asarray(s, complex) * (1.0 + z) ** 2)
                           / float(self.reference or 1.0))
+
+    def curvature(self, lo: Any, hi: Any) -> np.ndarray:                              # |1 + z|² ≥ 1 + |z|², as Re z ≥ 0
+        a, b, p = np.asarray(lo, float), np.asarray(hi, float), self.alpha
+        x, y = (a * self.tau) ** p, (b * self.tau) ** p
+        with np.errstate(divide="ignore", invalid="ignore"):
+            top = self.G1 * p * y * (1.0 - p + (1.0 + p) * y) / (a ** 2 * (1.0 + x * x) ** 1.5)
+        return np.asarray(np.where(a > 0.0, top, np.inf) / float(self.reference or 1.0))
 
     def shifted(self, aT: float) -> FractionalZener:
         return FractionalZener(self.G_inf, self.G1, self.tau * _positive(aT), self.alpha, self.reference)

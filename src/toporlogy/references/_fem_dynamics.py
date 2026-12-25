@@ -94,6 +94,13 @@ REFERENCES: tuple[Reference, ...] = (
               "Dynamics of viscoelastic structures: a time-domain, finite element formulation",
               "Journal of Applied Mechanics 52(4):897-906",
               note="internal coordinates for viscoelastic structures; memory, not confirmed"),
+    Reference("ruhe_1973", "A. Ruhe", 1973, "Algorithms for the nonlinear eigenvalue problem",
+              "SIAM Journal on Numerical Analysis 10(4):674-689",
+              note="successive linear problems and Newton's method for T(s)x = 0; memory, not confirmed"),
+    Reference("boyd_balakrishnan_1990", "S. Boyd, V. Balakrishnan", 1990,
+              "A regularity result for the singular values of a transfer matrix and a quadratically convergent "
+              "algorithm for computing its L-infinity norm", "Systems & Control Letters 15(1):1-7",
+              note="largest gain from the imaginary eigenvalues at a level; the reference of the tests, memory"),
     Reference("caughey_1960", "T. K. Caughey", 1960, "Classical normal modes in damped linear dynamic systems",
               "Journal of Applied Mechanics 27(2):269-271",
               note="series of damping matrices that keep the undamped modes; memory, not confirmed"),

@@ -50,8 +50,9 @@ from toporlogy.fem.modal_analysis import StructuralModel
 from toporlogy.references import cite
 from toporlogy.solvers.dynamic_stiffness import DynamicStiffness
 from toporlogy.solvers.eigen_count import CertifiedModes, SpectrumCounter, certified_modes
+from toporlogy.solvers.enclosure import Arc, product
 
-__all__ = ["FrequencyResponse", "Transfer", "cycle_peak", "phasor"]
+__all__ = ["FrequencyResponse", "ModalExpansion", "Transfer", "cycle_peak", "phasor"]
 
 
 # ------------------------------------------------------------------------------------------------------ the result
@@ -123,6 +124,97 @@ def cycle_peak(x: np.ndarray, form: np.ndarray | None = None) -> np.ndarray:
     y = x if form is None else x @ np.asarray(form, float)
     mean, swing = (x.conj() * y).sum(-1).real, np.abs((x * y).sum(-1))
     return np.asarray(np.sqrt(np.maximum(0.5 * (mean + swing), 0.0)))
+
+
+# --------------------------------------------------------------------------------------------------- from the modes
+@dataclass(frozen=True)
+class ModalExpansion:
+    """H(ω) from few modes (module notes): eigenvalues ``lam`` (k,), ``residues`` c_i b_i (places, forces, k), the
+    ``terms`` S_j of the others, none of which lies below ``below``; ``shift`` μ; ``static`` √(Σc²/ν Σb²/ν) and ``size``
+    √(Σc²/ν² Σb²/ν^{2q}); the ``modulus`` function and ``alpha``, or the damping ``ratios`` and the ``worst`` of
+    them."""
+
+    lam: np.ndarray
+    residues: np.ndarray
+    terms: list[np.ndarray]
+    below: float
+    shift: float
+    static: np.ndarray
+    size: np.ndarray
+    modulus: Any
+    alpha: float
+    ratios: np.ndarray | None
+    worst: float
+
+    def _parts(self, w: Any, g: Any) -> tuple[Any, Any, Any]:
+        """(1/d_i, 1/g, ẑ) for arrays or arcs."""
+        lam = self.lam[:, None]
+        if self.ratios is not None:
+            z = w * w
+            d = -z + w * (2j * (self.ratios * np.sqrt(np.maximum(self.lam, 0.0)))[:, None]) + lam
+            return d, None, self.shift + z
+        z = w * w - 1j * self.alpha * w
+        return g * lam - z, g, z
+
+    def contributions(self, omega: Any) -> np.ndarray:
+        """(places, forces, k + 1, frequencies): what each mode adds to H, and the others together at the end."""
+        w = _positive(omega)
+        g = None if self.ratios is not None else np.array([complex(self.modulus(1j * x)) for x in w])
+        d, _, z = self._parts(w, g)
+        each = self.residues[..., None] / d
+        rest = np.zeros((*self.residues.shape[:2], w.size), complex)
+        for j, S in enumerate(self.terms):
+            rest = rest + S[:, :, None] * (1.0 if g is None else (self.shift + z / g) ** j / g)
+        return np.concatenate([each, rest[:, :, None]], axis=2)
+
+    def __call__(self, omega: Any) -> Transfer:
+        w = _positive(omega)
+        return Transfer(w, self.contributions(w).sum(axis=2), self.bound(w))
+
+    def bound(self, omega: Any) -> np.ndarray:
+        """(places, forces, frequencies): the modes left out change H by no more."""
+        w, N, q = _positive(omega), self.below, len(self.terms)
+        if self.ratios is not None:
+            if not math.isfinite(N):
+                return np.zeros((*self.size.shape, w.size))
+            # ν/|d| ≤ ν/(λ − ω²) falls with λ beyond ω²; with the static term 1/d − 1/ν = (μ + ω² − 2iζω√λ)/(ν d)
+            near = np.where(w ** 2 < N, 1.0 / np.maximum(N - w ** 2, 1e-300), np.inf)
+            if not q:
+                return np.asarray(self.static[:, :, None] * (N + self.shift) * near)
+            return np.asarray((self.size[:, :, None] * (self.shift + w ** 2) * (N + self.shift)
+                               + self.static[:, :, None] * 2.0 * self.worst * w * math.sqrt(N)) * near)
+        g = np.array([complex(self.modulus(1j * x)) for x in w])
+        h = self.shift + (w ** 2 - 1j * w * self.alpha) / g
+        return np.asarray(self.size[:, :, None] * np.abs(h) ** q / np.abs(g) * _largest(h, N + self.shift))
+
+    def arc(self, lo: np.ndarray, hi: np.ndarray, order: int = 0) -> tuple[Arc, np.ndarray]:
+        """(iω)^``order`` H on the intervals [lo, hi] as an :class:`~toporlogy.solvers.enclosure.Arc`, and the bound of
+        what is left out there (root of the sum of squares over places and forces)."""
+        w = Arc.variable(lo, hi)
+        g = None
+        if self.ratios is None:
+            f, h = self.modulus, w.h
+            m = 1j * w.value.real
+            g = Arc(np.asarray(f(m), complex), 1j * np.asarray(f.rate(m), complex), 0.5 * h * h * f.curvature(lo, hi),
+                    h)
+        d, _, z = self._parts(w, g)
+        H = product(self.residues, d.inverse)
+        if g is None:
+            for S in self.terms:
+                H = H + S[:, :, None]
+            out = np.sqrt((self.bound(hi) ** 2).sum(axis=(0, 1)))
+        else:
+            flat = g.inverse
+            v = z * flat + self.shift
+            for j, S in enumerate(self.terms):
+                H = H + (v.power(j) * flat) * S[:, :, None]
+            N = self.below + self.shift
+            swing = (np.abs(v.slope) * v.h + v.rest) / N if math.isfinite(N) else np.zeros(lo.shape)
+            low = 1.0 / _largest(v.value, N) - swing
+            far = np.where(low > 0.0, 1.0 / np.maximum(low, 1e-300), np.inf)
+            out = float(np.linalg.norm(self.size)) * v.largest ** len(self.terms) * flat.largest * far
+        turn = (1j * w).power(order)
+        return H * turn, np.asarray(out * hi ** order)
 
 
 # --------------------------------------------------------------------------------------------------- the structure
@@ -207,20 +299,19 @@ class FrequencyResponse:
         return self._modes
 
     @cite("craig_kurdila_2006", note="mode acceleration; the series and its bound are derived here")
-    def modal(self, omega: Any, forces: Any, places: Any, k: int = 20, corrections: int = 1) -> Transfer:
-        """From the ``k`` lowest modes and ``corrections`` ≥ 0 terms for the others, with the bound (module notes)."""
-        w, B, C = _positive(omega), self.pattern(forces), self.pattern(places)
+    def expansion(self, forces: Any, places: Any, k: int = 20, corrections: int = 1) -> ModalExpansion:
+        """What the ``k`` lowest modes and ``corrections`` ≥ 0 further terms say about these forces and places."""
+        B, C = self.pattern(forces), self.pattern(places)
         q = int(corrections)
         if q < 0 or (self.ratios is not None and q > 1):
             raise ValueError("corrections >= 0 (with damping ratios 0 or 1) are required")
+        g = None if self.ratios is not None else self.modulus
         s, m = self.structure, self.modes(k)
         lam, Phi = m.lam, m.Phi
         mu = 0.0
         if not m.lower[0] > 1e-6 * min(m.below, float(lam[-1])):
             mu = max(0.0, -float(m.lower[0])) + 1e-3 * (m.below if math.isfinite(m.below) else float(lam[-1]))
         same = B.shape == C.shape and np.array_equal(B, C)
-        pB, pC = Phi.T @ B, Phi.T @ C
-        N = m.below + mu
         A = SpectrumCounter(s.K, s.M, s.order, s.blocks).at(-mu)
 
         def rest(b: np.ndarray) -> np.ndarray:                                    # A⁻¹b without the k modes
@@ -230,45 +321,26 @@ class FrequencyResponse:
         for _ in range(q - 1):
             W.append(rest(s.M @ W[-1]))
         V = W[0] if same else rest(C)
-        terms = [C.T @ x for x in W[:q]]
 
         def mass(x: np.ndarray, y: np.ndarray) -> np.ndarray:
             return np.maximum(np.einsum("ij,ij->j", x, s.M @ y), 0.0)
-        static = np.sqrt(np.outer(np.maximum(np.einsum("ij,ij->j", C, V), 0.0),                       # Σ c²/ν, Σ b²/ν
+        static = np.sqrt(np.outer(np.maximum(np.einsum("ij,ij->j", C, V), 0.0),                   # Σ c²/ν, Σ b²/ν
                                   np.maximum(np.einsum("ij,ij->j", B, W[0]), 0.0)))
         a = (q - 1) // 2                                                               # equal shares for equal patterns
         right = mass(W[a], W[q - 1 - a]) if same and q else mass(W[-1], W[-1])
         size = static if q == 0 else np.sqrt(np.outer(right if same else mass(V, V), right))
+        zeta, worst = None, 0.0
         if self.ratios is not None:
-            return self._with_ratios(w, m, mu, pB, pC, terms, static, size)
-        g = np.array([complex(self.modulus(1j * x)) for x in w])
-        z = w ** 2 - 1j * w * self.alpha
-        H = np.einsum("ip,im,iw->pmw", pC, pB, 1.0 / (g * lam[:, None] - z), optimize=True)
-        h = mu + z / g
-        for j, S in enumerate(terms):
-            H = H + S[:, :, None] * (h ** j / g)
-        return Transfer(w, H, size[:, :, None] * np.abs(h) ** q / np.abs(g) * _largest(h, N))
+            worst = float(self.ratios.max())
+            zeta = np.broadcast_to(self.ratios, lam.shape) if self.ratios.size == 1 else self.ratios[:lam.size]
+            if zeta.size < lam.size:
+                raise ValueError(f"{lam.size} modes and {zeta.size} damping ratios")
+        return ModalExpansion(lam, np.einsum("ip,im->pmi", Phi.T @ C, Phi.T @ B), [C.T @ x for x in W[:q]], m.below, mu,
+                              static, size, g, self.alpha, zeta, worst)
 
-    def _with_ratios(self, w: np.ndarray, m: CertifiedModes, mu: float, pB: np.ndarray, pC: np.ndarray,
-                     terms: list[np.ndarray], static: np.ndarray, size: np.ndarray) -> Transfer:
-        assert self.ratios is not None
-        zeta = np.broadcast_to(self.ratios, m.lam.shape) if self.ratios.size == 1 else self.ratios[:m.lam.size]
-        if zeta.size < m.lam.size:
-            raise ValueError(f"{m.lam.size} modes and {zeta.size} damping ratios")
-        root = np.sqrt(np.maximum(m.lam, 0.0))
-        d = m.lam[:, None] - w ** 2 + 2j * (zeta * root)[:, None] * w
-        H = np.einsum("ip,im,iw->pmw", pC, pB, 1.0 / d, optimize=True)
-        for S in terms:
-            H = H + S[:, :, None]
-        worst, N = float(self.ratios.max()), m.below
-        if not math.isfinite(N):
-            return Transfer(w, H, np.zeros(H.shape))
-        # ν/|d| ≤ ν/(λ − ω²) falls with λ beyond ω²; with the static term 1/d − 1/ν = (μ + ω² − 2iζω√λ)/(ν d)
-        near = np.where(w ** 2 < N, 1.0 / np.maximum(N - w ** 2, 1e-300), np.inf)
-        if not terms:
-            return Transfer(w, H, static[:, :, None] * (N + mu) * near)
-        return Transfer(w, H, (size[:, :, None] * (mu + w ** 2) * (N + mu)
-                               + static[:, :, None] * 2.0 * worst * w * math.sqrt(N)) * near)
+    def modal(self, omega: Any, forces: Any, places: Any, k: int = 20, corrections: int = 1) -> Transfer:
+        """From the ``k`` lowest modes and ``corrections`` ≥ 0 terms for the others, with the bound (module notes)."""
+        return self.expansion(forces, places, k, corrections)(_positive(omega))
 
     # ------------------------------------------------------------------------------------------- moving supports
     def base(self, omega: Any, direction: Any, places: Any, k: int | None = None, corrections: int = 1) -> Transfer:
