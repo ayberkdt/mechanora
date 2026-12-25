@@ -1,0 +1,63 @@
+....x..x....x...                                                         [100%]
+==================================== PASSES ====================================
+____________________ test_st2_derivatives_of_all_responses _____________________
+----------------------------- Captured stdout call -----------------------------
+ST2 {'mass': '3.0e-13', 'hashin': '7.6e-05', 'tsai_wu': '3.5e-09', 'interlaminar_index_pnorm': '5.1e-09', 'frequency_ratio': '1.6e-11', 'buckling_ratio': '1.4e-09', 'displacement_ratio': '7.2e-09', 'compliance': '8.6e-09'} {'mass': 0.00022127180878866816, 'hashin': 0.4496236380970151, 'tsai_wu': 0.48399331830176007, 'interlaminar_index_pnorm': 0.018676008479862165, 'frequency_ratio': 0.008394304998745073, 'buckling_ratio': 3.731951101580518, 'displacement_ratio': 3.5803150310607537, 'compliance': 5679.746194448056}
+____________ test_st3b_the_same_with_a_response_that_sees_the_pair _____________
+----------------------------- Captured stdout call -----------------------------
+ST3b frequencies [179.35096399 512.96512382 512.96512382] errors {2: 0.013194775676786306, 3: 1.1115833468227353e-11}
+_________________ test_st4_the_angle_of_the_highest_frequency __________________
+----------------------------- Captured stdout call -----------------------------
+ST4 44.99933444922495 4 design_change 338.72629425014424 337.35418220002134
+_______________ test_st5_the_lightest_plate_that_does_not_buckle _______________
+----------------------------- Captured stdout call -----------------------------
+ST5 [0.31175032 1.11705812] -0.0015985512257051804 closed form factor 0.9949597037460585 design_change
+___________ test_st6b_one_constraint_for_every_ply_and_mode[MMA-0.1] ___________
+----------------------------- Captured stdout call -----------------------------
+ST6 [0.28748512 0.22550459 0.02       0.16845833] -3.691612904255237e-09 1.0000000124071582 10 design_change
+___________ test_st6b_one_constraint_for_every_ply_and_mode[MMA-0.6] ___________
+----------------------------- Captured stdout call -----------------------------
+ST6 [0.28748512 0.22550458 0.02       0.16845833] -1.5030773403701403e-08 1.00000003542812 12 design_change
+__________ test_st6b_one_constraint_for_every_ply_and_mode[GCMMA-0.1] __________
+----------------------------- Captured stdout call -----------------------------
+ST6 [0.32444037 0.18854934 0.05398523 0.13447311] -5.154334736801047e-09 1.0000000230250135 5 design_change
+__________ test_st6b_one_constraint_for_every_ply_and_mode[GCMMA-0.6] __________
+----------------------------- Captured stdout call -----------------------------
+ST6 [0.32986259 0.18312712 0.05897168 0.12948666] -6.069664770791405e-10 1.000000000395185 7 design_change
+_______________ test_st8_interlaminar_index_of_the_nafems_strip ________________
+----------------------------- Captured stdout call -----------------------------
+ST8 0.9945899227817478
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+============================= slowest 8 durations ==============================
+21.09s call     tests/toporlogy/test_laminate_study.py::test_st6_the_lightest_laminate_that_holds
+14.05s call     tests/toporlogy/test_laminate_study.py::test_st5_the_lightest_plate_that_does_not_buckle
+3.81s call     tests/toporlogy/test_laminate_study.py::test_st4_the_angle_of_the_highest_frequency
+2.25s call     tests/toporlogy/test_laminate_study.py::test_st2_derivatives_of_all_responses
+2.22s call     tests/toporlogy/test_laminate_study.py::test_st6b_one_constraint_for_every_ply_and_mode[GCMMA-0.6]
+2.01s call     tests/toporlogy/test_laminate_study.py::test_st6b_one_constraint_for_every_ply_and_mode[MMA-0.6]
+1.63s call     tests/toporlogy/test_laminate_study.py::test_st6b_one_constraint_for_every_ply_and_mode[MMA-0.1]
+1.29s call     tests/toporlogy/test_laminate_study.py::test_st6b_one_constraint_for_every_ply_and_mode[GCMMA-0.1]
+=========================== short test summary info ============================
+PASSED tests/toporlogy/test_laminate_study.py::test_st1_ply_index_of_constant_strains_is_that_of_laminate_theory[hashin]
+PASSED tests/toporlogy/test_laminate_study.py::test_st1_ply_index_of_constant_strains_is_that_of_laminate_theory[tsai_wu]
+PASSED tests/toporlogy/test_laminate_study.py::test_st2_derivatives_of_all_responses
+PASSED tests/toporlogy/test_laminate_study.py::test_st3b_the_same_with_a_response_that_sees_the_pair
+PASSED tests/toporlogy/test_laminate_study.py::test_st4_the_angle_of_the_highest_frequency
+PASSED tests/toporlogy/test_laminate_study.py::test_st5_the_lightest_plate_that_does_not_buckle
+PASSED tests/toporlogy/test_laminate_study.py::test_st6b_one_constraint_for_every_ply_and_mode[MMA-0.1]
+PASSED tests/toporlogy/test_laminate_study.py::test_st6b_one_constraint_for_every_ply_and_mode[MMA-0.6]
+PASSED tests/toporlogy/test_laminate_study.py::test_st6b_one_constraint_for_every_ply_and_mode[GCMMA-0.1]
+PASSED tests/toporlogy/test_laminate_study.py::test_st6b_one_constraint_for_every_ply_and_mode[GCMMA-0.6]
+PASSED tests/toporlogy/test_laminate_study.py::test_st7_the_model_is_the_shell_of_its_laminates[post hoc]
+PASSED tests/toporlogy/test_laminate_study.py::test_st8_interlaminar_index_of_the_nafems_strip
+PASSED tests/toporlogy/test_laminate_study.py::test_st9_refusals
+XFAIL tests/toporlogy/test_laminate_study.py::test_st3_a_double_frequency_has_a_derivative_when_both_modes_are_taken - pre-registered ST3 failed: the frequencies were read at a shifted design (1e-4 apart) and with p = 4 the pair has a share of 2e-4 in the response; see ST3b
+XFAIL tests/toporlogy/test_laminate_study.py::test_st6_the_lightest_laminate_that_holds - pre-registered ST6 failed: with one aggregate over all plies and modes MMA swings around the corner of the feasible set, 7.6 % too heavy after 200 iterations; ST6b
+XFAIL tests/toporlogy/test_laminate_study.py::test_st7_the_model_is_the_shell_of_its_laminates[as registered] - pre-registered ST7 failed: 2.7e-11 > 1e-11; the rounding of a solution with a condition number near 1e6
+13 passed, 3 xfailed in 50.45s

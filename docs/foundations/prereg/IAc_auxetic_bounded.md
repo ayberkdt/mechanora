@@ -49,3 +49,9 @@ Figure (tiled 3 × 3, base cell outlined): `fig_iac_cell.png` / `.pdf`; `scripts
 A later re-run of the whole file in parallel with four other optimisation files and the clean suite hit the
 project-wide pytest timeout of 900 s (IB2 takes 692 s alone). The slow optimisation test now carries
 `@pytest.mark.timeout(2400)`; no threshold, input or assertion changed.
+
+### Note on other machines (23 Dec 2026)
+
+With AVX2 and AVX-512 code paths and for three starts changed by 1e-15 the cell stays the recorded one (ν12 = −2.335 to
+−2.337). IC2 (a) and (b) allow 1e-4 instead of 1e-6 outside the reference environment, because the last stage ends at its
+iteration cap: E2 was 2e-6 below its limit with AVX2 code paths. Measurements: `TMD_P1_portability.md`, "The weekly slow job".

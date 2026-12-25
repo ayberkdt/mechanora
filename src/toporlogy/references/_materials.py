@@ -44,6 +44,16 @@ REFERENCES: tuple[Reference, ...] = (
               "Failure modeling of titanium 6Al-4V and aluminum 2024-T3 with the Johnson-Cook material model",
               "DOT/FAA/AR-03/57, Federal Aviation Administration, Washington DC",
               note="strength and failure constants of both alloys; report read, US Government work"),
+    # --- large elastic strains ------------------------------------------------------------------
+    Reference("hartmann_neff_2003", "S. Hartmann, P. Neff", 2003,
+              "Polyconvexity of generalized polynomial-type hyperelastic strain energy functions for "
+              "near-incompressibility", "International Journal of Solids and Structures 40(11):2767-2791",
+              doi="10.1016/S0020-7683(03)00086-6", note="which isochoric invariants are polyconvex (Lemmas 2.2 and "
+              "2.4), volumetric energies (Table 4); these passages read"),
+    Reference("ball_1977", "J. M. Ball", 1977, "Convexity conditions and existence theorems in nonlinear elasticity",
+              "Archive for Rational Mechanics and Analysis 63(4):337-403",
+              note="polyconvexity, exponents of an incompressible Ogden energy; as cited in arXiv 2612.12827, text not "
+              "read"),
     # --- crystal plasticity -------------------------------------------------------------------
     Reference("taylor_1938", "G. I. Taylor", 1938, "Plastic strain in metals",
               "Journal of the Institute of Metals 62:307-324",

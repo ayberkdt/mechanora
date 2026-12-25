@@ -1,0 +1,19 @@
+SE12, first version of the checks (commit 942fee7), three environments
+== Python 3.12.3 NumPy 2.2.6 torch 2.5.1+cu124
+PASSED tests/toporlogy/test_cli_threads.py::test_tt2_threads_inside_the_run_and_restored[None-1]
+PASSED tests/toporlogy/test_cli_threads.py::test_tt2_threads_inside_the_run_and_restored[3-3]
+PASSED tests/toporlogy/test_cli_threads.py::test_tc1_a_surface_step_keeps_the_number_of_threads
+SKIPPED [1] tests/toporlogy/test_cli_threads.py:80: numba and torch do not share an OpenMP here, or there is one core
+3 passed, 1 skipped in 13.10s
+== Python 3.13.18 NumPy 2.5.5 torch 2.16.0+cu132
+PASSED tests/toporlogy/test_cli_threads.py::test_tt2_threads_inside_the_run_and_restored[None-1]
+PASSED tests/toporlogy/test_cli_threads.py::test_tt2_threads_inside_the_run_and_restored[3-3]
+PASSED tests/toporlogy/test_cli_threads.py::test_tc1_a_surface_step_keeps_the_number_of_threads
+SKIPPED [1] tests/toporlogy/test_cli_threads.py:80: numba and torch do not share an OpenMP here, or there is one core
+3 passed, 1 skipped in 16.81s
+== Python 3.11.18 NumPy 1.26.4 torch 2.2.2+cu121
+PASSED tests/toporlogy/test_cli_threads.py::test_tt2_threads_inside_the_run_and_restored[None-1]
+PASSED tests/toporlogy/test_cli_threads.py::test_tt2_threads_inside_the_run_and_restored[3-3]
+PASSED tests/toporlogy/test_cli_threads.py::test_tc1_a_surface_step_keeps_the_number_of_threads
+SKIPPED [1] tests/toporlogy/test_cli_threads.py:80: numba and torch do not share an OpenMP here, or there is one core
+3 passed, 1 skipped in 10.36s

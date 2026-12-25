@@ -1,0 +1,60 @@
+== Python 3.12, NumPy 2.2.6, SciPy 1.14.1, torch 2.5.1, PARDISO
+..PA2: 108 unknowns, probe 4.4e-18 and 2.6e-08
+.PA2: 1080 unknowns, probe 5.1e-18 and 3.8e-10
+.PA2: 7260 unknowns, probe 1.0e-18 and 9.0e-10
+.PA2: 108 unknowns, probe 4.4e-18 and 2.6e-08
+.PA2: 1080 unknowns, probe 5.1e-18 and 3.8e-10
+.PA2: 7260 unknowns, probe 1.0e-18 and 9.0e-10
+.PA2: 108 unknowns, probe 4.4e-18 and 2.6e-08
+.PA2: 1080 unknowns, probe 5.1e-18 and 3.8e-10
+.PA2: 7260 unknowns, probe 1.0e-18 and 9.0e-10
+.PA2: 108 unknowns, probe 4.4e-18 and 2.6e-08
+.PA2: 1080 unknowns, probe 5.1e-18 and 3.8e-10
+.PA2: 7260 unknowns, probe 1.0e-18 and 9.0e-10
+.PA3 T3: 4.8e-18
+.PA3 T6: 2.2e-17
+.PA3 Q4: 3.5e-18
+.PA3 Q9: 1.8e-17
+.PA3 T4: 1.3e-17
+.PA3 T10: 1.1e-17
+.PA3 H8: 8.8e-18
+.PA4: 7260 unknowns, probe 1.11 ms of 78 ms (1.42 %)
+.
+----------------------------- verification status ------------------------------
+pardiso  VERIFIED      1 passed
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+22 passed in 5.74s
+== Python 3.13, NumPy 2.5.5, SciPy 1.18.1, torch 2.16, no PARDISO
+.sPA2: 108 unknowns, probe 3.1e-17 and 2.6e-08
+.PA2: 1080 unknowns, probe 2.6e-18 and 3.8e-10
+.PA2: 7260 unknowns, probe 5.0e-18 and 9.0e-10
+.PA2: 108 unknowns, probe 3.1e-17 and 2.6e-08
+.PA2: 1080 unknowns, probe 2.6e-18 and 3.8e-10
+.PA2: 7260 unknowns, probe 5.0e-18 and 9.0e-10
+.PA2: 108 unknowns, probe 3.1e-17 and 2.6e-08
+.PA2: 1080 unknowns, probe 2.6e-18 and 3.8e-10
+.PA2: 7260 unknowns, probe 5.0e-18 and 9.0e-10
+.PA2: 108 unknowns, probe 3.1e-17 and 2.6e-08
+.PA2: 1080 unknowns, probe 2.6e-18 and 3.8e-10
+.PA2: 7260 unknowns, probe 5.0e-18 and 9.0e-10
+.PA3 T3: 0.0e+00
+.PA3 T6: 1.8e-17
+.PA3 Q4: 0.0e+00
+.PA3 Q9: 2.2e-18
+.PA3 T4: 1.1e-17
+.PA3 T10: 1.3e-17
+.PA3 H8: 5.6e-18
+.PA4: 7260 unknowns, probe 1.02 ms of 268 ms (0.38 %)
+.
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  PARDISO not loaded: nothing to search for
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+SKIPPED [1] tests/toporlogy/test_pardiso.py:103: PARDISO not loaded: nothing to search for
+21 passed, 1 skipped in 5.84s

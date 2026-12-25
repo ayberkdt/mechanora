@@ -1,0 +1,143 @@
+$ pytest tests/toporlogy/test_history_adjoint.py at 3f58201 (first run)
+HA1 2-D: value 3.1e-14, gradient 9.9e-13; 19 % of the points are plastic
+.HA1 3-D: value 6.3e-14, gradient 2.1e-13; 22 % of the points are plastic
+.HA2: 2.3e-14
+.HA3: compliance grew 1.37 times; value 9.9e-15, gradient 5.2e-14
+FHA4 Chaboche, cyclic, work: orders [1.95 2.43 2.   2.   2.   2.   2.   2.  ], central 1.3e-08
+HA4 Chaboche, cyclic, plastic strain, p-norm: orders [1.92 1.47 2.   2.   2.   2.   2.   2.  ], central 1.4e-08
+HA4 Chaboche, cyclic, displacement in mid-path: orders [2.01 2.   2.   2.   2.   2.   2.   2.  ], central 1.3e-08
+HA4 Chaboche, cyclic, stress at the end: orders [1.99 1.97 2.   2.   2.   2.   2.   2.  ], central 2.6e-08
+.HA4 Drucker-Prager, not associated, work: orders [1.95 1.93 2.02 2.21 2.   2.   2.   2.  ], central 2.0e-09
+HA4 Drucker-Prager, not associated, plastic strain, p-norm: orders [2.02 2.   2.   1.99 2.   2.   2.   2.  ], central 4.0e-07
+HA4 Drucker-Prager, not associated, displacement in mid-path: orders [2.08 2.09 1.98 1.81 2.   2.   2.   2.  ], central 7.7e-09
+HA4 Drucker-Prager, not associated, stress at the end: orders [-0.6   1.43  2.16  7.07  1.76  1.89  1.95  1.98], central 1.3e-08
+F....HA7: K 1.9e-10, G 4.9e-12, yield_stress 1.1e-11, hardening 2.7e-11, saturation_stress 1.1e-10, saturation_rate 1.9e-10, loads 3.6e-11, supports 3.1e-09, initial plastic strain 1.2e-11
+.HA8: without the history 1.3e+00
+.HA8: with the tangent instead of its transpose 3.0e-01
+..HA9: GTN by differences 6.5e-09
+.HA10: tol 1e-3 … 1e-9 gives 1.1e-05, 4.0e-06, 2.5e-10, 1.2e-10
+.....F
+=================================== FAILURES ===================================
+____________________ test_ha3_the_creep_adjoint_and_regions ____________________
+
+    def test_ha3_the_creep_adjoint_and_regions() -> None:
+        """The older code scales the moduli only. Here every cell gets a law of its own, and the derivative by the density comes
+        from those by K and G."""
+        K0, G0, A, s0, n = 1.7e11, 7.7e10, 1e-6, 1e8, 3.0
+        m, fixed, f = small(6e6)
+        times = np.array([1.0, 10.0, 100.0, 400.0, 1000.0, 2000.0, 4000.0])
+        loads, path = timed(times, f, 1.0, fixed)
+        w = np.random.default_rng(4).uniform(0.2, 1.0, m.n_cells)
+        wt = torch.tensor(w, requires_grad=True)
+        r = CreepStructure(m, K0, G0, A, s0, n, times, loads, fixed, tol=1e-12).response(wt)
+        r.compliance[-1].backward()                                                                  # type: ignore[no-untyped-call]
+        nq = HistoryProblem(m, NortonCreep(K0, G0, A, s0, n)).nq
+        law = MaterialRegions.of_cells([NortonCreep(x * K0, x * G0, A, s0, n) for x in w], np.arange(m.n_cells), nq)
+        run = H.SolvedHistory(HistoryProblem(m, law, on_outside="ignore"), path, **TIGHT)
+        v, (g,) = run.gradients([H.end_compliance])
+        dw = np.array([g.parameters[f"{e}.K"] * K0 + g.parameters[f"{e}.G"] * G0 for e in range(m.n_cells)])
+        assert wt.grad is not None
+        crept = float(r.compliance[-1].detach() / r.compliance[0].detach())
+        print(f"HA3: compliance grew {crept:.2f} times; value {abs(v[0] / float(r.compliance[-1]) - 1):.1e}, "
+              f"gradient {rel(dw, wt.grad):.1e}")
+>       assert crept >= 1.5 and rel(dw, wt.grad) <= 1e-8
+E       assert (1.3664807297122632 >= 1.5)
+
+tests/toporlogy/test_history_adjoint.py:127: AssertionError
+__________ test_ha4_taylor_remainder[Drucker-Prager, not associated] ___________
+
+name = 'Drucker-Prager, not associated'
+
+    @pytest.mark.parametrize("name", ["Chaboche, cyclic", "Drucker-Prager, not associated"])
+    def test_ha4_taylor_remainder(name: str) -> None:
+        problem, path = cyclic() if name.startswith("Chaboche") else pressed()
+        rng = np.random.default_rng(7)
+        w, d = rng.uniform(0.6, 1.0, problem.ne), rng.normal(size=problem.ne)
+        responses = list(RESPONSES.values())
+        run = H.SolvedHistory(problem, path, w, **TIGHT)
+        v, g = run.gradients(responses)
+        slope = np.array([x.scale @ d for x in g])
+        steps = 2.0 ** -np.arange(6, 15)
+    
+        def at(h: float) -> np.ndarray:
+            r = H.SolvedHistory(problem, path, w + h * d, **TIGHT)
+            return np.array([r.value(f) for f in responses])
+        plus, minus = np.array([at(h) for h in steps]), np.array([at(-h) for h in steps])
+        rest = np.abs(plus - v - steps[:, None] * slope)
+        orders = np.log2(rest[:-1] / rest[1:])
+        central = np.abs((plus - minus) / (2 * steps[:, None]) - slope).min(axis=0) / np.abs(slope)
+        for k, r in enumerate(RESPONSES):
+            print(f"HA4 {name}, {r}: orders {np.array2string(orders[:, k], precision=2)}, central {central[k]:.1e}")
+>       assert (np.median(orders[:5], axis=0) >= 1.8).all() and (central <= 1e-6).all()
+E       assert (np.False_)
+E        +  where np.False_ = <built-in method all of numpy.ndarray object at 0x7feb8c59de30>()
+E        +    where <built-in method all of numpy.ndarray object at 0x7feb8c59de30> = array([2.00063056, 2.00025717, 2.00095376, 1.75696218]) >= 1.8.all
+E        +      where array([2.00063056, 2.00025717, 2.00095376, 1.75696218]) = <function median at 0x7fec531f3770>(array([[ 1.95036998,  2.02097883,  2.07549795, -0.60392795],\n       [ 1.92686836,  2.00367772,  2.08849548,  1.4347673...    [ 2.20790462,  1.99446847,  1.80949538,  7.06708075],\n       [ 2.00063056,  2.00025717,  2.00095376,  1.75696218]]), axis=0)
+E        +        where <function median at 0x7fec531f3770> = np.median
+
+tests/toporlogy/test_history_adjoint.py:184: AssertionError
+____________________ test_ha14_as_a_function_of_the_design _____________________
+
+    def test_ha14_as_a_function_of_the_design() -> None:
+        problem, path = cyclic()
+        f = H.HistoryResponses(problem, path, [H.external_work, H.end_compliance], **TIGHT)
+        rng = np.random.default_rng(16)
+        x = torch.tensor(rng.uniform(0.7, 1.0, problem.ne), requires_grad=True)
+>       y = f(x ** 3)
+            ^^^^^^^^^
+
+tests/toporlogy/test_history_adjoint.py:468: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/toporlogy/optimization/history_adjoint.py:333: in __call__
+    out: torch.Tensor = _Value.apply(scale, self)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/optimization/history_adjoint.py:308: in forward
+    v, G = owner.evaluate(scale.detach().numpy())
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/optimization/history_adjoint.py:329: in evaluate
+    v, g = self.last.gradients(self.responses)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/optimization/history_adjoint.py:202: in gradients
+    seeds = [_Seeds(v, val, self) for v, val in zip(views, values, strict=True)]
+             ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <toporlogy.optimization.history_adjoint._Seeds object at 0x7feb8c587b50>
+view = <toporlogy.optimization.history_adjoint.HistoryView object at 0x7feb8c598730>
+value = tensor(2442276.7693, dtype=torch.float64)
+run = <toporlogy.optimization.history_adjoint.SolvedHistory object at 0x7feb8c520dd0>
+
+    def __init__(self, view: HistoryView, value: torch.Tensor, run: SolvedHistory) -> None:
+        N, p = len(run.path), run.problem
+        leaves: list[tuple[str, Any, torch.Tensor]] = [("u", None, view.u), ("scale", None, view.scale),
+                                                       ("loads", None, view.loads)]
+        leaves += [("reactions", n, t) for n, t in view._reactions.items()]
+        leaves += [("stress", n, t) for n, t in view._stress.items()]
+        leaves += [("state", k, t) for k, t in view._state.items()]
+        if value.ndim or not value.requires_grad:
+>           raise ValueError("a response is one number that depends on what the view offers")
+E           ValueError: a response is one number that depends on what the view offers
+
+src/toporlogy/optimization/history_adjoint.py:279: ValueError
+=============================== warnings summary ===============================
+tests/toporlogy/test_history_adjoint.py::test_ha1_the_grid_adjoint_of_j2_plasticity[2]
+  tests/toporlogy/test_history_adjoint.py:71: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+  Consider using tensor.detach() first. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:820.)
+    print(f"HA1 {dim}-D: value {abs(v[0] / float(J) - 1):.1e}, gradient {rel(g.scale, Et.grad):.1e}; "
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+FAILED tests/toporlogy/test_history_adjoint.py::test_ha3_the_creep_adjoint_and_regions
+FAILED tests/toporlogy/test_history_adjoint.py::test_ha4_taylor_remainder[Drucker-Prager, not associated]
+FAILED tests/toporlogy/test_history_adjoint.py::test_ha14_as_a_function_of_the_design
+3 failed, 18 passed, 1 warning in 16.31s
+
+real	0m19.446s
+user	0m17.099s
+sys	0m0.307s

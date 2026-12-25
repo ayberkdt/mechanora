@@ -10,7 +10,9 @@ environment in the ``meta`` block of ``baseline/examples.json`` (the policy of t
 * :func:`rounding` relaxes a threshold that was preregistered within a factor of the rounding error measured in the
   reference environment (100 x); the preregistered number stays the criterion there;
 * the marker ``rounding_level`` on a strict xfail (conftest.py) says that the recorded failure is a rounding-level one
-  that another environment may not show, so an unexpected pass is reported and does not fail the run.
+  that another environment may not show, so an unexpected pass is reported and does not fail the run;
+* :func:`path_dependent` holds the registered checks on the end of an optimisation that does not converge and follows
+  the rounding errors: a miss is an xfail there.
 
 Until 22 Dec 2026 these tests demanded the reference bits everywhere: 37 tests failed on Linux and 30 on Windows in CI.
 """
@@ -48,6 +50,15 @@ def hash_not_verified(what: str) -> None:
     if not is_reference():
         diff = ", ".join(f"{k} {a} vs {b}" for k, (a, b) in mismatch().items())
         pytest.skip(f"{what}: bytes recorded in the reference environment ({diff})")
+
+
+def path_dependent(checks: dict[str, bool], why: str) -> None:
+    """Registered checks on the last iterate of an optimisation that stops unconverged and whose path follows the
+    rounding errors: all of them hold in the reference environment; elsewhere a miss is reported as an xfail."""
+    missed = [name for name, ok in checks.items() if not ok]
+    if missed and not is_reference():
+        pytest.xfail(f"{', '.join(missed)} missed outside the reference environment: {why}")
+    assert not missed, missed
 
 
 def _numbers(v: Any) -> np.ndarray | None:

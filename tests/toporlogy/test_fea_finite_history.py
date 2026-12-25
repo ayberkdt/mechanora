@@ -153,12 +153,10 @@ def mr_uniaxial_S11(lam: float) -> float:
     return float(S[0, 0, 0])
 
 
-@pytest.mark.xfail(strict=True, reason="test design (ASM_FEA Result): the Mooney-Rivlin part steps lambda by 0.05 on "
-                   "0.5 m elements; the first Newton iterate of HistoryProblem.step (previous interior nodes, new end "
-                   "displacement) inverts an element of the nearly incompressible law (kappa/mu0 = 71) at lambda = 1.1, "
-                   "and the step is rejected by design (the caller retries with a smaller step), which the test did not "
-                   "do; post hoc variant below")
 def test_A03_homogeneous_uniaxial_vs_material_point():
+    """Strict xfail until 24 Dec 2026: the Mooney-Rivlin steps of 0.05 in lambda were rejected, because the first iterate
+    put the whole step into the last row of elements and inverted one. Passes with the thresholds as preregistered since
+    HistoryProblem starts from the tangent or the last increment (SE3_history_newton.md)."""
     L = 2.0
     ey, Et = SY / E, E * H / (E + H)
     emax = 0.05

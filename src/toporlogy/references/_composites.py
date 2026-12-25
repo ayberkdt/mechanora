@@ -5,6 +5,10 @@ REFERENCES: tuple[Reference, ...] = (
     # --- laminate theory, micromechanics ----------------------------------------------------
     Reference("reddy_2004", "J. N. Reddy", 2004, "Mechanics of Laminated Composite Plates and Shells: Theory and "
               "Analysis", "CRC Press, Boca Raton", "2nd ed.", note="classical lamination theory (CLT), ABD matrices"),
+    Reference("pagano_1970", "N. J. Pagano", 1970, "Exact solutions for rectangular bidirectional composites and "
+              "sandwich plates", "J. Composite Materials 4(1):20-34", doi="10.1177/002199837000400102",
+              note="three-dimensional solution of simply supported cross-ply plates; record and DOI checked, the paper "
+                   "itself not read; values quoted by others are compared in tests/toporlogy/test_laminated_shell.py"),
     Reference("tsai_pagano_1968", "S. W. Tsai, N. J. Pagano", 1968, "Invariant properties of composite materials",
               "in S. W. Tsai, J. C. Halpin, N. J. Pagano (eds.), Composite Materials Workshop, Technomic, "
               "Stamford CT", note="material invariants U1..U5"),
@@ -63,6 +67,34 @@ REFERENCES: tuple[Reference, ...] = (
               "Non-Linearity", "NASA/TM-2005-213530",
               note="LaRC04: Secs. 3.1-4.2 and Appendix (Table 6, Eqs. 132-166) read; linear-shear form implemented"),
     # --- plates, sandwich -------------------------------------------------------------------
+    # --- laminates with a hole ----------------------------------------------------------------
+    Reference("whitney_nuismer_1974", "J. M. Whitney, R. J. Nuismer", 1974,
+              "Stress fracture criteria for laminated composites containing stress concentrations",
+              "Journal of Composite Materials 8:253-265", note="point-stress criterion; memory, not confirmed"),
+    Reference("waddoups_1971", "M. E. Waddoups, J. R. Eisenmann, B. E. Kaminski", 1971,
+              "Macroscopic fracture mechanics of advanced composite materials",
+              "Journal of Composite Materials 5:446-454", note="inherent flaw at a hole; memory, not confirmed"),
+    Reference("camanho_2007", "P. P. Camanho, P. Maimí, C. G. Dávila", 2007,
+              "Prediction of size effects in notched laminates using continuum damage mechanics",
+              "Composites Science and Technology 67(13):2715-2727",
+              url="https://ntrs.nasa.gov/citations/20070035071",
+              note="ply properties and open-hole strengths of IM7/8552; Tables 1, 2, 3, 5, 7, 8 and Section 2.2 of the "
+              "manuscript read by an automatic reader"),
+    # --- delamination -----------------------------------------------------------------------
+    Reference("krueger_2004", "R. Krueger", 2004, "Virtual crack closure technique: history, approach, and "
+              "applications", "Applied Mechanics Reviews 57(2):109-143", note="also NASA/CR-2002-211628; record and "
+              "abstract seen, text not read; closure formulas of linear and quadratic elements"),
+    Reference("turon_2006", "A. Turon, P. P. Camanho, J. Costa, C. G. Davila", 2006, "A damage model for the "
+              "simulation of delamination in advanced composites under variable-mode loading",
+              "Mechanics of Materials 38(11)",
+              note="NTRS 20080014292; record and abstract seen, text not read; damage from the largest value of a "
+                   "threshold function of the present separation and mode mix"),
+    Reference("wisnom_2010", "M. R. Wisnom, S. R. Hallett and others", 2010, "Scaling effects in notched composites",
+              "Journal of Composite Materials, preprint",
+              url="https://research-information.bris.ac.uk/ws/files/22917156/"
+              "Wisnom_JCM_2010_Notched_scaling_overview_preprint.pdf",
+              note="open-hole strengths of IM7/8552 against size; one row of Table 1 and the description of the tests "
+              "read by an automatic reader"),
     Reference("mil_hdbk_17_3f_2002", "U.S. Department of Defense", 2002,
               "MIL-HDBK-17-3F: Composite Materials Handbook, Volume 3 — Polymer Matrix Composites: Materials Usage, "
               "Design, and Analysis", "DoD, Washington DC", note="§5.7.1 orthotropic plate buckling"),
@@ -72,6 +104,9 @@ REFERENCES: tuple[Reference, ...] = (
               "Engineering Materials Advisory Services (EMAS)", note="sandwich beam stiffness and stresses"),
     Reference("ley_lin_1999", "R. P. Ley, W. Lin, U. Mbanefo", 1999, "Facesheet Wrinkling in Sandwich Structures",
               "NASA/CR-1999-208994", note="Table 3 and Eqs. 7-8: wrinkling coefficients k1, k2"),
+    Reference("sullins_1969", "R. T. Sullins, G. W. Smith, E. E. Spier", 1969, "Manual for structural stability "
+              "analysis of sandwich plates and shells", "NASA CR-1457", note="intracellular buckling, wrinkling, shear "
+              "crimping; section 2 read by an automatic reader from a scan with garbled equations"),
     Reference("hoff_mautner_1945", "N. J. Hoff, S. E. Mautner", 1945, "The buckling of sandwich-type panels",
               "J. Aeronautical Sciences 12(3):285-297",
               note="wrinkling design coefficient 0.5 (quoted via ley_lin_1999; original not read)"),

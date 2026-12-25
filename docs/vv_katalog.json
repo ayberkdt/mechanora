@@ -1247,6 +1247,50 @@
    "runtime": "fast",
    "validation": "code verification",
    "note": ""
+  },
+  {
+   "id": "neml_inelastic_laws",
+   "kind": "external_solver",
+   "test": "tests/toporlogy/test_neml_crosscheck.py::test_nl1_to_nl3_same_steps_same_stress",
+   "quantity": "stress, tangent and plastic strain of nine laws along 47 histories",
+   "reference": "NEML 1.5.4 (docs/foundations/prereg/SB4_neml.md)",
+   "tolerance": "relative: stress 1e-9, tangent 1e-7, strain 1e-9; one history at a kink of the tangent misses (strict xfail)",
+   "runtime": "fast (own environment: Python 3.11 and NEML)",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "open_hole_im7_8552",
+   "kind": "experimental",
+   "test": "tests/toporlogy/test_open_hole.py::test_vo4_smaller_holes_agree_as_well",
+   "quantity": "tensile strength of a laminate with holes of 3.2, 6.35 and 12.7 mm, no fitted number",
+   "reference": "wisnom_2010 Table 1, one row (docs/foundations/prereg/SB5_measured_data.md)",
+   "tolerance": "band of 2 s from the scatter of tests and model; the hole of 3.2 mm misses it by +9.5 % (strict xfail)",
+   "runtime": "fast",
+   "validation": "validation",
+   "note": ""
+  },
+  {
+   "id": "open_hole_im7_8552_large",
+   "kind": "experimental",
+   "test": "tests/toporlogy/test_open_hole.py::test_vo3_the_largest_hole_agrees_with_clean_fibre_breakage",
+   "quantity": "the same with a hole of 25.4 mm",
+   "reference": "wisnom_2010 Table 1, one row (docs/foundations/prereg/SB5_measured_data.md)",
+   "tolerance": "band of 2 s from the scatter of tests and model",
+   "runtime": "fast",
+   "validation": "validation",
+   "note": ""
+  },
+  {
+   "id": "in625_orientation_blind",
+   "kind": "experimental",
+   "test": "tests/toporlogy/test_in625_orientation.py::test_vi1_the_held_out_angles_lie_in_the_band",
+   "quantity": "yield stress of printed IN625 at 30 and 60 degrees, Hill 1948 from 0, 45 and 90 degrees",
+   "reference": "Moser et al. 2024, doi 10.1007/s40192-023-00333-3 (docs/foundations/prereg/SB5b_in625_orientation.md)",
+   "tolerance": "band of 2 s; 60 degrees misses it (strict xfail), and straight lines predict better",
+   "runtime": "fast",
+   "validation": "validation",
+   "note": ""
   }
  ],
  "materials": [
@@ -5166,6 +5210,302 @@
      "tests/toporlogy/test_mesh_locking.py::test_l1e_taylor_hood_converges_near_and_at_incompressibility"
     ],
     "enforced": ""
+   },
+   {
+    "id": "mesh_stress",
+    "when": {
+     "element": "mesh:*",
+     "physics": "MeshElasticity",
+     "response": "MeshFailureIndex"
+    },
+    "status": "SUPPORTED",
+    "reason": "any criterion, aggregated or local; at corners and loaded points the stress of the continuum is unbounded",
+    "evidence": [
+     "tests/toporlogy/test_mesh_responses.py::test_gm1_failure_index_on_a_grid",
+     "tests/toporlogy/test_mesh_responses.py::test_gm4_differences_on_distorted_meshes",
+     "tests/toporlogy/test_mesh_responses.py::test_gm5_the_index_of_a_linear_stress",
+     "tests/toporlogy/test_mesh_responses.py::test_gm10_stress_constrained_volume"
+    ],
+    "enforced": ""
+   },
+   {
+    "id": "mesh_buckling",
+    "when": {
+     "element": "mesh:*",
+     "physics": "MeshElasticity|MeshModal",
+     "response": "buckling"
+    },
+    "status": "SUPPORTED",
+    "reason": "linear bifurcation, with or without a held load case; not the load at which a part collapses",
+    "evidence": [
+     "tests/toporlogy/test_mesh_responses.py::test_gm2_buckling_on_a_grid",
+     "tests/toporlogy/test_mesh_responses.py::test_gm4_differences_on_distorted_meshes",
+     "tests/toporlogy/test_mesh_responses.py::test_gm5_column_and_cantilever",
+     "tests/toporlogy/test_mesh_responses.py::test_gm10_buckling_and_frequency_constraints"
+    ],
+    "enforced": ""
+   },
+   {
+    "id": "mesh_frequencies",
+    "when": {
+     "element": "mesh:*",
+     "physics": "MeshModal",
+     "response": "MinEigenvalueKS|FrequencyMargin"
+    },
+    "status": "SUPPORTED",
+    "reason": "consistent mass; the same physics solves the statics as well",
+    "evidence": [
+     "tests/toporlogy/test_mesh_responses.py::test_gm3_frequencies_on_a_grid",
+     "tests/toporlogy/test_mesh_responses.py::test_gm4_differences_on_distorted_meshes",
+     "tests/toporlogy/test_mesh_responses.py::test_gm5_column_and_cantilever",
+     "tests/toporlogy/test_mesh_responses.py::test_gm10_the_lowest_frequency_can_be_raised"
+    ],
+    "enforced": ""
+   },
+   {
+    "id": "mesh_history",
+    "when": {
+     "element": "mesh:*",
+     "physics": "MeshHistory",
+     "response": "HistoryResponse",
+     "material": "small-strain law with a derivative of its update"
+    },
+    "status": "SUPPORTED",
+    "reason": "all responses of a path in one reverse pass; plane strain in 2-D; no contact in the path",
+    "evidence": [
+     "tests/toporlogy/test_history_adjoint.py::test_ha1_the_grid_adjoint_of_j2_plasticity",
+     "tests/toporlogy/test_history_adjoint.py::test_ha2_the_viscoelastic_adjoint",
+     "tests/toporlogy/test_history_adjoint.py::test_ha3_the_creep_adjoint_and_regions",
+     "tests/toporlogy/test_history_adjoint.py::test_ha4b_the_order_tends_to_two",
+     "tests/toporlogy/test_mesh_responses.py::test_gm11_a_history_in_a_study"
+    ],
+    "enforced": ""
+   },
+   {
+    "id": "mesh_history_gcmma",
+    "when": {
+     "physics": "MeshHistory",
+     "optimizer": "gcmma"
+    },
+    "status": "SUPPORTED",
+    "reason": "a candidate whose path has no solution is refused and counted; MMA asks for none and ends with the error",
+    "evidence": [
+     "tests/toporlogy/test_mesh_responses.py::test_ob7_a_study_goes_on_when_a_candidate_cannot_be_solved"
+    ],
+    "enforced": ""
+   },
+   {
+    "id": "mesh_history_differences",
+    "when": {
+     "physics": "MeshHistory",
+     "material": "GTN, differences=True"
+    },
+    "status": "EXPERIMENTAL",
+    "reason": "the law is differentiated by differences; the gradient is good to about five digits",
+    "evidence": [
+     "tests/toporlogy/test_history_adjoint.py::test_ha9_differences_on_request"
+    ],
+    "enforced": ""
+   },
+   {
+    "id": "mesh_history_no_derivative",
+    "when": {
+     "physics": "MeshHistory",
+     "material": "law without a derivative of its update"
+    },
+    "status": "UNSUPPORTED",
+    "reason": "refused before anything is solved; differences=True is the decision of the user",
+    "evidence": [],
+    "enforced": "component"
+   },
+   {
+    "id": "mesh_history_finite_strain",
+    "when": {
+     "physics": "MeshHistory",
+     "material": "finite-strain law"
+    },
+    "status": "UNSUPPORTED",
+    "reason": "HistoryProblem solves such a path, but its gradient is not written",
+    "evidence": [],
+    "enforced": "component"
+   },
+   {
+    "id": "mesh_history_plane_stress",
+    "when": {
+     "physics": "MeshHistory",
+     "material": "plane_stress"
+    },
+    "status": "UNSUPPORTED",
+    "reason": "needs a condensation in every point that is not implemented",
+    "evidence": [],
+    "enforced": "component"
+   },
+   {
+    "id": "mesh_history_jump",
+    "when": {
+     "physics": "MeshHistory",
+     "response": "path that jumps inside a step"
+    },
+    "status": "UNSUPPORTED",
+    "reason": "DerivativeRefused: the derivative of the computed numbers is not the change of the response",
+    "evidence": [
+     "tests/toporlogy/test_events.py::test_ev5_no_derivative_through_a_jump"
+    ],
+    "enforced": "first_evaluation"
+   },
+   {
+    "id": "mesh_grid_stress",
+    "when": {
+     "element": "mesh:*",
+     "response": "grid stress fields (VonMises, FailureIndex)"
+    },
+    "status": "UNSUPPORTED",
+    "reason": "they need a grid Domain; MeshFailureIndex is the field for meshes",
+    "evidence": [],
+    "enforced": "component"
+   },
+   {
+    "id": "shell_responses",
+    "when": {
+     "physics": "ShellPhysics",
+     "response": "stress|buckling|frequencies"
+    },
+    "status": "UNSUPPORTED",
+    "reason": "a shell has compliance and volume only",
+    "evidence": [],
+    "enforced": "component"
+   },
+   {
+    "id": "mesh_yaml",
+    "when": {
+     "domain": "mesh in YAML",
+     "response": "compliance|volume|stress|buckling|min_frequency|maximize min_eigenvalue_ks"
+    },
+    "status": "SUPPORTED",
+    "reason": "linear cells; stress at their centres against sigma_lim (von Mises, Tresca); optimizer mma or gcmma",
+    "evidence": [
+     "tests/toporlogy/test_mesh_yaml_responses.py::test_my1_the_configuration_is_the_python_study",
+     "tests/toporlogy/test_mesh_yaml_responses.py::test_my2_the_example_from_the_command_line"
+    ],
+    "enforced": ""
+   },
+   {
+    "id": "mesh_yaml_responses",
+    "when": {
+     "domain": "mesh in YAML",
+     "response": "any other"
+    },
+    "status": "UNSUPPORTED",
+    "reason": "load histories and the other responses are Python API or grid",
+    "evidence": [],
+    "enforced": "component"
+   },
+   {
+    "id": "shell_yaml_responses",
+    "when": {
+     "domain": "shell in YAML",
+     "response": "other_than_compliance_volume"
+    },
+    "status": "UNSUPPORTED",
+    "reason": "compliance as objective, volume as constraint, mma",
+    "evidence": [],
+    "enforced": "component"
+   },
+   {
+    "id": "laminate_study",
+    "when": {
+     "physics": "LaminatePhysics",
+     "response": "LaminateMass|PlyIndex|InterlaminarIndex|DelaminationIndex|SandwichIndex|FrequencyRatio|BucklingRatio|DisplacementRatio"
+    },
+    "status": "SUPPORTED",
+    "reason": "thicknesses and angles by zone; small strains, linear bifurcation, first ply; gravity on the present design",
+    "evidence": [
+     "tests/toporlogy/test_laminate_study.py::test_st2_derivatives_of_all_responses",
+     "tests/toporlogy/test_laminate_study.py::test_st6_the_lightest_laminate_that_holds",
+     "tests/toporlogy/test_sandwich.py::test_sw9_the_lightest_sandwich_plate",
+     "tests/toporlogy/test_sublaminate.py::test_dg7_index_and_derivatives",
+     "tests/toporlogy/test_laminate_yaml.py::test_yl4_weight_of_the_present_design"
+    ],
+    "enforced": ""
+   },
+   {
+    "id": "laminate_yaml",
+    "when": {
+     "domain": "laminate in YAML",
+     "response": "mass|frequency|buckling|strength|interlaminar|sandwich|delamination|displacement"
+    },
+    "status": "SUPPORTED",
+    "reason": "the study of laminate_study from a file; optimizer mma or gcmma",
+    "evidence": [
+     "tests/toporlogy/test_laminate_yaml.py::test_yl1_the_configuration_is_the_python_study",
+     "tests/toporlogy/test_laminate_yaml.py::test_yl3_the_example_from_the_command_line"
+    ],
+    "enforced": ""
+   },
+   {
+    "id": "laminate_whole_plies",
+    "when": {
+     "domain": "laminate in YAML",
+     "post": "plies"
+    },
+    "status": "SUPPORTED",
+    "reason": "lightest lay-up of whole plies for the constraints of the study: symmetric, one ply material, one zone, objective mass",
+    "evidence": [
+     "tests/toporlogy/test_whole_plies.py::test_wp2_against_every_sequence",
+     "tests/toporlogy/test_whole_plies.py::test_wp5_from_the_file"
+    ],
+    "enforced": ""
+   },
+   {
+    "id": "laminate_imperfect",
+    "when": {
+     "domain": "laminate in YAML",
+     "post": "imperfect"
+    },
+    "status": "SUPPORTED",
+    "reason": "limits of the study with large deflections on a surface that deviates along a buckling mode; one load case; ends at the first limit or jump",
+    "evidence": [
+     "tests/toporlogy/test_imperfect_panel.py::test_ip1_crooked_column",
+     "tests/toporlogy/test_imperfect_panel.py::test_ip5_an_arch_that_jumps",
+     "tests/toporlogy/test_imperfect_panel.py::test_ip6_from_the_file"
+    ],
+    "enforced": ""
+   },
+   {
+    "id": "laminate_nonlinear",
+    "when": {
+     "physics": "NonlinearShell",
+     "response": "path with large deflections"
+    },
+    "status": "SUPPORTED",
+    "reason": "rotations below about ten degrees, elastic plies; an analysis without derivatives",
+    "evidence": [
+     "tests/toporlogy/test_shell_nonlinear.py::test_ns4_southwell_finds_the_bifurcation_of_a_sandwich",
+     "tests/toporlogy/test_shell_nonlinear.py::test_ns5_a_shallow_arch_snaps_through"
+    ],
+    "enforced": ""
+   },
+   {
+    "id": "laminate_yaml_responses",
+    "when": {
+     "domain": "laminate in YAML",
+     "response": "any other"
+    },
+    "status": "UNSUPPORTED",
+    "reason": "progressive damage and steered fibres are Python only",
+    "evidence": [],
+    "enforced": "component"
+   },
+   {
+    "id": "laminate_responses_elsewhere",
+    "when": {
+     "physics": "other_than_LaminatePhysics",
+     "response": "LaminateMass|PlyIndex|FrequencyRatio"
+    },
+    "status": "UNSUPPORTED",
+    "reason": "they read the plies of a LaminateModel",
+    "evidence": [],
+    "enforced": "component"
    },
    {
     "id": "tensor_phases_elasticity",

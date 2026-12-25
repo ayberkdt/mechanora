@@ -1,0 +1,31 @@
+# first run, f1ffbd8, OMP_NUM_THREADS=1
+EP1 Q4: 5.9e-16
+.EP1 Q9: 5.1e-16
+.EP1 T3: 3.3e-16
+.EP1 T6: 5.5e-16
+.EP1 H8: 8.9e-16
+.EP1 T4: 2.9e-16
+.EP1 T10: 7.5e-16
+.EP2 skew part 0.72 of the matrix, control 0.72
+...EP5 4096 cells: result 18 MiB, work space 2.06 MiB (C B alone 36 MiB)
+.EP6 J2 H8: force 3.6e-16, tangent 1.8e-16, skew part 8.9e-17
+.EP6 J2 T10: force 3.5e-16, tangent 2.8e-16, skew part 9.4e-17
+.EP6 J2 Q4: force 2.1e-16, tangent 2.1e-16, skew part 1.0e-16
+.EP6 Drucker-Prager, not associated, H8: force 3.0e-16, tangent 2.3e-16, skew part 1.1e-16
+.EP6 finite J2 H8: force 3.4e-16, tangent 2.1e-16, skew part 3.2e-16
+.EP6 finite J2 T10: force 3.6e-16, tangent 3.4e-16, skew part 6.2e-16
+.EP7 J2 H8: 9.5e-11
+.EP7 J2 T10: 7.1e-11
+.EP7 J2 Q4: 7.1e-11
+.EP7 Drucker-Prager, not associated, H8: 1.4e-10
+.EP7 finite J2 H8: 1.2e-09
+.EP7 finite J2 T10: 4.7e-10
+.EP8 phase field: K_uu, K_ud, K_dd, r_u, r_d 1.5e-16 2.3e-16 1.9e-16 1.4e-16 1.1e-16
+.EP8 interface: force 0.0e+00, tangent 5.9e-17
+.EP9 2000 H8 cells: four operands 1.707 s, two steps 0.0117 s, 146 times
+..
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+27 passed in 2.81s

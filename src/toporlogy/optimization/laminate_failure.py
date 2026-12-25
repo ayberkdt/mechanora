@@ -44,7 +44,7 @@ from toporlogy.core.laminate import Laminate
 from toporlogy.core.material import OrthotropicStrength
 from toporlogy.optimization.strength import Criterion, expand_plane
 
-__all__ = ["PLY_CRITERIA", "FailureMode", "FirstPlyFailure", "failure_modes", "ply_failure_index",
+__all__ = ["PLY_CRITERIA", "FailureMode", "FirstPlyFailure", "failure_modes", "mode_indices", "ply_failure_index",
            "load_factor_to_failure", "first_ply_failure"]
 
 PLY_CRITERIA = ("tsai_wu", "hashin")
@@ -99,6 +99,21 @@ def failure_modes(criterion: str, strength: OrthotropicStrength, alpha: float = 
             FailureMode("matrix_tension", np.diag([0.0, 1 / Yt ** 2, 1 / SL ** 2]), zero, 1, 1),
             FailureMode("matrix_compression", np.diag([0.0, 1 / (2 * ST) ** 2, 1 / SL ** 2]),
                         np.array([0.0, mc_linear, 0.0]), 1, -1))
+
+
+def mode_indices(stress: torch.Tensor, modes: Sequence[FailureMode], eps: float = 1e-6) -> torch.Tensor:
+    """(..., n_modes) index of every mode for ply-axis stresses (..., 3), 0 where the mode is not active;
+    differentiable. ``eps`` keeps the root differentiable at zero stress and adds at most ε/2 to an index."""
+    out = []
+    for m in modes:
+        P, p = (torch.as_tensor(v, dtype=stress.dtype) for v in (m.P, m.p))
+        a, b = torch.einsum("...i,ij,...j->...", stress, P, stress), stress @ p
+        v = 0.5 * (b + torch.sqrt(b * b + 4.0 * a + eps ** 2))
+        if m.component is not None:
+            c = stress[..., m.component]
+            v = torch.where(c >= 0 if m.sign > 0 else c < 0, v, torch.zeros_like(v))
+        out.append(v)
+    return torch.stack(out, -1)
 
 
 def ply_failure_index(stress_material: Any, criterion: str, strength: OrthotropicStrength,

@@ -1,0 +1,14 @@
+name: IN625, laser powder bed fusion, as built, tension against orientation, Moser and others 2024
+title: "N. Moser, J. Benzing, O. L. Kafka, J. Weaver, N. Derimow, R. Rentz, N. Hrabe (2024), AM Bench 2022 Macroscale Tensile Challenge at Different Orientations (CHAL-AMB2022-04-MaTTO) and Summary of Predictions, Integrating Materials and Manufacturing Innovation 13:155-174"
+link: https://doi.org/10.1007/s40192-023-00333-3
+licence: CC BY 4.0
+read: "Tables 3 and 4 with their notes, the sections on the build, the specimens and the tests, and the published correction (doi 10.1007/s40192-024-00346-6), which concerns the chemical composition only"
+acquisition: "printed tables, copied from the publisher's page on 2026-12-24; in Table 3 the entry '1117.3 ±1 4.1' was read as 1117.3 ± 14.1"
+sha256: c81c4ee0804de0b382a6c269abaed6e2b2d0c64fbee294acebbaccb5cdf0140a
+split: "fixed in docs/foundations/prereg/SB5b_in625_orientation.md (commit 6f811cb) before the tables were read: 0, 45 and 90 degrees calibrate, every other valid angle validates; where 45 degrees is invalid the closest valid angle takes its place. For the X-only strategy this leaves nothing to validate"
+material: nickel alloy IN625 (UNS N06625), laser powder bed fusion on an EOS M270, no heat treatment
+specimen: "miniature specimens cut by wire erosion from blocks, 1.5 mm thick, 3 mm gauge length, no contour material in the gauge section; three blocks per case, four specimens per block"
+method: tension at room temperature, about 0.001 1/s, displacement control; angle between the load and the build direction
+quantities: "yield stress: 0.2 % offset yield strength as true stress; stress at 5, 10 and 20: true stress at a true strain of 0.05, 0.10 and 0.20; ultimate: ultimate tensile strength as true stress; E by an analysis of residuals after ASTM E3076"
+scatter: sd is the standard deviation over the specimens of all blocks (n = 12, 9 for XY at 30 degrees)
+scan_strategies: "XY: the raster turns by 90 degrees from layer to layer; X: always the same direction"

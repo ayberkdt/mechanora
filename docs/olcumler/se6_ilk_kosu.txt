@@ -1,0 +1,86 @@
+# python -m pytest tests/toporlogy/test_finite_kernel.py -q -s -p no:randomly -p no:cacheprovider (OMP_NUM_THREADS=1), HEAD 93f0159
+FK1 exp: 6.6e-16
+.FK1 log: 6.1e-16
+.FK1 sqrt: 5.5e-16
+.FK1 inv_sqrt: 6.6e-16
+.FK1 power: 5.2e-16
+.FK2 finite J2: tangent 6.8e-16, points with flow 69 %
+.FK2 finite Perzyna: tangent 7.0e-16, points with flow 74 %
+.FK2 finite GTN: tangent 6.3e-16, points with flow 63 %
+.FK2 finite Maxwell: tangent 8.0e-16, points with flow 100 %
+.FK3 finite J2 3d: 7.6e-16
+.FK3 finite J2 strain: 6.5e-16
+.FK3 finite Perzyna 3d: 8.0e-16
+.FK3 finite Perzyna strain: 5.7e-16
+.FK3 finite GTN 3d: 8.4e-16
+.FK3 finite GTN strain: 6.9e-16
+.FK3 finite Maxwell 3d: 8.5e-16
+.FK3 finite Maxwell strain: 6.8e-16
+.FFK5: without the geometric term 1.2e-02
+.FK6: 8.7 against 24.6 us per point, 2.8 times
+.
+=================================== FAILURES ===================================
+_______________________________ test_fk4_blocks ________________________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f1a348ff360>
+
+    def test_fk4_blocks(monkeypatch: pytest.MonkeyPatch) -> None:
+        n = 230
+        shifted = FiniteMaxwellHencky(MooneyRivlin(0.4 * GR, 0.1 * GR, KR), [GR], [0.5 * GR], WLFShift(300.0, 8.0, 100.0))
+        temperature = np.linspace(290.0, 340.0, n)
+        warm = MaterialRequest(energy=True, tangent=True, step=TimeStep(0.0, 0.05, temperature, temperature - 5.0))
+        for name in LAWS:
+            law, F, st = _states(name, n, seed=5)
+            kin = Kinematics(F - np.eye(3), "finite")
+            cases = [(law, st, STEP)] + ([(shifted, shifted.initial_state(n), warm)] if name == "finite Maxwell" else [])
+            for model, state, req in cases:
+                monkeypatch.setattr(fp, "POINTS", 4096)
+                whole = model.evaluate(kin, None, state, req)
+                for size in (100, 7):
+                    monkeypatch.setattr(fp, "POINTS", size)
+                    r = model.evaluate(kin, None, state, req)
+>                   assert np.array_equal(r.stress, whole.stress) and np.array_equal(r.tangent, whole.tangent)
+E                   assert (False)
+E                    +  where False = <function array_equal at 0x7f1af5fbd870>(array([[ 2.01450742e+08,  1.52577005e+08,  1.75931728e+08,\n        -3.44167716e+06,  7.70217755e+06, -4.21865051e+06],...7, -7.76689628e+07, -7.63241785e+07,\n         2.77922123e+06, -1.70999878e+06,  5.13697027e+06]],\n      shape=(230, 6)), array([[ 2.01450742e+08,  1.52577005e+08,  1.75931728e+08,\n        -3.44167716e+06,  7.70217755e+06, -4.21865051e+06],...7, -7.76689628e+07, -7.63241785e+07,\n         2.77922123e+06, -1.70999878e+06,  5.13697027e+06]],\n      shape=(230, 6)))
+E                    +    where <function array_equal at 0x7f1af5fbd870> = np.array_equal
+E                    +    and   array([[ 2.01450742e+08,  1.52577005e+08,  1.75931728e+08,\n        -3.44167716e+06,  7.70217755e+06, -4.21865051e+06],...7, -7.76689628e+07, -7.63241785e+07,\n         2.77922123e+06, -1.70999878e+06,  5.13697027e+06]],\n      shape=(230, 6)) = MaterialResponse(stress=array([[ 2.01450742e+08,  1.52577005e+08,  1.75931728e+08,\n        -3.44167716e+06,  7.7021775...5e-16,\n       1.77635684e-15, 1.99840144e-15, 2.22044605e-16, 1.11022302e-15,\n       1.55431223e-15, 1.22124533e-15])}).stress
+E                    +    and   array([[ 2.01450742e+08,  1.52577005e+08,  1.75931728e+08,\n        -3.44167716e+06,  7.70217755e+06, -4.21865051e+06],...7, -7.76689628e+07, -7.63241785e+07,\n         2.77922123e+06, -1.70999878e+06,  5.13697027e+06]],\n      shape=(230, 6)) = MaterialResponse(stress=array([[ 2.01450742e+08,  1.52577005e+08,  1.75931728e+08,\n        -3.44167716e+06,  7.7021775...5e-16,\n       1.77635684e-15, 1.99840144e-15, 2.22044605e-16, 1.11022302e-15,\n       4.44089210e-16, 4.44089210e-16])}).stress
+
+tests/toporlogy/test_finite_kernel.py:196: AssertionError
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+FAILED tests/toporlogy/test_finite_kernel.py::test_fk4_blocks - assert (False)
+1 failed, 19 passed in 1.36s
+
+# second run: FK4 kept as an expected failure, FK4b added
+FK1 exp: 6.6e-16
+.FK1 log: 6.1e-16
+.FK1 sqrt: 5.5e-16
+.FK1 inv_sqrt: 6.6e-16
+.FK1 power: 5.2e-16
+.FK2 finite J2: tangent 6.8e-16, points with flow 69 %
+.FK2 finite Perzyna: tangent 7.0e-16, points with flow 74 %
+.FK2 finite GTN: tangent 6.3e-16, points with flow 63 %
+.FK2 finite Maxwell: tangent 8.0e-16, points with flow 100 %
+.FK3 finite J2 3d: 7.6e-16
+.FK3 finite J2 strain: 6.5e-16
+.FK3 finite Perzyna 3d: 8.0e-16
+.FK3 finite Perzyna strain: 5.7e-16
+.FK3 finite GTN 3d: 8.4e-16
+.FK3 finite GTN strain: 6.9e-16
+.FK3 finite Maxwell 3d: 8.5e-16
+.FK3 finite Maxwell strain: 6.8e-16
+.xFK4b: largest difference between block sizes 1.1e-15
+.FK5: without the geometric term 1.2e-02
+.FK6: 8.0 against 24.2 us per point, 3.0 times
+.
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+XFAIL tests/toporlogy/test_finite_kernel.py::test_fk4_blocks - pre-registered FK4 failed on the first run (24 Dec 2026): bit-for-bit equality between block sizes was asked for, but the vectorised log and exp of NumPy round the last entries of an array, which do not fill a vector register, differently from the others
+20 passed, 1 xfailed in 2.14s

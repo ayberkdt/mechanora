@@ -12,6 +12,13 @@ REFERENCES: tuple[Reference, ...] = (
               "A four-node plate bending element based on Mindlin/Reissner plate theory and a mixed interpolation",
               "Int. J. Numer. Methods Eng. 21(2):367-383", doi="10.1002/nme.1620210213",
               note="MITC4 assumed covariant transverse shear strains"),
+    Reference("ko_lee_bathe_2017", "Y. Ko, P.-S. Lee, K.-J. Bathe", 2017, "A new MITC4+ shell element",
+              "Computers & Structures 182:404-418", doi="10.1016/j.compstruc.2016.11.004",
+              note="assumed membrane strains against the membrane locking of distorted meshes; only the abstract was "
+                   "read, the field used in fem.laminated_shell is derived there"),
+    Reference("krysl_2022", "P. Krysl", 2022, "Benchmarking computational shell models",
+              "Arch. Computat. Methods Eng.", doi="10.1007/s11831-022-09798-5",
+              note="limits of the classic shell problems for shear-flexible and shear-rigid theories (read)"),
     Reference("taylor_beresford_wilson_1976", "R. L. Taylor, P. J. Beresford, E. L. Wilson", 1976,
               "A non-conforming element for stress analysis", "Int. J. Numer. Methods Eng. 10(6):1211-1219",
               doi="10.1002/nme.1620100602", note="QM6 incompatible modes that pass the patch test"),

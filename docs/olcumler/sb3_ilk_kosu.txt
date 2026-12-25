@@ -1,0 +1,104 @@
+F..F.................................................MR7: 6.7e-16
+...FF............
+=================================== FAILURES ===================================
+___________________ test_mr1_round_trip[al_6061_t6_handbook] ___________________
+
+card = 'al_6061_t6_handbook'
+
+    @pytest.mark.parametrize("card", [*(p.stem for p in FILES), "base"])
+    def test_mr1_round_trip(card: str) -> None:
+        raw = base() if card == "base" else read(TWO / f"{card}.yaml")
+        a = load_material_card(raw)
+        d = a.to_dict()
+        b = load_material_card(yaml.safe_load(yaml.safe_dump(d)))
+>       assert b.to_dict() == d and b.record() == a.record() and b.classes() == a.classes() and a.schema == 2
+E       AssertionError: assert ({'data': {'el... values', ...} == {'schema': 2,...ical_j2', ...}
+E         
+E         Omitting 11 identical items, use -vv to show
+E         Use -v to get more diff and {'designation...d sheet', ...} == {'designation...d sheet', ...}
+E         
+E         Omitting 20 identical items, use -vv to show
+E         Differing items:
+E         {'location': '[mil] Table 3.6.2.0(b1), p. 3-264, typical value; [mil] Table 3.6.2.0(b1), p. 3-264, Fty, A basis, 35 ks...Ftu, A basis; [nist] equation of the page 6061-T6, evaluated at these temperatures; [mil] Table 3.6.2.0(b1), p. 3-264'} != {'location': '[mil] Table 3.6.2.0(b1), p. 3-264, typical value; [mil] Table 3.6.2.0(b1), p. 3-264, Fty, A basis, 35 ks...264, minimum; [mil] Table 3.6.2.0(b1), p. 3-264; [nist] equation of the page 6061-T6, evaluated at these temperatures'}
+E         {'validity': 'rotation 0 to 0.55...
+E         
+E         ...Full output truncated, use '-vv' to show)
+
+tests/toporlogy/test_material_card2.py:79: AssertionError
+__________________________ test_mr1_round_trip[base] ___________________________
+
+card = 'base'
+
+    @pytest.mark.parametrize("card", [*(p.stem for p in FILES), "base"])
+    def test_mr1_round_trip(card: str) -> None:
+        raw = base() if card == "base" else read(TWO / f"{card}.yaml")
+        a = load_material_card(raw)
+        d = a.to_dict()
+        b = load_material_card(yaml.safe_load(yaml.safe_dump(d)))
+>       assert b.to_dict() == d and b.record() == a.record() and b.classes() == a.classes() and a.schema == 2
+E       AssertionError: assert ({'calibration...6-12-24', ...} == {'schema': 2,...ical_j2', ...}
+E         
+E         Omitting 14 identical items, use -vv to show
+E         Use -v to get more diff and {'designation...ECORDED', ...} == {'designation...ECORDED', ...}
+E         
+E         Omitting 21 identical items, use -vv to show
+E         Differing items:
+E         {'validity': 'rotation 0 to 1 deg; stress -600 to 600 MPa; temperature 280 to 320 K'} != {'validity': 'stress -600 to 600 MPa; temperature 280 to 320 K; rotation 0 to 1 deg'}
+E         Use -v to get more diff)
+
+tests/toporlogy/test_material_card2.py:79: AssertionError
+___________ test_mr9_new_models_are_the_ones_built_by_hand[chaboche] ___________
+
+name = 'chaboche'
+
+    @pytest.mark.parametrize("name", MATERIAL_MODELS_2)
+    def test_mr9_new_models_are_the_ones_built_by_hand(name: str) -> None:
+        raw, direct = BUILT[name]
+        model = load_material_card(raw).model
+>       a, b = numbers(model), numbers(direct)
+               ^^^^^^^^^^^^^^
+
+tests/toporlogy/test_material_card2.py:318: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+x = <toporlogy.core.cyclic_plasticity.Chaboche object at 0x7f49e845de50>
+
+    def numbers(x: Any) -> list[float]:
+        out: list[float] = []
+        for _, v in sorted(vars(x).items()):
+            if isinstance(v, (int, float, tuple, list, np.ndarray)) and not isinstance(v, bool):
+>               out.extend(np.asarray(v, float).ravel())
+                           ^^^^^^^^^^^^^^^^^^^^
+E               ValueError: could not convert string to float: 'plastic_strain'
+
+tests/toporlogy/test_material_card2.py:310: ValueError
+__________ test_mr9_new_models_are_the_ones_built_by_hand[finite_j2] ___________
+
+name = 'finite_j2'
+
+    @pytest.mark.parametrize("name", MATERIAL_MODELS_2)
+    def test_mr9_new_models_are_the_ones_built_by_hand(name: str) -> None:
+        raw, direct = BUILT[name]
+        model = load_material_card(raw).model
+        a, b = numbers(model), numbers(direct)
+>       assert type(model) is type(direct) and len(a) == len(b) > 2
+E       AssertionError: assert (<class 'toporlogy.core.finite_plasticity.FiniteJ2Hencky'> is <class 'toporlogy.core.finite_plasticity.FiniteJ2Hencky'> and 2 > 2)
+E        +  where <class 'toporlogy.core.finite_plasticity.FiniteJ2Hencky'> = type(<toporlogy.core.finite_plasticity.FiniteJ2Hencky object at 0x7f49e845f110>)
+E        +  and   <class 'toporlogy.core.finite_plasticity.FiniteJ2Hencky'> = type(<toporlogy.core.finite_plasticity.FiniteJ2Hencky object at 0x7f49e841d400>)
+E        +  and   2 = len([np.float64(76923076923.07692), np.float64(166666666666.66666)])
+
+tests/toporlogy/test_material_card2.py:319: AssertionError
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+FAILED tests/toporlogy/test_material_card2.py::test_mr1_round_trip[al_6061_t6_handbook]
+FAILED tests/toporlogy/test_material_card2.py::test_mr1_round_trip[base] - As...
+FAILED tests/toporlogy/test_material_card2.py::test_mr9_new_models_are_the_ones_built_by_hand[chaboche]
+FAILED tests/toporlogy/test_material_card2.py::test_mr9_new_models_are_the_ones_built_by_hand[finite_j2]
+4 failed, 66 passed in 13.24s
+
+real	0m16.503s
+user	0m15.633s
+sys	0m0.839s

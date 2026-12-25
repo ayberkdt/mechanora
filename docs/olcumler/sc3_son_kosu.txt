@@ -1,0 +1,79 @@
+$ pytest tests/toporlogy/test_mesh_responses.py, last run (results commit)
+GM1 2-D von_mises ratio: value 5.0e-14, gradient 7.1e-14
+.GM1 3-D von_mises ratio: value 1.5e-14, gradient 2.3e-14
+.GM1 2-D drucker_prager ratio: value 4.4e-14, gradient 6.6e-14
+.GM1 3-D drucker_prager ratio: value 1.7e-14, gradient 1.7e-14
+.GM1 2-D tsai_wu ratio: value 3.2e-14, gradient 5.6e-14
+.GM1 3-D tsai_wu ratio: value 1.0e-14, gradient 1.3e-14
+.GM1 2-D von_mises polynomial: value 3.0e-14, gradient 2.1e-14
+.GM1 3-D von_mises polynomial: value 1.9e-14, gradient 1.2e-14
+.GM1 2-D drucker_prager polynomial: value 2.4e-14, gradient 1.7e-14
+.GM1 3-D drucker_prager polynomial: value 1.1e-14, gradient 7.3e-15
+.GM1 2-D tsai_wu polynomial: value 1.3e-14, gradient 1.3e-14
+.GM1 3-D tsai_wu polynomial: value 3.0e-15, gradient 4.6e-15
+..GM2 2-D preload None: value 4.3e-13, gradient 7.9e-14; mu [36.34850045 12.88144519  8.15594581  6.05085955]
+.GM2 3-D preload None: value 1.0e-14, gradient 1.0e-14; mu [20.97046505 15.35970797  5.7953495   5.12483926]
+.GM2 2-D preload 1: value 3.3e-13, gradient 7.5e-14; mu [36.12463008 12.05231868  8.06786027  5.88085505]
+.GM2 3-D preload 1: value 7.1e-15, gradient 1.2e-14; mu [21.11238236 15.32388121  5.83616039  5.20881413]
+.GM3 2-D: value 3.2e-15, gradient 8.0e-15
+.GM3 3-D: value 3.1e-15, gradient 1.7e-14
+.GM4 T3: stress, p-norm 3.2e-09 (2.01, 2.01); stress, augmented Lagrangian 3.0e-09 (2.01, 2.00); buckling 5.7e-09 (2.00, 2.00); buckling with a preload 1.1e-09 (2.00, 2.00); frequency 6.6e-08 (2.00, 2.00); two load cases 3.6e-09 (2.00, 2.00)
+.GM4 T6: stress, p-norm 5.9e-10 (2.00, 2.00); stress, augmented Lagrangian 5.2e-09 (2.02, 2.01); buckling 3.6e-09 (2.00, 2.00); buckling with a preload 1.6e-08 (2.00, 2.00); frequency 5.7e-07 (2.00, 2.00); two load cases 7.2e-09 (2.00, 2.00)
+.GM4 Q4: stress, p-norm 7.3e-10 (2.00, 2.00); stress, augmented Lagrangian 4.0e-08 (2.05, 2.03); buckling 9.1e-10 (2.01, 2.00); buckling with a preload 2.8e-09 (2.01, 2.00); frequency 3.6e-09 (2.00, 2.00); two load cases 1.6e-09 (2.01, 2.01)
+.GM4 Q9: stress, p-norm 3.8e-10 (2.00, 2.00); stress, augmented Lagrangian 6.4e-09 (2.02, 2.01); buckling 1.0e-08 (2.00, 2.00); buckling with a preload 4.4e-09 (2.00, 2.00); frequency 6.9e-09 (2.00, 2.00); two load cases 2.2e-10 (2.00, 2.00)
+.GM4 T4: stress, p-norm 4.7e-07 (1.99, 2.00); stress, augmented Lagrangian 3.6e-09 (1.99, 2.00); buckling 3.4e-10 (1.99, 2.00); buckling with a preload 1.8e-10 (1.99, 2.00); frequency 2.3e-09 (2.00, 2.00); two load cases 2.9e-09 (2.00, 2.00)
+.GM4 T10: stress, p-norm 5.6e-10 (2.00, 2.00); stress, augmented Lagrangian 1.1e-09 (2.01, 2.00); buckling 2.9e-09 (2.01, 2.00); buckling with a preload 1.3e-09 (2.01, 2.00); frequency 1.5e-09 (2.00, 2.00); two load cases 4.4e-09 (2.01, 2.00)
+.GM4 H8: stress, p-norm 1.3e-09 (2.01, 2.00); stress, augmented Lagrangian 2.0e-09 (2.01, 2.01); buckling 4.6e-10 (2.00, 2.00); buckling with a preload 2.6e-09 (2.00, 2.00); frequency 6.4e-12 (2.00, 2.00); two load cases 8.7e-11 (2.00, 2.00)
+.GM5 T6: buckling -4.84e-04 of the shear-soft column; frequency -1.61e-03 of the thin beam
+.GM5 Q9: buckling -2.61e-04 of the shear-soft column; frequency -1.40e-03 of the thin beam
+.GM5 Q4: buckling +1.44e-03 of the shear-soft column; frequency -6.62e-04 of the thin beam
+........GM9: with the displacements 7.9e-08, without 1.3e+00
+..GM10 stress: volume 0.495, aggregate 1.000, largest index in solid cells 1.081
+.GM10 column: volume 0.407, load factor 1.000 and frequency 1.026 of the demand, BucklingReliability(reliable=True, flags=(), load_factor_1=0.005682810949785341, low_density_share_1=0.33971165491872013, stress_energy_share_1=0.4618489711017767, localization_1=0.039238854514104575, mu_next=62.381852659619774)
+..GM11: squared sag 0.0801 to 0.00133 at the same volume
+..
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+43 passed in 10.91s
+
+$ grid responses before (7034b78) and after the separation, 15 evaluations each, twice; one thread, shared machine
+== before
+2-D von Mises: c941af742f43ce5c median 1.84 ms, quartiles 1.81 to 1.91 ms
+2-D failure index: 91f27936505a0bdf median 1.75 ms, quartiles 1.68 to 2.28 ms
+2-D buckling: 1a9e507abad389a6 median 387.60 ms, quartiles 240.01 to 391.41 ms
+2-D frequencies: 2da818d4948f923a median 140.71 ms, quartiles 136.95 to 148.86 ms
+3-D von Mises: 476cda91f35ee6c2 median 1.17 ms, quartiles 1.14 to 1.19 ms
+3-D failure index: 86a6f0bbe17bdc88 median 1.24 ms, quartiles 1.21 to 1.32 ms
+3-D buckling: cdd42096bff21478 median 291.26 ms, quartiles 287.68 to 302.92 ms
+3-D frequencies: ffcef1b6f897cf36 median 266.54 ms, quartiles 264.85 to 270.66 ms
+== after
+2-D von Mises: c941af742f43ce5c median 1.38 ms, quartiles 1.35 to 1.47 ms
+2-D failure index: 91f27936505a0bdf median 1.77 ms, quartiles 1.70 to 1.89 ms
+2-D buckling: 1a9e507abad389a6 median 291.85 ms, quartiles 259.21 to 330.08 ms
+2-D frequencies: 2da818d4948f923a median 157.78 ms, quartiles 146.90 to 180.94 ms
+3-D von Mises: 476cda91f35ee6c2 median 1.50 ms, quartiles 1.27 to 1.58 ms
+3-D failure index: 86a6f0bbe17bdc88 median 1.32 ms, quartiles 1.22 to 1.50 ms
+3-D buckling: cdd42096bff21478 median 315.31 ms, quartiles 291.88 to 358.39 ms
+3-D frequencies: ffcef1b6f897cf36 median 226.44 ms, quartiles 201.36 to 273.61 ms
+== before
+2-D von Mises: c941af742f43ce5c median 1.45 ms, quartiles 1.41 to 1.92 ms
+2-D failure index: 91f27936505a0bdf median 2.22 ms, quartiles 2.00 to 2.33 ms
+2-D buckling: 1a9e507abad389a6 median 396.42 ms, quartiles 380.02 to 401.52 ms
+2-D frequencies: 2da818d4948f923a median 229.71 ms, quartiles 228.51 to 233.19 ms
+3-D von Mises: 476cda91f35ee6c2 median 1.54 ms, quartiles 1.42 to 1.57 ms
+3-D failure index: 86a6f0bbe17bdc88 median 1.53 ms, quartiles 1.33 to 1.58 ms
+3-D buckling: cdd42096bff21478 median 452.80 ms, quartiles 423.91 to 459.16 ms
+3-D frequencies: ffcef1b6f897cf36 median 266.03 ms, quartiles 262.11 to 269.88 ms
+== after
+2-D von Mises: c941af742f43ce5c median 1.38 ms, quartiles 1.33 to 1.51 ms
+2-D failure index: 91f27936505a0bdf median 1.70 ms, quartiles 1.63 to 1.79 ms
+2-D buckling: 1a9e507abad389a6 median 253.12 ms, quartiles 236.67 to 297.71 ms
+2-D frequencies: 2da818d4948f923a median 170.29 ms, quartiles 156.28 to 219.39 ms
+3-D von Mises: 476cda91f35ee6c2 median 1.75 ms, quartiles 1.70 to 1.78 ms
+3-D failure index: 86a6f0bbe17bdc88 median 1.76 ms, quartiles 1.69 to 1.85 ms
+3-D buckling: cdd42096bff21478 median 422.32 ms, quartiles 419.76 to 428.16 ms
+3-D frequencies: ffcef1b6f897cf36 median 204.17 ms, quartiles 188.71 to 248.05 ms

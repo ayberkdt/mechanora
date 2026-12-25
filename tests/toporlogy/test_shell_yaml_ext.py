@@ -76,8 +76,8 @@ def _sx1_measure(case: str) -> tuple[float, float, Any, np.ndarray]:
     return rv, rg, two, x
 
 
-@pytest.mark.parametrize("case", ["example", pytest.param("rectangle", marks=pytest.mark.xfail(strict=True,
-                                                                                               reason=_SX1_FAIL))])
+@pytest.mark.parametrize("case", ["example", pytest.param("rectangle", marks=[
+    pytest.mark.rounding_level, pytest.mark.xfail(strict=True, reason=_SX1_FAIL)])])
 def test_sx1_two_cases_are_the_weighted_sum_of_one_case_studies(case: str) -> None:
     rv, rg, _, _ = _sx1_measure(case)
     assert rv <= 1e-12 and rg <= 1e-12

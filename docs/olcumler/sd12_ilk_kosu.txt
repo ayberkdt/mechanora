@@ -1,0 +1,48 @@
+CY1 [0, 90, 90, 0] waves (1, 4) deviation 0.005388971364629569 share of the plate without curvature 0.2824343486761392
+FCY1 [0, 90] waves (2, 4) deviation 0.007190642716452311 share of the plate without curvature 0.08530086595595891
+.CY1 [90, 0] waves (2, 4) deviation 0.007265996554657539 share of the plate without curvature 0.08463943910300623
+.CY2 8 0.3 0.01 bifurcation 0.991069265472826 share 0.8608126896085164 one wave 0.8496742742817941 0.013109041504330898 Koiter's law 0.8544755052652852 equilibrium
+.CY2 8 0.3 0.1 bifurcation 0.991069265472826 share 0.5856994765376627 one wave 0.5765224337205718 0.01591792839329287 Koiter's law 0.6108931210496591 equilibrium
+.CY2 10 0.25 0.03 bifurcation 1.0005645001302383 share 0.7566041468605583 one wave 0.7472129535815638 0.012568295602987556 Koiter's law 0.7604411618892484 equilibrium
+.CY2 6 0.3 0.15 bifurcation 0.9734692420670853 share 0.5128243692013815 one wave 0.5041183165497591 0.017269859804356136 Koiter's law 0.5484539812311429 equilibrium
+.CY3 0.49921875 0.65859375
+.CY4 without axial, 0.3 out of flat: no equilibrium beyond 1.15 times the load, 1.5 required; bifurcation of the perfect shell 1.76; that is 0.65 of it, NASA SP-8007 for isotropic cylinders in axial compression: not known (package uncertis)
+CY4 with axial, 0.3 out of flat: no equilibrium beyond 1.15 times the load, 1.5 required; bifurcation of the perfect shell 1.76; that is 0.65 of it, NASA SP-8007 for isotropic cylinders in axial compression: 0.50
+.
+=================================== FAILURES ===================================
+_________ test_cy1_bifurcation_of_laminated_cylinders[[0, 90, 90, 0]] __________
+
+angles = [0, 90, 90, 0]
+
+    @pytest.mark.parametrize("angles", [[0, 90, 90, 0], [0, 90], [90, 0]], ids=str)
+    def test_cy1_bifurcation_of_laminated_cylinders(angles: list[float]) -> None:
+        """Quarter of a cylinder, R/h = 100, under an even axial force: lowest of all waves of the closed form."""
+        a, b, s = 0.6, np.pi / 2, section(angles, 0.01)
+        mesh = surface(a, b, 28, 72, 0.0, 1.0)
+        shell = LaminatedShell(mesh, s, held(mesh, QUARTER))
+        fe = float(shell.buckling(N=np.tile([-1.0, 0.0, 0.0], (mesh.ne, 1)), k=2)[0][0])
+        exact = {(m, n): cross_ply(s.matrix, a, b, m, n, R=1.0).buckling(1.0, 0.0) for m in range(1, 16) for n in range(1, 25)}
+        at = min(exact, key=exact.__getitem__)
+        flat = min(cross_ply(s.matrix, a, b, m, n).buckling(1.0, 0.0) for m in range(1, 16) for n in range(1, 25))
+        print("CY1", angles, "waves", at, "deviation", fe / exact[at] - 1, "share of the plate without curvature", flat / exact[at])
+>       assert abs(fe / exact[at] - 1) <= 0.02 and flat < 0.1 * exact[at]
+E       assert (0.005388971364629569 <= 0.02 and 5.020598940091602e-05 < (0.1 * 0.00017776162721088164))
+E        +  where 0.005388971364629569 = abs(((0.00017871957952965106 / 0.00017776162721088164) - 1))
+
+tests/toporlogy/test_cylinder.py:44: AssertionError
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+============================= slowest 5 durations ==============================
+7.42s call     tests/toporlogy/test_cylinder.py::test_cy3_the_sign_of_the_imperfection
+5.68s call     tests/toporlogy/test_cylinder.py::test_cy2_koiters_cylinder[10-0.25-0.03]
+5.54s call     tests/toporlogy/test_cylinder.py::test_cy4_the_rule_is_asked_for_and_kept_apart
+4.81s call     tests/toporlogy/test_cylinder.py::test_cy2_koiters_cylinder[8-0.3-0.01]
+4.30s call     tests/toporlogy/test_cylinder.py::test_cy2_koiters_cylinder[8-0.3-0.1]
+=========================== short test summary info ============================
+FAILED tests/toporlogy/test_cylinder.py::test_cy1_bifurcation_of_laminated_cylinders[[0, 90, 90, 0]]
+1 failed, 8 passed in 34.08s

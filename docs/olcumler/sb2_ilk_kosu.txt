@@ -1,0 +1,152 @@
+VD1 MooneyRivlin: lost at 1.3962330, exact 1.3962328, error 1.4e-07
+.VD1 MooneyRivlin C01: lost at 1.3962330, exact 1.3962328, error 1.4e-07
+.VD1 Gent: lost at 1.3962330, exact 1.3962328, error 1.4e-07
+.VD1 ArrudaBoyce: lost at 1.3962863, exact 1.3962857, error 4.6e-07
+.VD1 Ogden: lost at 1.3960473, exact 1.3960467, error 4.7e-07
+.VD1 FiniteJ2Hencky: lost at 1.7429097, exact 1.7429090, error 4.0e-07
+.VD2 uniform compression: lost at 0.8744745, by hand 0.8744746, error 1.1e-07
+VD2 uniaxial strain, compression: lost at 0.7056195, by hand 0.7056197, error 3.6e-07
+.VD3 MooneyRivlin: 1.3e-10
+.VD3 MooneyRivlin C01: 1.3e-10
+.VD3 Gent: 1.3e-10
+.VD3 ArrudaBoyce: 1.3e-10
+.VD3 Ogden: 1.3e-10
+.VD3 NeoHooke: 7.9e-11
+.VD3 SVK: 1.4e-11
+.VD3 FiberTension: 1.3e-10
+.VD4 alpha 1.5: smallest margin 1.87e-02 in 2000 states
+.VD4 alpha 2: smallest margin 1.42e-01 in 2000 states
+.VD4 alpha 4: smallest margin 1.80e-01 in 2000 states
+.VD4 alpha -3: smallest margin 3.17e-04 in 2000 states
+.VD4 alpha -5: smallest margin 8.88e-04 in 2000 states
+.VD4 alpha 0.5: lost at 2.1088763566259674, at the latest expected at 2.1089
+.VD4 alpha 1: lost at 2.5198442155093197, at the latest expected at 2.5198
+.VD4 alpha 1.4: lost at 4.357621109976744, at the latest expected at 4.3576
+.VD4 alpha -1: lost at 1.8420176173115612, at the latest expected at 1.8420
+.VD4 alpha -2: lost at 1.9129334103914721, at the latest expected at 1.9129
+.VD4 alpha -2.9: lost at 2.7990406872677354, at the latest expected at 2.7990
+.VD5 MooneyRivlin, isochoric tension: lost None, refused None, checked to 8
+VD5 MooneyRivlin, isochoric compression: lost None, refused None, checked to 0.1
+VD5 MooneyRivlin, isochoric plane strain: lost None, refused None, checked to 8
+VD5 MooneyRivlin, simple shear: lost None, refused None, checked to 6
+VD5 MooneyRivlin, uniaxial strain, compression: lost None, refused None, checked to 0.1
+VD5 MooneyRivlin, uniform compression: lost None, refused None, checked to 0.1
+.VD5 Gent, isochoric tension: lost None, refused 4.756828460010884, checked to 4.695
+VD5 Gent, isochoric compression: lost None, refused None, checked to 0.1
+VD5 Gent, isochoric plane strain: lost None, refused 4.695406294540577, checked to 4.635
+VD5 Gent, simple shear: lost None, refused 4.5, checked to 4.462
+VD5 Gent, uniaxial strain, compression: lost None, refused None, checked to 0.1
+VD5 Gent, uniform compression: lost None, refused None, checked to 0.1
+.VD5 ArrudaBoyce, isochoric tension: lost None, refused None, checked to 8
+VD5 ArrudaBoyce, isochoric compression: lost None, refused None, checked to 0.1
+VD5 ArrudaBoyce, isochoric plane strain: lost None, refused None, checked to 8
+VD5 ArrudaBoyce, simple shear: lost None, refused None, checked to 6
+VD5 ArrudaBoyce, uniaxial strain, compression: lost None, refused None, checked to 0.1
+VD5 ArrudaBoyce, uniform compression: lost None, refused None, checked to 0.1
+.VD5 Ogden, isochoric tension: lost None, refused None, checked to 8
+VD5 Ogden, isochoric compression: lost None, refused None, checked to 0.1
+VD5 Ogden, isochoric plane strain: lost None, refused None, checked to 8
+VD5 Ogden, simple shear: lost None, refused None, checked to 6
+VD5 Ogden, uniaxial strain, compression: lost None, refused None, checked to 0.1
+VD5 Ogden, uniform compression: lost None, refused None, checked to 0.1
+.VD5 NeoHooke, isochoric tension: lost None, refused None, checked to 8
+VD5 NeoHooke, isochoric compression: lost None, refused None, checked to 0.1
+VD5 NeoHooke, isochoric plane strain: lost None, refused None, checked to 8
+VD5 NeoHooke, simple shear: lost None, refused None, checked to 6
+VD5 NeoHooke, uniaxial strain, compression: lost None, refused None, checked to 0.1
+VD5 NeoHooke, uniform expansion: lost None, refused None, checked to 2
+VD5 NeoHooke, uniform compression: lost None, refused None, checked to 0.1
+..VD7: 3.9e-13
+FVD8 N = 3: limit 1.1139 of 1.7321, tension 1.563, error 0.0100000
+.VD8 N = 8: limit 1.8190 of 2.8284, tension 3.045, error 0.0100000
+.VD8 N = 26: limit 3.2793 of 5.0990, tension 5.649, error 0.0100000
+.VD9 Ogden 0.5: ['Ogden: strong ellipticity: exponent 0.5 lies between -3 and 3/2: the term in isochoric stretches is not polyconvex, and below 1 it is not in an incompressible body either; ellipticity_range gives the stretches of this law']
+.VD9 Ogden -0.5: ['Ogden: strong ellipticity: exponent -0.5 lies between -3 and 3/2: the term in isochoric stretches is not polyconvex, and below 1 it is not in an incompressible body either; ellipticity_range gives the stretches of this law']
+.VD9 ArrudaBoyce 1.5: ['ArrudaBoyce: chain stretch: chains of N = 1.5 segments are straight at the chain stretch 1.22; the five-term series is within 1 % of the chain law up to 0.788, that is, not even in the unloaded body']
+.VD9 Norton: ['NortonCreep: stress exponent: n = 0.2 is below 1: the rate rises more slowly than the stress, and its derivative has no bound where the flow starts. Is this the rate sensitivity 1/n?']
+.VD9 NortonBailey: ['NortonBaileyCreep: stress exponent: n = 0.2 is below 1: the rate rises more slowly than the stress, and its derivative has no bound where the flow starts. Is this the rate sensitivity 1/n?']
+.VD9 CreepPlasticJ2: ['NortonCreep: stress exponent: n = 0.2 is below 1: the rate rises more slowly than the stress, and its derivative has no bound where the flow starts. Is this the rate sensitivity 1/n?']
+.VD9 Perzyna: ['Perzyna: stress exponent: m = 0.2 is below 1: the rate rises more slowly than the stress, and its derivative has no bound where the flow starts. Is this the rate sensitivity 1/m?']
+.VD9 FinitePerzyna: ['Perzyna: stress exponent: m = 0.2 is below 1: the rate rises more slowly than the stress, and its derivative has no bound where the flow starts. Is this the rate sensitivity 1/m?']
+.VD9 Cohesive: ['CohesiveLaw: toughness: G_IIc = 300 is smaller than G_Ic = 800 J/m^2; in laminates and adhesives it is usually larger. Are the two exchanged?']
+..........VD11 PhysicalJ2: 0.4051 degrees, von Mises stress 1.00000 % of the strength
+.VD11 Perzyna: 0.4051 degrees, von Mises stress 1.00000 % of the strength
+.VD11 Chaboche: 0.4051 degrees, von Mises stress 1.00000 % of the strength
+.FVD11 DruckerPrager: 0.4051 degrees, von Mises stress 1.00000 % of the strength
+.VD11 GTN: 0.4051 degrees, von Mises stress 1.00000 % of the strength
+.VD11 IsotropicDamage: 0.0000 degrees, von Mises stress 0.00000 % of the strength
+F.VD12 2-D: t = 1 s: rotation 0.45 degrees against the limit 0.4051 (cell 0, 100 % of the volume outside): a small-strain law leaves out the strain of a rotation and the change of the areas; a law for finite strains does not
+.VD12 3-D: t = 1 s: rotation 0.45 degrees against the limit 0.4051 (cell 4, 100 % of the volume outside): a small-strain law leaves out the strain of a rotation and the change of the areas; a law for finite strains does not
+.VD13: stopped at 0.4043 degrees of 0.4051: step to t = 0.40625: outside the range of validity: rotation 0.4062 degrees against the limit 0.4051 (cell 3, 100 % of the volume outside)
+...VD16: stress 960 MPa against the limit 950.4 (cell 4, 100 % of the volume outside)
+VD16: rate 0.008 1/s against the limit 0.0079 (cell 0, 100 % of the volume outside)
+VD16: time 2.5 s against the limit 2.4 (cell 0, 100 % of the volume outside)
+VD16: temperature 300 K against [301, 400] (cell 0, 100 % of the volume outside)
+VD16: temperature 300 K against [200, 299] (cell 0, 100 % of the volume outside)
+...
+=================================== FAILURES ===================================
+__________________________ test_vd7_inverse_langevin ___________________________
+
+    def test_vd7_inverse_langevin() -> None:
+        mp.mp.dps = 40
+        worst = 0.0
+        for x in (1e-6, 1e-3, 0.0299, 0.0301, 0.1, 0.5, 0.9, 0.99, 0.999999):
+            b = mp.findroot(lambda y, x=x: mp.coth(y) - 1 / y - mp.mpf(x), mp.mpf(x) * (3 - x * x) / (1 - x * x))
+            worst = max(worst, float(abs(mp.mpf(float(V.inverse_langevin(x))) / b - 1)) * (1.0 - x))
+        print(f"VD7: {worst:.1e}")
+>       assert worst <= 1e-13 and float(V.inverse_langevin(0.0)) == 0.0
+E       assert (3.8679885983821016e-13 <= 1e-13)
+
+tests/toporlogy/test_validity.py:171: AssertionError
+__________ test_vd11_the_law_answers_a_rotation_as_predicted[Hill48] ___________
+
+name = 'Hill48'
+
+    @pytest.mark.parametrize("name", STRONG)
+    def test_vd11_the_law_answers_a_rotation_as_predicted(name: str) -> None:
+        make, strength = STRONG[name]
+>       model = make()
+                ^^^^^^
+
+tests/toporlogy/test_validity.py:264: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+>   "Hill48": (lambda: Hill48(K, G, SY, hardening=2e9), SY), "DruckerPrager": (lambda: DruckerPrager(K, G, 0.2, SY, 2e9), SY),
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    "GTN": (lambda: GTN(K, G, SY, 1.5, 1.0, 2.25, 0.02), SY),
+    "IsotropicDamage": (lambda: IsotropicDamage(20e9, 12e9, 1e-4, 100.0, 0.01), 3e6)}
+E   TypeError: Hill48.__init__() missing 1 required positional argument: 'coefficients'
+
+tests/toporlogy/test_validity.py:256: TypeError
+______ test_vd11_the_law_answers_a_rotation_as_predicted[IsotropicDamage] ______
+
+name = 'IsotropicDamage'
+
+    @pytest.mark.parametrize("name", STRONG)
+    def test_vd11_the_law_answers_a_rotation_as_predicted(name: str) -> None:
+        make, strength = STRONG[name]
+        model = make()
+        a = V.rotation_limit(model)
+        r = model.evaluate(Kinematics((turn(a) - np.eye(3))[None], "small"), None, model.initial_state(1),
+                           MaterialRequest(step=TimeStep(0.0, 1.0)))
+        s = T.deviator(T.voigt_to_stress(r.stress))[0]
+        share = math.sqrt(1.5 * float((s * s).sum())) / strength
+        print(f"VD11 {name}: {math.degrees(a):.4f} degrees, von Mises stress {100 * share:.5f} % of the strength")
+>       assert abs(share / 0.01 - 1.0) <= 1e-4
+E       assert 1.0 <= 0.0001
+E        +  where 1.0 = abs(((0.0 / 0.01) - 1.0))
+
+tests/toporlogy/test_validity.py:271: AssertionError
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+FAILED tests/toporlogy/test_validity.py::test_vd7_inverse_langevin - assert (...
+FAILED tests/toporlogy/test_validity.py::test_vd11_the_law_answers_a_rotation_as_predicted[Hill48]
+FAILED tests/toporlogy/test_validity.py::test_vd11_the_law_answers_a_rotation_as_predicted[IsotropicDamage]
+3 failed, 67 passed in 13.92s
+
+real	0m17.234s
+user	0m16.884s
+sys	0m0.290s

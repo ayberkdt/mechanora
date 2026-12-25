@@ -33,10 +33,11 @@ from toporlogy.core.cohesive import CohesiveLaw
 from toporlogy.fem.mesh import kernels as kn
 from toporlogy.fem.mesh.assembly import Pattern, assemble_vector
 from toporlogy.fem.mesh.history import StepRejected
-from toporlogy.fem.mesh.linear import Factorization
+from toporlogy.fem.mesh.linear import Factorization, smallest_ordered
 from toporlogy.fem.mesh.mesh import Mesh
 from toporlogy.fem.mesh.problem import ElasticProblem
 from toporlogy.fem.mesh.quadrature import rule
+from toporlogy.solvers.ordering import MeshOrder
 
 __all__ = ["CohesiveProblem", "CohesiveStep", "InterfaceElements", "SplitMesh", "split_mesh"]
 
@@ -170,7 +171,7 @@ class InterfaceElements:
         if self.dim == 2:
             t = t.copy()
             t[..., 2] = 0.0
-        fe = np.einsum("fqrj,fqr,fq->fj", self.B, t, self.dA)
+        fe = kn.bts(self.B, t, self.dA)
         f = assemble_vector(self.ndof, self.dofs, fe)
         K = None
         if tangent:
@@ -179,7 +180,7 @@ class InterfaceElements:
             if self.dim == 2:
                 C[..., 2, :] = 0.0
                 C[..., :, 2] = 0.0
-            Ke = np.einsum("fqri,fqrs,fqsj,fq->fij", self.B, C, self.B, self.dA)
+            Ke = kn.btcb(self.B, C, self.dA)
             K = self.pattern.assemble(Ke)
         return f, K, upd
 
@@ -206,7 +207,7 @@ class CohesiveProblem:
     plus a cohesive interface (module notes)."""
 
     def __init__(self, mesh: Mesh, D: np.ndarray, interface: InterfaceElements, law: CohesiveLaw,
-                 thickness: float = 1.0) -> None:
+                 thickness: float = 1.0, solver: str = "auto") -> None:
         if interface.ndof != mesh.n_nodes * mesh.dim:
             raise ValueError("CohesiveProblem: the interface belongs to a different mesh")
         if mesh.dim == 3 and abs(law.T - law.S) > 0.0:
@@ -215,6 +216,8 @@ class CohesiveProblem:
         self.mesh, self.interface, self.law = mesh, interface, law
         self.Kb = ElasticProblem(mesh, D, thickness=thickness).K
         self.ndof = mesh.n_nodes * mesh.dim
+        self.min_ordered = smallest_ordered(solver)
+        self.order = MeshOrder(mesh.points, mesh.dim)
         self.u = np.zeros(self.ndof)
         self.state = law.initial_state(interface.nf * interface.nq)
 
@@ -230,9 +233,14 @@ class CohesiveProblem:
         assert Ki is not None
         return (self.Kb + Ki).tocsr()
 
+    def factorize(self, A: sp.csr_matrix, unknowns: np.ndarray, structure: str) -> Factorization:
+        """Factorisation of a system whose rows are the DOFs ``unknowns`` (numbers >= ndof: multipliers)."""
+        return Factorization(A, structure, order=self.order, unknowns=unknowns, min_size=self.min_ordered)
+
     def step(self, prescribed: tuple[np.ndarray, np.ndarray], f_ext: np.ndarray | None = None, tol: float = 1e-10,
              max_iter: int = 50) -> CohesiveStep:
-        """Newton for one load step (module notes)."""
+        """Newton for one load step (module notes); a law with an unsymmetric tangent gets a general factorisation."""
+        structure = "symmetric_indefinite" if self.law.symmetric_tangent else "general"
         dofs, vals = np.asarray(prescribed[0], np.int64), np.asarray(prescribed[1], float)
         u = self.u.copy()
         u[dofs] = vals
@@ -260,7 +268,7 @@ class CohesiveProblem:
             assert Ki is not None
             K = (self.Kb + Ki).tocsr()
             try:
-                du = Factorization(K[free][:, free], "symmetric_indefinite").solve(-r[free])
+                du = self.factorize(K[free][:, free], free, structure).solve(-r[free])
             except RuntimeError as e:                                   # exactly singular tangent (ASM Z3 run 1)
                 raise StepRejected(f"CohesiveProblem.step: singular tangent at iteration {it} ({e})") from e
             if not np.all(np.isfinite(du)):

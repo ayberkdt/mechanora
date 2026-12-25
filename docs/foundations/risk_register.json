@@ -1,6 +1,6 @@
 {
  "schema_version": 1,
- "updated_at": "2026-11-27 08:32 +0300",
+ "updated_at": "2026-12-24 22:40 +0300",
  "note": "Initial register from 01_BASELINE_AUDIT.md A02, each entry re-checked against the code at f1ff694 or marked 'not re-checked'.",
  "risks": [
   {
@@ -89,12 +89,12 @@
    "id": "R08",
    "severity": "medium",
    "impact": "shell drilling scale 1e-2 vs 1e-1 not separable; 64x48x2 reference needs more memory",
-   "evidence": "docs/olcumler/kabuk_onkayit.md DL0-DL6",
+   "evidence": "docs/olcumler/kabuk_onkayit.md DL0-DL6; prereg/SD1_laminated_shell.md LS15 (24 Dec 2026): LaminatedShell changes by at most 0.009 % between scales of 1e-4 and 1e-2, FlatShell by 0.6 to 21 % and is 9 % too soft in the worst case",
    "owner": "WP19",
    "dependencies": [],
    "reproduction": null,
    "acceptance_gate": "S2",
-   "status": "BLOCKED (memory: >= 2.7 GB free needed)"
+   "status": "OPEN for FlatShell (curved shells: use LaminatedShell, which does not have the sensitivity); the fine FlatShell reference stays BLOCKED (memory: >= 2.7 GB free needed)"
   },
   {
    "id": "R09",

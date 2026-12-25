@@ -17,6 +17,7 @@ import torch
 
 import toporlogy as T
 from toporlogy import boundary
+from toporlogy.solvers import pardiso
 from toporlogy.solvers.ordering import nested_dissection_dofs, nested_dissection_nodes
 
 
@@ -229,7 +230,8 @@ def test_o12_gmg_direct_coarse_solve_same_result(monkeypatch):
         g = ElasticityGMG(d, fixed, tol=1e-10, direct_below=0, coarse="direct", n_geometric=2)
         return g.solve_numpy(E, F), g
     U_nd, g = run()
-    assert g.n_fallbacks == 0 and g.solver.coarse._ds._order is not None
+    assert g.n_fallbacks == 0
+    assert g.solver.coarse._ds._order is not None or pardiso.load() is not None          # PARDISO has its own order
     factor = DirectSolver.factor
     monkeypatch.setattr(DirectSolver, "factor", lambda self, A, order=None: factor(self, A))
     U_old, g2 = run()

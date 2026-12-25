@@ -1,0 +1,168 @@
+# python -m pytest tests/toporlogy/test_factor_memory.py -q -s -p no:randomly -p no:cacheprovider (OMP_NUM_THREADS=1), HEAD f0bb8b1
+MM1/MM3 cholesky: 76032 entries in one array, backward error after the second factorisation 4.9e-17
+.FMM1/MM3 lu: 92160 entries in one array, backward error after the second factorisation 5.0e-17
+.MM2 H8: 384 unknowns, difference 9.4e-14
+.MM2 T10: 600 unknowns, difference 1.4e-13
+.F.....
+=================================== FAILURES ===================================
+____________________ test_mm1_mm3_one_array_used_again[ldl] ____________________
+
+kind = 'ldl'
+
+    @pytest.mark.parametrize("kind", ["cholesky", "ldl", "lu"])
+    def test_mm1_mm3_one_array_used_again(kind: str) -> None:
+        A, p = _system()
+        B = _shift(A, 0.4) if kind == "ldl" else 1.7 * A
+        skew = A.copy()
+        if kind == "lu":
+            rows = np.repeat(np.arange(A.shape[0]), np.diff(A.indptr))
+            skew.data = A.data * (1.0 + 0.05 * np.sign(A.indices - rows))
+            B = (1.7 * skew).tocsr()
+        make = {"cholesky": SupernodalCholesky, "ldl": SupernodalLDL, "lu": SupernodalLU}[kind]
+        s, fresh = make(p.order, p.blocks), make(p.order, p.blocks)
+    
+        def run(f: Any, M: sp.csr_matrix) -> None:
+            f.factor(p.upper_triangle(M.data), *((M.data[p.mirror[p.upper]],) if kind == "lu" else ()))
+        first = skew if kind == "lu" else (_shift(A, 0.2) if kind == "ldl" else A)
+>       run(s, first)
+
+tests/toporlogy/test_factor_memory.py:93: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/toporlogy/test_factor_memory.py:91: in run
+    f.factor(p.upper_triangle(M.data), *((M.data[p.mirror[p.upper]],) if kind == "lu" else ()))
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <toporlogy.solvers.ordering.OrderedPattern object at 0x7f608c00ed50>
+data = array([ 1.21557455e-01, -1.38777878e-17, -1.73472348e-17, ...,
+        2.67094017e-02,  4.00641026e-02,  8.45204179e-02], shape=(19440,))
+
+    def upper_triangle(self, data: np.ndarray) -> sp.csr_matrix:
+>       return sp.csr_matrix((data[self.upper], self.upper_indices, self.upper_indptr), shape=(self.n, self.n))
+                              ^^^^^^^^^^^^^^^^
+E       IndexError: index 19458 is out of bounds for axis 0 with size 19440
+
+src/toporlogy/solvers/ordering.py:195: IndexError
+______________________ test_mm4_no_factor_after_a_failure ______________________
+
+    def test_mm4_no_factor_after_a_failure() -> None:
+        A, p = _system()
+        s = SupernodalCholesky(p.order, p.blocks)
+        s.factor(p.upper_triangle(A.data))
+        b = np.ones(A.shape[0])
+        s.solve(b)
+        with pytest.raises(CholeskyPivotError):
+>           s.factor(p.upper_triangle(_shift(A, 0.4).data))
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_factor_memory.py:134: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <toporlogy.solvers.ordering.OrderedPattern object at 0x7f608befa450>
+data = array([ 9.11680912e-02, -1.38777878e-17, -1.73472348e-17, ...,
+        2.67094017e-02,  4.00641026e-02,  6.33903134e-02], shape=(19440,))
+
+    def upper_triangle(self, data: np.ndarray) -> sp.csr_matrix:
+>       return sp.csr_matrix((data[self.upper], self.upper_indices, self.upper_indptr), shape=(self.n, self.n))
+                              ^^^^^^^^^^^^^^^^
+E       IndexError: index 19458 is out of bounds for axis 0 with size 19440
+
+src/toporlogy/solvers/ordering.py:195: IndexError
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+FAILED tests/toporlogy/test_factor_memory.py::test_mm1_mm3_one_array_used_again[ldl]
+FAILED tests/toporlogy/test_factor_memory.py::test_mm4_no_factor_after_a_failure
+2 failed, 9 passed in 0.31s
+
+# second run: the helper _shift of the test keeps the pattern
+MM1/MM3 cholesky: 76032 entries in one array, backward error after the second factorisation 4.9e-17
+.MM1/MM3 ldl: 76032 entries in one array, backward error after the second factorisation 7.1e-17
+.MM1/MM3 lu: 92160 entries in one array, backward error after the second factorisation 5.0e-17
+.MM2 H8: 384 unknowns, difference 9.4e-14
+.MM2 T10: 600 unknowns, difference 1.4e-13
+.......
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+11 passed in 0.21s
+
+# third run: second part (MM7, MM8), HEAD 1c66b18 + type annotations
+MM1/MM3 cholesky: 76032 entries in one array, backward error after the second factorisation 4.9e-17
+.MM1/MM3 ldl: 76032 entries in one array, backward error after the second factorisation 7.1e-17
+.MM1/MM3 lu: 92160 entries in one array, backward error after the second factorisation 5.0e-17
+.MM2 H8: 384 unknowns, difference 9.4e-14
+.MM2 T10: 600 unknowns, difference 1.4e-13
+.............MM8: 6 factorisations in 5 iterations; still alive when each was made: [[], [], [], [], [], []]
+.
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+18 passed in 0.50s
+
+# fourth run: third part (MM9, MM10), HEAD 91aac22
+MM1/MM3 cholesky: 76032 entries in one array, backward error after the second factorisation 4.9e-17
+.MM1/MM3 ldl: 76032 entries in one array, backward error after the second factorisation 7.1e-17
+.MM1/MM3 lu: 92160 entries in one array, backward error after the second factorisation 5.0e-17
+.MM2 H8: 384 unknowns, difference 9.4e-14
+.MM2 T10: 600 unknowns, difference 1.4e-13
+.............MM8: 6 factorisations in 5 iterations; still alive when each was made: [[], [], [], [], [], []]
+.FMM9 T10: 6 update matrices in 38475 entries (one after the other: 49500); children always the newest: True
+.MM9 odd order: 15 update matrices in 28980 entries (one after the other: 71340); children always the newest: False
+.MM10 cholesky: 760 unknowns, difference 3.6e-15
+.MM10 ldl: 760 unknowns, difference 1.5e-14
+.MM10 lu: 760 unknowns, difference 8.9e-15
+.
+=================================== FAILURES ===================================
+__________________ test_mm9_places_of_the_update_matrices[H8] __________________
+
+case = 'H8'
+
+    @pytest.mark.parametrize("case", ["H8", "T10", "odd order"])
+    def test_mm9_places_of_the_update_matrices(case: str) -> None:
+        if case == "odd order":
+            A, order, blocks = _odd_order()
+            s = SupernodalCholesky(order, blocks)
+            s.factor(sp.triu(A, format="csr"))
+        else:
+            A, p = _system(case)
+            s = SupernodalCholesky(p.order, p.blocks)
+            s.factor(p.upper_triangle(A.data))
+        parent = {c[0]: b for b, blk in enumerate(s._blocks) for c in blk.children}
+        held = [(b, parent[b], blk.at, blk.at + len(blk.struct) ** 2) for b, blk in enumerate(s._blocks) if len(blk.struct)]
+>       assert len(held) >= 3 and max(h[3] for h in held) == s._updates
+E       assert (2 >= 3)
+E        +  where 2 = len([(0, 2, 0, 2304), (1, 2, 2304, 4608)])
+
+tests/toporlogy/test_factor_memory.py:275: AssertionError
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+FAILED tests/toporlogy/test_factor_memory.py::test_mm9_places_of_the_update_matrices[H8]
+1 failed, 23 passed in 0.55s
+
+# fifth run: a larger H8 bar in all checks
+MM1/MM3 cholesky: 288684 entries in one array, backward error after the second factorisation 1.2e-16
+.MM1/MM3 ldl: 288684 entries in one array, backward error after the second factorisation 9.7e-16
+.MM1/MM3 lu: 447120 entries in one array, backward error after the second factorisation 7.3e-17
+.MM2 H8: 1296 unknowns, difference 5.9e-14
+.MM2 T10: 600 unknowns, difference 1.4e-13
+.............MM8: 6 factorisations in 5 iterations; still alive when each was made: [[], [], [], [], [], []]
+.MM9 H8: 14 update matrices in 111456 entries (one after the other: 293544); children always the newest: True
+.MM9 T10: 6 update matrices in 38475 entries (one after the other: 49500); children always the newest: True
+.MM9 odd order: 15 update matrices in 28980 entries (one after the other: 71340); children always the newest: False
+.MM10 cholesky: 760 unknowns, difference 3.6e-15
+.MM10 ldl: 760 unknowns, difference 1.5e-14
+.MM10 lu: 760 unknowns, difference 8.9e-15
+.
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+24 passed in 0.66s

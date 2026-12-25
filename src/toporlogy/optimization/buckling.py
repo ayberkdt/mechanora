@@ -127,6 +127,8 @@ def reliability(mu: np.ndarray, diag: dict[str, Any], spurious_share: float = SP
 
 def _analysis(physics: Any) -> LinearBuckling:
     lb = getattr(physics, "_linear_buckling", None)
+    if lb is None and callable(getattr(physics, "linear_buckling", None)):       # a physics with its own operator
+        lb = physics._linear_buckling = physics.linear_buckling()
     if lb is None:
         if not isinstance(physics, Elasticity):
             raise TypeError("buckling responses need plain Elasticity physics (direct solver, axis-aligned fixed "

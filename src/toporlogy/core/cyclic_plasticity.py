@@ -7,9 +7,10 @@ contract of :mod:`toporlogy.core.constitutive` (``update(eps (n, 3, 3), committe
 ``evaluate`` = the shared helper; 3-D and plane strain, plane stress refused). Tension-positive Cauchy stress, Voigt
 order [xx, yy, zz, yz, xz, xy] with engineering-shear strain. Rate independent: a time step in the request is ignored.
 Yield tolerance: a point is plastic only if the trial yield value f* exceeds ``local_tol`` σ_y (the tolerance of the
-local solve); a rounding-level f*, e.g. at the start of a global iteration from the converged state of a plastic step,
-is elastic, so an unloading iteration starts from the elastic, not the elastoplastic, tangent (ASM_C1C2 Result). The
-diagnostic ``yield_residual`` is q − σ_y − R at plastic points and f* (≤ ``local_tol`` σ_y) at elastic ones.
+local solve, which also ends where the unknown is settled to its last digits, :func:`~.constitutive.settled`); a
+rounding-level f*, e.g. at the start of a global iteration from the converged state of a plastic step, is elastic, so
+an unloading iteration starts from the elastic, not the elastoplastic, tangent (ASM_C1C2 Result). The diagnostic
+``yield_residual`` is q − σ_y − R at plastic points and f* (≤ ``local_tol`` σ_y) at elastic ones.
 Not provided: finite strain, temperature dependence, rate dependence, Ohno–Wang, Barlat, kinematic hardening with
 Hill48.
 
@@ -42,9 +43,9 @@ import numpy as np
 
 from toporlogy.core import tensor as T
 from toporlogy.core.constitutive import (HistoryUpdate, Kinematics, MaterialRequest, MaterialResponse,
-                                         ReturnMappingFailure, small_strain_history_evaluate)
+                                         ReturnMappingFailure, settled, small_strain_history_evaluate)
 
-__all__ = ["Chaboche", "Hill48", "hill_matrix"]
+__all__ = ["Chaboche", "Hill48", "hill48_from_yields", "hill_matrix"]
 
 _DEFAULT_REQUEST = MaterialRequest()
 _EYE = np.eye(3)
@@ -177,7 +178,7 @@ class Chaboche(_Base):
             x = 0.5 * (lo + hi)
             for k in range(self.local_max_iter + 1):
                 g, dg, eta, a = self._g(x, st, Xp, pp)
-                if np.all(np.abs(g) <= self.local_tol * self.sy):
+                if np.all(settled(g, dg, x, self.local_tol * self.sy)):
                     break
                 if k == self.local_max_iter:
                     raise ReturnMappingFailure(f"Chaboche return mapping not converged in {self.local_max_iter} "
@@ -230,6 +231,28 @@ def hill_matrix(F: float, G: float, H: float, L: float, M: float, N: float) -> n
     A[:3, :3] = [[G + H, -H, -G], [-H, F + H, -F], [-G, -F, F + G]]
     A[3, 3], A[4, 4], A[5, 5] = L, M, N
     return A
+
+
+def hill48_from_yields(along: float, between: float, across: float, angle: float = 45.0
+                       ) -> tuple[float, float, float, float, float, float]:
+    """(F, G, H, L, M, N) of :class:`Hill48` for a body that is the same in all directions across its axis 3 (the build
+    direction of a printed part, the axis of a bar), from three uniaxial yield stresses: ``along`` axis 3, ``across``
+    it, and ``between``, at ``angle`` degrees from it. They belong to ``yield_stress = along``: with c = cos θ,
+    s = sin θ
+
+        (along / y(θ))² = F c⁴ + G (c² − s²)² + H s⁴ + 2 M s² c² ,   F = G = ½ ,   L = M ,   N = F + 2 H .
+
+    The curve between the three angles follows from the quadratic form, not from the material. For printed IN625 it was
+    wrong there by more than a constant (``docs/foundations/prereg/SB5b_in625_orientation.md``): check an angle between
+    them before using it."""
+    y0, y1, y2, t = float(along), float(between), float(across), math.radians(float(angle))
+    if not (min(y0, y1, y2) > 0.0 and 0.0 < angle < 90.0):
+        raise ValueError("hill48_from_yields: yield stresses > 0 and an angle between 0 and 90 degrees are required")
+    c, s = math.cos(t), math.sin(t)
+    F = G = 0.5
+    H = (y0 / y2) ** 2 - G
+    M = ((y0 / y1) ** 2 - F * c ** 4 - G * (c * c - s * s) ** 2 - H * s ** 4) / (2.0 * s * s * c * c)
+    return F, G, H, M, M, F + 2.0 * H
 
 
 class Hill48(_Base):
@@ -338,12 +361,12 @@ class Hill48(_Base):
                 dq = -np.einsum("ni,ni,ni->n", c, self.Mw ** 2 / (1.0 + x[:, None] * self.Mw) ** 3, c) / q
                 pnew = pp + x * q / (2.0 * self.G)
                 g = q - self.kappa(pnew)
-                if np.all(np.abs(g) <= self.local_tol * self.sy):
+                dg = dq - self.dkappa(pnew) * (q + x * dq) / (2.0 * self.G)
+                if np.all(settled(g, dg, x, self.local_tol * self.sy)):
                     break
                 if k == self.local_max_iter:
                     raise ReturnMappingFailure(f"Hill48 return mapping not converged in {self.local_max_iter} "
                                                "local iterations")
-                dg = dq - self.dkappa(pnew) * (q + x * dq) / (2.0 * self.G)
                 lo = np.where(g > 0.0, x, lo)
                 hi = np.where(g < 0.0, x, hi)
                 xn = x - g / dg

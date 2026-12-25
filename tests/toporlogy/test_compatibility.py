@@ -14,14 +14,34 @@ from __future__ import annotations
 
 import copy
 from collections.abc import Callable
+from pathlib import Path
 from typing import Any
 
 import numpy as np
 import pytest
+import torch
+import yaml
 
 from toporlogy.configuration.build import build_setup
 from toporlogy.configuration.catalog import RESPONSE_MATRIX, RULES, UNSUPPORTED, check_build
 from toporlogy.configuration.registry import ConfigError
+from toporlogy.core.constitutive import TimeStep
+from toporlogy.core.finite_plasticity import FiniteJ2Hencky
+from toporlogy.core.material import Strength
+from toporlogy.core.porous_plasticity import GTN
+from toporlogy.core.update_derivative import DerivativeUnavailable
+from toporlogy.core.viscoplastic import PhysicalJ2
+from toporlogy.fem.mesh.history import HistoryProblem
+from toporlogy.fem.mesh.mesh import rectangle
+from toporlogy.fem.shell import FlatShell, cylinder_surface
+from toporlogy.optimization.history_adjoint import HistoryStep, SolvedHistory
+from toporlogy.optimization.laminate_responses import LaminateMass
+from toporlogy.optimization.mesh_responses import MeshBuckling, MeshFailureIndex, MeshModal
+from toporlogy.optimization.mesh_study import MeshDomain
+from toporlogy.optimization.responses import EvalContext
+from toporlogy.optimization.shell_study import ShellDomain, ShellPhysics
+from toporlogy.optimization.strength import Criterion
+from toporlogy.optimization.stress import VonMises
 
 B2: dict[str, Any] = {
     "domain": {"type": "box", "shape": [12, 6], "h": 1.0},
@@ -184,6 +204,44 @@ def _cfg(c: dict[str, Any]) -> Callable[[], Any]:
     return lambda: build_setup(c)
 
 
+def _example(name: str) -> dict[str, Any]:
+    path = Path(__file__).resolve().parents[2] / "examples" / "research" / f"{name}.yaml"
+    out: dict[str, Any] = yaml.safe_load(path.read_text(encoding="utf-8"))
+    return out
+
+
+def _history(law: Any) -> Any:
+    m = rectangle(2, 1)
+    return SolvedHistory(HistoryProblem(m, law), [HistoryStep(TimeStep(0.0, 1.0), np.zeros(2 * m.n_nodes), ([0], [0.0]))])
+
+
+def _shell_responses() -> None:
+    """All three refuse a shell with its name; the last refusal is the one that is checked."""
+    d = ShellDomain(cylinder_surface(1.0, 1.0, 4, 3, angle=np.pi / 2))
+    physics: Any = ShellPhysics(FlatShell(d.mesh, 0.05, 0.3, np.arange(6)))
+    with pytest.raises(TypeError, match=r"MeshFailureIndex needs a MeshDomain, got ShellDomain"):
+        MeshFailureIndex(d, Criterion("von_mises", Strength(tension=1.0)), np.eye(3))                # type: ignore[arg-type]
+    with pytest.raises(TypeError, match=r"MeshBuckling needs a MeshElasticity .* got ShellPhysics"):
+        MeshBuckling(physics)
+    MeshModal(physics)
+
+
+def _laminate_elsewhere() -> None:
+    d = ShellDomain(cylinder_surface(1.0, 1.0, 4, 3, angle=np.pi / 2))
+    physics: Any = ShellPhysics(FlatShell(d.mesh, 0.05, 0.3, np.arange(6)))
+    x = torch.ones(d.mesh.ne, dtype=torch.float64)
+    LaminateMass()(EvalContext(d, x, x, None, physics=physics))                                                # type: ignore[arg-type]
+
+
+def _yaml_responses(name: str, *changes: dict[str, Any]) -> None:
+    """Each change is refused by the path of the example; the last refusal goes out."""
+    cfg = _example(name)
+    for change in changes[:-1]:
+        with pytest.raises(ConfigError, match=r"not supported by the (mesh|shell) path|not supported here"):
+            build_setup({**cfg, **change})
+    build_setup({**cfg, **changes[-1]})
+
+
 OBLIQUE = {"type": "roller", "where": {"type": "plane", "axis": "x", "at": "max"}, "normal": [1, 1]}
 OBLIQUE3 = {"type": "roller", "where": {"type": "plane", "axis": "x", "at": "max"}, "normal": [1, 1, 0]}
 FIBRE = {"name": "f", "orthotropic": {"E1": 1.0, "E2": 0.1, "E3": 0.1, "G12": 0.05, "G13": 0.05, "G23": 0.04,
@@ -248,6 +306,27 @@ RULE_PROBES: dict[str, tuple[Callable[[], Any], type[BaseException], str]] = {
         TENSOR["interpolation"], phases=[{"name": "iso", "isotropic": {"E": 1.0, "nu": 0.3}}]))), ConfigError,
         r"does not depend on the in-plane angle"),
     "angle_oc": (_cfg(mod(TENSOR, chain=ANGLE_CHAIN, optimizer="oc")), ConfigError, r"angle block with optimizer oc"),
+    # general meshes and load histories (docs/foundations/prereg/SC2 … SC4)
+    "mesh_history_no_derivative": (lambda: _history(GTN(160e9, 80e9, 4e8, 1.5, 1.0, 2.25, 0.02)), DerivativeUnavailable,
+                                   r"offers no exact derivative"),
+    "mesh_history_finite_strain": (lambda: _history(FiniteJ2Hencky(160e9, 80e9, 4e8)), DerivativeUnavailable,
+                                   r"written for small-strain laws"),
+    "mesh_history_plane_stress": (lambda: HistoryProblem(rectangle(2, 1), PhysicalJ2(160e9, 80e9, 4e8), plane="stress"),
+                                  ValueError, r"plane strain only"),
+    "mesh_grid_stress": (lambda: VonMises(MeshDomain(rectangle(2, 1)), 1.0), ValueError, r"MeshFailureIndex"),
+    "shell_responses": (_shell_responses, TypeError, r"MeshModal needs a MeshElasticity .* got ShellPhysics"),
+    "mesh_yaml_responses": (lambda: _yaml_responses(
+        "mesh_cantilever2d", {"objective": "robust_compliance"}, {"physics": "thermoelastic"}, {"optimizer": "oc"},
+        {"constraints": [{"response": "displacement"}]}), ConfigError,
+        r"response 'displacement' .* not supported by the mesh path"),
+    "shell_yaml_responses": (lambda: _yaml_responses(
+        "shell_cylinder", {"objective": {"type": "stress", "sigma_lim": 1.0}}, {"physics": "modal"}, {"optimizer": "gcmma"},
+        {"constraints": [{"response": {"type": "buckling", "load_factor": 1.0}}]}), ConfigError,
+        r"response 'buckling' .* not supported by the shell path"),
+    "laminate_yaml_responses": (lambda: _yaml_responses(
+        "laminate_panel", {"objective": "compliance"}, {"post": ["finalize"]}, {"constraints": [{"type": "volume", "upper": 0.5}]}),
+        ConfigError, r"response 'volume' is not supported here .domain type laminate"),
+    "laminate_responses_elsewhere": (_laminate_elsewhere, ValueError, r"LaminateMass needs the physics LaminatePhysics, got ShellPhysics"),
 }
 ENFORCED_RULES = [r.id for r in RULES if r.status == UNSUPPORTED and r.enforced in ("component", "catalog")]
 

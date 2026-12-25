@@ -25,7 +25,8 @@ s = (1 − 3GΔp/q_tr) s_tr, ε_cr ← ε_cr + Δp N_tr, and Δp is the root of 
 where h(q) ≥ 0 is the creep increment of the step at end stress q (nondecreasing in q, h(0) = 0). g' = 1 + 3G h' ≥ 1,
 g(0) ≤ 0 and g(cap) > 0 with cap = min(q_tr/3G, h(q_tr)): the root is unique and bracketed. It is found by a safeguarded
 Newton iteration (bisection whenever the Newton point leaves the bracket or is not finite) until
-|g| ≤ ``local_tol`` · cap, which bounds the error of Δp by |g| (g' ≥ 1). q_tr = 0 or Δt = 0: no evolution.
+|g| ≤ ``local_tol`` · cap, which bounds the error of Δp by |g| (g' ≥ 1), or until Δp is settled to its last digits
+(:func:`toporlogy.core.constitutive.settled`; the first where q ≪ q_tr). q_tr = 0 or Δt = 0: no evolution.
 Algorithmic tangent (derived in the doc):
 
     C = K 1⊗1 + 2G θ I_dev − 4G² (Δp' − Δp/q_tr) N⊗N ,  θ = q/q_tr,  Δp' = h'/(1 + 3G h'),
@@ -49,7 +50,8 @@ import numpy as np
 from toporlogy.core import tensor as T
 from toporlogy.core.constitutive import (ConstitutiveFailure, HistoryUpdate, Kinematics, MaterialRequest,
                                          MaterialResponse, ReturnMappingFailure, StateStore, TimeStep,
-                                         drive_material_point, require_step, small_strain_history_evaluate)
+                                         drive_material_point, require_step, settled, small_strain_history_evaluate)
+from toporlogy.core.validity import warn_unusual
 
 __all__ = ["R_GAS", "NOT_IMPLEMENTED", "ArrheniusFactor", "NortonCreep", "NortonBaileyCreep", "LoadSegment",
            "CreepRun", "CreepStepLimit", "integrate_creep"]
@@ -168,7 +170,9 @@ def _solve_increment(q_tr: np.ndarray, G: float, rate: Callable[[np.ndarray], tu
             hv, hp = rate(q)
         g = x - hv
         res = np.where(done, 0.0, np.abs(g) / scale)
-        active = res > tol
+        with np.errstate(all="ignore"):
+            slope = 1.0 + 3.0 * G * hp
+        active = (res > tol) & ~settled(g, slope, x, 0.0)
         if not active.any():
             break
         if k == max_iter:
@@ -179,7 +183,7 @@ def _solve_increment(q_tr: np.ndarray, G: float, rate: Callable[[np.ndarray], tu
         hi = np.where(active & pos, x, hi)
         lo = np.where(active & ~pos, x, lo)
         with np.errstate(all="ignore"):
-            xn = x - g / (1.0 + 3.0 * G * hp)
+            xn = x - g / slope
         ok = np.isfinite(xn) & (xn > lo) & (xn < hi)
         xn = np.where(ok, xn, 0.5 * (lo + hi))
         x = np.where(active, xn, x)
@@ -313,6 +317,8 @@ class NortonCreep(_IsotropicCreep):
         self.arrhenius = arrhenius
         self._needs_temperature = arrhenius is not None
         self._avg_cache: tuple[tuple[bytes, bytes], np.ndarray] | None = None     # memo of the last step average
+        if self.n < 1.0:
+            warn_unusual(self)
 
     def _rate_factory(self, committed: Mapping[str, np.ndarray], step: TimeStep, n: int):  # noqa: ANN202
         F: Any = 1.0
@@ -352,6 +358,8 @@ class NortonBaileyCreep(_IsotropicCreep):
         self.n, self.m, self.t_ref = _pos(n, "n"), _pos(m, "m"), _pos(t_ref, "t_ref [s]")
         if hardening not in ("time", "strain"):
             raise ValueError("hardening: 'time' or 'strain'")
+        if self.n < 1.0:
+            warn_unusual(self)
         self.hardening = hardening
 
     def initial_state(self, n: int) -> dict[str, np.ndarray]:

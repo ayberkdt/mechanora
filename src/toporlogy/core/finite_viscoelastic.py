@@ -32,8 +32,8 @@ import numpy as np
 
 from toporlogy.core.constitutive import (InadmissibleState, Kinematics, MaterialRequest, MaterialResponse,
                                          require_step)
-from toporlogy.core.finite_plasticity import FiniteHistoryUpdate, finite_history_evaluate, log_frechet_tensor
-from toporlogy.core.spectral import spectral_function
+from toporlogy.core.finite_plasticity import FiniteHistoryUpdate, finite_history_evaluate, first_piola_tangent
+from toporlogy.core.spectral import spectral_function, spectral_function_with_derivative
 from toporlogy.core.viscoelastic import ArrheniusShift, WLFShift
 
 __all__ = ["FiniteMaxwellHencky"]
@@ -41,6 +41,7 @@ __all__ = ["FiniteMaxwellHencky"]
 _EYE = np.eye(3)
 _PDEV = (0.5 * (np.einsum("ik,jl->ijkl", _EYE, _EYE) + np.einsum("il,jk->ijkl", _EYE, _EYE))
          - np.einsum("ij,kl->ijkl", _EYE, _EYE) / 3.0)
+_PDEV9 = _PDEV.reshape(9, 9)
 
 
 def _dev(A: np.ndarray) -> np.ndarray:
@@ -125,7 +126,12 @@ class FiniteMaxwellHencky:
             Fe_tr = F @ Fvi_inv
             be = Fe_tr @ np.swapaxes(Fe_tr, 1, 2)
             be = 0.5 * (be + np.swapaxes(be, 1, 2))
-            eps_tr = 0.5 * spectral_function(be, "log")
+            L9 = None
+            if dtau_br is not None:
+                log_be, L9 = spectral_function_with_derivative(be, "log")
+            else:
+                log_be = spectral_function(be, "log")
+            eps_tr = 0.5 * log_be
             fac = 1.0 / (1.0 + dxi / self.tau[i])                       # (n,)
             de_tr = _dev(eps_tr)
             dev_e = fac[:, None, None] * de_tr
@@ -140,19 +146,19 @@ class FiniteMaxwellHencky:
             energy += self.mu[i] * np.einsum("nij,nij->n", dev_e, dev_e)
             diss += dxi / (2.0 * self.eta[i]) * np.einsum("nij,nij->n", tau_i, tau_i)
             relax = np.maximum(relax, 1.0 - fac)
-            if dtau_br is not None:
-                D4 = (2.0 * self.mu[i] * fac)[:, None, None, None, None] * _PDEV
-                Gm = np.einsum("nijkl,nklmq->nijmq", D4, log_frechet_tensor(be))
+            if dtau_br is not None and L9 is not None:
+                Gm = (2.0 * self.mu[i] * fac)[:, None, None] * (_PDEV9 @ L9)   # 𝔻 : 𝕃, (n, ij, aq)
                 Y = np.linalg.solve(Fvi, np.swapaxes(Fvi_inv, 1, 2)) @ Ft     # Cv⁻¹ Fᵀ
-                dtau_br += np.einsum("nijaq,nbq->nijab", Gm, Y)
+                dtau_br += (Gm.reshape(n, 27, 3) @ np.swapaxes(Y, 1, 2)).reshape(n, 3, 3, 3, 3)
         tau = tau_eq + tau_br
         P = tau @ np.swapaxes(Finv, 1, 2)
         A = None
         if req.tangent:
             assert C4_eq is not None and dtau_br is not None
-            A = (np.einsum("ik,nLJ->niJkL", _EYE, S_eq) + np.einsum("niM,nMJNL,nkN->niJkL", F, C4_eq, F)
-                 + np.einsum("nikab,nJk->niJab", dtau_br, Finv)
-                 - np.einsum("nik,nbk,nJa->niJab", tau_br, Finv, Finv))
+            X = (F @ C4_eq.reshape(n, 3, 27)).reshape(n, 9, 3, 3)             # F_iM ℂ_MJNL
+            A = (F[:, None] @ X).reshape(n, 3, 3, 3, 3)                       # F_kN X_iJNL
+            A += _EYE[None, :, None, :, None] * S_eq[:, None, :, None, :]     # S is symmetric
+            A += first_piola_tangent(dtau_br, tau_br @ np.swapaxes(Finv, 1, 2), Finv)
         diag = {"kirchhoff": tau, "kirchhoff_branches": tau_br, "cauchy": tau / J[:, None, None],
                 "reduced_time_increment": dxi, "relaxed_fraction": relax,
                 "det_Fv_minus_1": np.abs(np.linalg.det(Fv_new) - 1.0).max(axis=1)}

@@ -1,0 +1,188 @@
+## Python 3.13.18 NumPy 2.5.5 SciPy 1.18.1
+LI1 J2Plasticity: 1e+00: 0.5 and 1.0 eps, 1e+01: 0.4 and 0.8 eps, 1e+02: 0.4 and 1.3 eps, 1e+03: 0.5 and 0.5 eps, 1e+04: 0.4 and 0.8 eps
+.LI1 PhysicalJ2: 1e+00: 0.6 and 0.5 eps, 1e+01: 0.6 and 0.8 eps, 1e+02: 0.5 and 0.6 eps, 1e+03: 0.7 and 1.0 eps, 1e+04: 0.6 and 0.8 eps
+.LI1 Chaboche: 1e+00: 0.7 and 1.0 eps, 1e+01: 0.6 and 0.8 eps, 1e+02: 0.6 and 1.3 eps, 1e+03: 0.7 and 1.0 eps, 1e+04: 0.6 and 1.2 eps
+.LI1 Hill48: 1e+00: 1.2 and 1.5 eps, 1e+01: 1.0 and 0.8 eps, 1e+02: 1.0 and 1.6 eps, 1e+03: 1.5 and 1.5 eps, 1e+04: 1.8 and 1.2 eps
+.LI1 NortonCreep: 1e+00: 0.6 and 0.5 eps, 1e+01: 0.9 and 2.4 eps, 1e+02: 0.5 and 0.6 eps, 1e+03: 0.6 and 2.0 eps, 1e+04: 0.6 and 1.6 eps
+.LI1 NortonBaileyCreep: 1e+00: 0.8 and 2.0 eps, 1e+01: 0.6 and 0.4 eps, 1e+02: 0.5 and 1.3 eps, 1e+03: 0.6 and 1.5 eps, 1e+04: 0.7 and 2.0 eps
+.LI1 CreepPlasticJ2: 1e+00: 0.4 and 0.5 eps, 1e+01: 0.6 and 0.8 eps, 1e+02: 0.5 and 0.6 eps, 1e+03: 0.7 and 1.0 eps, 1e+04: 0.6 and 1.2 eps
+.LI2 J2Plasticity: refused at [10.0, 100.0, 1000.0, 10000.0] before; an early end errs by 4e+06 eps
+.LI2 PhysicalJ2: refused at [10.0, 100.0, 1000.0, 10000.0] before; an early end errs by 3e+06 eps
+.LI2 Chaboche: refused at [100.0, 1000.0] before; an early end errs by 3e+11 eps
+.LI2 Hill48: refused at [10000.0] before; an early end errs by 4e+09 eps
+.LI2 NortonCreep: refused at [10.0, 100.0, 1000.0, 10000.0] before; an early end errs by 2e+13 eps
+.LI2 NortonBaileyCreep: refused at [10.0, 100.0, 1000.0, 10000.0] before; an early end errs by 1e+13 eps
+.LI2 CreepPlasticJ2: refused at [10.0, 100.0, 1000.0, 10000.0] before; an early end errs by 5e+10 eps
+.....FFLI4 PhysicalJ2, H8: [3, 4, 7] iterations, largest displacement 6.4e+02, the two starts 6.7e-12 apart
+.
+=================================== FAILURES ===================================
+____________ test_li4_beams_with_nearly_empty_cells[T6-PhysicalJ2] _____________
+
+kind = 'T6', name = 'PhysicalJ2'
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f80845324e0>
+
+    @pytest.mark.parametrize(("kind", "name"), [("T6", "PhysicalJ2"), ("T6", "Chaboche"), ("H8", "PhysicalJ2")])
+    def test_li4_beams_with_nearly_empty_cells(kind: str, name: str, monkeypatch: pytest.MonkeyPatch) -> None:
+        p, f, hold = _beam(kind, LAWS[name])
+        with monkeypatch.context() as before:
+            before.setattr(constitutive, "LOCAL_ROUNDING", 0.0)
+            with pytest.raises(StepRejected, match="return"):
+                p.step(TimeStep(0.0, DT), 0.5 * f, hold, max_iter=100)
+        ends = []
+        for start in ("auto", "boundary"):
+            p, f, hold = _beam(kind, LAWS[name])
+>           r = [p.step(TimeStep(float(n), DT), a * f, hold, start=start, max_iter=100) for n, a in enumerate((0.5, 0.8, 1.0))]
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_local_iterations.py:199: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <toporlogy.fem.mesh.history.HistoryProblem object at 0x7f8084593ed0>
+step = TimeStep(t=0.0, dt=1.0, temperature=None, temperature_prev=None)
+f_ext = array([       0.        ,        0.        ,        0.        ,
+              0.        ,        0.        ,        0....     0.        , -1136363.63636364,        0.        ,
+       -1136363.63636364,        0.        , -1136363.63636364])
+prescribed = (array([ 0,  2,  4,  6,  8, 10, 12, 14, 16, 18, 20,  1,  3,  5,  7,  9, 11,
+       13, 15, 17, 19, 21]), array([0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0.,
+       0., 0., 0., 0., 0.]))
+tol = 1e-10, max_iter = 100, start = 'boundary', line_search = True
+energy = None, stability = False
+
+    def step(self, step: TimeStep, f_ext: np.ndarray | None = None,
+             prescribed: tuple[Sequence[int] | np.ndarray, Sequence[float] | np.ndarray] | None = None,
+             tol: float = 1e-10, max_iter: int = 25, start: str = "auto", line_search: bool = True,
+             energy: bool | None = None, stability: bool = False) -> StepResult:
+        """One time step to t + dt with external nodal forces ``f_ext`` (ndof,) and prescribed displacements
+        ``prescribed = (dofs, values)`` at t + dt. Commits the material state on convergence; raises
+        :class:`StepRejected` (nothing committed, displacement restored) otherwise. ``start``, ``line_search`` and
+        ``stability``: module notes. ``energy``: stored energy and dissipation increment of every point in
+        ``diagnostics`` (default: for finite-strain models only)."""
+        if start not in STARTS:
+            raise ValueError(f"start: {' | '.join(STARTS)}, got {start!r}")
+        f = np.zeros(self.ndof) if f_ext is None else np.asarray(f_ext, float).reshape(self.ndof)
+        pd = np.zeros(0, np.int64) if prescribed is None else np.asarray(prescribed[0], np.int64).reshape(-1)
+        pv = np.zeros(0) if prescribed is None else np.asarray(prescribed[1], float).reshape(-1)
+        if pd.shape != pv.shape or (len(pd) and (pd.min() < 0 or pd.max() >= self.ndof)):
+            raise ValueError(f"prescribed dofs must be within 0..{self.ndof - 1} and match the values")
+        free = np.setdiff1d(np.unique(self.cell_dofs), pd)
+        u = self.u.copy()
+        u[pd] = pv
+        en = self.measure == "finite" if energy is None else bool(energy)
+        cost = StepCost()
+        settings = NewtonSettings(max_iter=max(1, max_iter), rtol=tol, eta_tol=_ROUNDING, divergence=math.inf,
+                                  stagnation_window=max_iter + 1,
+                                  line_search="backtracking" if line_search else "none")
+        rec: StepRecord | None = None
+        reason = "no start"
+        for kind in (("secant", "tangent") if start == "auto" else (start,)):
+            prob = _StepProblem(self, step, f, free, u, en, cost, tol)
+            try:
+                x0 = self._start(kind, prob, pd)
+            except LinearSolveFailure as e:
+                x0, reason = None, f"tangent solve failed at the last state ({e})"
+            if x0 is None and start == "secant":                              # asked for, but there is none
+                kind, x0 = "tangent", self._start("tangent", prob, pd)
+            if x0 is None:
+                continue
+            out = newton(prob, x0, 1.0, settings, step.t_next)
+            rec = out.record
+            if out.converged and (max_iter > 0 or rec.iterations == 0):
+                break
+            rmax = rec.residuals[-1] * prob.scale if rec.residuals else math.nan
+            reason = (f"no convergence in {max_iter} Newton iterations (residual {rmax:.3e})"
+                      if rec.code in ("max_iterations", "converged") else rec.reason)
+        else:
+>           raise self._rejected(step, reason, rec, cost)
+E           toporlogy.fem.mesh.history.StepRejected: step to t = 1.0: no convergence in 100 Newton iterations (residual 4.898e+05)
+
+src/toporlogy/fem/mesh/history.py:525: StepRejected
+_____________ test_li4_beams_with_nearly_empty_cells[T6-Chaboche] ______________
+
+kind = 'T6', name = 'Chaboche'
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f80846104d0>
+
+    @pytest.mark.parametrize(("kind", "name"), [("T6", "PhysicalJ2"), ("T6", "Chaboche"), ("H8", "PhysicalJ2")])
+    def test_li4_beams_with_nearly_empty_cells(kind: str, name: str, monkeypatch: pytest.MonkeyPatch) -> None:
+        p, f, hold = _beam(kind, LAWS[name])
+        with monkeypatch.context() as before:
+            before.setattr(constitutive, "LOCAL_ROUNDING", 0.0)
+            with pytest.raises(StepRejected, match="return"):
+                p.step(TimeStep(0.0, DT), 0.5 * f, hold, max_iter=100)
+        ends = []
+        for start in ("auto", "boundary"):
+            p, f, hold = _beam(kind, LAWS[name])
+>           r = [p.step(TimeStep(float(n), DT), a * f, hold, start=start, max_iter=100) for n, a in enumerate((0.5, 0.8, 1.0))]
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_local_iterations.py:199: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <toporlogy.fem.mesh.history.HistoryProblem object at 0x7f8084448e10>
+step = TimeStep(t=0.0, dt=1.0, temperature=None, temperature_prev=None)
+f_ext = array([       0.        ,        0.        ,        0.        ,
+              0.        ,        0.        ,        0....     0.        , -1136363.63636364,        0.        ,
+       -1136363.63636364,        0.        , -1136363.63636364])
+prescribed = (array([ 0,  2,  4,  6,  8, 10, 12, 14, 16, 18, 20,  1,  3,  5,  7,  9, 11,
+       13, 15, 17, 19, 21]), array([0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0.,
+       0., 0., 0., 0., 0.]))
+tol = 1e-10, max_iter = 100, start = 'boundary', line_search = True
+energy = None, stability = False
+
+    def step(self, step: TimeStep, f_ext: np.ndarray | None = None,
+             prescribed: tuple[Sequence[int] | np.ndarray, Sequence[float] | np.ndarray] | None = None,
+             tol: float = 1e-10, max_iter: int = 25, start: str = "auto", line_search: bool = True,
+             energy: bool | None = None, stability: bool = False) -> StepResult:
+        """One time step to t + dt with external nodal forces ``f_ext`` (ndof,) and prescribed displacements
+        ``prescribed = (dofs, values)`` at t + dt. Commits the material state on convergence; raises
+        :class:`StepRejected` (nothing committed, displacement restored) otherwise. ``start``, ``line_search`` and
+        ``stability``: module notes. ``energy``: stored energy and dissipation increment of every point in
+        ``diagnostics`` (default: for finite-strain models only)."""
+        if start not in STARTS:
+            raise ValueError(f"start: {' | '.join(STARTS)}, got {start!r}")
+        f = np.zeros(self.ndof) if f_ext is None else np.asarray(f_ext, float).reshape(self.ndof)
+        pd = np.zeros(0, np.int64) if prescribed is None else np.asarray(prescribed[0], np.int64).reshape(-1)
+        pv = np.zeros(0) if prescribed is None else np.asarray(prescribed[1], float).reshape(-1)
+        if pd.shape != pv.shape or (len(pd) and (pd.min() < 0 or pd.max() >= self.ndof)):
+            raise ValueError(f"prescribed dofs must be within 0..{self.ndof - 1} and match the values")
+        free = np.setdiff1d(np.unique(self.cell_dofs), pd)
+        u = self.u.copy()
+        u[pd] = pv
+        en = self.measure == "finite" if energy is None else bool(energy)
+        cost = StepCost()
+        settings = NewtonSettings(max_iter=max(1, max_iter), rtol=tol, eta_tol=_ROUNDING, divergence=math.inf,
+                                  stagnation_window=max_iter + 1,
+                                  line_search="backtracking" if line_search else "none")
+        rec: StepRecord | None = None
+        reason = "no start"
+        for kind in (("secant", "tangent") if start == "auto" else (start,)):
+            prob = _StepProblem(self, step, f, free, u, en, cost, tol)
+            try:
+                x0 = self._start(kind, prob, pd)
+            except LinearSolveFailure as e:
+                x0, reason = None, f"tangent solve failed at the last state ({e})"
+            if x0 is None and start == "secant":                              # asked for, but there is none
+                kind, x0 = "tangent", self._start("tangent", prob, pd)
+            if x0 is None:
+                continue
+            out = newton(prob, x0, 1.0, settings, step.t_next)
+            rec = out.record
+            if out.converged and (max_iter > 0 or rec.iterations == 0):
+                break
+            rmax = rec.residuals[-1] * prob.scale if rec.residuals else math.nan
+            reason = (f"no convergence in {max_iter} Newton iterations (residual {rmax:.3e})"
+                      if rec.code in ("max_iterations", "converged") else rec.reason)
+        else:
+>           raise self._rejected(step, reason, rec, cost)
+E           toporlogy.fem.mesh.history.StepRejected: step to t = 1.0: no convergence in 100 Newton iterations (residual 1.012e+06)
+
+src/toporlogy/fem/mesh/history.py:525: StepRejected
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+FAILED tests/toporlogy/test_local_iterations.py::test_li4_beams_with_nearly_empty_cells[T6-PhysicalJ2]
+FAILED tests/toporlogy/test_local_iterations.py::test_li4_beams_with_nearly_empty_cells[T6-Chaboche]
+2 failed, 19 passed in 12.63s

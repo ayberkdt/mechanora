@@ -144,7 +144,9 @@ def oracle_expm(shear, bulk, times, eps):
     p = np.zeros(len(Kj))
 
     def adv(x0, tau, c, dt):                                # x' = −x/τ + c over dt, via expm of the augmented matrix
-        E = expm(np.array([[-dt / tau, c * dt], [0.0, 0.0]]))
+        A = np.zeros((3, 3))                                # 2 x 2 overflows to nan in SciPy 1.12 for dt/tau > 1e3
+        A[0, :2] = -dt / tau, c * dt
+        E = expm(A)
         return E[0, 0] * x0 + E[0, 1]
 
     for n in range(k):

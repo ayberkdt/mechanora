@@ -92,7 +92,10 @@ class DirectSolver:
         self.n_factor += 1
 
     def _factor_pardiso(self, A_upper: sp.csr_matrix) -> bool:
-        """Factorise with PARDISO; False when the matrix is not positive definite (error −4)."""
+        """Factorise with PARDISO; False when the matrix is not positive definite: error −4, or a zero on the diagonal
+        (pypardiso calls a matrix singular when its upper triangle has an empty row, as in [[0, 1], [1, 0]])."""
+        if (A_upper.diagonal() == 0.0).any():
+            return False
         s = self._pp.PyPardisoSolver(mtype=2)
         try:
             s.factorize(A_upper)

@@ -1,0 +1,40 @@
+Column example mesh_column2d.yaml with other perturbations of the mesh (domain.seed) and other library versions.
+Columns: settings | seed | environment | result. 400 iterations at most, tolerance 0.005 on the largest change of a density.
+Environments: NumPy 2.5.5 and SciPy 1.18.1; NumPy 1.26.4 and SciPy 1.12.0; NumPy 2.2.6 and SciPy 1.14.1 (all Linux).
+
+optimizer=mma | 0 | 2.5.5, 1.18.1 | ok | volume 2.75918e-01 | buckling 0.625 <= 0.625 | frequency_margin -0.1704 <= 0 | 225/400 it | 15.0 s | grey 70.7%
+optimizer=mma | 0 | 1.26.4, 1.12.0 | not converged | volume 2.79631e-01 | buckling 0.6248 <= 0.625 | frequency_margin -0.1409 <= 0 | 400/400 it | 29.8 s | grey 73.6%
+optimizer=mma | 0 | 2.2.6, 1.14.1 | ok | volume 2.77366e-01 | buckling 0.625 <= 0.625 | frequency_margin -0.1661 <= 0 | 248/400 it | 23.0 s | grey 72.0%
+optimizer=mma | 1 | 2.5.5, 1.18.1 | not converged | volume 2.76464e-01 | buckling 0.625 <= 0.625 | frequency_margin -0.1727 <= 0 | 400/400 it | 25.3 s | grey 70.8%
+optimizer=mma | 1 | 1.26.4, 1.12.0 | not converged, constraint violated | volume 2.75633e-01 | buckling 0.6263 <= 0.625 | frequency_margin -0.1426 <= 0 | 400/400 it | 30.6 s | grey 66.5%
+optimizer=mma | 1 | 2.2.6, 1.14.1 | ok | volume 2.72386e-01 | buckling 0.625 <= 0.625 | frequency_margin -0.1762 <= 0 | 389/400 it | 31.7 s | grey 64.6%
+optimizer=mma | 2 | 2.5.5, 1.18.1 | not converged | volume 2.72776e-01 | buckling 0.625 <= 0.625 | frequency_margin -0.1584 <= 0 | 400/400 it | 26.8 s | grey 66.5%
+optimizer=mma | 2 | 1.26.4, 1.12.0 | not converged, constraint violated | volume 2.74893e-01 | buckling 0.6272 <= 0.625 | frequency_margin -0.1641 <= 0 | 400/400 it | 31.2 s | grey 69.6%
+optimizer=mma | 2 | 2.2.6, 1.14.1 | not converged | volume 2.73682e-01 | buckling 0.625 <= 0.625 | frequency_margin -0.1937 <= 0 | 400/400 it | 35.3 s | grey 68.8%
+optimizer=mma | 3 | 2.5.5, 1.18.1 | not converged, constraint violated | volume 2.79938e-01 | buckling 0.6293 <= 0.625 | frequency_margin -0.09159 <= 0 | 400/400 it | 27.7 s | grey 70.5%
+optimizer=mma | 3 | 1.26.4, 1.12.0 | not converged | volume 2.74810e-01 | buckling 0.625 <= 0.625 | frequency_margin -0.07718 <= 0 | 400/400 it | 32.1 s | grey 65.6%
+optimizer=mma | 3 | 2.2.6, 1.14.1 | not converged, constraint violated | volume 2.69801e-01 | buckling 0.6435 <= 0.625 | frequency_margin -0.1272 <= 0 | 400/400 it | 37.1 s | grey 65.5%
+optimizer={type: mma, asyinit: 0.1, asyincr: 1.05} | 0 | 2.5.5, 1.18.1 | ok | volume 2.73377e-01 | buckling 0.625 <= 0.625 | frequency_margin -0.1927 <= 0 | 320/400 it | 23.7 s | grey 70.0%
+optimizer={type: mma, asyinit: 0.1, asyincr: 1.05} | 0 | 1.26.4, 1.12.0 | ok | volume 2.73431e-01 | buckling 0.625 <= 0.625 | frequency_margin -0.1916 <= 0 | 306/400 it | 25.3 s | grey 69.8%
+optimizer={type: mma, asyinit: 0.1, asyincr: 1.05} | 0 | 2.2.6, 1.14.1 | ok | volume 2.73435e-01 | buckling 0.625 <= 0.625 | frequency_margin -0.1917 <= 0 | 305/400 it | 29.6 s | grey 69.8%
+optimizer={type: mma, asyinit: 0.1, asyincr: 1.05} | 1 | 2.5.5, 1.18.1 | ok | volume 2.74309e-01 | buckling 0.625 <= 0.625 | frequency_margin -0.1924 <= 0 | 239/400 it | 17.5 s | grey 70.1%
+optimizer={type: mma, asyinit: 0.1, asyincr: 1.05} | 1 | 1.26.4, 1.12.0 | ok | volume 2.74309e-01 | buckling 0.625 <= 0.625 | frequency_margin -0.1924 <= 0 | 239/400 it | 17.9 s | grey 70.1%
+optimizer={type: mma, asyinit: 0.1, asyincr: 1.05} | 1 | 2.2.6, 1.14.1 | ok | volume 2.74309e-01 | buckling 0.625 <= 0.625 | frequency_margin -0.1924 <= 0 | 239/400 it | 20.4 s | grey 70.1%
+optimizer={type: mma, asyinit: 0.1, asyincr: 1.05} | 2 | 2.5.5, 1.18.1 | ok | volume 2.73468e-01 | buckling 0.625 <= 0.625 | frequency_margin -0.1938 <= 0 | 349/400 it | 25.0 s | grey 68.6%
+optimizer={type: mma, asyinit: 0.1, asyincr: 1.05} | 2 | 1.26.4, 1.12.0 | ok | volume 2.73427e-01 | buckling 0.625 <= 0.625 | frequency_margin -0.1941 <= 0 | 359/400 it | 28.0 s | grey 68.4%
+optimizer={type: mma, asyinit: 0.1, asyincr: 1.05} | 2 | 2.2.6, 1.14.1 | ok | volume 2.73468e-01 | buckling 0.625 <= 0.625 | frequency_margin -0.1938 <= 0 | 349/400 it | 31.4 s | grey 68.6%
+optimizer={type: mma, asyinit: 0.1, asyincr: 1.05} | 3 | 2.5.5, 1.18.1 | ok | volume 2.74508e-01 | buckling 0.625 <= 0.625 | frequency_margin -0.1918 <= 0 | 313/400 it | 21.9 s | grey 70.3%
+optimizer={type: mma, asyinit: 0.1, asyincr: 1.05} | 3 | 1.26.4, 1.12.0 | ok | volume 2.74508e-01 | buckling 0.625 <= 0.625 | frequency_margin -0.1918 <= 0 | 313/400 it | 25.4 s | grey 70.3%
+optimizer={type: mma, asyinit: 0.1, asyincr: 1.05} | 3 | 2.2.6, 1.14.1 | ok | volume 2.73802e-01 | buckling 0.625 <= 0.625 | frequency_margin -0.1962 <= 0 | 384/400 it | 36.6 s | grey 70.0%
+optimizer={type: mma, asyinit: 0.1, asyincr: 1.05} | 4 | 2.5.5, 1.18.1 | ok | volume 2.73426e-01 | buckling 0.625 <= 0.625 | frequency_margin -0.1968 <= 0 | 337/400 it | 24.4 s | grey 69.4%
+optimizer={type: mma, asyinit: 0.1, asyincr: 1.05} | 4 | 1.26.4, 1.12.0 | ok | volume 2.73426e-01 | buckling 0.625 <= 0.625 | frequency_margin -0.1968 <= 0 | 337/400 it | 26.5 s | grey 69.4%
+optimizer={type: mma, asyinit: 0.1, asyincr: 1.05} | 4 | 2.2.6, 1.14.1 | ok | volume 2.73426e-01 | buckling 0.625 <= 0.625 | frequency_margin -0.1968 <= 0 | 337/400 it | 30.6 s | grey 69.4%
+optimizer={type: mma, asyinit: 0.1, asyincr: 1.05} | 5 | 2.5.5, 1.18.1 | ok | volume 2.73984e-01 | buckling 0.625 <= 0.625 | frequency_margin -0.1902 <= 0 | 317/400 it | 21.4 s | grey 69.8%
+optimizer={type: mma, asyinit: 0.1, asyincr: 1.05} | 5 | 1.26.4, 1.12.0 | ok | volume 2.73422e-01 | buckling 0.625 <= 0.625 | frequency_margin -0.194 <= 0 | 375/400 it | 28.8 s | grey 68.9%
+optimizer={type: mma, asyinit: 0.1, asyincr: 1.05} | 5 | 2.2.6, 1.14.1 | ok | volume 2.73381e-01 | buckling 0.625 <= 0.625 | frequency_margin -0.1943 <= 0 | 386/400 it | 34.5 s | grey 68.8%
+optimizer={type: mma, asyinit: 0.1, asyincr: 1.05} | 6 | 2.5.5, 1.18.1 | ok | volume 2.74444e-01 | buckling 0.625 <= 0.625 | frequency_margin -0.1932 <= 0 | 247/400 it | 17.2 s | grey 69.3%
+optimizer={type: mma, asyinit: 0.1, asyincr: 1.05} | 6 | 1.26.4, 1.12.0 | ok | volume 2.74433e-01 | buckling 0.625 <= 0.625 | frequency_margin -0.1929 <= 0 | 248/400 it | 19.1 s | grey 69.3%
+optimizer={type: mma, asyinit: 0.1, asyincr: 1.05} | 6 | 2.2.6, 1.14.1 | ok | volume 2.74444e-01 | buckling 0.625 <= 0.625 | frequency_margin -0.1932 <= 0 | 247/400 it | 22.3 s | grey 69.3%
+optimizer={type: mma, asyinit: 0.1, asyincr: 1.05} | 7 | 2.5.5, 1.18.1 | ok | volume 2.73791e-01 | buckling 0.625 <= 0.625 | frequency_margin -0.1884 <= 0 | 283/400 it | 19.5 s | grey 70.0%
+optimizer={type: mma, asyinit: 0.1, asyincr: 1.05} | 7 | 1.26.4, 1.12.0 | ok | volume 2.73881e-01 | buckling 0.625 <= 0.625 | frequency_margin -0.1861 <= 0 | 277/400 it | 21.6 s | grey 69.4%
+optimizer={type: mma, asyinit: 0.1, asyincr: 1.05} | 7 | 2.2.6, 1.14.1 | ok | volume 2.74062e-01 | buckling 0.625 <= 0.625 | frequency_margin -0.1846 <= 0 | 260/400 it | 23.7 s | grey 69.8%

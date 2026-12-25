@@ -22,7 +22,8 @@ shape (offset rounding; Rossignac & Requicha 1986 — source not read in this se
 """
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Iterator, Sequence
+from contextlib import contextmanager
 from dataclasses import dataclass
 from typing import Any
 
@@ -30,6 +31,7 @@ import math
 
 import numba
 import numpy as np
+import torch
 from scipy import ndimage
 
 __all__ = ["Grid", "grid_for_domain", "upsample", "normalised_blur", "partial_volume", "solid_volume", "redistance",
@@ -179,10 +181,23 @@ def redistance(f: np.ndarray, h: float, band: float | None = None) -> np.ndarray
     Nq[tuple(ii.T)] = fn
     _, ind = ndimage.distance_transform_edt(~iface, return_distances=True, return_indices=True)
     has = np.isfinite(Q[..., 0])
-    disk = _disk_radii(Nq, has, _DISK, _EDGE)
-    d = _disk_distance(Q, Nq, ind.astype(np.int64), has, disk,
-                       -1.0 if band is None else band / h)
+    with _thread_count_kept():
+        disk = _disk_radii(Nq, has, _DISK, _EDGE)
+        d = _disk_distance(Q, Nq, ind.astype(np.int64), has, disk,
+                           -1.0 if band is None else band / h)
     return np.where(inside, -d, d) * h
+
+
+@contextmanager
+def _thread_count_kept() -> Iterator[None]:
+    """The first parallel call of numba in a process sets OpenMP to one thread per core, on Linux also for torch and
+    PARDISO, whatever the user had chosen (``docs/foundations/prereg/SE12_thread_count.md``). This sets it back."""
+    before = torch.get_num_threads()
+    try:
+        yield
+    finally:
+        if torch.get_num_threads() != before:
+            torch.set_num_threads(before)
 
 
 @numba.njit(parallel=True, cache=True)

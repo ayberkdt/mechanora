@@ -59,6 +59,50 @@ Bu çalışma sırasında dördü zaten gerçekleşmiş durumda bulundu:
 - **S21:** `main` CI'ı kırmızı; haftalık `backends` işi üç haftadır başarısız.
 - **S15'in tuzağı:** NEML ile ilk karşılaştırmada %4,7 fark çıktı; neden norm tanımıydı, kod hatası değil (P10).
 
+## 5a. 24 Aralık 2026'da A–C sprintlerinden sonra
+
+| # | Ne değişti | Şimdiki durum | Dayanak |
+|---|---|---|---|
+| S01 | İki model yayımlanmış deneyle karşılaştırıldı | Gerçekleşti: Hill 1948 basılı IN625'te kör sınamayı kaybetti. Delikli laminatta üç delik bandın içinde, en küçüğü dışında | SB5, SB5b |
+| S07 | Küçük gerinim çözümü 0,4° dolayındaki dönmede uyarıyor ya da duruyor | Bekçi var; logaritmik köprü (WP01-T1) yok | SB2 |
+| S09 | Türev, akma sınırındaki nokta sayısını ve sınıfını birlikte veriyor | Küçük gerinimli yük geçmişinde kapandı; temas ve faz alanında adjoint yok | SC4 |
+| S10 | Yolu sıçrayan adım aranıyor, türev `DerivativeRefused` ile reddediliyor | Yanlış işaretli sayı artık verilmiyor. Düzeltilmiş türev yok. Gerinim değişiminin dörtte birinden azını taşıyan sıçrama görülmez | SC4 |
+| S12 | Izgara kodu ayrıldı, özetler bit düzeyinde aynı; değişen kayıtlar SE3'te listelendi | Denetimde | SE3, SC3 |
+| S13 | Çarpanlama raporu yöntemi, yedeğe düşme nedenini ve negatif özdeğer sayısını yazıyor | Kapandı | SE2 |
+| S15 | NEML karşılaştırmasında önce dönüşümler yazıldı | Denetimde | SB4 |
+| S16 | Kart ve ölçüm kümelerinde lisans alanı zorunlu | Denetimde | SB3, SB5 |
+| S17 | Tablolardan alınan sayılar basılı sayfayla ikinci bir kişi tarafından karşılaştırılmadı | **Açık** | SB5, SB5b |
+| S20 | 93 işin 14'ü bitti, 4'ü kısmen; her biri ölçütleriyle kayıtlı | Denetimde | `BACKLOG.md` |
+
+Uygulama sırasında çıkan yeni riskler:
+
+| # | Risk | O | E | Puan | Belirti | Önlem | İş |
+|---|---|:---:|:---:|:---:|---|---|---|
+| S25 | Doğrusal burkulma katsayısının göçme yükü sanılması; artık genel ağda kısıt olarak da var | 4 | 5 | 20 | raporda yalnız katsayı, kusurlu yol yok | belge ve örnekte uyarı; SC6'da ayrı satır; kusurlu yol WP09 | WP09-T2 |
+| S26 | Gri hücreli tasarımın kazancının parçanın kazancı sanılması | 4 | 4 | 16 | kesilmiş parçada fark küçülür (SC6: %16 → %7) | her tasarım 0/1 kesilip ince ağda yeniden hesaplanır | WP11-T2 |
+| S27 | Elastik–plastik tasarım döngüsünün göçmüş bir tasarıma adım atması | 3 | 3 | 9 | `StepRejected` ile biten çalışma | sabit hacimle yer değiştirme; hacim enküçüklemede GCMMA adayı reddeder; proje keskinliği değişince yine olabilir | WP15-T5 |
+
+## 5b. 24 Aralık 2026'da D sprintinden sonra
+
+| # | Ne değişti | Şimdiki durum | Dayanak |
+|---|---|---|---|
+| S01 | Katman hasarı modeli dokuz delikli deneyle karşılaştırıldı | İkinci laminatın dört deliği kör sınamada −%1,1 ile +%7,9 arasında; ilk laminatta 2 ve 8 mm %10 sınırını aşıyor (**başarısız**, kayıtta) | SD3 |
+| S03 | Bant yüksekliği malzemeden geliyor, ağdan değil | Yükseklik 0,8–3,3 mm iken dayanım %2'den az değişiyor; 0,4 mm'de %12 yüksek | SD3 PD11 |
+| S08 | Katman hasarı modeli de katmanların ayrılmasını hesaba katmıyor | **Açık.** Sınanan iki laminatın katmanları ince (0,131 ve 0,125 mm); üst üste gelen aynı yönlü katmanlar için sınır belgede yazılı, kod uyarmıyor | SD3 |
+| S20 | 93 işin 23'ü bitti, 6'sı kısmen | Denetimde | `BACKLOG.md` |
+| S25 | Kusurlu ve büyük sehimli çözüm artık her laminat çalışması için var, YAML'dan da (`post: imperfect`) | Panelin burkulma katsayısı 3,06; 0,5 mm kusurla ilk sınıra 1,60'ta varılıyor. Silindirde kayıp kapalı biçimle %1,7 içinde uyuşuyor: duvarın onda biri kadar kusur yükün %41'ini götürüyor. Kusurun büyüklüğü varsayım; ölçülmüş kusur yok | SD7a, SD11, SD12 |
+
+Yeni riskler:
+
+| # | Risk | O | E | Puan | Belirti | Önlem | İş |
+|---|---|:---:|:---:|:---:|---|---|---|
+| S28 | Yüzey levhası kararsızlıklarının kuramdan gelen değerinin dayanım sanılması | 4 | 4 | 16 | azaltma katsayısı verilmemiş tasarım | YAML ve Python `knockdown` alıyor; örnekte 0,5; model 3-B çözümün en çok %2,5 üstünde | WP03-T8 |
+| S29 | Bal peteği ve bindirme verisinin varsayım olduğunun unutulması | 4 | 4 | 16 | "ASSUMED" sözlüğü boş ya da silinmiş | örnek, varsaydığı her sayıyı çıktısına yazıyor; ölçüm yok | WP14-T2 |
+| S30 | Kalınlık tasarımının tam katmanlı laminatta geçmemesi | 5 | 3 | 15 | aynı katman payıyla on iki dizilişin onu kalıyor | tam katmanlı arama ve ince ağda yeniden sınama; YAML'da `post: plies` adımı (SD10) | WP03-T6 |
+| S31 | Kohezif yasanın eski kuralının (varsayılan) mod oranı değişen çatlakta kullanılması | 3 | 4 | 12 | `mode_mix_drift` büyük | `history="current"`; varsayılan eski kayıtlar için duruyor | WP03-T4 |
+
+| S32 | Yük denetimli çözücünün göçmüş parçadan sonra uzaktaki kararlı durumdan devam etmesi, "tutuyor" demesi | 3 | 5 | 15 | tanjantın yarı yolda negatif özdeğeri | `NonlinearShell.stable` her adımda; SD11'in kemer sınaması ilk sürümü bu hatayla yakaladı | WP09-T2 |
+
 ## 6. Gözden geçirme kuralı
 
 Her kilometre taşı kapısında kütük okunur. Puanı 15 ve üstü olan riskin belirtisi o basamakta **ölçülmüş** olmalıdır; ölçülmediyse kapı açılmaz.

@@ -1,0 +1,48 @@
+1 continuous thicknesses
+  0.964 kg, {'t45': 0.108, 't0': 0.109, 't90': 0.128, 'c': 19.791} mm, active: frequency_ratio, zone 0 dimpling
+2 whole plies, lightest combination first
+  4 plies, core 6 mm, 0.778 kg: no sequence is stiff enough (margin 0.133, bound 0.135, needed 1.000, 1 checked)
+  4 plies, core 7 mm, 0.798 kg: no sequence is stiff enough (margin 0.175, bound 0.177, needed 1.000, 1 checked)
+  4 plies, core 8 mm, 0.818 kg: no sequence is stiff enough (margin 0.222, bound 0.224, needed 1.000, 1 checked)
+  4 plies, core 9 mm, 0.838 kg: no sequence is stiff enough (margin 0.274, bound 0.277, needed 1.000, 1 checked)
+  4 plies, core 10 mm, 0.858 kg: no sequence is stiff enough (margin 0.331, bound 0.334, needed 1.000, 1 checked)
+  4 plies, core 11 mm, 0.878 kg: no sequence is stiff enough (margin 0.393, bound 0.397, needed 1.000, 1 checked)
+  4 plies, core 12 mm, 0.898 kg: no sequence is stiff enough (margin 0.460, bound 0.464, needed 1.000, 1 checked)
+  4 plies, core 13 mm, 0.918 kg: no sequence is stiff enough (margin 0.532, bound 0.536, needed 1.000, 1 checked)
+  4 plies, core 14 mm, 0.938 kg: no sequence is stiff enough (margin 0.608, bound 0.612, needed 1.000, 1 checked)
+  5 plies, core 6 mm, 0.943 kg: no sequence is stiff enough (margin 0.147, bound 0.185, needed 1.000, 1 checked)
+  4 plies, core 15 mm, 0.958 kg: no sequence is stiff enough (margin 0.689, bound 0.693, needed 1.000, 1 checked)
+  5 plies, core 7 mm, 0.963 kg: no sequence is stiff enough (margin 0.192, bound 0.241, needed 1.000, 1 checked)
+  4 plies, core 16 mm, 0.978 kg: no sequence is stiff enough (margin 0.708, bound 0.778, needed 1.000, 1 checked)
+  5 plies, core 8 mm, 0.983 kg: no sequence is stiff enough (margin 0.244, bound 0.304, needed 1.000, 1 checked)
+  4 plies, core 17 mm, 0.998 kg: no sequence is stiff enough (margin 0.725, bound 0.867, needed 1.000, 1 checked)
+  5 plies, core 9 mm, 1.003 kg: no sequence is stiff enough (margin 0.301, bound 0.373, needed 1.000, 1 checked)
+  4 plies, core 18 mm, 1.018 kg: no sequence is stiff enough (margin 0.741, bound 0.961, needed 1.000, 1 checked)
+  5 plies, core 10 mm, 1.023 kg: no sequence is stiff enough (margin 0.363, bound 0.448, needed 1.000, 1 checked)
+  4 plies, core 19 mm, 1.038 kg: taken (margin 1.049, bound 1.049, needed 1.000, 7 checked)
+  face (-45.0, 45.0, 0.0, 90.0), core 19 mm, 1.038 kg
+3 capacity over requirement with the real stack on the finer mesh
+  frequency                            1.03
+  buckling, launch 1                   2.03
+  buckling, launch 2                  15.47
+  fibre tension                        4.20
+  fibre compression                    1.66
+  matrix tension                       2.49
+  matrix compression                   3.58
+  wrinkling                            2.14
+  dimpling                             1.53
+  crimping                            13.13
+  core shear                           2.50
+  shear between the plies            240.14
+  delamination, 1 outer ply            1.72
+  delamination, 2 outer plies          1.42
+  delamination, 3 outer plies          1.36
+  frequencies [ 60.9 237.2 243.5 458.1] Hz; share of the mass that moves normal to the panel [0.959 0.    0.    0.   ]
+4 launch case 1 with an imperfection of 0.5 mm: bifurcation 3.06, first ply failure 1.94, wrinkling 2.24 times the load
+5 hole of 8 mm in a face in tension: strength 404 MPa, stress 104 MPa, capacity over requirement 2.59; tested with 24 such plies: 376 MPa
+6 delaminations at 1.5 times the loads
+  under 1: opens from 5.3 mm, energy at most 0.0934 N/mm, 0.34 of the critical value
+  under 2: opens from 7.5 mm, energy at most 0.1378 N/mm, 0.50 of the critical value
+  under 3: opens from 14.0 mm, energy at most 0.1509 N/mm, 0.54 of the critical value
+  under 4: opens from 19.7 mm, energy at most 0.4135 N/mm (face from core: critical value not known)
+7 moving frame: box at 21.4 g (three times the rms of random vibration) and 17.3 g (shock, at most 20.2); with 21.4 g in the launch cases the smallest capacity over requirement is 1.32 (delamination, 3 outer plies)

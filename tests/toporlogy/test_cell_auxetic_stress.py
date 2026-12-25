@@ -6,7 +6,8 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from test_cell_auxetic import _one_body
+from _anchors import path_dependent
+from test_cell_auxetic import PATH_DEPENDENT, _one_body
 from test_cell_auxetic import test_ia1_gradients_of_nu_and_c11 as _ia1_check
 from test_cell_projection import test_ip2_unprojected_path_is_unchanged as _ip2_check
 from test_cell_topology import EMIN, NU, PENAL, square
@@ -75,8 +76,6 @@ def test_ib2_ib3_auxetic_under_uniaxial_stress() -> None:
           f"C23/C22 {C[1, 2] / C[1, 1]:.3e}, volume {r.volume:.8f}, grey {grey:.4f}, it {r.iterations}, kkt {r.kkt}")
     print(f"  IB3: thresholded nu12 {nb12:.4f}, nu21 {nb21:.4f}, min eig {np.linalg.eigvalsh(Cb).min():.3e}, "
           f"one periodic body {_one_body(m, solid, L)}")
-    assert r.volume <= 0.4 * (1 + 1e-6)
-    assert e1 >= E1_MIN * (1 - 1e-6)
-    assert grey <= 0.05
-    assert nu12 <= -0.3
-    assert nb12 <= -0.2 and np.linalg.eigvalsh(Cb).min() > 0
+    path_dependent({"IB2 (a) volume": r.volume <= 0.4 * (1 + 1e-6), "IB2 (b) E1": e1 >= E1_MIN * (1 - 1e-6),
+                    "IB2 (c) grey": grey <= 0.05, "IB2 (d) nu12": nu12 <= -0.3,
+                    "IB3": nb12 <= -0.2 and np.linalg.eigvalsh(Cb).min() > 0}, PATH_DEPENDENT)

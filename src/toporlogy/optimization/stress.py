@@ -58,7 +58,7 @@ from toporlogy.optimization.responses import EvalContext
 from toporlogy.optimization.strength import Criterion, expand_plane
 from toporlogy.references import cite
 
-__all__ = ["von_mises_matrix", "centroid_stress", "VonMises", "FailureIndex", "FORMS"]
+__all__ = ["von_mises_matrix", "centroid_stress", "RelaxedIndex", "VonMises", "FailureIndex", "FORMS"]
 
 FORMS = ("ratio", "margin", "polynomial")
 
@@ -105,9 +105,54 @@ def _relaxation(x: torch.Tensor, a: float) -> torch.Tensor:
     return torch.where(positive, torch.where(positive, x, torch.ones_like(x)) ** a, torch.zeros_like(x))
 
 
+class RelaxedIndex(LocalField):
+    """A stress index of the solid material, relaxed with the density of its cell (module notes): the part that no mesh
+    is needed for. A subclass gives ``solid_ratio(ctx)`` (n_values, n_cases), 1 at the limit, and ``elements``, the cell
+    of every value."""
+
+    needs = frozenset({"u"})
+    elements: np.ndarray
+
+    def __init__(self, form: str, q: float, penal: float, E0: float | None, cases: Any) -> None:
+        if form not in FORMS:
+            raise ValueError(f"form: one of {FORMS}")
+        if q < 0 or penal < 0:
+            raise ValueError("q >= 0 and penal >= 0 are required")
+        self.form, self.q, self.penal = form, float(q), float(penal)
+        self.E0 = None if E0 is None else float(E0)
+        self.cases = None if cases is None else [int(c) for c in cases]
+        self.last_solid_ratio = float("nan")
+
+    def _modulus(self, ctx: EvalContext) -> float:
+        if self.E0 is not None:
+            return self.E0
+        E0 = getattr(ctx.interp, "E0", None)
+        if E0 is None:
+            raise ValueError(f"{type(self).__name__}: give E0 (the interpolation has no attribute E0)")
+        return float(E0)
+
+    def solid_ratio(self, ctx: EvalContext) -> torch.Tensor:  # pragma: no cover - interface
+        raise NotImplementedError
+
+    def density(self, ctx: EvalContext) -> torch.Tensor:
+        idx = torch.as_tensor(self.elements, dtype=torch.long, device=ctx.xphys.device)
+        return ctx.xphys.reshape(-1)[idx]
+
+    def __call__(self, ctx: EvalContext) -> torch.Tensor:
+        r = self.solid_ratio(ctx)
+        x = self.density(ctx)[:, None]
+        solid = x.detach() > 0.5
+        self.last_solid_ratio = float((r.detach() * solid).max()) if bool(solid.any()) else 0.0
+        if self.form == "polynomial":
+            lam = r - 1.0
+            return _relaxation(x, self.penal) * lam * (lam * lam + 1.0)
+        v = r if self.q == 0 else _relaxation(nonnegative(x), self.q) * r
+        return v if self.form == "ratio" else v - 1.0
+
+
 @cite("le_2010", "bruggi_2008", "giraldo_londono_paulino_2021",
       note="qp-relaxed and polynomial vanishing forms; records seen, texts not read")
-class VonMises(LocalField):
+class VonMises(RelaxedIndex):
     """Relaxed von Mises stress of every active element and load case (module notes).
 
     Parameters
@@ -136,21 +181,15 @@ class VonMises(LocalField):
     """
 
     name = "von_mises"
-    needs = frozenset({"u"})
 
     def __init__(self, domain: Any, sigma_lim: float, nu: float = 0.3, E0: float | None = None,
                  form: str = "ratio", q: float = 0.5, penal: float = 3.0, exclude: Any = None,
                  cases: Any = None, eps: float = 1e-6) -> None:
-        require_grid(domain, type(self).__name__)
+        require_grid(domain, type(self).__name__, "MeshFailureIndex (a general mesh; shells have none yet)")
         if not sigma_lim > 0:
             raise ValueError("sigma_lim > 0 is required")
-        if form not in FORMS:
-            raise ValueError(f"form: one of {FORMS}")
-        if q < 0 or penal < 0:
-            raise ValueError("q >= 0 and penal >= 0 are required")
-        self.domain, self.sigma_lim, self.nu = domain, float(sigma_lim), float(nu)
-        self.E0 = None if E0 is None else float(E0)
-        self.form, self.q, self.penal, self.eps = form, float(q), float(penal), float(eps)
+        super().__init__(form, q, penal, E0, cases)
+        self.domain, self.sigma_lim, self.nu, self.eps = domain, float(sigma_lim), float(nu), float(eps)
         sel = domain.active.copy()
         if exclude is not None:
             ex = np.asarray(exclude, bool)
@@ -160,17 +199,7 @@ class VonMises(LocalField):
         if not sel.any():
             raise ValueError("the stress field has no element (everything excluded)")
         self.elements = np.flatnonzero(sel.ravel())
-        self.cases = None if cases is None else [int(c) for c in cases]
         self._V = von_mises_matrix(domain.dim)
-        self.last_solid_ratio = float("nan")
-
-    def _modulus(self, ctx: EvalContext) -> float:
-        if self.E0 is not None:
-            return self.E0
-        E0 = getattr(ctx.interp, "E0", None)
-        if E0 is None:
-            raise ValueError("VonMises: give E0 (the interpolation has no attribute E0)")
-        return float(E0)
 
     def solid_ratio(self, ctx: EvalContext) -> torch.Tensor:
         """σ_vM / σ_lim of the solid material, (n_elements, n_cases), unrelaxed."""
@@ -184,21 +213,6 @@ class VonMises(LocalField):
         V = torch.as_tensor(self._V, dtype=s.dtype, device=s.device)
         vm2 = torch.einsum("evc,vw,ewc->ec", s, V, s)
         return torch.sqrt(vm2 + (self.eps * self.sigma_lim) ** 2) / self.sigma_lim
-
-    def density(self, ctx: EvalContext) -> torch.Tensor:
-        idx = torch.as_tensor(self.elements, dtype=torch.long, device=ctx.xphys.device)
-        return ctx.xphys.reshape(-1)[idx]
-
-    def __call__(self, ctx: EvalContext) -> torch.Tensor:
-        r = self.solid_ratio(ctx)
-        x = self.density(ctx)[:, None]
-        solid = x.detach() > 0.5
-        self.last_solid_ratio = float((r.detach() * solid).max()) if bool(solid.any()) else 0.0
-        if self.form == "polynomial":
-            lam = r - 1.0
-            return _relaxation(x, self.penal) * lam * (lam * lam + 1.0)
-        v = r if self.q == 0 else _relaxation(nonnegative(x), self.q) * r
-        return v if self.form == "ratio" else v - 1.0
 
     def weights(self, ctx: EvalContext) -> torch.Tensor:
         """Solid fraction of each element, repeated per load case."""

@@ -1,0 +1,45 @@
+hole 2 mm, band 1.65, cells 0.2: 636.1 MPa, passed True , crack 1.07 mm, 49 points, jumps 0
+hole 4 mm, band 1.65, cells 0.2: 485.9 MPa, passed True , crack 0.84 mm, 56 points, jumps 0
+hole 6 mm, band 1.65, cells 0.2: 437.2 MPa, passed True , crack 0.86 mm, 52 points, jumps 0
+hole 8 mm, band 1.65, cells 0.2: 414.0 MPa, passed True , crack 1.09 mm, 83 points, jumps 1
+hole 10 mm, band 1.65, cells 0.2: 393.3 MPa, passed True , crack 1.08 mm, 43 points, jumps 0
+PD9 {2.0: 0.14471101590110957, 4.0: 0.010953054847816945, 6.0: -0.0033632005244454977, 8.0: 0.10198086772499648, 10.0: 0.05242119787082178}
+Fhole 3.175 mm, band 1.58, cells 0.2: 515.7 MPa, passed True , crack 0.83 mm, 52 points, jumps 0
+hole 6.35 mm, band 1.58, cells 0.2: 428.1 MPa, passed True , crack 0.82 mm, 53 points, jumps 0
+hole 12.7 mm, band 1.58, cells 0.2: 372.1 MPa, passed True , crack 1.10 mm, 40 points, jumps 0
+hole 25.4 mm, band 1.58, cells 0.2: 333.1 MPa, passed True , crack 1.60 mm, 38 points, jumps 0
+PD10 {3.175: 0.07891806282046732, 6.35: -0.01138510160887729, 12.7: -0.004992294138985276, 25.4: 0.0062776697998006}
+.hole 6 mm, band 0.41, cells 0.2: 490.0 MPa, passed True , crack 0.86 mm, 22 points, jumps 0
+hole 6 mm, band 0.83, cells 0.2: 444.7 MPa, passed True , crack 0.63 mm, 37 points, jumps 0
+hole 6 mm, band 1.65, cells 0.2: 437.2 MPa, passed True , crack 0.86 mm, 52 points, jumps 0
+hole 6 mm, band 3.30, cells 0.2: 444.3 MPa, passed True , crack 1.10 mm, 127 points, jumps 1
+hole 6 mm, band 1.65, cells 0.2: 513.7 MPa, passed True , crack 1.35 mm, 87 points, jumps 0
+PD11 {0.25: 490.0172499266382, 0.5: 444.709674136035, 1.0: 437.22456392992575, 2.0: 444.2829831141158} half the energy width 513.7396768680433
+.
+=================================== FAILURES ===================================
+_____________________________ test_pd9_five_holes ______________________________
+
+        assert a.ok and b.ok and abs(a.strength / b.strength - 1) <= 0.03 and abs(b.strength / 438.7 - 1) <= 0.10
+    
+    
+    @pytest.mark.slow
+>   def test_pd9_five_holes() -> None:
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   assert (5 == 5 and 0.14471101590110957 <= 0.1)
+E    +  where 5 = len({2.0: 0.14471101590110957, 4.0: 0.010953054847816945, 6.0: -0.0033632005244454977, 8.0: 0.10198086772499648, ...})
+E    +  and   0.14471101590110957 = max(<generator object test_pd9_five_holes.<locals>.<genexpr> at 0x7fe1b8d07850>)
+
+tests/toporlogy/test_ply_damage.py:295: AssertionError
+==================================== PASSES ====================================
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+PASSED tests/toporlogy/test_ply_damage.py::test_pd10_a_second_laminate_and_laboratory
+PASSED tests/toporlogy/test_ply_damage.py::test_pd11_height_of_the_band_and_the_wrong_energy
+FAILED tests/toporlogy/test_ply_damage.py::test_pd9_five_holes - assert (5 ==...
+1 failed, 2 passed, 13 deselected in 138.69s (0:02:18)

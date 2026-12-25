@@ -1,0 +1,56 @@
+# Aluminium 6061-T6 sheet from public handbooks. The strengths are A-basis minimum values, not the mean of a test: a
+# calculation with this card is on the low side of the material on purpose. The hardening is an assumption.
+schema: 2
+name: aluminium 6061-T6 sheet, handbook minimum values
+date: 2026-12-24
+model: physical_j2
+units: {stress: MPa, temperature: K, angle: deg}
+parameters:
+  elasticity: {E: 68258.1, nu: 0.33}
+  yield_stress: 241.317
+  hardening: 600.0
+data:
+  elasticity: {class: literature, source: mil, where: "Table 3.6.2.0(b1), p. 3-264, typical value"}
+  yield_stress: {class: literature, source: mil, where: "Table 3.6.2.0(b1), p. 3-264, Fty, A basis, 35 ksi"}
+  hardening:
+    class: assumed
+    reason: straight line from yield to ultimate strength over the elongation of 8 % in the same table
+    range: [0.0, 1500.0]
+properties:
+  strength:
+    ultimate_stress: {value: 289.58, unit: MPa, class: literature, source: mil, where: "Table 3.6.2.0(b1), p. 3-264, Ftu, A basis"}
+    elongation: {value: 8.0, unit: "%", class: literature, source: mil, where: "Table 3.6.2.0(b1), p. 3-264, minimum"}
+  thermal:
+    rho: {value: 2712.63, unit: kg/m^3, class: literature, source: mil, where: "Table 3.6.2.0(b1), p. 3-264"}
+    k:
+      T: [100.0, 200.0, 300.0]
+      values: [97.70, 136.03, 155.32]
+      unit: W/m/K
+      class: literature
+      source: nist
+      where: equation of the page 6061-T6, evaluated at these temperatures
+validity:
+  temperature: [293.0, 300.0]
+  stress: [-289.58, 289.58]
+  strain: [0.0, 0.05]
+  rotation: [0.0, 0.55]
+record:
+  designation: UNS A96061
+  grade: 6061-T6 and T62 sheet, 0.010 to 0.249 in
+  heat_treatment: T6
+  process: rolled sheet
+  loading: uniaxial tension
+  uncertainty: A basis, exceeded by 99 % of the material with 95 % confidence
+  acquisition: printed table, converted from ksi
+  extrapolation: warn
+sources:
+  mil:
+    title: MIL-HDBK-5J, Metallic Materials and Elements for Aerospace Vehicle Structures, 31 January 2003 (superseded by MMPDS)
+    link: NOT RECORDED
+    licence: US government work, approved for public release
+    read: the quoted table
+  nist:
+    title: NIST Cryogenic Material Properties
+    link: https://trc.nist.gov/cryogenics/materials/materialproperties.htm
+    licence: US government work
+    read: the page of 6061-T6

@@ -1,0 +1,223 @@
+Slow tests of the branch (184), 24 December 2026, one thread, 6 GB of memory for everything together.
+
+## Areas that the branch changed, at 84cd1d0; NumPy 2.5.5, SciPy 1.18.1, two workers
+XPASS tests/toporlogy/test_bifurcation.py::test_fc4_dense_and_sparse_spectra_agree 
+PASSED tests/toporlogy/test_bifurcation.py::test_fc4_posthoc_index_sequences_agree 
+PASSED tests/toporlogy/test_bifurcation.py::test_fa_arch_bifurcation_before_the_limit_point_and_branch_switch 
+PASSED tests/toporlogy/test_buckling_geometry.py::test_a3_embedded_compression_member 
+PASSED tests/toporlogy/test_buckling_geometry.py::test_gc1_to_gc3_gc5_gc6_gc9_stepped_bar_chain 
+XFAIL tests/toporlogy/test_buckling_geometry.py::test_gc4_neck_thickness 
+PASSED tests/toporlogy/test_buckling_geometry.py::test_a4_singular_wall_does_not_converge 
+PASSED tests/toporlogy/test_buckling_geometry.py::test_a5_exclusion_series_does_not_converge 
+XFAIL tests/toporlogy/test_buckling_geometry.py::test_a6_exclusion_result_depends_on_the_zone_size 
+XFAIL tests/toporlogy/test_buckling_geometry.py::test_sp2_low_stress_exponent_produces_a_spurious_mode 
+PASSED tests/toporlogy/test_buckling_geometry.py::test_sp3_stress_exponent_at_least_p_has_no_low_density_mode 
+PASSED tests/toporlogy/test_buckling_geometry.py::test_rl3_tracking_on_the_grey_design 
+PASSED tests/toporlogy/test_cell_projection.py::test_ip4_rhombic_cell_with_projection 
+PASSED tests/toporlogy/test_buckling_geometry.py::test_gc7_toporlogy_and_scikit_fem_agree_on_the_voxel_mesh 
+XFAIL tests/toporlogy/test_cell_topology.py::test_ih3_square_cell_bulk_modulus 
+XFAIL tests/toporlogy/test_buckling_geometry.py::test_gc8_staircase_compliance_against_the_nominal_series_bar 
+PASSED tests/toporlogy/test_buckling_geometry.py::test_vc1_volume_equal_variants_differ_in_buckling_or_stress 
+PASSED tests/toporlogy/test_buckling_geometry.py::test_vc3_both_volume_match_options_keep_the_volume 
+XFAIL tests/toporlogy/test_cell_topology.py::test_ih4_rhombic_cell_bulk_modulus 
+PASSED tests/toporlogy/test_cell_topology.py::test_ih5_negative_control_unpenalised_material_exceeds_the_bound 
+PASSED tests/toporlogy/test_auxetic_cell.py::test_a2_a4_auxetic_cell 
+PASSED tests/toporlogy/test_connectivity.py::test_split_scenario_all_measures[2] 
+PASSED tests/toporlogy/test_cell_auxetic.py::test_ia2_ia3_auxetic_square_cell 
+PASSED tests/toporlogy/test_connectivity.py::test_split_scenario_all_measures[3] 
+PASSED tests/toporlogy/test_cell_auxetic_bounded.py::test_ic2_ic3_bounded_auxetic_cell 
+PASSED tests/toporlogy/test_continuation.py::test_ic3_ic4_channels_merge 
+PASSED tests/toporlogy/test_cell_auxetic_stress.py::test_ib2_ib3_auxetic_under_uniaxial_stress 
+PASSED tests/toporlogy/test_cell_projection.py::test_ip3_square_cell_with_projection 
+PASSED tests/toporlogy/test_enf_tie.py::test_ET07b_posthoc_peak_spread_zone_and_fine_lefm 
+PASSED tests/toporlogy/test_foundations_examples.py::test_viscoelastic_minmax_runs 
+PASSED tests/toporlogy/test_history_time_convergence.py::test_h7a_norton_first_order 
+PASSED tests/toporlogy/test_history_time_convergence.py::test_h7b_generalized_maxwell_second_order 
+PASSED tests/toporlogy/test_independent_vv.py::test_top88_history_to_convergence 
+PASSED tests/toporlogy/test_independent_vv.py::test_top3d_history_to_convergence 
+XFAIL tests/toporlogy/test_kkt_stop.py::test_ks2_ks4_robust_with_kkt_stop 
+XFAIL tests/toporlogy/test_kkt_stop.py::test_ks3_ks4_minmax_with_kkt_stop 
+XFAIL tests/toporlogy/test_material_design.py::test_a6_global_angle_matches_the_sweep 
+PASSED tests/toporlogy/test_material_design.py::test_a6_posthoc_gcmma_reaches_the_sweep_minimum 
+PASSED tests/toporlogy/test_material_design.py::test_a7_element_angles_improve_on_the_best_uniform_angle 
+PASSED tests/toporlogy/test_mesh_factorization.py::test_fa11_speed_at_38000_unknowns 
+PASSED tests/toporlogy/test_mesh_foundations.py::test_m2f_jacobian_certificate 
+PASSED tests/toporlogy/test_mesh_verification.py::test_v3_mms_convergence_on_distorted_mesh[H8] 
+XFAIL tests/toporlogy/test_mesh_verification.py::test_v3_mms_convergence_on_distorted_mesh[T4] 
+XFAIL tests/toporlogy/test_mesh_verification.py::test_v3_mms_convergence_on_distorted_mesh[T10] 
+PASSED tests/toporlogy/test_mesh_verification.py::test_v3_posthoc_one_more_level[T4-ns0] 
+PASSED tests/toporlogy/test_mesh_verification.py::test_v3_posthoc_one_more_level[T10-ns1] 
+XFAIL tests/toporlogy/test_creep_constraint.py::test_cc3_creep_strain_constraint_respected 
+XFAIL tests/toporlogy/test_mmb.py::test_EM07_mesh_sensitivity 
+PASSED tests/toporlogy/test_multi_material.py::test_v5_gangl_2026_sec61_reduced_runs 
+PASSED tests/toporlogy/test_creep_topology.py::test_co6_creep_design_beats_elastic_design_at_service_time 
+XFAIL tests/toporlogy/test_dcb.py::test_DC05_mesh_sensitivity_process_zone_fine_lefm 
+PASSED tests/toporlogy/test_multistart.py::test_ms3_robust_multistart_not_worse_than_nominal 
+PASSED tests/toporlogy/test_nonlinear.py::test_v5_large_deflection_cantilever_elastica[1.0-svk] 
+PASSED tests/toporlogy/test_nonlinear.py::test_v5_large_deflection_cantilever_elastica[1.0-neo_hooke] 
+PASSED tests/toporlogy/test_nonlinear.py::test_v5_large_deflection_cantilever_elastica[2.0-svk] 
+PASSED tests/toporlogy/test_nonlinear.py::test_v5_large_deflection_cantilever_elastica[2.0-neo_hooke] 
+XFAIL tests/toporlogy/test_dcb_separation.py::test_DCL05_mesh_sensitivity 
+PASSED tests/toporlogy/test_nonlinear.py::test_v7_nonlinear_design_beats_linear_design_under_large_load 
+PASSED tests/toporlogy/test_nonlinear_solvers.py::test_a6_fe_shallow_arch_arc_length_vs_displacement_control 
+XFAIL tests/toporlogy/test_nonlinear_solvers.py::test_a6b_arch_load_control_negative_control 
+PASSED tests/toporlogy/test_ordering.py::test_o3_less_fill_than_mmd_3d 
+PASSED tests/toporlogy/test_overload_bracket.py::test_ob1_to_ob5_the_full_comparison 
+PASSED tests/toporlogy/test_stress_lbracket.py::test_k3_solid_bracket_peak 
+PASSED tests/toporlogy/test_stress_lbracket.py::test_k4_solid_bracket_refinement_is_singular 
+PASSED tests/toporlogy/test_stress_lbracket.py::test_posthoc_k2_returned_design_against_the_independent_implementation[aggregated] 
+PASSED tests/toporlogy/test_stress_lbracket.py::test_posthoc_k2_returned_design_against_the_independent_implementation[augmented_lagrangian] 
+PASSED tests/toporlogy/test_stress_lbracket.py::test_posthoc_k4_refined_binary_design_is_singular[aggregated] 
+PASSED tests/toporlogy/test_stress_lbracket.py::test_posthoc_k4_refined_binary_design_is_singular[augmented_lagrangian] 
+PASSED tests/toporlogy/test_stress_lbracket.py::test_y1_y3_y4_the_returned_design_carries_its_load[aggregated] 
+PASSED tests/toporlogy/test_stress_lbracket.py::test_y1_y3_y4_the_returned_design_carries_its_load[augmented_lagrangian] 
+PASSED tests/toporlogy/test_stress_lbracket.py::test_y2_one_body_gate_on_the_returned_design[aggregated] 
+XFAIL tests/toporlogy/test_stress_lbracket.py::test_y2_one_body_gate_on_the_returned_design[augmented_lagrangian] 
+PASSED tests/toporlogy/test_stress_lbracket.py::test_y5_the_gate_rejects_the_old_designs[aggregated] 
+PASSED tests/toporlogy/test_stress_lbracket.py::test_y5_the_gate_rejects_the_old_designs[augmented_lagrangian] 
+PASSED tests/toporlogy/test_dcb_separation.py::test_DCL05b_posthoc_mesh_differences_within_path_oscillation 
+PASSED tests/toporlogy/test_element_orientation.py::test_cost_of_a_continuous_field 
+PASSED tests/toporlogy/test_viscoelastic_minmax_switch.py::test_vm_minmax_balances_two_loads 
+PASSED tests/toporlogy/test_published_values.py::test_topbuck250_wall_toporlogy_equals_the_code 
+FAILED tests/toporlogy/test_published_values.py::test_deng_lbracket_published_value_is_after_the_first_mma_step 
+replacing crashed worker gw1
+[gw2] [ 95%] XFAIL tests/toporlogy/test_uq.py::test_u10c_robust_design_beats_the_nominal_one_on_held_out_scenarios 
+[gw2] [ 96%] PASSED tests/toporlogy/test_uq.py::test_post_hoc_robust_column_beats_the_nominal_one 
+[gw2] [ 97%] SKIPPED tests/toporlogy/test_published_values.py::test_deng_3d_lbracket_out_of_sample 
+XFAIL tests/toporlogy/test_enf_tie.py::test_ET07_mesh_sensitivity 
+XFAIL tests/toporlogy/test_published_values.py::test_topbuck250_wall_solid_blf_against_published_value 
+worker 'gw1' crashed while running 'tests/toporlogy/test_published_values.py::test_deng_lbracket_published_value_is_after_the_first_mma_step'
+= 1 failed, 61 passed, 1 skipped, 20 xfailed, 1 xpassed, 6 warnings in 3863.60s (1:04:23) =
+The failure is a worker that the system stopped for lack of memory. The test needs more than 6 GB with SuperLU, on main (d35af2e) as well. With PARDISO (NumPy 2.2.6, SciPy 1.14.1) it passes: 56.7003 against the published 56.23.
+
+## The other slow tests, at 84cd1d0; NumPy 2.2.6, SciPy 1.14.1, PARDISO
+SKIPPED tests/toporlogy/test_fem_rates_investigation.py::test_f4_1_i_interpolation_rate_matches_galerkin_rate_at_the_historical_pair[T4] 
+SKIPPED tests/toporlogy/test_fem_rates_investigation.py::test_f4_1_i_interpolation_rate_matches_galerkin_rate_at_the_historical_pair[T10] 
+SKIPPED tests/toporlogy/test_fem_rates_investigation.py::test_f4_1_ii_iii_interpolation_rate_reaches_the_asymptotic_window[T4] 
+SKIPPED tests/toporlogy/test_fem_rates_investigation.py::test_f4_1_ii_iii_interpolation_rate_reaches_the_asymptotic_window[T10] 
+SKIPPED tests/toporlogy/test_fem_rates_investigation.py::test_f4_2_error_norm_and_load_quadrature_do_not_change_the_rate[T4-ns0] 
+SKIPPED tests/toporlogy/test_fem_rates_investigation.py::test_f4_2_error_norm_and_load_quadrature_do_not_change_the_rate[T10-ns1] 
+SKIPPED tests/toporlogy/test_fem_rates_investigation.py::test_f4_3_rate_scatter_over_mesh_draws_and_undistorted_mesh[T4-ns0] 
+SKIPPED tests/toporlogy/test_fem_rates_investigation.py::test_f4_3_rate_scatter_over_mesh_draws_and_undistorted_mesh[T10-ns1] 
+SKIPPED tests/toporlogy/test_fem_rates_investigation.py::test_f4_3b_undistorted_mesh_rate[T4-ns0] 
+SKIPPED tests/toporlogy/test_fem_rates_investigation.py::test_f4_3b_undistorted_mesh_rate[T10-ns1] 
+SKIPPED tests/toporlogy/test_fem_rates_investigation.py::test_f4_4_further_solved_levels[T4] 
+SKIPPED tests/toporlogy/test_fem_rates_investigation.py::test_f4_4_further_solved_levels[T10] 
+SKIPPED tests/toporlogy/test_fem_rates_investigation.py::test_f4_4b_third_solved_level_when_memory_allows[T4] 
+SKIPPED tests/toporlogy/test_fem_rates_investigation.py::test_f4_4b_third_solved_level_when_memory_allows[T10] 
+PASSED tests/toporlogy/test_baseline.py::test_example_matches_baseline[cantilever3d] 
+PASSED tests/toporlogy/test_baseline.py::test_example_matches_baseline[eigenfrequency2d] 
+PASSED tests/toporlogy/test_baseline.py::test_example_matches_baseline[lbracket_bore3d] 
+PASSED tests/toporlogy/test_baseline.py::test_example_matches_baseline[mbb2d] 
+PASSED tests/toporlogy/test_baseline.py::test_example_matches_baseline[multiload3d] 
+PASSED tests/toporlogy/test_baseline.py::test_example_matches_baseline[split_connectivity2d] 
+PASSED tests/toporlogy/test_baseline.py::test_example_matches_baseline[symmetric_am3d] 
+PASSED tests/toporlogy/test_baseline.py::test_every_baseline_entry_has_an_example 
+PASSED tests/toporlogy/test_fem_mms_extended.py::test_m4_nonlinear_manufactured_solution_converges_at_second_order[M4b] 
+PASSED tests/toporlogy/test_fem_mms_extended.py::test_m4_nonlinear_manufactured_solution_converges_at_second_order[M4d] 
+SKIPPED tests/toporlogy/test_fem_rates_investigation.py::test_f4_0_historical_rates_reproduce_and_runs_are_bitwise_identical[T4-ns0] 
+SKIPPED tests/toporlogy/test_fem_rates_investigation.py::test_f4_0_historical_rates_reproduce_and_runs_are_bitwise_identical[T10-ns1] 
+PASSED tests/toporlogy/test_shell_reference.py::test_db1_reference_converges[0.01-corner] 
+PASSED tests/toporlogy/test_shell_reference.py::test_db1_reference_converges[0.01-radial] 
+PASSED tests/toporlogy/test_shell_reference.py::test_db1_reference_converges[0.05-corner] 
+PASSED tests/toporlogy/test_shell_reference.py::test_db1_reference_converges[0.05-radial] 
+PASSED tests/toporlogy/test_shell_reference.py::test_db2_through_thickness[0.01-corner] 
+PASSED tests/toporlogy/test_shell_reference.py::test_db2_through_thickness[0.01-radial] 
+PASSED tests/toporlogy/test_shell_reference.py::test_db2_through_thickness[0.05-corner] 
+PASSED tests/toporlogy/test_shell_reference.py::test_db2_through_thickness[0.05-radial] 
+PASSED tests/toporlogy/test_flow.py::test_nf6_published_objectives[double_pipe] 
+PASSED tests/toporlogy/test_shell_reference.py::test_db3_shell_mesh_convergence[0.01-corner] 
+PASSED tests/toporlogy/test_shell_reference.py::test_db3_shell_mesh_convergence[0.01-radial] 
+PASSED tests/toporlogy/test_shell_reference.py::test_db3_shell_mesh_convergence[0.05-corner] 
+PASSED tests/toporlogy/test_shell_reference.py::test_db3_shell_mesh_convergence[0.05-radial] 
+PASSED tests/toporlogy/test_shell_reference.py::test_db4_default_drill_follows_the_rule 
+PASSED tests/toporlogy/test_shell_reference.py::test_db5_record 
+PASSED tests/toporlogy/test_shell_reference.py::test_dl1_layer_convergence[0.01-corner-16x12] 
+PASSED tests/toporlogy/test_shell_reference.py::test_dl1_layer_convergence[0.01-corner-32x24] 
+PASSED tests/toporlogy/test_shell_reference.py::test_dl1_layer_convergence[0.01-radial-16x12] 
+PASSED tests/toporlogy/test_shell_reference.py::test_dl1_layer_convergence[0.01-radial-32x24] 
+PASSED tests/toporlogy/test_shell_reference.py::test_dl1_layer_convergence[0.05-corner-16x12] 
+PASSED tests/toporlogy/test_shell_reference.py::test_dl1_layer_convergence[0.05-corner-32x24] 
+PASSED tests/toporlogy/test_shell_reference.py::test_dl1_layer_convergence[0.05-radial-16x12] 
+PASSED tests/toporlogy/test_shell_reference.py::test_dl1_layer_convergence[0.05-radial-32x24] 
+PASSED tests/toporlogy/test_shell_reference.py::test_dl2_layer_extrapolation_predicts_eight_layers[0.01-corner] 
+PASSED tests/toporlogy/test_shell_reference.py::test_dl2_layer_extrapolation_predicts_eight_layers[0.01-radial] 
+PASSED tests/toporlogy/test_shell_reference.py::test_dl2_layer_extrapolation_predicts_eight_layers[0.05-corner] 
+PASSED tests/toporlogy/test_shell_reference.py::test_dl2_layer_extrapolation_predicts_eight_layers[0.05-radial] 
+PASSED tests/toporlogy/test_shell_reference.py::test_dl3_layer_correction_independent_of_mesh[0.01-corner] 
+XFAIL tests/toporlogy/test_shell_reference.py::test_dl3_layer_correction_independent_of_mesh[0.01-radial] 
+XFAIL tests/toporlogy/test_shell_reference.py::test_dl3_layer_correction_independent_of_mesh[0.05-corner] 
+XFAIL tests/toporlogy/test_shell_reference.py::test_dl3_layer_correction_independent_of_mesh[0.05-radial] 
+PASSED tests/toporlogy/test_flow.py::test_nf6_published_objectives[double_pipe_long] 
+PASSED tests/toporlogy/test_shell_reference.py::test_dl4_shell_mesh_convergence[0.01-corner] 
+PASSED tests/toporlogy/test_shell_reference.py::test_dl4_shell_mesh_convergence[0.01-radial] 
+PASSED tests/toporlogy/test_shell_reference.py::test_dl4_shell_mesh_convergence[0.05-corner] 
+PASSED tests/toporlogy/test_shell_reference.py::test_dl4_shell_mesh_convergence[0.05-radial] 
+PASSED tests/toporlogy/test_shell_reference.py::test_dl5_default_drill_follows_the_rule 
+PASSED tests/toporlogy/test_shell_reference.py::test_dl6_record 
+PASSED tests/toporlogy/test_shell_reference.py::test_dl6_record_two_layers_64x48 
+PASSED tests/toporlogy/test_sweep_connectivity.py::test_sweep_connectivity[c01_2d_split_far] 
+PASSED tests/toporlogy/test_flow.py::test_nf6_published_objectives[pipe_bend] 
+PASSED tests/toporlogy/test_sweep_connectivity.py::test_sweep_connectivity[c02_2d_three_loads] 
+PASSED tests/toporlogy/test_sweep_connectivity.py::test_sweep_connectivity[c03_2d_four_columns] 
+PASSED tests/toporlogy/test_sweep_connectivity.py::test_sweep_connectivity[c04_2d_close_OC_noproj] 
+PASSED tests/toporlogy/test_sweep_connectivity.py::test_sweep_connectivity[c05_2d_low_vf_0p08] 
+PASSED tests/toporlogy/test_sweep_connectivity.py::test_sweep_connectivity[c06_2d_obstacle] 
+PASSED tests/toporlogy/test_sweep_connectivity.py::test_sweep_connectivity[c07_2d_L_domain] 
+PASSED tests/toporlogy/test_sweep_connectivity.py::test_sweep_connectivity[c08_2d_asym_weak_OC] 
+PASSED tests/toporlogy/test_sweep_connectivity.py::test_sweep_connectivity[c09_2d_multiload] 
+PASSED tests/toporlogy/test_sweep_connectivity.py::test_sweep_connectivity[c10_2d_one_support] 
+PASSED tests/toporlogy/test_sweep_connectivity.py::test_sweep_connectivity[c11_3d_split] 
+PASSED tests/toporlogy/test_flow.py::test_nf6_published_objectives[pipe_bend_re10] 
+PASSED tests/toporlogy/test_sweep_connectivity.py::test_sweep_connectivity[c12_3d_four_supports] 
+PASSED tests/toporlogy/test_sweep_connectivity.py::test_sweep_connectivity[c13_3d_obstacle_three_loads] 
+PASSED tests/toporlogy/test_flow.py::test_nf6_published_objectives[pipe_bend_re100] 
+PASSED tests/toporlogy/test_sweep_connectivity.py::test_sweep_connectivity[c14_3d_close_OC] 
+PASSED tests/toporlogy/test_sweep_post.py::test_sweep_post_analytic[p01_sphere] 
+PASSED tests/toporlogy/test_sweep_post.py::test_sweep_post_analytic[p02_tube] 
+PASSED tests/toporlogy/test_sweep_post.py::test_sweep_post_analytic[p03_plate_bore] 
+PASSED tests/toporlogy/test_sweep_post.py::test_sweep_post_analytic[p04_l_bracket] 
+XFAIL tests/toporlogy/test_sweep_post.py::test_sweep_post_analytic[p05_thin_plate] 
+PASSED tests/toporlogy/test_sweep_post.py::test_sweep_post_analytic[p06_lattice] 
+PASSED tests/toporlogy/test_sweep_post.py::test_sweep_post_analytic[p07_cavity] 
+XFAIL tests/toporlogy/test_sweep_post.py::test_sweep_post_real[r1_cantilever] 
+PASSED tests/toporlogy/test_flow.py::test_nf6_published_objectives[pipe_bend_re500] 
+XFAIL tests/toporlogy/test_sweep_post.py::test_sweep_post_real[r2_mbb] 
+PASSED tests/toporlogy/test_lattice.py::test_lt9b_post_hoc_octet_with_thinner_struts 
+SKIPPED tests/toporlogy/test_post_cantilever.py::test_cantilever_full_chain 
+SKIPPED tests/toporlogy/test_post_verify.py::test_gmsh_tet_mesh_of_sphere 
+XFAIL tests/toporlogy/test_sweep_post.py::test_sweep_post_real[r3_bores] 
+PASSED tests/toporlogy/test_sweep_post.py::test_sweep_post_real[r5_onebody] 
+SKIPPED tests/toporlogy/test_t10_convergence.py::test_the_same_cantilever_converges_on_fine_meshes_and_not_on_coarse_ones 
+XFAIL tests/toporlogy/test_sweep_post.py::test_sweep_post_real[r4_robust] 
+PASSED tests/toporlogy/test_truss_layout.py::test_tl3_michell_cantilever_on_a_circle 
+====== 73 passed, 19 skipped, 8 xfailed, 28 warnings in 967.44s (0:16:07) ======
+SKIPPED [4] tests/toporlogy/test_fem_rates_investigation.py:364: could not import 'psutil': No module named 'psutil'
+SKIPPED [12] tests/toporlogy/test_fem_rates_investigation.py:292: could not import 'psutil': No module named 'psutil'
+SKIPPED [1] tests/toporlogy/test_post_cantilever.py:24: could not import 'gmsh': No module named 'gmsh'
+SKIPPED [1] tests/toporlogy/test_post_verify.py:77: could not import 'gmsh': No module named 'gmsh'
+SKIPPED [1] tests/toporlogy/test_t10_convergence.py:112: could not import 'gmsh': No module named 'gmsh'
+
+## The sixteen that need psutil, at 2eca217, same versions
+PASSED tests/toporlogy/test_fem_rates_investigation.py::test_f4_0_historical_rates_reproduce_and_runs_are_bitwise_identical[T4-ns0] 
+PASSED tests/toporlogy/test_fem_rates_investigation.py::test_f4_0_historical_rates_reproduce_and_runs_are_bitwise_identical[T10-ns1] 
+XFAIL tests/toporlogy/test_fem_rates_investigation.py::test_f4_1_i_interpolation_rate_matches_galerkin_rate_at_the_historical_pair[T4] 
+PASSED tests/toporlogy/test_fem_rates_investigation.py::test_f4_1_ii_iii_interpolation_rate_reaches_the_asymptotic_window[T4] 
+PASSED tests/toporlogy/test_fem_rates_investigation.py::test_f4_1_i_interpolation_rate_matches_galerkin_rate_at_the_historical_pair[T10] 
+PASSED tests/toporlogy/test_fem_rates_investigation.py::test_f4_1_ii_iii_interpolation_rate_reaches_the_asymptotic_window[T10] 
+PASSED tests/toporlogy/test_fem_rates_investigation.py::test_f4_2_error_norm_and_load_quadrature_do_not_change_the_rate[T10-ns1] 
+XFAIL tests/toporlogy/test_fem_rates_investigation.py::test_f4_3_rate_scatter_over_mesh_draws_and_undistorted_mesh[T10-ns1] 
+PASSED tests/toporlogy/test_fem_rates_investigation.py::test_f4_3b_undistorted_mesh_rate[T4-ns0] 
+PASSED tests/toporlogy/test_fem_rates_investigation.py::test_f4_3b_undistorted_mesh_rate[T10-ns1] 
+PASSED tests/toporlogy/test_fem_rates_investigation.py::test_f4_4_further_solved_levels[T4] 
+PASSED tests/toporlogy/test_fem_rates_investigation.py::test_f4_4_further_solved_levels[T10] 
+[gw0] node down: Not properly terminated
+FAILED tests/toporlogy/test_fem_rates_investigation.py::test_f4_2_error_norm_and_load_quadrature_do_not_change_the_rate[T4-ns0] 
+[gw1] node down: Not properly terminated
+FAILED tests/toporlogy/test_fem_rates_investigation.py::test_f4_4b_third_solved_level_when_memory_allows[T4] 
+[gw2] [ 93%] PASSED tests/toporlogy/test_fem_rates_investigation.py::test_f4_3_rate_scatter_over_mesh_draws_and_undistorted_mesh[T4-ns0] 
+[gw2] [100%] PASSED tests/toporlogy/test_fem_rates_investigation.py::test_f4_4b_third_solved_level_when_memory_allows[T10] 
+[gw0] linux -- Python 3.12.3 …/python
+[gw1] linux -- Python 3.12.3 …/python
+============= 2 failed, 12 passed, 2 xfailed in 333.86s (0:05:33) ==============
+Both failures are workers stopped for lack of memory. Alone, test_f4_2_error_norm_and_load_quadrature_do_not_change_the_rate[T4-ns0] passes; test_f4_4b_third_solved_level_when_memory_allows[T4] is stopped again: not run.

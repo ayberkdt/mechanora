@@ -1,0 +1,169 @@
+...F..FF.F                                                               [100%]
+=================================== FAILURES ===================================
+____ test_st3_a_double_frequency_has_a_derivative_when_both_modes_are_taken ____
+
+    def test_st3_a_double_frequency_has_a_derivative_when_both_modes_are_taken() -> None:
+        v = [DesignVariable("t0", 0.5, 1.5), DesignVariable("t90", 0.5, 1.5)]
+        mesh = flat_rectangle(200.0, 200.0, 8, 8)
+        model = LaminateModel(mesh, LayUp((Layer(CFRP, 0.0, "t0"), Layer(CFRP, 90.0, "t90"))), v,
+                              held(mesh, {"left": (1, 2, 3), "right": (1, 2, 3), "bottom": (0, 2, 4), "top": (0, 2, 4)}))
+        x, out = np.array([0.5, 0.5]), {}
+        for n in (2, 3):                                                                 # (1,1) | (1,2) and (2,1) coincide
+            st = _study(model, np.zeros(model.shell.ndof), [LaminateMass(), FrequencyRatio(700.0, n, 4.0)])
+            ev = st.evaluate(x)
+            fd = _differences(st, x, 1e-4)
+            out[n] = float(np.abs(ev.dg[0] - fd[1]).max() / np.abs(fd[1]).max())
+            f = st.constraints[0].response.last                                          # type: ignore[attr-defined]
+        print("ST3 frequencies", f, "errors", out)
+>       assert abs(f[1] / f[2] - 1) <= 1e-9 and out[3] <= 1e-6 and out[2] >= 1e-2
+E       assert (np.float64(0.00010855537816223393) <= 1e-09)
+E        +  where np.float64(0.00010855537816223393) = abs(((np.float64(512.8862317885113) / np.float64(512.9419143920034)) - 1))
+
+tests/toporlogy/test_laminate_study.py:125: AssertionError
+----------------------------- Captured stdout call -----------------------------
+ST3 frequencies [179.33305683 512.88623179 512.94191439] errors {2: 2.70355981480731e-05, 3: 1.0455386804832426e-11}
+__________________ test_st6_the_lightest_laminate_that_holds ___________________
+
+    def test_st6_the_lightest_laminate_that_holds() -> None:
+        N = np.array([900.0, -250.0, 350.0])
+    
+        def lam(t: np.ndarray) -> Laminate:
+            half = [(0.0, t[0]), (45.0, t[1]), (-45.0, t[2]), (90.0, t[3])]
+            return Laminate(tuple(Ply(CFRP.stiffness, a, float(q)) for a, q in half + half[::-1]))
+    
+        def worst(t: np.ndarray) -> float:
+            return float(first_ply_failure(lam(t), STRENGTH, "hashin", N).index.max())
+        runs = [minimize(lambda t: t.sum(), s, bounds=[(0.02, 3.0)] * 4, method="SLSQP", options={"ftol": 1e-12, "maxiter": 300},
+                         constraints=[{"type": "ineq", "fun": lambda t: 1 - first_ply_failure(lam(t), STRENGTH, "hashin",
+                                                                                              N).index.ravel()}])
+                for s in ([0.8] * 4, [0.3, 1.0, 1.0, 0.3], [1.0, 0.2, 0.2, 1.0])]
+        best = min(q.fun for q in runs if worst(q.x) <= 1 + 1e-6)
+        mesh = flat_rectangle(100.0, 100.0, 4, 4)
+        model = LaminateModel(mesh, LayUp((Layer(CFRP, 0.0, "a"), Layer(CFRP, 45.0, "b"), Layer(CFRP, -45.0, "c"),
+                                           Layer(CFRP, 90.0, "d")), True),
+                              [DesignVariable(k, 0.02, 3.0) for k in "abcd"],
+                              [0, 1, 2, 3, 4, 6 * 4 + 1])                                 # statically determined
+        F = sum(model.shell.line_load(mesh.node_sets[k], f) for k, f in
+                (("right", (N[0] * 100, N[2] * 100, 0)), ("left", (-N[0] * 100, -N[2] * 100, 0)),
+                 ("top", (N[2] * 100, N[1] * 100, 0)), ("bottom", (-N[2] * 100, -N[1] * 100, 0))))
+        st = laminate_study(model, F, LaminateMass(),
+                            [Constraint(Aggregated(PlyIndex("hashin"), "pnorm", 20.0, adaptive=0.5), 1.0)], MMA(move=0.05))
+        r = st.run(np.full(4, 0.3), 200, 1e-5)
+        t = st.interp(torch.tensor(r.x)).numpy()
+        print("ST6", t, t.sum() / best - 1, worst(t), r.iterations, r.termination)
+>       assert abs(t.sum() / best - 1) <= 0.005 and worst(t) <= 1.002
+E       assert (np.float64(0.07589530902045971) <= 0.005)
+E        +  where np.float64(0.07589530902045971) = abs(((np.float64(0.7546846414134523) / np.float64(0.7014480266677144)) - 1))
+E        +    where np.float64(0.7546846414134523) = <built-in method sum of numpy.ndarray object at 0x7f30a95e7f90>()
+E        +      where <built-in method sum of numpy.ndarray object at 0x7f30a95e7f90> = array([0.49768824, 0.05340201, 0.18359439, 0.02      ]).sum
+
+tests/toporlogy/test_laminate_study.py:200: AssertionError
+----------------------------- Captured stdout call -----------------------------
+ST6 [0.49768824 0.05340201 0.18359439 0.02      ] 0.07589530902045971 0.9676538408952983 200 max_iter
+_______________ test_st7_the_model_is_the_shell_of_its_laminates _______________
+
+    def test_st7_the_model_is_the_shell_of_its_laminates() -> None:
+        model, F = _two_zones()
+        p = np.array([31.0, -12.0, 0.2, 0.35, 0.6])
+        physics = LaminatePhysics(model, [-40.0, 15.0], [3.0, 0.0])
+        U = physics.solve(torch.tensor(p), F).numpy()
+        s = LaminatedShell(model.shell.mesh, model.sections(p), model.shell.fixed, section_of=model.zone_of)
+        for c, (T0, T1) in enumerate(((-40.0, 3.0), (15.0, 0.0))):
+            u = s.solve(1.0, F[:, c] + s.thermal_load(T0, T1)).numpy()
+>           assert np.abs(U[:, c] - u).max() <= 1e-11 * np.abs(u).max()
+E           AssertionError: assert np.float64(1.3440057955449447e-09) <= (1e-11 * np.float64(49.76435402981619))
+E            +  where np.float64(1.3440057955449447e-09) = <built-in method max of numpy.ndarray object at 0x7f30a9310e70>()
+E            +    where <built-in method max of numpy.ndarray object at 0x7f30a9310e70> = array([0.00000000e+00, 0.00000000e+00, 0.00000000e+00, 0.00000000e+00,\n       0.00000000e+00, 0.00000000e+00, 7.755341...626e-12,\n       1.48550505e-10, 8.13651369e-11, 1.34400580e-09, 7.92232946e-12,\n       7.05385750e-12, 1.68938474e-12]).max
+E            +      where array([0.00000000e+00, 0.00000000e+00, 0.00000000e+00, 0.00000000e+00,\n       0.00000000e+00, 0.00000000e+00, 7.755341...626e-12,\n       1.48550505e-10, 8.13651369e-11, 1.34400580e-09, 7.92232946e-12,\n       7.05385750e-12, 1.68938474e-12]) = <ufunc 'absolute'>((array([ 0.00000000e+00,  0.00000000e+00,  0.00000000e+00,  0.00000000e+00,\n        0.00000000e+00,  0.00000000e+00,  5...2,\n       -7.14241709e+00,  6.13233955e+00, -4.92943210e+01,  1.55260514e-01,\n        4.53113955e-01,  2.71823026e-02]) - array([ 0.00000000e+00,  0.00000000e+00,  0.00000000e+00,  0.00000000e+00,\n        0.00000000e+00,  0.00000000e+00,  5...2,\n       -7.14241709e+00,  6.13233955e+00, -4.92943210e+01,  1.55260514e-01,\n        4.53113955e-01,  2.71823026e-02])))
+E            +        where <ufunc 'absolute'> = np.abs
+E            +  and   np.float64(49.76435402981619) = <built-in method max of numpy.ndarray object at 0x7f30a9310ed0>()
+E            +    where <built-in method max of numpy.ndarray object at 0x7f30a9310ed0> = array([0.00000000e+00, 0.00000000e+00, 0.00000000e+00, 0.00000000e+00,\n       0.00000000e+00, 0.00000000e+00, 5.220566...904e-02,\n       7.14241709e+00, 6.13233955e+00, 4.92943210e+01, 1.55260514e-01,\n       4.53113955e-01, 2.71823026e-02]).max
+E            +      where array([0.00000000e+00, 0.00000000e+00, 0.00000000e+00, 0.00000000e+00,\n       0.00000000e+00, 0.00000000e+00, 5.220566...904e-02,\n       7.14241709e+00, 6.13233955e+00, 4.92943210e+01, 1.55260514e-01,\n       4.53113955e-01, 2.71823026e-02]) = <ufunc 'absolute'>(array([ 0.00000000e+00,  0.00000000e+00,  0.00000000e+00,  0.00000000e+00,\n        0.00000000e+00,  0.00000000e+00,  5...2,\n       -7.14241709e+00,  6.13233955e+00, -4.92943210e+01,  1.55260514e-01,\n        4.53113955e-01,  2.71823026e-02]))
+E            +        where <ufunc 'absolute'> = np.abs
+
+tests/toporlogy/test_laminate_study.py:212: AssertionError
+______________________________ test_st9_refusals _______________________________
+
+    def test_st9_refusals() -> None:
+        mesh = flat_rectangle(1.0, 1.0, 1, 1)
+        v = [DesignVariable("a", -90, 90)]
+        with pytest.raises(ValueError, match="not declared"):
+            LaminateModel(mesh, LayUp((Layer(CFRP, "b", 0.1),)), v)
+        with pytest.raises(ValueError, match="not used"):
+            LaminateModel(mesh, LayUp((Layer(CFRP, 0.0, 0.1),)), v)
+        with pytest.raises(ValueError, match="only an angle"):
+            LaminateModel(mesh, LayUp((Layer(CFRP, 0.0, "-a"),)), [DesignVariable("a", 0.1, 1)])
+        with pytest.raises(ValueError, match="must be positive"):
+            LaminateModel(mesh, LayUp((Layer(CFRP, 0.0, "a"),)), [DesignVariable("a", 0.0, 1)])
+        with pytest.raises(ValueError, match="continuous"):
+            LaminateModel(mesh, LayUp((Layer(CFRP, "a", 0.1),)), [DesignVariable("a", 0, 90, "integer")])
+        with pytest.raises(TypeError, match="ElasticTensor"):
+            PlyMaterial("carbon")                                                         # type: ignore[arg-type]
+        with pytest.raises(ValueError, match="at least one Layer"):
+            LayUp(())
+        bare = PlyMaterial(CFRP.stiffness)
+        model = LaminateModel(mesh, LayUp((Layer(bare, "a", 0.1),)), v, held(mesh, {"left": tuple(range(6))}))
+        p, U = torch.tensor([10.0], dtype=torch.float64), torch.zeros(model.shell.ndof, 1, dtype=torch.float64)
+        ctx = EvalContext(None, None, p, U, physics=LaminatePhysics(model))                               # type: ignore[arg-type]
+        for r, word in ((LaminateMass(), "density"), (FrequencyRatio(1.0), "density"), (PlyIndex(), "strength"),
+                        (InterlaminarIndex(), "strength")):
+>           with pytest.raises(ValueError, match=word):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AssertionError: Regex pattern did not match.
+E             Expected regex: 'strength'
+E             Actual message: 'cannot reshape array of size 0 into shape (0,newaxis)'
+
+tests/toporlogy/test_laminate_study.py:268: AssertionError
+=============================== warnings summary ===============================
+tests/toporlogy/test_laminate_study.py::test_st6_the_lightest_laminate_that_holds
+  src/toporlogy/optimization/study.py:524: MMASubproblemWarning: MMA step 77: the subproblem dual did not converge (ABNORMAL: , 5 L-BFGS-B iterations, residual 3.97e-02 > 1.2e-06); the step uses the last multipliers
+    xnew = self.optimizer.step(x, ev.f0, ev.df0, ev.g, ev.dg, cfn)
+
+tests/toporlogy/test_laminate_study.py::test_st6_the_lightest_laminate_that_holds
+  src/toporlogy/optimization/study.py:524: MMASubproblemWarning: MMA step 83: the subproblem dual did not converge (ABNORMAL: , 9 L-BFGS-B iterations, residual 3.60e-03 > 1.3e-06); the step uses the last multipliers
+    xnew = self.optimizer.step(x, ev.f0, ev.df0, ev.g, ev.dg, cfn)
+
+tests/toporlogy/test_laminate_study.py::test_st6_the_lightest_laminate_that_holds
+  src/toporlogy/optimization/study.py:524: MMASubproblemWarning: MMA step 181: the subproblem dual did not converge (ABNORMAL: , 9 L-BFGS-B iterations, residual 4.70e-03 > 1.4e-06); the step uses the last multipliers
+    xnew = self.optimizer.step(x, ev.f0, ev.df0, ev.g, ev.dg, cfn)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+==================================== PASSES ====================================
+____________________ test_st2_derivatives_of_all_responses _____________________
+----------------------------- Captured stdout call -----------------------------
+ST2 {'mass': '3.0e-13', 'hashin': '7.6e-05', 'tsai_wu': '3.5e-09', 'interlaminar_index_pnorm': '5.1e-09', 'frequency_ratio': '1.6e-11', 'buckling_ratio': '1.4e-09', 'displacement_ratio': '7.2e-09', 'compliance': '8.6e-09'} {'mass': 0.00022127180878866816, 'hashin': 0.4496236380970151, 'tsai_wu': 0.48399331830176007, 'interlaminar_index_pnorm': 0.018676008479862165, 'frequency_ratio': 0.008394304998745073, 'buckling_ratio': 3.731951101580518, 'displacement_ratio': 3.5803150310607537, 'compliance': 5679.746194448056}
+_________________ test_st4_the_angle_of_the_highest_frequency __________________
+----------------------------- Captured stdout call -----------------------------
+ST4 44.99933444922495 4 design_change 338.72629425014424 337.35418220002134
+_______________ test_st5_the_lightest_plate_that_does_not_buckle _______________
+----------------------------- Captured stdout call -----------------------------
+ST5 [0.31175032 1.11705812] -0.0015985512257051804 closed form factor 0.9949597037460585 design_change
+_______________ test_st8_interlaminar_index_of_the_nafems_strip ________________
+----------------------------- Captured stdout call -----------------------------
+ST8 0.9945899227817478
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+============================= slowest 6 durations ==============================
+50.47s call     tests/toporlogy/test_laminate_study.py::test_st6_the_lightest_laminate_that_holds
+11.95s call     tests/toporlogy/test_laminate_study.py::test_st5_the_lightest_plate_that_does_not_buckle
+3.41s call     tests/toporlogy/test_laminate_study.py::test_st4_the_angle_of_the_highest_frequency
+2.70s call     tests/toporlogy/test_laminate_study.py::test_st2_derivatives_of_all_responses
+0.45s call     tests/toporlogy/test_laminate_study.py::test_st3_a_double_frequency_has_a_derivative_when_both_modes_are_taken
+0.21s call     tests/toporlogy/test_laminate_study.py::test_st1_ply_index_of_constant_strains_is_that_of_laminate_theory[hashin]
+=========================== short test summary info ============================
+PASSED tests/toporlogy/test_laminate_study.py::test_st1_ply_index_of_constant_strains_is_that_of_laminate_theory[hashin]
+PASSED tests/toporlogy/test_laminate_study.py::test_st1_ply_index_of_constant_strains_is_that_of_laminate_theory[tsai_wu]
+PASSED tests/toporlogy/test_laminate_study.py::test_st2_derivatives_of_all_responses
+PASSED tests/toporlogy/test_laminate_study.py::test_st4_the_angle_of_the_highest_frequency
+PASSED tests/toporlogy/test_laminate_study.py::test_st5_the_lightest_plate_that_does_not_buckle
+PASSED tests/toporlogy/test_laminate_study.py::test_st8_interlaminar_index_of_the_nafems_strip
+FAILED tests/toporlogy/test_laminate_study.py::test_st3_a_double_frequency_has_a_derivative_when_both_modes_are_taken
+FAILED tests/toporlogy/test_laminate_study.py::test_st6_the_lightest_laminate_that_holds
+FAILED tests/toporlogy/test_laminate_study.py::test_st7_the_model_is_the_shell_of_its_laminates
+FAILED tests/toporlogy/test_laminate_study.py::test_st9_refusals - AssertionE...
+4 failed, 6 passed, 3 warnings in 70.00s (0:01:10)

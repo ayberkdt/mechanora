@@ -17,7 +17,7 @@ jobs:
   test:
     name: ${{ matrix.os }} / Python ${{ matrix.python }}
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 90                     # Windows took 36 min on 3 Dec 2026; about 500 tests were added since
+    timeout-minutes: 90                     # one worker took 38 to 42 min on 23 Dec 2026, before 1236 more tests
     strategy:
       fail-fast: false
       matrix:
@@ -58,7 +58,8 @@ jobs:
       - name: Tests (not slow)
         env:
           TOPORLOGY_ENV_REPORT: env-report-${{ matrix.os }}-py${{ matrix.python }}.json
-        run: python -m pytest tests/toporlogy -m "not slow" -q
+          OMP_NUM_THREADS: "1"              # one worker per core instead
+        run: python -m pytest tests/toporlogy -m "not slow" -q -n auto --dist loadfile
 
       - name: Keep the environment and verification report
         if: always()

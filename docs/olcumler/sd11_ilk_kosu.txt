@@ -1,0 +1,125 @@
+IP1 200.0 exact 0.9344207967704149 path 0.9315112772605045 -0.0031137144207046275 bifurcation 1.0001749367950434 linear 9.483662788813671 zone 0 layer 0 fibre_compression limit
+FIP1 60.0 exact 0.7051349256738815 path 0.7034970152554164 -0.002322832636462824 bifurcation 0.9973308305909708 linear 1.422549418338061 zone 0 layer 0 fibre_compression limit
+.IP1 60.0 exact 0.7037835548879707 path 0.7009513879912032 -0.004024201584560183 bifurcation 0.9973308305909708 linear 4.267648255005547 zone 0 layer 0 fibre_compression limit
+.IP2 -3.3306690738754696e-16 [4.1156010932574816e-08, 4.441583967285112e-08] reached {'delamination': 1.658, 'zone 0 layer 0 fibre_compression': 2.61, 'zone 0 layer 0 matrix_tension': 2.971, 'zone 0 layer 1 fibre_compression': 2.613, 'zone 0 layer 1 matrix_tension': 2.985, 'zone 0 layer 3 fibre_compression': 1.981, 'zone 0 layer 3 matrix_tension': 2.887, 'zone 0 wrinkling': 2.295, 'zone 0 dimpling': 1.778, 'zone 0 core shear': 1.992} delamination
+.IP3 8 limits, largest difference 0.5555547973315434 range
+FIP4 1.234607182177925 0.0020329604566831083 0.7851037446074502 -1.1102230246251565e-16
+FIP5 tips over at 1.5 of the closed form; symmetric limit 4.881069923166345 linear 1.0419077562170496 range deflection [8.11794383 8.13262541 8.14715564]
+FIP6
+   imperfect_2 failed, imperfect_3 failed
+   [-45/45/0/90], core 21: mass 0.001078 (+8.2%), smallest capacity 1.326 (frequency_ratio)
+   launch_1, 0.5 out of flat: delamination_index at 1.89 times the load, 1.5 required; bifurcation of the perfect shell 4.01
+   launch_1, 0.5 out of flat: zone 0 dimpling at 1.31 times the load, 1.5 required; bifurcation of the perfect shell 3.95
+   launch_1, 8 out of flat: delamination_index at 1.46 times the load, 1.5 required; bifurcation of the perfect shell 4.01
+..PN5 {'bifurcation': 3.132510041462958, 'amplitude_mm': 0.5, 'reached': {'delamination': 1.6595997800769577, 'dimpling': 1.779309717442848, 'core shear': 1.9916080667612164, 'first ply': 1.981516134966606, 'wrinkling': 2.2949299528487077, 'crimping': None}, 'first': 'delamination', 'factor': 1.6595997800769577, 'capacity': 1.1063998533846384, 'deflection_mm': 4.594418582414308, 'rotation': 0.02616783933135389} deflection [ 0.0603  0.0506  0.0409  0.0314  0.022   0.0126  0.0032 -0.0064 -0.0164
+ -0.0271] first ply failure of the linear analysis 2.5631599267906138
+.
+=================================== FAILURES ===================================
+___________________ test_ip1_crooked_column[200.0-60.0-0.2] ____________________
+
+L = 200.0, crush = 60.0, a0 = 0.2
+
+    @pytest.mark.parametrize(("L", "crush", "a0"), [(200.0, 60.0, 0.2), (60.0, 100.0, 0.1), (60.0, 300.0, 0.5)])
+    def test_ip1_crooked_column(L: float, crush: float, a0: float) -> None:
+        """P/t + 6 P a/t² = strength with a = a₀/(1 − P/P_cr): the formula of Ayrton, Perry and Robertson."""
+        t, D = 2.0, E * 8.0 / 12 / (1 - NU ** 2)
+        P0 = np.pi ** 2 * D / L ** 2
+        exact = brentq(lambda P: P / t + 6 * P * a0 / (1 - P / P0) / t ** 2 - crush, 0.0, P0 * (1 - 1e-12)) / P0
+        mesh = flat_rectangle(L, W, 60, 1)
+        st = strip(mesh, t, crush, lambda s: s.line_load(mesh.node_sets["right"], (-P0 * W, 0, 0)))
+        r = imperfect_panel(st, [t], 0, a0, upto=1.0, steps=40)
+        linear = 1.0 / max(1 / v for v in exact_margins(st, [t]).values())
+        print("IP1", L, "exact", exact, "path", r.factor, r.factor / exact - 1, "bifurcation", r.bifurcation, "linear", linear, r.first, r.ended)
+        assert abs(r.factor / exact - 1) <= 0.005 and abs(r.bifurcation - 1) <= 0.005 and r.ended == "limit"
+>       assert "fibre_compression" in str(r.first) and min(linear, r.bifurcation) >= 1.1 * r.factor
+E       AssertionError: assert ('fibre_compression' in 'zone 0 layer 0 fibre_compression' and 1.0001749367950434 >= (1.1 * 0.9315112772605045))
+E        +  where 'zone 0 layer 0 fibre_compression' = str('zone 0 layer 0 fibre_compression')
+E        +    where 'zone 0 layer 0 fibre_compression' = ImperfectPanel(case=0, amplitude=0.2, bifurcation=1.0001749367950434, points=[(0.025, 0.005131952427407495, 8.05091815...: 0.9315112772605045, 'zone 0 layer 0 matrix_tension': None, 'zone 0 layer 0 matrix_compression': None}, ended='limit').first
+E        +  and   1.0001749367950434 = min(9.483662788813671, 1.0001749367950434)
+E        +    where 1.0001749367950434 = ImperfectPanel(case=0, amplitude=0.2, bifurcation=1.0001749367950434, points=[(0.025, 0.005131952427407495, 8.05091815...: 0.9315112772605045, 'zone 0 layer 0 matrix_tension': None, 'zone 0 layer 0 matrix_compression': None}, ended='limit').bifurcation
+E        +  and   0.9315112772605045 = ImperfectPanel(case=0, amplitude=0.2, bifurcation=1.0001749367950434, points=[(0.025, 0.005131952427407495, 8.05091815...: 0.9315112772605045, 'zone 0 layer 0 matrix_tension': None, 'zone 0 layer 0 matrix_compression': None}, ended='limit').factor
+
+tests/toporlogy/test_imperfect_panel.py:64: AssertionError
+_________________ test_ip3_small_loads_are_the_linear_analysis _________________
+
+    def test_ip3_small_loads_are_the_linear_analysis() -> None:
+        """Every limit of a sandwich plate under pressure and compression, with almost no imperfection."""
+        build = builder((8, 6), lambda m: [c for c in several(m) if not c.key.endswith("ratio")] + [
+            Constraint(FrequencyRatio(10.0, 1), 1.0)], Nx=-12.0, p=0.003)
+        st, v = build((45.0, -45.0), 5.0)
+        st.F = st.F.sum(axis=1, keepdims=True)
+        m, r = exact_margins(st, v), imperfect_panel(st, v, 0, 1e-6, upto=1e-3, steps=1)
+        err = {k: r.indices[k][0] / 1e-3 * m[k] * c.upper - 1 for c in st.constraints if (k := c.key) in r.indices and m[k] < 1e6}
+        print("IP3", len(err), "limits, largest difference", max(map(abs, err.values())), r.ended)
+>       assert len(err) >= 10 and max(map(abs, err.values())) <= 1e-3 and set(r.indices) == {k for k in m if k.startswith("zone")}
+E       AssertionError: assert (8 >= 10)
+E        +  where 8 = len({'zone 0 layer 0 fibre_compression': -0.5554827467138617, 'zone 0 layer 0 matrix_compression': -0.5555513481408316, 'zone 0 layer 1 fibre_compression': -0.5554820649610145, 'zone 0 layer 1 matrix_compression': -0.5555513692713177, ...})
+
+tests/toporlogy/test_imperfect_panel.py:111: AssertionError
+_______________________ test_ip4_temperature_and_gravity _______________________
+
+    def test_ip4_temperature_and_gravity() -> None:
+        """A strip that can expand freely does not notice 80 K; gravity of a lying strip is a pressure."""
+        mesh, t = flat_rectangle(60.0, W, 30, 1), 2.0
+    
+        def push(s: LaminatedShell) -> np.ndarray:
+            return s.line_load(mesh.node_sets["right"], (-80.0 * W, 0, 0))
+        a = imperfect_panel(strip(mesh, t, 100.0, push), [t], 0, 0.1, upto=1.6, steps=16)
+        b = imperfect_panel(strip(mesh, t, 100.0, push, dT0=[80.0]), [t], 0, 0.1, upto=1.6, steps=16)
+        g = 2.7e-9 * t * 9.81e6
+        c = imperfect_panel(strip(mesh, t, 100.0, push, gravity=[[0, 0, -9.81e6]]), [t], 0, 0.1, upto=1.6, steps=16)
+        d = imperfect_panel(strip(mesh, t, 100.0, lambda s: push(s) + s.surface_load((0, 0, -g))), [t], 0, 0.1, upto=1.6, steps=16)
+        print("IP4", a.factor, b.factor / a.factor - 1, c.factor, d.factor / c.factor - 1)
+>       assert abs(b.factor / a.factor - 1) <= 1e-6 and abs(d.factor / c.factor - 1) <= 1e-6 and c.factor < 0.99 * a.factor
+E       AssertionError: assert (0.0020329604566831083 <= 1e-06)
+E        +  where 0.0020329604566831083 = abs(((1.2371170897588297 / 1.234607182177925) - 1))
+E        +    where 1.2371170897588297 = ImperfectPanel(case=0, amplitude=0.1, bifurcation=1.7551160016356944, points=[(0.1, 0.12151387013809344, 0.00030450965...: 1.2371170897588297, 'zone 0 layer 0 matrix_tension': None, 'zone 0 layer 0 matrix_compression': None}, ended='limit').factor
+E        +    and   1.234607182177925 = ImperfectPanel(case=0, amplitude=0.1, bifurcation=1.7551160016357772, points=[(0.1, 0.006246842573412571, 0.0003160647...': 1.234607182177925, 'zone 0 layer 0 matrix_tension': None, 'zone 0 layer 0 matrix_compression': None}, ended='limit').factor
+
+tests/toporlogy/test_imperfect_panel.py:128: AssertionError
+_________________________ test_ip5_an_arch_that_jumps __________________________
+
+    def test_ip5_an_arch_that_jumps() -> None:
+        """Sine arch under a sine load: it tips over sideways when its thrust is the second Euler load, at 20 % of the limit
+        load of the symmetric path. A tiny imperfection has to find that, and the solver must not go on from the far side."""
+        L, h0, t = 200.0, 4.0, 1.0
+        D = E * t ** 3 / 12 / (1 - NU ** 2)
+        A = 12 * D / t ** 2
+    
+        def q(a: float) -> float:
+            return -(np.pi / L) ** 4 * (D * (a - h0) + A / 4 * (a * a - h0 * h0) * a)
+        tip, top = q(np.sqrt(h0 * h0 - 16 * D / A)), q(np.sqrt((h0 * h0 - 4 * D / A) / 3))
+        mesh = parametric_surface(lambda s, r: (L * s, W * r, h0 * np.sin(np.pi * s)), 60, 1)
+    
+        def press(s: LaminatedShell) -> np.ndarray:
+            p = np.sin(np.pi * mesh.nodes[mesh.facets].mean(axis=1)[:, 0] / L) * tip
+            return s.surface_load(np.stack([0 * p, 0 * p, -p], 1))
+        r = imperfect_panel(strip(mesh, t, 1e9, press, ends=(0, 2)), [t], 0, 1e-3, upto=1.5, steps=15)
+        x = np.array(r.points)
+        print("IP5 tips over at", r.factor, "of the closed form; symmetric limit", top / tip, "linear", r.bifurcation, r.ended, "deflection", x[-3:, 1])
+>       assert r.ended == "equilibrium" and r.first is None and 0.95 <= r.factor <= 1.005 and top / tip > 4
+E       AssertionError: assert ('range' == 'equilibrium'
+E         
+E         - equilibrium
+E         + range)
+
+tests/toporlogy/test_imperfect_panel.py:150: AssertionError
+=============================== warnings summary ===============================
+tests/toporlogy/test_imperfect_panel.py::test_ip2_the_panel_by_two_codes
+  tests/toporlogy/test_imperfect_panel.py:92: ValidityWarning: the surface turns by 11 degrees: the theory of moderate rotations is left
+    r = imperfect_panel(*cp.study_of(p, half, core), 0, 0.5, upto=float(old["f"][-1]), steps=20, stop="all")
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+FAILED tests/toporlogy/test_imperfect_panel.py::test_ip1_crooked_column[200.0-60.0-0.2]
+FAILED tests/toporlogy/test_imperfect_panel.py::test_ip3_small_loads_are_the_linear_analysis
+FAILED tests/toporlogy/test_imperfect_panel.py::test_ip4_temperature_and_gravity
+FAILED tests/toporlogy/test_imperfect_panel.py::test_ip5_an_arch_that_jumps
+4 failed, 6 passed, 7 deselected, 1 warning in 49.27s

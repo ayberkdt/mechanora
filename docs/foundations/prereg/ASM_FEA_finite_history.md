@@ -90,3 +90,6 @@ are exact, and the SI and mm–MPa results agree. These checks also discharge AS
 quadratic Newton regime). Level: L2 (FE agreement on homogeneous and patch states; no non-homogeneous mesh-convergence
 study against an external code). Not shown: FE08 (mixed u–p), follower loads, plane stress, design sensitivities.
 V: none.
+
+**Note of 2026-12-24:** A03 passes with its thresholds since `HistoryProblem` starts from the tangent or the last increment
+(`SE3_history_newton.md`): F1 6.7e-12, Mooney–Rivlin with steps of 0.05 in λ 1.2e-13. The marker and the ledger entry were removed.

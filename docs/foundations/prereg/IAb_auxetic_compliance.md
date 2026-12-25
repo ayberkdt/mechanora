@@ -47,3 +47,9 @@ record: IAc.
 A later re-run of the whole file in parallel with four other optimisation files and the clean suite hit the
 project-wide pytest timeout of 900 s (IB2 takes 692 s alone). The slow optimisation test now carries
 `@pytest.mark.timeout(2400)`; no threshold, input or assertion changed.
+
+### Note on other machines (23 Dec 2026)
+
+The end of this run follows the rounding errors, and on some machines the cell breaks. IB2/IB3 are therefore enforced in the
+reference environment and reported elsewhere; thresholds unchanged. Measurements: `TMD_P1_portability.md`, "Cells whose load
+path breaks".

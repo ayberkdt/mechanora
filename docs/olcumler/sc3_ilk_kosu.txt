@@ -1,0 +1,622 @@
+$ pytest tests/toporlogy/test_mesh_responses.py at a6e0a5d (first run)
+GM1 2-D von_mises ratio: value 1.1e-13, gradient 9.0e-14
+.GM1 3-D von_mises ratio: value 1.5e-14, gradient 2.5e-14
+.GM1 2-D drucker_prager ratio: value 1.6e-13, gradient 1.1e-13
+.GM1 3-D drucker_prager ratio: value 1.7e-14, gradient 2.1e-14
+.GM1 2-D tsai_wu ratio: value 6.4e-14, gradient 7.9e-14
+.GM1 3-D tsai_wu ratio: value 1.0e-14, gradient 1.2e-14
+.GM1 2-D von_mises polynomial: value 3.0e-14, gradient 2.1e-14
+.GM1 3-D von_mises polynomial: value 1.9e-14, gradient 1.2e-14
+.GM1 2-D drucker_prager polynomial: value 3.3e-14, gradient 2.0e-14
+.GM1 3-D drucker_prager polynomial: value 1.1e-14, gradient 7.2e-15
+.GM1 2-D tsai_wu polynomial: value 1.3e-14, gradient 1.3e-14
+.GM1 3-D tsai_wu polynomial: value 3.0e-15, gradient 9.4e-15
+..GM2 2-D preload None: value 4.3e-13, gradient 7.9e-14; mu [36.34850045 12.88144519  8.15594581  6.05085955]
+.GM2 3-D preload None: value 1.0e-14, gradient 1.0e-14; mu [20.97046505 15.35970797  5.7953495   5.12483926]
+.FGM2 3-D preload 1: value 1.3e-13, gradient 1.5e-13; mu [37.04431853 16.82360155  7.5932808   6.86157502]
+.FFFFFFFFFGM5 T6: buckling -4.84e-04 of the shear-soft column; frequency -1.61e-03 of the thin beam
+.GM5 Q9: buckling -2.61e-04 of the shear-soft column; frequency -1.40e-03 of the thin beam
+.GM5 Q4: buckling +1.44e-03 of the shear-soft column; frequency -6.62e-04 of the thin beam
+.F......GM9: with the displacements 7.9e-08, without 1.3e+00
+..GM10 stress: volume 0.495, aggregate 1.000, largest index in solid cells 1.081
+.GM10 column: volume 0.407, load factor 1.000 and frequency 1.026 of the demand, BucklingReliability(reliable=True, flags=(), load_factor_1=0.005682810949785341, low_density_share_1=0.33971165491872013, stress_energy_share_1=0.4618489711017767, localization_1=0.039238854514104575, mu_next=62.381852659619774)
+..F.
+=================================== FAILURES ===================================
+_______________________ test_gm2_buckling_on_a_grid[1-2] _______________________
+
+dim = 2, preload = 1
+
+    @pytest.mark.parametrize("dim", [2, 3])
+    @pytest.mark.parametrize("preload", [None, 1])
+    def test_gm2_buckling_on_a_grid(dim: int, preload: int | None) -> None:
+        d, grid, m, mesh, F, x, _ = both(dim)
+    
+        def mu(ctx: EvalContext) -> torch.Tensor:
+            return buckling.inverse_load_factors(ctx, 4, 0, preload_case=preload)
+>       a, b = value_and_gradient(mu, d, grid, F, x), value_and_gradient(mu, m, mesh, F, x)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_mesh_responses.py:117: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/toporlogy/test_mesh_responses.py:72: in value_and_gradient
+    v = f(context(domain, physics, F, xt, solve))
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/toporlogy/test_mesh_responses.py:116: in mu
+    return buckling.inverse_load_factors(ctx, 4, 0, preload_case=preload)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/optimization/buckling.py:179: in inverse_load_factors
+    mu_all, modes_all = lb.modes(En, EGn, u.detach().numpy(), k_extra, KG0=KG0)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <toporlogy.fem.buckling.LinearBuckling object at 0x7f848756ad50>
+E_active = array([0.28524855, 0.89953932, 0.06443956, 0.89599371, 0.13921983,
+       0.2120598 , 0.68006036, 0.20168385, 0.321019...96, 0.61622561, 0.08182168, 0.63973535, 0.08170604,
+       0.04553346, 0.72574621, 0.7360662 , 0.76248997, 0.250449  ])
+EG_active = array([0.28524784, 0.89953922, 0.06443863, 0.89599361, 0.13921897,
+       0.21205901, 0.68006004, 0.20168306, 0.321018...43, 0.61622522, 0.08182077, 0.63973499, 0.08170512,
+       0.0455325 , 0.72574594, 0.73606593, 0.76248973, 0.25044825])
+u = array([  0.        ,   0.        ,   0.        ,   0.        ,
+         0.        ,   0.        ,   0.        ,   0.  ... -7.87082392,   7.54456917,  -8.97551121,   7.80270388,
+       -10.43993281,   8.13442649, -13.53917278,   8.85171339])
+k = 5, tol = 1e-10
+KG0 = <Compressed Sparse Row sparse matrix of dtype 'float64'
+	with 1088 stored elements and shape (144, 144)>
+
+    def modes(self, E_active: np.ndarray, EG_active: np.ndarray, u: np.ndarray, k: int = 6,
+              tol: float = 1e-10, KG0: sp.spmatrix | None = None) -> tuple[np.ndarray, np.ndarray]:
+        """The ``k`` largest μ = 1/λ (descending) and their modes (ndof, k), K-normalised.
+    
+        ``u``: reference displacements (ndof,) of the SAME moduli ``E_active``. The model's factorisation is reused
+        when it belongs to ``E_active``; otherwise K is factorised again. μ ≤ 0 means that mode does not buckle under
+        the reference load direction (tension). ``KG0``: stress stiffness of a fixed preload on the free DOFs
+        (:meth:`geometric_matrix` of its displacements); the modes are then (K + KG0)-normalised and μ refers to the
+        scaled load only (module notes). Raises ValueError if the preload alone buckles.
+        """
+        m = self.model
+        E = np.asarray(E_active, float)
+        if m._factored_E is None or m._A is None or not np.array_equal(m._factored_E, E):
+            m.factor(E)
+        A = m._A
+        assert A is not None
+        n = self._nf
+        if not 1 <= k < n - 1:
+            raise ValueError(f"need 1 <= k < {n - 1} (free DOFs − 1), got {k}")
+        Kfull = (A + A.T - sp.diags(A.diagonal())).tocsr()
+        KG = self.geometric_matrix(EG_active, u)
+        def solve(b: np.ndarray) -> np.ndarray:
+            return np.asarray(m.solver.solve(b)).reshape(-1)
+        if KG0 is not None:
+            KG0 = sp.csr_matrix(KG0)
+            if KG0.shape != (n, n):
+                raise ValueError(f"KG0 must be {n} x {n} (free DOFs)")
+            mu0 = spla.eigsh(-KG0, k=1, M=Kfull, Minv=spla.LinearOperator((n, n), matvec=solve, dtype=float),
+                             which="LA", tol=tol, v0=np.random.default_rng(0).standard_normal(n),
+                             return_eigenvectors=False)[0]
+            if mu0 >= 1.0:
+>               raise ValueError(f"the preload alone buckles (load factor 1/mu0 = {1 / mu0:.4g} <= 1)")
+E               ValueError: the preload alone buckles (load factor 1/mu0 = 0.8048 <= 1)
+
+src/toporlogy/fem/buckling.py:302: ValueError
+______________________ test_gm3_frequencies_on_a_grid[2] _______________________
+
+dim = 2
+
+    @pytest.mark.parametrize("dim", [2, 3])
+    def test_gm3_frequencies_on_a_grid(dim: int) -> None:
+        d, grid, m, mesh, F, x, D = both(dim)
+        modal = Modal(d, grid.fixed, element=grid.element, elasticity=D)
+        own = M.MeshModal(mesh)
+>       for p, nodes in ((modal, [d.n_nodes - 1]), (own, [d.n_nodes - 1])):
+                                  ^^^^^^^^^
+E       AttributeError: 'Domain' object has no attribute 'n_nodes'
+
+tests/toporlogy/test_mesh_responses.py:127: AttributeError
+______________________ test_gm3_frequencies_on_a_grid[3] _______________________
+
+dim = 3
+
+    @pytest.mark.parametrize("dim", [2, 3])
+    def test_gm3_frequencies_on_a_grid(dim: int) -> None:
+        d, grid, m, mesh, F, x, D = both(dim)
+        modal = Modal(d, grid.fixed, element=grid.element, elasticity=D)
+        own = M.MeshModal(mesh)
+>       for p, nodes in ((modal, [d.n_nodes - 1]), (own, [d.n_nodes - 1])):
+                                  ^^^^^^^^^
+E       AttributeError: 'Domain' object has no attribute 'n_nodes'
+
+tests/toporlogy/test_mesh_responses.py:127: AttributeError
+_________________ test_gm4_differences_on_distorted_meshes[T3] _________________
+
+element = 'T3'
+
+    @pytest.mark.parametrize("element", ["T3", "T6", "Q4", "Q9", "T4", "T10", "H8"])
+    def test_gm4_differences_on_distorted_meshes(element: str) -> None:
+        dom, elastic, F, D = distorted(element)
+        physics = M.MeshModal(elastic)
+        rng = np.random.default_rng(5)
+        x, d = rng.uniform(0.5, 1.0, dom.n_design), rng.normal(size=dom.n_design)
+        out = {}
+        for name, f in responses(dom, D).items():
+>           _, g = value_and_gradient(f, dom, physics, F, x)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_mesh_responses.py:171: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/toporlogy/test_mesh_responses.py:72: in value_and_gradient
+    v = f(context(domain, physics, F, xt, solve))
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/optimization/buckling.py:341: in __call__
+    mu = inverse_load_factors(ctx, self.n_modes, self.case, self.penal_g, self.E0, self.preload_case,
+src/toporlogy/optimization/buckling.py:179: in inverse_load_factors
+    mu_all, modes_all = lb.modes(En, EGn, u.detach().numpy(), k_extra, KG0=KG0)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <toporlogy.optimization.mesh_responses.MeshBuckling object at 0x7f8487449940>
+E_active = array([0.73509573, 0.73869095, 0.43493907, 0.26572528, 0.14633517,
+       0.33092143, 0.34926623, 0.14275935, 0.144190...1251417,
+       0.37993201, 0.72771251, 0.23575289, 0.28735603, 0.72885391,
+       0.42786746, 0.42728588, 0.23614103])
+EG_active = array([0.73509546, 0.73869069, 0.43493851, 0.26572455, 0.14633432,
+       0.33092076, 0.34926557, 0.14275849, 0.144190...1251378,
+       0.37993139, 0.72771224, 0.23575213, 0.28735532, 0.72885363,
+       0.42786689, 0.42728531, 0.23614026])
+u = array([ 0.        ,  0.        ,  0.        ,  0.        ,  0.        ,
+        0.        ,  0.        ,  0.        , ... -7.37759319,
+        3.84717027, -6.95491741,  4.63703985, -7.81650051,  4.87158694,
+       -9.48302229,  5.12347997])
+k = 5, tol = 1e-10
+KG0 = <Compressed Sparse Row sparse matrix of dtype 'float64'
+	with 356 stored elements and shape (64, 64)>
+
+    def modes(self, E_active: np.ndarray, EG_active: np.ndarray, u: np.ndarray, k: int = 6, tol: float = 1e-10,
+              KG0: sp.spmatrix | None = None) -> tuple[np.ndarray, np.ndarray]:
+        """The ``k`` largest μ = 1/λ (descending) and their modes (ndof, k), K-normalised; with ``KG0`` (stress
+        stiffness of a fixed preload) (K + KG0)-normalised."""
+        m = self.model
+        K, fact = m.factorized(E_active)
+        n = K.shape[0]
+        if not 1 <= k < n - 1:
+            raise ValueError(f"need 1 <= k < {n - 1} (free DOFs − 1), got {k}")
+        if KG0 is not None:
+            mu0 = largest_inverse_factors(K, sp.csr_matrix(KG0), lambda b: fact.solve(b).reshape(-1), 1, tol)[0][0]
+            if mu0 >= 1.0:
+>               raise ValueError(f"the preload alone buckles (load factor 1/mu0 = {1 / mu0:.4g} <= 1)")
+E               ValueError: the preload alone buckles (load factor 1/mu0 = 0.4613 <= 1)
+
+src/toporlogy/optimization/mesh_responses.py:181: ValueError
+_________________ test_gm4_differences_on_distorted_meshes[T6] _________________
+
+element = 'T6'
+
+    @pytest.mark.parametrize("element", ["T3", "T6", "Q4", "Q9", "T4", "T10", "H8"])
+    def test_gm4_differences_on_distorted_meshes(element: str) -> None:
+        dom, elastic, F, D = distorted(element)
+        physics = M.MeshModal(elastic)
+        rng = np.random.default_rng(5)
+        x, d = rng.uniform(0.5, 1.0, dom.n_design), rng.normal(size=dom.n_design)
+        out = {}
+        for name, f in responses(dom, D).items():
+>           _, g = value_and_gradient(f, dom, physics, F, x)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_mesh_responses.py:171: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/toporlogy/test_mesh_responses.py:72: in value_and_gradient
+    v = f(context(domain, physics, F, xt, solve))
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/optimization/buckling.py:341: in __call__
+    mu = inverse_load_factors(ctx, self.n_modes, self.case, self.penal_g, self.E0, self.preload_case,
+src/toporlogy/optimization/buckling.py:179: in inverse_load_factors
+    mu_all, modes_all = lb.modes(En, EGn, u.detach().numpy(), k_extra, KG0=KG0)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <toporlogy.optimization.mesh_responses.MeshBuckling object at 0x7f848744a060>
+E_active = array([0.73509573, 0.73869095, 0.43493907, 0.26572528, 0.14633517,
+       0.33092143, 0.34926623, 0.14275935, 0.144190...25, 0.23517734, 0.36933362, 0.96177694, 0.85423505,
+       0.7840723 , 0.33744832, 0.4160161 , 0.58920732, 0.14921633])
+EG_active = array([0.73509546, 0.73869069, 0.43493851, 0.26572455, 0.14633432,
+       0.33092076, 0.34926557, 0.14275849, 0.144190...81, 0.23517658, 0.36933299, 0.9617769 , 0.8542349 ,
+       0.78407209, 0.33744766, 0.41601551, 0.58920691, 0.14921548])
+u = array([  0.        ,   0.        ,   0.        ,   0.        ,
+         0.        ,   0.        ,   0.        ,   0.  ...04779,   4.70383532,
+        -7.87324878,   5.3492778 ,  -8.90185069,   5.94078059,
+       -11.32119446,   6.18202953])
+k = 5, tol = 1e-10
+KG0 = <Compressed Sparse Row sparse matrix of dtype 'float64'
+	with 912 stored elements and shape (100, 100)>
+
+    def modes(self, E_active: np.ndarray, EG_active: np.ndarray, u: np.ndarray, k: int = 6, tol: float = 1e-10,
+              KG0: sp.spmatrix | None = None) -> tuple[np.ndarray, np.ndarray]:
+        """The ``k`` largest μ = 1/λ (descending) and their modes (ndof, k), K-normalised; with ``KG0`` (stress
+        stiffness of a fixed preload) (K + KG0)-normalised."""
+        m = self.model
+        K, fact = m.factorized(E_active)
+        n = K.shape[0]
+        if not 1 <= k < n - 1:
+            raise ValueError(f"need 1 <= k < {n - 1} (free DOFs − 1), got {k}")
+        if KG0 is not None:
+            mu0 = largest_inverse_factors(K, sp.csr_matrix(KG0), lambda b: fact.solve(b).reshape(-1), 1, tol)[0][0]
+            if mu0 >= 1.0:
+>               raise ValueError(f"the preload alone buckles (load factor 1/mu0 = {1 / mu0:.4g} <= 1)")
+E               ValueError: the preload alone buckles (load factor 1/mu0 = 0.305 <= 1)
+
+src/toporlogy/optimization/mesh_responses.py:181: ValueError
+_________________ test_gm4_differences_on_distorted_meshes[Q4] _________________
+
+element = 'Q4'
+
+    @pytest.mark.parametrize("element", ["T3", "T6", "Q4", "Q9", "T4", "T10", "H8"])
+    def test_gm4_differences_on_distorted_meshes(element: str) -> None:
+        dom, elastic, F, D = distorted(element)
+        physics = M.MeshModal(elastic)
+        rng = np.random.default_rng(5)
+        x, d = rng.uniform(0.5, 1.0, dom.n_design), rng.normal(size=dom.n_design)
+        out = {}
+        for name, f in responses(dom, D).items():
+>           _, g = value_and_gradient(f, dom, physics, F, x)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_mesh_responses.py:171: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/toporlogy/test_mesh_responses.py:72: in value_and_gradient
+    v = f(context(domain, physics, F, xt, solve))
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/optimization/buckling.py:341: in __call__
+    mu = inverse_load_factors(ctx, self.n_modes, self.case, self.penal_g, self.E0, self.preload_case,
+src/toporlogy/optimization/buckling.py:179: in inverse_load_factors
+    mu_all, modes_all = lb.modes(En, EGn, u.detach().numpy(), k_extra, KG0=KG0)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <toporlogy.optimization.mesh_responses.MeshBuckling object at 0x7f84877ab530>
+E_active = array([0.73509573, 0.73869095, 0.43493907, 0.26572528, 0.14633517,
+       0.33092143, 0.34926623, 0.14275935, 0.144190...    0.7840723 , 0.33744832, 0.4160161 , 0.58920732, 0.14921633,
+       0.47054488, 0.25692761, 0.83012192, 0.15066067])
+EG_active = array([0.73509546, 0.73869069, 0.43493851, 0.26572455, 0.14633432,
+       0.33092076, 0.34926557, 0.14275849, 0.144190...    0.78407209, 0.33744766, 0.41601551, 0.58920691, 0.14921548,
+       0.47054435, 0.25692686, 0.83012175, 0.15065982])
+u = array([ 0.00000000e+00,  0.00000000e+00,  0.00000000e+00,  0.00000000e+00,
+        0.00000000e+00,  0.00000000e+00,  0...3280e+00, -7.12345207e+00,  6.73837339e+00,
+       -8.45088925e+00,  7.06305328e+00, -1.31860821e+01,  8.34879517e+00])
+k = 5, tol = 1e-10
+KG0 = <Compressed Sparse Row sparse matrix of dtype 'float64'
+	with 440 stored elements and shape (64, 64)>
+
+    def modes(self, E_active: np.ndarray, EG_active: np.ndarray, u: np.ndarray, k: int = 6, tol: float = 1e-10,
+              KG0: sp.spmatrix | None = None) -> tuple[np.ndarray, np.ndarray]:
+        """The ``k`` largest μ = 1/λ (descending) and their modes (ndof, k), K-normalised; with ``KG0`` (stress
+        stiffness of a fixed preload) (K + KG0)-normalised."""
+        m = self.model
+        K, fact = m.factorized(E_active)
+        n = K.shape[0]
+        if not 1 <= k < n - 1:
+            raise ValueError(f"need 1 <= k < {n - 1} (free DOFs − 1), got {k}")
+        if KG0 is not None:
+            mu0 = largest_inverse_factors(K, sp.csr_matrix(KG0), lambda b: fact.solve(b).reshape(-1), 1, tol)[0][0]
+            if mu0 >= 1.0:
+>               raise ValueError(f"the preload alone buckles (load factor 1/mu0 = {1 / mu0:.4g} <= 1)")
+E               ValueError: the preload alone buckles (load factor 1/mu0 = 0.3023 <= 1)
+
+src/toporlogy/optimization/mesh_responses.py:181: ValueError
+_________________ test_gm4_differences_on_distorted_meshes[Q9] _________________
+
+element = 'Q9'
+
+    @pytest.mark.parametrize("element", ["T3", "T6", "Q4", "Q9", "T4", "T10", "H8"])
+    def test_gm4_differences_on_distorted_meshes(element: str) -> None:
+        dom, elastic, F, D = distorted(element)
+        physics = M.MeshModal(elastic)
+        rng = np.random.default_rng(5)
+        x, d = rng.uniform(0.5, 1.0, dom.n_design), rng.normal(size=dom.n_design)
+        out = {}
+        for name, f in responses(dom, D).items():
+>           _, g = value_and_gradient(f, dom, physics, F, x)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_mesh_responses.py:171: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/toporlogy/test_mesh_responses.py:72: in value_and_gradient
+    v = f(context(domain, physics, F, xt, solve))
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/optimization/buckling.py:341: in __call__
+    mu = inverse_load_factors(ctx, self.n_modes, self.case, self.penal_g, self.E0, self.preload_case,
+src/toporlogy/optimization/buckling.py:179: in inverse_load_factors
+    mu_all, modes_all = lb.modes(En, EGn, u.detach().numpy(), k_extra, KG0=KG0)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <toporlogy.optimization.mesh_responses.MeshBuckling object at 0x7f84874f5d00>
+E_active = array([0.73509573, 0.73869095, 0.43493907, 0.26572528, 0.14633517,
+       0.33092143, 0.34926623, 0.14275935, 0.14419098, 0.99876468])
+EG_active = array([0.73509546, 0.73869069, 0.43493851, 0.26572455, 0.14633432,
+       0.33092076, 0.34926557, 0.14275849, 0.14419012, 0.99876468])
+u = array([ 0.00000000e+00,  0.00000000e+00,  0.00000000e+00,  0.00000000e+00,
+        0.00000000e+00,  0.00000000e+00,  0...0,
+       -9.63541237e+00,  2.41261666e-01, -9.22511887e+00,  6.21645186e-01,
+       -9.90880056e+00,  9.35428227e-01])
+k = 5, tol = 1e-10
+KG0 = <Compressed Sparse Row sparse matrix of dtype 'float64'
+	with 1224 stored elements and shape (100, 100)>
+
+    def modes(self, E_active: np.ndarray, EG_active: np.ndarray, u: np.ndarray, k: int = 6, tol: float = 1e-10,
+              KG0: sp.spmatrix | None = None) -> tuple[np.ndarray, np.ndarray]:
+        """The ``k`` largest μ = 1/λ (descending) and their modes (ndof, k), K-normalised; with ``KG0`` (stress
+        stiffness of a fixed preload) (K + KG0)-normalised."""
+        m = self.model
+        K, fact = m.factorized(E_active)
+        n = K.shape[0]
+        if not 1 <= k < n - 1:
+            raise ValueError(f"need 1 <= k < {n - 1} (free DOFs − 1), got {k}")
+        if KG0 is not None:
+            mu0 = largest_inverse_factors(K, sp.csr_matrix(KG0), lambda b: fact.solve(b).reshape(-1), 1, tol)[0][0]
+            if mu0 >= 1.0:
+>               raise ValueError(f"the preload alone buckles (load factor 1/mu0 = {1 / mu0:.4g} <= 1)")
+E               ValueError: the preload alone buckles (load factor 1/mu0 = 0.2673 <= 1)
+
+src/toporlogy/optimization/mesh_responses.py:181: ValueError
+_________________ test_gm4_differences_on_distorted_meshes[T4] _________________
+
+element = 'T4'
+
+    @pytest.mark.parametrize("element", ["T3", "T6", "Q4", "Q9", "T4", "T10", "H8"])
+    def test_gm4_differences_on_distorted_meshes(element: str) -> None:
+        dom, elastic, F, D = distorted(element)
+        physics = M.MeshModal(elastic)
+        rng = np.random.default_rng(5)
+        x, d = rng.uniform(0.5, 1.0, dom.n_design), rng.normal(size=dom.n_design)
+        out = {}
+        for name, f in responses(dom, D).items():
+>           _, g = value_and_gradient(f, dom, physics, F, x)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_mesh_responses.py:171: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/toporlogy/test_mesh_responses.py:72: in value_and_gradient
+    v = f(context(domain, physics, F, xt, solve))
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/optimization/buckling.py:341: in __call__
+    mu = inverse_load_factors(ctx, self.n_modes, self.case, self.penal_g, self.E0, self.preload_case,
+src/toporlogy/optimization/buckling.py:179: in inverse_load_factors
+    mu_all, modes_all = lb.modes(En, EGn, u.detach().numpy(), k_extra, KG0=KG0)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <toporlogy.optimization.mesh_responses.MeshBuckling object at 0x7f84874f69c0>
+E_active = array([0.73509573, 0.73869095, 0.43493907, 0.26572528, 0.14633517,
+       0.33092143, 0.34926623, 0.14275935, 0.144190...4453507, 0.12534611, 0.3580512 ,
+       0.54277594, 0.90557989, 0.88982836, 0.29232587, 0.98338444,
+       0.20941338])
+EG_active = array([0.73509546, 0.73869069, 0.43493851, 0.26572455, 0.14633432,
+       0.33092076, 0.34926557, 0.14275849, 0.144190...4453441, 0.12534524, 0.35805055,
+       0.54277548, 0.9055798 , 0.88982825, 0.29232516, 0.98338442,
+       0.20941259])
+u = array([ 0.        ,  0.        ,  0.        ,  0.        ,  0.        ,
+        0.        ,  0.        ,  0.        , ...072211, -0.92046965,  0.66659043, -7.6254959 ,
+       -0.86118303,  1.12242976, -8.07465563, -0.79791878,  1.41192673])
+k = 5, tol = 1e-10
+KG0 = <Compressed Sparse Row sparse matrix of dtype 'float64'
+	with 942 stored elements and shape (108, 108)>
+
+    def modes(self, E_active: np.ndarray, EG_active: np.ndarray, u: np.ndarray, k: int = 6, tol: float = 1e-10,
+              KG0: sp.spmatrix | None = None) -> tuple[np.ndarray, np.ndarray]:
+        """The ``k`` largest μ = 1/λ (descending) and their modes (ndof, k), K-normalised; with ``KG0`` (stress
+        stiffness of a fixed preload) (K + KG0)-normalised."""
+        m = self.model
+        K, fact = m.factorized(E_active)
+        n = K.shape[0]
+        if not 1 <= k < n - 1:
+            raise ValueError(f"need 1 <= k < {n - 1} (free DOFs − 1), got {k}")
+        if KG0 is not None:
+            mu0 = largest_inverse_factors(K, sp.csr_matrix(KG0), lambda b: fact.solve(b).reshape(-1), 1, tol)[0][0]
+            if mu0 >= 1.0:
+>               raise ValueError(f"the preload alone buckles (load factor 1/mu0 = {1 / mu0:.4g} <= 1)")
+E               ValueError: the preload alone buckles (load factor 1/mu0 = 0.4111 <= 1)
+
+src/toporlogy/optimization/mesh_responses.py:181: ValueError
+________________ test_gm4_differences_on_distorted_meshes[T10] _________________
+
+element = 'T10'
+
+    @pytest.mark.parametrize("element", ["T3", "T6", "Q4", "Q9", "T4", "T10", "H8"])
+    def test_gm4_differences_on_distorted_meshes(element: str) -> None:
+        dom, elastic, F, D = distorted(element)
+        physics = M.MeshModal(elastic)
+        rng = np.random.default_rng(5)
+        x, d = rng.uniform(0.5, 1.0, dom.n_design), rng.normal(size=dom.n_design)
+        out = {}
+        for name, f in responses(dom, D).items():
+>           _, g = value_and_gradient(f, dom, physics, F, x)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_mesh_responses.py:171: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/toporlogy/test_mesh_responses.py:72: in value_and_gradient
+    v = f(context(domain, physics, F, xt, solve))
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/optimization/buckling.py:341: in __call__
+    mu = inverse_load_factors(ctx, self.n_modes, self.case, self.penal_g, self.E0, self.preload_case,
+src/toporlogy/optimization/buckling.py:179: in inverse_load_factors
+    mu_all, modes_all = lb.modes(En, EGn, u.detach().numpy(), k_extra, KG0=KG0)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <toporlogy.optimization.mesh_responses.MeshBuckling object at 0x7f8487611850>
+E_active = array([0.73509573, 0.73869095, 0.43493907, 0.26572528, 0.14633517,
+       0.33092143, 0.34926623, 0.14275935, 0.144190...9876468,
+       0.56393825, 0.23517734, 0.36933362, 0.96177694, 0.85423505,
+       0.7840723 , 0.33744832, 0.4160161 ])
+EG_active = array([0.73509546, 0.73869069, 0.43493851, 0.26572455, 0.14633432,
+       0.33092076, 0.34926557, 0.14275849, 0.144190...9876468,
+       0.56393781, 0.23517658, 0.36933299, 0.9617769 , 0.8542349 ,
+       0.78407209, 0.33744766, 0.41601551])
+u = array([  0.        ,   0.        ,   0.        ,   0.        ,
+         0.        ,   0.        ,   0.        ,   0.  ...40279,   6.05276896,  -8.7166227 ,
+        -1.92741186,   6.56391772, -10.09804408,  -2.01052444,
+         6.7519943 ])
+k = 5, tol = 1e-10
+KG0 = <Compressed Sparse Row sparse matrix of dtype 'float64'
+	with 2562 stored elements and shape (162, 162)>
+
+    def modes(self, E_active: np.ndarray, EG_active: np.ndarray, u: np.ndarray, k: int = 6, tol: float = 1e-10,
+              KG0: sp.spmatrix | None = None) -> tuple[np.ndarray, np.ndarray]:
+        """The ``k`` largest μ = 1/λ (descending) and their modes (ndof, k), K-normalised; with ``KG0`` (stress
+        stiffness of a fixed preload) (K + KG0)-normalised."""
+        m = self.model
+        K, fact = m.factorized(E_active)
+        n = K.shape[0]
+        if not 1 <= k < n - 1:
+            raise ValueError(f"need 1 <= k < {n - 1} (free DOFs − 1), got {k}")
+        if KG0 is not None:
+            mu0 = largest_inverse_factors(K, sp.csr_matrix(KG0), lambda b: fact.solve(b).reshape(-1), 1, tol)[0][0]
+            if mu0 >= 1.0:
+>               raise ValueError(f"the preload alone buckles (load factor 1/mu0 = {1 / mu0:.4g} <= 1)")
+E               ValueError: the preload alone buckles (load factor 1/mu0 = 0.1327 <= 1)
+
+src/toporlogy/optimization/mesh_responses.py:181: ValueError
+_________________ test_gm4_differences_on_distorted_meshes[H8] _________________
+
+element = 'H8'
+
+    @pytest.mark.parametrize("element", ["T3", "T6", "Q4", "Q9", "T4", "T10", "H8"])
+    def test_gm4_differences_on_distorted_meshes(element: str) -> None:
+        dom, elastic, F, D = distorted(element)
+        physics = M.MeshModal(elastic)
+        rng = np.random.default_rng(5)
+        x, d = rng.uniform(0.5, 1.0, dom.n_design), rng.normal(size=dom.n_design)
+        out = {}
+        for name, f in responses(dom, D).items():
+>           _, g = value_and_gradient(f, dom, physics, F, x)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_mesh_responses.py:171: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/toporlogy/test_mesh_responses.py:72: in value_and_gradient
+    v = f(context(domain, physics, F, xt, solve))
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/optimization/buckling.py:341: in __call__
+    mu = inverse_load_factors(ctx, self.n_modes, self.case, self.penal_g, self.E0, self.preload_case,
+src/toporlogy/optimization/buckling.py:179: in inverse_load_factors
+    mu_all, modes_all = lb.modes(En, EGn, u.detach().numpy(), k_extra, KG0=KG0)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <toporlogy.optimization.mesh_responses.MeshBuckling object at 0x7f8487613450>
+E_active = array([0.73509573, 0.73869095, 0.43493907, 0.26572528, 0.14633517,
+       0.33092143, 0.34926623, 0.14275935, 0.14419098, 0.99876468,
+       0.56393825, 0.23517734, 0.36933362, 0.96177694, 0.85423505,
+       0.7840723 ])
+EG_active = array([0.73509546, 0.73869069, 0.43493851, 0.26572455, 0.14633432,
+       0.33092076, 0.34926557, 0.14275849, 0.14419012, 0.99876468,
+       0.56393781, 0.23517658, 0.36933299, 0.9617769 , 0.8542349 ,
+       0.78407209])
+u = array([  0.        ,   0.        ,   0.        ,   0.        ,
+         0.        ,   0.        ,   0.        ,   0.  ...36201,
+        -0.62092329,  -9.48272515,   4.55027288,  -0.37139039,
+        -9.81290121,   4.59651008,  -0.13439207])
+k = 5, tol = 1e-10
+KG0 = <Compressed Sparse Row sparse matrix of dtype 'float64'
+	with 1470 stored elements and shape (108, 108)>
+
+    def modes(self, E_active: np.ndarray, EG_active: np.ndarray, u: np.ndarray, k: int = 6, tol: float = 1e-10,
+              KG0: sp.spmatrix | None = None) -> tuple[np.ndarray, np.ndarray]:
+        """The ``k`` largest μ = 1/λ (descending) and their modes (ndof, k), K-normalised; with ``KG0`` (stress
+        stiffness of a fixed preload) (K + KG0)-normalised."""
+        m = self.model
+        K, fact = m.factorized(E_active)
+        n = K.shape[0]
+        if not 1 <= k < n - 1:
+            raise ValueError(f"need 1 <= k < {n - 1} (free DOFs − 1), got {k}")
+        if KG0 is not None:
+            mu0 = largest_inverse_factors(K, sp.csr_matrix(KG0), lambda b: fact.solve(b).reshape(-1), 1, tol)[0][0]
+            if mu0 >= 1.0:
+>               raise ValueError(f"the preload alone buckles (load factor 1/mu0 = {1 / mu0:.4g} <= 1)")
+E               ValueError: the preload alone buckles (load factor 1/mu0 = 0.1547 <= 1)
+
+src/toporlogy/optimization/mesh_responses.py:181: ValueError
+__________________ test_gm5_the_index_of_a_linear_stress[T6] ___________________
+
+element = 'T6'
+
+    @pytest.mark.parametrize("element", ["T6", "Q9", "T10"])
+    def test_gm5_the_index_of_a_linear_stress(element: str) -> None:
+        """Pure bending has a quadratic displacement, which these elements hold on straight cells: the index is that of the
+        height of the point."""
+        m = perturb(box(3, 2, 1, 3.0, 1.0, 0.5, element=element) if element == "T10" else rectangle(3, 2, 3.0, 1.0, element=element),
+                    0.08, seed=6)
+        D = D_iso(0.0) if m.dim == 3 else D_plane_stress(0.0)
+        dom, P, k = MeshDomain(m), m.points, 1e-3
+        u = np.zeros((m.n_nodes, m.dim))
+        u[:, 0], u[:, 1] = -k * P[:, 0] * (P[:, 1] - 0.5), 0.5 * k * P[:, 0] ** 2
+        f = M.MeshFailureIndex(dom, Criterion("von_mises", METAL), D, degree=2, E0=7.0)
+        ctx = EvalContext(dom, torch.ones(dom.shape), torch.ones(dom.shape), torch.tensor(u.reshape(-1, 1)))
+        from toporlogy.fem.mesh import kernels as kn
+        from toporlogy.fem.mesh.quadrature import rule
+        q = rule(m.ref.cell, 2)
+        y = np.einsum("qn,end->eqd", m.ref.shape(q.points), m.cell_points())[:, :, 1].reshape(-1)
+        want = 7.0 * k * np.abs(y - 0.5) / METAL.allowable_tension
+        got = f.solid_ratio(ctx)[:, 0].numpy()
+        assert np.abs(got - want).max() <= 1e-6 * 1.01 and kn.geometry(m.ref, m.cell_points(), q).dV.size == len(got)
+        v = f.weights(ctx)[:, 0].numpy()
+>       assert v.mean() == pytest.approx(1.0, rel=1e-12)
+E       assert np.float32(1.0000001) == 1.0 ± 1.0e-12
+E         
+E         comparison failed
+E         Obtained: 1.0000001192092896
+E         Expected: 1.0 ± 1.0e-12
+
+tests/toporlogy/test_mesh_responses.py:234: AssertionError
+________________________ test_gm11_a_history_in_a_study ________________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f8487593e10>
+
+    def test_gm11_a_history_in_a_study(monkeypatch: pytest.MonkeyPatch) -> None:
+        dom, problem, path = loaded()
+        tip = int(np.argmax(problem.mesh.points[:, 0]))
+        physics = M.MeshHistory(dom, problem, path, {
+            "work": lambda h: external_work(h) * 1e-3, "sag": lambda h: 1e3 * h.u[-1, 2 * tip + 1] ** 2 * 1e3,
+            "peak": lambda h: 1e2 * (h.u[2, 2 * tip + 1]) ** 2}, tol=1e-11)
+        s = study(dom, physics, np.zeros((dom.ndof, 1)), M.HistoryResponse("sag"),
+                  [Constraint(MeshVolume(dom), upper=0.7), Constraint(M.HistoryResponse("work"), upper=1e9)], 0.4)
+        rng = np.random.default_rng(11)
+        x, d = rng.uniform(0.75, 0.95, dom.n_design), rng.normal(size=dom.n_design)
+        runs = [0]
+        step = HistoryProblem.restart
+    
+        def counted(self: HistoryProblem, scale: Any = None) -> None:
+            runs[0] += 1
+            step(self, scale)
+        monkeypatch.setattr(HistoryProblem, "restart", counted)
+        e = s.evaluate(x)
+        assert runs[0] == 1                                                          # two responses, one forward run
+        fd = [(s.evaluate(x + h * d, False), s.evaluate(x - h * d, False), h) for h in (1e-3, 1e-4, 1e-5)]
+        for g, pick in ((e.df0, lambda q: q.f0), (e.dg[1], lambda q: q.g[1])):
+            slope = float(g @ d)
+>           assert min(abs((pick(a) - pick(b)) / (2 * h) - slope) for a, b, h in fd) <= 1e-6 * abs(slope)
+E           assert 7.370980195522585e-20 <= (1e-06 * 3.144255370821572e-23)
+E            +  where 7.370980195522585e-20 = min(<generator object test_gm11_a_history_in_a_study.<locals>.<genexpr> at 0x7f84874f5140>)
+E            +  and   3.144255370821572e-23 = abs(-3.144255370821572e-23)
+
+tests/toporlogy/test_mesh_responses.py:432: AssertionError
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+FAILED tests/toporlogy/test_mesh_responses.py::test_gm2_buckling_on_a_grid[1-2]
+FAILED tests/toporlogy/test_mesh_responses.py::test_gm3_frequencies_on_a_grid[2]
+FAILED tests/toporlogy/test_mesh_responses.py::test_gm3_frequencies_on_a_grid[3]
+FAILED tests/toporlogy/test_mesh_responses.py::test_gm4_differences_on_distorted_meshes[T3]
+FAILED tests/toporlogy/test_mesh_responses.py::test_gm4_differences_on_distorted_meshes[T6]
+FAILED tests/toporlogy/test_mesh_responses.py::test_gm4_differences_on_distorted_meshes[Q4]
+FAILED tests/toporlogy/test_mesh_responses.py::test_gm4_differences_on_distorted_meshes[Q9]
+FAILED tests/toporlogy/test_mesh_responses.py::test_gm4_differences_on_distorted_meshes[T4]
+FAILED tests/toporlogy/test_mesh_responses.py::test_gm4_differences_on_distorted_meshes[T10]
+FAILED tests/toporlogy/test_mesh_responses.py::test_gm4_differences_on_distorted_meshes[H8]
+FAILED tests/toporlogy/test_mesh_responses.py::test_gm5_the_index_of_a_linear_stress[T6]
+FAILED tests/toporlogy/test_mesh_responses.py::test_gm11_a_history_in_a_study
+12 failed, 31 passed in 7.67s

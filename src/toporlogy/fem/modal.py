@@ -35,7 +35,7 @@ compatible trilinear field is used). This is the usual practice; it is not a con
 from __future__ import annotations
 
 import warnings
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from itertools import product
 from typing import Any
 
@@ -50,7 +50,7 @@ from toporlogy.fem.elastic import Elasticity
 from toporlogy.fem.mechanisms import check_moduli
 from toporlogy.solvers.direct import DirectSolver
 
-__all__ = ["Modal", "element_mass", "find_clusters", "RepeatedEigenvalueWarning", "SPLU_MAX_DOF"]
+__all__ = ["Modal", "element_mass", "find_clusters", "lowest_modes", "RepeatedEigenvalueWarning", "SPLU_MAX_DOF"]
 
 
 SPLU_MAX_DOF = 30_000
@@ -107,6 +107,21 @@ def find_clusters(lam: np.ndarray, rel_tol: float) -> list[np.ndarray]:
     return out
 
 
+def lowest_modes(K: sp.spmatrix, M: sp.spmatrix, solve: Callable[[np.ndarray], np.ndarray], k: int, sigma: float = 0.0,
+                 tol: float = 0.0) -> tuple[np.ndarray, np.ndarray]:
+    """Lowest ``k`` eigenpairs of K φ = λ M φ by shift-invert Lanczos: λ (k,) ascending, M-orthonormal Φ (n, k).
+    ``solve(b)`` applies (K − σM)⁻¹ to one vector."""
+    nf = K.shape[0]
+    op = spla.LinearOperator((nf, nf), matvec=solve, dtype=float)
+    v0 = np.random.default_rng(0).standard_normal(nf)
+    ncv = min(nf, max(2 * k + 1, k + 16))
+    _, V = spla.eigsh(K, k=k, M=M, sigma=sigma, which="LM", OPinv=op, tol=tol, ncv=ncv, v0=v0)
+    # Rayleigh–Ritz in span(V): exact M-orthonormality and refined eigenvalues.
+    Kr, Mr = V.T @ (K @ V), V.T @ (M @ V)
+    lam, Q = sla.eigh(0.5 * (Kr + Kr.T), 0.5 * (Mr + Mr.T))
+    return lam, V @ Q
+
+
 class Modal:
     """Generalised eigenproblem ``K φ = λ M φ`` on a :class:`Domain` with fixed DOFs.
 
@@ -150,7 +165,7 @@ class Modal:
                  mass: Any = None, n_modes: int = 6, sigma: float = 0.0, tol: float = 0.0,
                  cluster_tol: float = 1e-3, repeated: str = "warn", solver: Any = None,
                  elasticity: np.ndarray | None = None) -> None:
-        require_grid(domain, "Modal")
+        require_grid(domain, "Modal", "MeshModal (a general mesh; shells have none yet)")
         if repeated not in ("warn", "raise", "ignore"):
             raise ValueError("repeated: warn | raise | ignore")
         if n_modes < 1:
@@ -262,15 +277,8 @@ class Modal:
             self.solver.factor(Au, order=self.elastic.elimination_order())
         else:
             self.solver.factor(Au)
-        op = spla.LinearOperator((nf, nf), matvec=lambda b: self.solver.solve(b), dtype=float)
-        v0 = np.random.default_rng(0).standard_normal(nf)
-        ncv = min(nf, max(2 * k + 1, k + 16))
-        _, V = spla.eigsh(K, k=k, M=M, sigma=self.sigma, which="LM", OPinv=op, tol=self.tol, ncv=ncv, v0=v0)
-        # Rayleigh–Ritz in span(V): exact M-orthonormality and refined eigenvalues.
-        Kr, Mr = V.T @ (K @ V), V.T @ (M @ V)
-        lam, Q = sla.eigh(0.5 * (Kr + Kr.T), 0.5 * (Mr + Mr.T))
         self.n_eigen_solves += 1
-        return lam, V @ Q
+        return lowest_modes(K, M, self.solver.solve, k, self.sigma, self.tol)
 
     def full_modes(self, Phi: np.ndarray) -> np.ndarray:
         """Free-DOF vectors (n_free, k) → box numbering (ndof, k), zeros on fixed / unused DOFs."""

@@ -1,0 +1,13 @@
+name: IM7/8552 open-hole tension, Camanho, Maimi and Davila 2007
+title: "P. P. Camanho, P. Maimi, C. G. Davila (2007), Prediction of size effects in notched laminates using continuum damage mechanics, Composites Science and Technology 67(13):2715-2727, accepted manuscript"
+link: https://ntrs.nasa.gov/citations/20070035071
+licence: accepted manuscript on the NASA technical reports server; single measured values are quoted with their source
+read: Table 7 and Section 2.2 of the manuscript, by an automatic reader, in two separate readings with the same numbers
+acquisition: printed table
+sha256: 8628de31dd425b748062524342120bceeec41eb0838177313c6b65cdbcbca952
+split: "6 mm calibrates the lengths of the point-stress and the inherent-flaw estimate, the other holes check them. For the cohesive crack nothing is calibrated here, but its high toughness was chosen on 23 December 2026 after these strengths had been seen (prototype P13), so this set is no validation of it"
+material: Hexcel IM7/8552, lay-up [90/0/45/-45]3s, 24 plies of nominally 0.131 mm
+specimen: strip with a central hole, width 6 times the diameter; the length of the open-hole specimens was not found in the text
+method: ASTM D5766, five specimens per diameter, load along the 0 degree plies; temperature not stated
+scatter: sd is the standard deviation of the specimens as printed; none is printed for the strength without a hole
+failure: all specimens failed in the net section (the paper's Figure 3)

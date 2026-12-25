@@ -314,7 +314,7 @@ def _separation_step(model: DCBModel, free: np.ndarray, d0: float, j: int, targe
         A = sp.bmat([[Kf[:, free], sp.csr_matrix((Kf[:, dofs] @ f).reshape(-1, 1))],
                      [bf, sp.csr_matrix([[bp]])]]).tocsr()
         try:
-            x = Factorization(A, "general").solve(-np.append(rf, c))
+            x = cp.factorize(A, np.append(free, cp.ndof), "general").solve(-np.append(rf, c))
         except RuntimeError:
             return None
         if not np.all(np.isfinite(x)):
@@ -451,6 +451,8 @@ def _precrack_state(law: CohesiveLaw, n: int, pre: np.ndarray) -> dict[str, np.n
     st["lambdaf"][pre] = lf
     st["kappa"][pre] = lf
     st["mode_mix0"][pre] = 1.0
+    if "dissipated" in st:
+        st["dissipated"][pre] = law.GIIc
     return st
 
 
@@ -662,7 +664,7 @@ def _lever_step(model: MMBModel, free: np.ndarray, P0: float, brow: np.ndarray, 
         K = (cp.Kb + Ki).tocsr()
         A = sp.bmat([[K[free][:, free], gf], [bf, None]]).tocsr()
         try:
-            x = Factorization(A, "general").solve(-np.append(rf, c))
+            x = cp.factorize(A, np.append(free, cp.ndof), "general").solve(-np.append(rf, c))
         except RuntimeError:
             return None
         if not np.all(np.isfinite(x)):

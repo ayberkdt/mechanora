@@ -1,0 +1,44 @@
+$ pytest tests/toporlogy/test_history_adjoint.py, last run (results commit)
+HA1 2-D: value 3.1e-14, gradient 9.9e-13; 19 % of the points are plastic
+.HA1 3-D: value 6.3e-14, gradient 2.1e-13; 22 % of the points are plastic
+.HA2: 2.3e-14
+.HA3: compliance grew 2.20 times; value 3.1e-15, gradient 2.6e-13
+.HA4 Chaboche, cyclic, work: orders [1.95 2.43 2.   2.   2.   2.   2.   2.  ], central 1.3e-08
+.HA4 Chaboche, cyclic, plastic strain, p-norm: orders [1.92 1.47 2.   2.   2.   2.   2.   2.  ], central 1.4e-08
+.HA4 Chaboche, cyclic, displacement in mid-path: orders [2.01 2.   2.   2.   2.   2.   2.   2.  ], central 1.3e-08
+.HA4 Chaboche, cyclic, stress at the end: orders [1.99 1.97 2.   2.   2.   2.   2.   2.  ], central 2.6e-08
+.HA4 Drucker-Prager, not associated, work: orders [1.95 1.93 2.02 2.21 2.   2.   2.   2.  ], central 2.0e-09
+.HA4 Drucker-Prager, not associated, plastic strain, p-norm: orders [2.02 2.   2.   1.99 2.   2.   2.   2.  ], central 4.0e-07
+.HA4 Drucker-Prager, not associated, displacement in mid-path: orders [2.08 2.09 1.98 1.81 2.   2.   2.   2.  ], central 7.7e-09
+.HA4 Drucker-Prager, not associated, stress at the end: orders [-0.6   1.43  2.16  7.07  1.76  1.89  1.95  1.98], central 1.3e-08
+xHA4b Chaboche, cyclic: switched point-steps [2 1 0 0 0 0 0 0 0], last orders [2. 2. 2. 2.]
+.HA4b Drucker-Prager, not associated: switched point-steps [2 1 1 1 0 0 0 0 0], last orders [2.    2.    2.    1.975]
+.....HA7: K 1.9e-10, G 4.9e-12, yield_stress 1.1e-11, hardening 2.7e-11, saturation_stress 1.1e-10, saturation_rate 1.9e-10, loads 3.6e-11, supports 3.1e-09, initial plastic strain 1.2e-11
+.HA8: without the history 1.3e+00
+.HA8: with the tangent instead of its transpose 3.0e-01
+..HA9: GTN by differences 6.5e-09
+.HA10: tol 1e-3 … 1e-9 gives 1.1e-05, 4.0e-06, 2.5e-10, 1.2e-10
+......
+=============================== warnings summary ===============================
+tests/toporlogy/test_history_adjoint.py::test_ha3_the_creep_adjoint_and_regions
+  tests/toporlogy/test_history_adjoint.py:127: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+    print(f"HA3: compliance grew {crept:.2f} times; value {abs(v[0] / float(r.compliance[-1]) - 1):.1e}, "
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+XFAIL tests/toporlogy/test_history_adjoint.py::test_ha4_taylor_remainder[Drucker-Prager, not associated, stress at the end] - pre-registered HA4 failed on the first run (24 Dec 2026): median order 1.76 < 1.8 over the five largest steps. For h >= 2e-3 one point yields in one of the two designs only; below that the second coefficient of the series is small against the third, and the order goes 1.76,
+28 passed, 1 xfailed, 1 warning in 18.02s
+
+$ cost of the reverse pass, one thread (Linux, Xeon, 2 cores)
+Linux 6.18.44-fc-v5705
+H8 (16, 8, 8): 4131 dofs, 8192 points, 10 % flowing, forward 4.15 s with 39 factorisations; reverse with 1 response 2.91 s (0.70), with 4 4.02 s (0.97); peak 791 MB
+H8 (24, 12, 12): 12675 dofs, 27648 points, 10 % flowing, forward 16.62 s with 39 factorisations; reverse with 1 response 11.39 s (0.69), with 4 15.51 s (0.93); peak 1212 MB
+T10 (8, 4, 4): 4131 dofs, 3072 points, 10 % flowing, forward 2.83 s with 40 factorisations; reverse with 1 response 1.52 s (0.54), with 4 2.00 s (0.71); peak 1212 MB
+64 steps, states kept every 1: 65 states, 48.0 MB kept and 0.0 MB in the last stretch; forward 5.80 s, reverse 8.69 s; same bits True
+64 steps, states kept every 8: 9 states, 6.6 MB kept and 5.2 MB in the last stretch; forward 6.62 s, reverse 8.04 s; same bits True
+64 steps, states kept every 64: 2 states, 1.5 MB kept and 46.5 MB in the last stretch; forward 5.65 s, reverse 7.46 s; same bits True

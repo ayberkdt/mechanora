@@ -40,28 +40,32 @@ second Piola–Kirchhoff stress S = F⁻¹P and ℂ = dS/dE, from A = ∂P/∂F 
 ℂ_MJNL = F⁻¹_Mi F⁻¹_Nk (A_iJkL − δ_ik S_LJ). ℂ acts on symmetric dE only and S is symmetric, so both index pairs are
 symmetrised (exact identities; they remove roundoff only). 2-D: plane strain by embedding (F₃₃ = 1, S₃₃ in the
 diagnostics); plane stress is refused.
+
+Cost (``docs/foundations/prereg/SE6_finite_kernel.md``): the logarithm and its derivative come from one
+eigendecomposition, every contraction has two factors and is a stack of small matrix products, and the points are
+evaluated in blocks of :data:`POINTS`, so that the fourth-order arrays of a point (650 bytes each) are never held for
+the whole mesh.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Any
 
 import numpy as np
 
 from toporlogy.core import tensor as T
-from toporlogy.core.constitutive import InadmissibleState, Kinematics, MaterialRequest, MaterialResponse
+from toporlogy.core.constitutive import InadmissibleState, Kinematics, MaterialRequest, MaterialResponse, TimeStep
 from toporlogy.core.porous_plasticity import GTN
-from toporlogy.core.spectral import spectral_frechet, spectral_function
+from toporlogy.core.spectral import spectral_function, spectral_function_with_derivative
 from toporlogy.core.viscoplastic import Perzyna, PhysicalJ2
 
-__all__ = ["FiniteGTNHencky", "FiniteJ2Hencky", "FinitePerzynaHencky", "FiniteHistoryUpdate", "finite_history_evaluate",
-           "log_frechet_tensor"]
+__all__ = ["POINTS", "FiniteGTNHencky", "FiniteJ2Hencky", "FinitePerzynaHencky", "FiniteHistoryUpdate",
+           "finite_history_evaluate", "first_piola_tangent", "log_frechet_tensor"]
+
+POINTS = 4096
+"""Points evaluated at once by :func:`finite_history_evaluate`."""
 
 _EYE = np.eye(3)
-_SYM_BASIS = np.zeros((6, 3, 3))
-for _k, (_a, _b) in enumerate(T.VOIGT_3D):
-    _SYM_BASIS[_k, _a, _b] = 1.0
-    _SYM_BASIS[_k, _b, _a] = 1.0
 
 
 @dataclass
@@ -80,15 +84,15 @@ class FiniteHistoryUpdate:
 
 def log_frechet_tensor(A: np.ndarray) -> np.ndarray:
     """𝕃_klmn with dlog(A)_kl = 𝕃_klmn dA_mn for symmetric dA (minor-symmetric in mn)."""
-    n = len(A)
-    L = np.empty((n, 3, 3, 3, 3))
-    for k, (a, b) in enumerate(T.VOIGT_3D):
-        d = spectral_frechet(A, np.broadcast_to(_SYM_BASIS[k], (n, 3, 3)), "log")
-        if a == b:
-            L[:, :, :, a, a] = d
-        else:
-            L[:, :, :, a, b] = L[:, :, :, b, a] = 0.5 * d
-    return L
+    return spectral_function_with_derivative(A, "log")[1].reshape(len(A), 3, 3, 3, 3)
+
+
+def first_piola_tangent(dtau: np.ndarray, P: np.ndarray, Finv: np.ndarray) -> np.ndarray:
+    """A_iJab = ∂P_iJ/∂F_ab = F⁻¹_Jk ∂τ_ik/∂F_ab − P_ib F⁻¹_Ja of P = τ F⁻ᵀ."""
+    n = len(P)
+    A: np.ndarray = (Finv[:, None] @ dtau.reshape(n, 3, 3, 9)).reshape(n, 3, 3, 3, 3)
+    A -= P[:, :, None, None, :] * Finv[:, None, :, :, None]
+    return A
 
 
 class _HenckyExponentialMap:
@@ -139,7 +143,12 @@ class _HenckyExponentialMap:
         Fe_tr = F @ Fp_inv
         be_tr = Fe_tr @ np.swapaxes(Fe_tr, 1, 2)
         be_tr = 0.5 * (be_tr + np.swapaxes(be_tr, 1, 2))
-        eps_tr = 0.5 * spectral_function(be_tr, "log")
+        L9 = None
+        if req.tangent:
+            log_be, L9 = spectral_function_with_derivative(be_tr, "log")
+        else:
+            log_be = spectral_function(be_tr, "log")
+        eps_tr = 0.5 * log_be
         zero = {"plastic_strain": np.zeros((n, 3, 3)), "alpha": p_n}
         zero.update({k: np.asarray(committed[k], float).reshape(n) for k in self.extra_state})
         ss = self.small.update(eps_tr, zero, MaterialRequest(energy=bool(req.energy), tangent=bool(req.tangent),
@@ -147,25 +156,25 @@ class _HenckyExponentialMap:
         tau = ss.stress
         dep = ss.trial_state["plastic_strain"]                       # spatial plastic increment, coaxial with εe_tr
         p_new = ss.trial_state["alpha"]
-        exp_dep = spectral_function(0.5 * (dep + np.swapaxes(dep, 1, 2)), "exp")
-        Fp_new = np.linalg.solve(Fe_tr, exp_dep @ F)                 # Fe_tr⁻¹ exp(Δγ n̂) F
-        elastic = ss.diagnostics["plastic"] == 0.0
-        Fp_new[elastic] = Fp_n[elastic]                              # elastic branch: state unchanged (bitwise)
+        Fp_new = Fp_n.copy()                                         # elastic branch: state unchanged (bitwise)
+        flow = ss.diagnostics["plastic"] != 0.0
+        if flow.any():
+            d = dep[flow]
+            exp_dep = spectral_function(0.5 * (d + np.swapaxes(d, 1, 2)), "exp")
+            Fp_new[flow] = np.linalg.solve(Fe_tr[flow], exp_dep @ F[flow])       # Fe_tr⁻¹ exp(Δγ n̂) F
         Finv = np.linalg.inv(F)
         FinvT = np.swapaxes(Finv, 1, 2)
         P = tau @ FinvT
         A = None
         if req.tangent:
-            assert ss.tangent is not None
-            D4 = T.stiffness_to_tensor(ss.tangent)                   # dτ_ij = D_ijkl dε_kl
-            L4 = log_frechet_tensor(be_tr)
+            assert ss.tangent is not None and L9 is not None
+            D9 = T.stiffness_to_tensor(ss.tangent).reshape(n, 9, 9)  # dτ_ij = D_ijkl dε_kl
             Y = np.linalg.solve(Fp_n, np.swapaxes(Fp_inv, 1, 2)) @ np.swapaxes(F, 1, 2)   # Cp⁻¹ Fᵀ
             # dbe_mn/dF_ab = δ_ma Y_bn + Y_bm δ_na
-            Gm = np.einsum("nijkl,nklmq->nijmq", D4, L4)             # D : 𝕃
+            Gm = D9 @ L9                                             # D : 𝕃, (n, ij, mq)
             # dτ_ij/dF_ab = ½ (Gm_ijaq Y_bq + Gm_ijma Y_bm) = Gm_ijaq Y_bq (minor symmetry of 𝕃 in mq)
-            dtau = np.einsum("nijaq,nbq->nijab", Gm, Y)
-            A = (np.einsum("nikab,nJk->niJab", dtau, Finv)
-                 - np.einsum("nik,nbk,nJa->niJab", tau, Finv, Finv))
+            dtau = Gm.reshape(n, 27, 3) @ np.swapaxes(Y, 1, 2)       # (n, ija, b)
+            A = first_piola_tangent(dtau.reshape(n, 3, 3, 3, 3), P, Finv)
         dp = p_new - p_n
         q = np.sqrt(1.5) * np.sqrt(np.einsum("nij,nij->n", T.deviator(tau), T.deviator(tau)))
         diag = {k: v for k, v in ss.diagnostics.items() if np.ndim(v) == 1}     # plastic, yield_residual, …
@@ -249,6 +258,8 @@ def finite_history_evaluate(model: Any, kin: Kinematics, committed: dict[str, np
         raise ValueError(f"{model.name}: in 2-D plane strain only (plane stress needs a local condensation of the "
                          "history that is not implemented)")
     n, d = kin.n, kin.dim
+    if n > POINTS:
+        return _in_blocks(model, kin, committed, request)
     F = np.broadcast_to(_EYE, (n, 3, 3)).copy()
     F[:, :d, :d] += kin.grad
     u = model.update(F, committed, request)
@@ -258,8 +269,9 @@ def finite_history_evaluate(model: Any, kin: Kinematics, committed: dict[str, np
     C6 = None
     if request.tangent:
         assert u.tangent is not None
-        Ag = u.tangent - np.einsum("ik,nLJ->niJkL", _EYE, S3)
-        C4 = np.einsum("nMi,nNk,niJkL->nMJNL", Finv, Finv, Ag)
+        Ag = u.tangent - _EYE[None, :, None, :, None] * S3[:, None, :, None, :]      # S is symmetric
+        X = (Finv @ Ag.reshape(n, 3, 27)).reshape(n, 9, 3, 3)                         # Finv_Mi A_iJkL
+        C4 = (Finv[:, None] @ X).reshape(n, 3, 3, 3, 3)                               # Finv_Nk X_MJkL
         C4 = 0.5 * (C4 + np.swapaxes(C4, 1, 2))
         C4 = 0.5 * (C4 + np.swapaxes(C4, 3, 4))
         C6 = T.tensor_to_stiffness(C4)
@@ -271,3 +283,30 @@ def finite_history_evaluate(model: Any, kin: Kinematics, committed: dict[str, np
     else:
         S = S3[:, [p[0] for p in T.VOIGT_3D], [p[1] for p in T.VOIGT_3D]]
     return MaterialResponse(S, C6, u.energy if request.energy else None, u.trial_state, u.dissipation, diag)
+
+
+def _in_blocks(model: Any, kin: Kinematics, committed: dict[str, np.ndarray],
+               request: MaterialRequest) -> MaterialResponse:
+    """:func:`finite_history_evaluate` for many points, :data:`POINTS` at a time."""
+    st = request.step
+
+    def at(T_: Any, s: slice) -> Any:
+        return T_[s] if isinstance(T_, np.ndarray) and T_.ndim else T_
+    parts = []
+    for a in range(0, kin.n, POINTS):
+        s = slice(a, a + POINTS)
+        state = {k: np.asarray(v)[s] for k, v in committed.items()}
+        req = request
+        if st is not None and st.temperature is not None:
+            req = replace(request, step=TimeStep(st.t, st.dt, at(st.temperature, s), at(st.temperature_prev, s)))
+        parts.append(finite_history_evaluate(model, Kinematics(kin.grad[s], kin.measure, kin.plane), state, req))
+    first = parts[0]
+
+    def joined(name: str) -> np.ndarray | None:
+        return None if getattr(first, name) is None else np.concatenate([getattr(r, name) for r in parts])
+    stress = joined("stress")
+    assert stress is not None and first.trial_state is not None
+    return MaterialResponse(
+        stress, joined("tangent"), joined("energy"),
+        {k: np.concatenate([r.trial_state[k] for r in parts if r.trial_state is not None]) for k in first.trial_state},
+        joined("dissipation"), {k: np.concatenate([r.diagnostics[k] for r in parts]) for k in first.diagnostics})

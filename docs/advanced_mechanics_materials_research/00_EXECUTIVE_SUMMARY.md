@@ -4,6 +4,8 @@ Toporlogy araştırma ve geliştirme programı, 24 Aralık 2026. Denetlenen comm
 
 **Kanıt etiketleri.** [K] kaynak okundu, hangi bölümü olduğu yazılı · [R] depoda uygulanmış ve test edilmiş · [T] bu paketin prototipinde ölçüldü ya da burada türetildi · [G] genel bilgi; uygulamadan önce kaynağından doğrulanacak · [A] yalnız özet ya da arama sonucu görüldü. P01–P21 prototipleri `prototypes/`, iş kimlikleri `schemas/research_tasks.json` içindedir.
 
+**Uygulama durumu (24 Aralık 2026).** Bu belge araştırmanın yapıldığı andaki durumu anlatır. O günden beri olanlar: [BACKLOG.md](BACKLOG.md) (93 işin durumu, sonuçları ve sıradakiler), [17](17_PROTOTYPES_REVISITED.md) (P13, P17 ve P20'nin geçerli olduğu koşullar), [18](18_PROGRESS_REPORT.md) (ilerleme raporu). İlk üç sprint (çözücü, bilimsel temel, tasarıma bağlama) bitti; aşağıdaki "çözücü takılıyor", "20 kat yavaş" ve "ölçümle doğrulanmış satır yok" ifadeleri artık geçerli değil.
+
 ## Sonuç
 
 Toporlogy'nin malzeme modelleri ve doğrulama disiplini güçlü; eksik olan, bunların **birleşmesi ve ölçümle sınanması**. Program yeni fizikle değil küçük bir onarımla başlıyor, çünkü bugünkü doğrusal olmayan çözücü ağ inceltilince takılıyor ve gereğinden 20 kat yavaş. Onarım, 107 163 serbestlikli J2 problemini tek iş parçacığında 104 saniyeye indiriyor [T].
@@ -74,5 +76,6 @@ Mevcut depo yeni yöntem içermiyor. En savunulabilir iki yeni soru bu çalışm
 | [05 Bağımlılık](05_DEPENDENCY_GRAPH.md) | [06 Yol haritası](06_PRIORITIZED_ROADMAP.md) | [07 Kilometre taşları](07_IMPLEMENTATION_MILESTONES.md) | [08 Riskler](08_SCIENTIFIC_RISK_REGISTER.md) |
 | [09 Benchmarklar](09_BENCHMARK_CATALOG.md) | [10 Deney verisi](10_EXPERIMENTAL_DATA_CATALOG.md) | [11 Dış çözücüler](11_EXTERNAL_SOLVER_COMPARISON.md) | [12 V&V planı](12_VERIFICATION_VALIDATION_PLAN.md) |
 | [13 HPC](13_HPC_AND_PERFORMANCE_PLAN.md) | [14 Demonstratörler](14_AEROSPACE_DEMONSTRATORS.md) | [15 Yayın](15_RESEARCH_AND_PUBLICATION_OPPORTUNITIES.md) | [16 Uncertis, YKN](16_UNCERTIS_YKN_INTEGRATION.md) |
+| [17 Prototipler yeniden](17_PROTOTYPES_REVISITED.md) | [18 İlerleme raporu](18_PROGRESS_REPORT.md) | [Geliştirme listesi](BACKLOG.md) | |
 
 İş paketleri `work_packages/`, veri `schemas/`, kaynaklar `literature/`, diyagramlar `diagrams/`, prototipler [`prototypes/`](prototypes/README.md) içinde.

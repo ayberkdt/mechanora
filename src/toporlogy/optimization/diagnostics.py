@@ -108,7 +108,7 @@ def kkt_estimate(x: np.ndarray, df0: np.ndarray, g: np.ndarray, dg: np.ndarray, 
 
     Returns {"residual", "stationarity", "violation", "multipliers" (m,), "active" (m,) bool}.
     """
-    from scipy.optimize import nnls
+    from toporlogy.core.least_squares import nonnegative_least_squares
     x = np.asarray(x, float).reshape(-1)
     df0 = np.asarray(df0, float).reshape(-1)
     g = np.atleast_1d(np.asarray(g, float)).reshape(-1)
@@ -120,7 +120,7 @@ def kkt_estimate(x: np.ndarray, df0: np.ndarray, g: np.ndarray, dg: np.ndarray, 
     active = g >= -float(active_tol)
     lam = np.zeros(len(g))
     if active.any() and inner.any():
-        lam[active], _ = nnls(dg[active][:, inner].T, -df0[inner])
+        lam[active] = nonnegative_least_squares(dg[active][:, inner].T, -df0[inner])
     r = df0 + lam @ dg
     r = np.where(lo, np.minimum(r, 0.0), np.where(hi, np.maximum(r, 0.0), r))
     scale = max(float(np.max(np.abs(df0))), 1e-300) if df0.size else 1.0

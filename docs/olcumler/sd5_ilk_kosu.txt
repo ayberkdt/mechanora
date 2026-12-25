@@ -1,0 +1,138 @@
+SW1 5.207526099448856e-06 [-0.00033322225920073834, -0.0001666388934609131] 1.0724754417879012e-13 opposite face -0.0
+.SW2 9.138789224150123e-05 9.259260025373806e-14
+.SW3 honeycomb {'compression': 0.02, 'bending': 0.0255, 'one face': 0.0239, 'shear': 0.0192}
+.SW3 weak honeycomb {'compression': 0.0119, 'bending': 0.0131, 'one face': 0.0127, 'shear': 0.0116}
+.SW3 foam {'compression': 0.0063, 'bending': 0.0067, 'one face': 0.0067, 'shear': 0.0063}
+.SW3 foam, thick faces {'bending': 0.0071, 'one face': 0.0068}
+.SW3 weak foam {'compression': 0.0019, 'bending': 0.003, 'one face': 0.003, 'shear': 0.0019}
+.SW3b [0.0396 0.0443 0.0497 0.0263 0.0601 0.0592]
+FSW4 -0.0001162170231779891 [(0.0, 2.6779708525825896e-05), (0.0, 2.476190018363411e-06), (0.0, 3.3122169451615946e-09)]
+.SW5 1.734723475976807e-18 -1.9444472864615925e-05 wavelength 418.879020478639 against three dimensions -0.005925847452824984
+.SW6 2.220446049250313e-16 [array([0.82293243, 0.82293243]), array([0.82293243, 0.82293243])]
+.FSW8 {'mass': '1.4e-11', 'wrinkling': '3.5e-07', 'dimpling': '1.6e-06', 'crimping': '1.2e-09', 'core': '3.1e-09'}
+.SW9 [0.1 5. ] 0.00028500000000000004 {'wrinkling': 1.532760496682008, 'dimpling': 97.50000000000003, 'crimping': 0.4998273758514773, 'buckling': np.float64(5.228105083542101)} SLSQP [0.4602582 5.6489067] 0.000790815776645088 {'wrinkling': 0.7711510342528287, 'dimpling': 1.0000000000055242, 'crimping': 0.39215863390229927, 'buckling': np.float64(1.0000000000035405)}
+FSW10 turned core 1.9997494558381586 handbook in bending -0.2625115495923481
+..
+=================================== FAILURES ===================================
+_________________ test_sw3b_laminated_faces_and_a_turned_core __________________
+
+    def test_sw3b_laminated_faces_and_a_turned_core() -> None:
+        """Blind: unsymmetric faces of carbon plies, the ribbons of the honeycomb at 30°, loads in all directions."""
+        rng, out, ply = np.random.default_rng(11), [], CFRP.stiffness
+        for angles, tc in (((45, 0, -45), 15.0), ((0, 60, 90), 25.0), ((30, -30), 10.0)):
+            plies = [Ply(ply, a, 0.15) for a in angles]
+            s = SandwichSection(Laminate((*plies, Ply(honeycomb(500.0, 200.0, 100.0), 30.0, tc), *plies)), len(plies))
+            for _ in range(2):
+                N = rng.normal(size=(2, 3))
+                N[0, 0] = -abs(N[0, 0]) - 1.0
+                r = s.wrinkling(N)
+                out.append(float(1 / r.index) / _exact(s, N, float(r.theta), float(r.wavelength)) - 1)
+        print("SW3b", np.round(out, 4))
+>       assert np.abs(out).max() <= 0.03
+E       AssertionError: assert np.float64(0.06014372648870503) <= 0.03
+E        +  where np.float64(0.06014372648870503) = <built-in method max of numpy.ndarray object at 0x7f0e42be7b10>()
+E        +    where <built-in method max of numpy.ndarray object at 0x7f0e42be7b10> = array([0.0395759 , 0.04431669, 0.04970877, 0.02632473, 0.06014373,\n       0.05918461]).max
+E        +      where array([0.0395759 , 0.04431669, 0.04970877, 0.02632473, 0.06014373,\n       0.05918461]) = <ufunc 'absolute'>([0.03957590041019232, 0.04431669167651897, 0.04970876640031863, 0.02632473331930263, 0.06014372648870503, 0.05918460666115255])
+E        +        where <ufunc 'absolute'> = np.abs
+
+tests/toporlogy/test_sandwich.py:114: AssertionError
+____________________________ test_sw7_allens_strip _____________________________
+
+    def test_sw7_allens_strip() -> None:
+        tf, tc, Gc, L, q, nu = 0.5, 20.0, 40.0, 400.0, 0.01, 0.3
+        s = sandwich(tf, iso(2.6 * Gc, 0.3), tc)
+        mesh = flat_rectangle(L, 20.0, 40, 2)
+        fix = held(mesh, {"left": (0, 2), "right": (2,)}) + [6 * k + c for k in range(mesh.nn) for c in (1, 3)]
+        sh = LaminatedShell(mesh, LaminateSection(s.laminate), sorted(set(fix)))
+        u = np.asarray(sh.solve(1.0, sh.pressure_load(q)))
+        d, E1 = tc + tf, EF / (1 - nu ** 2)
+        D = E1 * tf * d ** 2 / 2 + E1 * tf ** 3 / 6
+        w = 5 * q * L ** 4 / 384 / D + q * L ** 2 / 8 / (Gc * d ** 2 / tc)
+        deflection = float(np.abs(u.reshape(-1, 6)[:, 2]).max()) / w - 1
+        x = sh.mesh.nodes[sh.mesh.facets].mean(axis=1)[:, 0]
+        e = sh.strains(u)[:, 0]
+        mid, quarter = np.argmin(np.abs(x - L / 2)), np.argmin(np.abs(x - L / 4))
+        N = s.face_resultants(e[mid])
+        M = q * x[mid] * (L - x[mid]) / 2
+        face = float(np.abs(N[:, 0]).max()) / (M / d) - 1
+>       tau = float(np.abs(np.asarray(sh.shear_stresses(u, [0.0]))[quarter, 1, 0, 0])) / (q * (L / 2 - x[quarter]) / d) - 1
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       IndexError: index 9 is out of bounds for axis 0 with size 1
+
+tests/toporlogy/test_sandwich.py:215: IndexError
+_____________________ test_sw9_the_lightest_sandwich_plate _____________________
+
+    def test_sw9_the_lightest_sandwich_plate() -> None:
+        """Faces and core of a simply supported square plate in compression against closed forms and SLSQP."""
+        b, N0, share, factor = 500.0, 60.0, {"wrinkling": 0.5, "dimpling": 0.8}, 1.3
+        al = PlyMaterial(iso(EF, 0.3), 2.7e-9, name="aluminium-like")
+        foam = PlyMaterial(iso(60.0, 0.3), 1.2e-10, None, None, "foam", CoreData(cell=20.0))
+        v = [DesignVariable("tf", 0.1, 1.5), DesignVariable("tc", 5.0, 50.0)]
+        mesh = flat_rectangle(b, b, 24, 24)
+        model = LaminateModel(mesh, LayUp((Layer(al, 0.0, "tf"),), True, Layer(foam, 0.0, "tc")), v,
+                              held(mesh, {"left": (1, 2, 3), "right": (1, 2, 3), "bottom": (2, 4), "top": (2, 4)}) +
+                              [6 * int(mesh.node_sets["bottom"][len(mesh.node_sets["bottom"]) // 2])])
+        F = model.shell.line_load(mesh.node_sets["left"], (N0, 0, 0)) + model.shell.line_load(mesh.node_sets["right"], (-N0, 0, 0))
+    
+        def closed(q: np.ndarray) -> dict[str, float]:
+            lam = model.laminates(q)[0]
+            s, C = SandwichSection(lam, 1), LaminateSection(lam)
+            n = np.array([[-N0 / 2, 0, 0]] * 2)
+            k2 = [(np.pi / b) ** 2 * (m * m + 1) for m in range(1, 9)]
+            ks = [(np.pi * m / b) ** 2 for m in range(1, 9)]
+            crit = min(C.D[0, 0] * k * k / kx / (1 + C.D[0, 0] * k / C.shear_stiffness[0, 0]) for k, kx in zip(k2, ks, strict=True))
+            return {"wrinkling": float(s.wrinkling(n, share["wrinkling"]).index),
+                    "dimpling": float(s.dimpling(n, 20.0, share["dimpling"]).max()),
+                    "crimping": float(crimping_index(C.shear_stiffness, n.sum(0))), "buckling": factor * N0 / crit}
+    
+        def mass(q: np.ndarray) -> float:
+            return float(b * b * (2 * q[0] * al.rho + q[1] * foam.rho))                                  # type: ignore[operator]
+        ref = minimize(lambda q: mass(q) * 1e4, [0.8, 25.0], method="SLSQP", bounds=[(0.1, 1.5), (5.0, 50.0)],
+                       constraints=[{"type": "ineq", "fun": lambda q: 1.0 - np.array(list(closed(q).values()))}],
+                       options={"ftol": 1e-12, "maxiter": 200})
+        assert ref.success
+        study = laminate_study(model, F, LaminateMass(), [*sandwich_constraints(model, share), *_buckling(factor)], GCMMA())
+        out = study.run(np.array([0.6, 0.6]), max_iter=40)
+        q = np.array(study.interp(__import__("torch").tensor(out.x)).tolist())
+        at, best = closed(q), closed(ref.x)
+        print("SW9", q, mass(q), at, "SLSQP", ref.x, mass(ref.x), best)
+>       assert abs(mass(q) / mass(ref.x) - 1) <= 0.005 and max(at.values()) <= 1.01
+E       assert (0.6396126526343874 <= 0.005)
+E        +  where 0.6396126526343874 = abs(((0.00028500000000000004 / 0.000790815776645088) - 1))
+E        +    where 0.00028500000000000004 = <function test_sw9_the_lightest_sandwich_plate.<locals>.mass at 0x7f0e42bc3240>(array([0.1, 5. ]))
+E        +    and   0.000790815776645088 = <function test_sw9_the_lightest_sandwich_plate.<locals>.mass at 0x7f0e42bc3240>(array([0.4602582, 5.6489067]))
+E        +      where array([0.4602582, 5.6489067]) =      message: Optimization terminated successfully\n     success: True\n      status: 0\n         fun: 7.908157766450881\n...: [ 1.350e+01  3.000e-01]\n        nfev: 66\n        njev: 15\n multipliers: [ 0.000e+00  1.752e+00  0.000e+00  1.065e+00].x
+
+tests/toporlogy/test_sandwich.py:279: AssertionError
+==================================== PASSES ====================================
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+============================= slowest 5 durations ==============================
+21.33s call     tests/toporlogy/test_sandwich.py::test_sw9_the_lightest_sandwich_plate
+15.12s call     tests/toporlogy/test_sandwich.py::test_sw3b_laminated_faces_and_a_turned_core
+9.70s call     tests/toporlogy/test_sandwich.py::test_sw8_derivatives
+5.57s call     tests/toporlogy/test_sandwich.py::test_sw3_wrinkling_against_three_dimensions[weak foam]
+4.60s call     tests/toporlogy/test_sandwich.py::test_sw3_wrinkling_against_three_dimensions[honeycomb]
+=========================== short test summary info ============================
+PASSED tests/toporlogy/test_sandwich.py::test_sw1_support_of_the_core_in_its_limits
+PASSED tests/toporlogy/test_sandwich.py::test_sw2_formulas_of_the_handbooks
+PASSED tests/toporlogy/test_sandwich.py::test_sw3_wrinkling_against_three_dimensions[honeycomb]
+PASSED tests/toporlogy/test_sandwich.py::test_sw3_wrinkling_against_three_dimensions[weak honeycomb]
+PASSED tests/toporlogy/test_sandwich.py::test_sw3_wrinkling_against_three_dimensions[foam]
+PASSED tests/toporlogy/test_sandwich.py::test_sw3_wrinkling_against_three_dimensions[foam, thick faces]
+PASSED tests/toporlogy/test_sandwich.py::test_sw3_wrinkling_against_three_dimensions[weak foam]
+PASSED tests/toporlogy/test_sandwich.py::test_sw4_the_exact_bifurcation
+PASSED tests/toporlogy/test_sandwich.py::test_sw5_crimping
+PASSED tests/toporlogy/test_sandwich.py::test_sw6_buckling_into_the_cells
+PASSED tests/toporlogy/test_sandwich.py::test_sw8_derivatives
+PASSED tests/toporlogy/test_sandwich.py::test_sw10_wrong_models_are_seen
+PASSED tests/toporlogy/test_sandwich.py::test_sw11_lay_ups_with_a_core_and_refusals
+FAILED tests/toporlogy/test_sandwich.py::test_sw3b_laminated_faces_and_a_turned_core
+FAILED tests/toporlogy/test_sandwich.py::test_sw7_allens_strip - IndexError: ...
+FAILED tests/toporlogy/test_sandwich.py::test_sw9_the_lightest_sandwich_plate
+3 failed, 13 passed in 71.81s (0:01:11)

@@ -1,0 +1,71 @@
+MMB medium alpha 0.45: B 0.530, load/LEFM - 1 from -0.0146 to -0.0058 at 112 steps, growth 9.56 mm, balance 6.1e-03, P_max 222.88 N, 228 steps, switch 106
+MMB fine alpha 0.45: B 0.530, load/LEFM - 1 from -0.0105 to -0.0080 at 21 steps, growth 9.62 mm, balance 2.4e-02, P_max 222.83 N, 115 steps, switch None
+F
+=================================== FAILURES ===================================
+____________________________ test_cm7_finer_meshes _____________________________
+
+    
+    
+    @pytest.mark.slow
+>   def test_cm7_finer_meshes() -> None:
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: assert (True and False)
+E    +  where True = _holds({'dev': array([-0.00608514, -0.01070795, -0.00669476, -0.0107959 , -0.00947564,\n       -0.01107566, -0.00627258, -0.01...rowth': np.float64(0.00955635083268963), 'balance': np.float64(0.006077280792234505), 'P_max': 222.88057210114218, ...})
+E    +  and   False = _holds({'dev': array([-0.01051325, -0.00901217, -0.00954157, -0.00950757, -0.00968191,\n       -0.00973674, -0.00966543, -0.00...owth': np.float64(0.009624999999999995), 'balance': np.float64(0.023599546135472577), 'P_max': 222.83203943002684, ...})
+
+tests/toporlogy/test_cohesive_mode_history.py:197: AssertionError
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+FAILED tests/toporlogy/test_cohesive_mode_history.py::test_cm7_finer_meshes
+1 failed, 21 deselected in 625.90s (0:10:25)
+
+=== CM8
+MMB medium alpha 0.35: B 0.818, load/LEFM - 1 from +0.0159 to +0.0374 at 69 steps, growth 8.56 mm, balance 1.1e-02, P_max 344.04 N, 186 steps, switch 128
+FMMB medium alpha 0.6: B 0.269, load/LEFM - 1 from +0.0222 to +0.0335 at 125 steps, growth 9.06 mm, balance 3.6e-03, P_max 140.14 N, 224 steps, switch 96
+.MMB medium alpha 0.8: B 0.130, load/LEFM - 1 from +0.0180 to +0.0297 at 134 steps, growth 9.06 mm, balance 1.8e-03, P_max 93.52 N, 241 steps, switch 115
+.
+=================================== FAILURES ===================================
+_______________________ test_cm8_other_mode_ratios[0.35] _______________________
+
+alpha = 0.35
+
+    @pytest.mark.slow
+    @pytest.mark.parametrize("alpha", [0.35, 0.60, 0.80])
+    def test_cm8_other_mode_ratios(alpha: float) -> None:
+>       assert _holds(_bend("medium", alpha))
+E       AssertionError: assert False
+E        +  where False = _holds({'dev': array([0.03618375, 0.03736376, 0.02381257, 0.02946037, 0.03117484,\n       0.02630516, 0.0285572 , 0.02956742, ...growth': np.float64(0.00855635083268963), 'balance': np.float64(0.010940060961724654), 'P_max': 344.0410469802275, ...})
+E        +    where {'dev': array([0.03618375, 0.03736376, 0.02381257, 0.02946037, 0.03117484,\n       0.02630516, 0.0285572 , 0.02956742, ...growth': np.float64(0.00855635083268963), 'balance': np.float64(0.010940060961724654), 'P_max': 344.0410469802275, ...} = _bend('medium', 0.35)
+
+tests/toporlogy/test_cohesive_mode_history.py:203: AssertionError
+==================================== PASSES ====================================
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+PASSED tests/toporlogy/test_cohesive_mode_history.py::test_cm8_other_mode_ratios[0.6]
+PASSED tests/toporlogy/test_cohesive_mode_history.py::test_cm8_other_mode_ratios[0.8]
+FAILED tests/toporlogy/test_cohesive_mode_history.py::test_cm8_other_mode_ratios[0.35]
+1 failed, 2 passed, 19 deselected in 580.63s (0:09:40)
+
+=== CM7b (post hoc, script of the same functions)
+MMB medium alpha 0.45 finer 1 follow True: B 0.530, load/LEFM - 1 from -0.0146 to -0.0058 at 112 steps, growth 9.56 mm, balance 4.4e-03, P_max 222.93 N, 216 steps, switch 69
+medium True
+MMB fine alpha 0.45 finer 1 follow True: B 0.530, load/LEFM - 1 from -0.0109 to -0.0079 at 115 steps, growth 9.72 mm, balance 4.4e-03, P_max 222.93 N, 220 steps, switch 69
+fine True
+
+=== CM8b (post hoc, script of the same functions)
+MMB medium alpha 0.35 finer 2: B 0.818, load/LEFM - 1 from +0.0163 to +0.0387 at 176 steps, growth 8.56 mm, balance 2.8e-03, P_max 344.77 N, 410 steps, switch 237
+2 True
+MMB medium alpha 0.35 finer 4: B 0.818, load/LEFM - 1 from +0.0162 to +0.0409 at 349 steps, growth 8.56 mm, balance 1.8e-03, P_max 344.77 N, 817 steps, switch 473
+4 True

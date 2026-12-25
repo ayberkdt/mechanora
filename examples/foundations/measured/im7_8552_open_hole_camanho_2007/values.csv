@@ -1,0 +1,7 @@
+diameter [mm],width [mm],strength [MPa],sd [MPa],n [1],role
+0,,845.1,,5,input
+2,12,555.7,15.3,5,validation
+4,24,480.6,21.4,5,validation
+6,36,438.7,25.3,5,calibration
+8,48,375.7,15.1,5,validation
+10,60,373.7,14.1,5,validation

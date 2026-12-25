@@ -413,7 +413,8 @@ def _failed(check: str, measured: str, limit: str) -> pytest.MarkDecorator:
 
 
 # ---------------------------------------------------------------------------------------------- DL0 (fast)
-@pytest.mark.parametrize("t", [pytest.param(0.01, marks=_failed("DL0", "c difference 1.2e-9", "1e-10")), 0.05])
+@pytest.mark.parametrize("t", [pytest.param(0.01, marks=[pytest.mark.rounding_level,    # 6.0e-11 with one thread
+                                                         _failed("DL0", "c difference 1.2e-9", "1e-10")]), 0.05])
 def test_dl0_setup(t: float) -> None:
     nt, nz, nr = 16, 12, 2
     m = box(nt, nz, nr, ANGLE, L, t, element="T10", origin=(0.0, 0.0, R - t / 2))

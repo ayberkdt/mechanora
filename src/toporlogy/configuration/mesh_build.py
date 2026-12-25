@@ -13,7 +13,10 @@ Schema (minimal scope; defaults in brackets):
                                    # [H8]); perturb: interior vertices moved by up to this length (fem.mesh.perturb)
     material: {E0: 1.0, nu: 0.3, plane: stress}     # unit-modulus D; plane (2-D only): stress | strain
                                                     # (fem.elements.D_plane_stress | D_plane_strain); 3-D isotropic
-    physics: elasticity            # [elasticity] -> MeshElasticity (thickness 1)
+                                                    # rho [1.0] with physics modal
+    physics: elasticity            # [elasticity] -> MeshElasticity (thickness 1); {type: modal, n_modes, sigma, tol,
+                                   # rhomin_ratio, cluster_tol, repeated} -> MeshModal: frequencies and the statics,
+                                   # one support set
     supports:                      # *required*, >= 1: named node set and the fixed components
       - {set: left, fix: [x, y]}   # sets: left right bottom top (2-D) back front (3-D); fix: axis letters or all
     load_cases:                    # *required*, >= 1; column c of F; compliance = sum_c weight_c F_c.U_c
@@ -35,9 +38,15 @@ Schema (minimal scope; defaults in brackets):
     chain: [{type: density_filter, rmin: 0.125}]    # *required*; rmin in LENGTH units (the grid path: elements);
                                                     # embed / passive added at the ends if absent
     interpolation: simp            # [simp] penal, emin_ratio as on the grid path
-    objective: compliance          # [compliance] weights null = the load-case weights
-    constraints: [{response: volume, upper: 0.4}]   # volume -> MeshVolume (cell-volume weighted)
-    optimizer: mma                 # [mma]
+    objective: compliance          # [compliance] | volume | stress | buckling | {type: maximize, response:
+                                   # min_eigenvalue_ks}; compliance: weights null = the load-case weights
+    constraints: [{response: volume, upper: 0.4}]   # volume -> MeshVolume (cell-volume weighted); compliance; stress
+                                   # (sigma_lim, criterion von_mises | tresca, aggregate, parameter, q, adaptive,
+                                   # cases, exclude: shapes, by the centres of the cells); buckling (load_factor,
+                                   # preload_case, ...; one support set); min_frequency (f_min, ...; physics modal).
+                                   # Parameters and default bounds are those of the grid path
+                                   # (docs/foundations/prereg/SC7_mesh_yaml.md)
+    optimizer: mma                 # [mma] | gcmma
     run: {max_iter: 100, tol: 0.01, seed: 0, feasibility_tol: 0.001}
     output: {folder: runs, snapshot_every: 0}       # snapshots are the flat x̄ vector (no grid assumed)
     post: [{type: vtu, name: result}]               # [[]] <name>.vtu: the mesh cells (VTK triangle, quad, tetra,
@@ -45,7 +54,7 @@ Schema (minimal scope; defaults in brackets):
                                                     # displacement_<case> (n, 3; z = 0 in 2-D)
 
 Anything else (``robust``, ``connectivity``, ``schedule``, other ``post`` steps, ``units``, other links, responses,
-objectives, optimizers, physics or interpolations, ``material`` orthotropic / strength / phases / rho / catalog,
+objectives, optimizers, physics or interpolations, ``material`` orthotropic / strength / phases / catalog,
 ``run.start`` / ``checkpoint_every`` / ``move_beta_ref``) is a :class:`ConfigError` that names the key and says the
 mesh path does not support it yet; a top-level ``loads`` list is refused with a pointer to ``load_cases``
 (``docs/olcumler/ag_topoloji_onkayit.md``, AX1-AX8; combinations and per-case supports: AC1-AC8).
@@ -78,7 +87,8 @@ Its own keys:
 
 Per-case ``supports`` (one ``FlatShell`` per distinct set), ``combinations``, ``chain`` (rmin a length: the 3-D chord
 distance between facet centres), ``interpolation``, ``objective``, ``constraints`` (``volume``: area weighted),
-``optimizer``, ``run``, ``output`` and the refusals are those of the mesh path; messages name the shell path.
+``run`` and ``output`` are those of the mesh path. Objective ``compliance``, constraint ``volume`` and optimizer
+``mma`` are the only ones; the refusals name the shell path.
 """
 from __future__ import annotations
 
@@ -88,7 +98,7 @@ from typing import Any
 
 import numpy as np
 
-from toporlogy.configuration.build import Setup, _resultant
+from toporlogy.configuration.build import Setup, _constraint, _resultant
 from toporlogy.configuration.registry import BuildContext, ConfigError, Param, REGISTRY, join, normalise_name, suggest
 from toporlogy.configuration.resolve import _list, _section
 from toporlogy.configuration.schema import _CASE, _COMBINATION, _CONSTRAINT, _OUTPUT, _RUN
@@ -101,6 +111,15 @@ MESH_KEYS = ("name", "domain", "material", "physics", "supports", "load_cases", 
 _DISTRIBUTE = ("nodes", "traction")
 _PLANES = ("stress", "strain")
 _ELEMENTS = {"rectangle": ("Q4", "T3"), "box": ("H8", "T4")}
+# what a study may ask for: (mesh path, shell path)
+_OBJECTIVES = {"mesh": ("compliance", "volume", "stress", "buckling", "maximize"), "shell": ("compliance",)}
+_LIMITED = {"mesh": ("volume", "compliance", "stress", "buckling", "min_frequency"), "shell": ("volume",)}
+_OPTIMIZERS = {"mesh": ("mma", "gcmma"), "shell": ("mma",)}
+_MODAL = ("n_modes", "sigma", "tol", "rhomin_ratio", "cluster_tol", "repeated")
+_RESPONSE_KEYS = {"compliance": ("weights",), "volume": (), "maximize": ("response",),
+                  "stress": ("sigma_lim", "criterion", "aggregate", "parameter", "q", "adaptive", "exclude", "cases"),
+                  "buckling": ("load_factor", "n_modes", "rho", "case", "penal_g", "scale", "preload_case", "exclude"),
+                  "min_frequency": ("f_min", "n_modes", "rho", "E_unit", "rho_unit", "length_unit")}
 _SETS = ("left", "right", "bottom", "top", "back", "front")
 _AXES = "xyz"
 _NOT_YET = "is not supported by the mesh path (domain type mesh) yet"
@@ -109,6 +128,7 @@ _DOMAIN = {"type": Param("type", "mesh", str), "generator": Param("generator", "
            "element": Param("element", None, str, nullable=True), "perturb": Param("perturb", 0.0, float),
            "seed": Param("seed", 0, int)}
 _MATERIAL = {"E0": Param("E0", 1.0, float), "nu": Param("nu", 0.3, float), "plane": Param("plane", "stress", str)}
+_MODAL_MATERIAL = {**_MATERIAL, "rho": Param("rho", 1.0, float)}
 _SHELL_DOMAIN = {"type": Param("type", "shell", str), "surface": Param("surface", type=str),
                  "radius": Param("radius", None, float, nullable=True),
                  "angle": Param("angle", None, float, nullable=True),
@@ -181,7 +201,10 @@ def _resolve_material(raw: Any, errors: list[tuple[str, str]], schema: dict[str,
     if isinstance(raw, dict):
         extra = {k: v for k, v in raw.items() if k not in schema}
         for k, v in extra.items():
-            if k in ("rho", "orthotropic", "strength", "phases", "catalog"):
+            if k == "rho" and schema is _MATERIAL:
+                if v is not None:
+                    _not_yet(errors, "material.rho", "material.rho without physics modal")
+            elif k in ("rho", "orthotropic", "strength", "phases", "catalog"):
                 if v is not None:
                     _not_yet(errors, join("material", k))
             else:
@@ -193,6 +216,8 @@ def _resolve_material(raw: Any, errors: list[tuple[str, str]], schema: dict[str,
         errors.append(("material.E0", f"must be > 0, got {m['E0']}"))
     if "nu" in m and not -1.0 < m["nu"] < 0.5:
         errors.append(("material.nu", f"must lie in (-1, 0.5), got {m['nu']}"))
+    if "rho" in m and not (math.isfinite(m["rho"]) and m["rho"] > 0):
+        errors.append(("material.rho", f"must be > 0, got {m['rho']}"))
     if "plane" in m:
         plane = normalise_name(str(m["plane"]))
         if plane not in _PLANES:
@@ -201,10 +226,29 @@ def _resolve_material(raw: Any, errors: list[tuple[str, str]], schema: dict[str,
     return m
 
 
+def _is_modal(raw: Any) -> bool:
+    spec = {"type": raw} if isinstance(raw, str) else raw
+    return isinstance(spec, dict) and normalise_name(str(spec.get("type", ""))) == "modal"
+
+
+def _refuse_other(kind: str, res: dict[str, Any], known: tuple[str, ...], path: str,
+                  errors: list[tuple[str, str]]) -> dict[str, Any]:
+    """The resolved component without the parameters that this path does not take; one with a value of its own is an
+    error."""
+    params = REGISTRY.get(kind, res["type"], path).params
+    for k in sorted(set(res) - {"type", *known}):
+        if res[k] != params[k].default:
+            _not_yet(errors, join(path, k), f"{res['type']} parameter {k}")
+    return {k: v for k, v in res.items() if k == "type" or k in known}
+
+
 def _resolve_physics(raw: Any, errors: list[tuple[str, str]]) -> dict[str, Any]:
     spec = {"type": raw} if isinstance(raw, str) else raw
     if spec is None:
         return {"type": "elasticity"}
+    if _is_modal(raw):
+        res = REGISTRY.resolve("physics", spec, "physics", errors)
+        return {"type": "modal"} if res is None else _refuse_other("physics", res, _MODAL, "physics", errors)
     if not isinstance(spec, dict) or normalise_name(str(spec.get("type", ""))) != "elasticity":
         _not_yet(errors, "physics", f"physics {spec.get('type') if isinstance(spec, dict) else spec!r}")
     elif set(spec) - {"type"}:
@@ -409,16 +453,40 @@ def _resolve_chain(raw: Any, errors: list[tuple[str, str]]) -> list[dict[str, An
     return links
 
 
-def _resolve_component(kind: str, raw: Any, path: str, allowed: str, errors: list[tuple[str, str]]) -> Any:
+def _resolve_component(kind: str, raw: Any, path: str, allowed: tuple[str, ...], errors: list[tuple[str, str]]) -> Any:
     spec = {"type": raw} if isinstance(raw, str) else raw
     t = normalise_name(str(spec.get("type", ""))) if isinstance(spec, dict) else ""
-    if t != allowed:
-        _not_yet(errors, path, f"{path} {spec.get('type') if isinstance(spec, dict) else raw!r} (mesh path: {allowed})")
+    if t not in allowed:
+        _not_yet(errors, path, f"{path} {spec.get('type') if isinstance(spec, dict) else raw!r} (mesh path: "
+                               f"{' | '.join(allowed)})")
         return None
-    return REGISTRY.resolve(kind, spec, path, errors)
+    return REGISTRY.resolve(kind, spec, path, errors) if kind != "response" else _resolve_response(spec, path, errors)
 
 
-def _resolve_constraints(raw: Any, errors: list[tuple[str, str]]) -> list[dict[str, Any]]:
+def _resolve_response(spec: Any, path: str, errors: list[tuple[str, str]]) -> dict[str, Any] | None:
+    """A response of the grid path with its defaults, less what a mesh cannot do; ``spec`` names one of the known
+    ones."""
+    res = REGISTRY.resolve("response", spec, path, errors)
+    if res is None:
+        return None
+    if res["type"] == "maximize":
+        inner = res.get("response")
+        if not isinstance(inner, dict) or inner.get("type") != "min_eigenvalue_ks":
+            _not_yet(errors, join(path, "response"), "maximize of anything but min_eigenvalue_ks")
+        return res
+    if res["type"] == "stress":
+        if res.get("sigma_lim") is None:
+            errors.append((join(path, "sigma_lim"), "required on the mesh path (it has no material.strength)"))
+        if res.get("criterion") not in (None, "von_mises", "tresca"):
+            _not_yet(errors, join(path, "criterion"), f"stress criterion {res['criterion']} (it needs more strengths "
+                                                      "than sigma_lim; von_mises | tresca)")
+    for i, shape in enumerate(res.get("exclude") or []):
+        if isinstance(shape, dict) and shape.get("type") == "bore":
+            _not_yet(errors, join(join(path, "exclude"), i), "shape bore (it is found in a grid part)")
+    return _refuse_other("response", res, _RESPONSE_KEYS[res["type"]], path, errors)
+
+
+def _resolve_constraints(raw: Any, errors: list[tuple[str, str]], kind: str = "mesh") -> list[dict[str, Any]]:
     out = []
     for i, c in enumerate(_list(raw, "constraints", errors)):
         cp = join("constraints", i)
@@ -431,9 +499,13 @@ def _resolve_constraints(raw: Any, errors: list[tuple[str, str]]) -> list[dict[s
         head = _section({k: v for k, v in c.items() if k != "response"}, _CONSTRAINT, cp, errors, "constraint")
         spec = {"type": c["response"]} if isinstance(c["response"], str) else c["response"]
         rp = join(cp, "response")
-        if not isinstance(spec, dict) or normalise_name(str(spec.get("type", ""))) != "volume":
+        t = normalise_name(str(spec.get("type", ""))) if isinstance(spec, dict) else ""
+        if t not in _LIMITED[kind]:
             _not_yet(errors, rp, f"response {spec.get('type') if isinstance(spec, dict) else spec!r} (mesh path "
-                                 "constraint: volume)")
+                                 f"constraint: {' | '.join(_LIMITED[kind])})")
+            continue
+        if t != "volume":
+            out.append({"response": _resolve_response(spec, rp, errors), **head})
             continue
         for k in sorted(set(spec) - {"type"}):
             _not_yet(errors, join(rp, k), f"volume parameter {k} (the mesh volume is weighted by the cell volumes)")
@@ -469,6 +541,7 @@ def resolve_mesh(raw: dict[str, Any]) -> dict[str, Any]:
             errors.append((k, "required key is missing"))
     r: dict[str, Any] = {"name": str(raw.get("name") or "study")}
     kind = _domain_type(raw)
+    modal = kind == "mesh" and _is_modal(raw.get("physics"))
     cases = raw.get("load_cases")
     if kind == "shell":
         sd = r["domain"] = _resolve_shell_domain(raw["domain"], errors)
@@ -483,7 +556,7 @@ def resolve_mesh(raw: dict[str, Any]) -> dict[str, Any]:
         d = _resolve_domain(raw["domain"], errors)
         dim = 2 if d is None else d.pop("dim")
         r["domain"] = d
-        r["material"] = _resolve_material(raw.get("material"), errors)
+        r["material"] = _resolve_material(raw.get("material"), errors, _MODAL_MATERIAL if modal else _MATERIAL)
         if dim == 3 and r["material"].get("plane") == "strain":
             errors.append(("material.plane", "plane strain is a 2-D model; a 3-D mesh (generator box) is "
                                              "isotropic 3-D elasticity"))
@@ -495,11 +568,12 @@ def resolve_mesh(raw: dict[str, Any]) -> dict[str, Any]:
     r["combinations"] = _resolve_combinations(raw.get("combinations"), [c["name"] for c in r["load_cases"]], errors)
     r["chain"] = _resolve_chain(raw.get("chain"), errors)
     r["interpolation"] = _resolve_component("interpolation", raw.get("interpolation", "simp"), "interpolation",
-                                            "simp", errors)
-    r["objective"] = _resolve_component("response", raw.get("objective", "compliance"), "objective", "compliance",
+                                            ("simp",), errors)
+    r["objective"] = _resolve_component("response", raw.get("objective", "compliance"), "objective",
+                                        _OBJECTIVES[kind], errors)
+    r["constraints"] = _resolve_constraints(raw.get("constraints", []), errors, kind)
+    r["optimizer"] = _resolve_component("optimizer", raw.get("optimizer", "mma"), "optimizer", _OPTIMIZERS[kind],
                                         errors)
-    r["constraints"] = _resolve_constraints(raw.get("constraints", []), errors)
-    r["optimizer"] = _resolve_component("optimizer", raw.get("optimizer", "mma"), "optimizer", "mma", errors)
     run = r["run"] = _section(raw.get("run"), _RUN, "run", errors, "run")
     if run.get("start") is not None:
         _not_yet(errors, "run.start", "run.start (a perturbed start over grid indices)")
@@ -613,6 +687,15 @@ def _resolve_shell_physics(raw: Any, errors: list[tuple[str, str]]) -> dict[str,
     return out
 
 
+def _shell_components(fix: Any, path: str, errors: list[tuple[str, str]]) -> list[str]:
+    """The components of ``fix`` (a name, a list or all) in their order."""
+    comps = list(_SHELL_FIX) if fix == "all" else [fix] if isinstance(fix, str) else fix
+    if not isinstance(comps, list) or not comps or any(c not in _SHELL_FIX for c in comps):
+        errors.append((path, f"shell components out of {list(_SHELL_FIX)} or all, got {fix!r}"))
+        return []
+    return sorted(set(comps), key=_SHELL_FIX.index)
+
+
 def _resolve_shell_supports(raw: Any, sets: tuple[str, ...], errors: list[tuple[str, str]],
                             path: str = "supports") -> list[dict[str, Any]]:
     out = []
@@ -629,12 +712,7 @@ def _resolve_shell_supports(raw: Any, sets: tuple[str, ...], errors: list[tuple[
         if name not in sets:
             errors.append((join(p, "set"), f"a named node set of the shell surface ({', '.join(sets)}), "
                                            f"got {name!r}"))
-        fix = s.get("fix", "all")
-        comps = list(_SHELL_FIX) if fix == "all" else [fix] if isinstance(fix, str) else fix
-        if not isinstance(comps, list) or not comps or any(c not in _SHELL_FIX for c in comps):
-            errors.append((join(p, "fix"), f"shell components out of {list(_SHELL_FIX)} or all, got {fix!r}"))
-            comps = []
-        out.append({"set": name, "fix": sorted(set(comps), key=_SHELL_FIX.index)})
+        out.append({"set": name, "fix": _shell_components(s.get("fix", "all"), join(p, "fix"), errors)})
     return out
 
 
@@ -768,13 +846,31 @@ def _sets_note(r: dict[str, Any], col_set: list[int], n_sets: int) -> list[str]:
 
 def build_mesh(r: dict[str, Any]) -> Setup:
     """Construct a resolved mesh config (:func:`resolve_mesh`) into a :class:`~toporlogy.configuration.build.Setup`:
-    ``MeshDomain``, ``MeshElasticity`` (``domain.type: shell``: ``ShellDomain``, ``ShellPhysics``), a chain
-    ``Embed, MeshFilterLink…, Passive``, the interpolation, compliance, ``MeshVolume`` constraints and MMA."""
+    ``MeshDomain``, ``MeshElasticity`` or ``MeshModal`` (``domain.type: shell``: ``ShellDomain``, ``ShellPhysics``),
+    a chain ``Embed, MeshFilterLink…, Passive``, the interpolation, the responses and MMA or GCMMA."""
     kind = "shell" if r["domain"].get("type") == "shell" else "mesh"
     try:
         return _build_shell(r) if kind == "shell" else _build_mesh(r)
     except ConfigError as e:
         raise ConfigError(_tagged(e.errors, kind)) from e.__cause__
+
+
+def _modal(r: dict[str, Any], d: Any, groups: list[Any]) -> Any:
+    """Physics ``modal`` around the elastic one of the only support set."""
+    from toporlogy.optimization.dynamics import LinearMass
+    from toporlogy.optimization.mesh_responses import MeshModal
+    if len(groups) > 1:
+        raise ConfigError("modal physics needs one support set (no per-case supports)", "physics")
+    p = {k: v for k, v in r["physics"].items() if k not in ("type", "rhomin_ratio")}
+    try:
+        return MeshModal(groups[0], LinearMass(d, r["material"]["rho"], r["physics"]["rhomin_ratio"]), **p)
+    except ValueError as e:
+        raise ConfigError(f"physics modal: {e}", "physics") from None
+
+
+def _types(spec: Any) -> list[str]:
+    """Names of a resolved response and of the one inside it."""
+    return [] if not isinstance(spec, dict) else [str(spec.get("type")), *_types(spec.get("response"))]
 
 
 def _build_mesh(r: dict[str, Any]) -> Setup:
@@ -841,8 +937,12 @@ def _build_mesh(r: dict[str, Any]) -> Setup:
     _check_loads(F)
     F, col_set = _combine(r, F, case_set)
     _check_loads(F, len(cases))
-    return _finish(r, d, _physics_of(groups, col_set), F, np.unique(np.concatenate(sets)), dim, dim,
-                   _loaded_fixed(F, sets, col_set), notes + _sets_note(r, col_set, len(sets)))
+    if len(groups) > 1 and "buckling" in [t for s in (r["objective"], *(c["response"] for c in r["constraints"]))
+                                          for t in _types(s)]:
+        raise ConfigError("buckling needs one support set (no per-case supports)", "supports")
+    physics = _modal(r, d, groups) if r["physics"]["type"] == "modal" else _physics_of(groups, col_set)
+    return _finish(r, d, physics, F, np.unique(np.concatenate(sets)), dim, dim,
+                   _loaded_fixed(F, sets, col_set), notes + _sets_note(r, col_set, len(sets)), {"mesh_D": D})
 
 
 def _check_loads(F: np.ndarray, n_cases: int | None = None) -> None:
@@ -864,12 +964,13 @@ def _loaded_fixed(F: np.ndarray, sets: list[np.ndarray], col_set: list[int]) -> 
 
 
 def _finish(r: dict[str, Any], d: Any, physics: Any, F: np.ndarray, fixed: np.ndarray, per_node: int, nforce: int,
-            warnings: list[str], notes: list[str]) -> Setup:
-    """The part both branches share: chain, interpolation, objective, volume constraints, optimizer, Study, Setup.
-    ``per_node``: DOFs per node of F, ``nforce``: how many of them are force components (the resultant)."""
+            warnings: list[str], notes: list[str], extra: dict[str, Any] | None = None) -> Setup:
+    """The part both branches share: chain, interpolation, objective, constraints, optimizer, Study, Setup.
+    ``per_node``: DOFs per node of F, ``nforce``: how many of them are force components (the resultant); ``extra``: what
+    the components of this path read (``mesh_D``: the unit-modulus stiffness)."""
     from toporlogy.design.chain import Chain, Embed, Passive
     from toporlogy.optimization.mesh_study import MeshFilterLink, MeshVolume
-    from toporlogy.optimization.study import Constraint, Study
+    from toporlogy.optimization.study import Study
 
     m = r["material"]
     links: list[Any] = []
@@ -888,18 +989,20 @@ def _finish(r: dict[str, Any], d: Any, physics: Any, F: np.ndarray, fixed: np.nd
     weights = [float(c["weight"]) for c in columns]
     ctx = BuildContext(config=r, domain=d, material=dict(m), run=dict(r["run"]), n_cases=F.shape[1],
                        case_weights=weights, physics=physics, chain=chain, links=links, fixed=fixed)
+    ctx.extra.update(extra or {})
     ctx.interp = REGISTRY.build("interpolation", r["interpolation"], ctx, "interpolation")
-    objective = ctx.objective = REGISTRY.build("response", r["objective"], ctx, "objective")
-    constraints, cnames = ctx.constraints, []
+
+    def response(spec: dict[str, Any], path: str) -> Any:
+        return MeshVolume(d) if spec["type"] == "volume" else REGISTRY.build("response", spec, ctx, path)
+    objective = ctx.objective = response(r["objective"], "objective")
+    constraints = ctx.constraints
+    cnames: list[str] = []
     for i, c in enumerate(r["constraints"]):
         cp = join("constraints", i)
-        resp = MeshVolume(d)
+        resp = response(c["response"], join(cp, "response"))
         if c.get("name"):
             resp.name = c["name"]
-        if resp.name == objective.name or resp.name in cnames:
-            raise ConfigError(f'response name "{resp.name}" is used twice; set {cp}.name', cp)
-        cnames.append(resp.name)
-        constraints.append(Constraint(resp, float(c["upper"]), c.get("scale")))
+        constraints.append(_constraint(c, cp, resp, objective.name, cnames))
     optimizer = REGISTRY.build("optimizer", r["optimizer"], ctx, "optimizer")
     if not constraints and getattr(optimizer, "min_constraints", 1) > 0:
         raise ConfigError(f"optimizer {r['optimizer']['type']} needs at least one constraint", "constraints")
@@ -984,11 +1087,9 @@ def _shell_rigid_modes(X: np.ndarray) -> np.ndarray:
     return np.column_stack(cols)
 
 
-def _build_shell(r: dict[str, Any]) -> Setup:
-    from toporlogy.fem.shell import FlatShell, cylinder_surface, flat_rectangle
-    from toporlogy.optimization.shell_study import ShellDomain, ShellPhysics
-
-    dom = r["domain"]
+def _shell_surface(dom: dict[str, Any]) -> tuple[Any, str]:
+    """The mesh of a resolved shell surface and its description."""
+    from toporlogy.fem.shell import cylinder_surface, flat_rectangle
     n = dom["n"]
     if dom["surface"] == "cylinder":
         angle = None if dom["angle"] is None else math.radians(dom["angle"])
@@ -998,16 +1099,17 @@ def _build_shell(r: dict[str, Any]) -> Setup:
     else:
         mesh = flat_rectangle(dom["size"][0], dom["size"][1], n[0], n[1])
         desc = f"rectangle {dom['size'][0]:g} x {dom['size'][1]:g}"
-    d: Any = ShellDomain(mesh)
-    notes = [f"shell: {desc}, {n[0]} x {n[1]} facets, t {dom['thickness']:g}, {mesh.ne} facets, {mesh.nn} nodes"]
+    return mesh, f"{desc}, {n[0]} x {n[1]} facets"
 
-    def fixed_of(specs: list[dict[str, Any]], path: str) -> np.ndarray:
-        parts = []
-        for s in specs:
-            nodes = mesh.node_sets[s["set"]]
-            parts.append((6 * nodes[:, None] + np.array([_SHELL_FIX.index(c) for c in s["fix"]])).ravel())
-        return np.unique(np.concatenate(parts))
 
+def _shell_fixed(mesh: Any, specs: list[dict[str, Any]]) -> np.ndarray:
+    """Fixed DOFs of resolved shell supports."""
+    return np.unique(np.concatenate([(6 * mesh.node_sets[s["set"]][:, None] +
+                                      np.array([_SHELL_FIX.index(c) for c in s["fix"]])).ravel() for s in specs]))
+
+
+def _shell_rank(mesh: Any) -> Callable[[np.ndarray, str], None]:
+    """``check(fixed, path)``: refuses supports that leave a rigid motion of the shell."""
     modes = _shell_rigid_modes(mesh.nodes)
 
     def check(fixed: np.ndarray, path: str) -> None:
@@ -1015,11 +1117,12 @@ def _build_shell(r: dict[str, Any]) -> Setup:
         rank = int((np.linalg.svd(Rm, compute_uv=False) > 1e-8).sum()) if len(Rm) else 0
         if rank < 6:
             raise ConfigError(f"the supports leave {6 - rank} rigid motion(s) free; the system is singular", path)
+    return check
 
-    sets, case_set = _support_sets(r, fixed_of, check)
-    shells = [FlatShell(mesh, dom["thickness"], r["material"]["nu"], fx, drill=r["physics"]["drill"]) for fx in sets]
-    shell = shells[0]                                   # the loads do not depend on the supports
-    cases = r["load_cases"]
+
+def _shell_forces(mesh: Any, shell: Any, cases: list[dict[str, Any]], notes: list[str]) -> np.ndarray:
+    """(6 nn, cases) of the resolved loads; ``shell`` gives the consistent loads. Adds to ``notes`` where a point load
+    acts."""
     F = np.zeros((shell.ndof, len(cases)))
     for c, case in enumerate(cases):
         label = f"{case['name']} load" if len(cases) > 1 else "load"
@@ -1047,8 +1150,22 @@ def _build_shell(r: dict[str, Any]) -> Setup:
                 notes.append(f"{label} {j + 1} at node {k} ({', '.join(f'{v:g}' for v in mesh.nodes[k])}), "
                              f"{float(dist.min()):.3g} from the given point")
         F[:, c] = Fc
+    return F
+
+
+def _build_shell(r: dict[str, Any]) -> Setup:
+    from toporlogy.fem.shell import FlatShell
+    from toporlogy.optimization.shell_study import ShellDomain, ShellPhysics
+
+    dom = r["domain"]
+    mesh, desc = _shell_surface(dom)
+    d: Any = ShellDomain(mesh)
+    notes = [f"shell: {desc}, t {dom['thickness']:g}, {mesh.ne} facets, {mesh.nn} nodes"]
+    sets, case_set = _support_sets(r, lambda specs, path: _shell_fixed(mesh, specs), _shell_rank(mesh))
+    shells = [FlatShell(mesh, dom["thickness"], r["material"]["nu"], fx, drill=r["physics"]["drill"]) for fx in sets]
+    F = _shell_forces(mesh, shells[0], r["load_cases"], notes)        # the loads do not depend on the supports
     _check_loads(F)
     F, col_set = _combine(r, F, case_set)
-    _check_loads(F, len(cases))
+    _check_loads(F, len(r["load_cases"]))
     return _finish(r, d, _physics_of([ShellPhysics(sh) for sh in shells], col_set), F, np.unique(np.concatenate(sets)),
                    6, 3, _loaded_fixed(F, sets, col_set), notes + _sets_note(r, col_set, len(sets)))

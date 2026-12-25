@@ -8,10 +8,12 @@ point: a path-dependent material commits its trial state there; nothing is commi
 * :func:`load_control`: λ from ``start`` to ``end`` in increments of at most ``max_step``; a failed increment is
   halved (failure below ``min_step`` ends the path with ``ok = False``), two successes in a row grow it by 1.5. It
   takes the Newton step as a callback (the physics keeps its own Newton loop and records).
-* :func:`displacement_control`: the load factor is an unknown and one unknown x_c is prescribed per step
-  (x_c = w_k); the corrector solves the bordered system K δx = −R + δλ q with e_cᵀ(x + δx) = w_k. The reported
-  load is λ q: the work-conjugate "reaction" of the controlled DOF is not a separate unknown (this is not a
-  prescribed displacement with a reaction, which would remove x_c from the unknowns).
+* :func:`displacement_control`: the load factor is an unknown and one unknown x_c, or one linear combination cᵀx of
+  them, is prescribed per step (x_c = w_k); the corrector solves the bordered system K δx = −R + δλ q with
+  cᵀ(x + δx) = w_k. The reported load is λ q: the work-conjugate "reaction" of the controlled DOF is not a separate
+  unknown (this is not a prescribed displacement with a reaction, which would remove x_c from the unknowns). A
+  displacement that grows while both the load and the displacement of the load go back, such as the opening of a
+  crack, carries the path through a snap-back.
 * :func:`arc_length`: Crisfield's cylindrical arc length (ψ = 0; ψ > 0 adds ψ² Δλ² qᵀq, the spherical family).
   Constraint ΔxᵀΔx + ψ²Δλ²qᵀq = Δs². Predictor Δλ = ± Δs/√(δx_qᵀδx_q + ψ²qᵀq), δx_q = K⁻¹q, sign of
   Δx_prevᵀ δx_q + ψ²Δλ_prev qᵀq (the first step follows ``direction``). Corrector: δx = δx_R + δλ δx_q with the
@@ -416,14 +418,22 @@ def arc_length(problem: ContinuationProblem, x0: np.ndarray, lam0: float, settin
     return path
 
 
-def displacement_control(problem: ContinuationProblem, x0: np.ndarray, lam0: float, dof: int,
+def displacement_control(problem: ContinuationProblem, x0: np.ndarray, lam0: float, dof: int | np.ndarray,
                          targets: Sequence[float], max_iter: int = 25, rtol: float = 1e-10, eta_tol: float = 1e-14,
-                         max_bisections: int = 10, spectrum: TangentSpectrum | None = None) -> ContinuationPath:
-    """Equilibria with the unknown ``dof`` prescribed to each of ``targets`` in turn and λ unknown (module notes).
-    A failed step is bisected (at most ``max_bisections`` levels). ``spectrum``: evaluated at every accepted
-    point."""
+                         max_bisections: int = 10, spectrum: TangentSpectrum | None = None,
+                         stop: Callable[[np.ndarray, float], bool] | None = None, window: int = 0) -> ContinuationPath:
+    """Equilibria with the unknown ``dof``, or the combination cᵀx for a vector c in its place, prescribed to each of
+    ``targets`` in turn and λ unknown (module notes). A failed step is bisected (at most ``max_bisections`` levels).
+    ``spectrum``: evaluated at every accepted point; the path ends early where ``stop(x, lam)`` is true. ``window`` > 0:
+    a step whose residual has not halved over that many iterations is given up at once (code ``stagnation``), which
+    saves the rest of the iterations when a law with corners goes round in circles."""
     q = np.asarray(problem.load, float)
     nq = float(np.linalg.norm(q))
+    one = np.ndim(dof) == 0
+    name = f"x[{dof}]" if one else "c'x"
+
+    def at(v: np.ndarray) -> float:
+        return float(v[dof]) if one else float(np.asarray(dof, float) @ v)
     path = ContinuationPath()
     x, lam = np.asarray(x0, float).copy(), float(lam0)
     lin0 = problem.linearize(x, lam)
@@ -435,11 +445,11 @@ def displacement_control(problem: ContinuationProblem, x0: np.ndarray, lam0: flo
     while pending:
         w = pending[-1]
         rec = StepRecord(lam, False, [])
-        rec.notes.append(f"target x[{dof}] = {w:.9g}")
+        rec.notes.append(f"target {name} = {w:.9g}")
         ok = False
         try:
             dq = np.asarray(problem.solve(lin0, q)).reshape(q.shape)
-            dlam = (w - x[dof]) / dq[dof]
+            dlam = (w - at(x)) / at(dq)
             dx = dlam * dq
         except LinearSolveFailure as e:
             rec.code, rec.reason = "singular_tangent", f"predictor solve failed ({e})"
@@ -453,18 +463,19 @@ def displacement_control(problem: ContinuationProblem, x0: np.ndarray, lam0: flo
                 conv, rel, eta = _converged(R, lin, x + dx, nq, rtol, eta_tol)
                 rec.residuals.append(rel)
                 rec.backward_errors.append(eta)
-                if conv and abs(x[dof] + dx[dof] - w) <= 1e-14 * max(1.0, abs(w)):
+                if conv and abs(at(x) + at(dx) - w) <= 1e-14 * max(1.0, abs(w)):
                     ok = True
                     break
-                if not math.isfinite(rel) or it == max_iter:
-                    rec.code = "non_finite" if not math.isfinite(rel) else "max_iterations"
+                slow = window > 0 and it > window and rel > 0.5 * rec.residuals[-(window + 1)]
+                if not math.isfinite(rel) or it == max_iter or slow:
+                    rec.code = "non_finite" if not math.isfinite(rel) else "stagnation" if slow else "max_iterations"
                     rec.reason = rec.code
                     break
                 sol = _solve2(problem, lin, R, rec)
                 if sol is None:
                     break
                 dr, dqk = sol
-                dl = -(x[dof] + dx[dof] + dr[dof] - w) / dqk[dof]
+                dl = -(at(x) + at(dx) + at(dr) - w) / at(dqk)
                 dx = dx + dr + dl * dqk
                 dlam += dl
         if ok and lin is not None:
@@ -477,6 +488,8 @@ def displacement_control(problem: ContinuationProblem, x0: np.ndarray, lam0: flo
             _observe(path.points[-1], spectrum, lin)
             path.records.append(rec)
             pending.pop()
+            if stop is not None and stop(x, lam):
+                return path
             continue
         rec.rolled_back = True
         path.records.append(rec)
@@ -485,7 +498,7 @@ def displacement_control(problem: ContinuationProblem, x0: np.ndarray, lam0: flo
         if d >= max_bisections:
             raise ContinuationError(f"displacement control: target {w:.6g} not reached after {d} bisections "
                                     f"({rec.code})", "step_limit", rec.code, path)
-        mid = 0.5 * (w + x[dof])
+        mid = 0.5 * (w + at(x))
         depth[mid] = d + 1
         pending.append(mid)
     return path

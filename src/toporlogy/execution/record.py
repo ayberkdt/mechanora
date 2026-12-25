@@ -4,13 +4,14 @@ from __future__ import annotations
 import json
 import platform
 import subprocess
+import sys
 import time
 from pathlib import Path
 from typing import Any
 
 import numpy as np
 
-__all__ = ["Recorder", "git_revision"]
+__all__ = ["Recorder", "environment", "git_revision", "peak_memory"]
 
 
 def git_revision(path: str | Path = ".") -> str | None:
@@ -22,6 +23,73 @@ def git_revision(path: str | Path = ".") -> str | None:
                                capture_output=True, text=True, timeout=10, check=True).stdout.strip()
         return rev + ("-dirty" if dirty else "")
     except Exception:  # noqa: BLE001 - not a repo, git missing, no commit yet
+        return None
+
+
+def environment() -> dict[str, Any]:
+    """What a measured time depends on besides the code: versions, processor, cores, BLAS and thread settings; and the
+    git revision."""
+    import os
+
+    import scipy
+    import torch
+
+    from toporlogy.solvers import pardiso
+    try:
+        config: Any = np.show_config(mode="dicts")
+        blas = config["Build Dependencies"]["blas"]
+        blas_name = f"{blas.get('name', '?')} {blas.get('version', '')}".strip()
+    except (KeyError, TypeError):
+        blas_name = "unknown"
+    return {"python": platform.python_version(), "numpy": np.__version__, "scipy": scipy.__version__,
+            "torch": torch.__version__, "platform": platform.platform(), "processor": _processor(),
+            "cores": os.cpu_count(), "blas": blas_name,
+            "threads": {k: os.environ.get(k) for k in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS")},
+            "torch_threads": torch.get_num_threads(), "pardiso": pardiso.state(),
+            "git": git_revision(Path(__file__).parent)}
+
+
+def _processor() -> str:
+    info = Path("/proc/cpuinfo")
+    if info.is_file():
+        for line in info.read_text(encoding="utf-8", errors="replace").splitlines():
+            if line.lower().startswith("model name"):
+                return line.split(":", 1)[1].strip()
+    return platform.processor() or platform.machine()
+
+
+def peak_memory() -> int | None:
+    """Largest resident memory of this process so far in bytes (Windows: peak working set), None when it cannot be
+    read. On Linux from ``VmHWM``: the ``ru_maxrss`` of a child process can still hold the size of its parent."""
+    status = Path("/proc/self/status")
+    if status.is_file():
+        for line in status.read_text(encoding="utf-8").splitlines():
+            if line.startswith("VmHWM:"):
+                return 1024 * int(line.split()[1])
+    if sys.platform != "win32":
+        import resource
+        most = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+        return int(most) if sys.platform == "darwin" else 1024 * int(most)
+    return _windows_peak()
+
+
+def _windows_peak() -> int | None:
+    import ctypes
+
+    class Counters(ctypes.Structure):
+        _fields_ = [("cb", ctypes.c_ulong), ("PageFaultCount", ctypes.c_ulong),  # noqa: RUF012
+                    *((n, ctypes.c_size_t) for n in ("PeakWorkingSetSize", "WorkingSetSize", "QuotaPeakPagedPoolUsage",
+                                                     "QuotaPagedPoolUsage", "QuotaPeakNonPagedPoolUsage",
+                                                     "QuotaNonPagedPoolUsage", "PagefileUsage", "PeakPagefileUsage"))]
+    try:
+        kernel = getattr(ctypes, "WinDLL")("kernel32")  # noqa: B009 - not defined for the type checker elsewhere
+        kernel.GetCurrentProcess.restype = ctypes.c_void_p
+        kernel.K32GetProcessMemoryInfo.argtypes = [ctypes.c_void_p, ctypes.c_void_p, ctypes.c_ulong]
+        c = Counters()
+        c.cb = ctypes.sizeof(Counters)
+        ok = kernel.K32GetProcessMemoryInfo(kernel.GetCurrentProcess(), ctypes.byref(c), c.cb)
+        return int(c.PeakWorkingSetSize) if ok else None
+    except (AttributeError, OSError):
         return None
 
 

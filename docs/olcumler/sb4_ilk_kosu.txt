@@ -1,0 +1,218 @@
+NL1 J2 linear, monotonic: stress 4.8e-15, tangent 7.6e-16, plastic strain 1.5e-14; largest stress 663 MPa, elastic 2176 MPa
+.NL1 J2 linear, cyclic: stress 2.4e-15, tangent 2.7e-15, plastic strain 1.0e-14; largest stress 984 MPa, elastic 1762 MPa
+.NL1 J2 linear, non-proportional: stress 5.2e-15, tangent 1.4e-14, plastic strain 1.3e-14; largest stress 916 MPa, elastic 1762 MPa
+.NL1 J2 linear, tension and torsion out of phase: stress 3.7e-15, tangent 2.3e-15, plastic strain 1.2e-14; largest stress 652 MPa, elastic 3258 MPa
+.NL1 J2 Voce, monotonic: stress 5.6e-15, tangent 7.6e-16, plastic strain 2.4e-15; largest stress 700 MPa, elastic 2176 MPa
+.NL1 J2 Voce, cyclic: stress 8.1e-14, tangent 1.3e-13, plastic strain 9.0e-15; largest stress 997 MPa, elastic 1762 MPa
+.NL1 J2 Voce, non-proportional: stress 5.5e-14, tangent 1.4e-13, plastic strain 1.7e-14; largest stress 938 MPa, elastic 1762 MPa
+.NL1 J2 Voce, tension and torsion out of phase: stress 1.2e-13, tangent 1.1e-13, plastic strain 4.5e-15; largest stress 654 MPa, elastic 3258 MPa
+.NL1 Armstrong-Frederick, monotonic: stress 3.4e-13, tangent 5.2e-13, plastic strain 1.6e-13; largest stress 717 MPa, elastic 2176 MPa
+.NL1 Armstrong-Frederick, cyclic: stress 1.6e-13, tangent 2.8e-13, plastic strain 2.1e-14; largest stress 954 MPa, elastic 1762 MPa
+.NL1 Armstrong-Frederick, non-proportional: stress 2.3e-13, tangent 4.9e-13, plastic strain 5.9e-14; largest stress 953 MPa, elastic 1762 MPa
+.NL1 Armstrong-Frederick, tension and torsion out of phase: stress 5.6e-15, tangent 1.7e-14, plastic strain 2.4e-16; largest stress 598 MPa, elastic 3258 MPa
+.NL1 Chaboche, monotonic: stress 3.2e-13, tangent 5.3e-13, plastic strain 1.7e-13; largest stress 765 MPa, elastic 2176 MPa
+.NL1 Chaboche, cyclic: stress 1.2e-13, tangent 2.9e-13, plastic strain 3.9e-14; largest stress 996 MPa, elastic 1762 MPa
+.NL1 Chaboche, non-proportional: stress 2.6e-13, tangent 4.6e-13, plastic strain 9.7e-14; largest stress 981 MPa, elastic 1762 MPa
+.NL1 Chaboche, tension and torsion out of phase: stress 3.1e-15, tangent 2.7e-15, plastic strain 7.4e-16; largest stress 676 MPa, elastic 3258 MPa
+.NL1 Perzyna 5, monotonic: stress 9.5e-14, tangent 2.0e-13, plastic strain 5.2e-14; largest stress 771 MPa, elastic 2176 MPa
+.NL1 Perzyna 5, cyclic: stress 5.2e-14, tangent 1.8e-13, plastic strain 7.9e-15; largest stress 1066 MPa, elastic 1762 MPa
+.NL1 Perzyna 5, non-proportional: stress 9.4e-14, tangent 2.1e-13, plastic strain 2.7e-14; largest stress 1009 MPa, elastic 1762 MPa
+.NL1 Perzyna 5, tension and torsion out of phase: stress 2.0e-13, tangent 4.5e-13, plastic strain 1.1e-14; largest stress 815 MPa, elastic 3258 MPa
+.NL1 Perzyna 1, monotonic: stress 8.5e-16, tangent 9.8e-16, plastic strain 1.3e-15; largest stress 666 MPa, elastic 2176 MPa
+.NL1 Perzyna 1, cyclic: stress 5.8e-16, tangent 9.8e-16, plastic strain 1.6e-16; largest stress 986 MPa, elastic 1762 MPa
+.NL1 Perzyna 1, non-proportional: stress 1.4e-15, tangent 2.5e-15, plastic strain 4.8e-16; largest stress 923 MPa, elastic 1762 MPa
+.NL1 Perzyna 1, tension and torsion out of phase: stress 8.4e-16, tangent 6.9e-15, plastic strain 2.4e-16; largest stress 680 MPa, elastic 3258 MPa
+.NL1 Norton creep, monotonic: stress 4.9e-14, tangent 1.1e-14, plastic strain nan; largest stress 816 MPa, elastic 2176 MPa
+.NL1 Norton creep, cyclic: stress 4.4e-14, tangent 1.4e-14, plastic strain nan; largest stress 1135 MPa, elastic 1762 MPa
+.NL1 Norton creep, non-proportional: stress 1.4e-14, tangent 2.6e-15, plastic strain nan; largest stress 1102 MPa, elastic 1762 MPa
+.NL1 Norton creep, tension and torsion out of phase: stress 7.9e-14, tangent 3.9e-14, plastic strain nan; largest stress 948 MPa, elastic 3258 MPa
+.NL1 Norton creep, Arrhenius, monotonic: stress 4.9e-14, tangent 1.1e-14, plastic strain nan; largest stress 816 MPa, elastic 2176 MPa
+.NL1 Norton creep, Arrhenius, cyclic: stress 4.5e-14, tangent 1.4e-14, plastic strain nan; largest stress 1135 MPa, elastic 1762 MPa
+.NL1 Norton creep, Arrhenius, non-proportional: stress 1.4e-14, tangent 2.6e-15, plastic strain nan; largest stress 1102 MPa, elastic 1762 MPa
+.NL1 Norton creep, Arrhenius, tension and torsion out of phase: stress 7.9e-14, tangent 3.9e-14, plastic strain nan; largest stress 948 MPa, elastic 3258 MPa
+.NL1 creep and J2, monotonic: stress 4.1e-14, tangent 5.4e-14, plastic strain 2.3e-01; largest stress 662 MPa, elastic 2176 MPa
+FNL1 creep and J2, cyclic: stress 4.4e-14, tangent 7.2e-14, plastic strain 1.1e+01; largest stress 982 MPa, elastic 1762 MPa
+FNL1 creep and J2, non-proportional: stress 1.6e-14, tangent 4.1e-14, plastic strain 3.6e+00; largest stress 916 MPa, elastic 1762 MPa
+FNL1 creep and J2, tension and torsion out of phase: stress 8.1e-14, tangent 1.1e-13, plastic strain 9.5e+00; largest stress 649 MPa, elastic 3258 MPa
+FNL1 Perzyna 5, relaxation: stress 6.1e-14, tangent 8.8e-14, plastic strain 7.5e-14; largest stress 1028 MPa, elastic 1762 MPa
+.NL1 Perzyna 5, jumps of the strain rate: stress 3.4e-14, tangent 7.2e-14, plastic strain 4.5e-14; largest stress 1072 MPa, elastic 1762 MPa
+.NL1 Perzyna 1, relaxation: stress 2.4e-15, tangent 1.8e-01, plastic strain 2.0e-15; largest stress 933 MPa, elastic 1762 MPa
+FNL1 Perzyna 1, jumps of the strain rate: stress 2.3e-14, tangent 6.4e-14, plastic strain 2.3e-14; largest stress 999 MPa, elastic 1762 MPa
+.NL1 Norton creep, relaxation: stress 1.4e-14, tangent 2.5e-15, plastic strain nan; largest stress 1177 MPa, elastic 1762 MPa
+.NL1 Norton creep, jumps of the strain rate: stress 4.6e-14, tangent 7.7e-14, plastic strain nan; largest stress 1148 MPa, elastic 1762 MPa
+.NL1 Norton creep, Arrhenius, relaxation: stress 1.4e-14, tangent 2.5e-15, plastic strain nan; largest stress 1177 MPa, elastic 1762 MPa
+.NL1 Norton creep, Arrhenius, jumps of the strain rate: stress 4.6e-14, tangent 7.7e-14, plastic strain nan; largest stress 1148 MPa, elastic 1762 MPa
+.NL1 creep and J2, relaxation: stress 2.1e-14, tangent 5.1e-14, plastic strain 1.8e-01; largest stress 916 MPa, elastic 1762 MPa
+FNL1 creep and J2, jumps of the strain rate: stress 1.2e-14, tangent 1.9e-14, plastic strain 3.2e-01; largest stress 838 MPa, elastic 1762 MPa
+FNL1 Norton creep, Arrhenius, jumps of the temperature: stress 4.3e-13, tangent 1.1e-12, plastic strain nan; largest stress 1177 MPa, elastic 1762 MPa
+.NL4: 7.8e-02
+.NL5: 2.5e-02
+.NL6: 4.3e-04
+.NL7: 1.6e-03
+..
+=================================== FAILURES ===================================
+_______ test_nl1_to_nl3_same_steps_same_stress[creep and J2: monotonic] ________
+
+law = 'creep and J2', path = 'monotonic'
+
+    @pytest.mark.parametrize(("law", "path"), CASES, ids=[f"{a}: {b}" for a, b in CASES])
+    def test_nl1_to_nl3_same_steps_same_stress(law: str, path: str) -> None:
+        mine, other = pairs()[law]
+        way = paths()[path]
+        (s, C, a), (s_, C_, a_) = ours(mine, way), theirs(other, way)
+        ds, dc = gap(s, s_), gap(C, C_)
+        eps = way[0]
+        tr = np.einsum("nii->n", eps)[:, None, None]
+        elastic = T.tensor_to_mandel(2.0 * G * eps + (K - 2.0 * G / 3.0) * tr * np.eye(3))
+        da = float("nan") if np.isnan(a).any() or np.isnan(a_).any() else gap(a, a_)
+        print(f"NL1 {law}, {path}: stress {ds:.1e}, tangent {dc:.1e}, plastic strain {da:.1e}; largest stress "
+              f"{np.abs(s_).max():.0f} MPa, elastic {np.abs(elastic).max():.0f} MPa")
+        assert gap(elastic, s_) > 0.05                                                     # the inelastic part is at work
+>       assert ds <= 1e-9 and dc <= 1e-7 and not da > 1e-9
+E       assert (4.1474248629769286e-14 <= 1e-09 and 5.369656725868352e-14 <= 1e-07 and not 0.23011111258178507 > 1e-09)
+
+tests/toporlogy/test_neml_crosscheck.py:197: AssertionError
+_________ test_nl1_to_nl3_same_steps_same_stress[creep and J2: cyclic] _________
+
+law = 'creep and J2', path = 'cyclic'
+
+    @pytest.mark.parametrize(("law", "path"), CASES, ids=[f"{a}: {b}" for a, b in CASES])
+    def test_nl1_to_nl3_same_steps_same_stress(law: str, path: str) -> None:
+        mine, other = pairs()[law]
+        way = paths()[path]
+        (s, C, a), (s_, C_, a_) = ours(mine, way), theirs(other, way)
+        ds, dc = gap(s, s_), gap(C, C_)
+        eps = way[0]
+        tr = np.einsum("nii->n", eps)[:, None, None]
+        elastic = T.tensor_to_mandel(2.0 * G * eps + (K - 2.0 * G / 3.0) * tr * np.eye(3))
+        da = float("nan") if np.isnan(a).any() or np.isnan(a_).any() else gap(a, a_)
+        print(f"NL1 {law}, {path}: stress {ds:.1e}, tangent {dc:.1e}, plastic strain {da:.1e}; largest stress "
+              f"{np.abs(s_).max():.0f} MPa, elastic {np.abs(elastic).max():.0f} MPa")
+        assert gap(elastic, s_) > 0.05                                                     # the inelastic part is at work
+>       assert ds <= 1e-9 and dc <= 1e-7 and not da > 1e-9
+E       assert (4.44518795744279e-14 <= 1e-09 and 7.225025910885174e-14 <= 1e-07 and not 11.242986766651713 > 1e-09)
+
+tests/toporlogy/test_neml_crosscheck.py:197: AssertionError
+____ test_nl1_to_nl3_same_steps_same_stress[creep and J2: non-proportional] ____
+
+law = 'creep and J2', path = 'non-proportional'
+
+    @pytest.mark.parametrize(("law", "path"), CASES, ids=[f"{a}: {b}" for a, b in CASES])
+    def test_nl1_to_nl3_same_steps_same_stress(law: str, path: str) -> None:
+        mine, other = pairs()[law]
+        way = paths()[path]
+        (s, C, a), (s_, C_, a_) = ours(mine, way), theirs(other, way)
+        ds, dc = gap(s, s_), gap(C, C_)
+        eps = way[0]
+        tr = np.einsum("nii->n", eps)[:, None, None]
+        elastic = T.tensor_to_mandel(2.0 * G * eps + (K - 2.0 * G / 3.0) * tr * np.eye(3))
+        da = float("nan") if np.isnan(a).any() or np.isnan(a_).any() else gap(a, a_)
+        print(f"NL1 {law}, {path}: stress {ds:.1e}, tangent {dc:.1e}, plastic strain {da:.1e}; largest stress "
+              f"{np.abs(s_).max():.0f} MPa, elastic {np.abs(elastic).max():.0f} MPa")
+        assert gap(elastic, s_) > 0.05                                                     # the inelastic part is at work
+>       assert ds <= 1e-9 and dc <= 1e-7 and not da > 1e-9
+E       assert (1.6261717918096546e-14 <= 1e-09 and 4.059984689929171e-14 <= 1e-07 and not 3.6119504970505596 > 1e-09)
+
+tests/toporlogy/test_neml_crosscheck.py:197: AssertionError
+_ test_nl1_to_nl3_same_steps_same_stress[creep and J2: tension and torsion out of phase] _
+
+law = 'creep and J2', path = 'tension and torsion out of phase'
+
+    @pytest.mark.parametrize(("law", "path"), CASES, ids=[f"{a}: {b}" for a, b in CASES])
+    def test_nl1_to_nl3_same_steps_same_stress(law: str, path: str) -> None:
+        mine, other = pairs()[law]
+        way = paths()[path]
+        (s, C, a), (s_, C_, a_) = ours(mine, way), theirs(other, way)
+        ds, dc = gap(s, s_), gap(C, C_)
+        eps = way[0]
+        tr = np.einsum("nii->n", eps)[:, None, None]
+        elastic = T.tensor_to_mandel(2.0 * G * eps + (K - 2.0 * G / 3.0) * tr * np.eye(3))
+        da = float("nan") if np.isnan(a).any() or np.isnan(a_).any() else gap(a, a_)
+        print(f"NL1 {law}, {path}: stress {ds:.1e}, tangent {dc:.1e}, plastic strain {da:.1e}; largest stress "
+              f"{np.abs(s_).max():.0f} MPa, elastic {np.abs(elastic).max():.0f} MPa")
+        assert gap(elastic, s_) > 0.05                                                     # the inelastic part is at work
+>       assert ds <= 1e-9 and dc <= 1e-7 and not da > 1e-9
+E       assert (8.101852746156356e-14 <= 1e-09 and 1.0565013825452649e-13 <= 1e-07 and not 9.506878539464282 > 1e-09)
+
+tests/toporlogy/test_neml_crosscheck.py:197: AssertionError
+________ test_nl1_to_nl3_same_steps_same_stress[Perzyna 1: relaxation] _________
+
+law = 'Perzyna 1', path = 'relaxation'
+
+    @pytest.mark.parametrize(("law", "path"), CASES, ids=[f"{a}: {b}" for a, b in CASES])
+    def test_nl1_to_nl3_same_steps_same_stress(law: str, path: str) -> None:
+        mine, other = pairs()[law]
+        way = paths()[path]
+        (s, C, a), (s_, C_, a_) = ours(mine, way), theirs(other, way)
+        ds, dc = gap(s, s_), gap(C, C_)
+        eps = way[0]
+        tr = np.einsum("nii->n", eps)[:, None, None]
+        elastic = T.tensor_to_mandel(2.0 * G * eps + (K - 2.0 * G / 3.0) * tr * np.eye(3))
+        da = float("nan") if np.isnan(a).any() or np.isnan(a_).any() else gap(a, a_)
+        print(f"NL1 {law}, {path}: stress {ds:.1e}, tangent {dc:.1e}, plastic strain {da:.1e}; largest stress "
+              f"{np.abs(s_).max():.0f} MPa, elastic {np.abs(elastic).max():.0f} MPa")
+        assert gap(elastic, s_) > 0.05                                                     # the inelastic part is at work
+>       assert ds <= 1e-9 and dc <= 1e-7 and not da > 1e-9
+E       assert (2.4370959661891858e-15 <= 1e-09 and 0.18082476234381978 <= 1e-07)
+
+tests/toporlogy/test_neml_crosscheck.py:197: AssertionError
+_______ test_nl1_to_nl3_same_steps_same_stress[creep and J2: relaxation] _______
+
+law = 'creep and J2', path = 'relaxation'
+
+    @pytest.mark.parametrize(("law", "path"), CASES, ids=[f"{a}: {b}" for a, b in CASES])
+    def test_nl1_to_nl3_same_steps_same_stress(law: str, path: str) -> None:
+        mine, other = pairs()[law]
+        way = paths()[path]
+        (s, C, a), (s_, C_, a_) = ours(mine, way), theirs(other, way)
+        ds, dc = gap(s, s_), gap(C, C_)
+        eps = way[0]
+        tr = np.einsum("nii->n", eps)[:, None, None]
+        elastic = T.tensor_to_mandel(2.0 * G * eps + (K - 2.0 * G / 3.0) * tr * np.eye(3))
+        da = float("nan") if np.isnan(a).any() or np.isnan(a_).any() else gap(a, a_)
+        print(f"NL1 {law}, {path}: stress {ds:.1e}, tangent {dc:.1e}, plastic strain {da:.1e}; largest stress "
+              f"{np.abs(s_).max():.0f} MPa, elastic {np.abs(elastic).max():.0f} MPa")
+        assert gap(elastic, s_) > 0.05                                                     # the inelastic part is at work
+>       assert ds <= 1e-9 and dc <= 1e-7 and not da > 1e-9
+E       assert (2.1224185394503196e-14 <= 1e-09 and 5.140464059820871e-14 <= 1e-07 and not 0.17575834909688323 > 1e-09)
+
+tests/toporlogy/test_neml_crosscheck.py:197: AssertionError
+_ test_nl1_to_nl3_same_steps_same_stress[creep and J2: jumps of the strain rate] _
+
+law = 'creep and J2', path = 'jumps of the strain rate'
+
+    @pytest.mark.parametrize(("law", "path"), CASES, ids=[f"{a}: {b}" for a, b in CASES])
+    def test_nl1_to_nl3_same_steps_same_stress(law: str, path: str) -> None:
+        mine, other = pairs()[law]
+        way = paths()[path]
+        (s, C, a), (s_, C_, a_) = ours(mine, way), theirs(other, way)
+        ds, dc = gap(s, s_), gap(C, C_)
+        eps = way[0]
+        tr = np.einsum("nii->n", eps)[:, None, None]
+        elastic = T.tensor_to_mandel(2.0 * G * eps + (K - 2.0 * G / 3.0) * tr * np.eye(3))
+        da = float("nan") if np.isnan(a).any() or np.isnan(a_).any() else gap(a, a_)
+        print(f"NL1 {law}, {path}: stress {ds:.1e}, tangent {dc:.1e}, plastic strain {da:.1e}; largest stress "
+              f"{np.abs(s_).max():.0f} MPa, elastic {np.abs(elastic).max():.0f} MPa")
+        assert gap(elastic, s_) > 0.05                                                     # the inelastic part is at work
+>       assert ds <= 1e-9 and dc <= 1e-7 and not da > 1e-9
+E       assert (1.221705117998553e-14 <= 1e-09 and 1.9263098542427217e-14 <= 1e-07 and not 0.3200541703824407 > 1e-09)
+
+tests/toporlogy/test_neml_crosscheck.py:197: AssertionError
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     FAILED        45 passed, 7 FAILED
+=========================== short test summary info ============================
+FAILED tests/toporlogy/test_neml_crosscheck.py::test_nl1_to_nl3_same_steps_same_stress[creep and J2: monotonic]
+FAILED tests/toporlogy/test_neml_crosscheck.py::test_nl1_to_nl3_same_steps_same_stress[creep and J2: cyclic]
+FAILED tests/toporlogy/test_neml_crosscheck.py::test_nl1_to_nl3_same_steps_same_stress[creep and J2: non-proportional]
+FAILED tests/toporlogy/test_neml_crosscheck.py::test_nl1_to_nl3_same_steps_same_stress[creep and J2: tension and torsion out of phase]
+FAILED tests/toporlogy/test_neml_crosscheck.py::test_nl1_to_nl3_same_steps_same_stress[Perzyna 1: relaxation]
+FAILED tests/toporlogy/test_neml_crosscheck.py::test_nl1_to_nl3_same_steps_same_stress[creep and J2: relaxation]
+FAILED tests/toporlogy/test_neml_crosscheck.py::test_nl1_to_nl3_same_steps_same_stress[creep and J2: jumps of the strain rate]
+7 failed, 45 passed in 8.12s
+
+real	0m12.562s
+user	0m9.825s
+sys	0m0.425s

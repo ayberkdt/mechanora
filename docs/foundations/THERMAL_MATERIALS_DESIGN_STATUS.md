@@ -45,6 +45,7 @@ combination it used).
 | `1e-6` inside a list, and units inside a list of points, were refused or ignored | `configuration.units`, `registry` |
 | `scipy>=1.11` was declared, but the Krylov solvers call SciPy 1.12's `rtol` | `pyproject.toml` |
 | with PARDISO installed, a tangent that is not positive definite (non-linear elasticity past a limit point) ended the run with an exception instead of a refused step | `solvers.direct` |
+| `optimize_cell` could cut the load path of a cell in one step at β = 32 and returned the broken cell without a word; it warns now, and `move` takes a limit per stage | `optimization.cell_topology` |
 
 ## What is not verified or not covered
 
@@ -55,7 +56,8 @@ combination it used).
 - Sources read: NASA-STD-5020B to Section 4.4, DOT/FAA/AR-03/57, the paper and code of Alexandersen (2022), the NIST
   cryogenic tables, MIL-HDBK-5J tables. The fail-safe papers were seen as records only; the vibration, layout and crystal
   papers were used from memory (`docs/literatur_2026-12-22.md` labels every source).
-- The Windows part of P1 (energy line search) was derived from the CI log; it was not run on Windows.
+- The Windows part of P1 (energy line search) was derived from the CI log. CI has confirmed it since: the 30 failures
+  and 2 errors on `windows-latest` are gone (`prereg/TMD_P1_portability.md`).
 - With the oldest declared versions (Python 3.11, NumPy 1.26, SciPy 1.12, torch 2.2) two existing tests fail; the causes
   are in `prereg/TMD_P1_portability.md`.
 - Flow is laminar and steady; no turbulence, buoyancy or two fluids. Thermomechanics is one-way.

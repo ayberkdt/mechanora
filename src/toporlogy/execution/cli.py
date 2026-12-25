@@ -1,6 +1,6 @@
 """Command line: ``python -m toporlogy <command>``.
 
-Commands: ``run``, ``validate``, ``show``, ``compare``, ``list``, ``explore``, ``materials``
+Commands: ``run``, ``validate``, ``show``, ``report``, ``compare``, ``list``, ``explore``, ``materials``, ``bench``
 (``python -m toporlogy <command> -h``).
 Exit codes: 0 = ok; 1 = run finished but not converged, a constraint violated or unverified, an objective unverified
 or a post step failed (connectivity verdict FAIL, manufacturing checks); 2 = config or input error (incl.
@@ -35,7 +35,8 @@ from toporlogy.execution.runs import read_run, write_sweep_csv
 __all__ = ["main"]
 
 PROG = "python -m toporlogy"
-COMMANDS = ("run", "validate", "show", "compare", "list", "explore", "materials", "report")
+COMMANDS = ("run", "validate", "show", "compare", "list", "explore", "materials", "report", "bench",
+            "evidence")
 EXIT_OK, EXIT_FAIL, EXIT_CONFIG = 0, 1, 2
 LABEL = 14                       # width of the label column of key-value output (fits "CONFIG ERROR")
 
@@ -185,24 +186,14 @@ def _write_manifest(path: Path, manifest: dict[str, Any]) -> None:
 
 
 def _environment() -> dict[str, Any]:
-    import platform
-
-    import numpy
-    import torch
-
-    from toporlogy.execution.record import git_revision
-    return {"python": platform.python_version(), "numpy": numpy.__version__, "torch": torch.__version__,
-            "platform": platform.platform(), "git": git_revision(Path(__file__).parent)}
+    from toporlogy.execution.record import environment
+    e = environment()
+    return {k: e[k] for k in ("python", "numpy", "torch", "platform", "git")}
 
 
 def _peak_memory() -> int | None:
-    """Peak memory of this process so far (bytes; Windows peak working set, elsewhere RSS), None without psutil."""
-    try:
-        import psutil
-    except ImportError:
-        return None
-    info = psutil.Process().memory_info()
-    return int(getattr(info, "peak_wset", info.rss))
+    from toporlogy.execution.record import peak_memory
+    return peak_memory()
 
 
 def _finished(folder: Path) -> bool:
@@ -221,6 +212,12 @@ def _free_dofs(ph: Any) -> str:
 
 def _problem_line(s: Setup) -> str:
     st, d = s.study, s.study.domain
+    if "variables" in s.info:
+        return (f"{s.info['notes'][0].removeprefix('shell: ')} | {d.n_design} variables | "
+                f"{_free_dofs(st.physics)} free DOFs | "
+                f"{len(s.cases)} load case{'s' if len(s.cases) != 1 else ''} | {st.optimizer.name} | "
+                f"{len(st.constraints)} constraint{'s' if len(st.constraints) != 1 else ''} | max "
+                f"{s.config['run']['max_iter']} it")
     grid = " x ".join(str(n) for n in d.shape)
     el = (getattr(_groups(st.physics)[0], "element", None) or getattr(getattr(d, "mesh", None), "element", None)
           or {2: "Q4", 3: "H8"}.get(getattr(d, "dim", 0), "?"))
@@ -234,7 +231,11 @@ def _problem_line(s: Setup) -> str:
 
 def _result_line(sm: dict[str, Any]) -> str:
     parts = [sm["status"], f"{sm['objective_name']} {fobj(sm['objective'])}"]
-    parts += [f"{c['name']} {fval(c['value'])} <= {fval(c['upper'])}" for c in sm["constraints"]]
+    cs = sm["constraints"]
+    if len(cs) > 6:                               # the four closest to their limit; `show` lists all of them
+        cs = sorted(cs, key=lambda c: c["value"] / c["upper"] if c["upper"] else c["value"], reverse=True)[:4]
+    parts += [f"{c['name']} {fval(c['value'])} <= {fval(c['upper'])}" for c in cs]
+    parts += [f"+{len(sm['constraints']) - len(cs)} more"] * (len(cs) < len(sm["constraints"]))
     it = f"{sm['iterations']}/{sm['max_iter']} it" if sm.get("max_iter") else f"{sm['iterations']} it"
     parts += [it, f"{fsec(sm['seconds'])} s", f"grey {fpct(sm['grey_fraction'])}"]
     return " | ".join(parts)
@@ -436,7 +437,16 @@ def cmd_validate(a: argparse.Namespace) -> int:
     d = st.domain
     ph = _groups(st.physics)[0]
     out(kv("CONFIG", f"{src}  valid"))
-    if is_grid(d):
+    if r["domain"].get("type") == "laminate":     # configuration/laminate_build.py
+        m = ph.model
+        out(kv("shell", s.info["notes"][0].removeprefix("shell: ")))
+        for z, y in enumerate(m.layups):
+            text = " / ".join(f"{x.material.name} {x.angle} t {x.thickness}" for x in y.listed)
+            out(kv(f"layup {z}" if z else "layup", text + (" | mirrored" if y.symmetric else "")))
+        out(kv("variables", ", ".join(f"{k} [{fval(a)}, {fval(b)}]" for k, a, b in zip(m.names, m.lower, m.upper,
+                                                                                      strict=True))))
+        n_act = d.ndof
+    elif is_grid(d):
         size = " x ".join(fval(n * d.h) for n in d.shape)
         el = getattr(ph, "element", None) or ("H8" if d.dim == 3 else "Q4")
         out(kv("grid", f"{' x '.join(str(n) for n in d.shape)} elements ({d.dim}-D, {el}), "
@@ -463,8 +473,9 @@ def cmd_validate(a: argparse.Namespace) -> int:
             + ("  (combination)" if c.get("combination") else ""))
     _print_bc(s)
     _print_features(s)
-    out(kv("chain", " -> ".join(component_str("link", lk) for lk in r["chain"])))
-    out(kv("interp", component_str("interpolation", r["interpolation"])))
+    if "chain" in r:                              # a laminate has neither: its variables are numbers of their own
+        out(kv("chain", " -> ".join(component_str("link", lk) for lk in r["chain"])))
+        out(kv("interp", component_str("interpolation", r["interpolation"])))
     out(kv("objective", component_str("response", r["objective"])))
     if st.constraints:
         out(kv("constraints", "; ".join(f"{n} <= {fval(c.upper)}" for n, c in zip(s.constraint_names,
@@ -905,8 +916,38 @@ def _limits(items: Sequence[str]) -> dict[str, tuple[float | None, float | None]
     return lim
 
 
+def _show_card(path: str) -> int:
+    """``materials --card``: every number of a material card with its class, and the 22 fields of its record."""
+    import yaml
+
+    from toporlogy.optimization.material_cards import load_material_card
+    try:
+        card = load_material_card(yaml.safe_load(Path(path).read_text(encoding="utf-8")))
+    except OSError as e:
+        err(kv("ERROR", f"cannot read the card {path}: {e.strerror or e}"))
+        return EXIT_CONFIG
+    except (ValueError, yaml.YAMLError) as e:
+        err(kv("ERROR", f"{path}: {e}"))
+        return EXIT_CONFIG
+    out(kv("CARD", f"{card.name}  (schema {card.schema}, model {card.kind or 'none'})"))
+    out(kv("numbers", card.label))
+    rows = []
+    for key, kind in card.classes().items():
+        prop = card.properties.get(key.removeprefix("properties.")) if key.startswith("properties.") else None
+        d = prop.datum if prop is not None else card.datum(key)
+        of = "" if d is None else f"[{d.source}] {d.where}" if d.source != "NOT RECORDED" else (
+            f"calibration {d.calibration}" if d.calibration else d.reason)
+        rows.append((key, kind, of))
+    for line in table(("number", "class", "from"), rows, (False, False, False)):
+        out("  " + line)
+    for key, value in card.record().items():
+        out(f"  {key:18s} {value}")
+    return EXIT_OK
+
+
 def cmd_materials(a: argparse.Namespace) -> int:
-    """List the engineering materials, print one of them with its sources, or rank them by a selection index."""
+    """List the engineering materials, print one of them with its sources, rank them by a selection index, or show a
+    material card."""
     from toporlogy.core.material_data import DATA_SOURCES, ENGINEERING_MATERIALS, PROPERTY_UNITS, engineering_material
     from toporlogy.core.material_selection import SELECTION_INDICES, rank_materials
 
@@ -915,6 +956,8 @@ def cmd_materials(a: argparse.Namespace) -> int:
             return fval(m.at(key, T) / _SHOW[PROPERTY_UNITS[key]][0])
         except (KeyError, ValueError):
             return "-"
+    if a.card:
+        return _show_card(a.card)
     if a.indices:
         for line in table(("index", "formula", "goal"), [(i.id, i.formula(), i.goal) for i in
                                                          SELECTION_INDICES.values()], (False, False, False)):
@@ -970,6 +1013,111 @@ def cmd_materials(a: argparse.Namespace) -> int:
     out("Room temperature (laws at 293 K; '-': not in the sources read or outside a law's interval).")
     out(kv("NEXT", f"{PROG} materials <id> [--at KELVIN]   |   {PROG} materials --indices"))
     return EXIT_OK
+
+
+# ============================================================================================== bench
+def cmd_evidence(a: argparse.Namespace) -> int:
+    """State of the main claims (:mod:`toporlogy.configuration.claims`), the chain of one, the sources of an object."""
+    import textwrap
+
+    from toporlogy.configuration import claims as C
+    from toporlogy.references import REFERENCES
+    root, run = C.repository(), C.confirmed_run()
+    if a.ykn:
+        from toporlogy.configuration.ykn import write_ykn, ykn_notes
+        print(f"{write_ykn(Path(a.ykn), ykn_notes(run, root))} notes in {a.ykn}; ykn check --store {a.ykn}")
+        return EXIT_OK
+
+    def show(key: str, text: str) -> None:
+        print("\n".join(textwrap.wrap(text, 116, initial_indent=f"  {key:14s}", subsequent_indent=" " * 16,
+                                      break_on_hyphens=False, break_long_words=False)))
+
+    def chain(c: C.Claim) -> None:
+        s = C.claim_state(c, run, root)
+        print(f"{c.id}: {C.label(s)}")
+        for r in s.reasons:
+            show("because", r)
+        show("statement", c.statement)
+        show("equation", f"{c.equation} ({c.written_in})")
+        for x in c.sources:
+            show("source", f"{REFERENCES[x.key].format()} {x.read}" + (f": {x.used}" if x.used else ""))
+        show("assumed", "; ".join(c.assumptions))
+        show("code", ", ".join(c.code))
+        for e in c.evidence:
+            show("test", f"{e.test}, {e.kind}: {e.shows}: {e.number} ({e.record})")
+        show("shown for", c.scope)
+        show("not shown", c.not_shown)
+    if a.name is None:
+        runs = ", ".join(r.get("date", "?") for r in run["runs"]) or "none"
+        print(f"{len(C.CLAIMS)} main claims; confirmed runs of their tests: {runs}\n")
+        for c in C.CLAIMS:
+            print(f"{c.id:20s} {C.label(C.claim_state(c, run, root))}")
+            print("\n".join(textwrap.wrap(c.statement, 112, initial_indent="    ", subsequent_indent="    ")))
+        print("\nEverything else: see docs/vv_katalog.md; what stands in neither is NOT VERIFIED.")
+        return EXIT_OK
+    found = [c for c in C.CLAIMS if a.name == c.id]
+    if not found:
+        def fits(x: str) -> bool:
+            module, _, obj = x.partition(":")
+            return a.name in (obj, module, module.removeprefix("toporlogy."), module.rsplit(".", 1)[-1])
+        found = [c for c in C.CLAIMS if any(fits(x) for x in c.code)]
+    for c in found:
+        chain(c)
+        print()
+    cited = []
+    if a.name not in {c.id for c in C.CLAIMS}:
+        from toporlogy.configuration.ykn import citations
+        cited = [o for o in citations() if o.name == a.name or o.name.endswith(f".{a.name}")]
+    for o in cited:
+        print(f"{o.name} names as its sources")
+        for k in o.keys:
+            show("source", REFERENCES[k].format())
+    if found or cited:
+        return EXIT_OK
+    print(f"{a.name}: NOT VERIFIED here: no main claim and no citation names it. docs/vv_katalog.md may know more.")
+    return EXIT_FAIL
+
+
+def cmd_bench(a: argparse.Namespace) -> int:
+    from toporlogy.execution import bench
+    if (a.old or a.law != "j2" or a.element != "H8") and not a.bar:
+        err(kv("ERROR", "--law, --element and --old belong to --bar N"))
+        return EXIT_CONFIG
+    before = None
+    try:
+        if a.compare:
+            before = json.loads(Path(a.compare).read_text(encoding="utf-8"))
+        parts = [] if a.no_parts else bench.run_parts(a.part or None, a.quick)
+    except (ValueError, FileNotFoundError) as e:
+        err(kv("ERROR", str(e)))
+        return EXIT_CONFIG
+    if parts:
+        head, rows = bench.part_table(parts)
+        for line in table(head, rows, (False, False, True, True, False, True, False)):
+            out(line)
+    bars: list[dict[str, Any]] = []
+    for n in a.bar:
+        bars += (bench.bars_against_old(n, a.law, a.element, a.timeout) if a.old else
+                 [bench.run_bar(n, a.law, a.element, timeout=a.timeout)])
+    if bars:
+        head, rows = bench.bar_table(bars)
+        for line in table(head, rows, (False, *[True] * (len(head) - 1))):
+            out(line)
+    rec = bench.record(parts, bars)
+    env = rec["environment"]
+    out(kv("MACHINE", f"{env['processor']}, {env['cores']} cores, {env['blas']}, threads "
+           + (", ".join(f"{k}={v}" for k, v in env["threads"].items() if v) or "not set") + f"; {env['platform']}"))
+    if a.json:
+        Path(a.json).write_text(json.dumps(rec, indent=1) + "\n", encoding="utf-8")
+        out(kv("RECORD", str(a.json)))
+    if before is not None:
+        worse = bench.compare_records(rec, before, a.worse)
+        for w in worse:
+            out(kv("WORSE", w))
+        if worse:
+            return EXIT_FAIL
+        out(kv("COMPARE", f"no ratio or count worse by more than a factor {a.worse:g} than in {a.compare}"))
+    return EXIT_FAIL if any("failed" in b for b in bars) else EXIT_OK
 
 
 # ============================================================================================== parser
@@ -1039,6 +1187,28 @@ def parser() -> argparse.ArgumentParser:
     m.add_argument("--limit", action="append", default=[], metavar="PROPERTY>=V|<=V",
                    help="with --rank: a limit in the printed units, e.g. --limit Fty>=250 (repeatable)")
     m.add_argument("--indices", action="store_true", help="list the selection indices")
+    m.add_argument("--card", metavar="FILE", help="show a material card (YAML): class and source of every number, 22 "
+                   "fields of its record")
+    q = sub.add_parser("evidence", help="what the main claims of the library rest on, and whether the code on this "
+                       "machine is the code that was tested")
+    q.add_argument("name", nargs="?", help="a claim, a module or an object, e.g. open_hole_strength or Chaboche")
+    q.add_argument("--ykn", metavar="DIR", help="write every citation and claim as notes for YKN")
+    b = sub.add_parser("bench", help="measure ten parts of an analysis against references, and whole problems")
+    b.add_argument("--part", action="append", default=[], metavar="NAME", help="only this part (repeatable)")
+    b.add_argument("--quick", action="store_true", help="small sizes")
+    b.add_argument("--no-parts", action="store_true", help="only the bars of --bar")
+    b.add_argument("--bar", type=int, nargs="+", default=[], metavar="N",
+                   help="elastic-plastic bar 4N x N x N in two steps, each size in a process of its own "
+                        "(N = 8, 14, 20, 27: about 8 000, 38 000, 107 000, 256 000 unknowns)")
+    b.add_argument("--law", default="j2", choices=("j2", "finite-j2", "drucker-prager"), help="material of the bar")
+    b.add_argument("--element", default="H8", choices=("H8", "T10"))
+    b.add_argument("--old", action="store_true", help="the bar also with the element products and the factorisation "
+                   "of the library before December 2026 (slow)")
+    b.add_argument("--timeout", type=float, metavar="S", help="give up a bar after S seconds")
+    b.add_argument("--json", metavar="FILE", help="write the record")
+    b.add_argument("--compare", metavar="FILE", help="ratios and counts against an earlier record; exit code 1 when "
+                   "one is worse by more than --worse")
+    b.add_argument("--worse", type=float, default=1.5, metavar="F", help="factor for --compare (default 1.5)")
     return p
 
 
@@ -1051,7 +1221,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         args[0] = args[0].lower()
     a = parser().parse_args(args)
     handlers = {"run": cmd_run, "validate": cmd_validate, "show": cmd_show, "compare": cmd_compare,
-                "list": cmd_list, "explore": cmd_explore, "materials": cmd_materials, "report": cmd_report}
+                "list": cmd_list, "explore": cmd_explore, "materials": cmd_materials, "report": cmd_report,
+                "bench": cmd_bench, "evidence": cmd_evidence}
     if a.command in ("run", "explore"):
         return _with_torch_threads(lambda: _dispatch(handlers, a))
     return _dispatch(handlers, a)

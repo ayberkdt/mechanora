@@ -56,8 +56,8 @@ import numpy as np
 
 from toporlogy.core import tensor as T
 
-__all__ = ["SPECTRAL_FUNCTIONS", "spectral_function", "spectral_frechet", "spectral_vjp", "spectral_second",
-           "spectral_hvp"]
+__all__ = ["SPECTRAL_FUNCTIONS", "spectral_function", "spectral_frechet", "spectral_function_with_derivative",
+           "spectral_vjp", "spectral_second", "spectral_hvp"]
 
 #: supported scalar functions (``power`` needs the exponent ``p``)
 SPECTRAL_FUNCTIONS = ("exp", "log", "sqrt", "inv_sqrt", "power")
@@ -140,6 +140,23 @@ def spectral_function(A: Any, f: str, p: float | None = None) -> np.ndarray:
     p = _check_spec(f, p)
     w, Q = _eig(A, f)
     return (Q * _values(w, f, p)[..., None, :]) @ np.swapaxes(Q, -1, -2)
+
+
+def spectral_function_with_derivative(A: Any, f: str, p: float | None = None) -> tuple[np.ndarray, np.ndarray]:
+    """f(A) and its Fréchet derivative as a matrix from one eigendecomposition: L (..., n², n²) with
+    vec(L_A[H]) = L vec(H) for symmetric H, rows ij and columns kl numbered n i + j and n k + l. In the eigenbasis Q the
+    derivative multiplies the entry ab by the divided difference D_ab, so L = (Q ⊗ Q) diag(D) (Q ⊗ Q)ᵀ, here
+    symmetrised in kl. The same numbers as :func:`spectral_frechet` for the n (n + 1) / 2 symmetric unit directions,
+    which decomposes A anew for each of them."""
+    p = _check_spec(f, p)
+    w, Q = _eig(A, f)
+    n = w.shape[-1]
+    value = (Q * _values(w, f, p)[..., None, :]) @ np.swapaxes(Q, -1, -2)
+    D = _divided_differences(w, f, p).reshape(*w.shape[:-1], 1, n * n)
+    P = (Q[..., :, None, :, None] * Q[..., None, :, None, :]).reshape(*w.shape[:-1], n * n, n * n)
+    L = (P * D) @ np.swapaxes(P, -1, -2)
+    swap = np.arange(n * n).reshape(n, n).T.reshape(-1)
+    return value, 0.5 * (L + L[..., swap])
 
 
 def _apply(A: Any, H: Any, f: str, p: float | None, what: str) -> np.ndarray:

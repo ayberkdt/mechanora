@@ -1,0 +1,50 @@
+SW1 5.207526099448856e-06 [-0.00033322225920073834, -0.0001666388934609131] 1.0724754417879012e-13 opposite face -0.0
+.SW2 9.138775725103798e-05 -3.098199474749208e-11
+.SW3 honeycomb {'compression': 0.0096, 'bending': 0.012, 'one face': 0.0113, 'shear': 0.0095}
+.SW3 weak honeycomb {'compression': 0.0053, 'bending': 0.0062, 'one face': 0.006, 'shear': 0.0053}
+.SW3 foam {'compression': 0.0037, 'bending': 0.0038, 'one face': 0.0038, 'shear': 0.0037}
+.SW3 foam, thick faces {'bending': 0.004, 'one face': 0.0039}
+.SW3 weak foam {'compression': 0.0014, 'bending': 0.0017, 'one face': 0.0017, 'shear': 0.0014}
+.SW3b [0.0048 0.0159 0.0254 0.0119 0.0195 0.0144]
+.SW4 -0.0001162170231779891 [(0.0, 2.6779708525825896e-05), (0.0, 2.476190018363411e-06), (0.0, 3.3122169451615946e-09)]
+.SW5 1.734723475976807e-18 -2.5751386906858187e-05 wavelength 418.879020478639 against three dimensions -0.005925847452824984
+.SW6 2.220446049250313e-16 [array([0.82293243, 0.82293243]), array([0.82293243, 0.82293243])]
+.SW7 False deflection -0.00650635839422431 face force -0.010153445575929454 core shear 0.004822562905190342
+xSW7 True deflection -0.0005888614135669545 face force -0.0008235222352607208 core shear 0.004822562905190342
+.SW8 {'mass': '1.4e-11', 'wrinkling': '6.5e-07', 'dimpling': '1.6e-06', 'crimping': '1.2e-09', 'core': '3.1e-09'}
+.SW9 [0.45945482 5.65137455] 0.00078980524401828 {'wrinkling': 0.7711979182884211, 'dimpling': 1.0052548533368895, 'crimping': 0.39212221642113326, 'buckling': np.float64(1.0008754887807583)} SLSQP [0.4602582 5.6489067] 0.0007908157766464331 {'wrinkling': 0.7711733709343661, 'dimpling': 1.0000000000000004, 'crimping': 0.39215863390179356, 'buckling': np.float64(0.9999999999999983)}
+.SW10 turned core 1.9997494558381586 handbook in bending -0.2625115495923481
+..
+==================================== PASSES ====================================
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+============================= slowest 5 durations ==============================
+20.33s call     tests/toporlogy/test_sandwich.py::test_sw9_the_lightest_sandwich_plate
+10.17s call     tests/toporlogy/test_sandwich.py::test_sw3b_laminated_faces_and_a_turned_core
+8.67s call     tests/toporlogy/test_sandwich.py::test_sw8_derivatives
+4.24s call     tests/toporlogy/test_sandwich.py::test_sw3_wrinkling_against_three_dimensions[foam]
+3.79s call     tests/toporlogy/test_sandwich.py::test_sw3_wrinkling_against_three_dimensions[honeycomb]
+=========================== short test summary info ============================
+PASSED tests/toporlogy/test_sandwich.py::test_sw1_support_of_the_core_in_its_limits
+PASSED tests/toporlogy/test_sandwich.py::test_sw2_formulas_of_the_handbooks
+PASSED tests/toporlogy/test_sandwich.py::test_sw3_wrinkling_against_three_dimensions[honeycomb]
+PASSED tests/toporlogy/test_sandwich.py::test_sw3_wrinkling_against_three_dimensions[weak honeycomb]
+PASSED tests/toporlogy/test_sandwich.py::test_sw3_wrinkling_against_three_dimensions[foam]
+PASSED tests/toporlogy/test_sandwich.py::test_sw3_wrinkling_against_three_dimensions[foam, thick faces]
+PASSED tests/toporlogy/test_sandwich.py::test_sw3_wrinkling_against_three_dimensions[weak foam]
+PASSED tests/toporlogy/test_sandwich.py::test_sw3b_laminated_faces_and_a_turned_core
+PASSED tests/toporlogy/test_sandwich.py::test_sw4_the_exact_bifurcation
+PASSED tests/toporlogy/test_sandwich.py::test_sw5_crimping
+PASSED tests/toporlogy/test_sandwich.py::test_sw6_buckling_into_the_cells
+PASSED tests/toporlogy/test_sandwich.py::test_sw7_allens_strip[complete formula]
+PASSED tests/toporlogy/test_sandwich.py::test_sw8_derivatives
+PASSED tests/toporlogy/test_sandwich.py::test_sw9_the_lightest_sandwich_plate
+PASSED tests/toporlogy/test_sandwich.py::test_sw10_wrong_models_are_seen
+PASSED tests/toporlogy/test_sandwich.py::test_sw11_lay_ups_with_a_core_and_refusals
+XFAIL tests/toporlogy/test_sandwich.py::test_sw7_allens_strip[as registered] - pre-registered SW7 failed: face force 1.015 % > 1 %; the thin-face formula leaves out the bending stiffness of the core, 0.94 % here; see the complete formula
+16 passed, 1 xfailed in 60.66s (0:01:00)

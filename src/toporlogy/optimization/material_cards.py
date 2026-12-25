@@ -26,38 +26,68 @@ problem raises ``ValueError`` whose message starts with the dotted path of the o
   amplitude bound must lie in [1e-3, 1e3]. They catch a modulus or a strength labelled with the wrong unit while the
   range is right; a card whose every stress number carries the same wrong label is self-consistent and not caught.
 
-All numbers in this repository's cards are synthetic."""
+**Schema 2** (``schema: 2``; ``docs/foundations/prereg/SB3_material_card_2.md``) keeps the parameters as they are and
+adds what is known about them (:mod:`toporlogy.optimization.card_data`): ``data`` gives every number its class
+(measured, literature, fitted, assumed, synthetic) with source and place, ``sources``, ``calibration``, ``validation``
+and ``correlation`` hold the records, ``record`` the written ones of the 22 fields, ``properties`` further properties
+that may depend on temperature, strain rate and orientation. ``model`` may be left out when a card only holds
+properties. The models :data:`MATERIAL_MODELS_2` and the ranges ``rotation``, ``strain``, ``stretch`` and ``volume``
+need schema 2; the ranges of stretch and volume of a finite-strain law must not contain a standard deformation at which
+the law loses strong ellipticity. Cards of schema 1 are read as before; what they do not say reads NOT RECORDED.
+
+All numbers in the cards of schema 1 in this repository are synthetic."""
 from __future__ import annotations
 
 import copy
 import datetime
 import math
 import re
+import warnings
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
+from functools import partial
 from typing import Any, NoReturn
 
 import numpy as np
 
 from toporlogy.core.creep import ArrheniusFactor, NortonBaileyCreep, NortonCreep
+from toporlogy.core.cohesive import HISTORIES, CohesiveLaw
 from toporlogy.core.cure import (Arrhenius, ChemicalShrinkage, CuringThermoElasticPoint, KamalSourour, NthOrder)
+from toporlogy.core.cyclic_plasticity import Chaboche
+from toporlogy.core.finite_plasticity import FiniteJ2Hencky
+from toporlogy.core.hyperelastic import ArrudaBoyce, Gent, MooneyRivlin, Ogden
 from toporlogy.core.linear_elastic import isotropic_moduli
+from toporlogy.core.material import Orthotropic
+from toporlogy.core.material_data import DataSource
 from toporlogy.core.properties import (Constant, IsotropicModuliOfT, PiecewiseLinear, PropertyFunction,
                                        ThermalExpansion, ThermoElasticPoint)
+from toporlogy.core.validity import DEFORMATIONS, EllipticityRange, ValidityWarning, ellipticity_range
 from toporlogy.core.viscoelastic import ArrheniusShift, GeneralizedMaxwell, PronySeries, WLFShift
 from toporlogy.core.viscoplastic import DruckerPrager, Perzyna, PhysicalJ2
+from toporlogy.optimization.card_data import (NOT_RECORDED, RECORD_FIELDS, CalibrationRecord, CardProperty, Comparison,
+                                              Correlation, Datum, card_date, read_calibration, read_comparisons,
+                                              read_correlation, read_datum, read_properties, read_record,
+                                              read_sources)
 from toporlogy.optimization.material_identification import UNIT_FACTORS, ValidityBox, ValidityBoxError
 
-__all__ = ["MATERIAL_MODELS", "STRENGTH_RATIO_BOUNDS", "MaterialCard", "load_material_card"]
+__all__ = ["MATERIAL_MODELS", "MATERIAL_MODELS_2", "STRENGTH_RATIO_BOUNDS", "MaterialCard", "load_material_card"]
 
 MATERIAL_MODELS = ("thermoelastic", "generalized_maxwell", "norton", "norton_bailey", "physical_j2", "perzyna",
                    "drucker_prager", "curing_thermoelastic")
+MATERIAL_MODELS_2 = ("chaboche", "finite_j2", "mooney_rivlin", "gent", "arruda_boyce", "ogden", "cohesive",
+                     "orthotropic")
 STRENGTH_RATIO_BOUNDS = (1e-3, 1e3)                  # U2: strength scale / stress amplitude bound
 _TOP_KEYS = ("name", "model", "units", "parameters", "provenance", "validity")
 _VALIDITY_KEYS = {"temperature": ("temperature", "temperature"), "time": ("time", "time"),
                   "strain_rate": ("rate", "rate"), "stress": ("stress", "stress")}      # key -> (unit kind, coordinate)
+_TOP_KEYS_2 = ("schema", "name", "date", "model", "units", "parameters", "data", "properties", "validity", "record",
+               "sources", "calibration", "validation", "correlation")
+_VALIDITY_KEYS_2 = {**_VALIDITY_KEYS, "rotation": ("angle", "rotation"), "strain": ("1", "strain"),
+                    "stretch": ("1", "stretch"), "volume": ("1", "volume")}
+_UNITS_2: dict[str, dict[str, float]] = {**UNIT_FACTORS, "angle": {"rad": 1.0, "deg": math.pi / 180.0},
+                                         "toughness": {"J/m^2": 1.0, "kJ/m^2": 1e3, "N/mm": 1e3}}
 _CELSIUS = ("c", "degc", "°c", "celsius", "degf", "°f", "f", "fahrenheit", "delta_degc")
-_FIXED = {"1": "dimensionless", "J/mol": "J/mol", "1/K": "1/K"}                         # fixed-unit kinds
+_FIXED = {"1": "dimensionless", "J/mol": "J/mol", "1/K": "1/K", "Pa/m": "Pa/m"}         # fixed-unit kinds
 _MODULI = ("E", "nu", "K", "G")
 _UNSET: Any = object()
 
@@ -94,8 +124,10 @@ def _number(path: str, v: Any, sign: str, kind: str) -> float:
 
 
 class _Ctx:
-    def __init__(self, name: str, units: dict[str, str]) -> None:
-        self.name, self.units = name, units
+    def __init__(self, name: str, units: dict[str, str],
+                 table: Mapping[str, Mapping[str, float]] = UNIT_FACTORS) -> None:
+        self.name, self.units, self.table = name, units, table
+        self.leaves: dict[str, tuple[float | None, float]] = {}     # path → (number as given, None for a list; factor)
 
     def factor(self, kind: str, path: str) -> float:
         if kind in _FIXED:
@@ -103,7 +135,7 @@ class _Ctx:
         unit = self.units.get(kind)
         if unit is None:
             _fail(path, f"needs units.{kind}, which is not declared (no implicit units)")
-        return UNIT_FACTORS[kind][unit]
+        return self.table[kind][unit]
 
 
 class _Block:
@@ -142,7 +174,9 @@ class _Block:
         if bounds is not None and not (bounds[0] <= x < bounds[1] or (bounds[2] and x == bounds[1])):
             _fail(self.p(key), f"must lie in [{bounds[0]:g}, {bounds[1]:g}{']' if bounds[2] else ')'}, got {x:g}")
         self.out[key] = x
-        return x * self.ctx.factor(kind, self.p(key))
+        f = self.ctx.factor(kind, self.p(key))
+        self.ctx.leaves[self.p(key)] = (x, f)
+        return x * f
 
     def integer(self, key: str, minimum: int, required: bool = False) -> int | None:
         v = self._raw(key, required)
@@ -161,7 +195,10 @@ class _Block:
             _fail(self.p(key), f"must be a non-empty list of numbers, got {v!r}")
         xs = [_number(f"{self.p(key)}[{i}]", x, sign, kind) for i, x in enumerate(v)]
         self.out[key] = xs
-        return np.array(xs) * self.ctx.factor(kind, self.p(key))
+        f = self.ctx.factor(kind, self.p(key))
+        if key != "T":                                                   # the knots of a table carry no class
+            self.ctx.leaves[self.p(key)] = (None, f)
+        return np.array(xs) * f
 
     def choice(self, key: str, options: tuple[str, ...], required: bool = True) -> str | None:
         v = self._raw(key, required)
@@ -439,6 +476,74 @@ def _arrhenius_fields(kb: _Block) -> Arrhenius:
     return _wrap(kb.path, lambda: Arrhenius(A, Q))
 
 
+# schema 2
+def _numbers(b: _Block, **kinds: str) -> list[float]:
+    """Required numbers > 0 of the given unit kinds, in this order."""
+    out = [b.number(k, kind) for k, kind in kinds.items()]
+    return [v for v in out if v is not None]
+
+
+def _from_numbers(b: _Block, law: Callable[..., Any], **kinds: str) -> Any:
+    """``law`` built from :func:`_numbers`."""
+    v = _numbers(b, **kinds)
+    return _wrap(b.path, lambda: law(*v))
+
+
+def _build_chaboche(b: _Block, tdom: tuple[float, float] | None, info: _Info) -> Any:
+    K, G = _elastic_scalar(b, "elasticity", info)
+    sy = b.number("yield_stress", "stress")
+    C, gamma = b.array("C", "stress", "pos"), b.array("gamma", "1", "nonneg")
+    Q, rate = b.number("Q", "stress", "any", required=False), b.number("b", "1", "nonneg", required=False)
+    assert sy is not None and C is not None and gamma is not None
+    info.strengths["yield_stress"] = sy
+    return _wrap(b.path, lambda: Chaboche(K, G, sy, C=tuple(C), gamma=tuple(gamma), Q=0.0 if Q is None else Q,
+                                          b=0.0 if rate is None else rate))
+
+
+def _build_finite_j2(b: _Block, tdom: tuple[float, float] | None, info: _Info) -> Any:
+    small = _build_physical_j2(b, tdom, info)
+    return _wrap(b.path, lambda: FiniteJ2Hencky(small.K, small.G, small.sy, hardening=small.H,
+                                                saturation_stress=small.s_inf, saturation_rate=small.delta))
+
+
+def _rubber(info: _Info, model: Any) -> Any:
+    info.e_min = 9.0 * model.kappa * model.mu0 / (3.0 * model.kappa + model.mu0)
+    return model
+
+
+def _build_mooney_rivlin(b: _Block, tdom: tuple[float, float] | None, info: _Info) -> Any:
+    c10, c01, kappa = b.number("C10", "stress"), b.number("C01", "stress", "nonneg"), b.number("kappa", "stress")
+    assert c10 is not None and c01 is not None and kappa is not None
+    return _rubber(info, _wrap(b.path, lambda: MooneyRivlin(c10, c01, kappa)))
+
+
+def _build_gent(b: _Block, tdom: tuple[float, float] | None, info: _Info) -> Any:
+    return _rubber(info, _from_numbers(b, Gent, mu="stress", Jm="1", kappa="stress"))
+
+
+def _build_arruda_boyce(b: _Block, tdom: tuple[float, float] | None, info: _Info) -> Any:
+    return _rubber(info, _from_numbers(b, ArrudaBoyce, mu="stress", N="1", kappa="stress"))
+
+
+def _build_ogden(b: _Block, tdom: tuple[float, float] | None, info: _Info) -> Any:
+    mu, alpha, kappa = b.array("mu", "stress", "pos"), b.array("alpha", "1", "any"), b.number("kappa", "stress")
+    assert mu is not None and alpha is not None and kappa is not None
+    return _rubber(info, _wrap(b.path, lambda: Ogden(tuple(mu), tuple(alpha), kappa)))
+
+
+def _build_cohesive(b: _Block, tdom: tuple[float, float] | None, info: _Info) -> Any:
+    history = b.choice("history", HISTORIES, required=False) or "frozen"
+    return _from_numbers(b, partial(CohesiveLaw, history=history), penalty="Pa/m", normal_strength="stress",
+                         shear_strength="stress", G_Ic="toughness", G_IIc="toughness", eta="1")
+
+
+def _build_orthotropic(b: _Block, tdom: tuple[float, float] | None, info: _Info) -> Any:
+    v = _numbers(b, E1="stress", E2="stress", E3="stress", G12="stress", G13="stress", G23="stress")
+    nu = [b.number(k, "1", "any") for k in ("nu12", "nu13", "nu23")]
+    info.e_min = min(v[:3])
+    return _wrap(b.path, lambda: Orthotropic(*v, *(x for x in nu if x is not None)))
+
+
 # model -> (builder, validity ranges always required, builder needs the temperature range as its property domain)
 _MODELS: dict[str, tuple[Callable[..., Any], tuple[str, ...], bool]] = {
     "thermoelastic": (_build_thermoelastic, ("temperature",), True),
@@ -450,15 +555,27 @@ _MODELS: dict[str, tuple[Callable[..., Any], tuple[str, ...], bool]] = {
     "drucker_prager": (_build_drucker_prager, ("stress",), False),
     "curing_thermoelastic": (_build_curing, ("temperature", "time"), True),
 }
+_MODELS_2: dict[str, tuple[Callable[..., Any], tuple[str, ...], bool]] = {
+    "chaboche": (_build_chaboche, ("stress",), False), "finite_j2": (_build_finite_j2, ("stress",), False),
+    "mooney_rivlin": (_build_mooney_rivlin, ("stretch",), False), "gent": (_build_gent, ("stretch",), False),
+    "arruda_boyce": (_build_arruda_boyce, ("stretch",), False), "ogden": (_build_ogden, ("stretch",), False),
+    "cohesive": (_build_cohesive, (), False), "orthotropic": (_build_orthotropic, (), False),
+}
 
 
 # ------------------------------------------------------------------------------------------------ card
 @dataclass(frozen=True, eq=False)
 class MaterialCard:
-    """A validated card: ``model`` (the built physical model, SI), ``kind`` (its card name), ``provenance`` (a dict
-    copy), ``validity`` (a :class:`ValidityBox` in SI over ``temperature`` K, ``time`` s, ``rate`` 1/s, ``stress``
-    Pa, only the declared coordinates), ``units`` as declared. :meth:`check` raises outside the box;
-    :meth:`to_dict` returns the card in its declared units (a deep copy that loads to the same card)."""
+    """A validated card: ``model`` (the built physical model, SI; None for a card of properties only), ``kind`` (its
+    card name), ``provenance`` (a dict copy), ``validity`` (a :class:`ValidityBox` in SI over ``temperature`` K,
+    ``time`` s, ``rate`` 1/s, ``stress`` Pa, and with schema 2 ``rotation`` rad, ``strain``, ``stretch``, ``volume``,
+    only the declared coordinates; :class:`~toporlogy.fem.mesh.history.HistoryProblem` takes it as ``validity``),
+    ``units`` as declared. :meth:`check` raises outside the box; :meth:`to_dict` returns the card in its declared units
+    (a deep copy that loads to the same card).
+
+    Of schema 2: ``data`` (path inside ``parameters`` → :class:`Datum`), ``sources``, ``properties``, ``calibrations``,
+    ``comparisons``, ``correlation``, and ``ellipticity``, the ranges of a finite-strain law. :meth:`record` gives the
+    22 fields and :meth:`classes` the class of every number, for cards of both schemas."""
 
     name: str
     kind: str
@@ -467,27 +584,134 @@ class MaterialCard:
     validity: ValidityBox
     units: dict[str, str]
     _spec: dict[str, Any]
+    schema: int = 1
+    data: Mapping[str, Datum] = field(default_factory=dict)
+    sources: Mapping[str, DataSource] = field(default_factory=dict)
+    properties: Mapping[str, CardProperty] = field(default_factory=dict)
+    calibrations: Mapping[str, CalibrationRecord] = field(default_factory=dict)
+    comparisons: tuple[Comparison, ...] = ()
+    correlation: Correlation | None = None
+    ellipticity: Mapping[str, EllipticityRange] = field(default_factory=dict)
+    _written: Mapping[str, str] = field(default_factory=dict)
+    _leaves: Mapping[str, tuple[float | None, float]] = field(default_factory=dict)
 
     @property
     def synthetic(self) -> bool:
-        return bool(self.provenance["synthetic"])
+        """Whether a number of the card is invented."""
+        if self.schema == 1:
+            return bool(self.provenance["synthetic"])
+        return "synthetic" in self.classes().values()
 
-    def check(self, *, temperature: Any = None, time: Any = None, rate: Any = None, stress: Any = None) -> None:
-        """Raise :class:`ValidityBoxError` (a ValueError) unless every given coordinate, in SI (K, s, 1/s, Pa), lies in
-        the declared closed range; a coordinate the card does not declare raises ValueError."""
-        coords = {k: v for k, v in (("temperature", temperature), ("time", time), ("rate", rate), ("stress", stress))
-                  if v is not None}
+    def check(self, *, temperature: Any = None, time: Any = None, rate: Any = None, stress: Any = None,
+              strain: Any = None, stretch: Any = None, volume: Any = None, rotation: Any = None) -> None:
+        """Raise :class:`ValidityBoxError` (a ValueError) unless every given coordinate, in SI (K, s, 1/s, Pa, rotation
+        in rad), lies in the declared closed range; a coordinate the card does not declare raises ValueError. A card
+        with ``extrapolation: warn`` warns instead of raising."""
+        given = {"temperature": temperature, "time": time, "rate": rate, "stress": stress, "strain": strain,
+                 "stretch": stretch, "volume": volume, "rotation": rotation}
+        coords = {k: v for k, v in given.items() if v is not None}
         if not coords:
             raise ValueError("check: give at least one of temperature, time, rate, stress (SI units)")
         try:
             self.validity.check(**coords)
         except ValidityBoxError as e:
+            if self._written.get("extrapolation") == "warn":
+                warnings.warn(f"material card {self.name!r}: {e}", ValidityWarning, stacklevel=2)
+                return
             raise ValidityBoxError(f"material card {self.name!r}: {e}") from None
         except ValueError as e:
             raise ValueError(f"material card {self.name!r}: {e}") from None
 
     def to_dict(self) -> dict[str, Any]:
         return copy.deepcopy(self._spec)
+
+    # ------------------------------------------------------------------ what is known of the numbers
+    @property
+    def on_outside(self) -> str:
+        """The policy ``extrapolation`` in the words of the history solver: forbid → stop, else warn."""
+        return "stop" if self._written.get("extrapolation") == "forbid" else "warn"
+
+    def datum(self, path: str) -> Datum | None:
+        """What the card says of the parameter ``path`` (as ``elasticity.E``), from the closest entry of ``data``."""
+        return _closest(self.data, path)
+
+    def classes(self) -> dict[str, str]:
+        """Class of every number: parameters by their path, properties as ``properties.<name>``."""
+        whole = "synthetic" if self.schema == 1 and self.provenance["synthetic"] else NOT_RECORDED
+        out = {k: d.kind if (d := self.datum(k)) is not None else whole for k in self._leaves}
+        return {**out, **{f"properties.{k}": p.datum.kind for k, p in self.properties.items()}}
+
+    @property
+    def label(self) -> str:
+        """What a result with this card may be called at best: ``demonstration`` with an invented number, ``with
+        assumptions`` with an assumed one, ``sourced`` otherwise; NOT RECORDED when a class is missing."""
+        kinds = set(self.classes().values())
+        if "synthetic" in kinds:
+            return "demonstration"
+        if NOT_RECORDED in kinds:
+            return NOT_RECORDED
+        return "with assumptions" if "assumed" in kinds else "sourced"
+
+    def record(self) -> dict[str, str]:
+        """The 22 fields (:data:`~toporlogy.optimization.card_data.RECORD_FIELDS`); what the card does not say reads
+        NOT RECORDED. The text does not depend on the order of the keys in the file."""
+        out = {k: self._written.get(k, NOT_RECORDED) for k in RECORD_FIELDS}
+        ranges = self._spec["validity"]
+
+        def span(key: str) -> str:
+            u = {"stress": "stress", "time": "time", "temperature": "temperature", "strain_rate": "rate",
+                 "rotation": "angle"}.get(key)
+            return f"{ranges[key][0]:g} to {ranges[key][1]:g}{' ' + self.units[u] if u in self.units else ''}"
+        if "temperature" in ranges:
+            out["temperature_range"] = span("temperature")
+        if "strain_rate" in ranges:
+            out["strain_rate_range"] = span("strain_rate")
+        lost = "; ".join(f"strong ellipticity lost in {k} at {r.lost_at:.4g}" for k, r in self.ellipticity.items()
+                         if r.lost_at is not None)
+        said = "; ".join(f"{k} {span(k)}" for k in _VALIDITY_KEYS_2 if k in ranges) or NOT_RECORDED
+        out["validity"] = f"{said}; {lost}" if lost else said
+        if self.schema == 1:
+            out["source"] = self.provenance["source"]
+            out["licence"] = self.provenance.get("license", NOT_RECORDED)
+            return out
+        if self.sources:
+            for f, a in (("source", "title"), ("link", "where"), ("licence", "licence")):
+                out[f] = "; ".join(f"[{k}] {getattr(s, a)}" for k, s in sorted(self.sources.items()))
+        places = [*(d for _, d in sorted(self.data.items())),
+                  *(p.datum for _, p in sorted(self.properties.items()))]
+        where = dict.fromkeys(f"[{d.source}] {d.where}" for d in places if d.source != NOT_RECORDED)
+        if where:
+            out["location"] = "; ".join(where)
+        if self.correlation is not None:
+            out["correlation"] = f"given for {', '.join(self.correlation.parameters)}"
+        out["calibration"] = "; ".join(f"{k}: {c.method}, data {', '.join(c.data)}, {c.date}" for k, c in sorted(
+            self.calibrations.items())) or "no number of this card was fitted here"
+        n, hits = len(self.comparisons), sum(c.inside for c in self.comparisons)
+        pre = sum(bool(c.preregistered) for c in self.comparisons)
+        out["validation"] = "not compared with a test" if not n else (
+            f"{hits} of {n} comparisons inside their band, {pre} of {n} with a band fixed beforehand")
+        return out
+
+    def covariance(self) -> tuple[tuple[str, ...], np.ndarray]:
+        """Paths of the parameters with a standard deviation and their covariance in SI units; without an entry in
+        ``correlation`` the errors count as independent, which is an assumption."""
+        names = tuple(k for k, d in self.data.items() if d.std is not None)
+        if not names:
+            raise ValueError(f"material card {self.name!r}: no parameter has a standard deviation")
+        s = np.array([(self.data[k].std or 0.0) * self._leaves[k][1] for k in names])
+        rho = np.eye(len(names))
+        if self.correlation is not None:
+            at = [names.index(k) for k in self.correlation.parameters]
+            rho[np.ix_(at, at)] = self.correlation.matrix
+        return names, rho * np.outer(s, s)
+
+
+def _closest(data: Mapping[str, Datum], path: str) -> Datum | None:
+    while path:
+        if path in data:
+            return data[path]
+        path = path.rpartition(".")[0]
+    return data.get("all")
 
 
 def _provenance(ctx: _Ctx, raw: Any) -> tuple[_Block, dict[str, Any]]:
@@ -522,7 +746,7 @@ def _provenance(ctx: _Ctx, raw: Any) -> tuple[_Block, dict[str, Any]]:
     return b, out
 
 
-def _read_units(raw: Any) -> dict[str, str]:
+def _read_units(raw: Any, table: Mapping[str, Mapping[str, float]] = UNIT_FACTORS) -> dict[str, str]:
     if not isinstance(raw, Mapping):
         _fail("units", f"must be a mapping of unit kind to unit, got {type(raw).__name__}")
     out: dict[str, str] = {}
@@ -530,28 +754,28 @@ def _read_units(raw: Any) -> dict[str, str]:
         path = f"units.{k}"
         if _celsius(k):
             _fail(path, f"unit kind {k!r}: {_CELSIUS_HINT}")
-        if k not in UNIT_FACTORS:
-            _fail(path, f"unknown key (unit kinds: {tuple(UNIT_FACTORS)})")
+        if k not in table:
+            _fail(path, f"unknown key (unit kinds: {tuple(table)})")
         if _celsius(v):
             _fail(path, f"unit {v!r}: {_CELSIUS_HINT}")
-        if not isinstance(v, str) or v not in UNIT_FACTORS[k]:
-            _fail(path, f"unit {v!r} is not a {k} unit {tuple(UNIT_FACTORS[k])}")
+        if not isinstance(v, str) or v not in table[k]:
+            _fail(path, f"unit {v!r} is not a {k} unit {tuple(table[k])}")
         out[k] = v
     return out
 
 
-def _read_validity(raw: Any) -> dict[str, tuple[float, float]]:
+def _read_validity(raw: Any, known: Mapping[str, tuple[str, str]] = _VALIDITY_KEYS) -> dict[str, tuple[float, float]]:
     """Structural read, card units; unit conversion happens later (it needs the declared units)."""
     if not isinstance(raw, Mapping):
         _fail("validity", f"must be a mapping, got {type(raw).__name__}")
     out: dict[str, tuple[float, float]] = {}
     for k, v in raw.items():
         path = f"validity.{k}"
-        if k not in _VALIDITY_KEYS:
-            _fail(path, f"unknown key (known: {tuple(_VALIDITY_KEYS)})")
+        if k not in known:
+            _fail(path, f"unknown key (known: {tuple(known)})")
         if isinstance(v, (str, bytes)) or not hasattr(v, "__len__") or len(v) != 2:
             _fail(path, f"must be a [lo, hi] pair, got {v!r}")
-        kind = _VALIDITY_KEYS[k][0]
+        kind = known[k][0]
         sign = "any" if k == "stress" else "nonneg"
         lo, hi = (_number(f"{path}[{i}]", x, sign, kind) for i, x in enumerate(v))
         if not lo <= hi:
@@ -560,28 +784,24 @@ def _read_validity(raw: Any) -> dict[str, tuple[float, float]]:
     return out
 
 
-def load_material_card(card: Mapping[str, Any]) -> MaterialCard:
-    """Validate ``card`` (a plain dict, e.g. from ``yaml.safe_load``) and build its model; see the module notes.
-    Raises ``ValueError`` with the dotted path of the first offending key."""
-    if not isinstance(card, Mapping):
-        _fail("card", f"must be a mapping, got {type(card).__name__}")
-    for k in _TOP_KEYS:
-        if k not in card:
-            _fail(k, "missing required key")
-    for k in card:
-        if k not in _TOP_KEYS:
-            _fail(str(k), f"unknown key (a card has exactly {_TOP_KEYS})")
-    name = card["name"]
-    if not (isinstance(name, str) and name.strip()):
-        _fail("name", f"must be a non-empty string, got {name!r}")
-    kind = card["model"]
-    if kind not in _MODELS:
-        _fail("model", f"{kind!r} is not a known model {MATERIAL_MODELS}")
-    units = _read_units(card["units"])
-    ctx = _Ctx(name.strip(), units)
-    prov_block, prov = _provenance(ctx, card["provenance"])
-    ranges = _read_validity(card["validity"])
-    builder, required, needs_tdom = _MODELS[kind]
+def _box(ctx: _Ctx, ranges: Mapping[str, tuple[float, float]], keys: Mapping[str, tuple[str, str]]
+         ) -> tuple[dict[str, tuple[float, float]], dict[str, list[float]]]:
+    """The declared ranges in SI by box coordinate, and as declared."""
+    box: dict[str, tuple[float, float]] = {}
+    spec_validity: dict[str, list[float]] = {}
+    for k, (lo, hi) in ranges.items():
+        ukind, coord = keys[k]
+        f = ctx.factor(ukind, f"validity.{k}")
+        box[coord] = (lo * f, hi * f)
+        spec_validity[k] = [lo, hi]
+    return box, spec_validity
+
+
+def _build(ctx: _Ctx, kind: str, entry: tuple[Callable[..., Any], tuple[str, ...], bool], raw: Any,
+           ranges: Mapping[str, tuple[float, float]], keys: Mapping[str, tuple[str, str]]
+           ) -> tuple[Any, dict[str, tuple[float, float]], dict[str, list[float]], _Block]:
+    """The model of a card, its ranges (:func:`_box`) and the parameters as read; with the unit checks U1 and U2."""
+    builder, required, needs_tdom = entry
     for k in required:
         if k not in ranges:
             _fail(f"validity.{k}", f"required by model {kind!r}")
@@ -590,21 +810,14 @@ def load_material_card(card: Mapping[str, Any]) -> MaterialCard:
         assert tdom is not None
         if not tdom[0] < tdom[1]:
             _fail("validity.temperature", f"model {kind!r} needs lo < hi, got [{tdom[0]:g}, {tdom[1]:g}] K")
-    params = _Block(ctx, "parameters", card["parameters"])
+    params = _Block(ctx, "parameters", raw)
     info = _Info()
     model = builder(params, tdom, info)
     params.done()
     for k in info.needs:
         if k not in ranges:
             _fail(f"validity.{k}", f"required by the {kind!r} parameters given (temperature-dependent law)")
-    # convert the validity to SI, once, by the declared units
-    box: dict[str, tuple[float, float]] = {}
-    spec_validity: dict[str, list[float]] = {}
-    for k, (lo, hi) in ranges.items():
-        ukind, coord = _VALIDITY_KEYS[k]
-        f = ctx.factor(ukind, f"validity.{k}")
-        box[coord] = (lo * f, hi * f)
-        spec_validity[k] = [lo, hi]
+    box, spec_validity = _box(ctx, ranges, keys)
     if "stress" in box:
         amp = max(abs(box["stress"][0]), abs(box["stress"][1]))
         if info.e_min is not None and amp > info.e_min:
@@ -619,6 +832,142 @@ def load_material_card(card: Mapping[str, Any]) -> MaterialCard:
                                                 f"validity.stress is a ratio {s / amp:.3g} outside "
                                                 f"[{lo_r:g}, {hi_r:g}]: a stress unit is probably mislabelled "
                                                 "(check U2)")
+    return model, box, spec_validity, params
+
+
+def _read_data(raw: Any, leaves: Mapping[str, tuple[float | None, float]], sources: Mapping[str, DataSource],
+               calibrations: Mapping[str, CalibrationRecord]) -> dict[str, Datum]:
+    """``data``: every number of ``parameters`` has to be covered, by its own path, a block above it or ``all``."""
+    if not isinstance(raw, Mapping):
+        _fail("data", f"must be a mapping of parameter paths, got {type(raw).__name__}")
+    out: dict[str, Datum] = {}
+    for path, v in raw.items():
+        p = f"data.{path}"
+        if path != "all" and not any(k == path or k.startswith(f"{path}.") for k in leaves):
+            _fail(p, f"there is no such number in parameters (there are: {', '.join(leaves)})")
+        value = leaves[path][0] if path in leaves else None
+        x = read_datum(p, v, sources, calibrations, value)
+        for what in ("std", "range"):
+            if value is None and getattr(x, what) is not None:
+                _fail(f"{p}.{what}", "belongs to a single number: make an entry for each")
+        out[path] = x
+    for k in leaves:
+        if _closest(out, k) is None:
+            _fail(f"data.{k}", "missing: every number has to say whether it is measured, from the literature, fitted, "
+                               "assumed or synthetic")
+    return out
+
+
+def _check_stretch(ranges: Mapping[str, tuple[float, float]], model: Any) -> dict[str, EllipticityRange]:
+    """Ellipticity of a finite-strain law along the standard deformations; refuses ranges of stretch and volume that
+    contain a state in which it is lost."""
+    found = ellipticity_range(model)
+    lo, hi = ranges["stretch"]
+    small, large = ranges.get("volume", (0.0, math.inf))
+    for name, x in found.items():
+        if x.lost_at is None:
+            continue
+        s = np.linalg.svd(DEFORMATIONS[name][0](x.lost_at), compute_uv=False)
+        J = float(np.prod(s))
+        if lo <= float(s[-1]) and float(s[0]) <= hi and small <= J <= large:
+            _fail("validity.stretch", f"[{lo:g}, {hi:g}] contains a state without strong ellipticity: {name} at "
+                                      f"{x.lost_at:.4g} (principal stretches {float(s[-1]):.4g} to {float(s[0]):.4g}, "
+                                      f"volume {J:.4g}); give smaller ranges of stretch or volume")
+    return found
+
+
+def _plain(x: Any) -> Any:
+    """A deep copy with dates as text, as a run file or a JSON record needs them."""
+    if isinstance(x, Mapping):
+        return {k: _plain(v) for k, v in x.items()}
+    if isinstance(x, (list, tuple)):
+        return [_plain(v) for v in x]
+    return x.isoformat() if isinstance(x, datetime.date) else copy.deepcopy(x)
+
+
+def _load_2(card: Mapping[str, Any]) -> MaterialCard:
+    for k in card:
+        if k not in _TOP_KEYS_2:
+            _fail(str(k), f"unknown key (a card of schema 2 has some of {_TOP_KEYS_2})")
+    for k in ("name", "date", "validity"):
+        if k not in card:
+            _fail(k, "missing required key")
+    if "model" not in card and "properties" not in card:
+        _fail("model", "a card needs a model, properties, or both")
+    for a, b in (("model", "units"), ("model", "parameters"), ("model", "data"), ("parameters", "model"),
+                 ("data", "model")):
+        if a in card and b not in card:
+            _fail(b, f"missing required key (the card has {a})")
+    name = card["name"]
+    if not (isinstance(name, str) and name.strip()):
+        _fail("name", f"must be a non-empty string, got {name!r}")
+    units = _read_units(card.get("units", {}), _UNITS_2)
+    ctx = _Ctx(name.strip(), units, _UNITS_2)
+    sources, calibrations = read_sources(card.get("sources", {})), read_calibration(card.get("calibration", {}))
+    comparisons = read_comparisons(card.get("validation", []), {k: c.data for k, c in calibrations.items()})
+    written = read_record(card.get("record", {}))
+    ranges = _read_validity(card["validity"], _VALIDITY_KEYS_2)
+    spec = _plain(card)
+    model, kind, data, leaves = None, "", {}, {}
+    ellipticity: dict[str, EllipticityRange] = {}
+    if "model" in card:
+        kind = card["model"]
+        models = {**_MODELS, **_MODELS_2}
+        if kind not in models:
+            _fail("model", f"{kind!r} is not a known model {MATERIAL_MODELS + MATERIAL_MODELS_2}")
+        model, box, spec["validity"], params = _build(ctx, kind, models[kind], card["parameters"], ranges,
+                                                      _VALIDITY_KEYS_2)
+        spec["parameters"], spec["units"] = params.out, units
+        leaves = {k.removeprefix("parameters."): v for k, v in ctx.leaves.items()}
+        data = _read_data(card["data"], leaves, sources, calibrations)
+        if "stretch" in ranges and getattr(model, "kinematics", "") == "finite" and not model.state_fields:
+            ellipticity = _check_stretch(ranges, model)
+    else:
+        box, spec["validity"] = _box(ctx, ranges, _VALIDITY_KEYS_2)
+    policy = "warn" if written["extrapolation"] == "warn" else "forbid"
+    properties = read_properties(card.get("properties", {}), sources, calibrations, policy, name.strip())
+    correlation = None
+    if "correlation" in card:
+        correlation = read_correlation(card["correlation"], data.get)
+    out = MaterialCard(name.strip(), kind, model, {}, ValidityBox(box), units, spec, 2, data, sources, properties,
+                       calibrations, comparisons, correlation, ellipticity, written, leaves)
+    if comparisons and out.synthetic:
+        _fail("validation", "a card with invented numbers cannot be compared with a test")
+    out.provenance.update(source="; ".join(s.title for s in sources.values()) or NOT_RECORDED, synthetic=out.synthetic,
+                          date=card_date(card["date"]))
+    return out
+
+
+def load_material_card(card: Mapping[str, Any]) -> MaterialCard:
+    """Validate ``card`` (a plain dict, e.g. from ``yaml.safe_load``) and build its model; see the module notes.
+    Raises ``ValueError`` with the dotted path of the first offending key."""
+    if not isinstance(card, Mapping):
+        _fail("card", f"must be a mapping, got {type(card).__name__}")
+    if "schema" in card:
+        if card["schema"] == 2 and not isinstance(card["schema"], bool):
+            return _load_2(card)
+        if card["schema"] != 1 or isinstance(card["schema"], bool):
+            _fail("schema", f"must be 1 or 2, got {card['schema']!r}")
+        card = {k: v for k, v in card.items() if k != "schema"}
+    for k in _TOP_KEYS:
+        if k not in card:
+            _fail(k, "missing required key")
+    for k in card:
+        if k not in _TOP_KEYS:
+            _fail(str(k), f"unknown key (a card has exactly {_TOP_KEYS})")
+    name = card["name"]
+    if not (isinstance(name, str) and name.strip()):
+        _fail("name", f"must be a non-empty string, got {name!r}")
+    kind = card["model"]
+    if kind not in _MODELS:
+        _fail("model", f"{kind!r} needs schema: 2" if kind in _MODELS_2 else f"{kind!r} is not a known model "
+                                                                             f"{MATERIAL_MODELS}")
+    units = _read_units(card["units"])
+    ctx = _Ctx(name.strip(), units)
+    prov_block, prov = _provenance(ctx, card["provenance"])
+    ranges = _read_validity(card["validity"])
+    model, box, spec_validity, params = _build(ctx, kind, _MODELS[kind], card["parameters"], ranges, _VALIDITY_KEYS)
     spec = {"name": name.strip(), "model": kind, "units": dict(units), "parameters": params.out,
             "provenance": prov_block.out, "validity": spec_validity}
-    return MaterialCard(name.strip(), kind, model, dict(prov), ValidityBox(box), dict(units), copy.deepcopy(spec))
+    return MaterialCard(name.strip(), kind, model, dict(prov), ValidityBox(box), dict(units), copy.deepcopy(spec),
+                        _leaves={k.removeprefix("parameters."): v for k, v in ctx.leaves.items()})

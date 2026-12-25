@@ -1,0 +1,102 @@
+BM1 {'primary': 3.975593164007307e-06, 'residual': 0.0008143567942149321, 'largest': 0.0006152044930090028, 'rectangle': 0.0004934396342692882} against the matrix exponential 2.0017450460599695e-15 control 0.04894348370484636
+.BM2 slow [-9.47337586e-05 -5.87692519e-04] stiff 0.00016077992235752347
+.BM3 5.440092820663267e-15 2.7567027394148624e-07 0.0 masses [2.5] 2.5
+.BM4 sum of the effective masses 0.006560718335699489 slow motion [2.488177626534633e-10, 2.809537047454569e-10, 2.488049915977333e-10, 2.8034641275098693e-10] first share 0.9750124657944702
+FBM5 frequencies [ 63.2 206.7 223.9 353.2 406.2 440.8] with the rest [array([[0.000e+00, 0.000e+00, 0.000e+00, 0.000e+00, 0.000e+00, 5.000e-05,
+        3.400e-04, 1.980e-03],
+       [0.000e+00, 2.000e-05, 1.000e-05, 1.000e-05, 2.000e-05, 2.800e-04,
+        2.140e-03, 1.391e-02]]), array([[2.000e-05, 1.700e-04, 1.000e-04, 6.000e-05, 2.000e-04, 2.150e-03,
+        1.170e-02, 4.083e-02],
+       [3.000e-05, 4.600e-04, 7.600e-04, 9.100e-04, 2.220e-03, 3.510e-03,
+        7.680e-03, 1.684e-02]])] without [array([[0.001, 0.   , 0.   , 0.   , 0.   , 0.001, 0.003, 0.009],
+       [0.014, 0.009, 0.003, 0.001, 0.004, 0.023, 0.077, 0.218]]), array([[0.02 , 0.012, 0.004, 0.002, 0.005, 0.026, 0.066, 0.116],
+       [0.914, 0.869, 0.685, 0.695, 1.369, 1.057, 1.015, 1.003]])]
+.BM6 box, g rms 7.222737533869007 7.245947648471982 Miles 6.299861500967742 displacement 0.42975950506387905 0.42975894502538614
+.BM7 0.011 peak 17.578081545647507 few modes 1.0422228317930049e-05 rules {'abs': 1.141, 'srss': 1.041, 'nrl': 1.104}
+.BM7 0.002 peak 6.002617879629334 few modes -0.00016629133934753515 rules {'abs': 1.313, 'srss': 0.917, 'nrl': 1.168}
+..BM9 {'box_rms_g': 7.222759265564576, 'box_3_sigma_g': 21.668277796693726, 'shock_box_g': 17.578264748426772, 'shock_bound_g': 20.050194269428115, 'acceleration_g': 21.668277796693726, 'margin': 1.399151901501197, 'governing': 'delamination, 3 outer plies'} smallest with 20 g 1.4354238305095566
+.
+HR1 f/f1 = 0.3: errors 1.52e-05, 3.80e-06, 9.51e-07, rates 2.00, 2.00
+.
+HR1 f/f1 = 1.0: errors 4.10e-02, 1.03e-02, 2.56e-03, rates 2.00, 2.00
+.
+HR1 f/f1 = 2.2: errors 5.08e-02, 1.29e-02, 3.22e-03, rates 1.98, 2.00
+.
+HR2 all modes 1.7e-11; four modes 5.1e-04, with the static rest 1.5e-05
+.
+HR3 relative motion 1.9e-15
+.
+HR4 zeta 0.01: integral 2.1e-05; Miles low by 4.00e-04
+.
+HR4 zeta 0.05: integral 7.8e-06; Miles low by 9.90e-03
+.
+HR4 zeta 0.2: integral 1.5e-06; Miles low by 1.38e-01
+.
+HR5 14.1356 g rms (numerical 14.1356), slopes 5.97, -5.97 dB/oct
+.
+HR6 3 components: deviations in standard errors [-0.96  0.58  0.22  0.48  0.57]
+.
+HR6 6 components: deviations in standard errors [-0.22  0.88  0.78  0.56  0.01]
+.
+HR7 acceleration 3.7e-03, von Mises 4.0e-05, spectrum of the hottest element 1.1e-16; effective mass 0.983
+.
+HR8 one resonance: Dirlik / counted 0.917, narrow band 0.932 (±0.044); density integrates to 1.000000
+x
+HR8 two resonances: Dirlik / counted 0.910, narrow band 1.223 (±0.019); density integrates to 1.000000
+.
+HR8 band: Dirlik / counted 0.929, narrow band 1.155 (±0.008); density integrates to 1.000000
+.
+HR8b one resonance: Dirlik / counted 1.013, narrow band 1.029 (±0.013)
+HR8b mean range one resonance: Dirlik 1.0000, counted 1.0168 of the exact value
+HR8b mean range two resonances: Dirlik 0.9999, counted 1.0166 of the exact value
+HR8b mean range band: Dirlik 1.0000, counted 1.0051 of the exact value
+.
+HR9 harmonic_compliance sum base None: 2.4e-08
+.
+HR9 harmonic_compliance rms base None: 8.9e-10
+.
+HR9 harmonic_compliance pnorm base None: 1.2e-10
+.
+HR9 harmonic_displacement sum base None: 3.9e-10
+.
+HR9 harmonic_displacement rms base y: 3.6e-10
+..
+HR10 driven at 0.00187 Hz: static optimum 151.4, dynamic optimum 2.794 (x 0.018)
+.
+HR11 14.1 g rms in, 18 g rms at the liveliest point, f1 2636 Hz, 3 sigma von Mises 0.762, margin +252.35; units: frequencies 2.8e-13, stress 7.5e-13, g rms 2.2e-13
+.
+HR11b first frequency 0.00326676 Hz, physics modal 0.00326676 Hz
+.
+HR12 f1 +0.285%, effective mass 0.6151 (beam 0.6131), root stress -0.49%
+.
+=================================== FAILURES ===================================
+_______________________ test_bm4_masses_and_slow_motion ________________________
+
+    def test_bm4_masses_and_slow_motion() -> None:
+        """Effective masses of all modes against rᵀMr; a slow base is followed exactly with one mode and the rest."""
+        every, (sh, C, I, K, M, _) = full_model(0.05), panel()
+        total = float(np.abs(every.effective_mass.sum() / every.moving_mass - 1))
+        r, dev = np.tile(np.r_[UP, 0, 0, 0], sh.mesh.nn), []
+        static = np.zeros(sh.ndof)
+        static[sh.free] = -np.linalg.solve(K, (M @ r)[sh.free])
+        for k in (1, 6):
+            b = sh.base_motion(UP, k, 0.05, C, I)
+            qu, qa = b.coordinates(1e-3)
+            dev += [float(np.abs((b.displacement @ qu)[:, 0].real - static).max() / np.abs(static).max()),
+                    float(np.abs(np.abs(b.acceleration @ qa)[:, 0] - np.abs(r)).max())]
+        print("BM4 sum of the effective masses", total, "slow motion", dev, "first share", every.effective_mass[0] / every.moving_mass)
+>       assert total <= 1e-10 and max(dev) <= 1e-8
+E       assert (0.006560718335699489 <= 1e-10)
+
+tests/toporlogy/test_base_motion.py:143: AssertionError
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+XFAIL tests/toporlogy/test_vibration.py::test_hr8_fatigue_against_rainflow[one resonance] - pre-registered HR8 FAILED for one resonance (run 3): narrow band / counted = 0.932 against the demanded 0.95; the counted damage of six 400 s histories has a standard error of 4.4 %, which the threshold ignored. Post hoc HR8b with longer histories
+FAILED tests/toporlogy/test_base_motion.py::test_bm4_masses_and_slow_motion
+1 failed, 34 passed, 1 xfailed in 21.90s

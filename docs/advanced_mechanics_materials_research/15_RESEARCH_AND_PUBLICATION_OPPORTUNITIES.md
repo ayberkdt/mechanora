@@ -176,7 +176,7 @@ Bu belgedeki "literatür" satırları arama özetlerine dayanır; hiçbir makale
 |---|---|
 | Var olan | TO ile numune tasarımı ve Bayesçi deney tasarımı (arXiv 2607.16865); geçmişe bağlı yasalar için bilgi ölçütü (CMAME 2026); ICC (Ricciardi 2024) [A] |
 | Açık problem | Hangi **en küçük standart** deney kümesi Voce, Chaboche ve Perzyna'yı ayırır? |
-| Yöntem | Bayes çarpanı + D-optimal sıralama; AM Bench'in dört hızı üstünde |
+| Yöntem | Bayes çarpanı + D-optimal sıralama; AM Bench'in iki hızı üstünde (düzeltme: dört değil; hız yasalarını ayırmaya yetmez, ek hız gerekir) |
 | Gerçekleştirilebilirlik | yüksek: üç yasa ve Uncertis hazır |
 | Yeni modüller | WP14-T1–T4 |
 | Karşılaştırma | BIC, çapraz doğrulama |

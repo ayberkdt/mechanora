@@ -1,0 +1,13 @@
+name: IM7/8552 open-hole tension, Wisnom, Hallett and others 2010, 4 mm, scaled sublaminates
+title: "M. R. Wisnom, S. R. Hallett and others (2010), Scaling effects in notched composites, Journal of Composite Materials, preprint"
+link: https://research-information.bris.ac.uk/ws/files/22917156/Wisnom_JCM_2010_Notched_scaling_overview_preprint.pdf
+licence: author's preprint in the repository of the University of Bristol; five measured mean values are quoted with their source
+read: "Table 1, row t = 4 mm of the sublaminate-scaled laminates, and the description of the tests, by an automatic reader. The rows for 1, 2 and 8 mm came out garbled and were not used. The row used agrees with a statement of the text: 31 % less strength from 3.175 to 25.4 mm"
+acquisition: printed table
+sha256: 36c1ee8be1b6c72eac0fe74140acb6a7ac6e00c4971c7180de5e360006bc39d5
+split: "all notched strengths are kept for validation. The strength without a hole is an input of every estimate. The model of the cohesive crack and its two toughness values were fixed in the repository (prototype P13, commit d35af2e) before this table was read"
+material: "Hexcel IM7/8552, lay-up [45/90/-45/0]4s, 32 plies of nominally 0.125 mm"
+specimen: strip with a central hole, width 5 times and length 20 times the diameter; without a hole width 8 times and length 30 times the thickness
+method: tension in displacement control with the rate scaled to a constant strain rate; six specimens per case; the direction of the load is shown in a figure only and was taken as that of the 0 degree plies
+scatter: cv is read as the coefficient of variation of the specimens in per cent; the reader of the table found it in parentheses without a unit
+failure: "the text says that the larger specimens of this series failed in a brittle way and the others by pull-out; which cell of the table belongs to which could not be read"

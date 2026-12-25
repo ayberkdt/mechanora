@@ -1,0 +1,12 @@
+name: IM7/8552 ply properties, Camanho, Maimi and Davila 2007
+title: "P. P. Camanho, P. Maimi, C. G. Davila (2007), Prediction of size effects in notched laminates using continuum damage mechanics, Composites Science and Technology 67(13):2715-2727, accepted manuscript"
+link: https://ntrs.nasa.gov/citations/20070035071
+licence: accepted manuscript on the NASA technical reports server; single measured values are quoted with their source
+read: Tables 1, 2, 3 and 5 of the manuscript, by an automatic reader, in two separate readings with the same numbers
+acquisition: printed table
+sha256: 2fa5a626e02ad922e1b8c676553ba9423a32be37c345dbd6a71400085e8063d7
+split: every row is an input of the models; no notched strength is in this set
+material: Hexcel IM7/8552 unidirectional prepreg, nominal ply thickness 0.131 mm
+method: ASTM D3039 (E1, E2, nu12), ASTM D3518 (G12); fracture energies from the authors' own tests of the transverse and the fibre direction
+scatter: sd is the standard deviation of the specimens as printed; none is printed for G_opening and G_sliding
+notes_on_names: "G_opening is the paper's G2+, G_sliding its G6, G_fibre_tension its G1+, G_fibre_compression its G1-"

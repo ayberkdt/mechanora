@@ -119,6 +119,7 @@ def _plain_and_mm() -> tuple:
     return plain, build_setup(copy.deepcopy(c)).study
 
 
+@pytest.mark.rounding_level
 @pytest.mark.xfail(strict=True, reason="pre-registered U8 (1e-12 relative) FAILED on the first run: the compliance "
                    "ratio differs from 1000^2 / 210000 by 3.75e-12 relative. Not verified why; the moduli and loads "
                    "scale exactly (post hoc test below), so the solve's rounding (cond K about 1e8-1e11 with Emin) "

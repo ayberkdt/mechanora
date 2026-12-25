@@ -1,0 +1,156 @@
+## Python 3.13.18 NumPy 2.5.5 SciPy 1.18.1
+LI1 J2Plasticity: 1e+00: 0.5 and 1.0 eps, 1e+01: 0.4 and 0.8 eps, 1e+02: 0.4 and 1.3 eps, 1e+03: 0.5 and 0.5 eps, 1e+04: 0.4 and 0.8 eps
+.LI1 PhysicalJ2: 1e+00: 0.6 and 0.5 eps, 1e+01: 0.6 and 0.8 eps, 1e+02: 0.5 and 0.6 eps, 1e+03: 0.7 and 1.0 eps, 1e+04: 0.6 and 0.8 eps
+.LI1 Chaboche: 1e+00: 0.7 and 1.0 eps, 1e+01: 0.6 and 0.8 eps, 1e+02: 0.6 and 1.3 eps, 1e+03: 0.7 and 1.0 eps, 1e+04: 0.6 and 1.2 eps
+.LI1 Hill48: 1e+00: 1.2 and 1.5 eps, 1e+01: 1.0 and 0.8 eps, 1e+02: 1.0 and 1.6 eps, 1e+03: 1.5 and 1.5 eps, 1e+04: 1.8 and 1.2 eps
+.LI1 NortonCreep: 1e+00: 0.6 and 0.5 eps, 1e+01: 0.9 and 2.4 eps, 1e+02: 0.5 and 0.6 eps, 1e+03: 0.6 and 2.0 eps, 1e+04: 0.6 and 1.6 eps
+.LI1 NortonBaileyCreep: 1e+00: 0.8 and 2.0 eps, 1e+01: 0.6 and 0.4 eps, 1e+02: 0.5 and 1.3 eps, 1e+03: 0.6 and 1.5 eps, 1e+04: 0.7 and 2.0 eps
+.LI1 CreepPlasticJ2: 1e+00: 0.4 and 0.5 eps, 1e+01: 0.6 and 0.8 eps, 1e+02: 0.5 and 0.6 eps, 1e+03: 0.7 and 1.0 eps, 1e+04: 0.6 and 1.2 eps
+.LI2 J2Plasticity: refused at [10.0, 100.0, 1000.0, 10000.0] before; an early end errs by 4e+06 eps
+.LI2 PhysicalJ2: refused at [10.0, 100.0, 1000.0, 10000.0] before; an early end errs by 3e+06 eps
+.LI2 Chaboche: refused at [100.0, 1000.0] before; an early end errs by 3e+11 eps
+.LI2 Hill48: refused at [10000.0] before; an early end errs by 4e+09 eps
+.LI2 NortonCreep: refused at [10.0, 100.0, 1000.0, 10000.0] before; an early end errs by 2e+13 eps
+.LI2 NortonBaileyCreep: refused at [10.0, 100.0, 1000.0, 10000.0] before; an early end errs by 1e+13 eps
+.LI2 CreepPlasticJ2: refused at [10.0, 100.0, 1000.0, 10000.0] before; an early end errs by 5e+10 eps
+.....xxLI4 PhysicalJ2, H8: [3, 4, 7] iterations, largest displacement 6.4e+02, the two starts 6.7e-12 apart
+.LI4b PhysicalJ2: refused 2 of 12 designs before, 0 now; deflection 0.027 of a length of 3; the two starts 1.8e-07 apart
+.LI4b Chaboche: refused 2 of 12 designs before, 0 now; deflection 0.027 of a length of 3; the two starts 1.4e-08 apart
+.UL1: 27 iterations before, 2 now; 28 and 6 factorisations; displacement 1.0e-09
+.UL2 J2, T6, uniform: 32 and 2 iterations
+UL2 J2, T6, grey: 34 and 15 iterations
+UL2 J2, H8, uniform: 16 and 3 iterations
+UL2 J2, H8, grey: 6 and 2 iterations
+UL2 Voce, T6, uniform: 40 and 2 iterations
+UL2 Voce, T6, grey: 21 and 13 iterations
+UL2 Voce, H8, uniform: 11 and 0 iterations
+UL2 Voce, H8, grey: 4 and 2 iterations
+UL2 Drucker-Prager, T6, uniform: 26 and 6 iterations
+UL2 Drucker-Prager, T6, grey: 21 and 12 iterations
+UL2 Drucker-Prager, H8, uniform: 9 and 3 iterations
+UL2 Drucker-Prager, H8, grey: 6 and 3 iterations
+UL2 finite J2, T6, uniform: 23 and 6 iterations
+UL2 finite J2, T6, grey: 36 and 14 iterations
+UL2 finite J2, H8, uniform: 10 and 5 iterations
+UL2 finite J2, H8, grey: 6 and 4 iterations
+UL2: 301 iterations before, 92 now
+.UL3 PhysicalJ2 auto: factorisations [4, 9, 8] and [4, 9, 8], evaluations [5, 14, 11] and [6, 14, 11]
+UL3 PhysicalJ2 tangent: factorisations [4, 10, 10] and [4, 10, 10], evaluations [5, 15, 11] and [6, 13, 13]
+UL3 LinearElastic tangent: factorisations [1, 1, 1] and [1, 1, 1], evaluations [2, 2, 2] and [3, 3, 3]
+UL3 GeneralizedMaxwell tangent: factorisations [1, 1, 1, 1] and [1, 1, 1, 1], evaluations [2, 2, 2, 2] and [3, 3, 3, 3]
+..
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+XFAIL tests/toporlogy/test_local_iterations.py::test_li4_beams_with_nearly_empty_cells[T6-PhysicalJ2] - load of seven to ten times the collapse load
+XFAIL tests/toporlogy/test_local_iterations.py::test_li4_beams_with_nearly_empty_cells[T6-Chaboche] - load of seven to ten times the collapse load
+25 passed, 2 xfailed in 36.38s
+
+## Python 3.12.3 NumPy 2.2.6 SciPy 1.14.1
+LI1 J2Plasticity: 1e+00: 0.5 and 1.0 eps, 1e+01: 0.4 and 0.8 eps, 1e+02: 0.4 and 1.3 eps, 1e+03: 0.5 and 0.5 eps, 1e+04: 0.4 and 0.8 eps
+.LI1 PhysicalJ2: 1e+00: 0.6 and 0.5 eps, 1e+01: 0.6 and 0.8 eps, 1e+02: 0.5 and 0.6 eps, 1e+03: 0.7 and 1.0 eps, 1e+04: 0.6 and 0.8 eps
+.LI1 Chaboche: 1e+00: 0.7 and 1.0 eps, 1e+01: 0.6 and 0.8 eps, 1e+02: 0.6 and 1.3 eps, 1e+03: 0.7 and 1.0 eps, 1e+04: 0.6 and 1.2 eps
+.LI1 Hill48: 1e+00: 1.2 and 1.5 eps, 1e+01: 1.0 and 0.8 eps, 1e+02: 1.0 and 1.6 eps, 1e+03: 1.5 and 1.5 eps, 1e+04: 1.8 and 1.2 eps
+.LI1 NortonCreep: 1e+00: 0.6 and 0.5 eps, 1e+01: 0.9 and 2.4 eps, 1e+02: 0.5 and 0.6 eps, 1e+03: 0.6 and 2.0 eps, 1e+04: 0.6 and 1.6 eps
+.LI1 NortonBaileyCreep: 1e+00: 0.8 and 2.0 eps, 1e+01: 0.6 and 0.4 eps, 1e+02: 0.5 and 1.3 eps, 1e+03: 0.6 and 1.5 eps, 1e+04: 0.7 and 2.0 eps
+.LI1 CreepPlasticJ2: 1e+00: 0.4 and 0.5 eps, 1e+01: 0.6 and 0.8 eps, 1e+02: 0.5 and 0.6 eps, 1e+03: 0.7 and 1.0 eps, 1e+04: 0.6 and 1.2 eps
+.LI2 J2Plasticity: refused at [10.0, 100.0, 1000.0, 10000.0] before; an early end errs by 4e+06 eps
+.LI2 PhysicalJ2: refused at [10.0, 100.0, 1000.0, 10000.0] before; an early end errs by 3e+06 eps
+.LI2 Chaboche: refused at [100.0, 1000.0] before; an early end errs by 3e+11 eps
+.LI2 Hill48: refused at [10000.0] before; an early end errs by 4e+09 eps
+.LI2 NortonCreep: refused at [10.0, 100.0, 1000.0, 10000.0] before; an early end errs by 2e+13 eps
+.LI2 NortonBaileyCreep: refused at [10.0, 100.0, 1000.0, 10000.0] before; an early end errs by 1e+13 eps
+.LI2 CreepPlasticJ2: refused at [10.0, 100.0, 1000.0, 10000.0] before; an early end errs by 5e+10 eps
+.....xxLI4 PhysicalJ2, H8: [3, 4, 7] iterations, largest displacement 6.4e+02, the two starts 6.7e-12 apart
+.LI4b PhysicalJ2: refused 2 of 12 designs before, 0 now; deflection 0.027 of a length of 3; the two starts 1.8e-07 apart
+.LI4b Chaboche: refused 2 of 12 designs before, 0 now; deflection 0.027 of a length of 3; the two starts 1.4e-08 apart
+.UL1: 31 iterations before, 2 now; 32 and 5 factorisations; displacement 1.0e-09
+.UL2 J2, T6, uniform: 38 and 2 iterations
+UL2 J2, T6, grey: 23 and 15 iterations
+UL2 J2, H8, uniform: 16 and 3 iterations
+UL2 J2, H8, grey: 6 and 2 iterations
+UL2 Voce, T6, uniform: 59 and 2 iterations
+UL2 Voce, T6, grey: 28 and 13 iterations
+UL2 Voce, H8, uniform: 11 and 0 iterations
+UL2 Voce, H8, grey: 4 and 2 iterations
+UL2 Drucker-Prager, T6, uniform: 21 and 6 iterations
+UL2 Drucker-Prager, T6, grey: 26 and 12 iterations
+UL2 Drucker-Prager, H8, uniform: 9 and 3 iterations
+UL2 Drucker-Prager, H8, grey: 6 and 3 iterations
+UL2 finite J2, T6, uniform: 25 and 6 iterations
+UL2 finite J2, T6, grey: 24 and 14 iterations
+UL2 finite J2, H8, uniform: 9 and 5 iterations
+UL2 finite J2, H8, grey: 6 and 4 iterations
+UL2: 311 iterations before, 92 now
+.UL3 PhysicalJ2 auto: factorisations [4, 9, 8] and [4, 9, 8], evaluations [5, 14, 11] and [6, 14, 11]
+UL3 PhysicalJ2 tangent: factorisations [4, 10, 8] and [4, 10, 11], evaluations [5, 15, 9] and [6, 13, 14]
+UL3 LinearElastic tangent: factorisations [1, 1, 1] and [1, 1, 1], evaluations [2, 2, 2] and [3, 3, 3]
+UL3 GeneralizedMaxwell tangent: factorisations [1, 1, 1, 1] and [1, 1, 1, 1], evaluations [2, 2, 2, 2] and [3, 3, 3, 3]
+..
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+XFAIL tests/toporlogy/test_local_iterations.py::test_li4_beams_with_nearly_empty_cells[T6-PhysicalJ2] - load of seven to ten times the collapse load
+XFAIL tests/toporlogy/test_local_iterations.py::test_li4_beams_with_nearly_empty_cells[T6-Chaboche] - load of seven to ten times the collapse load
+25 passed, 2 xfailed in 36.91s
+
+## Python 3.11.18 NumPy 1.26.4 SciPy 1.12.0
+LI1 J2Plasticity: 1e+00: 0.5 and 1.0 eps, 1e+01: 0.4 and 0.8 eps, 1e+02: 0.4 and 1.3 eps, 1e+03: 0.5 and 0.5 eps, 1e+04: 0.4 and 0.8 eps
+.LI1 PhysicalJ2: 1e+00: 0.6 and 0.5 eps, 1e+01: 0.6 and 0.8 eps, 1e+02: 0.5 and 0.6 eps, 1e+03: 0.7 and 1.0 eps, 1e+04: 0.6 and 0.8 eps
+.LI1 Chaboche: 1e+00: 0.7 and 1.0 eps, 1e+01: 0.6 and 0.8 eps, 1e+02: 0.6 and 1.3 eps, 1e+03: 0.7 and 1.0 eps, 1e+04: 0.6 and 1.2 eps
+.LI1 Hill48: 1e+00: 1.2 and 1.5 eps, 1e+01: 1.0 and 0.8 eps, 1e+02: 1.0 and 1.6 eps, 1e+03: 1.5 and 1.5 eps, 1e+04: 1.8 and 1.2 eps
+.LI1 NortonCreep: 1e+00: 0.6 and 0.5 eps, 1e+01: 0.9 and 2.4 eps, 1e+02: 0.5 and 0.6 eps, 1e+03: 0.6 and 2.0 eps, 1e+04: 0.6 and 1.6 eps
+.LI1 NortonBaileyCreep: 1e+00: 0.8 and 2.0 eps, 1e+01: 0.6 and 0.4 eps, 1e+02: 0.5 and 1.3 eps, 1e+03: 0.6 and 1.5 eps, 1e+04: 0.7 and 2.0 eps
+.LI1 CreepPlasticJ2: 1e+00: 0.4 and 1.0 eps, 1e+01: 0.6 and 0.8 eps, 1e+02: 0.5 and 0.6 eps, 1e+03: 0.7 and 1.0 eps, 1e+04: 0.6 and 1.2 eps
+.LI2 J2Plasticity: refused at [10.0, 100.0, 1000.0, 10000.0] before; an early end errs by 4e+06 eps
+.LI2 PhysicalJ2: refused at [10.0, 100.0, 1000.0, 10000.0] before; an early end errs by 3e+06 eps
+.LI2 Chaboche: refused at [100.0, 1000.0] before; an early end errs by 3e+11 eps
+.LI2 Hill48: refused at [10000.0] before; an early end errs by 4e+09 eps
+.LI2 NortonCreep: refused at [10.0, 100.0, 1000.0, 10000.0] before; an early end errs by 2e+13 eps
+.LI2 NortonBaileyCreep: refused at [10.0, 100.0, 1000.0, 10000.0] before; an early end errs by 1e+13 eps
+.LI2 CreepPlasticJ2: refused at [10.0, 100.0, 1000.0, 10000.0] before; an early end errs by 5e+10 eps
+.....xxLI4 PhysicalJ2, H8: [3, 4, 7] iterations, largest displacement 6.4e+02, the two starts 6.7e-12 apart
+.LI4b PhysicalJ2: refused 2 of 12 designs before, 0 now; deflection 0.027 of a length of 3; the two starts 1.8e-07 apart
+.LI4b Chaboche: refused 1 of 12 designs before, 0 now; deflection 0.027 of a length of 3; the two starts 1.4e-08 apart
+.UL1: 30 iterations before, 2 now; 31 and 6 factorisations; displacement 1.0e-09
+.UL2 J2, T6, uniform: 38 and 2 iterations
+UL2 J2, T6, grey: 23 and 15 iterations
+UL2 J2, H8, uniform: 16 and 3 iterations
+UL2 J2, H8, grey: 6 and 2 iterations
+UL2 Voce, T6, uniform: 32 and 2 iterations
+UL2 Voce, T6, grey: 21 and 13 iterations
+UL2 Voce, H8, uniform: 15 and 0 iterations
+UL2 Voce, H8, grey: 4 and 2 iterations
+UL2 Drucker-Prager, T6, uniform: 21 and 6 iterations
+UL2 Drucker-Prager, T6, grey: 26 and 12 iterations
+UL2 Drucker-Prager, H8, uniform: 9 and 3 iterations
+UL2 Drucker-Prager, H8, grey: 6 and 3 iterations
+UL2 finite J2, T6, uniform: 34 and 6 iterations
+UL2 finite J2, T6, grey: 39 and 14 iterations
+UL2 finite J2, H8, uniform: 10 and 5 iterations
+UL2 finite J2, H8, grey: 6 and 4 iterations
+UL2: 306 iterations before, 92 now
+.UL3 PhysicalJ2 auto: factorisations [4, 9, 8] and [4, 9, 8], evaluations [5, 14, 11] and [6, 14, 11]
+UL3 PhysicalJ2 tangent: factorisations [4, 10, 8] and [4, 10, 11], evaluations [5, 15, 9] and [6, 13, 14]
+UL3 LinearElastic tangent: factorisations [1, 1, 1] and [1, 1, 1], evaluations [2, 2, 2] and [3, 3, 3]
+UL3 GeneralizedMaxwell tangent: factorisations [1, 1, 1, 1] and [1, 1, 1, 1], evaluations [2, 2, 2, 2] and [3, 3, 3, 3]
+..
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+XFAIL tests/toporlogy/test_local_iterations.py::test_li4_beams_with_nearly_empty_cells[T6-PhysicalJ2] - load of seven to ten times the collapse load
+XFAIL tests/toporlogy/test_local_iterations.py::test_li4_beams_with_nearly_empty_cells[T6-Chaboche] - load of seven to ten times the collapse load
+25 passed, 2 xfailed in 38.45s
+

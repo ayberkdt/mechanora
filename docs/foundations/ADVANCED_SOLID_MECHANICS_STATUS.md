@@ -4,8 +4,8 @@ Canonical ledger of the "Advanced Computational Solid Mechanics" execution packa
 received 2026-12-03 as `Toporlogy_Advanced_Solid_Mechanics_Agent_Package.zip`; the package itself is not committed).
 The package is a plan, not evidence: every status below is reconciled with the code at the stated SHA. Capability
 levels: L0 formula/source audited, L1 material point verified, L2 element/patch verified, L3 nonlinear component with
-refinement, L4 design gradients and optimization; V (experimental validation) is separate and is **none** for every
-row (no licensed measured data exist in the repository).
+refinement, L4 design gradients and optimization; V (experimental validation) is separate and was **none** for every
+row at the audit. What changed on 24 Dec 2026 is in the last section.
 
 ## A0 — baseline audit (2026-12-03, base `e5daa52` = main after PR #27)
 
@@ -74,7 +74,7 @@ N1–N2 (later tiers or dependencies).
 | L1 uniaxial fatigue, L2 analytic Paris | VERIFIED_SCOPE (rainflow, Basquin, strain life, SWT, Goodman, Miner; Paris closed form with K_c / geometry events); not ASTM-labelled, no multiaxial, no J-integral | L1 | `prereg/ASM_L1_fatigue.md`, `core/fatigue.py`, `test_fatigue.py` (14 passed, run 1); oracle `aerokit.structures.fatigue` |
 | K1c LaRC04, linear in-plane shear | VERIFIED_SCOPE (six Table 6 expressions with the TM's equation map; fracture-plane and kink-plane handling; three printed inconsistencies of the TM recorded); no non-linear shear, no strength ratio; literal Table 6 not transversely isotropic (#1, σ22 branch test), measured | L1 | `prereg/ASM_K1c_larc04.md`, `core/larc04.py`, `test_larc04.py` (11 passed, run 1) |
 | F1 multiplicative finite J2, Hencky, exponential map | VERIFIED_SCOPE (material point; isotropic linear/Voce hardening; reduction to the small-strain return checked against the full update equations; consistent tangent); F11 (homogeneous 3-D FE patch, quadratic Newton) discharged by FE-A A03/A04/A06; F12 (localization) not done; no kinematic hardening | L1 (+ FE-A L2) | `prereg/ASM_F1_finite_j2.md`, `core/finite_plasticity.py`, `test_finite_plasticity.py` (11 passed, run 1) |
-| FE-A finite-strain history FE bridge (Total Lagrangian `HistoryProblem`) | VERIFIED_SCOPE (FE01–FE07, FE09, FE16, FE18 as A01–A11: homogeneous and affine-patch agreement with the material point on Q4/T3/H8/T4, consistent tangent, quadratic Newton, reactions and work, exact rollback, units); run 1 found a convergence-criterion defect of `HistoryProblem.step` (stress-free states), fixed — it also resolves the old C11 strict xfail; no FE08 mixed u–p, no follower loads, no plane stress, no design sensitivities | L2 | `prereg/ASM_FEA_finite_history.md`, `fem/mesh/history.py`, `core/finite_plasticity.py` (`finite_history_evaluate`), `test_fea_finite_history.py` (10 passed, 1 strict xfail A03 test design) |
+| FE-A finite-strain history FE bridge (Total Lagrangian `HistoryProblem`) | VERIFIED_SCOPE (FE01–FE07, FE09, FE16, FE18 as A01–A11: homogeneous and affine-patch agreement with the material point on Q4/T3/H8/T4, consistent tangent, quadratic Newton, reactions and work, exact rollback, units); run 1 found a convergence-criterion defect of `HistoryProblem.step` (stress-free states), fixed — it also resolves the old C11 strict xfail; no FE08 mixed u–p, no follower loads, no plane stress, no design sensitivities | L2 | `prereg/ASM_FEA_finite_history.md`, `fem/mesh/history.py`, `core/finite_plasticity.py` (`finite_history_evaluate`), `test_fea_finite_history.py` (11 passed; A03 since 24 Dec 2026) |
 | F2 finite Perzyna viscoplasticity (rate part), Hencky, exponential map | VERIFIED_SCOPE (material point: rate-independent limit of order 1/m, first-order Δt convergence to the closed-form uniaxial relaxation, full residual incl. the rate equation, objectivity, consistent tangent; FE bar through FE-A); F14 temperature sweep / adiabatic heating and thermal expansion not done (no sourced temperature cards) | L1 (+ FE bar) | `prereg/ASM_F2_finite_perzyna.md`, `core/finite_plasticity.py` (`FinitePerzynaHencky`), `test_finite_perzyna.py` (8 passed, run 1) |
 | H2 finite-strain Maxwell viscoelasticity, deviatoric Hencky branches | VERIFIED_SCOPE (material point: exact backward-Euler relaxation at finite stretch, first-order convergence to the exponential solution, full multiplicative flow residual, dissipation ≥ 0 and work balance, objectivity, consistent tangent, restart, WLF/Arrhenius shift at constant T; FE patch through FE-A); no volumetric relaxation, no thermoviscoelastic heat; sources R04, R19, R20 not read (model as specified in the package) | L1 (+ FE patch) | `prereg/ASM_H2_finite_maxwell.md`, `core/finite_viscoelastic.py`, `test_finite_viscoelastic.py` (9 passed, run 1) |
 | P1 phase-field fracture, AT1/AT2, spectral split | VERIFIED_SCOPE (energy, residuals and tangent blocks from one potential on Q4/T3/H8/T4; second-order AT2 and AT1 profiles with the fracture energy within 0.3 % of Gc at h/ℓ = 1/4; AT1 threshold and AT2 gradual damage vs homogeneous closed forms; compression-only and residual-shear behaviour of the split documented; irreversibility as a bound with KKT residuals; staggered alternating minimisation with energy decrease and rollback); no structural benchmarks (P2), no monolithic Newton or path following, no history-field split, no vol/dev split; sources R14–R16 not read | L1 | `prereg/ASM_P1_phase_field.md`, `core/phase_field.py`, `fem/mesh/phase_field.py`, `test_phase_field.py` (7 passed, 1 strict xfail PF04 test design) |
@@ -128,8 +128,8 @@ Written 2026-12-03 at the end of the session (deadline 22:00 +0300), template of
   4483 passed, 11 skipped, 173 deselected, 109 xfailed, 0 failed, exit 0 (1:12:01, ended 19:40:12) (log `docs/olcumler/asm_full_fast_aada396.txt`).
 - Failures: 26 strict xfails with ledger entries in `docs/vv_kutugu.json` point at ASM records (140 entries in all; 4
   of the 26 are slow). Open in the GTN line: D2b DF07b (test design: the fixed bracket asks for a 5 % lateral jump,
-  where the local solve still fails), D2e DX02 (`HistoryProblem` Newton without line search diverges at a 1e-3
-  first step on the clamped GTN bar). The D2c DN05 finding was resolved by D2f (xfail removed). Implementation
+  where the local solve still fails). D2e DX02 and FE-A A03 were closed on 24 Dec 2026 by the new start of `HistoryProblem`
+  (`prereg/SE3_history_newton.md`). The D2c DN05 finding was resolved by D2f (xfail removed). Implementation
   defects found by runs and fixed are listed in each Result section (today: the Z13b friction solver; the GTN local
   solve in D2b runs 1–3 and D2c run 1).
 - Resource budget / optional backends: none needed; the machine ran other jobs during the session, so timings in the
@@ -137,9 +137,45 @@ Written 2026-12-03 at the end of the session (deadline 22:00 +0300), template of
 - Regression fingerprint and catalog: `_vv_layers.py --write` and `test_catalog_ledger.py --write` after each task;
   guard tests (catalog_ledger, architecture, compatibility, api_surface, catalog: 142) pass at the handoff commit.
 - Next executable tasks (with dependency): GTN local solve for large increments (substepping, or a rule for several
-  roots beyond the D2f grid) to revisit DF07b; a line search or Dirichlet predictor in
-  `HistoryProblem` (DX02); localisation regularisation for GTN before any structural failure claim (package file 06);
+  roots beyond the D2f grid) to revisit DF07b; localisation regularisation for GTN before any structural failure claim (package file 06);
   Z12b variable-mode law and 3-D friction (after Z12, Z13b); F2 thermal part (needs sourced temperature cards); C3;
   P2; FE08 mixed u–p before near-incompressible structural use; X1 crystal plasticity.
 - Deferred / owner decisions: push and PR (owner; the package says not to push or merge without authorization);
   K1a, K1b and LaRC05 need the source texts; GTN parameter values for a real material need a source or data.
+
+## 24 December 2026 — implementation program, sprints A to C
+
+Records: `prereg/SE1` … `SE11`, `SB1` … `SB6`, `SC1` … `SC7`. Open and finished tasks:
+[`BACKLOG.md`](../advanced_mechanics_materials_research/BACKLOG.md); report (Turkish):
+[`18_PROGRESS_REPORT.md`](../advanced_mechanics_materials_research/18_PROGRESS_REPORT.md). Rows above that these slices change:
+
+| Row | Now | Record |
+|---|---|---|
+| FE-A small and finite strain, `HistoryProblem` | L3; start from the last step or the tangent, line search, step control, validity warnings, stop at the rounding level; symmetric and unsymmetric factorisation in a nested dissection; a release starts with the stiffness of the released body; laws answer in nearly empty cells too | SE1–SE6, SE8–SE11, SB2 |
+| FE-C history adjoint | L4 for small strain: one adjoint for the 14 small-strain laws whose update has a derivative, on every element, for any response | SC1, SC2 |
+| Material point laws | nine of them against NEML 1.5.4; one conformance suite for 28 classes with 23 planted faults | SB1, SB4 |
+| K1/Z open-hole strength of IM7/8552 | **compared with published tests**: cohesive model without a fitted number inside the band for three of four holes of the second laminate, 9.5 % too high at 3.175 mm. V is partial for this one quantity | SB5 |
+| C2 Hill48 | **compared with published tests** of printed IN625: failed (mean error 23.4 MPa, isotropic 10.2 MPa) | SB5b |
+| Stress, linear buckling, frequencies on a general mesh as design responses | L4; also from YAML with linear cells | SC3, SC7 |
+| D1 damage in a structure | L3 on a bar; a sudden drop of the load is found and its derivative refused | SC4 |
+| Design with J2 plasticity on a general mesh | L4: one demonstration in two dimensions | SC6 |
+
+Still open in the same rows: finite-strain gradients, F-bar for nearly incompressible plastic flow, contact in a history,
+splitting the strain increment of a failing material point, a derivative through a jump.
+
+## 24 December 2026 — implementation program, sprint D (composites)
+
+Records: `prereg/SD1` … `SD12`; the number of threads: `SE12`. Rows above that these slices change:
+
+| Row | Now | Record |
+|---|---|---|
+| K2–K4 progressive damage, laminate FE | layered shell L4: linear and thermal analysis, frequency, buckling, interlaminar stress, all as design responses; ply damage L3 on solid meshes. **Compared with published tests** of open holes: −1.1 to +7.9 % (four holes, blind), but two of five holes of the other laminate miss the limit of 10 % | SD1–SD3 |
+| Z1–Z3, Z12 MMB | the propagation load follows fracture mechanics within 4 % at four mode ratios with `history="current"`. The 54 % of Z12 came from the frozen toughness, which stays the default because recorded results use it | SD4 |
+| Sandwich structures | new: core shear, wrinkling, dimpling, crimping; L4; against theory and three-dimensional bifurcations, not against tests | SD5 |
+| Stacking sequences, fibre steering | new: integer program with a bound, checked against 43 046 721 enumerated sequences; whole plies and core sheets for all limits of a study, also from a file; steered shells with a smallest radius | SD6, SD10 |
+| Post-buckling of shells | new, L3: moderate rotations, imperfections, limit points; all local limits of a study on the imperfect shell, also from a file; Koiter's cylinder within 1.7 %; not a design response | SD7a, SD11, SD12 |
+| Delamination growth under compression | new, L4: a bound of the released energy for all sizes and shapes, a growth limit that is exact for straight blisters; one loading | SD7b |
+| Base motion | new, L3: harmonic, random, shock for the grid and the shells | SD9 |
+
+Still open: debonding of a face from its core, inserts and joints, strength of a hole in compression, measured
+shapes of imperfections, delamination under repeated loads, damage inside the shell.

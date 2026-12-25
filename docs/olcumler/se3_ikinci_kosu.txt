@@ -1,0 +1,54 @@
+# second run, 36c7d65 + HN1 compares rejections too, OMP_NUM_THREADS=1
+HN1 J2 H8: iterations [4, 5, None] (None: rejected by both), bit for bit
+.HN1 J2 Q4: iterations [5, 5, None] (None: rejected by both), bit for bit
+.HN1 finite J2 H8: iterations [5, 6] (None: rejected by both), bit for bit
+.HN1 generalised Maxwell H8: iterations [1, 1, 1] (None: rejected by both), bit for bit
+.HN1 GTN H8: iterations [1, None, 1] (None: rejected by both), bit for bit
+.HN2 8019 unknowns: iterations [4, 7], starts ['tangent', 'secant'], factorisations 12, methods {'cholesky': 12}
+.HN3 H8 physical_j2: 0 corrections, residual 1.1e-14
+HN3 H8 linear: 0 corrections, residual 1.1e-14
+.HN3 T10 physical_j2: 0 corrections, residual 6.7e-15
+HN3 T10 linear: 0 corrections, residual 8.8e-15
+.HN4 J2: u 1.4e-09, stress 1.5e-09 of the yield stress; starts {'boundary': ['boundary', 'boundary', 'boundary'], 'tangent': ['tangent', 'tangent', 'tangent'], 'secant': ['tangent', 'secant', 'tangent'], 'auto': ['tangent', 'secant', 'tangent']}
+.HN4 Chaboche: u 2.8e-11, stress 5.0e-11 of the yield stress; starts {'boundary': ['boundary', 'boundary', 'boundary'], 'tangent': ['tangent', 'tangent', 'tangent'], 'secant': ['tangent', 'secant', 'tangent'], 'auto': ['tangent', 'secant', 'tangent']}
+.HN4 finite J2: u 3.2e-12, stress 5.5e-12 of the yield stress; starts {'boundary': ['boundary', 'boundary', 'boundary'], 'tangent': ['tangent', 'tangent', 'tangent'], 'secant': ['tangent', 'secant', 'tangent'], 'auto': ['tangent', 'secant', 'tangent']}
+.HN5 notched bar (2100 unknowns): 0t 5s 7s 5s 3t 7s   old start: x
+.HN5 cantilever (624 unknowns): 0t 0s 0s 0t 1s 0s   old start: 1b 1b 1b 1b 1b 1b
+.HN5 torsion (675 unknowns): 0t 4s 2t 5s   old start: x
+.HN5 punch Q4 (306 unknowns): 0t 4s 4s 4s   old start: 2b 4b 5b 5b
+.HN5 punch T6 (306 unknowns): 0t 4s 6s 5s   old start: 2b 5b 7b x
+.HN5 upsetting (1029 unknowns): 4t 3s 3s 3s 3s 3s 3s 3s   old start: 5b 5b 5b 5b 5b 5b 5b 5b
+.HN5 relaxation (624 unknowns): 3t 4t 4t 1t   old start: 6b 5b 5b x
+.HN6 GTN, one step of 1 %: 6 iterations, step lengths [1.0, 1.0, 1.0, 1.0, 1.0, 1.0]
+.HN7 with line search: 5 iterations, step lengths [1.0, 1.0, 0.4745412739043998, 1.0, 1.0]
+..HN9: 6 rejected, times [0.125, 0.1875, 0.203125, 0.21875, 0.242188, 0.277344, 0.330078, 0.40918, 0.527832, 0.705811, 0.972778, 1.0]
+.HN10 J2: best 7.0e-11, asymmetry 1.6e-16, errors 7e-07 7e-09 7e-11 2e-10 1e-09
+HN10 finite J2: best 2.4e-10, asymmetry 3.2e-16, errors 1e-07 1e-09 2e-10 2e-09 2e-08
+HN10 Drucker-Prager: best 1.8e-10, asymmetry 5.1e-02, errors 2e-06 2e-08 2e-10 2e-10 1e-09
+HN10 too stiff: best 4.8e-02, asymmetry 1.3e-16, errors 5e-02 5e-02 5e-02 5e-02 5e-02
+.HN11 end shortening 0.5 ... 5 %: negative eigenvalues (factorisation, dense) [(0, 0), (0, 0), (0, 0), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2)]
+.HN12 residuals ['5e-01', '8e-03', '5e-03', '4e-05', '2e-09', '4e-14'], orders 1.0983461177572882, 2.548127088405388
+.HN13 work 1.1499e+07 J, stored 1.9214e+06, dissipated 9.5903e+06; mismatch 1.1e-02 5.1e-03 2.4e-03 1.1e-03, orders 1.05 1.08 1.17; virtual work 9e-13
+.HN14 body that can move: accepted with |u| = 1.0e-01
+.
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+27 passed in 18.78s
+
+# third run: the post hoc cantilever of HN5
+HN5 notched bar (2100 unknowns): 0t 5s 7s 5s 3t 7s   old start: x; largest share of points that flow 0.56
+.HN5 cantilever (624 unknowns): 0t 0s 0s 0t 1s 0s   old start: 1b 1b 1b 1b 1b 1b; largest share of points that flow 0.00
+.HN5 torsion (675 unknowns): 0t 4s 2t 5s   old start: x; largest share of points that flow 0.60
+.HN5 punch Q4 (306 unknowns): 0t 4s 4s 4s   old start: 2b 4b 5b 5b; largest share of points that flow 0.26
+.HN5 punch T6 (306 unknowns): 0t 4s 6s 5s   old start: 2b 5b 7b x; largest share of points that flow 0.20
+.HN5 upsetting (1029 unknowns): 4t 3s 3s 3s 3s 3s 3s 3s   old start: 5b 5b 5b 5b 5b 5b 5b 5b; largest share of points that flow 1.00
+.HN5 relaxation (624 unknowns): 3t 4t 4t 1t   old start: 6b 5b 5b x; largest share of points that flow 1.00
+.HN5 cantilever T10, yielding (1275 unknowns): 0t 0s 3s 1t 1s 4s   old start: 1b 1b 4b 2b 1b 5b; largest share of points that flow 0.03
+.
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+8 passed, 20 deselected in 9.37s

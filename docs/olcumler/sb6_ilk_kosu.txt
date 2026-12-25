@@ -1,0 +1,82 @@
+$ pytest tests/toporlogy/test_claims.py tests/toporlogy/test_limits_have_reasons.py (with YKN 43af8a1) at 75e4212
+F...........................................................F........... [ 92%]
+...F..                                                                   [100%]
+=================================== FAILURES ===================================
+________________________ test_tr1_there_are_ten_claims _________________________
+
+    def test_tr1_there_are_ten_claims() -> None:
+        assert len(CLAIM) == len(C.CLAIMS) >= 10
+        fields = {f.name for t in (C.Claim, C.Evidence, C.Source) for f in dataclasses.fields(t)}
+>       assert not {f for f in fields if re.search("verif|status|state|valid", f)}, "a state is derived, never written down"
+E       AssertionError: a state is derived, never written down
+E       assert not {'statement'}
+
+tests/toporlogy/test_claims.py:37: AssertionError
+_________________ test_tr7_every_decorated_object_is_exported __________________
+
+    def test_tr7_every_decorated_object_is_exported() -> None:
+        static = {}
+        for p in (REPO / "src" / "toporlogy").rglob("*.py"):
+            module = ".".join(p.relative_to(REPO / "src").with_suffix("").parts).removesuffix(".__init__")
+    
+            def walk(node: Any, prefix: str) -> None:
+                for x in getattr(node, "body", []):
+                    if isinstance(x, ast.FunctionDef | ast.ClassDef):
+                        keys = [a.value for d in x.decorator_list if isinstance(d, ast.Call)
+                                and getattr(d.func, "id", getattr(d.func, "attr", "")) == "cite" for a in d.args
+                                if isinstance(a, ast.Constant)]
+                        if keys:
+                            static[f"{prefix}.{x.name}"] = set(keys)
+                        walk(x, f"{prefix}.{x.name}")
+            walk(ast.parse(p.read_text(encoding="utf-8")), module)
+        found = {c.name: set(c.keys) for c in Y.citations()}
+        assert len(static) >= 98
+        assert {k: v for k, v in found.items() if k in static} == static
+        notes = {n["statement"].split(":")[0]: n for n in Y.ykn_notes(run_of(), REPO) if n["id"].startswith("toporlogy.cited.")}
+        assert set(static) <= set(notes)
+        for name, keys in static.items():
+>           assert {u.split("@")[0] for u in notes[name]["uses"]} == {f"toporlogy.source.{k}" for k in keys}
+E           AssertionError: assert {'toporlogy.s...systems_1989'} == {'toporlogy.s...systems_1989'}
+E             
+E             Extra items in the left set:
+E             'toporlogy.source.n3dsystems_1989'
+E             Extra items in the right set:
+E             'toporlogy.source.3dsystems_1989'
+E             Use -v to get more diff
+
+tests/toporlogy/test_claims.py:218: AssertionError
+_______________ test_tr12_the_table_shows_the_state_of_this_code _______________
+
+    def test_tr12_the_table_shows_the_state_of_this_code() -> None:
+        run = C.confirmed_run()
+>       assert set(run["modules"]) == {m for c in C.CLAIMS for m in c.modules()}, "run --confirm again"
+E       AssertionError: run --confirm again
+E       assert set() == {'toporlogy.c...e_field', ...}
+E         
+E         Extra items in the right set:
+E         'toporlogy.fem.mesh.reference'
+E         'toporlogy.core.hyperelastic'
+E         'toporlogy.fem.mesh.interface'
+E         'toporlogy.fem.mesh.assembly'
+E         'toporlogy.fem.mesh.phase_field'...
+E         
+E         ...Full output truncated, use '-vv' to show
+
+tests/toporlogy/test_claims.py:303: AssertionError
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      VERIFIED      6 passed
+============================= slowest 5 durations ==============================
+1.51s call     tests/toporlogy/test_claims.py::test_tr7_every_decorated_object_is_exported
+0.36s call     tests/toporlogy/test_claims.py::test_tr9_ykn_derives_the_same_states[code changed]
+0.35s call     tests/toporlogy/test_claims.py::test_tr9_ykn_derives_the_same_states[a test failed]
+0.35s call     tests/toporlogy/test_claims.py::test_tr9_ykn_derives_the_same_states[all passed]
+0.31s call     tests/toporlogy/test_claims.py::test_tr9_ykn_derives_the_same_states[both]
+=========================== short test summary info ============================
+FAILED tests/toporlogy/test_claims.py::test_tr1_there_are_ten_claims - Assert...
+FAILED tests/toporlogy/test_claims.py::test_tr7_every_decorated_object_is_exported
+FAILED tests/toporlogy/test_claims.py::test_tr12_the_table_shows_the_state_of_this_code
+3 failed, 75 passed in 5.43s

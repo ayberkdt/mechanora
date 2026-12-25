@@ -17,8 +17,10 @@ the module tests). Sizes are small: most run in under a minute on a laptop, `fai
 | `fiber_angle_cantilever2d.yaml` | cantilever of one orthotropic fibre material: density and the fibre angle of every element designed together (doubled-angle filter, `tensor_elasticity`; `docs/olcumler/malzeme_tasarimi.md`) |
 | `fiber_matrix_angle_cantilever2d.yaml` | the same cantilever with two phases (isotropic matrix + orthotropic fibre) and void: both phase fields and one fibre angle per element designed together (`docs/olcumler/faz_aci_onkayit.md`) |
 | `mesh_cantilever2d.yaml` | a cantilever on a general (perturbed Q4) mesh: `domain: {type: mesh}` takes its own build path (`configuration/mesh_build.py`), supports and `load_cases` on named node sets (`distribute: nodes | traction`) or a point, `rmin` in length units, `plane: strain`, `combinations`, per-case `supports` and a `vtu` post step available (`docs/olcumler/ag_topoloji_onkayit.md`, AY1-AY6, AX1-AX8, AC1-AC8) |
+| `mesh_column2d.yaml` | the lightest column on a general mesh that keeps its buckling load and its lowest frequency (`physics: modal`, `objective: volume`; `docs/foundations/prereg/SC7_mesh_yaml.md`) |
 | `fiber_angle_cantilever3d.yaml` | the fibre-angle design in 3-D |
 | `shell_cylinder.yaml` | a cylindrical shell of flat facets: `domain: {type: shell}` |
+| `laminate_panel.yaml` | the lightest sandwich panel with carbon faces for frequency, buckling, ply strength, face and core failure and delamination: `domain: {type: laminate}`, thicknesses as variables, point mass, gravity and cooling as load cases; the assumed data are named in the file (`docs/foundations/prereg/SD8_laminate_yaml.md`) |
 | `heat_sink2d.yaml` | where to put a good conductor so that a heated plate stays coolest (volume-to-point conduction) |
 | `radiator_fin2d.yaml` | a radiating panel in SI units: the hottest point below a limit with the least mass |
 | `double_pipe2d.yaml` | the double pipe of the flow literature: two inlets, two outlets, least dissipation; the channels merge with the continuation of the resistance exponent |

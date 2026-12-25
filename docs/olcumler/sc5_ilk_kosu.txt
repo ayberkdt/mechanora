@@ -1,0 +1,195 @@
+$ pytest tests/toporlogy/test_objective_weight.py, first run (at the preregistration)
+FFFFOW3 MMA: error 5.2e-03 from a first value of 1, 6.1e-03 from 1e-7 with weight 1e-05
+.OW3 MMA: error 6.0e-03 from a first value of 1, 1.6e-09 from 1e-7 with weight 1e-05
+.OW3 GCMMA: error 8.2e-12 from a first value of 1, 3.4e-11 from 1e-7 with weight 1e-05
+.F..
+=================================== FAILURES ===================================
+________________ test_ow1_the_start_that_ended_infeasible[MMA] _________________
+
+make = <class 'toporlogy.optimizers.mma.MMA'>
+
+    @pytest.mark.parametrize("make", [MMA, GCMMA])
+    def test_ow1_the_start_that_ended_infeasible(make: Callable[[], Any]) -> None:
+        with pytest.warns(ObjectiveWeightWarning, match="reached the penalty"):
+>           r, first = inverter(make, 3, 200 if make is MMA else 60)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_objective_weight.py:42: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+make = <class 'toporlogy.optimizers.mma.MMA'>, seed = 3, iterations = 200
+
+    def inverter(make: Callable[[], Any], seed: int, iterations: int) -> tuple[Any, float]:
+        p = prototype()
+>       study = T.study_from_dict(p.config("inverter", "MMA"))
+                ^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'toporlogy' has no attribute 'study_from_dict'
+
+tests/toporlogy/test_objective_weight.py:33: AttributeError
+
+During handling of the above exception, another exception occurred:
+
+make = <class 'toporlogy.optimizers.mma.MMA'>
+
+    @pytest.mark.parametrize("make", [MMA, GCMMA])
+    def test_ow1_the_start_that_ended_infeasible(make: Callable[[], Any]) -> None:
+>       with pytest.warns(ObjectiveWeightWarning, match="reached the penalty"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT WARN. No warnings of type (<class 'toporlogy.optimizers.base.ObjectiveWeightWarning'>,) were emitted.
+E        Emitted warnings: [].
+
+tests/toporlogy/test_objective_weight.py:41: Failed
+_______________ test_ow1_the_start_that_ended_infeasible[GCMMA] ________________
+
+make = <class 'toporlogy.optimizers.gcmma.GCMMA'>
+
+    @pytest.mark.parametrize("make", [MMA, GCMMA])
+    def test_ow1_the_start_that_ended_infeasible(make: Callable[[], Any]) -> None:
+        with pytest.warns(ObjectiveWeightWarning, match="reached the penalty"):
+>           r, first = inverter(make, 3, 200 if make is MMA else 60)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_objective_weight.py:42: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+make = <class 'toporlogy.optimizers.gcmma.GCMMA'>, seed = 3, iterations = 60
+
+    def inverter(make: Callable[[], Any], seed: int, iterations: int) -> tuple[Any, float]:
+        p = prototype()
+>       study = T.study_from_dict(p.config("inverter", "MMA"))
+                ^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'toporlogy' has no attribute 'study_from_dict'
+
+tests/toporlogy/test_objective_weight.py:33: AttributeError
+
+During handling of the above exception, another exception occurred:
+
+make = <class 'toporlogy.optimizers.gcmma.GCMMA'>
+
+    @pytest.mark.parametrize("make", [MMA, GCMMA])
+    def test_ow1_the_start_that_ended_infeasible(make: Callable[[], Any]) -> None:
+>       with pytest.warns(ObjectiveWeightWarning, match="reached the penalty"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT WARN. No warnings of type (<class 'toporlogy.optimizers.base.ObjectiveWeightWarning'>,) were emitted.
+E        Emitted warnings: [].
+
+tests/toporlogy/test_objective_weight.py:41: Failed
+__________________ test_ow2_other_starts_are_left_alone[MMA] ___________________
+
+make = <class 'toporlogy.optimizers.mma.MMA'>
+
+    @pytest.mark.parametrize("make", [MMA, GCMMA])
+    def test_ow2_other_starts_are_left_alone(make: Callable[[], Any]) -> None:
+        with warnings.catch_warnings():
+            warnings.simplefilter("error", ObjectiveWeightWarning)
+>           r, _ = inverter(make, 0, 25)
+                   ^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_objective_weight.py:52: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+make = <class 'toporlogy.optimizers.mma.MMA'>, seed = 0, iterations = 25
+
+    def inverter(make: Callable[[], Any], seed: int, iterations: int) -> tuple[Any, float]:
+        p = prototype()
+>       study = T.study_from_dict(p.config("inverter", "MMA"))
+                ^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'toporlogy' has no attribute 'study_from_dict'
+
+tests/toporlogy/test_objective_weight.py:33: AttributeError
+_________________ test_ow2_other_starts_are_left_alone[GCMMA] __________________
+
+make = <class 'toporlogy.optimizers.gcmma.GCMMA'>
+
+    @pytest.mark.parametrize("make", [MMA, GCMMA])
+    def test_ow2_other_starts_are_left_alone(make: Callable[[], Any]) -> None:
+        with warnings.catch_warnings():
+            warnings.simplefilter("error", ObjectiveWeightWarning)
+>           r, _ = inverter(make, 0, 25)
+                   ^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_objective_weight.py:52: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+make = <class 'toporlogy.optimizers.gcmma.GCMMA'>, seed = 0, iterations = 25
+
+    def inverter(make: Callable[[], Any], seed: int, iterations: int) -> tuple[Any, float]:
+        p = prototype()
+>       study = T.study_from_dict(p.config("inverter", "MMA"))
+                ^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'toporlogy' has no attribute 'study_from_dict'
+
+tests/toporlogy/test_objective_weight.py:33: AttributeError
+____________ test_ow4_constraints_that_cannot_be_met_change_nothing ____________
+
+    def test_ow4_constraints_that_cannot_be_met_change_nothing() -> None:
+        """From a full design a volume of 0.2 is several steps away; two bounds may exclude each other."""
+        g = np.ones((1, 20)) / 20
+        for opt in (MMA(move=0.05), GCMMA(move=0.05, max_inner=0)):
+            x = np.ones(20)
+            with warnings.catch_warnings():
+                warnings.simplefilter("error", ObjectiveWeightWarning)
+                for _ in range(20):
+>                   x = opt.step(x, float(np.sum((x - 1) ** 2)) + 1.0, 2 * (x - 1), np.array([x.mean() / 0.2 - 1.0]), g / 0.2)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_objective_weight.py:103: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/toporlogy/optimizers/gcmma.py:209: in step
+    lighter = lighter_objective(solve, lam, self.c, "GCMMA")
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+solve = <function GCMMA.step.<locals>.solve at 0x7fa3b5a94cc0>
+lam = array([1.0047116]), c = 1000.0, name = 'GCMMA'
+
+    def lighter_objective(solve: Callable[[float], tuple[np.ndarray, np.ndarray]], lam: np.ndarray, c: float,
+                          name: str) -> tuple[float, np.ndarray, np.ndarray] | None:
+        """Repairs a subproblem in which a multiplier has reached the penalty ``c`` of the artificial variables.
+    
+        MMA and GCMMA let a constraint be violated at the price ``c`` per unit, so that a subproblem always has a
+        solution. If the objective is scaled too large, its gradient outweighs that price, and a constraint that could be
+        met is given up, in the final design as well. ``solve(weight)`` solves the subproblem with the objective times
+        ``weight`` and returns (design, multipliers). With the weight 0 it tells whether the constraints can be met at all
+        from here: if not (an infeasible start, contradictory constraints), None is returned and nothing changes.
+        Otherwise the weight falls by tens until every multiplier is below c / 2."""
+        if not np.any(lam >= c) or np.any(solve(0.0)[1] >= c):
+            return None
+        weight = 1.0
+        x = np.zeros(0)
+        while np.any(lam >= 0.5 * c) and weight > 1e-15:
+            weight *= 0.1
+            x, lam = solve(weight)
+>       warnings.warn(f"{name}: the multiplier of a constraint that can be met reached the penalty c = {c:g}; the weight "
+                      f"of the objective was reduced by {weight:.0e}. Its first value, by which it is divided, was probably "
+                      "close to zero", ObjectiveWeightWarning, stacklevel=4)
+E       toporlogy.optimizers.base.ObjectiveWeightWarning: GCMMA: the multiplier of a constraint that can be met reached the penalty c = 1000; the weight of the objective was reduced by 1e-01. Its first value, by which it is divided, was probably close to zero
+
+src/toporlogy/optimizers/base.py:36: ObjectiveWeightWarning
+=============================== warnings summary ===============================
+tests/toporlogy/test_objective_weight.py::test_ow4_constraints_that_cannot_be_met_change_nothing
+  tests/toporlogy/test_objective_weight.py:103: MMASubproblemWarning: MMA step 16: the subproblem dual did not converge (ABNORMAL: , 2 L-BFGS-B iterations, residual 1.94e-03 > 1.2e-06); the step uses the last multipliers
+    x = opt.step(x, float(np.sum((x - 1) ** 2)) + 1.0, 2 * (x - 1), np.array([x.mean() / 0.2 - 1.0]), g / 0.2)
+
+tests/toporlogy/test_objective_weight.py::test_ow6_without_scaling_nothing_is_touched
+  tests/toporlogy/test_objective_weight.py:72: MMASubproblemWarning: MMA step 3: the subproblem dual did not converge (ABNORMAL: , 1 L-BFGS-B iterations, residual 6.75e-01 > 1.4e-06); the step uses the last multipliers
+    x = opt.step(x, f0, df0, g, dg)
+
+tests/toporlogy/test_objective_weight.py::test_ow6_without_scaling_nothing_is_touched
+  tests/toporlogy/test_objective_weight.py:72: MMASubproblemWarning: MMA step 14: the subproblem dual did not converge (ABNORMAL: , 1 L-BFGS-B iterations, residual 2.46e+00 > 1.9e-06); the step uses the last multipliers
+    x = opt.step(x, f0, df0, g, dg)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+FAILED tests/toporlogy/test_objective_weight.py::test_ow1_the_start_that_ended_infeasible[MMA]
+FAILED tests/toporlogy/test_objective_weight.py::test_ow1_the_start_that_ended_infeasible[GCMMA]
+FAILED tests/toporlogy/test_objective_weight.py::test_ow2_other_starts_are_left_alone[MMA]
+FAILED tests/toporlogy/test_objective_weight.py::test_ow2_other_starts_are_left_alone[GCMMA]
+FAILED tests/toporlogy/test_objective_weight.py::test_ow4_constraints_that_cannot_be_met_change_nothing
+5 failed, 5 passed, 3 warnings in 1.34s

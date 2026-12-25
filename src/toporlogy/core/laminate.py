@@ -24,11 +24,13 @@ in-plane fourth-order rotation of Q (:func:`toporlogy.core.tensor.rotate4`), whi
 rotation about z. No Voigt transformation matrices are written here.
 
 Backend: :func:`transformed_reduced_stiffness`, :func:`abd_matrix` and :func:`complementary_energy` take NumPy
-arrays or Torch tensors (angles / thicknesses); with Torch inputs they are differentiable.
+arrays or Torch tensors (angles / thicknesses); with Torch inputs they are differentiable. :func:`ply_interfaces` and
+:func:`abd_matrix` also take many laminates at once (leading axes).
 
 Scope (CLT assumptions): thin laminate, plane sections remain plane and normal (Kirchhoff), plane stress in every
-ply, perfect bonding, linear elasticity, small strains. No transverse shear or interlaminar stresses, no free-edge
-effect, no progressive damage, no plate / shell element coupling. Ply angles and thicknesses are smooth design
+ply, perfect bonding, linear elasticity, small strains. No free-edge effect and no progressive damage. Transverse
+shear, mass and the recovery for plates and shells: :mod:`toporlogy.core.laminate_section`; the element:
+:mod:`toporlogy.fem.laminated_shell`. Ply angles and thicknesses are smooth design
 variables; the choice of a stacking sequence is a discrete problem and is not handled here.
 
 Verification: ``tests/toporlogy/test_laminate.py`` (records L1-L11 of ``docs/olcumler/laminat_uq_onkayit.md``).
@@ -103,18 +105,17 @@ def transformed_thermal_expansion(alpha: Any, angles_deg: Any) -> np.ndarray:
 
 
 def ply_interfaces(thicknesses: Any) -> Any:
-    """z (n + 1,) of the ply interfaces, from −h/2 to +h/2, for ply thicknesses (n,) listed bottom to top."""
+    """z (..., n + 1) of the ply interfaces, from −h/2 to +h/2, for ply thicknesses (..., n) listed bottom to top."""
     if _is_torch(thicknesses):
         import torch
-        flat = thicknesses.reshape(-1)
-        upper = torch.cumsum(flat, dim=0)
-        return torch.cat([torch.zeros(1, dtype=flat.dtype, device=flat.device), upper]) - 0.5 * upper[-1]
-    top = np.cumsum(np.asarray(thicknesses, float).reshape(-1))
-    return np.concatenate([[0.0], top]) - 0.5 * top[-1]
+        upper = torch.cumsum(thicknesses, dim=-1)
+        return torch.cat([torch.zeros_like(upper[..., :1]), upper], dim=-1) - 0.5 * upper[..., -1:]
+    top = np.cumsum(np.atleast_1d(np.asarray(thicknesses, float)), axis=-1)
+    return np.concatenate([np.zeros_like(top[..., :1]), top], axis=-1) - 0.5 * top[..., -1:]
 
 
 def abd_matrix(Qbar: Any, thicknesses: Any) -> Any:
-    """(6, 6) [[A, B], [B, D]] of transformed stiffnesses Q̄ (n, 3, 3) and thicknesses (n,)."""
+    """(..., 6, 6) [[A, B], [B, D]] of transformed stiffnesses Q̄ (..., n, 3, 3) and thicknesses (..., n)."""
     torch_in = _is_torch(Qbar) or _is_torch(thicknesses)
     Qb: Any
     t: Any
@@ -126,16 +127,16 @@ def abd_matrix(Qbar: Any, thicknesses: Any) -> Any:
     else:
         Qb, t = np.asarray(Qbar, float), np.asarray(thicknesses, float)
     z = ply_interfaces(t)
-    if Qb.shape[0] != z.shape[0] - 1:
-        raise ValueError(f"{Qb.shape[0]} ply stiffnesses for {z.shape[0] - 1} thicknesses")
-    z0, z1 = z[:-1], z[1:]
-    A = (Qb * (z1 - z0)[:, None, None]).sum(0)
-    B = (Qb * (0.5 * (z1 ** 2 - z0 ** 2))[:, None, None]).sum(0)
-    D = (Qb * ((z1 ** 3 - z0 ** 3) / 3.0)[:, None, None]).sum(0)
+    if Qb.shape[-3] != z.shape[-1] - 1:
+        raise ValueError(f"{Qb.shape[-3]} ply stiffnesses for {z.shape[-1] - 1} thicknesses")
+    z0, z1 = z[..., :-1], z[..., 1:]
+    A = (Qb * (z1 - z0)[..., None, None]).sum(-3)
+    B = (Qb * (0.5 * (z1 ** 2 - z0 ** 2))[..., None, None]).sum(-3)
+    D = (Qb * ((z1 ** 3 - z0 ** 3) / 3.0)[..., None, None]).sum(-3)
     if torch_in:
         import torch
-        return torch.cat([torch.cat([A, B], dim=1), torch.cat([B, D], dim=1)], dim=0)
-    return np.block([[A, B], [B, D]])
+        return torch.cat([torch.cat([A, B], dim=-1), torch.cat([B, D], dim=-1)], dim=-2)
+    return np.concatenate([np.concatenate([A, B], axis=-1), np.concatenate([B, D], axis=-1)], axis=-2)
 
 
 def complementary_energy(Q: Any, angles_deg: Any, thicknesses: Any, resultants: Any) -> Any:
@@ -171,13 +172,15 @@ def abd_design_derivatives(laminate: Laminate) -> tuple[np.ndarray, np.ndarray]:
 
 @dataclass(frozen=True)
 class Ply:
-    """One lamina: ``material`` (3-D elastic tensor in ply axes), ``angle`` (degrees), ``thickness`` and the thermal
-    expansion ``alpha`` = (α1, α2) in ply axes (None: no thermal strain may be applied)."""
+    """One lamina: ``material`` (3-D elastic tensor in ply axes), ``angle`` (degrees), ``thickness``, the thermal
+    expansion ``alpha`` = (α1, α2) in ply axes (None: no thermal strain may be applied) and the mass density ``rho``
+    (None: no mass may be asked for)."""
 
     material: ElasticTensor
     angle: float
     thickness: float
     alpha: tuple[float, float] | None = None
+    rho: float | None = None
 
     def __post_init__(self) -> None:
         if not isinstance(self.material, ElasticTensor):
@@ -191,6 +194,8 @@ class Ply:
             if len(a) != 2 or not all(math.isfinite(v) for v in a):
                 raise ValueError("alpha is (alpha1, alpha2), finite, in ply axes")
             object.__setattr__(self, "alpha", a)
+        if self.rho is not None and not (math.isfinite(self.rho) and self.rho >= 0.0):
+            raise ValueError(f"ply density must be finite and >= 0, got {self.rho}")
 
 
 @dataclass(frozen=True)
@@ -233,7 +238,8 @@ class Laminate:
 
     @classmethod
     def from_angles(cls, material: ElasticTensor, angles_deg: Sequence[float], thickness: float | Sequence[float],
-                    alpha: tuple[float, float] | None = None, symmetric: bool = False) -> Laminate:
+                    alpha: tuple[float, float] | None = None, symmetric: bool = False,
+                    rho: float | None = None) -> Laminate:
         """One material, a list of angles (bottom to top) and a ply thickness (or one per angle). ``symmetric``: the
         list is the lower half and is mirrored (``[0, 90]`` → [0/90]s)."""
         ang = [float(a) for a in angles_deg]
@@ -241,7 +247,7 @@ class Laminate:
                             else np.shape(thickness)).tolist()
         if len(t) != len(ang):
             raise ValueError(f"{len(t)} thicknesses for {len(ang)} angles")
-        plies = [Ply(material, a, h, alpha) for a, h in zip(ang, t, strict=True)]
+        plies = [Ply(material, a, h, alpha, rho) for a, h in zip(ang, t, strict=True)]
         if symmetric:
             plies = plies + plies[::-1]
         return cls(tuple(plies))

@@ -96,6 +96,7 @@ RS3_XFAIL = ("RS3 FAILED on the first run (gerilme_bolgesel_onkayit.md): central
              "gives 2.53e-6 at the same h (gerilme_bolgesel_fd_tani.txt)")
 
 
+@pytest.mark.rounding_level
 @pytest.mark.xfail(strict=True, reason=RS3_XFAIL)
 @pytest.mark.parametrize("clustering", ["stress_level", "spatial"])
 def test_rs3_region_gradients_against_central_differences(clustering: str) -> None:
@@ -167,6 +168,7 @@ def test_rr1_intermediate_realisation_equals_the_plain_field() -> None:
     assert np.array_equal(a.dg, b.dg)
 
 
+@pytest.mark.rounding_level
 @pytest.mark.xfail(strict=True, reason="RR2 FAILED on the first run: central difference h = 1e-6 in the round-off "
                                        "region, max rel 5.33e-6 (gerilme_bolgesel_fd_tani.txt)")
 def test_rr2_three_realisation_gradient_against_central_differences() -> None:

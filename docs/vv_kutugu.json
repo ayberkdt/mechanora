@@ -1169,16 +1169,6 @@
   },
   {
    "kind": "pre-registered check failed (test design)",
-   "model_backend": "core.hyperelastic.MooneyRivlin + fem.mesh.history.HistoryProblem finite branch (CPU)",
-   "risk": "low",
-   "record": "docs/foundations/prereg/ASM_FEA_finite_history.md",
-   "slow": false,
-   "nodeid": "tests/toporlogy/test_fea_finite_history.py::test_A03_homogeneous_uniaxial_vs_material_point",
-   "reason": "the Mooney-Rivlin part steps lambda by 0.05 on 0.5 m elements; HistoryProblem.step's first iterate (previous interior nodes, new end displacement) inverts an element of the nearly incompressible law (kappa/mu0 = 71) at lambda = 1.1 and the step is rejected by design (the caller retries with a smaller step), which the test did not do; the MR material-point oracle also passed an invalid brentq rtol (4e-16 < 4 eps), never reached in the run",
-   "resolution": "post hoc test_A03b_posthoc_homogeneous_uniaxial_mr_fifty_steps: F1 part unchanged, MR with 50 equal steps to lambda = 1.5, oracle rtol 1e-15; thresholds unchanged; MR worst 2.7e-12 rel"
-  },
-  {
-   "kind": "pre-registered check failed (test design)",
    "model_backend": "core.phase_field.split_energy + fem.mesh.phase_field.PhaseFieldProblem (CPU)",
    "risk": "low",
    "record": "docs/foundations/prereg/ASM_P1_phase_field.md",
@@ -1325,7 +1315,7 @@
    "slow": false,
    "nodeid": "tests/toporlogy/test_mmb.py::test_EM03_propagation_against_mixed_mode_lefm",
    "reason": "max |P - P_L|/P_L 0.537 in the window (19 steps); no interface point separated by D_MAX = 2.8035 mm (a_sep = a0, P still rising to 274.7 N); the points ahead of the tip start damage in shear with delta_n <= 0 under the bending compression, so the ASM_Z1 history rule freezes B0 = 1 (9 of 14 points B0 > 0.95) and their lambda_f is that of G_IIc; G at D_MAX 616 J/m^2 against G_c(B_LEFM = 0.532) = 445 J/m^2 (LEFM critical load at a0 233.5 N)",
-   "resolution": "open: a cohesive law whose propagation toughness follows the mode mix during the process (variable-mode law, sources not read) or a mode-mix-consistent formulation is needed before MMB propagation can be verified; elastic reference, control, energy and unload/reload pass (EM01, EM02, EM04, EM06)"
+   "resolution": "closed on 24 Dec 2026 by CohesiveLaw(history=\"current\"), whose toughness follows the mode mix: loads within 4 % of LEFM at four mode ratios (docs/foundations/prereg/SD4_cohesive_mode_history.md). This test keeps the frozen rule, the default, and its failure; elastic reference, control, energy and unload/reload pass (EM01, EM02, EM04, EM06)"
   },
   {
    "kind": "pre-registered check failed",
@@ -1335,7 +1325,7 @@
    "slow": false,
    "nodeid": "tests/toporlogy/test_mmb.py::test_EM05_onset_mode_mix_against_lefm_partition",
    "reason": "median onset B0 0.980 (min 0.588, max 1.000, 14 points) against the LEFM partition B(a0) 0.532 (interaction integral, ASM L2b), |diff| 0.448 > 0.1; no interface point separated by D_MAX = 2.8035 mm (a_sep = a0, P still rising to 274.7 N); the points ahead of the tip start damage in shear with delta_n <= 0 under the bending compression, so the ASM_Z1 history rule freezes B0 = 1 (9 of 14 points B0 > 0.95) and their lambda_f is that of G_IIc; G at D_MAX 616 J/m^2 against G_c(B_LEFM = 0.532) = 445 J/m^2 (LEFM critical load at a0 233.5 N)",
-   "resolution": "open (as EM03)"
+   "resolution": "explained by SD4: the points ahead of the tip do start in shear, so the onset mix is not the partition of the crack; with history=\"current\" the propagation follows LEFM all the same. The criterion compares two different things and stays as registered"
   },
   {
    "kind": "pre-registered check failed",
@@ -1345,7 +1335,7 @@
    "slow": true,
    "nodeid": "tests/toporlogy/test_mmb.py::test_EM07_mesh_sensitivity",
    "reason": "fine vs LEFM 5.36e-1 (as EM03, no separation by D_MAX on coarse, medium or fine); P_max ordering |f-m|/P_f 7.34e-4 <= |m-c|/P_f 7.36e-4 and damaged length 4.5 (medium), 9.1 (fine) elements pass",
-   "resolution": "open (as EM03)"
+   "resolution": "closed on 24 Dec 2026 by CohesiveLaw(history=\"current\"), whose toughness follows the mode mix: loads within 4 % of LEFM at four mode ratios (docs/foundations/prereg/SD4_cohesive_mode_history.md). This test keeps the frozen rule, the default, and its failure; elastic reference, control, energy and unload/reload pass (EM01, EM02, EM04, EM06)"
   },
   {
    "kind": "pre-registered check failed (test design)",
@@ -1396,16 +1386,6 @@
    "nodeid": "tests/toporlogy/test_finite_gtn_nucleation_coalescence.py::test_DE01_inactive_options_reproduce_the_growth_only_finite_model_bitwise[nucleation_far_beyond_path]",
    "reason": "the bitwise claim ignored that with nucleation f = 0 is not absorbing (ASM D2c design): on the non-proportional path the porosity collapses at step 73, the growth-only model flushes it to 0 while the inactive-nucleation model keeps f of 1e-38 to 1e-27, and P then differs by up to 1.0e-13 relative; steps 1-72 are bitwise equal",
    "resolution": "post hoc test_DE01b_post_hoc_inactive_nucleation_bitwise_until_the_porosity_collapses (bitwise before the collapse; after it |P - P_ref| / max|P| <= 1e-10 and f <= 1e-20, thresholds set after the diagnosis)"
-  },
-  {
-   "kind": "pre-registered check failed",
-   "model_backend": "fem.mesh.history.HistoryProblem (small strain) with core.porous_plasticity.GTN (nucleation, coalescence) (CPU)",
-   "risk": "low",
-   "record": "docs/foundations/prereg/ASM_D2e_fea_gtn.md",
-   "slow": false,
-   "nodeid": "tests/toporlogy/test_fea_gtn.py::test_DX02_clamped_bar_equilibrium_porosity_field_and_global_tangent",
-   "reason": "the first step (nominal strain 1e-3) of the clamped H8 bar is rejected: the global Newton starts from the boundary-only displacement (0.006 uniaxial strain in the end layer, strongly porous-plastic) and diverges without a line search (iterate strains 0.006, 0.021, 0.042, 1.9, then cosh overflow in the GTN trial); the rejection is raised, not silent",
-   "resolution": "post hoc test_DX02b_post_hoc_clamped_bar_with_200_steps (nominal increment 1e-4); open: a line search or a Dirichlet predictor in HistoryProblem"
   },
   {
    "nodeid": "tests/toporlogy/test_material_data.py::test_md1_laws_against_high_precision_equations",
@@ -1526,6 +1506,256 @@
    "resolution": "post hoc test_lt1c_post_hoc_iterations_on_the_same_geometry: aynı hücre 1, 2 ve 3 kat ince ızgarada 36, 38, 40 yineleme",
    "record": "docs/foundations/prereg/TMD_T10_lattice.md",
    "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_mesh_factorization.py::test_fa2_fill_against_superlu[H8]",
+   "kind": "pre-registered check failed (hypothesis)",
+   "model_backend": "solvers.ordering.mesh_dissection + SupernodalCholesky (CPU)",
+   "reason": "3 528 bilinmeyende çarpanın bir üçgeni COLAMD'ın L + U'sunun yarısından 1,48 kat büyük: 64 düğümlük yoğun yapraklar ve küçük çubukta iyi olan en az derece sırası",
+   "risk": "low",
+   "resolution": "37 800 bilinmeyende oran 1'in altında (FA11, slow); küçük sistemler zaten eski çözücüde kalıyor",
+   "record": "docs/foundations/prereg/SE2_mesh_factorization.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_mesh_factorization.py::test_fa2_fill_against_superlu[T4]",
+   "kind": "pre-registered check failed (hypothesis)",
+   "model_backend": "solvers.ordering.mesh_dissection + SupernodalCholesky (CPU)",
+   "reason": "3 528 bilinmeyende çarpanın bir üçgeni COLAMD'ın L + U'sunun yarısından 1,67 kat büyük: 64 düğümlük yoğun yapraklar ve küçük çubukta iyi olan en az derece sırası",
+   "risk": "low",
+   "resolution": "37 800 bilinmeyende oran 1'in altında (FA11, slow); küçük sistemler zaten eski çözücüde kalıyor",
+   "record": "docs/foundations/prereg/SE2_mesh_factorization.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_mesh_factorization.py::test_fa4_symmetric_indefinite[H8-1]",
+   "kind": "pre-registered check failed (flaw of the check)",
+   "model_backend": "solvers.supernodal.SupernodalLDL (CPU)",
+   "reason": "kare kesitli çubuğun en küçük iki özdeğeri eşit; aralarına konan kaydırma matrisi tekil yapıyor (pivot oranı 1e-14)",
+   "risk": "low",
+   "resolution": "post hoc test_fa4b_post_hoc_shifts_inside_gaps",
+   "record": "docs/foundations/prereg/SE2_mesh_factorization.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_bench.py::test_bn4_iterations_are_counted_not_timed",
+   "kind": "pre-registered check failed (test design)",
+   "model_backend": "execution.bench, fem.mesh.history.HistoryProblem (CPU)",
+   "reason": "enine 2 hücreli çubukta (243 bilinmeyen) eski ve yeni başlangıç aynı dokuz çarpanlamayı istiyor; fark ancak 3 hücrede başlıyor (9'a 11), 6 hücrede 11'e 48",
+   "risk": "low",
+   "resolution": "sonradan eklenen BN4b (3 hücre); ölçünün varsayılan boyutu 6 hücre",
+   "record": "docs/foundations/prereg/SE4_bench.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_finite_kernel.py::test_fk4_blocks",
+   "kind": "pre-registered check failed (test design)",
+   "model_backend": "core.finite_plasticity.finite_history_evaluate (CPU)",
+   "reason": "blok boyutundan bağımsızlık bit düzeyinde istenmişti; NumPy'nin vektörleştirilmiş log ve exp işlevleri dizinin son birkaç elemanını farklı yuvarlıyor",
+   "risk": "low",
+   "resolution": "sonradan eklenen FK4b: aynı karşılaştırma 1e-13 göreli eşikle",
+   "record": "docs/foundations/prereg/SE6_finite_kernel.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_neml_crosscheck.py::test_nl1_to_nl3_same_steps_same_stress[Perzyna 1: relaxation]",
+   "kind": "pre-registered check failed (test design)",
+   "model_backend": "core.viscoplastic.Perzyna, NEML 1.5.4 (CPU)",
+   "reason": "uzun beklemeden sonra gerilme akma yüzeyine son bite kadar oturuyor; teğet orada sıçrıyor. Bir kod bir yuvarlama üstte, öteki bir yuvarlama altta: teğet farkı 0,18, gerilme farkı 2,4e-15",
+   "risk": "low",
+   "resolution": "sonradan eklenen NL2b: teğet yalnız iki kodun da aşım gerilmesi gördüğü adımlarda karşılaştırılıyor",
+   "record": "docs/foundations/prereg/SB4_neml.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_open_hole.py::test_vo4_smaller_holes_agree_as_well[3.175]",
+   "kind": "validation against measured data failed",
+   "model_backend": "fem.mesh.open_hole.OpenHole, IM7/8552 [45/90/-45/0]4s (CPU)",
+   "reason": "en küçük delikte (3,175 mm) dayanım %9,5 yüksek tahmin ediliyor: 523,6 MPa, ölçüm 478 MPa, bant 40,8 MPa. Makale küçük numunelerde lif sıyrılması bildiriyor; düz tek çatlak modeli bunu içermiyor",
+   "risk": "medium",
+   "resolution": "açık: ayrılma ve yarılma içeren model (WP03); o zamana kadar geçerlilik temiz kırılmayla sınırlı",
+   "record": "docs/foundations/prereg/SB5_measured_data.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_open_hole.py::test_vo5_calibrated_lengths_carry_over_to_the_other_layup",
+   "kind": "validation against measured data failed",
+   "model_backend": "fem.mesh.open_hole.point_strength, flaw_strength (CPU)",
+   "reason": "bir laminatın 6 mm deliğinde ayarlanan uzunluklar öteki laminatın 3,175 mm deliğinde %24 fazla veriyor (6,35 mm'de %8, 12,7 ve 25,4 mm'de en çok %3)",
+   "risk": "medium",
+   "resolution": "açık: bu uzunluklar malzeme sabiti değil; her laminat ve boyut için delikli deney gerekir",
+   "record": "docs/foundations/prereg/SB5_measured_data.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_open_hole.py::test_oh3_limits_of_the_toughness",
+   "kind": "pre-registered check failed (test design)",
+   "model_backend": "fem.mesh.open_hole.OpenHole (CPU)",
+   "reason": "küçük toklukta dayanım kenar gerilmesi ölçütünün 0,9991 katı; alt sınır 1 olarak yazılmıştı ve kenar gerilmesinin doğruluğuna (OH1, %0,5–1) yer bırakmıyordu",
+   "risk": "low",
+   "resolution": "sonradan eklenen OH3b: alt sınır 0,99",
+   "record": "docs/foundations/prereg/SB5_measured_data.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_in625_orientation.py::test_vi1_the_held_out_angles_lie_in_the_band[60.0]",
+   "kind": "validation against measured data failed",
+   "model_backend": "core.cyclic_plasticity.Hill48, hill48_from_yields (CPU)",
+   "risk": "medium",
+   "record": "docs/foundations/prereg/SB5b_in625_orientation.md",
+   "slow": false,
+   "reason": "60°'de tahmin 740,8 MPa, ölçüm 719,0 ± 8,1 MPa; fark 21,8, bant 21,7 MPa",
+   "resolution": "açık: Hill 1948 bu malzemenin akma gerilmesinin yönle değişimini üç açıdan kurarken ara açıları veremiyor; doku temelli (kristal plastisitesi) ya da ikinci dereceden olmayan bir yasa denenmeli"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_in625_orientation.py::test_vi2_hill_is_closer_than_an_isotropic_law",
+   "kind": "validation against measured data failed",
+   "model_backend": "core.cyclic_plasticity.Hill48, hill48_from_yields (CPU)",
+   "risk": "medium",
+   "record": "docs/foundations/prereg/SB5b_in625_orientation.md",
+   "slow": false,
+   "reason": "30° ve 60°'de ortalama hata 23,4 MPa; yönden bağımsız yasanın hatası 10,2 MPa",
+   "resolution": "açık: Hill 1948 bu malzemenin akma gerilmesinin yönle değişimini üç açıdan kurarken ara açıları veremiyor; doku temelli (kristal plastisitesi) ya da ikinci dereceden olmayan bir yasa denenmeli"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_in625_orientation.py::test_vi3_hill_is_closer_than_straight_lines",
+   "kind": "validation against measured data failed",
+   "model_backend": "core.cyclic_plasticity.Hill48, hill48_from_yields (CPU)",
+   "risk": "medium",
+   "record": "docs/foundations/prereg/SB5b_in625_orientation.md",
+   "slow": false,
+   "reason": "30° ve 60°'de ortalama hata 23,4 MPa; ayar açıları arasına çekilen doğruların hatası 13,9 MPa",
+   "resolution": "açık: Hill 1948 bu malzemenin akma gerilmesinin yönle değişimini üç açıdan kurarken ara açıları veremiyor; doku temelli (kristal plastisitesi) ya da ikinci dereceden olmayan bir yasa denenmeli"
+  },
+  {
+   "nodeid": "tests/toporlogy/test_history_adjoint.py::test_ha4_taylor_remainder[Drucker-Prager, not associated, stress at the end]",
+   "kind": "registered criterion measures something else",
+   "model_backend": "optimization.history_adjoint.SolvedHistory, Drucker-Prager, H8 (CPU)",
+   "reason": "en büyük beş adımda ortanca mertebe 1,76 < 1,8. h ≥ 2e-3 için tek bir nokta iki tasarımdan yalnızca birinde akıyor; daha küçük adımlarda serinin ikinci katsayısı üçüncüye göre küçük olduğundan mertebe 1,76 → 1,89 → 1,95 → 1,98 diye 2'ye yaklaşıyor. Merkezi fark 1,3e-8 uyuyor",
+   "risk": "low",
+   "resolution": "kayıtlı ölçüt korunuyor; sonradan eklenen HA4b en küçük adım çiftine bakıyor (2 ± 0,05)",
+   "record": "docs/foundations/prereg/SC2_history_adjoint.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_local_iterations.py::test_li4_beams_with_nearly_empty_cells[T6-PhysicalJ2]",
+   "kind": "pre-registered check failed (test design)",
+   "model_backend": "fem.mesh.history.HistoryProblem, PhysicalJ2, T6 (CPU)",
+   "reason": "Voce pekleşmeli J2: yük, kirişin göçme yükünün yedi ila on katı; küçük adımlarla gidildiğinde uç, boyu 3 olan kirişte 18 ile 3 500 arasında yer değiştiriyor. Yerel iterasyon artık durumu reddetmiyor, ama bu yük tek adımda 100 Newton iterasyonunda bulunmuyor",
+   "risk": "low",
+   "resolution": "kayıtlı ölçüt korunuyor; sonradan eklenen LI4b, taşınabilen bir yükte on iki rastgele tasarıma bakıyor",
+   "record": "docs/foundations/prereg/SE11_local_rounding.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_local_iterations.py::test_li4_beams_with_nearly_empty_cells[T6-Chaboche]",
+   "kind": "pre-registered check failed (test design)",
+   "model_backend": "fem.mesh.history.HistoryProblem, Chaboche, T6 (CPU)",
+   "reason": "Chaboche: yük, kirişin göçme yükünün yedi ila on katı; küçük adımlarla gidildiğinde uç, boyu 3 olan kirişte 18 ile 3 500 arasında yer değiştiriyor. Yerel iterasyon artık durumu reddetmiyor, ama bu yük tek adımda 100 Newton iterasyonunda bulunmuyor",
+   "risk": "low",
+   "resolution": "kayıtlı ölçüt korunuyor; sonradan eklenen LI4b, taşınabilen bir yükte on iki rastgele tasarıma bakıyor",
+   "record": "docs/foundations/prereg/SE11_local_rounding.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_laminated_shell.py::test_ls6b_stresses_printed_for_the_problem_of_pagano[10]",
+   "kind": "pre-registered check failed (test design)",
+   "model_backend": "core.laminate_elasticity.elasticity_bending (CPU)",
+   "reason": "σ_y, 90° katmanların üst yüzünde 0,4010, alt yüzünde 0,4026; yük yalnız üst yüze etkidiği için iki değer farklı. Basılı değer (0,403) alt yüzünkü, test üst yüzü okuyordu",
+   "risk": "low",
+   "resolution": "kayıtlı ölçüt korunuyor; sonradan eklenen LS6e iki yüzün büyüğünü karşılaştırıyor",
+   "record": "docs/foundations/prereg/SD1_laminated_shell.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_laminated_shell.py::test_ls11b_buckling_under_uniform_compression[[0, 90]-100]",
+   "kind": "pre-registered check failed (test design)",
+   "model_backend": "fem.laminated_shell.LaminatedShell.buckling (CPU)",
+   "reason": "(4,1) ve (1,1) burkulma biçimlerinin kapalı biçim değerleri arasında %2 var; kaba ağda sıraları değişiyor, bu yüzden 'üçüncü çarpanın' yakınsama mertebesi 1,13 çıkıyor",
+   "risk": "low",
+   "resolution": "kayıtlı ölçüt korunuyor; sonradan eklenen LS11c her biçimi şeklinden tanıyıp kendi kapalı biçimiyle karşılaştırıyor",
+   "record": "docs/foundations/prereg/SD1_laminated_shell.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_laminate_study.py::test_st3_a_double_frequency_has_a_derivative_when_both_modes_are_taken",
+   "kind": "pre-registered check failed (test design)",
+   "model_backend": "optimization.laminate_responses.FrequencyRatio (CPU)",
+   "reason": "frekanslar fark oranı alınırken kaydırılmış tasarımda okunuyor (1e-4 fark) ve p = 4 ile çift modun yanıttaki payı 2e-4",
+   "risk": "low",
+   "resolution": "kayıtlı ölçüt korunuyor; sonradan eklenen ST3b p = 1 ile ve frekansları fark oranından önce okuyarak aynı şeyi sınıyor",
+   "record": "docs/foundations/prereg/SD2_laminate_study.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_laminate_study.py::test_st6_the_lightest_laminate_that_holds",
+   "kind": "pre-registered check failed (method)",
+   "model_backend": "optimization.study.Study + MMA, tek p-norm kısıtı (CPU)",
+   "reason": "en hafif laminat iki kırılma biçiminin birlikte sınıra dayandığı köşede; bütün katman ve biçimleri tek toplulaştırmaya koyunca MMA köşenin çevresinde salınıyor, 200 iterasyonda %7,6 ağır",
+   "risk": "medium",
+   "resolution": "ply_constraints her bölge, katman ve biçim için ayrı kısıt kuruyor; ST6b aynı problemi 5–12 iterasyonda 1e-8 yakınlıkla çözüyor. Kayıtlı ölçüt korunuyor",
+   "record": "docs/foundations/prereg/SD2_laminate_study.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_laminate_study.py::test_st7_the_model_is_the_shell_of_its_laminates[as registered]",
+   "kind": "pre-registered check failed (rounding level)",
+   "model_backend": "fem.laminated_shell.LaminatedShell (CPU)",
+   "reason": "aynı sayılar başka sırayla toplanıyor; koşul sayısı 1e6'ya yakın bir kabukta yer değiştirmeler 2,7e-11 farklı, sınır 1e-11",
+   "risk": "low",
+   "resolution": "kesitler 1e-13, yer değiştirmeler 1e-9 sınırıyla sınanıyor (post hoc); kayıtlı ölçüt korunuyor",
+   "record": "docs/foundations/prereg/SD2_laminate_study.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_cohesive_mode_history.py::test_cm5_energy_of_a_full_separation",
+   "kind": "pre-registered check failed (wrong reference)",
+   "model_backend": "core.cohesive.CohesiveLaw(history='current') (CPU)",
+   "reason": "kayıtlı formül λ₀/λ_f oranını bütün mod oranlarında aynı saydı; saf modlar arasında %6'ya kadar değişiyor, birkaç mod oranından geçen yol %1,7 farklı enerji harcıyor",
+   "risk": "low",
+   "resolution": "kayıtlı ölçüt korunuyor; sonradan eklenen CM5b enerjiyi yasanın sayısal integraliyle 1e-4 içinde doğruluyor",
+   "record": "docs/foundations/prereg/SD4_cohesive_mode_history.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_cohesive_mode_history.py::test_cm7_finer_meshes",
+   "kind": "pre-registered check failed (path, not law)",
+   "model_backend": "fem.mesh.delamination.propagate_mmb + CohesiveLaw(history='current') (CPU)",
+   "reason": "ince ağda kol yer değiştirmesiyle denetim küçük bir geri sıçramanın üstünden atlıyor; işin %2,4'ü dengede görünmüyor. Yükler kırılma mekaniğinin %1,1 içinde",
+   "risk": "low",
+   "resolution": "çatlağı büyümenin başından izleyen denetimle (CM7b) aynı sınır iki ağda da tutuyor: 4,4e-3; kayıtlı ölçüt korunuyor",
+   "record": "docs/foundations/prereg/SD4_cohesive_mode_history.md",
+   "slow": true
+  },
+  {
+   "nodeid": "tests/toporlogy/test_cohesive_mode_history.py::test_cm8_other_mode_ratios[0.35]",
+   "kind": "pre-registered check failed (path, not law)",
+   "model_backend": "fem.mesh.delamination.propagate_mmb + CohesiveLaw(history='current') (CPU)",
+   "reason": "enerji dengesi %1,09 > %1: adımlar üzerindeki yamuk kuralının hatası; yükler kırılma mekaniğinin %3,7 içinde",
+   "risk": "low",
+   "resolution": "adımlar yarıya inince (CM8b) hata 2,8e-3'e düşüyor; kayıtlı ölçüt korunuyor",
+   "record": "docs/foundations/prereg/SD4_cohesive_mode_history.md",
+   "slow": true
+  },
+  {
+   "nodeid": "tests/toporlogy/test_sandwich.py::test_sw7_allens_strip[as registered]",
+   "kind": "pre-registered check failed (wrong reference)",
+   "model_backend": "fem.laminated_shell.LaminatedShell (CPU)",
+   "reason": "yüz kuvveti %1,015 farklı, sınır %1; kayıtlı ince yüz formülü çekirdeğin eğilme rijitliğini (burada %0,94) atıyor",
+   "risk": "low",
+   "resolution": "Allen'ın üçüncü terimiyle ('complete formula') fark 8e-4; kayıtlı ölçüt korunuyor",
+   "record": "docs/foundations/prereg/SD5_sandwich.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_ply_damage.py::test_pd9_five_holes",
+   "kind": "pre-registered check failed (model limit)",
+   "model_backend": "fem.mesh.laminate_damage.NotchedLaminate + core.ply_damage.LaminateDamage (CPU)",
+   "reason": "kabul ölçütü beş delikte de %10 idi; 2 mm delikte +%14,5 (çatlak bandı 1,65 mm, deliğin 0,8 katı; gerilme tepesini ortalıyor), 8 mm delikte +%10,2. 4, 6 ve 10 mm: +%1,1, −%0,3, +%5,2",
+   "risk": "medium",
+   "resolution": "sınır belgelendi: bant deliğin yarısından yüksekse ValidityWarning. İkinci laboratuvarın dört deliği kör koşuda −%1,1 ile +%7,9 arasında (PD10). Kayıtlı ölçüt korunuyor",
+   "record": "docs/foundations/prereg/SD3_ply_damage.md",
+   "slow": true
   }
  ],
  "skips": [
@@ -1555,6 +1785,13 @@
    "site": "pytest.importorskip(\"aerokit.fem.elements\", reason=\"optional cross-check against the general FE element library\")",
    "backend": "aerokit (depo dışı)",
    "covers": "eleman kütle matrisi çapraz denetimi",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_neml_crosscheck.py",
+   "site": "pytestmark = [pytest.mark.neml, pytest.mark.skipif(not HAVE, reason=\"NEML is not installed (Python 3.8 to 3.11)\")]",
+   "backend": "neml (isteğe bağlı, Python 3.11)",
+   "covers": "plastisite, sünme ve viskoplastisite yasalarının bağımsız kodla karşılaştırması",
    "status_when_skipped": "NOT VERIFIED"
   },
   {
@@ -1733,6 +1970,13 @@
    "status_when_skipped": "NOT VERIFIED"
   },
   {
+   "file": "tests/toporlogy/_anchors.py",
+   "site": "pytest.xfail(f\"{', '.join(missed)} missed outside the reference environment: {why}\")",
+   "backend": "başvuru ortamı (baseline/examples.json meta: Windows, Python 3.12.1, NumPy 2.2.6, SciPy 1.14.1, torch 2.5.1)",
+   "covers": "yakınsamadan duran ve yolu yuvarlama hatalarını izleyen iki eniyilemenin son tasarımı: IA2/IA3 (test_cell_auxetic.py) ve IB2/IB3 (test_cell_auxetic_stress.py). Başvuru ortamında eşiklerin tümü aranır, başka ortamda tutmayan eşik xfail olarak raporlanır",
+   "status_when_skipped": "XFAIL (raporlanır)"
+  },
+  {
    "file": "tests/toporlogy/test_flow.py",
    "site": "skf = pytest.importorskip(\"skfem\", reason=\"scikit-fem (dev extra) is the independent reference\")",
    "backend": "scikit-fem (dev extra)",
@@ -1759,6 +2003,41 @@
    "backend": "PARDISO (pypardiso + MKL)",
    "covers": "pozitif tanımlı olmayan matrisin PARDISO tarafından reddedilip SuperLU ile çözülmesi; aynı davranışın taklit çözücüyle sınandığı test her ortamda koşuyor",
    "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_pardiso.py",
+   "site": "pytest.skip(\"PARDISO not loaded: nothing to search for\")",
+   "backend": "PARDISO (pypardiso + MKL)",
+   "covers": "PARDISO kitaplığının her çarpanlamada yeniden aranmaması; aynı davranışın taklit paketle sınandığı test her ortamda koşuyor",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_bench.py",
+   "site": "pytest.skip(\"peak memory cannot be read on this platform\")",
+   "backend": "işletim sistemi (Linux VmHWM, macOS ru_maxrss, Windows K32GetProcessMemoryInfo)",
+   "covers": "tepe belleğin okunması",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_claims.py",
+   "site": "memory = pytest.importorskip(\"ykn.memory.notes\")",
+   "backend": "ykn",
+   "covers": "TR9: YKN'nin kendi denetçisi notları okuyor ve aynı durumları türetiyor",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_shell_crosscheck.py",
+   "site": "@pytest.mark.skipif(not HAVE, reason=\"pyfe3d is not installed (extra oracle)\")",
+   "backend": "pyfe3d (isteğe bağlı)",
+   "covers": "katmanlı kabuğun bağımsız sonlu eleman koduyla karşılaştırması: kaydın yeniden hesaplanması ve kesit matrisleri; kaydedilmiş yanıtlarla karşılaştırma her ortamda koşuyor",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_cli_threads.py",
+   "site": "pytest.skip(\"numba and torch do not share an OpenMP here, or there is one core\")",
+   "backend": "işletim sistemi (Linux'ta ortak OpenMP) ve en az iki çekirdek",
+   "covers": "TC2: numba'nın paralel döngüsünün torch'un iş parçacığı sayısını değiştirdiğini gösteren negatif kontrol",
+   "status_when_skipped": "TC1 yine koşar; hatanın orada görülebildiği gösterilmemiş olur"
   }
  ]
 }

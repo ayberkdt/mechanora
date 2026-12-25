@@ -1,0 +1,166 @@
+$ pytest tests/toporlogy/test_events.py at 81b2704 (first run)
+EV1 smooth: {'smooth': 191, 'undefined': 9}
+FEV1 directional: {'directional': 194, 'undefined': 6}
+FEV1 discontinuous: {'discontinuous': 200}
+.EV1 undefined: {'undefined': 200}
+..EV2 contact, compliance: directional, left -0.00025, right -0.000499999, jump 0
+EV2 yield, displacement: directional, left -0.00407895, right -0.0025, jump 0
+EV2 yield, plastic strain: directional, left -0.00263158, right 0, jump 0
+EV2 damage, stress: directional, left 3e+06, right -750000, jump 0
+EV2 crossing, smaller eigenvalue: directional, left 0.000511271, right 4.59762e-06, jump 0
+EV2 crossing, KS of both: smooth, left 0.000257934, right 0.000257934, jump 0
+EV2 limit point, displacement: discontinuous, left nan, right nan, jump -1.35
+...FFEV6 one step far into the plastic range: points that soften {}
+.EV6 to the collapse load and back: points that soften {}
+.EV6 full reversals in one step: points that soften {}
+.EV6 Drucker-Prager, 3-D: points that soften {}
+.EV6 creep at constant load: points that soften {}
+.EV6 viscoelastic, loaded and released: points that soften {}
+.EV7: jump at 0.0196 of the step, found between 0.0000 and 1.0000: no equilibrium was found on the way (step to t = 2.5: line s
+..
+=================================== FAILURES ===================================
+______________________ test_ev1_random_functions[smooth] _______________________
+
+kind = 'smooth'
+
+    @pytest.mark.parametrize("kind", ["smooth", "directional", "discontinuous", "undefined"])
+    def test_ev1_random_functions(kind: str) -> None:
+        rng = np.random.default_rng(1)
+        got = [classify(sample(kind, rng), 0.2).label for _ in range(200)]
+        print(f"EV1 {kind}: {({k: got.count(k) for k in CLASSES if k in got})}")
+>       assert got.count(kind) == 200
+E       AssertionError: assert 191 == 200
+E        +  where 191 = <built-in method count of list object at 0x7fe7c4722d00>('smooth')
+E        +    where <built-in method count of list object at 0x7fe7c4722d00> = ['smooth', 'smooth', 'smooth', 'smooth', 'smooth', 'smooth', ...].count
+
+tests/toporlogy/test_events.py:55: AssertionError
+____________________ test_ev1_random_functions[directional] ____________________
+
+kind = 'directional'
+
+    @pytest.mark.parametrize("kind", ["smooth", "directional", "discontinuous", "undefined"])
+    def test_ev1_random_functions(kind: str) -> None:
+        rng = np.random.default_rng(1)
+        got = [classify(sample(kind, rng), 0.2).label for _ in range(200)]
+        print(f"EV1 {kind}: {({k: got.count(k) for k in CLASSES if k in got})}")
+>       assert got.count(kind) == 200
+E       AssertionError: assert 194 == 200
+E        +  where 194 = <built-in method count of list object at 0x7fe7c170d780>('directional')
+E        +    where <built-in method count of list object at 0x7fe7c170d780> = ['directional', 'directional', 'directional', 'directional', 'directional', 'directional', ...].count
+
+tests/toporlogy/test_events.py:55: AssertionError
+____________________ test_ev5_no_derivative_through_a_jump _____________________
+
+    def test_ev5_no_derivative_through_a_jump() -> None:
+>       long = bar(8, (0.5, 0.9, 6.0, 6.5))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_events.py:199: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/toporlogy/test_events.py:195: in bar
+    return H.SolvedHistory(HistoryProblem(m, law, on_outside="ignore"), path, scale, check=check, tol=1e-12)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/optimization/history_adjoint.py:199: in __init__
+    r = problem.step(s.step, s.f_ext, s.prescribed, **options)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <toporlogy.fem.mesh.history.HistoryProblem object at 0x7fe7c39334d0>
+step = TimeStep(t=3.0, dt=1.0, temperature=None, temperature_prev=None)
+f_ext = None
+prescribed = (array([ 0,  2, 36, 38,  1,  3,  5,  7,  9, 11, 13, 15, 17, 19, 21, 23, 25,
+       27, 29, 31, 33, 35, 37, 39]), array... 0.      , 0.      , 0.      , 0.      , 0.      ,
+       0.      , 0.      , 0.      , 0.      , 0.      , 0.      ]))
+tol = 1e-12, max_iter = 25, start = 'auto', line_search = True, energy = None
+stability = False
+
+    def step(self, step: TimeStep, f_ext: np.ndarray | None = None,
+             prescribed: tuple[Sequence[int] | np.ndarray, Sequence[float] | np.ndarray] | None = None,
+             tol: float = 1e-10, max_iter: int = 25, start: str = "auto", line_search: bool = True,
+             energy: bool | None = None, stability: bool = False) -> StepResult:
+        """One time step to t + dt with external nodal forces ``f_ext`` (ndof,) and prescribed displacements
+        ``prescribed = (dofs, values)`` at t + dt. Commits the material state on convergence; raises
+        :class:`StepRejected` (nothing committed, displacement restored) otherwise. ``start``, ``line_search`` and
+        ``stability``: module notes. ``energy``: stored energy and dissipation increment of every point in
+        ``diagnostics`` (default: for finite-strain models only)."""
+        if start not in STARTS:
+            raise ValueError(f"start: {' | '.join(STARTS)}, got {start!r}")
+        f = np.zeros(self.ndof) if f_ext is None else np.asarray(f_ext, float).reshape(self.ndof)
+        pd = np.zeros(0, np.int64) if prescribed is None else np.asarray(prescribed[0], np.int64).reshape(-1)
+        pv = np.zeros(0) if prescribed is None else np.asarray(prescribed[1], float).reshape(-1)
+        if pd.shape != pv.shape or (len(pd) and (pd.min() < 0 or pd.max() >= self.ndof)):
+            raise ValueError(f"prescribed dofs must be within 0..{self.ndof - 1} and match the values")
+        free = np.setdiff1d(np.unique(self.cell_dofs), pd)
+        u = self.u.copy()
+        u[pd] = pv
+        en = self.measure == "finite" if energy is None else bool(energy)
+        cost = StepCost()
+        settings = NewtonSettings(max_iter=max(1, max_iter), rtol=tol, eta_tol=0.0, divergence=math.inf,
+                                  stagnation_window=max_iter + 1,
+                                  line_search="backtracking" if line_search else "none")
+        rec: StepRecord | None = None
+        reason = "no start"
+        for kind in (("secant", "tangent") if start == "auto" else (start,)):
+            prob = _StepProblem(self, step, f, free, u, en, cost)
+            try:
+                x0 = self._start(kind, prob, pd)
+            except LinearSolveFailure as e:
+                x0, reason = None, f"tangent solve failed at the last state ({e})"
+            if x0 is None and start == "secant":                              # asked for, but there is none
+                kind, x0 = "tangent", self._start("tangent", prob, pd)
+            if x0 is None:
+                continue
+            out = newton(prob, x0, 1.0, settings, step.t_next)
+            rec = out.record
+            if out.converged and (max_iter > 0 or rec.iterations == 0):
+                break
+            rmax = rec.residuals[-1] * prob.scale if rec.residuals else math.nan
+            reason = (f"no convergence in {max_iter} Newton iterations (residual {rmax:.3e})"
+                      if rec.code in ("max_iterations", "converged") else rec.reason)
+        else:
+>           raise self._rejected(step, reason, rec, cost)
+E           toporlogy.fem.mesh.history.StepRejected: step to t = 4.0: line search: no acceptable step (merit did not decrease)
+
+src/toporlogy/fem/mesh/history.py:495: StepRejected
+___________________ test_ev5_a_gradual_softening_is_accepted ___________________
+
+    def test_ev5_a_gradual_softening_is_accepted() -> None:
+        levels = (0.5, 0.9, 1.1, 1.3, 6.0)
+        rng = np.random.default_rng(3)
+        w, d = rng.uniform(0.9, 1.1, 3), rng.normal(size=3)
+        run = bar(2, levels, w)
+>       _, (g,) = run.gradients([H.external_work])
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_events.py:216: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/toporlogy/optimization/history_adjoint.py:249: in gradients
+    names = tuple(derivative_parameters(p.model))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/core/update_derivative.py:588: in derivative_parameters
+    q = EQUATIONS[type(model)](model)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <toporlogy.core.update_derivative._Damage object at 0x7fe7c3b48ad0>
+model = <toporlogy.core.damage.IsotropicDamage object at 0x7fe7c3933390>
+
+    def __init__(self, model: Any) -> None:
+        if model.s0.ndim or model.h.ndim:
+>           raise DerivativeUnavailable("isotropic_damage with a strength or a band width per point: the derivative is "
+                                        "written for one value of each")
+E           toporlogy.core.update_derivative.DerivativeUnavailable: isotropic_damage with a strength or a band width per point: the derivative is written for one value of each
+
+src/toporlogy/core/update_derivative.py:518: DerivativeUnavailable
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+FAILED tests/toporlogy/test_events.py::test_ev1_random_functions[smooth] - As...
+FAILED tests/toporlogy/test_events.py::test_ev1_random_functions[directional]
+FAILED tests/toporlogy/test_events.py::test_ev5_no_derivative_through_a_jump
+FAILED tests/toporlogy/test_events.py::test_ev5_a_gradual_softening_is_accepted
+4 failed, 14 passed in 2.14s

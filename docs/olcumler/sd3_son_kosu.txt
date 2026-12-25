@@ -1,0 +1,52 @@
+PD1 fibre_tension [[ 3.65336036e-03  0.00000000e+00  9.76068404e-04]
+ [ 3.56389418e-04  0.00000000e+00  9.54064018e-05]
+ [ 3.19945827e-05 -3.87734289e-12  1.15158795e-05]]
+.PD1 fibre_compression [[3.65336042e-03 0.00000000e+00 9.76068459e-04]
+ [3.56389438e-04 0.00000000e+00 9.54064177e-05]
+ [3.19950105e-05 0.00000000e+00 1.15163060e-05]]
+.PD1 matrix_tension [[ 3.65336036e-03 -1.11022302e-16  9.76068404e-04]
+ [ 3.56389422e-04 -1.11022302e-16  9.54064018e-05]
+ [ 3.19946038e-05 -3.87756494e-12  1.15158795e-05]]
+.PD1 matrix_compression [[ 3.65336036e-03  0.00000000e+00  9.76068404e-04]
+ [ 3.56389422e-04  0.00000000e+00  9.54064018e-05]
+ [ 3.19946038e-05 -3.87589960e-12  1.15158795e-05]]
+.PD1 shear [[3.65336036e-03 0.00000000e+00 9.76068404e-04]
+ [3.56389423e-04 0.00000000e+00 9.54064018e-05]
+ [3.19946068e-05 0.00000000e+00 1.15158812e-05]]
+.PD2 matrix: secant 8.881784197001252e-15 closed 1.0 again 0.9999999999999912
+PD2 fibre: tension after a kink band 0.0016210368936840482 compression after a tension crack 1.0
+.PD3 tangents beyond 1e-6: 4 of 10000 balance median, largest 0.0002922183804800303 0.0013780038824713046
+.PD4 mixed energy [0.0007114850782066195, 0.0006330658124809041, 0.0004913532105301766] points that begin 884
+.PD5 angle -1.4432899320127035e-15 envelope 0.0 0.0019622569341675167
+.PD6 stress and end displacement against the closed form [(np.float64(4.6315647817966635e-05), np.float64(3.7052518254664454e-05), np.float64(2.9933025776801627)), (np.float64(9.730492674901561e-05), np.float64(6.788579254681754e-05), np.float64(2.6293260856270897)), (np.float64(0.00015743768315196026), np.float64(9.607685784868252e-05), np.float64(2.56074318936529))] spent/G {5: 1.000087373508554, 11: 1.0006593721090151, 21: 1.0016674801231606} wrong band {5: 4.0062646959542345, 21: 0.9538725466557615}
+.PD7 strength 873.9801930289132 strain 0.013570178508925446
+.hole 6 mm, band 1.65, cells 0.4: 434.8 MPa, passed True , crack 0.80 mm, 53 points, jumps 0
+hole 6 mm, band 1.65, cells 0.2: 437.2 MPa, passed True , crack 0.86 mm, 52 points, jumps 0
+PD8 434.8137169390422 437.22456392992575 measured 438.7 spent [1.68399693e+01 3.43333527e-01 8.07210782e-01 4.04264406e-03
+ 1.29157934e+00]
+.PD12 r of short, equal and long time, without viscosity [1.0000000004768341, 1.237614354659997, 1.474147084180953, 1.4741470846532883]
+PD12 stress of a laminate held while it cools [-3.26552399e+01 -3.26552399e+01 -3.34344519e-15] [-3.26552399e+01 -3.26552399e+01 -3.34344519e-15]
+.
+==================================== PASSES ====================================
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+PASSED tests/toporlogy/test_ply_damage.py::test_pd1_energy_per_crack_area_does_not_depend_on_the_band[fibre_tension]
+PASSED tests/toporlogy/test_ply_damage.py::test_pd1_energy_per_crack_area_does_not_depend_on_the_band[fibre_compression]
+PASSED tests/toporlogy/test_ply_damage.py::test_pd1_energy_per_crack_area_does_not_depend_on_the_band[matrix_tension]
+PASSED tests/toporlogy/test_ply_damage.py::test_pd1_energy_per_crack_area_does_not_depend_on_the_band[matrix_compression]
+PASSED tests/toporlogy/test_ply_damage.py::test_pd1_energy_per_crack_area_does_not_depend_on_the_band[shear]
+PASSED tests/toporlogy/test_ply_damage.py::test_pd2_unloading_reloading_and_closure
+PASSED tests/toporlogy/test_ply_damage.py::test_pd3_random_paths
+PASSED tests/toporlogy/test_ply_damage.py::test_pd4_mixed_matrix_cracks_and_initiation
+PASSED tests/toporlogy/test_ply_damage.py::test_pd5_kink_band_against_larc04
+PASSED tests/toporlogy/test_ply_damage.py::test_pd6_a_bar_through_its_snap_back
+PASSED tests/toporlogy/test_ply_damage.py::test_pd7_a_laminate_without_a_hole
+PASSED tests/toporlogy/test_ply_damage.py::test_pd8_a_hole_of_6_mm_and_the_mesh_along_the_ligament
+PASSED tests/toporlogy/test_ply_damage.py::test_pd12_viscosity_cooling_and_refusals
+13 passed, 3 deselected in 94.90s (0:01:34)

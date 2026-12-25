@@ -6,9 +6,9 @@ is copied. Units: time s, stress / modulus Pa, temperature K (absolute), rate 1/
 number used with this module in this repository is **synthetic**; no real material data is shipped or implied.
 
 * Relaxation: M(t) = M∞ + Σ A_i e^{−t/τ_i}. :func:`fit_prony_fixed_times`: τ fixed on a (log-spaced) grid, amplitudes by
-  non-negative least squares on y/σ (``scipy.optimize.nnls``), σ_i = ``rel_sigma``·y_i. :func:`fit_prony_free_times`:
-  θ = (M∞, A_i, ln τ_i), analytic Jacobian, ``identify`` from each of a stated list of start sets (the amplitudes of a
-  start are the NNLS solution at its τ), best cost wins, times sorted.
+  non-negative least squares on y/σ (:mod:`toporlogy.core.least_squares`), σ_i = ``rel_sigma``·y_i.
+  :func:`fit_prony_free_times`: θ = (M∞, A_i, ln τ_i), analytic Jacobian, ``identify`` from each of a stated list of
+  start sets (the amplitudes of a start are the NNLS solution at its τ), best cost wins, times sorted.
 * Norton: ṗ = A f(T) (σ/σ_ref)^n, f = exp[−Q/R (1/T − 1/T_ref)]; ln ṗ = ln A + n ln(σ/σ_ref) + Q' (1 − T_ref/T) with
   Q' = Q/(R T_ref) is linear in (ln A, n, Q'). :func:`fit_norton_loglinear` is the reference (ordinary least squares in
   ln ṗ, exact for noise-free data); :func:`fit_norton_nonlinear` fits ṗ itself with ``identify``
@@ -32,9 +32,9 @@ from dataclasses import dataclass
 from typing import Any
 
 import numpy as np
-from scipy.optimize import nnls
 
 from toporlogy.core.creep import R_GAS
+from toporlogy.core.least_squares import nonnegative_least_squares
 from toporlogy.core.viscoelastic import PronySeries
 from toporlogy.optimization.identification import (DATA_KINDS, RANK_RTOL, Identification, Observations, identify,
                                                     weighted_rms)
@@ -347,7 +347,7 @@ def _prony_design(t: np.ndarray, taus: np.ndarray) -> np.ndarray:
 
 def _nnls_amplitudes(t: np.ndarray, y: np.ndarray, sig: np.ndarray, taus: np.ndarray, M: float) -> np.ndarray:
     X = _prony_design(t, taus)
-    x, _ = nnls(X / sig[:, None] * M, y / sig, maxiter=50 * X.shape[1])   # unknowns in units of M: well scaled
+    x = nonnegative_least_squares(X / sig[:, None] * M, y / sig, 50 * X.shape[1])     # in units of M: well scaled
     return x * M
 
 

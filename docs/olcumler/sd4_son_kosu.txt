@@ -1,0 +1,46 @@
+.CM2 3.20675402199707e-08 0.045673348511179615 3937
+..CM4 [0.0002955254165988366, 0.00015407829293784085]
+.CM5b shear, then opening 485.1338609642835 485.17624532704497 damage 1.0
+CM5b turning 702.6287865800691 702.6474353097377 damage 1.0
+CM5b opening, then shear 687.2729816742602 687.2601407771847 damage 1.0
+.CM5 shear, then opening 485.05889281955405 493.56720764060225 damage 1.0
+xMMB coarse alpha 0.45 finer 1 follow False: B 0.530, load/LEFM - 1 from -0.0398 to +0.0042 at 109 steps, growth 9.50 mm, balance 4.3e-03, P_max 223.33 N, 227 steps, switch 96
+.CM9a dcb None Q9 -0.00021462440508734915 B 1.1401011615263779e-22
+.CM9a enf None Q9 -0.00026411842352414006 B 1.0
+.CM9a mmb 0.45 Q9 -0.00024097227675778932 B 0.5296551919927974
+.CM9a mmb 0.8 Q9 -0.0002210731575249536 B 0.12960657250324106
+.CM9a dcb None Q4 -0.00038317862583137074 B 5.368720510371313e-23
+.CM9a enf None Q4 -0.0005224654610227475 B 1.0
+.CM9a mmb 0.45 Q4 -0.000456494937932872 B 0.5257162121697023
+.CM9a mmb 0.8 Q4 -0.0004010034122395867 B 0.12783416108556342
+.CM9b dcb J/closure - 1 0.0003485162405567621 B 1.7635794344227393e-09 7.283969655789193e-20
+.CM9b mmb J/closure - 1 0.00023351325366904874 B 0.5320629007285713 0.5297589542760517
+..
+==================================== PASSES ====================================
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+PASSED tests/toporlogy/test_cohesive_mode_history.py::test_cm1_proportional_paths_are_those_of_the_frozen_law
+PASSED tests/toporlogy/test_cohesive_mode_history.py::test_cm2_the_tangent_is_right_and_not_symmetric
+PASSED tests/toporlogy/test_cohesive_mode_history.py::test_cm3_damage_and_energy_never_go_back
+PASSED tests/toporlogy/test_cohesive_mode_history.py::test_cm4_energy_balance_of_a_turning_path
+PASSED tests/toporlogy/test_cohesive_mode_history.py::test_cm5b_energy_of_a_full_separation_by_quadrature
+PASSED tests/toporlogy/test_cohesive_mode_history.py::test_cm6_mixed_mode_bending_follows_fracture_mechanics
+PASSED tests/toporlogy/test_cohesive_mode_history.py::test_cm9a_crack_closure_against_the_compliance[Q9-dcb-None]
+PASSED tests/toporlogy/test_cohesive_mode_history.py::test_cm9a_crack_closure_against_the_compliance[Q9-enf-None]
+PASSED tests/toporlogy/test_cohesive_mode_history.py::test_cm9a_crack_closure_against_the_compliance[Q9-mmb-0.45]
+PASSED tests/toporlogy/test_cohesive_mode_history.py::test_cm9a_crack_closure_against_the_compliance[Q9-mmb-0.8]
+PASSED tests/toporlogy/test_cohesive_mode_history.py::test_cm9a_crack_closure_against_the_compliance[Q4-dcb-None]
+PASSED tests/toporlogy/test_cohesive_mode_history.py::test_cm9a_crack_closure_against_the_compliance[Q4-enf-None]
+PASSED tests/toporlogy/test_cohesive_mode_history.py::test_cm9a_crack_closure_against_the_compliance[Q4-mmb-0.45]
+PASSED tests/toporlogy/test_cohesive_mode_history.py::test_cm9a_crack_closure_against_the_compliance[Q4-mmb-0.8]
+PASSED tests/toporlogy/test_cohesive_mode_history.py::test_cm9b_crack_closure_against_the_j_integral[dcb-None]
+PASSED tests/toporlogy/test_cohesive_mode_history.py::test_cm9b_crack_closure_against_the_j_integral[mmb-0.45]
+PASSED tests/toporlogy/test_cohesive_mode_history.py::test_cm10_refusals
+XFAIL tests/toporlogy/test_cohesive_mode_history.py::test_cm5_energy_of_a_full_separation - pre-registered CM5 failed: 1.7 % > 1 % on the path that starts in shear; the formula takes rho = lambda0/lambda_f as equal for all mixes, but it changes by up to 6 % between the pure modes; see CM5b
+17 passed, 6 deselected, 1 xfailed in 85.91s (0:01:25)

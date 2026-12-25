@@ -40,9 +40,10 @@ from toporlogy.core.phase_field import crack_density, degradation, split_energy
 from toporlogy.fem.mesh import kernels as kn
 from toporlogy.fem.mesh.assembly import Pattern, assemble_vector
 from toporlogy.fem.mesh.history import StepRejected
-from toporlogy.fem.mesh.linear import Factorization
+from toporlogy.fem.mesh.linear import Factorization, smallest_ordered
 from toporlogy.fem.mesh.mesh import Mesh
 from toporlogy.fem.mesh.quadrature import rule
+from toporlogy.solvers.ordering import MeshOrder
 
 __all__ = ["PhaseFieldProblem", "PhaseFieldStep"]
 
@@ -77,11 +78,12 @@ def _positive(x: Any, what: str) -> float:
 
 class PhaseFieldProblem:
     """Brittle small-strain phase-field fracture on ``mesh`` (module notes). E [Pa], ν, Gc [J/m²], ℓ [m];
-    ``model`` "AT1" | "AT2"; ``split`` "spectral" | "none"; residual stiffness 0 < k < 1."""
+    ``model`` "AT1" | "AT2"; ``split`` "spectral" | "none"; residual stiffness 0 < k < 1; ``solver``: direct solver, one
+    of :data:`toporlogy.fem.mesh.linear.SOLVERS`."""
 
     def __init__(self, mesh: Mesh, E: float, nu: float, Gc: float, ell: float, model: str = "AT2",
                  split: str = "spectral", k: float = 1e-9, irreversible: bool = True, thickness: float = 1.0,
-                 degree: int | None = None) -> None:
+                 degree: int | None = None, solver: str = "auto") -> None:
         E = _positive(E, "E")
         nu = float(nu)
         if not (-1.0 < nu < 0.5):
@@ -109,12 +111,17 @@ class PhaseFieldProblem:
         self.G = self.geom.dNdx                                         # (ne, nq, nloc, dim)
         self.dV = self.geom.dV * (float(thickness) if self.dim == 2 else 1.0)
         self.ne, self.nq = self.dV.shape
+        self._NN = np.einsum("qn,qm->qnm", self.N, self.N).reshape(self.nq, -1)
+        self._Gt = np.ascontiguousarray(self.G.transpose(0, 1, 3, 2))  # (ne, nq, dim, nloc)
+        self._GG = kn.btcb(self._Gt, np.eye(self.dim), self.dV)        # Σ_q ∇N ∇Nᵀ dV, the same at every state
         self.udofs = mesh.cell_dofs(self.dim)
         self.ddofs = np.asarray(mesh.cells, np.int64)
         self.nu_dof, self.nd = mesh.n_nodes * self.dim, mesh.n_nodes
         self.pat_uu = Pattern(self.udofs, (self.nu_dof, self.nu_dof))
         self.pat_dd = Pattern(self.ddofs, (self.nd, self.nd))
         self.pat_ud = Pattern(self.udofs, (self.nu_dof, self.nd), cols=self.ddofs)
+        self.min_ordered = smallest_ordered(solver)
+        self.order_u, self.order_d = MeshOrder(mesh.points, self.dim), MeshOrder(mesh.points, 1)
         vol = assemble_vector(self.nd, self.ddofs, np.einsum("qn,eq->en", self.N, self.dV))
         self.d_scale = self.Gc / self.ell * float(vol.max())           # scale of the damage residual
         self.u = np.zeros(self.nu_dof)
@@ -177,7 +184,7 @@ class PhaseFieldProblem:
     def _ru(self, f: dict[str, Any], f_ext: np.ndarray | None) -> np.ndarray:
         sig = f["g"][:, None, None] * f["sp"].sig_plus + f["sp"].sig_minus
         sv = self._voigt(sig).reshape(self.ne, self.nq, self.k_v)
-        fe = np.einsum("eqkj,eqk,eq->ej", self.B, sv, self.dV)
+        fe = kn.bts(self.B, sv, self.dV)
         r = assemble_vector(self.nu_dof, self.udofs, fe)
         return r if f_ext is None else r - f_ext
 
@@ -185,7 +192,7 @@ class PhaseFieldProblem:
         c = self.Gc / self.cd.c_w
         src = (f["g1"] * f["sp"].psi_plus + c / self.ell * f["w1"]).reshape(self.ne, self.nq)
         flux = (2.0 * c * self.ell * f["gd"]).reshape(self.ne, self.nq, self.dim)
-        fe = np.einsum("qn,eq,eq->en", self.N, src, self.dV) + np.einsum("eqnj,eqj,eq->en", self.G, flux, self.dV)
+        fe = (src * self.dV) @ self.N + kn.bts(self._Gt, flux, self.dV)
         return assemble_vector(self.nd, self.ddofs, fe)
 
     def tangent(self, u: np.ndarray, d: np.ndarray) -> tuple[sp.csr_matrix, sp.csr_matrix, sp.csr_matrix]:
@@ -197,19 +204,18 @@ class PhaseFieldProblem:
         sp_ = f["sp"]
         D = f["g"][:, None, None, None, None] * sp_.D_plus + sp_.D_minus
         Dv = self._voigt4(D).reshape(self.ne, self.nq, self.k_v, self.k_v)
-        Ke = np.einsum("eqki,eqkl,eqlj,eq->eij", self.B, Dv, self.B, self.dV)
-        return self.pat_uu.assemble(Ke)
+        return self.pat_uu.assemble(kn.btcb(self.B, Dv, self.dV))
 
     def _kud(self, f: dict[str, Any]) -> sp.csr_matrix:
         sv = self._voigt(f["g1"][:, None, None] * f["sp"].sig_plus).reshape(self.ne, self.nq, self.k_v)
-        Ke = np.einsum("eqki,eqk,qn,eq->ein", self.B, sv, self.N, self.dV)
-        return self.pat_ud.assemble(Ke)
+        SN = ((sv * self.dV[..., None])[..., None] * self.N[:, None, :]).reshape(self.ne, self.nq * self.k_v, -1)
+        Bt = self.B.reshape(self.ne, self.nq * self.k_v, -1).transpose(0, 2, 1)
+        return self.pat_ud.assemble(np.matmul(Bt, SN))
 
     def _kdd(self, f: dict[str, Any]) -> sp.csr_matrix:
         c = self.Gc / self.cd.c_w
         m = (f["g2"] * f["sp"].psi_plus + c / self.ell * f["w2"]).reshape(self.ne, self.nq)
-        Ke = (np.einsum("qn,qm,eq,eq->enm", self.N, self.N, m, self.dV)
-              + 2.0 * c * self.ell * np.einsum("eqnj,eqmj,eq->enm", self.G, self.G, self.dV))
+        Ke = ((m * self.dV) @ self._NN).reshape(self._GG.shape) + 2.0 * c * self.ell * self._GG
         return self.pat_dd.assemble(Ke)
 
     # ------------------------------------------------------------------ sub-solves
@@ -234,7 +240,8 @@ class PhaseFieldProblem:
             if rmax <= tol * scale or rmax == 0.0:
                 return u, (rmax / scale if scale > 0 else 0.0)
             K = self._kuu(f)
-            du = Factorization(K[free][:, free], "spd").solve(-r[free])
+            du = Factorization(K[free][:, free], "spd", order=self.order_u, unknowns=free,
+                               min_size=self.min_ordered).solve(-r[free])
             e0 = self.energy(u, d, f_ext)["total"]
             slope = float(np.dot(r[free], du))
             alpha = 1.0
@@ -292,7 +299,7 @@ class PhaseFieldProblem:
             ia = np.flatnonzero(act)
             p[ia] = -r[ia] / diag[ia]
             if len(fr):
-                p[fr] = Factorization(H[fr][:, fr], "spd").solve(-r[fr])
+                p[fr] = self._solve_dd(H, r, fr)
             e0 = self.energy(u, d)["total"]
             alpha = 1.0
             for _ls in range(40):
@@ -305,6 +312,22 @@ class PhaseFieldProblem:
                 raise StepRejected("PhaseFieldProblem.solve_d: projected line search failed")
             d = dt
         raise StepRejected(f"PhaseFieldProblem.solve_d: no convergence in {max_iter} iterations")
+
+    def _solve_dd(self, H: sp.csr_matrix, r: np.ndarray, fr: np.ndarray) -> np.ndarray:
+        """p on the damage DOFs ``fr`` with H_ff p = −r_f. The set ``fr`` changes in every iteration of
+        :meth:`solve_d`; a large system therefore keeps the pattern of H, with the other rows and columns replaced
+        by their diagonal, so that the order and the symbolic analysis are made once."""
+        if self.nd < self.min_ordered:
+            return Factorization(H[fr][:, fr], "spd").solve(-r[fr])
+        keep = np.zeros(self.nd, bool)
+        keep[fr] = True
+        row = np.repeat(np.arange(self.nd), np.diff(H.indptr))
+        H = sp.csr_matrix((np.where((keep[row] & keep[H.indices]) | (row == H.indices), H.data, 0.0), H.indices,
+                           H.indptr), shape=H.shape)
+        rhs = np.where(keep, -r, 0.0)
+        x = Factorization(H, "spd", order=self.order_d, unknowns=np.arange(self.nd), min_size=self.min_ordered
+                          ).solve(rhs)
+        return np.asarray(x[fr])
 
     # ------------------------------------------------------------------ load step
     def step(self, prescribed: tuple[np.ndarray, np.ndarray] | None = None,

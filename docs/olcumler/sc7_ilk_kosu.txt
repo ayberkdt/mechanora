@@ -1,0 +1,418 @@
+FF..FFFF.RUN           mesh_column2d -> /tmp/pytest-of-root/pytest-180/test_my2_the_example_from_the_0/run
+problem       576 Q4 | 576 design elements | 1248 free DOFs | 1 load case | MMA | 2 constraints | max 150 it
+   it       volume    buckling  frequency_   change        s
+    1  5.00000e-01      0.6499     0.04624   0.2000      0.3
+    2  4.07861e-01      0.6637     -0.7785   0.2000      0.4
+    3  3.54555e-01      0.7578      0.1471   0.2000      0.5
+    4  2.77964e-01       79.03     -0.3265   0.2000      0.6
+    5  1.42395e-01        1891      0.6678   0.2000      0.7
+    6  2.94141e-01        1308      0.4157   0.2000      0.8
+    7  3.73127e-01       633.8     -0.7657   0.2000      0.9
+    8  2.05963e-01       393.1    -0.07656   0.2000      1.0
+    9  8.68938e-02       940.9      0.9502   0.2000      1.1
+   10  2.25618e-01        1104       0.617   0.2000      1.2
+   11  9.57241e-02       542.8      0.8784   0.2000      1.2
+   12  1.97949e-01       631.8      -1.035   0.2000      1.3
+   13  1.89875e-01       666.3      0.8908   0.2000      1.4
+   14  2.27716e-01       601.9      -1.808   0.2000      1.4
+   15  3.14370e-01       528.5      -2.265   0.2000      1.5
+   16  2.28071e-01       376.8     -0.8511   0.2000      1.5
+   17  1.60349e-01         572     0.03233   0.2000      1.6
+   18  1.49079e-01       376.8       0.434   0.2000      1.7
+   19  1.06553e-01         338      0.7134   0.2000      1.8
+   20  1.77232e-01       438.4      0.4981   0.2000      1.8
+   21  1.21400e-01       417.1      0.3605   0.2000      1.9
+   22  1.61035e-01       418.8     -0.2241   0.2000      2.0
+   23  1.37598e-01       381.4      0.3609   0.2000      2.1
+   24  1.74634e-01       236.6     -0.3542   0.2000      2.1
+   25  2.06594e-01       207.6      -0.319   0.2000      2.2
+   26  1.85321e-01       608.3     -0.2926   0.2000      2.3
+   27  1.70460e-01       259.5     -0.3057   0.2000      2.4
+   28  1.72318e-01       495.6     -0.2011   0.1825      2.4
+   29  1.58606e-01       348.7     -0.2206   0.1118      2.5
+   30  1.48345e-01       316.2    -0.05069   0.2000      2.6
+   31  1.82851e-01       247.8      0.2811   0.2000      2.6
+   32  1.65301e-01         434    -0.09164   0.1442      2.7
+   33  1.55262e-01       301.4     -0.1787   0.1441      2.8
+   34  1.48624e-01       215.9    -0.03908   0.1441      2.8
+   35  1.43834e-01       774.4    -0.06552   0.2000      2.9
+   36  1.74788e-01       210.6     0.08606   0.2000      3.0
+   37  1.62485e-01       210.1     -0.1646   0.2000      3.0
+   38  1.77461e-01       96.34     0.03531   0.2000      3.2
+   39  1.98705e-01       57.67      0.1879   0.2000      3.2
+   40  1.89269e-01       80.42    -0.09953   0.2000      3.3
+   41  1.99778e-01       100.2      -0.312   0.2000      3.3
+   42  1.90385e-01       102.2     -0.1985   0.1603      3.4
+   43  1.81605e-01       207.4     -0.2207   0.1217      3.5
+   44  1.72753e-01       279.1     -0.1814   0.1097      3.5
+   45  1.64070e-01       230.8     -0.1432   0.0997      3.6
+   46  1.55759e-01       327.8     -0.1398   0.2000      3.7
+   47  1.78469e-01       283.4     -0.1336   0.2000      3.8
+   48  1.66995e-01         311     -0.1851   0.0793      3.8
+   49  1.60061e-01       298.6     -0.1078   0.2000      3.9
+   50  1.75847e-01       67.93    -0.02247   0.2000      4.0
+   51  1.89698e-01       27.43      0.0362   0.2000      4.0
+   52  2.05340e-01       13.58    0.003196   0.2000      4.1
+   53  2.23091e-01       7.866    -0.05337   0.2000      4.2
+   54  2.43103e-01       4.953     -0.1433   0.2000      4.3
+   55  2.66398e-01       3.273     -0.2408   0.1909      4.4
+   56  2.94148e-01       2.213     -0.3263   0.1719      4.5
+   57  3.26517e-01       1.525     -0.4204   0.2000      4.5
+   58  3.64248e-01       1.066     -0.5422   0.1959      4.6
+   59  4.07471e-01      0.7523     -0.7029   0.1686      4.7
+   60  4.31111e-01      0.5777     -0.8065   0.2000      4.7
+   61  4.02140e-01      0.6089     -0.8458   0.2000      4.8
+   62  3.83198e-01      0.6224      -0.835   0.2000      4.9
+   63  3.60565e-01      0.6563     -0.6571   0.2000      4.9
+   64  3.41946e-01      0.6555     -0.3804   0.2000      5.0
+   65  3.35414e-01      0.6209     -0.1745   0.1054      5.1
+   66  3.27447e-01       0.622    -0.05592   0.0729      5.1
+   67  3.22489e-01      0.6218    -0.01959   0.0579      5.2
+   68  3.18610e-01      0.6218     -0.0137   0.0548      5.3
+   69  3.15322e-01      0.6223   -0.009587   0.0524      5.3
+   70  3.12838e-01      0.6227    -0.00601   0.0637      5.4
+   71  3.10747e-01      0.6229   -0.005261   0.0570      5.5
+   72  3.08868e-01      0.6229    -0.01646   0.0631      5.6
+   73  3.07130e-01      0.6232    -0.01443   0.0508      5.6
+   74  3.05600e-01      0.6244    -0.05124   0.1119      5.7
+   75  3.03884e-01      0.6277   -0.004938   0.2000      5.8
+   76  3.01732e-01       0.652     -0.1253   0.2000      5.8
+   77  2.89396e-01      0.8181     0.01685   0.2000      5.9
+   78  2.74827e-01      0.9593     0.02084   0.2000      6.0
+   79  2.58073e-01       1.205     0.06341   0.2000      6.1
+   80  2.66609e-01      0.9557      0.0567   0.2000      6.1
+   81  2.98873e-01      0.6522     -0.0775   0.1207      6.2
+   82  3.00133e-01      0.6279     -0.0242   0.0796      6.3
+   83  2.99019e-01      0.6267    -0.07774   0.0426      6.4
+   84  2.98533e-01      0.6248    -0.05355   0.0481      6.5
+   85  2.97920e-01      0.6244    -0.06596   0.0414      6.6
+   86  2.97335e-01      0.6243    -0.06394   0.0564      6.6
+   87  2.96724e-01      0.6242    -0.06834   0.0398      6.7
+   88  2.96083e-01      0.6242    -0.06967   0.0462      6.8
+   89  2.95445e-01      0.6243    -0.07482   0.0410      6.9
+   90  2.94822e-01      0.6245    -0.07247   0.0655      6.9
+   91  2.94111e-01      0.6257    -0.08573   0.0963      7.0
+   92  2.92588e-01      0.6375    -0.05608   0.1998      7.1
+   93  2.89304e-01      0.6706    -0.06179   0.2000      7.2
+   94  2.83839e-01      0.7051   -0.005072   0.2000      7.2
+   95  2.86892e-01        0.67   -0.001062   0.2000      7.3
+   96  2.88801e-01      0.6585     -0.1299   0.2000      7.4
+   97  2.85298e-01      0.6765   -0.003484   0.1362      7.4
+   98  2.90629e-01      0.6333    -0.09689   0.0426      7.5
+   99  2.91628e-01      0.6252    -0.08868   0.0353      7.6
+  100  2.91457e-01      0.6248    -0.09505   0.0282      7.6
+  101  2.91266e-01      0.6248     -0.0932   0.0341      7.7
+  102  2.91087e-01      0.6248    -0.09291   0.0407      7.8
+  103  2.90906e-01      0.6248    -0.09299   0.0219      7.8
+  104  2.90717e-01      0.6248    -0.09217   0.0269      7.9
+  105  2.90526e-01      0.6247    -0.09323   0.0283      8.0
+  106  2.90323e-01      0.6247    -0.09301   0.0350      8.1
+  107  2.90102e-01      0.6247    -0.09595   0.0406      8.1
+  108  2.89840e-01      0.6247    -0.09153   0.0520      8.2
+  109  2.89506e-01      0.6252     -0.1061   0.0978      8.3
+  110  2.88570e-01      0.6326    -0.04878   0.1249      8.3
+  111  2.87633e-01      0.6434     -0.1467   0.2000      8.4
+  112  2.76223e-01       0.753    0.001205   0.2000      8.5
+  113  2.80270e-01      0.6866    -0.02694   0.2000      8.5
+  114  2.87348e-01      0.6313     -0.1197   0.0608      8.6
+  115  2.87982e-01       0.625     -0.1017   0.0407      8.7
+  116  2.87760e-01      0.6247     -0.1044   0.0330      8.8
+  117  2.87496e-01      0.6246     -0.1027   0.0292      8.8
+  118  2.87247e-01      0.6247      -0.103   0.0381      8.9
+  119  2.87023e-01      0.6247     -0.1044   0.0484      9.0
+  120  2.86762e-01      0.6246     -0.1054   0.0528      9.1
+  121  2.86469e-01      0.6246     -0.1073   0.0352      9.2
+  122  2.86189e-01      0.6246     -0.1071   0.0439      9.2
+  123  2.85871e-01      0.6245     -0.1099   0.0352      9.3
+  124  2.85493e-01      0.6245     -0.1074   0.0457      9.4
+  125  2.85109e-01      0.6248     -0.1197   0.0960      9.5
+  126  2.84478e-01      0.6276     -0.0827   0.1588      9.5
+  127  2.83126e-01      0.6547     -0.1831   0.2000      9.6
+  128  2.65481e-01      0.8453    0.003713   0.2000      9.7
+  129  2.67742e-01      0.7655    -0.01133   0.2000      9.8
+  130  2.78059e-01       0.664    -0.06337   0.1569      9.8
+  131  2.82017e-01      0.6347     -0.1022   0.0875      9.9
+  132  2.82344e-01      0.6272     -0.1287   0.0819     10.0
+  133  2.82245e-01      0.6255     -0.1101   0.0473     10.1
+  134  2.82040e-01      0.6253     -0.1328   0.0514     10.2
+  135  2.81875e-01       0.625     -0.1207   0.0389     10.3
+  136  2.81715e-01      0.6249     -0.1298   0.0352     10.3
+  137  2.81560e-01      0.6248     -0.1274   0.0359     10.4
+  138  2.81391e-01      0.6248     -0.1313   0.0303     10.5
+  139  2.81213e-01      0.6248     -0.1315   0.0469     10.6
+  140  2.81011e-01      0.6247     -0.1347   0.0425     10.6
+  141  2.80789e-01      0.6247     -0.1346   0.0721     10.7
+  142  2.80565e-01      0.6248     -0.1417   0.0465     10.8
+  143  2.80335e-01      0.6251     -0.1287   0.2000     10.9
+  144  2.79994e-01      0.6275     -0.1656   0.2000     11.0
+  145  2.78351e-01      0.6439    -0.06335   0.2000     11.0
+  146  2.76909e-01      0.6549     -0.2001   0.2000     11.1
+  147  2.76669e-01      0.6526    -0.06124   0.2000     11.2
+  148  2.78256e-01      0.6356     -0.1465   0.2000     11.3
+  149  2.79295e-01      0.6264     -0.1306   0.0430     11.4
+  150  2.79383e-01       0.625     -0.1429   0.0339     11.4
+post          vtu  result.vtu: 2 cell and 1 point arrays | 0.0 s
+RESULT        not converged | volume 2.79292e-01 | buckling 0.6249 <= 0.625 | frequency_margin -0.1433 <= 0 | 150/150 it | 11.5 s | grey 73.4%
+NEXT          python -m toporlogy run examples/research/mesh_column2d.yaml --set run.max_iter=300
+MY2: exit code 1, volume 0.279, constraints [{'name': 'buckling', 'value': 0.6248802379134994, 'upper': 0.625, 'verdict': 'PASS', 'source': 'returned design'}, {'name': 'frequency_margin', 'value': -0.14330503163527575, 'upper': 0.0, 'verdict': 'PASS', 'source': 'returned design'}], status not converged
+F..................F.......MY5: volume 0.500 to 0.357, stress 1.004
+F
+=================================== FAILURES ===================================
+__________ test_my1_the_configuration_is_the_python_study[stress, Q4] __________
+
+name = 'stress, Q4'
+
+    @pytest.mark.parametrize("name", list(CASES))
+    def test_my1_the_configuration_is_the_python_study(name: str) -> None:
+        setup = build_setup(CASES[name])
+>       same(setup.study, python_study(name))
+
+tests/toporlogy/test_mesh_yaml_responses.py:143: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+a = <toporlogy.optimization.study.Study object at 0x7fd7881038c0>
+b = <toporlogy.optimization.study.Study object at 0x7fd7880eafd0>
+
+    def same(a: Study, b: Study) -> None:
+        x = np.random.default_rng(8).uniform(0.3, 0.9, a.domain.n_design)
+        p, q = a.evaluate(x), b.evaluate(x)
+        assert np.isfinite(p.f0) and np.abs(p.df0).max() > 0 and np.abs(p.dg).max(axis=1).min() > 0
+>       assert p.f0 == q.f0 and np.array_equal(p.g, q.g)
+E       AssertionError: assert (0.5756269006979382 == 0.5756269006979382 and False)
+E        +  where 0.5756269006979382 = Evaluation(f0=0.5756269006979382, df0=array([0.00817983, 0.00962179, 0.00898402, 0.00901358, 0.00964909,\n       0.0080...00],\n       [-1.64560794e+00, -3.32421071e+01]]), values={'volume': 0.5756269006979382, 'stress': 0.15523001976154693}).f0
+E        +  and   0.5756269006979382 = Evaluation(f0=0.5756269006979382, df0=array([0.00817983, 0.00962179, 0.00898402, 0.00901358, 0.00964909,\n       0.0080...00],\n       [-1.64560794e+00, -3.32421071e+01]]), values={'volume': 0.5756269006979382, 'stress': 0.15523001976154702}).f0
+E        +  and   False = <function array_equal at 0x7fd84bb76030>(array([-0.84476998]), array([-0.84476998]))
+E        +    where <function array_equal at 0x7fd84bb76030> = np.array_equal
+E        +    and   array([-0.84476998]) = Evaluation(f0=0.5756269006979382, df0=array([0.00817983, 0.00962179, 0.00898402, 0.00901358, 0.00964909,\n       0.0080...00],\n       [-1.64560794e+00, -3.32421071e+01]]), values={'volume': 0.5756269006979382, 'stress': 0.15523001976154693}).g
+E        +    and   array([-0.84476998]) = Evaluation(f0=0.5756269006979382, df0=array([0.00817983, 0.00962179, 0.00898402, 0.00901358, 0.00964909,\n       0.0080...00],\n       [-1.64560794e+00, -3.32421071e+01]]), values={'volume': 0.5756269006979382, 'stress': 0.15523001976154702}).g
+
+tests/toporlogy/test_mesh_yaml_responses.py:134: AssertionError
+___ test_my1_the_configuration_is_the_python_study[stress, T3, plane strain] ___
+
+name = 'stress, T3, plane strain'
+
+    @pytest.mark.parametrize("name", list(CASES))
+    def test_my1_the_configuration_is_the_python_study(name: str) -> None:
+        setup = build_setup(CASES[name])
+>       same(setup.study, python_study(name))
+
+tests/toporlogy/test_mesh_yaml_responses.py:143: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+a = <toporlogy.optimization.study.Study object at 0x7fd7880216d0>
+b = <toporlogy.optimization.study.Study object at 0x7fd788019480>
+
+    def same(a: Study, b: Study) -> None:
+        x = np.random.default_rng(8).uniform(0.3, 0.9, a.domain.n_design)
+        p, q = a.evaluate(x), b.evaluate(x)
+        assert np.isfinite(p.f0) and np.abs(p.df0).max() > 0 and np.abs(p.dg).max(axis=1).min() > 0
+>       assert p.f0 == q.f0 and np.array_equal(p.g, q.g)
+E       AssertionError: assert (14.835658498830295 == 14.835658498830298)
+E        +  where 14.835658498830295 = Evaluation(f0=14.835658498830295, df0=array([-0.3294592 , -0.31054235, -0.39311557, -0.31788784, -0.35881602,\n       -...5093181e+01]]), values={'compliance': 14.835658498830295, 'volume': 0.5903999786166472, 'stress': 0.13166605451494778}).f0
+E        +  and   14.835658498830298 = Evaluation(f0=14.835658498830298, df0=array([-0.3294592 , -0.31054235, -0.39311557, -0.31788784, -0.35881602,\n       -...5093181e+01]]), values={'compliance': 14.835658498830298, 'volume': 0.5903999786166472, 'stress': 0.13166605451494767}).f0
+
+tests/toporlogy/test_mesh_yaml_responses.py:134: AssertionError
+___________ test_my1_the_configuration_is_the_python_study[buckling] ___________
+
+name = 'buckling'
+
+    @pytest.mark.parametrize("name", list(CASES))
+    def test_my1_the_configuration_is_the_python_study(name: str) -> None:
+        setup = build_setup(CASES[name])
+>       same(setup.study, python_study(name))
+
+tests/toporlogy/test_mesh_yaml_responses.py:143: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+a = <toporlogy.optimization.study.Study object at 0x7fd787f72450>
+b = <toporlogy.optimization.study.Study object at 0x7fd787f71f50>
+
+    def same(a: Study, b: Study) -> None:
+        x = np.random.default_rng(8).uniform(0.3, 0.9, a.domain.n_design)
+        p, q = a.evaluate(x), b.evaluate(x)
+        assert np.isfinite(p.f0) and np.abs(p.df0).max() > 0 and np.abs(p.dg).max(axis=1).min() > 0
+>       assert p.f0 == q.f0 and np.array_equal(p.g, q.g)
+E       AssertionError: assert (18.097621006037212 == 18.09762100603722)
+E        +  where 18.097621006037212 = Evaluation(f0=18.097621006037212, df0=array([-0.83326508, -0.84658552, -0.64133109, -0.63290868, -0.8263118 ,\n       -...2421071e+01]]), values={'compliance': 18.097621006037212, 'volume': 0.5756269006979382, 'buckling': 272.9248975112995}).f0
+E        +  and   18.09762100603722 = Evaluation(f0=18.09762100603722, df0=array([-0.83326508, -0.84658552, -0.64133109, -0.63290868, -0.8263118 ,\n       -0...2421071e+01]]), values={'compliance': 18.09762100603722, 'volume': 0.5756269006979382, 'buckling': 272.92489751131666}).f0
+
+tests/toporlogy/test_mesh_yaml_responses.py:134: AssertionError
+__ test_my1_the_configuration_is_the_python_study[buckling with a held load] ___
+
+name = 'buckling with a held load'
+
+    @pytest.mark.parametrize("name", list(CASES))
+    def test_my1_the_configuration_is_the_python_study(name: str) -> None:
+        setup = build_setup(CASES[name])
+>       same(setup.study, python_study(name))
+
+tests/toporlogy/test_mesh_yaml_responses.py:143: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/toporlogy/test_mesh_yaml_responses.py:132: in same
+    p, q = a.evaluate(x), b.evaluate(x)
+           ^^^^^^^^^^^^^
+src/toporlogy/optimization/study.py:297: in evaluate
+    f0 = self.objective(ctx)
+         ^^^^^^^^^^^^^^^^^^^
+src/toporlogy/optimization/buckling.py:341: in __call__
+    mu = inverse_load_factors(ctx, self.n_modes, self.case, self.penal_g, self.E0, self.preload_case,
+src/toporlogy/optimization/buckling.py:179: in inverse_load_factors
+    mu_all, modes_all = lb.modes(En, EGn, u.detach().numpy(), k_extra, KG0=KG0)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <toporlogy.optimization.mesh_responses.MeshBuckling object at 0x7fd788022c10>
+E_active = array([0.21544084, 0.25924534, 0.20779065, 0.27766682, 0.28902646,
+       0.18291784, 0.15483471, 0.16157619, 0.163615...6971525,
+       0.34664323, 0.36743676, 0.32033808, 0.14763291, 0.08322228,
+       0.15818777, 0.35690181, 0.48090564])
+EG_active = array([0.21544006, 0.2592446 , 0.20778986, 0.27766609, 0.28902575,
+       0.18291702, 0.15483386, 0.16157535, 0.163614...6971442,
+       0.34664258, 0.36743613, 0.3203374 , 0.14763206, 0.08322136,
+       0.15818693, 0.35690117, 0.48090512])
+u = array([ 0.00000000e+00,  0.00000000e+00,  0.00000000e+00,  0.00000000e+00,
+        0.00000000e+00,  0.00000000e+00,  0...0,
+       -1.61792974e+01, -1.93505606e+00, -1.55801224e+01, -1.76671348e+00,
+       -1.51776275e+01, -1.64560794e+00])
+k = 4, tol = 1e-10
+KG0 = <Compressed Sparse Row sparse matrix of dtype 'float64'
+	with 1976 stored elements and shape (252, 252)>
+
+    def modes(self, E_active: np.ndarray, EG_active: np.ndarray, u: np.ndarray, k: int = 6, tol: float = 1e-10,
+              KG0: sp.spmatrix | None = None) -> tuple[np.ndarray, np.ndarray]:
+        """The ``k`` largest μ = 1/λ (descending) and their modes (ndof, k), K-normalised; with ``KG0`` (stress
+        stiffness of a fixed preload) (K + KG0)-normalised."""
+        m = self.model
+        K, fact = m.factorized(E_active)
+        n = K.shape[0]
+        if not 1 <= k < n - 1:
+            raise ValueError(f"need 1 <= k < {n - 1} (free DOFs − 1), got {k}")
+        if KG0 is not None:
+            mu0 = largest_inverse_factors(K, sp.csr_matrix(KG0), lambda b: fact.solve(b).reshape(-1), 1, tol)[0][0]
+            if mu0 >= 1.0:
+>               raise ValueError(f"the preload alone buckles (load factor 1/mu0 = {1 / mu0:.4g} <= 1)")
+E               ValueError: the preload alone buckles (load factor 1/mu0 = 0.1101 <= 1)
+
+src/toporlogy/optimization/mesh_responses.py:190: ValueError
+__________ test_my1_the_configuration_is_the_python_study[frequency] ___________
+
+name = 'frequency'
+
+    @pytest.mark.parametrize("name", list(CASES))
+    def test_my1_the_configuration_is_the_python_study(name: str) -> None:
+        setup = build_setup(CASES[name])
+>       same(setup.study, python_study(name))
+
+tests/toporlogy/test_mesh_yaml_responses.py:143: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+a = <toporlogy.optimization.study.Study object at 0x7fd787f72850>
+b = <toporlogy.optimization.study.Study object at 0x7fd787f73850>
+
+    def same(a: Study, b: Study) -> None:
+        x = np.random.default_rng(8).uniform(0.3, 0.9, a.domain.n_design)
+        p, q = a.evaluate(x), b.evaluate(x)
+        assert np.isfinite(p.f0) and np.abs(p.df0).max() > 0 and np.abs(p.dg).max(axis=1).min() > 0
+>       assert p.f0 == q.f0 and np.array_equal(p.g, q.g)
+E       AssertionError: assert (18.097621006037212 == 18.09762100603722)
+E        +  where 18.097621006037212 = Evaluation(f0=18.097621006037212, df0=array([-0.83326508, -0.84658552, -0.64133109, -0.63290868, -0.8263118 ,\n       -...18.097621006037212, 'volume': 0.5756269006979382, 'frequency_margin': 0.6794997213078964, 'column': 272.9248975112995}).f0
+E        +  and   18.09762100603722 = Evaluation(f0=18.09762100603722, df0=array([-0.83326508, -0.84658552, -0.64133109, -0.63290868, -0.8263118 ,\n       -0...18.09762100603722, 'volume': 0.5756269006979382, 'frequency_margin': 0.6794997213078964, 'column': 272.92489751131666}).f0
+
+tests/toporlogy/test_mesh_yaml_responses.py:134: AssertionError
+____ test_my1_the_configuration_is_the_python_study[volume and compliance] _____
+
+name = 'volume and compliance'
+
+    @pytest.mark.parametrize("name", list(CASES))
+    def test_my1_the_configuration_is_the_python_study(name: str) -> None:
+        setup = build_setup(CASES[name])
+>       same(setup.study, python_study(name))
+
+tests/toporlogy/test_mesh_yaml_responses.py:143: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+a = <toporlogy.optimization.study.Study object at 0x7fd787f71d50>
+b = <toporlogy.optimization.study.Study object at 0x7fd787f71250>
+
+    def same(a: Study, b: Study) -> None:
+        x = np.random.default_rng(8).uniform(0.3, 0.9, a.domain.n_design)
+        p, q = a.evaluate(x), b.evaluate(x)
+        assert np.isfinite(p.f0) and np.abs(p.df0).max() > 0 and np.abs(p.dg).max(axis=1).min() > 0
+        assert p.f0 == q.f0 and np.array_equal(p.g, q.g)
+>       assert np.array_equal(p.df0, q.df0) and np.array_equal(p.dg, q.dg)
+E       AssertionError: assert (True and False)
+E        +  where True = <function array_equal at 0x7fd84bb76030>(array([0.00817983, 0.00962179, 0.00898402, 0.00901358, 0.00964909,\n       0.00809847, 0.00918726, 0.01062614, 0.009994...1000847,\n       0.01078549, 0.00896501, 0.00784669, 0.00878826, 0.00828973,\n       0.00865807, 0.00921247, 0.00765914]), array([0.00817983, 0.00962179, 0.00898402, 0.00901358, 0.00964909,\n       0.00809847, 0.00918726, 0.01062614, 0.009994...1000847,\n       0.01078549, 0.00896501, 0.00784669, 0.00878826, 0.00828973,\n       0.00865807, 0.00921247, 0.00765914]))
+E        +    where <function array_equal at 0x7fd84bb76030> = np.array_equal
+E        +    and   array([0.00817983, 0.00962179, 0.00898402, 0.00901358, 0.00964909,\n       0.00809847, 0.00918726, 0.01062614, 0.009994...1000847,\n       0.01078549, 0.00896501, 0.00784669, 0.00878826, 0.00828973,\n       0.00865807, 0.00921247, 0.00765914]) = Evaluation(f0=0.5756269006979382, df0=array([0.00817983, 0.00962179, 0.00898402, 0.00901358, 0.00964909,\n       0.0080...,\n       [-1.64560794e+00, -3.32421071e+01]]), values={'volume': 0.5756269006979382, 'compliance': 18.097621006037212}).df0
+E        +    and   array([0.00817983, 0.00962179, 0.00898402, 0.00901358, 0.00964909,\n       0.00809847, 0.00918726, 0.01062614, 0.009994...1000847,\n       0.01078549, 0.00896501, 0.00784669, 0.00878826, 0.00828973,\n       0.00865807, 0.00921247, 0.00765914]) = Evaluation(f0=0.5756269006979382, df0=array([0.00817983, 0.00962179, 0.00898402, 0.00901358, 0.00964909,\n       0.0080...],\n       [-1.64560794e+00, -3.32421071e+01]]), values={'volume': 0.5756269006979382, 'compliance': 18.09762100603722}).df0
+E        +  and   False = <function array_equal at 0x7fd84bb76030>(array([[-0.00833265, -0.00846586, -0.00641331, -0.00632909, -0.00826312,\n        -0.00841427, -0.0109371 , -0.01157307...      -0.00584216, -0.00371192, -0.00599485, -0.00888907, -0.00942399,\n        -0.00782529, -0.0048889 , -0.0025784 ]]), array([[-0.00833265, -0.00846586, -0.00641331, -0.00632909, -0.00826312,\n        -0.00841427, -0.0109371 , -0.01157307...      -0.00584216, -0.00371192, -0.00599485, -0.00888907, -0.00942399,\n        -0.00782529, -0.0048889 , -0.0025784 ]]))
+E        +    where <function array_equal at 0x7fd84bb76030> = np.array_equal
+E        +    and   array([[-0.00833265, -0.00846586, -0.00641331, -0.00632909, -0.00826312,\n        -0.00841427, -0.0109371 , -0.01157307...      -0.00584216, -0.00371192, -0.00599485, -0.00888907, -0.00942399,\n        -0.00782529, -0.0048889 , -0.0025784 ]]) = Evaluation(f0=0.5756269006979382, df0=array([0.00817983, 0.00962179, 0.00898402, 0.00901358, 0.00964909,\n       0.0080...,\n       [-1.64560794e+00, -3.32421071e+01]]), values={'volume': 0.5756269006979382, 'compliance': 18.097621006037212}).dg
+E        +    and   array([[-0.00833265, -0.00846586, -0.00641331, -0.00632909, -0.00826312,\n        -0.00841427, -0.0109371 , -0.01157307...      -0.00584216, -0.00371192, -0.00599485, -0.00888907, -0.00942399,\n        -0.00782529, -0.0048889 , -0.0025784 ]]) = Evaluation(f0=0.5756269006979382, df0=array([0.00817983, 0.00962179, 0.00898402, 0.00901358, 0.00964909,\n       0.0080...],\n       [-1.64560794e+00, -3.32421071e+01]]), values={'volume': 0.5756269006979382, 'compliance': 18.09762100603722}).dg
+
+tests/toporlogy/test_mesh_yaml_responses.py:135: AssertionError
+__________________ test_my2_the_example_from_the_command_line __________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-180/test_my2_the_example_from_the_0')
+
+    def test_my2_the_example_from_the_command_line(tmp_path: Path) -> None:
+        code = main(["run", str(EXAMPLES / "mesh_column2d.yaml"), "--out", str(tmp_path / "run")])
+        s = json.loads((tmp_path / "run" / "summary.json").read_text(encoding="utf-8"))
+        print(f"MY2: exit code {code}, volume {s['objective']:.3f}, constraints {s['constraints']}, status {s.get('status')}")
+>       assert code == 0 and s["objective"] <= 0.45
+E       assert (1 == 0)
+
+tests/toporlogy/test_mesh_yaml_responses.py:152: AssertionError
+___________________ test_my4_refusals_name_the_key[no bound] ___________________
+
+name = 'no bound'
+
+    @pytest.mark.parametrize("name", list(REFUSED))
+    def test_my4_refusals_name_the_key(name: str) -> None:
+        cfg, path, what = REFUSED[name]
+        with pytest.raises(ConfigError) as err:
+            build_setup(cfg)
+        hits = [m for p, m in err.value.errors if p == path]
+>       assert hits and any(what in m for m in hits) and all("mesh" in m for m in hits), err.value.errors
+E       AssertionError: [('constraints.0', 'response name "compliance" is used twice; set constraints.0.name (domain type mesh)')]
+E       assert ([])
+
+tests/toporlogy/test_mesh_yaml_responses.py:193: AssertionError
+______________________ test_my5_gcmma_with_a_stress_limit ______________________
+
+    def test_my5_gcmma_with_a_stress_limit() -> None:
+        cfg = plane("T3", objective="volume", optimizer="gcmma", run={"max_iter": 30}, load_cases=[
+            {"loads": [{"set": "right", "force": [0.0, -1.0], "distribute": "traction"}]}], constraints=[
+                {"response": {**STRESS, "sigma_lim": 60.0}}])
+        study = build_setup(cfg).study
+        assert isinstance(study.optimizer, GCMMA)
+        r = study.run(max_iter=30)
+        print(f"MY5: volume {r.history['f0'][0]:.3f} to {r.objective:.3f}, stress {list(r.constraint_values.values())[0]:.3f}")
+>       assert r.feasible and r.objective < r.history["f0"][0]
+E       assert (False)
+E        +  where False = Result(x=array([1.        , 1.        , 0.35113017, 0.        , 0.        ,\n       0.        , 0.        , 0.        ,...ation=0.0037110542899583265, feasibility_tol=0.001, kkt_residual=0.38247958383052827, stationarity=0.41237554534455195).feasible
+
+tests/toporlogy/test_mesh_yaml_responses.py:217: AssertionError
+=============================== warnings summary ===============================
+tests/toporlogy/test_mesh_yaml_responses.py::test_my2_the_example_from_the_command_line
+  src/toporlogy/optimization/study.py:524: MMASubproblemWarning: MMA step 9: the subproblem dual did not converge (STOP: TOTAL NO. OF ITERATIONS REACHED LIMIT, 500 L-BFGS-B iterations, residual 3.00e+02 > 1.5e-03); the step uses the last multipliers
+    xnew = self.optimizer.step(x, ev.f0, ev.df0, ev.g, ev.dg, cfn)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+FAILED tests/toporlogy/test_mesh_yaml_responses.py::test_my1_the_configuration_is_the_python_study[stress, Q4]
+FAILED tests/toporlogy/test_mesh_yaml_responses.py::test_my1_the_configuration_is_the_python_study[stress, T3, plane strain]
+FAILED tests/toporlogy/test_mesh_yaml_responses.py::test_my1_the_configuration_is_the_python_study[buckling]
+FAILED tests/toporlogy/test_mesh_yaml_responses.py::test_my1_the_configuration_is_the_python_study[buckling with a held load]
+FAILED tests/toporlogy/test_mesh_yaml_responses.py::test_my1_the_configuration_is_the_python_study[frequency]
+FAILED tests/toporlogy/test_mesh_yaml_responses.py::test_my1_the_configuration_is_the_python_study[volume and compliance]
+FAILED tests/toporlogy/test_mesh_yaml_responses.py::test_my2_the_example_from_the_command_line
+FAILED tests/toporlogy/test_mesh_yaml_responses.py::test_my4_refusals_name_the_key[no bound]
+FAILED tests/toporlogy/test_mesh_yaml_responses.py::test_my5_gcmma_with_a_stress_limit
+9 failed, 28 passed, 1 warning in 13.05s

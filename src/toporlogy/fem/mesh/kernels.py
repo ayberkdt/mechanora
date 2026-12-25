@@ -22,7 +22,7 @@ from toporlogy.fem.mesh.reference import ReferenceElement, get
 __all__ = ["InvertedElementError", "DegenerateElementError", "DETJ_TOL", "Geometry", "geometry", "check_jacobian",
            "element_scale", "strain_matrix", "stiffness", "mass", "lumped_mass_hrz", "conduction", "body_load",
            "FacetGeometry", "facet_geometry", "facet_load", "facet_mass", "facet_reference", "gradients",
-           "stiffness_degree", "is_curved", "default_degree"]
+           "stiffness_degree", "is_curved", "default_degree", "BLOCK_BYTES", "cell_blocks", "btcb", "bts"]
 
 DETJ_TOL = 1e-12
 """detJ < −DETJ_TOL · s_e is an inverted cell, |detJ| ≤ DETJ_TOL · s_e a degenerate one; s_e = (longest edge)^dim."""
@@ -168,6 +168,54 @@ def strain_matrix(dNdx: np.ndarray) -> np.ndarray:
     B[..., 5, 0::3] = gy
     B[..., 5, 1::3] = gx
     return B
+
+
+BLOCK_BYTES = 1 << 21
+"""Work space of :func:`btcb` per block of cells (2 MiB): the intermediate C B stays in the cache of one core."""
+
+
+def cell_blocks(ne: int, bytes_per_cell: int) -> list[slice]:
+    """Consecutive blocks of cells whose work arrays of ``bytes_per_cell`` fit into :data:`BLOCK_BYTES`."""
+    m = max(1, BLOCK_BYTES // max(1, int(bytes_per_cell)))
+    return [slice(i, min(i + m, ne)) for i in range(0, ne, m)]
+
+
+def btcb(B: np.ndarray, C: np.ndarray, w: np.ndarray, left: np.ndarray | None = None) -> np.ndarray:
+    """Element matrices ``K_e = Σ_q w_q A_qᵀ C_q B_q`` (ne, m, n) with A = ``left`` (default B).
+
+    ``B`` (ne, nq, k, n), ``left`` (ne, nq, l, m), weights ``w`` (ne, nq); ``C`` is one matrix (l, k), one per cell
+    (ne, l, k) or one per point (ne, nq, l, k). Two matrix products instead of one sum over four operands: C B per
+    point, then AᵀCB per cell with the points stacked, O(l k n + l m n) per point instead of O(l k m n) (prereg
+    ``docs/foundations/prereg/SE1_element_products.md``). The cells go through in blocks (:func:`cell_blocks`), so the
+    work space does not grow with the mesh. ``C`` is used as given: a tangent that is not symmetric gives an element
+    matrix that is not symmetric."""
+    A = B if left is None else left
+    ne, nq, k, n = B.shape
+    lrow, m = A.shape[2], A.shape[3]
+    if A.shape[:2] != (ne, nq) or w.shape != (ne, nq):
+        raise ValueError(f"btcb: B {B.shape}, left {A.shape} and w {w.shape} do not belong together")
+    if C.shape not in ((lrow, k), (ne, lrow, k), (ne, nq, lrow, k)):
+        raise ValueError(f"btcb: C must be ({lrow}, {k}), one per cell or one per point, got {C.shape}")
+    dtype = np.result_type(A, B, C, w)
+    K = np.empty((ne, m, n), dtype)
+    blocks = cell_blocks(ne, nq * lrow * n * dtype.itemsize)
+    if not blocks:
+        return K
+    work = np.empty((blocks[0].stop, nq, lrow, n), dtype)
+    for s in blocks:
+        CB = work[:s.stop - s.start]
+        np.matmul(C if C.ndim == 2 else C[s] if C.ndim == 4 else C[s][:, None], B[s], out=CB)
+        CB *= w[s][:, :, None, None]
+        np.matmul(A[s].reshape(-1, nq * lrow, m).transpose(0, 2, 1), CB.reshape(-1, nq * lrow, n), out=K[s])
+    return K
+
+
+def bts(B: np.ndarray, s: np.ndarray, w: np.ndarray) -> np.ndarray:
+    """Element vectors ``f_e = Σ_q w_q B_qᵀ s_q`` (ne, n); B (ne, nq, k, n), s (ne, nq, k), w (ne, nq)."""
+    ne, nq, k, n = B.shape
+    if s.shape != (ne, nq, k) or w.shape != (ne, nq):
+        raise ValueError(f"bts: B {B.shape}, s {s.shape} and w {w.shape} do not belong together")
+    return np.matmul((s * w[..., None]).reshape(ne, 1, nq * k), B.reshape(ne, nq * k, n))[:, 0]
 
 
 def _per_cell(D: np.ndarray, ne: int, k: int) -> np.ndarray:

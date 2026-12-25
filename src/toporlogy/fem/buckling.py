@@ -76,6 +76,7 @@ Guest (2021); only records and abstracts of those were seen (``docs/literatur_20
 """
 from __future__ import annotations
 
+from collections.abc import Callable
 from itertools import product
 import numpy as np
 import scipy.sparse as sp
@@ -87,7 +88,7 @@ from toporlogy.fem.elements import H8_CORNER, Q4_CORNER
 from toporlogy.references import cite
 from toporlogy.solvers.direct import DirectSolver
 
-__all__ = ["gauss_operators", "LinearBuckling", "BucklingClusterWarning"]
+__all__ = ["gauss_operators", "largest_inverse_factors", "LinearBuckling", "BucklingClusterWarning"]
 
 
 class BucklingClusterWarning(UserWarning):
@@ -126,6 +127,25 @@ def gauss_operators(dim: int) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
         Bs.append(B)
     w = np.full(2 ** dim, 1.0 / 2 ** dim)
     return np.array(dNs), np.array(Bs), w
+
+
+def largest_inverse_factors(K: sp.spmatrix, KG: sp.spmatrix, solve: Callable[[np.ndarray], np.ndarray], k: int,
+                            tol: float = 1e-10) -> tuple[np.ndarray, np.ndarray]:
+    """The ``k`` largest μ of −K_G φ = μ K φ (descending) and their K-orthonormal vectors (n, k). ``solve(b)`` applies
+    K⁻¹ to one vector."""
+    n = K.shape[0]
+    Minv = spla.LinearOperator((n, n), matvec=solve, dtype=float)
+    v0 = np.random.default_rng(0).standard_normal(n)                         # fixed start: reproducible runs
+    mu, Phi = spla.eigsh(-KG, k=k, M=K, Minv=Minv, which="LA", tol=tol, v0=v0, ncv=min(n - 1, max(2 * k + 2, 24)),
+                         maxiter=20 * n)
+    # Rayleigh–Ritz in the returned span: K-orthonormal modes and consistent μ to round-off
+    Kr = Phi.T @ (K @ Phi)
+    Gr = -(Phi.T @ (KG @ Phi))
+    Lc = np.linalg.cholesky(0.5 * (Kr + Kr.T))
+    Li = np.linalg.inv(Lc)
+    mu, V = np.linalg.eigh(Li @ (0.5 * (Gr + Gr.T)) @ Li.T)
+    order = np.argsort(-mu)
+    return mu[order], Phi @ (Li.T @ V[:, order])
 
 
 @cite("cook_2002", "ferrari_sigmund_2019", "ferrari_sigmund_guest_2021",
@@ -269,14 +289,14 @@ class LinearBuckling:
             raise ValueError(f"need 1 <= k < {n - 1} (free DOFs − 1), got {k}")
         Kfull = (A + A.T - sp.diags(A.diagonal())).tocsr()
         KG = self.geometric_matrix(EG_active, u)
-        Minv = spla.LinearOperator((n, n), matvec=lambda b: np.asarray(m.solver.solve(b)).reshape(-1),
-                                   dtype=float)
-        v0 = np.random.default_rng(0).standard_normal(n)                     # fixed start: reproducible runs
+        def solve(b: np.ndarray) -> np.ndarray:
+            return np.asarray(m.solver.solve(b)).reshape(-1)
         if KG0 is not None:
             KG0 = sp.csr_matrix(KG0)
             if KG0.shape != (n, n):
                 raise ValueError(f"KG0 must be {n} x {n} (free DOFs)")
-            mu0 = spla.eigsh(-KG0, k=1, M=Kfull, Minv=Minv, which="LA", tol=tol, v0=v0,
+            mu0 = spla.eigsh(-KG0, k=1, M=Kfull, Minv=spla.LinearOperator((n, n), matvec=solve, dtype=float),
+                             which="LA", tol=tol, v0=np.random.default_rng(0).standard_normal(n),
                              return_eigenvectors=False)[0]
             if mu0 >= 1.0:
                 raise ValueError(f"the preload alone buckles (load factor 1/mu0 = {1 / mu0:.4g} <= 1)")
@@ -284,20 +304,12 @@ class LinearBuckling:
             if m.ordering == "nested_dissection":                            # SPD (mu0 < 1): diagonal pivots
                 ps = DirectSolver("splu")
                 ps.factor(sp.triu(Kfull).tocsr(), order=m.elimination_order())
-                Minv = spla.LinearOperator((n, n), matvec=lambda b: ps.solve(b).reshape(-1), dtype=float)
+
+                def solve(b: np.ndarray) -> np.ndarray:
+                    return np.asarray(ps.solve(b)).reshape(-1)
             else:
-                lu = spla.splu(Kfull.tocsc())
-                Minv = spla.LinearOperator((n, n), matvec=lu.solve, dtype=float)
-        mu, Phi = spla.eigsh(-KG, k=k, M=Kfull, Minv=Minv, which="LA", tol=tol, v0=v0,
-                             ncv=min(n - 1, max(2 * k + 2, 24)), maxiter=20 * n)
-        # Rayleigh–Ritz in the returned span: K-orthonormal modes and consistent μ to round-off
-        Kr = Phi.T @ (Kfull @ Phi)
-        Gr = -(Phi.T @ (KG @ Phi))
-        Lc = np.linalg.cholesky(0.5 * (Kr + Kr.T))
-        Li = np.linalg.inv(Lc)
-        mu, V = np.linalg.eigh(Li @ (0.5 * (Gr + Gr.T)) @ Li.T)
-        order = np.argsort(-mu)
-        mu, Phi = mu[order], Phi @ (Li.T @ V[:, order])
+                solve = spla.splu(Kfull.tocsc()).solve
+        mu, Phi = largest_inverse_factors(Kfull, KG, solve, k, tol)
         full = np.zeros((m.domain.ndof, k))
         full[m.free] = Phi
         return mu, full

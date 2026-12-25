@@ -810,6 +810,46 @@ _BENCHMARK_ROWS: tuple[tuple[str, ...], ...] = (
         'fast',
         'code verification',
     ),
+    (
+        'neml_inelastic_laws',
+        'external_solver',
+        'test_neml_crosscheck.py::test_nl1_to_nl3_same_steps_same_stress',
+        'stress, tangent and plastic strain of nine laws along 47 histories',
+        'NEML 1.5.4 (docs/foundations/prereg/SB4_neml.md)',
+        'relative: stress 1e-9, tangent 1e-7, strain 1e-9; one history at a kink of the tangent misses (strict xfail)',
+        'fast (own environment: Python 3.11 and NEML)',
+        'code verification',
+    ),
+    (
+        'open_hole_im7_8552',
+        'experimental',
+        'test_open_hole.py::test_vo4_smaller_holes_agree_as_well',
+        'tensile strength of a laminate with holes of 3.2, 6.35 and 12.7 mm, no fitted number',
+        'wisnom_2010 Table 1, one row (docs/foundations/prereg/SB5_measured_data.md)',
+        'band of 2 s from the scatter of tests and model; the hole of 3.2 mm misses it by +9.5 % (strict xfail)',
+        'fast',
+        'validation',
+    ),
+    (
+        'open_hole_im7_8552_large',
+        'experimental',
+        'test_open_hole.py::test_vo3_the_largest_hole_agrees_with_clean_fibre_breakage',
+        'the same with a hole of 25.4 mm',
+        'wisnom_2010 Table 1, one row (docs/foundations/prereg/SB5_measured_data.md)',
+        'band of 2 s from the scatter of tests and model',
+        'fast',
+        'validation',
+    ),
+    (
+        'in625_orientation_blind',
+        'experimental',
+        'test_in625_orientation.py::test_vi1_the_held_out_angles_lie_in_the_band',
+        'yield stress of printed IN625 at 30 and 60 degrees, Hill 1948 from 0, 45 and 90 degrees',
+        'Moser et al. 2024, doi 10.1007/s40192-023-00333-3 (docs/foundations/prereg/SB5b_in625_orientation.md)',
+        'band of 2 s; 60 degrees misses it (strict xfail), and straight lines predict better',
+        'fast',
+        'validation',
+    ),
 )
 BENCHMARKS: tuple[Benchmark, ...] = tuple(Benchmark(r[0], r[1], T + r[2], *r[3:])
                                           for r in _BENCHMARK_ROWS)
@@ -1239,6 +1279,97 @@ RULES: tuple[Rule, ...] = (
     Rule("mesh_incompressible_mixed", {"element": "mesh:TH-*", "material": "nu_0.5"}, SUPPORTED,
          "lambda = inf exact; the zero-mean pressure gauge is added when the constant pressure is in the null space",
          (T + "test_mesh_locking.py::test_l1e_taylor_hood_converges_near_and_at_incompressibility",)),
+    # responses on general meshes and of load histories (docs/foundations/prereg/SC1 … SC4, SC6, SC7)
+    Rule("mesh_stress", {"element": "mesh:*", "physics": "MeshElasticity", "response": "MeshFailureIndex"}, SUPPORTED,
+         "any criterion, aggregated or local; at corners and loaded points the stress of the continuum is unbounded",
+         (T + "test_mesh_responses.py::test_gm1_failure_index_on_a_grid",
+          T + "test_mesh_responses.py::test_gm4_differences_on_distorted_meshes",
+          T + "test_mesh_responses.py::test_gm5_the_index_of_a_linear_stress",
+          T + "test_mesh_responses.py::test_gm10_stress_constrained_volume")),
+    Rule("mesh_buckling", {"element": "mesh:*", "physics": "MeshElasticity|MeshModal", "response": "buckling"},
+         SUPPORTED, "linear bifurcation, with or without a held load case; not the load at which a part collapses",
+         (T + "test_mesh_responses.py::test_gm2_buckling_on_a_grid",
+          T + "test_mesh_responses.py::test_gm4_differences_on_distorted_meshes",
+          T + "test_mesh_responses.py::test_gm5_column_and_cantilever",
+          T + "test_mesh_responses.py::test_gm10_buckling_and_frequency_constraints")),
+    Rule("mesh_frequencies", {"element": "mesh:*", "physics": "MeshModal", "response": "MinEigenvalueKS|"
+                                                                                       "FrequencyMargin"}, SUPPORTED,
+         "consistent mass; the same physics solves the statics as well",
+         (T + "test_mesh_responses.py::test_gm3_frequencies_on_a_grid",
+          T + "test_mesh_responses.py::test_gm4_differences_on_distorted_meshes",
+          T + "test_mesh_responses.py::test_gm5_column_and_cantilever",
+          T + "test_mesh_responses.py::test_gm10_the_lowest_frequency_can_be_raised")),
+    Rule("mesh_history", {"element": "mesh:*", "physics": "MeshHistory", "response": "HistoryResponse",
+                          "material": "small-strain law with a derivative of its update"}, SUPPORTED,
+         "all responses of a path in one reverse pass; plane strain in 2-D; no contact in the path",
+         (T + "test_history_adjoint.py::test_ha1_the_grid_adjoint_of_j2_plasticity",
+          T + "test_history_adjoint.py::test_ha2_the_viscoelastic_adjoint",
+          T + "test_history_adjoint.py::test_ha3_the_creep_adjoint_and_regions",
+          T + "test_history_adjoint.py::test_ha4b_the_order_tends_to_two",
+          T + "test_mesh_responses.py::test_gm11_a_history_in_a_study")),
+    Rule("mesh_history_gcmma", {"physics": "MeshHistory", "optimizer": "gcmma"}, SUPPORTED,
+         "a candidate whose path has no solution is refused and counted; MMA asks for none and ends with the error",
+         (T + "test_mesh_responses.py::test_ob7_a_study_goes_on_when_a_candidate_cannot_be_solved",)),
+    Rule("mesh_history_differences", {"physics": "MeshHistory", "material": "GTN, differences=True"}, EXPERIMENTAL,
+         "the law is differentiated by differences; the gradient is good to about five digits",
+         (T + "test_history_adjoint.py::test_ha9_differences_on_request",)),
+    Rule("mesh_history_no_derivative", {"physics": "MeshHistory", "material": "law without a derivative of its "
+                                                                              "update"}, UNSUPPORTED,
+         "refused before anything is solved; differences=True is the decision of the user", enforced="component"),
+    Rule("mesh_history_finite_strain", {"physics": "MeshHistory", "material": "finite-strain law"}, UNSUPPORTED,
+         "HistoryProblem solves such a path, but its gradient is not written", enforced="component"),
+    Rule("mesh_history_plane_stress", {"physics": "MeshHistory", "material": "plane_stress"}, UNSUPPORTED,
+         "needs a condensation in every point that is not implemented", enforced="component"),
+    Rule("mesh_history_jump", {"physics": "MeshHistory", "response": "path that jumps inside a step"}, UNSUPPORTED,
+         "DerivativeRefused: the derivative of the computed numbers is not the change of the response",
+         (T + "test_events.py::test_ev5_no_derivative_through_a_jump",), enforced="first_evaluation"),
+    Rule("mesh_grid_stress", {"element": "mesh:*", "response": "grid stress fields (VonMises, FailureIndex)"},
+         UNSUPPORTED, "they need a grid Domain; MeshFailureIndex is the field for meshes", enforced="component"),
+    Rule("shell_responses", {"physics": "ShellPhysics", "response": "stress|buckling|frequencies"}, UNSUPPORTED,
+         "a shell has compliance and volume only", enforced="component"),
+    Rule("mesh_yaml", {"domain": "mesh in YAML", "response": "compliance|volume|stress|buckling|min_frequency|"
+                                                             "maximize min_eigenvalue_ks"}, SUPPORTED,
+         "linear cells; stress at their centres against sigma_lim (von Mises, Tresca); optimizer mma or gcmma",
+         (T + "test_mesh_yaml_responses.py::test_my1_the_configuration_is_the_python_study",
+          T + "test_mesh_yaml_responses.py::test_my2_the_example_from_the_command_line")),
+    Rule("mesh_yaml_responses", {"domain": "mesh in YAML", "response": "any other"}, UNSUPPORTED,
+         "load histories and the other responses are Python API or grid", enforced="component"),
+    Rule("shell_yaml_responses", {"domain": "shell in YAML", "response": "other_than_compliance_volume"}, UNSUPPORTED,
+         "compliance as objective, volume as constraint, mma", enforced="component"),
+    # laminated shells (docs/foundations/prereg/SD1_laminated_shell.md to SD11_imperfect_panel.md)
+    Rule("laminate_study", {"physics": "LaminatePhysics", "response": "LaminateMass|PlyIndex|InterlaminarIndex|"
+                                                                      "DelaminationIndex|SandwichIndex|FrequencyRatio|"
+                                                                      "BucklingRatio|DisplacementRatio"}, SUPPORTED,
+         "thicknesses and angles by zone; small strains, linear bifurcation, first ply; gravity on the present design",
+         (T + "test_laminate_study.py::test_st2_derivatives_of_all_responses",
+          T + "test_laminate_study.py::test_st6_the_lightest_laminate_that_holds",
+          T + "test_sandwich.py::test_sw9_the_lightest_sandwich_plate",
+          T + "test_sublaminate.py::test_dg7_index_and_derivatives",
+          T + "test_laminate_yaml.py::test_yl4_weight_of_the_present_design")),
+    Rule("laminate_yaml", {"domain": "laminate in YAML", "response": "mass|frequency|buckling|strength|interlaminar|"
+                                                                     "sandwich|delamination|displacement"}, SUPPORTED,
+         "the study of laminate_study from a file; optimizer mma or gcmma",
+         (T + "test_laminate_yaml.py::test_yl1_the_configuration_is_the_python_study",
+          T + "test_laminate_yaml.py::test_yl3_the_example_from_the_command_line")),
+    Rule("laminate_whole_plies", {"domain": "laminate in YAML", "post": "plies"}, SUPPORTED,
+         "lightest lay-up of whole plies for the constraints of the study: symmetric, one ply material, one zone, "
+         "objective mass", (T + "test_whole_plies.py::test_wp2_against_every_sequence",
+                            T + "test_whole_plies.py::test_wp5_from_the_file")),
+    Rule("laminate_imperfect", {"domain": "laminate in YAML", "post": "imperfect"}, SUPPORTED,
+         "limits of the study with large deflections on a surface that deviates along a buckling mode; one load case; "
+         "ends at the first limit or jump", (T + "test_imperfect_panel.py::test_ip1_crooked_column",
+                                             T + "test_imperfect_panel.py::test_ip5_an_arch_that_jumps",
+                                             T + "test_imperfect_panel.py::test_ip6_from_the_file")),
+    Rule("laminate_nonlinear", {"physics": "NonlinearShell", "response": "path with large deflections"}, SUPPORTED,
+         "rotations below about ten degrees, elastic plies; an analysis without derivatives",
+         (T + "test_shell_nonlinear.py::test_ns4_southwell_finds_the_bifurcation_of_a_sandwich",
+          T + "test_shell_nonlinear.py::test_ns5_a_shallow_arch_snaps_through")),
+    Rule("laminate_yaml_responses", {"domain": "laminate in YAML", "response": "any other"}, UNSUPPORTED,
+         "progressive damage and steered fibres are Python only",
+         enforced="component"),
+    Rule("laminate_responses_elsewhere", {"physics": "other_than_LaminatePhysics", "response": "LaminateMass|PlyIndex|"
+                                                                                               "FrequencyRatio"},
+         UNSUPPORTED, "they read the plies of a LaminateModel", enforced="component"),
     # material design (docs/olcumler/malzeme_tasarimi.md)
     Rule("tensor_phases_elasticity", {"interpolation": "tensor_phases", "physics": "tensor_elasticity"}, SUPPORTED,
          "phases with their own tensors, rules simplex and recursive",
@@ -1442,8 +1573,9 @@ def render_markdown(data: Mapping[str, Any]) -> str:
     for b in data["benchmarks"]:
         L.append(f"| {b['id']} | {b['kind']} | {_short(b['test'])} | {b['quantity']} | {b['reference']} | "
                  f"{b['tolerance']} | {b['runtime']} | {b['validation']} |")
-    L += ["", "Deney verisiyle doğrulama (validation) yok: her satır code/solution verification. Aynı yazarın "
-              "ikinci uygulaması (`independent_same_author`) dış ekip doğrulaması sayılmaz.",
+    L += ["", "`validation` düzeyindeki satırlar yayımlanmış deneylerle karşılaştırmadır; bir satır yalnız kendi "
+              "niceliği ve malzemesi için konuşur, kütüphaneyi valide etmez. Öbür satırlar code/solution verification. "
+              "Aynı yazarın ikinci uygulaması (`independent_same_author`) dış ekip doğrulaması sayılmaz.",
           "", "## 4. Malzeme veri kataloğu", "",
           "Kaynağı, sayfası ve lisansı bu çalışmada okunmamış gerçek malzeme değeri girilmez. Gerçek kayıtlar "
           "`toporlogy.core.material_data` içindeki malzemelerin oda sıcaklığı elastik sabitleridir (dayanım ve "
@@ -1479,7 +1611,7 @@ def render_markdown(data: Mapping[str, Any]) -> str:
     L += ["", "## 6. Diğer kurallar (malzeme, eleman, mesnet, faz, cihaz)", "",
           "| Kural | Koşul | Durum | Uygulama | Gerekçe | Kanıt |", "|:---|:---|:---|:---|:---|:---|"]
     for ru in comp["rules"]:
-        cond = ", ".join(f"{k} = {v}" for k, v in ru["when"].items())
+        cond = ", ".join(f"{k} = {v}" for k, v in ru["when"].items()).replace("|", "\\|")      # not a new column
         L.append(f"| {ru['id']} | {cond} | {ru['status']} | {ru['enforced'] or '—'} | {ru['reason'] or '—'} | "
                  f"{'<br>'.join(_short(t) for t in ru['evidence']) or '—'} |")
     return "\n".join(L) + "\n"

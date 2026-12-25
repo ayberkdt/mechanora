@@ -11,6 +11,7 @@ Hashin–Shtrikman bounds the exponent must exceed
 from __future__ import annotations
 
 import itertools
+import warnings
 from dataclasses import dataclass, field
 from collections.abc import Sequence
 from typing import Any
@@ -23,9 +24,15 @@ from toporlogy.fem.mesh.homogenization import homogenize_mesh_elasticity
 from toporlogy.fem.mesh.mesh import Mesh
 from toporlogy.fem.mesh.problem import ElasticProblem
 
-__all__ = ["PeriodicDensityFilter", "CellOptimizeResult", "cell_objective", "optimize_cell", "CELL_OBJECTIVES"]
+__all__ = ["PeriodicDensityFilter", "CellOptimizeResult", "CellConstraintWarning", "cell_objective", "optimize_cell",
+           "CELL_OBJECTIVES"]
 
 CELL_OBJECTIVES = ("bulk", "poisson", "poisson_stress")
+VIOLATION_WARN = 1e-2                                         # relative constraint violation that is worth a warning
+
+
+class CellConstraintWarning(RuntimeWarning):
+    """The cell returned by :func:`optimize_cell` violates its volume or stiffness constraints."""
 
 
 class PeriodicDensityFilter:
@@ -79,7 +86,8 @@ class PeriodicDensityFilter:
 @dataclass
 class CellOptimizeResult:
     """Design ``x``, filtered ``x_phys``, the objective value (κ for "bulk"), the effective ``C``, the volume
-    fraction, iterations, the stop reason ("max_iter" or "kkt"), the last KKT residual and the history."""
+    fraction, iterations, the stop reason ("max_iter" or "kkt"), the last KKT residual, the history and the largest
+    relative constraint ``violation`` of the returned cell (0: feasible)."""
 
     x: np.ndarray
     x_phys: np.ndarray
@@ -90,6 +98,7 @@ class CellOptimizeResult:
     stop: str
     kkt: float | None
     history: dict[str, list[float]] = field(default_factory=dict)
+    violation: float = 0.0
 
 
 def _bulk(C: np.ndarray) -> tuple[float, np.ndarray]:
@@ -168,8 +177,23 @@ def _project(xb: np.ndarray, beta: float, eta: float) -> tuple[np.ndarray, np.nd
     return np.clip((a + th) / (a + d), 0.0, 1.0), beta * (1.0 - th ** 2) / (a + d)
 
 
+def _violation(C: np.ndarray, v: float, volume: float, min_C11: float | None, min_E1: float | None,
+               min_moduli: Sequence[float] | None) -> float:
+    """Largest relative violation of the constraints by a cell with stiffness ``C`` and volume fraction ``v``."""
+    g = [0.0, v / volume - 1.0]
+    if min_C11 is not None:
+        g.append(1.0 - C[0, 0] / min_C11)
+    if min_E1 is not None or min_moduli is not None:
+        mod = 1.0 / np.diag(np.linalg.inv(C))
+        if min_E1 is not None:
+            g.append(1.0 - mod[0] / min_E1)
+        if min_moduli is not None:
+            g.extend(1.0 - mod / np.asarray(min_moduli, float))
+    return float(np.max(g))                                   # NaN stays NaN
+
+
 def optimize_cell(mesh: Mesh, lattice: Any, D: Any, volume: float, rmin: float, objective: str = "bulk",
-                  penal: float = 3.5, emin: float = 1e-9, max_iter: int = 300, move: float = 0.2,
+                  penal: float = 3.5, emin: float = 1e-9, max_iter: int = 300, move: float | Sequence[float] = 0.2,
                   x0: np.ndarray | None = None, kkt_tol: float | None = None,
                   projection: tuple[float, Sequence[float]] | None = None,
                   stage_iter: int = 100, min_C11: float | None = None,
@@ -182,7 +206,13 @@ def optimize_cell(mesh: Mesh, lattice: Any, D: Any, volume: float, rmin: float, 
     volume is taken on the projected field (``prereg/IP_projection.md``). Without it one stage of ``max_iter``.
     ``min_C11``: the extra constraint C11 ≥ min_C11 (with ``objective="poisson"``, ``prereg/IA_auxetic_cell.md``);
     ``min_E1``: E1 = 1/S11 ≥ min_E1 (with ``objective="poisson_stress"``, ``prereg/IAb_auxetic_compliance.md``);
-    ``min_moduli=(E1, E2, G12)``: all three 1/S_ii bounded below (``prereg/IAc_auxetic_bounded.md``)."""
+    ``min_moduli=(E1, E2, G12)``: all three 1/S_ii bounded below (``prereg/IAc_auxetic_bounded.md``).
+
+    ``move``: one MMA move limit, or one per projection stage. At large β a step of 0.2 switches whole elements and can
+    cut the load path of a cell with little material; SIMP gives the void no sensitivity, so the run does not repair it
+    and ends in a cell that violates its stiffness bound. ``[min(0.2, 2 / b) for b in betas]`` avoided this in the runs
+    of ``prereg/TMD_P1_portability.md``. The result carries the ``violation``, and one above 1 % gives a
+    :class:`CellConstraintWarning`."""
     from toporlogy.optimization.diagnostics import kkt_estimate
     from toporlogy.optimizers.mma import MMA
     if not 0 < volume < 1:
@@ -213,6 +243,11 @@ def optimize_cell(mesh: Mesh, lattice: Any, D: Any, volume: float, rmin: float, 
         if not stages or not all(b > 0 for b in stages if b is not None) or not 0 < eta < 1:
             raise ValueError("projection must be (eta in (0, 1), non-empty positive betas)")
         caps = [int(stage_iter)] * len(stages)
+    moves = [float(m) for m in np.atleast_1d(np.asarray(move, float))]
+    if np.ndim(move) == 0:
+        moves = moves * len(stages)
+    if len(moves) != len(stages) or not all(0 < m <= 1 for m in moves):
+        raise ValueError(f"move must be one limit in (0, 1] or one per projection stage ({len(stages)}), got {move!r}")
     hist: dict[str, list[float]] = {"objective": [], "volume": [], "change": [], "beta": []}
     f_ref: float | None = None
     stop, kkt, it = "max_iter", None, 0
@@ -225,8 +260,8 @@ def optimize_cell(mesh: Mesh, lattice: Any, D: Any, volume: float, rmin: float, 
 
     val, C = 0.0, np.zeros((3, 3))
     xp = filt(x)
-    for beta, cap in zip(stages, caps, strict=True):
-        opt = MMA(move=move)
+    for beta, cap, limit in zip(stages, caps, moves, strict=True):
+        opt = MMA(move=limit)
         k = 0
         stop = "max_iter"
         while k < cap:
@@ -272,4 +307,10 @@ def optimize_cell(mesh: Mesh, lattice: Any, D: Any, volume: float, rmin: float, 
         else:
             xp, _ = physical(x, beta)
             val, _, C, _ = _evaluate(mesh, lattice, D, xp, penal, emin, objective)
-    return CellOptimizeResult(x, xp, val, C, float(vw @ xp), it, stop, kkt, hist)
+    vol_f = float(vw @ xp)
+    violation = _violation(C, vol_f, volume, min_C11, min_E1, min_moduli)
+    if not violation <= VIOLATION_WARN:
+        warnings.warn(f"the returned cell violates its constraints by up to {100 * violation:.0f} % (stop: {stop}, "
+                      f"{it} iterations). If its load path broke at a large β, use a smaller move limit there, e.g. "
+                      "move=[min(0.2, 2 / b) for b in betas]", CellConstraintWarning, stacklevel=2)
+    return CellOptimizeResult(x, xp, val, C, vol_f, it, stop, kkt, hist, violation)

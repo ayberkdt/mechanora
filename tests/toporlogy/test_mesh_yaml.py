@@ -109,6 +109,7 @@ def _grid_and_mesh() -> tuple[Study, Study]:
     return build_setup(copy.deepcopy(GRID)).study, build_setup(mesh).study
 
 
+@pytest.mark.rounding_level
 @pytest.mark.xfail(strict=True, reason="pre-registered AY2 FAILED on the first run: centroids 0, value 9.6e-13 "
                    "(start) / 2.0e-13 (random), gradient 2.2e-12 (start, > 1e-12) / 5.8e-13 (random), 10-iteration MMA "
                    "history 1.46e-8 (> 1e-8). cond(K) = 3.0e4 at x = 0.4, eps cond = 6.7e-12: two direct solvers "
@@ -182,6 +183,8 @@ def _with(path: str, value: Any) -> dict[str, Any]:
     return cfg
 
 
+# "objective: volume", a compliance constraint and "physics: modal" stood here until 24 Dec 2026. They work now:
+# test_mesh_yaml_responses.py (MY1).
 UNSUPPORTED: dict[str, tuple[str, Any, str]] = {      # id -> (config key to set, value, path named in the error)
     "robust": ("robust", {"eta_e": 0.7}, "robust"),
     "connectivity": ("connectivity", {}, "connectivity"),
@@ -190,12 +193,9 @@ UNSUPPORTED: dict[str, tuple[str, Any, str]] = {      # id -> (config key to set
     "heaviside_link": ("chain", [{"type": "density_filter", "rmin": 0.1}, {"type": "heaviside_projection"}],
                        "chain.1.type"),
     "helmholtz_link": ("chain", [{"type": "helmholtz_filter", "rmin": 2.0}], "chain.0.type"),
-    "objective_volume": ("objective", "volume", "objective"),
-    "constraint_compliance": ("constraints", [{"response": "compliance", "upper": 1.0}], "constraints.0.response"),
     "volume_weighted": ("constraints", [{"response": {"type": "volume", "weighted": True}, "upper": 0.4}],
                         "constraints.0.response.weighted"),
     "optimizer_oc": ("optimizer", "oc", "optimizer"),
-    "physics_modal": ("physics", "modal", "physics"),
     "physics_element": ("physics", {"type": "elasticity", "element": "Q4IM"}, "physics.element"),
     "interpolation_ramp": ("interpolation", "ramp", "interpolation"),
     "orthotropic": ("material.orthotropic", {"E1": 1.0}, "material.orthotropic"),

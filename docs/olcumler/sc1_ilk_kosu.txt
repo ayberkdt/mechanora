@@ -1,0 +1,853 @@
+$ pytest tests/toporlogy/test_update_derivative.py at 324f3ab
+DC1 PhysicalJ2: equations 1.4e-16 of the strain, stress 1.6e-16; branches [21 39]
+.DC1 PhysicalJ2, Voce: equations 1.9e-16 of the strain, stress 1.6e-16; branches [25 35]
+.DC1 Perzyna: equations 3.7e-16 of the strain, stress 1.6e-16; branches [18 42]
+.DC1 Perzyna, slow: equations 1.3e-16 of the strain, stress 1.7e-16; branches [30 30]
+.DC1 DruckerPrager: equations 3.3e-16 of the strain, stress 2.2e-16; branches [14 33 13]
+.DC1 Chaboche: equations 6.7e-15 of the strain, stress 1.7e-16; branches [28 32]
+.DC1 Hill48: equations 3.2e-16 of the strain, stress 3.5e-16; branches [26 34]
+.DC1 NortonCreep: equations 2.0e-14 of the strain, stress 3.2e-16; branches [ 0 60]
+.DC1 NortonCreep, Arrhenius: equations 1.2e-14 of the strain, stress 1.9e-16; branches [ 0 60]
+.DC1 NortonBaileyCreep, strain: equations 1.8e-14 of the strain, stress 3.2e-16; branches [ 0 60]
+.DC1 NortonBaileyCreep, time: equations 2.6e-14 of the strain, stress 1.6e-16; branches [ 0 60]
+.DC1 CreepPlasticJ2: equations 9.6e-15 of the strain, stress 8.1e-17; branches [ 0 39 21]
+.DC1 GeneralizedMaxwell: equations 4.0e-17 of the strain, stress 5.2e-17; branches [ 0 60]
+.DC1 AnisotropicMaxwell: equations 4.7e-18 of the strain, stress 5.6e-18; branches [ 0 60]
+.DC1 IsotropicDamage: equations 1.2e-13 of the strain, stress 2.5e-17; branches [16  4 40]
+.DC1 J2Plasticity: equations 1.6e-16 of the strain, stress 1.8e-16; branches [24 36]
+.DC2 PhysicalJ2: 2.2e-15
+.DC2 PhysicalJ2, Voce: 1.8e-15
+.DC2 Perzyna: 4.6e-16
+.DC2 Perzyna, slow: 1.1e-15
+.DC2 DruckerPrager: 1.9e-15
+.DC2 Chaboche: 7.8e-16
+.DC2 Hill48: 1.4e-15
+.DC2 NortonCreep: 9.2e-16
+.DC2 NortonCreep, Arrhenius: 5.0e-16
+.DC2 NortonBaileyCreep, strain: 7.4e-16
+.DC2 NortonBaileyCreep, time: 4.0e-16
+.DC2 CreepPlasticJ2: 1.1e-15
+.DC2 GeneralizedMaxwell: 1.3e-16
+.DC2 AnisotropicMaxwell: 5.5e-18
+.DC2 IsotropicDamage: 2.4e-16
+.DC2 J2Plasticity: 8.2e-16
+.DC3 PhysicalJ2 (60 points): strain 3.2e-12, plastic_strain 9.1e-13, alpha 1.6e-10, K 6.3e-05, G 3.9e-12, yield_stress 7.3e-13, hardening 3.5e-11
+FDC3 PhysicalJ2, Voce (60 points): strain 1.2e-12, plastic_strain 1.2e-12, alpha 3.9e-11, K 7.1e-05, G 3.9e-12, yield_stress 1.0e-12, hardening 1.5e-10, saturation_stress 2.0e-12, saturation_rate 1.0e-11
+FDC3 Perzyna (54 points): strain 3.4e-12, plastic_strain 2.7e-12, alpha 2.7e-10, K 3.9e-05, G 6.2e-12, yield_stress 2.4e-12, hardening 2.7e-11, tau0 1.7e-11, sigma_ref 2.5e-12, m 3.1e-12
+FDC3 Perzyna, slow (60 points): strain 1.1e-12, plastic_strain 9.8e-13, alpha 1.8e-10, K 5.2e-05, G 3.9e-12, yield_stress 2.2e-12, hardening 4.0e-11, tau0 2.5e-10, sigma_ref 5.5e-11, m 1.4e-11
+FDC3 DruckerPrager (60 points): strain 2.1e-11, plastic_strain 1.9e-12, kappa 1.1e-11, K 1.1e-12, G 8.4e-13, a 8.1e-13, b0 5.0e-13, hardening 2.7e-12, a_flow 3.4e-12
+.DC3 Chaboche (60 points): strain 4.3e-12, plastic_strain 1.4e-12, alpha 1.0e-09, backstress 6.6e-01, K 1.1e-04, G 3.7e-12, yield_stress 1.1e-12, Q 2.1e-10, b 2.1e-10, C_1 1.0e-11, C_2 3.4e-11, gamma_1 1.3e-11, gamma_2 1.2e-10
+FDC3 Hill48 (60 points): strain 1.4e-12, plastic_strain 1.8e-12, alpha 3.5e-10, K 6.7e-02, G 4.2e-12, yield_stress 2.1e-12, hardening 6.3e-11
+FDC3 NortonCreep (60 points): strain 1.9e-11, creep_strain 7.2e-01, p_cr 1.2e-04, K 1.0e-04, G 8.7e-12, A 8.5e-12, sigma_ref 3.8e-12, n 9.1e-12
+FDC3 NortonCreep, Arrhenius (60 points): strain 5.1e-12, creep_strain 6.6e-01, p_cr 9.7e-05, K 5.4e-05, G 6.9e-12, A 6.6e-12, sigma_ref 3.3e-12, n 8.3e-12
+FDC3 NortonBaileyCreep, strain (60 points): strain 8.2e-12, creep_strain 7.3e-01, p_cr 1.5e-10, K 8.9e-05, G 6.3e-12, B 3.7e-12, sigma_ref 3.9e-12, n 5.9e-12
+FDC3 NortonBaileyCreep, time (60 points): strain 8.5e-12, creep_strain 6.1e-01, p_cr 1.6e-04, K 7.4e-05, G 3.4e-12, B 5.4e-12, sigma_ref 1.6e-12, n 5.7e-12
+FDC3 CreepPlasticJ2 (59 points): strain 1.1e-11, creep_strain 5.9e-01, p_cr 1.4e-04, plastic_strain 7.1e-01, alpha 1.1e-09, K 1.2e-04, G 4.8e-12, A 5.2e-12, sigma_ref 4.4e-12, n 2.4e-11, yield_stress 1.1e-12, hardening 9.8e-11
+FDC3 GeneralizedMaxwell (60 points): strain 6.9e-14, strain_prev 1.5e-13, s 4.6e-13, p 3.3e-13, shear_inf 5.9e-13, bulk_inf 1.2e-13, shear_1 6.7e-12, shear_2 2.5e-12, shear_tau_1 6.5e-12, shear_tau_2 5.1e-12, bulk_1 2.1e-12, bulk_tau_1 2.7e-12
+.DC3 AnisotropicMaxwell (60 points): strain 8.2e-14, strain_prev 1.7e-13, s 6.1e-13
+.FDC3 J2Plasticity (59 points): strain 7.6e-13, plastic_strain 6.1e-01, alpha 1.7e-10, yield_stress 7.4e-13, hardening 2.5e-11
+F................F........DC6: differences 5.7e-11 at 56 points away from the surface
+.DC7 _WrongFactor: 1.9e-03
+.DC7 _NoSaturation: 2.7e-02
+.DC7 _NoRecovery: 3.5e-02
+.DC7 _OldBackstress: 2.0e-03
+.DC7 _Associated: 1.8e-01
+.DC1 Chaboche: equations 6.7e-15 of the strain, stress 1.7e-16; branches [28 32]
+DC2 Chaboche: 7.8e-16
+DC3 Chaboche (60 points): strain 4.3e-12, plastic_strain 1.4e-12, alpha 1.0e-09, K 1.1e-04, G 3.7e-12, yield_stress 1.1e-12, Q 2.1e-10, b 2.1e-10, C_1 1.0e-11, C_2 3.4e-11, gamma_1 1.3e-11, gamma_2 1.2e-10
+.F...
+=================================== FAILURES ===================================
+_____________ test_dc3_against_differences_of_the_law[PhysicalJ2] ______________
+
+name = 'PhysicalJ2'
+
+    @pytest.mark.parametrize("name", list(LAWS))
+    def test_dc3_against_differences_of_the_law(name: str) -> None:
+        """Strain, old state (field by field) and parameters, each in a random direction, at points that are not next to a
+        switch."""
+        model, kin, old, request, r = visited(name)
+        d, z, rng = derivative(name), U.StateVector(model), np.random.default_rng(5)
+        z0, make, values = z.pack(old, POINTS), *LAWS[name][:2]
+        keep = np.ones(POINTS, bool) if d.margin is None else np.abs(d.margin) > 2e-2
+        assert keep.sum() >= 0.6 * POINTS
+        e = float(np.abs(kin.grad).max())
+        out = {}
+        v = rng.normal(size=(POINTS, 3, 3))
+        v = e * 0.5 * (v + np.swapaxes(v, 1, 2))
+        ds, dz = d.jvp(strain=T.strain_to_voigt(v))
+        exact = np.concatenate([ds, dz], axis=1)
+        size = np.maximum(np.abs(exact).max(axis=0), 1e-300)
+        approx = [_difference(lambda t: _outputs(model, kin.grad + t * v, z0, z, request), h) for h in (1e-3, 3e-4, 1e-4)]
+        out["strain"] = _worst(exact, approx, keep, z, size)
+        for field, s, _, _ in z.fields:
+            scale = float(np.abs(z0[:, s]).max(initial=0.0))
+            if scale == 0.0 or field == "t_load":                            # a clock: its derivative is not offered
+                continue
+            w = np.zeros_like(z0)
+            w[:, s] = scale * rng.normal(size=w[:, s].shape) * (0.1 if field in ("alpha", "p_cr", "kappa", "damage") else 1.0)
+            ds, dz = d.jvp(state=z.unpack(w))
+            exact = np.concatenate([ds, dz], axis=1)
+            if not np.abs(exact).max() > 0.0:
+                continue
+            approx = [_difference(lambda t, w=w: _outputs(model, kin.grad, z0 + t * w, z, request), h)
+                      for h in (1e-3, 3e-4, 1e-4)]
+            out[field] = _worst(exact, approx, keep, z, np.maximum(np.abs(exact).max(axis=0), 1e-12 * size))
+        for i, p in enumerate(d.names):
+            if p not in values:                                                  # K and G of the unit law follow from ν
+                continue
+            th = np.zeros(len(d.names))
+            th[i] = values[p]
+            exact = np.concatenate(d.jvp(parameters=th), axis=1)
+            approx = [_difference(lambda t, p=p: _outputs(make({**values, p: values[p] * (1.0 + t)}), kin.grad, z0, z, request),
+                                  h) for h in (1e-3, 3e-4, 1e-4)]
+            out[p] = _worst(exact, approx, keep, z, np.maximum(np.abs(exact).max(axis=0), 1e-12 * size))
+        print(f"DC3 {name} ({keep.sum()} points): " + ", ".join(f"{k} {x:.1e}" for k, x in out.items()))
+>       assert set(d.names) <= {*out, "K", "G", "saturation_stress", "saturation_rate"} and max(out.values()) <= 1e-6
+E       AssertionError: assert ({'G', 'K', 'hardening', 'yield_stress'} <= {'G', 'K', 'alpha', 'hardening', 'plastic_strain', 'saturation_rate', ...} and 6.303030362436897e-05 <= 1e-06)
+E        +  where {'G', 'K', 'hardening', 'yield_stress'} = set(('K', 'G', 'yield_stress', 'hardening'))
+E        +    where ('K', 'G', 'yield_stress', 'hardening') = <toporlogy.core.update_derivative.UpdateDerivative object at 0x7fcee1ff9b50>.names
+E        +  and   6.303030362436897e-05 = max(dict_values([3.1702106396204804e-12, 9.134250926691343e-13, 1.637141245384272e-10, 6.303030362436897e-05, 3.860283604337828e-12, 7.284581460739349e-13, 3.494136976414216e-11]))
+E        +    where dict_values([3.1702106396204804e-12, 9.134250926691343e-13, 1.637141245384272e-10, 6.303030362436897e-05, 3.860283604337828e-12, 7.284581460739349e-13, 3.494136976414216e-11]) = <built-in method values of dict object at 0x7fcee20b8bc0>()
+E        +      where <built-in method values of dict object at 0x7fcee20b8bc0> = {'strain': 3.1702106396204804e-12, 'plastic_strain': 9.134250926691343e-13, 'alpha': 1.637141245384272e-10, 'K': 6.303030362436897e-05, ...}.values
+
+tests/toporlogy/test_update_derivative.py:201: AssertionError
+__________ test_dc3_against_differences_of_the_law[PhysicalJ2, Voce] ___________
+
+name = 'PhysicalJ2, Voce'
+
+    @pytest.mark.parametrize("name", list(LAWS))
+    def test_dc3_against_differences_of_the_law(name: str) -> None:
+        """Strain, old state (field by field) and parameters, each in a random direction, at points that are not next to a
+        switch."""
+        model, kin, old, request, r = visited(name)
+        d, z, rng = derivative(name), U.StateVector(model), np.random.default_rng(5)
+        z0, make, values = z.pack(old, POINTS), *LAWS[name][:2]
+        keep = np.ones(POINTS, bool) if d.margin is None else np.abs(d.margin) > 2e-2
+        assert keep.sum() >= 0.6 * POINTS
+        e = float(np.abs(kin.grad).max())
+        out = {}
+        v = rng.normal(size=(POINTS, 3, 3))
+        v = e * 0.5 * (v + np.swapaxes(v, 1, 2))
+        ds, dz = d.jvp(strain=T.strain_to_voigt(v))
+        exact = np.concatenate([ds, dz], axis=1)
+        size = np.maximum(np.abs(exact).max(axis=0), 1e-300)
+        approx = [_difference(lambda t: _outputs(model, kin.grad + t * v, z0, z, request), h) for h in (1e-3, 3e-4, 1e-4)]
+        out["strain"] = _worst(exact, approx, keep, z, size)
+        for field, s, _, _ in z.fields:
+            scale = float(np.abs(z0[:, s]).max(initial=0.0))
+            if scale == 0.0 or field == "t_load":                            # a clock: its derivative is not offered
+                continue
+            w = np.zeros_like(z0)
+            w[:, s] = scale * rng.normal(size=w[:, s].shape) * (0.1 if field in ("alpha", "p_cr", "kappa", "damage") else 1.0)
+            ds, dz = d.jvp(state=z.unpack(w))
+            exact = np.concatenate([ds, dz], axis=1)
+            if not np.abs(exact).max() > 0.0:
+                continue
+            approx = [_difference(lambda t, w=w: _outputs(model, kin.grad, z0 + t * w, z, request), h)
+                      for h in (1e-3, 3e-4, 1e-4)]
+            out[field] = _worst(exact, approx, keep, z, np.maximum(np.abs(exact).max(axis=0), 1e-12 * size))
+        for i, p in enumerate(d.names):
+            if p not in values:                                                  # K and G of the unit law follow from ν
+                continue
+            th = np.zeros(len(d.names))
+            th[i] = values[p]
+            exact = np.concatenate(d.jvp(parameters=th), axis=1)
+            approx = [_difference(lambda t, p=p: _outputs(make({**values, p: values[p] * (1.0 + t)}), kin.grad, z0, z, request),
+                                  h) for h in (1e-3, 3e-4, 1e-4)]
+            out[p] = _worst(exact, approx, keep, z, np.maximum(np.abs(exact).max(axis=0), 1e-12 * size))
+        print(f"DC3 {name} ({keep.sum()} points): " + ", ".join(f"{k} {x:.1e}" for k, x in out.items()))
+>       assert set(d.names) <= {*out, "K", "G", "saturation_stress", "saturation_rate"} and max(out.values()) <= 1e-6
+E       AssertionError: assert ({'G', 'K', 'hardening', 'saturation_rate', 'saturation_stress', 'yield_stress'} <= {'G', 'K', 'alpha', 'hardening', 'plastic_strain', 'saturation_rate', ...} and 7.11709346100216e-05 <= 1e-06)
+E        +  where {'G', 'K', 'hardening', 'saturation_rate', 'saturation_stress', 'yield_stress'} = set(('K', 'G', 'yield_stress', 'hardening', 'saturation_stress', 'saturation_rate'))
+E        +    where ('K', 'G', 'yield_stress', 'hardening', 'saturation_stress', 'saturation_rate') = <toporlogy.core.update_derivative.UpdateDerivative object at 0x7fcee21b59c0>.names
+E        +  and   7.11709346100216e-05 = max(dict_values([1.1647580044441418e-12, 1.2009082366549071e-12, 3.9013261832518213e-11, 7.11709346100216e-05, 3.8605588861495146e-12, 1.0272959377761191e-12, 1.4655495099627802e-10, 2.035391708497381e-12, 1.0498549346359053e-11]))
+E        +    where dict_values([1.1647580044441418e-12, 1.2009082366549071e-12, 3.9013261832518213e-11, 7.11709346100216e-05, 3.8605588861495146e-12, 1.0272959377761191e-12, 1.4655495099627802e-10, 2.035391708497381e-12, 1.0498549346359053e-11]) = <built-in method values of dict object at 0x7fcedfd01840>()
+E        +      where <built-in method values of dict object at 0x7fcedfd01840> = {'strain': 1.1647580044441418e-12, 'plastic_strain': 1.2009082366549071e-12, 'alpha': 3.9013261832518213e-11, 'K': 7.11709346100216e-05, ...}.values
+
+tests/toporlogy/test_update_derivative.py:201: AssertionError
+_______________ test_dc3_against_differences_of_the_law[Perzyna] _______________
+
+name = 'Perzyna'
+
+    @pytest.mark.parametrize("name", list(LAWS))
+    def test_dc3_against_differences_of_the_law(name: str) -> None:
+        """Strain, old state (field by field) and parameters, each in a random direction, at points that are not next to a
+        switch."""
+        model, kin, old, request, r = visited(name)
+        d, z, rng = derivative(name), U.StateVector(model), np.random.default_rng(5)
+        z0, make, values = z.pack(old, POINTS), *LAWS[name][:2]
+        keep = np.ones(POINTS, bool) if d.margin is None else np.abs(d.margin) > 2e-2
+        assert keep.sum() >= 0.6 * POINTS
+        e = float(np.abs(kin.grad).max())
+        out = {}
+        v = rng.normal(size=(POINTS, 3, 3))
+        v = e * 0.5 * (v + np.swapaxes(v, 1, 2))
+        ds, dz = d.jvp(strain=T.strain_to_voigt(v))
+        exact = np.concatenate([ds, dz], axis=1)
+        size = np.maximum(np.abs(exact).max(axis=0), 1e-300)
+        approx = [_difference(lambda t: _outputs(model, kin.grad + t * v, z0, z, request), h) for h in (1e-3, 3e-4, 1e-4)]
+        out["strain"] = _worst(exact, approx, keep, z, size)
+        for field, s, _, _ in z.fields:
+            scale = float(np.abs(z0[:, s]).max(initial=0.0))
+            if scale == 0.0 or field == "t_load":                            # a clock: its derivative is not offered
+                continue
+            w = np.zeros_like(z0)
+            w[:, s] = scale * rng.normal(size=w[:, s].shape) * (0.1 if field in ("alpha", "p_cr", "kappa", "damage") else 1.0)
+            ds, dz = d.jvp(state=z.unpack(w))
+            exact = np.concatenate([ds, dz], axis=1)
+            if not np.abs(exact).max() > 0.0:
+                continue
+            approx = [_difference(lambda t, w=w: _outputs(model, kin.grad, z0 + t * w, z, request), h)
+                      for h in (1e-3, 3e-4, 1e-4)]
+            out[field] = _worst(exact, approx, keep, z, np.maximum(np.abs(exact).max(axis=0), 1e-12 * size))
+        for i, p in enumerate(d.names):
+            if p not in values:                                                  # K and G of the unit law follow from ν
+                continue
+            th = np.zeros(len(d.names))
+            th[i] = values[p]
+            exact = np.concatenate(d.jvp(parameters=th), axis=1)
+            approx = [_difference(lambda t, p=p: _outputs(make({**values, p: values[p] * (1.0 + t)}), kin.grad, z0, z, request),
+                                  h) for h in (1e-3, 3e-4, 1e-4)]
+            out[p] = _worst(exact, approx, keep, z, np.maximum(np.abs(exact).max(axis=0), 1e-12 * size))
+        print(f"DC3 {name} ({keep.sum()} points): " + ", ".join(f"{k} {x:.1e}" for k, x in out.items()))
+>       assert set(d.names) <= {*out, "K", "G", "saturation_stress", "saturation_rate"} and max(out.values()) <= 1e-6
+E       AssertionError: assert ({'G', 'K', 'hardening', 'm', 'sigma_ref', 'tau0', ...} <= {'G', 'K', 'alpha', 'hardening', 'm', 'plastic_strain', ...} and 3.8571961118372945e-05 <= 1e-06)
+E        +  where {'G', 'K', 'hardening', 'm', 'sigma_ref', 'tau0', ...} = set(('K', 'G', 'yield_stress', 'hardening', 'tau0', 'sigma_ref', ...))
+E        +    where ('K', 'G', 'yield_stress', 'hardening', 'tau0', 'sigma_ref', ...) = <toporlogy.core.update_derivative.UpdateDerivative object at 0x7fcee21b5e90>.names
+E        +  and   3.8571961118372945e-05 = max(dict_values([3.4159323542241316e-12, 2.7011444310946737e-12, 2.7087551083329777e-10, 3.8571961118372945e-05, 6.1610925..., 2.4329717558432476e-12, 2.686647802383236e-11, 1.6973444683412543e-11, 2.518941767674556e-12, 3.071402619989992e-12]))
+E        +    where dict_values([3.4159323542241316e-12, 2.7011444310946737e-12, 2.7087551083329777e-10, 3.8571961118372945e-05, 6.1610925..., 2.4329717558432476e-12, 2.686647802383236e-11, 1.6973444683412543e-11, 2.518941767674556e-12, 3.071402619989992e-12]) = <built-in method values of dict object at 0x7fcedfd0b280>()
+E        +      where <built-in method values of dict object at 0x7fcedfd0b280> = {'strain': 3.4159323542241316e-12, 'plastic_strain': 2.7011444310946737e-12, 'alpha': 2.7087551083329777e-10, 'K': 3.8571961118372945e-05, ...}.values
+
+tests/toporlogy/test_update_derivative.py:201: AssertionError
+____________ test_dc3_against_differences_of_the_law[Perzyna, slow] ____________
+
+name = 'Perzyna, slow'
+
+    @pytest.mark.parametrize("name", list(LAWS))
+    def test_dc3_against_differences_of_the_law(name: str) -> None:
+        """Strain, old state (field by field) and parameters, each in a random direction, at points that are not next to a
+        switch."""
+        model, kin, old, request, r = visited(name)
+        d, z, rng = derivative(name), U.StateVector(model), np.random.default_rng(5)
+        z0, make, values = z.pack(old, POINTS), *LAWS[name][:2]
+        keep = np.ones(POINTS, bool) if d.margin is None else np.abs(d.margin) > 2e-2
+        assert keep.sum() >= 0.6 * POINTS
+        e = float(np.abs(kin.grad).max())
+        out = {}
+        v = rng.normal(size=(POINTS, 3, 3))
+        v = e * 0.5 * (v + np.swapaxes(v, 1, 2))
+        ds, dz = d.jvp(strain=T.strain_to_voigt(v))
+        exact = np.concatenate([ds, dz], axis=1)
+        size = np.maximum(np.abs(exact).max(axis=0), 1e-300)
+        approx = [_difference(lambda t: _outputs(model, kin.grad + t * v, z0, z, request), h) for h in (1e-3, 3e-4, 1e-4)]
+        out["strain"] = _worst(exact, approx, keep, z, size)
+        for field, s, _, _ in z.fields:
+            scale = float(np.abs(z0[:, s]).max(initial=0.0))
+            if scale == 0.0 or field == "t_load":                            # a clock: its derivative is not offered
+                continue
+            w = np.zeros_like(z0)
+            w[:, s] = scale * rng.normal(size=w[:, s].shape) * (0.1 if field in ("alpha", "p_cr", "kappa", "damage") else 1.0)
+            ds, dz = d.jvp(state=z.unpack(w))
+            exact = np.concatenate([ds, dz], axis=1)
+            if not np.abs(exact).max() > 0.0:
+                continue
+            approx = [_difference(lambda t, w=w: _outputs(model, kin.grad, z0 + t * w, z, request), h)
+                      for h in (1e-3, 3e-4, 1e-4)]
+            out[field] = _worst(exact, approx, keep, z, np.maximum(np.abs(exact).max(axis=0), 1e-12 * size))
+        for i, p in enumerate(d.names):
+            if p not in values:                                                  # K and G of the unit law follow from ν
+                continue
+            th = np.zeros(len(d.names))
+            th[i] = values[p]
+            exact = np.concatenate(d.jvp(parameters=th), axis=1)
+            approx = [_difference(lambda t, p=p: _outputs(make({**values, p: values[p] * (1.0 + t)}), kin.grad, z0, z, request),
+                                  h) for h in (1e-3, 3e-4, 1e-4)]
+            out[p] = _worst(exact, approx, keep, z, np.maximum(np.abs(exact).max(axis=0), 1e-12 * size))
+        print(f"DC3 {name} ({keep.sum()} points): " + ", ".join(f"{k} {x:.1e}" for k, x in out.items()))
+>       assert set(d.names) <= {*out, "K", "G", "saturation_stress", "saturation_rate"} and max(out.values()) <= 1e-6
+E       AssertionError: assert ({'G', 'K', 'hardening', 'm', 'sigma_ref', 'tau0', ...} <= {'G', 'K', 'alpha', 'hardening', 'm', 'plastic_strain', ...} and 5.1974698906439295e-05 <= 1e-06)
+E        +  where {'G', 'K', 'hardening', 'm', 'sigma_ref', 'tau0', ...} = set(('K', 'G', 'yield_stress', 'hardening', 'tau0', 'sigma_ref', ...))
+E        +    where ('K', 'G', 'yield_stress', 'hardening', 'tau0', 'sigma_ref', ...) = <toporlogy.core.update_derivative.UpdateDerivative object at 0x7fcee20739d0>.names
+E        +  and   5.1974698906439295e-05 = max(dict_values([1.1326082971567175e-12, 9.803586467419717e-13, 1.759778708162349e-10, 5.1974698906439295e-05, 3.908460005....2426924341801205e-12, 3.9879525763017847e-11, 2.5157324226384987e-10, 5.4655251829693006e-11, 1.3625286762644684e-11]))
+E        +    where dict_values([1.1326082971567175e-12, 9.803586467419717e-13, 1.759778708162349e-10, 5.1974698906439295e-05, 3.908460005....2426924341801205e-12, 3.9879525763017847e-11, 2.5157324226384987e-10, 5.4655251829693006e-11, 1.3625286762644684e-11]) = <built-in method values of dict object at 0x7fcedfd20cc0>()
+E        +      where <built-in method values of dict object at 0x7fcedfd20cc0> = {'strain': 1.1326082971567175e-12, 'plastic_strain': 9.803586467419717e-13, 'alpha': 1.759778708162349e-10, 'K': 5.1974698906439295e-05, ...}.values
+
+tests/toporlogy/test_update_derivative.py:201: AssertionError
+______________ test_dc3_against_differences_of_the_law[Chaboche] _______________
+
+name = 'Chaboche'
+
+    @pytest.mark.parametrize("name", list(LAWS))
+    def test_dc3_against_differences_of_the_law(name: str) -> None:
+        """Strain, old state (field by field) and parameters, each in a random direction, at points that are not next to a
+        switch."""
+        model, kin, old, request, r = visited(name)
+        d, z, rng = derivative(name), U.StateVector(model), np.random.default_rng(5)
+        z0, make, values = z.pack(old, POINTS), *LAWS[name][:2]
+        keep = np.ones(POINTS, bool) if d.margin is None else np.abs(d.margin) > 2e-2
+        assert keep.sum() >= 0.6 * POINTS
+        e = float(np.abs(kin.grad).max())
+        out = {}
+        v = rng.normal(size=(POINTS, 3, 3))
+        v = e * 0.5 * (v + np.swapaxes(v, 1, 2))
+        ds, dz = d.jvp(strain=T.strain_to_voigt(v))
+        exact = np.concatenate([ds, dz], axis=1)
+        size = np.maximum(np.abs(exact).max(axis=0), 1e-300)
+        approx = [_difference(lambda t: _outputs(model, kin.grad + t * v, z0, z, request), h) for h in (1e-3, 3e-4, 1e-4)]
+        out["strain"] = _worst(exact, approx, keep, z, size)
+        for field, s, _, _ in z.fields:
+            scale = float(np.abs(z0[:, s]).max(initial=0.0))
+            if scale == 0.0 or field == "t_load":                            # a clock: its derivative is not offered
+                continue
+            w = np.zeros_like(z0)
+            w[:, s] = scale * rng.normal(size=w[:, s].shape) * (0.1 if field in ("alpha", "p_cr", "kappa", "damage") else 1.0)
+            ds, dz = d.jvp(state=z.unpack(w))
+            exact = np.concatenate([ds, dz], axis=1)
+            if not np.abs(exact).max() > 0.0:
+                continue
+            approx = [_difference(lambda t, w=w: _outputs(model, kin.grad, z0 + t * w, z, request), h)
+                      for h in (1e-3, 3e-4, 1e-4)]
+            out[field] = _worst(exact, approx, keep, z, np.maximum(np.abs(exact).max(axis=0), 1e-12 * size))
+        for i, p in enumerate(d.names):
+            if p not in values:                                                  # K and G of the unit law follow from ν
+                continue
+            th = np.zeros(len(d.names))
+            th[i] = values[p]
+            exact = np.concatenate(d.jvp(parameters=th), axis=1)
+            approx = [_difference(lambda t, p=p: _outputs(make({**values, p: values[p] * (1.0 + t)}), kin.grad, z0, z, request),
+                                  h) for h in (1e-3, 3e-4, 1e-4)]
+            out[p] = _worst(exact, approx, keep, z, np.maximum(np.abs(exact).max(axis=0), 1e-12 * size))
+        print(f"DC3 {name} ({keep.sum()} points): " + ", ".join(f"{k} {x:.1e}" for k, x in out.items()))
+>       assert set(d.names) <= {*out, "K", "G", "saturation_stress", "saturation_rate"} and max(out.values()) <= 1e-6
+E       AssertionError: assert ({'C_1', 'C_2', 'G', 'K', 'Q', 'b', ...} <= {'C_1', 'C_2', 'G', 'K', 'Q', 'alpha', ...} and 0.6598053597139039 <= 1e-06)
+E        +  where {'C_1', 'C_2', 'G', 'K', 'Q', 'b', ...} = set(('K', 'G', 'yield_stress', 'Q', 'b', 'C_1', ...))
+E        +    where ('K', 'G', 'yield_stress', 'Q', 'b', 'C_1', ...) = <toporlogy.core.update_derivative.UpdateDerivative object at 0x7fcee2071bd0>.names
+E        +  and   0.6598053597139039 = max(dict_values([4.2756198355740414e-12, 1.3519548153504115e-12, 1.0347797955254061e-09, 0.6598053597139039, 0.00010630408...2.084600384204751e-10, 1.0147573922576658e-11, 3.3635528434604174e-11, 1.3449887072345472e-11, 1.2229997612687045e-10]))
+E        +    where dict_values([4.2756198355740414e-12, 1.3519548153504115e-12, 1.0347797955254061e-09, 0.6598053597139039, 0.00010630408...2.084600384204751e-10, 1.0147573922576658e-11, 3.3635528434604174e-11, 1.3449887072345472e-11, 1.2229997612687045e-10]) = <built-in method values of dict object at 0x7fcedfd16800>()
+E        +      where <built-in method values of dict object at 0x7fcedfd16800> = {'strain': 4.2756198355740414e-12, 'plastic_strain': 1.3519548153504115e-12, 'alpha': 1.0347797955254061e-09, 'backstress': 0.6598053597139039, ...}.values
+
+tests/toporlogy/test_update_derivative.py:201: AssertionError
+_______________ test_dc3_against_differences_of_the_law[Hill48] ________________
+
+name = 'Hill48'
+
+    @pytest.mark.parametrize("name", list(LAWS))
+    def test_dc3_against_differences_of_the_law(name: str) -> None:
+        """Strain, old state (field by field) and parameters, each in a random direction, at points that are not next to a
+        switch."""
+        model, kin, old, request, r = visited(name)
+        d, z, rng = derivative(name), U.StateVector(model), np.random.default_rng(5)
+        z0, make, values = z.pack(old, POINTS), *LAWS[name][:2]
+        keep = np.ones(POINTS, bool) if d.margin is None else np.abs(d.margin) > 2e-2
+        assert keep.sum() >= 0.6 * POINTS
+        e = float(np.abs(kin.grad).max())
+        out = {}
+        v = rng.normal(size=(POINTS, 3, 3))
+        v = e * 0.5 * (v + np.swapaxes(v, 1, 2))
+        ds, dz = d.jvp(strain=T.strain_to_voigt(v))
+        exact = np.concatenate([ds, dz], axis=1)
+        size = np.maximum(np.abs(exact).max(axis=0), 1e-300)
+        approx = [_difference(lambda t: _outputs(model, kin.grad + t * v, z0, z, request), h) for h in (1e-3, 3e-4, 1e-4)]
+        out["strain"] = _worst(exact, approx, keep, z, size)
+        for field, s, _, _ in z.fields:
+            scale = float(np.abs(z0[:, s]).max(initial=0.0))
+            if scale == 0.0 or field == "t_load":                            # a clock: its derivative is not offered
+                continue
+            w = np.zeros_like(z0)
+            w[:, s] = scale * rng.normal(size=w[:, s].shape) * (0.1 if field in ("alpha", "p_cr", "kappa", "damage") else 1.0)
+            ds, dz = d.jvp(state=z.unpack(w))
+            exact = np.concatenate([ds, dz], axis=1)
+            if not np.abs(exact).max() > 0.0:
+                continue
+            approx = [_difference(lambda t, w=w: _outputs(model, kin.grad, z0 + t * w, z, request), h)
+                      for h in (1e-3, 3e-4, 1e-4)]
+            out[field] = _worst(exact, approx, keep, z, np.maximum(np.abs(exact).max(axis=0), 1e-12 * size))
+        for i, p in enumerate(d.names):
+            if p not in values:                                                  # K and G of the unit law follow from ν
+                continue
+            th = np.zeros(len(d.names))
+            th[i] = values[p]
+            exact = np.concatenate(d.jvp(parameters=th), axis=1)
+            approx = [_difference(lambda t, p=p: _outputs(make({**values, p: values[p] * (1.0 + t)}), kin.grad, z0, z, request),
+                                  h) for h in (1e-3, 3e-4, 1e-4)]
+            out[p] = _worst(exact, approx, keep, z, np.maximum(np.abs(exact).max(axis=0), 1e-12 * size))
+        print(f"DC3 {name} ({keep.sum()} points): " + ", ".join(f"{k} {x:.1e}" for k, x in out.items()))
+>       assert set(d.names) <= {*out, "K", "G", "saturation_stress", "saturation_rate"} and max(out.values()) <= 1e-6
+E       AssertionError: assert ({'G', 'K', 'hardening', 'yield_stress'} <= {'G', 'K', 'alpha', 'hardening', 'plastic_strain', 'saturation_rate', ...} and 0.06698838895534746 <= 1e-06)
+E        +  where {'G', 'K', 'hardening', 'yield_stress'} = set(('K', 'G', 'yield_stress', 'hardening'))
+E        +    where ('K', 'G', 'yield_stress', 'hardening') = <toporlogy.core.update_derivative.UpdateDerivative object at 0x7fcee2071db0>.names
+E        +  and   0.06698838895534746 = max(dict_values([1.3521613480589615e-12, 1.793857897257952e-12, 3.5381324537185364e-10, 0.06698838895534746, 4.228254254684624e-12, 2.0624772154596416e-12, 6.276322149860138e-11]))
+E        +    where dict_values([1.3521613480589615e-12, 1.793857897257952e-12, 3.5381324537185364e-10, 0.06698838895534746, 4.228254254684624e-12, 2.0624772154596416e-12, 6.276322149860138e-11]) = <built-in method values of dict object at 0x7fcedfd24b80>()
+E        +      where <built-in method values of dict object at 0x7fcedfd24b80> = {'strain': 1.3521613480589615e-12, 'plastic_strain': 1.793857897257952e-12, 'alpha': 3.5381324537185364e-10, 'K': 0.06698838895534746, ...}.values
+
+tests/toporlogy/test_update_derivative.py:201: AssertionError
+_____________ test_dc3_against_differences_of_the_law[NortonCreep] _____________
+
+name = 'NortonCreep'
+
+    @pytest.mark.parametrize("name", list(LAWS))
+    def test_dc3_against_differences_of_the_law(name: str) -> None:
+        """Strain, old state (field by field) and parameters, each in a random direction, at points that are not next to a
+        switch."""
+        model, kin, old, request, r = visited(name)
+        d, z, rng = derivative(name), U.StateVector(model), np.random.default_rng(5)
+        z0, make, values = z.pack(old, POINTS), *LAWS[name][:2]
+        keep = np.ones(POINTS, bool) if d.margin is None else np.abs(d.margin) > 2e-2
+        assert keep.sum() >= 0.6 * POINTS
+        e = float(np.abs(kin.grad).max())
+        out = {}
+        v = rng.normal(size=(POINTS, 3, 3))
+        v = e * 0.5 * (v + np.swapaxes(v, 1, 2))
+        ds, dz = d.jvp(strain=T.strain_to_voigt(v))
+        exact = np.concatenate([ds, dz], axis=1)
+        size = np.maximum(np.abs(exact).max(axis=0), 1e-300)
+        approx = [_difference(lambda t: _outputs(model, kin.grad + t * v, z0, z, request), h) for h in (1e-3, 3e-4, 1e-4)]
+        out["strain"] = _worst(exact, approx, keep, z, size)
+        for field, s, _, _ in z.fields:
+            scale = float(np.abs(z0[:, s]).max(initial=0.0))
+            if scale == 0.0 or field == "t_load":                            # a clock: its derivative is not offered
+                continue
+            w = np.zeros_like(z0)
+            w[:, s] = scale * rng.normal(size=w[:, s].shape) * (0.1 if field in ("alpha", "p_cr", "kappa", "damage") else 1.0)
+            ds, dz = d.jvp(state=z.unpack(w))
+            exact = np.concatenate([ds, dz], axis=1)
+            if not np.abs(exact).max() > 0.0:
+                continue
+            approx = [_difference(lambda t, w=w: _outputs(model, kin.grad, z0 + t * w, z, request), h)
+                      for h in (1e-3, 3e-4, 1e-4)]
+            out[field] = _worst(exact, approx, keep, z, np.maximum(np.abs(exact).max(axis=0), 1e-12 * size))
+        for i, p in enumerate(d.names):
+            if p not in values:                                                  # K and G of the unit law follow from ν
+                continue
+            th = np.zeros(len(d.names))
+            th[i] = values[p]
+            exact = np.concatenate(d.jvp(parameters=th), axis=1)
+            approx = [_difference(lambda t, p=p: _outputs(make({**values, p: values[p] * (1.0 + t)}), kin.grad, z0, z, request),
+                                  h) for h in (1e-3, 3e-4, 1e-4)]
+            out[p] = _worst(exact, approx, keep, z, np.maximum(np.abs(exact).max(axis=0), 1e-12 * size))
+        print(f"DC3 {name} ({keep.sum()} points): " + ", ".join(f"{k} {x:.1e}" for k, x in out.items()))
+>       assert set(d.names) <= {*out, "K", "G", "saturation_stress", "saturation_rate"} and max(out.values()) <= 1e-6
+E       AssertionError: assert ({'A', 'G', 'K', 'n', 'sigma_ref'} <= {'A', 'G', 'K', 'creep_strain', 'n', 'p_cr', ...} and 0.7157537318217404 <= 1e-06)
+E        +  where {'A', 'G', 'K', 'n', 'sigma_ref'} = set(('K', 'G', 'A', 'sigma_ref', 'n'))
+E        +    where ('K', 'G', 'A', 'sigma_ref', 'n') = <toporlogy.core.update_derivative.UpdateDerivative object at 0x7fcee2072df0>.names
+E        +  and   0.7157537318217404 = max(dict_values([1.9494331148691106e-11, 0.7157537318217404, 0.00011697499352501751, 0.00010348204831843483, 8.669327290166826e-12, 8.53120800533554e-12, 3.785907649136219e-12, 9.076937728788841e-12]))
+E        +    where dict_values([1.9494331148691106e-11, 0.7157537318217404, 0.00011697499352501751, 0.00010348204831843483, 8.669327290166826e-12, 8.53120800533554e-12, 3.785907649136219e-12, 9.076937728788841e-12]) = <built-in method values of dict object at 0x7fcedfd35f80>()
+E        +      where <built-in method values of dict object at 0x7fcedfd35f80> = {'strain': 1.9494331148691106e-11, 'creep_strain': 0.7157537318217404, 'p_cr': 0.00011697499352501751, 'K': 0.00010348204831843483, ...}.values
+
+tests/toporlogy/test_update_derivative.py:201: AssertionError
+_______ test_dc3_against_differences_of_the_law[NortonCreep, Arrhenius] ________
+
+name = 'NortonCreep, Arrhenius'
+
+    @pytest.mark.parametrize("name", list(LAWS))
+    def test_dc3_against_differences_of_the_law(name: str) -> None:
+        """Strain, old state (field by field) and parameters, each in a random direction, at points that are not next to a
+        switch."""
+        model, kin, old, request, r = visited(name)
+        d, z, rng = derivative(name), U.StateVector(model), np.random.default_rng(5)
+        z0, make, values = z.pack(old, POINTS), *LAWS[name][:2]
+        keep = np.ones(POINTS, bool) if d.margin is None else np.abs(d.margin) > 2e-2
+        assert keep.sum() >= 0.6 * POINTS
+        e = float(np.abs(kin.grad).max())
+        out = {}
+        v = rng.normal(size=(POINTS, 3, 3))
+        v = e * 0.5 * (v + np.swapaxes(v, 1, 2))
+        ds, dz = d.jvp(strain=T.strain_to_voigt(v))
+        exact = np.concatenate([ds, dz], axis=1)
+        size = np.maximum(np.abs(exact).max(axis=0), 1e-300)
+        approx = [_difference(lambda t: _outputs(model, kin.grad + t * v, z0, z, request), h) for h in (1e-3, 3e-4, 1e-4)]
+        out["strain"] = _worst(exact, approx, keep, z, size)
+        for field, s, _, _ in z.fields:
+            scale = float(np.abs(z0[:, s]).max(initial=0.0))
+            if scale == 0.0 or field == "t_load":                            # a clock: its derivative is not offered
+                continue
+            w = np.zeros_like(z0)
+            w[:, s] = scale * rng.normal(size=w[:, s].shape) * (0.1 if field in ("alpha", "p_cr", "kappa", "damage") else 1.0)
+            ds, dz = d.jvp(state=z.unpack(w))
+            exact = np.concatenate([ds, dz], axis=1)
+            if not np.abs(exact).max() > 0.0:
+                continue
+            approx = [_difference(lambda t, w=w: _outputs(model, kin.grad, z0 + t * w, z, request), h)
+                      for h in (1e-3, 3e-4, 1e-4)]
+            out[field] = _worst(exact, approx, keep, z, np.maximum(np.abs(exact).max(axis=0), 1e-12 * size))
+        for i, p in enumerate(d.names):
+            if p not in values:                                                  # K and G of the unit law follow from ν
+                continue
+            th = np.zeros(len(d.names))
+            th[i] = values[p]
+            exact = np.concatenate(d.jvp(parameters=th), axis=1)
+            approx = [_difference(lambda t, p=p: _outputs(make({**values, p: values[p] * (1.0 + t)}), kin.grad, z0, z, request),
+                                  h) for h in (1e-3, 3e-4, 1e-4)]
+            out[p] = _worst(exact, approx, keep, z, np.maximum(np.abs(exact).max(axis=0), 1e-12 * size))
+        print(f"DC3 {name} ({keep.sum()} points): " + ", ".join(f"{k} {x:.1e}" for k, x in out.items()))
+>       assert set(d.names) <= {*out, "K", "G", "saturation_stress", "saturation_rate"} and max(out.values()) <= 1e-6
+E       AssertionError: assert ({'A', 'G', 'K', 'n', 'sigma_ref'} <= {'A', 'G', 'K', 'creep_strain', 'n', 'p_cr', ...} and 0.6630808962714643 <= 1e-06)
+E        +  where {'A', 'G', 'K', 'n', 'sigma_ref'} = set(('K', 'G', 'A', 'sigma_ref', 'n'))
+E        +    where ('K', 'G', 'A', 'sigma_ref', 'n') = <toporlogy.core.update_derivative.UpdateDerivative object at 0x7fcee2071450>.names
+E        +  and   0.6630808962714643 = max(dict_values([5.10916980949734e-12, 0.6630808962714643, 9.700147164654517e-05, 5.3889454542298134e-05, 6.8710665846455946e-12, 6.556746062930112e-12, 3.3082095041273847e-12, 8.26341726853711e-12]))
+E        +    where dict_values([5.10916980949734e-12, 0.6630808962714643, 9.700147164654517e-05, 5.3889454542298134e-05, 6.8710665846455946e-12, 6.556746062930112e-12, 3.3082095041273847e-12, 8.26341726853711e-12]) = <built-in method values of dict object at 0x7fcee1f2b700>()
+E        +      where <built-in method values of dict object at 0x7fcee1f2b700> = {'strain': 5.10916980949734e-12, 'creep_strain': 0.6630808962714643, 'p_cr': 9.700147164654517e-05, 'K': 5.3889454542298134e-05, ...}.values
+
+tests/toporlogy/test_update_derivative.py:201: AssertionError
+______ test_dc3_against_differences_of_the_law[NortonBaileyCreep, strain] ______
+
+name = 'NortonBaileyCreep, strain'
+
+    @pytest.mark.parametrize("name", list(LAWS))
+    def test_dc3_against_differences_of_the_law(name: str) -> None:
+        """Strain, old state (field by field) and parameters, each in a random direction, at points that are not next to a
+        switch."""
+        model, kin, old, request, r = visited(name)
+        d, z, rng = derivative(name), U.StateVector(model), np.random.default_rng(5)
+        z0, make, values = z.pack(old, POINTS), *LAWS[name][:2]
+        keep = np.ones(POINTS, bool) if d.margin is None else np.abs(d.margin) > 2e-2
+        assert keep.sum() >= 0.6 * POINTS
+        e = float(np.abs(kin.grad).max())
+        out = {}
+        v = rng.normal(size=(POINTS, 3, 3))
+        v = e * 0.5 * (v + np.swapaxes(v, 1, 2))
+        ds, dz = d.jvp(strain=T.strain_to_voigt(v))
+        exact = np.concatenate([ds, dz], axis=1)
+        size = np.maximum(np.abs(exact).max(axis=0), 1e-300)
+        approx = [_difference(lambda t: _outputs(model, kin.grad + t * v, z0, z, request), h) for h in (1e-3, 3e-4, 1e-4)]
+        out["strain"] = _worst(exact, approx, keep, z, size)
+        for field, s, _, _ in z.fields:
+            scale = float(np.abs(z0[:, s]).max(initial=0.0))
+            if scale == 0.0 or field == "t_load":                            # a clock: its derivative is not offered
+                continue
+            w = np.zeros_like(z0)
+            w[:, s] = scale * rng.normal(size=w[:, s].shape) * (0.1 if field in ("alpha", "p_cr", "kappa", "damage") else 1.0)
+            ds, dz = d.jvp(state=z.unpack(w))
+            exact = np.concatenate([ds, dz], axis=1)
+            if not np.abs(exact).max() > 0.0:
+                continue
+            approx = [_difference(lambda t, w=w: _outputs(model, kin.grad, z0 + t * w, z, request), h)
+                      for h in (1e-3, 3e-4, 1e-4)]
+            out[field] = _worst(exact, approx, keep, z, np.maximum(np.abs(exact).max(axis=0), 1e-12 * size))
+        for i, p in enumerate(d.names):
+            if p not in values:                                                  # K and G of the unit law follow from ν
+                continue
+            th = np.zeros(len(d.names))
+            th[i] = values[p]
+            exact = np.concatenate(d.jvp(parameters=th), axis=1)
+            approx = [_difference(lambda t, p=p: _outputs(make({**values, p: values[p] * (1.0 + t)}), kin.grad, z0, z, request),
+                                  h) for h in (1e-3, 3e-4, 1e-4)]
+            out[p] = _worst(exact, approx, keep, z, np.maximum(np.abs(exact).max(axis=0), 1e-12 * size))
+        print(f"DC3 {name} ({keep.sum()} points): " + ", ".join(f"{k} {x:.1e}" for k, x in out.items()))
+>       assert set(d.names) <= {*out, "K", "G", "saturation_stress", "saturation_rate"} and max(out.values()) <= 1e-6
+E       AssertionError: assert ({'B', 'G', 'K', 'n', 'sigma_ref'} <= {'B', 'G', 'K', 'creep_strain', 'n', 'p_cr', ...} and 0.7318178977606906 <= 1e-06)
+E        +  where {'B', 'G', 'K', 'n', 'sigma_ref'} = set(('K', 'G', 'B', 'sigma_ref', 'n'))
+E        +    where ('K', 'G', 'B', 'sigma_ref', 'n') = <toporlogy.core.update_derivative.UpdateDerivative object at 0x7fcee221d630>.names
+E        +  and   0.7318178977606906 = max(dict_values([8.235333114213617e-12, 0.7318178977606906, 1.4588124334477396e-10, 8.912149749996966e-05, 6.267425733830458e-12, 3.688422125312628e-12, 3.858579278935924e-12, 5.926239263819952e-12]))
+E        +    where dict_values([8.235333114213617e-12, 0.7318178977606906, 1.4588124334477396e-10, 8.912149749996966e-05, 6.267425733830458e-12, 3.688422125312628e-12, 3.858579278935924e-12, 5.926239263819952e-12]) = <built-in method values of dict object at 0x7fcee1ee4780>()
+E        +      where <built-in method values of dict object at 0x7fcee1ee4780> = {'strain': 8.235333114213617e-12, 'creep_strain': 0.7318178977606906, 'p_cr': 1.4588124334477396e-10, 'K': 8.912149749996966e-05, ...}.values
+
+tests/toporlogy/test_update_derivative.py:201: AssertionError
+_______ test_dc3_against_differences_of_the_law[NortonBaileyCreep, time] _______
+
+name = 'NortonBaileyCreep, time'
+
+    @pytest.mark.parametrize("name", list(LAWS))
+    def test_dc3_against_differences_of_the_law(name: str) -> None:
+        """Strain, old state (field by field) and parameters, each in a random direction, at points that are not next to a
+        switch."""
+        model, kin, old, request, r = visited(name)
+        d, z, rng = derivative(name), U.StateVector(model), np.random.default_rng(5)
+        z0, make, values = z.pack(old, POINTS), *LAWS[name][:2]
+        keep = np.ones(POINTS, bool) if d.margin is None else np.abs(d.margin) > 2e-2
+        assert keep.sum() >= 0.6 * POINTS
+        e = float(np.abs(kin.grad).max())
+        out = {}
+        v = rng.normal(size=(POINTS, 3, 3))
+        v = e * 0.5 * (v + np.swapaxes(v, 1, 2))
+        ds, dz = d.jvp(strain=T.strain_to_voigt(v))
+        exact = np.concatenate([ds, dz], axis=1)
+        size = np.maximum(np.abs(exact).max(axis=0), 1e-300)
+        approx = [_difference(lambda t: _outputs(model, kin.grad + t * v, z0, z, request), h) for h in (1e-3, 3e-4, 1e-4)]
+        out["strain"] = _worst(exact, approx, keep, z, size)
+        for field, s, _, _ in z.fields:
+            scale = float(np.abs(z0[:, s]).max(initial=0.0))
+            if scale == 0.0 or field == "t_load":                            # a clock: its derivative is not offered
+                continue
+            w = np.zeros_like(z0)
+            w[:, s] = scale * rng.normal(size=w[:, s].shape) * (0.1 if field in ("alpha", "p_cr", "kappa", "damage") else 1.0)
+            ds, dz = d.jvp(state=z.unpack(w))
+            exact = np.concatenate([ds, dz], axis=1)
+            if not np.abs(exact).max() > 0.0:
+                continue
+            approx = [_difference(lambda t, w=w: _outputs(model, kin.grad, z0 + t * w, z, request), h)
+                      for h in (1e-3, 3e-4, 1e-4)]
+            out[field] = _worst(exact, approx, keep, z, np.maximum(np.abs(exact).max(axis=0), 1e-12 * size))
+        for i, p in enumerate(d.names):
+            if p not in values:                                                  # K and G of the unit law follow from ν
+                continue
+            th = np.zeros(len(d.names))
+            th[i] = values[p]
+            exact = np.concatenate(d.jvp(parameters=th), axis=1)
+            approx = [_difference(lambda t, p=p: _outputs(make({**values, p: values[p] * (1.0 + t)}), kin.grad, z0, z, request),
+                                  h) for h in (1e-3, 3e-4, 1e-4)]
+            out[p] = _worst(exact, approx, keep, z, np.maximum(np.abs(exact).max(axis=0), 1e-12 * size))
+        print(f"DC3 {name} ({keep.sum()} points): " + ", ".join(f"{k} {x:.1e}" for k, x in out.items()))
+>       assert set(d.names) <= {*out, "K", "G", "saturation_stress", "saturation_rate"} and max(out.values()) <= 1e-6
+E       AssertionError: assert ({'B', 'G', 'K', 'n', 'sigma_ref'} <= {'B', 'G', 'K', 'creep_strain', 'n', 'p_cr', ...} and 0.6138064839791202 <= 1e-06)
+E        +  where {'B', 'G', 'K', 'n', 'sigma_ref'} = set(('K', 'G', 'B', 'sigma_ref', 'n'))
+E        +    where ('K', 'G', 'B', 'sigma_ref', 'n') = <toporlogy.core.update_derivative.UpdateDerivative object at 0x7fcee221e490>.names
+E        +  and   0.6138064839791202 = max(dict_values([8.534871594900753e-12, 0.6138064839791202, 0.00016467877319592726, 7.417130602969702e-05, 3.4210717010590964e-12, 5.356832697830275e-12, 1.6064827501642598e-12, 5.654855778725398e-12]))
+E        +    where dict_values([8.534871594900753e-12, 0.6138064839791202, 0.00016467877319592726, 7.417130602969702e-05, 3.4210717010590964e-12, 5.356832697830275e-12, 1.6064827501642598e-12, 5.654855778725398e-12]) = <built-in method values of dict object at 0x7fcedfd42280>()
+E        +      where <built-in method values of dict object at 0x7fcedfd42280> = {'strain': 8.534871594900753e-12, 'creep_strain': 0.6138064839791202, 'p_cr': 0.00016467877319592726, 'K': 7.417130602969702e-05, ...}.values
+
+tests/toporlogy/test_update_derivative.py:201: AssertionError
+___________ test_dc3_against_differences_of_the_law[CreepPlasticJ2] ____________
+
+name = 'CreepPlasticJ2'
+
+    @pytest.mark.parametrize("name", list(LAWS))
+    def test_dc3_against_differences_of_the_law(name: str) -> None:
+        """Strain, old state (field by field) and parameters, each in a random direction, at points that are not next to a
+        switch."""
+        model, kin, old, request, r = visited(name)
+        d, z, rng = derivative(name), U.StateVector(model), np.random.default_rng(5)
+        z0, make, values = z.pack(old, POINTS), *LAWS[name][:2]
+        keep = np.ones(POINTS, bool) if d.margin is None else np.abs(d.margin) > 2e-2
+        assert keep.sum() >= 0.6 * POINTS
+        e = float(np.abs(kin.grad).max())
+        out = {}
+        v = rng.normal(size=(POINTS, 3, 3))
+        v = e * 0.5 * (v + np.swapaxes(v, 1, 2))
+        ds, dz = d.jvp(strain=T.strain_to_voigt(v))
+        exact = np.concatenate([ds, dz], axis=1)
+        size = np.maximum(np.abs(exact).max(axis=0), 1e-300)
+        approx = [_difference(lambda t: _outputs(model, kin.grad + t * v, z0, z, request), h) for h in (1e-3, 3e-4, 1e-4)]
+        out["strain"] = _worst(exact, approx, keep, z, size)
+        for field, s, _, _ in z.fields:
+            scale = float(np.abs(z0[:, s]).max(initial=0.0))
+            if scale == 0.0 or field == "t_load":                            # a clock: its derivative is not offered
+                continue
+            w = np.zeros_like(z0)
+            w[:, s] = scale * rng.normal(size=w[:, s].shape) * (0.1 if field in ("alpha", "p_cr", "kappa", "damage") else 1.0)
+            ds, dz = d.jvp(state=z.unpack(w))
+            exact = np.concatenate([ds, dz], axis=1)
+            if not np.abs(exact).max() > 0.0:
+                continue
+            approx = [_difference(lambda t, w=w: _outputs(model, kin.grad, z0 + t * w, z, request), h)
+                      for h in (1e-3, 3e-4, 1e-4)]
+            out[field] = _worst(exact, approx, keep, z, np.maximum(np.abs(exact).max(axis=0), 1e-12 * size))
+        for i, p in enumerate(d.names):
+            if p not in values:                                                  # K and G of the unit law follow from ν
+                continue
+            th = np.zeros(len(d.names))
+            th[i] = values[p]
+            exact = np.concatenate(d.jvp(parameters=th), axis=1)
+            approx = [_difference(lambda t, p=p: _outputs(make({**values, p: values[p] * (1.0 + t)}), kin.grad, z0, z, request),
+                                  h) for h in (1e-3, 3e-4, 1e-4)]
+            out[p] = _worst(exact, approx, keep, z, np.maximum(np.abs(exact).max(axis=0), 1e-12 * size))
+        print(f"DC3 {name} ({keep.sum()} points): " + ", ".join(f"{k} {x:.1e}" for k, x in out.items()))
+>       assert set(d.names) <= {*out, "K", "G", "saturation_stress", "saturation_rate"} and max(out.values()) <= 1e-6
+E       AssertionError: assert ({'A', 'G', 'K', 'hardening', 'n', 'sigma_ref', ...} <= {'A', 'G', 'K', 'alpha', 'creep_strain', 'hardening', ...} and 0.7054919899095489 <= 1e-06)
+E        +  where {'A', 'G', 'K', 'hardening', 'n', 'sigma_ref', ...} = set(('K', 'G', 'A', 'sigma_ref', 'n', 'yield_stress', ...))
+E        +    where ('K', 'G', 'A', 'sigma_ref', 'n', 'yield_stress', ...) = <toporlogy.core.update_derivative.UpdateDerivative object at 0x7fcee221e670>.names
+E        +  and   0.7054919899095489 = max(dict_values([1.0877918390902673e-11, 0.5919746763189566, 0.00014492927895127418, 0.7054919899095489, 1.075040511407682... 5.2240213102948126e-12, 4.399189924136863e-12, 2.3892602065868028e-11, 1.0756978746415478e-12, 9.781287685381608e-11]))
+E        +    where dict_values([1.0877918390902673e-11, 0.5919746763189566, 0.00014492927895127418, 0.7054919899095489, 1.075040511407682... 5.2240213102948126e-12, 4.399189924136863e-12, 2.3892602065868028e-11, 1.0756978746415478e-12, 9.781287685381608e-11]) = <built-in method values of dict object at 0x7fcedfd42580>()
+E        +      where <built-in method values of dict object at 0x7fcedfd42580> = {'strain': 1.0877918390902673e-11, 'creep_strain': 0.5919746763189566, 'p_cr': 0.00014492927895127418, 'plastic_strain': 0.7054919899095489, ...}.values
+
+tests/toporlogy/test_update_derivative.py:201: AssertionError
+___________ test_dc3_against_differences_of_the_law[IsotropicDamage] ___________
+
+name = 'IsotropicDamage'
+
+    @pytest.mark.parametrize("name", list(LAWS))
+    def test_dc3_against_differences_of_the_law(name: str) -> None:
+        """Strain, old state (field by field) and parameters, each in a random direction, at points that are not next to a
+        switch."""
+        model, kin, old, request, r = visited(name)
+        d, z, rng = derivative(name), U.StateVector(model), np.random.default_rng(5)
+        z0, make, values = z.pack(old, POINTS), *LAWS[name][:2]
+        keep = np.ones(POINTS, bool) if d.margin is None else np.abs(d.margin) > 2e-2
+        assert keep.sum() >= 0.6 * POINTS
+        e = float(np.abs(kin.grad).max())
+        out = {}
+        v = rng.normal(size=(POINTS, 3, 3))
+        v = e * 0.5 * (v + np.swapaxes(v, 1, 2))
+        ds, dz = d.jvp(strain=T.strain_to_voigt(v))
+        exact = np.concatenate([ds, dz], axis=1)
+        size = np.maximum(np.abs(exact).max(axis=0), 1e-300)
+        approx = [_difference(lambda t: _outputs(model, kin.grad + t * v, z0, z, request), h) for h in (1e-3, 3e-4, 1e-4)]
+        out["strain"] = _worst(exact, approx, keep, z, size)
+        for field, s, _, _ in z.fields:
+            scale = float(np.abs(z0[:, s]).max(initial=0.0))
+            if scale == 0.0 or field == "t_load":                            # a clock: its derivative is not offered
+                continue
+            w = np.zeros_like(z0)
+            w[:, s] = scale * rng.normal(size=w[:, s].shape) * (0.1 if field in ("alpha", "p_cr", "kappa", "damage") else 1.0)
+            ds, dz = d.jvp(state=z.unpack(w))
+            exact = np.concatenate([ds, dz], axis=1)
+            if not np.abs(exact).max() > 0.0:
+                continue
+>           approx = [_difference(lambda t, w=w: _outputs(model, kin.grad, z0 + t * w, z, request), h)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                      for h in (1e-3, 3e-4, 1e-4)]
+
+tests/toporlogy/test_update_derivative.py:188: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/toporlogy/test_update_derivative.py:142: in _difference
+    return np.asarray((8.0 * (f(h) - f(-h)) - (f(2 * h) - f(-2 * h))) / (12.0 * h))
+                              ^^^^
+tests/toporlogy/test_update_derivative.py:188: in <lambda>
+    approx = [_difference(lambda t, w=w: _outputs(model, kin.grad, z0 + t * w, z, request), h)
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/toporlogy/test_update_derivative.py:146: in _outputs
+    u = model.evaluate(Kinematics(eps, "small"), None, z.unpack(state), request)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/core/damage.py:139: in evaluate
+    return small_strain_history_evaluate(self, kin, committed, request)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/core/constitutive.py:797: in small_strain_history_evaluate
+    u = model.update(eps, committed, request)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <toporlogy.core.damage.IsotropicDamage object at 0x7fcee20297f0>
+eps = array([[[ 1.30799231e-04, -1.77554239e-05, -1.15471632e-05],
+        [-1.77554239e-05,  1.23167257e-04, -1.43232885e-0...    [-2.24443589e-05, -5.52936212e-05,  5.98146586e-05],
+        [-3.92394417e-05,  5.98146586e-05, -7.03559852e-05]]])
+committed = {'kappa': array([1.52325631e-04, 2.68021145e-04, 2.36111881e-04, 1.23121311e-04,
+       3.02239534e-04, 4.42459142e-04...273e-01,  4.24830608e-05,  1.27422268e-01,
+        7.39548955e-01,  4.29582578e-01,  1.01715546e-01, -1.03472209e-04])}
+request = MaterialRequest(energy=False, tangent=True, tangent_kind='algorithmic', step=TimeStep(t=0.0, dt=0.0, temperature=None, temperature_prev=None))
+
+    def update(self, eps: np.ndarray, committed: Mapping[str, np.ndarray],
+               request: MaterialRequest = _DEFAULT_REQUEST) -> HistoryUpdate:
+        eps = np.asarray(eps, float)
+        n = len(eps)
+        kap_n = np.asarray(committed["kappa"], float).reshape(n)
+        d_n = np.asarray(committed["damage"], float).reshape(n)
+        if not (np.all(np.isfinite(kap_n)) and np.all(kap_n >= 0.0) and np.all(np.isfinite(d_n))
+                and np.all(d_n >= 0.0) and np.all(d_n <= 1.0 - self.k)):
+>           raise InadmissibleState(f"{self.name}: committed kappa must be >= 0 and damage in [0, 1 - k]")
+E           toporlogy.core.constitutive.InadmissibleState: isotropic_damage: committed kappa must be >= 0 and damage in [0, 1 - k]
+
+src/toporlogy/core/damage.py:149: InadmissibleState
+____________ test_dc3_against_differences_of_the_law[J2Plasticity] _____________
+
+name = 'J2Plasticity'
+
+    @pytest.mark.parametrize("name", list(LAWS))
+    def test_dc3_against_differences_of_the_law(name: str) -> None:
+        """Strain, old state (field by field) and parameters, each in a random direction, at points that are not next to a
+        switch."""
+        model, kin, old, request, r = visited(name)
+        d, z, rng = derivative(name), U.StateVector(model), np.random.default_rng(5)
+        z0, make, values = z.pack(old, POINTS), *LAWS[name][:2]
+        keep = np.ones(POINTS, bool) if d.margin is None else np.abs(d.margin) > 2e-2
+        assert keep.sum() >= 0.6 * POINTS
+        e = float(np.abs(kin.grad).max())
+        out = {}
+        v = rng.normal(size=(POINTS, 3, 3))
+        v = e * 0.5 * (v + np.swapaxes(v, 1, 2))
+        ds, dz = d.jvp(strain=T.strain_to_voigt(v))
+        exact = np.concatenate([ds, dz], axis=1)
+        size = np.maximum(np.abs(exact).max(axis=0), 1e-300)
+        approx = [_difference(lambda t: _outputs(model, kin.grad + t * v, z0, z, request), h) for h in (1e-3, 3e-4, 1e-4)]
+        out["strain"] = _worst(exact, approx, keep, z, size)
+        for field, s, _, _ in z.fields:
+            scale = float(np.abs(z0[:, s]).max(initial=0.0))
+            if scale == 0.0 or field == "t_load":                            # a clock: its derivative is not offered
+                continue
+            w = np.zeros_like(z0)
+            w[:, s] = scale * rng.normal(size=w[:, s].shape) * (0.1 if field in ("alpha", "p_cr", "kappa", "damage") else 1.0)
+            ds, dz = d.jvp(state=z.unpack(w))
+            exact = np.concatenate([ds, dz], axis=1)
+            if not np.abs(exact).max() > 0.0:
+                continue
+            approx = [_difference(lambda t, w=w: _outputs(model, kin.grad, z0 + t * w, z, request), h)
+                      for h in (1e-3, 3e-4, 1e-4)]
+            out[field] = _worst(exact, approx, keep, z, np.maximum(np.abs(exact).max(axis=0), 1e-12 * size))
+        for i, p in enumerate(d.names):
+            if p not in values:                                                  # K and G of the unit law follow from ν
+                continue
+            th = np.zeros(len(d.names))
+            th[i] = values[p]
+            exact = np.concatenate(d.jvp(parameters=th), axis=1)
+            approx = [_difference(lambda t, p=p: _outputs(make({**values, p: values[p] * (1.0 + t)}), kin.grad, z0, z, request),
+                                  h) for h in (1e-3, 3e-4, 1e-4)]
+            out[p] = _worst(exact, approx, keep, z, np.maximum(np.abs(exact).max(axis=0), 1e-12 * size))
+        print(f"DC3 {name} ({keep.sum()} points): " + ", ".join(f"{k} {x:.1e}" for k, x in out.items()))
+>       assert set(d.names) <= {*out, "K", "G", "saturation_stress", "saturation_rate"} and max(out.values()) <= 1e-6
+E       AssertionError: assert ({'G', 'K', 'hardening', 'yield_stress'} <= {'G', 'K', 'alpha', 'hardening', 'plastic_strain', 'saturation_rate', ...} and 0.6115800267045793 <= 1e-06)
+E        +  where {'G', 'K', 'hardening', 'yield_stress'} = set(('K', 'G', 'yield_stress', 'hardening'))
+E        +    where ('K', 'G', 'yield_stress', 'hardening') = <toporlogy.core.update_derivative.UpdateDerivative object at 0x7fcedfd4def0>.names
+E        +  and   0.6115800267045793 = max(dict_values([7.629390239446687e-13, 0.6115800267045793, 1.6558013280711022e-10, 7.425009488282578e-13, 2.4507115997846665e-11]))
+E        +    where dict_values([7.629390239446687e-13, 0.6115800267045793, 1.6558013280711022e-10, 7.425009488282578e-13, 2.4507115997846665e-11]) = <built-in method values of dict object at 0x7fcedfc3edc0>()
+E        +      where <built-in method values of dict object at 0x7fcedfc3edc0> = {'strain': 7.629390239446687e-13, 'plastic_strain': 0.6115800267045793, 'alpha': 1.6558013280711022e-10, 'yield_stress': 7.425009488282578e-13, ...}.values
+
+tests/toporlogy/test_update_derivative.py:201: AssertionError
+____________________ test_dc5_every_law_says_what_it_offers ____________________
+
+    def test_dc5_every_law_says_what_it_offers() -> None:
+        found: dict[str, set[str]] = {k: set() for k in METHODS}
+        for case in _laws.cases().values():
+            found[U.derivative_method(case.model)].add(type(case.model).__name__)
+>       assert found == METHODS and set().union(*found.values()) == _laws.contract_classes()
+E       AssertionError: assert ({'equations':...Hencky', ...}} == {'equations':...Hencky', ...}}
+E         
+E         Omitting 3 identical items, use -vv to show
+E         Use -v to get more diff and {'AdiabaticPe...icPoint', ...} == {'AdiabaticPe...icPoint', ...}
+E         
+E         Extra items in the left set:
+E         'Chaboche'
+E         Use -v to get more diff)
+
+tests/toporlogy/test_update_derivative.py:240: AssertionError
+___________________ test_dc8_the_closed_form_of_the_unit_law ___________________
+
+    def test_dc8_the_closed_form_of_the_unit_law() -> None:
+        model, kin, old, request, r = visited("J2Plasticity")
+        d, rng = derivative("J2Plasticity"), np.random.default_rng(8)
+        sb = rng.normal(size=(POINTS, 6))
+        zb = {"plastic_strain": rng.normal(size=(POINTS, 3, 3)), "alpha": rng.normal(size=POINTS)}
+        H, back = model.evaluate_vjp(kin, None, old, sb, zb)
+        e, z, _ = d.vjp(sb, zb)
+        w = np.array([1.0, 1.0, 1.0, 2.0, 2.0, 2.0])
+        assert np.abs(e * w - T.strain_to_voigt(H)).max() <= 1e-10 * np.abs(H).max()
+        want = d.state.pack(back, POINTS)
+>       assert np.abs(z - want).max() <= 1e-10 * np.abs(want).max()
+E       AssertionError: assert np.float64(2.559239942447885) <= (1e-10 * np.float64(3.325465544900235))
+E        +  where np.float64(2.559239942447885) = <built-in method max of numpy.ndarray object at 0x7fcedfdc5350>()
+E        +    where <built-in method max of numpy.ndarray object at 0x7fcedfdc5350> = array([[2.55923994e+00, 2.55923994e+00, 2.55923994e+00, 1.11022302e-16,\n        2.22044605e-16, 1.11022302e-16, 0.0000...05846067e-01, 8.05846067e-01, 8.05846067e-01, 4.44089210e-16,\n        1.11022302e-16, 8.32667268e-17, 5.55111512e-17]]).max
+E        +      where array([[2.55923994e+00, 2.55923994e+00, 2.55923994e+00, 1.11022302e-16,\n        2.22044605e-16, 1.11022302e-16, 0.0000...05846067e-01, 8.05846067e-01, 8.05846067e-01, 4.44089210e-16,\n        1.11022302e-16, 8.32667268e-17, 5.55111512e-17]]) = <ufunc 'absolute'>((array([[ 2.37399855e+00,  2.89382198e+00,  2.19903175e+00,\n         6.67573352e-01,  1.73262658e+00,  6.04606789e-01,\n...-1.01855627e+00, -2.62222838e+00,\n         1.11052070e+00,  3.23350710e-01,  4.32236493e-02,\n        -4.92683120e-01]]) - array([[-0.18524139,  0.33458204, -0.36020819,  0.66757335,  1.73262658,\n         0.60460679,  0.23287191],\n       [ 0...38835946],\n       [-0.03361827, -0.2127102 , -1.81638231,  1.1105207 ,  0.32335071,\n         0.04322365, -0.49268312]])))
+E        +        where <ufunc 'absolute'> = np.abs
+E        +  and   np.float64(3.325465544900235) = <built-in method max of numpy.ndarray object at 0x7fcedfdc5890>()
+E        +    where <built-in method max of numpy.ndarray object at 0x7fcedfdc5890> = array([[0.18524139, 0.33458204, 0.36020819, 0.66757335, 1.73262658,\n        0.60460679, 0.23287191],\n       [0.5066226...533, 0.38835946],\n       [0.03361827, 0.2127102 , 1.81638231, 1.1105207 , 0.32335071,\n        0.04322365, 0.49268312]]).max
+E        +      where array([[0.18524139, 0.33458204, 0.36020819, 0.66757335, 1.73262658,\n        0.60460679, 0.23287191],\n       [0.5066226...533, 0.38835946],\n       [0.03361827, 0.2127102 , 1.81638231, 1.1105207 , 0.32335071,\n        0.04322365, 0.49268312]]) = <ufunc 'absolute'>(array([[-0.18524139,  0.33458204, -0.36020819,  0.66757335,  1.73262658,\n         0.60460679,  0.23287191],\n       [ 0...38835946],\n       [-0.03361827, -0.2127102 , -1.81638231,  1.1105207 ,  0.32335071,\n         0.04322365, -0.49268312]]))
+E        +        where <ufunc 'absolute'> = np.abs
+
+tests/toporlogy/test_update_derivative.py:348: AssertionError
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+============================= slowest 5 durations ==============================
+0.30s call     tests/toporlogy/test_update_derivative.py::test_dc3_against_differences_of_the_law[Hill48]
+0.15s call     tests/toporlogy/test_update_derivative.py::test_dc7_a_forgotten_dependence_is_seen
+0.13s call     tests/toporlogy/test_update_derivative.py::test_dc3_against_differences_of_the_law[Chaboche]
+0.12s call     tests/toporlogy/test_update_derivative.py::test_dc3_against_differences_of_the_law[CreepPlasticJ2]
+0.11s call     tests/toporlogy/test_update_derivative.py::test_dc3_against_differences_of_the_law[Perzyna]
+=========================== short test summary info ============================
+FAILED tests/toporlogy/test_update_derivative.py::test_dc3_against_differences_of_the_law[PhysicalJ2]
+FAILED tests/toporlogy/test_update_derivative.py::test_dc3_against_differences_of_the_law[PhysicalJ2, Voce]
+FAILED tests/toporlogy/test_update_derivative.py::test_dc3_against_differences_of_the_law[Perzyna]
+FAILED tests/toporlogy/test_update_derivative.py::test_dc3_against_differences_of_the_law[Perzyna, slow]
+FAILED tests/toporlogy/test_update_derivative.py::test_dc3_against_differences_of_the_law[Chaboche]
+FAILED tests/toporlogy/test_update_derivative.py::test_dc3_against_differences_of_the_law[Hill48]
+FAILED tests/toporlogy/test_update_derivative.py::test_dc3_against_differences_of_the_law[NortonCreep]
+FAILED tests/toporlogy/test_update_derivative.py::test_dc3_against_differences_of_the_law[NortonCreep, Arrhenius]
+FAILED tests/toporlogy/test_update_derivative.py::test_dc3_against_differences_of_the_law[NortonBaileyCreep, strain]
+FAILED tests/toporlogy/test_update_derivative.py::test_dc3_against_differences_of_the_law[NortonBaileyCreep, time]
+FAILED tests/toporlogy/test_update_derivative.py::test_dc3_against_differences_of_the_law[CreepPlasticJ2]
+FAILED tests/toporlogy/test_update_derivative.py::test_dc3_against_differences_of_the_law[IsotropicDamage]
+FAILED tests/toporlogy/test_update_derivative.py::test_dc3_against_differences_of_the_law[J2Plasticity]
+FAILED tests/toporlogy/test_update_derivative.py::test_dc5_every_law_says_what_it_offers
+FAILED tests/toporlogy/test_update_derivative.py::test_dc8_the_closed_form_of_the_unit_law
+15 failed, 69 passed in 2.31s

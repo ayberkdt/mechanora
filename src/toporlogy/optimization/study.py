@@ -11,6 +11,7 @@ the loop of the legacy voxel driver (kept as a regression oracle in ``tests/topo
 """
 from __future__ import annotations
 
+import math
 import time
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
@@ -21,6 +22,7 @@ import torch
 
 from toporlogy.design.chain import Chain
 from toporlogy.core.domain import Domain
+from toporlogy.fem.mesh.history import StepRejected
 from toporlogy.optimizers.base import Optimizer
 from toporlogy.optimizers.schedule import Schedule
 from toporlogy.optimization.responses import EvalContext, Response, Volume
@@ -175,7 +177,7 @@ class Study:
             raise ValueError("torch_threads: None or an integer >= 1")
         self.torch_threads = None if torch_threads is None else int(torch_threads)
         self.reset_on_model_change = bool(reset_on_model_change)
-        self.n_model_resets = 0
+        self.n_model_resets = self.n_unsolved = 0
         self.domain, self.physics, self.chain, self.interp = domain, physics, chain, interp
         # move limit shrinks as move0 · min(1, move_beta_ref / β) after every β step of the schedule (sharp
         # projections make large steps unstable; 2.0 is the common choice). None: move limit unchanged.
@@ -469,7 +471,7 @@ class Study:
         epoch = getattr(self.physics, "model_epoch", None)
         if epoch is not None:
             hist["model_epoch"] = []
-        self.n_model_resets = 0
+        self.n_model_resets = self.n_unsolved = 0
         if self.recorder is not None:
             self.recorder.start(self)
         it, change, ev = 0, 1.0, None
@@ -496,7 +498,11 @@ class Study:
             move0 = state["move0"]
         if getattr(self.optimizer, "needs_value_fn", False):
             def value_fn(xc: np.ndarray) -> tuple[float, np.ndarray]:
-                e = self.evaluate(xc, gradients=False)
+                try:
+                    e = self.evaluate(xc, gradients=False)
+                except StepRejected:                             # a load history without a solution: refused candidate
+                    self.n_unsolved += 1
+                    return math.inf, np.full(len(self.constraints), math.inf)
                 return e.f0, e.g
             self.optimizer.value_fn = value_fn
         try:
@@ -592,8 +598,13 @@ class Study:
             s["solver"] = getattr(self.physics.solver, "name", type(self.physics.solver).__name__)
         if hasattr(self.optimizer, "n_inner_total"):             # GCMMA / SiMPL: evaluations inside the steps
             s["inner_evaluations"] = int(self.optimizer.n_inner_total)
+        if self.n_unsolved:                                     # candidates of GCMMA whose load history had no solution
+            s["unsolved_candidates"] = int(self.n_unsolved)
         if hasattr(self.optimizer, "subproblem_failures"):       # MMA: dual solves that did not converge this run
             s["subproblem_failures"] = int(self.optimizer.subproblem_failures)
+        weight = getattr(getattr(self.optimizer, "weight", None), "value", 1.0)
+        if weight != 1.0:                                        # MMA, GCMMA: reduced since the last reset
+            s["objective_weight"] = float(weight)
         s["torch_threads"] = self.torch_threads
         if hasattr(self.physics, "model_epoch"):
             s["reset_on_model_change"] = self.reset_on_model_change

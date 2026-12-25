@@ -1,0 +1,167 @@
+YL1 0.0
+..RUN           laminate_panel -> /tmp/pytest-of-root/pytest-218/test_yl3_the_example_from_the_0/b
+problem       rectangle 800 x 500, 6 x 4 facets, 24 facets, 35 nodes | 4 variables | 182 free DOFs | 3 load cases | GCMMA | 23 constraints | max 30 it
+warning       3 loaded DOF(s) are also fixed; their load does no work
+post          design  core 25.99, t0 0.05, t45 0.05, t90 0.2871 | 0.0 s
+post          vtu  result.vtu: 3 cell and 6 point arrays | 0.0 s
+RESULT        ok | mass 1.06889e-03 | frequency_ratio 1 <= 1 | zone 0 dimpling 0.6666 <= 0.6667 | delamination_index 0.4074 <= 0.6667 | zone 0 layer 1 fibre_compression 0.4012 <= 0.6667 | +19 more | 24/30 it | 30.5 s | grey -
+NEXT          python -m toporlogy show /tmp/pytest-of-root/pytest-218/test_yl3_the_example_from_the_0/b
+RUN           /tmp/pytest-of-root/pytest-218/test_yl3_the_example_from_the_0/a
+status        ok (21 of 30 iterations)
+objective     mass 9.96641e-04
+constraint    frequency_ratio 1 <= 1  PASS
+constraint    buckling_ratio 0.3802 <= 1  PASS
+constraint    zone 0 layer 0 fibre_tension 0.1398 <= 0.6667  PASS
+constraint    zone 0 layer 0 fibre_compression 0.1788 <= 0.6667  PASS
+constraint    zone 0 layer 0 matrix_tension 0.2696 <= 0.6667  PASS
+constraint    zone 0 layer 0 matrix_compression 0.1911 <= 0.6667  PASS
+constraint    zone 0 layer 1 fibre_tension 0 <= 0.6667  PASS
+constraint    zone 0 layer 1 fibre_compression 0.2699 <= 0.6667  PASS
+constraint    zone 0 layer 1 matrix_tension 0.2694 <= 0.6667  PASS
+constraint    zone 0 layer 1 matrix_compression 0.1908 <= 0.6667  PASS
+constraint    zone 0 layer 2 fibre_tension 0.189 <= 0.6667  PASS
+constraint    zone 0 layer 2 fibre_compression 0.04092 <= 0.6667  PASS
+constraint    zone 0 layer 2 matrix_tension 0.2719 <= 0.6667  PASS
+constraint    zone 0 layer 2 matrix_compression 0.1877 <= 0.6667  PASS
+constraint    zone 0 layer 3 fibre_tension 0.189 <= 0.6667  PASS
+constraint    zone 0 layer 3 fibre_compression 0.3939 <= 0.6667  PASS
+constraint    zone 0 layer 3 matrix_tension 0.2661 <= 0.6667  PASS
+constraint    zone 0 layer 3 matrix_compression 0.1882 <= 0.6667  PASS
+constraint    zone 0 wrinkling 0.3639 <= 0.6667  PASS
+constraint    zone 0 dimpling 0.6667 <= 0.6667  PASS
+constraint    zone 0 crimping 0.04382 <= 0.6667  PASS
+constraint    zone 0 core shear 0.2163 <= 0.6667  PASS
+constraint    delamination_index 0.4009 <= 0.6667  PASS
+time          21.5 s | grey -
+created       2026-12-24T22:10:37 | git f26bdbe701a0eedad4a83c6020fa5092e5d71afb
+history       5 of 21 iterations
+  it         mass  frequency_ratio  buckling_ratio  zone 0 layer 0 fibre_tension  change     s
+   1  2.02720e-03           0.3778          0.1291                       0.04843  0.2449   0.8
+   6  9.96779e-04                1          0.3814                        0.1459  0.0032   5.5
+  11  9.96605e-04                1          0.3802                        0.1408  0.0007  10.1
+  16  9.96638e-04                1          0.3801                          0.14  0.0003  15.3
+  21  9.96641e-04                1          0.3802                        0.1398  0.0001  21.0
+NEXT          python -m toporlogy compare /tmp/pytest-of-root/pytest-218/test_yl3_the_example_from_the_0/a <other run folder>
+  run  status         mass  frequency_ratio  buckling_ratio  zone 0 layer 0 fibre_tension  zone 0 layer 0 fibre_compression  zone 0 layer 0 matrix_tension  zone 0 layer 0 matrix_compression  zone 0 layer 1 fibre_tension  zone 0 layer 1 fibre_compression  zone 0 layer 1 matrix_tension  zone 0 layer 1 matrix_compression  zone 0 layer 2 fibre_tension  zone 0 layer 2 fibre_compression  zone 0 layer 2 matrix_tension  zone 0 layer 2 matrix_compression  zone 0 layer 3 fibre_tension  zone 0 layer 3 fibre_compression  zone 0 layer 3 matrix_tension  zone 0 layer 3 matrix_compression  zone 0 wrinkling  zone 0 dimpling  zone 0 crimping  zone 0 core shear  delamination_index  it     s  grey
+* a    ok      9.96641e-04                1          0.3802                        0.1398                            0.1788                         0.2696                             0.1911                             0                            0.2699                         0.2694                             0.1908                         0.189                           0.04092                         0.2719                             0.1877                         0.189                            0.3939                         0.2661                             0.1882            0.3639           0.6667          0.04382             0.2163              0.4009  21  21.5     -
+  b    ok      1.06889e-03                1          0.2565                        0.2071                            0.1291                          0.259                             0.1205                             0                            0.4012                         0.3097                             0.1205                         0.298                           0.05193                         0.2976                             0.2971                         0.298                             0.248                          0.297                             0.2978            0.3455           0.6666          0.03752             0.1939              0.4074  24  30.5     -
+* lowest mass with every constraint PASS on the returned design
+NEXT          python -m toporlogy show /tmp/pytest-of-root/pytest-218/test_yl3_the_example_from_the_0/a
+REPORT        /tmp/pytest-of-root/pytest-218/test_yl3_the_example_from_the_0/a/report.html  (32 kB, one file, opens in any browser)
+YL3 60 Hz 0.9966409329128345 70 Hz 1.068888646635777 kg
+.YL4 load 2.1679770771359724e-16 resultant 0.0 derivatives 6.174253298653634e-07 load held 0.13666141867152282
+.YL5 [1.1623251250370004e-09, 4.2659209498197015e-12]
+.F.................................FRUN           laminate_panel -> /tmp/pytest-of-root/pytest-218/test_yl8_stop_and_go_on0/whole
+problem       rectangle 800 x 500, 6 x 4 facets, 24 facets, 35 nodes | 4 variables | 182 free DOFs | 3 load cases | GCMMA | 23 constraints | max 8 it
+warning       3 loaded DOF(s) are also fixed; their load does no work
+RESULT        not converged | mass 9.96600e-04 | zone 0 dimpling 0.6668 <= 0.6667 | frequency_ratio 1 <= 1 | delamination_index 0.399 <= 0.6667 | zone 0 layer 3 fibre_compression 0.3925 <= 0.6667 | +19 more | 8/8 it | 7.8 s | grey -
+NEXT          python -m toporlogy run /tmp/pytest-of-root/pytest-218/test_yl8_stop_and_go_on0/panel.yaml --set run.max_iter=16
+RUN           laminate_panel -> /tmp/pytest-of-root/pytest-218/test_yl8_stop_and_go_on0/part
+problem       rectangle 800 x 500, 6 x 4 facets, 24 facets, 35 nodes | 4 variables | 182 free DOFs | 3 load cases | GCMMA | 23 constraints | max 4 it
+warning       3 loaded DOF(s) are also fixed; their load does no work
+RESULT        not converged | mass 9.96917e-04 | zone 0 dimpling 0.6667 <= 0.6667 | frequency_ratio 0.9999 <= 1 | delamination_index 0.4034 <= 0.6667 | zone 0 layer 3 fibre_compression 0.3963 <= 0.6667 | +19 more | 4/4 it | 4.8 s | grey -
+NEXT          python -m toporlogy run /tmp/pytest-of-root/pytest-218/test_yl8_stop_and_go_on0/panel.yaml --set run.max_iter=8
+RUN           laminate_panel -> /tmp/pytest-of-root/pytest-218/test_yl8_stop_and_go_on0/part
+problem       rectangle 800 x 500, 6 x 4 facets, 24 facets, 35 nodes | 4 variables | 182 free DOFs | 3 load cases | GCMMA | 23 constraints | max 8 it
+warning       3 loaded DOF(s) are also fixed; their load does no work
+RESULT        not converged | mass 9.96600e-04 | zone 0 dimpling 0.6668 <= 0.6667 | frequency_ratio 1 <= 1 | delamination_index 0.399 <= 0.6667 | zone 0 layer 3 fibre_compression 0.3925 <= 0.6667 | +19 more | 8/8 it | 4.7 s | grey -
+NEXT          python -m toporlogy run /tmp/pytest-of-root/pytest-218/test_yl8_stop_and_go_on0/panel.yaml --set run.max_iter=16
+YL8 0.0
+.
+=================================== FAILURES ===================================
+____________________ test_yl6_zones_boxes_and_all_responses ____________________
+
+    def test_yl6_zones_boxes_and_all_responses() -> None:
+        """The last zone wins; a load on a box; every response and objective of the module notes can be built."""
+        lay = small()["layup"]
+        thin = {**lay, "layers": [["ply", 0, 0.2], ["ply", 90, 0.2]]}
+        cfg = small(zones=[{"box": [[0, 0, -1], [400, 500, 1]], "layup": thin}, {"box": [[0, 0, -1], [130, 500, 1]], "layup": lay}],
+                    load_cases=[{"name": "p", "loads": [{"box": [[400, 0, 0], [400, 500, 0]], "force": [0, 0, 500]}, {"pressure": 0.001},
+                                                        {"set": "top", "force": [0, -100, 0], "distribute": "traction"}]}],
+                    constraints=[{"type": "mass", "upper": 0.002}, {"type": "interlaminar", "factor": 2.0, "part": "core"},
+                                 {"response": "frequency", "f_min": 20, "n_modes": 3}, {"type": "buckling"}, {"type": "strength", "criterion": "tsai_wu"},
+                                 {"type": "sandwich", "cases": "p"}, {"type": "delamination", "G": 0.3, "G_core": 0.5}],
+                    objective={"type": "displacement", "box": [[400, 250, 0], [400, 250, 0]], "component": "w", "limit": 1.0})
+        s = build_setup(cfg, [])
+        m = s.study.physics.model
+        assert m.zone_of.reshape(4, 6).tolist() == [[2, 1, 1, 0, 0, 0]] * 4
+        assert s.study.F[:, 0].reshape(-1, 6)[:, 2].sum() == pytest.approx(500 + 0.001 * 800 * 500, rel=1e-12)
+        ev = s.study.evaluate(np.full(4, 0.4))
+        assert np.isfinite(ev.g).all() and np.isfinite(ev.dg).all() and s.study.objective.name == "displacement_ratio"
+        areas = np.array([[12, 4, 8]]) / 24 * 800 * 500                                                  # zones 0, 1, 2
+        plies = 2 * 1.57e-9 * np.array([2 * 0.35 + 0.35 + 0.35, 0.4, 2 * 0.35 + 0.35 + 0.35]) + 5e-11 * 19.6
+>       assert (float(ev.g[0]) + 1) * 0.002 == pytest.approx(float((areas * plies).sum()), rel=1e-9)
+E       assert 0.0017317333333333354 == 0.00194106666...6665 ± 1.9e-12
+E         
+E         comparison failed
+E         Obtained: 0.0017317333333333354
+E         Expected: 0.0019410666666666665 ± 1.9e-12
+
+tests/toporlogy/test_laminate_yaml.py:169: AssertionError
+__________________________ test_yl7_refusals[no core] __________________________
+
+what = 'no core'
+change = {'layup.middle': None, 'layup.layers': [['ply', 0, 't0'], ['ply', 45, 't45'], ['ply', 90, 't90'], ['ply', 0, 'core']], 'constraints': [{'type': 'interlaminar', 'part': 'core'}, {'type': 'mass', 'upper': 1.0}]}
+path = None, message = 'has no core'
+
+    @pytest.mark.parametrize("what,change,path,message", BAD, ids=[b[0] for b in BAD])
+    def test_yl7_refusals(what: str, change: dict[str, Any], path: str | None, message: str) -> None:
+        """Every fault is reported at its place before anything is solved (the last one with the first evaluation)."""
+        cfg = small()
+        for k, v in change.items():
+            at, keys = cfg, k.split(".")
+            for name in keys[:-1]:
+                at = at[name]
+            if v is None:
+                at.pop(keys[-1])
+            else:
+                at[keys[-1]] = copy.deepcopy(v)
+        if path is None:
+            with pytest.raises(ValueError, match=message):
+>               build_setup(cfg, []).study.evaluate(np.full(4, 0.5))
+                ^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_laminate_yaml.py:229: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/toporlogy/configuration/build.py:429: in build_setup
+    return build(resolve(apply_overrides(raw, overrides)))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/configuration/build.py:229: in build
+    return build_laminate(resolved)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+r = {'name': 'laminate_panel', 'domain': {'type': 'laminate', 'surface': 'rectangle', 'size': [800.0, 500.0], 'n': [6, 4]}...variables': {'t45': [0.05, 0.8, 0.3], 't0': [0.05, 0.8, 0.3], 't90': [0.05, 0.8, 0.3], 'core': [6.0, 40.0, 26.0]}, ...}
+
+    def build_laminate(r: dict[str, Any]) -> Setup:
+        """Construct a resolved config of this path (:func:`resolve_laminate`)."""
+        try:
+            return _build(r)
+        except ConfigError as e:
+>           raise ConfigError(_tagged(e.errors)) from e.__cause__
+E           toporlogy.configuration.registry.ConfigError: constraints: used twice: mass; put all of it into one entry (domain type laminate)
+
+src/toporlogy/configuration/laminate_build.py:449: ConfigError
+=============================== warnings summary ===============================
+tests/toporlogy/test_laminate_yaml.py::test_yl7_refusals[impossible Poisson ratio]
+  /home/claude/venv/lib/python3.13/site-packages/_pytest/raises.py:613: PytestWarning: matching against an empty string will *always* pass. If you want to check for an empty message you need to pass '^$'. If you don't want to match you should pass `None` or leave out the parameter.
+    super().__init__(match=match, check=check)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+============================= slowest 5 durations ==============================
+52.34s call     tests/toporlogy/test_laminate_yaml.py::test_yl3_the_example_from_the_command_line
+17.64s call     tests/toporlogy/test_laminate_yaml.py::test_yl8_stop_and_go_on
+2.65s call     tests/toporlogy/test_laminate_yaml.py::test_yl1_the_configuration_is_the_python_study
+0.59s call     tests/toporlogy/test_laminate_yaml.py::test_yl6_zones_boxes_and_all_responses
+0.25s call     tests/toporlogy/test_laminate_yaml.py::test_yl4_weight_of_the_present_design
+=========================== short test summary info ============================
+FAILED tests/toporlogy/test_laminate_yaml.py::test_yl6_zones_boxes_and_all_responses
+FAILED tests/toporlogy/test_laminate_yaml.py::test_yl7_refusals[no core] - to...
+2 failed, 39 passed, 1 warning in 74.79s (0:01:14)
