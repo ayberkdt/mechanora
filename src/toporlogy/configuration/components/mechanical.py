@@ -3,6 +3,7 @@ response, the random-vibration check and the mass properties of a finished desig
 from __future__ import annotations
 
 import json
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
@@ -309,6 +310,54 @@ def register_mechanical() -> None:
                                 np.repeat(np.asarray(e, float) / nodes.size, nodes.size), r, aggregate, parameter,
                                 weights, None if r is not None else _case_weights(ctx, None), "harmonic_displacement")
 
+    def modal_report(ctx: BuildContext, n_modes: int = 10, share: float = 0.9, preload: float = 0.0,
+                     volume: Any = "constraint", threshold: float = 0.5) -> Any:
+        """Natural frequencies of the finished 0/1 design with their proof: counted, with bounds, effective masses in
+        all directions about the centre of mass, share of the structure that takes part, number of modes for the share
+        of the mass. preload: this factor times the first load case acts as a steady load that stiffens or softens the
+        structure (0: none). Writes modal_report.json (fem.modal_analysis)."""
+        import torch
+
+        from toporlogy.fem.buckling import LinearBuckling
+        from toporlogy.fem.elastic import Elasticity
+        from toporlogy.fem.modal import Modal
+        from toporlogy.fem.modal_analysis import modal_analysis, structural_model
+        if type(ctx.physics) not in (Elasticity, Modal):
+            raise ValueError("modal_report needs physics elasticity or modal")
+        law = _mass_law(ctx, "linear")
+
+        def step(res: Any, study: Any, folder: Any) -> dict[str, Any]:
+            d = study.domain
+            x, label = _binary(study, res, volume, threshold)
+            xt, act = torch.as_tensor(np.asarray(x, float)), d.active_elements
+            E, rho = (f(xt).detach().numpy().ravel()[act] for f in (study.interp, law))
+            fixed = [int(i) for i in ctx.physics.fixed]
+            model = Modal(d, fixed, nu=float(ctx.material["nu"]), element=ctx.physics.element,
+                          sigma=0.0 if fixed else -1.0)
+            if isinstance(ctx.physics, Modal):
+                model.point_mass[:] = ctx.physics.point_mass
+            s = structural_model(model, E, rho)
+            if preload:
+                static = Elasticity(d, fixed, nu=float(ctx.material["nu"]), element=ctx.physics.element)
+                u = float(preload) * static.solve_numpy(E, np.asarray(study.F, float)[:, 0])[:, 0]
+                s = replace(s, K=(s.K + LinearBuckling(static).geometric_matrix(E, u)).tocsr())
+            r = modal_analysis(s, int(n_modes))
+            names = ["x", "y", "z", "rx", "ry", "rz"] if d.dim == 3 else ["x", "y", "rz"]
+            rec: dict[str, Any] = {
+                "design": label, "modes": r.table(), "directions": names, "complete_below_hz":
+                    float(np.sqrt(max(r.below, 0.0)) / (2 * np.pi)) if np.isfinite(r.below) else None,
+                "buckled_modes": r.negative, "total": r.total.tolist(), "on_the_supports": r.held.tolist(),
+                "modes_for_share": dict(zip(names, r.modes_for(float(share)).tolist(), strict=True))}
+            rec["summary"] = (f"f1 {r.frequency[0]:.5g} Hz, {len(r.frequency)} modes and no other below "
+                              f"{rec['complete_below_hz'] or 0:.5g} Hz; modes for {float(share):.0%} of the mass "
+                              f"{rec['modes_for_share']}"
+                              + (f"; {r.negative} modes have buckled" if r.negative else ""))
+            if folder is not None:
+                Path(folder, "modal_report.json").write_text(json.dumps(rec, indent=1) + "\n", encoding="utf-8",
+                                                             newline="\n")
+            return rec
+        return step
+
     def random_vibration(ctx: BuildContext, axis: Any, psd: list, Q: float = 25.0, n_modes: int = 12,
                          added_mass: float = 0.0, added_mass_at: Any = None, gravity: float | None = None,
                          sigma: float = 3.0, allowable: float | None = None,
@@ -520,6 +569,7 @@ def register_mechanical() -> None:
     register("response", "harmonic_displacement", harmonic_displacement,
              nested={"where": "selector", "added_mass_at": "selector"},
              types={"direction": None, "base": None, "frequency": None}, units={"added_mass": "mass"})
+    register("post", "modal_report", modal_report)
     register("post", "random_vibration", random_vibration, nested={"added_mass_at": "selector"},
              types={"axis": None, "volume": None}, units={"allowable": "force/length^2", "added_mass": "mass"})
     register("response", "fail_safe_compliance", fail_safe_compliance, types={"size": None, "stride": None,

@@ -175,6 +175,7 @@ FILE_LAYERS: dict[str, tuple[str, ...]] = {
     "test_eigen_count.py": ("U", "IS", "AN"),
     "test_polynomial_eigen.py": ("U", "IS", "AN"),
     "test_eigen_derivatives.py": ("U", "IS", "AN", "OG"),
+    "test_modal_analysis.py": ("U", "IS", "AN", "E2E"),
     "test_implicit.py": ("U", "OG"),
     "test_mode_tracking.py": ("U", "AN"),
     "test_sweep_resume.py": ("IC",),

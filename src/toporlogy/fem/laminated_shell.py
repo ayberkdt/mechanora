@@ -383,6 +383,11 @@ class LaminatedShell:
             self._cache = (e.copy(), c.copy(), K, f)
         return self._cache[2], self._cache[3]
 
+    def elimination(self, K: sp.csr_matrix) -> tuple[np.ndarray, np.ndarray]:
+        """Elimination order of the free unknowns of ``K`` and the sizes of its blocks."""
+        p = self._order.pattern(K if K.has_sorted_indices else K.sorted_indices(), self.free)
+        return p.order, p.blocks
+
     def _forward(self, E: np.ndarray, C: np.ndarray, F: np.ndarray) -> tuple[np.ndarray, Factorization]:
         if F.ndim != 2 or F.shape[0] != self.ndof or not np.isfinite(F).all():
             raise ValueError(f"loads must be finite numbers ({self.ndof},) or ({self.ndof}, k), got shape {F.shape}")

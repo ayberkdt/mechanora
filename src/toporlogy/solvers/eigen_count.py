@@ -1,13 +1,14 @@
 """How many eigenvalues there are, which ones an iteration has missed, and how well the computed ones are known.
 
-K φ = λ M φ with K symmetric and M symmetric positive definite.
+K φ = λ M φ with K symmetric and M symmetric positive definite. Counts also hold for a semidefinite M, unknowns without
+mass, when K is positive definite on them: they add no finite eigenvalue.
 
 **Counting** (:class:`SpectrumCounter`). By Sylvester's law the number of eigenvalues below σ is the number of negative
 eigenvalues of K − σM, which its factorisation L D Lᵀ shows without computing one of them. The computed factorisation
 is exact for a matrix that differs by some E, and E changes the count only if it carries an eigenvalue across σ. The
 one that is nearest is the most exposed: inverse iteration with the factor itself finds it, and its distance to σ is
-compared with the shift |xᵀEx| / xᵀMx that E causes there. A count is given when the distance is :data:`SAFETY` times
-larger, and refused otherwise.
+compared with the shift |xᵀEx| / xᵀMx that E causes there, which is taken to be at least that of rounding every entry
+of K − σM. A count is given when the distance is :data:`SAFETY` times larger, and refused otherwise.
 
 **All modes of a band** (:func:`modes_in_band`). The counts at both ends say how many modes lie between them. The band
 is cut until a slice holds few enough for one Lanczos run about its middle, and a slice is done when it has as many as
@@ -40,8 +41,8 @@ from toporlogy.references import cite
 from toporlogy.solvers.eigen import ShiftError
 from toporlogy.solvers.supernodal import PivotError, SupernodalLDL
 
-__all__ = ["SAFETY", "BandModes", "Enclosures", "ShiftedPencil", "SpectrumCounter", "enclosures", "modes_in_band",
-           "with_missed"]
+__all__ = ["SAFETY", "BandModes", "CertifiedModes", "Enclosures", "ShiftedPencil", "SpectrumCounter",
+           "certified_modes", "complement", "enclosures", "modes_in_band", "with_missed"]
 
 SAFETY = 1e3             #: distance of the nearest eigenvalue over the shift that the factorisation error causes
 ONE_BLOCK = 600          #: up to this size a matrix without a given order is factorised as one dense block
@@ -76,6 +77,19 @@ def with_missed(theta: np.ndarray, Phi: np.ndarray, outside: Iteration,
     raise RuntimeError(f"{limit} eigenvectors were missed one after the other: the iteration does not converge")
 
 
+def complement(solve: Callable[[np.ndarray], np.ndarray], M: Any, Phi: np.ndarray
+               ) -> Callable[[np.ndarray], np.ndarray]:
+    """b ↦ P (K − σM)⁻¹ Pᵀ b with P = 1 − ΦΦᵀM: the inverse on the M-orthogonal complement of the M-orthonormal Φ. The
+    projection is applied on both sides. Subtracting Φ (λ − σ)⁻¹ Φᵀb instead leaves the rounding of a number that is
+    huge when an eigenvalue lies next to the shift."""
+    MP = np.asarray(M @ Phi)
+
+    def apply(b: np.ndarray) -> np.ndarray:
+        y = solve(b - MP @ (Phi.T @ b))
+        return np.asarray(y - Phi @ (MP.T @ y))
+    return apply
+
+
 # ---------------------------------------------------------------------------------------------------- counting
 def _own_order(A: sp.csr_matrix) -> tuple[np.ndarray, np.ndarray]:
     """Order and blocks for a matrix without a mesh: one block, or reverse Cuthill–McKee in pieces of 64."""
@@ -88,7 +102,8 @@ def _own_order(A: sp.csr_matrix) -> tuple[np.ndarray, np.ndarray]:
 
 class ShiftedPencil:
     """K − σM, factorised. ``negative``: number of eigenvalues below ``sigma``; ``nearest``: estimate of the eigenvalue
-    next to it; ``distance`` |nearest − σ| and ``error``, the shift that the factorisation error causes there."""
+    next to it; ``distance`` |nearest − σ| and ``error``, the shift that the error of the factorisation, or rounding in
+    the entries of the matrix, causes there."""
 
     def __init__(self, A: sp.csr_matrix, M: Any, sigma: float, order: np.ndarray, blocks: np.ndarray,
                  share: SupernodalLDL | None) -> None:
@@ -114,7 +129,8 @@ class ShiftedPencil:
         y = x @ V[:, i]                                                       # M-normalised
         Ay = np.asarray(A @ y)
         self.distance, self.nearest = float(abs(mu[i])), float(sigma + mu[i])
-        self.error = float(abs(Ay @ (y - self.solve(Ay))))
+        entries = np.abs(y) @ np.asarray(abs(A) @ np.abs(y)) + 2.0 * abs(sigma) * (np.abs(y) @ (abs(M) @ np.abs(y)))
+        self.error = max(float(abs(Ay @ (y - self.solve(Ay)))), float(np.finfo(float).eps * entries))
 
     @property
     def certain(self) -> bool:
@@ -213,9 +229,8 @@ def _nearest_modes(c: SpectrumCounter, p: ShiftedPencil, k: int, tol: float) -> 
         near = np.argsort(np.abs(lam - s), kind="stable")
         return 1.0 / np.abs(lam[near] - s), V @ Q[:, near]
 
-    def outside(theta: np.ndarray, Phi: np.ndarray, x: np.ndarray, eps: float) -> tuple[float, np.ndarray]:
-        lam = np.einsum("ij,ij->j", Phi, K @ Phi)
-        y = run(lambda b: p.solve(b) - Phi @ ((Phi.T @ b) / (lam - s)), 1, x, eps)[:, 0]
+    def outside(_: np.ndarray, Phi: np.ndarray, x: np.ndarray, eps: float) -> tuple[float, np.ndarray]:
+        y = run(complement(p.solve, M, Phi), 1, x, eps)[:, 0]
         return float(1.0 / abs((y @ (K @ y)) / (y @ (M @ y)) - s)), y
     theta, Phi = ritz(run(p.solve, k, v0, tol))
     theta, Phi, missed = with_missed(theta, Phi, outside, ritz, v0[::-1], tol)
@@ -239,6 +254,7 @@ def modes_in_band(K: Any, M: Any, hi: float, lo: float | None = None, order: np.
     else:
         a, n_lo = lo, c.below(lo)
     todo, lams, Phis, missed = [(a, hi, n_lo, n_hi)], [], [], 0
+    narrow = 1e-9 * max(abs(a), abs(hi))                                   # a group of equal values is not cut
     while todo:
         x, y, nx, ny = todo.pop()
         m = ny - nx
@@ -250,7 +266,7 @@ def modes_in_band(K: Any, M: Any, hi: float, lo: float | None = None, order: np.
                 break
         else:
             raise ShiftError(f"no shift between {x:.6g} and {y:.6g} is away from an eigenvalue")
-        if m > largest and y - x > 1e-9 * max(abs(x), abs(y)):
+        if m > largest and y - x > narrow:
             todo += [(x, p.sigma, nx, p.negative), (p.sigma, y, p.negative, ny)]
             continue
         k = m
@@ -320,7 +336,8 @@ def enclosures(K: Any, M: Any, lam: np.ndarray, Phi: np.ndarray, others_above: f
     """Bounds for the eigenvalues that belong to the pairs ``lam`` (k,) ascending and ``Phi`` (n, k), M-orthonormal
     (module notes). ``others_above`` and ``others_below``: every eigenvalue that is not among the pairs is at least the
     one or at most the other, which a count shows; without them (∞ and −∞) the pairs are taken to be all there is.
-    Values closer than ``group_rtol`` are bounded as a group. Rounding in the residual is not included."""
+    Values closer than ``group_rtol`` are bounded as a group. The rounding of φᵀKφ, eps |φ|ᵀ(|K| + |λ||M|)|φ|, is
+    added to the bounds."""
     K, M = sp.csr_matrix(K), sp.csr_matrix(M)
     lam, Phi = np.asarray(lam, float), np.asarray(Phi, float)
     k = lam.size
@@ -333,13 +350,83 @@ def enclosures(K: Any, M: Any, lam: np.ndarray, Phi: np.ndarray, others_above: f
     cut = np.flatnonzero(np.diff(lam) > group_rtol * np.maximum(np.abs(lam[1:]), 1e-300)) + 1
     groups = [np.asarray(g) for g in np.split(np.arange(k), cut)]
     rho = np.array([math.sqrt(max(float(np.linalg.eigvalsh(W[np.ix_(g, g)])[-1]), 0.0)) for g in groups])
+    F = np.abs(Phi)
+    rounding = np.finfo(float).eps * (np.einsum("ij,ij->j", F, abs(K) @ F) + np.abs(lam) * np.einsum(
+        "ij,ij->j", F, abs(M) @ F))
     lower, upper, sine = np.empty(k), np.empty(k), np.empty(k)
     for i, g in enumerate(groups):
         r = rho[i]
         up = min([others_above] + ([lam[groups[i + 1][0]] - rho[i + 1]] if i + 1 < len(groups) else [])) - lam[g[-1]]
         down = lam[g[0]] - max([others_below] + ([lam[groups[i - 1][-1]] + rho[i - 1]] if i else []))
         gap = min(up, down)
-        err = min(r, r * r / (gap - r)) if gap > 2.0 * r else r
+        err = (min(r, r * r / (gap - r)) if gap > 2.0 * r else r) + rounding[g].max()
         lower[g], upper[g] = lam[g] - err, lam[g] + err
         sine[g] = min(1.0, r / gap) if gap > r else 1.0
     return Enclosures(lower, upper, sine, np.repeat(rho, [len(g) for g in groups]), groups)
+
+
+# ---------------------------------------------------------------------------------------------------- all together
+@dataclass(frozen=True)
+class CertifiedModes:
+    """The lowest modes with their proof: exactly ``lam.size`` eigenvalues lie below ``below``, they are ``lam`` (k,)
+    ascending with the bounds ``lower`` and ``upper``, ``Phi`` (n, k) is M-orthonormal; ``groups`` of equal values and
+    ``sine`` bounds of their eigenspaces as in :class:`Enclosures`. ``negative``: number of negative eigenvalues, one
+    for each way in which the structure has lost its stability."""
+
+    lam: np.ndarray
+    Phi: np.ndarray
+    lower: np.ndarray
+    upper: np.ndarray
+    below: float
+    negative: int
+    groups: list[np.ndarray]
+    sine: np.ndarray
+    n_factor: int
+
+
+def certified_modes(K: Any, M: Any, k: int, order: np.ndarray | None = None, blocks: np.ndarray | None = None,
+                    tol: float = 0.0, gap: float = 1e-5) -> CertifiedModes:
+    """The ``k`` lowest eigenpairs, and the further ones that belong to the group of the last one, counted and bounded
+    (module notes). K may be singular (a free body) or indefinite. ``gap``: relative distance that ends a group."""
+    c = SpectrumCounter(K, M, order, blocks)
+    n = c.K.shape[0]
+    if not 1 <= k <= n - 2:
+        raise ValueError(f"k must lie in [1, {n - 2}], got {k}")
+    size = float(abs(c.K).sum(axis=0).max()) / max(float(abs(c.M).sum(axis=0).max()), 1e-300)
+    shift = 0.0
+    while True:                                                             # a shift with nothing below it
+        try:
+            p = c.at(shift)
+            if p.certain and p.negative == 0:
+                break
+        except ShiftError:
+            pass
+        shift = -1e-6 * size if shift == 0.0 else 100.0 * shift
+        if abs(shift) > 1e6 * size:
+            raise ShiftError("no shift below the spectrum was found: is M positive definite?")
+    more = 2
+    while True:
+        want = min(k + more, n)
+        lam, Phi, _ = _nearest_modes(c, p, want, tol)
+        up = np.argsort(lam, kind="stable")
+        lam, Phi = lam[up], Phi[:, up]
+        if want == n:
+            m, s = n, math.inf
+            break
+        width = np.diff(lam[k - 1:])
+        end = np.flatnonzero(width > gap * np.maximum(np.abs(lam[k:]), 1e-9 * size))
+        if end.size:
+            m = k + int(end[0])
+            s = 0.5 * float(lam[m - 1] + lam[m])
+            break
+        more *= 2
+    if math.isfinite(s):
+        found = c.below(s)
+        if found != m:
+            raise RuntimeError(f"{m} modes were computed below {s:.6g} and {found} are there")
+    lam, Phi = lam[:m], Phi[:, :m]
+    H, G = Phi.T @ (c.K @ Phi), Phi.T @ (c.M @ Phi)
+    lam, Q = sla.eigh(0.5 * (H + H.T), 0.5 * (G + G.T))
+    Phi = Phi @ Q
+    e = enclosures(c.K, c.M, lam, Phi, others_above=s)
+    return CertifiedModes(lam, Phi, e.lower, e.upper, s, int((e.upper < 0.0).sum()), e.groups, e.sine, c.n_factor)
