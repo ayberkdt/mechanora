@@ -52,4 +52,4 @@ First run: 6 passed, 2 failed; log `docs/olcumler/dy15_ilk_kosu.txt`. Last run: 
 
 **TI8.** The tolerance holds the error of a step; the errors of 533 steps add up to 1.1 % for 0.01 %. That is a property of all such estimates.
 
-**What follows for users.** Before a modal transient is trusted, look at the bound: for a sudden load it is close to the true error (0.74), for noise it is a hundred times larger, because it adds up all ups and downs of the load. Numerical damping takes nothing from the vibrations that a mesh carries well: at 100 steps in a period ρ = 0.8 adds a damping ratio of 1e-6.
+**What follows for users.** Before a modal transient is trusted, look at the bound: for a sudden load it is close to the true error (0.74), for noise it is a hundred times larger, because it adds up all ups and downs of the load. Numerical damping takes nothing from the vibrations that a mesh carries well: at 100 steps in a period ρ = 0.8 adds a damping ratio of 1.7e-7 and makes the period 0.035 % longer; at 20 steps it is 2.1e-5 and 0.86 %.

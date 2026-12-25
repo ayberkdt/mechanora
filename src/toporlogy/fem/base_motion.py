@@ -23,6 +23,7 @@ from typing import Any
 
 import numpy as np
 
+from toporlogy.core.cross_spectra import combine_correlated, cqc_correlation
 from toporlogy.core.random_vibration import PSD, resonance_grid
 from toporlogy.core.shock import combine_modes, largest_displacement, oscillator_history, shock_spectrum
 
@@ -99,11 +100,18 @@ class BaseMotion:
     def shock(self, a: Any, dt: float, rule: str = "srss") -> tuple[np.ndarray, np.ndarray]:
         """Estimates (n,) of the largest relative displacement and absolute acceleration from the shock spectra of the
         base acceleration ``a`` at the natural frequencies; the rest takes part as one more mode with the largest base
-        acceleration. ``rule``: :func:`~toporlogy.core.shock.combine_modes`; ``"abs"`` is an upper bound."""
+        acceleration. ``rule``: :func:`~toporlogy.core.shock.combine_modes`, where ``"abs"`` is an upper bound, or
+        ``"cqc"``, which keeps the signs of modes with frequencies that lie close together
+        (:func:`~toporlogy.core.cross_spectra.cqc_correlation`)."""
         base = float(np.abs(np.asarray(a, float)).max())
         each = list(zip(self.frequency, self.quality, strict=True))
         y, z = (np.array([*(float(fn(a, dt, f, Q)[0]) for f, Q in each), base])
                 for fn in (shock_spectrum, largest_displacement))
+        if rule == "cqc":
+            rho = np.eye(len(z))
+            rho[:-1, :-1] = cqc_correlation(self.omega, self.zeta)
+            return combine_correlated(self.displacement.T * z[:, None], rho), \
+                combine_correlated(self.acceleration.T * y[:, None], rho)
         return combine_modes(np.abs(self.displacement.T) * z[:, None], rule), \
             combine_modes(np.abs(self.acceleration.T) * y[:, None], rule)
 

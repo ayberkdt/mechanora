@@ -306,6 +306,21 @@ class FrequencyResponse:
             self._modes = certified_modes(s.K, s.M, k, s.order, s.blocks)
         return self._modes
 
+    def beyond(self, k: int) -> tuple[float, Callable[[np.ndarray], np.ndarray]]:
+        """(μ, b ↦ (K + μM)⁻¹b less its part in the ``k`` lowest modes): the static answer of the others. μ = 0 unless K
+        has no inverse."""
+        s, m = self.structure, self.modes(k)
+        lam, Phi = m.lam, m.Phi
+        mu = 0.0
+        if not m.lower[0] > 1e-6 * min(m.below, float(lam[-1])):
+            mu = max(0.0, -float(m.lower[0])) + 1e-3 * (m.below if math.isfinite(m.below) else float(lam[-1]))
+        A = SpectrumCounter(s.K, s.M, s.order, s.blocks).at(-mu)
+
+        def rest(b: np.ndarray) -> np.ndarray:
+            x = A.refined(b)
+            return np.asarray(x - Phi @ (Phi.T @ (s.M @ x)))
+        return mu, rest
+
     @cite("craig_kurdila_2006", note="mode acceleration; the series and its bound are derived here")
     def expansion(self, forces: Any, places: Any, k: int = 20, corrections: int = 1) -> ModalExpansion:
         """What the ``k`` lowest modes and ``corrections`` ≥ 0 further terms say about these forces and places."""
@@ -316,15 +331,8 @@ class FrequencyResponse:
         g = None if self.ratios is not None else self.modulus
         s, m = self.structure, self.modes(k)
         lam, Phi = m.lam, m.Phi
-        mu = 0.0
-        if not m.lower[0] > 1e-6 * min(m.below, float(lam[-1])):
-            mu = max(0.0, -float(m.lower[0])) + 1e-3 * (m.below if math.isfinite(m.below) else float(lam[-1]))
+        mu, rest = self.beyond(k)
         same = B.shape == C.shape and np.array_equal(B, C)
-        A = SpectrumCounter(s.K, s.M, s.order, s.blocks).at(-mu)
-
-        def rest(b: np.ndarray) -> np.ndarray:                                    # A⁻¹b without the k modes
-            x = A.refined(b)
-            return np.asarray(x - Phi @ (Phi.T @ (s.M @ x)))
         W = [rest(B)]
         for _ in range(q - 1):
             W.append(rest(s.M @ W[-1]))

@@ -568,6 +568,101 @@ def register_mechanical() -> None:
             return rec
         return step
 
+    def multi_axis_random(ctx: BuildContext, inputs: list, coherence: list | None = None, Q: float = 25.0,
+                          duration: float = 60.0, probability: float = 0.5, n_modes: int | None = None,
+                          added_mass: float = 0.0, added_mass_at: Any = None, gravity: float | None = None,
+                          allowable: float | None = None, safety: float = 1.0, volume: Any = "constraint",
+                          threshold: float = 0.5) -> Any:
+        """Random vibration of the finished 0/1 design with all inputs = [{axis, psd: [[Hz, g²/Hz], ...], about: null |
+        point}, ...] at once: supports that move together along axis, or turn about the point (rad/s² in place of g)
+        with axis as vector of the turn. coherence: null (independent) or the matrix of their coherences, refused when
+        no process can have it. Q = 1/(2 zeta); n_modes null: all that the spectra reach. Reports RMS values, the von
+        Mises stress that is not passed in duration seconds with the given probability (exact crossing rate, no
+        "three sigma") with its margin allowable / (safety stress) - 1, and what each input does alone. Writes
+        multi_axis_random.json (fem.multi_axis_random)."""
+        import torch
+
+        from toporlogy.core.cross_spectra import CrossSpectra
+        from toporlogy.core.random_vibration import PSD
+        from toporlogy.fem.body_motion import rigid_motions
+        from toporlogy.fem.elastic import Elasticity
+        from toporlogy.fem.frequency_response import FrequencyResponse
+        from toporlogy.fem.modal import Modal
+        from toporlogy.fem.modal_analysis import structural_model
+        from toporlogy.fem.multi_axis_random import MultiAxisRandom
+        from toporlogy.optimization.stress import centroid_stress
+        if type(ctx.physics) not in (Elasticity, Modal):
+            raise ValueError("multi_axis_random needs physics elasticity or modal")
+        if not inputs or any(set(v) - {"axis", "psd", "about"} or not {"axis", "psd"} <= set(v) for v in inputs):
+            raise ValueError("inputs: a list of {axis, psd} with an optional about")
+        if not Q > 0.5:
+            raise ValueError("Q > 0.5 is required (Q = 1 / (2 zeta))")
+        d, g, law = ctx.domain, _gravity(ctx, gravity), _mass_law(ctx, "linear")
+        X, dim = np.asarray(d.node_coords(), float), d.dim
+        shapes, spectra = [], []
+        for v in inputs:
+            table = np.asarray(v["psd"], float)
+            if v.get("about") is None:
+                along, size = np.asarray(_vector(v["axis"], dim), float), g
+                shapes.append(np.tile(along / np.linalg.norm(along), d.nn))
+            else:
+                turn = rigid_motions(X, np.asarray(v["about"], float))[:, dim:]
+                along, size = np.array([1.0]) if dim == 2 else np.asarray(_vector(v["axis"], 3), float), 1.0
+                shapes.append(turn @ (along / np.linalg.norm(along)))
+            spectra.append(PSD.from_table(np.column_stack([table[:, 0], table[:, 1] * size ** 2])))
+        cross = CrossSpectra(spectra, None if coherence is None else np.asarray(coherence, float))
+        _load_mass(ctx, Modal(d, [int(i) for i in ctx.physics.fixed], nu=float(ctx.material["nu"])), added_mass,
+                   added_mass_at)                                                                             # checks
+
+        def step(res: Any, study: Any, folder: Any) -> dict[str, Any]:
+            x, label = _binary(study, res, volume, threshold)
+            xt, act = torch.as_tensor(np.asarray(x, float)), d.active_elements
+            E, rho = (f(xt).detach().numpy().ravel()[act] for f in (study.interp, law))
+            solid = np.asarray(x).ravel()[act] > 0.5
+            nu = float(ctx.material["nu"])
+            model = _load_mass(ctx, Modal(d, [int(i) for i in ctx.physics.fixed], nu=nu, element=ctx.physics.element),
+                               added_mass, added_mass_at)
+            fr = FrequencyResponse(structural_model(model, E, rho), ratios=0.5 / float(Q))
+
+            def field(u: np.ndarray) -> np.ndarray:
+                s = centroid_stress(d, torch.as_tensor(u)[:, None], nu, float(ctx.material["E0"]))[:, :, 0].numpy()
+                return np.asarray(s * solid[:, None])
+            every = MultiAxisRandom(fr, cross, motion=np.stack(shapes, axis=1), k=n_modes)
+            stress = every.stress(field)
+            nodes = np.unique(d.edof[act[solid]] // dim)
+
+            def lively(a: Any) -> float:
+                return float(np.linalg.norm(a.rms("acceleration").reshape(-1, dim)[nodes], axis=1).max()) / g
+            hot, top = 0, 0.0
+            for e in np.argsort(-stress.rms)[:20]:
+                s = stress.process(int(e)).largest(float(duration), float(probability))
+                hot, top = (int(e), s) if s > top else (hot, top)
+            alone = [MultiAxisRandom(fr, CrossSpectra([p]), motion=r, k=every.k) for p, r in zip(
+                spectra, shapes, strict=True)]
+            unit = float(stress.rms[hot])
+            rec: dict[str, Any] = {
+                "design": label, "Q": float(Q), "modes": every.k, "frequencies_hz": every.resonances[:, 0].tolist(),
+                "input_rms": [p.rms() / (g if v.get("about") is None else 1.0) for p, v in zip(
+                    spectra, inputs, strict=True)],
+                "peak_grms": lively(every), "peak_grms_alone": [lively(a) for a in alone],
+                "stress_rms": unit, "stress_rms_alone": [float(a.stress(field).rms.max()) for a in alone],
+                "stress_largest": top, "duration": float(duration), "probability": float(probability),
+                "largest_over_rms": top / unit, "above_three_rms": float(stress.process(hot).exceedance(3.0 * unit)),
+                "hottest_cell": [int(v) for v in np.unravel_index(int(act[hot]), d.shape)]}
+            text = (f"{rec['peak_grms']:.3g} g rms at the liveliest point, von Mises {unit:.4g} rms and "
+                    f"{top:.4g} not passed in {float(duration):g} s with probability {float(probability):g} "
+                    f"({top / unit:.3g} times rms); each input alone {max(rec['stress_rms_alone']):.4g} rms at most")
+            if allowable is not None:
+                rec["margin"] = float(allowable) / (float(safety) * top) - 1.0
+                rec["passed"] = bool(rec["margin"] >= 0.0)
+                text += f", margin {rec['margin']:+.2f}"
+            if folder is not None:
+                Path(folder, "multi_axis_random.json").write_text(json.dumps(rec, indent=1) + "\n", encoding="utf-8",
+                                                                  newline="\n")
+            rec["summary"] = text
+            return rec
+        return step
+
     def bolt_check(ctx: BuildContext, positions: list, axis: Any, thread: Any, bolt_E: float, bolt_Ftu: float,
                    bolt_Fty: float, bolt_Fsu: float, grip_thickness: list, grip_E: list, bearing: float, hole: float,
                    fs_ultimate: float, fs_yield: float, fs_separation: float, fs_slip: float = 1.0,
@@ -727,6 +822,8 @@ def register_mechanical() -> None:
              types={"watch": None, "force": None, "base": None}, units={"added_mass": "mass"})
     register("post", "random_vibration", random_vibration, nested={"added_mass_at": "selector"},
              types={"axis": None, "volume": None}, units={"allowable": "force/length^2", "added_mass": "mass"})
+    register("post", "multi_axis_random", multi_axis_random, nested={"added_mass_at": "selector"},
+             types={"volume": None}, units={"allowable": "force/length^2", "added_mass": "mass"})
     register("response", "fail_safe_compliance", fail_safe_compliance, types={"size": None, "stride": None,
                                                                              "protect": None})
     register("post", "damage_check", damage_check, types={"size": None, "stride": None, "protect": None,
