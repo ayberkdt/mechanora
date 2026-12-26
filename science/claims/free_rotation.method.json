@@ -1,0 +1,70 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.claims.free_rotation",
+ "summary": "J dw/dt + w x J w = 0, dR/dt = R skew(w); elliptic functions; Montgomery's angle after one period",
+ "implementations": [
+  {
+   "symbol": "toporlogy.core.rigid_motion.integrate_rotation"
+  },
+  {
+   "symbol": "toporlogy.core.rigid_motion.spin_verdict"
+  },
+  {
+   "symbol": "toporlogy.core.rigid_motion.gravity_gradient_torque"
+  },
+  {
+   "symbol": "toporlogy.core.rigid_motion.libration_eigenvalues"
+  },
+  {
+   "symbol": "toporlogy.core.rigid_motion.FreeRotation.rates"
+  },
+  {
+   "symbol": "toporlogy.core.rigid_motion.FreeRotation.attitude"
+  }
+ ],
+ "citations": [],
+ "conditions": [
+  {
+   "id": "A.free_rotation_1",
+   "kind": "analytic",
+   "description": "rigid body",
+   "checker": null
+  },
+  {
+   "id": "A.free_rotation_2",
+   "kind": "analytic",
+   "description": "no torque, or a torque given as a function of time and attitude",
+   "checker": null
+  }
+ ],
+ "limitations": [
+  "Shown for: bodies with three different and with two equal moments, both senses of the spin. Not shown: Next to the separatrix the registered limit was missed: the time there cannot be resolved better than the data. No measured motion was compared."
+ ],
+ "required_claims": [
+  {
+   "claim_id": "toporlogy.claims.free_rotation#main",
+   "proposition": "The free rotation of a rigid body is given in closed form, and the splitting integrators keep its momentum in space for any number of steps.",
+   "scope": {
+    "check": {
+     "set": [
+      "test_rigid_motion.py::test_dr1_free_motion_in_closed_form[about the largest]",
+      "test_rigid_motion.py::test_dr1_free_motion_in_closed_form[about the smallest]",
+      "test_rigid_motion.py::test_dr1_free_motion_in_closed_form[backwards]",
+      "test_rigid_motion.py::test_dr1_free_motion_in_closed_form[close to the separatrix]",
+      "test_rigid_motion.py::test_dr1_free_motion_in_closed_form[oblate]",
+      "test_rigid_motion.py::test_dr1_free_motion_in_closed_form[prolate]",
+      "test_rigid_motion.py::test_dr1_free_motion_in_closed_form[almost steady]",
+      "test_rigid_motion.py::test_dr1_free_motion_in_closed_form[slender]",
+      "test_rigid_motion.py::test_dr3_montgomery_angle[about the largest]",
+      "test_rigid_motion.py::test_dr3_montgomery_angle[about the smallest]",
+      "test_rigid_motion.py::test_dr3_montgomery_angle[backwards]",
+      "test_rigid_motion.py::test_dr4_integrators_order_and_constants"
+     ]
+    }
+   },
+   "requirement": {
+    "kind": "code_test"
+   }
+  }
+ ]
+}

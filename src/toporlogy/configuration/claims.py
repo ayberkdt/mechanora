@@ -60,7 +60,10 @@ class Source:
 
 @dataclass(frozen=True)
 class Evidence:
-    """A test (with its cases), what it compares, and the number that the record holds."""
+    """A test (with its cases), what it compares, and the number that the record holds. ``study``: the test hands its
+    raw numbers to YKN, which judges them again (``"order"``: the errors of a series of meshes; ``"effectivity"``:
+    estimated and true errors). ``shares``: what a comparison with other code has in common with it, None if that is
+    not written down."""
 
     test: str
     kind: str
@@ -68,6 +71,8 @@ class Evidence:
     number: str
     record: str
     cases: tuple[str, ...] = ()
+    study: str = ""
+    shares: tuple[str, ...] | None = None
 
     def nodes(self) -> tuple[str, ...]:
         return tuple(f"{self.test}[{c}]" for c in self.cases) or (self.test,)
@@ -871,6 +876,165 @@ CLAIMS: tuple[Claim, ...] = (
         "plane columns, arches and frames of slenderness 16 to 100, a square column in space",
         "Shells, plasticity, residual stresses, a measured structure or shape. The first maximum of a path is not "
         "proven to be the lowest load, nor the worst deviation the worst of all."),
+    Claim(
+        "part_analysis",
+        "A part on a general mesh, with supports, ties between meshes that do not fit, weight, pressure and "
+        "temperature, has the displacements and reactions of another finite element code on the same mesh.",
+        "K u = f with C u = d; tie: integral(m (u_a - u_b)) = 0 for dual multipliers m; f from faces, volume and "
+        "D alpha dT",
+        P + "GA4_boundary_conditions.md",
+        ("linear elasticity, small displacements", "loads that do not follow the part"),
+        ("toporlogy.fem.mesh.model:ElasticModel", "toporlogy.fem.mesh.mortar", "toporlogy.fem.mesh.files"),
+        (Evidence(T + "test_mesh_model.py::test_bc11_calculix", "external_solver",
+                  "displacements and reactions against CalculiX, irregular mesh of T10, worst relative difference",
+                  "1e-5", P + "GA4_boundary_conditions.md",
+                  shares=("the mesh file is written by this library",)),
+         Evidence(T + "test_mesh_files.py::test_mf8_calculix_solves_our_file", "external_solver",
+                  "displacements of T4, T10 and H8 against CalculiX, T10", "5.6e-8", P + "GA1_mesh_files.md",
+                  ("T4", "T10", "H8"), shares=("the mesh file is written by this library",)),
+         Evidence(T + "test_mesh_model.py::test_bc5_tie", "analytic",
+                  "error of a constant stress through a tie of two meshes that do not fit, at most", "6e-14",
+                  P + "GA4_boundary_conditions.md", ("T4", "T10", "H8")),
+         Evidence(T + "test_mesh_model.py::test_bc1_tension_and_bending", "analytic",
+                  "tension and bending by loads on the faces against the exact fields", "1e-9",
+                  P + "GA4_boundary_conditions.md", ("T6", "Q9", "T10", "H8"))),
+        "T3, T6, Q4, Q9, T4, T10, H8",
+        "Contact, plasticity, buckling. The centrifugal load differs by 7e-4 because CalculiX integrates it with four "
+        "points. A measured part.",
+        (Source("wohlmuth_2000", "not read"),)),
+    Claim(
+        "estimated_error",
+        "The error that is estimated from the smooth stress follows the true error in energy, and refining where it is "
+        "large gives the best order also for a solution with a singular corner.",
+        "estimate^2 = integral((s* - s_h) : D^-1 : (s* - s_h)), s* from polynomials fitted to patches of cells",
+        P + "GA5_error_and_adaptivity.md",
+        ("linear elasticity", "exact boundary, or curved cells on it"),
+        ("toporlogy.fem.mesh.recovery:estimate_error", "toporlogy.fem.mesh.recovery:adapt",
+         "toporlogy.fem.mesh.recovery:recover_stress"),
+        (Evidence(T + "test_mesh_recovery.py::test_re2_re3_thick_cylinder", "analytic",
+                  "estimated over true energy error in a thick cylinder, the lowest of twelve meshes", "0.97",
+                  P + "GA5_error_and_adaptivity.md", ("T3", "T6", "Q4", "Q9"), study="effectivity"),
+         Evidence(T + "test_mesh_recovery.py::test_re4_re5_l_shape", "analytic",
+                  "exponent of the error against the unknowns on an L-shaped domain, T6 (alike everywhere: 0.27)",
+                  "1.0",
+                  P + "GA5_error_and_adaptivity.md", ("T3-0.5", "T6-1.0")),
+         Evidence(T + "test_mesh_recovery.py::test_re6_hole_in_a_plate", "analytic",
+                  "stress at the hole in a wide plate, exact 3", "2.997", P + "GA5_error_and_adaptivity.md")),
+        "plane T3, T6, Q4, Q9; solid T4 and T10 on two sizes; one layer of cells through a thin part: 0.64 to 1.02",
+        "It is no bound. The error at a single point can be larger than the one in energy. For T3 and T6 the smooth "
+        "stress missed the registered gain of half an order.",
+        (Source("zienkiewicz_zhu_1992", "not read"), Source("zienkiewicz_zhu_1987", "not read"))),
+    Claim(
+        "large_models",
+        "The multigrid solver for general meshes gives the displacements and frequencies of the direct solvers, with a "
+        "number of iterations that hardly grows with the size.",
+        "conjugate gradients with smoothed aggregation on the rigid motions, quadratic cells over their linear ones",
+        P + "GA6_multigrid.md",
+        ("symmetric positive definite after elimination of the constraints",),
+        ("toporlogy.solvers.amg", "toporlogy.fem.mesh.iterative", "toporlogy.fem.mesh.assembly"),
+        (Evidence(T + "test_multigrid.py::test_mg2_same_as_direct", "external_solver",
+                  "displacements against a direct solution (SuperLU), relative", "1e-11", P + "GA6_multigrid.md",
+                  ("T3", "T6", "Q4", "Q9", "T4", "T10", "H8")),
+         Evidence(T + "test_multigrid.py::test_mg7_natural_frequencies", "external_solver",
+                  "frequencies against Lanczos with a factorization (ARPACK), relative", "2e-11",
+                  P + "GA6_multigrid.md", ("True", "False")),
+         Evidence(T + "test_multigrid.py::test_mg3_iterations_do_not_grow", "internal_oracle",
+                  "iterations for a block of 980 100 unknowns; 17 for 209 088", "18", P + "GA6_multigrid.md",
+                  ("T10", "H8"))),
+        "blocks, slender beams, plates, ties, bolts, cyclic sectors; up to 980 100 unknowns",
+        "Thin walls with one layer of cells and nearly incompressible material need several times as many iterations. "
+        "Times were measured on one shared machine only.",
+        (Source("vanek_1996", "not read"), Source("knyazev_2001", "not read"))),
+    Claim(
+        "drawn_meshes",
+        "Drawings of lines, arcs, ellipses and splines are meshed with a smallest angle that is kept, named sides that "
+        "are exactly the drawn ones, and the convergence orders of the cells.",
+        "Delaunay refinement until no angle is below 28 degrees; nodes of curved cells on the arcs",
+        P + "GA2_planar_mesher.md",
+        ("corners of the drawing of 60 degrees or more; sharper ones keep their own angle",),
+        ("toporlogy.fem.mesh.planar:mesh_outline", "toporlogy.core.drawing", "toporlogy.core.curves"),
+        (Evidence(T + "test_planar_mesher.py::test_pm2_random_drawings", "analytic",
+                  "150 random drawings: areas, sides, Euler's number; smallest angle without sharper corners, degrees",
+                  "28", P + "GA2_planar_mesher.md", tuple("0123456789")),
+         Evidence(T + "test_planar_mesher.py::test_pm5_thick_cylinder", "analytic",
+                  "order of the energy error in a thick cylinder, T6 (theory: 2)", "2.02", P + "GA2_planar_mesher.md",
+                  ("T3", "T6", "Q4", "Q9")),
+         Evidence(T + "test_curves.py::test_cu5_elliptic_hole", "analytic",
+                  "stress at an elliptic hole in a wide plate, exact 5", "5.007", P + "GA8_curves.md", ("2.0", "0.5")),
+         Evidence(T + "test_curves.py::test_cu2_order_of_the_distance", "analytic",
+                  "order in which arcs approach an ellipse (theory: 3), finest pair", "3.03", P + "GA8_curves.md",
+                  study="order")),
+        "plane T3, T6, Q4, Q9; the solids that are swept or turned from them",
+        "Ruppert's proof ends at 20.7 degrees; that the refinement comes to an end at 28 is an experience.",
+        (Source("ruppert_1995", "not read"), Source("shewchuk_2002", "not read"),
+         Source("meek_walton_1995", "abstract only"))),
+    Claim(
+        "filled_solids",
+        "A solid that is joined and cut from shapes is filled with tetrahedra that fit together and follow its faces "
+        "and edges, and a thick sphere made this way has the displacement of Lamé's solution.",
+        "isosurface stuffing on the body-centred lattice: dihedral angles from 9.32 to 161.64 degrees before the edges "
+        "are drawn in; u_r = p a^3/(b^3 - a^3) ((1 - 2 nu) r + (1 + nu) b^3/(2 r^2))/E",
+        P + "GA3_solid_meshes.md",
+        ("walls at least one cell thick",),
+        ("toporlogy.fem.mesh.stuffing:tetrahedra", "toporlogy.fem.mesh.creases", "toporlogy.solids"),
+        (Evidence(T + "test_solid_meshes.py::test_sm4_random_bodies", "analytic",
+                  "60 random bodies without drawn edges: cells fit together, boundary nodes on the surface, smallest "
+                  "dihedral angle allowed by the theorem, degrees", "9.32", P + "GA3_solid_meshes.md",
+                  ("0", "1", "2", "3", "4", "5")),
+         Evidence(T + "test_solid_meshes.py::test_sm6_thick_sphere", "analytic",
+                  "displacement of a thick sphere under pressure with five T10 through the wall, per cent", "0.2",
+                  P + "GA3_solid_meshes.md"),
+         Evidence(T + "test_solid_meshes.py::test_sm11_sharp_edges", "analytic",
+                  "facets that lie on a plane face of the body, per cent, at least", "98.5",
+                  P + "GA3_solid_meshes.md", ("box", "angle"))),
+        "T4 and T10 on a uniform lattice; faces, round edges and corners of 40 degrees or more",
+        "The bounds of the angles next to drawn edges (smallest measured: 6.5 degrees). In one of twelve bodies two of "
+        "about 270 crossing element edges were left. Walls thinner than a cell get holes; a mesh that lost a tenth of "
+        "the volume is refused.",
+        (Source("labelle_shewchuk_2007", "parts read", "lattice, thresholds, parity rule"),)),
+    Claim(
+        "public_benchmarks",
+        "Analysis files reach the published values of four NAFEMS benchmarks for stresses and natural frequencies, and "
+        "the converged values that another code gives for them.",
+        "LE1, LE10, LE11: a stress at a point; FV32: six frequencies",
+        P + "GA10_benchmarks.md",
+        ("the statements of the benchmarks as other programs publish them; the NAFEMS document was not available",),
+        ("toporlogy.execution.analyse:run_analysis", "toporlogy.configuration.analysis:read_analysis",
+         "toporlogy.fem.mesh.model:ElasticModel"),
+        (Evidence(T + "test_fe_benchmarks.py::test_bm1_to_bm4_nafems_stress_and_temperature", "published",
+                  "stress of LE1 in MPa (target 92.7)", "92.61", P + "GA10_benchmarks.md",
+                  ("nafems_le1", "nafems_le10", "nafems_le11")),
+         Evidence(T + "test_fe_benchmarks.py::test_bm5_nafems_frequencies", "published",
+                  "first frequency of FV32 in Hz (target 44.623)", "44.618", P + "GA10_benchmarks.md"),
+         Evidence(T + "test_fe_benchmarks.py::test_bm6_references_by_ngsolve", "external_solver",
+                  "NGSolve with cells of high order: stress of LE1 in MPa", "92.658", P + "GA10_benchmarks.md",
+                  ("le1", "le10", "le11", "fv32"), shares=("NumPy, SciPy's eigsh for the frequencies",))),
+        "one mesh for each file, LE1 refined by the estimated error",
+        "LE10 is 1.8 % away on the mesh of the file. The target of LE11 is itself 0.6 % away from the converged value. "
+        "Benchmarks for plasticity, contact and shells."),
+    Claim(
+        "heat_in_parts",
+        "Steady conduction with held temperatures, convection, heat flows and sources on a general mesh gives exact "
+        "and independent solutions, a balance of the heat, and the stresses of a hot part.",
+        "-div(k grad T) = s, k dT/dn = q + h (T_air - T); strain alpha (T - T_ref)",
+        P + "GA9_heat_and_fields.md",
+        ("steady state", "k, h and alpha do not depend on the temperature"),
+        ("toporlogy.fem.mesh.heat_model:HeatModel", "toporlogy.fem.mesh.problem:HeatProblem"),
+        (Evidence(T + "test_heat_analysis.py::test_he1_convection_from_a_plate", "analytic",
+                  "temperature of NAFEMS T4 with T6; the exact series gives 18.2538", "18.2536",
+                  P + "GA9_heat_and_fields.md", ("T3", "T6", "Q4", "Q9")),
+         Evidence(T + "test_heat_analysis.py::test_he2_error_estimate_and_order", "analytic",
+                  "order of the error of the heat flux in a pipe with T6 (theory: 2)", "2.09",
+                  P + "GA9_heat_and_fields.md", study="order"),
+         Evidence(T + "test_heat_analysis.py::test_he4_thermal_stress_of_a_pipe", "analytic",
+                  "hoop stress of a hot pipe against the closed formula, per cent of the largest", "0.2",
+                  P + "GA9_heat_and_fields.md"),
+         Evidence(T + "test_fe_benchmarks.py::test_bm7_heat_in_calculix", "external_solver",
+                  "temperatures against CalculiX on the same irregular mesh, relative", "2.5e-7",
+                  P + "GA10_benchmarks.md", ("False", "True"), shares=("the mesh file is written by this library",))),
+        "T3, T6, Q4, Q9, T10; plane and solid parts",
+        "Radiation, melting, transients in this path. Convection differs by 9e-4 from CalculiX, which integrates it "
+        "with three points per face."),
 )
 
 

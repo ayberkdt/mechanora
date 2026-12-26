@@ -1,0 +1,106 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.claims.momentum_of_flexible_bodies",
+ "summary": "u = R a + v with R^T M v = 0; (K, M R; R^T M, 0)(v, a) = (f, ...); inertia relief f - M R (R^T M R)^-1 R^T f",
+ "implementations": [
+  {
+   "symbol": "toporlogy.fem.body_motion.determinate_supports"
+  },
+  {
+   "symbol": "toporlogy.fem.body_motion.rigid_motions"
+  },
+  {
+   "symbol": "toporlogy.fem.base_motion.base_motion"
+  },
+  {
+   "symbol": "toporlogy.fem.body_motion.BodyMotion.momentum"
+  },
+  {
+   "symbol": "toporlogy.fem.body_motion.BodyMotion.mean"
+  },
+  {
+   "symbol": "toporlogy.fem.body_motion.BodyMotion.frame"
+  },
+  {
+   "symbol": "toporlogy.fem.body_motion.BodyMotion.balance"
+  },
+  {
+   "symbol": "toporlogy.fem.body_motion.BodyMotion.without_rigid_part"
+  },
+  {
+   "symbol": "toporlogy.fem.free_body.FreeBodyElasticity.add_point_mass"
+  },
+  {
+   "symbol": "toporlogy.fem.free_body.FreeBodyElasticity.mass_times"
+  },
+  {
+   "symbol": "toporlogy.fem.free_body.FreeBodyElasticity.solve_numpy"
+  },
+  {
+   "symbol": "toporlogy.fem.free_body.FreeBodyElasticity.acceleration"
+  },
+  {
+   "symbol": "toporlogy.fem.free_body.FreeBodyElasticity.densities"
+  },
+  {
+   "symbol": "toporlogy.fem.free_body.FreeBodyElasticity.solve"
+  },
+  {
+   "symbol": "toporlogy.fem.free_body.FreeBodyElasticity.describe"
+  },
+  {
+   "symbol": "toporlogy.fem.base_motion.BaseMotion.coordinates"
+  },
+  {
+   "symbol": "toporlogy.fem.base_motion.BaseMotion.covariance"
+  },
+  {
+   "symbol": "toporlogy.fem.base_motion.BaseMotion.rms"
+  },
+  {
+   "symbol": "toporlogy.fem.base_motion.BaseMotion.history"
+  },
+  {
+   "symbol": "toporlogy.fem.base_motion.BaseMotion.shock"
+  }
+ ],
+ "citations": [],
+ "conditions": [
+  {
+   "id": "A.momentum_of_flexible_bodies_1",
+   "kind": "analytic",
+   "description": "linear elasticity in the axes of the body",
+   "checker": null
+  },
+  {
+   "id": "A.momentum_of_flexible_bodies_2",
+   "kind": "analytic",
+   "description": "consistent mass",
+   "checker": null
+  }
+ ],
+ "limitations": [
+  "Shown for: grids, seven elements of meshes, flat shells; small deformations on a large motion. Not shown: Large deformations together with a large rotation. The effective mass of grid models was wrong before this work (+1.68 % on the coarsest mesh)."
+ ],
+ "required_claims": [
+  {
+   "claim_id": "toporlogy.claims.momentum_of_flexible_bodies#main",
+   "proposition": "A meshed body has the mass, momentum and angular momentum of the continuum, its elastic motions carry none, and a free body under loads is solved without supports.",
+   "scope": {
+    "check": {
+     "set": [
+      "test_body_motion.py::test_dt2_momentum_in_large_motion[2]",
+      "test_body_motion.py::test_dt2_momentum_in_large_motion[3]",
+      "test_body_motion.py::test_dt7_bar_and_beam_in_closed_form",
+      "test_body_motion.py::test_dt6_free_body_against_the_bordered_system[2]",
+      "test_body_motion.py::test_dt6_free_body_against_the_bordered_system[3]",
+      "test_body_motion.py::test_dt10_the_mass_next_to_the_supports"
+     ]
+    }
+   },
+   "requirement": {
+    "kind": "code_test"
+   }
+  }
+ ]
+}

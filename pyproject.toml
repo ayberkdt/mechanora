@@ -39,7 +39,8 @@ pythonpath = ["src"]
 addopts = "--import-mode=importlib -ra"
 timeout = 900
 markers = ["slow: long-running benchmark (deselect with -m 'not slow')",
-           "baseline: bitwise comparison of the examples with tests/toporlogy/baseline (run with -m baseline)"]
+           "baseline: bitwise comparison of the examples with tests/toporlogy/baseline (run with -m baseline)",
+           "ykn_claim: rests on a claim (set at collection by tests/toporlogy/conftest.py, read by YKN)"]
 
 [tool.ruff]
 line-length = 120
@@ -56,6 +57,14 @@ ignore = ["E741", "E731", "S101", "RET504", "SIM108"]
 "src/toporlogy/__init__.py" = ["E402"]
 # frozen record: its SHA-256 is pinned in docs/olcumler/kesif_saglamlik_onkayit.sha256, so it is not edited
 "docs/olcumler/kesif_saglamlik_altin.py" = ["SIM115"]
+
+# YKN (https://github.com/ayberkdt/YKN) runs the claims of science/ with `ykn test`; see science/README.md
+[tool.ykn]
+roots = ["src"]
+static-dependencies = true
+sidecars = ["science/claims/*.method.json"]
+references = ["science/references.json"]
+theories = ["science/theories"]
 
 [tool.mypy]
 python_version = "3.12"

@@ -1,0 +1,109 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.claims.linear_transients",
+ "summary": "M a + C v + K u = f; generalised alpha, Newmark, central differences; G(rho) of one step in closed form",
+ "implementations": [
+  {
+   "symbol": "toporlogy.solvers.time_schemes.largest_eigenvalue"
+  },
+  {
+   "symbol": "toporlogy.solvers.time_schemes.Branches.copy"
+  },
+  {
+   "symbol": "toporlogy.solvers.time_schemes.Branches.factors"
+  },
+  {
+   "symbol": "toporlogy.solvers.time_schemes.Branches.stiffness"
+  },
+  {
+   "symbol": "toporlogy.solvers.time_schemes.Branches.force"
+  },
+  {
+   "symbol": "toporlogy.solvers.time_schemes.Branches.known"
+  },
+  {
+   "symbol": "toporlogy.solvers.time_schemes.Branches.advance"
+  },
+  {
+   "symbol": "toporlogy.solvers.time_schemes.Branches.energy"
+  },
+  {
+   "symbol": "toporlogy.solvers.time_schemes.Scheme.newmark"
+  },
+  {
+   "symbol": "toporlogy.solvers.time_schemes.Scheme.hht"
+  },
+  {
+   "symbol": "toporlogy.solvers.time_schemes.Scheme.generalized_alpha"
+  },
+  {
+   "symbol": "toporlogy.solvers.time_schemes.Scheme.step_matrix"
+  },
+  {
+   "symbol": "toporlogy.solvers.time_schemes.Scheme.oscillator"
+  },
+  {
+   "symbol": "toporlogy.solvers.time_schemes.TimeStepper.effective"
+  },
+  {
+   "symbol": "toporlogy.solvers.time_schemes.TimeStepper.begin"
+  },
+  {
+   "symbol": "toporlogy.solvers.time_schemes.TimeStepper.step"
+  },
+  {
+   "symbol": "toporlogy.solvers.time_schemes.TimeStepper.accept"
+  },
+  {
+   "symbol": "toporlogy.fem.transient.History.largest"
+  },
+  {
+   "symbol": "toporlogy.fem.transient.TransientResponse.run"
+  },
+  {
+   "symbol": "toporlogy.fem.transient.TransientResponse.base"
+  },
+  {
+   "symbol": "toporlogy.fem.transient.TransientResponse.modal"
+  },
+  {
+   "symbol": "toporlogy.fem.transient.TransientResponse.explicit"
+  }
+ ],
+ "citations": [],
+ "conditions": [
+  {
+   "id": "A.linear_transients_1",
+   "kind": "analytic",
+   "description": "linear",
+   "checker": null
+  },
+  {
+   "id": "A.linear_transients_2",
+   "kind": "analytic",
+   "description": "constant step in the statements about the order",
+   "checker": null
+  }
+ ],
+ "limitations": [
+  "Shown for: grids, meshes, shells; viscoelastic materials with internal variables. Not shown: Nonlinear motions, contact, plasticity. With its own choice of steps the integrator missed the registered limit (1.1 % where 0.5 % was asked for)."
+ ],
+ "required_claims": [
+  {
+   "claim_id": "toporlogy.claims.linear_transients#main",
+   "proposition": "The time integrators have the order, the damping and the stability limit of their theory, and keep the balance of energy.",
+   "scope": {
+    "check": {
+     "set": [
+      "test_transient_response.py::test_ti1_what_the_schemes_do",
+      "test_transient_response.py::test_ti4_explicit",
+      "test_transient_response.py::test_ti3_energy_and_momentum"
+     ]
+    }
+   },
+   "requirement": {
+    "kind": "code_test"
+   }
+  }
+ ]
+}

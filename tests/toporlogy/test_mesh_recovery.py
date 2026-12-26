@@ -5,6 +5,8 @@ from dataclasses import replace
 
 import numpy as np
 import pytest
+from _pipe import lame, quarter
+from _studies import observe_study
 
 from toporlogy.core.drawing import Outline, path, polygon
 from toporlogy.fem.mesh import ElasticProblem, box, rectangle
@@ -42,29 +44,8 @@ def test_re1_linear_stresses(element):
     assert np.allclose(r.nodal()[edge, 0], -mesh.points[edge, 1] * (1 + ((mesh.points[edge, 1] > 0) & (dim == 3))), atol=1e-9)
 
 
-def lame(a, b, nu):
-    """Thick cylinder in plane strain, pressure 1 inside, E = 1: displacement, gradient, stress."""
-    A, B = a * a / (b * b - a * a), a * a * b * b / (b * b - a * a)
-    c1, c2 = (1 + nu) * (1 - 2 * nu) * A, (1 + nu) * B
-
-    def u(x):
-        return x * (c1 + c2 / (x * x).sum(axis=1))[:, None]
-
-    def g(x):
-        r2 = (x * x).sum(axis=1)
-        return (c1 + c2 / r2)[:, None, None] * np.eye(2) - 2 * (c2 / r2 ** 2)[:, None, None] * x[:, :, None] * x[:, None, :]
-
-    def s(x):
-        r2 = (x * x).sum(axis=-1)
-        c, d = (x[..., 0] ** 2 - x[..., 1] ** 2) / r2, x[..., 0] * x[..., 1] / r2
-        return np.stack([A - B / r2 * c, A + B / r2 * c, -2 * B / r2 * d], axis=-1)
-    return u, g, s
-
-
 def cylinder(element, h):
-    o = Outline(path((1.0, 0.0), {"to": (2.0, 0.0), "name": "low"}, {"to": (0.0, 2.0), "centre": (0, 0), "name": "outer"},
-                     {"to": (0.0, 1.0), "name": "side"}, {"to": "start", "centre": (0, 0), "clockwise": True, "name": "inner"}))
-    mesh = mesh_outline(o, h, element, arc=1.02 * np.degrees(h), layers=0.0)
+    mesh = mesh_outline(quarter(), h, element, arc=1.02 * np.degrees(h), layers=0.0)
     m = ElasticModel(mesh, UNIT, plane="strain", degree=2 * mesh.ref.degree + 2)
     return m.fix("low", "y").fix("side", "x").pressure("inner", 1.0)
 
@@ -72,12 +53,13 @@ def cylinder(element, h):
 @pytest.mark.parametrize("element", ["T3", "T6", "Q4", "Q9"])
 def test_re2_re3_thick_cylinder(element):
     u, g, s = lame(1.0, 2.0, 0.3)
-    rows = []
+    rows, errors = [], []
     for h in (0.2, 0.1, 0.05):
         m = cylinder(element, h)
         sol = m.solve()
         true = m.problem.errors(sol.vector(), u, g)["energy"]
         ratio = estimate_error(sol).relative / true
+        errors.append({"estimate": ratio * true, "error": true})
         assert 0.85 < ratio < 1.15, (h, ratio)
         r = recover_stress(sol)
         q = 2 * m.mesh.ref.degree + 2
@@ -89,6 +71,7 @@ def test_re2_re3_thick_cylinder(element):
     order = [-2 * np.polyfit(n, e, 1)[0] for e in (raw, smooth)]
     gain = {"T3": 0.4, "T6": 0.35, "Q4": 0.5, "Q9": 0.5}[element]         # registered: 0.5; T3 and T6 missed (prereg GA5)
     assert order[1] > order[0] + gain and (smooth < raw).all(), order
+    observe_study("effectivity", cases=errors, tolerance=0.15)
 
 
 @pytest.mark.parametrize("element", ["T4", "T10"])

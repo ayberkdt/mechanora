@@ -1,0 +1,138 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.claims.filled_solids",
+ "summary": "isosurface stuffing on the body-centred lattice: dihedral angles from 9.32 to 161.64 degrees before the edges are drawn in; u_r = p a^3/(b^3 - a^3) ((1 - 2 nu) r + (1 + nu) b^3/(2 r^2))/E",
+ "implementations": [
+  {
+   "symbol": "toporlogy.fem.mesh.stuffing.tetrahedra"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.creases.cell_shape"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.creases.crease_points"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.creases.facet_normals"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.creases.sharpen"
+  },
+  {
+   "symbol": "toporlogy.solids.mirrored"
+  },
+  {
+   "symbol": "toporlogy.solids.moved"
+  },
+  {
+   "symbol": "toporlogy.solids.pattern"
+  },
+  {
+   "symbol": "toporlogy.solids.scaled"
+  },
+  {
+   "symbol": "toporlogy.solids.turned"
+  },
+  {
+   "symbol": "toporlogy.solids.Blended.sdf"
+  },
+  {
+   "symbol": "toporlogy.solids.Blended.bbox"
+  },
+  {
+   "symbol": "toporlogy.solids.Cone.sdf"
+  },
+  {
+   "symbol": "toporlogy.solids.Cone.bbox"
+  },
+  {
+   "symbol": "toporlogy.solids.Extruded.sdf"
+  },
+  {
+   "symbol": "toporlogy.solids.Extruded.bbox"
+  },
+  {
+   "symbol": "toporlogy.solids.Grown.sdf"
+  },
+  {
+   "symbol": "toporlogy.solids.Grown.bbox"
+  },
+  {
+   "symbol": "toporlogy.solids.Hollow.sdf"
+  },
+  {
+   "symbol": "toporlogy.solids.Hollow.bbox"
+  },
+  {
+   "symbol": "toporlogy.solids.Placed.sdf"
+  },
+  {
+   "symbol": "toporlogy.solids.Placed.bbox"
+  },
+  {
+   "symbol": "toporlogy.solids.Revolved.sdf"
+  },
+  {
+   "symbol": "toporlogy.solids.Revolved.bbox"
+  },
+  {
+   "symbol": "toporlogy.solids.Torus.sdf"
+  },
+  {
+   "symbol": "toporlogy.solids.Torus.bbox"
+  },
+  {
+   "symbol": "toporlogy.solids.TriangleSurface.from_stl"
+  },
+  {
+   "symbol": "toporlogy.solids.TriangleSurface.sdf"
+  },
+  {
+   "symbol": "toporlogy.solids.TriangleSurface.bbox"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-LABELLE-SHEWCHUK-2007",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "reading: parts read"
+  }
+ ],
+ "conditions": [
+  {
+   "id": "A.filled_solids_1",
+   "kind": "analytic",
+   "description": "walls at least one cell thick",
+   "checker": null
+  }
+ ],
+ "limitations": [
+  "Shown for: T4 and T10 on a uniform lattice; faces, round edges and corners of 40 degrees or more. Not shown: The bounds of the angles next to drawn edges (smallest measured: 6.5 degrees). In one of twelve bodies two of about 270 crossing element edges were left. Walls thinner than a cell get holes; a mesh that lost a tenth of the volume is refused."
+ ],
+ "required_claims": [
+  {
+   "claim_id": "toporlogy.claims.filled_solids#main",
+   "proposition": "A solid that is joined and cut from shapes is filled with tetrahedra that fit together and follow its faces and edges, and a thick sphere made this way has the displacement of Lamé's solution.",
+   "scope": {
+    "check": {
+     "set": [
+      "test_solid_meshes.py::test_sm4_random_bodies[0]",
+      "test_solid_meshes.py::test_sm4_random_bodies[1]",
+      "test_solid_meshes.py::test_sm4_random_bodies[2]",
+      "test_solid_meshes.py::test_sm4_random_bodies[3]",
+      "test_solid_meshes.py::test_sm4_random_bodies[4]",
+      "test_solid_meshes.py::test_sm4_random_bodies[5]",
+      "test_solid_meshes.py::test_sm6_thick_sphere",
+      "test_solid_meshes.py::test_sm11_sharp_edges[box]",
+      "test_solid_meshes.py::test_sm11_sharp_edges[angle]"
+     ]
+    }
+   },
+   "requirement": {
+    "kind": "code_test"
+   }
+  }
+ ]
+}

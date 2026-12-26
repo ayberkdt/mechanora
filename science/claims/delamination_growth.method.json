@@ -1,0 +1,65 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.claims.delamination_growth",
+ "summary": "released energy per area <= R = max over E >= 0 of (-N : E - 1/2 E : A : E); front of a straight blister: G <= 4/3 R",
+ "implementations": [
+  {
+   "symbol": "toporlogy.core.sublaminate.opening_size"
+  },
+  {
+   "symbol": "toporlogy.core.sublaminate.released_energy"
+  },
+  {
+   "symbol": "toporlogy.core.sublaminate.growth_energy"
+  },
+  {
+   "symbol": "toporlogy.core.sublaminate.strip_release"
+  },
+  {
+   "symbol": "toporlogy.core.sublaminate.Sublaminate.forces"
+  },
+  {
+   "symbol": "toporlogy.core.sublaminate.Sublaminate.opening"
+  },
+  {
+   "symbol": "toporlogy.core.sublaminate.Sublaminate.growth"
+  }
+ ],
+ "citations": [],
+ "conditions": [
+  {
+   "id": "A.delamination_growth_1",
+   "kind": "analytic",
+   "description": "rigid base, linear elastic plies",
+   "checker": null
+  },
+  {
+   "id": "A.delamination_growth_2",
+   "kind": "analytic",
+   "description": "one loading",
+   "checker": null
+  }
+ ],
+ "limitations": [
+  "Shown for: delaminations under the outer plies of a flat laminate or face, in compression. Not shown: For shapes other than the straight one, 4/3 R as a limit for the growth at the front is an estimate. No growth in shear under plies that stay flat, no repeated loads, no comparison with tests."
+ ],
+ "required_claims": [
+  {
+   "claim_id": "toporlogy.claims.delamination_growth#main",
+   "proposition": "The energy that a thin delamination releases under compression stays below a bound that is the same for every size and shape.",
+   "scope": {
+    "check": {
+     "set": [
+      "test_sublaminate.py::test_dg1_exact_sizes",
+      "test_sublaminate.py::test_dg3_straight_blister",
+      "test_sublaminate.py::test_dg4_released_energy_against_a_direct_maximum",
+      "test_sublaminate.py::test_dg5_round_blister_far_beyond_buckling"
+     ]
+    }
+   },
+   "requirement": {
+    "kind": "code_test"
+   }
+  }
+ ]
+}

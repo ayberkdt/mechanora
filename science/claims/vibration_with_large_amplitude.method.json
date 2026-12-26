@@ -1,0 +1,124 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.claims.vibration_with_large_amplitude",
+ "summary": "M q'' + C q' + K q + f(q) = F(t), q a Fourier series; Floquet multipliers; f from 1/2 E(q):D:E(q) on the modes and their static derivatives",
+ "implementations": [
+  {
+   "symbol": "toporlogy.solvers.periodic.multipliers"
+  },
+  {
+   "symbol": "toporlogy.solvers.periodic.shoot"
+  },
+  {
+   "symbol": "toporlogy.solvers.sudden_load.energy_limit"
+  },
+  {
+   "symbol": "toporlogy.solvers.sudden_load.motion_from_rest"
+  },
+  {
+   "symbol": "toporlogy.solvers.sudden_load.sudden_load_limit"
+  },
+  {
+   "symbol": "toporlogy.solvers.periodic.Branch.largest"
+  },
+  {
+   "symbol": "toporlogy.solvers.periodic.HarmonicBalance.residual"
+  },
+  {
+   "symbol": "toporlogy.solvers.periodic.HarmonicBalance.motion"
+  },
+  {
+   "symbol": "toporlogy.solvers.periodic.HarmonicBalance.solve"
+  },
+  {
+   "symbol": "toporlogy.solvers.periodic.HarmonicBalance.follow"
+  },
+  {
+   "symbol": "toporlogy.solvers.periodic.HarmonicBalance.family"
+  },
+  {
+   "symbol": "toporlogy.solvers.periodic.PeriodicMotion.velocity"
+  },
+  {
+   "symbol": "toporlogy.solvers.periodic.PeriodicMotion.largest"
+  },
+  {
+   "symbol": "toporlogy.fem.cubic_model.CubicModel.force"
+  },
+  {
+   "symbol": "toporlogy.fem.cubic_model.CubicModel.tangent"
+  },
+  {
+   "symbol": "toporlogy.fem.cubic_model.CubicModel.energy"
+  },
+  {
+   "symbol": "toporlogy.fem.cubic_model.CubicModel.system"
+  },
+  {
+   "symbol": "toporlogy.fem.cubic_model.CubicModel.load"
+  },
+  {
+   "symbol": "toporlogy.fem.cubic_model.CubicModel.static"
+  },
+  {
+   "symbol": "toporlogy.fem.cubic_model.StVKSolid.whole"
+  },
+  {
+   "symbol": "toporlogy.fem.cubic_model.StVKSolid.parts"
+  },
+  {
+   "symbol": "toporlogy.fem.cubic_model.StVKSolid.force"
+  },
+  {
+   "symbol": "toporlogy.fem.cubic_model.StVKSolid.energy"
+  },
+  {
+   "symbol": "toporlogy.fem.cubic_model.StVKSolid.tangent"
+  },
+  {
+   "symbol": "toporlogy.fem.cubic_model.StVKSolid.shapes"
+  },
+  {
+   "symbol": "toporlogy.fem.cubic_model.StVKSolid.on"
+  },
+  {
+   "symbol": "toporlogy.fem.cubic_model.StVKSolid.system"
+  }
+ ],
+ "citations": [],
+ "conditions": [
+  {
+   "id": "A.vibration_with_large_amplitude_1",
+   "kind": "analytic",
+   "description": "St. Venant-Kirchhoff material: large rotations, small strains",
+   "checker": null
+  },
+  {
+   "id": "A.vibration_with_large_amplitude_2",
+   "kind": "analytic",
+   "description": "periodic loads",
+   "checker": null
+  }
+ ],
+ "limitations": [
+  "Shown for: oscillators, plane solids as thin beams and arches. Not shown: Contact, plasticity, shells and plates; a measured backbone curve. With a softening spring 15 harmonics missed the registered 1e-9 and 21 met it."
+ ],
+ "required_claims": [
+  {
+   "claim_id": "toporlogy.claims.vibration_with_large_amplitude#main",
+   "proposition": "Periodic motions of nonlinear structures are followed through folds with their stability, on small models whose cubic forces are those of the mesh without an approximation.",
+   "scope": {
+    "check": {
+     "set": [
+      "test_nonlinear_vibration.py::test_nv1_free_motions_against_the_elliptic_integral",
+      "test_nonlinear_vibration.py::test_nv2_resonance_with_folds",
+      "test_nonlinear_vibration.py::test_nv6_a_beam_between_walls"
+     ]
+    }
+   },
+   "requirement": {
+    "kind": "code_test"
+   }
+  }
+ ]
+}

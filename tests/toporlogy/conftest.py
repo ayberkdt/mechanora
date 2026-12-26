@@ -38,6 +38,12 @@ def pytest_configure(config: pytest.Config) -> None:
 @pytest.hookimpl(tryfirst=True)
 def pytest_collection_modifyitems(session: pytest.Session, config: pytest.Config, items: list[pytest.Item]) -> None:
     V.COLLECTED[:] = [V.item_record(i) for i in items]          # before -m / -k deselection (strict-xfail ledger)
+    if config.pluginmanager.hasplugin("ykn.evidence") or config.pluginmanager.hasplugin("ykn.evidence.pytest_plugin"):
+        from toporlogy.configuration.ykn_contracts import claim_marks
+        marks = claim_marks()                                   # ykn test: the tests that the claims rest on
+        for i in items:
+            for claim, how in marks.get(i.nodeid, ()):
+                i.add_marker(pytest.mark.ykn_claim(claim, **how))
     rounding = [i for i in items if i.get_closest_marker("rounding_level")]
     if rounding:
         import _anchors

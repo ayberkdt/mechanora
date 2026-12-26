@@ -368,6 +368,17 @@ def _findings(r: Mapping[str, Any]) -> str:
     return _card("Checks of the model", f"<ul class=find>{items}</ul>")
 
 
+def _evidence(r: Mapping[str, Any]) -> str:
+    rows = [[f"<span class='v {'UNVERIFIED' if e['because'] else 'PASS'}'>"
+             f"{'? NOT VERIFIED' if e['because'] else '✓ confirmed'}</span>",
+             _e(e["statement"]) + (f"<br><span class=dim>{_e('; '.join(e['because']))}</span>" if e["because"] else ""),
+             _e(e["shown for"]), _e(e["not shown"])] for e in r["evidence"]]
+    text = ("<p class=dim>Main claims of the library that speak of what this calculation used. Confirmed: their tests "
+            "were passed by exactly this code. <code>toporlogy evidence</code> shows the tests, numbers and sources. "
+            "They speak of the method; whether the model describes the real part is for you to judge.</p>")
+    return _card("What is known about the method", _table(["", "claim", "shown for", "not shown"], rows) + text)
+
+
 def write_analysis_report(path: str | Path, o: Outcome) -> Path:
     """Write the page (module notes)."""
     r = o.summary
@@ -402,7 +413,7 @@ def write_analysis_report(path: str | Path, o: Outcome) -> Path:
     if r["frequencies"]:
         rows = [[str(f["mode"]), f"{f['frequency']:.6g} Hz", f"{100 * f['error']:.2f} %"] for f in r["frequencies"]]
         body.append(_card("Natural frequencies", _table(["mode", "frequency", "estimated error"], rows, (0, 1, 2))))
-    body += [_results(r), _reactions(r), _refinement(r), _findings(r), _model(o)]
+    body += [_results(r), _reactions(r), _refinement(r), _findings(r), _model(o), _evidence(r)]
     page = ("<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content='width=device-width,"
             f"initial-scale=1'><title>{_e(r['name'])} – analysis</title><style>{_CSS}{_STYLE}</style><main>"
             + "".join(body) + f"</main><script type='application/json' id=data>{data}</script>"

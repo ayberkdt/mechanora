@@ -1,0 +1,99 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.claims.imperfect_panel",
+ "summary": "nodes moved along a buckling mode; strains with the quadratic terms of the slopes; at every step no negative eigenvalue of the tangent at the new state and half way to it",
+ "implementations": [
+  {
+   "symbol": "toporlogy.optimization.imperfect_panel.imperfect_panel"
+  },
+  {
+   "symbol": "toporlogy.optimization.imperfect_panel.sp8007_knockdown"
+  },
+  {
+   "symbol": "toporlogy.fem.shell_nonlinear.imperfect"
+  },
+  {
+   "symbol": "toporlogy.fem.shell_nonlinear.NonlinearShell.strains"
+  },
+  {
+   "symbol": "toporlogy.fem.shell_nonlinear.NonlinearShell.resultants"
+  },
+  {
+   "symbol": "toporlogy.fem.shell_nonlinear.NonlinearShell.full"
+  },
+  {
+   "symbol": "toporlogy.fem.shell_nonlinear.NonlinearShell.linearize"
+  },
+  {
+   "symbol": "toporlogy.fem.shell_nonlinear.NonlinearShell.solve"
+  },
+  {
+   "symbol": "toporlogy.fem.shell_nonlinear.NonlinearShell.stable"
+  },
+  {
+   "symbol": "toporlogy.fem.shell_nonlinear.NonlinearShell.load_steps"
+  },
+  {
+   "symbol": "toporlogy.fem.shell_nonlinear.NonlinearShell.along"
+  },
+  {
+   "symbol": "toporlogy.fem.shell_nonlinear.NonlinearShell.path"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-SOUTHWELL-1932",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "reading: not read"
+  }
+ ],
+ "conditions": [
+  {
+   "id": "A.imperfect_panel_1",
+   "kind": "analytic",
+   "description": "rotations below about ten degrees",
+   "checker": null
+  },
+  {
+   "id": "A.imperfect_panel_2",
+   "kind": "analytic",
+   "description": "elastic plies up to the first limit",
+   "checker": null
+  },
+  {
+   "id": "A.imperfect_panel_3",
+   "kind": "analytic",
+   "description": "shape of the imperfection from one mode, amplitude given by the user",
+   "checker": null
+  }
+ ],
+ "limitations": [
+  "Shown for: strips, an arch, a sandwich panel and a quarter of a cylinder; dead loads. Not shown: No comparison with a tested panel, and no measured imperfection. The panel example reaches its first limit at 1.60 times the load, where the bifurcation factor is 3.06."
+ ],
+ "required_claims": [
+  {
+   "claim_id": "toporlogy.claims.imperfect_panel#main",
+   "proposition": "A shell that is not perfectly flat is followed under a growing load to the first limit of its plies, faces or core, or to the load at which it jumps.",
+   "scope": {
+    "check": {
+     "set": [
+      "test_imperfect_panel.py::test_ip1_crooked_column[200.0-60.0-0.2]",
+      "test_imperfect_panel.py::test_ip1_crooked_column[60.0-100.0-0.1]",
+      "test_imperfect_panel.py::test_ip1_crooked_column[60.0-300.0-0.5]",
+      "test_imperfect_panel.py::test_ip5_an_arch_that_jumps",
+      "test_imperfect_panel.py::test_ip2_the_panel_by_two_codes",
+      "test_cylinder.py::test_cy2_koiters_cylinder[8-0.3-0.01]",
+      "test_cylinder.py::test_cy2_koiters_cylinder[8-0.3-0.1]",
+      "test_cylinder.py::test_cy2_koiters_cylinder[10-0.25-0.03]",
+      "test_cylinder.py::test_cy2_koiters_cylinder[6-0.3-0.15]"
+     ]
+    }
+   },
+   "requirement": {
+    "kind": "code_test"
+   }
+  }
+ ]
+}

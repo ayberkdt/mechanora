@@ -1,0 +1,60 @@
+schema = "ykn-theory/1"
+title = "A rigid body that turns freely"
+about = "Behind toporlogy.core.rigid_motion: what the integrators have to keep, and the exponent of spin_verdict, which says whether a small deviation from a spin about a principal axis grows."
+
+[quantities]
+J1 = { means = "moment of inertia about the axis of the spin", unit = "kg*m^2", sign = "positive" }
+J2 = { means = "moment of inertia about the second principal axis", unit = "kg*m^2", sign = "positive" }
+J3 = { means = "moment of inertia about the third principal axis", unit = "kg*m^2", sign = "positive" }
+w1 = { means = "turning rate about the axis of the spin", unit = "rad/s", varies = true }
+w2 = { means = "turning rate about the second axis", unit = "rad/s", varies = true }
+w3 = { means = "turning rate about the third axis", unit = "rad/s", varies = true }
+W  = { means = "turning rate of the undisturbed spin", unit = "rad/s", sign = "positive" }
+e  = { means = "how large the disturbance is", unit = "1" }
+a1 = { means = "shape of the disturbance about the axis of the spin", unit = "rad/s", varies = true }
+a3 = { means = "shape of the disturbance about the third axis", unit = "rad/s", varies = true }
+
+[assumptions.axis_1]
+says = "J1*w1' = (J2 - J3)*w2*w3"
+basis = "law"
+means = "Euler's equations: no torque acts about the first axis"
+
+[assumptions.axis_2]
+says = "J2*w2' = (J3 - J1)*w3*w1"
+basis = "law"
+means = "no torque acts about the second axis"
+
+[assumptions.axis_3]
+says = "J3*w3' = (J1 - J2)*w1*w2"
+basis = "law"
+means = "no torque acts about the third axis"
+
+[assumptions.spin]
+says = "w1 = W + e*a1"
+basis = "condition"
+means = "the body turns about the first axis, up to a disturbance"
+
+[assumptions.third]
+says = "w3 = e*a3"
+basis = "condition"
+means = "there is next to no rotation about the third axis"
+
+[assumptions.small]
+says = "e^2 = 0"
+basis = "truncation"
+means = "the disturbance is so small that its square does not matter"
+
+[results.energy]
+says = "(J1*w1^2 + J2*w2^2 + J3*w3^2)' = 0"
+means = "the kinetic energy stays the same"
+using = ["axis_1", "axis_2", "axis_3"]
+
+[results.momentum]
+says = "(J1^2*w1^2 + J2^2*w2^2 + J3^2*w3^2)' = 0"
+means = "the size of the angular momentum stays the same"
+using = ["axis_1", "axis_2", "axis_3"]
+
+[results.wobble]
+says = "w2'' = -W^2*(J1 - J2)*(J1 - J3)/(J2*J3)*w2"
+using = ["axis_2", "axis_3", "spin", "third", "small"]
+means = "a small deviation swings about the axis of the largest and of the smallest moment, and grows about the middle one"

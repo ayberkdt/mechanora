@@ -1,0 +1,184 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.claims.laminated_shell",
+ "summary": "first-order shear theory; transverse shear strain interpolated from the middles of the edges; stresses between the plies from equilibrium, shear stiffness from their energy",
+ "implementations": [
+  {
+   "symbol": "toporlogy.fem.laminated_shell.LaminatedShell.element_stiffness"
+  },
+  {
+   "symbol": "toporlogy.fem.laminated_shell.LaminatedShell.assemble"
+  },
+  {
+   "symbol": "toporlogy.fem.laminated_shell.LaminatedShell.factorized"
+  },
+  {
+   "symbol": "toporlogy.fem.laminated_shell.LaminatedShell.elimination"
+  },
+  {
+   "symbol": "toporlogy.fem.laminated_shell.LaminatedShell.solve"
+  },
+  {
+   "symbol": "toporlogy.fem.laminated_shell.LaminatedShell.pressure_load"
+  },
+  {
+   "symbol": "toporlogy.fem.laminated_shell.LaminatedShell.surface_load"
+  },
+  {
+   "symbol": "toporlogy.fem.laminated_shell.LaminatedShell.line_load"
+  },
+  {
+   "symbol": "toporlogy.fem.laminated_shell.LaminatedShell.thermal_load"
+  },
+  {
+   "symbol": "toporlogy.fem.laminated_shell.LaminatedShell.acceleration_load"
+  },
+  {
+   "symbol": "toporlogy.fem.laminated_shell.LaminatedShell.strain_matrix"
+  },
+  {
+   "symbol": "toporlogy.fem.laminated_shell.LaminatedShell.strains"
+  },
+  {
+   "symbol": "toporlogy.fem.laminated_shell.LaminatedShell.resultants"
+  },
+  {
+   "symbol": "toporlogy.fem.laminated_shell.LaminatedShell.ply_stresses"
+  },
+  {
+   "symbol": "toporlogy.fem.laminated_shell.LaminatedShell.strain_gradients"
+  },
+  {
+   "symbol": "toporlogy.fem.laminated_shell.LaminatedShell.shear_stresses"
+  },
+  {
+   "symbol": "toporlogy.fem.laminated_shell.LaminatedShell.add_point_mass"
+  },
+  {
+   "symbol": "toporlogy.fem.laminated_shell.LaminatedShell.mass_matrix"
+  },
+  {
+   "symbol": "toporlogy.fem.laminated_shell.LaminatedShell.modes"
+  },
+  {
+   "symbol": "toporlogy.fem.laminated_shell.LaminatedShell.effective_masses"
+  },
+  {
+   "symbol": "toporlogy.fem.laminated_shell.LaminatedShell.base_motion"
+  },
+  {
+   "symbol": "toporlogy.fem.laminated_shell.LaminatedShell.geometric_matrix"
+  },
+  {
+   "symbol": "toporlogy.fem.laminated_shell.LaminatedShell.buckling"
+  },
+  {
+   "symbol": "toporlogy.fem.laminated_shell.LaminatedShell.stiffness_form"
+  },
+  {
+   "symbol": "toporlogy.fem.laminated_shell.LaminatedShell.mass_form"
+  },
+  {
+   "symbol": "toporlogy.fem.laminated_shell.LaminatedShell.geometric_form"
+  },
+  {
+   "symbol": "toporlogy.fem.laminated_shell.LaminatedShell.boundary_edges"
+  },
+  {
+   "symbol": "toporlogy.core.laminate_section.LaminateSection.isotropic"
+  },
+  {
+   "symbol": "toporlogy.core.laminate_section.LaminateSection.thermal"
+  },
+  {
+   "symbol": "toporlogy.core.laminate_section.LaminateSection.strains"
+  },
+  {
+   "symbol": "toporlogy.core.laminate_section.LaminateSection.ply_stresses"
+  },
+  {
+   "symbol": "toporlogy.core.laminate_section.LaminateSection.shear_stresses"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-KO-LEE-BATHE-2017",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "reading: abstract only"
+  },
+  {
+   "reference_id": "REF-PAGANO-1970",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "reading: not read"
+  },
+  {
+   "reference_id": "REF-KRYSL-2022",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "reading: read"
+  }
+ ],
+ "conditions": [
+  {
+   "id": "A.laminated_shell_1",
+   "kind": "analytic",
+   "description": "linear elastic plies, small displacements",
+   "checker": null
+  },
+  {
+   "id": "A.laminated_shell_2",
+   "kind": "analytic",
+   "description": "straight lines across the thickness stay straight",
+   "checker": null
+  }
+ ],
+ "limitations": [
+  "Shown for: flat plates and curved shells, length over thickness 5 to 1000 for stresses, linear analysis. Not shown: No comparison with a tested panel. Interlaminar stresses are 4 to 7 % off on strongly distorted meshes. Two registered checks were missed and stay in the suite: a printed stress at a/h = 10 read on the wrong side of a ply, and the order of convergence of one buckling mode."
+ ],
+ "required_claims": [
+  {
+   "claim_id": "toporlogy.claims.laminated_shell#main",
+   "proposition": "The layered shell converges to the closed forms of laminated plates, gives the stresses of published benchmarks, and has the frequencies and buckling loads of another team's element.",
+   "scope": {
+    "check": {
+     "set": [
+      "test_laminated_shell.py::test_ls4_simply_supported_laminates[[0, 90, 90, 0]-5]",
+      "test_laminated_shell.py::test_ls4_simply_supported_laminates[[0, 90, 90, 0]-10]",
+      "test_laminated_shell.py::test_ls4_simply_supported_laminates[[0, 90, 90, 0]-100]",
+      "test_laminated_shell.py::test_ls4_simply_supported_laminates[[0, 90, 90, 0]-1000.0]",
+      "test_laminated_shell.py::test_ls4_simply_supported_laminates[[0, 90, 90, 0]-100000.0]",
+      "test_laminated_shell.py::test_ls4_simply_supported_laminates[[0, 90]-5]",
+      "test_laminated_shell.py::test_ls4_simply_supported_laminates[[0, 90]-10]",
+      "test_laminated_shell.py::test_ls4_simply_supported_laminates[[0, 90]-100]",
+      "test_laminated_shell.py::test_ls4_simply_supported_laminates[[0, 90]-1000.0]",
+      "test_laminated_shell.py::test_ls4_simply_supported_laminates[[0, 90]-100000.0]",
+      "test_laminated_shell.py::test_ls4_simply_supported_laminates[[45, -45]-5]",
+      "test_laminated_shell.py::test_ls4_simply_supported_laminates[[45, -45]-10]",
+      "test_laminated_shell.py::test_ls4_simply_supported_laminates[[45, -45]-100]",
+      "test_laminated_shell.py::test_ls4_simply_supported_laminates[[45, -45]-1000.0]",
+      "test_laminated_shell.py::test_ls4_simply_supported_laminates[[45, -45]-100000.0]",
+      "test_laminated_shell.py::test_ls4_simply_supported_laminates[[30, -30, 30, -30]-5]",
+      "test_laminated_shell.py::test_ls4_simply_supported_laminates[[30, -30, 30, -30]-10]",
+      "test_laminated_shell.py::test_ls4_simply_supported_laminates[[30, -30, 30, -30]-100]",
+      "test_laminated_shell.py::test_ls4_simply_supported_laminates[[30, -30, 30, -30]-1000.0]",
+      "test_laminated_shell.py::test_ls4_simply_supported_laminates[[30, -30, 30, -30]-100000.0]",
+      "test_laminated_shell.py::test_ls10a_nafems_laminated_strip",
+      "test_laminated_shell.py::test_ls10b_nafems_sandwich",
+      "test_shell_crosscheck.py::test_ls12_same_answers_as_an_independent_code[panel]",
+      "test_shell_crosscheck.py::test_ls12_same_answers_as_an_independent_code[skew]",
+      "test_shell_crosscheck.py::test_ls12_same_answers_as_an_independent_code[shear]",
+      "test_laminated_shell.py::test_ls13_derivatives_in_angles_thicknesses_factors_and_loads"
+     ]
+    }
+   },
+   "requirement": {
+    "kind": "code_test"
+   }
+  }
+ ]
+}

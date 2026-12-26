@@ -7,12 +7,14 @@ import json
 import numpy as np
 import pytest
 import yaml
+from _pipe import hot, quarter
+from _studies import observe_order
 from scipy.optimize import brentq
 
 from toporlogy.configuration.analysis import read_analysis
 from toporlogy.configuration.formulas import Formula
 from toporlogy.configuration.registry import ConfigError
-from toporlogy.core.drawing import Outline, path, polygon
+from toporlogy.core.drawing import Outline, polygon
 from toporlogy.core.vtu import read_vtu
 from toporlogy.execution.analyse import analyse, check, run_analysis
 from toporlogy.fem.mechanisms import MechanismError
@@ -55,9 +57,7 @@ def test_he1_convection_from_a_plate(element):
 
 def pipe(element="T6", h=0.05):
     """Quarter of a pipe, radii 1 and 2."""
-    o = Outline(path((1.0, 0.0), {"to": (2.0, 0.0), "name": "low"}, {"to": (0.0, 2.0), "centre": (0, 0), "name": "outer"},
-                     {"to": (0.0, 1.0), "name": "side"}, {"to": "start", "centre": (0, 0), "clockwise": True, "name": "inner"}))
-    return mesh_outline(o, h, element, layers=0.0)
+    return mesh_outline(quarter(), h, element, layers=0.0)
 
 
 def test_he2_error_estimate_and_order():
@@ -77,6 +77,7 @@ def test_he2_error_estimate_and_order():
         assert s.power["inner"] == pytest.approx(3.0 * np.pi / 2 / np.log(2.0), rel=20 * err[-1] ** 2 + 1e-9)
     assert -2 * np.polyfit(np.log(n), np.log(err), 1)[0] == pytest.approx(2.0, abs=0.25)
     assert all(0.8 < e / t < 1.2 for e, t in zip(est, err, strict=True))
+    observe_order(list(zip((0.25, 0.125, 0.0625), err, strict=True)), formal_order=2, tolerance=0.25)
 
 
 def test_he3_sources_fluxes_regions_and_space():
@@ -106,13 +107,10 @@ def test_he4_thermal_stress_of_a_pipe():
     m = ElasticModel(mesh, Elastic(E=E, nu=nu, alpha=alpha), plane="strain").fix("low", "y").fix("side", "x").temperature(h.T)
     from toporlogy.fem.mesh.recovery import recover_stress
     r = recover_stress(m.solve())
-    a, b, L = 1.0, 2.0, np.log(2.0)
-
-    def hoop(q):
-        return E * alpha * T / (2 * (1 - nu) * L) * (1 - np.log(b / q) - a ** 2 / (b ** 2 - a ** 2) * (1 + b ** 2 / q ** 2) * L)
     low = mesh.node_sets["low"]
     x, s = mesh.points[low, 0], r.nodal()[low, 1]
-    assert np.abs(s - hoop(x)).max() < 0.01 * np.abs(hoop(np.array([a, b]))).max()
+    want = hot(x, 1.0, 2.0, T, E, nu, alpha)[1]
+    assert np.abs(s - want).max() < 0.01 * np.abs(want).max()
 
 
 HOT = """

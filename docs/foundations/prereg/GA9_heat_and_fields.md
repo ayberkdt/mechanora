@@ -47,4 +47,6 @@ All four failures were HE1, and they found a **gap in the drawings**: a named po
 | 933 Q4 | 18.2539 | +0.001 % |
 | 933 Q9 | 18.2538 | +0.0004 % |
 
+Pipe with a logarithmic temperature, T6 at three sizes: true error 0.48 %, 0.11 %, 0.028 % (order 2.09), estimate over true error 0.96, 0.97, 0.98. Thermal stress in that pipe: the hoop stress along a radius differs from the closed formula by at most 0.2 % of its largest value.
+
 At the corner between the held side and the side with convection the heat flux has no finite value; the heat that enters at the bottom therefore still changes with the mesh (10 420 to 10 292), while the temperature at the point does not.

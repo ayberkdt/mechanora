@@ -1,0 +1,80 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.claims.base_motion",
+ "summary": "u(w) = sum of Gamma_i phi_i h_i(w) a + (static answer of the modes left out) a",
+ "implementations": [
+  {
+   "symbol": "toporlogy.fem.base_motion.BaseMotion.coordinates"
+  },
+  {
+   "symbol": "toporlogy.fem.base_motion.BaseMotion.covariance"
+  },
+  {
+   "symbol": "toporlogy.fem.base_motion.BaseMotion.rms"
+  },
+  {
+   "symbol": "toporlogy.fem.base_motion.BaseMotion.history"
+  },
+  {
+   "symbol": "toporlogy.fem.base_motion.BaseMotion.shock"
+  },
+  {
+   "symbol": "toporlogy.core.shock.shock_spectrum"
+  },
+  {
+   "symbol": "toporlogy.core.shock.half_sine"
+  },
+  {
+   "symbol": "toporlogy.core.shock.combine_modes"
+  },
+  {
+   "symbol": "toporlogy.core.shock.oscillator_history"
+  },
+  {
+   "symbol": "toporlogy.core.shock.largest_displacement"
+  }
+ ],
+ "citations": [],
+ "conditions": [
+  {
+   "id": "A.base_motion_1",
+   "kind": "analytic",
+   "description": "linear",
+   "checker": null
+  },
+  {
+   "id": "A.base_motion_2",
+   "kind": "analytic",
+   "description": "all supports move alike",
+   "checker": null
+  },
+  {
+   "id": "A.base_motion_3",
+   "kind": "analytic",
+   "description": "one damping ratio for every mode",
+   "checker": null
+  }
+ ],
+ "limitations": [
+  "Shown for: a panel with a lumped mass, shocks of 2 and 11 ms, frequencies up to half of the last mode taken. Not shown: No other program and no vibration test was compared. Damping is an input."
+ ],
+ "required_claims": [
+  {
+   "claim_id": "toporlogy.claims.base_motion#main",
+   "proposition": "A few modes and the static answer of the others give the motion of a structure on moving supports as all modes do, for harmonic, random and transient motion.",
+   "scope": {
+    "check": {
+     "set": [
+      "test_base_motion.py::test_bm1_spectrum_of_two_pulses",
+      "test_base_motion.py::test_bm5_frequency_response_with_few_modes",
+      "test_base_motion.py::test_bm7_shock_of_the_panel[0.011]",
+      "test_base_motion.py::test_bm7_shock_of_the_panel[0.002]"
+     ]
+    }
+   },
+   "requirement": {
+    "kind": "code_test"
+   }
+  }
+ ]
+}

@@ -1,0 +1,113 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.claims.delamination_mixed_mode",
+ "summary": "damage from the largest value of a threshold function of the present separation and mode ratio; toughness after Benzeggagh and Kenane",
+ "implementations": [
+  {
+   "symbol": "toporlogy.core.cohesive.CohesiveLaw.initial_state"
+  },
+  {
+   "symbol": "toporlogy.core.cohesive.CohesiveLaw.toughness"
+  },
+  {
+   "symbol": "toporlogy.core.cohesive.CohesiveLaw.cumulative_dissipation"
+  },
+  {
+   "symbol": "toporlogy.core.cohesive.CohesiveLaw.onset_separation"
+  },
+  {
+   "symbol": "toporlogy.core.cohesive.CohesiveLaw.update"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.interface.split_mesh"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.crack_closure.crack_closure"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.crack_closure.energy_release"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.interface.CohesiveProblem.residual"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.interface.CohesiveProblem.tangent"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.interface.CohesiveProblem.factorize"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.interface.CohesiveProblem.step"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.interface.InterfaceElements.separations"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.interface.InterfaceElements.assemble"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-TURON-2006",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "reading: abstract only"
+  },
+  {
+   "reference_id": "REF-KRUEGER-2004",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "reading: abstract only"
+  }
+ ],
+ "conditions": [
+  {
+   "id": "A.delamination_mixed_mode_1",
+   "kind": "analytic",
+   "description": "plane strain",
+   "checker": null
+  },
+  {
+   "id": "A.delamination_mixed_mode_2",
+   "kind": "analytic",
+   "description": "the crack stays in its layer",
+   "checker": null
+  },
+  {
+   "id": "A.delamination_mixed_mode_3",
+   "kind": "analytic",
+   "description": "bilinear law",
+   "checker": null
+  }
+ ],
+ "limitations": [
+  "Shown for: one specimen at mode ratios of 0.35 to 0.80 (finer meshes and the other ratios are slow tests). Not shown: No comparison with a tested specimen. The older rule, which keeps the toughness of the first damage, is still the default and was 54 % off in this test."
+ ],
+ "required_claims": [
+  {
+   "claim_id": "toporlogy.claims.delamination_mixed_mode#main",
+   "proposition": "With the toughness of the present mode ratio, a cohesive layer follows fracture mechanics while a delamination grows in mixed-mode bending.",
+   "scope": {
+    "check": {
+     "set": [
+      "test_cohesive_mode_history.py::test_cm6_mixed_mode_bending_follows_fracture_mechanics",
+      "test_cohesive_mode_history.py::test_cm5b_energy_of_a_full_separation_by_quadrature",
+      "test_cohesive_mode_history.py::test_cm9a_crack_closure_against_the_compliance[Q9-dcb-None]",
+      "test_cohesive_mode_history.py::test_cm9a_crack_closure_against_the_compliance[Q9-enf-None]",
+      "test_cohesive_mode_history.py::test_cm9a_crack_closure_against_the_compliance[Q9-mmb-0.45]",
+      "test_cohesive_mode_history.py::test_cm9a_crack_closure_against_the_compliance[Q9-mmb-0.8]",
+      "test_cohesive_mode_history.py::test_cm9a_crack_closure_against_the_compliance[Q4-dcb-None]",
+      "test_cohesive_mode_history.py::test_cm9a_crack_closure_against_the_compliance[Q4-enf-None]",
+      "test_cohesive_mode_history.py::test_cm9a_crack_closure_against_the_compliance[Q4-mmb-0.45]",
+      "test_cohesive_mode_history.py::test_cm9a_crack_closure_against_the_compliance[Q4-mmb-0.8]"
+     ]
+    }
+   },
+   "requirement": {
+    "kind": "code_test"
+   }
+  }
+ ]
+}

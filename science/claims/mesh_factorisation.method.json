@@ -1,0 +1,95 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.claims.mesh_factorisation",
+ "summary": "P K P^T = L L^T, or L U with row exchanges inside a block; separators from the graph of the nodes",
+ "implementations": [
+  {
+   "symbol": "toporlogy.solvers.ordering.mesh_dissection"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.linear.Factorization.raw_solve"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.linear.Factorization.solve"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.linear.Factorization.solve_transpose"
+  },
+  {
+   "symbol": "toporlogy.solvers.supernodal.SupernodalCholesky.pivots"
+  },
+  {
+   "symbol": "toporlogy.solvers.supernodal.SupernodalCholesky.factor"
+  },
+  {
+   "symbol": "toporlogy.solvers.supernodal.SupernodalCholesky.solve"
+  },
+  {
+   "symbol": "toporlogy.solvers.supernodal.SupernodalLDL.pivots"
+  },
+  {
+   "symbol": "toporlogy.solvers.supernodal.SupernodalLDL.factor"
+  },
+  {
+   "symbol": "toporlogy.solvers.supernodal.SupernodalLDL.solve"
+  },
+  {
+   "symbol": "toporlogy.solvers.supernodal.SupernodalLU.pivots"
+  },
+  {
+   "symbol": "toporlogy.solvers.supernodal.SupernodalLU.factor"
+  },
+  {
+   "symbol": "toporlogy.solvers.supernodal.SupernodalLU.solve"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-GEORGE-1973",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "reading: not read"
+  }
+ ],
+ "conditions": [
+  {
+   "id": "A.mesh_factorisation_1",
+   "kind": "analytic",
+   "description": "the pattern of the matrix is that of a mesh",
+   "checker": null
+  },
+  {
+   "id": "A.mesh_factorisation_2",
+   "kind": "analytic",
+   "description": "exchanges inside a block are enough, otherwise SuperLU takes over",
+   "checker": null
+  }
+ ],
+ "limitations": [
+  "Shown for: real float64 matrices of 2 000 to 250 000 unknowns, one process. Not shown: PARDISO was not at hand for a comparison. Speed is recorded in SE4_bench.md for bars; a compact body fills more."
+ ],
+ "required_claims": [
+  {
+   "claim_id": "toporlogy.claims.mesh_factorisation#main",
+   "proposition": "The own factorisation with nested dissection returns the solution of SuperLU for symmetric and unsymmetric matrices of general meshes.",
+   "scope": {
+    "check": {
+     "set": [
+      "test_mesh_factorization.py::test_fa3_cholesky[H8]",
+      "test_mesh_factorization.py::test_fa3_cholesky[T10]",
+      "test_mesh_factorization.py::test_fa3_cholesky[Q9]",
+      "test_mesh_factorization.py::test_fa3_cholesky[T4]",
+      "test_mesh_factorization.py::test_fa5_tangent_that_is_not_symmetric",
+      "test_mesh_factorization.py::test_fa12_history_problem[J2 H8]",
+      "test_mesh_factorization.py::test_fa12_history_problem[finite J2 H8]",
+      "test_mesh_factorization.py::test_fa12_history_problem[Drucker-Prager H8]"
+     ]
+    }
+   },
+   "requirement": {
+    "kind": "code_test"
+   }
+  }
+ ]
+}

@@ -1,0 +1,133 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.claims.random_vibration_on_several_axes",
+ "summary": "S_u = H S_ff H^H; covariance = integral(Re S); rate of the largest von Mises stress as an integral over a sphere",
+ "implementations": [
+  {
+   "symbol": "toporlogy.core.cross_spectra.autocorrelation"
+  },
+  {
+   "symbol": "toporlogy.core.cross_spectra.combine_correlated"
+  },
+  {
+   "symbol": "toporlogy.core.cross_spectra.cqc_correlation"
+  },
+  {
+   "symbol": "toporlogy.core.cross_spectra.largest_of"
+  },
+  {
+   "symbol": "toporlogy.core.cross_spectra.nearest_coherence"
+  },
+  {
+   "symbol": "toporlogy.core.cross_spectra.pseudo_velocity"
+  },
+  {
+   "symbol": "toporlogy.core.stress_peaks.quadratic_exceedance"
+  },
+  {
+   "symbol": "toporlogy.fem.multi_axis_random.frequency_panels"
+  },
+  {
+   "symbol": "toporlogy.fem.multi_axis_random.random_answer"
+  },
+  {
+   "symbol": "toporlogy.fem.multi_axis_random.separate_supports"
+  },
+  {
+   "symbol": "toporlogy.core.cross_spectra.CrossSpectra.from_table"
+  },
+  {
+   "symbol": "toporlogy.core.cross_spectra.CrossSpectra.turned"
+  },
+  {
+   "symbol": "toporlogy.core.cross_spectra.CrossSpectra.factor"
+  },
+  {
+   "symbol": "toporlogy.core.cross_spectra.CrossSpectra.mean_square"
+  },
+  {
+   "symbol": "toporlogy.core.cross_spectra.CrossSpectra.histories"
+  },
+  {
+   "symbol": "toporlogy.core.stress_peaks.StressProcess.exceedance"
+  },
+  {
+   "symbol": "toporlogy.core.stress_peaks.StressProcess.crossing_rate"
+  },
+  {
+   "symbol": "toporlogy.core.stress_peaks.StressProcess.largest"
+  },
+  {
+   "symbol": "toporlogy.fem.multi_axis_random.MultiAxisRandom.coordinates"
+  },
+  {
+   "symbol": "toporlogy.fem.multi_axis_random.MultiAxisRandom.covariance"
+  },
+  {
+   "symbol": "toporlogy.fem.multi_axis_random.MultiAxisRandom.rms"
+  },
+  {
+   "symbol": "toporlogy.fem.multi_axis_random.MultiAxisRandom.stress"
+  },
+  {
+   "symbol": "toporlogy.fem.multi_axis_random.MultiAxisRandom.at"
+  },
+  {
+   "symbol": "toporlogy.fem.multi_axis_random.MultiAxisRandom.modulated"
+  },
+  {
+   "symbol": "toporlogy.fem.multi_axis_random.RandomAnswer.covariance"
+  },
+  {
+   "symbol": "toporlogy.fem.multi_axis_random.RandomAnswer.largest"
+  },
+  {
+   "symbol": "toporlogy.fem.multi_axis_random.RandomAnswer.coherence"
+  },
+  {
+   "symbol": "toporlogy.fem.multi_axis_random.RandomAnswer.autocorrelation"
+  },
+  {
+   "symbol": "toporlogy.fem.multi_axis_random.RandomStress.damage"
+  },
+  {
+   "symbol": "toporlogy.fem.multi_axis_random.RandomStress.process"
+  }
+ ],
+ "citations": [],
+ "conditions": [
+  {
+   "id": "A.random_vibration_on_several_axes_1",
+   "kind": "analytic",
+   "description": "Gaussian and stationary",
+   "checker": null
+  },
+  {
+   "id": "A.random_vibration_on_several_axes_2",
+   "kind": "analytic",
+   "description": "linear",
+   "checker": null
+  }
+ ],
+ "limitations": [
+  "Shown for: forces, a base with three motions, supports that move apart. Not shown: Crossings that come in clusters at a narrow resonance; loads that are not Gaussian apart from the two corrections; a measured flight or test."
+ ],
+ "required_claims": [
+  {
+   "claim_id": "toporlogy.claims.random_vibration_on_several_axes#main",
+   "proposition": "The stresses of a structure that is shaken along several axes at once, with spectra that belong together, have the covariance and the crossing rates of the exact process.",
+   "scope": {
+    "check": {
+     "set": [
+      "test_multi_axis_random.py::test_rv3_white_noise_against_lyapunov",
+      "test_multi_axis_random.py::test_rv6_von_mises_peaks_in_closed_form",
+      "test_multi_axis_random.py::test_rv7_against_histories_in_time"
+     ]
+    }
+   },
+   "requirement": {
+    "kind": "code_test"
+   }
+  }
+ ]
+}

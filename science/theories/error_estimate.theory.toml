@@ -1,0 +1,33 @@
+schema = "ykn-theory/1"
+title = "How far the estimated error of a stress can be from the true one"
+about = "Behind toporlogy.fem.mesh.recovery.estimate_error and the claim estimated_error: the smoothed stress takes the place of the exact one. All three errors are the energy norm of a difference of two stress fields over the part, divided by the norm of the exact stress."
+
+[quantities]
+e = { means = "true error: from the calculated stress to the exact one", unit = "1", sign = "positive" }
+n = { means = "estimated error: from the calculated stress to the smoothed one", unit = "1", sign = "nonnegative" }
+g = { means = "error of the smoothed stress: from the smoothed one to the exact one", unit = "1", sign = "nonnegative" }
+s = { means = "error of the smoothed stress as a part of the true error", unit = "1", sign = "nonnegative" }
+
+[assumptions.part]
+says = "s = g/e"
+basis = "definition"
+
+[assumptions.over]
+says = "n <= e + g"
+basis = "mathematics"
+means = "the triangle inequality of the energy norm"
+
+[assumptions.under]
+says = "e <= n + g"
+basis = "mathematics"
+means = "the triangle inequality of the energy norm, for another side"
+
+[results.at_most]
+says = "n/e <= 1 + s"
+because = "-(e + g - n)/e"
+means = "the estimate is too large by no more than the part that the smoothing leaves"
+
+[results.at_least]
+says = "n/e >= 1 - s"
+because = "(n + g - e)/e"
+means = "and it is too small by no more than that part"

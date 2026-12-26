@@ -1,0 +1,97 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.claims.phase_field_energy",
+ "summary": "integral(g(d) psi+ + psi- + Gc / c_w (w(d) / l + l |grad d|^2)), AT1: w = d, c_w = 8/3; AT2: w = d^2, c_w = 2",
+ "implementations": [
+  {
+   "symbol": "toporlogy.fem.mesh.phase_field.PhaseFieldProblem.strains"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.phase_field.PhaseFieldProblem.stress"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.phase_field.PhaseFieldProblem.point_damage"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.phase_field.PhaseFieldProblem.energy"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.phase_field.PhaseFieldProblem.residual"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.phase_field.PhaseFieldProblem.tangent"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.phase_field.PhaseFieldProblem.solve_u"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.phase_field.PhaseFieldProblem.kkt_residual"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.phase_field.PhaseFieldProblem.solve_d"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.phase_field.PhaseFieldProblem.step"
+  },
+  {
+   "symbol": "toporlogy.core.phase_field.crack_density"
+  },
+  {
+   "symbol": "toporlogy.core.phase_field.degradation"
+  },
+  {
+   "symbol": "toporlogy.core.phase_field.split_energy"
+  },
+  {
+   "symbol": "toporlogy.core.phase_field.CrackDensity.w"
+  }
+ ],
+ "citations": [],
+ "conditions": [
+  {
+   "id": "A.phase_field_energy_1",
+   "kind": "analytic",
+   "description": "small strains, linear elastic bulk",
+   "checker": null
+  },
+  {
+   "id": "A.phase_field_energy_2",
+   "kind": "analytic",
+   "description": "spectral split of the energy",
+   "checker": null
+  },
+  {
+   "id": "A.phase_field_energy_3",
+   "kind": "analytic",
+   "description": "damage never heals",
+   "checker": null
+  },
+  {
+   "id": "A.phase_field_energy_4",
+   "kind": "analytic",
+   "description": "sources named in the record were not read",
+   "checker": null
+  }
+ ],
+ "limitations": [
+  "Shown for: one-dimensional profiles, homogeneous bodies and a small plane problem on Q4, T3, H8 and T4. Not shown: No structural benchmark: neither a crack path nor a peak load of a notched part was compared with anything."
+ ],
+ "required_claims": [
+  {
+   "claim_id": "toporlogy.claims.phase_field_energy#main",
+   "proposition": "The phase-field model of a crack dissipates the given fracture energy, and its residuals and tangents are derivatives of one energy.",
+   "scope": {
+    "check": {
+     "set": [
+      "test_phase_field.py::test_PF02_at2_profile_and_surface_energy",
+      "test_phase_field.py::test_PF03_at1_profile_and_initiation_thresholds",
+      "test_phase_field.py::test_PF06_residual_and_tangent_consistency"
+     ]
+    }
+   },
+   "requirement": {
+    "kind": "code_test"
+   }
+  }
+ ]
+}

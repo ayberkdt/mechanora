@@ -1,0 +1,74 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.claims.open_hole_strength",
+ "summary": "elastic strip, traction on the crack line falls linearly from the strength without a hole to zero; area = sum over plies of t_k cos(angle_k) G_fibre / h",
+ "implementations": [
+  {
+   "symbol": "toporlogy.fem.mesh.open_hole.OpenHole.edge_concentration"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.open_hole.OpenHole.solve"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.open_hole.layup_toughness"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-CAMANHO-2007",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "reading: parts read"
+  },
+  {
+   "reference_id": "REF-WISNOM-2010",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "reading: parts read"
+  }
+ ],
+ "conditions": [
+  {
+   "id": "A.open_hole_strength_1",
+   "kind": "analytic",
+   "description": "one flat crack; plies do not separate or split",
+   "checker": null
+  },
+  {
+   "id": "A.open_hole_strength_2",
+   "kind": "analytic",
+   "description": "strength without a hole measured on the same laminate",
+   "checker": null
+  },
+  {
+   "id": "A.open_hole_strength_3",
+   "kind": "analytic",
+   "description": "energy of an inclined ply counted by the cosine (own argument)",
+   "checker": null
+  }
+ ],
+ "limitations": [
+  "Shown for: the laminate [45/90/-45/0]4s of thin plies in tension, width over diameter 5; on the first laminate, where the energy was chosen after the results were seen, the largest difference is 6.2 %. Not shown: Below 6 mm the prediction is too strong (9.5 % at 3.2 mm, a failed check). Thick plies, other lay-ups and compression were not tried."
+ ],
+ "required_claims": [
+  {
+   "claim_id": "toporlogy.claims.open_hole_strength#main",
+   "proposition": "A straight cohesive crack with the fibre-breaking energy of the plies predicts the tensile strength of a second IM7/8552 laminate with holes of 6 to 25 mm to about 1 % of the mean of the tests, with no number adjusted.",
+   "scope": {
+    "check": {
+     "set": [
+      "test_open_hole.py::test_vo3_the_largest_hole_agrees_with_clean_fibre_breakage",
+      "test_open_hole.py::test_vo4_smaller_holes_agree_as_well[6.35]",
+      "test_open_hole.py::test_vo4_smaller_holes_agree_as_well[12.7]",
+      "test_open_hole.py::test_oh2_condensed_solver_against_the_general_one"
+     ]
+    }
+   },
+   "requirement": {
+    "kind": "code_test"
+   }
+  }
+ ]
+}

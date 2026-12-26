@@ -1,0 +1,139 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.claims.largest_response_of_a_band",
+ "summary": "H(w) = c^T (K(iw) - w^2 M)^-1 b; a bound of |H| over an interval from its poles; intervals are cut until the bounds meet",
+ "implementations": [
+  {
+   "symbol": "toporlogy.fem.resonance.band_peak"
+  },
+  {
+   "symbol": "toporlogy.fem.resonance.damping_from_width"
+  },
+  {
+   "symbol": "toporlogy.fem.resonance.half_power"
+  },
+  {
+   "symbol": "toporlogy.fem.resonance.resonances"
+  },
+  {
+   "symbol": "toporlogy.fem.resonance.separation"
+  },
+  {
+   "symbol": "toporlogy.fem.frequency_response.cycle_peak"
+  },
+  {
+   "symbol": "toporlogy.fem.frequency_response.phasor"
+  },
+  {
+   "symbol": "toporlogy.solvers.enclosure.largest_over"
+  },
+  {
+   "symbol": "toporlogy.solvers.enclosure.product"
+  },
+  {
+   "symbol": "toporlogy.solvers.enclosure.spectral_norm"
+  },
+  {
+   "symbol": "toporlogy.solvers.dynamic_stiffness.work_given"
+  },
+  {
+   "symbol": "toporlogy.fem.resonance.ResonanceReport.table"
+  },
+  {
+   "symbol": "toporlogy.fem.frequency_response.FrequencyResponse.pattern"
+  },
+  {
+   "symbol": "toporlogy.fem.frequency_response.FrequencyResponse.direct"
+  },
+  {
+   "symbol": "toporlogy.fem.frequency_response.FrequencyResponse.modes"
+  },
+  {
+   "symbol": "toporlogy.fem.frequency_response.FrequencyResponse.beyond"
+  },
+  {
+   "symbol": "toporlogy.fem.frequency_response.FrequencyResponse.expansion"
+  },
+  {
+   "symbol": "toporlogy.fem.frequency_response.FrequencyResponse.modal"
+  },
+  {
+   "symbol": "toporlogy.fem.frequency_response.FrequencyResponse.reduced"
+  },
+  {
+   "symbol": "toporlogy.fem.frequency_response.FrequencyResponse.moving_base"
+  },
+  {
+   "symbol": "toporlogy.fem.frequency_response.FrequencyResponse.base"
+  },
+  {
+   "symbol": "toporlogy.fem.frequency_response.FrequencyResponse.driven"
+  },
+  {
+   "symbol": "toporlogy.fem.frequency_response.ModalExpansion.contributions"
+  },
+  {
+   "symbol": "toporlogy.fem.frequency_response.ModalExpansion.bound"
+  },
+  {
+   "symbol": "toporlogy.fem.frequency_response.ModalExpansion.arc"
+  },
+  {
+   "symbol": "toporlogy.fem.frequency_response.Transfer.worst_forces"
+  },
+  {
+   "symbol": "toporlogy.solvers.enclosure.Arc.variable"
+  },
+  {
+   "symbol": "toporlogy.solvers.enclosure.Arc.constant"
+  },
+  {
+   "symbol": "toporlogy.solvers.enclosure.Arc.power"
+  },
+  {
+   "symbol": "toporlogy.solvers.dynamic_stiffness.DynamicStiffness.moduli"
+  },
+  {
+   "symbol": "toporlogy.solvers.dynamic_stiffness.DynamicStiffness.matrix"
+  },
+  {
+   "symbol": "toporlogy.solvers.dynamic_stiffness.DynamicStiffness.rate"
+  }
+ ],
+ "citations": [],
+ "conditions": [
+  {
+   "id": "A.largest_response_of_a_band_1",
+   "kind": "analytic",
+   "description": "linear, damped",
+   "checker": null
+  },
+  {
+   "id": "A.largest_response_of_a_band_2",
+   "kind": "analytic",
+   "description": "every mode below a counted limit is known",
+   "checker": null
+  }
+ ],
+ "limitations": [
+  "Shown for: viscous, structural and viscoelastic damping; displacement, velocity, acceleration, moving base. Not shown: Damping itself is an input. No measured frequency response was compared: a prediction for a published impact test is registered and not yet evaluated."
+ ],
+ "required_claims": [
+  {
+   "claim_id": "toporlogy.claims.largest_response_of_a_band#main",
+   "proposition": "The largest vibration in a band of frequencies is enclosed between two bounds, at resonances that no list of frequencies finds.",
+   "scope": {
+    "check": {
+     "set": [
+      "test_resonance.py::test_rs2_oscillators",
+      "test_resonance.py::test_rs4_a_sweep_misses_it",
+      "test_frequency_response.py::test_fr1_two_masses"
+     ]
+    }
+   },
+   "requirement": {
+    "kind": "code_test"
+   }
+  }
+ ]
+}

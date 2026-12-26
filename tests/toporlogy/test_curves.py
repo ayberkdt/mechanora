@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import numpy as np
 import pytest
+from _studies import observe_order
 from scipy.special import ellipe
 
 from toporlogy.configuration import units
@@ -52,6 +53,7 @@ def test_cu2_order_of_the_distance():
         e.append(side_distance(_curve(chain, ""), X).max())
     order = -np.polyfit(np.log([12, 24, 48, 96]), np.log(e), 1)[0]
     assert order == pytest.approx(3.0, abs=0.2)
+    observe_order([(1.0 / n, v) for n, v in zip((12, 24, 48, 96), e, strict=True)], formal_order=3, tolerance=0.2)
 
 
 def test_cu3_splines():

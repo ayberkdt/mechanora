@@ -1,0 +1,141 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.claims.delamination_dcb",
+ "summary": "traction = (1 - d) K jump, area under the curve = G_Ic; load from G(a) = G_Ic",
+ "implementations": [
+  {
+   "symbol": "toporlogy.fem.mesh.delamination.beam_theory_compliance"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.delamination.dcb_model"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.delamination.enf_beam_compliance"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.delamination.enf_compliance"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.delamination.enf_model"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.delamination.lefm_compliance"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.delamination.lefm_curve"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.delamination.lever_control"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.delamination.lever_separation_control"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.delamination.mmb_beam_mode_ratio"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.delamination.mmb_compliance"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.delamination.mmb_mode_mix"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.delamination.mmb_model"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.delamination.opening_control"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.delamination.propagate_delamination"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.delamination.propagate_mmb"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.delamination.separation_control"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.interface.split_mesh"
+  },
+  {
+   "symbol": "toporlogy.core.cohesive.CohesiveLaw.initial_state"
+  },
+  {
+   "symbol": "toporlogy.core.cohesive.CohesiveLaw.toughness"
+  },
+  {
+   "symbol": "toporlogy.core.cohesive.CohesiveLaw.cumulative_dissipation"
+  },
+  {
+   "symbol": "toporlogy.core.cohesive.CohesiveLaw.onset_separation"
+  },
+  {
+   "symbol": "toporlogy.core.cohesive.CohesiveLaw.update"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.delamination.DCBModel.prescribed"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.delamination.DCBPath.arrays"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.interface.CohesiveProblem.residual"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.interface.CohesiveProblem.tangent"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.interface.CohesiveProblem.factorize"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.interface.CohesiveProblem.step"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.interface.InterfaceElements.separations"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.interface.InterfaceElements.assemble"
+  }
+ ],
+ "citations": [],
+ "conditions": [
+  {
+   "id": "A.delamination_dcb_1",
+   "kind": "analytic",
+   "description": "pure opening, plane strain",
+   "checker": null
+  },
+  {
+   "id": "A.delamination_dcb_2",
+   "kind": "analytic",
+   "description": "the crack stays in its layer",
+   "checker": null
+  },
+  {
+   "id": "A.delamination_dcb_3",
+   "kind": "analytic",
+   "description": "the bilinear law; its sources were not read",
+   "checker": null
+  }
+ ],
+ "limitations": [
+  "Shown for: one specimen, medium mesh. Not shown: No comparison with a tested specimen. The order of the peak loads under refinement is not settled (DCL05)."
+ ],
+ "required_claims": [
+  {
+   "claim_id": "toporlogy.claims.delamination_dcb#main",
+   "proposition": "A cohesive layer reproduces linear elastic fracture mechanics while a delamination grows in a double cantilever beam.",
+   "scope": {
+    "check": {
+     "set": [
+      "test_dcb_separation.py::test_DCL03_propagation_against_lefm",
+      "test_dcb_separation.py::test_DCL04_energy_with_exact_dissipation"
+     ]
+    }
+   },
+   "requirement": {
+    "kind": "code_test"
+   }
+  }
+ ]
+}

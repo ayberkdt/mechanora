@@ -1302,7 +1302,7 @@ def pin_link(nelx: int, nely: int, bore_radius: float, ring: float,
     return Problem(grid, loads, fixed, passive=passive, **kw)
 
 
-@cite("le_norato_2010", note="common L-bracket geometry; load position defined here, not taken from a source")
+@cite("le_2010", note="common L-bracket geometry; load position defined here, not taken from a source")
 def l_bracket(n: int, P: float = 1.0, ratio: float = 0.4, nu: float = 0.3, **kw: Any) -> Problem:
     """L-bracket on an n × n domain.
 

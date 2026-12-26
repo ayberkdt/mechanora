@@ -65,10 +65,6 @@ REFERENCES: tuple[Reference, ...] = (
               "Proceedings of SIGGRAPH 95, pp. 351-358", doi="10.1145/218380.218473",
               note="lambda|mu smoothing without shrinkage; the full text was not read here, the lambda 0.5 / "
                    "mu -0.53 pair in aerokit.optimization.extract is this repository's choice"),
-    Reference("le_norato_2010", "C. Le, J. Norato, T. Bruns, C. Ha, D. Tortorelli", 2010,
-              "Stress-based topology optimization for continua",
-              "Structural and Multidisciplinary Optimization 41(4):605-620", doi="10.1007/s00158-009-0440-y",
-              note="L-bracket geometry (not read in this repository)"),
     # --- sizing benchmarks ------------------------------------------------------------------
     Reference("schmit_1960", "L. A. Schmit", 1960, "Structural design by systematic synthesis",
               "Proc. 2nd ASCE Conference on Electronic Computation, Pittsburgh",

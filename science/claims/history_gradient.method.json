@@ -1,0 +1,141 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.claims.history_gradient",
+ "summary": "K_n(T) lambda_n = -(dJ/du_n + terms of the state at n), stepping backwards through the derivative of the update x_n = g(x_(n-1), eps_n, theta)",
+ "implementations": [
+  {
+   "symbol": "toporlogy.optimization.history_adjoint.SolvedHistory.value"
+  },
+  {
+   "symbol": "toporlogy.optimization.history_adjoint.SolvedHistory.gradients"
+  },
+  {
+   "symbol": "toporlogy.optimization.history_adjoint.SolvedHistory.trace"
+  },
+  {
+   "symbol": "toporlogy.core.update_derivative.derivative_method"
+  },
+  {
+   "symbol": "toporlogy.core.update_derivative.derivative_parameters"
+  },
+  {
+   "symbol": "toporlogy.core.update_derivative.update_derivative"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.history.HistoryProblem.restart"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.history.HistoryProblem.linearize"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.history.HistoryProblem.factorize"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.history.HistoryProblem.integrate"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.history.HistoryProblem.tangent_check"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.history.HistoryProblem.step"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.history.HistoryProblem.follow"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.history.HistoryProblem.advance"
+  },
+  {
+   "symbol": "toporlogy.core.update_derivative.LawEquations.named"
+  },
+  {
+   "symbol": "toporlogy.core.update_derivative.LawEquations.branch"
+  },
+  {
+   "symbol": "toporlogy.core.update_derivative.LawEquations.residual"
+  },
+  {
+   "symbol": "toporlogy.core.update_derivative.LawEquations.stress"
+  },
+  {
+   "symbol": "toporlogy.core.update_derivative.LawEquations.margin"
+  },
+  {
+   "symbol": "toporlogy.core.update_derivative.RegionDerivative.vjp"
+  },
+  {
+   "symbol": "toporlogy.core.update_derivative.RegionDerivative.jvp"
+  },
+  {
+   "symbol": "toporlogy.core.update_derivative.StateVector.pack"
+  },
+  {
+   "symbol": "toporlogy.core.update_derivative.StateVector.unpack"
+  },
+  {
+   "symbol": "toporlogy.core.update_derivative.UpdateDerivative.matrix"
+  },
+  {
+   "symbol": "toporlogy.core.update_derivative.UpdateDerivative.vjp"
+  },
+  {
+   "symbol": "toporlogy.core.update_derivative.UpdateDerivative.jvp"
+  },
+  {
+   "symbol": "toporlogy.core.regions.MaterialRegions.of_cells"
+  },
+  {
+   "symbol": "toporlogy.core.regions.MaterialRegions.initial_state"
+  },
+  {
+   "symbol": "toporlogy.core.regions.MaterialRegions.part"
+  },
+  {
+   "symbol": "toporlogy.core.regions.MaterialRegions.evaluate"
+  }
+ ],
+ "citations": [],
+ "conditions": [
+  {
+   "id": "A.history_gradient_1",
+   "kind": "analytic",
+   "description": "small strains, quasi-static",
+   "checker": null
+  },
+  {
+   "id": "A.history_gradient_2",
+   "kind": "analytic",
+   "description": "the law has a derivative of its update",
+   "checker": null
+  },
+  {
+   "id": "A.history_gradient_3",
+   "kind": "analytic",
+   "description": "no point of the path at a switch; the points next to one are counted",
+   "checker": null
+  }
+ ],
+ "limitations": [
+  "Shown for: J2, Chaboche, Drucker-Prager, viscoelastic and creep laws on Q4, T6 and H8 meshes, up to twelve steps with a load that turns. Not shown: No adjoint of another program was compared, and no finite strain. One of eight Taylor series misses its registered order (1.76 instead of 1.8)."
+ ],
+ "required_claims": [
+  {
+   "claim_id": "toporlogy.claims.history_gradient#main",
+   "proposition": "The gradient of any response of a load history on a general mesh is that of the computed path, by the factor of every cell, the parameters of the law, the loads, the supports and the initial state.",
+   "scope": {
+    "check": {
+     "set": [
+      "test_history_adjoint.py::test_ha1_the_grid_adjoint_of_j2_plasticity[2]",
+      "test_history_adjoint.py::test_ha1_the_grid_adjoint_of_j2_plasticity[3]",
+      "test_history_adjoint.py::test_ha6_work_of_an_elastic_body",
+      "test_history_adjoint.py::test_ha7_parameters_loads_supports_and_initial_state",
+      "test_history_adjoint.py::test_ha8_a_forgotten_history_is_seen"
+     ]
+    }
+   },
+   "requirement": {
+    "kind": "code_test"
+   }
+  }
+ ]
+}

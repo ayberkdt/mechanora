@@ -1,0 +1,63 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.claims.derivative_events",
+ "summary": "a jump needs a point with (sigma(eps_n) - sigma(eps_(n-1))) : (eps_n - eps_(n-1)) < 0; such a step is repeated in parts until its strain change shrinks with the part",
+ "implementations": [
+  {
+   "symbol": "toporlogy.optimization.events.classify"
+  },
+  {
+   "symbol": "toporlogy.optimization.events.region_of"
+  },
+  {
+   "symbol": "toporlogy.optimization.history_adjoint.SolvedHistory.value"
+  },
+  {
+   "symbol": "toporlogy.optimization.history_adjoint.SolvedHistory.gradients"
+  },
+  {
+   "symbol": "toporlogy.optimization.history_adjoint.SolvedHistory.trace"
+  }
+ ],
+ "citations": [],
+ "conditions": [
+  {
+   "id": "A.derivative_events_1",
+   "kind": "analytic",
+   "description": "small strains",
+   "checker": null
+  },
+  {
+   "id": "A.derivative_events_2",
+   "kind": "analytic",
+   "description": "a jump carries at least a quarter of the strain change of the softening points",
+   "checker": null
+  }
+ ],
+ "limitations": [
+  "Shown for: a bar with a softening cell; six continuous paths of five laws. Not shown: Smaller jumps are not seen. The derivative through a jump itself is not available."
+ ],
+ "required_claims": [
+  {
+   "claim_id": "toporlogy.claims.derivative_events#main",
+   "proposition": "A gradient of a load history is refused when the path jumps inside a step, and one next to a switch of the law is marked as one-sided.",
+   "scope": {
+    "check": {
+     "set": [
+      "test_events.py::test_ev2_six_events",
+      "test_events.py::test_ev5_no_derivative_through_a_jump",
+      "test_events.py::test_ev6_continuous_paths_pass[one step far into the plastic range]",
+      "test_events.py::test_ev6_continuous_paths_pass[to the collapse load and back]",
+      "test_events.py::test_ev6_continuous_paths_pass[full reversals in one step]",
+      "test_events.py::test_ev6_continuous_paths_pass[Drucker-Prager, 3-D]",
+      "test_events.py::test_ev6_continuous_paths_pass[creep at constant load]",
+      "test_events.py::test_ev6_continuous_paths_pass[viscoelastic, loaded and released]"
+     ]
+    }
+   },
+   "requirement": {
+    "kind": "code_test"
+   }
+  }
+ ]
+}

@@ -9,6 +9,9 @@ stress the uncertainty is the difference between the single cells and the smooth
 frequency half the square of it, for a temperature the estimated error of the heat flux times the range of the
 temperature. Otherwise, and where the largest stress still grows with every refinement, the verdict is ``UNVERIFIED``.
 No verdict says that a part is safe: it compares the numbers of this model with the limit of the file.
+
+**Evidence** (:func:`rests_on`): the main claims of the library that speak of what this calculation used, what they do
+not show, and whether their tests were passed by the code on this machine (:mod:`toporlogy.configuration.claims`).
 """
 from __future__ import annotations
 
@@ -21,6 +24,7 @@ from typing import Any
 import numpy as np
 
 from toporlogy.configuration.analysis import Analysis, place_text, read_analysis, select
+from toporlogy.configuration.claims import CLAIMS, claim_state, confirmed_run, label
 from toporlogy.fem.mechanisms import MechanismError
 from toporlogy.fem.mesh.files import write_mesh
 from toporlogy.fem.mesh.findings import Finding, check_mesh, check_model, check_solution
@@ -36,7 +40,7 @@ from toporlogy.fem.mesh.recovery import (
     von_mises_of,
 )
 
-__all__ = ["Outcome", "analyse", "check", "describe", "run_analysis", "stress_measure"]
+__all__ = ["Outcome", "analyse", "check", "describe", "rests_on", "run_analysis", "stress_measure"]
 
 NAMES = {"von_mises": "von Mises stress", "max_principal": "largest principal stress",
          "min_principal": "smallest principal stress", "size": "displacement"}
@@ -61,6 +65,24 @@ def stress_measure(s: np.ndarray, what: str, plane: str, nu: Any) -> np.ndarray:
     for k, (i, j) in enumerate(_VOIGT):
         T[..., i, j] = T[..., j, i] = full[..., k]
     return np.asarray(np.linalg.eigvalsh(T)[..., -1 if what == "max_principal" else 0])
+
+
+def rests_on(a: Analysis, iterative: bool = False) -> list[dict[str, Any]]:
+    """The claims that speak of what an analysis uses: statement, whether the code on this machine passed their tests,
+    and what they do not show. A part from a mesh file brings no claim about its mesh."""
+    kinds = {p.spec["type"] for p in a.parts}
+    use = {"mesh_elements": a.is_elastic, "part_analysis": a.is_elastic, "public_benchmarks": True,
+           "drawn_meshes": bool(kinds & {"drawing", "extruded", "revolved"}), "filled_solids": "solid" in kinds,
+           "estimated_error": bool(a.spec["loads"]), "large_models": iterative,
+           "heat_in_parts": a.spec["heat"] is not None}
+    run = confirmed_run()
+    out = []
+    for c in CLAIMS:
+        if use.get(c.id):
+            s = claim_state(c, run)
+            out.append({"claim": c.id, "state": label(s), "because": list(s.reasons[:3]), "statement": c.statement,
+                        "shown for": c.scope, "not shown": c.not_shown})
+    return out
 
 
 class Outcome:
@@ -172,6 +194,7 @@ class Outcome:
             findings += [Finding("warning", "refinement", n) for n in self.notes]
         out["findings"] = [{"level": f.level, "code": f.code, "text": f.text,
                             "at": None if f.place is None else list(f.place)} for f in findings]
+        out["evidence"] = rests_on(a, s is not None and s.info.get("method") == "iterative")
         out["seconds"] = self.seconds
         bad = any(v["verdict"] != "PASS" for v in out["limits"]) or any(f.level == "error" for f in findings) or (
             self.adapted is not None and not self.adapted.reached)
@@ -441,6 +464,10 @@ def describe(r: Mapping[str, Any]) -> list[str]:
     for f in r["findings"]:
         if f["level"] != "note":
             out.append(f"{f['level']}: {f['text']}")
+    known = [e["claim"] for e in r["evidence"] if not e["because"]]
+    open_ = [e["claim"] for e in r["evidence"] if e["because"]]
+    out.append(f"evidence: {len(known)} of {len(r['evidence'])} claims behind this calculation were confirmed with "
+               "this code" + (f"; NOT VERIFIED: {', '.join(open_)}" if open_ else "") + " (toporlogy evidence NAME)")
     if unit:
         out[0] += f" (length{length}, force{force})"
     return out

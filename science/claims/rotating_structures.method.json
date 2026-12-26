@@ -1,0 +1,86 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.claims.rotating_structures",
+ "summary": "M x'' + (C + 2 W G) x' + (K + K_s(W^2) - W^2 M_c) x = f, W the rate; det = 0 at a critical speed",
+ "implementations": [
+  {
+   "symbol": "toporlogy.solvers.gyroscopic.mass_orthonormal"
+  },
+  {
+   "symbol": "toporlogy.solvers.gyroscopic.whirl_count"
+  },
+  {
+   "symbol": "toporlogy.solvers.gyroscopic.whirl_modes"
+  },
+  {
+   "symbol": "toporlogy.fem.rotating.Bearing.split"
+  },
+  {
+   "symbol": "toporlogy.fem.rotating.RotatingStructure.matrices"
+  },
+  {
+   "symbol": "toporlogy.fem.rotating.RotatingStructure.modes"
+  },
+  {
+   "symbol": "toporlogy.fem.rotating.RotatingStructure.whirl"
+  },
+  {
+   "symbol": "toporlogy.fem.rotating.RotatingStructure.southwell"
+  },
+  {
+   "symbol": "toporlogy.fem.rotating.RotatingStructure.campbell"
+  },
+  {
+   "symbol": "toporlogy.fem.rotating.RotatingStructure.critical_speeds"
+  },
+  {
+   "symbol": "toporlogy.fem.rotating.RotatingStructure.response"
+  },
+  {
+   "symbol": "toporlogy.fem.rotating.RotatingStructure.reduced"
+  },
+  {
+   "symbol": "toporlogy.fem.rotating.RotatingStructure.small"
+  },
+  {
+   "symbol": "toporlogy.fem.rotating.RotatingStructure.floquet"
+  }
+ ],
+ "citations": [],
+ "conditions": [
+  {
+   "id": "A.rotating_structures_1",
+   "kind": "analytic",
+   "description": "constant rate",
+   "checker": null
+  },
+  {
+   "id": "A.rotating_structures_2",
+   "kind": "analytic",
+   "description": "small motion about the steady state",
+   "checker": null
+  }
+ ],
+ "limitations": [
+  "Shown for: solids on grids and meshes; round and unround rotors; isotropic and orthotropic bearings; a free body. Not shown: Shells, fluid films, parts that turn at different rates, a measured rotor."
+ ],
+ "required_claims": [
+  {
+   "claim_id": "toporlogy.claims.rotating_structures#main",
+   "proposition": "Whirl frequencies, critical speeds and the onset of instability of turning meshes agree with rotor and beam theory, and no whirl frequency is missed.",
+   "scope": {
+    "check": {
+     "set": [
+      "test_rotating.py::test_ro5_a_disc_at_the_end_of_a_shaft",
+      "test_rotating.py::test_ro3_a_blade",
+      "test_rotating.py::test_ro4_none_is_missing",
+      "test_rotating.py::test_ro8_a_satellite_that_loses_energy"
+     ]
+    }
+   },
+   "requirement": {
+    "kind": "code_test"
+   }
+  }
+ ]
+}

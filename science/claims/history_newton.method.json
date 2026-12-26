@@ -1,0 +1,142 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.claims.history_newton",
+ "summary": "r(u) = f_int(u, state) - f = 0, K = dr/du; correction K du = -r with a line search on the residual",
+ "implementations": [
+  {
+   "symbol": "toporlogy.fem.mesh.history.HistoryProblem.restart"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.history.HistoryProblem.linearize"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.history.HistoryProblem.factorize"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.history.HistoryProblem.integrate"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.history.HistoryProblem.tangent_check"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.history.HistoryProblem.step"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.history.HistoryProblem.follow"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.history.HistoryProblem.advance"
+  },
+  {
+   "symbol": "toporlogy.solvers.newton.newton"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.kernels.geometry"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.kernels.check_jacobian"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.kernels.element_scale"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.kernels.strain_matrix"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.kernels.stiffness"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.kernels.mass"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.kernels.cell_moments"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.kernels.lumped_mass_hrz"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.kernels.conduction"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.kernels.body_load"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.kernels.facet_geometry"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.kernels.facet_load"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.kernels.facet_mass"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.kernels.facet_reference"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.kernels.gradients"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.kernels.stiffness_degree"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.kernels.is_curved"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.kernels.default_degree"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.kernels.cell_blocks"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.kernels.btcb"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.kernels.bts"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.kernels.part_of"
+  },
+  {
+   "symbol": "toporlogy.solvers.newton.NewtonProblem.linearize"
+  }
+ ],
+ "citations": [],
+ "conditions": [
+  {
+   "id": "A.history_newton_1",
+   "kind": "analytic",
+   "description": "quasi-static",
+   "checker": null
+  },
+  {
+   "id": "A.history_newton_2",
+   "kind": "analytic",
+   "description": "the material law returns its consistent tangent",
+   "checker": null
+  }
+ ],
+ "limitations": [
+  "Shown for: small-strain and finite-strain laws on H8, T10, Q4, T6 and T3 meshes up to the peak of the load. Not shown: No path following past a limit load, no contact inside this step, no inertia."
+ ],
+ "required_claims": [
+  {
+   "claim_id": "toporlogy.claims.history_newton#main",
+   "proposition": "The step of the nonlinear history solver reaches equilibrium with a consistent tangent, and the state it finds does not depend on the start of the iteration.",
+   "scope": {
+    "check": {
+     "set": [
+      "test_history_newton.py::test_hn4_the_state_does_not_depend_on_the_start[J2]",
+      "test_history_newton.py::test_hn4_the_state_does_not_depend_on_the_start[Chaboche]",
+      "test_history_newton.py::test_hn4_the_state_does_not_depend_on_the_start[finite J2]",
+      "test_history_newton.py::test_hn10_tangent_check",
+      "test_history_newton.py::test_hn13_energy_balance",
+      "test_fea_finite_history.py::test_A04_affine_patch"
+     ]
+    }
+   },
+   "requirement": {
+    "kind": "code_test"
+   }
+  }
+ ]
+}

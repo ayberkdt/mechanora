@@ -1,0 +1,47 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.claims.creep_gradient",
+ "summary": "dJ/dx of J(u(T)) with e_c' = A (q / s0)^n N integrated by backward Euler, by differentiating every step",
+ "implementations": [
+  {
+   "symbol": "toporlogy.optimization.creep_topology.CreepStructure.response"
+  }
+ ],
+ "citations": [],
+ "conditions": [
+  {
+   "id": "A.creep_gradient_1",
+   "kind": "analytic",
+   "description": "secondary creep, constant temperature",
+   "checker": null
+  },
+  {
+   "id": "A.creep_gradient_2",
+   "kind": "analytic",
+   "description": "density scales stiffness and creep rate as documented in the module",
+   "checker": null
+  }
+ ],
+ "limitations": [
+  "Shown for: plane cantilever, ten steps, exponents 1 to 5. Not shown: A converged design is a local one. No creep test of a part was compared."
+ ],
+ "required_claims": [
+  {
+   "claim_id": "toporlogy.claims.creep_gradient#main",
+   "proposition": "The gradient of a compliance after creep includes the history of the creep strain.",
+   "scope": {
+    "check": {
+     "set": [
+      "test_creep_topology.py::test_co3_gradient_matches_fd",
+      "test_creep_topology.py::test_co2_forward_equals_history_fem[1.0]",
+      "test_creep_topology.py::test_co2_forward_equals_history_fem[0.4]",
+      "test_creep_topology.py::test_co4b_detached_history_strong_creep_posthoc"
+     ]
+    }
+   },
+   "requirement": {
+    "kind": "code_test"
+   }
+  }
+ ]
+}

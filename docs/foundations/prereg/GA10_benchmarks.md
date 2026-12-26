@@ -46,6 +46,8 @@ First run: 7 of 12; the other five could not read a file because the test enviro
 | FV32, frequency 1 | 44.623 Hz | 44.617 | 44.618 | 233 T6 | 0.001 % |
 | FV32, frequency 5 | 379.90 Hz | 379.717 | 380.07 | 233 T6 | 0.09 % |
 
+On the same irregular mesh CalculiX gives the same temperatures to 2.5e-7 of the largest one, which is the precision of its output; with convection the difference is 9e-4 for the reason given above. The frequencies agree to 1e-6 with its rule for the mass.
+
 **LE11: the target itself is 0.6 % away from the converged value.** The temperature r + z has a kink in the plane of symmetry z = 0, where the stress is read; with cells of 0.05 there NGSolve still gives −105.57, with 1e-5 it stays at −105.669. Published values of other programs lie between −93 and −105.
 
 **LE10** converges slowly here (−5.55, −5.51, −5.44 on three meshes up to 71 000 unknowns): the plate stands on a line, under which a solid gives way without limit when the mesh is refined. The estimated energy error therefore stays at 18 % on every mesh, while the stress at D, far from the line, converges.

@@ -1,0 +1,127 @@
+schema = "ykn-theory/1"
+title = "The wall of a thick pipe under pressure"
+about = "Behind the reference stresses of tests/toporlogy/test_mesh_recovery.py (Lamé) and test_heat_analysis.py (a pipe that is hot inside). Two sums stay the same through the wall; heat and rotation change them. With the pressures on both sides they give the whole stress field."
+
+[quantities]
+r   = { means = "distance to the axis", unit = "m", sign = "positive", varies = true }
+c   = { means = "speed of a point that crosses the wall outwards; all changes are those that it meets", unit = "m/s", sign = "positive" }
+u   = { means = "displacement away from the axis", unit = "m", varies = true }
+er  = { means = "stretch along the radius", unit = "1", varies = true }
+et  = { means = "stretch around the pipe", unit = "1", varies = true }
+ez  = { means = "stretch along the pipe", unit = "1", varies = true }
+sr  = { means = "stress along the radius", unit = "Pa", varies = true }
+st  = { means = "stress around the pipe", unit = "Pa", varies = true }
+sz  = { means = "stress along the pipe", unit = "Pa", varies = true }
+T   = { means = "temperature above that of the pipe without stress", unit = "K", varies = true }
+q   = { means = "heat flux outwards", unit = "W/m^2", varies = true }
+E   = { means = "Young's modulus", unit = "Pa", sign = "positive" }
+nu  = { means = "Poisson's ratio", unit = "1", between = [0, 0.499] }
+al  = { means = "thermal expansion", unit = "1/K", sign = "positive" }
+k   = { means = "conductivity", unit = "W/(m*K)", sign = "positive" }
+rho = { means = "density", unit = "kg/m^3", sign = "positive" }
+w   = { means = "angular speed", unit = "rad/s" }
+
+[assumptions.along]
+says = "r' = c"
+basis = "condition"
+means = "one goes outwards through the wall; the speed is of no importance"
+
+[assumptions.balance]
+says = "r*sr' = c*(st - sr)"
+basis = "law"
+means = "the forces on a piece of the wall balance, and none acts inside it"
+
+[assumptions.spinning]
+says = "r*sr' = c*(st - sr - rho*w^2*r^2)"
+basis = "condition"
+instead_of = "balance"
+means = "the pipe turns about its axis"
+
+[assumptions.stretch_r]
+says = "c*er = u'"
+basis = "idealization"
+means = "the displacements are small"
+
+[assumptions.stretch_t]
+says = "r*et = u"
+basis = "idealization"
+means = "the displacements are small, and the same all around the pipe"
+
+[assumptions.elastic_r]
+says = "E*er = sr - nu*(st + sz) + E*al*T"
+basis = "law"
+means = "Hooke's law with thermal expansion, the same in every direction"
+
+[assumptions.elastic_t]
+says = "E*et = st - nu*(sr + sz) + E*al*T"
+basis = "law"
+
+[assumptions.elastic_z]
+says = "E*ez = sz - nu*(sr + st) + E*al*T"
+basis = "law"
+
+[assumptions.stiff]
+says = "1 + nu > 0"
+basis = "law"
+means = "the material resists a change of shape: Poisson's ratio is above -1"
+
+[assumptions.wide]
+says = "1 - nu > 0"
+basis = "law"
+means = "Poisson's ratio is below 1; without loss of energy it cannot even be above 1/2"
+
+[assumptions.long]
+says = "ez' = 0"
+basis = "idealization"
+means = "the pipe is long: plane sections stay plane"
+
+[assumptions.even]
+says = "T' = 0"
+basis = "condition"
+means = "the wall has the same temperature everywhere"
+
+[assumptions.conducting]
+says = "k*T' = -c*q"
+basis = "condition"
+instead_of = "even"
+means = "heat flows through the wall"
+
+[results.fit]
+says = "r*et' = c*(er - et)"
+means = "the two stretches belong to one displacement"
+using = ["along", "stretch_r", "stretch_t"]
+
+[results.shear]
+says = "E*(er - et) = (1 + nu)*(sr - st)"
+means = "neither heat nor the stress along the pipe changes the difference of the two stretches"
+using = ["elastic_r", "elastic_t"]
+
+[results.around]
+says = "E*et' = -(1 + nu)*sr'"
+means = "where the stress along the radius grows, the stretch around the pipe falls"
+using = ["fit", "shear", "balance"]
+
+[results.sum]
+says = "(sr + st)' = 0"
+means = "the two stresses add up to the same value everywhere in the wall"
+using = ["around", "elastic_t", "elastic_z", "stiff", "wide", "long", "even"]
+
+[results.difference]
+says = "(r^2*(st - sr))' = 0"
+means = "their difference falls with the square of the distance"
+using = ["sum", "along", "balance"]
+
+[results.axial]
+says = "sz' = 0"
+means = "the stress along the pipe is the same everywhere in the wall"
+using = ["sum", "elastic_z", "long", "even"]
+
+[results.hot]
+says = "(1 - nu)*(sr + st)' = c*E*al*q/k"
+means = "where heat flows outwards the sum grows outwards: the inside is pressed together, the outside is pulled"
+using = ["around", "elastic_t", "elastic_z", "stiff", "long", "conducting"]
+
+[results.turning]
+says = "(1 - nu)*(sr + st)' = -c*rho*w^2*r"
+means = "in a pipe that turns the sum falls outwards"
+using = ["fit", "shear", "spinning", "elastic_t", "elastic_z", "stiff", "long", "even"]

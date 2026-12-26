@@ -1,0 +1,73 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.claims.design_for_a_band",
+ "summary": "value = (sum over the peaks of |H|^p)^(1/p); the peaks from a reduced model whose error is bounded",
+ "implementations": [
+  {
+   "symbol": "toporlogy.solvers.reduced_response.reduce_response"
+  },
+  {
+   "symbol": "toporlogy.solvers.reduced_response.ReducedResponse.add"
+  },
+  {
+   "symbol": "toporlogy.solvers.reduced_response.ReducedResponse.coordinates"
+  },
+  {
+   "symbol": "toporlogy.solvers.reduced_response.ReducedResponse.value"
+  },
+  {
+   "symbol": "toporlogy.solvers.reduced_response.ReducedResponse.bound"
+  },
+  {
+   "symbol": "toporlogy.solvers.reduced_response.ReducedResponse.change"
+  },
+  {
+   "symbol": "toporlogy.solvers.reduced_response.ReducedResponse.grid"
+  },
+  {
+   "symbol": "toporlogy.solvers.reduced_response.ReducedResponse.solve_at"
+  },
+  {
+   "symbol": "toporlogy.solvers.reduced_response.ReducedResponse.arc"
+  },
+  {
+   "symbol": "toporlogy.solvers.reduced_response.ReducedResponse.largest"
+  }
+ ],
+ "citations": [],
+ "conditions": [
+  {
+   "id": "A.design_for_a_band_1",
+   "kind": "analytic",
+   "description": "linear, damped",
+   "checker": null
+  },
+  {
+   "id": "A.design_for_a_band_2",
+   "kind": "analytic",
+   "description": "a peak is followed as long as it is a peak",
+   "checker": null
+  }
+ ],
+ "limitations": [
+  "Shown for: plane cantilevers on grids. Not shown: One example for the second half of the statement; it depends on the band. Local optima are not excluded."
+ ],
+ "required_claims": [
+  {
+   "claim_id": "toporlogy.claims.design_for_a_band#main",
+   "proposition": "The design responses for a band of frequencies have exact derivatives, also where modes cross, and the design with the highest first frequency is not the one that vibrates least.",
+   "scope": {
+    "check": {
+     "set": [
+      "test_band_design.py::test_bd1_peaks_and_their_derivatives",
+      "test_band_design.py::test_bd6_the_highest_frequency_is_not_the_best_design",
+      "test_reduced_response.py::test_ad1_the_bound_holds"
+     ]
+    }
+   },
+   "requirement": {
+    "kind": "code_test"
+   }
+  }
+ ]
+}
