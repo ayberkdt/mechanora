@@ -48,12 +48,18 @@ def _gradient(f: Callable[[np.ndarray], np.ndarray], P: np.ndarray, e: float) ->
 
 def _onto(f: Callable[[np.ndarray], np.ndarray], P: np.ndarray, e: float, steps: int = 3
           ) -> tuple[np.ndarray, np.ndarray]:
-    """Nearest points of the surface (as far as the gradient tells) and the normals there."""
+    """Nearest points of the surface (as far as the gradient tells) and the normals there. With an exact distance one
+    step is enough."""
     P = P.copy()
-    n = _gradient(f, P, e)
-    for _ in range(steps):
-        P -= np.asarray(f(P))[:, None] * n
-        n = _gradient(f, P, e)
+    n, d, on = _gradient(f, P, e), np.asarray(f(P)), np.arange(len(P))
+    for k in range(steps):
+        P[on] -= d[on, None] * n[on]
+        n[on] = _gradient(f, P[on], e)
+        if k + 1 < steps:
+            d[on] = np.asarray(f(P[on]))
+            on = on[np.abs(d[on]) > 1e-3 * e]
+            if not len(on):
+                break
     return P, n
 
 
@@ -301,7 +307,9 @@ def _drawn_in(old: _Body, worst: float) -> _Body:
 
 def _normals(f: Callable[[np.ndarray], np.ndarray], P: np.ndarray, e: float) -> tuple[np.ndarray, np.ndarray]:
     """Unit gradient and its size before that."""
-    g = np.stack([(np.asarray(f(P + e * u)) - np.asarray(f(P - e * u))) / (2.0 * e) for u in np.eye(3)], axis=1)
+    around = P[None] + e * np.concatenate([np.eye(3), -np.eye(3)])[:, None]
+    v = np.asarray(f(around.reshape(-1, 3))).reshape(6, len(P))
+    g = ((v[:3] - v[3:]) / (2.0 * e)).T
     size = np.linalg.norm(g, axis=1)
     return g / np.maximum(size, 1e-12)[:, None], size
 

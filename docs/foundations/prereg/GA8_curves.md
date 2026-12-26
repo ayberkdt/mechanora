@@ -29,3 +29,18 @@ Arcs for an ellipse 2 : 1 at a distance of 1e-3, 1e-4, 1e-5, 1e-6: 40, 72, 160, 
 | CU5 | elliptic hole in a wide plate, axis across the load 2 and 0.5 times the other: stress 1 + 2a/b (Inglis) | 1 % | plate 40 times the hole |
 | CU6 | spheroid by revolution, elliptic cylinder of tetrahedra, wall of a nozzle, a lens with tips of 26° | 1e-5; 2e-3 of the volume; no fold; 27° away from the tips | — |
 | CU7 | files; refusals: point off the ellipse, wrong keys, points on each other, corner in a curve, crossing | — | — |
+
+## Result
+
+First run: 5 of 13 passed; log `docs/olcumler/ga8_ilk_kosu.txt`. Last run: all of 13; log `docs/olcumler/ga8_son_kosu.txt`.
+
+Mistakes in the checks as registered or in the test file:
+
+- **CU4, missed as registered:** "fewer than a quarter of the arcs" was a wrong number of mine. The outer quarter ellipse has 50 arcs and got 16 edges of T6 (12 for its length alone, four halved by the refinement). The check now asks for the number of edges that the length gives, at most 1.6 times. Q4 has straight edges; its area belongs to the limit of T3 and not to that of T6.
+- CU2 measured with a tolerance of 1, at which short arcs were replaced by lines. This rule depends on the size of the circle only now. Orders from 4 to 128 pieces: 3.30, 3.20, 3.11, 3.05, 3.03.
+- CU6: next to a tip of 26° the triangles have its angle, not only those that touch it.
+- CU7: a value with a unit inside a list, in a file without units, gave "could not convert string to float". It is explained now, for all files of the library.
+
+**Speed.** An elliptic cylinder of tetrahedra took minutes: every distance asked 240 arcs one after the other. Arcs are now asked together, and only those that can be the nearest. 20 000 points: 0.67 s before, 0.15 s now. The search for sharp edges asks six points at once and stops when a point is on the surface. The whole case went from more than 100 s to 7 s; parts without curves gain as well.
+
+**Numbers:** elliptic hole, stress at the end of the axis: 5.007 instead of 5 (axis across the load twice the other, 296 cells) and 2.001 instead of 2 (half the other, 207 cells). The rest is the plate, which is not infinite.

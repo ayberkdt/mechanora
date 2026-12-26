@@ -85,7 +85,7 @@ def biarcs(curve: Curve2D, breaks: Any, tol: float, rounds: int = 24) -> ArcChai
     points = np.vstack([np.stack([p, mid], axis=1).reshape(-1, 2), q[-1:]])
     tangent, k = np.stack([t, w], axis=1).reshape(-1, 2), np.stack([k1, k2], axis=1).ravel()
     chord = np.linalg.norm(np.diff(points, axis=0), axis=1)
-    k = np.where(np.abs(k) * chord ** 2 / 8.0 < 1e-3 * tol, 0.0, k)             # circles too large for their numbers
+    k = np.where(np.abs(k) * chord < 1e-7, 0.0, k)                              # circles too large for their numbers
     return ArcChain(points, tangent, k)
 
 

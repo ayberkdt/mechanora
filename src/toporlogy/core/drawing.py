@@ -70,6 +70,25 @@ class Side:
             return float(np.hypot(self.b[0] - self.a[0], self.b[1] - self.a[1]))
         return self.radius * abs(self.turn)
 
+    @cached_property
+    def _numbers(self) -> tuple[np.ndarray, ...]:
+        """Start, end, centre (NaN: a line) and turn of the pieces, arcs in parts of at most a quarter turn: these lie
+        on one side of their chords."""
+        k = 1 if self.centre is None else max(1, int(np.ceil(abs(self.turn) / (np.pi / 2) - 1e-9)))
+        X = self.at(np.linspace(0.0, 1.0, k + 1))
+        c = np.full((k, 2), np.nan) if self.centre is None else np.tile(np.array(self.centre, float), (k, 1))
+        return X[:-1], X[1:], c, np.full(k, self.turn / k)
+
+    @cached_property
+    def _reach(self) -> tuple[np.ndarray, np.ndarray]:
+        """Middle points of the pieces of ``_numbers`` and the distance of their ends from there."""
+        a, b, c, turn = self._numbers
+        r, w = a - c, turn / 2.0
+        co, si = np.cos(w), np.sin(w)
+        turned = np.stack([co * r[:, 0] - si * r[:, 1], si * r[:, 0] + co * r[:, 1]], axis=1)
+        middle = np.where(np.isnan(c), (a + b) / 2.0, c + turned)
+        return middle, np.maximum(np.linalg.norm(a - middle, axis=1), np.linalg.norm(b - middle, axis=1))
+
     def at(self, t: Any) -> np.ndarray:
         """Points (n, 2) at the parts ``t`` in [0, 1] of the length."""
         t = np.atleast_1d(np.asarray(t, float))[:, None]
@@ -119,7 +138,6 @@ class Curve(Side):
 
     @cached_property
     def _numbers(self) -> tuple[np.ndarray, ...]:
-        """Start, end, centre and turn of the arcs; NaN and 0 for a line."""
         return (np.array([s.a for s in self.arcs]), np.array([s.b for s in self.arcs]),
                 np.array([(np.nan, np.nan) if s.centre is None else s.centre for s in self.arcs]),
                 np.array([s.turn for s in self.arcs]))
@@ -370,34 +388,36 @@ def enclosed_area(sides: Sequence[Side]) -> float:
     return out
 
 
-def side_distance(side: Any, P: np.ndarray) -> np.ndarray:
-    """Distance of the points ``P`` (n, 2) to a :class:`Side`."""
-    if len(side.pieces) > 1:
-        return np.asarray(np.min([side_distance(s, P) for s in side.pieces], axis=0))
-    P, a, b = np.asarray(P, float), np.asarray(side.a, float), np.asarray(side.b, float)
-    if side.centre is None:
-        e = b - a
-        t = np.clip((P - a) @ e / (e @ e), 0.0, 1.0)
-        return np.asarray(np.linalg.norm(P - a - t[:, None] * e, axis=1))
-    c = np.asarray(side.centre, float)
-    q, r = P - c, a - c
-    rho = np.linalg.norm(q, axis=1)
-    w = np.arctan2(r[0] * q[:, 1] - r[1] * q[:, 0], q @ r)                            # angle from the start of the arc
-    w = np.where(side.turn > 0.0, w % (2 * np.pi), (-w) % (2 * np.pi))
+def side_distance(side: Side, P: np.ndarray) -> np.ndarray:
+    """Distance of the points ``P`` (n, 2) to a side."""
+    P = np.asarray(P, float)
+    a, b, c, turn = side._numbers
+    if len(a) == 1:
+        return _piece_distance(P, a, b, c, turn)
+    out = np.full(len(P), np.inf)
+    middle, reach = side._reach
+    for i in range(0, len(P), 4096):
+        x = P[i:i + 4096]
+        d = np.sqrt((x[:, :1] - middle[:, 0]) ** 2 + (x[:, 1:] - middle[:, 1]) ** 2)  # at most this, at least d − reach
+        n, k = np.nonzero(d - reach <= d.min(axis=1)[:, None] * (1.0 + 1e-12))
+        first = np.flatnonzero(np.diff(n, prepend=-1))
+        out[i:i + 4096] = np.minimum.reduceat(_piece_distance(x[n], a[k], b[k], c[k], turn[k]), first)
+    return out
+
+
+def _piece_distance(P: np.ndarray, a: np.ndarray, b: np.ndarray, c: np.ndarray, turn: np.ndarray) -> np.ndarray:
+    """Distance of P[i] to the line or the arc (at most a quarter turn) i, or of all points to one."""
+    e = b - a
+    t = np.clip(((P - a) * e).sum(axis=1) / (e * e).sum(axis=1), 0.0, 1.0)
+    d = np.linalg.norm(P - a - t[:, None] * e, axis=1)
+    if np.isnan(c[:, 0]).all():
+        return np.asarray(d)
+    r, s, y, way = a - c, b - c, P - c, np.where(turn > 0.0, 1.0, -1.0)
+    on = ((r[:, 0] * y[:, 1] - r[:, 1] * y[:, 0]) * way >= 0.0) & (
+        (y[:, 0] * s[:, 1] - y[:, 1] * s[:, 0]) * way >= 0.0) & ((y * (r + s)).sum(axis=1) > 0.0)
     ends = np.minimum(np.linalg.norm(P - a, axis=1), np.linalg.norm(P - b, axis=1))
-    return np.where(w <= abs(side.turn), np.minimum(np.abs(rho - np.linalg.norm(r)), ends), ends)
-
-
-def _halves(s: Side) -> list[Side]:
-    """Lines and arcs of the side; arcs of more than a quarter turn cut in pieces, so that each lies on one side of its
-    chord."""
-    if len(s.pieces) > 1:
-        return [h for p in s.pieces for h in _halves(p)]
-    k = 1 if s.centre is None else int(np.ceil(abs(s.turn) / (np.pi / 2) - 1e-9))
-    if k == 1:
-        return [s]
-    X = [_pair(p) for p in s.at(np.linspace(0.0, 1.0, k + 1))]
-    return [replace(s, a=X[i], b=X[i + 1], turn=s.turn / k) for i in range(k)]
+    arc = np.where(on, np.abs(np.linalg.norm(y, axis=1) - np.linalg.norm(r, axis=1)), ends)
+    return np.where(np.isnan(c[:, 0]), d, arc)
 
 
 @dataclass
@@ -483,16 +503,21 @@ class Outline:
         for loop in self.loops:
             if loop.kind == "region":
                 continue
-            half = [h for s in loop.sides for h in _halves(s)]
-            here = inside_polygon(np.array([h.a for h in half]), P)
-            for h in half:
-                if h.centre is not None:
-                    c, a, b = np.asarray(h.centre), np.asarray(h.a), np.asarray(h.b)
-                    e = b - a
-                    cross = e[0] * (P[:, 1] - a[1]) - e[1] * (P[:, 0] - a[0])
-                    left = (cross > 0.0) | ((cross == 0.0) & (e[1] < 0.0 or (e[1] == 0.0 and e[0] > 0.0)))   # as above
-                    beyond = ~left if h.turn > 0.0 else left
-                    here ^= beyond & (((P - c) ** 2).sum(axis=1) < h.radius ** 2)
+            a, b, c, turn = (np.concatenate(v) for v in zip(*(s._numbers for s in loop.sides), strict=True))
+            middle, reach = (np.concatenate(v) for v in zip(*(s._reach for s in loop.sides), strict=True))
+            here = inside_polygon(a, P)
+            arc = np.flatnonzero(~np.isnan(c[:, 0]))
+            for i in range(0, len(P) if len(arc) else 0, 4096):
+                x = P[i:i + 4096]
+                n, k = np.nonzero((x[:, :1] - middle[arc, 0]) ** 2 + (x[:, 1:] - middle[arc, 1]) ** 2
+                                  <= reach[arc] ** 2 * (1.0 + 1e-12))
+                k, y = arc[k], x[n]                                                  # only these can be between the two
+                e = b[k] - a[k]
+                cross = e[:, 0] * (y[:, 1] - a[k, 1]) - e[:, 1] * (y[:, 0] - a[k, 0])
+                left = (cross > 0.0) | ((cross == 0.0) & ((e[:, 1] < 0.0) | ((e[:, 1] == 0.0) & (e[:, 0] > 0.0))))
+                beyond = np.where(turn[k] > 0.0, ~left, left)                             # left: as in inside_polygon
+                between = beyond & (((y - c[k]) ** 2).sum(axis=1) < ((a[k] - c[k]) ** 2).sum(axis=1))
+                here[i:i + 4096] ^= np.bincount(n, between, len(x)).astype(np.int64) % 2 == 1
             out = here if loop.kind == "part" else out & ~here
         return out
 
@@ -539,15 +564,15 @@ class Outline:
 def inside_polygon(P: np.ndarray, X: np.ndarray) -> np.ndarray:
     """Even–odd test of points against a closed polygon. A point on an edge counts as a little to the right of and
     above where it is."""
-    A = P
-    e = np.roll(P, -1, axis=0) - A
-    B = np.roll(P, -1, axis=0)
-    out = np.zeros(len(X), bool)
-    for i in range(0, len(X), 20000):
-        x, y = X[i:i + 20000, None, 0], X[i:i + 20000, None, 1]
-        cross = e[:, 0] * (y - A[:, 1]) - e[:, 1] * (x - A[:, 0])
-        up, down = (A[:, 1] <= y) & (y < B[:, 1]) & (cross > 0.0), (B[:, 1] <= y) & (y < A[:, 1]) & (cross < 0.0)
-        out[i:i + 20000] = (up | down).sum(axis=1) % 2 == 1
+    e, out = np.roll(P, -1, axis=0) - P, np.zeros(len(X), bool)
+    step = max(1, 4_000_000 // len(P))
+    for i in range(0, len(X), step):
+        x, y = X[i:i + step, 0], X[i:i + step, 1]
+        low = P[:, 1] <= y[:, None]                                        # corners not above the point
+        n, k = np.nonzero(low != np.roll(low, -1, axis=1))                 # edges that cross its horizontal line
+        cross = e[k, 0] * (y[n] - P[k, 1]) - e[k, 1] * (x[n] - P[k, 0])
+        hit = np.where(low[n, k], cross > 0.0, cross < 0.0)                # upwards on its right, downwards on its left
+        out[i:i + step] = np.bincount(n, hit, len(x)) % 2 == 1
     return out
 
 

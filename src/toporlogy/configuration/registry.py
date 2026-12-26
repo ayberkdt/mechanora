@@ -175,7 +175,7 @@ class Param:
             raise bad
         if t is list:
             items = list(value) if isinstance(value, list | tuple) else [value]
-            if self.unit and _units.active() is not None:
+            if self.unit:                                               # without a units section _with_unit explains
                 def one(v: Any) -> Any:                                 # also inside a list of points
                     if isinstance(v, list | tuple):
                         return [one(w) for w in v]
