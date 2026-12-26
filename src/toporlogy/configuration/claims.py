@@ -882,6 +882,27 @@ CLAIMS: tuple[Claim, ...] = (
         "close slowly.",
         (Source("hoang_plum_wieners_2009", "parts read"), Source("carstensen_ern_puttkammer_2021", "abstract only"))),
     Claim(
+        "cells_designed_where_the_gap_is_narrowest",
+        "The design response for a band gap can be taken at the wave vectors where the bands of the present design "
+        "come closest, and from bounds of the medium instead of its mesh, with derivatives that agree with differences.",
+        "gap(x) = min over phi, psi of 2(w_(n+1)(psi) - w_n(phi))/(w_(n+1)(psi) + w_n(phi)); its derivative is that at "
+        "the minimisers (Danskin)",
+        P + "RB2_critical_phases.md",
+        ("linear, without losses", "extrema of the bands that the grid of 8 x 8 phases leads to"),
+        ("toporlogy.optimization.band_gap", "toporlogy.fem.pixel_medium", "toporlogy.solvers.phase_cover"),
+        (Evidence(T + "test_critical_phases.py::test_cr2_derivatives", "gradient",
+                  "derivative with phases looked for again and bounds of the medium against differences, worst",
+                  "1.6e-5", P + "RB2_critical_phases.md", ("False", "True")),
+         Evidence(T + "test_critical_phases.py::test_cr1_critical_phases_against_a_search", "internal_oracle",
+                  "what the edges of the irreducible zone miss of an extremum, where critical phases miss 1e-6",
+                  "3.9 %", P + "RB2_critical_phases.md"),
+         Evidence(T + "test_critical_phases.py::test_cr3_the_value_with_bounds_is_a_bound", "internal_oracle",
+                  "value with bounds for a cell whose medium has 0.041 to 0.054 and whose mesh has 0.0885", "0.0295",
+                  P + "RB2_critical_phases.md")),
+        "square cells of 8 x 8 to 16 x 16 pixels, two materials",
+        "The search is a heuristic; the proof comes at the end (gap_of_a_medium_of_pixels). That such designs are "
+        "better, and not only more honest, is a matter of statistics: research/01_certified_band_gaps/RESULTS.md, E4."),
+    Claim(
         "response_of_a_part",
         "The natural frequencies of a part made of pixels and its largest response in a band of frequencies are "
         "enclosed for the part itself, not for a mesh of it.",

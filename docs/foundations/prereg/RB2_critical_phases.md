@@ -28,3 +28,19 @@ A first version hid ridges, because the diagonal neighbours of a grid point coun
 | CR3 | the value with bounds against an enclosure of the gap of the medium at the same phases with pixels half as large | not above it by 1e-3 | the claim; the p-norm with p = 10⁴ |
 | CR4 | slow: a cell of 12 x 12 pixels for band 2 from two starts, three ways | the edges promise at least 0.02 too much once; critical phases promise what is there to 0.005; with bounds the proven gaps of the medium add up to no less than with the edges | seen at 16 x 16; the claim; the point of the exercise |
 | CR5 | study file with both options; refusals | the value grows in three steps; messages | the optimiser sees the right sign of the derivative |
+
+## Result
+
+First run (`docs/olcumler/rb2_ilk_kosu.txt`, without the slow CR4): 3 passed, 2 failed, both CR2. Last run: `rb2_son_kosu.txt`.
+
+**What the first run found.** The derivative with phases looked for again was 0.13 % off for the mesh and up to 16 % for the bounds of the medium. Two causes, both in the new code: (1) the phases were critical for the waves of the *mesh*, while the value was made of those of the two bounding pencils, so that the value still changed to first order with the phase; they are followed again with the pencils of the objective now. (2) The follower stopped at a change of 1e-9 of ω, where the slope was still 1e-3; it goes on until the slope is small. In the same change every critical phase was given to one side of the gap, the one that it is critical for.
+
+| ID | Measured | Verdict |
+|---|---|---|
+| CR1 | extrema at critical phases missed by at most 1e-6 against the grid and local searches; the edges of the zone miss up to 3.9 %; 2 to 7 phases, 45 to 90 solutions for the first design, fewer for the next | passed |
+| CR2 | fixed phases 4e-9 (mesh) and 8e-8 (bounds); critical phases 4e-6 and 1.6e-5 | failed first, see above |
+| CR3 | the value with bounds always below the enclosure from pixels half as large: 0.0295 where the medium has 0.041 to 0.054 and the mesh 0.0885 | passed |
+| CR4 | not run yet | |
+| CR5 | value 0.024, 0.243, 0.356 in three steps; messages | passed |
+
+The statistics over bands and starts are in `research/01_certified_band_gaps/RESULTS.md`, E4.
