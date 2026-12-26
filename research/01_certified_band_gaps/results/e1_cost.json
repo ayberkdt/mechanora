@@ -1,0 +1,143 @@
+[
+ {
+  "tol": 0.04,
+  "test": "present, phase where waves are slow",
+  "solves": 92,
+  "below": 45,
+  "above": 47,
+  "interval": [
+   2.6013220830405324,
+   3.643542052059376
+  ],
+  "seconds": 3.1
+ },
+ {
+  "tol": 0.04,
+  "test": "present, phase spread evenly",
+  "solves": 172,
+  "below": 93,
+  "above": 79,
+  "interval": [
+   2.6013220830405324,
+   3.6435360217074395
+  ],
+  "seconds": 4.7
+ },
+ {
+  "tol": 0.04,
+  "test": "DY20, constants of second order",
+  "solves": 684,
+  "seconds": 41.9
+ },
+ {
+  "tol": 0.04,
+  "test": "slope only",
+  "solves": 4180,
+  "slope": 3.962145971790783,
+  "seconds": 93.3
+ },
+ {
+  "tol": 0.02,
+  "test": "present, phase where waves are slow",
+  "solves": 128,
+  "below": 63,
+  "above": 65,
+  "interval": [
+   2.5526949526346456,
+   3.721900837032475
+  ],
+  "seconds": 4.0
+ },
+ {
+  "tol": 0.02,
+  "test": "present, phase spread evenly",
+  "solves": 208,
+  "below": 104,
+  "above": 104,
+  "interval": [
+   2.5526949526346456,
+   3.721900516640513
+  ],
+  "seconds": 6.0
+ },
+ {
+  "tol": 0.02,
+  "test": "DY20, constants of second order",
+  "solves": 1172,
+  "seconds": 99.6
+ },
+ {
+  "tol": 0.02,
+  "test": "slope only",
+  "solves": 10852,
+  "slope": 3.962145971790783,
+  "seconds": 494.0
+ },
+ {
+  "tol": 0.01,
+  "test": "present, phase where waves are slow",
+  "solves": 171,
+  "below": 76,
+  "above": 95,
+  "interval": [
+   2.5280306548680196,
+   3.76047062754509
+  ],
+  "seconds": 10.7
+ },
+ {
+  "tol": 0.01,
+  "test": "present, phase spread evenly",
+  "solves": 296,
+  "below": 154,
+  "above": 142,
+  "interval": [
+   2.5280306548680196,
+   3.7604704663648674
+  ],
+  "seconds": 9.4
+ },
+ {
+  "tol": 0.01,
+  "test": "DY20, constants of second order",
+  "solves": 1452,
+  "seconds": 108.8
+ },
+ {
+  "tol": 0.01,
+  "test": "slope only",
+  "solves": 25300,
+  "slope": 3.962145971790783,
+  "seconds": 2161.7
+ },
+ {
+  "tol": 0.005,
+  "test": "present, phase where waves are slow",
+  "solves": 249,
+  "below": 98,
+  "above": 151,
+  "interval": [
+   2.515606699610245,
+   3.7796079771414934
+  ],
+  "seconds": 35.1
+ },
+ {
+  "tol": 0.005,
+  "test": "present, phase spread evenly",
+  "solves": 415,
+  "below": 218,
+  "above": 197,
+  "interval": [
+   2.515606699610245,
+   3.7796074856660566
+  ],
+  "seconds": 48.2
+ },
+ {
+  "tol": 0.005,
+  "test": "DY20, constants of second order",
+  "solves": 1948,
+  "seconds": 460.2
+ }
+]

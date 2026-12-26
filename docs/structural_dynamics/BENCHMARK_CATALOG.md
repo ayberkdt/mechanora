@@ -19,4 +19,6 @@ Referans türleri [protokolde](VALIDATION_PROTOCOL.md). Durum sütunu dilimin ke
 | DB13 | Viskoelastik (genelleştirilmiş Maxwell) kiriş | sönümlü özdeğer | iç değişkenli doğrusal sistem ile doğrusal olmayan özdeğer | R2 | DY10 |
 | DB14 | ζ = 10⁻⁴ ile keskin tepe | banttaki en büyük FRF | kapalı biçim | R1 | DY12 |
 | DB15 | Beyaz gürültü altında çok serbestlikli sistem | kovaryans | Lyapunov denklemi | R2 | DY16 |
+| DB17 | 2009'un kanıtlı örneği: ε = 1 ve 5, kare hücre, skaler dalga | üçüncü ve dördüncü bandın arası | Hoang, Plum, Wieners: hesaplanan (17,26; 19,19), kanıtlanan (18,2; 18,25) | R1 | RB1, E2 |
+| DB18 | Bir ucu tutulu çubuk, kayıp faktörü 0,02 ve 0,002, üç rezonans | banttaki en büyük yer değiştirme, hız, ivme | tan(kL)/(Ek), 1/cos(kL) | R1 | RB4, RB5 |
 | DB16 | Serbest alüminyum plaka (ED1) | ölçülmüş frekanslar | deney | R6 | DY8, **NOT VERIFIED** |

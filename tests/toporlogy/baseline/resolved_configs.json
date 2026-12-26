@@ -4200,10 +4200,12 @@
   "objective": {
    "response": {
     "band": 3,
+    "bounds": false,
     "density_ratio": 0.154,
     "p": 100.0,
     "per": 4,
     "phases": "edges",
+    "steps": 8,
     "type": "band_gap",
     "upper": 3
    },
@@ -4240,6 +4242,7 @@
     "band": 3,
     "bands": 8,
     "density_ratio": 0.154,
+    "medium": true,
     "most": 5000,
     "per": 12,
     "threshold": 0.5,

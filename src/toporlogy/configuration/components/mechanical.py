@@ -75,6 +75,19 @@ def _load_mass(ctx: BuildContext, model: Any, added_mass: float, added_mass_at: 
     return model
 
 
+def _pixel_part(ctx: BuildContext, d: Any, x: np.ndarray, E: np.ndarray, rho: np.ndarray) -> Any:
+    """The part made of the solid pixels of a 0/1 design with the supports of the study, not its mesh; ``E``, ``rho`` of
+    the active elements."""
+    from toporlogy.fem.elements import D_iso, D_plane_stress
+    from toporlogy.fem.pixel_structure import PixelStructure
+    every = np.zeros((2, d.ne))
+    every[:, d.active_elements] = E, rho
+    nu = float(ctx.material["nu"])
+    law = D_iso(nu) if d.dim == 3 else D_plane_stress(nu)
+    return PixelStructure.from_grid(d, np.asarray(x).ravel() > 0.5, every[0], every[1], law,
+                                    [int(i) for i in ctx.physics.fixed])
+
+
 def _harmonic_model(ctx: BuildContext, mass: str, loss_factor: float, alpha: float, beta: float,
                     added_mass: float = 0.0, added_mass_at: Any = None) -> Any:
     from toporlogy.fem.elastic import Elasticity
@@ -376,11 +389,13 @@ def register_mechanical() -> None:
         return r
 
     def modal_report(ctx: BuildContext, n_modes: int = 10, share: float = 0.9, preload: float = 0.0,
-                     volume: Any = "constraint", threshold: float = 0.5) -> Any:
+                     volume: Any = "constraint", threshold: float = 0.5, part: bool = False) -> Any:
         """Natural frequencies of the finished 0/1 design with their proof: counted, with bounds, effective masses in
         all directions about the centre of mass, share of the structure that takes part, number of modes for the share
         of the mass. preload: this factor times the first load case acts as a steady load that stiffens or softens the
-        structure (0: none). Writes modal_report.json (fem.modal_analysis)."""
+        structure (0: none). part: bounds of the same frequencies for the part made of the solid pixels, not for its
+        mesh (fem.pixel_structure); its supports have to be whole sides of pixels on the box. Writes modal_report.json
+        (fem.modal_analysis)."""
         import torch
 
         from toporlogy.fem.buckling import LinearBuckling
@@ -406,6 +421,8 @@ def register_mechanical() -> None:
                 static = Elasticity(d, fixed, nu=float(ctx.material["nu"]), element=ctx.physics.element)
                 u = float(preload) * static.solve_numpy(E, np.asarray(study.F, float)[:, 0])[:, 0]
                 s = replace(s, K=(s.K + LinearBuckling(static).geometric_matrix(E, u)).tocsr())
+            if part and (preload or np.any(model.point_mass)):
+                raise ValueError("part: neither a preload nor point masses")
             r = modal_analysis(s, int(n_modes))
             names = ["x", "y", "z", "rx", "ry", "rz"] if d.dim == 3 else ["x", "y", "rz"]
             rec: dict[str, Any] = {
@@ -417,6 +434,11 @@ def register_mechanical() -> None:
                               f"{rec['complete_below_hz'] or 0:.5g} Hz; modes for {float(share):.0%} of the mass "
                               f"{rec['modes_for_share']}"
                               + (f"; {r.negative} modes have buckled" if r.negative else ""))
+            if part:
+                low, up = _pixel_part(ctx, d, x, E, rho).frequencies(int(n_modes))
+                rec["part_hz"] = (np.stack([low, up], axis=1) / (2 * np.pi)).tolist()
+                rec["summary"] += (f"; f1 of the part itself between {rec['part_hz'][0][0]:.5g} and "
+                                   f"{rec['part_hz'][0][1]:.5g} Hz")
             if folder is not None:
                 Path(folder, "modal_report.json").write_text(json.dumps(rec, indent=1) + "\n", encoding="utf-8",
                                                              newline="\n")
@@ -426,14 +448,17 @@ def register_mechanical() -> None:
     def frequency_response(ctx: BuildContext, band: list, watch_at: Any, watch: Any, force_at: Any = None,
                            force: Any = None, base: Any = None, kind: str = "acceleration", loss_factor: float = 0.02,
                            alpha: float = 0.0, beta: float = 0.0, added_mass: float = 0.0, added_mass_at: Any = None,
-                           limit: float | None = None, volume: Any = "constraint", threshold: float = 0.5) -> Any:
+                           limit: float | None = None, volume: Any = "constraint", threshold: float = 0.5,
+                           part: bool = False) -> Any:
         """Vibration of the finished 0/1 design between band [f1, f2] in Hz: mean motion of the nodes watch_at along
         watch (displacement | velocity | acceleration) for a unit force spread over force_at along force, or for a
         unit acceleration of the supports along base (acceleration: absolute, the transmissibility). Largest value
         over the band with a lower and an upper bound that no sampling can miss, resonances with natural, damped and
         peak frequency, damping ratio and half-power width, antiresonances (for a force), and the curve with the bound
-        of the modes left out. With limit: passed when the upper bound is below it. Writes frequency_response.json and
-        frequency_response.csv (fem.resonance)."""
+        of the modes left out. part: the largest value also for the part made of the solid pixels, not for its mesh,
+        with the force and the motion spread over the pixel sides whose nodes are selected (fem.pixel_response; loss
+        factor only). With limit: passed when the upper bound, with part that of the part, is below it. Writes
+        frequency_response.json and frequency_response.csv (fem.resonance)."""
         import torch
 
         from toporlogy.core.damping import KelvinVoigt, StructuralLoss, Together
@@ -447,6 +472,8 @@ def register_mechanical() -> None:
             raise ValueError("frequency_response needs physics elasticity or modal")
         if (force_at is None) != (force is None) or (force is None) == (base is None):
             raise ValueError("give force_at together with force, or base")
+        if part and (alpha or beta or added_mass):
+            raise ValueError("part: a loss factor only, without alpha, beta and added_mass")
         lo, hi = (2.0 * np.pi * float(v) for v in band)
         law, d = _mass_law(ctx, "linear"), ctx.domain
 
@@ -489,10 +516,25 @@ def register_mechanical() -> None:
             bound = (np.zeros((1, 1, w.size)) if t.bound is None else t.bound)[0, 0] * w ** ORDERS[kind]
             rec |= {"largest": top.value, "largest_at_hz": top.at / (2 * np.pi), "lower": top.lower, "upper": top.upper,
                     "evaluations": top.evaluations, "largest_of_400_frequencies": float(curve.max())}
+            most = top.upper
+            if part:
+                from toporlogy.fem.pixel_response import PixelLoad, part_peak
+                on = np.asarray(x).ravel() > 0.5
+
+                def spread(at: Any, along: Any) -> PixelLoad:
+                    return PixelLoad.patch(d, on, checked_selector(ctx, at).select(d), _vector(along, d.dim))
+                p = part_peak(_pixel_part(ctx, d, x, E, rho), PixelLoad(base=lead) if lead is not None else
+                              spread(force_at, force), lo, hi, float(loss_factor), None, kind, spread(watch_at, watch))
+                most = p.upper
+                rec["part"] = {"lower": p.lower, "upper": p.upper, "piece_hz": [v / (2 * np.pi) for v in p.piece],
+                               "frequencies_hz": [[float(v) / (2 * np.pi) if np.isfinite(v) else None for v in q]
+                                                  for q in p.frequencies]}
             if limit is not None:
-                rec["passed"] = bool(top.upper <= float(limit))
+                rec["passed"] = bool(most <= float(limit))
             rec["summary"] = (f"largest {kind} {top.value:.5g} at {rec['largest_at_hz']:.5g} Hz, between "
-                              f"{top.lower:.5g} and {top.upper:.5g} (400 frequencies show {curve.max():.5g})")
+                              f"{top.lower:.5g} and {top.upper:.5g} (400 frequencies show {curve.max():.5g})"
+                              + (f"; of the part itself between {rec['part']['lower']:.5g} and {most:.5g}" if part else
+                                 ""))
             if folder is not None:
                 Path(folder, "frequency_response.json").write_text(json.dumps(rec, indent=1) + "\n", encoding="utf-8",
                                                                    newline="\n")

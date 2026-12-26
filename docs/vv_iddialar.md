@@ -2,7 +2,7 @@
 
 Hiçbir iddiada "doğrulandı" alanı yoktur. Durum, zincirden, eldeki kodun özetinden ve son onaylı koşudan her seferinde yeniden türetilir: kod ya da test değiştiyse `stale`, bir halka eksikse ya da test geçmediyse `incomplete`, ikisi de yoksa `grounded`. Yalnız sonuncusu VERIFIED diye yazılır ve yalnız iddianın kapsamı içinde geçerlidir. Yeniden üretim: `python -m toporlogy.configuration.claims --write docs`.
 
-Son onaylı koşu: date 2026-12-26, python 3.11.18, system Linux, numpy 1.26.4, scipy 1.12.0, torch 2.2.2+cu121, neml 1.5.4, commit 2ee7a1a; date 2026-12-26, python 3.11.18, system Linux, numpy 1.26.4, scipy 1.12.0, torch 2.2.2+cu121, neml 1.5.4, commit 86d7655; date 2026-12-26, python 3.11.18, system Linux, numpy 1.26.4, scipy 1.12.0, torch 2.2.2+cu121, neml 1.5.4, commit 2f54e36; date 2026-12-26, python 3.11.18, system Linux, numpy 1.26.4, scipy 1.12.0, torch 2.2.2+cu121, neml 1.5.4, commit 6eaf5d0.
+Son onaylı koşu: date 2026-12-26, python 3.11.18, system Linux, numpy 1.26.4, scipy 1.12.0, torch 2.2.2+cu121, neml 1.5.4, commit 292499e; date 2026-12-26, python 3.11.18, system Linux, numpy 1.26.4, scipy 1.12.0, torch 2.2.2+cu121, neml 1.5.4, commit 2ee7a1a; date 2026-12-26, python 3.11.18, system Linux, numpy 1.26.4, scipy 1.12.0, torch 2.2.2+cu121, neml 1.5.4, commit 86d7655; date 2026-12-26, python 3.11.18, system Linux, numpy 1.26.4, scipy 1.12.0, torch 2.2.2+cu121, neml 1.5.4, commit 6eaf5d0; date 2026-12-26, python 3.11.18, system Linux, numpy 1.26.4, scipy 1.12.0, torch 2.2.2+cu121, neml 1.5.4, commit 2f54e36.
 
 | İddia | Durum | Ölçülen | Kanıtın türü |
 |:---|:---|:---|:---|
@@ -40,6 +40,9 @@ Son onaylı koşu: date 2026-12-26, python 3.11.18, system Linux, numpy 1.26.4, 
 | [`vibration_with_large_amplitude`](#vibration_with_large_amplitude) | VERIFIED in its scope | 3.9e-12; 7.9e-12; 9e-9 | analytic, external_solver |
 | [`multiaxial_fatigue`](#multiaxial_fatigue) | VERIFIED in its scope | 4e-16; 2.0e-11; 0.76 | analytic, gradient, internal_oracle |
 | [`waves_in_periodic_structures`](#waves_in_periodic_structures) | VERIFIED in its scope | 2.7e-15; 4.4e-13; 0.04 to 1.24 %; 3.6e-9 | analytic, internal_oracle, gradient |
+| [`gap_of_a_medium_of_pixels`](#gap_of_a_medium_of_pixels) | VERIFIED in its scope | -2e-13; 2.7e-3; 3.5e-3; 36; 17.2676 | internal_oracle, analytic, published |
+| [`cells_designed_where_the_gap_is_narrowest`](#cells_designed_where_the_gap_is_narrowest) | VERIFIED in its scope | 1.6e-5; 3.9 %; 0.0295 | gradient, internal_oracle |
+| [`response_of_a_part`](#response_of_a_part) | VERIFIED in its scope | 3.99; 52 of 52; 1.9 %; 1.8 %; 11 % | analytic, internal_oracle |
 | [`imperfection_sensitivity`](#imperfection_sensitivity) | VERIFIED in its scope | 9.4e-7; 1.00003; 9.2e-9; 6.6e-4 | analytic, gradient, internal_oracle |
 | [`part_analysis`](#part_analysis) | VERIFIED in its scope | 1e-5; 5.6e-8; 6e-14; 1e-9; 0.96 | external_solver, analytic, internal_oracle |
 | [`estimated_error`](#estimated_error) | VERIFIED in its scope | 0.97; 1.0; 2.997 | analytic |
@@ -702,6 +705,67 @@ The bands of a periodic cell are complete, and a gap between two of them is prov
 | `test_periodic_waves.py::test_bw7_waves_that_decay` | analytic | decay in layers against transfer matrices | 4.4e-13 | `docs/foundations/prereg/DY20_periodic_waves.md` |
 | `test_periodic_waves.py::test_bw6_a_gap_for_all_waves` | internal_oracle | proven width of a gap for which the edges of the zone promise 15.0 % | 0.04 to 1.24 % | `docs/foundations/prereg/DY20_periodic_waves.md` |
 | `test_periodic_waves.py::test_bw10_the_derivative_of_a_gap` | gradient | derivative of the design response against differences | 3.6e-9 | `docs/foundations/prereg/DY20_periodic_waves.md` |
+
+## gap_of_a_medium_of_pixels
+
+The gap between two bands of a periodic medium made of pixels is enclosed for the medium itself, not for a mesh of it, and for all wave vectors.
+
+**VERIFIED in its scope** (`grounded`)
+
+- **Denklem:** Z(moments of u) <= a(u, u) - s b(u, u) on every pixel: no more waves below sqrt(s) than negative eigenvalues of the sum of the Z; conforming elements count from the other side (`research/01_certified_band_gaps/THEORY.md`)
+- **Kaynak:** V. Hoang, M. Plum, C. Wieners (2009), parts read; C. Carstensen, A. Ern, S. Puttkammer (2021), abstract only
+- **Kabuller:** linear, without losses; constant materials in every pixel or voxel, or holes
+- **Kod:** `toporlogy.fem.pixel_medium`, `toporlogy.solvers.phase_cover`
+- **Gösterildiği yer:** two materials or holes, square and skew cells, cells of up to 1024 pixels and 216 voxels
+- **Göstermediği:** Rounding errors beyond the margins: no interval arithmetic. Nothing about priority: a certified gap in three dimensions was published before (research/01_certified_band_gaps/PRIOR_ART.md). With corners the bounds close slowly.
+
+| Test | Tür | Ne karşılaştırılıyor | Sayı | Kayıt |
+|:---|:---|:---|---:|:---|
+| `test_medium_bands.py::test_mb1_the_inequality_holds_for_every_function_on_a_pixel` | internal_oracle | least eigenvalue of right side minus left side over a fine space on six pixels | -2e-13 | `docs/foundations/prereg/RB1_medium_bands.md` |
+| `test_medium_bands.py::test_mb3_uniform_media` | analytic | plane waves in the plane and in space: largest distance of the lower bound with 8 pixels a side | 2.7e-3 | `docs/foundations/prereg/RB1_medium_bands.md` |
+| `test_medium_bands.py::test_mb4_layered_media` | analytic | waves in layers: largest distance of the lower bound with 8 pixels | 3.5e-3 | `docs/foundations/prereg/RB1_medium_bands.md` |
+| `test_medium_bands.py::test_pc1_random_pencils_against_a_search` | internal_oracle | proofs for random pencils against a search over all phases, all on the right side | 36 | `docs/foundations/prereg/RB1_medium_bands.md` |
+| `test_medium_bands.py::test_pc6_the_example_of_hoang_plum_and_wieners` | published | third eigenvalue of the example proven in 2009, where 17.26 was computed | 17.2676 | `docs/foundations/prereg/RB1_medium_bands.md` |
+
+## cells_designed_where_the_gap_is_narrowest
+
+The design response for a band gap can be taken at the wave vectors where the bands of the present design come closest, and from bounds of the medium instead of its mesh; its derivatives agree with differences.
+
+**VERIFIED in its scope** (`grounded`)
+
+- **Denklem:** gap(x) = min over phi, psi of 2(w_(n+1)(psi) - w_n(phi))/(w_(n+1)(psi) + w_n(phi)); its derivative is that at the minimisers (Danskin) (`docs/foundations/prereg/RB2_critical_phases.md`)
+- **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı
+- **Kabuller:** linear, without losses; extrema of the bands that the grid of 8 x 8 phases leads to
+- **Kod:** `toporlogy.optimization.band_gap`, `toporlogy.fem.pixel_medium`, `toporlogy.solvers.phase_cover`
+- **Gösterildiği yer:** square cells of 8 x 8 to 16 x 16 pixels, two materials
+- **Göstermediği:** The search is a heuristic; the proof comes at the end (gap_of_a_medium_of_pixels). That such designs are better, and not only more honest, is a matter of statistics: research/01_certified_band_gaps/RESULTS.md, E4.
+
+| Test | Tür | Ne karşılaştırılıyor | Sayı | Kayıt |
+|:---|:---|:---|---:|:---|
+| `test_critical_phases.py::test_cr2_derivatives` (2 durum) | gradient | derivative with phases looked for again and bounds of the medium against differences, worst | 1.6e-5 | `docs/foundations/prereg/RB2_critical_phases.md` |
+| `test_critical_phases.py::test_cr1_critical_phases_against_a_search` | internal_oracle | what the edges of the irreducible zone miss of an extremum, where critical phases miss 1e-6 | 3.9 % | `docs/foundations/prereg/RB2_critical_phases.md` |
+| `test_critical_phases.py::test_cr3_the_value_with_bounds_is_a_bound` | internal_oracle | value with bounds for a cell whose medium has 0.041 to 0.054 and whose mesh has 0.0885 | 0.0295 | `docs/foundations/prereg/RB2_critical_phases.md` |
+
+## response_of_a_part
+
+The natural frequencies of a part made of pixels and its largest response in a band of frequencies are enclosed for the part itself, not for a mesh of it.
+
+**VERIFIED in its scope** (`grounded`)
+
+- **Denklem:** f_c'(K_c - s M_c)^-1 f_c <= sum f_j^2 / (l_j - s) <= f_b'(K_b - s M_b)^-1 f_b where both count the same frequencies below s; a whole band by a linear programme over the f_j^2 (`research/02_certified_peaks/THEORY.md`)
+- **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı
+- **Kabuller:** linear; one loss factor or damping ratio for all modes; supports and loads on whole sides of pixels
+- **Kod:** `toporlogy.fem.pixel_structure`, `toporlogy.fem.pixel_response`, `toporlogy.solvers.moment_bounds`
+- **Gösterildiği yer:** rods, cantilevers, plates with holes, a sandwich, a bar in space; up to three resonances in a band
+- **Göstermediği:** Damping that differs between materials, carried masses, the motion of a single point. No measured response was compared. The literature was not searched for the two theorems.
+
+| Test | Tür | Ne karşılaştırılıyor | Sayı | Kayıt |
+|:---|:---|:---|---:|:---|
+| `test_pixel_structure.py::test_ps1_membranes_and_boxes_against_closed_forms` | analytic | order of the lower bound of six frequencies of a membrane held all round | 3.99 | `docs/foundations/prereg/RB3_finite_parts.md` |
+| `test_pixel_structure.py::test_ps3_bands_without_a_resonance` | internal_oracle | bands without a natural frequency that were recognised, none wrong | 52 of 52 | `docs/foundations/prereg/RB3_finite_parts.md` |
+| `test_part_response.py::test_pr4_peaks_of_the_rod` (3 durum) | analytic | exact peaks of a damped rod: the upper bound lies above them by at most | 1.9 % | `docs/foundations/prereg/RB4_part_response.md` |
+| `test_part_response.py::test_pr9_absolute_acceleration` | analytic | a rod on a moving base, with and without a scatter of the modulus: at most above | 1.8 % | `docs/foundations/prereg/RB5_parts_in_studies.md` |
+| `test_part_response.py::test_pr6_from_the_base_to_the_tip` | internal_oracle | first peak of a cantilever by 8 x 2 elements with 4 nodes, too low by | 11 % | `docs/foundations/prereg/RB4_part_response.md` |
 
 ## imperfection_sensitivity
 

@@ -246,6 +246,18 @@ REFERENCES: tuple[Reference, ...] = (
     Reference("bloch_1929", "F. Bloch", 1929, "Über die Quantenmechanik der Elektronen in Kristallgittern",
               "Zeitschrift für Physik 52:555-600",
               note="waves u(x + L) = exp(i k L) u(x) of a periodic medium; memory, not confirmed"),
+    Reference("hoang_plum_wieners_2009", "V. Hoang, M. Plum, C. Wieners", 2009,
+              "A computer-assisted proof for photonic band gaps",
+              "Zeitschrift für angewandte Mathematik und Physik, doi:10.1007/s00033-008-8021-2",
+              url="https://publikationen.bibliothek.kit.edu/1000007941",
+              note="a gap of a scalar wave proven for the differential equation and all phases, with interval "
+                   "arithmetic: eigenvalue enclosures at 95 phases and perturbation between them; read through "
+                   "summaries of the preprint 08/05"),
+    Reference("carstensen_ern_puttkammer_2021", "C. Carstensen, A. Ern, S. Puttkammer", 2021,
+              "Guaranteed lower bounds on eigenvalues of elliptic operators with a hybrid high-order method",
+              "Numerische Mathematik 149, doi:10.1007/s00211-021-01228-1",
+              note="eigenvalues of a modified hybrid high-order method are lower bounds themselves, with higher order; "
+                   "only the abstract was read"),
     Reference("rytov_1956", "S. M. Rytov", 1956, "Acoustical properties of a thinly laminated medium",
               "Soviet Physics - Acoustics 2:68-80",
               note="dispersion of a layered medium; memory, not confirmed; derived again from transfer matrices in the "

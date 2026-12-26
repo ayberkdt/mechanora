@@ -132,7 +132,7 @@ Rezonans ve frekans alanı.
 | Prescribed displacement excitation. | 0 | 3 | `fem/frequency_response.py:FrequencyResponse`<br>`solvers/dynamic_stiffness.py:DynamicStiffness` | `test_frequency_response.py` | DY11 | — |
 | Distributed excitation. | 2 | 3 | `fem/harmonic.py:HarmonicElasticity`<br>`fem/frequency_response.py:FrequencyResponse` | `test_vibration.py`<br>`test_frequency_response.py` | DY11 | — |
 | Complex-valued displacement, velocity and acceleration fields. | 0 | 3 | `fem/frequency_response.py:FrequencyResponse` | `test_frequency_response.py` | DY11 | — |
-| Resonance peak detection. | 0 | 3 | `fem/resonance.py:band_peak`<br>`fem/resonance.py:resonances` | `test_resonance.py` | DY12 | bandın tamamı için kanıtla |
+| Resonance peak detection. | 0 | 3 | `fem/resonance.py:band_peak`<br>`fem/resonance.py:resonances`<br>`fem/pixel_response.py:part_peak` | `test_resonance.py`<br>`test_part_response.py` | DY12 | bandın tamamı için kanıtla |
 | Antiresonance detection. | 0 | 3 | `solvers/nonlinear_eigen.py:zeros_near` | `test_resonance.py` | DY12 | — |
 | Repeated resonance. | 0 | 3 | `solvers/nonlinear_eigen.py:damped_poles`<br>`fem/frequency_response.py:Transfer` | `test_resonance.py` | DY12 | — |
 | Closely spaced resonances. | 0 | 3 | `fem/resonance.py:ResonanceReport` | `test_resonance.py` | DY12 | örtüşme ölçüsü |
@@ -145,7 +145,7 @@ Rezonans ve frekans alanı.
 | Rezonans altında gerilme alanları. | 0 | 3 | `fem/frequency_response.py:cycle_peak`<br>`fem/frequency_response.py:phasor` | `test_frequency_response.py` | DY11 | — |
 | Rezonans altında yerel enerji yoğunluğu. | 0 | 0 | — | — | — | — |
 | Harmonik yük altında kritik noktaların tespiti. | 0 | 3 | `fem/frequency_response.py:cycle_peak`<br>`optimization/band.py:BandStress` | `test_frequency_response.py`<br>`test_band_design.py` | DY11, DY14 | bir frekansta alanın en büyüğü; bant boyunca değil |
-| Frekans aralığı boyunca maksimum tepki. | 0 | 3 | `fem/resonance.py:band_peak`<br>`solvers/enclosure.py:largest_over` | `test_resonance.py` | DY12 | alt ve üst sınırla |
+| Frekans aralığı boyunca maksimum tepki. | 0 | 3 | `fem/resonance.py:band_peak`<br>`solvers/enclosure.py:largest_over`<br>`fem/pixel_response.py:part_peak` | `test_resonance.py`<br>`test_part_response.py` | DY12 | alt ve üst sınırla; pikselli parçada ağ hatası dahil (RB4) |
 | Phase response. | 0 | 3 | `fem/frequency_response.py:Transfer` | `test_frequency_response.py` | DY11 | — |
 | Pole-zero analysis. | 0 | 3 | `solvers/nonlinear_eigen.py:damped_poles`<br>`solvers/nonlinear_eigen.py:zeros_near` | `test_resonance.py` | DY12 | — |
 | Rezonans kaynaklarının modal ayrıştırılması. | 0 | 3 | `fem/frequency_response.py:ModalExpansion`<br>`solvers/nonlinear_eigen.py:DampedPoles` | `test_resonance.py` | DY12 | — |
@@ -158,7 +158,7 @@ Rezonans ve frekans alanı.
 | Reduced-order frequency response. | 0 | 3 | `solvers/reduced_response.py:ReducedResponse` | `test_reduced_response.py` | DY13 | pasif sönümde kanıtlı sınırla |
 | Gerektiğinde direkt çözümle otomatik doğrulama. | 0 | 2 | `solvers/reduced_response.py:ReducedResponse` | `test_reduced_response.py` | DY13 | sınır her frekansta hesaplanır; ayrıca doğrudan çözüm isteğe bağlı |
 | Belirli modların doğal frekansını artırma. | 2 | 2 | `optimization/dynamics.py:MinEigenvalueKS`<br>`optimization/dynamics.py:Eigenvalue` | `test_modal.py` | — | sıra numarasıyla, mod kimliğiyle değil |
-| Bir frekans aralığından doğal frekansları uzaklaştırma. | 0 | 3 | `optimization/band.py:ExcludedBand` | `test_band_design.py` | DY14 | — |
+| Bir frekans aralığından doğal frekansları uzaklaştırma. | 0 | 3 | `optimization/band.py:ExcludedBand`<br>`fem/pixel_structure.py:PixelStructure` | `test_band_design.py`<br>`test_pixel_structure.py` | DY14 | tasarım ağ için; bitmiş parçada bandın boş olduğu iki sayımla kanıtlanır (RB3) |
 | Frekans ayırma marjını maksimum yapma. | 1 | 2 | `optimization/dynamics.py:EigenvalueGap`<br>`optimization/band.py:ExcludedBand` | `test_modal.py`<br>`test_band_design.py` | DY14 | bant verilir; genişliği en büyüklenmez |
 | Maksimum FRF tepkisini minimize etme. | 1 | 3 | `optimization/harmonic.py:HarmonicResponse`<br>`optimization/band.py:BandPeak` | `test_vibration.py`<br>`test_band_design.py` | DY14 | ızgara; tepe noktalar arasında da bulunur |
 | Frekans bandı boyunca integre dinamik tepkiyi minimize etme. | 2 | 3 | `optimization/harmonic.py:HarmonicResponse`<br>`optimization/band.py:BandMeanSquare` | `test_vibration.py`<br>`test_band_design.py` | DY14 | — |
@@ -473,18 +473,18 @@ Dinamik metamalzeme.
 | Wave propagation. | 0 | 3 | `fem/bloch.py:PeriodicCell` | `test_periodic_waves.py` | DY20 | sonlu sıra ile karşılaştırıldı; zaman alanı yok |
 | Dispersion relations. | 0 | 3 | `fem/bloch.py:PeriodicCell` | `test_periodic_waves.py` | DY20 | — |
 | Phononic crystals. | 0 | 3 | `fem/bloch.py:PeriodicCell`<br>`optimization/band_gap.py:RelativeBandGap` | `test_periodic_waves.py` | DY20 | — |
-| Brillouin zones. | 0 | 3 | `fem/bloch.py:PeriodicCell` | `test_periodic_waves.py` | DY20 | kenar yürüyüşü yalnız resim; kanıt bütün bölgede |
+| Brillouin zones. | 0 | 3 | `fem/bloch.py:PeriodicCell`<br>`solvers/phase_cover.py:cover_phases` | `test_periodic_waves.py`<br>`test_medium_bands.py` | DY20 | kenar yürüyüşü yalnız resim; kanıt bütün bölgede |
 | Frequency band structures. | 0 | 3 | `fem/bloch.py:PeriodicCell`<br>`configuration/components/waves.py:register_waves` | `test_periodic_waves.py` | DY20 | — |
 | Group velocity. | 0 | 3 | `fem/bloch.py:PeriodicCell` | `test_periodic_waves.py` | DY20 | — |
 | Phase velocity. | 0 | 2 | `fem/bloch.py:PeriodicCell` | `test_periodic_waves.py` | DY20 | ω/|k|; ayrı işlev yok |
 | Elastic wave attenuation. | 0 | 3 | `fem/bloch.py:PeriodicCell` | `test_periodic_waves.py` | DY20 | — |
 | Local resonance. | 0 | 3 | `fem/bloch.py:PeriodicCell` | `test_periodic_waves.py` | DY20 | kütle içinde kütle zinciri ve ağlı hücre |
 | Bragg scattering. | 0 | 3 | `fem/bloch.py:PeriodicCell` | `test_periodic_waves.py` | DY20 | katmanlı ortam |
-| Stop bands. | 0 | 3 | `fem/bloch.py:BandGap` | `test_periodic_waves.py` | DY20 | bütün dalgalar için kanıtlı |
+| Stop bands. | 0 | 3 | `fem/bloch.py:BandGap`<br>`fem/pixel_medium.py:PixelMedium` | `test_periodic_waves.py`<br>`test_medium_bands.py` | DY20 | bütün dalgalar için kanıtlı; pikseller için ağ hatası dahil (RB1) |
 | Dynamic homogenization. | 0 | 1 | `fem/bloch.py:PeriodicCell` | `test_periodic_waves.py` | DY20 | yalnız etkin kütle |
 | Frequency-dependent effective mass. | 0 | 3 | `fem/bloch.py:PeriodicCell` | `test_periodic_waves.py` | DY20 | — |
 | Frequency-dependent effective stiffness. | 0 | 0 | — | — | — | — |
-| Bandgap maximization. | 0 | 3 | `optimization/band_gap.py:RelativeBandGap` | `test_periodic_waves.py` | DY20 | iki katı; delikli hücre tasarımı denenmedi |
+| Bandgap maximization. | 0 | 3 | `optimization/band_gap.py:RelativeBandGap`<br>`optimization/band_gap.py:CriticalPhases` | `test_periodic_waves.py`<br>`test_critical_phases.py` | DY20 | iki katı; kritik dalga vektörleri her tasarımda yeniden aranır (RB2); delikli hücre tasarımı denenmedi |
 | Target-frequency vibration isolation. | 0 | 0 | — | — | — | — |
 | Broadband vibration attenuation. | 0 | 2 | `optimization/band_gap.py:RelativeBandGap` | `test_periodic_waves.py` | DY20 | göreli genişlik; belli bir banda yerleştirme yok |
 | Locally resonant lattices. | 0 | 2 | `fem/bloch.py:PeriodicCell` | `test_periodic_waves.py` | DY20 | çözümleme var, tasarım yok |
@@ -666,7 +666,7 @@ Doğrulama ve validasyon.
 | Solution verification. | 3 | 3 | `optimization/stress_singularity.py:assess_peak` | `test_stress_singularity.py` | — | — |
 | Experimental validation. | 1 | 1 | `optimization/measured_data.py:` | `test_measured_data.py` | — | üç yayımlanmış deney |
 | Manufactured solutions. | 3 | 3 | `fem/mesh/manufactured.py:` | `test_fem_mms.py`<br>`test_fem_mms_extended.py` | — | — |
-| Mesh convergence. | 3 | 3 | `post/verify.py:mesh_convergence` | `test_t10_convergence.py` | — | — |
+| Mesh convergence. | 3 | 3 | `post/verify.py:mesh_convergence`<br>`fem/pixel_structure.py:PixelStructure` | `test_t10_convergence.py`<br>`test_pixel_structure.py` | — | doğal frekansta iki yönlü sınır (RB3) |
 | Time-step convergence. | 3 | 3 | `tests/toporlogy/test_history_time_convergence.py:` | `test_history_time_convergence.py`<br>`test_newmark.py` | — | — |
 | Frequency-grid convergence. | 0 | 0 | — | — | — | — |
 | Modal truncation convergence. | 0 | 0 | — | — | — | — |
@@ -721,7 +721,7 @@ Demonstrasyonlar.
 | Fatigue lifetime. | 0 | 0 | — | — | — | — |
 | Kütle. | 0 | 0 | — | — | — | — |
 | Dispersion relation. | 0 | 3 | `fem/bloch.py:PeriodicCell` | `test_periodic_waves.py` | DY20 | — |
-| Bandgap. | 0 | 3 | `optimization/band_gap.py:RelativeBandGap` | `test_periodic_waves.py` | DY20 | — |
+| Bandgap. | 0 | 3 | `optimization/band_gap.py:RelativeBandGap`<br>`fem/pixel_medium.py:PixelMedium` | `test_periodic_waves.py`<br>`test_medium_bands.py` | DY20 | — |
 | Sonlu yapı FRF. | 0 | 2 | `fem/bloch.py:PeriodicCell` | `test_periodic_waves.py` | DY20 | boşluğun ortasında ve üç frekansta; bütün eğri değil |
 | Transmissibility. | 0 | 3 | `fem/bloch.py:PeriodicCell` | `test_periodic_waves.py` | DY20 | boşluk içinde, sönümsüz |
 | Kütle. | 0 | 3 | `optimization/band_gap.py:RelativeBandGap` | `test_periodic_waves.py` | DY20 | — |

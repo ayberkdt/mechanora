@@ -1012,6 +1012,29 @@
  },
  {
   "schema_version": "1.0",
+  "reference_id": "REF-CARSTENSEN-ERN-PUTTKAMMER-2021",
+  "aliases": [
+   "carstensen_ern_puttkammer_2021"
+  ],
+  "kind": "other",
+  "title": "Guaranteed lower bounds on eigenvalues of elliptic operators with a hybrid high-order method",
+  "authors": [
+   "C. Carstensen",
+   "A. Ern",
+   "S. Puttkammer"
+  ],
+  "year": 2021,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
   "reference_id": "REF-CAUGHEY-1960",
   "aliases": [
    "caughey_1960"
@@ -2821,6 +2844,31 @@
   "edition": null,
   "identifiers": {
    "doi": "10.1002/eqe.4290040305"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-HOANG-PLUM-WIENERS-2009",
+  "aliases": [
+   "hoang_plum_wieners_2009"
+  ],
+  "kind": "other",
+  "title": "A computer-assisted proof for photonic band gaps",
+  "authors": [
+   "V. Hoang",
+   "M. Plum",
+   "C. Wieners"
+  ],
+  "year": 2009,
+  "edition": null,
+  "identifiers": {
+   "url": "https://publikationen.bibliothek.kit.edu/1000007941"
   },
   "license": null,
   "bibliographic_check": {

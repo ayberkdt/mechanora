@@ -5042,6 +5042,8 @@
     "mirrored",
     "path",
     "phase",
+    "phase_fields",
+    "phase_slopes",
     "speed_limit",
     "volumes",
     "wave_vector",
@@ -6825,6 +6827,71 @@
    "class": "NonlinearElasticity"
   }
  },
+ "toporlogy.fem.pixel_medium": {
+  "BoundingElement": {
+   "attrs": [],
+   "class": "BoundingElement"
+  },
+  "MediumGap": {
+   "attrs": [
+    "closed",
+    "open",
+    "width"
+   ],
+   "class": "MediumGap"
+  },
+  "PixelMedium": {
+   "attrs": [
+    "bands",
+    "bounding",
+    "conforming",
+    "gap",
+    "slopes",
+    "symmetry",
+    "with_fields"
+   ],
+   "class": "PixelMedium"
+  },
+  "bounding_element": "bounding_element(law,sides,parts)"
+ },
+ "toporlogy.fem.pixel_response": {
+  "PartPeak": {
+   "attrs": [
+    "scale"
+   ],
+   "class": "PartPeak"
+  },
+  "PixelLoad": {
+   "attrs": [
+    "base",
+    "body",
+    "patch",
+    "sides"
+   ],
+   "class": "PixelLoad"
+  },
+  "part_peak": "part_peak(part,load,lo,hi,loss,ratio,kind,place,scatter,rtol,points)",
+  "part_response": "part_response(part,load,omega)"
+ },
+ "toporlogy.fem.pixel_structure": {
+  "BandCheck": {
+   "attrs": [
+    "clear"
+   ],
+   "class": "BandCheck"
+  },
+  "PixelStructure": {
+   "attrs": [
+    "bounding",
+    "clear",
+    "conforming",
+    "frequencies",
+    "from_grid"
+   ],
+   "class": "PixelStructure"
+  },
+  "box_sides": "box_sides(domain,solid,nodes)"
+ },
  "toporlogy.fem.plate": {
   "MindlinPlate": {
    "attrs": [
@@ -6863,10 +6930,16 @@
    ],
    "class": "ResonanceReport"
   },
+  "ScatteredPeak": {
+   "attrs": [],
+   "class": "ScatteredPeak"
+  },
   "band_peak": "band_peak(fr,forces,places,lo,hi,kind,k,corrections,rtol,base)",
   "damping_from_width": "damping_from_width(lower,upper,kind)",
   "half_power": "half_power(magnitude,peak,reach)",
+  "over_scatter": "over_scatter(peak,lo,hi,scatter,order)",
   "resonances": "resonances(fr,force,place,lo,hi,kind,k,corrections,rtol)",
+  "scattered_peak": "scattered_peak(fr,forces,places,lo,hi,scatter,kind,k,corrections,rtol,base)",
   "separation": "separation(frequencies,excitations)"
  },
  "toporlogy.fem.rotating": {
@@ -7332,10 +7405,16 @@
   }
  },
  "toporlogy.optimization.band_gap": {
+  "CriticalPhases": {
+   "attrs": [],
+   "class": "CriticalPhases"
+  },
   "RelativeBandGap": {
    "attrs": [
     "name",
-    "needs"
+    "needs",
+    "sided",
+    "waves"
    ],
    "class": "RelativeBandGap"
   },
@@ -10708,6 +10787,14 @@
   "interaction": "interaction(lam,Phi,dK,dM)",
   "subspace_mac": "subspace_mac(A,B,M)"
  },
+ "toporlogy.solvers.moment_bounds": {
+  "MomentBounds": {
+   "attrs": [
+    "largest"
+   ],
+   "class": "MomentBounds"
+  }
+ },
  "toporlogy.solvers.newton": {
   "CODES": "<tuple>",
   "LinearSolveFailure": {
@@ -10846,6 +10933,36 @@
   },
   "multipliers": "multipliers(system,motion,steps)",
   "shoot": "shoot(system,load,period,state,tol,rounds,method)"
+ },
+ "toporlogy.solvers.phase_cover": {
+  "PhaseCover": {
+   "attrs": [
+    "centres",
+    "complete"
+   ],
+   "class": "PhaseCover"
+  },
+  "PhaseFamily": {
+   "attrs": [
+    "constants",
+    "counted",
+    "extremum",
+    "local",
+    "lowest",
+    "negative",
+    "pencil",
+    "slopes",
+    "stays_above",
+    "stays_below",
+    "with_kinds"
+   ],
+   "class": "PhaseFamily"
+  },
+  "PhaseWaves": {
+   "attrs": [],
+   "class": "PhaseWaves"
+  },
+  "cover_phases": "cover_phases(family,n,above,tol,target,group,start,extra,most)"
  },
  "toporlogy.solvers.polynomial_eigen": {
   "QuadraticModes": {

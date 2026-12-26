@@ -32,6 +32,7 @@ Kabul ölçütleri ilk koşudan önce `docs/foundations/prereg/DY*.md` içinde s
 | DY19 | Çok eksenli ve spektral yorulma, ömre göre tasarım | WP07 | kapalı biçimler; benzetilmiş geçmişte sayım |
 | DY20 | Periyodik yapılarda dalgalar, kanıtlı bant boşluğu, hücre tasarımı | WP11, WP17 D | kapalı bağıntılar; bütün bölgede kanıt; sonlu sıra |
 | DY21 | Burkulma sonrası davranış, en kötü ve rastgele kusur, en büyük yük ve türevi, taşınan yüke göre tasarım | WP09 | elastika; tam çözümle fark; doğrusal burkulmaya göre tasarımla karşılaştırma |
+| RB1–RB5 | Ağın değil ortamın ve parçanın kendisi için sınırlar: bant boşluğu, doğal frekans, banttaki en büyük tepki; kritik dalga vektöründe tasarım. [Araştırma hatlarının](../../research/README.md) temeli | WP11, WP02 | her sınır kapalı biçimle, daha ince ızgarayla ve bütün fazlarda aramayla; bulunan hiçbir değer sınırın dışında değil |
 
 ## Sprintlere eşleme
 

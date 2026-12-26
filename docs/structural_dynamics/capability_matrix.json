@@ -1351,10 +1351,12 @@
 "now": 3,
 "code": [
 "fem/resonance.py:band_peak",
-"fem/resonance.py:resonances"
+"fem/resonance.py:resonances",
+"fem/pixel_response.py:part_peak"
 ],
 "tests": [
-"test_resonance.py"
+"test_resonance.py",
+"test_part_response.py"
 ],
 "note": "bandın tamamı için kanıtla",
 "slice": "DY12"
@@ -1552,12 +1554,14 @@
 "now": 3,
 "code": [
 "fem/resonance.py:band_peak",
-"solvers/enclosure.py:largest_over"
+"solvers/enclosure.py:largest_over",
+"fem/pixel_response.py:part_peak"
 ],
 "tests": [
-"test_resonance.py"
+"test_resonance.py",
+"test_part_response.py"
 ],
-"note": "alt ve üst sınırla",
+"note": "alt ve üst sınırla; pikselli parçada ağ hatası dahil (RB4)",
 "slice": "DY12"
 },
 {
@@ -1752,12 +1756,14 @@
 "before": 0,
 "now": 3,
 "code": [
-"optimization/band.py:ExcludedBand"
+"optimization/band.py:ExcludedBand",
+"fem/pixel_structure.py:PixelStructure"
 ],
 "tests": [
-"test_band_design.py"
+"test_band_design.py",
+"test_pixel_structure.py"
 ],
-"note": "",
+"note": "tasarım ağ için; bitmiş parçada bandın boş olduğu iki sayımla kanıtlanır (RB3)",
 "slice": "DY14"
 },
 {
@@ -5343,10 +5349,12 @@
 "before": 0,
 "now": 3,
 "code": [
-"fem/bloch.py:PeriodicCell"
+"fem/bloch.py:PeriodicCell",
+"solvers/phase_cover.py:cover_phases"
 ],
 "tests": [
-"test_periodic_waves.py"
+"test_periodic_waves.py",
+"test_medium_bands.py"
 ],
 "note": "kenar yürüyüşü yalnız resim; kanıt bütün bölgede",
 "slice": "DY20"
@@ -5449,12 +5457,14 @@
 "before": 0,
 "now": 3,
 "code": [
-"fem/bloch.py:BandGap"
+"fem/bloch.py:BandGap",
+"fem/pixel_medium.py:PixelMedium"
 ],
 "tests": [
-"test_periodic_waves.py"
+"test_periodic_waves.py",
+"test_medium_bands.py"
 ],
-"note": "bütün dalgalar için kanıtlı",
+"note": "bütün dalgalar için kanıtlı; pikseller için ağ hatası dahil (RB1)",
 "slice": "DY20"
 },
 {
@@ -5505,12 +5515,14 @@
 "before": 0,
 "now": 3,
 "code": [
-"optimization/band_gap.py:RelativeBandGap"
+"optimization/band_gap.py:RelativeBandGap",
+"optimization/band_gap.py:CriticalPhases"
 ],
 "tests": [
-"test_periodic_waves.py"
+"test_periodic_waves.py",
+"test_critical_phases.py"
 ],
-"note": "iki katı; delikli hücre tasarımı denenmedi",
+"note": "iki katı; kritik dalga vektörleri her tasarımda yeniden aranır (RB2); delikli hücre tasarımı denenmedi",
 "slice": "DY20"
 },
 {
@@ -7507,12 +7519,14 @@
 "before": 3,
 "now": 3,
 "code": [
-"post/verify.py:mesh_convergence"
+"post/verify.py:mesh_convergence",
+"fem/pixel_structure.py:PixelStructure"
 ],
 "tests": [
-"test_t10_convergence.py"
+"test_t10_convergence.py",
+"test_pixel_structure.py"
 ],
-"note": "",
+"note": "doğal frekansta iki yönlü sınır (RB3)",
 "slice": ""
 },
 {
@@ -8007,10 +8021,12 @@
 "before": 0,
 "now": 3,
 "code": [
-"optimization/band_gap.py:RelativeBandGap"
+"optimization/band_gap.py:RelativeBandGap",
+"fem/pixel_medium.py:PixelMedium"
 ],
 "tests": [
-"test_periodic_waves.py"
+"test_periodic_waves.py",
+"test_medium_bands.py"
 ],
 "note": "",
 "slice": "DY20"
