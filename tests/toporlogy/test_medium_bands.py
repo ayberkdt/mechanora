@@ -520,8 +520,7 @@ def test_pc10_every_phase_has_a_box() -> None:
 def test_pc11_an_extremum_that_shows_itself_late(monkeypatch: pytest.MonkeyPatch) -> None:
     """Without the search for the extreme value in front, boxes meet better values on the way: the target follows them and the cover ends. (It
     did not always: boxes went on being asked for the first target.)"""
-    from toporlogy.solvers import phase_cover
-    monkeypatch.setattr(phase_cover, "_followed", lambda *a: None)
+    monkeypatch.setattr(PhaseFamily, "extremum", lambda self, W, *a: W)
     out = []
     for seed in range(3):
         rng = RNG(seed)

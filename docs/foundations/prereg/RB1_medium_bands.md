@@ -73,6 +73,6 @@ First run: 12 passed, 3 failed; log `docs/olcumler/rb1_ilk_kosu.txt`. Last run: 
 | PC8 | error 1.4e-12, bound 2.1e-9, against E 1.9e-7 | passed |
 | PC9 | mesh: no wave between 0.1403 and 0.4190 Hz; medium: none between 0.1351 and 0.3776 Hz | passed; the upper edge of the mesh is 11 % too high with 8 elements a side |
 | PC10 | 230 phases on corners, lines of symmetry and between them: every small box passes | added |
-| PC11 | nine covers of random media whose extreme values are met late: all end, within the 0.4 % asked for | added |
+| PC11 | nine covers of random media whose extreme values are met late: all end, within the 0.4 % asked for | added; it replaced a private function that became the method `extremum` in RB2, and so stopped with an error until the whole file was run again on 26 December, evening: the check was repaired, the cover not touched |
 | MB7 | 27 voxels: ω₆ of the medium in [2.528, 2.764], ω₇ in [3.729, 4.277]: relative width at least 0.297; 458 solutions, 2 min; the voxels leave 7 and 11 % | passed |
 | MB8 | added with the lists of laws: the same law twice changes nothing; layers of ν = 0.45 and 0.1: 6e-4 below, 1.0e-3 above; groups 8 and 2; derivatives 2e-9 | added |
