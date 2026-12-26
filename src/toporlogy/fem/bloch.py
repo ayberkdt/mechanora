@@ -339,8 +339,8 @@ class PeriodicCell:
         K, M = self.matrices(phase)
         return hermitian_negative(K - float(omega) ** 2 * M)[0]
 
-    def _slopes(self, b: Bands, group: Sequence[int], j: int) -> np.ndarray:
-        """Projection of ∂(K − λM)/∂φ_j on the waves of one group."""
+    def phase_slopes(self, b: Bands, group: Sequence[int], j: int) -> np.ndarray:
+        """Projection of ∂(K − λM)/∂φ_j on the waves of one group: its eigenvalues are the slopes ∂λ/∂φ_j."""
         X = b.X[:, list(group)]
         lam = float(np.mean(b.omega[list(group)] ** 2))
         on = np.flatnonzero(np.ptp(self._shift[:, :, j], axis=1) > 0.0)
@@ -362,7 +362,7 @@ class PeriodicCell:
             i = list(g)
             if max(i) >= n or not b.omega[i[0]] > 0.0:
                 continue
-            G = [self._slopes(b, i, j) for j in range(m)]
+            G = [self.phase_slopes(b, i, j) for j in range(m)]
             if rate is None:
                 if len(i) == 1:
                     out[i[0]] = self.lattice.T @ np.array([float(x[0, 0].real) for x in G]) / (2.0 * b.omega[i[0]])
@@ -432,8 +432,9 @@ class PeriodicCell:
             w = np.sqrt(w * speed ** 2 * np.maximum((a / a.max()) ** (q - 2.0), 1e-9))                       # damped
         return field
 
-    def _phase_fields(self) -> np.ndarray:
-        """(m, nn), one field for each lattice vector."""
+    def phase_fields(self) -> np.ndarray:
+        """(m, nn): for each lattice vector a nodal field that grows by one over it, more where waves are slow (module
+        notes)."""
         if self._fields is None:
             self._fields = np.stack([self._phase_field(j) for j in range(len(self.lattice))])
         return self._fields
@@ -441,7 +442,7 @@ class PeriodicCell:
     def speed_limit(self, omega: float, direction: Any = None) -> Any:
         """No wave of the frequency ``omega`` has |∂ω/∂φ_j| above these (m,) values; with a ``direction``, no group
         velocity along it (length per time) above this one (module notes)."""
-        w, X = float(omega), self._phase_fields()
+        w, X = float(omega), self.phase_fields()
         if not w > 0.0:
             raise ValueError("omega > 0 is required")
         if direction is None:
@@ -450,7 +451,7 @@ class PeriodicCell:
 
     def _constants(self, w: float) -> tuple[float, float, float, float]:
         """Largest i[K_e, Δ], i[M_e, Δ], ½[Δ, [Δ, K_e]], ½[Δ, [Δ, M_e]] against K_e/w + wM_e for |δ_j| ≤ 1."""
-        X, m = self._phase_fields(), len(self.lattice)
+        X, m = self.phase_fields(), len(self.lattice)
         K, M = self._blocks(True), self._blocks(False)
         W = np.linalg.inv(np.linalg.cholesky(K / w + w * M))
         x = np.repeat(X[:, self.cells], self.ncomp, axis=2)                                               # (m, ne, nl)
@@ -469,7 +470,7 @@ class PeriodicCell:
     def _box(self, b: Bands, n: int, s: tuple[float, float], h: float, w: float, c: tuple[float, float, float, float]
              ) -> bool:
         """ω_n² < s[0] and ω_{n+1}² > s[1] for every phase within ``h`` of those of ``b`` (module notes)?"""
-        X, q, m = self._phase_fields(), len(b.omega), len(self.lattice)
+        X, q, m = self.phase_fields(), len(b.omega), len(self.lattice)
         lam, top = b.omega ** 2, b.below ** 2 * (1.0 - 1e-9)
         if not (lam[n - 1] < s[0] and lam[n] > s[1] and top > s[1]):
             return False
