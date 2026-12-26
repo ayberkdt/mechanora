@@ -21,6 +21,7 @@ A run writes a folder with `report.html` (the deformed part to turn and to point
 | [`autofrettage.yaml`](autofrettage.yaml) | body of revolution; a metal that yields; pressed to 550 MPa, released, put to work: a `history` | 32 Q9 | passes; the inside is left in compression |
 | [`rubber_bush.yaml`](rubber_bush.yaml) | rubber with large strains, a pressure that turns with its walls: a `history` with `large` | 668 T6 | passes |
 | [`strut.yaml`](strut.yaml) | slender strut with holes and a guided end: buckling factors, natural frequencies while the load acts, a limit on both | 2 142 T10 | passes; buckles at 3.6 times its load |
+| [`crooked_strut.yaml`](crooked_strut.yaml) | steel strut that is 1 mm crooked: a `history` with large displacements and yielding up to 1.5 times its load | 200 Q9 | passes |
 | [`clamp.yaml`](clamp.yaml) | brittle frame with a strength in tension and another one in compression: index of failure after Mohr and Coulomb; mesh refined | 575 T6 | passes, reserve factor 1.18 |
 | `nafems_*.yaml` | five public benchmarks with known answers: LE1, LE10, LE11, FV32, T4 ([results](../../docs/foundations/prereg/GA10_benchmarks.md)) | 233 to 5 382 | within 0.05 to 1.8 % of the converged values |
 

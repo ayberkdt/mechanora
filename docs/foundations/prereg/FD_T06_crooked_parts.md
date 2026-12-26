@@ -41,3 +41,19 @@ Before and after: `results.json` of the sixteen examples that exist; the message
 ## Not here
 
 Measured shapes from a file, stresses from making the part, arc length and what comes after the limit load, other branches, thin shells against published tests (C04 comes first).
+
+## Result
+
+First run (`docs/olcumler/fd_t06_ilk_kosu.txt`): 10 of 11 passed; the one that failed asked for the wrong sum of two deviations. Final run: 11 passed. **No limit was missed**; PF1 to PF4 had not been calculated before.
+
+| ID | Measured | Verdict |
+|---|---|---|
+| PF1 | −0.05, −0.01, +0.03 %, the same to both sides | met |
+| PF2 | snaps at 0.990 of the closed form; tips over at 0.971, 0.951, 0.902 with the three deviations; power 0.654 for 0.667 | met |
+| PF3 | first plastic strain at 1.015 times Perry's load (between 1.00 and 1.015, the steps are no finer); carries 1.0175 times that load, 86 % of Euler's | met |
+| PF4 | T6 1.5e-7, Q4 1.7e-7, with 4.5 mm sideways at a length of 200 mm | met |
+| PF5 to PF7 | as said; the strut of the file ends at 1.08 of 1.15 | met |
+
+The other numbers of the fourteen older examples are the same; two of them have a new entry with the factors of their loads at the end.
+
+**State.** A file can now ask what a crooked part of a metal that yields carries: 86 % of the buckling load of the straight one in PF3. **T06 stays PARTIAL:** no arc length on parts (the way behind the first limit load is not seen), no measured deviations, no stresses from the making of the part, no comparison of a thin shell with a published collapse load.

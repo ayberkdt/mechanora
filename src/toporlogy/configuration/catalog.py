@@ -1302,6 +1302,42 @@ _BENCHMARK_ROWS: tuple[tuple[str, ...], ...] = (
         '1 % (measured 0.03 %)',
         'fast',
     ),
+    (
+        'flat_arch_snaps',
+        'analytic',
+        'test_crooked_parts.py::test_pf2_an_arch_that_snaps',
+        'last load of a history of a flat sine arch, Q9',
+        'largest load of the symmetric path of a sine arch',
+        '5 % (measured 1.0 %)',
+        'fast',
+    ),
+    (
+        'arch_tips_over',
+        'analytic',
+        'test_crooked_parts.py::test_pf2_an_arch_that_tips_over',
+        'load that three crooked arches carry, and the power of their deviation',
+        'second Euler load of the thrust; power 2/3',
+        '5 % and 10 % (measured 2.9 % and 2 %)',
+        'fast',
+    ),
+    (
+        'crooked_metal_column',
+        'analytic',
+        'test_crooked_parts.py::test_pf3_first_yield_after_perry',
+        'load at which a crooked column of a metal begins to yield',
+        "Perry's formula",
+        '5 % (measured 1.5 %)',
+        'fast',
+    ),
+    (
+        'crooked_column_in_calculix',
+        'external_solver',
+        'test_crooked_parts.py::test_pf4_the_same_crooked_column_in_calculix',
+        'crooked column at 0.9 of its buckling load, T6 and Q4',
+        'CalculiX 2.21 (ccx), NLGEOM',
+        '1e-5 (measured 1.7e-7)',
+        'fast',
+    ),
 )
 BENCHMARKS: tuple[Benchmark, ...] = tuple(Benchmark(r[0], r[1], T + r[2], *r[3:])
                                           for r in _BENCHMARK_ROWS)

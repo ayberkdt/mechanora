@@ -382,10 +382,12 @@ G2 · **PARTIAL → EXISTING_VERIFIED** · önkoşul: T01, S05, T02
 
 G2 · **PARTIAL** · önkoşul: T02, T05, S04, C04
 
-- **Var:** Koiter katsayıları, kusurlu yapının en büyük yükü ve en kötü kusur, elastika; kabukta orta dönmeler; yay uzunluğu.
-- **Eksik:** ızgarada ve Python'dan; ölçülmüş kusur, artık gerilme ve genel ağ yok; kabukta çökme yolu yayımlanmış sonuçla karşılaştırılmadı.
-- Kod: `fem/koiter.py:PostBuckling`, `fem/imperfect.py:ImperfectStructure`, `fem/shell_nonlinear.py:NonlinearShell`
-- Test: `test_imperfections.py`, `test_imperfection.py`, `test_imperfect_panel.py`, `test_cylinder.py`
+- **Var:** Koiter katsayıları, kusurlu yapının en büyük yükü ve en kötü kusur, elastika (ızgara); kabukta orta dönmeler; yay uzunluğu (ızgara ve kabuk); genel ağda ve analiz dosyasında burkulma biçiminde sapma, akma ve büyük yer değiştirmeyle limit yük.
+- **Eksik:** parça modelinde yay uzunluğu yok (limit yükün ötesi görülmüyor); ölçülmüş sapma dosyadan okunamıyor; artık gerilme yok; ince kabuğun çökmesi yayımlanmış sonuçla karşılaştırılmadı.
+- **Bu programda:** Analiz dosyasındaki parça artık çiziminden sapabiliyor: burkulma biçiminde verilen bir sapmayla büyük yer değiştirmeli geçmiş, eğri parçanın taşıyamadığı yükte bitiyor ve bunun limit yük olduğunu söylüyor. Basık kemerin yayılması kapalı biçimin 0,990'ı, yana devrilmesi 0,971'i; sapmaya duyarlığın üssü 0,654 (kuram 2/3); eğri kolon CalculiX ile 2e-7 içinde. Karar: PARTIAL.
+- Dilim: [FD_T06_crooked_parts](../foundations/prereg/FD_T06_crooked_parts.md)
+- Kod: `fem/mesh/stability.py:deviated`, `fem/mesh/part_history.py:PartHistory`, `fem/koiter.py:PostBuckling`, `fem/imperfect.py:ImperfectStructure`, `fem/shell_nonlinear.py:NonlinearShell`
+- Test: `test_crooked_parts.py`, `test_imperfections.py`, `test_imperfection.py`, `test_imperfect_panel.py`, `test_cylinder.py`
 - İddia: `imperfection_sensitivity`, `imperfect_panel`
 - Eski dilimler: DY21, SD11, SD12
 

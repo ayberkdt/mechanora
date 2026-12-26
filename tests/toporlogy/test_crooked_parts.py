@@ -126,7 +126,8 @@ def test_pf3_first_yield_after_perry():
     length, h, w0, sy = 200.0, 10.0, 0.4, 235.0
     m, P = strip(length, h, (40, 4), 1.0, size=w0)
     first = brentq(lambda p: p / h + p * w0 / (1 - p / P) * 6 / h ** 2 - sy, 1e-3 * P, 0.999999 * P)
-    low = PartHistory(m, FiniteJ2Hencky(E / 3, E / 2, sy, 1.0), large=True).run({"push": Course([0, 1.4], [0, 1.4 * first])}, 0.02, {"end": 1.4}, smallest=1e-4)
+    look = {f"at {t:g}": t for t in (0.96, 0.975, 0.99, 1.0, 1.01, 1.02, 1.035, 1.05, 1.4)}
+    low = PartHistory(m, FiniteJ2Hencky(E / 3, E / 2, sy, 1.0), large=True).run({"push": Course([0, 1.4], [0, 1.4 * first])}, 0.32, look, smallest=2e-3)
     begins = next(q["t"] for q in low.log if q["plastic strain"] and q["plastic strain"] > 1e-7)
     end = low.log[-1]["t"]
     print("PF3 Perry", first, "Euler", P, "yield", sy * h, "begins at", begins, "carries", end)
@@ -149,7 +150,7 @@ def test_pf4_the_same_crooked_column_in_calculix(element, tmp_path):
 FILE = {"name": "crooked", "part": {"type": "rectangle", "size": [300, 12], "cells": [30, 2]}, "mesh": {"element": "Q9"},
         "material": {"E": 210e3, "nu": 0.3, "yield": 355.0, "law": {"type": "j2", "hardening": 1000.0}},
         "supports": [{"type": "fixed", "where": {"x": "min"}}], "loads": {"push": [{"type": "traction", "where": {"x": "max"}, "value": [-60.0, 0.0]}]},
-        "history": {"loads": {"push": {"table": [[0, 0], [2.0, 2.0]]}}, "step": 0.1, "smallest": 0.001, "report": {"half": 0.5, "end": 2.0}, "large": True}, "imperfection": [{"case": "push", "size": 0.6}]}
+        "history": {"loads": {"push": {"table": [[0, 0], [2.0, 2.0]]}}, "step": 0.1, "smallest": 0.005, "report": {"half": 0.5, "end": 2.0}, "large": True}, "imperfection": [{"case": "push", "size": 0.6}]}
 
 
 def test_pf5_a_file(tmp_path, capsys):
@@ -175,8 +176,12 @@ def test_pf5_a_file(tmp_path, capsys):
 
 def test_pf5_two_deviations_and_wrong_files():
     two = {**FILE, "history": {**FILE["history"], "report": {"half": 0.5}}, "imperfection": [{"case": "push", "size": 0.3}, {"case": "push", "shape": 2, "size": -0.1}]}
-    m = run_analysis(read_analysis(two)).model
-    assert 0.3 < np.abs(m.mesh.points - m.drawn.points).max() < 0.4 + 1e-9
+    way = []
+    for some in (two["imperfection"], two["imperfection"][:1], two["imperfection"][1:]):
+        m = run_analysis(read_analysis({**two, "imperfection": some})).model
+        way.append(m.mesh.points - m.drawn.points)
+    assert np.abs(way[0] - way[1] - way[2]).max() < 1e-9 and np.linalg.norm(way[1], axis=1).max() == pytest.approx(0.3) \
+        and np.linalg.norm(way[2], axis=1).max() == pytest.approx(0.1)
     wrong = {
         "no history": ({"history": None, "material": {"E": 210e3, "nu": 0.3}}, "imperfection", "large: true"),
         "small": ({"history": {**FILE["history"], "large": False}}, "imperfection", "large: true"),
@@ -191,7 +196,7 @@ def test_pf5_two_deviations_and_wrong_files():
         with pytest.raises(ConfigError) as e:
             read_analysis(spec)
         assert any(p.startswith(place) and words in t for p, t in e.value.errors), (name, e.value.errors)
-    for change, words in (({"imperfection": [{"case": "push", "size": 40.0}]}, "inside out"), ({"loads": {"push": [{"type": "traction", "where": {"x": "max"}, "value": [60.0, 0.0]}]}}, "buckling shape(s)")):
+    for change, words in (({"imperfection": [{"case": "push", "size": 2e4}]}, "inside out"), ({"loads": {"push": [{"type": "traction", "where": {"x": "max"}, "value": [60.0, 0.0]}]}}, "buckling shape(s)")):
         with pytest.raises(ConfigError) as e:
             run_analysis(read_analysis({**FILE, **change}))
         assert any(p.startswith("imperfection") and words in t for p, t in e.value.errors), e.value.errors

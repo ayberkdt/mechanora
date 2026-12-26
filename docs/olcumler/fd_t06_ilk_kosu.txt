@@ -1,0 +1,52 @@
+First run of tests/toporlogy/test_crooked_parts.py at bf5b7ee, 2026-12-26T22:22Z, venv 3.13
+PF1 0.4 0.5 0.39981963756787314 0.4 -0.0004509060803171705
+PF1 0.4 0.8 1.5998348991976008 1.6000000000000008 -0.00010318800149999863
+PF1 0.4 0.9 3.600923912429605 3.6000000000000014 0.00025664234155664545
+.PF1 -0.4 0.5 -0.39981963756787037 -0.4 -0.0004509060803241649
+PF1 -0.4 0.8 -1.5998348991975884 -1.6000000000000008 -0.00010318800150777019
+PF1 -0.4 0.9 -3.600923912429608 -3.6000000000000014 0.0002566423415575336
+.PF2 snaps at 0.9895507812500002 of the closed form
+.PF2 tips over at [0.9709838867187499, 0.9510131835937499, 0.90159912109375] of the closed form; snaps at 4.881069923166344 power 0.6535182708762777
+.PF3 Perry 913.2225598522199 Euler 1077.606137993543 yield 2350.0 begins at 1.014999999999999 carries 1.017812499999999
+.PF4 T6 {'displacement': '1.1e-07', 'force': '1.0e-07', 'stress': '1.5e-07'} sideways 4.481429967190719
+.PF4 Q4 {'displacement': '1.1e-07', 'force': '1.2e-07', 'stress': '1.7e-07'} sideways 4.448090018971169
+.{'case': 'push', 'held': None, 'shape': 1, 'size': 0.6, 'factor': 1.1509698321053758, 'together': [1]} 1.0843749999999999 {'level': 'error', 'code': 'history', 'text': 'the history ends at t = 1.08437, before its last time: step to t = 1.0859375: line search: no acceptable step (merit did not decrease). Nothing is known about later times. At the end the displacements grow 237 times as fast as at the start: the part gives way, this is its limit load for these steps', 'at': None}
+.F.{'push': 1.5} [('von Mises stress', 133.71806250366186, 'PASS'), ('equivalent plastic strain', 0.0, 'PASS')]
+.
+=================================== FAILURES ===================================
+___________________ test_pf5_two_deviations_and_wrong_files ____________________
+
+    def test_pf5_two_deviations_and_wrong_files():
+        two = {**FILE, "history": {**FILE["history"], "report": {"half": 0.5}}, "imperfection": [{"case": "push", "size": 0.3}, {"case": "push", "shape": 2, "size": -0.1}]}
+        m = run_analysis(read_analysis(two)).model
+>       assert 0.3 < np.abs(m.mesh.points - m.drawn.points).max() < 0.4 + 1e-9
+E       AssertionError: assert 0.3 < np.float64(0.24986512664633054)
+E        +  where np.float64(0.24986512664633054) = <built-in method max of numpy.ndarray object at 0x7fb0275c2370>()
+E        +    where <built-in method max of numpy.ndarray object at 0x7fb0275c2370> = array([[0.00000000e+00, 0.00000000e+00],\n       [0.00000000e+00, 0.00000000e+00],\n       [0.00000000e+00, 0.00000000e+...   [0.00000000e+00, 2.49855621e-01],\n       [7.03901670e-03, 2.49859989e-01],\n       [1.40972348e-02, 2.49865127e-01]]).max
+E        +      where array([[0.00000000e+00, 0.00000000e+00],\n       [0.00000000e+00, 0.00000000e+00],\n       [0.00000000e+00, 0.00000000e+...   [0.00000000e+00, 2.49855621e-01],\n       [7.03901670e-03, 2.49859989e-01],\n       [1.40972348e-02, 2.49865127e-01]]) = <ufunc 'absolute'>((array([[ 0.00000000e+00,  0.00000000e+00],\n       [ 0.00000000e+00,  3.00000000e+00],\n       [ 0.00000000e+00,  6.0000....00000000e+02,  6.24985562e+00],\n       [ 2.99992961e+02,  9.24985999e+00],\n       [ 2.99985903e+02,  1.22498651e+01]]) - array([[  0.,   0.],\n       [  0.,   3.],\n       [  0.,   6.],\n       [  0.,   9.],\n       [  0.,  12.],\n       [  5.,...[295.,  12.],\n       [300.,   0.],\n       [300.,   3.],\n       [300.,   6.],\n       [300.,   9.],\n       [300.,  12.]])))
+E        +        where <ufunc 'absolute'> = np.abs
+E        +        and   array([[ 0.00000000e+00,  0.00000000e+00],\n       [ 0.00000000e+00,  3.00000000e+00],\n       [ 0.00000000e+00,  6.0000....00000000e+02,  6.24985562e+00],\n       [ 2.99992961e+02,  9.24985999e+00],\n       [ 2.99985903e+02,  1.22498651e+01]]) = Mesh(points=array([[ 0.00000000e+00,  0.00000000e+00],\n       [ 0.00000000e+00,  3.00000000e+00],\n       [ 0.00000000e...9, 214, 219, 224, 229, 234, 239, 244, 249, 254, 259,\n       264, 269, 274, 279, 284, 289, 294, 299, 304])}, regions={}).points
+E        +          where Mesh(points=array([[ 0.00000000e+00,  0.00000000e+00],\n       [ 0.00000000e+00,  3.00000000e+00],\n       [ 0.00000000e...9, 214, 219, 224, 229, 234, 239, 244, 249, 254, 259,\n       264, 269, 274, 279, 284, 289, 294, 299, 304])}, regions={}) = <toporlogy.fem.mesh.model.ElasticModel object at 0x7fb0274d4290>.mesh
+E        +        and   array([[  0.,   0.],\n       [  0.,   3.],\n       [  0.,   6.],\n       [  0.,   9.],\n       [  0.,  12.],\n       [  5.,...[295.,  12.],\n       [300.,   0.],\n       [300.,   3.],\n       [300.,   6.],\n       [300.,   9.],\n       [300.,  12.]]) = Mesh(points=array([[  0.,   0.],\n       [  0.,   3.],\n       [  0.,   6.],\n       [  0.,   9.],\n       [  0.,  12.],\n ...9, 214, 219, 224, 229, 234, 239, 244, 249, 254, 259,\n       264, 269, 274, 279, 284, 289, 294, 299, 304])}, regions={}).points
+E        +          where Mesh(points=array([[  0.,   0.],\n       [  0.,   3.],\n       [  0.,   6.],\n       [  0.,   9.],\n       [  0.,  12.],\n ...9, 214, 219, 224, 229, 234, 239, 244, 249, 254, 259,\n       264, 269, 274, 279, 284, 289, 294, 299, 304])}, regions={}) = <toporlogy.fem.mesh.model.ElasticModel object at 0x7fb0274d4290>.drawn
+
+tests/toporlogy/test_crooked_parts.py:179: AssertionError
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix VERIFIED      2 passed
+ngsolve  NOT VERIFIED  no test of this backend was selected
+============================= slowest 6 durations ==============================
+55.04s call     tests/toporlogy/test_crooked_parts.py::test_pf3_first_yield_after_perry
+27.47s call     tests/toporlogy/test_crooked_parts.py::test_pf5_a_file
+11.64s call     tests/toporlogy/test_crooked_parts.py::test_pf2_an_arch_that_tips_over
+2.33s call     tests/toporlogy/test_crooked_parts.py::test_pf7_the_example
+1.70s call     tests/toporlogy/test_crooked_parts.py::test_pf2_an_arch_that_snaps
+0.88s call     tests/toporlogy/test_crooked_parts.py::test_pf4_the_same_crooked_column_in_calculix[T6]
+=========================== short test summary info ============================
+FAILED tests/toporlogy/test_crooked_parts.py::test_pf5_two_deviations_and_wrong_files
+1 failed, 10 passed in 100.68s (0:01:40)

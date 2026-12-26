@@ -152,6 +152,10 @@ Durumlar: **SUPPORTED** hızlı pakette bir referansa ya da sonlu farka karşı 
 | failure_criteria_in_closed_form | analytic | test_failure_limits.py::test_fc1_where_each_criterion_is_one | stress at which six criteria reach 1 in five states | closed forms | 1e-13 | fast | code verification |
 | failure_criteria_in_any_axes | independent_same_author | test_failure_limits.py::test_fc2_any_stress_in_any_axes | six criteria for 400 random stresses in random axes | principal stresses by a Jacobi iteration in long numbers | 1e-13 (measured 4e-15) | fast | code verification |
 | tresca_stress_at_a_bore | analytic | test_failure_limits.py::test_fc6_a_tube_and_a_strip_that_is_warm | Tresca stress at the bore of a tube under pressure | 2 p b^2 / (b^2 - a^2) | 1 % (measured 0.03 %) | fast | code verification |
+| flat_arch_snaps | analytic | test_crooked_parts.py::test_pf2_an_arch_that_snaps | last load of a history of a flat sine arch, Q9 | largest load of the symmetric path of a sine arch | 5 % (measured 1.0 %) | fast | code verification |
+| arch_tips_over | analytic | test_crooked_parts.py::test_pf2_an_arch_that_tips_over | load that three crooked arches carry, and the power of their deviation | second Euler load of the thrust; power 2/3 | 5 % and 10 % (measured 2.9 % and 2 %) | fast | code verification |
+| crooked_metal_column | analytic | test_crooked_parts.py::test_pf3_first_yield_after_perry | load at which a crooked column of a metal begins to yield | Perry's formula | 5 % (measured 1.5 %) | fast | code verification |
+| crooked_column_in_calculix | external_solver | test_crooked_parts.py::test_pf4_the_same_crooked_column_in_calculix | crooked column at 0.9 of its buckling load, T6 and Q4 | CalculiX 2.21 (ccx), NLGEOM | 1e-5 (measured 1.7e-7) | fast | code verification |
 
 `validation` düzeyindeki satırlar yayımlanmış deneylerle karşılaştırmadır; bir satır yalnız kendi niceliği ve malzemesi için konuşur, kütüphaneyi valide etmez. Öbür satırlar code/solution verification. Aynı yazarın ikinci uygulaması (`independent_same_author`) dış ekip doğrulaması sayılmaz.
 

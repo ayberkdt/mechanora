@@ -53,3 +53,6 @@ Planın kapsamında değişen imza, girdi ve sayılar. Yeni eklenenler burada de
 | [F01](../foundations/prereg/FD_F01_failure_limits.md) | analiz dosyası | malzemede yeni `strength: {tension, compression, basis}`; yeni sınır ve sonuç `failure`; gerilme ölçüsü olarak yeni `tresca`, `mean` | gevrek malzeme ve birden çok malzemeli parça |
 | F01 | `optimization.strength.CRITERIA` | yeni `max_principal`, `mohr_coulomb`; öbürleri aynı | asal gerilme ölçütleri yalnız analizde vardı ve tek dayanımla |
 | F01 | `execution.analyse` | yeni `failure_index` | aynı ölçüt modülü analizde |
+| [T06](../foundations/prereg/FD_T06_crooked_parts.md) | analiz dosyası | yeni bölüm `imperfection`; `results.json` geçmişte yeni `factors at the end` | eğri parçanın taşıdığı yük |
+| T06 | `fem.mesh.model.OnMesh`, `ElasticModel` | yeni `drawn`: yerler sapmadan önceki ağda aranıyor; verilmezse aynı | `where: {x: max}` sapmış ağda başka düğümleri bulurdu |
+| T06 | `fem.mesh.findings.check_history` | biten bir geçmiş için ileti değişti: yer değiştirmelerin başlangıca göre kaç kat hızlı büyüdüğünü söylüyor | limit yük mü, adım mı |

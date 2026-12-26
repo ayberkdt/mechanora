@@ -786,7 +786,7 @@ def _crooked(a: Analysis, model: ElasticModel) -> tuple[ElasticModel, list[dict[
                      "factor": float(b.factors[k]), "together": [i + 1 for g in b.groups if k in g for i in g]})
     try:
         return a.setup(deviated(model.mesh, moves), model.mesh), told
-    except (DegenerateElementError, InvertedElementError) as e:
+    except (DegenerateElementError, InvertedElementError, ConfigError) as e:                 # the drawing had none
         raise ConfigError(f"the deviation is so large that it turns cells inside out: {e}", "imperfection") from e
 
 

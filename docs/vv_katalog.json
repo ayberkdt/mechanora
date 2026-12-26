@@ -1952,6 +1952,50 @@
    "runtime": "fast",
    "validation": "code verification",
    "note": ""
+  },
+  {
+   "id": "flat_arch_snaps",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_crooked_parts.py::test_pf2_an_arch_that_snaps",
+   "quantity": "last load of a history of a flat sine arch, Q9",
+   "reference": "largest load of the symmetric path of a sine arch",
+   "tolerance": "5 % (measured 1.0 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "arch_tips_over",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_crooked_parts.py::test_pf2_an_arch_that_tips_over",
+   "quantity": "load that three crooked arches carry, and the power of their deviation",
+   "reference": "second Euler load of the thrust; power 2/3",
+   "tolerance": "5 % and 10 % (measured 2.9 % and 2 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "crooked_metal_column",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_crooked_parts.py::test_pf3_first_yield_after_perry",
+   "quantity": "load at which a crooked column of a metal begins to yield",
+   "reference": "Perry's formula",
+   "tolerance": "5 % (measured 1.5 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "crooked_column_in_calculix",
+   "kind": "external_solver",
+   "test": "tests/toporlogy/test_crooked_parts.py::test_pf4_the_same_crooked_column_in_calculix",
+   "quantity": "crooked column at 0.9 of its buckling load, T6 and Q4",
+   "reference": "CalculiX 2.21 (ccx), NLGEOM",
+   "tolerance": "1e-5 (measured 1.7e-7)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
   }
  ],
  "materials": [
