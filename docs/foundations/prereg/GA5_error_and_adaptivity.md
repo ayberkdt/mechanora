@@ -60,7 +60,8 @@ L-shaped domain: the error falls with the exponent 0.27 of the unknowns when all
 
 **Missed as registered**
 
-- **RE3, T6:** the recovered stress converges with the order 2.44 against 1.98 for the computed one: 0.46 higher, registered was 0.5. On irregular meshes the stresses of T6 at the sampling points are not better by a full order. The test keeps 0.4 for T6.
+- **RE3, T6:** the recovered stress converges with the order 2.44 against 1.98 for the computed one: 0.46 higher, registered was 0.5. On irregular meshes the stresses of T6 at the sampling points are not better by a full order. The test kept 0.4 for T6.
+- **RE3, T3 (seen later, with GA7):** GA7 made the mesher independent of the units, and the coarsest of the three meshes has one node more now. T3 then gives 1.47 against 1.03, a gain of 0.44, and T6 0.38. On finer meshes (sizes 0.1 to 0.025) the old mesher gave 0.47 and 0.37 as well: the 0.5 of the first record for T3 came from one coarse mesh and was luck. The smooth stress is 2.3 to 7.7 times closer than the computed one on all of these meshes. The test keeps 0.4 (T3) and 0.35 (T6).
 - **RE6:** with an energy error of 0.5 % the stress at the hole was 3.03 instead of 3.00 ± 0.5 % on 213 cells. The energy error says little about one point. With `peak=0.005` it is 2.997. The smaller stress at the side of the hole, which `peak` does not look at, is −1.03 instead of −1.00 (registered 2 %); the test keeps 5 %.
 
 **Not covered:** no bound of the error; tetrahedra of free shapes are refined as a whole only; the estimate does not see errors of the geometry (straight sides of T3 and T4 on a curved boundary).
