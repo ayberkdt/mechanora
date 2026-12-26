@@ -399,7 +399,7 @@ def _outline_field(o: Outline, size: Any, growth: float, near: Mapping[str, floa
         own = top(s.at(np.linspace(0.0, 1.0, 9))).min()
         want = min(own, s.length, near.get(s.name, np.inf))
         if s.centre is not None:
-            want = min(want, 2.0 * s.radius * np.sin(min(arc, abs(s.turn)) / 2.0))
+            want = min(want, s.radius * min(arc, abs(s.turn)))
         if want < own * (1 - 1e-12):
             X = s.at(np.linspace(0.0, 1.0, 1 + max(1, int(np.ceil(2.0 * s.length / want)))))
             P.append(X)
@@ -490,22 +490,23 @@ def mesh_outline(outline: Outline, size: float | Callable[[np.ndarray], np.ndarr
         raise ValueError(f"min_angle between 0 and 33 degrees, got {min_angle!r}")
     outline.check()
     quads = element in ("Q4", "Q9")
-    curved = element in ("T6", "Q9")
-    arc_rad = np.radians(arc if arc is not None else (30.0 if curved else 15.0) * (2 if quads else 1))
+    curved = element != "T3"                                # Q4 takes the middles of the arcs for its corners
+    arc_rad = np.radians(arc if arc is not None else 15.0 if element in ("T3", "Q4") else 30.0)
+    arc_rad = arc_rad * (2.0 if quads else 1.0)
     k = 1.9 if quads else 1.0                         # a triangle gives three quadrilaterals of half its size
     top: Any = (lambda X: k * np.asarray(size(X))) if callable(size) else k * size
     h = _outline_field(outline, top, growth, {n: k * v for n, v in (near or {}).items()}, arc_rad, layers / k)
     s = _divide(outline, h, arc_rad)
     s.X = np.vstack([s.X, _lattice(outline, s, h, top)])
     s.fixed = np.concatenate([s.fixed, np.zeros(len(s.X) - len(s.fixed), bool)])
-    _refine(outline, s, h, min_angle, rounds)
+    _refine(outline, s, h, min(min_angle, 20.0), rounds)
     for _ in range(int(smooth)):
         tri, _ = _triangulate(outline, s)
         if _patch_centres(s, tri, h) < 0.05:
             break
     for _ in range(6):
         tri, lab = _refine(outline, s, h, min_angle, rounds)
-        mesh = _to_mesh(outline, s, tri, lab, "T6" if curved else "T3")
+        mesh, ends, on_arc = _to_mesh(outline, s, tri, lab, "T6" if curved else "T3")
         folded = _folded(mesh) if curved else np.zeros(0, np.int64)
         if not len(folded):
             break
@@ -516,7 +517,7 @@ def mesh_outline(outline: Outline, size: float | Callable[[np.ndarray], np.ndarr
         _halve(s, seg)
     else:
         raise MeshingError("cells at an arc fold over; a smaller arc angle or size is needed")
-    return quadrilaterals(mesh) if quads else mesh
+    return quadrilaterals(mesh, element, ends, on_arc) if quads else mesh
 
 
 def _divide(o: Outline, h: SizeField, arc: float) -> _State:
@@ -616,7 +617,8 @@ def _triangulate(o: Outline, s: _State) -> tuple[np.ndarray, np.ndarray]:
         big[comp[order]] = order                                                     # largest triangle of each patch
         lab = _polygon_label(o, s, V[big].mean(axis=1))[comp]
         solid = np.array([p.kind != "hole" for p in o.loops] + [False])
-        keep = solid[lab]
+        long = ((V[:, [1, 2, 0]] - V) ** 2).sum(axis=2).max(axis=1)
+        keep = solid[lab] & (np.abs(area) > 1e-12 * long)        # three points of one side: nothing, outside the part
         T, area, lab = T[keep], area[keep], lab[keep]
         T[area < 0.0] = T[area < 0.0][:, [0, 2, 1]]
         return T, lab
@@ -744,14 +746,14 @@ def _independent(X: np.ndarray, r: np.ndarray) -> np.ndarray:
 
 
 def _sharp_corner(s: _State, T: np.ndarray, e: np.ndarray) -> np.ndarray:
-    """Thin triangles that the drawing itself forces: at a corner below 60°, or with the shortest edge between two sides
-    that leave the same sharp corner, at equal distance from it."""
+    """Thin triangles that the drawing itself forces: at a corner below 60°, or with the shortest edge between two
+    sides that leave the same sharp corner, at equal distance from it."""
     out = np.zeros(len(T), bool)
     if not s.apex.any():
         return out
     n = len(s.X)
     index = {tuple(s.X[i].tolist()): int(i) for i in np.flatnonzero(s.apex)}
-    partner: dict[int, set[int]] = {}                                               # point on a side → its sharp corners
+    partner: dict[int, set[int]] = {}                                    # point on a side → its sharp corners
     for k, i in enumerate(s.side.tolist()):
         for corner in (s.sides[i].a, s.sides[i].b):
             if corner in index:
@@ -781,11 +783,12 @@ def _sharp_corner(s: _State, T: np.ndarray, e: np.ndarray) -> np.ndarray:
 
 
 def _patch_centres(s: _State, T: np.ndarray, h: SizeField, sweeps: int = 3) -> float:
-    """Move the free points to the centres of their patches, triangles weighted with area and density h⁻⁴; the largest
-    move in parts of the wanted size."""
+    """Move the free points to the centres of their patches; a triangle weighs its area over h², the wanted one. (The
+    density h⁻⁴ of the theory for one energy gave more cells and thinner ones on 60 random drawings.) Returns the
+    largest move in parts of the wanted size."""
     n = len(s.X)
     want, start = h(s.X), s.X.copy()
-    rho = h(s.X[T].mean(axis=1)) ** -4.0
+    rho = h(s.X[T].mean(axis=1)) ** -2.0
     for _ in range(sweeps):
         V = s.X[T]
         a, b = V[:, 1] - V[:, 0], V[:, 2] - V[:, 0]
@@ -804,7 +807,9 @@ def _patch_centres(s: _State, T: np.ndarray, h: SizeField, sweeps: int = 3) -> f
     return move
 
 
-def _to_mesh(o: Outline, s: _State, T: np.ndarray, lab: np.ndarray, element: str) -> Mesh:
+def _to_mesh(o: Outline, s: _State, T: np.ndarray, lab: np.ndarray, element: str
+             ) -> tuple[Mesh, np.ndarray, np.ndarray]:
+    """The mesh, the edges on arcs (m, 2) and the points at 1/4, 1/2 and 3/4 of them (m, 3, 2)."""
     names = list(dict.fromkeys(p.name for p in o.loops if p.kind != "hole"))
     tag = np.array([names.index(p.name) + 1 if p.kind != "hole" else 0 for p in o.loops])
     used = np.unique(T)
@@ -821,15 +826,17 @@ def _to_mesh(o: Outline, s: _State, T: np.ndarray, lab: np.ndarray, element: str
         if name:
             on = np.array([s.sides[i].name == name for i in s.side])
             m.facet_sets[name] = pairs[np.sort(at[on])]
+    curved = np.array([s.sides[i].centre is not None for i in s.side])
+    ends, part = new[s.ends[curved]], np.array([0.25, 0.5, 0.75])
+    on_arc = np.array([s.sides[i].at(a + part * (b - a)) for i, (a, b) in zip(s.side[curved], s.t[curved], strict=True)]
+                      ).reshape(-1, 3, 2)
     if element == "T6":
-        curved = np.array([s.sides[i].centre is not None for i in s.side])
-        mid = np.array([s.sides[i].at(t.mean())[0] for i, t in zip(s.side[curved], s.t[curved], strict=True)])
-        m = quadratic(m, ends[curved], mid.reshape(-1, 2))
+        m = quadratic(m, ends, on_arc[:, 1])
     for name, f in m.facet_sets.items():
         m.node_sets[name] = np.unique(m.facet_nodes(f))
     for name, x in o.points.items():
         m.node_sets[name] = np.array([np.argmin(np.linalg.norm(m.points - np.array(x), axis=1))])
-    return m
+    return m, ends, on_arc
 
 
 def _folded(m: Mesh) -> np.ndarray:
@@ -870,47 +877,57 @@ def quadratic(mesh: Mesh, ends: np.ndarray | None = None, middle: np.ndarray | N
     return out
 
 
-def quadrilaterals(mesh: Mesh) -> Mesh:
-    """Every triangle cut into three quadrilaterals at its centre and the middles of its edges: ``T3`` gives ``Q4``,
-    ``T6`` gives ``Q9`` (nodes on the curved edges stay on the curve of the triangle's shape functions)."""
+def quadrilaterals(mesh: Mesh, element: str | None = None, ends: np.ndarray | None = None,
+                   on_arc: np.ndarray | None = None) -> Mesh:
+    """Every triangle cut into three quadrilaterals at its centre and the middles of its edges, ``Q4`` (default for
+    ``T3``) or ``Q9`` (default for ``T6``). New points lie on the triangle's own curved edge; edges with the node pairs
+    ``ends`` (m, 2) take the points ``on_arc`` (m, 3, 2) at 1/4, 1/2 and 3/4 of the way instead."""
     if mesh.element not in ("T3", "T6"):
         raise ValueError(f"quadrilaterals takes T3 or T6 cells, not {mesh.element}")
-    ref, quad = get(mesh.element), get("Q4" if mesh.element == "T3" else "Q9")
+    ref, quad = get(mesh.element), get(element or ("Q4" if mesh.element == "T3" else "Q9"))
     V = np.array([[0.0, 0.0], [1.0, 0.0], [0.0, 1.0]])
-    corner = {("v", i): V[i] for i in range(3)} | {("e", i): (V[i] + V[(i + 1) % 3]) / 2.0 for i in range(3)}
-    corner[("c", 0)] = V.mean(axis=0)
-    parts = [[("v", i), ("e", i), ("c", 0), ("e", (i + 2) % 3)] for i in range(3)]
+    middle, centre = (V + np.roll(V, -1, axis=0)) / 2.0, V.mean(axis=0)
     N4 = get("Q4").shape(quad.nodes)
-    xi = np.concatenate([N4 @ np.array([corner[c] for c in p]) for p in parts])       # (3 · nodes, 2) in the triangle
+    xi = np.concatenate([N4 @ np.array([V[i], middle[i], centre, middle[i - 1]]) for i in range(3)])
     local, back = np.unique(np.round(xi, 12), axis=0, return_inverse=True)
     X = np.einsum("qn,cni->cqi", ref.shape(local), mesh.cell_points())
-    # a node is known by the vertices of the edge it lies on and its place there, so that both cells find the same one
-    n, key = mesh.n_nodes, np.zeros((mesh.n_cells, len(local), 3), np.int64)
-    bary = np.column_stack([1.0 - local.sum(axis=1), local])
-    for q, w in enumerate(bary):
+    # a node is known by the vertices of the edge it lies on and its place there (in twelfths, from the smaller number),
+    # so that both cells find the same one; a node inside by its cell
+    nc, base = mesh.n_cells, max(mesh.n_nodes, mesh.n_cells) + 1
+
+    def number(a: np.ndarray, b: np.ndarray, place: Any) -> np.ndarray:
+        return np.asarray(((np.minimum(a, b) + 1) * base + np.maximum(a, b) + 1) * 128 + place)
+    code = np.zeros((nc, len(local)), np.int64)
+    for q, w in enumerate(np.column_stack([1.0 - local.sum(axis=1), local])):
         on = np.flatnonzero(w > 1e-9)
+        a, b = mesh.cells[:, on[0]], mesh.cells[:, on[-1]]
         if len(on) == 3:
-            key[:, q] = np.stack([np.full(mesh.n_cells, -1), np.arange(mesh.n_cells), np.full(mesh.n_cells, q)], axis=1)
+            code[:, q] = number(np.full(nc, -1), np.arange(nc), q)
         elif len(on) == 1:
-            key[:, q] = np.stack([mesh.cells[:, on[0]], mesh.cells[:, on[0]], np.zeros(mesh.n_cells, np.int64)], axis=1)
+            code[:, q] = number(a, a, 0)
         else:
-            a, b = mesh.cells[:, on[0]], mesh.cells[:, on[1]]
-            place = np.where(a < b, round(12 * w[on[1]]), round(12 * w[on[0]]))
-            key[:, q] = np.stack([np.minimum(a, b), np.maximum(a, b), place], axis=1)
-    uniq, first, num = np.unique(key.reshape(-1, 3), axis=0, return_index=True, return_inverse=True)
+            code[:, q] = number(a, b, np.where(a < b, round(12 * w[on[1]]), round(12 * w[on[0]])))
+    uniq, first, num = np.unique(code.ravel(), return_index=True, return_inverse=True)
     P = X.reshape(-1, 2)[first]
-    num = num.reshape(mesh.n_cells, len(local))
-    cells = num[:, back.reshape(3, -1)].reshape(-1, quad.n_nodes)
+    if ends is not None and on_arc is not None and len(ends):
+        a, b = np.asarray(ends, np.int64).T
+        for q in range(3):
+            want = number(a, b, np.where(a < b, 3 * (q + 1), 9 - 3 * q))
+            at = np.minimum(np.searchsorted(uniq, want), len(uniq) - 1)
+            hit = uniq[at] == want
+            P[at[hit]] = np.asarray(on_arc)[hit, q]
+    cells = num.reshape(nc, -1)[:, back.reshape(3, -1)].reshape(-1, quad.n_nodes)
     out = Mesh(P, cells, quad.name, cell_tags=np.repeat(mesh.cell_tags, 3), regions=dict(mesh.regions))
     for name, f in mesh.facet_sets.items():                                      # edge i of the triangle: two pieces
         c, i = f[:, 0], f[:, 1]
         out.facet_sets[name] = np.concatenate([np.stack([3 * c + i, np.zeros_like(c)], axis=1),
                                                np.stack([3 * c + (i + 1) % 3, np.full_like(c, 3)], axis=1)])
-    vertex = np.full(n, -1, np.int64)
-    own = uniq[:, 0] == uniq[:, 1]
-    vertex[uniq[own, 0]] = np.flatnonzero(own)
+    corner = number(mesh.cells[:, :3], mesh.cells[:, :3], 0)
+    vertex = np.full(mesh.n_nodes, -1, np.int64)
+    vertex[mesh.cells[:, :3]] = np.searchsorted(uniq, corner)
     for name, v in mesh.node_sets.items():
-        kept = vertex[v]
-        out.node_sets[name] = np.unique(out.facet_nodes(out.facet_sets[name])) if name in out.facet_sets else \
-            kept[kept >= 0]
+        if name in out.facet_sets:
+            out.node_sets[name] = np.unique(out.facet_nodes(out.facet_sets[name]))
+        else:
+            out.node_sets[name] = vertex[v][vertex[v] >= 0]
     return out

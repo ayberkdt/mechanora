@@ -30,3 +30,33 @@ Six drawings were meshed and looked at while the module was written (plate with 
 | PM6 | the same drawing meshed by Triangle and by gmsh, number of cells and angles; a comparison in the record, no test | — | other programs, no licence question for a table |
 | PM7 | refusals: crossing and touching boundaries, hole outside, radius that does not fit, open path, unknown name, size that asks for too many points, a path that does not close | — | — |
 | PM8 | reproducible: two runs give the same mesh bit for bit; a moved, turned and scaled drawing gives a mesh of the same quality | exact; 28° | no random numbers |
+
+## Result (2026-12-26)
+
+First run: 5 passed, 14 failed; log `docs/olcumler/ga2_ilk_kosu.txt`. Last run: 20 of 20, `ga2_son_kosu.txt`, also with the oldest supported versions.
+
+| ID | Measured | |
+|---|---|---|
+| PM1 | areas and lengths equal the closed form of the pieces to 1e-12, all nodes of the sides on the arcs to 1e-14 | changed: compared piece by piece and not through an order, because the number of pieces of an arc is not mine to fix (a side may be halved) |
+| PM2 | 150 random drawings: conforming, Euler's number right, no angle below 28° except at sharper corners | **found two defects of the first version**, see below |
+| PM3 | edges at a named side between 0.49 and 1 times the size asked for | lower limit **missed as registered** (0.5): the division rounds up and one halving follows; now 0.45 |
+| PM4 | areas of the materials, points, curved sides exact | **found a defect**: Q4 took the middle of the chord for a corner of its cells |
+| PM5 | energy orders over five meshes: T3 1.06, T6 2.02, Q4 1.05, Q9 2.03 | the pairs of the registered check scatter (2.28 for Q9); replaced by a line through five meshes, same limit |
+| PM5, control | T6 with straight sides: energy order 2.01, displacement order 1.96 instead of 3.1 | **missed as registered**: the energy does not lose half an order in this problem with loads on the arcs; the displacement loses a whole one. The check now asks for that |
+| PM6 | table below | — |
+| PM7, PM8 | — | passed |
+
+**PM2, found by the random drawings.** Three points of one straight side can form a triangle of area zero that Qhull reports and that the search for the material took as material. Its circumcentre is infinite, and the refinement never ended: 11 of 150 drawings were refused and 23 stopped with an error. Such triangles are dropped. None of the six drawings I had looked at showed it.
+
+**Smoothing.** The density h⁻⁴ of the theory gave more cells than no smoothing at all; with h⁻² 60 random drawings need 10 % fewer cells, the mean of the smallest angles rises from 45.2 to 47.2°, and 6 instead of 14.5 % of the triangles are below 35°. This is a choice by trial on my own drawings and is written as such in the code.
+
+**PM6, other programs, same size, corners and arcs of 15°** (Triangle 1.6 and gmsh 5.0.0; mean = mean of the smallest angle of each triangle):
+
+| Drawing | here | Triangle | gmsh |
+|---|---|---|---|
+| plate 3 × 1 with bore, 0.06 | 1782 cells, 31.2°, mean 56.4° | 2922, 28.2°, 45.5° | 2020, 40.5°, 55.7° |
+| bracket with fillets and two bores, 0.05 | 2660, 29.2°, 56.3° | 4182, 28.2°, 45.5° | 3912, 36.4°, 54.6° |
+| wedge of 9.9°, 0.05 | 310, 9.9°, 52.7° | 544, 9.9°, 43.7° | 354, 9.8°, 53.4° |
+| square, 0.01 | 22 856, 34.3°, 59.2°, 0.8 s | 35 534, 28.1°, 46.4°, 0.04 s | 23 264, 43.6°, 59.4°, 0.08 s |
+
+The meshes are as regular as those of gmsh on the average, the worst angle is about ten degrees smaller, and it takes ten times as long. For plane parts that is good enough not to need gmsh.

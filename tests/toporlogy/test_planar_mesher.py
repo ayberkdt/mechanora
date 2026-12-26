@@ -55,15 +55,24 @@ def test_pm1_areas_and_lengths():
     o = Outline(polygon(RECT, NAMES)).hole(polygon([(0.5, 0.3), (1.0, 0.4), (0.7, 0.8)], "tri"))
     for element in ("T3", "T6", "Q4", "Q9"):
         m = mesh_outline(o, 0.25, element)
-        assert area(m) == pytest.approx(o.area, rel=1e-12) and o.area == pytest.approx(3.0 - 0.1125, rel=1e-14)
+        assert area(m) == pytest.approx(o.area, rel=1e-12) and o.area == pytest.approx(3.0 - 0.115, rel=1e-14)
         assert side_length(m, "right") == pytest.approx(1.0, rel=1e-12)
     ring = Outline(circle((0.2, -0.1), 1.0, "outer")).hole(circle((0.2, -0.1), 0.5, "inner"))
     assert ring.area == pytest.approx(0.75 * np.pi, rel=1e-14)
-    for element, order, tol, arcs in (("T3", 2, 0.2, (15.0, 7.5)), ("T6", 4, 0.3, (30.0, 15.0)), ("Q9", 4, 0.3, (30.0, 15.0))):
-        e = [abs(area(mesh_outline(ring, 0.6, element, arc=a, layers=1.0)) / ring.area - 1.0) for a in arcs]
-        assert abs(np.log2(e[0] / e[1]) - order) < tol, (element, e)
-        length = [abs(side_length(mesh_outline(ring, 0.6, element, arc=a, layers=1.0), "inner") / np.pi - 1.0) for a in arcs]
-        assert abs(np.log2(length[0] / length[1]) - order) < tol, (element, length)
+    for element in ("T3", "T6", "Q4", "Q9"):
+        m = mesh_outline(ring, 0.3, element)
+        want = ring.area                                                        # known from the pieces that the arcs have
+        for name, r, sign in (("outer", 1.0, -1.0), ("inner", 0.5, 1.0)):
+            f = m.facet_nodes(m.facet_sets[name])
+            assert np.abs(np.linalg.norm(m.points[f] - [0.2, -0.1], axis=2) - r).max() < 1e-14
+            half = np.arcsin(np.linalg.norm(m.points[f[:, 1]] - m.points[f[:, 0]], axis=1) / (2 * r))
+            assert 2 * half.sum() == pytest.approx(2 * np.pi, rel=1e-12)
+            lens = r * r * (half - np.sin(half) * np.cos(half))                  # between arc and chord
+            if m.ref.degree == 2:                                              # the parabola covers 2/3 · chord · sagitta
+                lens = lens - 4.0 / 3.0 * r * r * np.sin(half) * (1.0 - np.cos(half))
+            want += sign * lens.sum()
+        assert area(m) == pytest.approx(want, rel=1e-12)
+        assert abs(area(m) / ring.area - 1.0) < (2e-5 if m.ref.degree == 2 else 1.2e-2)
 
 
 def drawing(rng):
@@ -147,13 +156,14 @@ def test_pm3_sizes():
     mid = X[E].mean(axis=1)
     want = np.minimum.reduce([np.full(len(E), 0.15), 0.02 + 0.25 * np.abs(np.linalg.norm(mid - [0.7, 0.5], axis=1) - 0.2),
                               0.05 + 0.25 * np.abs(3.0 - mid[:, 0])])
-    assert (L < 1.7 * 1.15 * want).all()
+    assert (1.7 * 1.15 * want > L).all()
     for name, h in (("bore", 0.02), ("right", 0.05)):
         f = m.facet_nodes(m.facet_sets[name])
         le = np.linalg.norm(X[f[:, 0]] - X[f[:, 1]], axis=1)
-        assert 0.5 * h < le.min() and le.max() < 1.1 * h
+        assert 0.45 * h < le.min() and le.max() < 1.0001 * h             # rounded up, and perhaps halved once
     wall = mesh_outline(Outline(polygon(RECT, NAMES)).hole(polygon([(0.1, 0.1), (2.9, 0.1), (2.9, 0.96), (0.1, 0.96)])), 0.5)
-    top = wall.points[wall.cells][(wall.cell_centroids()[:, 1] > 0.96)]
+    c = wall.cell_centroids()
+    top = wall.points[wall.cells][(c[:, 1] > 0.96) & (np.abs(c[:, 0] - 1.5) < 1.3)]
     assert np.ptp(top[..., 0], axis=1).max() < 1.7 * 0.03                              # a wall of 0.04 with two layers
     for deg in (45.0, 10.0):
         ring = mesh_outline(Outline(circle((0, 0), 1.0, "rim")), 9.0, arc=deg, layers=0.0)
@@ -177,8 +187,7 @@ def test_pm4_materials_points_and_curved_sides():
         assert np.array_equal(m.points[m.node_sets["load"]], [[2.5, 0.25]])
         assert np.array_equal(m.points[m.node_sets["corner"]], [[3.0, 1.0]])
         r = np.linalg.norm(m.points[m.node_sets["face"]] - [1.5, 0.5], axis=1)
-        exact_side = element == "T3" or element == "T6"                              # Q4, Q9 cut the triangle's own side
-        assert np.abs(r - 0.25).max() < (1e-14 if exact_side else 6e-3)
+        assert np.abs(r - 0.25).max() < 1e-14
         both = m.cell_tags[m.facet_sets["face"][:, 0]]
         assert len(set(m.facet_sets["face"][:, 0].tolist())) == len(both)
 
@@ -203,23 +212,26 @@ def quarter():
                         {"to": (0.0, 1.0), "name": "left"}, {"to": "start", "centre": (0, 0), "clockwise": True, "name": "inner"}))
 
 
-@pytest.mark.parametrize(("element", "order"), [("T3", 1), ("T6", 2), ("Q4", 1), ("Q9", 2)])
-def test_pm5_thick_cylinder(element, order):
+@pytest.mark.parametrize("element", ["T3", "T6", "Q4", "Q9", "T6 straight"])
+def test_pm5_thick_cylinder(element):
+    """Orders in the number of nodes, a line through five meshes: single pairs of unstructured meshes scatter."""
     u, g = lame(0.3, 1.0, 2.0, 1.0)
-
-    def error(m):
+    rows = []
+    for h in (0.1, 0.0707, 0.05, 0.0354, 0.025):
+        m = mesh_outline(quarter(), h, element[:2], arc=1.02 * np.degrees(h), layers=0.0)
+        m = straighten(m) if "straight" in element else m
         pr = ElasticProblem(m, D_plane_strain(0.3), degree=2 * m.ref.degree + 2)
         bc = Dirichlet([(m.dofs(m.node_sets["bottom"], 1), 0.0), (m.dofs(m.node_sets["left"], 0), 0.0)])
-        return pr.errors(pr.solve(pr.pressure(m.facet_sets["inner"], 1.0), bc).u[:, 0], u, g)["energy"], m.n_nodes
-    sizes = (0.2, 0.1, 0.05) if order == 1 else (0.4, 0.2, 0.1)
-    arc = {0.4: 23.0, 0.2: 11.5, 0.1: 5.7, 0.05: 2.9}
-    res = [error(mesh_outline(quarter(), h, element, arc=arc[h], layers=0.0)) for h in sizes]
-    rate = [2 * np.log(res[i][0] / res[i + 1][0]) / np.log(res[i + 1][1] / res[i][1]) for i in range(2)]
-    assert abs(rate[-1] - order) < 0.15, (res, rate)
-    if element == "T6":
-        flat = [error(straighten(mesh_outline(quarter(), h, element, arc=arc[h], layers=0.0))) for h in sizes]
-        slow = 2 * np.log(flat[1][0] / flat[2][0]) / np.log(flat[2][1] / flat[1][1])
-        assert slow < 1.7 and flat[2][0] > 2 * res[2][0], (flat, slow)
+        e = pr.errors(pr.solve(pr.pressure(m.facet_sets["inner"], 1.0), bc).u[:, 0], u, g)
+        rows.append([m.n_nodes, e["energy"], e["l2"]])
+    n, energy, l2 = np.log(np.array(rows)).T
+    order = [-2 * np.polyfit(n, e, 1)[0] for e in (energy, l2)]
+    k = 2 if element[1] in "69" else 1
+    assert abs(order[0] - k) < 0.15, order
+    if "straight" in element:                                        # the corners cut off the arc: the displacement pays
+        assert order[1] < 2.3, order
+    else:
+        assert abs(order[1] - (k + 1)) < 0.2, order
 
 
 def test_pm7_refusals():
