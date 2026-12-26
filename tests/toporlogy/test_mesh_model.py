@@ -10,13 +10,21 @@ from _calculix import CCX, deck, run
 from toporlogy.core.drawing import Outline, circle, path, polygon
 from toporlogy.core.tensor import rotation_from_rotvec
 from toporlogy.fem.mechanisms import MechanismError
-from toporlogy.fem.mesh import box, perturb, rectangle
+from toporlogy.fem.mesh import Dirichlet, box, perturb, rectangle
 from toporlogy.fem.mesh.model import Elastic, ElasticModel, ModelError, cut_open, interface_facets
+from toporlogy.fem.mesh.mortar import clip_convex
 from toporlogy.fem.mesh.planar import mesh_outline
-from toporlogy.fem.mesh.solid import Layer, extrude, joined, revolve
+from toporlogy.fem.mesh.problem import rigid_modes
+from toporlogy.fem.mesh.solid import SweepLayer, extrude, joined, revolve
 
 STEEL = Elastic(E=200.0, nu=0.3, rho=7.8, alpha=1.2e-3)
 BALANCED = 1e-10
+
+
+def unmoved(mesh, u):
+    """``u`` without its rigid motion: the supports below differ from the exact solutions by one."""
+    R = rigid_modes(mesh.points, mesh.dim)
+    return u - (R @ np.linalg.lstsq(R, u.ravel(), rcond=None)[0]).reshape(u.shape)
 
 
 def solved(model, method="auto"):
@@ -64,7 +72,7 @@ def test_bc1_tension_and_bending(element):
     s = 3.0 / A
     want = -nu * s / E * X
     want[:, 0] = s / E * X[:, 0]
-    assert np.abs(r.displacement("tension") - want).max() < 1e-9 * np.abs(want).max()
+    assert np.abs(unmoved(mesh, r.displacement("tension") - want)).max() < 1e-9 * np.abs(want).max()
     assert np.abs(r.stress("tension")[..., 0] - s).max() < 1e-9 * s
     if element == "H8":
         return
@@ -72,12 +80,12 @@ def test_bc1_tension_and_bending(element):
     x, y = X[:, 0], X[:, 1]
     z = X[:, 2] if dim == 3 else 0.0 * x
     want = np.stack([-k * x * y, k / 2 * (x ** 2 + nu * (y ** 2 - z ** 2))] + ([k * nu * y * z] if dim == 3 else []), axis=1)
-    assert np.abs(r.displacement("bending") - want).max() < 1e-9 * np.abs(want).max()
+    assert np.abs(unmoved(mesh, r.displacement("bending") - want)).max() < 1e-9 * np.abs(want).max()
     if dim == 3:
         k = 0.4 / (E * b * h ** 3 / 12.0)                                              # about y: u_x = k x z
         want = np.stack([k * x * z, -k * nu * y * z, -k / 2 * (x ** 2 + nu * (z ** 2 - y ** 2))], axis=1)
         got = r.displacement("flat")
-        assert np.abs(got - want).max() < 1e-9 * np.abs(want).max()
+        assert np.abs(unmoved(mesh, got - want)).max() < 1e-9 * np.abs(want).max()
 
 
 def test_bc1_torque_on_a_round_shaft():
@@ -181,23 +189,72 @@ def two_blocks(element, n1, n2):
 
 @pytest.mark.parametrize("element", ["T4", "T10", "H8"])
 def test_bc5_tie(element):
-    mesh = two_blocks(element, (2, 2, 2), (3, 3, 3))
-    G = np.arange(1.0, 10.0).reshape(3, 3) * 1e-3
-    b = np.unique(mesh.facet_nodes(mesh.boundary_facets()))
-    b = b[np.abs(mesh.points[b, 0] - 1.0) > 1e-9]
-    m = ElasticModel(mesh, STEEL).tie("b_left", "a_right").fix(b, value=lambda x: x @ G.T)
-    r = m.solve()
-    assert np.abs(r.displacement() - mesh.points @ G.T).max() < 1e-10
-    away = []
-    for k in (1, 2):
+    """A constant stress passes: tension across the tie, and shear along it."""
+    def bar_of_two(k, method):
         mesh = two_blocks(element, (2 * k, 2 * k, 2 * k), (3 * k, 3 * k, 3 * k))
-        m = ElasticModel(mesh, STEEL).tie("b_left", "a_right").roller("a_left").roller("a_bottom").roller("a_back")
-        r = solved(m.roller("b_bottom").roller("b_back").force("b_right", [2.0, 0, 0]))
-        end = r.displacement()[mesh.node_sets["b_right"], 0]
-        assert np.abs(end / (2.0 * 2.0 / 200.0) - 1.0).max() < 0.01
-        s, x = r.stress()[..., 0].mean(axis=1), mesh.cell_centroids()[:, 0]
-        away.append(np.abs(s[np.abs(x - 1.0) > 0.5] - 2.0).max() / 2.0)
-    assert away[1] < 0.02, away
+        m = ElasticModel(mesh, STEEL).tie("b_left", "a_right", method=method).roller("a_left").roller("a_bottom")
+        m.roller("a_back").roller("b_bottom").roller("b_back").force("b_right", [2.0, 0, 0])
+        return mesh, solved(m)
+    mesh, r = bar_of_two(1, "mortar")
+    assert np.abs(r.stress() - np.array([2.0, 0, 0, 0, 0, 0])).max() < 1e-9
+    assert np.abs(r.displacement() - mesh.points * np.array([1.0, -0.3, -0.3]) * 0.01).max() < 1e-11
+    worst = [np.abs(bar_of_two(k, "nodes")[1].stress()[..., 0] - 2.0).max() / 2.0 for k in (1, 2)]
+    assert min(worst) > 0.02, worst                                              # the simple tie does not get better
+    G = np.array([[1.0, 2.0, 0.5], [0.3, -1.0, 0.7], [0.2, 0.4, 0.6]]) * 1e-3
+    b = np.unique(mesh.facet_nodes(mesh.boundary_facets()))
+    b = b[(np.abs(mesh.points[b, 0]) < 1e-9) | (np.abs(mesh.points[b, 0] - 2.0) < 1e-9)]
+    S = np.asarray(STEEL.matrix(3, "stress")) @ np.array([G[0, 0], G[1, 1], G[2, 2], G[1, 2] + G[2, 1], G[0, 2] + G[2, 0],
+                                                          G[0, 1] + G[1, 0]])
+    s = np.array([[S[0], S[5], S[4]], [S[5], S[1], S[3]], [S[4], S[3], S[2]]])
+    m = ElasticModel(mesh, STEEL).tie("b_left", "a_right").fix(b, value=lambda x: x @ G.T)
+    for side in "ab":
+        for name, n in (("bottom", [0, -1, 0]), ("top", [0, 1, 0]), ("back", [0, 0, -1]), ("front", [0, 0, 1])):
+            m.traction(f"{side}_{name}", s @ np.array(n, float))
+    r = solved(m)
+    assert np.abs(r.displacement() - mesh.points @ G.T).max() < 1e-11 and np.abs(r.stress() - S).max() < 1e-9
+
+
+@pytest.mark.parametrize("element", ["Q4", "Q9", "T3", "T6"])
+def test_bc5_tie_in_the_plane_and_part_of_a_face(element):
+    a = rectangle(3, 2, 1.0, 1.0, element)
+    b = rectangle(4, 5, 1.0, 0.6, element, origin=(1.0, 0.2))
+    b.facet_sets = {f"b_{k}": v for k, v in b.facet_sets.items()}
+    b.node_sets = {f"b_{k}": v for k, v in b.node_sets.items()}
+    b.points[:, 0] += 1e-3
+    mesh = joined(a, b, tol=1e-9)
+    mesh.points[a.n_nodes:, 0] -= 1e-3
+    for slave, master in (("right", "b_left"), ("b_left", "right")):
+        m = ElasticModel(mesh, STEEL).tie(slave, master).fix("left").force("b_right", [0.0, 1.0]).force("b_right", [1.0, 0], case="x")
+        r = solved(m)
+        assert np.allclose(r.reaction("left")[0], [0, -1.0], atol=1e-10)
+        jump = r.displacement()[mesh.node_sets["b_left"], 1].mean() - r.displacement()[
+            np.flatnonzero((np.abs(mesh.points[:, 0] - 1.0) < 1e-9) & (np.abs(mesh.points[:, 1] - 0.5) < 0.31))[: a.n_nodes], 1].mean()
+        assert abs(jump) < 0.05 * np.abs(r.displacement()[:, 1]).max()
+    fine = rectangle(2, 10, 1.0, 1.0, element)
+    fine.facet_sets["middle"] = fine.facets_where(lambda x: (x[:, 0] < 1e-9) & (np.abs(x[:, 1] - 0.5) < 0.21))
+    m = ElasticModel(joined(fine, turned(rectangle(2, 4, 1.0, 0.4, element), np.eye(2), np.array([-1.0 - 1e-6, 0.3])), tol=1e-9), STEEL)
+    m.tie(lambda x: np.abs(x[:, 0]) < 1e-9, lambda x: np.abs(x[:, 0] + 1e-6) < 1e-9)
+    assert any("do not lie on the master" in n for n in m.notes)
+
+
+def test_clipping():
+    rng = np.random.default_rng(3)
+    from scipy.spatial import ConvexHull, HalfspaceIntersection
+    P, Q = rng.normal(size=(300, 3, 2)), rng.normal(size=(300, 4, 2)) * 0.3
+    P = np.where((np.cross(np.pad(P[:, 1] - P[:, 0], ((0, 0), (0, 1))), np.pad(P[:, 2] - P[:, 0], ((0, 0), (0, 1))))[:, 2] < 0)[
+        :, None, None], P[:, ::-1], P)
+    w = np.sort(rng.uniform(0, 2 * np.pi, (300, 4)), axis=1)
+    Q = np.stack([np.cos(w), np.sin(w)], axis=2) * 0.8                                  # convex, counter-clockwise
+    R, n = clip_convex(P, Q)
+    for i in range(300):
+        half = np.vstack([np.column_stack([ConvexHull(p).equations]) for p in (P[i], Q[i])])
+        got = 0.0 if n[i] < 3 else abs(sum(np.cross(np.append(R[i, k], 0), np.append(R[i, (k + 1) % n[i]], 0))[2] for k in range(n[i]))) / 2
+        from scipy.optimize import linprog
+        lp = linprog([0, 0, -1], A_ub=np.column_stack([half[:, :2], np.ones(len(half))]), b_ub=-half[:, 2], bounds=[(None, None)] * 2 + [(0, None)])
+        if lp.status != 0 or lp.x[2] < 1e-9:
+            assert got < 1e-9
+        else:
+            assert got == pytest.approx(ConvexHull(HalfspaceIntersection(half, lp.x[:2]).intersections).volume, rel=1e-9, abs=1e-12)
 
 
 def ring(element, fit=True):
@@ -238,7 +295,7 @@ def test_bc6_a_sector_of_a_ring():
 
 def test_bc7_bolt():
     p = mesh_outline(Outline(circle((0, 0), 0.5, "rim")), 0.3, "T6", arc=30.0)
-    rod = extrude(p, [Layer(1.0, 2), Layer(2.0, 3)])
+    rod = extrude(p, [SweepLayer(1.0, 2), SweepLayer(2.0, 3)])
     rod = replace(rod, regions={"low": 1, "high": 2}, cell_tags=np.where(rod.cell_centroids()[:, 2] < 1.0, 1, 2))
     mesh = cut_open(rod, interface_facets(rod, "low", "high"), "bolt")
     assert mesh.n_nodes == rod.n_nodes + len(mesh.node_sets["bolt_a"])
@@ -320,7 +377,7 @@ def test_bc9_reactions():
     m = ElasticModel(mesh, STEEL).fix("a").fix("b", "y").force("tip", [0, -2.0]).force("tip", [1.0, 0.0], case="pull")
     r = solved(m)
     assert np.allclose(r.reaction("a")[0], [0, -1.0], atol=1e-10) and np.allclose(r.reaction("b")[0], [0, 3.0], atol=1e-10)
-    assert np.allclose(r.reaction("a", "pull")[0], [-1.0, 0.25], atol=1e-10)
+    assert np.allclose(r.reaction("a", "pull")[0], [-1.0, -0.25], atol=1e-10)
     m = ElasticModel(mesh, STEEL).fix("left").fix("bottom", "y", value=0.0).pressure("top", 1.0)
     r = solved(m)                                                                      # corner node in two supports
     total = r.reaction()[0]
@@ -368,24 +425,31 @@ def test_bc11_calculix(tmp_path):
     X = mesh.points
     temp = "\n".join(f"{i + 1}, {20.0 + 5.0 * x!r}" for i, x in enumerate(X[:, 0].tolist()))
     model = ("*MATERIAL, NAME=M\n*ELASTIC\n1000., 0.3\n*DENSITY\n2.5\n*EXPANSION, ZERO=0.\n1.E-4\n*SOLID SECTION, ELSET=EVERY, "
-             "MATERIAL=M\n*BOUNDARY\nleft, 1, 3\n*INITIAL CONDITIONS, TYPE=TEMPERATURE\nNALL, 0.")
+             "MATERIAL=M\n*BOUNDARY\nleft, 1, 3")
     steps = {"g": "*DLOAD\nEVERY, GRAV, 9.81, 0., 0., -1.", "w": "*DLOAD\nEVERY, CENTRIF, 9., 0., 0.5, 0., 0., 0., 1.",
              "t": f"*TEMPERATURE\n{temp}", "p": "*DSLOAD\ntop, P, 2."}
     for case, text in steps.items():
-        table = run(deck(tmp_path, mesh, model=model, name=f"job_{case}", step=f"*STEP\n*STATIC\n{text}\n*NODE PRINT, NSET=NALL\n"
+        start = "\n*INITIAL CONDITIONS, TYPE=TEMPERATURE\nNALL, 0." if case == "t" else ""
+        table = run(deck(tmp_path, mesh, model=model + start, name=f"job_{case}", step=f"*STEP\n*STATIC\n{text}\n*NODE PRINT, NSET=NALL\n"
                          "U\n*NODE PRINT, NSET=left, TOTALS=ONLY\nRF\n*END STEP"))
         u = table["displacements (vx,vy,vz) for set NALL"][:, 1:]
-        assert np.abs(u - r.displacement(case)).max() < 1e-5 * np.abs(u).max(), case
+        mine = r.displacement(case)
+        if case == "w":                                                      # the program integrates this load with four points
+            assert 1e-5 < np.abs(u - mine).max() / np.abs(u).max() < 2e-3
+            f = m.problem.body_force(lambda x: 9.0 * 2.5 * (x - [0, 0.5, 0]) * [1, 1, 0], degree=2)
+            mine = m.problem.solve(f, Dirichlet([(mesh.dofs(mesh.node_sets["left"]), 0.0)])).u.reshape(-1, 3)
+        assert np.abs(u - mine).max() < 1e-5 * np.abs(u).max(), case
         rf = next(v for k, v in table.items() if k.startswith("total force"))[0]
-        size = max(np.abs(r.F[:, r.names.index(case)]).sum(), 1.0)
-        assert np.abs(rf - r.reaction("left", case)[0]).max() < 1e-5 * size, (case, rf, r.reaction("left", case)[0])
+        F = r.F[:, r.names.index(case)]                                       # RF there: reaction and load of the nodes
+        want = r.reaction("left", case)[0] + (case != "t") * F.reshape(-1, 3)[mesh.node_sets["left"]].sum(axis=0)
+        assert np.abs(rf - want).max() < (1e-5 if case != "w" else 1e-3) * max(np.abs(F).sum(), 1.0), (case, rf, want)
 
 
 def test_bc12_refusals_and_free_motions():
     mesh = rectangle(4, 2, 2.0, 1.0, "Q4")
     M = lambda: ElasticModel(mesh, STEEL)                                               # noqa: E731
     for make, match in ((lambda: M().fix("left", "y").pressure("top", 1.0), r"slides along \[1\. 0\.\]|slides along \[-1\. 0\.\]"),
-                        (lambda: M().fix(np.array([0])).pressure("top", 1.0), r"turns about the point \[0\. 0\.\]"),
+                        (lambda: M().fix(np.array([0])).pressure("top", 1.0), r"turns about the point \[-?0\. -?0\.\]"),
                         (lambda: M().pressure("top", 1.0), r"3 way\(s\)"),
                         (lambda: M().fix("left").remote("p", "right", rigid=False).pressure("top", 1.0).remote("q", "left"), None)):
         if match is None:
@@ -395,7 +459,7 @@ def test_bc12_refusals_and_free_motions():
                 make().solve()
     solid = ElasticModel(box(2, 2, 2), STEEL)
     pin = [int(np.argmin(np.linalg.norm(solid.mesh.points - p, axis=1))) for p in ([0, 0, 0], [0, 0, 1])]
-    with pytest.raises(MechanismError, match=r"turns about the axis \[(0\. 0\. 1\.|-?0\. -?0\. -1\.)\] through \[0\. 0\. "):
+    with pytest.raises(MechanismError, match=r"turns about the axis \[ ?-?0\. +-?0\. +-?1\.\] through \[ ?-?0\. +-?0\. "):
         solid.fix(np.array(pin[:1])).fix(np.array(pin[1:]), "xy").pressure("top", 1.0).solve()
     two = joined(box(1, 1, 1), box(1, 1, 1, origin=(3.0, 0.0, 0.0)))
     with pytest.raises(MechanismError, match="piece 1"):
@@ -408,7 +472,7 @@ def test_bc12_refusals_and_free_motions():
             (lambda: ElasticModel(mesh, Elastic()).temperature(1.0), "thermal expansion"),
             (lambda: ElasticModel(mesh, {"steel": STEEL}), "no region 'steel'"), (lambda: ElasticModel(mesh, STEEL, "axis"), "stress or strain"),
             (lambda: M().bearing("left", [-1.0, 0.0]), "only press"), (lambda: M().bearing("left", [0, 0]), "not zero"),
-            (lambda: M().load_remote("p", [1, 0]), "no reference point"), (lambda: M().tie("left", "right"), "too far"),
+            (lambda: M().load_remote("p", [1, 0]), "no reference point"), (lambda: M().tie("left", "right"), "do not lie on each other"),
             (lambda: M().remote("p", "left").remote("p", "right"), "exists already"), (lambda: M().solve("magic"), "method"),
             (lambda: M().remote("p", "left").fix_remote("p", "rx"), "motions"), (lambda: M().pretension("x"), "force or a shortening"),
             (lambda: M().fix("left").fix("left", value=0.1).pressure("top", 1.0).solve(), "contradicts")):

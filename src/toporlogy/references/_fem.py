@@ -108,4 +108,16 @@ REFERENCES: tuple[Reference, ...] = (
               "ACM SIGGRAPH 2013 Talks", doi="10.1145/2504459.2504507",
               note="edges and corners by moving boundary nodes after the stuffing, then optimization; abstract seen, "
                    "DOI from memory"),
+    Reference("wohlmuth_2000", "B. I. Wohlmuth", 2000,
+              "A mortar finite element method using dual spaces for the Lagrange multiplier",
+              "SIAM Journal on Numerical Analysis 38(3), 989-1012", doi="10.1137/S0036142999350929",
+              note="multiplier functions that are biorthogonal to the traces; from memory, not looked up"),
+    Reference("popp_2012", "A. Popp, B. I. Wohlmuth, M. W. Gee, W. A. Wall", 2012,
+              "Dual quadratic mortar finite element methods for 3D finite deformation contact",
+              "SIAM Journal on Scientific Computing 34(4), B421-B446", doi="10.1137/110848190",
+              note="change of basis for quadratic triangles, whose corner functions have the integral zero; from "
+                   "memory, not looked up; the value 1/5 of the parameter is the usual one there"),
+    Reference("timoshenko_1925", "S. Timoshenko", 1925, "Analysis of bi-metal thermostats",
+              "Journal of the Optical Society of America 11(3), 233-255", doi="10.1364/JOSA.11.000233",
+              note="curvature of a strip of two metals; formula from memory"),
 )

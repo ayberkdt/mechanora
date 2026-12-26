@@ -19,7 +19,7 @@ measured on a finer grid, and refuses a mesh that has lost more than ``max_loss`
 from __future__ import annotations
 
 from collections.abc import Callable, Mapping
-from typing import Any, Protocol
+from typing import Any
 
 import numpy as np
 
@@ -28,22 +28,13 @@ from toporlogy.fem.mesh.mesh import Mesh
 from toporlogy.fem.mesh.planar import MeshingError, _folded, quadratic
 from toporlogy.references import cite
 
-__all__ = ["SolidShape", "dihedral_angles", "tetrahedra"]
+__all__ = ["dihedral_angles", "tetrahedra"]
 
 _LONG, _SHORT = 0.24999, 0.41189                  # the pair of the paper that is safe on coarse lattices
 
 
-class SolidShape(Protocol):
-    """What the mesher asks of a shape: a signed distance, negative inside, and a box. Every
-    :class:`~toporlogy.geometry.Shape` in space is one."""
-
-    def sdf(self, P: np.ndarray) -> np.ndarray: ...
-
-    def bbox(self) -> tuple[np.ndarray, np.ndarray]: ...
-
-
 @cite("labelle_shewchuk_2007", note="lattice, thresholds, parity rule; stencils derived here")
-def tetrahedra(shape: SolidShape, size: float, element: str = "T10", named: Mapping[str, Any] | None = None,
+def tetrahedra(shape: Any, size: float, element: str = "T10", named: Mapping[str, Any] | None = None,
                sharp: float | None = 40.0, fit: bool = True, bounds: Any = None, pieces: str = "largest",
                max_loss: float = 0.1) -> Mesh:
     """Mesh of ``shape`` (:class:`~toporlogy.geometry.Shape`) with cells of about ``size`` (the lattice constant; the
@@ -330,7 +321,7 @@ def _prism(below: np.ndarray, above: np.ndarray, up: np.ndarray) -> np.ndarray:
 
 
 # ------------------------------------------------------------------------------------------------ after the lattice
-def _check_volume(shape: SolidShape, m: Mesh, lo: np.ndarray, h: np.ndarray, n: np.ndarray, max_loss: float) -> None:
+def _check_volume(shape: Any, m: Mesh, lo: np.ndarray, h: np.ndarray, n: np.ndarray, max_loss: float) -> None:
     V = m.points[m.cells]
     got = float(np.abs(np.linalg.det(V[:, 1:] - V[:, :1])).sum() / 6.0)
     k = int(np.clip(np.ceil((400_000 / n.prod()) ** (1 / 3)), 1, 6))
@@ -345,7 +336,7 @@ def _check_volume(shape: SolidShape, m: Mesh, lo: np.ndarray, h: np.ndarray, n: 
                            "cell, or a curved surface has too few cells; use a smaller size")
 
 
-def _curved(shape: SolidShape, m: Mesh, h: float, sharp: float | None) -> Mesh:
+def _curved(shape: Any, m: Mesh, h: float, sharp: float | None) -> Mesh:
     """T10 with the midside nodes of the boundary on the surface, those of a sharp edge on that edge; cells that fold
     over keep straight edges."""
     q = quadratic(m)

@@ -294,8 +294,6 @@ class Outline:
         return out
 
     # ------------------------------------------------------------------ as a shape in the plane
-    dim = 2
-
     def bbox(self) -> tuple[np.ndarray, np.ndarray]:
         X = polyline(self.loops[0].sides, 720)
         far = [X]
@@ -327,7 +325,7 @@ class Outline:
             out = here if loop.kind == "part" else out & ~here
         return out
 
-    def sdf(self, P: np.ndarray) -> np.ndarray:
+    def signed_distance(self, P: np.ndarray) -> np.ndarray:
         """Signed distance to the boundary of the material, negative inside (inner boundaries between materials do not
         count)."""
         P = np.asarray(P, float)

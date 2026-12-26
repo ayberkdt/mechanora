@@ -1,0 +1,14 @@
+55.84s call     tests/toporlogy/test_solids.py::test_sm8_triangle_surfaces
+43.99s call     tests/toporlogy/test_solid_meshes.py::test_sm11_random_bodies_with_sharp_edges[3]
+27.36s call     tests/toporlogy/test_solid_meshes.py::test_sm11_random_bodies_with_sharp_edges[0]
+25.99s call     tests/toporlogy/test_solid_meshes.py::test_sm11_random_bodies_with_sharp_edges[1]
+24.27s call     tests/toporlogy/test_solid_meshes.py::test_sm5_ball_and_patch_test
+19.76s call     tests/toporlogy/test_solid_meshes.py::test_sm11_random_bodies_with_sharp_edges[2]
+8.36s call     tests/toporlogy/test_solid_meshes.py::test_sm11_sharp_edges[turned angle]
+5.86s call     tests/toporlogy/test_solid_meshes.py::test_sm11_sharp_edges[box]
+FAILED tests/toporlogy/test_architecture.py::test_no_public_name_is_defined_in_two_modules
+FAILED tests/toporlogy/test_architecture.py::test_every_signed_distance_solid_is_a_geometry_shape
+2 failed, 77 passed in 321.45s (0:05:21)
+--- oldest versions, without slow tests
+44 passed, 6 deselected in 237.58s (0:03:57)
+9 passed in 22.98s

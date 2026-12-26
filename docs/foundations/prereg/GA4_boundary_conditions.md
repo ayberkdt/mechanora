@@ -10,7 +10,7 @@ Preregistered 2026-12-26 (commit time of this file), branch `feat/analysis`. Pro
 
 A model that collects materials per region, equations C u = d, springs, reference points and loads per case, eliminates the equations with the existing sparse elimination, and reads every support's reaction from the multipliers. Total forces and moments on a face become the traction a + b × (x − c) with that resultant; for a reference point that follows the mean motion of a face this is the same operator transposed. Ties bind nodes to the interpolation of the other face. A bolt is cut, and its two halves are pulled together by one more unknown.
 
-**Considered and not used:** penalty stiffnesses (a number to choose, and a worse condition); mortar ties (pass every patch test, but need the intersection of facets in space; the disturbance of the simple tie is measured below instead); contact between general faces (the repository has it for fitting faces).
+**Considered and not used:** penalty stiffnesses (a number to choose, and a worse condition); mortar ties (pass every patch test, but need the intersection of facets in space; the disturbance of the simple tie is measured below instead) [**changed after the first run**, see the result]; contact between general faces (the repository has it for fitting faces).
 
 **Limits:** small displacements and rotations; ties disturb the stress in a layer of one cell under loads that cross them; a held reference point with mean motion couples all nodes of its face (dense rows).
 
@@ -34,3 +34,20 @@ The module was imported and type-checked. **Not run before this commit:** every 
 | BC10 | natural frequencies: rod in tension with and without a mass at its end; free body has six zeros; cantilever against Euler–Bernoulli | 0.1 %; 1 % | slender, quadratic cells |
 | BC11 | the same T10 body in CalculiX under weight, rotation, temperature and pressure: displacements and reactions, run where `ccx` is installed; **otherwise NOT VERIFIED** | 1e-5; 1e-5 | seven printed digits, same element |
 | BC12 | refusals, and what the message says about a body that can still move | — | — |
+
+## Result (2026-12-26)
+
+First run: 16 of 24 passed; log `docs/olcumler/ga4_ilk_kosu.txt`. Last run: 26 of 26 with CalculiX 2.21, `ga4_son_kosu.txt`.
+
+| ID | Measured | |
+|---|---|---|
+| BC1 | exact end loads: 1e-9 up to a rigid motion; round shaft 0.5 % | passed; my supports did not fit two of the exact solutions, which differ by a small rotation |
+| BC2, BC3, BC4 | 1e-10 | passed |
+| BC5 | mortar tie: stress error 8e-15 to 6e-14; tie of nodes: 15 % (T4, H8) and 24 % (T10) of the stress in the cells at the tie, the same on two finenesses | **missed as registered**, see below |
+| BC6 | fitting faces 1e-9; faces that do not fit 0.2 % (tie of nodes: 1.2 %) | missed with the first tie, passed with the second |
+| BC7, BC8 | 1e-10; thermostat strip within 1 % | passed |
+| BC9, BC10 | — | passed; one sign in my statics was wrong |
+| BC11 | weight, temperature and pressure 1e-5 of CalculiX, reactions too; centrifugal load 7e-4 | the program integrates that load with four points, which is not exact for T10; with the same four points here the difference is below 1e-5 |
+| BC12 | — | passed |
+
+**BC5: my expectation was wrong, and the method was changed.** I had written that a uniform strain passes a tie of nodes when the displacement is prescribed around it. It does not: the linear field fulfils the equations, but the forces on both sides do not balance, and the stress beside the tie is off by a quarter with quadratic cells, however fine the meshes are. A tie that does this is not worth having as the default. `fem/mesh/mortar.py` glues the faces in the mean with dual multipliers (Wohlmuth 2000; the change of basis for quadratic triangles after Popp and others 2012), integrated over the clipped pieces of both meshes; a constant stress now passes to rounding, in tension and in shear, for T4, T10, H8 and the plane cells. The simple tie stays available as `method="nodes"`.

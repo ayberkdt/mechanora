@@ -224,17 +224,21 @@ class Cone(Shape):
                 np.maximum(self.p0 + self.r0 * e, self.p1 + self.r1 * e))
 
 
+def _outline(profile: Outline | Polygon) -> Outline:
+    return Outline(polygon(profile.V.tolist())) if isinstance(profile, Polygon) else profile
+
+
 class Extruded(Shape):
     """The plane ``profile`` in (x, y) from z = ``lo`` to ``hi``; place it with :func:`turned` and :func:`moved`."""
 
     def __init__(self, profile: Outline | Polygon, lo: float, hi: float) -> None:
         if not hi > lo:
             raise ValueError("hi must be above lo")
-        self.profile, self.lo, self.hi = profile, float(lo), float(hi)
+        self.profile, self.lo, self.hi = _outline(profile), float(lo), float(hi)
 
     def sdf(self, P: np.ndarray) -> np.ndarray:
         P = np.asarray(P, float)
-        d = self.profile.sdf(P[:, :2])
+        d = self.profile.signed_distance(P[:, :2])
         w = np.maximum(self.lo - P[:, 2], P[:, 2] - self.hi)
         return np.minimum(np.maximum(d, w), 0.0) + np.hypot(np.maximum(d, 0.0), np.maximum(w, 0.0))
 
@@ -248,7 +252,7 @@ class Revolved(Shape):
     the body and do not count as its surface."""
 
     def __init__(self, profile: Outline | Polygon) -> None:
-        o = Outline(polygon(profile.V.tolist())) if isinstance(profile, Polygon) else profile
+        o = _outline(profile)
         lo, hi = o.bbox()
         self.profile, size = o, float((hi - lo).max())
         if lo[0] < -1e-12 * size:

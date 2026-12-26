@@ -36,4 +36,24 @@ Balls, a block with a bore and four swept drawings were meshed and their volumes
 | SM8 | triangle surfaces: against the exact box and ball, and against brute force over all triangles with the winding number for five random concave surfaces | 1e-12; 1e-10 | — |
 | SM9 | refusals: bricks on the axis, a drawing across it, wrong cells, thin wall, no box, open surface | — | — |
 | SM10 | `Outline.sdf` against a dense sample for drawings with arcs, slots and holes | as SM7 | — |
-| SM11 | (added after the first run) edges and corners after the stuffing (`fem/mesh/creases.py`): four bodies with plane faces, turned against the lattice: facets on a face, volume; the round edges of a cylinder with T10; 24 random bodies: conforming, cells, nodes on the surface | more than 98.5 %; 1e-3; 2e-4; shape number 0.12 | see the result |
+| SM11 | (added after the first run) edges and corners after the stuffing (`fem/mesh/creases.py`): four bodies with plane faces, turned against the lattice: facets on a face, volume; the round edges of a cylinder with T10; 24 random bodies: conforming, cells, nodes on the surface | more than 98.5 %; 1e-3; 2e-4; shape number 0.12 | faces that the mesh must meet; the smallest shape number that the method accepts |
+
+## Result (2026-12-26)
+
+First run: 47 passed, 13 failed; log `docs/olcumler/ga3_ilk_kosu.txt`. Last run: all of `test_solids.py` and `test_solid_meshes.py`, slow ones included, `ga3_son_kosu.txt`; the fast ones also with the oldest supported versions.
+
+| ID | Measured | |
+|---|---|---|
+| SM1, SM2, SM3 | volumes 1e-12, T10 order 4, patch test 1e-10 | passed; the midside nodes of a named line were missing in T10 and are there now |
+| SM4 | 60 random bodies, angles inside the proven bounds, `sharp=None` | passed |
+| SM5 | T4 order 2, T10 above 3 (three sizes; single pairs scatter with the position on the lattice) | limit kept, evaluated over three sizes |
+| SM6 | displacement of the thick sphere within 0.2 % with five cells through the wall | **failed at first by 45 %**, see below |
+| SM7, SM8, SM10 | distances, bounds, signs, volumes | **found three defects**, see below |
+| SM9 | — | passed |
+| SM11 | four turned bodies with plane faces: more than 98.5 % of the facets on a face (before: 82 to 96 %), volumes to 1e-3 (before: 0.5 to 2 %); round edges with T10: volume 1.9e-4 at eight cells across | added after the first run |
+
+**SM6 showed what cut edges cost.** In an octant of the sphere the facets along the edges between the sphere and the symmetry planes lay on neither; they were not named, the pressure missed 27 % of its area, and the displacement was wrong by 45 %. Stuffing without edges is therefore not usable for parts, and the slice grew by `fem/mesh/creases.py`: nodes are moved onto the edges and corners, flat cells are taken out, and every change of the cells is checked by itself and undone if it does not fit. On twelve test bodies it closes all edges in eleven and leaves two of about 270 crossing element edges in one. The angle bounds of the theorem do not hold next to these edges; the measured smallest dihedral angles are 6.5 to 28°.
+
+**Defects of the first version found by SM7, SM8, SM10:** the inside test of a drawing was wrong for points exactly on the chord of an arc; the sign of a triangle surface was wrong at corners where cut triangles meet uncut ones (weights of corners and edges did not match); and the distance of a triangle surface jumped between its exact and its approximate branch, so that it broke the bound that voxels rely on. It is now exact up to a band and constant beyond.
+
+**What it costs.** The stuffing itself makes 27 000 cells in 0.2 s; the edges take 0.7 to 5 s for bodies of 4 000 to 22 000 cells.

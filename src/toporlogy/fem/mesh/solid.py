@@ -7,9 +7,9 @@ of the drawing becomes the face that it sweeps, a region stays a region, a named
 start at the smaller node number of the plane mesh; two neighbours see the same numbers and choose the same diagonal,
 so that the mesh is conforming without any search (Dompierre and others, 1999).
 
-**Layers with different outlines** (:class:`Layer`): each layer takes only the regions that it names. A plate with a
-boss, a stepped shaft or a pocket is one drawing with regions, swept in layers; where regions end, free faces appear,
-and they are named: ``lower``, ``upper`` and ``step_1``, ``step_2`` … for the levels between.
+**Layers with different outlines** (:class:`SweepLayer`): each layer takes only the regions that it names. A plate
+with a boss, a stepped shaft or a pocket is one drawing with regions, swept in layers; where regions end, free faces
+appear, and they are named: ``lower``, ``upper`` and ``step_1``, ``step_2`` … for the levels between.
 
 **On the axis** a turned prism loses edges. Tetrahedra that have no volume are left out and the rest stays conforming,
 so that solid shafts work with triangles; bricks would become wedges there and are refused.
@@ -26,11 +26,11 @@ from toporlogy.fem.mesh.mesh import Mesh
 from toporlogy.fem.mesh.planar import quadratic
 from toporlogy.references import cite
 
-__all__ = ["Layer", "extrude", "joined", "revolve"]
+__all__ = ["SweepLayer", "extrude", "joined", "revolve"]
 
 
 @dataclass(frozen=True)
-class Layer:
+class SweepLayer:
     """``n`` rows of cells with the total ``height``; only the named ``regions`` (default: all)."""
 
     height: float
@@ -109,9 +109,9 @@ def _side_facets(m: Mesh, mesh: Mesh, new: np.ndarray, node_plane: np.ndarray) -
 
 
 @cite("dompierre_1999", note="prisms cut into tetrahedra by the smallest node number")
-def extrude(mesh: Mesh, height: float | Sequence[Layer], n: int = 1, start: float = 0.0) -> Mesh:
-    """Push a plane mesh up along z from ``start``: by ``height`` in ``n`` rows, or in :class:`Layer` steps."""
-    layers = [Layer(float(height), int(n))] if isinstance(height, (int, float)) else list(height)
+def extrude(mesh: Mesh, height: float | Sequence[SweepLayer], n: int = 1, start: float = 0.0) -> Mesh:
+    """Push a plane mesh up along z from ``start``: by ``height`` in ``n`` rows, or in :class:`SweepLayer` steps."""
+    layers = [SweepLayer(float(height), int(n))] if isinstance(height, (int, float)) else list(height)
     if not layers or any(not (lay.height > 0.0 and lay.n >= 1) for lay in layers):
         raise ValueError("layers need a positive height and at least one row")
     used, cells, element = _corner_mesh(mesh)

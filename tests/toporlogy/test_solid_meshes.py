@@ -9,7 +9,7 @@ from toporlogy.fem.elements import D_iso
 from toporlogy.fem.mesh import Dirichlet, ElasticProblem, box
 from toporlogy.fem.mesh.creases import cell_shape
 from toporlogy.fem.mesh.planar import MeshingError, mesh_outline
-from toporlogy.fem.mesh.solid import Layer, extrude, joined, revolve
+from toporlogy.fem.mesh.solid import SweepLayer, extrude, joined, revolve
 from toporlogy.fem.mesh.stuffing import dihedral_angles, tetrahedra
 from toporlogy.geometry import Ball, Box, Cylinder, HalfSpace
 from toporlogy.solids import Blended, Hollow, Torus, moved, turned
@@ -63,7 +63,7 @@ def test_sm1_layers(element):
     p = plate(element)
     A = ElasticProblem(p, np.eye(3), degree=4).geom.dV.sum(axis=1)
     part = {r: float(A[p.region(r)].sum()) for r in p.regions}
-    m = extrude(p, [Layer(0.1, 1), Layer(0.2, 2, ("plate", "boss")), Layer(0.5, 3, ("boss",))])
+    m = extrude(p, [SweepLayer(0.1, 1), SweepLayer(0.2, 2, ("plate", "boss")), SweepLayer(0.5, 3, ("boss",))])
     assert m.element == {"T3": "T4", "T6": "T10", "Q4": "H8"}[element]
     want = 0.1 * sum(part.values()) + 0.2 * (part["plate"] + part["boss"]) + 0.5 * part["boss"]
     assert volume(m) == pytest.approx(want, rel=1e-12)
@@ -262,8 +262,8 @@ def test_sm9_refusals():
     for make, match in (
             (lambda: revolve(p, 90.0, 3), "would be wedges"), (lambda: revolve(p, 0.0), "angle in"),
             (lambda: revolve(mesh_outline(Outline(circle((0, 0), 1.0)), 0.5)), "crosses the axis"),
-            (lambda: extrude(p, 0.0), "positive height"), (lambda: extrude(p, [Layer(1.0, 0)]), "at least one row"),
-            (lambda: extrude(p, [Layer(1.0, 1, ("nothing",))]), "no region 'nothing'"),
+            (lambda: extrude(p, 0.0), "positive height"), (lambda: extrude(p, [SweepLayer(1.0, 0)]), "at least one row"),
+            (lambda: extrude(p, [SweepLayer(1.0, 1, ("nothing",))]), "no region 'nothing'"),
             (lambda: extrude(box(1, 1, 1), 1.0), "can be swept"),
             (lambda: extrude(mesh_outline(Outline(polygon([(0, 0), (1, 0), (0, 1)], "lower")), 0.5), 1.0), "a side 'lower'"),
             (lambda: tetrahedra(Hollow(Ball([0, 0, 0], 1.0), 0.05), 0.2), "thinner than a cell|inside the lattice"),

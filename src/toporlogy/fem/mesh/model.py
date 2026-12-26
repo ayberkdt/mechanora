@@ -45,9 +45,9 @@ from toporlogy.fem.mesh.assembly import Pattern, assemble_vector
 from toporlogy.fem.mesh.constraints import LinearConstraints, Reduction
 from toporlogy.fem.mesh.linear import Factorization
 from toporlogy.fem.mesh.mesh import Mesh
+from toporlogy.fem.mesh.mortar import mortar_weights
 from toporlogy.fem.mesh.problem import ElasticProblem, rigid_modes
 from toporlogy.fem.mesh.reference import get
-from toporlogy.references import cite
 
 __all__ = ["Elastic", "ElasticModel", "ModelError", "ModelSolution", "cut_open", "interface_facets"]
 
@@ -95,6 +95,7 @@ class _Row:
     d: dict[str, np.ndarray]
     label: str
     support: bool
+    slaves: np.ndarray | None = None                                    # of a tie: the unknown that each equation gives
 
 
 @dataclass
@@ -280,14 +281,6 @@ class ElasticModel:
     def n_rot(self) -> int:
         return 1 if self.dim == 2 else 3
 
-    def _arm(self, r: np.ndarray) -> np.ndarray:
-        """(n, dim, n_rot) matrices with u = U + arm(r) θ for a small rotation θ."""
-        if self.dim == 2:
-            return np.stack([-r[:, 1], r[:, 0]], axis=1)[:, :, None]
-        z = np.zeros(len(r))
-        return np.stack([np.stack([z, r[:, 2], -r[:, 1]], axis=1), np.stack([-r[:, 2], z, r[:, 0]], axis=1),
-                         np.stack([r[:, 1], -r[:, 0], z], axis=1)], axis=1)
-
     def remote(self, name: str, where: Where, at: Any = None, rigid: bool = True) -> ElasticModel:
         """A reference point ``name`` at ``at`` (default: the middle of the face) with ``dim`` displacements and 1 or 3
         rotations. ``rigid``: the face moves with it as a rigid body. Otherwise the point takes the mean motion of the
@@ -306,7 +299,7 @@ class ElasticModel:
         q = first + np.arange(k)
         if rigid:
             nodes = np.unique(self.mesh.facet_nodes(f))
-            A = self._arm(self.mesh.points[nodes] - p)
+            A = _arm(self.mesh.points[nodes] - p)
             m = self.dim * len(nodes)
             rows = np.arange(m)
             dofs = (self.dim * nodes[:, None] + np.arange(self.dim)).ravel()
@@ -317,7 +310,7 @@ class ElasticModel:
             self._equations(np.concatenate(r), np.concatenate(c), np.concatenate(v), m, {}, f"rigid face {name!r}",
                             False)
             return self
-        arm = self._arm((fg.x - p).reshape(-1, self.dim)).reshape(*fg.x.shape[:2], self.dim, self.n_rot)
+        arm = _arm((fg.x - p).reshape(-1, self.dim)).reshape(*fg.x.shape[:2], self.dim, self.n_rot)
         R = np.concatenate([np.broadcast_to(np.eye(self.dim), (*fg.x.shape[:2], self.dim, self.dim)), arm], axis=3)
         G = np.einsum("fqik,fqil,fq->kl", R, R, fg.dS)
         H = np.einsum("fqik,qa,fq->fkai", R, fg.N, fg.dS).reshape(len(f), k, -1)        # (facet, motion, facet dof)
@@ -380,44 +373,63 @@ class ElasticModel:
         self.point_mass.append((p.first, M))
         return self
 
-    @cite("zienkiewicz_taylor_2013", note="nodes of one side bound to the interpolation of the other")
     def tie(self, slave: Where, master: Where, tol: float | None = None, turn: tuple[Any, float] | None = None,
-            label: str | None = None) -> ElasticModel:
-        """Bind every node of the face ``slave`` to the point of the face ``master`` that is nearest to it. The meshes
-        need not fit; the finer or softer side should be the slave.
+            method: str = "mortar", label: str | None = None) -> ElasticModel:
+        """Glue the face ``slave`` to the face ``master``; the meshes need not fit. The softer or finer side should be
+        the slave.
 
-        A node farther than ``tol`` (default a tenth of the facet) from the master is an error. A uniform strain passes
-        through the tie exactly when it is prescribed; under forces the stress next to the tie is disturbed in a layer
-        of one cell, as with every tie of nodes to faces. ``turn = (axis, degrees)``: the master is turned about the
-        axis first (through the origin), and so are the displacements."""
-        sn = self.nodes(slave)
-        mf = self.facets(master)
-        shared = np.intersect1d(sn, self.mesh.facet_nodes(mf))
-        if turn is None and len(shared):
-            sn = np.setdiff1d(sn, shared)
+        ``"mortar"`` (:mod:`toporlogy.fem.mesh.mortar`): the faces move together in the mean, and a constant stress
+        passes undisturbed. ``"nodes"``: every slave node keeps to the nearest point of the master; simpler, but the
+        stress in the cells at the tie is disturbed by several percent, however fine the meshes are. Where a slave
+        node is held by :meth:`fix` as well, the support has the right of way.
+
+        Faces (or nodes) farther apart than ``tol`` (default a tenth of the facet size) are not glued; it is an error if
+        nothing is. ``turn = (axis, degrees)``: the master is turned about the axis through the origin first, and so are
+        its displacements."""
+        if method not in ("mortar", "nodes"):
+            raise ModelError(f"method: mortar or nodes, got {method!r}")
+        sf, mf = self.facets(slave), self.facets(master)
         R = np.eye(self.dim) if turn is None else _turn(self.dim, *turn)
-        cells = self.mesh.facet_nodes(mf)
-        X = self.mesh.points @ R.T
-        which, N, gap, size = _project(self.mesh.ref.facet_element, X[cells], self.mesh.points[sn])
-        limit = 0.1 * size if tol is None else np.full(len(sn), float(tol))
-        if (gap > limit).any():
-            i = int(np.argmax(gap - limit))
-            raise ModelError(f"tie: {int((gap > limit).sum())} node(s) of the slave face are too far from the master, "
-                             f"one at {np.round(self.mesh.points[sn[i]], 6).tolist()} by {gap[i]:.3g}; tol allows more")
-        if gap.max(initial=0.0) > 1e-6 * size.max(initial=1.0):
-            self.notes.append(f"tie: gaps up to {gap.max():.3g} were closed without moving nodes")
-        k = N.shape[1]
-        m = self.dim * len(sn)
+        X, Y = self.mesh.points, self.mesh.points @ R.T
+        cs, cm = self.mesh.facet_nodes(sf), self.mesh.facet_nodes(mf)
+        facet = self.mesh.ref.facet_element
+        nv = get(facet).n_vertices
+        size = float(np.linalg.norm(X[cs[:, :nv]] - X[cs[:, :nv]].mean(axis=1, keepdims=True), axis=2).max())
+        limit = 0.1 * size if tol is None else float(tol)
+        if method == "mortar":
+            try:
+                nodes, i, j, w, gap = mortar_weights(facet, X, cs, Y, cm, limit)
+            except ValueError as e:
+                raise ModelError(f"tie: {e} within {limit:.3g}") from None
+        else:
+            nodes = np.unique(cs)
+            which, N, d, _ = _project(facet, Y[cm], X[nodes])
+            on = d <= limit
+            if not on.any():
+                raise ModelError(f"tie: no node of the slave is within {limit:.3g} of the master")
+            nodes, gap = nodes[on], float(d[on].max())
+            k = N.shape[1]
+            i, j, w = np.repeat(np.arange(len(nodes)), k), cm[which[on]].ravel(), N[on].ravel()
+        if turn is None and len(np.intersect1d(nodes, cm)):                    # nodes of both faces are glued already
+            keep = ~np.isin(nodes, cm)
+            new = np.cumsum(keep) - 1
+            stay = keep[i]
+            i, j, w, nodes = new[i[stay]], j[stay], w[stay], nodes[keep]
+        outside = len(np.unique(cs)) - len(nodes)
+        if outside and turn is None:
+            self.notes.append(f"tie: {outside} node(s) of the slave face do not lie on the master")
+        if gap > 1e-6 * size:
+            self.notes.append(f"tie: gaps up to {gap:.3g} were bridged without moving nodes")
+        m = self.dim * len(nodes)
         rows = np.arange(m)
-        dof_s = (self.dim * sn[:, None] + np.arange(self.dim)).ravel()
-        masters = cells[which]                                                    # (slaves, k)
-        r = np.repeat(rows, k * self.dim)
-        c = np.broadcast_to((self.dim * masters[:, None, :, None] + np.arange(self.dim)),
-                            (len(sn), self.dim, k, self.dim)).ravel()
-        v = -(N[:, None, :, None] * R[None, :, None, :]).ravel()
+        dof = (self.dim * nodes[:, None] + np.arange(self.dim)).ravel()
+        r = (self.dim * i[:, None, None] + np.arange(self.dim)[None, :, None] + np.zeros((1, 1, self.dim), int)).ravel()
+        c = (self.dim * j[:, None, None] + np.arange(self.dim)[None, None, :] + np.zeros((1, self.dim, 1), int)).ravel()
+        v = -(w[:, None, None] * R[None]).ravel()
         on = v != 0.0
-        self._equations(np.concatenate([rows, r[on]]), np.concatenate([dof_s, c[on]]),
+        self._equations(np.concatenate([rows, r[on]]), np.concatenate([dof, c[on]]),
                         np.concatenate([np.ones(m), v[on]]), m, {}, label or "tie", False)
+        self.rows[-1].slaves = dof
         return self
 
     def cyclic(self, low: Where, high: Where, degrees: float, axis: Any = "z") -> ElasticModel:
@@ -504,7 +516,7 @@ class ElasticModel:
         w = fg.dS * (self.thickness if self.dim == 2 else 1.0)
         c = np.einsum("fqi,fq->i", fg.x, w) / w.sum()
         p = c if about is None else np.asarray(about, float)
-        arm = self._arm((fg.x - c).reshape(-1, self.dim)).reshape(*fg.x.shape[:2], self.dim, self.n_rot)
+        arm = _arm((fg.x - c).reshape(-1, self.dim)).reshape(*fg.x.shape[:2], self.dim, self.n_rot)
         J = np.einsum("fqik,fqil,fq->kl", arm, arm, w)
         Mc = M - _cross(c - p, F, self.dim)                                         # the force acts at c, not at p
         b = np.zeros(self.n_rot)
@@ -514,7 +526,7 @@ class ElasticModel:
             b = np.linalg.solve(J, Mc)
 
         def t(x: np.ndarray) -> np.ndarray:
-            return np.asarray(F / w.sum() + self._arm(x - c) @ b)
+            return np.asarray(F / w.sum() + _arm(x - c) @ b)
         self._case(case).append(self.problem.traction(facets, t, 2 * get(self.mesh.ref.facet_element).degree + 2))
         return self
 
@@ -656,6 +668,13 @@ class ElasticModel:
         C = sp.vstack([r.C for r in self.rows]).tocsr()
         d = np.vstack([np.stack([r.d.get(k, np.zeros(r.C.shape[0])) for k in names], axis=1) for r in self.rows])
         group = np.repeat(np.arange(len(self.rows)), [r.C.shape[0] for r in self.rows])
+        single = [r.C.indices[r.C.indptr[:-1][np.diff(r.C.indptr) == 1]] for r in self.rows if r.support]
+        held = np.unique(np.concatenate(single)) if single else np.zeros(0, int)
+        keep = np.concatenate([np.ones(r.C.shape[0], bool) if r.slaves is None else ~np.isin(r.slaves, held)
+                               for r in self.rows])
+        order = np.flatnonzero(keep)
+        order = order[np.argsort([not self.rows[g].support for g in group[order]], kind="stable")]      # supports first
+        C, d, group = C[order], d[order], group[order]
         labels = [self.rows[g].label for g in group.tolist()]
         return LinearConstraints(C, d, labels), group
 
@@ -763,6 +782,15 @@ class ElasticModel:
         return np.sqrt(np.maximum(lam, 0.0)) / (2.0 * np.pi), np.asarray(U[:self.n]).reshape(-1, self.dim, n)
 
 
+def _arm(r: np.ndarray) -> np.ndarray:
+    """(n, dim, 1 or 3) matrices with u = U + arm(r) θ for a small rotation θ: the columns of θ × r."""
+    if r.shape[1] == 2:
+        return np.stack([-r[:, 1], r[:, 0]], axis=1)[:, :, None]
+    z = np.zeros(len(r))
+    return np.stack([np.stack([z, r[:, 2], -r[:, 1]], axis=1), np.stack([-r[:, 2], z, r[:, 0]], axis=1),
+                     np.stack([r[:, 1], -r[:, 0], z], axis=1)], axis=1)
+
+
 def _cross(r: np.ndarray, F: np.ndarray, dim: int) -> np.ndarray:
     return np.array([r[0] * F[1] - r[1] * F[0]]) if dim == 2 else np.cross(r, F)
 
@@ -780,8 +808,8 @@ def _describe(X: np.ndarray, U: np.ndarray, piece: int, pieces: int) -> str:
     """The rigid motion U of the points X in words."""
     dim, c = X.shape[1], X.mean(axis=0)
     who = "the body" if pieces == 1 else f"piece {piece} (at {np.array2string(c, precision=3)})"
-    R = rigid_modes(X - c, dim)
-    q = np.linalg.lstsq(R, U.ravel(), rcond=None)[0]
+    R = np.concatenate([np.broadcast_to(np.eye(dim), (len(X), dim, dim)), _arm(X - c)], axis=2)
+    q = np.linalg.lstsq(R.reshape(len(X) * dim, -1), U.ravel(), rcond=None)[0]
     size = float(np.linalg.norm(X - c, axis=1).max())
     t, w = q[:dim], q[dim:]
     if np.linalg.norm(w) * size < 1e-6 * np.linalg.norm(t):
