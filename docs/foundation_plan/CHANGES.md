@@ -19,3 +19,7 @@ Planın kapsamında değişen imza, girdi ve sayılar. Yeni eklenenler burada de
 | C03 | `fem.structure.static_solution` | çözülemeyen sistem içinde hareket edebilen bir yapıya aitse `MechanismError` yeri söylüyor (önceden `NotSolved`) | fazla mafsal ya da eksik çubuk en sık çerçeve hatası |
 | C03 | `fem.body_motion.rigid_motions`, `fem.modal_analysis` | düzlemde düğüm başına üç bilinmeyen; katılım yalnız ötelemelerden (kabuk ve katıda aynı sayılar) | düzlem çerçeve |
 | C03 | `configuration.formulas.Formula` | eksenel simetrik dosyada `r`, `x` demek (düzlemde başlangıca uzaklık kalıyor) | eksene uzaklık yanlış okunmasın |
+| [T01](../foundations/prereg/FD_T01_linear_parts.md) | `fem.mesh.locate.inverse_map`, `locate` | **düzeltme**: başlangıçtan uzak küçük hücrelerde içerideki noktalar dışarıda sayılabiliyordu; koordinatlar hücrenin ortasından alınıyor | 0,05 mm hücrelerde 20 000 noktanın 15'i, 1 m ötede altıda biri bulunamıyordu |
+| T01 | `fem.mesh.model.ElasticModel.solve` | matris değişmediyse çarpanlar yeniden kullanılıyor (`info["factors"]`); `forget()` bırakır | yeni yük durumunda yeniden ayrıştırma yok |
+| T01 | analiz dosyası | yeni sonuçlar `section` ve `line`, yeni sınır `line`; `results.json` içinde `digests` ve değerin yanında `parts` | kesit kuvvetleri ve doğrusallaştırılmış gerilme |
+| T01 | `examples/analysis/bracket.yaml` | kesit, çizgi ve çizgiye konan sınır eklendi | örnek |

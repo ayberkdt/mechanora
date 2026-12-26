@@ -231,8 +231,10 @@ SECTIONS = {"mesh": _MESH, "material": _MATERIAL, "points": _POINT, "heat": _HEA
 # ------------------------------------------------------------------------------------------------ reading
 def _by_key(spec: Any, tables: Mapping[str, dict[str, Param]], path: str, errors: list[tuple[str, str]]
             ) -> dict[str, Any]:
-    """An entry that is named by its first key, ``{stress: von_mises, …}``."""
+    """An entry that is named by its first key, ``{stress: von_mises, …}``. In ``{line: …, stress: along}`` the stress
+    belongs to the line."""
     hit = [k for k in tables if isinstance(spec, Mapping) and k in spec]
+    hit = [k for k in hit if not any(k in tables[other] for other in hit if other != k)]
     if len(hit) != 1:
         errors.append((path, f"expected one of the keys {', '.join(tables)}"))
         return {}
@@ -342,7 +344,18 @@ class Analysis:
     spec: dict[str, Any]
     parts: list[_Part]
     units: units_module.UnitSystem | None
-    digest: str = ""                                                       # of the content of the file
+    raw: Mapping[str, Any] = field(default_factory=dict)                                     # the file as it was read
+
+    @property
+    def digest(self) -> str:
+        """Of the content of the file, whatever its comments and the order of its keys are."""
+        def plain(v: Any) -> Any:
+            if isinstance(v, Mapping):
+                return {str(k): plain(x) for k, x in v.items()}
+            if isinstance(v, list | tuple):
+                return [plain(x) for x in v]
+            return v if v is None or isinstance(v, bool | int | float | str) else str(v)                      # a date
+        return digest(plain(self.raw))
 
     @property
     def dim(self) -> int:
@@ -755,11 +768,10 @@ def read_analysis(source: str | Path | Mapping[str, Any], folder: str | Path | N
         raise ConfigError(str(e), "units") from e
     context = BuildContext(extra={"folder": base})
     with units_module.use(system):
-        a = Analysis(str(raw.get("name") or stem), base, {}, _parts(raw, base, errors, context), system)
+        a = Analysis(str(raw.get("name") or stem), base, {}, _parts(raw, base, errors, context), system, raw)
         a.spec = _rest(raw, a, errors, context)
     if errors:
         raise ConfigError(errors)
-    a.digest = digest(raw)
     return a
 
 

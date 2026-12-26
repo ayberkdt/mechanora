@@ -1444,6 +1444,7 @@
    "attrs": [
     "can_refine",
     "check_size",
+    "digest",
     "dim",
     "heat_model",
     "is_elastic",
@@ -2359,6 +2360,7 @@
    "attrs": [
     "item",
     "least",
+    "most",
     "of",
     "says"
    ],
@@ -4885,11 +4887,13 @@
  },
  "toporlogy.execution": {},
  "toporlogy.execution.analyse": {
+  "LINE_PARTS": "<tuple>",
   "Outcome": {
    "attrs": [
     "displacement_values",
     "fields",
     "heat",
+    "line",
     "recovered",
     "stress_values"
    ],
@@ -4898,6 +4902,7 @@
   "analyse": "analyse(file,out,say)",
   "check": "check(file,say)",
   "describe": "describe(r)",
+  "line_measure": "line_measure(T,what)",
   "rests_on": "rests_on(a,iterative)",
   "run_analysis": "run_analysis(a,say)",
   "stress_measure": "stress_measure(s,what,plane,nu)"
@@ -5771,6 +5776,7 @@
   "ElasticModel": {
    "attrs": [
     "bearing",
+    "case_digests",
     "check_constraints",
     "check_motions",
     "constraints",
@@ -5780,6 +5786,7 @@
     "fix",
     "fix_remote",
     "force",
+    "forget",
     "gravity",
     "grounded",
     "hydrostatic",
@@ -6523,6 +6530,7 @@
   "ElasticModel": {
    "attrs": [
     "bearing",
+    "case_digests",
     "check_constraints",
     "check_motions",
     "constraints",
@@ -6532,6 +6540,7 @@
     "fix",
     "fix_remote",
     "force",
+    "forget",
     "gravity",
     "grounded",
     "hydrostatic",
@@ -6828,6 +6837,30 @@
   },
   "get": "get(name)",
   "monomial_exponents": "monomial_exponents(element)"
+ },
+ "toporlogy.fem.mesh.sections": {
+  "LineStress": {
+   "attrs": [
+    "balanced",
+    "linear",
+    "part",
+    "peak"
+   ],
+   "class": "LineStress"
+  },
+  "SectionForces": {
+   "attrs": [
+    "around",
+    "names",
+    "values"
+   ],
+   "class": "SectionForces"
+  },
+  "layer_of": "layer_of(m,at,normal,cells,up,width)",
+  "linearized": "linearized(solution,a,b,case,recovered,use,panels)",
+  "points_through": "points_through(mesh,a,b,panels)",
+  "section_forces": "section_forces(solution,at,normal,case,cells,about,up,width)",
+  "stress_tensor": "stress_tensor(s,plane,nu)"
  },
  "toporlogy.fem.mesh.solid": {
   "SweepLayer": {

@@ -22,4 +22,10 @@ loads:
   brake: [{type: force, where: tip, force: [-0.8 kN, 0]}]
 combinations: {both: {weight: 1.35, brake: 1.35}}
 solve: {error: 0.02, peak: 0.02}
-limits: [{stress: von_mises, upper: 240 MPa, safety: 1.2, where: fillet}, {displacement: y, upper: 1 mm}]
+results:
+  - {section: [60, 12.5], normal: x, name: arm}                                # N, V, M that pass through the arm
+  - {line: [[38, 25], [38, 0]], stress: along, name: arm beside the fillet}    # membrane and bending in it
+limits:
+  - {stress: von_mises, upper: 240 MPa, safety: 1.2, where: fillet}
+  - {line: [[38, 25], [38, 0]], upper: 240 MPa, safety: 1.5}
+  - {displacement: y, upper: 1 mm}

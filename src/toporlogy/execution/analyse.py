@@ -126,7 +126,7 @@ class Outcome:
         self.analysis, self.solution, self.model, self.adapted = analysis, solution, model, adapted
         self.frequencies, self.shapes = frequencies, shapes
         self.stress: dict[str, RecoveredStress] = {}
-        self.lines: dict[tuple[Any, ...], tuple[LineStress, LineStress]] = {}
+        self.lines: dict[tuple[Any, ...], tuple[LineStress, ...]] = {}
         self.seconds = seconds
         self.notes = list(adapted.notes) if adapted else []
         self.summary = self._summary()
@@ -138,14 +138,15 @@ class Outcome:
             self.stress[case] = recover_stress(self.solution, case)
         return self.stress[case]
 
-    def line(self, case: str, q: Mapping[str, Any]) -> tuple[LineStress, LineStress]:
-        """The stresses of a line through a wall, from the smooth stress and from that of the single cells."""
+    def line(self, case: str, q: Mapping[str, Any]) -> tuple[LineStress, ...]:
+        """The stresses of a line through a wall and the two others that show how much the mesh matters."""
         assert self.solution is not None
         a, b = q["line"]
         key = (case, tuple(a), tuple(b))
         if key not in self.lines:
-            self.lines[key] = (linearized(self.solution, a, b, case, self.recovered(case)),
-                               linearized(self.solution, a, b, case, smooth=False))
+            smooth = self.recovered(case)
+            self.lines[key] = tuple(linearized(self.solution, a, b, case, smooth, k)
+                                    for k in ("smooth", "cells", "corner"))
         return self.lines[key]
 
     def _nodes(self, q: Mapping[str, Any]) -> np.ndarray | None:
@@ -372,8 +373,8 @@ class Outcome:
             if kind == "stress":
                 v, x, index = self.stress_values(case, q)
             elif kind == "line":
-                v, index = (line_measure(r.part(q["take"]), what) for r in self.line(case, q))    # smooth, single cells
-                x = np.array(q["line"])
+                v, *others = (line_measure(r.part(q["take"]), what) for r in self.line(case, q))
+                x, index = np.array(q["line"]), np.stack(others, axis=1)                                 # (ends, ways)
             else:
                 v, x = self.displacement_values(case, q)
             size = np.abs(v) if sign is None else sign * v
@@ -384,7 +385,8 @@ class Outcome:
         assert worst is not None
         judged, value, case, at, index = worst
         if kind == "line":
-            unsure = abs(float(index) - value) / abs(value) if value else 0.0
+            off = float(np.abs(index - value).max()) / abs(value) if value else 0.0
+            unsure = max(off, float(out["cases"][case]["energy error"]))
             at = None if q["take"] == "membrane" else at
         elif index is None:
             unsure = out["cases"][case]["energy error"]

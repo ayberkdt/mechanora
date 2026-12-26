@@ -1896,6 +1896,16 @@
    "resolution": "hata ifadesi (kh)²/12 · kaymanın enerji payı + (kh)⁴/720 ölçümle %2 içinde (test_fr8_how_frequencies_depend_on_the_members); daha çok eleman yeter; satır kayıt olarak kalır",
    "record": "docs/foundations/prereg/FD_C03_frames.md",
    "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_sections.py::test_tl6_membrane_von_mises_in_the_corner",
+   "kind": "pre-registered check failed (wrong claim)",
+   "model_backend": "fem.mesh.sections.linearized (CPU)",
+   "reason": "keskin köşeden başlayan çizgide membran von Mises gerilmesi 2, 0,5 ve 0,05 mm hücrelerle %19 ve %7 değişiyor, istenen %5 ve %2: duvara dik gerilmenin ortalaması köşeye kadar bir integral, mertebesi 0,54",
+   "risk": "low",
+   "resolution": "duvar boyunca gerilme ve kayma kuvvetten geliyor ve ağdan bağımsız; geri kalanın belirsizliği ikinci bir integralle gösteriliyor (test_tl6_the_uncertainty_shows_what_is_missing); satır kayıt olarak kalır",
+   "record": "docs/foundations/prereg/FD_T01_linear_parts.md",
+   "slow": false
   }
  ],
  "skips": [
@@ -2261,6 +2271,13 @@
    "site": "@pytest.mark.skipif(CCX is None, reason=\"CalculiX (ccx) not installed\")",
    "backend": "CalculiX (ccx)",
    "covers": "AX7: basınçlı küre aynı üçgenlerle CAX6",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_sections.py",
+   "site": "@pytest.mark.skipif(CCX is None, reason=\"CalculiX (ccx) not installed\")",
+   "backend": "CalculiX (ccx)",
+   "covers": "TL7: iç yüzeylerden geçen kuvvet ve moment, aynı T10 ağında",
    "status_when_skipped": "NOT VERIFIED"
   }
  ]

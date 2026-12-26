@@ -35,7 +35,7 @@ flowchart LR
   M01["M01 Constitutive protocol, history ve tangent"]:::done
   S01["S01 Solver contract, matrix class ve residual"]:::done
   S02["S02 Robust Krylov ve preconditioner"]:::done
-  T01["T01 Tek modelden doğrusal parça ve yük durumları"]:::partly
+  T01["T01 Tek modelden doğrusal parça ve yük durumları"]:::done
   V03["V03 Independent solver adapter and reproducible runs"]:::partly
   V04["V04 Experimental data acquisition and calibration protocol"]:::partly
   classDef done fill:#1f6f4a,color:#ffffff,stroke:#1f6f4a
@@ -113,7 +113,7 @@ flowchart LR
   M01["M01 Constitutive protocol, history ve tangent"]:::done
   S01["S01 Solver contract, matrix class ve residual"]:::done
   S02["S02 Robust Krylov ve preconditioner"]:::done
-  T01["T01 Tek modelden doğrusal parça ve yük durumları"]:::partly
+  T01["T01 Tek modelden doğrusal parça ve yük durumları"]:::done
   C04["C04 Plaka/kabuk ve solid-shell eleman kalitesi"]:::partly
   C05["C05 Graded ve yüksek kaliteli body-fitted mesh"]:::partly
   C06["C06 Goal-oriented h/p adaptivity ve field transfer"]:::partly
@@ -211,7 +211,7 @@ flowchart LR
   C03["C03 Beam, bar ve axisymmetric elemanlar"]:::done
   M01["M01 Constitutive protocol, history ve tangent"]:::done
   S01["S01 Solver contract, matrix class ve residual"]:::done
-  T01["T01 Tek modelden doğrusal parça ve yük durumları"]:::partly
+  T01["T01 Tek modelden doğrusal parça ve yük durumları"]:::done
   V03["V03 Independent solver adapter and reproducible runs"]:::partly
   V04["V04 Experimental data acquisition and calibration protocol"]:::partly
   C04["C04 Plaka/kabuk ve solid-shell eleman kalitesi"]:::partly

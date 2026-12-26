@@ -127,6 +127,10 @@ Durumlar: **SUPPORTED** hızlı pakette bir referansa ya da sonlu farka karşı 
 | tube_under_pressure_axisymmetric | analytic | test_axisymmetric.py::test_ax3_tube_under_pressure | displacement, hoop stress and end force of a thick tube, T3, T6, Q4, Q9 | closed form (Lame) | order 1.8 and 2.8, 1 % on the last mesh | fast | code verification |
 | nafems_le11_axisymmetric | external_solver | test_axisymmetric.py::test_ax7_nafems_le11_from_a_file | stress along the axis at A of a hot body of revolution, 648 T6 | NGSolve -105.669 MPa; target -105 MPa | 0.5 %; 1.5 % (measured 0.013 %) | fast | code verification |
 | sphere_axisymmetric_calculix | external_solver | test_axisymmetric.py::test_ax7_a_sphere_in_calculix | displacements of a sphere under pressure on the same triangles | CalculiX 2.21 (ccx), CAX6 | 2e-3 (measured 1.6e-3) | fast | code verification |
+| section_forces_by_statics | analytic | test_sections.py::test_tl1_a_cut_carries_what_acts_behind_it | force and moment in straight and oblique cuts of a block on uneven meshes, T4, T10, H8 | statics | 1e-9 of the load | fast | code verification |
+| section_forces_of_a_portal | independent_same_author | test_sections.py::test_tl3_a_portal_as_members_and_as_a_part | N, V, M in five cuts of a closed frame meshed with T6 | the same frame as members | 3 % (measured 1.3 %) | fast | code verification |
+| linear_stress_beside_a_corner | analytic | test_sections.py::test_tl6_beside_a_sharp_corner | membrane and bending stress in a wall that begins in a sharp corner, cells of 2 to 0.05 mm | statics | 1e-6 | fast | code verification |
+| faces_inside_a_solid_in_calculix | external_solver | test_sections.py::test_tl7_forces_on_inner_faces_in_calculix | force and moment on faces inside a T10 mesh | CalculiX 2.21 (ccx), *SECTION PRINT | 3 % (measured 1.4 %) | fast | code verification |
 
 `validation` düzeyindeki satırlar yayımlanmış deneylerle karşılaştırmadır; bir satır yalnız kendi niceliği ve malzemesi için konuşur, kütüphaneyi valide etmez. Öbür satırlar code/solution verification. Aynı yazarın ikinci uygulaması (`independent_same_author`) dış ekip doğrulaması sayılmaz.
 

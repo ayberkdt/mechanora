@@ -1,0 +1,164 @@
+FFF....F.largest difference between members and part 0.012701512599888392
+..around [ 1.19340636e-07  1.53898021e-05 -2.74517980e-05] through -7.452470698332547e-07
+.membrane 0.0004529937097127172 1.2631870857957337e-15 plain -19.685107360013415 ends [-193.74964075  155.00052799] (-193.74141103594556, 154.9931288287565)
+..FFF.FF
+=================================== FAILURES ===================================
+________________ test_tl1_a_cut_carries_what_acts_behind_it[T4] ________________
+tests/toporlogy/test_sections.py:51: in test_tl1_a_cut_carries_what_acts_behind_it
+    np.testing.assert_allclose(r.force, F, atol=1e-9 * 900)
+E   AssertionError: 
+E   Not equal to tolerance rtol=1e-07, atol=9e-07
+E   
+E   Mismatched elements: 3 / 3 (100%)
+E   Mismatch at indices:
+E    [0]: 688.7948940074613 (ACTUAL), 700.0 (DESIRED)
+E    [1]: -300.6977538530093 (ACTUAL), -300.0 (DESIRED)
+E    [2]: 497.332117620806 (ACTUAL), 500.0 (DESIRED)
+E   Max absolute difference among violations: 11.20510599
+E   Max relative difference among violations: 0.01600729
+E    ACTUAL: array([ 688.794894, -300.697754,  497.332118])
+E    DESIRED: array([ 700., -300.,  500.])
+_______________ test_tl1_a_cut_carries_what_acts_behind_it[T10] ________________
+tests/toporlogy/test_sections.py:51: in test_tl1_a_cut_carries_what_acts_behind_it
+    np.testing.assert_allclose(r.force, F, atol=1e-9 * 900)
+E   AssertionError: 
+E   Not equal to tolerance rtol=1e-07, atol=9e-07
+E   
+E   Mismatched elements: 3 / 3 (100%)
+E   Mismatch at indices:
+E    [0]: 695.5535293680406 (ACTUAL), 700.0 (DESIRED)
+E    [1]: -300.4514877872116 (ACTUAL), -300.0 (DESIRED)
+E    [2]: 499.1107058735354 (ACTUAL), 500.0 (DESIRED)
+E   Max absolute difference among violations: 4.44647063
+E   Max relative difference among violations: 0.0063521
+E    ACTUAL: array([ 695.553529, -300.451488,  499.110706])
+E    DESIRED: array([ 700., -300.,  500.])
+________________ test_tl1_a_cut_carries_what_acts_behind_it[H8] ________________
+tests/toporlogy/test_sections.py:51: in test_tl1_a_cut_carries_what_acts_behind_it
+    np.testing.assert_allclose(r.force, F, atol=1e-9 * 900)
+E   AssertionError: 
+E   Not equal to tolerance rtol=1e-07, atol=9e-07
+E   
+E   Mismatched elements: 3 / 3 (100%)
+E   Mismatch at indices:
+E    [0]: 688.794894007458 (ACTUAL), 700.0 (DESIRED)
+E    [1]: -300.69775385301546 (ACTUAL), -300.0 (DESIRED)
+E    [2]: 497.33211762083033 (ACTUAL), 500.0 (DESIRED)
+E   Max absolute difference among violations: 11.20510599
+E   Max relative difference among violations: 0.01600729
+E    ACTUAL: array([ 688.794894, -300.697754,  497.332118])
+E    DESIRED: array([ 700., -300.,  500.])
+_______________ test_tl2_weight_along_a_beam_and_the_cut_itself ________________
+tests/toporlogy/test_sections.py:95: in test_tl2_weight_along_a_beam_and_the_cut_itself
+    assert abs(My - w * rest ** 2 / 2) < 1.01 * w * spread + 1e-9 * w * L ** 2, (z, My, w * rest ** 2 / 2, w * spread)
+E   AssertionError: (0.0, np.float64(499.9034853573404), 469.7593703613282, 0.4888234863281251)
+E   assert np.float64(30.144114996012206) < (((1.01 * 0.025027762500000005) * 19.53125) + ((1e-09 * 0.025027762500000005) * (200.0 ** 2)))
+E    +  where np.float64(30.144114996012206) = abs((np.float64(499.9034853573404) - ((0.025027762500000005 * (193.75 ** 2)) / 2)))
+________________________ test_tl6_beside_a_sharp_corner ________________________
+tests/toporlogy/test_sections.py:245: in test_tl6_beside_a_sharp_corner
+    s = run_analysis(read_analysis(d)).summary
+                     ^^^^^^^^^^^^^^^^
+src/toporlogy/configuration/analysis.py:761: in read_analysis
+    raise ConfigError(errors)
+E   toporlogy.configuration.registry.ConfigError: results.2: expected one of the keys displacement, stress, reaction, point, temperature, section, line
+__________________ test_tl7_forces_on_inner_faces_in_calculix __________________
+tests/toporlogy/test_sections.py:271: in test_tl7_forces_on_inner_faces_in_calculix
+    table = run(d)
+            ^^^^^^
+tests/toporlogy/_calculix.py:34: in run
+    raise RuntimeError(r.stdout[-3000:] + r.stderr[-1000:])
+E   RuntimeError: 
+E   ************************************************************
+E   
+E   CalculiX Version 2.21, Copyright(C) 1998-2023 Guido Dhondt
+E   CalculiX comes with ABSOLUTELY NO WARRANTY. This is free
+E   software, and you are welcome to redistribute it under
+E   certain conditions, see gpl.htm
+E   
+E   ************************************************************
+E   
+E   You are using an executable made on Sat Jul 29 10:52:01 CEST 2023
+E   
+E     The numbers below are estimated upper bounds
+E   
+E     number of:
+E   
+E      nodes:         1071
+E      elements:          576
+E      one-dimensional elements:            0
+E      two-dimensional elements:            0
+E      integration points per element:            4
+E      degrees of freedom per node:            3
+E      layers per element:            1
+E   
+E      distributed facial loads:            0
+E      distributed volumetric loads:            0
+E      concentrated loads:          189
+E      single point constraints:          189
+E      multiple point constraints:            1
+E      terms in all multiple point constraints:            1
+E      tie constraints:            0
+E      dependent nodes tied by cyclic constraints:            0
+E      dependent nodes in pre-tension constraints:            0
+E   
+E      sets:           15
+E      terms in all sets:         1125
+E   
+E      materials:            1
+E      constants per material and temperature:            2
+E      temperature points per material:            1
+E      plastic data points per material:            0
+E   
+E      orientations:            0
+E      amplitudes:            2
+E      data points in all amplitudes:            2
+E      print requests:            2
+E      transformations:            0
+E      property cards:            0
+E   
+E   
+E    STEP            1
+E   
+E    *ERROR reading *CLOAD. Card image:
+E           1009,1,NP.FLOAT64(4.374999999999963)
+E   
+E    *ERROR in calinput: at least one fatal
+E           error message while reading the
+E           input deck: CalculiX stops.
+_______________________ test_tl8_factors_are_used_again ________________________
+tests/toporlogy/test_sections.py:294: in test_tl8_factors_are_used_again
+    moved = m.fix("top", "z", 0.1, case="b").solve("direct")
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/mesh/model.py:865: in solve
+    red = self.reduce(names)
+          ^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/mesh/model.py:877: in reduce
+    return C.eliminate(active, redundant="drop")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/mesh/constraints.py:207: in eliminate
+    raise ContradictoryConstraints(
+E   toporlogy.fem.mesh.constraints.ContradictoryConstraints: top (row 196) contradicts ['left (row 128)']: after substitution it reads 0 = [0.0, 0.1, 0.0]
+_______________________________ test_tl9_a_file ________________________________
+tests/toporlogy/test_sections.py:322: in test_tl9_a_file
+    o, folder, code = analyse(f, tmp_path / "out", lines.append)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/execution/analyse.py:502: in analyse
+    a = read_analysis(file)
+        ^^^^^^^^^^^^^^^^^^^
+src/toporlogy/configuration/analysis.py:761: in read_analysis
+    raise ConfigError(errors)
+E   toporlogy.configuration.registry.ConfigError: results.2: expected one of the keys displacement, stress, reaction, point, temperature, section, line
+______________________________ test_tl9_refusals _______________________________
+tests/toporlogy/test_sections.py:384: in test_tl9_refusals
+    assert at in [p for p, _ in e.value.errors], (at, e.value.errors)
+E   AssertionError: ('results.4', [('results.2', 'expected one of the keys displacement, stress, reaction, point, temperature, section, line')])
+E   assert 'results.4' in ['results.2']
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix NOT VERIFIED  no test of this backend was selected
+ngsolve  NOT VERIFIED  no test of this backend was selected

@@ -7,11 +7,11 @@ Kaynak: `tests/toporlogy/_vv_layers.py` (dosya → katman sınıflaması elle, d
 | U unit / property | 114/1419 | 7/60 | 2/21 | 16/197 | 83/948 | 27/309 | 58/690 | 16/183 | 40/450 | 15/140 | 7/91 | — |
 | MP material point | 71/876 | — | — | 10/150 | 38/408 | 3/52 | 24/275 | 8/127 | 9/121 | 2/25 | 4/55 | — |
 | EL element patch / quadrature | 36/439 | 2/22 | — | 3/32 | 43/540 | 4/74 | 8/101 | 4/48 | 8/130 | 5/79 | 3/40 | — |
-| AS assembly / BC / reactions | 58/731 | 1/23 | 8/87 | 4/93 | 63/771 | 12/159 | 11/188 | 3/77 | 12/197 | 5/87 | 1/20 | — |
-| AN analytical / MMS | 147/1769 | 3/28 | 1/11 | 13/205 | 138/1566 | 29/350 | 71/828 | 18/228 | 46/564 | 16/179 | 4/59 | — |
-| IS independent solver / implementation | 106/1239 | 2/14 | 2/24 | 9/159 | 96/1194 | 28/369 | 43/507 | 12/165 | 32/431 | 9/121 | 3/47 | — |
+| AS assembly / BC / reactions | 59/751 | 1/23 | 8/87 | 4/93 | 64/791 | 12/159 | 11/188 | 3/77 | 13/217 | 6/107 | 1/20 | — |
+| AN analytical / MMS | 148/1789 | 3/28 | 1/11 | 13/205 | 139/1586 | 29/350 | 71/828 | 18/228 | 47/584 | 17/199 | 4/59 | — |
+| IS independent solver / implementation | 107/1259 | 2/14 | 2/24 | 9/159 | 97/1214 | 28/369 | 43/507 | 12/165 | 33/451 | 10/141 | 3/47 | — |
 | OG optimization / KKT / gradient | 64/722 | 1/8 | 4/40 | 27/305 | 83/862 | 12/144 | 91/899 | 36/399 | 49/541 | 14/146 | 4/69 | — |
-| E2E end-to-end geometry | 36/385 | 9/75 | — | 7/60 | 38/402 | 2/21 | 32/298 | 8/77 | 34/311 | 18/155 | 13/114 | — |
+| E2E end-to-end geometry | 37/405 | 9/75 | — | 7/60 | 39/422 | 2/21 | 32/298 | 8/77 | 35/331 | 19/175 | 13/114 | — |
 | IC integration / compatibility | 51/522 | 3/40 | 5/40 | 18/195 | 54/550 | 7/76 | 49/481 | 17/172 | 70/704 | 33/297 | 4/35 | 1/11 |
 | PF performance | 7/71 | — | 2/25 | 1/14 | 10/109 | 8/90 | 4/29 | 1/14 | 2/22 | 2/13 | — | — |
 
@@ -302,6 +302,7 @@ Katman sınıflaması (dosya → katmanlar):
 - `test_saddle.py`: U, AN, IS
 - `test_sandwich.py`: U, MP, EL, AN, IS, OG
 - `test_sdf_contract.py`: E2E
+- `test_sections.py`: AS, AN, IS, E2E
 - `test_shapes_in_files.py`: U, IC, E2E
 - `test_shell.py`: U, AN, OG
 - `test_shell_crosscheck.py`: IS

@@ -471,7 +471,7 @@ def test_bc12_refusals_and_free_motions():
             (lambda: M().force("left", [1, 2, 3]), "2 components"), (lambda: M().springs("left"), "not both zero"),
             (lambda: M().gravity([0, -1]) and ElasticModel(mesh, Elastic()).gravity([0, -1]), "density"),
             (lambda: ElasticModel(mesh, Elastic()).temperature(1.0), "thermal expansion"),
-            (lambda: ElasticModel(mesh, {"steel": STEEL}), "no region 'steel'"), (lambda: ElasticModel(mesh, STEEL, "axis"), "stress or strain"),
+            (lambda: ElasticModel(mesh, {"steel": STEEL}), "no region 'steel'"), (lambda: ElasticModel(mesh, STEEL, "axis"), r"stress \| strain"),
             (lambda: M().bearing("left", [-1.0, 0.0]), "only press"), (lambda: M().bearing("left", [0, 0]), "not zero"),
             (lambda: M().load_remote("p", [1, 0]), "no reference point"), (lambda: M().tie("left", "right"), "do not lie on each other"),
             (lambda: M().remote("p", "left").remote("p", "right"), "exists already"), (lambda: M().solve("magic"), "method"),

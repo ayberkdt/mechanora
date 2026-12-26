@@ -1077,6 +1077,42 @@ _BENCHMARK_ROWS: tuple[tuple[str, ...], ...] = (
         '2e-3 (measured 1.6e-3)',
         'fast',
     ),
+    (
+        'section_forces_by_statics',
+        'analytic',
+        'test_sections.py::test_tl1_a_cut_carries_what_acts_behind_it',
+        'force and moment in straight and oblique cuts of a block on uneven meshes, T4, T10, H8',
+        'statics',
+        '1e-9 of the load',
+        'fast',
+    ),
+    (
+        'section_forces_of_a_portal',
+        'independent_same_author',
+        'test_sections.py::test_tl3_a_portal_as_members_and_as_a_part',
+        'N, V, M in five cuts of a closed frame meshed with T6',
+        'the same frame as members',
+        '3 % (measured 1.3 %)',
+        'fast',
+    ),
+    (
+        'linear_stress_beside_a_corner',
+        'analytic',
+        'test_sections.py::test_tl6_beside_a_sharp_corner',
+        'membrane and bending stress in a wall that begins in a sharp corner, cells of 2 to 0.05 mm',
+        'statics',
+        '1e-6',
+        'fast',
+    ),
+    (
+        'faces_inside_a_solid_in_calculix',
+        'external_solver',
+        'test_sections.py::test_tl7_forces_on_inner_faces_in_calculix',
+        'force and moment on faces inside a T10 mesh',
+        'CalculiX 2.21 (ccx), *SECTION PRINT',
+        '3 % (measured 1.4 %)',
+        'fast',
+    ),
 )
 BENCHMARKS: tuple[Benchmark, ...] = tuple(Benchmark(r[0], r[1], T + r[2], *r[3:])
                                           for r in _BENCHMARK_ROWS)

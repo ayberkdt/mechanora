@@ -7,9 +7,9 @@ Kaynak `audit.json` ve `plan/06_BACKLOG/tasks.json`; yeniden üretim `python tes
 | Sınıf | Anlamı | Önce | Şimdi |
 |:---|:---|---:|---:|
 | MISSING | yok | 18 | 17 |
-| PARTIAL | bir bölümü var | 56 | 51 |
+| PARTIAL | bir bölümü var | 56 | 50 |
 | EXISTING_NOT_VERIFIED | var, bağımsız kanıtı yok | 0 | 0 |
-| EXISTING_VERIFIED | var ve bağımsız kanıtı var | 10 | 16 |
+| EXISTING_VERIFIED | var ve bağımsız kanıtı var | 10 | 17 |
 | NOT_APPLICABLE | bu depoya uygun değil | 0 | 0 |
 
 EXISTING_VERIFIED kapalı biçim, üretilmiş çözüm, yayımlanmış sayı ya da başka bir kodla karşılaştırma demektir; ölçümle doğrulama demek değildir.
@@ -19,14 +19,14 @@ EXISTING_VERIFIED kapalı biçim, üretilmiş çözüm, yayımlanmış sayı ya 
 | Kapı | Hedef | Biten iş | Durum |
 |:---|:---|---:|:---|
 | G0 | denetim, ortak sözleşme, kıyas şeması | 3 / 3 | açık |
-| G1 | temel: eleman, çözücü, malzeme noktası, doğrusal parça | 5 / 8 | kapalı |
+| G1 | temel: eleman, çözücü, malzeme noktası, doğrusal parça | 6 / 8 | kapalı |
 | G2 | mekanik doğruluk: doğrusal olmama, burkulma, kabuk, yorulma ve kırılmanın başlangıcı | 3 / 24 | kapalı |
 | G3 | dinamik ve ölçek | 3 / 21 | kapalı |
 | G4 | akustik, aeroelastisite, ısı-yapı bağı | 0 / 15 | kapalı |
 | G5 | tasarım | 1 / 11 | kapalı |
 | G6 | tam doğrulama ve altı gösterim | 1 / 2 | kapalı |
 
-Önkoşulları bitmiş işler, planın sırasıyla: T01, V03, V04, C04, C05, M02, M03, M06, S03, S04, C07.
+Önkoşulları bitmiş işler, planın sırasıyla: V03, V04, C04, C05, M02, M03, M06, S03, S04, C07.
 
 ## Denetimde koşulan iddialar
 
@@ -335,16 +335,18 @@ G3 · **PARTIAL** · önkoşul: C02, M01, M06, S03
 
 ## WP04 — Structural Mechanics & Structural Stability
 
-7 PARTIAL.
+6 PARTIAL, 1 EXISTING_VERIFIED.
 
 ### T01 — Tek modelden doğrusal parça ve yük durumları
 
-G1 · **PARTIAL** · önkoşul: C01, C02, S01, M01, V02
+G1 · **PARTIAL → EXISTING_VERIFIED** · önkoşul: C01, C02, S01, M01, V02
 
-- **Var:** `analyse`: çizimden ya da dosyadan ağa, mesnet, bağ, yük durumları ve birleşimleri, tepkiler, hata kestirimi, sınır kararı; CalculiX ile aynı ağda; NAFEMS LE1, LE10, LE11, T4, FV32.
-- **Eksik:** kesit kuvvetleri (N, V, M) ve doğrusallaştırılmış gerilme yok; bir sonucun hangi modele ait olduğunu gösteren özet yok; aynı model ızgara çözümüyle ortak arayüzden konuşmuyor.
-- Kod: `configuration/analysis.py:read_analysis`, `execution/analyse.py:run_analysis`, `fem/mesh/model.py:ElasticModel`
-- Test: `test_analysis_file.py`, `test_mesh_model.py`, `test_fe_benchmarks.py`, `test_wrong_files.py`
+- **Var:** `analyse`: çizimden ya da dosyadan ağa, mesnet, bağ, yük durumları ve birleşimleri, tepkiler, hata kestirimi, sınır kararı; kesit kuvvetleri, doğrusallaştırılmış gerilme ve buna konan sınır, yük durumu özetleri, değişmeyen matrisin çarpanlarını yeniden kullanma; CalculiX ile aynı ağda; NAFEMS LE1, LE10, LE11, T4, FV32.
+- **Eksik:** başka programdan basınç ya da sıcaklık alanı okuma; uzayda köşeden başlayan duvar çizgisinde kuvvetten hesap (yalnız integral); kabuk ve çerçeve analiz dosyasından kurulamıyor; gerilme sınıfları ve tasarım kodu sınırları yok.
+- **Bu programda:** Rapor artık bir kesitten geçen kuvvet ve momenti, duvar boyunca membran ve eğilme gerilmesini ve her yük durumunun özetini (digest) taşıyor. Kesit kuvveti her ağda yükle 1e-9 içinde dengede; keskin köşede en büyük gerilme ağ inceldikçe 111'den 585'e çıkarken duvar boyunca doğrusal gerilme 4 ± 84 MPa'da kalıyor (statiğin verdiği değer). İlk koşu iki gerçek açık buldu: yüke yakın kesitte %1,6 hata ve küçük hücrelerde bulunamayan noktalar. Kayıtlı bir sınır kaçtı: köşeden başlayan çizgide membran von Mises gerilmesi ağa %7–19 bağlı. Karar: PASS.
+- Dilim: [FD_T01_linear_parts](../foundations/prereg/FD_T01_linear_parts.md)
+- Kod: `fem/mesh/sections.py:section_forces`, `fem/mesh/sections.py:linearized`, `fem/mesh/model.py:ElasticModel`, `configuration/analysis.py:read_analysis`, `execution/analyse.py:run_analysis`
+- Test: `test_sections.py`, `test_analysis_file.py`, `test_mesh_model.py`, `test_fe_benchmarks.py`, `test_wrong_files.py`
 - İddia: `part_analysis`, `public_benchmarks`
 - Eski dilimler: GA4, GA7, GA10, GA14
 

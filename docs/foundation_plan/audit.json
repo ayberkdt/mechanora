@@ -341,15 +341,18 @@
   },
   "T01": {
    "before": "PARTIAL",
-   "now": "PARTIAL",
-   "has": "`analyse`: çizimden ya da dosyadan ağa, mesnet, bağ, yük durumları ve birleşimleri, tepkiler, hata kestirimi, sınır kararı; CalculiX ile aynı ağda; NAFEMS LE1, LE10, LE11, T4, FV32",
-   "missing": "kesit kuvvetleri (N, V, M) ve doğrusallaştırılmış gerilme yok; bir sonucun hangi modele ait olduğunu gösteren özet yok; aynı model ızgara çözümüyle ortak arayüzden konuşmuyor",
+   "now": "EXISTING_VERIFIED",
+   "has": "`analyse`: çizimden ya da dosyadan ağa, mesnet, bağ, yük durumları ve birleşimleri, tepkiler, hata kestirimi, sınır kararı; kesit kuvvetleri, doğrusallaştırılmış gerilme ve buna konan sınır, yük durumu özetleri, değişmeyen matrisin çarpanlarını yeniden kullanma; CalculiX ile aynı ağda; NAFEMS LE1, LE10, LE11, T4, FV32",
+   "missing": "başka programdan basınç ya da sıcaklık alanı okuma; uzayda köşeden başlayan duvar çizgisinde kuvvetten hesap (yalnız integral); kabuk ve çerçeve analiz dosyasından kurulamıyor; gerilme sınıfları ve tasarım kodu sınırları yok",
    "code": [
+    "fem/mesh/sections.py:section_forces",
+    "fem/mesh/sections.py:linearized",
+    "fem/mesh/model.py:ElasticModel",
     "configuration/analysis.py:read_analysis",
-    "execution/analyse.py:run_analysis",
-    "fem/mesh/model.py:ElasticModel"
+    "execution/analyse.py:run_analysis"
    ],
    "tests": [
+    "test_sections.py",
     "test_analysis_file.py",
     "test_mesh_model.py",
     "test_fe_benchmarks.py",
@@ -365,7 +368,9 @@
     "GA10",
     "GA14"
    ],
-   "slice": ""
+   "slice": "FD_T01_linear_parts",
+   "decision": "PASS",
+   "result": "Rapor artık bir kesitten geçen kuvvet ve momenti, duvar boyunca membran ve eğilme gerilmesini ve her yük durumunun özetini (digest) taşıyor. Kesit kuvveti her ağda yükle 1e-9 içinde dengede; keskin köşede en büyük gerilme ağ inceldikçe 111'den 585'e çıkarken duvar boyunca doğrusal gerilme 4 ± 84 MPa'da kalıyor (statiğin verdiği değer). İlk koşu iki gerçek açık buldu: yüke yakın kesitte %1,6 hata ve küçük hücrelerde bulunamayan noktalar. Kayıtlı bir sınır kaçtı: köşeden başlayan çizgide membran von Mises gerilmesi ağa %7–19 bağlı."
   },
   "V03": {
    "before": "PARTIAL",

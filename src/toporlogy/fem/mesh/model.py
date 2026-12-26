@@ -213,6 +213,7 @@ class ElasticModel(OnMesh):
         self.cases: dict[str, list[np.ndarray]] = {}
         self.thermal: dict[str, np.ndarray] = {}                                # case → nodal temperature change
         self.springs_K: list[sp.csr_matrix] = []
+        self.touched: list[np.ndarray] = []                     # nodes of each support and of each load on the surface
         self.point_mass: list[tuple[int, np.ndarray]] = []
         self.notes: list[str] = []
         self.warnings: list[str] = []
@@ -240,6 +241,12 @@ class ElasticModel(OnMesh):
     def _case(self, case: str) -> list[np.ndarray]:
         return self.cases.setdefault(str(case), [])
 
+    def _touch(self, where: Where) -> np.ndarray:
+        """The facets ``where``; from now on they count as held or loaded."""
+        f = self.facets(where)
+        self.touched.append(np.unique(self.mesh.facet_nodes(f)))
+        return f
+
     def _equations(self, r: Any, c: Any, v: Any, m: int, d: Mapping[str, Any], label: str, support: bool) -> None:
         C = sp.csr_matrix((np.asarray(v, float).ravel(), (np.asarray(r).ravel(), np.asarray(c).ravel())),
                           shape=(m, self.n_total))
@@ -252,6 +259,7 @@ class ElasticModel(OnMesh):
         points that gives (n, components)). With a value the condition belongs to ``case``; in other cases it holds
         zero."""
         nodes, comp = self.nodes(where), self._components(components)
+        self.touched.append(nodes)
         if callable(value):
             v = np.asarray(value(self.mesh.points[nodes]), float).reshape(len(nodes), len(comp))
         else:
@@ -268,7 +276,7 @@ class ElasticModel(OnMesh):
         """No displacement normal to the face (a symmetry plane, a frictionless guide); ``offset`` along the outward
         normal. On a curved face every node has the mean normal of the facets around it; where flat pieces meet at an
         angle of more than 30° the node is held normal to each."""
-        f = self.facets(where)
+        f = self._touch(where)
         nodes, normals = self._nodal_normals(f)
         rows = np.repeat(np.arange(len(nodes)), self.dim)
         cols = (self.dim * nodes[:, None] + np.arange(self.dim)).ravel()
@@ -311,7 +319,7 @@ class ElasticModel(OnMesh):
         """An elastic foundation: force per area ``normal`` · u_n and ``tangential`` · u_t against the displacement."""
         if normal < 0.0 or tangential < 0.0 or normal + tangential <= 0.0:
             raise ModelError("springs need stiffnesses >= 0, not both zero")
-        fg, f = self.problem.facet_geometry(self.facets(where))
+        fg, f = self.problem.facet_geometry(self._touch(where))
         nn = np.einsum("fqi,fqj->fqij", fg.normal, fg.normal)
         k = normal * nn + tangential * (np.eye(self.dim) - nn)
         w = fg.dS * (self.thickness if self.dim == 2 else 1.0)
@@ -333,7 +341,7 @@ class ElasticModel(OnMesh):
         self._same_all_around("a face that moves with a point")
         if name in self.points:
             raise ModelError(f"a reference point {name!r} exists already")
-        f = self.facets(where)
+        f = self._touch(where)
         fg, _ = self.problem.facet_geometry(f, 2 * get(self.mesh.ref.facet_element).degree + 2)
         centre = np.einsum("fqi,fq->i", fg.x, fg.dS) / fg.dS.sum()
         p = centre if at is None else np.asarray(at, float)
@@ -535,7 +543,7 @@ class ElasticModel(OnMesh):
 
     def pressure(self, where: Where, p: Any, case: str = "load") -> ElasticModel:
         """Pressure against the face (positive: into the body); a number or a function of the points."""
-        self._case(case).append(self.problem.pressure(self.facets(where), p))
+        self._case(case).append(self.problem.pressure(self._touch(where), p))
         return self
 
     def hydrostatic(self, where: Where, density: float, g: float, level: float, up: Any = None,
@@ -549,7 +557,7 @@ class ElasticModel(OnMesh):
 
     def traction(self, where: Where, t: Any, case: str = "load") -> ElasticModel:
         """Force per area, a vector or a function of the points."""
-        self._case(case).append(self.problem.traction(self.facets(where), t))
+        self._case(case).append(self.problem.traction(self._touch(where), t))
         return self
 
     def force(self, where: Where, force: Any = None, moment: Any = None, about: Any = None,
@@ -568,11 +576,12 @@ class ElasticModel(OnMesh):
             if M.any():
                 raise ModelError(f"a moment needs a face; {where!r} is a set of nodes")
             n = self.nodes(where)
+            self.touched.append(n)
             f = np.zeros(self.n)
             f.reshape(-1, self.dim)[n] += F / len(n)
             self._case(case).append(f)
             return self
-        facets = self.facets(where)
+        facets = self._touch(where)
         fg, _ = self.problem.facet_geometry(facets, 2 * get(self.mesh.ref.facet_element).degree + 2)
         w = fg.dS * (self.thickness if self.dim == 2 else 1.0)
         if not w.sum() > 0.0:
@@ -601,7 +610,7 @@ class ElasticModel(OnMesh):
         size = float(np.linalg.norm(F))
         if F.shape != (self.dim,) or not size > 0.0:
             raise ModelError(f"a bearing force has {self.dim} components and is not zero")
-        f = self.facets(where)
+        f = self._touch(where)
         fg, _ = self.problem.facet_geometry(f)
         q = np.maximum(-(fg.normal @ (F / size)), 0.0)
         w = fg.dS * (self.thickness if self.dim == 2 else 1.0)

@@ -13,6 +13,8 @@
 from __future__ import annotations
 
 import copy
+import dataclasses
+import datetime
 import json
 import math
 
@@ -27,11 +29,12 @@ from toporlogy.configuration.registry import ConfigError
 from toporlogy.core.drawing import Outline, path, polygon
 from toporlogy.execution.analyse import analyse, run_analysis
 from toporlogy.fem.frame import Frame, Section
+from toporlogy.fem.mesh.locate import locate
 from toporlogy.fem.mesh.mesh import box, perturb, rectangle
 from toporlogy.fem.mesh.model import Elastic, ElasticModel, ModelError
 from toporlogy.fem.mesh.planar import mesh_outline
 from toporlogy.fem.mesh.sections import linearized, section_forces, stress_tensor
-from toporlogy.fem.mesh.solid import extrude
+from toporlogy.fem.mesh.solid import extrude, joined
 
 E, NU, RHO = 210e3, 0.3, 7.85e-9
 STEEL = Elastic(E, NU, rho=RHO, alpha=1.2e-5)
@@ -70,6 +73,44 @@ def test_tl1_in_the_plane(name):
         assert r.names == ("N", "V", "M") and r.area == pytest.approx(20.0 * t, rel=1e-9)
 
 
+def test_tl1_loads_near_the_cut():
+    """Found by the first run: a layer that reaches a loaded face counts a part of its load. It stops before such a face now;
+    loads along the part count with their share before the plane."""
+    m = box(6, 2, 2, 60.0, 20.0, 20.0, "T10")
+    F = np.array([0.0, 0.0, -400.0])
+    s = ElasticModel(m, STEEL).fix("left").force("right", F).solve()
+    for x in (0.0, 3.0, 51.0, 58.0, 60.0):                                                       # beside and at both ends
+        r = section_forces(s, (x, 0, 0), "x")
+        np.testing.assert_allclose(r.force, F, atol=1e-8 * 400)
+        np.testing.assert_allclose(r.moment, [0, (60 - x) * 400.0, 0], atol=1e-7 * 400 * 60)
+        back = section_forces(s, (x, 0, 0), [-1, 0, 0])
+        np.testing.assert_allclose(back.force, -F, atol=1e-8 * 400)
+    # a bracket with a shoulder: the load sits on a face in the middle of the part
+    o = Outline(polygon([(0, 0), (30, 0), (30, 40), (12, 40), (12, 100), (0, 100)], names=["foot", "right", "seat", "neck", "top", "back"]))
+    shoulder = ElasticModel(mesh_outline(o, 5.0, "T6"), STEEL, "stress", 2.0).fix("foot").force("seat", [0, -90.0]).force("top", [0, 30.0]).solve()
+    for y, N in ((39.5, -60.0), (36.0, -60.0), (40.5, 30.0), (44.0, 30.0)):
+        assert section_forces(shoulder, (0, y), "y").values[0] == pytest.approx(N, rel=1e-8), y
+    with pytest.raises(ModelError, match="changes at once"):
+        section_forces(shoulder, (0, 40.0), "y")
+    # a pressure along one side, all of it or a part: V(x) of statics
+    side = ElasticModel(m, STEEL).fix("left").pressure("top", 0.5).solve()
+    w = 0.5 * 20.0
+    for x in (10.0, 20.0, 25.0, 37.0):
+        r = section_forces(side, (x, 0, 0), "x")
+        assert r.force[1] == pytest.approx(-w * (60 - x - r.offset), rel=1e-8) and abs(r.offset) < (1e-9 if x in (10.0, 20.0) else 1.6)
+    part = ElasticModel(m, STEEL).fix("left").pressure(lambda X: (X[:, 1] > 20 - 1e-9) & (X[:, 0] > 30 - 1e-9), 0.5).solve()
+    for x, load in ((25.0, 30.0), (30.0, 30.0), (40.0, 20.0)):
+        assert section_forces(part, (x, 0, 0), "x").force[1] == pytest.approx(-w * load, rel=1e-8), x
+    # a tie of meshes that do not fit, beside the cut and in it
+    a, b = box(4, 2, 2, 30.0, 20.0, 20.0, "T10"), box(5, 3, 3, 30.0, 20.0, 20.0, "T10", (30.0, 0, 0))
+    tied = ElasticModel(joined(a, b, tol=0), STEEL).fix(a.facet_sets["left"]).tie(b.facet_sets["left"] + [a.n_cells, 0], a.facet_sets["right"])
+    tied = tied.force(b.facet_sets["right"] + [a.n_cells, 0], F).solve()
+    for x in (28.0, 30.0, 33.0):
+        r = section_forces(tied, (x, 0, 0), "x")
+        np.testing.assert_allclose(r.force, F, atol=1e-7 * 400)
+        np.testing.assert_allclose(r.moment, [0, (60 - x) * 400.0, 0], atol=1e-6 * 400 * 60)
+
+
 # ------------------------------------------------------------------------------------------------------ TL2
 def test_tl2_weight_along_a_beam_and_the_cut_itself():
     """An angle section under its weight: V and M follow the length behind the cut; A, centroid and I are those of the drawing."""
@@ -82,18 +123,18 @@ def test_tl2_weight_along_a_beam_and_the_cut_itself():
     P = Section.polygon(corners, J=1.0)
     for z in (0.0, 30.0, 100.0, 171.0, 200.0):
         r = section_forces(s, (0, 0, z), "z", up="x")                                       # axes: y = global x, z = global y
-        rest = L - z - r.offset
-        w = RHO * g * P.A
+        rest, w = L - z - r.offset, RHO * g * P.A
         N, Vy, Vz, T, My, Mz = r.values
         assert r.area == pytest.approx(P.A, rel=1e-9)
         np.testing.assert_allclose(r.centroid[:2], P.centroid, rtol=1e-9)
         got = r.axes[1:] @ r.inertia @ r.axes[1:].T
         np.testing.assert_allclose(got, [[P.Iz, P.Iyz], [P.Iyz, P.Iy]], rtol=2e-3)
         assert Vz == pytest.approx(-w * rest, abs=1e-9 * w * L) and max(abs(N), abs(Vy), abs(T)) < 1e-6 * w * L
-        # M is the mean over the layer: the parabola and the square of its half thickness
-        spread = (r.width / 2) ** 2 / 2
-        assert abs(My - w * rest ** 2 / 2) < 1.01 * w * spread + 1e-9 * w * L ** 2, (z, My, w * rest ** 2 / 2, w * spread)
-        assert abs(r.offset) < (1e-9 if 20 < z < 180 else 13.0)
+        # loads of the layer count with their share: w h² / 6 with its thickness on one side, where that ends at cells
+        side = r.width / 2 if 20 < z < 180 else r.width
+        off = (w * (L - z) ** 2 / 2 - My) / (w * side ** 2 / 6)
+        assert off == pytest.approx(1.0, rel=1e-6) if z in (0.0, 100.0, 200.0) else 0.5 < off < 1.5, (z, off)
+        assert abs(r.offset) < (1e-9 if 20 < z < 180 else 6.3)
 
 
 def test_tl2_a_heated_bar_between_walls():
@@ -171,8 +212,8 @@ def test_tl5_tube_under_pressure():
     np.testing.assert_allclose(got, [around, at_a, at_b], rtol=2e-3)
     assert r.membrane[0, 0] == pytest.approx(through, rel=5e-3) and np.abs(r.bending[:, 0]).max() == 0.0     # no bending through the wall
     assert r.peak[0, 2, 2] == pytest.approx(A + B / a ** 2 - at_a, rel=0.05) and r.thickness == pytest.approx(30.0)
-    raw = linearized(s, (a, 10.0), (b, 10.0), smooth=False)
-    np.testing.assert_allclose(raw.linear, r.linear, atol=5e-3 * at_a)
+    for use, limit in (("cells", 5e-3), ("corner", 0.06)):                      # eight cells are few for the second; 16 give 1 %
+        np.testing.assert_allclose(linearized(s, (a, 10.0), (b, 10.0), use=use).linear, r.linear, atol=limit * at_a)
 
 
 def test_tl5_the_weight_of_the_radius():
@@ -237,19 +278,88 @@ limits:
 """)
 
 
-def test_tl6_beside_a_sharp_corner():
+@pytest.fixture(scope="module")
+def corners():
+    """Largest stress; von Mises stress of the membrane part and of the linear part at both ends; stress along the wall (membrane and
+    first end); value and uncertainty of the limit on the membrane part. For three sizes of the cells at the corner."""
     seen = []
     for near in (2.0, 0.5, 0.05):
         d = corner(near)
         d["part"]["outline"].pop("corners")
         s = run_analysis(read_analysis(d)).summary
         by = {q["name"]: q["cases"]["pull"]["value"] for q in s["results"]}
-        seen.append((by["largest"], by["root"][0], by["root"][1], by["root"][2], by["bending of the root"][1]))
         assert [q["verdict"] for q in s["limits"]] == ["PASS", "PASS", "FAIL"], s["limits"]
+        seen.append((by["largest"], *by["root"][:3], *by["bending of the root"][:2], s["limits"][1]["value"], s["limits"][1]["uncertainty"]))
     v = np.array(seen)
-    print(np.round(v, 2).tolist())
+    print(np.round(v, 3).tolist())
+    return v
+
+
+def test_tl6_beside_a_sharp_corner(corners):
+    v = corners
     assert v[2, 0] > 2.0 * v[0, 0]                                                              # this one has no value
-    assert np.abs(v[:, 1:] / v[2, 1:] - 1).max() < 0.05 and np.abs(v[1, 1:] / v[2, 1:] - 1).max() < 0.02
+    np.testing.assert_allclose(v[:, 4:6], [[4.0, 4.0 + 84.0]] * 3, rtol=1e-6)     # statics: 400 / (20 · 5), 6 · 400 · 70 / (5 · 20²)
+    q = np.abs(v[:, 2:4] / v[2, 2:4] - 1)
+    assert q.max() < 0.05 and q[1].max() < 0.02
+
+
+@pytest.mark.xfail(strict=True, reason="missed as registered: the mean of the stress across the wall is an integral up to the corner, order 0.54")
+def test_tl6_membrane_von_mises_in_the_corner(corners):
+    q = np.abs(corners[:, 1] / corners[2, 1] - 1)
+    assert q.max() < 0.05 and q[1] < 0.02
+
+
+CORNERS = {                                                  # outline, line from its corner, held and pulled side, force, λ of the corner
+    90: ([(0, 0), (80, 0), (80, 20), (20, 20), (20, 100), (0, 100)], ((20, 20), (0, 20)), 4, 1, (0, -400), 0.5445),
+    -90: ([(0, 0), (60, 0), (60, 40), (44, 40), (44, 100), (16, 100), (16, 40), (0, 40)], ((16, 40), (44, 40)), 0, 4, (150, 900), 0.5445),
+    60: ([(0, 0), (100, 0), (100, 40), (55.77, 40), (50, 30), (44.23, 40), (0, 40)], ((50, 30), (50, 0)), 6, 1, (900, 200), 0.5122),
+    135: ([(0, 0), (80, 0), (80, 20), (40, 20), (20, 40), (20, 100), (0, 100)], ((20, 40), (0, 40)), 5, 1, (0, -400), 0.6736)}
+
+
+@pytest.mark.parametrize("angle", CORNERS)
+def test_tl6_the_uncertainty_shows_what_is_missing(angle):
+    """The mean of the stress across the wall, which only an integral up to the corner gives: against the value for cells of size
+    zero (from two meshes and the order of the corner), the second way of the integral has the right size, up to a factor of two."""
+    points, line, hold, pull, F, lam = CORNERS[angle]
+    sides = [f"s{i}" for i in range(len(points))]
+    o = Outline(polygon(points, names=sides))
+    ends = [p for p in line if tuple(p) in points and tuple(p) not in ((0, 20), (0, 40), (50, 0))]
+    for i, p in enumerate(ends):
+        o.point(p, f"K{i}")
+    v, way, sizes = [], [], np.array([2.0, 0.5, 0.05])
+    for near in sizes:
+        mesh = mesh_outline(o, 5.0, "T6", near={f"K{i}": near for i in range(len(ends))})
+        s = ElasticModel(mesh, STEEL, "stress", 3.0).fix(sides[hold]).force(sides[pull], F).solve()
+        v.append(linearized(s, *line).membrane[0, 0])
+        way.append(linearized(s, *line, use="corner").membrane[0, 0])
+    v, way, h = np.array(v), np.array(way), sizes ** lam
+    limit = v[2] + (v[2] - v[1]) * h[2] / (h[1] - h[2])
+    again = v[1] + (v[1] - v[0]) * h[1] / (h[0] - h[1])
+    print(angle, "value", v, "for size zero", limit, again, "missing", limit / v - 1, "second way", way / v - 1)
+    assert abs(limit / again - 1) < 0.05
+    ratio = (limit / v - 1) / (way / v - 1)
+    assert (ratio > 0.1).all() and (ratio < 2.0).all(), ratio
+
+
+def test_tl6_which_part_of_the_wall_carries(corners):
+    """The forces are taken from a side where the layer is the wall: one side at the corner, both sides above it, none if the line
+    ends inside the part; and never in space."""
+    d = corner(1.0)
+    d["part"]["outline"].pop("corners")
+    s = run_analysis(read_analysis(d)).solution
+    for y in (20.0, 23.0, 60.0):
+        r = linearized(s, (20.0, y), (0.0, y), "pull")
+        assert r.balanced
+        np.testing.assert_allclose([r.membrane[1, 1], *r.linear[:, 1, 1]], [4.0, 88.0, -80.0], rtol=1e-6)
+    r = linearized(s, (0.0, y), (20.0, y), "side")                                                   # V = 300, M = 300 (y − 10)
+    np.testing.assert_allclose([abs(r.membrane[0, 1]), *r.linear[:, 1, 1]], [3.0, 45.0, -45.0], rtol=1e-6)
+    arms = [(-10, -50), (10, -50), (10, -10), (50, -10), (50, 10), (10, 10), (10, 50), (-10, 50), (-10, 10), (-50, 10), (-50, -10), (-10, -10)]
+    cross = mesh_outline(Outline(polygon(arms, names=[f"s{i}" for i in range(12)])), 4.0, "T6")
+    s = ElasticModel(cross, STEEL).fix("s0").force("s6", [50.0, 100.0]).solve()
+    assert linearized(s, (-10.0, 30.0), (10.0, 30.0)).balanced and linearized(s, (-10.0, -10.0), (10.0, -10.0)).balanced
+    assert not linearized(s, (-10.0, 30.0), (0.0, 30.0)).balanced                                      # it ends inside the part
+    solid = ElasticModel(box(3, 3, 3), STEEL).fix("left").force("right", [1.0, 0, 0]).solve()
+    assert not linearized(solid, (0.5, 0, 0.5), (0.5, 1.0, 0.5)).balanced
 
 
 # ------------------------------------------------------------------------------------------------------ TL7
@@ -265,7 +375,7 @@ def test_tl7_forces_on_inner_faces_in_calculix(tmp_path):
     inner = pairs[(np.abs(X[..., 0] - 40.0) < 1e-9).all(axis=1) & (m.cell_centroids()[pairs[:, 0], 0] < 40.0)]
     faces = "\n".join(f"{c + 1}, S{f + 1}" for c, f in inner)
     f = s.F[:, 0].reshape(-1, 3)
-    loads = "\n".join(f"{i + 1}, {k + 1}, {f[i, k]!r}" for i, k in np.argwhere(f != 0.0).tolist())
+    loads = "\n".join(f"{i + 1}, {k + 1}, {f[i, k]:.13e}" for i, k in np.argwhere(f != 0.0).tolist())
     d = deck(tmp_path, m, f"*STEP\n*STATIC\n*CLOAD\n{loads}\n*SECTION PRINT, SURFACE=CUT, NAME=C1\nSOF, SOM\n*END STEP",
              f"*SURFACE, NAME=CUT\n{faces}\n*MATERIAL, NAME=M\n*ELASTIC\n{E}, {NU}\n*SOLID SECTION, ELSET=EVERY, MATERIAL=M\n*BOUNDARY\nleft, 1, 3")
     table = run(d)
@@ -291,7 +401,7 @@ def test_tl8_factors_are_used_again():
     assert m.forget().solve("direct").info["factors"] == "new"
     assert m.springs("bottom", normal=5.0).solve("direct").info["factors"] == "new"
     assert m.fix("right", "y").solve("direct").info["factors"] == "new"
-    moved = m.fix("top", "z", 0.1, case="b").solve("direct")
+    moved = m.fix("right", "z", 0.1, case="b").solve("direct")
     assert moved.info["factors"] == "new" and m.solve("direct").info["factors"] == "used again"
 
 
@@ -339,8 +449,11 @@ def test_tl9_a_file(tmp_path):
     new = run_analysis(read_analysis(other)).summary["digests"]
     assert new["file"] != same["file"] and new["cases"]["pull"] == same["cases"]["pull"]
     assert new["cases"]["side"] != same["cases"]["side"] and new["cases"]["both"] != same["cases"]["both"]
+    f.write_text("# the same in another order\n" + yaml.safe_dump(dict(reversed(list(d.items())))))
+    assert read_analysis(f).digest == same["file"]
     named = copy.deepcopy(d)
-    named["name"] = "the same bracket"
+    named["name"] = datetime.date(2026, 12, 26)                                                 # what YAML makes of 2026-12-26
+    assert read_analysis(named).digest not in ("", same["file"])
     assert run_analysis(read_analysis(named)).summary["digests"]["cases"] == same["cases"]
 
 
@@ -382,3 +495,19 @@ def test_tl9_refusals():
         with pytest.raises(ConfigError) as e:
             run_analysis(read_analysis(d))
         assert at in [p for p, _ in e.value.errors], (at, e.value.errors)
+
+
+# ------------------------------------------------------------------------------------------------------ TL10
+def test_tl10_small_cells_far_from_the_origin():
+    """Found by the first run: in cells of 0.05 mm at (20, 20) a few of 20 000 points inside were called outside, because the last step
+    of Newton's method was asked for with more digits than a coordinate of 20 has. 1 m away it was every sixth."""
+    mesh = rectangle(6, 6, 0.3, 0.3, "T6")
+    rng = np.random.default_rng(1)
+    cell = rng.integers(0, mesh.n_cells, 4000)
+    xi = rng.dirichlet(np.ones(3), 4000)[:, 1:]
+    for shift in (0.0, 20.0, 1e3):
+        far = dataclasses.replace(mesh, points=mesh.points + shift)
+        P = np.einsum("pn,pni->pi", mesh.ref.shape(xi), far.cell_points(cell))
+        spot = locate(far, P)
+        assert (spot.cell == cell).all(), (shift, int((spot.cell != cell).sum()))
+        assert np.abs(spot.xi - xi).max() < 1e-13 + 1e-15 * shift / 0.05

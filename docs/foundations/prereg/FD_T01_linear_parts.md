@@ -48,7 +48,7 @@ No existing name changes. New keys in `results.json`: `digests`; `parts` beside 
 | TL7 | forces on faces inside a T10 mesh in CalculiX (`*SECTION PRINT`) for the same nodal loads | 3 % | CalculiX sums stresses that it extrapolates to the faces; no balance is asked of it |
 | TL8 | factors used again after a change of loads only: same displacements as a new model; new after supports, springs or `forget` | 1e-11 | same matrix |
 | | digests: equal for the same case, with any name and beside other cases; different after a change of one bit in load, material or motion | equal or not | a digest has no tolerance |
-| TL9 | a file with cuts, lines, limits, combinations, JSON, printed lines and report | 1e-6 | balance |
+| TL9 | a file with cuts, lines, limits, combinations, JSON, printed lines and report | 1e-6 | the same balance as in TL1 |
 | | twenty-two wrong inputs | refused, with the place | failing closed |
 
 Falsified if a cut on any mesh differs from the loads behind it by more than rounding, or if a linear part grows with the mesh.
@@ -56,3 +56,31 @@ Falsified if a cut on any mesh differs from the loads behind it by more than rou
 ## Not here
 
 Stress categories (primary, secondary) and limits of a design code; cuts along curved surfaces; cuts through shells and frames (their section forces exist); lines through shells.
+
+## Result
+
+First run (`docs/olcumler/fd_t01_ilk_kosu.txt`): 9 of 21 tests failed. Final run: 28 tests, all passed but for one that is kept as missed.
+
+| Failed at first | Why | What was done |
+|---|---|---|
+| TL1, solids | **a real gap**: the force in an oblique cut was 1.6 % off. The layer about the cut reached the loaded face, and a load inside the layer counts only by its share. The claim "on any mesh, up to rounding" was wrong as the code stood | the layer now stops before the next support or load on a face across the cut (`ElasticModel.touched`); a cut in such a face is refused, because the force has two values there. New test with loads and supports beside the cut, a shoulder, pressure along a side, a tie of meshes that do not fit |
+| TL6 | **two gaps**. 1) `locate` called a few points inside small cells outside (15 of 20 000 in cells of 0.05 mm at (20, 20), every sixth for the same part 1 m from the origin): it asked Newton's method for more digits than the coordinates have. So a valid line was refused, and values at points could be missing in any fine mesh | coordinates are taken from the middle of the cell (TL10) |
+| | 2) the linear part beside the corner did depend on the mesh: 14 % and 5 % for the membrane part. The stress there is singular, and an integral of it along the line loses what lies in the last cell | in the plane the stress along the wall and the shear through it are taken from the forces in the wall, as in a cut: exact on every mesh |
+| TL2, moment | the limit was right, its formula in the test took the wrong lever arm | formula written for the plane of the cut: w h²/6 |
+| TL6, TL9 | `{line: …, stress: …}` was taken for two entries, as feared while it was written | a key that belongs to another entry is no name |
+| TL7, TL8 | a number with 22 characters (CalculiX reads 20); a test that held one edge at two values | tests repaired |
+
+| ID | Measured | Verdict |
+|---|---|---|
+| TL1 | below 1e-9 of the load for seven kinds of cells, five cuts, both sides; the same 0 to 3 mm from both ends, on both sides of a shoulder, in a tie | met after the repair |
+| TL2 | V, A, centroid, N of a heated bar 1e-9; M less than the parabola by w h²/6 to six digits | met |
+| TL3 | 1.3 % of the load | met |
+| TL4 | | met |
+| TL5 | around the tube 1e-7 (membrane) and 3e-5 (ends), through it 9e-7; along the hot tube 3e-11, where a mean without the radius gives 20 MPa | met |
+| TL6 | largest stress 111, 211, 585; stress along the wall 4 ± 84 MPa on all meshes, which is what statics gives; von Mises stress of the linear part within 1.6 % and 3.3 %, 0.5 % and 1.2 % between the last two | met |
+| | von Mises stress of the membrane part | **missed as registered**: 19 % and 7 %. It holds the mean of the stress *across* the wall, which no force gives; the integral converges as h^0.54 |
+| | verdicts PASS, PASS, FAIL on all meshes | met |
+| TL7 | CalculiX 708.3 / −313.0 / 509.7 for 700 / −300 / 500 (at most 1.4 % of the size of the force, 1.3 % for the moment) | met |
+| TL8, TL9, TL10 | | met |
+
+**Uncertainty of such a value.** The registered measure, smooth against raw stress, showed 1.4 % where 2.7 % were missing and 4 % where 10 % were. A second way of the integral was added: in the last cell the stress is continued from the next ones as if there could be a corner of 90° (a + b r + c r^−0.456). It has no constant that was fitted. For four corners from 60° to 135° and three meshes each, what is missing was 0.2 to 1.9 times the difference between the two ways. It is an estimate, not a bound, and it is too careful in a smooth wall with few cells (6 % with eight cells across, 1 % with sixteen).
