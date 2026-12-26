@@ -65,7 +65,7 @@ First run (`docs/olcumler/fd_c03_ilk_kosu.txt`): of the 38 tests here 5 failed. 
 | FR3 | stiffness 2.7e-15, mass 2.8e-14 against pyfe3d 0.12.3 | met |
 | FR4 | full sections at most 1.5e-4, round ones 4.7e-5; box 1.3 % (wall 1/40) and 2.8 % (1/20); tables met | met |
 | FR5, FR6, FR7 | balance, hinges, trusses, offsets | met |
-| FR8 | first frequency 1.8e-5 above; free frame, mass, spring, certified modes, B02 (static values 1.7e-13, frequency 4.8e-5) | met; second and third **missed** |
+| FR8 | first frequency 1.8e-5 above; free frame, mass, spring, certified modes, B02 (static values 1.7e-13, frequency 1.7e-5) | met; second and third **missed** |
 | FR9 | solid 0.18976, beam 0.18971 (0.02 %); shear is 3.6 % of it | met |
 | FR10, FR11 | | met |
 
