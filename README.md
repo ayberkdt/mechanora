@@ -1065,7 +1065,7 @@ python -m pytest tests/toporlogy/test_baseline.py -m baseline   # bitwise baseli
 python -m pytest tests/toporlogy -m slow                        # pre-registered sweeps and full example runs (weekly in CI)
 ```
 
-The main suite takes about an hour on two cores: 6733 tests pass, 137 are recorded failures (NumPy 2.5, 26 Dec 2026). Set
+The main suite takes about an hour on two cores: 6785 tests pass, 137 are recorded failures (NumPy 2.5, 26 Dec 2026). Set
 `OMP_NUM_THREADS=1` when several processes run.
 
 Guard rails for refactoring (`tests/toporlogy`):
