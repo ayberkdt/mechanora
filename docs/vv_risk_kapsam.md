@@ -4,7 +4,7 @@ Kaynak: `tests/toporlogy/_vv_layers.py` (dosya → katman sınıflaması elle, d
 
 | Katman | core | geometry | boundary | design | fem | solvers | optimization | optimizers | configuration | execution | post | references |
 |:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| U unit / property | 107/1336 | 7/60 | 1/11 | 16/197 | 76/865 | 24/262 | 57/685 | 16/183 | 35/389 | 13/114 | 7/91 | — |
+| U unit / property | 108/1349 | 7/60 | 1/11 | 16/197 | 77/878 | 24/262 | 57/685 | 16/183 | 36/402 | 14/127 | 7/91 | — |
 | MP material point | 70/862 | — | — | 10/150 | 37/394 | 3/52 | 24/275 | 8/127 | 8/109 | 1/13 | 4/55 | — |
 | EL element patch / quadrature | 32/364 | 2/22 | — | 3/32 | 39/465 | 3/55 | 8/101 | 4/48 | 4/55 | 2/23 | 3/40 | — |
 | AS assembly / BC / reactions | 52/634 | 1/23 | 7/77 | 4/93 | 57/674 | 11/142 | 11/188 | 3/77 | 9/141 | 2/31 | 1/20 | — |
@@ -12,7 +12,7 @@ Kaynak: `tests/toporlogy/_vv_layers.py` (dosya → katman sınıflaması elle, d
 | IS independent solver / implementation | 99/1123 | 2/14 | 1/14 | 9/159 | 89/1078 | 26/333 | 43/507 | 12/165 | 28/356 | 6/65 | 3/47 | — |
 | OG optimization / KKT / gradient | 63/717 | 1/8 | 4/40 | 27/305 | 82/857 | 12/144 | 90/894 | 36/399 | 48/536 | 14/146 | 4/69 | — |
 | E2E end-to-end geometry | 34/360 | 9/75 | — | 7/60 | 36/377 | 2/21 | 31/293 | 8/77 | 31/274 | 16/123 | 13/114 | — |
-| IC integration / compatibility | 45/456 | 3/40 | 4/30 | 18/195 | 48/484 | 5/46 | 48/476 | 17/172 | 64/637 | 31/271 | 4/35 | 1/11 |
+| IC integration / compatibility | 46/469 | 3/40 | 4/30 | 18/195 | 49/497 | 5/46 | 48/476 | 17/172 | 65/650 | 32/284 | 4/35 | 1/11 |
 | PF performance | 7/71 | — | 2/25 | 1/14 | 10/109 | 8/90 | 4/29 | 1/14 | 2/22 | 2/13 | — | — |
 
 Boş hücreler (açık risk adayı; her biri bir risk değildir, örn. `references` için çoğu katman anlamsız):
@@ -358,5 +358,6 @@ Katman sınıflaması (dosya → katmanlar):
 - `test_viscoplastic.py`: U, MP, AN
 - `test_vtu.py`: U, IC
 - `test_whole_plies.py`: U, AN, IS, IC, OG, E2E
+- `test_wrong_files.py`: U, IC
 - `test_yaml_research_responses.py`: OG, IC
 - `test_ykn_contracts.py`: U, AN, E2E

@@ -1443,6 +1443,7 @@
   "Analysis": {
    "attrs": [
     "can_refine",
+    "check_size",
     "dim",
     "heat_model",
     "is_elastic",
@@ -1453,6 +1454,11 @@
    "class": "Analysis"
   },
   "LIMITS": "<dict>",
+  "MODES": "<int>",
+  "MeshProblem": {
+   "attrs": [],
+   "class": "MeshProblem"
+  },
   "RESULTS": "<dict>",
   "SECTIONS": "<dict>",
   "TABLES": "<dict>",
@@ -1462,6 +1468,7 @@
   "support_name": "support_name(c,i)"
  },
  "toporlogy.configuration.analysis_reference": {
+  "keys_text": "keys_text(word)",
   "reference": "reference()",
   "write_reference": "write_reference(path,write)"
  },
@@ -2167,6 +2174,7 @@
   "names": "<method>",
   "normalise_name": "normalise_name(name)",
   "register": "<method>",
+  "respell": "respell(spec,known)",
   "suggest": "suggest(word,options)"
  },
  "toporlogy.configuration.resolve": {
@@ -2269,6 +2277,86 @@
   "material_value": "material_value(text,kind,system)",
   "parse_quantity": "parse_quantity(text)",
   "use": "use(system)"
+ },
+ "toporlogy.configuration.values": {
+  "DIM": "<str>",
+  "DIRECTION": "<_Direction>",
+  "Kind": {
+   "attrs": [
+    "of",
+    "says"
+   ],
+   "class": "Kind"
+  },
+  "Name": {
+   "attrs": [
+    "of",
+    "says"
+   ],
+   "class": "Name"
+  },
+  "Number": {
+   "attrs": [
+    "above",
+    "below",
+    "least",
+    "most",
+    "of",
+    "says",
+    "unit",
+    "whole"
+   ],
+   "class": "Number"
+  },
+  "Numbers": {
+   "attrs": [
+    "item",
+    "n",
+    "of",
+    "says",
+    "some",
+    "wrong"
+   ],
+   "class": "Numbers"
+  },
+  "ONE_OR_DIM": "<str>",
+  "Rows": {
+   "attrs": [
+    "item",
+    "least",
+    "of",
+    "says"
+   ],
+   "class": "Rows"
+  },
+  "TURNS": "<str>",
+  "Table": {
+   "attrs": [
+    "item",
+    "of",
+    "says",
+    "what"
+   ],
+   "class": "Table"
+  },
+  "Word": {
+   "attrs": [
+    "of",
+    "says"
+   ],
+   "class": "Word"
+  },
+  "Words": {
+   "attrs": [
+    "empty",
+    "n",
+    "of",
+    "says"
+   ],
+   "class": "Words"
+  },
+  "axis_letters": "axis_letters(value,path)",
+  "misfits": "misfits(spec,table,dim,path)"
  },
  "toporlogy.configuration.ykn": {
   "Citation": {
@@ -4868,6 +4956,7 @@
   "combine": "combine(verdicts)",
   "constraint_entry": "constraint_entry(name,value,upper,tol,source)",
   "flags_of": "flags_of(summary)",
+  "new_folder": "new_folder(parent,name,suffix)",
   "read_run": "read_run(folder)",
   "status_of": "status_of(summary)",
   "verdict_of": "verdict_of(summary)",
@@ -5500,6 +5589,7 @@
   "ElasticModel": {
    "attrs": [
     "bearing",
+    "check_constraints",
     "check_motions",
     "constraints",
     "cyclic",
@@ -5525,6 +5615,7 @@
     "spring_remote",
     "springs",
     "stiffness",
+    "supports",
     "temperature",
     "tie",
     "traction"
@@ -5660,7 +5751,7 @@
   "extrude": "extrude(mesh,height,n,start)",
   "get": "get(name)",
   "joined": "joined(a,b,tol)",
-  "mesh_outline": "mesh_outline(outline,size,element,near,growth,arc,layers,min_angle,smooth,rounds)",
+  "mesh_outline": "mesh_outline(outline,size,element,near,growth,arc,layers,min_angle,smooth,rounds,most)",
   "perturb": "perturb(mesh,amplitude,seed,curved)",
   "read_mesh": "read_mesh(path,scale)",
   "recover_stress": "recover_stress(solution,case)",
@@ -6236,6 +6327,7 @@
   "ElasticModel": {
    "attrs": [
     "bearing",
+    "check_constraints",
     "check_motions",
     "constraints",
     "cyclic",
@@ -6261,6 +6353,7 @@
     "spring_remote",
     "springs",
     "stiffness",
+    "supports",
     "temperature",
     "tie",
     "traction"
@@ -6385,7 +6478,11 @@
    "attrs": [],
    "class": "SizeField"
   },
-  "mesh_outline": "mesh_outline(outline,size,element,near,growth,arc,layers,min_angle,smooth,rounds)",
+  "TooManyCells": {
+   "attrs": [],
+   "class": "TooManyCells"
+  },
+  "mesh_outline": "mesh_outline(outline,size,element,near,growth,arc,layers,min_angle,smooth,rounds,most)",
   "quadratic": "quadratic(mesh,ends,middle)",
   "quadrilaterals": "quadrilaterals(mesh,element,ends,on_arc)"
  },

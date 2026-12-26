@@ -47,3 +47,28 @@ The table above, and the same files with the new checks: no other exception in 7
 | WF8 | terminal: exit code, place, next command; both wrong commands; all keys shown, ASCII | exact | — |
 | WF9 | estimated number of cells against the mesh, seven parts; refusal of a size a thousand times too small | within 50 %; 1 s | it only has to tell thousands from millions |
 | WF10 | `center` and `centre`; a polygon that repeats its first point; an open range | same mesh | exact |
+
+## Result (2026-12-26)
+
+First run: 9 of 15 tests; log `docs/olcumler/ga14_ilk_kosu.txt`. All six failures were mistakes in the test file: a name looked up in the wrong module (four times), an empty name counted as wrong where it is allowed, a file used after it had been overwritten; a count of values that I had guessed (944 instead of more than 1 000). The slow part then had one real failure, WF2.
+
+**WF2 was missed as registered, and it mattered:** one of the 1 500 files filled the memory until the system killed the process. One corner of a drawing had moved to 100 m, which leaves a sliver with an angle of a hundredth of a degree. The sides of such a sliver do not appear in the triangulation; the mesher halved them again and again, 6 500, 63 000, … 1.8 million pieces. My estimate of the number of cells looks at the area only and could not see it. Now every step of the mesher counts and stops (`mesh_outline(…, most=…)`, for files `solve.max_cells`), a refinement ends there with a remark, and sides that have become eight times as many are given up as nearly degenerate.
+
+| ID | Measured |
+|---|---|
+| WF1 | 7 956 files: no other exception |
+| WF2 | after the repair none in 1 500 with the registered seed, none in 1 500 with another one; the longest takes 11 s (the sliver) |
+| WF3 | 1 045 files calculated or refused with a place: no other exception |
+| WF4 | 98 % |
+| WF5 | 944 values and 16 in files, each refused at its own key |
+| WF6 | values and reserve factors exact, verdicts as registered |
+| WF7 | within the limits for 80 pairs of circles and 40 polygons |
+| WF8, WF10 | as registered |
+| WF9 | estimate within 50 % for the seven parts, refused in less than a second |
+
+**Added after the first run** (`test_wf11`, `test_wf12`):
+
+* Folders of results were named after the analysis as written: `flange v2/3` made two folders in each other, a colon fails on Windows, and two runs in the same second wrote into one folder. Names with markup are shown as text on the page.
+* The limit on the number of cells, for a size, a side, an arc, the layers of a wall and a growth of nearly nothing.
+
+**What stays:** a range can only refuse what is never right. A force of 5 kN written as 5 N, or a wrong sign, gives a clean answer to the wrong question; the summary shows loads, reactions and the deformed part for that reason.
