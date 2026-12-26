@@ -12,6 +12,7 @@ from toporlogy.configuration.registry import REGISTRY, BuildContext, ConfigError
 from toporlogy.configuration.units import UnitSystem, use
 from toporlogy.core.drawing import Outline, circle, path, polygon
 from toporlogy.execution.analyse import run_analysis
+from toporlogy.fem.mesh import ElasticProblem
 from toporlogy.geometry import Ball, Box, Cylinder, Union, read_stl, write_stl
 
 register_all()
@@ -32,7 +33,7 @@ TURNED = [{"to": [2, 0]}, {"to": [2, 3], "spline": [[1.6, 1]]}, {"to": [1, 3]}, 
 CASES = {
     "cone": ({"type": "cone", "p0": [0, 0, 0], "p1": [1, 1, 2], "r0": 0.5, "r1": 1.0}, S.Cone([0, 0, 0], [1, 1, 2], 0.5, 1.0)),
     "torus": ({"type": "torus", "center": [1, 0, 0], "ring": 1.0, "tube": 0.3, "axis": "y"}, S.Torus([1, 0, 0], [0, 1, 0], 1.0, 0.3)),
-    "drawing": ({"type": "drawing", "outline": L_SHAPE, "holes": [HOLE]}, plate()),
+    "drawing": ({"type": "drawing", "outline": L_SHAPE, "holes": [HOLE]}, S.Drawn(plate())),
     "extruded": ({"type": "extruded", "outline": L_SHAPE, "holes": HOLE, "lo": -1, "hi": 1}, S.Extruded(plate(), -1.0, 1.0)),
     "revolved": ({"type": "revolved", "outline": WALL}, S.Revolved(Outline(path((1, 0), *TURNED)))),
     "moved": ({"type": "moved", "shape": FBOX, "by": [1, 2, 3]}, S.moved(BOX, [1, 2, 3])),
@@ -122,9 +123,10 @@ def test_sf4_flange_from_a_file():
     o = run_analysis(a)
     m = o.model.mesh
     want = np.pi * ((40 ** 2 - 12 ** 2) * 10 - 6 * 3 ** 2 * 10 + 30 * (24 ** 2 + 24 * 18 + 18 ** 2) / 3 - 30 * 12 ** 2)
-    assert m.volumes().sum() == pytest.approx(want, rel=5e-3)
+    problem = ElasticProblem(m, np.eye(6))
+    assert problem.geom.dV.sum() == pytest.approx(want, rel=5e-3)
     loads = o.solution.reaction("floor", "pull")[0]
-    top = m.facet_areas(select(o.model, {"z": "max"}, True)).sum()
+    top = problem.facet_geometry(select(o.model, {"z": "max"}, True), 2)[0].dS.sum()
     assert loads[2] == pytest.approx(-10.0 * top, rel=1e-9) and top == pytest.approx(np.pi * (18 ** 2 - 12 ** 2), rel=1e-2)
     ring = select(o.model, {"set": "bore", "z": [35, 40]}, True)
     x = m.points[m.facet_nodes(ring)]
@@ -139,7 +141,7 @@ def test_sf5_voxel_domains():
         assert not errors
         d = REGISTRY.build("domain", got, BuildContext(), "domain")
         return float(np.asarray(d.frac).sum() * d.h ** d.dim)
-    assert volume([CASES["drawing"][0]], 0.05) == pytest.approx(plate().area(), rel=0.01)
+    assert volume([CASES["drawing"][0]], 0.05) == pytest.approx(plate().area, rel=0.01)
     holes = {"type": "repeated", "count": 4, "step": [1, 0, 0], "op": "cut",
              "shape": {"type": "cylinder", "p0": [0.5, 0.5, -1], "p1": [0.5, 0.5, 2], "radius": 0.25}}
     got = volume([{"type": "box", "lo": [0, 0, 0], "hi": [4, 1, 1]}, holes], 0.05)

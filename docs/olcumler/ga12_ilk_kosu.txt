@@ -1,0 +1,99 @@
+..F...............FF.                                                    [100%]
+=================================== FAILURES ===================================
+_____________________ test_sf1_same_as_in_python[drawing] ______________________
+
+name = 'drawing'
+
+    @pytest.mark.parametrize("name", list(CASES))
+    def test_sf1_same_as_in_python(name):
+        spec, want = CASES[name]
+>       P = np.random.default_rng(12).uniform(-4, 4, (4000, want.dim))
+                                                            ^^^^^^^^
+E       AttributeError: 'Outline' object has no attribute 'dim'
+
+tests/toporlogy/test_shapes_in_files.py:65: AttributeError
+_________________________ test_sf4_flange_from_a_file __________________________
+
+    def test_sf4_flange_from_a_file():
+        a = read_analysis(yaml.safe_load(FLANGE))
+        o = run_analysis(a)
+        m = o.model.mesh
+        want = np.pi * ((40 ** 2 - 12 ** 2) * 10 - 6 * 3 ** 2 * 10 + 30 * (24 ** 2 + 24 * 18 + 18 ** 2) / 3 - 30 * 12 ** 2)
+>       assert m.volumes().sum() == pytest.approx(want, rel=5e-3)
+               ^^^^^^^^^
+E       AttributeError: 'Mesh' object has no attribute 'volumes'
+
+tests/toporlogy/test_shapes_in_files.py:125: AttributeError
+____________________________ test_sf5_voxel_domains ____________________________
+
+    def test_sf5_voxel_domains():
+        def volume(shapes, h):
+            got = REGISTRY.resolve("domain", {"type": "csg", "h": h, "shapes": shapes}, "domain", errors := [])
+            assert not errors
+            d = REGISTRY.build("domain", got, BuildContext(), "domain")
+            return float(np.asarray(d.frac).sum() * d.h ** d.dim)
+>       assert volume([CASES["drawing"][0]], 0.05) == pytest.approx(plate().area(), rel=0.01)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_shapes_in_files.py:142: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/toporlogy/test_shapes_in_files.py:140: in volume
+    d = REGISTRY.build("domain", got, BuildContext(), "domain")
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/configuration/registry.py:470: in build
+    return entry.construct(ctx, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/configuration/registry.py:326: in construct
+    return fn(ctx, **kw) if self._wants_ctx else fn(**kw)
+           ^^^^^^^^^^^^^
+src/toporlogy/configuration/components/geometry.py:175: in csg_domain
+    d = G.voxelize(shape, h, padding=padding, bounds=bb, sub=sub, min_frac=min_frac, connectivity=connectivity,
+src/toporlogy/geometry.py:466: in voxelize
+    frac = coverage(shape, (gshape, h, origin), sub=sub)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+shape = <toporlogy.core.drawing.Outline object at 0x7f65254789d0>
+grid = ((60, 40), 0.05, array([0., 0.])), sub = 4, chunk = 20000
+
+    def coverage(shape: Shape, grid: Domain | tuple[tuple[int, ...], float, Sequence[float] | np.ndarray], sub: int = 4,
+                 chunk: int = 20_000) -> np.ndarray:
+        """Solid fraction of every element of ``grid`` (a Domain or (shape, h, origin)) inside ``shape``.
+    
+        Voxels whose centre is farther than half a diagonal from the surface (by the sdf bound) are 0 or 1 exactly;
+        the others are sampled with ``sub``^dim points (error ≲ 1/sub per cut voxel, much less on average).
+        """
+        if isinstance(grid, Domain):
+            gshape, h, origin = grid.shape, grid.h, grid.origin
+        else:
+            gshape, h, origin = tuple(grid[0]), float(grid[1]), np.asarray(grid[2], float)
+        dim = len(gshape)
+>       if dim != shape.dim:
+                  ^^^^^^^^^
+E       AttributeError: 'Outline' object has no attribute 'dim'
+
+src/toporlogy/geometry.py:411: AttributeError
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix NOT VERIFIED  no test of this backend was selected
+ngsolve  NOT VERIFIED  no test of this backend was selected
+============================= slowest 5 durations ==============================
+23.29s call     tests/toporlogy/test_shapes_in_files.py::test_sf4_flange_from_a_file
+0.43s call     tests/toporlogy/test_shapes_in_files.py::test_sf1_same_as_in_python[revolved]
+0.17s call     tests/toporlogy/test_shapes_in_files.py::test_sf2_lengths_with_units
+0.13s call     tests/toporlogy/test_shapes_in_files.py::test_sf7_surface_beside_the_file
+0.06s call     tests/toporlogy/test_shapes_in_files.py::test_sf1_same_as_in_python[extruded]
+=========================== short test summary info ============================
+FAILED tests/toporlogy/test_shapes_in_files.py::test_sf1_same_as_in_python[drawing]
+FAILED tests/toporlogy/test_shapes_in_files.py::test_sf4_flange_from_a_file
+FAILED tests/toporlogy/test_shapes_in_files.py::test_sf5_voxel_domains - Attr...
+3 failed, 18 passed in 25.20s
+
+real	0m36.544s
+user	0m21.744s
+sys	0m0.840s

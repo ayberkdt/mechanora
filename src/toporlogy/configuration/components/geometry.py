@@ -86,7 +86,7 @@ def register_geometry() -> None:
     def drawing(outline: Any, holes: Any = None, op: str = "add") -> Any:
         """Plane part with a drawn outline and holes (2-D): polygon with round corners, path with lines, arcs and
         splines, circle, ellipse, slot (toporlogy.configuration.drawings)."""
-        return _op(drawn(outline, holes), op)
+        return _op(S.Drawn(drawn(outline, holes)), op)
 
     def extruded(outline: Any, lo: float, hi: float, holes: Any = None, op: str = "add") -> Any:
         """A drawing in x, y between z = lo and z = hi (another direction: inside a shape turned)."""

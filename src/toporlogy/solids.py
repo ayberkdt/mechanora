@@ -24,7 +24,7 @@ from toporlogy.core.drawing import Outline, polygon, side_distance
 from toporlogy.geometry import Polygon, Shape, Union, _inside_by_parity, read_stl
 from toporlogy.references import cite
 
-__all__ = ["Blended", "Cone", "Extruded", "Grown", "Hollow", "Placed", "Revolved", "Torus",
+__all__ = ["Blended", "Cone", "Drawn", "Extruded", "Grown", "Hollow", "Placed", "Revolved", "Torus",
            "TriangleSurface", "mirrored", "moved", "pattern", "scaled", "turned"]
 
 
@@ -226,6 +226,21 @@ class Cone(Shape):
 
 def _outline(profile: Outline | Polygon) -> Outline:
     return Outline(polygon(profile.V.tolist())) if isinstance(profile, Polygon) else profile
+
+
+class Drawn(Shape):
+    """A drawing as a plane shape (2-D), to be joined, cut, moved and put on a grid like the others."""
+
+    dim = 2
+
+    def __init__(self, profile: Outline | Polygon) -> None:
+        self.profile = _outline(profile)
+
+    def sdf(self, P: np.ndarray) -> np.ndarray:
+        return self.profile.signed_distance(np.asarray(P, float))
+
+    def bbox(self) -> tuple[np.ndarray, np.ndarray]:
+        return self.profile.bbox()
 
 
 class Extruded(Shape):
