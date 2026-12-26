@@ -968,6 +968,24 @@ _BENCHMARK_ROWS: tuple[tuple[str, ...], ...] = (
         '1e-12 of the matrix, 1e-10 of the displacements',
         'fast',
     ),
+    (
+        'linear_systems_of_every_class',
+        'analytic',
+        'test_linear_system.py::test_s01_1_every_method_that_fits',
+        'solutions of spd, Hermitian, indefinite, complex symmetric and non-symmetric systems from problems of the library',
+        'known solutions; definiteness against eigenvalues, null spaces against the pseudo-inverse',
+        'backward error 1e-10 (elimination), 1e-8 (iterations)',
+        'fast',
+    ),
+    (
+        'flexible_gmres',
+        'analytic',
+        'test_linear_system.py::test_s02_1_smallest_residual',
+        'residual after each step, real and complex',
+        'dense least squares over the Krylov space; SciPy gmres',
+        '1e-9; 1e-6',
+        'fast',
+    ),
 )
 BENCHMARKS: tuple[Benchmark, ...] = tuple(Benchmark(r[0], r[1], T + r[2], *r[3:])
                                           for r in _BENCHMARK_ROWS)

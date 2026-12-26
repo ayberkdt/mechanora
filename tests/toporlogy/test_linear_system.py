@@ -301,7 +301,7 @@ def test_s01_6_definite_or_not():
         assert (r.status == "converged") is want and (want or r.status == "not definite"), (i, r.status, r.reason, np.linalg.eigvalsh(A)[:2])
         seen[want] += 1
         if i % 3:
-            assert (symmetric_pivots(A).min() > 0) is want or not want
+            assert bool(symmetric_pivots(A).min() > 0) is want
     assert min(seen.values()) > 100, seen
     A, B = np.diag([4.0, 3.0, 5.0, 2.0]), np.array([[1.0, 0, 2, 1], [0, 1, 1, 0]])
     block = np.block([[A, B.T], [B, np.zeros((2, 2))]])
@@ -338,7 +338,7 @@ def test_s01_7_no_false_success():
         _ = r.x
     # an operator whose products are off by 1e-5 of themselves
     noise = RNG(1)
-    wrong = spla.LinearOperator(A.shape, matvec=lambda v: (A @ v) * (1 + 1e-5 * noise.normal(size=A.shape[0])), dtype=float)
+    wrong = spla.LinearOperator(A.shape, matvec=lambda v: (A @ v.reshape(-1)) * (1 + 1e-5 * noise.normal(size=A.shape[0])), dtype=float)
     with pytest.raises(ValueError, match="differs"):
         LinearSolver(wrong, "spd", "fgmres")
     s = LinearSolver(wrong, "general", "fgmres", tolerance=1e-12, max_iterations=400)
@@ -550,3 +550,20 @@ def test_s02_6_iterations_and_size():
     rows = np.array(rows)
     print("cells 16, 32, 64: jacobi", rows[:, 0].tolist(), "multigrid", rows[:, 1].tolist())
     assert rows[2, 0] / rows[0, 0] > 2.5 and rows[2, 1] / rows[0, 1] < 1.6 and rows[2, 1] < 0.4 * rows[2, 0]
+
+
+def test_s02_6b_with_more_than_one_level():
+    """Written after the first run: up to 64 cells multigrid has one level, which is a direct solution, so the check above says
+    nothing about it. Here every size has at least two."""
+    rows = []
+    for n in (96, 192, 384):
+        q = rectangle(n, n)
+        h = HeatProblem(q)
+        inner = np.setdiff1d(np.arange(h.ndof), q.boundary_nodes())
+        A, load = sp.csr_matrix(h.K[inner][:, inner]), h.body_force([1.0])[inner]
+        M = SmoothedAggregation(A, np.ones((len(inner), 1)), 1, points=q.points[inner])
+        assert len(M.sizes) >= 2, (n, M.sizes)
+        rows.append([solve_linear(A, load, "spd", "cg", preconditioner=p, tolerance=1e-9).report.iterations for p in ("jacobi", M)])
+    rows = np.array(rows)
+    print("cells 96, 192, 384: jacobi", rows[:, 0].tolist(), "multigrid", rows[:, 1].tolist())
+    assert rows[2, 0] / rows[0, 0] > 2.5 and rows[2, 1] / rows[0, 1] < 1.6 and rows[2, 1] < 0.1 * rows[2, 0]

@@ -7,9 +7,9 @@ Kaynak `audit.json` ve `plan/06_BACKLOG/tasks.json`; yeniden üretim `python tes
 | Sınıf | Anlamı | Önce | Şimdi |
 |:---|:---|---:|---:|
 | MISSING | yok | 18 | 18 |
-| PARTIAL | bir bölümü var | 56 | 53 |
+| PARTIAL | bir bölümü var | 56 | 51 |
 | EXISTING_NOT_VERIFIED | var, bağımsız kanıtı yok | 0 | 0 |
-| EXISTING_VERIFIED | var ve bağımsız kanıtı var | 10 | 13 |
+| EXISTING_VERIFIED | var ve bağımsız kanıtı var | 10 | 15 |
 | NOT_APPLICABLE | bu depoya uygun değil | 0 | 0 |
 
 EXISTING_VERIFIED kapalı biçim, üretilmiş çözüm, yayımlanmış sayı ya da başka bir kodla karşılaştırma demektir; ölçümle doğrulama demek değildir.
@@ -19,14 +19,14 @@ EXISTING_VERIFIED kapalı biçim, üretilmiş çözüm, yayımlanmış sayı ya 
 | Kapı | Hedef | Biten iş | Durum |
 |:---|:---|---:|:---|
 | G0 | denetim, ortak sözleşme, kıyas şeması | 3 / 3 | açık |
-| G1 | temel: eleman, çözücü, malzeme noktası, doğrusal parça | 2 / 8 | kapalı |
+| G1 | temel: eleman, çözücü, malzeme noktası, doğrusal parça | 4 / 8 | kapalı |
 | G2 | mekanik doğruluk: doğrusal olmama, burkulma, kabuk, yorulma ve kırılmanın başlangıcı | 3 / 24 | kapalı |
 | G3 | dinamik ve ölçek | 3 / 21 | kapalı |
 | G4 | akustik, aeroelastisite, ısı-yapı bağı | 0 / 15 | kapalı |
 | G5 | tasarım | 1 / 11 | kapalı |
 | G6 | tam doğrulama ve altı gösterim | 1 / 2 | kapalı |
 
-Önkoşulları bitmiş işler, planın sırasıyla: C03, S01, V03, V04, C04, C05, M02, M03, M06, C07.
+Önkoşulları bitmiş işler, planın sırasıyla: C03, T01, V03, V04, C04, C05, M02, M03, M06, S03, S04, C07.
 
 ## Denetimde koşulan iddialar
 
@@ -153,27 +153,31 @@ G3 · **PARTIAL** · önkoşul: C01, C02
 
 ## WP02 — High-performance Solvers & Numerical Linear Algebra
 
-6 PARTIAL, 1 EXISTING_VERIFIED.
+4 PARTIAL, 3 EXISTING_VERIFIED.
 
 ### S01 — Solver contract, matrix class ve residual
 
-G1 · **PARTIAL** · önkoşul: C01, V02
+G1 · **PARTIAL → EXISTING_VERIFIED** · önkoşul: C01, V02
 
-- **Var:** Geriye dönük hata (norm ve bileşen), koşul kestirimi, 'ileri doğruluk kanıtlanmadı' ayrımı; yapısı bildirilen matrisin denetimi; doğrudan, Krylov, çok ızgara ve eyer çözücülerinin ayrı raporları.
-- **Eksik:** beş ayrı rapor tipi var, ortak bir sözleşme yok; karmaşık matris, sıfır sağ taraf ve bilinen boş uzay ortak yoldan geçmiyor.
-- Kod: `solvers/diagnostics.py:solve_report`, `solvers/diagnostics.py:krylov_solve`, `fem/mesh/linear.py:Factorization`, `solvers/saddle.py:saddle_solve`, `solvers/amg.py:conjugate_gradients`
-- Test: `test_solver_diagnostics.py`, `test_mesh_factorization.py`, `test_saddle.py`, `test_residual.py`
+- **Var:** Matris sınıfını denetleyen tek çözücü kapısı (gerçek, karmaşık, simetrik, simetrik olmayan, bilinen boş uzay, sıfır yük), geriye dönük hataya bağlı kabul, tekil ve belirsiz matrisin bildirilmesi, eski beş raporun ortak rapora çevrilmesi; ortak yapı bu kapıdan çözüyor, parça çözümü ve `analyse` raporu taşıyor.
+- **Eksik:** büyük ağların iç içe bölmeli çarpanlaması kendi nesnesinde kalıyor (raporu çevriliyor); `Factorization(A, 'spd')` belirsiz matrisi hâlâ sessizce çözüyor (L2c).
+- **Bu programda:** Tek kapı, tek rapor: bildirilen sınıf denetleniyor, uymayan yöntem reddediliyor, çözülmemiş sistemin cevabı okunamıyor. Altı gerçek matriste doğrudan çözüm 1,6e-16, yineleme en çok 4,3e-9 geriye dönük hata; 300 rastgele matriste tanımlılık kararı özdeğerlerle aynı. Karar: PASS.
+- Dilim: [FD_S01_solvers](../foundations/prereg/FD_S01_solvers.md)
+- Kod: `solvers/linear_system.py:LinearSolver`, `solvers/linear_system.py:LinearReport`, `solvers/linear_system.py:common_report`, `solvers/diagnostics.py:krylov_solve`, `fem/mesh/linear.py:Factorization`, `solvers/saddle.py:saddle_solve`, `solvers/amg.py:conjugate_gradients`
+- Test: `test_linear_system.py`, `test_solver_diagnostics.py`, `test_mesh_factorization.py`, `test_saddle.py`, `test_residual.py`
 - İddia: `mesh_factorisation`
 - Eski dilimler: SE2, SE9
 
 ### S02 — Robust Krylov ve preconditioner
 
-G1 · **PARTIAL** · önkoşul: S01, C02
+G1 · **PARTIAL → EXISTING_VERIFIED** · önkoşul: S01, C02
 
-- **Var:** CG, MINRES, GMRES, BiCGSTAB yapıya göre kabul ya da reddedilir; u-p için blok köşegen ve blok üçgen önkoşullayıcı; elastisite için kümelemeli çok ızgara.
-- **Eksik:** yöntemi matrisin sınıfına göre seçen tek kapı yok; değişken önkoşullayıcılı (esnek) GMRES yok.
-- Kod: `solvers/diagnostics.py:krylov_solve`, `solvers/saddle.py:block_diagonal_preconditioner`, `solvers/saddle.py:block_triangular_preconditioner`, `solvers/amg.py:SmoothedAggregation`
-- Test: `test_solver_diagnostics.py`, `test_saddle.py`, `test_multigrid.py`
+- **Var:** Sınıfa göre yöntem seçimi, esnek GMRES (gerçek ve karmaşık, bellek sınırı, yeniden başlatma ve durma bildirimi), önkoşullayıcının tanımlılık denetimi; CG, MINRES, u-p için blok önkoşullayıcılar, elastisite için çok ızgara.
+- **Eksik:** karmaşık ve belirsiz sistemler için eksik çarpan dışında önkoşullayıcı yok.
+- **Bu programda:** Sınıfa göre CG, MINRES ya da esnek GMRES seçiliyor; ilgilenilen büyüklükler doğrudan çözümle en çok 1,3e-9 ayrı (hedef 1e-6). Adımdan adıma değişen önkoşullayıcıyla esnek GMRES 6e-11'e iniyor, SciPy'nin GMRES'i 2e-11 bildirirken gerçek kalan 0,24. Karar: PASS.
+- Dilim: [FD_S01_solvers](../foundations/prereg/FD_S01_solvers.md)
+- Kod: `solvers/linear_system.py:flexible_gmres`, `solvers/linear_system.py:LinearSolver`, `solvers/diagnostics.py:krylov_solve`, `solvers/saddle.py:block_diagonal_preconditioner`, `solvers/amg.py:SmoothedAggregation`
+- Test: `test_linear_system.py`, `test_solver_diagnostics.py`, `test_saddle.py`, `test_multigrid.py`
 - İddia: `large_models`
 - Eski dilimler: GA6
 

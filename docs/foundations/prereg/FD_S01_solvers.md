@@ -42,3 +42,36 @@ What does not change: the numbers of existing solvers. `Factorization(A, "spd")`
 | S02-6 | conjugate gradients on 16, 32, 64 cells along a side, with the diagonal and with multigrid | the first grows by more than 2.5, the second by less than 1.6 | the condition grows like the square of the cells along a side, the iterations like its root: 4 in theory |
 
 Falsified if a status "converged" is found for an x that does not solve the system, or if a class of matrix needs its own report.
+
+## Result
+
+First run (`docs/olcumler/fd_s01_ilk_kosu.txt`): 18 of 22 passed. Of the four failures one was a mistake of the test (a NumPy truth value compared by identity) and three were faults of the module, found by the checks that were meant for them:
+
+* a free body declared positive definite was called "not definite" instead of "singular": what elimination leaves of a singular matrix has any sign, and the bound for a negative pivot, n ε, was too tight. It is 100 n ε now;
+* five rounds of scaling are too few when the units of the unknowns differ by twelve decades (a largest entry of 0.29 remained); twelve rounds, which end early as a rule;
+* the adapter for the iteration report did not name multigrid when it had a single level.
+
+After the repairs 22 passed; one check was added (S02-6b); 23 passed, the same with the oldest supported versions after a second mistake of the test, which only SciPy 1.12 showed.
+
+| ID | Measured | Verdict |
+|---|---|---|
+| S01-1 | elimination: backward error at most 1.6e-16 for all six matrices; iterations: at most 4.3e-9; error of x within the bound; adjoint and complex load too | met |
+| S01-2 | zero for every class and method | met |
+| S01-3 | "singular" (condition 7e17) without the motions; with them the pseudo-inverse to 1e-7 for elimination, conjugate gradients and MINRES; the load that is not balanced and the broken chains reported | met after the repair |
+| S01-4 | twelve decades of units: error 1.6e-14 to 2.6e-13 | met after the repair |
+| S01-5 | every wrong class, method and preconditioner refused or reported | met |
+| S01-6 | 300 of 300 as the eigenvalues say; the matrix of L2c "not definite" | met after the test was repaired |
+| S01-7 | the factor that is off by 1e-5 is repaired by corrections, the one off by 0.7 "inaccurate"; noise, five iterations and overflow are reported; x cannot be read | met |
+| S01-8 | errors equal to those of the test; a stopped and a wrong solution are not ok | met |
+| S01-9 | reports present, displacements of the two ways equal to 1e-10 | met after the repair |
+| S02-1 | the smallest residual of the space to 1e-9, real and complex; SciPy's estimates to 1e-6 | met |
+| S02-2 | flexible: 19 steps, true residual 6.2e-11. SciPy's GMRES with the same changing preconditioner says 2.0e-11, and its true residual is 0.24 | met |
+| S02-3 | 5 iterations with one restart and with none; bytes as worked out by hand; the circle: "stagnated" after 10 steps, solved with 30 | met |
+| S02-4 | as in the table | met |
+| S02-5 | between 6.4e-15 and 1.3e-9 (pressure of the mixed form) | met |
+| S02-6 | with the diagonal 22, 46, 93 iterations; with multigrid 1, 1, 1 | met, **but it says nothing about multigrid**: up to 64 cells it has a single level, and that is a direct solution |
+| S02-6b | (written after the first run) 96, 192, 384 cells, at least two levels: 140, 281, 565 iterations with the diagonal, 11, 12, 14 with multigrid | met |
+
+L2c stays an expected failure: it asks for an exception from `Factorization`, whose behaviour is part of the nonlinear path and was not changed. Whoever needs the refusal has the front.
+
+Not covered: a preconditioner for complex or indefinite systems beyond incomplete factors and the block preconditioner of the mixed form; matrix-free elasticity (task S03); the nested dissection of large meshes keeps its own object, whose report is translated.

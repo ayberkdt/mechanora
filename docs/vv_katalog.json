@@ -1441,6 +1441,28 @@
    "runtime": "fast",
    "validation": "code verification",
    "note": ""
+  },
+  {
+   "id": "linear_systems_of_every_class",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_linear_system.py::test_s01_1_every_method_that_fits",
+   "quantity": "solutions of spd, Hermitian, indefinite, complex symmetric and non-symmetric systems from problems of the library",
+   "reference": "known solutions; definiteness against eigenvalues, null spaces against the pseudo-inverse",
+   "tolerance": "backward error 1e-10 (elimination), 1e-8 (iterations)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "flexible_gmres",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_linear_system.py::test_s02_1_smallest_residual",
+   "quantity": "residual after each step, real and complex",
+   "reference": "dense least squares over the Krylov space; SciPy gmres",
+   "tolerance": "1e-9; 1e-6",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
   }
  ],
  "materials": [

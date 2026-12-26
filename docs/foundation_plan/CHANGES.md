@@ -6,3 +6,7 @@ Planın kapsamında değişen imza, girdi ve sayılar. Yeni eklenenler burada de
 |:---|:---|:---|:---|
 | [C01](../foundations/prereg/FD_C01_structure.md) | `fem.mesh.model.ElasticModel` | özel `_reduce(cases)` artık herkese açık `reduce(cases)`; yeni `unknowns`, `fingerprint`, `kind`, `grounded` | ortak sözleşme |
 | C01 | `fem.modal_analysis.structural_model` | her `LinearStructure` nesnesini de alır; seçim olmayan koşulu açık hatayla reddeder | ortak sözleşme |
+| [S01](../foundations/prereg/FD_S01_solvers.md) | `fem.structure.static_solution` | doğrusal çözüm `LinearSolver` üzerinden; yeni `method`; `info["solve"]` ortak raporu taşıyor; yeterince doğru olmayan çözüm `NotSolved` ile reddediliyor | ortak çözücü sözleşmesi |
+| S01 | `fem.mesh.model.ElasticModel.solve` | sayılar aynı; `info["solve"]` ortak raporu ekliyor | ortak rapor |
+| S01 | `execution.analyse` | sonuç dosyasının `solver` bölümünde yeni `status` ve `backward_error`; raporda "backward error" | ortak rapor |
+| S01 | `solvers.diagnostics.krylov_solve` | `LinearOperator` da alıyor (simetrisi burada denetlenemez) | ortak çözücü sözleşmesi |

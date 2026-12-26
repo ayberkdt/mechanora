@@ -33,8 +33,8 @@ flowchart LR
   C02["C02 Element assembly, integration ve invariants"]:::done
   C03["C03 Beam, bar ve axisymmetric elemanlar"]:::none
   M01["M01 Constitutive protocol, history ve tangent"]:::done
-  S01["S01 Solver contract, matrix class ve residual"]:::partly
-  S02["S02 Robust Krylov ve preconditioner"]:::partly
+  S01["S01 Solver contract, matrix class ve residual"]:::done
+  S02["S02 Robust Krylov ve preconditioner"]:::done
   T01["T01 Tek modelden doğrusal parça ve yük durumları"]:::partly
   V03["V03 Independent solver adapter and reproducible runs"]:::partly
   V04["V04 Experimental data acquisition and calibration protocol"]:::partly
@@ -111,8 +111,8 @@ flowchart LR
   C01["C01 Ortak model, field ve operatör sözleşmesi"]:::done
   C02["C02 Element assembly, integration ve invariants"]:::done
   M01["M01 Constitutive protocol, history ve tangent"]:::done
-  S01["S01 Solver contract, matrix class ve residual"]:::partly
-  S02["S02 Robust Krylov ve preconditioner"]:::partly
+  S01["S01 Solver contract, matrix class ve residual"]:::done
+  S02["S02 Robust Krylov ve preconditioner"]:::done
   T01["T01 Tek modelden doğrusal parça ve yük durumları"]:::partly
   C04["C04 Plaka/kabuk ve solid-shell eleman kalitesi"]:::partly
   C05["C05 Graded ve yüksek kaliteli body-fitted mesh"]:::partly
@@ -210,7 +210,7 @@ flowchart LR
   C02["C02 Element assembly, integration ve invariants"]:::done
   C03["C03 Beam, bar ve axisymmetric elemanlar"]:::none
   M01["M01 Constitutive protocol, history ve tangent"]:::done
-  S01["S01 Solver contract, matrix class ve residual"]:::partly
+  S01["S01 Solver contract, matrix class ve residual"]:::done
   T01["T01 Tek modelden doğrusal parça ve yük durumları"]:::partly
   V03["V03 Independent solver adapter and reproducible runs"]:::partly
   V04["V04 Experimental data acquisition and calibration protocol"]:::partly
@@ -300,7 +300,7 @@ flowchart LR
   D01 --> L06
   H02 --> L06
   C02["C02 Element assembly, integration ve invariants"]:::done
-  S02["S02 Robust Krylov ve preconditioner"]:::partly
+  S02["S02 Robust Krylov ve preconditioner"]:::done
   C05["C05 Graded ve yüksek kaliteli body-fitted mesh"]:::partly
   M04["M04 Time-dependent plastic, viscoelastic ve creep"]:::done
   H01["H01 Thermal operators and temperature-dependent materials"]:::partly

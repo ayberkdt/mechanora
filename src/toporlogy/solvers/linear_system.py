@@ -121,7 +121,7 @@ class LinearSolution:
 
 # ---------------------------------------------------------------------------------------------------- scale and errors
 @cite("ruiz_2001", note="square roots of the largest entries of rows and columns, repeated")
-def equilibrated(A: sp.csr_matrix, symmetric: bool, rounds: int = 5) -> tuple[sp.csr_matrix, np.ndarray, np.ndarray]:
+def equilibrated(A: sp.csr_matrix, symmetric: bool, rounds: int = 12) -> tuple[sp.csr_matrix, np.ndarray, np.ndarray]:
     """(R A C, r, c): the matrix with largest entries near one in every row and column; r = c for a ``symmetric`` one.
     The factors are powers of two, so nothing is rounded."""
     B = sp.csr_matrix(A).copy()
@@ -202,12 +202,15 @@ def flexible_gmres(A: Any, b: np.ndarray, M: Callable[[np.ndarray], np.ndarray] 
             if not (np.isfinite(z).all() and np.isfinite(w).all()):
                 return x, "not_finite", done, cycles, history
             Z[j] = z
-            size = float(np.linalg.norm(w))
-            for _ in range(2):                                                            # twice is enough
-                h = V[:j + 1].conj() @ w
-                w = w - h @ V[:j + 1]
-                H[:j + 1, j] += h
-            H[j + 1, j] = np.linalg.norm(w)
+            with np.errstate(over="ignore", invalid="ignore"):                            # looked at below
+                size = float(np.linalg.norm(w))
+                for _ in range(2):                                                        # twice is enough
+                    h = V[:j + 1].conj() @ w
+                    w = w - h @ V[:j + 1]
+                    H[:j + 1, j] += h
+                H[j + 1, j] = np.linalg.norm(w)
+            if not np.isfinite(H[:j + 2, j]).all():
+                return x, "not_finite", done, cycles, history
             exact = bool(abs(H[j + 1, j]) <= 1e-14 * size)
             if not exact:
                 V[j + 1] = w / H[j + 1, j]
@@ -340,7 +343,7 @@ class LinearSolver:
             if self.kind == "spd" and not k:
                 self._lu = symmetric_factor(B)
                 p = np.real(self._lu.U.diagonal())
-                if (p < -n * _EPS).any():
+                if (p < -100.0 * n * _EPS).any():                      # what is left of a singular matrix has any sign
                     self._failed = ("not definite", f"declared spd, but {int((p < 0).sum())} pivot(s) of the scaled "
                                     f"matrix are negative, down to {p.min():.1e}")
                     return
@@ -579,7 +582,7 @@ def common_report(result: Any, A: Any, b: Any, x: Any = None, kind: str = "gener
         out.null_space = int(bool(getattr(result, "gauge", False)))
     elif isinstance(result, IterationReport):
         out.method, out.iterations, out.history = "cg", result.iterations, list(result.history)
-        out.preconditioner = "multigrid" if len(result.levels) > 1 else ""
+        out.preconditioner = "multigrid" if result.levels else ""
         out.setup_s, out.solve_s = result.setup_s, result.solve_s
     elif isinstance(result, SolveReport):
         out.method, out.condition, limit = "", result.condition, DIRECT_TOL

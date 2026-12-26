@@ -262,17 +262,20 @@
   },
   "S01": {
    "before": "PARTIAL",
-   "now": "PARTIAL",
-   "has": "Geriye dönük hata (norm ve bileşen), koşul kestirimi, 'ileri doğruluk kanıtlanmadı' ayrımı; yapısı bildirilen matrisin denetimi; doğrudan, Krylov, çok ızgara ve eyer çözücülerinin ayrı raporları",
-   "missing": "beş ayrı rapor tipi var, ortak bir sözleşme yok; karmaşık matris, sıfır sağ taraf ve bilinen boş uzay ortak yoldan geçmiyor",
+   "now": "EXISTING_VERIFIED",
+   "has": "Matris sınıfını denetleyen tek çözücü kapısı (gerçek, karmaşık, simetrik, simetrik olmayan, bilinen boş uzay, sıfır yük), geriye dönük hataya bağlı kabul, tekil ve belirsiz matrisin bildirilmesi, eski beş raporun ortak rapora çevrilmesi; ortak yapı bu kapıdan çözüyor, parça çözümü ve `analyse` raporu taşıyor",
+   "missing": "büyük ağların iç içe bölmeli çarpanlaması kendi nesnesinde kalıyor (raporu çevriliyor); `Factorization(A, 'spd')` belirsiz matrisi hâlâ sessizce çözüyor (L2c)",
    "code": [
-    "solvers/diagnostics.py:solve_report",
+    "solvers/linear_system.py:LinearSolver",
+    "solvers/linear_system.py:LinearReport",
+    "solvers/linear_system.py:common_report",
     "solvers/diagnostics.py:krylov_solve",
     "fem/mesh/linear.py:Factorization",
     "solvers/saddle.py:saddle_solve",
     "solvers/amg.py:conjugate_gradients"
    ],
    "tests": [
+    "test_linear_system.py",
     "test_solver_diagnostics.py",
     "test_mesh_factorization.py",
     "test_saddle.py",
@@ -285,20 +288,24 @@
     "SE2",
     "SE9"
    ],
-   "slice": ""
+   "slice": "FD_S01_solvers",
+   "decision": "PASS",
+   "result": "Tek kapı, tek rapor: bildirilen sınıf denetleniyor, uymayan yöntem reddediliyor, çözülmemiş sistemin cevabı okunamıyor. Altı gerçek matriste doğrudan çözüm 1,6e-16, yineleme en çok 4,3e-9 geriye dönük hata; 300 rastgele matriste tanımlılık kararı özdeğerlerle aynı."
   },
   "S02": {
    "before": "PARTIAL",
-   "now": "PARTIAL",
-   "has": "CG, MINRES, GMRES, BiCGSTAB yapıya göre kabul ya da reddedilir; u-p için blok köşegen ve blok üçgen önkoşullayıcı; elastisite için kümelemeli çok ızgara",
-   "missing": "yöntemi matrisin sınıfına göre seçen tek kapı yok; değişken önkoşullayıcılı (esnek) GMRES yok",
+   "now": "EXISTING_VERIFIED",
+   "has": "Sınıfa göre yöntem seçimi, esnek GMRES (gerçek ve karmaşık, bellek sınırı, yeniden başlatma ve durma bildirimi), önkoşullayıcının tanımlılık denetimi; CG, MINRES, u-p için blok önkoşullayıcılar, elastisite için çok ızgara",
+   "missing": "karmaşık ve belirsiz sistemler için eksik çarpan dışında önkoşullayıcı yok",
    "code": [
+    "solvers/linear_system.py:flexible_gmres",
+    "solvers/linear_system.py:LinearSolver",
     "solvers/diagnostics.py:krylov_solve",
     "solvers/saddle.py:block_diagonal_preconditioner",
-    "solvers/saddle.py:block_triangular_preconditioner",
     "solvers/amg.py:SmoothedAggregation"
    ],
    "tests": [
+    "test_linear_system.py",
     "test_solver_diagnostics.py",
     "test_saddle.py",
     "test_multigrid.py"
@@ -309,7 +316,9 @@
    "earlier": [
     "GA6"
    ],
-   "slice": ""
+   "slice": "FD_S01_solvers",
+   "decision": "PASS",
+   "result": "Sınıfa göre CG, MINRES ya da esnek GMRES seçiliyor; ilgilenilen büyüklükler doğrudan çözümle en çok 1,3e-9 ayrı (hedef 1e-6). Adımdan adıma değişen önkoşullayıcıyla esnek GMRES 6e-11'e iniyor, SciPy'nin GMRES'i 2e-11 bildirirken gerçek kalan 0,24."
   },
   "T01": {
    "before": "PARTIAL",

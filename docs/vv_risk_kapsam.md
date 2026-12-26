@@ -4,12 +4,12 @@ Kaynak: `tests/toporlogy/_vv_layers.py` (dosya → katman sınıflaması elle, d
 
 | Katman | core | geometry | boundary | design | fem | solvers | optimization | optimizers | configuration | execution | post | references |
 |:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| U unit / property | 113/1402 | 7/60 | 2/21 | 16/197 | 82/931 | 26/292 | 58/690 | 16/183 | 40/450 | 15/140 | 7/91 | — |
+| U unit / property | 114/1419 | 7/60 | 2/21 | 16/197 | 83/948 | 27/309 | 58/690 | 16/183 | 40/450 | 15/140 | 7/91 | — |
 | MP material point | 70/862 | — | — | 10/150 | 37/394 | 3/52 | 24/275 | 8/127 | 9/121 | 2/25 | 4/55 | — |
 | EL element patch / quadrature | 34/392 | 2/22 | — | 3/32 | 41/493 | 4/74 | 8/101 | 4/48 | 6/83 | 3/32 | 3/40 | — |
-| AS assembly / BC / reactions | 54/653 | 1/23 | 8/87 | 4/93 | 59/693 | 11/142 | 11/188 | 3/77 | 10/150 | 3/40 | 1/20 | — |
-| AN analytical / MMS | 143/1691 | 3/28 | 1/11 | 13/205 | 134/1488 | 28/333 | 71/828 | 18/228 | 44/517 | 14/132 | 4/59 | — |
-| IS independent solver / implementation | 102/1161 | 2/14 | 2/24 | 9/159 | 92/1116 | 27/352 | 43/507 | 12/165 | 30/384 | 7/74 | 3/47 | — |
+| AS assembly / BC / reactions | 55/670 | 1/23 | 8/87 | 4/93 | 60/710 | 12/159 | 11/188 | 3/77 | 10/150 | 3/40 | 1/20 | — |
+| AN analytical / MMS | 144/1708 | 3/28 | 1/11 | 13/205 | 135/1505 | 29/350 | 71/828 | 18/228 | 44/517 | 14/132 | 4/59 | — |
+| IS independent solver / implementation | 103/1178 | 2/14 | 2/24 | 9/159 | 93/1133 | 28/369 | 43/507 | 12/165 | 30/384 | 7/74 | 3/47 | — |
 | OG optimization / KKT / gradient | 64/722 | 1/8 | 4/40 | 27/305 | 83/862 | 12/144 | 91/899 | 36/399 | 49/541 | 14/146 | 4/69 | — |
 | E2E end-to-end geometry | 35/365 | 9/75 | — | 7/60 | 37/382 | 2/21 | 32/298 | 8/77 | 33/291 | 17/135 | 13/114 | — |
 | IC integration / compatibility | 51/522 | 3/40 | 5/40 | 18/195 | 54/550 | 7/76 | 49/481 | 17/172 | 70/704 | 33/297 | 4/35 | 1/11 |
@@ -191,6 +191,7 @@ Katman sınıflaması (dosya → katmanlar):
 - `test_lengthscale.py`: U, OG
 - `test_limits_have_reasons.py`: U, IC
 - `test_linear_elastic.py`: U, MP
+- `test_linear_system.py`: U, AN, IS, AS
 - `test_local_iterations.py`: MP, AN, AS
 - `test_locate_zero.py`: AN
 - `test_manufacturing.py`: U, OG
