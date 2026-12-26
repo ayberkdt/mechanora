@@ -63,6 +63,12 @@ limit asks for the smallest one that is allowed: ``{buckling: push, lower: 3}``.
 of the part without loads, ``modes: {number: 4, under: pull}`` those while a case acts
 (:mod:`toporlogy.fem.mesh.stability`).
 
+**Strength.** ``material: {…, strength: {tension: 240 MPa, compression: 820 MPa}}`` and a limit ``{failure:
+mohr_coulomb, safety: 2}`` compare every place with the strengths of its own material. The value is the index of
+:mod:`toporlogy.optimization.strength`: 1 where the material fails, and its inverse the factor by which the loads may
+grow. Without strengths ``von_mises`` and ``tresca`` take ``yield``. A strength that is missing makes the verdict
+UNVERIFIED.
+
 **Places.** ``where`` is the name of a side, face or set, a list of names, or a mapping: ``{x: min}``, ``{y: 12.5}``,
 ``{z: [0, 5]}``, ``{x: [80, max]}``, ``{set: bore, z: 5}`` (all given conditions together) or
 ``{shape: {type: cylinder, …}}`` for the faces on the surface of a shape. Several parts:
@@ -119,6 +125,7 @@ from toporlogy.fem.mesh.planar import SizeField, TooManyCells, mesh_outline
 from toporlogy.fem.mesh.sections import layer_of, points_through
 from toporlogy.fem.mesh.solid import SweepLayer, extrude, joined, revolve
 from toporlogy.fem.mesh.stuffing import tetrahedra
+from toporlogy.optimization.strength import CRITERIA
 
 __all__ = ["Analysis", "ANALYSIS_KEYS", "LIMITS", "MODES", "RESULTS", "SECTIONS", "TABLES", "MeshProblem", "place_text",
            "read_analysis", "select", "support_name"]
@@ -130,11 +137,15 @@ ANALYSIS_KEYS = ("name", "schema_version", "units", "part", "parts", "plane", "t
                  "modes", "buckling", "results", "limits", "output")
 
 
-STRESSES = ("von_mises", "max_principal", "min_principal", "xx", "yy", "zz", "yz", "xz", "xy")
+STRESSES = ("von_mises", "tresca", "max_principal", "min_principal", "mean", "xx", "yy", "zz", "yz", "xz", "xy")
 LINE_STRESSES = ("von_mises", "max_principal", "min_principal", "through", "along", "across")
 """Of a line through a wall; the last three are the normal stresses in its own axes."""
 STRAINS = ("plastic",)
 """The equivalent plastic strain, of a law that yields."""
+FAILURES = tuple(k for k in CRITERIA if k != "tsai_wu")
+"""Criteria of failure for materials that are the same in all directions (:mod:`toporlogy.optimization.strength`)."""
+ONE_STRENGTH = ("von_mises", "tresca")
+"""Those that do not tell tension from compression."""
 COMPONENTS = ("size", "x", "y", "z")
 TAKES = ("max", "min", "mean")
 YIELDING = ("j2", "chaboche")
@@ -234,7 +245,8 @@ _MESH = _table(_p("size", None, POSITIVE, _L), _p("element", None, _TEXT),
 _MATERIAL = _table(_p("E", None, POSITIVE, _P), _p("nu", None, Number(above=-1.0, below=0.5)),
                    _p("rho", 0.0, _NOT_NEGATIVE, "mass/length^3"), _p("alpha", 0.0, _ANY, "1/temperature"),
                    _p("yield", None, POSITIVE, _P), _p("k", None, POSITIVE, "power/length/temperature"),
-                   _p("law", None))
+                   _p("law", None), _p("strength", None))
+_STRENGTH = _table(_p("tension", None, POSITIVE, _P), _p("compression", None, POSITIVE, _P), _p("basis", None, _TEXT))
 _POINT = _table(_p("where"), _p("at", None, _VECTOR, _L), _p("rigid", True, bool))
 _SOLVE = _table(_p("method", "auto", Word(("auto", "direct", "iterative"))), _p("error", None, _SHARE),
                 _p("peak", None, _SHARE), _p("rounds", 12, _COUNT),
@@ -252,6 +264,8 @@ LIMITS = {
                      _p("where", None), _p("region", None, _TEXT), _p("cases", None, _CASES)),
     "strain": _table(_p("strain", ..., Word(STRAINS)), _p("upper", ..., POSITIVE), _p("safety", 1.0, POSITIVE),
                      _p("where", None), _p("region", None, _TEXT), _p("cases", None, _CASES)),
+    "failure": _table(_p("failure", ..., Word(FAILURES)), _p("safety", 1.0, POSITIVE), _p("where", None),
+                      _p("region", None, _TEXT), _p("cases", None, _CASES)),
     "displacement": _table(_p("displacement", ..., Word(COMPONENTS)), _p("upper", ..., POSITIVE, _L),
                            _p("safety", 1.0, POSITIVE), _p("where", None), _p("cases", None, _CASES)),
     "frequency": _table(_p("frequency", ..., _COUNT), _p("lower", ..., POSITIVE, "1/time")),
@@ -269,6 +283,8 @@ RESULTS = {
                      _p("region", None, _TEXT), _p("take", "max", Word(TAKES)), _p("name", None, _TEXT)),
     "strain": _table(_p("strain", ..., Word(STRAINS)), _p("where", None), _p("at", None, _VECTOR, _L),
                      _p("region", None, _TEXT), _p("take", "max", Word(TAKES)), _p("name", None, _TEXT)),
+    "failure": _table(_p("failure", ..., Word(FAILURES)), _p("where", None), _p("at", None, _VECTOR, _L),
+                      _p("region", None, _TEXT), _p("take", "max", Word(TAKES)), _p("name", None, _TEXT)),
     "reaction": _table(_p("reaction", ..., _TEXT), _p("about", None, _VECTOR, _L), _p("name", None, _TEXT)),
     "point": _table(_p("point", ..., _TEXT), _p("name", None, _TEXT)),
     "temperature": _table(_p("temperature", ..., Word(TAKES)), _p("where", None), _p("at", None, _VECTOR, _L),
@@ -277,7 +293,8 @@ RESULTS = {
                       _p("about", None, _VECTOR, _L), _p("region", None, _TEXT), _p("name", None, _TEXT)),
     "line": _table(_p("line", ..., _LINE, _L), _p("stress", "von_mises", Word(LINE_STRESSES)), _p("name", None, _TEXT)),
 }
-SECTIONS = {"mesh": _MESH, "material": _MATERIAL, "points": _POINT, "heat": _HEAT, "source": _SOURCE,
+SECTIONS = {"mesh": _MESH, "material": _MATERIAL, "strength": _STRENGTH, "points": _POINT, "heat": _HEAT,
+            "source": _SOURCE,
             "layers": _LAYER, "history": _HISTORY, "course": _COURSE, "modes": _MODES, "buckling": _BUCKLING,
             "solve": _SOLVE, "output": _OUTPUT}
 """Entries without a type."""
@@ -920,6 +937,9 @@ def _rest(raw: Mapping[str, Any], a: Analysis, errors: list[tuple[str, str]], co
             errors.append(("materials", "expected a mapping region → {E, nu, …}"))
     for k, m in out["materials"].items():
         _read_law(m, join(f"materials.{k}" if k else "material", "law"), errors)
+        if m and m.get("strength") is not None:
+            at = join(f"materials.{k}" if k else "material", "strength")
+            m["strength"] = read_mapping(m["strength"], _STRENGTH, at, errors)
 
     def entries(key: str) -> list[Any]:
         v = raw.get(key) or []
@@ -1061,12 +1081,19 @@ def _asked(v: Mapping[str, Any], key: str, path: str, out: Mapping[str, Any], na
         wrong.append((path, "there is no section heat"))
     if kind == "temperature" and key == "limits" and (v.get("upper") is None) == (v.get("lower") is None):
         wrong.append((path, "needs one of upper and lower"))
-    if kind in ("stress", "displacement", "reaction", "point", "section", "line", "strain") and not out["loads"] and \
-            not bolts:
+    if kind in ("stress", "failure", "displacement", "reaction", "point", "section", "line", "strain") and not (
+            out["loads"] or bolts):
         wrong.append((path, "there are no loads"))
     if kind == "strain" and not (out["history"] is not None and any(
             (m.get("law") or {}).get("type") in YIELDING for m in out["materials"].values())):
         wrong.append((path, f"a plastic strain needs a section history and a law that yields: {', '.join(YIELDING)}"))
+    if kind == "failure" and v.get("failure") in ONE_STRENGTH:
+        for name, m in out["materials"].items():
+            q = (m or {}).get("strength") or {}
+            if q.get("tension") and q.get("compression") and q["tension"] != q["compression"]:
+                wrong.append((join(path, "failure"), f"{v['failure']} knows one strength; "
+                              + (f"{name} has" if name else "the material has") + " another one in compression: "
+                              + ", ".join(k for k in FAILURES if k not in ONE_STRENGTH)))
     what = "load case" if out["history"] is None else "time in history.report"
     wrong += [(join(path, "cases"), f'no {what} "{k}"{suggest(k, names)}') for k in v.get("cases") or []
               if k not in names]

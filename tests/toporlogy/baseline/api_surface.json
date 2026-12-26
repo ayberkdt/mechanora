@@ -4912,13 +4912,16 @@
   "LINE_PARTS": "<tuple>",
   "Outcome": {
    "attrs": [
+    "criteria",
     "displacement_values",
+    "failure",
     "fields",
     "heat",
     "history",
     "line",
     "plastic",
     "recovered",
+    "strengths",
     "stress_values"
    ],
    "class": "Outcome"
@@ -4926,6 +4929,7 @@
   "analyse": "analyse(file,out,say)",
   "check": "check(file,say)",
   "describe": "describe(r)",
+  "failure_index": "failure_index(s,kind,plane,nu,tension,compression)",
   "history_rows": "history_rows(r)",
   "line_measure": "line_measure(T,what)",
   "rests_on": "rests_on(a,iterative)",

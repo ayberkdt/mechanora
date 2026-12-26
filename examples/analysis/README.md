@@ -127,8 +127,9 @@ inside a drawing.
 
 | Type | Keys | |
 |---|---|---|
-| `stress` | **stress**, **upper**, safety = 1.0, where, region, cases | `von_mises`, `max_principal` (the largest tension), `min_principal` (the largest compression) or a component (its magnitude); `where` or `region` leave out places where the stress has no finite value |
+| `stress` | **stress**, **upper**, safety = 1.0, where, region, cases | `von_mises`, `tresca`, `max_principal` (the largest tension), `min_principal` (the largest compression), `mean` of the three normal stresses or a component (their magnitude); `where` or `region` leave out places where the stress has no finite value |
 | `strain` | **strain**, **upper**, safety = 1.0, where, region, cases | `plastic`: the equivalent plastic strain at the times of the history |
+| `failure` | **failure**, safety = 1.0, where, region, cases | how close the material is to its own `strength`, 1 where it fails: `von_mises` and `tresca` (metals that yield; `yield` if there is no `strength`), `max_principal` and `mohr_coulomb` (brittle), `drucker_prager` and `raghava` (pressure helps); UNVERIFIED without the strengths |
 | `displacement` | **displacement**, **upper**, safety = 1.0, where, cases | `size`, `x`, `y` or `z` (their magnitude) |
 | `frequency` | **frequency**, **lower** | number of the mode and its lowest allowed frequency |
 | `buckling` | **buckling**, **lower** | load case of the section `buckling` and the smallest factor that is allowed; the limit counts for its first factor |
@@ -144,6 +145,7 @@ inside a drawing.
 | `displacement` | **displacement**, where, at, take = max, name | `take`: `max`, `min` or `mean` |
 | `stress` | **stress**, where, at, region, take = max, name | as for limits; `at`: the nearest node |
 | `strain` | **strain**, where, at, region, take = max, name | `plastic`, as for limits |
+| `failure` | **failure**, where, at, region, take = max, name | the index, as for limits |
 | `reaction` | **reaction**, about, name | force and moment of a support |
 | `point` | **point**, name | motion of a reference point |
 | `temperature` | **temperature**, where, at, name | `max`, `min` or `mean` |
@@ -155,7 +157,8 @@ inside a drawing.
 | Section | Keys | |
 |---|---|---|
 | `mesh` | size, element, near, growth = 0.3, arc, layers = 2.0, min_angle = 28.0 | `size` of the cells; `element`: T3, T6, Q4, Q9 in the plane, T4, T10, H8 in space; `near: {side: size}`: finer there; `growth`: how fast cells become larger away from it; `arc`: largest angle of a cell on an arc in degrees; `layers` of cells through a thin wall; smallest angle of the triangles |
-| `material` | E, nu, rho, alpha, yield, k, law | Young's modulus, Poisson's ratio, density, thermal expansion, yield stress (only compared with the result, or where the `law` yields), conductivity; several: `materials: {region: {…}}` |
+| `material` | E, nu, rho, alpha, yield, k, law, strength | Young's modulus, Poisson's ratio, density, thermal expansion, yield stress (only compared with the result, or where the `law` yields), conductivity; several: `materials: {region: {…}}` |
+| `strength` | tension, compression, basis | of a material: `tension` and `compression` where it fails, both positive; `basis` in words (tabulated minimum, mean of tests, …) is repeated in the report |
 | `points` | **where**, at, rigid = True | `points: {name: {where: face, at: [x, y, z]}}` carries loads and supports; with `rigid: false` the face may deform and the point follows in the mean |
 | `heat` | boundaries, source, reference | see above; `reference`: the temperature without stress |
 | `source` | value, field, region | heat made per volume |

@@ -4,15 +4,15 @@ Kaynak: `tests/toporlogy/_vv_layers.py` (dosya → katman sınıflaması elle, d
 
 | Katman | core | geometry | boundary | design | fem | solvers | optimization | optimizers | configuration | execution | post | references |
 |:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| U unit / property | 114/1419 | 7/60 | 2/21 | 16/197 | 83/948 | 27/309 | 59/697 | 16/183 | 41/457 | 16/147 | 7/91 | — |
+| U unit / property | 115/1431 | 7/60 | 2/21 | 16/197 | 83/948 | 27/309 | 60/709 | 16/183 | 42/469 | 17/159 | 7/91 | — |
 | MP material point | 71/876 | — | — | 10/150 | 38/408 | 3/52 | 24/275 | 8/127 | 9/121 | 2/25 | 4/55 | — |
 | EL element patch / quadrature | 36/439 | 2/22 | — | 3/32 | 43/540 | 4/74 | 8/101 | 4/48 | 8/130 | 5/79 | 3/40 | — |
 | AS assembly / BC / reactions | 62/802 | 1/23 | 8/87 | 4/93 | 68/870 | 14/194 | 11/188 | 3/77 | 15/271 | 9/176 | 1/20 | — |
-| AN analytical / MMS | 150/1825 | 3/28 | 1/11 | 13/205 | 142/1650 | 31/385 | 71/828 | 18/228 | 49/638 | 19/253 | 4/59 | — |
-| IS independent solver / implementation | 110/1310 | 2/14 | 2/24 | 9/159 | 101/1293 | 30/404 | 43/507 | 12/165 | 35/505 | 13/210 | 3/47 | — |
+| AN analytical / MMS | 151/1837 | 3/28 | 1/11 | 13/205 | 142/1650 | 31/385 | 72/840 | 18/228 | 50/650 | 20/265 | 4/59 | — |
+| IS independent solver / implementation | 111/1322 | 2/14 | 2/24 | 9/159 | 101/1293 | 30/404 | 44/519 | 12/165 | 36/517 | 14/222 | 3/47 | — |
 | OG optimization / KKT / gradient | 64/722 | 1/8 | 4/40 | 27/305 | 83/862 | 12/144 | 91/899 | 36/399 | 49/541 | 14/146 | 4/69 | — |
-| E2E end-to-end geometry | 39/447 | 9/75 | — | 7/60 | 42/492 | 3/47 | 32/298 | 8/77 | 37/385 | 22/244 | 13/114 | — |
-| IC integration / compatibility | 53/563 | 3/40 | 5/40 | 18/195 | 57/619 | 8/102 | 50/488 | 17/172 | 73/765 | 37/373 | 4/35 | 1/11 |
+| E2E end-to-end geometry | 40/459 | 9/75 | — | 7/60 | 42/492 | 3/47 | 33/310 | 8/77 | 38/397 | 23/256 | 13/114 | — |
+| IC integration / compatibility | 54/575 | 3/40 | 5/40 | 18/195 | 57/619 | 8/102 | 51/500 | 17/172 | 74/777 | 38/385 | 4/35 | 1/11 |
 | PF performance | 7/71 | — | 2/25 | 1/14 | 10/109 | 8/90 | 4/29 | 1/14 | 2/22 | 2/13 | — | — |
 
 Boş hücreler (açık risk adayı; her biri bir risk değildir, örn. `references` için çoğu katman anlamsız):
@@ -119,6 +119,7 @@ Katman sınıflaması (dosya → katmanlar):
 - `test_exploration_runs.py`: OG, IC
 - `test_factor_memory.py`: U, PF
 - `test_fail_safe.py`: AN, IS, OG, IC, E2E
+- `test_failure_limits.py`: U, AN, IS, E2E, IC
 - `test_fatigue.py`: U, AN, IS
 - `test_fault_injection.py`: IC
 - `test_fe_benchmarks.py`: AN, E2E

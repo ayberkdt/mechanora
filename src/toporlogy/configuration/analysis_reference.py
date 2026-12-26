@@ -70,10 +70,13 @@ SAYS: dict[str, dict[str, str]] = {
         "temperature": "holds the temperature", "convection": "heat `h` (ambient − T) per area",
         "flux": "heat per area into the part"},
     "limit": {
-        "stress": "`von_mises`, `max_principal` (the largest tension), `min_principal` (the largest compression) or a "
-                  "component (its magnitude); `where` or `region` leave out places where the stress has no finite "
-                  "value",
+        "stress": "`von_mises`, `tresca`, `max_principal` (the largest tension), `min_principal` (the largest "
+                  "compression), `mean` of the three normal stresses or a component (their magnitude); `where` or "
+                  "`region` leave out places where the stress has no finite value",
         "strain": "`plastic`: the equivalent plastic strain at the times of the history",
+        "failure": "how close the material is to its own `strength`, 1 where it fails: `von_mises` and `tresca` "
+                   "(metals that yield; `yield` if there is no `strength`), `max_principal` and `mohr_coulomb` "
+                   "(brittle), `drucker_prager` and `raghava` (pressure helps); UNVERIFIED without the strengths",
         "displacement": "`size`, `x`, `y` or `z` (their magnitude)",
         "frequency": "number of the mode and its lowest allowed frequency",
         "buckling": "load case of the section `buckling` and the smallest factor that is allowed; the limit counts for "
@@ -83,7 +86,7 @@ SAYS: dict[str, dict[str, str]] = {
                 "larger end); also beside a sharp corner"},
     "result": {
         "displacement": "`take`: `max`, `min` or `mean`", "stress": "as for limits; `at`: the nearest node",
-        "strain": "`plastic`, as for limits",
+        "strain": "`plastic`, as for limits", "failure": "the index, as for limits",
         "reaction": "force and moment of a support", "point": "motion of a reference point",
         "temperature": "`max`, `min` or `mean`",
         "section": "what passes through the cut at a point with a normal: N, V, M in the plane, N, Vy, Vz, T, My, Mz "
@@ -98,6 +101,8 @@ SAYS: dict[str, dict[str, str]] = {
                 "of the triangles",
         "material": "Young's modulus, Poisson's ratio, density, thermal expansion, yield stress (only compared with "
                     "the result, or where the `law` yields), conductivity; several: `materials: {region: {…}}`",
+        "strength": "of a material: `tension` and `compression` where it fails, both positive; `basis` in words "
+                    "(tabulated minimum, mean of tests, …) is repeated in the report",
         "points": "`points: {name: {where: face, at: [x, y, z]}}` carries loads and supports; with `rigid: false` the "
                   "face may deform and the point follows in the mean",
         "heat": "see above; `reference`: the temperature without stress", "source": "heat made per volume",

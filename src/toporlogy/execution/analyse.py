@@ -38,11 +38,20 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
+import torch
 
-from toporlogy.configuration.analysis import YIELDING, Analysis, place_text, read_analysis, select
+from toporlogy.configuration.analysis import (
+    ONE_STRENGTH,
+    YIELDING,
+    Analysis,
+    place_text,
+    read_analysis,
+    select,
+)
 from toporlogy.configuration.claims import CLAIMS, claim_state, confirmed_run, label
 from toporlogy.configuration.registry import ConfigError
 from toporlogy.core.digest import digest
+from toporlogy.core.material import Strength
 from toporlogy.execution.runs import new_folder
 from toporlogy.fem.mechanisms import MechanismError, SolveResidualError
 from toporlogy.fem.mesh.constraints import ConstraintError
@@ -64,38 +73,58 @@ from toporlogy.fem.mesh.recovery import (
     von_mises_of,
 )
 from toporlogy.fem.mesh.stability import Buckling, buckling, mode_errors, modes_under, yielded_before
+from toporlogy.optimization.strength import Criterion
 from toporlogy.solvers.amg import IterationError
 
-__all__ = ["LINE_PARTS", "Outcome", "analyse", "check", "describe", "history_rows", "line_measure", "rests_on",
-           "run_analysis", "stress_measure"]
+__all__ = ["LINE_PARTS", "Outcome", "analyse", "check", "describe", "failure_index", "history_rows", "line_measure",
+           "rests_on", "run_analysis", "stress_measure"]
 
 NAMES = {"von_mises": "von Mises stress", "max_principal": "largest principal stress",
          "min_principal": "smallest principal stress", "size": "displacement",
-         "plastic": "equivalent plastic strain"}
+         "plastic": "equivalent plastic strain", "tresca": "Tresca stress",
+         "mean": "mean of the normal stresses"}
+FAILS = {"von_mises": "von Mises", "tresca": "Tresca", "max_principal": "principal stresses",
+         "mohr_coulomb": "Mohr-Coulomb", "drucker_prager": "Drucker-Prager", "raghava": "Raghava"}
 _VOIGT = ((0, 0), (1, 1), (2, 2), (1, 2), (0, 2), (0, 1))
 EXIT_OK, EXIT_CHECK = 0, 1
 
 
-def stress_measure(s: np.ndarray, what: str, plane: str, nu: Any) -> np.ndarray:
-    """One number from Voigt stresses (…, 3, 4 or 6): ``von_mises``, ``max_principal``, ``min_principal`` or a component
-    (``xx`` … ``xy``). Of three stresses in the plane σ_zz is zero (stress) or ν (σ_xx + σ_yy) (strain, elastic and not
-    heated); of four zz is the third, in a body of revolution around the axis."""
-    if what == "von_mises":
-        return von_mises_of(s, plane, nu)
+def _six(s: np.ndarray, plane: str, nu: Any) -> np.ndarray:
+    """All six components of Voigt stresses (…, 3, 4 or 6). Of three in the plane σ_zz is zero (stress) or ν (σ_xx +
+    σ_yy) (strain, elastic and not heated); of four zz is the third, in a body of revolution around the axis."""
     if s.shape[-1] == 3:
         zz = nu * (s[..., 0] + s[..., 1]) if plane == "strain" else np.zeros(s.shape[:-1])
-        full = np.stack([s[..., 0], s[..., 1], zz, 0 * zz, 0 * zz, s[..., 2]], axis=-1)
-    elif s.shape[-1] == 4:
-        full = np.concatenate([s[..., :3], np.zeros((*s.shape[:-1], 2)), s[..., 3:]], axis=-1)
-    else:
-        full = s
+        return np.stack([s[..., 0], s[..., 1], zz, 0 * zz, 0 * zz, s[..., 2]], axis=-1)
+    if s.shape[-1] == 4:
+        return np.concatenate([s[..., :3], np.zeros((*s.shape[:-1], 2)), s[..., 3:]], axis=-1)
+    return s
+
+
+def stress_measure(s: np.ndarray, what: str, plane: str, nu: Any) -> np.ndarray:
+    """One number from Voigt stresses (…, 3, 4 or 6): ``von_mises``, ``tresca`` (largest less smallest principal
+    stress), ``max_principal``, ``min_principal``, ``mean`` or a component (``xx`` … ``xy``)."""
+    if what == "von_mises":
+        return von_mises_of(s, plane, nu)
+    full = _six(s, plane, nu)
     names = ("xx", "yy", "zz", "yz", "xz", "xy")
     if what in names:
         return np.asarray(full[..., names.index(what)])
+    if what == "mean":
+        return np.asarray(full[..., :3].mean(axis=-1))
     T = np.zeros((*full.shape[:-1], 3, 3))
     for k, (i, j) in enumerate(_VOIGT):
         T[..., i, j] = T[..., j, i] = full[..., k]
-    return np.asarray(np.linalg.eigvalsh(T)[..., -1 if what == "max_principal" else 0])
+    p = np.linalg.eigvalsh(T)
+    return np.asarray(p[..., 2] - p[..., 0] if what == "tresca" else p[..., 2 if what == "max_principal" else 0])
+
+
+def failure_index(s: np.ndarray, kind: str, plane: str, nu: Any, tension: float, compression: float) -> np.ndarray:
+    """How close Voigt stresses (…, 3, 4 or 6) bring a material with these strengths to failure: 1 where it fails, in
+    proportion to the stresses (:mod:`toporlogy.optimization.strength`)."""
+    full = _six(s, plane, nu)
+    with torch.no_grad():
+        i = Criterion(kind, Strength(tension, compression), eps=0.0).index(torch.as_tensor(full.reshape(-1, 6)))
+    return np.asarray(i.numpy().reshape(full.shape[:-1]))
 
 
 LINE_PARTS = ("membrane", "membrane + bending, first end", "membrane + bending, second end", "all, first end",
@@ -144,6 +173,7 @@ class Outcome:
         self.stress: dict[str, RecoveredStress] = {}
         self.lines: dict[tuple[Any, ...], tuple[LineStress, ...]] = {}
         self.strain: dict[str, np.ndarray] = {}
+        self.fails: dict[tuple[str, str], np.ndarray] = {}
         self.seconds = seconds
         self.notes = list(adapted.notes) if adapted else []
         self.summary = self._summary()
@@ -170,6 +200,38 @@ class Outcome:
                 return np.zeros((m.mesh.n_cells, 1, 1)) if p is None else p[..., None]
             self.strain[case] = np.maximum(smooth_field(m.mesh, own, m.material_of)[..., 0], 0.0)
         return self.strain[case]
+
+    def strengths(self, kind: str) -> list[tuple[float, float] | None]:
+        """(tension, compression) of every material for a criterion of failure; None: the file does not say."""
+        out: list[tuple[float, float] | None] = []
+        for v in self.analysis.spec["materials"].values():
+            q = v.get("strength") or {}
+            t, c = q.get("tension"), q.get("compression")
+            if kind in ONE_STRENGTH:
+                t = c = t or c or v.get("yield")
+            out.append(None if t is None or c is None else (float(t), float(c)))
+        return out
+
+    def _index(self, s: np.ndarray, kind: str, cells: np.ndarray) -> np.ndarray:
+        """The index of stresses (cells, points, k), each with the strengths of its material; NaN without them."""
+        m = self.model
+        out, of = np.full(s.shape[:-1], np.nan), m.material_of[cells]
+        for i, pair in enumerate(self.strengths(kind)):
+            on = of == i
+            if pair is not None and on.any():
+                out[on] = failure_index(s[on], kind, m.plane, m.materials[i].nu, *pair)
+        return out
+
+    def failure(self, case: str, kind: str) -> np.ndarray:
+        """(n_cells, nodes per cell) index of failure from the smooth stress."""
+        if (case, kind) not in self.fails:
+            self.fails[case, kind] = self._index(self.recovered(case).full, kind, np.arange(self.model.mesh.n_cells))
+        return self.fails[case, kind]
+
+    def criteria(self) -> list[str]:
+        """The criteria of failure that the file asks for."""
+        return list(dict.fromkeys(q["failure"] for key in ("limits", "results") for q in self.analysis.spec[key]
+                                  if q["kind"] == "failure"))
 
     def line(self, case: str, q: Mapping[str, Any]) -> tuple[LineStress, ...]:
         """The stresses of a line through a wall and the two others that show how much the mesh matters."""
@@ -404,6 +466,7 @@ class Outcome:
         plain = {"reaction": f"reaction of {q.get('reaction')}", "point": f"point {q.get('point')}",
                  "stress": f"{q.get('take')} {NAMES.get(measure, 'stress ' + measure)}{place}",
                  "strain": f"{q.get('take')} {NAMES.get(str(q.get('strain')))}{place}",
+                 "failure": f"{q.get('take')} index of failure ({FAILS.get(str(q.get('failure')))}){place}",
                  "displacement": f"{q.get('take')} displacement {q.get('displacement')}{place}"}
         name = q.get("name") or plain[kind]
         out: dict[str, Any] = {"name": name, "kind": kind, "cases": {}}
@@ -415,7 +478,8 @@ class Outcome:
                 out["cases"][case] = {"value": [float(v) for v in s.remote(q["point"], case)]}
             else:
                 v, x = self.stress_values(case, q)[:2] if kind == "stress" else self._chosen(
-                    self.plastic(case), q)[:2] if kind == "strain" else self.displacement_values(case, q)
+                    self.plastic(case), q)[:2] if kind == "strain" else self._chosen(np.nan_to_num(self.failure(
+                        case, q["failure"])), q)[:2] if kind == "failure" else self.displacement_values(case, q)
                 value, at = self._take(v, x, q["take"])
                 out["cases"][case] = {"value": value, "at": at}
         return out
@@ -470,6 +534,8 @@ class Outcome:
                 1.0 - 2.0 * error) >= q["lower"] and b["counted"] else "UNVERIFIED"
             return {"what": name, "value": first, "limit": q["lower"], "uncertainty": error,
                     "reserve": first / q["lower"], "verdict": verdict, "case": q["buckling"], "at": None}
+        if kind == "failure":
+            return self._fails(q)
         assert self.solution is not None
         what = q["stress"] if kind == "line" else q[kind]
         allowed, sign = q["upper"] / q["safety"], {"max_principal": 1.0, "min_principal": -1.0}.get(what)
@@ -521,6 +587,41 @@ class Outcome:
         return {"what": name, "value": value, "limit": q["upper"], "safety": q["safety"], "uncertainty": unsure,
                 "reserve": allowed / judged if judged > 0.0 else None, "verdict": verdict, "case": case, "at": at}
 
+    def _fails(self, q: Mapping[str, Any]) -> dict[str, Any]:
+        """A limit on the index of failure: every place against the strengths of its own material."""
+        s, kind, safety = self.solution, q["failure"], float(q["safety"])
+        assert s is not None
+        asked = q.get("cases") or s.names
+        out: dict[str, Any] = {"what": f"index of failure ({FAILS[kind]})", "value": None, "limit": 1.0,
+                               "safety": safety, "uncertainty": 0.0, "reserve": None, "verdict": "UNVERIFIED",
+                               "case": ", ".join(asked), "at": None, "why": ""}
+        worst: tuple[float, str, Any, Any] | None = None
+        unknown: set[int] = set()
+        for case in [c for c in asked if c in s.names]:
+            v, x, index = self._chosen(self.failure(case, kind), q)
+            unknown |= set(self.model.material_of[index[np.isnan(v), 0]].tolist())
+            if np.isnan(v).all():
+                continue
+            i = int(np.nanargmax(v))
+            if worst is None or v[i] > worst[0]:
+                worst = (float(v[i]), case, [float(c) for c in x[i]], index[i])
+        names = list(self.analysis.spec["materials"])
+        if unknown:
+            which = ", ".join(names[i] or "the material" for i in sorted(unknown))
+            missing = "strength" if kind in ONE_STRENGTH else "strengths in tension and compression"
+            out["why"] = f"the file has no {missing} for {which}"
+        if worst is None:
+            return out
+        value, case, at, (c, a) = worst
+        unsure = spread_of(s, np.nan_to_num(self.failure(case, kind)), lambda g, cells: self._index(
+            s.full_stress(case, geometry=g, cells=cells), kind, cells), (int(c), int(a)))
+        verdict = "PASS" if value * (1.0 + unsure) <= 1.0 / safety else "FAIL" if value * (
+            1.0 - unsure) > 1.0 / safety else "UNVERIFIED"
+        if self._grows(q) or (verdict == "PASS" and (unknown or (self.history is not None and self.history.stopped))):
+            verdict = "UNVERIFIED"
+        return {**out, "value": value, "uncertainty": unsure, "case": case, "at": at, "verdict": verdict,
+                "reserve": 1.0 / (value * safety) if value > 0.0 else None}
+
     def _grows(self, q: Mapping[str, Any]) -> bool:
         """The stress of this limit has no finite value: its place was watched and grew, or it is the whole part."""
         if self.adapted is None:
@@ -555,6 +656,9 @@ class Outcome:
                 if self.history is not None and self.history.state(case).plastic is not None:
                     point[f"{case} plastic strain"] = np.bincount(
                         r.mesh.cells.ravel(), self.plastic(case).ravel(), n) / count
+                for kind in self.criteria():
+                    point[f"{case} index of failure {FAILS[kind]}"] = np.bincount(
+                        r.mesh.cells.ravel(), np.nan_to_num(self.failure(case, kind)).ravel(), n) / count
         if self.heat is not None:
             point["temperature"] = self.heat.T
             q = self.heat.smooth_flux()
@@ -572,7 +676,7 @@ class Outcome:
 def _watched(a: Analysis) -> Callable[[ElasticModel], np.ndarray] | None:
     """Nodes of the places that the stress limits are about; None if one of them is about the whole part, or without
     such limits."""
-    limits = [q for q in a.spec["limits"] if q["kind"] == "stress"]
+    limits = [q for q in a.spec["limits"] if q["kind"] in ("stress", "failure")]
     if not limits or any(q["where"] is None and q["region"] is None for q in limits):
         return None
 
@@ -760,7 +864,8 @@ def describe(r: Mapping[str, Any]) -> list[str]:
         reserve = "" if q["reserve"] is None else f", reserve factor {q['reserve']:.3g}"
         value = "not reached" if q["value"] is None else f"{q['value']:.5g}"
         out.append(f"{q['verdict']}: {q['what']}{case} {value} against {q['limit']:.5g}"
-                   + (f" / {q['safety']:g}" if q.get("safety", 1.0) != 1.0 else "") + reserve)
+                   + (f" / {q['safety']:g}" if q.get("safety", 1.0) != 1.0 else "") + reserve
+                   + (f" ({q['why']})" if q.get("why") else ""))
     for f in r["findings"]:
         if f["level"] != "note":
             out.append(f"{f['level']}: {f['text']}")

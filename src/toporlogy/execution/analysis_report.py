@@ -15,7 +15,7 @@ from typing import Any
 
 import numpy as np
 
-from toporlogy.execution.analyse import Outcome, stress_measure
+from toporlogy.execution.analyse import FAILS, Outcome, stress_measure
 from toporlogy.execution.report import _CSS, _e, _ticks
 from toporlogy.fem.mesh.mesh import Mesh
 
@@ -101,6 +101,8 @@ def _data(o: Outcome) -> dict[str, Any]:
             if o.history is not None and o.history.state(case).plastic is not None:
                 fields.append({"name": "equivalent plastic strain", "sign": False,
                                **_short(o.plastic(case)[at[:, 0], at[:, 1]])})
+            fields += [{"name": f"index of failure ({FAILS[k]})", "sign": False,
+                        **_short(np.nan_to_num(o.failure(case, k))[at[:, 0], at[:, 1]])} for k in o.criteria()]
             fields.append({"name": "displacement", "sign": False, **_short(np.linalg.norm(u, axis=1))})
             shown.append({"name": case, "move": move(u), "fields": fields})
     if o.heat is not None:
@@ -286,13 +288,14 @@ def _card(title: str, inner: str) -> str:
 
 def _limits(r: Mapping[str, Any]) -> str:
     sign = {"PASS": "✓", "FAIL": "✕", "UNVERIFIED": "?"}
-    rows = [[f"<span class='v {q['verdict']}'>{sign[q['verdict']]} {q['verdict']}</span>", _e(q["what"]),
+    rows = [[f"<span class='v {q['verdict']}'>{sign[q['verdict']]} {q['verdict']}</span>",
+             _e(q["what"]) + (f"<br><span class=dim>{_e(q['why'])}</span>" if q.get("why") else ""),
              _n(q["value"]), _n(q["limit"]) + (f" / {q['safety']:g}" if q.get("safety", 1.0) != 1.0 else ""),
              _n(q["reserve"]), f"{100 * q['uncertainty']:.1f} %", _e(q["case"] or "–"), _at(q["at"])]
             for q in r["limits"]]
     text = ("<p class=dim>A verdict compares the numbers of this model with the limit of the file. UNVERIFIED: the "
-            "uncertainty of the value reaches the limit, or the largest stress still grows when the mesh is refined."
-            "</p>")
+            "uncertainty of the value reaches the limit, the largest stress still grows when the mesh is refined, or "
+            "the strength of a material is missing. An index of failure is 1 where the material fails.</p>")
     return _card("Limits", _table(["", "what", "value", "limit", "reserve factor", "uncertainty", "case", "place"],
                                   rows, (2, 3, 4, 5)) + text)
 
@@ -447,6 +450,7 @@ def _model(o: Outcome) -> str:
         f"plane {a.spec['plane']}, thickness {a.spec['thickness']:g}"
     rows = [["mesh", f"{m['cells']} cells {m['element']}, {m['nodes']} nodes, {m['unknowns']} unknowns"],
             ["material", _e(mats)], ["solver", _e(how)], ["units", _e(unit)],
+            *([["strengths", _e(_strengths(a.spec["materials"]))]] if o.criteria() else []),
             *([["laws", _e(_laws(a.spec["materials"]))]] if a.spec["history"] is not None else []),
             ["kind", _e(kind)],
             ["time", f"{r['seconds']:.1f} s"]]
@@ -467,6 +471,16 @@ def _model(o: Outcome) -> str:
             "corners and at the ends of supports are infinite in this theory; the numbers there only depend on the "
             "mesh.</p>")
     return _card("Model", _table(["", ""], rows) + text)
+
+
+def _strengths(materials: Mapping[str, Any]) -> str:
+    def one(v: Mapping[str, Any]) -> str:
+        q = v.get("strength")
+        if not q:
+            return "yield " + (f"{v['yield']:g}" if v.get("yield") else "not given")
+        return ", ".join(f"{k} {q[k]:g}" for k in ("tension", "compression") if q.get(k)) + \
+            f" ({q['basis'] or 'the file does not say whether these are means or minima'})"
+    return "; ".join((f"{k}: " if k else "") + one(v) for k, v in materials.items())
 
 
 def _laws(materials: Mapping[str, Any]) -> str:
