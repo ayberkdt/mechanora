@@ -36,7 +36,7 @@ With damping, H(s) = Σ_j(f_j²/λ_j)h(1/λ_j; s), h(t; s) = 1/(1 + iη − st) 
 
 **Theorem 7.** If Σ_kc_k/(1 − x_kt) ≥ g(t) on S, then ∫g dν ≤ Σ_k max(c_kL_k, c_kU_k).  *Proof.* Integrate. ∎
 
-The best c is the solution of a semi-infinite linear programme. It is solved on a grid. Then D(t) = Σc_k/(1 − x_kt) − g(t) is bounded from below cell by cell: a function lies above its chord on a cell of width w by at least −w²/8 · max D″, the first part of D″ is monotone on a cell term by term, and −g″ is bounded by hand; max over s of functions with this property has it too. What is missing is added to c₀, whose function is one. So the bound is right for whatever c the solver returns.
+The best c is the solution of a semi-infinite linear programme. It is solved with a few conditions, and those that are violated most are added until none is left on a fine grid. Then D(t) = Σc_k/(1 − x_kt) − g(t) is bounded from below cell by cell: a function lies above its chord on a cell of width w by at least −w²/8 · max D″, the first part of D″ is monotone on a cell term by term, and −g″ is bounded by hand; max over s of functions with this property has it too. What is missing is added to c₀, whose function is one; it costs that much of the static response, so that the grid has to be fine if the bound of a weak mode is to be sharp. So the bound is right for whatever c the solver returns.
 
 **Corollary (a piece of the band).** For s₁ ≤ s ≤ s₂ take g_θ(t) = max over s of Re(e^{iθ}h(t; s)). The bounds b_θ of ∫g_θ dν in 16 directions put H(s), for all s of the piece at once, in the polygon {x : Re(e^{iθ}x) ≤ b_θ}. Its farthest point bounds |H| from above, its nearest one from below. With sⁿᐟ² (velocity, acceleration) as a factor the same holds.
 
@@ -52,12 +52,12 @@ If the modulus is σ times the nominal one everywhere, H(ω; σ) = H(ω/√σ; 1
 
 ## 5. What it costs, and what limits it
 
-Two real factorisations a point, 10 to 30 points for a band with one to three resonances, and some hundred small linear programmes. The distance of the bounds of G is of fourth order in the size of the pixels for smooth motions, of a lower one with corners. Near a resonance the error of λ_j is divided by the distance: with points at a distance of d and an error δ of λ_j about δ/d of the weight is lost. No quantity grows with 1/η, because the damped response is never computed on a mesh.
+Two real factorisations a point, 11 to 43 points for a band with one to three resonances, and some hundred small linear programmes. The distance of the bounds of G is of fourth order in the size of the pixels for smooth motions, of a lower one with corners. Near a resonance the error of λ_j is divided by the distance: with points at a distance of d and an error δ of λ_j about δ/d of the weight is lost. No quantity grows with 1/η, because the damped response is never computed on a mesh.
 
 ## 6. What is not proven, and what is missing
 
 * Rounding, as in the first line: margins of 1e-9, no interval arithmetic.
 * Damping that differs between materials or depends on the frequency. For a passive damping of any kind |H| ≤ G below the first resonance, as |fᵀ(A + iB)⁻¹f| ≤ fᵀA⁻¹f for A > 0, B ≥ 0; above it the measure ν does not describe the response any more. For lossy bodies at a fixed frequency there are minimum principles (Milton, Seppecher, Bouchitté, around 2009; from memory), which might take the place of Theorem 6.
 * Derivatives of the bounds for a design. At a unique solution of the programme they are Σc_k∂G_k plus a term for the moving parts S (envelope theorem). Not done.
-* Sharp bounds for modes that are hardly excited. What the two solutions leave open, U − L, may belong to any mode: a weight below (U − L) times the relative distance of the point to the resonance cannot be excluded, and at the resonance it counts 1/η times (measured in P1: 1.23 proven, 0.10 on fine meshes).
+* Sharp bounds for modes that are hardly excited. What the two solutions leave open, U − L, may belong to any mode: a weight below (U − L) times the relative distance of the point to the resonance cannot be excluded, and at the resonance it counts 1/η times (measured in P1: 0.31 proven, 0.10 on fine meshes).
 * The motion at a point of the surface. The work of a load on a patch is what is bounded; with patches that shrink the bounds go apart.

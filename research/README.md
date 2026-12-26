@@ -19,7 +19,7 @@ Elastik ortamda bütün dalga vektörleri için kanıtlanmış bant boşluğu ar
 ## İki hattın bu turda gösterdiği
 
 * **Hat 1:** bölge kenarlarındaki dalgalara bakarak yapılan tasarım, ortamda bulunmayan bir boşluk vaat ediyor; kritik dalga vektörüyle yapılan vaat ettiğini veriyor (E4, [sonuçlar](01_certified_band_gaps/RESULTS.md)).
-* **Hat 2:** DY14'ün sessiz tasarımı kendi ağında ikinci rezonansını bandın %5 üstünde gösteriyordu; parçada bu rezonans **bandın içinde** (P1, [sonuçlar](02_certified_peaks/RESULTS.md)). Aynı deney sınırın zayıf yerini de gösterdi: hemen hiç uyarılmayan bir modda gerçek değerin on katını kanıtlayabiliyor.
+* **Hat 2:** DY14'ün sessiz tasarımı kendi ağında ikinci rezonansını bandın %5 üstünde gösteriyordu; parçada bu rezonans **bandın içinde** (P1, [sonuçlar](02_certified_peaks/RESULTS.md)). Aynı deney sınırın zayıf yerini de gösterdi: hemen hiç uyarılmayan bir modda ince ağların gösterdiği değerin üç katını kanıtlayabiliyor.
 
 ## Kapılar
 
