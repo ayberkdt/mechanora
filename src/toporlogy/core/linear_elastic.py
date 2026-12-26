@@ -75,9 +75,13 @@ def check_positive_definite(A6: Any, kind: str = "stiffness", what: str = "C") -
     EC7, R02b; a test, not a proof). Acceptance says nothing about the accuracy of S = C⁻¹ or of directional properties
     computed from it: see :func:`forward_accuracy_established`."""
     A = T.check_symmetric(np.asarray(A6, float), T.SYMMETRY_RTOL, what)
-    if A.shape not in ((6, 6), (3, 3)):
-        raise ValueError(f"{what} must be a Voigt matrix (6, 6) or (3, 3), got {A.shape}")
-    M = T.stiffness_to_mandel(A) if kind == "stiffness" else T.compliance_to_mandel(A)
+    if A.shape == (4, 4):                          # xx, yy, zz, xy of a body of revolution
+        m = np.array([1.0, 1.0, 1.0, math.sqrt(2.0 if kind == "stiffness" else 0.5)])
+        M = A * np.outer(m, m)
+    elif A.shape in ((6, 6), (3, 3)):
+        M = T.stiffness_to_mandel(A) if kind == "stiffness" else T.compliance_to_mandel(A)
+    else:
+        raise ValueError(f"{what} must be a Voigt matrix (6, 6), (4, 4) or (3, 3), got {A.shape}")
     M = 0.5 * (M + M.T)                            # rounding-level asymmetry only (checked above)
     w = np.linalg.eigvalsh(M)
     try:

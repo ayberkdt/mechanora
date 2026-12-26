@@ -46,3 +46,30 @@ Falsified if a cell fails the patch at the axis, if the stress at the axis is wo
 ## Not here
 
 Loads and modes that change around the axis (Fourier), torsion about the axis, contact, large displacements and material history on these cells.
+
+## Result
+
+First run (`docs/olcumler/fd_c03_ilk_kosu.txt`): 38 failures, all with the same message: the check that a matrix of elasticity is positive definite knew three and six strains only. Second run: 2 of 53 failed. Final run: all passed, the same with the oldest supported versions.
+
+| Failed at first | Why | What was done |
+|---|---|---|
+| everything with a stiffness | `check_positive_definite` refused (4, 4) | it knows xx, yy, zz, xy now |
+| T3, "over the axis" | **a real gap**: a cell was called over the axis when a point of its rule was. A triangle that reaches over it by a quarter of its size has all three points on the good side and was accepted | the nodes decide (`check_beside_axis`) |
+| `check_structure`, mass | it wanted the same mass in x and y; this body moves along y only | motions that do not exist are left out |
+
+| ID | Measured | Verdict |
+|---|---|---|
+| C02-2 | eight cases: exact states 6.8e-16 with the axis in the patch, energy 3.6e-15, numbering 7.5e-16; no further motion; orders for the displacement 1.95 to 2.94 (claimed 2 and 3), for the energy 0.99 to 1.95 | met |
+| AX1, AX2 | monomials 1e-14; scikit-fem 12.0.2: matrices 3.8e-15, displacements 1.3e-14 | met |
+| AX3 | orders 2.02 (T3), 2.00 (Q4), 3.35 (T6), 3.45 (Q9); on the last mesh 1.3e-4 to 1.0e-6 of the displacement; hoop stress within 0.43 % | met |
+| | the tube that is stiffer around | met |
+| AX4 | sphere, 408 T6: largest error of any stress at any node 0.8 % of the largest stress; it is on the axis | met |
+| AX5 | 0.3 %, also on the axis | met |
+| AX6 | stresses within 0.11 %, heat 1e-5 | met |
+| AX7 | LE11: −105.683 MPa with 648 triangles, 0.013 % from NGSolve; the revolved solid of GA10 had −106.1 with 2 376 tetrahedra | met |
+| | CalculiX: 0.16 % of the largest displacement | met, near the limit of 0.2 % |
+| AX8 | | met |
+| AX9 | mortar 7.3e-15 (all four cells), node by node 21 % | met |
+| AX10 | frequencies within 1.3e-7 of the corrected rod; multigrid 11 iterations, 4.5e-11 | met |
+| AX11 | estimated over true 0.94 to 1.00; vessel refined to 0.4 % with 145 cells | met |
+| AX12 | | met |

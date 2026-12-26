@@ -70,6 +70,13 @@ def test_c02_2_t3_on_the_registered_meshes(physics):
     assert not failed_checks(found)
 
 
+@pytest.mark.xfail(strict=True, reason="missed as registered: a member has one shear strain, and the loads of its own inertia need one "
+                   "that changes along it. The frequencies of beams with shear converge with the order two (FD_C03_frames.md)")
+@pytest.mark.parametrize("name", ["beam tube", "beam rectangle", "beam in the plane"])
+def test_c02_2_beams_with_shear_of_the_registered_order(name):
+    assert not failed_checks(check_element(dataclasses.replace(CASES[name](), orders={"frequency": 4.0})))
+
+
 def changed(case, **make):
     """The case with matrices or loads that are made wrong: ``K``, ``M``, ``F`` take (matrix, points, cells)."""
     def build(X, cells):

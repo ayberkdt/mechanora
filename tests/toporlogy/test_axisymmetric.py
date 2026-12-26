@@ -279,17 +279,17 @@ def beside(**parts):
     return joined(a, b, tol=0.0)
 
 
-@pytest.mark.parametrize("method", ["mortar", "nodes"])
-def test_ax9_glued_rings_pass_a_constant_stress(method):
+@pytest.mark.parametrize("method, cell", [("mortar", "Q4"), ("mortar", "T3"), ("mortar", "Q9"), ("mortar", "T6"), ("nodes", "Q4")])
+def test_ax9_glued_rings_pass_a_constant_stress(method, cell):
     """Pressed from all sides around the axis, or along it, across a joint whose meshes do not fit."""
     p = 40.0
-    tubes = beside(**{"in": rectangle(4, 5, 10.0, 30.0, "Q4", (10.0, 0.0)), "out": rectangle(3, 8, 15.0, 30.0, "Q4", (20.0, 0.0))})
+    tubes = beside(**{"in": rectangle(4, 5, 10.0, 30.0, cell, (10.0, 0.0)), "out": rectangle(3, 8, 15.0, 30.0, cell, (20.0, 0.0))})
     m = ElasticModel(tubes, STEEL, "axisymmetric")
     for face in ("in.bottom", "in.top", "out.bottom", "out.top"):
         m.fix(face, "y")
     s = m.pressure("in.left", p).pressure("out.right", p).tie("in.right", "out.left", method=method).solve()
     a = np.abs(s.stress()[..., [0, 2, 3]] - [-p, -p, 0]).max() / p
-    discs = beside(low=rectangle(5, 3, 30.0, 10.0, "Q4"), high=rectangle(8, 4, 30.0, 12.0, "Q4", (0.0, 10.0)))
+    discs = beside(low=rectangle(5, 3, 30.0, 10.0, cell), high=rectangle(8, 4, 30.0, 12.0, cell, (0.0, 10.0)))
     m = ElasticModel(discs, STEEL, "axisymmetric").fix("low.bottom", "y").pressure("high.top", p)
     t = m.tie("high.bottom", "low.top", method=method).solve()
     b = np.abs(t.stress() - [0, -p, 0, 0]).max() / p

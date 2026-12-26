@@ -80,7 +80,7 @@ quantities:
     reason: the difference of two deflections that is 1e-4 of each loses four digits
   - name: frequency
     unit: 1/s
-    value: 8.2252 1/s
+    value: 8.225217652 1/s
     formula: 1.8751040687119611**2 / (2 * pi * L**2) * sqrt(E * (b * h**3 / 12) / (rho * b * h))
     metric: relative
     limit: 1e-3

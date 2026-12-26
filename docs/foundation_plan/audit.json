@@ -224,14 +224,28 @@
   },
   "C03": {
    "before": "MISSING",
-   "now": "MISSING",
-   "has": "Kafes sistemlerin doğrusal programlaması çubuk kuvveti hesaplar; kiriş kuramı yalnız testlerde referans olarak var",
-   "missing": "sonlu eleman olarak çubuk, kiriş ve eksenel simetrik eleman yok",
-   "code": [],
-   "tests": [],
+   "now": "EXISTING_VERIFIED",
+   "has": "Tek esneklik matrisinden Euler–Bernoulli ve Timoshenko kirişi (eğik kesit, ağırlık ve kayma merkezi kaçıklığı, mafsal, rijit kol, çizgisel yük, sıcaklık, kütle), çubuk, kesit özellikleri, kesit kuvveti ve gerilme; genel ağ hücrelerinde eksenel simetri (2πr, u/r, r = 0 koşulu), ısı iletimi, yapıştırma, hata tahmini ve analiz dosyasında `plane: axisymmetric`; ikisi de ortak yapı sözleşmesini sağlıyor",
+   "missing": "çarpılma ve ince açık kesitte burulma, eğri çubuk, büyük dönme; eksen çevresinde değişen yük (Fourier); çerçeve analiz dosyasından kurulamıyor",
+   "code": [
+    "fem/frame.py:Frame",
+    "fem/frame.py:Section",
+    "fem/mesh/kernels.py:ring_strain_matrix",
+    "fem/mesh/quadrature.py:symmetric_rule",
+    "fem/mesh/model.py:ElasticModel",
+    "execution/independent_codes.py:pyfe3d_frame",
+    "execution/benchmark_cases.py:cantilever"
+   ],
+   "tests": [
+    "test_frame.py",
+    "test_axisymmetric.py",
+    "test_element_checks.py"
+   ],
    "claims": [],
    "earlier": [],
-   "slice": ""
+   "slice": "FD_C03_frames FD_C03_revolution",
+   "decision": "PASS",
+   "result": "Çubuk, kiriş ve eksenel simetrik parça artık var. Kiriş yer değiştirmesi her narinlikte (L/h 1–10⁴) 2e-13 içinde kesin, pyfe3d ile 3e-14 içinde aynı. NAFEMS LE11 yarım kesitte 648 üçgenle NGSolve değerinin %0,013'ü içinde. Kayıtlı bir iddia kaçtı: kaymalı kirişin frekansı dördüncü değil ikinci mertebeden yakınsıyor; nedeni ifadeyle gösterildi."
   },
   "M01": {
    "before": "EXISTING_VERIFIED",

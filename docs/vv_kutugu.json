@@ -1826,6 +1826,76 @@
    "resolution": "fark hücre boyuyla azalıyor (%1,04, %0,63, %0,24), kalınlıkla değişmiyor (test_m01_6b); CalculiX dilimle %0,03 içinde aynı",
    "record": "docs/foundations/prereg/FD_M01_point.md",
    "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_frame.py::test_fr8_frequencies_as_registered[2-2]",
+   "kind": "pre-registered check failed (wrong claim)",
+   "model_backend": "fem.frame.Frame.modes (CPU)",
+   "reason": "2. eğilme frekansı 24 elemanla 2,6e-4 yüksek, istenen 2e-4: kaymalı kirişin elemanında kayma birim şekil değiştirmesi eleman boyunca sabit; kendi atalet yükü doğrusal değişen kayma ister",
+   "risk": "low",
+   "resolution": "hata ifadesi (kh)²/12 · kaymanın enerji payı + (kh)⁴/720 ölçümle %2 içinde (test_fr8_how_frequencies_depend_on_the_members); daha çok eleman yeter; satır kayıt olarak kalır",
+   "record": "docs/foundations/prereg/FD_C03_frames.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_frame.py::test_fr8_frequencies_as_registered[2-3]",
+   "kind": "pre-registered check failed (wrong claim)",
+   "model_backend": "fem.frame.Frame.modes (CPU)",
+   "reason": "3. eğilme frekansı 24 elemanla 1,1e-3 yüksek, istenen 2e-4: kaymalı kirişin elemanında kayma birim şekil değiştirmesi eleman boyunca sabit; kendi atalet yükü doğrusal değişen kayma ister",
+   "risk": "low",
+   "resolution": "hata ifadesi (kh)²/12 · kaymanın enerji payı + (kh)⁴/720 ölçümle %2 içinde (test_fr8_how_frequencies_depend_on_the_members); daha çok eleman yeter; satır kayıt olarak kalır",
+   "record": "docs/foundations/prereg/FD_C03_frames.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_frame.py::test_fr8_frequencies_as_registered[3-2]",
+   "kind": "pre-registered check failed (wrong claim)",
+   "model_backend": "fem.frame.Frame.modes (CPU)",
+   "reason": "2. eğilme frekansı 24 elemanla 2,6e-4 yüksek, istenen 2e-4: kaymalı kirişin elemanında kayma birim şekil değiştirmesi eleman boyunca sabit; kendi atalet yükü doğrusal değişen kayma ister",
+   "risk": "low",
+   "resolution": "hata ifadesi (kh)²/12 · kaymanın enerji payı + (kh)⁴/720 ölçümle %2 içinde (test_fr8_how_frequencies_depend_on_the_members); daha çok eleman yeter; satır kayıt olarak kalır",
+   "record": "docs/foundations/prereg/FD_C03_frames.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_frame.py::test_fr8_frequencies_as_registered[3-3]",
+   "kind": "pre-registered check failed (wrong claim)",
+   "model_backend": "fem.frame.Frame.modes (CPU)",
+   "reason": "3. eğilme frekansı 24 elemanla 1,1e-3 yüksek, istenen 2e-4: kaymalı kirişin elemanında kayma birim şekil değiştirmesi eleman boyunca sabit; kendi atalet yükü doğrusal değişen kayma ister",
+   "risk": "low",
+   "resolution": "hata ifadesi (kh)²/12 · kaymanın enerji payı + (kh)⁴/720 ölçümle %2 içinde (test_fr8_how_frequencies_depend_on_the_members); daha çok eleman yeter; satır kayıt olarak kalır",
+   "record": "docs/foundations/prereg/FD_C03_frames.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_element_checks.py::test_c02_2_beams_with_shear_of_the_registered_order[beam tube]",
+   "kind": "pre-registered check failed (wrong claim)",
+   "model_backend": "fem.frame.Frame (CPU)",
+   "reason": "iddia edilen mertebe 4, ölçülen 2,58: kaymalı kirişin elemanında kayma birim şekil değiştirmesi eleman boyunca sabit; kendi atalet yükü doğrusal değişen kayma ister",
+   "risk": "low",
+   "resolution": "hata ifadesi (kh)²/12 · kaymanın enerji payı + (kh)⁴/720 ölçümle %2 içinde (test_fr8_how_frequencies_depend_on_the_members); daha çok eleman yeter; satır kayıt olarak kalır",
+   "record": "docs/foundations/prereg/FD_C03_frames.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_element_checks.py::test_c02_2_beams_with_shear_of_the_registered_order[beam rectangle]",
+   "kind": "pre-registered check failed (wrong claim)",
+   "model_backend": "fem.frame.Frame (CPU)",
+   "reason": "iddia edilen mertebe 4, ölçülen 2,58: kaymalı kirişin elemanında kayma birim şekil değiştirmesi eleman boyunca sabit; kendi atalet yükü doğrusal değişen kayma ister",
+   "risk": "low",
+   "resolution": "hata ifadesi (kh)²/12 · kaymanın enerji payı + (kh)⁴/720 ölçümle %2 içinde (test_fr8_how_frequencies_depend_on_the_members); daha çok eleman yeter; satır kayıt olarak kalır",
+   "record": "docs/foundations/prereg/FD_C03_frames.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_element_checks.py::test_c02_2_beams_with_shear_of_the_registered_order[beam in the plane]",
+   "kind": "pre-registered check failed (wrong claim)",
+   "model_backend": "fem.frame.Frame (CPU)",
+   "reason": "iddia edilen mertebe 4, ölçülen 2,58: kaymalı kirişin elemanında kayma birim şekil değiştirmesi eleman boyunca sabit; kendi atalet yükü doğrusal değişen kayma ister",
+   "risk": "low",
+   "resolution": "hata ifadesi (kh)²/12 · kaymanın enerji payı + (kh)⁴/720 ölçümle %2 içinde (test_fr8_how_frequencies_depend_on_the_members); daha çok eleman yeter; satır kayıt olarak kalır",
+   "record": "docs/foundations/prereg/FD_C03_frames.md",
+   "slow": false
   }
  ],
  "skips": [
@@ -2170,6 +2240,27 @@
    "site": "@pytest.mark.skipif(cx.CCX is None, reason=\"CalculiX (ccx) is not installed\")",
    "backend": "CalculiX (ccx)",
    "covers": "M01-6: akmanın ötesinde delikli şerit, düzlem gerilme, CPS4 ile kuvvet",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_frame.py",
+   "site": "pytest.importorskip(\"pyfe3d\")",
+   "backend": "pyfe3d",
+   "covers": "FR3: uzay çerçevesinin rijitlik ve kütle matrisi pyfe3d ile",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_axisymmetric.py",
+   "site": "pytest.importorskip(\"skfem\")",
+   "backend": "scikit-fem (dev extra)",
+   "covers": "AX2: eksenel simetrik dört hücrenin matrisleri scikit-fem ile",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_axisymmetric.py",
+   "site": "@pytest.mark.skipif(CCX is None, reason=\"CalculiX (ccx) not installed\")",
+   "backend": "CalculiX (ccx)",
+   "covers": "AX7: basınçlı küre aynı üçgenlerle CAX6",
    "status_when_skipped": "NOT VERIFIED"
   }
  ]

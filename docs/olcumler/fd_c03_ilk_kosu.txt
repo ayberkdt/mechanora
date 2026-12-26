@@ -1,0 +1,2414 @@
+..F............slenderness 1 {1: np.float64(-1.1102230246251565e-16), 10: np.float64(-5.551115123125783e-16), 100: np.float64(6.661338147750939e-16), 1000: np.float64(0.0), 10000: np.float64(0.0)}
+.slenderness 8 {1: np.float64(-3.885780586188048e-15), 10: np.float64(-1.432187701766452e-14), 100: np.float64(5.972999872483342e-14), 1000: np.float64(5.773159728050814e-15), 10000: np.float64(-1.5898393712632242e-13)}
+.pyfe3d 0.12.3 {'K': 2.6645352591003757e-15, 'M': 2.0650148258027912e-14}
+.pyfe3d 0.12.3 {'K': 1.6653345369377348e-15, 'M': 1.1324274851176597e-14}
+.pyfe3d 0.12.3 {'K': 1.6653345369377348e-15, 'M': 2.842170943040401e-14}
+.rectangle 1:1 {'A': '2.2e-16', 'Iy': '2.2e-16', 'Iz': '2.2e-16', 'J': '-1.5e-04', 'ky': '2.8e-05', 'kz': '2.2e-05'}
+.rectangle 1:3 {'A': '4.4e-16', 'Iy': '4.4e-16', 'Iz': '2.2e-16', 'J': '-6.4e-05', 'ky': '1.4e-06', 'kz': '6.7e-05'}
+.bar {'A': '-1.3e-06', 'Iy': '-2.5e-06', 'Iz': '-2.5e-06', 'J': '-2.7e-06', 'ky': '1.3e-05', 'kz': '1.7e-05'}
+.tube 40 x 8 {'A': '7.8e-07', 'Iy': '-4.8e-07', 'Iz': '-4.8e-07', 'J': '2.5e-06', 'ky': '4.7e-05', 'kz': '4.7e-05'}
+.tube 40 x 2 {'A': '1.7e-08', 'Iy': '4.5e-09', 'Iz': '4.5e-09', 'J': '3.1e-08', 'ky': '6.9e-08', 'kz': '7.1e-08'}
+.1.0 {'A': '4.4e-16', 'Iy': '8.9e-16', 'Iz': '0.0e+00', 'J': '9.0e-03', 'ky': '6.5e-03', 'kz': '1.3e-02'}
+.2.0 {'A': '-3.3e-16', 'Iy': '2.2e-16', 'Iz': '-5.6e-16', 'J': '1.9e-02', 'ky': '1.4e-02', 'kz': '2.8e-02'}
+.............FFF.Fsolid [0.18702240845314058, 0.1890728820700785] 0.18975637327572448 beam 0.18971428571428572 share of shear 0.036144578313252906
+.{'numbers': (0.0, ''), 'symmetric': (4.402752213072667e-17, ''), 'rigid motions': (5.496088492696668e-19, ''), 'positive': (0.018564867064915946, 'smallest pivot of the matrix with a unit diagonal'), 'mass': (1.477575677987329e-16, 'mass 0.0117403'), 'conditions': (0.0, ''), 'balance': (7.505548375103392e-16, ''), 'repeatable': (0.0, 'e9650c55b592c217')}
+.{'numbers': (0.0, ''), 'symmetric': (1.0380363849460893e-19, ''), 'rigid motions': (3.5446793395190397e-19, ''), 'positive': (0.0006829119032323305, 'smallest pivot of the matrix with a unit diagonal'), 'mass': (3.4360722080639495e-21, 'mass 0.00247178'), 'conditions': (0.0, ''), 'balance': (1.188433478610818e-13, ''), 'repeatable': (0.0, 'c08bb647d6457175')}
+...FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFbeam tube {'symmetric': (5.113265243731027e-17, ''), 'motions': (1.2497140036449192e-17, ''), 'no other motion': (0.0, 'next eigenvalue 1.7e-01 of the largest'), 'exact states': (2.0514739448778558e-15, 'worst: tension'), 'energy': (3.275157922644212e-14, 'worst: shear y'), 'mass': (4.318635696119087e-16, ''), 'loads': (2.184347453273057e-16, ''), 'assembled': (0.0, ''), 'numbering': (3.84762685113041e-16, '2 ways to number a cell'), 'turned': (1.0206969995543872e-15, ''), 'refused': (0.0, 'no length'), 'convergence': (1.4195152262698572, 'frequency 2.58 (claimed 4)')}
+Fbeam rectangle {'symmetric': (1.7958164822323223e-17, ''), 'motions': (1.5010306495611568e-17, ''), 'no other motion': (0.0, 'next eigenvalue 1.1e-01 of the largest'), 'exact states': (3.625211397170259e-14, 'worst: tension'), 'energy': (5.1958437552457326e-14, 'worst: bending y'), 'mass': (2.833464201001341e-16, ''), 'loads': (2.8035934965281724e-16, ''), 'assembled': (0.0, ''), 'numbering': (4.925668065551512e-16, '2 ways to number a cell'), 'turned': (None, 'the height of the section belongs to a direction of the room'), 'refused': (0.0, 'no length'), 'convergence': (1.4195152262698572, 'frequency 2.58 (claimed 4)')}
+Fbeam without shear {'symmetric': (4.5262395553000864e-17, ''), 'motions': (4.053156088975547e-17, ''), 'no other motion': (0.0, 'next eigenvalue 1.2e-01 of the largest'), 'exact states': (3.769216064942015e-15, 'worst: tension'), 'energy': (2.1760371282653068e-14, 'worst: shear y'), 'mass': (2.761967690855448e-16, ''), 'loads': (2.1843474532730573e-16, ''), 'assembled': (0.0, ''), 'numbering': (4.656777773820941e-16, '2 ways to number a cell'), 'turned': (1.148914354418234e-15, ''), 'refused': (0.0, 'no length'), 'convergence': (0.046687269916743546, 'frequency 3.95 (claimed 4)')}
+.beam in the plane {'symmetric': (6.135332362777334e-17, ''), 'motions': (2.1681482946715432e-17, ''), 'no other motion': (0.0, 'next eigenvalue 1.9e-01 of the largest'), 'exact states': (4.23065195282556e-15, 'worst: tension'), 'energy': (3.952393967665557e-14, 'worst: shear y'), 'mass': (1.4017967482640864e-16, ''), 'loads': (2.336327913773477e-16, ''), 'assembled': (0.0, ''), 'numbering': (3.323714555300574e-16, '2 ways to number a cell'), 'turned': (3.77430040197463e-16, ''), 'refused': (0.0, 'no length'), 'convergence': (1.4195152262698572, 'frequency 2.58 (claimed 4)')}
+Fbar in the plane {'symmetric': (2.20644773129418e-17, ''), 'motions': (3.7087689731817644e-17, ''), 'no other motion': (0.0, 'next eigenvalue 1.0e+00 of the largest'), 'exact states': (8.890608729703342e-17, 'worst: strain 00'), 'energy': (4.440892098500626e-16, 'worst: strain 11'), 'mass': (1.6540265180708768e-16, ''), 'loads': (9.098001802341771e-17, ''), 'assembled': (0.0, ''), 'numbering': (1.765158185035344e-16, '2 ways to number a cell'), 'turned': (1.4099952290665164e-16, ''), 'refused': (0.0, 'no length'), 'convergence': (None, 'test_frame.py: exact for the static load, frequencies there')}
+.bar in space {'symmetric': (1.9161855101536406e-17, ''), 'motions': (3.2340449249061374e-17, ''), 'no other motion': (0.0, 'next eigenvalue 1.0e+00 of the largest'), 'exact states': (1.6386458294667126e-16, 'worst: strain 11'), 'energy': (5.551115123125783e-16, 'worst: strain 01'), 'mass': (4.481707216986448e-16, ''), 'loads': (2.642408072309099e-16, ''), 'assembled': (0.0, ''), 'numbering': (2.378167265078189e-16, '2 ways to number a cell'), 'turned': (3.5672508976172834e-16, ''), 'refused': (0.0, 'no length'), 'convergence': (None, 'test_frame.py: exact for the static load, frequencies there')}
+.Fmesh:Q4 axisymmetric heat {'symmetric': (3.700682557977149e-17, ''), 'motions': (1.141778483768545e-16, ''), 'no other motion': (0.0, 'next eigenvalue 3.9e-01 of the largest'), 'exact states': (1.2335811384723962e-16, 'worst: slope y'), 'energy': (4.440892098500626e-16, 'worst: slope x'), 'mass': (1.7451603190471972e-16, ''), 'loads': (1.363406499255623e-16, ''), 'assembled': (0.0, ''), 'numbering': (2.2204095347862897e-16, '4 ways to number a cell'), 'turned': (3.3272986928620257e-16, ''), 'refused': (0.0, 'mirrored, collapsed, folded, over the axis'), 'convergence': (0.0017387336548446708, 'l2 2.00 (claimed 2), energy 1.01 (claimed 1)')}
+.Fmesh:Q9 axisymmetric heat {'symmetric': (5.340005351555841e-17, ''), 'motions': (1.9199639199000108e-16, ''), 'no other motion': (0.0, 'next eigenvalue 1.8e-01 of the largest'), 'exact states': (4.934324553889585e-16, 'worst: slope y'), 'energy': (3.552713678800501e-15, 'worst: slope x'), 'mass': (5.235480957141592e-16, ''), 'loads': (2.7256155131850705e-16, ''), 'assembled': (0.0, ''), 'numbering': (5.340005351555841e-16, '4 ways to number a cell'), 'turned': (8.544008562489345e-16, ''), 'refused': (0.0, 'mirrored, collapsed, folded, over the axis'), 'convergence': (0.13021252828336483, 'l2 2.87 (claimed 3), energy 1.90 (claimed 2)')}
+.Fmesh:T3 axisymmetric heat {'symmetric': (4.8275430461206945e-17, ''), 'motions': (8.611133292424826e-17, ''), 'no other motion': (0.0, 'next eigenvalue 3.2e-01 of the largest'), 'exact states': (6.167905692361981e-17, 'worst: slope y'), 'energy': (1.7763568394002505e-15, 'worst: slope x'), 'mass': (1.7451603190471972e-16, ''), 'loads': (0.0, ''), 'assembled': (0.0, ''), 'numbering': (1.9310172184482778e-16, '3 ways to number a cell'), 'turned': (4.655851110747604e-16, ''), 'refused': (1.0, 'over the axis: accepted'), 'convergence': (0.0021283954229022184, 'l2 2.00 (claimed 2), energy 1.00 (claimed 1)')}
+FFmesh:T6 axisymmetric heat {'symmetric': (1.0273937541668723e-16, ''), 'motions': (1.3558960020176545e-16, ''), 'no other motion': (0.0, 'next eigenvalue 8.8e-02 of the largest'), 'exact states': (6.167905692361981e-16, 'worst: slope y'), 'energy': (1.1102230246251565e-15, 'worst: slope x'), 'mass': (3.4903206380943943e-16, ''), 'loads': (2.661563917620932e-16, ''), 'assembled': (0.0, ''), 'numbering': (7.191756279168106e-16, '3 ways to number a cell'), 'turned': (6.038775883860566e-16, ''), 'refused': (0.0, 'mirrored, collapsed, folded, over the axis'), 'convergence': (0.06279383511010783, 'l2 2.94 (claimed 3), energy 1.95 (claimed 2)')}
+.
+=================================== FAILURES ===================================
+________________ test_fr1_rod_pulled_and_twisted[1-(2, -1, 3)] _________________
+
+direction = (2, -1, 3), n = 1
+
+    @pytest.mark.parametrize("direction", [(1, 0, 0), (0, 0, 1), (2, -1, 3)], ids=str)
+    @pytest.mark.parametrize("n", [1, 3])
+    def test_fr1_rod_pulled_and_twisted(direction, n):
+        s, L, P, T, g = Section.tube(30, 4), 800.0, 4e3, 5e4, 9810.0
+        X, m = line(L, n, direction=direction)
+        e = np.array(direction) / np.linalg.norm(direction)
+        r = Frame(X, m, s, METAL).fix(0).force(n, P * e, T * e).gravity(g * e, case="weight").solve()
+        u, turn = r.displacement()[-1] @ e, r.rotation()[-1] @ e
+        assert u == pytest.approx(P * L / (E * s.A), rel=1e-10) and turn == pytest.approx(T * L / (G * s.J), rel=1e-10)
+        F, M = r.reaction(0)
+        assert F @ e == pytest.approx(-P, rel=1e-10) and M @ e == pytest.approx(-T, rel=1e-10)
+        w = RHO * g * s.A
+        assert r.displacement("weight")[-1] @ e == pytest.approx(w * L ** 2 / 2 / (E * s.A), rel=1e-10)
+        first = r.forces(0, case="weight")
+        x = np.linspace(0, L / n, 21)
+>       np.testing.assert_allclose(first[:, 0], w * (L - x), rtol=1e-10)
+E       AssertionError: 
+E       Not equal to tolerance rtol=1e-10, atol=0
+E       
+E       Mismatched elements: 1 / 21 (4.76%)
+E       Mismatch at index:
+E        [20]: -4.440892098500626e-16 (ACTUAL), 0.0 (DESIRED)
+E       Max absolute difference among violations: 4.4408921e-16
+E       Max relative difference among violations: inf
+E        ACTUAL: array([ 6.923186e+00,  6.577026e+00,  6.230867e+00,  5.884708e+00,
+E               5.538548e+00,  5.192389e+00,  4.846230e+00,  4.500071e+00,
+E               4.153911e+00,  3.807752e+00,  3.461593e+00,  3.115433e+00,...
+E        DESIRED: array([6.923186, 6.577026, 6.230867, 5.884708, 5.538548, 5.192389,
+E              4.84623 , 4.500071, 4.153911, 3.807752, 3.461593, 3.115433,
+E              2.769274, 2.423115, 2.076956, 1.730796, 1.384637, 1.038478,
+E              0.692319, 0.346159, 0.      ])
+
+tests/toporlogy/test_frame.py:69: AssertionError
+________________ test_fr7_a_reference_line_beside_the_centroid _________________
+
+    def test_fr7_a_reference_line_beside_the_centroid():
+        """The same beam twice: with an offset in its section, and along its centroid with rigid arms to the points."""
+        c, L, rng = (12.0, -7.0), 600.0, np.random.default_rng(5)
+        base = Section.rectangle(20, 30)
+        shifted = Section(base.A, base.Iz, base.Iy, base.J, 0.0, base.ky, base.kz, c)
+        X, m = line(L, 2, direction=(1, 0.3, 0.2))
+        a = Frame(X, m, shifted, METAL, up=(0, 0, 1))
+        d = c[0] * a.T[0, 1] + c[1] * a.T[0, 2]
+        b = Frame(np.vstack([X, X + d]), m + 3, base, METAL, up=(0, 0, 1))
+        for i in range(3):
+            b.rigid(i, [i + 3])
+        F, M, q = rng.normal(size=(3, 3)) * [[100], [1e4], [0.5]]
+        for f in (a, b):
+            f.fix(0).force(1, F, M).force(2, -M / 1e3, F).gravity([0, 0, -9810.0], case="weight")
+        ra, rb = a.solve(), b.solve()
+        for case in ("load", "weight"):
+            ua, ub = ra.displacement(case), rb.displacement(case)[:3]
+            ta, tb = ra.rotation(case), rb.rotation(case)[:3]
+            assert np.abs(ua - ub).max() < 1e-9 * np.abs(ua).max() and np.abs(ta - tb).max() < 1e-9 * np.abs(ta).max()
+            for x, y in zip(ra.reaction(0, case), rb.reaction([0, 3], case), strict=True):                  # support and arm
+                np.testing.assert_allclose(x, y, atol=1e-7 * np.abs(x).max())
+>           np.testing.assert_allclose(ra.stress(1, case=case, at=[(27.0, 3.0)]), rb.stress(1, case=case, at=[(15.0, 10.0)]), rtol=1e-6)
+E           AssertionError: 
+E           Not equal to tolerance rtol=1e-06, atol=0
+E           
+E           Mismatched elements: 1 / 21 (4.76%)
+E           Mismatch at index:
+E            [20, 0]: -5.104250355714159e-16 (ACTUAL), -2.848757047045619e-15 (DESIRED)
+E           Max absolute difference among violations: 2.33833201e-15
+E           Max relative difference among violations: 0.82082535
+E            ACTUAL: array([[ 2.326308e-01],
+E                  [ 2.098783e-01],
+E                  [ 1.882964e-01],...
+E            DESIRED: array([[ 2.326308e-01],
+E                  [ 2.098783e-01],
+E                  [ 1.882964e-01],...
+
+tests/toporlogy/test_frame.py:453: AssertionError
+___________________________ test_fr8_frequencies[2] ____________________________
+
+dim = 2
+
+    @pytest.mark.parametrize("dim", [2, 3])
+    def test_fr8_frequencies(dim):
+        """Simply supported beam of thickness L/10: first three bending frequencies with shear and rotary inertia, from above."""
+        L, s, n = 500.0, Section.rectangle(30, 50), 24
+        X, m = line(L, n, dim=dim)
+        f = Frame(X, m, s, METAL, up=None if dim == 2 else (0, 1, 0))
+        f.fix(0, "x y" if dim == 2 else "x y z rx").fix(n, "y" if dim == 2 else "y z")
+        if dim == 3:
+            f.fix(range(n + 1), "z")
+        got, shapes = f.modes(8)
+        M = f.mass().toarray()
+        for k in (1, 2, 3):
+            want = timoshenko_frequency(k * np.pi / L, E * s.Iz, 5 / 6 * G * s.A, RHO * s.A, RHO * s.Iz) / 2 / np.pi
+            i = int(np.argmin(np.abs(got - want)))
+>           assert -1e-9 <= got[i] / want - 1 < 2e-4, (k, got[i] / want - 1)
+E           AssertionError: (2, np.float64(0.00026195743894708023))
+E           assert ((np.float64(1734.3136223994934) / 1733.8594250250196) - 1) < 0.0002
+
+tests/toporlogy/test_frame.py:473: AssertionError
+___________________________ test_fr8_frequencies[3] ____________________________
+
+dim = 3
+
+    @pytest.mark.parametrize("dim", [2, 3])
+    def test_fr8_frequencies(dim):
+        """Simply supported beam of thickness L/10: first three bending frequencies with shear and rotary inertia, from above."""
+        L, s, n = 500.0, Section.rectangle(30, 50), 24
+        X, m = line(L, n, dim=dim)
+        f = Frame(X, m, s, METAL, up=None if dim == 2 else (0, 1, 0))
+        f.fix(0, "x y" if dim == 2 else "x y z rx").fix(n, "y" if dim == 2 else "y z")
+        if dim == 3:
+            f.fix(range(n + 1), "z")
+        got, shapes = f.modes(8)
+        M = f.mass().toarray()
+        for k in (1, 2, 3):
+            want = timoshenko_frequency(k * np.pi / L, E * s.Iz, 5 / 6 * G * s.A, RHO * s.A, RHO * s.Iz) / 2 / np.pi
+            i = int(np.argmin(np.abs(got - want)))
+>           assert -1e-9 <= got[i] / want - 1 < 2e-4, (k, got[i] / want - 1)
+E           AssertionError: (2, np.float64(0.0002619574387099366))
+E           assert ((np.float64(1734.313622399082) / 1733.8594250250196) - 1) < 0.0002
+
+tests/toporlogy/test_frame.py:473: AssertionError
+____________________________ test_fr8_benchmark_b02 ____________________________
+
+    def test_fr8_benchmark_b02():
+>       r = run_benchmark(read_manifest(FOLDER / "B02.yaml"))
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_frame.py:505: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/home/claude/toporlogy/science/benchmarks/B02.yaml')
+
+    def read_manifest(path: str | Path) -> Manifest:
+        """Read and check one file; every problem is told with its place
+        (:class:`~toporlogy.configuration.registry.ConfigError`)."""
+        p = Path(path)
+        raw = read_config(p)
+        raw.pop("name", None)
+        e: list[tuple[str, str]] = []
+        e += [(str(k), f'unknown key "{k}"{suggest(str(k), _KEYS)}') for k in raw if k not in _KEYS]
+        e += [(k, "is missing") for k in _NEEDED if raw.get(k) in (None, "", [], {})]
+        if e:
+            raise ConfigError(e)
+        ident = str(raw["benchmark"])
+        if ident != p.stem or not re.fullmatch(r"[A-Z][A-Za-z0-9_-]{1,40}", ident):
+            e.append(("benchmark", f'is "{ident}" in the file {p.name}; a capital letter first, and the name of the file'))
+        src = raw["source"] if isinstance(raw["source"], Mapping) else {}
+        kind = _one_of(src.get("kind"), LEVELS, "source.kind", e)
+        _words(src.get("what"), "source.what", e)
+        _one_of(src.get("read"), READING_LEVELS, "source.read", e)
+        if kind in _FROM_OUTSIDE:
+            for k in ("where", "licence"):
+                _words(src.get(k), f"source.{k}", e, 2)
+        level = _one_of(raw["level"], ("E1", "E2", "E3", "E4"), "level", e)
+        if level > LEVELS[kind]:
+            e.append(("level", f"{level} is claimed, but a reference that is {kind} gives {LEVELS[kind]} at most"))
+        data = _one_of(raw["data"], DATA, "data", e)
+        if kind == "experimental" and data == "synthetic":
+            e.append(("data", "a comparison with a measurement cannot rest on synthetic material data"))
+        if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(raw["registered"])):
+            e.append(("registered", f"expected a date like 2026-12-26, got {raw['registered']!r}"))
+        known: dict[str, Dimensioned] = {}
+        for section in ("geometry", "material", "loads"):
+            part = raw.get(section) or {}
+            if not isinstance(part, Mapping):
+                e.append((section, "expected a mapping name -> number with its unit"))
+                continue
+            for k, v in part.items():
+                if str(k) in known or str(k) == "pi" or not str(k).isidentifier():
+                    e.append((join(section, str(k)), "a name that is taken, or that a formula cannot use"))
+                    continue
+                try:
+                    known[str(k)] = _read(v, join(section, str(k)))
+                except ConfigError as x:
+                    e += x.errors
+        run = raw["run"] if isinstance(raw["run"], Mapping) else {}
+        known_run = ("case", "options", "levels", "budget")
+        e += [(join("run", str(k)), f'unknown key "{k}"{suggest(str(k), known_run)}') for k in run if k not in known_run]
+        case = _words(run.get("case"), "run.case", e, 1)
+        options = {str(k): _words(v, f"run.options.{k}", e, 1) for k, v in (run.get("options") or {}).items()}
+        levels: list[dict[str, float]] = []
+        for i, lv in enumerate(run.get("levels") or [{}]):
+            if not isinstance(lv, Mapping):
+                e.append((f"run.levels.{i}", "expected a mapping name -> number"))
+                continue
+            try:
+                levels.append({str(k): _read(v, f"run.levels.{i}.{k}").si for k, v in lv.items()})
+            except ConfigError as x:
+                e += x.errors
+        if len({tuple(lv) for lv in levels}) > 1:
+            e.append(("run.levels", "every level needs the same names"))
+        budget = run.get("budget") or {}
+        seconds, megabytes = (_positive(budget.get(k, d), f"run.budget.{k}", e) for k, d in (("seconds", 60.0),
+                                                                                           ("megabytes", 2000.0)))
+        q = raw["quantities"] if isinstance(raw["quantities"], list) else []
+        judged = [_quantity(v, known, levels, f"quantities.{i}", e) for i, v in enumerate(q)]
+        names = [j.name for j in judged if j is not None]
+        if len(set(names)) < len(names):
+            e.append(("quantities", "two quantities with the same name"))
+        falsifier = _words(raw["falsifier"], "falsifier", e)
+        limits = tuple(_words(v, f"limits.{i}", e, 4) for i, v in enumerate(
+            raw["limits"] if isinstance(raw["limits"], list) else [raw["limits"]]))
+        seed = raw.get("seed")
+        if seed is not None and (isinstance(seed, bool) or not isinstance(seed, int) or seed < 0):
+            e.append(("seed", f"expected a whole number >= 0, got {seed!r}"))
+        if e:
+>           raise ConfigError(e)
+E           toporlogy.configuration.registry.ConfigError: quantities.7: value and formula differ: 8.2252 and 8.225217652 (SI)
+
+src/toporlogy/configuration/benchmarks.py:376: ConfigError
+__________ test_ax2_the_same_matrices_in_scikit_fem[from the axis-T3] __________
+
+name = 'T3', start = 0.0
+
+    @pytest.mark.parametrize("name", CELLS)
+    @pytest.mark.parametrize("start", [0.0, 0.7], ids=["from the axis", "away from it"])
+    def test_ax2_the_same_matrices_in_scikit_fem(name, start):
+        pytest.importorskip("skfem")
+        m = perturb(rectangle(4, 3, 1.2, 0.9, name, (start, 0.0)), 0.06, seed=11)
+        D = Elastic(1.0, 0.3).matrix(2, "axisymmetric")
+        held, body = m.nodes_where(lambda X: X[:, 1] < 1e-9), np.array([0.7, 1.4])
+        there, K, version = scikit_fem_elasticity(m, D, body, held, around=True)
+>       mine = ElasticProblem(m, D, around=True)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_axisymmetric.py:88: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/toporlogy/fem/mesh/problem.py:310: in __init__
+    self.set_D(D)
+src/toporlogy/fem/mesh/problem.py:321: in set_D
+    check_positive_definite(Ds[i], "stiffness", "D")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+A6 = array([[1.34615385, 0.57692308, 0.57692308, 0.        ],
+       [0.57692308, 1.34615385, 0.57692308, 0.        ],
+       [0.57692308, 0.57692308, 1.34615385, 0.        ],
+       [0.        , 0.        , 0.        , 0.38461538]])
+kind = 'stiffness', what = 'D'
+
+    def check_positive_definite(A6: Any, kind: str = "stiffness", what: str = "C") -> dict[str, float]:
+        """Diagnostics {"min_eigenvalue", "max_eigenvalue", "rcond", "condition_number"} of a Voigt stiffness or
+        compliance (Mandel eigenvalues) if it is symmetric and positive definite (Cholesky succeeds and
+        λ_min / λ_max > :data:`SINGULAR_RCOND`); raises ValueError (asymmetric) or :class:`NotPositiveDefiniteError`.
+    
+        Limit: the test is conservative. A matrix that is positive definite in exact arithmetic but has κ > 1/SINGULAR_RCOND
+        (about 7e13) is refused as "numerically singular": float64 cannot decide its sign. An accepted matrix is positive
+        definite as stored (no false acceptance in 300 + 40 seeded cases, ``tests/toporlogy/test_elastic_conditioning.py``
+        EC7, R02b; a test, not a proof). Acceptance says nothing about the accuracy of S = C⁻¹ or of directional properties
+        computed from it: see :func:`forward_accuracy_established`."""
+        A = T.check_symmetric(np.asarray(A6, float), T.SYMMETRY_RTOL, what)
+        if A.shape not in ((6, 6), (3, 3)):
+>           raise ValueError(f"{what} must be a Voigt matrix (6, 6) or (3, 3), got {A.shape}")
+E           ValueError: D must be a Voigt matrix (6, 6) or (3, 3), got (4, 4)
+
+src/toporlogy/core/linear_elastic.py:79: ValueError
+__________ test_ax2_the_same_matrices_in_scikit_fem[from the axis-T6] __________
+
+name = 'T6', start = 0.0
+
+    @pytest.mark.parametrize("name", CELLS)
+    @pytest.mark.parametrize("start", [0.0, 0.7], ids=["from the axis", "away from it"])
+    def test_ax2_the_same_matrices_in_scikit_fem(name, start):
+        pytest.importorskip("skfem")
+        m = perturb(rectangle(4, 3, 1.2, 0.9, name, (start, 0.0)), 0.06, seed=11)
+        D = Elastic(1.0, 0.3).matrix(2, "axisymmetric")
+        held, body = m.nodes_where(lambda X: X[:, 1] < 1e-9), np.array([0.7, 1.4])
+        there, K, version = scikit_fem_elasticity(m, D, body, held, around=True)
+>       mine = ElasticProblem(m, D, around=True)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_axisymmetric.py:88: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/toporlogy/fem/mesh/problem.py:310: in __init__
+    self.set_D(D)
+src/toporlogy/fem/mesh/problem.py:321: in set_D
+    check_positive_definite(Ds[i], "stiffness", "D")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+A6 = array([[1.34615385, 0.57692308, 0.57692308, 0.        ],
+       [0.57692308, 1.34615385, 0.57692308, 0.        ],
+       [0.57692308, 0.57692308, 1.34615385, 0.        ],
+       [0.        , 0.        , 0.        , 0.38461538]])
+kind = 'stiffness', what = 'D'
+
+    def check_positive_definite(A6: Any, kind: str = "stiffness", what: str = "C") -> dict[str, float]:
+        """Diagnostics {"min_eigenvalue", "max_eigenvalue", "rcond", "condition_number"} of a Voigt stiffness or
+        compliance (Mandel eigenvalues) if it is symmetric and positive definite (Cholesky succeeds and
+        λ_min / λ_max > :data:`SINGULAR_RCOND`); raises ValueError (asymmetric) or :class:`NotPositiveDefiniteError`.
+    
+        Limit: the test is conservative. A matrix that is positive definite in exact arithmetic but has κ > 1/SINGULAR_RCOND
+        (about 7e13) is refused as "numerically singular": float64 cannot decide its sign. An accepted matrix is positive
+        definite as stored (no false acceptance in 300 + 40 seeded cases, ``tests/toporlogy/test_elastic_conditioning.py``
+        EC7, R02b; a test, not a proof). Acceptance says nothing about the accuracy of S = C⁻¹ or of directional properties
+        computed from it: see :func:`forward_accuracy_established`."""
+        A = T.check_symmetric(np.asarray(A6, float), T.SYMMETRY_RTOL, what)
+        if A.shape not in ((6, 6), (3, 3)):
+>           raise ValueError(f"{what} must be a Voigt matrix (6, 6) or (3, 3), got {A.shape}")
+E           ValueError: D must be a Voigt matrix (6, 6) or (3, 3), got (4, 4)
+
+src/toporlogy/core/linear_elastic.py:79: ValueError
+__________ test_ax2_the_same_matrices_in_scikit_fem[from the axis-Q4] __________
+
+name = 'Q4', start = 0.0
+
+    @pytest.mark.parametrize("name", CELLS)
+    @pytest.mark.parametrize("start", [0.0, 0.7], ids=["from the axis", "away from it"])
+    def test_ax2_the_same_matrices_in_scikit_fem(name, start):
+        pytest.importorskip("skfem")
+        m = perturb(rectangle(4, 3, 1.2, 0.9, name, (start, 0.0)), 0.06, seed=11)
+        D = Elastic(1.0, 0.3).matrix(2, "axisymmetric")
+        held, body = m.nodes_where(lambda X: X[:, 1] < 1e-9), np.array([0.7, 1.4])
+        there, K, version = scikit_fem_elasticity(m, D, body, held, around=True)
+>       mine = ElasticProblem(m, D, around=True)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_axisymmetric.py:88: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/toporlogy/fem/mesh/problem.py:310: in __init__
+    self.set_D(D)
+src/toporlogy/fem/mesh/problem.py:321: in set_D
+    check_positive_definite(Ds[i], "stiffness", "D")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+A6 = array([[1.34615385, 0.57692308, 0.57692308, 0.        ],
+       [0.57692308, 1.34615385, 0.57692308, 0.        ],
+       [0.57692308, 0.57692308, 1.34615385, 0.        ],
+       [0.        , 0.        , 0.        , 0.38461538]])
+kind = 'stiffness', what = 'D'
+
+    def check_positive_definite(A6: Any, kind: str = "stiffness", what: str = "C") -> dict[str, float]:
+        """Diagnostics {"min_eigenvalue", "max_eigenvalue", "rcond", "condition_number"} of a Voigt stiffness or
+        compliance (Mandel eigenvalues) if it is symmetric and positive definite (Cholesky succeeds and
+        λ_min / λ_max > :data:`SINGULAR_RCOND`); raises ValueError (asymmetric) or :class:`NotPositiveDefiniteError`.
+    
+        Limit: the test is conservative. A matrix that is positive definite in exact arithmetic but has κ > 1/SINGULAR_RCOND
+        (about 7e13) is refused as "numerically singular": float64 cannot decide its sign. An accepted matrix is positive
+        definite as stored (no false acceptance in 300 + 40 seeded cases, ``tests/toporlogy/test_elastic_conditioning.py``
+        EC7, R02b; a test, not a proof). Acceptance says nothing about the accuracy of S = C⁻¹ or of directional properties
+        computed from it: see :func:`forward_accuracy_established`."""
+        A = T.check_symmetric(np.asarray(A6, float), T.SYMMETRY_RTOL, what)
+        if A.shape not in ((6, 6), (3, 3)):
+>           raise ValueError(f"{what} must be a Voigt matrix (6, 6) or (3, 3), got {A.shape}")
+E           ValueError: D must be a Voigt matrix (6, 6) or (3, 3), got (4, 4)
+
+src/toporlogy/core/linear_elastic.py:79: ValueError
+__________ test_ax2_the_same_matrices_in_scikit_fem[from the axis-Q9] __________
+
+name = 'Q9', start = 0.0
+
+    @pytest.mark.parametrize("name", CELLS)
+    @pytest.mark.parametrize("start", [0.0, 0.7], ids=["from the axis", "away from it"])
+    def test_ax2_the_same_matrices_in_scikit_fem(name, start):
+        pytest.importorskip("skfem")
+        m = perturb(rectangle(4, 3, 1.2, 0.9, name, (start, 0.0)), 0.06, seed=11)
+        D = Elastic(1.0, 0.3).matrix(2, "axisymmetric")
+        held, body = m.nodes_where(lambda X: X[:, 1] < 1e-9), np.array([0.7, 1.4])
+        there, K, version = scikit_fem_elasticity(m, D, body, held, around=True)
+>       mine = ElasticProblem(m, D, around=True)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_axisymmetric.py:88: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/toporlogy/fem/mesh/problem.py:310: in __init__
+    self.set_D(D)
+src/toporlogy/fem/mesh/problem.py:321: in set_D
+    check_positive_definite(Ds[i], "stiffness", "D")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+A6 = array([[1.34615385, 0.57692308, 0.57692308, 0.        ],
+       [0.57692308, 1.34615385, 0.57692308, 0.        ],
+       [0.57692308, 0.57692308, 1.34615385, 0.        ],
+       [0.        , 0.        , 0.        , 0.38461538]])
+kind = 'stiffness', what = 'D'
+
+    def check_positive_definite(A6: Any, kind: str = "stiffness", what: str = "C") -> dict[str, float]:
+        """Diagnostics {"min_eigenvalue", "max_eigenvalue", "rcond", "condition_number"} of a Voigt stiffness or
+        compliance (Mandel eigenvalues) if it is symmetric and positive definite (Cholesky succeeds and
+        λ_min / λ_max > :data:`SINGULAR_RCOND`); raises ValueError (asymmetric) or :class:`NotPositiveDefiniteError`.
+    
+        Limit: the test is conservative. A matrix that is positive definite in exact arithmetic but has κ > 1/SINGULAR_RCOND
+        (about 7e13) is refused as "numerically singular": float64 cannot decide its sign. An accepted matrix is positive
+        definite as stored (no false acceptance in 300 + 40 seeded cases, ``tests/toporlogy/test_elastic_conditioning.py``
+        EC7, R02b; a test, not a proof). Acceptance says nothing about the accuracy of S = C⁻¹ or of directional properties
+        computed from it: see :func:`forward_accuracy_established`."""
+        A = T.check_symmetric(np.asarray(A6, float), T.SYMMETRY_RTOL, what)
+        if A.shape not in ((6, 6), (3, 3)):
+>           raise ValueError(f"{what} must be a Voigt matrix (6, 6) or (3, 3), got {A.shape}")
+E           ValueError: D must be a Voigt matrix (6, 6) or (3, 3), got (4, 4)
+
+src/toporlogy/core/linear_elastic.py:79: ValueError
+__________ test_ax2_the_same_matrices_in_scikit_fem[away from it-T3] ___________
+
+name = 'T3', start = 0.7
+
+    @pytest.mark.parametrize("name", CELLS)
+    @pytest.mark.parametrize("start", [0.0, 0.7], ids=["from the axis", "away from it"])
+    def test_ax2_the_same_matrices_in_scikit_fem(name, start):
+        pytest.importorskip("skfem")
+        m = perturb(rectangle(4, 3, 1.2, 0.9, name, (start, 0.0)), 0.06, seed=11)
+        D = Elastic(1.0, 0.3).matrix(2, "axisymmetric")
+        held, body = m.nodes_where(lambda X: X[:, 1] < 1e-9), np.array([0.7, 1.4])
+        there, K, version = scikit_fem_elasticity(m, D, body, held, around=True)
+>       mine = ElasticProblem(m, D, around=True)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_axisymmetric.py:88: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/toporlogy/fem/mesh/problem.py:310: in __init__
+    self.set_D(D)
+src/toporlogy/fem/mesh/problem.py:321: in set_D
+    check_positive_definite(Ds[i], "stiffness", "D")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+A6 = array([[1.34615385, 0.57692308, 0.57692308, 0.        ],
+       [0.57692308, 1.34615385, 0.57692308, 0.        ],
+       [0.57692308, 0.57692308, 1.34615385, 0.        ],
+       [0.        , 0.        , 0.        , 0.38461538]])
+kind = 'stiffness', what = 'D'
+
+    def check_positive_definite(A6: Any, kind: str = "stiffness", what: str = "C") -> dict[str, float]:
+        """Diagnostics {"min_eigenvalue", "max_eigenvalue", "rcond", "condition_number"} of a Voigt stiffness or
+        compliance (Mandel eigenvalues) if it is symmetric and positive definite (Cholesky succeeds and
+        λ_min / λ_max > :data:`SINGULAR_RCOND`); raises ValueError (asymmetric) or :class:`NotPositiveDefiniteError`.
+    
+        Limit: the test is conservative. A matrix that is positive definite in exact arithmetic but has κ > 1/SINGULAR_RCOND
+        (about 7e13) is refused as "numerically singular": float64 cannot decide its sign. An accepted matrix is positive
+        definite as stored (no false acceptance in 300 + 40 seeded cases, ``tests/toporlogy/test_elastic_conditioning.py``
+        EC7, R02b; a test, not a proof). Acceptance says nothing about the accuracy of S = C⁻¹ or of directional properties
+        computed from it: see :func:`forward_accuracy_established`."""
+        A = T.check_symmetric(np.asarray(A6, float), T.SYMMETRY_RTOL, what)
+        if A.shape not in ((6, 6), (3, 3)):
+>           raise ValueError(f"{what} must be a Voigt matrix (6, 6) or (3, 3), got {A.shape}")
+E           ValueError: D must be a Voigt matrix (6, 6) or (3, 3), got (4, 4)
+
+src/toporlogy/core/linear_elastic.py:79: ValueError
+__________ test_ax2_the_same_matrices_in_scikit_fem[away from it-T6] ___________
+
+name = 'T6', start = 0.7
+
+    @pytest.mark.parametrize("name", CELLS)
+    @pytest.mark.parametrize("start", [0.0, 0.7], ids=["from the axis", "away from it"])
+    def test_ax2_the_same_matrices_in_scikit_fem(name, start):
+        pytest.importorskip("skfem")
+        m = perturb(rectangle(4, 3, 1.2, 0.9, name, (start, 0.0)), 0.06, seed=11)
+        D = Elastic(1.0, 0.3).matrix(2, "axisymmetric")
+        held, body = m.nodes_where(lambda X: X[:, 1] < 1e-9), np.array([0.7, 1.4])
+        there, K, version = scikit_fem_elasticity(m, D, body, held, around=True)
+>       mine = ElasticProblem(m, D, around=True)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_axisymmetric.py:88: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/toporlogy/fem/mesh/problem.py:310: in __init__
+    self.set_D(D)
+src/toporlogy/fem/mesh/problem.py:321: in set_D
+    check_positive_definite(Ds[i], "stiffness", "D")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+A6 = array([[1.34615385, 0.57692308, 0.57692308, 0.        ],
+       [0.57692308, 1.34615385, 0.57692308, 0.        ],
+       [0.57692308, 0.57692308, 1.34615385, 0.        ],
+       [0.        , 0.        , 0.        , 0.38461538]])
+kind = 'stiffness', what = 'D'
+
+    def check_positive_definite(A6: Any, kind: str = "stiffness", what: str = "C") -> dict[str, float]:
+        """Diagnostics {"min_eigenvalue", "max_eigenvalue", "rcond", "condition_number"} of a Voigt stiffness or
+        compliance (Mandel eigenvalues) if it is symmetric and positive definite (Cholesky succeeds and
+        λ_min / λ_max > :data:`SINGULAR_RCOND`); raises ValueError (asymmetric) or :class:`NotPositiveDefiniteError`.
+    
+        Limit: the test is conservative. A matrix that is positive definite in exact arithmetic but has κ > 1/SINGULAR_RCOND
+        (about 7e13) is refused as "numerically singular": float64 cannot decide its sign. An accepted matrix is positive
+        definite as stored (no false acceptance in 300 + 40 seeded cases, ``tests/toporlogy/test_elastic_conditioning.py``
+        EC7, R02b; a test, not a proof). Acceptance says nothing about the accuracy of S = C⁻¹ or of directional properties
+        computed from it: see :func:`forward_accuracy_established`."""
+        A = T.check_symmetric(np.asarray(A6, float), T.SYMMETRY_RTOL, what)
+        if A.shape not in ((6, 6), (3, 3)):
+>           raise ValueError(f"{what} must be a Voigt matrix (6, 6) or (3, 3), got {A.shape}")
+E           ValueError: D must be a Voigt matrix (6, 6) or (3, 3), got (4, 4)
+
+src/toporlogy/core/linear_elastic.py:79: ValueError
+__________ test_ax2_the_same_matrices_in_scikit_fem[away from it-Q4] ___________
+
+name = 'Q4', start = 0.7
+
+    @pytest.mark.parametrize("name", CELLS)
+    @pytest.mark.parametrize("start", [0.0, 0.7], ids=["from the axis", "away from it"])
+    def test_ax2_the_same_matrices_in_scikit_fem(name, start):
+        pytest.importorskip("skfem")
+        m = perturb(rectangle(4, 3, 1.2, 0.9, name, (start, 0.0)), 0.06, seed=11)
+        D = Elastic(1.0, 0.3).matrix(2, "axisymmetric")
+        held, body = m.nodes_where(lambda X: X[:, 1] < 1e-9), np.array([0.7, 1.4])
+        there, K, version = scikit_fem_elasticity(m, D, body, held, around=True)
+>       mine = ElasticProblem(m, D, around=True)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_axisymmetric.py:88: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/toporlogy/fem/mesh/problem.py:310: in __init__
+    self.set_D(D)
+src/toporlogy/fem/mesh/problem.py:321: in set_D
+    check_positive_definite(Ds[i], "stiffness", "D")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+A6 = array([[1.34615385, 0.57692308, 0.57692308, 0.        ],
+       [0.57692308, 1.34615385, 0.57692308, 0.        ],
+       [0.57692308, 0.57692308, 1.34615385, 0.        ],
+       [0.        , 0.        , 0.        , 0.38461538]])
+kind = 'stiffness', what = 'D'
+
+    def check_positive_definite(A6: Any, kind: str = "stiffness", what: str = "C") -> dict[str, float]:
+        """Diagnostics {"min_eigenvalue", "max_eigenvalue", "rcond", "condition_number"} of a Voigt stiffness or
+        compliance (Mandel eigenvalues) if it is symmetric and positive definite (Cholesky succeeds and
+        λ_min / λ_max > :data:`SINGULAR_RCOND`); raises ValueError (asymmetric) or :class:`NotPositiveDefiniteError`.
+    
+        Limit: the test is conservative. A matrix that is positive definite in exact arithmetic but has κ > 1/SINGULAR_RCOND
+        (about 7e13) is refused as "numerically singular": float64 cannot decide its sign. An accepted matrix is positive
+        definite as stored (no false acceptance in 300 + 40 seeded cases, ``tests/toporlogy/test_elastic_conditioning.py``
+        EC7, R02b; a test, not a proof). Acceptance says nothing about the accuracy of S = C⁻¹ or of directional properties
+        computed from it: see :func:`forward_accuracy_established`."""
+        A = T.check_symmetric(np.asarray(A6, float), T.SYMMETRY_RTOL, what)
+        if A.shape not in ((6, 6), (3, 3)):
+>           raise ValueError(f"{what} must be a Voigt matrix (6, 6) or (3, 3), got {A.shape}")
+E           ValueError: D must be a Voigt matrix (6, 6) or (3, 3), got (4, 4)
+
+src/toporlogy/core/linear_elastic.py:79: ValueError
+__________ test_ax2_the_same_matrices_in_scikit_fem[away from it-Q9] ___________
+
+name = 'Q9', start = 0.7
+
+    @pytest.mark.parametrize("name", CELLS)
+    @pytest.mark.parametrize("start", [0.0, 0.7], ids=["from the axis", "away from it"])
+    def test_ax2_the_same_matrices_in_scikit_fem(name, start):
+        pytest.importorskip("skfem")
+        m = perturb(rectangle(4, 3, 1.2, 0.9, name, (start, 0.0)), 0.06, seed=11)
+        D = Elastic(1.0, 0.3).matrix(2, "axisymmetric")
+        held, body = m.nodes_where(lambda X: X[:, 1] < 1e-9), np.array([0.7, 1.4])
+        there, K, version = scikit_fem_elasticity(m, D, body, held, around=True)
+>       mine = ElasticProblem(m, D, around=True)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_axisymmetric.py:88: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/toporlogy/fem/mesh/problem.py:310: in __init__
+    self.set_D(D)
+src/toporlogy/fem/mesh/problem.py:321: in set_D
+    check_positive_definite(Ds[i], "stiffness", "D")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+A6 = array([[1.34615385, 0.57692308, 0.57692308, 0.        ],
+       [0.57692308, 1.34615385, 0.57692308, 0.        ],
+       [0.57692308, 0.57692308, 1.34615385, 0.        ],
+       [0.        , 0.        , 0.        , 0.38461538]])
+kind = 'stiffness', what = 'D'
+
+    def check_positive_definite(A6: Any, kind: str = "stiffness", what: str = "C") -> dict[str, float]:
+        """Diagnostics {"min_eigenvalue", "max_eigenvalue", "rcond", "condition_number"} of a Voigt stiffness or
+        compliance (Mandel eigenvalues) if it is symmetric and positive definite (Cholesky succeeds and
+        λ_min / λ_max > :data:`SINGULAR_RCOND`); raises ValueError (asymmetric) or :class:`NotPositiveDefiniteError`.
+    
+        Limit: the test is conservative. A matrix that is positive definite in exact arithmetic but has κ > 1/SINGULAR_RCOND
+        (about 7e13) is refused as "numerically singular": float64 cannot decide its sign. An accepted matrix is positive
+        definite as stored (no false acceptance in 300 + 40 seeded cases, ``tests/toporlogy/test_elastic_conditioning.py``
+        EC7, R02b; a test, not a proof). Acceptance says nothing about the accuracy of S = C⁻¹ or of directional properties
+        computed from it: see :func:`forward_accuracy_established`."""
+        A = T.check_symmetric(np.asarray(A6, float), T.SYMMETRY_RTOL, what)
+        if A.shape not in ((6, 6), (3, 3)):
+>           raise ValueError(f"{what} must be a Voigt matrix (6, 6) or (3, 3), got {A.shape}")
+E           ValueError: D must be a Voigt matrix (6, 6) or (3, 3), got (4, 4)
+
+src/toporlogy/core/linear_elastic.py:79: ValueError
+_______________________ test_ax3_tube_under_pressure[T3] _______________________
+
+name = 'T3'
+
+    @pytest.mark.parametrize("name", CELLS)
+    def test_ax3_tube_under_pressure(name):
+        """Held along the axis. Radial displacement and hoop stress at the bore, on three uneven meshes, and the force of the ends."""
+        a, b, p = 50.0, 100.0, 80.0
+        A, B, u = lame(a, b, p)
+        sizes = (8, 16, 32) if name in ("T3", "Q4") else (3, 6, 12)
+        err = []
+        for n in sizes:
+            m = tube(name, n, uneven=3.0 / n)
+>           s = ElasticModel(m, STEEL, "axisymmetric").fix("bottom", "y").fix("top", "y").pressure("left", p).solve()
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_axisymmetric.py:111: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/toporlogy/fem/mesh/model.py:208: in __init__
+    self.problem = ElasticProblem(mesh, D[0] if len(D) == 1 else D[cell], thickness, degree, around=self.around)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/mesh/problem.py:310: in __init__
+    self.set_D(D)
+src/toporlogy/fem/mesh/problem.py:321: in set_D
+    check_positive_definite(Ds[i], "stiffness", "D")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+A6 = array([[282692.30769231, 121153.84615385, 121153.84615385,
+             0.        ],
+       [121153.84615385, 282692.3...769231,
+             0.        ],
+       [     0.        ,      0.        ,      0.        ,
+         80769.23076923]])
+kind = 'stiffness', what = 'D'
+
+    def check_positive_definite(A6: Any, kind: str = "stiffness", what: str = "C") -> dict[str, float]:
+        """Diagnostics {"min_eigenvalue", "max_eigenvalue", "rcond", "condition_number"} of a Voigt stiffness or
+        compliance (Mandel eigenvalues) if it is symmetric and positive definite (Cholesky succeeds and
+        λ_min / λ_max > :data:`SINGULAR_RCOND`); raises ValueError (asymmetric) or :class:`NotPositiveDefiniteError`.
+    
+        Limit: the test is conservative. A matrix that is positive definite in exact arithmetic but has κ > 1/SINGULAR_RCOND
+        (about 7e13) is refused as "numerically singular": float64 cannot decide its sign. An accepted matrix is positive
+        definite as stored (no false acceptance in 300 + 40 seeded cases, ``tests/toporlogy/test_elastic_conditioning.py``
+        EC7, R02b; a test, not a proof). Acceptance says nothing about the accuracy of S = C⁻¹ or of directional properties
+        computed from it: see :func:`forward_accuracy_established`."""
+        A = T.check_symmetric(np.asarray(A6, float), T.SYMMETRY_RTOL, what)
+        if A.shape not in ((6, 6), (3, 3)):
+>           raise ValueError(f"{what} must be a Voigt matrix (6, 6) or (3, 3), got {A.shape}")
+E           ValueError: D must be a Voigt matrix (6, 6) or (3, 3), got (4, 4)
+
+src/toporlogy/core/linear_elastic.py:79: ValueError
+_______________________ test_ax3_tube_under_pressure[T6] _______________________
+
+name = 'T6'
+
+    @pytest.mark.parametrize("name", CELLS)
+    def test_ax3_tube_under_pressure(name):
+        """Held along the axis. Radial displacement and hoop stress at the bore, on three uneven meshes, and the force of the ends."""
+        a, b, p = 50.0, 100.0, 80.0
+        A, B, u = lame(a, b, p)
+        sizes = (8, 16, 32) if name in ("T3", "Q4") else (3, 6, 12)
+        err = []
+        for n in sizes:
+            m = tube(name, n, uneven=3.0 / n)
+>           s = ElasticModel(m, STEEL, "axisymmetric").fix("bottom", "y").fix("top", "y").pressure("left", p).solve()
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_axisymmetric.py:111: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/toporlogy/fem/mesh/model.py:208: in __init__
+    self.problem = ElasticProblem(mesh, D[0] if len(D) == 1 else D[cell], thickness, degree, around=self.around)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/mesh/problem.py:310: in __init__
+    self.set_D(D)
+src/toporlogy/fem/mesh/problem.py:321: in set_D
+    check_positive_definite(Ds[i], "stiffness", "D")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+A6 = array([[282692.30769231, 121153.84615385, 121153.84615385,
+             0.        ],
+       [121153.84615385, 282692.3...769231,
+             0.        ],
+       [     0.        ,      0.        ,      0.        ,
+         80769.23076923]])
+kind = 'stiffness', what = 'D'
+
+    def check_positive_definite(A6: Any, kind: str = "stiffness", what: str = "C") -> dict[str, float]:
+        """Diagnostics {"min_eigenvalue", "max_eigenvalue", "rcond", "condition_number"} of a Voigt stiffness or
+        compliance (Mandel eigenvalues) if it is symmetric and positive definite (Cholesky succeeds and
+        λ_min / λ_max > :data:`SINGULAR_RCOND`); raises ValueError (asymmetric) or :class:`NotPositiveDefiniteError`.
+    
+        Limit: the test is conservative. A matrix that is positive definite in exact arithmetic but has κ > 1/SINGULAR_RCOND
+        (about 7e13) is refused as "numerically singular": float64 cannot decide its sign. An accepted matrix is positive
+        definite as stored (no false acceptance in 300 + 40 seeded cases, ``tests/toporlogy/test_elastic_conditioning.py``
+        EC7, R02b; a test, not a proof). Acceptance says nothing about the accuracy of S = C⁻¹ or of directional properties
+        computed from it: see :func:`forward_accuracy_established`."""
+        A = T.check_symmetric(np.asarray(A6, float), T.SYMMETRY_RTOL, what)
+        if A.shape not in ((6, 6), (3, 3)):
+>           raise ValueError(f"{what} must be a Voigt matrix (6, 6) or (3, 3), got {A.shape}")
+E           ValueError: D must be a Voigt matrix (6, 6) or (3, 3), got (4, 4)
+
+src/toporlogy/core/linear_elastic.py:79: ValueError
+_______________________ test_ax3_tube_under_pressure[Q4] _______________________
+
+name = 'Q4'
+
+    @pytest.mark.parametrize("name", CELLS)
+    def test_ax3_tube_under_pressure(name):
+        """Held along the axis. Radial displacement and hoop stress at the bore, on three uneven meshes, and the force of the ends."""
+        a, b, p = 50.0, 100.0, 80.0
+        A, B, u = lame(a, b, p)
+        sizes = (8, 16, 32) if name in ("T3", "Q4") else (3, 6, 12)
+        err = []
+        for n in sizes:
+            m = tube(name, n, uneven=3.0 / n)
+>           s = ElasticModel(m, STEEL, "axisymmetric").fix("bottom", "y").fix("top", "y").pressure("left", p).solve()
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_axisymmetric.py:111: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/toporlogy/fem/mesh/model.py:208: in __init__
+    self.problem = ElasticProblem(mesh, D[0] if len(D) == 1 else D[cell], thickness, degree, around=self.around)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/mesh/problem.py:310: in __init__
+    self.set_D(D)
+src/toporlogy/fem/mesh/problem.py:321: in set_D
+    check_positive_definite(Ds[i], "stiffness", "D")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+A6 = array([[282692.30769231, 121153.84615385, 121153.84615385,
+             0.        ],
+       [121153.84615385, 282692.3...769231,
+             0.        ],
+       [     0.        ,      0.        ,      0.        ,
+         80769.23076923]])
+kind = 'stiffness', what = 'D'
+
+    def check_positive_definite(A6: Any, kind: str = "stiffness", what: str = "C") -> dict[str, float]:
+        """Diagnostics {"min_eigenvalue", "max_eigenvalue", "rcond", "condition_number"} of a Voigt stiffness or
+        compliance (Mandel eigenvalues) if it is symmetric and positive definite (Cholesky succeeds and
+        λ_min / λ_max > :data:`SINGULAR_RCOND`); raises ValueError (asymmetric) or :class:`NotPositiveDefiniteError`.
+    
+        Limit: the test is conservative. A matrix that is positive definite in exact arithmetic but has κ > 1/SINGULAR_RCOND
+        (about 7e13) is refused as "numerically singular": float64 cannot decide its sign. An accepted matrix is positive
+        definite as stored (no false acceptance in 300 + 40 seeded cases, ``tests/toporlogy/test_elastic_conditioning.py``
+        EC7, R02b; a test, not a proof). Acceptance says nothing about the accuracy of S = C⁻¹ or of directional properties
+        computed from it: see :func:`forward_accuracy_established`."""
+        A = T.check_symmetric(np.asarray(A6, float), T.SYMMETRY_RTOL, what)
+        if A.shape not in ((6, 6), (3, 3)):
+>           raise ValueError(f"{what} must be a Voigt matrix (6, 6) or (3, 3), got {A.shape}")
+E           ValueError: D must be a Voigt matrix (6, 6) or (3, 3), got (4, 4)
+
+src/toporlogy/core/linear_elastic.py:79: ValueError
+_______________________ test_ax3_tube_under_pressure[Q9] _______________________
+
+name = 'Q9'
+
+    @pytest.mark.parametrize("name", CELLS)
+    def test_ax3_tube_under_pressure(name):
+        """Held along the axis. Radial displacement and hoop stress at the bore, on three uneven meshes, and the force of the ends."""
+        a, b, p = 50.0, 100.0, 80.0
+        A, B, u = lame(a, b, p)
+        sizes = (8, 16, 32) if name in ("T3", "Q4") else (3, 6, 12)
+        err = []
+        for n in sizes:
+            m = tube(name, n, uneven=3.0 / n)
+>           s = ElasticModel(m, STEEL, "axisymmetric").fix("bottom", "y").fix("top", "y").pressure("left", p).solve()
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_axisymmetric.py:111: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/toporlogy/fem/mesh/model.py:208: in __init__
+    self.problem = ElasticProblem(mesh, D[0] if len(D) == 1 else D[cell], thickness, degree, around=self.around)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/mesh/problem.py:310: in __init__
+    self.set_D(D)
+src/toporlogy/fem/mesh/problem.py:321: in set_D
+    check_positive_definite(Ds[i], "stiffness", "D")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+A6 = array([[282692.30769231, 121153.84615385, 121153.84615385,
+             0.        ],
+       [121153.84615385, 282692.3...769231,
+             0.        ],
+       [     0.        ,      0.        ,      0.        ,
+         80769.23076923]])
+kind = 'stiffness', what = 'D'
+
+    def check_positive_definite(A6: Any, kind: str = "stiffness", what: str = "C") -> dict[str, float]:
+        """Diagnostics {"min_eigenvalue", "max_eigenvalue", "rcond", "condition_number"} of a Voigt stiffness or
+        compliance (Mandel eigenvalues) if it is symmetric and positive definite (Cholesky succeeds and
+        λ_min / λ_max > :data:`SINGULAR_RCOND`); raises ValueError (asymmetric) or :class:`NotPositiveDefiniteError`.
+    
+        Limit: the test is conservative. A matrix that is positive definite in exact arithmetic but has κ > 1/SINGULAR_RCOND
+        (about 7e13) is refused as "numerically singular": float64 cannot decide its sign. An accepted matrix is positive
+        definite as stored (no false acceptance in 300 + 40 seeded cases, ``tests/toporlogy/test_elastic_conditioning.py``
+        EC7, R02b; a test, not a proof). Acceptance says nothing about the accuracy of S = C⁻¹ or of directional properties
+        computed from it: see :func:`forward_accuracy_established`."""
+        A = T.check_symmetric(np.asarray(A6, float), T.SYMMETRY_RTOL, what)
+        if A.shape not in ((6, 6), (3, 3)):
+>           raise ValueError(f"{what} must be a Voigt matrix (6, 6) or (3, 3), got {A.shape}")
+E           ValueError: D must be a Voigt matrix (6, 6) or (3, 3), got (4, 4)
+
+src/toporlogy/core/linear_elastic.py:79: ValueError
+____________________ test_ax3_a_tube_that_is_stiffer_around ____________________
+
+    def test_ax3_a_tube_that_is_stiffer_around():
+        """D_rr u″ + D_rr u′/r − D_θθ u/r² = 0: u = C₁ rᵏ + C₂ r⁻ᵏ with k² = D_θθ/D_rr. It tells the four axes of D apart."""
+        a, b, p = 50.0, 100.0, 80.0
+        D = np.array([[12e3, 3e3, 4e3, 0], [3e3, 20e3, 5e3, 0], [4e3, 5e3, 90e3, 0], [0, 0, 0, 4e3]])          # x, y, around, xy
+        k = math.sqrt(D[2, 2] / D[0, 0])
+        row = lambda r: [D[0, 0] * k * r ** (k - 1) + D[0, 2] * r ** (k - 1), -D[0, 0] * k * r ** (-k - 1) + D[0, 2] * r ** (-k - 1)]
+        C = np.linalg.solve([row(a), row(b)], [-p, 0.0])
+        m = tube("Q9", 10)
+>       s = ElasticModel(m, Elastic(D=D), "axisymmetric").fix("bottom", "y").fix("top", "y").pressure("left", p).solve()
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_axisymmetric.py:134: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/toporlogy/fem/mesh/model.py:208: in __init__
+    self.problem = ElasticProblem(mesh, D[0] if len(D) == 1 else D[cell], thickness, degree, around=self.around)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/mesh/problem.py:310: in __init__
+    self.set_D(D)
+src/toporlogy/fem/mesh/problem.py:321: in set_D
+    check_positive_definite(Ds[i], "stiffness", "D")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+A6 = array([[12000.,  3000.,  4000.,     0.],
+       [ 3000., 20000.,  5000.,     0.],
+       [ 4000.,  5000., 90000.,     0.],
+       [    0.,     0.,     0.,  4000.]])
+kind = 'stiffness', what = 'D'
+
+    def check_positive_definite(A6: Any, kind: str = "stiffness", what: str = "C") -> dict[str, float]:
+        """Diagnostics {"min_eigenvalue", "max_eigenvalue", "rcond", "condition_number"} of a Voigt stiffness or
+        compliance (Mandel eigenvalues) if it is symmetric and positive definite (Cholesky succeeds and
+        λ_min / λ_max > :data:`SINGULAR_RCOND`); raises ValueError (asymmetric) or :class:`NotPositiveDefiniteError`.
+    
+        Limit: the test is conservative. A matrix that is positive definite in exact arithmetic but has κ > 1/SINGULAR_RCOND
+        (about 7e13) is refused as "numerically singular": float64 cannot decide its sign. An accepted matrix is positive
+        definite as stored (no false acceptance in 300 + 40 seeded cases, ``tests/toporlogy/test_elastic_conditioning.py``
+        EC7, R02b; a test, not a proof). Acceptance says nothing about the accuracy of S = C⁻¹ or of directional properties
+        computed from it: see :func:`forward_accuracy_established`."""
+        A = T.check_symmetric(np.asarray(A6, float), T.SYMMETRY_RTOL, what)
+        if A.shape not in ((6, 6), (3, 3)):
+>           raise ValueError(f"{what} must be a Voigt matrix (6, 6) or (3, 3), got {A.shape}")
+E           ValueError: D must be a Voigt matrix (6, 6) or (3, 3), got (4, 4)
+
+src/toporlogy/core/linear_elastic.py:79: ValueError
+________________________ test_ax4_sphere_under_pressure ________________________
+
+    def test_ax4_sphere_under_pressure():
+        """Exact at every place, also on the axis, where the two directions across it are the same."""
+        a, b, p = 50.0, 80.0, 60.0
+        c = p * a ** 3 / (b ** 3 - a ** 3)
+        m = quarter_of_a_sphere(a, b, 4.0)
+>       s = ElasticModel(m, STEEL, "axisymmetric").roller("equator").pressure("inside", p).solve()
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_axisymmetric.py:155: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/toporlogy/fem/mesh/model.py:208: in __init__
+    self.problem = ElasticProblem(mesh, D[0] if len(D) == 1 else D[cell], thickness, degree, around=self.around)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/mesh/problem.py:310: in __init__
+    self.set_D(D)
+src/toporlogy/fem/mesh/problem.py:321: in set_D
+    check_positive_definite(Ds[i], "stiffness", "D")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+A6 = array([[282692.30769231, 121153.84615385, 121153.84615385,
+             0.        ],
+       [121153.84615385, 282692.3...769231,
+             0.        ],
+       [     0.        ,      0.        ,      0.        ,
+         80769.23076923]])
+kind = 'stiffness', what = 'D'
+
+    def check_positive_definite(A6: Any, kind: str = "stiffness", what: str = "C") -> dict[str, float]:
+        """Diagnostics {"min_eigenvalue", "max_eigenvalue", "rcond", "condition_number"} of a Voigt stiffness or
+        compliance (Mandel eigenvalues) if it is symmetric and positive definite (Cholesky succeeds and
+        λ_min / λ_max > :data:`SINGULAR_RCOND`); raises ValueError (asymmetric) or :class:`NotPositiveDefiniteError`.
+    
+        Limit: the test is conservative. A matrix that is positive definite in exact arithmetic but has κ > 1/SINGULAR_RCOND
+        (about 7e13) is refused as "numerically singular": float64 cannot decide its sign. An accepted matrix is positive
+        definite as stored (no false acceptance in 300 + 40 seeded cases, ``tests/toporlogy/test_elastic_conditioning.py``
+        EC7, R02b; a test, not a proof). Acceptance says nothing about the accuracy of S = C⁻¹ or of directional properties
+        computed from it: see :func:`forward_accuracy_established`."""
+        A = T.check_symmetric(np.asarray(A6, float), T.SYMMETRY_RTOL, what)
+        if A.shape not in ((6, 6), (3, 3)):
+>           raise ValueError(f"{what} must be a Voigt matrix (6, 6) or (3, 3), got {A.shape}")
+E           ValueError: D must be a Voigt matrix (6, 6) or (3, 3), got (4, 4)
+
+src/toporlogy/core/linear_elastic.py:79: ValueError
+________________________ test_ax5_spinning_cylinder[Q9] ________________________
+
+name = 'Q9'
+
+    @pytest.mark.parametrize("name", ["Q9", "T6"])
+    def test_ax5_spinning_cylinder(name):
+        """A solid cylinder that keeps its length: σr = c (3−2ν)(b² − r²), σθ = c ((3−2ν) b² − (1+2ν) r²), c = ρω²/(8(1−ν))."""
+        b, w = 60.0, 1000.0
+        m = perturb(rectangle(8, 4, b, 20.0, name), 1.0, seed=3)
+>       s = ElasticModel(m, STEEL, "axisymmetric").fix("bottom", "y").fix("top", "y").spin(w).solve()
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_axisymmetric.py:182: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/toporlogy/fem/mesh/model.py:208: in __init__
+    self.problem = ElasticProblem(mesh, D[0] if len(D) == 1 else D[cell], thickness, degree, around=self.around)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/mesh/problem.py:310: in __init__
+    self.set_D(D)
+src/toporlogy/fem/mesh/problem.py:321: in set_D
+    check_positive_definite(Ds[i], "stiffness", "D")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+A6 = array([[282692.30769231, 121153.84615385, 121153.84615385,
+             0.        ],
+       [121153.84615385, 282692.3...769231,
+             0.        ],
+       [     0.        ,      0.        ,      0.        ,
+         80769.23076923]])
+kind = 'stiffness', what = 'D'
+
+    def check_positive_definite(A6: Any, kind: str = "stiffness", what: str = "C") -> dict[str, float]:
+        """Diagnostics {"min_eigenvalue", "max_eigenvalue", "rcond", "condition_number"} of a Voigt stiffness or
+        compliance (Mandel eigenvalues) if it is symmetric and positive definite (Cholesky succeeds and
+        λ_min / λ_max > :data:`SINGULAR_RCOND`); raises ValueError (asymmetric) or :class:`NotPositiveDefiniteError`.
+    
+        Limit: the test is conservative. A matrix that is positive definite in exact arithmetic but has κ > 1/SINGULAR_RCOND
+        (about 7e13) is refused as "numerically singular": float64 cannot decide its sign. An accepted matrix is positive
+        definite as stored (no false acceptance in 300 + 40 seeded cases, ``tests/toporlogy/test_elastic_conditioning.py``
+        EC7, R02b; a test, not a proof). Acceptance says nothing about the accuracy of S = C⁻¹ or of directional properties
+        computed from it: see :func:`forward_accuracy_established`."""
+        A = T.check_symmetric(np.asarray(A6, float), T.SYMMETRY_RTOL, what)
+        if A.shape not in ((6, 6), (3, 3)):
+>           raise ValueError(f"{what} must be a Voigt matrix (6, 6) or (3, 3), got {A.shape}")
+E           ValueError: D must be a Voigt matrix (6, 6) or (3, 3), got (4, 4)
+
+src/toporlogy/core/linear_elastic.py:79: ValueError
+________________________ test_ax5_spinning_cylinder[T6] ________________________
+
+name = 'T6'
+
+    @pytest.mark.parametrize("name", ["Q9", "T6"])
+    def test_ax5_spinning_cylinder(name):
+        """A solid cylinder that keeps its length: σr = c (3−2ν)(b² − r²), σθ = c ((3−2ν) b² − (1+2ν) r²), c = ρω²/(8(1−ν))."""
+        b, w = 60.0, 1000.0
+        m = perturb(rectangle(8, 4, b, 20.0, name), 1.0, seed=3)
+>       s = ElasticModel(m, STEEL, "axisymmetric").fix("bottom", "y").fix("top", "y").spin(w).solve()
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_axisymmetric.py:182: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/toporlogy/fem/mesh/model.py:208: in __init__
+    self.problem = ElasticProblem(mesh, D[0] if len(D) == 1 else D[cell], thickness, degree, around=self.around)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/mesh/problem.py:310: in __init__
+    self.set_D(D)
+src/toporlogy/fem/mesh/problem.py:321: in set_D
+    check_positive_definite(Ds[i], "stiffness", "D")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+A6 = array([[282692.30769231, 121153.84615385, 121153.84615385,
+             0.        ],
+       [121153.84615385, 282692.3...769231,
+             0.        ],
+       [     0.        ,      0.        ,      0.        ,
+         80769.23076923]])
+kind = 'stiffness', what = 'D'
+
+    def check_positive_definite(A6: Any, kind: str = "stiffness", what: str = "C") -> dict[str, float]:
+        """Diagnostics {"min_eigenvalue", "max_eigenvalue", "rcond", "condition_number"} of a Voigt stiffness or
+        compliance (Mandel eigenvalues) if it is symmetric and positive definite (Cholesky succeeds and
+        λ_min / λ_max > :data:`SINGULAR_RCOND`); raises ValueError (asymmetric) or :class:`NotPositiveDefiniteError`.
+    
+        Limit: the test is conservative. A matrix that is positive definite in exact arithmetic but has κ > 1/SINGULAR_RCOND
+        (about 7e13) is refused as "numerically singular": float64 cannot decide its sign. An accepted matrix is positive
+        definite as stored (no false acceptance in 300 + 40 seeded cases, ``tests/toporlogy/test_elastic_conditioning.py``
+        EC7, R02b; a test, not a proof). Acceptance says nothing about the accuracy of S = C⁻¹ or of directional properties
+        computed from it: see :func:`forward_accuracy_established`."""
+        A = T.check_symmetric(np.asarray(A6, float), T.SYMMETRY_RTOL, what)
+        if A.shape not in ((6, 6), (3, 3)):
+>           raise ValueError(f"{what} must be a Voigt matrix (6, 6) or (3, 3), got {A.shape}")
+E           ValueError: D must be a Voigt matrix (6, 6) or (3, 3), got (4, 4)
+
+src/toporlogy/core/linear_elastic.py:79: ValueError
+______________________________ test_ax6_hot_tube _______________________________
+
+    def test_ax6_hot_tube():
+        """Conduction through the wall and the stresses of it, the ends held: closed forms with logarithms."""
+        a, b, H, hot, k = 50.0, 100.0, 40.0, 120.0, 45.0
+        m = tube("Q9", 8)
+        heat = HeatModel(m, k, around=True).held("left", hot).held("right", 0.0).solve()
+        x, ln = m.points[:, 0], math.log(b / a)
+        T = hot * np.log(b / x) / ln
+        assert np.abs(heat.T - T).max() < 1e-4 * hot
+        assert heat.power["left"] == pytest.approx(2 * math.pi * k * H * hot / ln, rel=1e-5) and heat.balance < 1e-12
+>       s = ElasticModel(m, STEEL, "axisymmetric").fix("bottom", "y").fix("top", "y").temperature(heat.T).solve()
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_axisymmetric.py:204: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/toporlogy/fem/mesh/model.py:208: in __init__
+    self.problem = ElasticProblem(mesh, D[0] if len(D) == 1 else D[cell], thickness, degree, around=self.around)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/mesh/problem.py:310: in __init__
+    self.set_D(D)
+src/toporlogy/fem/mesh/problem.py:321: in set_D
+    check_positive_definite(Ds[i], "stiffness", "D")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+A6 = array([[282692.30769231, 121153.84615385, 121153.84615385,
+             0.        ],
+       [121153.84615385, 282692.3...769231,
+             0.        ],
+       [     0.        ,      0.        ,      0.        ,
+         80769.23076923]])
+kind = 'stiffness', what = 'D'
+
+    def check_positive_definite(A6: Any, kind: str = "stiffness", what: str = "C") -> dict[str, float]:
+        """Diagnostics {"min_eigenvalue", "max_eigenvalue", "rcond", "condition_number"} of a Voigt stiffness or
+        compliance (Mandel eigenvalues) if it is symmetric and positive definite (Cholesky succeeds and
+        λ_min / λ_max > :data:`SINGULAR_RCOND`); raises ValueError (asymmetric) or :class:`NotPositiveDefiniteError`.
+    
+        Limit: the test is conservative. A matrix that is positive definite in exact arithmetic but has κ > 1/SINGULAR_RCOND
+        (about 7e13) is refused as "numerically singular": float64 cannot decide its sign. An accepted matrix is positive
+        definite as stored (no false acceptance in 300 + 40 seeded cases, ``tests/toporlogy/test_elastic_conditioning.py``
+        EC7, R02b; a test, not a proof). Acceptance says nothing about the accuracy of S = C⁻¹ or of directional properties
+        computed from it: see :func:`forward_accuracy_established`."""
+        A = T.check_symmetric(np.asarray(A6, float), T.SYMMETRY_RTOL, what)
+        if A.shape not in ((6, 6), (3, 3)):
+>           raise ValueError(f"{what} must be a Voigt matrix (6, 6) or (3, 3), got {A.shape}")
+E           ValueError: D must be a Voigt matrix (6, 6) or (3, 3), got (4, 4)
+
+src/toporlogy/core/linear_elastic.py:79: ValueError
+_______________________ test_ax7_nafems_le11_from_a_file _______________________
+
+self = Analysis(name='nafems_le11_axisymmetric', folder=PosixPath('/home/claude/toporlogy/examples/analysis'), spec={'plane':...pe=None, faces={}, file=None)], units=UnitSystem(length=1.0, force=1.0, temperature_offset=0.0, names=('m', 'N', 'K')))
+mesh = Mesh(points=array([[1.        , 0.        ],
+       [1.00214693, 0.        ],
+       [1.00500704, 0.        ],
+       ..., 649, 651, 654, 657,
+       661, 664, 667, 670, 673, 676, 679, 682, 684, 688]), 'A': array([0])}, regions={'part': 1})
+
+    def setup(self, mesh: Mesh) -> ElasticModel:
+        """The model on a mesh: materials, supports, connections, loads."""
+        s = self.spec
+        only_heat = not self.is_elastic
+        mats = {k: Elastic(E=1.0, nu=0.0) if only_heat else
+                Elastic(E=v["E"], nu=v["nu"], rho=v["rho"], alpha=v["alpha"]) for k, v in s["materials"].items()}
+        one = len(mats) == 1 and "" in mats
+        step = "material" if one else "materials"
+        try:
+>           m = ElasticModel(mesh, mats[""] if one else mats, plane=s["plane"], thickness=s["thickness"])
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+src/toporlogy/configuration/analysis.py:392: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/toporlogy/fem/mesh/model.py:208: in __init__
+    self.problem = ElasticProblem(mesh, D[0] if len(D) == 1 else D[cell], thickness, degree, around=self.around)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/mesh/problem.py:310: in __init__
+    self.set_D(D)
+src/toporlogy/fem/mesh/problem.py:321: in set_D
+    check_positive_definite(Ds[i], "stiffness", "D")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+A6 = array([[2.82692308e+11, 1.21153846e+11, 1.21153846e+11, 0.00000000e+00],
+       [1.21153846e+11, 2.82692308e+11, 1.211...1153846e+11, 2.82692308e+11, 0.00000000e+00],
+       [0.00000000e+00, 0.00000000e+00, 0.00000000e+00, 8.07692308e+10]])
+kind = 'stiffness', what = 'D'
+
+    def check_positive_definite(A6: Any, kind: str = "stiffness", what: str = "C") -> dict[str, float]:
+        """Diagnostics {"min_eigenvalue", "max_eigenvalue", "rcond", "condition_number"} of a Voigt stiffness or
+        compliance (Mandel eigenvalues) if it is symmetric and positive definite (Cholesky succeeds and
+        λ_min / λ_max > :data:`SINGULAR_RCOND`); raises ValueError (asymmetric) or :class:`NotPositiveDefiniteError`.
+    
+        Limit: the test is conservative. A matrix that is positive definite in exact arithmetic but has κ > 1/SINGULAR_RCOND
+        (about 7e13) is refused as "numerically singular": float64 cannot decide its sign. An accepted matrix is positive
+        definite as stored (no false acceptance in 300 + 40 seeded cases, ``tests/toporlogy/test_elastic_conditioning.py``
+        EC7, R02b; a test, not a proof). Acceptance says nothing about the accuracy of S = C⁻¹ or of directional properties
+        computed from it: see :func:`forward_accuracy_established`."""
+        A = T.check_symmetric(np.asarray(A6, float), T.SYMMETRY_RTOL, what)
+        if A.shape not in ((6, 6), (3, 3)):
+>           raise ValueError(f"{what} must be a Voigt matrix (6, 6) or (3, 3), got {A.shape}")
+E           ValueError: D must be a Voigt matrix (6, 6) or (3, 3), got (4, 4)
+
+src/toporlogy/core/linear_elastic.py:79: ValueError
+
+The above exception was the direct cause of the following exception:
+
+    def test_ax7_nafems_le11_from_a_file():
+>       o = run_analysis(read_analysis(FILES / "nafems_le11_axisymmetric.yaml"))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_axisymmetric.py:220: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.13/contextlib.py:85: in inner
+    return func(*args, **kwds)
+           ^^^^^^^^^^^^^^^^^^^
+src/toporlogy/execution/analyse.py:415: in run_analysis
+    model = a.setup(mesh)
+            ^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = Analysis(name='nafems_le11_axisymmetric', folder=PosixPath('/home/claude/toporlogy/examples/analysis'), spec={'plane':...pe=None, faces={}, file=None)], units=UnitSystem(length=1.0, force=1.0, temperature_offset=0.0, names=('m', 'N', 'K')))
+mesh = Mesh(points=array([[1.        , 0.        ],
+       [1.00214693, 0.        ],
+       [1.00500704, 0.        ],
+       ..., 649, 651, 654, 657,
+       661, 664, 667, 670, 673, 676, 679, 682, 684, 688]), 'A': array([0])}, regions={'part': 1})
+
+    def setup(self, mesh: Mesh) -> ElasticModel:
+        """The model on a mesh: materials, supports, connections, loads."""
+        s = self.spec
+        only_heat = not self.is_elastic
+        mats = {k: Elastic(E=1.0, nu=0.0) if only_heat else
+                Elastic(E=v["E"], nu=v["nu"], rho=v["rho"], alpha=v["alpha"]) for k, v in s["materials"].items()}
+        one = len(mats) == 1 and "" in mats
+        step = "material" if one else "materials"
+        try:
+            m = ElasticModel(mesh, mats[""] if one else mats, plane=s["plane"], thickness=s["thickness"])
+            if s["heat"] is not None:
+                step = "heat"
+                m.heat = self.heat_model(mesh).solve()
+            for name, p in s["points"].items():
+                step = f"points.{name}"
+                m.remote(name, select(m, p["where"], True), at=p["at"], rigid=p["rigid"])
+            for i, c in enumerate(s["supports"]):
+                step = f"supports.{i}"
+                self._support(m, c, i)
+            for i, c in enumerate(s["connections"]):
+                step = f"connections.{i}"
+                if c["type"] == "tie":
+                    m.tie(select(m, c["from"], True), select(m, c["to"], True), tol=c["tol"], method=c["method"])
+                elif c["type"] == "cyclic":
+                    m.cyclic(select(m, c["low"], True), select(m, c["high"], True), c["degrees"], c["axis"])
+                else:
+                    m.pretension(c["name"], c["force"], c["shortening"],
+                                 case=c["case"] or next(iter(s["loads"]), "load"))
+            for case, loads in s["loads"].items():
+                for i, q in enumerate(loads):
+                    step = f"loads.{case}.{i}"
+                    self._load(m, q, case)
+            for key in ("results", "limits"):                                 # now, not after a long calculation
+                for i, q in enumerate(s[key]):
+                    step = f"{key}.{i}"
+                    self._asks(m, q)
+        except (InvertedElementError, DegenerateElementError) as e:
+            raise ConfigError(str(e), "part" if len(self.parts) == 1 else "parts") from e
+        except (ValueError, SolveResidualError) as e:
+>           raise ConfigError(str(e), step) from e
+E           toporlogy.configuration.registry.ConfigError: material: D must be a Voigt matrix (6, 6) or (3, 3), got (4, 4)
+
+src/toporlogy/configuration/analysis.py:422: ConfigError
+________________________ test_ax7_a_sphere_in_calculix _________________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-764/test_ax7_a_sphere_in_calculix0')
+
+    @pytest.mark.skipif(CCX is None, reason="CalculiX (ccx) not installed")
+    def test_ax7_a_sphere_in_calculix(tmp_path):
+        """The same triangles (CAX6). CalculiX makes a wedge of 2° of every one, with its own points."""
+        a, b, p = 50.0, 80.0, 60.0
+        m = quarter_of_a_sphere(a, b, 6.0)
+>       s = ElasticModel(m, STEEL, "axisymmetric").roller("equator").pressure("inside", p).solve()
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_axisymmetric.py:232: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/toporlogy/fem/mesh/model.py:208: in __init__
+    self.problem = ElasticProblem(mesh, D[0] if len(D) == 1 else D[cell], thickness, degree, around=self.around)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/mesh/problem.py:310: in __init__
+    self.set_D(D)
+src/toporlogy/fem/mesh/problem.py:321: in set_D
+    check_positive_definite(Ds[i], "stiffness", "D")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+A6 = array([[282692.30769231, 121153.84615385, 121153.84615385,
+             0.        ],
+       [121153.84615385, 282692.3...769231,
+             0.        ],
+       [     0.        ,      0.        ,      0.        ,
+         80769.23076923]])
+kind = 'stiffness', what = 'D'
+
+    def check_positive_definite(A6: Any, kind: str = "stiffness", what: str = "C") -> dict[str, float]:
+        """Diagnostics {"min_eigenvalue", "max_eigenvalue", "rcond", "condition_number"} of a Voigt stiffness or
+        compliance (Mandel eigenvalues) if it is symmetric and positive definite (Cholesky succeeds and
+        λ_min / λ_max > :data:`SINGULAR_RCOND`); raises ValueError (asymmetric) or :class:`NotPositiveDefiniteError`.
+    
+        Limit: the test is conservative. A matrix that is positive definite in exact arithmetic but has κ > 1/SINGULAR_RCOND
+        (about 7e13) is refused as "numerically singular": float64 cannot decide its sign. An accepted matrix is positive
+        definite as stored (no false acceptance in 300 + 40 seeded cases, ``tests/toporlogy/test_elastic_conditioning.py``
+        EC7, R02b; a test, not a proof). Acceptance says nothing about the accuracy of S = C⁻¹ or of directional properties
+        computed from it: see :func:`forward_accuracy_established`."""
+        A = T.check_symmetric(np.asarray(A6, float), T.SYMMETRY_RTOL, what)
+        if A.shape not in ((6, 6), (3, 3)):
+>           raise ValueError(f"{what} must be a Voigt matrix (6, 6) or (3, 3), got {A.shape}")
+E           ValueError: D must be a Voigt matrix (6, 6) or (3, 3), got (4, 4)
+
+src/toporlogy/core/linear_elastic.py:79: ValueError
+___________________________ test_ax8_the_whole_turn ____________________________
+
+    def test_ax8_the_whole_turn():
+        """Volume after Pappus, weight, a force on a ring, a liquid, springs: all of the whole body."""
+        corners = [(20.0, 0.0), (60, 0), (45, 50), (20, 30)]
+        o = Outline(polygon(corners, names=["base", "flank", "slope", "bore"]))
+        x, y = np.array(corners).T
+        c = x * np.roll(y, -1) - np.roll(x, -1) * y
+        V = 2 * math.pi * abs(((x + np.roll(x, -1)) * c).sum()) / 6
+        for name in ("T6", "Q4"):
+>           m = ElasticModel(mesh_outline(o, 6.0, name), STEEL, "axisymmetric").roller("base")
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_axisymmetric.py:257: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/toporlogy/fem/mesh/model.py:208: in __init__
+    self.problem = ElasticProblem(mesh, D[0] if len(D) == 1 else D[cell], thickness, degree, around=self.around)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/mesh/problem.py:310: in __init__
+    self.set_D(D)
+src/toporlogy/fem/mesh/problem.py:321: in set_D
+    check_positive_definite(Ds[i], "stiffness", "D")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+A6 = array([[282692.30769231, 121153.84615385, 121153.84615385,
+             0.        ],
+       [121153.84615385, 282692.3...769231,
+             0.        ],
+       [     0.        ,      0.        ,      0.        ,
+         80769.23076923]])
+kind = 'stiffness', what = 'D'
+
+    def check_positive_definite(A6: Any, kind: str = "stiffness", what: str = "C") -> dict[str, float]:
+        """Diagnostics {"min_eigenvalue", "max_eigenvalue", "rcond", "condition_number"} of a Voigt stiffness or
+        compliance (Mandel eigenvalues) if it is symmetric and positive definite (Cholesky succeeds and
+        λ_min / λ_max > :data:`SINGULAR_RCOND`); raises ValueError (asymmetric) or :class:`NotPositiveDefiniteError`.
+    
+        Limit: the test is conservative. A matrix that is positive definite in exact arithmetic but has κ > 1/SINGULAR_RCOND
+        (about 7e13) is refused as "numerically singular": float64 cannot decide its sign. An accepted matrix is positive
+        definite as stored (no false acceptance in 300 + 40 seeded cases, ``tests/toporlogy/test_elastic_conditioning.py``
+        EC7, R02b; a test, not a proof). Acceptance says nothing about the accuracy of S = C⁻¹ or of directional properties
+        computed from it: see :func:`forward_accuracy_established`."""
+        A = T.check_symmetric(np.asarray(A6, float), T.SYMMETRY_RTOL, what)
+        if A.shape not in ((6, 6), (3, 3)):
+>           raise ValueError(f"{what} must be a Voigt matrix (6, 6) or (3, 3), got {A.shape}")
+E           ValueError: D must be a Voigt matrix (6, 6) or (3, 3), got (4, 4)
+
+src/toporlogy/core/linear_elastic.py:79: ValueError
+_____________ test_ax9_glued_rings_pass_a_constant_stress[mortar] ______________
+
+method = 'mortar'
+
+    @pytest.mark.parametrize("method", ["mortar", "nodes"])
+    def test_ax9_glued_rings_pass_a_constant_stress(method):
+        """Pressed from all sides around the axis, or along it, across a joint whose meshes do not fit."""
+        p = 40.0
+        tubes = beside(**{"in": rectangle(4, 5, 10.0, 30.0, "Q4", (10.0, 0.0)), "out": rectangle(3, 8, 15.0, 30.0, "Q4", (20.0, 0.0))})
+>       m = ElasticModel(tubes, STEEL, "axisymmetric")
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_axisymmetric.py:287: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/toporlogy/fem/mesh/model.py:208: in __init__
+    self.problem = ElasticProblem(mesh, D[0] if len(D) == 1 else D[cell], thickness, degree, around=self.around)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/mesh/problem.py:310: in __init__
+    self.set_D(D)
+src/toporlogy/fem/mesh/problem.py:321: in set_D
+    check_positive_definite(Ds[i], "stiffness", "D")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+A6 = array([[282692.30769231, 121153.84615385, 121153.84615385,
+             0.        ],
+       [121153.84615385, 282692.3...769231,
+             0.        ],
+       [     0.        ,      0.        ,      0.        ,
+         80769.23076923]])
+kind = 'stiffness', what = 'D'
+
+    def check_positive_definite(A6: Any, kind: str = "stiffness", what: str = "C") -> dict[str, float]:
+        """Diagnostics {"min_eigenvalue", "max_eigenvalue", "rcond", "condition_number"} of a Voigt stiffness or
+        compliance (Mandel eigenvalues) if it is symmetric and positive definite (Cholesky succeeds and
+        λ_min / λ_max > :data:`SINGULAR_RCOND`); raises ValueError (asymmetric) or :class:`NotPositiveDefiniteError`.
+    
+        Limit: the test is conservative. A matrix that is positive definite in exact arithmetic but has κ > 1/SINGULAR_RCOND
+        (about 7e13) is refused as "numerically singular": float64 cannot decide its sign. An accepted matrix is positive
+        definite as stored (no false acceptance in 300 + 40 seeded cases, ``tests/toporlogy/test_elastic_conditioning.py``
+        EC7, R02b; a test, not a proof). Acceptance says nothing about the accuracy of S = C⁻¹ or of directional properties
+        computed from it: see :func:`forward_accuracy_established`."""
+        A = T.check_symmetric(np.asarray(A6, float), T.SYMMETRY_RTOL, what)
+        if A.shape not in ((6, 6), (3, 3)):
+>           raise ValueError(f"{what} must be a Voigt matrix (6, 6) or (3, 3), got {A.shape}")
+E           ValueError: D must be a Voigt matrix (6, 6) or (3, 3), got (4, 4)
+
+src/toporlogy/core/linear_elastic.py:79: ValueError
+______________ test_ax9_glued_rings_pass_a_constant_stress[nodes] ______________
+
+method = 'nodes'
+
+    @pytest.mark.parametrize("method", ["mortar", "nodes"])
+    def test_ax9_glued_rings_pass_a_constant_stress(method):
+        """Pressed from all sides around the axis, or along it, across a joint whose meshes do not fit."""
+        p = 40.0
+        tubes = beside(**{"in": rectangle(4, 5, 10.0, 30.0, "Q4", (10.0, 0.0)), "out": rectangle(3, 8, 15.0, 30.0, "Q4", (20.0, 0.0))})
+>       m = ElasticModel(tubes, STEEL, "axisymmetric")
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_axisymmetric.py:287: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/toporlogy/fem/mesh/model.py:208: in __init__
+    self.problem = ElasticProblem(mesh, D[0] if len(D) == 1 else D[cell], thickness, degree, around=self.around)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/mesh/problem.py:310: in __init__
+    self.set_D(D)
+src/toporlogy/fem/mesh/problem.py:321: in set_D
+    check_positive_definite(Ds[i], "stiffness", "D")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+A6 = array([[282692.30769231, 121153.84615385, 121153.84615385,
+             0.        ],
+       [121153.84615385, 282692.3...769231,
+             0.        ],
+       [     0.        ,      0.        ,      0.        ,
+         80769.23076923]])
+kind = 'stiffness', what = 'D'
+
+    def check_positive_definite(A6: Any, kind: str = "stiffness", what: str = "C") -> dict[str, float]:
+        """Diagnostics {"min_eigenvalue", "max_eigenvalue", "rcond", "condition_number"} of a Voigt stiffness or
+        compliance (Mandel eigenvalues) if it is symmetric and positive definite (Cholesky succeeds and
+        λ_min / λ_max > :data:`SINGULAR_RCOND`); raises ValueError (asymmetric) or :class:`NotPositiveDefiniteError`.
+    
+        Limit: the test is conservative. A matrix that is positive definite in exact arithmetic but has κ > 1/SINGULAR_RCOND
+        (about 7e13) is refused as "numerically singular": float64 cannot decide its sign. An accepted matrix is positive
+        definite as stored (no false acceptance in 300 + 40 seeded cases, ``tests/toporlogy/test_elastic_conditioning.py``
+        EC7, R02b; a test, not a proof). Acceptance says nothing about the accuracy of S = C⁻¹ or of directional properties
+        computed from it: see :func:`forward_accuracy_established`."""
+        A = T.check_symmetric(np.asarray(A6, float), T.SYMMETRY_RTOL, what)
+        if A.shape not in ((6, 6), (3, 3)):
+>           raise ValueError(f"{what} must be a Voigt matrix (6, 6) or (3, 3), got {A.shape}")
+E           ValueError: D must be a Voigt matrix (6, 6) or (3, 3), got (4, 4)
+
+src/toporlogy/core/linear_elastic.py:79: ValueError
+_______________________________ test_ax9_a_bolt ________________________________
+
+    def test_ax9_a_bolt():
+        """A round bar in two regions, held at both ends and tightened: σ = F / A everywhere, shortening F L / (E A)."""
+        F, R, L = 2e4, 8.0, 50.0
+        m = rectangle(4, 10, R, L, "Q9")
+        m = replace(m, regions={"foot": 0, "shank": 1}, cell_tags=(m.cell_centroids()[:, 1] > 20.0).astype(np.int64))
+        cut = cut_open(m, interface_facets(m, "shank", "foot"), "bolt")
+>       b = ElasticModel(cut, {"foot": STEEL, "shank": STEEL}, "axisymmetric").fix("bottom", "y").fix("top", "y").pretension("bolt", force=F)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_axisymmetric.py:310: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/toporlogy/fem/mesh/model.py:208: in __init__
+    self.problem = ElasticProblem(mesh, D[0] if len(D) == 1 else D[cell], thickness, degree, around=self.around)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/mesh/problem.py:310: in __init__
+    self.set_D(D)
+src/toporlogy/fem/mesh/problem.py:321: in set_D
+    check_positive_definite(Ds[i], "stiffness", "D")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+A6 = array([[282692.30769231, 121153.84615385, 121153.84615385,
+             0.        ],
+       [121153.84615385, 282692.3...769231,
+             0.        ],
+       [     0.        ,      0.        ,      0.        ,
+         80769.23076923]])
+kind = 'stiffness', what = 'D'
+
+    def check_positive_definite(A6: Any, kind: str = "stiffness", what: str = "C") -> dict[str, float]:
+        """Diagnostics {"min_eigenvalue", "max_eigenvalue", "rcond", "condition_number"} of a Voigt stiffness or
+        compliance (Mandel eigenvalues) if it is symmetric and positive definite (Cholesky succeeds and
+        λ_min / λ_max > :data:`SINGULAR_RCOND`); raises ValueError (asymmetric) or :class:`NotPositiveDefiniteError`.
+    
+        Limit: the test is conservative. A matrix that is positive definite in exact arithmetic but has κ > 1/SINGULAR_RCOND
+        (about 7e13) is refused as "numerically singular": float64 cannot decide its sign. An accepted matrix is positive
+        definite as stored (no false acceptance in 300 + 40 seeded cases, ``tests/toporlogy/test_elastic_conditioning.py``
+        EC7, R02b; a test, not a proof). Acceptance says nothing about the accuracy of S = C⁻¹ or of directional properties
+        computed from it: see :func:`forward_accuracy_established`."""
+        A = T.check_symmetric(np.asarray(A6, float), T.SYMMETRY_RTOL, what)
+        if A.shape not in ((6, 6), (3, 3)):
+>           raise ValueError(f"{what} must be a Voigt matrix (6, 6) or (3, 3), got {A.shape}")
+E           ValueError: D must be a Voigt matrix (6, 6) or (3, 3), got (4, 4)
+
+src/toporlogy/core/linear_elastic.py:79: ValueError
+____________________________ test_ax10_frequencies _____________________________
+
+    def test_ax10_frequencies():
+        """A slender free cylinder moves along its axis like a rod; the first value is the motion without strain."""
+        R, L = 5.0, 300.0
+>       m = ElasticModel(rectangle(2, 40, R, L, "Q9"), STEEL, "axisymmetric")
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_axisymmetric.py:322: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/toporlogy/fem/mesh/model.py:208: in __init__
+    self.problem = ElasticProblem(mesh, D[0] if len(D) == 1 else D[cell], thickness, degree, around=self.around)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/mesh/problem.py:310: in __init__
+    self.set_D(D)
+src/toporlogy/fem/mesh/problem.py:321: in set_D
+    check_positive_definite(Ds[i], "stiffness", "D")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+A6 = array([[282692.30769231, 121153.84615385, 121153.84615385,
+             0.        ],
+       [121153.84615385, 282692.3...769231,
+             0.        ],
+       [     0.        ,      0.        ,      0.        ,
+         80769.23076923]])
+kind = 'stiffness', what = 'D'
+
+    def check_positive_definite(A6: Any, kind: str = "stiffness", what: str = "C") -> dict[str, float]:
+        """Diagnostics {"min_eigenvalue", "max_eigenvalue", "rcond", "condition_number"} of a Voigt stiffness or
+        compliance (Mandel eigenvalues) if it is symmetric and positive definite (Cholesky succeeds and
+        λ_min / λ_max > :data:`SINGULAR_RCOND`); raises ValueError (asymmetric) or :class:`NotPositiveDefiniteError`.
+    
+        Limit: the test is conservative. A matrix that is positive definite in exact arithmetic but has κ > 1/SINGULAR_RCOND
+        (about 7e13) is refused as "numerically singular": float64 cannot decide its sign. An accepted matrix is positive
+        definite as stored (no false acceptance in 300 + 40 seeded cases, ``tests/toporlogy/test_elastic_conditioning.py``
+        EC7, R02b; a test, not a proof). Acceptance says nothing about the accuracy of S = C⁻¹ or of directional properties
+        computed from it: see :func:`forward_accuracy_established`."""
+        A = T.check_symmetric(np.asarray(A6, float), T.SYMMETRY_RTOL, what)
+        if A.shape not in ((6, 6), (3, 3)):
+>           raise ValueError(f"{what} must be a Voigt matrix (6, 6) or (3, 3), got {A.shape}")
+E           ValueError: D must be a Voigt matrix (6, 6) or (3, 3), got (4, 4)
+
+src/toporlogy/core/linear_elastic.py:79: ValueError
+______________________ test_ax10_multigrid_gives_the_same ______________________
+
+    def test_ax10_multigrid_gives_the_same():
+        m = quarter_of_a_sphere(50.0, 80.0, 2.0)
+        make = lambda: ElasticModel(m, STEEL, "axisymmetric").roller("equator").pressure("inside", 60.0)
+>       direct, iterative = make().solve("direct"), make().solve("iterative")
+                            ^^^^^^
+
+tests/toporlogy/test_axisymmetric.py:337: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/toporlogy/test_axisymmetric.py:336: in <lambda>
+    make = lambda: ElasticModel(m, STEEL, "axisymmetric").roller("equator").pressure("inside", 60.0)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/mesh/model.py:208: in __init__
+    self.problem = ElasticProblem(mesh, D[0] if len(D) == 1 else D[cell], thickness, degree, around=self.around)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/mesh/problem.py:310: in __init__
+    self.set_D(D)
+src/toporlogy/fem/mesh/problem.py:321: in set_D
+    check_positive_definite(Ds[i], "stiffness", "D")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+A6 = array([[282692.30769231, 121153.84615385, 121153.84615385,
+             0.        ],
+       [121153.84615385, 282692.3...769231,
+             0.        ],
+       [     0.        ,      0.        ,      0.        ,
+         80769.23076923]])
+kind = 'stiffness', what = 'D'
+
+    def check_positive_definite(A6: Any, kind: str = "stiffness", what: str = "C") -> dict[str, float]:
+        """Diagnostics {"min_eigenvalue", "max_eigenvalue", "rcond", "condition_number"} of a Voigt stiffness or
+        compliance (Mandel eigenvalues) if it is symmetric and positive definite (Cholesky succeeds and
+        λ_min / λ_max > :data:`SINGULAR_RCOND`); raises ValueError (asymmetric) or :class:`NotPositiveDefiniteError`.
+    
+        Limit: the test is conservative. A matrix that is positive definite in exact arithmetic but has κ > 1/SINGULAR_RCOND
+        (about 7e13) is refused as "numerically singular": float64 cannot decide its sign. An accepted matrix is positive
+        definite as stored (no false acceptance in 300 + 40 seeded cases, ``tests/toporlogy/test_elastic_conditioning.py``
+        EC7, R02b; a test, not a proof). Acceptance says nothing about the accuracy of S = C⁻¹ or of directional properties
+        computed from it: see :func:`forward_accuracy_established`."""
+        A = T.check_symmetric(np.asarray(A6, float), T.SYMMETRY_RTOL, what)
+        if A.shape not in ((6, 6), (3, 3)):
+>           raise ValueError(f"{what} must be a Voigt matrix (6, 6) or (3, 3), got {A.shape}")
+E           ValueError: D must be a Voigt matrix (6, 6) or (3, 3), got (4, 4)
+
+src/toporlogy/core/linear_elastic.py:79: ValueError
+___________________ test_ax10_a_structure_like_any_other[T6] ___________________
+
+name = 'T6'
+
+    @pytest.mark.parametrize("name", ["T6", "Q4"])
+    def test_ax10_a_structure_like_any_other(name):
+>       s = ElasticModel(quarter_of_a_sphere(50.0, 80.0, 12.0, name), STEEL, "axisymmetric").roller("equator").pressure("inside", 60.0)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_axisymmetric.py:345: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/toporlogy/fem/mesh/model.py:208: in __init__
+    self.problem = ElasticProblem(mesh, D[0] if len(D) == 1 else D[cell], thickness, degree, around=self.around)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/mesh/problem.py:310: in __init__
+    self.set_D(D)
+src/toporlogy/fem/mesh/problem.py:321: in set_D
+    check_positive_definite(Ds[i], "stiffness", "D")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+A6 = array([[282692.30769231, 121153.84615385, 121153.84615385,
+             0.        ],
+       [121153.84615385, 282692.3...769231,
+             0.        ],
+       [     0.        ,      0.        ,      0.        ,
+         80769.23076923]])
+kind = 'stiffness', what = 'D'
+
+    def check_positive_definite(A6: Any, kind: str = "stiffness", what: str = "C") -> dict[str, float]:
+        """Diagnostics {"min_eigenvalue", "max_eigenvalue", "rcond", "condition_number"} of a Voigt stiffness or
+        compliance (Mandel eigenvalues) if it is symmetric and positive definite (Cholesky succeeds and
+        λ_min / λ_max > :data:`SINGULAR_RCOND`); raises ValueError (asymmetric) or :class:`NotPositiveDefiniteError`.
+    
+        Limit: the test is conservative. A matrix that is positive definite in exact arithmetic but has κ > 1/SINGULAR_RCOND
+        (about 7e13) is refused as "numerically singular": float64 cannot decide its sign. An accepted matrix is positive
+        definite as stored (no false acceptance in 300 + 40 seeded cases, ``tests/toporlogy/test_elastic_conditioning.py``
+        EC7, R02b; a test, not a proof). Acceptance says nothing about the accuracy of S = C⁻¹ or of directional properties
+        computed from it: see :func:`forward_accuracy_established`."""
+        A = T.check_symmetric(np.asarray(A6, float), T.SYMMETRY_RTOL, what)
+        if A.shape not in ((6, 6), (3, 3)):
+>           raise ValueError(f"{what} must be a Voigt matrix (6, 6) or (3, 3), got {A.shape}")
+E           ValueError: D must be a Voigt matrix (6, 6) or (3, 3), got (4, 4)
+
+src/toporlogy/core/linear_elastic.py:79: ValueError
+___________________ test_ax10_a_structure_like_any_other[Q4] ___________________
+
+name = 'Q4'
+
+    @pytest.mark.parametrize("name", ["T6", "Q4"])
+    def test_ax10_a_structure_like_any_other(name):
+>       s = ElasticModel(quarter_of_a_sphere(50.0, 80.0, 12.0, name), STEEL, "axisymmetric").roller("equator").pressure("inside", 60.0)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_axisymmetric.py:345: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/toporlogy/fem/mesh/model.py:208: in __init__
+    self.problem = ElasticProblem(mesh, D[0] if len(D) == 1 else D[cell], thickness, degree, around=self.around)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/mesh/problem.py:310: in __init__
+    self.set_D(D)
+src/toporlogy/fem/mesh/problem.py:321: in set_D
+    check_positive_definite(Ds[i], "stiffness", "D")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+A6 = array([[282692.30769231, 121153.84615385, 121153.84615385,
+             0.        ],
+       [121153.84615385, 282692.3...769231,
+             0.        ],
+       [     0.        ,      0.        ,      0.        ,
+         80769.23076923]])
+kind = 'stiffness', what = 'D'
+
+    def check_positive_definite(A6: Any, kind: str = "stiffness", what: str = "C") -> dict[str, float]:
+        """Diagnostics {"min_eigenvalue", "max_eigenvalue", "rcond", "condition_number"} of a Voigt stiffness or
+        compliance (Mandel eigenvalues) if it is symmetric and positive definite (Cholesky succeeds and
+        λ_min / λ_max > :data:`SINGULAR_RCOND`); raises ValueError (asymmetric) or :class:`NotPositiveDefiniteError`.
+    
+        Limit: the test is conservative. A matrix that is positive definite in exact arithmetic but has κ > 1/SINGULAR_RCOND
+        (about 7e13) is refused as "numerically singular": float64 cannot decide its sign. An accepted matrix is positive
+        definite as stored (no false acceptance in 300 + 40 seeded cases, ``tests/toporlogy/test_elastic_conditioning.py``
+        EC7, R02b; a test, not a proof). Acceptance says nothing about the accuracy of S = C⁻¹ or of directional properties
+        computed from it: see :func:`forward_accuracy_established`."""
+        A = T.check_symmetric(np.asarray(A6, float), T.SYMMETRY_RTOL, what)
+        if A.shape not in ((6, 6), (3, 3)):
+>           raise ValueError(f"{what} must be a Voigt matrix (6, 6) or (3, 3), got {A.shape}")
+E           ValueError: D must be a Voigt matrix (6, 6) or (3, 3), got (4, 4)
+
+src/toporlogy/core/linear_elastic.py:79: ValueError
+________________________ test_ax11_estimated_error[T3] _________________________
+
+name = 'T3'
+
+    @pytest.mark.parametrize("name", CELLS)
+    def test_ax11_estimated_error(name):
+        """The estimate against the true error in the energy norm of the tube under pressure."""
+        a, b, p = 50.0, 100.0, 80.0
+        A, B, u = lame(a, b, p)
+        m = tube(name, 12, uneven=0.4)
+>       s = ElasticModel(m, STEEL, "axisymmetric").fix("bottom", "y").fix("top", "y").pressure("left", p).solve()
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_axisymmetric.py:361: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/toporlogy/fem/mesh/model.py:208: in __init__
+    self.problem = ElasticProblem(mesh, D[0] if len(D) == 1 else D[cell], thickness, degree, around=self.around)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/mesh/problem.py:310: in __init__
+    self.set_D(D)
+src/toporlogy/fem/mesh/problem.py:321: in set_D
+    check_positive_definite(Ds[i], "stiffness", "D")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+A6 = array([[282692.30769231, 121153.84615385, 121153.84615385,
+             0.        ],
+       [121153.84615385, 282692.3...769231,
+             0.        ],
+       [     0.        ,      0.        ,      0.        ,
+         80769.23076923]])
+kind = 'stiffness', what = 'D'
+
+    def check_positive_definite(A6: Any, kind: str = "stiffness", what: str = "C") -> dict[str, float]:
+        """Diagnostics {"min_eigenvalue", "max_eigenvalue", "rcond", "condition_number"} of a Voigt stiffness or
+        compliance (Mandel eigenvalues) if it is symmetric and positive definite (Cholesky succeeds and
+        λ_min / λ_max > :data:`SINGULAR_RCOND`); raises ValueError (asymmetric) or :class:`NotPositiveDefiniteError`.
+    
+        Limit: the test is conservative. A matrix that is positive definite in exact arithmetic but has κ > 1/SINGULAR_RCOND
+        (about 7e13) is refused as "numerically singular": float64 cannot decide its sign. An accepted matrix is positive
+        definite as stored (no false acceptance in 300 + 40 seeded cases, ``tests/toporlogy/test_elastic_conditioning.py``
+        EC7, R02b; a test, not a proof). Acceptance says nothing about the accuracy of S = C⁻¹ or of directional properties
+        computed from it: see :func:`forward_accuracy_established`."""
+        A = T.check_symmetric(np.asarray(A6, float), T.SYMMETRY_RTOL, what)
+        if A.shape not in ((6, 6), (3, 3)):
+>           raise ValueError(f"{what} must be a Voigt matrix (6, 6) or (3, 3), got {A.shape}")
+E           ValueError: D must be a Voigt matrix (6, 6) or (3, 3), got (4, 4)
+
+src/toporlogy/core/linear_elastic.py:79: ValueError
+________________________ test_ax11_estimated_error[T6] _________________________
+
+name = 'T6'
+
+    @pytest.mark.parametrize("name", CELLS)
+    def test_ax11_estimated_error(name):
+        """The estimate against the true error in the energy norm of the tube under pressure."""
+        a, b, p = 50.0, 100.0, 80.0
+        A, B, u = lame(a, b, p)
+        m = tube(name, 12, uneven=0.4)
+>       s = ElasticModel(m, STEEL, "axisymmetric").fix("bottom", "y").fix("top", "y").pressure("left", p).solve()
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_axisymmetric.py:361: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/toporlogy/fem/mesh/model.py:208: in __init__
+    self.problem = ElasticProblem(mesh, D[0] if len(D) == 1 else D[cell], thickness, degree, around=self.around)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/mesh/problem.py:310: in __init__
+    self.set_D(D)
+src/toporlogy/fem/mesh/problem.py:321: in set_D
+    check_positive_definite(Ds[i], "stiffness", "D")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+A6 = array([[282692.30769231, 121153.84615385, 121153.84615385,
+             0.        ],
+       [121153.84615385, 282692.3...769231,
+             0.        ],
+       [     0.        ,      0.        ,      0.        ,
+         80769.23076923]])
+kind = 'stiffness', what = 'D'
+
+    def check_positive_definite(A6: Any, kind: str = "stiffness", what: str = "C") -> dict[str, float]:
+        """Diagnostics {"min_eigenvalue", "max_eigenvalue", "rcond", "condition_number"} of a Voigt stiffness or
+        compliance (Mandel eigenvalues) if it is symmetric and positive definite (Cholesky succeeds and
+        λ_min / λ_max > :data:`SINGULAR_RCOND`); raises ValueError (asymmetric) or :class:`NotPositiveDefiniteError`.
+    
+        Limit: the test is conservative. A matrix that is positive definite in exact arithmetic but has κ > 1/SINGULAR_RCOND
+        (about 7e13) is refused as "numerically singular": float64 cannot decide its sign. An accepted matrix is positive
+        definite as stored (no false acceptance in 300 + 40 seeded cases, ``tests/toporlogy/test_elastic_conditioning.py``
+        EC7, R02b; a test, not a proof). Acceptance says nothing about the accuracy of S = C⁻¹ or of directional properties
+        computed from it: see :func:`forward_accuracy_established`."""
+        A = T.check_symmetric(np.asarray(A6, float), T.SYMMETRY_RTOL, what)
+        if A.shape not in ((6, 6), (3, 3)):
+>           raise ValueError(f"{what} must be a Voigt matrix (6, 6) or (3, 3), got {A.shape}")
+E           ValueError: D must be a Voigt matrix (6, 6) or (3, 3), got (4, 4)
+
+src/toporlogy/core/linear_elastic.py:79: ValueError
+________________________ test_ax11_estimated_error[Q4] _________________________
+
+name = 'Q4'
+
+    @pytest.mark.parametrize("name", CELLS)
+    def test_ax11_estimated_error(name):
+        """The estimate against the true error in the energy norm of the tube under pressure."""
+        a, b, p = 50.0, 100.0, 80.0
+        A, B, u = lame(a, b, p)
+        m = tube(name, 12, uneven=0.4)
+>       s = ElasticModel(m, STEEL, "axisymmetric").fix("bottom", "y").fix("top", "y").pressure("left", p).solve()
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_axisymmetric.py:361: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/toporlogy/fem/mesh/model.py:208: in __init__
+    self.problem = ElasticProblem(mesh, D[0] if len(D) == 1 else D[cell], thickness, degree, around=self.around)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/mesh/problem.py:310: in __init__
+    self.set_D(D)
+src/toporlogy/fem/mesh/problem.py:321: in set_D
+    check_positive_definite(Ds[i], "stiffness", "D")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+A6 = array([[282692.30769231, 121153.84615385, 121153.84615385,
+             0.        ],
+       [121153.84615385, 282692.3...769231,
+             0.        ],
+       [     0.        ,      0.        ,      0.        ,
+         80769.23076923]])
+kind = 'stiffness', what = 'D'
+
+    def check_positive_definite(A6: Any, kind: str = "stiffness", what: str = "C") -> dict[str, float]:
+        """Diagnostics {"min_eigenvalue", "max_eigenvalue", "rcond", "condition_number"} of a Voigt stiffness or
+        compliance (Mandel eigenvalues) if it is symmetric and positive definite (Cholesky succeeds and
+        λ_min / λ_max > :data:`SINGULAR_RCOND`); raises ValueError (asymmetric) or :class:`NotPositiveDefiniteError`.
+    
+        Limit: the test is conservative. A matrix that is positive definite in exact arithmetic but has κ > 1/SINGULAR_RCOND
+        (about 7e13) is refused as "numerically singular": float64 cannot decide its sign. An accepted matrix is positive
+        definite as stored (no false acceptance in 300 + 40 seeded cases, ``tests/toporlogy/test_elastic_conditioning.py``
+        EC7, R02b; a test, not a proof). Acceptance says nothing about the accuracy of S = C⁻¹ or of directional properties
+        computed from it: see :func:`forward_accuracy_established`."""
+        A = T.check_symmetric(np.asarray(A6, float), T.SYMMETRY_RTOL, what)
+        if A.shape not in ((6, 6), (3, 3)):
+>           raise ValueError(f"{what} must be a Voigt matrix (6, 6) or (3, 3), got {A.shape}")
+E           ValueError: D must be a Voigt matrix (6, 6) or (3, 3), got (4, 4)
+
+src/toporlogy/core/linear_elastic.py:79: ValueError
+________________________ test_ax11_estimated_error[Q9] _________________________
+
+name = 'Q9'
+
+    @pytest.mark.parametrize("name", CELLS)
+    def test_ax11_estimated_error(name):
+        """The estimate against the true error in the energy norm of the tube under pressure."""
+        a, b, p = 50.0, 100.0, 80.0
+        A, B, u = lame(a, b, p)
+        m = tube(name, 12, uneven=0.4)
+>       s = ElasticModel(m, STEEL, "axisymmetric").fix("bottom", "y").fix("top", "y").pressure("left", p).solve()
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_axisymmetric.py:361: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/toporlogy/fem/mesh/model.py:208: in __init__
+    self.problem = ElasticProblem(mesh, D[0] if len(D) == 1 else D[cell], thickness, degree, around=self.around)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/mesh/problem.py:310: in __init__
+    self.set_D(D)
+src/toporlogy/fem/mesh/problem.py:321: in set_D
+    check_positive_definite(Ds[i], "stiffness", "D")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+A6 = array([[282692.30769231, 121153.84615385, 121153.84615385,
+             0.        ],
+       [121153.84615385, 282692.3...769231,
+             0.        ],
+       [     0.        ,      0.        ,      0.        ,
+         80769.23076923]])
+kind = 'stiffness', what = 'D'
+
+    def check_positive_definite(A6: Any, kind: str = "stiffness", what: str = "C") -> dict[str, float]:
+        """Diagnostics {"min_eigenvalue", "max_eigenvalue", "rcond", "condition_number"} of a Voigt stiffness or
+        compliance (Mandel eigenvalues) if it is symmetric and positive definite (Cholesky succeeds and
+        λ_min / λ_max > :data:`SINGULAR_RCOND`); raises ValueError (asymmetric) or :class:`NotPositiveDefiniteError`.
+    
+        Limit: the test is conservative. A matrix that is positive definite in exact arithmetic but has κ > 1/SINGULAR_RCOND
+        (about 7e13) is refused as "numerically singular": float64 cannot decide its sign. An accepted matrix is positive
+        definite as stored (no false acceptance in 300 + 40 seeded cases, ``tests/toporlogy/test_elastic_conditioning.py``
+        EC7, R02b; a test, not a proof). Acceptance says nothing about the accuracy of S = C⁻¹ or of directional properties
+        computed from it: see :func:`forward_accuracy_established`."""
+        A = T.check_symmetric(np.asarray(A6, float), T.SYMMETRY_RTOL, what)
+        if A.shape not in ((6, 6), (3, 3)):
+>           raise ValueError(f"{what} must be a Voigt matrix (6, 6) or (3, 3), got {A.shape}")
+E           ValueError: D must be a Voigt matrix (6, 6) or (3, 3), got (4, 4)
+
+src/toporlogy/core/linear_elastic.py:79: ValueError
+________________________ test_ax11_refined_from_a_file _________________________
+
+self = Analysis(name='vessel', folder=PosixPath('/tmp/pytest-of-root/pytest-764/test_ax11_refined_from_a_file0'), spec={'plan...None, faces={}, file=None)], units=UnitSystem(length=0.001, force=1.0, temperature_offset=0.0, names=('mm', 'N', 'K')))
+mesh = Mesh(points=array([[ 50.        ,   0.        ],
+       [ 54.        ,   0.        ],
+       [ 58.        ,   0.      ...77,  78, 114, 291, 294, 297, 300, 303, 306, 309, 312,
+       315, 318, 321, 324, 327, 330, 333])}, regions={'part': 1})
+
+    def setup(self, mesh: Mesh) -> ElasticModel:
+        """The model on a mesh: materials, supports, connections, loads."""
+        s = self.spec
+        only_heat = not self.is_elastic
+        mats = {k: Elastic(E=1.0, nu=0.0) if only_heat else
+                Elastic(E=v["E"], nu=v["nu"], rho=v["rho"], alpha=v["alpha"]) for k, v in s["materials"].items()}
+        one = len(mats) == 1 and "" in mats
+        step = "material" if one else "materials"
+        try:
+>           m = ElasticModel(mesh, mats[""] if one else mats, plane=s["plane"], thickness=s["thickness"])
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+src/toporlogy/configuration/analysis.py:392: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/toporlogy/fem/mesh/model.py:208: in __init__
+    self.problem = ElasticProblem(mesh, D[0] if len(D) == 1 else D[cell], thickness, degree, around=self.around)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/mesh/problem.py:310: in __init__
+    self.set_D(D)
+src/toporlogy/fem/mesh/problem.py:321: in set_D
+    check_positive_definite(Ds[i], "stiffness", "D")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+A6 = array([[282692.30769231, 121153.84615385, 121153.84615385,
+             0.        ],
+       [121153.84615385, 282692.3...769231,
+             0.        ],
+       [     0.        ,      0.        ,      0.        ,
+         80769.23076923]])
+kind = 'stiffness', what = 'D'
+
+    def check_positive_definite(A6: Any, kind: str = "stiffness", what: str = "C") -> dict[str, float]:
+        """Diagnostics {"min_eigenvalue", "max_eigenvalue", "rcond", "condition_number"} of a Voigt stiffness or
+        compliance (Mandel eigenvalues) if it is symmetric and positive definite (Cholesky succeeds and
+        λ_min / λ_max > :data:`SINGULAR_RCOND`); raises ValueError (asymmetric) or :class:`NotPositiveDefiniteError`.
+    
+        Limit: the test is conservative. A matrix that is positive definite in exact arithmetic but has κ > 1/SINGULAR_RCOND
+        (about 7e13) is refused as "numerically singular": float64 cannot decide its sign. An accepted matrix is positive
+        definite as stored (no false acceptance in 300 + 40 seeded cases, ``tests/toporlogy/test_elastic_conditioning.py``
+        EC7, R02b; a test, not a proof). Acceptance says nothing about the accuracy of S = C⁻¹ or of directional properties
+        computed from it: see :func:`forward_accuracy_established`."""
+        A = T.check_symmetric(np.asarray(A6, float), T.SYMMETRY_RTOL, what)
+        if A.shape not in ((6, 6), (3, 3)):
+>           raise ValueError(f"{what} must be a Voigt matrix (6, 6) or (3, 3), got {A.shape}")
+E           ValueError: D must be a Voigt matrix (6, 6) or (3, 3), got (4, 4)
+
+src/toporlogy/core/linear_elastic.py:79: ValueError
+
+The above exception was the direct cause of the following exception:
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-764/test_ax11_refined_from_a_file0')
+
+    def test_ax11_refined_from_a_file(tmp_path):
+        f = tmp_path / "vessel.yaml"
+        f.write_text("""
+    name: vessel
+    units: {length: mm, force: N}
+    plane: axisymmetric
+    part:
+      type: drawing
+      outline:
+        type: path
+        start: [50, 0]
+        moves:
+          - {to: [58, 0], name: cut}
+          - {to: [58, 60], name: shell}
+          - {to: [0, 118], centre: [0, 60], name: dome}
+          - {to: [0, 110], name: axis}
+          - {to: [50, 60], centre: [0, 60], clockwise: true, name: under the dome}
+          - {to: start, name: wall}
+    mesh: {size: 8, element: T6}
+    material: {E: 210 GPa, nu: 0.3, yield: 355 MPa}
+    supports: [{type: roller, where: cut}]
+    loads: {inside: [{type: pressure, where: [wall, under the dome], value: 10 MPa}]}
+    solve: {error: 0.02}
+    results:
+      - {stress: zz, where: {y: 0}, take: mean, name: around}
+      - {reaction: cut}
+    limits: [{stress: von_mises, upper: 355 MPa, safety: 1.5}]
+    """)
+>       o = run_analysis(read_analysis(f))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_axisymmetric.py:404: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.13/contextlib.py:85: in inner
+    return func(*args, **kwds)
+           ^^^^^^^^^^^^^^^^^^^
+src/toporlogy/execution/analyse.py:407: in run_analysis
+    adapted = adapt(a.mesher, a.setup, a.size, error=s["error"], peak=s["peak"], watch=_watched(a),
+src/toporlogy/fem/mesh/recovery.py:428: in adapt
+    model = setup(mesh)
+            ^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = Analysis(name='vessel', folder=PosixPath('/tmp/pytest-of-root/pytest-764/test_ax11_refined_from_a_file0'), spec={'plan...None, faces={}, file=None)], units=UnitSystem(length=0.001, force=1.0, temperature_offset=0.0, names=('mm', 'N', 'K')))
+mesh = Mesh(points=array([[ 50.        ,   0.        ],
+       [ 54.        ,   0.        ],
+       [ 58.        ,   0.      ...77,  78, 114, 291, 294, 297, 300, 303, 306, 309, 312,
+       315, 318, 321, 324, 327, 330, 333])}, regions={'part': 1})
+
+    def setup(self, mesh: Mesh) -> ElasticModel:
+        """The model on a mesh: materials, supports, connections, loads."""
+        s = self.spec
+        only_heat = not self.is_elastic
+        mats = {k: Elastic(E=1.0, nu=0.0) if only_heat else
+                Elastic(E=v["E"], nu=v["nu"], rho=v["rho"], alpha=v["alpha"]) for k, v in s["materials"].items()}
+        one = len(mats) == 1 and "" in mats
+        step = "material" if one else "materials"
+        try:
+            m = ElasticModel(mesh, mats[""] if one else mats, plane=s["plane"], thickness=s["thickness"])
+            if s["heat"] is not None:
+                step = "heat"
+                m.heat = self.heat_model(mesh).solve()
+            for name, p in s["points"].items():
+                step = f"points.{name}"
+                m.remote(name, select(m, p["where"], True), at=p["at"], rigid=p["rigid"])
+            for i, c in enumerate(s["supports"]):
+                step = f"supports.{i}"
+                self._support(m, c, i)
+            for i, c in enumerate(s["connections"]):
+                step = f"connections.{i}"
+                if c["type"] == "tie":
+                    m.tie(select(m, c["from"], True), select(m, c["to"], True), tol=c["tol"], method=c["method"])
+                elif c["type"] == "cyclic":
+                    m.cyclic(select(m, c["low"], True), select(m, c["high"], True), c["degrees"], c["axis"])
+                else:
+                    m.pretension(c["name"], c["force"], c["shortening"],
+                                 case=c["case"] or next(iter(s["loads"]), "load"))
+            for case, loads in s["loads"].items():
+                for i, q in enumerate(loads):
+                    step = f"loads.{case}.{i}"
+                    self._load(m, q, case)
+            for key in ("results", "limits"):                                 # now, not after a long calculation
+                for i, q in enumerate(s[key]):
+                    step = f"{key}.{i}"
+                    self._asks(m, q)
+        except (InvertedElementError, DegenerateElementError) as e:
+            raise ConfigError(str(e), "part" if len(self.parts) == 1 else "parts") from e
+        except (ValueError, SolveResidualError) as e:
+>           raise ConfigError(str(e), step) from e
+E           toporlogy.configuration.registry.ConfigError: material: D must be a Voigt matrix (6, 6) or (3, 3), got (4, 4)
+
+src/toporlogy/configuration/analysis.py:422: ConfigError
+______________________________ test_ax12_refusals ______________________________
+
+    def test_ax12_refusals():
+        m = tube("Q4", 3)
+        new = lambda mesh=m, **k: ElasticModel(mesh, STEEL, "axisymmetric", **k).fix("bottom", "y")
+        for bad, words in (
+                (lambda: new(thickness=2.0), "no thickness"), (lambda: ElasticModel(box(1, 1, 1), STEEL, "axisymmetric"), "plane mesh"),
+                (lambda: ElasticModel(m, STEEL, "round"), "stress | strain | axisymmetric"), (lambda: new().remote("p", "top"), "same all the way"),
+                (lambda: new().bearing("left", [1.0, 0]), "same all the way"), (lambda: new().cyclic("bottom", "top", 90), "same all the way"),
+                (lambda: new().force("top", [1.0, 0]), r"\[0, F\]"), (lambda: new().force("top", [0, 1.0], moment=1.0), r"\[0, F\]"),
+                (lambda: new().gravity([1.0, 0]), "same all the way"), (lambda: new().spin(1.0, axis="x"), "same all the way"),
+                (lambda: new().spin(1.0, point=[1.0, 0]), "same all the way"), (lambda: new().hydrostatic("left", 1.0, 1.0, 1.0, up=[1, 0]), "along y"),
+                (lambda: ElasticModel(m, Elastic(D=np.eye(3)), "axisymmetric"), r"\(4, 4\)"),
+                (lambda: ElasticModel(tube("Q4", 3, a=0.0), STEEL, "axisymmetric").force("left", [0, 1.0]), "on the axis")):
+            with pytest.raises(ModelError, match=words):
+>               bad()
+
+tests/toporlogy/test_axisymmetric.py:432: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/toporlogy/test_axisymmetric.py:424: in <lambda>
+    (lambda: ElasticModel(m, STEEL, "round"), "stress | strain | axisymmetric"), (lambda: new().remote("p", "top"), "same all the way"),
+                                                                                          ^^^^^
+tests/toporlogy/test_axisymmetric.py:421: in <lambda>
+    new = lambda mesh=m, **k: ElasticModel(mesh, STEEL, "axisymmetric", **k).fix("bottom", "y")
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/mesh/model.py:208: in __init__
+    self.problem = ElasticProblem(mesh, D[0] if len(D) == 1 else D[cell], thickness, degree, around=self.around)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/mesh/problem.py:310: in __init__
+    self.set_D(D)
+src/toporlogy/fem/mesh/problem.py:321: in set_D
+    check_positive_definite(Ds[i], "stiffness", "D")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+A6 = array([[282692.30769231, 121153.84615385, 121153.84615385,
+             0.        ],
+       [121153.84615385, 282692.3...769231,
+             0.        ],
+       [     0.        ,      0.        ,      0.        ,
+         80769.23076923]])
+kind = 'stiffness', what = 'D'
+
+    def check_positive_definite(A6: Any, kind: str = "stiffness", what: str = "C") -> dict[str, float]:
+        """Diagnostics {"min_eigenvalue", "max_eigenvalue", "rcond", "condition_number"} of a Voigt stiffness or
+        compliance (Mandel eigenvalues) if it is symmetric and positive definite (Cholesky succeeds and
+        λ_min / λ_max > :data:`SINGULAR_RCOND`); raises ValueError (asymmetric) or :class:`NotPositiveDefiniteError`.
+    
+        Limit: the test is conservative. A matrix that is positive definite in exact arithmetic but has κ > 1/SINGULAR_RCOND
+        (about 7e13) is refused as "numerically singular": float64 cannot decide its sign. An accepted matrix is positive
+        definite as stored (no false acceptance in 300 + 40 seeded cases, ``tests/toporlogy/test_elastic_conditioning.py``
+        EC7, R02b; a test, not a proof). Acceptance says nothing about the accuracy of S = C⁻¹ or of directional properties
+        computed from it: see :func:`forward_accuracy_established`."""
+        A = T.check_symmetric(np.asarray(A6, float), T.SYMMETRY_RTOL, what)
+        if A.shape not in ((6, 6), (3, 3)):
+>           raise ValueError(f"{what} must be a Voigt matrix (6, 6) or (3, 3), got {A.shape}")
+E           ValueError: D must be a Voigt matrix (6, 6) or (3, 3), got (4, 4)
+
+src/toporlogy/core/linear_elastic.py:79: ValueError
+_________________________ test_ax12_formulas_and_files _________________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-764/test_ax12_formulas_and_files0')
+
+    def test_ax12_formulas_and_files(tmp_path):
+        X = np.array([[3.0, 4.0]])
+        assert Formula("r", 2)(X)[0] == 5.0 and Formula("r", 2, around=True)(X)[0] == 3.0
+        part = "part: {type: rectangle, size: [10, 5], cells: [2, 1], origin: [20, 0]}\nmaterial: {E: 1000, nu: 0.3}\n" \
+               "supports: [{type: fixed, where: bottom, components: y}]\n"
+        f = tmp_path / "ring.yaml"
+        for text, place, words in (
+                (part + "plane: axisymmetric\nthickness: 2\nloads: [{type: pressure, where: left, value: 1}]\n", "thickness", "has none"),
+                (part + "plane: round\nloads: [{type: pressure, where: left, value: 1}]\n", "plane", "axisymmetric")):
+            f.write_text("name: ring\n" + text)
+            with pytest.raises(ConfigError) as e:
+                read_analysis(f)
+            assert any(place in p and words in w for p, w in e.value.errors), e.value.errors
+        f.write_text("name: ring\n" + part + "plane: axisymmetric\nloads: [{type: force, where: left, force: [3, 0]}]\n")
+>       with pytest.raises(ConfigError, match="along the axis"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'along the axis'
+E         Actual message: 'material: D must be a Voigt matrix (6, 6) or (3, 3), got (4, 4)'
+
+tests/toporlogy/test_axisymmetric.py:458: AssertionError
+__________________ test_ax12_a_hole_beside_the_axis_is_a_ring __________________
+
+    def test_ax12_a_hole_beside_the_axis_is_a_ring():
+        """Not a mistake, but worth a look: a circle in the section is a channel around the body, and its pressure is all inside."""
+        o = Outline(polygon([(10, 0), (50, 0), (50, 40), (10, 40)], names=["low", "out", "high", "in"])).hole(circle((30, 20), 8, name="channel"))
+        m = mesh_outline(o, 4.0, "T6")
+>       s = ElasticModel(m, STEEL, "axisymmetric").fix("low", "y").pressure("channel", 5.0).solve()
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_axisymmetric.py:471: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/toporlogy/fem/mesh/model.py:208: in __init__
+    self.problem = ElasticProblem(mesh, D[0] if len(D) == 1 else D[cell], thickness, degree, around=self.around)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/mesh/problem.py:310: in __init__
+    self.set_D(D)
+src/toporlogy/fem/mesh/problem.py:321: in set_D
+    check_positive_definite(Ds[i], "stiffness", "D")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+A6 = array([[282692.30769231, 121153.84615385, 121153.84615385,
+             0.        ],
+       [121153.84615385, 282692.3...769231,
+             0.        ],
+       [     0.        ,      0.        ,      0.        ,
+         80769.23076923]])
+kind = 'stiffness', what = 'D'
+
+    def check_positive_definite(A6: Any, kind: str = "stiffness", what: str = "C") -> dict[str, float]:
+        """Diagnostics {"min_eigenvalue", "max_eigenvalue", "rcond", "condition_number"} of a Voigt stiffness or
+        compliance (Mandel eigenvalues) if it is symmetric and positive definite (Cholesky succeeds and
+        λ_min / λ_max > :data:`SINGULAR_RCOND`); raises ValueError (asymmetric) or :class:`NotPositiveDefiniteError`.
+    
+        Limit: the test is conservative. A matrix that is positive definite in exact arithmetic but has κ > 1/SINGULAR_RCOND
+        (about 7e13) is refused as "numerically singular": float64 cannot decide its sign. An accepted matrix is positive
+        definite as stored (no false acceptance in 300 + 40 seeded cases, ``tests/toporlogy/test_elastic_conditioning.py``
+        EC7, R02b; a test, not a proof). Acceptance says nothing about the accuracy of S = C⁻¹ or of directional properties
+        computed from it: see :func:`forward_accuracy_established`."""
+        A = T.check_symmetric(np.asarray(A6, float), T.SYMMETRY_RTOL, what)
+        if A.shape not in ((6, 6), (3, 3)):
+>           raise ValueError(f"{what} must be a Voigt matrix (6, 6) or (3, 3), got {A.shape}")
+E           ValueError: D must be a Voigt matrix (6, 6) or (3, 3), got (4, 4)
+
+src/toporlogy/core/linear_elastic.py:79: ValueError
+______________________ test_c02_2_all_elements[beam tube] ______________________
+
+name = 'beam tube'
+
+    @pytest.mark.parametrize("name", [pytest.param(n, marks=[pytest.mark.slow] if n in SLOW else []) for n in CASES])
+    def test_c02_2_all_elements(name):
+        found = check_element(CASES[name]())
+        print(name, {k: (f.value, f.note) for k, f in found.items()})
+        assert set(found) == set(ELEMENT_CHECKS)
+>       assert not failed_checks(found), {k: (f.value, f.limit, f.note) for k, f in found.items() if f.ok is False}
+E       AssertionError: {'convergence': (1.4195152262698572, 0.2, 'frequency 2.58 (claimed 4)')}
+E       assert not ['convergence']
+E        +  where ['convergence'] = failed_checks({'symmetric': LawFinding(value=5.113265243731027e-17, limit=1e-12, ok=True, note=''), 'motions': LawFinding(value=1.24... largest'), 'exact states': LawFinding(value=2.0514739448778558e-15, limit=1e-10, ok=True, note='worst: tension'), ...})
+
+tests/toporlogy/test_element_checks.py:54: AssertionError
+___________________ test_c02_2_all_elements[beam rectangle] ____________________
+
+name = 'beam rectangle'
+
+    @pytest.mark.parametrize("name", [pytest.param(n, marks=[pytest.mark.slow] if n in SLOW else []) for n in CASES])
+    def test_c02_2_all_elements(name):
+        found = check_element(CASES[name]())
+        print(name, {k: (f.value, f.note) for k, f in found.items()})
+        assert set(found) == set(ELEMENT_CHECKS)
+>       assert not failed_checks(found), {k: (f.value, f.limit, f.note) for k, f in found.items() if f.ok is False}
+E       AssertionError: {'convergence': (1.4195152262698572, 0.2, 'frequency 2.58 (claimed 4)')}
+E       assert not ['convergence']
+E        +  where ['convergence'] = failed_checks({'symmetric': LawFinding(value=1.7958164822323223e-17, limit=1e-12, ok=True, note=''), 'motions': LawFinding(value=1.5...e largest'), 'exact states': LawFinding(value=3.625211397170259e-14, limit=1e-10, ok=True, note='worst: tension'), ...})
+
+tests/toporlogy/test_element_checks.py:54: AssertionError
+__________________ test_c02_2_all_elements[beam in the plane] __________________
+
+name = 'beam in the plane'
+
+    @pytest.mark.parametrize("name", [pytest.param(n, marks=[pytest.mark.slow] if n in SLOW else []) for n in CASES])
+    def test_c02_2_all_elements(name):
+        found = check_element(CASES[name]())
+        print(name, {k: (f.value, f.note) for k, f in found.items()})
+        assert set(found) == set(ELEMENT_CHECKS)
+>       assert not failed_checks(found), {k: (f.value, f.limit, f.note) for k, f in found.items() if f.ok is False}
+E       AssertionError: {'convergence': (1.4195152262698572, 0.2, 'frequency 2.58 (claimed 4)')}
+E       assert not ['convergence']
+E        +  where ['convergence'] = failed_checks({'symmetric': LawFinding(value=6.135332362777334e-17, limit=1e-12, ok=True, note=''), 'motions': LawFinding(value=2.16...he largest'), 'exact states': LawFinding(value=4.23065195282556e-15, limit=1e-10, ok=True, note='worst: tension'), ...})
+
+tests/toporlogy/test_element_checks.py:54: AssertionError
+________________ test_c02_2_all_elements[mesh:Q4 axisymmetric] _________________
+
+name = 'mesh:Q4 axisymmetric'
+
+    @pytest.mark.parametrize("name", [pytest.param(n, marks=[pytest.mark.slow] if n in SLOW else []) for n in CASES])
+    def test_c02_2_all_elements(name):
+>       found = check_element(CASES[name]())
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_element_checks.py:51: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/toporlogy/fem/element_checks.py:316: in check_element
+    p = _Patch(case)
+        ^^^^^^^^^^^^
+src/toporlogy/fem/element_checks.py:123: in __init__
+    self.whole = case.build(self.X, self.cells)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/element_checks.py:460: in build
+    return ElasticModel(Mesh(points, cells, name), material, "axisymmetric").gravity([0.0, -1.0], case="weight")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/mesh/model.py:208: in __init__
+    self.problem = ElasticProblem(mesh, D[0] if len(D) == 1 else D[cell], thickness, degree, around=self.around)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/mesh/problem.py:310: in __init__
+    self.set_D(D)
+src/toporlogy/fem/mesh/problem.py:321: in set_D
+    check_positive_definite(Ds[i], "stiffness", "D")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+A6 = array([[2.69230769, 1.15384615, 1.15384615, 0.        ],
+       [1.15384615, 2.69230769, 1.15384615, 0.        ],
+       [1.15384615, 1.15384615, 2.69230769, 0.        ],
+       [0.        , 0.        , 0.        , 0.76923077]])
+kind = 'stiffness', what = 'D'
+
+    def check_positive_definite(A6: Any, kind: str = "stiffness", what: str = "C") -> dict[str, float]:
+        """Diagnostics {"min_eigenvalue", "max_eigenvalue", "rcond", "condition_number"} of a Voigt stiffness or
+        compliance (Mandel eigenvalues) if it is symmetric and positive definite (Cholesky succeeds and
+        λ_min / λ_max > :data:`SINGULAR_RCOND`); raises ValueError (asymmetric) or :class:`NotPositiveDefiniteError`.
+    
+        Limit: the test is conservative. A matrix that is positive definite in exact arithmetic but has κ > 1/SINGULAR_RCOND
+        (about 7e13) is refused as "numerically singular": float64 cannot decide its sign. An accepted matrix is positive
+        definite as stored (no false acceptance in 300 + 40 seeded cases, ``tests/toporlogy/test_elastic_conditioning.py``
+        EC7, R02b; a test, not a proof). Acceptance says nothing about the accuracy of S = C⁻¹ or of directional properties
+        computed from it: see :func:`forward_accuracy_established`."""
+        A = T.check_symmetric(np.asarray(A6, float), T.SYMMETRY_RTOL, what)
+        if A.shape not in ((6, 6), (3, 3)):
+>           raise ValueError(f"{what} must be a Voigt matrix (6, 6) or (3, 3), got {A.shape}")
+E           ValueError: D must be a Voigt matrix (6, 6) or (3, 3), got (4, 4)
+
+src/toporlogy/core/linear_elastic.py:79: ValueError
+________________ test_c02_2_all_elements[mesh:Q9 axisymmetric] _________________
+
+name = 'mesh:Q9 axisymmetric'
+
+    @pytest.mark.parametrize("name", [pytest.param(n, marks=[pytest.mark.slow] if n in SLOW else []) for n in CASES])
+    def test_c02_2_all_elements(name):
+>       found = check_element(CASES[name]())
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_element_checks.py:51: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/toporlogy/fem/element_checks.py:316: in check_element
+    p = _Patch(case)
+        ^^^^^^^^^^^^
+src/toporlogy/fem/element_checks.py:123: in __init__
+    self.whole = case.build(self.X, self.cells)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/element_checks.py:460: in build
+    return ElasticModel(Mesh(points, cells, name), material, "axisymmetric").gravity([0.0, -1.0], case="weight")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/mesh/model.py:208: in __init__
+    self.problem = ElasticProblem(mesh, D[0] if len(D) == 1 else D[cell], thickness, degree, around=self.around)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/mesh/problem.py:310: in __init__
+    self.set_D(D)
+src/toporlogy/fem/mesh/problem.py:321: in set_D
+    check_positive_definite(Ds[i], "stiffness", "D")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+A6 = array([[2.69230769, 1.15384615, 1.15384615, 0.        ],
+       [1.15384615, 2.69230769, 1.15384615, 0.        ],
+       [1.15384615, 1.15384615, 2.69230769, 0.        ],
+       [0.        , 0.        , 0.        , 0.76923077]])
+kind = 'stiffness', what = 'D'
+
+    def check_positive_definite(A6: Any, kind: str = "stiffness", what: str = "C") -> dict[str, float]:
+        """Diagnostics {"min_eigenvalue", "max_eigenvalue", "rcond", "condition_number"} of a Voigt stiffness or
+        compliance (Mandel eigenvalues) if it is symmetric and positive definite (Cholesky succeeds and
+        λ_min / λ_max > :data:`SINGULAR_RCOND`); raises ValueError (asymmetric) or :class:`NotPositiveDefiniteError`.
+    
+        Limit: the test is conservative. A matrix that is positive definite in exact arithmetic but has κ > 1/SINGULAR_RCOND
+        (about 7e13) is refused as "numerically singular": float64 cannot decide its sign. An accepted matrix is positive
+        definite as stored (no false acceptance in 300 + 40 seeded cases, ``tests/toporlogy/test_elastic_conditioning.py``
+        EC7, R02b; a test, not a proof). Acceptance says nothing about the accuracy of S = C⁻¹ or of directional properties
+        computed from it: see :func:`forward_accuracy_established`."""
+        A = T.check_symmetric(np.asarray(A6, float), T.SYMMETRY_RTOL, what)
+        if A.shape not in ((6, 6), (3, 3)):
+>           raise ValueError(f"{what} must be a Voigt matrix (6, 6) or (3, 3), got {A.shape}")
+E           ValueError: D must be a Voigt matrix (6, 6) or (3, 3), got (4, 4)
+
+src/toporlogy/core/linear_elastic.py:79: ValueError
+________________ test_c02_2_all_elements[mesh:T3 axisymmetric] _________________
+
+name = 'mesh:T3 axisymmetric'
+
+    @pytest.mark.parametrize("name", [pytest.param(n, marks=[pytest.mark.slow] if n in SLOW else []) for n in CASES])
+    def test_c02_2_all_elements(name):
+>       found = check_element(CASES[name]())
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_element_checks.py:51: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/toporlogy/fem/element_checks.py:316: in check_element
+    p = _Patch(case)
+        ^^^^^^^^^^^^
+src/toporlogy/fem/element_checks.py:123: in __init__
+    self.whole = case.build(self.X, self.cells)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/element_checks.py:460: in build
+    return ElasticModel(Mesh(points, cells, name), material, "axisymmetric").gravity([0.0, -1.0], case="weight")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/mesh/model.py:208: in __init__
+    self.problem = ElasticProblem(mesh, D[0] if len(D) == 1 else D[cell], thickness, degree, around=self.around)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/mesh/problem.py:310: in __init__
+    self.set_D(D)
+src/toporlogy/fem/mesh/problem.py:321: in set_D
+    check_positive_definite(Ds[i], "stiffness", "D")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+A6 = array([[2.69230769, 1.15384615, 1.15384615, 0.        ],
+       [1.15384615, 2.69230769, 1.15384615, 0.        ],
+       [1.15384615, 1.15384615, 2.69230769, 0.        ],
+       [0.        , 0.        , 0.        , 0.76923077]])
+kind = 'stiffness', what = 'D'
+
+    def check_positive_definite(A6: Any, kind: str = "stiffness", what: str = "C") -> dict[str, float]:
+        """Diagnostics {"min_eigenvalue", "max_eigenvalue", "rcond", "condition_number"} of a Voigt stiffness or
+        compliance (Mandel eigenvalues) if it is symmetric and positive definite (Cholesky succeeds and
+        λ_min / λ_max > :data:`SINGULAR_RCOND`); raises ValueError (asymmetric) or :class:`NotPositiveDefiniteError`.
+    
+        Limit: the test is conservative. A matrix that is positive definite in exact arithmetic but has κ > 1/SINGULAR_RCOND
+        (about 7e13) is refused as "numerically singular": float64 cannot decide its sign. An accepted matrix is positive
+        definite as stored (no false acceptance in 300 + 40 seeded cases, ``tests/toporlogy/test_elastic_conditioning.py``
+        EC7, R02b; a test, not a proof). Acceptance says nothing about the accuracy of S = C⁻¹ or of directional properties
+        computed from it: see :func:`forward_accuracy_established`."""
+        A = T.check_symmetric(np.asarray(A6, float), T.SYMMETRY_RTOL, what)
+        if A.shape not in ((6, 6), (3, 3)):
+>           raise ValueError(f"{what} must be a Voigt matrix (6, 6) or (3, 3), got {A.shape}")
+E           ValueError: D must be a Voigt matrix (6, 6) or (3, 3), got (4, 4)
+
+src/toporlogy/core/linear_elastic.py:79: ValueError
+______________ test_c02_2_all_elements[mesh:T3 axisymmetric heat] ______________
+
+name = 'mesh:T3 axisymmetric heat'
+
+    @pytest.mark.parametrize("name", [pytest.param(n, marks=[pytest.mark.slow] if n in SLOW else []) for n in CASES])
+    def test_c02_2_all_elements(name):
+        found = check_element(CASES[name]())
+        print(name, {k: (f.value, f.note) for k, f in found.items()})
+        assert set(found) == set(ELEMENT_CHECKS)
+>       assert not failed_checks(found), {k: (f.value, f.limit, f.note) for k, f in found.items() if f.ok is False}
+E       AssertionError: {'refused': (1.0, 0.0, 'over the axis: accepted')}
+E       assert not ['refused']
+E        +  where ['refused'] = failed_checks({'symmetric': LawFinding(value=4.8275430461206945e-17, limit=1e-12, ok=True, note=''), 'motions': LawFinding(value=8.6...e largest'), 'exact states': LawFinding(value=6.167905692361981e-17, limit=1e-10, ok=True, note='worst: slope y'), ...})
+
+tests/toporlogy/test_element_checks.py:54: AssertionError
+________________ test_c02_2_all_elements[mesh:T6 axisymmetric] _________________
+
+name = 'mesh:T6 axisymmetric'
+
+    @pytest.mark.parametrize("name", [pytest.param(n, marks=[pytest.mark.slow] if n in SLOW else []) for n in CASES])
+    def test_c02_2_all_elements(name):
+>       found = check_element(CASES[name]())
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_element_checks.py:51: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/toporlogy/fem/element_checks.py:316: in check_element
+    p = _Patch(case)
+        ^^^^^^^^^^^^
+src/toporlogy/fem/element_checks.py:123: in __init__
+    self.whole = case.build(self.X, self.cells)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/element_checks.py:460: in build
+    return ElasticModel(Mesh(points, cells, name), material, "axisymmetric").gravity([0.0, -1.0], case="weight")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/mesh/model.py:208: in __init__
+    self.problem = ElasticProblem(mesh, D[0] if len(D) == 1 else D[cell], thickness, degree, around=self.around)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/mesh/problem.py:310: in __init__
+    self.set_D(D)
+src/toporlogy/fem/mesh/problem.py:321: in set_D
+    check_positive_definite(Ds[i], "stiffness", "D")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+A6 = array([[2.69230769, 1.15384615, 1.15384615, 0.        ],
+       [1.15384615, 2.69230769, 1.15384615, 0.        ],
+       [1.15384615, 1.15384615, 2.69230769, 0.        ],
+       [0.        , 0.        , 0.        , 0.76923077]])
+kind = 'stiffness', what = 'D'
+
+    def check_positive_definite(A6: Any, kind: str = "stiffness", what: str = "C") -> dict[str, float]:
+        """Diagnostics {"min_eigenvalue", "max_eigenvalue", "rcond", "condition_number"} of a Voigt stiffness or
+        compliance (Mandel eigenvalues) if it is symmetric and positive definite (Cholesky succeeds and
+        λ_min / λ_max > :data:`SINGULAR_RCOND`); raises ValueError (asymmetric) or :class:`NotPositiveDefiniteError`.
+    
+        Limit: the test is conservative. A matrix that is positive definite in exact arithmetic but has κ > 1/SINGULAR_RCOND
+        (about 7e13) is refused as "numerically singular": float64 cannot decide its sign. An accepted matrix is positive
+        definite as stored (no false acceptance in 300 + 40 seeded cases, ``tests/toporlogy/test_elastic_conditioning.py``
+        EC7, R02b; a test, not a proof). Acceptance says nothing about the accuracy of S = C⁻¹ or of directional properties
+        computed from it: see :func:`forward_accuracy_established`."""
+        A = T.check_symmetric(np.asarray(A6, float), T.SYMMETRY_RTOL, what)
+        if A.shape not in ((6, 6), (3, 3)):
+>           raise ValueError(f"{what} must be a Voigt matrix (6, 6) or (3, 3), got {A.shape}")
+E           ValueError: D must be a Voigt matrix (6, 6) or (3, 3), got (4, 4)
+
+src/toporlogy/core/linear_elastic.py:79: ValueError
+==================================== PASSES ====================================
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix NOT VERIFIED  no test of this backend was selected
+ngsolve  NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+PASSED tests/toporlogy/test_frame.py::test_fr1_rod_pulled_and_twisted[1-(1, 0, 0)]
+PASSED tests/toporlogy/test_frame.py::test_fr1_rod_pulled_and_twisted[1-(0, 0, 1)]
+PASSED tests/toporlogy/test_frame.py::test_fr1_rod_pulled_and_twisted[3-(1, 0, 0)]
+PASSED tests/toporlogy/test_frame.py::test_fr1_rod_pulled_and_twisted[3-(0, 0, 1)]
+PASSED tests/toporlogy/test_frame.py::test_fr1_rod_pulled_and_twisted[3-(2, -1, 3)]
+PASSED tests/toporlogy/test_frame.py::test_fr1_cantilever[y-True]
+PASSED tests/toporlogy/test_frame.py::test_fr1_cantilever[y-False]
+PASSED tests/toporlogy/test_frame.py::test_fr1_cantilever[z-True]
+PASSED tests/toporlogy/test_frame.py::test_fr1_cantilever[z-False]
+PASSED tests/toporlogy/test_frame.py::test_fr1_point_load_between_two_supports[2]
+PASSED tests/toporlogy/test_frame.py::test_fr1_point_load_between_two_supports[3]
+PASSED tests/toporlogy/test_frame.py::test_fr1_clamped_beams_under_loads_along_them
+PASSED tests/toporlogy/test_frame.py::test_fr1_more_members_change_nothing
+PASSED tests/toporlogy/test_frame.py::test_fr1_temperature_and_settlement
+PASSED tests/toporlogy/test_frame.py::test_fr2_no_locking[1]
+PASSED tests/toporlogy/test_frame.py::test_fr2_no_locking[8]
+PASSED tests/toporlogy/test_frame.py::test_fr3_a_frame_in_pyfe3d[0]
+PASSED tests/toporlogy/test_frame.py::test_fr3_a_frame_in_pyfe3d[1]
+PASSED tests/toporlogy/test_frame.py::test_fr3_a_frame_in_pyfe3d[2]
+PASSED tests/toporlogy/test_frame.py::test_fr4_sections_in_closed_form[rectangle 1:1]
+PASSED tests/toporlogy/test_frame.py::test_fr4_sections_in_closed_form[rectangle 1:3]
+PASSED tests/toporlogy/test_frame.py::test_fr4_sections_in_closed_form[bar]
+PASSED tests/toporlogy/test_frame.py::test_fr4_sections_in_closed_form[tube 40 x 8]
+PASSED tests/toporlogy/test_frame.py::test_fr4_sections_in_closed_form[tube 40 x 2]
+PASSED tests/toporlogy/test_frame.py::test_fr4_box_with_thin_walls[1.0]
+PASSED tests/toporlogy/test_frame.py::test_fr4_box_with_thin_walls[2.0]
+PASSED tests/toporlogy/test_frame.py::test_fr4_any_outline
+PASSED tests/toporlogy/test_frame.py::test_fr4_torsion_of_rectangles_in_the_tables[1-0.1406-0.208]
+PASSED tests/toporlogy/test_frame.py::test_fr4_torsion_of_rectangles_in_the_tables[1.5-0.196-0.231]
+PASSED tests/toporlogy/test_frame.py::test_fr4_torsion_of_rectangles_in_the_tables[2-0.229-0.246]
+PASSED tests/toporlogy/test_frame.py::test_fr4_torsion_of_rectangles_in_the_tables[3-0.263-0.267]
+PASSED tests/toporlogy/test_frame.py::test_fr4_torsion_of_rectangles_in_the_tables[10-0.312-0.312]
+PASSED tests/toporlogy/test_frame.py::test_fr5_every_joint_and_every_cut_in_balance[3]
+PASSED tests/toporlogy/test_frame.py::test_fr5_every_joint_and_every_cut_in_balance[4]
+PASSED tests/toporlogy/test_frame.py::test_fr5_stress_of_any_section
+PASSED tests/toporlogy/test_frame.py::test_fr5_unsymmetrical_bending_and_the_largest_stress
+PASSED tests/toporlogy/test_frame.py::test_fr6_trusses
+PASSED tests/toporlogy/test_frame.py::test_fr6_hinges
+PASSED tests/toporlogy/test_frame.py::test_fr8_a_free_frame_and_bodies_on_it
+PASSED tests/toporlogy/test_frame.py::test_fr9_a_short_beam_as_a_solid
+PASSED tests/toporlogy/test_frame.py::test_fr10_a_structure_like_any_other[space]
+PASSED tests/toporlogy/test_frame.py::test_fr10_a_structure_like_any_other[plane with bars and a hinge]
+PASSED tests/toporlogy/test_frame.py::test_fr11_refusals
+PASSED tests/toporlogy/test_axisymmetric.py::test_ax1_a_rule_that_can_be_turned
+PASSED tests/toporlogy/test_element_checks.py::test_c02_2_all_elements[beam without shear]
+PASSED tests/toporlogy/test_element_checks.py::test_c02_2_all_elements[bar in the plane]
+PASSED tests/toporlogy/test_element_checks.py::test_c02_2_all_elements[bar in space]
+PASSED tests/toporlogy/test_element_checks.py::test_c02_2_all_elements[mesh:Q4 axisymmetric heat]
+PASSED tests/toporlogy/test_element_checks.py::test_c02_2_all_elements[mesh:Q9 axisymmetric heat]
+PASSED tests/toporlogy/test_element_checks.py::test_c02_2_all_elements[mesh:T6 axisymmetric heat]
+FAILED tests/toporlogy/test_frame.py::test_fr1_rod_pulled_and_twisted[1-(2, -1, 3)]
+FAILED tests/toporlogy/test_frame.py::test_fr7_a_reference_line_beside_the_centroid
+FAILED tests/toporlogy/test_frame.py::test_fr8_frequencies[2] - AssertionErro...
+FAILED tests/toporlogy/test_frame.py::test_fr8_frequencies[3] - AssertionErro...
+FAILED tests/toporlogy/test_frame.py::test_fr8_benchmark_b02 - toporlogy.conf...
+FAILED tests/toporlogy/test_axisymmetric.py::test_ax2_the_same_matrices_in_scikit_fem[from the axis-T3]
+FAILED tests/toporlogy/test_axisymmetric.py::test_ax2_the_same_matrices_in_scikit_fem[from the axis-T6]
+FAILED tests/toporlogy/test_axisymmetric.py::test_ax2_the_same_matrices_in_scikit_fem[from the axis-Q4]
+FAILED tests/toporlogy/test_axisymmetric.py::test_ax2_the_same_matrices_in_scikit_fem[from the axis-Q9]
+FAILED tests/toporlogy/test_axisymmetric.py::test_ax2_the_same_matrices_in_scikit_fem[away from it-T3]
+FAILED tests/toporlogy/test_axisymmetric.py::test_ax2_the_same_matrices_in_scikit_fem[away from it-T6]
+FAILED tests/toporlogy/test_axisymmetric.py::test_ax2_the_same_matrices_in_scikit_fem[away from it-Q4]
+FAILED tests/toporlogy/test_axisymmetric.py::test_ax2_the_same_matrices_in_scikit_fem[away from it-Q9]
+FAILED tests/toporlogy/test_axisymmetric.py::test_ax3_tube_under_pressure[T3]
+FAILED tests/toporlogy/test_axisymmetric.py::test_ax3_tube_under_pressure[T6]
+FAILED tests/toporlogy/test_axisymmetric.py::test_ax3_tube_under_pressure[Q4]
+FAILED tests/toporlogy/test_axisymmetric.py::test_ax3_tube_under_pressure[Q9]
+FAILED tests/toporlogy/test_axisymmetric.py::test_ax3_a_tube_that_is_stiffer_around
+FAILED tests/toporlogy/test_axisymmetric.py::test_ax4_sphere_under_pressure
+FAILED tests/toporlogy/test_axisymmetric.py::test_ax5_spinning_cylinder[Q9]
+FAILED tests/toporlogy/test_axisymmetric.py::test_ax5_spinning_cylinder[T6]
+FAILED tests/toporlogy/test_axisymmetric.py::test_ax6_hot_tube - ValueError: ...
+FAILED tests/toporlogy/test_axisymmetric.py::test_ax7_nafems_le11_from_a_file
+FAILED tests/toporlogy/test_axisymmetric.py::test_ax7_a_sphere_in_calculix - ...
+FAILED tests/toporlogy/test_axisymmetric.py::test_ax8_the_whole_turn - ValueE...
+FAILED tests/toporlogy/test_axisymmetric.py::test_ax9_glued_rings_pass_a_constant_stress[mortar]
+FAILED tests/toporlogy/test_axisymmetric.py::test_ax9_glued_rings_pass_a_constant_stress[nodes]
+FAILED tests/toporlogy/test_axisymmetric.py::test_ax9_a_bolt - ValueError: D ...
+FAILED tests/toporlogy/test_axisymmetric.py::test_ax10_frequencies - ValueErr...
+FAILED tests/toporlogy/test_axisymmetric.py::test_ax10_multigrid_gives_the_same
+FAILED tests/toporlogy/test_axisymmetric.py::test_ax10_a_structure_like_any_other[T6]
+FAILED tests/toporlogy/test_axisymmetric.py::test_ax10_a_structure_like_any_other[Q4]
+FAILED tests/toporlogy/test_axisymmetric.py::test_ax11_estimated_error[T3] - ...
+FAILED tests/toporlogy/test_axisymmetric.py::test_ax11_estimated_error[T6] - ...
+FAILED tests/toporlogy/test_axisymmetric.py::test_ax11_estimated_error[Q4] - ...
+FAILED tests/toporlogy/test_axisymmetric.py::test_ax11_estimated_error[Q9] - ...
+FAILED tests/toporlogy/test_axisymmetric.py::test_ax11_refined_from_a_file - ...
+FAILED tests/toporlogy/test_axisymmetric.py::test_ax12_refusals - ValueError:...
+FAILED tests/toporlogy/test_axisymmetric.py::test_ax12_formulas_and_files - A...
+FAILED tests/toporlogy/test_axisymmetric.py::test_ax12_a_hole_beside_the_axis_is_a_ring
+FAILED tests/toporlogy/test_element_checks.py::test_c02_2_all_elements[beam tube]
+FAILED tests/toporlogy/test_element_checks.py::test_c02_2_all_elements[beam rectangle]
+FAILED tests/toporlogy/test_element_checks.py::test_c02_2_all_elements[beam in the plane]
+FAILED tests/toporlogy/test_element_checks.py::test_c02_2_all_elements[mesh:Q4 axisymmetric]
+FAILED tests/toporlogy/test_element_checks.py::test_c02_2_all_elements[mesh:Q9 axisymmetric]
+FAILED tests/toporlogy/test_element_checks.py::test_c02_2_all_elements[mesh:T3 axisymmetric]
+FAILED tests/toporlogy/test_element_checks.py::test_c02_2_all_elements[mesh:T3 axisymmetric heat]
+FAILED tests/toporlogy/test_element_checks.py::test_c02_2_all_elements[mesh:T6 axisymmetric]
+48 failed, 50 passed, 54 deselected in 6.12s

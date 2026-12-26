@@ -222,7 +222,7 @@ def beam_element(section: Section, dim: int = 3, shear: bool = True, turned: boo
         return {"frequency": float(np.abs(f - want).min() / want)}
     return ElementCase("beam", build, points, cells, np.array([1, 2, 3]), tuple(states), None, body,
                        {"weight": body[:, :dim] @ np.array([0.3, -1.0, 0.6])[:dim]}, ((0, 1), (1, 0)), None, errors=errors,
-                       orders={"frequency": 4.0},
+                       orders={"frequency": 2.0 if shear else 4.0},                          # FD_C03: one shear strain per member
                        broken={"no length": (lambda: build(np.zeros((2, dim)), cells[:1]), ModelError)},
                        skip={} if turned else {"turned": "the height of the section belongs to a direction of the room"})
 

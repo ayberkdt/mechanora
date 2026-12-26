@@ -6,10 +6,10 @@ Kaynak `audit.json` ve `plan/06_BACKLOG/tasks.json`; yeniden üretim `python tes
 
 | Sınıf | Anlamı | Önce | Şimdi |
 |:---|:---|---:|---:|
-| MISSING | yok | 18 | 18 |
+| MISSING | yok | 18 | 17 |
 | PARTIAL | bir bölümü var | 56 | 51 |
 | EXISTING_NOT_VERIFIED | var, bağımsız kanıtı yok | 0 | 0 |
-| EXISTING_VERIFIED | var ve bağımsız kanıtı var | 10 | 15 |
+| EXISTING_VERIFIED | var ve bağımsız kanıtı var | 10 | 16 |
 | NOT_APPLICABLE | bu depoya uygun değil | 0 | 0 |
 
 EXISTING_VERIFIED kapalı biçim, üretilmiş çözüm, yayımlanmış sayı ya da başka bir kodla karşılaştırma demektir; ölçümle doğrulama demek değildir.
@@ -19,14 +19,14 @@ EXISTING_VERIFIED kapalı biçim, üretilmiş çözüm, yayımlanmış sayı ya 
 | Kapı | Hedef | Biten iş | Durum |
 |:---|:---|---:|:---|
 | G0 | denetim, ortak sözleşme, kıyas şeması | 3 / 3 | açık |
-| G1 | temel: eleman, çözücü, malzeme noktası, doğrusal parça | 4 / 8 | kapalı |
+| G1 | temel: eleman, çözücü, malzeme noktası, doğrusal parça | 5 / 8 | kapalı |
 | G2 | mekanik doğruluk: doğrusal olmama, burkulma, kabuk, yorulma ve kırılmanın başlangıcı | 3 / 24 | kapalı |
 | G3 | dinamik ve ölçek | 3 / 21 | kapalı |
 | G4 | akustik, aeroelastisite, ısı-yapı bağı | 0 / 15 | kapalı |
 | G5 | tasarım | 1 / 11 | kapalı |
 | G6 | tam doğrulama ve altı gösterim | 1 / 2 | kapalı |
 
-Önkoşulları bitmiş işler, planın sırasıyla: C03, T01, V03, V04, C04, C05, M02, M03, M06, S03, S04, C07.
+Önkoşulları bitmiş işler, planın sırasıyla: T01, V03, V04, C04, C05, M02, M03, M06, S03, S04, C07.
 
 ## Denetimde koşulan iddialar
 
@@ -61,7 +61,7 @@ Sekiz paketten on iddianın testleri, denetlenen commit'te ve bütün bağımsı
 
 ## WP01 — Computational Mechanics Core
 
-1 MISSING, 5 PARTIAL, 2 EXISTING_VERIFIED.
+5 PARTIAL, 3 EXISTING_VERIFIED.
 
 ### C01 — Ortak model, field ve operatör sözleşmesi
 
@@ -91,10 +91,14 @@ G1 · **EXISTING_VERIFIED** · önkoşul: C01, V02
 
 ### C03 — Beam, bar ve axisymmetric elemanlar
 
-G1 · **MISSING** · önkoşul: C02
+G1 · **MISSING → EXISTING_VERIFIED** · önkoşul: C02
 
-- **Var:** Kafes sistemlerin doğrusal programlaması çubuk kuvveti hesaplar; kiriş kuramı yalnız testlerde referans olarak var.
-- **Eksik:** sonlu eleman olarak çubuk, kiriş ve eksenel simetrik eleman yok.
+- **Var:** Tek esneklik matrisinden Euler–Bernoulli ve Timoshenko kirişi (eğik kesit, ağırlık ve kayma merkezi kaçıklığı, mafsal, rijit kol, çizgisel yük, sıcaklık, kütle), çubuk, kesit özellikleri, kesit kuvveti ve gerilme; genel ağ hücrelerinde eksenel simetri (2πr, u/r, r = 0 koşulu), ısı iletimi, yapıştırma, hata tahmini ve analiz dosyasında `plane: axisymmetric`; ikisi de ortak yapı sözleşmesini sağlıyor.
+- **Eksik:** çarpılma ve ince açık kesitte burulma, eğri çubuk, büyük dönme; eksen çevresinde değişen yük (Fourier); çerçeve analiz dosyasından kurulamıyor.
+- **Bu programda:** Çubuk, kiriş ve eksenel simetrik parça artık var. Kiriş yer değiştirmesi her narinlikte (L/h 1–10⁴) 2e-13 içinde kesin, pyfe3d ile 3e-14 içinde aynı. NAFEMS LE11 yarım kesitte 648 üçgenle NGSolve değerinin %0,013'ü içinde. Kayıtlı bir iddia kaçtı: kaymalı kirişin frekansı dördüncü değil ikinci mertebeden yakınsıyor; nedeni ifadeyle gösterildi. Karar: PASS.
+- Dilim: [FD_C03_frames](../foundations/prereg/FD_C03_frames.md), [FD_C03_revolution](../foundations/prereg/FD_C03_revolution.md)
+- Kod: `fem/frame.py:Frame`, `fem/frame.py:Section`, `fem/mesh/kernels.py:ring_strain_matrix`, `fem/mesh/quadrature.py:symmetric_rule`, `fem/mesh/model.py:ElasticModel`, `execution/independent_codes.py:pyfe3d_frame`, `execution/benchmark_cases.py:cantilever`
+- Test: `test_frame.py`, `test_axisymmetric.py`, `test_element_checks.py`
 
 ### C04 — Plaka/kabuk ve solid-shell eleman kalitesi
 

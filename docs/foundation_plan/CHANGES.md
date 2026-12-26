@@ -14,3 +14,8 @@ Planın kapsamında değişen imza, girdi ve sayılar. Yeni eklenenler burada de
 | M01 | `core.constitutive.StateStore.restore` | alanları ya da boyutları uymayan durumu reddediyor (önceden sessizce alıyordu) | yanlış yasanın durumuyla hesap yapılmasın |
 | M01 | `core.conformance.check_law` | düzlem yasasında nesnellik denetimi düzlemdeki dönmelerle yapılıyor | düzlemde sonlu şekil değiştirme yasası ilk kez var |
 | M01 | düzlem gerilmeyi reddeden yasaların iletileri | "wrap the law: PlaneStress(law)" diyor | artık yolu var |
+| [C03](../foundations/prereg/FD_C03_revolution.md) | `fem.mesh.model.ElasticModel`, `HeatModel`, `ElasticProblem`, `HeatProblem` | yeni `plane="axisymmetric"` / `around=True`; düzlem ve katı parçalarda sayılar aynı | eksenel simetrik parça |
+| C03 | `core.linear_elastic.check_positive_definite` | (4, 4) matrisi (xx, yy, zz, xy) de alıyor | eksenel simetrik elastisite |
+| C03 | `fem.structure.static_solution` | çözülemeyen sistem içinde hareket edebilen bir yapıya aitse `MechanismError` yeri söylüyor (önceden `NotSolved`) | fazla mafsal ya da eksik çubuk en sık çerçeve hatası |
+| C03 | `fem.body_motion.rigid_motions`, `fem.modal_analysis` | düzlemde düğüm başına üç bilinmeyen; katılım yalnız ötelemelerden (kabuk ve katıda aynı sayılar) | düzlem çerçeve |
+| C03 | `configuration.formulas.Formula` | eksenel simetrik dosyada `r`, `x` demek (düzlemde başlangıca uzaklık kalıyor) | eksene uzaklık yanlış okunmasın |

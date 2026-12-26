@@ -143,6 +143,8 @@ class _Linear:
             raise ValueError("thickness applies to 2-D meshes only")
         if self.around and (mesh.dim != 2 or thickness != 1.0):
             raise ValueError("a body of revolution has a plane mesh and no thickness")
+        if self.around:
+            kn.check_beside_axis(mesh.cell_points())
         if degree is None:
             self.degree = kn.ring_degree(self.ref) if self.around else kn.default_degree(self.ref, mesh.cell_points())
             self.geom = self.at((symmetric_rule if self.around else rule)(self.ref.cell, self.degree))
@@ -162,7 +164,7 @@ class _Linear:
     def at(self, q: QuadratureRule, cells: np.ndarray | None = None) -> kn.Geometry:
         """The points of a rule in the cells (default all), dV with the way around the axis of a body of revolution."""
         g = kn.geometry(self.ref, self.mesh.cell_points(cells), q, cells=cells)
-        return kn.turned(g, cells) if self.around else g
+        return kn.all_around(g) if self.around else g
 
     # ------------------------------------------------------------------ matrices
     def _element_matrices(self) -> np.ndarray:
@@ -206,7 +208,7 @@ class _Linear:
         cen = self.mesh.cell_centroids()[f[:, 0]]
         deg = (2 * fref.degree + 2) if degree is None else int(degree)
         fg = kn.facet_geometry(fref, Xf, cen, deg)
-        return kn.turned_facets(fg) if self.around and not flat else fg, f
+        return kn.facets_all_around(fg) if self.around and not flat else fg, f
 
     def facet_dofs(self, facets: np.ndarray) -> np.ndarray:
         nodes = self.mesh.facet_nodes(facets)

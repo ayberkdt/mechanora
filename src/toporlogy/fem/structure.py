@@ -543,11 +543,12 @@ def _positive(v: _Seen) -> LawFinding:
 def _mass(v: _Seen) -> LawFinding:
     if not abs(v.M).max() > 0.0:
         return _na("no mass")
-    A = v.R.T @ np.asarray(v.M @ v.R)
-    m = np.diag(A)[:v.dim]
+    R = v.R[:, :v.dim]
+    R = R[:, np.abs(R).max(axis=0) > 0.0]                                      # a body of revolution moves along y only
+    T = R.T @ np.asarray(v.M @ R)
+    m = np.diag(T)
     top = max(float(m.max()), 1e-300)
     skew = float(abs(v.M - v.M.T).max()) / max(float(abs(v.M).max()), 1e-300)
-    T = A[:v.dim, :v.dim]
     off = float(np.abs(T - np.diag(np.diag(T))).max()) / top
     return _judged(max(float(np.ptp(m)) / top, off, skew), 1e-12, f"mass {top:.6g}")
 

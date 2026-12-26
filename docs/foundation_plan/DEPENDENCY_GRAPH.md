@@ -31,7 +31,7 @@ flowchart LR
   C01["C01 Ortak model, field ve operatör sözleşmesi"]:::done
   V02["V02 Preregistration and benchmark manifest"]:::done
   C02["C02 Element assembly, integration ve invariants"]:::done
-  C03["C03 Beam, bar ve axisymmetric elemanlar"]:::none
+  C03["C03 Beam, bar ve axisymmetric elemanlar"]:::done
   M01["M01 Constitutive protocol, history ve tangent"]:::done
   S01["S01 Solver contract, matrix class ve residual"]:::done
   S02["S02 Robust Krylov ve preconditioner"]:::done
@@ -208,7 +208,7 @@ flowchart LR
   C01["C01 Ortak model, field ve operatör sözleşmesi"]:::done
   V02["V02 Preregistration and benchmark manifest"]:::done
   C02["C02 Element assembly, integration ve invariants"]:::done
-  C03["C03 Beam, bar ve axisymmetric elemanlar"]:::none
+  C03["C03 Beam, bar ve axisymmetric elemanlar"]:::done
   M01["M01 Constitutive protocol, history ve tangent"]:::done
   S01["S01 Solver contract, matrix class ve residual"]:::done
   T01["T01 Tek modelden doğrusal parça ve yük durumları"]:::partly

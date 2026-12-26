@@ -10,9 +10,9 @@ Voigt order and strain convention of :mod:`toporlogy.core.tensor`: 3-D ``[εx, �
 2-D integrals carry the thickness ``t`` (plane stress or plane strain is decided by the D the caller passes).
 
 **Bodies of revolution.** A mesh in the plane is half of the section of the body: x is the distance from the axis x = 0
-and y runs along it. :func:`turned` and :func:`turned_facets` make volumes and areas of the whole turn, dV = 2π x dA,
-so that every integral above is one over the whole body. There are four strains, ``[εx, εy, εz, γxy]`` with z around
-the axis and εz = u/x (:func:`ring_strain_matrix`).
+and y runs along it (:func:`check_beside_axis`). :func:`all_around` and :func:`facets_all_around` make volumes and areas
+of the whole turn, dV = 2π x dA, so that every integral above is one over the whole body. There are four strains,
+``[εx, εy, εz, γxy]`` with z around the axis and εz = u/x (:func:`ring_strain_matrix`).
 """
 from __future__ import annotations
 
@@ -29,7 +29,7 @@ __all__ = ["InvertedElementError", "DegenerateElementError", "DETJ_TOL", "Geomet
            "element_scale", "strain_matrix", "stiffness", "mass", "cell_moments", "lumped_mass_hrz", "conduction",
            "body_load", "FacetGeometry", "facet_geometry", "facet_load", "facet_mass", "facet_reference", "gradients",
            "stiffness_degree", "is_curved", "default_degree", "BLOCK_BYTES", "cell_blocks", "btcb", "bts", "part_of",
-           "turned", "turned_facets", "ring_strain_matrix", "ring_degree"]
+           "check_beside_axis", "all_around", "facets_all_around", "ring_strain_matrix", "ring_degree"]
 
 DETJ_TOL = 1e-12
 """detJ < −DETJ_TOL · s_e is an inverted cell, |detJ| ≤ DETJ_TOL · s_e a degenerate one; s_e = (longest edge)^dim."""
@@ -105,16 +105,18 @@ def part_of(g: Geometry, cells: slice) -> Geometry:
     return replace(g, x=g.x[cells], J=g.J[cells], detJ=g.detJ[cells], dNdx=g.dNdx[cells], dV=g.dV[cells])
 
 
-def turned(g: Geometry, cells: np.ndarray | None = None) -> Geometry:
-    """``g`` for a body of revolution: dV is the volume of the ring that a point makes, 2π x dA. Cells that reach over
-    the axis x = 0 are refused; ``cells``: their numbers for the message."""
-    x = g.x[..., 0]
-    if (x < 0.0).any():
-        bad = np.flatnonzero((x < 0.0).any(axis=1))
-        bad = bad if cells is None else np.asarray(cells)[bad]
+def check_beside_axis(X: np.ndarray) -> None:
+    """Refuse cells with nodes ``X`` (ne, n_nodes, 2) of a body of revolution that reach over the axis x = 0."""
+    over = (X[..., 0] < -1e-9 * float(np.ptp(X.reshape(-1, 2), axis=0).max())).any(axis=1)
+    if over.any():
+        bad = np.flatnonzero(over)
         raise InvertedElementError(f"{len(bad)} cell(s) of a body of revolution reach over the axis x = 0, first: "
                                    f"{bad[:10].tolist()}", bad)
-    return replace(g, dV=2.0 * np.pi * x * g.dV)
+
+
+def all_around(g: Geometry) -> Geometry:
+    """``g`` for a body of revolution: dV is the volume of the ring that a point makes, 2π x dA."""
+    return replace(g, dV=2.0 * np.pi * g.x[..., 0] * g.dV)
 
 
 def _jacobian(X: np.ndarray, dN: np.ndarray) -> np.ndarray:
@@ -401,7 +403,7 @@ def facet_geometry(facet_ref: ReferenceElement, Xf: np.ndarray, cell_centroid: n
     return FacetGeometry(facet_ref, x, n, q.weights[None, :] * js, N)
 
 
-def turned_facets(fg: FacetGeometry) -> FacetGeometry:
+def facets_all_around(fg: FacetGeometry) -> FacetGeometry:
     """``fg`` for a body of revolution: dS is the area of the ring that a point makes, 2π x ds."""
     return replace(fg, dS=2.0 * np.pi * np.maximum(fg.x[..., 0], 0.0) * fg.dS)
 

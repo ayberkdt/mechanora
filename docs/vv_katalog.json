@@ -318,6 +318,132 @@
    "source": "fem/mesh (ElasticProblem)"
   },
   {
+   "id": "mesh:Q4 axisymmetric",
+   "dim": 2,
+   "geometry": "quadrilateral",
+   "nodes": 4,
+   "dofs_per_node": 2,
+   "interpolation": "bilinear, strain u/x around the axis",
+   "quadrature": "2 x 2 Gauss",
+   "physics": [],
+   "locking": "as in plane strain (not measured apart)",
+   "distortion": "general meshes (toporlogy.fem.mesh); signed detJ checked at every quadrature point and node, inverted or degenerate cells refused; distorted-mesh patch test and MMS rates measured; x is the distance from the axis, dV = 2 pi x dA",
+   "references": [
+    "zienkiewicz_taylor_2013"
+   ],
+   "evidence": [
+    "tests/toporlogy/test_element_checks.py::test_c02_2_all_elements",
+    "tests/toporlogy/test_axisymmetric.py::test_ax2_the_same_matrices_in_scikit_fem",
+    "tests/toporlogy/test_axisymmetric.py::test_ax3_tube_under_pressure"
+   ],
+   "source": "fem/mesh (ElasticProblem, around=True)"
+  },
+  {
+   "id": "mesh:Q9 axisymmetric",
+   "dim": 2,
+   "geometry": "quadrilateral",
+   "nodes": 9,
+   "dofs_per_node": 2,
+   "interpolation": "biquadratic, strain u/x around the axis",
+   "quadrature": "3 x 3 Gauss",
+   "physics": [],
+   "locking": "as in plane strain (not measured apart)",
+   "distortion": "general meshes (toporlogy.fem.mesh); signed detJ checked at every quadrature point and node, inverted or degenerate cells refused; distorted-mesh patch test and MMS rates measured; x is the distance from the axis, dV = 2 pi x dA",
+   "references": [
+    "zienkiewicz_taylor_2013"
+   ],
+   "evidence": [
+    "tests/toporlogy/test_element_checks.py::test_c02_2_all_elements",
+    "tests/toporlogy/test_axisymmetric.py::test_ax2_the_same_matrices_in_scikit_fem",
+    "tests/toporlogy/test_axisymmetric.py::test_ax3_tube_under_pressure"
+   ],
+   "source": "fem/mesh (ElasticProblem, around=True)"
+  },
+  {
+   "id": "mesh:T3 axisymmetric",
+   "dim": 2,
+   "geometry": "triangle",
+   "nodes": 3,
+   "dofs_per_node": 2,
+   "interpolation": "linear, strain u/x around the axis",
+   "quadrature": "3-point (degree 2)",
+   "physics": [],
+   "locking": "as in plane strain (not measured apart)",
+   "distortion": "general meshes (toporlogy.fem.mesh); signed detJ checked at every quadrature point and node, inverted or degenerate cells refused; distorted-mesh patch test and MMS rates measured; x is the distance from the axis, dV = 2 pi x dA",
+   "references": [
+    "zienkiewicz_taylor_2013"
+   ],
+   "evidence": [
+    "tests/toporlogy/test_element_checks.py::test_c02_2_all_elements",
+    "tests/toporlogy/test_axisymmetric.py::test_ax2_the_same_matrices_in_scikit_fem",
+    "tests/toporlogy/test_axisymmetric.py::test_ax3_tube_under_pressure"
+   ],
+   "source": "fem/mesh (ElasticProblem, around=True)"
+  },
+  {
+   "id": "mesh:T6 axisymmetric",
+   "dim": 2,
+   "geometry": "triangle",
+   "nodes": 6,
+   "dofs_per_node": 2,
+   "interpolation": "quadratic, strain u/x around the axis",
+   "quadrature": "6-point (degree 4)",
+   "physics": [],
+   "locking": "as in plane strain (not measured apart)",
+   "distortion": "general meshes (toporlogy.fem.mesh); signed detJ checked at every quadrature point and node, inverted or degenerate cells refused; distorted-mesh patch test and MMS rates measured; x is the distance from the axis, dV = 2 pi x dA",
+   "references": [
+    "zienkiewicz_taylor_2013"
+   ],
+   "evidence": [
+    "tests/toporlogy/test_element_checks.py::test_c02_2_all_elements",
+    "tests/toporlogy/test_axisymmetric.py::test_ax2_the_same_matrices_in_scikit_fem",
+    "tests/toporlogy/test_axisymmetric.py::test_ax3_tube_under_pressure"
+   ],
+   "source": "fem/mesh (ElasticProblem, around=True)"
+  },
+  {
+   "id": "beam",
+   "dim": 1,
+   "geometry": "straight member in the plane or in space",
+   "nodes": 2,
+   "dofs_per_node": 6,
+   "interpolation": "that of the section forces, exact for loads at its ends; with or without shear",
+   "quadrature": "exact",
+   "physics": [],
+   "locking": "none (slenderness 1 to 1e4 measured)",
+   "distortion": "any section: offsets of centroid and shear centre, coupled bending",
+   "references": [
+    "przemieniecki_1968",
+    "friedman_kosmatka_1993"
+   ],
+   "evidence": [
+    "tests/toporlogy/test_element_checks.py::test_c02_2_all_elements",
+    "tests/toporlogy/test_frame.py::test_fr2_no_locking",
+    "tests/toporlogy/test_frame.py::test_fr3_a_frame_in_pyfe3d"
+   ],
+   "source": "fem/frame.py (Frame)"
+  },
+  {
+   "id": "bar",
+   "dim": 1,
+   "geometry": "straight member with hinged ends",
+   "nodes": 2,
+   "dofs_per_node": 3,
+   "interpolation": "linear",
+   "quadrature": "exact",
+   "physics": [],
+   "locking": "none",
+   "distortion": "axial force only",
+   "references": [
+    "przemieniecki_1968"
+   ],
+   "evidence": [
+    "tests/toporlogy/test_element_checks.py::test_c02_2_all_elements",
+    "tests/toporlogy/test_frame.py::test_fr6_trusses"
+   ],
+   "source": "fem/frame.py (Frame, bars=…)"
+  },
+  {
    "id": "mesh:TH-T6T3",
    "dim": 2,
    "geometry": "triangle",
@@ -1482,6 +1608,72 @@
    "quantity": "force on a strip with a hole in plane stress, four displacements up to far beyond yield",
    "reference": "CalculiX 2.21 (ccx) on the same quadrilaterals, CPS4",
    "tolerance": "2 % (measured 0.7 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "beams_in_closed_form",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_frame.py::test_fr2_no_locking",
+   "quantity": "deflection of a cantilever with shear, slenderness 1 to 1e4, one and eight members",
+   "reference": "closed form (Timoshenko's beam)",
+   "tolerance": "1e-9, 1e-6 above slenderness 100 (measured 2e-13)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "space_frames_in_pyfe3d",
+   "kind": "external_solver",
+   "test": "tests/toporlogy/test_frame.py::test_fr3_a_frame_in_pyfe3d",
+   "quantity": "stiffness and mass of random frames in space, four sections, offsets of the centroid",
+   "reference": "pyfe3d 0.12.3, BeamC",
+   "tolerance": "1e-10 of the scaled matrices (measured 3e-14)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "sections_on_a_mesh",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_frame.py::test_fr4_sections_in_closed_form",
+   "quantity": "torsion constant and shear factors of rectangles and tubes",
+   "reference": "Saint-Venant's problems solved with Q9 cells",
+   "tolerance": "2e-4 and 5e-4",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "tube_under_pressure_axisymmetric",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_axisymmetric.py::test_ax3_tube_under_pressure",
+   "quantity": "displacement, hoop stress and end force of a thick tube, T3, T6, Q4, Q9",
+   "reference": "closed form (Lame)",
+   "tolerance": "order 1.8 and 2.8, 1 % on the last mesh",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "nafems_le11_axisymmetric",
+   "kind": "external_solver",
+   "test": "tests/toporlogy/test_axisymmetric.py::test_ax7_nafems_le11_from_a_file",
+   "quantity": "stress along the axis at A of a hot body of revolution, 648 T6",
+   "reference": "NGSolve -105.669 MPa; target -105 MPa",
+   "tolerance": "0.5 %; 1.5 % (measured 0.013 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "sphere_axisymmetric_calculix",
+   "kind": "external_solver",
+   "test": "tests/toporlogy/test_axisymmetric.py::test_ax7_a_sphere_in_calculix",
+   "quantity": "displacements of a sphere under pressure on the same triangles",
+   "reference": "CalculiX 2.21 (ccx), CAX6",
+   "tolerance": "2e-3 (measured 1.6e-3)",
    "runtime": "fast",
    "validation": "code verification",
    "note": ""

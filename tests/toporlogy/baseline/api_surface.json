@@ -4988,7 +4988,8 @@
    "attrs": [],
    "class": "NotAvailable"
   },
-  "scikit_fem_elasticity": "scikit_fem_elasticity(mesh,D,body,held)"
+  "pyfe3d_frame": "pyfe3d_frame(frame)",
+  "scikit_fem_elasticity": "scikit_fem_elasticity(mesh,D,body,held,around)"
  },
  "toporlogy.execution.record": {
   "Recorder": {
@@ -5424,6 +5425,71 @@
    "class": "FollowerPressure"
   }
  },
+ "toporlogy.fem.frame": {
+  "Frame": {
+   "attrs": [
+    "cases",
+    "fingerprint",
+    "fix",
+    "force",
+    "gravity",
+    "grounded",
+    "hinge",
+    "kind",
+    "line_load",
+    "loads",
+    "mass",
+    "mass_at",
+    "modes",
+    "reduce",
+    "rigid",
+    "solve",
+    "spring",
+    "stiffness",
+    "temperature",
+    "unknowns"
+   ],
+   "class": "Frame"
+  },
+  "FrameSolution": {
+   "attrs": [
+    "along",
+    "displacement",
+    "ends",
+    "energy",
+    "forces",
+    "largest_stress",
+    "reaction",
+    "rotation",
+    "stress",
+    "torsion_stress"
+   ],
+   "class": "FrameSolution"
+  },
+  "Section": {
+   "attrs": [
+    "Iy",
+    "Iyz",
+    "Iz",
+    "J",
+    "Wt",
+    "box",
+    "centroid",
+    "compliance",
+    "corners",
+    "inertia",
+    "ky",
+    "kz",
+    "name",
+    "normal_stress",
+    "polygon",
+    "rectangle",
+    "shear_centre",
+    "tube"
+   ],
+   "class": "Section"
+  }
+ },
  "toporlogy.fem.free_body": {
   "FreeBodyElasticity": {
    "attrs": [
@@ -5746,6 +5812,7 @@
   "ElasticProblem": {
    "attrs": [
     "K",
+    "at",
     "body_force",
     "constrain",
     "element_stiffness",
@@ -5760,6 +5827,8 @@
     "set_D",
     "solve",
     "strain",
+    "strain_matrix",
+    "strain_of",
     "stress",
     "traction"
    ],
@@ -5781,6 +5850,7 @@
   "HeatProblem": {
    "attrs": [
     "K",
+    "at",
     "body_force",
     "capacity",
     "element_values",
@@ -6283,11 +6353,13 @@
    ],
    "class": "InvertedElementError"
   },
+  "all_around": "all_around(g)",
   "body_load": "body_load(g,b,ncomp,thickness)",
   "btcb": "btcb(B,C,w,left)",
   "bts": "bts(B,s,w)",
   "cell_blocks": "cell_blocks(ne,bytes_per_cell)",
   "cell_moments": "cell_moments(ref,X,thickness)",
+  "check_beside_axis": "check_beside_axis(X)",
   "check_jacobian": "check_jacobian(detJ,scale,cells,what)",
   "conduction": "conduction(g,k,thickness)",
   "default_degree": "default_degree(ref,X)",
@@ -6296,13 +6368,16 @@
   "facet_load": "facet_load(fg,traction,pressure,ncomp,thickness)",
   "facet_mass": "facet_mass(fg,coef,thickness)",
   "facet_reference": "facet_reference(ref)",
+  "facets_all_around": "facets_all_around(fg)",
   "geometry": "geometry(ref,X,q,cells,check)",
   "gradients": "gradients(g,Ue)",
   "is_curved": "is_curved(ref,X,rtol)",
   "lumped_mass_hrz": "lumped_mass_hrz(M)",
   "mass": "mass(g,rho,ncomp,thickness)",
   "part_of": "part_of(g,cells)",
-  "stiffness": "stiffness(g,D,thickness)",
+  "ring_degree": "ring_degree(ref)",
+  "ring_strain_matrix": "ring_strain_matrix(g)",
+  "stiffness": "stiffness(g,D,thickness,B)",
   "stiffness_degree": "stiffness_degree(ref)",
   "strain_matrix": "strain_matrix(dNdx)"
  },
@@ -6513,12 +6588,13 @@
    ],
    "class": "OnMesh"
   },
+  "PLANES": "<tuple>",
   "cut_open": "cut_open(mesh,facets,name)",
   "interface_facets": "interface_facets(mesh,a,b)"
  },
  "toporlogy.fem.mesh.mortar": {
   "clip_convex": "clip_convex(P,Q)",
-  "mortar_weights": "mortar_weights(facet,Xs,slave,Xm,master,tol)",
+  "mortar_weights": "mortar_weights(facet,Xs,slave,Xm,master,tol,around)",
   "nearest_on_facets": "nearest_on_facets(facet,V,P,near)"
  },
  "toporlogy.fem.mesh.nonlinear_heat": {
@@ -6622,6 +6698,7 @@
   "ElasticProblem": {
    "attrs": [
     "K",
+    "at",
     "body_force",
     "constrain",
     "element_stiffness",
@@ -6636,6 +6713,8 @@
     "set_D",
     "solve",
     "strain",
+    "strain_matrix",
+    "strain_of",
     "stress",
     "traction"
    ],
@@ -6644,6 +6723,7 @@
   "HeatProblem": {
    "attrs": [
     "K",
+    "at",
     "body_force",
     "capacity",
     "element_values",
@@ -6677,7 +6757,8 @@
    "class": "QuadratureRule"
   },
   "gauss_legendre": "gauss_legendre(n)",
-  "rule": "rule(cell,degree)"
+  "rule": "rule(cell,degree)",
+  "symmetric_rule": "symmetric_rule(cell,degree)"
  },
  "toporlogy.fem.mesh.quality": {
   "CellQuality": {

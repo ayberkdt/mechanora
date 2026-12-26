@@ -14,7 +14,9 @@ At x = L this gives p₂ = F⁻¹ (d₂ − R(L) d₁) with F = ∫ R S Rᵀ, an
 displacement of the member, from which mass and loads follow. All integrals are polynomials and are taken exactly. The
 displacements of the points are therefore those of the beam theory, whatever the number of members, and no thin beam
 locks: without shear (``shear=False``) S has a zero there, and nothing else changes (Euler and Bernoulli). The mass is
-that of a member that moves as under end loads, so frequencies come from above and converge with the number of members.
+that of a member that moves as under end loads, with one shear strain for the whole member. Frequencies therefore come
+from above and depend on the number of members: for a motion like sin kx and members of length h, ω² is too high by the
+part (k h)⁴/720 without shear, and with it also by (k h)²/12 of the share that shear has in the strain energy.
 
 **Axes.** x runs from the first to the second point. In space ``up`` is a vector whose part across the member is y
 (the direction of the height of a section); z = x × y. In the plane z points out of the plane. A rotation vector turns
@@ -658,6 +660,7 @@ class FrameSolution:
     def __init__(self, frame: Frame, base: StaticSolution) -> None:
         self.frame, self.base, self.cases = frame, base, base.cases
         self._loads = {k: frame._member_loads(k) for k in base.cases}
+        self._ends: dict[str, np.ndarray] = {}
 
     def _name(self, case: str | None) -> str:
         return self.cases[self.base._case(case)]
@@ -682,8 +685,10 @@ class FrameSolution:
     def ends(self, case: str | None = None) -> np.ndarray:
         """(m, 2c) forces on the ends of the members in local axes."""
         f, k = self.frame, self._name(case)
-        u = self.base.U[:, self.base._case(case)][f.numbers]
-        return np.asarray(np.einsum("mij,mjk,mk->mi", f.K_local, f.turn, u) - self._loads[k])
+        if k not in self._ends:
+            u = np.einsum("mij,mj->mi", f.turn, self.base.U[:, self.base._case(case)][f.numbers])
+            self._ends[k] = np.einsum("mij,mj->mi", f.K_local, u) - self._loads[k]
+        return self._ends[k]
 
     def forces(self, member: int, x: Any = None, case: str | None = None) -> np.ndarray:
         """Section forces at the distances ``x`` from the first end (default 21 places): (k, 6) N, V_y, V_z, T, M_y,
