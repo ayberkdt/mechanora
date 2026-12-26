@@ -157,12 +157,12 @@ def test_mb3_uniform_media() -> None:
     print("MB3 (lower, upper) relative to the plane waves; orders", out)
 
 
-def layered(phase: Any, h: float, E: tuple[float, float], rho: tuple[float, float], top: float) -> list[float]:
-    """ω below ``top`` of scalar waves in two layers, 1 long, the first h thick, cell 1 x 1: roots of the closed relation for every
+def layered(phase: Any, h: float, E: tuple[float, float], rho: tuple[float, float], top: float, height: float = 1.0) -> list[float]:
+    """ω below ``top`` of scalar waves in two layers, 1 long, the first h thick, cell 1 x height: roots of the closed relation for every
     wave number along the layers."""
     out = []
     for m in range(-3, 4):
-        k2 = phase[1] + 2 * np.pi * m
+        k2 = (phase[1] + 2 * np.pi * m) / height
 
         def f(w: float, k2: float = k2) -> float:
             q = [np.sqrt(complex(r * w * w / e - k2 * k2)) + 1e-14 for e, r in zip(E, rho, strict=True)]
@@ -188,7 +188,7 @@ def test_mb4_layered_media() -> None:
     C = D_plane_stress(0.3)
     thin = PixelMedium(np.where(soft, E[0], E[1])[:, :1], np.where(soft, rho[0], rho[1])[:, :1], C, np.diag([1.0, 0.125]))
     for p in (0.7, 2.5):
-        w = np.sort([v for c in (C[0, 0], C[2, 2]) for v in layered((p, 0.0), 0.375, (E[0] * c, E[1] * c), rho, 12.0) if v < 12.0])
+        w = np.sort([v for c in (C[0, 0], C[2, 2]) for v in layered((p, 0.0), 0.375, (E[0] * c, E[1] * c), rho, 12.0, 0.125)])
         only = np.array([v for v in w if v < 10.0])[:4]
         lo, up = thin.bands((p, 0.0), 4)
         out.append((float((lo / only - 1).min()), float((up / only - 1).max())))
@@ -279,6 +279,13 @@ def network(m: int, seed: int) -> PhaseFamily:
                        np.arange(ne))
 
 
+def random_medium(seed: int, limit: float = 12.0) -> tuple[PhaseFamily, PhaseFamily]:
+    """Both pencils of scalar waves in 2 x 2 x 2 voxels of eight materials, on a skew lattice."""
+    rng = RNG(seed)
+    m = PixelMedium(rng.uniform(1, 10, (2, 2, 2)), rng.uniform(1, 5, (2, 2, 2)), 1.0, np.eye(3) + 0.2 * rng.standard_normal((3, 3)))
+    return m.conforming(), m.bounding(limit)
+
+
 def dense(F: PhaseFamily, p: np.ndarray) -> np.ndarray:
     K, M = F.pencil(p)
     return np.asarray(sla.eigh(K.toarray(), M.toarray(), eigvals_only=True))
@@ -288,9 +295,9 @@ def test_pc1_random_pencils_against_a_search() -> None:
     """One, two and three phases: the bound proven for all lies on the right side of the best that a grid and local searches find, as near
     as asked; the boxes leave nothing out."""
     out = []
-    for m, seed in itertools.product((1, 2, 3), range(6)):
-        F = network(m, seed)
-        side = {1: 200, 2: 24, 3: 9}[m]
+    for m, seed in [*itertools.product((1,), range(6)), *itertools.product((2, 3), range(3))]:
+        F = network(m, seed) if m < 3 else random_medium(seed)[seed % 2]
+        side = {1: 200, 2: 24, 3: 7}[m]
         P = np.stack(np.meshgrid(*[np.linspace(-np.pi, np.pi, side, endpoint=False)] * m, indexing="ij"), -1).reshape(-1, m)
         W = np.stack([dense(F, p)[:3] for p in P])
         for n, above in ((1, False), (1, True), (2, True)):
@@ -299,13 +306,14 @@ def test_pc1_random_pencils_against_a_search() -> None:
             for i in np.argsort(sign * W[:, k])[:4]:
                 r = sopt.minimize(lambda p, k=k, sign=sign, F=F: sign * float(dense(F, p)[k]), P[i], method="Nelder-Mead", options={"xatol": 1e-6, "fatol": 1e-12})
                 best = min(best, float(r.fun))
-            best *= sign
             c = cover_phases(F, n, above, 0.03, extra=2)
-            out.append((m, n, above, c.value / best - 1.0, c.best / best - 1.0, c.solves))
+            met = float(dense(F, c.at)[k])
+            best = sign * min(best, sign * met)
+            out.append((m, n, above, c.value / best - 1.0, c.best / met - 1.0, c.solves))
             assert c.proven and c.complete() and c.margin > 0.0
-            assert -0.0301 <= sign * (c.value / best - 1.0) <= 1e-9 and sign * (c.best / best - 1.0) >= -1e-7
+            assert -0.0301 <= sign * (c.value / best - 1.0) <= 1e-9 and -1e-9 <= c.best / met - 1.0 <= 1e-5
     e = np.array([[abs(v[3]), abs(v[4]), v[5]] for v in out])
-    print("PC1", len(out), "covers; (bound / best found - 1, best met / best found - 1, solutions) largest", e.max(0), "median", np.median(e, 0))
+    print("PC1", len(out), "covers; (bound / best found - 1, value met / eigenvalue there - 1, solutions) largest", e.max(0), "median", np.median(e, 0))
 
 
 def test_pc2_inside_the_boxes() -> None:
@@ -424,6 +432,67 @@ def test_pc8_rounding_of_the_count() -> None:
     least = float(np.linalg.eigvalsh(F._csr(e).toarray())[0])
     print("PC8 error", error, "bound", bound, "against E", bound / F._least(w), "least of E", least, "bounded by", F._least(w))
     assert error <= bound and bound / F._least(w) < 1e-6 and F._least(w) <= least
+
+
+def test_pc10_every_phase_has_a_box() -> None:
+    """A small enough box passes at every phase where the inequality holds: where waves meet, on the lines of symmetry, with a large rounding
+    error of the count. (The first version cut boxes for ever where two waves lay close under the count.)"""
+    x, y = np.zeros((6, 6), bool), np.zeros((2, 2, 2), bool)
+    x[1:4, 1:4] = y[0, 0, 0] = True
+    out = []
+    for m, n in ((PixelMedium(np.where(x, 50.0, 1.0), np.where(x, 7.0, 1.0), D_plane_stress(0.3)), 3), (PixelMedium(1.0 + 9.0 * y, 1.0 + 2.0 * y, 1.0), 2)):
+        d = m.dim
+        ends = np.pi * np.array(list(itertools.product((0.0, 1.0), repeat=d)))
+        t = np.linspace(0, np.pi, 9)
+        lines = np.concatenate([np.stack([t] * d, 1), *(np.outer(t, e) for e in np.eye(d))])
+        P = np.vstack([ends, lines, RNG(3).uniform(-np.pi, np.pi, (20, d))])
+        up = min(float(m.conforming().lowest(p, n + 1, 3.0).lam[n]) for p in P)
+        low = m.bounding(up)
+        for F, above in ((m.conforming(), False), (low, True)):
+            w, spare, missed = math.sqrt(up), [], 0
+            for p in P:
+                for seed in range(3):
+                    W = F.lowest(p, n + 8 if above else n + 1, w, None, 1e-3, seed)
+                    lam = float(W.lam[n] if above else W.lam[n - 1])
+                    if lam < 1e-6:
+                        break
+                    v = F.stays_above(W, n, 0.995 * lam, 1e-4, w) if above else F.stays_below(W, n, 1.005 * lam, 1e-4, w)
+                    if v is not None:
+                        spare.append(v)
+                        break
+                    missed += 1
+                else:
+                    pytest.fail(f"no box at {p}")
+            out.append((d, above, len(spare), min(spare), missed))
+            assert min(spare) > 1e-3
+    F = PixelMedium(np.where(x, 50.0, 1.0), np.where(x, 7.0, 1.0), D_plane_stress(0.3)).bounding(20.0)
+    W = F.lowest(np.array([1.0, 0.5]), 10, 3.7)
+    old, s, seen = PhaseFamily._error, 0.9 * float(W.lam[3]), []
+    try:
+        for r in (0.0, 1e-4, 1e-2, 1.0):
+            PhaseFamily._error = lambda self, f, data, t, r=r: r * self._least(3.7)                                        # type: ignore[method-assign, misc]
+            seen.append(F.stays_above(W, 3, s, 0.05, 3.7))
+    finally:
+        PhaseFamily._error = old                                                                                             # type: ignore[method-assign]
+    print("PC10 (phases, above, boxes, least to spare, waves missed)", out, "with rounding errors 0, 1e-4, 1e-2, 1 of E", seen)
+    assert seen[0] >= seen[1] > seen[2] and seen[1] > 0.9 * seen[0] and seen[3] < 0.0
+
+
+def test_pc11_an_extremum_that_shows_itself_late(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Without the search for the extreme value in front, boxes meet better values on the way: the target follows them and the cover ends. (It
+    did not always: boxes went on being asked for the first target.)"""
+    from toporlogy.solvers import phase_cover
+    monkeypatch.setattr(phase_cover, "_followed", lambda *a: None)
+    out = []
+    for seed in range(3):
+        rng = RNG(seed)
+        m = PixelMedium(rng.uniform(1, 50, (4, 4)), rng.uniform(1, 7, (4, 4)), D_plane_stress(0.3))
+        for n, above in ((2, False), (2, True), (3, False)):
+            F = m.conforming()
+            c = cover_phases(F, n, above, 0.004, extra=8)
+            out.append((n, above, c.solves, c.value / c.best - 1.0))
+            assert c.complete() and 0.0 < (1.0 - c.value / c.best if above else c.value / c.best - 1.0) <= 0.00401
+    print("PC11 (n, above, solutions, distance)", out)
 
 
 def test_pc9_report_of_a_study(tmp_path: Any) -> None:

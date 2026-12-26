@@ -44,3 +44,30 @@ More than usual was seen while the theory was found. *Prototypes outside the rep
 | PC8 | bound of the rounding error of the count | above the error; below 1e-6 against E | the claim; margins are above 1e-5 |
 | PC9 | study file with `medium` | medium not above the mesh; open | conforming elements |
 | MB7 | slow: a cube in 27 voxels | open, complete, width above 0.2 | seen before with 0.297 |
+
+## Result (2026-12-26)
+
+First run: 12 passed, 3 failed; log `docs/olcumler/rb1_ilk_kosu.txt`. Last run: 16 passed (PC10 was added after the first run), `rb1_son_kosu.txt`. Every number below is from the last log unless it says otherwise.
+
+**Three defects of the new modules.** (1) `PhaseFamily.counted` compared eigenvalues with the largest of them to tell which are zero; where all are zero (six floating motions of two pieces that touch at a corner) it counted rounding errors and gave up. It compares with the wanted frequency now. (2) Found by a run of a cell of 6³ voxels beside the tests: where two waves lie close together under the shift of the count, the bound of its rounding error (10⁻⁴ there) broke a rule of thumb of mine and boxes were cut for ever. The rounding error is now part of the inequality instead, and PC10 looks for phases at which no box passes, however small. (3) Found by the first design of RB2: when a better extreme value was met on the way, boxes could go on being asked for the old target, and again were cut for ever. The distance that is tolerated is a fifth of the tolerance now; PC11 switches the search for the extreme value off, so that this happens every time.
+
+| ID | Measured | |
+|---|---|---|
+| MB1 | least eigenvalue −2e-13 to 2e-14 for all six pixels and η up to 0.7; linear strains 1.0e-10 (the room left on purpose in K); without the last term −0.05 to −0.7 | passed |
+| MB2 | k₁ 1.016 and 1.114 times the closed forms; k₀ at most 1.04 to 1.08 times the constant of the fine space in the plane, 1.17 and 1.60 in space | passed |
+| MB3 | plane waves inside at every phase; 8 pixels: 8.5e-4 to 2.7e-3 below, 1.0e-3 to 4.1e-3 above; orders 3.93 to 4.00 in the plane, 4.2 and 3.8 in space | passed |
+| MB4 | 5e-4 to 3.5e-3 below, 6e-4 to 1.0e-3 above with 8 pixels | **failed in the first run by a mistake of the test**: the closed relation was evaluated for a square cell where the cell is an eighth as high |
+| MB5 | widths with 4, 8, 16 pixels: stiff inclusion 4.6, 0.9, 0.3 %; holes 4.5, 1.4, 0.6 %; floating pieces 1.8, 0.15, 0.01 %; pieces that touch at a corner: 0 from below, 0.31 to 2.46 from above | first run: defect (1) |
+| MB6 | 8, 4, 4, 4, 1, 4 and 48; 2e-12 | passed |
+| PC1 | 36 covers, all on the right side, 3.0 % away as asked; values met up to 6.5e-6 above the eigenvalue there | **missed as registered**: (a) the 18 covers of random networks with three phases need more than 5 000 solutions each and were replaced by nine of random media on 2³ voxels, those with two phases cut from 18 to 9 for time; (b) the value met was to agree with the search to 1e-7 and differs by 4e-6: it is a Ritz value, compared with the eigenvalue at the same phase now |
+| PC2 | 15 and 32 boxes, 141 random phases: at least 2.1 % away from the bound | passed |
+| PC3 | the same bound to all digits, 85 and 151 solutions | passed |
+| PC4 | refuted with the wave; the missing wave noticed three times of three | passed |
+| PC5 | tolerances 2, 0.2, 0.02 %: 49, 92, 123 solutions | passed |
+| PC6 | λ₃ of the medium in [17.2676, 17.2865], λ₄ in [19.1769, 19.1975], 106 solutions; the mesh leaves 4.5e-5 and 3.4e-5 of ω | passed |
+| PC7 | enclosures 2.482 to 2.513 and 3.758 to 3.799; bilinear elements with 8, 16, 32 pixels 2.554, 2.517, 2.502 and 3.939, 3.833, 3.801 | passed |
+| PC8 | error 1.4e-12, bound 2.1e-9, against E 1.9e-7 | passed |
+| PC9 | mesh: no wave between 0.1403 and 0.4190 Hz; medium: none between 0.1351 and 0.3776 Hz | passed; the upper edge of the mesh is 11 % too high with 8 elements a side |
+| PC10 | 230 phases on corners, lines of symmetry and between them: every small box passes | added |
+| PC11 | nine covers of random media whose extreme values are met late: all end, within the 0.4 % asked for | added |
+| MB7 | see the log of the slow test | |

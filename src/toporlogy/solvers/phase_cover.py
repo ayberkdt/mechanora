@@ -43,9 +43,10 @@ at the corners: the left side is concave in δ. A box that does not pass is cut 
 costs most. Both tests are exact to second order in h, and the number of boxes near an extremum does not grow when the
 tolerance shrinks.
 
-**Rounding.** The inequalities hold in exact arithmetic. The count carries the standard bound of the error of a
-factorisation without pivoting, |K − tM − LDLᴴ| ≤ γ|L||D||Lᴴ|, into η; everything else has the margin ``MARGIN``. This
-is not interval arithmetic.
+**Rounding.** The inequalities hold in exact arithmetic. For the count the standard bound of the error of a
+factorisation without pivoting, |K − tM − LDLᴴ| ≤ γ|L||D||Lᴴ|, is taken as rE: K − tM + rE has at most q negative
+eigenvalues, η grows to (1 + r/w)²Σ‖R_i‖²/(t − θ_i − r(θ_i/w + w)) + r. Everything else has the margin ``MARGIN``.
+This is not interval arithmetic.
 """
 from __future__ import annotations
 
@@ -65,7 +66,7 @@ __all__ = ["PhaseCover", "PhaseFamily", "PhaseWaves", "cover_phases"]
 
 MARGIN = 1e-9            #: relative to s: what a proven box has to spare
 DEEPEST = 24             #: a box cut so often will not pass
-APART = 1e-3             #: relative distance of the count from the waves next to it
+APART = 1e-3             #: relative gap between two waves in which a count is made
 _OPTIONS = {"permc_spec": "NATURAL", "diag_pivot_thresh": 0.0, "options": {"SymmetricMode": True}}
 
 
@@ -314,12 +315,12 @@ class PhaseFamily:
 
     def counted(self, phase: Any, q: int, w: float = 1.0, rtol: float = 1e-7) -> np.ndarray:
         """(q,): lower bounds of the ``q`` lowest eigenvalues at one phase, ``rtol`` below the Ritz values and
-        confirmed by counts; an eigenvalue of nearly zero gets 0."""
+        confirmed by counts; an eigenvalue of nearly zero, against them and w², gets 0."""
         for seed in range(4):
             W = self.lowest(phase, min(q + 1 + seed, self.n), w, None, 1e-6, seed)
             lam, out = W.lam[:q], np.zeros(q)
             for j in range(q):
-                if not lam[j] > 1e-9 * lam[-1]:
+                if not lam[j] > 1e-9 * max(float(lam[-1]), w * w):
                     continue
                 if j and lam[j] * (1.0 - rtol) <= lam[j - 1]:                                       # one of a group
                     out[j] = out[j - 1]
@@ -401,21 +402,24 @@ class PhaseFamily:
     def stays_above(self, W: PhaseWaves, n: int, s: float, h: Any, w: float, share: float = 0.1) -> float | None:
         """> 0 if λ_{n+1} > ``s`` for every phase within ``h`` (one number or m) of those of ``W``: what is to spare,
         relative to s. None: the count does not agree with the waves of ``W``, one of them is missing."""
-        q, lam = len(W.lam) - 1, W.lam
-        t = float(lam[q]) * (1.0 - 0.1 * APART)
-        while q > n and not lam[q - 1] < t * (1.0 - APART):
+        lam, q = W.lam, len(W.lam) - 1
+        while q > n and not lam[q] - lam[q - 1] > APART * lam[q]:                      # the count needs a gap below λ_q
             q -= 1
-            t = 0.5 * float(lam[q] + lam[q - 1])
-        if q <= n or not (lam[n] > s and t > s and t > lam[q - 1]):
+        t = float(lam[q]) - 0.1 * float(lam[q] - lam[q - 1])
+        if q <= n or not (lam[n] > s and t > s):
             return -1.0
         size = np.broadcast_to(np.asarray(h, float), (self.m,))
         c_n, c_e, mu, _ = self.constants(w, s, size)
         small = mu * float(size @ size) * math.exp(c_e)
-        eta = float((W.residual[:q] ** 2 / (t - lam[:q])).sum())
 
-        def coercive(eta: float) -> float:
+        def coercive(r: float) -> float:
+            """κ, with an error of the count that is at most rE."""
+            d = t - lam[:q] - r * (lam[:q] / w + w)
+            if not d[-1] > 0.0:
+                return -1.0
+            eta = (1.0 + r / w) ** 2 * float((W.residual[:q] ** 2 / d).sum()) + r
             return (w * (t - s) - eta * (w * w + s)) / (w * w + t) - c_n - small
-        if coercive(eta) <= 0.0:
+        if coercive(0.0) <= 0.0:
             return -1.0
         up, k = slice(n, q), q - n
         _, y, Ju, G = self._first(W, up, s)
@@ -426,8 +430,8 @@ class PhaseFamily:
         P = (z.conj().T @ self._solve(W._factor, z)).reshape(self.m, k, self.m, k)
         rho2 = float((W.residual[up] ** 2).sum()) * (1.0 + small / w) ** 2
 
-        def spare(eta: float) -> float:
-            kappa, low = coercive(eta), math.inf
+        def spare(r: float) -> float:
+            kappa, low = coercive(r), math.inf
             if kappa <= 0.0:
                 return -1.0
             base = np.diag(lam[up] - s - small * (lam[up] / w + w) - (1.0 + 1.0 / share) * rho2 / kappa)
@@ -436,15 +440,12 @@ class PhaseFamily:
                 L = sum(e * g for e, g in zip(d, G, strict=True))
                 low = min(low, *(float(np.linalg.eigvalsh(base - _hermitian(C) + z * L)[0]) for z in (1.0, -1.0)))
             return low / s - MARGIN
-        if spare(eta) <= 0.0:
-            return spare(eta)
+        if spare(0.0) <= 0.0:
+            return spare(0.0)
         f = self._lu(W._data[0] - t * W._data[1])                                     # the count, for a box that passes
         if int(np.count_nonzero(f.U.diagonal().real < 0.0)) != q:
             return None
-        r = self._error(f, W._data, t) / self._least(w)                 # K − tM + rE has at most q negative eigenvalues
-        if not r * (lam[q - 1] / w + w) < 0.01 * (t - lam[q - 1]):
-            return -1.0
-        return spare(1.03 * eta + r)
+        return spare(self._error(f, W._data, t) / self._least(w))
 
     def _error(self, f: Any, data: tuple[np.ndarray, np.ndarray], t: float) -> float:
         """Bound of ‖K − tM − LDLᴴ‖ and of the error of the entries of K − tM: γ‖|L||D||Lᴴ|‖_∞, γ from the longest
@@ -544,7 +545,7 @@ def cover_phases(family: PhaseFamily, n: int, above: bool, tol: float = 0.01, ta
             if target is not None and not sign * best > sign * target:
                 return result(False)
             # a box may be asked for a little more than now needed, so that the constants stay; never for less
-            if not (sign * asked >= sign * s and abs(asked - s) < 0.01 * s and sign * W.lam[k] > sign * asked):
+            if not (sign * asked >= sign * s and abs(asked - s) < 0.2 * tol * s and sign * W.lam[k] > sign * asked):
                 asked = s
             ok = test(W, asked, h)
             for seed in (1, 2):

@@ -1,0 +1,37 @@
+MB1 (least eigenvalue, quadratic fields, least eigenvalues without the last term) {'scalar': (-1.351864342348198e-13, np.float64(9.99955673819386e-11), [-1.351864342348198e-13, -0.10651742239090806, -0.42605128983123497, -0.6378700854633105]), 'scalar, 60 degrees': (-1.962451281068749e-13, np.float64(9.999956418482725e-11), [-1.962451281068749e-13, -0.09453848650415694, -0.39294803724351157, -0.6055477765490477]), 'plane stress': (2.1242458029370086e-14, np.float64(1.0001321992803014e-10), [2.1242458029370086e-14, -0.11030656010760026, -0.43958028872265564, -0.6502015191590301]), 'plane strain, skew': (-6.175383967310738e-14, np.float64(1.0002265682373945e-10), [-6.175383967310738e-14, -0.130051714795299, -0.480650826012343, -0.6852967560855795]), 'scalar in space': (1.6224564585885427e-14, np.float64(1.0000655858988239e-10), [1.6224564585885427e-14, -0.04861227092915256, -0.23939863116851984, -0.42817966790045575]), 'solid': (-4.10426582823386e-14, np.float64(1.0000900108053656e-10), [-4.10426582823386e-14, -0.07341997150210135, -0.3404047924110467, -0.5546238807879363])}
+.MB2 {'k1': (1.0156525911318968, 1.1136904761796955), 'scalar': (0.017070331988899946, 1.0482078637313623), 'scalar, 60 degrees': (0.025167901452247066, 1.041415574202859), 'plane stress': (0.04458780168949838, 1.0570911283400273), 'plane strain, skew': (0.07029014161191345, 1.0761086798009283), 'scalar in space': (0.03946431264271102, 1.1703392715429441), 'solid': (0.11706633119983616, 1.5956715824741685), 'parts 4, 10': (0.050954872341336645, 0.04378502225210096)}
+.MB3 (lower, upper) relative to the plane waves; orders {'plane stress': ([[-0.0135386, 0.0144119], [-0.0008451, 0.0010117], [-5.28e-05, 6.53e-05]], [4.0, 3.95]), 'plane strain, 60 degrees': ([[-0.0637692, 0.0477111], [-0.0026802, 0.0040668], [-0.0001674, 0.0002666]], [4.0, 3.93]), 'scalar, oblong': ([[-0.0283231, 0.0179219], [-0.0018875, 0.0012992], [-0.0001194, 8.47e-05]], [3.98, 3.94]), 'solid': ([[-0.594263, 0.0521298], [-0.0476349, 0.0136822], [-0.014123, 0.0046353]], [4.23, 3.76])}
+.MB4 (lower, upper) relative to the closed relations [(-0.0015994429108533437, 0.0006300626819326638), (-0.0026088902567641403, 0.0009636637138379367), (-0.0034708003163717027, 0.0009672232524493563), (-0.0005359307707514249, 0.0006290873380192519), (-0.0006894602401362748, 0.0010160505293526079)]
+.MB5 widths with 4, 8, 16 pixels a side {'stiff inclusion': [0.0455, 0.0092, 0.0031], 'holes': [0.0451, 0.0137, 0.0058], 'floating': [0.0182, 0.0015, 0.0001], 'touching at corners': ([0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.312, 0.534, 0.607, 1.902, 2.014, 2.455])}
+.MB6 (size of the group, largest difference of ω) {'square': (8, 2.232880547126115e-12), 'square, stiffer along x': (4, 9.343636975245317e-13), 'rectangle': (4, 1.270095140171179e-13), 'wheel': (4, 1.9397816686250735e-12), 'ell': (1, 0.0), 'uniform, 60 degrees': (4, 6.705747068735946e-13)}
+.PC1 36 covers; (bound / best found - 1, value met / eigenvalue there - 1, solutions) largest [3.00041909e-02 6.50712222e-06 3.05200000e+03] median [3.00000000e-02 1.27675648e-15 2.76000000e+02]
+.PC2 (boxes, least distance to the bound) [(15, np.float64(0.023623072805619594)), (32, np.float64(0.02053859659034729))] gap (2.4642972410931248, 2.546591484109002) (3.700770663754128, 3.827440997044534)
+.PC3 4 operations: 3.5833790854480863 85 none: 3.5833790854480863 151
+.PC4 without one wave [None, None, None] met 0.3860180921985873 refuted at [0.         3.14159265]
+.PC5 (tol, bound, met, solutions) [(0.02, 5.311763824172123, 5.20761159232561, 49), (0.002, 5.218026197171764, 5.207610975221321, 92), (0.0002, 5.208652497397712, 5.207610975202671, 123)]
+.PC6 λ₃ at most [17.26760179 17.28643349] λ₄ at least [19.1769635  19.19746796] mesh (4.52417634451141e-05, 3.4075349842122016e-05) solutions 106 margins 3.338159928463727e-05 0.00032836427746200307
+.PC7 enclosures (2.4824115107077644, 2.513114765665681) (3.7582473361974618, 3.7986536580552905) mesh parts (0.00827395129305597, 0.006655655211950107) bilinear elements, 8, 16, 32 [(2.5538423531353227, 3.9394932194962915), (2.516911271019213, 3.833285570184608), (2.5019971805224563, 3.801111965027012)]
+.PC8 error 1.3724052441607213e-12 bound 2.1001900800557457e-09 against E 1.8660444577560077e-07 least of E 0.05558300427453433 bounded by 0.011254769795684865
+.PC10 (phases, above, boxes, least to spare, waves missed) [(2, False, 51, 0.004954069926765962, 0), (2, True, 51, 0.004848242639889206, 0), (3, False, 64, 0.004931143031859283, 0), (3, True, 64, 0.004860372121446737, 0)] with rounding errors 0, 1e-4, 1e-2, 1 of E [0.10783660087406226, 0.10783659609700644, 0.10783612204059949, -1.0]
+.PC9 no wave between 0.14027 and 0.41899 Hz above band 3, proven for all directions (relative width at least 0.997); of the medium itself: no wave between 0.13514 and 0.3776 Hz above band 3, proven for all directions (relative width at least 0.946)
+.
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix NOT VERIFIED  no test of this backend was selected
+ngsolve  NOT VERIFIED  no test of this backend was selected
+============================= slowest 8 durations ==============================
+152.16s call     tests/toporlogy/test_medium_bands.py::test_pc1_random_pencils_against_a_search
+17.94s call     tests/toporlogy/test_medium_bands.py::test_mb3_uniform_media
+14.32s call     tests/toporlogy/test_medium_bands.py::test_pc9_report_of_a_study
+11.59s call     tests/toporlogy/test_medium_bands.py::test_pc10_every_phase_has_a_box
+10.54s call     tests/toporlogy/test_medium_bands.py::test_pc4_targets_and_waves_that_are_missing
+7.53s call     tests/toporlogy/test_medium_bands.py::test_pc6_the_example_of_hoang_plum_and_wieners
+6.33s call     tests/toporlogy/test_medium_bands.py::test_pc7_medium_and_mesh
+5.27s call     tests/toporlogy/test_medium_bands.py::test_pc5_the_cost_of_a_tolerance
+16 passed, 1 deselected in 246.90s (0:04:06)
+EXIT 0

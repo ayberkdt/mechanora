@@ -98,9 +98,9 @@ def register_waves() -> None:
                 E2, rho2 = np.zeros(int(np.prod(d.shape))), np.zeros(int(np.prod(d.shape)))
                 E2[act], rho2[act] = E, rho
                 nu = float(ctx.material["nu"])
-                flat = D_iso(nu) if d.dim == 3 else D_plane_stress(nu)
-                rec["medium"] = _enclosed(PixelMedium(E2.reshape(d.shape), rho2.reshape(d.shape), flat, np.diag(size)), n,
-                                          float(tol), int(most))
+                m = PixelMedium(E2.reshape(d.shape), rho2.reshape(d.shape), D_iso(nu) if d.dim == 3 else D_plane_stress(nu),
+                                np.diag(size))
+                rec["medium"] = _enclosed(m, n, float(tol), int(most))
                 rec["summary"] += "; of the medium itself: " + rec["medium"]["summary"]
             if folder is not None:
                 Path(folder, "band_structure.json").write_text(json.dumps(rec, indent=1) + "\n", encoding="utf-8",
