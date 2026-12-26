@@ -255,6 +255,9 @@ def test_fu8_totals_of_forces():
     assert np.allclose(F, [-3.0, 2.0], rtol=1e-9) and np.allclose(M, -0.7, rtol=1e-9)
     assert np.allclose(s.reaction("left", "nodes")[0], [-3.0, 2.0], rtol=1e-9)
     assert np.allclose(s.reaction("left", "traction")[0], [-0.3, 0.0], atol=1e-12)
+    bed = ElasticModel(m, STEEL, thickness=0.3).springs("bottom", normal=100.0, tangential=50.0).force("top", [3.0, -6.0], about=[1.0, 0.0])
+    u = bed.solve().displacement()[m.node_sets["bottom"]].mean(axis=0)
+    assert np.allclose(u, [3.0 / (50 * 2 * 0.3), -6.0 / (100 * 2 * 0.3)], rtol=1e-3)                  # stiff steel on a soft bed
 
 
 def test_fu8_water_stands_up():

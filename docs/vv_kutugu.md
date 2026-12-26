@@ -2,7 +2,7 @@
 
 `tests/toporlogy/test_catalog_ledger.py` bu kütüğü toplanan testlerle karşılaştırır: her xfail strict (XPASS koşuyu kırar), kütük toplanan strict xfail listesiyle ve test kaynaklarındaki atlama noktalarıyla birebir aynı. Beklenen başarısızlık PASS sayılmaz; atlanan bir arka ucun testi NOT VERIFIED'dır. Yeniden üretim: `python tests/toporlogy/test_catalog_ledger.py --write`.
 
-Toplam 177 strict xfail (34 tanesi yavaş pakette), 40 atlama noktası.
+Toplam 177 strict xfail (34 tanesi yavaş pakette), 47 atlama noktası.
 
 Risk düzeyleri: **low** ölçüt ya da kontrolün kendisi; kod sonucu başka testle doğrulanmış; **medium** açıklanmamış sayısal fark ya da referans yeniden üretilemiyor; **high** kullanıcıya görünen sessiz kabul (yanlış sonuç üretebilir).
 
@@ -232,3 +232,10 @@ Risk düzeyleri: **low** ölçüt ya da kontrolün kendisi; kod sonucu başka te
 | test_claims.py | `memory = pytest.importorskip("ykn.memory.notes")` | ykn | TR9: YKN'nin kendi denetçisi notları okuyor ve aynı durumları türetiyor | NOT VERIFIED |
 | test_shell_crosscheck.py | `@pytest.mark.skipif(not HAVE, reason="pyfe3d is not installed (extra oracle)")` | pyfe3d (isteğe bağlı) | katmanlı kabuğun bağımsız sonlu eleman koduyla karşılaştırması: kaydın yeniden hesaplanması ve kesit matrisleri; kaydedilmiş yanıtlarla karşılaştırma her ortamda koşuyor | NOT VERIFIED |
 | test_cli_threads.py | `pytest.skip("numba and torch do not share an OpenMP here, or there is one core")` | işletim sistemi (Linux'ta ortak OpenMP) ve en az iki çekirdek | TC2: numba'nın paralel döngüsünün torch'un iş parçacığı sayısını değiştirdiğini gösteren negatif kontrol | TC1 yine koşar; hatanın orada görülebildiği gösterilmemiş olur |
+| test_fe_benchmarks.py | `@pytest.mark.skipif(CCX is None, reason="CalculiX (ccx) not installed")` | CalculiX (ccx, sistem paketi) | BM7, BM8: aynı düzensiz T10 ağında sıcaklıklar ve doğal frekanslar | NOT VERIFIED |
+| test_fe_benchmarks.py | `pytest.importorskip("ngsolve", reason="NGSolve not installed")` | NGSolve (ek paket reference) | BM6: LE1, LE10, LE11 ve FV32'nin yakınsamış karşılaştırma değerleri yeniden hesaplanır; kayıtlı değerlerle karşılaştırma her ortamda koşar | NOT VERIFIED |
+| test_mesh_files.py | `@pytest.mark.skipif(CCX is None, reason="CalculiX (ccx) not installed")` | CalculiX (ccx, sistem paketi) | MF8: yazdığımız .inp dosyasını CalculiX çözer, yer değiştirmeler aynı | NOT VERIFIED |
+| test_mesh_files.py | `gmsh = pytest.importorskip("gmsh")` | gmsh (ek paket mesh) | MF5: gmsh yazdığımız dosyayı okur; hücreler, hacim ve adlar aynı | NOT VERIFIED |
+| test_mesh_files.py | `pytest.importorskip("vtk")` | vtk (ek paket post) | MF6: VTK ikinci derece hücreleri doğru yerde okur | NOT VERIFIED |
+| test_mesh_model.py | `@pytest.mark.skipif(CCX is None, reason="CalculiX (ccx) not installed")` | CalculiX (ccx, sistem paketi) | BC11: mesnet, yapıştırma, ağırlık, basınç ve sıcaklıkla yer değiştirme ve tepkiler | NOT VERIFIED |
+| test_ykn_contracts.py | `pytest.importorskip("ykn")` | ykn | YK4: YKN bütün sözleşmeleri ve kuramları okur; bir iddia gösterilmiş, açık ve çelişmiş duruma doğru geçer | NOT VERIFIED |

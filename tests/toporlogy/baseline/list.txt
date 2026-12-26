@@ -5,17 +5,33 @@ domain  - design domain builder -> Domain (3)
   stl  path=?  h=? [length]  scale=1.0  padding=1  sub=3  min_frac=0.05  connectivity=largest
        bounds=null [length]  keep=null  void=null
 
-shape  - geometric shape (CSG primitive; op: add | cut | intersect) (9)
+shape  - geometric shape (CSG primitive; op: add | cut | intersect) (24)
   ball       center=? [length]  radius=? [length]  op=add
+  blended    shapes=?  width=? [length]  kind=union  op=add
   bore       index=null  near=null [length]  extra_radius=0.0 [length]  extend=0.0 [length]
              through=true  op=cut
   box        lo=? [length]  hi=? [length]  op=add
   capsule    p0=? [length]  p1=? [length]  radius=? [length]  op=add
+  cone       p0=? [length]  p1=? [length]  r0=? [length]  r1=? [length]  op=add
   cylinder   p0=? [length]  p1=? [length]  radius=? [length]  op=add
+  drawing    outline=?  holes=null  op=add
+  extruded   outline=?  lo=? [length]  hi=? [length]  holes=null  op=add
+  group      shapes=?  op=add
+  grown      shape=?  by=? [length]  op=add
   halfspace  point=? [length]  normal=?  op=intersect
+  hollow     shape=?  thickness=? [length]  outside=0.0 [length]  op=add
+  mirrored   shape=?  normal=?  point=null [length]  op=add
+  moved      shape=?  by=? [length]  op=add
   polygon    vertices=? [length]  op=add
   prism      polygon=? [length]  axis=z  range=[0.0, 1.0] [length]  op=add
+  repeated   shape=?  count=?  step=null [length]  degrees=null  axis=z  about=null [length]
+             op=add
+  revolved   outline=?  holes=null  op=add
+  scaled     shape=?  factor=?  about=null [length]  op=add
   slot       p0=? [length]  p1=? [length]  radius=? [length]  depth=? [length]  op=add
+  surface    path=?  scale=1.0  op=add
+  torus      center=? [length]  ring=? [length]  tube=? [length]  axis=z  op=add
+  turned     shape=?  degrees=?  axis=z  about=null [length]  op=add
 
 selector  - node selection of the part (18)
   all          (no parameters)

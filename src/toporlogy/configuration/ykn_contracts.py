@@ -166,7 +166,7 @@ def write_contracts(folder: Path, claims: Iterable[Claim] = CLAIMS, write: bool 
     return [*old, *gone]
 
 
-def main(argv: list[str] | None = None) -> int:
+def _command(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="python -m toporlogy.configuration.ykn_contracts", description=__doc__,
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
     g = p.add_mutually_exclusive_group(required=True)
@@ -179,4 +179,4 @@ def main(argv: list[str] | None = None) -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    raise SystemExit(_command())

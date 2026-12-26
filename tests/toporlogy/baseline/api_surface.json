@@ -1438,6 +1438,33 @@
  "toporlogy.configuration": {
   "REGISTRY": "<Registry>"
  },
+ "toporlogy.configuration.analysis": {
+  "ANALYSIS_KEYS": "<tuple>",
+  "Analysis": {
+   "attrs": [
+    "can_refine",
+    "dim",
+    "heat_model",
+    "is_elastic",
+    "mesher",
+    "setup",
+    "size"
+   ],
+   "class": "Analysis"
+  },
+  "LIMITS": "<dict>",
+  "RESULTS": "<dict>",
+  "SECTIONS": "<dict>",
+  "TABLES": "<dict>",
+  "place_text": "place_text(on)",
+  "read_analysis": "read_analysis(source,folder)",
+  "select": "select(model,on,faces)",
+  "support_name": "support_name(c,i)"
+ },
+ "toporlogy.configuration.analysis_reference": {
+  "reference": "reference()",
+  "write_reference": "write_reference(path,write)"
+ },
  "toporlogy.configuration.boundary_mapping": {
   "annotations": "<_Feature>",
   "bc_callables": "bc_callables(bcs)",
@@ -1582,7 +1609,9 @@
   "Evidence": {
    "attrs": [
     "cases",
-    "nodes"
+    "nodes",
+    "shares",
+    "study"
    ],
    "class": "Evidence"
   },
@@ -1933,6 +1962,27 @@
   "register": "<method>",
   "register_waves": "register_waves()"
  },
+ "toporlogy.configuration.drawings": {
+  "OUTLINES": "<dict>",
+  "SIDES": "<dict>",
+  "drawn": "drawn(outline,holes)",
+  "lengths": "lengths(v,path,errors)",
+  "loop": "loop(value,path)",
+  "loops": "loops(value,path)",
+  "param": "param(name,default,kind,unit)",
+  "param_table": "param_table(params)",
+  "read_mapping": "read_mapping(spec,table,path,errors,skip)",
+  "read_outline": "read_outline(s,path,errors)",
+  "sides_of": "sides_of(spec,path,errors)",
+  "typed": "typed(spec,tables,kind,path,errors)"
+ },
+ "toporlogy.configuration.formulas": {
+  "FUNCTIONS": "<dict>",
+  "Formula": {
+   "attrs": [],
+   "class": "Formula"
+  }
+ },
  "toporlogy.configuration.helpers": {
   "Applied": {
    "attrs": [
@@ -2228,6 +2278,12 @@
   "citations": "citations()",
   "write_ykn": "write_ykn(folder,notes)",
   "ykn_notes": "ykn_notes(run,root,claims,cited)"
+ },
+ "toporlogy.configuration.ykn_contracts": {
+  "claim_marks": "claim_marks(claims)",
+  "method_contracts": "method_contracts(claims)",
+  "reference_store": "reference_store()",
+  "write_contracts": "write_contracts(folder,claims,write)"
  },
  "toporlogy.core": {},
  "toporlogy.core.anisotropy": {
@@ -2732,6 +2788,19 @@
   "isothermal_nth_order": "isothermal_nth_order(alpha0,k,n,t)",
   "nakamura_K_from_avrami": "nakamura_K_from_avrami(k,n)"
  },
+ "toporlogy.core.curves": {
+  "ArcChain": {
+   "attrs": [
+    "curvature",
+    "points",
+    "tangent"
+   ],
+   "class": "ArcChain"
+  },
+  "biarcs": "biarcs(curve,breaks,tol,rounds)",
+  "ellipse_curve": "ellipse_curve(centre,a,b,angle)",
+  "spline_curve": "spline_curve(points,start,end,closed)"
+ },
  "toporlogy.core.cyclic_plasticity": {
   "Chaboche": {
    "attrs": [
@@ -2891,6 +2960,73 @@
   },
   "is_grid": "is_grid(domain)",
   "require_grid": "require_grid(domain,component,alternative)"
+ },
+ "toporlogy.core.drawing": {
+  "Curve": {
+   "attrs": [
+    "arcs",
+    "at",
+    "centre",
+    "curved",
+    "cut",
+    "length",
+    "name",
+    "pieces",
+    "radius",
+    "reversed",
+    "sweep",
+    "turn"
+   ],
+   "class": "Curve"
+  },
+  "DrawingError": {
+   "attrs": [
+    "code"
+   ],
+   "class": "DrawingError"
+  },
+  "Outline": {
+   "attrs": [
+    "area",
+    "bbox",
+    "check",
+    "contains",
+    "cut_at_points",
+    "hole",
+    "inside",
+    "label",
+    "point",
+    "sides",
+    "signed_distance"
+   ],
+   "class": "Outline"
+  },
+  "Side": {
+   "attrs": [
+    "at",
+    "centre",
+    "curved",
+    "cut",
+    "length",
+    "name",
+    "pieces",
+    "radius",
+    "reversed",
+    "sweep",
+    "turn"
+   ],
+   "class": "Side"
+  },
+  "circle": "circle(centre,radius,name)",
+  "ellipse": "ellipse(centre,a,b,angle,name,tol)",
+  "enclosed_area": "enclosed_area(sides)",
+  "inside_polygon": "inside_polygon(P,X)",
+  "path": "path(start,moves)",
+  "polygon": "polygon(points,names,radii,corners)",
+  "polyline": "polyline(sides,per_turn)",
+  "side_distance": "side_distance(side,P)",
+  "slot": "slot(a,b,radius,name)",
+  "spline": "spline(points,name,start,end,closed,tol)"
  },
  "toporlogy.core.fatigue": {
   "CrackGrowthEvent": {
@@ -4330,8 +4466,11 @@
  },
  "toporlogy.core.vtu": {
   "VOIGT_CONVENTION": "<str>",
+  "VTK_BIQUADRATIC_QUAD": "<int>",
   "VTK_HEXAHEDRON": "<int>",
   "VTK_QUAD": "<int>",
+  "VTK_QUADRATIC_TETRA": "<int>",
+  "VTK_QUADRATIC_TRIANGLE": "<int>",
   "VTK_TETRA": "<int>",
   "VTK_TRIANGLE": "<int>",
   "VtuData": {
@@ -4598,6 +4737,28 @@
   "phase_start": "phase_start(n_fields,n_design,fractions)"
  },
  "toporlogy.execution": {},
+ "toporlogy.execution.analyse": {
+  "Outcome": {
+   "attrs": [
+    "displacement_values",
+    "fields",
+    "heat",
+    "recovered",
+    "stress_values"
+   ],
+   "class": "Outcome"
+  },
+  "analyse": "analyse(file,out,say)",
+  "check": "check(file,say)",
+  "describe": "describe(r)",
+  "rests_on": "rests_on(a,iterative)",
+  "run_analysis": "run_analysis(a,say)",
+  "stress_measure": "stress_measure(s,what,plane,nu)"
+ },
+ "toporlogy.execution.analysis_report": {
+  "surface": "surface(mesh,region)",
+  "write_analysis_report": "write_analysis_report(path,o)"
+ },
  "toporlogy.execution.bench": {
   "ELEMENTS": "<tuple>",
   "LAWS": "<dict>",
@@ -5324,6 +5485,52 @@
    "class": "Dirichlet"
   },
   "ELEMENTS": "<dict>",
+  "Elastic": {
+   "attrs": [
+    "D",
+    "E",
+    "alpha",
+    "expansion",
+    "matrix",
+    "nu",
+    "rho"
+   ],
+   "class": "Elastic"
+  },
+  "ElasticModel": {
+   "attrs": [
+    "bearing",
+    "check_motions",
+    "constraints",
+    "cyclic",
+    "facets",
+    "fix",
+    "fix_remote",
+    "force",
+    "gravity",
+    "hydrostatic",
+    "load_remote",
+    "loads",
+    "mass",
+    "mass_remote",
+    "modes",
+    "n_rot",
+    "nodes",
+    "pressure",
+    "pretension",
+    "remote",
+    "roller",
+    "solve",
+    "spin",
+    "spring_remote",
+    "springs",
+    "stiffness",
+    "temperature",
+    "tie",
+    "traction"
+   ],
+   "class": "ElasticModel"
+  },
   "ElasticProblem": {
    "attrs": [
     "K",
@@ -5346,6 +5553,19 @@
    ],
    "class": "ElasticProblem"
   },
+  "HeatModel": {
+   "attrs": [
+    "convection",
+    "facets",
+    "flux",
+    "held",
+    "held_nodes",
+    "nodes",
+    "solve",
+    "source"
+   ],
+   "class": "HeatModel"
+  },
   "HeatProblem": {
    "attrs": [
     "K",
@@ -5361,6 +5581,15 @@
     "solve"
    ],
    "class": "HeatProblem"
+  },
+  "HeatSolution": {
+   "attrs": [
+    "balance",
+    "estimate_error",
+    "flux",
+    "smooth_flux"
+   ],
+   "class": "HeatSolution"
   },
   "InvertedElementError": {
    "attrs": [
@@ -5386,6 +5615,7 @@
     "n_nodes",
     "nodes_where",
     "ref",
+    "region",
     "used_nodes"
    ],
    "class": "Mesh"
@@ -5400,17 +5630,45 @@
    ],
    "class": "MixedElasticity"
   },
+  "ModelSolution": {
+   "attrs": [
+    "balance",
+    "combined",
+    "displacement",
+    "energy",
+    "reaction",
+    "remote",
+    "stress",
+    "supports",
+    "vector"
+   ],
+   "class": "ModelSolution"
+  },
+  "SizeField": {
+   "attrs": [],
+   "class": "SizeField"
+  },
   "UnsupportedBoundaryCondition": {
    "attrs": [
     "code"
    ],
    "class": "UnsupportedBoundaryCondition"
   },
+  "adapt": "adapt(mesher,setup,size,error,goal,peak,watch,rounds,max_cells,growth,solver)",
   "box": "box(nx,ny,nz,lx,ly,lz,element,origin)",
+  "estimate_error": "estimate_error(solution,case,recovered)",
+  "extrude": "extrude(mesh,height,n,start)",
   "get": "get(name)",
+  "joined": "joined(a,b,tol)",
+  "mesh_outline": "mesh_outline(outline,size,element,near,growth,arc,layers,min_angle,smooth,rounds)",
   "perturb": "perturb(mesh,amplitude,seed,curved)",
+  "read_mesh": "read_mesh(path,scale)",
+  "recover_stress": "recover_stress(solution,case)",
   "rectangle": "rectangle(nx,ny,lx,ly,element,origin)",
-  "straighten": "straighten(mesh)"
+  "revolve": "revolve(mesh,angle,n)",
+  "straighten": "straighten(mesh)",
+  "tetrahedra": "tetrahedra(shape,size,element,named,sharp,fit,bounds,pieces,max_loss)",
+  "write_mesh": "write_mesh(path,mesh,point_data,cell_data)"
  },
  "toporlogy.fem.mesh.adaptivity": {
   "AdaptiveLevel": {
@@ -5450,6 +5708,7 @@
   "Pattern": {
    "attrs": [
     "assemble",
+    "assemble_parts",
     "nnz"
    ],
    "class": "Pattern"
@@ -5555,6 +5814,12 @@
   "crack_closure": "crack_closure(points,minus_faces,plus_faces,u,force,tip,width,tol)",
   "energy_release": "energy_release(specimen,spec,D,nx,ny_arm,cracks,alpha,element,bond,tol)"
  },
+ "toporlogy.fem.mesh.creases": {
+  "cell_shape": "cell_shape(X,T)",
+  "crease_points": "crease_points(f,start,own,N,C,h,angle)",
+  "facet_normals": "facet_normals(f,X,tri,h)",
+  "sharpen": "sharpen(f,mesh,h,angle,worst)"
+ },
  "toporlogy.fem.mesh.cure_slab": {
   "CureSlab": {
    "attrs": [
@@ -5630,6 +5895,56 @@
   "propagate_delamination": "propagate_delamination(model,openings,opening_max,increment,tol,max_iter,max_cuts,sep_cuts,max_steps,component)",
   "propagate_mmb": "propagate_mmb(model,levers,lever_max,increment,tol,max_iter,max_cuts,sep_cuts,max_steps)",
   "separation_control": "separation_control(model,opening_max,increment,tol,max_iter,max_cuts,max_steps,path,component)"
+ },
+ "toporlogy.fem.mesh.files": {
+  "MeshFile": {
+   "attrs": [],
+   "class": "MeshFile"
+  },
+  "MeshFileError": {
+   "attrs": [
+    "code"
+   ],
+   "class": "MeshFileError"
+  },
+  "read_mesh": "read_mesh(path,scale)",
+  "read_mesh_file": "read_mesh_file(path,scale)",
+  "write_mesh": "write_mesh(path,mesh,point_data,cell_data)"
+ },
+ "toporlogy.fem.mesh.findings": {
+  "Finding": {
+   "attrs": [
+    "place"
+   ],
+   "class": "Finding"
+  },
+  "check_mesh": "check_mesh(mesh,most)",
+  "check_model": "check_model(model)",
+  "check_solution": "check_solution(solution,yield_stress,largest)"
+ },
+ "toporlogy.fem.mesh.heat_model": {
+  "HeatModel": {
+   "attrs": [
+    "convection",
+    "facets",
+    "flux",
+    "held",
+    "held_nodes",
+    "nodes",
+    "solve",
+    "source"
+   ],
+   "class": "HeatModel"
+  },
+  "HeatSolution": {
+   "attrs": [
+    "balance",
+    "estimate_error",
+    "flux",
+    "smooth_flux"
+   ],
+   "class": "HeatSolution"
+  }
  },
  "toporlogy.fem.mesh.history": {
   "FollowedPath": {
@@ -5715,6 +6030,11 @@
   },
   "split_mesh": "split_mesh(mesh,axis,value,tol)"
  },
+ "toporlogy.fem.mesh.iterative": {
+  "linear_level": "linear_level(mesh,keep,follow)",
+  "modes_with_multigrid": "modes_with_multigrid(mesh,K,M,masters,follow,modes,n,shift,rtol,rounds)",
+  "solve_with_multigrid": "solve_with_multigrid(mesh,K,F,masters,follow,modes,rtol,degree,max_iterations)"
+ },
  "toporlogy.fem.mesh.jintegral": {
   "DomainResult": {
    "attrs": [],
@@ -5769,6 +6089,7 @@
   "is_curved": "is_curved(ref,X,rtol)",
   "lumped_mass_hrz": "lumped_mass_hrz(M)",
   "mass": "mass(g,rho,ncomp,thickness)",
+  "part_of": "part_of(g,cells)",
   "stiffness": "stiffness(g,D,thickness)",
   "stiffness_degree": "stiffness_degree(ref)",
   "strain_matrix": "strain_matrix(dNdx)"
@@ -5859,6 +6180,7 @@
     "n_nodes",
     "nodes_where",
     "ref",
+    "region",
     "used_nodes"
    ],
    "class": "Mesh"
@@ -5897,6 +6219,88 @@
    "class": "MixedSolution"
   },
   "deviatoric_D": "deviatoric_D(dim,mu)"
+ },
+ "toporlogy.fem.mesh.model": {
+  "Elastic": {
+   "attrs": [
+    "D",
+    "E",
+    "alpha",
+    "expansion",
+    "matrix",
+    "nu",
+    "rho"
+   ],
+   "class": "Elastic"
+  },
+  "ElasticModel": {
+   "attrs": [
+    "bearing",
+    "check_motions",
+    "constraints",
+    "cyclic",
+    "facets",
+    "fix",
+    "fix_remote",
+    "force",
+    "gravity",
+    "hydrostatic",
+    "load_remote",
+    "loads",
+    "mass",
+    "mass_remote",
+    "modes",
+    "n_rot",
+    "nodes",
+    "pressure",
+    "pretension",
+    "remote",
+    "roller",
+    "solve",
+    "spin",
+    "spring_remote",
+    "springs",
+    "stiffness",
+    "temperature",
+    "tie",
+    "traction"
+   ],
+   "class": "ElasticModel"
+  },
+  "ModelError": {
+   "attrs": [
+    "code"
+   ],
+   "class": "ModelError"
+  },
+  "ModelSolution": {
+   "attrs": [
+    "balance",
+    "combined",
+    "displacement",
+    "energy",
+    "reaction",
+    "remote",
+    "stress",
+    "supports",
+    "vector"
+   ],
+   "class": "ModelSolution"
+  },
+  "OnMesh": {
+   "attrs": [
+    "facets",
+    "nodes"
+   ],
+   "class": "OnMesh"
+  },
+  "cut_open": "cut_open(mesh,facets,name)",
+  "interface_facets": "interface_facets(mesh,a,b)"
+ },
+ "toporlogy.fem.mesh.mortar": {
+  "clip_convex": "clip_convex(P,Q)",
+  "mortar_weights": "mortar_weights(facet,Xs,slave,Xm,master,tol)",
+  "nearest_on_facets": "nearest_on_facets(facet,V,P,near)"
  },
  "toporlogy.fem.mesh.nonlinear_heat": {
   "HeatStepResult": {
@@ -5969,6 +6373,21 @@
    "attrs": [],
    "class": "PhaseFieldStep"
   }
+ },
+ "toporlogy.fem.mesh.planar": {
+  "MeshingError": {
+   "attrs": [
+    "code"
+   ],
+   "class": "MeshingError"
+  },
+  "SizeField": {
+   "attrs": [],
+   "class": "SizeField"
+  },
+  "mesh_outline": "mesh_outline(outline,size,element,near,growth,arc,layers,min_angle,smooth,rounds)",
+  "quadratic": "quadratic(mesh,ends,middle)",
+  "quadrilaterals": "quadrilaterals(mesh,element,ends,on_arc)"
  },
  "toporlogy.fem.mesh.problem": {
   "Dirichlet": {
@@ -6053,6 +6472,45 @@
   "quality_from_nodes": "quality_from_nodes(ref,X)",
   "sampled_detj": "sampled_detj(mesh)"
  },
+ "toporlogy.fem.mesh.recovery": {
+  "AdaptStep": {
+   "attrs": [
+    "goal",
+    "goal_error",
+    "watched"
+   ],
+   "class": "AdaptStep"
+  },
+  "Adapted": {
+   "attrs": [
+    "growing",
+    "table"
+   ],
+   "class": "Adapted"
+  },
+  "ErrorEstimate": {
+   "attrs": [
+    "relative"
+   ],
+   "class": "ErrorEstimate"
+  },
+  "RecoveredStress": {
+   "attrs": [
+    "largest",
+    "nodal",
+    "von_mises"
+   ],
+   "class": "RecoveredStress"
+  },
+  "adapt": "adapt(mesher,setup,size,error,goal,peak,watch,rounds,max_cells,growth,solver)",
+  "estimate_error": "estimate_error(solution,case,recovered)",
+  "goal_error": "goal_error(solution,goal,case)",
+  "local_spread": "local_spread(solution,recovered,case,at)",
+  "recover_stress": "recover_stress(solution,case)",
+  "refined_sizes": "refined_sizes(mesh,error,wanted,shrink,grow)",
+  "smooth_field": "smooth_field(mesh,field,region)",
+  "von_mises_of": "von_mises_of(s,plane,nu)"
+ },
  "toporlogy.fem.mesh.reference": {
   "ELEMENTS": "<dict>",
   "ReferenceElement": {
@@ -6066,6 +6524,22 @@
   },
   "get": "get(name)",
   "monomial_exponents": "monomial_exponents(element)"
+ },
+ "toporlogy.fem.mesh.solid": {
+  "SweepLayer": {
+   "attrs": [
+    "n",
+    "regions"
+   ],
+   "class": "SweepLayer"
+  },
+  "extrude": "extrude(mesh,height,n,start)",
+  "joined": "joined(a,b,tol)",
+  "revolve": "revolve(mesh,angle,n)"
+ },
+ "toporlogy.fem.mesh.stuffing": {
+  "dihedral_angles": "dihedral_angles(mesh)",
+  "tetrahedra": "tetrahedra(shape,size,element,named,sharp,fit,bounds,pieces,max_loss)"
  },
  "toporlogy.fem.mesh.topology": {
   "MeshReport": {
@@ -9559,6 +10033,104 @@
   "format_bibliography": "format_bibliography(keys)",
   "references_of": "references_of(obj)"
  },
+ "toporlogy.solids": {
+  "Blended": {
+   "attrs": [
+    "bbox",
+    "dim",
+    "inside",
+    "sdf"
+   ],
+   "class": "Blended"
+  },
+  "Cone": {
+   "attrs": [
+    "bbox",
+    "dim",
+    "inside",
+    "sdf"
+   ],
+   "class": "Cone"
+  },
+  "Drawn": {
+   "attrs": [
+    "bbox",
+    "dim",
+    "inside",
+    "sdf"
+   ],
+   "class": "Drawn"
+  },
+  "Extruded": {
+   "attrs": [
+    "bbox",
+    "dim",
+    "inside",
+    "sdf"
+   ],
+   "class": "Extruded"
+  },
+  "Grown": {
+   "attrs": [
+    "bbox",
+    "dim",
+    "inside",
+    "sdf"
+   ],
+   "class": "Grown"
+  },
+  "Hollow": {
+   "attrs": [
+    "bbox",
+    "dim",
+    "inside",
+    "sdf"
+   ],
+   "class": "Hollow"
+  },
+  "Placed": {
+   "attrs": [
+    "bbox",
+    "dim",
+    "inside",
+    "sdf"
+   ],
+   "class": "Placed"
+  },
+  "Revolved": {
+   "attrs": [
+    "bbox",
+    "dim",
+    "inside",
+    "sdf"
+   ],
+   "class": "Revolved"
+  },
+  "Torus": {
+   "attrs": [
+    "bbox",
+    "dim",
+    "inside",
+    "sdf"
+   ],
+   "class": "Torus"
+  },
+  "TriangleSurface": {
+   "attrs": [
+    "bbox",
+    "dim",
+    "from_stl",
+    "inside",
+    "sdf"
+   ],
+   "class": "TriangleSurface"
+  },
+  "mirrored": "mirrored(shape,normal,point)",
+  "moved": "moved(shape,by)",
+  "pattern": "pattern(shape,count,step,degrees,axis,about)",
+  "scaled": "scaled(shape,factor,about)",
+  "turned": "turned(shape,degrees,axis,about)"
+ },
  "toporlogy.solvers": {
   "DirectSolver": {
    "attrs": [
@@ -9583,6 +10155,28 @@
    ],
    "class": "GMGSolver"
   }
+ },
+ "toporlogy.solvers.amg": {
+  "IterationError": {
+   "attrs": [
+    "code"
+   ],
+   "class": "IterationError"
+  },
+  "IterationReport": {
+   "attrs": [
+    "complexity",
+    "setup_s",
+    "solve_s"
+   ],
+   "class": "IterationReport"
+  },
+  "SmoothedAggregation": {
+   "attrs": [],
+   "class": "SmoothedAggregation"
+  },
+  "conjugate_gradients": "conjugate_gradients(A,b,M,rtol,max_iterations)",
+  "padded": "padded(A,rows,n,block)"
  },
  "toporlogy.solvers.continuation": {
   "ArcLengthSettings": {
