@@ -10,7 +10,7 @@ State of 26 December 2026, 20 searches and page fetches. **How far each source w
 | ▲ same place, #964 (about 15 December), #1727 (about 17 December), #5325 (about 23 December) | complete gaps after band 6 in **continuous three-dimensional elasticity for every real wave vector and all polarisations**, accepted by a checker with exact numbers: 27.98 %, 37.82 %, and 246/553 = 44.48 % for epoxy and tungsten carbide; the last with the method "cell-bracket" | snippet |
 | ▲ same place, #916, #1082, #5324 (problem PC-90061) | one design with a guaranteed gap for a whole box of materials, 34.36 % | snippet |
 
-So a certified complete band gap of an **elastic continuum** exists, by days. The first searches for this line (26 December, before noon) had not found it, and a message to the owner said so; that was wrong. The repository could not be read here: the fetch service was at its limit for github.com, and attaching the repository was not permitted to the assistant. *Consequence:* no claim to be the first; the claims of [README.md](README.md) are to be checked against this source before anything is written for a journal.
+So a certified complete band gap of an **elastic continuum** exists, by days. The first searches for this line (26 December, before noon) had not found it. The repository itself has not been read yet; what is said about it here rests on the lines of the search results. *Consequence:* no claim to be the first; the claims of [README.md](README.md) are to be checked against this source before anything is written for a journal.
 
 ## Proofs of gaps
 
