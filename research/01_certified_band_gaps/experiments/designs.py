@@ -25,7 +25,7 @@ from toporlogy.fem.elements import D_plane_stress
 from toporlogy.fem.pixel_medium import PixelMedium
 from toporlogy.optimization.band_gap import CriticalPhases, edges
 
-SOFT, LIGHT, NU = 0.02, 0.154, 0.34                                # modulus and density of the soft solid, 1 for the other
+SOFT, LIGHT, NU = 0.02, 0.154, 0.34                         # modulus and density of the soft solid; the other has 1 and 1
 VARIANTS: dict[str, dict[str, Any]] = {"edges": {"phases": "edges", "per": 4}, "critical": {"phases": "critical"},
                                        "critical, bounds": {"phases": "critical", "bounds": True}}
 

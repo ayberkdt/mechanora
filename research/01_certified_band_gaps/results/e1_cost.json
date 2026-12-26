@@ -1,0 +1,32 @@
+[
+ {
+  "tol": 0.04,
+  "test": "present, phase where waves are slow",
+  "solves": 92,
+  "below": 45,
+  "above": 47,
+  "interval": [
+   2.6013220830405324,
+   3.643542052059376
+  ],
+  "seconds": 3.1
+ },
+ {
+  "tol": 0.04,
+  "test": "present, phase spread evenly",
+  "solves": 172,
+  "below": 93,
+  "above": 79,
+  "interval": [
+   2.6013220830405324,
+   3.6435360217074395
+  ],
+  "seconds": 4.7
+ },
+ {
+  "tol": 0.04,
+  "test": "DY20, constants of second order",
+  "solves": 684,
+  "seconds": 41.9
+ }
+]
