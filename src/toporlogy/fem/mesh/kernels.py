@@ -100,7 +100,7 @@ class Geometry:
     dV: np.ndarray
 
 
-def part_of(g: Geometry, cells: slice) -> Geometry:
+def part_of(g: Geometry, cells: slice | np.ndarray) -> Geometry:
     """The data of some of the cells."""
     return replace(g, x=g.x[cells], J=g.J[cells], detJ=g.detJ[cells], dNdx=g.dNdx[cells], dV=g.dV[cells])
 

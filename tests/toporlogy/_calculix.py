@@ -135,3 +135,22 @@ def states(text: str) -> dict[float, dict[str, np.ndarray]]:
             if m:
                 out.setdefault(round(float(m.group(2)), 9), {})[m.group(1).strip()] = rows
     return {t: {k: np.array(v) for k, v in q.items()} for t, q in out.items()}
+
+
+def off(a, b) -> float:
+    """The largest difference over the largest value."""
+    return float(np.abs(np.asarray(a) - np.asarray(b)).max() / max(np.abs(np.asarray(b)).max(), 1e-300))
+
+
+def beside(s, case: str, there: dict[str, np.ndarray]) -> dict[str, float]:
+    """A state of a :class:`~toporlogy.fem.mesh.part_history.HistorySolution` and one of :func:`run_history`: largest differences
+    of displacements, nodal forces, mean stresses and mean plastic strains of the cells."""
+    m = s.model
+    dim = m.dim
+    f = (s.rest[:, s._c(case)][:m.n] + s.F[:m.n, s._c(case)]).reshape(-1, dim)
+    pick = [0, 1, 2, 5, 4, 3] if dim == 3 else [0, 1, 2, 3]
+    out = {"displacement": off(s.displacement(case), there["displacement"][:, :dim]), "force": off(f, there["force"][:, :dim]),
+           "stress": off(s.full_stress(case).mean(axis=1), there["stress"][:, pick])}
+    if "plastic" in there:
+        out["plastic strain"] = off(s.plastic_strain(case).mean(axis=1), there["plastic"])
+    return out

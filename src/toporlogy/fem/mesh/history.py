@@ -83,6 +83,13 @@ small-strain law sees it: thermal expansion. ``plane="axisymmetric"`` is a body 
 With ``in_space = True`` plane strain is evaluated with the strains of three dimensions, so that every law tells the
 stress across the plane. :class:`~toporlogy.fem.mesh.part_history.PartHistory` puts a whole model into these terms.
 
+**Cells that can flow** (``docs/foundations/prereg/FD_S04_limit_loads.md``). A metal keeps its volume when it flows.
+Cells that ask for this at more points than their displacements can serve never reach a limit load: quadrilaterals,
+hexahedra, curved tetrahedra and every cell around an axis went past 1.3 times it as if there were none.
+``dilatation="projected"`` replaces the change of volume in every cell by the nearest polynomial of one degree less than
+the displacements (the mean dilatation or B̄ method). It is there for small strains; plane stress does not need it, and
+triangles in plane strain and tetrahedra with straight sides have no more points than such a polynomial anyway.
+
 Validity (``docs/foundations/prereg/SB2_validity.md``): after every step the largest rotation and strain of a
 small-strain analysis are compared with the limits of :mod:`toporlogy.core.validity` (about 0.4° for a metal, 5 %
 strain), and with ``validity`` any further range, for example that of a material card. What is outside is in
@@ -233,6 +240,7 @@ class _Through:
     def __init__(self, T: Any, masters: np.ndarray, u0: np.ndarray) -> None:
         self.T, self.free, self.u0, self.n = T, masters, u0, len(masters)
         self.down_ = T.T.tocsr()
+        self.picks = T.nnz == self.n and bool((T.data == 1.0).all())                          # nothing but supports
 
     def full(self, x: np.ndarray) -> np.ndarray:
         return np.asarray(self.T @ x + self.u0)
@@ -241,7 +249,7 @@ class _Through:
         return np.asarray(self.down_ @ r)
 
     def block(self, K: Any) -> Any:
-        return (self.down_ @ (K @ self.T)).tocsr()
+        return K[self.free][:, self.free] if self.picks else mirrored(self.down_ @ (K @ self.T))
 
     def given(self, u0: np.ndarray) -> np.ndarray:
         return self.full(u0[self.free]) - u0
@@ -314,6 +322,8 @@ class _StepProblem:
             K.resize((hp.n_total, hp.n_total))
         if hp.added is not None:
             K = K + hp.added
+        if lin.aux[4] is not None or hp.added is not None:
+            K = mirrored(K)
         self.cost.assembly_s += time.perf_counter() - t0
         return K
 
@@ -395,6 +405,17 @@ class _PathProblem:
             self.watched.append(self.watch(self.hp.u, lam, r))
 
 
+def mirrored(A: Any) -> sp.csr_matrix:
+    """``A`` with a place for a_ji wherever there is one for a_ij. Sums and products of sparse matrices leave out what
+    is exactly zero, and then a symmetric matrix may lose one of two places: the factorisation of large systems and the
+    count of negative eigenvalues need both."""
+    q = sp.coo_matrix(A)
+    data = np.concatenate([q.data, np.zeros(q.nnz)])
+    out = sp.csr_matrix((data, (np.concatenate([q.row, q.col]), np.concatenate([q.col, q.row]))), shape=q.shape)
+    out.sort_indices()
+    return out
+
+
 def follower_loads(hp: HistoryProblem, u: np.ndarray, followers: Sequence[tuple[np.ndarray, np.ndarray]]
                    ) -> tuple[np.ndarray, Any]:
     """(nodal forces (ndof,), their derivative by u (sparse)) of pressures on the faces as they are now: for every pair
@@ -457,7 +478,7 @@ class HistoryProblem:
 
     def __init__(self, mesh: Mesh, model: Any, thickness: float = 1.0, plane: str = "strain",
                  degree: int | QuadratureRule | None = None, solver: str = "auto", validity: Any = None,
-                 on_outside: str = "warn", scale: Any = None) -> None:
+                 on_outside: str = "warn", scale: Any = None, dilatation: str = "full") -> None:
         kin = getattr(model, "kinematics", None)
         if not (kin == "small" or (kin == "finite" and getattr(model, "physical", False))):
             raise ValueError("HistoryProblem: small-strain models, or finite-strain models in physical units "
@@ -488,7 +509,14 @@ class HistoryProblem:
         self.validity, self.on_outside = effective_ranges({**default, **given}), on_outside
         self._said: set[str] = set()                                       # quantities already warned about
         self.dim = int(mesh.dim)
-        self.k = 4 if self.around else 3 if self.dim == 2 else 6
+        if dilatation not in ("full", "projected"):
+            raise ValueError(f"dilatation: full | projected, got {dilatation!r}")
+        if dilatation == "projected" and (kin != "small" or (self.dim == 2 and plane == "stress")):
+            raise ValueError("the change of volume is projected for small strains in space, in plane strain and around "
+                             "an axis")
+        low = mesh.ref.degree - 1
+        self.soft = low if dilatation == "projected" else None
+        self.k = 6 if self.dim == 3 else 4 if self.around or self.soft is not None else 3
         self.plane = "3d" if self.dim == 3 or self.around else plane
         self.thickness = float(thickness)
         if isinstance(degree, QuadratureRule):
@@ -501,6 +529,8 @@ class HistoryProblem:
         if self.around:
             kn.check_beside_axis(mesh.cell_points())
             self.geom = kn.all_around(self.geom)
+        if self.soft is not None and self.geom.dV.shape[1] == math.comb(low + self.dim, self.dim) and not self.around:
+            self.soft, self.k = None, 6 if self.dim == 3 else 3                             # such a polynomial already
         self.dV = self.geom.dV * (self.thickness if self.dim == 2 else 1.0)
         self.cell_dofs = mesh.cell_dofs(self.dim)
         self.ndof = mesh.n_nodes * self.dim
@@ -533,8 +563,36 @@ class HistoryProblem:
 
     # ------------------------------------------------------------------ kinematics
     def _strain_matrix(self, cells: slice = slice(None)) -> np.ndarray:
-        return kn.ring_strain_matrix(kn.part_of(self.geom, cells)) if self.around else \
-            kn.strain_matrix(self.geom.dNdx[cells])
+        g = kn.part_of(self.geom, cells)
+        if self.soft is None:
+            return kn.ring_strain_matrix(g) if self.around else kn.strain_matrix(g.dNdx)
+        return self._soft_strain_matrix(g, g)
+
+    def _soft_strain_matrix(self, g: kn.Geometry, own: kn.Geometry) -> np.ndarray:
+        """Strain matrices at the points of ``g`` with the change of volume of each cell replaced by its projection to
+        polynomials of the degree ``self.soft`` (0 or 1), taken at the points of ``own`` (module notes). In plane
+        strain with a third row, the strain across the plane."""
+        def rows(q: kn.Geometry) -> np.ndarray:
+            if self.around:
+                return kn.ring_strain_matrix(q)
+            B = kn.strain_matrix(q.dNdx)
+            return B if self.dim == 3 else np.insert(B, 2, 0.0, axis=2)
+
+        def basis(q: kn.Geometry) -> np.ndarray:
+            if not self.soft:
+                return np.ones((*q.x.shape[:2], 1))
+            middle = np.einsum("eqi,eq->ei", own.x, own.dV) / own.dV.sum(axis=1)[:, None]
+            size = np.ptp(own.x, axis=1).max(axis=1)
+            return np.concatenate([np.ones((*q.x.shape[:2], 1)), (q.x - middle[:, None]) / size[:, None, None]], axis=2)
+        at_own = rows(own)
+        b = at_own[:, :, :3].sum(axis=2)                                                         # rows of div u
+        P = basis(own)
+        PW = np.swapaxes(P, 1, 2) * own.dV[:, None]
+        c = np.linalg.solve(PW @ P, PW @ b)
+        B = at_own if g is own else rows(g)
+        bg = b if g is own else B[:, :, :3].sum(axis=2)
+        B[:, :, :3] += ((basis(g) @ c - bg) / 3.0)[:, :, None]
+        return B
 
     @property
     def B(self) -> np.ndarray:
@@ -550,8 +608,12 @@ class HistoryProblem:
         e = np.empty((self.ne, self.nq, self.k))
         for s in self._cell_blocks():
             e[s] = np.einsum("eqkj,ej->eqk", self._strain_matrix(s), u[self.cell_dofs[s]])
-        eps = e.reshape(-1, self.k)
-        if self.around:                                                                    # xx, yy, zz around, xy
+        return self._as_gradient(e.reshape(-1, self.k))
+
+    def _as_gradient(self, eps: np.ndarray) -> np.ndarray:
+        """Voigt strains (n, k) as symmetric displacement gradients (n, dim, dim); four of them (xx, yy, zz, xy) in
+        space."""
+        if self.k == 4:
             H = np.zeros((len(eps), 3, 3))
             H[:, 0, 0], H[:, 1, 1], H[:, 2, 2] = eps[:, 0], eps[:, 1], eps[:, 2]
             H[:, 0, 1] = H[:, 1, 0] = 0.5 * eps[:, 3]
@@ -580,18 +642,26 @@ class HistoryProblem:
 
     def _evaluate(self, u: np.ndarray, step: TimeStep, energy: bool = False, free_strain: Any = None) -> Any:
         H = self._full_grad(u).reshape(-1, self.dim, self.dim) if self.measure == "finite" else self._grad(u)
+        return self.respond(self.model, H, self.store.committed, step, energy, free_strain)
+
+    def respond(self, model: Any, H: np.ndarray, committed: Mapping[str, np.ndarray], step: TimeStep,
+                energy: bool = False, free_strain: Any = None) -> Any:
+        """What a law makes of the displacement gradients ``H`` (n, dim, dim) and the state ``committed`` of n points,
+        in the components of this mesh."""
         plane = self.plane
-        if plane == "strain" and (self.in_space or free_strain is not None):               # held across the plane, too
+        if plane == "strain" and H.shape[1] == 3:                                          # all strains are there
+            plane = "3d"
+        elif plane == "strain" and (self.in_space or free_strain is not None):              # held across the plane
             wide = np.zeros((len(H), 3, 3))
             wide[:, :2, :2] = H
             H, plane = wide, "3d"
         if free_strain is not None:                                                  # (points, 3) along x, y and z
             i = np.arange(H.shape[1])
             H[:, i, i] -= np.asarray(free_strain, float).reshape(len(H), -1)[:, i]
-        r = self.model.evaluate(Kinematics(H, self.measure, plane), None, self.store.committed,
-                                MaterialRequest(step=step, energy=energy))
+        r = model.evaluate(Kinematics(H, self.measure, plane), None, committed,
+                           MaterialRequest(step=step, energy=energy))
         if plane != self.plane or self.around:                                     # what the mesh has of six components
-            pick = np.array([0, 1, 2, 5] if self.around else [0, 1, 5])
+            pick = np.array([0, 1, 2, 5] if self.k == 4 else [0, 1, 5])
             if not self.around:
                 r.diagnostics["S_zz" if self.measure == "finite" else "sigma_zz"] = np.array(r.stress[:, 2])
             r.stress = np.asarray(r.stress[:, pick])

@@ -10,8 +10,11 @@ The solver knows neither the material nor the discretisation. A problem supplies
   ``singular_tangent``) when the factorisation fails, the solution is not finite or fails its residual check.
 
 Convergence (both reported per iteration; a small update alone is never success): relative residual
-‖R‖/``scale`` ≤ ``rtol`` or backward error η = ‖R‖ / (‖K‖₁ ‖x‖ + scale) ≤ ``eta_tol`` (``scale`` = ‖λF‖ of the
-load step). A problem with another force scale defines ``measure(lin, x) -> (relative residual, η)``, called once per
+‖R‖/``scale`` ≤ ``rtol``, or backward error η = ‖R‖ / (‖K‖₁ ‖x‖ + scale) ≤ ``eta_tol`` with a relative residual of at
+most :data:`EXCUSED` (``scale`` = ‖λF‖ of the load step). The backward error says that rounding allows no smaller
+residual at this x, not that there is equilibrium: at a collapse load the displacements grow without bound and it falls
+to 1e-16 while the whole load is out of balance (``docs/foundations/prereg/FD_S04_limit_loads.md``). A problem with
+another force scale defines ``measure(lin, x) -> (relative residual, η)``, called once per
 accepted iterate (prescribed displacements have no λF; the time steps of :mod:`toporlogy.fem.mesh.history` use the
 largest internal force met so far). Failure codes (:data:`CODES`): ``non_finite`` residual, ``max_iterations``,
 ``divergence`` (‖R‖ above ``divergence`` × the first residual), ``stagnation`` (relative residual not halved over
@@ -41,11 +44,15 @@ import numpy as np
 
 from toporlogy.core.constitutive import ConstitutiveFailure
 
-__all__ = ["CODES", "LinearSolveFailure", "Linearization", "NewtonProblem", "NewtonSettings", "StepRecord",
+__all__ = ["CODES", "EXCUSED", "LinearSolveFailure", "Linearization", "NewtonProblem", "NewtonSettings", "StepRecord",
            "NewtonOutcome", "newton"]
 
 CODES = ("converged", "non_finite", "max_iterations", "divergence", "stagnation", "singular_tangent",
          "invalid_deformation", "return_mapping", "line_search", "step_limit", "complex_roots")
+
+
+EXCUSED = 1e-6
+"""Largest relative residual that a backward error at rounding level can excuse."""
 
 
 class LinearSolveFailure(RuntimeError):
@@ -174,7 +181,7 @@ def newton(problem: NewtonProblem, x0: np.ndarray, scale: float, settings: Newto
         rec.backward_errors.append(eta)
         if not math.isfinite(nr):
             return _fail(rec, "non_finite", "non-finite residual", x0, rel, eta)
-        if rel <= s.rtol or eta <= s.eta_tol:
+        if rel <= s.rtol or (eta <= s.eta_tol and rel <= EXCUSED):
             rec.converged, rec.code = True, "converged"
             return NewtonOutcome(True, x, lin, rec, rel, eta)
         first = nr if first is None else first

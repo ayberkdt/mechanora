@@ -26,6 +26,14 @@ undeformed part; every other load keeps its direction and its size. Stresses are
 those of the forces at their places now. Refused: conditions that hold for small rotations only (rigid faces and mean
 motions, bolts, rollers on curved faces), spinning, temperature, bodies of revolution.
 
+**Cells.** Where a law yields, the change of volume of each cell is projected (``dilatation="projected"`` of
+:class:`~toporlogy.fem.mesh.history.HistoryProblem`), because most cells know no limit load without it. ``"full"``
+leaves it out: the cells of the linear model.
+
+**Stresses.** At the integration points as the laws gave them. Elsewhere: in cells that have not flowed yet the law is
+asked at that place; in the others a polynomial goes through the values of the points as well as it can
+(:meth:`HistorySolution.full_stress`).
+
 **Energy.** After each step the solution knows the work of the loads and the supports (trapezoidal rule), the work done
 against thermal expansion, the energy stored in body and springs and the energy dissipated by the laws. For an exact
 integration in time work = expansion + stored + dissipated; what is left over is an error of the time steps, and it
@@ -44,7 +52,7 @@ import numpy as np
 import scipy.sparse as sp
 
 from toporlogy.core.constitutive import (Kinematics, LinearElastic, MaterialRequest, MaterialResponse,
-                                         SaintVenantKirchhoff)
+                                         SaintVenantKirchhoff, TimeStep)
 from toporlogy.core.digest import digest
 from toporlogy.core.plane_stress import PlaneStress
 from toporlogy.core.regions import MaterialRegions
@@ -149,8 +157,8 @@ class PartState:
     """The part at the end of an accepted step: time, displacements (n_total,), external forces, internal minus external
     forces, true stresses (cells, points, k), equivalent plastic strains (cells, points) or None, change of temperature
     at the nodes or None, the ``work`` of loads, supports and expansion, stored and dissipated energy since the start,
-    negative eigenvalues of the tangent (None: not asked for or not symmetric), and a digest of displacements and
-    internal variables."""
+    negative eigenvalues of the tangent (None: not asked for or not symmetric), a digest of displacements and internal
+    variables, and which cells are ``fresh``: their laws remember nothing."""
 
     t: float
     u: np.ndarray
@@ -162,6 +170,7 @@ class PartState:
     work: dict[str, float]
     negative: int | None
     digest: str
+    fresh: np.ndarray
 
 
 @dataclass
@@ -181,10 +190,10 @@ class _Sums:
 
 
 class PartHistory:
-    """See the module notes. ``laws``: a law, or region → law. :meth:`run` goes on from the state that is there;
-    :meth:`checkpoint` and :meth:`restore` keep it for another process."""
+    """See the module notes. ``laws``: a law, or region → law. ``dilatation``: auto | full | projected. :meth:`run` goes
+    on from the state that is there; :meth:`checkpoint` and :meth:`restore` keep it for another process."""
 
-    def __init__(self, model: ElasticModel, laws: Any = None, large: bool = False) -> None:
+    def __init__(self, model: ElasticModel, laws: Any = None, large: bool = False, dilatation: str = "auto") -> None:
         self.model, self.large = model, bool(large)
         mesh = model.mesh
         if self.large:
@@ -219,7 +228,12 @@ class PartHistory:
         law = self.laws[0]
         if len(self.laws) > 1:
             law = MaterialRegions.of_cells(self.laws, index.reshape(-1), nq)
-        self.hp = HistoryProblem(mesh, law, model.thickness, model.plane if model.dim == 2 else "strain", points)
+        self.law_of = index.reshape(-1)
+        if dilatation == "auto":
+            flows = any({"plastic_strain", "alpha"} <= set(v.state_fields) for v in self.laws)
+            dilatation = "projected" if flows and not self.large and not flat else "full"
+        self.hp = HistoryProblem(mesh, law, model.thickness, model.plane if model.dim == 2 else "strain", points,
+                                 dilatation=dilatation)
         self.hp.in_space = model.dim == 2 and model.plane == "strain"
         self.hp.extra = model.n_total - model.n
         if model.springs_K:
@@ -278,19 +292,21 @@ class PartHistory:
                     p = a.value(x.reshape(-1, m.dim)) if callable(a.value) else a.value
                     self.pressures.append((c, a.facets, np.broadcast_to(
                         np.asarray(p, float).reshape(-1), (x.shape[0] * x.shape[1],)).reshape(x.shape[:2])))
-        self.warm: dict[int, np.ndarray] = {}
-        if m.thermal:
-            if m.dim == 2 and m.plane == "strain" and any(np.ndim(v.alpha) for v in m.materials):
-                raise ModelError("a history in plane strain takes one number for alpha")
-            alpha = np.stack([np.append(np.broadcast_to(np.asarray(v.alpha, float), (m.dim,)), 0.0)[:3]
-                              if np.ndim(v.alpha) == 1 and m.dim == 2 and not m.around
-                              else np.broadcast_to(np.asarray(v.alpha, float), (3,)) for v in m.materials])
-            for name, change in m.thermal.items():
-                T = change[m.mesh.cells] @ self.hp.geom.N.T                                          # (cells, points)
-                self.warm[self.cases.index(name)] = (T[..., None] * alpha[m.material_of][:, None]).reshape(-1, 3)
+        if m.thermal and m.dim == 2 and m.plane == "strain" and any(np.ndim(v.alpha) for v in m.materials):
+            raise ModelError("a history in plane strain takes one number for alpha")
+        self.alpha = np.stack([np.append(np.broadcast_to(np.asarray(v.alpha, float), (m.dim,)), 0.0)[:3]
+                               if np.ndim(v.alpha) == 1 and m.dim == 2 and not m.around
+                               else np.broadcast_to(np.asarray(v.alpha, float), (3,)) for v in m.materials])
+        every = np.arange(m.mesh.n_cells)
+        self.warm = {self.cases.index(k): self._grown(v, self.hp.geom.N, every) for k, v in m.thermal.items()}
         self.reduction = m.reduce(self.cases)
         self.group = m._group_of(self.reduction)
         self.u0 = np.broadcast_to(self.reduction.u0, (m.n_total, len(self.cases)))
+
+    def _grown(self, change: np.ndarray, N: np.ndarray, cells: np.ndarray) -> np.ndarray:
+        """(points of the cells, 3) free strains of a change of temperature at the nodes; ``N`` (points, nodes)."""
+        T = change[self.model.mesh.cells[cells]] @ N.T
+        return np.asarray(T[..., None] * self.alpha[self.model.material_of[cells]][:, None]).reshape(-1, 3)
 
     def _at(self, courses: Sequence[Course], t: float) -> dict[str, Any]:
         """The arguments of a step that ends at ``t``."""
@@ -319,7 +335,7 @@ class PartHistory:
     def fingerprint(self) -> str:
         """Digest of the part with its conditions and loads, and of the laws; not of courses and steps."""
         return digest({"part": self.model.fingerprint(), "laws": [_told(v) for v in self.laws], "large": self.large,
-                       "of": getattr(self.hp.model, "index", None)})
+                       "of": self.law_of, "soft": self.hp.soft})
 
     def checkpoint(self) -> dict[str, np.ndarray]:
         """The present state as plain arrays: ``numpy.savez(file, **p.checkpoint())``."""
@@ -349,22 +365,59 @@ class PartHistory:
 
     def _stress(self, r: StepResult) -> np.ndarray:
         """True stresses (cells, points, k): k = 6, in plane strain and around an axis 4, in plane stress 3."""
-        s, m = r.stress, self.model
-        if m.dim == 2 and m.plane == "strain":
-            across = r.diagnostics["S_zz" if self.large else "sigma_zz"]
-            s = np.stack([s[..., 0], s[..., 1], across, s[..., 2]], axis=-1)
-        if not self.large:
+        return self._true(r.stress, r.diagnostics, self.hp._full_grad(r.u) if self.large else None)
+
+    def _true(self, s: np.ndarray, told: Mapping[str, np.ndarray], H: np.ndarray | None) -> np.ndarray:
+        """True stresses (…, k) of the stresses of a law, what else it ``told``, and displacement gradients ``H``."""
+        m = self.model
+        if m.dim == 2 and m.plane == "strain" and s.shape[-1] == 3:
+            s = np.stack([s[..., 0], s[..., 1], told["S_zz" if self.large else "sigma_zz"], s[..., 2]], axis=-1)
+        if H is None:
             return s
         d = m.dim
-        F = np.zeros((*s.shape[:2], 3, 3))
+        F = np.zeros((*s.shape[:-1], 3, 3))
         F[...] = np.eye(3)
-        F[..., :d, :d] += self.hp._full_grad(r.u)
+        F[..., :d, :d] += H
         if d == 2 and m.plane == "stress":
-            F[..., 2, 2] += r.diagnostics["thickness_strain"]
+            F[..., 2, 2] += told["thickness_strain"]
         C = F @ stress_tensor(s) @ np.swapaxes(F, -1, -2) / np.linalg.det(F)[..., None, None]
         pairs = {3: ((0, 0), (1, 1), (0, 1)), 4: ((0, 0), (1, 1), (2, 2), (0, 1)),
                  6: ((0, 0), (1, 1), (2, 2), (1, 2), (0, 2), (0, 1))}[s.shape[-1]]
         return np.stack([C[..., i, j] for i, j in pairs], axis=-1)
+
+    def _fresh(self) -> np.ndarray:
+        """(cells,) whose internal variables are those of the unloaded part. The strain across a plane is none."""
+        out = np.ones(self.hp.ne, bool)
+        start = self.hp.model.initial_state(self.hp.ne * self.hp.nq)
+        for k, v in self.hp.store.committed.items():
+            if k != "through":
+                out &= (v == start[k]).reshape(self.hp.ne, -1).all(axis=1)
+        return out
+
+    def stress_there(self, state: PartState, g: kn.Geometry, cells: np.ndarray) -> np.ndarray:
+        """True stresses (cells, points of ``g``, k) that the laws give at other points of cells without a memory."""
+        hp, m = self.hp, self.model
+        ue = state.u[:m.n].reshape(-1, m.dim)[m.mesh.cells[cells]]
+        n = len(g.N)
+        if self.large:
+            H = np.einsum("eni,eqnj->eqij", ue, g.dNdx).reshape(-1, m.dim, m.dim)
+        else:
+            B = hp._soft_strain_matrix(g, kn.part_of(hp.geom, cells)) if hp.soft is not None else \
+                kn.ring_strain_matrix(g) if m.around else kn.strain_matrix(g.dNdx)
+            H = hp._as_gradient(np.einsum("eqkj,ej->eqk", B, ue.reshape(len(cells), -1)).reshape(-1, hp.k))
+        warm = None if state.thermal is None else self._grown(state.thermal, g.N, cells)
+        out: np.ndarray | None = None
+        for i, law in enumerate(self.laws):
+            at = np.repeat(self.law_of[cells] == i, n)
+            if not at.any():
+                continue
+            r = hp.respond(law, H[at], law.initial_state(int(at.sum())), TimeStep(state.t, 0.0), False,
+                           None if warm is None else warm[at])
+            s = self._true(r.stress, r.diagnostics, H[at] if self.large else None)
+            out = np.zeros((len(at), s.shape[-1])) if out is None else out
+            out[at] = s
+        assert out is not None
+        return out.reshape(len(cells), n, -1)
 
     def _plastic(self) -> np.ndarray | None:
         """Equivalent plastic strain of the committed state (cells, points)."""
@@ -380,7 +433,7 @@ class PartHistory:
         a.loads += 0.5 * float((r.load + a.f) @ du)
         a.supports += 0.5 * float((r.reactions + a.rest) @ du)
         if free is not None:
-            s = r.stress if self.model.dim == 3 or self.model.around else np.stack(
+            s = r.stress if r.stress.shape[-1] > 3 else np.stack(
                 [r.stress[..., 0], r.stress[..., 1], r.diagnostics.get("sigma_zz", 0.0 * r.stress[..., 0])], axis=-1)
             s = s[..., :3].reshape(-1, 3)
             a.expansion += 0.5 * hp.integrate(((s + a.stress) * (free - a.free)).sum(axis=1))
@@ -402,7 +455,7 @@ class PartHistory:
                 if k in self.model.thermal]
         return PartState(t, r.u, r.load, r.reactions, self._stress(r), self._plastic(), np.asarray(sum(warm))
                          if warm else None, work, r.negative,
-                         digest({"u": r.u, "state": dict(self.hp.store.committed)}))
+                         digest({"u": r.u, "state": dict(self.hp.store.committed)}), self._fresh())
 
     # ------------------------------------------------------------------ history
     def run(self, courses: Mapping[str, Course | float], step: float, report: Mapping[str, float],
@@ -467,7 +520,7 @@ class PartHistory:
         assert r.record is not None
         plastic = self._plastic()
         assert r.load is not None
-        now = PartState(t, r.u, r.load, r.reactions, s, None, None, work, None, "")
+        now = PartState(t, r.u, r.load, r.reactions, s, None, None, work, None, "", np.zeros(0, bool))
         one = HistorySolution(self, {"now": now}, "")
         return {"t": t, "iterations": r.iterations, "start": r.start, "residual": r.record.residuals[-1],
                 "rejected": 0, "displacement": float(np.linalg.norm(one.displacement(), axis=1).max()),
@@ -573,7 +626,20 @@ class HistorySolution(ModelSolution):
     def full_stress(self, case: str | None = None, degree: int | None = None, geometry: kn.Geometry | None = None,
                     cells: np.ndarray | None = None) -> np.ndarray:
         """:meth:`stress` with that across the plane in plane strain (k = 4: xx, yy, zz, xy), as the laws gave it."""
-        return self._spread(self.state(case).stress, degree, geometry, cells)
+        state = self.state(case)
+        out = self._spread(state.stress, degree, geometry, cells)
+        pick = np.arange(self.model.mesh.n_cells) if cells is None else np.asarray(cells)
+        fresh = np.flatnonzero(state.fresh[pick])
+        if (degree is None and geometry is None) or not len(fresh):
+            return out
+        ref, X = self.model.mesh.ref, self.model.mesh.points[self.model.mesh.cells[pick[fresh]]]
+        q = rule(ref.cell, int(degree or 0)) if geometry is None else geometry.rule
+        own = self.part.hp.geom.rule.points
+        if q.points.shape == own.shape and np.abs(q.points - own).max() < 1e-12:
+            return out
+        g = kn.geometry(ref, X, q, check=False)
+        out[fresh] = self.part.stress_there(state, g, pick[fresh])
+        return out
 
     def plastic_strain(self, case: str | None = None, degree: int | None = None, geometry: kn.Geometry | None = None,
                        cells: np.ndarray | None = None) -> np.ndarray | None:

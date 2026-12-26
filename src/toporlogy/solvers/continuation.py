@@ -76,7 +76,7 @@ import scipy.sparse as sp
 import scipy.sparse.linalg as spla
 
 from toporlogy.core.constitutive import ConstitutiveFailure
-from toporlogy.solvers.newton import LinearSolveFailure, Linearization, StepRecord
+from toporlogy.solvers.newton import EXCUSED, LinearSolveFailure, Linearization, StepRecord
 
 __all__ = ["ContinuationError", "ContinuationProblem", "LoadControlResult", "load_control", "ContinuationPoint",
            "ContinuationPath", "ArcLengthSettings", "arc_length", "displacement_control", "IndefiniteDirectSolver",
@@ -227,7 +227,7 @@ def _converged(R: np.ndarray, lin: Linearization, x: np.ndarray, nq: float, rtol
     nr = float(np.linalg.norm(R))
     rel = nr / nq
     eta = nr / (lin.norm1 * float(np.linalg.norm(x)) + nq)
-    return (rel <= rtol or eta <= eta_tol), rel, eta
+    return (rel <= rtol or (eta <= eta_tol and rel <= EXCUSED)), rel, eta
 
 
 _BORDER_DENSE_MAX = 4000        # n + 1 above this: no dense bordered system, the previous increment is used

@@ -1,0 +1,667 @@
+T6 stress {'displacement': '3e-13', 'stress': '3e-13', 'energy': '6e-13', 'smooth': '3e-13', 'left': '2e-13', 'springs': '3e-13'} imbalance 0e+00 balance 7e-15 2e-14 0
+.Q9 strain {'displacement': '3e-13', 'stress': '3e-13', 'energy': '4e-13', 'smooth': '0e+00', 'left': '1e-13', 'springs': '3e-13', 'cut': '4e-13'} imbalance 0e+00 balance 6e-15 3e-15 0
+.Q4 strain {'displacement': '4e-14', 'stress': '4e-14', 'energy': '7e-14', 'smooth': '1e-03', 'left': '2e-14', 'springs': '4e-14'} imbalance 3e-16 balance 1e-15 1e-16 0
+FT3 stress {'displacement': '6e-14', 'stress': '5e-14', 'energy': '1e-13', 'smooth': '5e-14', 'left': '2e-14', 'springs': '6e-14'} imbalance 0e+00 balance 7e-15 5e-15 0
+.Q9 around {'displacement': '9e-15', 'stress': '6e-14', 'energy': '8e-14', 'smooth': '2e-02', 'bottom': '5e-12', 'springs': '8e-15'} imbalance 2e-16 balance 2e-13 0e+00 0
+FT6 around {'displacement': '4e-15', 'stress': '6e-14', 'energy': '7e-14', 'smooth': '2e-02', 'bottom': '7e-12', 'springs': '7e-15'} imbalance 2e-16 balance 1e-13 0e+00 0
+FH8 {'displacement': '4e-14', 'stress': '5e-14', 'energy': '5e-14', 'smooth': '7e-04', 'left': '2e-14', 'springs': '4e-14', 'cut': '7e-14'} imbalance 2e-16 balance 5e-16 5e-16 0
+FT10 {'displacement': '6e-14', 'stress': '8e-14', 'energy': '1e-14', 'smooth': '8e-14', 'left': '7e-14', 'springs': '5e-14', 'cut': '2e-13'} imbalance 4e-16 balance 6e-15 2e-15 0
+.tie and points {'displacement': '4e-14', 'stress': '4e-14', 'energy': '4e-14', 'smooth': '3e-14', 'left': '5e-14', 'bottom': '1e-13', 'front': '6e-11', 'springs': '1e-13'} imbalance 2e-16 balance 1e-15 9e-16 0
+.bolt {'displacement': '3e-14', 'stress': '9e-14', 'energy': '1e-14', 'smooth': '3e-14', 'back': '1e-14', 'front': '2e-15'} imbalance 6e-16 balance 1e-16 1e-16 0
+.sector {'displacement': '1e-13', 'stress': '1e-13', 'energy': '5e-14', 'smooth': '2e-02', 'left': '4e-14'} imbalance 4e-16 balance 3e-15 3e-15 0
+F.......['1.0e+00', '1.6e-04', '1.8e-05', '5.5e-12']
+Fstress 0.0 0.0 16 16 0.002252935035113168
+.strain 0.0 0.0 16 16 0.0020919270403009955
+...........Q9 M -1.0095228097917186e-08 after release -1.0094654655563756e-08 stress 0.00022998137888296337 0.00022998137934280294 largest left 0.4913866361124009
+.T6 M -4.877000359115868e-09 after release -4.876652448014231e-09 stress 0.00014945650513809028 0.0001494565050859246 largest left 0.4783950617283951
+.Q9 last load over the limit load 1.2  ['early', 'end']
+FT6 last load over the limit load 1.2  ['early', 'end']
+Fenergies differ by [5.66460458786584e-15, 4.144832625267338e-16, 1.9342552251246744e-15]
+energies differ by [5.526443500356351e-16, 9.671276125623991e-16, 3.0395439251955813e-15]
+F.Q9 2 [-0.16064413  0.49346035] (np.float64(0.4934574803967118), 0.16064172082516703) [np.float64(2.8695829659697303e-06), np.float64(2.4134588929858314e-06)]
+Q9 5 [-0.3876224   0.71379996] (np.float64(0.7137915236119128), 0.38762836072442985) [np.float64(8.43354479840297e-06), np.float64(5.963424392019245e-06)]
+Q9 10 [-0.55498045  0.81064504] (np.float64(0.8106090248802965), 0.5549955977537513) [np.float64(3.60101280207914e-05), np.float64(1.5151690528236728e-05)]
+.T6 2 [-0.16065908  0.49348282] (np.float64(0.4934574803967118), 0.16064172082516703) [np.float64(2.5344285428552382e-05), np.float64(1.7356010716895742e-05)]
+T6 5 [-0.38768625  0.71385453] (np.float64(0.7137915236119128), 0.38762836072442985) [np.float64(6.301114443296729e-05), np.float64(5.789017430557486e-05)]
+T6 10 [-0.5550885   0.81071917] (np.float64(0.8106090248802965), 0.5549955977537513) [np.float64(0.0001101430179553109), np.float64(9.29071918953639e-05)]
+.Q9 stretch inside 1.5003656848543905 9.944026806429918e-07 outside 0.00018973574923752956 dead load 1.3168974536117959 
+.T6 stretch inside 1.5003915148371738 0.00044016396479240605 outside 0.00022563889931315195 dead load 1.3169846299965169 
+...T10 loaded {'displacement': '1.4e-07', 'force': '1.3e-07', 'stress': '2.5e-07', 'plastic strain': '9.9e-08'} plastic strain 0.3974476152877907
+T10 released {'displacement': '1.5e-07', 'force': '1.5e-07', 'stress': '3.5e-07', 'plastic strain': '1.0e-07'} plastic strain 0.3974476152877907
+.T4 loaded {'displacement': '4.6e-07', 'force': '1.0e-07', 'stress': '2.3e-07', 'plastic strain': '4.9e-08'} plastic strain 0.011942897918896404
+T4 released {'displacement': '8.6e-08', 'force': '4.0e-07', 'stress': '8.8e-08', 'plastic strain': '1.9e-07'} plastic strain 0.011942897918896404
+.FT3 loaded {'displacement': '2.4e-07', 'force': '1.2e-07', 'stress': '3.4e-07', 'plastic strain': '2.3e-07'} plastic strain 0.021182122696707033
+T3 released {'displacement': '3.4e-07', 'force': '2.8e-07', 'stress': '5.2e-08', 'plastic strain': '2.3e-07'} plastic strain 0.021182122696707033
+.T10 {'displacement': '9.7e-08', 'force': '2.2e-07', 'stress': '1.5e-07'} largest displacement 7.985642904436743
+FT6 {'displacement': '5.8e-08', 'force': '1.9e-07', 'stress': '5.2e-08'} largest displacement 8.578879032094653
+Frubber {'displacement': '1.2e-04', 'force': '3.8e-03', 'stress': '2.7e-03'} largest displacement 7.645648314532992 None
+.Fpressed radial displacement 0.00030268874248615276 hoop stress inside 123.29321972981006 123.18857407407408
+released radial displacement 0.0012214072296188548 hoop stress inside -140.06957602285505 -140.06404074074075
+.imbalance {'metal': [0.08560738396792045, 0.042516674030154834, 0.021165792158199033, 0.010550484980887943], 'rubber': [0.00029539100188363343, 7.383043763866404e-05, 1.8456529065448702e-05, 4.614064781140058e-06]} orders {'metal': 1.0067572025334648, 'rubber': 2.0001415875253405} displacement left [35.19546844762596, 35.18141515031043, 35.17332583327585, 35.16896238527101]
+.F[('below', None), ('above', None), ('end', None)] 0.00904836542437732
+F...F....
+=================================== FAILURES ===================================
+__________ test_nh1_a_linear_law_gives_the_linear_solution[Q4 strain] __________
+
+name = 'Q4 strain'
+
+    @pytest.mark.parametrize("name", MODELS)
+    def test_nh1_a_linear_law_gives_the_linear_solution(name):
+        m = MODELS[name]()
+        w = {c: 0.7 - 0.45 * i for i, c in enumerate(m.cases)}
+        linear = m.solve().combined({"all": w})
+        s = PartHistory(m).run({c: Course([0, 1], [0, f]) for c, f in w.items()}, 0.5, {"half": 0.5, "end": 1.0})
+        values = {"displacement": (s.U[:, 1], linear.U[:, -1]), "stress": (s.full_stress("end"), linear.full_stress("all")), "energy": (s.energy("end"), linear.energy("all")),
+                  "smooth": (s.full_stress("end", 1), linear.full_stress("all", 1)) if name != "Q9 strain" else (0.0, 0.0)}
+        for k in m.supports():
+            values[k] = s.reaction(k, "end")[0], linear.reaction(k, "all")[0]
+        if name in ("T10", "H8", "Q9 strain"):
+            n = [1.0, 0, 0][:m.dim]
+            values["cut"] = section_forces(s, [31.0, 10.0, 10.0][:m.dim], n, "end").values, section_forces(linear, [31.0, 10.0, 10.0][:m.dim], n, "all").values
+        found = {k: off(a, b) for k, (a, b) in values.items()}
+        b = s.balance("end")
+        print(name, {k: f"{v:.0e}" for k, v in found.items()}, "imbalance", f"{s.imbalance('end'):.0e}", "balance", f"{b['force error']:.0e} {b['moment error']:.0e}", s.log[-1]["iterations"])
+>       assert max(found.values()) < 1e-9, found
+E       AssertionError: {'displacement': 3.5260046832460267e-14, 'stress': 3.826464684739844e-14, 'energy': 6.843253252971125e-14, 'smooth': 0.0012560819397810568, ...}
+E       assert 0.0012560819397810568 < 1e-09
+E        +  where 0.0012560819397810568 = max(dict_values([3.5260046832460267e-14, 3.826464684739844e-14, 6.843253252971125e-14, 0.0012560819397810568, 2.07542954254943e-14, 3.602963603236127e-14]))
+E        +    where dict_values([3.5260046832460267e-14, 3.826464684739844e-14, 6.843253252971125e-14, 0.0012560819397810568, 2.07542954254943e-14, 3.602963603236127e-14]) = <built-in method values of dict object at 0x7f571d560e40>()
+E        +      where <built-in method values of dict object at 0x7f571d560e40> = {'displacement': 3.5260046832460267e-14, 'stress': 3.826464684739844e-14, 'energy': 6.843253252971125e-14, 'smooth': 0.0012560819397810568, ...}.values
+
+tests/toporlogy/test_part_history.py:131: AssertionError
+__________ test_nh1_a_linear_law_gives_the_linear_solution[Q9 around] __________
+
+name = 'Q9 around'
+
+    @pytest.mark.parametrize("name", MODELS)
+    def test_nh1_a_linear_law_gives_the_linear_solution(name):
+        m = MODELS[name]()
+        w = {c: 0.7 - 0.45 * i for i, c in enumerate(m.cases)}
+        linear = m.solve().combined({"all": w})
+        s = PartHistory(m).run({c: Course([0, 1], [0, f]) for c, f in w.items()}, 0.5, {"half": 0.5, "end": 1.0})
+        values = {"displacement": (s.U[:, 1], linear.U[:, -1]), "stress": (s.full_stress("end"), linear.full_stress("all")), "energy": (s.energy("end"), linear.energy("all")),
+                  "smooth": (s.full_stress("end", 1), linear.full_stress("all", 1)) if name != "Q9 strain" else (0.0, 0.0)}
+        for k in m.supports():
+            values[k] = s.reaction(k, "end")[0], linear.reaction(k, "all")[0]
+        if name in ("T10", "H8", "Q9 strain"):
+            n = [1.0, 0, 0][:m.dim]
+            values["cut"] = section_forces(s, [31.0, 10.0, 10.0][:m.dim], n, "end").values, section_forces(linear, [31.0, 10.0, 10.0][:m.dim], n, "all").values
+        found = {k: off(a, b) for k, (a, b) in values.items()}
+        b = s.balance("end")
+        print(name, {k: f"{v:.0e}" for k, v in found.items()}, "imbalance", f"{s.imbalance('end'):.0e}", "balance", f"{b['force error']:.0e} {b['moment error']:.0e}", s.log[-1]["iterations"])
+>       assert max(found.values()) < 1e-9, found
+E       AssertionError: {'displacement': 9.273101217158587e-15, 'stress': 6.01649286773115e-14, 'energy': 8.23451399509812e-14, 'smooth': 0.022938894122853645, ...}
+E       assert 0.022938894122853645 < 1e-09
+E        +  where 0.022938894122853645 = max(dict_values([9.273101217158587e-15, 6.01649286773115e-14, 8.23451399509812e-14, 0.022938894122853645, 4.553606149112705e-12, 8.203156132757803e-15]))
+E        +    where dict_values([9.273101217158587e-15, 6.01649286773115e-14, 8.23451399509812e-14, 0.022938894122853645, 4.553606149112705e-12, 8.203156132757803e-15]) = <built-in method values of dict object at 0x7f571d629100>()
+E        +      where <built-in method values of dict object at 0x7f571d629100> = {'displacement': 9.273101217158587e-15, 'stress': 6.01649286773115e-14, 'energy': 8.23451399509812e-14, 'smooth': 0.022938894122853645, ...}.values
+
+tests/toporlogy/test_part_history.py:131: AssertionError
+__________ test_nh1_a_linear_law_gives_the_linear_solution[T6 around] __________
+
+name = 'T6 around'
+
+    @pytest.mark.parametrize("name", MODELS)
+    def test_nh1_a_linear_law_gives_the_linear_solution(name):
+        m = MODELS[name]()
+        w = {c: 0.7 - 0.45 * i for i, c in enumerate(m.cases)}
+        linear = m.solve().combined({"all": w})
+        s = PartHistory(m).run({c: Course([0, 1], [0, f]) for c, f in w.items()}, 0.5, {"half": 0.5, "end": 1.0})
+        values = {"displacement": (s.U[:, 1], linear.U[:, -1]), "stress": (s.full_stress("end"), linear.full_stress("all")), "energy": (s.energy("end"), linear.energy("all")),
+                  "smooth": (s.full_stress("end", 1), linear.full_stress("all", 1)) if name != "Q9 strain" else (0.0, 0.0)}
+        for k in m.supports():
+            values[k] = s.reaction(k, "end")[0], linear.reaction(k, "all")[0]
+        if name in ("T10", "H8", "Q9 strain"):
+            n = [1.0, 0, 0][:m.dim]
+            values["cut"] = section_forces(s, [31.0, 10.0, 10.0][:m.dim], n, "end").values, section_forces(linear, [31.0, 10.0, 10.0][:m.dim], n, "all").values
+        found = {k: off(a, b) for k, (a, b) in values.items()}
+        b = s.balance("end")
+        print(name, {k: f"{v:.0e}" for k, v in found.items()}, "imbalance", f"{s.imbalance('end'):.0e}", "balance", f"{b['force error']:.0e} {b['moment error']:.0e}", s.log[-1]["iterations"])
+>       assert max(found.values()) < 1e-9, found
+E       AssertionError: {'displacement': 3.739118008175879e-15, 'stress': 6.044509342592708e-14, 'energy': 7.141755912430767e-14, 'smooth': 0.015701545721324203, ...}
+E       assert 0.015701545721324203 < 1e-09
+E        +  where 0.015701545721324203 = max(dict_values([3.739118008175879e-15, 6.044509342592708e-14, 7.141755912430767e-14, 0.015701545721324203, 7.302065343952316e-12, 6.835539755596785e-15]))
+E        +    where dict_values([3.739118008175879e-15, 6.044509342592708e-14, 7.141755912430767e-14, 0.015701545721324203, 7.302065343952316e-12, 6.835539755596785e-15]) = <built-in method values of dict object at 0x7f571d593b40>()
+E        +      where <built-in method values of dict object at 0x7f571d593b40> = {'displacement': 3.739118008175879e-15, 'stress': 6.044509342592708e-14, 'energy': 7.141755912430767e-14, 'smooth': 0.015701545721324203, ...}.values
+
+tests/toporlogy/test_part_history.py:131: AssertionError
+_____________ test_nh1_a_linear_law_gives_the_linear_solution[H8] ______________
+
+name = 'H8'
+
+    @pytest.mark.parametrize("name", MODELS)
+    def test_nh1_a_linear_law_gives_the_linear_solution(name):
+        m = MODELS[name]()
+        w = {c: 0.7 - 0.45 * i for i, c in enumerate(m.cases)}
+        linear = m.solve().combined({"all": w})
+        s = PartHistory(m).run({c: Course([0, 1], [0, f]) for c, f in w.items()}, 0.5, {"half": 0.5, "end": 1.0})
+        values = {"displacement": (s.U[:, 1], linear.U[:, -1]), "stress": (s.full_stress("end"), linear.full_stress("all")), "energy": (s.energy("end"), linear.energy("all")),
+                  "smooth": (s.full_stress("end", 1), linear.full_stress("all", 1)) if name != "Q9 strain" else (0.0, 0.0)}
+        for k in m.supports():
+            values[k] = s.reaction(k, "end")[0], linear.reaction(k, "all")[0]
+        if name in ("T10", "H8", "Q9 strain"):
+            n = [1.0, 0, 0][:m.dim]
+            values["cut"] = section_forces(s, [31.0, 10.0, 10.0][:m.dim], n, "end").values, section_forces(linear, [31.0, 10.0, 10.0][:m.dim], n, "all").values
+        found = {k: off(a, b) for k, (a, b) in values.items()}
+        b = s.balance("end")
+        print(name, {k: f"{v:.0e}" for k, v in found.items()}, "imbalance", f"{s.imbalance('end'):.0e}", "balance", f"{b['force error']:.0e} {b['moment error']:.0e}", s.log[-1]["iterations"])
+>       assert max(found.values()) < 1e-9, found
+E       AssertionError: {'displacement': 4.189719347484293e-14, 'stress': 4.810143472616073e-14, 'energy': 4.706298600004133e-14, 'smooth': 0.0006533717078737851, ...}
+E       assert 0.0006533717078737851 < 1e-09
+E        +  where 0.0006533717078737851 = max(dict_values([4.189719347484293e-14, 4.810143472616073e-14, 4.706298600004133e-14, 0.0006533717078737851, 2.0488487130294954e-14, 3.952988205633837e-14, 7.090329565377236e-14]))
+E        +    where dict_values([4.189719347484293e-14, 4.810143472616073e-14, 4.706298600004133e-14, 0.0006533717078737851, 2.0488487130294954e-14, 3.952988205633837e-14, 7.090329565377236e-14]) = <built-in method values of dict object at 0x7f57193ead40>()
+E        +      where <built-in method values of dict object at 0x7f57193ead40> = {'displacement': 4.189719347484293e-14, 'stress': 4.810143472616073e-14, 'energy': 4.706298600004133e-14, 'smooth': 0.0006533717078737851, ...}.values
+
+tests/toporlogy/test_part_history.py:131: AssertionError
+___________ test_nh1_a_linear_law_gives_the_linear_solution[sector] ____________
+
+name = 'sector'
+
+    @pytest.mark.parametrize("name", MODELS)
+    def test_nh1_a_linear_law_gives_the_linear_solution(name):
+        m = MODELS[name]()
+        w = {c: 0.7 - 0.45 * i for i, c in enumerate(m.cases)}
+        linear = m.solve().combined({"all": w})
+        s = PartHistory(m).run({c: Course([0, 1], [0, f]) for c, f in w.items()}, 0.5, {"half": 0.5, "end": 1.0})
+        values = {"displacement": (s.U[:, 1], linear.U[:, -1]), "stress": (s.full_stress("end"), linear.full_stress("all")), "energy": (s.energy("end"), linear.energy("all")),
+                  "smooth": (s.full_stress("end", 1), linear.full_stress("all", 1)) if name != "Q9 strain" else (0.0, 0.0)}
+        for k in m.supports():
+            values[k] = s.reaction(k, "end")[0], linear.reaction(k, "all")[0]
+        if name in ("T10", "H8", "Q9 strain"):
+            n = [1.0, 0, 0][:m.dim]
+            values["cut"] = section_forces(s, [31.0, 10.0, 10.0][:m.dim], n, "end").values, section_forces(linear, [31.0, 10.0, 10.0][:m.dim], n, "all").values
+        found = {k: off(a, b) for k, (a, b) in values.items()}
+        b = s.balance("end")
+        print(name, {k: f"{v:.0e}" for k, v in found.items()}, "imbalance", f"{s.imbalance('end'):.0e}", "balance", f"{b['force error']:.0e} {b['moment error']:.0e}", s.log[-1]["iterations"])
+>       assert max(found.values()) < 1e-9, found
+E       AssertionError: {'displacement': 1.184266287149961e-13, 'stress': 9.847729133253758e-14, 'energy': 5.3761825732187834e-14, 'smooth': 0.02096585650762639, ...}
+E       assert 0.02096585650762639 < 1e-09
+E        +  where 0.02096585650762639 = max(dict_values([1.184266287149961e-13, 9.847729133253758e-14, 5.3761825732187834e-14, 0.02096585650762639, 4.093197061421736e-14]))
+E        +    where dict_values([1.184266287149961e-13, 9.847729133253758e-14, 5.3761825732187834e-14, 0.02096585650762639, 4.093197061421736e-14]) = <built-in method values of dict object at 0x7f571d58e1c0>()
+E        +      where <built-in method values of dict object at 0x7f571d58e1c0> = {'displacement': 1.184266287149961e-13, 'stress': 9.847729133253758e-14, 'energy': 5.3761825732187834e-14, 'smooth': 0.02096585650762639, ...}.values
+
+tests/toporlogy/test_part_history.py:131: AssertionError
+___________________ test_nh2_newton_converges_quadratically ____________________
+
+    def test_nh2_newton_converges_quadratically():
+        law, soft = rubber()
+        m = ElasticModel(rectangle(8, 4, 8.0, 2.0, "Q9"), soft, plane="strain").fix("left").pressure("top", 0.002, case="p")
+        part = PartHistory(m, law, large=True)
+        kept = []
+        part.hp.advance(1.0, 0.25, lambda t: part._at([RAMP], t), keep="all", watch=lambda t, r: kept.append(r.record.residuals), start="tangent")
+        for r in kept:
+            fast = [(a, b) for a, b in zip(r, r[1:], strict=False) if 1e-6 < a < 1e-2]
+            print([f"{v:.1e}" for v in r])
+>           assert len(r) <= 8 and all(b < 30.0 * a ** 1.7 for a, b in fast), r
+E           AssertionError: [1.0, 0.00016313022681114362, 1.7974796065035886e-05, 5.476079758298349e-12]
+E           assert (4 <= 8 and False)
+E            +  where 4 = len([1.0, 0.00016313022681114362, 1.7974796065035886e-05, 5.476079758298349e-12])
+E            +  and   False = all(<generator object test_nh2_newton_converges_quadratically.<locals>.<genexpr> at 0x7f571d580ba0>)
+
+tests/toporlogy/test_part_history.py:180: AssertionError
+___________________ test_nh4_the_limit_load_of_a_tube[Q9-8] ____________________
+
+element = 'Q9', n = 8
+
+    @pytest.mark.parametrize(("element", "n"), [("Q9", 8), ("T6", 12)])
+    def test_nh4_the_limit_load_of_a_tube(element, n):
+        """No equilibrium above p = 2/√3 σ_y ln(b/a), whatever ν is; and NH9: the history ends there."""
+        sy = 240.0
+        limit = 2.0 / math.sqrt(3.0) * sy * math.log(2.0)
+        m, s = tube(element, n, PhysicalJ2(K, G, sy), Course([0, 1], [0, 1.2 * limit]), step=0.05, report={"early": 0.5, "end": 1.0}, smallest=1e-4)
+        last = s.log[-1]["t"] * 1.2
+        print(element, "last load over the limit load", last, s.stopped[:90], s.names)
+>       assert 0.99 < last < 1.01
+E       assert 1.2 < 1.01
+
+tests/toporlogy/test_part_history.py:270: AssertionError
+___________________ test_nh4_the_limit_load_of_a_tube[T6-12] ___________________
+
+element = 'T6', n = 12
+
+    @pytest.mark.parametrize(("element", "n"), [("Q9", 8), ("T6", 12)])
+    def test_nh4_the_limit_load_of_a_tube(element, n):
+        """No equilibrium above p = 2/√3 σ_y ln(b/a), whatever ν is; and NH9: the history ends there."""
+        sy = 240.0
+        limit = 2.0 / math.sqrt(3.0) * sy * math.log(2.0)
+        m, s = tube(element, n, PhysicalJ2(K, G, sy), Course([0, 1], [0, 1.2 * limit]), step=0.05, report={"early": 0.5, "end": 1.0}, smallest=1e-4)
+        last = s.log[-1]["t"] * 1.2
+        print(element, "last load over the limit load", last, s.stopped[:90], s.names)
+>       assert 0.99 < last < 1.01
+E       assert 1.2 < 1.01
+
+tests/toporlogy/test_part_history.py:270: AssertionError
+_________________ test_nh5_heated_and_cooled_between_two_walls _________________
+
+    def test_nh5_heated_and_cooled_between_two_walls():
+        """σ_y/E = e: heated to 2.5 e the bar has flowed 1.5 e in compression; cooled down it flows 0.5 e in tension and keeps +σ_y."""
+        sy = 240.0
+        e, T = sy / E, 2.5 * sy / (E * STEEL.alpha)
+        for model in (ElasticModel(rectangle(4, 2, 30.0, 10.0, "T6"), STEEL, thickness=2.0).roller("left").roller("right").roller("bottom"),
+                      ElasticModel(box(3, 2, 2, 30.0, 10.0, 2.0, "H8"), STEEL).roller("left").roller("right").roller("bottom").roller("back")):
+            model.temperature(T, case="hot")
+            out = []
+            for step in (0.1, 0.05, 0.025):
+                s = PartHistory(model, PhysicalJ2(K, G, sy)).run({"hot": UP_AND_DOWN}, step, {"hot": 1.0, "cold": 2.0})
+                for name, sig, p in (("hot", -sy, 1.5 * e), ("cold", sy, 2.0 * e)):
+                    assert off(s.stress(name)[..., 0], np.full(s.stress(name).shape[:2], sig)) < 1e-8 and np.abs(s.stress(name)[..., 1:]).max() < 1e-8 * sy
+                    assert off(s.plastic_strain(name), np.full(s.stress(name).shape[:2], p)) < 1e-8
+                w, V = s.state("cold").work, 30.0 * 10.0 * 2.0
+                assert w["stored"] == pytest.approx(0.5 * sy * e * V, rel=1e-8) and w["dissipated"] == pytest.approx(2.0 * sy * e * V, rel=1e-8) and abs(w["loads"]) + abs(w["supports"]) < 1e-8 * sy * e * V
+                out.append(s.imbalance("cold"))
+            print("energies differ by", out)
+>           assert out[2] < 0.01 and out[2] <= out[0]
+E           assert (3.0395439251955813e-15 < 0.01 and 3.0395439251955813e-15 <= 5.526443500356351e-16)
+
+tests/toporlogy/test_part_history.py:293: AssertionError
+_____________________ test_nh7_plasticity_in_calculix[T6] ______________________
+
+element = 'T6'
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-870/test_nh7_plasticity_in_calculi2')
+
+    @pytest.mark.parametrize("element", [pytest.param(e, marks=needs) for e in ("T10", "T4", "T6", "T3")])
+    def test_nh7_plasticity_in_calculix(element, tmp_path):
+        """Loaded to about 2 % plastic strain and released, ten equal steps each way."""
+        if element in ("T10", "T4"):
+            m = ElasticModel(perturb(box(6, 2, 2, 60.0, 20.0, 20.0, element), 0.1, seed=3), STEEL).fix("left").traction("right", [0.0, -60.0, 20.0], case="F").pressure("top", 5.0, case="F")
+        else:
+            m = ElasticModel(perturb(rectangle(12, 4, 60.0, 20.0, element), 0.1, seed=3), STEEL, plane="strain").fix("left").traction("right", [0.0, -60.0], case="F").pressure("top", 5.0, case="F")
+        s = PartHistory(m, PhysicalJ2(K, G, 240.0, 2000.0)).run({"F": UP_AND_DOWN}, 0.1, {"loaded": 1.0, "released": 2.0})
+>       there = run_history(m, tmp_path, "F", [1.0, 0.0], 10, plastic=[(240.0, 0.0), (2240.0, 1.0)])
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_part_history.py:406: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/toporlogy/_calculix.py:99: in run_history
+    run(p)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+p = PosixPath('/tmp/pytest-of-root/pytest-870/test_nh7_plasticity_in_calculi2/job.inp')
+threads = 1
+
+    def run(p: Path, threads: int = 1) -> dict[str, np.ndarray]:
+        """Tables of the .dat file: title → (rows, columns), last one of each title."""
+        r = subprocess.run([CCX, "-i", p.stem], cwd=p.parent, capture_output=True, text=True, timeout=600,
+                           env={"OMP_NUM_THREADS": str(threads), "PATH": "/usr/bin:/bin"})
+        dat = p.with_suffix(".dat")
+        if r.returncode or not dat.exists() or "*ERROR" in r.stdout:
+>           raise RuntimeError(r.stdout[-3000:] + r.stderr[-1000:])
+E           RuntimeError:  spooles.
+E           
+E            Using up to 1 cpu(s) for the stress calculation.
+E           
+E            average force= 72.453841
+E            time avg. forc= 41.879875
+E            largest residual force= 0.000191 in node 42 and dof 2
+E            largest increment of disp= 7.872678e-02
+E            largest correction to disp= 1.169431e-04 in node 225 and dof 2
+E           
+E            no convergence
+E           
+E            iteration 6
+E           
+E            Using up to 1 cpu(s) for the symmetric stiffness/mass contributions.
+E           
+E            Factoring the system of equations using the symmetric spooles solver
+E            Using up to 1 cpu(s) for spooles.
+E           
+E            Using up to 1 cpu(s) for the stress calculation.
+E           
+E            average force= 72.453841
+E            time avg. forc= 41.879875
+E            largest residual force= 0.000000 in node 200 and dof 2
+E            largest increment of disp= 7.872678e-02
+E            largest correction to disp= 4.024390e-08 in node 225 and dof 2
+E           
+E            convergence
+E           
+E            increment 5 attempt 1 
+E            increment size= 1.000000e-01
+E            sum of previous increments=4.000000e-01
+E            actual step time=5.000000e-01
+E            actual total time=5.000000e-01
+E           
+E            iteration 1
+E           
+E            Using up to 1 cpu(s) for the stress calculation.
+E           
+E            Using up to 1 cpu(s) for the symmetric stiffness/mass contributions.
+E           
+E            Factoring the system of equations using the symmetric spooles solver
+E            Using up to 1 cpu(s) for spooles.
+E           
+E            Using up to 1 cpu(s) for the stress calculation.
+E           
+E            average force= 114.151096
+E            time avg. forc= 56.334120
+E            largest residual force= 630.022370 in node 23 and dof 2
+E            largest increment of disp= 1.260635e+00
+E            largest correction to disp= 1.260635e+00 in node 225 and dof 2
+E           
+E            no convergence
+E           
+E            iteration 2
+E           
+E            Using up to 1 cpu(s) for the symmetric stiffness/mass contributions.
+E           
+E            Factoring the system of equations using the symmetric spooles solver
+E            Using up to 1 cpu(s) for spooles.
+E           
+E            Using up to 1 cpu(s) for the stress calculation.
+E           
+E            average force= 107.206302
+E            time avg. forc= 54.945161
+E            largest residual force= 548.022691 in node 50 and dof 1
+E            largest increment of disp= 1.260635e+00
+E            largest correction to disp= 8.367900e-01 in node 218 and dof 2
+E           
+E            no convergence
+E           
+E            iteration 3
+E           
+E            Using up to 1 cpu(s) for the symmetric stiffness/mass contributions.
+E           
+E            Factoring the system of equations using the symmetric spooles solver
+E            Using up to 1 cpu(s) for spooles.
+E           
+E            Using up to 1 cpu(s) for the stress calculation.
+E           
+E            average force= 109.332397
+E            time avg. forc= 55.370380
+E            largest residual force= 722.706759 in node 50 and dof 1
+E            largest increment of disp= 1.260635e+00
+E            largest correction to disp= 6.121954e-02 in node 224 and dof 2
+E           
+E            no convergence
+E           
+E            iteration 4
+E           
+E            Using up to 1 cpu(s) for the symmetric stiffness/mass contributions.
+E           
+E            Factoring the system of equations using the symmetric spooles solver
+E            Using up to 1 cpu(s) for spooles.
+E           
+E            Using up to 1 cpu(s) for the stress calculation.
+E           
+E            average force= 106.015873
+E            time avg. forc= 54.707075
+E            largest residual force= 784.152410 in node 50 and dof 2
+E            largest increment of disp= 1.260635e+00
+E            largest correction to disp= 3.002196e-02 in node 41 and dof 2
+E           
+E           
+E            *ERROR: solution seems to diverge; please try 
+E            automatic incrementation; program stops
+E            best solution and residuals are in the frd file
+
+tests/toporlogy/_calculix.py:34: RuntimeError
+________________ test_nh7_large_displacements_in_calculix[T10] _________________
+
+element = 'T10'
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-870/test_nh7_large_displacements_i0')
+
+    @pytest.mark.parametrize("element", [pytest.param(e, marks=needs) for e in ("T10", "T6")])
+    def test_nh7_large_displacements_in_calculix(element, tmp_path):
+        """Elastic, S = D E in both; a force that keeps its direction and a pressure that turns with the face."""
+        if element == "T10":
+            m = ElasticModel(box(10, 1, 2, 100.0, 5.0, 10.0, element), STEEL).fix("left").traction("right", [0.0, 0.0, 30.0], case="F").pressure("top", 1.0, case="F")
+        else:
+            m = ElasticModel(rectangle(20, 2, 100.0, 5.0, element), STEEL, plane="strain").fix("left").traction("right", [0.0, 20.0], case="F").pressure("top", 1.0, case="F")
+        s = PartHistory(m, large=True).run({"F": RAMP}, 0.1, {"end": 1.0})
+        r = beside(s, "end", run_history(m, tmp_path, "F", [1.0], 10, large=True)[0])
+        print(element, {a: f"{v:.1e}" for a, v in r.items()}, "largest displacement", s.log[-1]["displacement"])
+>       assert max(r.values()) < 1e-5 and s.log[-1]["displacement"] > 20.0, r
+E       AssertionError: {'displacement': 9.67725061044366e-08, 'force': 2.1800892176009813e-07, 'stress': 1.5253762670892653e-07}
+E       assert (2.1800892176009813e-07 < 1e-05 and 7.985642904436743 > 20.0)
+E        +  where 2.1800892176009813e-07 = max(dict_values([9.67725061044366e-08, 2.1800892176009813e-07, 1.5253762670892653e-07]))
+E        +    where dict_values([9.67725061044366e-08, 2.1800892176009813e-07, 1.5253762670892653e-07]) = <built-in method values of dict object at 0x7f5719373040>()
+E        +      where <built-in method values of dict object at 0x7f5719373040> = {'displacement': 9.67725061044366e-08, 'force': 2.1800892176009813e-07, 'stress': 1.5253762670892653e-07}.values
+
+tests/toporlogy/test_part_history.py:424: AssertionError
+_________________ test_nh7_large_displacements_in_calculix[T6] _________________
+
+element = 'T6'
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-870/test_nh7_large_displacements_i1')
+
+    @pytest.mark.parametrize("element", [pytest.param(e, marks=needs) for e in ("T10", "T6")])
+    def test_nh7_large_displacements_in_calculix(element, tmp_path):
+        """Elastic, S = D E in both; a force that keeps its direction and a pressure that turns with the face."""
+        if element == "T10":
+            m = ElasticModel(box(10, 1, 2, 100.0, 5.0, 10.0, element), STEEL).fix("left").traction("right", [0.0, 0.0, 30.0], case="F").pressure("top", 1.0, case="F")
+        else:
+            m = ElasticModel(rectangle(20, 2, 100.0, 5.0, element), STEEL, plane="strain").fix("left").traction("right", [0.0, 20.0], case="F").pressure("top", 1.0, case="F")
+        s = PartHistory(m, large=True).run({"F": RAMP}, 0.1, {"end": 1.0})
+        r = beside(s, "end", run_history(m, tmp_path, "F", [1.0], 10, large=True)[0])
+        print(element, {a: f"{v:.1e}" for a, v in r.items()}, "largest displacement", s.log[-1]["displacement"])
+>       assert max(r.values()) < 1e-5 and s.log[-1]["displacement"] > 20.0, r
+E       AssertionError: {'displacement': 5.755025274984798e-08, 'force': 1.9335367208400772e-07, 'stress': 5.153338655587272e-08}
+E       assert (1.9335367208400772e-07 < 1e-05 and 8.578879032094653 > 20.0)
+E        +  where 1.9335367208400772e-07 = max(dict_values([5.755025274984798e-08, 1.9335367208400772e-07, 5.153338655587272e-08]))
+E        +    where dict_values([5.755025274984798e-08, 1.9335367208400772e-07, 5.153338655587272e-08]) = <built-in method values of dict object at 0x7f5719042f80>()
+E        +      where <built-in method values of dict object at 0x7f5719042f80> = {'displacement': 5.755025274984798e-08, 'force': 1.9335367208400772e-07, 'stress': 5.153338655587272e-08}.values
+
+tests/toporlogy/test_part_history.py:424: AssertionError
+__________________ test_nh7_large_strains_in_calculix[metal] ___________________
+
+what = 'metal'
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-870/test_nh7_large_strains_in_calc1')
+
+    @pytest.mark.parametrize("what", [pytest.param(e, marks=needs) for e in ("rubber", "metal")])
+    def test_nh7_large_strains_in_calculix(what, tmp_path):
+        """Other laws there: the volume energy of the rubber is (J - 1)²/D1, that of the metal is neo-Hookean. Both differ in the second
+        order of a small elastic strain. The limit is the 2 % of the plan."""
+        if what == "rubber":
+            C10, C01, kappa = 0.4, 0.1, 50.0
+            law, soft = rubber(C10, C01, kappa)
+            m = ElasticModel(box(6, 2, 2, 30.0, 10.0, 10.0, "T10"), soft).fix("left").traction("right", [0.3, 0.1, 0.0], case="F").pressure("top", 0.02, case="F")
+            cards = {"hyper": f"*HYPERELASTIC, MOONEY-RIVLIN\n{C10}, {C01}, {2 / kappa}"}
+        else:
+            law = FiniteJ2Hencky(K, G, 240.0, 2000.0)
+            m = ElasticModel(box(6, 2, 2, 30.0, 10.0, 10.0, "T10"), STEEL).fix("left").traction("right", [0.0, 60.0, 0.0], case="F").pressure("top", 5.0, case="F")
+            cards = {"plastic": [(240.0, 0.0), (2240.0, 1.0)]}
+        s = PartHistory(m, law, large=True).run({"F": RAMP}, 0.05, {"end": 1.0})
+>       r = beside(s, "end", run_history(m, tmp_path, "F", [1.0], 20, large=True, **cards)[0])
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_part_history.py:441: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/toporlogy/_calculix.py:99: in run_history
+    run(p)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+p = PosixPath('/tmp/pytest-of-root/pytest-870/test_nh7_large_strains_in_calc1/job.inp')
+threads = 1
+
+    def run(p: Path, threads: int = 1) -> dict[str, np.ndarray]:
+        """Tables of the .dat file: title → (rows, columns), last one of each title."""
+        r = subprocess.run([CCX, "-i", p.stem], cwd=p.parent, capture_output=True, text=True, timeout=600,
+                           env={"OMP_NUM_THREADS": str(threads), "PATH": "/usr/bin:/bin"})
+        dat = p.with_suffix(".dat")
+        if r.returncode or not dat.exists() or "*ERROR" in r.stdout:
+>           raise RuntimeError(r.stdout[-3000:] + r.stderr[-1000:])
+E           RuntimeError: ng up to 1 cpu(s) for the stress calculation.
+E           
+E            average force= 192.831703
+E            time avg. forc= 80.293991
+E            largest residual force= 0.000004 in node 44 and dof 2
+E            largest increment of disp= 6.206044e-01
+E            largest correction to disp= 6.499754e-07 in node 305 and dof 2
+E           
+E            no convergence
+E           
+E            iteration 7
+E           
+E            Using up to 1 cpu(s) for the symmetric stiffness/mass contributions.
+E           
+E            Factoring the system of equations using the symmetric spooles solver
+E            Using up to 1 cpu(s) for spooles.
+E           
+E            Using up to 1 cpu(s) for the stress calculation.
+E           
+E            average force= 192.831702
+E            time avg. forc= 80.293991
+E            largest residual force= 0.000000 in node 44 and dof 2
+E            largest increment of disp= 6.206044e-01
+E            largest correction to disp= 9.603649e-09 in node 305 and dof 2
+E           
+E            convergence
+E           
+E            increment 13 attempt 1 
+E            increment size= 5.000000e-02
+E            sum of previous increments=6.000000e-01
+E            actual step time=6.500000e-01
+E            actual total time=6.500000e-01
+E           
+E            iteration 1
+E           
+E            Using up to 1 cpu(s) for the stress calculation.
+E           
+E            Using up to 1 cpu(s) for the symmetric stiffness/mass contributions.
+E           
+E            Factoring the system of equations using the symmetric spooles solver
+E            Using up to 1 cpu(s) for spooles.
+E           
+E            Using up to 1 cpu(s) for the stress calculation.
+E           
+E            average force= 240.294541
+E            time avg. forc= 92.601726
+E            largest residual force= 2003.041494 in node 210 and dof 3
+E            largest increment of disp= 8.637615e-01
+E            largest correction to disp= 4.141957e-02 in node 304 and dof 1
+E           
+E            no convergence
+E           
+E            iteration 2
+E           
+E            Using up to 1 cpu(s) for the symmetric stiffness/mass contributions.
+E           
+E            Factoring the system of equations using the symmetric spooles solver
+E            Using up to 1 cpu(s) for spooles.
+E           
+E            Using up to 1 cpu(s) for the stress calculation.
+E           
+E            average force= 287.999598
+E            time avg. forc= 96.271346
+E            largest residual force= 3291.686187 in node 235 and dof 3
+E            largest increment of disp= 8.637615e-01
+E            largest correction to disp= 2.523347e-01 in node 305 and dof 2
+E           
+E            no convergence
+E           
+E            iteration 3
+E           
+E            Using up to 1 cpu(s) for the symmetric stiffness/mass contributions.
+E           
+E            Factoring the system of equations using the symmetric spooles solver
+E            Using up to 1 cpu(s) for spooles.
+E           
+E            Using up to 1 cpu(s) for the stress calculation.
+E           
+E            average force= 401.224345
+E            time avg. forc= 104.980941
+E            largest residual force= 6506.243537 in node 179 and dof 1
+E            largest increment of disp= 8.637615e-01
+E            largest correction to disp= 6.327171e-01 in node 255 and dof 3
+E           
+E            no convergence
+E           
+E            iteration 4
+E           
+E            Using up to 1 cpu(s) for the symmetric stiffness/mass contributions.
+E           
+E            Factoring the system of equations using the symmetric spooles solver
+E            Using up to 1 cpu(s) for spooles.
+E           
+E            Using up to 1 cpu(s) for the stress calculation.
+E           
+E            average force= 1580.965099
+E            time avg. forc= 195.730230
+E            largest residual force= 39762.972356 in node 252 and dof 3
+E            largest increment of disp= 2.071026e+00
+E            largest correction to disp= 2.071026e+00 in node 230 and dof 2
+E           
+E           
+E            *ERROR: solution seems to diverge; please try 
+E            automatic incrementation; program stops
+E            best solution and residuals are in the frd file
+
+tests/toporlogy/_calculix.py:34: RuntimeError
+___________________________ test_nh9_the_first_step ____________________________
+
+    def test_nh9_the_first_step():
+        """A load that is there at once and cannot be carried: there is no state to report."""
+>       with pytest.raises(ModelError, match="does not get beyond t = 0"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ModelError
+
+tests/toporlogy/test_part_history.py:490: Failed
+_________________ test_nh10_a_column_beyond_its_critical_load __________________
+
+    def test_nh10_a_column_beyond_its_critical_load():
+        L, h = 100.0, 2.0
+        critical = math.pi ** 2 * E * h ** 3 / 12.0 / (4.0 * L ** 2) / h                             # as a pressure on the end
+        m = ElasticModel(rectangle(40, 1, L, h, "Q9"), Elastic(E, 0.0)).fix("left").traction("right", [-1.0, 0.0], case="P")
+        s = PartHistory(m, large=True).run({"P": Course([0, 1], [0, 1.1 * critical])}, 0.25, {"below": 0.98 / 1.1, "above": 1.02 / 1.1, "end": 1.0})
+        print([(k, s.state(k).negative) for k in s.names], s.log[-1]["displacement"])
+>       assert [s.state(k).negative for k in s.names] == [0, 1, 1]
+E       assert [None, None, None] == [0, 1, 1]
+E         
+E         At index 0 diff: None != 0
+E         Use -v to get more diff
+
+tests/toporlogy/test_part_history.py:501: AssertionError
+_______________________________ test_nh13_a_file _______________________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-870/test_nh13_a_file0')
+capsys = <_pytest.capture.CaptureFixture object at 0x7f571d6e46e0>
+
+    def test_nh13_a_file(tmp_path, capsys):
+        (tmp_path / "bar.yaml").write_text(BAR)
+        assert main(["analyse", str(tmp_path / "bar.yaml"), "--out", str(tmp_path / "out")]) == 1                                         # the last limit fails
+        said = capsys.readouterr().out
+        r = json.loads((tmp_path / "out" / "results.json").read_text())
+        assert set(r["cases"]) == {"loaded", "unloaded"} and [v["verdict"] for v in r["limits"]] == ["PASS", "PASS", "FAIL"]
+        p = 40.0 / 2000.0
+        got = {q["name"]: q["cases"] for q in r["results"]}
+        assert got["max equivalent plastic strain"]["unloaded"]["value"] == pytest.approx(p, rel=1e-8) and got["corner"]["loaded"]["value"] == pytest.approx(p, rel=1e-8)
+        assert got["reaction of wall"]["loaded"]["value"] == pytest.approx([-280.0 * 40.0, 0.0], abs=1e-6)
+        assert got["mean displacement x at right"]["unloaded"]["value"] == pytest.approx(60.0 * p, rel=1e-8)
+        assert got["cut at (31, 10)"]["loaded"]["value"] == pytest.approx([280.0 * 40.0, 0.0, 0.0], abs=1e-6)
+        h = r["history"]
+        assert h["steps"] == 20 and h["stopped"] is None and h["times"] == {"loaded": 1.0, "unloaded": 2.0} and h["log"][9]["t"] == 1.0
+        assert r["cases"]["unloaded"]["energy error"] == 0.0 and r["cases"]["unloaded"]["work"]["dissipated"] == pytest.approx(240.0 * p * 2400.0 * 1.0, rel=0.1)
+        rows = list(csv.reader((tmp_path / "out" / "history.csv").open()))
+        assert len(rows) == 21 and {len(v) for v in rows} == {13 + 3 * 2} and rows[0][0] == "time" and float(rows[10][5]) == pytest.approx(h["log"][9]["displacement"])
+        page = (tmp_path / "out" / "report.html").read_text()
+        assert "Load history" in page and "All 20 steps" in page and "yield = 240, hardening = 2000" in page and "Linear elastic material" not in page
+>       assert "history: 20 steps" in said and "energy" in said
+E       AssertionError: assert ('history: 20 steps' in '48 cells T6, 117 nodes\nbar: 48 cells T6, 234 unknowns, 0.1 s (length mm, force N)\nhistory: 20 steps, 7 iterations, ..._error, public_benchmarks (toporlogy evidence NAME)\nwritten to /tmp/pytest-of-root/pytest-870/test_nh13_a_file0/out\n' and 'energy' in '48 cells T6, 117 nodes\nbar: 48 cells T6, 234 unknowns, 0.1 s (length mm, force N)\nhistory: 20 steps, 7 iterations, ..._error, public_benchmarks (toporlogy evidence NAME)\nwritten to /tmp/pytest-of-root/pytest-870/test_nh13_a_file0/out\n')
+
+tests/toporlogy/test_part_history.py:610: AssertionError
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix FAILED        5 passed, 4 FAILED
+ngsolve  NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+FAILED tests/toporlogy/test_part_history.py::test_nh1_a_linear_law_gives_the_linear_solution[Q4 strain]
+FAILED tests/toporlogy/test_part_history.py::test_nh1_a_linear_law_gives_the_linear_solution[Q9 around]
+FAILED tests/toporlogy/test_part_history.py::test_nh1_a_linear_law_gives_the_linear_solution[T6 around]
+FAILED tests/toporlogy/test_part_history.py::test_nh1_a_linear_law_gives_the_linear_solution[H8]
+FAILED tests/toporlogy/test_part_history.py::test_nh1_a_linear_law_gives_the_linear_solution[sector]
+FAILED tests/toporlogy/test_part_history.py::test_nh2_newton_converges_quadratically
+FAILED tests/toporlogy/test_part_history.py::test_nh4_the_limit_load_of_a_tube[Q9-8]
+FAILED tests/toporlogy/test_part_history.py::test_nh4_the_limit_load_of_a_tube[T6-12]
+FAILED tests/toporlogy/test_part_history.py::test_nh5_heated_and_cooled_between_two_walls
+FAILED tests/toporlogy/test_part_history.py::test_nh7_plasticity_in_calculix[T6]
+FAILED tests/toporlogy/test_part_history.py::test_nh7_large_displacements_in_calculix[T10]
+FAILED tests/toporlogy/test_part_history.py::test_nh7_large_displacements_in_calculix[T6]
+FAILED tests/toporlogy/test_part_history.py::test_nh7_large_strains_in_calculix[metal]
+FAILED tests/toporlogy/test_part_history.py::test_nh9_the_first_step - Failed...
+FAILED tests/toporlogy/test_part_history.py::test_nh10_a_column_beyond_its_critical_load
+FAILED tests/toporlogy/test_part_history.py::test_nh13_a_file - AssertionErro...
+16 failed, 47 passed in 32.69s
