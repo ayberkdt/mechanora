@@ -43,3 +43,10 @@ Planın kapsamında değişen imza, girdi ve sayılar. Yeni eklenenler burada de
 | T02 | `fem.mesh.kernels.part_of`, `core.regions.MaterialRegions` | sayı dizisi de alıyor; yeni `plane_stress` | bölgeye göre yasa |
 | T02 | `execution.crosscheck`, `fem.mesh.sections` | yük geçmişi olan dosyayı, büyük yer değiştirmeli kesiti açık sözle reddediyor | yanlış karşılaştırma olmasın |
 | T02 | `execution.analyse` | `Outcome` yeni `history`; geçmişi olan dosyada `history.csv` ve raporda "Load history" | eğriler ve adımlar |
+| [T05](../foundations/prereg/FD_T05_stability.md) | analiz dosyası | yeni bölüm `buckling`, `modes: {number, under}` (eski `modes: 4` aynı), yeni sınır `{buckling: durum, lower: katsayı}`; `results.json` içinde yeni `buckling` | burkulma ve yük altında frekans |
+| T05 | `fem.mesh.stability` | yeni modül: `buckling`, `modes_under`, `added_stiffness`, `mode_errors`, `yielded_before` | tek yerde kararlılık |
+| T05 | `fem.mesh.model.ElasticModel` | yeni `factors`, `modes(added=)`; `ModelSolution.made_of` birleşimin hangi durumlardan oluştuğunu söylüyor | aynı çarpanlar ve yükün parçaları gerekiyor |
+| T05 | `fem.buckling.largest_inverse_factors` | yeni isteğe bağlı `patience`; verilmezse aynı | yalnız çeken bir yükte arama bitmiyordu |
+| T05 | `fem.mesh.kernels.prestress_stiffness` | `MeshBuckling` içindeki çekirdek buraya taşındı; sayılar aynı | iki yerde aynı formül olmasın |
+| T05 | `fem.mesh.history.follower_loads` | artık ağ ve kalınlık alıyor; yeni `pressure_at` | geçmiş dışında da kullanılıyor (ikisi de T02 ile bu dalda geldi) |
+| T05 | `execution.calculix`, `crosscheck` | `*BUCKLE` ve yük altında `*FREQUENCY`; karşılaştırılamayanlar `left out` ile söyleniyor | bağımsız hesap |

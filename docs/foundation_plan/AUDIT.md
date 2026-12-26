@@ -7,9 +7,9 @@ Kaynak `audit.json` ve `plan/06_BACKLOG/tasks.json`; yeniden üretim `python tes
 | Sınıf | Anlamı | Önce | Şimdi |
 |:---|:---|---:|---:|
 | MISSING | yok | 18 | 17 |
-| PARTIAL | bir bölümü var | 56 | 47 |
+| PARTIAL | bir bölümü var | 56 | 46 |
 | EXISTING_NOT_VERIFIED | var, bağımsız kanıtı yok | 0 | 0 |
-| EXISTING_VERIFIED | var ve bağımsız kanıtı var | 10 | 20 |
+| EXISTING_VERIFIED | var ve bağımsız kanıtı var | 10 | 21 |
 | NOT_APPLICABLE | bu depoya uygun değil | 0 | 0 |
 
 EXISTING_VERIFIED kapalı biçim, üretilmiş çözüm, yayımlanmış sayı ya da başka bir kodla karşılaştırma demektir; ölçümle doğrulama demek değildir.
@@ -20,13 +20,13 @@ EXISTING_VERIFIED kapalı biçim, üretilmiş çözüm, yayımlanmış sayı ya 
 |:---|:---|---:|:---|
 | G0 | denetim, ortak sözleşme, kıyas şeması | 3 / 3 | açık |
 | G1 | temel: eleman, çözücü, malzeme noktası, doğrusal parça | 8 / 8 | açık |
-| G2 | mekanik doğruluk: doğrusal olmama, burkulma, kabuk, yorulma ve kırılmanın başlangıcı | 4 / 24 | kapalı |
+| G2 | mekanik doğruluk: doğrusal olmama, burkulma, kabuk, yorulma ve kırılmanın başlangıcı | 5 / 24 | kapalı |
 | G3 | dinamik ve ölçek | 3 / 21 | kapalı |
 | G4 | akustik, aeroelastisite, ısı-yapı bağı | 0 / 15 | kapalı |
 | G5 | tasarım | 1 / 11 | kapalı |
 | G6 | tam doğrulama ve altı gösterim | 1 / 2 | kapalı |
 
-Önkoşulları bitmiş işler, planın sırasıyla: C04, C05, M02, M03, M06, S03, S04, T05, C07.
+Önkoşulları bitmiş işler, planın sırasıyla: C04, C05, M02, M03, M06, S03, S04, C07.
 
 ## Denetimde koşulan iddialar
 
@@ -337,7 +337,7 @@ G3 · **PARTIAL** · önkoşul: C02, M01, M06, S03
 
 ## WP04 — Structural Mechanics & Structural Stability
 
-5 PARTIAL, 2 EXISTING_VERIFIED.
+4 PARTIAL, 3 EXISTING_VERIFIED.
 
 ### T01 — Tek modelden doğrusal parça ve yük durumları
 
@@ -367,13 +367,15 @@ G2 · **PARTIAL → EXISTING_VERIFIED** · önkoşul: T01, S04, M02, M03
 
 ### T05 — Buckling and prestressed equilibrium
 
-G2 · **PARTIAL** · önkoşul: T01, S05, T02
+G2 · **PARTIAL → EXISTING_VERIFIED** · önkoşul: T01, S05, T02
 
-- **Var:** Izgarada, genel ağda (tasarım yanıtı olarak) ve katmanlı kabukta doğrusal burkulma, kaybolan mod denetimi; ön gerilmeli modal analiz.
-- **Eksik:** analiz dosyasında burkulma yok; doğrusal olmayan ya da ısıl dengeden sonra burkulma ve mod parça modeline bağlı değil.
-- Kod: `fem/buckling.py:LinearBuckling`, `optimization/mesh_responses.py:MeshBuckling`, `fem/laminated_shell.py:LaminatedShell`, `fem/modal_analysis.py:structural_model`
-- Test: `test_buckling.py`, `test_mesh_responses.py`, `test_laminated_shell.py`, `test_modal_analysis.py`, `test_buckling_geometry.py`
-- İddia: `linear_buckling`, `mesh_responses`
+- **Var:** Izgarada, genel ağda (tasarım yanıtı olarak) ve katmanlı kabukta doğrusal burkulma; parça modelinde ve analiz dosyasında burkulma katsayıları (dönen basınç, merkezkaç kuvveti, referans noktasının kolu, tekrarlı mod kümeleri, sayılmış özdeğerler, hata tahmini) ve yük altında frekanslar; geçmişte kararsız dengenin sayılması.
+- **Eksik:** burkulma bir geçmişin durumundan başlatılamıyor (yalnız negatif özdeğer sayılıyor); eksenel simetrik parçada çevresel dalgalar, dosyadan kiriş ve katmanlı kabuk yok; çırpınma (flutter) aranmıyor.
+- **Bu programda:** Analiz dosyası artık burkulma katsayısı, tutulan bir yük varken burkulma ve yük altında doğal frekans verebiliyor; hiçbir katsayının atlanmadığı sayılarak gösteriliyor. Beş kolon Euler'e %0,19, sudaki halka 3EI/R³'e %0,05 içinde; CalculiX ile beş hücrede 3e-7. Karşılaştırma yöntemde bir hata buldu: tutulan yük varken büyüyen yükün gerilmesi değişmiş rijitlikle hesaplanmalıydı (%1,6 fark), düzeltildi. Karar: PASS.
+- Dilim: [FD_T05_stability](../foundations/prereg/FD_T05_stability.md)
+- Kod: `fem/mesh/stability.py:buckling`, `fem/mesh/stability.py:modes_under`, `fem/buckling.py:LinearBuckling`, `optimization/mesh_responses.py:MeshBuckling`, `fem/laminated_shell.py:LaminatedShell`, `fem/modal_analysis.py:structural_model`
+- Test: `test_stability.py`, `test_buckling.py`, `test_mesh_responses.py`, `test_laminated_shell.py`, `test_modal_analysis.py`, `test_buckling_geometry.py`
+- İddia: `part_stability`, `linear_buckling`, `mesh_responses`
 - Eski dilimler: SC3, DY4, DY8
 
 ### T06 — Postbuckling, geometric defects and limit load

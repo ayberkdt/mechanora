@@ -1842,6 +1842,83 @@
    "runtime": "fast",
    "validation": "code verification",
    "note": ""
+  },
+  {
+   "id": "columns_in_five_ways",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_stability.py::test_bk2_columns",
+   "quantity": "first buckling load of a column with five kinds of ends, T6 and Q9",
+   "reference": "Euler with shear after Engesser",
+   "tolerance": "0.5 % (measured 0.19 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "plate_on_four_edges_buckles",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_stability.py::test_bk4_a_plate",
+   "quantity": "first and second buckling load of a square plate, T10, side over thickness 40",
+   "reference": "4 pi^2 D / a^2 with shear",
+   "tolerance": "2 % (measured 0.5 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "ring_in_water",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_stability.py::test_bk5_a_ring_in_water",
+   "quantity": "outer pressure at which a ring buckles, turning and straight",
+   "reference": "3 E I / R^3 and 4 E I / R^3 (R/R_o)^2",
+   "tolerance": "1 % (measured 0.09 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "force_beside_a_column",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_stability.py::test_bk7_a_force_on_a_mast",
+   "quantity": "column with a force on a rigid arm above or below its head",
+   "reference": "k L tan(k L) = L / e",
+   "tolerance": "0.5 % (measured 0.07 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "narrow_beam_moves_sideways",
+   "kind": "independent_same_author",
+   "test": "tests/toporlogy/test_stability.py::test_bk7_a_narrow_beam_moves_sideways",
+   "quantity": "end force at three heights at which a narrow cantilever moves sideways",
+   "reference": "one-dimensional problem with torsion and warping",
+   "tolerance": "2 % (measured 1.1 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "strip_vibrates_while_it_turns",
+   "kind": "independent_same_author",
+   "test": "tests/toporlogy/test_stability.py::test_bk8_a_blade_that_turns",
+   "quantity": "frequency of a strip clamped at the axis of its turn",
+   "reference": "one-dimensional problem",
+   "tolerance": "0.5 % (measured 0.06 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "buckling_in_calculix",
+   "kind": "external_solver",
+   "test": "tests/toporlogy/test_stability.py::test_bk10_the_same_cells_in_calculix",
+   "quantity": "three factors, also with a held load, and frequencies under load, five cells",
+   "reference": "CalculiX 2.21 (ccx), *BUCKLE",
+   "tolerance": "1e-5 (measured 3e-7)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
   }
  ],
  "materials": [

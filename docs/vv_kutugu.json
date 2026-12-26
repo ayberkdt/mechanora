@@ -1936,6 +1936,26 @@
    "resolution": "teğet ayrı testte farklarla karşılaştırılıyor (test_nh2_the_tangent_of_a_step, en çok 6e-8); sonraki çift 1,8e-5 → 5,8e-12; satır kayıt olarak kalır",
    "record": "docs/foundations/prereg/FD_T02_nonlinear_parts.md",
    "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_stability.py::test_bk7_on_the_registered_mesh",
+   "kind": "pre-registered check failed (mesh)",
+   "model_backend": "CPU, T10",
+   "reason": "yana devrilen dar kiriş 36 × 4 hücreyle tek boyutlu problemden %2,3 yüksek, sınır %2",
+   "risk": "low",
+   "resolution": "60 × 6 hücreyle aynı sınır sağlanıyor (%1,1); ağ inceldikçe %0,7 ve %0,3; satır kayıt olarak kalır",
+   "record": "docs/foundations/prereg/FD_T05_stability.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_stability.py::test_bk10_the_same_cells_in_calculix[Q4]",
+   "kind": "pre-registered check failed (wrong claim)",
+   "model_backend": "CalculiX 2.21 (ccx), CPE4",
+   "reason": "altı hücrenin de aynı burkulma katsayısını vermesi beklenmişti; CalculiX dört düğümlü düzlem hücrede tam iki katını veriyor",
+   "risk": "low",
+   "resolution": "aynı hücrelerle H8 dilim iki programda da bizim katsayımızı veriyor (test_bk10_plane_cells_of_four_nodes); crosscheck bu hücreyi dışarıda bırakıp söylüyor",
+   "record": "docs/foundations/prereg/FD_T05_stability.md",
+   "slow": false
   }
  ],
  "skips": [

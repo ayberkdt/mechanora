@@ -8,7 +8,9 @@ of the part costs the energy
 ``held`` being a case that is there all the time with its full size. At the factors λ where this stops being positive
 the part has a second equilibrium beside the straight one. :func:`buckling` finds the smallest of them. **Sign:** λ > 0
 acts in the direction of the case as it is; ``reverse`` is the first factor of the same loads turned around. σ is taken
-at the points of the stiffness, so that G is the second derivative of the energy that the cells have.
+at the points of the stiffness, so that G is the second derivative of the energy that the cells have. A part that is
+held in tension or compression bends less or more under the growing loads, so with ``held`` their stresses are those of
+the stiffness K + G(held).
 
 **Loads that change when the part moves,** L:
 
@@ -249,8 +251,8 @@ def buckling(solution: ModelSolution, case: str | None = None, n: int = 3, held:
     name = solution.names[solution._c(case)]
     if held is not None and solution._c(held) == solution._c(case):
         raise ModelError(f"the case {name!r} cannot grow and be held at the same time")
-    more = _added(solution, name)
     there = None if held is None else _added(solution, held)
+    more = _added(solution, name)
     m.check_motions()
     red = solution.reduction
     size = len(red.masters)
@@ -258,17 +260,22 @@ def buckling(solution: ModelSolution, case: str | None = None, n: int = 3, held:
         raise ModelError(f"{size} unknowns are too few for a buckling shape")
     k = min(n + 1, size - 2)
     pressed = more.turned is not None or (there is not None and there.turned is not None)
-    found: dict[bool, tuple[np.ndarray, np.ndarray, sp.csr_matrix, sp.csr_matrix, float | None]] = {}
+    found: dict[bool, tuple[np.ndarray, np.ndarray, sp.csr_matrix, sp.csr_matrix, float | None, ModelSolution]] = {}
     for turning in ((True, False) if pressed else (False,)):
-        A = red.reduce_matrix(solution.K if there is None else solution.K + there.all(turning))
-        B = red.reduce_matrix(more.all(turning))
+        grows = solution
         if there is None:
+            A = red.reduce_matrix(solution.K)
             fact = m.factors(A, red)[0]
         else:
+            K = sp.csr_matrix(solution.K + there.all(turning))
+            A = red.reduce_matrix(K)
             below = _negative(m, A, red.masters)
             if below:
                 raise ModelError(f"the loads of {held!r} alone buckle the part ({below} negative eigenvalue(s))")
             fact = Factorization(A, "spd", order=m.problem.order, unknowns=red.masters)
+            grows = _increment(solution, name, K, fact)
+            more = _added(grows, name)
+        B = red.reduce_matrix(more.all(turning))
 
         def solve(b: np.ndarray, fact: Factorization = fact) -> np.ndarray:
             return np.asarray(fact.solve(b)).reshape(-1)
@@ -277,10 +284,10 @@ def buckling(solution: ModelSolution, case: str | None = None, n: int = 3, held:
             _negative(m, sp.csr_matrix(A + B / (_FAR * abs(top) or 1.0)), red.masters) else (np.zeros(0),
                                                                                              np.zeros((size, 0)))
         keep = mu > _FAR * abs(top)
-        found[turning] = (1.0 / mu[keep], Phi[:, keep], A, B, -1.0 / top if top < 0.0 else None)
+        found[turning] = (1.0 / mu[keep], Phi[:, keep], A, B, -1.0 / top if top < 0.0 else None, grows)
     first = {q: (v[0][0] if len(v[0]) else np.inf) for q, v in found.items()}
     counts = min(first, key=lambda q: (first[q], not q))
-    lam, Phi, A, B, reverse = found[counts]
+    lam, Phi, A, B, reverse, grows = found[counts]
     said = _limits_of_the_model(m, _Added(more.fixed, more.turned, max(more.skew, there.skew if there else 0.0),
                                           [*more.findings, *(there.findings if there else [])]), counts)
     if pressed and np.isfinite(min(first.values())) and abs(first[True] - first[False]) > 1e-6 * min(first.values()):
@@ -298,7 +305,7 @@ def buckling(solution: ModelSolution, case: str | None = None, n: int = 3, held:
                             "eigenvalues: one was missed"))
     groups = tuple(tuple(i for i in g if i < n) for g in groups if g[0] < n)
     U = np.asarray(red.T @ Phi)                                                               # of the energy ½ each
-    errors = _stress_errors(solution, name, held, lam, U)
+    errors = _stress_errors(grows, name, lam, U, None if held is None else (solution, held))
     largest = np.linalg.norm(U[:m.n].reshape(m.mesh.n_nodes, m.dim, U.shape[1]), axis=1).max(axis=0, initial=0.0)
     U = U / np.where(largest > 0.0, largest, 1.0)
     errors += [_shape_error(m, U[:, i]) for i in range(U.shape[1])]
@@ -352,7 +359,22 @@ def _shape_error(m: ElasticModel, u: np.ndarray) -> float:
     return float(estimate_error(s, name).relative ** 2)
 
 
-def _stress_errors(solution: ModelSolution, case: str, held: str | None, lam: np.ndarray, U: np.ndarray) -> np.ndarray:
+def _increment(solution: ModelSolution, case: str, K: sp.csr_matrix, fact: Factorization) -> ModelSolution:
+    """The solution for one more load on a part that has the stiffness ``K`` already, with the factors of K."""
+    red, weights = solution.reduction, solution.made_of[case]
+    names = [k for k in solution.names if solution.made_of[k] == {k: 1.0}]                          # no combinations
+    at = [solution._c(k) for k in names]
+    f = red.reduce_load(K, solution.F[:, at])
+    U = red.expand(np.asarray(fact.solve(f)).reshape(f.shape))
+    U = np.broadcast_to(U if U.ndim == 2 else U[:, None], (len(solution.U), len(at)))
+    w = np.array([weights.get(k, 0.0) for k in names])
+    warm = {case: solution.thermal[case]} if case in solution.thermal else {}
+    return ModelSolution(solution.model, [case], (U @ w)[:, None], (solution.F[:, at] @ w)[:, None], K, red,
+                         solution.group, solution.info, warm, {case: weights})
+
+
+def _stress_errors(solution: ModelSolution, case: str, lam: np.ndarray, U: np.ndarray,
+                   held: tuple[ModelSolution, str] | None = None) -> np.ndarray:
     """Part by which each factor changes when the smooth stresses take the place of those of the cells; ``U`` (n_total,
     k) with φᵀ [K + G(held)] φ = 1."""
     m = solution.model
@@ -360,7 +382,7 @@ def _stress_errors(solution: ModelSolution, case: str, held: str | None, lam: np
     if not len(lam):
         return out
     d, _, g, _ = _difference(solution, case, recover_stress(solution, case))
-    there = None if held is None else _difference(solution, held, recover_stress(solution, held))[0]
+    there = None if held is None else _difference(*held, recover_stress(*held))[0]
     w = g.dV * (m.thickness if m.dim == 2 else 1.0)
     for i, f in enumerate(lam):
         ue = U[:m.n, i].reshape(-1, m.dim)[m.mesh.cells]
@@ -405,7 +427,7 @@ def mode_errors(m: ElasticModel, frequencies: np.ndarray, shapes: np.ndarray, so
                 out[i] *= float(U[:, i] @ (solution.K @ U[:, i])) / (2.0 * np.pi * f) ** 2
     if solution is not None and len(out):
         name = solution.names[solution._c(case)]
-        more = _stress_errors(solution, name, None, np.ones(len(out)), U)
+        more = _stress_errors(solution, name, np.ones(len(out)), U)
         out += 0.5 * np.divide(more, (2.0 * np.pi * np.asarray(frequencies)) ** 2, out=np.zeros(len(out)),
                                where=np.asarray(frequencies) > 0.0)
     return out
@@ -418,7 +440,7 @@ def yielded_before(solution: ModelSolution, b: Buckling, yields: Sequence[float 
     m = solution.model
     if not len(b.factors):
         return 0.0
-    s = b.factors[0] * solution.full_stress(b.case)
+    s = b.factors[0] * solution.full_stress(b.case)                # with ``held`` the stresses before it changed them
     if b.held is not None:
         s = s + solution.full_stress(b.held)
     limit = np.array([np.inf if v is None else float(v) for v in yields])[m.material_of]

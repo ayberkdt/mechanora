@@ -20,9 +20,10 @@ A run writes a folder with `report.html` (the deformed part to turn and to point
 | [`bonded_plates.yaml`](bonded_plates.yaml) | two parts of two materials, glued where they touch, with cells that do not fit | 3 288 T10 | passes |
 | [`autofrettage.yaml`](autofrettage.yaml) | body of revolution; a metal that yields; pressed to 550 MPa, released, put to work: a `history` | 32 Q9 | passes; the inside is left in compression |
 | [`rubber_bush.yaml`](rubber_bush.yaml) | rubber with large strains, a pressure that turns with its walls: a `history` with `large` | 668 T6 | passes |
+| [`strut.yaml`](strut.yaml) | slender strut with holes and a guided end: buckling factors, natural frequencies while the load acts, a limit on both | 2 142 T10 | passes; buckles at 3.6 times its load |
 | `nafems_*.yaml` | five public benchmarks with known answers: LE1, LE10, LE11, FV32, T4 ([results](../../docs/foundations/prereg/GA10_benchmarks.md)) | 233 to 5 382 | within 0.05 to 1.8 % of the converged values |
 
-**What it does not do:** contact, buckling, fatigue, creep, vibration under loads that change in time. Yielding and large displacements need a `history`; a file without one stays with an elastic part and small displacements, whatever the load. The page of every run says so, too. A limit is only ever compared with the numbers of the model.
+**What it does not do:** contact, fatigue, creep, vibration under loads that change in time, collapse of thin shells (a buckling factor is not that). Yielding and large displacements need a `history`; a file without one stays with an elastic part and small displacements, whatever the load. The page of every run says so, too. A limit is only ever compared with the numbers of the model.
 
 **How places are named.** `where: bore` is a side of the drawing, a face or a set of a mesh file; `where: [bore, left]` several of them. `{x: min}`, `{z: [0, 5]}`, `{x: [80, max]}` and `{set: bore, z: max}` choose by position, `{shape: {type: cylinder, …}}` takes what lies on the surface of a shape. With `units`, every value may carry one: `210 GPa`, `5 kN`, `7850 kg/m^3`. A formula such as `field: "0.2 * (30 - z)"` uses x, y, z and r in the units of the file.
 

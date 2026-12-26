@@ -136,7 +136,7 @@ flowchart LR
   S05["S05 Sparse spectral solver ve mod kümeleri"]:::done
   T02["T02 Nonlinear static ve yük geçmişi entegrasyonu"]:::done
   H02["H02 Thermal stress and prestress transfer"]:::partly
-  T05["T05 Buckling and prestressed equilibrium"]:::partly
+  T05["T05 Buckling and prestressed equilibrium"]:::done
   T06["T06 Postbuckling, geometric defects and limit load"]:::partly
   classDef done fill:#1f6f4a,color:#ffffff,stroke:#1f6f4a
   classDef partly fill:#d9e8df,color:#1a1a1a,stroke:#1f6f4a
@@ -229,7 +229,7 @@ flowchart LR
   M05["M05 Finite-strain inelastic & regularized damage"]:::partly
   S05["S05 Sparse spectral solver ve mod kümeleri"]:::done
   T02["T02 Nonlinear static ve yük geçmişi entegrasyonu"]:::done
-  T05["T05 Buckling and prestressed equilibrium"]:::partly
+  T05["T05 Buckling and prestressed equilibrium"]:::done
   C07["C07 Assembly ve interface sanal iş korunumu"]:::partly
   D01["D01 Shared modal/FRF on beam shell solid and prestress"]:::partly
   D02["D02 Craig–Bampton, Guyan and component mode synthesis"]:::none
@@ -308,7 +308,7 @@ flowchart LR
   S04["S04 Nonlinear Newton, line search ve continuation"]:::partly
   S05["S05 Sparse spectral solver ve mod kümeleri"]:::done
   H02["H02 Thermal stress and prestress transfer"]:::partly
-  T05["T05 Buckling and prestressed equilibrium"]:::partly
+  T05["T05 Buckling and prestressed equilibrium"]:::done
   C07["C07 Assembly ve interface sanal iş korunumu"]:::partly
   D01["D01 Shared modal/FRF on beam shell solid and prestress"]:::partly
   D02["D02 Craig–Bampton, Guyan and component mode synthesis"]:::none

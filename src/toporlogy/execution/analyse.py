@@ -119,6 +119,7 @@ def rests_on(a: Analysis, iterative: bool = False) -> list[dict[str, Any]]:
     use = {"mesh_elements": a.is_elastic, "part_analysis": a.is_elastic, "public_benchmarks": True,
            "drawn_meshes": bool(kinds & {"drawing", "extruded", "revolved"}), "filled_solids": "solid" in kinds,
            "estimated_error": bool(a.spec["loads"]), "large_models": iterative,
+           "part_stability": bool(a.spec["buckling"]) or a.spec["modes_under"] is not None,
            "heat_in_parts": a.spec["heat"] is not None, "history_newton": a.spec["history"] is not None,
            "chaboche_update": "chaboche" in laws, "finite_j2": "j2" in laws and bool(a.spec["history"]["large"]),
            "ellipticity_limits": bool(laws - set(YIELDING))}

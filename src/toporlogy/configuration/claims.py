@@ -148,6 +148,37 @@ CLAIMS: tuple[Claim, ...] = (
         "buckling are not in it.",
         (Source("cook_2002", "no record"), Source("ferrari_sigmund_2019", "no record"))),
     Claim(
+        "part_stability",
+        "A part on a general mesh buckles at the factors of closed forms and of another finite element code with the "
+        "same cells; pressures that turn with their faces and arms of loads beside the part are taken in.",
+        "(K + G(held) + lambda G(case)) phi = 0, G = integral(grad phi sigma grad phi) - (change of the loads); "
+        "(K + G) phi = omega^2 M phi",
+        P + "FD_T05_stability.md",
+        ("linear elastic, straight and at rest before it buckles", "pressures keep the value of their place"),
+        ("toporlogy.fem.mesh.stability", "toporlogy.fem.buckling:largest_inverse_factors",
+         "toporlogy.fem.mesh.history:follower_loads"),
+        (Evidence(T + "test_stability.py::test_bk2_columns", "analytic",
+                  "first factor of five kinds of columns over Euler's load with shear, worst difference", "0.19 %",
+                  P + "FD_T05_stability.md", ("T6", "Q9")),
+         Evidence(T + "test_stability.py::test_bk5_a_ring_in_water", "analytic",
+                  "ring under outer pressure: 3 E I/R^3 with turning and 4 E I/R^3 (R/R_o)^2 with straight pressure, "
+                  "worst difference", "0.09 %", P + "FD_T05_stability.md", ("T6", "Q9")),
+         Evidence(T + "test_stability.py::test_bk1_an_arm", "analytic",
+                  "energy of a turn of a part with a force beside it, relative", "1e-13", P + "FD_T05_stability.md",
+                  ("T6", "T10")),
+         Evidence(T + "test_stability.py::test_bk10_the_same_cells_in_calculix", "external_solver",
+                  "three factors under traction, weight and pressure against CalculiX, worst relative difference",
+                  "3.3e-7", P + "FD_T05_stability.md", ("T3", "T6", "T4", "T10", "H8"),
+                  shares=("the mesh file is written by this library",)),
+         Evidence(T + "test_stability.py::test_bk9_the_tangent_of_a_history_says_the_same", "internal_oracle",
+                  "negative eigenvalues of the tangent of a history with large displacements at 0.98 and 1.02 of the "
+                  "factor", "0 and 1", P + "FD_T05_stability.md", ("Q9",))),
+        "columns, a plate, rings, a narrow beam that moves sideways, a turning strip; plane and space",
+        "Not the load at which a real part collapses: it is crooked and yields. No flutter, no waves around a body of "
+        "revolution, no other phase from sector to sector. CalculiX gives twice our factors for its plane cell of four "
+        "nodes; a slab of the same cells agrees.",
+        (Source("cook_2002", "no record"),)),
+    Claim(
         "history_newton",
         "The step of the nonlinear history solver reaches equilibrium with a consistent tangent, and the state it "
         "finds does not depend on the start of the iteration.",

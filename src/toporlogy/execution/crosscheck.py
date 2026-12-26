@@ -241,7 +241,7 @@ def _all_cases(o: Outcome, folder: Path, cases: Sequence[str], edit: Callable[[s
         for b in o.buckled:
             if b.case in o.model.cases and b.case not in cases:
                 continue
-            if why := _not_there(o, b.case) or ("" if b.held is None else _not_there(o, b.held)):
+            if why := _not_there(o, b.case, True) or ("" if b.held is None else _not_there(o, b.held, False)):
                 r["left out"].append(f"buckling under {b.case!r}: {why}")
             elif len(b.factors):
                 other = run_calculix(o.model, folder / f"buckling_{b.case}", b.case, buckling=len(b.straight),
@@ -259,9 +259,15 @@ def _all_cases(o: Outcome, folder: Path, cases: Sequence[str], edit: Callable[[s
     return r
 
 
-def _not_there(o: Outcome, case: str) -> str:
-    """Why the stability under a load case is another problem in CalculiX; nothing if it is not."""
+def _not_there(o: Outcome, case: str, grows: bool | None = None) -> str:
+    """Why the stability under a load case is another problem in CalculiX; nothing if it is not. ``grows``: in a search
+    for buckling, whether it is the case that buckles the part or the one that is held."""
     m = o.model
+    if grows is not None and case in m.thermal:
+        return "it takes no temperature in a search for buckling" if grows else \
+            "in its search for buckling a part that is warm already is another problem"
+    if grows is not None and m.mesh.element == "Q4":
+        return "its factors for this cell are twice those of the same cells as a slab"
     if case not in m.cases:
         return "a combination is not handed over; give it as a load case"
     if any(a.kind == "spin" and a.case == case for a in m.acts):

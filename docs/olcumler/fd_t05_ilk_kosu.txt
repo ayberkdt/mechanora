@@ -1,0 +1,998 @@
+First run of tests/toporlogy/test_stability.py at 554645f, 2026-12-26T21:50Z, venv 3.13
+.......FFFFFFFT6 turn about z -7.646268091622302e-21 0.0
+.Q4 turn about z 5.818492354592309e-20 0.0
+.FH8 turn about x 3.2969999999990375e-07 3.2970000000000005e-07
+H8 turn about y 1.2716999999998975e-06 1.2717e-06
+H8 turn about z -3.317609298392199e-19 0.0
+.2 True 31.62747534434075 31.627475344340798
+2 True 196.12204122007898 196.1220412200797
+2 True 0.001970837102959568 0.001970837102959573
+.2 False 31.6274753443409 31.627475344340798
+2 False 196.12204122008026 196.1220412200797
+2 False 0.001970837102959575 0.001970837102959573
+.3 True 135.8544823471029 135.8544823471114
+3 True 141.37083697848425 141.37083697848936
+3 True 229.46646725985093 229.46646725984954
+.3 False 135.8544823471011 135.8544823471114
+3 False 141.37083697847993 141.37083697848936
+3 False 229.4664672598396 229.46646725984954
+.free T6 269.7561550635635 269.78878569895284 -0.00012094882040714072 estimated 7.788134438453417e-06 True
+.free Q9 269.7578722744785 269.78878569895284 -0.00011458380078432917 estimated 1.4103375277416857e-05 True
+.both pinned T6 1077.643261412288 1078.157857427307 -0.00047729190254830467 estimated 3.170833852607214e-05 True
+.both pinned Q9 1077.6708502769968 1078.157857427307 -0.0004517030107930031 estimated 5.82211518536333e-05 True
+.pinned T6 2200.1147980597552 2202.8014151794628 -0.0012196365506187412 estimated 7.04153866679524e-05 True
+.pinned Q9 2200.2409349574023 2202.8014151794628 -0.0011623745129344387 estimated 0.00012891110019419655 True
+.guided T6 4288.545250840843 4296.748322400028 -0.001909134755791908 estimated 0.0001236931124414144 True
+.guided Q9 4288.981771464167 4296.748322400028 -0.0018075415065322842 estimated 0.00022641287296327336 True
+.sways T6 1077.6384706602535 1078.157857427307 -0.00048173536321738375 estimated 3.098129499196669e-05 True
+.sways Q9 1077.6657803739024 1078.157857427307 -0.00045640538629354577 estimated 5.6234367630040516e-05 True
+.[0.99958447 0.99964414 8.8797537  8.88444832] ((0, 1), (2, 3)) True
+.[
+{
+"level": {
+"cells": 10.0
+},
+"values": {
+"weak": 1166.313341797703,
+"strong_and_weak": 4650.1337258094745,
+"third": 4844.235503303834,
+"bends_across_h": 1.0,
+"none_missed": 1.0,
+"pulled": 1.0,
+"turned_around": 1166.313342745416
+},
+"unknowns": 579,
+"model": "2ca40d937a276756",
+"seconds": 0.491
+},
+{
+"level": {
+"cells": 20.0
+},
+"values": {
+"weak": 1154.463907667687,
+"strong_and_weak": 4608.915686141561,
+"third": 4653.890402320454,
+"bends_across_h": 1.0,
+"none_missed": 1.0,
+"pulled": 1.0,
+"turned_around": 1154.4639092006896
+},
+"unknowns": 1119,
+"model": "14f873944a9815f4",
+"seconds": 1.231
+},
+{
+"level": {
+"cells": 40.0
+},
+"values": {
+"weak": 1151.7231355612223,
+"strong_and_weak": 4601.6677313994805,
+"third": 4610.107680655146,
+"bends_across_h": 1.0,
+"none_missed": 1.0,
+"pulled": 0.0,
+"turned_around": 1151.7231338367378
+},
+"unknowns": 2199,
+"model": "47f4bfb332f991c1",
+"seconds": 0.37
+}
+]
+Fplate [2352.31974531 3699.65740137] 2364.1677008309466 -0.00501147000748281 second over first 1.5727697770486082 [0.00997825 0.01935743]
+.T6 [0.9994907  4.96723115] [0.99906233 3.97417366] [0.00764828 0.01224761] ['note: a model in the plane does not see shapes that leave the plane or change along it', 'note: the first factor is 7.208 with pressures that turn with their faces and 9.143 with pressures that keep their direction; the smaller one counts']
+.Q9 [1.00024044 4.9584167 ] [0.99981315 3.96713272] [0.00342583 0.0058356 ] ['note: a model in the plane does not see shapes that leave the plane or change along it', 'note: the first factor is 7.213 with pressures that turn with their faces and 9.15 with pressures that keep their direction; the smaller one counts']
+.warm [17.01976936] 17.05058858095249
+.mast 25.0 -0.0003486427965986305
+.mast 100.0 -0.00020569615642018757
+.mast -60.0 -0.0007211878192823207
+.sideways -10.0 True 291.73129676021296 285.3649854002317 0.022309364097534035 [0.01099121]
+Fsideways -10.0 False 291.70834684721257 285.3442127342595 0.022303357940817836 [0.01068166]
+Fsideways 0.0 True 283.21589409638125 276.94556358167995 0.022641021699746355 [0.01086944]
+Fsideways 0.0 False 283.21581760706016 276.9454976422638 0.022640988996672107 [0.01060023]
+Fsideways 10.0 True 273.89925116807586 267.7156785196045 0.023097536471023306 [0.01076105]
+Fsideways 10.0 False 273.86851533317184 267.6970182704307 0.023054037368868352 [0.01051115]
+Funder 0.5 0.7071067812551114 0.7071067811865476 [5.82207896e-05] [2.91102133e-05]
+under 0.9 0.31622776488991544 0.3162277660168379 [0.00029111] [2.91102133e-05]
+under 0.99 0.09999999375240462 0.10000000000000005 [0.00291106] [2.91102133e-05]
+under -1.0 1.4142135613751532 1.4142135623730951 [1.45549246e-05] [2.91102133e-05]
+.blade 1.0 56.70859880811573 56.73042606706773 -0.0003847540105937908 at rest 52.219787152701514
+blade 2.0 66.28196706014333 66.32112730431463 -0.0005904640913537706 at rest 52.219787152701514
+.history {'below': 0, 'above': 1} 
+.FFQ4 ['5.0e-01', '5.1e-01', '8.7e-06'] [ 74.9979799  584.20114542 590.28589147]
+FFFH8 ['3.1e-07', '8.7e-03', '6.8e-06'] [ 64.36090763 139.68215657 274.85881887]
+F572 cells T6, 1417 nodes
+ring: 572 cells T6, 2834 unknowns, against CalculiX 2.21
+ok  water: displacement, largest difference of a node 1.1e-07 (limit 1e-05)
+ok  water: force, largest difference of a node 1.9e-07 (limit 1e-05)
+ok  water: mean stress of a cell, largest difference 1.6e-07 (limit 1e-05)
+ok  push: displacement, largest difference of a node 2.5e-07 (limit 1e-05)
+ok  push: force, largest difference of a node 1.5e-07 (limit 1e-05)
+ok  push: mean stress of a cell, largest difference 1.1e-07 (limit 1e-05)
+    push: handed over in finished form: traction as forces at the nodes
+ok  natural frequencies under push: natural frequencies 1 to 3, largest difference 8.2e-05 (limit 0.001)
+    natural frequencies under push: compared with its integration points for mass; ours change the result by 2e-07
+    natural frequencies under push: handed over in finished form: traction as forces at the nodes
+ok  buckling under water: buckling factors 1 to 3 (pressures that keep their direction), largest difference 1.2e-07 (limit 1e-05)
+AGREES
+written to /tmp/pytest-of-root/pytest-930/test_bk10_from_a_file_0_0/out/20261227-005023_ring_crosscheck
+.FT3 true 0.38808107274231407 estimated 0.3208275882001797
+.Q4 true 0.2951760171361306 estimated 0.23477018640853667
+.T6 true 0.011502482629000998 estimated 0.009458881168898791
+.Q9 true 0.14759991175118947 estimated 0.09738728863180715
+.{'case': 'push', 'held': None, 'factors': [4.799510966125786, 42.902464608221614, 117.58616934382846], 'errors': [0.00040051430757357347, 0.0008864237090155973, 0.001851524040480901], 'together': [[1], [2], [3]], 'reverse': None, 'counted': True, 'turning pressure': None, 'straight pressure': None} {'case': 'all', 'held': 'pull', 'factors': [5.799510807545298, 43.90245335619418], 'errors': [0.0004060412511505197, 0.0008902510124651632], 'together': [[1], [2]], 'reverse': None, 'counted': True, 'turning pressure': None, 'straight pressure': None} {'case': 'pull', 'held': None, 'factors': [], 'errors': [], 'together': [], 'reverse': 4.799510966277081, 'counted': None, 'turning pressure': None, 'straight pressure': None} ['PASS', 'FAIL', 'UNVERIFIED', 'PASS', 'PASS']
+...........ring [7.26122139 7.26122139] [7.2132724] ((0, 1),) True
+F
+=================================== FAILURES ===================================
+___________________ test_bk1_a_body_in_a_fluid_may_turn[T3] ____________________
+
+element = 'T3'
+
+    @pytest.mark.parametrize("element", CELLS)
+    def test_bk1_a_body_in_a_fluid_may_turn(element):
+        """The same pressure from all sides: turning the body costs nothing if the pressure turns with it, and sets
+        2 p V free (θ² per plane of the turn) if it keeps its direction."""
+        m = ElasticModel(uneven(element), STEEL, plane="strain")
+        dim, X = m.dim, m.mesh.points
+        faces = ["left", "right", "bottom", "top"] + (["back", "front"] if dim == 3 else [])
+>       m.pressure(faces, 5.0, case="sea")
+
+tests/toporlogy/test_stability.py:74: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/toporlogy/fem/mesh/model.py:569: in pressure
+    f = self.facets(where)
+        ^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <toporlogy.fem.mesh.model.ElasticModel object at 0x7f63e7600c00>
+where = ['left', 'right', 'bottom', 'top']
+
+    def facets(self, where: Where) -> np.ndarray:
+        """(cell, facet) pairs on the boundary."""
+        m = self.mesh
+        if isinstance(where, str):
+            if where in m.facet_sets:
+                f = m.facet_sets[where]
+            elif where in m.node_sets:
+                raise ModelError(f"{where!r} is a set of nodes without faces; this condition needs a face")
+            else:
+                raise ModelError(f"no face {where!r}; the mesh has {', '.join(sorted(m.facet_sets)) or 'none'}")
+        elif callable(where):
+            f = m.facets_where(where)
+        else:
+>           f = np.asarray(where, np.int64).reshape(-1, 2)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           ValueError: invalid literal for int() with base 10: 'left'
+
+src/toporlogy/fem/mesh/model.py:163: ValueError
+___________________ test_bk1_a_body_in_a_fluid_may_turn[T6] ____________________
+
+element = 'T6'
+
+    @pytest.mark.parametrize("element", CELLS)
+    def test_bk1_a_body_in_a_fluid_may_turn(element):
+        """The same pressure from all sides: turning the body costs nothing if the pressure turns with it, and sets
+        2 p V free (θ² per plane of the turn) if it keeps its direction."""
+        m = ElasticModel(uneven(element), STEEL, plane="strain")
+        dim, X = m.dim, m.mesh.points
+        faces = ["left", "right", "bottom", "top"] + (["back", "front"] if dim == 3 else [])
+>       m.pressure(faces, 5.0, case="sea")
+
+tests/toporlogy/test_stability.py:74: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/toporlogy/fem/mesh/model.py:569: in pressure
+    f = self.facets(where)
+        ^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <toporlogy.fem.mesh.model.ElasticModel object at 0x7f63e7601260>
+where = ['left', 'right', 'bottom', 'top']
+
+    def facets(self, where: Where) -> np.ndarray:
+        """(cell, facet) pairs on the boundary."""
+        m = self.mesh
+        if isinstance(where, str):
+            if where in m.facet_sets:
+                f = m.facet_sets[where]
+            elif where in m.node_sets:
+                raise ModelError(f"{where!r} is a set of nodes without faces; this condition needs a face")
+            else:
+                raise ModelError(f"no face {where!r}; the mesh has {', '.join(sorted(m.facet_sets)) or 'none'}")
+        elif callable(where):
+            f = m.facets_where(where)
+        else:
+>           f = np.asarray(where, np.int64).reshape(-1, 2)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           ValueError: invalid literal for int() with base 10: 'left'
+
+src/toporlogy/fem/mesh/model.py:163: ValueError
+___________________ test_bk1_a_body_in_a_fluid_may_turn[Q4] ____________________
+
+element = 'Q4'
+
+    @pytest.mark.parametrize("element", CELLS)
+    def test_bk1_a_body_in_a_fluid_may_turn(element):
+        """The same pressure from all sides: turning the body costs nothing if the pressure turns with it, and sets
+        2 p V free (θ² per plane of the turn) if it keeps its direction."""
+        m = ElasticModel(uneven(element), STEEL, plane="strain")
+        dim, X = m.dim, m.mesh.points
+        faces = ["left", "right", "bottom", "top"] + (["back", "front"] if dim == 3 else [])
+>       m.pressure(faces, 5.0, case="sea")
+
+tests/toporlogy/test_stability.py:74: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/toporlogy/fem/mesh/model.py:569: in pressure
+    f = self.facets(where)
+        ^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <toporlogy.fem.mesh.model.ElasticModel object at 0x7f63e76029c0>
+where = ['left', 'right', 'bottom', 'top']
+
+    def facets(self, where: Where) -> np.ndarray:
+        """(cell, facet) pairs on the boundary."""
+        m = self.mesh
+        if isinstance(where, str):
+            if where in m.facet_sets:
+                f = m.facet_sets[where]
+            elif where in m.node_sets:
+                raise ModelError(f"{where!r} is a set of nodes without faces; this condition needs a face")
+            else:
+                raise ModelError(f"no face {where!r}; the mesh has {', '.join(sorted(m.facet_sets)) or 'none'}")
+        elif callable(where):
+            f = m.facets_where(where)
+        else:
+>           f = np.asarray(where, np.int64).reshape(-1, 2)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           ValueError: invalid literal for int() with base 10: 'left'
+
+src/toporlogy/fem/mesh/model.py:163: ValueError
+___________________ test_bk1_a_body_in_a_fluid_may_turn[Q9] ____________________
+
+element = 'Q9'
+
+    @pytest.mark.parametrize("element", CELLS)
+    def test_bk1_a_body_in_a_fluid_may_turn(element):
+        """The same pressure from all sides: turning the body costs nothing if the pressure turns with it, and sets
+        2 p V free (θ² per plane of the turn) if it keeps its direction."""
+        m = ElasticModel(uneven(element), STEEL, plane="strain")
+        dim, X = m.dim, m.mesh.points
+        faces = ["left", "right", "bottom", "top"] + (["back", "front"] if dim == 3 else [])
+>       m.pressure(faces, 5.0, case="sea")
+
+tests/toporlogy/test_stability.py:74: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/toporlogy/fem/mesh/model.py:569: in pressure
+    f = self.facets(where)
+        ^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <toporlogy.fem.mesh.model.ElasticModel object at 0x7f63e7602250>
+where = ['left', 'right', 'bottom', 'top']
+
+    def facets(self, where: Where) -> np.ndarray:
+        """(cell, facet) pairs on the boundary."""
+        m = self.mesh
+        if isinstance(where, str):
+            if where in m.facet_sets:
+                f = m.facet_sets[where]
+            elif where in m.node_sets:
+                raise ModelError(f"{where!r} is a set of nodes without faces; this condition needs a face")
+            else:
+                raise ModelError(f"no face {where!r}; the mesh has {', '.join(sorted(m.facet_sets)) or 'none'}")
+        elif callable(where):
+            f = m.facets_where(where)
+        else:
+>           f = np.asarray(where, np.int64).reshape(-1, 2)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           ValueError: invalid literal for int() with base 10: 'left'
+
+src/toporlogy/fem/mesh/model.py:163: ValueError
+___________________ test_bk1_a_body_in_a_fluid_may_turn[T4] ____________________
+
+element = 'T4'
+
+    @pytest.mark.parametrize("element", CELLS)
+    def test_bk1_a_body_in_a_fluid_may_turn(element):
+        """The same pressure from all sides: turning the body costs nothing if the pressure turns with it, and sets
+        2 p V free (θ² per plane of the turn) if it keeps its direction."""
+        m = ElasticModel(uneven(element), STEEL, plane="strain")
+        dim, X = m.dim, m.mesh.points
+        faces = ["left", "right", "bottom", "top"] + (["back", "front"] if dim == 3 else [])
+>       m.pressure(faces, 5.0, case="sea")
+
+tests/toporlogy/test_stability.py:74: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/toporlogy/fem/mesh/model.py:569: in pressure
+    f = self.facets(where)
+        ^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <toporlogy.fem.mesh.model.ElasticModel object at 0x7f63e7601bf0>
+where = ['left', 'right', 'bottom', 'top', 'back', 'front']
+
+    def facets(self, where: Where) -> np.ndarray:
+        """(cell, facet) pairs on the boundary."""
+        m = self.mesh
+        if isinstance(where, str):
+            if where in m.facet_sets:
+                f = m.facet_sets[where]
+            elif where in m.node_sets:
+                raise ModelError(f"{where!r} is a set of nodes without faces; this condition needs a face")
+            else:
+                raise ModelError(f"no face {where!r}; the mesh has {', '.join(sorted(m.facet_sets)) or 'none'}")
+        elif callable(where):
+            f = m.facets_where(where)
+        else:
+>           f = np.asarray(where, np.int64).reshape(-1, 2)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           ValueError: invalid literal for int() with base 10: 'left'
+
+src/toporlogy/fem/mesh/model.py:163: ValueError
+___________________ test_bk1_a_body_in_a_fluid_may_turn[T10] ___________________
+
+element = 'T10'
+
+    @pytest.mark.parametrize("element", CELLS)
+    def test_bk1_a_body_in_a_fluid_may_turn(element):
+        """The same pressure from all sides: turning the body costs nothing if the pressure turns with it, and sets
+        2 p V free (θ² per plane of the turn) if it keeps its direction."""
+        m = ElasticModel(uneven(element), STEEL, plane="strain")
+        dim, X = m.dim, m.mesh.points
+        faces = ["left", "right", "bottom", "top"] + (["back", "front"] if dim == 3 else [])
+>       m.pressure(faces, 5.0, case="sea")
+
+tests/toporlogy/test_stability.py:74: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/toporlogy/fem/mesh/model.py:569: in pressure
+    f = self.facets(where)
+        ^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <toporlogy.fem.mesh.model.ElasticModel object at 0x7f63e7603240>
+where = ['left', 'right', 'bottom', 'top', 'back', 'front']
+
+    def facets(self, where: Where) -> np.ndarray:
+        """(cell, facet) pairs on the boundary."""
+        m = self.mesh
+        if isinstance(where, str):
+            if where in m.facet_sets:
+                f = m.facet_sets[where]
+            elif where in m.node_sets:
+                raise ModelError(f"{where!r} is a set of nodes without faces; this condition needs a face")
+            else:
+                raise ModelError(f"no face {where!r}; the mesh has {', '.join(sorted(m.facet_sets)) or 'none'}")
+        elif callable(where):
+            f = m.facets_where(where)
+        else:
+>           f = np.asarray(where, np.int64).reshape(-1, 2)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           ValueError: invalid literal for int() with base 10: 'left'
+
+src/toporlogy/fem/mesh/model.py:163: ValueError
+___________________ test_bk1_a_body_in_a_fluid_may_turn[H8] ____________________
+
+element = 'H8'
+
+    @pytest.mark.parametrize("element", CELLS)
+    def test_bk1_a_body_in_a_fluid_may_turn(element):
+        """The same pressure from all sides: turning the body costs nothing if the pressure turns with it, and sets
+        2 p V free (θ² per plane of the turn) if it keeps its direction."""
+        m = ElasticModel(uneven(element), STEEL, plane="strain")
+        dim, X = m.dim, m.mesh.points
+        faces = ["left", "right", "bottom", "top"] + (["back", "front"] if dim == 3 else [])
+>       m.pressure(faces, 5.0, case="sea")
+
+tests/toporlogy/test_stability.py:74: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/toporlogy/fem/mesh/model.py:569: in pressure
+    f = self.facets(where)
+        ^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <toporlogy.fem.mesh.model.ElasticModel object at 0x7f63e7603ac0>
+where = ['left', 'right', 'bottom', 'top', 'back', 'front']
+
+    def facets(self, where: Where) -> np.ndarray:
+        """(cell, facet) pairs on the boundary."""
+        m = self.mesh
+        if isinstance(where, str):
+            if where in m.facet_sets:
+                f = m.facet_sets[where]
+            elif where in m.node_sets:
+                raise ModelError(f"{where!r} is a set of nodes without faces; this condition needs a face")
+            else:
+                raise ModelError(f"no face {where!r}; the mesh has {', '.join(sorted(m.facet_sets)) or 'none'}")
+        elif callable(where):
+            f = m.facets_where(where)
+        else:
+>           f = np.asarray(where, np.int64).reshape(-1, 2)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           ValueError: invalid literal for int() with base 10: 'left'
+
+src/toporlogy/fem/mesh/model.py:163: ValueError
+_________________________ test_bk1_a_turning_body[T10] _________________________
+
+element = 'T10'
+
+    @pytest.mark.parametrize("element", ["T6", "Q4", "T10", "H8"])
+    def test_bk1_a_turning_body(element):
+        """In a part that turns with ω, K + G of a small turn w about any axis through the centre is
+        ω² ∫ρ [(w × x)·P… ] in closed form: nothing about the axis itself, ω² (∫ρ x² − ∫ρ z²) for a tilt."""
+        flat = element in ("T6", "Q4")
+        mesh = rectangle(4, 2, 6.0, 4.0, element) if flat else box(3, 2, 2, 6.0, 4.0, 3.0, element)
+        mesh = replace(mesh, points=mesh.points - 0.5 * (mesh.points.max(axis=0) + mesh.points.min(axis=0)))
+        rho, omega = 7.85e-9, 2.0e5
+        m = ElasticModel(mesh, STEEL).spin(omega, case="spin")
+        X, dim = mesh.points, m.dim
+        m.fix([int(np.argmin(np.linalg.norm(X, axis=1)))])
+        m.fix([int(np.argmax(X[:, 0]))], "y" if dim == 2 else "yz")
+        if dim == 3:
+            m.fix([int(np.argmax(X[:, 1]))], "z")
+>       s = m.solve()
+            ^^^^^^^^^
+
+tests/toporlogy/test_stability.py:105: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/toporlogy/fem/mesh/model.py:910: in solve
+    self.check_motions()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <toporlogy.fem.mesh.model.ElasticModel object at 0x7f63e74c0f30>
+
+    def check_motions(self) -> None:
+        """Raise :class:`~toporlogy.fem.mechanisms.MechanismError` when a piece can move as a rigid body."""
+        n_piece, lab = self.mesh.components()
+        cols, what = [], []
+        for c in range(n_piece):
+            nodes = np.unique(self.mesh.cells[lab == c])
+            R = rigid_modes(self.mesh.points[nodes], self.dim)
+            R = R[:, 1:2] if self.around else R
+            V = np.zeros((self.n_total, R.shape[1]))
+            V[(self.dim * nodes[:, None] + np.arange(self.dim)).ravel()] = R
+            cols.append(V)
+            what += [(c, nodes)] * R.shape[1]
+        extra = np.arange(self.n, self.n_total)
+        if len(extra):
+            V = np.zeros((self.n_total, len(extra)))
+            V[extra, np.arange(len(extra))] = 1.0
+            cols.append(V)
+        V = np.hstack(cols)
+        V = V / np.linalg.norm(V, axis=0)
+        parts = [np.zeros((1, V.shape[1]))]
+        if self.rows:
+            C = sp.vstack([r.C for r in self.rows]).tocsr()
+            size = np.maximum(np.asarray(np.sqrt(C.multiply(C).sum(axis=1))).ravel(), 1e-300)
+            A = np.asarray((sp.diags(1.0 / size) @ C) @ V)
+            parts.append(A * np.sqrt(self.n_total / max(1, len(A))))
+        for S in self.springs_K:
+            S = S.copy()
+            S.resize((self.n_total, self.n_total))
+            A = np.asarray(S @ V)
+            parts.append(A / max(float(np.abs(S.data).max(initial=0.0)), 1e-300))
+        A = np.vstack(parts)
+        _, sv, Vt = np.linalg.svd(np.linalg.qr(A, mode="r") if len(A) > A.shape[1] else A, full_matrices=True)
+        sv = np.concatenate([sv, np.zeros(V.shape[1] - len(sv))])
+        free = Vt[sv < 1e-7 * max(1.0, float(sv.max(initial=0.0)))]
+        if not len(free):
+            return
+        u = V @ free[-1]
+        text = []
+        for c in range(n_piece):
+            nodes = np.unique(self.mesh.cells[lab == c])
+            U = u[:self.n].reshape(-1, self.dim)[nodes]
+            if np.abs(U).max() > 1e-6 * np.abs(u).max():
+                text.append(_describe(self.mesh.points[nodes], U, c, n_piece))
+>       raise MechanismError(f"the model can move without strain ({len(free)} way{'s' if len(free) > 1 else ''}): "
+                             + ("; ".join(text) or "a reference point is not held") + ". Add supports or connections")
+E       toporlogy.fem.mechanisms.MechanismError: the model can move without strain (1 way): the body turns about the axis through (0, 0, 0) along (0.7682, -0.5121, -0.3841). Add supports or connections
+
+src/toporlogy/fem/mesh/model.py:840: MechanismError
+____________________________ test_bk3_benchmark_b03 ____________________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-930/test_bk3_benchmark_b030')
+
+    def test_bk3_benchmark_b03(tmp_path):
+        from toporlogy.configuration.benchmarks import read_manifest
+        from toporlogy.execution.benchmark_runs import run_benchmark
+        from pathlib import Path
+        r = run_benchmark(read_manifest(Path(__file__).parents[2] / "science" / "benchmarks" / "B03.yaml"))
+        print(json.dumps(r["levels"], indent=0)[:1500])
+>       assert r["state"] == "PASS", r
+               ^^^^^^^^^^
+E       KeyError: 'state'
+
+tests/toporlogy/test_stability.py:203: KeyError
+______________ test_bk7_a_narrow_beam_moves_sideways[-10.0-True] _______________
+
+a = -10.0, rigid = True
+
+    @pytest.mark.parametrize("rigid", [True, False])
+    @pytest.mark.parametrize("a", [-10.0, 0.0, 10.0])
+    def test_bk7_a_narrow_beam_moves_sideways(a, rigid):
+        assert abs(sideways(1.0, 1.0, 0.0, 1.0, 0.0, False) / 4.0126 - 1.0) < 1e-4               # Timoshenko's number
+        L, h, b = 240.0, 20.0, 2.0
+        G = 0.5 * E
+        J = h * b ** 3 / 3 * (1 - 0.630 * b / h * (1 - (b / h) ** 4 / 12))
+        P = sideways(E * h * b ** 3 / 12, G * J, E * (h * b) ** 3 / 144, L, a, rigid)
+        m = ElasticModel(box(36, 4, 1, L, h, b, "T10"), EVEN).fix("left")                             # x along, y up
+        m.remote("tip", "right", [L, h / 2 + a, b / 2], rigid=rigid).load_remote("tip", [0.0, -1.0, 0.0], case="load")
+        r = buckling(m.solve(), "load", 1)
+        print("sideways", a, rigid, r.factors[0], P, r.factors[0] / P - 1.0, r.errors)
+>       assert abs(r.factors[0] / P - 1.0) < 0.02
+E       assert np.float64(0.022309364097534035) < 0.02
+E        +  where np.float64(0.022309364097534035) = abs(((np.float64(291.73129676021296) / 285.3649854002317) - 1.0))
+
+tests/toporlogy/test_stability.py:322: AssertionError
+______________ test_bk7_a_narrow_beam_moves_sideways[-10.0-False] ______________
+
+a = -10.0, rigid = False
+
+    @pytest.mark.parametrize("rigid", [True, False])
+    @pytest.mark.parametrize("a", [-10.0, 0.0, 10.0])
+    def test_bk7_a_narrow_beam_moves_sideways(a, rigid):
+        assert abs(sideways(1.0, 1.0, 0.0, 1.0, 0.0, False) / 4.0126 - 1.0) < 1e-4               # Timoshenko's number
+        L, h, b = 240.0, 20.0, 2.0
+        G = 0.5 * E
+        J = h * b ** 3 / 3 * (1 - 0.630 * b / h * (1 - (b / h) ** 4 / 12))
+        P = sideways(E * h * b ** 3 / 12, G * J, E * (h * b) ** 3 / 144, L, a, rigid)
+        m = ElasticModel(box(36, 4, 1, L, h, b, "T10"), EVEN).fix("left")                             # x along, y up
+        m.remote("tip", "right", [L, h / 2 + a, b / 2], rigid=rigid).load_remote("tip", [0.0, -1.0, 0.0], case="load")
+        r = buckling(m.solve(), "load", 1)
+        print("sideways", a, rigid, r.factors[0], P, r.factors[0] / P - 1.0, r.errors)
+>       assert abs(r.factors[0] / P - 1.0) < 0.02
+E       assert np.float64(0.022303357940817836) < 0.02
+E        +  where np.float64(0.022303357940817836) = abs(((np.float64(291.70834684721257) / 285.3442127342595) - 1.0))
+
+tests/toporlogy/test_stability.py:322: AssertionError
+_______________ test_bk7_a_narrow_beam_moves_sideways[0.0-True] ________________
+
+a = 0.0, rigid = True
+
+    @pytest.mark.parametrize("rigid", [True, False])
+    @pytest.mark.parametrize("a", [-10.0, 0.0, 10.0])
+    def test_bk7_a_narrow_beam_moves_sideways(a, rigid):
+        assert abs(sideways(1.0, 1.0, 0.0, 1.0, 0.0, False) / 4.0126 - 1.0) < 1e-4               # Timoshenko's number
+        L, h, b = 240.0, 20.0, 2.0
+        G = 0.5 * E
+        J = h * b ** 3 / 3 * (1 - 0.630 * b / h * (1 - (b / h) ** 4 / 12))
+        P = sideways(E * h * b ** 3 / 12, G * J, E * (h * b) ** 3 / 144, L, a, rigid)
+        m = ElasticModel(box(36, 4, 1, L, h, b, "T10"), EVEN).fix("left")                             # x along, y up
+        m.remote("tip", "right", [L, h / 2 + a, b / 2], rigid=rigid).load_remote("tip", [0.0, -1.0, 0.0], case="load")
+        r = buckling(m.solve(), "load", 1)
+        print("sideways", a, rigid, r.factors[0], P, r.factors[0] / P - 1.0, r.errors)
+>       assert abs(r.factors[0] / P - 1.0) < 0.02
+E       assert np.float64(0.022641021699746355) < 0.02
+E        +  where np.float64(0.022641021699746355) = abs(((np.float64(283.21589409638125) / 276.94556358167995) - 1.0))
+
+tests/toporlogy/test_stability.py:322: AssertionError
+_______________ test_bk7_a_narrow_beam_moves_sideways[0.0-False] _______________
+
+a = 0.0, rigid = False
+
+    @pytest.mark.parametrize("rigid", [True, False])
+    @pytest.mark.parametrize("a", [-10.0, 0.0, 10.0])
+    def test_bk7_a_narrow_beam_moves_sideways(a, rigid):
+        assert abs(sideways(1.0, 1.0, 0.0, 1.0, 0.0, False) / 4.0126 - 1.0) < 1e-4               # Timoshenko's number
+        L, h, b = 240.0, 20.0, 2.0
+        G = 0.5 * E
+        J = h * b ** 3 / 3 * (1 - 0.630 * b / h * (1 - (b / h) ** 4 / 12))
+        P = sideways(E * h * b ** 3 / 12, G * J, E * (h * b) ** 3 / 144, L, a, rigid)
+        m = ElasticModel(box(36, 4, 1, L, h, b, "T10"), EVEN).fix("left")                             # x along, y up
+        m.remote("tip", "right", [L, h / 2 + a, b / 2], rigid=rigid).load_remote("tip", [0.0, -1.0, 0.0], case="load")
+        r = buckling(m.solve(), "load", 1)
+        print("sideways", a, rigid, r.factors[0], P, r.factors[0] / P - 1.0, r.errors)
+>       assert abs(r.factors[0] / P - 1.0) < 0.02
+E       assert np.float64(0.022640988996672107) < 0.02
+E        +  where np.float64(0.022640988996672107) = abs(((np.float64(283.21581760706016) / 276.9454976422638) - 1.0))
+
+tests/toporlogy/test_stability.py:322: AssertionError
+_______________ test_bk7_a_narrow_beam_moves_sideways[10.0-True] _______________
+
+a = 10.0, rigid = True
+
+    @pytest.mark.parametrize("rigid", [True, False])
+    @pytest.mark.parametrize("a", [-10.0, 0.0, 10.0])
+    def test_bk7_a_narrow_beam_moves_sideways(a, rigid):
+        assert abs(sideways(1.0, 1.0, 0.0, 1.0, 0.0, False) / 4.0126 - 1.0) < 1e-4               # Timoshenko's number
+        L, h, b = 240.0, 20.0, 2.0
+        G = 0.5 * E
+        J = h * b ** 3 / 3 * (1 - 0.630 * b / h * (1 - (b / h) ** 4 / 12))
+        P = sideways(E * h * b ** 3 / 12, G * J, E * (h * b) ** 3 / 144, L, a, rigid)
+        m = ElasticModel(box(36, 4, 1, L, h, b, "T10"), EVEN).fix("left")                             # x along, y up
+        m.remote("tip", "right", [L, h / 2 + a, b / 2], rigid=rigid).load_remote("tip", [0.0, -1.0, 0.0], case="load")
+        r = buckling(m.solve(), "load", 1)
+        print("sideways", a, rigid, r.factors[0], P, r.factors[0] / P - 1.0, r.errors)
+>       assert abs(r.factors[0] / P - 1.0) < 0.02
+E       assert np.float64(0.023097536471023306) < 0.02
+E        +  where np.float64(0.023097536471023306) = abs(((np.float64(273.89925116807586) / 267.7156785196045) - 1.0))
+
+tests/toporlogy/test_stability.py:322: AssertionError
+______________ test_bk7_a_narrow_beam_moves_sideways[10.0-False] _______________
+
+a = 10.0, rigid = False
+
+    @pytest.mark.parametrize("rigid", [True, False])
+    @pytest.mark.parametrize("a", [-10.0, 0.0, 10.0])
+    def test_bk7_a_narrow_beam_moves_sideways(a, rigid):
+        assert abs(sideways(1.0, 1.0, 0.0, 1.0, 0.0, False) / 4.0126 - 1.0) < 1e-4               # Timoshenko's number
+        L, h, b = 240.0, 20.0, 2.0
+        G = 0.5 * E
+        J = h * b ** 3 / 3 * (1 - 0.630 * b / h * (1 - (b / h) ** 4 / 12))
+        P = sideways(E * h * b ** 3 / 12, G * J, E * (h * b) ** 3 / 144, L, a, rigid)
+        m = ElasticModel(box(36, 4, 1, L, h, b, "T10"), EVEN).fix("left")                             # x along, y up
+        m.remote("tip", "right", [L, h / 2 + a, b / 2], rigid=rigid).load_remote("tip", [0.0, -1.0, 0.0], case="load")
+        r = buckling(m.solve(), "load", 1)
+        print("sideways", a, rigid, r.factors[0], P, r.factors[0] / P - 1.0, r.errors)
+>       assert abs(r.factors[0] / P - 1.0) < 0.02
+E       assert np.float64(0.023054037368868352) < 0.02
+E        +  where np.float64(0.023054037368868352) = abs(((np.float64(273.86851533317184) / 267.6970182704307) - 1.0))
+
+tests/toporlogy/test_stability.py:322: AssertionError
+___________________ test_bk10_the_same_cells_in_calculix[T3] ___________________
+
+element = 'T3'
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-930/test_bk10_the_same_cells_in_ca0')
+
+    @pytest.mark.parametrize("element", [pytest.param(e, marks=needs) for e in ("T3", "T6", "Q4", "T4", "T10", "H8")])
+    def test_bk10_the_same_cells_in_calculix(element, tmp_path):
+        """Traction, weight, pressure and warmth together, with a held tension: factors and frequencies."""
+        solid = element in ("T4", "T10", "H8")
+        mesh = box(12, 2, 2, 120.0, 12.0, 8.0, element) if solid else rectangle(24, 3, 120.0, 9.0, element)
+        m = ElasticModel(perturb(mesh, 0.1, seed=5), replace(STEEL, alpha=1.2e-5), plane="strain").fix("left")
+        e = np.eye(m.dim)
+        m.traction("right", -4.0 * e[0] + 0.02 * e[1], case="push").pressure("top", 0.05, case="push").gravity(-9.81e6 * e[1], case="push")
+        if element not in ("Q4", "H8"):                                    # it takes one mean temperature in such a cell
+            m.temperature(lambda X: 3.0 + 0.05 * X[:, 0], case="push")
+        m.traction("right", 5.0 * e[0], case="pull")
+        m = with_its_points(m)
+        s = m.solve()
+        ours = buckling(s, "push", 3)
+>       there = run_calculix(m, tmp_path / "a", "push", buckling=3).factors
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_stability.py:392: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+m = <toporlogy.fem.mesh.model.ElasticModel object at 0x7f63e2b07460>
+folder = PosixPath('/tmp/pytest-of-root/pytest-930/test_bk10_the_same_cells_in_ca0/a')
+case = 'push', modes = 0, timeout = 3600.0, threads = 1, edit = None
+own_plane_stress = False, buckling = 3, held = None
+
+    def run_calculix(m: ElasticModel, folder: str | Path, case: str = "load", modes: int = 0, timeout: float = 3600.0,
+                     threads: int = 1, edit: Callable[[str], str] | None = None, own_plane_stress: bool = False,
+                     buckling: int = 0, held: str | None = None) -> OtherRun:
+        """Hand the ``case`` over, let CalculiX solve it and read its tables (seven digits). The input file and all that the
+        program wrote stay in ``folder``. ``edit``: changes the text of the input file before the program reads it."""
+        program = calculix_program()
+        where = Path(folder)
+        where.mkdir(parents=True, exist_ok=True)
+        p, shared = hand_over(m, where, case, modes, own_plane_stress=own_plane_stress, buckling=buckling, held=held)
+        if edit is not None:
+            p.write_text(edit(p.read_text(encoding="utf-8")), encoding="utf-8")
+        env = {"OMP_NUM_THREADS": str(threads), "PATH": os.environ.get("PATH", "/usr/bin:/bin")}
+        try:
+            r = subprocess.run([program, "-i", p.stem], cwd=where, capture_output=True, text=True,  # noqa: S603, no shell
+                               timeout=timeout, env=env, check=False)
+        except subprocess.TimeoutExpired:
+            raise NotAvailable(f"CalculiX did not finish within {timeout:g} s") from None
+        (where / "ccx.log").write_text(r.stdout + r.stderr, encoding="utf-8")
+        dat = p.with_suffix(".dat")
+        if r.returncode or "*ERROR" in r.stdout or not dat.exists():
+            said = " ".join(re.findall(r"\*ERROR.*(?:\n.*){0,3}", r.stdout)[:1] or [r.stdout[-300:]])
+>           raise NotAvailable("CalculiX gave no result: " + re.sub(r"\s+", " ", said))
+E           toporlogy.execution.independent_codes.NotAvailable: CalculiX gave no result: *ERROR reading *TEMPERATURE: temperature loading is not allowed in a linear buckling step; perform a static nonlinear calculation instead
+
+src/toporlogy/execution/calculix.py:296: NotAvailable
+___________________ test_bk10_the_same_cells_in_calculix[T6] ___________________
+
+element = 'T6'
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-930/test_bk10_the_same_cells_in_ca1')
+
+    @pytest.mark.parametrize("element", [pytest.param(e, marks=needs) for e in ("T3", "T6", "Q4", "T4", "T10", "H8")])
+    def test_bk10_the_same_cells_in_calculix(element, tmp_path):
+        """Traction, weight, pressure and warmth together, with a held tension: factors and frequencies."""
+        solid = element in ("T4", "T10", "H8")
+        mesh = box(12, 2, 2, 120.0, 12.0, 8.0, element) if solid else rectangle(24, 3, 120.0, 9.0, element)
+        m = ElasticModel(perturb(mesh, 0.1, seed=5), replace(STEEL, alpha=1.2e-5), plane="strain").fix("left")
+        e = np.eye(m.dim)
+        m.traction("right", -4.0 * e[0] + 0.02 * e[1], case="push").pressure("top", 0.05, case="push").gravity(-9.81e6 * e[1], case="push")
+        if element not in ("Q4", "H8"):                                    # it takes one mean temperature in such a cell
+            m.temperature(lambda X: 3.0 + 0.05 * X[:, 0], case="push")
+        m.traction("right", 5.0 * e[0], case="pull")
+        m = with_its_points(m)
+        s = m.solve()
+        ours = buckling(s, "push", 3)
+>       there = run_calculix(m, tmp_path / "a", "push", buckling=3).factors
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_stability.py:392: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+m = <toporlogy.fem.mesh.model.ElasticModel object at 0x7f63e2b06ad0>
+folder = PosixPath('/tmp/pytest-of-root/pytest-930/test_bk10_the_same_cells_in_ca1/a')
+case = 'push', modes = 0, timeout = 3600.0, threads = 1, edit = None
+own_plane_stress = False, buckling = 3, held = None
+
+    def run_calculix(m: ElasticModel, folder: str | Path, case: str = "load", modes: int = 0, timeout: float = 3600.0,
+                     threads: int = 1, edit: Callable[[str], str] | None = None, own_plane_stress: bool = False,
+                     buckling: int = 0, held: str | None = None) -> OtherRun:
+        """Hand the ``case`` over, let CalculiX solve it and read its tables (seven digits). The input file and all that the
+        program wrote stay in ``folder``. ``edit``: changes the text of the input file before the program reads it."""
+        program = calculix_program()
+        where = Path(folder)
+        where.mkdir(parents=True, exist_ok=True)
+        p, shared = hand_over(m, where, case, modes, own_plane_stress=own_plane_stress, buckling=buckling, held=held)
+        if edit is not None:
+            p.write_text(edit(p.read_text(encoding="utf-8")), encoding="utf-8")
+        env = {"OMP_NUM_THREADS": str(threads), "PATH": os.environ.get("PATH", "/usr/bin:/bin")}
+        try:
+            r = subprocess.run([program, "-i", p.stem], cwd=where, capture_output=True, text=True,  # noqa: S603, no shell
+                               timeout=timeout, env=env, check=False)
+        except subprocess.TimeoutExpired:
+            raise NotAvailable(f"CalculiX did not finish within {timeout:g} s") from None
+        (where / "ccx.log").write_text(r.stdout + r.stderr, encoding="utf-8")
+        dat = p.with_suffix(".dat")
+        if r.returncode or "*ERROR" in r.stdout or not dat.exists():
+            said = " ".join(re.findall(r"\*ERROR.*(?:\n.*){0,3}", r.stdout)[:1] or [r.stdout[-300:]])
+>           raise NotAvailable("CalculiX gave no result: " + re.sub(r"\s+", " ", said))
+E           toporlogy.execution.independent_codes.NotAvailable: CalculiX gave no result: *ERROR reading *TEMPERATURE: temperature loading is not allowed in a linear buckling step; perform a static nonlinear calculation instead
+
+src/toporlogy/execution/calculix.py:296: NotAvailable
+___________________ test_bk10_the_same_cells_in_calculix[Q4] ___________________
+
+element = 'Q4'
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-930/test_bk10_the_same_cells_in_ca2')
+
+    @pytest.mark.parametrize("element", [pytest.param(e, marks=needs) for e in ("T3", "T6", "Q4", "T4", "T10", "H8")])
+    def test_bk10_the_same_cells_in_calculix(element, tmp_path):
+        """Traction, weight, pressure and warmth together, with a held tension: factors and frequencies."""
+        solid = element in ("T4", "T10", "H8")
+        mesh = box(12, 2, 2, 120.0, 12.0, 8.0, element) if solid else rectangle(24, 3, 120.0, 9.0, element)
+        m = ElasticModel(perturb(mesh, 0.1, seed=5), replace(STEEL, alpha=1.2e-5), plane="strain").fix("left")
+        e = np.eye(m.dim)
+        m.traction("right", -4.0 * e[0] + 0.02 * e[1], case="push").pressure("top", 0.05, case="push").gravity(-9.81e6 * e[1], case="push")
+        if element not in ("Q4", "H8"):                                    # it takes one mean temperature in such a cell
+            m.temperature(lambda X: 3.0 + 0.05 * X[:, 0], case="push")
+        m.traction("right", 5.0 * e[0], case="pull")
+        m = with_its_points(m)
+        s = m.solve()
+        ours = buckling(s, "push", 3)
+        there = run_calculix(m, tmp_path / "a", "push", buckling=3).factors
+        held = buckling(s, "push", 3, held="pull").straight
+        held_there = run_calculix(m, tmp_path / "b", "push", buckling=3, held="pull").factors
+        f = modes_under(s, "pull", 3)[0]
+        f_there = run_calculix(m, tmp_path / "c", "pull", modes=3, held="pull").frequencies
+        r = [float(np.abs(a / b[:3] - 1.0).max()) for a, b in ((ours.straight, there), (held, held_there), (f, f_there))]
+        print(element, [f"{v:.1e}" for v in r], ours.straight)
+>       assert r[0] < 1e-5 and max(r[1:]) < 1e-5 + 10 * 5.0 / E
+E       assert (0.5000001340055693 < 1e-05)
+
+tests/toporlogy/test_stability.py:399: AssertionError
+___________________ test_bk10_the_same_cells_in_calculix[T4] ___________________
+
+element = 'T4'
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-930/test_bk10_the_same_cells_in_ca3')
+
+    @pytest.mark.parametrize("element", [pytest.param(e, marks=needs) for e in ("T3", "T6", "Q4", "T4", "T10", "H8")])
+    def test_bk10_the_same_cells_in_calculix(element, tmp_path):
+        """Traction, weight, pressure and warmth together, with a held tension: factors and frequencies."""
+        solid = element in ("T4", "T10", "H8")
+        mesh = box(12, 2, 2, 120.0, 12.0, 8.0, element) if solid else rectangle(24, 3, 120.0, 9.0, element)
+        m = ElasticModel(perturb(mesh, 0.1, seed=5), replace(STEEL, alpha=1.2e-5), plane="strain").fix("left")
+        e = np.eye(m.dim)
+        m.traction("right", -4.0 * e[0] + 0.02 * e[1], case="push").pressure("top", 0.05, case="push").gravity(-9.81e6 * e[1], case="push")
+        if element not in ("Q4", "H8"):                                    # it takes one mean temperature in such a cell
+            m.temperature(lambda X: 3.0 + 0.05 * X[:, 0], case="push")
+        m.traction("right", 5.0 * e[0], case="pull")
+        m = with_its_points(m)
+        s = m.solve()
+        ours = buckling(s, "push", 3)
+>       there = run_calculix(m, tmp_path / "a", "push", buckling=3).factors
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_stability.py:392: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+m = <toporlogy.fem.mesh.model.ElasticModel object at 0x7f63e2b07130>
+folder = PosixPath('/tmp/pytest-of-root/pytest-930/test_bk10_the_same_cells_in_ca3/a')
+case = 'push', modes = 0, timeout = 3600.0, threads = 1, edit = None
+own_plane_stress = False, buckling = 3, held = None
+
+    def run_calculix(m: ElasticModel, folder: str | Path, case: str = "load", modes: int = 0, timeout: float = 3600.0,
+                     threads: int = 1, edit: Callable[[str], str] | None = None, own_plane_stress: bool = False,
+                     buckling: int = 0, held: str | None = None) -> OtherRun:
+        """Hand the ``case`` over, let CalculiX solve it and read its tables (seven digits). The input file and all that the
+        program wrote stay in ``folder``. ``edit``: changes the text of the input file before the program reads it."""
+        program = calculix_program()
+        where = Path(folder)
+        where.mkdir(parents=True, exist_ok=True)
+        p, shared = hand_over(m, where, case, modes, own_plane_stress=own_plane_stress, buckling=buckling, held=held)
+        if edit is not None:
+            p.write_text(edit(p.read_text(encoding="utf-8")), encoding="utf-8")
+        env = {"OMP_NUM_THREADS": str(threads), "PATH": os.environ.get("PATH", "/usr/bin:/bin")}
+        try:
+            r = subprocess.run([program, "-i", p.stem], cwd=where, capture_output=True, text=True,  # noqa: S603, no shell
+                               timeout=timeout, env=env, check=False)
+        except subprocess.TimeoutExpired:
+            raise NotAvailable(f"CalculiX did not finish within {timeout:g} s") from None
+        (where / "ccx.log").write_text(r.stdout + r.stderr, encoding="utf-8")
+        dat = p.with_suffix(".dat")
+        if r.returncode or "*ERROR" in r.stdout or not dat.exists():
+            said = " ".join(re.findall(r"\*ERROR.*(?:\n.*){0,3}", r.stdout)[:1] or [r.stdout[-300:]])
+>           raise NotAvailable("CalculiX gave no result: " + re.sub(r"\s+", " ", said))
+E           toporlogy.execution.independent_codes.NotAvailable: CalculiX gave no result: *ERROR reading *TEMPERATURE: temperature loading is not allowed in a linear buckling step; perform a static nonlinear calculation instead
+
+src/toporlogy/execution/calculix.py:296: NotAvailable
+__________________ test_bk10_the_same_cells_in_calculix[T10] ___________________
+
+element = 'T10'
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-930/test_bk10_the_same_cells_in_ca4')
+
+    @pytest.mark.parametrize("element", [pytest.param(e, marks=needs) for e in ("T3", "T6", "Q4", "T4", "T10", "H8")])
+    def test_bk10_the_same_cells_in_calculix(element, tmp_path):
+        """Traction, weight, pressure and warmth together, with a held tension: factors and frequencies."""
+        solid = element in ("T4", "T10", "H8")
+        mesh = box(12, 2, 2, 120.0, 12.0, 8.0, element) if solid else rectangle(24, 3, 120.0, 9.0, element)
+        m = ElasticModel(perturb(mesh, 0.1, seed=5), replace(STEEL, alpha=1.2e-5), plane="strain").fix("left")
+        e = np.eye(m.dim)
+        m.traction("right", -4.0 * e[0] + 0.02 * e[1], case="push").pressure("top", 0.05, case="push").gravity(-9.81e6 * e[1], case="push")
+        if element not in ("Q4", "H8"):                                    # it takes one mean temperature in such a cell
+            m.temperature(lambda X: 3.0 + 0.05 * X[:, 0], case="push")
+        m.traction("right", 5.0 * e[0], case="pull")
+        m = with_its_points(m)
+        s = m.solve()
+        ours = buckling(s, "push", 3)
+>       there = run_calculix(m, tmp_path / "a", "push", buckling=3).factors
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_stability.py:392: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+m = <toporlogy.fem.mesh.model.ElasticModel object at 0x7f63e2b06e00>
+folder = PosixPath('/tmp/pytest-of-root/pytest-930/test_bk10_the_same_cells_in_ca4/a')
+case = 'push', modes = 0, timeout = 3600.0, threads = 1, edit = None
+own_plane_stress = False, buckling = 3, held = None
+
+    def run_calculix(m: ElasticModel, folder: str | Path, case: str = "load", modes: int = 0, timeout: float = 3600.0,
+                     threads: int = 1, edit: Callable[[str], str] | None = None, own_plane_stress: bool = False,
+                     buckling: int = 0, held: str | None = None) -> OtherRun:
+        """Hand the ``case`` over, let CalculiX solve it and read its tables (seven digits). The input file and all that the
+        program wrote stay in ``folder``. ``edit``: changes the text of the input file before the program reads it."""
+        program = calculix_program()
+        where = Path(folder)
+        where.mkdir(parents=True, exist_ok=True)
+        p, shared = hand_over(m, where, case, modes, own_plane_stress=own_plane_stress, buckling=buckling, held=held)
+        if edit is not None:
+            p.write_text(edit(p.read_text(encoding="utf-8")), encoding="utf-8")
+        env = {"OMP_NUM_THREADS": str(threads), "PATH": os.environ.get("PATH", "/usr/bin:/bin")}
+        try:
+            r = subprocess.run([program, "-i", p.stem], cwd=where, capture_output=True, text=True,  # noqa: S603, no shell
+                               timeout=timeout, env=env, check=False)
+        except subprocess.TimeoutExpired:
+            raise NotAvailable(f"CalculiX did not finish within {timeout:g} s") from None
+        (where / "ccx.log").write_text(r.stdout + r.stderr, encoding="utf-8")
+        dat = p.with_suffix(".dat")
+        if r.returncode or "*ERROR" in r.stdout or not dat.exists():
+            said = " ".join(re.findall(r"\*ERROR.*(?:\n.*){0,3}", r.stdout)[:1] or [r.stdout[-300:]])
+>           raise NotAvailable("CalculiX gave no result: " + re.sub(r"\s+", " ", said))
+E           toporlogy.execution.independent_codes.NotAvailable: CalculiX gave no result: *ERROR reading *TEMPERATURE: temperature loading is not allowed in a linear buckling step; perform a static nonlinear calculation instead
+
+src/toporlogy/execution/calculix.py:296: NotAvailable
+___________________ test_bk10_the_same_cells_in_calculix[H8] ___________________
+
+element = 'H8'
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-930/test_bk10_the_same_cells_in_ca5')
+
+    @pytest.mark.parametrize("element", [pytest.param(e, marks=needs) for e in ("T3", "T6", "Q4", "T4", "T10", "H8")])
+    def test_bk10_the_same_cells_in_calculix(element, tmp_path):
+        """Traction, weight, pressure and warmth together, with a held tension: factors and frequencies."""
+        solid = element in ("T4", "T10", "H8")
+        mesh = box(12, 2, 2, 120.0, 12.0, 8.0, element) if solid else rectangle(24, 3, 120.0, 9.0, element)
+        m = ElasticModel(perturb(mesh, 0.1, seed=5), replace(STEEL, alpha=1.2e-5), plane="strain").fix("left")
+        e = np.eye(m.dim)
+        m.traction("right", -4.0 * e[0] + 0.02 * e[1], case="push").pressure("top", 0.05, case="push").gravity(-9.81e6 * e[1], case="push")
+        if element not in ("Q4", "H8"):                                    # it takes one mean temperature in such a cell
+            m.temperature(lambda X: 3.0 + 0.05 * X[:, 0], case="push")
+        m.traction("right", 5.0 * e[0], case="pull")
+        m = with_its_points(m)
+        s = m.solve()
+        ours = buckling(s, "push", 3)
+        there = run_calculix(m, tmp_path / "a", "push", buckling=3).factors
+        held = buckling(s, "push", 3, held="pull").straight
+        held_there = run_calculix(m, tmp_path / "b", "push", buckling=3, held="pull").factors
+        f = modes_under(s, "pull", 3)[0]
+        f_there = run_calculix(m, tmp_path / "c", "pull", modes=3, held="pull").frequencies
+        r = [float(np.abs(a / b[:3] - 1.0).max()) for a, b in ((ours.straight, there), (held, held_there), (f, f_there))]
+        print(element, [f"{v:.1e}" for v in r], ours.straight)
+>       assert r[0] < 1e-5 and max(r[1:]) < 1e-5 + 10 * 5.0 / E
+E       assert (3.109285072744328e-07 < 1e-05 and 0.008652793357324828 < (1e-05 + ((10 * 5.0) / 210000.0)))
+E        +  where 0.008652793357324828 = max([0.008652793357324828, 6.786689876747687e-06])
+
+tests/toporlogy/test_stability.py:399: AssertionError
+____________________ test_bk11_signs_sizes_and_combinations ____________________
+
+    def test_bk11_signs_sizes_and_combinations():
+        m = ElasticModel(rectangle(40, 2, 300.0, 10.0, "T6"), STEEL).fix("left")
+        m.traction("right", [-1.0, 0.0], case="push").traction("right", [1.0, 0.0], case="pull").pressure("top", 0.01, case="side")
+        s = m.solve().combined({"both": {"push": 1.0, "side": 1.0}, "twice": {"push": 2.0, "side": 2.0}, "back": {"pull": -1.0}}).combined({"again": {"twice": 0.5}})
+        one = buckling(s, "push", 2)
+        P = one.factors[0]
+        none = buckling(s, "pull", 2)
+        assert len(none.factors) == 0 and none.shapes.shape == (m.mesh.n_nodes, 2, 0) and none.counted is None
+        assert abs(none.reverse / P - 1.0) < 1e-6 and one.reverse is None
+        assert np.abs(buckling(s, "back", 2).factors / one.factors - 1.0).max() < 1e-9
+        both, twice, again = (buckling(s, k, 2) for k in ("both", "twice", "again"))
+        for a, b, f in ((both, twice, 2.0), (both, again, 1.0)):
+            assert np.abs(b.turning * f / a.turning - 1.0).max() < 1e-9 and np.abs(b.straight * f / a.straight - 1.0).max() < 1e-9
+        assert np.abs(both.turning / both.straight - 1.0).max() > 1e-6
+        # a tension that is held adds itself
+        held = buckling(s, "push", 2, held="pull")
+        assert np.abs(held.factors - (one.factors + 1.0)).max() < 1e-7 * P
+        # a stiffer part, and other units of length
+        stiff = ElasticModel(m.mesh, replace(STEEL, E=3 * E)).fix("left").traction("right", [-1.0, 0.0], case="push").solve()
+        metres = ElasticModel(replace(m.mesh, points=1e-3 * m.mesh.points), Elastic(E * 1e6, 0.3), thickness=1e-3).fix("left").traction("right", [-1.0e6, 0.0], case="push").solve()
+>       assert abs(buckling(stiff, "push", 1).factors[0] / (3 * P) - 1.0) < 1e-9
+E       assert np.float64(1.4701682093942736e-09) < 1e-09
+E        +  where np.float64(1.4701682093942736e-09) = abs(((np.float64(143.94332918219686) / (3 * np.float64(47.98110965685865))) - 1.0))
+
+tests/toporlogy/test_stability.py:439: AssertionError
+_______________________ test_bk14_two_half_rings_are_one _______________________
+
+    def test_bk14_two_half_rings_are_one():
+        """The whole ring: every shape twice, and the factor of its quarter."""
+        ring = joined(arc(100.0, 5.0, 24, 2, "Q9", np.pi, np.pi), arc(100.0, 5.0, 24, 2, "Q9", 0.0, np.pi))
+        m = ElasticModel(ring, STEEL, plane="strain")
+        X = ring.points
+        at = lambda x, y: [int(np.argmin(np.hypot(X[:, 0] - x, X[:, 1] - y)))]                                 # noqa: E731
+        m.fix(at(100, 0), "y").fix(at(-100, 0), "y").fix(at(0, 100), "x").pressure("top", 1.0, case="water")
+        b = buckling(m.solve(), "water", 2)
+        q = buckling(quarter().solve(), "water", 1)
+        print("ring", b.turning, q.turning, b.groups, b.counted)
+>       assert b.groups == ((0, 1),) and b.counted and np.abs(b.turning / q.turning[0] - 1.0).max() < 5e-3
+E       AssertionError: assert (((0, 1),) == ((0, 1),)
+E         
+E         Use -v to get more diff and True and np.float64(0.006647329069999763) < 0.005)
+E        +  where True = Buckling(case='water', held=None, factors=array([7.26122139, 7.26122139]), shapes=array([[[ 0.65762365,  0.32573089],\n...s that turn with their faces and 7.536 with pressures that keep their direction; the smaller one counts', place=None))).counted
+E        +  and   np.float64(0.006647329069999763) = <built-in method max of numpy.ndarray object at 0x7f63e2762790>()
+E        +    where <built-in method max of numpy.ndarray object at 0x7f63e2762790> = array([0.00664733, 0.00664733]).max
+E        +      where array([0.00664733, 0.00664733]) = <ufunc 'absolute'>(((array([7.26122139, 7.26122139]) / np.float64(7.213272397425342)) - 1.0))
+E        +        where <ufunc 'absolute'> = np.abs
+E        +        and   array([7.26122139, 7.26122139]) = Buckling(case='water', held=None, factors=array([7.26122139, 7.26122139]), shapes=array([[[ 0.65762365,  0.32573089],\n...s that turn with their faces and 7.536 with pressures that keep their direction; the smaller one counts', place=None))).turning
+
+tests/toporlogy/test_stability.py:584: AssertionError
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix FAILED        1 passed, 6 FAILED
+ngsolve  NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+FAILED tests/toporlogy/test_stability.py::test_bk1_a_body_in_a_fluid_may_turn[T3]
+FAILED tests/toporlogy/test_stability.py::test_bk1_a_body_in_a_fluid_may_turn[T6]
+FAILED tests/toporlogy/test_stability.py::test_bk1_a_body_in_a_fluid_may_turn[Q4]
+FAILED tests/toporlogy/test_stability.py::test_bk1_a_body_in_a_fluid_may_turn[Q9]
+FAILED tests/toporlogy/test_stability.py::test_bk1_a_body_in_a_fluid_may_turn[T4]
+FAILED tests/toporlogy/test_stability.py::test_bk1_a_body_in_a_fluid_may_turn[T10]
+FAILED tests/toporlogy/test_stability.py::test_bk1_a_body_in_a_fluid_may_turn[H8]
+FAILED tests/toporlogy/test_stability.py::test_bk1_a_turning_body[T10] - topo...
+FAILED tests/toporlogy/test_stability.py::test_bk3_benchmark_b03 - KeyError: ...
+FAILED tests/toporlogy/test_stability.py::test_bk7_a_narrow_beam_moves_sideways[-10.0-True]
+FAILED tests/toporlogy/test_stability.py::test_bk7_a_narrow_beam_moves_sideways[-10.0-False]
+FAILED tests/toporlogy/test_stability.py::test_bk7_a_narrow_beam_moves_sideways[0.0-True]
+FAILED tests/toporlogy/test_stability.py::test_bk7_a_narrow_beam_moves_sideways[0.0-False]
+FAILED tests/toporlogy/test_stability.py::test_bk7_a_narrow_beam_moves_sideways[10.0-True]
+FAILED tests/toporlogy/test_stability.py::test_bk7_a_narrow_beam_moves_sideways[10.0-False]
+FAILED tests/toporlogy/test_stability.py::test_bk10_the_same_cells_in_calculix[T3]
+FAILED tests/toporlogy/test_stability.py::test_bk10_the_same_cells_in_calculix[T6]
+FAILED tests/toporlogy/test_stability.py::test_bk10_the_same_cells_in_calculix[Q4]
+FAILED tests/toporlogy/test_stability.py::test_bk10_the_same_cells_in_calculix[T4]
+FAILED tests/toporlogy/test_stability.py::test_bk10_the_same_cells_in_calculix[T10]
+FAILED tests/toporlogy/test_stability.py::test_bk10_the_same_cells_in_calculix[H8]
+FAILED tests/toporlogy/test_stability.py::test_bk11_signs_sizes_and_combinations
+FAILED tests/toporlogy/test_stability.py::test_bk14_two_half_rings_are_one - ...
+23 failed, 51 passed in 19.09s

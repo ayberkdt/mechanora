@@ -991,16 +991,19 @@
   },
   "T05": {
    "before": "PARTIAL",
-   "now": "PARTIAL",
-   "has": "Izgarada, genel ağda (tasarım yanıtı olarak) ve katmanlı kabukta doğrusal burkulma, kaybolan mod denetimi; ön gerilmeli modal analiz",
-   "missing": "analiz dosyasında burkulma yok; doğrusal olmayan ya da ısıl dengeden sonra burkulma ve mod parça modeline bağlı değil",
+   "now": "EXISTING_VERIFIED",
+   "has": "Izgarada, genel ağda (tasarım yanıtı olarak) ve katmanlı kabukta doğrusal burkulma; parça modelinde ve analiz dosyasında burkulma katsayıları (dönen basınç, merkezkaç kuvveti, referans noktasının kolu, tekrarlı mod kümeleri, sayılmış özdeğerler, hata tahmini) ve yük altında frekanslar; geçmişte kararsız dengenin sayılması",
+   "missing": "burkulma bir geçmişin durumundan başlatılamıyor (yalnız negatif özdeğer sayılıyor); eksenel simetrik parçada çevresel dalgalar, dosyadan kiriş ve katmanlı kabuk yok; çırpınma (flutter) aranmıyor",
    "code": [
+    "fem/mesh/stability.py:buckling",
+    "fem/mesh/stability.py:modes_under",
     "fem/buckling.py:LinearBuckling",
     "optimization/mesh_responses.py:MeshBuckling",
     "fem/laminated_shell.py:LaminatedShell",
     "fem/modal_analysis.py:structural_model"
    ],
    "tests": [
+    "test_stability.py",
     "test_buckling.py",
     "test_mesh_responses.py",
     "test_laminated_shell.py",
@@ -1008,6 +1011,7 @@
     "test_buckling_geometry.py"
    ],
    "claims": [
+    "part_stability",
     "linear_buckling",
     "mesh_responses"
    ],
@@ -1016,7 +1020,9 @@
     "DY4",
     "DY8"
    ],
-   "slice": ""
+   "slice": "FD_T05_stability",
+   "decision": "PASS",
+   "result": "Analiz dosyası artık burkulma katsayısı, tutulan bir yük varken burkulma ve yük altında doğal frekans verebiliyor; hiçbir katsayının atlanmadığı sayılarak gösteriliyor. Beş kolon Euler'e %0,19, sudaki halka 3EI/R³'e %0,05 içinde; CalculiX ile beş hücrede 3e-7. Karşılaştırma yöntemde bir hata buldu: tutulan yük varken büyüyen yükün gerilmesi değişmiş rijitlikle hesaplanmalıydı (%1,6 fark), düzeltildi."
   },
   "T06": {
    "before": "PARTIAL",
