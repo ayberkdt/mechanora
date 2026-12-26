@@ -2357,6 +2357,13 @@
    "backend": "CalculiX (ccx)",
    "covers": "BK10: aynı hücrelerle burkulma katsayıları, tutulan yükle ve yük altında frekanslar, dosyadan crosscheck",
    "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_crooked_parts.py",
+   "site": "needs = [pytest.mark.calculix, pytest.mark.skipif(CCX is None, reason=\"CalculiX (ccx) not installed\")]",
+   "backend": "CalculiX (ccx)",
+   "covers": "PF4: aynı kusurlu kolon, büyük yer değiştirme",
+   "status_when_skipped": "NOT VERIFIED"
   }
  ]
 }

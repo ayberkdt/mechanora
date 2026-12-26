@@ -143,13 +143,20 @@ _ITERATE_2D, _ITERATE_3D = 600_000, 100_000
 
 
 class OnMesh:
-    """Faces and nodes of ``mesh`` by a name, by a function of the points, or as numbers."""
+    """Faces and nodes of ``mesh`` by a name, by a function of the points, or as numbers. ``drawn``: the same mesh
+    before its nodes were moved a little (a deviation from the drawn shape); places are looked up there."""
 
     mesh: Mesh
+    drawn: Mesh | None = None
+
+    @property
+    def places(self) -> Mesh:
+        """The mesh on which places are looked up."""
+        return self.mesh if self.drawn is None else self.drawn
 
     def facets(self, where: Where) -> np.ndarray:
         """(cell, facet) pairs on the boundary."""
-        m = self.mesh
+        m = self.places
         if isinstance(where, str):
             if where in m.facet_sets:
                 f = m.facet_sets[where]
@@ -166,7 +173,7 @@ class OnMesh:
         return np.asarray(f)
 
     def nodes(self, where: Where) -> np.ndarray:
-        m = self.mesh
+        m = self.places
         if isinstance(where, str):
             if where in m.node_sets:
                 n = m.node_sets[where]
@@ -193,7 +200,11 @@ class ElasticModel(OnMesh):
     kind = "spd"
 
     def __init__(self, mesh: Mesh, materials: Elastic | Mapping[str, Elastic], plane: str = "stress",
-                 thickness: float = 1.0, degree: int | None = None) -> None:
+                 thickness: float = 1.0, degree: int | None = None, drawn: Mesh | None = None) -> None:
+        if drawn is not None and not (np.array_equal(drawn.cells, mesh.cells) and drawn.points.shape
+                                      == mesh.points.shape):
+            raise ModelError("the drawn mesh has the same cells, only its nodes lie elsewhere")
+        self.drawn = drawn
         if plane not in PLANES:
             raise ModelError(f"plane: {' | '.join(PLANES)}, got {plane!r}")
         self.mesh, self.plane, self.thickness, self.dim = mesh, plane, float(thickness), mesh.dim

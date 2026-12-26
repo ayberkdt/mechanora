@@ -63,6 +63,11 @@ limit asks for the smallest one that is allowed: ``{buckling: push, lower: 3}``.
 of the part without loads, ``modes: {number: 4, under: pull}`` those while a case acts
 (:mod:`toporlogy.fem.mesh.stability`).
 
+**A part that is not straight.** ``imperfection: [{case: push, shape: 1, size: 0.5 mm}]`` moves the drawn part by its
+first buckling shape under a load case, 0.5 mm where it moves most, before a history with ``large: true`` starts. The
+history then ends at the load that the crooked part does not carry any more
+(:func:`toporlogy.fem.mesh.stability.deviated`).
+
 **Strength.** ``material: {…, strength: {tension: 240 MPa, compression: 820 MPa}}`` and a limit ``{failure:
 mohr_coulomb, safety: 2}`` compare every place with the strengths of its own material. The value is the index of
 :mod:`toporlogy.optimization.strength`: 1 where the material fails, and its inverse the factor by which the loads may
@@ -134,7 +139,7 @@ _L, _P = "length", "force/length^2"
 
 ANALYSIS_KEYS = ("name", "schema_version", "units", "part", "parts", "plane", "thickness", "mesh", "material",
                  "materials", "points", "supports", "connections", "heat", "loads", "combinations", "history", "solve",
-                 "modes", "buckling", "results", "limits", "output")
+                 "modes", "buckling", "imperfection", "results", "limits", "output")
 
 
 STRESSES = ("von_mises", "tresca", "max_principal", "min_principal", "mean", "xx", "yy", "zz", "yz", "xz", "xy")
@@ -257,6 +262,8 @@ _HISTORY = _table(_p("loads", None, Table(None, "course")), _p("step", ..., POSI
 _MODES = _table(_p("number", ..., Number(least=1, most=MODES, whole=True)), _p("under", None, _TEXT))
 _BUCKLING = _table(_p("case", None, _TEXT), _p("held", None, _TEXT),
                    _p("modes", 2, Number(least=1, most=100, whole=True)))
+_IMPERFECTION = _table(_p("case", None, _TEXT), _p("held", None, _TEXT),
+                       _p("shape", 1, Number(least=1, most=50, whole=True)), _p("size", ..., _ANY, _L))
 _OUTPUT = _table(_p("folder", "runs", _TEXT), _p("vtu", True, bool), _p("report", True, bool))
 _LAYER = _table(_p("height", ..., POSITIVE, _L), _p("n", 1, _COUNT), _p("regions", None, Words()))
 LIMITS = {
@@ -296,6 +303,7 @@ RESULTS = {
 SECTIONS = {"mesh": _MESH, "material": _MATERIAL, "strength": _STRENGTH, "points": _POINT, "heat": _HEAT,
             "source": _SOURCE,
             "layers": _LAYER, "history": _HISTORY, "course": _COURSE, "modes": _MODES, "buckling": _BUCKLING,
+            "imperfection": _IMPERFECTION,
             "solve": _SOLVE, "output": _OUTPUT}
 """Entries without a type."""
 
@@ -481,8 +489,9 @@ class Analysis:
                     raise MeshProblem(str(e), f"connections.{i}") from e
         return whole
 
-    def setup(self, mesh: Mesh) -> ElasticModel:
-        """The model on a mesh: materials, supports, connections, loads."""
+    def setup(self, mesh: Mesh, drawn: Mesh | None = None) -> ElasticModel:
+        """The model on a mesh: materials, supports, connections, loads. ``drawn``: the mesh before a deviation of the
+        shape, on which the places of the file are looked up."""
         s = self.spec
         only_heat = not self.is_elastic
         mats = {k: Elastic(E=1.0, nu=0.0) if only_heat else
@@ -490,7 +499,7 @@ class Analysis:
         one = len(mats) == 1 and "" in mats
         step = "material" if one else "materials"
         try:
-            m = ElasticModel(mesh, mats[""] if one else mats, plane=s["plane"], thickness=s["thickness"])
+            m = ElasticModel(mesh, mats[""] if one else mats, plane=s["plane"], thickness=s["thickness"], drawn=drawn)
             if s["heat"] is not None:
                 step = "heat"
                 m.heat = self.heat_model(mesh).solve()
@@ -688,7 +697,7 @@ def place_text(on: Any) -> str:
 
 def select(model: OnMesh, on: Any, faces: bool) -> Any:
     """Facets (nf, 2) or, with ``faces`` False, nodes of a place (module notes)."""
-    mesh = model.mesh
+    mesh = model.places
     if isinstance(on, str):
         return model.facets(on) if faces else model.nodes(on)
     if isinstance(on, list | tuple):
@@ -1045,6 +1054,7 @@ def _rest(raw: Mapping[str, Any], a: Analysis, errors: list[tuple[str, str]], co
         errors.append(("modes", "every material needs a density (rho)"))
     out["buckling"] = _read_buckling(entries("buckling"), out["plane"], both, errors)
     out["history"] = _read_history(raw, out, cases, errors)
+    out["imperfection"] = _read_imperfection(entries("imperfection"), out, cases, errors)
     names = both if out["history"] is None else list(out["history"].get("report") or [])
     if out["loads"] or bolts or out["modes"]:
         for name, m in out["materials"].items():
@@ -1138,6 +1148,31 @@ def _read_buckling(given: list[Any], plane: str, cases: list[str], errors: list[
                            "name"))
         out.append(q)
     return out
+
+
+def _read_imperfection(given: list[Any], out: Mapping[str, Any], cases: list[str], errors: list[tuple[str, str]]
+                       ) -> list[dict[str, Any]]:
+    """The section ``imperfection``: deviations from the drawn shape in the form of buckling shapes."""
+    got: list[dict[str, Any]] = []
+    if given and not (out["history"] and out["history"].get("large")):
+        errors.append(("imperfection", "needs a history with large: true; small displacements do not feel it"))
+    for i, v in enumerate(given):
+        path = f"imperfection.{i}"
+        q = read_mapping(v, _IMPERFECTION, path, errors)
+        if not q:
+            continue
+        if q.get("case") is None and len(cases) == 1:
+            q["case"] = cases[0]
+        elif q.get("case") is None:
+            errors.append((join(path, "case"), f"is missing; there are {', '.join(cases) or 'no loads'}"))
+        errors += [(join(path, k), f'no load case "{q[k]}"{suggest(q[k], cases)}') for k in ("case", "held")
+                   if q.get(k) is not None and q[k] not in cases]
+        if q.get("held") is not None and q["held"] == q.get("case"):
+            errors.append((join(path, "held"), "a load case cannot grow and be held at the same time"))
+        if q.get("size") == 0.0:
+            errors.append((join(path, "size"), "is zero"))
+        got.append(q)
+    return got
 
 
 def _read_law(m: dict[str, Any], path: str, errors: list[tuple[str, str]]) -> None:

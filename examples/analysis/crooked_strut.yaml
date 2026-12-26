@@ -1,0 +1,25 @@
+# A steel strut that is 1 mm crooked over its length of 500 mm: does it carry 1.5 times its load? The buckling factor of
+# the straight strut does not say so; this follows the crooked one, with a metal that yields, up to that load.
+#   python -m toporlogy analyse examples/analysis/crooked_strut.yaml
+name: crooked_strut
+units: {length: mm, force: N}
+part: {type: rectangle, size: [500, 20], cells: [50, 4]}
+thickness: 30
+mesh: {element: Q9}
+material: {E: 210 GPa, nu: 0.3, yield: 235 MPa, law: {type: j2, hardening: 1 GPa}}
+supports:
+  - {type: fixed, where: left}
+  - {type: fixed, where: right, components: y, name: guide}            # the pushed end stays on its line
+loads:
+  push: [{type: traction, where: right, value: [-100 MPa, 0]}]
+imperfection: [{case: push, size: 1 mm}]
+history:
+  loads: {push: {table: [[0, 0], [1.5, 1.5]]}}                          # the full load at the time 1, and on to 1.5
+  step: 0.1
+  report: {at work: 1, with margin: 1.5}
+  large: true
+results:
+  - {displacement: y, take: max}
+limits:
+  - {stress: von_mises, upper: 235 MPa, cases: [at work], safety: 1.1}
+  - {strain: plastic, upper: 0.002}

@@ -32,8 +32,9 @@ The two quadratic criteria are solved for the strength ratio R (failure at R·σ
 Raghava form divides by c), whose reciprocal in the rationalised form above is smooth and has no cancellation.
 Drucker-Prager and Raghava reduce to von Mises for σc = σt, Mohr-Coulomb to Tresca (but for tension from all sides).
 Drucker-Prager and Mohr-Coulomb are laid through the same two uniaxial strengths and agree there; elsewhere they
-differ: in pure shear the cone of Drucker-Prager allows 2/√3 times as much. The paraboloid is the form associated with
-Raghava, Caddell & Yeh (1973) for polymers (citation from memory, not checked); Tsai-Wu: Tsai & Wu (1971) (repository
+differ: in pure shear the cone of Drucker-Prager allows 2/√3 times as much, and for σc ≥ 3 σt it is open, so that
+pressure from two sides never makes it fail. The paraboloid is the form associated with Raghava, Caddell & Yeh (1973)
+for polymers (citation from memory, not checked); Tsai-Wu: Tsai & Wu (1971) (repository
 record ``tsai_wu_1971``; text not read). The formulas are written from the criteria's definitions and verified in
 ``tests/toporlogy/test_strength.py`` and ``test_failure_limits.py`` (index 1 on the uniaxial, shear and biaxial
 reference states, homogeneity, symmetry under rotation for the isotropic criteria, gradients).

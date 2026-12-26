@@ -72,7 +72,15 @@ from toporlogy.fem.mesh.recovery import (
     spread_of,
     von_mises_of,
 )
-from toporlogy.fem.mesh.stability import Buckling, buckling, mode_errors, modes_under, yielded_before
+from toporlogy.fem.mesh.kernels import DegenerateElementError, InvertedElementError
+from toporlogy.fem.mesh.stability import (
+    Buckling,
+    buckling,
+    deviated,
+    mode_errors,
+    modes_under,
+    yielded_before,
+)
 from toporlogy.optimization.strength import Criterion
 from toporlogy.solvers.amg import IterationError
 
@@ -167,9 +175,10 @@ class Outcome:
 
     def __init__(self, analysis: Analysis, solution: ModelSolution | None, model: ElasticModel,
                  adapted: Adapted | None, frequencies: np.ndarray, shapes: np.ndarray, seconds: float,
-                 buckled: Sequence[Buckling] = ()) -> None:
+                 buckled: Sequence[Buckling] = (), crooked: Sequence[dict[str, Any]] = ()) -> None:
         self.analysis, self.solution, self.model, self.adapted = analysis, solution, model, adapted
         self.frequencies, self.shapes, self.buckled = frequencies, shapes, list(buckled)
+        self.crooked = list(crooked)
         self.stress: dict[str, RecoveredStress] = {}
         self.lines: dict[tuple[Any, ...], tuple[LineStress, ...]] = {}
         self.strain: dict[str, np.ndarray] = {}
@@ -324,6 +333,12 @@ class Outcome:
             if h is not None:
                 findings += check_history(h)
                 out["history"] = self._history(h)
+                if self.crooked:
+                    out["imperfection"] = self.crooked
+                    findings += [Finding("note", "deviation", f"the deviation has the shape {q['shape']} of "
+                                         f"{q['case']!r}; shapes {', '.join(map(str, q['together']))} buckle at the "
+                                         "same load, and another mixture of them can carry less")
+                                 for q in self.crooked if len(q["together"]) > 1]
                 for case in h.names:
                     state = h.state(case)
                     out["cases"][case].update({"time": state.t, "work": state.work, "energy imbalance":
@@ -390,6 +405,7 @@ class Outcome:
         return {"large": h.large, "stopped": h.stopped or None, "steps": len(h.log),
                 "iterations": sum(q["iterations"] for q in h.log), "rejected": sum(q["rejected"] for q in h.log),
                 "times": {k: s.t for k, s in h.states.items()},
+                "factors at the end": {k: c(h.log[-1]["t"]) for k, c in zip(h.part.cases, h.part.courses, strict=True)},
                 "log": [{**q, "outside": [str(x) for x in q["outside"]],
                          **{k: None if q[k] != q[k] else q[k] for k in ("stored", "dissipated")}} for q in h.log]}
 
@@ -723,6 +739,7 @@ def run_analysis(a: Analysis, say: Callable[[str], None] = lambda s: None) -> Ou
     a.check_size()
     t0 = time.perf_counter()
     s, adapted = a.spec["solve"], None
+    crooked: list[dict[str, Any]] = []
     loaded = bool(a.spec["loads"]) or any(c["type"] == "bolt" for c in a.spec["connections"])
     if loaded and s["error"] is not None:
         adapted = adapt(a.mesher, a.setup, a.size, error=s["error"], peak=s["peak"], watch=_watched(a),
@@ -734,6 +751,8 @@ def run_analysis(a: Analysis, say: Callable[[str], None] = lambda s: None) -> Ou
         mesh = a.mesher()
         say(f"{mesh.n_cells} cells {mesh.element}, {mesh.n_nodes} nodes")
         model = a.setup(mesh)
+        if a.spec["imperfection"]:
+            model, crooked = _crooked(a, model)
         h = a.spec["history"]
         solution = None if not loaded else model.solve(s["method"]) if h is None else a.part_history(model).run(
             a.courses(), h["step"], h["report"], h["smallest"])
@@ -750,7 +769,25 @@ def run_analysis(a: Analysis, say: Callable[[str], None] = lambda s: None) -> Ou
         with _at(f"buckling.{i}"):
             assert solution is not None
             buckled.append(buckling(solution, q["case"], q["modes"], q["held"]))
-    return Outcome(a, solution, model, adapted, f, U, time.perf_counter() - t0, buckled)
+    return Outcome(a, solution, model, adapted, f, U, time.perf_counter() - t0, buckled, crooked)
+
+
+def _crooked(a: Analysis, model: ElasticModel) -> tuple[ElasticModel, list[dict[str, Any]]]:
+    """The model on the mesh that deviates from the drawing by buckling shapes, and what was done."""
+    straight, told, moves = model.solve(a.spec["solve"]["method"]), [], []
+    for i, q in enumerate(a.spec["imperfection"]):
+        with _at(f"imperfection.{i}"):
+            b = buckling(straight, q["case"], q["shape"], q["held"])
+            if len(b.factors) < q["shape"]:
+                raise ModelError(f"{q['case']!r} has {len(b.factors)} buckling shape(s)")
+        k = q["shape"] - 1
+        moves.append((b.shapes[:, :, k], q["size"]))
+        told.append({"case": q["case"], "held": q["held"], "shape": q["shape"], "size": q["size"],
+                     "factor": float(b.factors[k]), "together": [i + 1 for g in b.groups if k in g for i in g]})
+    try:
+        return a.setup(deviated(model.mesh, moves), model.mesh), told
+    except (DegenerateElementError, InvertedElementError) as e:
+        raise ConfigError(f"the deviation is so large that it turns cells inside out: {e}", "imperfection") from e
 
 
 def analyse(file: str | Path, out: str | Path | None = None, say: Callable[[str], None] = print
@@ -830,6 +867,9 @@ def describe(r: Mapping[str, Any]) -> list[str]:
     unit = r["units"]
     length, force = (f" {unit[0]}", f" {unit[1]}") if unit else ("", "")
     out = [f"{r['name']}: {m['cells']} cells {m['element']}, {m['unknowns']} unknowns, {r['seconds']:.1f} s"]
+    for q in r.get("imperfection", ()):
+        out.append(f"deviation from the drawing: {q['size']:g} in the shape {q['shape']} in which {q['case']} buckles "
+                   f"the straight part at {q['factor']:.5g} times the load")
     if "history" in r:
         h = r["history"]
         out.append(f"history: {h['steps']} steps, {h['iterations']} iterations, {h['rejected']} step(s) made shorter"

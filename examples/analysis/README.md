@@ -168,6 +168,7 @@ inside a drawing.
 | `course` | ramp, hold, table | the factor of a load case over time: from 0 to 1 until `ramp`, always there with `hold: true`, or straight lines through the pairs `[time, factor]` of `table` |
 | `modes` | **number**, under | natural frequencies: `modes: 4`, or with `under` a load case or combination that acts all the time; every material needs `rho` |
 | `buckling` | case, held, modes = 2 | `buckling: [{case: push}]`: factors at which the load `case` (or combination) buckles the part, smallest first, `modes` of them; `held`: a case that acts with its full size from the start |
+| `imperfection` | case, held, shape = 1, **size** | `imperfection: [{case: push, size: 0.5 mm}]`: the part deviates from the drawing by its buckling shape number `shape` under the load `case` (with `held` acting), `size` where it moves most, negative to the other side; for a `history` with `large` |
 | `solve` | method = auto, error, peak, rounds = 12, max_cells = 200000 | `error` and `peak`: refine until the estimated energy error, and the change of the largest stress that the limits ask for, are this small; `method`: auto, direct or iterative |
 | `output` | folder = runs, vtu = True, report = True | folder of the runs, file for ParaView, HTML page |
 <!-- reference: end -->

@@ -408,6 +408,18 @@ def _refinement(r: Mapping[str, Any]) -> str:
                                       rows, (0, 1, 2, 3, 4)) + f"<p class=dim>{end}</p>")
 
 
+def _deviation(r: Mapping[str, Any]) -> str:
+    """By how much the part is not the drawn one."""
+    if "imperfection" not in r:
+        return ""
+    rows = [[_e(q["case"]) + (f" with {_e(q['held'])}" if q["held"] else ""), str(q["shape"]), f"{q['size']:g}",
+             f"{q['factor']:.5g}"] for q in r["imperfection"]]
+    return _card("Deviation from the drawing", _table(
+        ["buckling shape under", "number", "size where it moves most", "factor of the straight part"], rows, (1, 2, 3))
+        + "<p class=dim>The history starts from a part that is crooked like this and free of stress. Measured "
+        "deviations and stresses from its making are not in it; another shape can carry less.</p>")
+
+
 def _buckling(b: Mapping[str, Any]) -> str:
     """The factors of one load case."""
     title = f"Buckling under {b['case']}" + (f" with {b['held']} acting all the time" if b["held"] else "")
@@ -544,7 +556,7 @@ def write_analysis_report(path: str | Path, o: Outcome) -> Path:
     body.append(view)
     if r["cases"]:
         body.append(_cases(r))
-    body += [_history(r), _heat(r)]
+    body += [_deviation(r), _history(r), _heat(r)]
     if r["frequencies"]:
         rows = [[str(f["mode"]), f"{f['frequency']:.6g} Hz", f"{100 * f['error']:.2f} %"] for f in r["frequencies"]]
         under = f" while {r['frequencies under']} acts" if "frequencies under" in r else ""

@@ -42,6 +42,7 @@ FILE_LAYERS: dict[str, tuple[str, ...]] = {
     "test_limit_loads.py": ("AS", "AN", "IS"),
     "test_stability.py": ("AS", "AN", "IS", "E2E", "IC"),
     "test_failure_limits.py": ("U", "AN", "IS", "E2E", "IC"),
+    "test_crooked_parts.py": ("AS", "AN", "IS", "E2E", "IC"),
     "test_datasets.py": ("U", "IC"),
     "test_material_point.py": ("MP", "AN", "IS", "AS"),
     "test_linear_system.py": ("U", "AN", "IS", "AS"),

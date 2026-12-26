@@ -122,14 +122,27 @@ def check_solution(solution: ModelSolution, yield_stress: Sequence[float | None]
     return out
 
 
+def _end_of(s: HistorySolution) -> str:
+    """What the end of a history that stopped looks like: a limit load, or steps that are too large."""
+    t, u = np.array([0.0, *(q["t"] for q in s.log)]), np.array([0.0, *(q["displacement"] for q in s.log)])
+    if len(t) < 4:
+        return "A load that the part cannot carry ends like this, and steps that are too large, too"
+    speed = np.abs(np.diff(u)) / np.diff(t)
+    grows = float(speed[-1] / speed[0]) if speed[0] > 0.0 else math.inf
+    if grows > 10.0:
+        return (f"At the end the displacements grow {grows:.3g} times as fast as at the start: the part gives way, "
+                "this is its limit load for these steps")
+    return (f"At the end the displacements grow only {grows:.3g} times as fast as at the start, which does not look "
+            "like a limit load; smaller steps may go on")
+
+
 def check_history(s: HistorySolution) -> list[Finding]:
     """Whether the history reached its end, what left the range of small strains, the balance of work and energy,
     unstable states, a stress that was larger between the times of the report, cells that lock in plastic flow."""
     m, out = s.model, []
     if s.stopped:
         out.append(Finding("error", "history", f"the history ends at t = {s.log[-1]['t']:.6g}, before its last time: "
-                           f"{s.stopped}. Nothing is known about later times; a load that the part cannot carry ends "
-                           "like this, and steps that are too large, too"))
+                           f"{s.stopped}. Nothing is known about later times. " + _end_of(s)))
     for quantity, (t, x) in s.left().items():
         why = "small strains and rotations; history.large: true is for larger ones" if quantity in (
             "rotation", "strain") else "the range of the law"

@@ -43,7 +43,7 @@ sector. A body of revolution buckles in waves around the axis, which its section
 from __future__ import annotations
 
 from collections.abc import Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Any
 
 import numpy as np
@@ -56,11 +56,13 @@ from toporlogy.fem.mesh import kernels as kn
 from toporlogy.fem.mesh.findings import Finding
 from toporlogy.fem.mesh.history import follower_loads, pressure_at
 from toporlogy.fem.mesh.linear import Factorization
+from toporlogy.fem.mesh.mesh import Mesh
 from toporlogy.fem.mesh.model import ElasticModel, ModelError, ModelSolution
 from toporlogy.fem.mesh.recovery import _difference, estimate_error, recover_stress, von_mises_of
 from toporlogy.references import cite
 
-__all__ = ["SAME", "Buckling", "added_stiffness", "buckling", "mode_errors", "modes_under", "yielded_before"]
+__all__ = ["SAME", "Buckling", "added_stiffness", "buckling", "deviated", "mode_errors", "modes_under",
+           "yielded_before"]
 
 SAME = 1e-3
 """Factors that differ by less than this part are one: any mixture of their shapes is a buckling shape, too."""
@@ -431,6 +433,21 @@ def mode_errors(m: ElasticModel, frequencies: np.ndarray, shapes: np.ndarray, so
         out += 0.5 * np.divide(more, (2.0 * np.pi * np.asarray(frequencies)) ** 2, out=np.zeros(len(out)),
                                where=np.asarray(frequencies) > 0.0)
     return out
+
+
+def deviated(mesh: Mesh, moves: Sequence[tuple[np.ndarray, float]]) -> Mesh:
+    """``mesh`` with its nodes moved by size · shape for every pair of a shape (n_nodes, dim), for example one of
+    :func:`buckling`, and a size, the way of the place that moves most. The sign of a shape is arbitrary, so it is
+    taken such that the larger component of that place is positive: a negative size moves it to the other side."""
+    X = mesh.points.copy()
+    for shape, size in moves:
+        a = np.asarray(shape, float).reshape(X.shape)
+        i = int(np.argmax(np.linalg.norm(a, axis=1)))
+        top = float(np.linalg.norm(a[i]))
+        if not top > 0.0:
+            raise ModelError("a shape that does not move anything")
+        X += float(size) / top * float(np.sign(a[i, int(np.argmax(np.abs(a[i])))])) * a
+    return replace(mesh, points=X)
 
 
 def yielded_before(solution: ModelSolution, b: Buckling, yields: Sequence[float | None]) -> float:

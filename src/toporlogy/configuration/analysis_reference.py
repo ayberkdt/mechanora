@@ -116,6 +116,9 @@ SAYS: dict[str, dict[str, str]] = {
                  "every material needs `rho`",
         "buckling": "`buckling: [{case: push}]`: factors at which the load `case` (or combination) buckles the part, "
                     "smallest first, `modes` of them; `held`: a case that acts with its full size from the start",
+        "imperfection": "`imperfection: [{case: push, size: 0.5 mm}]`: the part deviates from the drawing by its "
+                        "buckling shape number `shape` under the load `case` (with `held` acting), `size` where it "
+                        "moves most, negative to the other side; for a `history` with `large`",
         "solve": "`error` and `peak`: refine until the estimated energy error, and the change of the largest stress "
                  "that the limits ask for, are this small; `method`: auto, direct or iterative",
         "output": "folder of the runs, file for ParaView, HTML page"},

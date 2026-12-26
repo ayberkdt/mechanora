@@ -5843,6 +5843,7 @@
     "check_motions",
     "constraints",
     "cyclic",
+    "drawn",
     "facets",
     "factors",
     "fingerprint",
@@ -5861,6 +5862,7 @@
     "modes",
     "n_rot",
     "nodes",
+    "places",
     "pressure",
     "pretension",
     "reduce",
@@ -5907,11 +5909,13 @@
   "HeatModel": {
    "attrs": [
     "convection",
+    "drawn",
     "facets",
     "flux",
     "held",
     "held_nodes",
     "nodes",
+    "places",
     "solve",
     "source"
    ],
@@ -6282,11 +6286,13 @@
   "HeatModel": {
    "attrs": [
     "convection",
+    "drawn",
     "facets",
     "flux",
     "held",
     "held_nodes",
     "nodes",
+    "places",
     "solve",
     "source"
    ],
@@ -6619,6 +6625,7 @@
     "check_motions",
     "constraints",
     "cyclic",
+    "drawn",
     "facets",
     "factors",
     "fingerprint",
@@ -6637,6 +6644,7 @@
     "modes",
     "n_rot",
     "nodes",
+    "places",
     "pressure",
     "pretension",
     "reduce",
@@ -6679,8 +6687,10 @@
   },
   "OnMesh": {
    "attrs": [
+    "drawn",
     "facets",
-    "nodes"
+    "nodes",
+    "places"
    ],
    "class": "OnMesh"
   },
@@ -7018,6 +7028,7 @@
   "SAME": "<float>",
   "added_stiffness": "added_stiffness(solution,case,turning)",
   "buckling": "buckling(solution,case,n,held)",
+  "deviated": "deviated(mesh,moves)",
   "mode_errors": "mode_errors(m,frequencies,shapes,solution,case)",
   "modes_under": "modes_under(solution,case,n)",
   "yielded_before": "yielded_before(solution,b,yields)"
