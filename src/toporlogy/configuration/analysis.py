@@ -374,8 +374,9 @@ def _place(on: Any, dim: int, path: str, errors: list[tuple[str, str]], context:
     out: dict[str, Any] = {}
     for k, v in on.items():
         if k == "shape":
+            before = len(errors)
             spec = REGISTRY.resolve("shape", v, join(path, "shape"), errors)
-            if spec is not None and not errors:
+            if spec is not None and len(errors) == before:
                 out[k] = REGISTRY.build("shape", spec, context, join(path, "shape"))
         elif k in ("x", "y", "z", "tol")[:dim] or k == "tol":
             out[k] = v if v in ("min", "max") else lengths(v, join(path, k), errors)
@@ -443,14 +444,16 @@ def _prepare(p: _Part, path: str, folder: Path, errors: list[tuple[str, str]], c
     if near is not None:
         m["near"] = {str(k): lengths(v, f"mesh.near.{k}", errors) for k, v in near.items()}
     if kind == "solid":
+        before = len(errors)
         shapes = _shapes(s["shapes"], join(path, "shapes"), errors)
-        if errors:
+        if len(errors) > before:
             return
         from toporlogy.configuration.helpers import _combine
         p.shape = _combine([REGISTRY.build("shape", v, context, f"{path}.shapes.{i}") for i, v in enumerate(shapes)])
         for name, v in (s["faces"] or {}).items():
+            before = len(errors)
             got = _shapes([v], f"{path}.faces.{name}", errors)
-            if got and not errors:
+            if got and len(errors) == before:
                 p.faces[str(name)] = REGISTRY.build("shape", got[0], context, f"{path}.faces.{name}")
         return
     p.outline = read_outline(s, path, errors)
@@ -497,23 +500,20 @@ def read_analysis(source: str | Path | Mapping[str, Any], folder: str | Path | N
         raise ConfigError(str(e), "units") from e
     context = BuildContext()
     with units_module.use(system):
-        parts = _parts(raw, base, errors, context)
-        if parts and not errors:
-            a = Analysis(str(raw.get("name") or stem), base, {}, parts, system)
-            a.spec = _rest(raw, a, errors, context)
+        a = Analysis(str(raw.get("name") or stem), base, {}, _parts(raw, base, errors, context), system)
+        a.spec = _rest(raw, a, errors, context)
     if errors:
         raise ConfigError(errors)
-    if not parts:
-        raise ConfigError("no part", "part")
     return a
 
 
 def _rest(raw: Mapping[str, Any], a: Analysis, errors: list[tuple[str, str]], context: BuildContext) -> dict[str, Any]:
-    """Everything but the parts."""
-    dim = a.dim
+    """Everything but the parts. Problems of the parts are in ``errors`` already; all of them are told at once."""
+    known = bool(a.parts) and all(p.spec["type"] != "file" or p.file is not None for p in a.parts)
+    dim = a.dim if known else 3
     dims = {2 if p.spec["type"] in ("rectangle", "drawing") else p.file.dim if p.file is not None else 3
             for p in a.parts}
-    if len(dims) > 1:
+    if known and len(dims) > 1:
         errors.append(("parts", "plane and solid parts do not go into one model"))
     out: dict[str, Any] = {"plane": str(raw.get("plane", "stress")), "thickness": 1.0}
     if out["plane"] not in ("stress", "strain"):
@@ -521,7 +521,7 @@ def _rest(raw: Mapping[str, Any], a: Analysis, errors: list[tuple[str, str]], co
     if "thickness" in raw:
         one = _table(_p("thickness", 1.0, float, _L))
         out.update(read_mapping({"thickness": raw["thickness"]}, one, "", errors))
-        if dim == 3:
+        if known and dim == 3:
             errors.append(("thickness", "is for plane parts only"))
     if ("material" in raw) == ("materials" in raw):
         errors.append(("material", "one of material and materials (region → material) is needed"))
@@ -580,7 +580,7 @@ def _rest(raw: Mapping[str, Any], a: Analysis, errors: list[tuple[str, str]], co
         out["combinations"][str(name)] = {str(k): float(v) for k, v in f.items()}
     names = [*cases, *out["combinations"]]
     out["solve"] = read_mapping(raw.get("solve") or {}, _SOLVE, "solve", errors)
-    if out["solve"].get("error") is not None and not a.can_refine:
+    if out["solve"].get("error") is not None and a.parts and not a.can_refine:
         errors.append(("solve.error", "a mesh from a file, a rectangle or a box cannot be refined; without this key "
                        "the error is estimated only"))
     if out["solve"].get("peak") is not None and out["solve"].get("error") is None:

@@ -237,15 +237,15 @@ def revolve(mesh: Mesh, angle: float = 360.0, n: int = 12) -> Mesh:
 
 
 def joined(a: Mesh, b: Mesh, tol: float | None = None) -> Mesh:
-    """One mesh of two with the same cells: nodes closer than ``tol`` (default 1e-6 of the size) become one. Sets of the
-    same name are united, regions keep their names. Faces that lie on each other without common nodes stay apart; use
-    a tie for those."""
+    """One mesh of two with the same cells: nodes closer than ``tol`` (default 1e-6 of the size) become one; with
+    ``tol=0`` none do, not even at the same place. Sets of the same name are united, regions keep their names. Faces
+    that lie on each other without common nodes stay apart; use a tie for those."""
     if a.element != b.element:
         raise ValueError(f"{a.element} and {b.element} cells do not go into one mesh")
     from scipy.spatial import cKDTree
     size = float(np.ptp(np.vstack([a.points, b.points]), axis=0).max())
     d, j = cKDTree(a.points).query(b.points)
-    same = d <= (1e-6 * size if tol is None else tol)
+    same = (d <= (1e-6 * size if tol is None else tol)) & (tol != 0.0)
     if len(np.unique(j[same])) < same.sum():
         raise ValueError("several nodes of one mesh meet one node of the other; choose a smaller tol")
     new = np.where(same, j, a.n_nodes + np.cumsum(~same) - 1)

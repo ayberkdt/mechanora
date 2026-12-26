@@ -269,3 +269,23 @@ def test_pm8_reproducible_and_independent_of_the_frame():
     m = mesh_outline(draw(lambda p: 1e3 * np.array([c * p[0] - s * p[1], s * p[0] + c * p[1]]) + 5e4), 150.0)
     assert angles(m).min() > 28.0 - 1e-9 and 0.8 < m.n_cells / a.n_cells < 1.25
     assert area(m) == pytest.approx(1e6 * area(a), rel=1e-9)
+
+
+@pytest.mark.parametrize("seed", range(4))
+def test_an14_same_mesh_in_every_unit(seed):
+    """Metres instead of millimetres, or another place of the origin: the same cells, the points to round-off."""
+    rng = np.random.default_rng([14, seed])
+    for _ in range(8):
+        w, h, x = np.round(rng.uniform(50, 120)), np.round(rng.uniform(40, 90)), np.round(rng.uniform(4, 9, 3), 1)
+        move = np.round(rng.uniform(-300, 300, 2))
+
+        def part(f, by=(0.0, 0.0), w=w, h=h, x=x):
+            at = lambda *p: tuple(f * (np.array(p) + by))
+            o = Outline(polygon([at(0, 0), at(w, 0), at(w, h), at(0, h)], ["low", "right", "top", "left"], [0, x[0] * f, 0, x[1] * f]))
+            return o.hole(circle(at(w / 2, h / 2), x[2] * f, "bore")).point(at(w / 4, h / 4), "p")
+        element = str(rng.choice(["T3", "T6", "Q9"]))
+        a, b, c = (mesh_outline(part(f, by), 8.0 * f, element, near={"bore": 3.0 * f}) for f, by in ((1.0, (0, 0)), (1e-3, (0, 0)), (1.0, move)))
+        assert np.array_equal(a.cells, b.cells) and np.array_equal(a.cells, c.cells)
+        assert np.abs(a.points - 1e3 * b.points).max() < 1e-12 * w and np.abs(a.points - c.points + move).max() < 1e-12 * 300
+        for m, f, by in ((a, 1.0, np.zeros(2)), (b, 1e-3, np.zeros(2)), (c, 1.0, move)):
+            assert (m.points[m.node_sets["left"], 0] == f * by[0]).all() and (m.points[m.node_sets["p"][0]] == f * (np.array([w / 4, h / 4]) + by)).all()

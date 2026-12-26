@@ -227,7 +227,7 @@ def test_an6_wrong_files():
         run(LUG, loads=[{"type": "pressure", "where": "bore2", "value": 1.0}])
     assert e.value.errors[0][0] == "loads.load.0" and "upper" in str(e.value)
     with pytest.raises(ConfigError, match="crosses"):
-        read_analysis({**yaml.safe_load(LUG), "part": {"type": "drawing", "outline": {"type": "polygon", "points": [[0, 0], [1, 1], [1, 0], [0, 1]]}}})
+        read_analysis({**yaml.safe_load(LUG), "part": {"type": "drawing", "outline": {"type": "polygon", "points": [[0, 0], [4, 3], [4, 0], [0, 2]]}}})
 
 
 def test_an7_written_files(tmp_path):
@@ -349,7 +349,7 @@ def test_an11_topology_study(kind, tmp_path):
 
 
 def test_an11_refusals():
-    from toporlogy.configuration import resolve
+    from toporlogy.configuration.resolve import resolve
     from toporlogy.optimization.mesh_study import MeshDomain
     for change, place in (({"keep": ["rng"]}, "domain.keep.0"), ({"void": ["ring"]}, "domain.void"), ({"element": "H8"}, "domain.element"),
                           ({"h": -1.0}, "domain")):

@@ -148,8 +148,9 @@ class Outcome:
                     "reactions": {name: self._reaction(name, case) for name in s.supports()},
                     "points": {name: [float(v) for v in s.remote(name, case)] for name in m.points}}
             findings += check_solution(s, yields, largest)
-            findings += [Finding("warning", "coarse", f"case {k!r}: the mesh misses about {100 * c['energy error']:.0f} % "
-                                 "of the energy norm; stresses are rough values. Smaller cells or solve.error help")
+            findings += [Finding("warning", "coarse", f"case {k!r}: the mesh misses about "
+                                 f"{100 * c['energy error']:.0f} % of the energy norm; stresses are rough values. "
+                                 "Smaller cells or solve.error help")
                          for k, c in out["cases"].items() if c["energy error"] > 0.1]
         for i, f in enumerate(self.frequencies):
             out["frequencies"].append({"mode": i + 1, "frequency": float(f), "error": self._mode_error(i)})

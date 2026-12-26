@@ -34,3 +34,12 @@ Five files were run while writing: a lug, an L-bracket with refinement, two bond
 | AN10 | command: exit codes 0, 1, 2; `--check` prints names and free motions | — |
 | AN11 | topology study on a drawing and on a mesh file: cells of `keep` stay 1, volume constraint met with them counted, same result when the resolved config is run again; the report shows the design | 1e-6; bits |
 | AN12 | `adapt(watch=…)`: with a singular support corner the watched fillet settles, the note still names the corner | — |
+
+## Additions after the first run (written before AN13 and AN14 ran as tests)
+
+First run: 19 of 24 passed; log `docs/olcumler/ga7_ilk_kosu.txt`. AN3 and AN8 led to two changes of the code, which get checks of their own:
+
+| ID | Check | Limit | Reason for the limit |
+|---|---|---|---|
+| AN13 | estimated energy error of thin parts in bending with **one layer of cells** (bar and plate of T10, strips of T6 and Q9) against a finer mesh | estimated / true between 0.5 and 1.5 | seen while repairing: 0.64 to 1.02; before the repair 4 to 10 |
+| AN14 | the same drawing in mm, in m and at another place: same cells, points to round-off, corners and named points exactly where they were drawn | 1e-12 of the size | 32 random drawings; before the repair 39 of 40 other drawings gave another mesh |

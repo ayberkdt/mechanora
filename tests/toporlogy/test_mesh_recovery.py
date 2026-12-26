@@ -292,3 +292,17 @@ def test_re10_refusals_and_sizes():
     assert von_mises_of(np.array([1.0, 1.0, 1.0, 0, 0, 0])) == 0.0
     assert von_mises_of(np.array([0.0, 0.0, 1.0])) == pytest.approx(np.sqrt(3.0))
     assert von_mises_of(np.array([1.0, 1.0, 0.0]), "strain", 0.5) == 0.0
+
+
+@pytest.mark.parametrize(("name", "mesh", "fine"), [
+    ("bar of T10", lambda k: box(8 * k, k, k, 20.0, 1.0, 1.0, "T10"), 4), ("strip of T6", lambda k: rectangle(8 * k, k, 20.0, 1.0, "T6"), 12),
+    ("strip of Q9", lambda k: rectangle(8 * k, k, 20.0, 1.0, "Q9"), 12), ("plate of T10", lambda k: box(8 * k, 8 * k, k, 10.0, 10.0, 0.5, "T10"), 3)])
+def test_an13_one_layer_of_cells(name, mesh, fine):
+    """The estimated error of thin parts in bending against the energy of a finer mesh."""
+    def energy(k):
+        m = mesh(k)
+        s = ElasticModel(m, UNIT).fix("left").force("right", [0.0, -1.0, 0.0][:m.dim] if name != "plate of T10" else [0, 0, -1.0]).solve()
+        return s.energy(), s
+    e, s = energy(1)
+    true = np.sqrt(1.0 - e / energy(fine)[0])
+    assert 0.5 < estimate_error(s).relative / true < 1.5

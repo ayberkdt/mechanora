@@ -152,19 +152,19 @@ def _recover(mesh: Mesh, s: np.ndarray, region: np.ndarray) -> np.ndarray:
                       shape=(n, mesh.n_cells))
     e = _powers(dim, ref.degree)
     coef = np.zeros((n, len(e), s.shape[2]))
-    size = np.ones(n)
+    axes = np.tile(np.eye(dim), (n, 1, 1))                                        # of the polynomials of every patch
     edge = _edge_patches(mesh, back, n)
+    near = 1.0 + ref.degree
     for todo, start in ((np.flatnonzero(~edge), 0), (np.flatnonzero(edge), 1)):
-        P = sp.csr_matrix(S[todo])
-        for ring in range(6):
-            if ring >= start:
-                c, h, good = _fit(P, X, s, centre[todo], e if ring < 5 else e[:1], start * (1.0 + ref.degree))
-                coef[todo[good], :c.shape[1]], size[todo[good]] = c[good], h[good]
-                todo, P = todo[~good], P[~good]
+        P = _wider(sp.csr_matrix(S[todo]), S, start)
+        # the full degree, if need be with one ring more; then one degree less; in the end the mean of a wide patch
+        for terms, rings in ((e, (0, 1)), (_powers(dim, ref.degree - 1), (0, 1)), (e[:1], (4,))):
+            for ring in rings:
                 if not len(todo):
                     break
-            P = sp.csr_matrix((P @ S.T) @ S)                                     # the next ring of the same material
-            P.data[:] = 1.0
+                c, a, good = _fit(_wider(P, S, ring), X, s, centre[todo], terms, start * near)
+                coef[todo[good], :c.shape[1]], axes[todo[good]] = c[good], a[good]
+                todo, P = todo[~good], P[~good]
     # every node of a cell: vertices from their own patch, the others from the vertices of their edge (or of the cell)
     W = ref.vertex_weights()
     W = np.where(W > 1e-12, 1.0, 0.0)
@@ -174,9 +174,17 @@ def _recover(mesh: Mesh, s: np.ndarray, region: np.ndarray) -> np.ndarray:
     for v in range(nv):
         on = np.flatnonzero(W[:, v] > 0.0)
         p = back[:, v]
-        x = (N[:, on] - centre[p][:, None]) / size[p][:, None, None]
+        x = np.einsum("cni,cij->cnj", N[:, on] - centre[p][:, None], axes[p])
         out[:, on] += W[on, v][None, :, None] * np.einsum("cne,cek->cnk", _monomials(x, e), coef[p])
     return out
+
+
+def _wider(P: sp.csr_matrix, S: sp.csr_matrix, rings: int) -> sp.csr_matrix:
+    """The patches with more rings of cells of the same material (``S``: vertex × cell)."""
+    for _ in range(rings):
+        P = sp.csr_matrix((P @ S.T) @ S)
+        P.data[:] = 1.0
+    return P
 
 
 def _edge_patches(mesh: Mesh, back: np.ndarray, n: int) -> np.ndarray:
@@ -192,7 +200,7 @@ def _edge_patches(mesh: Mesh, back: np.ndarray, n: int) -> np.ndarray:
 
 def _fit(P: sp.csr_matrix, X: np.ndarray, s: np.ndarray, centre: np.ndarray, e: np.ndarray, near: float
          ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """Least squares polynomials of the patches ``P`` (patch × cell): coefficients, scale, and where the points suffice.
+    """Least squares polynomials of the patches ``P`` (patch × cell): coefficients, axes, and where the points suffice.
     ``near``: points count less with their distance, e^{−(near · r/R)²}. This is for one-sided patches at an edge: they
     need points from deeper inside to see the slope, which must not decide alone (2 for linear, 3 for quadratic cells:
     measured, GA5)."""
@@ -203,17 +211,23 @@ def _fit(P: sp.csr_matrix, X: np.ndarray, s: np.ndarray, centre: np.ndarray, e: 
     h = np.zeros(n)
     np.maximum.at(h, row, d.max(axis=1))
     h = np.maximum(h, 1e-300)
-    M = _monomials(r / h[row][:, None, None], e)
+    # axes in which the points spread equally in all directions: one layer of cells is a long, thin patch
+    count = np.bincount(row, minlength=n) * nq
+    C = np.zeros((n, r.shape[2], r.shape[2]))
+    np.add.at(C, row, np.einsum("pqi,pqj->pij", r, r))
+    lam, Q = np.linalg.eigh(C / np.maximum(count, 1)[:, None, None])
+    lam = np.maximum(lam, 1e-8 * np.maximum(lam[:, -1:], 1e-300))
+    T = Q / (2.0 * np.sqrt(lam))[:, None, :]
+    M = _monomials(np.einsum("pqi,pij->pqj", r, T[row]), e)
     W = M * np.exp(-(near * d / h[row][:, None]) ** 2)[..., None]
     A, b = np.zeros((n, len(e), len(e))), np.zeros((n, len(e), s.shape[2]))
     np.add.at(A, row, np.einsum("pqa,pqb->pab", W, M))
     np.add.at(b, row, np.einsum("pqa,pqk->pak", W, s[P.indices]))
-    count = np.bincount(row, minlength=n) * nq
     w = np.linalg.eigvalsh(A)
     good = (count >= len(e) + (len(e) > 1)) & (w[:, 0] > 1e-5 * w[:, -1])
     c = np.zeros_like(b)
     c[good] = np.linalg.solve(A[good], b[good])
-    return c, h, good
+    return c, T, good
 
 
 # ------------------------------------------------------------------------------------------------ error

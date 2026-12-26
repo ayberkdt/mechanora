@@ -21,8 +21,9 @@ Arcs whose cells would fold over are divided further.
 """
 from __future__ import annotations
 
+import copy
 from collections.abc import Callable, Mapping
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Any
 
 import numpy as np
@@ -196,6 +197,8 @@ class _State:
     t: np.ndarray                                           # (m, 2)
     sides: list[Side]
     apex: np.ndarray = field(default_factory=lambda: np.zeros(0, bool))       # corner sharper than 60°
+    lo: np.ndarray = field(default_factory=lambda: np.zeros(2))               # x = lo + scale · X, see _unit
+    scale: float = 1.0
 
 
 @cite("ruppert_1995", "shewchuk_2002", "spielman_teng_ungor_2007", "chen_holst_2011",
@@ -228,19 +231,23 @@ def mesh_outline(outline: Outline, size: float | Callable[[np.ndarray], np.ndarr
     arc_rad = np.radians(arc if arc is not None else 15.0 if element in ("T3", "Q4") else 30.0)
     arc_rad = arc_rad * (2.0 if quads else 1.0)
     k = 1.9 if quads else 1.0                         # a triangle gives three quadrilaterals of half its size
-    top: Any = (lambda X: k * np.asarray(size(X))) if callable(size) else k * size
-    h = _outline_field(outline, top, growth, {n: k * v for n, v in (near or {}).items()}, arc_rad, layers / k)
-    s = _divide(outline, h, arc_rad)
-    s.X = np.vstack([s.X, _lattice(outline, s, h, top)])
+    unit, lo, scale = _unit(outline)
+    top: Any = ((lambda X: k * np.asarray(size(lo + scale * X)) / scale) if callable(size)
+                else _rounded(k * size / scale))
+    h = _outline_field(unit, top, growth, {n: _rounded(k * v / scale) for n, v in (near or {}).items()}, arc_rad,
+                       layers / k)
+    s = _divide(unit, h, arc_rad)
+    s.lo, s.scale = lo, scale
+    s.X = np.vstack([s.X, _lattice(unit, s, h, top)])
     s.fixed = np.concatenate([s.fixed, np.zeros(len(s.X) - len(s.fixed), bool)])
-    _refine(outline, s, h, min(min_angle, 20.0), rounds)
+    _refine(unit, s, h, min(min_angle, 20.0), rounds)
     for _ in range(int(smooth)):
-        tri, _ = _triangulate(outline, s)
+        tri, _ = _triangulate(unit, s)
         if _patch_centres(s, tri, h) < 0.05:
             break
     for _ in range(6):
-        tri, lab = _refine(outline, s, h, min_angle, rounds)
-        mesh, ends, on_arc = _to_mesh(outline, s, tri, lab, "T6" if curved else "T3")
+        tri, lab = _refine(unit, s, h, min_angle, rounds)
+        mesh, ends, on_arc = _to_mesh(outline, _placed(outline, s), tri, lab, "T6" if curved else "T3")
         folded = _folded(mesh) if curved else np.zeros(0, np.int64)
         if not len(folded):
             break
@@ -252,6 +259,40 @@ def mesh_outline(outline: Outline, size: float | Callable[[np.ndarray], np.ndarr
     else:
         raise MeshingError("cells at an arc fold over; a smaller arc angle or size is needed")
     return quadrilaterals(mesh, element, ends, on_arc) if quads else mesh
+
+
+def _rounded(v: Any) -> Any:
+    out = np.round(np.asarray(v, float) * 2.0 ** 36) / 2.0 ** 36
+    return float(out) if out.ndim == 0 else out
+
+
+def _unit(o: Outline) -> tuple[Outline, np.ndarray, float]:
+    """The drawing in a box of size 1 with numbers rounded at 2⁻³⁶, its corner and its size. The mesher makes many
+    choices between equals (four corners on one circle, triangles of one size); round-off must not decide them, or the
+    same part has another mesh in metres than in millimetres. The mesh goes back to the exact sides, see _placed."""
+    lo, hi = o.bbox()
+    scale = float((hi - lo).max())
+
+    def at(p: tuple[float, float]) -> tuple[float, float]:
+        x = _rounded((np.asarray(p) - lo) / scale)
+        return float(x[0]), float(x[1])
+
+    out = copy.copy(o)
+    out.loops = [replace(p, sides=[replace(s, a=at(s.a), b=at(s.b), centre=None if s.centre is None else at(s.centre),
+                                           turn=_rounded(s.turn)) for s in p.sides]) for p in o.loops]
+    out.points = {n: at(p) for n, p in o.points.items()}
+    return out, lo, scale
+
+
+def _placed(o: Outline, s: _State) -> _State:
+    """The state in the coordinates of the drawing ``o``, its boundary points and named points exactly there."""
+    X = s.lo + s.scale * s.X
+    for i, side in enumerate(o.sides):
+        on = np.flatnonzero(s.side == i)
+        X[s.ends[on, 0]] = side.at(s.t[on, 0])
+    for p in o.points.values():
+        X[np.argmin(((X - np.array(p)) ** 2).sum(axis=1))] = p
+    return replace(s, X=X, sides=o.sides, lo=np.zeros(2), scale=1.0)
 
 
 def _divide(o: Outline, h: SizeField, arc: float) -> _State:
@@ -286,7 +327,7 @@ def _divide(o: Outline, h: SizeField, arc: float) -> _State:
             side.append(np.full(n, len(side)))
             ts.append(np.stack([t[:-1], t[1:]], axis=1))
     P = np.concatenate(X)
-    extra = [x for x in o.points.values() if (np.abs(P - np.array(x)).max(axis=1) > 1e-12 * np.ptp(P)).all()]
+    extra = [x for x in o.points.values() if (np.abs(P - np.array(x)).max(axis=1) > 2.0 ** -34 * np.ptp(P)).all()]
     P = np.vstack([P, np.array(extra).reshape(-1, 2)])
     st = _State(P, np.ones(len(P), bool), np.concatenate(ends), np.concatenate(side), np.concatenate(ts), o.sides)
     sharp = []
@@ -322,7 +363,8 @@ def _lattice(o: Outline, s: _State, h: SizeField, top: Any) -> np.ndarray:
     d = float(top)
     nx, ny = int((hi[0] - lo[0]) / d) + 2, int((hi[1] - lo[1]) / (d * np.sqrt(0.75))) + 2
     if nx * ny > 40_000_000:
-        raise MeshingError(f"the size {d:g} asks for about {nx * ny} points; the part is {np.ptp(s.X):g} long")
+        raise MeshingError(f"the size {d * s.scale:g} asks for about {nx * ny} points; the part is "
+                           f"{np.ptp(s.X) * s.scale:g} long")
     j, i = np.meshgrid(np.arange(ny), np.arange(nx), indexing="ij")
     pad = np.array([(hi[0] - lo[0]) - (nx - 2) * d, (hi[1] - lo[1]) - (ny - 2) * d * np.sqrt(0.75)]) / 2.0
     P = lo + pad + np.stack([(i + 0.5 * (j % 2)) * d, j * d * np.sqrt(0.75)], axis=-1).reshape(-1, 2)
@@ -472,7 +514,7 @@ def _refine(o: Outline, s: _State, h: SizeField, min_angle: float, rounds: int) 
             cc = cc[((cc > lo) & (cc < hi)).all(axis=1)]
             s.X = np.vstack([s.X, cc])
             s.fixed = np.concatenate([s.fixed, np.zeros(len(cc), bool)])
-    x = V[todo[0]].mean(axis=0)
+    x = s.lo + s.scale * V[todo[0]].mean(axis=0)
     raise MeshingError(f"{len(todo)} triangle(s) are still too thin or too large after {rounds} rounds, the first at "
                        f"({x[0]:.4g}, {x[1]:.4g}); a smaller min_angle than {min_angle:g} may help")
 

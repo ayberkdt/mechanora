@@ -1,0 +1,61 @@
+...........F..F.FF...F..                                                 [100%]
+=================================== FAILURES ===================================
+________________________________ test_an3_units ________________________________
+tests/toporlogy/test_analysis_file.py:147: in test_an3_units
+    assert x["largest displacement"] == pytest.approx(1e3 * y["largest displacement"], rel=1e-9)
+E   assert 0.4055226340196952 == 0.40551349579154866 ± 4.1e-10
+E     
+E     comparison failed
+E     Obtained: 0.4055226340196952
+E     Expected: 0.40551349579154866 ± 4.1e-10
+_____________________________ test_an6_wrong_files _____________________________
+tests/toporlogy/test_analysis_file.py:212: in test_an6_wrong_files
+    assert {"materiel", "supports.0.type", "supports.1.were", "supports.1.where", "material.E", "loads.pull.0.force"} <= set(where)
+E   AssertionError: assert {'loads.pull....orts.1.where'} <= {'materiel'}
+E     
+E     Extra items in the left set:
+E     'supports.0.type'
+E     'supports.1.where'
+E     'supports.1.were'
+E     'material.E'
+E     'loads.pull.0.force'
+______________________________ test_an8_frequency ______________________________
+tests/toporlogy/test_analysis_file.py:271: in test_an8_frequency
+    assert true / 3 < rough["error"] < 3 * true
+E   assert 0.2477732632854059 < (3 * 0.013860690323639235)
+______________________________ test_an9_findings _______________________________
+tests/toporlogy/test_analysis_file.py:287: in test_an9_findings
+    assert len(f) == 1 and "25 pair" in f[0].text and str(f[0]).startswith("warning")
+E   assert (0 == 1)
+E    +  where 0 = len([])
+______________________________ test_an11_refusals ______________________________
+tests/toporlogy/test_analysis_file.py:359: in test_an11_refusals
+    resolve(d)
+E   TypeError: 'module' object is not callable
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+============================= slowest 8 durations ==============================
+6.92s call     tests/toporlogy/test_analysis_file.py::test_an8_frequency
+2.55s call     tests/toporlogy/test_analysis_file.py::test_an7_written_files
+2.01s call     tests/toporlogy/test_analysis_file.py::test_an5_verdicts
+1.42s call     tests/toporlogy/test_analysis_file.py::test_an11_topology_study[drawing]
+1.40s call     tests/toporlogy/test_analysis_file.py::test_an12_watched_places
+1.28s call     tests/toporlogy/test_analysis_file.py::test_an1_same_as_python
+1.15s call     tests/toporlogy/test_analysis_file.py::test_an9_findings
+1.13s call     tests/toporlogy/test_analysis_file.py::test_an2_every_kind_of_part[solid]
+=========================== short test summary info ============================
+FAILED tests/toporlogy/test_analysis_file.py::test_an3_units - assert 0.40552...
+FAILED tests/toporlogy/test_analysis_file.py::test_an6_wrong_files - Assertio...
+FAILED tests/toporlogy/test_analysis_file.py::test_an8_frequency - assert 0.2...
+FAILED tests/toporlogy/test_analysis_file.py::test_an9_findings - assert (0 =...
+FAILED tests/toporlogy/test_analysis_file.py::test_an11_refusals - TypeError:...
+5 failed, 19 passed in 21.03s
+
+real	0m25.173s
+user	0m24.112s
+sys	0m0.998s
