@@ -33,7 +33,7 @@ from toporlogy.fem.shell import ShellMesh
 from toporlogy.fem.structure import MatrixStructure
 
 CASES = cases()
-SLOW = {"mesh:T10 solid", "mesh:T10 heat", "mesh:T4 solid", "mesh:H8 solid"}
+SLOW = {"mesh:T10 solid", "mesh:T10 heat", "mesh:T4 solid", "mesh:T4 heat"}
 FOLDER = Path(__file__).resolve().parents[2] / "science" / "benchmarks"
 
 
@@ -60,6 +60,14 @@ def test_c02_2_solids_without_the_three_meshes(name):
     """The fast suite looks at everything of the large ones but the order."""
     found = check_element(dataclasses.replace(CASES[name](), errors=None))
     assert not failed_checks(found) and found["convergence"].ok is None
+
+
+@pytest.mark.xfail(strict=True, reason="missed as registered: 4, 8 and 16 cells along a side are too few for the order of T3 on "
+                   "this solution (l2 1.67 and 1.63, energy 0.84 and 0.82); with 16, 24, 32 it is there (FD_C02_elements.md)")
+@pytest.mark.parametrize("physics", ["plane stress", "plane strain"])
+def test_c02_2_t3_on_the_registered_meshes(physics):
+    found = check_element(dataclasses.replace(mesh_element("T3", physics), sizes=(4, 8, 16)))
+    assert not failed_checks(found)
 
 
 def changed(case, **make):
@@ -187,7 +195,7 @@ def test_c02_4_numberings(name):
         assert g.dV.sum() == pytest.approx(kn.geometry(ref, X[None], rule(ref.cell, 2)).dV.sum(), rel=1e-13)
 
 
-@pytest.mark.parametrize("name", ["C02-patch", "C02-orders", "C02-other-code"])
+@pytest.mark.parametrize("name", ["C02-patch", pytest.param("C02-orders", marks=pytest.mark.slow), "C02-other-code"])
 def test_c02_5_benchmarks(name):
     if name == "C02-other-code":
         pytest.importorskip("skfem")

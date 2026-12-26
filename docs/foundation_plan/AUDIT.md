@@ -80,10 +80,12 @@ G0 · **PARTIAL → EXISTING_VERIFIED** · önkoşul: V01
 
 G1 · **EXISTING_VERIFIED** · önkoşul: C01, V02
 
-- **Var:** Yedi elemanın hepsinde yama testi, serbestlik sayısı (rijit hareket), ters ve yozlaşmış elemanın reddi, scikit-fem ile aynı bozuk ağda rijitlik, yük ve çözüm farkı 1.7e-14; üretilmiş çözümle yakınsama mertebesi.
-- **Eksik:** denetimler elemana göre dağınık testlerde; yeni bir eleman aynı denetimlerden kendiliğinden geçmiyor. T4 ve T10 kayıtlı sınırı kaba ağ dizisinde kaçırdı (sıkı xfail), bir incelme sonra tuttu.
-- Kod: `fem/mesh/reference.py:get`, `fem/mesh/quadrature.py:rule`, `fem/mesh/kernels.py:stiffness`, `fem/mesh/problem.py:ElasticProblem`, `fem/mesh/manufactured.py:Manufactured`
-- Test: `test_mesh_elements.py`, `test_mesh_assembly.py`, `test_mesh_verification.py`, `test_element_products.py`
+- **Var:** Eleman türünü bilmeyen tek denetim (`check_element`): simetri, enerjisiz hareketler, sahte mod, yama, enerji, kütle ve atalet, yük bileşkesi, montaj, numaralama, döndürme, bozuk hücrenin reddi, yakınsama; yedi ağ hücresi (gerilme, şekil değiştirme, katı, ısı), dört ızgara elemanı ve katmanlı kabuk için durumlar; katalogda olup durumu olmayan eleman testi düşürür.
+- **Eksik:** eğri kenarlı hücreler ve kilitlenme ayrı testlerde; karışık (u-p) elemanların kendi koşulu var.
+- **Bu programda:** Bütün elemanlar artık aynı on iki denetimden geçiyor (24 durum); denetimlerin her biri kendisi için konmuş hatayı yakalıyor. Yedi hücre yamada 1e-15, scikit-fem ile 8e-14 içinde. Kayıtlı bir sınır kaçtı: T3'ün mertebesi 4, 8, 16 hücrede görünmüyor (1,63–1,67), 16, 24, 32 hücrede var. Karar: PASS.
+- Dilim: [FD_C02_elements](../foundations/prereg/FD_C02_elements.md)
+- Kod: `fem/element_checks.py:check_element`, `fem/element_checks.py:mesh_element`, `execution/independent_codes.py:scikit_fem_elasticity`, `fem/mesh/reference.py:get`, `fem/mesh/kernels.py:stiffness`, `fem/mesh/manufactured.py:Manufactured`
+- Test: `test_element_checks.py`, `test_mesh_elements.py`, `test_mesh_assembly.py`, `test_mesh_verification.py`, `test_element_products.py`
 - İddia: `mesh_elements`
 - Eski dilimler: SE1, GA6
 

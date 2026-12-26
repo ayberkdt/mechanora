@@ -45,8 +45,13 @@ def grid_element(name: str) -> ElementCase:
         D = E * isotropic_stiffness(1.0, nu)
         KE = ke_h8_from_D(D, name)[0] * h
 
+    ways = [list(w) for w in same_cell(get(m.element))]
+    corner = 0.5 * h * (get(m.element).nodes + 1)
+
     def build(points, cells):
-        dofs = (dim * cells[:, :, None] + np.arange(dim)).reshape(len(cells), -1)
+        """The matrix of a grid cell belongs to the axes: every cell begins at its lowest corner."""
+        own = [next(c[w] for w in ways if np.allclose(points[c[w]] - points[c[w[0]]], corner, atol=1e-9)) for c in cells]
+        dofs = (dim * np.array(own)[:, :, None] + np.arange(dim)).reshape(len(cells), -1)
         n = dim * len(points)
         p = Pattern(dofs, (n, n))
         return MatrixStructure((Unknowns("displacement", tuple("xyz"[:dim]), "length", points),),
@@ -88,11 +93,11 @@ def shell_element() -> ElementCase:
     def build(X, cells):
         return ShellStructure(LaminatedShell(ShellMesh(X, cells), section))
 
-    def state(name, u, theta, energy):
+    def state(name, u, theta, energy, balanced=True):
         def values(X):
             x = X @ T
             return np.hstack([np.asarray(u(x)) @ T.T, np.asarray(theta(x)) @ T.T])
-        return ExactState(name, values, energy)
+        return ExactState(name, values, energy, balanced)
     o = np.zeros
     n = len(points)
     area = L[0] * L[1]
@@ -107,8 +112,8 @@ def shell_element() -> ElementCase:
               lambda x: np.column_stack([-x[:, 1], o(n), o(n)]), 0.5 * D * area),
         state("twist", lambda x: np.column_stack([o(n), o(n), -0.5 * x[:, 0] * x[:, 1]]),
               lambda x: 0.5 * np.column_stack([-x[:, 0], x[:, 1], o(n)]), 0.5 * D * G * area),
-        state("shear x", lambda x: np.column_stack([o(n), o(n), x[:, 0]]), lambda x: o((n, 3)), 0.5 * S * area),
-        state("shear y", lambda x: np.column_stack([o(n), o(n), x[:, 1]]), lambda x: o((n, 3)), 0.5 * S * area))
+        state("shear x", lambda x: np.column_stack([o(n), o(n), x[:, 0]]), lambda x: o((n, 3)), 0.5 * S * area, False),
+        state("shear y", lambda x: np.column_stack([o(n), o(n), x[:, 1]]), lambda x: o((n, 3)), 0.5 * S * area, False))
     x, w = np.polynomial.legendre.leggauss(2)                            # Rᵀ M R of a plate with its thickness
     P = np.array([(0.5 * L[0] * (1 + p), 0.5 * L[1] * (1 + q), 0.5 * t * r) for p, q, r in product(x, x, x)])
     W = np.array([0.125 * area * t * p * q * r for p, q, r in product(w, w, w)])

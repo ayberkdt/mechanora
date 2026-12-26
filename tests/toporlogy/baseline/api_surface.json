@@ -5293,7 +5293,9 @@
    "class": "ElementCase"
   },
   "ExactState": {
-   "attrs": [],
+   "attrs": [
+    "balanced"
+   ],
    "class": "ExactState"
   },
   "check_element": "check_element(case)",

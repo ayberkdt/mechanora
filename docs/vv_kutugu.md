@@ -2,7 +2,7 @@
 
 `tests/toporlogy/test_catalog_ledger.py` bu kütüğü toplanan testlerle karşılaştırır: her xfail strict (XPASS koşuyu kırar), kütük toplanan strict xfail listesiyle ve test kaynaklarındaki atlama noktalarıyla birebir aynı. Beklenen başarısızlık PASS sayılmaz; atlanan bir arka ucun testi NOT VERIFIED'dır. Yeniden üretim: `python tests/toporlogy/test_catalog_ledger.py --write`.
 
-Toplam 178 strict xfail (34 tanesi yavaş pakette), 47 atlama noktası.
+Toplam 180 strict xfail (34 tanesi yavaş pakette), 48 atlama noktası.
 
 Risk düzeyleri: **low** ölçüt ya da kontrolün kendisi; kod sonucu başka testle doğrulanmış; **medium** açıklanmamış sayısal fark ya da referans yeniden üretilemiyor; **high** kullanıcıya görünen sessiz kabul (yanlış sonuç üretebilir).
 
@@ -188,6 +188,8 @@ Risk düzeyleri: **low** ölçüt ya da kontrolün kendisi; kod sonucu başka te
 | `test_multiaxial_fatigue.py::test_fa5_two_peaks_as_registered` | pre-registered check failed (limit of a published fit) | core.spectral_fatigue (CPU) | iki tepeli spektrumda k = 5 için Tovo–Benasciutti hasarı sayılan hasarın 0,845 katı, istenen 0,85–1,15; on altı adet 400 s geçmişte standart hata %2,7 | medium | iki tepeli spektrumlar için ayrı bir formül (ör. iki modlu yöntem) ya da simüle edilmiş geçmişte sayım; o güne kadar dar bant hasarı güvenli taraftadır | docs/foundations/prereg/DY19_fatigue.md | — |
 | `test_multiaxial_fatigue.py::test_fa6_damage_as_registered` | pre-registered check failed (limit of a published fit) | core.spectral_fatigue (CPU) | en kötü düzlemdeki kesme gerilmesinin spektral hasarı sayılanın 0,816 katı, istenen 0,85–1,15; düzlem doğru, sapma tek süreç formülünün geniş banttaki sapmasıdır | medium | geniş bant için sayımla ölçeklenmiş hasar ya da daha iyi bir formül; düzlemin seçimi etkilenmiyor | docs/foundations/prereg/DY19_fatigue.md | — |
 | `test_structure.py::test_c01_1_displacements_as_registered` | pre-registered check failed (flaw of the check) | fem.structure (CPU) | aynı yapının iki kuruluşundan gelen yer değiştirmeler 1,7e-11 ayrılıyor, istenen 1e-12; sınır sistemin koşul sayısını hesaba katmamıştı | low | yerine geçen ölçüt C01-1b: bir çözümün öteki sistemdeki geriye dönük hatası (2e-16); bu satır kayıt olarak kalır | docs/foundations/prereg/FD_C01_structure.md | — |
+| `test_element_checks.py::test_c02_2_t3_on_the_registered_meshes[plane stress]` | pre-registered check failed (flaw of the check) | fem.element_checks, T3 (CPU) | bu çözümde T3 elemanının mertebesi kenar başına 4, 8, 16 hücrede görünmüyor: yer değiştirme 1,67, enerji 0,84; istenen 2 ve 1, pay 0,2 | low | ağ dizisi 16, 24, 32 oldu ve mertebe orada var; kayıtlı dizi beklenen başarısızlık olarak kalır | docs/foundations/prereg/FD_C02_elements.md | — |
+| `test_element_checks.py::test_c02_2_t3_on_the_registered_meshes[plane strain]` | pre-registered check failed (flaw of the check) | fem.element_checks, T3 (CPU) | bu çözümde T3 elemanının mertebesi kenar başına 4, 8, 16 hücrede görünmüyor: yer değiştirme 1,63, enerji 0,82; istenen 2 ve 1, pay 0,2 | low | ağ dizisi 16, 24, 32 oldu ve mertebe orada var; kayıtlı dizi beklenen başarısızlık olarak kalır | docs/foundations/prereg/FD_C02_elements.md | — |
 
 ## 2. Atlama noktaları
 
@@ -240,3 +242,4 @@ Risk düzeyleri: **low** ölçüt ya da kontrolün kendisi; kod sonucu başka te
 | test_mesh_files.py | `pytest.importorskip("vtk")` | vtk (ek paket post) | MF6: VTK ikinci derece hücreleri doğru yerde okur | NOT VERIFIED |
 | test_mesh_model.py | `@pytest.mark.skipif(CCX is None, reason="CalculiX (ccx) not installed")` | CalculiX (ccx, sistem paketi) | BC11: mesnet, yapıştırma, ağırlık, basınç ve sıcaklıkla yer değiştirme ve tepkiler | NOT VERIFIED |
 | test_ykn_contracts.py | `pytest.importorskip("ykn")` | ykn | YK4: YKN bütün sözleşmeleri ve kuramları okur; bir iddia gösterilmiş, açık ve çelişmiş duruma doğru geçer | NOT VERIFIED |
+| test_element_checks.py | `pytest.importorskip("skfem")` | scikit-fem (dev extra) | C02-5: yedi hücrenin rijitliği ve yer değiştirmesi scikit-fem ile (science/benchmarks/C02-other-code.yaml) | NOT VERIFIED |

@@ -1,0 +1,289 @@
+{
+ "schema": 1,
+ "benchmark": "C02-patch",
+ "runs": [
+  {
+   "benchmark": "C02-patch",
+   "manifest": "51e86734f097a17e",
+   "registered": {
+    "commit": "9efbc875f86b7ecf775e941a25fa015f0752c1c7",
+    "date": "2026-12-26T20:48:20+03:00"
+   },
+   "date": "2026-12-26T20:48:27+03:00",
+   "verdict": "PASS",
+   "message": "",
+   "level_of_evidence": "E2",
+   "judged": [
+    {
+     "name": "patch_Q4",
+     "unit": "1",
+     "metric": "absolute",
+     "reference": 0.0,
+     "limit": 1e-10,
+     "value": 2.7755575615628914e-16,
+     "difference": 2.7755575615628914e-16,
+     "passed": true
+    },
+    {
+     "name": "patch_Q9",
+     "unit": "1",
+     "metric": "absolute",
+     "reference": 0.0,
+     "limit": 1e-10,
+     "value": 1.1719020815487763e-15,
+     "difference": 1.1719020815487763e-15,
+     "passed": true
+    },
+    {
+     "name": "patch_T3",
+     "unit": "1",
+     "metric": "absolute",
+     "reference": 0.0,
+     "limit": 1e-10,
+     "value": 3.7007434154171886e-16,
+     "difference": 3.7007434154171886e-16,
+     "passed": true
+    },
+    {
+     "name": "patch_T6",
+     "unit": "1",
+     "metric": "absolute",
+     "reference": 0.0,
+     "limit": 1e-10,
+     "value": 1.017704439239727e-15,
+     "difference": 1.017704439239727e-15,
+     "passed": true
+    },
+    {
+     "name": "patch_H8",
+     "unit": "1",
+     "metric": "absolute",
+     "reference": 0.0,
+     "limit": 1e-10,
+     "value": 2.379049338482478e-16,
+     "difference": 2.379049338482478e-16,
+     "passed": true
+    },
+    {
+     "name": "patch_T4",
+     "unit": "1",
+     "metric": "absolute",
+     "reference": 0.0,
+     "limit": 1e-10,
+     "value": 2.4671622769447924e-16,
+     "difference": 2.4671622769447924e-16,
+     "passed": true
+    },
+    {
+     "name": "patch_T10",
+     "unit": "1",
+     "metric": "absolute",
+     "reference": 0.0,
+     "limit": 1e-10,
+     "value": 7.401486830834377e-16,
+     "difference": 7.401486830834377e-16,
+     "passed": true
+    },
+    {
+     "name": "energy_Q4",
+     "unit": "1",
+     "metric": "absolute",
+     "reference": 0.0,
+     "limit": 1e-10,
+     "value": 7.771561172376096e-16,
+     "difference": 7.771561172376096e-16,
+     "passed": true
+    },
+    {
+     "name": "energy_Q9",
+     "unit": "1",
+     "metric": "absolute",
+     "reference": 0.0,
+     "limit": 1e-10,
+     "value": 2.6645352591003757e-15,
+     "difference": 2.6645352591003757e-15,
+     "passed": true
+    },
+    {
+     "name": "energy_T3",
+     "unit": "1",
+     "metric": "absolute",
+     "reference": 0.0,
+     "limit": 1e-10,
+     "value": 6.661338147750939e-16,
+     "difference": 6.661338147750939e-16,
+     "passed": true
+    },
+    {
+     "name": "energy_T6",
+     "unit": "1",
+     "metric": "absolute",
+     "reference": 0.0,
+     "limit": 1e-10,
+     "value": 1.5543122344752192e-15,
+     "difference": 1.5543122344752192e-15,
+     "passed": true
+    },
+    {
+     "name": "energy_H8",
+     "unit": "1",
+     "metric": "absolute",
+     "reference": 0.0,
+     "limit": 1e-10,
+     "value": 4.440892098500626e-16,
+     "difference": 4.440892098500626e-16,
+     "passed": true
+    },
+    {
+     "name": "energy_T4",
+     "unit": "1",
+     "metric": "absolute",
+     "reference": 0.0,
+     "limit": 1e-10,
+     "value": 6.661338147750939e-16,
+     "difference": 6.661338147750939e-16,
+     "passed": true
+    },
+    {
+     "name": "energy_T10",
+     "unit": "1",
+     "metric": "absolute",
+     "reference": 0.0,
+     "limit": 1e-10,
+     "value": 1.1102230246251565e-15,
+     "difference": 1.1102230246251565e-15,
+     "passed": true
+    },
+    {
+     "name": "motions_Q4",
+     "unit": "1",
+     "metric": "exact",
+     "reference": 0.0,
+     "limit": 0.0,
+     "value": 0.0,
+     "difference": 0.0,
+     "passed": true
+    },
+    {
+     "name": "motions_Q9",
+     "unit": "1",
+     "metric": "exact",
+     "reference": 0.0,
+     "limit": 0.0,
+     "value": 0.0,
+     "difference": 0.0,
+     "passed": true
+    },
+    {
+     "name": "motions_T3",
+     "unit": "1",
+     "metric": "exact",
+     "reference": 0.0,
+     "limit": 0.0,
+     "value": 0.0,
+     "difference": 0.0,
+     "passed": true
+    },
+    {
+     "name": "motions_T6",
+     "unit": "1",
+     "metric": "exact",
+     "reference": 0.0,
+     "limit": 0.0,
+     "value": 0.0,
+     "difference": 0.0,
+     "passed": true
+    },
+    {
+     "name": "motions_H8",
+     "unit": "1",
+     "metric": "exact",
+     "reference": 0.0,
+     "limit": 0.0,
+     "value": 0.0,
+     "difference": 0.0,
+     "passed": true
+    },
+    {
+     "name": "motions_T4",
+     "unit": "1",
+     "metric": "exact",
+     "reference": 0.0,
+     "limit": 0.0,
+     "value": 0.0,
+     "difference": 0.0,
+     "passed": true
+    },
+    {
+     "name": "motions_T10",
+     "unit": "1",
+     "metric": "exact",
+     "reference": 0.0,
+     "limit": 0.0,
+     "value": 0.0,
+     "difference": 0.0,
+     "passed": true
+    }
+   ],
+   "levels": [
+    {
+     "level": {},
+     "values": {
+      "patch_Q4": 2.7755575615628914e-16,
+      "energy_Q4": 7.771561172376096e-16,
+      "motions_Q4": 0.0,
+      "patch_Q9": 1.1719020815487763e-15,
+      "energy_Q9": 2.6645352591003757e-15,
+      "motions_Q9": 0.0,
+      "patch_T3": 3.7007434154171886e-16,
+      "energy_T3": 6.661338147750939e-16,
+      "motions_T3": 0.0,
+      "patch_T6": 1.017704439239727e-15,
+      "energy_T6": 1.5543122344752192e-15,
+      "motions_T6": 0.0,
+      "patch_H8": 2.379049338482478e-16,
+      "energy_H8": 4.440892098500626e-16,
+      "motions_H8": 0.0,
+      "patch_T4": 2.4671622769447924e-16,
+      "energy_T4": 6.661338147750939e-16,
+      "motions_T4": 0.0,
+      "patch_T10": 7.401486830834377e-16,
+      "energy_T10": 1.1102230246251565e-15,
+      "motions_T10": 0.0
+     },
+     "unknowns": 1261,
+     "model": "4f7e0636bab17220",
+     "seconds": 0.717
+    }
+   ],
+   "seconds": 0.808,
+   "peak_memory_bytes": 666849280,
+   "precision": "float64",
+   "seed": null,
+   "environment": {
+    "python": "3.13.18",
+    "numpy": "2.5.3",
+    "scipy": "1.18.1",
+    "torch": "2.16.0+cu132",
+    "platform": "Linux-6.18.44-fc-v5705-x86_64-with-glibc2.39",
+    "processor": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+    "cores": 2,
+    "blas": "scipy-openblas 0.3.34.106.0",
+    "threads": {
+     "OMP_NUM_THREADS": "1",
+     "OPENBLAS_NUM_THREADS": "1",
+     "MKL_NUM_THREADS": null
+    },
+    "torch_threads": 1,
+    "pardiso": {
+     "loaded": true,
+     "tried": true,
+     "reason": "ok"
+    },
+    "git": "9efbc875f86b7ecf775e941a25fa015f0752c1c7"
+   },
+   "before": ""
+  }
+ ],
+ "last": "33071884eca175aa"
+}

@@ -53,11 +53,13 @@ _EXACT, _PATCH, _ORDER = 1e-12, 1e-10, 0.2
 
 @dataclass(frozen=True)
 class ExactState:
-    """A state that the element holds exactly: ``values`` (n, dim) → (n, unknowns per node), ``energy`` of the patch."""
+    """A state that the element holds exactly: ``values`` (n, dim) → (n, unknowns per node), ``energy`` of the patch.
+    ``balanced`` False: it needs a load inside (constant transverse shear of a plate); only its energy is looked at."""
 
     name: str
     values: Callable[[np.ndarray], np.ndarray]
     energy: float
+    balanced: bool = True
 
 
 @dataclass(frozen=True)
@@ -167,13 +169,14 @@ def _other_motions(p: _Patch) -> LawFinding:
 def _states(p: _Patch) -> LawFinding:
     inside = np.zeros(len(p.X), bool)
     inside[p.case.inside] = True
-    if not inside.any():
-        return _na("the patch has no nodes inside")
+    states = [s for s in p.case.states if s.balanced]
+    if not inside.any() or not states:
+        return _na("no nodes inside the patch, or no state in balance without loads")
     size = float(np.ptp(p.X, axis=0).max())
     i, o = p.at[inside].ravel(), p.at[~inside].ravel()
     turning = np.concatenate([np.full(len(g.components), g.quantity == "rotation") for g in p.whole.unknowns()])
     worst, which = 0.0, ""
-    for state in p.case.states:
+    for state in states:
         U = p.vector(state)
         u = np.zeros(p.K.shape[0])
         u[p.at] = U
@@ -256,10 +259,10 @@ def _turned(p: _Patch) -> LawFinding:
         rng = np.random.default_rng(2)
         Q = np.linalg.qr(rng.normal(size=(dim, dim)))[0]
         Q[:, 0] *= np.sign(np.linalg.det(Q))
-        shift = rng.normal(size=dim)
+        away = np.asarray(rng.normal(size=dim))
     else:
-        Q, shift = (np.asarray(a, float) for a in p.case.turn)
-    s = p.case.build(p.X @ Q.T + shift, p.cells)
+        Q, away = (np.asarray(a, float) for a in p.case.turn)
+    s = p.case.build(p.X @ Q.T + away, p.cells)
     vectors = ("displacement", "rotation")
     blocks = [Q if g.quantity in vectors and len(g.components) == dim else np.eye(len(g.components))
               for g in p.whole.unknowns()]
@@ -395,7 +398,7 @@ def mesh_element(name: str, physics: str) -> ElementCase:
         errors, {"l2": ref.degree + 1.0, "energy": float(ref.degree)}, _SIZES.get(name, (4, 8, 16)))
 
 
-_SIZES = {"H8": (4, 8, 12), "T4": (10, 13, 16), "T10": (6, 8, 10)}       # tetrahedra show their order late (V3, SE1)
+_SIZES = {"T3": (16, 24, 32), "H8": (4, 8, 12), "T4": (10, 13, 16), "T10": (6, 8, 10)}      # simplices show it late
 _Parts = tuple[Callable[[np.ndarray, np.ndarray], LinearStructure], tuple[ExactState, ...], np.ndarray,
                dict[str, np.ndarray], Callable[[int], Mapping[str, float]]]
 

@@ -6,10 +6,10 @@ Kaynak: `tests/toporlogy/_vv_layers.py` (dosya → katman sınıflaması elle, d
 |:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | U unit / property | 113/1402 | 7/60 | 2/21 | 16/197 | 82/931 | 26/292 | 58/690 | 16/183 | 40/450 | 15/140 | 7/91 | — |
 | MP material point | 70/862 | — | — | 10/150 | 37/394 | 3/52 | 24/275 | 8/127 | 9/121 | 2/25 | 4/55 | — |
-| EL element patch / quadrature | 33/383 | 2/22 | — | 3/32 | 40/484 | 4/74 | 8/101 | 4/48 | 5/74 | 2/23 | 3/40 | — |
-| AS assembly / BC / reactions | 53/644 | 1/23 | 8/87 | 4/93 | 58/684 | 11/142 | 11/188 | 3/77 | 9/141 | 2/31 | 1/20 | — |
-| AN analytical / MMS | 142/1682 | 3/28 | 1/11 | 13/205 | 133/1479 | 28/333 | 71/828 | 18/228 | 43/508 | 13/123 | 4/59 | — |
-| IS independent solver / implementation | 101/1152 | 2/14 | 2/24 | 9/159 | 91/1107 | 27/352 | 43/507 | 12/165 | 29/375 | 6/65 | 3/47 | — |
+| EL element patch / quadrature | 34/392 | 2/22 | — | 3/32 | 41/493 | 4/74 | 8/101 | 4/48 | 6/83 | 3/32 | 3/40 | — |
+| AS assembly / BC / reactions | 54/653 | 1/23 | 8/87 | 4/93 | 59/693 | 11/142 | 11/188 | 3/77 | 10/150 | 3/40 | 1/20 | — |
+| AN analytical / MMS | 143/1691 | 3/28 | 1/11 | 13/205 | 134/1488 | 28/333 | 71/828 | 18/228 | 44/517 | 14/132 | 4/59 | — |
+| IS independent solver / implementation | 102/1161 | 2/14 | 2/24 | 9/159 | 92/1116 | 27/352 | 43/507 | 12/165 | 30/384 | 7/74 | 3/47 | — |
 | OG optimization / KKT / gradient | 64/722 | 1/8 | 4/40 | 27/305 | 83/862 | 12/144 | 91/899 | 36/399 | 49/541 | 14/146 | 4/69 | — |
 | E2E end-to-end geometry | 35/365 | 9/75 | — | 7/60 | 37/382 | 2/21 | 32/298 | 8/77 | 33/291 | 17/135 | 13/114 | — |
 | IC integration / compatibility | 51/522 | 3/40 | 5/40 | 18/195 | 54/550 | 7/76 | 49/481 | 17/172 | 70/704 | 33/297 | 4/35 | 1/11 |
@@ -107,6 +107,7 @@ Katman sınıflaması (dosya → katmanlar):
 - `test_eigen_count.py`: U, IS, AN
 - `test_eigen_derivatives.py`: U, IS, AN, OG
 - `test_elastic_conditioning.py`: U, AN, IS
+- `test_element_checks.py`: EL, AS, AN, IS
 - `test_element_orientation.py`: MP, EL, OG, E2E
 - `test_element_products.py`: EL, IS, PF
 - `test_enf_tie.py`: MP, EL, AS, AN

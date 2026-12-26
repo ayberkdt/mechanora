@@ -950,6 +950,24 @@ _BENCHMARK_ROWS: tuple[tuple[str, ...], ...] = (
         'fast',
         'solution verification',
     ),
+    (
+        'every_element',
+        'analytic',
+        'test_element_checks.py::test_c02_2_all_elements',
+        'twelve checks of every element: patch, motions, mass, loads, assembly, numbering, turning, refusal, order',
+        'closed form and manufactured solutions (docs/foundations/prereg/FD_C02_elements.md)',
+        '1e-12, 1e-10 for the patch, 0.2 for the order',
+        'fast',
+    ),
+    (
+        'mesh_cells_in_scikit_fem',
+        'external_solver',
+        'test_element_checks.py::test_c02_5_benchmarks',
+        'stiffness and displacements of the seven cells of a distorted mesh',
+        'scikit-fem 12.0.2, through science/benchmarks/C02-other-code.yaml',
+        '1e-12 of the matrix, 1e-10 of the displacements',
+        'fast',
+    ),
 )
 BENCHMARKS: tuple[Benchmark, ...] = tuple(Benchmark(r[0], r[1], T + r[2], *r[3:])
                                           for r in _BENCHMARK_ROWS)

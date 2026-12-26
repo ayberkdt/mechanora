@@ -32,7 +32,7 @@ def scikit_fem_elasticity(mesh: Mesh, D: np.ndarray, body: Any, held: Any) -> tu
     ``D`` (Voigt), body force ``body`` (dim,), nodes ``held`` in all directions. Cells with straight sides."""
     try:
         import skfem as sk
-        from skfem.helpers import sym_grad
+        from skfem.helpers import dot, sym_grad
     except ImportError as e:
         raise NotAvailable(f"scikit-fem is not installed ({e})") from None
     kinds = {"T3": (sk.MeshTri, sk.ElementTriP1, 2), "T6": (sk.MeshTri, sk.ElementTriP2, 2),
@@ -61,7 +61,7 @@ def scikit_fem_elasticity(mesh: Mesh, D: np.ndarray, body: Any, held: Any) -> tu
 
     @sk.LinearForm
     def work(v: Any, w: Any) -> Any:
-        return sum(b[i] * v.value[i] for i in range(dim))
+        return dot(v, b.reshape(-1, 1, 1))
     A, f = sk.asm(energy, basis), sk.asm(work, basis)
     number = np.empty(basis.N, np.int64)                                                      # its unknown → ours
     for c, at in enumerate(basis.split_indices()):

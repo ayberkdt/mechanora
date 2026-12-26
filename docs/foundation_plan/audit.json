@@ -194,16 +194,18 @@
   "C02": {
    "before": "EXISTING_VERIFIED",
    "now": "EXISTING_VERIFIED",
-   "has": "Yedi elemanın hepsinde yama testi, serbestlik sayısı (rijit hareket), ters ve yozlaşmış elemanın reddi, scikit-fem ile aynı bozuk ağda rijitlik, yük ve çözüm farkı 1.7e-14; üretilmiş çözümle yakınsama mertebesi",
-   "missing": "denetimler elemana göre dağınık testlerde; yeni bir eleman aynı denetimlerden kendiliğinden geçmiyor. T4 ve T10 kayıtlı sınırı kaba ağ dizisinde kaçırdı (sıkı xfail), bir incelme sonra tuttu",
+   "has": "Eleman türünü bilmeyen tek denetim (`check_element`): simetri, enerjisiz hareketler, sahte mod, yama, enerji, kütle ve atalet, yük bileşkesi, montaj, numaralama, döndürme, bozuk hücrenin reddi, yakınsama; yedi ağ hücresi (gerilme, şekil değiştirme, katı, ısı), dört ızgara elemanı ve katmanlı kabuk için durumlar; katalogda olup durumu olmayan eleman testi düşürür",
+   "missing": "eğri kenarlı hücreler ve kilitlenme ayrı testlerde; karışık (u-p) elemanların kendi koşulu var",
    "code": [
+    "fem/element_checks.py:check_element",
+    "fem/element_checks.py:mesh_element",
+    "execution/independent_codes.py:scikit_fem_elasticity",
     "fem/mesh/reference.py:get",
-    "fem/mesh/quadrature.py:rule",
     "fem/mesh/kernels.py:stiffness",
-    "fem/mesh/problem.py:ElasticProblem",
     "fem/mesh/manufactured.py:Manufactured"
    ],
    "tests": [
+    "test_element_checks.py",
     "test_mesh_elements.py",
     "test_mesh_assembly.py",
     "test_mesh_verification.py",
@@ -216,7 +218,9 @@
     "SE1",
     "GA6"
    ],
-   "slice": ""
+   "slice": "FD_C02_elements",
+   "decision": "PASS",
+   "result": "Bütün elemanlar artık aynı on iki denetimden geçiyor (24 durum); denetimlerin her biri kendisi için konmuş hatayı yakalıyor. Yedi hücre yamada 1e-15, scikit-fem ile 8e-14 içinde. Kayıtlı bir sınır kaçtı: T3'ün mertebesi 4, 8, 16 hücrede görünmüyor (1,63–1,67), 16, 24, 32 hücrede var."
   },
   "C03": {
    "before": "MISSING",

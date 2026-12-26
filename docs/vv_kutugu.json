@@ -1786,6 +1786,26 @@
    "resolution": "yerine geçen ölçüt C01-1b: bir çözümün öteki sistemdeki geriye dönük hatası (2e-16); bu satır kayıt olarak kalır",
    "record": "docs/foundations/prereg/FD_C01_structure.md",
    "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_element_checks.py::test_c02_2_t3_on_the_registered_meshes[plane stress]",
+   "kind": "pre-registered check failed (flaw of the check)",
+   "model_backend": "fem.element_checks, T3 (CPU)",
+   "reason": "bu çözümde T3 elemanının mertebesi kenar başına 4, 8, 16 hücrede görünmüyor: yer değiştirme 1,67, enerji 0,84; istenen 2 ve 1, pay 0,2",
+   "risk": "low",
+   "resolution": "ağ dizisi 16, 24, 32 oldu ve mertebe orada var; kayıtlı dizi beklenen başarısızlık olarak kalır",
+   "record": "docs/foundations/prereg/FD_C02_elements.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_element_checks.py::test_c02_2_t3_on_the_registered_meshes[plane strain]",
+   "kind": "pre-registered check failed (flaw of the check)",
+   "model_backend": "fem.element_checks, T3 (CPU)",
+   "reason": "bu çözümde T3 elemanının mertebesi kenar başına 4, 8, 16 hücrede görünmüyor: yer değiştirme 1,63, enerji 0,82; istenen 2 ve 1, pay 0,2",
+   "risk": "low",
+   "resolution": "ağ dizisi 16, 24, 32 oldu ve mertebe orada var; kayıtlı dizi beklenen başarısızlık olarak kalır",
+   "record": "docs/foundations/prereg/FD_C02_elements.md",
+   "slow": false
   }
  ],
  "skips": [
@@ -2116,6 +2136,13 @@
    "site": "pytest.importorskip(\"ykn\")",
    "backend": "ykn",
    "covers": "YK4: YKN bütün sözleşmeleri ve kuramları okur; bir iddia gösterilmiş, açık ve çelişmiş duruma doğru geçer",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_element_checks.py",
+   "site": "pytest.importorskip(\"skfem\")",
+   "backend": "scikit-fem (dev extra)",
+   "covers": "C02-5: yedi hücrenin rijitliği ve yer değiştirmesi scikit-fem ile (science/benchmarks/C02-other-code.yaml)",
    "status_when_skipped": "NOT VERIFIED"
   }
  ]
