@@ -45,9 +45,10 @@ A material point that fails (return mapping) shortens the correction or rejects 
 increment of such a point is not implemented; the derivative by the old state that its consistent tangent needs is in
 :mod:`toporlogy.core.update_derivative`.
 
-2-D meshes are plane strain (the model's embedding), or plane stress for a law that is written for it and says so with
-``plane_stress = True`` (:class:`~toporlogy.core.ply_damage.LaminateDamage`); condensing a three-dimensional law is not
-implemented. Dynamics are not here; gradients are in :mod:`toporlogy.optimization.history_adjoint`.
+2-D meshes are plane strain (the model's embedding), or plane stress for a law that says so with
+``plane_stress = True``: one that is written for it (:class:`~toporlogy.core.ply_damage.LaminateDamage`), or any law of
+three dimensions wrapped in :class:`~toporlogy.core.plane_stress.PlaneStress`. Dynamics are not here; gradients are in
+:mod:`toporlogy.optimization.history_adjoint`.
 
 **Snap-back.** :meth:`HistoryProblem.follow` takes the size of a proportional load as an unknown and prescribes a
 displacement that keeps growing instead, for example the opening of a crack band
@@ -322,9 +323,8 @@ class HistoryProblem:
             raise ValueError("HistoryProblem: the model must implement the constitutive contract (evaluate, "
                              "state_fields, initial_state)")
         if mesh.dim == 2 and plane != "strain" and not (plane == "stress" and getattr(model, "plane_stress", False)):
-            raise ValueError("HistoryProblem: 2-D meshes are plane strain only (plane stress of a history material "
-                             "needs a local condensation that is not implemented), except for a law written for plane "
-                             "stress")
+            raise ValueError("HistoryProblem: 2-D meshes are plane strain only, except for a law of plane stress; "
+                             "toporlogy.core.plane_stress.PlaneStress(law) makes one from a law of three dimensions")
         if mesh.dim == 2 and plane == "strain" and getattr(model, "plane_stress", False):
             raise ValueError(f"HistoryProblem: {model.name} is a law for plane stress only (plane='stress')")
         if mesh.dim == 3 and thickness != 1.0:

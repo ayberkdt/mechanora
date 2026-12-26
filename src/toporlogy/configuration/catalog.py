@@ -972,7 +972,7 @@ _BENCHMARK_ROWS: tuple[tuple[str, ...], ...] = (
         'linear_systems_of_every_class',
         'analytic',
         'test_linear_system.py::test_s01_1_every_method_that_fits',
-        'solutions of spd, Hermitian, indefinite, complex symmetric and non-symmetric systems from problems of the library',
+        'solutions of systems of every class (spd, Hermitian, indefinite, complex symmetric, general) of the library',
         'known solutions; definiteness against eigenvalues, null spaces against the pseudo-inverse',
         'backward error 1e-10 (elimination), 1e-8 (iterations)',
         'fast',

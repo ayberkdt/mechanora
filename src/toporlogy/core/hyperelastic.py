@@ -8,8 +8,8 @@ legacy normalized :class:`toporlogy.core.constitutive.NeoHooke` and :class:`Sain
 Contract (that of :mod:`toporlogy.core.constitutive` for ``finite`` kinematics): input the displacement gradient
 H = F − I; output the second Piola–Kirchhoff stress S (Voigt, physical shear) and ℂ = ∂S/∂E (Voigt, engineering-shear
 E), the energy ψ per unit reference volume on request. Other measures follow from :mod:`toporlogy.core.tensor`
-(P = F S, σ = F S Fᵀ / J). 3-D and 2-D plane strain (F₃₃ = 1); plane stress is refused (not implemented for these
-laws).
+(P = F S, σ = F S Fᵀ / J). 3-D and 2-D plane strain (F₃₃ = 1); plane stress through
+:class:`~toporlogy.core.plane_stress.PlaneStress`.
 
 Energy split (decoupled, compressible): ψ = ψ_iso(C̄) + U(J) [+ ψ_f(I₄)], C̄ = J^(−2/3) C, Ī₁ = tr C̄,
 Ī₂ = ½((tr C̄)² − tr C̄²), U(J) = ½κ (ln J)² (the chosen volumetric option; it is not a polyconvexity statement).
@@ -178,7 +178,8 @@ class _PhysicalHyperelastic:
         if kin.measure != "finite":
             raise ValueError(f"{self.name} is a finite-strain model, got {kin.measure} kinematics")
         if kin.dim == 2 and kin.plane != "strain":
-            raise ValueError(f"{self.name}: 2-D plane strain only (plane stress is not implemented for this law)")
+            raise ValueError(f"{self.name}: 2-D plane strain only; for plane stress wrap the law, "
+                             "toporlogy.core.plane_stress.PlaneStress(law)")
         C, J = _kinematic_c(kin)
         S3, C4, psi, diag = self.response(C, J, tangent=request.tangent)
         C6 = None if C4 is None else T.tensor_to_stiffness(C4)

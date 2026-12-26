@@ -255,8 +255,8 @@ def finite_history_evaluate(model: Any, kin: Kinematics, committed: dict[str, np
     if kin.measure != "finite":
         raise ValueError(f"{model.name} is a finite-strain model, got {kin.measure} kinematics")
     if kin.dim == 2 and kin.plane != "strain":
-        raise ValueError(f"{model.name}: in 2-D plane strain only (plane stress needs a local condensation of the "
-                         "history that is not implemented)")
+        raise ValueError(f"{model.name}: in 2-D plane strain only; for plane stress wrap the law, "
+                         "toporlogy.core.plane_stress.PlaneStress(law)")
     n, d = kin.n, kin.dim
     if n > POINTS:
         return _in_blocks(model, kin, committed, request)

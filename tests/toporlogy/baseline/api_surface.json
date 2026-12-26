@@ -2492,6 +2492,14 @@
   "pattern_loads": "pattern_loads(positions,axis,force,moment,point)",
   "torque_preload": "torque_preload(torque,diameter,nut_factor)"
  },
+ "toporlogy.core.capabilities": {
+  "LawCapabilities": {
+   "attrs": [],
+   "class": "LawCapabilities"
+  },
+  "capabilities": "capabilities(law,strain,duration,temperature)",
+  "suits": "suits(law,plane,step,temperature,physical,asked)"
+ },
  "toporlogy.core.cohesive": {
   "CohesiveLaw": {
    "attrs": [
@@ -2608,6 +2616,9 @@
   },
   "MaterialPointHistory": {
    "attrs": [
+    "F",
+    "S",
+    "cauchy",
     "temperatures",
     "times"
    ],
@@ -3884,6 +3895,16 @@
   "crack_density": "crack_density(model)",
   "degradation": "degradation(d,k)",
   "split_energy": "split_energy(eps,lam,mu,split,tangent)"
+ },
+ "toporlogy.core.plane_stress": {
+  "PlaneStress": {
+   "attrs": [
+    "evaluate",
+    "initial_state",
+    "plane_stress"
+   ],
+   "class": "PlaneStress"
+  }
  },
  "toporlogy.core.ply_damage": {
   "DAMAGE_MODES": "<tuple>",
