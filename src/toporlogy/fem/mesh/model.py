@@ -942,6 +942,13 @@ class ElasticModel(OnMesh):
                 if method == "iterative":
                     raise
                 note = {"fallback": str(e)}
+        fact, again = self.factors(K, red)
+        z = fact.solve(f).reshape(f.shape)
+        return z, {"method": "direct", "unknowns": n, "factors": "used again" if again else "new", **note,
+                   "solve": common_report(fact, K, f, z, "spd")}
+
+    def factors(self, K: sp.csr_matrix, red: Reduction) -> tuple[Factorization, bool]:
+        """The factors of the stiffness ``K`` on the unknowns of ``red``, and whether they were there already."""
         key = digest({"K": K, "unknowns": red.masters})
         again = self._kept is not None and self._kept[0] == key
         if not again:
@@ -949,10 +956,7 @@ class ElasticModel(OnMesh):
             plain = red.pure_selection and self.n_total == self.n and not self.springs_K
             self._kept = key, self.problem.factorize(self.problem.K, red.masters) if plain else Factorization(K, "spd")
         assert self._kept is not None
-        fact = self._kept[1]
-        z = fact.solve(f).reshape(f.shape)
-        return z, {"method": "direct", "unknowns": n, "factors": "used again" if again else "new", **note,
-                   "solve": common_report(fact, K, f, z, "spd")}
+        return self._kept[1], again
 
     def forget(self) -> ElasticModel:
         """Free the factors that :meth:`solve` keeps."""
@@ -977,15 +981,22 @@ class ElasticModel(OnMesh):
             V[p.first + t:p.first + t + k, t:] = np.eye(k) / size
         return V
 
-    def modes(self, n: int = 6, shift: float | None = None, method: str = "auto") -> tuple[np.ndarray, np.ndarray]:
+    def modes(self, n: int = 6, shift: float | None = None, method: str = "auto", added: Any = None
+              ) -> tuple[np.ndarray, np.ndarray]:
         """The ``n`` lowest natural frequencies (cycles per time) and shapes (n_nodes, dim, n) with unit modal mass.
         Without enough supports the rigid motions come first, with frequency zero. Loads and prescribed values play no
-        part. ``method`` as in :meth:`solve`."""
+        part. ``method`` as in :meth:`solve`. ``added``: a matrix (n_total, n_total) that is added to the stiffness
+        (:func:`~toporlogy.fem.mesh.stability.modes_under`); the direct method then."""
         from scipy.sparse.linalg import LinearOperator, eigsh
         if method not in ("auto", "direct", "iterative"):
             raise ModelError(f"method: auto, direct or iterative, got {method!r}")
+        if added is not None:
+            if method == "iterative":
+                raise ModelError("modes with an added stiffness take the direct method")
+            method = "direct"
         red = self.reduce(["load"])
-        K, M = red.reduce_matrix(self.stiffness()), red.reduce_matrix(self.mass())
+        K = red.reduce_matrix(self.stiffness() if added is None else self.stiffness() + added)
+        M = red.reduce_matrix(self.mass())
         if not M.nnz:
             raise ModelError("no region has a density (rho)")
         small = 1e-6 * float(np.abs(K.diagonal()).sum() / max(M.diagonal().sum(), 1e-300)) if shift is None else shift
@@ -1136,15 +1147,18 @@ class ModelSolution:
     group: np.ndarray                                                            # support of each equation that is used
     info: dict[str, Any] = field(default_factory=dict)
     thermal: dict[str, np.ndarray] = field(default_factory=dict)                 # case → nodal change of temperature
+    made_of: dict[str, dict[str, float]] = field(default_factory=dict)           # combination → load cases, factors
 
     def __post_init__(self) -> None:
         self.thermal = {**{k: v for k, v in self.model.thermal.items() if k in self.names}, **self.thermal}
+        self.made_of = {**{k: {k: 1.0} for k in self.names}, **self.made_of}
         r = np.asarray(self.K @ self.U) - self.F
         self.multipliers, self.multiplier_residual = self.reduction.multipliers(r)
 
     def combined(self, combinations: Mapping[str, Mapping[str, float]]) -> ModelSolution:
         """The solution with more cases: every combination is a sum of cases with factors. Nothing is solved again."""
         U, F, names, thermal = [self.U], [self.F], list(self.names), dict(self.thermal)
+        made_of = dict(self.made_of)
         for name, factors in combinations.items():
             if name in names:
                 raise ModelError(f"there is a load case {name!r} already")
@@ -1159,8 +1173,12 @@ class ModelSolution:
             if hot:
                 thermal[name] = np.asarray(sum(hot))
             names.append(name)
+            made_of[name] = {}
+            for case, f in factors.items():
+                for k, v in self.made_of[case].items():
+                    made_of[name][k] = made_of[name].get(k, 0.0) + float(f) * v
         return ModelSolution(self.model, names, np.hstack(U), np.hstack(F), self.K, self.reduction, self.group,
-                             self.info, thermal)
+                             self.info, thermal, made_of)
 
     def _c(self, case: str | None) -> int:
         if case is None:

@@ -32,7 +32,7 @@ from __future__ import annotations
 import csv
 import json
 import time
-from collections.abc import Callable, Iterator, Mapping
+from collections.abc import Callable, Iterator, Mapping, Sequence
 from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
@@ -63,6 +63,7 @@ from toporlogy.fem.mesh.recovery import (
     spread_of,
     von_mises_of,
 )
+from toporlogy.fem.mesh.stability import Buckling, buckling, mode_errors, modes_under, yielded_before
 from toporlogy.solvers.amg import IterationError
 
 __all__ = ["LINE_PARTS", "Outcome", "analyse", "check", "describe", "history_rows", "line_measure", "rests_on",
@@ -135,9 +136,10 @@ class Outcome:
     """Everything a run knows: the analysis, the solution with its combinations, smooth stresses, the summary."""
 
     def __init__(self, analysis: Analysis, solution: ModelSolution | None, model: ElasticModel,
-                 adapted: Adapted | None, frequencies: np.ndarray, shapes: np.ndarray, seconds: float) -> None:
+                 adapted: Adapted | None, frequencies: np.ndarray, shapes: np.ndarray, seconds: float,
+                 buckled: Sequence[Buckling] = ()) -> None:
         self.analysis, self.solution, self.model, self.adapted = analysis, solution, model, adapted
-        self.frequencies, self.shapes = frequencies, shapes
+        self.frequencies, self.shapes, self.buckled = frequencies, shapes, list(buckled)
         self.stress: dict[str, RecoveredStress] = {}
         self.lines: dict[tuple[Any, ...], tuple[LineStress, ...]] = {}
         self.strain: dict[str, np.ndarray] = {}
@@ -275,8 +277,20 @@ class Outcome:
                 findings.append(Finding("warning", "coarse", "heat: the mesh misses about "
                                         f"{100 * out['heat']['energy error']:.0f} % of the heat flux; smaller cells "
                                         "help"))
+        under = a.spec["modes_under"]
+        errors = mode_errors(m, self.frequencies, self.shapes, *(() if under is None else (s, under)))
         for i, f in enumerate(self.frequencies):
-            out["frequencies"].append({"mode": i + 1, "frequency": float(f), "error": self._mode_error(i)})
+            out["frequencies"].append({"mode": i + 1, "frequency": float(f), "error": float(errors[i])})
+        if under is not None:
+            out["frequencies under"] = under
+            if s is not None and any(q.kind == "spin" and s.made_of[under].get(str(q.case)) for q in m.acts):
+                findings.append(Finding("warning", "coriolis", f"the natural frequencies under {under!r} are those in "
+                                        "the turning frame without the forces of Coriolis"))
+        out["buckling"] = []
+        for shape in self.buckled:
+            told, more = self._buckling(shape, yields)
+            out["buckling"].append(told)
+            findings += more
         for q in a.spec["results"]:
             out["results"].append(self._result(q))
         for q in a.spec["limits"]:
@@ -344,16 +358,36 @@ class Outcome:
         F, M = self.solution.reaction(name, case)
         return {"force": [float(v) for v in F], "moment about the origin": [float(v) for v in M]}
 
-    def _mode_error(self, i: int) -> float:
-        """Estimated part by which the frequency is too high: half the square of the energy error of the shape."""
-        if self.frequencies[i] <= 0.0:
-            return 0.0
-        m = self.model
-        U = np.zeros((m.n_total, 1))
-        U[:m.n, 0] = self.shapes[:, :, i].ravel()
-        red = m.reduce(["mode"])
-        s = ModelSolution(m, ["mode"], U, np.zeros_like(U), m.stiffness(), red, m._group_of(red))
-        return 0.5 * estimate_error(s, "mode").relative ** 2
+    def _buckling(self, b: Buckling, yields: Sequence[Any]) -> tuple[dict[str, Any], list[Finding]]:
+        """The factors of one case, and what they mean for the rest of the calculation."""
+        assert self.solution is not None
+        out = {"case": b.case, "held": b.held, "factors": [float(v) for v in b.factors],
+               "errors": [float(v) for v in b.errors], "together": [[i + 1 for i in g] for g in b.groups],
+               "reverse": b.reverse, "counted": b.counted,
+               "turning pressure": None if b.turning is None else [float(v) for v in b.turning],
+               "straight pressure": None if b.turning is None else [float(v) for v in b.straight]}
+        what = f"buckling under {b.case!r}" + (f" with {b.held!r} held" if b.held is not None else "")
+        said = [Finding(f.level, f"buckling_{f.code}", f"{what}: {f.text}", f.place) for f in b.findings]
+        if not len(b.factors):
+            said.append(Finding("note", "buckling_none", f"{what}: these loads do not buckle the part in their own "
+                                "direction" + ("" if b.reverse is None else "; turned around they do at "
+                                               f"{b.reverse:.4g} times their size")))
+            return out, said
+        first = float(b.factors[0])
+        if first <= 1.0:
+            said.append(Finding("error", "buckled", f"{what}: the first factor is {first:.4g}; the part has buckled "
+                                "before the loads have their size, and the displacements and stresses of this case are "
+                                "not those of a real part"))
+        elif first < 10.0:
+            said.append(Finding("warning" if first < 3.0 else "note", "second_order", f"{what}: at {first:.4g} times "
+                                "the load a part that is a little crooked, or is bent as well, moves up to "
+                                f"{1.0 / (1.0 - 1.0 / first):.3g} times as far as this linear solution says"))
+        share = yielded_before(self.solution, b, yields)
+        if share > 0.01:
+            said.append(Finding("warning", "yields_first", f"{what}: at the first factor {first:.4g} the von Mises "
+                                f"stress is above the yield stress in {100 * share:.0f} % of the volume; the part "
+                                "yields first and carries less than this factor says"))
+        return out, said
 
     def _result(self, q: Mapping[str, Any]) -> dict[str, Any]:
         s, kind = self.solution, q["kind"]
@@ -424,6 +458,17 @@ class Outcome:
             return {"what": f"{q['temperature']} temperature", "value": value, "limit": limit,
                     "uncertainty": unsure / abs(value) if value else 0.0, "reserve": None, "case": "heat", "at": at,
                     "verdict": "PASS" if room >= unsure else "FAIL" if room < -unsure else "UNVERIFIED"}
+        if kind == "buckling":
+            b = next(v for v in out["buckling"] if v["case"] == q["buckling"])
+            name = f"buckling factor of {q['buckling']}" + (f" with {b['held']} held" if b["held"] else "")
+            if not b["factors"]:                                               # nothing to buckle in this direction
+                return {"what": name, "value": None, "limit": q["lower"], "uncertainty": 0.0, "reserve": None,
+                        "verdict": "PASS", "case": q["buckling"], "at": None}
+            first, error = b["factors"][0], b["errors"][0]
+            verdict = "FAIL" if first * (1.0 + error) < q["lower"] else "PASS" if first * (
+                1.0 - 2.0 * error) >= q["lower"] and b["counted"] else "UNVERIFIED"
+            return {"what": name, "value": first, "limit": q["lower"], "uncertainty": error,
+                    "reserve": first / q["lower"], "verdict": verdict, "case": q["buckling"], "at": None}
         assert self.solution is not None
         what = q["stress"] if kind == "line" else q[kind]
         allowed, sign = q["upper"] / q["safety"], {"max_principal": 1.0, "min_principal": -1.0}.get(what)
@@ -517,6 +562,9 @@ class Outcome:
                                                  for i in range(q.shape[2])], axis=1) / count[:, None])
         for i in range(len(self.frequencies)):
             point[f"mode {i + 1}"] = three(self.shapes[:, :, i])
+        for b in self.buckled:
+            for i in range(len(b.factors)):
+                point[f"{b.case} buckling {i + 1}"] = three(b.shapes[:, :, i])
         return point, cell
 
 
@@ -552,6 +600,17 @@ def _with_places() -> Iterator[None]:
         raise ConfigError(str(e), "solve") from e
 
 
+@contextmanager
+def _at(place: str) -> Iterator[None]:
+    """Problems of one entry of the file."""
+    try:
+        yield
+    except MechanismError:
+        raise
+    except ModelError as e:
+        raise ConfigError(str(e), place) from e
+
+
 @_with_places()
 def run_analysis(a: Analysis, say: Callable[[str], None] = lambda s: None) -> Outcome:
     """Mesh, solve (with refinement if the file asks for it), modes, checks. A problem raises a
@@ -575,9 +634,18 @@ def run_analysis(a: Analysis, say: Callable[[str], None] = lambda s: None) -> Ou
             a.courses(), h["step"], h["report"], h["smallest"])
     if solution is not None and a.spec["combinations"]:
         solution = solution.combined(a.spec["combinations"])
-    n = a.spec["modes"]
-    f, U = model.modes(n, method=s["method"]) if n else (np.zeros(0), np.zeros((model.mesh.n_nodes, model.dim, 0)))
-    return Outcome(a, solution, model, adapted, f, U, time.perf_counter() - t0)
+    n, under = a.spec["modes"], a.spec["modes_under"]
+    f, U = np.zeros(0), np.zeros((model.mesh.n_nodes, model.dim, 0))
+    if n:
+        with _at("modes.under"):
+            f, U = model.modes(n, method=s["method"]) if under is None or solution is None else modes_under(
+                solution, under, n)
+    buckled = []
+    for i, q in enumerate(a.spec["buckling"]):
+        with _at(f"buckling.{i}"):
+            assert solution is not None
+            buckled.append(buckling(solution, q["case"], q["modes"], q["held"]))
+    return Outcome(a, solution, model, adapted, f, U, time.perf_counter() - t0, buckled)
 
 
 def analyse(file: str | Path, out: str | Path | None = None, say: Callable[[str], None] = print
@@ -674,7 +742,11 @@ def describe(r: Mapping[str, Any]) -> list[str]:
                    f"{100 * h['energy error']:.1f}%; heat into the part: "
                    + ", ".join(f"{k} {v:.5g}" for k, v in h["heat into the part"].items()))
     for f in r["frequencies"]:
-        out.append(f"mode {f['mode']}: {f['frequency']:.6g} Hz")
+        out.append(f"mode {f['mode']}: {f['frequency']:.6g} Hz"
+                   + (f" under {r['frequencies under']}" if "frequencies under" in r else ""))
+    for b in r["buckling"]:
+        out.append(f"buckling under {b['case']}" + (f" with {b['held']} held" if b["held"] else "") + ": "
+                   + (", ".join(f"{v:.5g}" for v in b["factors"]) + " times the load" if b["factors"] else "none"))
     for q in r["results"]:
         for case, v in q["cases"].items():
             value = v["value"]

@@ -63,7 +63,8 @@ class OtherRun:
     """The answer of another program for one load case, in the order of our nodes and cells. ``displacement`` (n, dim),
     ``nodal_force`` (n, dim) loads and reactions, ``cell_stress`` (cells, k) mean over its points (Voigt, as our full
     stress: four in plane strain),
-    ``frequencies``; ``shared``: what was handed over in finished form; ``files``: name → digest."""
+    ``frequencies``, ``factors`` of buckling; ``shared``: what was handed over in finished form; ``files``: name →
+    digest."""
 
     program: str
     version: str
@@ -74,6 +75,7 @@ class OtherRun:
     nodal_force: np.ndarray | None = None
     cell_stress: np.ndarray | None = None
     frequencies: np.ndarray | None = None
+    factors: np.ndarray | None = None
     shared: tuple[str, ...] = ()
     files: dict[str, str] = field(default_factory=dict)
 
@@ -197,9 +199,12 @@ def _plane(m: ElasticModel, own: bool) -> str:
 
 
 def hand_over(m: ElasticModel, folder: str | Path, case: str = "load", modes: int = 0, name: str = "job",
-              own_plane_stress: bool = False) -> tuple[Path, tuple[str, ...]]:
-    """Write the load ``case`` (or, with ``modes``, the search for that many natural frequencies) as an input file.
-    Returns its path and what was handed over in finished form."""
+              own_plane_stress: bool = False, buckling: int = 0, held: str | None = None
+              ) -> tuple[Path, tuple[str, ...]]:
+    """Write the load ``case`` (or, with ``modes``, the search for that many natural frequencies, and with ``buckling``
+    that for the smallest factors of the case) as an input file. ``held``: a case that acts already in one of the two
+    searches; the program then takes the stiffness of the part as this case has changed it, by about stress over
+    Young's modulus, which ours leaves out. Returns its path and what was handed over in finished form."""
     plane = _plane(m, own_plane_stress)
     as_strain = plane != m.plane and m.dim == 2
     cell = CELLS.get((m.mesh.element, plane))
@@ -215,7 +220,7 @@ def hand_over(m: ElasticModel, folder: str | Path, case: str = "load", modes: in
                    cell_tags=m.material_of.astype(np.int64))
     p = write_mesh(Path(folder) / f"{name}.inp", bare)
     text = [re.sub(r"TYPE=C[A-Z0-9]+", f"TYPE={cell}", p.read_text(encoding="utf-8")).rstrip("\n")]
-    extra, held, last, equations = _conditions(m, m.reduce([case]))
+    extra, fixed, last, equations = _conditions(m, m.reduce([case]))
     text += extra
     text += [f"*ELSET, ELSET=EVERY, GENERATE\n1, {m.mesh.n_cells}", f"*NSET, NSET=NALL, GENERATE\n1, {m.mesh.n_nodes}",
              f"*NSET, NSET=ALSO, GENERATE\n1, {last}"]
@@ -224,11 +229,20 @@ def hand_over(m: ElasticModel, folder: str | Path, case: str = "load", modes: in
         text.append(f"*SOLID SECTION, ELSET=PART{i}, MATERIAL=MAT{i}")
         if m.dim == 2 and not m.around:
             text.append(_number(m.thickness))
-    text += held
+    text += fixed
     shared = ["equations of rigid faces, ties and oblique supports"] if equations else []
     shared += ["constants that turn plane stress into plane strain"] if as_strain else []
-    if modes:
-        text += ["*STEP", "*FREQUENCY", str(int(modes)), "*NODE PRINT, NSET=NALL, TOTALS=ONLY", "RF", "*END STEP"]
+    if modes or buckling:
+        first = ([], [], False) if held is None else _loads(m, held)
+        grow = _loads(m, case) if buckling else ([], [], False)
+        shared += dict.fromkeys([*first[1], *grow[1]])
+        if first[2] or grow[2]:
+            text += ["*INITIAL CONDITIONS, TYPE=TEMPERATURE", "ALSO, 0."]
+        if held is not None:
+            text += ["*STEP", "*STATIC", *first[0], "*END STEP"]
+        text.append("*STEP" if held is None else "*STEP, PERTURBATION")
+        text += ["*BUCKLE", f"{int(buckling)}, 1.e-10", *grow[0], "*END STEP"] if buckling else [
+            "*FREQUENCY", str(int(modes)), "*NODE PRINT, NSET=NALL, TOTALS=ONLY", "RF", "*END STEP"]
     else:
         loads, more, warm = _loads(m, case)
         shared += more
@@ -259,14 +273,14 @@ def read_tables(text: str) -> dict[str, np.ndarray]:
 
 
 def run_calculix(m: ElasticModel, folder: str | Path, case: str = "load", modes: int = 0, timeout: float = 3600.0,
-                 threads: int = 1, edit: Callable[[str], str] | None = None, own_plane_stress: bool = False
-                 ) -> OtherRun:
+                 threads: int = 1, edit: Callable[[str], str] | None = None, own_plane_stress: bool = False,
+                 buckling: int = 0, held: str | None = None) -> OtherRun:
     """Hand the ``case`` over, let CalculiX solve it and read its tables (seven digits). The input file and all that the
     program wrote stay in ``folder``. ``edit``: changes the text of the input file before the program reads it."""
     program = calculix_program()
     where = Path(folder)
     where.mkdir(parents=True, exist_ok=True)
-    p, shared = hand_over(m, where, case, modes, own_plane_stress=own_plane_stress)
+    p, shared = hand_over(m, where, case, modes, own_plane_stress=own_plane_stress, buckling=buckling, held=held)
     if edit is not None:
         p.write_text(edit(p.read_text(encoding="utf-8")), encoding="utf-8")
     env = {"OMP_NUM_THREADS": str(threads), "PATH": os.environ.get("PATH", "/usr/bin:/bin")}
@@ -284,7 +298,9 @@ def run_calculix(m: ElasticModel, folder: str | Path, case: str = "load", modes:
     cell = CELLS[m.mesh.element, _plane(m, own_plane_stress)]
     out = OtherRun("CalculiX", seen.group(1) if seen else "?", case, cell, where, shared=shared)
     table = read_tables(dat.read_text(encoding="utf-8"))
-    if modes:
+    if buckling:
+        out.factors = next(t for k, t in table.items() if k == "FACTOR")[:, 1]
+    elif modes:
         out.frequencies = _frequencies(table, modes)
     else:
         out.displacement = _by_number(table, "displacements", m.mesh.n_nodes)[:, :m.dim]

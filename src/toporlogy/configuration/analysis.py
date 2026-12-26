@@ -57,6 +57,12 @@ time, results and limits are about the times in ``report``, which take the place
 Time only puts the loads in order. A history that does not converge ends where it is; what comes after that is not
 calculated in another way (:mod:`toporlogy.fem.mesh.part_history`).
 
+**Buckling, and vibrations under load.** ``buckling: [{case: push, modes: 3}]`` finds the factors of a load case or a
+combination at which the part buckles; ``held: weight`` names a case that is there all the time with its full size. A
+limit asks for the smallest one that is allowed: ``{buckling: push, lower: 3}``. ``modes: 4`` gives natural frequencies
+of the part without loads, ``modes: {number: 4, under: pull}`` those while a case acts
+(:mod:`toporlogy.fem.mesh.stability`).
+
 **Places.** ``where`` is the name of a side, face or set, a list of names, or a mapping: ``{x: min}``, ``{y: 12.5}``,
 ``{z: [0, 5]}``, ``{x: [80, max]}``, ``{set: bore, z: 5}`` (all given conditions together) or
 ``{shape: {type: cylinder, …}}`` for the faces on the surface of a shape. Several parts:
@@ -121,7 +127,7 @@ _L, _P = "length", "force/length^2"
 
 ANALYSIS_KEYS = ("name", "schema_version", "units", "part", "parts", "plane", "thickness", "mesh", "material",
                  "materials", "points", "supports", "connections", "heat", "loads", "combinations", "history", "solve",
-                 "modes", "results", "limits", "output")
+                 "modes", "buckling", "results", "limits", "output")
 
 
 STRESSES = ("von_mises", "max_principal", "min_principal", "xx", "yy", "zz", "yz", "xz", "xy")
@@ -236,6 +242,9 @@ _SOLVE = _table(_p("method", "auto", Word(("auto", "direct", "iterative"))), _p(
 _COURSE = _table(_p("ramp", None, POSITIVE), _p("hold", None, bool), _p("table", None, Rows(Numbers(2))))
 _HISTORY = _table(_p("loads", None, Table(None, "course")), _p("step", ..., POSITIVE), _p("smallest", None, POSITIVE),
                   _p("report", ..., Table(POSITIVE, "time")), _p("large", False, bool))
+_MODES = _table(_p("number", ..., Number(least=1, most=MODES, whole=True)), _p("under", None, _TEXT))
+_BUCKLING = _table(_p("case", None, _TEXT), _p("held", None, _TEXT),
+                   _p("modes", 2, Number(least=1, most=100, whole=True)))
 _OUTPUT = _table(_p("folder", "runs", _TEXT), _p("vtu", True, bool), _p("report", True, bool))
 _LAYER = _table(_p("height", ..., POSITIVE, _L), _p("n", 1, _COUNT), _p("regions", None, Words()))
 LIMITS = {
@@ -246,6 +255,7 @@ LIMITS = {
     "displacement": _table(_p("displacement", ..., Word(COMPONENTS)), _p("upper", ..., POSITIVE, _L),
                            _p("safety", 1.0, POSITIVE), _p("where", None), _p("cases", None, _CASES)),
     "frequency": _table(_p("frequency", ..., _COUNT), _p("lower", ..., POSITIVE, "1/time")),
+    "buckling": _table(_p("buckling", ..., _TEXT), _p("lower", ..., POSITIVE)),
     "temperature": _table(_p("temperature", ..., Word(TAKES)), _p("upper", None, _ANY, "temperature"),
                           _p("lower", None, _ANY, "temperature"), _p("where", None)),
     "line": _table(_p("line", ..., _LINE, _L), _p("stress", "von_mises", Word(LINE_STRESSES)),
@@ -268,7 +278,8 @@ RESULTS = {
     "line": _table(_p("line", ..., _LINE, _L), _p("stress", "von_mises", Word(LINE_STRESSES)), _p("name", None, _TEXT)),
 }
 SECTIONS = {"mesh": _MESH, "material": _MATERIAL, "points": _POINT, "heat": _HEAT, "source": _SOURCE,
-            "layers": _LAYER, "history": _HISTORY, "course": _COURSE, "solve": _SOLVE, "output": _OUTPUT}
+            "layers": _LAYER, "history": _HISTORY, "course": _COURSE, "modes": _MODES, "buckling": _BUCKLING,
+            "solve": _SOLVE, "output": _OUTPUT}
 """Entries without a type."""
 
 
@@ -998,11 +1009,23 @@ def _rest(raw: Mapping[str, Any], a: Analysis, errors: list[tuple[str, str]], co
         errors.append(("solve.error", "refines for stresses and needs loads"))
     if out["solve"].get("peak") is not None and out["solve"].get("error") is None:
         errors.append(("solve.peak", "needs solve.error as well"))
-    out["modes"] = alone("modes", 0, Number(least=0, most=MODES, whole=True))
+    both = [*cases, *out["combinations"]]
+    out["modes_under"] = None
+    if isinstance(raw.get("modes"), Mapping):
+        q = read_mapping(raw["modes"], _MODES, "modes", errors)
+        out["modes"], out["modes_under"] = q.get("number") or 0, q.get("under")
+        if q.get("under") is not None and q["under"] not in both:
+            errors.append(("modes.under", f'no load case "{q["under"]}"{suggest(q["under"], both)}'))
+        elif q.get("under") is not None and out["plane"] == "axisymmetric":
+            errors.append(("modes.under", "a body of revolution vibrates in waves around its axis too, which its "
+                           "section does not have; make a solid of it (revolved)"))
+    else:
+        out["modes"] = alone("modes", 0, Number(least=0, most=MODES, whole=True))
     if out["modes"] and any(not m.get("rho") for m in out["materials"].values()):
         errors.append(("modes", "every material needs a density (rho)"))
+    out["buckling"] = _read_buckling(entries("buckling"), out["plane"], both, errors)
     out["history"] = _read_history(raw, out, cases, errors)
-    names = [*cases, *out["combinations"]] if out["history"] is None else list(out["history"].get("report") or [])
+    names = both if out["history"] is None else list(out["history"].get("report") or [])
     if out["loads"] or bolts or out["modes"]:
         for name, m in out["materials"].items():
             at = f"materials.{name}" if name else "material"
@@ -1049,12 +1072,45 @@ def _asked(v: Mapping[str, Any], key: str, path: str, out: Mapping[str, Any], na
               if k not in names]
     if kind == "frequency" and not 1 <= v.get("frequency", 0) <= out["modes"]:
         wrong.append((join(path, "frequency"), f"the number of a mode, 1 to modes ({out['modes']})"))
+    if kind == "buckling" and v.get("buckling") not in (known := [q.get("case") for q in out["buckling"]]):
+        wrong.append((join(path, "buckling"), f'no buckling is asked for the load case "{v.get("buckling")}"'
+                      + suggest(str(v.get("buckling")), [k for k in known if k])))
     if kind == "point" and v.get("point") not in out["points"]:
         hint = suggest(str(v.get("point")), list(out["points"]))
         wrong.append((join(path, "point"), f'no point "{v.get("point")}"{hint}'))
     if v.get("where") is not None and v.get("at") is not None:
         wrong.append((path, "one of where and at"))
     return wrong
+
+
+def _read_buckling(given: list[Any], plane: str, cases: list[str], errors: list[tuple[str, str]]
+                   ) -> list[dict[str, Any]]:
+    """The section ``buckling``: every entry with its case."""
+    out: list[dict[str, Any]] = []
+    if given and plane == "axisymmetric":
+        errors.append(("buckling", "a body of revolution buckles in waves around its axis, which its section does not "
+                       "have; make a solid of it (revolved)"))
+    if given and not cases:
+        errors.append(("buckling", "there are no loads"))
+        return out
+    for i, v in enumerate(given):
+        path = f"buckling.{i}"
+        q = read_mapping({"case": v} if isinstance(v, str) else v, _BUCKLING, path, errors)
+        if not q:
+            continue
+        if q.get("case") is None and len(cases) == 1:
+            q["case"] = cases[0]
+        elif q.get("case") is None:
+            errors.append((join(path, "case"), f"is missing; there are {', '.join(cases)}"))
+        errors += [(join(path, k), f'no load case "{q[k]}"{suggest(q[k], cases)}') for k in ("case", "held")
+                   if q.get(k) is not None and q[k] not in cases]
+        if q.get("held") is not None and q["held"] == q.get("case"):
+            errors.append((join(path, "held"), "a load case cannot grow and be held at the same time"))
+        if q.get("case") in [o.get("case") for o in out]:
+            errors.append((join(path, "case"), f'"{q["case"]}" is asked for twice; a combination gives it a second '
+                           "name"))
+        out.append(q)
+    return out
 
 
 def _read_law(m: dict[str, Any], path: str, errors: list[tuple[str, str]]) -> None:
@@ -1130,6 +1186,9 @@ def _read_history(raw: Mapping[str, Any], out: dict[str, Any], cases: list[str],
         errors.append(("combinations", "states of a history do not add up; give the load cases their courses together"))
     if out["modes"]:
         errors.append(("modes", "are those of the unloaded part; ask for them in a file without a history"))
+    if out["buckling"]:
+        errors.append(("buckling", "starts from a linear solution; a history says by itself whether its states are "
+                       "stable"))
     for k in ("error", "peak"):
         if out["solve"].get(k) is not None:
             errors.append((f"solve.{k}", "the mesh is refined for linear calculations only"))

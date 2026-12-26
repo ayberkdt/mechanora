@@ -31,6 +31,7 @@ from toporlogy.fem.mesh.planar import mesh_outline
 from toporlogy.fem.mesh.problem import Dirichlet, ElasticProblem
 from toporlogy.fem.mesh.recovery import recover_stress
 from toporlogy.fem.mesh.reference import get
+from toporlogy.fem.mesh.stability import buckling
 from toporlogy.fem.modal_analysis import StructuralModel
 from toporlogy.fem.resonance import band_peak
 from toporlogy.solvers.dynamic_stiffness import SingularDynamicStiffness
@@ -180,6 +181,24 @@ def cantilever(p: Numbers, level: Numbers, words: Mapping[str, str], rng: np.ran
                        "frequency": float(thin.modes(1)[0][0])}, thin.n, thin.fingerprint())
 
 
+def pinned_column(p: Numbers, level: Numbers, words: Mapping[str, str], rng: np.random.Generator) -> Calculated:
+    """A solid bar, b along y and h along z, between two ends that can turn about every axis across it, pressed with one
+    newton: the factors at which it buckles are forces. ``cells`` along the bar. The ends move as rigid faces with a
+    point in their middle."""
+    n, L = int(level["cells"]), p["L"]
+    mesh = box(n, 1, 1, L, p["b"], p["h"], element=words.get("element", "T10"))
+    m = ElasticModel(mesh, Elastic(p["E"], p["nu"])).remote("foot", "left").remote("head", "right")
+    m.fix_remote("foot", ["ux", "uy", "uz", "rx"]).fix_remote("head", ["uy", "uz"])
+    m.load_remote("head", [-1.0, 0.0, 0.0], case="push").load_remote("head", [1.0, 0.0, 0.0], case="pull")
+    s = m.solve()
+    b, t = buckling(s, "push", 3), buckling(s, "pull", 1)
+    way = np.abs(b.shapes).max(axis=0)                                                       # (direction, shape)
+    return Calculated({"weak": float(b.factors[0]), "strong_and_weak": float(b.factors[1]),
+                       "third": float(b.factors[2]), "bends_across_h": float(way[2, 0] > 100.0 * way[1, 0]),
+                       "none_missed": float(b.counted is True), "pulled": float(len(t.factors)),
+                       "turned_around": float(t.reverse or 0.0)}, m.n_total, m.fingerprint())
+
+
 CELLS = ("Q4", "Q9", "T3", "T6", "H8", "T4", "T10")
 
 
@@ -234,6 +253,6 @@ def every_cell_in_scikit_fem(p: Numbers, level: Numbers, words: Mapping[str, str
 
 
 CASES: dict[str, Case] = {f.__name__: f for f in (
-    bar_in_tension, cantilever, hole_in_a_plate, slab_and_held_bar, metal_pulled_and_released, oscillator,
-    patch_of_every_cell, orders_of_every_cell, every_cell_in_scikit_fem)}
+    bar_in_tension, cantilever, pinned_column, hole_in_a_plate, slab_and_held_bar, metal_pulled_and_released,
+    oscillator, patch_of_every_cell, orders_of_every_cell, every_cell_in_scikit_fem)}
 """The cases by their names, as ``run.case`` of a manifest calls them."""

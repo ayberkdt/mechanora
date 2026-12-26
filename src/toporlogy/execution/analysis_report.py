@@ -113,6 +113,13 @@ def _data(o: Outcome) -> dict[str, Any]:
         size = np.linalg.norm(u, axis=1)
         shown.append({"name": f"mode {i + 1}: {f:.4g} Hz", "wave": True, "move": move(u), "fields": [
             {"name": "displacement (any scale)", "sign": False, **_short(size / (size.max(initial=0.0) or 1.0))}]})
+    for b in o.buckled:
+        for i, f in enumerate(b.factors):
+            u = b.shapes[points[:, 0], :, i]
+            size = np.linalg.norm(u, axis=1)
+            shown.append({"name": f"{b.case} buckles at {f:.4g} times the load", "wave": True, "move": move(u),
+                          "fields": [{"name": "displacement (any scale)", "sign": False,
+                                      **_short(size / (size.max(initial=0.0) or 1.0))}]})
     return {"dim": m.dim, "x": _b64(X, "f4"), "tri": _b64(tri, "u4"), "edge": _b64(edge, "u4"), "n": len(X),
             "node": _b64(points[:, 0], "u4"), "cases": shown}
 
@@ -398,6 +405,30 @@ def _refinement(r: Mapping[str, Any]) -> str:
                                       rows, (0, 1, 2, 3, 4)) + f"<p class=dim>{end}</p>")
 
 
+def _buckling(b: Mapping[str, Any]) -> str:
+    """The factors of one load case."""
+    title = f"Buckling under {b['case']}" + (f" with {b['held']} acting all the time" if b["held"] else "")
+    if not b["factors"]:
+        return _card(title, "<p>These loads do not buckle the part in their own direction"
+                     + ("" if b["reverse"] is None else f"; turned around they do at {b['reverse']:.4g} times their "
+                                                        "size") + ".</p>")
+    with_ = {i: [k for k in g if k != i] for g in b["together"] for i in g}
+    pressed = b["turning pressure"] is not None
+    rows = [[str(i + 1), f"{f:.5g}", f"{100 * e:.2g} %", ", ".join(map(str, with_.get(i + 1) or [])) or "–"]
+            for i, (f, e) in enumerate(zip(b["factors"], b["errors"], strict=True))]
+    text = ("<p class=dim>The load times a factor makes the part, as straight and as elastic as it was drawn, leave "
+            "its shape for the one shown above. A real part is crooked and yields; thin shells collapse at a small "
+            "part of the factor. Shapes with the same factor belong together: any mixture of them is one, too.</p>")
+    if pressed:
+        both = [", ".join(f"{v:.5g}" for v in b[k]) or "none" for k in ("turning pressure", "straight pressure")]
+        text = (f"<p>With pressures that turn with their faces: {both[0]}. With pressures that keep their direction: "
+                f"{both[1]}. The case that buckles first is shown.</p>") + text
+    known = {True: "✓ counted: no smaller factor was missed", False: "! a factor was missed",
+             None: "? it could not be counted whether a factor was missed"}[b["counted"]]
+    return _card(title, _table(["shape", "factor", "estimated error", "same as"], rows, (0, 1, 2)) + f"<p>{known}</p>"
+                 + text)
+
+
 def _model(o: Outcome) -> str:
     r, a = o.summary, o.analysis
     m = r["mesh"]
@@ -430,8 +461,9 @@ def _model(o: Outcome) -> str:
                      "nothing here was compared with a test of the material. No creep, no rate effects, no damage, no "
                      "contact. Stresses at sharp corners grow with every refinement as long as the material hardens."
                      "</p>")
+    left = "Contact, yielding and fatigue" if a.spec["buckling"] else "Contact, yielding, buckling and fatigue"
     text = ("<p class=dim>Linear elastic material, small displacements, loads that do not follow the part and do not "
-            "change in time. Contact, yielding, buckling and fatigue are not looked at. Stresses at sharp inner "
+            f"change in time. {left} are not looked at. Stresses at sharp inner "
             "corners and at the ends of supports are infinite in this theory; the numbers there only depend on the "
             "mesh.</p>")
     return _card("Model", _table(["", ""], rows) + text)
@@ -501,7 +533,10 @@ def write_analysis_report(path: str | Path, o: Outcome) -> Path:
     body += [_history(r), _heat(r)]
     if r["frequencies"]:
         rows = [[str(f["mode"]), f"{f['frequency']:.6g} Hz", f"{100 * f['error']:.2f} %"] for f in r["frequencies"]]
-        body.append(_card("Natural frequencies", _table(["mode", "frequency", "estimated error"], rows, (0, 1, 2))))
+        under = f" while {r['frequencies under']} acts" if "frequencies under" in r else ""
+        body.append(_card(f"Natural frequencies{under}", _table(["mode", "frequency", "estimated error"], rows,
+                                                                (0, 1, 2))))
+    body += [_buckling(b) for b in r["buckling"]]
     body += [_results(r), _reactions(r), _refinement(r), _findings(r), _model(o), _evidence(r)]
     page = ("<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content='width=device-width,"
             f"initial-scale=1'><title>{_e(r['name'])} – analysis</title><style>{_CSS}{_STYLE}</style><main>"

@@ -1,0 +1,26 @@
+# A slender strut with holes: at how many times its load does it buckle, and how does the load change its frequencies?
+#   python -m toporlogy analyse examples/analysis/strut.yaml
+name: strut
+units: {length: mm, force: N}
+part:
+  type: extruded
+  outline: {type: rectangle, lo: [0, 0], hi: [500, 24]}
+  holes:
+    - {type: slot, a: [80, 12], b: [220, 12], radius: 6, name: window}
+    - {type: slot, a: [280, 12], b: [420, 12], radius: 6, name: window}
+  height: 6
+mesh: {size: 8, element: T10, near: {window: 5}}
+material: {E: 71 GPa, nu: 0.33, rho: 2800 kg/m^3, yield: 270 MPa}
+points: {head: {where: right}}                                      # the end moves with a point that is guided
+supports:
+  - {type: fixed, where: left}
+  - {type: point, point: head, components: [uy, uz, rx, ry, rz], name: guide}
+loads:
+  push: [{type: point, point: head, force: [-1 kN, 0, 0]}]
+buckling: [{case: push, modes: 3}]
+modes: {number: 3, under: push}
+results: [{point: head}]
+limits:
+  - {buckling: push, lower: 3}
+  - {stress: von_mises, upper: 270 MPa, where: window, safety: 1.5}
+  - {frequency: 1, lower: 60 Hz}

@@ -2,7 +2,7 @@
 
 `tests/toporlogy/test_catalog_ledger.py` bu kütüğü toplanan testlerle karşılaştırır: her xfail strict (XPASS koşuyu kırar), kütük toplanan strict xfail listesiyle ve test kaynaklarındaki atlama noktalarıyla birebir aynı. Beklenen başarısızlık PASS sayılmaz; atlanan bir arka ucun testi NOT VERIFIED'dır. Yeniden üretim: `python tests/toporlogy/test_catalog_ledger.py --write`.
 
-Toplam 193 strict xfail (34 tanesi yavaş pakette), 56 atlama noktası.
+Toplam 193 strict xfail (34 tanesi yavaş pakette), 57 atlama noktası.
 
 Risk düzeyleri: **low** ölçüt ya da kontrolün kendisi; kod sonucu başka testle doğrulanmış; **medium** açıklanmamış sayısal fark ya da referans yeniden üretilemiyor; **high** kullanıcıya görünen sessiz kabul (yanlış sonuç üretebilir).
 
@@ -264,3 +264,4 @@ Risk düzeyleri: **low** ölçüt ya da kontrolün kendisi; kod sonucu başka te
 | test_crosscheck.py | `without = pytest.mark.skipif(not HERE, reason="CalculiX (ccx) not installed")` | CalculiX (ccx) | OP1–OP8: aynı parça CalculiX'te, hatalı girdiler, frekanslar, komut | NOT VERIFIED |
 | test_limit_loads.py | `@pytest.mark.parametrize("element", [pytest.param(e, marks=[pytest.mark.calculix, pytest.mark.skipif(CCX is None, reason="CalculiX (ccx) not installed")]) for e in ("H8", "Q4")])` | CalculiX (ccx) | LL6: J2, tam integralli aynı H8 ve Q4 hücreleri, yükleme ve boşaltma | NOT VERIFIED |
 | test_part_history.py | `needs = [pytest.mark.calculix, pytest.mark.skipif(CCX is None, reason="CalculiX (ccx) not installed")]` | CalculiX (ccx) | NH7: aynı hücrelerle akma, büyük yer değiştirme, kauçuk ve otofretaj | NOT VERIFIED |
+| test_stability.py | `needs = [pytest.mark.calculix, pytest.mark.skipif(CCX is None, reason="CalculiX (ccx) not installed")]` | CalculiX (ccx) | BK10: aynı hücrelerle burkulma katsayıları, tutulan yükle ve yük altında frekanslar, dosyadan crosscheck | NOT VERIFIED |

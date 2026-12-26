@@ -136,10 +136,10 @@ def test_nh2_pressure_that_follows_its_face(element):
     law, soft = rubber()
     hp = HistoryProblem(mesh, law, thickness=2.0 if dim == 2 else 1.0)
     faces = np.concatenate([mesh.facet_sets[k] for k in ("left", "right", "bottom", "top", *(("back", "front") if dim == 3 else ()))])
-    nq = len(follower_rule(mesh).weights)
+    nq, t = len(follower_rule(mesh).weights), hp.thickness
     u = 0.1 * rng.standard_normal(hp.ndof)
     # the same pressure all around: no resultant, and a tangent that is symmetric
-    f, L = follower_loads(hp, u, [(faces, np.full((len(faces), nq), 3.0))])
+    f, L = follower_loads(mesh, u, [(faces, np.full((len(faces), nq), 3.0))], t)
     x = mesh.points + u.reshape(-1, dim)
     F = f.reshape(-1, dim)
     turn = np.cross(np.pad(x, ((0, 0), (0, 3 - dim))), np.pad(F, ((0, 0), (0, 3 - dim)))).sum(axis=0)
@@ -149,18 +149,18 @@ def test_nh2_pressure_that_follows_its_face(element):
     p = [(mesh.facet_sets["right"], rng.uniform(1.0, 5.0, (len(mesh.facet_sets["right"]), nq))), (mesh.facet_sets["top"], rng.uniform(1.0, 5.0, (len(mesh.facet_sets["top"]), nq)))]
     w = 0.7
     R = np.array([[np.cos(w), -np.sin(w), 0], [np.sin(w), np.cos(w), 0], [0, 0, 1.0]])[:dim, :dim]
-    there = follower_loads(hp, (x @ R.T - mesh.points).ravel(), p)[0].reshape(-1, dim)
-    f, L = follower_loads(hp, u, p)
+    there = follower_loads(mesh, (x @ R.T - mesh.points).ravel(), p, t)[0].reshape(-1, dim)
+    f, L = follower_loads(mesh, u, p, t)
     assert off(there, f.reshape(-1, dim) @ R.T) < 1e-12
     # its tangent
     h = 1e-6
     for _ in range(3):
         v = rng.standard_normal(hp.ndof)
-        by_steps = (follower_loads(hp, u + h * v, p)[0] - follower_loads(hp, u - h * v, p)[0]) / (2 * h)
+        by_steps = (follower_loads(mesh, u + h * v, p, t)[0] - follower_loads(mesh, u - h * v, p, t)[0]) / (2 * h)
         assert off(L @ v, by_steps) < 1e-7
     # undeformed: the load of the linear calculation
     linear = ElasticModel(mesh, soft, plane="strain", thickness=2.0 if dim == 2 else 1.0).pressure("right", 3.0).cases["load"][0]
-    assert off(follower_loads(hp, 0.0 * u, [(mesh.facet_sets["right"], np.full((len(mesh.facet_sets["right"]), nq), 3.0))])[0], linear) < 1e-12
+    assert off(follower_loads(mesh, 0.0 * u, [(mesh.facet_sets["right"], np.full((len(mesh.facet_sets["right"]), nq), 3.0))], t)[0], linear) < 1e-12
 
 
 @pytest.mark.xfail(strict=True, reason="missed as registered: the first pair, 1.6e-4 to 1.8e-5, is above 30 a^1.7; the constant of the quadratic convergence grows with "

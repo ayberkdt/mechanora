@@ -130,6 +130,7 @@ inside a drawing.
 | `strain` | **strain**, **upper**, safety = 1.0, where, region, cases | `plastic`: the equivalent plastic strain at the times of the history |
 | `displacement` | **displacement**, **upper**, safety = 1.0, where, cases | `size`, `x`, `y` or `z` (their magnitude) |
 | `frequency` | **frequency**, **lower** | number of the mode and its lowest allowed frequency |
+| `buckling` | **buckling**, **lower** | load case of the section `buckling` and the smallest factor that is allowed; the limit counts for its first factor |
 | `temperature` | **temperature**, upper, lower, where | `max`, `min` or `mean` |
 | `line` | **line**, stress = von_mises, take = linear, **upper**, safety = 1.0, cases | from one side of a wall to the other: its `membrane` part, or `linear` (membrane and bending, the larger end); also beside a sharp corner |
 
@@ -160,6 +161,8 @@ inside a drawing.
 | `layers` | **height**, n = 1, regions | of an extruded part, from below |
 | `history` | loads, **step**, smallest, **report**, large | loads that come and go, with laws that yield or stretch far: a `course` for every load case, the largest `step` of time and the `smallest` after a step that failed, the times to `report` by name; `large`: large displacements |
 | `course` | ramp, hold, table | the factor of a load case over time: from 0 to 1 until `ramp`, always there with `hold: true`, or straight lines through the pairs `[time, factor]` of `table` |
+| `modes` | **number**, under | natural frequencies: `modes: 4`, or with `under` a load case or combination that acts all the time; every material needs `rho` |
+| `buckling` | case, held, modes = 2 | `buckling: [{case: push}]`: factors at which the load `case` (or combination) buckles the part, smallest first, `modes` of them; `held`: a case that acts with its full size from the start |
 | `solve` | method = auto, error, peak, rounds = 12, max_cells = 200000 | `error` and `peak`: refine until the estimated energy error, and the change of the largest stress that the limits ask for, are this small; `method`: auto, direct or iterative |
 | `output` | folder = runs, vtu = True, report = True | folder of the runs, file for ParaView, HTML page |
 <!-- reference: end -->

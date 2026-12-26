@@ -59,11 +59,10 @@ from toporlogy.core.regions import MaterialRegions
 from toporlogy.core.validity import Excess, SmallStrainWarning
 from toporlogy.fem.elements import D_iso
 from toporlogy.fem.mesh import kernels as kn
-from toporlogy.fem.mesh.history import HistoryPath, HistoryProblem, StepResult, _Increment, follower_rule
+from toporlogy.fem.mesh.history import HistoryPath, HistoryProblem, StepResult, _Increment, pressure_at
 from toporlogy.fem.mesh.model import Elastic, ElasticModel, ModelError, ModelSolution
 from toporlogy.fem.mesh.quadrature import rule
 from toporlogy.fem.mesh.recovery import von_mises_of
-from toporlogy.fem.mesh.reference import get
 from toporlogy.fem.mesh.sections import stress_tensor
 from toporlogy.fem.structure import resultant
 
@@ -282,16 +281,11 @@ class PartHistory:
                 self.dead[:len(v), c] += v
         self.pressures: list[tuple[int, np.ndarray, np.ndarray]] = []
         if self.large:
-            q = follower_rule(m.mesh)
-            N = get(m.mesh.ref.facet_element).shape(q.points)
             for a in m.acts:
                 if a.kind == "pressure" and a.facets is not None and a.vector is not None:
                     c = self.cases.index(str(a.case))
                     self.dead[:len(a.vector), c] -= a.vector
-                    x = np.einsum("qa,fai->fqi", N, m.mesh.points[m.mesh.facet_nodes(a.facets)])
-                    p = a.value(x.reshape(-1, m.dim)) if callable(a.value) else a.value
-                    self.pressures.append((c, a.facets, np.broadcast_to(
-                        np.asarray(p, float).reshape(-1), (x.shape[0] * x.shape[1],)).reshape(x.shape[:2])))
+                    self.pressures.append((c, a.facets, pressure_at(m.mesh, a.facets, a.value)))
         if m.thermal and m.dim == 2 and m.plane == "strain" and any(np.ndim(v.alpha) for v in m.materials):
             raise ModelError("a history in plane strain takes one number for alpha")
         self.alpha = np.stack([np.append(np.broadcast_to(np.asarray(v.alpha, float), (m.dim,)), 0.0)[:3]

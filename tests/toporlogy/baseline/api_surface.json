@@ -4988,6 +4988,7 @@
    "attrs": [
     "cell_stress",
     "displacement",
+    "factors",
     "frequencies",
     "nodal_force",
     "shared"
@@ -4996,9 +4997,9 @@
   },
   "calculix_program": "calculix_program()",
   "cell_means": "cell_means(solution,case)",
-  "hand_over": "hand_over(m,folder,case,modes,name,own_plane_stress)",
+  "hand_over": "hand_over(m,folder,case,modes,name,own_plane_stress,buckling,held)",
   "read_tables": "read_tables(text)",
-  "run_calculix": "run_calculix(m,folder,case,modes,timeout,threads,edit,own_plane_stress)",
+  "run_calculix": "run_calculix(m,folder,case,modes,timeout,threads,edit,own_plane_stress,buckling,held)",
   "with_its_points": "with_its_points(m)"
  },
  "toporlogy.execution.cli": {
@@ -5254,7 +5255,7 @@
    "class": "LinearBuckling"
   },
   "gauss_operators": "gauss_operators(dim)",
-  "largest_inverse_factors": "largest_inverse_factors(K,KG,solve,k,tol)"
+  "largest_inverse_factors": "largest_inverse_factors(K,KG,solve,k,tol,patience)"
  },
  "toporlogy.fem.cubic_model": {
   "CubicModel": {
@@ -5839,6 +5840,7 @@
     "constraints",
     "cyclic",
     "facets",
+    "factors",
     "fingerprint",
     "fix",
     "fix_remote",
@@ -6345,7 +6347,8 @@
    ],
    "class": "StepResult"
   },
-  "follower_loads": "follower_loads(hp,u,followers)"
+  "follower_loads": "follower_loads(mesh,u,followers,thickness)",
+  "pressure_at": "pressure_at(mesh,facets,value)"
  },
  "toporlogy.fem.mesh.homogenization": {
   "MESH_BCS": "<tuple>",
@@ -6447,6 +6450,7 @@
   "lumped_mass_hrz": "lumped_mass_hrz(M)",
   "mass": "mass(g,rho,ncomp,thickness)",
   "part_of": "part_of(g,cells)",
+  "prestress_stiffness": "prestress_stiffness(dNdx,s,w)",
   "ring_degree": "ring_degree(ref)",
   "ring_strain_matrix": "ring_strain_matrix(g)",
   "stiffness": "stiffness(g,D,thickness,B)",
@@ -6612,6 +6616,7 @@
     "constraints",
     "cyclic",
     "facets",
+    "factors",
     "fingerprint",
     "fix",
     "fix_remote",
@@ -6998,6 +7003,20 @@
   "extrude": "extrude(mesh,height,n,start)",
   "joined": "joined(a,b,tol)",
   "revolve": "revolve(mesh,angle,n)"
+ },
+ "toporlogy.fem.mesh.stability": {
+  "Buckling": {
+   "attrs": [
+    "findings"
+   ],
+   "class": "Buckling"
+  },
+  "SAME": "<float>",
+  "added_stiffness": "added_stiffness(solution,case,turning)",
+  "buckling": "buckling(solution,case,n,held)",
+  "mode_errors": "mode_errors(m,frequencies,shapes,solution,case)",
+  "modes_under": "modes_under(solution,case,n)",
+  "yielded_before": "yielded_before(solution,b,yields)"
  },
  "toporlogy.fem.mesh.stuffing": {
   "dihedral_angles": "dihedral_angles(mesh)",

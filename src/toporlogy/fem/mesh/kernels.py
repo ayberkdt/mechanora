@@ -22,6 +22,7 @@ from typing import Any
 import numpy as np
 
 from toporlogy.core.mass_properties import ElementMoments
+from toporlogy.core.tensor import voigt_pairs
 from toporlogy.fem.mesh.quadrature import QuadratureRule, rule
 from toporlogy.fem.mesh.reference import ReferenceElement, get
 
@@ -29,7 +30,8 @@ __all__ = ["InvertedElementError", "DegenerateElementError", "DETJ_TOL", "Geomet
            "element_scale", "strain_matrix", "stiffness", "mass", "cell_moments", "lumped_mass_hrz", "conduction",
            "body_load", "FacetGeometry", "facet_geometry", "facet_load", "facet_mass", "facet_reference", "gradients",
            "stiffness_degree", "is_curved", "default_degree", "BLOCK_BYTES", "cell_blocks", "btcb", "bts", "part_of",
-           "check_beside_axis", "all_around", "facets_all_around", "ring_strain_matrix", "ring_degree"]
+           "check_beside_axis", "all_around", "facets_all_around", "ring_strain_matrix", "ring_degree",
+           "prestress_stiffness"]
 
 DETJ_TOL = 1e-12
 """detJ < −DETJ_TOL · s_e is an inverted cell, |detJ| ≤ DETJ_TOL · s_e a degenerate one; s_e = (longest edge)^dim."""
@@ -282,6 +284,21 @@ def stiffness(g: Geometry, D: np.ndarray, thickness: float = 1.0, B: np.ndarray 
     w = g.dV * (thickness if dim == 2 else 1.0)
     K = np.einsum("eqki,ekl,eqlj,eq->eij", B, Dc, B, w, optimize=True)
     return 0.5 * (K + np.swapaxes(K, 1, 2))
+
+
+def prestress_stiffness(dNdx: np.ndarray, s: np.ndarray, w: np.ndarray) -> np.ndarray:
+    """What the stresses ``s`` (ne, nq, Voigt) that are there already add to the stiffness, ``Σ_q ∂N_a/∂x_i s_ij
+    ∂N_b/∂x_j w`` in every component (ne, nn · dim, nn · dim); ``dNdx`` (ne, nq, nn, dim), ``w`` the volumes."""
+    ne, nq, nn, dim = dNdx.shape
+    S = np.zeros((ne, nq, dim, dim))
+    for v, (i, j) in enumerate(voigt_pairs(dim)):
+        S[..., i, j] = S[..., j, i] = s[..., v]
+    out = np.zeros((ne, nn, dim, nn, dim))
+    for b in cell_blocks(ne, 8 * nq * len(voigt_pairs(dim)) * nn * dim):
+        k = btcb(np.ascontiguousarray(dNdx[b].transpose(0, 1, 3, 2)), S[b], w[b])
+        for c in range(dim):
+            out[b, :, c, :, c] = k
+    return out.reshape(ne, nn * dim, nn * dim)
 
 
 def mass(g: Geometry, rho: float | np.ndarray = 1.0, ncomp: int | None = None, thickness: float = 1.0) -> np.ndarray:

@@ -76,6 +76,8 @@ SAYS: dict[str, dict[str, str]] = {
         "strain": "`plastic`: the equivalent plastic strain at the times of the history",
         "displacement": "`size`, `x`, `y` or `z` (their magnitude)",
         "frequency": "number of the mode and its lowest allowed frequency",
+        "buckling": "load case of the section `buckling` and the smallest factor that is allowed; the limit counts for "
+                    "its first factor",
         "temperature": "`max`, `min` or `mean`",
         "line": "from one side of a wall to the other: its `membrane` part, or `linear` (membrane and bending, the "
                 "larger end); also beside a sharp corner"},
@@ -105,6 +107,10 @@ SAYS: dict[str, dict[str, str]] = {
                    "`large`: large displacements",
         "course": "the factor of a load case over time: from 0 to 1 until `ramp`, always there with `hold: true`, or "
                   "straight lines through the pairs `[time, factor]` of `table`",
+        "modes": "natural frequencies: `modes: 4`, or with `under` a load case or combination that acts all the time; "
+                 "every material needs `rho`",
+        "buckling": "`buckling: [{case: push}]`: factors at which the load `case` (or combination) buckles the part, "
+                    "smallest first, `modes` of them; `held`: a case that acts with its full size from the start",
         "solve": "`error` and `peak`: refine until the estimated energy error, and the change of the largest stress "
                  "that the limits ask for, are this small; `method`: auto, direct or iterative",
         "output": "folder of the runs, file for ParaView, HTML page"},

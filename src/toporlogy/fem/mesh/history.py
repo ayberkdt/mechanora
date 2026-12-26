@@ -123,7 +123,8 @@ from toporlogy.solvers.diagnostics import StepCost, TangentCheck, tangent_check
 from toporlogy.solvers.newton import LinearSolveFailure, Linearization, NewtonSettings, StepRecord, newton
 from toporlogy.solvers.ordering import MeshOrder
 
-__all__ = ["STARTS", "FollowedPath", "HistoryPath", "HistoryProblem", "StepResult", "StepRejected", "follower_loads"]
+__all__ = ["STARTS", "FollowedPath", "HistoryPath", "HistoryProblem", "StepResult", "StepRejected", "follower_loads",
+           "pressure_at"]
 
 STARTS = ("auto", "secant", "tangent", "boundary")
 _SECANT_COS, _SECANT_MAX = 0.95, 5.0
@@ -292,7 +293,7 @@ class _StepProblem:
             fint = fint + hp.added @ u
         f, turned = self.f, None
         if self.followers:
-            push, turned = follower_loads(hp, u[:hp.ndof], self.followers)
+            push, turned = follower_loads(hp.mesh, u[:hp.ndof], self.followers, hp.thickness)
             f = f + np.concatenate([push, np.zeros(hp.extra)])
         res = fint - f
         pi = None
@@ -416,14 +417,14 @@ def same_both_ways(A: Any) -> sp.csr_matrix:
     return out
 
 
-def follower_loads(hp: HistoryProblem, u: np.ndarray, followers: Sequence[tuple[np.ndarray, np.ndarray]]
-                   ) -> tuple[np.ndarray, Any]:
-    """(nodal forces (ndof,), their derivative by u (sparse)) of pressures on the faces as they are now: for every pair
-    of facets (nf, 2) and pressures (nf, points) the force − p n da. A face with the coordinates ξ, η has n da =
-    ∂x/∂ξ × ∂x/∂η dξ dη, which is a polynomial of the displacements, and so is its derivative."""
-    mesh, dim = hp.mesh, hp.dim
+def follower_loads(mesh: Mesh, u: np.ndarray, followers: Sequence[tuple[np.ndarray, np.ndarray]],
+                   thickness: float = 1.0) -> tuple[np.ndarray, sp.csr_matrix]:
+    """(nodal forces (ndof,), their derivative by u) of pressures on the faces as they are now: for every pair of facets
+    (nf, 2) and pressures (nf, points) the force − p n da. A face with the coordinates ξ, η has n da = ∂x/∂ξ × ∂x/∂η
+    dξ dη, which is a polynomial of the displacements, and so is its derivative."""
+    dim, ndof = mesh.dim, mesh.dim * mesh.n_nodes
     face = get(mesh.ref.facet_element)
-    f, rows, cols, vals = np.zeros(hp.ndof), [], [], []
+    f, rows, cols, vals = np.zeros(ndof), [], [], []
     for facets, p in followers:
         q = follower_rule(mesh)
         N, dN = face.shape(q.points), face.grad(q.points)                                      # (nq, nn[, dim − 1])
@@ -434,7 +435,7 @@ def follower_loads(hp: HistoryProblem, u: np.ndarray, followers: Sequence[tuple[
         X = np.einsum("fai,qaj->fqij", mesh.points[nodes], dN)
         n0 = _area_vector(X)
         side = np.sign(np.einsum("fqi,fqi->f", n0, (mesh.points[nodes].mean(axis=1) - inside)[:, None]))
-        w = -(side[:, None] * np.asarray(p, float) * q.weights) * (hp.thickness if dim == 2 else 1.0)
+        w = -(side[:, None] * np.asarray(p, float) * q.weights) * (thickness if dim == 2 else 1.0)
         fe = np.einsum("fq,fqi,qa->fai", w, _area_vector(g), N)
         # d(n da) for a change δu_b,j: in space e_j ∂N_b/∂ξ × g_η + g_ξ × e_j ∂N_b/∂η, in the plane the turned tangent
         if dim == 3:
@@ -452,7 +453,7 @@ def follower_loads(hp: HistoryProblem, u: np.ndarray, followers: Sequence[tuple[
         rows.append(np.repeat(dofs, m, axis=1).ravel())
         cols.append(np.tile(dofs, (1, m)).ravel())
         vals.append(ke.reshape(len(nodes), -1).ravel())
-    K = sp.csr_matrix((np.concatenate(vals), (np.concatenate(rows), np.concatenate(cols))), shape=(hp.ndof, hp.ndof))
+    K = sp.csr_matrix((np.concatenate(vals), (np.concatenate(rows), np.concatenate(cols))), shape=(ndof, ndof))
     return f, K
 
 
@@ -460,6 +461,15 @@ def follower_rule(mesh: Mesh) -> Any:
     """The rule of the faces for :func:`follower_loads`."""
     face = get(mesh.ref.facet_element)
     return rule(face.cell, 2 * face.degree + 2)
+
+
+def pressure_at(mesh: Mesh, facets: np.ndarray, value: Any) -> np.ndarray:
+    """(nf, points) of a pressure, a number or a function of the points, for :func:`follower_loads`: a pressure keeps
+    the value of the place where its face was."""
+    N = get(mesh.ref.facet_element).shape(follower_rule(mesh).points)
+    x = np.einsum("qa,fai->fqi", N, mesh.points[mesh.facet_nodes(facets)])
+    p = np.asarray(value(x.reshape(-1, mesh.dim)) if callable(value) else value, float).reshape(-1)
+    return np.broadcast_to(p, (x.shape[0] * x.shape[1],)).reshape(x.shape[:2])
 
 
 def _area_vector(g: np.ndarray) -> np.ndarray:

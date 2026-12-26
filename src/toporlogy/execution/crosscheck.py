@@ -17,6 +17,11 @@ Two things cannot be made equal (:func:`same_cells`): it makes wedges of 2° of 
 temperature in a cell of first order. There the two solutions differ by about the error of the mesh, and the limit is
 twice the estimated error of ours.
 
+**Buckling and frequencies under load** are compared for a load case without a reference point, a rotation or a given
+displacement (what is left out is said). Pressures keep their direction in the search of CalculiX, so our factors for
+such pressures are compared. It takes the stiffness of the part as a case that acts already has changed it; ours leaves
+this out, and the limit grows by ten times the largest stress of that case over Young's modulus.
+
 **What agreement means.** Two programs solved the same equations on the same mesh. It says nothing about the model: a
 wrong load in the file is wrong in both. What was not calculated independently is listed (``shared``).
 
@@ -40,6 +45,7 @@ from toporlogy.execution.independent_codes import NotAvailable
 from toporlogy.execution.runs import new_folder
 from toporlogy.fem.mesh.model import ElasticModel, ModelSolution
 from toporlogy.fem.mesh.recovery import estimate_error
+from toporlogy.fem.mesh.stability import Buckling, buckling, modes_under
 
 __all__ = ["AGREES", "DIFFERS", "NOT_VERIFIED", "compare_solutions", "crosscheck", "describe_crosscheck",
            "likely_cause", "nodal_forces", "other_points", "same_cells"]
@@ -214,7 +220,7 @@ def _all_cases(o: Outcome, folder: Path, cases: Sequence[str], edit: Callable[[s
     r: dict[str, Any] = {"name": o.analysis.name, "program": "CalculiX", "version": None, "verdict": NOT_VERIFIED,
                          "why": "", "digests": o.summary["digests"], "mesh": {
                              "cells": o.model.mesh.n_cells, "element": o.model.mesh.element,
-                             "unknowns": o.model.n_total}, "cases": []}
+                             "unknowns": o.model.n_total}, "cases": [], "left out": []}
     modes = int(o.analysis.spec["modes"] or 0)
     try:
         if o.solution is not None:
@@ -223,11 +229,26 @@ def _all_cases(o: Outcome, folder: Path, cases: Sequence[str], edit: Callable[[s
                 row = compare_solutions(o.solution, other)
                 r["cases"].append(row | {"cell": other.cell, "shared": list(other.shared), "files": other.files})
                 r["version"] = other.version
-        if modes:
-            other = run_calculix(o.model, folder / "modes", next(iter(cases), "load"), modes=modes, edit=edit)
+        under = o.analysis.spec["modes_under"]
+        if modes and (why := "" if under is None else _not_there(o, under)):
+            r["left out"].append(f"natural frequencies under {under!r}: {why}")
+        elif modes:
+            other = run_calculix(o.model, folder / "modes", under or next(iter(cases), "load"), modes=modes, edit=edit,
+                                 held=under)
             r["cases"].append(_frequencies(o, other) | {"cell": other.cell, "shared": list(other.shared),
                                                         "files": other.files})
             r["version"] = other.version
+        for b in o.buckled:
+            if b.case in o.model.cases and b.case not in cases:
+                continue
+            if why := _not_there(o, b.case) or ("" if b.held is None else _not_there(o, b.held)):
+                r["left out"].append(f"buckling under {b.case!r}: {why}")
+            elif len(b.factors):
+                other = run_calculix(o.model, folder / f"buckling_{b.case}", b.case, buckling=len(b.straight),
+                                     edit=edit, held=b.held)
+                r["cases"].append(_factors(o, b, other) | {"cell": other.cell, "shared": list(other.shared),
+                                                           "files": other.files})
+                r["version"] = other.version
     except NotAvailable as e:
         r["why"] = str(e)
         return r
@@ -238,23 +259,68 @@ def _all_cases(o: Outcome, folder: Path, cases: Sequence[str], edit: Callable[[s
     return r
 
 
+def _not_there(o: Outcome, case: str) -> str:
+    """Why the stability under a load case is another problem in CalculiX; nothing if it is not."""
+    m = o.model
+    if case not in m.cases:
+        return "a combination is not handed over; give it as a load case"
+    if any(a.kind == "spin" and a.case == case for a in m.acts):
+        return "whether the centrifugal force grows with the distance from the axis there was not found out"
+    if any(not m._is_bolt(k) for k in m.points):
+        return "the equations of a face that moves with a point leave out the arm of the load"
+    if any(np.any(d) for r in m.rows for c, d in r.d.items() if c == case):
+        return "given displacements are not handed over in this search"
+    return ""
+
+
+def _drift(o: Outcome, case: str | None) -> float:
+    """CalculiX takes the stiffness of the part as the case that acts already has changed it, which ours leaves out: a
+    part of about stress over Young's modulus."""
+    if case is None:
+        return 0.0
+    return 10.0 * o.summary["cases"][case]["largest von Mises stress"] / min(a.E for a in o.model.materials)
+
+
+def _factors(o: Outcome, b: Buckling, other: OtherRun) -> dict[str, Any]:
+    """Buckling factors here and there. Pressures keep their direction there."""
+    assert other.factors is not None
+    same, why = same_cells(o.model, b.case)
+    points = other_points(o.model, b.case) if same else []
+    ours = b.straight if not points else buckling(with_its_points(o.model).solve(), b.case, len(b.straight),
+                                                  b.held).straight
+    n = min(len(ours), len(other.factors))
+    off = float((np.abs(other.factors[:n] - ours[:n]) / ours[:n]).max())
+    limit = DIGITS + _drift(o, b.held) if same else max(2.0 * float(b.errors.max()), 5e-3)
+    note = " (pressures that keep their direction)" if b.turning is not None else ""
+    row = {"what": f"buckling factors 1 to {n}{note}, largest difference", "difference": off, "limit": limit,
+           "within": off <= limit}
+    k = float(np.median(other.factors[:n] / ours[:n]))
+    return {"case": f"buckling under {b.case}", "verdict": AGREES if off <= limit else DIFFERS, "same cells": same,
+            "why not": why, "points": points, "rows": [row],
+            "change by points": float((np.abs(ours[:n] - b.straight[:n]) / b.straight[:n]).max()),
+            "cause": "" if off <= limit else f"factors there are {_times(k)} ours"}
+
+
 def _frequencies(o: Outcome, other: OtherRun) -> dict[str, Any]:
     assert other.frequencies is not None
+    under = o.analysis.spec["modes_under"]
     here = np.array([q["frequency"] for q in o.summary["frequencies"]])
     error = max((q["error"] for q in o.summary["frequencies"]), default=0.0)
     same, why = same_cells(o.model, None)
     points = other_points(o.model, None) if same else []
-    ours = with_its_points(o.model).modes(len(here))[0] if points else here
+    ours = here if not points else with_its_points(o.model).modes(len(here))[0] if under is None else \
+        modes_under(with_its_points(o.model).solve(), under, len(here))[0]
 
     def largest(a: np.ndarray, b: np.ndarray) -> float:
         return float((np.abs(a - b) / np.maximum(np.abs(b), 1e-300)).max())
     off = largest(other.frequencies, ours)
-    limit = DIGITS if same else max(2.0 * float(error), 5e-3)
+    limit = DIGITS + _drift(o, under) if same else max(2.0 * float(error), 5e-3)
     row = {"what": f"natural frequencies 1 to {len(here)}, largest difference", "difference": off, "limit": limit,
            "within": off <= limit}
     k = float(np.median(other.frequencies / np.maximum(ours, 1e-300)))
     cause = "" if off <= limit else f"frequencies there are {_times(k)} ours, so stiffness over mass {_times(k * k)}"
-    return {"case": "natural frequencies", "verdict": AGREES if off <= limit else DIFFERS, "same cells": same,
+    return {"case": "natural frequencies" + ("" if under is None else f" under {under}"),
+            "verdict": AGREES if off <= limit else DIFFERS, "same cells": same,
             "why not": why, "points": points, "change by points": largest(ours, here), "rows": [row], "cause": cause}
 
 
@@ -276,6 +342,7 @@ def describe_crosscheck(r: Mapping[str, Any]) -> list[str]:
             lines.append(f"    {c['case']}: handed over in finished form: {', '.join(c['shared'])}")
         if c["cause"]:
             lines.append(f"    {c['case']}: {c['cause']}")
+    lines += [f"not compared: {t}" for t in r["left out"]]
     lines.append(f"{r['verdict']}{': ' + r['why'] if r['why'] else ''}")
     return lines
 
@@ -303,5 +370,6 @@ def _page(r: Mapping[str, Any]) -> str:
         said += [f"Likely cause: {c['cause']}."] if c["cause"] else []
         parts.append(f"<p>{_e(' '.join(said))}</p>")
         parts.append(table(["file", "digest"], [[_e(k), f"<code>{v}</code>"] for k, v in c["files"].items()]))
+    parts += [f"<p>Not compared: {_e(t)}.</p>" for t in r["left out"]]
     return ("<!DOCTYPE html><html lang='en'><head><meta charset='utf-8'><title>crosscheck</title><style>" + _CSS
             + "</style></head><body><main>" + "\n".join(parts) + "</main></body></html>\n")

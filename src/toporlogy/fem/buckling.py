@@ -133,18 +133,24 @@ def gauss_operators(dim: int) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
 
 
 def largest_inverse_factors(K: sp.spmatrix, KG: sp.spmatrix, solve: Callable[[np.ndarray], np.ndarray], k: int,
-                            tol: float = 1e-10) -> tuple[np.ndarray, np.ndarray]:
+                            tol: float = 1e-10, patience: int | None = None) -> tuple[np.ndarray, np.ndarray]:
     """The ``k`` largest μ of −K_G φ = μ K φ (descending) and their K-orthonormal vectors (n, k). ``solve(b)`` applies
     K⁻¹ to one vector. A second, short iteration in the complement of the first takes in copies of repeated values that
     the first one missed (:func:`~toporlogy.solvers.eigen_count.with_missed`): a square column has every bending mode
-    twice."""
+    twice. ``patience``: restarts of the iteration after which the values that it has found are taken, perhaps fewer
+    than k. A load that hardly presses anywhere has a crowd of values next to zero, which no iteration tells apart."""
     n = K.shape[0]
     Minv = spla.LinearOperator((n, n), matvec=solve, dtype=float)
     v0 = np.random.default_rng(0).standard_normal(n)                         # fixed start: reproducible runs
 
     def run(A: Any, m: int, start: np.ndarray, eps: float) -> np.ndarray:
-        return np.asarray(spla.eigsh(A, k=m, M=K, Minv=Minv, which="LA", tol=eps, v0=start,
-                                     ncv=min(n - 1, max(2 * m + 2, 24)), maxiter=20 * n)[1])
+        try:
+            return np.asarray(spla.eigsh(A, k=m, M=K, Minv=Minv, which="LA", tol=eps, v0=start,
+                                         ncv=min(n - 1, max(2 * m + 2, 24)), maxiter=patience or 20 * n)[1])
+        except spla.ArpackNoConvergence as e:
+            if patience is None:
+                raise
+            return np.asarray(e.eigenvectors).reshape(n, -1)
 
     def ritz(Phi: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
         # Rayleigh–Ritz in the returned span: K-orthonormal modes and consistent μ to round-off
@@ -159,9 +165,15 @@ def largest_inverse_factors(K: sp.spmatrix, KG: sp.spmatrix, solve: Callable[[np
     def outside(mu: np.ndarray, Phi: np.ndarray, x: np.ndarray, eps: float) -> tuple[float, np.ndarray]:
         KP = np.asarray(K @ Phi)
         A = spla.LinearOperator((n, n), matvec=lambda v: -(KG @ v) - KP @ (mu * (KP.T @ v)), dtype=float)
-        y = run(A, 1, x, eps)[:, 0]
+        Y = run(A, 1, x, eps)
+        if not Y.shape[1]:
+            return -np.inf, x
+        y = Y[:, 0]
         return -float((y @ (KG @ y)) / (y @ (K @ y))), y
-    mu, Phi = ritz(run(-KG, k, v0, tol))
+    V = run(-KG, k, v0, tol)
+    if not V.shape[1]:
+        return np.zeros(0), V
+    mu, Phi = ritz(V)
     if k < n - 2 and mu[-1] > 1e-9 * mu[0]:                                  # not after the last value that buckles
         mu, Phi, _ = with_missed(mu, Phi, outside, ritz, v0[::-1], tol)
     return mu, Phi
