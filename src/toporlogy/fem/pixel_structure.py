@@ -171,7 +171,7 @@ class PixelStructure:
         m = self.medium
         slow = float((m._materials[:, 0] / m._materials[:, 1]).min() / (m.lattice ** 2).sum())
         up = self.conforming().lowest([0.0], n, math.sqrt(slow), tol=1e-6).lam
-        limit = max(1.001 * float(up[-1]), 1e-3 * slow)                               # rigid motions alone have no scale
+        limit = max(1.001 * float(up[-1]), 1e-3 * slow)                              # rigid motions alone have no scale
         w = math.sqrt(limit)
         up = self.conforming().lowest([0.0], n, w, tol=1e-6).lam
         low = np.minimum(self.bounding(limit).counted([0.0], n, w), limit)
