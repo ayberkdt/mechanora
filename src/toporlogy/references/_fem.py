@@ -120,4 +120,8 @@ REFERENCES: tuple[Reference, ...] = (
     Reference("timoshenko_1925", "S. Timoshenko", 1925, "Analysis of bi-metal thermostats",
               "Journal of the Optical Society of America 11(3), 233-255", doi="10.1364/JOSA.11.000233",
               note="curvature of a strip of two metals; formula from memory"),
+    Reference("li_bettess_1997", "L.-Y. Li, P. Bettess", 1997, "Adaptive finite element methods: a review",
+              "Applied Mechanics Reviews 50(10), 581-591", doi="10.1115/1.3101670",
+              note="optimal mesh criteria: fewest elements for a given error; from memory, not looked up; the formula "
+                   "in use is derived in the code from h^p"),
 )

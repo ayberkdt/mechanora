@@ -37,7 +37,7 @@ The module was imported and type-checked. **Not run before this commit:** every 
 
 ## Result (2026-12-26)
 
-First run: 16 of 24 passed; log `docs/olcumler/ga4_ilk_kosu.txt`. Last run: 26 of 26 with CalculiX 2.21, `ga4_son_kosu.txt`.
+First run: 12 of 21 passed; log `docs/olcumler/ga4_ilk_kosu.txt`. Last run: 26 of 26 with CalculiX 2.21, `ga4_son_kosu.txt`.
 
 | ID | Measured | |
 |---|---|---|

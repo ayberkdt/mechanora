@@ -50,7 +50,7 @@ First run: 47 passed, 13 failed; log `docs/olcumler/ga3_ilk_kosu.txt`. Last run:
 | SM6 | displacement of the thick sphere within 0.2 % with five cells through the wall | **failed at first by 45 %**, see below |
 | SM7, SM8, SM10 | distances, bounds, signs, volumes | **found three defects**, see below |
 | SM9 | — | passed |
-| SM11 | four turned bodies with plane faces: more than 98.5 % of the facets on a face (before: 82 to 96 %), volumes to 1e-3 (before: 0.5 to 2 %); round edges with T10: volume 1.9e-4 at eight cells across | added after the first run |
+| SM11 | four turned bodies with plane faces: more than 98.5 % of the facets on a face (before: 82 to 94 %), volumes to 1e-3 (before: 0.5 to 2 %); round edges with T10: volume 1.9e-4 at eight cells across | added after the first run |
 
 **SM6 showed what cut edges cost.** In an octant of the sphere the facets along the edges between the sphere and the symmetry planes lay on neither; they were not named, the pressure missed 27 % of its area, and the displacement was wrong by 45 %. Stuffing without edges is therefore not usable for parts, and the slice grew by `fem/mesh/creases.py`: nodes are moved onto the edges and corners, flat cells are taken out, and every change of the cells is checked by itself and undone if it does not fit. On twelve test bodies it closes all edges in eleven and leaves two of about 270 crossing element edges in one. The angle bounds of the theorem do not hold next to these edges; the measured smallest dihedral angles are 6.5 to 28°.
 

@@ -1,0 +1,402 @@
+"""Smooth stresses, an estimate of the discretization error, and meshes that are refined until it is small enough.
+
+**Recovery.** Finite element stresses jump from cell to cell and are poor at the nodes. Around every vertex a polynomial
+of the order of the cells is fitted to the stresses at the points where they are best (superconvergent patch recovery,
+Zienkiewicz and Zhu, 1992). The values at the nodes come from these polynomials. Patches end at the border between two
+materials, where the stress may jump. A patch with too few points (at corners) takes the next ring of cells.
+
+**Error.** The energy of the difference between the recovered stress σ* and the computed one σ_h estimates the energy of
+the error, cell by cell: η² = ∫ (σ* − σ_h) : D⁻¹ : (σ* − σ_h) dV. The relative error is η / √(‖u_h‖² + η²). It is an
+estimate and no bound; how good it is was measured on problems with a known solution
+(``docs/foundations/prereg/GA5_error_and_adaptivity.md``).
+
+**New sizes.** Cells shall be as few as possible for the wanted error. With an error that falls like h^p this gives
+h_new / h ∝ η_e^{−2 / (2p + d)}, scaled so that the sum of the squares is the wanted one.
+
+**Goals.** The error of a single number, for example the mean displacement of a face, is estimated with a second
+solution for a load that asks for it (:func:`goal_error`), and the mesh can be refined for that number alone.
+
+**Where stresses do not converge.** At a sharp inner corner, at a point load, or where a support ends the stress of the
+linear theory is infinite. The largest stress then grows with every refinement; :class:`Adapted` says so, with the
+place, instead of a number that means nothing.
+"""
+from __future__ import annotations
+
+from collections.abc import Callable
+from dataclasses import dataclass, field
+from typing import Any
+
+import numpy as np
+import scipy.sparse as sp
+
+from toporlogy.fem.mesh import kernels as kn
+from toporlogy.fem.mesh.mesh import Mesh
+from toporlogy.fem.mesh.model import ElasticModel, ModelError, ModelSolution
+from toporlogy.fem.mesh.planar import SizeField
+from toporlogy.fem.mesh.quadrature import rule
+from toporlogy.references import cite
+
+__all__ = ["Adapted", "AdaptStep", "ErrorEstimate", "RecoveredStress", "adapt", "estimate_error", "goal_error",
+           "recover_stress", "refined_sizes", "von_mises_of"]
+
+# degree of the rule whose points are the good ones for the stresses of an element
+_SAMPLES = {"T3": 1, "T6": 2, "Q4": 1, "Q9": 3, "T4": 1, "T10": 2, "H8": 1}
+
+
+def _powers(dim: int, degree: int) -> np.ndarray:
+    from itertools import product
+    every = [e for e in product(range(degree + 1), repeat=dim) if sum(e) <= degree]
+    return np.array(sorted(every, key=lambda e: (sum(e), e)))
+
+
+def _monomials(x: np.ndarray, e: np.ndarray) -> np.ndarray:
+    out = np.ones((*x.shape[:-1], len(e)))
+    for i in range(x.shape[-1]):
+        for k in range(1, int(e.max()) + 1):
+            out *= np.where(e[:, i] >= k, x[..., i, None], 1.0)
+    return out
+
+
+@dataclass(frozen=True)
+class RecoveredStress:
+    """``cells`` (n_cells, nodes per cell, k): the recovered Voigt stress at the nodes of every cell, one value per node
+    within a material. ``plane``: plane stress or strain (for the stress across the plane)."""
+
+    mesh: Mesh
+    cells: np.ndarray
+    plane: str
+    nu: np.ndarray                                                                # per cell, for plane strain
+
+    def nodal(self) -> np.ndarray:
+        """(n_nodes, k) mean over the cells around each node (across materials, too); NaN at unused nodes."""
+        n, k = self.mesh.n_nodes, self.cells.shape[2]
+        at = self.mesh.cells.ravel()
+        count = np.bincount(at, minlength=n)
+        total = np.stack([np.bincount(at, self.cells[..., i].ravel(), n) for i in range(k)], axis=1)
+        with np.errstate(invalid="ignore", divide="ignore"):
+            return np.asarray(total / count[:, None])
+
+    def von_mises(self) -> np.ndarray:
+        """(n_cells, nodes per cell)"""
+        return von_mises_of(self.cells, self.plane, self.nu[:, None])
+
+    def largest(self) -> tuple[float, np.ndarray]:
+        """Largest von Mises stress and its place."""
+        v = self.von_mises()
+        c, a = np.unravel_index(int(np.argmax(v)), v.shape)
+        return float(v[c, a]), self.mesh.points[self.mesh.cells[c, a]]
+
+
+def von_mises_of(s: np.ndarray, plane: str = "stress", nu: Any = 0.3) -> np.ndarray:
+    """Von Mises stress of Voigt stresses (…, 3 or 6). Plane strain: σ_zz = ν (σ_xx + σ_yy) (without thermal strain)."""
+    if s.shape[-1] == 6:
+        a, b, c = s[..., 0], s[..., 1], s[..., 2]
+        shear = (s[..., 3:] ** 2).sum(axis=-1)
+    else:
+        a, b, shear = s[..., 0], s[..., 1], s[..., 2] ** 2
+        c = nu * (a + b) if plane == "strain" else np.zeros_like(a)
+    return np.asarray(np.sqrt(np.maximum(((a - b) ** 2 + (b - c) ** 2 + (c - a) ** 2) / 2.0 + 3.0 * shear, 0.0)))
+
+
+@cite("zienkiewicz_zhu_1992", note="patch recovery; patches grow where they have too few points")
+def recover_stress(solution: ModelSolution, case: str | None = None) -> RecoveredStress:
+    """The smooth stress of one load case (module notes)."""
+    m = solution.model
+    s = solution.stress(case, _SAMPLES[m.mesh.element])
+    nu = np.array([a.nu for a in m.materials])[m.material_of]
+    return RecoveredStress(m.mesh, _recover(m.mesh, s, m.material_of), m.plane, nu)
+
+
+def _recover(mesh: Mesh, s: np.ndarray, region: np.ndarray) -> np.ndarray:
+    """(n_cells, nodes, k) from the values ``s`` (n_cells, points, k) at the sampling rule."""
+    ref, dim, nv = mesh.ref, mesh.dim, mesh.ref.n_vertices
+    q = rule(ref.cell, _SAMPLES[mesh.element])
+    X = np.einsum("qn,cni->cqi", ref.shape(q.points), mesh.cell_points())
+    # patches: a vertex and a material
+    code = mesh.cells[:, :nv] * (int(region.max()) + 1) + region[:, None]
+    uniq, back = np.unique(code, return_inverse=True)
+    back = back.reshape(code.shape)
+    n = len(uniq)
+    centre = np.zeros((n, dim))
+    centre[back] = mesh.points[mesh.cells[:, :nv]]
+    S = sp.csr_matrix((np.ones(back.size), (back.ravel(), np.repeat(np.arange(mesh.n_cells), nv))),
+                      shape=(n, mesh.n_cells))
+    e = _powers(dim, ref.degree)
+    coef = np.zeros((n, len(e), s.shape[2]))
+    size = np.ones(n)
+    todo = np.arange(n)
+    P = S
+    for ring in range(6):
+        c, h, good = _fit(P, X, s, centre[todo], e if ring < 5 else e[:1])
+        coef[todo[good], :c.shape[1]], size[todo[good]] = c[good], h[good]
+        if good.all():
+            break
+        todo = todo[~good]
+        P = P[~good]
+        P = sp.csr_matrix((P @ S.T) @ S)                                             # the next ring of the same material
+        P.data[:] = 1.0
+    # every node of a cell: vertices from their own patch, the others from the vertices of their edge (or of the cell)
+    W = ref.vertex_weights()
+    W = np.where(W > 1e-12, 1.0, 0.0)
+    W /= W.sum(axis=1, keepdims=True)
+    N = mesh.cell_points()
+    out = np.zeros((mesh.n_cells, ref.n_nodes, s.shape[2]))
+    for v in range(nv):
+        on = np.flatnonzero(W[:, v] > 0.0)
+        p = back[:, v]
+        x = (N[:, on] - centre[p][:, None]) / size[p][:, None, None]
+        out[:, on] += W[on, v][None, :, None] * np.einsum("cne,cek->cnk", _monomials(x, e), coef[p])
+    return out
+
+
+def _fit(P: sp.csr_matrix, X: np.ndarray, s: np.ndarray, centre: np.ndarray, e: np.ndarray
+         ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Least squares polynomials of the patches ``P`` (patch × cell): coefficients, scale, and where the points
+    suffice."""
+    n, nq = P.shape[0], X.shape[1]
+    row = np.repeat(np.arange(n), np.diff(P.indptr))
+    r = X[P.indices] - centre[row][:, None]                                           # (pairs, points, dim)
+    d = np.linalg.norm(r, axis=2).max(axis=1)
+    h = np.zeros(n)
+    np.maximum.at(h, row, d)
+    h = np.maximum(h, 1e-300)
+    M = _monomials(r / h[row][:, None, None], e)
+    A, b = np.zeros((n, len(e), len(e))), np.zeros((n, len(e), s.shape[2]))
+    np.add.at(A, row, np.einsum("pqa,pqb->pab", M, M))
+    np.add.at(b, row, np.einsum("pqa,pqk->pak", M, s[P.indices]))
+    count = np.bincount(row, minlength=n) * nq
+    w = np.linalg.eigvalsh(A)
+    good = (count >= len(e) + (len(e) > 1)) & (w[:, 0] > 1e-5 * w[:, -1])
+    c = np.zeros_like(b)
+    c[good] = np.linalg.solve(A[good], b[good])
+    return c, h, good
+
+
+# ------------------------------------------------------------------------------------------------ error
+@dataclass(frozen=True)
+class ErrorEstimate:
+    """Energy error per cell ``cells`` (n_cells,), ``total`` = √Σ, ``energy`` = energy norm of the solution √(u·K u)."""
+
+    cells: np.ndarray
+    total: float
+    energy: float
+
+    @property
+    def relative(self) -> float:
+        """Estimated part of the energy norm that the mesh misses, 0 … 1."""
+        size = np.hypot(self.energy, self.total)
+        return float(self.total / size) if size > 0.0 else 0.0
+
+
+@cite("zienkiewicz_zhu_1987", "zienkiewicz_zhu_1992", note="error energy from the recovered stress")
+def estimate_error(solution: ModelSolution, case: str | None = None, recovered: RecoveredStress | None = None
+                   ) -> ErrorEstimate:
+    """See the module notes."""
+    m = solution.model
+    r = recover_stress(solution, case) if recovered is None else recovered
+    d, g, S = _difference(solution, case, r)
+    w = g.dV * (m.thickness if m.dim == 2 else 1.0)
+    cells = np.einsum("eqk,ekl,eql,eq->e", d, S, d, w)
+    s = solution.stress(case, 2 * m.mesh.ref.degree)
+    energy = float(np.einsum("eqk,ekl,eql,eq->", s, S, s, w))
+    return ErrorEstimate(np.sqrt(np.maximum(cells, 0.0)), float(np.sqrt(max(cells.sum(), 0.0))),
+                         float(np.sqrt(max(energy, 0.0))))
+
+
+def _difference(solution: ModelSolution, case: str | None, r: RecoveredStress
+                ) -> tuple[np.ndarray, kn.Geometry, np.ndarray]:
+    """σ* − σ_h at a rule of twice the order, its geometry, and D⁻¹ per cell."""
+    m = solution.model
+    deg = 2 * m.mesh.ref.degree
+    g = kn.geometry(m.mesh.ref, m.mesh.cell_points(), rule(m.mesh.ref.cell, deg))
+    k = m.problem.k
+    D = np.broadcast_to(m.problem.D, (m.mesh.n_cells, k, k))
+    S = np.linalg.inv(D) if m.problem.D.ndim == 3 else np.broadcast_to(np.linalg.inv(m.problem.D), D.shape)
+    return np.einsum("qn,enk->eqk", g.N, r.cells) - solution.stress(case, deg), g, S
+
+
+def goal_error(solution: ModelSolution, goal: np.ndarray, case: str | None = None) -> tuple[float, np.ndarray, float]:
+    """Error of the number J(u) = ``goal`` · u: (estimate of J(u) − J(u_h), part of each cell, J(u_h)).
+
+    ``goal`` (n_dof,) weighs the displacements of the mesh; the consistent load of a unit traction over a face divided
+    by its area gives its mean displacement. The second solution has ``goal`` as its load and the supports of the
+    model with zero values. With the error e of the first and e* of the second solution, J(e) = a(e, e*), and both are
+    estimated from recovered stresses. If the model has prescribed displacements, J counts their reactions as well."""
+    m = solution.model
+    j = np.zeros(m.n_total)
+    j[:len(goal)] = goal
+    red = solution.reduction
+    fr = np.asarray(red.T.T @ j)[:, None]
+    z, _ = m._linear_solve(red.reduce_matrix(solution.K), fr, red, "auto")
+    Z = np.asarray(red.T @ z)
+    dual = ModelSolution(m, ["goal"], Z, j[:, None], solution.K, red, solution.group)
+    d1, g, S = _difference(solution, case, recover_stress(solution, case))
+    d2, _, _ = _difference(dual, "goal", recover_stress(dual, "goal"))
+    w = g.dV * (m.thickness if m.dim == 2 else 1.0)
+    cells = np.einsum("eqk,ekl,eql,eq->e", d1, S, d2, w)
+    return float(cells.sum()), cells, float(j @ solution.U[:, solution._c(case)])
+
+
+# ------------------------------------------------------------------------------------------------ new meshes
+def _cell_size(mesh: Mesh) -> np.ndarray:
+    """Edge of the regular cell with the same area or volume."""
+    V = mesh.points[mesh.cells[:, :mesh.ref.n_vertices]]
+    if mesh.ref.cell == "tri":
+        a, b = V[:, 1] - V[:, 0], V[:, 2] - V[:, 0]
+        return np.asarray(np.sqrt(2.0 * np.abs(a[:, 0] * b[:, 1] - a[:, 1] * b[:, 0]) / np.sqrt(3.0)))
+    if mesh.ref.cell == "quad":
+        a, b = V[:, 2] - V[:, 0], V[:, 3] - V[:, 1]
+        return np.asarray(np.sqrt(np.abs(a[:, 0] * b[:, 1] - a[:, 1] * b[:, 0]) / 2.0))
+    if mesh.ref.cell == "tet":
+        return np.asarray((np.sqrt(2.0) * np.abs(np.linalg.det(V[:, 1:] - V[:, :1]))) ** (1.0 / 3.0))
+    q = rule("hex", 3)
+    return np.asarray(kn.geometry(mesh.ref, mesh.cell_points(), q).dV.sum(axis=1) ** (1.0 / 3.0))
+
+
+@cite("li_bettess_1997", note="fewest cells for a given error; formula derived here")
+def refined_sizes(mesh: Mesh, error: np.ndarray, wanted: float, shrink: float = 0.1, grow: float = 2.0) -> np.ndarray:
+    """New edge length per cell (n_cells,) for the total error ``wanted``, from the errors ``error`` of the cells. One
+    step changes a size by a factor between ``shrink`` and ``grow``."""
+    p, d = mesh.ref.degree, mesh.dim
+    h = _cell_size(mesh)
+    e2 = np.maximum(error ** 2, 1e-30 * max(float((error ** 2).sum()), 1e-300))
+    # least Σ (h/h')^d under Σ e² (h'/h)^{2p} = wanted²: (h'/h)^{2p+d} = c / e²
+    r = e2 ** (-1.0 / (2 * p + d))
+    c = (wanted ** 2 / float((e2 * r ** (2 * p)).sum())) ** (1.0 / (2 * p))
+    return np.asarray(h * np.clip(c * r, shrink, grow))
+
+
+@dataclass(frozen=True)
+class AdaptStep:
+    """One round: cells, unknowns, estimated relative energy error, largest recovered von Mises stress and its place,
+    the value and the estimated error of the goal (if there is one)."""
+
+    cells: int
+    unknowns: int
+    error: float
+    stress: float
+    place: tuple[float, ...]
+    goal: float | None = None
+    goal_error: float | None = None
+
+
+@dataclass
+class Adapted:
+    """Result of :func:`adapt`: the last solution, all rounds, ``reached`` (the wanted error), ``notes``."""
+
+    solution: ModelSolution
+    steps: list[AdaptStep]
+    reached: bool
+    notes: list[str] = field(default_factory=list)
+
+    def table(self) -> str:
+        head = f"{'cells':>9} {'unknowns':>9} {'error':>8} {'largest stress':>15}  at"
+        rows = [f"{s.cells:>9} {s.unknowns:>9} {100 * s.error:>7.2f}% {s.stress:>15.5g}  "
+                + ", ".join(f"{v:.4g}" for v in s.place)
+                + ("" if s.goal is None else f"   goal {s.goal:.6g} ± {abs(s.goal_error or 0.0):.2g}") for s in self.steps]
+        return "\n".join([head, *rows])
+
+
+def adapt(mesher: Callable[[Any], Mesh], setup: Callable[[Mesh], ElasticModel], size: float, error: float = 0.02,
+          goal: Callable[[ElasticModel], np.ndarray] | None = None, rounds: int = 8, max_cells: int = 200_000,
+          growth: float = 0.35, solver: str = "auto") -> Adapted:
+    """Mesh, solve, estimate, mesh again, until the relative error is below ``error`` in every load case.
+
+    Parameters
+    ----------
+    mesher : callable
+        Mesh for a size: ``lambda h: mesh_outline(part, h, "T6")``. It gets the number ``size`` first and a
+        :class:`~toporlogy.fem.mesh.planar.SizeField` afterwards. A mesher that takes numbers only (tetrahedra of one
+        size) is recognised by its error and gets one smaller size for the whole body.
+    setup : callable
+        Mesh → :class:`~toporlogy.fem.mesh.model.ElasticModel` with supports and loads.
+    goal : callable, optional
+        Model → weights of the displacements (:func:`goal_error`); then ``error`` is the wanted error of that number,
+        relative to its value, and the mesh is refined for it.
+    """
+    if not 0.0 < error < 1.0:
+        raise ValueError(f"error between 0 and 1, got {error!r}")
+    steps: list[AdaptStep] = []
+    notes: list[str] = []
+    ask: Any = float(size)
+    uniform = False
+    solution: ModelSolution | None = None
+    reached, target, now = False, 0.0, 0.0
+    for turn in range(rounds):
+        try:
+            mesh = mesher(ask)
+        except (TypeError, ValueError):
+            if turn != 1 or not isinstance(ask, SizeField):
+                raise
+            uniform = True
+            ask = _one_size(solution, target, now)
+            mesh = mesher(ask)
+        if mesh.n_cells > max_cells and solution is not None:
+            notes.append(f"stopped at {steps[-1].cells} cells: the next mesh would have {mesh.n_cells}, more than "
+                         f"{max_cells}")
+            break
+        model = setup(mesh)
+        solution = model.solve(solver)
+        worst, cells, now, target, step = _measure(solution, model, goal, error)
+        steps.append(step)
+        if worst <= error:
+            reached = True
+            break
+        if turn == rounds - 1:
+            notes.append(f"the wanted error was not reached in {rounds} rounds")
+            break
+        if uniform:
+            ask = _one_size(solution, target, now)
+            continue
+        h = refined_sizes(mesh, cells, target)
+        ask = SizeField(float(size), growth, mesh.cell_centroids(), np.minimum(h, float(size)))
+    if solution is None:
+        raise ModelError("at least one round is needed")
+    notes += _growing(steps)
+    return Adapted(solution, steps, reached, notes)
+
+
+def _measure(solution: ModelSolution, model: ElasticModel, goal: Callable[[ElasticModel], np.ndarray] | None,
+             error: float) -> tuple[float, np.ndarray, float, float, AdaptStep]:
+    """(relative error, indicator per cell, total of it, wanted total, step) of the worst load case."""
+    best: tuple[float, np.ndarray, float, float] | None = None
+    top, place, value, value_error = 0.0, np.zeros(model.dim), None, None
+    for name in solution.names:
+        r = recover_stress(solution, name)
+        s, x = r.largest()
+        if s >= top:
+            top, place = s, x
+        if goal is None:
+            e = estimate_error(solution, name, r)
+            size = float(np.hypot(e.energy, e.total))
+            here = (e.relative, e.cells, e.total, 0.9 * error * size)
+        else:
+            err, cells, value = goal_error(solution, goal(model), name)
+            value_error = err
+            c = np.sqrt(np.abs(cells))
+            here = (abs(err) / max(abs(value), 1e-300), c, float(np.sqrt((c ** 2).sum())),
+                    float(np.sqrt(0.7 * error * abs(value))))
+        if best is None or here[0] > best[0]:
+            best = here
+    assert best is not None
+    step = AdaptStep(model.mesh.n_cells, model.n, best[0], top, tuple(float(v) for v in place), value, value_error)
+    return (*best, step)
+
+
+def _one_size(solution: ModelSolution | None, target: float, now: float) -> float:
+    assert solution is not None
+    m = solution.model.mesh
+    return float(np.median(_cell_size(m)) * np.clip((target / max(now, 1e-300)) ** (1.0 / m.ref.degree), 0.4, 0.95))
+
+
+def _growing(steps: list[AdaptStep]) -> list[str]:
+    """The largest stress of the last rounds: does it settle?"""
+    if len(steps) < 3:
+        return []
+    a, b, c = (s.stress for s in steps[-3:])
+    if c > 1.05 * b and (c - b) > 0.6 * (b - a) > 0.0:
+        at = ", ".join(f"{v:.4g}" for v in steps[-1].place)
+        return [f"the largest stress still grows ({a:.4g}, {b:.4g}, {c:.4g}) at ({at}): there is no finite value at a "
+                "sharp inner corner, at a point load or at the end of a support. Use a fillet, spread the load, or read "
+                "the stress at some distance"]
+    return []
