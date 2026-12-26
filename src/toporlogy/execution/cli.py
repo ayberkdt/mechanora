@@ -1,7 +1,8 @@
 """Command line: ``python -m toporlogy <command>``.
 
 Commands: ``run``, ``validate``, ``show``, ``report``, ``compare``, ``list``, ``explore``, ``materials``, ``bench``,
-``benchmarks``, ``evidence`` and, for a part instead of a study, ``analyse`` (``python -m toporlogy <command> -h``).
+``benchmarks``, ``evidence`` and, for a part instead of a study, ``analyse`` and ``crosscheck`` (the same part in
+another program); ``python -m toporlogy <command> -h`` tells more.
 Exit codes: 0 = ok; 1 = run finished but not converged, a constraint violated or unverified, an objective unverified
 or a post step failed (connectivity verdict FAIL, manufacturing checks); 2 = config or input error (incl.
 boundary-condition check errors).
@@ -36,7 +37,7 @@ __all__ = ["main"]
 
 PROG = "python -m toporlogy"
 COMMANDS = ("run", "validate", "show", "compare", "list", "explore", "materials", "report", "bench",
-            "benchmarks", "evidence", "analyse")
+            "benchmarks", "evidence", "analyse", "crosscheck")
 EXIT_OK, EXIT_FAIL, EXIT_CONFIG = 0, 1, 2
 LABEL = 14                       # width of the label column of key-value output (fits "CONFIG ERROR")
 
@@ -635,6 +636,13 @@ def cmd_show(a: argparse.Namespace) -> int:
             out("  " + line)
     out(kv("NEXT", f"{PROG} compare {s['folder']} <other run folder>"))
     return EXIT_OK if s["status"] == STATUS_OK else EXIT_FAIL
+
+
+def cmd_crosscheck(a: argparse.Namespace) -> int:
+    from toporlogy.execution.crosscheck import crosscheck
+    if _wrong_command(read_config(a.config), a.config, part=True):
+        return EXIT_CONFIG
+    return crosscheck(a.config, a.out, a.case, out)[2]
 
 
 def cmd_report(a: argparse.Namespace) -> int:
@@ -1237,6 +1245,11 @@ def parser() -> argparse.ArgumentParser:
                    help="only read, mesh and check the model; prints the names of its faces and regions")
     y.add_argument("--keys", nargs="?", const="", metavar="WORD",
                    help="show the entries of an analysis file with their keys, all or those with a WORD (load, tie, …)")
+    x = sub.add_parser("crosscheck", help="calculate a part here and in CalculiX and compare; without that program: "
+                       "NOT VERIFIED")
+    x.add_argument("config", help="the file of an analysis")
+    x.add_argument("--case", action="append", default=[], metavar="NAME", help="only this load case (repeatable)")
+    x.add_argument("--out", metavar="DIR", help="folder for input files, answers and the comparison")
     v = sub.add_parser("validate", help="check a config and print the problem summary (no solve)")
     v.add_argument("config", help="YAML or JSON config file")
     v.add_argument("--set", action="append", default=[], metavar="KEY.PATH=VALUE", help="override (repeatable)")
@@ -1326,7 +1339,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     a = parser().parse_args(args)
     handlers = {"run": cmd_run, "validate": cmd_validate, "show": cmd_show, "compare": cmd_compare,
                 "list": cmd_list, "explore": cmd_explore, "materials": cmd_materials, "report": cmd_report,
-                "bench": cmd_bench, "benchmarks": cmd_benchmarks, "evidence": cmd_evidence, "analyse": cmd_analyse}
+                "bench": cmd_bench, "benchmarks": cmd_benchmarks, "evidence": cmd_evidence, "analyse": cmd_analyse,
+                "crosscheck": cmd_crosscheck}
     if a.command in ("run", "explore"):
         return _with_torch_threads(lambda: _dispatch(handlers, a))
     return _dispatch(handlers, a)
@@ -1354,7 +1368,8 @@ def _dispatch(handlers: dict[str, Any], a: argparse.Namespace) -> int:
         sys.stdout.flush()
         return code
     except ConfigError as e:
-        return report_config_error(e, getattr(a, "config", ""), "analyse" if a.command == "analyse" else "validate")
+        again = a.command if a.command in ("analyse", "crosscheck") else "validate"
+        return report_config_error(e, getattr(a, "config", ""), again)
     except OSError as e:                    # the reader closed the pipe ("toporlogy list | head"; EINVAL on Windows)
         closed = e.filename is None and e.errno in (errno.EPIPE, errno.EINVAL)
         if not closed or a.command in ("run", "explore", "report"):     # these leave files behind: not a normal end

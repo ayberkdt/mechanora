@@ -60,7 +60,8 @@ from toporlogy.fem.structure import Unknowns, resultant
 from toporlogy.solvers.amg import IterationError
 from toporlogy.solvers.linear_system import common_report
 
-__all__ = ["PLANES", "Elastic", "ElasticModel", "ModelError", "ModelSolution", "OnMesh", "cut_open", "interface_facets"]
+__all__ = ["PLANES", "Act", "Elastic", "ElasticModel", "ModelError", "ModelSolution", "OnMesh", "cut_open",
+           "interface_facets"]
 
 PLANES = ("stress", "strain", "axisymmetric")
 """What a plane mesh stands for."""
@@ -121,6 +122,20 @@ class _Point:
 
     at: np.ndarray
     first: int
+
+
+@dataclass(frozen=True)
+class Act:
+    """A support or a load as it was asked for: ``kind`` (the method of the model), the ``nodes`` it is put on (None:
+    the whole part), its ``facets`` and ``value``, its ``case`` and the load ``vector`` that was made of it (None for a
+    support). Another program can make its own of it (:mod:`toporlogy.execution.calculix`)."""
+
+    kind: str
+    nodes: np.ndarray | None = None
+    facets: np.ndarray | None = None
+    value: Any = None
+    case: str | None = None
+    vector: np.ndarray | None = None
 
 
 # unknowns above which "auto" takes the iterative solver (measured: docs/foundations/prereg/GA6_multigrid.md)
@@ -213,7 +228,7 @@ class ElasticModel(OnMesh):
         self.cases: dict[str, list[np.ndarray]] = {}
         self.thermal: dict[str, np.ndarray] = {}                                # case → nodal temperature change
         self.springs_K: list[sp.csr_matrix] = []
-        self.touched: list[np.ndarray] = []                     # nodes of each support and of each load on the surface
+        self.acts: list[Act] = []                                              # supports and loads as they were given
         self.point_mass: list[tuple[int, np.ndarray]] = []
         self.notes: list[str] = []
         self.warnings: list[str] = []
@@ -241,11 +256,18 @@ class ElasticModel(OnMesh):
     def _case(self, case: str) -> list[np.ndarray]:
         return self.cases.setdefault(str(case), [])
 
-    def _touch(self, where: Where) -> np.ndarray:
-        """The facets ``where``; from now on they count as held or loaded."""
+    def _on(self, kind: str, where: Where, value: Any = None, case: str | None = None) -> np.ndarray:
+        """The facets ``where`` for a support or a connection of this ``kind``."""
         f = self.facets(where)
-        self.touched.append(np.unique(self.mesh.facet_nodes(f)))
+        self.acts.append(Act(kind, np.unique(self.mesh.facet_nodes(f)), f, value, case))
         return f
+
+    def _put(self, kind: str, case: str, vector: np.ndarray, value: Any = None, facets: np.ndarray | None = None,
+             nodes: np.ndarray | None = None) -> None:
+        """A load of this ``kind`` with its ``vector``."""
+        self._case(case).append(vector)
+        n = nodes if facets is None else np.unique(self.mesh.facet_nodes(facets))
+        self.acts.append(Act(kind, n, facets, value, str(case), vector))
 
     def _equations(self, r: Any, c: Any, v: Any, m: int, d: Mapping[str, Any], label: str, support: bool) -> None:
         C = sp.csr_matrix((np.asarray(v, float).ravel(), (np.asarray(r).ravel(), np.asarray(c).ravel())),
@@ -259,7 +281,7 @@ class ElasticModel(OnMesh):
         points that gives (n, components)). With a value the condition belongs to ``case``; in other cases it holds
         zero."""
         nodes, comp = self.nodes(where), self._components(components)
-        self.touched.append(nodes)
+        self.acts.append(Act("fix", nodes, value=(tuple(comp), value), case=case))
         if callable(value):
             v = np.asarray(value(self.mesh.points[nodes]), float).reshape(len(nodes), len(comp))
         else:
@@ -276,7 +298,7 @@ class ElasticModel(OnMesh):
         """No displacement normal to the face (a symmetry plane, a frictionless guide); ``offset`` along the outward
         normal. On a curved face every node has the mean normal of the facets around it; where flat pieces meet at an
         angle of more than 30° the node is held normal to each."""
-        f = self._touch(where)
+        f = self._on("roller", where, offset, case)
         nodes, normals = self._nodal_normals(f)
         rows = np.repeat(np.arange(len(nodes)), self.dim)
         cols = (self.dim * nodes[:, None] + np.arange(self.dim)).ravel()
@@ -319,7 +341,7 @@ class ElasticModel(OnMesh):
         """An elastic foundation: force per area ``normal`` · u_n and ``tangential`` · u_t against the displacement."""
         if normal < 0.0 or tangential < 0.0 or normal + tangential <= 0.0:
             raise ModelError("springs need stiffnesses >= 0, not both zero")
-        fg, f = self.problem.facet_geometry(self._touch(where))
+        fg, f = self.problem.facet_geometry(self._on("springs", where, (normal, tangential)))
         nn = np.einsum("fqi,fqj->fqij", fg.normal, fg.normal)
         k = normal * nn + tangential * (np.eye(self.dim) - nn)
         w = fg.dS * (self.thickness if self.dim == 2 else 1.0)
@@ -341,7 +363,7 @@ class ElasticModel(OnMesh):
         self._same_all_around("a face that moves with a point")
         if name in self.points:
             raise ModelError(f"a reference point {name!r} exists already")
-        f = self._touch(where)
+        f = self._on("remote", where, name)
         fg, _ = self.problem.facet_geometry(f, 2 * get(self.mesh.ref.facet_element).degree + 2)
         centre = np.einsum("fqi,fq->i", fg.x, fg.dS) / fg.dS.sum()
         p = centre if at is None else np.asarray(at, float)
@@ -543,7 +565,8 @@ class ElasticModel(OnMesh):
 
     def pressure(self, where: Where, p: Any, case: str = "load") -> ElasticModel:
         """Pressure against the face (positive: into the body); a number or a function of the points."""
-        self._case(case).append(self.problem.pressure(self._touch(where), p))
+        f = self.facets(where)
+        self._put("pressure", case, self.problem.pressure(f, p), p, f)
         return self
 
     def hydrostatic(self, where: Where, density: float, g: float, level: float, up: Any = None,
@@ -557,7 +580,8 @@ class ElasticModel(OnMesh):
 
     def traction(self, where: Where, t: Any, case: str = "load") -> ElasticModel:
         """Force per area, a vector or a function of the points."""
-        self._case(case).append(self.problem.traction(self._touch(where), t))
+        f = self.facets(where)
+        self._put("traction", case, self.problem.traction(f, t), t, f)
         return self
 
     def force(self, where: Where, force: Any = None, moment: Any = None, about: Any = None,
@@ -576,12 +600,11 @@ class ElasticModel(OnMesh):
             if M.any():
                 raise ModelError(f"a moment needs a face; {where!r} is a set of nodes")
             n = self.nodes(where)
-            self.touched.append(n)
             f = np.zeros(self.n)
             f.reshape(-1, self.dim)[n] += F / len(n)
-            self._case(case).append(f)
+            self._put("force", case, f, (F, M), nodes=n)
             return self
-        facets = self._touch(where)
+        facets = self.facets(where)
         fg, _ = self.problem.facet_geometry(facets, 2 * get(self.mesh.ref.facet_element).degree + 2)
         w = fg.dS * (self.thickness if self.dim == 2 else 1.0)
         if not w.sum() > 0.0:
@@ -599,7 +622,8 @@ class ElasticModel(OnMesh):
 
         def t(x: np.ndarray) -> np.ndarray:
             return np.asarray(F / w.sum() + _arm(x - c) @ b)
-        self._case(case).append(self.problem.traction(facets, t, 2 * get(self.mesh.ref.facet_element).degree + 2))
+        v = self.problem.traction(facets, t, 2 * get(self.mesh.ref.facet_element).degree + 2)
+        self._put("force", case, v, (F, M), facets)
         return self
 
     def bearing(self, where: Where, force: Any, case: str = "load") -> ElasticModel:
@@ -610,7 +634,7 @@ class ElasticModel(OnMesh):
         size = float(np.linalg.norm(F))
         if F.shape != (self.dim,) or not size > 0.0:
             raise ModelError(f"a bearing force has {self.dim} components and is not zero")
-        f = self._touch(where)
+        f = self.facets(where)
         fg, _ = self.problem.facet_geometry(f)
         q = np.maximum(-(fg.normal @ (F / size)), 0.0)
         w = fg.dS * (self.thickness if self.dim == 2 else 1.0)
@@ -623,7 +647,7 @@ class ElasticModel(OnMesh):
         if np.linalg.norm(side) > 0.05 * size:
             self.notes.append("bearing: the pressed half is not symmetric about the force; "
                               f"{np.round(side, 6).tolist()} of the resultant point elsewhere")
-        self._case(case).append(load)
+        self._put("bearing", case, load, F, f)
         return self
 
     def gravity(self, g: Any, case: str = "load") -> ElasticModel:
@@ -631,7 +655,7 @@ class ElasticModel(OnMesh):
         a = np.asarray(g, float)
         if self.around and a[0] != 0.0:
             self._same_all_around("gravity across the axis")
-        return self._inertia(lambda x: np.broadcast_to(a, x.shape), case)
+        return self._inertia(lambda x: np.broadcast_to(a, x.shape), case, "gravity", a)
 
     def spin(self, omega: float, axis: Any = "z", point: Any = None, case: str = "load") -> ElasticModel:
         """The centrifugal force ρ ω² r of a steady rotation (rad per time) about the axis through ``point`` (in the
@@ -639,7 +663,8 @@ class ElasticModel(OnMesh):
         if self.around:
             if point is not None or not (isinstance(axis, str) and axis in ("y", "z")):
                 self._same_all_around("a rotation about another axis than its own")
-            return self._inertia(lambda x: omega ** 2 * x * np.array([1.0, 0.0]), case)
+            return self._inertia(lambda x: omega ** 2 * x * np.array([1.0, 0.0]), case, "spin",
+                                 (float(omega), np.zeros(2), np.array([0.0, 1.0])))
         p = np.zeros(self.dim) if point is None else np.asarray(point, float)
         e = None if self.dim == 2 else np.eye(3)["xyz".index(axis)] if isinstance(axis, str) else \
             np.asarray(axis, float) / np.linalg.norm(axis)
@@ -649,9 +674,9 @@ class ElasticModel(OnMesh):
             if e is not None:
                 r = r - (r @ e)[:, None] * e
             return np.asarray(omega ** 2 * r)
-        return self._inertia(b, case)
+        return self._inertia(b, case, "spin", (float(omega), p, e))
 
-    def _inertia(self, a: Callable[[np.ndarray], np.ndarray], case: str) -> ElasticModel:
+    def _inertia(self, a: Callable[[np.ndarray], np.ndarray], case: str, kind: str, value: Any) -> ElasticModel:
         rho = np.array([m.rho for m in self.materials])[self.material_of]
         if not rho.any() and not self.point_mass:
             raise ModelError("no region has a density (rho)")
@@ -659,7 +684,7 @@ class ElasticModel(OnMesh):
         acc = a(g.x.reshape(-1, self.dim)).reshape(g.x.shape)
         w = g.dV * rho[:, None] * (self.thickness if self.dim == 2 else 1.0)
         fe = np.einsum("qa,eqi,eq->eai", g.N, acc, w).reshape(self.mesh.n_cells, -1)
-        self._case(case).append(assemble_vector(self.n, self.problem.cell_dofs, fe))
+        self._put(kind, case, assemble_vector(self.n, self.problem.cell_dofs, fe), value)
         for first, M in self.point_mass:
             name = next(k for k, v in self.points.items() if v.first == first)
             at = a(self.points[name].at[None])[0]

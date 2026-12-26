@@ -30,7 +30,7 @@ import numpy as np
 from toporlogy.fem.mesh.mesh import Mesh
 from toporlogy.fem.mesh.reference import get
 
-__all__ = ["MeshFile", "MeshFileError", "read_mesh", "read_mesh_file", "write_mesh"]
+__all__ = ["MeshFile", "MeshFileError", "read_mesh", "read_mesh_file", "side_numbers", "write_mesh"]
 
 
 class MeshFileError(ValueError):
@@ -596,11 +596,17 @@ def _msh_text(mesh: Mesh) -> str:
     return "\n".join([*out, "$Elements", str(len(rows)), *rows, "$EndElements", ""])
 
 
+def _short(v: float) -> str:
+    """All digits if they fit into the 20 characters that CalculiX reads of a number, else as many as do."""
+    s = repr(v)
+    return s if len(s) <= 20 else next(t for n in range(16, 0, -1) if len(t := f"{v:.{n}g}") <= 20)
+
+
 def _inp_text(mesh: Mesh) -> str:
     if mesh.element not in _ABAQUS_CODE:
         raise ValueError(f"Abaqus has no element for {mesh.element}")
     out = ["*HEADING", "written by toporlogy", "*NODE"]
-    out += [f"{i}, " + ", ".join(p.split()[:mesh.dim]) for i, p in enumerate(_points(mesh), 1)]
+    out += [f"{i}, " + ", ".join(map(_short, x)) for i, x in enumerate(mesh.points.tolist(), 1)]
     cells = mesh.cells[:, _SWAP] if mesh.element == "T10" else mesh.cells
     names = _region_names(mesh)
     for tag in np.unique(mesh.cell_tags).tolist():
@@ -615,14 +621,19 @@ def _inp_text(mesh: Mesh) -> str:
         out.append(f"*NSET, NSET={name}")
         v = [str(i + 1) for i in np.asarray(nodes).tolist()]
         out += [", ".join(v[i:i + 12]) for i in range(0, len(v), 12)]
-    sides = [frozenset(s) for s in _SIDES[mesh.ref.cell]]
-    nv = 1 if mesh.dim == 1 else get(mesh.ref.facet_element).n_vertices
-    side_of = [sides.index(frozenset(f[:nv])) + 1 for f in mesh.ref.facets]
+    side_of = side_numbers(mesh)
     for name, f in mesh.facet_sets.items():
         if len(f):
             out.append(f"*SURFACE, NAME={name}, TYPE=ELEMENT")
             out += [f"{c + 1}, S{side_of[k]}" for c, k in f.tolist()]
     return "\n".join([*out, ""])
+
+
+def side_numbers(mesh: Mesh) -> list[int]:
+    """The number of each facet of a cell in Abaqus and CalculiX (S1, S2, … or P1, P2, …)."""
+    sides = [frozenset(s) for s in _SIDES[mesh.ref.cell]]
+    nv = 1 if mesh.dim == 1 else get(mesh.ref.facet_element).n_vertices
+    return [sides.index(frozenset(f[:nv])) + 1 for f in mesh.ref.facets]
 
 
 def renamed(mesh: Mesh, names: Mapping[str, str]) -> Mesh:

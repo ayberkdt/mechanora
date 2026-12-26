@@ -232,8 +232,10 @@ def _room(m: ElasticModel, depth: np.ndarray, pick: np.ndarray, n: np.ndarray, h
         conn = conn[(np.abs(m.problem.facet_geometry(f, flat=True)[0].normal @ n) > _ACROSS).all(axis=1)]
     before = behind = h
     here = False
-    for nodes in m.touched:
-        nodes = nodes[mine[nodes]]
+    for act in m.acts:
+        if act.nodes is None:                                                                # weight: spread everywhere
+            continue
+        nodes = act.nodes[mine[act.nodes]]
         if not len(nodes):
             continue
         spans = np.array([[depth[nodes].min(), depth[nodes].max()]])

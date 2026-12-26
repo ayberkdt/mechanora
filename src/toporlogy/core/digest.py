@@ -18,12 +18,13 @@ from __future__ import annotations
 import hashlib
 from collections.abc import Mapping, Sequence
 from dataclasses import fields, is_dataclass
+from pathlib import Path
 from typing import Any
 
 import numpy as np
 import scipy.sparse as sp
 
-__all__ = ["digest"]
+__all__ = ["digest", "file_digest"]
 
 _WHOLE = 2 ** 53                                                        # whole numbers that a double holds exactly
 
@@ -36,6 +37,14 @@ def digest(*parts: Any, length: int = 16) -> str:
     for p in parts:
         _feed(h, p, "the content")
     return h.hexdigest()[:int(length)]
+
+
+def file_digest(path: str | Path, length: int = 16) -> str:
+    """The same of the bytes of a file: what ``sha256sum`` prints, shortened."""
+    if not 4 <= int(length) <= 64:
+        raise ValueError(f"length: 4 to 64 digits, got {length!r}")
+    with open(path, "rb") as f:
+        return hashlib.file_digest(f, "sha256").hexdigest()[:int(length)]
 
 
 def _text(h: Any, kind: bytes, s: str) -> None:
