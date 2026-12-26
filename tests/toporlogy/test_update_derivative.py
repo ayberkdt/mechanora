@@ -260,7 +260,7 @@ METHODS = {
                   "NortonBaileyCreep", "CreepPlasticJ2", "GeneralizedMaxwell", "AnisotropicMaxwell", "IsotropicDamage"},
     "tangent": {"SaintVenantKirchhoff", "NeoHooke", "MooneyRivlin", "Gent", "ArrudaBoyce", "Ogden", "FiberTension",
                 "LinearElastic", "ThermoElasticPoint"},
-    "differences": {"GTN", "AdiabaticPerzyna", "CuringThermoElasticPoint", "CrystallisingThermoElasticPoint",
+    "differences": {"PlaneStress", "GTN", "AdiabaticPerzyna", "CuringThermoElasticPoint", "CrystallisingThermoElasticPoint",
                     "FiniteJ2Hencky", "FinitePerzynaHencky", "FiniteGTNHencky", "FiniteMaxwellHencky",
                     "LaminateDamage"}}
 
