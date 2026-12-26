@@ -43,3 +43,17 @@ First run: 19 of 24 passed; log `docs/olcumler/ga7_ilk_kosu.txt`. AN3 and AN8 le
 |---|---|---|---|
 | AN13 | estimated energy error of thin parts in bending with **one layer of cells** (bar and plate of T10, strips of T6 and Q9) against a finer mesh | estimated / true between 0.5 and 1.5 | seen while repairing: 0.64 to 1.02; before the repair 4 to 10 |
 | AN14 | the same drawing in mm, in m and at another place: same cells, points to round-off, corners and named points exactly where they were drawn | 1e-12 of the size | 32 random drawings; before the repair 39 of 40 other drawings gave another mesh |
+
+## Result
+
+Last run: all of 24, and the eight cases of AN13 and AN14; log `docs/olcumler/ga7_son_kosu.txt`. Of the five failures of the first run
+
+- **AN3 found a defect:** the same part in metres had another mesh than in millimetres (same number of cells, points up to 0.03 mm apart), and displacements 2e-5 apart. The mesher decides between equals many times (four corners on one circle, triangles of one size), and round-off decided. It now works in units of the part with rounded numbers and puts the boundary back exactly. Results of two units agree to 1e-9. The same measure makes meshes equal between machines that round differently; that was not tested.
+- **AN8 found a defect:** the estimated error of a beam with one layer of T10 cells was 0.25 instead of 0.014 in the frequency. A patch of long thin shape did not determine its polynomial well enough and fell back to a constant. The polynomials now live in the principal axes of the patch, and one degree is given up before the slope is. Estimated over true error for one layer of cells: 0.64 to 1.02 (before: 4 to 10). On the thick cylinder and the sphere of GA5 nothing changed by more than 0.03.
+- **AN9 found a defect:** `joined(a, b, tol=0)` still united nodes at exactly the same place. Two parts of a file that touch were bonded without a tie being asked for, where their nodes met. `tol=0` now leaves them apart.
+- **AN6 found a gap:** an unknown key at the top hid all problems outside the parts.
+- AN11 failed for a mistake in the test (a module called as a function); AN6 had one more (a crossing polygon whose two halves cancel is refused for having no area).
+
+**What the uncertainty in a verdict is:** the difference between the single cells and the smooth stress at the place of the limit. It is an experience and not a bound. The thin-part check (AN13) shows an estimate that is up to 36 % too small on one layer of cells.
+
+**Not covered:** the page was looked at in one browser (Chrome) at three widths. Contact, plasticity and buckling are not in this path.
