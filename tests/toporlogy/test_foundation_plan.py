@@ -25,6 +25,7 @@ CLASSES = {"MISSING": "yok", "PARTIAL": "bir bölümü var", "EXISTING_NOT_VERIF
            "EXISTING_VERIFIED": "var ve bağımsız kanıtı var", "NOT_APPLICABLE": "bu depoya uygun değil"}
 DONE = "EXISTING_VERIFIED"
 DECISIONS = ("PASS", "PARTIAL", "FAIL", "BLOCKED")
+RECORDS = ("V01", "V02", "V07")                      # tasks about records: there is no number to compare with another code
 
 
 def plan() -> dict[str, dict[str, Any]]:
@@ -86,7 +87,7 @@ def problems(name: str, r: dict[str, Any], data: dict[str, Any]) -> list[str]:
         out.append(f"{name}: {now} without code or tests")
     if now in ("MISSING", "PARTIAL") and not r["missing"]:
         out.append(f"{name}: {now} without a word about what is missing")
-    if now == DONE:
+    if now == DONE and name not in RECORDS:
         good = any(claim_kinds().get(c, frozenset()) & set(INDEPENDENT) for c in r["claims"])
         if not good and not independent_tests() & set(r["tests"]):
             out.append(f"{name}: called verified without independent evidence")

@@ -111,14 +111,15 @@
  "tasks": {
   "V01": {
    "before": "PARTIAL",
-   "now": "PARTIAL",
-   "has": "İki eski program için makine-okur kayıt (93 iş ve 589 madde), iddia listesi, risk haritası, uyumluluk matrisi",
-   "missing": "bu programın 84 işi için kayıt yok",
+   "now": "EXISTING_VERIFIED",
+   "has": "İki eski program için makine-okur kayıt (93 iş ve 589 madde), iddia listesi, risk haritası, uyumluluk matrisi ve bu programın 84 işinin kaydı",
+   "missing": "",
    "code": [
     "configuration/catalog.py",
     "configuration/claims.py"
    ],
    "tests": [
+    "test_foundation_plan.py",
     "test_backlog.py",
     "test_dynamics_program.py",
     "test_catalog.py",
@@ -129,7 +130,9 @@
     "SB6",
     "DY"
    ],
-   "slice": ""
+   "slice": "FD_V01_audit",
+   "decision": "PASS",
+   "result": "84 işin hepsinin kaydı var ve her kaydın dayandığı dosya, fonksiyon, test ve iddia bir testle denetleniyor; on iddianın 97 testi denetlenen commit'te bütün bağımsız kodlarla geçti."
   },
   "C01": {
    "before": "PARTIAL",

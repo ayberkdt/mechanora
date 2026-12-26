@@ -27,7 +27,7 @@ flowchart LR
   V02 --> V03
   C01 --> V03
   V02 --> V04
-  V01["V01 Baseline audit and capability reconciliation"]:::partly
+  V01["V01 Baseline audit and capability reconciliation"]:::done
   C01["C01 Ortak model, field ve operatör sözleşmesi"]:::partly
   V02["V02 Preregistration and benchmark manifest"]:::partly
   C02["C02 Element assembly, integration ve invariants"]:::done
@@ -107,7 +107,7 @@ flowchart LR
   T05 --> T06
   S04 --> T06
   C04 --> T06
-  V01["V01 Baseline audit and capability reconciliation"]:::partly
+  V01["V01 Baseline audit and capability reconciliation"]:::done
   C01["C01 Ortak model, field ve operatör sözleşmesi"]:::partly
   C02["C02 Element assembly, integration ve invariants"]:::done
   M01["M01 Constitutive protocol, history ve tangent"]:::done

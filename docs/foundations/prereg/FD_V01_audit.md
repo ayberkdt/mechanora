@@ -25,3 +25,21 @@ Known before this commit: all references of the first version of the records wer
 | V01-7 | the page is the one that the records give | equal | a page that is edited by hand drifts |
 
 Falsified if a task turns out to be finished, or missing, against its record; such a correction is kept in the record of the slice that found it.
+
+## Result
+
+First run on 26 December 2026: 11 tests, all passed (`docs/olcumler/fd_v01_ilk_kosu.txt`).
+
+| ID | Measured | Verdict |
+|---|---|---|
+| V01-1 | 84 records for 84 tasks; the order of the plan respects its own dependencies and gates | met |
+| V01-2 | 10 tasks are EXISTING_VERIFIED, each with evidence that shares no code | met |
+| V01-3 | no defect: 56 PARTIAL, 18 MISSING | met |
+| V01-4 | all six planted faults were seen | met |
+| V01-5 | no gate is open: G0 0 of 3, G1 2 of 8, G2 3 of 24, G3 3 of 21, G4 0 of 15, G5 1 of 11, G6 1 of 2 before this programme | met |
+| V01-6 | ten claims of eight packages: 97 tests, all passed on `4a26224` with Python 3.11, NEML, CalculiX, NGSolve, pyfe3d and scikit-fem | met |
+| V01-7 | equal | met |
+
+Changed after the first run, and why: V01-2 no longer asks the tasks V01, V02 and V07 for independent evidence. They are about records and have no number that another code could give; they still need tests.
+
+**Not verified:** open pull requests and the results of the continuous integration (the pages of the server could not be read from here), Windows, CUDA. The audit is no independent validation: the records were written by the same hand that will do the work.

@@ -7,9 +7,9 @@ Kaynak `audit.json` ve `plan/06_BACKLOG/tasks.json`; yeniden üretim `python tes
 | Sınıf | Anlamı | Önce | Şimdi |
 |:---|:---|---:|---:|
 | MISSING | yok | 18 | 18 |
-| PARTIAL | bir bölümü var | 56 | 56 |
+| PARTIAL | bir bölümü var | 56 | 55 |
 | EXISTING_NOT_VERIFIED | var, bağımsız kanıtı yok | 0 | 0 |
-| EXISTING_VERIFIED | var ve bağımsız kanıtı var | 10 | 10 |
+| EXISTING_VERIFIED | var ve bağımsız kanıtı var | 10 | 11 |
 | NOT_APPLICABLE | bu depoya uygun değil | 0 | 0 |
 
 EXISTING_VERIFIED kapalı biçim, üretilmiş çözüm, yayımlanmış sayı ya da başka bir kodla karşılaştırma demektir; ölçümle doğrulama demek değildir.
@@ -18,7 +18,7 @@ EXISTING_VERIFIED kapalı biçim, üretilmiş çözüm, yayımlanmış sayı ya 
 
 | Kapı | Hedef | Biten iş | Durum |
 |:---|:---|---:|:---|
-| G0 | denetim, ortak sözleşme, kıyas şeması | 0 / 3 | kapalı |
+| G0 | denetim, ortak sözleşme, kıyas şeması | 1 / 3 | kapalı |
 | G1 | temel: eleman, çözücü, malzeme noktası, doğrusal parça | 2 / 8 | kapalı |
 | G2 | mekanik doğruluk: doğrusal olmama, burkulma, kabuk, yorulma ve kırılmanın başlangıcı | 3 / 24 | kapalı |
 | G3 | dinamik ve ölçek | 3 / 21 | kapalı |
@@ -26,7 +26,7 @@ EXISTING_VERIFIED kapalı biçim, üretilmiş çözüm, yayımlanmış sayı ya 
 | G5 | tasarım | 1 / 11 | kapalı |
 | G6 | tam doğrulama ve altı gösterim | 1 / 2 | kapalı |
 
-Önkoşulları bitmiş işler, planın sırasıyla: V01, C03, C04, M02, M03.
+Önkoşulları bitmiş işler, planın sırasıyla: C01, V02, C03, C04, M02, M03, M06.
 
 ## Denetimde koşulan iddialar
 
@@ -867,16 +867,17 @@ G5 · **PARTIAL** · önkoşul: O01, O03
 
 ## WP12 — Verification, Validation, Data and Scientific Assurance
 
-1 MISSING, 6 PARTIAL, 1 EXISTING_VERIFIED.
+1 MISSING, 5 PARTIAL, 2 EXISTING_VERIFIED.
 
 ### V01 — Baseline audit and capability reconciliation
 
-G0 · **PARTIAL** · önkoşul: yok
+G0 · **PARTIAL → EXISTING_VERIFIED** · önkoşul: yok
 
-- **Var:** İki eski program için makine-okur kayıt (93 iş ve 589 madde), iddia listesi, risk haritası, uyumluluk matrisi.
-- **Eksik:** bu programın 84 işi için kayıt yok.
+- **Var:** İki eski program için makine-okur kayıt (93 iş ve 589 madde), iddia listesi, risk haritası, uyumluluk matrisi ve bu programın 84 işinin kaydı.
+- **Bu programda:** 84 işin hepsinin kaydı var ve her kaydın dayandığı dosya, fonksiyon, test ve iddia bir testle denetleniyor; on iddianın 97 testi denetlenen commit'te bütün bağımsız kodlarla geçti. Karar: PASS.
+- Dilim: [FD_V01_audit](../foundations/prereg/FD_V01_audit.md)
 - Kod: `configuration/catalog.py`, `configuration/claims.py`
-- Test: `test_backlog.py`, `test_dynamics_program.py`, `test_catalog.py`, `test_claims.py`
+- Test: `test_foundation_plan.py`, `test_backlog.py`, `test_dynamics_program.py`, `test_catalog.py`, `test_claims.py`
 - Eski dilimler: SB6, DY
 
 ### V02 — Preregistration and benchmark manifest
