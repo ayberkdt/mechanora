@@ -1,0 +1,144 @@
+# Analysing a part from one file
+
+```bash
+python -m toporlogy analyse examples/analysis/lug.yaml --check    # mesh it, name its faces, look for missing supports
+python -m toporlogy analyse examples/analysis/lug.yaml            # solve it
+```
+
+A run writes a folder with `report.html` (the deformed part to turn and to point at, verdicts, load cases, reactions, remarks about the model, what is known about the method), `results.json` with every number, and `fields.vtu` for ParaView. Exit code 1 means that something needs a look: a limit that fails or cannot be decided, an error in the model.
+
+<img src="../../docs/assets/analysis_flange.png" width="720" alt="Report of the flange: two limits passed, and the part coloured by von Mises stress, largest next to a bolt hole.">
+
+| File | What it shows | Cells | Outcome |
+|---|---|---|---|
+| [`lug.yaml`](lug.yaml) | drawing pushed up, pin load, load combination, natural frequencies | 1 488 T10 | passes, reserve factor 1.26 |
+| [`bracket.yaml`](bracket.yaml) | plane part with a fillet; mesh refined until the errors are below 2 % | 552 T6 | **fails** by design: 266 MPa against 200; with 9 mm instead of 6 mm it passes |
+| [`hot_bracket.yaml`](hot_bracket.yaml) | conduction, convection and heat flux; the temperatures as a load; a pressure given by a formula | 459 T6 | passes |
+| [`flange.yaml`](flange.yaml) | solid joined and cut from shapes, circle of holes, faces named by shapes, a moment | 16 762 T10 | passes, with remarks on coarse cells at the holes |
+| [`nozzle.yaml`](nozzle.yaml) | contour with splines, turned by 30°, symmetry on both cuts, hot gas and coolant | 6 444 T10 | passes |
+| [`bonded_plates.yaml`](bonded_plates.yaml) | two parts of two materials, glued where they touch, with cells that do not fit | 3 288 T10 | passes |
+| `nafems_*.yaml` | five public benchmarks with known answers: LE1, LE10, LE11, FV32, T4 ([results](../../docs/foundations/prereg/GA10_benchmarks.md)) | 233 to 5 382 | within 0.05 to 1.8 % of the converged values |
+
+**What it does not do:** contact, yielding, buckling, fatigue, large displacements, loads that change in time. The page of every run says so, too. A limit is only ever compared with the numbers of the model.
+
+**How places are named.** `where: bore` is a side of the drawing, a face or a set of a mesh file; `where: [bore, left]` several of them. `{x: min}`, `{z: [0, 5]}` and `{set: bore, z: max}` choose by position, `{shape: {type: cylinder, …}}` takes what lies on the surface of a shape. With `units`, every value may carry one: `210 GPa`, `5 kN`, `7850 kg/m^3`. A formula such as `field: "0.2 * (30 - z)"` uses x, y, z and r in the units of the file.
+
+## Reference
+
+<!-- reference: begin -->
+**Bold** keys are needed, the others may be left out.
+
+### Parts
+
+`part: {type: …}`, or `parts: {name: {type: …}, …}` with sets `name.side`.
+
+| Type | Keys | |
+|---|---|---|
+| `rectangle` | **size**, **cells**, origin | regular grid of a rectangle; sides `left right bottom top` |
+| `box` | **size**, **cells**, origin | regular grid of a box; faces `left right bottom top back front` |
+| `drawing` | **outline**, holes, inside, marks, region = part | plane part with a drawn outline, holes, regions inside and named points (`marks`) |
+| `extruded` | **outline**, holes, inside, marks, region = part, height, n = 1, layers, start | a drawing pushed up in z; the sides keep their names, the ends are `lower` and `upper`; `layers` with own heights and regions make steps |
+| `revolved` | **outline**, holes, inside, marks, region = part, angle = 360.0, n = 24 | a drawing in (radius, z) turned about z; the cuts are `start` and `end` |
+| `solid` | **shapes**, faces, bounds, sharp = 40.0 | shapes joined and cut in order, filled with tetrahedra of one size; `faces` names faces by shapes; edges sharper than `sharp` degrees are kept |
+| `file` | **path**, scale = 1.0, names | a mesh from gmsh (.msh), Abaqus or CalculiX (.inp) or a .vtu; `names` renames its sets |
+
+### Outlines and holes
+
+inside a drawing.
+
+| Type | Keys | |
+|---|---|---|
+| `polygon` | **points**, names, radii, corners | corners in order; `names` of the sides, `radii` of round corners, `corners` names the arcs |
+| `rectangle` | **lo**, **hi**, names, radii, corners | sides `bottom right top left` if not named |
+| `circle` | **centre**, **radius**, name | one side |
+| `ellipse` | **centre**, **semi_axes**, angle, name | one side; `angle` turns the first axis |
+| `spline` | **points**, name | closed curve through the points |
+| `slot` | **a**, **b**, **radius**, name | two half circles about `a` and `b` and two straight sides |
+| `path` | **start**, **moves** | `moves`: `{to: [x, y]}` a line; with `centre` (and `clockwise`) or `radius` an arc; with `axes` a piece of an ellipse; with `spline: [points between]` a curve; each may have a `name` |
+
+### Supports
+
+`supports: [{type: …}]`.
+
+| Type | Keys | |
+|---|---|---|
+| `fixed` | **where**, components = all, name | held in all or in the named components (`x`, `yz`, …) |
+| `roller` | **where**, name | held along the normal, free along the face, whatever its shape |
+| `springs` | **where**, normal, tangential | elastic bed, stiffness per area |
+| `point` | **point**, components = all, stiffness, name | holds or springs a reference point |
+
+### Connections
+
+`connections: [{type: …}]`.
+
+| Type | Keys | |
+|---|---|---|
+| `tie` | **from**, **to**, tol, method = mortar | glues two faces whose cells need not fit; `from` is best the smaller or finer one |
+| `cyclic` | **low**, **high**, **degrees**, axis = z | one sector of a ring: `high` moves like `low`, turned |
+| `bolt` | **name**, **between**, force, shortening, case | cuts a shank between two regions and pulls the halves together with a force or by a length |
+
+### Loads
+
+`loads: [{type: …}]`, or load cases `loads: {name: [{type: …}], …}`.
+
+| Type | Keys | |
+|---|---|---|
+| `pressure` | **where**, value, field | against the face; a number or a formula |
+| `traction` | **where**, value, field | force per area as a vector; numbers or formulas |
+| `force` | **where**, force, moment, about | a total force and moment about a point (default: the middle of the face), spread over the face |
+| `hydrostatic` | **where**, **density**, **level**, **g**, up | pressure of a fluid with this surface level |
+| `bearing` | **where**, **force** | a pin in a bore: presses on the half that faces the force |
+| `gravity` | **acceleration** | weight; needs `rho` |
+| `spin` | **rate**, axis = z, point | steady rotation about an axis; needs `rho` |
+| `temperature` | change, field, from | a change, a formula, or `from: heat`; needs `alpha` |
+| `displacement` | **where**, components = all, **value**, name | moves a face by given values |
+| `point` | **point**, force, moment | force and moment on a reference point |
+
+### Heat
+
+`heat: {boundaries: [{type: …}], source, reference}`; faces without an entry are insulated.
+
+| Type | Keys | |
+|---|---|---|
+| `temperature` | **where**, value, field, name | holds the temperature |
+| `convection` | **where**, **h**, **ambient**, name | heat `h` (ambient − T) per area |
+| `flux` | **where**, value, field, name | heat per area into the part |
+
+### Limits
+
+`limits: [{stress: von_mises, upper: …}]`; verdict PASS, FAIL or UNVERIFIED.
+
+| Type | Keys | |
+|---|---|---|
+| `stress` | **stress**, **upper**, safety = 1.0, where, region, cases | `von_mises`, `max_principal`, `min_principal` or a component; `where` or `region` leave out places where the stress has no finite value |
+| `displacement` | **displacement**, **upper**, safety = 1.0, where, cases | `size`, `x`, `y` or `z` |
+| `frequency` | **frequency**, **lower** | number of the mode and its lowest allowed frequency |
+| `temperature` | **temperature**, upper, lower, where | `max`, `min` or `mean` |
+
+### Results
+
+`results: [{displacement: x, where: …}]`.
+
+| Type | Keys | |
+|---|---|---|
+| `displacement` | **displacement**, where, at, take = max, name | `take`: `max`, `min` or `mean` |
+| `stress` | **stress**, where, at, region, take = max, name | as for limits; `at`: the nearest node |
+| `reaction` | **reaction**, about, name | force and moment of a support |
+| `point` | **point**, name | motion of a reference point |
+| `temperature` | **temperature**, where, at, name | `max`, `min` or `mean` |
+
+### Mesh, material and the rest
+
+| Section | Keys | |
+|---|---|---|
+| `mesh` | size, element, near, growth = 0.3, arc, layers = 2.0, min_angle = 28.0 | `size` of the cells; `element`: T3, T6, Q4, Q9 in the plane, T4, T10, H8 in space; `near: {side: size}`: finer there; `growth`: how fast cells become larger away from it; `arc`: largest angle of a cell on an arc in degrees; `layers` of cells through a thin wall; smallest angle of the triangles |
+| `material` | E, nu, rho, alpha, yield, k | Young's modulus, Poisson's ratio, density, thermal expansion, yield stress (only compared with the result), conductivity; several: `materials: {region: {…}}` |
+| `points` | **where**, at, rigid = True | `points: {name: {where: face, at: [x, y, z]}}` carries loads and supports; with `rigid: false` the face may deform and the point follows in the mean |
+| `heat` | boundaries, source, reference | see above; `reference`: the temperature without stress |
+| `source` | value, field, region | heat made per volume |
+| `layers` | **height**, n = 1, regions | of an extruded part, from below |
+| `solve` | method = auto, error, peak, rounds = 12, max_cells = 200000 | `error` and `peak`: refine until the estimated energy error, and the change of the largest stress that the limits ask for, are this small; `method`: auto, direct or iterative |
+| `output` | folder = runs, vtu = True, report = True | folder of the runs, file for ParaView, HTML page |
+<!-- reference: end -->
+
+Shapes of a `solid` part: `box`, `ball`, `cylinder`, `capsule`, `halfspace`, `prism`, `slot`, `cone`, `torus`, `extruded` and `revolved` drawings, `surface` (an STL file); made from others: `moved`, `turned`, `mirrored`, `scaled`, `repeated`, `grown`, `hollow`, `blended`, `group`; `op: cut` takes away, `op: intersect` keeps what is common. `python -m toporlogy list shape` prints their keys.

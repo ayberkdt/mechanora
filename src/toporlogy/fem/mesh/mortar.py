@@ -69,7 +69,7 @@ def mortar_weights(facet: str, Xs: np.ndarray, slave: np.ndarray, Xm: np.ndarray
     np.add.at(Q, f, W[:, None, None] * Nt[:, :, None] * Nt[:, None, :])
     covered = D.sum(axis=1)
     whole = _measure(ref, A)
-    use = covered > 1e-3 * whole                                                  # less cannot be sound, see below
+    use = covered > 0.1 * whole                                                   # less cannot be sound, see below
     # dual functions ψ = diag(D) Q⁻¹ Ñ on what is covered
     C = np.zeros_like(Q)
     C[use] = np.linalg.solve(Q[use], np.eye(k) * D[use][:, None, :]).transpose(0, 2, 1)
@@ -231,7 +231,7 @@ def _pieces_face(ref: ReferenceElement, A: np.ndarray, B: np.ndarray, s: np.ndar
     size = _signed(a)
     piece = _signed(poly, count)
     on = np.flatnonzero((count >= 3) & (piece > 1e-9 * size))
-    q = rule("tri", 2 * ref.degree)
+    q = rule("tri", 4 if ref.cell == "quad" else 2 * ref.degree)                      # Q4 holds the product x y
     bary = np.column_stack([1.0 - q.points.sum(axis=1), q.points])
     x, W, own = [], [], []
     for i in range(1, poly.shape[1] - 1):                                             # a fan of triangles

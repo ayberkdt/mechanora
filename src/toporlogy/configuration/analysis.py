@@ -66,7 +66,8 @@ from toporlogy.fem.mesh.planar import SizeField, mesh_outline
 from toporlogy.fem.mesh.solid import SweepLayer, extrude, joined, revolve
 from toporlogy.fem.mesh.stuffing import tetrahedra
 
-__all__ = ["Analysis", "ANALYSIS_KEYS", "TABLES", "place_text", "read_analysis", "select", "support_name"]
+__all__ = ["Analysis", "ANALYSIS_KEYS", "LIMITS", "RESULTS", "SECTIONS", "TABLES", "place_text", "read_analysis",
+           "select", "support_name"]
 
 _L, _P = "length", "force/length^2"
 
@@ -140,7 +141,7 @@ _SOLVE = _table(_p("method", "auto", str), _p("error", None, float), _p("peak", 
                 _p("max_cells", 200_000, int))
 _OUTPUT = _table(_p("folder", "runs", str), _p("vtu", True, bool), _p("report", True, bool))
 _LAYER = _table(_p("height", ..., float, _L), _p("n", 1, int), _p("regions", None, list))
-_LIMITS = {
+LIMITS = {
     "stress": _table(_p("stress", ..., str), _p("upper", ..., float, _P), _p("safety", 1.0, float), _p("where", None),
                      _p("region", None, str), _p("cases", None, list)),
     "displacement": _table(_p("displacement", ..., str), _p("upper", ..., float, _L), _p("safety", 1.0, float),
@@ -149,7 +150,7 @@ _LIMITS = {
     "temperature": _table(_p("temperature", ..., str), _p("upper", None, float, "temperature"),
                           _p("lower", None, float, "temperature"), _p("where", None)),
 }
-_RESULTS = {
+RESULTS = {
     "displacement": _table(_p("displacement", ..., str), _p("where", None), _p("at", None, list, _L),
                            _p("take", "max", str), _p("name", None, str)),
     "stress": _table(_p("stress", ..., str), _p("where", None), _p("at", None, list, _L), _p("region", None, str),
@@ -159,6 +160,9 @@ _RESULTS = {
     "temperature": _table(_p("temperature", ..., str), _p("where", None), _p("at", None, list, _L),
                           _p("name", None, str)),
 }
+SECTIONS = {"mesh": _MESH, "material": _MATERIAL, "points": _POINT, "heat": _HEAT, "source": _SOURCE,
+            "layers": _LAYER, "solve": _SOLVE, "output": _OUTPUT}
+"""Entries without a type."""
 STRESSES = ("von_mises", "max_principal", "min_principal", "xx", "yy", "zz", "yz", "xz", "xy")
 COMPONENTS = ("size", "x", "y", "z")
 TAKES = ("max", "min", "mean")
@@ -703,9 +707,9 @@ def _rest(raw: Mapping[str, Any], a: Analysis, errors: list[tuple[str, str]], co
         for name, m in out["materials"].items():
             at = f"materials.{name}" if name else "material"
             errors += [(join(at, key), "is missing") for key in ("E", "nu") if key in m and m[key] is None]
-    out["results"] = [places(_by_key(v, _RESULTS, f"results.{i}", errors), f"results.{i}")
+    out["results"] = [places(_by_key(v, RESULTS, f"results.{i}", errors), f"results.{i}")
                       for i, v in enumerate(entries("results"))]
-    out["limits"] = [places(_by_key(v, _LIMITS, f"limits.{i}", errors), f"limits.{i}")
+    out["limits"] = [places(_by_key(v, LIMITS, f"limits.{i}", errors), f"limits.{i}")
                      for i, v in enumerate(entries("limits"))]
     for key in ("results", "limits"):
         for i, v in enumerate(out[key]):
