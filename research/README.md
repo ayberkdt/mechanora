@@ -1,0 +1,40 @@
+# Araştırma hatları
+
+Bu klasör, kütüphanenin üstünde kurulan üç araştırma hattının iddialarını, ispatlarını, deney protokollerini ve sonuçlarını tutar. Kod `src/toporlogy` altındadır ve her dilimi önce kaydedilmiş, sonra koşulmuştur (`docs/foundations/prereg/RB1` … `RB4`). Buradaki deneyler ise başka bir soruyu sorar: yöntem işe yarıyor mu? İspat ve sonuç dosyaları, makaleye dönüşecekleri için İngilizcedir.
+
+| Hat | Soru | Durum (26 Aralık 2026) | Karar |
+|---|---|---|---|
+| [1. Hata sınırlı bant boşluğu](01_certified_band_gaps/README.md) | Bir hücrenin bant boşluğu bütün yönler ve ortamın kendisi için kanıtlanabilir mi; tasarım bu kanıtla yapılabilir mi? | teori, kod, yedi deney | **ana hat**, ama yenilik kapısı kapalı: aşağıya bakın |
+| [2. Hata sınırlı rezonans tepesi](02_certified_peaks/README.md) | Bir parçanın bir frekans bandındaki en büyük tepkisi, ağ hatası dahil kanıtlanabilir mi? | teori ve kod (RB3, RB4); tasarım yok | **ikinci hat**; bu turda beklenenden ileri gitti |
+| [3. Kusurlara dayanıklı göçme](03_imperfect_collapse/README.md) | Göçme olasılığı doğrudan küçültülebilir mi? | yalnız DY21'in temeli | bekliyor; kapı belgesi yazıldı |
+
+## Ana hattı değiştiren bulgu
+
+Elastik ortamda bütün dalga vektörleri için kanıtlanmış bant boşluğu artık var. GitHub'daki OpenRSI-Foundation/physics-commons deposu 14 Aralık 2026'dan beri üç boyutlu, sürekli ortam için böyle boşluklar yayımlıyor; 23 Aralık'taki değer epoksi ve tungsten karbür için %44,48. Yalnız arama sonuçlarındaki birkaç satırı gördüm, depoyu okuyamadım. Bu yüzden:
+
+* "İlk kez kanıtlandı" denemez.
+* Kalan adaylar (iki yönlü dördüncü mertebe sınır, toleransla büyümeyen kanıt maliyeti, sınırın kendisini büyüten tasarım) o depo okunmadan yeni sayılmaz.
+* Hat 2 için aynı arama yapılmadı.
+
+## Kapılar
+
+Bir hat için makale yazmaya ancak şu dört kapı geçilince başlanır. Her hattın README dosyasında hangisinin açık olduğu yazar.
+
+1. **Önceki işler.** `PRIOR_ART.md` içinde ▲ ile işaretli kaynakların tamamı okundu, iddialar onlara göre yazıldı.
+2. **Doğruluk.** İspat ikinci bir kişi tarafından okundu; sayılar bağımsız bir kodla ya da kapalı formla karşılaştırıldı.
+3. **Değer.** Protokoldeki deneyler yöntemin bir şeyi değiştirdiğini gösterdi: daha iyi tasarım, daha ucuz kanıt ya da yanlış bir sonucun yakalanması.
+4. **Dürüst sınır.** Kanıtın neyi kapsamadığı (yuvarlama, sönüm, üretim) makalede yazılı.
+
+## Kurallar
+
+* Deneyin sorusu, beklentisi ve onu çürütecek sonuç koşudan önce `PROTOCOL.md` dosyasına yazılır. Tutmayan beklenti silinmez, `RESULTS.md` içinde tutmadı diye kalır.
+* Okunmamış kaynak okunmuş gibi gösterilmez; ne kadarının okunduğu yanında yazar.
+* "Kanıt" sözcüğü burada kesin aritmetik demek değildir: eşitsizlikler ispatlı, hesap çift duyarlıklıdır ve pay bırakır, aralık aritmetiği yoktur.
+
+## İnceleme metnindeki üç düzeltme
+
+Hatların çıkış noktası olan inceleme metni genel yönde haklıydı. Üç yeri değişti:
+
+* *"İkinci mertebe sınır 13,8 kat ucuz"*: aynı işi yapan yeni sınama, aynı bağıl toleransta ondan da az çözüm istiyor. Yalnız eğimi bilen sınama ile fark %1 toleransta 148 kattır (E1).
+* *"Bant boşluğu %38,7–42,7"*: bu sınırlar hücrenin ağı içindi, ortamın kendisi için değil. RB1 ağ hatasını da sınırlar.
+* *"Sonlu eleman hatası ayrıca incelenmeli"*: artık ayrı bir inceleme değil, kanıtın parçası.

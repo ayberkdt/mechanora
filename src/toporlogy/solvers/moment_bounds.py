@@ -59,8 +59,8 @@ class MomentBounds:
                               for i in np.linspace(e - len(t), e - 1, min(len(t), 12))})
 
     def largest(self, low: Any, high: Any, goal: _Goal, bend: _Bend, rtol: float = 1e-4) -> tuple[float, np.ndarray]:
-        """(upper bound of ∫g dν, coefficients c). ``goal(i, t)``: g on part i; ``bend(i, a, b)``: a number that −g″ does
-        not exceed on the cells [a, b] of part i; the conditions are met to ``rtol`` of the largest |g| before the
+        """(upper bound of ∫g dν, coefficients c). ``goal(i, t)``: g on part i; ``bend(i, a, b)``: a number that −g″
+        does not exceed on the cells [a, b] of part i; the conditions are met to ``rtol`` of the largest |g| before the
         certificate."""
         low, high = np.asarray(low, float), np.asarray(high, float)
         if not (low <= high).all():
@@ -78,7 +78,7 @@ class MomentBounds:
             v = res.x[:len(self.x)] - res.x[len(self.x):]
             c, D = v * top / self._size, self._B @ v - g / top
             pad = np.r_[np.inf, D, np.inf]
-            new = set(np.flatnonzero((D < -rtol) & (D <= pad[:-2]) & (D <= pad[2:])).tolist()) - set(on)
+            new = set(np.flatnonzero((-rtol > D) & (pad[:-2] >= D) & (pad[2:] >= D)).tolist()) - set(on)
             if not new:
                 break
             on += sorted(new)
