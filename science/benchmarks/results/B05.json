@@ -1,0 +1,166 @@
+{
+ "schema": 1,
+ "benchmark": "B05",
+ "runs": [
+  {
+   "benchmark": "B05",
+   "manifest": "73de073932e20ca3",
+   "registered": {
+    "commit": "72b38105add9c5162834f895e6b623175a6004c5",
+    "date": "2026-12-26T20:38:01+03:00"
+   },
+   "date": "2026-12-26T20:38:09+03:00",
+   "verdict": "PASS",
+   "message": "",
+   "level_of_evidence": "E2",
+   "judged": [
+    {
+     "name": "flux",
+     "unit": "W/m^2",
+     "metric": "relative",
+     "reference": -10000.0,
+     "limit": 1e-10,
+     "value": -10000.0,
+     "difference": 3.637978807091713e-16,
+     "passed": true
+    },
+    {
+     "name": "flux_deviation",
+     "unit": "W/m^2",
+     "metric": "absolute",
+     "reference": 0.0,
+     "limit": 1e-06,
+     "value": 3.4560798667371273e-10,
+     "difference": 3.4560798667371273e-10,
+     "passed": true
+    },
+    {
+     "name": "middle",
+     "unit": "K",
+     "metric": "relative",
+     "reference": 350.0,
+     "limit": 1e-10,
+     "value": 350.0000000000004,
+     "difference": 1.1368683772161603e-15,
+     "passed": true
+    },
+    {
+     "name": "heat_balance",
+     "unit": "1",
+     "metric": "absolute",
+     "reference": 0.0,
+     "limit": 1e-10,
+     "value": 5.773159728050894e-15,
+     "difference": 5.773159728050894e-15,
+     "passed": true
+    },
+    {
+     "name": "held_stress",
+     "unit": "Pa",
+     "metric": "relative",
+     "reference": -80500000.0,
+     "limit": 1e-10,
+     "value": -80500000.00000031,
+     "difference": 3.887259441873302e-15,
+     "passed": true
+    },
+    {
+     "name": "held_across",
+     "unit": "Pa",
+     "metric": "absolute",
+     "reference": 0.0,
+     "limit": 0.01,
+     "value": 9.81781278656676e-07,
+     "difference": 9.81781278656676e-07,
+     "passed": true
+    },
+    {
+     "name": "free_stress",
+     "unit": "Pa",
+     "metric": "absolute",
+     "reference": 0.0,
+     "limit": 0.01,
+     "value": 1.0318382285512196e-06,
+     "difference": 1.0318382285512196e-06,
+     "passed": true
+    },
+    {
+     "name": "free_expansion",
+     "unit": "m",
+     "metric": "relative",
+     "reference": 0.000115,
+     "limit": 1e-10,
+     "value": 0.00011500000000000116,
+     "difference": 1.0017085289268247e-14,
+     "passed": true
+    }
+   ],
+   "levels": [
+    {
+     "level": {
+      "cells": 1.0
+     },
+     "values": {
+      "flux": -9999.999999999996,
+      "flux_deviation": 1.4551915228366852e-11,
+      "middle": 349.99999999999994,
+      "heat_balance": 4.440892098500624e-16,
+      "held_stress": -80499999.99999997,
+      "held_across": 1.1869429935391364e-07,
+      "free_stress": 1.8025280700455593e-07,
+      "free_expansion": 0.00011499999999999988
+     },
+     "unknowns": 42,
+     "model": "3a9b4c460a6c681f",
+     "seconds": 0.018
+    },
+    {
+     "level": {
+      "cells": 3.0
+     },
+     "values": {
+      "flux": -10000.0,
+      "flux_deviation": 3.4560798667371273e-10,
+      "middle": 350.0000000000004,
+      "heat_balance": 5.773159728050894e-15,
+      "held_stress": -80500000.00000031,
+      "held_across": 9.81781278656676e-07,
+      "free_stress": 1.0318382285512196e-06,
+      "free_expansion": 0.00011500000000000116
+     },
+     "unknowns": 364,
+     "model": "61b2333ace13dbba",
+     "seconds": 0.029
+    }
+   ],
+   "seconds": 0.136,
+   "peak_memory_bytes": 662331392,
+   "precision": "float64",
+   "seed": null,
+   "environment": {
+    "python": "3.13.18",
+    "numpy": "2.5.3",
+    "scipy": "1.18.1",
+    "torch": "2.16.0+cu132",
+    "platform": "Linux-6.18.44-fc-v5705-x86_64-with-glibc2.39",
+    "processor": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+    "cores": 2,
+    "blas": "scipy-openblas 0.3.34.106.0",
+    "threads": {
+     "OMP_NUM_THREADS": "1",
+     "OPENBLAS_NUM_THREADS": "1",
+     "MKL_NUM_THREADS": null
+    },
+    "torch_threads": 1,
+    "pardiso": {
+     "loaded": true,
+     "tried": true,
+     "reason": "ok"
+    },
+    "git": "72b38105add9c5162834f895e6b623175a6004c5"
+   },
+   "before": ""
+  }
+ ],
+ "last": "f4b31460d6457063"
+}

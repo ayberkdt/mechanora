@@ -71,7 +71,7 @@ MISTAKES = {
     "a limit without a reason": (put(*Q, "reason", value=None), "quantities.0.reason", "expected a sentence"),
     "a limit of zero": (put(*Q, "limit", value=0), "quantities.0.limit", "must be positive"),
     "a limit with the wrong unit": (put("quantities", 2, "limit", value=1e-3), "quantities.2.limit", "for the metric absolute"),
-    "a relative difference to zero": (put("quantities", 2, "metric", value="relative"), "quantities.2.", "limit"),
+    "a relative difference to zero": (lambda r: r["quantities"][2].update(metric="relative", limit=1e-3), "quantities.2.scale", "needs a scale"),
     "an unknown metric": (put(*Q, "metric", value="relativ"), "quantities.0.metric", 'did you mean "relative"'),
     "more evidence than the reference gives": (put("level", value="E3"), "level", "analytic gives E2 at most"),
     "a measurement with invented material": (put("source", value={"kind": "experimental", "what": "a tensile test of a bar", "read": "read",

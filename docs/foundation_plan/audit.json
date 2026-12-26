@@ -167,13 +167,17 @@
   },
   "V02": {
    "before": "PARTIAL",
-   "now": "PARTIAL",
-   "has": "İlk koşudan önce yazılan 200'den fazla ön kayıt, her sınırın gerekçesi, başarısızlık defteri, 56 kıyasın listesi",
-   "missing": "kıyaslar makine-okur değil: birim, malzeme, ağ dizisi, referans ve ölçüt tek biçimde toplanmıyor ve bir komutla koşulamıyor",
+   "now": "EXISTING_VERIFIED",
+   "has": "Birimleri ve boyutları denetlenen kıyas dosyaları (`science/benchmarks`), referansı görmeyen hesap fonksiyonları, bütün koşuları saklayan kayıt, `python -m toporlogy benchmarks` komutu; ayrıca 200'den fazla ön kayıt ve kıyas listesi",
+   "missing": "planın 18 kıyasından beşi yazıldı; ötekiler kendi işleriyle gelecek",
    "code": [
+    "configuration/benchmarks.py:read_manifest",
+    "execution/benchmark_runs.py:run_benchmark",
+    "execution/benchmark_cases.py:hole_in_a_plate",
     "configuration/catalog.py:Benchmark"
    ],
    "tests": [
+    "test_benchmark_manifests.py",
     "test_limits_have_reasons.py",
     "test_catalog.py",
     "test_catalog_ledger.py"
@@ -183,7 +187,9 @@
     "WP16",
     "GA10"
    ],
-   "slice": ""
+   "slice": "FD_V02_benchmarks",
+   "decision": "PASS",
+   "result": "Beş kıyas ilk koşudan önce dosya olarak yazıldı ve hepsi sınırının içinde kaldı; birimsiz, referanssız, gerekçesiz ya da fazla iddialı dosya reddediliyor, çıkarılan ya da değiştirilen koşu fark ediliyor."
   },
   "C02": {
    "before": "EXISTING_VERIFIED",

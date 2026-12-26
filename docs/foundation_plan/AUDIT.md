@@ -7,9 +7,9 @@ Kaynak `audit.json` ve `plan/06_BACKLOG/tasks.json`; yeniden üretim `python tes
 | Sınıf | Anlamı | Önce | Şimdi |
 |:---|:---|---:|---:|
 | MISSING | yok | 18 | 18 |
-| PARTIAL | bir bölümü var | 56 | 54 |
+| PARTIAL | bir bölümü var | 56 | 53 |
 | EXISTING_NOT_VERIFIED | var, bağımsız kanıtı yok | 0 | 0 |
-| EXISTING_VERIFIED | var ve bağımsız kanıtı var | 10 | 12 |
+| EXISTING_VERIFIED | var ve bağımsız kanıtı var | 10 | 13 |
 | NOT_APPLICABLE | bu depoya uygun değil | 0 | 0 |
 
 EXISTING_VERIFIED kapalı biçim, üretilmiş çözüm, yayımlanmış sayı ya da başka bir kodla karşılaştırma demektir; ölçümle doğrulama demek değildir.
@@ -18,7 +18,7 @@ EXISTING_VERIFIED kapalı biçim, üretilmiş çözüm, yayımlanmış sayı ya 
 
 | Kapı | Hedef | Biten iş | Durum |
 |:---|:---|---:|:---|
-| G0 | denetim, ortak sözleşme, kıyas şeması | 2 / 3 | kapalı |
+| G0 | denetim, ortak sözleşme, kıyas şeması | 3 / 3 | açık |
 | G1 | temel: eleman, çözücü, malzeme noktası, doğrusal parça | 2 / 8 | kapalı |
 | G2 | mekanik doğruluk: doğrusal olmama, burkulma, kabuk, yorulma ve kırılmanın başlangıcı | 3 / 24 | kapalı |
 | G3 | dinamik ve ölçek | 3 / 21 | kapalı |
@@ -26,7 +26,7 @@ EXISTING_VERIFIED kapalı biçim, üretilmiş çözüm, yayımlanmış sayı ya 
 | G5 | tasarım | 1 / 11 | kapalı |
 | G6 | tam doğrulama ve altı gösterim | 1 / 2 | kapalı |
 
-Önkoşulları bitmiş işler, planın sırasıyla: V02, C03, C04, C05, M02, M03, M06, C07.
+Önkoşulları bitmiş işler, planın sırasıyla: C03, S01, V03, V04, C04, C05, M02, M03, M06, C07.
 
 ## Denetimde koşulan iddialar
 
@@ -869,7 +869,7 @@ G5 · **PARTIAL** · önkoşul: O01, O03
 
 ## WP12 — Verification, Validation, Data and Scientific Assurance
 
-1 MISSING, 5 PARTIAL, 2 EXISTING_VERIFIED.
+1 MISSING, 4 PARTIAL, 3 EXISTING_VERIFIED.
 
 ### V01 — Baseline audit and capability reconciliation
 
@@ -884,12 +884,14 @@ G0 · **PARTIAL → EXISTING_VERIFIED** · önkoşul: yok
 
 ### V02 — Preregistration and benchmark manifest
 
-G0 · **PARTIAL** · önkoşul: V01
+G0 · **PARTIAL → EXISTING_VERIFIED** · önkoşul: V01
 
-- **Var:** İlk koşudan önce yazılan 200'den fazla ön kayıt, her sınırın gerekçesi, başarısızlık defteri, 56 kıyasın listesi.
-- **Eksik:** kıyaslar makine-okur değil: birim, malzeme, ağ dizisi, referans ve ölçüt tek biçimde toplanmıyor ve bir komutla koşulamıyor.
-- Kod: `configuration/catalog.py:Benchmark`
-- Test: `test_limits_have_reasons.py`, `test_catalog.py`, `test_catalog_ledger.py`
+- **Var:** Birimleri ve boyutları denetlenen kıyas dosyaları (`science/benchmarks`), referansı görmeyen hesap fonksiyonları, bütün koşuları saklayan kayıt, `python -m toporlogy benchmarks` komutu; ayrıca 200'den fazla ön kayıt ve kıyas listesi.
+- **Eksik:** planın 18 kıyasından beşi yazıldı; ötekiler kendi işleriyle gelecek.
+- **Bu programda:** Beş kıyas ilk koşudan önce dosya olarak yazıldı ve hepsi sınırının içinde kaldı; birimsiz, referanssız, gerekçesiz ya da fazla iddialı dosya reddediliyor, çıkarılan ya da değiştirilen koşu fark ediliyor. Karar: PASS.
+- Dilim: [FD_V02_benchmarks](../foundations/prereg/FD_V02_benchmarks.md)
+- Kod: `configuration/benchmarks.py:read_manifest`, `execution/benchmark_runs.py:run_benchmark`, `execution/benchmark_cases.py:hole_in_a_plate`, `configuration/catalog.py:Benchmark`
+- Test: `test_benchmark_manifests.py`, `test_limits_have_reasons.py`, `test_catalog.py`, `test_catalog_ledger.py`
 - Eski dilimler: WP16, GA10
 
 ### V03 — Independent solver adapter and reproducible runs

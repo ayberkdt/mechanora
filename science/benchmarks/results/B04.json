@@ -1,0 +1,132 @@
+{
+ "schema": 1,
+ "benchmark": "B04",
+ "runs": [
+  {
+   "benchmark": "B04",
+   "manifest": "c8fc176b6c223afd",
+   "registered": {
+    "commit": "72b38105add9c5162834f895e6b623175a6004c5",
+    "date": "2026-12-26T20:38:01+03:00"
+   },
+   "date": "2026-12-26T20:38:08+03:00",
+   "verdict": "PASS",
+   "message": "",
+   "level_of_evidence": "E2",
+   "judged": [
+    {
+     "name": "peak",
+     "unit": "Pa",
+     "metric": "relative",
+     "reference": 300000000.0,
+     "limit": 0.01,
+     "value": 300856719.84331775,
+     "difference": 0.002855732811059157,
+     "passed": true
+    },
+    {
+     "name": "peak_order",
+     "unit": "Pa",
+     "metric": "order",
+     "reference": 300000000.0,
+     "limit": 1.5,
+     "value": 300856719.84331775,
+     "difference": 1.527924071914509,
+     "passed": true
+    },
+    {
+     "name": "opposite",
+     "unit": "Pa",
+     "metric": "relative",
+     "reference": -100000000.0,
+     "limit": 0.02,
+     "value": -100686384.93913242,
+     "difference": 0.006863849391324222,
+     "passed": true
+    },
+    {
+     "name": "at_the_free_edge",
+     "unit": "Pa",
+     "metric": "absolute",
+     "reference": 0.0,
+     "limit": 3000000.0,
+     "value": 19088.224570858838,
+     "difference": 19088.224570858838,
+     "passed": true
+    }
+   ],
+   "levels": [
+    {
+     "level": {
+      "width": 10.0,
+      "cells": 48.0
+     },
+     "values": {
+      "peak": 308978264.2036166,
+      "opposite": -107131583.95570701,
+      "at_the_free_edge": 20658.088354560383
+     },
+     "unknowns": 3558,
+     "model": "7026ec870a42981f",
+     "seconds": 0.11
+    },
+    {
+     "level": {
+      "width": 20.0,
+      "cells": 48.0
+     },
+     "values": {
+      "peak": 302470528.1279831,
+      "opposite": -101961408.53891537,
+      "at_the_free_edge": 19854.31419651785
+     },
+     "unknowns": 3790,
+     "model": "f96fa0ab131cc8ac",
+     "seconds": 0.095
+    },
+    {
+     "level": {
+      "width": 40.0,
+      "cells": 48.0
+     },
+     "values": {
+      "peak": 300856719.84331775,
+      "opposite": -100686384.93913242,
+      "at_the_free_edge": 19088.224570858838
+     },
+     "unknowns": 4070,
+     "model": "a7636f20d4b0c16c",
+     "seconds": 0.118
+    }
+   ],
+   "seconds": 0.413,
+   "peak_memory_bytes": 662253568,
+   "precision": "float64",
+   "seed": null,
+   "environment": {
+    "python": "3.13.18",
+    "numpy": "2.5.3",
+    "scipy": "1.18.1",
+    "torch": "2.16.0+cu132",
+    "platform": "Linux-6.18.44-fc-v5705-x86_64-with-glibc2.39",
+    "processor": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+    "cores": 2,
+    "blas": "scipy-openblas 0.3.34.106.0",
+    "threads": {
+     "OMP_NUM_THREADS": "1",
+     "OPENBLAS_NUM_THREADS": "1",
+     "MKL_NUM_THREADS": null
+    },
+    "torch_threads": 1,
+    "pardiso": {
+     "loaded": true,
+     "tried": true,
+     "reason": "ok"
+    },
+    "git": "72b38105add9c5162834f895e6b623175a6004c5"
+   },
+   "before": ""
+  }
+ ],
+ "last": "d3daf6efff65dd44"
+}

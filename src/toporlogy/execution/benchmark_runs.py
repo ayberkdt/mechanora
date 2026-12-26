@@ -57,7 +57,8 @@ def judge(q: Judgement, levels: Sequence[Mapping[str, float]], values: Sequence[
             return {**out, "difference": None, "passed": False}
         a, b = apart[-2], apart[-1]
         grown = float(levels[-1][q.refine]) / float(levels[-2][q.refine])
-        rate = math.inf if b == 0.0 else -math.inf if a == 0.0 else math.log(a / b) / math.log(grown)
+        rate = (math.nan if not (math.isfinite(a) and math.isfinite(b)) else math.inf if b == 0.0 else -math.inf
+                if a == 0.0 else math.log(a / b) / math.log(grown))
         return {**out, "difference": rate, "passed": bool(rate >= q.limit)}
     if q.metric == "relative":
         apart = [d / max(abs(ref), q.scale) for d in apart]

@@ -1408,6 +1408,17 @@
    "runtime": "fast",
    "validation": "solution verification",
    "note": ""
+  },
+  {
+   "id": "written_benchmarks",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_benchmark_manifests.py::test_v02_5_first_five",
+   "quantity": "the benchmarks of science/benchmarks: bar, hole in a plate, slab and warmed bar, plastic metal, oscillator",
+   "reference": "closed form, in the files",
+   "tolerance": "in the files, with the reason of each",
+   "runtime": "fast",
+   "validation": "solution verification",
+   "note": ""
   }
  ],
  "materials": [

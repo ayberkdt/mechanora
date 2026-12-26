@@ -108,6 +108,7 @@ Durumlar: **SUPPORTED** hızlı pakette bir referansa ya da sonlu farka karşı 
 | elliptic_hole | analytic | test_curves.py::test_cu5_elliptic_hole | largest stress at an elliptic hole in a wide plate, axis ratio 2 and 0.5 | inglis_1913 1 + 2 a/b | 1 % | fast | solution verification |
 | tied_lap_joint | internal_oracle | test_found_by_use.py::test_fu2_bond_over_part_of_a_face | energy of a tab bonded to the end of a plate, meshes that do not fit, either face as slave | the same joint as one mesh (docs/foundations/prereg/GA13_found_by_use.md) | 2 % | fast | code verification |
 | thick_sphere_in_tetrahedra | analytic | test_solid_meshes.py::test_sm6_thick_sphere | displacement of a thick sphere under pressure, filled with T10 from its shape | closed form (Lamé) | 0.5 % | fast | solution verification |
+| written_benchmarks | analytic | test_benchmark_manifests.py::test_v02_5_first_five | the benchmarks of science/benchmarks: bar, hole in a plate, slab and warmed bar, plastic metal, oscillator | closed form, in the files | in the files, with the reason of each | fast | solution verification |
 
 `validation` düzeyindeki satırlar yayımlanmış deneylerle karşılaştırmadır; bir satır yalnız kendi niceliği ve malzemesi için konuşur, kütüphaneyi valide etmez. Öbür satırlar code/solution verification. Aynı yazarın ikinci uygulaması (`independent_same_author`) dış ekip doğrulaması sayılmaz.
 

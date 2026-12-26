@@ -4,15 +4,15 @@ Kaynak: `tests/toporlogy/_vv_layers.py` (dosya → katman sınıflaması elle, d
 
 | Katman | core | geometry | boundary | design | fem | solvers | optimization | optimizers | configuration | execution | post | references |
 |:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| U unit / property | 112/1392 | 7/60 | 1/11 | 16/197 | 81/921 | 26/292 | 58/690 | 16/183 | 39/438 | 14/128 | 7/91 | — |
-| MP material point | 70/862 | — | — | 10/150 | 37/394 | 3/52 | 24/275 | 8/127 | 8/109 | 1/13 | 4/55 | — |
+| U unit / property | 113/1402 | 7/60 | 2/21 | 16/197 | 82/931 | 26/292 | 58/690 | 16/183 | 40/450 | 15/140 | 7/91 | — |
+| MP material point | 70/862 | — | — | 10/150 | 37/394 | 3/52 | 24/275 | 8/127 | 9/121 | 2/25 | 4/55 | — |
 | EL element patch / quadrature | 33/383 | 2/22 | — | 3/32 | 40/484 | 4/74 | 8/101 | 4/48 | 5/74 | 2/23 | 3/40 | — |
-| AS assembly / BC / reactions | 52/634 | 1/23 | 7/77 | 4/93 | 57/674 | 11/142 | 11/188 | 3/77 | 9/141 | 2/31 | 1/20 | — |
-| AN analytical / MMS | 142/1682 | 3/28 | 1/11 | 13/205 | 133/1479 | 28/333 | 71/828 | 18/228 | 42/496 | 12/111 | 4/59 | — |
-| IS independent solver / implementation | 100/1142 | 2/14 | 1/14 | 9/159 | 90/1097 | 27/352 | 43/507 | 12/165 | 29/375 | 6/65 | 3/47 | — |
+| AS assembly / BC / reactions | 53/644 | 1/23 | 8/87 | 4/93 | 58/684 | 11/142 | 11/188 | 3/77 | 9/141 | 2/31 | 1/20 | — |
+| AN analytical / MMS | 142/1682 | 3/28 | 1/11 | 13/205 | 133/1479 | 28/333 | 71/828 | 18/228 | 43/508 | 13/123 | 4/59 | — |
+| IS independent solver / implementation | 101/1152 | 2/14 | 2/24 | 9/159 | 91/1107 | 27/352 | 43/507 | 12/165 | 29/375 | 6/65 | 3/47 | — |
 | OG optimization / KKT / gradient | 64/722 | 1/8 | 4/40 | 27/305 | 83/862 | 12/144 | 91/899 | 36/399 | 49/541 | 14/146 | 4/69 | — |
-| E2E end-to-end geometry | 35/365 | 9/75 | — | 7/60 | 37/382 | 2/21 | 32/298 | 8/77 | 32/279 | 16/123 | 13/114 | — |
-| IC integration / compatibility | 50/512 | 3/40 | 4/30 | 18/195 | 53/540 | 7/76 | 49/481 | 17/172 | 68/686 | 32/285 | 4/35 | 1/11 |
+| E2E end-to-end geometry | 35/365 | 9/75 | — | 7/60 | 37/382 | 2/21 | 32/298 | 8/77 | 33/291 | 17/135 | 13/114 | — |
+| IC integration / compatibility | 51/522 | 3/40 | 5/40 | 18/195 | 54/550 | 7/76 | 49/481 | 17/172 | 70/704 | 33/297 | 4/35 | 1/11 |
 | PF performance | 7/71 | — | 2/25 | 1/14 | 10/109 | 8/90 | 4/29 | 1/14 | 2/22 | 2/13 | — | — |
 
 Boş hücreler (açık risk adayı; her biri bir risk değildir, örn. `references` için çoğu katman anlamsız):
@@ -48,6 +48,7 @@ Katman sınıflaması (dosya → katmanlar):
 - `test_bc.py`: AS
 - `test_bench.py`: U, PF
 - `test_benchmark.py`: OG
+- `test_benchmark_manifests.py`: U, AN, IC, MP, E2E
 - `test_bifurcation.py`: U, AN, IS
 - `test_body_motion.py`: U, AN, IS, OG, E2E
 - `test_bolted_joint.py`: U, AN, IS, IC
@@ -132,6 +133,7 @@ Katman sınıflaması (dosya → katmanlar):
 - `test_flow.py`: AS, AN, IS, OG, IC
 - `test_follower.py`: U, AN, OG, IC
 - `test_found_by_use.py`: U, AS, AN, E2E
+- `test_foundation_plan.py`: IC
 - `test_foundations_examples.py`: IC
 - `test_fractional.py`: U, MP, AN, IS
 - `test_frame_invariance.py`: U, MP
@@ -323,6 +325,7 @@ Katman sınıflaması (dosya → katmanlar):
 - `test_stress_regions.py`: U, OG, IC
 - `test_stress_singularity.py`: AN
 - `test_stress_zero_density.py`: U, OG
+- `test_structure.py`: U, AS, IC, IS
 - `test_study_options.py`: IC
 - `test_sublaminate.py`: U, AS, AN, IS, OG
 - `test_surrogate.py`: U, AN

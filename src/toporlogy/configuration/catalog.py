@@ -940,6 +940,16 @@ _BENCHMARK_ROWS: tuple[tuple[str, ...], ...] = (
         'fast',
         'solution verification',
     ),
+    (
+        'written_benchmarks',
+        'analytic',
+        'test_benchmark_manifests.py::test_v02_5_first_five',
+        'the benchmarks of science/benchmarks: bar, hole in a plate, slab and warmed bar, plastic metal, oscillator',
+        'closed form, in the files',
+        'in the files, with the reason of each',
+        'fast',
+        'solution verification',
+    ),
 )
 BENCHMARKS: tuple[Benchmark, ...] = tuple(Benchmark(r[0], r[1], T + r[2], *r[3:])
                                           for r in _BENCHMARK_ROWS)

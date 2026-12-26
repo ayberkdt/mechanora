@@ -34,3 +34,23 @@ The first five, all with code that existed before this plan: B01 bar in tension,
 Falsified if a benchmark needs its reference inside the case to be calculated, or if a run can be made to look better without a digest noticing.
 
 What the chain of digests is not: a protection against somebody who writes all records anew. That shows in the history of the repository only.
+
+## Result
+
+First run (`docs/olcumler/fd_v02_ilk_kosu.txt`): the five benchmarks passed, 43 of the 45 tests too. Of the two failures one was a mistake of the test (a planted mistake was refused, but for another reason than the one meant) and one a fault of the module: the order of convergence of values with an infinite last one ended in an exception instead of a miss. Both repaired; 45 passed, the same with the oldest supported versions.
+
+| ID | Measured | Verdict |
+|---|---|---|
+| V02-1 | 26 mistakes, three at once and a wrong name: refused with place and reason | met after the test was repaired |
+| V02-2 | equal numbers to 1e-14; the digest is blind to remarks and layout and sees units | met |
+| V02-3 | 300 random formulas: value to 1e-12 and the dimension followed by hand | met |
+| V02-4 | known differences, orders 1, 2 and 3.5 found to 1e-9; no pass without a finite number | met after the repair |
+| V02-5 | B01 at most 8.5e-13 of the reference, in metres and in millimetres; B05 at most 1.0e-14; B07 at most 2.9e-15, the same for 1, 4 and 40 steps; B08 peak 4.9e-13, its place 5.0e-8; B04 peak 2.99 %, 0.82 %, 0.29 % above three times the pull at widths 10, 20, 40, order 1.53 (limit 1.5), stress on the free edge 0.006 % of the peak | met |
+| V02-6 | all five miss the quantities that depend on the wrong number | met |
+| V02-7 | all runs kept in order; a run taken out, changed, or cut off at the end is noticed; a moved limit makes the old runs those of another manifest; stopped before level 3; the same seed gives the same numbers; registered only once the file is in a commit | met |
+| V02-8 | exit codes as registered | met |
+| V02-9 | five kept runs, all of the files as they are and made after their commit | met |
+
+**About B04.** The order was met with little to spare. The width of the plate alone disturbs the peak like (a / W)^2 (2.87 %, 0.71 %, 0.18 %, taken from finer meshes after the registered run), but 48 cells on a quarter of the hole leave an error of the smoothed stress of 0.1 %, which is no longer small beside it at width 40. With 96 cells the order is 1.86. The remark in the file that a plate of width 40 is 0.1 % away from an infinite one is too small by a factor of nearly two; the limit does not rest on it.
+
+Not covered: the reader sees dimensions, not meanings. A circular frequency given where a frequency is meant has the same dimension and passes.
