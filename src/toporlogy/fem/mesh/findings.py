@@ -145,10 +145,14 @@ def _beyond(b: Path) -> list[Finding]:
         text += f". The path ends early: {b.why}"
     out = [Finding("warning" if b.why else "note", "limit_load", text)]
     if b.branch is not None:
-        out.append(Finding("warning", "branch", f"at {b.branch:.5g} times {b.case!r} the tangent has more negative "
-                           "eigenvalues than the turns of the load explain: another path begins near there, and a "
-                           "real part gives way along it. An imperfection in the shape in which the part buckles leads "
-                           "there"))
+        assert b.branch_at is not None
+        where = f"between {b.branch[0]:.5g} and {b.branch[1]:.5g} times {b.case!r} another path begins"
+        if b.at is not None and b.branch_at > b.at:
+            out.append(Finding("note", "branch", f"behind the limit load, {where}, which is not followed"))
+        else:
+            out.append(Finding("warning", "branch", f"{where}: the tangent has more negative eigenvalues than the "
+                               "turns of the load explain. A real part gives way along it, before the load at which "
+                               "this path does. An imperfection in the shape in which the part buckles leads there"))
     return out
 
 

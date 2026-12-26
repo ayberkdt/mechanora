@@ -11,6 +11,7 @@ from scipy.optimize import brentq, minimize_scalar
 
 from toporlogy.configuration.analysis import read_analysis
 from toporlogy.configuration.registry import ConfigError
+from toporlogy.core.constitutive import ConstitutiveFailure
 from toporlogy.core.finite_plasticity import FiniteJ2Hencky
 from toporlogy.core.hyperelastic import MooneyRivlin
 from toporlogy.core.viscoplastic import PhysicalJ2
@@ -68,10 +69,37 @@ def test_bl2_a_bar_until_it_would_neck():
     assert s.beyond.last < 0.98 * s.beyond.limit
 
 
+def test_bl2_rejected_steps_leave_nothing(monkeypatch):
+    """Added after the first run: three attempts are made to fail in the middle of an iteration while the bar flows. The
+    path goes on with half the step, and the plastic strain that it remembers is still that of the closed form."""
+    E, sy, H = 200e3, 200.0, 300.0
+    m = ElasticModel(box(1, 1, 1, 1.0, 1.0, 1.0, "H8"), Elastic(E, 0.0)).roller("left").roller("bottom").roller("back").traction("right", [1.0, 0, 0], case="pull")
+    p = PartHistory(m, FiniteJ2Hencky(E / 3, E / 2, sy, H), large=True)
+    calls, plain = [0], p.hp._evaluate
+
+    def spoiled(*a, **k):
+        calls[0] += 1
+        if p.hp.times and p.hp.times[-1] >= 1.0 and calls[0] in bad:
+            raise ConstitutiveFailure("spoiled", "for the test")
+        return plain(*a, **k)
+    s = p.run({"pull": Course([0, 1], [0, 0.9 * sy])}, 0.25, {"given": 1.0})
+    begin = calls[0]
+    bad = {begin + 25, begin + 40, begin + 61}
+    monkeypatch.setattr(p.hp, "_evaluate", spoiled)
+    s = p.run({"pull": Course([0, 1], [0, 0.9 * sy])}, 0.1, {"next": 1.1}, beyond=Beyond("pull", 0.8, 25))
+    lam, q = s.beyond.last, s.log[-1]
+    plastic = q["plastic strain"]
+    print("BL2 spoiled", s.beyond, lam, plastic)
+    tau = sy + H * plastic
+    side = np.expm1(-plastic / 2)
+    assert s.beyond.short == 3 and abs(lam / (tau * np.exp(-(tau / E + plastic))) - 1) < 1e-6
+    assert abs(q["displacement"] - np.hypot(np.expm1(tau / E + plastic), np.sqrt(2) * side)) < 1e-6
+
+
 # ------------------------------------------------------------------------------------------------------ BL3
-def pushed(given=None, element="T6"):
-    """A flat arch, clamped, with a force of 1 on the middle of its upper face, or with ``given`` as its displacement there."""
-    span, t, rise = 100.0, 2.0, 3.0
+def pushed(rise, given=None, element="T6"):
+    """An arch, clamped, with a force of 1 on the middle of its upper face, or with ``given`` as its displacement there."""
+    span, t = 100.0, 2.0
     mesh = rectangle(20, 1 if element != "Q4" else 2, span, t, element)
     x, y = mesh.points.T
     mesh = replace(mesh, points=np.column_stack([x, y + rise * np.sin(pi * x / span)]))
@@ -80,33 +108,35 @@ def pushed(given=None, element="T6"):
     return m.force("crown", [0.0, -1.0], case="push") if given is None else m.fix("crown", "y", given, case="push")
 
 
-def on_the_way(element, points=30):
-    s, lam, _ = follow(pushed(element=element), "push", 1.0, 7.0, points)
+def on_the_way(rise, element):
+    """The flat arch (rise 3) that was registered has no limit load under this force; the higher one has."""
+    s, lam, _ = follow(pushed(rise, element=element), "push", 0.5, 7.0 if rise == 3 else 2.2 * rise, 30)
     c = s.model.mesh.node_sets["crown"][0]
-    assert s.beyond.limit is not None and s.beyond.last > s.beyond.lowest
+    assert (s.beyond.limit is None) == (rise == 3) and len(s.names) == 2 + (rise != 3)
     return {k: (float(s.displacement(k)[c, 1]), float(s.part.courses[0](s.state(k).t))) for k in s.names}, s
 
 
-@pytest.mark.parametrize("element", ["T6", "Q4"])
-def test_bl3_the_same_displacement_given(element):
-    there, s = on_the_way(element)
+@pytest.mark.parametrize(("rise", "element"), [(3, "T6"), (3, "Q4"), (6, "T6"), (6, "Q4")])
+def test_bl3_the_same_displacement_given(rise, element):
+    there, s = on_the_way(rise, element)
     c = 2 * s.model.mesh.node_sets["crown"][0] + 1
     most = max(abs(f) for _, f in there.values())
     for name, (v, f) in there.items():
-        g = PartHistory(pushed(v, element), large=True).run({"push": Course([0, 1], [0, 1])}, 0.02, {"end": 1.0})
+        g = PartHistory(pushed(rise, v, element), large=True).run({"push": Course([0, 1], [0, 1])}, 0.02, {"end": 1.0})
         off = abs(-g.state("end").rest[c] - f) / most, np.abs(g.displacement("end") - s.displacement(name)).max() / abs(v)
-        print("BL3", element, name, v, f, "off", off, g.stopped)
+        print("BL3", rise, element, name, v, f, "off", off, g.stopped)
         assert not g.stopped and max(off) < 1e-6
 
 
-@pytest.mark.parametrize("element", [pytest.param(e, marks=needs) for e in ("T6", "Q4")])
-def test_bl3_the_same_displacement_in_calculix(element, tmp_path):
-    there, s = on_the_way(element)
+@pytest.mark.parametrize(("rise", "element"), [pytest.param(r, e, marks=needs) for r in (3, 6) for e in ("T6", "Q4")])
+def test_bl3_the_same_displacement_in_calculix(rise, element, tmp_path):
+    there, s = on_the_way(rise, element)
     c, most = s.model.mesh.node_sets["crown"][0], max(abs(f) for _, f in there.values())
     for i, (name, (v, f)) in enumerate(there.items()):
-        r = run_history(pushed(v, element), tmp_path / str(i), "push", [1.0], 50, large=True)[0]
+        (tmp_path / str(i)).mkdir()
+        r = run_history(pushed(rise, v, element), tmp_path / str(i), "push", [1.0], 50, large=True)[0]
         off = abs(-r["force"][c, 1] - f) / most, np.abs(r["displacement"][:, :2] - s.displacement(name)).max() / abs(v)
-        print("BL3 CalculiX", element, name, "off", off)
+        print("BL3 CalculiX", rise, element, name, "off", off)
         assert max(off) < 1e-5
 
 
@@ -145,7 +175,7 @@ def test_bl5_an_ideal_metal_stands_still(element):
     elastic = first * (1 + nu) / E * a ** 2 / (b ** 2 - a ** 2) * ((1 - 2 * nu) * a + b ** 2 / a)
     s, lam, u = follow(m, "p", first, 20 * elastic, 30, PhysicalJ2(E / (3 * (1 - 2 * nu)), E / (2 * (1 + nu)), sy), large=False)
     print("BL5", element, lam[-1] / limit, s.beyond, u[-1] / elastic)
-    assert s.beyond.still and s.beyond.limit is None and abs(lam[-1] / limit - 1) < 0.015 and lam.max() < 1.015 * limit
+    assert s.beyond.still is True and s.beyond.limit is None and abs(lam[-1] / limit - 1) < 0.015 and lam.max() < 1.015 * limit
     assert any(f.code == "limit_load" and "the load does not" in f.text for f in check_history(s))
 
 
@@ -187,14 +217,52 @@ def test_bl7_interrupted():
 
 
 # ------------------------------------------------------------------------------------------------------ BL8
-def test_bl8_a_branch_is_named():
+@pytest.fixture(scope="module")
+def high():
+    """An arch of four thicknesses without deviation; the load of its symmetric shape with one half wave at which its thrust is
+    the second and the third Euler load, and the largest one."""
     rise = 4 * T
-    tip, top = load_of(np.sqrt(rise ** 2 - 16 * D / A), rise), load_of(np.sqrt((rise ** 2 - 4 * D / A) / 3), rise)
-    s, lam, _ = follow(arch(rise), "press", 0.5 * tip, 1.2 * rise, 60)
+    waves = [load_of(np.sqrt(rise ** 2 - 4 * (k * k) * D / A), rise) for k in (2, 3)]
+    return follow(arch(rise), "press", 0.5 * waves[0], 1.2 * rise, 60)[0], *waves, load_of(np.sqrt((rise ** 2 - 4 * D / A) / 3), rise)
+
+
+@pytest.mark.xfail(strict=True, reason="missed as registered: the second of the two points around the branch is 35 % above it")
+def test_bl8_the_point_after_the_branch(high):
+    s, tip, *_ = high
+    print("BL8 perfect: branch", s.beyond.branch[1] / tip)
+    assert abs(s.beyond.branch[1] / tip - 1) < 0.10
+
+
+@pytest.mark.xfail(strict=True, reason="missed as registered: a wrong expectation, the arch gives way in three half waves long before this load")
+def test_bl8_the_largest_load_with_one_half_wave(high):
+    s, _, _, top = high
+    print("BL8 perfect: limit", s.beyond.limit / top)
+    assert abs(s.beyond.limit / top - 1) < 0.05
+
+
+def test_bl8_a_branch_is_named(high):
+    """Between two points of the path, before the limit load; with four times the points the interval is a quarter. The limit
+    load of the symmetric path is where the thrust is the third Euler load."""
+    s, tip, third, _ = high
     told = {f.code: f for f in check_history(s)}
-    print("BL8 perfect: branch", s.beyond.branch / tip, "limit", s.beyond.limit / top, s.beyond)
-    assert abs(s.beyond.branch / tip - 1) < 0.10 and abs(s.beyond.limit / top - 1) < 0.05
+    fine = follow(arch(4 * T), "press", 0.5 * tip, 1.2 * 4 * T, 240)[0].beyond
+    print("BL8 perfect: branch", [v / tip for v in s.beyond.branch], [v / tip for v in fine.branch], "limit", s.beyond.limit / third, s.beyond)
+    for b, wide in ((s.beyond, 0.45), (fine, 0.12)):
+        assert 0.97 * b.branch[0] < tip < 1.03 * b.branch[1] and b.branch[1] - b.branch[0] < wide * tip and b.branch_at < b.at
+        assert abs(b.limit / third - 1) < 0.05
     assert told["branch"].level == "warning" and "another path begins" in told["branch"].text
+
+
+def test_bl8_a_branch_behind_the_limit_load():
+    """The flat arch of BL1 snaps first; on its way down its thrust is still more than the second Euler load for a while."""
+    rise = 1.3 * T
+    a = np.sqrt((rise ** 2 - 4 * D / A) / 3)
+    top, tip = load_of(a, rise), load_of(np.sqrt(rise ** 2 - 16 * D / A), rise)
+    s = follow(arch(rise), "press", 0.3 * top, 1.2 * rise, 60)[0]
+    lo, hi = sorted(s.beyond.branch)
+    told = {f.code: f for f in check_history(s)}
+    print("BL8 behind", lo / tip, hi / tip, s.beyond)
+    assert 0.97 * lo < tip < 1.03 * hi and s.beyond.branch_at > s.beyond.at and told["branch"].level == "note" and "behind the limit load" in told["branch"].text
 
 
 def test_bl8_with_a_deviation():
@@ -203,7 +271,7 @@ def test_bl8_with_a_deviation():
     steps = last_factor(arch(rise, size), tip) * tip
     s, lam, _ = follow(arch(rise, size), "press", 0.5 * tip, 1.0 * rise, 60)
     print("BL8 crooked: limit", s.beyond.limit / tip, "steps", steps / tip, s.beyond)
-    assert abs(s.beyond.limit / steps - 1) < 0.01 and (s.beyond.branch is None or lam.argmax() < np.abs(lam - s.beyond.branch).argmin())
+    assert abs(s.beyond.limit / steps - 1) < 0.01 and (s.beyond.branch is None or s.beyond.branch_at > s.beyond.at)
 
 
 # ------------------------------------------------------------------------------------------------------ BL9
@@ -278,6 +346,20 @@ def test_bl10_a_history_that_ends_early():
     assert o.solution.stopped and list(o.summary["cases"]) == ["at work", "limit of press", "beyond, press"] and o.summary["status"] == "check"
     assert any(f["code"] == "history" and f["level"] == "error" and "limit load" in f["text"] for f in o.summary["findings"])
     assert o.summary["limits"][0]["verdict"] == "UNVERIFIED" and b.limit is not None and b.start < 6.0
+
+
+def test_bl10_an_ideal_metal_in_a_file(tmp_path):
+    """A bar without hardening: the factor stands still at the yield stress; no state of a limit load."""
+    bar = {"name": "bar", "part": {"type": "rectangle", "size": [40, 10], "cells": [4, 1]}, "mesh": {"element": "Q4"}, "supports": [{"type": "fixed", "where": "left", "components": "x"},
+           {"type": "fixed", "where": "bottom", "components": "y"}], "material": {"E": 210e3, "nu": 0.3, "yield": 200.0, "law": {"type": "j2", "hardening": 0.0}},
+           "loads": {"pull": [{"type": "traction", "where": "right", "value": [100.0, 0.0]}]}, "history": {"step": 0.5, "report": {"half": 1.0}, "beyond": {"displacement": 0.4}},
+           "output": {"folder": str(tmp_path)}}
+    lines = []
+    _, folder, _ = analyse(bar, say=lines.append)
+    b = json.loads((folder / "results.json").read_text(encoding="utf-8"))["history"]["beyond"]
+    print("BL10", b["last"], b["still"], b["states"])
+    assert b["still"] is True and b["limit"] is None and abs(b["last"] - 2.0) < 1e-6 and b["states"] == ["beyond, pull"]
+    assert any("pull stands still at 2 times" in line for line in lines)
 
 
 @pytest.mark.parametrize(("beyond", "place", "text"), [

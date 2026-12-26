@@ -46,3 +46,27 @@ That the points of the path are equilibria of the part under the factor that is 
 ## Not here
 
 Following a branch (grids can), a factor for a case that moves supports (its own steps go past the limit load) or heats, trust regions, measured deviations.
+
+## Result
+
+First run (`docs/olcumler/fd_s04b_ilk_kosu.txt`): 18 of 23 passed. Of the five that failed, four asked the arch of BL3 for a limit load that it does not have (rise of 1.5 thicknesses); they now run with that arch and with one of three thicknesses, which has one. The fifth is BL8, see below. Final run: 30 passed, 2 expected failures.
+
+| ID | Measured | Verdict |
+|---|---|---|
+| BL1 | every one of 50 points within 1.1 % of the limit load; limit load 0.989, smallest load −0.159 for −0.168 of it | met |
+| BL2 | 41 points of flowing metal within 2.2e-12; largest load 2e-7 below Considère's | met |
+| BL3 | the same displacement given: 1.2e-12 in the load, 2.5e-12 in the displacements; CalculiX: 3.5e-7 and 3.7e-7, at the limit load 2.3e-8 and 2.2e-7 | met |
+| BL4 | 55 points within 0.9 % of the largest pressure; largest pressure 0.995 | met |
+| BL5 | stands still at 0.99999 (T6) and 1.00000 (Q9) of the closed form | met |
+| BL6 | the difference of the energies falls by 3.98 and 4.00 with half the distance; the limit load changes by 4e-9 | met |
+| BL7 | half held and half found: 7e-6; interrupted: the same within 1e-9 | met |
+| BL8, branch | said to be at 0.357, the closed form is at 0.264: **missed** (35 %, limit 10 %). The point after a branch can lie far behind it. What is reported now are the two points around it: 0.94 and 1.35 of the closed form with 60 points, 0.94 and 1.04 with 240 | missed as registered, strict expected failure; reported in another way |
+| BL8, limit load | 0.42 of the largest load of the symmetric shape with one half wave: **missed, and the expectation was wrong**. Long before that load the arch gives way in three half waves, which is symmetric too: at 0.969 of the load at which its thrust is the third Euler load | missed as registered, strict expected failure |
+| BL8, crooked | limit load 0.9999 of what the steps of a history give; no branch before it | met |
+| BL9, BL10 | as said | met |
+
+Added after the first run: branches of BL8 as an interval, also for one that begins behind the limit load; three attempts that are made to fail while a metal flows (the path halves its steps and the plastic strain stays that of the closed form); a file with a metal without hardening. The last one found that `still` was a NumPy value, which the results file cannot hold.
+
+**Time.** The example `clicker.yaml` (4138 unknowns, 58 points, one thread) takes 4.3 s with mesh, checks and page.
+
+**State.** What S04 asks for is there: convergence by residual and correction, rollback after a rejected step, paths beyond limit loads for grids, shells and parts, singular cases named. The trust region that the plan calls a pilot was not built: line search and arc length have left no case that asks for it. T06 stays partly open (measured deviations, stresses from the making of the part, a thin shell beside a published collapse load).

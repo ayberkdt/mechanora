@@ -1,0 +1,139 @@
+BL1 50 points, off 0.011117794553885186 limit 0.9888553487382532 lowest -0.1586384459839759 -0.1679062781551778 Path(case='press', start=1.0, limit=0.052670981237993325, at=1.8000000000000007, lowest=-0.008449812829255499, last=0.10754986986446223, still=False, why='', branch=0.05194795241394248, names=('limit of press', 'beyond, press'), short=0)
+.BL2 41 points that flow, off 2.230993167984252e-12 largest -2.0433384673168575e-07 Path(case='pull', start=1.0, limit=214.63739315891868, at=2.7000000000000015, lowest=204.52103709265023, last=204.52103709265023, still=False, why='', branch=None, names=('limit of pull', 'beyond, pull'), short=0)
+.FFFFBL4 55 points, off 0.009342841358416972 largest 0.9952564156134756 at 1.4701637376102574 Path(case='blow', start=1.0, limit=0.22407048049489087, at=1.8000000000000007, lowest=0.12884441532943305, last=0.12884441532943305, still=False, why='', branch=None, names=('limit of blow', 'beyond, blow'), short=0) {'method': 'history', 'unknowns': 357, 'steps': 55}
+.BL5 T6 0.9999900987844578 Path(case='p', start=1.0, limit=None, at=None, lowest=None, last=160.07389957185063, still=np.True_, why='', branch=None, names=('beyond, p',), short=0) 20.180443032576637
+.BL5 Q9 0.9999962393099905 Path(case='p', start=1.0, limit=None, at=None, lowest=None, last=160.07488251945045, still=np.True_, why='', branch=None, names=('beyond, p',), short=0) 20.35317800188187
+.BL6 energy [0.005476824633637055, 0.0013747505860894052, 0.0003439381257900899] 3.9838678295939833 3.9970869264096476 limit [np.float64(0.9888553458510059), np.float64(0.9888553483681689), np.float64(0.9888553489974986)] [65, 80, 110]
+.BL7 0.989485584732304 0.9894788512204498 Path(case='press', start=1.0, limit=0.026071893550379196, at=3.0000000000000018, lowest=-0.02274131754115583, last=-0.02274131754115583, still=False, why='', branch=0.025128898714862253, names=('limit of press', 'beyond, press'), short=0)
+.BL7 Path(case='press', start=1.0, limit=0.05269036178362309, at=1.4000000000000004, lowest=-0.008190697115150466, last=0.007960440591641244, still=False, why='', branch=0.05134119997153152, names=('limit of press', 'beyond, press'), short=0) Path(case='press', start=1.0, limit=0.05269036178362309, at=1.4000000000000004, lowest=-0.008190697115150466, last=0.007960440591641244, still=False, why='', branch=0.05134119997153152, names=('limit of press', 'beyond, press'), short=0) 0.0
+.BL8 perfect: branch 1.3503385427803634 limit 0.4208980318115091 Path(case='press', start=1.0, limit=0.5424458067657421, at=1.5000000000000004, lowest=-0.13911573866990715, last=-0.13911573866990715, still=False, why='', branch=0.3565390444581124, names=('limit of press', 'beyond, press'), short=0)
+FBL8 crooked: limit 0.9049106644190704 steps 0.9050048828125001 Path(case='press', start=1.0, limit=0.23892970050874768, at=2.000000000000001, lowest=0.1242867411430337, last=0.1242867411430337, still=False, why='', branch=None, names=('limit of press', 'beyond, press'), short=0)
+...BL10 {'case': 'press', 'start': 1.0, 'limit': 4.341080842678719, 'at': 1.7999999999999998, 'lowest': 2.2993603657526682, 'last': 9.940019328531378, 'still': False, 'why': '', 'branch': None, 'short': 0, 'states': ['limit of press', 'beyond, press']}
+.BL10 Path(case='press', start=4.361328125, limit=4.361328125, at=4.361328125, lowest=2.299355430749719, last=8.944572809597462, still=False, why='', branch=None, names=('limit of press', 'beyond, press'), short=0) step to t = 4.36181640625: line search: no acceptable step (merit did not decrease)
+......
+=================================== FAILURES ===================================
+___________________ test_bl3_the_same_displacement_given[T6] ___________________
+
+element = 'T6'
+
+    @pytest.mark.parametrize("element", ["T6", "Q4"])
+    def test_bl3_the_same_displacement_given(element):
+>       there, s = on_the_way(element)
+                   ^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_beyond.py:92: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+element = 'T6', points = 30
+
+    def on_the_way(element, points=30):
+        s, lam, _ = follow(pushed(element=element), "push", 1.0, 7.0, points)
+        c = s.model.mesh.node_sets["crown"][0]
+>       assert s.beyond.limit is not None and s.beyond.last > s.beyond.lowest
+E       AssertionError: assert (None is not None)
+E        +  where None = Path(case='push', start=1.0, limit=None, at=None, lowest=None, last=1.97264192449072, still=np.False_, why='', branch=None, names=('beyond, push',), short=0).limit
+E        +    where Path(case='push', start=1.0, limit=None, at=None, lowest=None, last=1.97264192449072, still=np.False_, why='', branch=None, names=('beyond, push',), short=0) = HistorySolution(model=<toporlogy.fem.mesh.model.ElasticModel object at 0x7f8fbeb5f4d0>, names=['given', 'beyond, push'..., at=None, lowest=None, last=1.97264192449072, still=np.False_, why='', branch=None, names=('beyond, push',), short=0)).beyond
+
+tests/toporlogy/test_beyond.py:86: AssertionError
+___________________ test_bl3_the_same_displacement_given[Q4] ___________________
+
+element = 'Q4'
+
+    @pytest.mark.parametrize("element", ["T6", "Q4"])
+    def test_bl3_the_same_displacement_given(element):
+>       there, s = on_the_way(element)
+                   ^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_beyond.py:92: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+element = 'Q4', points = 30
+
+    def on_the_way(element, points=30):
+        s, lam, _ = follow(pushed(element=element), "push", 1.0, 7.0, points)
+        c = s.model.mesh.node_sets["crown"][0]
+>       assert s.beyond.limit is not None and s.beyond.last > s.beyond.lowest
+E       AssertionError: assert (None is not None)
+E        +  where None = Path(case='push', start=1.0, limit=None, at=None, lowest=None, last=4.387012747102146, still=np.False_, why='', branch=None, names=('beyond, push',), short=0).limit
+E        +    where Path(case='push', start=1.0, limit=None, at=None, lowest=None, last=4.387012747102146, still=np.False_, why='', branch=None, names=('beyond, push',), short=0) = HistorySolution(model=<toporlogy.fem.mesh.model.ElasticModel object at 0x7f8fbec28770>, names=['given', 'beyond, push'... at=None, lowest=None, last=4.387012747102146, still=np.False_, why='', branch=None, names=('beyond, push',), short=0)).beyond
+
+tests/toporlogy/test_beyond.py:86: AssertionError
+________________ test_bl3_the_same_displacement_in_calculix[T6] ________________
+
+element = 'T6'
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-946/test_bl3_the_same_displacement0')
+
+    @pytest.mark.parametrize("element", [pytest.param(e, marks=needs) for e in ("T6", "Q4")])
+    def test_bl3_the_same_displacement_in_calculix(element, tmp_path):
+>       there, s = on_the_way(element)
+                   ^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_beyond.py:104: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+element = 'T6', points = 30
+
+    def on_the_way(element, points=30):
+        s, lam, _ = follow(pushed(element=element), "push", 1.0, 7.0, points)
+        c = s.model.mesh.node_sets["crown"][0]
+>       assert s.beyond.limit is not None and s.beyond.last > s.beyond.lowest
+E       AssertionError: assert (None is not None)
+E        +  where None = Path(case='push', start=1.0, limit=None, at=None, lowest=None, last=1.97264192449072, still=np.False_, why='', branch=None, names=('beyond, push',), short=0).limit
+E        +    where Path(case='push', start=1.0, limit=None, at=None, lowest=None, last=1.97264192449072, still=np.False_, why='', branch=None, names=('beyond, push',), short=0) = HistorySolution(model=<toporlogy.fem.mesh.model.ElasticModel object at 0x7f8fbec29a70>, names=['given', 'beyond, push'..., at=None, lowest=None, last=1.97264192449072, still=np.False_, why='', branch=None, names=('beyond, push',), short=0)).beyond
+
+tests/toporlogy/test_beyond.py:86: AssertionError
+________________ test_bl3_the_same_displacement_in_calculix[Q4] ________________
+
+element = 'Q4'
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-946/test_bl3_the_same_displacement1')
+
+    @pytest.mark.parametrize("element", [pytest.param(e, marks=needs) for e in ("T6", "Q4")])
+    def test_bl3_the_same_displacement_in_calculix(element, tmp_path):
+>       there, s = on_the_way(element)
+                   ^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_beyond.py:104: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+element = 'Q4', points = 30
+
+    def on_the_way(element, points=30):
+        s, lam, _ = follow(pushed(element=element), "push", 1.0, 7.0, points)
+        c = s.model.mesh.node_sets["crown"][0]
+>       assert s.beyond.limit is not None and s.beyond.last > s.beyond.lowest
+E       AssertionError: assert (None is not None)
+E        +  where None = Path(case='push', start=1.0, limit=None, at=None, lowest=None, last=4.387012747102146, still=np.False_, why='', branch=None, names=('beyond, push',), short=0).limit
+E        +    where Path(case='push', start=1.0, limit=None, at=None, lowest=None, last=4.387012747102146, still=np.False_, why='', branch=None, names=('beyond, push',), short=0) = HistorySolution(model=<toporlogy.fem.mesh.model.ElasticModel object at 0x7f8fbec25010>, names=['given', 'beyond, push'... at=None, lowest=None, last=4.387012747102146, still=np.False_, why='', branch=None, names=('beyond, push',), short=0)).beyond
+
+tests/toporlogy/test_beyond.py:86: AssertionError
+__________________________ test_bl8_a_branch_is_named __________________________
+
+    def test_bl8_a_branch_is_named():
+        rise = 4 * T
+        tip, top = load_of(np.sqrt(rise ** 2 - 16 * D / A), rise), load_of(np.sqrt((rise ** 2 - 4 * D / A) / 3), rise)
+        s, lam, _ = follow(arch(rise), "press", 0.5 * tip, 1.2 * rise, 60)
+        told = {f.code: f for f in check_history(s)}
+        print("BL8 perfect: branch", s.beyond.branch / tip, "limit", s.beyond.limit / top, s.beyond)
+>       assert abs(s.beyond.branch / tip - 1) < 0.10 and abs(s.beyond.limit / top - 1) < 0.05
+E       AssertionError: assert (np.float64(0.35033854278036336) < 0.1)
+E        +  where np.float64(0.35033854278036336) = abs(((0.3565390444581124 / np.float64(0.26403678274930537)) - 1))
+E        +    where 0.3565390444581124 = Path(case='press', start=1.0, limit=0.5424458067657421, at=1.5000000000000004, lowest=-0.13911573866990715, last=-0.13911573866990715, still=False, why='', branch=0.3565390444581124, names=('limit of press', 'beyond, press'), short=0).branch
+E        +      where Path(case='press', start=1.0, limit=0.5424458067657421, at=1.5000000000000004, lowest=-0.13911573866990715, last=-0.13911573866990715, still=False, why='', branch=0.3565390444581124, names=('limit of press', 'beyond, press'), short=0) = HistorySolution(model=<toporlogy.fem.mesh.model.ElasticModel object at 0x7f8fbeb9dfd0>, names=['given', 'limit of pres...13911573866990715, still=False, why='', branch=0.3565390444581124, names=('limit of press', 'beyond, press'), short=0)).beyond
+
+tests/toporlogy/test_beyond.py:196: AssertionError
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix FAILED        0 passed, 2 FAILED
+ngsolve  NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+FAILED tests/toporlogy/test_beyond.py::test_bl3_the_same_displacement_given[T6]
+FAILED tests/toporlogy/test_beyond.py::test_bl3_the_same_displacement_given[Q4]
+FAILED tests/toporlogy/test_beyond.py::test_bl3_the_same_displacement_in_calculix[T6]
+FAILED tests/toporlogy/test_beyond.py::test_bl3_the_same_displacement_in_calculix[Q4]
+FAILED tests/toporlogy/test_beyond.py::test_bl8_a_branch_is_named - Assertion...
+5 failed, 18 passed in 39.86s

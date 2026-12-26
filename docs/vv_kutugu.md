@@ -2,7 +2,7 @@
 
 `tests/toporlogy/test_catalog_ledger.py` bu kütüğü toplanan testlerle karşılaştırır: her xfail strict (XPASS koşuyu kırar), kütük toplanan strict xfail listesiyle ve test kaynaklarındaki atlama noktalarıyla birebir aynı. Beklenen başarısızlık PASS sayılmaz; atlanan bir arka ucun testi NOT VERIFIED'dır. Yeniden üretim: `python tests/toporlogy/test_catalog_ledger.py --write`.
 
-Toplam 195 strict xfail (34 tanesi yavaş pakette), 58 atlama noktası.
+Toplam 197 strict xfail (34 tanesi yavaş pakette), 59 atlama noktası.
 
 Risk düzeyleri: **low** ölçüt ya da kontrolün kendisi; kod sonucu başka testle doğrulanmış; **medium** açıklanmamış sayısal fark ya da referans yeniden üretilemiyor; **high** kullanıcıya görünen sessiz kabul (yanlış sonuç üretebilir).
 
@@ -205,6 +205,8 @@ Risk düzeyleri: **low** ölçüt ya da kontrolün kendisi; kod sonucu başka te
 | `test_part_history.py::test_nh2_newton_converges_quadratically` | pre-registered check failed (wrong claim) | Newton (CPU), T6, Mooney–Rivlin | artık a sonrası artığın 30 a^1,7'nin altında kalması beklenmişti; ilk çift 1,6e-4 → 1,8e-5 üstünde: sabit, kauçuğun hacim ve kayma modülü oranıyla (500) büyüyor | low | teğet ayrı testte farklarla karşılaştırılıyor (test_nh2_the_tangent_of_a_step, en çok 6e-8); sonraki çift 1,8e-5 → 5,8e-12; satır kayıt olarak kalır | docs/foundations/prereg/FD_T02_nonlinear_parts.md | — |
 | `test_stability.py::test_bk7_on_the_registered_mesh` | pre-registered check failed (mesh) | CPU, T10 | yana devrilen dar kiriş 36 × 4 hücreyle tek boyutlu problemden %2,3 yüksek, sınır %2 | low | 60 × 6 hücreyle aynı sınır sağlanıyor (%1,1); ağ inceldikçe %0,7 ve %0,3; satır kayıt olarak kalır | docs/foundations/prereg/FD_T05_stability.md | — |
 | `test_stability.py::test_bk10_the_same_cells_in_calculix[Q4]` | pre-registered check failed (wrong claim) | CalculiX 2.21 (ccx), CPE4 | altı hücrenin de aynı burkulma katsayısını vermesi beklenmişti; CalculiX dört düğümlü düzlem hücrede tam iki katını veriyor | low | aynı hücrelerle H8 dilim iki programda da bizim katsayımızı veriyor (test_bk10_plane_cells_of_four_nodes); crosscheck bu hücreyi dışarıda bırakıp söylüyor | docs/foundations/prereg/FD_T05_stability.md | — |
+| `test_beyond.py::test_bl8_the_point_after_the_branch` | pre-registered check failed (resolution) | CPU, Q9 | dallanmanın yeri diye ondan sonraki nokta veriliyordu; 60 noktalı yolda kapalı çözümün %35 üstünde, sınır %10 | low | artık dallanmanın iki yanındaki noktalar veriliyor; kapalı çözüm aralarında (test_bl8_a_branch_is_named); satır kayıt olarak kalır | docs/foundations/prereg/FD_S04_beyond.md | — |
+| `test_beyond.py::test_bl8_the_largest_load_with_one_half_wave` | pre-registered check failed (wrong expectation) | CPU, Q9 | yüksek kemerin tek yarım dalgayla en büyük yüküne varması beklenmişti; kemer onun 0,42'sinde üç yarım dalgayla veriyor | low | üçüncü Euler yükünün kapalı çözümüyle karşılaştırılıyor (0,969; test_bl8_a_branch_is_named) | docs/foundations/prereg/FD_S04_beyond.md | — |
 
 ## 2. Atlama noktaları
 
@@ -268,3 +270,4 @@ Risk düzeyleri: **low** ölçüt ya da kontrolün kendisi; kod sonucu başka te
 | test_part_history.py | `needs = [pytest.mark.calculix, pytest.mark.skipif(CCX is None, reason="CalculiX (ccx) not installed")]` | CalculiX (ccx) | NH7: aynı hücrelerle akma, büyük yer değiştirme, kauçuk ve otofretaj | NOT VERIFIED |
 | test_stability.py | `needs = [pytest.mark.calculix, pytest.mark.skipif(CCX is None, reason="CalculiX (ccx) not installed")]` | CalculiX (ccx) | BK10: aynı hücrelerle burkulma katsayıları, tutulan yükle ve yük altında frekanslar, dosyadan crosscheck | NOT VERIFIED |
 | test_crooked_parts.py | `needs = [pytest.mark.calculix, pytest.mark.skipif(CCX is None, reason="CalculiX (ccx) not installed")]` | CalculiX (ccx) | PF4: aynı kusurlu kolon, büyük yer değiştirme | NOT VERIFIED |
+| test_beyond.py | `needs = [pytest.mark.calculix, pytest.mark.skipif(CCX is None, reason="CalculiX (ccx) not installed")]` | CalculiX (ccx) | BL3: limit yükte ve ötesinde aynı kemer, yer değiştirme verilerek | NOT VERIFIED |

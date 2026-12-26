@@ -1956,6 +1956,26 @@
    "resolution": "aynı hücrelerle H8 dilim iki programda da bizim katsayımızı veriyor (test_bk10_plane_cells_of_four_nodes); crosscheck bu hücreyi dışarıda bırakıp söylüyor",
    "record": "docs/foundations/prereg/FD_T05_stability.md",
    "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_beyond.py::test_bl8_the_point_after_the_branch",
+   "kind": "pre-registered check failed (resolution)",
+   "model_backend": "CPU, Q9",
+   "reason": "dallanmanın yeri diye ondan sonraki nokta veriliyordu; 60 noktalı yolda kapalı çözümün %35 üstünde, sınır %10",
+   "risk": "low",
+   "resolution": "artık dallanmanın iki yanındaki noktalar veriliyor; kapalı çözüm aralarında (test_bl8_a_branch_is_named); satır kayıt olarak kalır",
+   "record": "docs/foundations/prereg/FD_S04_beyond.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_beyond.py::test_bl8_the_largest_load_with_one_half_wave",
+   "kind": "pre-registered check failed (wrong expectation)",
+   "model_backend": "CPU, Q9",
+   "reason": "yüksek kemerin tek yarım dalgayla en büyük yüküne varması beklenmişti; kemer onun 0,42'sinde üç yarım dalgayla veriyor",
+   "risk": "low",
+   "resolution": "üçüncü Euler yükünün kapalı çözümüyle karşılaştırılıyor (0,969; test_bl8_a_branch_is_named)",
+   "record": "docs/foundations/prereg/FD_S04_beyond.md",
+   "slow": false
   }
  ],
  "skips": [
@@ -2363,6 +2383,13 @@
    "site": "needs = [pytest.mark.calculix, pytest.mark.skipif(CCX is None, reason=\"CalculiX (ccx) not installed\")]",
    "backend": "CalculiX (ccx)",
    "covers": "PF4: aynı kusurlu kolon, büyük yer değiştirme",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_beyond.py",
+   "site": "needs = [pytest.mark.calculix, pytest.mark.skipif(CCX is None, reason=\"CalculiX (ccx) not installed\")]",
+   "backend": "CalculiX (ccx)",
+   "covers": "BL3: limit yükte ve ötesinde aynı kemer, yer değiştirme verilerek",
    "status_when_skipped": "NOT VERIFIED"
   }
  ]

@@ -114,8 +114,9 @@ class Path:
     """What was found beyond the last time ``start`` of the loads: ``limit``, the factor of the ``case`` at which it
     began to fall, with its time ``at``, or None where it did not; the ``lowest`` factor after that; the ``last`` one;
     ``still``: it did not fall, but grew by less than 1 % over the second half of the path, as with a metal that flows
-    without hardening; ``why`` the path did not get to its end, or nothing; ``branch``: the factor at which another
-    path begins (module notes) or None; the ``names`` of the new states; ``short``: rejected steps."""
+    without hardening; ``why`` the path did not get to its end, or nothing; ``branch``: the factors of the two points
+    between which another path begins (module notes) or None, and ``branch_at``, the time of the second one; the
+    ``names`` of the new states; ``short``: rejected steps."""
 
     case: str
     start: float
@@ -125,7 +126,8 @@ class Path:
     last: float
     still: bool
     why: str
-    branch: float | None
+    branch: tuple[float, float] | None
+    branch_at: float | None
     names: tuple[str, ...]
     short: int
 
@@ -591,7 +593,7 @@ class PartHistory:
         now, factor = far(hp.u), self.courses[c](start)
         if not b.displacement > now:                                                # no reason to lose the history
             return Path(b.case, start, None, None, None, factor, False, f"the part had moved by {now:.6g} before, "
-                        f"more than {b.displacement:g}", None, (), 0)
+                        f"more than {b.displacement:g}", None, None, (), 0)
         here = [k(start) for k in self.courses]
         self.courses = [Course([*k.times[k.times < start], start], [*k.factors[k.times < start], v])
                         for k, v in zip(self.courses, here, strict=True)]
@@ -631,10 +633,11 @@ class PartHistory:
         turn = np.append(rise[1:] * rise[:-1] < 0.0, False)
         more = [j for j in range(1, len(seen) - 1) if (seen[j][2] or 0) > int(turn[:j + 1].sum())]
         i, half = int(np.argmax(turn)) if falls else 0, int(np.searchsorted(path.control, 0.5 * path.control[-1]))
-        still = not falls and len(lam) > 8 and abs(lam[-1] - lam[half]) < _STILL * abs(lam[-1])
+        still = bool(not falls and len(lam) > 8 and abs(lam[-1] - lam[half]) < _STILL * abs(lam[-1]))
+        other = None if not more else (float(lam[more[0] - 1]), float(lam[more[0]]))
         return Path(b.case, start, float(lam[i]) if falls else None, seen[i][0] if falls else None,
                     float(lam[i:].min()) if falls else None, float(lam[-1]), still, path.reason,
-                    float(lam[more[0]]) if more else None, (limit, last) if falls else (last,), path.rejected)
+                    other, seen[more[0]][0] if more else None, (limit, last) if falls else (last,), path.rejected)
 
     def _row(self, t: float, r: StepResult, work: dict[str, float]) -> dict[str, Any]:
         """One line of the log."""

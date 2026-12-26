@@ -2018,6 +2018,61 @@
    "runtime": "fast",
    "validation": "code verification",
    "note": ""
+  },
+  {
+   "id": "whole_path_of_an_arch",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_beyond.py::test_bl1_the_whole_path_of_an_arch",
+   "quantity": "load over displacement of a flat sine arch, from rest through both extreme loads, Q9",
+   "reference": "two terms: bending and thrust, a cubic",
+   "tolerance": "5 % of the limit load (measured 1.1 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "bar_after_its_largest_load",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_beyond.py::test_bl2_a_bar_until_it_would_neck",
+   "quantity": "load over elongation of a bar of a metal with hardening, beyond Considère's load",
+   "reference": "logarithmic elasticity and linear hardening",
+   "tolerance": "1e-6 (measured 2e-12)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "balloon",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_beyond.py::test_bl4_a_balloon",
+   "quantity": "pressure over radius of a rubber sphere to three times its size, T10, pressure that follows",
+   "reference": "neo-Hooke without change of volume",
+   "tolerance": "2 % of the largest pressure (measured 0.9 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "ideal_metal_stands_still",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_beyond.py::test_bl5_an_ideal_metal_stands_still",
+   "quantity": "pressure of a tube of an ideal metal at 20 times the displacement of first yield",
+   "reference": "(2/sqrt 3) sigma_y ln(b/a)",
+   "tolerance": "1.5 % (measured 1e-5)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "arch_beyond_its_limit_load_in_calculix",
+   "kind": "external_solver",
+   "test": "tests/toporlogy/test_beyond.py::test_bl3_the_same_displacement_in_calculix",
+   "quantity": "arch under a force on a node, at and beyond its limit load, T6 and Q4",
+   "reference": "CalculiX 2.21 (ccx), NLGEOM, the displacement given",
+   "tolerance": "1e-5 (measured 4e-7)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
   }
  ],
  "materials": [

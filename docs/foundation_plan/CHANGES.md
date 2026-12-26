@@ -58,3 +58,7 @@ Planın kapsamında değişen imza, girdi ve sayılar. Yeni eklenenler burada de
 | T06 | `fem.mesh.findings.check_history` | biten bir geçmiş için ileti değişti: yer değiştirmelerin başlangıca göre kaç kat hızlı büyüdüğünü söylüyor | limit yük mü, adım mı |
 | [C08](../foundations/prereg/FD_C08_results.md) | `results.json`, `fields.vtu` | yeni `made by` ve `fields`; `fields.vtu` içinde yeni hücre dizisi `… stress of the cell`; `output: {points: true}` ile yeni `points.npz` | sonucun kaynağı ve hesaplanan değer ile yumuşatılmış değerin ayrımı |
 | C08 | `fem.mesh.files.write_mesh` | yeni son bağımsız değişken `meta`; verilmezse eskisi gibi | dosyayı okuyan için açıklama |
+| [S04](../foundations/prereg/FD_S04_beyond.md) | analiz dosyası | yeni `history.beyond: {case, displacement, points}`; `results.json` geçmişte yeni `beyond` (istenmezse `null`), `history.csv` son sütunda katsayı | limit yük ve ötesi |
+| S04 | `PartHistory.run` | yeni son bağımsız değişken `beyond`; verilmezse aynı; `HistorySolution.beyond` | aynı |
+| S04 | `solvers.continuation.arc_length` | problemin isteğe bağlı iki kancası: `load_at`, `accepted`; bunlar yoksa aynı işlemler; `DENSE_UP_TO` artık açık ad | yükü parçayla dönen ve kabul edilen adımın kaydını isteyen problem |
+| S04 | `fem.mesh.history.HistoryProblem` | yeni `beyond`, `moves`; adımın kabulü tek işlevde | geçmiş ve yol aynı kodla kaydediyor |

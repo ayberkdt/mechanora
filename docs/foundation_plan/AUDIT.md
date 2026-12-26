@@ -7,9 +7,9 @@ Kaynak `audit.json` ve `plan/06_BACKLOG/tasks.json`; yeniden üretim `python tes
 | Sınıf | Anlamı | Önce | Şimdi |
 |:---|:---|---:|---:|
 | MISSING | yok | 18 | 17 |
-| PARTIAL | bir bölümü var | 56 | 44 |
+| PARTIAL | bir bölümü var | 56 | 43 |
 | EXISTING_NOT_VERIFIED | var, bağımsız kanıtı yok | 0 | 0 |
-| EXISTING_VERIFIED | var ve bağımsız kanıtı var | 10 | 23 |
+| EXISTING_VERIFIED | var ve bağımsız kanıtı var | 10 | 24 |
 | NOT_APPLICABLE | bu depoya uygun değil | 0 | 0 |
 
 EXISTING_VERIFIED kapalı biçim, üretilmiş çözüm, yayımlanmış sayı ya da başka bir kodla karşılaştırma demektir; ölçümle doğrulama demek değildir.
@@ -20,13 +20,13 @@ EXISTING_VERIFIED kapalı biçim, üretilmiş çözüm, yayımlanmış sayı ya 
 |:---|:---|---:|:---|
 | G0 | denetim, ortak sözleşme, kıyas şeması | 3 / 3 | açık |
 | G1 | temel: eleman, çözücü, malzeme noktası, doğrusal parça | 8 / 8 | açık |
-| G2 | mekanik doğruluk: doğrusal olmama, burkulma, kabuk, yorulma ve kırılmanın başlangıcı | 7 / 24 | kapalı |
+| G2 | mekanik doğruluk: doğrusal olmama, burkulma, kabuk, yorulma ve kırılmanın başlangıcı | 8 / 24 | kapalı |
 | G3 | dinamik ve ölçek | 3 / 21 | kapalı |
 | G4 | akustik, aeroelastisite, ısı-yapı bağı | 0 / 15 | kapalı |
 | G5 | tasarım | 1 / 11 | kapalı |
 | G6 | tam doğrulama ve altı gösterim | 1 / 2 | kapalı |
 
-Önkoşulları bitmiş işler, planın sırasıyla: C04, C05, M02, M03, M06, S03, S04, C07.
+Önkoşulları bitmiş işler, planın sırasıyla: C04, C05, M02, M03, M06, S03, C07, S07.
 
 ## Denetimde koşulan iddialar
 
@@ -158,7 +158,7 @@ G3 · **PARTIAL** · önkoşul: C01, C02
 
 ## WP02 — High-performance Solvers & Numerical Linear Algebra
 
-4 PARTIAL, 3 EXISTING_VERIFIED.
+3 PARTIAL, 4 EXISTING_VERIFIED.
 
 ### S01 — Solver contract, matrix class ve residual
 
@@ -199,14 +199,14 @@ G2 · **PARTIAL** · önkoşul: S01, S02, C02
 
 ### S04 — Nonlinear Newton, line search ve continuation
 
-G2 · **PARTIAL** · önkoşul: S01, S02, M01
+G2 · **PARTIAL → EXISTING_VERIFIED** · önkoşul: S01, S02, M01
 
-- **Var:** Newton, çizgi araması, yük denetimi, yer değiştirme denetimi, yay uzunluğu, kritik noktanın bulunması, dal değiştirme, reddedilen adımda geri dönüş; parça modelinde adım denetimi, en küçük adımda açık bitiş ve limit yük; geriye dönük hata yükün 1e-6'sından büyük bir artığı artık bağışlamıyor.
-- **Eksik:** parça modelinde yay uzunluğu yok (geçmiş limit yükte bitiyor); güven bölgesi yöntemi yok.
-- **Bu programda:** Çöküş yükünde kütüphanenin iki hatası güvensiz yöndeydi ve düzeltildi: Newton, yükün %4–100'ü dengesizken adımı "yuvarlama düzeyi" diye kabul edebiliyordu; tam integralli hücrelerin çoğunda metalin çöküş yükü hiç yoktu. Hacim değişimi izdüşümüyle 22 durumda limit yük kapalı çözümün 0,998–1,020 katı. İzdüşümsüz H8 ve Q4 CalculiX ile 5e-7 içinde; izdüşümlü hücreler başka bir programla karşılaştırılmadı. Karar: PARTIAL.
-- Dilim: [FD_S04_limit_loads](../foundations/prereg/FD_S04_limit_loads.md)
-- Kod: `solvers/newton.py:newton`, `solvers/continuation.py:arc_length`, `solvers/continuation.py:locate_critical`, `fem/mesh/history.py:HistoryProblem`, `fem/mesh/part_history.py:PartHistory`
-- Test: `test_nonlinear_solvers.py`, `test_continuation_singular.py`, `test_bifurcation.py`, `test_history_newton.py`, `test_nonlinear_foundations.py`, `test_limit_loads.py`
+- **Var:** Newton, çizgi araması, yük denetimi, yer değiştirme denetimi, yay uzunluğu (ızgara, kabuk ve parça), kritik noktanın bulunması, dal değiştirme (ızgara), reddedilen adımda geri dönüş; parçada adım denetimi, limit yük ve ötesi, dallanma uyarısı, tekil teğette yön.
+- **Eksik:** güven bölgesi yöntemi (planda pilot olarak geçiyor, kabul ölçütünde yok); parçada dal izlenmiyor.
+- **Bu programda:** Parça modeli artık limit yükün ötesini izliyor: bir yükün katsayısı bilinmeyen olur, yay uzunluğuyla yol limit yükü aşıp arkasından iner. Basık kemerin 50 noktası kapalı çözümden en çok %1,1 ayrılıyor, akan çubuk 2e-12, lastik balonun en büyük basıncı %0,5, ideal metal boru limit basınçta duruyor (0,99999); aynı yer değiştirme verildiğinde CalculiX ile fark 4e-7. Yanından geçilen dallanma aralık olarak söyleniyor, dal izlenmiyor. Önceki dilimde Newton'un dengesiz adımı kabul etmesi ve hacmi kilitlenen hücrelerin limit yük tanımaması düzeltilmişti. Karar: PASS.
+- Dilim: [FD_S04_limit_loads](../foundations/prereg/FD_S04_limit_loads.md), [FD_S04_beyond](../foundations/prereg/FD_S04_beyond.md)
+- Kod: `solvers/newton.py:newton`, `solvers/continuation.py:arc_length`, `solvers/continuation.py:locate_critical`, `fem/mesh/history.py:HistoryProblem`, `fem/mesh/part_history.py:PartHistory`, `fem/mesh/part_history.py:Beyond`
+- Test: `test_beyond.py`, `test_limit_loads.py`, `test_nonlinear_solvers.py`, `test_continuation_singular.py`, `test_bifurcation.py`, `test_history_newton.py`, `test_nonlinear_foundations.py`
 - İddia: `history_newton`
 - Eski dilimler: SE3, SE8, SE10
 
@@ -383,12 +383,12 @@ G2 · **PARTIAL → EXISTING_VERIFIED** · önkoşul: T01, S05, T02
 
 G2 · **PARTIAL** · önkoşul: T02, T05, S04, C04
 
-- **Var:** Koiter katsayıları, kusurlu yapının en büyük yükü ve en kötü kusur, elastika (ızgara); kabukta orta dönmeler; yay uzunluğu (ızgara ve kabuk); genel ağda ve analiz dosyasında burkulma biçiminde sapma, akma ve büyük yer değiştirmeyle limit yük.
-- **Eksik:** parça modelinde yay uzunluğu yok (limit yükün ötesi görülmüyor); ölçülmüş sapma dosyadan okunamıyor; artık gerilme yok; ince kabuğun çökmesi yayımlanmış sonuçla karşılaştırılmadı.
-- **Bu programda:** Analiz dosyasındaki parça artık çiziminden sapabiliyor: burkulma biçiminde verilen bir sapmayla büyük yer değiştirmeli geçmiş, eğri parçanın taşıyamadığı yükte bitiyor ve bunun limit yük olduğunu söylüyor. Basık kemerin yayılması kapalı biçimin 0,990'ı, yana devrilmesi 0,971'i; sapmaya duyarlığın üssü 0,654 (kuram 2/3); eğri kolon CalculiX ile 2e-7 içinde. Karar: PARTIAL.
-- Dilim: [FD_T06_crooked_parts](../foundations/prereg/FD_T06_crooked_parts.md)
-- Kod: `fem/mesh/stability.py:deviated`, `fem/mesh/part_history.py:PartHistory`, `fem/koiter.py:PostBuckling`, `fem/imperfect.py:ImperfectStructure`, `fem/shell_nonlinear.py:NonlinearShell`
-- Test: `test_crooked_parts.py`, `test_imperfections.py`, `test_imperfection.py`, `test_imperfect_panel.py`, `test_cylinder.py`
+- **Var:** Koiter katsayıları, kusurlu yapının en büyük yükü ve en kötü kusur, elastika (ızgara); kabukta orta dönmeler; yay uzunluğu (ızgara, kabuk, parça); genel ağda ve analiz dosyasında burkulma biçiminde sapma, akma ve büyük yer değiştirmeyle limit yük ve ötesi.
+- **Eksik:** ölçülmüş sapma dosyadan okunamıyor; artık gerilme yok; ince kabuğun çökmesi yayımlanmış sonuçla karşılaştırılmadı.
+- **Bu programda:** Analiz dosyasındaki parça çiziminden sapabiliyor ve limit yükünün ötesine izlenebiliyor: basık kemerin yayılması kapalı biçimin 0,990'ı, yana devrilmesi 0,971'i, bütün yolu %1,1 içinde; sapmaya duyarlığın üssü 0,654 (kuram 2/3); eğri kolon ve kemerin limit yük ötesindeki noktaları CalculiX ile 4e-7 içinde; dallanma olan aralık söyleniyor. Karar: PARTIAL.
+- Dilim: [FD_T06_crooked_parts](../foundations/prereg/FD_T06_crooked_parts.md), [FD_S04_beyond](../foundations/prereg/FD_S04_beyond.md)
+- Kod: `fem/mesh/stability.py:deviated`, `fem/mesh/part_history.py:PartHistory`, `fem/mesh/part_history.py:Beyond`, `fem/koiter.py:PostBuckling`, `fem/imperfect.py:ImperfectStructure`, `fem/shell_nonlinear.py:NonlinearShell`
+- Test: `test_crooked_parts.py`, `test_beyond.py`, `test_imperfections.py`, `test_imperfection.py`, `test_imperfect_panel.py`, `test_cylinder.py`
 - İddia: `imperfection_sensitivity`, `imperfect_panel`
 - Eski dilimler: DY21, SD11, SD12
 

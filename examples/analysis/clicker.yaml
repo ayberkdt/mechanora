@@ -27,7 +27,7 @@ history:
   step: 0.2
   report: {at work: 1}
   large: true
-  beyond: {case: press, displacement: 2.2 mm, points: 50}
+  beyond: {case: press, displacement: 2 mm, points: 50}
 results:
   - {displacement: y, take: min}
   - {reaction: left}

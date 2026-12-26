@@ -853,23 +853,25 @@
   },
   "S04": {
    "before": "PARTIAL",
-   "now": "PARTIAL",
-   "has": "Newton, çizgi araması, yük denetimi, yer değiştirme denetimi, yay uzunluğu, kritik noktanın bulunması, dal değiştirme, reddedilen adımda geri dönüş; parça modelinde adım denetimi, en küçük adımda açık bitiş ve limit yük; geriye dönük hata yükün 1e-6'sından büyük bir artığı artık bağışlamıyor",
-   "missing": "parça modelinde yay uzunluğu yok (geçmiş limit yükte bitiyor); güven bölgesi yöntemi yok",
+   "now": "EXISTING_VERIFIED",
+   "has": "Newton, çizgi araması, yük denetimi, yer değiştirme denetimi, yay uzunluğu (ızgara, kabuk ve parça), kritik noktanın bulunması, dal değiştirme (ızgara), reddedilen adımda geri dönüş; parçada adım denetimi, limit yük ve ötesi, dallanma uyarısı, tekil teğette yön",
+   "missing": "güven bölgesi yöntemi (planda pilot olarak geçiyor, kabul ölçütünde yok); parçada dal izlenmiyor",
    "code": [
     "solvers/newton.py:newton",
     "solvers/continuation.py:arc_length",
     "solvers/continuation.py:locate_critical",
     "fem/mesh/history.py:HistoryProblem",
-    "fem/mesh/part_history.py:PartHistory"
+    "fem/mesh/part_history.py:PartHistory",
+    "fem/mesh/part_history.py:Beyond"
    ],
    "tests": [
+    "test_beyond.py",
+    "test_limit_loads.py",
     "test_nonlinear_solvers.py",
     "test_continuation_singular.py",
     "test_bifurcation.py",
     "test_history_newton.py",
-    "test_nonlinear_foundations.py",
-    "test_limit_loads.py"
+    "test_nonlinear_foundations.py"
    ],
    "claims": [
     "history_newton"
@@ -879,9 +881,9 @@
     "SE8",
     "SE10"
    ],
-   "slice": "FD_S04_limit_loads",
-   "decision": "PARTIAL",
-   "result": "Çöküş yükünde kütüphanenin iki hatası güvensiz yöndeydi ve düzeltildi: Newton, yükün %4–100'ü dengesizken adımı \"yuvarlama düzeyi\" diye kabul edebiliyordu; tam integralli hücrelerin çoğunda metalin çöküş yükü hiç yoktu. Hacim değişimi izdüşümüyle 22 durumda limit yük kapalı çözümün 0,998–1,020 katı. İzdüşümsüz H8 ve Q4 CalculiX ile 5e-7 içinde; izdüşümlü hücreler başka bir programla karşılaştırılmadı."
+   "slice": "FD_S04_limit_loads FD_S04_beyond",
+   "decision": "PASS",
+   "result": "Parça modeli artık limit yükün ötesini izliyor: bir yükün katsayısı bilinmeyen olur, yay uzunluğuyla yol limit yükü aşıp arkasından iner. Basık kemerin 50 noktası kapalı çözümden en çok %1,1 ayrılıyor, akan çubuk 2e-12, lastik balonun en büyük basıncı %0,5, ideal metal boru limit basınçta duruyor (0,99999); aynı yer değiştirme verildiğinde CalculiX ile fark 4e-7. Yanından geçilen dallanma aralık olarak söyleniyor, dal izlenmiyor. Önceki dilimde Newton'un dengesiz adımı kabul etmesi ve hacmi kilitlenen hücrelerin limit yük tanımaması düzeltilmişti."
   },
   "M05": {
    "before": "PARTIAL",
@@ -1037,17 +1039,19 @@
   "T06": {
    "before": "PARTIAL",
    "now": "PARTIAL",
-   "has": "Koiter katsayıları, kusurlu yapının en büyük yükü ve en kötü kusur, elastika (ızgara); kabukta orta dönmeler; yay uzunluğu (ızgara ve kabuk); genel ağda ve analiz dosyasında burkulma biçiminde sapma, akma ve büyük yer değiştirmeyle limit yük",
-   "missing": "parça modelinde yay uzunluğu yok (limit yükün ötesi görülmüyor); ölçülmüş sapma dosyadan okunamıyor; artık gerilme yok; ince kabuğun çökmesi yayımlanmış sonuçla karşılaştırılmadı",
+   "has": "Koiter katsayıları, kusurlu yapının en büyük yükü ve en kötü kusur, elastika (ızgara); kabukta orta dönmeler; yay uzunluğu (ızgara, kabuk, parça); genel ağda ve analiz dosyasında burkulma biçiminde sapma, akma ve büyük yer değiştirmeyle limit yük ve ötesi",
+   "missing": "ölçülmüş sapma dosyadan okunamıyor; artık gerilme yok; ince kabuğun çökmesi yayımlanmış sonuçla karşılaştırılmadı",
    "code": [
     "fem/mesh/stability.py:deviated",
     "fem/mesh/part_history.py:PartHistory",
+    "fem/mesh/part_history.py:Beyond",
     "fem/koiter.py:PostBuckling",
     "fem/imperfect.py:ImperfectStructure",
     "fem/shell_nonlinear.py:NonlinearShell"
    ],
    "tests": [
     "test_crooked_parts.py",
+    "test_beyond.py",
     "test_imperfections.py",
     "test_imperfection.py",
     "test_imperfect_panel.py",
@@ -1062,9 +1066,9 @@
     "SD11",
     "SD12"
    ],
-   "slice": "FD_T06_crooked_parts",
+   "slice": "FD_T06_crooked_parts FD_S04_beyond",
    "decision": "PARTIAL",
-   "result": "Analiz dosyasındaki parça artık çiziminden sapabiliyor: burkulma biçiminde verilen bir sapmayla büyük yer değiştirmeli geçmiş, eğri parçanın taşıyamadığı yükte bitiyor ve bunun limit yük olduğunu söylüyor. Basık kemerin yayılması kapalı biçimin 0,990'ı, yana devrilmesi 0,971'i; sapmaya duyarlığın üssü 0,654 (kuram 2/3); eğri kolon CalculiX ile 2e-7 içinde."
+   "result": "Analiz dosyasındaki parça çiziminden sapabiliyor ve limit yükünün ötesine izlenebiliyor: basık kemerin yayılması kapalı biçimin 0,990'ı, yana devrilmesi 0,971'i, bütün yolu %1,1 içinde; sapmaya duyarlığın üssü 0,654 (kuram 2/3); eğri kolon ve kemerin limit yük ötesindeki noktaları CalculiX ile 4e-7 içinde; dallanma olan aralık söyleniyor."
   },
   "C07": {
    "before": "PARTIAL",
