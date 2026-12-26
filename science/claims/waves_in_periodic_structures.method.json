@@ -46,10 +46,16 @@
    "symbol": "toporlogy.fem.bloch.PeriodicCell.count"
   },
   {
+   "symbol": "toporlogy.fem.bloch.PeriodicCell.phase_slopes"
+  },
+  {
    "symbol": "toporlogy.fem.bloch.PeriodicCell.group_velocity"
   },
   {
    "symbol": "toporlogy.fem.bloch.PeriodicCell.path"
+  },
+  {
+   "symbol": "toporlogy.fem.bloch.PeriodicCell.phase_fields"
   },
   {
    "symbol": "toporlogy.fem.bloch.PeriodicCell.speed_limit"
@@ -65,6 +71,12 @@
   },
   {
    "symbol": "toporlogy.fem.bloch.WaveNumbers.travelling"
+  },
+  {
+   "symbol": "toporlogy.optimization.band_gap.RelativeBandGap.sided"
+  },
+  {
+   "symbol": "toporlogy.optimization.band_gap.RelativeBandGap.waves"
   }
  ],
  "citations": [

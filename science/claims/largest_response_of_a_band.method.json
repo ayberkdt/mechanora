@@ -13,7 +13,13 @@
    "symbol": "toporlogy.fem.resonance.half_power"
   },
   {
+   "symbol": "toporlogy.fem.resonance.over_scatter"
+  },
+  {
    "symbol": "toporlogy.fem.resonance.resonances"
+  },
+  {
+   "symbol": "toporlogy.fem.resonance.scattered_peak"
   },
   {
    "symbol": "toporlogy.fem.resonance.separation"
@@ -92,12 +98,6 @@
   },
   {
    "symbol": "toporlogy.solvers.dynamic_stiffness.DynamicStiffness.moduli"
-  },
-  {
-   "symbol": "toporlogy.solvers.dynamic_stiffness.DynamicStiffness.matrix"
-  },
-  {
-   "symbol": "toporlogy.solvers.dynamic_stiffness.DynamicStiffness.rate"
   }
  ],
  "citations": [],

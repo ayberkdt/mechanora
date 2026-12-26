@@ -1,0 +1,83 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.claims.response_of_a_part",
+ "summary": "f_c'(K_c - s M_c)^-1 f_c <= sum f_j^2 / (l_j - s) <= f_b'(K_b - s M_b)^-1 f_b where both pencils count the same frequencies below s; the damped response of a whole band from a linear programme over the unknown weights",
+ "implementations": [
+  {
+   "symbol": "toporlogy.fem.pixel_structure.box_sides"
+  },
+  {
+   "symbol": "toporlogy.fem.pixel_response.part_peak"
+  },
+  {
+   "symbol": "toporlogy.fem.pixel_response.part_response"
+  },
+  {
+   "symbol": "toporlogy.fem.pixel_structure.PixelStructure.from_grid"
+  },
+  {
+   "symbol": "toporlogy.fem.pixel_structure.PixelStructure.bounding"
+  },
+  {
+   "symbol": "toporlogy.fem.pixel_structure.PixelStructure.conforming"
+  },
+  {
+   "symbol": "toporlogy.fem.pixel_structure.PixelStructure.frequencies"
+  },
+  {
+   "symbol": "toporlogy.fem.pixel_structure.PixelStructure.clear"
+  },
+  {
+   "symbol": "toporlogy.fem.pixel_response.PixelLoad.patch"
+  },
+  {
+   "symbol": "toporlogy.solvers.moment_bounds.MomentBounds.largest"
+  }
+ ],
+ "citations": [],
+ "conditions": [
+  {
+   "id": "A.response_of_a_part_1",
+   "kind": "analytic",
+   "description": "linear",
+   "checker": null
+  },
+  {
+   "id": "A.response_of_a_part_2",
+   "kind": "analytic",
+   "description": "one loss factor or damping ratio for all modes",
+   "checker": null
+  },
+  {
+   "id": "A.response_of_a_part_3",
+   "kind": "analytic",
+   "description": "supports and loads on whole sides of pixels",
+   "checker": null
+  }
+ ],
+ "limitations": [
+  "Shown for: rods, cantilevers, plates with holes, a sandwich, a bar in space; up to three resonances in a band. Not shown: Damping that differs between materials, carried masses, the motion of a single point. No measured response was compared. The literature was not searched for the two theorems."
+ ],
+ "required_claims": [
+  {
+   "claim_id": "toporlogy.claims.response_of_a_part#main",
+   "proposition": "The natural frequencies of a part made of pixels and its largest response in a band of frequencies are enclosed for the part itself, not for a mesh of it.",
+   "scope": {
+    "check": {
+     "set": [
+      "test_pixel_structure.py::test_ps1_membranes_and_boxes_against_closed_forms",
+      "test_pixel_structure.py::test_ps3_bands_without_a_resonance",
+      "test_part_response.py::test_pr4_peaks_of_the_rod[damping0]",
+      "test_part_response.py::test_pr4_peaks_of_the_rod[damping1]",
+      "test_part_response.py::test_pr4_peaks_of_the_rod[damping2]",
+      "test_part_response.py::test_pr9_absolute_acceleration",
+      "test_part_response.py::test_pr6_from_the_base_to_the_tip"
+     ]
+    }
+   },
+   "requirement": {
+    "kind": "code_test"
+   }
+  }
+ ]
+}

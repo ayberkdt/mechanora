@@ -9,6 +9,16 @@
    "scipy": "1.12.0",
    "torch": "2.2.2+cu121",
    "neml": "1.5.4",
+   "commit": "292499e"
+  },
+  {
+   "date": "2026-12-26",
+   "python": "3.11.18",
+   "system": "Linux",
+   "numpy": "1.26.4",
+   "scipy": "1.12.0",
+   "torch": "2.2.2+cu121",
+   "neml": "1.5.4",
    "commit": "2ee7a1a"
   },
   {
@@ -29,7 +39,7 @@
    "scipy": "1.12.0",
    "torch": "2.2.2+cu121",
    "neml": "1.5.4",
-   "commit": "2f54e36"
+   "commit": "6eaf5d0"
   },
   {
    "date": "2026-12-26",
@@ -39,7 +49,7 @@
    "scipy": "1.12.0",
    "torch": "2.2.2+cu121",
    "neml": "1.5.4",
-   "commit": "6eaf5d0"
+   "commit": "2f54e36"
   }
  ],
  "claims": [
@@ -2234,6 +2244,226 @@
      "used": ""
     }
    ],
+   "gaps": [],
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
+  },
+  {
+   "id": "gap_of_a_medium_of_pixels",
+   "statement": "The gap between two bands of a periodic medium made of pixels is enclosed for the medium itself, not for a mesh of it, and for all wave vectors.",
+   "equation": "Z(moments of u) <= a(u, u) - s b(u, u) on every pixel: the medium has no more waves below sqrt(s) than the sum of the Z has negative eigenvalues; conforming elements count from the other side; boxes of phases as in a Taylor formula with bounded rest",
+   "written_in": "research/01_certified_band_gaps/THEORY.md",
+   "assumptions": [
+    "linear, without losses",
+    "constant materials in every pixel or voxel, or holes"
+   ],
+   "code": [
+    "toporlogy.fem.pixel_medium",
+    "toporlogy.solvers.phase_cover"
+   ],
+   "evidence": [
+    {
+     "test": "tests/toporlogy/test_medium_bands.py::test_mb1_the_inequality_holds_for_every_function_on_a_pixel",
+     "kind": "internal_oracle",
+     "shows": "least eigenvalue of right side minus left side over a fine space on six pixels",
+     "number": "-2e-13",
+     "record": "docs/foundations/prereg/RB1_medium_bands.md",
+     "cases": [],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_medium_bands.py::test_mb3_uniform_media",
+     "kind": "analytic",
+     "shows": "plane waves in the plane and in space: largest distance of the lower bound with 8 pixels a side",
+     "number": "2.7e-3",
+     "record": "docs/foundations/prereg/RB1_medium_bands.md",
+     "cases": [],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_medium_bands.py::test_mb4_layered_media",
+     "kind": "analytic",
+     "shows": "waves in layers: largest distance of the lower bound with 8 pixels",
+     "number": "3.5e-3",
+     "record": "docs/foundations/prereg/RB1_medium_bands.md",
+     "cases": [],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_medium_bands.py::test_pc1_random_pencils_against_a_search",
+     "kind": "internal_oracle",
+     "shows": "proofs for random pencils against a search over all phases, all on the right side",
+     "number": "36",
+     "record": "docs/foundations/prereg/RB1_medium_bands.md",
+     "cases": [],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_medium_bands.py::test_pc6_the_example_of_hoang_plum_and_wieners",
+     "kind": "published",
+     "shows": "third eigenvalue of the example proven in 2009, where 17.26 was computed",
+     "number": "17.2676",
+     "record": "docs/foundations/prereg/RB1_medium_bands.md",
+     "cases": [],
+     "study": "",
+     "shares": null
+    }
+   ],
+   "scope": "two materials or holes, square and skew cells, cells of up to 1024 pixels and 216 voxels",
+   "not_shown": "Rounding errors beyond the margins: no interval arithmetic. Nothing about priority: a certified gap in three dimensions was published before (research/01_certified_band_gaps/PRIOR_ART.md). With corners the bounds close slowly.",
+   "sources": [
+    {
+     "key": "hoang_plum_wieners_2009",
+     "read": "parts read",
+     "used": ""
+    },
+    {
+     "key": "carstensen_ern_puttkammer_2021",
+     "read": "abstract only",
+     "used": ""
+    }
+   ],
+   "gaps": [],
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
+  },
+  {
+   "id": "cells_designed_where_the_gap_is_narrowest",
+   "statement": "The design response for a band gap can be taken at the wave vectors where the bands of the present design come closest, and from bounds of the medium instead of its mesh; its derivatives agree with differences.",
+   "equation": "gap(x) = min over phi, psi of 2(w_(n+1)(psi) - w_n(phi))/(w_(n+1)(psi) + w_n(phi)); its derivative is that at the minimisers (Danskin)",
+   "written_in": "docs/foundations/prereg/RB2_critical_phases.md",
+   "assumptions": [
+    "linear, without losses",
+    "extrema of the bands that the grid of 8 x 8 phases leads to"
+   ],
+   "code": [
+    "toporlogy.optimization.band_gap",
+    "toporlogy.fem.pixel_medium",
+    "toporlogy.solvers.phase_cover"
+   ],
+   "evidence": [
+    {
+     "test": "tests/toporlogy/test_critical_phases.py::test_cr2_derivatives",
+     "kind": "gradient",
+     "shows": "derivative with phases looked for again and bounds of the medium against differences, worst",
+     "number": "1.6e-5",
+     "record": "docs/foundations/prereg/RB2_critical_phases.md",
+     "cases": [
+      "False",
+      "True"
+     ],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_critical_phases.py::test_cr1_critical_phases_against_a_search",
+     "kind": "internal_oracle",
+     "shows": "what the edges of the irreducible zone miss of an extremum, where critical phases miss 1e-6",
+     "number": "3.9 %",
+     "record": "docs/foundations/prereg/RB2_critical_phases.md",
+     "cases": [],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_critical_phases.py::test_cr3_the_value_with_bounds_is_a_bound",
+     "kind": "internal_oracle",
+     "shows": "value with bounds for a cell whose medium has 0.041 to 0.054 and whose mesh has 0.0885",
+     "number": "0.0295",
+     "record": "docs/foundations/prereg/RB2_critical_phases.md",
+     "cases": [],
+     "study": "",
+     "shares": null
+    }
+   ],
+   "scope": "square cells of 8 x 8 to 16 x 16 pixels, two materials",
+   "not_shown": "The search is a heuristic; the proof comes at the end (gap_of_a_medium_of_pixels). That such designs are better, and not only more honest, is a matter of statistics: research/01_certified_band_gaps/RESULTS.md, E4.",
+   "sources": [],
+   "gaps": [],
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
+  },
+  {
+   "id": "response_of_a_part",
+   "statement": "The natural frequencies of a part made of pixels and its largest response in a band of frequencies are enclosed for the part itself, not for a mesh of it.",
+   "equation": "f_c'(K_c - s M_c)^-1 f_c <= sum f_j^2 / (l_j - s) <= f_b'(K_b - s M_b)^-1 f_b where both pencils count the same frequencies below s; the damped response of a whole band from a linear programme over the unknown weights",
+   "written_in": "research/02_certified_peaks/THEORY.md",
+   "assumptions": [
+    "linear",
+    "one loss factor or damping ratio for all modes",
+    "supports and loads on whole sides of pixels"
+   ],
+   "code": [
+    "toporlogy.fem.pixel_structure",
+    "toporlogy.fem.pixel_response",
+    "toporlogy.solvers.moment_bounds"
+   ],
+   "evidence": [
+    {
+     "test": "tests/toporlogy/test_pixel_structure.py::test_ps1_membranes_and_boxes_against_closed_forms",
+     "kind": "analytic",
+     "shows": "order of the lower bound of six frequencies of a membrane held all round",
+     "number": "3.99",
+     "record": "docs/foundations/prereg/RB3_finite_parts.md",
+     "cases": [],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_pixel_structure.py::test_ps3_bands_without_a_resonance",
+     "kind": "internal_oracle",
+     "shows": "bands without a natural frequency that were recognised, none wrong",
+     "number": "52 of 52",
+     "record": "docs/foundations/prereg/RB3_finite_parts.md",
+     "cases": [],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_part_response.py::test_pr4_peaks_of_the_rod",
+     "kind": "analytic",
+     "shows": "exact peaks of a damped rod: the upper bound lies above them by at most",
+     "number": "1.9 %",
+     "record": "docs/foundations/prereg/RB4_part_response.md",
+     "cases": [
+      "damping0",
+      "damping1",
+      "damping2"
+     ],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_part_response.py::test_pr9_absolute_acceleration",
+     "kind": "analytic",
+     "shows": "a rod on a moving base, with and without a scatter of the modulus: at most above",
+     "number": "1.8 %",
+     "record": "docs/foundations/prereg/RB5_parts_in_studies.md",
+     "cases": [],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_part_response.py::test_pr6_from_the_base_to_the_tip",
+     "kind": "internal_oracle",
+     "shows": "first peak of a cantilever by 8 x 2 elements with 4 nodes, too low by",
+     "number": "11 %",
+     "record": "docs/foundations/prereg/RB4_part_response.md",
+     "cases": [],
+     "study": "",
+     "shares": null
+    }
+   ],
+   "scope": "rods, cantilevers, plates with holes, a sandwich, a bar in space; up to three resonances in a band",
+   "not_shown": "Damping that differs between materials, carried masses, the motion of a single point. No measured response was compared. The literature was not searched for the two theorems.",
+   "sources": [],
    "gaps": [],
    "state": "grounded",
    "label": "VERIFIED in its scope",

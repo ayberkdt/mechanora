@@ -1,0 +1,119 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.claims.cells_designed_where_the_gap_is_narrowest",
+ "summary": "gap(x) = min over phi, psi of 2(w_(n+1)(psi) - w_n(phi))/(w_(n+1)(psi) + w_n(phi)); its derivative is that at the minimisers (Danskin)",
+ "implementations": [
+  {
+   "symbol": "toporlogy.optimization.band_gap.edges"
+  },
+  {
+   "symbol": "toporlogy.fem.pixel_medium.bounding_element"
+  },
+  {
+   "symbol": "toporlogy.solvers.phase_cover.cover_phases"
+  },
+  {
+   "symbol": "toporlogy.optimization.band_gap.RelativeBandGap.sided"
+  },
+  {
+   "symbol": "toporlogy.optimization.band_gap.RelativeBandGap.waves"
+  },
+  {
+   "symbol": "toporlogy.fem.pixel_medium.PixelMedium.with_fields"
+  },
+  {
+   "symbol": "toporlogy.fem.pixel_medium.PixelMedium.bounding"
+  },
+  {
+   "symbol": "toporlogy.fem.pixel_medium.PixelMedium.conforming"
+  },
+  {
+   "symbol": "toporlogy.fem.pixel_medium.PixelMedium.slopes"
+  },
+  {
+   "symbol": "toporlogy.fem.pixel_medium.PixelMedium.symmetry"
+  },
+  {
+   "symbol": "toporlogy.fem.pixel_medium.PixelMedium.bands"
+  },
+  {
+   "symbol": "toporlogy.fem.pixel_medium.PixelMedium.gap"
+  },
+  {
+   "symbol": "toporlogy.solvers.phase_cover.PhaseCover.centres"
+  },
+  {
+   "symbol": "toporlogy.solvers.phase_cover.PhaseCover.complete"
+  },
+  {
+   "symbol": "toporlogy.solvers.phase_cover.PhaseFamily.with_kinds"
+  },
+  {
+   "symbol": "toporlogy.solvers.phase_cover.PhaseFamily.local"
+  },
+  {
+   "symbol": "toporlogy.solvers.phase_cover.PhaseFamily.pencil"
+  },
+  {
+   "symbol": "toporlogy.solvers.phase_cover.PhaseFamily.negative"
+  },
+  {
+   "symbol": "toporlogy.solvers.phase_cover.PhaseFamily.lowest"
+  },
+  {
+   "symbol": "toporlogy.solvers.phase_cover.PhaseFamily.counted"
+  },
+  {
+   "symbol": "toporlogy.solvers.phase_cover.PhaseFamily.extremum"
+  },
+  {
+   "symbol": "toporlogy.solvers.phase_cover.PhaseFamily.constants"
+  },
+  {
+   "symbol": "toporlogy.solvers.phase_cover.PhaseFamily.slopes"
+  },
+  {
+   "symbol": "toporlogy.solvers.phase_cover.PhaseFamily.stays_below"
+  },
+  {
+   "symbol": "toporlogy.solvers.phase_cover.PhaseFamily.stays_above"
+  }
+ ],
+ "citations": [],
+ "conditions": [
+  {
+   "id": "A.cells_designed_where_the_gap_is_narrowest_1",
+   "kind": "analytic",
+   "description": "linear, without losses",
+   "checker": null
+  },
+  {
+   "id": "A.cells_designed_where_the_gap_is_narrowest_2",
+   "kind": "analytic",
+   "description": "extrema of the bands that the grid of 8 x 8 phases leads to",
+   "checker": null
+  }
+ ],
+ "limitations": [
+  "Shown for: square cells of 8 x 8 to 16 x 16 pixels, two materials. Not shown: The search is a heuristic; the proof comes at the end (gap_of_a_medium_of_pixels). That such designs are better, and not only more honest, is a matter of statistics: research/01_certified_band_gaps/RESULTS.md, E4."
+ ],
+ "required_claims": [
+  {
+   "claim_id": "toporlogy.claims.cells_designed_where_the_gap_is_narrowest#main",
+   "proposition": "The design response for a band gap can be taken at the wave vectors where the bands of the present design come closest, and from bounds of the medium instead of its mesh; its derivatives agree with differences.",
+   "scope": {
+    "check": {
+     "set": [
+      "test_critical_phases.py::test_cr2_derivatives[False]",
+      "test_critical_phases.py::test_cr2_derivatives[True]",
+      "test_critical_phases.py::test_cr1_critical_phases_against_a_search",
+      "test_critical_phases.py::test_cr3_the_value_with_bounds_is_a_bound"
+     ]
+    }
+   },
+   "requirement": {
+    "kind": "code_test"
+   }
+  }
+ ]
+}
