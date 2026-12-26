@@ -39,7 +39,7 @@ from __future__ import annotations
 import math
 from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, TypeVar
 
 import numpy as np
 import scipy.optimize as sopt
@@ -50,10 +50,11 @@ from toporlogy.references import cite
 from toporlogy.solvers.enclosure import Arc, BandMaximum, largest_over
 from toporlogy.solvers.nonlinear_eigen import DampedPoles, damped_poles, zeros_near
 
-__all__ = ["ORDERS", "ResonanceReport", "ScatteredPeak", "band_peak", "damping_from_width", "half_power", "resonances",
-           "scattered_peak", "separation"]
+__all__ = ["ORDERS", "ResonanceReport", "ScatteredPeak", "band_peak", "damping_from_width", "half_power",
+           "over_scatter", "resonances", "scattered_peak", "separation"]
 
 ORDERS = {"displacement": 0, "velocity": 1, "acceleration": 2}
+_P = TypeVar("_P")
 
 
 def _enough(fr: FrequencyResponse, hi: float, reach: float, k: int | None) -> int:
@@ -155,23 +156,28 @@ def scattered_peak(fr: FrequencyResponse, forces: Any, places: Any, lo: float, h
         raise ValueError("with this damping another modulus is not another frequency: loss factors (StructuralLoss) or "
                          "damping ratios are required")
     nominal = band_peak(fr, forces, places, lo, hi, kind, k, corrections, rtol, base)
-    n = ORDERS[kind]
     load, rigid = _loaded(fr, forces, places, base)
     rest = rigid if kind == "acceleration" else 0.0 * rigid
-    found = []
-    if n == 2:                                                                           # the scale drops out: one band
-        p = _largest(fr, load, places, lo / math.sqrt(b), hi / math.sqrt(a), 2, rest, k, corrections, rtol)
-        s = min(max((lo / p.at) ** 2, a), b)
-        found.append((1.0, p, s))
-    else:
-        p = _largest(fr, load, places, lo / math.sqrt(a), hi / math.sqrt(a), n, rest, k, corrections, rtol)
-        found.append((a ** (0.5 * n - 1.0), p, a))
-        if b > a:
-            p = _largest(fr, load, places, lo / math.sqrt(b), lo / math.sqrt(a), 2, rest, k, corrections, rtol)
-            found.append((lo ** (n - 2.0), p, (lo / p.at) ** 2))
+    found = over_scatter(lambda c, d, n: _largest(fr, load, places, c, d, n, rest, k, corrections, rtol), lo, hi,
+                         (a, b), ORDERS[kind])
     c, p, s = max(found, key=lambda f: f[0] * f[1].value)
+    s = min(max(s if math.isfinite(s) else (lo / p.at) ** 2, a), b)
     return ScatteredPeak(c * p.value, p.at * math.sqrt(s), s, max(f[0] * f[1].lower for f in found),
                          max(f[0] * f[1].upper for f in found), (nominal.lower, nominal.upper))
+
+
+def over_scatter(peak: Callable[[float, float, int], _P], lo: float, hi: float, scatter: tuple[float, float],
+                 order: int) -> list[tuple[float, _P, float]]:
+    """Law of the module notes: the largest ω^order |H| for all moduli in ``scatter`` is the largest (factor)·(peak)
+    in the list of (factor, peak, multiple of the modulus); ``peak(lo, hi, order)`` belongs to the nominal modulus.
+    The multiple is nan where it depends on the place ω′ of the peak: (lo/ω′)², within the scatter."""
+    a, b = scatter
+    if order == 2:                                                                       # the scale drops out: one band
+        return [(1.0, peak(lo / math.sqrt(b), hi / math.sqrt(a), 2), math.nan if b > a else a)]
+    out = [(a ** (0.5 * order - 1.0), peak(lo / math.sqrt(a), hi / math.sqrt(a), order), a)]
+    if b > a:
+        out.append((lo ** (order - 2.0), peak(lo / math.sqrt(b), lo / math.sqrt(a), 2), math.nan))
+    return out
 
 
 def _guesses(fr: FrequencyResponse, e: ModalExpansion) -> np.ndarray:

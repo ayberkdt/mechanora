@@ -73,6 +73,7 @@ class PixelStructure:
             there = pixels[:, axis] == end * (n[axis] - 1)
             self._held[there, 2 * axis + end] |= mask[tuple(np.delete(pixels[there], axis, axis=1).T)]
         self._families: dict[tuple[str, float], PhaseFamily] = {}
+        self._gone: dict[int, np.ndarray] = {}                                       # unknowns that are held, by pencil
 
     # ------------------------------------------------------------------------------------------------ pencils
     def _family(self, K: np.ndarray, M: np.ndarray, dofs: np.ndarray, off: np.ndarray) -> PhaseFamily:
@@ -85,8 +86,10 @@ class PixelStructure:
             Ks[i][:, gone], Ms[i][:, gone] = 0.0, 0.0
             Ks[i][gone, gone] = float(np.trace(K[kinds[i, 0]])) / K.shape[1]
         ne, nl = dofs.shape
-        return PhaseFamily(Ks, Ms, kind, dofs, np.zeros((ne, nl, 1)), np.zeros((1, 1, nl, nl)),
-                           np.zeros((int(dofs.max()) + 1, 1)))
+        F = PhaseFamily(Ks, Ms, kind, dofs, np.zeros((ne, nl, 1)), np.zeros((1, 1, nl, nl)),
+                        np.zeros((int(dofs.max()) + 1, 1)))
+        self._gone[id(F)] = off
+        return F
 
     def bounding(self, limit: float) -> PhaseFamily:
         """The pencil whose eigenvalues up to ``limit`` (a square of a frequency) are not above those of the part."""
