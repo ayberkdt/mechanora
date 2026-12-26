@@ -98,8 +98,8 @@ def register_waves() -> None:
                 E2, rho2 = np.zeros(int(np.prod(d.shape))), np.zeros(int(np.prod(d.shape)))
                 E2[act], rho2[act] = E, rho
                 nu = float(ctx.material["nu"])
-                m = PixelMedium(E2.reshape(d.shape), rho2.reshape(d.shape), D_iso(nu) if d.dim == 3 else D_plane_stress(nu),
-                                np.diag(size))
+                stiff = D_iso(nu) if d.dim == 3 else D_plane_stress(nu)
+                m = PixelMedium(E2.reshape(d.shape), rho2.reshape(d.shape), stiff, np.diag(size))
                 rec["medium"] = _enclosed(m, n, float(tol), int(most))
                 rec["summary"] += "; of the medium itself: " + rec["medium"]["summary"]
             if folder is not None:

@@ -332,6 +332,25 @@ class PhaseFamily:
                 return out
         raise RuntimeError(f"the {q} lowest eigenvalues and the counts do not agree")
 
+    def extremum(self, W: PhaseWaves, k: int, lowest: bool, w: float = 1.0, tol: float = 1e-4, most: int = 8,
+                 reach: float = 1.0) -> PhaseWaves:
+        """From the phases of ``W`` along the slopes of λ_{k+1} to a phase next to them where it is lowest or highest,
+        with ``most`` solutions and not farther than ``reach``: a search, not a proof."""
+        sign, best, near = (1.0 if lowest else -1.0), W, W
+
+        def value(p: np.ndarray) -> tuple[float, np.ndarray]:
+            nonlocal best, near
+            if not (np.array_equal(p, W.phase) and W._turn.size):
+                near = self.lowest(p, len(W.lam), w, near, tol)
+            lam = float(near.lam[k])
+            if sign * lam < sign * best.lam[k]:
+                best = near
+            slopes = self.slopes(near, slice(k, k + 1), lam)
+            return sign * lam, sign * np.array([float(g[0, 0].real) for g in slopes])
+        sopt.minimize(value, W.phase, jac=True, method="L-BFGS-B", bounds=[(v - reach, v + reach) for v in W.phase],
+                      options={"maxiter": most, "maxfun": most, "ftol": 1e-13})
+        return best
+
     # ------------------------------------------------------------------------------------------------ constants
     def constants(self, w: float, s: float, h: Any = 1.0) -> tuple[float, float, float, float]:
         """(c_N, c_E, μ, c₃) of the module notes for E = K/w + wM, N = K − sM and the box |δ_j| ≤ ``h``_j."""
@@ -520,7 +539,9 @@ def cover_phases(family: PhaseFamily, n: int, above: bool, tol: float = 0.01, ta
         look(np.pi * np.array(c, float))
     typical = [look(p) for p in np.random.default_rng(0).uniform(-np.pi, np.pi, (m + 2, m))]
     if target is None:
-        _followed(family, min(typical, key=lambda W: sign * float(W.lam[k])), k, sign, look)
+        W = family.extremum(min(typical, key=lambda W: sign * float(W.lam[k])), k, sign > 0.0, w, exact)
+        if sign * W.lam[k] < sign * best:
+            best, at = float(W.lam[k]), W.phase
     start = _typical_start(typical, wanted(), test) if start is None else int(start)
     half = 0.5 * math.pi / start
     done: list[_Box] = []
@@ -568,20 +589,6 @@ def cover_phases(family: PhaseFamily, n: int, above: bool, tol: float = 0.01, ta
                 halves.pop()                                                            # one is the image of the other
             stack += [(b, last) for b in halves]
     return result(True)
-
-
-def _followed(family: PhaseFamily, W: PhaseWaves, k: int, sign: float, look: Any) -> None:
-    """From the phases of W to an extremum of λ_{k+1} next to them, by its slopes; ``look`` remembers the best."""
-    near = W
-
-    def value(p: np.ndarray) -> tuple[float, np.ndarray]:
-        nonlocal near
-        near = look(p, near)
-        lam = float(near.lam[k])
-        G = family.slopes(near, slice(k, k + 1), lam)
-        return sign * lam, sign * np.array([float(g[0, 0].real) for g in G])
-    sopt.minimize(value, W.phase, jac=True, method="L-BFGS-B", options={"maxiter": 6, "maxfun": 8},
-                  bounds=[(v - 1.0, v + 1.0) for v in W.phase])
 
 
 def _typical_start(waves: list[PhaseWaves], s: float, test: Any) -> int:

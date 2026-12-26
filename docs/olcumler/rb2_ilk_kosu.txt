@@ -1,0 +1,48 @@
+CR1 (seed, n, phases, solutions; missed below and above the gap: critical, edges) [(np.float64(0.0), np.float64(2.0), np.float64(2.0), np.float64(44.0), np.float64(0.0), np.float64(0.0), np.float64(0.00822), np.float64(0.0)), (np.float64(1.0), np.float64(2.0), np.float64(5.0), np.float64(68.0), np.float64(-0.0), np.float64(0.0), np.float64(0.02686), np.float64(0.02048)), (np.float64(3.0), np.float64(2.0), np.float64(5.0), np.float64(81.0), np.float64(0.0), np.float64(-0.0), np.float64(0.00986), np.float64(0.01187)), (np.float64(0.0), np.float64(3.0), np.float64(2.0), np.float64(44.0), np.float64(0.0), np.float64(-0.0), np.float64(0.0392), np.float64(0.00044)), (np.float64(2.0), np.float64(3.0), np.float64(3.0), np.float64(45.0), np.float64(-0.0), np.float64(0.0), np.float64(0.0), np.float64(0.0)), (np.float64(1.0), np.float64(5.0), np.float64(7.0), np.float64(75.0), np.float64(-0.0), np.float64(-0.0), np.float64(0.00356), np.float64(0.0004)), (np.float64(3.0), np.float64(5.0), np.float64(7.0), np.float64(72.0), np.float64(0.0), np.float64(0.0), np.float64(0.00693), np.float64(0.0)), (np.float64(4.0), np.float64(4.0), np.float64(4.0), np.float64(54.0), np.float64(-0.0), np.float64(0.0), np.float64(0.01774), np.float64(0.01215))]
+.CR2 bounds False (n, critical, value, derivative, difference / derivative - 1) [(2, False, 0.19481477375788653, -0.8957182783775068, -1.871272692355319e-09), (2, True, 0.05024365918392354, -0.5734216970016988, 0.00032955172187265624), (3, False, 0.12369402708990676, 0.11894976182854317, -3.96668464741623e-09), (3, True, -0.027130417694847697, -0.018274787017712152, 4.6014751053924385e-07), (2, False, 0.35363869650741225, 0.6697004505353008, -2.0202278738779e-09), (2, True, 0.028852332996614195, 0.7782089582480307, -0.0012611080633023741)]
+FCR2 bounds True (n, critical, value, derivative, difference / derivative - 1) [(2, False, 0.1831713014045467, -0.8278898398259806, -6.986848766210585e-09), (2, True, 0.04849245525795756, -0.5173423345767852, 0.023715316667112685), (3, False, 0.11564412988956901, 0.13113248381950354, -4.069713466225977e-08), (3, True, -0.024272834325538284, -0.012604766487207125, 0.16036838393306585), (2, False, 0.33232572920112685, 0.6377820627129703, 1.903857316243318e-08), (2, True, 0.031159758808629444, 0.7476375260312363, 0.07365860515327771)]
+FCR3 (n, value with bounds, medium between, value of the mesh) [(2, -0.0195, np.float64(-0.0085), np.float64(0.0058), -0.014), (2, -0.0245, np.float64(-0.0239), np.float64(-0.0236), -0.0279), (3, -0.0755, np.float64(-0.069), np.float64(-0.0606), -0.0545), (3, -0.0757, np.float64(-0.0749), np.float64(-0.0746), -0.0868), (5, 0.0297, np.float64(0.0409), np.float64(0.0536), 0.0886), (4, -0.0619, np.float64(-0.0612), np.float64(-0.0609), -0.081)]
+.CR5 values [0.02466506677845707, 0.22870233828741238, 0.3513382776822762]
+.
+=================================== FAILURES ===================================
+_________________________ test_cr2_derivatives[False] __________________________
+tests/toporlogy/test_critical_phases.py:97: in test_cr2_derivatives
+    assert max(abs(v[4]) for v in out if not v[1]) <= 1e-6 and max(abs(v[4]) for v in out if v[1]) <= 1e-3
+E   assert (3.96668464741623e-09 <= 1e-06 and 0.0012611080633023741 <= 0.001)
+E    +  where 3.96668464741623e-09 = max(<generator object test_cr2_derivatives.<locals>.<genexpr> at 0x7fdd0f997300>)
+E    +  and   0.0012611080633023741 = max(<generator object test_cr2_derivatives.<locals>.<genexpr> at 0x7fdd0f9974c0>)
+__________________________ test_cr2_derivatives[True] __________________________
+tests/toporlogy/test_critical_phases.py:97: in test_cr2_derivatives
+    assert max(abs(v[4]) for v in out if not v[1]) <= 1e-6 and max(abs(v[4]) for v in out if v[1]) <= 1e-3
+E   assert (4.069713466225977e-08 <= 1e-06 and 0.16036838393306585 <= 0.001)
+E    +  where 4.069713466225977e-08 = max(<generator object test_cr2_derivatives.<locals>.<genexpr> at 0x7fdd0f8f1380>)
+E    +  and   0.16036838393306585 = max(<generator object test_cr2_derivatives.<locals>.<genexpr> at 0x7fdd0f8f11c0>)
+=============================== warnings summary ===============================
+tests/toporlogy/test_critical_phases.py::test_cr2_derivatives[False]
+  /home/claude/toporlogy/tests/toporlogy/test_critical_phases.py:94: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+  Consider using tensor.detach() first. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:820.)
+    fd = (float(value(r, x + h * u)[0]) - float(value(r, x - h * u)[0])) / (2 * h)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix NOT VERIFIED  no test of this backend was selected
+ngsolve  NOT VERIFIED  no test of this backend was selected
+============================= slowest 8 durations ==============================
+239.58s call     tests/toporlogy/test_critical_phases.py::test_cr1_critical_phases_against_a_search
+22.50s call     tests/toporlogy/test_critical_phases.py::test_cr3_the_value_with_bounds_is_a_bound
+10.03s call     tests/toporlogy/test_critical_phases.py::test_cr2_derivatives[True]
+6.93s call     tests/toporlogy/test_critical_phases.py::test_cr2_derivatives[False]
+3.20s call     tests/toporlogy/test_critical_phases.py::test_cr5_study_files_and_refusals
+
+(3 durations < 0.005s hidden.  Use -vv to show these durations.)
+=========================== short test summary info ============================
+FAILED tests/toporlogy/test_critical_phases.py::test_cr2_derivatives[False]
+FAILED tests/toporlogy/test_critical_phases.py::test_cr2_derivatives[True] - ...
+2 failed, 3 passed, 1 deselected, 1 warning in 282.43s (0:04:42)
+EXIT 1

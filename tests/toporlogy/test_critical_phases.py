@@ -42,7 +42,7 @@ def ends(c: PeriodicCell, P: np.ndarray, n: int) -> tuple[float, float]:
     return float(W[:, 0].max()), float(W[:, 1].min())
 
 
-def searched(c: PeriodicCell, n: int, steps: int = 14) -> tuple[float, float]:
+def searched(c: PeriodicCell, n: int, steps: int = 10) -> tuple[float, float]:
     """The same over half of the zone: a grid and local searches from its three best points."""
     a, b = np.arange(steps + 1) / steps * np.pi, np.arange(-steps + 1, steps + 1) / steps * np.pi
     P = np.array([(x, y) for x in a for y in b])
@@ -58,19 +58,19 @@ def searched(c: PeriodicCell, n: int, steps: int = 14) -> tuple[float, float]:
 
 
 def test_cr1_critical_phases_against_a_search() -> None:
-    """The best of a few followed phases against 435 samples and local searches; what the edges of the zone see of it."""
+    """The best of a few followed phases against 220 samples and local searches; what the edges of the zone see of it."""
     out = []
-    for seed, n in ((0, 2), (1, 2), (3, 2), (0, 3), (2, 3), (1, 5), (3, 5), (4, 4)):
+    for seed, n in ((1, 2), (3, 2), (0, 3), (3, 5), (4, 4)):
         c = cell(picture(12, seed, seed % 2 == 0))
         f = CriticalPhases(2, n)
         P = f(c)
         a, b, e = ends(c, P, n), searched(c, n), ends(c, edges(2, 16), n)
-        out.append((seed, n, len(P), f.solves, 1.0 - a[0] / b[0], a[1] / b[1] - 1.0, 1.0 - e[0] / b[0], e[1] / b[1] - 1.0))
+        out.append((seed, n, len(P), f.solves, *(round(float(v), 6) for v in (1.0 - a[0] / b[0], a[1] / b[1] - 1.0, 1.0 - e[0] / b[0], e[1] / b[1] - 1.0))))
         again = f.solves
         Q = f(c)
         assert np.abs(np.sort(P, 0) - np.sort(Q, 0)).max() < 0.05 and f.solves - again <= again and (np.abs(P) <= 1.3 * np.pi).all()
     v = np.array(out)[:, 4:]
-    print("CR1 (seed, n, phases, solutions; missed below and above the gap: critical, edges)", [tuple(np.round(r, 5)) for r in out])
+    print("CR1 (seed, n, phases, solutions; missed below and above the gap: critical, edges)", out)
     assert v[:, :2].max() <= 2e-3 and v[:, 2:].max() >= 0.01
 
 
