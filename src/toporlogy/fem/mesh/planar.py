@@ -27,7 +27,7 @@ from typing import Any
 
 import numpy as np
 from scipy.sparse import coo_matrix
-from scipy.sparse.csgraph import connected_components
+from scipy.sparse.csgraph import connected_components, dijkstra
 from scipy.spatial import Delaunay, cKDTree
 
 from toporlogy.core.drawing import Outline, Side, enclosed_area, inside_polygon, polyline
@@ -46,23 +46,35 @@ class MeshingError(ValueError):
 
 # ------------------------------------------------------------------------------------------------ element size
 class SizeField:
-    """h(x) = min(h_max, min_j (h_j + growth · |x − x_j|)) for the sources ``points`` (m, dim) with ``sizes`` (m,).
+    """h(x) = min(h_max, min_j (h_j + growth · (|x − x_j| − r_j)⁺)) for the sources ``points`` (m, dim) with ``sizes``.
 
-    ``hmax`` is a number or a function of (n, dim) points. The minimum is taken over the nearest source in each class of
-    similar sizes (factor 1.15), so that a value can be too large by at most 15 %."""
+    ``hmax`` is a number or a function of (n, dim) points. A size holds within r_j = h_j/4 around its source: sources
+    along a side are half a size apart, and the side has its size everywhere. The minimum is taken over the nearest
+    source in each class of similar sizes (factor 1.15), so that a value can be too large by at most 15 %. ``radii``:
+    the sources are the cells of a mesh that covers the part, and a size holds within the radius of its cell. Then the
+    growth is applied to the sources once, along the graph of their neighbours, and a point needs its six nearest
+    sources only. Asked at points of the plane, a field with sources in space takes the smallest size over the height:
+    for the outline of a part that is extruded."""
 
     def __init__(self, hmax: float | Callable[[np.ndarray], np.ndarray], growth: float = 0.3,
-                 points: Any = None, sizes: Any = None) -> None:
+                 points: Any = None, sizes: Any = None, radii: Any = None) -> None:
         if not callable(hmax) and not (np.isfinite(hmax) and hmax > 0.0):
             raise ValueError(f"the element size must be positive, got {hmax!r}")
         if not growth > 0.0:
             raise ValueError(f"growth must be positive, got {growth!r}")
         self.hmax, self.growth = hmax, float(growth)
         self.groups: list[tuple[cKDTree, np.ndarray, float]] = []
+        self.radii = None if radii is None else np.asarray(radii, float)
+        self._sources: tuple[np.ndarray, np.ndarray] | None = None
+        self._plane: SizeField | None = None
         if points is not None and len(points):
             P, h = np.asarray(points, float), np.broadcast_to(np.asarray(sizes, float), (len(points),))
             if not (np.isfinite(h).all() and (h > 0.0).all()):
                 raise ValueError("the sizes of the sources must be positive")
+            self._sources = (P, h)
+            if self.radii is not None:
+                self.groups = [(cKDTree(P), _limited(P, h, self.growth), 0.0)]
+                return
             k = np.floor(np.log(h / h.min()) / np.log(1.15) + 1e-9).astype(int)
             for v in np.unique(k):
                 on = k == v
@@ -70,16 +82,42 @@ class SizeField:
 
     def __call__(self, X: np.ndarray) -> np.ndarray:
         X = np.atleast_2d(np.asarray(X, float))
+        if self._sources is not None and X.shape[1] < self._sources[0].shape[1]:
+            if self._plane is None:
+                P, size = self._sources
+                self._plane = SizeField(self.hmax, self.growth, P[:, :X.shape[1]], size, self.radii)
+            return self._plane(X)
         h = np.asarray(self.hmax(X), float).copy() if callable(self.hmax) else np.full(len(X), float(self.hmax))
+        if self.radii is not None and self.groups:
+            tree, size, _ = self.groups[0]
+            d, j = tree.query(X, min(6, len(size)))
+            v = size[j] + self.growth * np.maximum(d - self.radii[j], 0.0)
+            return np.asarray(np.minimum(h, v.reshape(len(X), -1).min(axis=1)))
         for tree, size, low in self.groups:
             on = np.flatnonzero(h > low)
             if not len(on):
                 continue
-            reach = (h[on].max() - low) / self.growth
+            reach = (h[on].max() - low) / self.growth + 0.3 * low
             d, j = tree.query(X[on], distance_upper_bound=reach * (1 + 1e-12))
             hit = np.isfinite(d)
-            h[on[hit]] = np.minimum(h[on[hit]], size[j[hit]] + self.growth * d[hit])
+            v = size[j[hit]]
+            h[on[hit]] = np.minimum(h[on[hit]], v + self.growth * np.maximum(d[hit] - 0.25 * v, 0.0))
         return h
+
+
+def _limited(P: np.ndarray, h: np.ndarray, growth: float) -> np.ndarray:
+    """min_j (h_j + growth · way from j to i) over the graph of the eight nearest neighbours: shortest ways from one
+    more point that is h_j away from every source."""
+    n, k = len(P), min(9, len(P))
+    if n < 2:
+        return h
+    d, j = cKDTree(P).query(P, k)
+    way = np.maximum(growth * d[:, 1:], 1e-14 * h.min())                             # zero would mean: no edge
+    row = np.repeat(np.arange(n), k - 1)
+    G = coo_matrix((np.concatenate([way.ravel(), h]), (np.concatenate([row, np.full(n, n)]),
+                                                       np.concatenate([j[:, 1:].ravel(), np.arange(n)]))),
+                   shape=(n + 1, n + 1)).tocsr()
+    return np.asarray(dijkstra(G.maximum(G.T), directed=False, indices=n)[:n])
 
 
 def _outline_field(o: Outline, size: Any, growth: float, near: Mapping[str, float], arc: float, layers: float
@@ -226,14 +264,17 @@ def _divide(o: Outline, h: SizeField, arc: float) -> _State:
     for loop in o.loops:
         first = count
         for i, s in enumerate(loop.sides):
-            m = int(np.clip(np.ceil(6 * s.length / h(s.at(np.linspace(0, 1, 33))).min()), 32, 200000))
-            q = np.linspace(0.0, 1.0, m + 1)
-            rate = s.length / h(s.at(q))
-            total = np.concatenate([[0.0], np.cumsum((rate[1:] + rate[:-1]) / 2.0 / m)])
+            q, rate = _sampled(s, h)
+            step = np.diff(q)
+            total = np.concatenate([[0.0], np.cumsum((rate[1:] + rate[:-1]) / 2.0 * step)])
             n = max(1, int(np.ceil(total[-1] - 1e-6)))
             if s.centre is not None:
                 n = max(n, int(np.ceil(abs(s.turn) / arc - 1e-9)))
-            t = np.interp(np.linspace(0.0, total[-1], n + 1), total, q)
+            goal = np.linspace(0.0, total[-1], n + 1)                    # the rate is linear in between: a quadratic
+            j = np.clip(np.searchsorted(total, goal, side="right") - 1, 0, len(step) - 1)
+            slope = (rate[j + 1] - rate[j]) / (2.0 * step[j])
+            c = goal - total[j]
+            t = q[j] + 2.0 * c / (rate[j] + np.sqrt(np.maximum(rate[j] ** 2 + 4.0 * slope * c, 0.0)))
             t[0], t[-1] = 0.0, 1.0
             X.append(s.at(t[:-1]))
             a = np.arange(count, count + n)
@@ -258,6 +299,19 @@ def _divide(o: Outline, h: SizeField, arc: float) -> _State:
     st.apex = np.zeros(len(P), bool)
     st.apex[sharp] = True
     return st
+
+
+def _sampled(s: Side, h: SizeField) -> tuple[np.ndarray, np.ndarray]:
+    """Parameters along a side, at least ten to a cell, and cells per unit of the parameter there."""
+    q = np.linspace(0.0, 1.0, 33)
+    v = h(s.at(q))
+    for _ in range(60):
+        cut = np.flatnonzero(np.diff(q) * s.length > 0.1 * np.minimum(v[1:], v[:-1]))
+        if not len(cut):
+            break
+        mid = (q[cut] + q[cut + 1]) / 2.0
+        q, v = np.insert(q, cut + 1, mid), np.insert(v, cut + 1, h(s.at(mid)))
+    return q, s.length / v
 
 
 def _lattice(o: Outline, s: _State, h: SizeField, top: Any) -> np.ndarray:

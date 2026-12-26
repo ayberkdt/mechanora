@@ -3,7 +3,8 @@
 **Recovery.** Finite element stresses jump from cell to cell and are poor at the nodes. Around every vertex a polynomial
 of the order of the cells is fitted to the stresses at the points where they are best (superconvergent patch recovery,
 Zienkiewicz and Zhu, 1992). The values at the nodes come from these polynomials. Patches end at the border between two
-materials, where the stress may jump. A patch with too few points (at corners) takes the next ring of cells.
+materials, where the stress may jump. A patch with too few points (at corners) takes the next ring of cells, and so does
+every patch at a surface, with weights that fall with the distance.
 
 **Error.** The energy of the difference between the recovered stress σ* and the computed one σ_h estimates the energy of
 the error, cell by cell: η² = ∫ (σ* − σ_h) : D⁻¹ : (σ* − σ_h) dV. The relative error is η / √(‖u_h‖² + η²). It is an
@@ -34,6 +35,7 @@ from toporlogy.fem.mesh.mesh import Mesh
 from toporlogy.fem.mesh.model import ElasticModel, ModelError, ModelSolution
 from toporlogy.fem.mesh.planar import SizeField
 from toporlogy.fem.mesh.quadrature import rule
+from toporlogy.fem.mesh.reference import get
 from toporlogy.references import cite
 
 __all__ = ["Adapted", "AdaptStep", "ErrorEstimate", "RecoveredStress", "adapt", "estimate_error", "goal_error",
@@ -124,17 +126,18 @@ def _recover(mesh: Mesh, s: np.ndarray, region: np.ndarray) -> np.ndarray:
     e = _powers(dim, ref.degree)
     coef = np.zeros((n, len(e), s.shape[2]))
     size = np.ones(n)
-    todo = np.arange(n)
-    P = S
-    for ring in range(6):
-        c, h, good = _fit(P, X, s, centre[todo], e if ring < 5 else e[:1])
-        coef[todo[good], :c.shape[1]], size[todo[good]] = c[good], h[good]
-        if good.all():
-            break
-        todo = todo[~good]
-        P = P[~good]
-        P = sp.csr_matrix((P @ S.T) @ S)                                             # the next ring of the same material
-        P.data[:] = 1.0
+    edge = _edge_patches(mesh, back, n)
+    for todo, start in ((np.flatnonzero(~edge), 0), (np.flatnonzero(edge), 1)):
+        P = sp.csr_matrix(S[todo])
+        for ring in range(6):
+            if ring >= start:
+                c, h, good = _fit(P, X, s, centre[todo], e if ring < 5 else e[:1], start * (1.0 + ref.degree))
+                coef[todo[good], :c.shape[1]], size[todo[good]] = c[good], h[good]
+                todo, P = todo[~good], P[~good]
+                if not len(todo):
+                    break
+            P = sp.csr_matrix((P @ S.T) @ S)                                     # the next ring of the same material
+            P.data[:] = 1.0
     # every node of a cell: vertices from their own patch, the others from the vertices of their edge (or of the cell)
     W = ref.vertex_weights()
     W = np.where(W > 1e-12, 1.0, 0.0)
@@ -149,21 +152,35 @@ def _recover(mesh: Mesh, s: np.ndarray, region: np.ndarray) -> np.ndarray:
     return out
 
 
-def _fit(P: sp.csr_matrix, X: np.ndarray, s: np.ndarray, centre: np.ndarray, e: np.ndarray
+def _edge_patches(mesh: Mesh, back: np.ndarray, n: int) -> np.ndarray:
+    """(n,) True for the vertices at the edge of their material (a facet of only one cell of it)."""
+    ref = mesh.ref
+    nv = get(ref.facet_element).n_vertices if ref.dim > 1 else 1
+    F = back[:, np.array(ref.facets)[:, :nv]].reshape(-1, nv)
+    _, inv, count = np.unique(np.sort(F, axis=1), axis=0, return_inverse=True, return_counts=True)
+    out = np.zeros(n, bool)
+    out[F[count[inv.ravel()] == 1]] = True
+    return out
+
+
+def _fit(P: sp.csr_matrix, X: np.ndarray, s: np.ndarray, centre: np.ndarray, e: np.ndarray, near: float
          ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """Least squares polynomials of the patches ``P`` (patch × cell): coefficients, scale, and where the points
-    suffice."""
+    """Least squares polynomials of the patches ``P`` (patch × cell): coefficients, scale, and where the points suffice.
+    ``near``: points count less with their distance, e^{−(near · r/R)²}. This is for one-sided patches at an edge: they
+    need points from deeper inside to see the slope, which must not decide alone (2 for linear, 3 for quadratic cells:
+    measured, GA5)."""
     n, nq = P.shape[0], X.shape[1]
     row = np.repeat(np.arange(n), np.diff(P.indptr))
     r = X[P.indices] - centre[row][:, None]                                           # (pairs, points, dim)
-    d = np.linalg.norm(r, axis=2).max(axis=1)
+    d = np.linalg.norm(r, axis=2)
     h = np.zeros(n)
-    np.maximum.at(h, row, d)
+    np.maximum.at(h, row, d.max(axis=1))
     h = np.maximum(h, 1e-300)
     M = _monomials(r / h[row][:, None, None], e)
+    W = M * np.exp(-(near * d / h[row][:, None]) ** 2)[..., None]
     A, b = np.zeros((n, len(e), len(e))), np.zeros((n, len(e), s.shape[2]))
-    np.add.at(A, row, np.einsum("pqa,pqb->pab", M, M))
-    np.add.at(b, row, np.einsum("pqa,pqk->pak", M, s[P.indices]))
+    np.add.at(A, row, np.einsum("pqa,pqb->pab", W, M))
+    np.add.at(b, row, np.einsum("pqa,pqk->pak", W, s[P.indices]))
     count = np.bincount(row, minlength=n) * nq
     w = np.linalg.eigvalsh(A)
     good = (count >= len(e) + (len(e) > 1)) & (w[:, 0] > 1e-5 * w[:, -1])
@@ -293,13 +310,14 @@ class Adapted:
         head = f"{'cells':>9} {'unknowns':>9} {'error':>8} {'largest stress':>15}  at"
         rows = [f"{s.cells:>9} {s.unknowns:>9} {100 * s.error:>7.2f}% {s.stress:>15.5g}  "
                 + ", ".join(f"{v:.4g}" for v in s.place)
-                + ("" if s.goal is None else f"   goal {s.goal:.6g} ± {abs(s.goal_error or 0.0):.2g}") for s in self.steps]
+                + ("" if s.goal is None else f"   goal {s.goal:.6g} ± {abs(s.goal_error or 0.0):.2g}")
+                for s in self.steps]
         return "\n".join([head, *rows])
 
 
 def adapt(mesher: Callable[[Any], Mesh], setup: Callable[[Mesh], ElasticModel], size: float, error: float = 0.02,
-          goal: Callable[[ElasticModel], np.ndarray] | None = None, rounds: int = 8, max_cells: int = 200_000,
-          growth: float = 0.35, solver: str = "auto") -> Adapted:
+          goal: Callable[[ElasticModel], np.ndarray] | None = None, peak: float | None = None, rounds: int = 12,
+          max_cells: int = 200_000, growth: float = 0.35, solver: str = "auto") -> Adapted:
     """Mesh, solve, estimate, mesh again, until the relative error is below ``error`` in every load case.
 
     Parameters
@@ -313,15 +331,24 @@ def adapt(mesher: Callable[[Any], Mesh], setup: Callable[[Mesh], ElasticModel], 
     goal : callable, optional
         Model → weights of the displacements (:func:`goal_error`); then ``error`` is the wanted error of that number,
         relative to its value, and the mesh is refined for it.
+    peak : float, optional
+        Wanted certainty of the largest von Mises stress. A small error of the energy says little about one point. The
+        cells with more than 80 % of the largest stress are made smaller by the factor 0.6 in every further round, until
+        the largest stress changes by less than this part of it. With cells of order p the error that is left is then
+        about 0.6^p / (1 − 0.6^p) of the last change.
+
+    No mesher makes exactly the cells it is asked for. The number of cells is compared with the number asked for after
+    every round, and the next sizes are corrected if there were too few.
     """
-    if not 0.0 < error < 1.0:
-        raise ValueError(f"error between 0 and 1, got {error!r}")
+    if not 0.0 < error < 1.0 or (peak is not None and not 0.0 < peak < 1.0):
+        raise ValueError(f"error and peak between 0 and 1, got {error!r}, {peak!r}")
     steps: list[AdaptStep] = []
     notes: list[str] = []
     ask: Any = float(size)
-    uniform = False
+    uniform, reached = False, False
+    bias, hope, wanted = 1.0, 0.0, 0.9                              # hope: cells asked for; wanted: part of the error
     solution: ModelSolution | None = None
-    reached, target, now = False, 0.0, 0.0
+    cells, one = np.ones(1), float(size)
     for turn in range(rounds):
         try:
             mesh = mesher(ask)
@@ -329,27 +356,42 @@ def adapt(mesher: Callable[[Any], Mesh], setup: Callable[[Mesh], ElasticModel], 
             if turn != 1 or not isinstance(ask, SizeField):
                 raise
             uniform = True
-            ask = _one_size(solution, target, now)
-            mesh = mesher(ask)
+            mesh = mesher(one)
         if mesh.n_cells > max_cells and solution is not None:
             notes.append(f"stopped at {steps[-1].cells} cells: the next mesh would have {mesh.n_cells}, more than "
                          f"{max_cells}")
             break
+        if hope > 0.0 and not uniform:
+            # quadrilaterals come out smaller than asked for; other surplus cells are due to the shape of the part
+            bias = float(np.clip(bias * (mesh.n_cells / hope) ** (1.0 / mesh.dim), 0.4,
+                                 1.3 if mesh.ref.cell == "quad" else 1.0))
         model = setup(mesh)
         solution = model.solve(solver)
-        worst, cells, now, target, step = _measure(solution, model, goal, error)
+        good, cells, step, mises = _measure(solution, model, goal, error)
         steps.append(step)
-        if worst <= error:
+        settled = peak is None or (len(steps) > 1 and abs(step.stress / max(steps[-2].stress, 1e-300) - 1.0) <= peak)
+        if good and settled:
             reached = True
             break
         if turn == rounds - 1:
             notes.append(f"the wanted error was not reached in {rounds} rounds")
             break
+        if not good and len(steps) > 1 and step.error > 0.9 * steps[-2].error:       # little gain: ask for more
+            wanted *= 0.85
+        h = _cell_size(mesh)
+        now = float(np.sqrt((cells ** 2).sum()))
+        one = float(np.median(h) * np.clip((wanted / now) ** (1.0 / mesh.ref.degree), 0.4, 0.95))
         if uniform:
-            ask = _one_size(solution, target, now)
+            ask = one if not good else 0.6 * float(np.median(h))
             continue
-        h = refined_sizes(mesh, cells, target)
-        ask = SizeField(float(size), growth, mesh.cell_centroids(), np.minimum(h, float(size)))
+        new = np.minimum(refined_sizes(mesh, cells, wanted), float(size))
+        if peak is not None:
+            top = mises > 0.8 * step.stress
+            new[top] = np.minimum(new[top], 0.6 * h[top])
+        hope = float(((h / new) ** mesh.dim).sum())
+        # the radius of a disc or ball as large as the regular cell
+        ask = SizeField(float(size), growth, mesh.cell_centroids(), np.minimum(bias * new, float(size)),
+                        h * {"tri": 0.371, "quad": 0.564, "tet": 0.304, "hex": 0.62}[mesh.ref.cell])
     if solution is None:
         raise ModelError("at least one round is needed")
     notes += _growing(steps)
@@ -357,36 +399,37 @@ def adapt(mesher: Callable[[Any], Mesh], setup: Callable[[Mesh], ElasticModel], 
 
 
 def _measure(solution: ModelSolution, model: ElasticModel, goal: Callable[[ElasticModel], np.ndarray] | None,
-             error: float) -> tuple[float, np.ndarray, float, float, AdaptStep]:
-    """(relative error, indicator per cell, total of it, wanted total, step) of the worst load case."""
-    best: tuple[float, np.ndarray, float, float] | None = None
-    top, place, value, value_error = 0.0, np.zeros(model.dim), None, None
+             error: float) -> tuple[bool, np.ndarray, AdaptStep, np.ndarray]:
+    """(good enough, error of each cell, step, largest von Mises stress of each cell). The errors are divided by the
+    allowed total; of several load cases the largest counts in every cell, so that a mesh for one does not forget the
+    others."""
+    good, worst, both = True, 0.0, np.zeros(model.mesh.n_cells)
+    mises = np.zeros(model.mesh.n_cells)
+    top, place = -1.0, np.zeros(model.dim)
+    value: float | None = None
+    value_error: float | None = None
     for name in solution.names:
         r = recover_stress(solution, name)
         s, x = r.largest()
-        if s >= top:
+        mises = np.maximum(mises, r.von_mises().max(axis=1))
+        if s > top:
             top, place = s, x
         if goal is None:
             e = estimate_error(solution, name, r)
             size = float(np.hypot(e.energy, e.total))
-            here = (e.relative, e.cells, e.total, 0.9 * error * size)
+            relative, mine = e.relative, e.cells / max(error * size, 1e-300)
+            good &= relative <= error
         else:
-            err, cells, value = goal_error(solution, goal(model), name)
-            value_error = err
-            c = np.sqrt(np.abs(cells))
-            here = (abs(err) / max(abs(value), 1e-300), c, float(np.sqrt((c ** 2).sum())),
-                    float(np.sqrt(0.7 * error * abs(value))))
-        if best is None or here[0] > best[0]:
-            best = here
-    assert best is not None
-    step = AdaptStep(model.mesh.n_cells, model.n, best[0], top, tuple(float(v) for v in place), value, value_error)
-    return (*best, step)
-
-
-def _one_size(solution: ModelSolution | None, target: float, now: float) -> float:
-    assert solution is not None
-    m = solution.model.mesh
-    return float(np.median(_cell_size(m)) * np.clip((target / max(now, 1e-300)) ** (1.0 / m.ref.degree), 0.4, 0.95))
+            err, parts, j = goal_error(solution, goal(model), name)
+            allowed = max(error * abs(j), 1e-300)
+            relative, mine = abs(err) / max(abs(j), 1e-300), np.sqrt(np.abs(parts) / allowed)
+            good &= abs(err) <= allowed and float(np.abs(parts).sum()) <= 4.0 * allowed        # no luck with the signs
+            if value is None or relative >= worst:
+                value, value_error = j, err
+        worst = max(worst, relative)
+        both = np.maximum(both, mine)
+    at = tuple(float(v) for v in place)
+    return good, both, AdaptStep(model.mesh.n_cells, model.n, worst, top, at, value, value_error), mises
 
 
 def _growing(steps: list[AdaptStep]) -> list[str]:
@@ -397,6 +440,6 @@ def _growing(steps: list[AdaptStep]) -> list[str]:
     if c > 1.05 * b and (c - b) > 0.6 * (b - a) > 0.0:
         at = ", ".join(f"{v:.4g}" for v in steps[-1].place)
         return [f"the largest stress still grows ({a:.4g}, {b:.4g}, {c:.4g}) at ({at}): there is no finite value at a "
-                "sharp inner corner, at a point load or at the end of a support. Use a fillet, spread the load, or read "
-                "the stress at some distance"]
+                "sharp inner corner, at a point load or at the end of a support. Use a fillet, spread the load, or "
+                "read the stress at some distance"]
     return []
