@@ -13,6 +13,8 @@
 | the largest response of the *part* in a band, all modes, all frequencies, with one loss factor or damping ratio; also for a modulus that scatters | new, RB4 | `fem/pixel_response.py`, [THEORY.md](THEORY.md) |
 | design for that bound | **missing** | derivative sketched in THEORY.md, section 6 |
 
+*Experiment P1* ([PROTOCOL.md](PROTOCOL.md), [RESULTS.md](RESULTS.md)): the two designs of DY14 judged as parts. The quiet one is proven to shake at least 31 times less (200 times on its mesh); its second resonance, 5 % above the band on the mesh of the design, lies inside the band in the part; and the bound is ten times too large where a mode in the band is hardly excited.
+
 Measured (RB4): a rod with 16 pixels along its length has its peaks enclosed within 2 % for loss factors of 0.02 and 0.002 alike, with 10 to 31 solutions of real systems. A cantilever of 32 x 8 pixels: 0.2 % for the first peak, 1.6 % for the second. The same number of 4-node elements as its coarsest grid (8 x 2) is 11 % off at the first peak and does not say so.
 
 ## What a paper could claim, if the search confirms it
@@ -38,12 +40,13 @@ None of the three has been searched for. Known from titles, abstracts or memory 
 |---|---|
 | Prior art | closed: no search yet |
 | Correctness | half: closed form for a rod, nested grids for four parts; nobody else has read the proof |
-| Value | closed: no design with the new bound |
+| Value | half: P1 found a resonance in the band that the mesh had put outside; no design with the new bound |
 | Limits written down | open: THEORY.md, section 6 |
 
 ## Next steps, in this order
 
 1. The search, with the table above as a start. If Theorem 6 is known, the claim moves to the design.
-2. Derivatives of the bound (the coefficients of the linear programme are the weights), then the example of DY14 again with the bound as the objective. *The line loses its point if* the design for the peak of the mesh, proven at the end, is as good.
-3. Loss factors that differ between materials: a satellite panel is a stiff face, a light core and glue. The measure of THEORY.md does not cover them.
-4. One part that was measured: a plate or bracket with a known loss factor.
+2. A sharper bound for modes that are hardly excited (RESULTS.md, consequence 2). Without it a design would minimise the error of the bound.
+3. Derivatives of the bound (the coefficients of the linear programme are the weights), then the example of DY14 again with the bound as the objective. *The line loses its point if* the design for the peak of the mesh, proven at the end, is as good.
+4. Loss factors that differ between materials: a satellite panel is a stiff face, a light core and glue. The measure of THEORY.md does not cover them.
+5. One part that was measured: a plate or bracket with a known loss factor.
