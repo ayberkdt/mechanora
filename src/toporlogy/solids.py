@@ -258,7 +258,7 @@ class Revolved(Shape):
         if lo[0] < -1e-12 * size:
             raise ValueError("the profile crosses the axis r = 0")
         self.sides = [s for loop in o.loops if loop.kind != "region" for s in loop.sides
-                      if s.centre is not None or max(abs(s.a[0]), abs(s.b[0])) > 1e-12 * size]
+                      if s.curved or max(abs(s.a[0]), abs(s.b[0])) > 1e-12 * size]
 
     def sdf(self, P: np.ndarray) -> np.ndarray:
         P = np.asarray(P, float)

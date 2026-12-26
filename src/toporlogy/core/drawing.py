@@ -1,10 +1,12 @@
-"""Plane parts drawn with lines and arcs.
+"""Plane parts drawn with lines, arcs and smooth curves.
 
 An :class:`Outline` is an outer boundary, holes, inner boundaries between materials, and named points. A boundary is a
-closed chain of :class:`Side` (line or arc) with names; :func:`polygon` (with rounded corners), :func:`circle`,
-:func:`slot` and :func:`path` make them.
+closed chain of :class:`Side` (line, arc or :class:`Curve`) with names; :func:`polygon` (with rounded corners),
+:func:`circle`, :func:`slot`, :func:`ellipse`, :func:`spline` and :func:`path` make them.
 
-The drawing knows its area and its signed distance exactly (arcs are arcs, not polygons).
+The drawing knows its area and its signed distance exactly (arcs are arcs, not polygons). A curve is a chain of arcs
+with common tangents (:mod:`toporlogy.core.curves`) within 1e-6 of its size of the ellipse or spline that was asked
+for; it is one side, with one name, and the mesh does not see where its arcs meet.
 :mod:`toporlogy.fem.mesh.planar` meshes it, :class:`~toporlogy.solids.Extruded` and
 :class:`~toporlogy.solids.Revolved` make solids of it.
 """
@@ -12,12 +14,15 @@ from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, replace
+from functools import cached_property
 from typing import Any
 
 import numpy as np
 
-__all__ = ["DrawingError", "Outline", "Side", "circle", "enclosed_area", "inside_polygon", "path", "polygon",
-           "polyline", "side_distance", "slot"]
+from toporlogy.core.curves import ArcChain, biarcs, ellipse_curve, spline_curve
+
+__all__ = ["Curve", "DrawingError", "Outline", "Side", "circle", "ellipse", "enclosed_area", "inside_polygon", "path",
+           "polygon", "polyline", "side_distance", "slot", "spline"]
 
 Point = Sequence[float] | np.ndarray
 
@@ -40,9 +45,24 @@ class Side:
     turn: float = 0.0
 
     @property
+    def pieces(self) -> tuple[Side, ...]:
+        """The lines and arcs of the side."""
+        return (self,)
+
+    @property
+    def curved(self) -> bool:
+        return self.centre is not None
+
+    @property
     def radius(self) -> float:
+        """The smallest one along the side."""
         c = self.centre
         return np.inf if c is None else float(np.hypot(self.a[0] - c[0], self.a[1] - c[1]))
+
+    @property
+    def sweep(self) -> float:
+        """How far the direction turns along the side, radians; turns to the left and to the right add up."""
+        return abs(self.turn)
 
     @property
     def length(self) -> float:
@@ -64,6 +84,82 @@ class Side:
 
     def reversed(self) -> Side:
         return replace(self, a=self.b, b=self.a, turn=-self.turn)
+
+
+@dataclass(frozen=True)
+class Curve(Side):
+    """A smooth curve: the tangent ``arcs`` (arcs and lines) from ``a`` to ``b``, one side of the drawing."""
+
+    arcs: tuple[Side, ...] = ()
+
+    @property
+    def pieces(self) -> tuple[Side, ...]:
+        return self.arcs
+
+    @property
+    def curved(self) -> bool:
+        return True
+
+    @property
+    def radius(self) -> float:
+        return min(s.radius for s in self.arcs)
+
+    @property
+    def sweep(self) -> float:
+        return sum(abs(s.turn) for s in self.arcs)
+
+    @cached_property
+    def _ends(self) -> np.ndarray:
+        """Length from the start to the ends of the arcs."""
+        return np.concatenate([[0.0], np.cumsum([s.length for s in self.arcs])])
+
+    @property
+    def length(self) -> float:
+        return float(self._ends[-1])
+
+    @cached_property
+    def _numbers(self) -> tuple[np.ndarray, ...]:
+        """Start, end, centre and turn of the arcs; NaN and 0 for a line."""
+        return (np.array([s.a for s in self.arcs]), np.array([s.b for s in self.arcs]),
+                np.array([(np.nan, np.nan) if s.centre is None else s.centre for s in self.arcs]),
+                np.array([s.turn for s in self.arcs]))
+
+    def at(self, t: Any) -> np.ndarray:
+        t = np.atleast_1d(np.asarray(t, float))
+        x = t * self.length
+        k = np.clip(np.searchsorted(self._ends, x, side="right") - 1, 0, len(self.arcs) - 1)
+        part = (x - self._ends[k]) / np.diff(self._ends)[k]
+        a, b, c, turn = (v[k] for v in self._numbers)
+        r, w = a - c, turn * part
+        X = np.where(np.isnan(c), a + part[:, None] * (b - a),
+                     c + np.stack([np.cos(w) * r[:, 0] - np.sin(w) * r[:, 1],
+                                   np.sin(w) * r[:, 0] + np.cos(w) * r[:, 1]], axis=1))
+        X[t == 0.0], X[t == 1.0] = self.a, self.b
+        return np.asarray(X)
+
+    def reversed(self) -> Curve:
+        return replace(self, a=self.b, b=self.a, arcs=tuple(s.reversed() for s in reversed(self.arcs)))
+
+
+def _curve(chain: ArcChain, name: str, a: Point | None = None, b: Point | None = None) -> Side:
+    """One side of a chain of arcs, from exactly ``a`` to exactly ``b``."""
+    P, T, k = chain
+    X = [_pair(p) for p in P]
+    X[0], X[-1] = X[0] if a is None else _pair(a), X[-1] if b is None else _pair(b)
+    arcs = []
+    for i in range(len(k)):
+        w = np.subtract(X[i + 1], X[i])
+        if k[i] == 0.0:
+            arcs.append(Side(X[i], X[i + 1], name))
+            continue
+        turn = 2.0 * float(np.arctan2(T[i, 0] * w[1] - T[i, 1] * w[0], T[i] @ w))
+        # the centre from the end points and the turn: the same distance from both to round-off
+        half = 0.5 / np.tan(turn / 2.0)
+        centre = _pair((X[i][0] + w[0] / 2 - half * w[1], X[i][1] + w[1] / 2 + half * w[0]))
+        arcs.append(Side(X[i], X[i + 1], name, centre, turn))
+    if len(arcs) == 1:
+        return arcs[0]
+    return Curve(X[0], X[-1], name, None, 0.0, tuple(arcs))
 
 
 def _pair(p: Point) -> tuple[float, float]:
@@ -127,6 +223,39 @@ def circle(centre: Point, radius: float, name: str = "") -> list[Side]:
     return [Side(P[i], P[(i + 1) % 4], name, c, np.pi / 2) for i in range(4)]
 
 
+def ellipse(centre: Point, a: float, b: float, angle: float = 0.0, name: str = "", tol: float = 1e-6) -> list[Side]:
+    """A full ellipse with the semi-axes ``a`` and ``b``, the first one ``angle`` degrees from x; four sides of one
+    name. ``tol``: distance of the arcs to the ellipse in parts of the larger semi-axis."""
+    c, size = _pair(centre), max(float(a), float(b))
+    if not (np.isfinite([a, b]).all() and min(a, b) > 0.0):
+        raise DrawingError(f"semi-axes {a!r} and {b!r}")
+    curve = ellipse_curve(c, float(a), float(b), np.radians(angle))
+    P = [_pair(p) for p in curve[0](np.arange(4) * np.pi / 2)]
+    return [_curve(biarcs(curve, np.arange(i, i + 2) * np.pi / 2, tol * size), name, P[i], P[(i + 1) % 4])
+            for i in range(4)]
+
+
+def spline(points: Sequence[Point], name: str = "", start: Point | None = None, end: Point | None = None,
+           closed: bool = False, tol: float = 1e-6) -> list[Side]:
+    """A smooth curve through ``points`` (cubic spline over the sums of the chords), as one side; ``closed``: back to
+    the first point without a corner, as several sides of one name. ``start`` and ``end``: directions there."""
+    P = [_pair(p) for p in points]
+    if closed and (len(P) < 3 or start is not None or end is not None):
+        raise DrawingError("a closed spline needs three points and no directions")
+    if closed:
+        P = P + P[:1] if P[0] != P[-1] else P
+    try:
+        curve, u = spline_curve(np.array(P), start, end, closed)
+        size = tol * float(np.ptp(P, axis=0).max())
+        if not closed:
+            return [_curve(biarcs(curve, u, size), name, P[0], P[-1])]
+        cut = np.unique(np.linspace(0, len(P) - 1, 5).astype(int))
+        return [_curve(biarcs(curve, u[i:j + 1], size), name, P[i], P[j])
+                for i, j in zip(cut[:-1], cut[1:], strict=True)]
+    except ValueError as e:
+        raise DrawingError(str(e)) from e
+
+
 def slot(a: Point, b: Point, radius: float, name: str = "") -> list[Side]:
     """A slot with round ends about ``a`` and ``b``."""
     p, q = np.array(_pair(a)), np.array(_pair(b))
@@ -144,15 +273,29 @@ def slot(a: Point, b: Point, radius: float, name: str = "") -> list[Side]:
 def path(start: Point, *moves: Mapping[str, Any]) -> list[Side]:
     """A closed boundary from ``start``: every move is ``{"to": point, "name": str}`` and for an arc one of ``"centre"``
     (with ``"clockwise": True`` for that way round), ``"through"`` (a point between) or ``"radius"`` (the shorter arc;
-    positive: centre on the left). The last move must come back to ``start``; ``{"to": "start"}`` does."""
+    positive: centre on the left). A piece of an ellipse has ``"centre"`` and ``"axes"``, the semi-axes along x and y
+    (``"angle"``: degrees from there). A smooth curve has ``"spline"``, the points between, and if wanted the directions
+    ``"leave"`` and ``"arrive"`` at its ends. The last move must come back to ``start``; ``{"to": "start"}`` does."""
     out: list[Side] = []
     first = at = _pair(start)
     for k, m in enumerate(moves):
-        extra = set(m) - {"to", "name", "centre", "clockwise", "through", "radius"}
-        if extra or "to" not in m or len({"centre", "through", "radius"} & set(m)) > 1:
-            raise DrawingError(f"move {k}: 'to', 'name' and one of 'centre', 'through', 'radius'; got {sorted(m)}")
+        kinds = {"centre", "through", "radius", "spline"} & set(m)
+        extra = set(m) - {"to", "name"} - kinds - (
+            {"clockwise", "axes"} if "centre" in kinds else {"leave", "arrive"} if "spline" in kinds else set()) - (
+            {"angle"} if "axes" in m else set())
+        if extra or "to" not in m or len(kinds) > 1:
+            raise DrawingError(f"move {k}: 'to', 'name' and one of 'centre' (with 'clockwise', 'axes', 'angle'), "
+                               f"'through', 'radius', 'spline' (with 'leave', 'arrive'); got {sorted(m)}")
         to = first if isinstance(m["to"], str) and m["to"] == "start" else _pair(m["to"])
         a, b, name = np.array(at), np.array(to), str(m.get("name", ""))
+        if "spline" in m or "axes" in m:
+            try:
+                out.append(spline([at, *m["spline"], to], name, m.get("leave"), m.get("arrive"))[0] if "spline" in m
+                           else _part_of_ellipse(m, at, to, name))
+            except DrawingError as e:
+                raise DrawingError(f"move {k}: {e}") from e
+            at = to
+            continue
         c = None
         ccw = not m.get("clockwise", False)
         if "centre" in m:
@@ -188,16 +331,39 @@ def path(start: Point, *moves: Mapping[str, Any]) -> list[Side]:
     return out
 
 
+def _part_of_ellipse(m: Mapping[str, Any], at: tuple[float, float], to: tuple[float, float], name: str) -> Side:
+    c, axes, w = np.array(_pair(m["centre"])), np.asarray(m["axes"], float), np.radians(float(m.get("angle", 0.0)))
+    if axes.shape != (2,) or not (np.isfinite(axes).all() and (axes > 0.0).all()):
+        raise DrawingError(f"axes: two positive semi-axes, got {m['axes']!r}")
+    R = np.array([[np.cos(w), -np.sin(w)], [np.sin(w), np.cos(w)]])
+    q = (np.array([at, to]) - c) @ R / axes
+    away = np.abs(np.linalg.norm(q, axis=1) - 1.0)
+    if away.max() > 1e-9:
+        raise DrawingError(f"the point {[at, to][int(np.argmax(away))]} is not on the ellipse")
+    u, v = np.arctan2(q[:, 1], q[:, 0])
+    v = u + ((v - u) % (2 * np.pi) or 2 * np.pi) if not m.get("clockwise") else u - ((u - v) % (2 * np.pi) or 2 * np.pi)
+    f, df = ellipse_curve(c, axes[0], axes[1], w)
+    way = 1.0 if v > u else -1.0
+    turns = way * np.linspace(u, v, 1 + int(np.ceil(abs(v - u) / (np.pi / 2) - 1e-9)))
+    chain = biarcs((lambda x: f(way * x), lambda x: way * df(way * x)), turns, 1e-6 * float(axes.max()))
+    return _curve(chain, name, at, to)
+
+
 def polyline(sides: Sequence[Side], per_turn: int = 72) -> np.ndarray:
     """Corner points of a polyline along the sides (arcs in short pieces)."""
-    return np.concatenate([s.at(np.linspace(0.0, 1.0, 1 + (1 if s.centre is None else max(
-        2, int(np.ceil(abs(s.turn) / (2 * np.pi) * per_turn)))))[:-1]) for s in sides])
+    out = []
+    for s in sides:
+        for p in s.pieces:
+            n = 1 if p.centre is None else int(np.ceil(abs(p.turn) / (2 * np.pi) * per_turn))
+            out.append(p.at(np.linspace(0.0, 1.0, 1 + (n if isinstance(s, Curve) or p.centre is None else max(2, n))
+                                        )[:-1]))
+    return np.concatenate(out)
 
 
 def enclosed_area(sides: Sequence[Side]) -> float:
     """Area to the left of the chain, exact for arcs."""
     out = 0.0
-    for s in sides:
+    for s in (p for x in sides for p in x.pieces):
         out += 0.5 * (s.a[0] * s.b[1] - s.a[1] * s.b[0])
         if s.centre is not None:
             out += 0.5 * s.radius ** 2 * (s.turn - np.sin(s.turn))                # the piece between arc and chord
@@ -206,6 +372,8 @@ def enclosed_area(sides: Sequence[Side]) -> float:
 
 def side_distance(side: Any, P: np.ndarray) -> np.ndarray:
     """Distance of the points ``P`` (n, 2) to a :class:`Side`."""
+    if len(side.pieces) > 1:
+        return np.asarray(np.min([side_distance(s, P) for s in side.pieces], axis=0))
     P, a, b = np.asarray(P, float), np.asarray(side.a, float), np.asarray(side.b, float)
     if side.centre is None:
         e = b - a
@@ -221,7 +389,10 @@ def side_distance(side: Any, P: np.ndarray) -> np.ndarray:
 
 
 def _halves(s: Side) -> list[Side]:
-    """Arcs of more than a quarter turn cut in pieces, so that each lies on one side of its chord."""
+    """Lines and arcs of the side; arcs of more than a quarter turn cut in pieces, so that each lies on one side of its
+    chord."""
+    if len(s.pieces) > 1:
+        return [h for p in s.pieces for h in _halves(p)]
     k = 1 if s.centre is None else int(np.ceil(abs(s.turn) / (np.pi / 2) - 1e-9))
     if k == 1:
         return [s]
@@ -297,7 +468,7 @@ class Outline:
     def bbox(self) -> tuple[np.ndarray, np.ndarray]:
         X = polyline(self.loops[0].sides, 720)
         far = [X]
-        for s in self.loops[0].sides:                                              # where an arc is farthest out
+        for s in (p for x in self.loops[0].sides for p in x.pieces):               # where an arc is farthest out
             if s.centre is not None:
                 E = np.asarray(s.centre) + s.radius * np.array([[1.0, 0.0], [0.0, 1.0], [-1.0, 0.0], [0.0, -1.0]])
                 far.append(E[side_distance(s, E) <= 1e-12 * s.radius])

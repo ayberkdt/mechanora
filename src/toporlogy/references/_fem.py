@@ -74,6 +74,16 @@ REFERENCES: tuple[Reference, ...] = (
               note="Galerkin conduction and convection boundary matrices"),
     Reference("boley_weiner_1960", "B. A. Boley, J. H. Weiner", 1960, "Theory of Thermal Stresses",
               "Wiley, New York", note="thermal initial strain α ΔT; plane-strain (1+ν) factor"),
+    # --- smooth curves in drawings (docs/foundations/prereg/GA8_curves.md)
+    Reference("bolton_1975", "K. M. Bolton", 1975, "Biarc curves", "Computer-Aided Design 7(2), 89-92",
+              doi="10.1016/0010-4485(75)90086-X",
+              note="two arcs with a common tangent between two points with given directions; record seen in a list of "
+                   "references, text not read, DOI from memory"),
+    Reference("meek_walton_1995", "D. S. Meek, D. J. Walton", 1995,
+              "Approximating smooth planar curves by arc splines",
+              "Journal of Computational and Applied Mathematics 59(2), 221-231", doi="10.1016/0377-0427(94)00029-Z",
+              note="chains of arcs arbitrarily close to a smooth curve; bibliographic record and abstract seen, text "
+                   "not read; the order of the distance is measured here (GA8)"),
     # --- meshes from drawings and shapes (docs/foundations/prereg/GA2_planar_mesher.md, GA3_solid_meshes.md)
     Reference("ruppert_1995", "J. Ruppert", 1995,
               "A Delaunay refinement algorithm for quality 2-dimensional mesh generation",

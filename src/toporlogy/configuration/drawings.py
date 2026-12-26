@@ -1,7 +1,8 @@
 """Drawings in configuration files: outlines of plane parts with holes, regions inside and named points.
 
 Used by analyses (:mod:`toporlogy.configuration.analysis`) and by studies on a mesh
-(:mod:`toporlogy.configuration.mesh_build`). An outline is ``polygon``, ``rectangle``, ``circle``, ``slot`` or ``path``
+(:mod:`toporlogy.configuration.mesh_build`). An outline is ``polygon``, ``rectangle``, ``circle``, ``ellipse``,
+``slot``, ``spline`` (closed) or ``path`` with straight, round, elliptic and smooth pieces
 (:mod:`toporlogy.core.drawing`)::
 
     outline: {type: polygon, points: [[0, 0], [100, 0], [100, 25], [30, 25], [30, 110], [0, 110]],
@@ -18,7 +19,7 @@ from typing import Any
 from toporlogy.configuration.registry import REQUIRED, ConfigError, Param, join, suggest
 from toporlogy.core import drawing as dr
 
-__all__ = ["OUTLINES", "SIDES", "lengths", "param", "read_mapping", "read_outline", "sides_of", "table", "typed"]
+__all__ = ["OUTLINES", "SIDES", "lengths", "param", "param_table", "read_mapping", "read_outline", "sides_of", "typed"]
 
 _L = "length"
 
@@ -27,21 +28,24 @@ def param(name: str, default: Any = ..., kind: Any = None, unit: str = "") -> Pa
     return Param(name, REQUIRED if default is ... else default, kind, nullable=default is None, unit=unit)
 
 
-def table(*params: Param) -> dict[str, Param]:
+def param_table(*params: Param) -> dict[str, Param]:
     return {p.name: p for p in params}
 
 
 OUTLINES: dict[str, dict[str, Param]] = {
-    "polygon": table(param("points", ..., list, _L), param("names", None, list), param("radii", 0.0, list, _L),
+    "polygon": param_table(param("points", ..., list, _L), param("names", None, list), param("radii", 0.0, list, _L),
                      param("corners", None, list)),
-    "rectangle": table(param("lo", ..., list, _L), param("hi", ..., list, _L), param("names", None, list),
+    "rectangle": param_table(param("lo", ..., list, _L), param("hi", ..., list, _L), param("names", None, list),
                        param("radii", 0.0, list, _L), param("corners", None, list)),
-    "circle": table(param("centre", ..., list, _L), param("radius", ..., float, _L), param("name", "", str)),
-    "slot": table(param("a", ..., list, _L), param("b", ..., list, _L), param("radius", ..., float, _L),
+    "circle": param_table(param("centre", ..., list, _L), param("radius", ..., float, _L), param("name", "", str)),
+    "ellipse": param_table(param("centre", ..., list, _L), param("semi_axes", ..., list, _L),
+                           param("angle", 0.0, float), param("name", "", str)),
+    "spline": param_table(param("points", ..., list, _L), param("name", "", str)),
+    "slot": param_table(param("a", ..., list, _L), param("b", ..., list, _L), param("radius", ..., float, _L),
                   param("name", "", str)),
-    "path": table(param("start", ..., list, _L), param("moves", ..., list)),
+    "path": param_table(param("start", ..., list, _L), param("moves", ..., list)),
 }
-SIDES = table(param("outline"), param("holes", [], list), param("inside", [], list), param("marks", None),
+SIDES = param_table(param("outline"), param("holes", [], list), param("inside", [], list), param("marks", None),
               param("region", "part", str))
 """Keys of a drawing."""
 
@@ -110,11 +114,17 @@ def sides_of(spec: Any, path: str, errors: list[tuple[str, str]]) -> list[dr.Sid
                 if not isinstance(m, Mapping):
                     errors.append((f"{path}.moves.{k}", "expected {to: [x, y], …}"))
                     continue
-                moves.append({key: lengths(v, f"{path}.moves.{k}.{key}", errors) if key != "name" else v
+                plain = ("name", "clockwise", "angle", "leave", "arrive")
+                moves.append({key: v if key in plain else lengths(v, f"{path}.moves.{k}.{key}", errors)
                               for key, v in m.items()})
             return dr.path(s["start"], *moves) if len(errors) == n else []
         if s["type"] == "circle":
             return dr.circle(s["centre"], s["radius"], s["name"])
+        if s["type"] == "ellipse":
+            a, b = s["semi_axes"]
+            return dr.ellipse(s["centre"], a, b, s["angle"], s["name"])
+        if s["type"] == "spline":
+            return dr.spline(s["points"], s["name"], closed=True)
         if s["type"] == "slot":
             return dr.slot(s["a"], s["b"], s["radius"], s["name"])
         if s["type"] == "rectangle":

@@ -40,7 +40,7 @@ import numpy as np
 from toporlogy.configuration import units as units_module
 from toporlogy.configuration.drawings import SIDES, lengths, read_mapping, read_outline, typed
 from toporlogy.configuration.drawings import param as _p
-from toporlogy.configuration.drawings import table as _table
+from toporlogy.configuration.drawings import param_table as _table
 from toporlogy.configuration.registry import REGISTRY, BuildContext, ConfigError, Param, join, suggest
 from toporlogy.core import drawing as dr
 from toporlogy.fem.mesh.files import read_mesh, renamed

@@ -190,6 +190,7 @@ FILE_LAYERS: dict[str, tuple[str, ...]] = {
     "test_periodic_waves.py": ("U", "AN", "IS", "OG", "E2E", "IC"),
     "test_mesh_files.py": ("U", "IS", "IC"),
     "test_planar_mesher.py": ("U", "AN", "E2E"),
+    "test_curves.py": ("U", "AN", "E2E"),
     "test_solid_meshes.py": ("U", "EL", "AN", "E2E"),
     "test_solids.py": ("U", "AN", "IS"),
     "test_mesh_model.py": ("AS", "AN", "IS", "E2E"),

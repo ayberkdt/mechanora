@@ -31,7 +31,7 @@ from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import connected_components, dijkstra
 from scipy.spatial import Delaunay, cKDTree
 
-from toporlogy.core.drawing import Outline, Side, enclosed_area, inside_polygon, polyline
+from toporlogy.core.drawing import Curve, Outline, Side, enclosed_area, inside_polygon, polyline
 from toporlogy.fem.mesh.mesh import Mesh
 from toporlogy.fem.mesh.reference import get
 from toporlogy.references import cite
@@ -132,13 +132,13 @@ def _outline_field(o: Outline, size: Any, growth: float, near: Mapping[str, floa
     P, h = [], []
     for s in o.sides:
         own = top(s.at(np.linspace(0.0, 1.0, 9))).min()
-        want = min(own, s.length, near.get(s.name, np.inf))
-        if s.centre is not None:
-            want = min(want, s.radius * min(arc, abs(s.turn)))
-        if want < own * (1 - 1e-12):
-            X = s.at(np.linspace(0.0, 1.0, 1 + max(1, int(np.ceil(2.0 * s.length / want)))))
-            P.append(X)
-            h.append(np.full(len(X), want))
+        whole = min(own, s.length, near.get(s.name, np.inf))
+        for p in s.pieces:                                                           # a curve: each arc its own size
+            want = min(whole, p.radius * min(arc, s.sweep)) if p.centre is not None else whole
+            if want < own * (1 - 1e-12):
+                X = p.at(np.linspace(0.0, 1.0, 1 + max(1, int(np.ceil(2.0 * p.length / want)))))
+                P.append(X)
+                h.append(np.full(len(X), want))
     for name, x in o.points.items():
         if name in near:
             P.append(np.array([x]))
@@ -252,7 +252,7 @@ def mesh_outline(outline: Outline, size: float | Callable[[np.ndarray], np.ndarr
         if not len(folded):
             break
         seg = np.flatnonzero(np.isin(s.ends, mesh.cells[folded][:, :3]).all(axis=1)
-                             & np.array([s.sides[i].centre is not None for i in s.side]))
+                             & np.array([s.sides[i].curved for i in s.side]))
         if not len(seg):
             raise MeshingError("cells at an arc fold over; a smaller arc angle or size is needed")
         _halve(s, seg)
@@ -277,9 +277,13 @@ def _unit(o: Outline) -> tuple[Outline, np.ndarray, float]:
         x = _rounded((np.asarray(p) - lo) / scale)
         return float(x[0]), float(x[1])
 
+    def side(s: Side) -> Side:
+        new = replace(s, a=at(s.a), b=at(s.b), centre=None if s.centre is None else at(s.centre), turn=_rounded(s.turn))
+        return replace(new, arcs=tuple(side(p) for p in s.arcs)) if isinstance(new, Curve) and isinstance(s, Curve) \
+            else new
+
     out = copy.copy(o)
-    out.loops = [replace(p, sides=[replace(s, a=at(s.a), b=at(s.b), centre=None if s.centre is None else at(s.centre),
-                                           turn=_rounded(s.turn)) for s in p.sides]) for p in o.loops]
+    out.loops = [replace(p, sides=[side(s) for s in p.sides]) for p in o.loops]
     out.points = {n: at(p) for n, p in o.points.items()}
     return out, lo, scale
 
@@ -309,8 +313,8 @@ def _divide(o: Outline, h: SizeField, arc: float) -> _State:
             step = np.diff(q)
             total = np.concatenate([[0.0], np.cumsum((rate[1:] + rate[:-1]) / 2.0 * step)])
             n = max(1, int(np.ceil(total[-1] - 1e-6)))
-            if s.centre is not None:
-                n = max(n, int(np.ceil(abs(s.turn) / arc - 1e-9)))
+            if s.curved:
+                n = max(n, int(np.ceil(s.sweep / arc - 1e-9)))
             goal = np.linspace(0.0, total[-1], n + 1)                    # the rate is linear in between: a quadratic
             j = np.clip(np.searchsorted(total, goal, side="right") - 1, 0, len(step) - 1)
             slope = (rate[j + 1] - rate[j]) / (2.0 * step[j])
@@ -430,6 +434,18 @@ def _polygon_label(o: Outline, s: _State, X: np.ndarray) -> np.ndarray:
     return out
 
 
+def _way(side: Side, near: float, far: float, r: float) -> float:
+    """The part of the way from ``near`` to ``far`` along a curved side at which it is ``r`` from where it began."""
+    corner, inner, outer = side.at(near)[0], 0.0, 1.0
+    for _ in range(48):
+        part = (inner + outer) / 2.0
+        if np.linalg.norm(side.at(near + part * (far - near))[0] - corner) < r:
+            inner = part
+        else:
+            outer = part
+    return (inner + outer) / 2.0
+
+
 def _halve(s: _State, seg: np.ndarray) -> None:
     """Cut pieces of sides in two; at a sharp corner on circles with radii 2^k about it."""
     seg = np.unique(seg)
@@ -440,13 +456,12 @@ def _halve(s: _State, seg: np.ndarray) -> None:
         sharp = [s.apex[a] if a < len(s.apex) else False, s.apex[b] if b < len(s.apex) else False]
         if sharp[0] != sharp[1]:
             length = float(np.linalg.norm(s.X[a] - s.X[b]))
-            r = 2.0 ** np.round(np.log2(length / 2.0))
+            r = float(2.0 ** np.round(np.log2(length / 2.0)))
             r = r / 2.0 if r > 0.75 * length else r * 2.0 if r < 0.25 * length else r
-            part = r / length
-            if side.centre is not None:                                              # chord r of an arc
-                part = 2.0 * np.arcsin(min(1.0, r / (2.0 * side.radius))) / (abs(side.turn) * (tb - ta))
+            near, far = (ta, tb) if sharp[0] else (tb, ta)
+            part = _way(side, float(near), float(far), r) if side.curved else r / length
             if 0.05 < part < 0.95:
-                t = ta + part * (tb - ta) if sharp[0] else tb - part * (tb - ta)
+                t = near + part * (far - near)
         new.append(side.at(t)[0])
         t_new.append(t)
     m, n = len(seg), len(s.X)
@@ -618,7 +633,7 @@ def _to_mesh(o: Outline, s: _State, T: np.ndarray, lab: np.ndarray, element: str
         if name:
             on = np.array([s.sides[i].name == name for i in s.side])
             m.facet_sets[name] = pairs[np.sort(at[on])]
-    curved = np.array([s.sides[i].centre is not None for i in s.side])
+    curved = np.array([s.sides[i].curved for i in s.side])
     ends, part = new[s.ends[curved]], np.array([0.25, 0.5, 0.75])
     on_arc = np.array([s.sides[i].at(a + part * (b - a)) for i, (a, b) in zip(s.side[curved], s.t[curved], strict=True)]
                       ).reshape(-1, 3, 2)
