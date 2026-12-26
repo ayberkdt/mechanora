@@ -1,0 +1,62 @@
+benchmark: C02-patch
+title: Patch test of the seven cells of a mesh
+tasks: [C02]
+registered: 2026-12-26
+source:
+  kind: analytic
+  what: linear displacements, and those of a pure bending for quadratic cells, are in balance without loads
+  read: derived here
+level: E2
+data: synthetic
+run:
+  case: patch_of_every_cell
+  levels:
+    - {}
+  budget: {seconds: 120, megabytes: 1500}
+quantities:
+  - {name: patch_Q4, unit: 1, value: 0, metric: absolute, limit: 1e-10,
+     reason: the plan asks 1e-10 of an affine patch; largest error of a node inside over the largest displacement}
+  - {name: patch_Q9, unit: 1, value: 0, metric: absolute, limit: 1e-10,
+     reason: the plan asks 1e-10 of an affine patch; largest error of a node inside over the largest displacement}
+  - {name: patch_T3, unit: 1, value: 0, metric: absolute, limit: 1e-10,
+     reason: the plan asks 1e-10 of an affine patch; largest error of a node inside over the largest displacement}
+  - {name: patch_T6, unit: 1, value: 0, metric: absolute, limit: 1e-10,
+     reason: the plan asks 1e-10 of an affine patch; largest error of a node inside over the largest displacement}
+  - {name: patch_H8, unit: 1, value: 0, metric: absolute, limit: 1e-10,
+     reason: the plan asks 1e-10 of an affine patch; largest error of a node inside over the largest displacement}
+  - {name: patch_T4, unit: 1, value: 0, metric: absolute, limit: 1e-10,
+     reason: the plan asks 1e-10 of an affine patch; largest error of a node inside over the largest displacement}
+  - {name: patch_T10, unit: 1, value: 0, metric: absolute, limit: 1e-10,
+     reason: the plan asks 1e-10 of an affine patch; largest error of a node inside over the largest displacement}
+  - {name: energy_Q4, unit: 1, value: 0, metric: absolute, limit: 1e-10,
+     reason: as for the displacements; relative error of the energy}
+  - {name: energy_Q9, unit: 1, value: 0, metric: absolute, limit: 1e-10,
+     reason: as for the displacements; relative error of the energy}
+  - {name: energy_T3, unit: 1, value: 0, metric: absolute, limit: 1e-10,
+     reason: as for the displacements; relative error of the energy}
+  - {name: energy_T6, unit: 1, value: 0, metric: absolute, limit: 1e-10,
+     reason: as for the displacements; relative error of the energy}
+  - {name: energy_H8, unit: 1, value: 0, metric: absolute, limit: 1e-10,
+     reason: as for the displacements; relative error of the energy}
+  - {name: energy_T4, unit: 1, value: 0, metric: absolute, limit: 1e-10,
+     reason: as for the displacements; relative error of the energy}
+  - {name: energy_T10, unit: 1, value: 0, metric: absolute, limit: 1e-10,
+     reason: as for the displacements; relative error of the energy}
+  - {name: motions_Q4, unit: 1, value: 0, metric: exact, limit: 0,
+     reason: rigid motions only; a further motion without energy is an hourglass}
+  - {name: motions_Q9, unit: 1, value: 0, metric: exact, limit: 0,
+     reason: rigid motions only; a further motion without energy is an hourglass}
+  - {name: motions_T3, unit: 1, value: 0, metric: exact, limit: 0,
+     reason: rigid motions only; a further motion without energy is an hourglass}
+  - {name: motions_T6, unit: 1, value: 0, metric: exact, limit: 0,
+     reason: rigid motions only; a further motion without energy is an hourglass}
+  - {name: motions_H8, unit: 1, value: 0, metric: exact, limit: 0,
+     reason: rigid motions only; a further motion without energy is an hourglass}
+  - {name: motions_T4, unit: 1, value: 0, metric: exact, limit: 0,
+     reason: rigid motions only; a further motion without energy is an hourglass}
+  - {name: motions_T10, unit: 1, value: 0, metric: exact, limit: 0,
+     reason: rigid motions only; a further motion without energy is an hourglass}
+falsifier: an error inside the patch above rounding, or a cell that can move without energy and without being rigid
+limits:
+  - cells with straight sides; curved cells are looked at in test_mesh_assembly.py (T10 needs a higher rule there)
+  - well-shaped cells of a material with nu = 0.3; says nothing about locking

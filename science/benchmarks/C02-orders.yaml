@@ -1,0 +1,49 @@
+benchmark: C02-orders
+title: Order of convergence of the seven cells on distorted meshes
+tasks: [C02]
+registered: 2026-12-26
+source:
+  kind: manufactured
+  what: a smooth displacement that vanishes at the boundary, with the body force that belongs to it (Manufactured)
+  read: derived here
+level: E2
+data: synthetic
+run:
+  case: orders_of_every_cell
+  levels:                               # cells along one side
+    - {plane: 16, brick: 8, tet4: 12, tet10: 7}
+    - {plane: 32, brick: 12, tet4: 18, tet10: 10}
+  budget: {seconds: 300, megabytes: 3000}
+quantities:
+  - {name: order_l2_Q4, of: l2_Q4, unit: 1, value: 0, metric: order, refine: plane, limit: 1.8,
+     reason: theory gives 2; 0.2 is left for cells whose shape changes from mesh to mesh}
+  - {name: order_l2_Q9, of: l2_Q9, unit: 1, value: 0, metric: order, refine: plane, limit: 2.8,
+     reason: theory gives 3; 0.2 is left for cells whose shape changes from mesh to mesh}
+  - {name: order_l2_T3, of: l2_T3, unit: 1, value: 0, metric: order, refine: plane, limit: 1.8,
+     reason: theory gives 2; 0.2 is left for cells whose shape changes from mesh to mesh}
+  - {name: order_l2_T6, of: l2_T6, unit: 1, value: 0, metric: order, refine: plane, limit: 2.8,
+     reason: theory gives 3; 0.2 is left for cells whose shape changes from mesh to mesh}
+  - {name: order_l2_H8, of: l2_H8, unit: 1, value: 0, metric: order, refine: brick, limit: 1.8,
+     reason: theory gives 2; 0.2 is left for cells whose shape changes from mesh to mesh}
+  - {name: order_l2_T4, of: l2_T4, unit: 1, value: 0, metric: order, refine: tet4, limit: 1.8,
+     reason: theory gives 2; 0.2 is left for cells whose shape changes from mesh to mesh}
+  - {name: order_l2_T10, of: l2_T10, unit: 1, value: 0, metric: order, refine: tet10, limit: 2.8,
+     reason: theory gives 3; 0.2 is left for cells whose shape changes from mesh to mesh}
+  - {name: order_energy_Q4, of: energy_Q4, unit: 1, value: 0, metric: order, refine: plane, limit: 0.8,
+     reason: theory gives 1; 0.2 is left for cells whose shape changes from mesh to mesh}
+  - {name: order_energy_Q9, of: energy_Q9, unit: 1, value: 0, metric: order, refine: plane, limit: 1.8,
+     reason: theory gives 2; 0.2 is left for cells whose shape changes from mesh to mesh}
+  - {name: order_energy_T3, of: energy_T3, unit: 1, value: 0, metric: order, refine: plane, limit: 0.8,
+     reason: theory gives 1; 0.2 is left for cells whose shape changes from mesh to mesh}
+  - {name: order_energy_T6, of: energy_T6, unit: 1, value: 0, metric: order, refine: plane, limit: 1.8,
+     reason: theory gives 2; 0.2 is left for cells whose shape changes from mesh to mesh}
+  - {name: order_energy_H8, of: energy_H8, unit: 1, value: 0, metric: order, refine: brick, limit: 0.8,
+     reason: theory gives 1; 0.2 is left for cells whose shape changes from mesh to mesh}
+  - {name: order_energy_T4, of: energy_T4, unit: 1, value: 0, metric: order, refine: tet4, limit: 0.8,
+     reason: theory gives 1; 0.2 is left for cells whose shape changes from mesh to mesh}
+  - {name: order_energy_T10, of: energy_T10, unit: 1, value: 0, metric: order, refine: tet10, limit: 1.8,
+     reason: theory gives 2; 0.2 is left for cells whose shape changes from mesh to mesh}
+falsifier: an order that stays below the one of the polynomials when the cells get smaller
+limits:
+  - one smooth solution with nu = 0.3; no corner, no crack, no nearly incompressible material
+  - tetrahedra reach their order late; coarser meshes missed it in December 2026 (test_mesh_verification.py, V3)

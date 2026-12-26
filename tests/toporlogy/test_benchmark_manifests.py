@@ -26,10 +26,11 @@ import yaml
 from toporlogy.configuration.benchmarks import Dimensioned, Judgement, evaluate, read_manifest, read_manifests
 from toporlogy.configuration.registry import ConfigError
 from toporlogy.configuration.units import _UNITS, _expression
-from toporlogy.execution.benchmark_cases import CASES, Calculated, NotAvailable
+from toporlogy.execution.benchmark_cases import CASES, Calculated
 from toporlogy.execution.benchmark_runs import (BrokenRecord, append_run, judge, read_runs, registered_in, run_benchmark,
                                                 standing)
 from toporlogy.execution.cli import main
+from toporlogy.execution.independent_codes import NotAvailable
 
 ROOT = Path(__file__).resolve().parents[2]
 FOLDER = ROOT / "science" / "benchmarks"

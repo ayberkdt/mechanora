@@ -32,7 +32,8 @@ import numpy as np
 from toporlogy.configuration.benchmarks import Judgement, Manifest
 from toporlogy.configuration.registry import ConfigError, suggest
 from toporlogy.core.digest import digest
-from toporlogy.execution.benchmark_cases import CASES, Case, NotAvailable
+from toporlogy.execution.benchmark_cases import CASES, Case
+from toporlogy.execution.independent_codes import NotAvailable
 from toporlogy.execution.record import environment, peak_memory
 
 __all__ = ["VERDICTS", "BrokenRecord", "append_run", "judge", "read_runs", "registered_in", "run_benchmark", "standing"]

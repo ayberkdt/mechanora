@@ -4916,11 +4916,7 @@
    ],
    "class": "Calculated"
   },
-  "Case": "<_CallableGenericAlias>",
-  "NotAvailable": {
-   "attrs": [],
-   "class": "NotAvailable"
-  }
+  "Case": "<_CallableGenericAlias>"
  },
  "toporlogy.execution.benchmark_runs": {
   "BrokenRecord": {
@@ -4965,6 +4961,13 @@
   "parse_variable": "parse_variable(text)",
   "run_outputs": "run_outputs(summary)",
   "source_fingerprint": "<_lru_cache_wrapper>"
+ },
+ "toporlogy.execution.independent_codes": {
+  "NotAvailable": {
+   "attrs": [],
+   "class": "NotAvailable"
+  },
+  "scikit_fem_elasticity": "scikit_fem_elasticity(mesh,D,body,held)"
  },
  "toporlogy.execution.record": {
   "Recorder": {
@@ -5275,6 +5278,27 @@
    ],
    "class": "ElasticityGMG"
   }
+ },
+ "toporlogy.fem.element_checks": {
+  "ELEMENT_PHYSICS": "<tuple>",
+  "ElementCase": {
+   "attrs": [
+    "body",
+    "errors",
+    "motions",
+    "numberings",
+    "sizes",
+    "turn"
+   ],
+   "class": "ElementCase"
+  },
+  "ExactState": {
+   "attrs": [],
+   "class": "ExactState"
+  },
+  "check_element": "check_element(case)",
+  "mesh_element": "mesh_element(name,physics)",
+  "same_cell": "same_cell(ref)"
  },
  "toporlogy.fem.elements": {
   "D_iso": "D_iso(nu)",
@@ -7195,6 +7219,18 @@
     "unknowns"
    ],
    "class": "LinearStructure"
+  },
+  "MatrixStructure": {
+   "attrs": [
+    "fingerprint",
+    "grounded",
+    "loads",
+    "mass",
+    "reduce",
+    "stiffness",
+    "unknowns"
+   ],
+   "class": "MatrixStructure"
   },
   "ShellStructure": {
    "attrs": [

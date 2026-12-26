@@ -1,0 +1,55 @@
+benchmark: C02-other-code
+title: The seven cells of a mesh in scikit-fem
+tasks: [C02, V03]
+registered: 2026-12-26
+source:
+  kind: independent_code
+  what: scikit-fem assembles and solves the same distorted meshes with its own elements and rules
+  read: read
+  where: https://github.com/kinnala/scikit-fem
+  licence: BSD-3-Clause
+level: E3
+data: synthetic
+material: {E: 1 Pa, nu: 0.3}
+loads: {b1: 0.7 N/m^3, b2: 1.4 N/m^3, b3: 2.1 N/m^3}
+supports:
+  - all nodes at x = 0 do not move
+run:
+  case: every_cell_in_scikit_fem
+  levels:
+    - {seed: 11}
+    - {seed: 12}
+  budget: {seconds: 60, megabytes: 1500}
+quantities:
+  - {name: motion_Q4, unit: 1, value: 0, metric: absolute, limit: 1e-10, every: true,
+     reason: two factorisations of the same matrix; 1e-10 was held by an older comparison}
+  - {name: motion_Q9, unit: 1, value: 0, metric: absolute, limit: 1e-10, every: true,
+     reason: two factorisations of the same matrix; 1e-10 was held by an older comparison}
+  - {name: motion_T3, unit: 1, value: 0, metric: absolute, limit: 1e-10, every: true,
+     reason: two factorisations of the same matrix; 1e-10 was held by an older comparison}
+  - {name: motion_T6, unit: 1, value: 0, metric: absolute, limit: 1e-10, every: true,
+     reason: two factorisations of the same matrix; 1e-10 was held by an older comparison}
+  - {name: motion_H8, unit: 1, value: 0, metric: absolute, limit: 1e-10, every: true,
+     reason: two factorisations of the same matrix; 1e-10 was held by an older comparison}
+  - {name: motion_T4, unit: 1, value: 0, metric: absolute, limit: 1e-10, every: true,
+     reason: two factorisations of the same matrix; 1e-10 was held by an older comparison}
+  - {name: motion_T10, unit: 1, value: 0, metric: absolute, limit: 1e-10, every: true,
+     reason: two factorisations of the same matrix; 1e-10 was held by an older comparison}
+  - {name: stiffness_Q4, unit: 1, value: 0, metric: absolute, limit: 1e-12, every: true,
+     reason: the same integrals in another order}
+  - {name: stiffness_Q9, unit: 1, value: 0, metric: absolute, limit: 1e-12, every: true,
+     reason: the same integrals in another order}
+  - {name: stiffness_T3, unit: 1, value: 0, metric: absolute, limit: 1e-12, every: true,
+     reason: the same integrals in another order}
+  - {name: stiffness_T6, unit: 1, value: 0, metric: absolute, limit: 1e-12, every: true,
+     reason: the same integrals in another order}
+  - {name: stiffness_H8, unit: 1, value: 0, metric: absolute, limit: 1e-12, every: true,
+     reason: the same integrals in another order}
+  - {name: stiffness_T4, unit: 1, value: 0, metric: absolute, limit: 1e-12, every: true,
+     reason: the same integrals in another order}
+  - {name: stiffness_T10, unit: 1, value: 0, metric: absolute, limit: 1e-12, every: true,
+     reason: the same integrals in another order}
+falsifier: a difference above rounding in the matrix or in the displacements of one cell type
+limits:
+  - both programs solve the same equations, so this shows the implementation and not the model
+  - straight sides, plane strain and solids, one load

@@ -6,7 +6,7 @@ over all of them, its load cases, how the conditions reduce them (u = T z + u₀
 :class:`~toporlogy.fem.mesh.constraints.Reduction`), what kind of matrix the stiffness is, and a digest of the whole.
 :class:`~toporlogy.fem.mesh.model.ElasticModel` (a part on a mesh) and :class:`~toporlogy.fem.frame.Frame` (bars and
 beams) answer them themselves; :class:`GridStructure` and :class:`ShellStructure` do it for a voxel design and a layered
-shell, with the element matrices and supports of those objects.
+shell, with the element matrices and supports of those objects, and :class:`MatrixStructure` for bare matrices.
 
 What works for one of them works for all:
 
@@ -39,8 +39,8 @@ from toporlogy.fem.mesh.constraints import LinearConstraints, Reduction
 from toporlogy.fem.mesh.linear import Factorization
 from toporlogy.solvers.diagnostics import symmetric_pivots
 
-__all__ = ["KINDS", "GridStructure", "LinearStructure", "ShellStructure", "StaticSolution", "Unknowns",
-           "check_structure", "free_motions", "motions_of_the_whole", "resultant", "static_solution"]
+__all__ = ["KINDS", "GridStructure", "LinearStructure", "MatrixStructure", "ShellStructure", "StaticSolution",
+           "Unknowns", "check_structure", "free_motions", "motions_of_the_whole", "resultant", "static_solution"]
 
 KINDS = ("spd", "symmetric_indefinite", "general")
 """Kinds of the stiffness after the conditions are eliminated: positive definite, symmetric, neither."""
@@ -297,6 +297,42 @@ def _cases(loads: Any, n: int) -> tuple[list[str], np.ndarray]:
     if F.shape[0] != n or not np.isfinite(F).all():
         raise ValueError(f"loads must be {n} finite numbers per case, got {F.shape}")
     return names, F
+
+
+class MatrixStructure:
+    """A structure given by its matrices: ``groups`` of unknowns, stiffness ``K`` and mass ``M`` over all of them (None:
+    no mass), ``loads`` as in :class:`GridStructure`, unknowns ``held`` at zero."""
+
+    def __init__(self, groups: Sequence[Unknowns], K: Any, M: Any = None, loads: Any = None, held: Any = (),
+                 kind: str = "spd", grounded: bool = False) -> None:
+        self.groups, self.K = tuple(groups), sp.csr_matrix(K, dtype=float)
+        self.n = int(self.K.shape[0])
+        self.M = sp.csr_matrix((self.n, self.n)) if M is None else sp.csr_matrix(M, dtype=float)
+        self.names, self.F = _cases(loads, self.n)
+        self.held, self.kind, self._grounded = np.unique(np.asarray(held, np.int64)), kind, bool(grounded)
+
+    @property
+    def grounded(self) -> bool:
+        return self._grounded
+
+    def unknowns(self) -> tuple[Unknowns, ...]:
+        return self.groups
+
+    def stiffness(self) -> sp.csr_matrix:
+        return self.K
+
+    def mass(self) -> sp.csr_matrix:
+        return self.M
+
+    def loads(self) -> tuple[list[str], np.ndarray]:
+        return list(self.names), self.F
+
+    def reduce(self, cases: Sequence[str]) -> Reduction:
+        return LinearConstraints.fix(self.n, self.held).eliminate(np.arange(self.n))
+
+    def fingerprint(self) -> str:
+        return digest({"unknowns": list(self.groups), "K": self.K, "M": self.M, "held": self.held, "kind": self.kind,
+                       "cases": self.names, "F": self.F})
 
 
 class GridStructure:

@@ -9,31 +9,32 @@ from __future__ import annotations
 
 import math
 from collections.abc import Callable, Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 import numpy as np
 import scipy.sparse as sp
+import scipy.sparse.linalg  # noqa: F401 - sp.linalg
 
 from toporlogy.core.constitutive import StateStore, drive_material_point
 from toporlogy.core.digest import digest
 from toporlogy.core.drawing import Outline, path
 from toporlogy.core.linear_elastic import isotropic_moduli
 from toporlogy.core.viscoplastic import PhysicalJ2
+from toporlogy.execution.independent_codes import scikit_fem_elasticity
+from toporlogy.fem.element_checks import check_element, mesh_element
 from toporlogy.fem.frequency_response import FrequencyResponse
 from toporlogy.fem.mesh.heat_model import HeatModel
-from toporlogy.fem.mesh.mesh import box, rectangle
+from toporlogy.fem.mesh.mesh import box, perturb, rectangle
 from toporlogy.fem.mesh.model import Elastic, ElasticModel
 from toporlogy.fem.mesh.planar import mesh_outline
+from toporlogy.fem.mesh.problem import Dirichlet, ElasticProblem
 from toporlogy.fem.mesh.recovery import recover_stress
+from toporlogy.fem.mesh.reference import get
 from toporlogy.fem.modal_analysis import StructuralModel
 from toporlogy.fem.resonance import band_peak
 from toporlogy.solvers.dynamic_stiffness import SingularDynamicStiffness
 
-__all__ = ["CASES", "Calculated", "Case", "NotAvailable"]
-
-
-class NotAvailable(RuntimeError):
-    """A program or data that a case needs is not there: nothing was calculated, so nothing was verified."""
+__all__ = ["CASES", "Calculated", "Case"]
 
 
 @dataclass(frozen=True)
@@ -155,6 +156,60 @@ def oscillator(p: Numbers, level: Numbers, words: Mapping[str, str], rng: np.ran
                        "acceleration_peak_at": a.at, "refused_without_damping": refused}, 3, digest(K, M, p["c"]))
 
 
+CELLS = ("Q4", "Q9", "T3", "T6", "H8", "T4", "T10")
+
+
+def patch_of_every_cell(p: Numbers, level: Numbers, words: Mapping[str, str], rng: np.random.Generator) -> Calculated:
+    """Distorted patches whose outside follows a constant strain (for quadratic cells also a pure bending): the largest
+    error inside, and the largest error of the energy, over plane stress and plane strain or in space."""
+    values: dict[str, float] = {}
+    unknowns = 0
+    for name in CELLS:
+        for physics in ("plane stress", "plane strain") if get(name).dim == 2 else ("solid",):
+            case = replace(mesh_element(name, physics), errors=None)
+            found = check_element(case)
+            for key, check in (("patch", "exact states"), ("energy", "energy"), ("motions", "no other motion")):
+                v = found[check].value
+                values[f"{key}_{name}"] = max(values.get(f"{key}_{name}", 0.0), math.inf if v is None else v)
+            unknowns += get(name).dim * len(case.points)
+    return Calculated(values, unknowns, digest(*CELLS))
+
+
+def orders_of_every_cell(p: Numbers, level: Numbers, words: Mapping[str, str], rng: np.random.Generator) -> Calculated:
+    """Errors of a smooth problem on distorted cells; ``plane``, ``brick``, ``tet4``, ``tet10``: cells along a side."""
+    values = {}
+    for name in CELLS:
+        key = {"H8": "brick", "T4": "tet4", "T10": "tet10"}.get(name, "plane")
+        case = mesh_element(name, "plane strain" if get(name).dim == 2 else "solid")
+        assert case.errors is not None
+        for norm, e in case.errors(int(level[key])).items():
+            values[f"{norm}_{name}"] = e
+    return Calculated(values, 0, digest(*CELLS))
+
+
+def every_cell_in_scikit_fem(p: Numbers, level: Numbers, words: Mapping[str, str], rng: np.random.Generator
+                             ) -> Calculated:
+    """The same distorted meshes under their weight, held at one side, here and in scikit-fem: largest difference of the
+    displacements over the largest displacement, and of the stiffness matrices in the norm of Frobenius."""
+    values: dict[str, float] = {}
+    version, unknowns = "", 0
+    for name in CELLS:
+        dim = get(name).dim
+        m = rectangle(4, 3, 1.2, 0.9, element=name) if dim == 2 else box(3, 2, 2, 1.0, 0.8, 0.7, element=name)
+        m = perturb(m, 0.06, seed=int(level["seed"]))
+        D = Elastic(p["E"], p["nu"]).matrix(dim, "strain")
+        body = np.array([p["b1"], p["b2"], p["b3"]])[:dim]
+        held = m.nodes_where(lambda X: X[:, 0] < 1e-9)
+        there, K, version = scikit_fem_elasticity(m, D, body, held)
+        mine = ElasticProblem(m, D)
+        here = mine.solve(mine.body_force(body), Dirichlet.fixed(m.dofs(held))).u[:, 0].reshape(-1, dim)
+        values[f"motion_{name}"] = float(np.abs(here - there).max() / np.abs(there).max())
+        values[f"stiffness_{name}"] = float(sp.linalg.norm(mine.K - K) / sp.linalg.norm(K))
+        unknowns += mine.ndof
+    return Calculated(values, unknowns, digest(*CELLS), (version,))
+
+
 CASES: dict[str, Case] = {f.__name__: f for f in (bar_in_tension, hole_in_a_plate, slab_and_held_bar,
-                                                  metal_pulled_and_released, oscillator)}
+                                                  metal_pulled_and_released, oscillator, patch_of_every_cell,
+                                                  orders_of_every_cell, every_cell_in_scikit_fem)}
 """The cases by their names, as ``run.case`` of a manifest calls them."""
