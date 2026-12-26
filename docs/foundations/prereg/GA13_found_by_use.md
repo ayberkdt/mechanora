@@ -45,7 +45,7 @@ First run: 10 of 13; log `docs/olcumler/ga13_ilk_kosu.txt`. Last run: all 13, wi
 | ID | Measured |
 |---|---|
 | FU1 | weights add up to one to 2e-14, linear fields to 1e-13 of the size, 200 pairs |
-| FU2 | one mesh 8.600; tied 8.517, 8.574, 8.599 (tab as slave) and 8.554, 8.606, 8.615 (plate as slave) for cells of 5, 3 and 2; before the repair 0.21 to 8.55 |
+| FU2 | one mesh 8.600; tied 8.517, 8.574, 8.599 (tab as slave) and 8.554, 8.606, 8.615 (plate as slave) for cells of 5, 3 and 2, at most 0.96 % away; before the repair 0.21 to 8.55 |
 | FU3 | refused with a hint, warned and noted as registered |
 | FU4 | smallest edge above 0.4 for 50° and more; two layers in the wall of 1 |
 | FU5, FU6, FU7 | identities to 1e-9, stresses to 1e-12 |

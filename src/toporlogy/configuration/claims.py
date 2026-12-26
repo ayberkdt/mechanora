@@ -897,10 +897,13 @@ CLAIMS: tuple[Claim, ...] = (
                   P + "GA4_boundary_conditions.md", ("T4", "T10", "H8")),
          Evidence(T + "test_mesh_model.py::test_bc1_tension_and_bending", "analytic",
                   "tension and bending by loads on the faces against the exact fields", "1e-9",
-                  P + "GA4_boundary_conditions.md", ("T6", "Q9", "T10", "H8"))),
+                  P + "GA4_boundary_conditions.md", ("T6", "Q9", "T10", "H8")),
+         Evidence(T + "test_found_by_use.py::test_fu2_bond_over_part_of_a_face", "internal_oracle",
+                  "energy of a tab bonded to the end of a plate against the same joint as one mesh, per cent, at most",
+                  "0.96", P + "GA13_found_by_use.md")),
         "T3, T6, Q4, Q9, T4, T10, H8",
-        "Contact, plasticity, buckling. The centrifugal load differs by 7e-4 because CalculiX integrates it with four "
-        "points. A measured part.",
+        "Contact, plasticity, buckling. The edge of a tie that ends inside cells is known to one facet. The "
+        "centrifugal load differs by 7e-4 because CalculiX integrates it with four points. A measured part.",
         (Source("wohlmuth_2000", "not read"),)),
     Claim(
         "estimated_error",

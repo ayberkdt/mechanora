@@ -120,6 +120,7 @@ pip install -e ".[post,fast,mesh,dev]" # everything
 | `fast` | pypardiso | MKL PARDISO direct solver (SuperLU otherwise) |
 | `mesh` | gmsh | tetrahedral (T10) re-analysis of the finished part |
 | `plot` | matplotlib | plots |
+| `oracle`, `reference` | neml (Python 3.11), pyfe3d; ngsolve | tests against independent codes; CalculiX (`ccx`) comes from the system |
 | `dev` | pytest, pytest-timeout, pytest-xdist, hypothesis, mypy, ruff, scikit-fem | tests and static checks |
 
 On Windows, torch and MKL each ship `libiomp5md.dll`, and loading MKL after torch aborts the process. `import toporlogy`
@@ -256,7 +257,7 @@ Twenty-four more are in [`examples/research/`](examples/research/README.md): str
 general meshes, a part inside a drawn outline, shells, a sandwich panel of plies, units, heat, flow, coupled load and heat, fail-safe design,
 vibration, a printable lattice and the comparison with the best truss.
 
-141 components in 13 kinds can be used from YAML. `python -m toporlogy list` documents them, and
+173 components in 13 kinds can be used from YAML. `python -m toporlogy list` documents them, and
 [`docs/registry.md`](docs/registry.md) shows how to add one in a single line.
 
 **Units and schema.** A config may carry `schema_version: "1"` (another version is refused) and a `units` section.

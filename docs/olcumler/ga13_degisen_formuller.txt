@@ -1,0 +1,138 @@
+Changed formulas (YKN: ykn verification adequacy), 26 December 2026. One operator, comparison or number of a function is changed at a time;
+the named tests run on the changed copy. 'survived': no test failed, which is a gap or a change without effect.
+
+--- before the tests of GA13
+toporlogy.fem.mesh.heat_model.HeatModel.convection
+  2 of 2 changes tried, 0 noticed
+  SURVIVED M000 line 73: comparison > -> >=
+  SURVIVED M001 line 73: constant 0.0 -> 0.001
+toporlogy.fem.mesh.heat_model.HeatModel.solve
+  9 of 9 changes tried, 5 noticed
+  SURVIVED M002 line 109: arithmetic * -> /
+  SURVIVED M006 line 109: comparison == -> !=
+  SURVIVED M007 line 109: constant 2 -> 3
+  SURVIVED M008 line 109: constant 1.0 -> 1.001
+toporlogy.fem.mesh.heat_model.HeatSolution.estimate_error
+  8 of 8 changes tried, 2 noticed
+  SURVIVED M001 line 150: constant 2 -> 3
+  SURVIVED M002 line 152: arithmetic / -> *
+  SURVIVED M003 line 152: arithmetic * -> /
+  SURVIVED M004 line 152: comparison == -> !=
+  SURVIVED M005 line 152: constant 2 -> 3
+  SURVIVED M006 line 152: constant 1.0 -> 1.001
+toporlogy.fem.mesh.recovery.recover_stress
+  0 of 0 changes tried, 0 noticed
+toporlogy.fem.mesh.recovery.estimate_error
+  9 of 9 changes tried, 2 noticed
+  SURVIVED M000 line 262: arithmetic * -> /
+  SURVIVED M001 line 262: comparison == -> !=
+  SURVIVED M002 line 262: constant 2 -> 3
+  SURVIVED M003 line 262: constant 1.0 -> 1.001
+  SURVIVED M004 line 264: arithmetic * -> /
+  SURVIVED M006 line 266: constant 0.0 -> 0.001
+  SURVIVED M008 line 267: constant 0.0 -> 0.001
+toporlogy.fem.mesh.recovery.local_spread
+  14 of 14 changes tried, 6 noticed
+  SURVIVED M000 line 123: comparison == -> !=
+  SURVIVED M003 line 124: constant 0 -> 1
+  SURVIVED M006 line 132: arithmetic - -> +
+  SURVIVED M007 line 132: arithmetic * -> /
+  SURVIVED M008 line 134: comparison == -> !=
+  SURVIVED M011 line 136: comparison > -> >=
+  SURVIVED M012 line 136: constant 0.0 -> 0.001
+  SURVIVED M013 line 136: constant 0.0 -> 0.001
+toporlogy.core.curves.biarcs
+  25 of 100 changes tried, 17 noticed
+  SURVIVED M000 line 47: constant 24 -> 25
+  SURVIVED M005 line 53: constant 1 -> 2
+  SURVIVED M006 line 53: constant 12 -> 13
+  SURVIVED M007 line 53: constant 12.0 -> 12.011999999999999
+  SURVIVED M010 line 59: comparison > -> >=
+  SURVIVED M011 line 59: constant 0.0 -> 0.001
+  SURVIVED M012 line 59: comparison > -> >=
+  SURVIVED M013 line 59: constant 0.0 -> 0.001
+toporlogy.fem.mesh.model.ElasticModel.spin
+  10 of 10 changes tried, 5 noticed
+  SURVIVED M002 line 577: constant 3 -> 4
+  SURVIVED M003 line 578: arithmetic / -> *
+  SURVIVED M004 line 581: arithmetic - -> +
+  SURVIVED M005 line 583: arithmetic - -> +
+  SURVIVED M006 line 583: arithmetic * -> /
+toporlogy.fem.mesh.model.ElasticModel.bearing
+  25 of 27 changes tried, 14 noticed
+  SURVIVED M002 line 550: constant 0.0 -> 0.001
+  SURVIVED M006 line 555: arithmetic * -> /
+  SURVIVED M007 line 555: comparison == -> !=
+  SURVIVED M008 line 555: constant 2 -> 3
+  SURVIVED M009 line 555: constant 1.0 -> 1.001
+  SURVIVED M013 line 557: constant 0.0 -> 0.001
+  SURVIVED M018 line 559: constant 1 -> 2
+  SURVIVED M019 line 561: arithmetic - -> +
+  SURVIVED M021 line 561: constant 1 -> 2
+  SURVIVED M023 line 562: comparison > -> >=
+  SURVIVED M024 line 562: arithmetic * -> /
+toporlogy.fem.mesh.model.ElasticModel.pretension
+  24 of 24 changes tried, 15 noticed
+  SURVIVED M001 line 464: constant 9 -> 10
+  SURVIVED M002 line 464: constant 9 -> 10
+  SURVIVED M003 line 465: constant 0 -> 1
+  SURVIVED M006 line 466: comparison > -> >=
+  SURVIVED M008 line 466: arithmetic * -> /
+  SURVIVED M009 line 466: constant 1e-06 -> 1.0009999999999998e-06
+  SURVIVED M010 line 467: constant 0 -> 1
+  SURVIVED M012 line 471: constant 0 -> 1
+  SURVIVED M023 line 483: constant 0.0 -> 0.001
+--- boundary conditions, code of commit 222ada2; stopped after the seventh function
+toporlogy.fem.mesh.model.ElasticModel.pretension
+  24 of 24 changes tried, 15 noticed
+  SURVIVED M001 line 471: constant 9 -> 10
+  SURVIVED M002 line 471: constant 9 -> 10
+  SURVIVED M003 line 472: constant 0 -> 1
+  SURVIVED M006 line 473: comparison > -> >=
+  SURVIVED M008 line 473: arithmetic * -> /
+  SURVIVED M009 line 473: constant 1e-06 -> 1.0009999999999998e-06
+  SURVIVED M010 line 474: constant 0 -> 1
+  SURVIVED M012 line 478: constant 0 -> 1
+  SURVIVED M023 line 490: constant 0.0 -> 0.001
+toporlogy.fem.mesh.model.ElasticModel.hydrostatic
+  7 of 7 changes tried, 3 noticed
+  SURVIVED M000 line 508: sign unary minus removed
+  SURVIVED M001 line 508: constant 1 -> 2
+  SURVIVED M002 line 508: arithmetic / -> *
+  SURVIVED M006 line 509: constant 0.0 -> 0.001
+toporlogy.fem.mesh.model.ElasticModel.force
+  25 of 32 changes tried, 10 noticed
+  SURVIVED M003 line 530: constant 1 -> 2
+  SURVIVED M004 line 530: arithmetic / -> *
+  SURVIVED M005 line 534: arithmetic + -> -
+  SURVIVED M006 line 534: arithmetic * -> /
+  SURVIVED M007 line 534: constant 2 -> 3
+  SURVIVED M008 line 534: constant 2 -> 3
+  SURVIVED M009 line 535: arithmetic * -> /
+  SURVIVED M010 line 535: comparison == -> !=
+  SURVIVED M011 line 535: constant 2 -> 3
+  SURVIVED M016 line 538: constant 1 -> 2
+  SURVIVED M020 line 542: comparison > -> >=
+  SURVIVED M021 line 542: constant 0.0 -> 0.001
+  SURVIVED M022 line 542: constant 0.0 -> 0.001
+  SURVIVED M023 line 543: comparison > -> >=
+  SURVIVED M024 line 543: constant 1000000000000.0 -> 1000999999999.9999
+toporlogy.fem.mesh.model.ElasticModel.roller
+  6 of 6 changes tried, 4 noticed
+  SURVIVED M003 line 243: comparison < -> <=
+  SURVIVED M004 line 243: constant 1e-12 -> 1.0009999999999999e-12
+toporlogy.fem.mesh.model.ElasticModel.springs
+  19 of 19 changes tried, 10 noticed
+  SURVIVED M002 line 280: comparison < -> <=
+  SURVIVED M003 line 280: constant 0.0 -> 0.001
+  SURVIVED M004 line 280: comparison < -> <=
+  SURVIVED M005 line 280: constant 0.0 -> 0.001
+  SURVIVED M006 line 280: arithmetic + -> -
+  SURVIVED M008 line 280: constant 0.0 -> 0.001
+  SURVIVED M013 line 285: arithmetic * -> /
+  SURVIVED M014 line 285: comparison == -> !=
+  SURVIVED M015 line 285: constant 2 -> 3
+toporlogy.fem.mesh.model.ElasticModel.temperature
+  2 of 2 changes tried, 2 noticed
+
+Sum: 209 changes, 110 noticed.

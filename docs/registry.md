@@ -74,7 +74,7 @@ A response may carry `config_upper` (and `config_scale`): its default constraint
 | kind | names |
 |------|-------|
 | domain | `box` (+ `keep`, `void` shapes), `csg` (shapes in order by `op`, h, padding, bounds, min_frac, connectivity), `stl` (path, h, scale, padding) |
-| shape | `box`, `ball` (circle in 2-D, sphere in 3-D), `cylinder`, `capsule`, `halfspace`, `polygon`, `prism`, `slot`, `bore` (auto-detected: `index` 1-based or `near`) |
+| shape | `box`, `ball` (circle in 2-D, sphere in 3-D), `cylinder`, `capsule`, `halfspace`, `polygon`, `prism`, `slot`, `bore` (auto-detected: `index` 1-based or `near`); `cone`, `torus`, `surface` (STL), drawings: `drawing` (2-D), `extruded`, `revolved`; made from other shapes: `moved`, `turned`, `mirrored`, `scaled`, `repeated` (rows and circles), `grown`, `hollow`, `blended`, `group` |
 | selector | `plane`, `box`, `point` (node arrays, kept); `all`, `surface`, `in_box`, `on_plane` (axis + at or point + normal, `facing`), `half_space`, `on_cylinder`, `bore` (`index` / `near` / the only one), `in_sphere`, `in_shape`, `at_points`, `nearest`, `node_ids`, `union` / `intersect` / `subtract` (`of: [selectors]`) |
 | support | `fixed` (dofs: axes or vectors), `roller`, `symmetry`, `pinned_bore`, `elastic` |
 | load | `force` (total spread equally, kept), `point` (spread, zero moment), `surface_force`, `traction`, `pressure`, `bearing`, `remote_force`, `remote_moment`, `torque`, `body_force` |

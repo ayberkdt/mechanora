@@ -124,7 +124,7 @@
   }
  ],
  "limitations": [
-  "Shown for: T3, T6, Q4, Q9, T4, T10, H8. Not shown: Contact, plasticity, buckling. The centrifugal load differs by 7e-4 because CalculiX integrates it with four points. A measured part."
+  "Shown for: T3, T6, Q4, Q9, T4, T10, H8. Not shown: Contact, plasticity, buckling. The edge of a tie that ends inside cells is known to one facet. The centrifugal load differs by 7e-4 because CalculiX integrates it with four points. A measured part."
  ],
  "required_claims": [
   {
@@ -143,7 +143,8 @@
       "test_mesh_model.py::test_bc1_tension_and_bending[T6]",
       "test_mesh_model.py::test_bc1_tension_and_bending[Q9]",
       "test_mesh_model.py::test_bc1_tension_and_bending[T10]",
-      "test_mesh_model.py::test_bc1_tension_and_bending[H8]"
+      "test_mesh_model.py::test_bc1_tension_and_bending[H8]",
+      "test_found_by_use.py::test_fu2_bond_over_part_of_a_face"
      ]
     }
    },
