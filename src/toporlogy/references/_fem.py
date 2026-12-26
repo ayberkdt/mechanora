@@ -124,4 +124,20 @@ REFERENCES: tuple[Reference, ...] = (
               "Applied Mechanics Reviews 50(10), 581-591", doi="10.1115/1.3101670",
               note="optimal mesh criteria: fewest elements for a given error; from memory, not looked up; the formula "
                    "in use is derived in the code from h^p"),
+    Reference("vanek_1996", "P. Vaněk, J. Mandel, M. Brezina", 1996, "Algebraic multigrid by smoothed aggregation for "
+              "second and fourth order elliptic problems", "Computing 56(3), 179-196", doi="10.1007/BF02238511",
+              note="tentative functions from the modes without energy, one damped Jacobi step; bibliographic data and "
+                   "abstract looked up 2026-12, the paper itself not re-read"),
+    Reference("bell_2012", "N. Bell, S. Dalton, L. N. Olson", 2012, "Exposing fine-grained parallelism in algebraic "
+              "multigrid methods", "SIAM Journal on Scientific Computing 34(4), C123-C152", doi="10.1137/110838844",
+              note="aggregates grown from a maximal independent set of distance two that is found in parallel; data "
+                   "looked up 2026-12 (the DOI is from memory), the paper itself not re-read"),
+    Reference("adams_2003", "M. Adams, M. Brezina, J. Hu, R. Tuminaro", 2003, "Parallel multigrid smoothing: "
+              "polynomial versus Gauss-Seidel", "Journal of Computational Physics 188, 593-610",
+              doi="10.1016/S0021-9991(03)00194-3",
+              note="Chebyshev polynomials as smoothers; from memory, not looked up"),
+    Reference("knyazev_2001", "A. V. Knyazev", 2001, "Toward the optimal preconditioned eigensolver: locally optimal "
+              "block preconditioned conjugate gradient method", "SIAM Journal on Scientific Computing 23(2), 517-541",
+              doi="10.1137/S1064827500366124", note="the method behind scipy.sparse.linalg.lobpcg; from memory, not "
+              "looked up"),
 )

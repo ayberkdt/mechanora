@@ -11,7 +11,7 @@ Voigt order and strain convention of :mod:`toporlogy.core.tensor`: 3-D ``[εx, �
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any
 
 import numpy as np
@@ -23,7 +23,7 @@ from toporlogy.fem.mesh.reference import ReferenceElement, get
 __all__ = ["InvertedElementError", "DegenerateElementError", "DETJ_TOL", "Geometry", "geometry", "check_jacobian",
            "element_scale", "strain_matrix", "stiffness", "mass", "cell_moments", "lumped_mass_hrz", "conduction",
            "body_load", "FacetGeometry", "facet_geometry", "facet_load", "facet_mass", "facet_reference", "gradients",
-           "stiffness_degree", "is_curved", "default_degree", "BLOCK_BYTES", "cell_blocks", "btcb", "bts"]
+           "stiffness_degree", "is_curved", "default_degree", "BLOCK_BYTES", "cell_blocks", "btcb", "bts", "part_of"]
 
 DETJ_TOL = 1e-12
 """detJ < −DETJ_TOL · s_e is an inverted cell, |detJ| ≤ DETJ_TOL · s_e a degenerate one; s_e = (longest edge)^dim."""
@@ -92,6 +92,11 @@ class Geometry:
     dNdx: np.ndarray
     N: np.ndarray
     dV: np.ndarray
+
+
+def part_of(g: Geometry, cells: slice) -> Geometry:
+    """The data of some of the cells."""
+    return replace(g, x=g.x[cells], J=g.J[cells], detJ=g.detJ[cells], dNdx=g.dNdx[cells], dV=g.dV[cells])
 
 
 def _jacobian(X: np.ndarray, dN: np.ndarray) -> np.ndarray:

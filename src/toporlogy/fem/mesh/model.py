@@ -46,8 +46,10 @@ from toporlogy.fem.mesh.constraints import LinearConstraints, Reduction
 from toporlogy.fem.mesh.linear import Factorization
 from toporlogy.fem.mesh.mesh import Mesh
 from toporlogy.fem.mesh.mortar import mortar_weights
+from toporlogy.fem.mesh.iterative import modes_with_multigrid, solve_with_multigrid
 from toporlogy.fem.mesh.problem import ElasticProblem, rigid_modes
 from toporlogy.fem.mesh.reference import get
+from toporlogy.solvers.amg import IterationError
 
 __all__ = ["Elastic", "ElasticModel", "ModelError", "ModelSolution", "cut_open", "interface_facets"]
 
@@ -104,6 +106,10 @@ class _Point:
 
     at: np.ndarray
     first: int
+
+
+# unknowns above which "auto" takes the iterative solver (measured: docs/foundations/prereg/GA6_multigrid.md)
+_ITERATE_2D, _ITERATE_3D = 600_000, 100_000
 
 
 class ElasticModel:
@@ -725,7 +731,8 @@ class ElasticModel:
     # ------------------------------------------------------------------ solutions
     def solve(self, method: str = "auto") -> ModelSolution:
         """All load cases. ``method``: ``"direct"``, ``"iterative"`` (conjugate gradients with algebraic multigrid) or
-        ``"auto"`` (iterative above 150 000 unknowns in space, 600 000 in the plane)."""
+        ``"auto"``: iterative above 100 000 unknowns in space and 600 000 in the plane, and direct after all if that
+        does not converge in 150 iterations (thin walls). ``info`` of the solution says what was done."""
         if method not in ("auto", "direct", "iterative"):
             raise ModelError(f"method: auto, direct or iterative, got {method!r}")
         names, F = self.loads()
@@ -750,36 +757,89 @@ class ElasticModel:
 
     def _linear_solve(self, K: sp.csr_matrix, f: np.ndarray, red: Reduction, method: str
                       ) -> tuple[np.ndarray, dict[str, Any]]:
-        if not len(red.masters):
+        n = len(red.masters)
+        if not n:
             return np.zeros((0, f.shape[1])), {"method": "none", "unknowns": 0}
+        note = {}
+        if method == "iterative" or (method == "auto" and n > (_ITERATE_3D if self.dim == 3 else _ITERATE_2D)):
+            try:
+                z, report = solve_with_multigrid(self.mesh, K, f, red.masters, self._following(red), self._rigid(),
+                                                 max_iterations=400 if method == "iterative" else 150)
+                return z, {"method": "iterative", "unknowns": n, "iterations": report.iterations,
+                           "residual": report.residual, "levels": report.levels, "report": report}
+            except IterationError as e:
+                if method == "iterative":
+                    raise
+                note = {"fallback": str(e)}
         plain = red.pure_selection and self.n_total == self.n
         if plain:
             fact = Factorization(K, "spd") if self.springs_K else self.problem.factorize(self.problem.K, red.masters)
         else:
             fact = Factorization(K, "spd")
-        return fact.solve(f).reshape(f.shape), {"method": "direct", "unknowns": len(red.masters)}
+        return fact.solve(f).reshape(f.shape), {"method": "direct", "unknowns": n, **note}
 
-    def modes(self, n: int = 6, shift: float | None = None) -> tuple[np.ndarray, np.ndarray]:
+    def _rigid(self) -> np.ndarray:
+        """(n_total, 3 or 6) rigid motions of the whole model about the middle of the mesh, reference points included.
+        """
+        X = self.mesh.points
+        c = X[self.mesh.used_nodes()].mean(axis=0)
+        size = float(np.abs(X - c).max()) or 1.0
+        t = self.dim
+        k = 1 if t == 2 else 3
+        V = np.zeros((self.n_total, t + k))
+        V[:self.n] = np.concatenate([np.broadcast_to(np.eye(t), (len(X), t, t)), _arm((X - c) / size)],
+                                    axis=2).reshape(self.n, -1)
+        for name, p in self.points.items():
+            if any(r.label == f"bolt {name!r}" for r in self.rows):                          # its shortening: no motion
+                continue
+            V[p.first:p.first + t] = np.hstack([np.eye(t), _arm((p.at[None] - c) / size)[0]])
+            V[p.first + t:p.first + t + k, t:] = np.eye(k) / size
+        return V
+
+    def modes(self, n: int = 6, shift: float | None = None, method: str = "auto") -> tuple[np.ndarray, np.ndarray]:
         """The ``n`` lowest natural frequencies (cycles per time) and shapes (n_nodes, dim, n) with unit modal mass.
         Without enough supports the rigid motions come first, with frequency zero. Loads and prescribed values play no
-        part."""
+        part. ``method`` as in :meth:`solve`."""
         from scipy.sparse.linalg import LinearOperator, eigsh
+        if method not in ("auto", "direct", "iterative"):
+            raise ModelError(f"method: auto, direct or iterative, got {method!r}")
         red = self._reduce(["load"])
         K, M = red.reduce_matrix(self.stiffness()), red.reduce_matrix(self.mass())
         if not M.nnz:
             raise ModelError("no region has a density (rho)")
-        s = -1e-6 * float(np.abs(K.diagonal()).sum() / max(M.diagonal().sum(), 1e-300)) if shift is None else -shift
-        fact = Factorization(sp.csr_matrix(K - s * M), "spd")
-        op = LinearOperator(K.shape, matvec=lambda x: fact.solve(np.asarray(x).reshape(-1, 1)).ravel(), dtype=float)
-        n = min(int(n), K.shape[0] - 2)
-        lam, Z = eigsh(K, n, M=M, sigma=s, OPinv=op, which="LM", tol=1e-10,
-                       v0=np.random.default_rng(0).normal(size=K.shape[0]), ncv=min(K.shape[0] - 1, max(2 * n + 1, 30)))
+        small = 1e-6 * float(np.abs(K.diagonal()).sum() / max(M.diagonal().sum(), 1e-300)) if shift is None else shift
+        size = K.shape[0]
+        n = min(int(n), size - 2)
+        lam, Z = None, None
+        if method == "iterative" or (method == "auto" and size > (_ITERATE_3D if self.dim == 3 else _ITERATE_2D)):
+            try:
+                self.check_motions()
+                held = True
+            except MechanismError:
+                held = False
+            try:
+                lam, Z, _ = modes_with_multigrid(self.mesh, K, M, red.masters, self._following(red), self._rigid(), n,
+                                                 0.0 if held and shift is None else small)
+            except IterationError:
+                if method == "iterative":
+                    raise
+        if lam is None or Z is None:
+            fact = Factorization(sp.csr_matrix(K + small * M), "spd")
+            op = LinearOperator(K.shape, matvec=lambda x: fact.solve(np.asarray(x).reshape(-1, 1)).ravel(), dtype=float)
+            lam, Z = eigsh(K, n, M=M, sigma=-small, OPinv=op, which="LM", tol=1e-10,
+                           v0=np.random.default_rng(0).normal(size=size), ncv=min(size - 1, max(2 * n + 1, 30)))
         order = np.argsort(lam)
         lam, Z = lam[order], Z[:, order]
         scale = float(np.abs(lam).max(initial=0.0))
-        lam = np.where(np.abs(lam) < 1e-9 * scale, 0.0, lam)
+        lam = np.where(np.abs(lam) < 1e-8 * scale, 0.0, lam)
         U = red.T @ Z
         return np.sqrt(np.maximum(lam, 0.0)) / (2.0 * np.pi), np.asarray(U[:self.n]).reshape(-1, self.dim, n)
+
+    def _following(self, red: Reduction) -> np.ndarray:
+        """(n_total,) unknowns that follow others (ties, rigid faces)."""
+        out = np.zeros(self.n_total, bool)
+        out[red.slaves] = np.diff(red.T.indptr)[red.slaves] > 0
+        return out
 
 
 def _arm(r: np.ndarray) -> np.ndarray:
