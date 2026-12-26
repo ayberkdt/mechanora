@@ -40,7 +40,7 @@ from __future__ import annotations
 import difflib
 import importlib
 import inspect
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Container, Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -50,7 +50,7 @@ from toporlogy.configuration import units as _units
 
 
 __all__ = ["KINDS", "REQUIRED", "ConfigError", "Param", "Entry", "BuildContext", "Registry", "REGISTRY", "register",
-           "get", "names", "normalise_name", "suggest", "join"]
+           "get", "names", "normalise_name", "respell", "suggest", "join"]
 
 KINDS: dict[str, str] = {
     "domain": "design domain builder -> Domain",
@@ -94,6 +94,13 @@ def suggest(word: str, options: Sequence[str]) -> str:
     """``'; did you mean "x"?'`` for the closest option, else ``""``."""
     hit = difflib.get_close_matches(str(word), list(options), n=1, cutoff=0.6)
     return f'; did you mean "{hit[0]}"?' if hit else ""
+
+
+def respell(spec: Mapping[str, Any], known: Container[str]) -> dict[str, Any]:
+    """``center`` and ``centre`` are the same key, whichever of the two a component uses."""
+    other = {"center": "centre", "centre": "center"}
+    return {other[k] if k in other and k not in known and other[k] in known and other[k] not in spec else k: v
+            for k, v in spec.items()}
 
 
 def join(path: str, key: str | int) -> str:
@@ -418,6 +425,7 @@ class Registry:
             errors.extend(e.errors)
             return None
         params = entry.params
+        spec = respell(spec, params)
         out: dict[str, Any] = {"type": entry.name}
         for key in spec:
             if key != "type" and key not in params:

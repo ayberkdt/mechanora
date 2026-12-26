@@ -1,0 +1,431 @@
+"""WF — analysis files with mistakes (preregistration: docs/foundations/prereg/GA14_wrong_files.md).
+
+Every entry of small files is replaced by wrong values, one at a time and two at a time. What comes back must be a problem
+with its place in the file or a calculation, never an exception from somewhere inside."""
+import copy
+import math
+import random
+import time
+import traceback
+import warnings
+from pathlib import Path
+
+import numpy as np
+import pytest
+import yaml
+
+from toporlogy.configuration import analysis as A
+from toporlogy.configuration.analysis import read_analysis
+from toporlogy.configuration.analysis_reference import keys_text
+from toporlogy.configuration.drawings import OUTLINES, read_mapping
+from toporlogy.configuration.registry import ConfigError
+from toporlogy.configuration.values import Number, Numbers, Rows, Table, Word, Words
+from toporlogy.core import drawing as dr
+from toporlogy.execution.analyse import describe, run_analysis
+from toporlogy.execution.analysis_report import write_analysis_report
+from toporlogy.execution.cli import main
+
+EXAMPLES = Path(__file__).resolve().parents[2] / "examples" / "analysis"
+
+FILES = {
+    "plane": """
+units: {length: mm, force: N}
+part:
+  type: drawing
+  outline: {type: polygon, points: [[0, 0], [60, 0], [60, 30], [0, 30]], names: [bottom, right, top, left],
+            radii: [0, 4, 0, 0], corners: ["", arc, "", ""]}
+  holes: [{type: circle, centre: [30, 15], radius: 6, name: hole}]
+  marks: {tip: [55, 15]}
+  region: part
+plane: stress
+thickness: 5 mm
+mesh: {size: 12, element: T3, near: {hole: 6}, growth: 0.3, arc: 30, layers: 2, min_angle: 25}
+materials: {part: {E: 210 GPa, nu: 0.3, rho: 7850 kg/m^3, alpha: 1.2e-5, yield: 355 MPa, k: 45 W/m/K}}
+points: {pin: {where: hole, at: [30, 15], rigid: true}}
+supports: [{type: fixed, where: left, components: xy, name: wall}, {type: springs, where: bottom, normal: 10, tangential: 1}]
+heat:
+  boundaries: [{type: temperature, where: left, value: 20}, {type: convection, where: top, h: 80 W/m^2/K, ambient: 300},
+               {type: flux, where: bottom, field: "0.1*x"}]
+  source: [{value: 0.001, region: part}]
+  reference: 20
+loads:
+  a: [{type: pressure, where: top, value: 3}, {type: gravity, acceleration: [0, -9810]}, {type: temperature, from: heat}]
+  b: [{type: traction, where: right, value: [1, 2]}, {type: point, point: pin, force: [10, 0], moment: [5]},
+      {type: spin, rate: 100, point: [0, 0]}]
+combinations: {both: {a: 1.5, b: 1}}
+solve: {method: auto, rounds: 3, max_cells: 2000}
+modes: 2
+results: [{displacement: x, where: right, take: max, name: tip}, {stress: xx, at: [30, 0]}, {reaction: wall, about: [0, 0]},
+          {point: pin}, {temperature: max}]
+limits: [{stress: von_mises, upper: 355 MPa, safety: 1.5, where: hole, cases: [a]}, {displacement: size, upper: 1},
+         {frequency: 1, lower: 10}, {temperature: max, upper: 500}]
+output: {folder: runs, vtu: false, report: false}
+""",
+    "solid": """
+part:
+  type: solid
+  shapes: [{type: box, lo: [0, 0, 0], hi: [30, 20, 10]},
+           {type: cylinder, p0: [15, 10, 0], p1: [15, 10, 10], radius: 4, op: cut}]
+  faces: {bore: {type: cylinder, p0: [15, 10, 0], p1: [15, 10, 10], radius: 4}}
+  sharp: 40
+mesh: {size: 6, element: T4}
+material: {E: 1000, nu: 0.3}
+supports: [{type: roller, where: {x: min}}, {type: fixed, where: {x: min, y: [0, 3]}, components: yz}]
+loads: [{type: bearing, where: bore, force: [5, 0, 0]},
+        {type: force, where: {x: max}, force: [1, 2, 3], moment: [1, 0, 0], about: [30, 10, 5]}]
+""",
+    "two": """
+parts:
+  low: {type: extruded, outline: {type: rectangle, lo: [0, 0], hi: [20, 10]}, height: 4, n: 1, start: 0}
+  high: {type: extruded, outline: {type: rectangle, lo: [0, 0], hi: [20, 10], names: [f, r, b, l]},
+         layers: [{height: 2, n: 1}, {height: 2, n: 1}], start: 4, mesh: {size: 7}}
+mesh: {size: 6, element: H8}
+materials: {low: {E: 1000, nu: 0.3}, high: {E: 500, nu: 0.2}}
+connections: [{type: tie, from: high.lower, to: low.upper, tol: 0.1, method: mortar}]
+supports: [{type: fixed, where: low.left}]
+loads:
+  p: [{type: hydrostatic, where: high.upper, density: 1.0e-9, level: 50, g: 9810, up: [0, 0, 1]},
+      {type: displacement, where: high.r, components: z, value: 0.1, name: lift}]
+""",
+    "ring": """
+part: {type: revolved, outline: {type: path, start: [10, 0], moves: [{to: [20, 0]}, {to: [20, 5], name: out}, {to: [10, 5]},
+       {to: start, name: in}]}, angle: 30, n: 2}
+mesh: {size: 5, element: H8}
+material: {E: 1000, nu: 0.3, rho: 1.0e-9}
+connections: [{type: cyclic, low: start, high: end, degrees: 30, axis: z}]
+supports: [{type: fixed, where: {z: 0}, components: z}, {type: fixed, where: {set: in, z: 0}, components: xyz}]
+loads: {p: {type: spin, rate: 10, axis: z}}
+""",
+    "grid": """
+part: {type: box, size: [10, 10, 20], cells: [2, 2, 4], origin: [0, 0, 0]}
+mesh: {element: H8}
+material: {E: 1000, nu: 0.3}
+supports: [{type: fixed, where: back}]
+loads: {p: [{type: pressure, where: right, field: "0.1 * z"}, {type: traction, where: top, field: ["0", "x", "0.1"]}]}
+"""}
+DROP = object()
+VALUES = (None, 0, -1, 5, 1e300, math.nan, "text", "", "3 mm", "7 kg", [], [1], ["a", "b"], {}, {"a": 1}, True,
+          [[1, 2], [3, 4]], DROP)
+UNSEEN = (False, -0.5, 1e-30, 1e99, "all", "x", "min", [0, 0, 0], [[]], {"type": "box"}, {"x": "min"}, "1e5", 3.7, "°",
+          [None], [1, 2, 3, 4], "heat", 1_000_000, -273.15, "a b", {"value": {}}, -math.inf, "1/0", [["a"], 1])
+
+
+def places(tree, at=()):
+    """Every entry of a file, as the keys that lead to it."""
+    if at:
+        yield at
+    for k in tree if isinstance(tree, dict) else range(len(tree)) if isinstance(tree, list) else ():
+        yield from places(tree[k], (*at, k))
+
+
+def changed(tree, at, value):
+    out = copy.deepcopy(tree)
+    q = out
+    for k in at[:-1]:
+        q = q[k]
+    if value is DROP:
+        del q[at[-1]]
+    else:
+        q[at[-1]] = copy.deepcopy(value)
+    return out
+
+
+def outcome(raw, calculate=None):
+    """``None``, the problems with their places, or the text of any other exception. ``calculate``: folder for a page."""
+    try:
+        with warnings.catch_warnings(), np.errstate(all="ignore"):
+            warnings.simplefilter("ignore")
+            a = read_analysis(raw, EXAMPLES)
+            a.check_size()
+            if calculate is None:
+                m = a.setup(a.mesher())
+                if a.is_elastic:
+                    m.check_constraints()
+                    m.check_motions()
+            else:
+                o = run_analysis(a)
+                describe(o.summary)
+                o.fields()
+                write_analysis_report(calculate / "report.html", o)
+    except ConfigError as e:
+        return e.errors
+    except A.MechanismError as e:
+        return [("supports", str(e))]
+    except A.ConstraintError as e:
+        return [("supports", str(e))]
+    except Exception as e:                                                                # noqa: BLE001 - counted
+        at = traceback.extract_tb(e.__traceback__)[-1]
+        return f"{type(e).__name__}: {str(e)[:80]} ({Path(at.filename).name}:{at.lineno})"
+    return None
+
+
+def sweep(name, values, folder=None):
+    tree = yaml.safe_load(FILES[name])
+    assert outcome(tree, folder) is None
+    for at in places(tree):
+        for v in values:
+            yield at, v, outcome(changed(tree, at, v), folder)
+
+
+def wrong_ones(name, values, folder=None, near=None):
+    """The changes that end in another exception; ``near`` collects whether a refusal names the changed section."""
+    bad = []
+    for at, v, got in sweep(name, values, folder):
+        if isinstance(got, str):
+            bad.append((".".join(map(str, at)), "left out" if v is DROP else v, got))
+        elif got and near is not None:
+            near.append(any(p.split(".")[0].split(",")[0] == str(at[0]) for p, _ in got))
+    return bad
+
+
+@pytest.mark.parametrize("name", FILES)
+def test_wf1_wrong_values(name):
+    """A part of the values here; all of them in the slow test."""
+    assert not wrong_ones(name, (None, -1, "text", ["a", "b"], DROP) if name in ("plane", "solid", "two") else VALUES)
+
+
+@pytest.mark.slow
+@pytest.mark.parametrize("name", FILES)
+def test_wf1_all_wrong_values(name):
+    near = []
+    assert not wrong_ones(name, VALUES, near=near)
+    assert np.mean(near) >= 0.95                                                                                  # WF4
+
+
+def coarse(name, times):
+    """An example with larger cells."""
+    raw = yaml.safe_load((EXAMPLES / f"{name}.yaml").read_text(encoding="utf-8"))
+    raw["mesh"]["size"] = f"{raw['mesh']['size'] * times} mm" if raw.get("units") else raw["mesh"]["size"] * times
+    raw["mesh"].pop("near", None)
+    raw.pop("solve", None)
+    return raw
+
+
+@pytest.mark.parametrize(("n", "seed"), [(60, 1), pytest.param(1500, 20261226, marks=pytest.mark.slow)])
+def test_wf2_two_changes_at_once(n, seed):
+    """Examples as users write them, two entries changed, values that were not used while the checks were written."""
+    trees = [coarse("lug", 3), coarse("bracket", 3), coarse("hot_bracket", 3), coarse("bonded_plates", 3), coarse("nozzle", 3)]
+    draw, bad = random.Random(seed), []
+    for tree in trees:
+        assert outcome(tree) is None
+    for i in range(n):
+        tree = trees[i % len(trees)]
+        said = []
+        for _ in range(2):
+            at, v = draw.choice(list(places(tree))), draw.choice((*UNSEEN, DROP))
+            tree = changed(tree, at, v)
+            said.append((".".join(map(str, at)), "left out" if v is DROP else v))
+        got = outcome(tree)
+        if isinstance(got, str):
+            bad.append((said, got))
+    assert not bad, f"{len(bad)} of {n}: {bad[:5]}"
+
+
+@pytest.mark.slow
+@pytest.mark.parametrize("name", FILES)
+def test_wf3_calculated_to_the_page(name, tmp_path):
+    """What is let through is calculated, summed up and written; a value may be refused there, with its place."""
+    assert not wrong_ones(name, VALUES, tmp_path)
+
+
+def outside(kind):
+    """Values that a kind must refuse."""
+    if isinstance(kind, Number):
+        bad = [math.nan, math.inf, 1e300, "seven", True, [[1.0]], {}]
+        bad += [v for v in (kind.above, kind.below) if v is not None]
+        bad += [v - abs(v) - 1 for v in (kind.above, kind.least) if v is not None]
+        bad += [v + abs(v) + 1 for v in (kind.below, kind.most) if v is not None]
+        return bad + ([1.5] if kind.whole else [])
+    if isinstance(kind, Numbers):
+        one = 1.0 if kind.item.below is None else 0.5
+        n = kind.n if isinstance(kind.n, int) else 2
+        return [[], {}, *[[*[one] * (n - 1), v] for v in outside(kind.item)]] + \
+            ([[one] * (n + 1)] if isinstance(kind.n, int) else []) + ([[0.0] * n] if kind.some else [])
+    if isinstance(kind, Rows):
+        return [[], 3.0, *[[v] * kind.least for v in outside(kind.item)]]
+    if isinstance(kind, Table):
+        return [[], 3.0, {}] + ([] if kind.item is None else [{"a": v} for v in outside(kind.item)])
+    if isinstance(kind, Word):
+        return ["no such word", 3, None, [], {}]
+    if isinstance(kind, Words):
+        return [[], [None], [{}], [True]] + ([["a"] * (kind.n + 1)] if kind.n else [])
+    return []
+
+
+def test_wf5_ranges():
+    """Every number, list and word in the tables: a value outside is refused at its own key."""
+    tables = {**{f"{k}.{t}": v for k, rows in A.TABLES.items() for t, v in rows.items()}, **A.SECTIONS,
+              **{f"limit.{k}": v for k, v in A.LIMITS.items()}, **{f"result.{k}": v for k, v in A.RESULTS.items()},
+              **{f"outline.{k}": v for k, v in OUTLINES.items()}}
+    seen = 0
+    for name, table in tables.items():
+        for key, p in table.items():
+            for v in outside(p.type):
+                if v is None and p.nullable:
+                    continue
+                errors = []
+                read_mapping({key: v}, table, "", errors)
+                hit = [at for at, _ in errors if at == key or at.startswith(key + ".")]
+                assert hit, (name, key, v)
+                seen += 1
+    assert seen > 1000
+    d = yaml.safe_load(FILES["plane"])
+    for at, v, key in ((("material",), {"E": 1.0, "nu": 0.3}, "material"), (("thickness",), 0, "thickness"),
+                       (("modes",), 1e6, "modes"), (("modes",), -1, "modes"), (("plane",), "stres", "plane"),
+                       (("loads", "a", 1, "acceleration"), [0, 0, -9810], "loads.a.1.acceleration"),
+                       (("loads", "b", 1, "moment"), [1, 2, 3], "loads.b.1.moment"),
+                       (("supports", 0, "components"), "xz", "supports.0.components"),
+                       (("results", 1, "at"), [0, 0, 0], "results.1.at"), (("limits", 0, "region"), "steel", "limits.0"),
+                       (("limits", 0, "where"), "holl", "limits.0"), (("results", 2, "reaction"), "wal", "results.2"),
+                       (("combinations", "both", "a"), "much", "combinations.both.a"), (("loads", "a"), [], "loads.a"),
+                       (("supports", 0, "where"), {"x": [5, 1]}, "supports.0.where.x"),
+                       (("supports", 0, "where"), {"tol": 1}, "supports.0.where")):
+        got = outcome(changed(d, at, v))
+        assert isinstance(got, list) and key in [p for p, _ in got], (at, v, got)
+
+
+CUBE = """
+part: {type: box, size: [10, 10, 10], cells: [2, 2, 2]}
+material: {E: 1000, nu: 0.3}
+supports: [{type: fixed, where: left, components: x}, {type: fixed, where: bottom, components: y},
+           {type: fixed, where: back, components: z}]
+loads: [{type: traction, where: right, value: [SX, 0, 0]}, {type: traction, where: top, value: [0, SY, 0]},
+        {type: traction, where: front, value: [0, 0, SZ]}]
+"""
+
+
+@pytest.mark.parametrize(("s", "largest", "smallest"), [
+    ((-100, -30, 20), (20, "PASS"), (-100, "FAIL")), ((-100, -60, -50), (-50, "PASS"), (-100, "FAIL")),
+    ((60, 80, 90), (90, "FAIL"), (60, "PASS")), ((35, -45, 0), (35, "FAIL"), (-45, "FAIL"))])
+def test_wf6_tension_and_compression(s, largest, smallest):
+    """The same stress everywhere, limits of 30 each: tension for max_principal, compression for min_principal, the
+    magnitude for a component."""
+    text = CUBE
+    for k, v in zip(("SX", "SY", "SZ"), s, strict=True):
+        text = text.replace(k, str(v))
+    raw = yaml.safe_load(text)
+    raw["limits"] = [{"stress": w, "upper": 30} for w in ("max_principal", "min_principal", "xx")]
+    top, low, xx = run_analysis(read_analysis(raw)).summary["limits"]
+    assert top["value"] == pytest.approx(largest[0], rel=1e-9) and top["verdict"] == largest[1]
+    assert low["value"] == pytest.approx(smallest[0], rel=1e-9) and low["verdict"] == smallest[1]
+    assert xx["value"] == pytest.approx(s[0], rel=1e-9) and xx["verdict"] == "FAIL"
+    assert (top["reserve"] is None) == (largest[0] < 0) and (low["reserve"] is None) == (smallest[0] > 0)
+
+
+def test_wf7_where_a_drawing_crosses():
+    """The place that is named lies where the boundaries meet: circles over the edge of a plate, circles over each other,
+    polygons that cross themselves."""
+    draw = np.random.default_rng(14)
+    plate = dr.polygon([(0, 0), (100, 0), (100, 40), (0, 40)])
+
+    def named(o):
+        with pytest.raises(dr.DrawingError, match="crosses or touches") as e:
+            o.check()
+        return np.array([float(v) for v in str(e.value).split("(")[1].rstrip(")").split(",")])
+    for _ in range(40):
+        r = draw.uniform(3, 12)
+        x, y = draw.uniform(20, 80), 40 - draw.uniform(-0.8, 0.8) * r
+        at = named(dr.Outline(plate).hole(dr.circle((x, y), r)))
+        half = math.sqrt(r * r - (40 - y) ** 2)
+        assert min(np.linalg.norm(at - (x + s * half, 40)) for s in (-1, 1)) < 1.0, (x, y, r, at)
+        q = np.array([50 + 0.9 * (x - 50), 20.0])
+        t = q + r * draw.uniform(0.3, 1.5) * np.array([math.cos(y), math.sin(y)])
+        at = named(dr.Outline(dr.polygon([(-99, -99), (199, -99), (199, 199), (-99, 199)])).hole(
+            dr.circle(tuple(q), r)).hole(dr.circle(tuple(t), r)))
+        assert abs(np.linalg.norm(at - q) - r) < 1.0 and abs(np.linalg.norm(at - t) - r) < 1.0
+    found = 0
+    while found < 40:
+        P = draw.uniform(0, 100, (5, 2))
+        try:
+            o = dr.Outline(dr.polygon(P))
+            o.check()
+        except dr.DrawingError as e:
+            at = np.array([float(v) for v in str(e).split("(")[1].rstrip(")").split(",")])
+            Q = np.roll(P, -1, axis=0)
+            t = np.clip(((at - P) * (Q - P)).sum(1) / ((Q - P) ** 2).sum(1), 0, 1)
+            away = np.sort(np.linalg.norm(at - P - t[:, None] * (Q - P), axis=1))
+            assert away[1] < 0.05                                                          # four digits are printed
+            found += 1
+
+
+def test_wf8_command_line(tmp_path, capsys):
+    """Exit code 2, the place, what to do next, for the commonest mistakes; studies and analyses given to the wrong command;
+    the keys in the terminal."""
+    good = yaml.safe_load(CUBE.replace("SX", "1").replace("SY", "0").replace("SZ", "0"))
+
+    def said(raw, *more):
+        f = tmp_path / "f.yaml"
+        f.write_text(raw if isinstance(raw, str) else yaml.safe_dump(raw), encoding="utf-8")
+        code = main(["analyse", str(f), "--out", str(tmp_path / "out"), *more])
+        got = capsys.readouterr()
+        return code, got.out + got.err
+    assert said(good)[0] == 0
+    for change, words in (
+            (lambda d: d.pop("supports"), "supports  the model can move without strain (6 ways)"),
+            (lambda d: d["supports"].pop(), "slides along z"),
+            (lambda d: [q.update(value=[0, 0, 0]) for q in d["loads"]], "loads  the model has no load"),
+            (lambda d: d["loads"].append({"type": "displacement", "where": "left", "components": "x", "value": 1}),
+             "two conditions want different displacements"),
+            (lambda d: d["material"].update(nu=0.5), "material.nu  expected a number above -1 and below 0.5, got 0.5"),
+            (lambda d: d["part"].update(cells=[500, 500, 500]), "asks for about 1.2e+08 cells, more than solve.max_cells"),
+            (lambda d: d["part"].update(type="extruded", height=5, outline={"type": "circle", "centre": [0, 0], "radius": 9}),
+             "unknown key")):
+        d = copy.deepcopy(good)
+        change(d)
+        code, text = said(d)
+        assert code == 2 and words in text and "NEXT" in text and "Traceback" not in text, (words, text)
+        assert "analyse" in text.split("NEXT")[1]
+    assert "analyse --keys" in text
+    code, text = said(CUBE.replace("SX", "1").replace("SY", "0").replace("SZ", "0") + "\nloads: []\n")
+    assert code == 2 and "loads" in text                                                             # a key given twice
+    study = tmp_path / "study.yaml"
+    study.write_text("domain: {type: box}\nload_cases: []\n", encoding="utf-8")
+    assert main(["analyse", str(study)]) == 2 and f"run {study}" in capsys.readouterr().err
+    for command in ("run", "validate"):
+        assert main([command, str(tmp_path / "f.yaml")]) == 2 and "analyse" in capsys.readouterr().err
+    assert main(["analyse", "--keys"]) == 0
+    text = capsys.readouterr().out
+    assert text.isascii()
+    for tables in (*A.TABLES.values(), A.SECTIONS, A.LIMITS, A.RESULTS, OUTLINES):
+        assert all(f"  {name}\n" in text and all(f"        {k}" in text for k in table) for name, table in tables.items())
+    assert keys_text("tie").count("\n") < 12 and main(["analyse", "--keys", "wormhole"]) == 2
+
+
+def test_wf9_how_many_cells():
+    """The number of cells is estimated before the mesh is made; a size in the wrong unit is refused at once."""
+    plate = {"outline": {"type": "rectangle", "lo": [0, 0], "hi": [100, 40]},
+             "holes": [{"type": "circle", "centre": [30, 20], "radius": 12}]}
+    block = [{"type": "box", "lo": [0, 0, 0], "hi": [30, 20, 10]}, {"type": "ball", "center": [15, 10, 10], "radius": 8, "op": "cut"}]
+    for part, element, size in (
+            ({"type": "drawing", **plate}, "T3", 3), ({"type": "drawing", **plate}, "Q9", 3),
+            ({"type": "extruded", "height": 6, "n": 3, **plate}, "T10", 5), ({"type": "extruded", "height": 6, "n": 3, **plate}, "H8", 5),
+            ({"type": "extruded", "layers": [{"height": 1, "n": 2}, {"height": 2, "n": 3}], **plate}, "T4", 5),
+            ({"type": "revolved", "n": 6, "angle": 90, "outline": {"type": "rectangle", "lo": [10, 0], "hi": [30, 20]}}, "T4", 4),
+            ({"type": "solid", "shapes": block}, "T4", 2.5)):
+        a = read_analysis({"part": part, "mesh": {"size": size, "element": element}, "material": {"E": 1.0, "nu": 0.3},
+                           "supports": [{"type": "fixed", "where": {"x": "min"}}],
+                           "loads": [{"type": "traction", "where": {"x": "max"}, "value": [1.0] * (2 if element in ("T3", "Q9") else 3)}]})
+        assert 0.5 < a.parts[0].expected_cells() / a.mesher().n_cells < 1.5, part["type"]
+        a.parts[0].mesh["size"] = size / 1000.0
+        start = time.perf_counter()
+        with pytest.raises(ConfigError, match="more than solve.max_cells"):
+            run_analysis(a)
+        assert time.perf_counter() - start < 1.0
+
+
+def test_wf10_spellings_and_closed_polygons():
+    """``center`` and ``centre`` are one key; a polygon may repeat its first point at the end; a range may be open."""
+    base = yaml.safe_load(FILES["plane"])
+    other = copy.deepcopy(base)
+    hole = other["part"]["holes"][0]
+    hole["center"] = hole.pop("centre")
+    other["part"]["outline"]["points"].append([0, 0])
+    m, n = read_analysis(base).mesher(), read_analysis(other).mesher()
+    assert np.array_equal(m.points, n.points) and np.array_equal(m.cells, n.cells)
+    solid = yaml.safe_load(FILES["solid"])
+    solid["part"]["shapes"][1] = {"type": "ball", "centre": [15, 10, 10], "radius": 4, "op": "cut"}
+    solid["part"].pop("faces")
+    solid["loads"] = [{"type": "force", "where": {"x": [29, "max"]}, "force": [1, 0, 0]}]
+    a = read_analysis(solid)
+    mesh = a.mesher()
+    assert np.isclose(mesh.points[A.select(a.setup(mesh), {"x": [29, "max"]}, False)][:, 0].max(), 30.0)

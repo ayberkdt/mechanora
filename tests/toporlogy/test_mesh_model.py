@@ -449,9 +449,9 @@ def test_bc11_calculix(tmp_path):
 def test_bc12_refusals_and_free_motions():
     mesh = rectangle(4, 2, 2.0, 1.0, "Q4")
     M = lambda: ElasticModel(mesh, STEEL)                                               # noqa: E731
-    for make, match in ((lambda: M().fix("left", "y").pressure("top", 1.0), r"slides along \[1\. 0\.\]|slides along \[-1\. 0\.\]"),
-                        (lambda: M().fix(np.array([0])).pressure("top", 1.0), r"turns about the point \[-?0\. -?0\.\]"),
-                        (lambda: M().pressure("top", 1.0), r"3 way\(s\)"),
+    for make, match in ((lambda: M().fix("left", "y").pressure("top", 1.0), "slides along x"),
+                        (lambda: M().fix(np.array([0])).pressure("top", 1.0), r"turns about the point \(0, 0\)"),
+                        (lambda: M().pressure("top", 1.0), "3 ways"),
                         (lambda: M().fix("left").remote("p", "right", rigid=False).pressure("top", 1.0).remote("q", "left"), None)):
         if match is None:
             make().solve()
@@ -460,7 +460,7 @@ def test_bc12_refusals_and_free_motions():
                 make().solve()
     solid = ElasticModel(box(2, 2, 2), STEEL)
     pin = [int(np.argmin(np.linalg.norm(solid.mesh.points - p, axis=1))) for p in ([0, 0, 0], [0, 0, 1])]
-    with pytest.raises(MechanismError, match=r"turns about the axis \[ ?-?0\. +-?0\. +-?1\.\] through \[ ?-?0\. +-?0\. "):
+    with pytest.raises(MechanismError, match=r"turns about the axis through \(0, 0, 0\.5\) along z"):
         solid.fix(np.array(pin[:1])).fix(np.array(pin[1:]), "xy").pressure("top", 1.0).solve()
     two = joined(box(1, 1, 1), box(1, 1, 1, origin=(3.0, 0.0, 0.0)))
     with pytest.raises(MechanismError, match="piece 1"):

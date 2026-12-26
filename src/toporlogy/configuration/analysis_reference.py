@@ -3,19 +3,22 @@
     python -m toporlogy.configuration.analysis_reference --write examples/analysis/README.md
 
 The keys come from the tables that the reader checks files with, so that the page cannot name others; the sentences are
-written here, one for each entry.
+written here, one for each entry. ``python -m toporlogy analyse --keys`` shows them in the terminal
+(:func:`keys_text`), for those who have only the installed package.
 """
 from __future__ import annotations
 
 import argparse
+import textwrap
 from collections.abc import Mapping
 from pathlib import Path
 
 from toporlogy.configuration import analysis as A
 from toporlogy.configuration.drawings import OUTLINES
 from toporlogy.configuration.registry import Param
+from toporlogy.configuration.values import Kind
 
-__all__ = ["reference", "write_reference"]
+__all__ = ["keys_text", "reference", "write_reference"]
 
 BEGIN, END = "<!-- reference: begin -->", "<!-- reference: end -->"
 
@@ -58,9 +61,11 @@ SAYS: dict[str, dict[str, str]] = {
         "temperature": "holds the temperature", "convection": "heat `h` (ambient − T) per area",
         "flux": "heat per area into the part"},
     "limit": {
-        "stress": "`von_mises`, `max_principal`, `min_principal` or a component; `where` or `region` leave out places "
-                  "where the stress has no finite value",
-        "displacement": "`size`, `x`, `y` or `z`", "frequency": "number of the mode and its lowest allowed frequency",
+        "stress": "`von_mises`, `max_principal` (the largest tension), `min_principal` (the largest compression) or a "
+                  "component (its magnitude); `where` or `region` leave out places where the stress has no finite "
+                  "value",
+        "displacement": "`size`, `x`, `y` or `z` (their magnitude)",
+        "frequency": "number of the mode and its lowest allowed frequency",
         "temperature": "`max`, `min` or `mean`"},
     "result": {
         "displacement": "`take`: `max`, `min` or `mean`", "stress": "as for limits; `at`: the nearest node",
@@ -111,6 +116,37 @@ def reference() -> str:
     out += ["", "### Mesh, material and the rest", "", "| Section | Keys | |", "|---|---|---|"]
     out += [f"| `{name}` | {_keys(keys)} | {SAYS['section'][name]} |" for name, keys in A.SECTIONS.items()]
     return "\n".join(out) + "\n"
+
+
+def _says(p: Param) -> str:
+    """A key with what it takes, for the terminal."""
+    plain = {float: "a number", int: "a whole number", bool: "true | false", list: "a list", str: "a text"}
+    kind = p.type.says() if isinstance(p.type, Kind) else plain.get(p.type, "")
+    if p.name in ("where", "from", "to", "low", "high") and not kind:
+        kind = "a place"
+    start = "" if p.required or p.default in (None, [], "") else f" (else {p.default})"
+    unit = f" [{p.unit}]" if p.unit else ""
+    return f"{p.name}{'*' if p.required else ''}: {kind or 'see the sentence above'}{unit}{start}"
+
+
+def keys_text(word: str = "") -> str:
+    """The same for the terminal, with ranges and units: all entries, or those of which the name, the section or the
+    keys contain ``word``. ``*``: needed."""
+    tables = {**A.TABLES, "outline": OUTLINES, "limit": A.LIMITS, "result": A.RESULTS, "section": A.SECTIONS}
+    heads = {**HEADS, "section": ("Mesh, material and the rest", "`mesh: {size: …}`, `material: {E: …}`, …")}
+    out = []
+    for kind, (title, how) in heads.items():
+        rows = {n: t for n, t in tables[kind].items() if not word or word.lower() in (n, kind, kind + "s", *t)}
+        if rows:
+            out += ["", f"{title.upper()}   {how}".replace("`", "")]
+        for name, table in rows.items():
+            out += [f"  {name}", *textwrap.wrap(SAYS[kind][name].replace("`", ""), 108, initial_indent=" " * 6,
+                                                subsequent_indent=" " * 6)]
+            out += [f"        {_says(p)}" for p in table.values()]
+    text = "\n".join(out[1:])
+    for a, b in (("…", "..."), ("→", "->"), ("−", "-")):                     # a console may have no such letters
+        text = text.replace(a, b)
+    return text
 
 
 def write_reference(path: Path, write: bool = True) -> bool:

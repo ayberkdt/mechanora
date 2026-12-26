@@ -472,7 +472,7 @@ class Outline:
                 raise DrawingError(f"a side of length zero at {s.a}")
         area = enclosed_area(sides)
         if len(sides) < 2 or abs(area) <= 1e-14 * sum(s.length for s in sides) ** 2:
-            raise DrawingError("a boundary that encloses nothing")
+            raise DrawingError("a boundary that encloses nothing; do its sides cross?")
         if area < 0.0:
             sides = [s.reversed() for s in reversed(sides)]
         self.loops.append(_Loop(sides, kind, name))
@@ -589,11 +589,16 @@ class Outline:
                 (loop[k][:, None] == loop[None]) & ((pos[k][:, None] - pos[None]) % n[k][:, None] == 1))
             bad = np.argwhere((d <= 1e-9 * scale) & ~near)
             if len(bad):
-                p = A[k[bad[0][0]]]
-                raise DrawingError(f"the drawing crosses or touches itself near ({p[0]:.4g}, {p[1]:.4g})")
+                one, other = k[bad[0][0]], bad[0][1]
+                m = _meeting(A[one], B[one], A[other], B[other])
+                raise DrawingError(f"the drawing crosses or touches itself near ({m[0]:.4g}, {m[1]:.4g})")
         for j, p in enumerate(self.loops[1:], 1):
+            which = f"a {p.kind} at ({chains[j][0][0]:.4g}, {chains[j][0][1]:.4g})"
             if not inside_polygon(chains[0], chains[j][:1])[0]:
-                raise DrawingError(f"a {p.kind} at ({chains[j][0][0]:.4g}, {chains[j][0][1]:.4g}) is outside the part")
+                raise DrawingError(f"{which} is outside the part")
+            for i, q in enumerate(self.loops[1:], 1):
+                if q.kind == "hole" and i != j and inside_polygon(chains[i], chains[j][:1])[0]:
+                    raise DrawingError(f"{which} lies in another hole")
         for name, x in self.points.items():
             at = self.label(np.array([x]))[0]
             on_side = min(side_distance(s, np.array([x]))[0] for s in self.sides) <= 1e-9 * scale
@@ -614,6 +619,17 @@ def inside_polygon(P: np.ndarray, X: np.ndarray) -> np.ndarray:
         hit = np.where(low[n, k], cross > 0.0, cross < 0.0)                # upwards on its right, downwards on its left
         out[i:i + step] = np.bincount(n, hit, len(x)) % 2 == 1
     return out
+
+
+def _meeting(a: np.ndarray, b: np.ndarray, c: np.ndarray, d: np.ndarray) -> np.ndarray:
+    """Where the segments a–b and c–d cross or touch."""
+    u, v, w = b - a, d - c, c - a
+    det = u[0] * v[1] - u[1] * v[0]
+    if abs(det) > 1e-12 * np.linalg.norm(u) * np.linalg.norm(v):
+        return np.asarray(a + np.clip((w[0] * v[1] - w[1] * v[0]) / det, 0.0, 1.0) * u)
+    ends = np.array([a, b, c, d])                                                      # they lie on one line
+    away = [_segment_distance(x, x, *((c, d) if i < 2 else (a, b))) for i, x in enumerate(ends)]
+    return np.asarray(ends[int(np.argmin(away))])
 
 
 def _segment_distance(a: np.ndarray, b: np.ndarray, c: np.ndarray, d: np.ndarray) -> np.ndarray:

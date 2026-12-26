@@ -3,12 +3,17 @@
 The folder gets ``results.json`` (every number of the summary), ``fields.vtu`` (displacements, smooth stresses and
 estimated errors for ParaView) and ``report.html`` (:mod:`toporlogy.execution.analysis_report`).
 
-**Verdicts.** A limit is ``PASS`` or ``FAIL`` only if the uncertainty of the value does not reach the limit. For a
-stress the uncertainty is the difference between the single cells and the smooth stress at its largest place
-(:func:`~toporlogy.fem.mesh.recovery.local_spread`), for a displacement the estimated energy error, for a natural
-frequency half the square of it, for a temperature the estimated error of the heat flux times the range of the
-temperature. Otherwise, and where the largest stress still grows with every refinement, the verdict is ``UNVERIFIED``.
-No verdict says that a part is safe: it compares the numbers of this model with the limit of the file.
+**Problems.** Everything that is wrong with a file, its mesh or its model comes as one
+:class:`~toporlogy.configuration.registry.ConfigError` with the place in the file: unknown keys and values out of range,
+a drawing that crosses itself, a missing support, supports that contradict each other.
+
+**Verdicts.** A limit is about the magnitude of a value, for ``max_principal`` about the largest tension and for
+``min_principal`` about the largest compression. It is ``PASS`` or ``FAIL`` only if the uncertainty of the value does
+not reach the limit. For a stress the uncertainty is the difference between the single cells and the smooth stress at
+its largest place (:func:`~toporlogy.fem.mesh.recovery.local_spread`), for a displacement the estimated energy error,
+for a natural frequency half the square of it, for a temperature the estimated error of the heat flux times the range of
+the temperature. Otherwise, and where the largest stress still grows with every refinement, the verdict is
+``UNVERIFIED``. No verdict says that a part is safe: it compares the numbers of this model with the limit of the file.
 
 **Evidence** (:func:`rests_on`): the main claims of the library that speak of what this calculation used, what they do
 not show, and whether their tests were passed by the code on this machine (:mod:`toporlogy.configuration.claims`).
@@ -17,7 +22,8 @@ from __future__ import annotations
 
 import json
 import time
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Iterator, Mapping
+from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
 
@@ -25,11 +31,13 @@ import numpy as np
 
 from toporlogy.configuration.analysis import Analysis, place_text, read_analysis, select
 from toporlogy.configuration.claims import CLAIMS, claim_state, confirmed_run, label
-from toporlogy.fem.mechanisms import MechanismError
+from toporlogy.configuration.registry import ConfigError
+from toporlogy.fem.mechanisms import MechanismError, SolveResidualError
+from toporlogy.fem.mesh.constraints import ConstraintError
 from toporlogy.fem.mesh.files import write_mesh
 from toporlogy.fem.mesh.findings import Finding, check_mesh, check_model, check_solution
 from toporlogy.fem.mesh.heat_model import HeatSolution
-from toporlogy.fem.mesh.model import ElasticModel, ModelSolution
+from toporlogy.fem.mesh.model import ElasticModel, ModelError, ModelSolution
 from toporlogy.fem.mesh.recovery import (
     Adapted,
     RecoveredStress,
@@ -39,6 +47,7 @@ from toporlogy.fem.mesh.recovery import (
     recover_stress,
     von_mises_of,
 )
+from toporlogy.solvers.amg import IterationError
 
 __all__ = ["Outcome", "analyse", "check", "describe", "rests_on", "run_analysis", "stress_measure"]
 
@@ -285,28 +294,30 @@ class Outcome:
                     "uncertainty": unsure / abs(value) if value else 0.0, "reserve": None, "case": "heat", "at": at,
                     "verdict": "PASS" if room >= unsure else "FAIL" if room < -unsure else "UNVERIFIED"}
         assert self.solution is not None
-        allowed = q["upper"] / q["safety"]
-        worst: tuple[float, str, Any, Any] | None = None
+        allowed, sign = q["upper"] / q["safety"], {"max_principal": 1.0, "min_principal": -1.0}.get(q[kind])
+        worst: tuple[float, float, str, Any, Any] | None = None
         for case in q.get("cases") or self.solution.names:
             index = None
             if kind == "stress":
                 v, x, index = self.stress_values(case, q)
             else:
                 v, x = self.displacement_values(case, q)
-            i = int(np.argmax(np.abs(v)))
-            if worst is None or abs(v[i]) > abs(worst[0]):
-                worst = (float(v[i]), case, [float(c) for c in x[i]], None if index is None else index[i])
+            size = np.abs(v) if sign is None else sign * v
+            i = int(np.argmax(size))
+            if worst is None or size[i] > worst[0]:
+                worst = (float(size[i]), float(v[i]), case, [float(c) for c in x[i]],
+                         None if index is None else index[i])
         assert worst is not None
-        value, case, at, index = worst
+        judged, value, case, at, index = worst
         unsure = out["cases"][case]["energy error"] if index is None else \
             local_spread(self.solution, self.recovered(case), case, (int(index[0]), int(index[1])))
-        lo, hi = abs(value) * (1.0 - unsure), abs(value) * (1.0 + unsure)
+        lo, hi = judged - abs(judged) * unsure, judged + abs(judged) * unsure
         verdict = "PASS" if hi <= allowed else "FAIL" if lo > allowed else "UNVERIFIED"
         if kind == "stress" and self._grows(q):
             verdict = "UNVERIFIED"
         what = NAMES.get(q[kind], f"stress {q[kind]}" if kind == "stress" else f"displacement {q[kind]}")
         return {"what": what, "value": value, "limit": q["upper"], "safety": q["safety"], "uncertainty": unsure,
-                "reserve": allowed / abs(value) if value else None, "verdict": verdict, "case": case, "at": at}
+                "reserve": allowed / judged if judged > 0.0 else None, "verdict": verdict, "case": case, "at": at}
 
     def _grows(self, q: Mapping[str, Any]) -> bool:
         """The stress of this limit has no finite value: its place was watched and grew, or it is the whole part."""
@@ -362,8 +373,27 @@ def _watched(a: Analysis) -> Callable[[ElasticModel], np.ndarray] | None:
     return nodes
 
 
+@contextmanager
+def _with_places() -> Iterator[None]:
+    """Problems of the model as problems of the file."""
+    try:
+        yield
+    except MechanismError as e:
+        raise ConfigError(str(e), "supports") from e
+    except ConstraintError as e:
+        raise ConfigError(f"two conditions want different displacements of the same nodes: {e}",
+                          "supports, loads") from e
+    except ModelError as e:
+        raise ConfigError(str(e), "loads") from e
+    except (SolveResidualError, IterationError) as e:
+        raise ConfigError(str(e), "solve") from e
+
+
+@_with_places()
 def run_analysis(a: Analysis, say: Callable[[str], None] = lambda s: None) -> Outcome:
-    """Mesh, solve (with refinement if the file asks for it), modes, checks."""
+    """Mesh, solve (with refinement if the file asks for it), modes, checks. A problem raises a
+    :class:`~toporlogy.configuration.registry.ConfigError`."""
+    a.check_size()
     t0 = time.perf_counter()
     s, adapted = a.spec["solve"], None
     loaded = bool(a.spec["loads"]) or any(c["type"] == "bolt" for c in a.spec["connections"])
@@ -409,6 +439,7 @@ def analyse(file: str | Path, out: str | Path | None = None, say: Callable[[str]
 def check(file: str | Path, say: Callable[[str], None] = print) -> int:
     """Read, mesh and check without a solution: names of faces and regions, free motions, shape of the cells."""
     a = read_analysis(file)
+    a.check_size()
     mesh = a.mesher()
     say(f"{a.name}: {mesh.n_cells} cells {mesh.element}, {mesh.n_nodes} nodes")
     say("faces and sets: " + (", ".join(sorted({*mesh.facet_sets, *mesh.node_sets})) or "none"))
@@ -418,6 +449,8 @@ def check(file: str | Path, say: Callable[[str], None] = print) -> int:
         for f in check_mesh(mesh):
             say(str(f))
         return EXIT_OK
+    with _with_places():
+        model.check_constraints()
     try:
         model.check_motions()
         held = True

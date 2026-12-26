@@ -16,8 +16,9 @@ from __future__ import annotations
 from collections.abc import Mapping
 from typing import Any
 
-from toporlogy.configuration.registry import REQUIRED, ConfigError, Param, join, suggest
+from toporlogy.configuration.registry import REQUIRED, ConfigError, Param, join, respell, suggest
 from toporlogy.configuration.units import is_quantity
+from toporlogy.configuration.values import Kind, Name, Number, Numbers, Rows, Table, Words
 from toporlogy.core import drawing as dr
 
 __all__ = ["OUTLINES", "SIDES", "drawn", "lengths", "loop", "loops", "param", "param_table", "read_mapping",
@@ -27,28 +28,43 @@ _L = "length"
 
 
 def param(name: str, default: Any = ..., kind: Any = None, unit: str = "") -> Param:
-    return Param(name, REQUIRED if default is ... else default, kind, nullable=default is None, unit=unit)
+    return Param(name, REQUIRED if default is ... else default, kind.of(unit) if unit and isinstance(kind, Kind) else
+                 kind, nullable=default is None, unit=unit)
 
 
 def param_table(*params: Param) -> dict[str, Param]:
     return {p.name: p for p in params}
 
 
+POSITIVE, POINT, POINTS = Number(above=0.0), Numbers(2), Rows(Numbers(2), 3)
+
+
+def _radii(value: Any, path: str) -> list[float]:
+    """One radius for all corners or one for each."""
+    return Numbers(None, Number(least=0.0, unit=_L))(value, path)
+
+
+_NAMES = param("names", None, Words(empty=True))
+_ROUND = (param("radii", 0.0, _radii, _L), param("corners", None, Words(empty=True)))
 OUTLINES: dict[str, dict[str, Param]] = {
-    "polygon": param_table(param("points", ..., list, _L), param("names", None, list), param("radii", 0.0, list, _L),
-                     param("corners", None, list)),
-    "rectangle": param_table(param("lo", ..., list, _L), param("hi", ..., list, _L), param("names", None, list),
-                       param("radii", 0.0, list, _L), param("corners", None, list)),
-    "circle": param_table(param("centre", ..., list, _L), param("radius", ..., float, _L), param("name", "", str)),
-    "ellipse": param_table(param("centre", ..., list, _L), param("semi_axes", ..., list, _L),
-                           param("angle", 0.0, float), param("name", "", str)),
-    "spline": param_table(param("points", ..., list, _L), param("name", "", str)),
-    "slot": param_table(param("a", ..., list, _L), param("b", ..., list, _L), param("radius", ..., float, _L),
-                  param("name", "", str)),
-    "path": param_table(param("start", ..., list, _L), param("moves", ..., list)),
+    "polygon": param_table(param("points", ..., POINTS, _L), _NAMES, *_ROUND),
+    "rectangle": param_table(param("lo", ..., POINT, _L), param("hi", ..., POINT, _L), _NAMES, *_ROUND),
+    "circle": param_table(param("centre", ..., POINT, _L), param("radius", ..., POSITIVE, _L), param("name", "", str)),
+    "ellipse": param_table(param("centre", ..., POINT, _L), param("semi_axes", ..., Numbers(2, POSITIVE), _L),
+                           param("angle", 0.0, Number()), param("name", "", str)),
+    "spline": param_table(param("points", ..., POINTS, _L), param("name", "", str)),
+    "slot": param_table(param("a", ..., POINT, _L), param("b", ..., POINT, _L), param("radius", ..., POSITIVE, _L),
+                        param("name", "", str)),
+    "path": param_table(param("start", ..., POINT, _L), param("moves", ..., list)),
 }
-SIDES = param_table(param("outline"), param("holes", [], list), param("inside", [], list), param("marks", None),
-              param("region", "part", str))
+_MOVE = param_table(
+    param("to"), param("name", "", str), param("centre", None, POINT, _L), param("clockwise", None, bool),
+    param("through", None, POINT, _L), param("radius", None, Number(), _L),
+    param("axes", None, Numbers(2, POSITIVE), _L), param("angle", None, Number()),
+    param("spline", None, Rows(Numbers(2)), _L),
+    param("leave", None, Numbers(2, some=True)), param("arrive", None, Numbers(2, some=True)))
+SIDES = param_table(param("outline"), param("holes", [], list), param("inside", [], list),
+                    param("marks", None, Table(POINT, "point"), _L), param("region", "part", Name()))
 """Keys of a drawing."""
 
 
@@ -58,6 +74,7 @@ def read_mapping(spec: Any, table: Mapping[str, Param], path: str, errors: list[
     if not isinstance(spec, Mapping):
         errors.append((path, f"expected a mapping with {', '.join(table)}; got {spec!r}"))
         return {}
+    spec = respell(spec, table)
     out: dict[str, Any] = {}
     for key in spec:
         if key is True:
@@ -104,6 +121,17 @@ def lengths(v: Any, path: str, errors: list[tuple[str, str]]) -> Any:
     return v
 
 
+def _move(m: Any, path: str, errors: list[tuple[str, str]]) -> dict[str, Any]:
+    """One move of a path with numbers instead of values with units; keys that are not given stay away."""
+    got = read_mapping(m, _MOVE, path, errors)
+    if got and got.get("to") != "start":
+        try:
+            got["to"] = Numbers(2).of(_L)(got.get("to"), join(path, "to"))
+        except ConfigError as e:
+            errors.extend(e.errors)
+    return {k: v for k, v in got.items() if v is not None and (k != "name" or v)}
+
+
 def sides_of(spec: Any, path: str, errors: list[tuple[str, str]]) -> list[dr.Side]:
     s = typed(spec, OUTLINES, "outline", path, errors)
     n = len(errors)
@@ -111,14 +139,9 @@ def sides_of(spec: Any, path: str, errors: list[tuple[str, str]]) -> list[dr.Sid
         return []
     try:
         if s["type"] == "path":
-            moves = []
-            for k, m in enumerate(s["moves"]):
-                if not isinstance(m, Mapping):
-                    errors.append((f"{path}.moves.{k}", "expected {to: [x, y], …}"))
-                    continue
-                plain = ("name", "clockwise", "angle", "leave", "arrive")
-                moves.append({key: v if key in plain else lengths(v, f"{path}.moves.{k}.{key}", errors)
-                              for key, v in m.items()})
+            moves = [_move(m, f"{path}.moves.{k}", errors) for k, m in enumerate(s["moves"])]
+            if len(moves) < 2 and len(errors) == n:
+                errors.append((join(path, "moves"), "at least two moves enclose an area"))
             return dr.path(s["start"], *moves) if len(errors) == n else []
         if s["type"] == "circle":
             return dr.circle(s["centre"], s["radius"], s["name"])
@@ -133,9 +156,13 @@ def sides_of(spec: Any, path: str, errors: list[tuple[str, str]]) -> list[dr.Sid
             (x0, y0), (x1, y1) = s["lo"], s["hi"]
             s["points"] = [[x0, y0], [x1, y0], [x1, y1], [x0, y1]]
             s["names"] = s["names"] or ["bottom", "right", "top", "left"]
-        r = s["radii"]
-        r = r[0] if isinstance(r, list) and len(r) == 1 else r
-        return dr.polygon(s["points"], s["names"], r, s["corners"])
+        points = s["points"]
+        if s["type"] == "polygon" and len(points) > 3 and points[0] == points[-1]:
+            points = points[:-1]                                          # closed by hand, as drawing programs write it
+
+        def each(v: Any) -> Any:
+            return v[0] if isinstance(v, list) and len(v) == 1 else v
+        return dr.polygon(points, each(s["names"]), each(s["radii"]), each(s["corners"]))
     except (dr.DrawingError, ValueError, TypeError) as e:
         errors.append((path, str(e)))
         return []
@@ -162,7 +189,7 @@ def read_outline(s: Mapping[str, Any], path: str, errors: list[tuple[str, str]])
             if loop:
                 o.inside(loop, str(region))
         for name, at in (s["marks"] or {}).items():
-            o.point(lengths(at, f"{path}.marks.{name}", errors), str(name))
+            o.point(at, name)
         o.check()
     except dr.DrawingError as e:
         errors.append((join(path, "outline"), str(e)))

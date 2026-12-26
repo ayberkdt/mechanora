@@ -209,7 +209,7 @@ def test_an6_wrong_files():
     with pytest.raises(ConfigError) as e:
         read_analysis(d)
     where = dict(e.value.errors)
-    assert {"materiel", "supports.0.type", "supports.1.were", "supports.1.where", "material.E", "loads.pull.0.force"} <= set(where)
+    assert {"materiel", "supports.0.type", "supports.1.were", "supports.1.where", "material.E", "loads.pull.0.force.0"} <= set(where)
     assert "fixed" in where["supports.0.type"] and "pressure" in where["material.E"]
     with pytest.raises(ConfigError, match='called "where"'):
         read_analysis(yaml.safe_load(LUG.replace("where: left", "on: left")))

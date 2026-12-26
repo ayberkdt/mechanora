@@ -740,8 +740,17 @@ class ElasticModel(OnMesh):
             U = u[:self.n].reshape(-1, self.dim)[nodes]
             if np.abs(U).max() > 1e-6 * np.abs(u).max():
                 text.append(_describe(self.mesh.points[nodes], U, c, n_piece))
-        raise MechanismError(f"the model can move without strain ({len(free)} way(s)): "
+        raise MechanismError(f"the model can move without strain ({len(free)} way{'s' if len(free) > 1 else ''}): "
                              + ("; ".join(text) or "a reference point is not held") + ". Add supports or connections")
+
+    def check_constraints(self) -> None:
+        """Raise :class:`~toporlogy.fem.mesh.constraints.ConstraintError` if supports, connections and given
+        displacements contradict each other in a load case."""
+        self._reduce(self.loads()[0])
+
+    def supports(self) -> list[str]:
+        """Names under which a solution has the reactions."""
+        return [r.label for r in self.rows if r.support] + ["springs"] * bool(self.springs_K)
 
     # ------------------------------------------------------------------ solutions
     def solve(self, method: str = "auto") -> ModelSolution:
@@ -879,23 +888,31 @@ def _turn(dim: int, axis: Any, degrees: float) -> np.ndarray:
     return np.asarray(rotation_from_rotvec(np.radians(degrees) * a))
 
 
+def _place(v: np.ndarray, size: float) -> str:
+    """A point in words; what is small against the ``size`` of the body is zero."""
+    return "(" + ", ".join(f"{0.0 if abs(x) < 1e-6 * size else x:.4g}" for x in v) + ")"
+
+
+def _along(v: np.ndarray) -> str:
+    """A direction in words, either way round: an axis if it is one."""
+    v = v / np.linalg.norm(v)
+    k = int(np.argmax(np.abs(v)))
+    return "xyz"[k] if abs(v[k]) > 1.0 - 1e-10 else _place(v * np.sign(v[k]), 1.0)
+
+
 def _describe(X: np.ndarray, U: np.ndarray, piece: int, pieces: int) -> str:
     """The rigid motion U of the points X in words."""
     dim, c = X.shape[1], X.mean(axis=0)
-    who = "the body" if pieces == 1 else f"piece {piece} (at {np.array2string(c, precision=3)})"
+    size = float(np.linalg.norm(X - c, axis=1).max())
+    who = "the body" if pieces == 1 else f"piece {piece} (at {_place(c, size)})"
     R = np.concatenate([np.broadcast_to(np.eye(dim), (len(X), dim, dim)), _arm(X - c)], axis=2)
     q = np.linalg.lstsq(R.reshape(len(X) * dim, -1), U.ravel(), rcond=None)[0]
-    size = float(np.linalg.norm(X - c, axis=1).max())
     t, w = q[:dim], q[dim:]
     if np.linalg.norm(w) * size < 1e-6 * np.linalg.norm(t):
-        return f"{who} slides along {np.array2string(t / np.linalg.norm(t), precision=2, suppress_small=True)}"
+        return f"{who} slides along {_along(t)}"
     if dim == 2:
-        p = c + np.array([-t[1], t[0]]) / w[0]
-        return f"{who} turns about the point {np.array2string(p, precision=3, suppress_small=True)}"
-    a = w / np.linalg.norm(w)
-    p = c + np.cross(w, t) / (w @ w)
-    return (f"{who} turns about the axis {np.array2string(a, precision=2, suppress_small=True)} through "
-            f"{np.array2string(p, precision=3, suppress_small=True)}")
+        return f"{who} turns about the point {_place(c + np.array([-t[1], t[0]]) / w[0], size)}"
+    return f"{who} turns about the axis through {_place(c + np.cross(w, t) / (w @ w), size)} along {_along(w)}"
 
 
 def _voigt_strain(G: np.ndarray) -> np.ndarray:
@@ -1041,7 +1058,7 @@ class ModelSolution:
         return F, M
 
     def supports(self) -> list[str]:
-        return [r.label for r in self.model.rows if r.support] + ["springs"] * bool(self.model.springs_K)
+        return self.model.supports()
 
     def reaction(self, support: str | None = None, case: str | None = None, about: Any = None
                  ) -> tuple[np.ndarray, np.ndarray]:
