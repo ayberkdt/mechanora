@@ -7,9 +7,9 @@ Kaynak `audit.json` ve `plan/06_BACKLOG/tasks.json`; yeniden üretim `python tes
 | Sınıf | Anlamı | Önce | Şimdi |
 |:---|:---|---:|---:|
 | MISSING | yok | 18 | 18 |
-| PARTIAL | bir bölümü var | 56 | 55 |
+| PARTIAL | bir bölümü var | 56 | 54 |
 | EXISTING_NOT_VERIFIED | var, bağımsız kanıtı yok | 0 | 0 |
-| EXISTING_VERIFIED | var ve bağımsız kanıtı var | 10 | 11 |
+| EXISTING_VERIFIED | var ve bağımsız kanıtı var | 10 | 12 |
 | NOT_APPLICABLE | bu depoya uygun değil | 0 | 0 |
 
 EXISTING_VERIFIED kapalı biçim, üretilmiş çözüm, yayımlanmış sayı ya da başka bir kodla karşılaştırma demektir; ölçümle doğrulama demek değildir.
@@ -18,7 +18,7 @@ EXISTING_VERIFIED kapalı biçim, üretilmiş çözüm, yayımlanmış sayı ya 
 
 | Kapı | Hedef | Biten iş | Durum |
 |:---|:---|---:|:---|
-| G0 | denetim, ortak sözleşme, kıyas şeması | 1 / 3 | kapalı |
+| G0 | denetim, ortak sözleşme, kıyas şeması | 2 / 3 | kapalı |
 | G1 | temel: eleman, çözücü, malzeme noktası, doğrusal parça | 2 / 8 | kapalı |
 | G2 | mekanik doğruluk: doğrusal olmama, burkulma, kabuk, yorulma ve kırılmanın başlangıcı | 3 / 24 | kapalı |
 | G3 | dinamik ve ölçek | 3 / 21 | kapalı |
@@ -26,7 +26,7 @@ EXISTING_VERIFIED kapalı biçim, üretilmiş çözüm, yayımlanmış sayı ya 
 | G5 | tasarım | 1 / 11 | kapalı |
 | G6 | tam doğrulama ve altı gösterim | 1 / 2 | kapalı |
 
-Önkoşulları bitmiş işler, planın sırasıyla: C01, V02, C03, C04, M02, M03, M06.
+Önkoşulları bitmiş işler, planın sırasıyla: V02, C03, C04, C05, M02, M03, M06, C07.
 
 ## Denetimde koşulan iddialar
 
@@ -61,16 +61,18 @@ Sekiz paketten on iddianın testleri, denetlenen commit'te ve bütün bağımsı
 
 ## WP01 — Computational Mechanics Core
 
-1 MISSING, 6 PARTIAL, 1 EXISTING_VERIFIED.
+1 MISSING, 5 PARTIAL, 2 EXISTING_VERIFIED.
 
 ### C01 — Ortak model, field ve operatör sözleşmesi
 
-G0 · **PARTIAL** · önkoşul: V01
+G0 · **PARTIAL → EXISTING_VERIFIED** · önkoşul: V01
 
-- **Var:** Genel ağda model nesnesi (malzeme, mesnet, bağlantı, yük durumu, adlı yüzler, bütün mesnetler için ayrı tepki) ve ızgara alanı ayrı ayrı var; `Mesh.from_domain` ızgarayı ağa çevirir; dinamikte iki dünya için ortak K, M nesnesi var.
-- **Eksik:** iki dünyanın ortak bir protokolü yok; operatörün işareti, simetrisi, doğrusallaştırma noktası ve modelin özeti (hash) kayıtlı değil; ağdan bağımsız alan aktarımı yok.
-- Kod: `fem/mesh/model.py:ElasticModel`, `core/domain.py:Domain`, `fem/mesh/mesh.py:Mesh`, `fem/modal_analysis.py:StructuralModel`, `boundary/cases.py:BoundaryConditions`
-- Test: `test_mesh_model.py`, `test_bc.py`, `test_modal_analysis.py`, `test_mesh_assembly.py`
+- **Var:** Bilinmeyenlerin tanımı, `LinearStructure` protokolü, ızgara ve kabuk uyarlayıcıları, her yapı için aynı çözüm ve aynı denetim, platformdan bağımsız model özeti; parça modeli (`ElasticModel`) protokolü doğrudan sağlıyor.
+- **Eksik:** dinamik; bağ, referans noktası ve eğik mesnetli yapıyı D01 işine kadar reddediyor.
+- **Bu programda:** Izgara, ağ ve kabuk aynı yedi soruyu cevaplıyor; aynı braket iki yoldan aynı K, M ve yükü veriyor, yedi farklı yapı aynı sekiz denetimden geçiyor, modelin özeti son basamaktaki değişikliği görüyor. Kayıtlı bir sınır (yer değiştirme 1e-12) kaçtı: 1,7e-11; sınırın kendisi yanlıştı. Karar: PASS.
+- Dilim: [FD_C01_structure](../foundations/prereg/FD_C01_structure.md)
+- Kod: `fem/structure.py:check_structure`, `fem/structure.py:static_solution`, `fem/structure.py:GridStructure`, `core/digest.py:digest`, `fem/mesh/model.py:ElasticModel`, `fem/modal_analysis.py:structural_model`
+- Test: `test_structure.py`, `test_mesh_model.py`, `test_bc.py`, `test_modal_analysis.py`
 - İddia: `part_analysis`
 - Eski dilimler: GA4, GA7, DY8
 

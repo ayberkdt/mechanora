@@ -111,7 +111,7 @@ def _of_structure(s: LinearStructure) -> StructuralModel:
                          "bolts and oblique supports need the natural frequencies of the model itself "
                          "(ElasticModel.modes)")
     K, M = sp.csr_matrix(s.stiffness()), sp.csr_matrix(s.mass())
-    if not M.nnz:
+    if not abs(M).max() > 0.0:
         raise ValueError("the structure has no mass")
     Kr, Mr = _sorted(red.reduce_matrix(K)), _sorted(red.reduce_matrix(M))
     X, k = np.asarray(groups[0].places, float), groups[0].between

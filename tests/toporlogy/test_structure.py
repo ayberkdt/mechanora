@@ -4,6 +4,8 @@ from __future__ import annotations
 import hashlib
 import struct
 from dataclasses import replace
+from itertools import count
+from types import SimpleNamespace
 from typing import Any
 
 import numpy as np
@@ -72,7 +74,18 @@ def test_c01_1_grid_and_mesh_are_the_same_structure() -> None:
     names, F = b.loads()
     assert names == a.loads()[0] == ["end", "weight"]
     assert np.abs(a.loads()[1] - F).max() <= 1e-12 * np.abs(F).max()
-    u, v = static_solution(a).U, static_solution(b).U
+    red, u = b.reduce(names), static_solution(a).U                                     # one way's answer in the other's system
+    K, f = red.reduce_matrix(b.stiffness()), red.reduce_load(b.stiffness(), F)
+    r = np.abs(K @ u[red.masters] - f).max(axis=0) / (abs(K).sum(axis=1).max() * np.abs(u).max(axis=0) + np.abs(f).max(axis=0))
+    print(f"\n  C01-1b backward error of one solution in the system of the other: {r.max():.1e}")
+    assert r.max() <= 1e-14
+
+
+@pytest.mark.xfail(strict=True, reason="pre-registered C01-1, displacements: 1.7e-11 against 1e-12; the limit left out the condition of "
+                                       "the system (about 1e5 times the rounding of the matrix); see C01-1b (FD_C01_structure.md)")
+def test_c01_1_displacements_as_registered() -> None:
+    a = grid_bracket()
+    u, v = static_solution(a).U, static_solution(mesh_bracket(Mesh.from_domain(a.domain))).U
     print(f"\n  C01-1 displacements: {np.abs(u - v).max() / np.abs(v).max():.1e}")
     assert np.abs(u - v).max() <= 1e-12 * np.abs(v).max()
 
@@ -122,8 +135,8 @@ def bolt_mesh() -> ElasticModel:
 def shell_structure() -> ShellStructure:
     ply = ElasticTensor.orthotropic(25.0, 1.0, 1.0, 0.5, 0.5, 0.2, 0.25, 0.25, 0.25)
     s = LaminateSection(Laminate.from_angles(ply, [0, 45, -45, 90], 0.02, None, rho=1.5))
-    mesh = cylinder_surface(4.0, 60.0, 5.0, 8, 6)
-    shell = LaminatedShell(mesh, s, fixed=np.concatenate([6 * mesh.node_sets["left"] + c for c in range(6)]))
+    mesh = cylinder_surface(4.0, 5.0, 8, 6, 1.0)
+    shell = LaminatedShell(mesh, s, fixed=np.concatenate([6 * mesh.node_sets["bottom"] + c for c in range(6)]))
     return ShellStructure(shell, 1.0, shell.surface_load([0.0, 0.0, -1e-3]))
 
 
@@ -143,16 +156,13 @@ def test_c01_3_every_structure_passes_the_checks(name: str) -> None:
     assert {k for k, f in got.items() if f.ok is None} == APPLIES.get(name, set())
 
 
-class Spoiled:
-    """A structure with one answer changed."""
-
-    def __init__(self, s: Any, **changed: Any) -> None:
-        self.s, self.changed = s, changed
-
-    def __getattr__(self, name: str) -> Any:
-        s = object.__getattribute__(self, "s")
-        changed = object.__getattribute__(self, "changed")
-        return (lambda *a: changed[name](getattr(s, name)(*a))) if name in changed else getattr(s, name)
+def spoiled(s: Any, **changed: Any) -> Any:
+    """The seven answers of a structure, some of them changed on the way out."""
+    out = SimpleNamespace(kind=s.kind, grounded=s.grounded)
+    for name in ("unknowns", "stiffness", "mass", "loads", "reduce", "fingerprint"):
+        ask, change = getattr(s, name), changed.get(name, lambda x: x)
+        setattr(out, name, lambda *a, ask=ask, change=change: change(ask(*a)))
+    return out
 
 
 def _entry(K: sp.csr_matrix) -> sp.csr_matrix:
@@ -188,11 +198,11 @@ def _nan(loads: Any) -> Any:
     ({"mass": _heavier_along_x}, "mass"), ({"unknowns": lambda g: (replace(g[0], places=g[0].places[:-1]),)}, "numbers"),
     ({"reduce": _shifted}, "conditions"), ({"loads": _nan}, "numbers"),
     ({"stiffness": lambda K: K - 1e-2 * sp.diags(K.diagonal())}, "positive"),
-    ({"fingerprint": lambda f, c=iter("ab"): f + next(c)}, "repeatable")])
+    ({"fingerprint": lambda f, c=count(): f + str(next(c))}, "repeatable")])
 def test_c01_4_planted_faults_are_seen(changed: dict[str, Any], check: str) -> None:
     s = mesh_bracket(rectangle(5, 5, SIZE, SIZE, "Q4"))
-    assert not failed_checks(check_structure(Spoiled(s)))
-    bad = check_structure(Spoiled(s, **changed))
+    assert not failed_checks(check_structure(spoiled(s)))
+    bad = check_structure(spoiled(s, **changed))
     print("\n  " + check + ": " + str(bad[check]))
     assert check in failed_checks(bad)
 
@@ -257,8 +267,8 @@ def test_c01_7_the_dynamics_takes_any_of_them() -> None:
     m = mesh_bracket(rectangle(6, 6, SIZE, SIZE, "Q9"))
     assert np.abs(modal_analysis(structural_model(m), 6).frequency / m.modes(6)[0] - 1.0).max() <= 1e-9
     s = shell_structure()
-    lam = np.asarray(s.shell.modes(6)[0])
-    assert np.abs(modal_analysis(structural_model(s), 6).eigenvalue[:6] / lam[:6] - 1.0).max() <= 1e-9
+    omega = np.asarray(s.shell.modes(6)[0])
+    assert np.abs(np.sqrt(modal_analysis(structural_model(s), 6).eigenvalue[:6]) / omega[:6] - 1.0).max() <= 1e-9
 
 
 def test_c01_8_refusals() -> None:
@@ -266,7 +276,7 @@ def test_c01_8_refusals() -> None:
     with pytest.raises(MechanismError, match=r"1 way\): displacement y"):
         static_solution(m)
     assert free_motions(m).shape[1] == 1 and free_motions(ElasticModel(rectangle(4, 4), Elastic())).shape[1] == 3
-    two = ElasticModel(replace(rectangle(2, 2), cells=np.array([[0, 3, 4, 1], [4, 7, 8, 5]])), Elastic()).fix(np.array([0]))
+    two = ElasticModel(Mesh(rectangle(2, 2).points, np.array([[0, 3, 4, 1], [4, 7, 8, 5]]), "Q4"), Elastic()).fix(np.array([0]))
     assert free_motions(two).shape[1] == 1                                            # one body: they share a node
     with pytest.raises(ValueError, match="ties, reference points"):
         structural_model(joined_mesh())

@@ -42,3 +42,28 @@ A design on a voxel grid, a part on a mesh, a layered shell and the dynamics of 
 | C01-9 | nothing that existed changes: the snapshot of the public interface only gains names, and `test_mesh_model.py`, `test_modal_analysis.py`, `test_multigrid.py` pass as they are | no name lost | the plan: no migration in this task |
 
 Falsified if one of the structures of C01-3 needs a special case inside `check_structure`, or if the adapters cannot be written without copying numerics.
+
+## Result
+
+First run (`docs/olcumler/fd_c01_ilk_kosu.txt`): 12 of 24 failed. Ten failures were mistakes of the tests themselves: arguments of a cylinder in the wrong order, a mesh with tags for cells that were taken away, and planted faults put behind `__getattr__`, which a protocol does not look at since Python 3.12. One was a fault of the module, one a limit that was wrong. Final run: `docs/olcumler/fd_c01_son_kosu.txt`, 24 passed, 1 expected failure, the same with the oldest supported versions.
+
+| ID | Measured | Verdict |
+|---|---|---|
+| C01-1 | K, M and loads: equal to 1e-12 (largest difference 0 to 1e-17). Displacements: 1.7e-11, with the oldest versions 2.2e-11 | matrices met; **displacements missed as registered**, kept as an expected failure |
+| C01-1b | (written after the first run) the solution of one way in the system of the other: backward error 2.0e-16 and 3.7e-16, limit 1e-14 | met |
+| C01-2 | tip −0.16563 on the grid, −0.16626 on 1.5 mm triangles: 0.38 % | met |
+| C01-3 | seven structures, no failed check; the largest values are rigid motions 1.7e-16, balance 2.4e-12, conditions 1.9e-16. For the grid on springs, rigid motions and balance do not apply | met |
+| C01-4 | all eight planted faults (six were registered) are found by the check meant for them; a change of one entry by 1e-6 is measured as 1.0e-6 | met |
+| C01-5 | five changes of the grid model and three of the mesh model give other digests, also one unit in the last place; the digest of a table of numbers is the one of bytes that the test writes out by hand | met |
+| C01-6 | forces, moments and energies equal to 1e-10 for the tied, the bolted and the plain model | met |
+| C01-7 | six frequencies each, grid, mesh and shell: equal to 1e-9 | met |
+| C01-8 | every refusal with its words | met |
+| C01-9 | the public interface gains `core.digest`, `fem.structure` and `symmetric_pivots`; `ElasticModel` gains `unknowns`, `reduce`, `fingerprint`, `kind`, `grounded`; the tests of model, modes, multigrid, analysis files and solver diagnostics pass | met |
+
+**Why C01-1 was missed.** The limit was given for the matrices and copied to the solution, although the reason beside it says that the solution carries the condition of the system. Two assemblies that differ in the last digit give solutions that differ by that times the condition number, here about 1e5. The check that says what was meant is the backward error.
+
+**Repaired in the module:** a mass matrix that is stored but zero counted as a mass.
+
+**One calculation less.** The resultant of nodal forces was written twice, for the reactions of a model and now for any structure; `ModelSolution` uses the new one.
+
+Not covered: the dynamics refuses ties, reference points and oblique supports of a structure until task D01; nonlinear equilibrium keeps the contract of `solvers/newton.py`; a grid design and a mesh are two discretisations, so their digests differ although the part is the same.

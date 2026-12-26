@@ -1776,6 +1776,16 @@
    "resolution": "geniş bant için sayımla ölçeklenmiş hasar ya da daha iyi bir formül; düzlemin seçimi etkilenmiyor",
    "record": "docs/foundations/prereg/DY19_fatigue.md",
    "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_structure.py::test_c01_1_displacements_as_registered",
+   "kind": "pre-registered check failed (flaw of the check)",
+   "model_backend": "fem.structure (CPU)",
+   "reason": "aynı yapının iki kuruluşundan gelen yer değiştirmeler 1,7e-11 ayrılıyor, istenen 1e-12; sınır sistemin koşul sayısını hesaba katmamıştı",
+   "risk": "low",
+   "resolution": "yerine geçen ölçüt C01-1b: bir çözümün öteki sistemdeki geriye dönük hatası (2e-16); bu satır kayıt olarak kalır",
+   "record": "docs/foundations/prereg/FD_C01_structure.md",
+   "slow": false
   }
  ],
  "skips": [

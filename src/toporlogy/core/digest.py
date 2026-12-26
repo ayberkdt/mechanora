@@ -95,9 +95,9 @@ def _feed(h: Any, x: Any, at: str) -> None:
     elif isinstance(x, set | frozenset):
         _feed(h, sorted(x, key=str), at)
     elif isinstance(x, Sequence):
-        a = _plain(x)
-        if a is not None:
-            _numbers(h, a, at)
+        plain = _plain(x)
+        if plain is not None:
+            _numbers(h, plain, at)
             return
         h.update(b"L" + str(len(x)).encode() + b":")
         for i, v in enumerate(x):

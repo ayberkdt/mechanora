@@ -312,7 +312,7 @@ class GridStructure:
         self.n = int(self.domain.ndof)
         self.E, self.density = (self._per_element(v, w) for v, w in ((E, "moduli"), (density, "densities")))
         self.names, self.F = _cases(loads, self.n)
-        self.sets = getattr(physics, "constraints", None)                          # local axes and springs of supports
+        self.sets: Any = getattr(physics, "constraints", None)                     # local axes and springs of supports
 
     def _per_element(self, v: Any, what: str) -> np.ndarray:
         a = np.asarray(v, float)
@@ -333,7 +333,7 @@ class GridStructure:
         p = self.physics
         KE = p.KE if p.ke_index is None else p.KE[p.ke_index]
         K = Pattern(p.edof, (self.n, self.n)).assemble((self.E * p.geom)[:, None, None] * KE)
-        if not self.grounded:
+        if self.sets is None or not self.grounded:
             return K
         dim = self.domain.dim
         dofs = dim * np.asarray(self.sets.spring_nodes, np.int64)[:, None] + np.arange(dim)
@@ -475,7 +475,7 @@ def _positive(v: _Seen) -> LawFinding:
 
 
 def _mass(v: _Seen) -> LawFinding:
-    if not v.M.nnz:
+    if not abs(v.M).max() > 0.0:
         return _na("no mass")
     A = v.R.T @ np.asarray(v.M @ v.R)
     m = np.diag(A)[:v.dim]

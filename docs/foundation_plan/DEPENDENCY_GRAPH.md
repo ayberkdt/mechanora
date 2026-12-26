@@ -28,7 +28,7 @@ flowchart LR
   C01 --> V03
   V02 --> V04
   V01["V01 Baseline audit and capability reconciliation"]:::done
-  C01["C01 Ortak model, field ve operatör sözleşmesi"]:::partly
+  C01["C01 Ortak model, field ve operatör sözleşmesi"]:::done
   V02["V02 Preregistration and benchmark manifest"]:::partly
   C02["C02 Element assembly, integration ve invariants"]:::done
   C03["C03 Beam, bar ve axisymmetric elemanlar"]:::none
@@ -108,7 +108,7 @@ flowchart LR
   S04 --> T06
   C04 --> T06
   V01["V01 Baseline audit and capability reconciliation"]:::done
-  C01["C01 Ortak model, field ve operatör sözleşmesi"]:::partly
+  C01["C01 Ortak model, field ve operatör sözleşmesi"]:::done
   C02["C02 Element assembly, integration ve invariants"]:::done
   M01["M01 Constitutive protocol, history ve tangent"]:::done
   S01["S01 Solver contract, matrix class ve residual"]:::partly
@@ -205,7 +205,7 @@ flowchart LR
   S01 --> V05
   V04 --> V06
   M07 --> V06
-  C01["C01 Ortak model, field ve operatör sözleşmesi"]:::partly
+  C01["C01 Ortak model, field ve operatör sözleşmesi"]:::done
   V02["V02 Preregistration and benchmark manifest"]:::partly
   C02["C02 Element assembly, integration ve invariants"]:::done
   C03["C03 Beam, bar ve axisymmetric elemanlar"]:::none
@@ -383,7 +383,7 @@ flowchart LR
   O06 --> V08
   E07 --> V08
   L05 --> V08
-  C01["C01 Ortak model, field ve operatör sözleşmesi"]:::partly
+  C01["C01 Ortak model, field ve operatör sözleşmesi"]:::done
   V02["V02 Preregistration and benchmark manifest"]:::partly
   V03["V03 Independent solver adapter and reproducible runs"]:::partly
   C05["C05 Graded ve yüksek kaliteli body-fitted mesh"]:::partly
