@@ -73,6 +73,16 @@ explicitly (the material and geometric contributions are not taken twice). Dead 
 ``StepResult.stress`` is then S at the quadrature points and ``f_ext``/reactions are referential nodal forces. An
 inadmissible deformation (det F ≤ 0 at a point) is a ``ConstitutiveFailure`` and rejects the step like any other.
 
+**More than supports at nodes** (``docs/foundations/prereg/FD_T02_nonlinear_parts.md``). ``step(conditions=(T, masters,
+u0))`` solves for the unknowns z of u = T z + u0, so that linear equations between displacements (a tie, a rigid face,
+an oblique guide) hold in every iterate; T stays the same through a history, u0 may change. ``extra`` further unknowns
+belong to no node (the motion of a rigid face) and ``added`` is a constant stiffness on all of them (springs).
+``followers`` are pressures that stay normal to their faces while these turn and stretch, with their tangent, which is
+not symmetric where the edge of the face is free. ``free_strain`` (points, dim or 3) is taken from the strain before a
+small-strain law sees it: thermal expansion. ``plane="axisymmetric"`` is a body of revolution with a small-strain law.
+With ``in_space = True`` plane strain is evaluated with the strains of three dimensions, so that every law tells the
+stress across the plane. :class:`~toporlogy.fem.mesh.part_history.PartHistory` puts a whole model into these terms.
+
 Validity (``docs/foundations/prereg/SB2_validity.md``): after every step the largest rotation and strain of a
 small-strain analysis are compared with the limits of :mod:`toporlogy.core.validity` (about 0.4° for a metal, 5 %
 strain), and with ``validity`` any further range, for example that of a material card. What is outside is in
@@ -89,6 +99,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 import numpy as np
+import scipy.sparse as sp
 
 from toporlogy.core.constitutive import (ConstitutiveFailure, Kinematics, MaterialRequest, StateStore, TimeStep)
 from toporlogy.core import tensor as T
@@ -98,13 +109,14 @@ from toporlogy.fem.mesh import kernels as kn
 from toporlogy.fem.mesh.assembly import Pattern, assemble_vector
 from toporlogy.fem.mesh.linear import Factorization, smallest_ordered
 from toporlogy.fem.mesh.mesh import Mesh
-from toporlogy.fem.mesh.quadrature import rule
+from toporlogy.fem.mesh.quadrature import QuadratureRule, rule, symmetric_rule
+from toporlogy.fem.mesh.reference import get
 from toporlogy.solvers.continuation import (ContinuationError, ContinuationPoint, displacement_control, load_control)
 from toporlogy.solvers.diagnostics import StepCost, TangentCheck, tangent_check
 from toporlogy.solvers.newton import LinearSolveFailure, Linearization, NewtonSettings, StepRecord, newton
 from toporlogy.solvers.ordering import MeshOrder
 
-__all__ = ["STARTS", "FollowedPath", "HistoryPath", "HistoryProblem", "StepResult", "StepRejected"]
+__all__ = ["STARTS", "FollowedPath", "HistoryPath", "HistoryProblem", "StepResult", "StepRejected", "follower_loads"]
 
 STARTS = ("auto", "secant", "tangent", "boundary")
 _SECANT_COS, _SECANT_MAX = 0.95, 5.0
@@ -133,6 +145,7 @@ class StepResult:
     cost: StepCost = field(default_factory=StepCost)
     negative: int | None = None      # negative eigenvalues of the tangent at the end (``stability=True``)
     outside: tuple[Excess, ...] = ()  # what left its range of validity (module notes)
+    load: np.ndarray | None = None   # external nodal forces at the end, those of the followers included
 
 
 @dataclass
@@ -177,38 +190,107 @@ class _Increment:
     df: np.ndarray
     dt: float
     fmax: float
+    given: np.ndarray                                                                 # change of what was prescribed
+
+
+class _Free:
+    """The unknowns of a step are the displacements that are not prescribed; ``u`` has the prescribed values, ``pd``
+    their numbers."""
+
+    def __init__(self, free: np.ndarray, u: np.ndarray, pd: np.ndarray) -> None:
+        self.free, self.u, self.pd, self.n = free, u, pd, len(free)
+
+    def full(self, x: np.ndarray) -> np.ndarray:
+        u = self.u.copy()
+        u[self.free] = x
+        return u
+
+    def down(self, r: np.ndarray) -> np.ndarray:
+        return np.asarray(r[self.free])
+
+    def block(self, K: Any) -> Any:
+        return K[self.free][:, self.free]
+
+    def given(self, u0: np.ndarray) -> np.ndarray:
+        """The change of what is prescribed against ``u0``."""
+        return np.asarray(self.u[self.pd] - u0[self.pd])
+
+    def push(self, K: Any, u0: np.ndarray) -> np.ndarray:
+        """The forces on the unknowns of that change."""
+        return np.asarray(K[self.free][:, self.pd] @ self.given(u0))
+
+    def near(self, u0: np.ndarray, du: np.ndarray, part: float) -> np.ndarray:
+        """``u0`` and a ``part`` of the way to u0 + du and the new prescribed values."""
+        u = u0.copy()
+        u[self.free] += part * du
+        u[self.pd] += part * self.given(u0)
+        return u
+
+
+class _Through:
+    """The unknowns of a step are z with u = T z + ``u0`` (module notes)."""
+
+    def __init__(self, T: Any, masters: np.ndarray, u0: np.ndarray) -> None:
+        self.T, self.free, self.u0, self.n = T, masters, u0, len(masters)
+        self.down_ = T.T.tocsr()
+
+    def full(self, x: np.ndarray) -> np.ndarray:
+        return np.asarray(self.T @ x + self.u0)
+
+    def down(self, r: np.ndarray) -> np.ndarray:
+        return np.asarray(self.down_ @ r)
+
+    def block(self, K: Any) -> Any:
+        return (self.down_ @ (K @ self.T)).tocsr()
+
+    def given(self, u0: np.ndarray) -> np.ndarray:
+        return self.full(u0[self.free]) - u0
+
+    def push(self, K: Any, u0: np.ndarray) -> np.ndarray:
+        return self.down(K @ self.given(u0))
+
+    def near(self, u0: np.ndarray, du: np.ndarray, part: float) -> np.ndarray:
+        return np.asarray(u0 + part * (self.T @ du + self.given(u0)))
 
 
 class _StepProblem:
-    """Equilibrium of one time step on the free DOFs, for :func:`toporlogy.solvers.newton.newton`."""
+    """Equilibrium of one time step on its unknowns, for :func:`toporlogy.solvers.newton.newton`."""
 
-    def __init__(self, hp: HistoryProblem, step: TimeStep, f: np.ndarray, free: np.ndarray, u: np.ndarray,
-                 energy: bool, cost: StepCost, tol: float = 1e-10) -> None:
-        self.hp, self.step, self.f, self.free, self.u = hp, step, f, free, u     # u: prescribed values written in
-        self.energy, self.cost, self.tol = energy, cost, tol
-        self.conservative = energy and bool(getattr(hp.model, "conservative", False))
-        self.scale = max(float(np.abs(f).max()), 1e-300)
+    def __init__(self, hp: HistoryProblem, step: TimeStep, f: np.ndarray, on: _Free | _Through, energy: bool,
+                 cost: StepCost, tol: float = 1e-10, followers: Sequence[Any] = (), free_strain: Any = None) -> None:
+        self.hp, self.step, self.f, self.on = hp, step, f, on
+        self.energy, self.cost, self.tol, self.followers, self.free_strain = energy, cost, tol, followers, free_strain
+        self.conservative = energy and bool(getattr(hp.model, "conservative", False)) and not followers and \
+            free_strain is None and hp.added is None
+        self.scale = max(float(np.abs(f).max(initial=0.0)), 1e-300)
 
     def linearize(self, x: np.ndarray) -> Linearization:
-        u = self.u.copy()
-        u[self.free] = x
-        return self.at(u)
+        return self.at(self.on.full(x))
 
     def at(self, u: np.ndarray) -> Linearization:
         """Linearisation at a full displacement vector; the tangent stays as element matrices until it is solved."""
         t0 = time.perf_counter()
-        r = self.hp._evaluate(u, self.step, energy=self.energy)
+        hp = self.hp
+        r = hp._evaluate(u[:hp.ndof], self.step, energy=self.energy, free_strain=self.free_strain)
         t1 = time.perf_counter()
-        fint, Ke = self.hp._internal(r, u)
+        fint, Ke = hp._internal(r, u[:hp.ndof])
         r.tangent = None                                      # it is in the element matrices now
         self.cost.material_s += t1 - t0
         self.cost.element_s += time.perf_counter() - t1
         self.cost.evaluations += 1
-        res = fint - self.f
+        if hp.extra:
+            fint = np.concatenate([fint, np.zeros(hp.extra)])
+        if hp.added is not None:
+            fint = fint + hp.added @ u
+        f, turned = self.f, None
+        if self.followers:
+            push, turned = follower_loads(hp, u[:hp.ndof], self.followers)
+            f = f + np.concatenate([push, np.zeros(hp.extra)])
+        res = fint - f
         pi = None
         if self.conservative and r.energy is not None:
             pi = float(np.sum(self.hp._dVs.reshape(-1) * r.energy)) - float(self.f @ u)
-        return Linearization(res[self.free], Ke, 0.0, pi, (u, r, fint, res))
+        return Linearization(self.on.down(res), Ke, 0.0, pi, (u, r, fint, res, turned, f))
 
     def measure(self, lin: Linearization, x: np.ndarray) -> tuple[float, float]:
         # force scale: the largest internal force met in this step, not only the current one (an unloading step can end
@@ -223,8 +305,15 @@ class _StepProblem:
     def assemble(self, lin: Linearization) -> Any:
         """The sparse tangent; the element matrices are given up."""
         t0 = time.perf_counter()
-        K = self.hp.pattern.assemble(lin.matrix).tocsr()
+        hp = self.hp
+        K = hp.pattern.assemble(lin.matrix).tocsr()
         lin.matrix = None
+        if lin.aux[4] is not None:
+            K = K - lin.aux[4]
+        if hp.extra:
+            K.resize((hp.n_total, hp.n_total))
+        if hp.added is not None:
+            K = K + hp.added
         self.cost.assembly_s += time.perf_counter() - t0
         return K
 
@@ -233,7 +322,8 @@ class _StepProblem:
         last = [K]
         del K                                                 # given up inside ``factorize``, before the factor is made
         try:
-            f = self.hp.factorize(last.pop(), self.free)
+            f = self.hp.factorize(last.pop(), self.on.free) if isinstance(self.on, _Free) else \
+                self.hp._on(last.pop(), self.on, self.hp.min_ordered)
             t1 = time.perf_counter()
             dx = f.solve(rhs)
         except RuntimeError as e:
@@ -305,14 +395,68 @@ class _PathProblem:
             self.watched.append(self.watch(self.hp.u, lam, r))
 
 
+def follower_loads(hp: HistoryProblem, u: np.ndarray, followers: Sequence[tuple[np.ndarray, np.ndarray]]
+                   ) -> tuple[np.ndarray, Any]:
+    """(nodal forces (ndof,), their derivative by u (sparse)) of pressures on the faces as they are now: for every pair
+    of facets (nf, 2) and pressures (nf, points) the force − p n da. A face with the coordinates ξ, η has n da =
+    ∂x/∂ξ × ∂x/∂η dξ dη, which is a polynomial of the displacements, and so is its derivative."""
+    mesh, dim = hp.mesh, hp.dim
+    face = get(mesh.ref.facet_element)
+    f, rows, cols, vals = np.zeros(hp.ndof), [], [], []
+    for facets, p in followers:
+        q = follower_rule(mesh)
+        N, dN = face.shape(q.points), face.grad(q.points)                                      # (nq, nn[, dim − 1])
+        nodes = mesh.facet_nodes(facets)
+        x = mesh.points[nodes] + u.reshape(-1, dim)[nodes]
+        g = np.einsum("fai,qaj->fqij", x, dN)                                               # tangents of the face now
+        inside = mesh.cell_centroids()[np.asarray(facets)[:, 0]]
+        X = np.einsum("fai,qaj->fqij", mesh.points[nodes], dN)
+        n0 = _area_vector(X)
+        side = np.sign(np.einsum("fqi,fqi->f", n0, (mesh.points[nodes].mean(axis=1) - inside)[:, None]))
+        w = -(side[:, None] * np.asarray(p, float) * q.weights) * (hp.thickness if dim == 2 else 1.0)
+        fe = np.einsum("fq,fqi,qa->fai", w, _area_vector(g), N)
+        # d(n da) for a change δu_b,j: in space e_j ∂N_b/∂ξ × g_η + g_ξ × e_j ∂N_b/∂η, in the plane the turned tangent
+        if dim == 3:
+            E = np.eye(3)
+            left = np.cross(E[None, None], g[:, :, None, :, 1])                             # (f, q, j, i): e_j × g_η
+            right = np.cross(g[:, :, None, :, 0], E[None, None])                                            # g_ξ × e_j
+            ke = np.einsum("fq,qa,qb,fqji->faibj", w, N, dN[..., 0], left) + \
+                np.einsum("fq,qa,qb,fqji->faibj", w, N, dN[..., 1], right)
+        else:
+            turn = np.array([[0.0, -1.0], [1.0, 0.0]])                                      # n = (t_y, −t_x), by (j, i)
+            ke = np.einsum("fq,qa,qb,ji->faibj", w, N, dN[..., 0], turn)
+        dofs = (dim * nodes[:, :, None] + np.arange(dim)).reshape(len(nodes), -1)
+        np.add.at(f, dofs.ravel(), fe.ravel())
+        m = dofs.shape[1]
+        rows.append(np.repeat(dofs, m, axis=1).ravel())
+        cols.append(np.tile(dofs, (1, m)).ravel())
+        vals.append(ke.reshape(len(nodes), -1).ravel())
+    K = sp.csr_matrix((np.concatenate(vals), (np.concatenate(rows), np.concatenate(cols))), shape=(hp.ndof, hp.ndof))
+    return f, K
+
+
+def follower_rule(mesh: Mesh) -> Any:
+    """The rule of the faces for :func:`follower_loads`."""
+    face = get(mesh.ref.facet_element)
+    return rule(face.cell, 2 * face.degree + 2)
+
+
+def _area_vector(g: np.ndarray) -> np.ndarray:
+    """n da / dξ dη (…, dim) from the tangents (…, dim, dim − 1) of a face."""
+    if g.shape[-2] == 3:
+        return np.asarray(np.cross(g[..., 0], g[..., 1]))
+    return np.stack([g[..., 1, 0], -g[..., 0, 0]], axis=-1)
+
+
 class HistoryProblem:
-    """Small-strain solid with a history material on ``mesh`` (module notes). ``solver``: direct solver of the tangent
+    """Small-strain solid with a history material on ``mesh`` (module notes). ``degree`` of the quadrature rule, or the
+    rule itself. ``solver``: direct solver of the tangent
     systems, one of :data:`toporlogy.fem.mesh.linear.SOLVERS`. ``validity``: ranges in SI units by the names of
     :data:`toporlogy.core.validity.QUANTITIES`, or an object with such ``ranges`` (the validity box of a material card),
     beside the default limits of a small-strain law; ``on_outside`` warn | stop | ignore. ``scale``: module notes."""
 
     def __init__(self, mesh: Mesh, model: Any, thickness: float = 1.0, plane: str = "strain",
-                 degree: int | None = None, solver: str = "auto", validity: Any = None,
+                 degree: int | QuadratureRule | None = None, solver: str = "auto", validity: Any = None,
                  on_outside: str = "warn", scale: Any = None) -> None:
         kin = getattr(model, "kinematics", None)
         if not (kin == "small" or (kin == "finite" and getattr(model, "physical", False))):
@@ -322,7 +466,13 @@ class HistoryProblem:
         if not callable(getattr(model, "evaluate", None)) or not hasattr(model, "state_fields"):
             raise ValueError("HistoryProblem: the model must implement the constitutive contract (evaluate, "
                              "state_fields, initial_state)")
-        if mesh.dim == 2 and plane != "strain" and not (plane == "stress" and getattr(model, "plane_stress", False)):
+        self.around = plane == "axisymmetric"
+        if self.around and (mesh.dim != 2 or kin != "small" or thickness != 1.0 or getattr(model, "plane_stress",
+                                                                                           False)):
+            raise ValueError("HistoryProblem: a body of revolution is a plane mesh without a thickness and takes a "
+                             "small-strain law of three dimensions")
+        if mesh.dim == 2 and plane != "strain" and not self.around and \
+                not (plane == "stress" and getattr(model, "plane_stress", False)):
             raise ValueError("HistoryProblem: 2-D meshes are plane strain only, except for a law of plane stress; "
                              "toporlogy.core.plane_stress.PlaneStress(law) makes one from a law of three dimensions")
         if mesh.dim == 2 and plane == "strain" and getattr(model, "plane_stress", False):
@@ -338,15 +488,24 @@ class HistoryProblem:
         self.validity, self.on_outside = effective_ranges({**default, **given}), on_outside
         self._said: set[str] = set()                                       # quantities already warned about
         self.dim = int(mesh.dim)
-        self.k = 3 if self.dim == 2 else 6
-        self.plane = "3d" if self.dim == 3 else plane
+        self.k = 4 if self.around else 3 if self.dim == 2 else 6
+        self.plane = "3d" if self.dim == 3 or self.around else plane
         self.thickness = float(thickness)
-        deg = kn.default_degree(mesh.ref, mesh.cell_points()) if degree is None else int(degree)
-        self.geom = kn.geometry(mesh.ref, mesh.cell_points(), rule(mesh.ref.cell, deg))
+        if isinstance(degree, QuadratureRule):
+            points = degree
+        elif self.around and degree is None:
+            points = symmetric_rule(mesh.ref.cell, kn.ring_degree(mesh.ref))
+        else:
+            points = rule(mesh.ref.cell, kn.default_degree(mesh.ref, mesh.cell_points()) if degree is None else degree)
+        self.geom = kn.geometry(mesh.ref, mesh.cell_points(), points)
+        if self.around:
+            kn.check_beside_axis(mesh.cell_points())
+            self.geom = kn.all_around(self.geom)
         self.dV = self.geom.dV * (self.thickness if self.dim == 2 else 1.0)
         self.cell_dofs = mesh.cell_dofs(self.dim)
         self.ndof = mesh.n_nodes * self.dim
         self.ne, self.nq = self.dV.shape
+        self.extra, self.added, self.in_space = 0, None, False                      # module notes; set by the caller
         self.pattern = Pattern(self.cell_dofs, (self.ndof, self.ndof))
         self.min_ordered = smallest_ordered(solver)
         self.order = MeshOrder(mesh.points, self.dim)
@@ -361,18 +520,27 @@ class HistoryProblem:
         self.scale = w
         self._dVs = self.dV if scale is None else self.dV * w[:, None]
         self.store = StateStore(self.model, self.ne * self.nq)
-        self.u = np.zeros(self.ndof)
+        self.u = np.zeros(self.n_total)
         self.times: list[float] = []
         self.n_rejected = 0
         self.cost = StepCost()                                             # of all steps, rejected ones included
         self._last: _Increment | None = None
 
+    @property
+    def n_total(self) -> int:
+        """Displacements of the nodes and the further unknowns."""
+        return self.ndof + self.extra
+
     # ------------------------------------------------------------------ kinematics
+    def _strain_matrix(self, cells: slice = slice(None)) -> np.ndarray:
+        return kn.ring_strain_matrix(kn.part_of(self.geom, cells)) if self.around else \
+            kn.strain_matrix(self.geom.dNdx[cells])
+
     @property
     def B(self) -> np.ndarray:
         """Strain matrices (ne, nq, k, nloc) of all points. Not stored: the largest array of the problem after the
         factor; the solver builds it cell block by cell block (one per cent of the time of an iteration)."""
-        return kn.strain_matrix(self.geom.dNdx)
+        return self._strain_matrix()
 
     def _cell_blocks(self) -> list[slice]:
         return kn.cell_blocks(self.ne, 8 * self.nq * self.k * self.cell_dofs.shape[1])
@@ -381,8 +549,13 @@ class HistoryProblem:
         """Symmetric small-strain tensors as displacement gradients (n_points, dim, dim) (sym part only)."""
         e = np.empty((self.ne, self.nq, self.k))
         for s in self._cell_blocks():
-            e[s] = np.einsum("eqkj,ej->eqk", kn.strain_matrix(self.geom.dNdx[s]), u[self.cell_dofs[s]])
+            e[s] = np.einsum("eqkj,ej->eqk", self._strain_matrix(s), u[self.cell_dofs[s]])
         eps = e.reshape(-1, self.k)
+        if self.around:                                                                    # xx, yy, zz around, xy
+            H = np.zeros((len(eps), 3, 3))
+            H[:, 0, 0], H[:, 1, 1], H[:, 2, 2] = eps[:, 0], eps[:, 1], eps[:, 2]
+            H[:, 0, 1] = H[:, 1, 0] = 0.5 * eps[:, 3]
+            return H
         H = np.zeros((len(eps), self.dim, self.dim))
         if self.dim == 2:
             H[:, 0, 0], H[:, 1, 1] = eps[:, 0], eps[:, 1]
@@ -395,14 +568,35 @@ class HistoryProblem:
         return H
 
     def _full_grad(self, u: np.ndarray, cells: slice = slice(None)) -> np.ndarray:
-        """Displacement gradients ∂u/∂X (ne, nq, dim, dim) of the ``cells``."""
+        """Displacement gradients ∂u/∂X (ne, nq, dim, dim) of the ``cells``; of a body of revolution (ne, nq, 3, 3)
+        with the strain u/x around the axis."""
         dofs = self.cell_dofs[cells]
-        return np.einsum("eni,eqnj->eqij", u[dofs].reshape(len(dofs), -1, self.dim), self.geom.dNdx[cells])
+        U = u[dofs].reshape(len(dofs), -1, self.dim)
+        H = np.einsum("eni,eqnj->eqij", U, self.geom.dNdx[cells])
+        if self.around:
+            H = np.pad(H, ((0, 0), (0, 0), (0, 1), (0, 1)))
+            H[..., 2, 2] = (U[:, :, 0] @ self.geom.N.T) / self.geom.x[cells][..., 0]
+        return H
 
-    def _evaluate(self, u: np.ndarray, step: TimeStep, energy: bool = False) -> Any:
+    def _evaluate(self, u: np.ndarray, step: TimeStep, energy: bool = False, free_strain: Any = None) -> Any:
         H = self._full_grad(u).reshape(-1, self.dim, self.dim) if self.measure == "finite" else self._grad(u)
-        return self.model.evaluate(Kinematics(H, self.measure, self.plane), None, self.store.committed,
-                                   MaterialRequest(step=step, energy=energy))
+        plane = self.plane
+        if plane == "strain" and (self.in_space or free_strain is not None):               # held across the plane, too
+            wide = np.zeros((len(H), 3, 3))
+            wide[:, :2, :2] = H
+            H, plane = wide, "3d"
+        if free_strain is not None:                                                  # (points, 3) along x, y and z
+            i = np.arange(H.shape[1])
+            H[:, i, i] -= np.asarray(free_strain, float).reshape(len(H), -1)[:, i]
+        r = self.model.evaluate(Kinematics(H, self.measure, plane), None, self.store.committed,
+                                MaterialRequest(step=step, energy=energy))
+        if plane != self.plane or self.around:                                     # what the mesh has of six components
+            pick = np.array([0, 1, 2, 5] if self.around else [0, 1, 5])
+            if not self.around:
+                r.diagnostics["S_zz" if self.measure == "finite" else "sigma_zz"] = np.array(r.stress[:, 2])
+            r.stress = np.asarray(r.stress[:, pick])
+            r.tangent = None if r.tangent is None else np.asarray(r.tangent[:, pick[:, None], pick])
+        return r
 
     def _nonlinear_B(self, F: np.ndarray, dN: np.ndarray) -> np.ndarray:
         """δE = B δu (Voigt, engineering shear) at the deformation gradients F (m, nq, dim, dim) of m cells with shape
@@ -424,7 +618,7 @@ class HistoryProblem:
         fe, Ke = np.empty((self.ne, nloc)), np.empty((self.ne, nloc, nloc))
         if self.measure == "small":
             for s in self._cell_blocks():
-                B = kn.strain_matrix(dN[s])
+                B = self._strain_matrix(s)
                 fe[s], Ke[s] = kn.bts(B, sig[s], self._dVs[s]), kn.btcb(B, C[s], self._dVs[s])
             return assemble_vector(self.ndof, self.cell_dofs, fe), Ke
         F = np.eye(self.dim) + self._full_grad(u if u is not None else self.u)            # (ne, nq, dim, dim)
@@ -453,6 +647,14 @@ class HistoryProblem:
         A = K[free][:, free]
         del K
         return Factorization(A, "general", order=self.order, unknowns=free, min_size=self.min_ordered)
+
+    def _on(self, K: Any, on: _Free | _Through, least: int) -> Factorization:
+        """The same on the unknowns ``on``; the elimination order of the mesh knows its nodes only."""
+        A = on.block(K)
+        del K
+        if on.free.max(initial=0) >= self.ndof:
+            return Factorization(A, "general", min_size=least)
+        return Factorization(A, "general", order=self.order, unknowns=on.free, min_size=least)
 
     def integrate(self, values: np.ndarray) -> float:
         """∫ of a point field (ne · nq values) over the undeformed body (thickness included)."""
@@ -485,7 +687,7 @@ class HistoryProblem:
         sig = self._full_stress(r).reshape(self.ne, self.nq, 3, 3) if "stress" in fields else None
         for s in self._cell_blocks() if fields else ():
             H, H0 = self._full_grad(u, s), self._full_grad(self.u, s) if "rate" in fields else None
-            shape, flat = H.shape[:2], (-1, self.dim, self.dim)
+            shape, flat = H.shape[:2], (-1, *H.shape[2:])
             for k in fields:
                 v = point_values(k, H.reshape(flat), self.measure, step.dt, None if H0 is None else H0.reshape(flat),
                                  None if sig is None else sig[s].reshape(-1, 3, 3), self.validity[k][1])
@@ -516,18 +718,18 @@ class HistoryProblem:
             warnings.warn(f"t = {t:g} s: {x}: {why}", SmallStrainWarning if small else ValidityWarning, stacklevel=3)
 
     # ------------------------------------------------------------------ step
-    def _start(self, kind: str, prob: _StepProblem, pd: np.ndarray) -> np.ndarray | None:
-        """First iterate of the free DOFs (module notes); None when this start does not exist here."""
-        u0, free = self.u, prob.free
-        dp = prob.u[pd] - u0[pd]
-        if kind == "boundary" or not len(free):
+    def _start(self, kind: str, prob: _StepProblem) -> np.ndarray | None:
+        """First iterate of the unknowns (module notes); None when this start does not exist here."""
+        u0, on = self.u, prob.on
+        free = on.free
+        if kind == "boundary" or not on.n:
             return np.array(u0[free])
         if kind == "secant":
             last = self._last
             if last is None or not np.array_equal(last.u, u0):
                 return None
             prob.scale = max(prob.scale, last.fmax)
-            new, old = dp, last.du[pd]
+            new, old = on.given(u0), last.given
             if not np.any(old) and not np.any(new):                        # load control
                 new, old = prob.f - last.f, last.df
             if np.any(old) or np.any(new):
@@ -549,15 +751,12 @@ class HistoryProblem:
             """The solution with the stiffness at ``at``, whose element matrices are given up; their traces."""
             trace = np.einsum("eii->e", at.matrix)
             tangent = [prob.assemble(at)]
-            rhs = residual + tangent[0][free][:, pd] @ dp
+            rhs = residual + on.push(tangent[0], u0)
             return -prob.solve_with(tangent.pop(), rhs), trace
         du, trace = direction(lin)
         for _ in range(_PROBES):
-            near = u0.copy()
-            near[free] += _PROBE * du
-            near[pd] += _PROBE * dp
             try:
-                lin = prob.at(near)
+                lin = prob.at(on.near(u0, du, _PROBE))
             except ConstitutiveFailure:
                 break
             if not (np.abs(np.einsum("eii->e", lin.matrix) - trace) > _PROBE_CHANGE * np.abs(trace)).any():
@@ -568,22 +767,37 @@ class HistoryProblem:
     def step(self, step: TimeStep, f_ext: np.ndarray | None = None,
              prescribed: tuple[Sequence[int] | np.ndarray, Sequence[float] | np.ndarray] | None = None,
              tol: float = 1e-10, max_iter: int = 25, start: str = "auto", line_search: bool = True,
-             energy: bool | None = None, stability: bool = False) -> StepResult:
+             energy: bool | None = None, stability: bool = False,
+             conditions: tuple[Any, np.ndarray, np.ndarray] | None = None, followers: Sequence[Any] = (),
+             free_strain: Any = None) -> StepResult:
         """One time step to t + dt with external nodal forces ``f_ext`` (ndof,) and prescribed displacements
         ``prescribed = (dofs, values)`` at t + dt. Commits the material state on convergence; raises
         :class:`StepRejected` (nothing committed, displacement restored) otherwise. ``start``, ``line_search`` and
         ``stability``: module notes. ``energy``: stored energy and dissipation increment of every point in
-        ``diagnostics`` (default: for finite-strain models only)."""
+        ``diagnostics`` (default: for finite-strain models only). ``conditions``, ``followers`` (pairs of facets and
+        pressures at the points of their rule) and ``free_strain``: module notes; with conditions the ``reactions`` are
+        those of all unknowns."""
         if start not in STARTS:
             raise ValueError(f"start: {' | '.join(STARTS)}, got {start!r}")
-        f = np.zeros(self.ndof) if f_ext is None else np.asarray(f_ext, float).reshape(self.ndof)
+        if self.measure == "finite" and free_strain is not None:
+            raise ValueError("a free strain is taken from small strains only")
+        if self.measure == "small" and followers:
+            raise ValueError("with small strains the faces do not turn: give a pressure as nodal forces")
+        f = np.zeros(self.n_total) if f_ext is None else np.asarray(f_ext, float).reshape(self.n_total)
         pd = np.zeros(0, np.int64) if prescribed is None else np.asarray(prescribed[0], np.int64).reshape(-1)
         pv = np.zeros(0) if prescribed is None else np.asarray(prescribed[1], float).reshape(-1)
         if pd.shape != pv.shape or (len(pd) and (pd.min() < 0 or pd.max() >= self.ndof)):
             raise ValueError(f"prescribed dofs must be within 0..{self.ndof - 1} and match the values")
-        free = np.setdiff1d(np.unique(self.cell_dofs), pd)
-        u = self.u.copy()
-        u[pd] = pv
+        on: _Free | _Through
+        if conditions is None:
+            free = np.setdiff1d(np.unique(self.cell_dofs), pd)
+            u = self.u.copy()
+            u[pd] = pv
+            on = _Free(free, u, pd)
+        else:
+            if prescribed is not None:
+                raise ValueError("prescribed displacements belong into the conditions")
+            on = _Through(conditions[0], np.asarray(conditions[1], np.int64), np.asarray(conditions[2], float))
         en = self.measure == "finite" if energy is None else bool(energy)
         cost = StepCost()
         settings = NewtonSettings(max_iter=max(1, max_iter), rtol=tol, eta_tol=_ROUNDING, divergence=math.inf,
@@ -592,13 +806,13 @@ class HistoryProblem:
         rec: StepRecord | None = None
         reason = "no start"
         for kind in (("secant", "tangent") if start == "auto" else (start,)):
-            prob = _StepProblem(self, step, f, free, u, en, cost, tol)
+            prob = _StepProblem(self, step, f, on, en, cost, tol, followers, free_strain)
             try:
-                x0 = self._start(kind, prob, pd)
+                x0 = self._start(kind, prob)
             except LinearSolveFailure as e:
                 x0, reason = None, f"tangent solve failed at the last state ({e})"
             if x0 is None and start == "secant":                              # asked for, but there is none
-                kind, x0 = "tangent", self._start("tangent", prob, pd)
+                kind, x0 = "tangent", self._start("tangent", prob)
             if x0 is None:
                 continue
             out = newton(prob, x0, 1.0, settings, step.t_next)
@@ -614,16 +828,17 @@ class HistoryProblem:
         if rec.residuals[-1] > tol:
             rec.notes.append(f"accepted at the rounding level: the residual is {rec.residuals[-1]:.1e} of the largest "
                              f"force and {rec.backward_errors[-1]:.1e} of |K| |u|")
-        u, r, fint, res = out.lin.aux
+        u, r, fint, res, _, f = out.lin.aux
         outside = () if self.on_outside == "ignore" else self._outside(u, r, step)
         if outside and self.on_outside == "stop":
             raise self._rejected(step, "outside the range of validity: " + "; ".join(map(str, outside)), rec, cost)
-        negative = self._negative(prob.assemble(out.lin), free, cost) if stability else None
+        negative = self._negative(prob.assemble(out.lin), on, cost) if stability else None
         self.store.set_trial(r.trial_state)
         self.store.commit()
         old = self._last
-        f_old = old.f if old is not None else np.zeros(self.ndof)
-        self._last = _Increment(u, f.copy(), u - self.u, f - f_old, step.dt, float(np.abs(fint).max()))
+        f_old = old.f if old is not None else np.zeros(self.n_total)
+        self._last = _Increment(u, f.copy(), u - self.u, f - f_old, step.dt, float(np.abs(fint).max()),
+                                on.given(self.u))
         self.u = u.copy()
         self.times.append(step.t_next)
         self.cost.add(cost)
@@ -634,8 +849,9 @@ class HistoryProblem:
                 if val is not None and name not in diag:
                     diag[name] = np.asarray(val).reshape(self.ne, self.nq).copy()
         self._say(outside, step.t_next)
-        return StepResult(u.copy(), r.stress.reshape(self.ne, self.nq, self.k).copy(), res[pd].copy(), rec.iterations,
-                          rec.residuals[-1] * prob.scale, diag, kind, rec, cost, negative, outside)
+        return StepResult(u.copy(), r.stress.reshape(self.ne, self.nq, self.k).copy(),
+                          (res[pd] if conditions is None else res).copy(), rec.iterations,
+                          rec.residuals[-1] * prob.scale, diag, kind, rec, cost, negative, outside, f.copy())
 
     def follow(self, load: Any, control: Any, targets: Sequence[float], held: Any = (), factor: float = 0.0,
                tol: float = 1e-9, max_iter: int = 25, max_bisections: int = 12, max_jumps: int = 100,
@@ -719,25 +935,25 @@ class HistoryProblem:
         err.record, err.cost = rec, cost
         return err
 
-    def _negative(self, K: Any, free: np.ndarray, cost: StepCost) -> int | None:
-        """Negative eigenvalues of the tangent on the free DOFs; None for one that is not symmetric or not solvable."""
+    def _negative(self, K: Any, on: _Free | _Through, cost: StepCost) -> int | None:
+        """Negative eigenvalues of the tangent on the unknowns; None for one that is not symmetric or not solvable."""
         t0 = time.perf_counter()
         try:
-            f = Factorization(K[free][:, free], "general", order=self.order, unknowns=free, min_size=1)
+            f = self._on(K, on, 1)
         except RuntimeError:
             return None
         cost.factorized(f.report, time.perf_counter() - t0)
         return f.report.negative
 
-    def advance(self, t_end: float, dt: float, loads: Callable[[float], tuple[Any, Any]], dt_min: float | None = None,
-                temperature: Callable[[float], float] | None = None, keep: str = "all",
-                **options: Any) -> HistoryPath:
+    def advance(self, t_end: float, dt: float, loads: Callable[[float], tuple[Any, Any] | Mapping[str, Any]],
+                dt_min: float | None = None, temperature: Callable[[float], float] | None = None, keep: str = "all",
+                watch: Callable[[float, StepResult], None] | None = None, **options: Any) -> HistoryPath:
         """Steps of at most ``dt`` from the last accepted time (0 at the start) to ``t_end``. ``loads(t)`` returns
-        (f_ext, prescribed) of :meth:`step` at time t, ``temperature(t)`` kelvin. A rejected step is halved, down to
-        ``dt_min`` (default dt / 1024), and two accepted steps in a row let it grow by 1.5 again
-        (:func:`toporlogy.solvers.continuation.load_control`). ``keep``: "all" results or only the "last" one.
-        ``options`` go to :meth:`step`. The step sizes are part of the answer of a path- or rate-dependent material:
-        they are in ``times``."""
+        (f_ext, prescribed) of :meth:`step` at time t or a mapping of its arguments, ``temperature(t)`` kelvin. A
+        rejected step is halved, down to ``dt_min`` (default dt / 1024), and two accepted steps in a row let it grow by
+        1.5 again (:func:`toporlogy.solvers.continuation.load_control`). ``keep``: "all" results or only the "last"
+        one; ``watch(t, result)`` is called after every accepted step. ``options`` go to :meth:`step`. The step sizes
+        are part of the answer of a path- or rate-dependent material: they are in ``times``."""
         if keep not in ("all", "last"):
             raise ValueError("keep: all | last")
         t0 = self.times[-1] if self.times else 0.0
@@ -749,9 +965,10 @@ class HistoryProblem:
         def attempt(part: float, x: Any) -> tuple[bool, Any, StepRecord, float, float]:
             t, t1 = path.t, t_end if part == 1.0 else t0 + part * span          # the control runs over 0 … 1
             T = (None, None) if temperature is None else (float(temperature(t1)), float(temperature(t)))
-            fe, prescribed = loads(t1)
+            now = loads(t1)
+            more = dict(now) if isinstance(now, Mapping) else {"f_ext": now[0], "prescribed": now[1]}
             try:
-                r = self.step(TimeStep(t, t1 - t, *T), fe, prescribed, **options)
+                r = self.step(TimeStep(t, t1 - t, *T), **more, **options)
             except StepRejected as e:
                 path.rejected, path.reason = path.rejected + 1, str(e)
                 if e.cost is not None:
@@ -763,6 +980,8 @@ class HistoryProblem:
                 path.results.clear()
             path.times.append(t1)
             path.results.append(r)
+            if watch is not None:
+                watch(t1, r)
             assert r.record is not None
             return True, x, r.record, r.record.residuals[-1], math.inf
         smallest = dt / 1024.0 if dt_min is None else float(dt_min)

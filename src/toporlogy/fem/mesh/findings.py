@@ -17,8 +17,9 @@ from toporlogy.fem.mesh.quality import quality_from_nodes
 
 if TYPE_CHECKING:
     from toporlogy.fem.mesh.model import ElasticModel, ModelSolution
+    from toporlogy.fem.mesh.part_history import HistorySolution
 
-__all__ = ["Finding", "check_mesh", "check_model", "check_solution"]
+__all__ = ["Finding", "check_history", "check_mesh", "check_model", "check_solution"]
 
 _LINEAR = {"T3": "T6", "T4": "T10"}
 
@@ -104,7 +105,7 @@ def check_solution(solution: ModelSolution, yield_stress: Sequence[float | None]
             out.append(Finding("error" if rest > 1e-3 else "warning", "balance",
                                f"case {case!r}: loads and reactions differ by {rest:.1e} of the loads"))
         u = float(np.linalg.norm(solution.displacement(case), axis=1).max())
-        if u > 0.05 * size:
+        if u > 0.05 * size and not solution.large:
             out.append(Finding("warning", "large_displacement", f"case {case!r}: the largest displacement is "
                                f"{100 * u / size:.0f} % of the size of the body; the theory of small displacements "
                                "does not hold"))
@@ -117,4 +118,39 @@ def check_solution(solution: ModelSolution, yield_stress: Sequence[float | None]
     if "fallback" in solution.info:
         out.append(Finding("note", "solver", f"the iterative solver gave up ({solution.info['fallback']}); the direct "
                            "one was used"))
+    return out
+
+
+def check_history(s: HistorySolution) -> list[Finding]:
+    """Whether the history reached its end, what left the range of small strains, the balance of work and energy,
+    unstable states, a stress that was larger between the times of the report, cells that lock in plastic flow."""
+    m, out = s.model, []
+    if s.stopped:
+        out.append(Finding("error", "history", f"the history ends at t = {s.log[-1]['t']:.6g}, before its last time: "
+                           f"{s.stopped}. Nothing is known about later times; a load that the part cannot carry ends "
+                           "like this, and steps that are too large, too"))
+    for quantity, (t, x) in s.left().items():
+        why = "small strains and rotations; history.large: true is for larger ones" if quantity in (
+            "rotation", "strain") else "the range of the law"
+        out.append(Finding("warning", "range", f"from t = {t:.4g} on the part leaves the range of {why}: {x}"))
+    for name in s.names:
+        w, state = s.imbalance(name), s.state(name)
+        if w > 0.05:
+            out.append(Finding("warning", "energy", f"{name!r}: the work of the loads and the energies of the material "
+                               f"differ by {100 * w:.0f} % of the work, an error of the time steps; smaller steps make "
+                               "it smaller"))
+        if state.negative:
+            out.append(Finding("warning", "unstable", f"{name!r}: the equilibrium is unstable under these loads "
+                               f"({state.negative} negative eigenvalue(s) of the tangent); a real part would have "
+                               "left it already"))
+    seen = {s.states[name].t: q["von Mises"] for name in s.names for q in s.log if q["t"] == s.states[name].t}
+    top = max(s.log, key=lambda q: q["von Mises"])
+    if seen and top["von Mises"] > 1.02 * max(seen.values()):
+        out.append(Finding("note", "between", f"the stress was largest at t = {top['t']:.4g} (von Mises "
+                           f"{top['von Mises']:.4g} in a point of a cell), which is not a time of the report; limits "
+                           "do not look at it"))
+    plastic = max((q["plastic strain"] or 0.0 for q in s.log), default=0.0)
+    if plastic > 5e-3 and m.mesh.ref.degree == 1 and (m.dim == 3 or m.plane != "stress"):
+        out.append(Finding("warning", "linear_cells", f"{m.mesh.element} cells are too stiff when a material flows, "
+                           "because it keeps its volume; use second-order cells"))
     return out

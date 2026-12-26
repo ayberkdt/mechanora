@@ -95,6 +95,19 @@ inside a drawing.
 | `displacement` | **where**, components = all, **value**, name | moves a face by given values |
 | `point` | **point**, force, moment | force and moment on a reference point |
 
+### Laws of materials
+
+`material: {…, law: {type: …}}`, with a section `history`.
+
+| Type | Keys | |
+|---|---|---|
+| `j2` | hardening, saturation, rate | metal that yields at `yield` (of the material) by von Mises and hardens in all directions: stress = yield + hardening p + (saturation − yield)(1 − exp(−rate p)) with the plastic strain p; with `history.large` the same in large strains |
+| `chaboche` | **C**, **gamma**, Q, b | metal under loads that change their sign: one backstress for each pair `C`, `gamma`, and isotropic hardening `Q` (1 − exp(−`b` p)); small strains |
+| `mooney_rivlin` | **C10**, C01, **kappa** | rubber: C10 (I₁ − 3) + C01 (I₂ − 3) + ½ kappa (ln J)²; without `C01` neo-Hookean |
+| `gent` | **mu**, **Jm**, **kappa** | rubber that locks at I₁ − 3 = Jm |
+| `arruda_boyce` | **mu**, **N**, **kappa** | rubber of chains with N links |
+| `ogden` | **mu**, **alpha**, **kappa** | rubber: a sum of powers of the stretches |
+
 ### Heat
 
 `heat: {boundaries: [{type: …}], source, reference}`; faces without an entry are insulated.
@@ -112,6 +125,7 @@ inside a drawing.
 | Type | Keys | |
 |---|---|---|
 | `stress` | **stress**, **upper**, safety = 1.0, where, region, cases | `von_mises`, `max_principal` (the largest tension), `min_principal` (the largest compression) or a component (its magnitude); `where` or `region` leave out places where the stress has no finite value |
+| `strain` | **strain**, **upper**, safety = 1.0, where, region, cases | `plastic`: the equivalent plastic strain at the times of the history |
 | `displacement` | **displacement**, **upper**, safety = 1.0, where, cases | `size`, `x`, `y` or `z` (their magnitude) |
 | `frequency` | **frequency**, **lower** | number of the mode and its lowest allowed frequency |
 | `temperature` | **temperature**, upper, lower, where | `max`, `min` or `mean` |
@@ -125,6 +139,7 @@ inside a drawing.
 |---|---|---|
 | `displacement` | **displacement**, where, at, take = max, name | `take`: `max`, `min` or `mean` |
 | `stress` | **stress**, where, at, region, take = max, name | as for limits; `at`: the nearest node |
+| `strain` | **strain**, where, at, region, take = max, name | `plastic`, as for limits |
 | `reaction` | **reaction**, about, name | force and moment of a support |
 | `point` | **point**, name | motion of a reference point |
 | `temperature` | **temperature**, where, at, name | `max`, `min` or `mean` |
@@ -136,11 +151,13 @@ inside a drawing.
 | Section | Keys | |
 |---|---|---|
 | `mesh` | size, element, near, growth = 0.3, arc, layers = 2.0, min_angle = 28.0 | `size` of the cells; `element`: T3, T6, Q4, Q9 in the plane, T4, T10, H8 in space; `near: {side: size}`: finer there; `growth`: how fast cells become larger away from it; `arc`: largest angle of a cell on an arc in degrees; `layers` of cells through a thin wall; smallest angle of the triangles |
-| `material` | E, nu, rho, alpha, yield, k | Young's modulus, Poisson's ratio, density, thermal expansion, yield stress (only compared with the result), conductivity; several: `materials: {region: {…}}` |
+| `material` | E, nu, rho, alpha, yield, k, law | Young's modulus, Poisson's ratio, density, thermal expansion, yield stress (only compared with the result, or where the `law` yields), conductivity; several: `materials: {region: {…}}` |
 | `points` | **where**, at, rigid = True | `points: {name: {where: face, at: [x, y, z]}}` carries loads and supports; with `rigid: false` the face may deform and the point follows in the mean |
 | `heat` | boundaries, source, reference | see above; `reference`: the temperature without stress |
 | `source` | value, field, region | heat made per volume |
 | `layers` | **height**, n = 1, regions | of an extruded part, from below |
+| `history` | loads, **step**, smallest, **report**, large | loads that come and go, with laws that yield or stretch far: a `course` for every load case, the largest `step` of time and the `smallest` after a step that failed, the times to `report` by name; `large`: large displacements |
+| `course` | ramp, hold, table | the factor of a load case over time: from 0 to 1 until `ramp`, always there with `hold: true`, or straight lines through the pairs `[time, factor]` of `table` |
 | `solve` | method = auto, error, peak, rounds = 12, max_cells = 200000 | `error` and `peak`: refine until the estimated energy error, and the change of the largest stress that the limits ask for, are this small; `method`: auto, direct or iterative |
 | `output` | folder = runs, vtu = True, report = True | folder of the runs, file for ParaView, HTML page |
 <!-- reference: end -->

@@ -191,6 +191,9 @@ def crosscheck(file: str | Path | Mapping[str, Any], out: str | Path | None = No
     """See the module notes: (what ``crosscheck.json`` holds, folder, exit code: 0 for ``AGREES``, else 1). ``cases``:
     only these load cases; ``edit``: changes the text of every input file before the program reads it."""
     a = read_analysis(file)
+    if a.spec["history"] is not None:
+        raise ConfigError("a history is not handed over to another program yet; without this section and the laws the "
+                          "linear calculation is", "history")
     known = list(a.spec["loads"])
     for c in cases:
         if c not in known:

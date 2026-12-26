@@ -1192,8 +1192,14 @@ class ModelSolution:
         on = self.group == g
         return np.asarray(self.reduction.C_used[on].T @ self.multipliers[on, c])
 
-    def _resultant(self, f: np.ndarray, about: Any = None) -> tuple[np.ndarray, np.ndarray]:
+    def _resultant(self, f: np.ndarray, about: Any = None, case: int = 0) -> tuple[np.ndarray, np.ndarray]:
+        """Force and moment of the nodal forces ``f``; small displacements: at the places of the undeformed body."""
         return resultant(self.model.unknowns(), f, about)
+
+    @property
+    def large(self) -> bool:
+        """Forces act on the deformed body (:class:`~toporlogy.fem.mesh.part_history.HistorySolution`); not here."""
+        return False
 
     def supports(self) -> list[str]:
         return self.model.supports()
@@ -1215,28 +1221,31 @@ class ModelSolution:
                 S = S.copy()
                 S.resize((self.model.n_total, self.model.n_total))
                 f -= S @ self.U[:, c]
-        return self._resultant(f, about)
+        return self._resultant(f, about, c)
 
     def balance(self, case: str | None = None) -> dict[str, Any]:
         """Applied and supporting forces and moments about the origin, and what is left over in parts of the sum of all
         nodal loads. Cyclic conditions carry forces from one side of the sector to the other and are counted with the
         supports."""
         c = self._c(case)
-        load = self._resultant(self.F[:, c])
+        load = self._resultant(self.F[:, c], None, c)
         held = self.reaction(None, case)
         extra = np.zeros(self.model.n_total)
         for g, r in enumerate(self.model.rows):
             if not r.support:
                 extra += self._row_force(g, c)
-        inner = self._resultant(extra)
-        size = float(np.abs(self.F[:self.model.n, c]).sum() + np.abs(self.F[self.model.n:, c]).sum()) or \
-            float(np.abs(self.multipliers[:, c]).sum()) or 1.0
+        inner = self._resultant(extra, None, c)
+        size = self._forces(c)
         span = float(np.ptp(self.model.mesh.points, axis=0).max())
         rest = (load[0] + held[0] + inner[0], load[1] + held[1] + inner[1])
         return {"load": load, "supports": held, "connections": inner,
                 "force error": float(np.abs(rest[0]).max() / size),
                 "moment error": float(np.abs(rest[1]).max() / (size * max(span, float(np.abs(
                     self.model.mesh.points).max()))))}
+
+    def _forces(self, c: int) -> float:
+        """The size that the balance of a case is compared with."""
+        return float(np.abs(self.F[:, c]).sum()) or float(np.abs(self.multipliers[:, c]).sum()) or 1.0
 
     def energy(self, case: str | None = None) -> float:
         """Strain energy of the body and the springs, ½ uᵀ K u − ∫ σ₀ : ε + … (thermal parts included)."""

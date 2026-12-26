@@ -42,6 +42,21 @@ judges these parts, which have a value also beside a sharp corner (:mod:`toporlo
       reference: 293 K                        # the temperature at which the part has no stress
     loads: {hot: [{type: temperature, from: heat}]}
 
+**A history.** Materials that yield or stretch far, and loads that come and go. Every load case gets a course over
+time, results and limits are about the times in ``report``, which take the place of the load cases::
+
+    material: {E: 210 GPa, nu: 0.3, yield: 240 MPa, law: {type: j2, hardening: 1 GPa}}
+    loads: {pull: [{type: force, where: right, force: [90 kN, 0]}]}
+    history:
+      loads: {pull: {table: [[0, 0], [1, 1], [2, 0]]}}       # or {ramp: 1}, {hold: true}
+      step: 0.1
+      report: {loaded: 1, unloaded: 2}
+      large: false                            # true: laws of finite strain, pressures that turn with their faces
+    limits: [{strain: plastic, upper: 0.02}, {stress: von_mises, upper: 200 MPa, cases: [unloaded]}]
+
+Time only puts the loads in order. A history that does not converge ends where it is; what comes after that is not
+calculated in another way (:mod:`toporlogy.fem.mesh.part_history`).
+
 **Places.** ``where`` is the name of a side, face or set, a list of names, or a mapping: ``{x: min}``, ``{y: 12.5}``,
 ``{z: [0, 5]}``, ``{x: [80, max]}``, ``{set: bore, z: 5}`` (all given conditions together) or
 ``{shape: {type: cylinder, …}}`` for the faces on the surface of a shape. Several parts:
@@ -82,13 +97,18 @@ from toporlogy.configuration.values import (
     misfits,
 )
 from toporlogy.core import drawing as dr
+from toporlogy.core.cyclic_plasticity import Chaboche
 from toporlogy.core.digest import digest
+from toporlogy.core.finite_plasticity import FiniteJ2Hencky
+from toporlogy.core.hyperelastic import ArrudaBoyce, Gent, MooneyRivlin, Ogden
+from toporlogy.core.viscoplastic import PhysicalJ2
 from toporlogy.fem.mechanisms import SolveResidualError
 from toporlogy.fem.mesh.files import read_mesh, renamed
 from toporlogy.fem.mesh.heat_model import HeatModel
 from toporlogy.fem.mesh.kernels import DegenerateElementError, InvertedElementError
 from toporlogy.fem.mesh.mesh import Mesh, box, rectangle
 from toporlogy.fem.mesh.model import PLANES, Elastic, ElasticModel, ModelError, OnMesh, cut_open, interface_facets
+from toporlogy.fem.mesh.part_history import Course, PartHistory
 from toporlogy.fem.mesh.planar import SizeField, TooManyCells, mesh_outline
 from toporlogy.fem.mesh.sections import layer_of, points_through
 from toporlogy.fem.mesh.solid import SweepLayer, extrude, joined, revolve
@@ -100,15 +120,19 @@ __all__ = ["Analysis", "ANALYSIS_KEYS", "LIMITS", "MODES", "RESULTS", "SECTIONS"
 _L, _P = "length", "force/length^2"
 
 ANALYSIS_KEYS = ("name", "schema_version", "units", "part", "parts", "plane", "thickness", "mesh", "material",
-                 "materials", "points", "supports", "connections", "heat", "loads", "combinations", "solve", "modes",
-                 "results", "limits", "output")
+                 "materials", "points", "supports", "connections", "heat", "loads", "combinations", "history", "solve",
+                 "modes", "results", "limits", "output")
 
 
 STRESSES = ("von_mises", "max_principal", "min_principal", "xx", "yy", "zz", "yz", "xz", "xy")
 LINE_STRESSES = ("von_mises", "max_principal", "min_principal", "through", "along", "across")
 """Of a line through a wall; the last three are the normal stresses in its own axes."""
+STRAINS = ("plastic",)
+"""The equivalent plastic strain, of a law that yields."""
 COMPONENTS = ("size", "x", "y", "z")
 TAKES = ("max", "min", "mean")
+YIELDING = ("j2", "chaboche")
+"""Laws with a plastic strain; the others are for large elastic strains."""
 MODES = 500
 """Most natural frequencies of one run."""
 
@@ -124,6 +148,7 @@ def _motions(value: Any, path: str) -> list[str] | str:
     return "all" if value == "all" else [Word(_MOTIONS)(v, path) for v in Words()(value, path)]
 
 
+_MODULUS, _MODULI = _p("kappa", ..., POSITIVE, _P), Numbers(None, POSITIVE)
 TABLES: dict[str, dict[str, dict[str, Param]]] = {
     "part": {
         "rectangle": _table(_p("size", ..., Numbers(2, POSITIVE), _L), _p("cells", ..., Numbers(2, _COUNT)),
@@ -170,6 +195,17 @@ TABLES: dict[str, dict[str, dict[str, Param]]] = {
         "point": _table(_p("point", ..., _TEXT), _p("force", None, _VECTOR, "force"),
                         _p("moment", None, Numbers(TURNS), "force*length")),
     },
+    "law": {
+        "j2": _table(_p("hardening", 0.0, _NOT_NEGATIVE, _P), _p("saturation", None, POSITIVE, _P),
+                     _p("rate", None, POSITIVE)),
+        "chaboche": _table(_p("C", ..., Numbers(None, _NOT_NEGATIVE), _P),
+                           _p("gamma", ..., Numbers(None, _NOT_NEGATIVE)), _p("Q", 0.0, _ANY, _P),
+                           _p("b", 0.0, _NOT_NEGATIVE)),
+        "mooney_rivlin": _table(_p("C10", ..., POSITIVE, _P), _p("C01", 0.0, _NOT_NEGATIVE, _P), _MODULUS),
+        "gent": _table(_p("mu", ..., POSITIVE, _P), _p("Jm", ..., POSITIVE), _MODULUS),
+        "arruda_boyce": _table(_p("mu", ..., POSITIVE, _P), _p("N", ..., Number(above=1.0)), _MODULUS),
+        "ogden": _table(_p("mu", ..., _MODULI, _P), _p("alpha", ..., Numbers()), _MODULUS),
+    },
     "boundary": {
         "temperature": _table(_p("where"), _p("value", None, _ANY, "temperature"), _p("field", None, _TEXT),
                               _p("name", None, _TEXT)),
@@ -191,15 +227,21 @@ _MESH = _table(_p("size", None, POSITIVE, _L), _p("element", None, _TEXT),
                _p("layers", 2.0, Number(least=0.0, most=100.0)), _p("min_angle", 28.0, Number(least=0.0, most=33.0)))
 _MATERIAL = _table(_p("E", None, POSITIVE, _P), _p("nu", None, Number(above=-1.0, below=0.5)),
                    _p("rho", 0.0, _NOT_NEGATIVE, "mass/length^3"), _p("alpha", 0.0, _ANY, "1/temperature"),
-                   _p("yield", None, POSITIVE, _P), _p("k", None, POSITIVE, "power/length/temperature"))
+                   _p("yield", None, POSITIVE, _P), _p("k", None, POSITIVE, "power/length/temperature"),
+                   _p("law", None))
 _POINT = _table(_p("where"), _p("at", None, _VECTOR, _L), _p("rigid", True, bool))
 _SOLVE = _table(_p("method", "auto", Word(("auto", "direct", "iterative"))), _p("error", None, _SHARE),
                 _p("peak", None, _SHARE), _p("rounds", 12, _COUNT),
                 _p("max_cells", 200_000, Number(least=1, whole=True)))
+_COURSE = _table(_p("ramp", None, POSITIVE), _p("hold", None, bool), _p("table", None, Rows(Numbers(2))))
+_HISTORY = _table(_p("loads", None, Table(None, "course")), _p("step", ..., POSITIVE), _p("smallest", None, POSITIVE),
+                  _p("report", ..., Table(POSITIVE, "time")), _p("large", False, bool))
 _OUTPUT = _table(_p("folder", "runs", _TEXT), _p("vtu", True, bool), _p("report", True, bool))
 _LAYER = _table(_p("height", ..., POSITIVE, _L), _p("n", 1, _COUNT), _p("regions", None, Words()))
 LIMITS = {
     "stress": _table(_p("stress", ..., Word(STRESSES)), _p("upper", ..., POSITIVE, _P), _p("safety", 1.0, POSITIVE),
+                     _p("where", None), _p("region", None, _TEXT), _p("cases", None, _CASES)),
+    "strain": _table(_p("strain", ..., Word(STRAINS)), _p("upper", ..., POSITIVE), _p("safety", 1.0, POSITIVE),
                      _p("where", None), _p("region", None, _TEXT), _p("cases", None, _CASES)),
     "displacement": _table(_p("displacement", ..., Word(COMPONENTS)), _p("upper", ..., POSITIVE, _L),
                            _p("safety", 1.0, POSITIVE), _p("where", None), _p("cases", None, _CASES)),
@@ -215,6 +257,8 @@ RESULTS = {
                            _p("take", "max", Word(TAKES)), _p("name", None, _TEXT)),
     "stress": _table(_p("stress", ..., Word(STRESSES)), _p("where", None), _p("at", None, _VECTOR, _L),
                      _p("region", None, _TEXT), _p("take", "max", Word(TAKES)), _p("name", None, _TEXT)),
+    "strain": _table(_p("strain", ..., Word(STRAINS)), _p("where", None), _p("at", None, _VECTOR, _L),
+                     _p("region", None, _TEXT), _p("take", "max", Word(TAKES)), _p("name", None, _TEXT)),
     "reaction": _table(_p("reaction", ..., _TEXT), _p("about", None, _VECTOR, _L), _p("name", None, _TEXT)),
     "point": _table(_p("point", ..., _TEXT), _p("name", None, _TEXT)),
     "temperature": _table(_p("temperature", ..., Word(TAKES)), _p("where", None), _p("at", None, _VECTOR, _L),
@@ -224,7 +268,7 @@ RESULTS = {
     "line": _table(_p("line", ..., _LINE, _L), _p("stress", "von_mises", Word(LINE_STRESSES)), _p("name", None, _TEXT)),
 }
 SECTIONS = {"mesh": _MESH, "material": _MATERIAL, "points": _POINT, "heat": _HEAT, "source": _SOURCE,
-            "layers": _LAYER, "solve": _SOLVE, "output": _OUTPUT}
+            "layers": _LAYER, "history": _HISTORY, "course": _COURSE, "solve": _SOLVE, "output": _OUTPUT}
 """Entries without a type."""
 
 
@@ -457,6 +501,34 @@ class Analysis:
         s = self.spec
         return bool(s["loads"] or s["modes"]) or any(c["type"] == "bolt" for c in s["connections"])
 
+    def part_history(self, m: ElasticModel) -> PartHistory:
+        """The model with the laws of the materials, ready for the section ``history``."""
+        h = self.spec["history"]
+        laws: dict[Any, Any] = {}
+        for name, v in self.spec["materials"].items():
+            if v["law"] is not None:
+                at = join(f"materials.{name}" if name else "material", "law")
+                try:
+                    laws[name or None] = _law(v, h["large"])
+                except ValueError as e:
+                    raise ConfigError(str(e), at) from e
+        try:
+            return PartHistory(m, laws, h["large"])
+        except ModelError as e:
+            raise ConfigError(str(e), "history") from e
+
+    def courses(self) -> dict[str, Course]:
+        """The factor of every load case over time."""
+        out = {}
+        for name, c in self.spec["history"]["loads"].items():
+            if c["ramp"] is not None:
+                out[name] = Course([0.0, c["ramp"]], [0.0, 1.0])
+            elif c["hold"] is not None:
+                out[name] = Course([0.0], [1.0])
+            else:
+                out[name] = Course(*zip(*c["table"], strict=True))
+        return out
+
     def heat_model(self, mesh: Mesh) -> HeatModel:
         """Conduction on a mesh, from the section ``heat``."""
         s, step = self.spec, "materials"
@@ -545,6 +617,23 @@ class Analysis:
                 m.hydrostatic(f, q["density"], q["g"], q["level"], up=q["up"], case=case)
             else:
                 m.bearing(f, q["force"], case=case)
+
+
+def _law(v: Mapping[str, Any], large: bool) -> Any:
+    """The law of a material of the file."""
+    q = v["law"]
+    kind = q["type"]
+    if kind in ("j2", "chaboche"):
+        K, G = v["E"] / (3.0 * (1.0 - 2.0 * v["nu"])), v["E"] / (2.0 * (1.0 + v["nu"]))
+        if kind == "chaboche":
+            return Chaboche(K, G, v["yield"], q["C"], q["gamma"], q["Q"], q["b"])
+        return (FiniteJ2Hencky if large else PhysicalJ2)(K, G, v["yield"], q["hardening"], q["saturation"],
+                                                         q["rate"] or 0.0)
+    if kind == "mooney_rivlin":
+        return MooneyRivlin(q["C10"], q["C01"], q["kappa"])
+    if kind == "ogden":
+        return Ogden(q["mu"], q["alpha"], q["kappa"])
+    return Gent(q["mu"], q["Jm"], q["kappa"]) if kind == "gent" else ArrudaBoyce(q["mu"], q["N"], q["kappa"])
 
 
 def support_name(c: Mapping[str, Any], i: int) -> str:
@@ -818,6 +907,8 @@ def _rest(raw: Mapping[str, Any], a: Analysis, errors: list[tuple[str, str]], co
         out["materials"] = {k: read_mapping(v, _MATERIAL, f"materials.{k}", errors) for k, v in given.items()}
         if not given:
             errors.append(("materials", "expected a mapping region → {E, nu, …}"))
+    for k, m in out["materials"].items():
+        _read_law(m, join(f"materials.{k}" if k else "material", "law"), errors)
 
     def entries(key: str) -> list[Any]:
         v = raw.get(key) or []
@@ -899,7 +990,6 @@ def _rest(raw: Mapping[str, Any], a: Analysis, errors: list[tuple[str, str]], co
         if name in cases:
             errors.append((at, "is the name of a load case already"))
         out["combinations"][name] = factors
-    names = [*cases, *out["combinations"]]
     out["solve"] = read_mapping(raw.get("solve") or {}, _SOLVE, "solve", errors)
     if out["solve"].get("error") is not None and a.parts and not a.can_refine:
         errors.append(("solve.error", "a mesh from a file, a rectangle or a box cannot be refined; without this key "
@@ -911,6 +1001,8 @@ def _rest(raw: Mapping[str, Any], a: Analysis, errors: list[tuple[str, str]], co
     out["modes"] = alone("modes", 0, Number(least=0, most=MODES, whole=True))
     if out["modes"] and any(not m.get("rho") for m in out["materials"].values()):
         errors.append(("modes", "every material needs a density (rho)"))
+    out["history"] = _read_history(raw, out, cases, errors)
+    names = [*cases, *out["combinations"]] if out["history"] is None else list(out["history"].get("report") or [])
     if out["loads"] or bolts or out["modes"]:
         for name, m in out["materials"].items():
             at = f"materials.{name}" if name else "material"
@@ -922,6 +1014,9 @@ def _rest(raw: Mapping[str, Any], a: Analysis, errors: list[tuple[str, str]], co
             q = _by_key(v, tables, path, errors)
             out[key].append(places(fitting(q, tables[q["kind"]], path), path) if q else q)
             errors += _asked(q, key, path, out, names, bolts)
+            if out["history"] is not None and out["history"].get("large") and q and q["kind"] in ("section", "line"):
+                errors.append((path, "a cut or a line through a wall is one of the part before the deformation; it is "
+                               "not supported with history.large"))
     for i, c in enumerate(out["supports"]):
         if c.get("type") == "point" and c.get("point") not in out["points"]:
             errors.append((f"supports.{i}.point", f'no point "{c.get("point")}"'
@@ -943,9 +1038,14 @@ def _asked(v: Mapping[str, Any], key: str, path: str, out: Mapping[str, Any], na
         wrong.append((path, "there is no section heat"))
     if kind == "temperature" and key == "limits" and (v.get("upper") is None) == (v.get("lower") is None):
         wrong.append((path, "needs one of upper and lower"))
-    if kind in ("stress", "displacement", "reaction", "point", "section", "line") and not out["loads"] and not bolts:
+    if kind in ("stress", "displacement", "reaction", "point", "section", "line", "strain") and not out["loads"] and \
+            not bolts:
         wrong.append((path, "there are no loads"))
-    wrong += [(join(path, "cases"), f'no load case "{k}"{suggest(k, names)}') for k in v.get("cases") or []
+    if kind == "strain" and not (out["history"] is not None and any(
+            (m.get("law") or {}).get("type") in YIELDING for m in out["materials"].values())):
+        wrong.append((path, f"a plastic strain needs a section history and a law that yields: {', '.join(YIELDING)}"))
+    what = "load case" if out["history"] is None else "time in history.report"
+    wrong += [(join(path, "cases"), f'no {what} "{k}"{suggest(k, names)}') for k in v.get("cases") or []
               if k not in names]
     if kind == "frequency" and not 1 <= v.get("frequency", 0) <= out["modes"]:
         wrong.append((join(path, "frequency"), f"the number of a mode, 1 to modes ({out['modes']})"))
@@ -955,6 +1055,103 @@ def _asked(v: Mapping[str, Any], key: str, path: str, out: Mapping[str, Any], na
     if v.get("where") is not None and v.get("at") is not None:
         wrong.append((path, "one of where and at"))
     return wrong
+
+
+def _read_law(m: dict[str, Any], path: str, errors: list[tuple[str, str]]) -> None:
+    """The key ``law`` of a material, and what it takes from the others or gives them."""
+    if not m or m.get("law") is None:
+        return
+    q = m["law"] = typed(m["law"], TABLES["law"], "law", path, errors) or None
+    if q is None:
+        return
+    if q["type"] in YIELDING:
+        if m.get("yield") is None:
+            errors.append((f"{path.rpartition('.')[0]}.yield", f"is missing: the law {q['type']} yields from there on"))
+        if q["type"] == "j2" and (q.get("saturation") is None) != (q.get("rate") is None):
+            errors.append((path, "saturation and rate belong together: stress = yield + hardening p + (saturation - "
+                           "yield) (1 - exp(-rate p))"))
+        if q["type"] == "chaboche" and q.get("C") and q.get("gamma") and len(q["C"]) != len(q["gamma"]):
+            errors.append((path, "C and gamma need one number for every backstress"))
+        return
+    for k in ("E", "nu", "yield"):
+        if m.get(k) is not None:
+            errors.append((f"{path.rpartition('.')[0]}.{k}", f"the law {q['type']} has its own stiffness and no yield "
+                           "stress"))
+    m["E"], m["nu"] = 1.0, 0.0
+    if len(q) <= len(TABLES["law"][q["type"]]):                                       # its errors are there already
+        return
+    try:
+        law = _law({**m, "law": q}, True)
+    except ValueError as e:
+        errors.append((path, str(e)))
+        return
+    G, K = float(law.mu0), float(law.kappa)
+    m["E"], m["nu"] = 9.0 * K * G / (3.0 * K + G), (3.0 * K - 2.0 * G) / (2.0 * (3.0 * K + G))
+    if not m["nu"] > -1.0:
+        errors.append((path, "kappa is too small for this shear modulus"))
+
+
+def _read_history(raw: Mapping[str, Any], out: dict[str, Any], cases: list[str], errors: list[tuple[str, str]]
+                  ) -> dict[str, Any] | None:
+    """The section ``history``, and what does not go together with it."""
+    laws = {k: m["law"]["type"] for k, m in out["materials"].items() if m and m.get("law")}
+
+    def at(k: str, *keys: str) -> str:
+        return join(f"materials.{k}" if k else "material", ".".join(keys))
+    if raw.get("history") is None:
+        errors += [(at(k, "law"), "a law needs a section history; a linear calculation knows E and nu only")
+                   for k in laws]
+        return None
+    h = read_mapping(raw["history"], _HISTORY, "history", errors)
+    if not h:
+        return None
+    if not cases:
+        errors.append(("history", "there are no loads"))
+    given = h.get("loads")
+    if given is None:
+        end = max((h.get("report") or {"": 1.0}).values())
+        given = {cases[0]: {"ramp": end}} if len(cases) == 1 else {}
+    h["loads"] = {}
+    for name, c in given.items():
+        path = join("history.loads", str(name))
+        q = read_mapping(c, _COURSE, path, errors)
+        if q and sum(q.get(k) not in (None, False) for k in _COURSE) != 1:
+            errors.append((path, "needs one of ramp: time, hold: true, table: [[time, factor], ...]"))
+        elif q and q.get("table") is not None:
+            t = [row[0] for row in q["table"]]
+            if t[0] < 0.0 or any(b <= a for a, b in zip(t, t[1:], strict=False)):
+                errors.append((join(path, "table"), "the times grow from 0 on"))
+        if name not in cases:
+            errors.append((path, f'no load case "{name}"{suggest(str(name), cases)}'))
+        h["loads"][str(name)] = q
+    errors += [(f"history.loads.{c}", "is missing: a course for this load case, for example {ramp: 1}")
+               for c in cases if c not in h["loads"]]
+    if out["combinations"]:
+        errors.append(("combinations", "states of a history do not add up; give the load cases their courses together"))
+    if out["modes"]:
+        errors.append(("modes", "are those of the unloaded part; ask for them in a file without a history"))
+    for k in ("error", "peak"):
+        if out["solve"].get(k) is not None:
+            errors.append((f"solve.{k}", "the mesh is refined for linear calculations only"))
+    if out["solve"].get("method") == "iterative":
+        errors.append(("solve.method", "a history is solved directly"))
+    large = bool(h.get("large"))
+    for k, name in laws.items():
+        if name not in YIELDING and not large:
+            errors.append((at(k, "law"), f"{name} is a law of large strains; it needs history.large: true"))
+        if name == "chaboche" and large:
+            errors.append((at(k, "law"), "chaboche is a law of small strains; with history.large there is j2"))
+    if large:
+        no = "does not go with history.large"
+        if out["plane"] == "axisymmetric":
+            errors.append(("plane", f"an axisymmetric part {no}"))
+        errors += [(f"points.{k}", f"a face that moves with a point {no}: it holds for small rotations") for k in
+                   out["points"]]
+        errors += [(f"connections.{i}", f"a bolt {no}: it holds for small rotations")
+                   for i, c in enumerate(out["connections"]) if c.get("type") == "bolt"]
+        errors += [(f"loads.{case}.{i}", f"{q['type']} {no}") for case, items in out["loads"].items()
+                   for i, q in enumerate(items) if q.get("type") in ("spin", "temperature")]
+    return h
 
 
 def _heat(raw: Mapping[str, Any], out: dict[str, Any], entry: Any, places: Any, formulas: Any,

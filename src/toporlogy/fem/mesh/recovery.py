@@ -129,16 +129,23 @@ def local_spread(solution: ModelSolution, recovered: RecoveredStress, case: str 
     the smooth value. ``at``: a cell and the number of its node; default is the place of the largest smooth stress. The
     smooth value is usually several times closer to the truth than this; where the difference is large the mesh is too
     coarse to say much about that point."""
+    return spread_of(solution, recovered.von_mises(), lambda g, cells: von_mises_of(
+        solution.full_stress(case, geometry=g, cells=cells), solution.model.plane), at)
+
+
+def spread_of(solution: ModelSolution, smooth: np.ndarray, own: Callable[[kn.Geometry, np.ndarray], np.ndarray],
+              at: tuple[int, int] | None = None) -> float:
+    """:func:`local_spread` of any field: its ``smooth`` values (n_cells, nodes per cell), and ``own(geometry, cells)``,
+    those (cells, points) of the single cells."""
     m = solution.model
     ref = m.mesh.ref
-    v = recovered.von_mises()
-    c, a = np.unravel_index(int(np.argmax(v)), v.shape) if at is None else at
+    c, a = np.unravel_index(int(np.argmax(smooth)), smooth.shape) if at is None else at
     node = m.mesh.cells[c, a]
     cells = np.flatnonzero((m.mesh.cells == node).any(axis=1) & (m.material_of == m.material_of[c]))
     q = QuadratureRule(ref.cell, ref.nodes, np.ones(len(ref.nodes)), 0, "nodes")
     g = kn.geometry(ref, m.mesh.points[m.mesh.cells[cells]], q, check=False)
-    raw = von_mises_of(solution.full_stress(case, geometry=g, cells=cells), m.plane)[m.mesh.cells[cells] == node]
-    top = float(v[c, a])
+    raw = own(g, cells)[m.mesh.cells[cells] == node]
+    top = float(smooth[c, a])
     return float(np.abs(raw - top).max() / top) if top > 0.0 else 0.0
 
 

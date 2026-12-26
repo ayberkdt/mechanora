@@ -51,3 +51,87 @@ def tables(text: str) -> dict[str, np.ndarray]:
             continue
         out.setdefault(title, []).append(row)
     return {k: np.array(v) for k, v in out.items() if v}
+
+
+# ------------------------------------------------------------------------------------------------------ histories
+def _scaled(lines: list[str], factor: float) -> list[str]:
+    """The lines of loads or temperatures with their last number times ``factor``."""
+    out = []
+    for line in lines:
+        if line.startswith("*") or "," not in line:
+            out.append(line)
+            continue
+        *head, last = line.split(",")
+        out.append(",".join([*head, f" {float(last) * factor:.12e}"]))
+    return out
+
+
+def with_history(text: str, factors, increments: int, large: bool = False, plastic=None, hyper: str | None = None) -> str:
+    """A linear deck of :func:`toporlogy.execution.calculix.hand_over` as a history: one step for each of ``factors`` of its
+    loads, in equal ``increments`` that the program may not change. ``plastic``: pairs (stress, plastic strain) for every
+    material; ``hyper``: a card that takes the place of the elastic constants."""
+    head, step = text.split("*STEP\n", 1)
+    if hyper is not None:
+        head = re.sub(r"\*ELASTIC[^\n]*\n[^*]*", hyper.rstrip("\n") + "\n", head)
+    if plastic is not None:
+        curve = "*PLASTIC\n" + "".join(f"{s:.12e}, {p:.12e}\n" for s, p in plastic)
+        head = re.sub(r"(\*ELASTIC[^\n]*\n[^*]*)", lambda q: q.group(1) + curve, head)
+    body = step.split("*END STEP")[0].splitlines()
+    first = next(i for i, line in enumerate(body) if line.startswith("*NODE PRINT"))
+    loads = [line for line in body[:first] if not line.startswith("*STATIC")]
+    out = [head.rstrip("\n")]
+    for f in factors:
+        out += [f"*STEP, INC=100000{', NLGEOM' if large else ''}", "*STATIC, DIRECT", f"{1.0 / increments:.12e}, 1.",
+                "*CONTROLS, PARAMETERS=FIELD", "1e-9, 1e-9, , , 1e-9, , , 1e-9", *_scaled(loads, f),
+                f"*NODE PRINT, NSET=NALL, FREQUENCY={increments}", "U, RF",
+                f"*EL PRINT, ELSET=EVERY, FREQUENCY={increments}", "S, PEEQ" if plastic is not None else "S", "*END STEP"]
+    return "\n".join(out) + "\n"
+
+
+def run_history(model, folder: Path, case: str, factors, increments: int, large: bool = False, plastic=None,
+                hyper: str | None = None) -> list[dict[str, np.ndarray]]:
+    """The load ``case`` of a model as a history (:func:`with_history`): for each of ``factors`` what CalculiX prints:
+    ``displacement`` and ``force`` (nodes, 3), ``stress`` (cells, 6: xx, yy, zz, xy, xz, yz) and ``plastic`` (cells,), means
+    over the points of the cells."""
+    from toporlogy.execution.calculix import hand_over
+    p, _ = hand_over(model, folder, case)
+    p.write_text(with_history(p.read_text(), factors, increments, large, plastic, hyper))
+    run(p)
+    table = states(p.with_suffix(".dat").read_text())
+    n, cells = model.mesh.n_nodes, model.mesh.n_cells
+
+    def nodes(v: np.ndarray) -> np.ndarray:
+        out = np.zeros((n, 3))
+        out[v[:, 0].astype(int) - 1] = v[:, 1:4]
+        return out
+
+    def means(v: np.ndarray) -> np.ndarray:
+        i = v[:, 0].astype(int) - 1
+        k = np.bincount(i, minlength=cells)
+        return np.stack([np.bincount(i, c, cells) for c in v[:, 2:].T], axis=1) / k[:, None]
+    out = []
+    for t in range(1, len(factors) + 1):
+        now = {k.split(" ")[0]: v for k, v in table[float(t)].items()}
+        out.append({"displacement": nodes(now["displacements"]), "force": nodes(now["forces"]) * (180.0 if model.around else 1.0),
+                    "stress": means(now["stresses"])})
+        if "equivalent" in now:
+            out[-1]["plastic"] = means(now["equivalent"])[:, 0]
+    return out
+
+
+def states(text: str) -> dict[float, dict[str, np.ndarray]]:
+    """The tables of a ``.dat`` file by their time: time → title → (rows, columns)."""
+    out: dict[float, dict[str, list[list[float]]]] = {}
+    rows: list[list[float]] = []
+    for line in text.splitlines():
+        s = re.sub(r"\s+", " ", line.strip())
+        if not s:
+            continue
+        try:
+            rows.append([float(x) for x in s.split()])
+        except ValueError:
+            m = re.match(r"(.*?)\s*(?:and|for set .* and)?\s*time\s+(\S+)$", s)
+            rows = []
+            if m:
+                out.setdefault(round(float(m.group(2)), 9), {})[m.group(1).strip()] = rows
+    return {t: {k: np.array(v) for k, v in q.items()} for t, q in out.items()}

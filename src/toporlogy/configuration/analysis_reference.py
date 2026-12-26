@@ -57,6 +57,15 @@ SAYS: dict[str, dict[str, str]] = {
         "gravity": "weight; needs `rho`", "spin": "steady rotation about an axis; needs `rho`",
         "temperature": "a change, a formula, or `from: heat`; needs `alpha`",
         "displacement": "moves a face by given values", "point": "force and moment on a reference point"},
+    "law": {
+        "j2": "metal that yields at `yield` (of the material) by von Mises and hardens in all directions: stress = "
+              "yield + hardening p + (saturation − yield)(1 − exp(−rate p)) with the plastic strain p; with "
+              "`history.large` the same in large strains",
+        "chaboche": "metal under loads that change their sign: one backstress for each pair `C`, `gamma`, and "
+                    "isotropic hardening `Q` (1 − exp(−`b` p)); small strains",
+        "mooney_rivlin": "rubber: C10 (I₁ − 3) + C01 (I₂ − 3) + ½ kappa (ln J)²; without `C01` neo-Hookean",
+        "gent": "rubber that locks at I₁ − 3 = Jm", "arruda_boyce": "rubber of chains with N links",
+        "ogden": "rubber: a sum of powers of the stretches"},
     "boundary": {
         "temperature": "holds the temperature", "convection": "heat `h` (ambient − T) per area",
         "flux": "heat per area into the part"},
@@ -64,6 +73,7 @@ SAYS: dict[str, dict[str, str]] = {
         "stress": "`von_mises`, `max_principal` (the largest tension), `min_principal` (the largest compression) or a "
                   "component (its magnitude); `where` or `region` leave out places where the stress has no finite "
                   "value",
+        "strain": "`plastic`: the equivalent plastic strain at the times of the history",
         "displacement": "`size`, `x`, `y` or `z` (their magnitude)",
         "frequency": "number of the mode and its lowest allowed frequency",
         "temperature": "`max`, `min` or `mean`",
@@ -71,6 +81,7 @@ SAYS: dict[str, dict[str, str]] = {
                 "larger end); also beside a sharp corner"},
     "result": {
         "displacement": "`take`: `max`, `min` or `mean`", "stress": "as for limits; `at`: the nearest node",
+        "strain": "`plastic`, as for limits",
         "reaction": "force and moment of a support", "point": "motion of a reference point",
         "temperature": "`max`, `min` or `mean`",
         "section": "what passes through the cut at a point with a normal: N, V, M in the plane, N, Vy, Vz, T, My, Mz "
@@ -84,11 +95,16 @@ SAYS: dict[str, dict[str, str]] = {
                 "largest angle of a cell on an arc in degrees; `layers` of cells through a thin wall; smallest angle "
                 "of the triangles",
         "material": "Young's modulus, Poisson's ratio, density, thermal expansion, yield stress (only compared with "
-                    "the result), conductivity; several: `materials: {region: {…}}`",
+                    "the result, or where the `law` yields), conductivity; several: `materials: {region: {…}}`",
         "points": "`points: {name: {where: face, at: [x, y, z]}}` carries loads and supports; with `rigid: false` the "
                   "face may deform and the point follows in the mean",
         "heat": "see above; `reference`: the temperature without stress", "source": "heat made per volume",
         "layers": "of an extruded part, from below",
+        "history": "loads that come and go, with laws that yield or stretch far: a `course` for every load case, the "
+                   "largest `step` of time and the `smallest` after a step that failed, the times to `report` by name; "
+                   "`large`: large displacements",
+        "course": "the factor of a load case over time: from 0 to 1 until `ramp`, always there with `hold: true`, or "
+                  "straight lines through the pairs `[time, factor]` of `table`",
         "solve": "`error` and `peak`: refine until the estimated energy error, and the change of the largest stress "
                  "that the limits ask for, are this small; `method`: auto, direct or iterative",
         "output": "folder of the runs, file for ParaView, HTML page"},
@@ -99,6 +115,7 @@ HEADS = {
     "support": ("Supports", "`supports: [{type: …}]`"),
     "connection": ("Connections", "`connections: [{type: …}]`"),
     "load": ("Loads", "`loads: [{type: …}]`, or load cases `loads: {name: [{type: …}], …}`"),
+    "law": ("Laws of materials", "`material: {…, law: {type: …}}`, with a section `history`"),
     "boundary": ("Heat", "`heat: {boundaries: [{type: …}], source, reference}`; faces without an entry are insulated"),
     "limit": ("Limits", "`limits: [{stress: von_mises, upper: …}]`; verdict PASS, FAIL or UNVERIFIED"),
     "result": ("Results", "`results: [{displacement: x, where: …}]`"),

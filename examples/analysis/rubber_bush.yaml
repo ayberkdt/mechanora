@@ -1,0 +1,29 @@
+# A rubber bush between a held sleeve and a shaft that is pushed aside by a quarter of the wall, then with pressure in
+# the two slots. The strains are large: the law is one for rubber, and the pressure turns with the walls of the slots.
+#   python -m toporlogy analyse examples/analysis/rubber_bush.yaml
+name: rubber_bush
+units: {length: mm, force: N}
+plane: strain
+thickness: 40
+part:
+  type: drawing
+  outline: {type: circle, centre: [0, 0], radius: 25, name: sleeve}
+  holes:
+    - {type: circle, centre: [0, 0], radius: 10, name: shaft}
+    - {type: circle, centre: [0, 17.5], radius: 3, name: slot}
+    - {type: circle, centre: [0, -17.5], radius: 3, name: slot}
+mesh: {size: 2.5, element: T6, near: {slot: 1}}
+material: {law: {type: mooney_rivlin, C10: 0.4 MPa, C01: 0.1 MPa, kappa: 50 MPa}}
+supports: [{type: fixed, where: sleeve}]
+loads:
+  push: [{type: displacement, where: shaft, value: [4, 0]}]
+  gas: [{type: pressure, where: slot, value: 0.1 MPa}]
+history:
+  loads: {push: {table: [[0, 0], [1, 1]]}, gas: {table: [[0, 0], [1, 0], [2, 1]]}}
+  step: 0.1
+  report: {pushed: 1, with gas: 2}
+  large: true
+results:
+  - {reaction: sleeve}
+  - {displacement: size, where: slot, take: max}
+limits: [{stress: max_principal, upper: 6 MPa}]

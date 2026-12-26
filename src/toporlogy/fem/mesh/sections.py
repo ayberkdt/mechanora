@@ -135,6 +135,9 @@ def _carried(solution: ModelSolution, case: str | None, pick: np.ndarray, chi: n
              ) -> tuple[np.ndarray, kn.Geometry, np.ndarray]:
     """((6,) −∫ σ : ∇(χ r) dV for the shifts and the turns about ``o``, geometry of the cells ``pick``, weights)."""
     m = solution.model
+    if solution.large:
+        raise ModelError("a cut takes the forces at their places before the deformation; with large displacements that "
+                         "is not where they act")
     dim, X = m.dim, m.mesh.points[m.mesh.cells[pick]]
     g = m.problem.at(m.problem.geom.rule, pick)                        # the rule with which the stresses are in balance
     w = g.dV * (m.thickness if dim == 2 else 1.0)
@@ -300,6 +303,9 @@ def linearized(solution: ModelSolution, a: Any, b: Any, case: str | None = None,
     if use not in ("smooth", "cells", "corner"):
         raise ValueError(f"use: smooth, cells or corner, got {use!r}")
     m = solution.model
+    if solution.large:
+        raise ModelError("a line through a wall is a line of the part before the deformation; with large displacements "
+                         "its stresses are not split")
     A, B, s, w, spot = points_through(m.mesh, a, b, panels)
     t = float(np.linalg.norm(B - A))
     e = np.pad((B - A) / t, (0, 3 - m.dim))

@@ -16,7 +16,7 @@ from typing import Any
 import numpy as np
 
 from toporlogy.execution.analyse import Outcome, stress_measure
-from toporlogy.execution.report import _CSS, _e
+from toporlogy.execution.report import _CSS, _e, _ticks
 from toporlogy.fem.mesh.mesh import Mesh
 
 __all__ = ["surface", "write_analysis_report"]
@@ -98,6 +98,9 @@ def _data(o: Outcome) -> dict[str, Any]:
             u = o.solution.displacement(case)[points[:, 0]]
             fields = [{"name": label.get(n, f"stress σ{n}"), "sign": n != "von_mises",
                        **_short(stress_measure(s, n, r.plane, r.nu[at[:, 0]]))} for n in names]
+            if o.history is not None and o.history.state(case).plastic is not None:
+                fields.append({"name": "equivalent plastic strain", "sign": False,
+                               **_short(o.plastic(case)[at[:, 0], at[:, 1]])})
             fields.append({"name": "displacement", "sign": False, **_short(np.linalg.norm(u, axis=1))})
             shown.append({"name": case, "move": move(u), "fields": fields})
     if o.heat is not None:
@@ -115,6 +118,8 @@ def _data(o: Outcome) -> dict[str, Any]:
 
 
 _STYLE = """
+.curves{display:flex;flex-wrap:wrap;gap:8px 20px}.curve{flex:1 1 300px;max-width:520px;margin:0 0 10px}
+.curve svg{width:100%;display:block;font-size:12px;fill:var(--dim)}.curve figcaption{font-weight:600;font-size:13.5px}
 .view{position:relative;height:min(70vh,620px);border-radius:8px;overflow:hidden;background:var(--bg);
 touch-action:none}.view canvas{width:100%;height:100%;display:block;cursor:grab;outline-offset:-2px}
 .view canvas:active{cursor:grabbing}
@@ -292,8 +297,64 @@ def _cases(r: Mapping[str, Any]) -> str:
     text = ("<p class=dim>Spread: how far the stresses of the single cells are from the smooth stress at its largest "
             "place. Energy error: estimated part of the strain energy norm that the mesh misses. Balance: what is left "
             "of loads and reactions.</p>")
-    return _card("Load cases", _table(["case", "largest displacement", "largest von Mises stress", "place", "spread",
-                                       "energy error", "balance"], rows, (1, 2, 4, 5, 6)) + text)
+    return _card("States" if "history" in r else "Load cases", _table(
+        ["state" if "history" in r else "case", "largest displacement", "largest von Mises stress", "place", "spread",
+         "energy error", "balance"], rows, (1, 2, 4, 5, 6)) + text)
+
+
+def _curve(title: str, across: str, x: list[float], y: list[float]) -> str:
+    """One line of the steps of a history; every step is a mark that tells its values."""
+    w, h, x0, x1, y0, y1 = 520, 250, 66, 500, 18, 206
+    if len(x) < 2 or max(x) <= min(x) or not np.isfinite([*x, *y]).all():
+        return ""
+    lo, hi = min(*y, 0.0), max(*y, 0.0)
+    hi = hi if hi > lo else 1.0
+
+    def X(v: float) -> float:
+        return x0 + (x1 - x0) * (v - min(x)) / (max(x) - min(x))
+
+    def Y(v: float) -> float:
+        return y1 - (y1 - y0) * (v - lo) / (hi - lo)
+    out = [f'<line x1="{x0}" x2="{x1}" y1="{Y(m):.1f}" y2="{Y(m):.1f}" stroke="var(--line)"/><text x="{x0 - 8}" '
+           f'y="{Y(m) + 4:.1f}" text-anchor="end">{m:.4g}</text>' for m in _ticks(lo, hi)]
+    out += [f'<text x="{X(m):.1f}" y="{y1 + 18}" text-anchor="middle">{m:.4g}</text>' for m in _ticks(min(x), max(x))]
+    d = "L".join(f"{X(a):.1f} {Y(b):.1f}" for a, b in zip(x, y, strict=True))
+    out.append(f'<path d="M{d}" fill="none" stroke="var(--s1)" stroke-width="2" stroke-linejoin="round"/>')
+    out += [f'<circle cx="{X(a):.1f}" cy="{Y(b):.1f}" r="3.5" fill="var(--s1)"><title>{_e(across)} {a:.5g}: {b:.5g}'
+            '</title></circle>' for a, b in zip(x, y, strict=True)]
+    return (f'<figure class=curve><figcaption>{_e(title)}</figcaption><svg viewBox="0 0 {w} {h}" role="img" '
+            f'aria-label="{_e(title)} over {_e(across)}; the table has the numbers">{"".join(out)}'
+            f'<text x="{(x0 + x1) / 2}" y="{h - 6}" text-anchor="middle">{_e(across)}</text></svg></figure>')
+
+
+def _history(r: Mapping[str, Any]) -> str:
+    """Curves of the steps, the states of the report, and every step in a table."""
+    if "history" not in r:
+        return ""
+    h = r["history"]
+    log = h["log"]
+    t, u = [q["t"] for q in log], [q["displacement"] for q in log]
+    curves = _curve("Largest displacement", "time", [0.0, *t], [0.0, *u])
+    curves += _curve("Largest von Mises stress in a point of a cell", "time", [0.0, *t],
+                     [0.0, *(q["von Mises"] for q in log)])
+    if any(q["plastic strain"] for q in log):
+        curves += _curve("Largest equivalent plastic strain", "time", [0.0, *t],
+                         [0.0, *(q["plastic strain"] or 0.0 for q in log)])
+    states = [[_e(k), _n(c["time"]), _n(c.get("largest plastic strain")), _n(c["work"]["loads"]
+              + c["work"]["supports"]), _n(c["work"]["stored"]), _n(c["work"]["dissipated"]),
+              f"{100 * c['energy imbalance']:.1f} %"] for k, c in r["cases"].items()]
+    steps = [[_n(q["t"]), str(q["iterations"]), str(q["rejected"]), f"{q['residual']:.0e}", _n(q["displacement"]),
+              _n(q["von Mises"]), _n(q["plastic strain"])] for q in log]
+    end = "" if h["stopped"] is None else (f"<p class=bad>The history ends at t = {_n(t[-1])}, before its last time: "
+                                           f"{_e(h['stopped'])}.</p>")
+    text = ("<p class=dim>Time puts the loads in order. Work: of loads and supports since the start. Difference: work "
+            "minus the energies (and minus the work against thermal expansion), over the largest work; an error of the "
+            "time steps.</p>")
+    return _card("Load history", f"{end}<div class=curves>{curves}</div>" + _table(
+        ["state", "time", "largest plastic strain", "work", "stored", "dissipated", "difference"], states,
+        (1, 2, 3, 4, 5, 6)) + text + f"<details><summary>All {len(log)} steps</summary>" + _table(
+        ["time", "iterations", "made shorter", "residual", "largest displacement", "largest von Mises stress",
+         "largest plastic strain"], steps, (0, 1, 2, 3, 4, 5, 6)) + "</details>")
 
 
 def _heat(r: Mapping[str, Any]) -> str:
@@ -355,16 +416,36 @@ def _model(o: Outcome) -> str:
         f"plane {a.spec['plane']}, thickness {a.spec['thickness']:g}"
     rows = [["mesh", f"{m['cells']} cells {m['element']}, {m['nodes']} nodes, {m['unknowns']} unknowns"],
             ["material", _e(mats)], ["solver", _e(how)], ["units", _e(unit)],
+            *([["laws", _e(_laws(a.spec["materials"]))]] if a.spec["history"] is not None else []),
             ["kind", _e(kind)],
             ["time", f"{r['seconds']:.1f} s"]]
     if not a.is_elastic:
         return _card("Model", _table(["", ""], rows) + "<p class=dim>Steady conduction; conductivities do not depend "
                      "on the temperature. Faces without a condition are insulated. No radiation.</p>")
+    if a.spec["history"] is not None:
+        text = ("Large displacements: equilibrium of the deformed part, true stresses, pressures turn with their "
+                "faces, other loads keep their direction. " if a.spec["history"]["large"] else "Small displacements "
+                "and strains, loads that do not follow the part. ")
+        return _card("Model", _table(["", ""], rows) + f"<p class=dim>{text}The laws are as good as their numbers; "
+                     "nothing here was compared with a test of the material. No creep, no rate effects, no damage, no "
+                     "contact. Stresses at sharp corners grow with every refinement as long as the material hardens."
+                     "</p>")
     text = ("<p class=dim>Linear elastic material, small displacements, loads that do not follow the part and do not "
             "change in time. Contact, yielding, buckling and fatigue are not looked at. Stresses at sharp inner "
             "corners and at the ends of supports are infinite in this theory; the numbers there only depend on the "
             "mesh.</p>")
     return _card("Model", _table(["", ""], rows) + text)
+
+
+def _laws(materials: Mapping[str, Any]) -> str:
+    def one(v: Mapping[str, Any]) -> str:
+        q = v["law"]
+        if q is None:
+            return "elastic"
+        own = {"yield": v["yield"]} if v["yield"] is not None else {}
+        return f"{q['type']} (" + ", ".join(f"{k} = {x:g}" if isinstance(x, float) else f"{k} = {x}" for k, x in {
+            **own, **q}.items() if k != "type" and x is not None) + ")"
+    return "; ".join((f"{k}: " if k else "") + one(v) for k, v in materials.items())
 
 
 def _findings(r: Mapping[str, Any]) -> str:
@@ -417,7 +498,7 @@ def write_analysis_report(path: str | Path, o: Outcome) -> Path:
     body.append(view)
     if r["cases"]:
         body.append(_cases(r))
-    body.append(_heat(r))
+    body += [_history(r), _heat(r)]
     if r["frequencies"]:
         rows = [[str(f["mode"]), f"{f['frequency']:.6g} Hz", f"{100 * f['error']:.2f} %"] for f in r["frequencies"]]
         body.append(_card("Natural frequencies", _table(["mode", "frequency", "estimated error"], rows, (0, 1, 2))))

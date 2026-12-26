@@ -38,6 +38,7 @@ FILE_LAYERS: dict[str, tuple[str, ...]] = {
     "test_axisymmetric.py": ("EL", "AS", "AN", "IS", "E2E"),
     "test_sections.py": ("AS", "AN", "IS", "E2E"),
     "test_crosscheck.py": ("IS", "AS", "E2E", "IC"),
+    "test_part_history.py": ("AS", "AN", "IS", "E2E", "IC"),
     "test_datasets.py": ("U", "IC"),
     "test_material_point.py": ("MP", "AN", "IS", "AS"),
     "test_linear_system.py": ("U", "AN", "IS", "AS"),
