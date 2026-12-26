@@ -19,8 +19,8 @@ The claim this line started with, the first proven complete gap of an elastic me
 
 | # | Claim | Support here | Threatened by |
 |---|---|---|---|
-| C1 | bounds of both edges of the gap for a medium of pixels or voxels, any contrast, holes, no condition on the mesh; both constants come from the element; fourth order for smooth waves | Theorems 1, 2; RB1; E2, E3 | PC-90051 ("complementary-energy bounds"); the hybrid high-order bounds; E3: with corners the advantage over a bound of second order is 0 to 63 % of the loss, not an order |
-| C2 | a proof for all wave vectors for a hundred eigenvalue problems, 150 times fewer than with the slope alone and 8 times fewer than our own test of 2025 at 1 % | Theorems 3, 4; E1, E2 | arXiv 2611.32789 (the same structure of the test); "cell-bracket" of PC-90051 |
+| C1 | bounds of both edges of the gap for a medium of pixels or voxels, any contrast, holes, no condition on the mesh; both constants come from the element; fourth order for smooth waves | Theorems 1, 2; RB1; E2, E3 | PC-90051 ("complementary-energy bounds"); the hybrid high-order bounds; E3: with corners the advantage over a bound of second order is 1 to 63 % of the loss, not an order |
+| C2 | a proof for all wave vectors for a hundred eigenvalue problems, 150 times fewer than with the slope alone and 8 times fewer than with the test of DY20, at 1 % | Theorems 3, 4; E1, E2 | arXiv 2611.32789 (the same structure of the test); "cell-bracket" of PC-90051 |
 | C3 | a design that enlarges the bound itself, at wave vectors that it finds again for every design | RB2; E4 | "Material-adaptive design" of PC-90051 |
 | C4 | how much designs promise that were made on the edges of the irreducible zone | E4 | Maurin et al. have statistics for given cells, not for designs |
 

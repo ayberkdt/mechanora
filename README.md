@@ -606,6 +606,8 @@ not yet evaluated ([`EXPERIMENTAL_DATA_CATALOG.md`](docs/structural_dynamics/EXP
 | Large amplitudes: folds, stability, sudden loads, thin parts on few shapes (`solvers.periodic`, `fem.cubic_model`) | elliptic integral 3.9e-12; shooting 7.9e-12; beam between walls 9e-9 | [`DY18`](docs/foundations/prereg/DY18_nonlinear_vibration.md) |
 | Fatigue: critical planes, damage of random stresses, design for a number of cycles (`core.critical_plane`, `core.spectral_fatigue`; response `fatigue`; steps `fatigue_check`, `multi_axis_random`) | four criteria 4e-16; derivative 2.0e-11; an L-bracket lasts 5.7 times as long at the same volume, on one mesh | [`DY19`](docs/foundations/prereg/DY19_fatigue.md) |
 | Waves in periodic structures: bands, decay, effective mass, cells designed for a gap (`fem.bloch`; response `band_gap`; step `band_structure`) | plane waves 2.7e-15; layers 4.4e-13; a gap that the usual picture shows as 15 % is at most 1.24 % wide | [`DY20`](docs/foundations/prereg/DY20_periodic_waves.md) |
+| Band gaps of the medium itself, not of its mesh, for all waves (`fem.pixel_medium`, `solvers.phase_cover`; option `medium` of `band_structure`); cells designed at the waves where their gap is narrowest (options `phases: critical`, `bounds` of `band_gap`) | layers and plane waves inside the bounds, fourth order for smooth waves; the example of 2009: 99 % of the computed gap proven with 124 solutions; 150 times fewer solutions than with the slope of the bands alone | [`RB1`](docs/foundations/prereg/RB1_medium_bands.md), [`RB2`](docs/foundations/prereg/RB2_critical_phases.md) |
+| The largest response of a part in a band, mesh error included; bands proven free of its natural frequencies; a modulus that scatters (`fem.pixel_structure`, `fem.pixel_response`; option `part` of `frequency_response` and `modal_report`) | exact peaks of a rod enclosed within 2 % at loss factors of 0.02 and 0.002 alike; 52 of 52 free bands found, none wrong; on a beam of 16 x 4 elements the mesh says 8298.5 to 8298.7, the part has 8510 to 8603 | [`RB3`](docs/foundations/prereg/RB3_finite_parts.md), [`RB4`](docs/foundations/prereg/RB4_part_response.md), [`RB5`](docs/foundations/prereg/RB5_parts_in_studies.md) |
 | Imperfections: behaviour after buckling, worst, random and measured shapes, the largest load and its derivatives (`fem.koiter`, `fem.imperfect`) | elastica 9.4e-7 and 3.8e-5; triangular frame 1.00003 of beam theory; derivatives 9.2e-9; an arch designed for the linear critical load promises 13 % more and carries 0.8 % more with the worst deviation, one designed for the load it carries 8.1 % | [`DY21`](docs/foundations/prereg/DY21_imperfections.md) |
 
 Limits that were written down before the first run and not met stand in the records as missed; those that concern users
@@ -1018,7 +1020,10 @@ Three categories are kept apart, as in 08 of the research plan:
   - Imperfections: elastic solids and dead loads, in Python only. The largest load is the first maximum of one path and
     the worst deviation a stationary one, neither proven to be the lowest; both depend on the size and the smoothness
     that are assumed for the deviation. Thin shells need many solid elements; residual stresses are missing.
-  - A band gap is proven for the discrete cell in the plane; in space a proof takes thousands of eigenvalue solutions.
+  - Proofs for the medium or the part (options `medium`, `bounds`, `part`) hold for pixels and voxels, linear and with
+    the same damping for all modes; at corners the two bounds close slowly. The inequalities are proven, the arithmetic
+    is double precision with margins, not interval arithmetic. In space a gap takes 200 to 300 solutions, 16 minutes for
+    6 x 6 x 6 voxels.
   - Not started: aeroelasticity, fatigue of composites, solid-shell elements, contact vibration, component mode
     synthesis, updating of models from measurements
     ([list](docs/structural_dynamics/DEVELOPMENT_ROADMAP.md)).

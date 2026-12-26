@@ -287,3 +287,27 @@ Türevler integral olarak yazılır (enerji dördüncü derece polinomdur), fark
 **En büyük yük ve türevi.** Yol, kendi teğeti boyunca izlenir: [K −f; cᵀ 0]; dλ/ds = 0 limit noktasıdır. Orada φ = du/ds, Kφ = 0 ve iç kuvvetteki her değişim için dλ = φᵀdr/φᵀf. Eşlenik çözüm gerekmez: eleman genişliklerine ve biçime göre türev aynı vektörden çıkar. En kötü biçimde (tekse) tasarım türevi, biçim sabit tutularak alınır (Danskin).
 
 **Sınır.** Bulunan, yolun ilk en büyük yüküdür; başka bir dalın daha aşağıda olup olmadığı ayrı sorudur. Malzeme elastik, yük ölü yük.
+
+## 19. Ağın değil, ortamın kendisi için sınırlar (RB1, RB2, RB3)
+
+İspatların tamamı `research/01_certified_band_gaps/THEORY.md` içindedir; burada yalnız fikir ve gösterim var.
+
+**Sayım teoremi.** Her pikselde Z_T(Λu) ≤ a_T(u,u) − s b_T(u,u) sağlayan bir form bulunursa (Λu: içteki ve kenarlardaki birinci derece momentler), s'nin altındaki özdeğer sayısı ΣZ_T'nin negatif özdeğer sayısını geçemez. Uyumlu elemanlar aynı sayıyı alttan verir. İki sayı eşitse aradaki bantta parçanın doğal frekansı yoktur (`PixelStructure.clear`).
+
+**Form.** Rijitlik tümleyen enerjidir (kenarlara bakan koniler üzerinde kübik gerilme alanları), kütleye momentlerin görmediği kısım için k₀ sabiti girer. k₀ kitaptan alınmaz: pikselin benzer parçalara bölünmesinden, elemanın kendisinden çıkar. Düzgün dalgada hata h⁴, köşelerde daha düşük mertebedir (E3).
+
+**Bütün dalgalar.** Kutu sınaması 17. bölümdekiyle aynı yapıdadır; enerjinin ikinci mertebe kısmı atılmaz, faz bir matris ailesiyle taşınır. %1 toleransta DY20 sınamasının sekizde biri kadar çözüm ister.
+
+**Tasarım.** Kritik dalga vektörü her tasarımda yeniden aranır; en küçük boşluğun türevi, alındığı fazdaki türevdir (Danskin). `bounds: true` ile değer ağın değil ortamın sınırıdır.
+
+## 20. Parçanın bir banttaki en büyük tepkisi (RB4, RB5)
+
+İspatlar: `research/02_certified_peaks/THEORY.md`.
+
+**İki çözüm.** Sönümsüz iş G(s) = Σf_j²/(λ_j − s), s = ω². İki kalem (uyumlu ve sınırlayan) s'nin altında aynı sayıda frekans sayıyorsa G(s) ikisinin verdiği değerlerin arasındadır; rezonansların üstünde de. Kanıt, a − sb formuna −τf² eklenince işaret değiştiren tek özdeğeri sayar.
+
+**Banttan parçaya.** Sönümlü tepki H = Σ(f_j²/λ_j)h(1/λ_j; s). Ağırlıklar bilinmez; bilinen, negatif olmadıkları, λ_j'lerin yeri ve birkaç noktada G'dir. Bu koşullar altında H'nin alabileceği en büyük değer bir doğrusal programdır. Program sertifikalıdır: çözücü yanlış katsayı verse de sınır doğru kalır. Mod kesme, frekans örnekleme ve ağ hatası ayrı ayrı değil, birlikte sınırlanır.
+
+**Modülün saçılması.** H(ω; σ) = H(ω/√σ; 1)/σ. Modülü σ kadar değişen yapının en kötü tepkisi, anma yapısının daha geniş bir banttaki tepkisidir (`scattered_peak`, `part_peak`).
+
+**Sınır.** Bütün modlarda aynı kayıp faktörü ya da sönüm oranı; piksel üzerinde sabit yük; bir noktanın değil bir yüzeyin ortalama hareketi.
