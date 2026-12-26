@@ -25,10 +25,12 @@ One bracket with a heat flux, convection and a held wall was run and its page lo
 | HE1 | plate with convection (NAFEMS T4: 0.6 m × 1 m, k = 52, h = 750, 100° at the bottom, target 18.25° at x = 0.6, y = 0.2) against the exact series, T3, T6, Q4, Q9 | series 18.25 ± 0.02; 0.5 % for linear, 0.1 % for quadratic cells | the target has four digits; the series is exact |
 | HE2 | pipe with a logarithmic temperature: order of the energy error with T6, estimate against true error, heat flow | 2 ± 0.25; 0.8 to 1.2 | approximation theory |
 | HE3 | block of two materials with a source in one: exact quadratic temperature, smooth flux; flux and temperature as functions; plate with a thickness | 1e-9; 1e-8 | T10 holds the solution |
-| HE4 | thermal stress in that pipe, plane strain: hoop stress along a radius against the closed formula | 1 % of the largest | — |
-| HE5 | the same analysis from a file and in Python, with units; verdicts of temperatures; written files; conduction alone | 1e-9; 1e-8 | — |
-| HE6 | formulas against NumPy; words that are not allowed; pressure of water as a formula, as a traction and as the load `hydrostatic` | 1e-14; 1e-12 | — |
+| HE4 | thermal stress in that pipe, plane strain: hoop stress along a radius against the closed formula | 1 % of the largest | discretisation: T6 with 16 cells through the wall, stress of the order 2 ° |
+| HE5 | the same analysis from a file and in Python, with units; verdicts of temperatures; written files; conduction alone | 1e-9; 1e-8 | rounding times the condition of the stiffness, one more root for energies ° |
+| HE6 | formulas against NumPy; words that are not allowed; pressure of water as a formula, as a traction and as the load `hydrostatic` | 1e-14; 1e-12 | rounding: the same operations; integrals over the face ° |
 | HE7 | wrong sections: each problem at its place | — | — |
+
+° The repository's own check found this reason missing; it was written after the runs. The limit is the one of the commit.
 
 The material data, geometry and target of T4 are taken from the public verification pages of Abaqus and COMSOL (looked up on 2026-12-26). The NAFEMS document itself was not available.
 

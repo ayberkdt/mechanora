@@ -29,11 +29,13 @@ The module was imported and type-checked. **Not run before this commit:** every 
 | BC5 | tie of two meshes that do not fit: prescribed linear field; bar in tension: displacement of the end, largest disturbance of the stress in the cells at the tie and away from it, two finenesses | 1e-10; end 1 %; away from the tie below 2 % | consistent only for prescribed fields, see the limits |
 | BC6 | rotating disc with holes: a sector with cyclic faces against the full ring, fitting and not fitting meshes | 1e-9; 1 % | same equations; interpolation |
 | BC7 | bolt: rod between fixed ends, tightened by a force and by a length | 1e-10 | F = E A δ / L |
-| BC8 | bearing, hydrostatic, weight, centrifugal, temperature: resultants in closed form, free expansion without stress, restrained bar −E α ΔT, thermostat strip against Timoshenko 1925 | 1e-10; strip 1 % | — |
-| BC9 | reactions: overhanging beam against statics, a corner node of two supports, balance of every model of this file | 1e-10 | — |
+| BC8 | bearing, hydrostatic, weight, centrifugal, temperature: resultants in closed form, free expansion without stress, restrained bar −E α ΔT, thermostat strip against Timoshenko 1925 | 1e-10; strip 1 % | rounding times the condition of the stiffness, 1e-16 · 1e5; the strip theory itself neglects the ends ° |
+| BC9 | reactions: overhanging beam against statics, a corner node of two supports, balance of every model of this file | 1e-10 | rounding times the condition of the stiffness ° |
 | BC10 | natural frequencies: rod in tension with and without a mass at its end; free body has six zeros; cantilever against Euler–Bernoulli | 0.1 %; 1 % | slender, quadratic cells |
 | BC11 | the same T10 body in CalculiX under weight, rotation, temperature and pressure: displacements and reactions, run where `ccx` is installed; **otherwise NOT VERIFIED** | 1e-5; 1e-5 | seven printed digits, same element |
 | BC12 | refusals, and what the message says about a body that can still move | — | — |
+
+° The repository's own check found this reason missing; it was written after the runs. The limit is the one of the commit.
 
 ## Result (2026-12-26)
 

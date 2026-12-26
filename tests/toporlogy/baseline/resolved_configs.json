@@ -1479,6 +1479,194 @@
   },
   "supports": []
  },
+ "examples/research/drawn_hook2d.yaml": {
+  "chain": [
+   {
+    "type": "embed"
+   },
+   {
+    "rmin": 2.4,
+    "type": "density_filter"
+   },
+   {
+    "type": "passive"
+   }
+  ],
+  "combinations": [],
+  "constraints": [
+   {
+    "name": null,
+    "response": {
+     "type": "volume"
+    },
+    "scale": null,
+    "upper": 0.4
+   }
+  ],
+  "domain": {
+   "arc": null,
+   "element": "T3",
+   "generator": "drawing",
+   "growth": 0.3,
+   "h": 1.2,
+   "holes": [
+    {
+     "centre": [
+      48,
+      12
+     ],
+     "name": "pin",
+     "radius": 4,
+     "type": "circle"
+    }
+   ],
+   "inside": [
+    {
+     "centre": [
+      48,
+      12
+     ],
+     "radius": 7,
+     "region": "ring",
+     "type": "circle"
+    }
+   ],
+   "keep": [
+    "ring"
+   ],
+   "layers": 2.0,
+   "marks": null,
+   "near": {
+    "pin": 0.7
+   },
+   "outline": {
+    "names": [
+     "bottom",
+     "tip",
+     "upper",
+     "inner",
+     "top",
+     "wall"
+    ],
+    "points": [
+     [
+      0,
+      0
+     ],
+     [
+      60,
+      0
+     ],
+     [
+      60,
+      24
+     ],
+     [
+      24,
+      24
+     ],
+     [
+      24,
+      70
+     ],
+     [
+      0,
+      70
+     ]
+    ],
+    "radii": [
+     0,
+     3,
+     3,
+     6,
+     3,
+     0
+    ],
+    "type": "polygon"
+   },
+   "region": "part",
+   "type": "mesh",
+   "void": []
+  },
+  "interpolation": {
+   "emin_ratio": 1e-06,
+   "penal": 3.0,
+   "type": "simp"
+  },
+  "load_cases": [
+   {
+    "loads": [
+     {
+      "distribute": "traction",
+      "force": [
+       0.0,
+       -1.0
+      ],
+      "set": "pin"
+     }
+    ],
+    "name": "pull",
+    "supports": null,
+    "weight": 1.0
+   }
+  ],
+  "material": {
+   "E0": 1.0,
+   "nu": 0.3,
+   "plane": "stress"
+  },
+  "name": "drawn_hook2d",
+  "objective": {
+   "type": "compliance",
+   "weights": null
+  },
+  "optimizer": {
+   "albefa": 0.1,
+   "asydecr": 0.7,
+   "asyincr": 1.2,
+   "asyinit": 0.5,
+   "asymax": 10.0,
+   "asymin": 0.01,
+   "c": 1000.0,
+   "d": 1.0,
+   "move": 0.2,
+   "normalise": "first",
+   "raa0": 1e-05,
+   "type": "mma"
+  },
+  "output": {
+   "folder": "runs",
+   "snapshot_every": 0
+  },
+  "physics": {
+   "type": "elasticity"
+  },
+  "post": [
+   {
+    "name": "result",
+    "type": "vtu"
+   }
+  ],
+  "run": {
+   "checkpoint_every": 0,
+   "feasibility_tol": 0.001,
+   "max_iter": 120,
+   "move_beta_ref": null,
+   "seed": 0,
+   "start": null,
+   "tol": 0.01
+  },
+  "schedule": null,
+  "supports": [
+   {
+    "fix": [
+     "x",
+     "y"
+    ],
+    "set": "wall"
+   }
+  ]
+ },
  "examples/research/fail_safe2d.yaml": {
   "chain": [
    {

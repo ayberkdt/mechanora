@@ -20,16 +20,18 @@ The files were run while they were written, and the values are known: LE1 92.61,
 
 ## Checks
 
-| ID | Check | Limit against the target | Limit against the reference |
-|---|---|---|---|
-| BM1 | LE1: stress in y at (2, 0) = 92.7 MPa, refined until 0.5 % | 0.5 % | NGSolve 92.6582: 0.3 % |
-| BM2 | LE10: stress in y at (2, 0, 0.6) = −5.38 MPa | 3 % | NGSolve −5.384 and −5.377 for order 4 and 5: 3 % |
-| BM3 | LE11: stress in z at (1, 0, 0) = −105 MPa | 1.5 % | NGSolve, axisymmetric: −105.669: 1 % |
-| BM4 | T4: temperature at (0.6, 0.2) = 18.25 | 0.2 % | series 18.2538: 0.1 % |
-| BM5 | FV32: six frequencies | 0.15 % | NGSolve, order 10: 0.15 %, all from above |
-| BM6 | the references of NGSolve can be repeated | — | 1e-5; LE10 1e-3 |
-| BM7 | conduction on the same irregular T10 mesh in CalculiX, with a flux and with convection | — | 2e-6 (its output has seven digits); 2e-3 with convection |
-| BM8 | frequencies on that mesh in CalculiX | — | 2e-3; 2e-6 with its rule for the mass |
+| ID | Check | Limit against the target | Limit against the reference | Reason for the limits |
+|---|---|---|---|---|
+| BM1 | LE1: stress in y at (2, 0) = 92.7 MPa, refined until 0.5 % | 0.5 % | NGSolve 92.6582: 0.3 % | target of three digits; the wanted error of the file ° |
+| BM2 | LE10: stress in y at (2, 0, 0.6) = −5.38 MPa | 3 % | NGSolve −5.384 and −5.377 for order 4 and 5: 3 % | slow convergence at the line support, seen before the commit ° |
+| BM3 | LE11: stress in z at (1, 0, 0) = −105 MPa | 1.5 % | NGSolve, axisymmetric: −105.669: 1 % | the target is 0.6 % from the converged value ° |
+| BM4 | T4: temperature at (0.6, 0.2) = 18.25 | 0.2 % | series 18.2538: 0.1 % | target of four digits ° |
+| BM5 | FV32: six frequencies | 0.15 % | NGSolve, order 10: 0.15 %, all from above | T6 of this size, error of the order 4 ° |
+| BM6 | the references of NGSolve can be repeated | — | 1e-5; LE10 1e-3 | repeating the same calculation; LE10 changes with the order ° |
+| BM7 | conduction on the same irregular T10 mesh in CalculiX, with a flux and with convection | — | 2e-6 (its output has seven digits); 2e-3 with convection | seven digits in its files; three points per face ° |
+| BM8 | frequencies on that mesh in CalculiX | — | 2e-3; 2e-6 with its rule for the mass | its rule for the mass has four points ° |
+
+° The repository's own check found this reason missing; it was written after the runs. The limit is the one of the commit.
 
 BM7, BM8: CalculiX integrates film terms with three points per face and the mass of ten-node tetrahedra with four points (found while writing: with four points for the mass the frequencies agree, with an exact one they do not).
 

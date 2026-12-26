@@ -13,7 +13,7 @@ Sınıf 3 deneysel doğrulama anlamına gelmez: referans kapalı biçim, ikinci 
 
 | Paket | Konu | Madde | Önce 3 / 2 / 1 / 0 | Şimdi 3 / 2 / 1 / 0 |
 |:---|:---|---:|:---:|:---:|
-| [WP01](#wp01) | Spektral mekanik ve modal analiz | 71 | 13 / 16 / 6 / 36 | 50 / 8 / 2 / 11 |
+| [WP01](#wp01) | Spektral mekanik ve modal analiz | 71 | 13 / 16 / 6 / 36 | 51 / 8 / 2 / 10 |
 | [WP02](#wp02) | Rezonans ve frekans alanı | 52 | 1 / 7 / 6 / 38 | 43 / 7 / 0 / 2 |
 | [WP03](#wp03) | Sönüm | 22 | 0 / 4 / 7 / 11 | 19 / 3 / 0 / 0 |
 | [WP04](#wp04) | Zaman alanı ve doğrusal olmayan dinamik | 46 | 0 / 3 / 3 / 40 | 27 / 6 / 1 / 12 |
@@ -25,9 +25,9 @@ Sınıf 3 deneysel doğrulama anlamına gelmez: referans kapalı biçim, ikinci 
 | [WP10](#wp10) | Kompozit ve sandviç | 30 | 1 / 4 / 3 / 22 | 1 / 4 / 3 / 22 |
 | [WP11](#wp11) | Dinamik metamalzeme | 23 | 0 / 0 / 0 / 23 | 14 / 4 / 1 / 4 |
 | [WP12](#wp12) | Dinamik topoloji optimizasyonu | 30 | 5 / 9 / 2 / 14 | 11 / 8 / 1 / 10 |
-| [WP13](#wp13) | Genel ağda üretilebilirlik | 17 | 4 / 8 / 1 / 4 | 4 / 8 / 1 / 4 |
-| [WP14](#wp14) | Başarım | 45 | 4 / 6 / 3 / 32 | 4 / 6 / 3 / 32 |
-| [WP15](#wp15) | Doğrulama ve validasyon | 66 | 15 / 6 / 5 / 40 | 15 / 6 / 5 / 40 |
+| [WP13](#wp13) | Genel ağda üretilebilirlik | 17 | 4 / 8 / 1 / 4 | 4 / 9 / 1 / 3 |
+| [WP14](#wp14) | Başarım | 45 | 4 / 6 / 3 / 32 | 5 / 6 / 3 / 31 |
+| [WP15](#wp15) | Doğrulama ve validasyon | 66 | 15 / 6 / 5 / 40 | 18 / 6 / 4 / 38 |
 | [WP16](#wp16) | Bilimsel güvence, YKN, Uncertis | 13 | 0 / 3 / 0 / 10 | 0 / 3 / 0 / 10 |
 | [WP17](#wp17) | Demonstrasyonlar | 21 | 0 / 0 / 0 / 21 | 5 / 1 / 0 / 15 |
 | [EK](#ek) | Kütle, atalet, momentum ve dönme (programa ek istek) | 13 | 0 / 3 / 0 / 10 | 12 / 1 / 0 / 0 |
@@ -68,7 +68,7 @@ Spektral mekanik ve modal analiz.
 | Lanczos. | 3 | 3 | `fem/modal.py:lowest_modes` | `test_modal.py` | — | ARPACK, tek vektör |
 | Arnoldi. | 0 | 3 | `solvers/polynomial_eigen.py:quadratic_modes_near` | `test_polynomial_eigen.py` | DY5 | kopyaları tamamlayan ikinci koşuyla |
 | Shift-and-invert. | 3 | 3 | `solvers/eigen.py:shift_invert_modes` | `test_eigen.py` | — | — |
-| LOBPCG. | 0 | 0 | — | — | — | — |
+| LOBPCG. | 0 | 3 | `fem/mesh/iterative.py:modes_with_multigrid` | `test_multigrid.py` | GA6 | genel ağlarda, çokluağlı önkoşulla; tutulmuş ve serbest cisim |
 | Block Krylov methods. | 0 | 0 | — | — | — | — |
 | Jacobi–Davidson. | 0 | 0 | — | — | — | — |
 | Subspace iteration. | 0 | 0 | — | — | — | — |
@@ -549,7 +549,7 @@ Genel ağda üretilebilirlik.
 | Casting constraints. | 2 | 2 | `design/manufacturing.py:Casting` | `test_manufacturing.py` | — | — |
 | Manufacturing tolerances. | 0 | 0 | — | — | — | — |
 | Stress singularity treatment. | 2 | 2 | `optimization/stress_singularity.py:assess_peak` | `test_stress_singularity.py` | — | — |
-| Adaptive remeshing. | 0 | 0 | — | — | — | — |
+| Adaptive remeshing. | 0 | 2 | `fem/mesh/recovery.py:adapt` | `test_mesh_recovery.py` | GA5 | durağan doğrusal analizde; tasarım döngüsünün içinde değil |
 | Level-set methods. | 0 | 0 | — | — | — | — |
 | Body-fitted reanalysis. | 2 | 2 | `post/verify.py:reverify` | `test_post_verify.py` | — | durağan |
 | Shape optimization after topology optimization. | 0 | 0 | — | — | — | — |
@@ -564,7 +564,7 @@ Başarım.
 | Sparse assembly optimization. | 3 | 3 | `fem/mesh/assembly.py:Pattern` | `test_mesh_assembly.py` | — | — |
 | Element batching. | 3 | 3 | `fem/mesh/kernels.py:btcb` | `test_element_products.py` | — | — |
 | Vectorized constitutive updates. | 3 | 3 | `core/conformance.py:check_law` | `test_conformance.py` | — | — |
-| Algebraic multigrid. | 0 | 0 | — | — | — | — |
+| Algebraic multigrid. | 0 | 3 | `solvers/amg.py:SmoothedAggregation` | `test_multigrid.py` | GA6 | 980 100 bilinmeyene kadar; ince duvarlarda yineleme sayısı artar |
 | Geometric multigrid. | 2 | 2 | `solvers/gmg.py:GMGSolver` | `test_gmg.py` | — | — |
 | Domain decomposition. | 0 | 0 | — | — | — | — |
 | Additive Schwarz. | 0 | 0 | — | — | — | — |
@@ -628,7 +628,7 @@ Doğrulama ve validasyon.
 | Fracture mechanics solutions. | 2 | 2 | `fem/mesh/jintegral.py:domain_integrals` | `test_jintegral.py` | — | — |
 | Klasik yorulma ve çatlak büyümesi çözümleri. | 0 | 0 | — | — | — | — |
 | Abaqus. | 0 | 0 | — | — | — | — |
-| CalculiX. | 0 | 0 | — | — | — | — |
+| CalculiX. | 0 | 3 | `tests/toporlogy/_calculix.py:` | `test_mesh_model.py`<br>`test_mesh_files.py`<br>`test_fe_benchmarks.py` | GA4 | aynı ağda yer değiştirme, tepki, sıcaklık, frekans |
 | Code_Aster. | 0 | 0 | — | — | — | — |
 | OpenSees. | 0 | 0 | — | — | — | — |
 | NEML. | 3 | 3 | `tests/toporlogy/test_neml_crosscheck.py:` | `test_neml_crosscheck.py` | — | bünye yasaları |
@@ -638,7 +638,7 @@ Doğrulama ve validasyon.
 | PETSc. | 0 | 0 | — | — | — | — |
 | FEniCSx. | 0 | 0 | — | — | — | — |
 | MOOSE. | 0 | 0 | — | — | — | — |
-| Diğer uygun bilimsel açık kaynak yazılımlar. | 0 | 0 | — | — | — | — |
+| Diğer uygun bilimsel açık kaynak yazılımlar. | 0 | 3 | `tests/toporlogy/_ngsolve_benchmarks.py:` | `test_fe_benchmarks.py` | GA10 | NGSolve, 5–10. derece elemanlarla yakınsamış değerler |
 | Özfrekanslar ve mod şekilleri. | 2 | 2 | `tests/toporlogy/test_shell_crosscheck.py:` | `test_shell_crosscheck.py`<br>`test_modal.py` | — | kabuk frekansı pyfe3d ile %0,02 |
 | Sönümlü sistemler. | 0 | 0 | — | — | — | — |
 | FRF eğrileri. | 0 | 0 | — | — | — | — |
@@ -650,7 +650,7 @@ Doğrulama ve validasyon.
 | Çatlak büyümesi. | 0 | 0 | — | — | — | — |
 | Yorulma ömrü. | 0 | 0 | — | — | — | — |
 | Random vibration. | 0 | 0 | — | — | — | — |
-| NAFEMS benchmarkları. | 1 | 1 | `tests/toporlogy/test_laminated_shell.py:` | `test_laminated_shell.py` | — | R0031, durağan |
+| NAFEMS benchmarkları. | 1 | 3 | `tests/toporlogy/test_laminated_shell.py:`<br>`execution/analyse.py:run_analysis` | `test_laminated_shell.py`<br>`test_fe_benchmarks.py` | GA10 | R0031; LE1, LE10, LE11, T4, FV32 (hedefler başka programların sayfalarından) |
 | NASA teknik raporları ve erişilebilir veri setleri. | 0 | 0 | — | — | — | — |
 | Sandviç panel deneyleri. | 0 | 0 | — | — | — | — |
 | Kompozit kupon deneyleri. | 1 | 1 | `optimization/measured_data.py:` | `test_measured_data.py` | — | — |

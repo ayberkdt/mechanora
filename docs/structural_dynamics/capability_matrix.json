@@ -480,11 +480,15 @@
 "section": "1.2. Gelişmiş özdeğer çözücüleri",
 "item": "LOBPCG.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
-"note": "",
-"slice": ""
+"now": 3,
+"code": [
+"fem/mesh/iterative.py:modes_with_multigrid"
+],
+"tests": [
+"test_multigrid.py"
+],
+"note": "genel ağlarda, çokluağlı önkoşulla; tutulmuş ve serbest cisim",
+"slice": "GA6"
 },
 {
 "wp": "WP01",
@@ -6217,11 +6221,15 @@
 "section": "",
 "item": "Adaptive remeshing.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
-"note": "",
-"slice": ""
+"now": 2,
+"code": [
+"fem/mesh/recovery.py:adapt"
+],
+"tests": [
+"test_mesh_recovery.py"
+],
+"note": "durağan doğrusal analizde; tasarım döngüsünün içinde değil",
+"slice": "GA5"
 },
 {
 "wp": "WP13",
@@ -6325,11 +6333,15 @@
 "section": "",
 "item": "Algebraic multigrid.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
-"note": "",
-"slice": ""
+"now": 3,
+"code": [
+"solvers/amg.py:SmoothedAggregation"
+],
+"tests": [
+"test_multigrid.py"
+],
+"note": "980 100 bilinmeyene kadar; ince duvarlarda yineleme sayısı artar",
+"slice": "GA6"
 },
 {
 "wp": "WP14",
@@ -7012,11 +7024,17 @@
 "section": "15.2. Bağımsız yazılımlarla karşılaştırma",
 "item": "CalculiX.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
-"note": "",
-"slice": ""
+"now": 3,
+"code": [
+"tests/toporlogy/_calculix.py:"
+],
+"tests": [
+"test_mesh_model.py",
+"test_mesh_files.py",
+"test_fe_benchmarks.py"
+],
+"note": "aynı ağda yer değiştirme, tepki, sıcaklık, frekans",
+"slice": "GA4"
 },
 {
 "wp": "WP15",
@@ -7134,11 +7152,15 @@
 "section": "15.2. Bağımsız yazılımlarla karşılaştırma",
 "item": "Diğer uygun bilimsel açık kaynak yazılımlar.",
 "before": 0,
-"now": 0,
-"code": [],
-"tests": [],
-"note": "",
-"slice": ""
+"now": 3,
+"code": [
+"tests/toporlogy/_ngsolve_benchmarks.py:"
+],
+"tests": [
+"test_fe_benchmarks.py"
+],
+"note": "NGSolve, 5–10. derece elemanlarla yakınsamış değerler",
+"slice": "GA10"
 },
 {
 "wp": "WP15",
@@ -7275,15 +7297,17 @@
 "section": "15.3. Deneysel validasyon",
 "item": "NAFEMS benchmarkları.",
 "before": 1,
-"now": 1,
+"now": 3,
 "code": [
-"tests/toporlogy/test_laminated_shell.py:"
+"tests/toporlogy/test_laminated_shell.py:",
+"execution/analyse.py:run_analysis"
 ],
 "tests": [
-"test_laminated_shell.py"
+"test_laminated_shell.py",
+"test_fe_benchmarks.py"
 ],
-"note": "R0031, durağan",
-"slice": ""
+"note": "R0031; LE1, LE10, LE11, T4, FV32 (hedefler başka programların sayfalarından)",
+"slice": "GA10"
 },
 {
 "wp": "WP15",

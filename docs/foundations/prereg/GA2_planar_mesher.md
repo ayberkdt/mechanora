@@ -25,11 +25,13 @@ Six drawings were meshed and looked at while the module was written (plate with 
 | PM1 | areas and side lengths of T3 (polygons) and of T6 and Q9 (arcs): exact, and the order in the arc angle | 1e-12; order 4 ± 0.3 (T6), 2 ± 0.2 (T3) | three nodes on an arc: the error of the area goes with the fourth power |
 | PM2 | 150 random drawings (star-shaped polygons with corners from 12°, rounded corners, holes, inner regions): every edge has one or two cells, edges with one cell are exactly the named sides, no angle below 28° except at corners sharper than 60°, every cell in its region, area | exact; 28°; 1e-12 | the promise of the module |
 | PM3 | sizes: no edge longer than 1.7 h, `near` reached within a factor 0.5 to 1.1 at its side, growth, wall layers, arc angle | as given | a triangle of circumradius 0.95 h has edges up to 1.65 h |
-| PM4 | two materials, named points, node sets of curved sides on the arc | exact; 1e-14 | — |
+| PM4 | two materials, named points, node sets of curved sides on the arc | exact; 1e-14 | rounding: one product and one root per node ° |
 | PM5 | thick cylinder under pressure on a quarter of a ring against Lamé: orders of the energy error for T3, T6, Q4, Q9; **control:** T6 with straight sides loses half an order | 1, 2, 1, 2 (±0.15); control below 1.7 | approximation theory; the straight side is wrong by h² and its load too |
 | PM6 | the same drawing meshed by Triangle and by gmsh, number of cells and angles; a comparison in the record, no test | — | other programs, no licence question for a table |
 | PM7 | refusals: crossing and touching boundaries, hole outside, radius that does not fit, open path, unknown name, size that asks for too many points, a path that does not close | — | — |
 | PM8 | reproducible: two runs give the same mesh bit for bit; a moved, turned and scaled drawing gives a mesh of the same quality | exact; 28° | no random numbers |
+
+° The repository's own check found this reason missing; it was written after the runs. The limit is the one of the commit.
 
 ## Result (2026-12-26)
 

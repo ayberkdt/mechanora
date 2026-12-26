@@ -27,11 +27,13 @@ Thick cylinder with four elements at three sizes, printed while writing: estimat
 | RE3 | order of the recovered stress against that of the computed one (L², thick cylinder) | at least 0.5 higher | superconvergence of the patch values |
 | RE4 | L-shaped domain with its exact singular solution (exponent 0.5445): error against unknowns, refined everywhere and adaptively, T3 and T6 | everywhere 0.27 ± 0.05; adaptive at least 0.45 and 0.9 | half the exponent; best order p/2 |
 | RE5 | wanted error 3 % and 1 %: the true error at the end | below 1.2 times the wanted one | effectivity |
-| RE6 | hole in a wide plate with the exact tractions around it: stress at the hole 3.00 | 0.5 % at a wanted error of 0.5 % | Kirsch |
+| RE6 | hole in a wide plate with the exact tractions around it: stress at the hole 3.00 | 0.5 % at a wanted error of 0.5 % | Kirsch is exact for an infinite plate with these tractions; the wanted error is the choice ° |
 | RE7 | goal: mean displacement of the loaded face of the L: estimated against true error (fine mesh), T3 and T6 | within a factor 2, sign right | the estimate needs both solutions |
 | RE8 | sharp inner corner: note that the stress grows, with the corner's place; the same part with a fillet: no note | — | — |
 | RE9 | solid of one size: a lug with a bore refined as a whole reaches 8 % | — | the path for meshers without a size field |
 | RE10 | refusals | — | — |
+
+° The repository's own check found this reason missing; it was written after the runs. The limit is the one of the commit.
 
 ## Result
 

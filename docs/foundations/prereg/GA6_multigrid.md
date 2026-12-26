@@ -25,12 +25,14 @@ Iterations seen while writing (block 2 : 1 : 1, one end held, the other pulled d
 | MG1 | the cycle is symmetric (x·Cy = y·Cx) and positive; every level holds the rigid motions: ‖P B_c − B‖ in the rows that are free, also with flat cells | 1e-10; 1e-9 | needed by the method |
 | MG2 | same displacements as the direct solver: T3, T6, Q4, Q9, T4, T10, H8, two load cases (one with a prescribed displacement) | 1e-8 of the largest | rtol 1e-10 in energy |
 | MG3 | iterations with the size: T10 and H8 blocks of three sizes | at most 25 and at most 4 more from the smallest to the largest | independence of the size |
-| MG4 | connections: tied parts with meshes that do not fit, a rigid and a soft reference point, a sector with cyclic symmetry, a tightened bolt, springs: same as direct; iterations | 1e-7; at most 60 | — |
+| MG4 | connections: tied parts with meshes that do not fit, a rigid and a soft reference point, a sector with cyclic symmetry, a tightened bolt, springs: same as direct; iterations | 1e-7; at most 60 | iteration to 1e-10 times the condition of small models; 60 is a choice ° |
 | MG5 | flat cells 1 : 20 (H8 and T10), plate of two layers | at most 60 iterations | the measures for flat cells |
 | MG6 | patch test on 180 000 unknowns, irregular T10 mesh: displacement prescribed on the whole surface, linear field | 1e-8 | a check at a size where no direct solver is asked |
-| MG7 | natural frequencies: held and free body, against the direct way; shapes orthogonal | 1e-7; 1e-8 | — |
-| MG8 | assembly: against a plain sum of triplets, all elements, scalar and rectangular blocks | 1e-14 relative | — |
+| MG7 | natural frequencies: held and free body, against the direct way; shapes orthogonal | 1e-7; 1e-8 | iteration: eigenvalues have the square of the error of the shapes ° |
+| MG8 | assembly: against a plain sum of triplets, all elements, scalar and rectangular blocks | 1e-14 relative | rounding: the order of the sums differs ° |
 | MG9 | refusals: indefinite matrix, too few iterations, wrong sizes; `auto` goes back to the direct solver and says so | — | — |
+
+° The repository's own check found this reason missing; it was written after the runs. The limit is the one of the commit.
 
 ## Result
 

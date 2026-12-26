@@ -33,10 +33,12 @@ Balls, a block with a bore and four swept drawings were meshed and their volumes
 | SM5 | volume of a ball: order with the size for T4 and T10 | 2 ± 0.3; above 3 | chords; T10 surfaces are not aligned with anything |
 | SM6 | thick sphere under pressure inside against Lamé, T10: displacement on both surfaces | 0.5 % at 5 cells through the wall | quadratic cells |
 | SM7 | shapes: distance against a dense sample of the surface (exact ones), signs, no pair of 20 000 points violates the distance bound, volume | 2 × sample spacing; 1 + 1e-9; 1 % of a voxel count | definition of the interface |
-| SM8 | triangle surfaces: against the exact box and ball, and against brute force over all triangles with the winding number for five random concave surfaces | 1e-12; 1e-10 | — |
+| SM8 | triangle surfaces: against the exact box and ball, and against brute force over all triangles with the winding number for five random concave surfaces | 1e-12; 1e-10 | rounding: closed shapes; sums over all triangles for the winding number ° |
 | SM9 | refusals: bricks on the axis, a drawing across it, wrong cells, thin wall, no box, open surface | — | — |
-| SM10 | `Outline.sdf` against a dense sample for drawings with arcs, slots and holes | as SM7 | — |
+| SM10 | `Outline.sdf` against a dense sample for drawings with arcs, slots and holes | as SM7 | definition of the interface, see SM7 ° |
 | SM11 | (added after the first run) edges and corners after the stuffing (`fem/mesh/creases.py`): four bodies with plane faces, turned against the lattice: facets on a face, volume; the round edges of a cylinder with T10; 24 random bodies: conforming, cells, nodes on the surface | more than 98.5 %; 1e-3; 2e-4; shape number 0.12 | faces that the mesh must meet; the smallest shape number that the method accepts |
+
+° The repository's own check found this reason missing; it was written after the runs. The limit is the one of the commit.
 
 ## Result (2026-12-26)
 

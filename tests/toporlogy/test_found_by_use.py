@@ -245,6 +245,18 @@ def test_fu8_spin_about_any_axis_and_a_pin_on_part_of_a_bore():
     assert any("not symmetric" in n for n in upper.notes)
 
 
+def test_fu8_totals_of_forces():
+    """A total force and moment stay what the user wrote, with a thickness and on a set of nodes."""
+    m = rectangle(6, 3, 2.0, 1.0, "T6")
+    m.node_sets["three"] = m.node_sets["right"][:3]
+    s = ElasticModel(m, STEEL, thickness=0.3).fix("left").force("right", [3.0, -2.0], [0.7], about=[2.0, 0.0])
+    s = s.force("three", [3.0, -2.0], case="nodes").traction("right", [1.0, 0.0], case="traction").solve()
+    F, M = s.reaction("left", "load", [2.0, 0.0])
+    assert np.allclose(F, [-3.0, 2.0], rtol=1e-9) and np.allclose(M, -0.7, rtol=1e-9)
+    assert np.allclose(s.reaction("left", "nodes")[0], [-3.0, 2.0], rtol=1e-9)
+    assert np.allclose(s.reaction("left", "traction")[0], [-0.3, 0.0], atol=1e-12)
+
+
 def test_fu8_water_stands_up():
     """Pressure of water on the wall x = 2 up to z = 1.2: the depth is along the last axis, or along any direction."""
     m = box(4, 2, 6, 2.0, 1.0, 1.5, "T10")

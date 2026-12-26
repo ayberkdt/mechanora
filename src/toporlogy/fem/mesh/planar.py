@@ -288,8 +288,9 @@ def _unit(o: Outline) -> tuple[Outline, np.ndarray, float]:
         a, b, turn = at(s.a), at(s.b), _rounded(s.turn)
         centre = None if s.centre is None else at(s.centre)
         if centre is not None and np.hypot(b[0] - a[0], b[1] - a[1]) > 1e-6 and abs(turn) < 2.0 * np.pi - 1e-3:
-            k = 0.5 / np.tan(turn / 2.0) if turn else 0.0
-            centre = ((a[0] + b[0]) / 2.0 - k * (b[1] - a[1]), (a[1] + b[1]) / 2.0 + k * (b[0] - a[0])) if turn else None
+            k = 0.5 / np.tan(turn / 2.0) if turn else np.nan
+            x, y = (a[0] + b[0]) / 2.0 - k * (b[1] - a[1]), (a[1] + b[1]) / 2.0 + k * (b[0] - a[0])
+            centre = (x, y) if turn else None                                       # too flat for the digits: a line
         new = replace(s, a=a, b=b, centre=centre, turn=turn)
         return replace(new, arcs=tuple(side(p) for p in s.arcs)) if isinstance(new, Curve) and isinstance(s, Curve) \
             else new

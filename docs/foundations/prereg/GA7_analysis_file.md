@@ -20,20 +20,22 @@ Five files were run while writing: a lug, an L-bracket with refinement, two bond
 
 ## Checks
 
-| ID | Check | Limit |
-|---|---|---|
-| AN1 | the lug from a file against the same model written in Python | 1e-12 |
-| AN2 | every kind of part (rectangle, box, drawing, extruded with height and with layers, revolved, solid, `.msh` and `.inp` file, two tied parts): reactions against the known load | 1e-8 of the load |
-| AN3 | the same part in mm, N and in m, N: stresses and displacements | 1e-9 relative |
-| AN4 | combinations with a thermal case against a solution with both loads at once: displacement, stress, energy, reactions | 1e-9 |
-| AN5 | verdicts: a bar with σ = F/A against limits 1 % above and below; a coarse mesh whose uncertainty reaches the limit; a sharp corner with and without `where` | PASS, FAIL, UNVERIFIED as expected |
-| AN6 | wrong files: each problem is named with its place, all in one message; `on:` is explained | — |
-| AN7 | written files: `results.json` holds the summary, `fields.vtu` reads back with the displacements, the numbers in the page are the numbers of the solution to 2⁻¹⁵ of the range | — |
-| AN8 | cantilever, first bending frequency against Euler–Bernoulli (length 20 h); its estimated error against a finer mesh | 1 %; factor 3 |
-| AN9 | what is noticed: linear cells, open gap, large displacement, nearly incompressible, yield, coarse mesh; nothing for a good model | — |
-| AN10 | command: exit codes 0, 1, 2; `--check` prints names and free motions | — |
-| AN11 | topology study on a drawing and on a mesh file: cells of `keep` stay 1, volume constraint met with them counted, same result when the resolved config is run again; the report shows the design | 1e-6; bits |
-| AN12 | `adapt(watch=…)`: with a singular support corner the watched fillet settles, the note still names the corner | — |
+| ID | Check | Limit | Reason for the limit |
+|---|---|---|---|
+| AN1 | the lug from a file against the same model written in Python | 1e-12 | rounding: the same operations ° |
+| AN2 | every kind of part (rectangle, box, drawing, extruded with height and with layers, revolved, solid, `.msh` and `.inp` file, two tied parts): reactions against the known load | 1e-8 of the load | rounding times the condition of the stiffness, 1e-16 · 1e7 ° |
+| AN3 | the same part in mm, N and in m, N: stresses and displacements | 1e-9 relative | rounding in two systems of units ° |
+| AN4 | combinations with a thermal case against a solution with both loads at once: displacement, stress, energy, reactions | 1e-9 | linear superposition; rounding ° |
+| AN5 | verdicts: a bar with σ = F/A against limits 1 % above and below; a coarse mesh whose uncertainty reaches the limit; a sharp corner with and without `where` | PASS, FAIL, UNVERIFIED as expected | — |
+| AN6 | wrong files: each problem is named with its place, all in one message; `on:` is explained | — | — |
+| AN7 | written files: `results.json` holds the summary, `fields.vtu` reads back with the displacements, the numbers in the page are the numbers of the solution to 2⁻¹⁵ of the range | — | — |
+| AN8 | cantilever, first bending frequency against Euler–Bernoulli (length 20 h); its estimated error against a finer mesh | 1 %; factor 3 | shear and the T6 mesh of a beam 20 h long; an estimate of the right size ° |
+| AN9 | what is noticed: linear cells, open gap, large displacement, nearly incompressible, yield, coarse mesh; nothing for a good model | — | — |
+| AN10 | command: exit codes 0, 1, 2; `--check` prints names and free motions | — | — |
+| AN11 | topology study on a drawing and on a mesh file: cells of `keep` stay 1, volume constraint met with them counted, same result when the resolved config is run again; the report shows the design | 1e-6; bits | bisection of the volume multiplier; the same operations ° |
+| AN12 | `adapt(watch=…)`: with a singular support corner the watched fillet settles, the note still names the corner | — | — |
+
+° The repository's own check found this reason missing; it was written after the runs. The limit is the one of the commit.
 
 ## Additions after the first run (written before AN13 and AN14 ran as tests)
 

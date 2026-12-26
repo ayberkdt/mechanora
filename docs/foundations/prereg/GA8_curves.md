@@ -24,11 +24,13 @@ Arcs for an ellipse 2 : 1 at a distance of 1e-3, 1e-4, 1e-5, 1e-6: 40, 72, 160, 
 |---|---|---|---|
 | CU1 | three ellipses (2 : 1, circle, 1 : 10 turned by 65°): distance of 20 000 exact points; area; length against the elliptic integral; directions where arcs meet | 1.1e-6 of the size; 2e-6; 2e-6; 1e-5 | the distance is held at 11 points of each piece |
 | CU2 | pieces of equal length: order of the distance | 3 ± 0.2 | theory of biarcs |
-| CU3 | splines: pass through the points, directions at the ends, against SciPy's spline, closed without a corner, reversed | 1e-12; 1e-5; 1.1e-6 | — |
-| CU4 | quarter ring of LE1 with T3, T6, Q4, Q9: nodes on the ellipses; the joints of the arcs make no edges; area; same mesh in m and mm | 2e-6; fewer than a quarter of the arcs; 2e-4 (T3: 1 %) | — |
+| CU3 | splines: pass through the points, directions at the ends, against SciPy's spline, closed without a corner, reversed | 1e-12; 1e-5; 1.1e-6 | rounding; differences of two close points; the tolerance 1e-6 of the chain of arcs ° |
+| CU4 | quarter ring of LE1 with T3, T6, Q4, Q9: nodes on the ellipses; the joints of the arcs make no edges; area; same mesh in m and mm | 2e-6; fewer than a quarter of the arcs; 2e-4 (T3: 1 %) | tolerance 1e-6 of the chain; the quarter is a choice; T3 cuts the chords: (h/r)²/8 ° |
 | CU5 | elliptic hole in a wide plate, axis across the load 2 and 0.5 times the other: stress 1 + 2a/b (Inglis) | 1 % | plate 40 times the hole |
-| CU6 | spheroid by revolution, elliptic cylinder of tetrahedra, wall of a nozzle, a lens with tips of 26° | 1e-5; 2e-3 of the volume; no fold; 27° away from the tips | — |
+| CU6 | spheroid by revolution, elliptic cylinder of tetrahedra, wall of a nozzle, a lens with tips of 26° | 1e-5; 2e-3 of the volume; no fold; 27° away from the tips | tolerance of the chain; T10 of this size on curved faces (SM5) ° |
 | CU7 | files; refusals: point off the ellipse, wrong keys, points on each other, corner in a curve, crossing | — | — |
+
+° The repository's own check found this reason missing; it was written after the runs. The limit is the one of the commit.
 
 ## Result
 

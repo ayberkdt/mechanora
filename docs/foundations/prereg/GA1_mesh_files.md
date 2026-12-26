@@ -24,11 +24,13 @@ The reference files were written by gmsh 5.0.0 (`tests/toporlogy/data/gmsh/write
 | MF2 | write and read, `.msh` and `.inp`, seven elements, with regions, facet sets, node sets: everything equal | bit for bit | shortest text that reads back to the same number |
 | MF3 | a file in Abaqus form written by hand (sets with `GENERATE`, sets of sets, continued lines, comments, surfaces on elements and on sets, midside nodes in Abaqus order, one cell left-handed): sets, volume, outward area vector of the surface | exact; 1e-14 | small numbers |
 | MF4 | a mesh from gmsh solved against the exact field: linear displacement on T6 with curved sides and on T10, pressure on a named boundary has the resultant of the closed formula | 1e-10; 1e-10 | patch test; condition number of a small mesh |
-| MF5 | what gmsh reads from a file of this library (cells, volume, names), run where gmsh is installed; **otherwise NOT VERIFIED** | equal; 1e-12 | as MF1 |
-| MF6 | `.vtu` with quadratic cells read by VTK: volume of the cells, position of the midside nodes; run where VTK is installed | 1e-12 | as MF1 |
+| MF5 | what gmsh reads from a file of this library (cells, volume, names), run where gmsh is installed; **otherwise NOT VERIFIED** | equal; 1e-12 | rounding, see MF1 ° |
+| MF6 | `.vtu` with quadratic cells read by VTK: volume of the cells, position of the midside nodes; run where VTK is installed | 1e-12 | rounding, see MF1 ° |
 | MF8 | the `.inp` file solved by CalculiX 2.21 (another team's code): T4, T10 and H8, a named node set held, pressure on a named surface; all displacements; run where `ccx` is installed; **otherwise NOT VERIFIED** | 1e-5 | the program prints seven digits; same elements and, for T10, the same four integration points |
 | MF7 | refusals: mixed cells, Q8, shell, binary, unknown node, unknown set, facet of no cell, two regions, format 4.0, `*INCLUDE`, a point count that does not fit; a file without groups gives the entity names | — | — |
 | MF9 | (added after the first run) the outward side of a curved facet at every quadrature point, on the two bores and on one side bent far into its triangle | sign everywhere; 1e-14 | see the result |
+
+° The repository's own check found this reason missing; it was written after the runs. The limit is the one of the commit.
 
 ## Result (2026-12-26)
 
