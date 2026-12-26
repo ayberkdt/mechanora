@@ -65,5 +65,36 @@
   "test": "DY20, constants of second order",
   "solves": 1172,
   "seconds": 99.6
+ },
+ {
+  "tol": 0.02,
+  "test": "slope only",
+  "solves": 10852,
+  "slope": 3.962145971790783,
+  "seconds": 494.0
+ },
+ {
+  "tol": 0.01,
+  "test": "present, phase where waves are slow",
+  "solves": 171,
+  "below": 76,
+  "above": 95,
+  "interval": [
+   2.5280306548680196,
+   3.76047062754509
+  ],
+  "seconds": 10.7
+ },
+ {
+  "tol": 0.01,
+  "test": "present, phase spread evenly",
+  "solves": 296,
+  "below": 154,
+  "above": 142,
+  "interval": [
+   2.5280306548680196,
+   3.7604704663648674
+  ],
+  "seconds": 9.4
  }
 ]

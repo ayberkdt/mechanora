@@ -11,6 +11,21 @@ left out, and the intervals are split until the largest value is known to ``rtol
 (:mod:`toporlogy.solvers.enclosure`). A sweep of any density cannot do that: with a loss factor of 1e-3 a peak is as
 wide as one thousandth of its frequency, and a sampled maximum between two samples may be any fraction of the true one.
 
+**With a modulus that scatters** (:func:`scattered_peak`). If the modulus of the whole structure is s times the nominal
+one, s₋ ≤ s ≤ s₊, and the loss factor or the damping ratios do not depend on the frequency, then ::
+
+    H(ω; s) = C [s(1 + iη)K − ω²M]⁻¹B = H(ω/√s; 1)/s,
+
+and a scatter of the modulus is a wider band of the nominal structure. With ω′ = ω/√s the response ωⁿ|H| is
+s^{n/2−1}·ω′ⁿ|H(ω′)|, n = 0, 1, 2 for displacement, velocity, acceleration, and for a given ω′ it is largest for the
+smallest s that keeps ω = ω′√s in the band: s₋, or (ω₋/ω′)² below ω₋/√s₋. So the largest value over all s is the larger
+one of two proven maxima of the nominal structure ::
+
+    s₋^{n/2−1} · max of ω′ⁿ|H| over [ω₋, ω₊]/√s₋        and        ω₋^{n−2} · max of ω′²|H| over [ω₋/√s₊, ω₋/√s₋].
+
+For the acceleration both have the factor one. A scatter of ±10 % widens a band by about 5 % at each end; if this lets a
+resonance in, the worst case is its peak, however rare it may be.
+
 **Half power.** The width between the two frequencies at which the response is 1/√2 of its peak gives the damping:
 with y = (ω₂² − ω₁²)/(ω₂² + ω₁²), structural damping has η = y exactly, viscous damping ζ = sin(½ atan y)
 (:func:`damping_from_width`); the usual (ω₂ − ω₁)/ω is the limit of both for light damping. Close resonances spoil the
@@ -29,12 +44,14 @@ from typing import Any
 import numpy as np
 import scipy.optimize as sopt
 
+from toporlogy.core.damping import StructuralLoss
 from toporlogy.fem.frequency_response import FrequencyResponse, ModalExpansion
 from toporlogy.references import cite
 from toporlogy.solvers.enclosure import Arc, BandMaximum, largest_over
 from toporlogy.solvers.nonlinear_eigen import DampedPoles, damped_poles, zeros_near
 
-__all__ = ["ORDERS", "ResonanceReport", "band_peak", "damping_from_width", "half_power", "resonances", "separation"]
+__all__ = ["ORDERS", "ResonanceReport", "ScatteredPeak", "band_peak", "damping_from_width", "half_power", "resonances",
+           "scattered_peak", "separation"]
 
 ORDERS = {"displacement": 0, "velocity": 1, "acceleration": 2}
 
@@ -77,26 +94,84 @@ def band_peak(fr: FrequencyResponse, forces: Any, places: Any, lo: float, hi: fl
         raise ValueError(f"kind: one of {sorted(ORDERS)}")
     if not 0.0 < lo < hi:
         raise ValueError("0 < lo < hi is required")
-    rigid = np.zeros((1, 1))
-    if base is not None:
-        if forces is not None:
-            raise ValueError("give forces or a moving base")
-        forces, rigid = fr.moving_base(base, places)
-        rigid = rigid if kind == "acceleration" else 0.0 * rigid
+    forces, rigid = _loaded(fr, forces, places, base)
+    return _largest(fr, forces, places, lo, hi, ORDERS[kind], rigid if kind == "acceleration" else 0.0 * rigid, k,
+                    corrections, rtol)
+
+
+def _loaded(fr: FrequencyResponse, forces: Any, places: Any, base: Any) -> tuple[Any, np.ndarray]:
+    """(forces, acceleration of the places with the supports): a moving base as a load."""
+    if base is None:
+        return forces, np.zeros((1, 1))
+    if forces is not None:
+        raise ValueError("give forces or a moving base")
+    return fr.moving_base(base, places)
+
+
+def _largest(fr: FrequencyResponse, forces: Any, places: Any, lo: float, hi: float, order: int, rigid: np.ndarray,
+             k: int | None, corrections: int, rtol: float) -> BandMaximum:
+    """Largest ω^order |H(ω)| + ``rigid`` between ``lo`` and ``hi``, enclosed."""
     if fr.coupled:
         small = fr.reduced(forces, places, lo, hi, 0.1 * rtol, k)
         if not small.proven:
             raise ValueError("a part has no damping at all: the largest response has no bound; give it a small loss "
                              "factor")
-        return small.largest(ORDERS[kind], rtol, rigid)
+        return small.largest(order, rtol, rigid)
     n = _enough(fr, hi, 2.0, k)
     e = fr.expansion(forces, places, n, min(corrections, 1) if fr.ratios is not None else corrections)
     _check_damped(fr, lo, hi)
 
     def on(a: np.ndarray, b: np.ndarray) -> tuple[Arc, np.ndarray]:
-        f, out = e.arc(a, b, ORDERS[kind])
+        f, out = e.arc(a, b, order)
         return f + rigid[:, :, None], out
     return largest_over(on, lo, hi, rtol, _guesses(fr, e))
+
+
+@dataclass(frozen=True)
+class ScatteredPeak:
+    """The largest response of a band, for any modulus between two multiples of the nominal one, lies between ``lower``
+    and ``upper``: ``value`` was found at the circular frequency ``at`` with ``scale`` times the modulus; ``nominal``:
+    the enclosure (lower, upper) for the nominal modulus."""
+
+    value: float
+    at: float
+    scale: float
+    lower: float
+    upper: float
+    nominal: tuple[float, float]
+
+
+def scattered_peak(fr: FrequencyResponse, forces: Any, places: Any, lo: float, hi: float, scatter: tuple[float, float],
+                   kind: str = "displacement", k: int | None = None, corrections: int = 2, rtol: float = 1e-4,
+                   base: Any = None) -> ScatteredPeak:
+    """:func:`band_peak` for the worst modulus between ``scatter[0]`` and ``scatter[1]`` times the nominal one, the same
+    factor for the whole structure (module notes). The damping has to be loss factors or damping ratios of the modes
+    that do not depend on the frequency."""
+    a, b = (float(v) for v in scatter)
+    if not 0.0 < a <= 1.0 <= b:
+        raise ValueError("scatter: two multiples of the modulus around 1, the smaller one first")
+    if fr.ratios is None and (fr.alpha or fr.viscous is not None or not all(
+            g is None or isinstance(g, StructuralLoss) for _, g in fr.parts)):
+        raise ValueError("with this damping another modulus is not another frequency: loss factors (StructuralLoss) or "
+                         "damping ratios are required")
+    nominal = band_peak(fr, forces, places, lo, hi, kind, k, corrections, rtol, base)
+    n = ORDERS[kind]
+    load, rigid = _loaded(fr, forces, places, base)
+    rest = rigid if kind == "acceleration" else 0.0 * rigid
+    found = []
+    if n == 2:                                                                           # the scale drops out: one band
+        p = _largest(fr, load, places, lo / math.sqrt(b), hi / math.sqrt(a), 2, rest, k, corrections, rtol)
+        s = min(max((lo / p.at) ** 2, a), b)
+        found.append((1.0, p, s))
+    else:
+        p = _largest(fr, load, places, lo / math.sqrt(a), hi / math.sqrt(a), n, rest, k, corrections, rtol)
+        found.append((a ** (0.5 * n - 1.0), p, a))
+        if b > a:
+            p = _largest(fr, load, places, lo / math.sqrt(b), lo / math.sqrt(a), 2, rest, k, corrections, rtol)
+            found.append((lo ** (n - 2.0), p, (lo / p.at) ** 2))
+    c, p, s = max(found, key=lambda f: f[0] * f[1].value)
+    return ScatteredPeak(c * p.value, p.at * math.sqrt(s), s, max(f[0] * f[1].lower for f in found),
+                         max(f[0] * f[1].upper for f in found), (nominal.lower, nominal.upper))
 
 
 def _guesses(fr: FrequencyResponse, e: ModalExpansion) -> np.ndarray:
