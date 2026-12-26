@@ -82,6 +82,12 @@
    "symbol": "toporlogy.fem.mesh.model.ElasticModel.check_motions"
   },
   {
+   "symbol": "toporlogy.fem.mesh.model.ElasticModel.check_constraints"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.model.ElasticModel.supports"
+  },
+  {
    "symbol": "toporlogy.fem.mesh.model.ElasticModel.solve"
   },
   {

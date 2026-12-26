@@ -76,6 +76,12 @@
    "symbol": "toporlogy.fem.mesh.model.ElasticModel.check_motions"
   },
   {
+   "symbol": "toporlogy.fem.mesh.model.ElasticModel.check_constraints"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.model.ElasticModel.supports"
+  },
+  {
    "symbol": "toporlogy.fem.mesh.model.ElasticModel.solve"
   },
   {
@@ -92,12 +98,6 @@
   },
   {
    "symbol": "toporlogy.fem.mesh.files.read_mesh"
-  },
-  {
-   "symbol": "toporlogy.fem.mesh.files.read_mesh_file"
-  },
-  {
-   "symbol": "toporlogy.fem.mesh.files.write_mesh"
   }
  ],
  "citations": [
