@@ -359,10 +359,11 @@ class MediumGap(BandGap):
 
 class PixelMedium:
     """``E``, ``rho`` (n₁, …, n_d) moduli and densities of the pixels of one cell, both 0 in a hole; ``law``: elasticity
-    of modulus one in Voigt's order, or a number (tensor) for a scalar wave div(E∇u) + ω²ρu = 0; ``lattice`` (d, d): the
-    vectors along which the axes of the arrays run, default the unit square or cube."""
+    of modulus one in Voigt's order, or a number (tensor) for a scalar wave div(E∇u) + ω²ρu = 0; a list of laws if the
+    materials differ in more than their modulus, with ``which`` (n₁, …, n_d), the number of the law of every pixel;
+    ``lattice`` (d, d): the vectors along which the axes of the arrays run, default the unit square or cube."""
 
-    def __init__(self, E: Any, rho: Any, law: Any, lattice: Any = None) -> None:
+    def __init__(self, E: Any, rho: Any, law: Any, lattice: Any = None, which: Any = None) -> None:
         self.E, self.rho = np.asarray(E, float), np.asarray(rho, float)
         self.dim = self.E.ndim
         if self.dim not in (2, 3) or self.rho.shape != self.E.shape:
@@ -371,15 +372,20 @@ class PixelMedium:
         if not (np.isfinite(self.E).all() and np.isfinite(self.rho).all() and ((self.E > 0.0) == solid).all()
                 and (self.E >= 0.0).all() and (self.rho >= 0.0).all() and solid.any()):
             raise ValueError("E and rho: finite, positive together or 0 together (a hole)")
-        self.law = _law(law, self.dim)
+        given = list(law) if which is not None else [law]
+        self.laws = [_law(c, self.dim) for c in given]
+        self.which = np.zeros(self.E.shape, np.int64) if which is None else np.asarray(which, np.int64)
+        if len({len(c) for c in self.laws}) != 1 or self.which.shape != self.E.shape or not (
+                (self.which >= 0) & (self.which < len(self.laws))).all():
+            raise ValueError("which: the number of a law of the list for every pixel, all laws of one kind")
         self.lattice = np.eye(self.dim) if lattice is None else np.asarray(lattice, float)
         if self.lattice.shape != (self.dim,) * 2 or not abs(np.linalg.det(self.lattice)) > 0.0:
             raise ValueError(f"lattice: {self.dim} independent vectors")
         self.sides = self.lattice / np.array(self.E.shape)[:, None]
-        self.ncomp = 1 if len(self.law) == self.dim else self.dim
+        self.ncomp = 1 if len(self.laws[0]) == self.dim else self.dim
         self._on = np.flatnonzero(solid.ravel())
-        self._pairs, kind = np.unique(np.stack([self.E.ravel()[self._on], self.rho.ravel()[self._on]], 1), axis=0,
-                                      return_inverse=True)
+        every = np.stack([a.ravel()[self._on] for a in (self.E, self.rho, self.which.astype(float))], axis=1)
+        self._materials, kind = np.unique(every, axis=0, return_inverse=True)
         self._kind = kind.ravel()
         self._corner: np.ndarray | None = None
         self._layouts: dict[Any, PhaseFamily] = {}
@@ -395,12 +401,12 @@ class PixelMedium:
             I = np.stack([a.ravel() for a in np.meshgrid(*map(np.arange, n), indexing="ij")], axis=1)
             ends = np.array(list(itertools.product((0, 1), repeat=dim)))
             cells = np.ravel_multi_index(tuple(np.moveaxis(I[:, None] + ends, 2, 0)), tuple(n + 1))
-            K, M, _ = _conforming_element(self.law, self.sides, 1)
+            one = [_conforming_element(c, self.sides, 1) for c in self.laws]
+            K, M = (np.stack([e[i] for e in one]) for i in (0, 1))
             solid = self.rho.ravel() > 0.0                                        # a hole takes any change of the phase
             E = np.where(solid, self.E.ravel(), 1e-6 * self.E.max())
             rho = np.where(solid, self.rho.ravel(), self.rho.max())
-            c = PeriodicCell(grid @ self.sides, self.lattice, cells, K[None], M[None], self.ncomp,
-                             np.zeros(len(cells), np.int64), E, rho)
+            c = PeriodicCell(grid @ self.sides, self.lattice, cells, K, M, self.ncomp, self.which.ravel(), E, rho)
             self._corner = c.phase_fields()[:, cells[self._on]].reshape(dim, len(self._on), *(2,) * dim)
         return self._corner
 
@@ -408,7 +414,7 @@ class PixelMedium:
     def with_fields(self, E: Any, rho: Any) -> PixelMedium:
         """The same cell with other moduli and densities, holes at the same places; keeps the layout and the phase
         fields of this medium, which are not the best for the new one."""
-        out = PixelMedium(E, rho, self.law, self.lattice)
+        out = PixelMedium(E, rho, self.laws, self.lattice, self.which)
         if not np.array_equal(out._on, self._on):
             raise ValueError("other holes: a new medium is needed")
         out._corner, out._layouts = self._corners(), self._layouts
@@ -421,11 +427,11 @@ class PixelMedium:
         if key not in self._families:
             if "bounding" not in self._layouts:
                 self._layouts["bounding"] = self._bounding_layout()
-            el, (h2, volume), eta = bounding_element(self.law, self.sides), self._scale(), self._eta(limit)
-            inside = np.diag((np.arange(len(el.K)) < el.inner).astype(float))
-            E, rho = self._pairs.T[:, :, None, None]
-            M = rho * volume * (inside + 2.0 / (1.0 - eta[:, None, None]) * el.rest)
-            self._families[key] = self._layouts["bounding"].with_kinds(E * el.K * volume / h2, M, self._kind)
+            (h2, volume), eta, el, (E, rho) = self._scale(), self._eta(limit), self._bounds(), self._values()
+            inside = np.diag((np.arange(el[0].K.shape[0]) < el[0].inner).astype(float))
+            K, rest = np.stack([e.K for e in el]), np.stack([e.rest for e in el])
+            M = rho * volume * (inside + 2.0 / (1.0 - eta[:, None, None]) * rest)
+            self._families[key] = self._layouts["bounding"].with_kinds(E * K * volume / h2, M, self._kind)
         return self._families[key]
 
     def conforming(self, degree: int = 2) -> PhaseFamily:
@@ -433,12 +439,21 @@ class PixelMedium:
         the medium, at every phase."""
         key = ("conforming", float(degree))
         if key not in self._families:
-            K, M, nodes = _conforming_element(self.law, self.sides, int(degree))
+            one = [_conforming_element(c, self.sides, int(degree)) for c in self.laws]
             if key not in self._layouts:
-                self._layouts[key] = self._conforming_layout(nodes, int(degree))
-            E, rho = self._pairs.T[:, :, None, None]
+                self._layouts[key] = self._conforming_layout(one[0][2], int(degree))
+            E, rho = self._values()
+            K, M = (np.stack([one[int(c)][i] for c in self._materials[:, 2]]) for i in (0, 1))
             self._families[key] = self._layouts[key].with_kinds(E * K, rho * M, self._kind)
         return self._families[key]
+
+    def _values(self) -> tuple[np.ndarray, np.ndarray]:
+        """(E, ρ) of every material, to multiply its element matrices with."""
+        return self._materials[:, 0, None, None], self._materials[:, 1, None, None]
+
+    def _bounds(self) -> list[BoundingElement]:
+        """The unit element of every material."""
+        return [bounding_element(self.laws[int(c)], self.sides) for c in self._materials[:, 2]]
 
     def _scale(self) -> tuple[float, float]:
         """(square of the size, volume) of a pixel."""
@@ -447,8 +462,8 @@ class PixelMedium:
 
     def _eta(self, limit: float) -> np.ndarray:
         """η of every material (module notes)."""
-        eta = np.asarray(float(limit) * bounding_element(self.law, self.sides).k0 * self._scale()[0] * self._pairs[:, 1]
-                         / self._pairs[:, 0])
+        k0 = np.array([e.k0 for e in self._bounds()])
+        eta = np.asarray(float(limit) * k0 * self._scale()[0] * self._materials[:, 1] / self._materials[:, 0])
         if not eta.max() < 0.9:
             raise ValueError(f"the pixels are too large for ω = {math.sqrt(limit):.6g}: "
                              f"{math.sqrt(eta.max() / 0.5):.2g} times as many a side would do")
@@ -513,17 +528,21 @@ class PixelMedium:
         u = layout.local(W, n)
         w, lam = np.asarray(weights, float), W.lam[:n]
 
-        def form(A: np.ndarray, c: np.ndarray) -> np.ndarray:
-            return np.asarray(np.einsum("eag,ab,ebg,g->e", u.conj(), A, u, c, optimize=True).real)
-        if limit is None:
-            K, M, _ = _conforming_element(self.law, self.sides, 2)
-            dE, dr = form(K, w), -form(M, w * lam)
-        else:
-            el, eta = bounding_element(self.law, self.sides), self._eta(limit)[self._kind]
-            E, rho = self._pairs[self._kind].T
-            rest = 2.0 * volume / (1.0 - eta) ** 2 * form(el.rest, w * lam)
-            dE = form(el.K, w) * volume / self._scale()[0] + rest * eta * rho / E
-            dr = -volume * np.einsum("eag,g->e", np.abs(u[:, :el.inner]) ** 2, w * lam) - rest
+        dE, dr = np.zeros(len(u)), np.zeros(len(u))
+
+        def form(A: np.ndarray, c: np.ndarray, on: np.ndarray) -> np.ndarray:
+            return np.asarray(np.einsum("eag,ab,ebg,g->e", u[on].conj(), A, u[on], c, optimize=True).real)
+        for i, c in enumerate(self.laws):
+            on = np.flatnonzero(self._materials[self._kind, 2] == i)
+            if limit is None:
+                K, M, _ = _conforming_element(c, self.sides, 2)
+                dE[on], dr[on] = form(K, w, on), -form(M, w * lam, on)
+                continue
+            el, eta = bounding_element(c, self.sides), self._eta(limit)[self._kind[on]]
+            E, rho, _ = self._materials[self._kind[on]].T
+            rest = 2.0 * volume / (1.0 - eta) ** 2 * form(el.rest, w * lam, on)
+            dE[on] = form(el.K, w, on) * volume / self._scale()[0] + rest * eta * rho / E
+            dr[on] = -volume * np.einsum("eag,g->e", np.abs(u[on][:, :el.inner]) ** 2, w * lam) - rest
         out = np.zeros((2, self.E.size))
         out[:, self._on] = dE, dr
         return out[0].reshape(self.E.shape), out[1].reshape(self.E.shape)
@@ -533,7 +552,7 @@ class PixelMedium:
         """Signed permutations g of the axes that map the medium onto itself, up to a translation; ω(gφ) = ω(φ) for
         them. In integers for the arrays, to ``tol`` for lattice and law."""
         out, metric = [], self.lattice @ self.lattice.T
-        stack = np.stack([self.E / self.E.max(), self.rho / self.rho.max()])
+        stack = np.stack([self.E / self.E.max(), self.rho / self.rho.max(), self.which / len(self.laws)])
         axes = tuple(range(1, self.dim + 1))
         for order in itertools.permutations(range(self.dim)):
             for signs in itertools.product((1, -1), repeat=self.dim):
@@ -544,7 +563,7 @@ class PixelMedium:
                 if turned.shape != stack.shape or np.abs(g @ metric @ g.T - metric).max() > tol * np.abs(metric).max():
                     continue
                 R = np.linalg.solve(self.lattice, g @ self.lattice).T                        # x′ = Rx for ξ′ = gξ
-                if np.abs(_turned_law(self.law, R) - self.law).max() > tol * np.abs(self.law).max():
+                if any(np.abs(_turned_law(c, R) - c).max() > tol * np.abs(c).max() for c in self.laws):
                     continue
                 far = np.fft.fftn(stack, axes=axes) * np.fft.fftn(turned, axes=axes).conj()
                 like = np.fft.ifftn(far, axes=axes).real.sum(axis=0)

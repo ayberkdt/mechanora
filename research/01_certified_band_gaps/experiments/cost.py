@@ -63,7 +63,7 @@ def by_slope(F: PhaseFamily, tol: float) -> dict[str, Any]:
 def of_dy20(m: PixelMedium, tol: float) -> dict[str, Any]:
     """The test of ``PeriodicCell.gap`` on the same elements."""
     n = np.array(m.E.shape) * 2
-    K, M, nodes = _conforming_element(m.law, m.sides, 2)
+    K, M, nodes = _conforming_element(m.laws[0], m.sides, 2)
     grid = np.stack(np.meshgrid(*[np.arange(v + 1) for v in n], indexing="ij"), -1).reshape(-1, 2)
     i = np.stack([a.ravel() for a in np.meshgrid(*map(np.arange, m.E.shape), indexing="ij")], 1)
     at = i[:, None] * 2 + np.rint(2 * nodes + 1).astype(int)

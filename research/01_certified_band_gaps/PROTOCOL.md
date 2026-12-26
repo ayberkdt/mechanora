@@ -34,6 +34,10 @@ One of the 36 runs was seen before this file (band 2, start 1, `edges` and `crit
 
 *Question:* can a gap of a solid medium be proven for all directions on this machine? A cube of 4³ voxels in a cell of 6³ (seen before this file: ω₆ ≤ 2.739, ω₇ ≥ 4.003, 204 problems, 16 min), a cube of 3³ in 4³ (not run), tolerance 3 % of ω.
 
+## E7 — epoxy and tungsten carbide (added 26 December 2026, 15:4x, after the finding in PRIOR_ART.md, before its first run)
+
+*Question:* what gap does this method prove for a plain cell of the material pair for which 44.48 % was certified on 23 December 2026 (PC-90051, issue #5325, seen as a snippet)? *Materials:* E = 4.3438 GPa, ν = 0.3679 and E = 387.5559 GPa, ν = 0.3459, ρ = 13 800 kg/m³ as in the snippet; the density of the epoxy was not visible, 1 180 kg/m³ is assumed (the usual value that goes with these moduli). *Cells:* carbide cubes of 3³ in 4³ voxels and of 4³ in 6³. *Expected:* an open gap after band 6; no expectation about its width against 44.48 %. *Not comparable without reading the source:* its rules for the design and its exact arithmetic, which this proof does not have.
+
 ## What is not asked
 
 Measured attenuation of a finite, printed, damped structure; other lattices than the square and the cube in the experiments (the tests have a lattice of 60 degrees); gaps of plates in bending. The gate for a paper on designs (`README.md`) lists what is missing.

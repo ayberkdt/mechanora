@@ -45,6 +45,10 @@ More than usual was seen while the theory was found. *Prototypes outside the rep
 | PC9 | study file with `medium` | medium not above the mesh; open | conforming elements |
 | MB7 | slow: a cube in 27 voxels | open, complete, width above 0.2 | seen before with 0.297 |
 
+## Correction (2026-12-26, 15:4x)
+
+The sentence of the need "for elastic waves none was found" was overtaken by a later search of the same day: certified complete gaps of elastic continua were published in the middle of December 2026 (OpenRSI-Foundation/physics-commons, problem PC-90051), seen as snippets only. See `research/01_certified_band_gaps/PRIOR_ART.md`. The checks below are not touched by this, every claim of novelty is.
+
 ## Result (2026-12-26)
 
 First run: 12 passed, 3 failed; log `docs/olcumler/rb1_ilk_kosu.txt`. Last run: 16 passed (PC10 was added after the first run), `rb1_son_kosu.txt`. Every number below is from the last log unless it says otherwise.
@@ -70,4 +74,5 @@ First run: 12 passed, 3 failed; log `docs/olcumler/rb1_ilk_kosu.txt`. Last run: 
 | PC9 | mesh: no wave between 0.1403 and 0.4190 Hz; medium: none between 0.1351 and 0.3776 Hz | passed; the upper edge of the mesh is 11 % too high with 8 elements a side |
 | PC10 | 230 phases on corners, lines of symmetry and between them: every small box passes | added |
 | PC11 | nine covers of random media whose extreme values are met late: all end, within the 0.4 % asked for | added |
-| MB7 | see the log of the slow test | |
+| MB7 | 27 voxels: ω₆ of the medium in [2.528, 2.764], ω₇ in [3.729, 4.277]: relative width at least 0.297; 458 solutions, 2 min; the voxels leave 7 and 11 % | passed |
+| MB8 | added with the lists of laws: the same law twice changes nothing; layers of ν = 0.45 and 0.1: 6e-4 below, 1.0e-3 above; groups 8 and 2; derivatives 2e-9 | added |

@@ -263,6 +263,45 @@ def test_mb6_symmetry_of_the_medium() -> None:
     print("MB6 (size of the group, largest difference of ω)", out)
 
 
+def test_mb8_materials_with_different_laws() -> None:
+    """A list of laws: the same law twice changes nothing; two layers with other Poisson ratios against closed relations; the picture of the laws
+    counts for the symmetry; derivatives."""
+    x = np.zeros((6, 6), int)
+    x[1:4, 1:4] = 1
+    E, rho = 1.0 + 9.0 * x, 1.0 + 2.0 * x
+    A, B = D_plane_strain(0.45), D_plane_strain(0.1)
+    p = np.array([0.7, -1.2])
+    one, two = PixelMedium(E, rho, A), PixelMedium(E, rho, [A, A], which=x)
+    same = max(float(np.abs(a / b - 1).max()) for a, b in zip(one.bands(p, 5), two.bands(p, 5), strict=True))
+    h = (np.arange(8) + 0.5) / 8 < 0.375
+    thin = PixelMedium(np.where(h, 1.0, 20.0)[:, None], np.where(h, 1.0, 5.0)[:, None], [A, B], np.diag([1.0, 0.125]), np.where(h, 0, 1)[:, None])
+    out = []
+    for phase in (0.7, 2.5):
+        exact = np.sort([v for i in (0, 2) for v in layered((phase, 0.0), 0.375, (A[i, i], 20.0 * B[i, i]), (1.0, 5.0), 30.0, 0.125)])[:4]
+        lo, up = thin.bands((phase, 0.0), 4)
+        out.append((float((lo / exact - 1).min()), float((up / exact - 1).max())))
+        assert (lo <= exact * (1 + 1e-9)).all() and (up >= exact * (1 - 1e-9)).all() and max(-out[-1][0], out[-1][1]) < 0.02
+    m, y = PixelMedium(np.ones((6, 6)), np.ones((6, 6)), [A, B], which=x), x.copy()
+    y[4, 5] = 1
+    sizes = [len(PixelMedium(np.ones((6, 6)), np.ones((6, 6)), [A, B], which=v).symmetry()) for v in (x, y)]
+    rng, slopes = RNG(0), []
+    u, v = rng.standard_normal((6, 6)), rng.standard_normal((6, 6))
+    for limit in (None, 200.0):
+        def lam(t: float, limit: float | None = limit) -> tuple[Any, PixelMedium]:
+            q = m.with_fields(E + t * u, rho + t * v)
+            return (q.conforming() if limit is None else q.bounding(limit)).lowest(p, 4, 2.0, tol=1e-8), q
+        W, q = lam(0.0)
+        c = np.array([0.3, 1.0, -0.4, 0.2])
+        dE, dr = q.slopes(W, c, limit)
+        fd = float(c @ (lam(1e-5)[0].lam - lam(-1e-5)[0].lam)) / 2e-5
+        slopes.append(fd / float((dE * u + dr * v).sum()) - 1.0)
+    print("MB8 same law twice", same, "layers (lower, upper)", out, "groups", sizes, "derivatives", slopes)
+    assert same < 1e-9 and sizes[0] == 8 and sizes[1] < 8 and np.abs(slopes).max() < 1e-6
+    for wrong in (lambda: PixelMedium(E, rho, [A, 1.0], which=x), lambda: PixelMedium(E, rho, [A, B], which=x + 1), lambda: PixelMedium(E, rho, [A, B], which=x[:2])):
+        with pytest.raises(ValueError):
+            wrong()
+
+
 # ---------------------------------------------------------------------------------------------------- all phases
 def network(m: int, seed: int) -> PhaseFamily:
     """Random pencil: 7 unknowns a cell, 9 elements on 3 unknowns in cells next to each other, any phase field."""
