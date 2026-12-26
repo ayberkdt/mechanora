@@ -1,8 +1,8 @@
 """Command line: ``python -m toporlogy <command>``.
 
 Commands: ``run``, ``validate``, ``show``, ``report``, ``compare``, ``list``, ``explore``, ``materials``, ``bench``,
-``benchmarks``, ``evidence`` and, for a part instead of a study, ``analyse`` and ``crosscheck`` (the same part in
-another program); ``python -m toporlogy <command> -h`` tells more.
+``benchmarks``, ``evidence``, ``datasets`` and, for a part instead of a study, ``analyse`` and ``crosscheck`` (the same
+part in another program); ``python -m toporlogy <command> -h`` tells more.
 Exit codes: 0 = ok; 1 = run finished but not converged, a constraint violated or unverified, an objective unverified
 or a post step failed (connectivity verdict FAIL, manufacturing checks); 2 = config or input error (incl.
 boundary-condition check errors).
@@ -37,7 +37,7 @@ __all__ = ["main"]
 
 PROG = "python -m toporlogy"
 COMMANDS = ("run", "validate", "show", "compare", "list", "explore", "materials", "report", "bench",
-            "benchmarks", "evidence", "analyse", "crosscheck")
+            "benchmarks", "evidence", "analyse", "crosscheck", "datasets")
 EXIT_OK, EXIT_FAIL, EXIT_CONFIG = 0, 1, 2
 LABEL = 14                       # width of the label column of key-value output (fits "CONFIG ERROR")
 
@@ -1158,6 +1158,33 @@ def cmd_bench(a: argparse.Namespace) -> int:
     return EXIT_FAIL if any("failed" in b for b in bars) else EXIT_OK
 
 
+def cmd_datasets(a: argparse.Namespace) -> int:
+    """The measured data sets that are known, one of them, or whether downloaded files are the right ones."""
+    from toporlogy.configuration.datasets import check_files, read_datasets
+    known = read_datasets(a.file)
+    if a.name is None:
+        rows = [[e.name, e.family, e.state, e.licence[:28], e.numbers_seen, str(e.checked)] for e in known.values()]
+        for line in table(("name", "family", "state", "licence", "numbers seen", "checked"), rows, (False,) * 6):
+            out(line)
+        return EXIT_OK
+    if a.name not in known:
+        raise ConfigError(f'no data set "{a.name}"{suggest(a.name, list(known))} in {a.file}')
+    e = known[a.name]
+    if a.check is not None:
+        found = check_files(e, a.check)
+        for name, state in found.items():
+            out(kv(state, name))
+        if not found:
+            out(f"{e.name} lists no files")
+        return EXIT_OK if found and set(found.values()) == {"as listed"} else EXIT_FAIL
+    for k in ("title", "link", "licence", "state", "blocker", "read", "specimens", "conditions", "repeats",
+              "uncertainty", "numbers_seen", "split", "compare_with", "notes"):
+        if getattr(e, k):
+            out(kv(k, str(getattr(e, k))))
+    out(kv("measured", ", ".join(f"{q} [{u}]" for q, u in e.measured.items())))
+    return EXIT_OK
+
+
 def cmd_benchmarks(a: argparse.Namespace) -> int:
     from toporlogy.configuration.benchmarks import read_manifests
     from toporlogy.execution import benchmark_runs as br
@@ -1310,6 +1337,11 @@ def parser() -> argparse.ArgumentParser:
                    "(default science/benchmarks)")
     k.add_argument("--run", action="store_true", help="calculate and compare; exit code 1 unless all pass")
     k.add_argument("--no-record", action="store_true", help="with --run: do not add the run to the ones that are kept")
+    d = sub.add_parser("datasets", help="measurements to compare with: source, licence, state; --check for downloaded "
+                       "files")
+    d.add_argument("name", nargs="?", help="only this set, with all that is known about it")
+    d.add_argument("--file", default="science/datasets.yaml", help="the list (default: %(default)s)")
+    d.add_argument("--check", metavar="FOLDER", help="are the files in FOLDER those of the entry?")
     b = sub.add_parser("bench", help="measure ten parts of an analysis against references, and whole problems")
     b.add_argument("--part", action="append", default=[], metavar="NAME", help="only this part (repeatable)")
     b.add_argument("--quick", action="store_true", help="small sizes")
@@ -1340,7 +1372,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     handlers = {"run": cmd_run, "validate": cmd_validate, "show": cmd_show, "compare": cmd_compare,
                 "list": cmd_list, "explore": cmd_explore, "materials": cmd_materials, "report": cmd_report,
                 "bench": cmd_bench, "benchmarks": cmd_benchmarks, "evidence": cmd_evidence, "analyse": cmd_analyse,
-                "crosscheck": cmd_crosscheck}
+                "crosscheck": cmd_crosscheck, "datasets": cmd_datasets}
     if a.command in ("run", "explore"):
         return _with_torch_threads(lambda: _dispatch(handlers, a))
     return _dispatch(handlers, a)
