@@ -7,7 +7,7 @@ Status of 26 December 2026. Before, the library could analyse regular grids and 
 | Drawings: lines, arcs, ellipses, splines, holes, regions | `core/drawing.py`, `core/curves.py` | [GA2](prereg/GA2_planar_mesher.md), [GA8](prereg/GA8_curves.md) |
 | Triangles and quadrilaterals inside a drawing | `fem/mesh/planar.py` | [GA2](prereg/GA2_planar_mesher.md) |
 | Solids: pushed up, turned, joined and cut from shapes | `fem/mesh/solid.py`, `stuffing.py`, `creases.py`, `solids.py` | [GA3](prereg/GA3_solid_meshes.md), [GA12](prereg/GA12_shapes_in_files.md) |
-| Meshes of other programs: gmsh, Abaqus, CalculiX, VTK | `fem/mesh/files.py` | [GA1](prereg/GA1_mesh_files.md) |
+| Meshes of other programs: gmsh, Abaqus, CalculiX (for VTK: written only) | `fem/mesh/files.py` | [GA1](prereg/GA1_mesh_files.md) |
 | Supports, connections, loads, reference points, bolts | `fem/mesh/model.py`, `mortar.py` | [GA4](prereg/GA4_boundary_conditions.md), [GA13](prereg/GA13_found_by_use.md) |
 | Steady heat, and its temperatures as a load | `fem/mesh/heat_model.py` | [GA9](prereg/GA9_heat_and_fields.md) |
 | Smooth stresses, estimated error, refinement | `fem/mesh/recovery.py` | [GA5](prereg/GA5_error_and_adaptivity.md) |

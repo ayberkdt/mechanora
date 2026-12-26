@@ -70,5 +70,7 @@ First run: 9 of 15 tests; log `docs/olcumler/ga14_ilk_kosu.txt`. All six failure
 
 * Folders of results were named after the analysis as written: `flange v2/3` made two folders in each other, a colon fails on Windows, and two runs in the same second wrote into one folder. Names with markup are shown as text on the page.
 * The limit on the number of cells, for a size, a side, an arc, the layers of a wall and a growth of nearly nothing.
+* A density that does not go with the modulus (7850 next to N and mm, the commonest mistake in a file without `units`) gives a warning: √(E/ρ) is a speed of sound, and between rubber in m/s and diamond in mm/s nothing lies outside 20 to 3·10⁷.
+* The pages said that a `.vtu` can be read as a mesh. It cannot, only written; the sentences are corrected.
 
 **What stays:** a range can only refuse what is never right. A force of 5 kN written as 5 N, or a wrong sign, gives a clean answer to the wrong question; the summary shows loads, reactions and the deformed part for that reason.

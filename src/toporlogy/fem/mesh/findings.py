@@ -76,6 +76,12 @@ def check_model(model: ElasticModel) -> list[Finding]:
         how = "linear cells completely" if m.ref.degree == 1 else "quadratic ones lose accuracy in the pressure"
         out.append(Finding("warning", "incompressible", f"Poisson's ratio {nu:g}: displacement elements lock, {how}; "
                            "toporlogy.fem.mesh.mixed has elements for it"))
+    for a in model.materials:
+        c = float(np.sqrt(a.E / a.rho)) if a.rho > 0.0 else 1e3
+        if not 20.0 < c < 3e7:                          # rubber in m/s: 30, diamond in mm/s: 2e7
+            out.append(Finding("warning", "density", f"E = {a.E:.4g} and rho = {a.rho:.4g} do not seem to fit: the "
+                               f"speed of sound √(E/rho) would be {c:.2g} lengths per second (steel: 5 200 m/s, 5.2e6 "
+                               "mm/s). With N and mm a density is in t/mm³: 7.85e-9 for steel"))
     ties = [r for r in model.rows if not r.support]
     if any(f.code == "gap" for f in out) and ties:
         text = "the body is open there, unless a connection closes it"

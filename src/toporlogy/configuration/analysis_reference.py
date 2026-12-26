@@ -32,7 +32,7 @@ SAYS: dict[str, dict[str, str]] = {
         "revolved": "a drawing in (radius, z) turned about z; the cuts are `start` and `end`",
         "solid": "shapes joined and cut in order, filled with tetrahedra of one size; `faces` names faces by shapes; "
                  "edges sharper than `sharp` degrees are kept",
-        "file": "a mesh from gmsh (.msh), Abaqus or CalculiX (.inp) or a .vtu; `names` renames its sets"},
+        "file": "a mesh from gmsh (.msh), Abaqus or CalculiX (.inp); `names` renames its sets"},
     "outline": {
         "polygon": "corners in order; `names` of the sides, `radii` of round corners, `corners` names the arcs",
         "rectangle": "sides `bottom right top left` if not named", "circle": "one side",

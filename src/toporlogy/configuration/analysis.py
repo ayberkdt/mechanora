@@ -35,9 +35,10 @@ formula of the place (:mod:`toporlogy.configuration.formulas`) in the units of t
     loads: {hot: [{type: temperature, from: heat}]}
 
 **Places.** ``where`` is the name of a side, face or set, a list of names, or a mapping: ``{x: min}``, ``{y: 12.5}``,
-``{z: [0, 5]}``, ``{set: bore, z: 5}`` (all given conditions together) or ``{shape: {type: cylinder, …}}`` for the
-faces on the surface of a shape. Several parts: ``parts: {plate: {…}, pin: {…}}``; their sets are ``plate.left``,
-``pin.bore`` and so on, their regions ``plate``, ``pin``; what touches needs a ``tie``.
+``{z: [0, 5]}``, ``{x: [80, max]}``, ``{set: bore, z: 5}`` (all given conditions together) or
+``{shape: {type: cylinder, …}}`` for the faces on the surface of a shape. Several parts:
+``parts: {plate: {…}, pin: {…}}``; their sets are ``plate.left``, ``pin.bore`` and so on, their regions ``plate``,
+``pin``; what touches needs a ``tie``.
 
 This module reads and checks the file (every error with its place) and builds meshes and models;
 :mod:`toporlogy.execution.analyse` runs them and writes the results.
@@ -259,14 +260,16 @@ class _Part:
 
     def expected_cells(self, size: float | None = None) -> float:
         """About how many cells of this size (default that of the file) fill the part; finer cells near sides are not
-        counted."""
+        counted. None for a mesh from a file: it is there already."""
         s, element, h = self.spec, self.mesh["element"], size or self.mesh["size"]
         if self.file is not None:
-            return self.file.n_cells
+            return 0.0
         if s["type"] in ("rectangle", "box"):
             return float(np.prod(s["cells"]))
         if self.shape is not None:
             lo, hi = (np.asarray(v, float) for v in (s["bounds"] or self.shape.bbox()))
+            if not (np.isfinite(lo).all() and np.isfinite(hi).all()):                 # the mesher asks for bounds then
+                return 0.0
             X = lo + (np.indices((24, 24, 24)).reshape(3, -1).T + 0.5) / 24.0 * (hi - lo)
             return 13.0 * float(np.prod((hi - lo) / h)) * float(np.mean(np.asarray(self.shape.sdf(X)) < 0.0))
         assert self.outline is not None

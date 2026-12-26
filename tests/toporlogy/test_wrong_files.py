@@ -26,6 +26,8 @@ from toporlogy.execution.analysis_report import write_analysis_report
 from toporlogy.execution.cli import main
 from toporlogy.fem.mechanisms import MechanismError
 from toporlogy.fem.mesh.constraints import ConstraintError
+from toporlogy.fem.mesh.files import write_mesh
+from toporlogy.fem.mesh.mesh import rectangle
 from toporlogy.fem.mesh.planar import TooManyCells, mesh_outline
 
 EXAMPLES = Path(__file__).resolve().parents[2] / "examples" / "analysis"
@@ -393,7 +395,7 @@ def test_wf8_command_line(tmp_path, capsys):
     assert keys_text("tie").count("\n") < 12 and main(["analyse", "--keys", "wormhole"]) == 2
 
 
-def test_wf9_how_many_cells():
+def test_wf9_how_many_cells(tmp_path):
     """The number of cells is estimated before the mesh is made; a size in the wrong unit is refused at once."""
     plate = {"outline": {"type": "rectangle", "lo": [0, 0], "hi": [100, 40]},
              "holes": [{"type": "circle", "centre": [30, 20], "radius": 12}]}
@@ -413,6 +415,14 @@ def test_wf9_how_many_cells():
         with pytest.raises(ConfigError, match="more than solve.max_cells"):
             run_analysis(a)
         assert time.perf_counter() - start < 1.0
+    endless = {"part": {"type": "solid", "shapes": [{"type": "halfspace", "point": [0, 0, 0], "normal": [0, 0, 1], "op": "add"}]},
+               "mesh": {"size": 1}, "material": {"E": 1.0, "nu": 0.3}, "modes": 0,
+               "supports": [{"type": "fixed", "where": {"z": "min"}}], "loads": [{"type": "force", "where": {"z": "max"}, "force": [0, 0, 1]}]}
+    assert outcome(endless) == [("part", "the shape needs a finite box in space; give bounds")]
+    write_mesh(tmp_path / "m.inp", rectangle(8, 8, 1.0, 1.0, "T3"))                       # a mesh that is there is used
+    there = {"part": {"type": "file", "path": str(tmp_path / "m.inp")}, "material": {"E": 1.0, "nu": 0.3}, "solve": {"max_cells": 10},
+             "supports": [{"type": "fixed", "where": {"x": "min"}}], "loads": [{"type": "traction", "where": {"x": "max"}, "value": [1, 0]}]}
+    assert outcome(there) is None
 
 
 def test_wf10_spellings_and_closed_polygons():
@@ -480,3 +490,16 @@ def test_wf12_a_sliver():
     raw = coarse("hot_bracket", 3)
     raw["part"]["outline"]["points"][1][0], raw["mesh"]["size"] = 1e5, 1e5
     assert outcome(raw) == [("part", "the sides cannot be made edges of the triangulation; the drawing is nearly degenerate")]
+
+
+def test_wf13_a_density_in_another_system():
+    """7850 kg/m³ next to N and mm: the commonest mistake in a file without ``units``. Weight and frequencies would be off
+    by a factor of 10^12."""
+    raw = yaml.safe_load(CUBE.replace("SX", "1").replace("SY", "0").replace("SZ", "0"))
+    for E, rho, warned in ((210000, 7850, True), (210, 7850, True), (2.1e11, 7.85e-9, True), (210000, 7.85e-9, False),
+                           (2.1e11, 7850, False), (3e6, 1100, False), (1.05e6, 3.5e-9, False), (210000, 0, False)):
+        raw["material"] = {"E": E, "nu": 0.3, "rho": rho}
+        found = [f for f in run_analysis(read_analysis(raw)).summary["findings"] if f["code"] == "density"]
+        assert len(found) == warned, (E, rho)
+    raw |= {"units": {"length": "mm", "force": "N"}, "material": {"E": "210 GPa", "nu": 0.3, "rho": "7850 kg/m^3"}}
+    assert not [f for f in run_analysis(read_analysis(raw)).summary["findings"] if f["code"] == "density"]

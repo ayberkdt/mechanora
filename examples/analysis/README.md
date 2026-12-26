@@ -3,9 +3,10 @@
 ```bash
 python -m toporlogy analyse examples/analysis/lug.yaml --check    # mesh it, name its faces, look for missing supports
 python -m toporlogy analyse examples/analysis/lug.yaml            # solve it
+python -m toporlogy analyse --keys load                           # what a load can be; without a word: every entry
 ```
 
-A run writes a folder with `report.html` (the deformed part to turn and to point at, verdicts, load cases, reactions, remarks about the model, what is known about the method), `results.json` with every number, and `fields.vtu` for ParaView. Exit code 1 means that something needs a look: a limit that fails or cannot be decided, an error in the model.
+A run writes a folder with `report.html` (the deformed part to turn and to point at, verdicts, load cases, reactions, remarks about the model, what is known about the method), `results.json` with every number, and `fields.vtu` for ParaView. Exit code 1 means that something needs a look: a limit that fails or cannot be decided, an error in the model. Exit code 2 means that there is nothing to calculate yet: the lines above it name the place in the file and what is expected there.
 
 <img src="../../docs/assets/analysis_flange.png" width="720" alt="Report of the flange: two limits passed, and the part coloured by von Mises stress, largest next to a bolt hole.">
 
@@ -21,7 +22,7 @@ A run writes a folder with `report.html` (the deformed part to turn and to point
 
 **What it does not do:** contact, yielding, buckling, fatigue, large displacements, loads that change in time. The page of every run says so, too. A limit is only ever compared with the numbers of the model.
 
-**How places are named.** `where: bore` is a side of the drawing, a face or a set of a mesh file; `where: [bore, left]` several of them. `{x: min}`, `{z: [0, 5]}` and `{set: bore, z: max}` choose by position, `{shape: {type: cylinder, …}}` takes what lies on the surface of a shape. With `units`, every value may carry one: `210 GPa`, `5 kN`, `7850 kg/m^3`. A formula such as `field: "0.2 * (30 - z)"` uses x, y, z and r in the units of the file.
+**How places are named.** `where: bore` is a side of the drawing, a face or a set of a mesh file; `where: [bore, left]` several of them. `{x: min}`, `{z: [0, 5]}`, `{x: [80, max]}` and `{set: bore, z: max}` choose by position, `{shape: {type: cylinder, …}}` takes what lies on the surface of a shape. With `units`, every value may carry one: `210 GPa`, `5 kN`, `7850 kg/m^3`. A formula such as `field: "0.2 * (30 - z)"` uses x, y, z and r in the units of the file.
 
 ## Reference
 
@@ -40,7 +41,7 @@ A run writes a folder with `report.html` (the deformed part to turn and to point
 | `extruded` | **outline**, holes, inside, marks, region = part, height, n = 1, layers, start | a drawing pushed up in z; the sides keep their names, the ends are `lower` and `upper`; `layers` with own heights and regions make steps |
 | `revolved` | **outline**, holes, inside, marks, region = part, angle = 360.0, n = 24 | a drawing in (radius, z) turned about z; the cuts are `start` and `end` |
 | `solid` | **shapes**, faces, bounds, sharp = 40.0 | shapes joined and cut in order, filled with tetrahedra of one size; `faces` names faces by shapes; edges sharper than `sharp` degrees are kept |
-| `file` | **path**, scale = 1.0, names | a mesh from gmsh (.msh), Abaqus or CalculiX (.inp) or a .vtu; `names` renames its sets |
+| `file` | **path**, scale = 1.0, names | a mesh from gmsh (.msh), Abaqus or CalculiX (.inp); `names` renames its sets |
 
 ### Outlines and holes
 

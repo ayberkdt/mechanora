@@ -206,7 +206,7 @@ limits: [{stress: von_mises, upper: 240 MPa, safety: 1.2, where: fillet}, {displ
 <img src="docs/assets/analysis_flange.png" width="640" alt="Report of a flange: two limits passed, and the part coloured by von Mises stress, largest next to a bolt hole.">
 
 - **Part and mesh.** Drawings of lines, arcs, ellipses and splines with holes and regions inside; pushed up in layers or
-  turned; solids joined and cut from shapes; meshes from gmsh, Abaqus, CalculiX or VTK files. Triangles keep an angle of
+  turned; solids joined and cut from shapes; meshes from gmsh, Abaqus or CalculiX files. Triangles keep an angle of
   28° away from sharper corners, and named sides stay exactly the drawn ones.
 - **Supports, connections, loads.** Fixed, rollers on any face, springs, reference points; faces glued although their
   cells do not fit, sectors of a ring, bolts with a preload; pressure and traction as numbers or formulas, forces and
