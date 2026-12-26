@@ -613,6 +613,9 @@ not yet evaluated ([`EXPERIMENTAL_DATA_CATALOG.md`](docs/structural_dynamics/EXP
 Limits that were written down before the first run and not met stand in the records as missed; those that concern users
 are repeated under [Known limitations](#known-limitations).
 
+Three research questions that grow out of this part, with proofs, protocols written before the experiments, and results
+(refuted expectations included), are kept in [`research/`](research/README.md).
+
 ## Stress
 
 **Stress fields.** `optimization.stress` provides the solid von Mises stress, with qp or polynomial relaxation. It
