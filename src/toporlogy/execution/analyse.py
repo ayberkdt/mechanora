@@ -59,13 +59,16 @@ EXIT_OK, EXIT_CHECK = 0, 1
 
 
 def stress_measure(s: np.ndarray, what: str, plane: str, nu: Any) -> np.ndarray:
-    """One number from Voigt stresses (…, 3 or 6): ``von_mises``, ``max_principal``, ``min_principal`` or a component
-    (``xx`` … ``xy``). In the plane σ_zz is zero (stress) or ν (σ_xx + σ_yy) (strain)."""
+    """One number from Voigt stresses (…, 3, 4 or 6): ``von_mises``, ``max_principal``, ``min_principal`` or a component
+    (``xx`` … ``xy``). In the plane σ_zz is zero (stress) or ν (σ_xx + σ_yy) (strain); in a body of revolution zz is
+    around the axis."""
     if what == "von_mises":
         return von_mises_of(s, plane, nu)
     if s.shape[-1] == 3:
         zz = nu * (s[..., 0] + s[..., 1]) if plane == "strain" else np.zeros(s.shape[:-1])
         full = np.stack([s[..., 0], s[..., 1], zz, 0 * zz, 0 * zz, s[..., 2]], axis=-1)
+    elif s.shape[-1] == 4:
+        full = np.concatenate([s[..., :3], np.zeros((*s.shape[:-1], 2)), s[..., 3:]], axis=-1)
     else:
         full = s
     names = ("xx", "yy", "zz", "yz", "xz", "xy")

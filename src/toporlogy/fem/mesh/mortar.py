@@ -44,13 +44,14 @@ _SOUND = 2.5                                        # largest ∫|ψ| / ∫ψ of
 
 
 @cite("wohlmuth_2000", "popp_2012", note="dual multiplier functions; change of basis for quadratic triangles")
-def mortar_weights(facet: str, Xs: np.ndarray, slave: np.ndarray, Xm: np.ndarray, master: np.ndarray, tol: float
-                   ) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, float, float]:
+def mortar_weights(facet: str, Xs: np.ndarray, slave: np.ndarray, Xm: np.ndarray, master: np.ndarray, tol: float,
+                   around: bool = False) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, float, float]:
     """Weights ``u[node] = Σ w u[master node]``: (slave nodes, index into them, master node, weight, largest gap, part
     of the common area whose slave facets lie on the master as a whole).
 
     ``facet``: element of the facets (``L2 L3 T3 T6 Q4``); ``slave`` (ns, k) and ``master`` (nm, k): their nodes, with
-    the coordinates ``Xs[slave]`` and ``Xm[master]``. Pairs farther apart than ``tol`` do not count."""
+    the coordinates ``Xs[slave]`` and ``Xm[master]``. Pairs farther apart than ``tol`` do not count. ``around``: the
+    lines are faces of a body of revolution about x = 0, and the integrals go over these faces."""
     ref = get(facet)
     A, B = Xs[slave], Xm[master]
     s, m = _near(ref, A, B, tol)
@@ -58,6 +59,9 @@ def mortar_weights(facet: str, Xs: np.ndarray, slave: np.ndarray, Xm: np.ndarray
     P, W, own, xi, eta, gap = (_pieces_line if line else _pieces_face)(ref, A, B, s, m, tol)
     if not len(W):
         raise ValueError("the two faces do not lie on each other")
+    whole = _measure(ref, A)
+    if around:
+        W, whole = W * P[:, 0], whole * A[:, :ref.n_vertices, 0].mean(axis=1)
     k = ref.n_nodes
     N, Nm = ref.shape(xi), ref.shape(eta)
     Nt = _positive(ref, N)
@@ -68,7 +72,6 @@ def mortar_weights(facet: str, Xs: np.ndarray, slave: np.ndarray, Xm: np.ndarray
     np.add.at(D, f, W[:, None] * Nt)
     np.add.at(Q, f, W[:, None, None] * Nt[:, :, None] * Nt[:, None, :])
     covered = D.sum(axis=1)
-    whole = _measure(ref, A)
     use = covered > 0.1 * whole                                                   # less cannot be sound, see below
     # dual functions ψ = diag(D) Q⁻¹ Ñ on what is covered
     C = np.zeros_like(Q)

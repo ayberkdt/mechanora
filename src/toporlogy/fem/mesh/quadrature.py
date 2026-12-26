@@ -11,6 +11,8 @@ Reference cells: line, quadrilateral and hexahedron are ``[-1, 1]^d``; triangle 
   (, p + 2) in r, s (, t), so the number of points per direction is chosen for exactness up to the requested degree.
   The classical centroid rule (degree 1), the 3-point triangle rule at (1/6, 1/6) … (degree 2) and the 4-point Keast
   rule (degree 2, the constants of :mod:`toporlogy.post.verify`) are used where they suffice.
+* The collapsed rules do not treat the corners of a cell alike. An integrand that is no polynomial then depends on the
+  corner that a cell begins with; :func:`symmetric_rule` has the triangle with six points (degree 4) for these.
 
 Exactness of every rule up to its declared degree is a test (``tests/toporlogy/test_mesh_elements.py``, E5).
 """
@@ -24,7 +26,7 @@ import numpy as np
 
 from toporlogy.references import cite
 
-__all__ = ["QuadratureRule", "gauss_legendre", "rule", "MEASURE"]
+__all__ = ["QuadratureRule", "gauss_legendre", "rule", "symmetric_rule", "MEASURE"]
 
 MEASURE = {"line": 2.0, "quad": 4.0, "hex": 8.0, "tri": 0.5, "tet": 1.0 / 6.0}
 _DIM = {"line": 1, "quad": 2, "hex": 3, "tri": 2, "tet": 3}
@@ -108,6 +110,25 @@ def _rule_cached(cell: str, degree: int) -> QuadratureRule:
         return QuadratureRule(cell, P, np.full(4, 1 / 24), 2, "keast 4-point")
     P, W = _collapsed(cell, degree)
     return QuadratureRule(cell, P, W, degree, f"collapsed gauss-legendre ({len(W)} points)")
+
+
+@cite("dunavant_1985", note="the six points of degree 4, from their closed form")
+def symmetric_rule(cell: str, degree: int) -> QuadratureRule:
+    """:func:`rule` with points that stay the same when the cell is turned: hypercubes, and triangles up to degree 4."""
+    if cell != "tri" or degree <= 2:
+        if cell == "tet" and degree > 2:
+            raise ValueError("no symmetric rule for a tetrahedron above degree 2")
+        return rule(cell, degree)
+    if degree > 4:
+        raise ValueError(f"no symmetric rule for a triangle above degree 4, got {degree}")
+    r = math.sqrt(10.0)
+    P, W = [], []
+    for sign in (1.0, -1.0):
+        a = (8.0 - r + sign * math.sqrt(38.0 - 44.0 * math.sqrt(0.4))) / 18.0
+        w = (620.0 + sign * math.sqrt(213125.0 - 53320.0 * r)) / 7440.0
+        P += [(a, a), (1.0 - 2.0 * a, a), (a, 1.0 - 2.0 * a)]
+        W += [w] * 3
+    return QuadratureRule(cell, np.array(P), np.array(W), 4, "triangle 6-point")
 
 
 def rule(cell: str, degree: int) -> QuadratureRule:

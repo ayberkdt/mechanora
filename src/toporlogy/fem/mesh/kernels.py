@@ -8,6 +8,11 @@ kept, never its absolute value: an inverted cell raises :class:`InvertedElementE
 Voigt order and strain convention of :mod:`toporlogy.core.tensor`: 3-D ``[εx, εy, εz, γyz, γxz, γxy]``, 2-D
 ``[εx, εy, γxy]`` (engineering shear). Element DOFs are node-major: (u, v[, w]) per node in local node order.
 2-D integrals carry the thickness ``t`` (plane stress or plane strain is decided by the D the caller passes).
+
+**Bodies of revolution.** A mesh in the plane is half of the section of the body: x is the distance from the axis x = 0
+and y runs along it. :func:`turned` and :func:`turned_facets` make volumes and areas of the whole turn, dV = 2π x dA,
+so that every integral above is one over the whole body. There are four strains, ``[εx, εy, εz, γxy]`` with z around
+the axis and εz = u/x (:func:`ring_strain_matrix`).
 """
 from __future__ import annotations
 
@@ -23,7 +28,8 @@ from toporlogy.fem.mesh.reference import ReferenceElement, get
 __all__ = ["InvertedElementError", "DegenerateElementError", "DETJ_TOL", "Geometry", "geometry", "check_jacobian",
            "element_scale", "strain_matrix", "stiffness", "mass", "cell_moments", "lumped_mass_hrz", "conduction",
            "body_load", "FacetGeometry", "facet_geometry", "facet_load", "facet_mass", "facet_reference", "gradients",
-           "stiffness_degree", "is_curved", "default_degree", "BLOCK_BYTES", "cell_blocks", "btcb", "bts", "part_of"]
+           "stiffness_degree", "is_curved", "default_degree", "BLOCK_BYTES", "cell_blocks", "btcb", "bts", "part_of",
+           "turned", "turned_facets", "ring_strain_matrix", "ring_degree"]
 
 DETJ_TOL = 1e-12
 """detJ < −DETJ_TOL · s_e is an inverted cell, |detJ| ≤ DETJ_TOL · s_e a degenerate one; s_e = (longest edge)^dim."""
@@ -99,6 +105,18 @@ def part_of(g: Geometry, cells: slice) -> Geometry:
     return replace(g, x=g.x[cells], J=g.J[cells], detJ=g.detJ[cells], dNdx=g.dNdx[cells], dV=g.dV[cells])
 
 
+def turned(g: Geometry, cells: np.ndarray | None = None) -> Geometry:
+    """``g`` for a body of revolution: dV is the volume of the ring that a point makes, 2π x dA. Cells that reach over
+    the axis x = 0 are refused; ``cells``: their numbers for the message."""
+    x = g.x[..., 0]
+    if (x < 0.0).any():
+        bad = np.flatnonzero((x < 0.0).any(axis=1))
+        bad = bad if cells is None else np.asarray(cells)[bad]
+        raise InvertedElementError(f"{len(bad)} cell(s) of a body of revolution reach over the axis x = 0, first: "
+                                   f"{bad[:10].tolist()}", bad)
+    return replace(g, dV=2.0 * np.pi * x * g.dV)
+
+
 def _jacobian(X: np.ndarray, dN: np.ndarray) -> np.ndarray:
     """J[e, q, i, j] = Σ_n X[e, n, i] dN[q, n, j] (batched matrix products)."""
     return np.swapaxes(X, 1, 2)[:, None] @ dN[None]
@@ -148,6 +166,26 @@ def default_degree(ref: ReferenceElement, X: np.ndarray) -> int:
     if ref.name == "T10" and is_curved(ref, X):
         d += 1
     return d
+
+
+def ring_degree(ref: ReferenceElement) -> int:
+    """Quadrature degree of the stiffness of a body of revolution. The way around adds one to :func:`stiffness_degree`,
+    which the points of quadrilaterals hold already. Triangles get two more: one point would leave a linear one a motion
+    without energy, and quadratic ones with curved sides need it for a constant stress."""
+    return stiffness_degree(ref) + (1 if ref.kind == "Q" else 2)
+
+
+def ring_strain_matrix(g: Geometry) -> np.ndarray:
+    """B (ne, nq, 4, 2 · n_nodes) of a body of revolution for the strains ∂u/∂x, ∂v/∂y, u/x, ∂u/∂y + ∂v/∂x. On the axis,
+    where u = 0, u/x is its limit ∂u/∂x."""
+    ne, nq, n, _ = g.dNdx.shape
+    B = np.zeros((ne, nq, 4, 2 * n))
+    B[..., [0, 1, 3], :] = strain_matrix(g.dNdx)
+    x = g.x[..., 0]
+    far = x > 1e-9 * np.abs(g.x[..., 0]).max(initial=0.0)
+    around = np.divide(np.broadcast_to(g.N, (ne, nq, n)), np.where(far, x, 1.0)[..., None])
+    B[..., 2, 0::2] = np.where(far[..., None], around, g.dNdx[..., 0])
+    return B
 
 
 def strain_matrix(dNdx: np.ndarray) -> np.ndarray:
@@ -233,10 +271,11 @@ def _per_cell(D: np.ndarray, ne: int, k: int) -> np.ndarray:
     raise ValueError(f"D must be ({k}, {k}) or ({ne}, {k}, {k}), got {D.shape}")
 
 
-def stiffness(g: Geometry, D: np.ndarray, thickness: float = 1.0) -> np.ndarray:
-    """Element stiffness (ne, nloc, nloc), ``Σ_q Bᵀ D B dV`` (· t in 2-D); D (k, k) or one per cell (ne, k, k)."""
+def stiffness(g: Geometry, D: np.ndarray, thickness: float = 1.0, B: np.ndarray | None = None) -> np.ndarray:
+    """Element stiffness (ne, nloc, nloc), ``Σ_q Bᵀ D B dV`` (· t in 2-D); D (k, k) or one per cell (ne, k, k); ``B``
+    (ne, nq, k, nloc) other than :func:`strain_matrix`."""
     dim = g.ref.dim
-    B = strain_matrix(g.dNdx)                                    # (ne, nq, k, nloc)
+    B = strain_matrix(g.dNdx) if B is None else B
     Dc = _per_cell(D, B.shape[0], B.shape[2])
     w = g.dV * (thickness if dim == 2 else 1.0)
     K = np.einsum("eqki,ekl,eqlj,eq->eij", B, Dc, B, w, optimize=True)
@@ -360,6 +399,11 @@ def facet_geometry(facet_ref: ReferenceElement, Xf: np.ndarray, cell_centroid: n
     side = np.einsum("fi,fi->f", flat, V.mean(axis=1) - cell_centroid)
     n = np.where((side < 0)[:, None, None], -n, n)
     return FacetGeometry(facet_ref, x, n, q.weights[None, :] * js, N)
+
+
+def turned_facets(fg: FacetGeometry) -> FacetGeometry:
+    """``fg`` for a body of revolution: dS is the area of the ring that a point makes, 2π x ds."""
+    return replace(fg, dS=2.0 * np.pi * np.maximum(fg.x[..., 0], 0.0) * fg.dS)
 
 
 def facet_load(fg: FacetGeometry, traction: Any = None, pressure: Any = None, ncomp: int | None = None,

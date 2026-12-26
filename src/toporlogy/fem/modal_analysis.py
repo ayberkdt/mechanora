@@ -108,8 +108,11 @@ def _of_structure(s: LinearStructure) -> StructuralModel:
     red, groups = s.reduce(["load"]), s.unknowns()
     if not red.pure_selection or any(g.owner for g in groups):
         raise ValueError("the dynamics takes structures whose conditions hold single unknowns; ties, reference points, "
-                         "bolts and oblique supports need the natural frequencies of the model itself "
-                         "(ElasticModel.modes)")
+                         "bolts, hinges and oblique supports need the natural frequencies of the model itself "
+                         "(ElasticModel.modes, Frame.modes)")
+    if any("r" in g.components for g in groups):
+        raise ValueError("the dynamics needs a body that can move in every direction; the natural frequencies of an "
+                         "axisymmetric part, for motions that are the same all around: ElasticModel.modes")
     K, M = sp.csr_matrix(s.stiffness()), sp.csr_matrix(s.mass())
     if not abs(M).max() > 0.0:
         raise ValueError("the structure has no mass")
@@ -239,7 +242,7 @@ def modal_analysis(model: StructuralModel, k: int = 10, tol: float = 0.0) -> Mod
     reach = np.array([_quadratic(model.M, a[:, i]) for i in range(a.shape[1])])
     one = rigid_motions(model.nodes, None, model.per_node)[:, 0]
     w = np.asarray(model.whole @ one).reshape(-1, model.per_node)[:, 0]                    # nodal masses (row sums)
-    e = (full.reshape(-1, model.per_node, c.lam.size)[:, :min(model.per_node, 3)] ** 2).sum(axis=1)
+    e = (full.reshape(-1, model.per_node, c.lam.size)[:, :np.shape(model.nodes)[1]] ** 2).sum(axis=1)
     share = (w @ e) ** 2 / np.maximum(w.sum() * (w @ e ** 2), 1e-300)
     return ModalReport(c.lam, c.lower, c.upper, c.below, c.negative, c.groups, full, gamma, total,
                        np.maximum(total - reach, 0.0), share, body)

@@ -30,6 +30,7 @@ from typing import Any, Protocol, runtime_checkable
 import numpy as np
 import scipy.sparse as sp
 from scipy.sparse.csgraph import connected_components
+from scipy.sparse.linalg import splu
 
 from toporlogy.core.conformance import LawFinding
 from toporlogy.core.digest import digest
@@ -52,7 +53,9 @@ class Unknowns:
 
     ``quantity``: displacement, rotation, shortening, pressure, temperature. ``unit``: its dimension (``"length"``,
     ``"1"``). ``places`` (m, dim). ``step`` 0: the group stands alone, as many as it has components. ``owner``: the name
-    of a reference point or bolt, empty for the nodes."""
+    of a reference point or bolt, empty for the nodes. The component ``"r"`` is a displacement away from the axis x = 0
+    of a body of revolution: the forces of a ring outwards have no resultant, and the body moves as a whole along y
+    only."""
 
     quantity: str
     components: tuple[str, ...]
@@ -127,7 +130,9 @@ def motions_of_the_whole(groups: Sequence[Unknowns], about: Any = None) -> np.nd
     axes = {c: i for i, c in enumerate("xyz"[:dim])}
     for g in groups:
         at = g.numbers()
-        if g.quantity == "displacement":
+        if g.quantity == "displacement" and "r" in g.components:
+            R[at[:, g.components.index("y")], 1] = 1.0
+        elif g.quantity == "displacement":
             arm = _cross_rows(dim, g.places - p)
             for c, name in enumerate(g.components):
                 R[at[:, c], axes[name]] = 1.0
@@ -251,6 +256,24 @@ def _held(s: LinearStructure, red: Reduction) -> None:
                              "Add supports or connections")
 
 
+def _look_for_a_mechanism(s: LinearStructure, red: Reduction, K: sp.csr_matrix) -> None:
+    """Raise :class:`~toporlogy.fem.mechanisms.MechanismError` if a system that was not solved belongs to a structure
+    that can move inside (a hinge too many, a bar too few), with the place where it moves most."""
+    if s.kind != "spd":
+        return
+    d = 1.0 / np.sqrt(np.maximum(np.abs(K.diagonal()), 1e-300 + 1e-15 * float(np.abs(K.diagonal()).max())))
+    A = sp.csc_matrix(sp.diags(d) @ K @ sp.diags(d))
+    v = np.random.default_rng(0).normal(size=A.shape[0])
+    lu = splu(A + 1e-10 * sp.identity(A.shape[0], format="csc"))
+    for _ in range(4):
+        v = lu.solve(v)
+        v /= np.linalg.norm(v)
+    if float(v @ (A @ v)) < 1e-11:
+        u = np.asarray(red.T @ (d * v)).reshape(-1)
+        raise MechanismError("the structure can move inside without strain, most of all "
+                             f"{_in_words(s.unknowns(), u)}. Add a member, a support or a stiff joint")
+
+
 def _in_words(groups: Sequence[Unknowns], v: np.ndarray) -> str:
     """The largest part of a motion."""
     worst = max(groups, key=lambda g: float(np.abs(v[g.numbers()]).max(initial=0.0)))
@@ -277,7 +300,10 @@ def static_solution(s: LinearStructure, method: str = "auto") -> StaticSolution:
     z: np.ndarray = np.zeros((0, F.shape[1]))
     info: dict[str, Any] = {"unknowns": len(red.masters), "solve": None}
     if len(red.masters):
-        answer = solve_linear(red.reduce_matrix(K), fr, s.kind, method)
+        Kr = red.reduce_matrix(K)
+        answer = solve_linear(Kr, fr, s.kind, method)
+        if not answer.report.ok:
+            _look_for_a_mechanism(s, red, Kr)
         z, info["solve"] = answer.x.reshape(fr.shape), answer.report
     U = red.expand(z)
     U = np.broadcast_to(U if U.ndim == 2 else U[:, None], F.shape).copy()

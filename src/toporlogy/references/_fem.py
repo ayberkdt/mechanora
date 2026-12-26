@@ -8,6 +8,15 @@ REFERENCES: tuple[Reference, ...] = (
     # --- element formulations -------------------------------------------------------------------
     Reference("przemieniecki_1968", "J. S. Przemieniecki", 1968, "Theory of Matrix Structural Analysis",
               "McGraw-Hill, New York", note="bar, plane and space frame stiffness and consistent mass matrices"),
+    Reference("cowper_1966", "G. R. Cowper", 1966, "The Shear Coefficient in Timoshenko's Beam Theory",
+              "J. Appl. Mech. 33(2):335-340", doi="10.1115/1.3625046",
+              note="shear factors of sections; only the abstract was read, the formulas are from memory and are "
+                   "checked for a Poisson ratio of zero against a solution of the shear stresses (test_frame.py)"),
+    Reference("friedman_kosmatka_1993", "Z. Friedman, J. B. Kosmatka", 1993,
+              "An improved two-node Timoshenko beam finite element", "Computers & Structures 47(3):473-481",
+              doi="10.1016/0045-7949(93)90243-7",
+              note="mass and loads from the displacements that belong to the exact stiffness; only the abstract was "
+                   "read, fem.frame derives them from the section forces"),
     Reference("bathe_dvorkin_1985", "K.-J. Bathe, E. N. Dvorkin", 1985,
               "A four-node plate bending element based on Mindlin/Reissner plate theory and a mixed interpolation",
               "Int. J. Numer. Methods Eng. 21(2):367-383", doi="10.1002/nme.1620210213",

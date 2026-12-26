@@ -13,9 +13,11 @@ from toporlogy.core.laminate_section import LaminateSection
 from toporlogy.core.linear_elastic import isotropic_plane_stress, isotropic_stiffness
 from toporlogy.fem.element_checks import ElementCase, ExactState, _bending, _box_moments, mesh_element, same_cell
 from toporlogy.fem.elements import ke_h8_from_D, ke_q4_from_D, ke_q4im_from_D
+from toporlogy.fem.frame import Frame, Section
 from toporlogy.fem.laminated_shell import LaminatedShell
 from toporlogy.fem.mesh.assembly import Pattern
 from toporlogy.fem.mesh.mesh import box, perturb, rectangle
+from toporlogy.fem.mesh.model import Elastic, ModelError
 from toporlogy.fem.mesh.problem import HeatProblem
 from toporlogy.fem.mesh.reference import ELEMENTS as REFERENCE
 from toporlogy.fem.mesh.reference import get
@@ -146,10 +148,133 @@ def shell_element() -> ElementCase:
                        skip={"loads": "test_laminated_shell.py", "refused": "test_element_checks.py::test_c02_6_refusals"})
 
 
+# -------------------------------------------------------------------------------------------------------------- frames
+def timoshenko_frequency(k: float, EI: float, GA: float, m: float, mr: float) -> float:
+    """Lowest circular frequency of a simply supported beam that bends as sin kx: m mass, mr rotary inertia per length."""
+    a, b, c = m * mr, -(m * (EI * k * k + GA) + mr * GA * k * k), GA * k * k * EI * k * k
+    return float(np.sqrt(2 * c / (-b + np.sqrt(b * b - 4 * a * c))))
+
+
+def beam_element(section: Section, dim: int = 3, shear: bool = True, turned: bool = True) -> ElementCase:
+    """Four members of different lengths on an oblique line. Tension, twist, pure bending and bending with shear are exact."""
+    E, nu, rho, L = 2.0, 0.3, 1.5, 2.2
+    G, material = E / 2 / (1 + nu), Elastic(E, nu, rho=rho)
+    s = np.array([0.0, 0.5, 0.9, 1.6, L])
+    e1 = np.array([2.0, 1.0, 0.7])[:dim]
+    e1 /= np.linalg.norm(e1)
+    points = np.array([0.3, -0.2, 0.4])[:dim] + s[:, None] * e1
+    up = np.array([0.2, 0.1, 1.0])
+    if dim == 2:
+        T = np.array([[e1[0], e1[1], 0], [-e1[1], e1[0], 0], [0, 0, 1.0]])
+    else:
+        e2 = up - up @ e1 * e1
+        e2 /= np.linalg.norm(e2)
+        T = np.array([e1, e2, np.cross(e1, e2)])                                             # rows: local axes
+    cells = np.column_stack([np.arange(4), np.arange(1, 5)])
+
+    def build(X, c):
+        return Frame(X, c, section, material, up=None if dim == 2 else up, shear=shear).gravity([0.3, -1.0, 0.6][:dim], case="weight")
+
+    def state(name, f, energy):
+        """``f(x)``: u, v, w, θx, θy, θz along the member in its own axes."""
+        def values(X):
+            d = np.stack(f((X - points[0]) @ e1), axis=1)
+            u, r = d[:, :3] @ T, d[:, 3:] @ T
+            return np.hstack([u[:, :dim], r[:, 2:] if dim == 2 else r])
+        return ExactState(name, values, energy)
+
+    def o(x):
+        return np.zeros_like(x)
+    EA, EIy, EIz, GJ = E * section.A, E * section.Iy, E * section.Iz, G * section.J
+    ky = 1 / (section.ky * G * section.A) if shear else 0.0
+    kz = 1 / (section.kz * G * section.A) if shear else 0.0
+    # a unit shear force at the far end: M = L − x bends, V = 1 shears
+    states = [state("tension", lambda x: (x, o(x), o(x), o(x), o(x), o(x)), 0.5 * EA * L),
+              state("bending z", lambda x: (o(x), x * x / 2, o(x), o(x), o(x), x), 0.5 * EIz * L),
+              state("shear y", lambda x: (o(x), (L * x * x / 2 - x ** 3 / 6) / EIz + ky * x, o(x), o(x), o(x), (L * x - x * x / 2) / EIz),
+                    0.5 * (L ** 3 / 3 / EIz + ky * L))]
+    if dim == 3:
+        states += [state("twist", lambda x: (o(x), o(x), o(x), x, o(x), o(x)), 0.5 * GJ * L),
+                   state("bending y", lambda x: (o(x), o(x), -x * x / 2, o(x), x, o(x)), 0.5 * EIy * L),
+                   state("shear z", lambda x: (o(x), o(x), (L * x * x / 2 - x ** 3 / 6) / EIy + kz * x, o(x), -(L * x - x * x / 2) / EIy, o(x)),
+                         0.5 * (L ** 3 / 3 / EIy + kz * L))]
+    # Rᵀ M R about the origin: a rigid body that is a line of sections
+    x, w = np.polynomial.legendre.leggauss(2)
+    J = rho * T.T @ np.diag([section.Iy + section.Iz, section.Iy, section.Iz]) @ T           # of a section, per length
+    m = rho * section.A
+    body = np.zeros((6, 6))
+    for p, q in zip(x, w, strict=True):
+        r = np.append(points[0], 0.0)[:3] + 0.5 * L * (1 + p) * np.append(e1, 0.0)[:3]
+        A = np.array([[0, r[2], -r[1]], [-r[2], 0, r[0]], [r[1], -r[0], 0]])                 # θ × r = A θ
+        N = np.hstack([np.eye(3), A])
+        body += 0.5 * L * q * (m * N.T @ N + np.pad(J, ((3, 0), (3, 0))))
+    if dim == 2:
+        body = body[np.ix_([0, 1, 5], [0, 1, 5])]
+
+    def errors(count):
+        """The second frequency of a simply supported beam in the plane."""
+        X = np.column_stack([np.linspace(0, 1, count + 1), np.zeros(count + 1)])
+        slim = Section(0.02, 0.02 * 0.05 ** 2 / 12)
+        f, _ = Frame(X, np.column_stack([np.arange(count), np.arange(1, count + 1)]), slim, material, shear=shear).fix(
+            0, "x y").fix(count, "y").modes(4)
+        k, GA = 2 * np.pi, slim.ky * G * slim.A if shear else 1e9
+        want = timoshenko_frequency(k, E * slim.Iz, GA, rho * slim.A, rho * slim.Iz) / 2 / np.pi
+        return {"frequency": float(np.abs(f - want).min() / want)}
+    return ElementCase("beam", build, points, cells, np.array([1, 2, 3]), tuple(states), None, body,
+                       {"weight": body[:, :dim] @ np.array([0.3, -1.0, 0.6])[:dim]}, ((0, 1), (1, 0)), None, errors=errors,
+                       orders={"frequency": 4.0},
+                       broken={"no length": (lambda: build(np.zeros((2, dim)), cells[:1]), ModelError)},
+                       skip={} if turned else {"turned": "the height of the section belongs to a direction of the room"})
+
+
+def bar_element(dim: int) -> ElementCase:
+    """Bars from one point to pairs of opposite points: forces of a uniform strain are in balance there. The rotations, which a
+    bar does not know, are left out."""
+    E, rho, section = 2.0, 1.5, Section(0.3)
+    d = np.array([[1.0, 0.2, 0.1], [0.3, 0.9, -0.2], [-0.5, 0.6, 0.8]])[:dim, :dim]
+    points = np.array([0.4, 0.3, 0.2])[:dim] + np.vstack([np.zeros(dim), d, -d])
+    cells = np.column_stack([np.zeros(2 * dim, int), np.arange(1, 2 * dim + 1)])
+
+    def build(X, c):
+        s = Frame(X, c, section, Elastic(E, rho=rho), bars=range(len(c))).gravity([0.3, -1.0, 0.6][:dim], case="weight")
+        g = s.unknowns()[0]
+        n = g.numbers().ravel()
+        names, F = s.loads()
+        return MatrixStructure((Unknowns(g.quantity, g.components, g.unit, g.places),), s.stiffness()[n][:, n], s.mass()[n][:, n],
+                               dict(zip(names, F[n].T, strict=True)))
+    states = []
+    for i, j in product(range(dim), repeat=2):
+        if j >= i:
+            G = np.zeros((dim, dim))
+            G[i, j] = 1.0
+            strain = [v @ G @ v / (v @ v) for v in d]
+            states.append(ExactState(f"strain {i}{j}", lambda X, G=G: X @ G.T, sum(
+                E * section.A * e ** 2 * np.linalg.norm(v) for e, v in zip(strain, d, strict=True))))
+    x, w = np.polynomial.legendre.leggauss(2)
+    turns = 1 if dim == 2 else 3
+    body = np.zeros((dim + turns,) * 2)
+    for v in np.vstack([d, -d]):
+        for p, q in zip(x, w, strict=True):
+            r = np.append(points[0] + 0.5 * (1 + p) * v, 0.0)[:3]
+            A = np.array([[0, r[2], -r[1]], [-r[2], 0, r[0]], [r[1], -r[0], 0]])
+            N = np.hstack([np.eye(3), A])[:dim][:, [0, 1, 5] if dim == 2 else range(6)]
+            body += rho * section.A * 0.5 * np.linalg.norm(v) * q * N.T @ N
+    return ElementCase("bar", build, points, cells, np.array([0]), tuple(states), None, body,
+                       {"weight": body[:, :dim] @ np.array([0.3, -1.0, 0.6])[:dim]}, ((0, 1), (1, 0)), None,
+                       broken={"no length": (lambda: build(np.zeros((2, dim)), cells[:1]), ModelError)},
+                       skip={"convergence": "test_frame.py: exact for the static load, frequencies there"})
+
+
 def cases() -> dict[str, Callable[[], ElementCase]]:
     out: dict[str, Callable[[], ElementCase]] = {}
+    out["beam tube"] = lambda: beam_element(Section.tube(0.3, 0.05))
+    out["beam rectangle"] = lambda: beam_element(Section.rectangle(0.2, 0.3), turned=False)
+    out["beam without shear"] = lambda: beam_element(Section.tube(0.3, 0.05), shear=False)
+    out["beam in the plane"] = lambda: beam_element(Section.rectangle(0.2, 0.3), dim=2)
+    out["bar in the plane"], out["bar in space"] = lambda: bar_element(2), lambda: bar_element(3)
     for n in NAMES:
-        for physics in (("plane stress", "plane strain", "heat") if get(n).dim == 2 else ("solid", "heat")):
+        for physics in (("plane stress", "plane strain", "axisymmetric", "heat", "axisymmetric heat") if get(n).dim == 2 else
+                        ("solid", "heat")):
             out[f"mesh:{n} {physics}"] = lambda n=n, physics=physics: mesh_element(n, physics)
     for n in ("Q4", "Q4IM", "H8", "H8IM"):
         out[f"grid {n}"] = lambda n=n: grid_element(n)

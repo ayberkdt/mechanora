@@ -22,6 +22,7 @@ from toporlogy.core.linear_elastic import isotropic_moduli
 from toporlogy.core.viscoplastic import PhysicalJ2
 from toporlogy.execution.independent_codes import scikit_fem_elasticity
 from toporlogy.fem.element_checks import check_element, mesh_element
+from toporlogy.fem.frame import Frame, Section
 from toporlogy.fem.frequency_response import FrequencyResponse
 from toporlogy.fem.mesh.heat_model import HeatModel
 from toporlogy.fem.mesh.mesh import box, perturb, rectangle
@@ -156,6 +157,29 @@ def oscillator(p: Numbers, level: Numbers, words: Mapping[str, str], rng: np.ran
                        "acceleration_peak_at": a.at, "refused_without_damping": refused}, 3, digest(K, M, p["c"]))
 
 
+def cantilever(p: Numbers, level: Numbers, words: Mapping[str, str], rng: np.random.Generator) -> Calculated:
+    """A clamped bar with a rectangular section, b along the global y and h along z, and a small force at its end, once
+    along z (bending across h) and once along y. ``members`` along it. Without deformation by shear for the values of
+    the elementary theory, with it for ``shear_part``; the lowest frequency is that of bending across h."""
+    n, L, F = int(level["members"]), p["L"], p["F"]
+    X = np.column_stack([np.linspace(0.0, L, n + 1), np.zeros((n + 1, 2))])
+    members = np.column_stack([np.arange(n), np.arange(1, n + 1)])
+
+    def frame(shear: bool) -> Frame:
+        f = Frame(X, members, Section.rectangle(p["b"], p["h"]), Elastic(p["E"], p["nu"], rho=p["rho"]), up=(0, 0, 1),
+                  shear=shear).fix(0)
+        return f.force(n, [0.0, 0.0, F], case="across h").force(n, [0.0, F, 0.0], case="across b")
+    thin, thick = frame(False), frame(True)
+    s, t = thin.solve(), thick.solve()
+    force, moment = s.reaction(0, "across h")
+    tip = float(s.displacement("across h")[-1, 2])
+    return Calculated({"deflection": tip, "deflection_across_b": float(s.displacement("across b")[-1, 1]),
+                       "slope": -float(s.rotation("across h")[-1, 1]), "reaction": float(force[2]),
+                       "moment": float(moment[1]), "stress": s.largest_stress("across h")[0],
+                       "shear_part": float(t.displacement("across h")[-1, 2]) - tip,
+                       "frequency": float(thin.modes(1)[0][0])}, thin.n, thin.fingerprint())
+
+
 CELLS = ("Q4", "Q9", "T3", "T6", "H8", "T4", "T10")
 
 
@@ -209,7 +233,7 @@ def every_cell_in_scikit_fem(p: Numbers, level: Numbers, words: Mapping[str, str
     return Calculated(values, unknowns, digest(*CELLS), (version,))
 
 
-CASES: dict[str, Case] = {f.__name__: f for f in (bar_in_tension, hole_in_a_plate, slab_and_held_bar,
-                                                  metal_pulled_and_released, oscillator, patch_of_every_cell,
-                                                  orders_of_every_cell, every_cell_in_scikit_fem)}
+CASES: dict[str, Case] = {f.__name__: f for f in (
+    bar_in_tension, cantilever, hole_in_a_plate, slab_and_held_bar, metal_pulled_and_released, oscillator,
+    patch_of_every_cell, orders_of_every_cell, every_cell_in_scikit_fem)}
 """The cases by their names, as ``run.case`` of a manifest calls them."""

@@ -62,7 +62,7 @@ def _monomials(x: np.ndarray, e: np.ndarray) -> np.ndarray:
 @dataclass(frozen=True)
 class RecoveredStress:
     """``cells`` (n_cells, nodes per cell, k): the recovered Voigt stress at the nodes of every cell, one value per node
-    within a material. ``plane``: plane stress or strain (for the stress across the plane)."""
+    within a material. ``plane``: plane stress or strain (for the stress across the plane) or axisymmetric."""
 
     mesh: Mesh
     cells: np.ndarray
@@ -90,8 +90,9 @@ class RecoveredStress:
 
 
 def von_mises_of(s: np.ndarray, plane: str = "stress", nu: Any = 0.3) -> np.ndarray:
-    """Von Mises stress of Voigt stresses (…, 3 or 6). Plane strain: σ_zz = ν (σ_xx + σ_yy) (without thermal strain)."""
-    if s.shape[-1] == 6:
+    """Von Mises stress of Voigt stresses (…, 3, 4 or 6). Plane strain: σ_zz = ν (σ_xx + σ_yy) (without thermal strain).
+    """
+    if s.shape[-1] > 3:
         a, b, c = s[..., 0], s[..., 1], s[..., 2]
         shear = (s[..., 3:] ** 2).sum(axis=-1)
     else:
@@ -264,7 +265,7 @@ def _difference(solution: ModelSolution, case: str | None, r: RecoveredStress
     """σ* − σ_h and σ_h at a rule of twice the order, its geometry, and D⁻¹ (k, k), or per cell if there are several
     materials."""
     m = solution.model
-    g = kn.geometry(m.mesh.ref, m.mesh.cell_points(), rule(m.mesh.ref.cell, 2 * m.mesh.ref.degree))
+    g = m.problem.at(rule(m.mesh.ref.cell, 2 * m.mesh.ref.degree))
     first = np.unique(m.material_of, return_index=True)[1]
     each = np.zeros((len(m.materials), m.problem.k, m.problem.k))
     each[m.material_of[first]] = np.linalg.inv(m.problem.D[first] if m.problem.D.ndim == 3 else m.problem.D[None])

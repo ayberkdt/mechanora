@@ -1,0 +1,91 @@
+benchmark: B02
+title: Cantilever beam with a force at its end
+tasks: [C03, D01]
+registered: 2026-12-26
+source:
+  kind: analytic
+  what: Euler and Bernoulli's theory of slender beams; the part of the shear forces after Timoshenko, given apart
+  read: derived here
+level: E2
+data: synthetic
+geometry: {L: 1 m, b: 0.02 m, h: 0.01 m}
+material: {E: 70 GPa, nu: 0.33, rho: 2700 kg/m^3}
+loads: {F: 1 N}
+supports:
+  - no displacement and no rotation at x = 0
+run:
+  case: cantilever
+  levels:
+    - {members: 1}
+    - {members: 2}
+    - {members: 4}
+    - {members: 8}
+  budget: {seconds: 30, megabytes: 500}
+quantities:
+  - name: deflection
+    unit: m
+    value: 2.857142857142857e-3 m
+    formula: F * L**3 / (3 * E * (b * h**3 / 12))
+    metric: relative
+    limit: 1e-9
+    every: true
+    reason: the member is exact for forces at its ends whatever their number; eight members lose a few digits to rounding
+  - name: deflection_across_b
+    unit: m
+    value: 7.142857142857143e-4 m
+    formula: F * L**3 / (3 * E * (h * b**3 / 12))
+    metric: relative
+    limit: 1e-9
+    every: true
+    reason: as for the other direction; the two change places if an axis of the section is wrong
+  - name: slope
+    unit: 1
+    value: 4.285714285714286e-3
+    formula: F * L**2 / (2 * E * (b * h**3 / 12))
+    metric: relative
+    limit: 1e-9
+    every: true
+    reason: as for the deflection
+  - name: reaction
+    unit: N
+    value: -1 N
+    formula: -F
+    metric: relative
+    limit: 1e-8
+    every: true
+    reason: balance of forces, with the rounding of the stiffest numbers of the matrix
+  - name: moment
+    unit: N*m
+    value: 1 N*m
+    formula: F * L
+    metric: relative
+    limit: 1e-8
+    every: true
+    reason: balance of moments; a force along z at the distance L along x turns about -y, the support against it
+  - name: stress
+    unit: Pa
+    value: 3 MPa
+    formula: 6 * F * L / (b * h**2)
+    metric: relative
+    limit: 1e-8
+    every: true
+    reason: at the clamped end, at a corner of the section, from the section forces
+  - name: shear_part
+    unit: m
+    value: 2.28e-7 m
+    formula: F * L / (5 / 6 * E / (2 * (1 + nu)) * b * h)
+    metric: relative
+    limit: 1e-5
+    every: true
+    reason: the difference of two deflections that is 1e-4 of each loses four digits
+  - name: frequency
+    unit: 1/s
+    value: 8.2252 1/s
+    formula: 1.8751040687119611**2 / (2 * pi * L**2) * sqrt(E * (b * h**3 / 12) / (rho * b * h))
+    metric: relative
+    limit: 1e-3
+    reason: the member has rotary inertia, which the formula leaves out; for this slenderness that is about 5e-5
+falsifier: a deflection that depends on the number of members, an axis or a sign that is wrong
+limits:
+  - a slender beam of one material with a full section; says nothing about warping, thin open sections or large deflections
+  - the clamped end of a real beam gives way

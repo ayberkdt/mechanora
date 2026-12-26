@@ -138,6 +138,25 @@ ELEMENTS: tuple[Element, ...] = (
           ("T10", 3, "tetrahedron", 10, "quadratic (gmsh node order)", "4-point Keast (degree 2)",
            "curved T10 fails the patch test with the 4-point rule (1.7e-4); a degree-3 rule passes",
            ("keast_1986", "zienkiewicz_taylor_2013")))),
+    *(Element(f"mesh:{name} axisymmetric", 2, geom, nodes, 2, interp + ", strain u/x around the axis", quad, (), lock,
+              _MESH + "; x is the distance from the axis, dV = 2 pi x dA", ("zienkiewicz_taylor_2013",),
+              (T + "test_element_checks.py::test_c02_2_all_elements",
+               T + "test_axisymmetric.py::test_ax2_the_same_matrices_in_scikit_fem",
+               T + "test_axisymmetric.py::test_ax3_tube_under_pressure"), "fem/mesh (ElasticProblem, around=True)")
+      for name, geom, nodes, interp, quad, lock in (
+          ("Q4", "quadrilateral", 4, "bilinear", "2 x 2 Gauss", "as in plane strain (not measured apart)"),
+          ("Q9", "quadrilateral", 9, "biquadratic", "3 x 3 Gauss", "as in plane strain (not measured apart)"),
+          ("T3", "triangle", 3, "linear", "3-point (degree 2)", "as in plane strain (not measured apart)"),
+          ("T6", "triangle", 6, "quadratic", "6-point (degree 4)", "as in plane strain (not measured apart)"))),
+    Element("beam", 1, "straight member in the plane or in space", 2, 6, "that of the section forces, exact for loads at "
+            "its ends; with or without shear", "exact", (), "none (slenderness 1 to 1e4 measured)",
+            "any section: offsets of centroid and shear centre, coupled bending",
+            ("przemieniecki_1968", "friedman_kosmatka_1993"),
+            (T + "test_element_checks.py::test_c02_2_all_elements", T + "test_frame.py::test_fr2_no_locking",
+             T + "test_frame.py::test_fr3_a_frame_in_pyfe3d"), "fem/frame.py (Frame)"),
+    Element("bar", 1, "straight member with hinged ends", 2, 3, "linear", "exact", (), "none", "axial force only",
+            ("przemieniecki_1968",), (T + "test_element_checks.py::test_c02_2_all_elements",
+                                      T + "test_frame.py::test_fr6_trusses"), "fem/frame.py (Frame, bars=…)"),
     *(Element(f"mesh:{name}", dim, geom, nodes, dim, interp + " displacement + continuous linear pressure "
               "(Taylor-Hood u-p, sigma = 2 mu eps - p I, p = -lambda div u)", quad, (),
               "locking-free near and at nu = 0.5 (L1c, L1e); inf-sup constant bounded under refinement (L2)",

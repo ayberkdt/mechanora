@@ -8,6 +8,10 @@ motions (2-D: 3, 3-D: 6; heat: the constant) restricted to the constrained DOFs 
 :class:`~toporlogy.fem.mechanisms.MechanismError` names the piece and the number of free rigid motions. Internal
 mechanisms that are not rigid motions of a piece are caught by the residual check of every solve.
 
+``around=True`` makes the mesh half of the section of a body of revolution (:mod:`toporlogy.fem.mesh.kernels`): all
+integrals go once around the axis x = 0, elasticity has four strains, and only the motion along y is one of a rigid
+body.
+
 Not supported here, refused with an error: multi-point constraints, periodicity and oblique (rotated) supports
 (:meth:`ElasticProblem.constrain` raises :class:`UnsupportedBoundaryCondition`; the general linear constraint
 transform ``u = T z + u0`` lives in :mod:`toporlogy.fem.mesh.constraints`, the grid physics has
@@ -29,7 +33,7 @@ from toporlogy.fem.mesh import kernels as kn
 from toporlogy.fem.mesh.assembly import Pattern, assemble_vector
 from toporlogy.fem.mesh.linear import Factorization, smallest_ordered
 from toporlogy.fem.mesh.mesh import Mesh
-from toporlogy.fem.mesh.quadrature import rule
+from toporlogy.fem.mesh.quadrature import QuadratureRule, rule, symmetric_rule
 from toporlogy.fem.mesh.reference import get
 from toporlogy.solvers.ordering import MeshOrder
 
@@ -125,8 +129,9 @@ class _Linear:
 
     ncomp: int
 
-    def __init__(self, mesh: Mesh, ncomp: int, thickness: float, degree: int | None, solver: str = "auto") -> None:
-        self.mesh = mesh
+    def __init__(self, mesh: Mesh, ncomp: int, thickness: float, degree: int | None, solver: str = "auto",
+                 around: bool = False) -> None:
+        self.mesh, self.around = mesh, bool(around)
         self.min_ordered = smallest_ordered(solver)
         self.order = MeshOrder(mesh.points, int(ncomp))
         self.ref = mesh.ref
@@ -136,8 +141,14 @@ class _Linear:
             raise ValueError(f"thickness must be a finite positive number, got {thickness!r}")
         if mesh.dim == 3 and thickness != 1.0:
             raise ValueError("thickness applies to 2-D meshes only")
-        self.degree = kn.default_degree(self.ref, mesh.cell_points()) if degree is None else int(degree)
-        self.geom = kn.geometry(self.ref, mesh.cell_points(), rule(self.ref.cell, self.degree))
+        if self.around and (mesh.dim != 2 or thickness != 1.0):
+            raise ValueError("a body of revolution has a plane mesh and no thickness")
+        if degree is None:
+            self.degree = kn.ring_degree(self.ref) if self.around else kn.default_degree(self.ref, mesh.cell_points())
+            self.geom = self.at((symmetric_rule if self.around else rule)(self.ref.cell, self.degree))
+        else:
+            self.degree = int(degree)
+            self.geom = self.at(rule(self.ref.cell, self.degree))
         self.cell_dofs = mesh.cell_dofs(self.ncomp)
         self.ndof = mesh.n_nodes * self.ncomp
         self.active = np.unique(self.cell_dofs)
@@ -147,6 +158,11 @@ class _Linear:
         self._version = 0
         self._checked: set[bytes] = set()
         self.n_factorizations = 0
+
+    def at(self, q: QuadratureRule, cells: np.ndarray | None = None) -> kn.Geometry:
+        """The points of a rule in the cells (default all), dV with the way around the axis of a body of revolution."""
+        g = kn.geometry(self.ref, self.mesh.cell_points(cells), q, cells=cells)
+        return kn.turned(g, cells) if self.around else g
 
     # ------------------------------------------------------------------ matrices
     def _element_matrices(self) -> np.ndarray:
@@ -180,13 +196,17 @@ class _Linear:
                                                f"interior facet), first: {f[inner][:5].tolist()}")
         return f
 
-    def facet_geometry(self, facets: np.ndarray, degree: int | None = None) -> tuple[kn.FacetGeometry, np.ndarray]:
+    def facet_geometry(self, facets: np.ndarray, degree: int | None = None, flat: bool = False
+                       ) -> tuple[kn.FacetGeometry, np.ndarray]:
+        """Points, normals and areas of facets, and the facets as (nf, 2). ``flat``: of a body of revolution the lengths
+        in the section instead of the areas."""
         f = self._check_facets(facets)
         fref = get(self.ref.facet_element)
         Xf = self.mesh.points[self.mesh.facet_nodes(f)]
         cen = self.mesh.cell_centroids()[f[:, 0]]
         deg = (2 * fref.degree + 2) if degree is None else int(degree)
-        return kn.facet_geometry(fref, Xf, cen, deg), f
+        fg = kn.facet_geometry(fref, Xf, cen, deg)
+        return kn.turned_facets(fg) if self.around and not flat else fg, f
 
     def facet_dofs(self, facets: np.ndarray) -> np.ndarray:
         nodes = self.mesh.facet_nodes(facets)
@@ -194,7 +214,7 @@ class _Linear:
 
     def body_force(self, b: Any, degree: int | None = None) -> np.ndarray:
         """Consistent global load of a body force b (vector per unit volume; constant or callable of x)."""
-        g = self.geom if degree is None else kn.geometry(self.ref, self.mesh.cell_points(), rule(self.ref.cell, degree))
+        g = self.geom if degree is None else self.at(rule(self.ref.cell, degree))
         fe = kn.body_load(g, b, self.ncomp, self.thickness)
         return assemble_vector(self.ndof, self.cell_dofs, fe)
 
@@ -210,6 +230,7 @@ class _Linear:
         for c in range(n):
             nodes = np.unique(self.mesh.cells[lab == c])
             R = rigid_modes(self.mesh.points[nodes], self.ncomp)
+            R = R[:, 1:2] if self.around and self.ncomp == 2 else R
             dofs = (self.ncomp * nodes[:, None] + np.arange(self.ncomp)).ravel()
             Rc = R[cmask[dofs]]
             rank = 0 if not len(Rc) else int((np.linalg.svd(Rc, compute_uv=False) > 1e-8).sum())
@@ -272,7 +293,8 @@ class ElasticProblem(_Linear):
     D : array
         Physical elasticity (Voigt, engineering shear): (k, k) or one per cell (n_cells, k, k); k = 3 in 2-D (plane
         stress or plane strain as the caller builds it, e.g.
-        :func:`toporlogy.core.linear_elastic.isotropic_plane_strain`), 6 in 3-D. Must be symmetric positive definite.
+        :func:`toporlogy.core.linear_elastic.isotropic_plane_strain`), 6 in 3-D, 4 for a body of revolution (xx, yy, zz,
+        xy with z around the axis). Must be symmetric positive definite.
     thickness : float
         2-D only.
     degree : int, optional
@@ -282,9 +304,9 @@ class ElasticProblem(_Linear):
     """
 
     def __init__(self, mesh: Mesh, D: np.ndarray, thickness: float = 1.0, degree: int | None = None,
-                 solver: str = "auto") -> None:
-        super().__init__(mesh, mesh.dim, thickness, degree, solver)
-        self.k = 3 if mesh.dim == 2 else 6
+                 solver: str = "auto", around: bool = False) -> None:
+        super().__init__(mesh, mesh.dim, thickness, degree, solver, around)
+        self.k = 4 if self.around else 3 if mesh.dim == 2 else 6
         self.set_D(D)
 
     def set_D(self, D: np.ndarray) -> None:
@@ -303,8 +325,27 @@ class ElasticProblem(_Linear):
         self.D = D
         self._invalidate()
 
+    def strain_matrix(self, g: kn.Geometry) -> np.ndarray:
+        """B (ne, nq, k, n_nodes · dim) at the points of ``g``."""
+        return kn.ring_strain_matrix(g) if self.around else kn.strain_matrix(g.dNdx)
+
+    def strain_of(self, g: kn.Geometry, ue: np.ndarray) -> np.ndarray:
+        """Voigt strain (ne, nq, k) at the points of ``g`` for displacements ``ue`` (ne, n_nodes, dim) of the nodes."""
+        G = np.swapaxes(ue, 1, 2)[:, None] @ g.dNdx
+        return self._strain(G, g.N @ ue, g.x)
+
+    def _strain(self, G: np.ndarray, u: np.ndarray, x: np.ndarray) -> np.ndarray:
+        """Voigt strain of the gradient ``G``; a body of revolution needs ``u`` and the place ``x`` as well."""
+        e = _voigt(G)
+        if not self.around:
+            return e
+        r = x[..., 0]
+        far = r > 1e-9 * np.abs(self.mesh.points[:, 0]).max()
+        hoop = np.where(far, u[..., 0] / np.where(far, r, 1.0), G[..., 0, 0])
+        return np.stack([e[..., 0], e[..., 1], hoop, e[..., 2]], axis=-1)
+
     def _element_matrices(self) -> np.ndarray:
-        return kn.stiffness(self.geom, self.D, self.thickness)
+        return kn.stiffness(self.geom, self.D, self.thickness, self.strain_matrix(self.geom))
 
     def _element_parts(self) -> Iterator[np.ndarray]:
         m = self.cell_dofs.shape[1]
@@ -312,7 +353,8 @@ class ElasticProblem(_Linear):
         for s in range(0, self.mesh.n_cells, step):
             part = slice(s, s + step)
             D = self.D if self.D.ndim == 2 else self.D[part]
-            yield kn.stiffness(kn.part_of(self.geom, part), D, self.thickness)
+            g = kn.part_of(self.geom, part)
+            yield kn.stiffness(g, D, self.thickness, self.strain_matrix(g))
 
     def element_stiffness(self) -> np.ndarray:
         return self._element_matrices()
@@ -336,7 +378,7 @@ class ElasticProblem(_Linear):
 
     def mass(self, rho: float | np.ndarray = 1.0, lumped: bool = False) -> sp.csr_matrix:
         """Global consistent (or HRZ-lumped, diagonal) mass matrix."""
-        g = kn.geometry(self.ref, self.mesh.cell_points(), rule(self.ref.cell, 2 * self.ref.degree))
+        g = self.at(rule(self.ref.cell, 2 * self.ref.degree + self.around))
         if lumped:
             M = kn.mass(g, rho, self.ncomp, self.thickness)
             return sp.diags(assemble_vector(self.ndof, self.cell_dofs, kn.lumped_mass_hrz(M))).tocsr()
@@ -347,8 +389,8 @@ class ElasticProblem(_Linear):
 
     def strain(self, u: np.ndarray, degree: int | None = None) -> tuple[np.ndarray, kn.Geometry]:
         """Voigt strain (ne, nq, k) at the points of a rule (default the stiffness rule) and that geometry."""
-        g = self.geom if degree is None else kn.geometry(self.ref, self.mesh.cell_points(), rule(self.ref.cell, degree))
-        B = kn.strain_matrix(g.dNdx)
+        g = self.geom if degree is None else self.at(rule(self.ref.cell, degree))
+        B = self.strain_matrix(g)
         ue = np.asarray(u, float)[self.cell_dofs]
         return np.einsum("eqkj,ej->eqk", B, ue), g
 
@@ -372,7 +414,7 @@ class ElasticProblem(_Linear):
         step = max(1, chunk_points // len(q.weights))
         for s0 in range(0, self.mesh.n_cells, step):
             cells = np.arange(s0, min(s0 + step, self.mesh.n_cells))
-            g = kn.geometry(self.ref, self.mesh.cell_points(cells), q, cells=cells)
+            g = self.at(q, cells)
             ne, nq, _ = g.x.shape
             X = g.x.reshape(-1, dim)
             ue = ue_all[cells]
@@ -382,7 +424,7 @@ class ElasticProblem(_Linear):
             Gx = np.asarray(exact_grad(X)).reshape(ne, nq, dim, dim)
             w = g.dV * (self.thickness if dim == 2 else 1.0)
             D = D_all[cells]
-            de, ex = _voigt(Gh - Gx), _voigt(Gx)
+            de, ex = self._strain(Gh - Gx, uh - ux, g.x), self._strain(Gx, ux, g.x)
             acc += [np.einsum("eqi,eq->", (uh - ux) ** 2, w), np.einsum("eqi,eq->", ux ** 2, w),
                     np.einsum("eqk,ekl,eql,eq->", de, D, de, w), np.einsum("eqk,ekl,eql,eq->", ex, D, ex, w)]
         return {"l2": float(np.sqrt(acc[0] / acc[1])), "energy": float(np.sqrt(acc[2] / acc[3]))}
@@ -404,8 +446,8 @@ class HeatProblem(_Linear):
     """
 
     def __init__(self, mesh: Mesh, kappa: Any = 1.0, thickness: float = 1.0, degree: int | None = None,
-                 solver: str = "auto") -> None:
-        super().__init__(mesh, 1, thickness, degree, solver)
+                 solver: str = "auto", around: bool = False) -> None:
+        super().__init__(mesh, 1, thickness, degree, solver, around)
         self.kappa = kappa
         self._robin: list[tuple[np.ndarray, np.ndarray]] = []
 
@@ -424,7 +466,7 @@ class HeatProblem(_Linear):
     def capacity(self, rho_cp: float | np.ndarray = 1.0, lumped: bool = False) -> sp.csr_matrix:
         """Global consistent (or HRZ-lumped, diagonal) heat-capacity matrix ``∫ ρ c_p N Nᵀ dV`` (ρ c_p scalar or one
         per cell, J / (m³ K); thickness included in 2-D). ``Σ_ij C_ij = ∫ ρ c_p dV``."""
-        g = kn.geometry(self.ref, self.mesh.cell_points(), rule(self.ref.cell, 2 * self.ref.degree))
+        g = self.at(rule(self.ref.cell, 2 * self.ref.degree + self.around))
         C = kn.mass(g, rho_cp, 1, self.thickness)
         if lumped:
             return sp.diags(assemble_vector(self.ndof, self.cell_dofs, kn.lumped_mass_hrz(C))).tocsr()

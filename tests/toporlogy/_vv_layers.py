@@ -34,6 +34,8 @@ AREAS = ("core", "geometry", "boundary", "design", "fem", "solvers", "optimizati
          "execution", "post", "references")
 
 FILE_LAYERS: dict[str, tuple[str, ...]] = {
+    "test_frame.py": ("EL", "AS", "AN", "IS"),
+    "test_axisymmetric.py": ("EL", "AS", "AN", "IS", "E2E"),
     "test_material_point.py": ("MP", "AN", "IS", "AS"),
     "test_linear_system.py": ("U", "AN", "IS", "AS"),
     "test_element_checks.py": ("EL", "AS", "AN", "IS"),

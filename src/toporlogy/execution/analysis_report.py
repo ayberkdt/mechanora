@@ -82,7 +82,7 @@ def _data(o: Outcome) -> dict[str, Any]:
     few = len(X) < 40_000
     names = ["von_mises", "max_principal", "min_principal"]
     if few:
-        names += ["xx", "yy", "xy"] + (["zz", "yz", "xz"] if m.dim == 3 else [])
+        names += ["xx", "yy", "xy"] + (["zz", "yz", "xz"] if m.dim == 3 else ["zz"] if m.around else [])
     label = {"von_mises": "von Mises stress", "max_principal": "largest principal stress",
              "min_principal": "smallest principal stress", "size": "displacement"}
     shown: list[dict[str, Any]] = []
@@ -346,9 +346,13 @@ def _model(o: Outcome) -> str:
     solver = r.get("solver", {})
     how = solver.get("method", "–") + (f", {solver['iterations']} iterations" if "iterations" in solver else "") + (
         f", backward error {solver['backward_error']:.0e}" if "backward_error" in solver else "")
+    around = a.spec["plane"] == "axisymmetric"
+    kind = "solid" if a.dim == 3 else "body of revolution; x is the distance from the axis, stress σzz is around " \
+        "it, forces are those of the whole turn" if around else \
+        f"plane {a.spec['plane']}, thickness {a.spec['thickness']:g}"
     rows = [["mesh", f"{m['cells']} cells {m['element']}, {m['nodes']} nodes, {m['unknowns']} unknowns"],
             ["material", _e(mats)], ["solver", _e(how)], ["units", _e(unit)],
-            ["kind", "plane " + a.spec["plane"] + f", thickness {a.spec['thickness']:g}" if a.dim == 2 else "solid"],
+            ["kind", _e(kind)],
             ["time", f"{r['seconds']:.1f} s"]]
     if not a.is_elastic:
         return _card("Model", _table(["", ""], rows) + "<p class=dim>Steady conduction; conductivities do not depend "

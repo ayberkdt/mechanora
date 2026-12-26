@@ -23,7 +23,7 @@ convergence            claimed order minus the order measured on three meshes of
 =====================  =============================================================================================
 
 A check that does not apply says why; it does not count as passed. :func:`mesh_element` gives the cases of the cells of
-:mod:`toporlogy.fem.mesh.reference` for plane stress, plane strain, solids and heat.
+:mod:`toporlogy.fem.mesh.reference` for plane stress, plane strain, bodies of revolution, solids and heat.
 """
 from __future__ import annotations
 
@@ -40,14 +40,14 @@ from toporlogy.fem.mesh import kernels as kn
 from toporlogy.fem.mesh.benchmarks import mms_case
 from toporlogy.fem.mesh.mesh import Mesh, box, perturb, rectangle
 from toporlogy.fem.mesh.model import Elastic, ElasticModel
-from toporlogy.fem.mesh.problem import Dirichlet, HeatProblem
+from toporlogy.fem.mesh.problem import Dirichlet, ElasticProblem, HeatProblem
 from toporlogy.fem.mesh.quadrature import rule
 from toporlogy.fem.mesh.reference import ReferenceElement, get
 from toporlogy.fem.structure import LinearStructure, MatrixStructure, Unknowns, motions_of_the_whole
 
 __all__ = ["ELEMENT_PHYSICS", "ElementCase", "ExactState", "check_element", "mesh_element", "same_cell"]
 
-ELEMENT_PHYSICS = ("plane stress", "plane strain", "solid", "heat")
+ELEMENT_PHYSICS = ("plane stress", "plane strain", "axisymmetric", "solid", "heat", "axisymmetric heat")
 _EXACT, _PATCH, _ORDER = 1e-12, 1e-10, 0.2
 
 
@@ -384,18 +384,23 @@ def mesh_element(name: str, physics: str) -> ElementCase:
     c = m.cells[0, :ref.n_vertices]
     collapsed[m.cells[0]] = m.points[c[0]] + (m.points[m.cells[0]] - m.points[c[0]]) * ([1.0] * (dim - 1) + [0.0])
     folded[c[0]] = 2.5 * m.points[c].mean(axis=0) - 1.5 * m.points[c[0]]
-    make = _heat_case if physics == "heat" else _elastic_case
+    around, heat = physics.startswith("axisymmetric"), physics.endswith("heat")
+    make = (_ring_heat_case if heat else _ring_case) if around else _heat_case if heat else _elastic_case
     build, states, body, loads, errors = make(name, physics, L, t, ref.degree)
 
     def broken(points: np.ndarray, error: type[Exception]) -> tuple[Callable[[], Any], type[Exception]]:
         return (lambda: build(points, m.cells[:1])), error
+    refused = {"mirrored": broken(mirrored, kn.InvertedElementError),
+               "collapsed": broken(collapsed, kn.DegenerateElementError),
+               "folded": broken(folded, kn.InvertedElementError)}
+    if around:
+        refused["over the axis"] = broken(m.points - [0.1, 0.0], kn.InvertedElementError)
+    motions = (lambda X: np.ones((len(X), 1, 1))) if heat else \
+        (lambda X: np.tile([[0.0], [1.0]], (len(X), 1, 1))) if around else None
     return ElementCase(
-        f"{name} {physics}", build, m.points, m.cells, inside, states,
-        (lambda X: np.ones((len(X), 1, 1))) if physics == "heat" else None, body, loads, same_cell(ref), None,
-        {"mirrored": broken(mirrored, kn.InvertedElementError),
-         "collapsed": broken(collapsed, kn.DegenerateElementError),
-         "folded": broken(folded, kn.InvertedElementError)},
-        errors, {"l2": ref.degree + 1.0, "energy": float(ref.degree)}, _SIZES.get(name, (4, 8, 16)))
+        f"{name} {physics}", build, m.points, m.cells, inside, states, motions, body, loads, same_cell(ref),
+        (np.eye(2), np.array([0.0, 0.7])) if around else None, refused, errors,
+        {"l2": ref.degree + 1.0, "energy": float(ref.degree)}, _SIZES.get(name, (4, 8, 16)))
 
 
 _SIZES = {"T3": (16, 24, 32), "H8": (4, 8, 12), "T4": (10, 13, 16), "T10": (6, 8, 10)}      # simplices show it late
@@ -443,6 +448,96 @@ def _bending(E: float, nu: float, L: Sequence[float], t: float, plane: str) -> E
         z = X[:, 2]
         return np.stack([x * y, -0.5 * (x * x + nu * (y * y - z * z)), -nu * y * z], axis=1) / E
     return ExactState("bending", values, L[0] * L[1] ** 3 / 3.0 * (L[2] if len(L) == 3 else t) / (2.0 * E))
+
+
+def _ring_case(name: str, physics: str, L: Sequence[float], t: float, degree: int) -> _Parts:
+    """A solid cylinder: the patch begins at the axis."""
+    E, nu, rho, (R, H) = 2.0, 0.3, 1.5, L
+    material, V = Elastic(E, nu, rho=rho), math.pi * R * R * H
+    D = material.matrix(2, "axisymmetric")
+
+    def build(points: np.ndarray, cells: np.ndarray) -> LinearStructure:
+        return ElasticModel(Mesh(points, cells, name), material, "axisymmetric").gravity([0.0, -1.0], case="weight")
+    wider, longer, sheared = np.array([[1.0, 0, 1, 0], [0, 1, 0, 0], [0, 0, 0, 1]])
+    states = [ExactState("wider", _linear(np.diag([1.0, 0.0])), 0.5 * float(wider @ D @ wider) * V),
+              ExactState("longer", _linear(np.diag([0.0, 1.0])), 0.5 * float(longer @ D @ longer) * V),
+              ExactState("sheared", _linear(np.array([[0.0, 0.0], [1.0, 0.0]])), 0.5 * float(sheared @ D @ sheared) * V,
+                         False)]                                                  # needs forces along the axis inside
+    if degree >= 2:                                                               # a plate that bends into a sphere
+        b = 2.0 * nu / (1.0 - nu)
+        states.append(ExactState("spherical bending", lambda X: np.stack(
+            [X[:, 0] * X[:, 1], -0.5 * (X[:, 0] ** 2 + b * X[:, 1] ** 2)], axis=1), E / (1.0 - nu) * V * H * H / 3.0))
+    return build, tuple(states), np.array([[rho * V]]), {"weight": np.array([-rho * V])}, lambda n: _ring_errors(
+        perturb(_even(name, (n, n), (1.0, 1.0)), 0.15 / n, seed=n))
+
+
+def _surface(m: Mesh) -> np.ndarray:
+    """Boundary nodes that are not on the axis alone, for a cylinder of radius and height 1."""
+    n = m.boundary_nodes()
+    x, y = m.points[n].T
+    return np.asarray(n[(x > 1.0 - 1e-9) | (y < 1e-9) | (y > 1.0 - 1e-9)])
+
+
+def _ring_errors(mesh: Mesh) -> dict[str, float]:
+    """Relative errors of u = (sin πx, cos πx/2) sin πy in a cylinder of radius and height 1 that is held outside."""
+    E, nu, a = 1.0, 0.3, np.pi
+    lam, mu = E * nu / ((1.0 + nu) * (1.0 - 2.0 * nu)), E / (2.0 * (1.0 + nu))
+
+    def u(X: np.ndarray) -> np.ndarray:
+        return np.asarray(np.stack([np.sin(a * X[:, 0]), np.cos(a * X[:, 0] / 2.0)], axis=1) * np.sin(a * X[:, 1:2]))
+
+    def slope(X: np.ndarray) -> np.ndarray:
+        x, s, c = X[:, 0], np.sin(a * X[:, 1]), np.cos(a * X[:, 1])
+        return np.stack([np.stack([a * np.cos(a * x) * s, a * np.sin(a * x) * c], axis=1),
+                         np.stack([-a / 2.0 * np.sin(a * x / 2.0) * s, a * np.cos(a * x / 2.0) * c], axis=1)], axis=1)
+
+    def body(X: np.ndarray) -> np.ndarray:
+        x, s, c = X[:, 0], np.sin(a * X[:, 1]), np.cos(a * X[:, 1])
+        v, w = u(X).T
+        round_ = -a * a * v + a * np.cos(a * x) * s / x - v / x ** 2                  # v″ + v′/x − v/x²
+        out = mu * (round_ - a * a * v) + (lam + mu) * (round_ - a * a / 2.0 * np.sin(a * x / 2.0) * c)
+        up = mu * (-1.25 * a * a * w - a / 2.0 * np.sin(a * x / 2.0) * s / x) + (lam + mu) * (
+            a * a * np.cos(a * x) * c + a * np.sin(a * x) * c / x - a * a * w)
+        return -np.stack([out, up], axis=1)
+    p = ElasticProblem(mesh, Elastic(E, nu).matrix(2, "axisymmetric"), around=True)
+    n, axis = _surface(mesh), mesh.nodes_where(lambda X: X[:, 0] < 1e-9)
+    f = p.body_force(body, degree=2 * mesh.ref.degree + 4)
+    return p.errors(p.solve(f, Dirichlet.fixed(np.concatenate([2 * n, 2 * n + 1, 2 * axis]))).u[:, 0], u, slope)
+
+
+def _ring_heat_case(name: str, physics: str, L: Sequence[float], t: float, degree: int) -> _Parts:
+    k, c, (R, H) = 1.7, 2.5, L
+    V = math.pi * R * R * H
+
+    def build(points: np.ndarray, cells: np.ndarray) -> LinearStructure:
+        p = HeatProblem(Mesh(points, cells, name), k, around=True)
+        return MatrixStructure((Unknowns("temperature", ("T",), "temperature", points),), p.K, p.capacity(c),
+                               {"source": p.body_force([0.8])})
+    states = [ExactState("slope y", lambda X: X[:, 1:2], 0.5 * k * V),
+              ExactState("slope x", lambda X: X[:, :1], 0.5 * k * V, False)]
+    if degree >= 2:                                                                # x² − 2 y², its flow has no source
+        states.append(ExactState("saddle", lambda X: X[:, :1] ** 2 - 2.0 * X[:, 1:2] ** 2,
+                                 0.5 * k * V * (2.0 * R * R + 16.0 * H * H / 3.0)))
+    return build, tuple(states), np.array([[c * V]]), {"source": np.array([0.8 * V])}, lambda n: _ring_heat_errors(
+        perturb(_even(name, (n, n), (1.0, 1.0)), 0.15 / n, seed=n))
+
+
+def _ring_heat_errors(mesh: Mesh) -> dict[str, float]:
+    """Relative errors of T = cos(πx/2) sin(πy) in a cylinder of radius and height 1 with T = 0 around it."""
+    a, p, deg = np.pi, HeatProblem(mesh, around=True), 2 * mesh.ref.degree + 4
+
+    def source(X: np.ndarray) -> np.ndarray:
+        x, s = X[:, :1], np.sin(a * X[:, 1:2])
+        return np.asarray((1.25 * a * a * np.cos(a * x / 2.0) + a / 2.0 * np.sin(a * x / 2.0) / x) * s)
+    u = p.solve(p.body_force(source, degree=deg), Dirichlet.fixed(_surface(mesh))).u[:, 0][mesh.cells]
+    g = p.at(rule(mesh.ref.cell, deg))
+    x, y = g.x[..., 0], g.x[..., 1]
+    exact = np.cos(a * x / 2.0) * np.sin(a * y)
+    slope = np.stack([-a / 2.0 * np.sin(a * x / 2.0) * np.sin(a * y), a * np.cos(a * x / 2.0) * np.cos(a * y)], axis=-1)
+    d0, d1 = u @ g.N.T - exact, np.einsum("en,eqni->eqi", u, g.dNdx) - slope
+    w = g.dV
+    return {"l2": math.sqrt(float((d0 ** 2 * w).sum()) / float((exact ** 2 * w).sum())),
+            "energy": math.sqrt(float((d1 ** 2 * w[..., None]).sum()) / float((slope ** 2 * w[..., None]).sum()))}
 
 
 def _heat_case(name: str, physics: str, L: Sequence[float], t: float, degree: int) -> _Parts:

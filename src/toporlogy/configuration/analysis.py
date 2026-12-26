@@ -20,6 +20,10 @@ The file says what the part is, how it is meshed, what holds it, what loads it a
     solve: {error: 0.05, peak: 0.03}          # refine the mesh until the estimated errors are this small
     limits: [{stress: von_mises, upper: 355 MPa, safety: 1.5}]
 
+**Plane parts** (``rectangle``, ``drawing``, plane cells of a file) are in plane stress; ``plane: strain`` and
+``plane: axisymmetric`` say otherwise. An axisymmetric part is half of the section of a body of revolution: x is the
+distance from the axis x = 0, y runs along it, the stress ``zz`` is around it, and forces are those of the whole turn.
+
 **Fields.** Pressure, traction, temperature and heat flux take ``field: "0.2 * (30 - z)"`` instead of a number: a
 formula of the place (:mod:`toporlogy.configuration.formulas`) in the units of the file.
 
@@ -79,7 +83,7 @@ from toporlogy.fem.mesh.files import read_mesh, renamed
 from toporlogy.fem.mesh.heat_model import HeatModel
 from toporlogy.fem.mesh.kernels import DegenerateElementError, InvertedElementError
 from toporlogy.fem.mesh.mesh import Mesh, box, rectangle
-from toporlogy.fem.mesh.model import Elastic, ElasticModel, ModelError, OnMesh, cut_open, interface_facets
+from toporlogy.fem.mesh.model import PLANES, Elastic, ElasticModel, ModelError, OnMesh, cut_open, interface_facets
 from toporlogy.fem.mesh.planar import SizeField, TooManyCells, mesh_outline
 from toporlogy.fem.mesh.solid import SweepLayer, extrude, joined, revolve
 from toporlogy.fem.mesh.stuffing import tetrahedra
@@ -429,7 +433,8 @@ class Analysis:
         s, step = self.spec, "materials"
         k = {name: v["k"] for name, v in s["materials"].items()}
         try:
-            m = HeatModel(mesh, k[""] if len(k) == 1 and "" in k else k, s["thickness"])
+            m = HeatModel(mesh, k[""] if len(k) == 1 and "" in k else k, s["thickness"],
+                          around=s["plane"] == "axisymmetric")
             for i, b in enumerate(s["heat"]["boundaries"]):
                 step = f"heat.boundaries.{i}"
                 name = b["name"] or place_text(b["where"])
@@ -764,10 +769,12 @@ def _rest(raw: Mapping[str, Any], a: Analysis, errors: list[tuple[str, str]], co
         except ConfigError as e:
             errors.extend(e.errors)
             return default
-    out: dict[str, Any] = {"plane": alone("plane", "stress", Word(("stress", "strain"))),
+    out: dict[str, Any] = {"plane": alone("plane", "stress", Word(PLANES)),
                            "thickness": alone("thickness", 1.0, POSITIVE.of(_L))}
     if known and dim == 3:
         errors += [(k, "is for plane parts only") for k in ("thickness", "plane") if k in raw]
+    elif out["plane"] == "axisymmetric" and "thickness" in raw:
+        errors.append(("thickness", "an axisymmetric part goes once around its axis x = 0 and has none"))
     if ("material" in raw) == ("materials" in raw):
         errors.append(("material", "one of material and materials (region → material) is needed"))
         out["materials"] = {}
@@ -806,7 +813,7 @@ def _rest(raw: Mapping[str, Any], a: Analysis, errors: list[tuple[str, str]], co
             try:
                 if many and len(texts) != dim:
                     raise ConfigError(f"needs {dim} formulas, one for each direction", join(path, "field"))
-                f = [Formula(str(t), dim, join(path, "field")) for t in texts]
+                f = [Formula(str(t), dim, join(path, "field"), out["plane"] == "axisymmetric") for t in texts]
                 spec["field"] = f if many else f[0]
             except ConfigError as e:
                 errors.extend(e.errors)

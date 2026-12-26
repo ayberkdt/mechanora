@@ -25,9 +25,11 @@ __all__ = ["HeatModel", "HeatSolution"]
 
 
 class HeatModel(OnMesh):
-    """``k``: conductivity, one number or a mapping from region to number. ``thickness``: of a plane part."""
+    """``k``: conductivity, one number or a mapping from region to number. ``thickness``: of a plane part; ``around``:
+    the plane mesh is half of the section of a body of revolution about x = 0."""
 
-    def __init__(self, mesh: Mesh, k: float | Mapping[str, float], thickness: float = 1.0) -> None:
+    def __init__(self, mesh: Mesh, k: float | Mapping[str, float], thickness: float = 1.0, around: bool = False
+                 ) -> None:
         self.mesh, self.dim, self.thickness = mesh, mesh.dim, float(thickness)
         self.region = np.zeros(mesh.n_cells, np.int64)
         if isinstance(k, Mapping):
@@ -44,7 +46,7 @@ class HeatModel(OnMesh):
             self.k = np.full(mesh.n_cells, float(k))
         if not (np.isfinite(self.k).all() and (self.k > 0.0).all()):
             raise ModelError("a conductivity must be a positive number")
-        self.problem = HeatProblem(mesh, self.k, self.thickness)
+        self.problem = HeatProblem(mesh, self.k, self.thickness, around=around)
         self.load = np.zeros(self.problem.ndof)
         self._held: list[tuple[str, np.ndarray, np.ndarray]] = []
         self._films: list[tuple[str, np.ndarray, float, float]] = []
@@ -148,7 +150,7 @@ class HeatSolution:
         """Error in the norm √∫ k |∇T|², from the difference between the smooth flux and the one of the cells."""
         m = self.model
         deg = 2 * m.mesh.ref.degree
-        g = kn.geometry(m.mesh.ref, m.mesh.cell_points(), rule(m.mesh.ref.cell, deg))
+        g = m.problem.at(rule(m.mesh.ref.cell, deg))
         w = g.dV * (m.thickness if m.dim == 2 else 1.0) / m.k[:, None]
         q = self.flux(deg)
         d = np.einsum("qn,enk->eqk", g.N, self.smooth_flux()) - q
