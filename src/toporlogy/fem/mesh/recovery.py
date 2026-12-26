@@ -123,14 +123,7 @@ def local_spread(solution: ModelSolution, recovered: RecoveredStress, case: str 
     cells = np.flatnonzero((m.mesh.cells == node).any(axis=1) & (m.material_of == m.material_of[c]))
     q = QuadratureRule(ref.cell, ref.nodes, np.ones(len(ref.nodes)), 0, "nodes")
     g = kn.geometry(ref, m.mesh.points[m.mesh.cells[cells]], q, check=False)
-    k = m.problem.k
-    D = m.problem.D if m.problem.D.ndim == 2 else m.problem.D[cells]
-    strain = np.einsum("eqkj,ej->eqk", kn.strain_matrix(g.dNdx), solution.vector(case)[m.problem.cell_dofs[cells]])
-    name = solution.names[solution._c(case)]
-    if name in solution.thermal:
-        expansion = np.stack([x.expansion(m.dim, m.plane) for x in m.materials])[m.material_of[cells]]
-        strain = strain - solution.thermal[name][m.mesh.cells[cells]][..., None] * expansion[:, None, :]
-    s = np.einsum("ekl,eql->eqk", np.broadcast_to(D, (len(cells), k, k)), strain)
+    s = solution.stress(case, geometry=g, cells=cells)
     raw = von_mises_of(s, m.plane, recovered.nu[cells][:, None])[m.mesh.cells[cells] == node]
     top = float(v[c, a])
     return float(np.abs(raw - top).max() / top) if top > 0.0 else 0.0
@@ -258,25 +251,26 @@ def estimate_error(solution: ModelSolution, case: str | None = None, recovered: 
     """See the module notes."""
     m = solution.model
     r = recover_stress(solution, case) if recovered is None else recovered
-    d, g, S = _difference(solution, case, r)
+    d, s, g, S = _difference(solution, case, r)
     w = g.dV * (m.thickness if m.dim == 2 else 1.0)
-    cells = np.einsum("eqk,ekl,eql,eq->e", d, S, d, w)
-    s = solution.stress(case, 2 * m.mesh.ref.degree)
-    energy = float(np.einsum("eqk,ekl,eql,eq->", s, S, s, w))
+    cells = (((d @ S) * d).sum(axis=2) * w).sum(axis=1)
+    energy = float((((s @ S) * s).sum(axis=2) * w).sum())
     return ErrorEstimate(np.sqrt(np.maximum(cells, 0.0)), float(np.sqrt(max(cells.sum(), 0.0))),
                          float(np.sqrt(max(energy, 0.0))))
 
 
 def _difference(solution: ModelSolution, case: str | None, r: RecoveredStress
-                ) -> tuple[np.ndarray, kn.Geometry, np.ndarray]:
-    """σ* − σ_h at a rule of twice the order, its geometry, and D⁻¹ per cell."""
+                ) -> tuple[np.ndarray, np.ndarray, kn.Geometry, np.ndarray]:
+    """σ* − σ_h and σ_h at a rule of twice the order, its geometry, and D⁻¹ (k, k), or per cell if there are several
+    materials."""
     m = solution.model
-    deg = 2 * m.mesh.ref.degree
-    g = kn.geometry(m.mesh.ref, m.mesh.cell_points(), rule(m.mesh.ref.cell, deg))
-    k = m.problem.k
-    D = np.broadcast_to(m.problem.D, (m.mesh.n_cells, k, k))
-    S = np.linalg.inv(D) if m.problem.D.ndim == 3 else np.broadcast_to(np.linalg.inv(m.problem.D), D.shape)
-    return np.einsum("qn,enk->eqk", g.N, r.cells) - solution.stress(case, deg), g, S
+    g = kn.geometry(m.mesh.ref, m.mesh.cell_points(), rule(m.mesh.ref.cell, 2 * m.mesh.ref.degree))
+    first = np.unique(m.material_of, return_index=True)[1]
+    each = np.zeros((len(m.materials), m.problem.k, m.problem.k))
+    each[m.material_of[first]] = np.linalg.inv(m.problem.D[first] if m.problem.D.ndim == 3 else m.problem.D[None])
+    S = each[m.material_of] if m.problem.D.ndim == 3 else each[0]
+    s = solution.stress(case, geometry=g)
+    return g.N @ r.cells - s, s, g, S
 
 
 def goal_error(solution: ModelSolution, goal: np.ndarray, case: str | None = None) -> tuple[float, np.ndarray, float]:
@@ -294,10 +288,10 @@ def goal_error(solution: ModelSolution, goal: np.ndarray, case: str | None = Non
     z, _ = m._linear_solve(red.reduce_matrix(solution.K), fr, red, "auto")
     Z = np.asarray(red.T @ z)
     dual = ModelSolution(m, ["goal"], Z, j[:, None], solution.K, red, solution.group)
-    d1, g, S = _difference(solution, case, recover_stress(solution, case))
-    d2, _, _ = _difference(dual, "goal", recover_stress(dual, "goal"))
+    d1, _, g, S = _difference(solution, case, recover_stress(solution, case))
+    d2, _, _, _ = _difference(dual, "goal", recover_stress(dual, "goal"))
     w = g.dV * (m.thickness if m.dim == 2 else 1.0)
-    cells = np.einsum("eqk,ekl,eql,eq->e", d1, S, d2, w)
+    cells = (((d1 @ S) * d2).sum(axis=2) * w).sum(axis=1)
     return float(cells.sum()), cells, float(j @ solution.U[:, solution._c(case)])
 
 

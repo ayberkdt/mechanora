@@ -1,0 +1,33 @@
+# The wall of a small nozzle: a drawing with splines in (radius, height), turned by 30 degrees, with symmetry on both
+# cuts. Hot gas inside, coolant outside; the temperatures and the pressure load the wall.
+#   python -m toporlogy analyse examples/analysis/nozzle.yaml
+name: nozzle
+units: {length: mm, force: N}
+part:
+  type: revolved
+  outline:
+    type: path
+    start: [30, 0]
+    moves:                                                   # up along the gas side, down along the coolant
+      - {to: [40, 120], spline: [[28, 20], [15, 50], [20, 75]], name: gas}
+      - {to: [43, 120], name: exit}
+      - {to: [33, 0], spline: [[23, 75], [18, 50], [31, 20]], name: coolant}
+      - {to: start, name: flange}
+  angle: 30
+  n: 6
+mesh: {size: 3, element: T10}
+material: {E: 120 GPa, nu: 0.34, alpha: 1.7e-5, k: 320 W/m/K, yield: 300 MPa}
+supports:
+  - {type: roller, where: [start, end], name: symmetry}
+  - {type: fixed, where: flange, components: z}
+heat:
+  boundaries:
+    - {type: convection, where: gas, h: 2000 W/m^2/K, ambient: 2200 K}
+    - {type: convection, where: coolant, h: 20000 W/m^2/K, ambient: 350 K}
+  reference: 293 K
+loads:
+  pressure: [{type: pressure, where: gas, field: "4 * exp(-z / 60)"}]                  # MPa, falls along the nozzle
+  heat: [{type: temperature, from: heat}]
+combinations: {hot firing: {pressure: 1, heat: 1}}
+results: [{temperature: max, where: gas}, {displacement: z, where: exit, take: max}]
+limits: [{temperature: max, upper: 700 K}, {stress: von_mises, upper: 300 MPa}]

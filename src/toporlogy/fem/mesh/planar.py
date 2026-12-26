@@ -156,7 +156,9 @@ def _outline_field(o: Outline, size: Any, growth: float, near: Mapping[str, floa
 
 def _walls(o: Outline) -> tuple[np.ndarray, np.ndarray]:
     """Points along the sides and the thickness of the material there: the distance to the next side straight across.
-    The points lie on the polyline that is searched, not on the arcs, so that no arc hits its own chord."""
+    The points lie on the polyline that is searched, not on the arcs, so that no arc hits its own chord. Two sides are
+    a wall only if they face each other within 45°: near the tip of a wedge the way across goes to nothing, and cells of
+    that size would help nobody."""
     chains = [polyline(p.sides) for p in o.loops]
     A = np.concatenate(chains)
     B = np.concatenate([np.roll(c, -1, axis=0) for c in chains])
@@ -180,7 +182,9 @@ def _walls(o: Outline) -> tuple[np.ndarray, np.ndarray]:
             t = (r[..., 0] * -e[None, :, 1] + r[..., 1] * e[None, :, 0]) / det
             w = (v[..., 0] * r[..., 1] - v[..., 1] * r[..., 0]) / det
         t = np.where((w >= -1e-9) & (w <= 1 + 1e-9) & (t > 1e-9 * scale), t, np.inf)
-        out[i:i + 512] = np.nanmin(t, axis=1)
+        k = np.nanargmin(t, axis=1)
+        facing = np.abs(u[i:i + 512, 0] * e[k, 1] - u[i:i + 512, 1] * e[k, 0]) / L[k] > np.sqrt(0.5) - 1e-9
+        out[i:i + 512] = np.where(facing, t[np.arange(len(k)), k], np.inf)
     on = np.isfinite(out)
     return x[on], out[on]
 

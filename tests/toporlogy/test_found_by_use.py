@@ -1,0 +1,218 @@
+"""GA13: gaps that examples and changed formulas found (docs/foundations/prereg/GA13_found_by_use.md)."""
+from __future__ import annotations
+
+from dataclasses import replace
+
+import numpy as np
+import pytest
+
+from toporlogy.configuration.analysis import read_analysis
+from toporlogy.core.drawing import Outline, polygon
+from toporlogy.execution.analyse import run_analysis
+from toporlogy.fem.mesh import (
+    Elastic,
+    ElasticModel,
+    HeatModel,
+    box,
+    estimate_error,
+    extrude,
+    joined,
+    mesh_outline,
+    rectangle,
+    recover_stress,
+)
+from toporlogy.fem.mesh import kernels as kn
+from toporlogy.fem.mesh.model import ModelError
+from toporlogy.fem.mesh.mortar import mortar_weights
+from toporlogy.fem.mesh.recovery import local_spread
+from toporlogy.fem.mesh.solid import SweepLayer
+
+ALU, STEEL = Elastic(E=70e3, nu=0.33, alpha=2.3e-5), Elastic(E=210e3, nu=0.3, alpha=1.2e-5)
+
+
+def face(kind, n, rng):
+    """A flat face of the size 1 × 1 (a line of the length 1) in space: nodes, facets."""
+    if kind in ("L2", "L3"):
+        t = np.sort(np.r_[0, rng.uniform(0.1, 0.9, n), 1])
+        t = t[np.r_[True, np.diff(t) > 0.02]]
+        k = len(t) - 1
+        X = np.c_[np.r_[t, (t[1:] + t[:-1]) / 2], np.zeros(2 * k + 1)]
+        c = np.c_[np.arange(k), np.arange(1, k + 1), np.arange(k + 1, 2 * k + 1)]
+        return X, c[:, :2] if kind == "L2" else c
+    m = rectangle(n, n, 1.0, 1.0, {"T3": "T3", "T6": "T6", "Q4": "Q4"}[kind])
+    inner = np.setdiff1d(np.arange(m.n_nodes), np.unique(m.facet_nodes(m.boundary_facets())))
+    if kind != "T6":
+        m.points[inner] += rng.uniform(-0.2, 0.2, (len(inner), 2)) / n
+    return np.c_[m.points, np.zeros(m.n_nodes)], m.cells
+
+
+@pytest.mark.parametrize("kind", ["L2", "L3", "T3", "T6", "Q4"])
+def test_fu1_weights_of_partly_covered_faces(kind):
+    rng = np.random.default_rng(13)
+    partly = 0
+    for _ in range(40):
+        (Xs, s), (Xm, m) = face(kind, int(rng.integers(2, 6)), rng), face(kind, int(rng.integers(2, 6)), rng)
+        shift = rng.uniform(-0.7, 0.7, Xs.shape[1])
+        shift[-1] = 0.0
+        if kind[0] != "L":
+            a = rng.uniform(0, np.pi)
+            Xm = (Xm - [0.5, 0.5, 0]) @ np.array([[np.cos(a), np.sin(a), 0], [-np.sin(a), np.cos(a), 0], [0, 0, 1]]) + [0.5, 0.5, 0]
+        try:
+            nodes, i, j, w, gap, share = mortar_weights(kind, Xs, s, Xm + shift, m, 0.02)
+        except ValueError as e:
+            assert "ends inside every facet" in str(e)
+            continue
+        partly += share < 1.0
+        assert np.abs(np.bincount(i, w, len(nodes)) - 1.0).max() < 1e-12 and gap <= 0.02
+        X = np.stack([np.bincount(i, w * (Xm + shift)[j, k], len(nodes)) for k in range(Xs.shape[1])], axis=1)
+        assert np.abs(X - Xs[nodes]).max() < 1e-10 and np.abs(w).max() < 10.0
+    assert partly > 20
+
+
+NAMES = ["bottom", "right", "top", "left"]
+
+
+def lap(h, n, slave):
+    """Plate 60 × 20 × 4 and tab 50 × 20 × 3 that overlap over 20, tied."""
+    parts = []
+    for name, x0, x1, size, t, start, tag in (("plate", 0, 60, h, 4.0, 0.0, 1), ("tab", 40, 90, 0.85 * h, 3.0, 4.0, 2)):
+        flat = mesh_outline(Outline(polygon([(x0, 0), (x1, 0), (x1, 20), (x0, 20)], NAMES)), size, "T6")
+        m = extrude(flat, t, n, start=start)
+        parts.append(replace(m, facet_sets={f"{name}.{k}": v for k, v in m.facet_sets.items()}, node_sets={},
+                             regions={name: tag}, cell_tags=np.full(m.n_cells, tag)))
+    m = ElasticModel(joined(*parts, tol=0.0), {"plate": ALU, "tab": STEEL})
+    pair = ("tab.lower", "plate.upper")
+    return m.tie(*(pair if slave == "tab" else pair[::-1]))
+
+
+def loaded(m):
+    m.fix(lambda x: np.abs(x[:, 0]) < 1e-6).force(lambda x: np.abs(x[:, 0] - 90) < 1e-6, [100.0, 0.0, -20.0])
+    return m.solve()
+
+
+def one_mesh():
+    p = rectangle(36, 8, 90.0, 20.0, "T6")
+    x = p.cell_centroids()[:, 0]
+    p.regions, p.cell_tags = {"a": 1, "b": 2, "c": 3}, np.where(x < 40, 1, np.where(x < 60, 2, 3))
+    m = extrude(p, [SweepLayer(4.0, 3, ("a", "b")), SweepLayer(3.0, 3, ("b", "c"))])
+    m.regions, m.cell_tags = {"plate": 1, "tab": 2}, np.where(m.cell_centroids()[:, 2] < 4, 1, 2)
+    return loaded(ElasticModel(m, {"plate": ALU, "tab": STEEL})).energy("load")
+
+
+def test_fu2_bond_over_part_of_a_face():
+    want = one_mesh()
+    for h, n in ((5.0, 2), (3.0, 2), (2.0, 2)):
+        for slave in ("tab", "plate"):
+            s = loaded(lap(h, n, slave))
+            assert s.energy("load") == pytest.approx(want, rel=0.02), (h, slave)
+            b = s.balance("load")
+            assert max(b["force error"], b["moment error"]) < 1e-9
+
+
+BONDED = {"parts": {"plate": {"type": "extruded", "outline": {"type": "rectangle", "lo": [0, 0], "hi": [60, 20]}, "height": 4, "n": 1},
+                    "tab": {"type": "extruded", "outline": {"type": "rectangle", "lo": [20, 5], "hi": [30, 15]}, "height": 3, "start": 4,
+                            "mesh": {"size": 3}}},
+          "mesh": {"size": 12, "element": "T4"}, "material": {"E": 1.0, "nu": 0.3},
+          "supports": [{"type": "fixed", "where": "plate.left"}],
+          "connections": [{"type": "tie", "from": "plate.upper", "to": "tab.lower"}],
+          "loads": {"l": [{"type": "traction", "where": "tab.right", "value": [1.0, 0, 0]}]}}
+
+
+def test_fu3_remarks_reach_the_user():
+    s, big = box(1, 1, 1, 1.0, 1.0, 1.0, "H8"), box(1, 1, 1, 10.0, 10.0, 1.0, "H8", (-4.5, -4.5, -1.0))
+    for name, m in (("a", s), ("b", big)):
+        m.facet_sets = {f"{name}.{k}": v for k, v in m.facet_sets.items()}
+        m.node_sets = {}
+    low = [k for k in s.facet_sets if np.allclose(s.points[s.facet_nodes(s.facet_sets[k])][..., 2], 0.0)][0]
+    top = [k for k in big.facet_sets if np.allclose(big.points[big.facet_nodes(big.facet_sets[k])][..., 2], 0.0)][0]
+    m = ElasticModel(joined(s, big, tol=0.0), STEEL)
+    with pytest.raises(ModelError, match="make the slave mesh finer, or take the other face"):
+        m.tie(top, low)
+    m.tie(low, top)
+    r = run_analysis(read_analysis(BONDED)).summary["findings"]
+    assert any(f["level"] == "warning" and "held node by node" in f["text"] for f in r), r
+    good = {**BONDED, "connections": [{"type": "tie", "from": "tab.lower", "to": "plate.upper"}]}
+    r = run_analysis(read_analysis(good)).summary["findings"]
+    assert not any("held node by node" in f["text"] for f in r)
+    half = {**good, "parts": {**BONDED["parts"], "tab": {**BONDED["parts"]["tab"], "outline": {"type": "rectangle", "lo": [40, 5], "hi": [80, 15]}}}}
+    r = run_analysis(read_analysis(half)).summary["findings"]
+    assert any(f["level"] == "note" and "do not lie on the master" in f["text"] for f in r), r
+
+
+def test_fu4_a_wedge_is_no_wall():
+    for angle in (30.0, 50.0, 65.0, 80.0):
+        t = np.radians(angle)
+        o = Outline(polygon([(0, 0), (20, 0), (20 * np.cos(t), 20 * np.sin(t))]))
+        m = mesh_outline(o, 2.0, "T3")
+        X = m.points[m.cells]
+        edge = np.linalg.norm(X - np.roll(X, 1, axis=1), axis=2)
+        if angle > 45:
+            assert edge.min() > 0.4, (angle, edge.min())
+    wall = Outline(polygon([(0, 0), (30, 0), (30, 20), (10, 20), (10, 1), (0, 1)]))                      # 1 thick up to x = 10
+    m = mesh_outline(wall, 5.0, "T3")
+    c = m.cell_centroids()
+    X = m.points[m.cells][(c[:, 0] > 1) & (c[:, 0] < 9)]
+    assert np.linalg.norm(X - np.roll(X, 1, axis=1), axis=2).max() < 1.0                                       # two layers
+
+
+def two_materials(name):
+    m = box(5, 4, 3, 2.0, 1.0, 1.0, name) if name != "T6" else rectangle(9, 5, 2.0, 1.0, name)
+    m.regions, m.cell_tags = {"a": 1, "b": 2}, np.where(m.cell_centroids()[:, 0] < 1, 1, 2)
+    model = ElasticModel(m, {"a": STEEL, "b": ALU}, thickness=0.3 if m.dim == 2 else 1.0).fix("left")
+    model.force("right", [1.0] + [0.5] * (m.dim - 1)).temperature(lambda x: 3 * x[:, 0], case="hot")
+    return model.solve()
+
+
+@pytest.mark.parametrize("name", ["T6", "T10"])
+def test_fu5_fu7_energy_norm_and_stresses(name):
+    s = two_materials(name)
+    e = estimate_error(s, "load")
+    assert e.energy ** 2 == pytest.approx(2.0 * s.energy("load"), rel=1e-9) and 0 < e.total < e.energy
+    assert (e.cells ** 2).sum() == pytest.approx(e.total ** 2, rel=1e-12)
+    pr = s.model.problem
+    for case in ("load", "hot"):
+        for degree in (None, 4):
+            want = pr.stress(s.vector(case)[:pr.ndof], degree)
+            if case == "hot":
+                g = kn.geometry(pr.ref, pr.mesh.cell_points(), kn.rule(pr.ref.cell, pr.degree if degree is None else degree))
+                a = np.stack([v.expansion(pr.mesh.dim, "stress") for v in s.model.materials])[s.model.material_of]
+                T = np.einsum("qn,en->eq", g.N, 3 * pr.mesh.points[pr.mesh.cells, 0])
+                want = want - np.einsum("ekl,el,eq->eqk", pr.D, a, T)
+            got = s.stress(case, degree)
+            assert np.abs(got - want).max() < 1e-12 * np.abs(want).max()
+            some = np.arange(3, pr.mesh.n_cells, 7)
+            assert np.array_equal(s.stress(case, degree, cells=some), got[some]) or np.abs(
+                s.stress(case, degree, cells=some) - got[some]).max() < 1e-13 * np.abs(want).max()
+
+
+def test_fu5_fu6_heat():
+    m = rectangle(8, 4, 2.0, 1.0, "T6")
+    h = HeatModel(m, 3.0, thickness=0.1).held("left", 5.0).held("right", 1.0).solve()
+    e = h.estimate_error()
+    assert e.energy ** 2 == pytest.approx(h.power["left"] * 4.0, rel=1e-9) and h.power["left"] == pytest.approx(0.1 * 3 * 4 / 2)
+    f = HeatModel(m, 3.0, thickness=0.1).held("left", 5.0).convection("right", 7.0, 1.0).solve()
+    q = 4.0 / (2.0 / 3.0 + 1.0 / 7.0)                                                              # two resistances in a row
+    assert f.power["left"] == pytest.approx(0.1 * q, rel=1e-9) and f.power["right"] == pytest.approx(-0.1 * q, rel=1e-9)
+    assert f.balance < 1e-9
+    for bad in ((0.0, 1.0), (-1.0, 1.0), (np.nan, 1.0), (1.0, np.inf)):
+        with pytest.raises(ModelError, match="positive film coefficient"):
+            HeatModel(m, 3.0).convection("right", *bad)
+
+
+@pytest.mark.parametrize("name", ["T6", "T10"])
+def test_fu6_free_expansion_has_no_spread(name):
+    """A linear temperature bends a free body without stress; next to a load the spread sees the load only."""
+    m = box(4, 3, 3, 2.0, 1.0, 1.0, name) if name != "T6" else rectangle(6, 4, 2.0, 1.0, name)
+    model = ElasticModel(m, STEEL).fix(lambda x: np.linalg.norm(x, axis=1) < 1e-9)
+    model.fix(lambda x: np.linalg.norm(x - np.eye(m.dim)[0] * 2.0, axis=1) < 1e-9, "yz"[: m.dim - 1])
+    if m.dim == 3:
+        model.fix(lambda x: np.linalg.norm(x - np.eye(3)[1], axis=1) < 1e-9, "z")
+    model.temperature(lambda x: 50 + 30 * x[:, 0] - 20 * x[:, 1], case="hot").traction("right", [1.0] + [0.0] * (m.dim - 1), case="pull")
+    model.traction("left", [-1.0] + [0.0] * (m.dim - 1), case="pull")
+    s = model.solve()
+    r = recover_stress(s, "hot")
+    assert np.abs(s.stress("hot")).max() < 1e-7 and r.von_mises().max() < 1e-6
+    both = s.combined({"both": {"hot": 1.0, "pull": 1.0}})
+    r = recover_stress(both, "both")
+    assert r.von_mises().max() == pytest.approx(1.0, rel=1e-6) and local_spread(both, r, "both") < 1e-6
+    assert local_spread(both, r, "both", at=(3, 1)) < 1e-6

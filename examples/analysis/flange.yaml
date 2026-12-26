@@ -1,0 +1,24 @@
+# A solid joined and cut from shapes, filled with tetrahedra. Its faces are named by shapes.
+#   python -m toporlogy analyse examples/analysis/flange.yaml
+name: flange
+units: {length: mm, force: N}
+part:
+  type: solid
+  shapes:                                                                              # in this order
+    - {type: cylinder, p0: [0, 0, 0], p1: [0, 0, 10], radius: 45}
+    - {type: cone, p0: [0, 0, 10], p1: [0, 0, 40], r0: 24, r1: 18}
+    - {type: cylinder, p0: [0, 0, -1], p1: [0, 0, 41], radius: 12, op: cut}
+    - {type: repeated, count: 6, degrees: 60, op: cut,                                 # six holes on a circle
+       shape: {type: cylinder, p0: [34, 0, -1], p1: [34, 0, 11], radius: 5}}
+  faces:
+    bore: {type: cylinder, p0: [0, 0, -1], p1: [0, 0, 41], radius: 12}
+    holes: {type: repeated, count: 6, degrees: 60, shape: {type: cylinder, p0: [34, 0, -1], p1: [34, 0, 11], radius: 5}}
+mesh: {size: 4}
+material: {E: 210 GPa, nu: 0.3, yield: 355 MPa}
+supports: [{type: fixed, where: holes}]
+loads:
+  pressure: [{type: pressure, where: bore, value: 20 MPa}]
+  pull: [{type: force, where: {z: max}, force: [0, 0, 15 kN]}]
+  bending: [{type: force, where: {z: max}, force: [0, 0, 0], moment: [200 N*m, 0, 0]}]
+combinations: {all: {pressure: 1, pull: 1, bending: 1}}
+limits: [{stress: von_mises, upper: 355 MPa, safety: 1.5, where: bore}, {displacement: size, upper: 0.2 mm}]

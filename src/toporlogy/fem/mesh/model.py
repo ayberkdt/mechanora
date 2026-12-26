@@ -45,7 +45,7 @@ from toporlogy.fem.mesh.assembly import Pattern, assemble_vector
 from toporlogy.fem.mesh.constraints import LinearConstraints, Reduction
 from toporlogy.fem.mesh.linear import Factorization
 from toporlogy.fem.mesh.mesh import Mesh
-from toporlogy.fem.mesh.mortar import mortar_weights
+from toporlogy.fem.mesh.mortar import mortar_weights, nearest_on_facets
 from toporlogy.fem.mesh.iterative import modes_with_multigrid, solve_with_multigrid
 from toporlogy.fem.mesh.problem import ElasticProblem, rigid_modes
 from toporlogy.fem.mesh.reference import get
@@ -193,6 +193,7 @@ class ElasticModel(OnMesh):
         self.springs_K: list[sp.csr_matrix] = []
         self.point_mass: list[tuple[int, np.ndarray]] = []
         self.notes: list[str] = []
+        self.warnings: list[str] = []
         self.heat: Any = None                         # the HeatSolution that its temperatures come from
 
     def _components(self, components: Any) -> list[int]:
@@ -408,14 +409,15 @@ class ElasticModel(OnMesh):
         nv = get(facet).n_vertices
         size = float(np.linalg.norm(X[cs[:, :nv]] - X[cs[:, :nv]].mean(axis=1, keepdims=True), axis=2).max())
         limit = 0.1 * size if tol is None else float(tol)
+        share = 1.0
         if method == "mortar":
             try:
-                nodes, i, j, w, gap = mortar_weights(facet, X, cs, Y, cm, limit)
+                nodes, i, j, w, gap, share = mortar_weights(facet, X, cs, Y, cm, limit)
             except ValueError as e:
                 raise ModelError(f"tie: {e} within {limit:.3g}") from None
         else:
             nodes = np.unique(cs)
-            which, N, d, _ = _project(facet, Y[cm], X[nodes])
+            which, N, d, _ = nearest_on_facets(facet, Y[cm], X[nodes])
             on = d <= limit
             if not on.any():
                 raise ModelError(f"tie: no node of the slave is within {limit:.3g} of the master")
@@ -430,6 +432,11 @@ class ElasticModel(OnMesh):
         outside = len(np.unique(cs)) - len(nodes)
         if outside and turn is None:
             self.notes.append(f"tie: {outside} node(s) of the slave face do not lie on the master")
+        if share < 0.5:
+            self.warnings.append(f"tie: only {100 * share:.0f} % of the bond lies under whole facets of the slave "
+                                 f"{slave if isinstance(slave, str) else 'face'}, the rest is held node by node and "
+                                 "its edge is known to one facet only; take the smaller face or the finer mesh as "
+                                 "slave, or make the mesh finer there")
         if gap > 1e-6 * size:
             self.notes.append(f"tie: gaps up to {gap:.3g} were bridged without moving nodes")
         m = self.dim * len(nodes)
@@ -890,57 +897,11 @@ def _describe(X: np.ndarray, U: np.ndarray, piece: int, pieces: int) -> str:
             f"{np.array2string(p, precision=3, suppress_small=True)}")
 
 
-def _project(facet: str, V: np.ndarray, P: np.ndarray, near: int = 12
-             ) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
-    """Nearest point of a set of facets (nf, nodes, dim) for every point: facet, shape functions there, distance, size
-    of the facet. Newton on the squared distance from the best of a few starts, clamped to the facet."""
-    from scipy.spatial import cKDTree
-    ref = get(facet)
-    centre = V[:, :ref.n_vertices].mean(axis=1)
-    size = np.linalg.norm(V[:, :ref.n_vertices] - centre[:, None], axis=2).max(axis=1)
-    k = min(near, len(V))
-    _, cand = cKDTree(centre).query(P, k=k)
-    cand = np.asarray(cand).reshape(len(P), k)
-    p, f = np.repeat(P, k, axis=0), cand.ravel()
-    Xf = V[f]
-    start = np.vstack([ref.nodes[:ref.n_vertices].mean(axis=0), ref.nodes])
-    X0 = np.einsum("sn,fni->fsi", ref.shape(start), Xf)
-    xi = start[np.linalg.norm(X0 - p[:, None], axis=2).argmin(axis=1)].copy()
-    for _ in range(25):
-        N, dN = _shape_at(ref, xi)
-        r = np.einsum("fn,fni->fi", N, Xf) - p
-        T = np.einsum("fni,fnj->fij", Xf, dN)
-        g = np.einsum("fij,fi->fj", T, r)
-        H = np.einsum("fij,fik->fjk", T, T) + 1e-14 * np.eye(ref.dim) * size[f][:, None, None] ** 2
-        step = np.linalg.solve(H, g[..., None])[..., 0]
-        new = _clamp(ref.cell, xi - step)
-        done = np.abs(new - xi).max(initial=0.0) < 1e-14
-        xi = new
-        if done:
-            break
-    N, _ = _shape_at(ref, xi)
-    d = np.linalg.norm(np.einsum("fn,fni->fi", N, Xf) - p, axis=1).reshape(len(P), k)
-    best = d.argmin(axis=1)
-    row = np.arange(len(P))
-    N = N.reshape(len(P), k, -1)[row, best]
-    N = np.where(np.abs(N) < 1e-13, 0.0, N)
-    which = cand[row, best]
-    return which, N, d[row, best], size[which]
-
-
-def _shape_at(ref: Any, xi: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
-    """Shape functions (n, nodes) and derivatives (n, nodes, dim), point i for row i."""
-    return ref.shape(xi), ref.grad(xi)
-
-
-def _clamp(cell: str, xi: np.ndarray) -> np.ndarray:
-    if cell in ("line", "quad"):
-        return np.clip(xi, -1.0, 1.0)
-    x = np.maximum(xi, 0.0)                                                             # triangle x, y >= 0, x + y <= 1
-    over = x.sum(axis=1) > 1.0
-    t = np.clip((x[over, 1] - x[over, 0] + 1.0) / 2.0, 0.0, 1.0)
-    x[over] = np.stack([1.0 - t, t], axis=1)
-    return np.asarray(x)
+def _voigt_strain(G: np.ndarray) -> np.ndarray:
+    """Engineering strain (..., 3 or 6) from the gradient (..., i, j) = ∂u_i/∂x_j."""
+    pairs = ((0, 1),) if G.shape[-1] == 2 else ((1, 2), (0, 2), (0, 1))
+    return np.stack([*(G[..., i, i] for i in range(G.shape[-1])), *(G[..., i, j] + G[..., j, i] for i, j in pairs)],
+                    axis=-1)
 
 
 def interface_facets(mesh: Mesh, a: str, b: str) -> np.ndarray:
@@ -1136,15 +1097,21 @@ class ModelSolution:
         s0 = np.einsum("ekl,eql->eqk", D, e0)
         return w - float(np.einsum("eqk,eqk,eq->", s0, eps - 0.5 * e0, dv))
 
-    def stress(self, case: str | None = None, degree: int | None = None) -> np.ndarray:
-        """Voigt stress (cells, points, k) at the points of a quadrature rule (default that of the stiffness)."""
+    def stress(self, case: str | None = None, degree: int | None = None, geometry: kn.Geometry | None = None,
+               cells: np.ndarray | None = None) -> np.ndarray:
+        """Voigt stress (cells, points, k) at the points of a quadrature rule (default that of the stiffness), or of a
+        ``geometry`` that is there already; ``cells``: the cells it belongs to (default all)."""
         pr, c = self.model.problem, self.names[self._c(case)]
-        s = pr.stress(self.vector(case), degree)
+        pick: Any = slice(None) if cells is None else cells
+        nodes, g = pr.mesh.cells[pick], geometry
+        if g is None:
+            q = kn.rule(pr.ref.cell, pr.degree if degree is None else degree)
+            g = pr.geom if degree is None and cells is None else kn.geometry(pr.ref, pr.mesh.points[nodes], q)
+        u = self.vector(case)[:pr.ndof].reshape(-1, pr.ncomp)[nodes]
+        eps = _voigt_strain(np.swapaxes(u, 1, 2)[:, None] @ g.dNdx)
         if c in self.thermal:
-            g = pr.geom if degree is None else kn.geometry(pr.ref, pr.mesh.cell_points(), kn.rule(pr.ref.cell, degree))
             a = np.stack([m.expansion(self.model.dim, self.model.plane) for m in self.model.materials])[
-                self.model.material_of]
-            T = np.einsum("qn,en->eq", g.N, self.thermal[c][pr.mesh.cells])
-            D = np.broadcast_to(pr.D, (pr.mesh.n_cells, pr.k, pr.k))
-            s = s - np.einsum("ekl,el,eq->eqk", D, a, T)
-        return np.asarray(s)
+                self.model.material_of[pick]]
+            eps -= (self.thermal[c][nodes] @ g.N.T)[..., None] * a[:, None, :]
+        D = pr.D if pr.D.ndim == 2 else pr.D[pick]
+        return np.asarray(eps @ np.swapaxes(D, -1, -2))

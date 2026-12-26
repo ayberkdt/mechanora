@@ -1,0 +1,20 @@
+# A lug that is pulled through a bolt: bearing load, load combination, natural frequencies, three limits.
+#   python -m toporlogy analyse examples/analysis/lug.yaml
+name: lug
+units: {length: mm, force: N}
+part:
+  type: extruded                              # a drawing pushed up by its height
+  outline: {type: rectangle, lo: [0, 0], hi: [80, 40], radii: [0, 8, 8, 0]}
+  holes: [{type: circle, centre: [60, 20], radius: 8, name: bore}]
+  height: 10
+  n: 2                                        # layers of cells
+mesh: {size: 8, element: T10, near: {bore: 2}}
+material: {E: 210 GPa, nu: 0.3, rho: 7850 kg/m^3, yield: 355 MPa}
+supports: [{type: fixed, where: left}]
+loads:
+  pull: [{type: bearing, where: bore, force: [14 kN, 0, 0]}]      # presses on the half that faces the force
+  up: [{type: bearing, where: bore, force: [0, 3 kN, 0]}]
+combinations: {ultimate: {pull: 1.5, up: 1.5}}
+modes: 4
+results: [{displacement: x, where: bore, take: mean}, {reaction: left}]
+limits: [{stress: von_mises, upper: 355 MPa, where: bore}, {displacement: size, upper: 1 mm}, {frequency: 1, lower: 100 Hz}]

@@ -64,9 +64,10 @@ def check_mesh(mesh: Mesh, most: int = 60_000) -> list[Finding]:
 
 
 def check_model(model: ElasticModel) -> list[Finding]:
-    """The mesh, the kind of cells for the material, pieces without a connection."""
+    """The mesh, the kind of cells for the material, pieces without a connection, what the model itself remarked."""
     m = model.mesh
     out = check_mesh(m)
+    out += [Finding("warning", "model", t) for t in model.warnings] + [Finding("note", "model", t) for t in model.notes]
     if m.element in _LINEAR:
         out.append(Finding("warning", "linear_cells", f"{m.element} cells are much too stiff in bending and in nearly "
                            f"incompressible material; use {_LINEAR[m.element]}"))

@@ -1,0 +1,29 @@
+# Heat first, then stress: the bracket is heated at its tip and cooled by air. It cannot grow sideways because its tip
+# slides along a wall, so that the temperatures press it. The wind pressure is a formula of the place.
+#   python -m toporlogy analyse examples/analysis/hot_bracket.yaml
+name: hot bracket
+units: {length: mm, force: N}
+part:
+  type: drawing
+  outline:
+    type: polygon
+    points: [[0, 0], [100, 0], [100, 25], [30, 25], [30, 110], [0, 110]]
+    names: [bottom, tip, upper, inner, top, wall]
+    radii: [0, 4, 4, 8, 4, 0]
+    corners: ["", "", "", fillet, "", ""]
+thickness: 6 mm
+mesh: {size: 5, element: T6}
+material: {E: 70 GPa, nu: 0.33, alpha: 2.3e-5, k: 160 W/m/K, yield: 240 MPa}
+supports: [{type: fixed, where: wall}, {type: roller, where: tip}]
+heat:
+  boundaries:
+    - {type: temperature, where: wall, value: 293 K}
+    - {type: flux, where: tip, value: 2e5 W/m^2}                                       # into the part
+    - {type: convection, where: [upper, bottom], h: 50 W/m^2/K, ambient: 300 K}
+  reference: 293 K                                                                     # free of stress
+loads:
+  hot: [{type: temperature, from: heat}]
+  wind: [{type: pressure, where: upper, field: "0.02 * x / 100"}]                      # x in mm, value in MPa
+combinations: {both: {hot: 1, wind: 1.5}}
+results: [{temperature: max}, {temperature: mean, where: tip}]
+limits: [{stress: von_mises, upper: 240 MPa, where: fillet}, {temperature: max, upper: 400 K}]

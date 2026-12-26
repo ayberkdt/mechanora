@@ -1,0 +1,25 @@
+# A plane bracket with a fillet: the mesh is refined until the energy error is below 2 % and the stress in the fillet
+# changes by less than 2 %. The largest stress of the whole part sits where the support ends and grows without limit.
+#   python -m toporlogy analyse examples/analysis/bracket.yaml
+name: bracket
+units: {length: mm, force: N}
+part:
+  type: drawing
+  outline:
+    type: polygon
+    points: [[0, 0], [100, 0], [100, 25], [30, 25], [30, 110], [0, 110]]
+    names: [bottom, tip, upper, inner, top, wall]          # the side that starts at each point
+    radii: [0, 4, 4, 8, 4, 0]                              # round corners
+    corners: ["", "", "", fillet, "", ""]                  # names of the arcs
+  holes: [{type: circle, centre: [15, 95], radius: 5, name: hole}]
+plane: stress
+thickness: 6 mm
+mesh: {size: 8, element: T6}
+material: {E: 70 GPa, nu: 0.33, yield: 240 MPa}
+supports: [{type: fixed, where: wall}]
+loads:
+  weight: [{type: force, where: tip, force: [0, -1.2 kN]}]
+  brake: [{type: force, where: tip, force: [-0.8 kN, 0]}]
+combinations: {both: {weight: 1.35, brake: 1.35}}
+solve: {error: 0.02, peak: 0.02}
+limits: [{stress: von_mises, upper: 240 MPa, safety: 1.2, where: fillet}, {displacement: y, upper: 1 mm}]
