@@ -32,3 +32,24 @@ While the modules were written the rod of PR1 was computed with 4, 8 and 16 pixe
 | PR6 | cantilever, force at the tip and base to tip, two resonances, three grids; peaks of 4-node elements with modes | the enclosures have a common point; at most 5 % wide on the two finer grids; 8 x 2 elements outside, 64 x 16 within 1 % | the claim; the need |
 | PR7 | rod with 0.9 to 1.1 times its modulus against 41 moduli and 3000 frequencies | enclosed; at most 5 % above | the claim |
 | PR8 | refusals: damping, bands, loose parts, parts that hang on corners, loads without material, a frequency too near to a resonance | messages | wrong input gives numbers that look right |
+
+## Result
+
+First run (`docs/olcumler/rb4_ilk_kosu.txt`): 5 passed, 5 failed. One of the failures was a defect of the new code, one a refusal with the wrong words, three were mistakes of the test file. No enclosure was violated by a correct reference.
+
+**Defect.** The programme was solved on a fixed grid with 9 points in a group of frequencies and 96 above the last one. A measure whose lines lie between the points then need not satisfy the known values, the programme has no finite optimum, and the fallback was a bound up to 8 times too large (right, but useless); with the noisy solver the module stopped with an error. The grid follows the poles now (cells of 1/20 of the distance to the next one) and conditions that are violated are added until none is left, two to three programmes on average.
+
+| ID | Measured | Verdict |
+|---|---|---|
+| PR1 | enclosed; order 3.78 to 4.00 | **missed as registered**: at half the first resonance the distance with 32 pixels is 2e-9 of the value, the margin for rounding, and the "order" 2.1. The order is taken where the distance exceeds 3e-8 |
+| PR2 | in all cases the lower bounds of three grids lie below the upper ones. Largest distances, relative: cantilever 9.3, 1.8, 0.48 %; plate with a hole on two feet 74, 31, 14 %; sandwich 3.1, 1.1, 0.40 %; bar in space with 3, 24, 81 voxels 131, 28, 12 %. Static value of the cantilever 267.19 to 267.35, 1024 4-node elements 266.59 | passed |
+| PR3 | 1.1e-4 to 1.5e-2 above the sum, median 2.4e-4; with a noisy solver never below, median 44 % above | defect, see above; and in the first version of the test the piece could reach into the range where nothing is known, which `part_peak` excludes |
+| PR4 | lower bound 0 to 0.67 % below, upper one 0.002 to 1.9 % above the exact peak, 10 to 31 points; loss factor 0.002: 0 to 0.02 % and 0.002 to 1.4 % | reference repaired for damping ratios: it divided by zero on a resonance |
+| PR5 | inside in all 24 pieces; farthest point 1.000 to 1.12 of the largest value, median 1.000 | passed |
+| PR6 | upper over lower − 1 at the first and second resonance: force at the tip 0.85 and 5.6, 0.35 and 2.1, 0.19 and 1.6 %; base to tip 9.9 and 25, 2.4 and 4.9, 1.5 and 1.6 %. First peak 12 865 to 12 890; 8 x 2 4-node elements 11 401, 64 x 16 give 12 840 | a wrong attribute name in the test |
+| PR7 | 0.25 % above, 0.006 % below; worst modulus 0.9, 6.3 to 6.6 times the nominal peak | passed |
+| PR8 | messages | too many modes for the grid gave the message of the eigenvalue solver |
+
+**What it says.** Sixteen pixels along a rod and twenty solutions of a real system prove the peak of the part within 2 %, for every frequency of the band, all modes and any light damping; the work does not grow when the damping falls. The error of the same number of 4-node elements at the first peak of a cantilever is 11 %.
+
+**What it does not say.** With corners the enclosures close slowly (PR2, plate on two feet: factor 2.2 a halving). Where two modes of close frequency carry the load the lower bound loses up to the number of modes in the group.

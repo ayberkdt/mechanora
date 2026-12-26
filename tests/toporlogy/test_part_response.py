@@ -29,14 +29,12 @@ def rod(n: int) -> PixelStructure:
 
 
 def exact(w: np.ndarray, loss: float = 0.0, ratio: float = 0.0, scale: float = 1.0) -> np.ndarray:
-    """Work of a unit traction at the end: tan(kL)/(Ek) for each unit of width; for damping ratios the modes and the static rest."""
+    """Work of a unit traction at the end: tan(kL)/(Ek) for each unit of width; for damping ratios the static value and the modes."""
     w = np.asarray(w, float)
     if ratio:
         lam = scale * ((2 * np.arange(3000) + 1) * FIRST) ** 2
         z = w[:, None] ** 2 / lam
-        f = 2.0 / RHO / lam
-        k = w * np.sqrt(RHO / E / scale)
-        return np.asarray(WIDTH * ((f * (1 / (1 - z + 2j * ratio * np.sqrt(z)) - 1 / (1 - z))).sum(1) + np.tan(k) / (k * E * scale)))
+        return np.asarray(WIDTH * ((2.0 / RHO / lam * (1 / (1 - z + 2j * ratio * np.sqrt(z)) - 1)).sum(1) + 1 / (E * scale)))
     k = w * np.sqrt(RHO / (E * scale * (1 + 1j * loss)))
     return np.asarray(WIDTH * np.tan(k) / (k * E * scale * (1 + 1j * loss)))
 
@@ -54,7 +52,8 @@ def test_pr1_rod_against_the_closed_form() -> None:
         b = np.array([part_response(rod(n), END, w) for w in at])
         assert (b[:, 0] <= true).all() and (true <= b[:, 1]).all()
         errors.append((b[:, 1] - b[:, 0]) / np.abs(true))
-    order = np.log2(errors[1][1:] / errors[2][1:])
+    seen = errors[2] > 3e-8                                                                                  # beyond the margin for rounding, 2e-9
+    order = np.log2(errors[1][seen] / errors[2][seen])
     print("PR1 distances / true with 8, 16, 32 pixels", *np.round(errors, 8), "orders", order.round(2), sep="\n")
     assert order.min() > 3.5
 
@@ -129,9 +128,9 @@ def test_pr3_integrals_over_unknown_spectra(monkeypatch: pytest.MonkeyPatch) -> 
         lam, w, known, x, lo, up = spectrum(rng)
         h = _Damped(float(10 ** rng.uniform(-4, -1)), None) if seed % 2 else _Damped(None, float(10 ** rng.uniform(-4, -1)))
         a = rng.uniform(0.5, 1.0) * lam[len(known) - 2]
-        b, n = a * rng.uniform(1.0, 1.3), int(rng.integers(3))
+        b, n = min(a * rng.uniform(1.0, 1.3), 0.8 / known[-1][1]), int(rng.integers(3))                      # as the tail in use
         true = float((w / lam * h.largest(1 / lam, a, b, n)).sum())
-        return mb.largest_integral(x, lo, up, known, lambda i, t: h.largest(t, a, b, n), lambda i, p, q: h.bend(p, q, a, b, n))[0] / true - 1.0
+        return mb.MomentBounds(x, known).largest(lo, up, lambda i, t: h.largest(t, a, b, n), lambda i, p, q: h.bend(p, q, a, b, n))[0] / true - 1.0
     e = np.array([excess(s) for s in range(150)])
     print("PR3 bound / sum - 1: smallest", e.min(), "median", np.median(e), "largest", e.max())
     assert e.min() >= 0.0 and np.median(e) < 1e-2
@@ -139,7 +138,8 @@ def test_pr3_integrals_over_unknown_spectra(monkeypatch: pytest.MonkeyPatch) -> 
 
     def noisy(*args: Any, **kw: Any) -> Any:
         out = true_solver(*args, **kw)
-        out.x = out.x * RNG(1).uniform(0.9, 1.1, out.x.shape)
+        if out.x is not None:
+            out.x = out.x * RNG(1).uniform(0.9, 1.1, out.x.shape)
         return out
     monkeypatch.setattr(mb.sopt, "linprog", noisy)
     e = np.array([excess(s) for s in range(30)])
@@ -206,7 +206,7 @@ def test_pr6_from_the_base_to_the_tip() -> None:
         end = np.flatnonzero(y[:, 0] == y[:, 0].max())
         f = np.zeros(d.ndof)
         f[2 * end + 1] = np.where((y[end, 1] == 0) | (y[end, 1] == 1), 0.5, 1.0) * 4.0 / n
-        lam, X = m.solve_numpy(np.ones(d.n_el), np.ones(d.n_el), 12)
+        lam, X = m.solve_numpy(np.ones(n * n // 4), np.ones(n * n // 4), 12)
         c = (X.T @ f[s.free]) ** 2
         o = np.linspace(0.85, 1.15, 20001) * w[0]
         q4[n] = float(np.abs((c / (lam * (1 + 0.02j) - o[:, None] ** 2)).sum(1)).max())

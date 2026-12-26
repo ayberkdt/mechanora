@@ -129,6 +129,7 @@ def problem(n: int, M: int, iterations: int, **how: Any) -> dict[str, Any]:
 
 
 @pytest.mark.slow
+@pytest.mark.timeout(7200)                                                                                # six designs, 12 min on a free core
 def test_cr4_three_ways_to_the_same_cell() -> None:
     """A cell for the gap above band 2 from two starts without symmetry: what each design promises at the phases it was made with, and what its
     medium has for all of them, proven."""

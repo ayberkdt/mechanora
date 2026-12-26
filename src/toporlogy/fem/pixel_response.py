@@ -48,7 +48,7 @@ import numpy as np
 
 from toporlogy.fem.pixel_structure import PixelStructure
 from toporlogy.fem.resonance import ORDERS, over_scatter
-from toporlogy.solvers.moment_bounds import largest_integral
+from toporlogy.solvers.moment_bounds import MomentBounds
 from toporlogy.solvers.phase_cover import PhaseFamily
 
 __all__ = ["PartPeak", "PixelLoad", "part_peak", "part_response"]
@@ -254,7 +254,10 @@ class _Known:
         top = 2.0 * band[1] ** 2
         n = part.conforming().negative([0.0], top) + 1
         for _ in range(6):
-            low, up = part.frequencies(n)
+            try:
+                low, up = part.frequencies(n)
+            except (ValueError, RuntimeError) as e:
+                raise ValueError("the pixels are too large to bound the natural frequencies above the band") from e
             if low[-1] ** 2 >= top:
                 break
             n += 1 + n // 8
@@ -294,9 +297,10 @@ class _Known:
             self.terms = [(0.25 / tau, 2), (-0.25 / tau, 3)]
         self.G = np.array([[_bounds(w, c) for w in W] for c in combine])                  # (combinations, points, 2)
         self.parts = [(0.0 if math.isinf(b) else 1.0 / b, 1.0 / a) for a, b, _ in self.groups]
+        self.programme = MomentBounds(self.x, self.parts)
 
     def _integral(self, k: int, goal: Any, bend: Any) -> float:
-        return largest_integral(self.x, self.G[k, :, 0], self.G[k, :, 1], self.parts, goal, bend)[0]
+        return self.programme.largest(self.G[k, :, 0], self.G[k, :, 1], goal, bend)[0]
 
     def above(self, h: _Damped, a: float, b: float, n: int) -> float:
         """Bound of sⁿᐟ²|H| for a ≤ s ≤ b from the largest |h|."""
