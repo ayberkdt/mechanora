@@ -145,6 +145,37 @@ jobs:
           name: env-report-pyfe3d
           path: env-report-pyfe3d.json
 
+  codes:
+    # finite element codes of others: CalculiX (GPL) on the same mesh, NGSolve (LGPL) with cells of high order
+    name: CalculiX and NGSolve (stresses, frequencies, temperatures)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: CalculiX and system libraries
+        run: sudo apt-get update && sudo apt-get install -y calculix-ccx libgl1 libxrender1
+      - name: Install (CPU torch, dev, reference = NGSolve)
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install -e ".[dev,reference]"
+      - name: Comparison with the other codes
+        run: >-
+          python -m pytest tests/toporlogy/test_fe_benchmarks.py tests/toporlogy/test_mesh_model.py
+          tests/toporlogy/test_mesh_files.py -k "calculix or ngsolve or nafems" -q -rs --junitxml=codes.xml
+      - name: Refuse a run that skipped something
+        run: |
+          python - <<'END'
+          import xml.etree.ElementTree as E
+          r = E.parse("codes.xml").getroot().find("testsuite").attrib
+          print(r)
+          assert int(r["tests"]) >= 10 and int(r["skipped"]) == 0
+          END
+
   ykn:
     # the exported chain of every claim, read by YKN's own checker; the revision is the one the adapter was written for
     name: YKN (claims as notes)

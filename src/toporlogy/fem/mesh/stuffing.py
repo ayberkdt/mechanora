@@ -49,10 +49,15 @@ def tetrahedra(shape: Any, size: float, element: str = "T10", named: Mapping[str
         cylinder that was cut out), or for which ``part(points)`` is true at every node.
     sharp : float, optional
         Edges of the shape whose faces have normals more than this apart (degrees) are kept; ``None`` leaves all edges
-        cut off (and the angles proven). fit : bool Stretch the lattice per axis so that the bounding box is a whole
-        number of cells. bounds : (lo, hi), optional Box to fill (default the box of the shape). pieces : "largest" |
-        "all" Loose pieces are dropped or kept. max_loss : float Largest part of the volume that the mesh may miss
-        (straight cells on a curved surface miss some, too).
+        cut off (and the angles proven).
+    fit : bool
+        Stretch the lattice per axis so that the bounding box is a whole number of cells.
+    bounds : (lo, hi), optional
+        Box to fill (default the box of the shape).
+    pieces : "largest" | "all"
+        Loose pieces are dropped or kept.
+    max_loss : float
+        Largest part of the volume that the mesh may miss (straight cells on a curved surface miss some, too).
     """
     if element not in ("T4", "T10"):
         raise ValueError(f"element T4 or T10, got {element!r}")

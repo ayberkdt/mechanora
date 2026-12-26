@@ -19,6 +19,8 @@ fast = ["pypardiso>=0.4"]
 mesh = ["gmsh>=4.11"]
 # independent codes: constitutive laws (test_neml_crosscheck.py), laminated shells (test_shell_crosscheck.py)
 oracle = ["neml==1.5.4; python_version < '3.12'", "pyfe3d==0.12.3"]
+# NGSolve repeats the reference values of the NAFEMS benchmarks (test_fe_benchmarks.py); CalculiX: a system package
+reference = ["ngsolve>=6.2.2404"]
 dev = ["pytest>=8", "pytest-timeout", "pytest-xdist>=3", "hypothesis>=6", "mypy>=1.10", "ruff>=0.5",
        "scikit-fem>=12"]   # scikit-fem: independent cross-check (tests/toporlogy/test_skfem_crosscheck.py)
 
