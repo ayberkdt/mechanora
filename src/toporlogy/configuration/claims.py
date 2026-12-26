@@ -852,6 +852,64 @@ CLAIMS: tuple[Claim, ...] = (
         "edges mislead were searched for.",
         (Source("bloch_1929", "not read"), Source("sigmund_jensen_2003", "not read"))),
     Claim(
+        "gap_of_a_medium_of_pixels",
+        "The gap between two bands of a periodic medium made of pixels is enclosed for the medium itself, not for a "
+        "mesh of it, and for all wave vectors.",
+        "Z(moments of u) <= a(u, u) - s b(u, u) on every pixel: the medium has no more waves below sqrt(s) than the "
+        "sum of the Z has negative eigenvalues; conforming elements count from the other side; boxes of phases as in "
+        "a Taylor formula with bounded rest",
+        "research/01_certified_band_gaps/THEORY.md",
+        ("linear, without losses", "constant materials in every pixel or voxel, or holes"),
+        ("toporlogy.fem.pixel_medium", "toporlogy.solvers.phase_cover"),
+        (Evidence(T + "test_medium_bands.py::test_mb1_the_inequality_holds_for_every_function_on_a_pixel",
+                  "internal_oracle", "least eigenvalue of right side minus left side over a fine space on six pixels",
+                  "-2e-13", P + "RB1_medium_bands.md"),
+         Evidence(T + "test_medium_bands.py::test_mb3_uniform_media", "analytic",
+                  "plane waves in the plane and in space: largest distance of the lower bound with 8 pixels a side",
+                  "2.7e-3", P + "RB1_medium_bands.md"),
+         Evidence(T + "test_medium_bands.py::test_mb4_layered_media", "analytic",
+                  "waves in layers: largest distance of the lower bound with 8 pixels", "3.5e-3",
+                  P + "RB1_medium_bands.md"),
+         Evidence(T + "test_medium_bands.py::test_pc1_random_pencils_against_a_search", "internal_oracle",
+                  "proofs for random pencils against a search over all phases, all on the right side", "36",
+                  P + "RB1_medium_bands.md"),
+         Evidence(T + "test_medium_bands.py::test_pc6_the_example_of_hoang_plum_and_wieners", "published",
+                  "third eigenvalue of the example proven in 2009, where 17.26 was computed", "17.2676",
+                  P + "RB1_medium_bands.md")),
+        "two materials or holes, square and skew cells, cells of up to 1024 pixels and 216 voxels",
+        "Rounding errors beyond the margins: no interval arithmetic. Nothing about priority: a certified gap in three "
+        "dimensions was published before (research/01_certified_band_gaps/PRIOR_ART.md). With corners the bounds "
+        "close slowly.",
+        (Source("hoang_plum_wieners_2009", "parts read"), Source("carstensen_ern_puttkammer_2021", "abstract only"))),
+    Claim(
+        "response_of_a_part",
+        "The natural frequencies of a part made of pixels and its largest response in a band of frequencies are "
+        "enclosed for the part itself, not for a mesh of it.",
+        "f_c'(K_c - s M_c)^-1 f_c <= sum f_j^2 / (l_j - s) <= f_b'(K_b - s M_b)^-1 f_b where both pencils count the "
+        "same frequencies below s; the damped response of a whole band from a linear programme over the unknown "
+        "weights",
+        "research/02_certified_peaks/THEORY.md",
+        ("linear", "one loss factor or damping ratio for all modes", "supports and loads on whole sides of pixels"),
+        ("toporlogy.fem.pixel_structure", "toporlogy.fem.pixel_response", "toporlogy.solvers.moment_bounds"),
+        (Evidence(T + "test_pixel_structure.py::test_ps1_membranes_and_boxes_against_closed_forms", "analytic",
+                  "order of the lower bound of six frequencies of a membrane held all round", "3.99",
+                  P + "RB3_finite_parts.md"),
+         Evidence(T + "test_pixel_structure.py::test_ps3_bands_without_a_resonance", "internal_oracle",
+                  "bands without a natural frequency that were recognised, none wrong", "52 of 52",
+                  P + "RB3_finite_parts.md"),
+         Evidence(T + "test_part_response.py::test_pr4_peaks_of_the_rod", "analytic",
+                  "exact peaks of a damped rod: the upper bound lies above them by at most", "1.9 %",
+                  P + "RB4_part_response.md", ("damping0", "damping1", "damping2")),
+         Evidence(T + "test_part_response.py::test_pr9_absolute_acceleration", "analytic",
+                  "a rod on a moving base, with and without a scatter of the modulus: at most above", "1.8 %",
+                  P + "RB5_parts_in_studies.md"),
+         Evidence(T + "test_part_response.py::test_pr6_from_the_base_to_the_tip", "internal_oracle",
+                  "first peak of a cantilever by 8 x 2 elements with 4 nodes, too low by", "11 %",
+                  P + "RB4_part_response.md")),
+        "rods, cantilevers, plates with holes, a sandwich, a bar in space; up to three resonances in a band",
+        "Damping that differs between materials, carried masses, the motion of a single point. No measured response "
+        "was compared. The literature was not searched for the two theorems."),
+    Claim(
         "imperfection_sensitivity",
         "What an elastic structure carries beyond its critical load and with an imperfect shape follows from the exact "
         "third and fourth derivatives of its energy. The largest load of the whole solid comes with its derivatives "
