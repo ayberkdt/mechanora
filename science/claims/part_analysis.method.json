@@ -88,6 +88,9 @@
    "symbol": "toporlogy.fem.mesh.mortar.mortar_weights"
   },
   {
+   "symbol": "toporlogy.fem.mesh.mortar.nearest_on_facets"
+  },
+  {
    "symbol": "toporlogy.fem.mesh.files.read_mesh"
   },
   {

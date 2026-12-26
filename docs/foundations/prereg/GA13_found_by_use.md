@@ -51,3 +51,11 @@ First run: 10 of 13; log `docs/olcumler/ga13_ilk_kosu.txt`. Last run: all 13, wi
 | FU5, FU6, FU7 | identities to 1e-9, stresses to 1e-12 |
 
 The example that showed the defect: displacement at the load 0.0325 mm before, 0.699 mm now.
+
+**Added after the first run** (`test_fu8`, `test_fu9`, `test_fu10`):
+
+* Rotation about any axis through any point, the default direction of the depth of water, a pin on part of a bore: changed formulas in `spin`, `hydrostatic` and `bearing` had gone unnoticed; the code was right.
+* **The same drawing in another unit still had another mesh if it had curves.** The run of the older tests after the change of the walls showed it (CU4). GA7 had rounded all numbers of a drawing; the centre of a flat arc lies far away, and its last digit was left to chance. The centre now follows from the rounded ends and the turn. Of 96 meshes of random drawings with splines, ellipses and round corners 16 differed before, none of 240 now.
+* Every example file can be read, the table of keys on its page names what the reader accepts, and the file in the README passes its limits.
+
+**Changed formulas.** YKN changed one operator, comparison or number at a time and ran the tests. Survivors that are no gap: factors that cancel (the thickness in a pin load), limits of refusals moved by a thousandth, numbers of sampling points.

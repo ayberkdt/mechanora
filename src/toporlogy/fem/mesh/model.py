@@ -37,6 +37,7 @@ from typing import Any
 
 import numpy as np
 import scipy.sparse as sp
+from scipy.spatial import cKDTree
 
 from toporlogy.fem.elements import D_iso, D_plane_strain, D_plane_stress
 from toporlogy.fem.mechanisms import MechanismError
@@ -468,11 +469,11 @@ class ElasticModel(OnMesh):
         n = np.einsum("fqi,fq->i", fg.normal, fg.dS)
         n /= np.linalg.norm(n)
         na, nb = self.nodes(a), self.nodes(b)
-        order = np.lexsort(np.round(self.mesh.points[na], 9).T), np.lexsort(np.round(self.mesh.points[nb], 9).T)
-        na, nb = na[order[0]], nb[order[1]]
-        if len(na) != len(nb) or np.abs(self.mesh.points[na] - self.mesh.points[nb]).max() > 1e-6 * np.ptp(
-                self.mesh.points, axis=0).max():
+        far, partner = cKDTree(self.mesh.points[nb]).query(self.mesh.points[na])
+        if len(na) != len(nb) or far.max() > 1e-6 * np.ptp(self.mesh.points, axis=0).max() or \
+                len(np.unique(partner)) != len(nb):
             raise ModelError(f"the two sides of the cut {name!r} do not have the same nodes")
+        nb = nb[partner]
         s = self.n_total
         self._grow(1)
         self.points[name] = _Point(self.mesh.points[na].mean(axis=0), s)

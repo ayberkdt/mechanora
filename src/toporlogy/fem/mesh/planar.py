@@ -267,14 +267,16 @@ def mesh_outline(outline: Outline, size: float | Callable[[np.ndarray], np.ndarr
 
 
 def _rounded(v: Any) -> Any:
-    out = np.round(np.asarray(v, float) * 2.0 ** 36) / 2.0 ** 36
+    out = np.round(np.asarray(v, float) * 2.0 ** 30) / 2.0 ** 30
     return float(out) if out.ndim == 0 else out
 
 
 def _unit(o: Outline) -> tuple[Outline, np.ndarray, float]:
-    """The drawing in a box of size 1 with numbers rounded at 2⁻³⁶, its corner and its size. The mesher makes many
+    """The drawing in a box of size 1 with numbers rounded at 2⁻³⁰, its corner and its size. The mesher makes many
     choices between equals (four corners on one circle, triangles of one size); round-off must not decide them, or the
-    same part has another mesh in metres than in millimetres. The mesh goes back to the exact sides, see _placed."""
+    same part has another mesh in metres than in millimetres. The centre of an arc follows from its rounded ends and
+    turn: that of a flat arc is far away, and rounding it would be left to chance. The mesh goes back to the exact
+    sides, see _placed."""
     lo, hi = o.bbox()
     scale = float((hi - lo).max())
 
@@ -283,7 +285,12 @@ def _unit(o: Outline) -> tuple[Outline, np.ndarray, float]:
         return float(x[0]), float(x[1])
 
     def side(s: Side) -> Side:
-        new = replace(s, a=at(s.a), b=at(s.b), centre=None if s.centre is None else at(s.centre), turn=_rounded(s.turn))
+        a, b, turn = at(s.a), at(s.b), _rounded(s.turn)
+        centre = None if s.centre is None else at(s.centre)
+        if centre is not None and np.hypot(b[0] - a[0], b[1] - a[1]) > 1e-6 and abs(turn) < 2.0 * np.pi - 1e-3:
+            k = 0.5 / np.tan(turn / 2.0) if turn else 0.0
+            centre = ((a[0] + b[0]) / 2.0 - k * (b[1] - a[1]), (a[1] + b[1]) / 2.0 + k * (b[0] - a[0])) if turn else None
+        new = replace(s, a=a, b=b, centre=centre, turn=turn)
         return replace(new, arcs=tuple(side(p) for p in s.arcs)) if isinstance(new, Curve) and isinstance(s, Curve) \
             else new
 

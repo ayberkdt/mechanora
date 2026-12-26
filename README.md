@@ -55,6 +55,9 @@ is built by [`test_readme_workflow.py`](tests/toporlogy/test_readme_workflow.py)
   rotating structures; large amplitudes; fatigue under stresses out of phase; waves in periodic structures with band
   gaps proven for all directions; what a structure carries with an imperfect shape
   ([below](#structural-dynamics));
+- **analysis of a part:** from a drawing, a solid made of shapes or a mesh file to stresses, temperatures and natural
+  frequencies, with a mesh that is refined where the estimated error asks for it and a verdict for every limit
+  ([below](#analysing-a-part));
 - **heat and flow:** steady conduction with convection and radiation from surfaces that follow the design, transient
   heat, laminar flow, conjugate heat transfer, and thermoelasticity with the temperature of the design;
 - **design:** a differentiable design chain with density, phase and fibre-angle blocks; four optimisers (OC, MMA,
@@ -97,7 +100,7 @@ expected failure (see [Verification](#verification-and-validation)).
 | Developed and tested on | Windows 11 and Linux, CPU; CUDA for the multigrid solver |
 
 **Contents:** [Gallery](#what-it-looks-like) · [Inside](#what-is-inside) · [Install](#install) ·
-[Quickstart](#quickstart) · [Configuration](#configuration) · [Python API](#python-api) ·
+[Quickstart](#quickstart) · [Analysing a part](#analysing-a-part) · [Configuration](#configuration) · [Python API](#python-api) ·
 [Architecture](#architecture) · [Materials](#materials-and-tensors) · [Physics](#physics) ·
 [Heat, flow, service](#heat-flow-and-design-for-service) · [Dynamics](#structural-dynamics) · [Stress](#stress) · [Buckling](#buckling) ·
 [Load histories](#load-histories-on-general-meshes) · [Composites](#laminated-and-sandwich-shells) ·
@@ -154,6 +157,7 @@ maximum member size. It keeps the part in one body and exports a smoothed STL wi
 |:---|:---|
 | `run CONFIG [--set key.path=value] [--sweep key.path=v1,v2]` | one run, or every combination of a sweep (`sweep.csv`) |
 | `validate CONFIG` | build the study and check the boundary conditions without optimising |
+| `analyse FILE [--check]` | stresses, displacements, temperatures and frequencies of a part from one file ([below](#analysing-a-part)); `--check` only meshes it and looks at supports and names |
 | `show RUN_DIR` | summary of a finished run |
 | `compare RUN_DIR...` | several runs side by side |
 | `report RUN_DIR` | one self-contained HTML page: design, histories, checks, what is verified about the combination |
@@ -172,6 +176,47 @@ Exit codes:
 
 Only a value computed on the returned design can PASS or FAIL. A value read from an older run folder or from the
 last iterate is UNVERIFIED, and is never shown as "ok".
+
+## Analysing a part
+
+`analyse` answers what a given part does under given loads. It needs no other program: it makes the mesh, solves,
+estimates its own error, refines the mesh where that error sits, and compares the result with your limits.
+
+```yaml
+name: bracket
+units: {length: mm, force: N}
+part:
+  type: drawing
+  outline:
+    type: polygon
+    points: [[0, 0], [100, 0], [100, 25], [30, 25], [30, 110], [0, 110]]
+    names: [bottom, tip, upper, inner, top, wall]
+    radii: [0, 4, 4, 8, 4, 0]
+    corners: ["", "", "", fillet, "", ""]
+thickness: 6 mm
+mesh: {size: 8, element: T6}
+material: {E: 70 GPa, nu: 0.33, yield: 240 MPa}
+supports: [{type: fixed, where: wall}]
+loads: [{type: force, where: tip, force: [0, -1 kN]}]
+solve: {error: 0.02, peak: 0.02}                       # refine until the errors are below 2 %
+limits: [{stress: von_mises, upper: 240 MPa, safety: 1.2, where: fillet}, {displacement: y, upper: 1 mm}]
+```
+
+<img src="docs/assets/analysis_flange.png" width="640" alt="Report of a flange: two limits passed, and the part coloured by von Mises stress, largest next to a bolt hole.">
+
+- **Part and mesh.** Drawings of lines, arcs, ellipses and splines with holes and regions inside; pushed up in layers or
+  turned; solids joined and cut from shapes; meshes from gmsh, Abaqus, CalculiX or VTK files. Triangles keep an angle of
+  28° away from sharper corners, and named sides stay exactly the drawn ones.
+- **Supports, connections, loads.** Fixed, rollers on any face, springs, reference points; faces glued although their
+  cells do not fit, sectors of a ring, bolts with a preload; pressure and traction as numbers or formulas, forces and
+  moments, pins, fluids, weight, rotation; steady heat with convection, whose temperatures load the part.
+- **How good is it?** The error is estimated from the difference between the stresses of the cells and a smooth stress.
+  A limit is PASS or FAIL only if that uncertainty does not reach it, otherwise UNVERIFIED.
+- **What is known about the method.** The page names the claims of the library that the calculation rests on, whether
+  exactly this code passed their tests, and what they do not show.
+
+Eleven files to start from, among them five NAFEMS benchmarks, and a table of every key:
+[`examples/analysis/`](examples/analysis/README.md). From Python: `toporlogy.fem.mesh`.
 
 ## Configuration
 

@@ -46,6 +46,12 @@
    "symbol": "toporlogy.solids.Cone.bbox"
   },
   {
+   "symbol": "toporlogy.solids.Drawn.sdf"
+  },
+  {
+   "symbol": "toporlogy.solids.Drawn.bbox"
+  },
+  {
    "symbol": "toporlogy.solids.Extruded.sdf"
   },
   {

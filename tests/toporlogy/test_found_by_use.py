@@ -2,12 +2,15 @@
 from __future__ import annotations
 
 from dataclasses import replace
+from pathlib import Path
 
 import numpy as np
 import pytest
+import yaml
 
 from toporlogy.configuration.analysis import read_analysis
-from toporlogy.core.drawing import Outline, polygon
+from toporlogy.configuration.analysis_reference import write_reference
+from toporlogy.core.drawing import Outline, circle, ellipse, polygon, spline
 from toporlogy.execution.analyse import run_analysis
 from toporlogy.fem.mesh import (
     Elastic,
@@ -27,6 +30,7 @@ from toporlogy.fem.mesh.mortar import mortar_weights
 from toporlogy.fem.mesh.recovery import local_spread
 from toporlogy.fem.mesh.solid import SweepLayer
 
+ROOT = Path(__file__).resolve().parents[2]
 ALU, STEEL = Elastic(E=70e3, nu=0.33, alpha=2.3e-5), Elastic(E=210e3, nu=0.3, alpha=1.2e-5)
 
 
@@ -232,7 +236,6 @@ def test_fu8_spin_about_any_axis_and_a_pin_on_part_of_a_bore():
     assert abs(M @ e) < 1e-9 * np.abs(M).max()
     plane = ElasticModel(rectangle(4, 2, 2.0, 1.0, "T6"), Elastic(E=1.0, nu=0.3, rho=2.0), thickness=0.5).fix("left").spin(w, point=[3.0, 0.5])
     assert np.allclose(plane.solve().reaction("left")[0], [2.0 * 1.0 * w ** 2 * 2.0, 0.0], atol=1e-9 * w ** 2)
-    from toporlogy.core.drawing import circle
     ring = Outline(polygon([(-2, -2), (2, -2), (2, 2), (-2, 2)], NAMES))
     ring.hole(circle((0.0, 0.0), 1.0, "bore"))
     flat = mesh_outline(ring, 0.3, "T6")
@@ -240,3 +243,49 @@ def test_fu8_spin_about_any_axis_and_a_pin_on_part_of_a_bore():
     assert not whole.notes and np.allclose(whole.fix("left").solve().reaction("left")[0], [-3.0, -1.0], atol=1e-3)
     upper = ElasticModel(flat, STEEL).bearing(lambda x: (np.abs(np.hypot(*x.T) - 1) < 1e-9) & (x[:, 1] > 0), [3.0, 1.0])
     assert any("not symmetric" in n for n in upper.notes)
+
+
+def test_fu8_water_stands_up():
+    """Pressure of water on the wall x = 2 up to z = 1.2: the depth is along the last axis, or along any direction."""
+    m = box(4, 2, 6, 2.0, 1.0, 1.5, "T10")
+    rho_g = 2.0 * 9.0
+    for up in (None, [0.0, 0.0, 3.0]):
+        s = ElasticModel(m, STEEL).fix("left").hydrostatic("right", 2.0, 9.0, 1.2, up=up).solve()
+        F, M = s.reaction("left", "load")
+        assert F[0] == pytest.approx(rho_g * 1.2 ** 2 / 2, rel=2e-3) and np.abs(F[1:]).max() < 1e-9
+        assert M[1] == pytest.approx(rho_g * 1.2 ** 2 / 2 * 0.4, rel=5e-3)                    # acts a third above the floor
+    s = ElasticModel(m, STEEL).fix("left").hydrostatic("right", 2.0, 9.0, 1.0, up=[0.0, 2.0, 0.0]).solve()
+    assert s.reaction("left", "load")[0][0] == pytest.approx(rho_g * 1.5 / 2, rel=1e-9)
+
+
+def test_fu10_curved_drawings_have_one_mesh_in_any_unit():
+    """Splines, round corners and ellipses with a hole; before the repair 16 of 96 meshes changed with the unit."""
+    for seed in range(12):
+        rng = np.random.default_rng(seed)
+        k = int(rng.integers(5, 9))
+        a = np.arange(k) * 2 * np.pi / k + rng.uniform(-0.2, 0.2, k)
+        P = np.c_[np.cos(a), np.sin(a)] * rng.uniform(2.0, 4.0, k)[:, None] + rng.uniform(-3, 3, 2)
+
+        def drawing(u):
+            Q, c = [tuple(v) for v in P * u], tuple(P.mean(axis=0) * u)                          # noqa: B023
+            o = Outline([spline(Q, closed=True), polygon(Q, None, 0.3 * u), ellipse(c, 3 * u, 1.7 * u, 30.0)][seed % 3])   # noqa: B023
+            o.hole(ellipse(c, 0.6 * u, 0.3 * u, 20.0) if seed % 2 else circle(c, 0.5 * u))                      # noqa: B023
+            return o
+        want = mesh_outline(drawing(1.0), 0.7, "T3").cells
+        for u in (1e-3, 0.0254, np.pi):
+            assert np.array_equal(mesh_outline(drawing(u), 0.7 * u, "T3").cells, want), (seed, u)
+
+
+def test_fu9_examples_and_their_pages():
+    """Every example can be read, the reference names the keys that the reader knows, the README shows a file that runs."""
+    files = sorted((ROOT / "examples" / "analysis").glob("*.yaml"))
+    assert len(files) >= 11
+    for f in files:
+        a = read_analysis(f)
+        assert a.spec["limits"] or a.name.startswith("nafems"), f
+    assert write_reference(ROOT / "examples" / "analysis" / "README.md", write=False)
+    page = (ROOT / "examples" / "analysis" / "README.md").read_text(encoding="utf-8")
+    assert all(f.name in page or f.name.startswith("nafems_") for f in files)
+    text = (ROOT / "README.md").read_text(encoding="utf-8").split("## Analysing a part")[1]
+    r = run_analysis(read_analysis(yaml.safe_load(text.split("```yaml")[1].split("```")[0]))).summary
+    assert [v["verdict"] for v in r["limits"]] == ["PASS", "PASS"] and r["refinement"]["reached"], r["limits"]
