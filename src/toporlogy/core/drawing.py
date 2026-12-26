@@ -13,6 +13,7 @@ for; it is one side, with one name, and the mesh does not see where its arcs mee
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
+from copy import copy
 from dataclasses import dataclass, replace
 from functools import cached_property
 from typing import Any
@@ -104,6 +105,16 @@ class Side:
     def reversed(self) -> Side:
         return replace(self, a=self.b, b=self.a, turn=-self.turn)
 
+    def cut(self, x: Point) -> tuple[Side, Side]:
+        """The two parts before and after the point ``x`` of the side."""
+        p = _pair(x)
+        a, q = np.asarray(self.a), np.asarray(p)
+        if self.centre is None:
+            return replace(self, b=p), replace(self, a=p)
+        c, way = np.asarray(self.centre), 1.0 if self.turn > 0.0 else -1.0
+        w = way * (np.arctan2(*(q - c)[::-1]) - np.arctan2(*(a - c)[::-1])) % (2 * np.pi)
+        return replace(self, b=p, turn=float(way * w)), replace(self, a=p, turn=float(self.turn - way * w))
+
 
 @dataclass(frozen=True)
 class Curve(Side):
@@ -157,6 +168,21 @@ class Curve(Side):
 
     def reversed(self) -> Curve:
         return replace(self, a=self.b, b=self.a, arcs=tuple(s.reversed() for s in reversed(self.arcs)))
+
+    def cut(self, x: Point) -> tuple[Side, Side]:
+        p = _pair(x)
+        far = [float(side_distance(s, np.array([p]))[0]) for s in self.arcs]
+        k = int(np.argmin(far))
+        small = 1e-9 * self.length
+        ends = [float(np.hypot(p[0] - v[0], p[1] - v[1])) for v in (self.arcs[k].a, self.arcs[k].b)]
+        if min(ends) <= small:                                                       # where two arcs meet
+            k += int(ends[1] <= small)
+            first, last = self.arcs[:k], self.arcs[k:]
+        else:
+            u, v = self.arcs[k].cut(p)
+            first, last = (*self.arcs[:k], u), (v, *self.arcs[k + 1:])
+        return replace(self, b=p, arcs=(*first[:-1], replace(first[-1], b=p))), \
+            replace(self, a=p, arcs=(replace(last[0], a=p), *last[1:]))
 
 
 def _curve(chain: ArcChain, name: str, a: Point | None = None, b: Point | None = None) -> Side:
@@ -462,9 +488,23 @@ class Outline:
         return self
 
     def point(self, at: Point, name: str) -> Outline:
-        """A named point that becomes a node (for a point load or a reading)."""
+        """A named point, inside or on a side, that becomes a node (for a point load or a reading)."""
         self.points[str(name)] = _pair(at)
         return self
+
+    def cut_at_points(self) -> Outline:
+        """The same drawing, its sides cut where a named point lies on them. Both parts keep the name."""
+        out = copy(self)
+        out.loops = [replace(p, sides=list(p.sides)) for p in self.loops]
+        for x in self.points.values():
+            for loop in out.loops:
+                size = float(np.ptp([s.a for s in loop.sides], axis=0).max())
+                for k, s in enumerate(loop.sides):
+                    if side_distance(s, np.array([x]))[0] <= 1e-9 * size:
+                        if min(np.hypot(x[0] - v[0], x[1] - v[1]) for v in (s.a, s.b)) > 1e-9 * size:
+                            loop.sides[k:k + 1] = s.cut(x)
+                        break
+        return out
 
     @property
     def sides(self) -> list[Side]:
@@ -556,8 +596,8 @@ class Outline:
                 raise DrawingError(f"a {p.kind} at ({chains[j][0][0]:.4g}, {chains[j][0][1]:.4g}) is outside the part")
         for name, x in self.points.items():
             at = self.label(np.array([x]))[0]
-            corner = (np.abs(A - np.array(x)).max(axis=1) <= 1e-12 * scale).any()
-            if not corner and (at < 0 or self.loops[at].kind == "hole"):
+            on_side = min(side_distance(s, np.array([x]))[0] for s in self.sides) <= 1e-9 * scale
+            if not on_side and (at < 0 or self.loops[at].kind == "hole"):
                 raise DrawingError(f"the point {name!r} is not in the part")
 
 

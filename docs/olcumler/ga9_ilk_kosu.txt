@@ -1,0 +1,61 @@
+FFFF......                                                               [100%]
+=================================== FAILURES ===================================
+_____________________ test_he1_convection_from_a_plate[T3] _____________________
+tests/toporlogy/test_heat_analysis.py:50: in test_he1_convection_from_a_plate
+    s = t4(mesh_outline(o, 0.04, element, near={"E": 0.01, "right": 0.02}))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/mesh/planar.py:228: in mesh_outline
+    outline.check()
+src/toporlogy/core/drawing.py:561: in check
+    raise DrawingError(f"the point {name!r} is not in the part")
+E   toporlogy.core.drawing.DrawingError: the point 'E' is not in the part
+_____________________ test_he1_convection_from_a_plate[T6] _____________________
+tests/toporlogy/test_heat_analysis.py:50: in test_he1_convection_from_a_plate
+    s = t4(mesh_outline(o, 0.04, element, near={"E": 0.01, "right": 0.02}))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/mesh/planar.py:228: in mesh_outline
+    outline.check()
+src/toporlogy/core/drawing.py:561: in check
+    raise DrawingError(f"the point {name!r} is not in the part")
+E   toporlogy.core.drawing.DrawingError: the point 'E' is not in the part
+_____________________ test_he1_convection_from_a_plate[Q4] _____________________
+tests/toporlogy/test_heat_analysis.py:50: in test_he1_convection_from_a_plate
+    s = t4(mesh_outline(o, 0.04, element, near={"E": 0.01, "right": 0.02}))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/mesh/planar.py:228: in mesh_outline
+    outline.check()
+src/toporlogy/core/drawing.py:561: in check
+    raise DrawingError(f"the point {name!r} is not in the part")
+E   toporlogy.core.drawing.DrawingError: the point 'E' is not in the part
+_____________________ test_he1_convection_from_a_plate[Q9] _____________________
+tests/toporlogy/test_heat_analysis.py:50: in test_he1_convection_from_a_plate
+    s = t4(mesh_outline(o, 0.04, element, near={"E": 0.01, "right": 0.02}))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/mesh/planar.py:228: in mesh_outline
+    outline.check()
+src/toporlogy/core/drawing.py:561: in check
+    raise DrawingError(f"the point {name!r} is not in the part")
+E   toporlogy.core.drawing.DrawingError: the point 'E' is not in the part
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+============================= slowest 8 durations ==============================
+4.41s call     tests/toporlogy/test_heat_analysis.py::test_he5_from_a_file
+0.56s call     tests/toporlogy/test_heat_analysis.py::test_he7_refusals
+0.49s call     tests/toporlogy/test_heat_analysis.py::test_he6_formulas
+0.32s call     tests/toporlogy/test_heat_analysis.py::test_he2_error_estimate_and_order
+0.21s call     tests/toporlogy/test_heat_analysis.py::test_he4_thermal_stress_of_a_pipe
+0.11s call     tests/toporlogy/test_heat_analysis.py::test_he3_sources_fluxes_regions_and_space
+0.01s call     tests/toporlogy/test_heat_analysis.py::test_he1_convection_from_a_plate[T3]
+0.01s call     tests/toporlogy/test_heat_analysis.py::test_he1_convection_from_a_plate[T6]
+=========================== short test summary info ============================
+FAILED tests/toporlogy/test_heat_analysis.py::test_he1_convection_from_a_plate[T3]
+FAILED tests/toporlogy/test_heat_analysis.py::test_he1_convection_from_a_plate[T6]
+FAILED tests/toporlogy/test_heat_analysis.py::test_he1_convection_from_a_plate[Q4]
+FAILED tests/toporlogy/test_heat_analysis.py::test_he1_convection_from_a_plate[Q9]
+4 failed, 6 passed in 6.63s
+EXIT 1

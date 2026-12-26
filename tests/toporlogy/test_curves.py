@@ -165,3 +165,22 @@ def test_cu7_files_and_refusals():
     with pytest.raises(DrawingError, match="crosses"):
         crossing.check()
     assert polygon([(0, 0), (1, 0), (0, 1)])[0].sweep == 0.0
+
+
+@pytest.mark.parametrize("element", ["T3", "T6", "Q9"])
+def test_cu8_points_on_sides(element):
+    """A named point on a line, an arc, a curve or where two arcs of a curve meet: the side is cut there."""
+    o = Outline(polygon([(0, 0), (3, 0), (3, 2), (0, 2)], ["low", "right", "top", "left"], [0, 0.5, 0, 0]))
+    o.hole(circle((1, 1), 0.4, "bore")).hole(ellipse((2.2, 1.2), 0.4, 0.2, 20, "slit"))
+    slit = o.sides[-4:]
+    at = {"line": (3, 0.9), "arc": (1 + 0.4 * np.cos(0.7), 1 + 0.4 * np.sin(0.7)), "corner": (0, 0), "quarter": (1.4, 1.0),
+          "curve": slit[3].at(0.3)[0], "joint": slit[2].pieces[7].b, "inside": (0.3, 0.3)}
+    for name, x in at.items():
+        o.point(x, name)
+    cut = o.cut_at_points()
+    assert len(cut.sides) == len(o.sides) + 4 and cut.area == pytest.approx(o.area, rel=1e-13)
+    assert sum(s.length for s in cut.sides) == pytest.approx(sum(s.length for s in o.sides), rel=1e-13)
+    m = mesh_outline(o, 0.3, element)
+    for name, x in at.items():
+        assert (m.points[m.node_sets[name][0]] == np.asarray(x, float)).all(), name
+    assert set(m.facet_sets) == {"low", "right", "top", "left", "bore", "slit"}

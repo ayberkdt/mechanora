@@ -226,6 +226,7 @@ def mesh_outline(outline: Outline, size: float | Callable[[np.ndarray], np.ndarr
     if not 0.0 <= min_angle <= 33.0:
         raise ValueError(f"min_angle between 0 and 33 degrees, got {min_angle!r}")
     outline.check()
+    outline = outline.cut_at_points()
     quads = element in ("Q4", "Q9")
     curved = element != "T3"                                # Q4 takes the middles of the arcs for its corners
     arc_rad = np.radians(arc if arc is not None else 15.0 if element in ("T3", "Q4") else 30.0)

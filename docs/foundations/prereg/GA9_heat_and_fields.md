@@ -31,3 +31,20 @@ One bracket with a heat flux, convection and a held wall was run and its page lo
 | HE7 | wrong sections: each problem at its place | — | — |
 
 The material data, geometry and target of T4 are taken from the public verification pages of Abaqus and COMSOL (looked up on 2026-12-26). The NAFEMS document itself was not available.
+
+## Result
+
+First run: 6 of 10 passed; log `docs/olcumler/ga9_ilk_kosu.txt`. Last run: all of 10; log `docs/olcumler/ga9_son_kosu.txt`.
+
+All four failures were HE1, and they found a **gap in the drawings**: a named point on a side was refused as "not in the part". A reading or a point load on the edge of a plate is an ordinary wish. The side is now cut at the point (line, arc or curve), both parts keep the name, and the point is a node with exactly its coordinates. Check CU8 in `test_curves.py` (added, written after a trial of the same drawing).
+
+**Numbers.** NAFEMS T4, exact value by the series 18.2538 (target 18.25):
+
+| Cells | Temperature | Difference |
+|---|---|---|
+| 925 T3 | 18.2306 | −0.13 % |
+| 925 T6 | 18.2536 | −0.0008 % |
+| 933 Q4 | 18.2539 | +0.001 % |
+| 933 Q9 | 18.2538 | +0.0004 % |
+
+At the corner between the held side and the side with convection the heat flux has no finite value; the heat that enters at the bottom therefore still changes with the mesh (10 420 to 10 292), while the temperature at the point does not.
