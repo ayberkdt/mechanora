@@ -1,0 +1,62 @@
+FFFFF.......                                                             [100%]
+=================================== FAILURES ===================================
+__________ test_bm1_to_bm4_nafems_stress_and_temperature[nafems_le1] ___________
+tests/toporlogy/test_fe_benchmarks.py:32: in test_bm1_to_bm4_nafems_stress_and_temperature
+    o = run_analysis(read_analysis(FILES / f"{name}.yaml"))
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/configuration/analysis.py:567: in read_analysis
+    import yaml
+E   ModuleNotFoundError: No module named 'yaml'
+__________ test_bm1_to_bm4_nafems_stress_and_temperature[nafems_le10] __________
+tests/toporlogy/test_fe_benchmarks.py:32: in test_bm1_to_bm4_nafems_stress_and_temperature
+    o = run_analysis(read_analysis(FILES / f"{name}.yaml"))
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/configuration/analysis.py:567: in read_analysis
+    import yaml
+E   ModuleNotFoundError: No module named 'yaml'
+__________ test_bm1_to_bm4_nafems_stress_and_temperature[nafems_le11] __________
+tests/toporlogy/test_fe_benchmarks.py:32: in test_bm1_to_bm4_nafems_stress_and_temperature
+    o = run_analysis(read_analysis(FILES / f"{name}.yaml"))
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/configuration/analysis.py:567: in read_analysis
+    import yaml
+E   ModuleNotFoundError: No module named 'yaml'
+___________ test_bm1_to_bm4_nafems_stress_and_temperature[nafems_t4] ___________
+tests/toporlogy/test_fe_benchmarks.py:32: in test_bm1_to_bm4_nafems_stress_and_temperature
+    o = run_analysis(read_analysis(FILES / f"{name}.yaml"))
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/configuration/analysis.py:567: in read_analysis
+    import yaml
+E   ModuleNotFoundError: No module named 'yaml'
+_________________________ test_bm5_nafems_frequencies __________________________
+tests/toporlogy/test_fe_benchmarks.py:42: in test_bm5_nafems_frequencies
+    f = [v["frequency"] for v in run_analysis(read_analysis(FILES / "nafems_fv32.yaml")).summary["frequencies"]]
+                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/configuration/analysis.py:567: in read_analysis
+    import yaml
+E   ModuleNotFoundError: No module named 'yaml'
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+============================= slowest 8 durations ==============================
+1.66s call     tests/toporlogy/test_fe_benchmarks.py::test_bm6_references_by_ngsolve[le10]
+0.56s call     tests/toporlogy/test_fe_benchmarks.py::test_bm6_references_by_ngsolve[fv32]
+0.51s call     tests/toporlogy/test_fe_benchmarks.py::test_bm6_references_by_ngsolve[le11]
+0.40s call     tests/toporlogy/test_fe_benchmarks.py::test_bm6_references_by_ngsolve[le1]
+0.18s call     tests/toporlogy/test_fe_benchmarks.py::test_bm8_frequencies_in_calculix
+0.06s call     tests/toporlogy/test_fe_benchmarks.py::test_bm7_heat_in_calculix[False]
+0.04s call     tests/toporlogy/test_fe_benchmarks.py::test_bm7_heat_in_calculix[True]
+
+(1 durations < 0.005s hidden.  Use -vv to show these durations.)
+=========================== short test summary info ============================
+FAILED tests/toporlogy/test_fe_benchmarks.py::test_bm1_to_bm4_nafems_stress_and_temperature[nafems_le1]
+FAILED tests/toporlogy/test_fe_benchmarks.py::test_bm1_to_bm4_nafems_stress_and_temperature[nafems_le10]
+FAILED tests/toporlogy/test_fe_benchmarks.py::test_bm1_to_bm4_nafems_stress_and_temperature[nafems_le11]
+FAILED tests/toporlogy/test_fe_benchmarks.py::test_bm1_to_bm4_nafems_stress_and_temperature[nafems_t4]
+FAILED tests/toporlogy/test_fe_benchmarks.py::test_bm5_nafems_frequencies - M...
+5 failed, 7 passed in 3.77s
+EXIT 1

@@ -32,3 +32,20 @@ The files were run while they were written, and the values are known: LE1 92.61,
 | BM8 | frequencies on that mesh in CalculiX | — | 2e-3; 2e-6 with its rule for the mass |
 
 BM7, BM8: CalculiX integrates film terms with three points per face and the mass of ten-node tetrahedra with four points (found while writing: with four points for the mass the frequencies agree, with an exact one they do not).
+
+## Result
+
+First run: 7 of 12; the other five could not read a file because the test environment had no PyYAML; log `docs/olcumler/ga10_ilk_kosu.txt`. Second and last run, nothing changed but the environment: all of 12; log `docs/olcumler/ga10_son_kosu.txt`.
+
+| Benchmark | Target | NGSolve or series | Here | Mesh | Against the reference |
+|---|---|---|---|---|---|
+| LE1, stress | 92.7 MPa | 92.658 | 92.61 | 475 T6 (refined) | −0.05 % |
+| LE10, stress | −5.38 MPa | −5.384 / −5.377 | −5.48 | 5 382 T10 | 1.8 % |
+| LE11, stress | −105 MPa | −105.669 | −106.1 | 2 376 T10 | 0.4 % |
+| T4, temperature | 18.25 | 18.2538 | 18.256 | 540 T6 | 0.01 % |
+| FV32, frequency 1 | 44.623 Hz | 44.617 | 44.618 | 233 T6 | 0.001 % |
+| FV32, frequency 5 | 379.90 Hz | 379.717 | 380.07 | 233 T6 | 0.09 % |
+
+**LE11: the target itself is 0.6 % away from the converged value.** The temperature r + z has a kink in the plane of symmetry z = 0, where the stress is read; with cells of 0.05 there NGSolve still gives −105.57, with 1e-5 it stays at −105.669. Published values of other programs lie between −93 and −105.
+
+**LE10** converges slowly here (−5.55, −5.51, −5.44 on three meshes up to 71 000 unknowns): the plate stands on a line, under which a solid gives way without limit when the mesh is refined. The estimated energy error therefore stays at 18 % on every mesh, while the stress at D, far from the line, converges.

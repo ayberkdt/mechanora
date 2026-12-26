@@ -1,0 +1,19 @@
+............                                                             [100%]
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+============================= slowest 8 durations ==============================
+5.66s call     tests/toporlogy/test_fe_benchmarks.py::test_bm1_to_bm4_nafems_stress_and_temperature[nafems_le10]
+2.91s call     tests/toporlogy/test_fe_benchmarks.py::test_bm1_to_bm4_nafems_stress_and_temperature[nafems_le11]
+1.32s call     tests/toporlogy/test_fe_benchmarks.py::test_bm1_to_bm4_nafems_stress_and_temperature[nafems_le1]
+1.11s call     tests/toporlogy/test_fe_benchmarks.py::test_bm6_references_by_ngsolve[le10]
+0.43s call     tests/toporlogy/test_fe_benchmarks.py::test_bm6_references_by_ngsolve[fv32]
+0.40s call     tests/toporlogy/test_fe_benchmarks.py::test_bm6_references_by_ngsolve[le1]
+0.31s call     tests/toporlogy/test_fe_benchmarks.py::test_bm6_references_by_ngsolve[le11]
+0.27s call     tests/toporlogy/test_fe_benchmarks.py::test_bm5_nafems_frequencies
+12 passed in 12.97s
+EXIT 0
