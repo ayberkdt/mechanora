@@ -1,0 +1,109 @@
+CR1 (seed, n, phases, solutions; missed below and above the gap: critical, edges) [(1, 2, 5, 72, -0.0, -0.0, 0.02686, 0.020476), (3, 2, 5, 90, 0.0, -0.0, 0.009857, 0.011869), (0, 3, 2, 45, 0.0, -0.0, 0.039196, 0.000444), (3, 5, 7, 78, -0.0, 0.0, 0.006925, 0.0), (4, 4, 4, 58, -0.0, -0.0, 0.017742, 0.012146)]
+.CR2 bounds False (n, critical, value, derivative, difference / derivative - 1) [(2, False, 0.19481477375788653, -0.8957182783775068, -1.871272692355319e-09), (2, True, 0.05025282607456344, -0.5736904329540851, -1.6126298962859664e-08), (3, False, 0.12369402708990676, 0.11894976182854317, -3.96668464741623e-09), (3, True, -0.027128704298801046, -0.018304353335532944, 1.0404918671103047e-06), (2, False, 0.35363869650741225, 0.6697004505353008, -2.0202278738779e-09), (2, True, 0.02894119735760721, 0.7789933257068313, -4.255188987389857e-06)]
+.CR2 bounds True (n, critical, value, derivative, difference / derivative - 1) [(2, False, 0.18317130140453644, -0.8278898352694439, -3.216330868305306e-09), (2, True, 0.04809906543590547, -0.5315867914625123, 7.295910795290794e-06), (3, False, 0.11564412988956556, 0.1311324616610896, 8.184185795734322e-08), (3, True, -0.02517140787114468, -0.031418060966218464, 1.5623128986952395e-05), (2, False, 0.33232572920113357, 0.6377820755904736, 5.249132017937086e-09), (2, True, 0.029396576412618274, 0.753101366650381, 1.1167437299564043e-05)]
+.CR3 (n, value with bounds, medium between, value of the mesh) [(2, -0.0196, np.float64(-0.0086), np.float64(0.0057), -0.0142), (2, -0.0245, np.float64(-0.0239), np.float64(-0.0236), -0.0279), (3, -0.0756, np.float64(-0.0689), np.float64(-0.0606), -0.0545), (3, -0.0757, np.float64(-0.0749), np.float64(-0.0746), -0.0868), (5, 0.0295, np.float64(0.0409), np.float64(0.0536), 0.0885), (4, -0.0607, np.float64(-0.0599), np.float64(-0.0596), -0.0813)]
+.#.......####
+#.......####
+......######
+.....######.
+.....######.
+.....#####..
+...#####....
+..######....
+...#######..
+....#######.
+.....#######
+#.....###### (1, 'edges', 0.5729, 0.5454, [0.486, 0.5518], 0.563) 
+
+#.......####
+#.......####
+#.....######
+.....#######
+....#######.
+...#######..
+...#####....
+...#####....
+...#######..
+....#######.
+.....#######
+#.....###### (1, 'critical', 0.5532, 0.5532, [0.4925, 0.5591], 0.5467) 
+
+#.......####
+#.....######
+.....#######
+....########
+...########.
+...#######..
+...#####....
+...######...
+.....#####..
+......####..
+.......####.
+#.......#### (1, 'bounds', 0.5672, 0.5672, [0.5148, 0.5816], 0.5187) 
+
+##......####
+#......#####
+#.....######
+.....#######
+....#######.
+....#####...
+.....#####..
+.....######.
+#......#####
+##.....#####
+##......####
+##........## (2, 'edges', 0.5884, 0.5799, [0.5192, 0.5883], 0.5663) 
+
+###.....####
+##.....#####
+##....###.##
+#.....###.##
+.....#######
+.....#####..
+.....#####..
+.....######.
+........####
+.........###
+##........##
+###.......## (2, 'critical', 0.5695, 0.5695, [0.5058, 0.5772], 0.5511) 
+
+##......####
+##.....#####
+#.....######
+#.....######
+.....#######
+.....####...
+.....#####..
+.......####.
+.......#####
+........####
+##.......###
+##........## (2, 'bounds', 0.5917, 0.5917, [0.536, 0.6042], 0.5451) 
+
+CR4 (seed, phases, promised on the mesh, there for all phases, medium, value at the end) [(1, 'edges', 0.5729, 0.5454, [0.486, 0.5518], 0.563), (1, 'critical', 0.5532, 0.5532, [0.4925, 0.5591], 0.5467), (1, 'bounds', 0.5672, 0.5672, [0.5148, 0.5816], 0.5187), (2, 'edges', 0.5884, 0.5799, [0.5192, 0.5883], 0.5663), (2, 'critical', 0.5695, 0.5695, [0.5058, 0.5772], 0.5511), (2, 'bounds', 0.5917, 0.5917, [0.536, 0.6042], 0.5451)]
+.CR5 values [0.02418706368383237, 0.24313699621465348, 0.35588039421108714]
+.
+=============================== warnings summary ===============================
+tests/toporlogy/test_critical_phases.py::test_cr2_derivatives[False]
+  /home/claude/toporlogy/tests/toporlogy/test_critical_phases.py:94: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+  Consider using tensor.detach() first. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:820.)
+    fd = (float(value(r, x + h * u)[0]) - float(value(r, x - h * u)[0])) / (2 * h)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix NOT VERIFIED  no test of this backend was selected
+ngsolve  NOT VERIFIED  no test of this backend was selected
+============================= slowest 6 durations ==============================
+604.20s call     tests/toporlogy/test_critical_phases.py::test_cr4_three_ways_to_the_same_cell
+101.11s call     tests/toporlogy/test_critical_phases.py::test_cr1_critical_phases_against_a_search
+22.61s call     tests/toporlogy/test_critical_phases.py::test_cr3_the_value_with_bounds_is_a_bound
+13.31s call     tests/toporlogy/test_critical_phases.py::test_cr2_derivatives[True]
+6.34s call     tests/toporlogy/test_critical_phases.py::test_cr2_derivatives[False]
+4.54s call     tests/toporlogy/test_critical_phases.py::test_cr5_study_files_and_refusals
+6 passed, 1 warning in 752.30s (0:12:32)

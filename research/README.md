@@ -4,21 +4,23 @@ Bu klasör, kütüphanenin üstünde kurulan üç araştırma hattının iddiala
 
 | Hat | Soru | Durum (26 Aralık 2026) | Karar |
 |---|---|---|---|
-| [1. Hata sınırlı bant boşluğu](01_certified_band_gaps/README.md) | Bir hücrenin bant boşluğu bütün yönler ve ortamın kendisi için kanıtlanabilir mi; tasarım bu kanıtla yapılabilir mi? | teori, kod, yedi deney | **ana hat**, ama yenilik kapısı kapalı: aşağıya bakın |
-| [2. Hata sınırlı rezonans tepesi](02_certified_peaks/README.md) | Bir parçanın bir frekans bandındaki en büyük tepkisi, ağ hatası dahil kanıtlanabilir mi? | teori ve kod (RB3–RB5), ilk deney (P1); bu sınırla tasarım yok | **ikinci hat**; bu turda beklenenden ileri gitti, yenilik araması yapılmadı |
+| [1. Hata sınırlı bant boşluğu](01_certified_band_gaps/README.md) | Bir hücrenin bant boşluğu bütün yönler ve ortamın kendisi için kanıtlanabilir mi; tasarım bu kanıtla yapılabilir mi? | teori, kod, yedi deney | **askıda**: yenilik kapısı kapalı, tasarımdaki kazanç küçük (E4) |
+| [2. Hata sınırlı rezonans tepesi](02_certified_peaks/README.md) | Bir parçanın bir frekans bandındaki en büyük tepkisi, ağ hatası dahil kanıtlanabilir mi? | teori ve kod (RB3–RB5), ilk deney (P1); bu sınırla tasarım yok | **öne alındı**; sıradaki iş yenilik araması |
 | [3. Kusurlara dayanıklı göçme](03_imperfect_collapse/README.md) | Göçme olasılığı doğrudan küçültülebilir mi? | yalnız DY21'in temeli | bekliyor; kapı belgesi yazıldı |
 
-## Ana hattı değiştiren bulgu
+## Birinci hattı değiştiren iki bulgu
 
-Elastik ortamda bütün dalga vektörleri için kanıtlanmış bant boşluğu artık var. GitHub'daki OpenRSI-Foundation/physics-commons deposu 14 Aralık 2026'dan beri üç boyutlu, sürekli ortam için böyle boşluklar yayımlıyor; 23 Aralık'taki değer epoksi ve tungsten karbür için %44,48. Yalnız arama sonuçlarındaki birkaç satırı gördüm, depoyu okuyamadım. Bu yüzden:
+**Önceki iş.** Elastik ortamda bütün dalga vektörleri için kanıtlanmış bant boşluğu artık var. GitHub'daki OpenRSI-Foundation/physics-commons deposu 14 Aralık 2026'dan beri üç boyutlu, sürekli ortam için böyle boşluklar yayımlıyor; 23 Aralık'taki değer epoksi ve tungsten karbür için %44,48. Yalnız arama sonuçlarındaki birkaç satırı gördüm, depoyu okuyamadım. Bu yüzden:
 
 * "İlk kez kanıtlandı" denemez.
 * Kalan adaylar (iki yönlü ve düzgün dalgalar için dördüncü mertebe sınır, toleransla yavaş büyüyen kanıt maliyeti, sınırın kendisini büyüten tasarım) o depo okunmadan yeni sayılmaz.
 * Hat 2 için aynı arama yapılmadı.
 
+**E4.** Sınırın kendisini büyüten tasarım, 12 durumun 9'unda ağa bakarak yapılandan daha dar bir kanıtlı boşluk verdi. Kritik dalga vektörleri tasarımı dürüst yapıyor: kenarlara bakan tasarım 12 durumun 7'sinde fazla vaat ediyor (en çok 0,11), kritik vektörle yapılan hiçbirinde. Ama kazandırdığı boşluk ortancada yalnız 0,008. İncelemenin "doğrulamayı optimizasyonun içine almak" önerisi bu yüzden makalenin taşıyıcısı olamıyor; en ucuz doğru yol, kritik vektörle tasarlayıp sonda kanıtlamak.
+
 ## İki hattın bu turda gösterdiği
 
-* **Hat 1:** bölge kenarlarındaki dalgalara bakarak yapılan tasarım, ortamda bulunmayan bir boşluk vaat ediyor; kritik dalga vektörüyle yapılan vaat ettiğini veriyor (E4, [sonuçlar](01_certified_band_gaps/RESULTS.md)).
+* **Hat 1:** kanıt ucuz (yalnız eğime bakan sınamanın 148'de biri), üç boyutta da çalışıyor ve bütün yönleri kapsıyor; tasarımdaki getirisi küçük (E1, E4, E6, [sonuçlar](01_certified_band_gaps/RESULTS.md)).
 * **Hat 2:** DY14'ün sessiz tasarımı kendi ağında ikinci rezonansını bandın %5 üstünde gösteriyordu; parçada bu rezonans **bandın içinde** (P1, [sonuçlar](02_certified_peaks/RESULTS.md)). Aynı deney sınırın zayıf yerini de gösterdi: hemen hiç uyarılmayan bir modda ince ağların gösterdiği değerin üç katını kanıtlayabiliyor.
 
 ## Kapılar

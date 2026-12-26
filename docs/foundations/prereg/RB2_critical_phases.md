@@ -40,7 +40,7 @@ First run (`docs/olcumler/rb2_ilk_kosu.txt`, without the slow CR4): 3 passed, 2 
 | CR1 | extrema at critical phases missed by at most 1e-6 against the grid and local searches; the edges of the zone miss up to 3.9 %; 2 to 7 phases, 45 to 90 solutions for the first design, fewer for the next | passed |
 | CR2 | fixed phases 4e-9 (mesh) and 8e-8 (bounds); critical phases 4e-6 and 1.6e-5 | failed first, see above |
 | CR3 | the value with bounds always below the enclosure from pixels half as large: 0.0295 where the medium has 0.041 to 0.054 and the mesh 0.0885 | passed |
-| CR4 | not run yet | |
+| CR4 | start 1: the edges promise 0.573, 0.545 is there; critical phases 0.553 and 0.553, with bounds 0.567 and 0.567. Start 2: 0.588 and 0.580; 0.570 and 0.570; 0.592 and 0.592. Proven for the medium: 0.486 and 0.519 with the edges, 0.493 and 0.506 with critical phases, 0.515 and 0.536 with bounds. 10 minutes | passed; the first attempt was stopped after 15 minutes by the limit for one test, with four other programs on two cores, and has a limit of its own now |
 | CR5 | value 0.024, 0.243, 0.356 in three steps; messages | passed |
 
 The statistics over bands and starts are in `research/01_certified_band_gaps/RESULTS.md`, E4.

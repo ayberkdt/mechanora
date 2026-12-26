@@ -4,6 +4,8 @@ Against [PROTOCOL.md](PROTOCOL.md), which was written before. Raw numbers in `re
 
 ## E1 — what a proof costs
 
+![Eigenvalue problems against tolerance](results/e1_cost.png)
+
 Square inclusion, 8 x 8 pixels, band 3, no symmetry used. Eigenvalue problems for both sides of the gap:
 
 | Tolerance of ω | (a) slope only | (b) test of DY20 | (c) present, phase spread evenly | (d) present, phase where waves are slow | (a)/(d) |
@@ -42,6 +44,25 @@ Loss of the lower bound in per cent of ω, at the phases (1, 0.5), for the 3rd a
 | | 32 | 0.38 (0.43) | 0.37 (0.43) | 0.79, 0.72 |
 
 ***Missed:*** with 16 pixels the new bound was to lose at most a third of what the bound of second order loses. It loses 0.37 to 0.80 of it, and for the two lowest bands 0.80 to 0.99. It is never worse, so the line is not falsified, but the advantage claimed for smooth waves (RB1: fourth order) is not there with corners and a contrast of 50: the loss falls by 2.2 to 2.8 for half the pixels, for both bounds, because both take the stiffness from the same stress fields, and these do not follow the singularity at a corner. *What follows:* smaller pixels at corners, not higher order.
+
+## E4 — does it matter for designs?
+
+![Promised and proven gaps](results/e4_designs.png)
+
+Twelve cases (gap above band 2, 3, 4, 5, three starts), three ways to design each. P: gap of the mesh at the wave vectors of the design; T: gap of the mesh for all of them; G: gap of the medium, proven.
+
+| | edges of the zone | critical wave vectors | critical, bounds of the medium |
+|---|---:|---:|---:|
+| promised too much, P − T: cases above 0.02 | 7 of 12 | 0 | 0 |
+| largest P − T | 0.107 | 0.000 | 0.000 |
+| largest P − (lower bound of G) | 0.162 | 0.062 | 0.042 |
+| lower bound of G, median | 0.545 | **0.562** | 0.555 |
+| lower bound of G, mean | 0.582 | 0.588 | 0.581 |
+| better than the column to the left, same, worse | | 7, 2, 3 | 1, 2, 9 |
+
+*Expected and found:* the edges promise too much in more than a third of the cases; critical wave vectors promise what is there; their designs are better in the median. **By how much has to be said as well:** 0.008 in the median of the differences, 0.05 at best, and worse by up to 0.065 for all three starts above band 5. The start decides more than the wave vectors do. So critical wave vectors make a design honest, and a little better where the edges mislead (bands 2 and 4).
+
+***Bounds do not pay.*** Designing with bounds of the medium instead of its mesh gives a smaller proven gap in 9 of 12 cases, at two to three times the time. By the rule of the protocol it is an expense without a return at 16 x 16 pixels. With 12 x 12 pixels, where the mesh is worse, it won in both starts that were tried (RB2, CR4: 0.515 and 0.536 against 0.493 and 0.506); two starts prove nothing. A design made with critical wave vectors and proven at the end is the recipe.
 
 ## E5 — the designs of demonstration D in the medium
 
