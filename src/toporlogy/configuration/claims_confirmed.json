@@ -9,6 +9,16 @@
    "scipy": "1.12.0",
    "torch": "2.2.2+cu121",
    "neml": "1.5.4",
+   "commit": "2ee7a1a"
+  },
+  {
+   "date": "2026-12-26",
+   "python": "3.11.18",
+   "system": "Linux",
+   "numpy": "1.26.4",
+   "scipy": "1.12.0",
+   "torch": "2.2.2+cu121",
+   "neml": "1.5.4",
    "commit": "86d7655"
   },
   {
@@ -34,8 +44,8 @@
  ],
  "modules": {
   "toporlogy.configuration.analysis": {
-   "digest": "34aba04111104d1d",
-   "rev": 2
+   "digest": "4e9cc9c5f4c31b8a",
+   "rev": 3
   },
   "toporlogy.core.cohesive": {
    "digest": "d5f540475cec1a99",
@@ -395,175 +405,175 @@
    "digest": "4927f9915017e81a",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_band_design.py::test_bd6_the_highest_frequency_is_not_the_best_design": {
    "digest": "f0c4c86343624ebc",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_base_motion.py::test_bm1_spectrum_of_two_pulses": {
    "digest": "ef160e8790a85967",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_base_motion.py::test_bm5_frequency_response_with_few_modes": {
    "digest": "801c766ee4175868",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_base_motion.py::test_bm7_shock_of_the_panel[0.002]": {
    "digest": "41c75fd65fe7cff5",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_base_motion.py::test_bm7_shock_of_the_panel[0.011]": {
    "digest": "41c75fd65fe7cff5",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_body_motion.py::test_dt10_the_mass_next_to_the_supports": {
    "digest": "f1ff8365ea3e3a56",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_body_motion.py::test_dt2_momentum_in_large_motion[2]": {
    "digest": "11676c990a27f33a",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_body_motion.py::test_dt2_momentum_in_large_motion[3]": {
    "digest": "11676c990a27f33a",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_body_motion.py::test_dt6_free_body_against_the_bordered_system[2]": {
    "digest": "6cf80ef2bad95e40",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_body_motion.py::test_dt6_free_body_against_the_bordered_system[3]": {
    "digest": "6cf80ef2bad95e40",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_body_motion.py::test_dt7_bar_and_beam_in_closed_form": {
    "digest": "1d7fe3178b67dbec",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_buckling.py::test_euler_column_2d_converges": {
    "digest": "cf317ef5a02d0eed",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_buckling.py::test_euler_column_3d_h8im": {
    "digest": "d1399e7e98801613",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_cohesive_mode_history.py::test_cm5b_energy_of_a_full_separation_by_quadrature": {
    "digest": "dec4e644b3e42fcb",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_cohesive_mode_history.py::test_cm6_mixed_mode_bending_follows_fracture_mechanics": {
    "digest": "a09ccfb5ddd318b8",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_cohesive_mode_history.py::test_cm9a_crack_closure_against_the_compliance[Q4-dcb-None]": {
    "digest": "2ecf1b7dbf98ca2e",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_cohesive_mode_history.py::test_cm9a_crack_closure_against_the_compliance[Q4-enf-None]": {
    "digest": "2ecf1b7dbf98ca2e",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_cohesive_mode_history.py::test_cm9a_crack_closure_against_the_compliance[Q4-mmb-0.45]": {
    "digest": "2ecf1b7dbf98ca2e",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_cohesive_mode_history.py::test_cm9a_crack_closure_against_the_compliance[Q4-mmb-0.8]": {
    "digest": "2ecf1b7dbf98ca2e",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_cohesive_mode_history.py::test_cm9a_crack_closure_against_the_compliance[Q9-dcb-None]": {
    "digest": "2ecf1b7dbf98ca2e",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_cohesive_mode_history.py::test_cm9a_crack_closure_against_the_compliance[Q9-enf-None]": {
    "digest": "2ecf1b7dbf98ca2e",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_cohesive_mode_history.py::test_cm9a_crack_closure_against_the_compliance[Q9-mmb-0.45]": {
    "digest": "2ecf1b7dbf98ca2e",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_cohesive_mode_history.py::test_cm9a_crack_closure_against_the_compliance[Q9-mmb-0.8]": {
    "digest": "2ecf1b7dbf98ca2e",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_conformance.py::test_cf1_law_conforms[Chaboche]": {
    "digest": "faf0637b59838000",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_creep_topology.py::test_co2_forward_equals_history_fem[0.4]": {
    "digest": "9ecc61ea68517c3e",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_creep_topology.py::test_co2_forward_equals_history_fem[1.0]": {
    "digest": "9ecc61ea68517c3e",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_creep_topology.py::test_co3_gradient_matches_fd": {
    "digest": "002299b0d04a3261",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_creep_topology.py::test_co4b_detached_history_strong_creep_posthoc": {
    "digest": "fecc7bd437a904a8",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_curves.py::test_cu2_order_of_the_distance": {
    "digest": "ce45addf13cced21",
@@ -587,97 +597,97 @@
    "digest": "a2be68ed80720d06",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_cylinder.py::test_cy2_koiters_cylinder[6-0.3-0.15]": {
    "digest": "a2be68ed80720d06",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_cylinder.py::test_cy2_koiters_cylinder[8-0.3-0.01]": {
    "digest": "a2be68ed80720d06",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_cylinder.py::test_cy2_koiters_cylinder[8-0.3-0.1]": {
    "digest": "a2be68ed80720d06",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_dcb_separation.py::test_DCL03_propagation_against_lefm": {
    "digest": "4487a015741affaa",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_dcb_separation.py::test_DCL04_energy_with_exact_dissipation": {
    "digest": "3b45a93500192133",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_eigen_count.py::test_de1_counts": {
    "digest": "40cc61a9ca46c1b1",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_eigen_count.py::test_de6_bounds_hold": {
    "digest": "426ba1b0a3fccf71",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_events.py::test_ev2_six_events": {
    "digest": "70a31ddeafcf2f9a",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_events.py::test_ev5_no_derivative_through_a_jump": {
    "digest": "12cde788514add7e",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_events.py::test_ev6_continuous_paths_pass[Drucker-Prager, 3-D]": {
    "digest": "b12004abf2d621ca",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_events.py::test_ev6_continuous_paths_pass[creep at constant load]": {
    "digest": "b12004abf2d621ca",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_events.py::test_ev6_continuous_paths_pass[full reversals in one step]": {
    "digest": "b12004abf2d621ca",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_events.py::test_ev6_continuous_paths_pass[one step far into the plastic range]": {
    "digest": "b12004abf2d621ca",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_events.py::test_ev6_continuous_paths_pass[to the collapse load and back]": {
    "digest": "b12004abf2d621ca",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_events.py::test_ev6_continuous_paths_pass[viscoelastic, loaded and released]": {
    "digest": "b12004abf2d621ca",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_fe_benchmarks.py::test_bm1_to_bm4_nafems_stress_and_temperature[nafems_le10]": {
    "digest": "875e1cfe79a4f401",
@@ -731,43 +741,43 @@
    "digest": "92f273ec8d3037c9",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 0
   },
   "tests/toporlogy/test_fe_benchmarks.py::test_bm7_heat_in_calculix[True]": {
    "digest": "92f273ec8d3037c9",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 0
   },
   "tests/toporlogy/test_fea_finite_history.py::test_A04_affine_patch": {
    "digest": "e58d38186e713faa",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_finite_plasticity.py::test_F02_uniaxial_load_unload_closed_form": {
    "digest": "8a01adc60a07d690",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_finite_plasticity.py::test_F04_objectivity_superposed_rotation": {
    "digest": "465be39b43b007af",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_finite_plasticity.py::test_F05_F06_det_fp_and_full_residual_all_histories": {
    "digest": "a7bd4d0167b2e486",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_finite_plasticity.py::test_F07_tangent_vs_central_fd": {
    "digest": "87a8aa221b99fb17",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_found_by_use.py::test_fu2_bond_over_part_of_a_face": {
    "digest": "a283072a907adbce",
@@ -779,469 +789,469 @@
    "digest": "83f5dd72bf867ae4",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_heat_analysis.py::test_he1_convection_from_a_plate[Q4]": {
    "digest": "fff366783b2e7723",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 0
   },
   "tests/toporlogy/test_heat_analysis.py::test_he1_convection_from_a_plate[Q9]": {
    "digest": "fff366783b2e7723",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 0
   },
   "tests/toporlogy/test_heat_analysis.py::test_he1_convection_from_a_plate[T3]": {
    "digest": "fff366783b2e7723",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 0
   },
   "tests/toporlogy/test_heat_analysis.py::test_he1_convection_from_a_plate[T6]": {
    "digest": "fff366783b2e7723",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 0
   },
   "tests/toporlogy/test_heat_analysis.py::test_he2_error_estimate_and_order": {
    "digest": "a07cd6db55e08e46",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 0
   },
   "tests/toporlogy/test_heat_analysis.py::test_he4_thermal_stress_of_a_pipe": {
    "digest": "0e3afc6fdabb14e9",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 0
   },
   "tests/toporlogy/test_history_adjoint.py::test_ha1_the_grid_adjoint_of_j2_plasticity[2]": {
    "digest": "e1459e01e7186539",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_history_adjoint.py::test_ha1_the_grid_adjoint_of_j2_plasticity[3]": {
    "digest": "e1459e01e7186539",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_history_adjoint.py::test_ha6_work_of_an_elastic_body": {
    "digest": "123643a2375121c3",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_history_adjoint.py::test_ha7_parameters_loads_supports_and_initial_state": {
    "digest": "9c982f6e4bc47410",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_history_adjoint.py::test_ha8_a_forgotten_history_is_seen": {
    "digest": "821cf17cb7819a46",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_history_newton.py::test_hn10_tangent_check": {
    "digest": "bd05ac808ba2e530",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_history_newton.py::test_hn13_energy_balance": {
    "digest": "316714b3194cb828",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_history_newton.py::test_hn4_the_state_does_not_depend_on_the_start[Chaboche]": {
    "digest": "228a1a0bfa4bcb9b",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_history_newton.py::test_hn4_the_state_does_not_depend_on_the_start[J2]": {
    "digest": "228a1a0bfa4bcb9b",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_history_newton.py::test_hn4_the_state_does_not_depend_on_the_start[finite J2]": {
    "digest": "228a1a0bfa4bcb9b",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_imperfect_panel.py::test_ip1_crooked_column[200.0-60.0-0.2]": {
    "digest": "e2d266e776bc46fe",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_imperfect_panel.py::test_ip1_crooked_column[60.0-100.0-0.1]": {
    "digest": "e2d266e776bc46fe",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_imperfect_panel.py::test_ip1_crooked_column[60.0-300.0-0.5]": {
    "digest": "e2d266e776bc46fe",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_imperfect_panel.py::test_ip2_the_panel_by_two_codes": {
    "digest": "1bb60db7a3b71a08",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_imperfect_panel.py::test_ip5_an_arch_that_jumps": {
    "digest": "2895f05155deab01",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_imperfections.py::test_ko1_column_against_the_elastica": {
    "digest": "69805d8a01c22292",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_imperfections.py::test_ko3_two_modes_together": {
    "digest": "c44b5cd4d2f4caa1",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_imperfections.py::test_ko7_what_changes_the_largest_load": {
    "digest": "34edf1e08f81f9a6",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_imperfections.py::test_ko8_random_and_measured_shapes": {
    "digest": "4c96981b3185a068",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_laminate_optimization.py::test_lo3_the_best_of_43_million_sequences[1.0-242823.1]": {
    "digest": "8b00eee75f78e92e",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_laminate_optimization.py::test_lo3_the_best_of_43_million_sequences[2.0-695781.3]": {
    "digest": "8b00eee75f78e92e",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_laminate_optimization.py::test_lo4_rules_against_all_65536_sequences[balanced]": {
    "digest": "09de1c8deefd5366",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_laminate_optimization.py::test_lo4_rules_against_all_65536_sequences[free]": {
    "digest": "09de1c8deefd5366",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_laminate_optimization.py::test_lo4_rules_against_all_65536_sequences[runs]": {
    "digest": "09de1c8deefd5366",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_laminate_optimization.py::test_lo4_rules_against_all_65536_sequences[shares]": {
    "digest": "09de1c8deefd5366",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_laminate_optimization.py::test_lo4_rules_against_all_65536_sequences[workshop]": {
    "digest": "09de1c8deefd5366",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_laminate_optimization.py::test_lo5_finite_elements_against_all_sequences": {
    "digest": "fd068518cb240d2f",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_laminated_shell.py::test_ls10a_nafems_laminated_strip": {
    "digest": "603f90415556b343",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_laminated_shell.py::test_ls10b_nafems_sandwich": {
    "digest": "1f3bca350483afd6",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_laminated_shell.py::test_ls13_derivatives_in_angles_thicknesses_factors_and_loads": {
    "digest": "69b1dfbf4bf29293",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_laminated_shell.py::test_ls4_simply_supported_laminates[[0, 90, 90, 0]-1000.0]": {
    "digest": "5e95de0863dd08d1",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_laminated_shell.py::test_ls4_simply_supported_laminates[[0, 90, 90, 0]-100000.0]": {
    "digest": "5e95de0863dd08d1",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_laminated_shell.py::test_ls4_simply_supported_laminates[[0, 90, 90, 0]-100]": {
    "digest": "5e95de0863dd08d1",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_laminated_shell.py::test_ls4_simply_supported_laminates[[0, 90, 90, 0]-10]": {
    "digest": "5e95de0863dd08d1",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_laminated_shell.py::test_ls4_simply_supported_laminates[[0, 90, 90, 0]-5]": {
    "digest": "5e95de0863dd08d1",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_laminated_shell.py::test_ls4_simply_supported_laminates[[0, 90]-1000.0]": {
    "digest": "5e95de0863dd08d1",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_laminated_shell.py::test_ls4_simply_supported_laminates[[0, 90]-100000.0]": {
    "digest": "5e95de0863dd08d1",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_laminated_shell.py::test_ls4_simply_supported_laminates[[0, 90]-100]": {
    "digest": "5e95de0863dd08d1",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_laminated_shell.py::test_ls4_simply_supported_laminates[[0, 90]-10]": {
    "digest": "5e95de0863dd08d1",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_laminated_shell.py::test_ls4_simply_supported_laminates[[0, 90]-5]": {
    "digest": "5e95de0863dd08d1",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_laminated_shell.py::test_ls4_simply_supported_laminates[[30, -30, 30, -30]-1000.0]": {
    "digest": "5e95de0863dd08d1",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_laminated_shell.py::test_ls4_simply_supported_laminates[[30, -30, 30, -30]-100000.0]": {
    "digest": "5e95de0863dd08d1",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_laminated_shell.py::test_ls4_simply_supported_laminates[[30, -30, 30, -30]-100]": {
    "digest": "5e95de0863dd08d1",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_laminated_shell.py::test_ls4_simply_supported_laminates[[30, -30, 30, -30]-10]": {
    "digest": "5e95de0863dd08d1",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_laminated_shell.py::test_ls4_simply_supported_laminates[[30, -30, 30, -30]-5]": {
    "digest": "5e95de0863dd08d1",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_laminated_shell.py::test_ls4_simply_supported_laminates[[45, -45]-1000.0]": {
    "digest": "5e95de0863dd08d1",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_laminated_shell.py::test_ls4_simply_supported_laminates[[45, -45]-100000.0]": {
    "digest": "5e95de0863dd08d1",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_laminated_shell.py::test_ls4_simply_supported_laminates[[45, -45]-100]": {
    "digest": "5e95de0863dd08d1",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_laminated_shell.py::test_ls4_simply_supported_laminates[[45, -45]-10]": {
    "digest": "5e95de0863dd08d1",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_laminated_shell.py::test_ls4_simply_supported_laminates[[45, -45]-5]": {
    "digest": "5e95de0863dd08d1",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_larc04.py::test_k01_uniaxial_strengths": {
    "digest": "30ac89c72db05b54",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_larc04.py::test_k02b_plane_stress_search_vs_eq64_oracle": {
    "digest": "848c1ae6a7c03ce5",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_larc04.py::test_k08_parameters_and_refusals": {
    "digest": "aec596f96d3f0696",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_mass_distribution.py::test_dm1_polyhedra_in_closed_form": {
    "digest": "4f7e2601e61ec33d",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_mass_distribution.py::test_dm2_a_body_far_from_the_origin": {
    "digest": "d357e345e5cfa0f9",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_mass_distribution.py::test_dm6_derivatives_of_moments_and_axes": {
    "digest": "4c79118849bb1535",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_mass_distribution.py::test_dm7_cells_against_their_boundary[H8]": {
    "digest": "8d1ac16feb234a5e",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_mass_distribution.py::test_dm7_cells_against_their_boundary[Q4]": {
    "digest": "8d1ac16feb234a5e",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_mass_distribution.py::test_dm7_cells_against_their_boundary[Q9]": {
    "digest": "8d1ac16feb234a5e",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_mass_distribution.py::test_dm7_cells_against_their_boundary[T10]": {
    "digest": "8d1ac16feb234a5e",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_mass_distribution.py::test_dm7_cells_against_their_boundary[T3]": {
    "digest": "8d1ac16feb234a5e",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_mass_distribution.py::test_dm7_cells_against_their_boundary[T4]": {
    "digest": "8d1ac16feb234a5e",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_mass_distribution.py::test_dm7_cells_against_their_boundary[T6]": {
    "digest": "8d1ac16feb234a5e",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_mesh_factorization.py::test_fa12_history_problem[Drucker-Prager H8]": {
    "digest": "8ffb4a0d8c86a526",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_mesh_factorization.py::test_fa12_history_problem[J2 H8]": {
    "digest": "8ffb4a0d8c86a526",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_mesh_factorization.py::test_fa12_history_problem[finite J2 H8]": {
    "digest": "8ffb4a0d8c86a526",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_mesh_factorization.py::test_fa3_cholesky[H8]": {
    "digest": "38dc6c32750c0d24",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_mesh_factorization.py::test_fa3_cholesky[Q9]": {
    "digest": "38dc6c32750c0d24",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_mesh_factorization.py::test_fa3_cholesky[T10]": {
    "digest": "38dc6c32750c0d24",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_mesh_factorization.py::test_fa3_cholesky[T4]": {
    "digest": "38dc6c32750c0d24",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_mesh_factorization.py::test_fa5_tangent_that_is_not_symmetric": {
    "digest": "47fc9a4a1ecfd6ce",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_mesh_files.py::test_mf8_calculix_solves_our_file[H8]": {
    "digest": "6f999d1cdc10906e",
@@ -1313,409 +1323,409 @@
    "digest": "822cae4a6fe43477",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_mesh_recovery.py::test_re2_re3_thick_cylinder[Q9]": {
    "digest": "822cae4a6fe43477",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_mesh_recovery.py::test_re2_re3_thick_cylinder[T3]": {
    "digest": "822cae4a6fe43477",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_mesh_recovery.py::test_re2_re3_thick_cylinder[T6]": {
    "digest": "822cae4a6fe43477",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_mesh_recovery.py::test_re4_re5_l_shape[T3-0.5]": {
    "digest": "f0a4306689b052c9",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_mesh_recovery.py::test_re4_re5_l_shape[T6-1.0]": {
    "digest": "f0a4306689b052c9",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_mesh_recovery.py::test_re6_hole_in_a_plate": {
    "digest": "5e8e44acfb0ca9c9",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_mesh_responses.py::test_gm2_buckling_on_a_grid[1-2]": {
    "digest": "93e7d09ede3e8ab0",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_mesh_responses.py::test_gm2_buckling_on_a_grid[1-3]": {
    "digest": "93e7d09ede3e8ab0",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_mesh_responses.py::test_gm2_buckling_on_a_grid[None-2]": {
    "digest": "93e7d09ede3e8ab0",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_mesh_responses.py::test_gm2_buckling_on_a_grid[None-3]": {
    "digest": "93e7d09ede3e8ab0",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_mesh_responses.py::test_gm4_differences_on_distorted_meshes[H8]": {
    "digest": "fc54a689d46c7b9e",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_mesh_responses.py::test_gm4_differences_on_distorted_meshes[Q4]": {
    "digest": "fc54a689d46c7b9e",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_mesh_responses.py::test_gm4_differences_on_distorted_meshes[Q9]": {
    "digest": "fc54a689d46c7b9e",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_mesh_responses.py::test_gm4_differences_on_distorted_meshes[T10]": {
    "digest": "fc54a689d46c7b9e",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_mesh_responses.py::test_gm4_differences_on_distorted_meshes[T3]": {
    "digest": "fc54a689d46c7b9e",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_mesh_responses.py::test_gm4_differences_on_distorted_meshes[T4]": {
    "digest": "fc54a689d46c7b9e",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_mesh_responses.py::test_gm4_differences_on_distorted_meshes[T6]": {
    "digest": "fc54a689d46c7b9e",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_mesh_responses.py::test_gm5_column_and_cantilever[Q4-n2]": {
    "digest": "1882b2b66125304b",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_mesh_responses.py::test_gm5_column_and_cantilever[Q9-n1]": {
    "digest": "1882b2b66125304b",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_mesh_responses.py::test_gm5_column_and_cantilever[T6-n0]": {
    "digest": "1882b2b66125304b",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_mesh_verification.py::test_v2_scikit_fem_stiffness_load_and_solution[H8]": {
    "digest": "72f8c4d2b3396c79",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_mesh_verification.py::test_v2_scikit_fem_stiffness_load_and_solution[Q4]": {
    "digest": "72f8c4d2b3396c79",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_mesh_verification.py::test_v2_scikit_fem_stiffness_load_and_solution[Q9]": {
    "digest": "72f8c4d2b3396c79",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_mesh_verification.py::test_v2_scikit_fem_stiffness_load_and_solution[T10]": {
    "digest": "72f8c4d2b3396c79",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_mesh_verification.py::test_v2_scikit_fem_stiffness_load_and_solution[T3]": {
    "digest": "72f8c4d2b3396c79",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_mesh_verification.py::test_v2_scikit_fem_stiffness_load_and_solution[T4]": {
    "digest": "72f8c4d2b3396c79",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_mesh_verification.py::test_v2_scikit_fem_stiffness_load_and_solution[T6]": {
    "digest": "72f8c4d2b3396c79",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_mesh_verification.py::test_v3_mms_convergence_on_distorted_mesh[Q4]": {
    "digest": "1dfe144c6a990ab4",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_mesh_verification.py::test_v3_mms_convergence_on_distorted_mesh[Q9]": {
    "digest": "1dfe144c6a990ab4",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_mesh_verification.py::test_v3_mms_convergence_on_distorted_mesh[T3]": {
    "digest": "1dfe144c6a990ab4",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_mesh_verification.py::test_v3_mms_convergence_on_distorted_mesh[T6]": {
    "digest": "1dfe144c6a990ab4",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_modal_analysis.py::test_da3_nafems_fv32[Q9]": {
    "digest": "573e1e59b1cd6ba4",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_multi_axis_random.py::test_rv3_white_noise_against_lyapunov": {
    "digest": "6187cfced0d297e1",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_multi_axis_random.py::test_rv6_von_mises_peaks_in_closed_form": {
    "digest": "982ecefd03513fbd",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_multi_axis_random.py::test_rv7_against_histories_in_time": {
    "digest": "a233733e527dbd89",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_multiaxial_fatigue.py::test_fa2_criteria_in_closed_form": {
    "digest": "30e138b5c614b76d",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_multiaxial_fatigue.py::test_fa5_spectra_against_rainflow_counts": {
    "digest": "98a1b8c7b01a5722",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_multiaxial_fatigue.py::test_fa8_the_index_of_a_programme": {
    "digest": "1cfab5adca909ed5",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_multigrid.py::test_mg2_same_as_direct[H8]": {
    "digest": "5955915d49c692a8",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_multigrid.py::test_mg2_same_as_direct[Q4]": {
    "digest": "5955915d49c692a8",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_multigrid.py::test_mg2_same_as_direct[Q9]": {
    "digest": "5955915d49c692a8",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_multigrid.py::test_mg2_same_as_direct[T10]": {
    "digest": "5955915d49c692a8",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_multigrid.py::test_mg2_same_as_direct[T3]": {
    "digest": "5955915d49c692a8",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_multigrid.py::test_mg2_same_as_direct[T4]": {
    "digest": "5955915d49c692a8",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_multigrid.py::test_mg2_same_as_direct[T6]": {
    "digest": "5955915d49c692a8",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_multigrid.py::test_mg3_iterations_do_not_grow[H8]": {
    "digest": "28f02006b2ffa8a0",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_multigrid.py::test_mg3_iterations_do_not_grow[T10]": {
    "digest": "28f02006b2ffa8a0",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_multigrid.py::test_mg7_natural_frequencies[False]": {
    "digest": "838995080cc9297d",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_multigrid.py::test_mg7_natural_frequencies[True]": {
    "digest": "838995080cc9297d",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_neml_crosscheck.py::test_nl1_to_nl3_same_steps_same_stress[Chaboche: cyclic]": {
    "digest": "d9571e83f9991bdc",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_neml_crosscheck.py::test_nl1_to_nl3_same_steps_same_stress[Chaboche: monotonic]": {
    "digest": "d9571e83f9991bdc",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_neml_crosscheck.py::test_nl1_to_nl3_same_steps_same_stress[Chaboche: non-proportional]": {
    "digest": "d9571e83f9991bdc",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_neml_crosscheck.py::test_nl1_to_nl3_same_steps_same_stress[Chaboche: tension and torsion out of phase]": {
    "digest": "d9571e83f9991bdc",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_nonlinear_vibration.py::test_nv1_free_motions_against_the_elliptic_integral": {
    "digest": "e339bf9400c53c50",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_nonlinear_vibration.py::test_nv2_resonance_with_folds": {
    "digest": "8bb9fa4bddfcb843",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_nonlinear_vibration.py::test_nv6_a_beam_between_walls": {
    "digest": "e3c760bee2bc5629",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_open_hole.py::test_oh2_condensed_solver_against_the_general_one": {
    "digest": "4f9ac9d39dda9440",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_open_hole.py::test_vo3_the_largest_hole_agrees_with_clean_fibre_breakage": {
    "digest": "49c0f3cf6f536b90",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_open_hole.py::test_vo4_smaller_holes_agree_as_well[12.7]": {
    "digest": "b0c70648c36c2f01",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_open_hole.py::test_vo4_smaller_holes_agree_as_well[6.35]": {
    "digest": "b0c70648c36c2f01",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_periodic_waves.py::test_bw10_the_derivative_of_a_gap": {
    "digest": "107718e2fcec9812",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_periodic_waves.py::test_bw2_a_uniform_medium": {
    "digest": "1f47a93a491372b2",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_periodic_waves.py::test_bw6_a_gap_for_all_waves": {
    "digest": "ded5e3a32d7a40c9",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_periodic_waves.py::test_bw7_waves_that_decay": {
    "digest": "4512f71849be2b24",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_phase_field.py::test_PF02_at2_profile_and_surface_energy": {
    "digest": "915ef16d0aec0b39",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_phase_field.py::test_PF03_at1_profile_and_initiation_thresholds": {
    "digest": "9b872b1a2e3747d6",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_phase_field.py::test_PF06_residual_and_tangent_consistency": {
    "digest": "39919701b7bcd35a",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_planar_mesher.py::test_pm2_random_drawings[0]": {
    "digest": "9c68fa360de3a35d",
@@ -1805,355 +1815,355 @@
    "digest": "032f956428b2c68f",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_ply_damage.py::test_pd1_energy_per_crack_area_does_not_depend_on_the_band[fibre_compression]": {
    "digest": "484ab90b58233581",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_ply_damage.py::test_pd1_energy_per_crack_area_does_not_depend_on_the_band[fibre_tension]": {
    "digest": "484ab90b58233581",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_ply_damage.py::test_pd1_energy_per_crack_area_does_not_depend_on_the_band[matrix_compression]": {
    "digest": "484ab90b58233581",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_ply_damage.py::test_pd1_energy_per_crack_area_does_not_depend_on_the_band[matrix_tension]": {
    "digest": "484ab90b58233581",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_ply_damage.py::test_pd1_energy_per_crack_area_does_not_depend_on_the_band[shear]": {
    "digest": "484ab90b58233581",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_ply_damage.py::test_pd7_a_laminate_without_a_hole": {
    "digest": "b22eb13e6ce48be1",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_reduced_response.py::test_ad1_the_bound_holds": {
    "digest": "67dd890409840ab9",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_resonance.py::test_rs2_oscillators": {
    "digest": "75a48b2ff9642850",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_resonance.py::test_rs4_a_sweep_misses_it": {
    "digest": "5010a62c6faf2693",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_rigid_motion.py::test_dr1_free_motion_in_closed_form[about the largest]": {
    "digest": "d711b3d590df2533",
    "rev": 2,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_rigid_motion.py::test_dr1_free_motion_in_closed_form[about the smallest]": {
    "digest": "d711b3d590df2533",
    "rev": 2,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_rigid_motion.py::test_dr1_free_motion_in_closed_form[almost steady]": {
    "digest": "d711b3d590df2533",
    "rev": 2,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_rigid_motion.py::test_dr1_free_motion_in_closed_form[backwards]": {
    "digest": "d711b3d590df2533",
    "rev": 2,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_rigid_motion.py::test_dr1_free_motion_in_closed_form[close to the separatrix]": {
    "digest": "d711b3d590df2533",
    "rev": 2,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_rigid_motion.py::test_dr1_free_motion_in_closed_form[oblate]": {
    "digest": "d711b3d590df2533",
    "rev": 2,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_rigid_motion.py::test_dr1_free_motion_in_closed_form[prolate]": {
    "digest": "d711b3d590df2533",
    "rev": 2,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_rigid_motion.py::test_dr1_free_motion_in_closed_form[slender]": {
    "digest": "d711b3d590df2533",
    "rev": 2,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_rigid_motion.py::test_dr3_montgomery_angle[about the largest]": {
    "digest": "ed995d305593078e",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_rigid_motion.py::test_dr3_montgomery_angle[about the smallest]": {
    "digest": "ed995d305593078e",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_rigid_motion.py::test_dr3_montgomery_angle[backwards]": {
    "digest": "ed995d305593078e",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_rigid_motion.py::test_dr4_integrators_order_and_constants": {
    "digest": "68d7cf3d42d078ee",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_rotating.py::test_ro3_a_blade": {
    "digest": "8911a069b56368e7",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_rotating.py::test_ro4_none_is_missing": {
    "digest": "c4da4281ea2bfc4d",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_rotating.py::test_ro5_a_disc_at_the_end_of_a_shaft": {
    "digest": "110392587f6ee711",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_rotating.py::test_ro8_a_satellite_that_loses_energy": {
    "digest": "c7fd204c10144fea",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_shell_crosscheck.py::test_ls12_same_answers_as_an_independent_code[panel]": {
    "digest": "2663ff3396996705",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_shell_crosscheck.py::test_ls12_same_answers_as_an_independent_code[shear]": {
    "digest": "2663ff3396996705",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_shell_crosscheck.py::test_ls12_same_answers_as_an_independent_code[skew]": {
    "digest": "2663ff3396996705",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_solid_meshes.py::test_sm11_sharp_edges[angle]": {
    "digest": "b796054833afd419",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_solid_meshes.py::test_sm11_sharp_edges[box]": {
    "digest": "b796054833afd419",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_solid_meshes.py::test_sm4_random_bodies[0]": {
    "digest": "ae5efc852ed0b667",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_solid_meshes.py::test_sm4_random_bodies[1]": {
    "digest": "ae5efc852ed0b667",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_solid_meshes.py::test_sm4_random_bodies[2]": {
    "digest": "ae5efc852ed0b667",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_solid_meshes.py::test_sm4_random_bodies[3]": {
    "digest": "ae5efc852ed0b667",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_solid_meshes.py::test_sm4_random_bodies[4]": {
    "digest": "ae5efc852ed0b667",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_solid_meshes.py::test_sm4_random_bodies[5]": {
    "digest": "ae5efc852ed0b667",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_solid_meshes.py::test_sm6_thick_sphere": {
    "digest": "02f38ba44076ff76",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_sublaminate.py::test_dg1_exact_sizes": {
    "digest": "999cdd0364192671",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_sublaminate.py::test_dg3_straight_blister": {
    "digest": "31d3c1fe9dad964e",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_sublaminate.py::test_dg4_released_energy_against_a_direct_maximum": {
    "digest": "92f97f4bf4ba572c",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_sublaminate.py::test_dg5_round_blister_far_beyond_buckling": {
    "digest": "9c2ea39a56ef23a0",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_transient_response.py::test_ti1_what_the_schemes_do": {
    "digest": "3802eff8b5618800",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_transient_response.py::test_ti3_energy_and_momentum": {
    "digest": "756ecc4a096ea604",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_transient_response.py::test_ti4_explicit": {
    "digest": "847d46451d5a26fc",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_validity.py::test_vd1_uniform_expansion_exact[ArrudaBoyce]": {
    "digest": "20d2410e76d940ef",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_validity.py::test_vd1_uniform_expansion_exact[FiniteJ2Hencky]": {
    "digest": "20d2410e76d940ef",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_validity.py::test_vd1_uniform_expansion_exact[Gent]": {
    "digest": "20d2410e76d940ef",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_validity.py::test_vd1_uniform_expansion_exact[MooneyRivlin C01]": {
    "digest": "20d2410e76d940ef",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_validity.py::test_vd1_uniform_expansion_exact[MooneyRivlin]": {
    "digest": "20d2410e76d940ef",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_validity.py::test_vd1_uniform_expansion_exact[Ogden]": {
    "digest": "20d2410e76d940ef",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_validity.py::test_vd2_saint_venant_kirchhoff_exact": {
    "digest": "6f89e37a9a6dd2a5",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_validity.py::test_vd4_other_exponents_lose_ellipticity[-1.0]": {
    "digest": "a7487b5c69c71915",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_validity.py::test_vd4_other_exponents_lose_ellipticity[-2.0]": {
    "digest": "a7487b5c69c71915",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_validity.py::test_vd4_other_exponents_lose_ellipticity[-2.9]": {
    "digest": "a7487b5c69c71915",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_validity.py::test_vd4_other_exponents_lose_ellipticity[0.5]": {
    "digest": "a7487b5c69c71915",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_validity.py::test_vd4_other_exponents_lose_ellipticity[1.0]": {
    "digest": "a7487b5c69c71915",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_validity.py::test_vd4_other_exponents_lose_ellipticity[1.4]": {
    "digest": "a7487b5c69c71915",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   },
   "tests/toporlogy/test_whole_plies.py::test_wp2_against_every_sequence": {
    "digest": "a9cbaf581c9d5a12",
    "rev": 1,
    "outcome": "passed",
-   "run": 1
+   "run": 2
   }
  }
 }
