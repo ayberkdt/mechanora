@@ -74,4 +74,29 @@ REFERENCES: tuple[Reference, ...] = (
               note="Galerkin conduction and convection boundary matrices"),
     Reference("boley_weiner_1960", "B. A. Boley, J. H. Weiner", 1960, "Theory of Thermal Stresses",
               "Wiley, New York", note="thermal initial strain α ΔT; plane-strain (1+ν) factor"),
+    # --- meshes from drawings and shapes (docs/foundations/prereg/GA2_planar_mesher.md, GA3_solid_meshes.md)
+    Reference("ruppert_1995", "J. Ruppert", 1995,
+              "A Delaunay refinement algorithm for quality 2-dimensional mesh generation",
+              "Journal of Algorithms 18(3), 548-585", doi="10.1006/jagm.1995.1021",
+              note="halving encroached segments, circumcentres of thin triangles; bibliographic record seen, text not "
+                   "read, DOI from memory"),
+    Reference("shewchuk_2002", "J. R. Shewchuk", 2002, "Delaunay refinement algorithms for triangular mesh generation",
+              "Computational Geometry 22(1-3), 21-74", doi="10.1016/S0925-7721(01)00047-5",
+              note="proofs, bound of 20.7 degrees, treatment of small angles in the input; record seen, text not read "
+                   "for this work"),
+    Reference("spielman_teng_ungor_2007", "D. A. Spielman, S.-H. Teng, A. Ungor", 2007,
+              "Parallel Delaunay refinement: algorithms and analyses",
+              "International Journal of Computational Geometry & Applications 17(1), 1-30",
+              doi="10.1142/S0218195907002227",
+              note="insertion of independent sets of circumcentres; abstract read (arXiv cs/0207063), proofs not"),
+    Reference("chen_holst_2011", "L. Chen, M. Holst", 2011,
+              "Efficient mesh optimization schemes based on optimal Delaunay triangulations",
+              "Computer Methods in Applied Mechanics and Engineering 200(9-12), 967-984",
+              doi="10.1016/j.cma.2010.11.007",
+              note="moving a point to the weighted centroid of its patch (CPT smoothing); abstract read"),
+    Reference("labelle_shewchuk_2007", "F. Labelle, J. R. Shewchuk", 2007,
+              "Isosurface stuffing: fast tetrahedral meshes with good dihedral angles",
+              "ACM Transactions on Graphics 26(3), 57", doi="10.1145/1276377.1276448",
+              note="body-centred cubic lattice, snapping thresholds, parity rule; a machine-made extract of the text "
+                   "was read, the stencils were derived here, DOI from memory"),
 )
