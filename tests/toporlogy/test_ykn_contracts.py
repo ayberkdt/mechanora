@@ -73,6 +73,7 @@ def ykn(*args, cwd, code=0):
     return r.stdout
 
 
+@pytest.mark.ykn
 def test_yk4_ykn_reads_everything(tmp_path):
     pytest.importorskip("ykn")
     from ykn.theory.document import load
@@ -133,6 +134,7 @@ references = ["science/references.json"]
 '''
 
 
+@pytest.mark.ykn
 def test_yk4_from_a_claim_to_a_verdict(tmp_path, monkeypatch):
     """A project of one claim: shown; open after a change of the code; contradicted by a wrong result; shown again."""
     pytest.importorskip("ykn")

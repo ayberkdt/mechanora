@@ -415,6 +415,7 @@ def test_bc10_natural_frequencies():
     assert np.allclose(beam, k ** 2 / (2 * np.pi) * np.sqrt(200.0 * 0.25 ** 2 / 12 / 2.0), rtol=0.01)
 
 
+@pytest.mark.calculix
 @pytest.mark.skipif(CCX is None, reason="CalculiX (ccx) not installed")
 def test_bc11_calculix(tmp_path):
     mesh = perturb(box(3, 2, 2, 2.0, 1.0, 0.8, "T10"), 0.06, seed=5)

@@ -255,6 +255,7 @@ def test_mf6_vtu_read_by_vtk(tmp_path, element):
         assert np.allclose(x[:m.dim], ref.shape(xi)[0] @ m.points[m.cells[c]], atol=1e-13)
 
 
+@pytest.mark.calculix
 @pytest.mark.skipif(CCX is None, reason="CalculiX (ccx) not installed")
 @pytest.mark.parametrize("element", ["T4", "T10", "H8"])
 def test_mf8_calculix_solves_our_file(tmp_path, element):

@@ -20,8 +20,10 @@ BACKENDS = {
     "gmsh": "gmsh tetrahedral meshing and T10 re-analysis",
     "cuda": "CUDA (GPU multigrid)",
     "neml": "NEML 1.5 (independent constitutive code, Argonne)",
-    "ykn": "YKN (note checker; reads the exported claims)",
+    "ykn": "YKN (reads the claims as notes and as contracts, judges them)",
     "pyfe3d": "pyfe3d (independent laminated shell element, TU Delft)",
+    "calculix": "CalculiX (independent finite element code, on the same mesh)",
+    "ngsolve": "NGSolve (independent finite element code, cells of high order)",
 }
 OUTCOMES: dict[str, list[tuple[str, str, str]]] = {b: [] for b in BACKENDS}     # backend -> (test, outcome, reason)
 BASELINE: dict[str, Any] = {}                                                    # filled by test_baseline
@@ -56,7 +58,7 @@ def environment() -> dict[str, Any]:
         "cuda_available": bool(torch.cuda.is_available()), "blas": blas,
         "pardiso": pardiso.state(),
         "optional": {d: _version(d) for d in ("pypardiso", "gmsh", "pyvista", "vtk", "numba", "neml",
-                                                   "pyfe3d")},
+                                                   "pyfe3d", "ngsolve", "ykn")},
     }
 
 

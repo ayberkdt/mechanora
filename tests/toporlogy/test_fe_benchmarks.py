@@ -44,6 +44,7 @@ def test_bm5_nafems_frequencies():
     assert np.allclose(f, FREQUENCIES_NGSOLVE, rtol=1.5e-3) and (np.array(f) > FREQUENCIES_NGSOLVE).all()      # from above
 
 
+@pytest.mark.ngsolve
 @pytest.mark.parametrize("name", ["le1", "le10", "le11", "fv32"])
 def test_bm6_references_by_ngsolve(name):
     pytest.importorskip("ngsolve", reason="NGSolve not installed")
@@ -66,6 +67,7 @@ def irregular(size=0.06, seed=5):
     return m
 
 
+@pytest.mark.calculix
 @pytest.mark.skipif(CCX is None, reason="CalculiX (ccx) not installed")
 @pytest.mark.parametrize("film", [False, True])
 def test_bm7_heat_in_calculix(tmp_path, film):
@@ -86,6 +88,7 @@ def test_bm7_heat_in_calculix(tmp_path, film):
     assert np.abs(there - T).max() < (2e-3 if film else 2e-6) * np.abs(T).max()          # film: three points per face there
 
 
+@pytest.mark.calculix
 @pytest.mark.skipif(CCX is None, reason="CalculiX (ccx) not installed")
 def test_bm8_frequencies_in_calculix(tmp_path):
     """The same mesh. CalculiX integrates the mass of these cells with four points, this library exactly."""
