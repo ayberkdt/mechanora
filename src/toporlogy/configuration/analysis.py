@@ -273,7 +273,8 @@ _OUTPUT = _table(_p("folder", "runs", _TEXT), _p("vtu", True, bool), _p("report"
 _LAYER = _table(_p("height", ..., POSITIVE, _L), _p("n", 1, _COUNT), _p("regions", None, Words()))
 LIMITS = {
     "stress": _table(_p("stress", ..., Word(STRESSES)), _p("upper", ..., POSITIVE, _P), _p("safety", 1.0, POSITIVE),
-                     _p("where", None), _p("region", None, _TEXT), _p("cases", None, _CASES)),
+                     _p("average", None, POSITIVE, _L), _p("where", None), _p("region", None, _TEXT),
+                     _p("cases", None, _CASES)),
     "strain": _table(_p("strain", ..., Word(STRAINS)), _p("upper", ..., POSITIVE), _p("safety", 1.0, POSITIVE),
                      _p("where", None), _p("region", None, _TEXT), _p("cases", None, _CASES)),
     "failure": _table(_p("failure", ..., Word(FAILURES)), _p("safety", 1.0, POSITIVE), _p("where", None),
@@ -291,8 +292,9 @@ LIMITS = {
 RESULTS = {
     "displacement": _table(_p("displacement", ..., Word(COMPONENTS)), _p("where", None), _p("at", None, _VECTOR, _L),
                            _p("take", "max", Word(TAKES)), _p("name", None, _TEXT)),
-    "stress": _table(_p("stress", ..., Word(STRESSES)), _p("where", None), _p("at", None, _VECTOR, _L),
-                     _p("region", None, _TEXT), _p("take", "max", Word(TAKES)), _p("name", None, _TEXT)),
+    "stress": _table(_p("stress", ..., Word(STRESSES)), _p("average", None, POSITIVE, _L), _p("where", None),
+                     _p("at", None, _VECTOR, _L), _p("region", None, _TEXT), _p("take", "max", Word(TAKES)),
+                     _p("name", None, _TEXT)),
     "strain": _table(_p("strain", ..., Word(STRAINS)), _p("where", None), _p("at", None, _VECTOR, _L),
                      _p("region", None, _TEXT), _p("take", "max", Word(TAKES)), _p("name", None, _TEXT)),
     "failure": _table(_p("failure", ..., Word(FAILURES)), _p("where", None), _p("at", None, _VECTOR, _L),
@@ -1103,6 +1105,8 @@ def _asked(v: Mapping[str, Any], key: str, path: str, out: Mapping[str, Any], na
     if kind in ("stress", "failure", "displacement", "reaction", "point", "section", "line", "strain") and not (
             out["loads"] or bolts):
         wrong.append((path, "there are no loads"))
+    if v.get("average") is not None and v.get("take") == "mean":
+        wrong.append((join(path, "take"), "with average: max or min of the means"))
     if kind == "strain" and not (out["history"] is not None and any(
             (m.get("law") or {}).get("type") in YIELDING for m in out["materials"].values())):
         wrong.append((path, f"a plastic strain needs a section history and a law that yields: {', '.join(YIELDING)}"))

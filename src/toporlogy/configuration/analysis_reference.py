@@ -72,7 +72,8 @@ SAYS: dict[str, dict[str, str]] = {
     "limit": {
         "stress": "`von_mises`, `tresca`, `max_principal` (the largest tension), `min_principal` (the largest "
                   "compression), `mean` of the three normal stresses or a component (their magnitude); `where` or "
-                  "`region` leave out places where the stress has no finite value",
+                  "`region` leave out places where the stress has no finite value, and with `average: distance` the "
+                  "mean of the stress over the material within that distance is judged",
         "strain": "`plastic`: the equivalent plastic strain at the times of the history",
         "failure": "how close the material is to its own `strength`, 1 where it fails: `von_mises` and `tresca` "
                    "(metals that yield; `yield` if there is no `strength`), `max_principal` and `mohr_coulomb` "

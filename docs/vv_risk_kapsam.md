@@ -4,15 +4,15 @@ Kaynak: `tests/toporlogy/_vv_layers.py` (dosya → katman sınıflaması elle, d
 
 | Katman | core | geometry | boundary | design | fem | solvers | optimization | optimizers | configuration | execution | post | references |
 |:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| U unit / property | 116/1438 | 7/60 | 2/21 | 16/197 | 83/948 | 27/309 | 60/709 | 16/183 | 42/469 | 18/166 | 7/91 | — |
+| U unit / property | 116/1438 | 7/60 | 2/21 | 16/197 | 84/965 | 27/309 | 60/709 | 16/183 | 43/486 | 19/183 | 7/91 | — |
 | MP material point | 71/876 | — | — | 10/150 | 38/408 | 3/52 | 24/275 | 8/127 | 9/121 | 2/25 | 4/55 | — |
 | EL element patch / quadrature | 36/439 | 2/22 | — | 3/32 | 43/540 | 4/74 | 8/101 | 4/48 | 8/130 | 5/79 | 3/40 | — |
 | AS assembly / BC / reactions | 64/832 | 1/23 | 8/87 | 4/93 | 70/900 | 14/194 | 11/188 | 3/77 | 17/301 | 11/206 | 1/20 | — |
-| AN analytical / MMS | 153/1867 | 3/28 | 1/11 | 13/205 | 144/1680 | 31/385 | 72/840 | 18/228 | 52/680 | 22/295 | 4/59 | — |
+| AN analytical / MMS | 153/1867 | 3/28 | 1/11 | 13/205 | 145/1697 | 31/385 | 72/840 | 18/228 | 53/697 | 23/312 | 4/59 | — |
 | IS independent solver / implementation | 113/1352 | 2/14 | 2/24 | 9/159 | 103/1323 | 30/404 | 44/519 | 12/165 | 38/547 | 16/252 | 3/47 | — |
 | OG optimization / KKT / gradient | 64/722 | 1/8 | 4/40 | 27/305 | 83/862 | 12/144 | 91/899 | 36/399 | 49/541 | 14/146 | 4/69 | — |
-| E2E end-to-end geometry | 43/496 | 9/75 | — | 7/60 | 44/522 | 3/47 | 33/310 | 8/77 | 40/427 | 26/293 | 13/114 | — |
-| IC integration / compatibility | 57/612 | 3/40 | 5/40 | 18/195 | 59/649 | 8/102 | 51/500 | 17/172 | 76/807 | 41/422 | 4/35 | 1/11 |
+| E2E end-to-end geometry | 43/496 | 9/75 | — | 7/60 | 45/539 | 3/47 | 33/310 | 8/77 | 41/444 | 27/310 | 13/114 | — |
+| IC integration / compatibility | 57/612 | 3/40 | 5/40 | 18/195 | 60/666 | 8/102 | 51/500 | 17/172 | 77/824 | 42/439 | 4/35 | 1/11 |
 | PF performance | 7/71 | — | 2/25 | 1/14 | 10/109 | 8/90 | 4/29 | 1/14 | 2/22 | 2/13 | — | — |
 
 Boş hücreler (açık risk adayı; her biri bir risk değildir, örn. `references` için çoğu katman anlamsız):
@@ -261,6 +261,7 @@ Katman sınıflaması (dosya → katmanlar):
 - `test_nonlinear_orientation.py`: MP, OG
 - `test_nonlinear_solvers.py`: MP, AN, IS, OG, AS
 - `test_nonlinear_vibration.py`: U, AN, IS
+- `test_notches.py`: U, AN, E2E, IC
 - `test_objective_weight.py`: U, AN, OG
 - `test_onebody.py`: OG, E2E
 - `test_open_hole.py`: AN, IS, E2E

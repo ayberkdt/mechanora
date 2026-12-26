@@ -22,6 +22,7 @@ A run writes a folder with `report.html` (the deformed part to turn and to point
 | [`rubber_bush.yaml`](rubber_bush.yaml) | rubber with large strains, a pressure that turns with its walls: a `history` with `large` | 668 T6 | passes |
 | [`strut.yaml`](strut.yaml) | slender strut with holes and a guided end: buckling factors, natural frequencies while the load acts, a limit on both | 2 142 T10 | passes; buckles at 3.6 times its load |
 | [`crooked_strut.yaml`](crooked_strut.yaml) | steel strut that is 1 mm crooked: a `history` with large displacements and yielding up to 1.5 times its load | 200 Q9 | passes |
+| [`inner_corner.yaml`](inner_corner.yaml) | angle bracket with an inner corner that was drawn sharp: a limit on the largest stress and one on the mean over a distance | 1438 T6 | the first limit cannot be judged |
 | [`clicker.yaml`](clicker.yaml) | flat arch of spring steel that clicks: its limit load, the load that is left behind it, its new shape (`beyond` in a `history`) | 826 T6 | passes |
 | [`clamp.yaml`](clamp.yaml) | brittle frame with a strength in tension and another one in compression: index of failure after Mohr and Coulomb; mesh refined | 575 T6 | passes, reserve factor 1.18 |
 | `nafems_*.yaml` | five public benchmarks with known answers: LE1, LE10, LE11, FV32, T4 ([results](../../docs/foundations/prereg/GA10_benchmarks.md)) | 233 to 5 382 | within 0.05 to 1.8 % of the converged values |
@@ -130,7 +131,7 @@ inside a drawing.
 
 | Type | Keys | |
 |---|---|---|
-| `stress` | **stress**, **upper**, safety = 1.0, where, region, cases | `von_mises`, `tresca`, `max_principal` (the largest tension), `min_principal` (the largest compression), `mean` of the three normal stresses or a component (their magnitude); `where` or `region` leave out places where the stress has no finite value |
+| `stress` | **stress**, **upper**, safety = 1.0, average, where, region, cases | `von_mises`, `tresca`, `max_principal` (the largest tension), `min_principal` (the largest compression), `mean` of the three normal stresses or a component (their magnitude); `where` or `region` leave out places where the stress has no finite value, and with `average: distance` the mean of the stress over the material within that distance is judged |
 | `strain` | **strain**, **upper**, safety = 1.0, where, region, cases | `plastic`: the equivalent plastic strain at the times of the history |
 | `failure` | **failure**, safety = 1.0, where, region, cases | how close the material is to its own `strength`, 1 where it fails: `von_mises` and `tresca` (metals that yield; `yield` if there is no `strength`), `max_principal` and `mohr_coulomb` (brittle), `drucker_prager` and `raghava` (pressure helps); UNVERIFIED without the strengths |
 | `displacement` | **displacement**, **upper**, safety = 1.0, where, cases | `size`, `x`, `y` or `z` (their magnitude) |
@@ -146,7 +147,7 @@ inside a drawing.
 | Type | Keys | |
 |---|---|---|
 | `displacement` | **displacement**, where, at, take = max, name | `take`: `max`, `min` or `mean` |
-| `stress` | **stress**, where, at, region, take = max, name | as for limits; `at`: the nearest node |
+| `stress` | **stress**, average, where, at, region, take = max, name | as for limits; `at`: the nearest node |
 | `strain` | **strain**, where, at, region, take = max, name | `plastic`, as for limits |
 | `failure` | **failure**, where, at, region, take = max, name | the index, as for limits |
 | `reaction` | **reaction**, about, name | force and moment of a support |

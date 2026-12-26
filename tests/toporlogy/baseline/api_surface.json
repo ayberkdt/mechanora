@@ -4915,6 +4915,8 @@
    "attrs": [
     "about_fields",
     "at_points",
+    "averaged",
+    "corners",
     "criteria",
     "displacement_values",
     "failure",
@@ -6737,6 +6739,18 @@
    "attrs": [],
    "class": "SteadyResult"
   }
+ },
+ "toporlogy.fem.mesh.notches": {
+  "BallMeans": {
+   "attrs": [],
+   "class": "BallMeans"
+  },
+  "SHARP": "<float>",
+  "ball_means": "ball_means(solution,smooth,nodes,material,distance,case,only,planes)",
+  "corner_exponent": "<_lru_cache_wrapper>",
+  "first_means": "first_means(solution,nodes,material,distance,case,only)",
+  "planes_of": "planes_of(mesh,mirrors,normals)",
+  "sharp_corners": "sharp_corners(mesh,least,mirrors)"
  },
  "toporlogy.fem.mesh.open_hole": {
   "OpenHole": {
