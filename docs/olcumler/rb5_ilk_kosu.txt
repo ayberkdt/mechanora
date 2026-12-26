@@ -1,0 +1,30 @@
+PR9 (band, scatter, lower / true - 1, upper / true - 1)
+(0.3, 0.8, (1.0, 1.0), -0.0007528176026389, 0.01826035537422488)
+(0.3, 0.8, (0.85, 1.1), -0.0020852724656846844, 0.015585703897284864)
+(0.5, 1.5, (1.0, 1.0), -0.011387440161072848, 0.0055030354089429245)
+(0.5, 1.5, (0.85, 1.1), -0.011387932205455642, 0.005502534957967153)
+(1.2, 2.6, (1.0, 1.0), -0.0016941912315868723, 0.016461381637663752)
+(1.2, 2.6, (0.85, 1.1), -0.0030459333158653346, 0.008916028997013825)
+(2.2, 5.5, (1.0, 1.0), -0.0036893461103510994, 0.007727336516760497)
+(2.2, 5.5, (0.85, 1.1), -0.003690533568537435, 0.0077325714782097155)
+.PR10 [[241.32470613964452, 263.824253507829], [-918.0017458245487, -617.5869843175092]] [0. 3.]
+.PR11 f1 0.0098366 Hz, 3 modes and no other below 0.093925 Hz; modes for 90% of the mass {'x': 0, 'y': 0, 'rz': 0}; f1 of the part itself between 0.0096585 and 0.009669 Hz | largest displacement 8298.5 at 0.009836 Hz, between 8298.5 and 8298.7 (400 frequencies show 8235.6); of the part itself between 8509.8 and 8602.8 | largest acceleration 50.94 at 0.0098383 Hz, between 50.94 and 50.943 (400 frequencies show 50.625); of the part itself between 50.409 and 51.358
+.
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix NOT VERIFIED  no test of this backend was selected
+ngsolve  NOT VERIFIED  no test of this backend was selected
+============================= slowest 8 durations ==============================
+137.47s call     tests/toporlogy/test_part_response.py::test_pr9_absolute_acceleration
+37.17s call     tests/toporlogy/test_part_response.py::test_pr11_study_files
+1.47s call     tests/toporlogy/test_part_response.py::test_pr10_from_a_mesh
+0.01s setup    tests/toporlogy/test_part_response.py::test_pr11_study_files
+
+(4 durations < 0.005s hidden.  Use -vv to show these durations.)
+3 passed, 10 deselected in 179.22s (0:02:59)
+EXIT 0

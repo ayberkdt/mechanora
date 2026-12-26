@@ -25,3 +25,15 @@ Nothing of this was run.
 | PR9 | rod on a moving base against 1/cos(kL), four bands, with and without a scatter of the modulus | enclosed; upper bound at most 1.05 of the exact value | the claim; as PR4 |
 | PR10 | the same part from a grid with thickness 2 and by hand; the sum of the forces of a patch; refusals | equal to 1e-12; messages | only the bookkeeping differs |
 | PR11 | the three steps in a study file against direct calls; the limit; refusals | equal to 1e-9; mesh and part within 10 % | the same numbers; a beam of four elements over the height |
+
+## Result
+
+First run: 3 of 3 passed (`docs/olcumler/rb5_ilk_kosu.txt`).
+
+| ID | Measured |
+|---|---|
+| PR9 | lower bound 0.08 to 1.1 % below, upper one 0.55 to 1.8 % above the exact largest acceleration |
+| PR10 | frequencies identical, responses equal to 1e-12, force of the patch 3.0 of 3.0 |
+| PR11 | direct calls and files give the same numbers. Beam of 16 x 4 elements, loss factor 0.03: the step says of its mesh that the largest displacement lies between 8298.5 and 8298.7; that of the part lies between 8509.8 and 8602.8. First frequency 0.009837 Hz on the mesh, 0.009659 to 0.009669 Hz for the part |
+
+The last row is the reason for the slice: a bound without gaps for the mesh is 2.5 to 3.7 % too low for the part, and nothing in the old report said so.
