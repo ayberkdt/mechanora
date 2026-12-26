@@ -328,11 +328,11 @@ class ElasticProblem(_Linear):
         return assemble_vector(self.ndof, self.facet_dofs(f), kn.facet_load(fg, pressure=p, thickness=self.thickness))
 
     def constrain(self, kind: str, *args: Any, **kwargs: Any) -> None:
-        """Placeholder of the constraint kinds the general mesh does not implement; always raises."""
-        raise UnsupportedBoundaryCondition(f"{kind!r} constraints are not implemented on the general mesh (only "
-                                           "Dirichlet DOF values); multi-point and periodic constraints: "
-                                           "toporlogy.fem.mesh.constraints; oblique supports exist on the regular "
-                                           "grid (toporlogy.boundary ConstrainedElasticity)")
+        """Always raises: this class knows values of single unknowns only, and says who knows the rest."""
+        raise UnsupportedBoundaryCondition(f"{kind!r} constraints are not implemented in this class (only Dirichlet "
+                                           "DOF values). Rollers on any face, springs, ties, cyclic faces, remote "
+                                           "points and bolts: toporlogy.fem.mesh.model.ElasticModel; multi-point and "
+                                           "periodic constraints as equations: toporlogy.fem.mesh.constraints")
 
     def mass(self, rho: float | np.ndarray = 1.0, lumped: bool = False) -> sp.csr_matrix:
         """Global consistent (or HRZ-lumped, diagonal) mass matrix."""

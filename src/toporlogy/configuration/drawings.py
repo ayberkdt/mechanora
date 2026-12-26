@@ -17,9 +17,11 @@ from collections.abc import Mapping
 from typing import Any
 
 from toporlogy.configuration.registry import REQUIRED, ConfigError, Param, join, suggest
+from toporlogy.configuration.units import is_quantity
 from toporlogy.core import drawing as dr
 
-__all__ = ["OUTLINES", "SIDES", "lengths", "param", "param_table", "read_mapping", "read_outline", "sides_of", "typed"]
+__all__ = ["OUTLINES", "SIDES", "drawn", "lengths", "loop", "loops", "param", "param_table", "read_mapping",
+           "read_outline", "sides_of", "typed"]
 
 _L = "length"
 
@@ -165,3 +167,38 @@ def read_outline(s: Mapping[str, Any], path: str, errors: list[tuple[str, str]])
     except dr.DrawingError as e:
         errors.append((join(path, "outline"), str(e)))
     return o if len(errors) == before else None
+
+
+# ---------------------------------------------------------------------------------------------- drawings inside shapes
+def _plain(v: Any, path: str, errors: list[tuple[str, str]]) -> Any:
+    """The same data with numbers instead of lengths with units."""
+    if isinstance(v, Mapping):
+        return {str(k): _plain(x, join(path, str(k)), errors) for k, x in v.items()}
+    if isinstance(v, list | tuple):
+        return [_plain(x, path, errors) for x in v]
+    return lengths(v, path, errors) if isinstance(v, str) and is_quantity(v) else v
+
+
+def loop(value: Any, path: str) -> dict[str, Any]:
+    """A closed outline as plain data, checked: the type of a component's parameter (:class:`Param`)."""
+    errors: list[tuple[str, str]] = []
+    out: dict[str, Any] = _plain(value, path, errors)
+    sides_of(out, path, errors)
+    if errors:
+        raise ConfigError(errors)
+    return out
+
+
+def loops(value: Any, path: str) -> list[dict[str, Any]]:
+    """A list of closed outlines."""
+    return [loop(v, f"{path}.{i}") for i, v in enumerate(value if isinstance(value, list | tuple) else [value])]
+
+
+def drawn(outline: Mapping[str, Any], holes: Any = None) -> dr.Outline:
+    """The drawing of an outline and holes that :func:`loop` and :func:`loops` have checked."""
+    errors: list[tuple[str, str]] = []
+    o = read_outline({**{k: p.default for k, p in SIDES.items() if not p.required}, "outline": outline,
+                      "holes": holes or []}, "", errors)
+    if o is None:
+        raise ValueError("; ".join(f"{p.lstrip('.')}: {m}" for p, m in errors))
+    return o

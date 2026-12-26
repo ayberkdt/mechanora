@@ -20,8 +20,13 @@ on:
       - tests/toporlogy/test_neml_crosscheck.py
       - tests/toporlogy/test_shell_crosscheck.py
       - tests/toporlogy/test_claims.py
+      - tests/toporlogy/test_ykn_contracts.py
+      - tests/toporlogy/test_fe_benchmarks.py
       - src/toporlogy/configuration/claims*
-      - src/toporlogy/configuration/ykn.py
+      - src/toporlogy/configuration/analysis.py
+      - src/toporlogy/configuration/ykn*
+      - src/toporlogy/execution/analyse.py
+      - science/**
       - tests/toporlogy/baseline/**
 
 concurrency:
@@ -177,28 +182,47 @@ jobs:
           END
 
   ykn:
-    # the exported chain of every claim, read by YKN's own checker; the revision is the one the adapter was written for
-    name: YKN (claims as notes)
+    # YKN runs the tests of every claim and judges them. One environment with all independent codes: CalculiX, NGSolve,
+    # pyfe3d, scikit-fem, and NEML, whose wheels end at Python 3.11 and numpy 1
+    name: YKN (claims, bibliography, theories)
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version: "3.11"
           cache: pip
-      - name: Install (CPU torch, dev, YKN)
+      - name: CalculiX and system libraries
+        run: sudo apt-get update && sudo apt-get install -y calculix-ccx libgl1 libxrender1
+      - name: Install (CPU torch, post, dev, oracle, reference, YKN)
         run: |
           python -m pip install --upgrade pip
           python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
-          python -m pip install -e ".[dev]"
-          python -m pip install "ykn @ git+https://github.com/ayberkdt/YKN@43af8a199b5dfd62db7158f30ed3a76f7714eb75"
-      - name: YKN tests
+          python -m pip install "numpy<2" -e ".[post,dev,oracle,reference]"
+          python -m pip install "ykn @ git+https://github.com/ayberkdt/YKN@ced7d118a07bdbab783410242c8df6df97e43219"
+      - name: Contracts, bibliography and theories
+        run: ykn check --offline
+      - name: Tests of the bridge
         env:
           TOPORLOGY_ENV_REPORT: env-report-ykn.json
-        run: python -m pytest tests/toporlogy/test_claims.py -q
+        run: python -m pytest tests/toporlogy/test_claims.py tests/toporlogy/test_ykn_contracts.py -q
       - name: Refuse a run that skipped everything
         run: python -c "import json; b = json.load(open('env-report-ykn.json'))['backends']['ykn']; print(b); assert b['status'] == 'VERIFIED'"
+      - name: Tests of all claims
+        env:
+          OMP_NUM_THREADS: "1"
+        run: ykn test --json > ykn.txt || (cat ykn.txt; exit 1)
+      - name: Every claim has to be shown
+        run: |
+          python - <<'END'
+          import json
+          from toporlogy.configuration.claims import CLAIMS
+          said = json.loads(open("ykn.txt").read().strip().splitlines()[-1])
+          print(said["support"])
+          print([c["claim_id"] for c in said["claims"] if c["support"] != "supported"])
+          assert said["support"] == {"supported": len(CLAIMS)}
+          END
 
   baseline:
     name: baseline (numerical mode on Linux)

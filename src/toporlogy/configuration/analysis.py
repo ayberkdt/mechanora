@@ -584,7 +584,7 @@ def read_analysis(source: str | Path | Mapping[str, Any], folder: str | Path | N
         system = None if raw.get("units") is None else units_module.UnitSystem.from_config(raw["units"])
     except units_module.UnitError as e:
         raise ConfigError(str(e), "units") from e
-    context = BuildContext()
+    context = BuildContext(extra={"folder": base})
     with units_module.use(system):
         a = Analysis(str(raw.get("name") or stem), base, {}, _parts(raw, base, errors, context), system)
         a.spec = _rest(raw, a, errors, context)

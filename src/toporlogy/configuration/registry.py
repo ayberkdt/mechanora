@@ -101,7 +101,8 @@ def join(path: str, key: str | int) -> str:
 
 
 # ---------------------------------------------------------------------------------------------- parameters
-_TYPE_NAMES = {float: "number", int: "integer", bool: "true/false", str: "text", list: "list", None: "any"}
+_TYPE_NAMES: dict[Any, str] = {float: "number", int: "integer", bool: "true/false", str: "text", list: "list",
+                               None: "any"}
 
 
 _TRUE, _FALSE = {"true", "yes", "on", "1"}, {"false", "no", "off", "0"}
@@ -113,7 +114,7 @@ class Param:
 
     name: str
     default: Any = REQUIRED
-    type: Any = None                 # float | int | bool | str | list | None (any)
+    type: Any = None                 # float | int | bool | str | list | None (any) | (value, path) -> plain data
     nullable: bool = False
     nested: str | None = None        # kind of a nested component ("selector", "selector[]")
     unit: str = ""
@@ -131,8 +132,10 @@ class Param:
         if value is None:
             if self.nullable or self.type is None:
                 return None
-            raise ConfigError(f"expected {_TYPE_NAMES[self.type]}, got null", path)
+            raise ConfigError(f"expected {_TYPE_NAMES.get(self.type, 'a mapping')}, got null", path)
         t = self.type
+        if t is not None and not isinstance(t, type):
+            return t(value, path)
         if t is None:
             if isinstance(value, str) and self.unit and self.nested is None \
                     and (_units.is_quantity(value) or _units.is_material_value(value)):
