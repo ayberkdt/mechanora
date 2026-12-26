@@ -13,11 +13,11 @@ rec = {"gmsh": gmsh.__version__, "files": {}}
 
 
 def integral(dim, tag=-1):
-    """measure of entities by gmsh's Jacobians"""
+    """Measure of entities by gmsh's Jacobians; the length of a curved side is no polynomial and takes more points."""
     total = 0.0
     types, _, _ = gmsh.model.mesh.getElements(dim, tag)
     for t in types:
-        xi, w = gmsh.model.mesh.getIntegrationPoints(t, "Gauss6")
+        xi, w = gmsh.model.mesh.getIntegrationPoints(t, "Gauss6" if dim == gmsh.model.getDimension() else "Gauss20")
         _, det, _ = gmsh.model.mesh.getJacobians(t, xi, tag)
         total += float((np.abs(np.array(det)).reshape(-1, len(w)) @ w).sum())
     return total
@@ -119,6 +119,7 @@ for order, nm in ((1, "block_t4"), (2, "block_t10")):
     gmsh.model.addPhysicalGroup(2, faces(lambda c: abs(c[0]) < 1e-9), 2, "back")
     gmsh.model.addPhysicalGroup(2, faces(lambda c: np.allclose(c, [1, 0.5, 0.5], atol=1e-6)), 3, "bore")
     gmsh.option.setNumber("Mesh.ElementOrder", order)
+    gmsh.option.setNumber("Mesh.HighOrderOptimize", 2)  # without it one cell at the bore has a negative Jacobian
     gmsh.option.setNumber("Mesh.MeshSizeMin", 0.7)
     gmsh.option.setNumber("Mesh.MeshSizeMax", 0.9)
     gmsh.model.mesh.generate(3)

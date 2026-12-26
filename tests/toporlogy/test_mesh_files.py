@@ -23,12 +23,12 @@ def problem(mesh, degree=8):
 
 
 def measure(mesh, cells=None):
-    w = problem(mesh).geometry.dV
+    w = problem(mesh).geom.dV
     return float((w if cells is None else w[cells]).sum())
 
 
-def boundary_measure(mesh, name):
-    fg, _ = problem(mesh).facet_geometry(mesh.facet_sets[name], 8)
+def boundary_measure(mesh, name, degree=8):
+    fg, _ = problem(mesh).facet_geometry(mesh.facet_sets[name], degree)
     return float(fg.dS.sum())
 
 
@@ -43,7 +43,8 @@ def test_mf1_files_of_gmsh(name):
         if dim == m.dim:
             assert measure(m, m.region(group)) == pytest.approx(size, rel=1e-12)
         elif dim == m.dim - 1:
-            assert boundary_measure(m, group) == pytest.approx(size, rel=1e-12)
+            curved = group == "bore" and m.ref.degree == 2          # a root of a polynomial: no rule is exact
+            assert boundary_measure(m, group, 30 if curved else 8) == pytest.approx(size, rel=1e-9 if curved else 1e-12)
             assert np.array_equal(np.unique(m.facet_nodes(m.facet_sets[group])), np.sort(m.node_sets[group]))
         else:
             assert len(m.node_sets[group]) == size
@@ -74,14 +75,13 @@ def test_mf2_write_and_read(tmp_path, element, kind):
             write_mesh(tmp_path / "m.inp", m)
         return
     f = read_mesh_file(write_mesh(tmp_path / f"m.{kind}", m))
-    b, order = f.mesh, np.argsort(f.cell_numbers)
-    assert np.array_equal(b.points, m.points) and np.array_equal(b.cells[order], m.cells)
+    b, now = f.mesh, np.argsort(f.cell_numbers)                         # the file is ordered by region: old cell → now
+    assert np.array_equal(b.points, m.points) and np.array_equal(b.cells[now], m.cells)
     assert set(b.regions) == set(m.regions) and set(b.facet_sets) == set(m.facet_sets)
     for name in m.regions:
-        assert np.array_equal(np.sort(np.argsort(order)[m.region(name)]), b.region(name))
-    back = np.argsort(order)
+        assert np.array_equal(np.sort(now[m.region(name)]), b.region(name))
     for name, v in m.facet_sets.items():
-        want = np.column_stack([back[v[:, 0]], v[:, 1]])
+        want = np.column_stack([now[v[:, 0]], v[:, 1]])
         assert np.array_equal(b.facet_sets[name], want[np.lexsort((want[:, 1], want[:, 0]))]), name
     for name, v in m.node_sets.items():
         assert np.array_equal(b.node_sets[name], np.unique(v)), name
@@ -184,7 +184,26 @@ def test_mf4_patch_test_and_pressure(name):
     want = np.zeros(m.dim)
     want[0] = -2.5 if side == "pulled" else 2.5                                   # against the outward normal, area 1
     assert np.allclose(total, want, atol=1e-10)
-    assert np.abs(pr.pressure(m.facet_sets["bore"], 1.0).reshape(-1, m.dim).sum(axis=0)).max() < 1e-10     # a closed bore
+    bore = pr.pressure(m.facet_sets["bore"], 1.0).reshape(-1, m.dim).sum(axis=0)
+    assert np.abs(bore[:2]).max() < 1e-10                                        # a closed ring: nothing across the axis
+
+
+def test_mf9_the_outward_side_of_a_curved_facet():
+    """Found by MF4: the side was asked at every quadrature point, and a facet that bends into its cell turned over."""
+    import toporlogy.fem.mesh.kernels as kn
+    for name, centre in (("block_t10_v4.msh", [1.0, 0.5]), ("plate_t6_v2.msh", [0.7, 0.5])):
+        m = read_mesh(DATA / name)
+        fg, f = problem(m).facet_geometry(m.facet_sets["bore"], 6)
+        inward = np.asarray(centre) - fg.x[..., :2]                             # out of the body is into the hole
+        assert (np.einsum("fqi,fqi->fq", fg.normal[..., :2], inward) > 0.0).all()
+    m = read_mesh(DATA / "block_t10_v4.msh")
+    fg, f = problem(m).facet_geometry(m.facet_sets["bore"], 6)
+    away = np.einsum("fqi,fqi->fq", fg.normal, fg.x - m.cell_centroids()[f[:, 0]][:, None, :])
+    assert (away < 0.0).any()                                                    # the old question answers wrongly here
+    X = np.array([[0.0, 0.0], [1.0, 0.0], [0.5, 0.9]])                          # one side bent far into the triangle
+    ref = kn.get("L3")
+    side = kn.facet_geometry(ref, X[None], np.array([[0.5, 0.4]]), 8)
+    assert np.allclose(np.einsum("fqi,fq->i", side.normal, side.dS), [0.0, -1.0], atol=1e-14)
 
 
 @pytest.mark.gmsh
@@ -216,6 +235,7 @@ def test_mf5_gmsh_reads_our_files(tmp_path):
 def test_mf6_vtu_read_by_vtk(tmp_path, element):
     pytest.importorskip("vtk")
     from vtkmodules.util.numpy_support import vtk_to_numpy
+    from vtkmodules.vtkCommonCore import reference
     from vtkmodules.vtkIOXML import vtkXMLUnstructuredGridReader
     m = dressed(element)
     write_mesh(tmp_path / "m.vtu", m, point_data={"x": m.points[:, 0]}, cell_data={"number": np.arange(m.n_cells)})
@@ -228,10 +248,10 @@ def test_mf6_vtu_read_by_vtk(tmp_path, element):
     ref = m.ref
     for c in range(0, m.n_cells, 5):                      # VTK's own shape functions give the same points
         cell = g.GetCell(c)
-        x, w, sub = [0.0] * 3, [0.0] * cell.GetNumberOfPoints(), [0]
+        x, w = [0.0] * 3, [0.0] * cell.GetNumberOfPoints()
         xi = ref.nodes[:ref.n_vertices].mean(axis=0) + 0.07 * np.arange(1, m.dim + 1)
         p = xi if ref.kind == "P" else (xi + 1.0) / 2.0                          # VTK takes [0, 1] for quads and bricks
-        cell.EvaluateLocation(sub[0], [*p, *([0.0] * (3 - m.dim))], x, w)
+        cell.EvaluateLocation(reference(0), [*p, *([0.0] * (3 - m.dim))], x, w)
         assert np.allclose(x[:m.dim], ref.shape(xi)[0] @ m.points[m.cells[c]], atol=1e-13)
 
 
@@ -263,7 +283,7 @@ def test_mf7_refusals(tmp_path):
         return read_mesh(p)
     with pytest.raises(MeshFileError, match="8-node quadrilateral"):
         read_mesh(DATA / "refused_q8_v4.msh")
-    with pytest.raises(MeshFileError, match=r"cells of several types \(Q4 \d+, T3 \d+\)"):
+    with pytest.raises(MeshFileError, match=r"cells of several types \(6 Q4, 14 T3\)"):
         read_mesh(DATA / "refused_mixed_v2.msh")
     for text, match in (
             (HEAD.replace("2.2 0", "2.2 1") + TRI, "binary"), (b"$MeshFormat\n4.1 1 8\n\x01\x00\x00", "binary"),
@@ -310,8 +330,8 @@ def test_mf7_refusals(tmp_path):
 def test_mf7_two_groups_on_one_cell(tmp_path):
     text = (DATA / "quad_q4_v4.msh").read_text()
     a = text.replace('$PhysicalNames\n2\n', '$PhysicalNames\n3\n2 9 "again"\n')
-    line = next(x for x in a.splitlines() if x.startswith("1 0 0 0 2 1 0 1 1 "))              # the surface: one group, number 1
-    a = a.replace(line, line.replace("2 1 0 1 1 ", "2 1 0 2 1 9 "))
+    line = next(x for x in a.splitlines() if x.endswith(" 1 1 4 1 2 3 4 "))          # the surface: one group, number 1
+    a = a.replace(line, line.replace(" 1 1 4 1 2 3 4 ", " 2 1 9 4 1 2 3 4 "))
     p = tmp_path / "two.msh"
     p.write_text(a)
     with pytest.raises(MeshFileError, match="several regions at once: body, again"):

@@ -608,7 +608,10 @@ def _inp_text(mesh: Mesh) -> str:
         out.append(f"*ELEMENT, TYPE={_ABAQUS_CODE[mesh.element]}" + (f", ELSET={names[tag]}" if tag in names else ""))
         rows = zip(on.tolist(), (cells[on] + 1).tolist(), strict=True)
         out += [f"{c + 1}, " + ", ".join(map(str, r)) for c, r in rows]
-    for name, nodes in _own_node_sets(mesh).items():
+    on_facets = {k: np.unique(mesh.facet_nodes(f)) for k, f in mesh.facet_sets.items() if len(f)}
+    for name, nodes in {**on_facets, **mesh.node_sets}.items():     # a surface holds no nodes: *BOUNDARY needs a set
+        if not len(nodes):
+            continue
         out.append(f"*NSET, NSET={name}")
         v = [str(i + 1) for i in np.asarray(nodes).tolist()]
         out += [", ".join(v[i:i + 12]) for i in range(0, len(v), 12)]
