@@ -1,0 +1,406 @@
+..F.F.EEFF...............................................FFFFFF......... [ 78%]
+....................                                                     [100%]
+==================================== ERRORS ====================================
+____________________ ERROR at setup of test_m01_6_thin_slab ____________________
+
+    @pytest.fixture(scope="module")
+    def flat_forces():
+        m = strip(12)
+>       return m, pulled(m, PlaneStress(metal()), 0.2)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_material_point.py:257: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+m = Mesh(points=array([[ 3.48410977,  9.46714089],
+       [ 9.52380952,  9.52380952],
+       [ 5.88842216,  6.03604199],
+ ...19, 220, 221, 223, 224, 227, 228, 231, 232, 235,
+       236, 239, 240, 243, 244, 247, 248, 251])}, regions={'part': 1})
+law = <toporlogy.core.plane_stress.PlaneStress object at 0x7faaa7dcb6e0>
+thickness = 0.2, dim = 2
+
+    def pulled(m: Mesh, law, thickness: float, dim: int = 2) -> np.ndarray:
+        """Force on the quarter at the end x = 10 for the displacements STEPS."""
+        p = HistoryProblem(m, law, thickness=thickness if dim == 2 else 1.0, **({"plane": "stress"} if dim == 2 else {}), on_outside="ignore")
+        x0, y0, end = (m.nodes_where(lambda X, i=i, v=v: np.abs(X[:, i] - v) < 1e-9) for i, v in ((0, 0.0), (1, 0.0), (0, 10.0)))
+        held = [dim * x0, dim * y0 + 1, *([dim * m.nodes_where(lambda X: X[:, 2] < 1e-9) + 2] if dim == 3 else [])]
+        dofs = np.concatenate([*held, dim * end])
+        out = []
+        for k, u in enumerate(STEPS):
+            r = p.step(TimeStep(float(k), 1.0), prescribed=(dofs, np.concatenate([np.zeros(len(dofs) - len(end)), np.full(len(end), u)])))
+>           out.append(float(r.reactions[dim * end].sum()))
+                             ^^^^^^^^^^^^^^^^^^^^^^
+E           IndexError: index 284 is out of bounds for axis 0 with size 45
+
+tests/toporlogy/test_material_point.py:245: IndexError
+____________________ ERROR at setup of test_m01_6_calculix _____________________
+
+    @pytest.fixture(scope="module")
+    def flat_forces():
+        m = strip(12)
+>       return m, pulled(m, PlaneStress(metal()), 0.2)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_material_point.py:257: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+m = Mesh(points=array([[ 3.48410977,  9.46714089],
+       [ 9.52380952,  9.52380952],
+       [ 5.88842216,  6.03604199],
+ ...19, 220, 221, 223, 224, 227, 228, 231, 232, 235,
+       236, 239, 240, 243, 244, 247, 248, 251])}, regions={'part': 1})
+law = <toporlogy.core.plane_stress.PlaneStress object at 0x7faaa7dcb6e0>
+thickness = 0.2, dim = 2
+
+    def pulled(m: Mesh, law, thickness: float, dim: int = 2) -> np.ndarray:
+        """Force on the quarter at the end x = 10 for the displacements STEPS."""
+        p = HistoryProblem(m, law, thickness=thickness if dim == 2 else 1.0, **({"plane": "stress"} if dim == 2 else {}), on_outside="ignore")
+        x0, y0, end = (m.nodes_where(lambda X, i=i, v=v: np.abs(X[:, i] - v) < 1e-9) for i, v in ((0, 0.0), (1, 0.0), (0, 10.0)))
+        held = [dim * x0, dim * y0 + 1, *([dim * m.nodes_where(lambda X: X[:, 2] < 1e-9) + 2] if dim == 3 else [])]
+        dofs = np.concatenate([*held, dim * end])
+        out = []
+        for k, u in enumerate(STEPS):
+            r = p.step(TimeStep(float(k), 1.0), prescribed=(dofs, np.concatenate([np.zeros(len(dofs) - len(end)), np.full(len(end), u)])))
+>           out.append(float(r.reactions[dim * end].sum()))
+                             ^^^^^^^^^^^^^^^^^^^^^^
+E           IndexError: index 284 is out of bounds for axis 0 with size 45
+
+tests/toporlogy/test_material_point.py:245: IndexError
+=================================== FAILURES ===================================
+_________________________ test_m01_3_metal_in_tension __________________________
+
+    def test_m01_3_metal_in_tension():
+        """Logarithmic strain ln λ = τ/E + p, Kirchhoff stress τ = Y + H p, nominal stress τ/λ; then back below yield."""
+        H = 2e9
+        law = FiniteJ2Hencky(K, G, SY, hardening=H)
+        lam = np.concatenate([np.exp(np.linspace(0, 0.3, 13)[1:]), [np.exp(0.3 - 1.0 * SY / E)]])
+        strain = np.zeros((len(lam), 6))
+        strain[:, 0] = lam - 1
+        go = drive_material_point(law, strain, 0 * strain, [True] + [False] * 5, tol=1e-9 * SY)
+        ln = np.log(lam[:-1])
+        p = (ln - SY / E) / (1 + H / E)
+        tau = SY + H * p
+        assert np.abs(go.stress[:-1, 0] * lam[:-1] / tau - 1).max() <= 1e-9
+        side = np.exp(-NU * tau / E - 0.5 * p)
+        assert np.abs(go.F[:-1, 1, 1] / side - 1).max() <= 1e-9 and np.abs(go.F[:, 1, 1] - go.F[:, 2, 2]).max() <= 1e-12
+>       assert np.allclose([s["alpha"][0] for s in go.states[:-1]], p, rtol=1e-9)
+                            ^^^^^^^^^^
+E       KeyError: 'alpha'
+
+tests/toporlogy/test_material_point.py:118: KeyError
+______________________________ test_m01_4_driver _______________________________
+
+    def test_m01_4_driver():
+        rng = np.random.default_rng(4)
+        for law, amount in ((FiniteJ2Hencky(K, G, SY, hardening=2e9), 0.02), (MooneyRivlin(0.35 * GR, 0.15 * GR, KR), 0.2),
+                            (PlaneStress(FiniteJ2Hencky(K, G, SY, hardening=2e9)), 0.02), (PlaneStress(MooneyRivlin(0.35 * GR, 0.15 * GR, KR)), 0.2)):
+            n = 3 if getattr(law, "plane_stress", False) else 6
+            path = np.linspace(0, 1, 6)[1:, None] * amount * rng.normal(size=n)
+            a = drive_material_point(law, path, 0 * path, [True] * n)
+            size = np.abs(a.stress).max()
+            b = drive_material_point(law, 0 * path, a.stress, [False] * n, tol=1e-9 * size, max_iter=60)
+>           assert np.abs(b.strain - path).max() <= 1e-6 * amount, law.name
+E           AssertionError: finite_j2_hencky
+E           assert np.float64(0.012997910233233545) <= (1e-06 * 0.02)
+E            +  where np.float64(0.012997910233233545) = <built-in method max of numpy.ndarray object at 0x7faaa7ee13b0>()
+E            +    where <built-in method max of numpy.ndarray object at 0x7faaa7ee13b0> = array([[1.40078921e-16, 1.23490627e-16, 5.36896916e-16, 2.47631776e-16,\n        1.73472348e-17, 1.01237378e-17],\n     ...-05],\n       [7.34284643e-03, 3.53115290e-03, 1.12653185e-02, 5.22274822e-03,\n        1.29979102e-02, 5.01684980e-05]]).max
+E            +      where array([[1.40078921e-16, 1.23490627e-16, 5.36896916e-16, 2.47631776e-16,\n        1.73472348e-17, 1.01237378e-17],\n     ...-05],\n       [7.34284643e-03, 3.53115290e-03, 1.12653185e-02, 5.22274822e-03,\n        1.29979102e-02, 5.01684980e-05]]) = <ufunc 'absolute'>((array([[-2.60716461e-03, -6.98869169e-04,  6.65489597e-03,\n         2.63659100e-03, -6.56558918e-03, -2.08130567e-05],...       [-5.69297662e-03,  3.68070581e-05,  2.20091613e-02,\n         7.96020678e-03, -1.98300357e-02, -5.38967854e-05]]) - array([[-2.60716461e-03, -6.98869169e-04,  6.65489597e-03,\n         2.63659100e-03, -6.56558918e-03, -2.08130567e-05],...       [-1.30358231e-02, -3.49434585e-03,  3.32744798e-02,\n         1.31829550e-02, -3.28279459e-02, -1.04065283e-04]])))
+E            +        where <ufunc 'absolute'> = np.abs
+E            +        and   array([[-2.60716461e-03, -6.98869169e-04,  6.65489597e-03,\n         2.63659100e-03, -6.56558918e-03, -2.08130567e-05],...       [-5.69297662e-03,  3.68070581e-05,  2.20091613e-02,\n         7.96020678e-03, -1.98300357e-02, -5.38967854e-05]]) = MaterialPointHistory(strain=array([[-2.60716461e-03, -6.98869169e-04,  6.65489597e-03,\n         2.63659100e-03, -6.565...      [ 2.45092090e+09,  2.50636353e+09,  2.67310919e+09,\n         3.54300767e+07, -9.00846801e+07,  1.96118999e+06]])).strain
+
+tests/toporlogy/test_material_point.py:165: AssertionError
+_________________________ test_m01_7_what_a_law_can_do _________________________
+
+    def test_m01_7_what_a_law_can_do():
+        for name, c in table().items():
+            claim = cases()[name]
+            assert ("time" in c.needs) <= (claim.duration > 0) and ("temperature" in c.needs) <= (claim.temperature is not None), name
+            assert not claim.symmetric_tangent or c.symmetric, name
+            assert c.memory == tuple(claim.model.state_fields) and c.derivative == derivative_method(claim.model)
+>           assert ("stress" in c.planes) == (bool(getattr(claim.model, "plane_stress", False)) or name in ("NeoHooke", "SaintVenantKirchhoff", "LinearElastic")), (name, c.planes)
+E           AssertionError: ('SaintVenantKirchhoff', ('3d',))
+E           assert ('stress' in ('3d',)) == ((False or 'SaintVenantKirchhoff' in ('NeoHooke', 'SaintVenantKirchhoff', 'LinearElastic')))
+E            +  where ('3d',) = LawCapabilities(name='svk', kinematics='finite', planes=('3d',), wrapped_stress=True, needs=(), physical=False, conservative=True, memory=(), energy=True, dissipation=False, symmetric=True, derivative='tangent').planes
+E            +  and   False = bool(False)
+E            +    where False = getattr(<toporlogy.core.constitutive.SaintVenantKirchhoff object at 0x7faaa7d27230>, 'plane_stress', False)
+E            +      where <toporlogy.core.constitutive.SaintVenantKirchhoff object at 0x7faaa7d27230> = LawCase(model=<toporlogy.core.constitutive.SaintVenantKirchhoff object at 0x7faaa7d27230>, amplitude=0.1, duration=0.0...mperature=None, elastic=None, reloads=False, symmetry=None, symmetric_tangent=True, counters=(), invalid=(), skip=None).model
+
+tests/toporlogy/test_material_point.py:329: AssertionError
+__________________________ test_m01_7_page_is_current __________________________
+
+    def test_m01_7_page_is_current():
+>       assert PAGE.read_text(encoding="utf-8") == page(), "python tests/toporlogy/test_material_point.py --write"
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_material_point.py:344: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.13/pathlib/_local.py:546: in read_text
+    return PathBase.read_text(self, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.13/pathlib/_abc.py:632: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/home/claude/toporlogy/docs/foundations/LAW_CAPABILITIES.md')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/home/claude/toporlogy/docs/foundations/LAW_CAPABILITIES.md'
+
+/usr/local/lib/python3.13/pathlib/_local.py:537: FileNotFoundError
+_________________ test_cf1_law_conforms[PlaneStress(NeoHooke)] _________________
+
+name = 'PlaneStress(NeoHooke)'
+
+    @pytest.mark.parametrize("name", cases())
+    def test_cf1_law_conforms(name: str) -> None:
+        found = check_law(cases()[name])
+        for check, f in found.items():
+            value = "-" if f.value is None else f"{f.value:.1e}"
+            print(f"CF1 {name}: {check}: {value} {'n/a' if f.ok is None else 'ok' if f.ok else 'FAILED'} {f.note}")
+>       assert failed_checks(found) == []
+E       AssertionError: assert ['objectivity'] == []
+E         
+E         Left contains one more item: 'objectivity'
+E         Use -v to get more diff
+
+tests/toporlogy/test_conformance.py:25: AssertionError
+----------------------------- Captured stdout call -----------------------------
+CF1 PlaneStress(NeoHooke): zero: 0.0e+00 ok 
+CF1 PlaneStress(NeoHooke): initial tangent: 5.4e-01 ok skew part 0.0e+00
+CF1 PlaneStress(NeoHooke): objectivity: - FAILED ValueError: matmul: Input operand 1 has a mismatch in its core dimension 0, with gufunc signature (n?,k),(k,m?)->(n?,m?) (size 2 is different from 3)
+CF1 PlaneStress(NeoHooke): symmetry: 1.1e-14 ok isotropic
+CF1 PlaneStress(NeoHooke): direction: - n/a claimed to be isotropic
+CF1 PlaneStress(NeoHooke): stress from energy: - n/a the law has a memory: see the energy balance
+CF1 PlaneStress(NeoHooke): tangent: 2.1e-10 ok largest at 80 % of the path
+CF1 PlaneStress(NeoHooke): tangent symmetric: 1.5e-16 ok 
+CF1 PlaneStress(NeoHooke): energy balance: - n/a the law has a memory and gives no dissipation
+CF1 PlaneStress(NeoHooke): dissipation: - n/a the law gives no dissipation
+CF1 PlaneStress(NeoHooke): convergence: 0.0e+00 ok does not depend on the step
+CF1 PlaneStress(NeoHooke): elastic domain: - n/a no elastic domain claimed
+CF1 PlaneStress(NeoHooke): unload and reload: - n/a no elastic unloading claimed
+CF1 PlaneStress(NeoHooke): rollback: 0.0e+00 ok 
+CF1 PlaneStress(NeoHooke): repeatable: 0.0e+00 ok 
+CF1 PlaneStress(NeoHooke): points: 0.0e+00 ok 
+CF1 PlaneStress(NeoHooke): parameters: - n/a no invalid parameter sets listed
+_______________ test_cf1_law_conforms[PlaneStress(MooneyRivlin)] _______________
+
+name = 'PlaneStress(MooneyRivlin)'
+
+    @pytest.mark.parametrize("name", cases())
+    def test_cf1_law_conforms(name: str) -> None:
+        found = check_law(cases()[name])
+        for check, f in found.items():
+            value = "-" if f.value is None else f"{f.value:.1e}"
+            print(f"CF1 {name}: {check}: {value} {'n/a' if f.ok is None else 'ok' if f.ok else 'FAILED'} {f.note}")
+>       assert failed_checks(found) == []
+E       AssertionError: assert ['zero', 'obj...ergence', ...] == []
+E         
+E         Left contains 8 more items, first extra item: 'zero'
+E         Use -v to get more diff
+
+tests/toporlogy/test_conformance.py:25: AssertionError
+----------------------------- Captured stdout call -----------------------------
+CF1 PlaneStress(MooneyRivlin): zero: - FAILED ReturnMappingFailure: mooney_rivlin, plane stress: 1 point(s) keep a stress across the plane, up to 8.2e-12 of the largest
+CF1 PlaneStress(MooneyRivlin): initial tangent: 3.3e-01 ok skew part 0.0e+00
+CF1 PlaneStress(MooneyRivlin): objectivity: - FAILED ValueError: matmul: Input operand 1 has a mismatch in its core dimension 0, with gufunc signature (n?,k),(k,m?)->(n?,m?) (size 2 is different from 3)
+CF1 PlaneStress(MooneyRivlin): symmetry: - FAILED ReturnMappingFailure: mooney_rivlin, plane stress: 1 point(s) keep a stress across the plane, up to 5.1e-12 of the largest
+CF1 PlaneStress(MooneyRivlin): direction: - n/a claimed to be isotropic
+CF1 PlaneStress(MooneyRivlin): stress from energy: - n/a the law has a memory: see the energy balance
+CF1 PlaneStress(MooneyRivlin): tangent: 3.9e-09 ok largest at 80 % of the path
+CF1 PlaneStress(MooneyRivlin): tangent symmetric: 3.2e-14 ok 
+CF1 PlaneStress(MooneyRivlin): energy balance: - FAILED ReturnMappingFailure: mooney_rivlin, plane stress: 1 point(s) keep a stress across the plane, up to 8.2e-12 of the largest
+CF1 PlaneStress(MooneyRivlin): dissipation: - FAILED ReturnMappingFailure: mooney_rivlin, plane stress: 1 point(s) keep a stress across the plane, up to 8.2e-12 of the largest
+CF1 PlaneStress(MooneyRivlin): convergence: - FAILED ReturnMappingFailure: mooney_rivlin, plane stress: 1 point(s) keep a stress across the plane, up to 8.6e-12 of the largest
+CF1 PlaneStress(MooneyRivlin): elastic domain: - n/a no elastic domain claimed
+CF1 PlaneStress(MooneyRivlin): unload and reload: - n/a no elastic unloading claimed
+CF1 PlaneStress(MooneyRivlin): rollback: 0.0e+00 ok 
+CF1 PlaneStress(MooneyRivlin): repeatable: - FAILED ReturnMappingFailure: mooney_rivlin, plane stress: 1 point(s) keep a stress across the plane, up to 8.2e-12 of the largest
+CF1 PlaneStress(MooneyRivlin): points: - FAILED ReturnMappingFailure: mooney_rivlin, plane stress: 1 point(s) keep a stress across the plane, up to 8.2e-12 of the largest
+CF1 PlaneStress(MooneyRivlin): parameters: - n/a no invalid parameter sets listed
+__________________ test_cf1_law_conforms[PlaneStress(Ogden)] ___________________
+
+name = 'PlaneStress(Ogden)'
+
+    @pytest.mark.parametrize("name", cases())
+    def test_cf1_law_conforms(name: str) -> None:
+        found = check_law(cases()[name])
+        for check, f in found.items():
+            value = "-" if f.value is None else f"{f.value:.1e}"
+            print(f"CF1 {name}: {check}: {value} {'n/a' if f.ok is None else 'ok' if f.ok else 'FAILED'} {f.note}")
+>       assert failed_checks(found) == []
+E       AssertionError: assert ['zero', 'obj...balance', ...] == []
+E         
+E         Left contains 11 more items, first extra item: 'zero'
+E         Use -v to get more diff
+
+tests/toporlogy/test_conformance.py:25: AssertionError
+----------------------------- Captured stdout call -----------------------------
+CF1 PlaneStress(Ogden): zero: - FAILED ReturnMappingFailure: ogden, plane stress: 1 point(s) keep a stress across the plane, up to 5.8e-12 of the largest
+CF1 PlaneStress(Ogden): initial tangent: 3.3e-01 ok skew part 0.0e+00
+CF1 PlaneStress(Ogden): objectivity: - FAILED ValueError: matmul: Input operand 1 has a mismatch in its core dimension 0, with gufunc signature (n?,k),(k,m?)->(n?,m?) (size 2 is different from 3)
+CF1 PlaneStress(Ogden): symmetry: - FAILED ReturnMappingFailure: ogden, plane stress: 3 point(s) keep a stress across the plane, up to 8.9e-12 of the largest
+CF1 PlaneStress(Ogden): direction: - n/a claimed to be isotropic
+CF1 PlaneStress(Ogden): stress from energy: - n/a the law has a memory: see the energy balance
+CF1 PlaneStress(Ogden): tangent: - FAILED ReturnMappingFailure: ogden, plane stress: 1 point(s) keep a stress across the plane, up to 5.8e-12 of the largest
+CF1 PlaneStress(Ogden): tangent symmetric: - FAILED ReturnMappingFailure: ogden, plane stress: 1 point(s) keep a stress across the plane, up to 5.8e-12 of the largest
+CF1 PlaneStress(Ogden): energy balance: - FAILED ReturnMappingFailure: ogden, plane stress: 1 point(s) keep a stress across the plane, up to 5.8e-12 of the largest
+CF1 PlaneStress(Ogden): dissipation: - FAILED ReturnMappingFailure: ogden, plane stress: 1 point(s) keep a stress across the plane, up to 5.8e-12 of the largest
+CF1 PlaneStress(Ogden): convergence: - FAILED ReturnMappingFailure: ogden, plane stress: 1 point(s) keep a stress across the plane, up to 5.8e-12 of the largest
+CF1 PlaneStress(Ogden): elastic domain: - n/a no elastic domain claimed
+CF1 PlaneStress(Ogden): unload and reload: - n/a no elastic unloading claimed
+CF1 PlaneStress(Ogden): rollback: - FAILED ReturnMappingFailure: ogden, plane stress: 1 point(s) keep a stress across the plane, up to 5.8e-12 of the largest
+CF1 PlaneStress(Ogden): repeatable: - FAILED ReturnMappingFailure: ogden, plane stress: 1 point(s) keep a stress across the plane, up to 5.8e-12 of the largest
+CF1 PlaneStress(Ogden): points: - FAILED ReturnMappingFailure: ogden, plane stress: 1 point(s) keep a stress across the plane, up to 5.8e-12 of the largest
+CF1 PlaneStress(Ogden): parameters: - n/a no invalid parameter sets listed
+___________ test_cf1_law_conforms[PlaneStress(FiniteMaxwellHencky)] ____________
+
+name = 'PlaneStress(FiniteMaxwellHencky)'
+
+    @pytest.mark.parametrize("name", cases())
+    def test_cf1_law_conforms(name: str) -> None:
+        found = check_law(cases()[name])
+        for check, f in found.items():
+            value = "-" if f.value is None else f"{f.value:.1e}"
+            print(f"CF1 {name}: {check}: {value} {'n/a' if f.ok is None else 'ok' if f.ok else 'FAILED'} {f.note}")
+>       assert failed_checks(found) == []
+E       AssertionError: assert ['objectivity...'convergence'] == []
+E         
+E         Left contains 3 more items, first extra item: 'objectivity'
+E         Use -v to get more diff
+
+tests/toporlogy/test_conformance.py:25: AssertionError
+----------------------------- Captured stdout call -----------------------------
+CF1 PlaneStress(FiniteMaxwellHencky): zero: 0.0e+00 ok 
+CF1 PlaneStress(FiniteMaxwellHencky): initial tangent: 3.3e-01 ok skew part 0.0e+00
+CF1 PlaneStress(FiniteMaxwellHencky): objectivity: - FAILED ValueError: matmul: Input operand 1 has a mismatch in its core dimension 0, with gufunc signature (n?,k),(k,m?)->(n?,m?) (size 2 is different from 3)
+CF1 PlaneStress(FiniteMaxwellHencky): symmetry: 1.0e-12 ok isotropic
+CF1 PlaneStress(FiniteMaxwellHencky): direction: - n/a claimed to be isotropic
+CF1 PlaneStress(FiniteMaxwellHencky): stress from energy: - n/a the law has a memory: see the energy balance
+CF1 PlaneStress(FiniteMaxwellHencky): tangent: 2.2e-09 ok largest at 30 % of the path
+CF1 PlaneStress(FiniteMaxwellHencky): tangent symmetric: 6.2e-14 ok 
+CF1 PlaneStress(FiniteMaxwellHencky): energy balance: - FAILED ReturnMappingFailure: finite_maxwell_hencky, plane stress: 1 point(s) keep a stress across the plane, up to 4.2e-12 of the largest
+CF1 PlaneStress(FiniteMaxwellHencky): dissipation: 8.2e-03 ok 
+CF1 PlaneStress(FiniteMaxwellHencky): convergence: - FAILED ReturnMappingFailure: finite_maxwell_hencky, plane stress: 1 point(s) keep a stress across the plane, up to 4.2e-12 of the largest
+CF1 PlaneStress(FiniteMaxwellHencky): elastic domain: - n/a no elastic domain claimed
+CF1 PlaneStress(FiniteMaxwellHencky): unload and reload: - n/a no elastic unloading claimed
+CF1 PlaneStress(FiniteMaxwellHencky): rollback: 0.0e+00 ok 
+CF1 PlaneStress(FiniteMaxwellHencky): repeatable: 0.0e+00 ok 
+CF1 PlaneStress(FiniteMaxwellHencky): points: 0.0e+00 ok 
+CF1 PlaneStress(FiniteMaxwellHencky): parameters: - n/a no invalid parameter sets listed
+______________ test_cf1_law_conforms[PlaneStress(FiniteJ2Hencky)] ______________
+
+name = 'PlaneStress(FiniteJ2Hencky)'
+
+    @pytest.mark.parametrize("name", cases())
+    def test_cf1_law_conforms(name: str) -> None:
+        found = check_law(cases()[name])
+        for check, f in found.items():
+            value = "-" if f.value is None else f"{f.value:.1e}"
+            print(f"CF1 {name}: {check}: {value} {'n/a' if f.ok is None else 'ok' if f.ok else 'FAILED'} {f.note}")
+>       assert failed_checks(found) == []
+E       AssertionError: assert ['objectivity'] == []
+E         
+E         Left contains one more item: 'objectivity'
+E         Use -v to get more diff
+
+tests/toporlogy/test_conformance.py:25: AssertionError
+----------------------------- Captured stdout call -----------------------------
+CF1 PlaneStress(FiniteJ2Hencky): zero: 0.0e+00 ok 
+CF1 PlaneStress(FiniteJ2Hencky): initial tangent: 5.6e-01 ok skew part 0.0e+00
+CF1 PlaneStress(FiniteJ2Hencky): objectivity: - FAILED ValueError: matmul: Input operand 1 has a mismatch in its core dimension 0, with gufunc signature (n?,k),(k,m?)->(n?,m?) (size 2 is different from 3)
+CF1 PlaneStress(FiniteJ2Hencky): symmetry: 3.7e-13 ok isotropic
+CF1 PlaneStress(FiniteJ2Hencky): direction: - n/a claimed to be isotropic
+CF1 PlaneStress(FiniteJ2Hencky): stress from energy: - n/a the law has a memory: see the energy balance
+CF1 PlaneStress(FiniteJ2Hencky): tangent: 5.7e-09 ok largest at 30 % of the path
+CF1 PlaneStress(FiniteJ2Hencky): tangent symmetric: 5.3e-16 ok 
+CF1 PlaneStress(FiniteJ2Hencky): energy balance: 1.4e-03 ok 1.0e-02 with 64 steps, 1.4e-03 with 256
+CF1 PlaneStress(FiniteJ2Hencky): dissipation: 0.0e+00 ok 
+CF1 PlaneStress(FiniteJ2Hencky): convergence: 1.6e+00 ok changes 5.6e-04 and 3.5e-04
+CF1 PlaneStress(FiniteJ2Hencky): elastic domain: 0.0e+00 ok 
+CF1 PlaneStress(FiniteJ2Hencky): unload and reload: 2.0e-13 ok 
+CF1 PlaneStress(FiniteJ2Hencky): rollback: 0.0e+00 ok 
+CF1 PlaneStress(FiniteJ2Hencky): repeatable: 0.0e+00 ok 
+CF1 PlaneStress(FiniteJ2Hencky): points: 0.0e+00 ok 
+CF1 PlaneStress(FiniteJ2Hencky): parameters: - n/a no invalid parameter sets listed
+___________ test_cf1_law_conforms[PlaneStress(FinitePerzynaHencky)] ____________
+
+name = 'PlaneStress(FinitePerzynaHencky)'
+
+    @pytest.mark.parametrize("name", cases())
+    def test_cf1_law_conforms(name: str) -> None:
+        found = check_law(cases()[name])
+        for check, f in found.items():
+            value = "-" if f.value is None else f"{f.value:.1e}"
+            print(f"CF1 {name}: {check}: {value} {'n/a' if f.ok is None else 'ok' if f.ok else 'FAILED'} {f.note}")
+>       assert failed_checks(found) == []
+E       AssertionError: assert ['objectivity'] == []
+E         
+E         Left contains one more item: 'objectivity'
+E         Use -v to get more diff
+
+tests/toporlogy/test_conformance.py:25: AssertionError
+----------------------------- Captured stdout call -----------------------------
+CF1 PlaneStress(FinitePerzynaHencky): zero: 0.0e+00 ok 
+CF1 PlaneStress(FinitePerzynaHencky): initial tangent: 5.6e-01 ok skew part 0.0e+00
+CF1 PlaneStress(FinitePerzynaHencky): objectivity: - FAILED ValueError: matmul: Input operand 1 has a mismatch in its core dimension 0, with gufunc signature (n?,k),(k,m?)->(n?,m?) (size 2 is different from 3)
+CF1 PlaneStress(FinitePerzynaHencky): symmetry: 9.7e-13 ok isotropic
+CF1 PlaneStress(FinitePerzynaHencky): direction: - n/a claimed to be isotropic
+CF1 PlaneStress(FinitePerzynaHencky): stress from energy: - n/a the law has a memory: see the energy balance
+CF1 PlaneStress(FinitePerzynaHencky): tangent: 3.6e-09 ok largest at 30 % of the path
+CF1 PlaneStress(FinitePerzynaHencky): tangent symmetric: 5.8e-16 ok 
+CF1 PlaneStress(FinitePerzynaHencky): energy balance: 1.3e-03 ok 8.4e-03 with 64 steps, 1.3e-03 with 256
+CF1 PlaneStress(FinitePerzynaHencky): dissipation: 1.9e-02 ok 
+CF1 PlaneStress(FinitePerzynaHencky): convergence: 1.7e+00 ok changes 9.1e-04 and 5.2e-04
+CF1 PlaneStress(FinitePerzynaHencky): elastic domain: 0.0e+00 ok 
+CF1 PlaneStress(FinitePerzynaHencky): unload and reload: - n/a no elastic unloading claimed
+CF1 PlaneStress(FinitePerzynaHencky): rollback: 0.0e+00 ok 
+CF1 PlaneStress(FinitePerzynaHencky): repeatable: 0.0e+00 ok 
+CF1 PlaneStress(FinitePerzynaHencky): points: 0.0e+00 ok 
+CF1 PlaneStress(FinitePerzynaHencky): parameters: - n/a no invalid parameter sets listed
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix NOT VERIFIED  no test of this backend was selected
+============================= slowest 8 durations ==============================
+6.96s call     tests/toporlogy/test_conformance.py::test_cf1_law_conforms[AdiabaticPerzyna]
+4.98s call     tests/toporlogy/test_conformance.py::test_cf1_law_conforms[PlaneStress(Ogden)]
+3.12s call     tests/toporlogy/test_conformance.py::test_cf1_law_conforms[PlaneStress(GTN)]
+1.93s call     tests/toporlogy/test_conformance.py::test_cf1_law_conforms[PlaneStress(Hill48)]
+1.70s call     tests/toporlogy/test_conformance.py::test_cf1_law_conforms[PlaneStress(FinitePerzynaHencky)]
+1.38s call     tests/toporlogy/test_conformance.py::test_cf1_law_conforms[PlaneStress(Chaboche)]
+1.36s call     tests/toporlogy/test_conformance.py::test_cf1_law_conforms[PlaneStress(FiniteJ2Hencky)]
+1.33s call     tests/toporlogy/test_conformance.py::test_cf1_law_conforms[PlaneStress(FiniteMaxwellHencky)]
+=========================== short test summary info ============================
+ERROR tests/toporlogy/test_material_point.py::test_m01_6_thin_slab - IndexErr...
+ERROR tests/toporlogy/test_material_point.py::test_m01_6_calculix - IndexErro...
+FAILED tests/toporlogy/test_material_point.py::test_m01_3_metal_in_tension - ...
+FAILED tests/toporlogy/test_material_point.py::test_m01_4_driver - AssertionE...
+FAILED tests/toporlogy/test_material_point.py::test_m01_7_what_a_law_can_do
+FAILED tests/toporlogy/test_material_point.py::test_m01_7_page_is_current - F...
+FAILED tests/toporlogy/test_conformance.py::test_cf1_law_conforms[PlaneStress(NeoHooke)]
+FAILED tests/toporlogy/test_conformance.py::test_cf1_law_conforms[PlaneStress(MooneyRivlin)]
+FAILED tests/toporlogy/test_conformance.py::test_cf1_law_conforms[PlaneStress(Ogden)]
+FAILED tests/toporlogy/test_conformance.py::test_cf1_law_conforms[PlaneStress(FiniteMaxwellHencky)]
+FAILED tests/toporlogy/test_conformance.py::test_cf1_law_conforms[PlaneStress(FiniteJ2Hencky)]
+FAILED tests/toporlogy/test_conformance.py::test_cf1_law_conforms[PlaneStress(FinitePerzynaHencky)]
+10 failed, 80 passed, 2 errors in 44.71s
+
+real	0m47.290s
+user	0m46.942s
+sys	0m0.380s

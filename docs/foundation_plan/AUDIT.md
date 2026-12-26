@@ -244,10 +244,12 @@ G3 · **PARTIAL** · önkoşul: S04, C01
 
 G1 · **EXISTING_VERIFIED** · önkoşul: C01, V02
 
-- **Var:** Tek protokol, salt okunur onaylı durum, deneme / onay / geri alma, fiziksel zaman; her yasa aynı 17 denetimden geçer (teğet, nesnellik, dönme altında simetri, enerji, yitim, geri alma, tekrarlanabilirlik).
-- **Eksik:** yasaların neyi desteklediği veri olarak sorgulanamıyor; karışık denetimli nokta sürücüsü yalnız küçük şekil değiştirme için; üç boyutlu yasaların düzlem gerilme hali yok.
-- Kod: `core/constitutive.py:StateStore`, `core/constitutive.py:drive_material_point`, `core/conformance.py:check_law`, `core/tensor.py`
-- Test: `test_conformance.py`, `test_material_contract.py`, `test_constitutive.py`, `test_frame_invariance.py`, `test_update_derivative.py`
+- **Var:** Tek protokol, salt okunur onaylı durum, deneme / onay / geri alma, fiziksel zaman, her yasa için aynı 17 denetim; her üç boyutlu yasa için düzlem gerilme (`PlaneStress`), küçük ve sonlu şekil değiştirme için tek nokta sürücüsü, yasaya sorularak çıkarılan yetenek tablosu, başka yasanın durumunu reddeden depo.
+- **Eksik:** sonlu şekil değiştirmede düzleme dik kayan yasa ve sarılmış yasanın denklemlerinden türev yok.
+- **Bu programda:** Üç boyutlu her yasa artık düzlem gerilmede kullanılabiliyor: 19 sarılmış yasa aynı denetimlerden geçiyor, bükülen ince boru kapalı biçime birinci mertebeyle yaklaşıyor, akmanın ötesindeki delikli şerit CalculiX ile %0,7 içinde. Tek nokta sürücüsü sonlu şekil değiştirmeyi de alıyor. İki kayıtlı sınır kaçtı. Karar: PASS.
+- Dilim: [FD_M01_point](../foundations/prereg/FD_M01_point.md)
+- Kod: `core/constitutive.py:StateStore`, `core/constitutive.py:drive_material_point`, `core/plane_stress.py:PlaneStress`, `core/capabilities.py:capabilities`, `core/conformance.py:check_law`, `core/tensor.py`
+- Test: `test_material_point.py`, `test_conformance.py`, `test_material_contract.py`, `test_constitutive.py`, `test_frame_invariance.py`, `test_update_derivative.py`
 - İddia: `chaboche_update`
 - Eski dilimler: SB1, P01
 

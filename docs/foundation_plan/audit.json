@@ -236,15 +236,18 @@
   "M01": {
    "before": "EXISTING_VERIFIED",
    "now": "EXISTING_VERIFIED",
-   "has": "Tek protokol, salt okunur onaylı durum, deneme / onay / geri alma, fiziksel zaman; her yasa aynı 17 denetimden geçer (teğet, nesnellik, dönme altında simetri, enerji, yitim, geri alma, tekrarlanabilirlik)",
-   "missing": "yasaların neyi desteklediği veri olarak sorgulanamıyor; karışık denetimli nokta sürücüsü yalnız küçük şekil değiştirme için; üç boyutlu yasaların düzlem gerilme hali yok",
+   "has": "Tek protokol, salt okunur onaylı durum, deneme / onay / geri alma, fiziksel zaman, her yasa için aynı 17 denetim; her üç boyutlu yasa için düzlem gerilme (`PlaneStress`), küçük ve sonlu şekil değiştirme için tek nokta sürücüsü, yasaya sorularak çıkarılan yetenek tablosu, başka yasanın durumunu reddeden depo",
+   "missing": "sonlu şekil değiştirmede düzleme dik kayan yasa ve sarılmış yasanın denklemlerinden türev yok",
    "code": [
     "core/constitutive.py:StateStore",
     "core/constitutive.py:drive_material_point",
+    "core/plane_stress.py:PlaneStress",
+    "core/capabilities.py:capabilities",
     "core/conformance.py:check_law",
     "core/tensor.py"
    ],
    "tests": [
+    "test_material_point.py",
     "test_conformance.py",
     "test_material_contract.py",
     "test_constitutive.py",
@@ -258,7 +261,9 @@
     "SB1",
     "P01"
    ],
-   "slice": ""
+   "slice": "FD_M01_point",
+   "decision": "PASS",
+   "result": "Üç boyutlu her yasa artık düzlem gerilmede kullanılabiliyor: 19 sarılmış yasa aynı denetimlerden geçiyor, bükülen ince boru kapalı biçime birinci mertebeyle yaklaşıyor, akmanın ötesindeki delikli şerit CalculiX ile %0,7 içinde. Tek nokta sürücüsü sonlu şekil değiştirmeyi de alıyor. İki kayıtlı sınır kaçtı."
   },
   "S01": {
    "before": "PARTIAL",

@@ -10,3 +10,7 @@ Planın kapsamında değişen imza, girdi ve sayılar. Yeni eklenenler burada de
 | S01 | `fem.mesh.model.ElasticModel.solve` | sayılar aynı; `info["solve"]` ortak raporu ekliyor | ortak rapor |
 | S01 | `execution.analyse` | sonuç dosyasının `solver` bölümünde yeni `status` ve `backward_error`; raporda "backward error" | ortak rapor |
 | S01 | `solvers.diagnostics.krylov_solve` | `LinearOperator` da alıyor (simetrisi burada denetlenemez) | ortak çözücü sözleşmesi |
+| [M01](../foundations/prereg/FD_M01_point.md) | `core.constitutive.drive_material_point` | düzlem gerilme yasası (üç bileşen) ve sonlu şekil değiştirme yasası da alıyor; küçük şekil değiştirmede aynı bitler; uymayan boyutları reddediyor; `MaterialPointHistory` yeni `F`, `S`, `cauchy` | tek nokta sürücüsü |
+| M01 | `core.constitutive.StateStore.restore` | alanları ya da boyutları uymayan durumu reddediyor (önceden sessizce alıyordu) | yanlış yasanın durumuyla hesap yapılmasın |
+| M01 | `core.conformance.check_law` | düzlem yasasında nesnellik denetimi düzlemdeki dönmelerle yapılıyor | düzlemde sonlu şekil değiştirme yasası ilk kez var |
+| M01 | düzlem gerilmeyi reddeden yasaların iletileri | "wrap the law: PlaneStress(law)" diyor | artık yolu var |

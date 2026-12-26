@@ -32,3 +32,31 @@ The contract of the material laws (state, trial, commit, rollback, consistent ta
 Falsified if a law passes its checks in three dimensions and fails them in plane stress for a reason that is not one of the law.
 
 Not covered: a law of finite strain that shears across the plane is refused; gradients of a wrapped law through its equations; temperature-dependent laws are wrapped as they are (the thickness strain then holds the thermal part, too).
+
+## Result
+
+First run (`docs/olcumler/fd_m01_ilk_kosu.txt`): 80 of 92 passed. What failed:
+
+| Failed at first | Why | What was done |
+|---|---|---|
+| the wrapped Mooney–Rivlin and Ogden laws, most checks | **fault of the wrapper**: a law of finite strain forms its stress from F, so its rounding is ε times the bulk modulus and does not shrink with the strain; the search across the plane asked for less | the bound counts F, not F − 1, for finite strain |
+| objectivity of all wrapped laws of finite strain | **fault of the conformance harness** (SB1): it turned a plane law with rotations in space; there was no plane law of finite strain before | rotations in the plane |
+| the way back of the driver for the metal | **the check was wrong**: the random path has a mean stress of six yield stresses, more than the hardening modulus of 2 GPa. The same nominal stress then belongs to two deformations, and the driver finds the one that has gone back into the elastic range; both are in balance to 1e-8 | kept as an expected failure; a test shows the two; the check runs with a path without change of volume and 20 GPa |
+| slab against plane stress | **missed as registered**: 0.63 % instead of 0.5 % | kept as an expected failure; see below |
+| three mistakes of the tests (name of a state field, numbering of the reactions, two laws that were believed to have a plane stress of their own) and the page that had not been written yet | | repaired |
+
+| ID | Measured | Verdict |
+|---|---|---|
+| CF1 | 19 wrapped laws (20 were announced; the count was wrong) pass all checks that apply to them, with the limits of SB1 | met after the two repairs |
+| M01-1 | within 1e-12, 1e-11 and 1e-10; a fibre that leaves the plane is refused at finite strain | met |
+| M01-2 | tension 1.35, 0.69, 0.35, 0.18 % of the yield stress, shear 0.45, 0.23, 0.12, 0.06 %; order 0.97 to 0.99 | met |
+| M01-3 | metal and rubber within their limits, in space and in plane stress | met |
+| M01-4 | four laws there and back within 1e-6; tangent within 1e-5 | met for the changed path |
+| M01-5 | same bits after restart and after a rejected step; four foreign states refused; the strip equals the point | met |
+| M01-6 (a) | 0.13, 0.63, 0.57, 0.57 % | **missed** |
+| M01-6 (b) | CalculiX 2.21: 0.12, 0.66, 0.59, 0.58 %; it draws the cells out itself, and its forces are within 0.03 % of those of the slab | met |
+| M01-6b | (written after the first run) largest difference 1.04, 0.63, 0.24 % for 6, 12, 24 cells across; 0.61 % for a tenth of the thickness | the difference is one of the cells |
+| M01-7 | the answers of 33 cases agree with what is claimed; the page is current | met |
+| M01-8 | refused | met |
+
+**About M01-6.** The reason given for the limit spoke of the thickness and forgot the cells. A solid cell with a displacement that is linear through the thickness has one thickness strain per place in the plane, but the stress across vanishes only in the average over a cell; it is stiffer than plane stress, which holds the condition at every point. The difference falls with the size of the cells, faster than linearly, and hardly changes with the thickness.

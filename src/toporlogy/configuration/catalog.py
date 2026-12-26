@@ -986,6 +986,24 @@ _BENCHMARK_ROWS: tuple[tuple[str, ...], ...] = (
         '1e-9; 1e-6',
         'fast',
     ),
+    (
+        'tension_then_shear_of_a_tube',
+        'analytic',
+        'test_material_point.py::test_m01_2_tension_then_shear',
+        'axial and shear stress of a metal without hardening in plane stress, up to 200 steps',
+        'closed form (Prandtl and Reuss, docs/foundations/prereg/FD_M01_point.md)',
+        '0.5 % of the yield stress, order 0.9',
+        'fast',
+    ),
+    (
+        'strip_with_a_hole_beyond_yield',
+        'external_solver',
+        'test_material_point.py::test_m01_6_calculix',
+        'force on a strip with a hole in plane stress, four displacements up to far beyond yield',
+        'CalculiX 2.21 (ccx) on the same quadrilaterals, CPS4',
+        '2 % (measured 0.7 %)',
+        'fast',
+    ),
 )
 BENCHMARKS: tuple[Benchmark, ...] = tuple(Benchmark(r[0], r[1], T + r[2], *r[3:])
                                           for r in _BENCHMARK_ROWS)

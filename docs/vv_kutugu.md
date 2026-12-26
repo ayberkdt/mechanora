@@ -2,7 +2,7 @@
 
 `tests/toporlogy/test_catalog_ledger.py` bu kütüğü toplanan testlerle karşılaştırır: her xfail strict (XPASS koşuyu kırar), kütük toplanan strict xfail listesiyle ve test kaynaklarındaki atlama noktalarıyla birebir aynı. Beklenen başarısızlık PASS sayılmaz; atlanan bir arka ucun testi NOT VERIFIED'dır. Yeniden üretim: `python tests/toporlogy/test_catalog_ledger.py --write`.
 
-Toplam 180 strict xfail (34 tanesi yavaş pakette), 48 atlama noktası.
+Toplam 182 strict xfail (34 tanesi yavaş pakette), 49 atlama noktası.
 
 Risk düzeyleri: **low** ölçüt ya da kontrolün kendisi; kod sonucu başka testle doğrulanmış; **medium** açıklanmamış sayısal fark ya da referans yeniden üretilemiyor; **high** kullanıcıya görünen sessiz kabul (yanlış sonuç üretebilir).
 
@@ -190,6 +190,8 @@ Risk düzeyleri: **low** ölçüt ya da kontrolün kendisi; kod sonucu başka te
 | `test_structure.py::test_c01_1_displacements_as_registered` | pre-registered check failed (flaw of the check) | fem.structure (CPU) | aynı yapının iki kuruluşundan gelen yer değiştirmeler 1,7e-11 ayrılıyor, istenen 1e-12; sınır sistemin koşul sayısını hesaba katmamıştı | low | yerine geçen ölçüt C01-1b: bir çözümün öteki sistemdeki geriye dönük hatası (2e-16); bu satır kayıt olarak kalır | docs/foundations/prereg/FD_C01_structure.md | — |
 | `test_element_checks.py::test_c02_2_t3_on_the_registered_meshes[plane stress]` | pre-registered check failed (flaw of the check) | fem.element_checks, T3 (CPU) | bu çözümde T3 elemanının mertebesi kenar başına 4, 8, 16 hücrede görünmüyor: yer değiştirme 1,67, enerji 0,84; istenen 2 ve 1, pay 0,2 | low | ağ dizisi 16, 24, 32 oldu ve mertebe orada var; kayıtlı dizi beklenen başarısızlık olarak kalır | docs/foundations/prereg/FD_C02_elements.md | — |
 | `test_element_checks.py::test_c02_2_t3_on_the_registered_meshes[plane strain]` | pre-registered check failed (flaw of the check) | fem.element_checks, T3 (CPU) | bu çözümde T3 elemanının mertebesi kenar başına 4, 8, 16 hücrede görünmüyor: yer değiştirme 1,63, enerji 0,82; istenen 2 ve 1, pay 0,2 | low | ağ dizisi 16, 24, 32 oldu ve mertebe orada var; kayıtlı dizi beklenen başarısızlık olarak kalır | docs/foundations/prereg/FD_C02_elements.md | — |
+| `test_material_point.py::test_m01_4_the_registered_path_back` | pre-registered check failed (flaw of the check) | core.constitutive.drive_material_point, FiniteJ2Hencky (CPU) | kayıtlı yolda ortalama gerilme akma gerilmesinin altı katı ve pekleşme modülünden büyük; aynı nominal gerilmeye iki şekil değiştirme karşılık geliyor ve sürücü ötekini buluyor (ikisi de 1e-8 dengede) | low | hacmi değişmeyen yol ve 20 GPa pekleşmeyle gidiş dönüş 1e-6 içinde; iki çözüm ayrı bir testte gösteriliyor; bu satır kayıt olarak kalır | docs/foundations/prereg/FD_M01_point.md | — |
+| `test_material_point.py::test_m01_6_thin_slab` | pre-registered check failed | core.plane_stress.PlaneStress ve fem.mesh.history (CPU) | ince katı dilim ile düzlem gerilme kuvveti %0,63 ayrı, istenen %0,5: katı hücre düzleme dik gerilmeyi noktada değil hücre ortalamasında sıfırlıyor | low | fark hücre boyuyla azalıyor (%1,04, %0,63, %0,24), kalınlıkla değişmiyor (test_m01_6b); CalculiX dilimle %0,03 içinde aynı | docs/foundations/prereg/FD_M01_point.md | — |
 
 ## 2. Atlama noktaları
 
@@ -243,3 +245,4 @@ Risk düzeyleri: **low** ölçüt ya da kontrolün kendisi; kod sonucu başka te
 | test_mesh_model.py | `@pytest.mark.skipif(CCX is None, reason="CalculiX (ccx) not installed")` | CalculiX (ccx, sistem paketi) | BC11: mesnet, yapıştırma, ağırlık, basınç ve sıcaklıkla yer değiştirme ve tepkiler | NOT VERIFIED |
 | test_ykn_contracts.py | `pytest.importorskip("ykn")` | ykn | YK4: YKN bütün sözleşmeleri ve kuramları okur; bir iddia gösterilmiş, açık ve çelişmiş duruma doğru geçer | NOT VERIFIED |
 | test_element_checks.py | `pytest.importorskip("skfem")` | scikit-fem (dev extra) | C02-5: yedi hücrenin rijitliği ve yer değiştirmesi scikit-fem ile (science/benchmarks/C02-other-code.yaml) | NOT VERIFIED |
+| test_material_point.py | `@pytest.mark.skipif(cx.CCX is None, reason="CalculiX (ccx) is not installed")` | CalculiX (ccx) | M01-6: akmanın ötesinde delikli şerit, düzlem gerilme, CPS4 ile kuvvet | NOT VERIFIED |

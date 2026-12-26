@@ -25,8 +25,9 @@ class LawCapabilities:
     """``planes``: 3d, strain, stress as the law answers them; ``wrapped_stress``: plane stress through
     :class:`~toporlogy.core.plane_stress.PlaneStress`; ``needs``: "time", "temperature"; ``physical``: parameters in
     physical units, no scaling with the modulus of an element; ``conservative``; ``memory``: its state fields;
-    ``energy`` and ``dissipation`` are given; ``symmetric``: the tangent of the given strain is symmetric;
-    ``derivative`` of an update: equations | tangent | differences
+    ``energy`` and ``dissipation`` are given; ``symmetric``: the tangent was symmetric after a step of the given strain
+    and after a second one in another direction (one step alone does not show it: a back stress along the flow keeps the
+    symmetry); ``derivative`` of an update: equations | tangent | differences
     (:func:`~toporlogy.core.update_derivative.derivative_method`)."""
 
     name: str
@@ -43,10 +44,10 @@ class LawCapabilities:
     derivative: str
 
 
-def _ask(law: Any, strain: np.ndarray, plane: str, step: TimeStep | None) -> MaterialResponse:
+def _ask(law: Any, strain: np.ndarray, plane: str, step: TimeStep | None, state: Any = None) -> MaterialResponse:
     H = strain[None] if plane == "3d" else strain[None, :2, :2]
-    out: MaterialResponse = law.evaluate(Kinematics(H, law.kinematics, plane), None, law.initial_state(1),
-                                         MaterialRequest(energy=True, step=step))
+    out: MaterialResponse = law.evaluate(Kinematics(H, law.kinematics, plane), None, law.initial_state(1)
+                                         if state is None else state, MaterialRequest(energy=True, step=step))
     if not np.isfinite(out.stress).all():
         raise ArithmeticError("the stress is not finite")
     return out
@@ -79,13 +80,17 @@ def capabilities(law: Any, strain: float = 1e-3, duration: float = 1.0, temperat
             return False
         return True
     planes = tuple(p for p in ("3d", "strain", "stress") if answers(law, p))
-    D = r.tangent
-    assert D is not None
+    other = np.array([[0.2, 0.7, -0.3], [0.7, 0.6, 0.4], [-0.3, 0.4, -0.7]])
+    later = None if step is None else TimeStep(step.t_next, step.dt, step.temperature)
+    second = _ask(law, e + strain * other / np.linalg.norm(other), own, later, r.trial_state)
+    skew = 0.0
+    for D in (r.tangent, second.tangent):
+        assert D is not None
+        skew = max(skew, float(np.abs(D - np.swapaxes(D, 1, 2)).max() / np.abs(D).max()))
     return LawCapabilities(
         str(law.name), str(law.kinematics), planes, "3d" in planes and answers(PlaneStress(law), "stress"), needs,
         bool(getattr(law, "physical", False)), bool(law.conservative), tuple(law.state_fields), r.energy is not None,
-        r.dissipation is not None, bool(np.abs(D - np.swapaxes(D, 1, 2)).max() <= 1e-9 * np.abs(D).max()),
-        derivative_method(law))
+        r.dissipation is not None, skew <= 1e-9, derivative_method(law))
 
 
 def suits(law: Any, plane: str, step: bool = False, temperature: bool = False, physical: bool | None = None,

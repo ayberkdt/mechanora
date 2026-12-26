@@ -93,7 +93,8 @@ class PlaneStress:
             H = self._full(kin.grad, y)
             r = self.base.evaluate(Kinematics(H, self.kinematics, "3d"), params, old, ask)
             assert r.tangent is not None
-            big = np.abs(r.tangent).max(axis=(1, 2)) * np.abs(H).max(axis=(1, 2))        # what cancels in a stress
+            size = np.abs(H).max(axis=(1, 2)) + (1.0 if self.finite else 0.0)             # what a stress is formed from
+            big = np.abs(r.tangent).max(axis=(1, 2)) * size
             return r, r.stress[:, out], self.tol * np.abs(r.stress).max(axis=1) + 32.0 * _EPS * big
         x = np.array(committed["through"], float)
         r, g, limit = law(x)
