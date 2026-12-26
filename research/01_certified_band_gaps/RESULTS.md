@@ -58,11 +58,11 @@ Twelve cases (gap above band 2, 3, 4, 5, three starts), three ways to design eac
 | largest P − (lower bound of G) | 0.162 | 0.062 | 0.042 |
 | lower bound of G, median | 0.545 | **0.562** | 0.555 |
 | lower bound of G, mean | 0.582 | 0.588 | 0.581 |
-| better than the column to the left, same, worse | | 7, 2, 3 | 1, 2, 9 |
+| better than the column to the left, same, worse | | 7, 2, 3 | 3, 2, 7 |
 
 *Expected and found:* the edges promise too much in more than a third of the cases; critical wave vectors promise what is there; their designs are better in the median. **By how much has to be said as well:** 0.008 in the median of the differences, 0.05 at best, and worse by up to 0.065 for all three starts above band 5. The start decides more than the wave vectors do. So critical wave vectors make a design honest, and a little better where the edges mislead (bands 2 and 4).
 
-***Bounds do not pay.*** Designing with bounds of the medium instead of its mesh gives a smaller proven gap in 9 of 12 cases, at two to three times the time. By the rule of the protocol it is an expense without a return at 16 x 16 pixels. With 12 x 12 pixels, where the mesh is worse, it won in both starts that were tried (RB2, CR4: 0.515 and 0.536 against 0.493 and 0.506); two starts prove nothing. A design made with critical wave vectors and proven at the end is the recipe.
+***Bounds do not pay.*** Designing with bounds of the medium instead of its mesh gives a smaller proven gap in 7 of 12 cases, the same in 2 and a larger one in 3, at two to three times the time. By the rule of the protocol it is an expense without a return at 16 x 16 pixels. With 12 x 12 pixels, where the mesh is worse, it won in both starts that were tried (RB2, CR4: 0.515 and 0.536 against 0.493 and 0.506); two starts prove nothing. A design made with critical wave vectors and proven at the end is the recipe.
 
 ## E5 — the designs of demonstration D in the medium
 

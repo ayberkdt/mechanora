@@ -16,7 +16,7 @@ Bu klasör, kütüphanenin üstünde kurulan üç araştırma hattının iddiala
 * Kalan adaylar (iki yönlü ve düzgün dalgalar için dördüncü mertebe sınır, toleransla yavaş büyüyen kanıt maliyeti, sınırın kendisini büyüten tasarım) o depo okunmadan yeni sayılmaz.
 * Hat 2 için aynı arama yapılmadı.
 
-**E4.** Sınırın kendisini büyüten tasarım, 12 durumun 9'unda ağa bakarak yapılandan daha dar bir kanıtlı boşluk verdi. Kritik dalga vektörleri tasarımı dürüst yapıyor: kenarlara bakan tasarım 12 durumun 7'sinde fazla vaat ediyor (en çok 0,11), kritik vektörle yapılan hiçbirinde. Ama kazandırdığı boşluk ortancada yalnız 0,008. İncelemenin "doğrulamayı optimizasyonun içine almak" önerisi bu yüzden makalenin taşıyıcısı olamıyor; en ucuz doğru yol, kritik vektörle tasarlayıp sonda kanıtlamak.
+**E4.** Sınırın kendisini büyüten tasarım, ağa bakarak yapılana göre 12 durumun 7'sinde daha dar, 2'sinde aynı, 3'ünde daha geniş bir kanıtlı boşluk verdi. Kritik dalga vektörleri tasarımı dürüst yapıyor: kenarlara bakan tasarım 12 durumun 7'sinde fazla vaat ediyor (en çok 0,11), kritik vektörle yapılan hiçbirinde. Ama kazandırdığı boşluk ortancada yalnız 0,008. İncelemenin "doğrulamayı optimizasyonun içine almak" önerisi bu yüzden makalenin taşıyıcısı olamıyor; en ucuz doğru yol, kritik vektörle tasarlayıp sonda kanıtlamak.
 
 ## İki hattın bu turda gösterdiği
 

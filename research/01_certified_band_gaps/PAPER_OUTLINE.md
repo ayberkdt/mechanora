@@ -2,7 +2,7 @@
 
 Not to be written before the gate "prior art" of [README.md](README.md) is open, and after E4 perhaps not at all in this form.
 
-**What E4 changed.** The plan was a paper on designs that enlarge a proven bound. The bound as an objective does not pay (worse in 9 of 12 cases), and critical wave vectors make designs honest but hardly better. What is left for a paper of its own is the proof: bounds of both edges from one element, a hundred problems instead of tens of thousands, in space as well. Whether that is new depends on PC-90051 and arXiv 2611.32789. If it is not, the material of this line belongs into the methods section of a paper about something else, a cell that was designed, proven and measured.
+**What E4 changed.** The plan was a paper on designs that enlarge a proven bound. The bound as an objective does not pay (worse in 7 of 12 cases, better in 3), and critical wave vectors make designs honest but hardly better. What is left for a paper of its own is the proof: bounds of both edges from one element, a hundred problems instead of tens of thousands, in space as well. Whether that is new depends on PC-90051 and arXiv 2611.32789. If it is not, the material of this line belongs into the methods section of a paper about something else, a cell that was designed, proven and measured.
 
 **Working title:** *Two-sided bounds for the band gaps of elastic pixel media, for all wave vectors, at the cost of a band diagram.* The title in the review that started this line ("Error-Controlled Full-Brillouin-Zone Band-Gap Verification and Adaptive Topology Optimization of Elastic Metamaterials") promises the verification as new; that cannot be said any more.
 
