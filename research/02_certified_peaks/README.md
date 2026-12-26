@@ -15,7 +15,7 @@
 
 *Experiment P1* ([PROTOCOL.md](PROTOCOL.md), [RESULTS.md](RESULTS.md)): the two designs of DY14 judged as parts. The quiet one is proven to shake at least 31 times less (200 times on its mesh); its second resonance, 5 % above the band on the mesh of the design, lies inside the band in the part; and the bound is ten times too large where a mode in the band is hardly excited.
 
-Measured (RB4): a rod with 16 pixels along its length has its peaks enclosed within 2 % for loss factors of 0.02 and 0.002 alike, with 10 to 31 solutions of real systems. A cantilever of 32 x 8 pixels: 0.2 % for the first peak, 1.6 % for the second. The same number of 4-node elements as its coarsest grid (8 x 2) is 11 % off at the first peak and does not say so.
+Measured (RB4): a rod with 16 pixels along its length has its peaks enclosed within 2 % for loss factors of 0.02 and 0.002 alike, with 11 to 43 solutions of real systems. A cantilever of 32 x 8 pixels: 0.2 % for the first peak, 1.1 % for the second. The same number of 4-node elements as its coarsest grid (8 x 2) is 11 % off at the first peak and does not say so.
 
 ## What a paper could claim, if the search confirms it
 

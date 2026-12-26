@@ -28,12 +28,14 @@ Nothing of this was run.
 
 ## Result
 
+The numbers of PR11 are those of the last run (`rb4_son_kosu.txt`), after the second repair of RB4; the upper bounds were 0.01 % larger in the first.
+
 First run: 3 of 3 passed (`docs/olcumler/rb5_ilk_kosu.txt`).
 
 | ID | Measured |
 |---|---|
 | PR9 | lower bound 0.08 to 1.1 % below, upper one 0.55 to 1.8 % above the exact largest acceleration |
 | PR10 | frequencies identical, responses equal to 1e-12, force of the patch 3.0 of 3.0 |
-| PR11 | direct calls and files give the same numbers. Beam of 16 x 4 elements, loss factor 0.03: the step says of its mesh that the largest displacement lies between 8298.5 and 8298.7; that of the part lies between 8509.8 and 8602.8. First frequency 0.009837 Hz on the mesh, 0.009659 to 0.009669 Hz for the part |
+| PR11 | direct calls and files give the same numbers. Beam of 16 x 4 elements, loss factor 0.03: the step says of its mesh that the largest displacement lies between 8298.5 and 8298.7; that of the part lies between 8509.8 and 8602.1. First frequency 0.009837 Hz on the mesh, 0.009659 to 0.009669 Hz for the part |
 
 The last row is the reason for the slice: a bound without gaps for the mesh is 2.5 to 3.7 % too low for the part, and nothing in the old report said so.
