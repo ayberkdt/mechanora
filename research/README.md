@@ -1,11 +1,11 @@
 # Araştırma hatları
 
-Bu klasör, kütüphanenin üstünde kurulan üç araştırma hattının iddialarını, ispatlarını, deney protokollerini ve sonuçlarını tutar. Kod `src/toporlogy` altındadır ve her dilimi önce kaydedilmiş, sonra koşulmuştur (`docs/foundations/prereg/RB1` … `RB4`). Buradaki deneyler ise başka bir soruyu sorar: yöntem işe yarıyor mu? İspat ve sonuç dosyaları, makaleye dönüşecekleri için İngilizcedir.
+Bu klasör, kütüphanenin üstünde kurulan üç araştırma hattının iddialarını, ispatlarını, deney protokollerini ve sonuçlarını tutar. Kod `src/toporlogy` altındadır ve her dilimi önce kaydedilmiş, sonra koşulmuştur (`docs/foundations/prereg/RB1` … `RB5`). Buradaki deneyler ise başka bir soruyu sorar: yöntem işe yarıyor mu? İspat ve sonuç dosyaları, makaleye dönüşecekleri için İngilizcedir.
 
 | Hat | Soru | Durum (26 Aralık 2026) | Karar |
 |---|---|---|---|
 | [1. Hata sınırlı bant boşluğu](01_certified_band_gaps/README.md) | Bir hücrenin bant boşluğu bütün yönler ve ortamın kendisi için kanıtlanabilir mi; tasarım bu kanıtla yapılabilir mi? | teori, kod, yedi deney | **ana hat**, ama yenilik kapısı kapalı: aşağıya bakın |
-| [2. Hata sınırlı rezonans tepesi](02_certified_peaks/README.md) | Bir parçanın bir frekans bandındaki en büyük tepkisi, ağ hatası dahil kanıtlanabilir mi? | teori ve kod (RB3, RB4); tasarım yok | **ikinci hat**; bu turda beklenenden ileri gitti |
+| [2. Hata sınırlı rezonans tepesi](02_certified_peaks/README.md) | Bir parçanın bir frekans bandındaki en büyük tepkisi, ağ hatası dahil kanıtlanabilir mi? | teori ve kod (RB3–RB5), ilk deney (P1); bu sınırla tasarım yok | **ikinci hat**; bu turda beklenenden ileri gitti, yenilik araması yapılmadı |
 | [3. Kusurlara dayanıklı göçme](03_imperfect_collapse/README.md) | Göçme olasılığı doğrudan küçültülebilir mi? | yalnız DY21'in temeli | bekliyor; kapı belgesi yazıldı |
 
 ## Ana hattı değiştiren bulgu
@@ -15,6 +15,11 @@ Elastik ortamda bütün dalga vektörleri için kanıtlanmış bant boşluğu ar
 * "İlk kez kanıtlandı" denemez.
 * Kalan adaylar (iki yönlü ve düzgün dalgalar için dördüncü mertebe sınır, toleransla yavaş büyüyen kanıt maliyeti, sınırın kendisini büyüten tasarım) o depo okunmadan yeni sayılmaz.
 * Hat 2 için aynı arama yapılmadı.
+
+## İki hattın bu turda gösterdiği
+
+* **Hat 1:** bölge kenarlarındaki dalgalara bakarak yapılan tasarım, ortamda bulunmayan bir boşluk vaat ediyor; kritik dalga vektörüyle yapılan vaat ettiğini veriyor (E4, [sonuçlar](01_certified_band_gaps/RESULTS.md)).
+* **Hat 2:** DY14'ün sessiz tasarımı kendi ağında ikinci rezonansını bandın %5 üstünde gösteriyordu; parçada bu rezonans **bandın içinde** (P1, [sonuçlar](02_certified_peaks/RESULTS.md)). Aynı deney sınırın zayıf yerini de gösterdi: hemen hiç uyarılmayan bir modda gerçek değerin on katını kanıtlayabiliyor.
 
 ## Kapılar
 
