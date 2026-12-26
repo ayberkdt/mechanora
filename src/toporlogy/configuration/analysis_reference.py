@@ -110,6 +110,9 @@ SAYS: dict[str, dict[str, str]] = {
         "history": "loads that come and go, with laws that yield or stretch far: a `course` for every load case, the "
                    "largest `step` of time and the `smallest` after a step that failed, the times to `report` by name; "
                    "`large`: large displacements",
+        "beyond": "of a `history`: after its last time the other loads stay, the factor of the load `case` is found, "
+                  "and the part is followed over its limit load until a node has moved by `displacement`, in about "
+                  "`points` points",
         "course": "the factor of a load case over time: from 0 to 1 until `ramp`, always there with `hold: true`, or "
                   "straight lines through the pairs `[time, factor]` of `table`",
         "modes": "natural frequencies: `modes: 4`, or with `under` a load case or combination that acts all the time; "

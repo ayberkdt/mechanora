@@ -341,8 +341,9 @@ def _history(r: Mapping[str, Any]) -> str:
     """Curves of the steps, the states of the report, and every step in a table."""
     if "history" not in r:
         return ""
-    h = r["history"]
-    log = h["log"]
+    h, b = r["history"], r["history"]["beyond"]
+    every = h["log"]
+    log = every if b is None else [q for q in every if q["t"] <= b["start"]]
     t, u = [q["t"] for q in log], [q["displacement"] for q in log]
     curves = _curve("Largest displacement", "time", [0.0, *t], [0.0, *u])
     curves += _curve("Largest von Mises stress in a point of a cell", "time", [0.0, *t],
@@ -350,11 +351,16 @@ def _history(r: Mapping[str, Any]) -> str:
     if any(q["plastic strain"] for q in log):
         curves += _curve("Largest equivalent plastic strain", "time", [0.0, *t],
                          [0.0, *(q["plastic strain"] or 0.0 for q in log)])
+    if b is not None:
+        curves += _curve(f"Factor of {b['case']}, beyond t = {_n(b['start'])} as it was found", "largest displacement",
+                         [0.0, *(q["displacement"] for q in every)], [0.0, *b["factors"]])
     states = [[_e(k), _n(c["time"]), _n(c.get("largest plastic strain")), _n(c["work"]["loads"]
               + c["work"]["supports"]), _n(c["work"]["stored"]), _n(c["work"]["dissipated"]),
               f"{100 * c['energy imbalance']:.1f} %"] for k, c in r["cases"].items()]
     steps = [[_n(q["t"]), str(q["iterations"]), str(q["rejected"]), f"{q['residual']:.0e}", _n(q["displacement"]),
-              _n(q["von Mises"]), _n(q["plastic strain"])] for q in log]
+              _n(q["von Mises"]), _n(q["plastic strain"])] for q in every]
+    if b is not None:
+        steps = [[*row, _n(f)] for row, f in zip(steps, b["factors"], strict=True)]
     end = "" if h["stopped"] is None else (f"<p class=bad>The history ends at t = {_n(t[-1])}, before its last time: "
                                            f"{_e(h['stopped'])}.</p>")
     text = ("<p class=dim>Time puts the loads in order. Work: of loads and supports since the start. Difference: work "
@@ -362,9 +368,10 @@ def _history(r: Mapping[str, Any]) -> str:
             "time steps.</p>")
     return _card("Load history", f"{end}<div class=curves>{curves}</div>" + _table(
         ["state", "time", "largest plastic strain", "work", "stored", "dissipated", "difference"], states,
-        (1, 2, 3, 4, 5, 6)) + text + f"<details><summary>All {len(log)} steps</summary>" + _table(
+        (1, 2, 3, 4, 5, 6)) + text + f"<details><summary>All {len(every)} steps</summary>" + _table(
         ["time", "iterations", "made shorter", "residual", "largest displacement", "largest von Mises stress",
-         "largest plastic strain"], steps, (0, 1, 2, 3, 4, 5, 6)) + "</details>")
+         "largest plastic strain", *([] if b is None else [f"factor of {_e(b['case'])}"])], steps,
+        tuple(range(7 + (b is not None)))) + "</details>")
 
 
 def _heat(r: Mapping[str, Any]) -> str:

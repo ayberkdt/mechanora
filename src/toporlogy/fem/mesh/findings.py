@@ -18,7 +18,7 @@ from toporlogy.fem.mesh.quality import quality_from_nodes
 
 if TYPE_CHECKING:
     from toporlogy.fem.mesh.model import ElasticModel, ModelSolution
-    from toporlogy.fem.mesh.part_history import HistorySolution
+    from toporlogy.fem.mesh.part_history import HistorySolution, Path
 
 __all__ = ["Finding", "check_history", "check_mesh", "check_model", "check_solution"]
 
@@ -122,9 +122,40 @@ def check_solution(solution: ModelSolution, yield_stress: Sequence[float | None]
     return out
 
 
+def _given(s: HistorySolution) -> list[dict[str, Any]]:
+    """The steps of a history under the loads that were given over time."""
+    b = s.beyond
+    return s.log if b is None else [q for q in s.log if q["t"] <= b.start]
+
+
+def _beyond(b: Path) -> list[Finding]:
+    """What the path after the last time of the loads has shown."""
+    if b.limit is not None:
+        text = (f"the part carries {b.limit:.5g} times {b.case!r}, its limit load; after that the load falls, to "
+                f"{b.lowest:.5g} times at the least, and the path ends at {b.last:.5g} times")
+    elif b.still:
+        text = (f"the part carries {b.last:.5g} times {b.case!r}: from there on the displacements grow and the load "
+                "does not")
+    elif b.names:
+        text = (f"the load grows up to the end of the path, to {b.last:.5g} times {b.case!r}: no limit load before "
+                "that")
+    else:
+        text = f"the path beyond the last time was not followed: {b.why}"
+    if b.why and b.names:
+        text += f". The path ends early: {b.why}"
+    out = [Finding("warning" if b.why else "note", "limit_load", text)]
+    if b.branch is not None:
+        out.append(Finding("warning", "branch", f"at {b.branch:.5g} times {b.case!r} the tangent has more negative "
+                           "eigenvalues than the turns of the load explain: another path begins near there, and a "
+                           "real part gives way along it. An imperfection in the shape in which the part buckles leads "
+                           "there"))
+    return out
+
+
 def _end_of(s: HistorySolution) -> str:
     """What the end of a history that stopped looks like: a limit load, or steps that are too large."""
-    t, u = np.array([0.0, *(q["t"] for q in s.log)]), np.array([0.0, *(q["displacement"] for q in s.log)])
+    log = _given(s)
+    t, u = np.array([0.0, *(q["t"] for q in log)]), np.array([0.0, *(q["displacement"] for q in log)])
     if len(t) < 4:
         return "A load that the part cannot carry ends like this, and steps that are too large, too"
     speed = np.abs(np.diff(u)) / np.diff(t)
@@ -141,8 +172,10 @@ def check_history(s: HistorySolution) -> list[Finding]:
     unstable states, a stress that was larger between the times of the report, cells that lock in plastic flow."""
     m, out = s.model, []
     if s.stopped:
-        out.append(Finding("error", "history", f"the history ends at t = {s.log[-1]['t']:.6g}, before its last time: "
-                           f"{s.stopped}. Nothing is known about later times. " + _end_of(s)))
+        out.append(Finding("error", "history", f"the history ends at t = {_given(s)[-1]['t']:.6g}, before its last "
+                           f"time: {s.stopped}. Nothing is known about later times. " + _end_of(s)))
+    if s.beyond is not None:
+        out += _beyond(s.beyond)
     for quantity, (t, x) in s.left().items():
         why = "small strains and rotations; history.large: true is for larger ones" if quantity in (
             "rotation", "strain") else "the range of the law"
@@ -153,12 +186,12 @@ def check_history(s: HistorySolution) -> list[Finding]:
             out.append(Finding("warning", "energy", f"{name!r}: the work of the loads and the energies of the material "
                                f"differ by {100 * w:.0f} % of the work, an error of the time steps; smaller steps make "
                                "it smaller"))
-        if state.negative:
+        if state.negative and (s.beyond is None or name not in s.beyond.names):
             out.append(Finding("warning", "unstable", f"{name!r}: the equilibrium is unstable under these loads "
                                f"({state.negative} negative eigenvalue(s) of the tangent); a real part would have "
                                "left it already"))
     seen = {s.states[name].t: q["von Mises"] for name in s.names for q in s.log if q["t"] == s.states[name].t}
-    top = max(s.log, key=lambda q: q["von Mises"])
+    top = max(_given(s), key=lambda q: q["von Mises"])
     if seen and top["von Mises"] > 1.02 * max(seen.values()):
         out.append(Finding("note", "between", f"the stress was largest at t = {top['t']:.4g} (von Mises "
                            f"{top['von Mises']:.4g} in a point of a cell), which is not a time of the report; limits "

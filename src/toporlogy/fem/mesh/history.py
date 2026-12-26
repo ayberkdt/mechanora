@@ -59,7 +59,8 @@ equilibrium next to the last one, or Newton's method goes round in circles betwe
 test the grips move on slowly, the damage runs and the load drops. A law with a ``viscosity`` does the same here: the
 displacement of the load, qᵀu, grows by 0.2 % and is held there, and the damage goes on in steps whose time grows from
 a small part of the viscosity to a full unit, until the law holds again. ``FollowedPath.jumps`` lists the points where
-this happened.
+this happened. :meth:`HistoryProblem.beyond` does the same for the conditions, the pressures and the large displacements
+of a whole part, by arc length (``docs/foundations/prereg/FD_S04_beyond.md``).
 
 Finite strain (ASM task FE-A slice; ``docs/foundations/prereg/ASM_FEA_finite_history.md``): a model with
 ``kinematics == "finite"`` and physical parameters (``physical = True``; the unit-modulus NeoHooke and SVK stay with
@@ -102,7 +103,7 @@ import math
 import time
 import warnings
 from collections.abc import Callable, Mapping, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Any
 
 import numpy as np
@@ -118,7 +119,8 @@ from toporlogy.fem.mesh.linear import Factorization, smallest_ordered
 from toporlogy.fem.mesh.mesh import Mesh
 from toporlogy.fem.mesh.quadrature import QuadratureRule, rule, symmetric_rule
 from toporlogy.fem.mesh.reference import get
-from toporlogy.solvers.continuation import (ContinuationError, ContinuationPoint, displacement_control, load_control)
+from toporlogy.solvers.continuation import (DENSE_UP_TO, ArcLengthSettings, ContinuationError, ContinuationPoint,
+                                            arc_length, displacement_control, load_control)
 from toporlogy.solvers.diagnostics import StepCost, TangentCheck, tangent_check
 from toporlogy.solvers.newton import LinearSolveFailure, Linearization, NewtonSettings, StepRecord, newton
 from toporlogy.solvers.ordering import MeshOrder
@@ -347,6 +349,92 @@ class _StepProblem:
 
     def solve(self, lin: Linearization, rhs: np.ndarray) -> np.ndarray:
         return self.solve_with(self.assemble(lin), rhs)
+
+
+class _LoadPath:
+    """Equilibrium under λ times one load, with everything else as it is, for
+    :func:`toporlogy.solvers.continuation.arc_length`. The factor of the tangent at an accepted point serves the next
+    predictor and counts the negative eigenvalues there."""
+
+    def __init__(self, hp: HistoryProblem, on: _Through, f: np.ndarray, q: np.ndarray, followers: Sequence[Any],
+                 pushes: Sequence[Any], free_strain: Any, dt: float, tol: float) -> None:
+        self.hp, self.on, self.f, self.q, self.dt, self.tol = hp, on, f, q, dt, tol
+        self.followers, self.pushes, self.free_strain = list(followers), list(pushes), free_strain
+        self.cost, self.since = StepCost(), StepCost()                                     # of the path, of the step
+        self.load = self._push(hp.u)
+        self.last: Linearization | None = None
+        self.watch: Callable[[float, float, StepResult], None] = lambda t, lam, r: None
+
+    def in_units_of(self, size: float) -> None:
+        """λ = 1 is ``size`` times the load from now on."""
+        self.q, self.load = size * self.q, size * self.load
+        self.pushes = [(facets, size * p) for facets, p in self.pushes]
+
+    def _push(self, u: np.ndarray) -> np.ndarray:
+        """Forces on the unknowns for λ = 1 on the body displaced by ``u``."""
+        q, hp = self.q, self.hp
+        if self.pushes:
+            q = q + np.concatenate([follower_loads(hp.mesh, u[:hp.ndof], self.pushes, hp.thickness)[0],
+                                    np.zeros(hp.extra)])
+        return self.on.down(q)
+
+    def _step(self) -> TimeStep:
+        return TimeStep(self.hp.times[-1] if self.hp.times else 0.0, self.dt)
+
+    def linearize(self, x: np.ndarray, lam: float) -> Linearization:
+        pushes = [*self.followers, *((facets, lam * p) for facets, p in self.pushes)]
+        by = _StepProblem(self.hp, self._step(), self.f + lam * self.q, self.on, True, self.since, self.tol, pushes,
+                          self.free_strain)
+        lin = by.linearize(x)
+        size = max(float(lin.matrix.max()), -float(lin.matrix.min()))
+        self.last = Linearization(lin.residual, None, size, None, {
+            "lin": lin, "by": by, "load": self._push(lin.aux[0]) if self.pushes else self.load})
+        return self.last
+
+    def load_at(self, lin: Linearization) -> np.ndarray:
+        return np.asarray(lin.aux["load"])
+
+    def _factor(self, lin: Linearization) -> Factorization:
+        a = lin.aux
+        if "why" in a:
+            raise LinearSolveFailure(a["why"])
+        if "factor" not in a:
+            K = a["by"].assemble(a["lin"])
+            if self.on.n < DENSE_UP_TO:                                          # for a predictor where K is singular
+                lin.matrix = self.on.block(K)
+            t0 = time.perf_counter()
+            try:
+                a["factor"] = self.hp._on(K, self.on, 1)
+            except RuntimeError as e:
+                a["why"] = str(e)
+                raise LinearSolveFailure(str(e)) from e
+            self.since.factorized(a["factor"].report, time.perf_counter() - t0)
+        out: Factorization = a["factor"]
+        return out
+
+    def solve(self, lin: Linearization, rhs: np.ndarray) -> np.ndarray:
+        f = self._factor(lin)
+        t0 = time.perf_counter()
+        x = np.asarray(f.solve(np.asarray(rhs, float)))
+        self.since.solve_s += time.perf_counter() - t0
+        if not np.isfinite(x).all():
+            raise LinearSolveFailure("the solution is not finite")
+        return x
+
+    def accepted(self, x: np.ndarray, lam: float, rec: StepRecord) -> None:
+        hp, lin, step = self.hp, self.last, self._step()
+        assert lin is not None
+        aux = lin.aux["lin"].aux
+        try:
+            negative = self._factor(lin).report.negative
+        except LinearSolveFailure:
+            negative = None
+        outside = () if hp.on_outside == "ignore" else hp._outside(aux[0], aux[1], step)
+        cost, self.since = self.since, StepCost()
+        self.cost.add(cost)
+        scale = float(np.linalg.norm(self.load))
+        self.watch(step.t_next, lam, hp._accept(step, aux, self.on, True, "arc length", rec, scale, cost, negative,
+                                                outside))
 
 
 class _PathProblem:
@@ -908,11 +996,19 @@ class HistoryProblem:
         if rec.residuals[-1] > tol:
             rec.notes.append(f"accepted at the rounding level: the residual is {rec.residuals[-1]:.1e} of the largest "
                              f"force and {rec.backward_errors[-1]:.1e} of |K| |u|")
-        u, r, fint, res, _, f = out.lin.aux
+        u, r, _, res, _, _ = out.lin.aux
         outside = () if self.on_outside == "ignore" else self._outside(u, r, step)
         if outside and self.on_outside == "stop":
             raise self._rejected(step, "outside the range of validity: " + "; ".join(map(str, outside)), rec, cost)
         negative = self._negative(prob.assemble(out.lin), on, cost) if stability else None
+        done = self._accept(step, out.lin.aux, on, en, kind, rec, prob.scale, cost, negative, outside)
+        return done if conditions is not None else replace(done, reactions=res[pd].copy())
+
+    def _accept(self, step: TimeStep, aux: tuple[Any, ...], on: _Free | _Through, energy: bool, kind: str,
+                rec: StepRecord, scale: float, cost: StepCost, negative: int | None, outside: tuple[Excess, ...]
+                ) -> StepResult:
+        """Commit a state that is in equilibrium: the material, the displacements, the time, the last increment."""
+        u, r, fint, res, _, f = aux
         self.store.set_trial(r.trial_state)
         self.store.commit()
         old = self._last
@@ -924,14 +1020,66 @@ class HistoryProblem:
         self.cost.add(cost)
         diag = {k: np.asarray(v).reshape(self.ne, self.nq) for k, v in r.diagnostics.items()
                 if np.asarray(v).size == self.ne * self.nq}
-        if en:                                                               # stored energy and dissipation per point
+        if energy:                                                           # stored energy and dissipation per point
             for name, val in (("energy", r.energy), ("dissipation", r.dissipation)):
                 if val is not None and name not in diag:
                     diag[name] = np.asarray(val).reshape(self.ne, self.nq).copy()
         self._say(outside, step.t_next)
-        return StepResult(u.copy(), r.stress.reshape(self.ne, self.nq, self.k).copy(),
-                          (res[pd] if conditions is None else res).copy(), rec.iterations,
-                          rec.residuals[-1] * prob.scale, diag, kind, rec, cost, negative, outside, f.copy())
+        return StepResult(u.copy(), r.stress.reshape(self.ne, self.nq, self.k).copy(), res.copy(), rec.iterations,
+                          rec.residuals[-1] * scale, diag, kind, rec, cost, negative, outside, f.copy())
+
+    def moves(self, grows: np.ndarray, pushes: Sequence[Any], conditions: tuple[Any, np.ndarray, np.ndarray],
+              dt: float) -> np.ndarray:
+        """The direction (n_total,) in which the unknowns begin to move from the last state when the load of
+        :meth:`beyond` begins to grow."""
+        on = _Through(conditions[0], np.asarray(conditions[1], np.int64), np.asarray(conditions[2], float))
+        prob = _LoadPath(self, on, np.zeros(self.n_total), np.asarray(grows, float), (), pushes, None, dt, 1.0)
+        z = prob.solve(prob.linearize(self.u[on.free], 0.0), prob.load)
+        self.store.rollback()
+        self.cost.add(prob.since)
+        return np.asarray(on.T @ z)
+
+    def beyond(self, grows: np.ndarray, factor: float, first: float, stop: Callable[[np.ndarray, float], bool],
+               watch: Callable[[float, float, StepResult], None], dt: float,
+               conditions: tuple[Any, np.ndarray, np.ndarray], f_ext: np.ndarray | None = None,
+               pushes: Sequence[Any] = (), followers: Sequence[Any] = (), free_strain: Any = None,
+               tol: float = 1e-9, max_points: int = 400) -> FollowedPath:
+        """From the last state on with the factor λ of one load as an unknown, by arc length
+        (:func:`toporlogy.solvers.continuation.arc_length`), so that the path goes over the largest load and down
+        behind it. λ multiplies the nodal forces ``grows`` and the pressures ``pushes`` that follow their faces;
+        ``factor`` is its present value. The rest of the arguments of :meth:`step` stays: ``f_ext``, ``followers``,
+        ``conditions``, ``free_strain``. No step moves the unknowns by more than ``first`` (Euclidean norm). Every
+        point commits the material and lets ``dt`` go by, which a law without a rate does not notice.
+        ``watch(t, λ, result)`` sees every point; ``stop(u, λ)`` ends the path."""
+        on = _Through(conditions[0], np.asarray(conditions[1], np.int64), np.asarray(conditions[2], float))
+        base = np.zeros(self.n_total) if f_ext is None else np.asarray(f_ext, float)
+        prob = _LoadPath(self, on, base, np.asarray(grows, float), followers, pushes, free_strain, dt, tol)
+        one = float(np.linalg.norm(prob.load))
+        if one == 0.0:
+            raise ValueError("beyond: this load does nothing to the unknowns")
+        now = 0.0 if self._last is None else float(np.linalg.norm(on.down(self._last.f)))
+        size = max(abs(factor), now / one) or 1.0                       # λ counts in forces that are there already
+        prob.in_units_of(size)
+        prob.watch = lambda t, lam, r: watch(t, size * lam, r)
+        path = FollowedPath(False)
+        told: list[bool] = []
+
+        def end(x: np.ndarray, lam: float) -> bool:
+            told[:] = [bool(stop(self.u, size * lam))]
+            return told[0]
+        settings = ArcLengthSettings(first, max_steps=max_points, rtol=tol, eta_tol=_ROUNDING)
+        try:
+            points = arc_length(prob, self.u[on.free], factor / size, settings, end)
+        except ContinuationError as e:
+            points, path.reason = e.path, str(e)
+        path.ok = bool(told and told[0])
+        if not path.ok and not path.reason:
+            path.reason = f"{max_points} points are not enough"
+        path.factor = size * points.lam
+        path.control = np.cumsum([0.0, *(p.ds for p in points.points[1:])])
+        path.rejected, path.cost = points.rejected, prob.cost
+        self.store.rollback()
+        return path
 
     def follow(self, load: Any, control: Any, targets: Sequence[float], held: Any = (), factor: float = 0.0,
                tol: float = 1e-9, max_iter: int = 25, max_bisections: int = 12, max_jumps: int = 100,

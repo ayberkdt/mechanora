@@ -17,8 +17,8 @@ the temperature. Otherwise, and where the largest stress still grows with every 
 
 **Histories.** With a section ``history`` the states at the times of its report take the place of the load cases.
 ``results.json`` has every step with its iterations, the largest displacement, stress and plastic strain, the reactions
-and the energies, ``history.csv`` has the same as a table. A limit is judged at the times of the report only. If the
-history ends early, a limit that is kept so far is ``UNVERIFIED``.
+and the energies, ``history.csv`` has the same as a table. A limit is judged at the times of the report only, not at
+the states beyond them. If the history ends early, a limit that is kept so far is ``UNVERIFIED``.
 
 **Digests.** ``results.json`` holds the digest of the file and, for every load case, of the part and the loads that its
 numbers belong to (:meth:`~toporlogy.fem.mesh.model.ElasticModel.case_digests`); a combination has one of its factors
@@ -407,6 +407,9 @@ class Outcome:
                 "iterations": sum(q["iterations"] for q in h.log), "rejected": sum(q["rejected"] for q in h.log),
                 "times": {k: s.t for k, s in h.states.items()},
                 "factors at the end": {k: c(h.log[-1]["t"]) for k, c in zip(h.part.cases, h.part.courses, strict=True)},
+                "beyond": None if h.beyond is None else {
+                    **{k: v for k, v in vars(h.beyond).items() if k != "names"}, "states": list(h.beyond.names),
+                    "factors": [h.part.courses[h.part.cases.index(h.beyond.case)](q["t"]) for q in h.log]},
                 "log": [{**q, "outside": [str(x) for x in q["outside"]],
                          **{k: None if q[k] != q[k] else q[k] for k in ("stored", "dissipated")}} for q in h.log]}
 
@@ -557,7 +560,7 @@ class Outcome:
         what = q["stress"] if kind == "line" else q[kind]
         allowed, sign = q["upper"] / q["safety"], {"max_principal": 1.0, "min_principal": -1.0}.get(what)
         worst: tuple[float, float, str, Any, Any] | None = None
-        asked = q.get("cases") or self.solution.names
+        asked = q.get("cases") or self._judged()
         if not set(asked) & set(self.solution.names):                               # the history ended before them
             return {"what": NAMES.get(what, f"{kind} {what}"), "value": None, "limit": q["upper"],
                     "safety": q["safety"], "uncertainty": 0.0, "reserve": None, "verdict": "UNVERIFIED",
@@ -608,7 +611,7 @@ class Outcome:
         """A limit on the index of failure: every place against the strengths of its own material."""
         s, kind, safety = self.solution, q["failure"], float(q["safety"])
         assert s is not None
-        asked = q.get("cases") or s.names
+        asked = q.get("cases") or self._judged()
         out: dict[str, Any] = {"what": f"index of failure ({FAILS[kind]})", "value": None, "limit": 1.0,
                                "safety": safety, "uncertainty": 0.0, "reserve": None, "verdict": "UNVERIFIED",
                                "case": ", ".join(asked), "at": None, "why": ""}
@@ -638,6 +641,11 @@ class Outcome:
             verdict = "UNVERIFIED"
         return {**out, "value": value, "uncertainty": unsure, "case": case, "at": at, "verdict": verdict,
                 "reserve": 1.0 / (value * safety) if value > 0.0 else None}
+
+    def _judged(self) -> list[str]:
+        """The states that a limit is about if it names none."""
+        h, names = self.history, [] if self.solution is None else self.solution.names
+        return [n for n in names if h is None or h.beyond is None or n not in h.beyond.names]
 
     def _grows(self, q: Mapping[str, Any]) -> bool:
         """The stress of this limit has no finite value: its place was watched and grew, or it is the whole part."""
@@ -804,7 +812,7 @@ def run_analysis(a: Analysis, say: Callable[[str], None] = lambda s: None) -> Ou
             model, crooked = _crooked(a, model)
         h = a.spec["history"]
         solution = None if not loaded else model.solve(s["method"]) if h is None else a.part_history(model).run(
-            a.courses(), h["step"], h["report"], h["smallest"])
+            a.courses(), h["step"], h["report"], h["smallest"], beyond=a.beyond())
     if solution is not None and a.spec["combinations"]:
         solution = solution.combined(a.spec["combinations"])
     n, under = a.spec["modes"], a.spec["modes_under"]
@@ -879,8 +887,12 @@ def history_rows(r: Mapping[str, Any]) -> list[list[Any]]:
     names = list(log[0]["reactions"])
     n = len(log[0]["reactions"][names[0]]) if names else 0
     parts = ["Fx", "Fy", "Mz"] if n == 3 else ["Fx", "Fy", "Fz", "Mx", "My", "Mz"]
-    return [head + [f"{name} {p}" for name in names for p in parts[:n]],
-            *([q[k] for k in plain] + [v for name in names for v in q["reactions"][name]] for q in log)]
+    b = r["history"]["beyond"]
+    found: list[list[float]] = [[] for _ in log] if b is None else [[v] for v in b["factors"]]
+    return [head + [f"{name} {p}" for name in names for p in parts[:n]] + ([] if b is None else
+                                                                           [f"factor of {b['case']}"]),
+            *([q[k] for k in plain] + [v for name in names for v in q["reactions"][name]] + f
+              for q, f in zip(log, found, strict=True))]
 
 
 def check(file: str | Path, say: Callable[[str], None] = print) -> int:
@@ -926,9 +938,15 @@ def describe(r: Mapping[str, Any]) -> list[str]:
         out.append(f"deviation from the drawing: {q['size']:g} in the shape {q['shape']} in which {q['case']} buckles "
                    f"the straight part at {q['factor']:.5g} times the load")
     if "history" in r:
-        h = r["history"]
+        h, b = r["history"], r["history"]["beyond"]
+        end = h["log"][-1]["t"] if b is None else b["start"]
         out.append(f"history: {h['steps']} steps, {h['iterations']} iterations, {h['rejected']} step(s) made shorter"
-                   + ("" if h["stopped"] is None else f"; ends at t = {h['log'][-1]['t']:.6g}, before its last time"))
+                   + ("" if h["stopped"] is None else f"; ends at t = {end:.6g}, before its last time"))
+        if b is not None:
+            out.append(f"beyond t = {b['start']:.6g}: " + (
+                f"the limit load is {b['limit']:.6g} times {b['case']}" if b["limit"] is not None else
+                f"{b['case']} stands still at {b['last']:.6g} times" if b["still"] else
+                f"no limit load up to {b['last']:.6g} times {b['case']}") + f"; the path ends at {b['last']:.6g} times")
     if r["cases"]:
         out.append(f"{'state' if 'history' in r else 'load case':<20} {'displacement':>13} {'von Mises':>11} "
                    f"{'spread':>7} {'error':>7}  place of the stress")

@@ -22,6 +22,7 @@ A run writes a folder with `report.html` (the deformed part to turn and to point
 | [`rubber_bush.yaml`](rubber_bush.yaml) | rubber with large strains, a pressure that turns with its walls: a `history` with `large` | 668 T6 | passes |
 | [`strut.yaml`](strut.yaml) | slender strut with holes and a guided end: buckling factors, natural frequencies while the load acts, a limit on both | 2 142 T10 | passes; buckles at 3.6 times its load |
 | [`crooked_strut.yaml`](crooked_strut.yaml) | steel strut that is 1 mm crooked: a `history` with large displacements and yielding up to 1.5 times its load | 200 Q9 | passes |
+| [`clicker.yaml`](clicker.yaml) | flat arch of spring steel that clicks: its limit load, the load that is left behind it, its new shape (`beyond` in a `history`) | 826 T6 | passes |
 | [`clamp.yaml`](clamp.yaml) | brittle frame with a strength in tension and another one in compression: index of failure after Mohr and Coulomb; mesh refined | 575 T6 | passes, reserve factor 1.18 |
 | `nafems_*.yaml` | five public benchmarks with known answers: LE1, LE10, LE11, FV32, T4 ([results](../../docs/foundations/prereg/GA10_benchmarks.md)) | 233 to 5 382 | within 0.05 to 1.8 % of the converged values |
 
@@ -165,8 +166,9 @@ inside a drawing.
 | `heat` | boundaries, source, reference | see above; `reference`: the temperature without stress |
 | `source` | value, field, region | heat made per volume |
 | `layers` | **height**, n = 1, regions | of an extruded part, from below |
-| `history` | loads, **step**, smallest, **report**, large | loads that come and go, with laws that yield or stretch far: a `course` for every load case, the largest `step` of time and the `smallest` after a step that failed, the times to `report` by name; `large`: large displacements |
+| `history` | loads, **step**, smallest, **report**, large, beyond | loads that come and go, with laws that yield or stretch far: a `course` for every load case, the largest `step` of time and the `smallest` after a step that failed, the times to `report` by name; `large`: large displacements |
 | `course` | ramp, hold, table | the factor of a load case over time: from 0 to 1 until `ramp`, always there with `hold: true`, or straight lines through the pairs `[time, factor]` of `table` |
+| `beyond` | case, **displacement**, points = 40 | of a `history`: after its last time the other loads stay, the factor of the load `case` is found, and the part is followed over its limit load until a node has moved by `displacement`, in about `points` points |
 | `modes` | **number**, under | natural frequencies: `modes: 4`, or with `under` a load case or combination that acts all the time; every material needs `rho` |
 | `buckling` | case, held, modes = 2 | `buckling: [{case: push}]`: factors at which the load `case` (or combination) buckles the part, smallest first, `modes` of them; `held`: a case that acts with its full size from the start |
 | `imperfection` | case, held, shape = 1, **size** | `imperfection: [{case: push, size: 0.5 mm}]`: the part deviates from the drawing by its buckling shape number `shape` under the load `case` (with `held` acting), `size` where it moves most, negative to the other side; for a `history` with `large` |

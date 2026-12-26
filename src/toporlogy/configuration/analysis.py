@@ -55,7 +55,9 @@ time, results and limits are about the times in ``report``, which take the place
     limits: [{strain: plastic, upper: 0.02}, {stress: von_mises, upper: 200 MPa, cases: [unloaded]}]
 
 Time only puts the loads in order. A history that does not converge ends where it is; what comes after that is not
-calculated in another way (:mod:`toporlogy.fem.mesh.part_history`).
+calculated in another way (:mod:`toporlogy.fem.mesh.part_history`), unless the file asks for it: ``beyond: {case: pull,
+displacement: 20}`` goes on after the last time with the factor of that load as an unknown, over the limit load and
+down behind it, until a node has moved by 20 mm. This gives two more states, ``limit of pull`` and ``beyond, pull``.
 
 **Buckling, and vibrations under load.** ``buckling: [{case: push, modes: 3}]`` finds the factors of a load case or a
 combination at which the part buckles; ``held: weight`` names a case that is there all the time with its full size. A
@@ -125,7 +127,7 @@ from toporlogy.fem.mesh.heat_model import HeatModel
 from toporlogy.fem.mesh.kernels import DegenerateElementError, InvertedElementError
 from toporlogy.fem.mesh.mesh import Mesh, box, rectangle
 from toporlogy.fem.mesh.model import PLANES, Elastic, ElasticModel, ModelError, OnMesh, cut_open, interface_facets
-from toporlogy.fem.mesh.part_history import Course, PartHistory
+from toporlogy.fem.mesh.part_history import Beyond, Course, PartHistory
 from toporlogy.fem.mesh.planar import SizeField, TooManyCells, mesh_outline
 from toporlogy.fem.mesh.sections import layer_of, points_through
 from toporlogy.fem.mesh.solid import SweepLayer, extrude, joined, revolve
@@ -258,7 +260,9 @@ _SOLVE = _table(_p("method", "auto", Word(("auto", "direct", "iterative"))), _p(
                 _p("max_cells", 200_000, Number(least=1, whole=True)))
 _COURSE = _table(_p("ramp", None, POSITIVE), _p("hold", None, bool), _p("table", None, Rows(Numbers(2))))
 _HISTORY = _table(_p("loads", None, Table(None, "course")), _p("step", ..., POSITIVE), _p("smallest", None, POSITIVE),
-                  _p("report", ..., Table(POSITIVE, "time")), _p("large", False, bool))
+                  _p("report", ..., Table(POSITIVE, "time")), _p("large", False, bool), _p("beyond", None))
+_BEYOND = _table(_p("case", None, _TEXT), _p("displacement", ..., POSITIVE, _L),
+                 _p("points", 40, Number(least=5, most=1000, whole=True)))
 _MODES = _table(_p("number", ..., Number(least=1, most=MODES, whole=True)), _p("under", None, _TEXT))
 _BUCKLING = _table(_p("case", None, _TEXT), _p("held", None, _TEXT),
                    _p("modes", 2, Number(least=1, most=100, whole=True)))
@@ -302,10 +306,9 @@ RESULTS = {
     "line": _table(_p("line", ..., _LINE, _L), _p("stress", "von_mises", Word(LINE_STRESSES)), _p("name", None, _TEXT)),
 }
 SECTIONS = {"mesh": _MESH, "material": _MATERIAL, "strength": _STRENGTH, "points": _POINT, "heat": _HEAT,
-            "source": _SOURCE,
-            "layers": _LAYER, "history": _HISTORY, "course": _COURSE, "modes": _MODES, "buckling": _BUCKLING,
-            "imperfection": _IMPERFECTION,
-            "solve": _SOLVE, "output": _OUTPUT}
+            "source": _SOURCE, "layers": _LAYER, "history": _HISTORY, "course": _COURSE, "beyond": _BEYOND,
+            "modes": _MODES, "buckling": _BUCKLING, "imperfection": _IMPERFECTION, "solve": _SOLVE,
+            "output": _OUTPUT}
 """Entries without a type."""
 
 
@@ -554,6 +557,11 @@ class Analysis:
             return PartHistory(m, laws, h["large"])
         except ModelError as e:
             raise ConfigError(str(e), "history") from e
+
+    def beyond(self) -> Beyond | None:
+        """What is asked for after the last time of the history."""
+        q = self.spec["history"]["beyond"]
+        return None if q is None else Beyond(q["case"], q["displacement"], q["points"])
 
     def courses(self) -> dict[str, Course]:
         """The factor of every load case over time."""
@@ -1245,6 +1253,15 @@ def _read_history(raw: Mapping[str, Any], out: dict[str, Any], cases: list[str],
         h["loads"][str(name)] = q
     errors += [(f"history.loads.{c}", "is missing: a course for this load case, for example {ramp: 1}")
                for c in cases if c not in h["loads"]]
+    if h.get("beyond") is not None:
+        q = read_mapping(h["beyond"], _BEYOND, "history.beyond", errors)
+        h["beyond"] = q or None
+        if q and q.get("case") is None and len(cases) == 1:
+            q["case"] = cases[0]
+        elif q and q.get("case") is None:
+            errors.append(("history.beyond.case", f"is missing; there are {', '.join(cases) or 'no loads'}"))
+        elif q and q["case"] not in cases:
+            errors.append(("history.beyond.case", f'no load case "{q["case"]}"{suggest(str(q["case"]), cases)}'))
     if out["combinations"]:
         errors.append(("combinations", "states of a history do not add up; give the load cases their courses together"))
     if out["modes"]:

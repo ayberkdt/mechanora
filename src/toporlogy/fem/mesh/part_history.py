@@ -20,6 +20,16 @@ depends on it. No step goes over a kink of a course or over a time that is repor
 halved, down to ``smallest``; if that does not help the history ends there, and the solution says so in ``stopped`` and
 has the states up to that time. Nothing is put in the place of what was not reached.
 
+**Beyond the largest load.** With loads given over time a history ends at the largest load that the part carries.
+``run(..., beyond=Beyond("press", displacement=40.0))`` goes on after the last time (or from where the history ended):
+the other loads stay, the factor of this one is an unknown, and the path is followed by arc length until a node has
+moved that far, over the limit load and down behind it. Two more states come out, the one at the limit load and the last
+one, and :attr:`HistorySolution.beyond` says what was found (:class:`Path`). The limit load is where the factor falls
+for the first time; a part that has snapped into another shape may carry more than that. Every point lets one ``step``
+of time go by; the course of the case has the factors that were found, so that the whole is one history. The path has
+no branches: where the tangent has more negative eigenvalues than the turns of the load explain, another path begins,
+and a real part would take that one; a deviation from the drawing leads there.
+
 **Large displacements** (``large=True``): laws of finite strain, equilibrium of the deformed part. Regions without a law
 have S = D E (Saint Venant–Kirchhoff). A pressure stays normal to its face, with its value at the point of the
 undeformed part; every other load keeps its direction and its size. Stresses are true (Cauchy) stresses, moments are
@@ -65,10 +75,12 @@ from toporlogy.fem.mesh.quadrature import rule
 from toporlogy.fem.mesh.recovery import von_mises_of
 from toporlogy.fem.mesh.sections import stress_tensor
 from toporlogy.fem.structure import resultant
+from toporlogy.solvers.newton import LinearSolveFailure
 
-__all__ = ["Course", "HistorySolution", "PartHistory", "PartState"]
+__all__ = ["Beyond", "Course", "HistorySolution", "PartHistory", "PartState", "Path"]
 
 _AROUND = np.array([0, 1, 2, 5])
+_STILL = 0.01                                          # a factor that grows by less over half of a path stands still
 
 
 class Course:
@@ -85,6 +97,37 @@ class Course:
 
     def __call__(self, t: float) -> float:
         return float(np.interp(t, self.times, self.factors))
+
+
+@dataclass(frozen=True)
+class Beyond:
+    """What comes after the last time of a history (module notes): the load ``case`` whose factor is found, the
+    ``displacement`` of a node at which the path ends, and in about how many ``points`` it goes there."""
+
+    case: str
+    displacement: float
+    points: int = 40
+
+
+@dataclass(frozen=True)
+class Path:
+    """What was found beyond the last time ``start`` of the loads: ``limit``, the factor of the ``case`` at which it
+    began to fall, with its time ``at``, or None where it did not; the ``lowest`` factor after that; the ``last`` one;
+    ``still``: it did not fall, but grew by less than 1 % over the second half of the path, as with a metal that flows
+    without hardening; ``why`` the path did not get to its end, or nothing; ``branch``: the factor at which another
+    path begins (module notes) or None; the ``names`` of the new states; ``short``: rejected steps."""
+
+    case: str
+    start: float
+    limit: float | None
+    at: float | None
+    lowest: float | None
+    last: float
+    still: bool
+    why: str
+    branch: float | None
+    names: tuple[str, ...]
+    short: int
 
 
 def _course(c: Any) -> Course:
@@ -128,7 +171,8 @@ class _Linear:
         if self.plane_stress and self.kinematics == "finite":
             H = kin.grad
             E = 0.5 * (np.einsum("nii->n", H) * 2.0 + np.einsum("nij,nij->n", H, H))                       # E_xx + E_yy
-            r.diagnostics["thickness_strain"] = np.sqrt(1.0 - 2.0 * self.nu / (1.0 - self.nu) * E) - 1.0
+            with np.errstate(invalid="ignore"):                                         # an iterate that will not stand
+                r.diagnostics["thickness_strain"] = np.sqrt(1.0 - 2.0 * self.nu / (1.0 - self.nu) * E) - 1.0
         return r
 
 
@@ -454,10 +498,10 @@ class PartHistory:
     # ------------------------------------------------------------------ history
     def run(self, courses: Mapping[str, Course | float], step: float, report: Mapping[str, float],
             smallest: float | None = None, tol: float = 1e-10, max_iter: int = 25,
-            say: Callable[[str], None] | None = None) -> HistorySolution:
+            say: Callable[[str], None] | None = None, beyond: Beyond | None = None) -> HistorySolution:
         """From the present state through the times of ``report`` (name → time) with steps of at most ``step``; module
         notes. ``courses``: load case → :class:`Course` or a constant factor, one for every case of the model. ``tol``:
-        largest residual over the largest force."""
+        largest residual over the largest force. ``beyond``: what comes after that."""
         unknown, missing = sorted(set(courses) - set(self.cases)), [c for c in self.cases if c not in courses]
         if unknown or missing:
             what = f"no load case {unknown[0]!r}" if unknown else f"the load case {missing[0]!r} has no course"
@@ -469,6 +513,8 @@ class PartHistory:
         end = max(report.values())
         if not step > 0.0:
             raise ModelError("a history needs steps > 0")
+        if beyond is not None:
+            self._can_go_on(beyond, report)
         events = np.unique([*report.values(), *(t for c in self.courses for t in c.times if start < t < end)])
         events = events[np.concatenate([[True], np.diff(events) > 1e-12 * end])]
         states: dict[str, PartState] = {}
@@ -487,10 +533,13 @@ class PartHistory:
             for name, v in report.items():
                 if abs(t - v) <= 1e-12 * end:
                     states[name] = self._state(t, r, work)
+            tell()
+
+        def tell(more: str = "") -> None:
             if say is not None:
                 q = self.log[-1]
-                say(f"t = {t:.6g}: {r.iterations} iterations, displacement {q['displacement']:.5g}, von Mises "
-                    f"{q['von Mises']:.5g}")
+                say(f"t = {q['t']:.6g}{more}: {q['iterations']} iterations, displacement {q['displacement']:.5g}, "
+                    f"von Mises {q['von Mises']:.5g}")
         with warnings.catch_warnings():
             warnings.simplefilter("ignore", SmallStrainWarning)                           # the log has what is outside
             for t in events.tolist():
@@ -501,12 +550,91 @@ class PartHistory:
                 if not path.ok:
                     stopped = path.reason
                     break
-        if stopped:
+        found: Path | None = None
+        if beyond is not None and (latest or not stopped):
+            found = self._beyond(beyond, step, states, self._state(*latest), tol, tell)
+        elif stopped:
             if not latest:
                 raise ModelError(f"the history does not get beyond t = {start:g}: {stopped}")
             if not any(s.t == latest[0] for s in states.values()):
                 states[f"last state, t = {latest[0]:.6g}"] = self._state(*latest)
-        return HistorySolution(self, states, stopped)
+        return HistorySolution(self, states, stopped, found)
+
+    def _can_go_on(self, b: Beyond, names: Mapping[str, float]) -> None:
+        """Whether the factor of this case can be an unknown."""
+        if b.case not in self.cases:
+            raise ModelError(f"beyond: no load case {b.case!r}; there are {', '.join(self.cases)}")
+        c = self.cases.index(b.case)
+        if np.any(self.u0[:, c]):
+            raise ModelError(f"beyond: {b.case!r} moves supports; its own steps go past the largest load")
+        if c in self.warm:
+            raise ModelError(f"beyond: {b.case!r} heats the part; only the factor of forces can be found")
+        if not (self.dead[:, c].any() or any(k == c for k, *_ in self.pressures)):
+            raise ModelError(f"beyond: {b.case!r} has no forces")
+        if not (b.displacement > 0.0 and b.points > 0):
+            raise ModelError("beyond: a displacement > 0 and points > 0")
+        if set(names) & set(self._two(b)):
+            raise ModelError(f"beyond: the names {', '.join(self._two(b))} are for the states of the path")
+
+    @staticmethod
+    def _two(b: Beyond) -> tuple[str, str]:
+        return f"limit of {b.case}", f"beyond, {b.case}"
+
+    def _beyond(self, b: Beyond, step: float, states: dict[str, PartState], begin: PartState, tol: float,
+                tell: Callable[[str], None]) -> Path:
+        """Follow the part with the factor of ``b.case`` as an unknown (module notes)."""
+        c, hp, start = self.cases.index(b.case), self.hp, self.t
+        n = self.model.mesh.dim * self.model.mesh.n_nodes
+
+        def far(u: np.ndarray) -> float:
+            return float(np.linalg.norm(u[:n].reshape(-1, self.model.mesh.dim), axis=1).max())
+        now, factor = far(hp.u), self.courses[c](start)
+        if not b.displacement > now:                                                # no reason to lose the history
+            return Path(b.case, start, None, None, None, factor, False, f"the part had moved by {now:.6g} before, "
+                        f"more than {b.displacement:g}", None, (), 0)
+        here = [k(start) for k in self.courses]
+        self.courses = [Course([*k.times[k.times < start], start], [*k.factors[k.times < start], v])
+                        for k, v in zip(self.courses, here, strict=True)]
+        grows = [(facets, p) for k, facets, p in self.pressures if k == c]
+        rest = self._at([Course([0.0], [0.0 if k == c else v]) for k, v in enumerate(here)], start)
+        rest["followers"] = [f for f, (k, *_) in zip(rest["followers"], self.pressures, strict=True) if k != c]
+        try:
+            way = hp.moves(self.dead[:, c], grows, rest["conditions"], step)                      # the first direction
+        except LinearSolveFailure:                                                    # it stands at its largest load
+            assert hp._last is not None
+            way = hp._last.du
+        first = float(np.linalg.norm(way[self.reduction.masters])) / far(way) * (b.displacement - now) / b.points
+        limit, last = self._two(b)
+        seen: list[tuple[float, float, int | None]] = [(start, factor, None)]
+        kept: list[PartState] = [begin]                                                   # of the point before this one
+
+        def watch(t: float, lam: float, r: StepResult) -> None:
+            k = self.courses[c]
+            self.courses[c] = Course([*k.times, t], [*k.factors, lam])
+            work = self._account(r, rest.get("free_strain"))
+            self.log.append(self._row(t, r, work))
+            if limit not in states and lam < seen[-1][1]:
+                states[limit] = kept[0]
+            seen.append((t, lam, r.negative))
+            kept[0] = self._state(t, r, work)
+            tell(f", {b.case} times {lam:.6g}")
+        before = len(self.log)
+        path = hp.beyond(self.dead[:, c], factor, first, lambda u, lam: far(u) >= b.displacement, watch, step,
+                         rest["conditions"], rest["f_ext"], grows, rest["followers"], rest.get("free_strain"),
+                         max(tol, 1e-9), 10 * b.points)
+        if len(self.log) == before:
+            raise ModelError(f"beyond: no step from t = {start:g} on: {path.reason}")
+        self.log[before]["rejected"] = path.rejected
+        states[last] = kept[0]
+        lam, falls = np.array([q[1] for q in seen]), limit in states
+        rise = np.concatenate([[1.0], np.diff(lam)])                                       # it grew up to the start
+        turn = np.append(rise[1:] * rise[:-1] < 0.0, False)
+        more = [j for j in range(1, len(seen) - 1) if (seen[j][2] or 0) > int(turn[:j + 1].sum())]
+        i, half = int(np.argmax(turn)) if falls else 0, int(np.searchsorted(path.control, 0.5 * path.control[-1]))
+        still = not falls and len(lam) > 8 and abs(lam[-1] - lam[half]) < _STILL * abs(lam[-1])
+        return Path(b.case, start, float(lam[i]) if falls else None, seen[i][0] if falls else None,
+                    float(lam[i:].min()) if falls else None, float(lam[-1]), still, path.reason,
+                    float(lam[more[0]]) if more else None, (limit, last) if falls else (last,), path.rejected)
 
     def _row(self, t: float, r: StepResult, work: dict[str, float]) -> dict[str, Any]:
         """One line of the log."""
@@ -538,15 +666,19 @@ class HistorySolution(ModelSolution):
     """States of a part at the times that were asked for. A state is a case with its name, so that whatever reads a
     :class:`~toporlogy.fem.mesh.model.ModelSolution` reads this one: stresses, reactions, cuts, smooth stresses,
     reports. ``states``: name → :class:`PartState`; ``log``: one entry for every accepted step; ``stopped``: why the
-    history ended before its last time, or nothing. The balance of a state is measured by the largest forces so far."""
+    history ended before its last time, or nothing; ``beyond``: the :class:`Path` after that, if it was asked for. The
+    balance of a state is measured by the largest forces so far."""
 
     part: PartHistory = field(repr=False, default=None)  # type: ignore[assignment]
     states: dict[str, PartState] = field(default_factory=dict)
     stopped: str = ""
     log: list[dict[str, Any]] = field(default_factory=list)
+    beyond: Path | None = None
 
-    def __init__(self, part: PartHistory, states: dict[str, PartState], stopped: str) -> None:
+    def __init__(self, part: PartHistory, states: dict[str, PartState], stopped: str, beyond: Path | None = None
+                 ) -> None:
         self.part, self.states, self.stopped, self.log = part, dict(states), stopped, list(part.log)
+        self.beyond = beyond
         self.most = part.sums.forces or 1.0                                # sum of the nodal forces when it was largest
         self.rest = np.stack([s.rest for s in states.values()], axis=1)
         n = part.model.n_total

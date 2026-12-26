@@ -1442,6 +1442,7 @@
   "ANALYSIS_KEYS": "<tuple>",
   "Analysis": {
    "attrs": [
+    "beyond",
     "can_refine",
     "check_size",
     "courses",
@@ -6329,10 +6330,12 @@
    "attrs": [
     "B",
     "advance",
+    "beyond",
     "factorize",
     "follow",
     "integrate",
     "linearize",
+    "moves",
     "n_total",
     "respond",
     "restart",
@@ -6757,6 +6760,12 @@
   "strip_mesh": "strip_mesh(diameter,width,length,first,growth,around,height)"
  },
  "toporlogy.fem.mesh.part_history": {
+  "Beyond": {
+   "attrs": [
+    "points"
+   ],
+   "class": "Beyond"
+  },
   "Course": {
    "attrs": [],
    "class": "Course"
@@ -6764,6 +6773,7 @@
   "HistorySolution": {
    "attrs": [
     "balance",
+    "beyond",
     "combined",
     "digests",
     "displacement",
@@ -6799,6 +6809,10 @@
   "PartState": {
    "attrs": [],
    "class": "PartState"
+  },
+  "Path": {
+   "attrs": [],
+   "class": "Path"
   }
  },
  "toporlogy.fem.mesh.phase_field": {
@@ -10893,6 +10907,7 @@
    ],
    "class": "CriticalSettings"
   },
+  "DENSE_UP_TO": "<int>",
   "IndefiniteDirectSolver": {
    "attrs": [
     "det_sign",
