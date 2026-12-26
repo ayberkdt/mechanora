@@ -1338,6 +1338,24 @@ _BENCHMARK_ROWS: tuple[tuple[str, ...], ...] = (
         '1e-5 (measured 1.7e-7)',
         'fast',
     ),
+    (
+        'stress_carries_the_force',
+        'analytic',
+        'test_result_files.py::test_rf2_the_points',
+        'stresses at the integration points in the file, T6, Q4, T10',
+        'force on the end times the length (virial of a part at rest)',
+        '1e-9',
+        'fast',
+    ),
+    (
+        'results_in_turned_axes',
+        'analytic',
+        'test_result_files.py::test_rf5_other_axes',
+        'stresses of a part and its loads turned by 90 degrees',
+        'the same stresses, turned',
+        '1e-10',
+        'fast',
+    ),
 )
 BENCHMARKS: tuple[Benchmark, ...] = tuple(Benchmark(r[0], r[1], T + r[2], *r[3:])
                                           for r in _BENCHMARK_ROWS)

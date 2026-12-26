@@ -515,26 +515,30 @@
   },
   "C08": {
    "before": "PARTIAL",
-   "now": "PARTIAL",
-   "has": "VTU yazma ve okuma (ASCII, tam geri okuma), ağların gmsh ve Abaqus biçiminde gidiş dönüşü, sonuçların JSON dosyası",
-   "missing": "sonuç dosyasında modelin özeti ve kaynak sürümü yok; integrasyon noktası değeri ile yumuşatılmış değer dosyada ayrılmıyor; zaman geçmişi için biçim yok",
+   "now": "EXISTING_VERIFIED",
+   "has": "VTU yazma ve okuma (tam geri okuma, VTK ile karşılaştırılmış), gmsh ve Abaqus biçiminde gidiş dönüş, analizin JSON sonucu; kaynağın ve yüklerin özeti, alanların açıklaması, integrasyon noktası değerleri (`points.npz`), geçmişin adım tablosu ve kaldığı yerden sürdürme",
+   "missing": "",
    "code": [
+    "execution/analyse.py:made_by",
+    "execution/analyse.py:Outcome",
     "core/vtu.py:write_cells_vtu",
     "core/vtu.py:read_vtu",
-    "fem/mesh/files.py:write_mesh",
-    "execution/analyse.py:Outcome"
+    "fem/mesh/files.py:write_mesh"
    ],
    "tests": [
+    "test_result_files.py",
     "test_vtu.py",
     "test_mesh_files.py",
-    "test_analysis_file.py"
+    "test_part_history.py"
    ],
    "claims": [],
    "earlier": [
     "GA1",
     "GA7"
    ],
-   "slice": ""
+   "slice": "FD_C08_results",
+   "decision": "PASS",
+   "result": "Analizin sonuç dosyası artık onu hangi kodun ürettiğini (sürüm, commit, kaynağın özeti, kitaplık sürümleri) ve her alanın ne olduğunu söylüyor; ParaView dosyasında yumuşatılmış gerilmenin yanında hücrenin hesaplanan ortalaması var; istenirse integrasyon noktalarındaki gerilmeler kayıpsız yazılıyor. Geri okunan bütün diziler bit bit aynı."
   },
   "M02": {
    "before": "PARTIAL",

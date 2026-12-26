@@ -1996,6 +1996,28 @@
    "runtime": "fast",
    "validation": "code verification",
    "note": ""
+  },
+  {
+   "id": "stress_carries_the_force",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_result_files.py::test_rf2_the_points",
+   "quantity": "stresses at the integration points in the file, T6, Q4, T10",
+   "reference": "force on the end times the length (virial of a part at rest)",
+   "tolerance": "1e-9",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "results_in_turned_axes",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_result_files.py::test_rf5_other_axes",
+   "quantity": "stresses of a part and its loads turned by 90 degrees",
+   "reference": "the same stresses, turned",
+   "tolerance": "1e-10",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
   }
  ],
  "materials": [

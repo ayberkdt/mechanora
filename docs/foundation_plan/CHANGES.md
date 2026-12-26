@@ -56,3 +56,5 @@ Planın kapsamında değişen imza, girdi ve sayılar. Yeni eklenenler burada de
 | [T06](../foundations/prereg/FD_T06_crooked_parts.md) | analiz dosyası | yeni bölüm `imperfection`; `results.json` geçmişte yeni `factors at the end` | eğri parçanın taşıdığı yük |
 | T06 | `fem.mesh.model.OnMesh`, `ElasticModel` | yeni `drawn`: yerler sapmadan önceki ağda aranıyor; verilmezse aynı | `where: {x: max}` sapmış ağda başka düğümleri bulurdu |
 | T06 | `fem.mesh.findings.check_history` | biten bir geçmiş için ileti değişti: yer değiştirmelerin başlangıca göre kaç kat hızlı büyüdüğünü söylüyor | limit yük mü, adım mı |
+| [C08](../foundations/prereg/FD_C08_results.md) | `results.json`, `fields.vtu` | yeni `made by` ve `fields`; `fields.vtu` içinde yeni hücre dizisi `… stress of the cell`; `output: {points: true}` ile yeni `points.npz` | sonucun kaynağı ve hesaplanan değer ile yumuşatılmış değerin ayrımı |
+| C08 | `fem.mesh.files.write_mesh` | yeni son bağımsız değişken `meta`; verilmezse eskisi gibi | dosyayı okuyan için açıklama |

@@ -7,9 +7,9 @@ Kaynak `audit.json` ve `plan/06_BACKLOG/tasks.json`; yeniden üretim `python tes
 | Sınıf | Anlamı | Önce | Şimdi |
 |:---|:---|---:|---:|
 | MISSING | yok | 18 | 17 |
-| PARTIAL | bir bölümü var | 56 | 45 |
+| PARTIAL | bir bölümü var | 56 | 44 |
 | EXISTING_NOT_VERIFIED | var, bağımsız kanıtı yok | 0 | 0 |
-| EXISTING_VERIFIED | var ve bağımsız kanıtı var | 10 | 22 |
+| EXISTING_VERIFIED | var ve bağımsız kanıtı var | 10 | 23 |
 | NOT_APPLICABLE | bu depoya uygun değil | 0 | 0 |
 
 EXISTING_VERIFIED kapalı biçim, üretilmiş çözüm, yayımlanmış sayı ya da başka bir kodla karşılaştırma demektir; ölçümle doğrulama demek değildir.
@@ -20,7 +20,7 @@ EXISTING_VERIFIED kapalı biçim, üretilmiş çözüm, yayımlanmış sayı ya 
 |:---|:---|---:|:---|
 | G0 | denetim, ortak sözleşme, kıyas şeması | 3 / 3 | açık |
 | G1 | temel: eleman, çözücü, malzeme noktası, doğrusal parça | 8 / 8 | açık |
-| G2 | mekanik doğruluk: doğrusal olmama, burkulma, kabuk, yorulma ve kırılmanın başlangıcı | 6 / 24 | kapalı |
+| G2 | mekanik doğruluk: doğrusal olmama, burkulma, kabuk, yorulma ve kırılmanın başlangıcı | 7 / 24 | kapalı |
 | G3 | dinamik ve ölçek | 3 / 21 | kapalı |
 | G4 | akustik, aeroelastisite, ısı-yapı bağı | 0 / 15 | kapalı |
 | G5 | tasarım | 1 / 11 | kapalı |
@@ -61,7 +61,7 @@ Sekiz paketten on iddianın testleri, denetlenen commit'te ve bütün bağımsı
 
 ## WP01 — Computational Mechanics Core
 
-5 PARTIAL, 3 EXISTING_VERIFIED.
+4 PARTIAL, 4 EXISTING_VERIFIED.
 
 ### C01 — Ortak model, field ve operatör sözleşmesi
 
@@ -135,12 +135,13 @@ G2 · **PARTIAL** · önkoşul: C02, C05, S01
 
 ### C08 — Mesh ve sonuç export determinism
 
-G2 · **PARTIAL** · önkoşul: C01, C05
+G2 · **PARTIAL → EXISTING_VERIFIED** · önkoşul: C01, C05
 
-- **Var:** VTU yazma ve okuma (ASCII, tam geri okuma), ağların gmsh ve Abaqus biçiminde gidiş dönüşü, sonuçların JSON dosyası.
-- **Eksik:** sonuç dosyasında modelin özeti ve kaynak sürümü yok; integrasyon noktası değeri ile yumuşatılmış değer dosyada ayrılmıyor; zaman geçmişi için biçim yok.
-- Kod: `core/vtu.py:write_cells_vtu`, `core/vtu.py:read_vtu`, `fem/mesh/files.py:write_mesh`, `execution/analyse.py:Outcome`
-- Test: `test_vtu.py`, `test_mesh_files.py`, `test_analysis_file.py`
+- **Var:** VTU yazma ve okuma (tam geri okuma, VTK ile karşılaştırılmış), gmsh ve Abaqus biçiminde gidiş dönüş, analizin JSON sonucu; kaynağın ve yüklerin özeti, alanların açıklaması, integrasyon noktası değerleri (`points.npz`), geçmişin adım tablosu ve kaldığı yerden sürdürme.
+- **Bu programda:** Analizin sonuç dosyası artık onu hangi kodun ürettiğini (sürüm, commit, kaynağın özeti, kitaplık sürümleri) ve her alanın ne olduğunu söylüyor; ParaView dosyasında yumuşatılmış gerilmenin yanında hücrenin hesaplanan ortalaması var; istenirse integrasyon noktalarındaki gerilmeler kayıpsız yazılıyor. Geri okunan bütün diziler bit bit aynı. Karar: PASS.
+- Dilim: [FD_C08_results](../foundations/prereg/FD_C08_results.md)
+- Kod: `execution/analyse.py:made_by`, `execution/analyse.py:Outcome`, `core/vtu.py:write_cells_vtu`, `core/vtu.py:read_vtu`, `fem/mesh/files.py:write_mesh`
+- Test: `test_result_files.py`, `test_vtu.py`, `test_mesh_files.py`, `test_part_history.py`
 - Eski dilimler: GA1, GA7
 
 ### C07 — Assembly ve interface sanal iş korunumu

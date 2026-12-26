@@ -156,6 +156,8 @@ Durumlar: **SUPPORTED** hızlı pakette bir referansa ya da sonlu farka karşı 
 | arch_tips_over | analytic | test_crooked_parts.py::test_pf2_an_arch_that_tips_over | load that three crooked arches carry, and the power of their deviation | second Euler load of the thrust; power 2/3 | 5 % and 10 % (measured 2.9 % and 2 %) | fast | code verification |
 | crooked_metal_column | analytic | test_crooked_parts.py::test_pf3_first_yield_after_perry | load at which a crooked column of a metal begins to yield | Perry's formula | 5 % (measured 1.5 %) | fast | code verification |
 | crooked_column_in_calculix | external_solver | test_crooked_parts.py::test_pf4_the_same_crooked_column_in_calculix | crooked column at 0.9 of its buckling load, T6 and Q4 | CalculiX 2.21 (ccx), NLGEOM | 1e-5 (measured 1.7e-7) | fast | code verification |
+| stress_carries_the_force | analytic | test_result_files.py::test_rf2_the_points | stresses at the integration points in the file, T6, Q4, T10 | force on the end times the length (virial of a part at rest) | 1e-9 | fast | code verification |
+| results_in_turned_axes | analytic | test_result_files.py::test_rf5_other_axes | stresses of a part and its loads turned by 90 degrees | the same stresses, turned | 1e-10 | fast | code verification |
 
 `validation` düzeyindeki satırlar yayımlanmış deneylerle karşılaştırmadır; bir satır yalnız kendi niceliği ve malzemesi için konuşur, kütüphaneyi valide etmez. Öbür satırlar code/solution verification. Aynı yazarın ikinci uygulaması (`independent_same_author`) dış ekip doğrulaması sayılmaz.
 

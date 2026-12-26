@@ -37,3 +37,19 @@ Before and after: all other entries of `results.json` of the older examples.
 ## Not here
 
 A binary form of the `.vtu` (ParaView reads the text), a series of files for a history, restart of a history from the command (from Python: `PartHistory.checkpoint`). Results of designs, which have their own record.
+
+## Result
+
+First run (`docs/olcumler/fd_c08_ilk_kosu.txt`): 11 of 11 passed, also with the oldest supported versions (Python 3.11, NumPy 1.26.4). **No limit was missed.**
+
+| ID | Measured | Verdict |
+|---|---|---|
+| RF1 | the same bits for T6, Q9 and T10, two cases and their combination | met |
+| RF2 | the same bits; volume within 1e-12; ∫σ dV is the force times the length within 1e-9 | met |
+| RF3, RF4 | as said; on the T3 mesh the smooth stress of a cell is more than 5 % of the largest value away from the calculated one | met |
+| RF5 | the same stresses in the turned axes within 1e-10 | met |
+| RF6, RF7 | as said | met |
+
+The 1739 other numbers in the results of the fourteen older examples are the same; new are `made by` and `fields`.
+
+**State.** C08 is finished: what VTK reads of our files is checked in `test_vtu.py` and `test_mesh_files.py` (W2, MF6), files without a set that is asked for are refused (MF7), a history goes on from a file (`test_part_history.py`). It depends on C05, which is partly there; what is missing there (graded tetrahedra) does not touch the files.
