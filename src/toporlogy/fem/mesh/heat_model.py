@@ -59,11 +59,13 @@ class HeatModel(OnMesh):
         """The temperature of a set of nodes: a number or a function of the points."""
         n = self.nodes(where)
         v = np.broadcast_to(np.asarray(value(self.mesh.points[n]) if callable(value) else value, float), (len(n),))
-        taken = np.concatenate([m for _, m, _ in self._held]) if self._held else np.zeros(0, np.int64)
-        new = ~np.isin(n, taken)                                                  # a common edge keeps its first value
+        new = ~np.isin(n, self.held_nodes())                                      # a common edge keeps its first value
         label = self._label(name or (where if isinstance(where, str) else "held temperature"))
         self._held.append((label, n[new], np.array(v)[new]))
         return self
+
+    def held_nodes(self) -> np.ndarray:
+        return np.unique(np.concatenate([n for _, n, _ in self._held])) if self._held else np.zeros(0, np.int64)
 
     def convection(self, where: Where, h: float, ambient: float, name: str | None = None) -> HeatModel:
         """Heat h (ambient − T) per area into the body."""

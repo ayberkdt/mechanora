@@ -35,9 +35,9 @@ formula of the place (:mod:`toporlogy.configuration.formulas`) in the units of t
     loads: {hot: [{type: temperature, from: heat}]}
 
 **Places.** ``where`` is the name of a side, face or set, a list of names, or a mapping: ``{x: min}``, ``{y: 12.5}``,
-``{z: [0, 5]}`` (all given conditions together) or ``{shape: {type: cylinder, …}}`` for the faces on the surface of a
-shape. Several parts: ``parts: {plate: {…}, pin: {…}}``; their sets are ``plate.left``, ``pin.bore`` and so on, their
-regions ``plate``, ``pin``; what touches needs a ``tie``.
+``{z: [0, 5]}``, ``{set: bore, z: 5}`` (all given conditions together) or ``{shape: {type: cylinder, …}}`` for the
+faces on the surface of a shape. Several parts: ``parts: {plate: {…}, pin: {…}}``; their sets are ``plate.left``,
+``pin.bore`` and so on, their regions ``plate``, ``pin``; what touches needs a ``tie``.
 
 This module reads and checks the file (every error with its place) and builds meshes and models;
 :mod:`toporlogy.execution.analyse` runs them and writes the results.
@@ -419,7 +419,7 @@ def select(model: OnMesh, on: Any, faces: bool) -> Any:
     def inside(X: np.ndarray) -> np.ndarray:
         ok = np.ones(len(X), bool)
         for key, v in on.items():
-            if key == "tol":
+            if key in ("tol", "set"):
                 continue
             if key == "shape":
                 ok &= np.abs(v.sdf(X)) < max(tol, 1e-4 * size)
@@ -431,7 +431,17 @@ def select(model: OnMesh, on: Any, faces: bool) -> Any:
                 c = used[:, i].min() if v == "min" else used[:, i].max() if v == "max" else float(v)
                 ok &= np.abs(X[:, i] - c) <= tol
         return ok
-    return model.facets(inside) if faces else model.nodes(inside)
+    if "set" not in on:
+        return model.facets(inside) if faces else model.nodes(inside)
+    if faces:
+        f = model.facets(on["set"])
+        f = f[np.array([inside(x).all() for x in mesh.points[mesh.facet_nodes(f)]], bool)]
+    else:
+        f = model.nodes(on["set"])
+        f = f[inside(mesh.points[f])]
+    if not len(f):
+        raise ModelError(f"nothing of {on['set']!r} is at {place_text({k: v for k, v in on.items() if k != 'set'})}")
+    return f
 
 
 def _place(on: Any, dim: int, path: str, errors: list[tuple[str, str]], context: BuildContext) -> Any:
@@ -441,7 +451,8 @@ def _place(on: Any, dim: int, path: str, errors: list[tuple[str, str]], context:
     if isinstance(on, list) and on:
         return [_place(v, dim, f"{path}.{i}", errors, context) for i, v in enumerate(on)]
     if not isinstance(on, Mapping) or not on:
-        errors.append((path, "expected a name, a list of names, or {x: min | max | number | [from, to], shape: {…}}"))
+        errors.append((path, "expected a name, a list of names, or {x: min | max | number | [from, to], set: name, "
+                       "shape: {…}}"))
         return ""
     out: dict[str, Any] = {}
     for k, v in on.items():
@@ -450,10 +461,13 @@ def _place(on: Any, dim: int, path: str, errors: list[tuple[str, str]], context:
             spec = REGISTRY.resolve("shape", v, join(path, "shape"), errors)
             if spec is not None and len(errors) == before:
                 out[k] = REGISTRY.build("shape", spec, context, join(path, "shape"))
+        elif k == "set":
+            out[k] = str(v)
         elif k in ("x", "y", "z", "tol")[:dim] or k == "tol":
             out[k] = v if v in ("min", "max") else lengths(v, join(path, k), errors)
         else:
-            errors.append((join(path, str(k)), f'unknown key "{k}"; there are {", ".join("xyz"[:dim])}, shape, tol'))
+            errors.append((join(path, str(k)), f'unknown key "{k}"; there are {", ".join("xyz"[:dim])}, set, shape, '
+                           "tol"))
     return out
 
 

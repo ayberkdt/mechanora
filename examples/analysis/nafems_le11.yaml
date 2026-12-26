@@ -1,0 +1,30 @@
+# NAFEMS LE11, solid of cylinder, cone and sphere with the temperature r + z (metres to degrees). Target: stress in z
+# at A (1, 0, 0) = -105 MPa. As an axisymmetric problem with cells down to 1e-5 m, NGSolve gives -105.67.
+name: nafems_le11
+units: {length: m, force: N}
+part:
+  type: revolved                               # the outline lies in the plane (r, z)
+  outline:
+    type: path
+    start: [1, 0]
+    moves:
+      - {to: [1.4, 0], name: base}
+      - {to: [1.212435565298214, 0.7], centre: [0, 0], name: outer sphere}
+      - {to: [1, 1.39], name: cone}
+      - {to: [1, 1.79], name: outer cylinder}
+      - {to: [0.7071067811865476, 1.79], name: top}
+      - {to: [0.7071067811865476, 0.7071067811865476], name: bore}
+      - {to: start, centre: [0, 0], clockwise: true, name: inner sphere}
+  marks: {A: [1, 0]}
+  angle: 90
+  n: 8
+mesh: {size: 0.15, element: T10, near: {A: 0.02, base: 0.05}}
+material: {E: 210 GPa, nu: 0.3, alpha: 2.3e-4}
+supports:
+  - {type: roller, where: base}
+  - {type: roller, where: top}
+  - {type: roller, where: {y: 0}}
+  - {type: roller, where: {x: 0}}
+loads:
+  hot: [{type: temperature, field: r + z}]
+results: [{stress: zz, at: [1, 0, 0], name: stress in z at A}]

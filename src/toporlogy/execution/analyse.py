@@ -192,11 +192,14 @@ class Outcome:
                 "coldest at": [float(v) for v in X[cold]], "heat into the part": dict(h.power),
                 "energy error": h.estimate_error().relative, "balance error": h.balance}
 
-    def _temperature(self, q: Mapping[str, Any]) -> tuple[float, list[float] | None]:
+    def _temperature(self, q: Mapping[str, Any]) -> tuple[float, list[float] | None, bool]:
+        """Value, place, and whether it is a temperature that the file holds (exact)."""
         assert self.heat is not None
         nodes = self._nodes(q)
         nodes = self.model.mesh.used_nodes() if nodes is None else nodes
-        return self._take(self.heat.T[nodes], self.model.mesh.points[nodes], q["temperature"])
+        T = self.heat.T[nodes]
+        value, at = self._take(T, self.model.mesh.points[nodes], q["temperature"])
+        return value, at, at is not None and bool(np.isin(nodes[value == T], self.heat.model.held_nodes()).all())
 
     def _reaction(self, name: str, case: str) -> dict[str, list[float]]:
         assert self.solution is not None
@@ -218,7 +221,7 @@ class Outcome:
         s, kind = self.solution, q["kind"]
         place = "" if q.get("where") is None else f" at {place_text(q['where'])}"
         if kind == "temperature":
-            value, at = self._temperature(q)
+            value, at, _ = self._temperature(q)
             return {"name": q.get("name") or f"{q['temperature']} temperature{place}", "kind": kind,
                     "cases": {"heat": {"value": value, "at": at}}}
         assert s is not None
@@ -250,9 +253,10 @@ class Outcome:
                     "uncertainty": f["error"], "reserve": f["frequency"] / q["lower"] if q["lower"] else None,
                     "verdict": verdict, "case": None, "at": None}
         if kind == "temperature":
-            value, at = self._temperature(q)
+            value, at, exact = self._temperature(q)
             h, up = out["heat"], q["upper"] is not None
-            unsure, limit = h["energy error"] * (h["hottest"] - h["coldest"]), q["upper"] if up else q["lower"]
+            limit = q["upper"] if up else q["lower"]
+            unsure = 0.0 if exact else h["energy error"] * (h["hottest"] - h["coldest"])
             room = limit - value if up else value - limit
             return {"what": f"{q['temperature']} temperature", "value": value, "limit": limit,
                     "uncertainty": unsure / abs(value) if value else 0.0, "reserve": None, "case": "heat", "at": at,

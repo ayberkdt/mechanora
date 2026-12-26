@@ -1,0 +1,12 @@
+# NAFEMS FV32, tapered membrane held at its wide end. Target frequencies: 44.623, 130.03, 162.70, 246.05, 379.90,
+# 391.44 Hz; NGSolve with cells of order 10: 44.617, 130.010, 162.689, 245.986, 379.717, 391.405.
+name: nafems_fv32
+units: {length: m, force: N}
+part:
+  type: drawing
+  outline: {type: polygon, points: [[0, -2.5], [10, -0.5], [10, 0.5], [0, 2.5]], names: [low, tip, high, root]}
+thickness: 0.05
+mesh: {size: 0.6, element: T6}
+material: {E: 200 GPa, nu: 0.3, rho: 8000 kg/m^3}
+supports: [{type: fixed, where: root}]
+modes: 6

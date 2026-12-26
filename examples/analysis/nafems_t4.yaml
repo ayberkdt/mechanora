@@ -1,0 +1,16 @@
+# NAFEMS T4, plate with convection: 100 degrees at the bottom, air of 0 degrees at the right and at the top, the left
+# side insulated. Target: 18.25 degrees at E (0.6, 0.2); the exact series gives 18.2538.
+name: nafems_t4
+units: {length: m, force: N, temperature: K}
+part:
+  type: drawing
+  outline: {type: rectangle, lo: [0, 0], hi: [0.6, 1]}
+  marks: {E: [0.6, 0.2]}
+mesh: {size: 0.05, element: T6, near: {E: 0.02}}
+material: {k: 52 W/m/K}
+heat:
+  boundaries:
+    - {type: temperature, where: bottom, value: 100}
+    - {type: convection, where: [right, top], h: 750 W/m^2/K, ambient: 0}
+results: [{temperature: max, at: [0.6, 0.2], name: temperature at E}]
+limits: [{temperature: max, upper: 101}]
