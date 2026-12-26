@@ -321,7 +321,8 @@ class _Known:
             for wide, edge, way in ((b - a, b, 1.0), (min(d, 2.0 * c) - c, c, -1.0)):
                 if edge > 0.0:
                     away = np.maximum(gap * steps, np.minimum(2.0 * wide * steps / steps[0], 0.45 * gap))
-                    x |= set(edge + way * away)
+                    close = [v for v in (0.15 * wide, 0.6 * wide) if near and 1e-6 * edge < v < away[0]]
+                    x |= set(edge + way * np.r_[close, away])
         self.x = np.array(sorted(float(v) for v in x))
         at = _enclosed(part, loads, float(low[-1]) ** 2 * 1.001)
         W = np.stack([at(float(s)) for s in self.x])
@@ -394,7 +395,6 @@ class _Known:
             else:
                 near, far = self.polygon(h, c, d, n, rest)
                 least, pieces[-1] = max(least, near), (min(top, far), c, d, True)
-        top, c, d, _ = max(pieces)
         return PartPeak(least, top, (math.sqrt(c), math.sqrt(d)), self.frequencies, np.sqrt(self.x))
 
 

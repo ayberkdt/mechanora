@@ -53,3 +53,26 @@ Loss of the lower bound in per cent of ω, at the phases (1, 0.5), for the 3rd a
 | | 32 | | 0.600 to 0.632 |
 
 ***Missed, in the good direction:*** the gap of the medium was expected to be at least 10 % narrower. It is wider, by 3 % at least for the design with the higher demand. Both edges are too high on the mesh, as they have to be with conforming elements, the lower one more: ω₃ is 1.499 on the mesh and 1.383 to 1.413 in the medium, ω₄ 2.740 and 2.624 to 2.661 (the same bilinear elements with 64 x 64 give 1.409 and 2.668). The lower edge is a motion of the heavy blocks, which hangs on the few pixels between their corners; that these are too stiff with one element each is the likely reason, not a proven one. The designs of DY20 stand.
+
+## E6 — three dimensions
+
+Heavy stiff cube (E = 50, ρ = 7, ν = 0.3) in a matrix with E = ρ = 1, gap after band 6, tolerance 3 % of ω, all 48 symmetries used, all directions and polarisations.
+
+| Cell | ω₆ at most | ω₇ at least | Relative width of the gap | Voxels leave (of ω) | Problems |
+|---|---:|---:|---|---|---:|
+| 3³ in 4³ voxels | 2.768 | 4.693 | 0.516 to 0.670 | 4.1 %, 6.5 % | 293 |
+| 4³ in 6³ voxels | 2.739 | 4.003 | 0.375 to 0.478 | 2.2 %, 2.5 % | 215 |
+
+The answer to the question is yes: 16 minutes for the second cell on one free core. The voxels cost more than the tolerance of the proof.
+
+## E7 — epoxy and tungsten carbide
+
+The same two cells with the moduli read in the snippet of issue #5325 and an assumed density of the epoxy (1 180 kg/m³). Frequencies in units of the shear wave speed of epoxy over the length of the cell.
+
+| Cell | Filling | ω₆ at most | ω₇ at least | Relative width of the gap | Voxels leave | Problems |
+|---|---:|---:|---:|---|---|---:|
+| 3³ in 4³ | 0.42 | 3.665 | 7.880 | 0.730 to 0.900 | 5.4 %, 8.5 % | 663 |
+| 4³ in 6³ | 0.30 | 3.564 | 6.655 | 0.605 to 0.712 | 2.8 %, 3.1 % | 409 |
+
+*Expected:* an open gap; found. Both are wider than the 44.48 % of the snippet, if that is 2(ω₇ − ω₆)/(ω₇ + ω₆) as here. **That is not known**, nor which rules for filling, geometry or density the problem PC-90051 sets, and a plain cube that beats a search for a record is a reason to doubt the comparison, not to claim one. What E7 does show is that the method proves gaps of this pair of materials with a few hundred problems.
+

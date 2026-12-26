@@ -12,7 +12,7 @@ its modes, ν has the weights f_j²/λ_j at t_j = 1/λ_j, the undamped response 
 is another integral.
 
 **The programme** starts with a few conditions and takes in those that its solution violates most, on a grid whose
-cells are 1/20 of the distance to the next pole.
+cells are 1/200 of the distance to the next pole.
 
 **The certificate.** Between two points of the grid the difference D of the two sides lies above its chord by no less
 than −width²/8 times the largest D″; cells for which that is not enough are halved, and what is still missing at the end
@@ -28,6 +28,9 @@ import numpy as np
 import scipy.optimize as sopt
 
 __all__ = ["MomentBounds"]
+
+FINE = 0.005                                         #: cells of the grid over the distance to the next pole
+LATER = 40                                           #: conditions remembered from one programme for the next ones
 
 _Goal = Callable[[int, np.ndarray], np.ndarray]
 _Bend = Callable[[int, np.ndarray, np.ndarray], np.ndarray]
@@ -48,17 +51,18 @@ class MomentBounds:
             t = [a]
             while t[-1] < b:
                 away = float(np.abs(poles - t[-1]).min()) if len(poles) else b
-                t.append(t[-1] + min(0.05 * away, 0.25 * (b - a)))
+                t.append(t[-1] + min(FINE * away, 0.25 * (b - a)))
             t[-1] = b
             self.grid.append(np.array(t))
         self._A = 1.0 / (1.0 - np.outer(np.concatenate(self.grid), self.x))
         self._size = np.abs(self._A).max(axis=0)
         self._B = self._A / self._size
+        self._later: list[int] = []                                          # conditions that earlier programmes needed
         ends = np.cumsum([len(t) for t in self.grid])
         self._first = sorted({int(i) for e, t in zip(ends, self.grid, strict=True)
                               for i in np.linspace(e - len(t), e - 1, min(len(t), 12))})
 
-    def largest(self, low: Any, high: Any, goal: _Goal, bend: _Bend, rtol: float = 1e-4) -> tuple[float, np.ndarray]:
+    def largest(self, low: Any, high: Any, goal: _Goal, bend: _Bend, rtol: float = 1e-6) -> tuple[float, np.ndarray]:
         """(upper bound of ∫g dν, coefficients c). ``goal(i, t)``: g on part i; ``bend(i, a, b)``: a number that −g″
         does not exceed on the cells [a, b] of part i; the conditions are met to ``rtol`` of the largest |g| before the
         certificate."""
@@ -68,22 +72,32 @@ class MomentBounds:
         g = np.concatenate([np.asarray(goal(i, t), float) for i, t in enumerate(self.grid)])
         top, unit = max(float(np.abs(g).max()), 1e-300), max(float(np.abs(high[0])), 1e-300)
         cost = np.r_[high / self._size, -low / self._size] / unit
-        c, on = np.r_[max(float(g.max()), 0.0), np.zeros(len(self.x) - 1)], list(self._first)
+        c, on = np.r_[max(float(g.max()), 0.0), np.zeros(len(self.x) - 1)], sorted({*self._first, *self._later})
         for _ in range(25):
-            B = self._B[on]
-            res = sopt.linprog(cost, A_ub=-np.hstack([B, -B]), b_ub=-g[on] / top, bounds=(0.0, 1e6), method="highs")
-            self.solves += 1
-            if res.status != 0:
+            both = self._solved(cost, self._B[on], g[on] / top)
+            if both is None:
                 break
-            v = res.x[:len(self.x)] - res.x[len(self.x):]
+            v = both[:len(self.x)] - both[len(self.x):]
             c, D = v * top / self._size, self._B @ v - g / top
             pad = np.r_[np.inf, D, np.inf]
             new = set(np.flatnonzero((-rtol > D) & (pad[:-2] >= D) & (pad[2:] >= D)).tolist()) - set(on)
             if not new:
                 break
             on += sorted(new)
+            self._later = [*self._later, *sorted(new)][-LATER:]
         c[0] += max(-self._least(c, goal, bend, 0.1 * rtol * top), 0.0)
         return float(np.maximum(c * low, c * high).sum()), c
+
+    def _solved(self, cost: np.ndarray, B: np.ndarray, g: np.ndarray) -> np.ndarray | None:
+        """(2K,): the least cost·z with (B, −B)z ≥ g, z ≥ 0. HiGHS gives up on some of these programmes with one set of
+        tolerances and not with another."""
+        for method, tol in (("highs", 1e-9), ("highs", 1e-7), ("highs-ds", 1e-7), ("highs-ipm", 1e-8)):
+            res = sopt.linprog(cost, A_ub=-np.hstack([B, -B]), b_ub=-g, bounds=(0.0, 1e6), method=method,
+                               options={"primal_feasibility_tolerance": tol, "dual_feasibility_tolerance": tol})
+            self.solves += 1
+            if res.status == 0 and res.x is not None:
+                return np.asarray(res.x)
+        return None
 
     def _least(self, c: np.ndarray, goal: _Goal, bend: _Bend, tol: float, rounds: int = 12) -> float:
         """Lower bound of Σ_k c_k/(1 − x_kt) − g(t) over all parts."""

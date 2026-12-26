@@ -884,7 +884,7 @@ CLAIMS: tuple[Claim, ...] = (
     Claim(
         "cells_designed_where_the_gap_is_narrowest",
         "The design response for a band gap can be taken at the wave vectors where the bands of the present design "
-        "come closest, and from bounds of the medium instead of its mesh, with derivatives that agree with differences.",
+        "come closest, and from bounds of the medium instead of its mesh; its derivatives agree with differences.",
         "gap(x) = min over phi, psi of 2(w_(n+1)(psi) - w_n(phi))/(w_(n+1)(psi) + w_n(phi)); its derivative is that at "
         "the minimisers (Danskin)",
         P + "RB2_critical_phases.md",

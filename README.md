@@ -1022,8 +1022,8 @@ Three categories are kept apart, as in 08 of the research plan:
     that are assumed for the deviation. Thin shells need many solid elements; residual stresses are missing.
   - Proofs for the medium or the part (options `medium`, `bounds`, `part`) hold for pixels and voxels, linear and with
     the same damping for all modes; at corners the two bounds close slowly. The inequalities are proven, the arithmetic
-    is double precision with margins, not interval arithmetic. In space a gap takes 200 to 300 solutions, 16 minutes for
-    6 x 6 x 6 voxels.
+    is double precision with margins, not interval arithmetic. In space a gap takes 200 to 700 solutions, a quarter of
+    an hour to an hour for 6 x 6 x 6 voxels.
   - Not started: aeroelasticity, fatigue of composites, solid-shell elements, contact vibration, component mode
     synthesis, updating of models from measurements
     ([list](docs/structural_dynamics/DEVELOPMENT_ROADMAP.md)).
