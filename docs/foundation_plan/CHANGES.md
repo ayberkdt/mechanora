@@ -65,3 +65,4 @@ Planın kapsamında değişen imza, girdi ve sayılar. Yeni eklenenler burada de
 | [F02](../foundations/prereg/FD_F02_notches.md) | analiz dosyasının yargıları | **davranış değişikliği:** en büyük gerilmesi keskin bir iç köşede olan sınır (`stress`, `failure`) artık `PASS` ya da `FAIL` değil, gerekçesiyle `UNVERIFIED`; yeni bulgu `sharp_corner` | ağın sayısı parçanın gerilmesi değil |
 | F02 | analiz dosyası | gerilme sonucunda ve sınırında yeni `average: uzaklık`; sınırlarda yeni `why` | keskin köşede de yakınsayan bir ölçü |
 | F02 | `fem.mesh.notches` | yeni modül | aynı |
+| [M06](../foundations/prereg/FD_M06_records.md) | analiz dosyası | malzemede yeni `catalog`, `at`, `basis`; `results.json` içinde, kayıt kullanıldıysa, yeni `records`; yeni bulgu `left_out` | her sayının kaynağı |

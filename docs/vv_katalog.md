@@ -168,6 +168,8 @@ Durumlar: **SUPPORTED** hızlı pakette bir referansa ya da sonlu farka karşı 
 | stress_of_a_corner_grows | analytic | test_notches.py::test_nt4_the_largest_stress_of_the_mesh | largest stress of three meshes at a sharp corner | 2^(1 - 0.5445) for cells of half the size | 10 % (measured 1 %) | fast | code verification |
 | mean_in_bending | analytic | test_notches.py::test_nt6_bending | mean over a half disc and a half ball at the surface of a bent bar | depths 4 r / (3 pi) and 3 r / 8 | 0.5 % (measured 0.26 %) | fast | code verification |
 | elliptic_hole_in_a_part | analytic | test_notches.py::test_nt5_an_elliptic_hole | largest stress at an elliptic hole 2:1 | 1 + 2 a / b = 5 | 1 % (measured 0.2 %) | fast | code verification |
+| printed_numbers_of_a_handbook | published | test_material_records.py::test_mr16_the_printed_numbers | modulus, density and A- and B-basis strengths of 6061-T6 sheet as an analysis uses them | MIL-HDBK-5J, Table 3.6.2.0(b1) | 1e-12 (measured 2e-16) | fast | code verification |
+| stiffness_at_77_kelvin | published | test_material_records.py::test_mr17_at_77_kelvin | Young's modulus and expansion of 6061-T6 at 77 K in an analysis | equations of NIST | 1e-9 and 1e-6 (measured 2e-16 and 1.1e-9) | fast | code verification |
 
 `validation` düzeyindeki satırlar yayımlanmış deneylerle karşılaştırmadır; bir satır yalnız kendi niceliği ve malzemesi için konuşur, kütüphaneyi valide etmez. Öbür satırlar code/solution verification. Aynı yazarın ikinci uygulaması (`independent_same_author`) dış ekip doğrulaması sayılmaz.
 

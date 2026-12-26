@@ -40,3 +40,20 @@ The card of the foam is read by the tests of the cards (MR1 of `SB3_material_car
 ## Not here
 
 Reading a card in an analysis file; properties that depend on the temperature of the place; data for fatigue and fracture; orthotropic parts in an analysis.
+
+## Result
+
+First run (`docs/olcumler/fd_m06_ilk_kosu.txt`): 6 of 9 passed. One failure was a fault of the new code: `basis: C` was taken as A without a word; it is refused now. One was a region that the test had named and the part does not have. The third is MR18.
+
+| ID | Measured | Verdict |
+|---|---|---|
+| MR16 | 2e-16 | met |
+| MR17 | E 2e-16, alpha 1.1e-9 beside central differences | met |
+| MR18 | the same bits for numbers typed by hand; 7.4e-12 in metres and 3.5e-12 in inches: **missed** (limit 1e-12) | missed as registered, strict expected failure; within 1e-10. Other units round otherwise, and the solution makes more of it than the limit allowed for |
+| MR19 | as said, after the repair | met |
+| MR20 | as said | met |
+| MR21 | 43/42 and 37/35 to rounding | met |
+| MR22 | 1e-14 at room temperature, 2e-14 at 77 K | met |
+| MR23 | as said | met |
+
+**State.** The acceptance of the plan is met for metals in the plane and in space: every number that an analysis takes from the catalogue is in its results with property, basis, table and page; at another temperature only what is known there is used; nothing is extrapolated. Cards for a metal, a composite lamina, a printed alloy, a rubber and now a foam are in `examples/foundations/materials2`, the last two called synthetic number by number.

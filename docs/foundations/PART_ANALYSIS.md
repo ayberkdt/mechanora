@@ -16,6 +16,7 @@ Status of 27 December 2026. Before, the library could analyse regular grids and 
 | Parts that are not as drawn; beyond the limit load | `fem/mesh/stability.py`, `part_history.py` | [FD_T06](prereg/FD_T06_crooked_parts.md), [FD_S04](prereg/FD_S04_beyond.md) |
 | Bodies of revolution | `fem/mesh/problem.py`, `kernels.py` | [FD_C03](prereg/FD_C03_revolution.md) |
 | Stresses along a line, forces in a cut | `fem/mesh/sections.py` | [FD_T01](prereg/FD_T01_linear_parts.md) |
+| Materials of the catalogue with their sources | `configuration/analysis.py`, `core/material_data.py` | [FD_M06](prereg/FD_M06_records.md) |
 | Indices of failure; sharp corners and means over a distance | `execution/analyse.py`, `fem/mesh/notches.py` | [FD_F01](prereg/FD_F01_failure_limits.md), [FD_F02](prereg/FD_F02_notches.md) |
 | What a results file says of itself | `execution/analyse.py` | [FD_C08](prereg/FD_C08_results.md) |
 | Large systems | `solvers/amg.py`, `fem/mesh/iterative.py` | [GA6](prereg/GA6_multigrid.md) |

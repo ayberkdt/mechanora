@@ -628,15 +628,17 @@
   },
   "M06": {
    "before": "PARTIAL",
-   "now": "PARTIAL",
-   "has": "Sıcaklığa bağlı kayıtlar (NIST) ve A/B dayanımları (MIL-HDBK-5J), her sayının tablosu ve lisansı; malzeme kartının ikinci şeması: birim, geçerlilik kutusu, sayının sınıfı; uydurma kayıt 'synthetic' adını taşır",
-   "missing": "kompozit, köpük, yorulma ve kırılma verisi yok; analiz dosyası katalog kaydını ve kartı okuyamıyor",
+   "now": "EXISTING_VERIFIED",
+   "has": "Sıcaklığa bağlı kayıtlar (NIST) ve A/B dayanımları (MIL-HDBK-5J), her sayının tablosu ve lisansı; analiz dosyasında bütün kayıt ya da tek değer (`@al_6061_t6.Fty`); malzeme kartının ikinci şeması: birim, geçerlilik kutusu, sayının sınıfı; metal, kompozit lamina, basılmış alaşım, kauçuk ve köpük kartları (son ikisi 'synthetic')",
+   "missing": "analiz dosyası kart okuyamıyor; yorulma ve kırılma için kaynaklı veri yok",
    "code": [
-    "core/material_data.py",
+    "core/material_data.py:engineering_material",
+    "configuration/analysis.py:Analysis",
     "optimization/card_data.py",
     "optimization/material_cards.py"
    ],
    "tests": [
+    "test_material_records.py",
     "test_material_data.py",
     "test_material_card2.py",
     "test_material_cards.py"
@@ -647,7 +649,9 @@
     "TMD T2",
     "P05"
    ],
-   "slice": ""
+   "slice": "FD_M06_records",
+   "decision": "PASS",
+   "result": "Analiz dosyasında `material: {catalog: al_6061_t6}` bir kaydın bütün sayılarını birimleriyle alıyor; `at: 77 K` yalnız o sıcaklıkta yasası olanları kullanıyor, ötekiler doldurulmuyor ve söyleniyor. Sonuç dosyası ve sayfa her sayıyı özelliği, dayanağı, tablosu ve sayfasıyla tekrar ediyor. El kitabının basılı sayılarıyla 2e-16, NIST denklemiyle 2e-16."
   },
   "F01": {
    "before": "PARTIAL",

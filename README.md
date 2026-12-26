@@ -217,6 +217,9 @@ limits: [{stress: von_mises, upper: 240 MPa, safety: 1.2, where: fillet}, {displ
 - **Supports, connections, loads.** Fixed, rollers on any face, springs, reference points; faces glued although their
   cells do not fit, sectors of a ring, bolts with a preload; pressure and traction as numbers or formulas, forces and
   moments, pins, fluids, weight, rotation; steady heat with convection, whose temperatures load the part.
+- **Materials** with their sources: `material: {catalog: al_6061_t6}` takes stiffness, density, conductivity and A- or
+  B-basis strengths of a record, with `at: 77 K` those that are known there; the page repeats table and page of every
+  number, and what the record does not know is left out and said.
 - **Loads over time** (`history`). Every load case gets a course; metals yield with isotropic or cyclic hardening, rubber
   and metals stretch far, pressures follow their faces. Stresses that remain are those of the report's last time.
 - **How much does it carry?** Buckling factors, also with a load that is held; a part that deviates from its drawing

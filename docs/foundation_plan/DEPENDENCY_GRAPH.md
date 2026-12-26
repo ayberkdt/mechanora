@@ -121,7 +121,7 @@ flowchart LR
   M02["M02 Metal hardening ve anisotropic yield"]:::partly
   M03["M03 Finite-strain elastic/hyperelastic families"]:::partly
   M04["M04 Time-dependent plastic, viscoelastic ve creep"]:::done
-  M06["M06 Material data catalog, temperature ve provenance"]:::partly
+  M06["M06 Material data catalog, temperature ve provenance"]:::done
   F01["F01 Stress measures, failure criteria and reserve factors"]:::done
   F02["F02 Stress concentrations, notch and structural assessment"]:::done
   F03["F03 Uniaxial fatigue and variable amplitude life"]:::partly
@@ -216,7 +216,7 @@ flowchart LR
   V04["V04 Experimental data acquisition and calibration protocol"]:::done
   C04["C04 Plaka/kabuk ve solid-shell eleman kalitesi"]:::partly
   C06["C06 Goal-oriented h/p adaptivity ve field transfer"]:::partly
-  M06["M06 Material data catalog, temperature ve provenance"]:::partly
+  M06["M06 Material data catalog, temperature ve provenance"]:::done
   F01["F01 Stress measures, failure criteria and reserve factors"]:::done
   F02["F02 Stress concentrations, notch and structural assessment"]:::done
   F03["F03 Uniaxial fatigue and variable amplitude life"]:::partly
@@ -389,7 +389,7 @@ flowchart LR
   C05["C05 Graded ve yüksek kaliteli body-fitted mesh"]:::partly
   C06["C06 Goal-oriented h/p adaptivity ve field transfer"]:::partly
   C08["C08 Mesh ve sonuç export determinism"]:::done
-  M06["M06 Material data catalog, temperature ve provenance"]:::partly
+  M06["M06 Material data catalog, temperature ve provenance"]:::done
   F03["F03 Uniaxial fatigue and variable amplitude life"]:::partly
   M07["M07 Parameter identification ve blind data validation"]:::partly
   H02["H02 Thermal stress and prestress transfer"]:::partly

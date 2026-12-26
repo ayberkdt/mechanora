@@ -2128,6 +2128,28 @@
    "runtime": "fast",
    "validation": "code verification",
    "note": ""
+  },
+  {
+   "id": "printed_numbers_of_a_handbook",
+   "kind": "published",
+   "test": "tests/toporlogy/test_material_records.py::test_mr16_the_printed_numbers",
+   "quantity": "modulus, density and A- and B-basis strengths of 6061-T6 sheet as an analysis uses them",
+   "reference": "MIL-HDBK-5J, Table 3.6.2.0(b1)",
+   "tolerance": "1e-12 (measured 2e-16)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "stiffness_at_77_kelvin",
+   "kind": "published",
+   "test": "tests/toporlogy/test_material_records.py::test_mr17_at_77_kelvin",
+   "quantity": "Young's modulus and expansion of 6061-T6 at 77 K in an analysis",
+   "reference": "equations of NIST",
+   "tolerance": "1e-9 and 1e-6 (measured 2e-16 and 1.1e-9)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
   }
  ],
  "materials": [

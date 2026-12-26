@@ -1446,6 +1446,24 @@ _BENCHMARK_ROWS: tuple[tuple[str, ...], ...] = (
         '1 % (measured 0.2 %)',
         'fast',
     ),
+    (
+        'printed_numbers_of_a_handbook',
+        'published',
+        'test_material_records.py::test_mr16_the_printed_numbers',
+        'modulus, density and A- and B-basis strengths of 6061-T6 sheet as an analysis uses them',
+        'MIL-HDBK-5J, Table 3.6.2.0(b1)',
+        '1e-12 (measured 2e-16)',
+        'fast',
+    ),
+    (
+        'stiffness_at_77_kelvin',
+        'published',
+        'test_material_records.py::test_mr17_at_77_kelvin',
+        "Young's modulus and expansion of 6061-T6 at 77 K in an analysis",
+        'equations of NIST',
+        '1e-9 and 1e-6 (measured 2e-16 and 1.1e-9)',
+        'fast',
+    ),
 )
 BENCHMARKS: tuple[Benchmark, ...] = tuple(Benchmark(r[0], r[1], T + r[2], *r[3:])
                                           for r in _BENCHMARK_ROWS)

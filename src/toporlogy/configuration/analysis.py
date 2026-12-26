@@ -1155,15 +1155,16 @@ def _from_catalog(v: Any, path: str, errors: list[tuple[str, str]]) -> tuple[Any
             errors += [(join(path, k), "belongs to a record: catalog is missing") for k in ("at", "basis") if k in v]
         return v, None
     own = {str(k): x for k, x in v.items() if k not in ("catalog", "at", "basis")}
-    name, basis, before = str(v["catalog"]), str(v.get("basis") or "A"), len(errors)
+    name, before = str(v["catalog"]), len(errors)
+    asked = read_mapping({k: v[k] for k in ("at", "basis") if v.get(k) is not None},
+                         {k: _MATERIAL[k] for k in ("at", "basis")}, path, errors)
+    T, basis = asked.get("at"), asked.get("basis")
     if name not in ENGINEERING_MATERIALS:
         errors.append((join(path, "catalog"), f'no record "{name}"{suggest(name, list(ENGINEERING_MATERIALS))}; '
                        "python -m toporlogy materials lists them"))
     if units_module.active() is None:
         errors.append((join(path, "catalog"), "a record is in SI units; the file needs units, for example "
                        "{length: mm, force: N}"))
-    T = read_mapping({"at": v["at"]}, {"at": _MATERIAL["at"]}, path, errors).get("at") if v.get("at") is not None \
-        else None
     if len(errors) > before:
         return {"E": 1.0, "nu": 0.0, **own}, None                                      # said once, not again below
     m, left = ENGINEERING_MATERIALS[name], {}

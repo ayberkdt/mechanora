@@ -7,9 +7,9 @@ Kaynak `audit.json` ve `plan/06_BACKLOG/tasks.json`; yeniden üretim `python tes
 | Sınıf | Anlamı | Önce | Şimdi |
 |:---|:---|---:|---:|
 | MISSING | yok | 18 | 17 |
-| PARTIAL | bir bölümü var | 56 | 42 |
+| PARTIAL | bir bölümü var | 56 | 41 |
 | EXISTING_NOT_VERIFIED | var, bağımsız kanıtı yok | 0 | 0 |
-| EXISTING_VERIFIED | var ve bağımsız kanıtı var | 10 | 25 |
+| EXISTING_VERIFIED | var ve bağımsız kanıtı var | 10 | 26 |
 | NOT_APPLICABLE | bu depoya uygun değil | 0 | 0 |
 
 EXISTING_VERIFIED kapalı biçim, üretilmiş çözüm, yayımlanmış sayı ya da başka bir kodla karşılaştırma demektir; ölçümle doğrulama demek değildir.
@@ -20,13 +20,13 @@ EXISTING_VERIFIED kapalı biçim, üretilmiş çözüm, yayımlanmış sayı ya 
 |:---|:---|---:|:---|
 | G0 | denetim, ortak sözleşme, kıyas şeması | 3 / 3 | açık |
 | G1 | temel: eleman, çözücü, malzeme noktası, doğrusal parça | 8 / 8 | açık |
-| G2 | mekanik doğruluk: doğrusal olmama, burkulma, kabuk, yorulma ve kırılmanın başlangıcı | 9 / 24 | kapalı |
+| G2 | mekanik doğruluk: doğrusal olmama, burkulma, kabuk, yorulma ve kırılmanın başlangıcı | 10 / 24 | kapalı |
 | G3 | dinamik ve ölçek | 3 / 21 | kapalı |
 | G4 | akustik, aeroelastisite, ısı-yapı bağı | 0 / 15 | kapalı |
 | G5 | tasarım | 1 / 11 | kapalı |
 | G6 | tam doğrulama ve altı gösterim | 1 / 2 | kapalı |
 
-Önkoşulları bitmiş işler, planın sırasıyla: C04, C05, M02, M03, M06, S03, C07, S07.
+Önkoşulları bitmiş işler, planın sırasıyla: C04, C05, M02, M03, F03, H01, M07, S03, C07, S07.
 
 ## Denetimde koşulan iddialar
 
@@ -245,7 +245,7 @@ G3 · **PARTIAL** · önkoşul: S04, C01
 
 ## WP03 — Materials & Constitutive Mechanics
 
-6 PARTIAL, 2 EXISTING_VERIFIED.
+5 PARTIAL, 3 EXISTING_VERIFIED.
 
 ### M01 — Constitutive protocol, history ve tangent
 
@@ -295,12 +295,14 @@ G2 · **EXISTING_VERIFIED** · önkoşul: M01, M02
 
 ### M06 — Material data catalog, temperature ve provenance
 
-G2 · **PARTIAL** · önkoşul: V01, M01
+G2 · **PARTIAL → EXISTING_VERIFIED** · önkoşul: V01, M01
 
-- **Var:** Sıcaklığa bağlı kayıtlar (NIST) ve A/B dayanımları (MIL-HDBK-5J), her sayının tablosu ve lisansı; malzeme kartının ikinci şeması: birim, geçerlilik kutusu, sayının sınıfı; uydurma kayıt 'synthetic' adını taşır.
-- **Eksik:** kompozit, köpük, yorulma ve kırılma verisi yok; analiz dosyası katalog kaydını ve kartı okuyamıyor.
-- Kod: `core/material_data.py`, `optimization/card_data.py`, `optimization/material_cards.py`
-- Test: `test_material_data.py`, `test_material_card2.py`, `test_material_cards.py`
+- **Var:** Sıcaklığa bağlı kayıtlar (NIST) ve A/B dayanımları (MIL-HDBK-5J), her sayının tablosu ve lisansı; analiz dosyasında bütün kayıt ya da tek değer (`@al_6061_t6.Fty`); malzeme kartının ikinci şeması: birim, geçerlilik kutusu, sayının sınıfı; metal, kompozit lamina, basılmış alaşım, kauçuk ve köpük kartları (son ikisi 'synthetic').
+- **Eksik:** analiz dosyası kart okuyamıyor; yorulma ve kırılma için kaynaklı veri yok.
+- **Bu programda:** Analiz dosyasında `material: {catalog: al_6061_t6}` bir kaydın bütün sayılarını birimleriyle alıyor; `at: 77 K` yalnız o sıcaklıkta yasası olanları kullanıyor, ötekiler doldurulmuyor ve söyleniyor. Sonuç dosyası ve sayfa her sayıyı özelliği, dayanağı, tablosu ve sayfasıyla tekrar ediyor. El kitabının basılı sayılarıyla 2e-16, NIST denklemiyle 2e-16. Karar: PASS.
+- Dilim: [FD_M06_records](../foundations/prereg/FD_M06_records.md)
+- Kod: `core/material_data.py:engineering_material`, `configuration/analysis.py:Analysis`, `optimization/card_data.py`, `optimization/material_cards.py`
+- Test: `test_material_records.py`, `test_material_data.py`, `test_material_card2.py`, `test_material_cards.py`
 - Eski dilimler: SB3, TMD T2, P05
 
 ### M07 — Parameter identification ve blind data validation

@@ -1986,6 +1986,16 @@
    "resolution": "70 hücreyle %0,2; satır kayıt olarak kalır",
    "record": "docs/foundations/prereg/FD_F02_notches.md",
    "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_material_records.py::test_mr18_the_same_part[1e-12]",
+   "kind": "pre-registered check failed (rounding)",
+   "model_backend": "CPU, Q9",
+   "reason": "aynı parça metre ve inç ile yer değiştirmede 7,4e-12 ayrılıyor, sınır 1e-12",
+   "risk": "low",
+   "resolution": "birimler başka yuvarlanıyor, çözüm bunu büyütüyor; 1e-10 içinde (aynı testin ikinci satırı); satır kayıt olarak kalır",
+   "record": "docs/foundations/prereg/FD_M06_records.md",
+   "slow": false
   }
  ],
  "skips": [

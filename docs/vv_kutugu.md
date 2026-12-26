@@ -2,7 +2,7 @@
 
 `tests/toporlogy/test_catalog_ledger.py` bu kütüğü toplanan testlerle karşılaştırır: her xfail strict (XPASS koşuyu kırar), kütük toplanan strict xfail listesiyle ve test kaynaklarındaki atlama noktalarıyla birebir aynı. Beklenen başarısızlık PASS sayılmaz; atlanan bir arka ucun testi NOT VERIFIED'dır. Yeniden üretim: `python tests/toporlogy/test_catalog_ledger.py --write`.
 
-Toplam 198 strict xfail (34 tanesi yavaş pakette), 59 atlama noktası.
+Toplam 199 strict xfail (34 tanesi yavaş pakette), 59 atlama noktası.
 
 Risk düzeyleri: **low** ölçüt ya da kontrolün kendisi; kod sonucu başka testle doğrulanmış; **medium** açıklanmamış sayısal fark ya da referans yeniden üretilemiyor; **high** kullanıcıya görünen sessiz kabul (yanlış sonuç üretebilir).
 
@@ -208,6 +208,7 @@ Risk düzeyleri: **low** ölçüt ya da kontrolün kendisi; kod sonucu başka te
 | `test_beyond.py::test_bl8_the_point_after_the_branch` | pre-registered check failed (resolution) | CPU, Q9 | dallanmanın yeri diye ondan sonraki nokta veriliyordu; 60 noktalı yolda kapalı çözümün %35 üstünde, sınır %10 | low | artık dallanmanın iki yanındaki noktalar veriliyor; kapalı çözüm aralarında (test_bl8_a_branch_is_named); satır kayıt olarak kalır | docs/foundations/prereg/FD_S04_beyond.md | — |
 | `test_beyond.py::test_bl8_the_largest_load_with_one_half_wave` | pre-registered check failed (wrong expectation) | CPU, Q9 | yüksek kemerin tek yarım dalgayla en büyük yüküne varması beklenmişti; kemer onun 0,42'sinde üç yarım dalgayla veriyor | low | üçüncü Euler yükünün kapalı çözümüyle karşılaştırılıyor (0,969; test_bl8_a_branch_is_named) | docs/foundations/prereg/FD_S04_beyond.md | — |
 | `test_notches.py::test_nt5_an_elliptic_hole[28-0.03]` | pre-registered check failed (mesh) | CPU, Q9 | eliptik delikte en büyük gerilme, delikten kenara 28 hücreyle 5'in %4,4 altında, sınır %3 | low | 70 hücreyle %0,2; satır kayıt olarak kalır | docs/foundations/prereg/FD_F02_notches.md | — |
+| `test_material_records.py::test_mr18_the_same_part[1e-12]` | pre-registered check failed (rounding) | CPU, Q9 | aynı parça metre ve inç ile yer değiştirmede 7,4e-12 ayrılıyor, sınır 1e-12 | low | birimler başka yuvarlanıyor, çözüm bunu büyütüyor; 1e-10 içinde (aynı testin ikinci satırı); satır kayıt olarak kalır | docs/foundations/prereg/FD_M06_records.md | — |
 
 ## 2. Atlama noktaları
 
