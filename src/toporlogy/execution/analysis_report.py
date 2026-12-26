@@ -1,0 +1,390 @@
+"""The page about a finished analysis: ``report.html``, one file without network access.
+
+It shows the deformed part with its stresses (drag to turn, wheel to zoom, point at a place to read its value), the
+verdicts, the load cases, reactions, refinement, what was noticed about the model, and what the calculation assumes.
+The picture is drawn with WebGL 2 from data inside the page: the surface of the part, displacements in 16 bits per
+component and stresses in 16 bits, both scaled by their range. That is for looking; exact numbers are in
+``results.json`` and ``fields.vtu``."""
+from __future__ import annotations
+
+import base64
+import json
+from collections.abc import Mapping
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+
+from toporlogy.execution.analyse import Outcome, stress_measure
+from toporlogy.execution.report import _CSS, _e
+from toporlogy.fem.mesh.mesh import Mesh
+
+__all__ = ["surface", "write_analysis_report"]
+
+_TRIANGLES = {
+    "T3": ((0, 1, 2),), "T6": ((0, 3, 5), (3, 1, 4), (5, 4, 2), (3, 4, 5)), "Q4": ((0, 1, 2), (0, 2, 3)),
+    "Q9": ((0, 4, 8), (4, 1, 8), (1, 5, 8), (5, 2, 8), (2, 6, 8), (6, 3, 8), (3, 7, 8), (7, 0, 8)),
+}
+_EDGES = {
+    "T3": ((0, 1), (1, 2), (2, 0)), "T6": ((0, 3), (3, 1), (1, 4), (4, 2), (2, 5), (5, 0)),
+    "Q4": ((0, 1), (1, 2), (2, 3), (3, 0)),
+    "Q9": ((0, 4), (4, 1), (1, 5), (5, 2), (2, 6), (6, 3), (3, 7), (7, 0)),
+}
+MOST_TRIANGLES = 600_000
+
+
+def surface(mesh: Mesh, region: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    """What is seen of a mesh: (node, region) of every point (n, 2), triangles (nt, 3) and cell edges (ne, 2) in these
+    points, and for every point one (cell, node of the cell) pair to read values from (n, 2). A node on the border of
+    two regions is there twice, because stresses jump."""
+    ref = mesh.ref
+    if mesh.dim == 2:
+        cell = np.arange(mesh.n_cells)
+        local = np.tile(np.arange(ref.n_nodes), (mesh.n_cells, 1))
+        kind = mesh.element
+    else:
+        f = mesh.boundary_facets()
+        cell = f[:, 0]
+        local = np.array(ref.facets)[f[:, 1]]
+        kind = ref.facet_element
+    if len(cell) * len(_TRIANGLES[kind]) > MOST_TRIANGLES and kind in ("T6", "Q9"):              # corners only
+        kind = {"T6": "T3", "Q9": "Q4"}[kind]
+        local = local[:, :3 if kind == "T3" else 4]
+    nodes = mesh.cells[cell[:, None], local]
+    code = nodes * (int(region.max()) + 1) + region[cell][:, None]
+    uniq, first, back = np.unique(code, return_index=True, return_inverse=True)
+    back = back.reshape(code.shape)
+    points = np.column_stack([uniq // (int(region.max()) + 1), uniq % (int(region.max()) + 1)])
+    at = np.column_stack([np.repeat(cell, local.shape[1])[first], local.ravel()[first]])
+    tri = np.concatenate([back[:, t] for t in _TRIANGLES[kind]])
+    edge = np.sort(np.concatenate([back[:, e] for e in _EDGES[kind]]), axis=1)
+    return points, tri, np.unique(edge, axis=0), at
+
+
+def _b64(a: np.ndarray, kind: str) -> str:
+    return base64.b64encode(np.ascontiguousarray(a, np.dtype(kind).newbyteorder("<")).tobytes()).decode("ascii")
+
+
+def _short(v: np.ndarray) -> dict[str, Any]:
+    lo, hi = float(v.min(initial=0.0)), float(v.max(initial=0.0))
+    if len(v):
+        lo, hi = float(v.min()), float(v.max())
+    scale = (hi - lo) / 65535.0 or 1.0
+    return {"lo": lo, "hi": hi, "d": _b64(np.rint((v - lo) / scale), "u2")}
+
+
+def _data(o: Outcome) -> dict[str, Any]:
+    """Everything the picture needs."""
+    m, mesh = o.model, o.model.mesh
+    points, tri, edge, at = surface(mesh, m.material_of)
+    X = mesh.points[points[:, 0]]
+    X = np.column_stack([X, np.zeros((len(X), 3 - X.shape[1]))])
+    few = len(X) < 40_000
+    names = ["von_mises", "max_principal", "min_principal"]
+    if few:
+        names += ["xx", "yy", "xy"] + (["zz", "yz", "xz"] if m.dim == 3 else [])
+    label = {"von_mises": "von Mises stress", "max_principal": "largest principal stress",
+             "min_principal": "smallest principal stress", "size": "displacement"}
+    shown: list[dict[str, Any]] = []
+
+    def move(u: np.ndarray) -> dict[str, Any]:
+        d = np.column_stack([u, np.zeros((len(u), 3 - u.shape[1]))])
+        top = float(np.abs(d).max(initial=0.0)) or 1.0
+        return {"top": top, "d": _b64(np.rint(d / top * 32767.0), "i2")}
+    if o.solution is not None:
+        for case in o.solution.names:
+            r = o.recovered(case)
+            s = r.cells[at[:, 0], at[:, 1]]
+            u = o.solution.displacement(case)[points[:, 0]]
+            fields = [{"name": label.get(n, f"stress σ{n}"), "sign": n != "von_mises",
+                       **_short(stress_measure(s, n, r.plane, r.nu[at[:, 0]]))} for n in names]
+            fields.append({"name": "displacement", "sign": False, **_short(np.linalg.norm(u, axis=1))})
+            shown.append({"name": case, "move": move(u), "fields": fields})
+    for i, f in enumerate(o.frequencies):
+        u = o.shapes[points[:, 0], :, i]
+        size = np.linalg.norm(u, axis=1)
+        shown.append({"name": f"mode {i + 1}: {f:.4g} Hz", "wave": True, "move": move(u), "fields": [
+            {"name": "displacement (any scale)", "sign": False, **_short(size / (size.max(initial=0.0) or 1.0))}]})
+    return {"dim": m.dim, "x": _b64(X, "f4"), "tri": _b64(tri, "u4"), "edge": _b64(edge, "u4"), "n": len(X),
+            "node": _b64(points[:, 0], "u4"), "cases": shown}
+
+
+_STYLE = """
+.view{position:relative;height:min(70vh,620px);border-radius:8px;overflow:hidden;background:var(--bg);
+touch-action:none}.view canvas{width:100%;height:100%;display:block;cursor:grab;outline-offset:-2px}
+.view canvas:active{cursor:grabbing}
+.scale{position:absolute;left:14px;top:14px;bottom:14px;pointer-events:none;font-size:12.5px;display:flex;gap:8px}
+.scale .bar{width:14px;border-radius:3px;border:1px solid var(--line)}.scale .ticks{position:relative;min-width:80px}
+.scale .ticks span{position:absolute;transform:translateY(-50%);font-variant-numeric:tabular-nums;
+text-shadow:0 0 3px var(--bg),0 0 3px var(--bg)}
+.pin{position:absolute;pointer-events:none;font-size:12.5px;padding:2px 7px;border-radius:6px;background:var(--card);
+border:1px solid var(--line);white-space:nowrap}.pin.max{transform:translate(10px,-50%)}
+.pin.max::before{content:"";position:absolute;left:-14px;top:50%;width:7px;height:7px;border-radius:50%;
+background:var(--ink);transform:translateY(-50%);box-shadow:0 0 0 2px var(--card)}
+.tools{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin:0 0 12px;font-size:14px}
+.tools label{display:flex;gap:7px;align-items:center}.tools select,.tools button{font:inherit;color:inherit;
+background:var(--card);border:1px solid var(--line);border-radius:7px;padding:4px 9px}
+.tools input[type=range]{width:130px}.tools input[type=number]{font:inherit;color:inherit;width:90px;padding:4px 9px;
+background:var(--card);border:1px solid var(--line);border-radius:7px}
+.tools [hidden]{display:none}.v{font-weight:600}.PASS{color:var(--good)}.FAIL{color:var(--bad)}
+.UNVERIFIED{color:var(--warn)}
+th.n,td.n{padding-right:22px}ul.find{margin:0;padding-left:20px}ul.find li{margin:4px 0}
+"""
+
+_VIEW = r"""
+(()=>{const D=JSON.parse(document.getElementById('data').textContent),box=document.querySelector('.view'),
+cv=box.querySelector('canvas'),gl=cv.getContext('webgl2',{antialias:true,preserveDrawingBuffer:true});
+if(!gl){box.innerHTML='<p style="padding:20px">This browser shows no WebGL 2; the fields are in fields.vtu.</p>';return}
+const raw=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer,X=new Float32Array(raw(D.x)),N=D.n,
+T=new Uint32Array(raw(D.tri)),E=new Uint32Array(raw(D.edge)),node=new Uint32Array(raw(D.node));
+const HEAT=['#e8ebef','#f6dfa4','#f5b655','#ee7d33','#cf4426','#96202f','#54103a'],
+TWO=['#0e3d7e','#257de0','#9dc8f7','#e6e6e6','#f5b3ab','#dc3c3d','#7e1420'],BANDS=12;
+const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const ramp=(S,t)=>{const u=Math.min(Math.max(t,0),1)*(S.length-1),i=Math.min(Math.floor(u),S.length-2),a=rgb(S[i]),
+b=rgb(S[i+1]);return a.map((v,k)=>Math.round(v+(b[k]-v)*(u-i)))};
+const sh=(k,s)=>{const o=gl.createShader(k);gl.shaderSource(o,s);gl.compileShader(o);
+if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(o));return o};
+const P=gl.createProgram();gl.attachShader(P,sh(gl.VERTEX_SHADER,`#version 300 es
+in vec3 x;in vec3 u;in float s;uniform mat3 R;uniform vec3 c;uniform vec2 pan,asp;uniform float zoom,deep,def,back;
+out float v;out vec3 q;void main(){vec3 p=R*(x+u*def-c);q=p;v=s;
+gl_Position=vec4((p.xy*zoom+pan)*asp,-p.z*deep-back,1.);}`));
+gl.attachShader(P,sh(gl.FRAGMENT_SHADER,`#version 300 es
+precision highp float;in float v;in vec3 q;uniform sampler2D map;uniform float lo,hi,flat_;uniform vec4 line;out vec4 o;
+void main(){if(line.a>0.){o=line;return;}float t=hi>lo?(v-lo)/(hi-lo):0.;
+vec3 k=texture(map,vec2(clamp(t,0.001,.999),.5)).rgb;vec3 n=normalize(cross(dFdx(q),dFdy(q)));
+float l=flat_>.5?1.:.62+.38*abs(dot(n,normalize(vec3(.35,.5,.8))));o=vec4(k*l,1.);}`));
+gl.linkProgram(P);if(!gl.getProgramParameter(P,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(P));
+gl.useProgram(P);
+const U=Object.fromEntries(['R','c','pan','asp','zoom','deep','def','back','map','lo','hi','flat_','line'].map(k=>
+[k,gl.getUniformLocation(P,k)]));
+const buf=(name,size,type,norm)=>{const b=gl.createBuffer(),a=gl.getAttribLocation(P,name);
+gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,size,type,norm,0,0);
+return d=>{gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,d,gl.STATIC_DRAW)}};
+buf('x',3,gl.FLOAT,false)(X);const setU=buf('u',3,gl.SHORT,true),setS=buf('s',1,gl.UNSIGNED_SHORT,true);
+const it=gl.createBuffer(),ie=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,it);
+gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,T,gl.STATIC_DRAW);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ie);
+gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,E,gl.STATIC_DRAW);gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
+gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);
+gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);
+let lo=[1/0,1/0,1/0],hi=[-1/0,-1/0,-1/0];for(let i=0;i<3*N;i++){lo[i%3]=Math.min(lo[i%3],X[i]);
+hi[i%3]=Math.max(hi[i%3],X[i])}
+const c=lo.map((v,i)=>(v+hi[i])/2),size=Math.hypot(...lo.map((v,i)=>hi[i]-v))||1;
+const $=id=>document.getElementById(id),sc=$('case'),sf=$('field'),sd=$('def'),bar=box.querySelector('.bar'),
+ticks=box.querySelector('.ticks'),pin=box.querySelector('.pin.max'),tip=box.querySelector('.tip'),wave=$('wave'),
+lines=$('lines'),cap=$('cap');
+D.cases.forEach((k,i)=>sc.add(new Option(k.name,i)));
+let R,pan,zoom,K,F,disp,val,rl,rh,phase=1,H=1,W=1,top_=0;
+const mul=(A,B)=>[0,1,2].flatMap(i=>[0,1,2].map(j=>A[3*i]*B[j]+A[3*i+1]*B[3+j]+A[3*i+2]*B[6+j]));
+const turn=(ax,a)=>{const k=Math.cos(a),s=Math.sin(a);return ax==='x'?[1,0,0,0,k,-s,0,s,k]:ax==='y'?
+[k,0,s,0,1,0,-s,0,k]:[k,-s,0,s,k,0,0,0,1]};
+const home=v=>{R=D.dim===2||v==='z'?[1,0,0,0,1,0,0,0,1]:v==='x'?[0,1,0,0,0,1,1,0,0]:
+v==='y'?[1,0,0,0,0,1,0,-1,0]:mul(turn('x',-1.05),turn('z',-.6));
+const f=factor()/32767,m=[1/0,-1/0,1/0,-1/0];for(let i=0;i<N;i+=Math.max(1,N>>13)){
+const p=[0,1,2].map(k=>X[3*i+k]+disp[3*i+k]*f-c[k]),a=R[0]*p[0]+R[1]*p[1]+R[2]*p[2],b=R[3]*p[0]+R[4]*p[1]+R[5]*p[2];
+m[0]=Math.min(m[0],a);m[1]=Math.max(m[1],a);m[2]=Math.min(m[2],b);m[3]=Math.max(m[3],b)}
+const left=W>700?.12:.2;zoom=Math.min((1.9-2*left)*(W/H)/(m[1]-m[0]||1),1.8/(m[3]-m[2]||1));
+pan=[-zoom*(m[0]+m[1])/2+left*W/H*.6,-zoom*(m[2]+m[3])/2];draw()};
+const num=v=>v===0?'0':Math.abs(v)>=1e5||Math.abs(v)<1e-3?v.toExponential(2):String(Number(v.toPrecision(4)));
+function scale(){const S=F.sign?TWO:HEAT,px=new Uint8Array(4*256);
+for(let i=0;i<256;i++){const b=(Math.floor(i/256*BANDS)+.5)/BANDS;px.set([...ramp(S,b),255],4*i)}
+gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,256,1,0,gl.RGBA,gl.UNSIGNED_BYTE,px);
+const m=+cap.value>0?+cap.value:F.sign?Math.max(Math.abs(F.lo),Math.abs(F.hi)):F.hi;rh=m||1;rl=F.sign?-rh:0;
+bar.style.background='linear-gradient(to top,'+Array.from({length:BANDS},(_,i)=>{const q=ramp(S,(i+.5)/BANDS);
+return`rgb(${q}) ${100*i/BANDS}% ${100*(i+1)/BANDS}%`}).join(',')+')';
+ticks.innerHTML='';for(let i=0;i<=BANDS;i+=2){const s=document.createElement('span');
+s.style.top=100-100*i/BANDS+'%';s.textContent=num(rl+(rh-rl)*i/BANDS);ticks.append(s)}}
+function pick(){K=D.cases[sc.value];const was=sf.selectedIndex;sf.innerHTML='';
+K.fields.forEach((f,i)=>sf.add(new Option(f.name,i)));sf.selectedIndex=Math.max(0,Math.min(was,K.fields.length-1));
+disp=new Int16Array(raw(K.move.d));setU(disp);wave.parentElement.hidden=!K.wave;if(!K.wave)wave.checked=false;field()}
+function field(){F=K.fields[sf.value];val=new Uint16Array(raw(F.d));setS(val);let b=0,best=-1;
+for(let i=0;i<N;i++){const a=F.sign?Math.abs(F.lo+val[i]*(F.hi-F.lo)/65535):val[i];if(a>best){best=a;b=i}}top_=b;
+cap.value='';scale();draw()}
+const value=i=>F.lo+val[i]*(F.hi-F.lo)/65535;
+const factor=()=>sd.value/100*.12*size*phase;
+const place=i=>{const f=factor()/32767,p=[0,1,2].map(k=>X[3*i+k]+disp[3*i+k]*f-c[k]),q=[0,3,6].map(r=>
+R[r]*p[0]+R[r+1]*p[1]+R[r+2]*p[2]);return[(q[0]*zoom+pan[0])*H/2+W/2,H/2-(q[1]*zoom+pan[1])*H/2,q[2]]};
+function draw(){if(!R)return;const r=devicePixelRatio||1;W=box.clientWidth;H=box.clientHeight;
+if(cv.width!==Math.round(W*r)||cv.height!==Math.round(H*r)){cv.width=Math.round(W*r);cv.height=Math.round(H*r)}
+gl.viewport(0,0,cv.width,cv.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+gl.enable(gl.DEPTH_TEST);gl.enable(gl.BLEND);
+gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+gl.uniformMatrix3fv(U.R,true,R);gl.uniform3fv(U.c,c);gl.uniform2fv(U.pan,pan);gl.uniform2f(U.asp,H/W,1);
+gl.uniform1f(U.zoom,zoom);gl.uniform1f(U.deep,.9/size);gl.uniform1f(U.def,factor());
+const w=F.hi-F.lo||1;gl.uniform1f(U.lo,(rl-F.lo)/w);gl.uniform1f(U.hi,(rh-F.lo)/w);
+gl.uniform1f(U.flat_,D.dim===2?1:0);gl.uniform4f(U.line,0,0,0,0);gl.uniform1f(U.back,-.0008);
+gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,it);gl.drawElements(gl.TRIANGLES,T.length,gl.UNSIGNED_INT,0);
+if(lines.checked){gl.uniform4f(U.line,.08,.08,.1,.3);gl.uniform1f(U.back,0);
+gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ie);gl.drawElements(gl.LINES,E.length,gl.UNSIGNED_INT,0)}
+const[a,b]=place(top_);pin.style.left=a+'px';pin.style.top=b+'px';
+pin.textContent=(F.sign?'largest amount ':'largest ')+num(value(top_));
+pin.style.visibility=a<0||b<0||a>W-20||b>H?'hidden':'visible'}
+const read=e=>{const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;let hit=-1,z=-1/0;
+for(let i=0;i<N;i++){const[a,b,d]=place(i),q=(a-x)*(a-x)+(b-y)*(b-y),t=d-q*.002/zoom/H;if(q<144&&t>z){z=t;hit=i}}
+if(hit<0){tip.style.display='none';return}const p=[0,1,2].slice(0,D.dim).map(k=>num(X[3*hit+k]));
+tip.innerHTML='';const s=document.createElement('b');s.textContent=num(value(hit));
+tip.append(s,` ${F.name}`,document.createElement('br'),`(${p.join(', ')}) node ${node[hit]}`);tip.style.display='block';
+tip.style.left=Math.min(x+14,W-tip.offsetWidth-6)+'px';tip.style.top=Math.max(6,y-tip.offsetHeight-10)+'px'};
+const ptr=new Map();let gap=0;cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);
+ptr.set(e.pointerId,[e.clientX,e.clientY]);gap=0;tip.style.display='none'});
+cv.addEventListener('pointermove',e=>{const o=ptr.get(e.pointerId);if(!o){read(e);return}
+const dx=e.clientX-o[0],dy=e.clientY-o[1];ptr.set(e.pointerId,[e.clientX,e.clientY]);
+if(ptr.size===2){const[a,b]=[...ptr.values()],g=Math.hypot(a[0]-b[0],a[1]-b[1]);if(gap)zoom*=g/gap;gap=g;
+pan[0]+=dx/H;pan[1]-=dy/H}else if(e.shiftKey||e.buttons===4||D.dim===2){pan[0]+=2*dx/H;pan[1]-=2*dy/H}
+else R=mul(mul(turn('x',dy*.008),turn('y',dx*.008)),R);draw()});
+for(const n of['pointerup','pointercancel'])cv.addEventListener(n,e=>{ptr.delete(e.pointerId);gap=0});
+cv.addEventListener('pointerleave',()=>{tip.style.display='none'});
+cv.addEventListener('wheel',e=>{e.preventDefault();const r=cv.getBoundingClientRect(),f=Math.exp(-e.deltaY*.0012),
+x=(e.clientX-r.left-W/2)*2/H,y=(H/2-e.clientY+r.top)*2/H;pan=[x+(pan[0]-x)*f,y+(pan[1]-y)*f];zoom*=f;draw()},
+{passive:false});
+cv.addEventListener('keydown',e=>{const k={ArrowLeft:['y',-.1],ArrowRight:['y',.1],ArrowUp:['x',-.1],
+ArrowDown:['x',.1]}[e.key];if(k&&D.dim===3)R=mul(turn(...k),R);else if(e.key==='+')zoom*=1.15;
+else if(e.key==='-')zoom/=1.15;else return;e.preventDefault();draw()});
+sc.onchange=pick;sf.onchange=field;sd.oninput=draw;lines.onchange=draw;cap.oninput=()=>{scale();draw()};
+document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>home(b.dataset.view));
+let on=false;const step=t=>{if(!wave.checked){on=false;phase=1;draw();return}phase=Math.sin(t*.004);draw();
+requestAnimationFrame(step)};wave.onchange=()=>{if(wave.checked&&!on){on=true;requestAnimationFrame(step)}};
+W=box.clientWidth;H=box.clientHeight;pick();home('');new ResizeObserver(draw).observe(box)})();
+"""
+
+
+def _n(v: Any) -> str:
+    return "–" if v is None else f"{v:.5g}" if isinstance(v, int | float) else _e(v)
+
+
+def _at(v: Any) -> str:
+    return "–" if v is None else ", ".join(f"{x:.4g}" for x in v)
+
+
+def _table(head: list[str], rows: list[list[str]], numbers: tuple[int, ...] = ()) -> str:
+    h = "".join(f"<th{' class=n' if i in numbers else ''}>{_e(t)}</th>" for i, t in enumerate(head))
+    body = "".join("<tr>" + "".join(f"<td{' class=n' if i in numbers else ''}>{c}</td>" for i, c in enumerate(r))
+                   + "</tr>" for r in rows)
+    return f"<div class=scroll><table><thead><tr>{h}</tr></thead><tbody>{body}</tbody></table></div>"
+
+
+def _card(title: str, inner: str) -> str:
+    return f"<section class=card><h2>{_e(title)}</h2>{inner}</section>"
+
+
+def _limits(r: Mapping[str, Any]) -> str:
+    sign = {"PASS": "✓", "FAIL": "✕", "UNVERIFIED": "?"}
+    rows = [[f"<span class='v {q['verdict']}'>{sign[q['verdict']]} {q['verdict']}</span>", _e(q["what"]),
+             _n(q["value"]), _n(q["limit"]) + (f" / {q['safety']:g}" if q.get("safety", 1.0) != 1.0 else ""),
+             _n(q["reserve"]), f"{100 * q['uncertainty']:.1f} %", _e(q["case"] or "–"), _at(q["at"])]
+            for q in r["limits"]]
+    text = ("<p class=dim>A verdict compares the numbers of this model with the limit of the file. UNVERIFIED: the "
+            "uncertainty of the value reaches the limit, or the largest stress still grows when the mesh is refined."
+            "</p>")
+    return _card("Limits", _table(["", "what", "value", "limit", "reserve factor", "uncertainty", "case", "place"],
+                                  rows, (2, 3, 4, 5)) + text)
+
+
+def _cases(r: Mapping[str, Any]) -> str:
+    rows = [[_e(k), _n(c["largest displacement"]), _n(c["largest von Mises stress"]), _at(c["stress at"]),
+             f"{100 * c['stress spread']:.1f} %", f"{100 * c['energy error']:.2f} %", f"{c['balance error']:.0e}"]
+            for k, c in r["cases"].items()]
+    text = ("<p class=dim>Spread: how far the stresses of the single cells are from the smooth stress at its largest "
+            "place. Energy error: estimated part of the strain energy norm that the mesh misses. Balance: what is left "
+            "of loads and reactions.</p>")
+    return _card("Load cases", _table(["case", "largest displacement", "largest von Mises stress", "place", "spread",
+                                       "energy error", "balance"], rows, (1, 2, 4, 5, 6)) + text)
+
+
+def _reactions(r: Mapping[str, Any]) -> str:
+    rows = [[_e(k), _e(name), _at(f["force"]), _at(f["moment about the origin"])]
+            for k, c in r["cases"].items() for name, f in c["reactions"].items()]
+    rows += [[_e(k), _e(name), _at(v), "displacements and rotations, or shortening and force of a bolt"]
+             for k, c in r["cases"].items() for name, v in c["points"].items()]
+    return _card("Reactions and points", _table(["case", "support", "force on the part", "moment about the origin"],
+                                                rows)) if rows else ""
+
+
+def _results(r: Mapping[str, Any]) -> str:
+    rows = [[_e(q["name"]), _e(k), _at(v["value"]) if isinstance(v["value"], list) else _n(v["value"]),
+             _at(v.get("at"))] for q in r["results"] for k, v in q["cases"].items()]
+    return _card("Results asked for", _table(["result", "case", "value", "place"], rows, (2,))) if rows else ""
+
+
+def _refinement(r: Mapping[str, Any]) -> str:
+    if "refinement" not in r:
+        return ""
+    q = r["refinement"]
+    rows = [[str(i + 1), str(t["cells"]), str(t["unknowns"]), f"{100 * t['error']:.2f} %", _n(t["largest stress"]),
+             _at(t["at"])] for i, t in enumerate(q["rounds"])]
+    end = "The wanted accuracy was reached." if q["reached"] else "The wanted accuracy was not reached."
+    return _card("Refinement", _table(["round", "cells", "unknowns", "estimated error", "largest stress", "place"],
+                                      rows, (0, 1, 2, 3, 4)) + f"<p class=dim>{end}</p>")
+
+
+def _model(o: Outcome) -> str:
+    r, a = o.summary, o.analysis
+    m = r["mesh"]
+    unit = "as given in the file (one consistent set)"
+    if r["units"]:
+        unit = f"length {r['units'][0]}, force {r['units'][1]}, time s"
+    mats = "; ".join((f"{k}: " if k else "") + f"E = {v['E']:g}, ν = {v['nu']:g}"
+                     + (f", ρ = {v['rho']:g}" if v["rho"] else "") + (f", α = {v['alpha']:g}" if v["alpha"] else "")
+                     for k, v in a.spec["materials"].items())
+    solver = r.get("solver", {})
+    how = solver.get("method", "–") + (f", {solver['iterations']} iterations" if "iterations" in solver else "")
+    rows = [["mesh", f"{m['cells']} cells {m['element']}, {m['nodes']} nodes, {m['unknowns']} unknowns"],
+            ["material", _e(mats)], ["solver", _e(how)], ["units", _e(unit)],
+            ["kind", "plane " + a.spec["plane"] + f", thickness {a.spec['thickness']:g}" if a.dim == 2 else "solid"],
+            ["time", f"{r['seconds']:.1f} s"]]
+    text = ("<p class=dim>Linear elastic material, small displacements, loads that do not follow the part and do not "
+            "change in time. Contact, yielding, buckling and fatigue are not looked at. Stresses at sharp inner "
+            "corners and at the ends of supports are infinite in this theory; the numbers there only depend on the "
+            "mesh.</p>")
+    return _card("Model", _table(["", ""], rows) + text)
+
+
+def _findings(r: Mapping[str, Any]) -> str:
+    if not r["findings"]:
+        return _card("Checks of the model", "<p>Nothing noticeable.</p>")
+    items = "".join(f"<li><b class={'bad' if f['level'] == 'error' else 'warn' if f['level'] == 'warning' else 'dim'}>"
+                    f"{_e(f['level'])}</b> {_e(f['text'])}" + ("" if f["at"] is None else f" at ({_at(f['at'])})")
+                    + "</li>" for f in r["findings"])
+    return _card("Checks of the model", f"<ul class=find>{items}</ul>")
+
+
+def write_analysis_report(path: str | Path, o: Outcome) -> Path:
+    """Write the page (module notes)."""
+    r = o.summary
+    data = json.dumps(_data(o), separators=(",", ":")).replace("</", "<\\/")
+    warnings = sum(f["level"] == "warning" for f in r["findings"])
+    ok = r["status"] == "ok" and not warnings
+    text = "✓ nothing to report" if ok else "! needs a look" if r["status"] != "ok" else \
+        f"! {warnings} warning{'s' if warnings > 1 else ''}, see the checks"
+    tag = f"<span class='tag {'good' if ok else 'warn'}'>{text}</span>"
+    tools = ("<div class=tools><label>Show <select id=case aria-label='load case or mode'></select></label>"
+             "<label>Colour <select id=field aria-label='quantity'></select></label>"
+             "<label>up to <input id=cap type=number min=0 step=any placeholder=largest></label>"
+             "<label>Deformation <input id=def type=range min=0 max=200 value=60></label>"
+             "<label><input id=lines type=checkbox checked> cells</label>"
+             "<label hidden><input id=wave type=checkbox> move</label><span>"
+             + ("" if o.model.dim == 2 else "".join(f"<button data-view={v}>{v}</button> " for v in "xyz"))
+             + "<button data-view=home>whole part</button></span></div>")
+    hint = "drag to move" if o.model.dim == 2 else "drag to turn, shift and drag to move"
+    view = (f"<section class=card><h2>Deformed part</h2>{tools}<div class=view><canvas tabindex=0 role=img "
+            "aria-label='the deformed part in the colours of the chosen quantity; the tables below have the largest "
+            "values'>"
+            "</canvas><div class=scale><div class=bar></div><div class=ticks></div></div><div class='pin max'></div>"
+            f"<div class=tip></div></div><p class=dim>The deformation is enlarged for the eye; {hint}, wheel to zoom, "
+            "point at a place to read its value. Colours change in 12 steps.</p></section>")
+    body = [f"<h1>{_e(r['name'])}</h1><p>{tag} <span class=dim>linear static analysis with toporlogy</span></p>"]
+    if r["limits"]:
+        body.append(_limits(r))
+    body.append(view)
+    if r["cases"]:
+        body.append(_cases(r))
+    if r["frequencies"]:
+        rows = [[str(f["mode"]), f"{f['frequency']:.6g} Hz", f"{100 * f['error']:.2f} %"] for f in r["frequencies"]]
+        body.append(_card("Natural frequencies", _table(["mode", "frequency", "estimated error"], rows, (0, 1, 2))))
+    body += [_results(r), _reactions(r), _refinement(r), _findings(r), _model(o)]
+    page = ("<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content='width=device-width,"
+            f"initial-scale=1'><title>{_e(r['name'])} – analysis</title><style>{_CSS}{_STYLE}</style><main>"
+            + "".join(body) + f"</main><script type='application/json' id=data>{data}</script>"
+            f"<script>{_VIEW}</script></html>\n")
+    p = Path(path)
+    p.write_text(page, encoding="utf-8")
+    return p

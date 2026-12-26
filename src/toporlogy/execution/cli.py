@@ -36,7 +36,7 @@ __all__ = ["main"]
 
 PROG = "python -m toporlogy"
 COMMANDS = ("run", "validate", "show", "compare", "list", "explore", "materials", "report", "bench",
-            "evidence")
+            "evidence", "analyse")
 EXIT_OK, EXIT_FAIL, EXIT_CONFIG = 0, 1, 2
 LABEL = 14                       # width of the label column of key-value output (fits "CONFIG ERROR")
 
@@ -635,6 +635,15 @@ def cmd_report(a: argparse.Namespace) -> int:
     return EXIT_OK
 
 
+def cmd_analyse(a: argparse.Namespace) -> int:
+    """A stress analysis from one file (toporlogy.configuration.analysis)."""
+    from toporlogy.execution.analyse import analyse, check
+    if a.check:
+        return check(a.config, out)
+    _, _, code = analyse(a.config, a.out, out)
+    return code
+
+
 def cmd_explore(a: argparse.Namespace) -> int:
     """Preliminary-design exploration (toporlogy.optimization.exploration; docs/olcumler/kesif_onkayit.md)."""
     import csv
@@ -1139,6 +1148,11 @@ def parser() -> argparse.ArgumentParser:
     r.add_argument("--resume", action="store_true",
                    help="continue in --out: a sweep (same request; finished runs are not re-run) or one run "
                         "from its checkpoint.ckpt (run.checkpoint_every > 0)")
+    y = sub.add_parser("analyse", help="stress analysis of a part from one file: mesh, supports, loads, limits, report")
+    y.add_argument("config", help="YAML file (docs: toporlogy.configuration.analysis)")
+    y.add_argument("--out", metavar="DIR", help="folder for the results (default: <output.folder>/<date-time>_<name>)")
+    y.add_argument("--check", action="store_true",
+                   help="only read, mesh and check the model; prints the names of its faces and regions")
     v = sub.add_parser("validate", help="check a config and print the problem summary (no solve)")
     v.add_argument("config", help="YAML or JSON config file")
     v.add_argument("--set", action="append", default=[], metavar="KEY.PATH=VALUE", help="override (repeatable)")
@@ -1222,7 +1236,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     a = parser().parse_args(args)
     handlers = {"run": cmd_run, "validate": cmd_validate, "show": cmd_show, "compare": cmd_compare,
                 "list": cmd_list, "explore": cmd_explore, "materials": cmd_materials, "report": cmd_report,
-                "bench": cmd_bench, "evidence": cmd_evidence}
+                "bench": cmd_bench, "evidence": cmd_evidence, "analyse": cmd_analyse}
     if a.command in ("run", "explore"):
         return _with_torch_threads(lambda: _dispatch(handlers, a))
     return _dispatch(handlers, a)

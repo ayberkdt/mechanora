@@ -34,12 +34,12 @@ from toporlogy.fem.mesh import kernels as kn
 from toporlogy.fem.mesh.mesh import Mesh
 from toporlogy.fem.mesh.model import ElasticModel, ModelError, ModelSolution
 from toporlogy.fem.mesh.planar import SizeField
-from toporlogy.fem.mesh.quadrature import rule
+from toporlogy.fem.mesh.quadrature import QuadratureRule, rule
 from toporlogy.fem.mesh.reference import get
 from toporlogy.references import cite
 
 __all__ = ["Adapted", "AdaptStep", "ErrorEstimate", "RecoveredStress", "adapt", "estimate_error", "goal_error",
-           "recover_stress", "refined_sizes", "von_mises_of"]
+           "local_spread", "recover_stress", "refined_sizes", "von_mises_of"]
 
 # degree of the rule whose points are the good ones for the stresses of an element
 _SAMPLES = {"T3": 1, "T6": 2, "Q4": 1, "Q9": 3, "T4": 1, "T10": 2, "H8": 1}
@@ -107,6 +107,33 @@ def recover_stress(solution: ModelSolution, case: str | None = None) -> Recovere
     s = solution.stress(case, _SAMPLES[m.mesh.element])
     nu = np.array([a.nu for a in m.materials])[m.material_of]
     return RecoveredStress(m.mesh, _recover(m.mesh, s, m.material_of), m.plane, nu)
+
+
+def local_spread(solution: ModelSolution, recovered: RecoveredStress, case: str | None = None,
+                 at: tuple[int, int] | None = None) -> float:
+    """How far the von Mises stresses of the single cells are from the smooth one at a node: the largest difference over
+    the smooth value. ``at``: a cell and the number of its node; default is the place of the largest smooth stress. The
+    smooth value is usually several times closer to the truth than this; where the difference is large the mesh is too
+    coarse to say much about that point."""
+    m = solution.model
+    ref = m.mesh.ref
+    v = recovered.von_mises()
+    c, a = np.unravel_index(int(np.argmax(v)), v.shape) if at is None else at
+    node = m.mesh.cells[c, a]
+    cells = np.flatnonzero((m.mesh.cells == node).any(axis=1) & (m.material_of == m.material_of[c]))
+    q = QuadratureRule(ref.cell, ref.nodes, np.ones(len(ref.nodes)), 0, "nodes")
+    g = kn.geometry(ref, m.mesh.points[m.mesh.cells[cells]], q, check=False)
+    k = m.problem.k
+    D = m.problem.D if m.problem.D.ndim == 2 else m.problem.D[cells]
+    strain = np.einsum("eqkj,ej->eqk", kn.strain_matrix(g.dNdx), solution.vector(case)[m.problem.cell_dofs[cells]])
+    name = solution.names[solution._c(case)]
+    if name in solution.thermal:
+        expansion = np.stack([x.expansion(m.dim, m.plane) for x in m.materials])[m.material_of[cells]]
+        strain = strain - solution.thermal[name][m.mesh.cells[cells]][..., None] * expansion[:, None, :]
+    s = np.einsum("ekl,eql->eqk", np.broadcast_to(D, (len(cells), k, k)), strain)
+    raw = von_mises_of(s, m.plane, recovered.nu[cells][:, None])[m.mesh.cells[cells] == node]
+    top = float(v[c, a])
+    return float(np.abs(raw - top).max() / top) if top > 0.0 else 0.0
 
 
 def _recover(mesh: Mesh, s: np.ndarray, region: np.ndarray) -> np.ndarray:
@@ -286,7 +313,7 @@ def refined_sizes(mesh: Mesh, error: np.ndarray, wanted: float, shrink: float = 
 @dataclass(frozen=True)
 class AdaptStep:
     """One round: cells, unknowns, estimated relative energy error, largest recovered von Mises stress and its place,
-    the value and the estimated error of the goal (if there is one)."""
+    the value and the estimated error of the goal (if there is one), largest stress at the watched places."""
 
     cells: int
     unknowns: int
@@ -295,20 +322,26 @@ class AdaptStep:
     place: tuple[float, ...]
     goal: float | None = None
     goal_error: float | None = None
+    watched: float | None = None
 
 
 @dataclass
 class Adapted:
-    """Result of :func:`adapt`: the last solution, all rounds, ``reached`` (the wanted error), ``notes``."""
+    """Result of :func:`adapt`: the last solution, all rounds, ``reached`` (the wanted error), ``notes``; ``growing``:
+    the largest stress (at the watched places, if there are any) has no finite value on these meshes."""
 
     solution: ModelSolution
     steps: list[AdaptStep]
     reached: bool
     notes: list[str] = field(default_factory=list)
+    growing: bool = False
 
     def table(self) -> str:
-        head = f"{'cells':>9} {'unknowns':>9} {'error':>8} {'largest stress':>15}  at"
-        rows = [f"{s.cells:>9} {s.unknowns:>9} {100 * s.error:>7.2f}% {s.stress:>15.5g}  "
+        watch = self.steps[-1].watched is not None
+        head = f"{'cells':>9} {'unknowns':>9} {'error':>8} " + (f"{'watched stress':>15} " if watch else "") + \
+            f"{'largest stress':>15}  at"
+        rows = [f"{s.cells:>9} {s.unknowns:>9} {100 * s.error:>7.2f}% "
+                + (f"{s.watched:>15.5g} " if s.watched is not None else "") + f"{s.stress:>15.5g}  "
                 + ", ".join(f"{v:.4g}" for v in s.place)
                 + ("" if s.goal is None else f"   goal {s.goal:.6g} ± {abs(s.goal_error or 0.0):.2g}")
                 for s in self.steps]
@@ -316,8 +349,9 @@ class Adapted:
 
 
 def adapt(mesher: Callable[[Any], Mesh], setup: Callable[[Mesh], ElasticModel], size: float, error: float = 0.02,
-          goal: Callable[[ElasticModel], np.ndarray] | None = None, peak: float | None = None, rounds: int = 12,
-          max_cells: int = 200_000, growth: float = 0.35, solver: str = "auto") -> Adapted:
+          goal: Callable[[ElasticModel], np.ndarray] | None = None, peak: float | None = None,
+          watch: Callable[[ElasticModel], np.ndarray] | None = None, rounds: int = 12, max_cells: int = 200_000,
+          growth: float = 0.35, solver: str = "auto") -> Adapted:
     """Mesh, solve, estimate, mesh again, until the relative error is below ``error`` in every load case.
 
     Parameters
@@ -336,6 +370,9 @@ def adapt(mesher: Callable[[Any], Mesh], setup: Callable[[Mesh], ElasticModel], 
         cells with more than 80 % of the largest stress are made smaller by the factor 0.6 in every further round, until
         the largest stress changes by less than this part of it. With cells of order p the error that is left is then
         about 0.6^p / (1 − 0.6^p) of the last change.
+    watch : callable, optional
+        Model → numbers of the nodes where the largest stress matters. ``peak`` then looks at these only, and not at the
+        infinite stress in the corner of a support.
 
     No mesher makes exactly the cells it is asked for. The number of cells is compared with the number asked for after
     every round, and the next sizes are corrected if there were too few.
@@ -367,14 +404,18 @@ def adapt(mesher: Callable[[Any], Mesh], setup: Callable[[Mesh], ElasticModel], 
                                  1.3 if mesh.ref.cell == "quad" else 1.0))
         model = setup(mesh)
         solution = model.solve(solver)
-        good, cells, step, mises = _measure(solution, model, goal, error)
+        good, cells, step, mises = _measure(solution, model, goal, error, None if watch is None else watch(model))
         steps.append(step)
-        settled = peak is None or (len(steps) > 1 and abs(step.stress / max(steps[-2].stress, 1e-300) - 1.0) <= peak)
+        peaks = _peaks(steps)
+        settled = peak is None or (len(steps) > 1 and abs(peaks[-1] / max(peaks[-2], 1e-300) - 1.0) <= peak)
         if good and settled:
             reached = True
             break
+        if good and len(steps) > 4 and _grows(peaks) and _grows(peaks[:-1]):                         # no use to go on
+            break
         if turn == rounds - 1:
-            notes.append(f"the wanted error was not reached in {rounds} rounds")
+            notes.append(f"the {'largest stress did not settle' if good else 'wanted error was not reached'} in "
+                         f"{rounds} rounds")
             break
         if not good and len(steps) > 1 and step.error > 0.9 * steps[-2].error:       # little gain: ask for more
             wanted *= 0.85
@@ -386,7 +427,7 @@ def adapt(mesher: Callable[[Any], Mesh], setup: Callable[[Mesh], ElasticModel], 
             continue
         new = np.minimum(refined_sizes(mesh, cells, wanted), float(size))
         if peak is not None:
-            top = mises > 0.8 * step.stress
+            top = mises > 0.8 * peaks[-1]
             new[top] = np.minimum(new[top], 0.6 * h[top])
         hope = float(((h / new) ** mesh.dim).sum())
         # the radius of a disc or ball as large as the regular cell
@@ -395,14 +436,14 @@ def adapt(mesher: Callable[[Any], Mesh], setup: Callable[[Mesh], ElasticModel], 
     if solution is None:
         raise ModelError("at least one round is needed")
     notes += _growing(steps)
-    return Adapted(solution, steps, reached, notes)
+    return Adapted(solution, steps, reached, notes, _grows(_peaks(steps)))
 
 
 def _measure(solution: ModelSolution, model: ElasticModel, goal: Callable[[ElasticModel], np.ndarray] | None,
-             error: float) -> tuple[bool, np.ndarray, AdaptStep, np.ndarray]:
-    """(good enough, error of each cell, step, largest von Mises stress of each cell). The errors are divided by the
-    allowed total; of several load cases the largest counts in every cell, so that a mesh for one does not forget the
-    others."""
+             error: float, watch: np.ndarray | None = None) -> tuple[bool, np.ndarray, AdaptStep, np.ndarray]:
+    """(good enough, error of each cell, step, largest von Mises stress of each cell at the nodes ``watch``). The errors
+    are divided by the allowed total; of several load cases the largest counts in every cell, so that a mesh for one
+    does not forget the others."""
     good, worst, both = True, 0.0, np.zeros(model.mesh.n_cells)
     mises = np.zeros(model.mesh.n_cells)
     top, place = -1.0, np.zeros(model.dim)
@@ -411,7 +452,10 @@ def _measure(solution: ModelSolution, model: ElasticModel, goal: Callable[[Elast
     for name in solution.names:
         r = recover_stress(solution, name)
         s, x = r.largest()
-        mises = np.maximum(mises, r.von_mises().max(axis=1))
+        here = r.von_mises()
+        if watch is not None:
+            here = np.where(np.isin(model.mesh.cells, watch), here, 0.0)
+        mises = np.maximum(mises, here.max(axis=1))
         if s > top:
             top, place = s, x
         if goal is None:
@@ -429,15 +473,26 @@ def _measure(solution: ModelSolution, model: ElasticModel, goal: Callable[[Elast
         worst = max(worst, relative)
         both = np.maximum(both, mine)
     at = tuple(float(v) for v in place)
-    return good, both, AdaptStep(model.mesh.n_cells, model.n, worst, top, at, value, value_error), mises
+    seen = None if watch is None else float(mises.max(initial=0.0))
+    return good, both, AdaptStep(model.mesh.n_cells, model.n, worst, top, at, value, value_error, seen), mises
+
+
+def _peaks(steps: list[AdaptStep]) -> list[float]:
+    return [s.stress if s.watched is None else s.watched for s in steps]
+
+
+def _grows(v: list[float]) -> bool:
+    """Do the last three values go on growing by much the same amount or more?"""
+    if len(v) < 3:
+        return False
+    a, b, c = v[-3:]
+    return c > 1.05 * b and (c - b) > 0.6 * (b - a) > 0.0
 
 
 def _growing(steps: list[AdaptStep]) -> list[str]:
     """The largest stress of the last rounds: does it settle?"""
-    if len(steps) < 3:
-        return []
-    a, b, c = (s.stress for s in steps[-3:])
-    if c > 1.05 * b and (c - b) > 0.6 * (b - a) > 0.0:
+    if _grows([s.stress for s in steps]):
+        a, b, c = (s.stress for s in steps[-3:])
         at = ", ".join(f"{v:.4g}" for v in steps[-1].place)
         return [f"the largest stress still grows ({a:.4g}, {b:.4g}, {c:.4g}) at ({at}): there is no finite value at a "
                 "sharp inner corner, at a point load or at the end of a support. Use a fillet, spread the load, or "

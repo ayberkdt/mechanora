@@ -620,12 +620,12 @@ class ElasticModel:
                                                    if f"{base} ({i})" not in names)
 
     # ------------------------------------------------------------------ system
-    def _thermal_strain(self, case: str) -> np.ndarray | None:
-        """(ne, nq, k) free strain at the points of the stiffness rule."""
-        if case not in self.thermal:
+    def _thermal_strain(self, change: np.ndarray | None) -> np.ndarray | None:
+        """(ne, nq, k) free strain at the points of the stiffness rule for a nodal change of temperature."""
+        if change is None:
             return None
         a = np.stack([m.expansion(self.dim, self.plane) for m in self.materials])[self.material_of]
-        T = np.einsum("qn,en->eq", self.problem.geom.N, self.thermal[case][self.mesh.cells])
+        T = np.einsum("qn,en->eq", self.problem.geom.N, change[self.mesh.cells])
         return np.asarray(T[:, :, None] * a[:, None, :])
 
     def loads(self) -> tuple[list[str], np.ndarray]:
@@ -636,7 +636,7 @@ class ElasticModel:
         for c, name in enumerate(names):
             for f in self.cases.get(name, []):
                 F[:len(f), c] += f
-            e0 = self._thermal_strain(name)
+            e0 = self._thermal_strain(self.thermal.get(name))
             if e0 is not None:
                 B = kn.strain_matrix(self.problem.geom.dNdx) if B is None else B
                 D = np.broadcast_to(self.problem.D, (self.mesh.n_cells, self.problem.k, self.problem.k))
@@ -713,7 +713,8 @@ class ElasticModel:
             S.resize((self.n_total, self.n_total))
             A = np.asarray(S @ V)
             parts.append(A / max(float(np.abs(S.data).max(initial=0.0)), 1e-300))
-        _, sv, Vt = np.linalg.svd(np.vstack(parts), full_matrices=True)
+        A = np.vstack(parts)
+        _, sv, Vt = np.linalg.svd(np.linalg.qr(A, mode="r") if len(A) > A.shape[1] else A, full_matrices=True)
         sv = np.concatenate([sv, np.zeros(V.shape[1] - len(sv))])
         free = Vt[sv < 1e-7 * max(1.0, float(sv.max(initial=0.0)))]
         if not len(free):
@@ -999,10 +1000,32 @@ class ModelSolution:
     reduction: Reduction
     group: np.ndarray                                                            # support of each equation that is used
     info: dict[str, Any] = field(default_factory=dict)
+    thermal: dict[str, np.ndarray] = field(default_factory=dict)                 # case → nodal change of temperature
 
     def __post_init__(self) -> None:
+        self.thermal = {**{k: v for k, v in self.model.thermal.items() if k in self.names}, **self.thermal}
         r = np.asarray(self.K @ self.U) - self.F
         self.multipliers, self.multiplier_residual = self.reduction.multipliers(r)
+
+    def combined(self, combinations: Mapping[str, Mapping[str, float]]) -> ModelSolution:
+        """The solution with more cases: every combination is a sum of cases with factors. Nothing is solved again."""
+        U, F, names, thermal = [self.U], [self.F], list(self.names), dict(self.thermal)
+        for name, factors in combinations.items():
+            if name in names:
+                raise ModelError(f"there is a load case {name!r} already")
+            if not factors:
+                raise ModelError(f"the combination {name!r} is empty")
+            w = np.zeros(len(self.names))
+            for case, f in factors.items():
+                w[self._c(case)] += float(f)
+            U.append((self.U @ w)[:, None])
+            F.append((self.F @ w)[:, None])
+            hot = [float(f) * self.thermal[c] for c, f in factors.items() if c in self.thermal]
+            if hot:
+                thermal[name] = np.asarray(sum(hot))
+            names.append(name)
+        return ModelSolution(self.model, names, np.hstack(U), np.hstack(F), self.K, self.reduction, self.group,
+                             self.info, thermal)
 
     def _c(self, case: str | None) -> int:
         if case is None:
@@ -1096,7 +1119,7 @@ class ModelSolution:
         """Strain energy of the body and the springs, ½ uᵀ K u − ∫ σ₀ : ε + … (thermal parts included)."""
         c = self._c(case)
         u = self.U[:, c]
-        e0 = self.model._thermal_strain(self.names[c])
+        e0 = self.model._thermal_strain(self.thermal.get(self.names[c]))
         w = 0.5 * float(u @ (self.K @ u))
         if e0 is None:
             return w
@@ -1111,11 +1134,11 @@ class ModelSolution:
         """Voigt stress (cells, points, k) at the points of a quadrature rule (default that of the stiffness)."""
         pr, c = self.model.problem, self.names[self._c(case)]
         s = pr.stress(self.vector(case), degree)
-        if c in self.model.thermal:
+        if c in self.thermal:
             g = pr.geom if degree is None else kn.geometry(pr.ref, pr.mesh.cell_points(), kn.rule(pr.ref.cell, degree))
             a = np.stack([m.expansion(self.model.dim, self.model.plane) for m in self.model.materials])[
                 self.model.material_of]
-            T = np.einsum("qn,en->eq", g.N, self.model.thermal[c][pr.mesh.cells])
+            T = np.einsum("qn,en->eq", g.N, self.thermal[c][pr.mesh.cells])
             D = np.broadcast_to(pr.D, (pr.mesh.n_cells, pr.k, pr.k))
             s = s - np.einsum("ekl,el,eq->eqk", D, a, T)
         return np.asarray(s)

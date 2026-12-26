@@ -390,7 +390,11 @@ def _tentative(A: Any, B: np.ndarray, G: sp.csr_matrix) -> tuple[Any, np.ndarray
     inv = np.where(good, 1.0 / np.sqrt(np.where(good, lam, 1.0)), 0.0)
     S = (V / size[:, :, None]) * inv[:, None, :]                               # Q = B S
     Q = np.einsum("nia,nab->nib", Bn[nodes], S[g])
-    R = np.einsum("nab,na->nba", V, size) * np.where(good, np.sqrt(np.where(good, lam, 1.0)), 0.0)[:, :, None]
+    again = np.zeros((count, m, m))                                            # the squares above cost half the digits
+    np.add.at(again, g, np.einsum("nia,nib->nab", Q, Q))
+    Q = np.einsum("nia,nab->nib", Q, 1.5 * np.eye(m) - 0.5 * again[g])
+    R = np.zeros((count, m, m))
+    np.add.at(R, g, np.einsum("nia,nib->nab", Q, Bn[nodes]))
     # unknowns that no motion moves (the shortening of a bolt) stay as they are
     alone = np.flatnonzero(~active & (np.diff(A.indptr) > 1))
     Q = np.concatenate([Q, np.broadcast_to(np.eye(b, m), (len(alone), b, m))])
