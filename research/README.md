@@ -13,7 +13,7 @@ Bu klasör, kütüphanenin üstünde kurulan üç araştırma hattının iddiala
 Elastik ortamda bütün dalga vektörleri için kanıtlanmış bant boşluğu artık var. GitHub'daki OpenRSI-Foundation/physics-commons deposu 14 Aralık 2026'dan beri üç boyutlu, sürekli ortam için böyle boşluklar yayımlıyor; 23 Aralık'taki değer epoksi ve tungsten karbür için %44,48. Yalnız arama sonuçlarındaki birkaç satırı gördüm, depoyu okuyamadım. Bu yüzden:
 
 * "İlk kez kanıtlandı" denemez.
-* Kalan adaylar (iki yönlü dördüncü mertebe sınır, toleransla büyümeyen kanıt maliyeti, sınırın kendisini büyüten tasarım) o depo okunmadan yeni sayılmaz.
+* Kalan adaylar (iki yönlü ve düzgün dalgalar için dördüncü mertebe sınır, toleransla yavaş büyüyen kanıt maliyeti, sınırın kendisini büyüten tasarım) o depo okunmadan yeni sayılmaz.
 * Hat 2 için aynı arama yapılmadı.
 
 ## Kapılar

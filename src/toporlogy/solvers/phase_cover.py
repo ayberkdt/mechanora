@@ -40,8 +40,8 @@ The known part and z meet in δ·Zᴴ, Z_j = i[N, J_j]X₂ without its component
     Θ₂ − s + Σδ_jG_j − (1 + ϑ) Σδ_iδ_jZ_iᴴE⁻¹Z_j/κ − (1 + 1/ϑ)‖R₂‖²_{E⁻¹}/κ − μ|h|²g(Θ₂/w + w) ≻ 0
 
 at the corners: the left side is concave in δ. A box that does not pass is cut into two halves across the axis that
-costs most. Both tests are exact to second order in h, and the number of boxes near an extremum does not grow when the
-tolerance shrinks.
+costs most. Both tests are exact to second order in h: near an extremum that is a point the number of boxes grows with
+the logarithm of 1/tolerance, on a flat ridge with its square root.
 
 **Rounding.** The inequalities hold in exact arithmetic. For the count the standard bound of the error of a
 factorisation without pivoting, |K − tM − LDLᴴ| ≤ γ|L||D||Lᴴ|, is taken as rE: K − tM + rE has at most q negative
