@@ -62,12 +62,23 @@ def _monomials(x: np.ndarray, e: np.ndarray) -> np.ndarray:
 @dataclass(frozen=True)
 class RecoveredStress:
     """``cells`` (n_cells, nodes per cell, k): the recovered Voigt stress at the nodes of every cell, one value per node
-    within a material. ``plane``: plane stress or strain (for the stress across the plane) or axisymmetric."""
+    within a material. ``plane``: plane stress or strain or axisymmetric; ``across`` (n_cells, nodes per cell): in
+    plane strain the stress across the plane, without it ν (σ_xx + σ_yy)."""
 
     mesh: Mesh
     cells: np.ndarray
     plane: str
     nu: np.ndarray                                                                # per cell, for plane strain
+    across: np.ndarray | None = None
+
+    @property
+    def full(self) -> np.ndarray:
+        """``cells``, in plane strain with the stress across the plane: xx, yy, zz, xy."""
+        s = self.cells
+        if self.plane != "strain" or s.shape[-1] != 3:
+            return s
+        zz = self.nu[:, None] * (s[..., 0] + s[..., 1]) if self.across is None else self.across
+        return np.stack([s[..., 0], s[..., 1], zz, s[..., 2]], axis=-1)
 
     def nodal(self) -> np.ndarray:
         """(n_nodes, k) mean over the cells around each node (across materials, too); NaN at unused nodes."""
@@ -80,7 +91,7 @@ class RecoveredStress:
 
     def von_mises(self) -> np.ndarray:
         """(n_cells, nodes per cell)"""
-        return von_mises_of(self.cells, self.plane, self.nu[:, None])
+        return von_mises_of(self.full, self.plane)
 
     def largest(self) -> tuple[float, np.ndarray]:
         """Largest von Mises stress and its place."""
@@ -90,8 +101,8 @@ class RecoveredStress:
 
 
 def von_mises_of(s: np.ndarray, plane: str = "stress", nu: Any = 0.3) -> np.ndarray:
-    """Von Mises stress of Voigt stresses (…, 3, 4 or 6). Plane strain: σ_zz = ν (σ_xx + σ_yy) (without thermal strain).
-    """
+    """Von Mises stress of Voigt stresses (…, 3, 4 or 6). Of three in plane strain σ_zz = ν (σ_xx + σ_yy), which holds
+    for an elastic part that is not heated; give four otherwise (:meth:`ModelSolution.full_stress`)."""
     if s.shape[-1] > 3:
         a, b, c = s[..., 0], s[..., 1], s[..., 2]
         shear = (s[..., 3:] ** 2).sum(axis=-1)
@@ -105,9 +116,11 @@ def von_mises_of(s: np.ndarray, plane: str = "stress", nu: Any = 0.3) -> np.ndar
 def recover_stress(solution: ModelSolution, case: str | None = None) -> RecoveredStress:
     """The smooth stress of one load case (module notes)."""
     m = solution.model
-    s = solution.stress(case, _SAMPLES[m.mesh.element])
-    nu = np.array([a.nu for a in m.materials])[m.material_of]
-    return RecoveredStress(m.mesh, _recover(m.mesh, s, m.material_of), m.plane, nu)
+    v = _recover(m.mesh, solution.full_stress(case, _SAMPLES[m.mesh.element]), m.material_of)
+    nu, across = np.array([a.nu for a in m.materials])[m.material_of], None
+    if m.dim == 2 and m.plane == "strain":
+        across, v = v[..., 2], v[..., [0, 1, 3]]
+    return RecoveredStress(m.mesh, v, m.plane, nu, across)
 
 
 def local_spread(solution: ModelSolution, recovered: RecoveredStress, case: str | None = None,
@@ -124,8 +137,7 @@ def local_spread(solution: ModelSolution, recovered: RecoveredStress, case: str 
     cells = np.flatnonzero((m.mesh.cells == node).any(axis=1) & (m.material_of == m.material_of[c]))
     q = QuadratureRule(ref.cell, ref.nodes, np.ones(len(ref.nodes)), 0, "nodes")
     g = kn.geometry(ref, m.mesh.points[m.mesh.cells[cells]], q, check=False)
-    s = solution.stress(case, geometry=g, cells=cells)
-    raw = von_mises_of(s, m.plane, recovered.nu[cells][:, None])[m.mesh.cells[cells] == node]
+    raw = von_mises_of(solution.full_stress(case, geometry=g, cells=cells), m.plane)[m.mesh.cells[cells] == node]
     top = float(v[c, a])
     return float(np.abs(raw - top).max() / top) if top > 0.0 else 0.0
 

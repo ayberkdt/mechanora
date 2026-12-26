@@ -61,7 +61,8 @@ CELLS = {("T3", "stress"): "CPS3", ("T3", "strain"): "CPE3", ("T3", "axisymmetri
 @dataclass
 class OtherRun:
     """The answer of another program for one load case, in the order of our nodes and cells. ``displacement`` (n, dim),
-    ``nodal_force`` (n, dim) loads and reactions, ``cell_stress`` (cells, k) mean over its points (Voigt, as ours),
+    ``nodal_force`` (n, dim) loads and reactions, ``cell_stress`` (cells, k) mean over its points (Voigt, as our full
+    stress: four in plane strain),
     ``frequencies``; ``shared``: what was handed over in finished form; ``files``: name → digest."""
 
     program: str
@@ -292,7 +293,7 @@ def run_calculix(m: ElasticModel, folder: str | Path, case: str = "load", modes:
         cells = s[:, 0].astype(int) - 1
         n = np.bincount(cells, minlength=m.mesh.n_cells)
         mean = np.stack([np.bincount(cells, s[:, 2 + k], m.mesh.n_cells) for k in range(6)], axis=1) / n[:, None]
-        pick = [0, 1, 3] if m.dim == 2 and not m.around else [0, 1, 2, 3] if m.around else [0, 1, 2, 5, 4, 3]
+        pick = [0, 1, 2, 5, 4, 3] if m.dim == 3 else [0, 1, 3] if m.plane == "stress" else [0, 1, 2, 3]
         out.cell_stress = mean[:, pick]
     out.files = {f.name: file_digest(f) for f in sorted(where.iterdir()) if f.is_file()}
     return out
@@ -340,4 +341,4 @@ def cell_means(solution: ModelSolution, case: str) -> np.ndarray:
     """(cells, k) mean of our stress over the points that its cells have, as :attr:`OtherRun.cell_stress`."""
     m = solution.model
     g = m.problem.at(kn.rule(m.mesh.ref.cell, _degree(m)))
-    return np.asarray(solution.stress(case, geometry=g, cells=np.arange(m.mesh.n_cells)).mean(axis=1))
+    return np.asarray(solution.full_stress(case, geometry=g, cells=np.arange(m.mesh.n_cells)).mean(axis=1))

@@ -67,8 +67,8 @@ EXIT_OK, EXIT_CHECK = 0, 1
 
 def stress_measure(s: np.ndarray, what: str, plane: str, nu: Any) -> np.ndarray:
     """One number from Voigt stresses (…, 3, 4 or 6): ``von_mises``, ``max_principal``, ``min_principal`` or a component
-    (``xx`` … ``xy``). In the plane σ_zz is zero (stress) or ν (σ_xx + σ_yy) (strain); in a body of revolution zz is
-    around the axis."""
+    (``xx`` … ``xy``). Of three stresses in the plane σ_zz is zero (stress) or ν (σ_xx + σ_yy) (strain, elastic and not
+    heated); of four zz is the third, in a body of revolution around the axis."""
     if what == "von_mises":
         return von_mises_of(s, plane, nu)
     if s.shape[-1] == 3:
@@ -161,7 +161,7 @@ class Outcome:
     def stress_values(self, case: str, q: Mapping[str, Any]) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
         """(values, places, (cell, node of the cell)) of a stress measure at the nodes that a result is about."""
         r, mesh = self.recovered(case), self.model.mesh
-        v = stress_measure(r.cells, q["stress"], r.plane, r.nu[:, None])
+        v = stress_measure(r.full, q["stress"], r.plane, r.nu[:, None])
         on = np.ones(v.shape, bool)
         nodes = self._nodes(q)
         if nodes is not None:
@@ -425,7 +425,11 @@ class Outcome:
                 point[f"{case} displacement"] = three(self.solution.displacement(case))
                 nodal = np.nan_to_num(r.nodal())
                 point[f"{case} stress"] = nodal
-                vm = stress_measure(r.cells, "von_mises", r.plane, r.nu[:, None])
+                vm = stress_measure(r.full, "von_mises", r.plane, r.nu[:, None])
+                if r.across is not None:
+                    each = np.maximum(np.bincount(r.mesh.cells.ravel(), minlength=n), 1)
+                    point[f"{case} stress across the plane"] = np.bincount(
+                        r.mesh.cells.ravel(), r.across.ravel(), n) / each
                 count = np.maximum(np.bincount(r.mesh.cells.ravel(), minlength=n), 1)
                 point[f"{case} von Mises"] = np.bincount(r.mesh.cells.ravel(), vm.ravel(), n) / count
                 cell[f"{case} energy error"] = estimate_error(self.solution, case, r).cells

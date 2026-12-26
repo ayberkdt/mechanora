@@ -30,3 +30,7 @@ Planın kapsamında değişen imza, girdi ve sayılar. Yeni eklenenler burada de
 | V03 | komut satırı | yeni `crosscheck DOSYA [--case AD] [--out KLASÖR]` | bağımsız hesap |
 | [V04](../foundations/prereg/FD_V04_measured_data.md) | komut satırı | yeni `datasets [AD] [--check KLASÖR]` | ölçüm verilerinin listesi |
 | V04 | `optimization.measured_data.MeasuredData` | yeni `names` | sütunların listesi |
+| T01 | `fem.mesh.recovery`, `execution.analyse` | **düzeltme**: düzlem şekil değiştirmede ısınan parçada düzleme dik gerilme −E α ΔT terimi olmadan bulunuyordu; von Mises ve asal gerilmeler yanlıştı (düzlemde serbest genleşen parçada E α ΔT yerine 0). Yeni `ModelSolution.full_stress`, `RecoveredStress.full`, `across`; `stress()` eskisi gibi üç bileşen | T02'de aynı parça elastik bir geçmişle de hesaplanınca ortaya çıktı; ısınmayan parçalarda sayılar aynı |
+| T01 | `fem.mesh.model.ModelSolution.energy` | **düzeltme**: aynı durumda ½ E α² ΔT² payı eksikti | aynı |
+| V03 | `execution.calculix` | düzlem şekil değiştirmede düzleme dik gerilme de karşılaştırılıyor | yukarıdaki hatayı üç bileşenle bulamazdı |
+| T01 | `configuration.analysis.Analysis.digest` | **düzeltme**: adı `.nan` olan bir girdi özet hesabını durduruyordu | tam hızlı takım buldu |

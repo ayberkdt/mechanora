@@ -63,7 +63,8 @@ _PAIRS = {3: ((0, 0), (1, 1), (0, 1)), 4: ((0, 0), (1, 1), (2, 2), (0, 1)),
 
 
 def stress_tensor(s: np.ndarray, plane: str = "stress", nu: Any = 0.3) -> np.ndarray:
-    """(…, 3, 3) from Voigt stresses (…, 3, 4 or 6). In plane strain σ_zz = ν (σ_xx + σ_yy), without thermal strain."""
+    """(…, 3, 3) from Voigt stresses (…, 3, 4 or 6). Of three in plane strain σ_zz = ν (σ_xx + σ_yy), which holds for an
+    elastic part that is not heated."""
     T = np.zeros((*s.shape[:-1], 3, 3))
     for k, (i, j) in enumerate(_PAIRS[s.shape[-1]]):
         T[..., i, j] = T[..., j, i] = s[..., k]
@@ -308,11 +309,10 @@ def linearized(solution: ModelSolution, a: Any, b: Any, case: str | None = None,
     axes = np.stack([e, along, np.cross(e, along)])
     if use != "cells":
         r = recover_stress(solution, case) if recovered is None else recovered
-        voigt = np.einsum("pn,pnk->pk", m.mesh.ref.shape(spot.xi), r.cells[spot.cell])
+        voigt = np.einsum("pn,pnk->pk", m.mesh.ref.shape(spot.xi), r.full[spot.cell])
     else:
         voigt = _at_points(solution, spot.cell, spot.xi, case)
-    nu = np.array([v.nu for v in m.materials])[m.material_of[spot.cell]]
-    T = axes @ stress_tensor(voigt, m.plane, nu) @ axes.T
+    T = axes @ stress_tensor(voigt) @ axes.T
     T, ends = T[:-2], T[-2:]
     if use == "corner":
         T = _continued(m.mesh, spot.cell[-2:], A, e[:m.dim], s, w, T)
@@ -428,11 +428,11 @@ def points_through(mesh: Mesh, a: Any, b: Any, panels: int = 60
 
 
 def _at_points(solution: ModelSolution, cell: np.ndarray, xi: np.ndarray, case: str | None) -> np.ndarray:
-    """(p, k) stress of the cells themselves at points of them."""
+    """(p, k) full stress of the cells themselves at points of them."""
     m = solution.model
-    out = np.zeros((len(cell), m.problem.k))
-    for i, (c, x) in enumerate(zip(cell.tolist(), xi, strict=True)):
+    out = []
+    for c, x in zip(cell.tolist(), xi, strict=True):
         q = QuadratureRule(m.mesh.ref.cell, x[None], np.ones(1), 0, "point")
         g = kn.geometry(m.mesh.ref, m.mesh.cell_points(np.array([c])), q, check=False)
-        out[i] = solution.stress(case, geometry=g, cells=np.array([c]))[0, 0]
-    return out
+        out.append(solution.full_stress(case, geometry=g, cells=np.array([c]))[0, 0])
+    return np.stack(out)

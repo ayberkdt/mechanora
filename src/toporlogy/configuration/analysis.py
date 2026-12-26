@@ -354,7 +354,8 @@ class Analysis:
                 return {str(k): plain(x) for k, x in v.items()}
             if isinstance(v, list | tuple):
                 return [plain(x) for x in v]
-            return v if v is None or isinstance(v, bool | int | float | str) else str(v)                      # a date
+            known = v is None or isinstance(v, bool | int | str) or (isinstance(v, float) and np.isfinite(v))
+            return v if known else str(v)                                          # a date; a name that is not a number
         return digest(plain(self.raw))
 
     @property

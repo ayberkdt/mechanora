@@ -5977,6 +5977,7 @@
     "combined",
     "displacement",
     "energy",
+    "full_stress",
     "reaction",
     "remote",
     "stress",
@@ -6646,6 +6647,7 @@
     "combined",
     "displacement",
     "energy",
+    "full_stress",
     "reaction",
     "remote",
     "stress",
@@ -6873,6 +6875,8 @@
   },
   "RecoveredStress": {
    "attrs": [
+    "across",
+    "full",
     "largest",
     "nodal",
     "von_mises"

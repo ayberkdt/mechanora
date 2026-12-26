@@ -82,7 +82,7 @@ def _data(o: Outcome) -> dict[str, Any]:
     few = len(X) < 40_000
     names = ["von_mises", "max_principal", "min_principal"]
     if few:
-        names += ["xx", "yy", "xy"] + (["zz", "yz", "xz"] if m.dim == 3 else ["zz"] if m.around else [])
+        names += ["xx", "yy", "xy"] + (["zz", "yz", "xz"] if m.dim == 3 else ["zz"] if m.plane != "stress" else [])
     label = {"von_mises": "von Mises stress", "max_principal": "largest principal stress",
              "min_principal": "smallest principal stress", "size": "displacement"}
     shown: list[dict[str, Any]] = []
@@ -94,7 +94,7 @@ def _data(o: Outcome) -> dict[str, Any]:
     if o.solution is not None:
         for case in o.solution.names:
             r = o.recovered(case)
-            s = r.cells[at[:, 0], at[:, 1]]
+            s = r.full[at[:, 0], at[:, 1]]
             u = o.solution.displacement(case)[points[:, 0]]
             fields = [{"name": label.get(n, f"stress σ{n}"), "sign": n != "von_mises",
                        **_short(stress_measure(s, n, r.plane, r.nu[at[:, 0]]))} for n in names]

@@ -1251,7 +1251,21 @@ class ModelSolution:
         dv = pr.geom.dV * (self.model.thickness if self.model.dim == 2 else 1.0)
         eps, _ = pr.strain(self.vector(case))
         s0 = np.einsum("ekl,eql->eqk", D, e0)
-        return w - float(np.einsum("eqk,eqk,eq->", s0, eps - 0.5 * e0, dv))
+        w -= float(np.einsum("eqk,eqk,eq->", s0, eps - 0.5 * e0, dv))
+        across = self._held_across(self.names[c], pr.geom, slice(None))
+        return w if across is None else w + float(np.einsum("eq,eq,eq->", across[0], across[1], 0.5 * dv))
+
+    def _held_across(self, case: str, g: kn.Geometry, pick: Any) -> tuple[np.ndarray, np.ndarray] | None:
+        """(E α ΔT, α ΔT) at the points of a heated part in plane strain: what keeps it from growing across the plane.
+        None for other parts, and zero where the material has a matrix D."""
+        m = self.model
+        if m.dim == 3 or m.plane != "strain" or case not in self.thermal:
+            return None
+        free = np.array([0.0 if v.D is not None else float(np.max(v.alpha)) for v in m.materials])
+        E = np.array([v.E for v in m.materials])
+        of = m.material_of[pick]
+        T = self.thermal[case][m.mesh.cells[pick]] @ g.N.T
+        return (E * free)[of][:, None] * T, free[of][:, None] * T
 
     def stress(self, case: str | None = None, degree: int | None = None, geometry: kn.Geometry | None = None,
                cells: np.ndarray | None = None) -> np.ndarray:
@@ -1271,3 +1285,23 @@ class ModelSolution:
             eps -= (self.thermal[c][nodes] @ g.N.T)[..., None] * a[:, None, :]
         D = pr.D if pr.D.ndim == 2 else pr.D[pick]
         return np.asarray(eps @ np.swapaxes(D, -1, -2))
+
+    def full_stress(self, case: str | None = None, degree: int | None = None, geometry: kn.Geometry | None = None,
+                    cells: np.ndarray | None = None) -> np.ndarray:
+        """:meth:`stress` with all that is not zero: in plane strain k = 4 (xx, yy, zz, xy) with the stress across the
+        plane, σ_zz = ν (σ_xx + σ_yy) − E α ΔT."""
+        s, m = self.stress(case, degree, geometry, cells), self.model
+        if m.dim == 3 or m.plane != "strain":
+            return s
+        pick: Any = slice(None) if cells is None else cells
+        nu = np.array([v.nu for v in m.materials])[m.material_of[pick]][:, None]
+        zz = nu * (s[..., 0] + s[..., 1])
+        if self.thermal:
+            g = geometry
+            if g is None:
+                g = m.problem.geom if degree is None and cells is None else kn.geometry(
+                    m.mesh.ref, m.mesh.points[m.mesh.cells[pick]],
+                    kn.rule(m.mesh.ref.cell, m.problem.degree if degree is None else degree))
+            across = self._held_across(self.names[self._c(case)], g, pick)
+            zz = zz if across is None else zz - across[0]
+        return np.stack([s[..., 0], s[..., 1], zz, s[..., 2]], axis=-1)
