@@ -46,6 +46,13 @@
 | Çok eksenli rastgele | S_yy = H S_aa Hᴴ; Lyapunov ile kapalı kovaryans | ikisi birbirini sınar | [G] |
 | Spektral yorulma | Dirlik (var), Tovo–Benasciutti | DY17+ | [G] |
 
+## 5b. Kanıtlı sınırlar (RB1–RB5)
+
+| Konu | Yöntem | Karar | Kaynak |
+|:---|:---|:---|:---|
+| Sürekli ortamın bantları | piksel başına eşitsizlik ve sayım; tümleyen enerjili eleman | burada türetildi | en yakın akrabalar [PRIOR_ART](../../research/01_certified_band_gaps/PRIOR_ART.md): Hoang, Plum, Wieners 2009 (özetten); Carstensen, Ern, Puttkammer 2021 (yalnız özet); physics-commons PC-90051, Aralık 2026 (arama sonucundaki satırlar) |
+| Parçanın banttaki tepkisi | iki yönlü çözüm, bilinmeyen ağırlıklar üzerinde doğrusal program | burada türetildi | literatür araması **yapılmadı** ([hat 2](../../research/02_certified_peaks/README.md)) |
+
 ## 6. Standart ve el kitapları
 
 | Belge | Sürüm | Kapsam | Okunan |

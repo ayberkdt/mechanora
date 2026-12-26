@@ -1,7 +1,10 @@
 # Cell of steel in epoxy (10 x 10 mm, repeated in both directions) that lets no wave in the plane pass in the widest
 # possible range of frequencies, although a static stiffness of 0.3 of the steel is demanded. The finished 0/1 cell is
 # then examined for all wave vectors: band_structure.json has the enclosed edges of the gap, in Hz, and says whether it
-# is proven. Method and checks: docs/foundations/prereg/DY20_periodic_waves.md
+# is proven, for the mesh and (medium: true) for the cell itself, with the error of the mesh inside the bounds. Method
+# and checks: docs/foundations/prereg/DY20_periodic_waves.md and RB1_medium_bands.md
+# The objective looks at the edges of the irreducible zone. For a cell without the two planes of symmetry use
+# phases: critical in band_gap; with bounds: true it is a bound for the cell itself, at two to three times the time.
 # The kept core starts the design: a uniform cell has no gap and no derivative towards one. Supports and loads are asked
 # for by every study; neither the gap nor the effective stiffness uses them. One Poisson ratio for both materials.
 name: phononic_cell2d
@@ -33,4 +36,4 @@ optimizer: {type: mma, move: 0.2}
 schedule: {type: beta_continuation, beta_max: 32, every: 15}
 run: {max_iter: 110, tol: 0.01}
 post:
-  - {type: band_structure, band: 3, density_ratio: 0.154, tol: 0.05}
+  - {type: band_structure, band: 3, density_ratio: 0.154, tol: 0.05, medium: true}
