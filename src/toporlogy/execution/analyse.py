@@ -52,6 +52,7 @@ from toporlogy.configuration.claims import CLAIMS, claim_state, confirmed_run, l
 from toporlogy.configuration.registry import ConfigError
 from toporlogy.core.digest import digest
 from toporlogy.core.material import Strength
+from toporlogy.execution.record import environment
 from toporlogy.execution.runs import new_folder
 from toporlogy.fem.mechanisms import MechanismError, SolveResidualError
 from toporlogy.fem.mesh.constraints import ConstraintError
@@ -669,6 +670,8 @@ class Outcome:
                 count = np.maximum(np.bincount(r.mesh.cells.ravel(), minlength=n), 1)
                 point[f"{case} von Mises"] = np.bincount(r.mesh.cells.ravel(), vm.ravel(), n) / count
                 cell[f"{case} energy error"] = estimate_error(self.solution, case, r).cells
+                own, dV = self.solution.full_stress(case), self.model.problem.geom.dV
+                cell[f"{case} stress of the cell"] = np.einsum("eqk,eq->ek", own, dV) / dV.sum(axis=1)[:, None]
                 if self.history is not None and self.history.state(case).plastic is not None:
                     point[f"{case} plastic strain"] = np.bincount(
                         r.mesh.cells.ravel(), self.plastic(case).ravel(), n) / count
@@ -687,6 +690,52 @@ class Outcome:
             for i in range(len(b.factors)):
                 point[f"{b.case} buckling {i + 1}"] = three(b.shapes[:, :, i])
         return point, cell
+
+    def about_fields(self) -> dict[str, Any]:
+        """What the names in :meth:`fields` and in ``points.npz`` mean, for whoever reads the file without us."""
+        k = 6 if self.model.dim == 3 else 4 if self.model.around else 3
+        order = {3: ["xx", "yy", "xy"], 4: ["xx", "yy", "zz", "xy"], 6: ["xx", "yy", "zz", "yz", "xz", "xy"]}
+        full = order[4 if self.model.dim == 2 and self.model.plane == "strain" else k]
+        axes = "axes of the file" + ("; x is the distance from the axis, zz is around it" if self.model.around else "")
+        return {"axes": axes, "stress": {"components": order[k], "what": "at the nodes: smooth stress, recovered from "
+                                         "the points of the cells around a node, mean over the materials that meet"},
+                "stress of the cell": {"components": full, "what": "mean over the integration points of a cell, as "
+                                       "calculated"},
+                "von Mises": "at the nodes, from the smooth stress of every cell, mean over the cells",
+                "energy error": "estimated error of the cell in the energy norm",
+                "points.npz": {"components": full, "what": "stress at every integration point as calculated: (cell, "
+                               "point, component); x: their places, dV: their volumes (all around for a body of "
+                               "revolution, times the thickness of a plane part)"}}
+
+    def at_points(self) -> dict[str, np.ndarray]:
+        """The calculated stresses at the integration points of every case, without any smoothing."""
+        m = self.model
+        g = m.problem.geom
+        N = g.N
+        out = {"x": np.einsum("qa,eai->eqi", N, m.mesh.points[m.mesh.cells]),
+               "dV": g.dV * (m.thickness if m.dim == 2 else 1.0)}
+        s, h = self.solution, self.history
+        for case in s.names if s is not None else ():
+            assert s is not None
+            out[f"stress {case}"] = s.full_stress(case)
+            p = None if h is None else h.plastic_strain(case)
+            if p is not None:
+                out[f"plastic strain {case}"] = p
+        return out
+
+
+def made_by() -> dict[str, Any]:
+    """Which code and which libraries made a result: version of the package, commit ("-dirty" with changes) if there is
+    a repository, a digest of all its source files, and the versions of what it calculates with."""
+    from importlib.metadata import PackageNotFoundError, version
+    e = environment()
+    try:
+        own: str | None = version("toporlogy")
+    except PackageNotFoundError:                                                                   # run from its folder
+        own = None
+    root = Path(__file__).resolve().parents[1]
+    code = digest({f.relative_to(root).as_posix(): f.read_text(encoding="utf-8") for f in sorted(root.rglob("*.py"))})
+    return {"toporlogy": own, "code": code, **{k: e[k] for k in ("git", "python", "numpy", "scipy", "platform")}}
 
 
 def _watched(a: Analysis) -> Callable[[ElasticModel], np.ndarray] | None:
@@ -798,13 +847,19 @@ def analyse(file: str | Path, out: str | Path | None = None, say: Callable[[str]
     o = a.spec["output"]
     folder = Path(out) if out is not None else new_folder(o["folder"], a.name)
     folder.mkdir(parents=True, exist_ok=True)
+    outcome.summary["made by"], outcome.summary["fields"] = made_by(), outcome.about_fields()
     (folder / "results.json").write_text(json.dumps(outcome.summary, indent=1, ensure_ascii=False) + "\n",
                                          encoding="utf-8")
     if outcome.history is not None:
         with (folder / "history.csv").open("w", encoding="utf-8", newline="") as f:
             csv.writer(f).writerows(history_rows(outcome.summary))
     if o["vtu"]:
-        write_mesh(folder / "fields.vtu", outcome.model.mesh, *outcome.fields())
+        write_mesh(folder / "fields.vtu", outcome.model.mesh, *outcome.fields(), {
+            "name": a.name, "units": outcome.summary["units"], "digests": outcome.summary["digests"],
+            "made by": outcome.summary["made by"], "fields": outcome.summary["fields"]})
+    if o["points"]:
+        arrays: dict[str, Any] = outcome.at_points()
+        np.savez_compressed(folder / "points.npz", **arrays)
     if o["report"]:
         from toporlogy.execution.analysis_report import write_analysis_report
         write_analysis_report(folder / "report.html", outcome)

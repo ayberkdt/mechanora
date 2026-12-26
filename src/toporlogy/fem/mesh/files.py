@@ -524,9 +524,10 @@ def _name_blocks(raw: _Raw, elsets: dict[str, np.ndarray], label: dict[str, str]
 
 # ------------------------------------------------------------------------------------------------ writing
 def write_mesh(path: str | Path, mesh: Mesh, point_data: Mapping[str, Any] | None = None,
-               cell_data: Mapping[str, Any] | None = None) -> Path:
+               cell_data: Mapping[str, Any] | None = None, meta: Mapping[str, Any] | None = None) -> Path:
     """Write ``mesh`` as ``.msh`` (gmsh, ASCII 2.2), ``.inp`` (Abaqus, CalculiX) or ``.vtu`` (ParaView). Regions, facet
-    sets and node sets are kept in the first two; ``point_data`` and ``cell_data`` go to a ``.vtu`` only."""
+    sets and node sets are kept in the first two; ``point_data``, ``cell_data`` and ``meta`` (what the reader of the
+    file has to know, :func:`~toporlogy.core.vtu.read_vtu` gives it back) go to a ``.vtu`` only."""
     p = Path(path)
     kind = p.suffix.lower()
     if kind == ".vtu":
@@ -535,9 +536,9 @@ def write_mesh(path: str | Path, mesh: Mesh, point_data: Mapping[str, Any] | Non
         if mesh.element not in _VTK:
             raise ValueError(f"{mesh.element} meshes are not written as .vtu")
         write_cells_vtu(p, mesh.points, cells, _VTK[mesh.element], point_data, {"region": mesh.cell_tags,
-                                                                               **(cell_data or {})})
+                                                                               **(cell_data or {})}, meta)
         return p
-    if point_data or cell_data:
+    if point_data or cell_data or meta:
         raise ValueError("fields are written to .vtu files only")
     if kind not in (".msh", ".inp"):
         raise ValueError(f"{p.name}: .msh, .inp or .vtu")

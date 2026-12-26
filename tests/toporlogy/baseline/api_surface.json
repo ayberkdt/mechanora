@@ -4912,6 +4912,8 @@
   "LINE_PARTS": "<tuple>",
   "Outcome": {
    "attrs": [
+    "about_fields",
+    "at_points",
     "criteria",
     "displacement_values",
     "failure",
@@ -6026,7 +6028,7 @@
   "revolve": "revolve(mesh,angle,n)",
   "straighten": "straighten(mesh)",
   "tetrahedra": "tetrahedra(shape,size,element,named,sharp,fit,bounds,pieces,max_loss)",
-  "write_mesh": "write_mesh(path,mesh,point_data,cell_data)"
+  "write_mesh": "write_mesh(path,mesh,point_data,cell_data,meta)"
  },
  "toporlogy.fem.mesh.adaptivity": {
   "AdaptiveLevel": {
@@ -6268,7 +6270,7 @@
   "read_mesh": "read_mesh(path,scale)",
   "read_mesh_file": "read_mesh_file(path,scale)",
   "side_numbers": "side_numbers(mesh)",
-  "write_mesh": "write_mesh(path,mesh,point_data,cell_data)"
+  "write_mesh": "write_mesh(path,mesh,point_data,cell_data,meta)"
  },
  "toporlogy.fem.mesh.findings": {
   "Finding": {

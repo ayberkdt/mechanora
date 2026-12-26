@@ -171,7 +171,7 @@ inside a drawing.
 | `buckling` | case, held, modes = 2 | `buckling: [{case: push}]`: factors at which the load `case` (or combination) buckles the part, smallest first, `modes` of them; `held`: a case that acts with its full size from the start |
 | `imperfection` | case, held, shape = 1, **size** | `imperfection: [{case: push, size: 0.5 mm}]`: the part deviates from the drawing by its buckling shape number `shape` under the load `case` (with `held` acting), `size` where it moves most, negative to the other side; for a `history` with `large` |
 | `solve` | method = auto, error, peak, rounds = 12, max_cells = 200000 | `error` and `peak`: refine until the estimated energy error, and the change of the largest stress that the limits ask for, are this small; `method`: auto, direct or iterative |
-| `output` | folder = runs, vtu = True, report = True | folder of the runs, file for ParaView, HTML page |
+| `output` | folder = runs, vtu = True, report = True, points | folder of the runs, file for ParaView, HTML page; `points`: also `points.npz` with the stresses at the integration points as they were calculated |
 <!-- reference: end -->
 
 Shapes of a `solid` part: `box`, `ball`, `cylinder`, `capsule`, `halfspace`, `prism`, `slot`, `cone`, `torus`, `extruded` and `revolved` drawings, `surface` (an STL file); made from others: `moved`, `turned`, `mirrored`, `scaled`, `repeated`, `grown`, `hollow`, `blended`, `group`; `op: cut` takes away, `op: intersect` keeps what is common. `python -m toporlogy list shape` prints their keys.

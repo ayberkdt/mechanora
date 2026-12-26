@@ -4,15 +4,15 @@ Kaynak: `tests/toporlogy/_vv_layers.py` (dosya → katman sınıflaması elle, d
 
 | Katman | core | geometry | boundary | design | fem | solvers | optimization | optimizers | configuration | execution | post | references |
 |:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| U unit / property | 115/1431 | 7/60 | 2/21 | 16/197 | 83/948 | 27/309 | 60/709 | 16/183 | 42/469 | 17/159 | 7/91 | — |
+| U unit / property | 116/1438 | 7/60 | 2/21 | 16/197 | 83/948 | 27/309 | 60/709 | 16/183 | 42/469 | 18/166 | 7/91 | — |
 | MP material point | 71/876 | — | — | 10/150 | 38/408 | 3/52 | 24/275 | 8/127 | 9/121 | 2/25 | 4/55 | — |
 | EL element patch / quadrature | 36/439 | 2/22 | — | 3/32 | 43/540 | 4/74 | 8/101 | 4/48 | 8/130 | 5/79 | 3/40 | — |
 | AS assembly / BC / reactions | 63/811 | 1/23 | 8/87 | 4/93 | 69/879 | 14/194 | 11/188 | 3/77 | 16/280 | 10/185 | 1/20 | — |
 | AN analytical / MMS | 152/1846 | 3/28 | 1/11 | 13/205 | 143/1659 | 31/385 | 72/840 | 18/228 | 51/659 | 21/274 | 4/59 | — |
 | IS independent solver / implementation | 112/1331 | 2/14 | 2/24 | 9/159 | 102/1302 | 30/404 | 44/519 | 12/165 | 37/526 | 15/231 | 3/47 | — |
 | OG optimization / KKT / gradient | 64/722 | 1/8 | 4/40 | 27/305 | 83/862 | 12/144 | 91/899 | 36/399 | 49/541 | 14/146 | 4/69 | — |
-| E2E end-to-end geometry | 41/468 | 9/75 | — | 7/60 | 43/501 | 3/47 | 33/310 | 8/77 | 39/406 | 24/265 | 13/114 | — |
-| IC integration / compatibility | 55/584 | 3/40 | 5/40 | 18/195 | 58/628 | 8/102 | 51/500 | 17/172 | 75/786 | 39/394 | 4/35 | 1/11 |
+| E2E end-to-end geometry | 42/475 | 9/75 | — | 7/60 | 43/501 | 3/47 | 33/310 | 8/77 | 39/406 | 25/272 | 13/114 | — |
+| IC integration / compatibility | 56/591 | 3/40 | 5/40 | 18/195 | 58/628 | 8/102 | 51/500 | 17/172 | 75/786 | 40/401 | 4/35 | 1/11 |
 | PF performance | 7/71 | — | 2/25 | 1/14 | 10/109 | 8/90 | 4/29 | 1/14 | 2/22 | 2/13 | — | — |
 
 Boş hücreler (açık risk adayı; her biri bir risk değildir, örn. `references` için çoğu katman anlamsız):
@@ -301,6 +301,7 @@ Katman sınıflaması (dosya → katmanlar):
 - `test_residual.py`: AS
 - `test_resonance.py`: U, AN, IS
 - `test_result_contract.py`: IC, OG
+- `test_result_files.py`: U, E2E, IC
 - `test_rigid_motion.py`: U, AN, IS
 - `test_robust.py`: OG
 - `test_rom.py`: IS, AN

@@ -264,7 +264,8 @@ _BUCKLING = _table(_p("case", None, _TEXT), _p("held", None, _TEXT),
                    _p("modes", 2, Number(least=1, most=100, whole=True)))
 _IMPERFECTION = _table(_p("case", None, _TEXT), _p("held", None, _TEXT),
                        _p("shape", 1, Number(least=1, most=50, whole=True)), _p("size", ..., _ANY, _L))
-_OUTPUT = _table(_p("folder", "runs", _TEXT), _p("vtu", True, bool), _p("report", True, bool))
+_OUTPUT = _table(_p("folder", "runs", _TEXT), _p("vtu", True, bool), _p("report", True, bool),
+                 _p("points", False, bool))
 _LAYER = _table(_p("height", ..., POSITIVE, _L), _p("n", 1, _COUNT), _p("regions", None, Words()))
 LIMITS = {
     "stress": _table(_p("stress", ..., Word(STRESSES)), _p("upper", ..., POSITIVE, _P), _p("safety", 1.0, POSITIVE),

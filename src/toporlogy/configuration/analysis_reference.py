@@ -121,7 +121,8 @@ SAYS: dict[str, dict[str, str]] = {
                         "moves most, negative to the other side; for a `history` with `large`",
         "solve": "`error` and `peak`: refine until the estimated energy error, and the change of the largest stress "
                  "that the limits ask for, are this small; `method`: auto, direct or iterative",
-        "output": "folder of the runs, file for ParaView, HTML page"},
+        "output": "folder of the runs, file for ParaView, HTML page; `points`: also `points.npz` with the stresses "
+                  "at the integration points as they were calculated"},
 }
 HEADS = {
     "part": ("Parts", "`part: {type: …}`, or `parts: {name: {type: …}, …}` with sets `name.side`"),
