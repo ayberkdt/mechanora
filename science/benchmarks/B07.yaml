@@ -1,0 +1,78 @@
+benchmark: B07
+title: Perfectly plastic metal, pulled and released
+tasks: [M01, M02]
+registered: 2026-12-26
+source:
+  kind: analytic
+  what: uniaxial tension of an elastic, perfectly plastic von Mises metal; the plastic strain is what the elastic one leaves
+  read: derived here
+level: E2
+data: synthetic
+geometry: {}
+material: {E: 200 GPa, nu: 0.3, yield_stress: 250 MPa}
+loads: {times: 5}
+supports:
+  - a point of the material; strain given along x, no stress across
+run:
+  case: metal_pulled_and_released
+  levels:
+    - {steps: 1}
+    - {steps: 4}
+    - {steps: 40}
+  budget: {seconds: 60, megabytes: 1000}
+quantities:
+  - name: slope
+    unit: Pa
+    formula: E
+    metric: relative
+    limit: 1e-8
+    every: true
+    reason: the stress across is found by iteration to 1e-10 of the yield stress; two orders are left
+  - name: plateau
+    unit: Pa
+    value: 250 MPa
+    formula: yield_stress
+    metric: relative
+    limit: 1e-8
+    every: true
+    reason: as for the slope
+  - name: unloading_slope
+    unit: Pa
+    formula: E
+    metric: relative
+    limit: 1e-8
+    every: true
+    reason: as for the slope
+  - name: strain_left
+    unit: 1
+    value: 0.005
+    formula: (times - 1) * yield_stress / E
+    metric: relative
+    limit: 1e-8
+    every: true
+    reason: as for the slope
+  - name: plastic_strain
+    unit: 1
+    formula: (times - 1) * yield_stress / E
+    metric: relative
+    limit: 1e-8
+    every: true
+    reason: the equivalent plastic strain is the plastic strain along the bar in uniaxial tension
+  - name: dissipation
+    unit: J/m^3
+    formula: yield_stress * (times - 1) * yield_stress / E
+    metric: relative
+    limit: 1e-8
+    every: true
+    reason: without hardening all plastic work turns into heat
+  - name: across
+    unit: Pa
+    value: 0 Pa
+    metric: absolute
+    limit: 1 Pa
+    every: true
+    reason: 4e-9 of the yield stress; what the iteration may leave is 1e-10
+falsifier: a result that depends on the number of steps, or a plastic strain while the load goes back
+limits:
+  - one point and one direction, no hardening, no change of direction, no rate, small strains
+  - the numbers are an example, not those of a tested steel

@@ -1,0 +1,67 @@
+benchmark: B01
+title: Bar in tension
+tasks: [C02, T01, S01]
+registered: 2026-12-26
+source:
+  kind: analytic
+  what: Hooke's law for a uniform bar that is free to contract across
+  read: derived here
+level: E2
+data: synthetic
+geometry: {L: 1 m, A: 1e-4 m^2}
+material: {E: 200 GPa, nu: 0.3}
+loads: {F: 1000 N}
+supports:
+  - no motion along the bar at x = 0; one side face without motion along y, one without motion along z (symmetry)
+run:
+  case: bar_in_tension
+  options: {element: H8}
+  levels:
+    - {cells: 1, length_unit: 1}
+    - {cells: 4, length_unit: 1}
+    - {cells: 4, length_unit: 1e-3}
+  budget: {seconds: 60, megabytes: 1000}
+quantities:
+  - name: elongation
+    unit: m
+    value: 5e-5 m
+    formula: F * L / (E * A)
+    metric: relative
+    limit: 1e-10
+    every: true
+    reason: hexahedra hold a constant strain exactly; the plan asks 1e-10 of patch tests
+  - name: stress
+    unit: Pa
+    value: 10 MPa
+    formula: F / A
+    metric: relative
+    limit: 1e-10
+    every: true
+    reason: as for the elongation
+  - name: stress_deviation
+    unit: Pa
+    value: 0 Pa
+    metric: absolute
+    limit: 1e-3 Pa
+    every: true
+    reason: every stress component at every point; 1e-10 of the stress in the bar
+  - name: energy
+    unit: J
+    value: 0.025 J
+    formula: F**2 * L / (2 * E * A)
+    metric: relative
+    limit: 1e-10
+    every: true
+    reason: as for the elongation
+  - name: reaction
+    unit: N
+    value: -1000 N
+    formula: -F
+    metric: relative
+    limit: 1e-10
+    every: true
+    reason: the sum of forces is zero whatever the mesh is
+falsifier: a difference above rounding on a single cell, or between the calculation in metres and the one in millimetres
+limits:
+  - constant strain only; says nothing about bending, distorted cells or the error of a mesh
+  - material numbers are an example, not those of a tested alloy

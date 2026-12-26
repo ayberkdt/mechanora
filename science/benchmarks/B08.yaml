@@ -1,0 +1,73 @@
+benchmark: B08
+title: Mass on a spring and a damper
+tasks: [D01, D03]
+registered: 2026-12-26
+source:
+  kind: analytic
+  what: harmonic response of m x'' + c x' + k x = F e^(i w t), with x = H F and H = 1 / (k - m w^2 + i c w)
+  read: derived here
+level: E2
+data: synthetic
+geometry: {}
+material: {m: 2 kg, k: 800 N/m, c: 4 N*s/m}
+loads: {F: 1 N, w: 15 1/s}
+supports:
+  - the other end of spring and damper does not move; two stiffer springs across, which take no part
+run:
+  case: oscillator
+  levels:
+    - {omega: 15}
+  budget: {seconds: 60, megabytes: 1000}
+quantities:
+  - name: natural
+    unit: 1/s
+    value: 20 1/s
+    formula: sqrt(k / m)
+    metric: relative
+    limit: 1e-10
+    reason: an eigenvalue of a diagonal matrix
+  - name: frequency
+    unit: Hz
+    formula: sqrt(k / m) / (2 * pi)
+    metric: relative
+    limit: 1e-10
+    reason: the same number in cycles per second; the factor between them is written out
+  - name: amplitude
+    unit: m
+    formula: F / sqrt((k - m * w**2)**2 + (c * w)**2)
+    metric: relative
+    limit: 1e-10
+    reason: one complex division
+  - name: phase
+    unit: 1
+    formula: -atan(c * w / (k - m * w**2))
+    metric: absolute
+    limit: 1e-10
+    reason: the motion lags behind the force with e^(+iwt); in rad
+  - name: peak
+    unit: m
+    formula: F / (c * sqrt(k / m - (c / (2 * m))**2))
+    metric: relative
+    limit: 1e-8
+    reason: the search of the largest value stops at 1e-9 of it
+  - name: peak_at
+    unit: 1/s
+    formula: sqrt(k / m) * sqrt(1 - 2 * (c / (2 * sqrt(k * m)))**2)
+    metric: relative
+    limit: 1e-5
+    reason: the height is flat at the peak, so a height within 1e-9 leaves the place open by about 2e-6
+  - name: acceleration_peak_at
+    unit: 1/s
+    formula: sqrt(k / m) / sqrt(1 - 2 * (c / (2 * sqrt(k * m)))**2)
+    metric: relative
+    limit: 1e-5
+    reason: another place than that of the displacement, with the same reason
+  - name: refused_without_damping
+    unit: 1
+    value: 1
+    metric: exact
+    limit: 0
+    reason: at its natural frequency an undamped mass has no steady motion; an answer would be made up
+falsifier: displacement and acceleration with their peaks at the same frequency, or a number at the undamped resonance
+limits:
+  - one degree of freedom, linear, viscous damping

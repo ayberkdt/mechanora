@@ -1472,6 +1472,41 @@
   "reference": "reference()",
   "write_reference": "write_reference(path,write)"
  },
+ "toporlogy.configuration.benchmarks": {
+  "DATA": "<tuple>",
+  "Dimensioned": {
+   "attrs": [
+    "dimension",
+    "powers",
+    "same"
+   ],
+   "class": "Dimensioned"
+  },
+  "Judgement": {
+   "attrs": [
+    "every",
+    "of",
+    "refine",
+    "scale"
+   ],
+   "class": "Judgement"
+  },
+  "LEVELS": "<dict>",
+  "METRICS": "<tuple>",
+  "Manifest": {
+   "attrs": [
+    "megabytes",
+    "plain",
+    "seconds",
+    "seed"
+   ],
+   "class": "Manifest"
+  },
+  "READING_LEVELS": "<tuple>",
+  "evaluate": "evaluate(text,known,path)",
+  "read_manifest": "read_manifest(path)",
+  "read_manifests": "read_manifests(folder)"
+ },
  "toporlogy.configuration.boundary_mapping": {
   "annotations": "<_Feature>",
   "bc_callables": "bc_callables(bcs)",
@@ -3019,6 +3054,9 @@
   "relaxation_fit": "relaxation_fit(omega,modulus,taus)",
   "relaxation_spread": "relaxation_spread(series,omega,noise)",
   "structural_precursor": "structural_precursor(eta)"
+ },
+ "toporlogy.core.digest": {
+  "digest": "digest(parts,length)"
  },
  "toporlogy.core.domain": {
   "Domain": {
@@ -4868,6 +4906,35 @@
   "run_bar": "run_bar(n,law,element,method,save,timeout)",
   "run_parts": "run_parts(names,quick)"
  },
+ "toporlogy.execution.benchmark_cases": {
+  "CASES": "<dict>",
+  "Calculated": {
+   "attrs": [
+    "model",
+    "notes",
+    "unknowns"
+   ],
+   "class": "Calculated"
+  },
+  "Case": "<_CallableGenericAlias>",
+  "NotAvailable": {
+   "attrs": [],
+   "class": "NotAvailable"
+  }
+ },
+ "toporlogy.execution.benchmark_runs": {
+  "BrokenRecord": {
+   "attrs": [],
+   "class": "BrokenRecord"
+  },
+  "VERDICTS": "<tuple>",
+  "append_run": "append_run(folder,record)",
+  "judge": "judge(q,levels,values)",
+  "read_runs": "read_runs(folder,benchmark)",
+  "registered_in": "registered_in(path)",
+  "run_benchmark": "run_benchmark(m,path,cases,machine)",
+  "standing": "standing(m,runs)"
+ },
  "toporlogy.execution.cli": {
   "main": "main(argv)"
  },
@@ -5596,11 +5663,14 @@
     "constraints",
     "cyclic",
     "facets",
+    "fingerprint",
     "fix",
     "fix_remote",
     "force",
     "gravity",
+    "grounded",
     "hydrostatic",
+    "kind",
     "load_remote",
     "loads",
     "mass",
@@ -5610,6 +5680,7 @@
     "nodes",
     "pressure",
     "pretension",
+    "reduce",
     "remote",
     "roller",
     "solve",
@@ -5620,7 +5691,8 @@
     "supports",
     "temperature",
     "tie",
-    "traction"
+    "traction",
+    "unknowns"
    ],
    "class": "ElasticModel"
   },
@@ -6334,11 +6406,14 @@
     "constraints",
     "cyclic",
     "facets",
+    "fingerprint",
     "fix",
     "fix_remote",
     "force",
     "gravity",
+    "grounded",
     "hydrostatic",
+    "kind",
     "load_remote",
     "loads",
     "mass",
@@ -6348,6 +6423,7 @@
     "nodes",
     "pressure",
     "pretension",
+    "reduce",
     "remote",
     "roller",
     "solve",
@@ -6358,7 +6434,8 @@
     "supports",
     "temperature",
     "tie",
-    "traction"
+    "traction",
+    "unknowns"
    ],
    "class": "ElasticModel"
   },
@@ -7091,6 +7168,70 @@
   "exposed_faces": "exposed_faces(domain,film,nodes,rule,name)",
   "interface_faces": "interface_faces(domain,film,rule,outer,name)",
   "plate_sides": "plate_sides(domain,film,name,faces)"
+ },
+ "toporlogy.fem.structure": {
+  "GridStructure": {
+   "attrs": [
+    "fingerprint",
+    "grounded",
+    "kind",
+    "loads",
+    "mass",
+    "reduce",
+    "stiffness",
+    "unknowns"
+   ],
+   "class": "GridStructure"
+  },
+  "KINDS": "<tuple>",
+  "LinearStructure": {
+   "attrs": [
+    "fingerprint",
+    "grounded",
+    "loads",
+    "mass",
+    "reduce",
+    "stiffness",
+    "unknowns"
+   ],
+   "class": "LinearStructure"
+  },
+  "ShellStructure": {
+   "attrs": [
+    "fingerprint",
+    "grounded",
+    "kind",
+    "loads",
+    "mass",
+    "reduce",
+    "stiffness",
+    "unknowns"
+   ],
+   "class": "ShellStructure"
+  },
+  "StaticSolution": {
+   "attrs": [
+    "energy",
+    "held",
+    "values"
+   ],
+   "class": "StaticSolution"
+  },
+  "Unknowns": {
+   "attrs": [
+    "between",
+    "first",
+    "numbers",
+    "owner",
+    "step"
+   ],
+   "class": "Unknowns"
+  },
+  "check_structure": "check_structure(s)",
+  "free_motions": "free_motions(s,reduction,tol)",
+  "motions_of_the_whole": "motions_of_the_whole(groups,about)",
+  "resultant": "resultant(groups,f,about)",
+  "static_solution": "static_solution(s)"
  },
  "toporlogy.fem.tensor_elastic": {
   "TENSOR_ELEMENTS": "<dict>",
@@ -10521,6 +10662,7 @@
   "krylov_solve": "krylov_solve(A,b,method,structure,M,rtol,maxiter,x0)",
   "solve_report": "solve_report(A,x,b,condition,reference)",
   "solve_with_gauge": "solve_with_gauge(A,b,N,rtol)",
+  "symmetric_pivots": "symmetric_pivots(A)",
   "tangent_check": "tangent_check(force,K,x,directions,steps,size,seed)"
  },
  "toporlogy.solvers.direct": {
