@@ -243,8 +243,12 @@ def test_pr8_refusals() -> None:
         part_peak(p, END, 0.5 * FIRST, 40 * FIRST, loss=0.1)
     with pytest.raises(ValueError, match="not held"):
         part_peak(PixelStructure(x, x, 1.0, (1.0, 1.0), []), END, 1.0, 2.0, loss=0.1)
-    with pytest.raises(ValueError, match="lie below omega"):
+    with pytest.raises(ValueError, match="on which side of a resonance"):
         part_response(p, END, FIRST * (1 + 1e-7))
+    with pytest.raises(ValueError, match="moves nothing"):
+        part_peak(p, PixelLoad(sides=[(0, 0, [1.0])]), 0.5 * FIRST, 1.5 * FIRST, loss=0.1)
+    with pytest.raises(ValueError, match="not held"):
+        part_response(PixelStructure(x, x, 1.0, (1.0, 1.0), []), END, 0.0)
     x[-1] = 0.0
     with pytest.raises(ValueError, match="without material"):
         part_response(PixelStructure(x, x, 1.0, (1.0, 1.0), [(0, 0)]), END, 0.0)

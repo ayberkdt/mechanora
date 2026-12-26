@@ -140,21 +140,31 @@ def _means(dim: int, degree: int, axis: int = -1, end: int = 0) -> np.ndarray:
     return out
 
 
-def _work(F: PhaseFamily, f: np.ndarray, s: float) -> np.ndarray:
-    """(loads, loads): fᵀ(K − sM)⁻¹f, with the first correction for the error of the solution."""
+def _work(F: PhaseFamily, f: np.ndarray, s: float) -> tuple[np.ndarray, int]:
+    """(loads, loads): fᵀ(K − sM)⁻¹f, with the first correction for the error of the solution; and the number of
+    eigenvalues below s."""
     t = np.ones(F.dofs.shape, complex)
     data = F._entries(True, t) - s * F._entries(False, t)
-    X = F._solve(F._lu(data), f).real
+    lu = F._lu(data)
+    X = F._solve(lu, f).real
     F.solves += 1
-    return np.asarray(f.T @ X + X.T @ (f - np.asarray(F._csr(data).real @ X)))
+    return (np.asarray(f.T @ X + X.T @ (f - np.asarray(F._csr(data).real @ X))),
+            int(np.count_nonzero(np.asarray(lu.U.diagonal()).real < 0.0)))
 
 
 def _enclosed(part: PixelStructure, loads: Sequence[PixelLoad], limit: float) -> Callable[[float], np.ndarray]:
     """s ↦ (2, loads, loads): the matrices of the work from the two pencils; for every combination c of the loads
-    cᵀGc lies between them, for s between the bounds of the frequencies."""
+    cᵀGc lies between them. Refused where they count another number of natural frequencies below s."""
     up, low = part.conforming(), part.bounding(limit)
     fc, fb = (np.stack([v._entries(part, F, d) for v in loads], axis=1) for F, d in ((up, 2), (low, 0)))
-    return lambda s: np.stack([_work(up, fc, s), _work(low, fb, s)])
+
+    def at(s: float) -> np.ndarray:
+        (a, few), (b, many) = _work(up, fc, s), _work(low, fb, s)
+        if few != many:
+            raise ValueError(f"at least {few} and at most {many} natural frequencies lie below {math.sqrt(s):.6g}: "
+                             "smaller pixels are needed to tell on which side of a resonance it is")
+        return np.stack([a, b])
+    return at
 
 
 def _bounds(W: np.ndarray, c: np.ndarray) -> np.ndarray:
@@ -169,12 +179,9 @@ def part_response(part: PixelStructure, load: PixelLoad, omega: float) -> tuple[
     if not omega >= 0.0:
         raise ValueError("omega >= 0 is required")
     s = float(omega) ** 2
-    if s > 0.0:
-        check = part.clear(omega * (1.0 - 1e-6), omega * (1.0 + 1e-6))
-        if not check.clear:
-            raise ValueError(f"at least {check.low} and at most {check.high} natural frequencies lie below omega: "
-                             "smaller pixels are needed to tell on which side of a resonance it is")
-    out = _bounds(_enclosed(part, [load], max(s * (1.0 + 1e-5), 1e-12))(s), np.ones(1))
+    if s == 0.0 and not part.frequencies(1)[0][0] > 0.0:
+        raise ValueError("the part, or a piece of it, is not held")
+    out = _bounds(_enclosed(part, [load], max(s, 1e-12))(s), np.ones(1))
     return float(out[0]), float(out[1])
 
 
@@ -300,7 +307,7 @@ class _Known:
         groups = [[float(l[0]), float(u[0]), 1]]
         for a, b in zip(l[1:], u[1:], strict=True):                              # frequencies that cannot be told apart
             last = groups[-1]
-            if a - last[1] < 0.5 * (last[1] - last[0]):
+            if a - last[1] < max(0.5 * (last[1] - last[0]), 1e-6 * a):
                 last[1], last[2] = max(last[1], float(b)), last[2] + 1
             else:
                 groups.append([float(a), float(b), 1])
@@ -318,6 +325,8 @@ class _Known:
         self.x = np.array(sorted(float(v) for v in x))
         at = _enclosed(part, loads, float(low[-1]) ** 2 * 1.001)
         W = np.stack([at(float(s)) for s in self.x])
+        if not np.einsum("kk->k", W[0, 0]).min() > 0.0:
+            raise ValueError("a load that moves nothing")
         if len(loads) == 1:
             combine = [np.ones(1)]
             self.terms = [(1.0, 0)]

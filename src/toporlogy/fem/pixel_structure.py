@@ -168,9 +168,11 @@ class PixelStructure:
     # ------------------------------------------------------------------------------------------------ results
     def frequencies(self, n: int = 6) -> tuple[np.ndarray, np.ndarray]:
         """(n,), (n,): bounds of the ``n`` lowest circular frequencies of the part, from below and from above."""
-        up = self.conforming().lowest([0.0], n, 1.0, tol=1e-6).lam
-        limit = 1.001 * float(up[-1])
-        w = math.sqrt(max(limit, 1e-300))
+        m = self.medium
+        slow = float((m._materials[:, 0] / m._materials[:, 1]).min() / (m.lattice ** 2).sum())
+        up = self.conforming().lowest([0.0], n, math.sqrt(slow), tol=1e-6).lam
+        limit = max(1.001 * float(up[-1]), 1e-3 * slow)                               # rigid motions alone have no scale
+        w = math.sqrt(limit)
         up = self.conforming().lowest([0.0], n, w, tol=1e-6).lam
         low = np.minimum(self.bounding(limit).counted([0.0], n, w), limit)
         return np.sqrt(low), np.sqrt(np.maximum(up, 0.0))

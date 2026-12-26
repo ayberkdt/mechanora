@@ -121,7 +121,12 @@ def test_ps4_a_part_that_hangs_on_corners() -> None:
     assert lo[:3].max() < 1e-4 and hi[0] > 0.05 and not c.clear
 
 
-def test_ps5_refusals() -> None:
+def test_ps5_rigid_motions_and_refusals() -> None:
+    """A free part asked for its rigid motions only has frequencies of nought, whatever its units; what is refused."""
+    for unit in (1.0, 1e-3, 1e4):
+        x = np.ones((4, 3))
+        lo, hi = PixelStructure(x * unit, x, D_plane_stress(0.3), (4.0 * unit, 3.0 * unit), []).frequencies(3)
+        assert (lo == 0.0).all() and hi.max() < 1e-5 / math.sqrt(unit)
     one = np.ones((4, 2))
     for wrong in (lambda: PixelStructure(one, one, 1.0, (1.0,), []), lambda: PixelStructure(one, one, 1.0, (1.0, -1.0), []), lambda: PixelStructure(one, one, 1.0, (1.0, 1.0), [(2, 0)]),
                   lambda: PixelStructure(one, one, 1.0, (1.0, 1.0), [(0, 0, np.ones(4))])):

@@ -50,6 +50,8 @@ First run (`docs/olcumler/rb4_ilk_kosu.txt`): 5 passed, 5 failed. One of the fai
 | PR7 | 0.25 % above, 0.006 % below; worst modulus 0.9, 6.3 to 6.6 times the nominal peak | passed |
 | PR8 | messages | too many modes for the grid gave the message of the eigenvalue solver |
 
+**After a second reading of the module** two things were changed, no number of the table: every solution now compares the counts of the two pencils from its own factorisation, which is the condition of Theorem 6 word for word (before, the counts followed from the enclosures of the frequencies), and a load that moves nothing is refused.
+
 **What it says.** Sixteen pixels along a rod and twenty solutions of a real system prove the peak of the part within 2 %, for every frequency of the band, all modes and any light damping; the work does not grow when the damping falls. The error of the same number of 4-node elements at the first peak of a cantilever is 11 %.
 
 **What it does not say.** With corners the enclosures close slowly (PR2, plate on two feet: factor 2.2 a halving). Where two modes of close frequency carry the load the lower bound loses up to the number of modes in the group.

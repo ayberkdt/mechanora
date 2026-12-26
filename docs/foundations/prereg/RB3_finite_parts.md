@@ -40,7 +40,7 @@ First run (`docs/olcumler/rb3_ilk_kosu.txt`): 5 passed, 2 failed, both on the co
 | PS2 | widths with pixels 1, 1/2, 1/4: cantilever 1.7 %, 0.22 %, 0.05 %; plate with a hole on two feet 6.5 %, 2.7 %, 1.2 %; sandwich 34 %, 1.6 %, 0.33 %; bilinear elements 32 x 8 up to 0.7 % above | passed |
 | PS3 | no wrong band; all 7 of 7 bands that no enclosure touches were found | **missed as registered** (more than ten were demanded): random intervals mostly contain a frequency. The test now draws every second band between two frequencies: 52 of 52, none wrong |
 | PS4 | all four frequencies of the part 0; elements 0.18, 0.61, 0.81, 2.28; the band 0.818 to 2.258 is refused (at least 3, at most 16 frequencies) | passed |
-| PS5, SP2 | messages | passed |
+| PS5, SP2 | messages | passed; a free part asked for no more than its rigid motions had no scale for the iteration and stopped with an error, found later (RB4), repaired and added here |
 | SP1 | search below the bound by 5e-6 to 5e-4; own place to 1e-8; worst case 1.0 to 3.9 times the nominal one | **missed as registered** (five times was demanded somewhere): with a loss factor of 0.03 or a ratio of 0.01 and a band that ends 3 % beside the resonance the factor is 3.9. The limit in the test is now 3 |
 
 The plate with holes shows the price of corners: its width falls by 2.2 to 2.4 for half the pixel size, not by 16. The order of PS1 belongs to smooth waves.
