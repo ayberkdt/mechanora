@@ -177,6 +177,8 @@ def _with_nodes(m: Mesh, mesh: Mesh, used: np.ndarray, node_plane: np.ndarray, e
         xy = mesh.points[p[:, 0]].copy()
         xy[across] = mesh.points[mesh.cells[:, 3:].ravel()[first[at[across]]]]
         mid = np.column_stack([xy, m.points[E, 2].mean(axis=1)]) if middle is None else middle(E, xy)
+        for k, v in points.items():                                   # and the middles of the pieces of its line
+            points[k] = np.concatenate([v, m.n_nodes + np.flatnonzero(~across & np.isin(E, v).all(axis=1))])
         m = quadratic(m, E, mid)
     for name, f in m.facet_sets.items():
         m.node_sets[name] = np.unique(m.facet_nodes(f))

@@ -36,3 +36,4 @@ Balls, a block with a bore and four swept drawings were meshed and their volumes
 | SM8 | triangle surfaces: against the exact box and ball, and against brute force over all triangles with the winding number for five random concave surfaces | 1e-12; 1e-10 | — |
 | SM9 | refusals: bricks on the axis, a drawing across it, wrong cells, thin wall, no box, open surface | — | — |
 | SM10 | `Outline.sdf` against a dense sample for drawings with arcs, slots and holes | as SM7 | — |
+| SM11 | (added after the first run) edges and corners after the stuffing (`fem/mesh/creases.py`): four bodies with plane faces, turned against the lattice: facets on a face, volume; the round edges of a cylinder with T10; 24 random bodies: conforming, cells, nodes on the surface | more than 98.5 %; 1e-3; 2e-4; shape number 0.12 | see the result |

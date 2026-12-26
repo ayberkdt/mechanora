@@ -320,7 +320,9 @@ class Outline:
                 if h.centre is not None:
                     c, a, b = np.asarray(h.centre), np.asarray(h.a), np.asarray(h.b)
                     e = b - a
-                    beyond = (e[0] * (P[:, 1] - a[1]) - e[1] * (P[:, 0] - a[0])) * h.turn < 0.0
+                    cross = e[0] * (P[:, 1] - a[1]) - e[1] * (P[:, 0] - a[0])
+                    left = (cross > 0.0) | ((cross == 0.0) & (e[1] < 0.0 or (e[1] == 0.0 and e[0] > 0.0)))   # as above
+                    beyond = ~left if h.turn > 0.0 else left
                     here ^= beyond & (((P - c) ** 2).sum(axis=1) < h.radius ** 2)
             out = here if loop.kind == "part" else out & ~here
         return out
@@ -366,15 +368,17 @@ class Outline:
 
 
 def inside_polygon(P: np.ndarray, X: np.ndarray) -> np.ndarray:
-    """Even–odd test of points against a closed polygon."""
-    A, B = P, np.roll(P, -1, axis=0)
+    """Even–odd test of points against a closed polygon. A point on an edge counts as a little to the right of and
+    above where it is."""
+    A = P
+    e = np.roll(P, -1, axis=0) - A
+    B = np.roll(P, -1, axis=0)
     out = np.zeros(len(X), bool)
     for i in range(0, len(X), 20000):
-        x = X[i:i + 20000]
-        up = (A[None, :, 1] > x[:, None, 1]) != (B[None, :, 1] > x[:, None, 1])
-        with np.errstate(divide="ignore", invalid="ignore"):
-            cut = (B[:, 0] - A[:, 0]) * (x[:, None, 1] - A[:, 1]) / (B[:, 1] - A[:, 1]) + A[:, 0]
-        out[i:i + 20000] = (up & (x[:, None, 0] < cut)).sum(axis=1) % 2 == 1
+        x, y = X[i:i + 20000, None, 0], X[i:i + 20000, None, 1]
+        cross = e[:, 0] * (y - A[:, 1]) - e[:, 1] * (x - A[:, 0])
+        up, down = (A[:, 1] <= y) & (y < B[:, 1]) & (cross > 0.0), (B[:, 1] <= y) & (y < A[:, 1]) & (cross < 0.0)
+        out[i:i + 20000] = (up | down).sum(axis=1) % 2 == 1
     return out
 
 

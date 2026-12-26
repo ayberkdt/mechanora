@@ -1,0 +1,177 @@
+.FFFF..FFF........FF.....F.F.........FF.....................             [100%]
+=================================== FAILURES ===================================
+_________________________ test_sm7_exact_shapes[cone] __________________________
+tests/toporlogy/test_solids.py:108: in test_sm7_exact_shapes
+    check_shape(s, np.random.default_rng(3), exact=True)
+tests/toporlogy/test_solids.py:101: in check_shape
+    assert (near - np.abs(d) <= 2 * h ** 2 / np.maximum(np.abs(d), 0.5 * h) + 0.05 * h).mean() > 0.995
+E   AssertionError: assert np.float64(0.89705) > 0.995
+E    +  where np.float64(0.89705) = <built-in method mean of numpy.ndarray object at 0x7f5a3df76c70>()
+E    +    where <built-in method mean of numpy.ndarray object at 0x7f5a3df76c70> = (array([0.76759664, 0.24205475, 0.46205532, ..., 0.13365274, 0.77457666,\n       0.85712666], shape=(20000,)) - array([0.76748085, 0.24193961, 0.46187262, ..., 0.13205325, 0.77443268,\n       0.85705929], shape=(20000,))) <= (((2 * (0.022326408690153163 ** 2)) / array([0.76748085, 0.24193961, 0.46187262, ..., 0.13205325, 0.77443268,\n       0.85705929], shape=(20000,))) + (0.05 * 0.022326408690153163)).mean
+E    +      where array([0.76748085, 0.24193961, 0.46187262, ..., 0.13205325, 0.77443268,\n       0.85705929], shape=(20000,)) = <ufunc 'absolute'>(array([0.76748085, 0.24193961, 0.46187262, ..., 0.13205325, 0.77443268,\n       0.85705929], shape=(20000,)))
+E    +        where <ufunc 'absolute'> = np.abs
+E    +      and   array([0.76748085, 0.24193961, 0.46187262, ..., 0.13205325, 0.77443268,\n       0.85705929], shape=(20000,)) = <ufunc 'maximum'>(array([0.76748085, 0.24193961, 0.46187262, ..., 0.13205325, 0.77443268,\n       0.85705929], shape=(20000,)), (0.5 * 0.022326408690153163))
+E    +        where <ufunc 'maximum'> = np.maximum
+E    +        and   array([0.76748085, 0.24193961, 0.46187262, ..., 0.13205325, 0.77443268,\n       0.85705929], shape=(20000,)) = <ufunc 'absolute'>(array([0.76748085, 0.24193961, 0.46187262, ..., 0.13205325, 0.77443268,\n       0.85705929], shape=(20000,)))
+E    +          where <ufunc 'absolute'> = np.abs
+__________________________ test_sm7_exact_shapes[tip] __________________________
+tests/toporlogy/test_solids.py:108: in test_sm7_exact_shapes
+    check_shape(s, np.random.default_rng(3), exact=True)
+tests/toporlogy/test_solids.py:101: in check_shape
+    assert (near - np.abs(d) <= 2 * h ** 2 / np.maximum(np.abs(d), 0.5 * h) + 0.05 * h).mean() > 0.995
+E   AssertionError: assert np.float64(0.8892) > 0.995
+E    +  where np.float64(0.8892) = <built-in method mean of numpy.ndarray object at 0x7f5a3decc8d0>()
+E    +    where <built-in method mean of numpy.ndarray object at 0x7f5a3decc8d0> = (array([0.69450955, 0.32140914, 0.43210797, ..., 0.21350492, 0.64594732,\n       0.72861273], shape=(20000,)) - array([0.69444649, 0.3211602 , 0.43210696, ..., 0.20936836, 0.64565582,\n       0.72859992], shape=(20000,))) <= (((2 * (0.01864406779661017 ** 2)) / array([0.69444649, 0.3211602 , 0.43210696, ..., 0.20936836, 0.64565582,\n       0.72859992], shape=(20000,))) + (0.05 * 0.01864406779661017)).mean
+E    +      where array([0.69444649, 0.3211602 , 0.43210696, ..., 0.20936836, 0.64565582,\n       0.72859992], shape=(20000,)) = <ufunc 'absolute'>(array([0.69444649, 0.3211602 , 0.43210696, ..., 0.20936836, 0.64565582,\n       0.72859992], shape=(20000,)))
+E    +        where <ufunc 'absolute'> = np.abs
+E    +      and   array([0.69444649, 0.3211602 , 0.43210696, ..., 0.20936836, 0.64565582,\n       0.72859992], shape=(20000,)) = <ufunc 'maximum'>(array([0.69444649, 0.3211602 , 0.43210696, ..., 0.20936836, 0.64565582,\n       0.72859992], shape=(20000,)), (0.5 * 0.01864406779661017))
+E    +        where <ufunc 'maximum'> = np.maximum
+E    +        and   array([0.69444649, 0.3211602 , 0.43210696, ..., 0.20936836, 0.64565582,\n       0.72859992], shape=(20000,)) = <ufunc 'absolute'>(array([0.69444649, 0.3211602 , 0.43210696, ..., 0.20936836, 0.64565582,\n       0.72859992], shape=(20000,)))
+E    +          where <ufunc 'absolute'> = np.abs
+______________________ test_sm7_exact_shapes[turned box] _______________________
+tests/toporlogy/test_solids.py:108: in test_sm7_exact_shapes
+    check_shape(s, np.random.default_rng(3), exact=True)
+tests/toporlogy/test_solids.py:101: in check_shape
+    assert (near - np.abs(d) <= 2 * h ** 2 / np.maximum(np.abs(d), 0.5 * h) + 0.05 * h).mean() > 0.995
+E   AssertionError: assert np.float64(0.91855) > 0.995
+E    +  where np.float64(0.91855) = <built-in method mean of numpy.ndarray object at 0x7f5a3df275d0>()
+E    +    where <built-in method mean of numpy.ndarray object at 0x7f5a3df275d0> = (array([0.52858968, 0.42186439, 0.20898543, ..., 0.37436412, 0.3986586 ,\n       0.50088266], shape=(20000,)) - array([0.52857008, 0.42169738, 0.20772163, ..., 0.37435065, 0.39199196,\n       0.50016936], shape=(20000,))) <= (((2 * (0.022944063016702602 ** 2)) / array([0.52857008, 0.42169738, 0.20772163, ..., 0.37435065, 0.39199196,\n       0.50016936], shape=(20000,))) + (0.05 * 0.022944063016702602)).mean
+E    +      where array([0.52857008, 0.42169738, 0.20772163, ..., 0.37435065, 0.39199196,\n       0.50016936], shape=(20000,)) = <ufunc 'absolute'>(array([0.52857008, 0.42169738, 0.20772163, ..., 0.37435065, 0.39199196,\n       0.50016936], shape=(20000,)))
+E    +        where <ufunc 'absolute'> = np.abs
+E    +      and   array([0.52857008, 0.42169738, 0.20772163, ..., 0.37435065, 0.39199196,\n       0.50016936], shape=(20000,)) = <ufunc 'maximum'>(array([0.52857008, 0.42169738, 0.20772163, ..., 0.37435065, 0.39199196,\n       0.50016936], shape=(20000,)), (0.5 * 0.022944063016702602))
+E    +        where <ufunc 'maximum'> = np.maximum
+E    +        and   array([0.52857008, 0.42169738, 0.20772163, ..., 0.37435065, 0.39199196,\n       0.50016936], shape=(20000,)) = <ufunc 'absolute'>(array([0.52857008, 0.42169738, 0.20772163, ..., 0.37435065, 0.39199196,\n       0.50016936], shape=(20000,)))
+E    +          where <ufunc 'absolute'> = np.abs
+_____________________ test_sm7_exact_shapes[mirrored cone] _____________________
+tests/toporlogy/test_solids.py:108: in test_sm7_exact_shapes
+    check_shape(s, np.random.default_rng(3), exact=True)
+tests/toporlogy/test_solids.py:101: in check_shape
+    assert (near - np.abs(d) <= 2 * h ** 2 / np.maximum(np.abs(d), 0.5 * h) + 0.05 * h).mean() > 0.995
+E   AssertionError: assert np.float64(0.93235) > 0.995
+E    +  where np.float64(0.93235) = <built-in method mean of numpy.ndarray object at 0x7f5a3df27ed0>()
+E    +    where <built-in method mean of numpy.ndarray object at 0x7f5a3df27ed0> = (array([0.47001698, 0.2575645 , 0.30804203, ..., 0.22885489, 0.46786172,\n       0.61825224], shape=(20000,)) - array([0.46927393, 0.25737941, 0.30775966, ..., 0.2286584 , 0.46760185,\n       0.61814   ], shape=(20000,))) <= (((2 * (0.01864406779661017 ** 2)) / array([0.46927393, 0.25737941, 0.30775966, ..., 0.2286584 , 0.46760185,\n       0.61814   ], shape=(20000,))) + (0.05 * 0.01864406779661017)).mean
+E    +      where array([0.46927393, 0.25737941, 0.30775966, ..., 0.2286584 , 0.46760185,\n       0.61814   ], shape=(20000,)) = <ufunc 'absolute'>(array([0.46927393, 0.25737941, 0.30775966, ..., 0.2286584 , 0.46760185,\n       0.61814   ], shape=(20000,)))
+E    +        where <ufunc 'absolute'> = np.abs
+E    +      and   array([0.46927393, 0.25737941, 0.30775966, ..., 0.2286584 , 0.46760185,\n       0.61814   ], shape=(20000,)) = <ufunc 'maximum'>(array([0.46927393, 0.25737941, 0.30775966, ..., 0.2286584 , 0.46760185,\n       0.61814   ], shape=(20000,)), (0.5 * 0.01864406779661017))
+E    +        where <ufunc 'maximum'> = np.maximum
+E    +        and   array([0.46927393, 0.25737941, 0.30775966, ..., 0.2286584 , 0.46760185,\n       0.61814   ], shape=(20000,)) = <ufunc 'absolute'>(array([0.46927393, 0.25737941, 0.30775966, ..., 0.2286584 , 0.46760185,\n       0.61814   ], shape=(20000,)))
+E    +          where <ufunc 'absolute'> = np.abs
+_______________________ test_sm7_exact_shapes[extruded] ________________________
+tests/toporlogy/test_solids.py:108: in test_sm7_exact_shapes
+    check_shape(s, np.random.default_rng(3), exact=True)
+tests/toporlogy/test_solids.py:99: in check_shape
+    assert (np.abs(d) <= near + 1e-9 * size).all()                              # never more than the distance
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: assert np.False_
+E    +  where np.False_ = <built-in method all of numpy.ndarray object at 0x7f5a3dfdd2f0>()
+E    +    where <built-in method all of numpy.ndarray object at 0x7f5a3dfdd2f0> = array([0.19186692, 0.15880704, 0.06958971, ..., 0.20639572, 0.25115649,\n       0.21201131], shape=(20000,)) <= (array([0.19234781, 0.15906204, 0.07023442, ..., 0.20728091, 0.25184574,\n       0.21242411], shape=(20000,)) + (1e-09 * 1.0)).all
+E    +      where array([0.19186692, 0.15880704, 0.06958971, ..., 0.20639572, 0.25115649,\n       0.21201131], shape=(20000,)) = <ufunc 'absolute'>(array([0.19186692, 0.15880704, 0.06958971, ..., 0.20639572, 0.25115649,\n       0.21201131], shape=(20000,)))
+E    +        where <ufunc 'absolute'> = np.abs
+___________________ test_sm7_exact_shapes[extruded polygon] ____________________
+tests/toporlogy/test_solids.py:108: in test_sm7_exact_shapes
+    check_shape(s, np.random.default_rng(3), exact=True)
+tests/toporlogy/test_solids.py:101: in check_shape
+    assert (near - np.abs(d) <= 2 * h ** 2 / np.maximum(np.abs(d), 0.5 * h) + 0.05 * h).mean() > 0.995
+E   AssertionError: assert np.float64(0.8665) > 0.995
+E    +  where np.float64(0.8665) = <built-in method mean of numpy.ndarray object at 0x7f5a3df27930>()
+E    +    where <built-in method mean of numpy.ndarray object at 0x7f5a3df27930> = (array([0.18613862, 0.16844988, 0.07708055, ..., 0.19328108, 0.30476412,\n       0.20976457], shape=(20000,)) - array([0.18487051, 0.1682199 , 0.07678705, ..., 0.19252516, 0.30422882,\n       0.20905246], shape=(20000,))) <= (((2 * (0.01864406779661017 ** 2)) / array([0.18487051, 0.1682199 , 0.07678705, ..., 0.19252516, 0.30422882,\n       0.20905246], shape=(20000,))) + (0.05 * 0.01864406779661017)).mean
+E    +      where array([0.18487051, 0.1682199 , 0.07678705, ..., 0.19252516, 0.30422882,\n       0.20905246], shape=(20000,)) = <ufunc 'absolute'>(array([0.18487051, 0.1682199 , 0.07678705, ..., 0.19252516, 0.30422882,\n       0.20905246], shape=(20000,)))
+E    +        where <ufunc 'absolute'> = np.abs
+E    +      and   array([0.18487051, 0.1682199 , 0.07678705, ..., 0.19252516, 0.30422882,\n       0.20905246], shape=(20000,)) = <ufunc 'maximum'>(array([0.18487051, 0.1682199 , 0.07678705, ..., 0.19252516, 0.30422882,\n       0.20905246], shape=(20000,)), (0.5 * 0.01864406779661017))
+E    +        where <ufunc 'maximum'> = np.maximum
+E    +        and   array([0.18487051, 0.1682199 , 0.07678705, ..., 0.19252516, 0.30422882,\n       0.20905246], shape=(20000,)) = <ufunc 'absolute'>(array([0.18487051, 0.1682199 , 0.07678705, ..., 0.19252516, 0.30422882,\n       0.20905246], shape=(20000,)))
+E    +          where <ufunc 'absolute'> = np.abs
+_______________________ test_sm7_exact_shapes[revolved] ________________________
+tests/toporlogy/test_solids.py:108: in test_sm7_exact_shapes
+    check_shape(s, np.random.default_rng(3), exact=True)
+tests/toporlogy/test_solids.py:101: in check_shape
+    assert (near - np.abs(d) <= 2 * h ** 2 / np.maximum(np.abs(d), 0.5 * h) + 0.05 * h).mean() > 0.995
+E   AssertionError: assert np.float64(0.9848) > 0.995
+E    +  where np.float64(0.9848) = <built-in method mean of numpy.ndarray object at 0x7f5a3decc150>()
+E    +    where <built-in method mean of numpy.ndarray object at 0x7f5a3decc150> = (array([0.97192516, 0.33666572, 0.59761132, ..., 0.35271975, 1.00275261,\n       1.07717842], shape=(20000,)) - array([0.97185129, 0.33644146, 0.59755485, ..., 0.35108034, 1.00245418,\n       1.07712739], shape=(20000,))) <= (((2 * (0.03728813559322034 ** 2)) / array([0.97185129, 0.33644146, 0.59755485, ..., 0.35108034, 1.00245418,\n       1.07712739], shape=(20000,))) + (0.05 * 0.03728813559322034)).mean
+E    +      where array([0.97185129, 0.33644146, 0.59755485, ..., 0.35108034, 1.00245418,\n       1.07712739], shape=(20000,)) = <ufunc 'absolute'>(array([0.97185129, 0.33644146, 0.59755485, ..., 0.35108034, 1.00245418,\n       1.07712739], shape=(20000,)))
+E    +        where <ufunc 'absolute'> = np.abs
+E    +      and   array([0.97185129, 0.33644146, 0.59755485, ..., 0.35108034, 1.00245418,\n       1.07712739], shape=(20000,)) = <ufunc 'maximum'>(array([0.97185129, 0.33644146, 0.59755485, ..., 0.35108034, 1.00245418,\n       1.07712739], shape=(20000,)), (0.5 * 0.03728813559322034))
+E    +        where <ufunc 'maximum'> = np.maximum
+E    +        and   array([0.97185129, 0.33644146, 0.59755485, ..., 0.35108034, 1.00245418,\n       1.07712739], shape=(20000,)) = <ufunc 'absolute'>(array([0.97185129, 0.33644146, 0.59755485, ..., 0.35108034, 1.00245418,\n       1.07712739], shape=(20000,)))
+E    +          where <ufunc 'absolute'> = np.abs
+__________________________ test_sm7_blends_and_copies __________________________
+tests/toporlogy/test_solids.py:138: in test_sm7_blends_and_copies
+    with pytest.raises(ValueError, match=match):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: Regex pattern did not match.
+E     Expected regex: 'an axis is'
+E     Actual message: "could not convert string to float: 'w'"
+__________________________ test_sm8_triangle_surfaces __________________________
+tests/toporlogy/test_solids.py:160: in test_sm8_triangle_surfaces
+    check_shape(s, rng, exact=False)
+tests/toporlogy/test_solids.py:94: in check_shape
+    assert (np.abs(s.sdf(Q) - d) <= np.linalg.norm(Q - P, axis=1) * (1 + 1e-9) + 1e-12 * size).all()
+E   AssertionError: assert np.False_
+E    +  where np.False_ = <built-in method all of numpy.ndarray object at 0x7f5a3dfdce70>()
+E    +    where <built-in method all of numpy.ndarray object at 0x7f5a3dfdce70> = array([0.03310832, 0.00053455, 0.00092595, ..., 0.00171974, 0.00067772,\n       0.02758196], shape=(20000,)) <= ((array([0.70511887, 0.00251056, 0.00109698, ..., 0.00196446, 0.00161258,\n       0.04164057], shape=(20000,)) * (1 + 1e-09)) + (1e-12 * 1.0)).all
+E    +      where array([0.03310832, 0.00053455, 0.00092595, ..., 0.00171974, 0.00067772,\n       0.02758196], shape=(20000,)) = <ufunc 'absolute'>((array([0.13110172, 0.02665498, 0.07248364, ..., 0.06442953, 0.32420453,\n       0.29479497], shape=(20000,)) - array([0.16421004, 0.02612043, 0.07155769, ..., 0.06614927, 0.32488225,\n       0.32237693], shape=(20000,))))
+E    +        where <ufunc 'absolute'> = np.abs
+E    +        and   array([0.13110172, 0.02665498, 0.07248364, ..., 0.06442953, 0.32420453,\n       0.29479497], shape=(20000,)) = sdf(array([[ 0.50938085,  0.1672999 ,  0.54426444],\n       [ 0.51398348,  0.59733851,  0.42665498],\n       [ 0.9388491 ,  ...42],\n       [ 1.29690565,  0.75507878,  0.35933154],\n       [ 1.19709845,  0.51294578,  0.63247276]], shape=(20000, 3)))
+E    +          where sdf = <toporlogy.solids.TriangleSurface object at 0x7f5a3de4aa50>.sdf
+E    +      and   array([0.70511887, 0.00251056, 0.00109698, ..., 0.00196446, 0.00161258,\n       0.04164057], shape=(20000,)) = <function norm at 0x7f5b0f7b43b0>((array([[ 0.50938085,  0.1672999 ,  0.54426444],\n       [ 0.51398348,  0.59733851,  0.42665498],\n       [ 0.9388491 ,  ...42],\n       [ 1.29690565,  0.75507878,  0.35933154],\n       [ 1.19709845,  0.51294578,  0.63247276]], shape=(20000, 3)) - array([[ 0.3627652 , -0.16640194, -0.05934102],\n       [ 0.51153272,  0.59723393,  0.42612043],\n       [ 0.93938573,  ...34],\n       [ 1.2981372 ,  0.7541431 ,  0.35887525],\n       [ 1.18933934,  0.51228542,  0.67337872]], shape=(20000, 3))), axis=1)
+E    +        where <function norm at 0x7f5b0f7b43b0> = <module 'numpy.linalg' from '/usr/local/lib/python3.13/site-packages/numpy/linalg/__init__.py'>.norm
+E    +          where <module 'numpy.linalg' from '/usr/local/lib/python3.13/site-packages/numpy/linalg/__init__.py'> = np.linalg
+_____________________ test_sm10_the_distance_of_a_drawing ______________________
+tests/toporlogy/test_solids.py:197: in test_sm10_the_distance_of_a_drawing
+    check_shape(o, np.random.default_rng(1), exact=True)
+tests/toporlogy/test_solids.py:99: in check_shape
+    assert (np.abs(d) <= near + 1e-9 * size).all()                              # never more than the distance
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: assert np.False_
+E    +  where np.False_ = <built-in method all of numpy.ndarray object at 0x7f5a3dfdeb50>()
+E    +    where <built-in method all of numpy.ndarray object at 0x7f5a3dfdeb50> = array([0.31442341, 0.23350837, 0.19893032, ..., 0.33129673, 0.22886974,\n       0.19519907], shape=(20000,)) <= (array([0.31493968, 0.23431773, 0.19898921, ..., 0.33169409, 0.22931005,\n       0.19529801], shape=(20000,)) + (1e-09 * 1.0)).all
+E    +      where array([0.31442341, 0.23350837, 0.19893032, ..., 0.33129673, 0.22886974,\n       0.19519907], shape=(20000,)) = <ufunc 'absolute'>(array([ 0.31442341,  0.23350837, -0.19893032, ...,  0.33129673,\n        0.22886974,  0.19519907], shape=(20000,)))
+E    +        where <ufunc 'absolute'> = np.abs
+_____________________________ test_sm1_layers[T6] ______________________________
+tests/toporlogy/test_solid_meshes.py:81: in test_sm1_layers
+    assert sorted(np.round(m.points[m.node_sets["load"], 2], 12)) == ([0.0, 0.1, 0.2, 0.3] if element != "T6" else
+E   assert [np.float64(0....float64(0.3)] == [0.0, 0.05, 0....2, 0.25, ...]
+E     
+E     At index 1 diff: np.float64(0.1) != 0.05
+E     Right contains 3 more items, first extra item: 0.2
+E     Use -v to get more diff
+_________________________ test_sm5_ball_and_patch_test _________________________
+tests/toporlogy/test_solid_meshes.py:180: in test_sm5_ball_and_patch_test
+    assert low < np.log2(e[0] / e[1]) < high, (element, e)
+E   AssertionError: ('T4', [0.05554569620982086, 0.010132998483938782])
+E   assert np.float64(2.4546139838425174) < 2.3
+E    +  where np.float64(2.4546139838425174) = <ufunc 'log2'>((0.05554569620982086 / 0.010132998483938782))
+E    +    where <ufunc 'log2'> = np.log2
+____________________________ test_sm6_thick_sphere _____________________________
+tests/toporlogy/test_solid_meshes.py:197: in test_sm6_thick_sphere
+    m = tetrahedra(s, 0.2, "T10", named={"inner": Ball([0, 0, 0], a), "outer": Ball([0, 0, 0], b),
+src/toporlogy/fem/mesh/stuffing.py:80: in tetrahedra
+    raise MeshingError("nothing of the shape is inside the lattice; a smaller size is needed")
+E   toporlogy.fem.mesh.planar.MeshingError: nothing of the shape is inside the lattice; a smaller size is needed
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+FAILED tests/toporlogy/test_solids.py::test_sm7_exact_shapes[cone] - Assertio...
+FAILED tests/toporlogy/test_solids.py::test_sm7_exact_shapes[tip] - Assertion...
+FAILED tests/toporlogy/test_solids.py::test_sm7_exact_shapes[turned box] - As...
+FAILED tests/toporlogy/test_solids.py::test_sm7_exact_shapes[mirrored cone]
+FAILED tests/toporlogy/test_solids.py::test_sm7_exact_shapes[extruded] - Asse...
+FAILED tests/toporlogy/test_solids.py::test_sm7_exact_shapes[extruded polygon]
+FAILED tests/toporlogy/test_solids.py::test_sm7_exact_shapes[revolved] - Asse...
+FAILED tests/toporlogy/test_solids.py::test_sm7_blends_and_copies - Assertion...
+FAILED tests/toporlogy/test_solids.py::test_sm8_triangle_surfaces - Assertion...
+FAILED tests/toporlogy/test_solids.py::test_sm10_the_distance_of_a_drawing - ...
+FAILED tests/toporlogy/test_solid_meshes.py::test_sm1_layers[T6] - assert [np...
+FAILED tests/toporlogy/test_solid_meshes.py::test_sm5_ball_and_patch_test - A...
+FAILED tests/toporlogy/test_solid_meshes.py::test_sm6_thick_sphere - toporlog...
+13 failed, 47 passed in 53.79s
+
+real	1m0.727s
+user	0m57.175s
+sys	0m1.561s

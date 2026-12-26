@@ -1,14 +1,17 @@
 """Tetrahedra inside a shape: isosurface stuffing (Labelle and Shewchuk, 2007).
 
 The body-centred cubic lattice fills space with one kind of tetrahedron (dihedral angles 60° and 90°). The shape says
-at every lattice point whether it is inside (``shape.sdf < 0``). Where a lattice edge leaves the shape the surface cuts it.
-A lattice point that lies too near to a cut is moved onto it; then every tetrahedron is filled by one of a few stencils.
-Every node of the boundary lies on the surface of the shape.
+at every lattice point whether it is inside (``shape.sdf < 0``). Where a lattice edge leaves the shape the surface
+cuts it. A lattice point that lies too near to a cut is moved onto it; then every tetrahedron is filled by one of a
+few stencils. Every node of the boundary lies on the surface of the shape.
 
 **Quality.** With the thresholds used here (0.24999 of a long edge, 0.41189 of a short one) the authors prove dihedral
-angles between 9.32° and 161.64° for the uniform lattice, whatever the shape is. Sharp edges and corners are **not**
-kept: they are cut off by about one cell, unless a lattice plane runs through them. ``fit`` stretches the lattice a
-little so that the faces of the bounding box are lattice planes, which keeps the outer edges of box-like parts.
+angles between 9.32° and 161.64° for the uniform lattice, whatever the shape is. ``fit`` stretches the lattice a
+little so that the faces of the bounding box are lattice planes.
+
+**Sharp edges** are cut off by the stencils, by about one cell. With ``sharp`` they are found and restored afterwards
+(:mod:`toporlogy.fem.mesh.creases`); the theorem does not hold for the cells there, but none is made worse than a shape
+number of 0.12.
 
 Walls thinner than about one cell get holes. :func:`tetrahedra` compares the volume of the mesh with the shape's,
 measured on a finer grid, and refuses a mesh that has lost more than ``max_loss`` of it.
@@ -20,6 +23,7 @@ from typing import Any, Protocol
 
 import numpy as np
 
+from toporlogy.fem.mesh.creases import crease_points, facet_normals, sharpen
 from toporlogy.fem.mesh.mesh import Mesh
 from toporlogy.fem.mesh.planar import MeshingError, _folded, quadratic
 from toporlogy.references import cite
@@ -40,7 +44,8 @@ class SolidShape(Protocol):
 
 @cite("labelle_shewchuk_2007", note="lattice, thresholds, parity rule; stencils derived here")
 def tetrahedra(shape: SolidShape, size: float, element: str = "T10", named: Mapping[str, Any] | None = None,
-               fit: bool = True, bounds: Any = None, pieces: str = "largest", max_loss: float = 0.1) -> Mesh:
+               sharp: float | None = 40.0, fit: bool = True, bounds: Any = None, pieces: str = "largest",
+               max_loss: float = 0.1) -> Mesh:
     """Mesh of ``shape`` (:class:`~toporlogy.geometry.Shape`) with cells of about ``size`` (the lattice constant; the
     edges are 0.87 to 1 times it).
 
@@ -51,14 +56,12 @@ def tetrahedra(shape: SolidShape, size: float, element: str = "T10", named: Mapp
     named : mapping, optional
         ``{name: part}``: boundary facets whose nodes lie on the surface of ``part`` (a shape, for example the
         cylinder that was cut out), or for which ``part(points)`` is true at every node.
-    fit : bool
-        Stretch the lattice per axis so that the bounding box is a whole number of cells.
-    bounds : (lo, hi), optional
-        Box to fill (default the box of the shape).
-    pieces : "largest" | "all"
-        Loose pieces are dropped or kept.
-    max_loss : float
-        Largest part of the volume that the mesh may miss (straight cells on a curved surface miss some, too).
+    sharp : float, optional
+        Edges of the shape whose faces have normals more than this apart (degrees) are kept; ``None`` leaves all edges
+        cut off (and the angles proven). fit : bool Stretch the lattice per axis so that the bounding box is a whole
+        number of cells. bounds : (lo, hi), optional Box to fill (default the box of the shape). pieces : "largest" |
+        "all" Loose pieces are dropped or kept. max_loss : float Largest part of the volume that the mesh may miss
+        (straight cells on a curved surface miss some, too).
     """
     if element not in ("T4", "T10"):
         raise ValueError(f"element T4 or T10, got {element!r}")
@@ -89,13 +92,15 @@ def tetrahedra(shape: SolidShape, size: float, element: str = "T10", named: Mapp
             m = Mesh(X[used], new[C[keep]], "T4")
     _check_volume(shape, m, lo, h, n, max_loss)
     d = float(h.max())
+    if sharp is not None:
+        m, _ = sharpen(shape.sdf, m, d, sharp)
     if element == "T10":
-        m = _curved(shape, m, d)
+        m = _curved(shape, m, d, sharp)
     facets = m.boundary_facets()
     nodes = m.facet_nodes(facets)
     P = m.points[nodes[:, :3]]
     for name, part in (named or {}).items():
-        on = np.abs(part.sdf(P.reshape(-1, 3))) <= 1e-6 * d if hasattr(part, "sdf") else \
+        on = np.abs(part.sdf(P.reshape(-1, 3))) <= 1e-5 * d if hasattr(part, "sdf") else \
             np.asarray(part(P.reshape(-1, 3)), bool)
         on = on.reshape(-1, 3).all(axis=1)
         if not on.any():
@@ -340,11 +345,12 @@ def _check_volume(shape: SolidShape, m: Mesh, lo: np.ndarray, h: np.ndarray, n: 
                            "cell, or a curved surface has too few cells; use a smaller size")
 
 
-def _curved(shape: SolidShape, m: Mesh, h: float) -> Mesh:
-    """T10 with the midside nodes of the boundary on the surface; cells that fold over keep straight edges."""
+def _curved(shape: SolidShape, m: Mesh, h: float, sharp: float | None) -> Mesh:
+    """T10 with the midside nodes of the boundary on the surface, those of a sharp edge on that edge; cells that fold
+    over keep straight edges."""
     q = quadratic(m)
-    f = q.boundary_facets()
-    nodes = np.unique(q.facet_nodes(f)[:, 3:])
+    f = q.facet_nodes(q.boundary_facets())
+    nodes, first = np.unique(f[:, 3:].T.ravel(), return_index=True)              # sides 01, 12, 20 of all facets
     X, straight = q.points[nodes].copy(), q.points[nodes].copy()
     for _ in range(4):
         d = np.asarray(shape.sdf(X), float)
@@ -352,6 +358,16 @@ def _curved(shape: SolidShape, m: Mesh, h: float) -> Mesh:
         g = np.stack([(np.asarray(shape.sdf(X + e * u)) - np.asarray(shape.sdf(X - e * u))) / (2 * e)
                       for u in np.eye(3)], axis=1)
         X -= (d / np.maximum((g * g).sum(axis=1), 0.25))[:, None] * g
+    if sharp is not None:
+        last = len(f) * 3 - 1 - np.unique(f[:, 3:].T.ravel()[::-1], return_index=True)[1]
+        pair = np.stack([first % len(f), last % len(f)], axis=1)                  # the two facets at each side
+        C = q.points[f[:, :3]].mean(axis=1)
+        N = facet_normals(shape.sdf, q.points, f[:, :3], h)
+        on = np.flatnonzero((N[pair[:, 0]] * N[pair[:, 1]]).sum(axis=1) < np.cos(np.radians(sharp)))
+        if len(on):
+            P, ok = crease_points(shape.sdf, straight[on], np.repeat(np.arange(len(on)), 2), N[pair[on]].reshape(-1, 3),
+                                  C[pair[on]].reshape(-1, 3), h, sharp)
+            X[on[ok]] = P[ok]
     far = (np.linalg.norm(X - straight, axis=1) > 0.2 * h) | (np.abs(shape.sdf(X)) > 1e-3 * h)
     X[far] = straight[far]                                                            # at an edge that was cut off
     q.points[nodes] = X

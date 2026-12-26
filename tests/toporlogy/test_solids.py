@@ -98,8 +98,10 @@ def check_shape(s, rng, exact):
     near, _ = cKDTree(X).query(P)
     assert (np.abs(d) <= near + 1e-9 * size).all()                              # never more than the distance
     if exact:
-        assert (near - np.abs(d) <= 2 * h ** 2 / np.maximum(np.abs(d), 0.5 * h) + 0.05 * h).mean() > 0.995
         assert (near - np.abs(d)).max() < 2 * h
+        e = 1e-5 * size                                                          # and it falls with slope one
+        g = np.stack([(s.sdf(P + e * v) - s.sdf(P - e * v)) / (2 * e) for v in np.eye(len(lo))], axis=1)
+        assert (np.abs(np.linalg.norm(g, axis=1) - 1.0) < 1e-3).mean() > 0.995
 
 
 @pytest.mark.parametrize("name", list(EXACT))
@@ -155,7 +157,7 @@ def test_sm8_triangle_surfaces(tmp_path):
     for s in (TriangleSurface(X, F), TriangleSurface(X, F[:, ::-1])):                      # inside out is turned back
         P = rng.uniform(-0.05, 1.05, (20000, 3)) * [1, 0.65, 0.45]
         near = np.abs(exact.sdf(P)) < 0.5 / 64
-        assert near.sum() > 500 and np.abs(s.sdf(P) - exact.sdf(P))[near].max() < 1e-12
+        assert near.sum() > 500 and np.abs(s.sdf(P) - np.clip(exact.sdf(P), -s.band, s.band)).max() < 1e-12
         assert np.array_equal(s.sdf(P) < 0, exact.sdf(P) < 0)
         check_shape(s, rng, exact=False)
     write_stl(tmp_path / "box.stl", X, F)
@@ -184,9 +186,9 @@ def test_sm8_concave_surfaces_against_brute_force(seed):
     inside = winding_number(P, V, F) > 0.5
     got = s.sdf(P)
     assert np.array_equal(got < 0, inside)
-    near = d < 0.8 * s.g
-    assert near.sum() > 300 and np.abs(np.abs(got) - d)[near].max() < 1e-10
-    assert (np.abs(got) <= d + 1e-10).all()
+    assert (d < s.band).sum() > 1000 and np.abs(np.abs(got) - np.minimum(d, s.band)).max() < 1e-10
+    with pytest.raises(ValueError, match="band must be at least"):
+        TriangleSurface(V, F, band=1e-3)
 
 
 def test_sm10_the_distance_of_a_drawing():

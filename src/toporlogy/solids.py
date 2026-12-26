@@ -21,7 +21,7 @@ import numpy as np
 from scipy.spatial import cKDTree
 
 from toporlogy.core.drawing import Outline, polygon, side_distance
-from toporlogy.geometry import Polygon, Shape, Union, _inside_by_parity, mesh_volume, read_stl
+from toporlogy.geometry import Polygon, Shape, Union, _inside_by_parity, read_stl
 from toporlogy.references import cite
 
 __all__ = ["Blended", "Cone", "Extruded", "Grown", "Hollow", "Placed", "Revolved", "Torus",
@@ -59,9 +59,11 @@ def _rotation(axis: Any, degrees: float, dim: int) -> np.ndarray:
     w = np.radians(float(degrees))
     if dim == 2:
         return np.array([[np.cos(w), -np.sin(w)], [np.sin(w), np.cos(w)]])
-    a = np.eye(3)["xyz".index(axis)] if isinstance(axis, str) and axis in ("x", "y", "z") else np.asarray(axis, float)
+    if isinstance(axis, str):
+        axis = np.eye(3)["xyz".index(axis)] if axis in ("x", "y", "z") else np.zeros(3)
+    a = np.asarray(axis, float)
     if a.shape != (3,) or not np.linalg.norm(a) > 0.0:
-        raise ValueError(f"an axis is x, y, z or a vector, got {axis!r}")
+        raise ValueError("an axis is x, y, z or a vector that is not zero")
     a = a / np.linalg.norm(a)
     K = np.array([[0.0, -a[2], a[1]], [a[2], 0.0, -a[0]], [-a[1], a[0], 0.0]])
     return np.asarray(np.eye(3) + np.sin(w) * K + (1.0 - np.cos(w)) * K @ K)
@@ -297,13 +299,14 @@ def _closest(P: np.ndarray, A: np.ndarray, B: np.ndarray, C: np.ndarray) -> tupl
 class TriangleSurface(Shape):
     """A closed surface of triangles ``F`` (m, 3) on the points ``V`` (n, 3) as a solid.
 
-    Near the surface the distance is exact. Its sign comes from the normals of the triangles at the nearest point,
-    weighted with their angles there, which is right at edges and corners, too (Baerentzen and Aanaes, 2005). Farther
-    out the value is a lower bound of the distance and the sign is that of the nearest point of a grid, found by
-    counting crossings of rays. ``V, F`` are oriented outward; a surface that is turned inside out is turned back."""
+    The distance is exact up to ``band`` (default a tenth of the longest side) and stays at ± ``band`` farther out, so
+    that offsets and blends must be smaller than that. Its sign comes from the normals of the triangles at the nearest
+    point, weighted with their angles there, which is right at edges and corners, too (Baerentzen and Aanaes, 2005);
+    beyond the band it is that of the nearest point of a grid, found by counting crossings of rays. A surface that is
+    turned inside out is turned back."""
 
     @cite("baerentzen_aanaes_2005", note="sign from angle-weighted normals")
-    def __init__(self, V: Any, F: Any, cells: int = 64) -> None:
+    def __init__(self, V: Any, F: Any, band: float | None = None, cells: int = 64) -> None:
         self.V, self.F = np.asarray(V, float), np.asarray(F, np.int64)
         T = self.V[self.F]
         n = np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0])
@@ -312,12 +315,15 @@ class TriangleSurface(Shape):
         _, count = np.unique(E, axis=0, return_counts=True)
         if (count % 2 != 0).any():
             raise ValueError(f"the surface is not closed: {int((count % 2 != 0).sum())} edge(s) belong to one triangle")
-        volume = mesh_volume(self.V, self.F)
-        if volume == 0.0:
+        volume = float(np.einsum("ti,ti->", T[:, 0], n) / 6.0)
+        if abs(volume) <= 1e-12 * np.prod(np.maximum(np.ptp(self.V, axis=0), 1e-300)):
             raise ValueError("the surface encloses nothing")
         if volume < 0.0:
             self.F, T = self.F[:, ::-1], T[:, ::-1]
         self._pieces(T[~flat], cells)
+        self.band = 0.1 * cells * self.g if band is None else float(band)
+        if self.band < self.g:
+            raise ValueError(f"band must be at least {self.g:g}, the cell of the grid")
 
     @classmethod
     def from_stl(cls, path: str | Path, scale: float = 1.0) -> TriangleSurface:
@@ -353,10 +359,9 @@ class TriangleSurface(Shape):
     def sdf(self, P: np.ndarray) -> np.ndarray:
         P = np.asarray(P, float)
         d, _ = self.tree.query(P)
-        out = np.maximum(d - self.reach, 0.0)
-        near = out < 0.9 * self.g                                              # half the diagonal of a cell and more
+        near = d - self.reach < self.band
         k = np.clip(np.rint((P - self.origin) / self.g).astype(int), 0, np.array(self.grid.shape) - 1)
-        out = np.where(self.grid[tuple(k.T)], -out, out)
+        out = np.where(self.grid[tuple(k.T)], -self.band, self.band)
         for i in range(0, int(near.sum()), 20000):
             rows = np.flatnonzero(near)[i:i + 20000]
             out[rows] = self._exact(P[rows], d[rows])
@@ -373,9 +378,9 @@ class TriangleSurface(Shape):
         first = np.concatenate([[0], np.cumsum(n)[:-1]])
         best = np.minimum.reduceat(dist, first)
         tie = dist <= best[p] + 1e-9 * self.g
-        zero = bary <= 1e-12
-        corner = zero.sum(axis=1) == 2
-        w = np.ones(len(p))
+        zeros = (bary <= 1e-12).sum(axis=1)
+        corner = zeros == 2
+        w = np.where(zeros == 0, 2.0 * np.pi, np.pi)              # the angle of the triangle at its nearest point
         if corner.any():
             i = bary[corner].argmax(axis=1)
             r = np.arange(len(i))
@@ -384,6 +389,7 @@ class TriangleSurface(Shape):
             c = (a * b).sum(1) / (np.linalg.norm(a, axis=1) * np.linalg.norm(b, axis=1))
             w[corner] = np.arccos(np.clip(c, -1.0, 1.0))
         side = np.where(tie, w * ((P[p] - q) * self.n[t]).sum(1), 0.0)
+        best = np.minimum(best, self.band)
         return np.where(np.add.reduceat(side, first) < 0.0, -best, best)
 
     def bbox(self) -> tuple[np.ndarray, np.ndarray]:

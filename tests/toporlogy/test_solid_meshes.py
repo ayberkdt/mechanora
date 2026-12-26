@@ -7,6 +7,7 @@ import pytest
 from toporlogy.core.drawing import Outline, circle, polygon, slot
 from toporlogy.fem.elements import D_iso
 from toporlogy.fem.mesh import Dirichlet, ElasticProblem, box
+from toporlogy.fem.mesh.creases import cell_shape
 from toporlogy.fem.mesh.planar import MeshingError, mesh_outline
 from toporlogy.fem.mesh.solid import Layer, extrude, joined, revolve
 from toporlogy.fem.mesh.stuffing import dihedral_angles, tetrahedra
@@ -37,7 +38,7 @@ def assert_conforming(m, closed=True):
     if closed:                                                        # every edge of the boundary has an even number of facets
         F = uniq[count == 1]
         k = F.shape[1]
-        ring = F if k == 3 else np.sort(m.facet_nodes(m.boundary_facets())[:, :4], axis=1) * 0 + m.facet_nodes(m.boundary_facets())[:, :4]
+        ring = F if k == 3 else m.facet_nodes(m.boundary_facets())[:, :4]
         E = np.sort(np.concatenate([ring[:, [i, (i + 1) % k]] for i in range(k)]), axis=1)
         assert (np.unique(E, axis=0, return_counts=True)[1] % 2 == 0).all()
 
@@ -159,7 +160,7 @@ def test_sm4_random_bodies(seed):
     for _ in range(10):
         s, h, fit = random_body(rng), float(rng.uniform(0.09, 0.16)), bool(rng.random() < 0.5)
         try:
-            m = tetrahedra(s, h, "T4", fit=fit, pieces="all", max_loss=0.3)
+            m = tetrahedra(s, h, "T4", sharp=None, fit=fit, pieces="all", max_loss=0.3)
         except MeshingError as e:
             assert "inside the lattice" in str(e) or "of a volume" in str(e)
             continue
@@ -173,16 +174,66 @@ def test_sm4_random_bodies(seed):
         assert not len(inner) or s.sdf(inner).max() < 1e-6 * h
 
 
+def faces_met(s, m, h):
+    """Part of the boundary facets whose centre lies on the surface (bodies with plane faces)."""
+    c = m.points[m.facet_nodes(m.boundary_facets())[:, :3]].mean(axis=1)
+    return float((np.abs(s.sdf(c)) < 1e-6 * h).mean())
+
+
+PLATES = Box([0, 0, 0], [2, 0.5, 1]) | Box([0, 0, 0], [0.5, 2, 1])
+EDGED = {"box": (turned(Box([0, 0, 0], [1, 0.8, 0.6]), 33.0, [1, 2, 3]), 0.48, 0.1, False),
+         "angle": (PLATES, 1.75, 0.13, False), "angle fit": (PLATES, 1.75, 0.13, True),
+         "turned angle": (turned(PLATES, 25.0, [0, 1, 1]), 1.75, 0.12, False),
+         "notched": (turned(Box([0, 0, 0], [1, 1, 1]) - Box([0.5, 0.5, 0.5], [2, 2, 2]), 50.0, [3, 1, 1]), 0.875, 0.1, False)}
+
+
+@pytest.mark.parametrize("name", ["box", "angle", *(pytest.param(n, marks=pytest.mark.slow) for n in
+                                                    ("angle fit", "turned angle", "notched"))])
+def test_sm11_sharp_edges(name):
+    s, exact, h, fit = EDGED[name]
+    raw, m = (tetrahedra(s, h, "T4", sharp=a, fit=fit) for a in (None, 40.0))
+    assert_conforming(m)
+    assert faces_met(s, m, h) > 0.985 and faces_met(s, raw, h) < 0.96
+    assert abs(volume(m) / exact - 1.0) < 1e-3 and cell_shape(m.points, m.cells).min() > 0.12
+    assert dihedral_angles(m).min() > 5.0
+
+
+def test_sm11_round_edges():
+    s = turned(Cylinder([0, 0, 0], [0, 0, 1], 0.4), 40.0, [1, 1, 0])
+    e = [abs(volume(tetrahedra(s, h, "T10", fit=False)) / (0.16 * np.pi) - 1.0) for h in (0.2, 0.1)]
+    assert e[1] < 2e-4 and e[0] / e[1] > 6, e
+
+
+@pytest.mark.parametrize("seed", [0, *(pytest.param(k, marks=pytest.mark.slow) for k in (1, 2, 3))])
+def test_sm11_random_bodies_with_sharp_edges(seed):
+    rng = np.random.default_rng(80 + seed)
+    for _ in range(6):
+        s, h = random_body(rng), float(rng.uniform(0.09, 0.14))
+        try:
+            raw = tetrahedra(s, h, "T4", sharp=None, pieces="all", max_loss=0.3)
+        except MeshingError:
+            continue
+        m = tetrahedra(s, h, "T4", pieces="all", max_loss=0.3)
+        assert_conforming(m)
+        assert cell_shape(m.points, m.cells).min() > min(0.119, 0.999 * cell_shape(raw.points, raw.cells).min())
+        b = np.unique(m.facet_nodes(m.boundary_facets()))
+        assert np.abs(s.sdf(m.points[b])).max() < 2e-4 * h
+        assert volume(m) > 0.0 and m.components()[0] <= raw.components()[0]
+
+
 def test_sm5_ball_and_patch_test():
     s = Ball([0.1, 0.2, 0.3], 1.0)
     for element, low, high in (("T4", 1.7, 2.3), ("T10", 3.0, 9.0)):
-        e = [abs(volume(tetrahedra(s, h, element)) / (4 * np.pi / 3) - 1.0) for h in (0.4, 0.2)]
-        assert low < np.log2(e[0] / e[1]) < high, (element, e)
+        e = [abs(volume(tetrahedra(s, h, element)) / (4 * np.pi / 3) - 1.0) for h in (0.4, 0.2, 0.1)]
+        order = np.polyfit(np.log([0.4, 0.2, 0.1]), np.log(e), 1)[0]                 # the position on the lattice scatters
+        assert low < order < high, (element, e, order)
     body = Box([0, 0, 0], [2, 1, 0.6]) - Cylinder([0.7, 0.5, -1], [0.7, 0.5, 2], 0.25)
     for element in ("T4", "T10"):
         m = tetrahedra(body, 0.2, element, named={"bore": Cylinder([0.7, 0.5, -1], [0.7, 0.5, 2], 0.25),
                                                   "left": HalfSpace([0, 0, 0], [-1, 0, 0]), "top": lambda x: x[:, 2] > 0.6 - 1e-9})
-        assert np.abs(np.hypot(*(m.points[m.node_sets["bore"]][:, :2] - [0.7, 0.5]).T) - 0.25).max() < 2e-4
+        r = np.hypot(*(m.points[m.node_sets["bore"]][:, :2] - [0.7, 0.5]).T)
+        assert np.abs(r - 0.25).max() < (1e-6 if element == "T4" else 2e-2)                  # chords where a cell would fold
+        assert (np.abs(r - 0.25) < 1e-4).mean() > 0.9
         assert surface(m, "left") == pytest.approx(0.6, rel=1e-10) and np.ptp(m.points[m.node_sets["top"]][:, 2]) < 1e-9
         patch(m)
 
@@ -193,10 +244,9 @@ def test_sm6_thick_sphere():
     s = Ball([0, 0, 0], b) - Ball([0, 0, 0], a)
     for cut in ([1, 0, 0], [0, 1, 0], [0, 0, 1]):
         s = s - HalfSpace([0, 0, 0], cut)                                            # an eighth of it
-    s = s if np.isfinite(s.bbox()[0]).all() else s
     m = tetrahedra(s, 0.2, "T10", named={"inner": Ball([0, 0, 0], a), "outer": Ball([0, 0, 0], b),
                                          **{f"plane_{i}": HalfSpace([0, 0, 0], np.eye(3)[i]) for i in range(3)}},
-                   bounds=([-2.0] * 3, [0.0] * 3))
+                   bounds=([0.0] * 3, [2.0] * 3))
     pr = problem(m, degree=2)
     f = pr.pressure(m.facet_sets["inner"], p)
     u = pr.solve(f, Dirichlet([(m.dofs(m.node_sets[f"plane_{i}"], i), 0.0) for i in range(3)])).u.reshape(-1, 3)

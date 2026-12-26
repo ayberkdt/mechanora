@@ -103,4 +103,9 @@ REFERENCES: tuple[Reference, ...] = (
               "How to subdivide pyramids, prisms, and hexahedra into tetrahedra",
               "Proceedings of the 8th International Meshing Roundtable, Sandia National Laboratories, 195-204",
               note="diagonals from the smallest node number make neighbouring prisms fit; from memory, not looked up"),
+    Reference("doran_2013", "C. Doran, A. Chang, R. Bridson", 2013,
+              "Isosurface stuffing improved: acute lattices and feature matching",
+              "ACM SIGGRAPH 2013 Talks", doi="10.1145/2504459.2504507",
+              note="edges and corners by moving boundary nodes after the stuffing, then optimization; abstract seen, "
+                   "DOI from memory"),
 )
