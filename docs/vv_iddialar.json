@@ -2,41 +2,24 @@
  "schema": 1,
  "runs": [
   {
-   "date": "2026-12-25",
-   "python": "3.13.18",
-   "system": "Linux",
-   "numpy": "2.5.3",
-   "scipy": "1.18.1",
-   "torch": "2.16.0+cu132",
-   "commit": "382d643"
-  },
-  {
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "python": "3.11.18",
    "system": "Linux",
    "numpy": "1.26.4",
    "scipy": "1.12.0",
    "torch": "2.2.2+cu121",
    "neml": "1.5.4",
-   "commit": "382d643"
+   "commit": "2f54e36"
   },
   {
-   "date": "2026-12-25",
-   "python": "3.13.18",
+   "date": "2026-12-26",
+   "python": "3.11.18",
    "system": "Linux",
-   "numpy": "2.5.3",
-   "scipy": "1.18.1",
-   "torch": "2.16.0+cu132",
-   "commit": "f30fe8c"
-  },
-  {
-   "date": "2026-12-25",
-   "python": "3.13.18",
-   "system": "Linux",
-   "numpy": "2.5.3",
-   "scipy": "1.18.1",
-   "torch": "2.16.0+cu132",
-   "commit": "9d2d6c0"
+   "numpy": "1.26.4",
+   "scipy": "1.12.0",
+   "torch": "2.2.2+cu121",
+   "neml": "1.5.4",
+   "commit": "6eaf5d0"
   }
  ],
  "claims": [
@@ -69,7 +52,9 @@
       "Q4",
       "Q9",
       "H8"
-     ]
+     ],
+     "study": "",
+     "shares": null
     },
     {
      "test": "tests/toporlogy/test_mesh_verification.py::test_v3_mms_convergence_on_distorted_mesh",
@@ -82,7 +67,9 @@
       "T3",
       "Q9",
       "T6"
-     ]
+     ],
+     "study": "",
+     "shares": null
     }
    ],
    "scope": "Q4, Q9, T3, T6, H8, T4, T10 with a smooth solution",
@@ -112,7 +99,9 @@
      "shows": "critical load over Euler's load, eight elements across the section",
      "number": "1.007",
      "record": "docs/literatur_2026-11-21.md",
-     "cases": []
+     "cases": [],
+     "study": "",
+     "shares": null
     },
     {
      "test": "tests/toporlogy/test_buckling.py::test_euler_column_3d_h8im",
@@ -120,7 +109,9 @@
      "shows": "critical load over Euler's load, elements with incompatible modes",
      "number": "0.9975",
      "record": "README.md",
-     "cases": []
+     "cases": [],
+     "study": "",
+     "shares": null
     }
    ],
    "scope": "slenderness 40 (2-D) and a square section (3-D), regular grids",
@@ -167,7 +158,9 @@
       "J2",
       "Chaboche",
       "finite J2"
-     ]
+     ],
+     "study": "",
+     "shares": null
     },
     {
      "test": "tests/toporlogy/test_history_newton.py::test_hn10_tangent_check",
@@ -175,7 +168,9 @@
      "shows": "assembled tangent against differences of the force, best step",
      "number": "2.4e-10",
      "record": "docs/foundations/prereg/SE3_history_newton.md",
-     "cases": []
+     "cases": [],
+     "study": "",
+     "shares": null
     },
     {
      "test": "tests/toporlogy/test_history_newton.py::test_hn13_energy_balance",
@@ -183,7 +178,9 @@
      "shows": "virtual work of the end state, relative",
      "number": "9e-13",
      "record": "docs/foundations/prereg/SE3_history_newton.md",
-     "cases": []
+     "cases": [],
+     "study": "",
+     "shares": null
     },
     {
      "test": "tests/toporlogy/test_fea_finite_history.py::test_A04_affine_patch",
@@ -191,7 +188,9 @@
      "shows": "stress in distorted patches under an affine map, finite strain, relative",
      "number": "2.9e-12",
      "record": "docs/foundations/prereg/ASM_FEA_finite_history.md",
-     "cases": []
+     "cases": [],
+     "study": "",
+     "shares": null
     }
    ],
    "scope": "small-strain and finite-strain laws on H8, T10, Q4, T6 and T3 meshes up to the peak of the load",
@@ -228,7 +227,9 @@
       "T10",
       "Q9",
       "T4"
-     ]
+     ],
+     "study": "",
+     "shares": null
     },
     {
      "test": "tests/toporlogy/test_mesh_factorization.py::test_fa5_tangent_that_is_not_symmetric",
@@ -236,7 +237,9 @@
      "shows": "Drucker-Prager tangent, solution against SuperLU",
      "number": "5.0e-14",
      "record": "docs/foundations/prereg/SE2_mesh_factorization.md",
-     "cases": []
+     "cases": [],
+     "study": "",
+     "shares": null
     },
     {
      "test": "tests/toporlogy/test_mesh_factorization.py::test_fa12_history_problem",
@@ -248,7 +251,9 @@
       "J2 H8",
       "finite J2 H8",
       "Drucker-Prager H8"
-     ]
+     ],
+     "study": "",
+     "shares": null
     }
    ],
    "scope": "real float64 matrices of 2 000 to 250 000 unknowns, one process",
@@ -290,7 +295,9 @@
       "Chaboche: cyclic",
       "Chaboche: non-proportional",
       "Chaboche: tension and torsion out of phase"
-     ]
+     ],
+     "study": "",
+     "shares": null
     },
     {
      "test": "tests/toporlogy/test_conformance.py::test_cf1_law_conforms",
@@ -300,7 +307,9 @@
      "record": "docs/foundations/prereg/SB1_conformance.md",
      "cases": [
       "Chaboche"
-     ]
+     ],
+     "study": "",
+     "shares": null
     }
    ],
    "scope": "strains to 2 %, proportional and non-proportional paths, up to several backstresses",
@@ -332,7 +341,9 @@
      "shows": "axial stress of loading and unloading against the closed form, over the yield stress",
      "number": "2.2e-13",
      "record": "docs/foundations/prereg/ASM_F1_finite_j2.md",
-     "cases": []
+     "cases": [],
+     "study": "",
+     "shares": null
     },
     {
      "test": "tests/toporlogy/test_finite_plasticity.py::test_F05_F06_det_fp_and_full_residual_all_histories",
@@ -340,7 +351,9 @@
      "shows": "stress against the full equations written independently, relative",
      "number": "1.1e-12",
      "record": "docs/foundations/prereg/ASM_F1_finite_j2.md",
-     "cases": []
+     "cases": [],
+     "study": "",
+     "shares": null
     },
     {
      "test": "tests/toporlogy/test_finite_plasticity.py::test_F07_tangent_vs_central_fd",
@@ -348,7 +361,9 @@
      "shows": "tangent against differences, worst case (repeated eigenvalues)",
      "number": "3.9e-9",
      "record": "docs/foundations/prereg/ASM_F1_finite_j2.md",
-     "cases": []
+     "cases": [],
+     "study": "",
+     "shares": null
     },
     {
      "test": "tests/toporlogy/test_finite_plasticity.py::test_F04_objectivity_superposed_rotation",
@@ -356,7 +371,9 @@
      "shows": "stress of the turned body, relative",
      "number": "1.6e-12",
      "record": "docs/foundations/prereg/ASM_F1_finite_j2.md",
-     "cases": []
+     "cases": [],
+     "study": "",
+     "shares": null
     }
    ],
    "scope": "material point and homogeneous patches, linear and Voce hardening",
@@ -394,7 +411,9 @@
       "ArrudaBoyce",
       "Ogden",
       "FiniteJ2Hencky"
-     ]
+     ],
+     "study": "",
+     "shares": null
     },
     {
      "test": "tests/toporlogy/test_validity.py::test_vd2_saint_venant_kirchhoff_exact",
@@ -402,7 +421,9 @@
      "shows": "loss of the Saint-Venant-Kirchhoff law under uniform compression and uniaxial strain",
      "number": "3.6e-7",
      "record": "docs/foundations/prereg/SB2_validity.md",
-     "cases": []
+     "cases": [],
+     "study": "",
+     "shares": null
     },
     {
      "test": "tests/toporlogy/test_validity.py::test_vd4_other_exponents_lose_ellipticity",
@@ -417,7 +438,9 @@
       "-1.0",
       "-2.0",
       "-2.9"
-     ]
+     ],
+     "study": "",
+     "shares": null
     }
    ],
    "scope": "stretches of 0.1 to 8, shear to 6",
@@ -461,7 +484,9 @@
      "shows": "AT2: error of the fracture energy with four elements per length",
      "number": "2.60e-3",
      "record": "docs/foundations/prereg/ASM_P1_phase_field.md",
-     "cases": []
+     "cases": [],
+     "study": "",
+     "shares": null
     },
     {
      "test": "tests/toporlogy/test_phase_field.py::test_PF03_at1_profile_and_initiation_thresholds",
@@ -469,7 +494,9 @@
      "shows": "AT1: the same",
      "number": "1.95e-3",
      "record": "docs/foundations/prereg/ASM_P1_phase_field.md",
-     "cases": []
+     "cases": [],
+     "study": "",
+     "shares": null
     },
     {
      "test": "tests/toporlogy/test_phase_field.py::test_PF06_residual_and_tangent_consistency",
@@ -477,7 +504,9 @@
      "shows": "residuals and tangent blocks against differences, worst of sixteen cases",
      "number": "1.3e-10",
      "record": "docs/foundations/prereg/ASM_P1_phase_field.md",
-     "cases": []
+     "cases": [],
+     "study": "",
+     "shares": null
     }
    ],
    "scope": "one-dimensional profiles, homogeneous bodies and a small plane problem on Q4, T3, H8 and T4",
@@ -510,7 +539,9 @@
      "shows": "load against LEFM while the crack grows by 11 mm, worst relative difference",
      "number": "2.22e-3",
      "record": "docs/foundations/prereg/ASM_Z3c_dcb_separation.md",
-     "cases": []
+     "cases": [],
+     "study": "",
+     "shares": null
     },
     {
      "test": "tests/toporlogy/test_dcb_separation.py::test_DCL04_energy_with_exact_dissipation",
@@ -518,7 +549,9 @@
      "shows": "work, stored energy and dissipation, relative imbalance",
      "number": "2.97e-5",
      "record": "docs/foundations/prereg/ASM_Z3c_dcb_separation.md",
-     "cases": []
+     "cases": [],
+     "study": "",
+     "shares": null
     }
    ],
    "scope": "one specimen, medium mesh",
@@ -550,7 +583,9 @@
      "shows": "strength with a hole of 25.4 mm, difference to the mean of the tests in per cent",
      "number": "+0.3 %",
      "record": "docs/foundations/prereg/SB5_measured_data.md",
-     "cases": []
+     "cases": [],
+     "study": "",
+     "shares": null
     },
     {
      "test": "tests/toporlogy/test_open_hole.py::test_vo4_smaller_holes_agree_as_well",
@@ -561,7 +596,9 @@
      "cases": [
       "6.35",
       "12.7"
-     ]
+     ],
+     "study": "",
+     "shares": null
     },
     {
      "test": "tests/toporlogy/test_open_hole.py::test_oh2_condensed_solver_against_the_general_one",
@@ -569,7 +606,9 @@
      "shows": "condensed solver against the general interface elements, relative",
      "number": "2.1e-14",
      "record": "docs/foundations/prereg/SB5_measured_data.md",
-     "cases": []
+     "cases": [],
+     "study": "",
+     "shares": null
     }
    ],
    "scope": "the laminate [45/90/-45/0]4s of thin plies in tension, width over diameter 5; on the first laminate, where the energy was chosen after the results were seen, the largest difference is 6.2 %",
@@ -612,7 +651,9 @@
      "shows": "strength with holes of 3.175 to 25.4 mm, blind, largest difference to the mean of the tests in per cent (slow test)",
      "number": "+7.9",
      "record": "docs/foundations/prereg/SD3_ply_damage.md",
-     "cases": []
+     "cases": [],
+     "study": "",
+     "shares": null
     },
     {
      "test": "tests/toporlogy/test_ply_damage.py::test_pd7_a_laminate_without_a_hole",
@@ -620,7 +661,9 @@
      "shows": "strength of the first laminate without a hole, difference to the test in per cent",
      "number": "+3.4 %",
      "record": "docs/foundations/prereg/SD3_ply_damage.md",
-     "cases": []
+     "cases": [],
+     "study": "",
+     "shares": null
     },
     {
      "test": "tests/toporlogy/test_ply_damage.py::test_pd1_energy_per_crack_area_does_not_depend_on_the_band",
@@ -634,7 +677,9 @@
       "matrix_tension",
       "matrix_compression",
       "shear"
-     ]
+     ],
+     "study": "",
+     "shares": null
     }
    ],
    "scope": "laminates of plies of 0.13 mm in tension",
@@ -678,7 +723,9 @@
      "shows": "load of propagation on the coarse mesh against fracture mechanics, largest difference in per cent",
      "number": "−4.0",
      "record": "docs/foundations/prereg/SD4_cohesive_mode_history.md",
-     "cases": []
+     "cases": [],
+     "study": "",
+     "shares": null
     },
     {
      "test": "tests/toporlogy/test_cohesive_mode_history.py::test_cm5b_energy_of_a_full_separation_by_quadrature",
@@ -686,7 +733,9 @@
      "shows": "energy of a separation through several mode ratios, in J/m2 (quadrature: 702.65)",
      "number": "702.63",
      "record": "docs/foundations/prereg/SD4_cohesive_mode_history.md",
-     "cases": []
+     "cases": [],
+     "study": "",
+     "shares": null
     },
     {
      "test": "tests/toporlogy/test_cohesive_mode_history.py::test_cm9a_crack_closure_against_the_compliance",
@@ -703,7 +752,9 @@
       "Q4-enf-None",
       "Q4-mmb-0.45",
       "Q4-mmb-0.8"
-     ]
+     ],
+     "study": "",
+     "shares": null
     }
    ],
    "scope": "one specimen at mode ratios of 0.35 to 0.80 (finer meshes and the other ratios are slow tests)",
@@ -766,7 +817,9 @@
       "[30, -30, 30, -30]-100",
       "[30, -30, 30, -30]-1000.0",
       "[30, -30, 30, -30]-100000.0"
-     ]
+     ],
+     "study": "",
+     "shares": null
     },
     {
      "test": "tests/toporlogy/test_laminated_shell.py::test_ls10a_nafems_laminated_strip",
@@ -774,7 +827,9 @@
      "shows": "NAFEMS R0031/1, bending stress (target 683.9 MPa)",
      "number": "682 MPa",
      "record": "docs/foundations/prereg/SD1_laminated_shell.md",
-     "cases": []
+     "cases": [],
+     "study": "",
+     "shares": null
     },
     {
      "test": "tests/toporlogy/test_laminated_shell.py::test_ls10b_nafems_sandwich",
@@ -782,7 +837,9 @@
      "shows": "NAFEMS R0031/3, deflection (target 0.123 in)",
      "number": "0.1222 in",
      "record": "docs/foundations/prereg/SD1_laminated_shell.md",
-     "cases": []
+     "cases": [],
+     "study": "",
+     "shares": null
     },
     {
      "test": "tests/toporlogy/test_shell_crosscheck.py::test_ls12_same_answers_as_an_independent_code",
@@ -794,7 +851,9 @@
       "panel",
       "skew",
       "shear"
-     ]
+     ],
+     "study": "",
+     "shares": null
     },
     {
      "test": "tests/toporlogy/test_laminated_shell.py::test_ls13_derivatives_in_angles_thicknesses_factors_and_loads",
@@ -802,7 +861,9 @@
      "shows": "derivatives by angles, thicknesses and loads against differences",
      "number": "1.1e-8",
      "record": "docs/foundations/prereg/SD1_laminated_shell.md",
-     "cases": []
+     "cases": [],
+     "study": "",
+     "shares": null
     }
    ],
    "scope": "flat plates and curved shells, length over thickness 5 to 1000 for stresses, linear analysis",
@@ -853,7 +914,9 @@
      "cases": [
       "1.0-242823.1",
       "2.0-695781.3"
-     ]
+     ],
+     "study": "",
+     "shares": null
     },
     {
      "test": "tests/toporlogy/test_laminate_optimization.py::test_lo4_rules_against_all_65536_sequences",
@@ -867,7 +930,9 @@
       "workshop",
       "runs",
       "shares"
-     ]
+     ],
+     "study": "",
+     "shares": null
     },
     {
      "test": "tests/toporlogy/test_laminate_optimization.py::test_lo5_finite_elements_against_all_sequences",
@@ -875,7 +940,9 @@
      "shows": "finite element checks until the best of 186 sequences is proven",
      "number": "4",
      "record": "docs/foundations/prereg/SD6_laminate_optimization.md",
-     "cases": []
+     "cases": [],
+     "study": "",
+     "shares": null
     },
     {
      "test": "tests/toporlogy/test_whole_plies.py::test_wp2_against_every_sequence",
@@ -883,7 +950,9 @@
      "shows": "lightest sandwich for all limits of a study against 252 laminates on two meshes: sequences computed until it is proven",
      "number": "17",
      "record": "docs/foundations/prereg/SD10_whole_plies.md",
-     "cases": []
+     "cases": [],
+     "study": "",
+     "shares": null
     }
    ],
    "scope": "symmetric laminates of one zone, within the discrete model that is searched",
@@ -919,7 +988,9 @@
      "shows": "size that opens: circle and mapped ellipse against exact solutions, relative",
      "number": "7e-12",
      "record": "docs/foundations/prereg/SD7b_composite_panel.md",
-     "cases": []
+     "cases": [],
+     "study": "",
+     "shares": null
     },
     {
      "test": "tests/toporlogy/test_sublaminate.py::test_dg3_straight_blister",
@@ -927,7 +998,9 @@
      "shows": "largest energy release rate of a straight blister over R (theory: 4/3)",
      "number": "1.3329",
      "record": "docs/foundations/prereg/SD7b_composite_panel.md",
-     "cases": []
+     "cases": [],
+     "study": "",
+     "shares": null
     },
     {
      "test": "tests/toporlogy/test_sublaminate.py::test_dg4_released_energy_against_a_direct_maximum",
@@ -935,7 +1008,9 @@
      "shows": "closed form of R against a direct maximisation, relative",
      "number": "2.5e-9",
      "record": "docs/foundations/prereg/SD7b_composite_panel.md",
-     "cases": []
+     "cases": [],
+     "study": "",
+     "shares": null
     },
     {
      "test": "tests/toporlogy/test_sublaminate.py::test_dg5_round_blister_far_beyond_buckling",
@@ -943,7 +1018,9 @@
      "shows": "share of R that a round blister releases at 1000 times its buckling load, von Karman's equations",
      "number": "0.96",
      "record": "docs/foundations/prereg/SD7b_composite_panel.md",
-     "cases": []
+     "cases": [],
+     "study": "",
+     "shares": null
     }
    ],
    "scope": "delaminations under the outer plies of a flat laminate or face, in compression",
@@ -979,7 +1056,9 @@
       "200.0-60.0-0.2",
       "60.0-100.0-0.1",
       "60.0-300.0-0.5"
-     ]
+     ],
+     "study": "",
+     "shares": null
     },
     {
      "test": "tests/toporlogy/test_imperfect_panel.py::test_ip5_an_arch_that_jumps",
@@ -987,7 +1066,9 @@
      "shows": "load at which an arch tips over sideways, over the closed form",
      "number": "0.989",
      "record": "docs/foundations/prereg/SD11_imperfect_panel.md",
-     "cases": []
+     "cases": [],
+     "study": "",
+     "shares": null
     },
     {
      "test": "tests/toporlogy/test_imperfect_panel.py::test_ip2_the_panel_by_two_codes",
@@ -995,7 +1076,9 @@
      "shows": "indices of plies and wrinkling along the path against a second code, relative",
      "number": "4.4e-8",
      "record": "docs/foundations/prereg/SD11_imperfect_panel.md",
-     "cases": []
+     "cases": [],
+     "study": "",
+     "shares": null
     },
     {
      "test": "tests/toporlogy/test_cylinder.py::test_cy2_koiters_cylinder",
@@ -1008,7 +1091,9 @@
       "8-0.3-0.1",
       "10-0.25-0.03",
       "6-0.3-0.15"
-     ]
+     ],
+     "study": "",
+     "shares": null
     }
    ],
    "scope": "strips, an arch, a sandwich panel and a quarter of a cylinder; dead loads",
@@ -1046,7 +1131,9 @@
      "shows": "shock spectrum of a half sine after the pulse against the closed form, largest difference in per cent",
      "number": "0.081 %",
      "record": "docs/foundations/prereg/SD9_base_motion.md",
-     "cases": []
+     "cases": [],
+     "study": "",
+     "shares": null
     },
     {
      "test": "tests/toporlogy/test_base_motion.py::test_bm5_frequency_response_with_few_modes",
@@ -1054,7 +1141,9 @@
      "shows": "six modes and the rest against the solution of the whole system up to 1.6 times the first frequency, largest difference in per cent",
      "number": "0.35 %",
      "record": "docs/foundations/prereg/SD9_base_motion.md",
-     "cases": []
+     "cases": [],
+     "study": "",
+     "shares": null
     },
     {
      "test": "tests/toporlogy/test_base_motion.py::test_bm7_shock_of_the_panel",
@@ -1065,7 +1154,9 @@
      "cases": [
       "0.011",
       "0.002"
-     ]
+     ],
+     "study": "",
+     "shares": null
     }
    ],
    "scope": "a panel with a lumped mass, shocks of 2 and 11 ms, frequencies up to half of the last mode taken",
@@ -1095,7 +1186,9 @@
      "shows": "index at each uniaxial strength, distance from one",
      "number": "4.4e-16",
      "record": "docs/foundations/prereg/ASM_K1c_larc04.md",
-     "cases": []
+     "cases": [],
+     "study": "",
+     "shares": null
     },
     {
      "test": "tests/toporlogy/test_larc04.py::test_k02b_plane_stress_search_vs_eq64_oracle",
@@ -1103,7 +1196,9 @@
      "shows": "search over the angle against a dense one",
      "number": "1.0e-11",
      "record": "docs/foundations/prereg/ASM_K1c_larc04.md",
-     "cases": []
+     "cases": [],
+     "study": "",
+     "shares": null
     },
     {
      "test": "tests/toporlogy/test_larc04.py::test_k08_parameters_and_refusals",
@@ -1111,7 +1206,9 @@
      "shows": "derived parameters against the formulas of the source by hand; kink angle in degrees",
      "number": "7.097",
      "record": "docs/foundations/prereg/ASM_K1c_larc04.md",
-     "cases": []
+     "cases": [],
+     "study": "",
+     "shares": null
     }
    ],
    "scope": "a ply under in-plane and three-dimensional stress",
@@ -1147,7 +1244,9 @@
      "shows": "derivative in a random direction against differences, best step",
      "number": "7.1e-11",
      "record": "docs/foundations/prereg/CO_creep_topology.md",
-     "cases": []
+     "cases": [],
+     "study": "",
+     "shares": null
     },
     {
      "test": "tests/toporlogy/test_creep_topology.py::test_co2_forward_equals_history_fem",
@@ -1158,7 +1257,9 @@
      "cases": [
       "1.0",
       "0.4"
-     ]
+     ],
+     "study": "",
+     "shares": null
     },
     {
      "test": "tests/toporlogy/test_creep_topology.py::test_co4b_detached_history_strong_creep_posthoc",
@@ -1166,7 +1267,9 @@
      "shows": "negative control: gradient without the history, relative error",
      "number": "1.3e-2",
      "record": "docs/foundations/prereg/CO_creep_topology.md",
-     "cases": []
+     "cases": [],
+     "study": "",
+     "shares": null
     }
    ],
    "scope": "plane cantilever, ten steps, exponents 1 to 5",
@@ -1203,7 +1306,9 @@
      "cases": [
       "2",
       "3"
-     ]
+     ],
+     "study": "",
+     "shares": null
     },
     {
      "test": "tests/toporlogy/test_history_adjoint.py::test_ha6_work_of_an_elastic_body",
@@ -1211,7 +1316,9 @@
      "shows": "derivatives of the work of an elastic body by factors and support displacements; registered limit",
      "number": "1e-10",
      "record": "docs/foundations/prereg/SC2_history_adjoint.md",
-     "cases": []
+     "cases": [],
+     "study": "",
+     "shares": null
     },
     {
      "test": "tests/toporlogy/test_history_adjoint.py::test_ha7_parameters_loads_supports_and_initial_state",
@@ -1219,7 +1326,9 @@
      "shows": "six parameters, loads, supports and initial strain against differences, worst relative",
      "number": "3.1e-9",
      "record": "docs/foundations/prereg/SC2_history_adjoint.md",
-     "cases": []
+     "cases": [],
+     "study": "",
+     "shares": null
     },
     {
      "test": "tests/toporlogy/test_history_adjoint.py::test_ha8_a_forgotten_history_is_seen",
@@ -1227,7 +1336,9 @@
      "shows": "negative control: gradient without the history, relative error",
      "number": "1.3",
      "record": "docs/foundations/prereg/SC2_history_adjoint.md",
-     "cases": []
+     "cases": [],
+     "study": "",
+     "shares": null
     }
    ],
    "scope": "J2, Chaboche, Drucker-Prager, viscoelastic and creep laws on Q4, T6 and H8 meshes, up to twelve steps with a load that turns",
@@ -1265,7 +1376,9 @@
       "None-3",
       "1-2",
       "1-3"
-     ]
+     ],
+     "study": "",
+     "shares": null
     },
     {
      "test": "tests/toporlogy/test_mesh_responses.py::test_gm4_differences_on_distorted_meshes",
@@ -1281,7 +1394,9 @@
       "T4",
       "T10",
       "H8"
-     ]
+     ],
+     "study": "",
+     "shares": null
     },
     {
      "test": "tests/toporlogy/test_mesh_responses.py::test_gm5_column_and_cantilever",
@@ -1293,7 +1408,9 @@
       "T6-n0",
       "Q9-n1",
       "Q4-n2"
-     ]
+     ],
+     "study": "",
+     "shares": null
     }
    ],
    "scope": "distorted plane and solid meshes; column and cantilever twenty times as long as high",
@@ -1324,7 +1441,9 @@
      "shows": "one-sided slopes at contact, yielding and softening against closed forms; registered limit",
      "number": "1e-3",
      "record": "docs/foundations/prereg/SC4_events.md",
-     "cases": []
+     "cases": [],
+     "study": "",
+     "shares": null
     },
     {
      "test": "tests/toporlogy/test_events.py::test_ev5_no_derivative_through_a_jump",
@@ -1332,7 +1451,9 @@
      "shows": "sudden drop of the load of a bar: end of the part of the step that holds it (closed form 0.0196)",
      "number": "0.0203",
      "record": "docs/foundations/prereg/SC4_events.md",
-     "cases": []
+     "cases": [],
+     "study": "",
+     "shares": null
     },
     {
      "test": "tests/toporlogy/test_events.py::test_ev6_continuous_paths_pass",
@@ -1347,7 +1468,9 @@
       "Drucker-Prager, 3-D",
       "creep at constant load",
       "viscoelastic, loaded and released"
-     ]
+     ],
+     "study": "",
+     "shares": null
     }
    ],
    "scope": "a bar with a softening cell; six continuous paths of five laws",
@@ -1378,7 +1501,9 @@
      "shows": "volume, centre and inertia of polyhedra, worst relative difference",
      "number": "1.1e-15",
      "record": "docs/foundations/prereg/DY1_mass_distribution.md",
-     "cases": []
+     "cases": [],
+     "study": "",
+     "shares": null
     },
     {
      "test": "tests/toporlogy/test_mass_distribution.py::test_dm2_a_body_far_from_the_origin",
@@ -1386,7 +1511,9 @@
      "shows": "inertia of a closed surface a million sizes from the origin, relative",
      "number": "1.3e-11",
      "record": "docs/foundations/prereg/DY1_mass_distribution.md",
-     "cases": []
+     "cases": [],
+     "study": "",
+     "shares": null
     },
     {
      "test": "tests/toporlogy/test_mass_distribution.py::test_dm7_cells_against_their_boundary",
@@ -1402,7 +1529,9 @@
       "T4",
       "T10",
       "H8"
-     ]
+     ],
+     "study": "",
+     "shares": null
     },
     {
      "test": "tests/toporlogy/test_mass_distribution.py::test_dm6_derivatives_of_moments_and_axes",
@@ -1410,7 +1539,9 @@
      "shows": "derivatives of the principal axes against differences",
      "number": "6.1e-9",
      "record": "docs/foundations/prereg/DY1_mass_distribution.md",
-     "cases": []
+     "cases": [],
+     "study": "",
+     "shares": null
     }
    ],
    "scope": "polyhedra, point masses, seven element types, designs on grids and meshes",
@@ -1449,7 +1580,9 @@
       "prolate",
       "almost steady",
       "slender"
-     ]
+     ],
+     "study": "",
+     "shares": null
     },
     {
      "test": "tests/toporlogy/test_rigid_motion.py::test_dr3_montgomery_angle",
@@ -1461,7 +1594,9 @@
       "about the largest",
       "about the smallest",
       "backwards"
-     ]
+     ],
+     "study": "",
+     "shares": null
     },
     {
      "test": "tests/toporlogy/test_rigid_motion.py::test_dr4_integrators_order_and_constants",
@@ -1469,7 +1604,9 @@
      "shows": "change of the momentum in space after 20 000 steps, relative",
      "number": "4.9e-14",
      "record": "docs/foundations/prereg/DY2_rigid_motion.md",
-     "cases": []
+     "cases": [],
+     "study": "",
+     "shares": null
     }
    ],
    "scope": "bodies with three different and with two equal moments, both senses of the spin",
@@ -1504,7 +1641,9 @@
      "cases": [
       "2",
       "3"
-     ]
+     ],
+     "study": "",
+     "shares": null
     },
     {
      "test": "tests/toporlogy/test_body_motion.py::test_dt7_bar_and_beam_in_closed_form",
@@ -1512,7 +1651,9 @@
      "shows": "compliance of a free beam that is pushed across at one end against beam theory",
      "number": "−0.095 %",
      "record": "docs/foundations/prereg/DY3_body_motion.md",
-     "cases": []
+     "cases": [],
+     "study": "",
+     "shares": null
     },
     {
      "test": "tests/toporlogy/test_body_motion.py::test_dt6_free_body_against_the_bordered_system",
@@ -1523,7 +1664,9 @@
      "cases": [
       "2",
       "3"
-     ]
+     ],
+     "study": "",
+     "shares": null
     },
     {
      "test": "tests/toporlogy/test_body_motion.py::test_dt10_the_mass_next_to_the_supports",
@@ -1531,7 +1674,9 @@
      "shows": "effective mass of the first bending mode of a cantilever against beam theory",
      "number": "−0.018 %",
      "record": "docs/foundations/prereg/DY3_body_motion.md",
-     "cases": []
+     "cases": [],
+     "study": "",
+     "shares": null
     }
    ],
    "scope": "grids, seven elements of meshes, flat shells; small deformations on a large motion",
@@ -1562,7 +1707,9 @@
      "shows": "counts at 730 shifts against all eigenvalues from LAPACK",
      "number": "no wrong count",
      "record": "docs/foundations/prereg/DY4_eigen_count.md",
-     "cases": []
+     "cases": [],
+     "study": "",
+     "shares": null
     },
     {
      "test": "tests/toporlogy/test_eigen_count.py::test_de6_bounds_hold",
@@ -1570,7 +1717,9 @@
      "shows": "largest error of 1080 eigenvalues over its bound (0.948 in one problem of order two)",
      "number": "0.21",
      "record": "docs/foundations/prereg/DY4_eigen_count.md",
-     "cases": []
+     "cases": [],
+     "study": "",
+     "shares": null
     },
     {
      "test": "tests/toporlogy/test_modal_analysis.py::test_da3_nafems_fv32",
@@ -1580,7 +1729,9 @@
      "record": "docs/foundations/prereg/DY8_modal_analysis.md",
      "cases": [
       "Q9"
-     ]
+     ],
+     "study": "",
+     "shares": null
     }
    ],
    "scope": "grids, meshes and shells of up to some ten thousand unknowns",
@@ -1613,7 +1764,9 @@
      "shows": "width of the enclosure of the peak of 40 oscillators, the closed form always inside",
      "number": "9.8e-7",
      "record": "docs/foundations/prereg/DY12_resonance.md",
-     "cases": []
+     "cases": [],
+     "study": "",
+     "shares": null
     },
     {
      "test": "tests/toporlogy/test_resonance.py::test_rs4_a_sweep_misses_it",
@@ -1621,7 +1774,9 @@
      "shows": "share of the largest value that a sweep of 1000 frequencies sees",
      "number": "96 %",
      "record": "docs/foundations/prereg/DY12_resonance.md",
-     "cases": []
+     "cases": [],
+     "study": "",
+     "shares": null
     },
     {
      "test": "tests/toporlogy/test_frequency_response.py::test_fr1_two_masses",
@@ -1629,7 +1784,9 @@
      "shows": "frequency response functions of two masses, worst relative difference",
      "number": "3.7e-15",
      "record": "docs/foundations/prereg/DY11_frequency_response.md",
-     "cases": []
+     "cases": [],
+     "study": "",
+     "shares": null
     }
    ],
    "scope": "viscous, structural and viscoelastic damping; displacement, velocity, acceleration, moving base",
@@ -1660,7 +1817,9 @@
      "shows": "six kinds of response against differences, worst relative",
      "number": "1.5e-9",
      "record": "docs/foundations/prereg/DY14_band_design.md",
-     "cases": []
+     "cases": [],
+     "study": "",
+     "shares": null
     },
     {
      "test": "tests/toporlogy/test_band_design.py::test_bd6_the_highest_frequency_is_not_the_best_design",
@@ -1668,7 +1827,9 @@
      "shows": "largest tip acceleration of the design for the smallest peak; 46.5 for the highest frequency",
      "number": "0.232",
      "record": "docs/foundations/prereg/DY14_band_design.md",
-     "cases": []
+     "cases": [],
+     "study": "",
+     "shares": null
     },
     {
      "test": "tests/toporlogy/test_reduced_response.py::test_ad1_the_bound_holds",
@@ -1676,7 +1837,9 @@
      "shows": "error of the reduced model over its bound, at most",
      "number": "0.22",
      "record": "docs/foundations/prereg/DY13_reduced_response.md",
-     "cases": []
+     "cases": [],
+     "study": "",
+     "shares": null
     }
    ],
    "scope": "plane cantilevers on grids",
@@ -1707,7 +1870,9 @@
      "shows": "one step against closed forms, worst difference",
      "number": "3.3e-15",
      "record": "docs/foundations/prereg/DY15_transient.md",
-     "cases": []
+     "cases": [],
+     "study": "",
+     "shares": null
     },
     {
      "test": "tests/toporlogy/test_transient_response.py::test_ti4_explicit",
@@ -1715,7 +1880,9 @@
      "shows": "wave in a bar at the stability limit after five reflections",
      "number": "1.9e-15",
      "record": "docs/foundations/prereg/DY15_transient.md",
-     "cases": []
+     "cases": [],
+     "study": "",
+     "shares": null
     },
     {
      "test": "tests/toporlogy/test_transient_response.py::test_ti3_energy_and_momentum",
@@ -1723,7 +1890,9 @@
      "shows": "work of the loads against the energy, relative",
      "number": "7.7e-15",
      "record": "docs/foundations/prereg/DY15_transient.md",
-     "cases": []
+     "cases": [],
+     "study": "",
+     "shares": null
     }
    ],
    "scope": "grids, meshes, shells; viscoelastic materials with internal variables",
@@ -1755,7 +1924,9 @@
      "shows": "covariance under white noise against the Lyapunov equation, worst relative",
      "number": "1.1e-7",
      "record": "docs/foundations/prereg/DY16_multi_axis_random.md",
-     "cases": []
+     "cases": [],
+     "study": "",
+     "shares": null
     },
     {
      "test": "tests/toporlogy/test_multi_axis_random.py::test_rv6_von_mises_peaks_in_closed_form",
@@ -1763,7 +1934,9 @@
      "shows": "shares and crossing rates in closed form, worst difference",
      "number": "2.6e-14",
      "record": "docs/foundations/prereg/DY16_multi_axis_random.md",
-     "cases": []
+     "cases": [],
+     "study": "",
+     "shares": null
     },
     {
      "test": "tests/toporlogy/test_multi_axis_random.py::test_rv7_against_histories_in_time",
@@ -1771,7 +1944,9 @@
      "shows": "crossings counted in a history of 400 000 steps against the rate",
      "number": "1.1 standard errors",
      "record": "docs/foundations/prereg/DY16_multi_axis_random.md",
-     "cases": []
+     "cases": [],
+     "study": "",
+     "shares": null
     }
    ],
    "scope": "forces, a base with three motions, supports that move apart",
@@ -1802,7 +1977,9 @@
      "shows": "whirl of an overhung disc against a rotor with two degrees of freedom, relative",
      "number": "4.5e-7",
      "record": "docs/foundations/prereg/DY17_rotating.md",
-     "cases": []
+     "cases": [],
+     "study": "",
+     "shares": null
     },
     {
      "test": "tests/toporlogy/test_rotating.py::test_ro3_a_blade",
@@ -1810,7 +1987,9 @@
      "shows": "frequency of a turning beam over the one at rest against the theory with tension",
      "number": "5.5e-5",
      "record": "docs/foundations/prereg/DY17_rotating.md",
-     "cases": []
+     "cases": [],
+     "study": "",
+     "shares": null
     },
     {
      "test": "tests/toporlogy/test_rotating.py::test_ro4_none_is_missing",
@@ -1818,7 +1997,9 @@
      "shows": "counts against all eigenvalues from LAPACK",
      "number": "0 wrong counts of 39",
      "record": "docs/foundations/prereg/DY17_rotating.md",
-     "cases": []
+     "cases": [],
+     "study": "",
+     "shares": null
     },
     {
      "test": "tests/toporlogy/test_rotating.py::test_ro8_a_satellite_that_loses_energy",
@@ -1826,7 +2007,9 @@
      "shows": "rate at which a flexible body leaves the axis of its smallest moment against its losses",
      "number": "3.9e-6",
      "record": "docs/foundations/prereg/DY17_rotating.md",
-     "cases": []
+     "cases": [],
+     "study": "",
+     "shares": null
     }
    ],
    "scope": "solids on grids and meshes; round and unround rotors; isotropic and orthotropic bearings; a free body",
@@ -1858,7 +2041,9 @@
      "shows": "frequency of a hardening oscillator against the elliptic integral, 15 harmonics",
      "number": "3.9e-12",
      "record": "docs/foundations/prereg/DY18_nonlinear_vibration.md",
-     "cases": []
+     "cases": [],
+     "study": "",
+     "shares": null
     },
     {
      "test": "tests/toporlogy/test_nonlinear_vibration.py::test_nv2_resonance_with_folds",
@@ -1866,7 +2051,9 @@
      "shows": "states on a folded resonance curve against shooting with SciPy, worst difference",
      "number": "7.9e-12",
      "record": "docs/foundations/prereg/DY18_nonlinear_vibration.md",
-     "cases": []
+     "cases": [],
+     "study": "",
+     "shares": null
     },
     {
      "test": "tests/toporlogy/test_nonlinear_vibration.py::test_nv6_a_beam_between_walls",
@@ -1874,7 +2061,9 @@
      "shows": "frequency over amplitude of a hinged beam against the elliptic integral",
      "number": "9e-9",
      "record": "docs/foundations/prereg/DY18_nonlinear_vibration.md",
-     "cases": []
+     "cases": [],
+     "study": "",
+     "shares": null
     }
    ],
    "scope": "oscillators, plane solids as thin beams and arches",
@@ -1906,7 +2095,9 @@
      "shows": "four criteria in tension, torsion and out of phase, worst relative difference",
      "number": "4e-16",
      "record": "docs/foundations/prereg/DY19_fatigue.md",
-     "cases": []
+     "cases": [],
+     "study": "",
+     "shares": null
     },
     {
      "test": "tests/toporlogy/test_multiaxial_fatigue.py::test_fa8_the_index_of_a_programme",
@@ -1914,7 +2105,9 @@
      "shows": "derivative of the index against differences",
      "number": "2.0e-11",
      "record": "docs/foundations/prereg/DY19_fatigue.md",
-     "cases": []
+     "cases": [],
+     "study": "",
+     "shares": null
     },
     {
      "test": "tests/toporlogy/test_multiaxial_fatigue.py::test_fa5_spectra_against_rainflow_counts",
@@ -1922,7 +2115,9 @@
      "shows": "smallest ratio of the damage from a spectrum to the counted one (two peaks, exponent 10)",
      "number": "0.76",
      "record": "docs/foundations/prereg/DY19_fatigue.md",
-     "cases": []
+     "cases": [],
+     "study": "",
+     "shares": null
     }
    ],
    "scope": "Findley, Crossland, Sines, Dang Van; Gaussian stresses with one or two peaks and a flat band",
@@ -1970,7 +2165,9 @@
      "shows": "squares of the frequencies of a uniform cell against folded plane waves, plane and space",
      "number": "2.7e-15",
      "record": "docs/foundations/prereg/DY20_periodic_waves.md",
-     "cases": []
+     "cases": [],
+     "study": "",
+     "shares": null
     },
     {
      "test": "tests/toporlogy/test_periodic_waves.py::test_bw7_waves_that_decay",
@@ -1978,7 +2175,9 @@
      "shows": "decay in layers against transfer matrices",
      "number": "4.4e-13",
      "record": "docs/foundations/prereg/DY20_periodic_waves.md",
-     "cases": []
+     "cases": [],
+     "study": "",
+     "shares": null
     },
     {
      "test": "tests/toporlogy/test_periodic_waves.py::test_bw6_a_gap_for_all_waves",
@@ -1986,7 +2185,9 @@
      "shows": "proven width of a gap for which the edges of the zone promise 15.0 %",
      "number": "0.04 to 1.24 %",
      "record": "docs/foundations/prereg/DY20_periodic_waves.md",
-     "cases": []
+     "cases": [],
+     "study": "",
+     "shares": null
     },
     {
      "test": "tests/toporlogy/test_periodic_waves.py::test_bw10_the_derivative_of_a_gap",
@@ -1994,7 +2195,9 @@
      "shows": "derivative of the design response against differences",
      "number": "3.6e-9",
      "record": "docs/foundations/prereg/DY20_periodic_waves.md",
-     "cases": []
+     "cases": [],
+     "study": "",
+     "shares": null
     }
    ],
    "scope": "square cells of 64 to 1024 elements in the plane, two materials or holes",
@@ -2038,7 +2241,9 @@
      "shows": "critical load of a column over Euler's, extrapolated to thin columns, difference from one",
      "number": "9.4e-7",
      "record": "docs/foundations/prereg/DY21_imperfections.md",
-     "cases": []
+     "cases": [],
+     "study": "",
+     "shares": null
     },
     {
      "test": "tests/toporlogy/test_imperfections.py::test_ko3_two_modes_together",
@@ -2046,7 +2251,9 @@
      "shows": "critical load of a triangular frame with a double mode over slope-deflection equations",
      "number": "1.00003",
      "record": "docs/foundations/prereg/DY21_imperfections.md",
-     "cases": []
+     "cases": [],
+     "study": "",
+     "shares": null
     },
     {
      "test": "tests/toporlogy/test_imperfections.py::test_ko7_what_changes_the_largest_load",
@@ -2054,7 +2261,9 @@
      "shows": "largest load by width and by shape against differences, worst relative",
      "number": "9.2e-9",
      "record": "docs/foundations/prereg/DY21_imperfections.md",
-     "cases": []
+     "cases": [],
+     "study": "",
+     "shares": null
     },
     {
      "test": "tests/toporlogy/test_imperfections.py::test_ko8_random_and_measured_shapes",
@@ -2062,11 +2271,565 @@
      "shows": "20 random shapes: small energy against the whole solid, root mean square over the critical load",
      "number": "6.6e-4",
      "record": "docs/foundations/prereg/DY21_imperfections.md",
-     "cases": []
+     "cases": [],
+     "study": "",
+     "shares": null
     }
    ],
    "scope": "plane columns, arches and frames of slenderness 16 to 100, a square column in space",
    "not_shown": "Shells, plasticity, residual stresses, a measured structure or shape. The first maximum of a path is not proven to be the lowest load, nor the worst deviation the worst of all.",
+   "sources": [],
+   "gaps": [],
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
+  },
+  {
+   "id": "part_analysis",
+   "statement": "A part on a general mesh, with supports, ties between meshes that do not fit, weight, pressure and temperature, has the displacements and reactions of another finite element code on the same mesh.",
+   "equation": "K u = f with C u = d; tie: integral(m (u_a - u_b)) = 0 for dual multipliers m; f from faces, volume and D alpha dT",
+   "written_in": "docs/foundations/prereg/GA4_boundary_conditions.md",
+   "assumptions": [
+    "linear elasticity, small displacements",
+    "loads that do not follow the part"
+   ],
+   "code": [
+    "toporlogy.fem.mesh.model:ElasticModel",
+    "toporlogy.fem.mesh.mortar",
+    "toporlogy.fem.mesh.files"
+   ],
+   "evidence": [
+    {
+     "test": "tests/toporlogy/test_mesh_model.py::test_bc11_calculix",
+     "kind": "external_solver",
+     "shows": "displacements and reactions against CalculiX, irregular mesh of T10, worst relative difference",
+     "number": "1e-5",
+     "record": "docs/foundations/prereg/GA4_boundary_conditions.md",
+     "cases": [],
+     "study": "",
+     "shares": [
+      "the mesh file is written by this library"
+     ]
+    },
+    {
+     "test": "tests/toporlogy/test_mesh_files.py::test_mf8_calculix_solves_our_file",
+     "kind": "external_solver",
+     "shows": "displacements of T4, T10 and H8 against CalculiX, T10",
+     "number": "5.6e-8",
+     "record": "docs/foundations/prereg/GA1_mesh_files.md",
+     "cases": [
+      "T4",
+      "T10",
+      "H8"
+     ],
+     "study": "",
+     "shares": [
+      "the mesh file is written by this library"
+     ]
+    },
+    {
+     "test": "tests/toporlogy/test_mesh_model.py::test_bc5_tie",
+     "kind": "analytic",
+     "shows": "error of a constant stress through a tie of two meshes that do not fit, at most",
+     "number": "6e-14",
+     "record": "docs/foundations/prereg/GA4_boundary_conditions.md",
+     "cases": [
+      "T4",
+      "T10",
+      "H8"
+     ],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_mesh_model.py::test_bc1_tension_and_bending",
+     "kind": "analytic",
+     "shows": "tension and bending by loads on the faces against the exact fields",
+     "number": "1e-9",
+     "record": "docs/foundations/prereg/GA4_boundary_conditions.md",
+     "cases": [
+      "T6",
+      "Q9",
+      "T10",
+      "H8"
+     ],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_found_by_use.py::test_fu2_bond_over_part_of_a_face",
+     "kind": "internal_oracle",
+     "shows": "energy of a tab bonded to the end of a plate against the same joint as one mesh, per cent, at most",
+     "number": "0.96",
+     "record": "docs/foundations/prereg/GA13_found_by_use.md",
+     "cases": [],
+     "study": "",
+     "shares": null
+    }
+   ],
+   "scope": "T3, T6, Q4, Q9, T4, T10, H8",
+   "not_shown": "Contact, plasticity, buckling. The edge of a tie that ends inside cells is known to one facet. The centrifugal load differs by 7e-4 because CalculiX integrates it with four points. A measured part.",
+   "sources": [
+    {
+     "key": "wohlmuth_2000",
+     "read": "not read",
+     "used": ""
+    }
+   ],
+   "gaps": [],
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
+  },
+  {
+   "id": "estimated_error",
+   "statement": "The error that is estimated from the smooth stress follows the true error in energy, and refining where it is large gives the best order also for a solution with a singular corner.",
+   "equation": "estimate^2 = integral((s* - s_h) : D^-1 : (s* - s_h)), s* from polynomials fitted to patches of cells",
+   "written_in": "docs/foundations/prereg/GA5_error_and_adaptivity.md",
+   "assumptions": [
+    "linear elasticity",
+    "exact boundary, or curved cells on it"
+   ],
+   "code": [
+    "toporlogy.fem.mesh.recovery:estimate_error",
+    "toporlogy.fem.mesh.recovery:adapt",
+    "toporlogy.fem.mesh.recovery:recover_stress"
+   ],
+   "evidence": [
+    {
+     "test": "tests/toporlogy/test_mesh_recovery.py::test_re2_re3_thick_cylinder",
+     "kind": "analytic",
+     "shows": "estimated over true energy error in a thick cylinder, the lowest of twelve meshes",
+     "number": "0.97",
+     "record": "docs/foundations/prereg/GA5_error_and_adaptivity.md",
+     "cases": [
+      "T3",
+      "T6",
+      "Q4",
+      "Q9"
+     ],
+     "study": "effectivity",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_mesh_recovery.py::test_re4_re5_l_shape",
+     "kind": "analytic",
+     "shows": "exponent of the error against the unknowns on an L-shaped domain, T6 (alike everywhere: 0.27)",
+     "number": "1.0",
+     "record": "docs/foundations/prereg/GA5_error_and_adaptivity.md",
+     "cases": [
+      "T3-0.5",
+      "T6-1.0"
+     ],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_mesh_recovery.py::test_re6_hole_in_a_plate",
+     "kind": "analytic",
+     "shows": "stress at the hole in a wide plate, exact 3",
+     "number": "2.997",
+     "record": "docs/foundations/prereg/GA5_error_and_adaptivity.md",
+     "cases": [],
+     "study": "",
+     "shares": null
+    }
+   ],
+   "scope": "plane T3, T6, Q4, Q9; solid T4 and T10 on two sizes; one layer of cells through a thin part: 0.64 to 1.02",
+   "not_shown": "It is no bound. The error at a single point can be larger than the one in energy. For T3 and T6 the smooth stress missed the registered gain of half an order.",
+   "sources": [
+    {
+     "key": "zienkiewicz_zhu_1992",
+     "read": "not read",
+     "used": ""
+    },
+    {
+     "key": "zienkiewicz_zhu_1987",
+     "read": "not read",
+     "used": ""
+    }
+   ],
+   "gaps": [],
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
+  },
+  {
+   "id": "large_models",
+   "statement": "The multigrid solver for general meshes gives the displacements and frequencies of the direct solvers, with a number of iterations that hardly grows with the size.",
+   "equation": "conjugate gradients with smoothed aggregation on the rigid motions, quadratic cells over their linear ones",
+   "written_in": "docs/foundations/prereg/GA6_multigrid.md",
+   "assumptions": [
+    "symmetric positive definite after elimination of the constraints"
+   ],
+   "code": [
+    "toporlogy.solvers.amg",
+    "toporlogy.fem.mesh.iterative",
+    "toporlogy.fem.mesh.assembly"
+   ],
+   "evidence": [
+    {
+     "test": "tests/toporlogy/test_multigrid.py::test_mg2_same_as_direct",
+     "kind": "external_solver",
+     "shows": "displacements against a direct solution (SuperLU), relative",
+     "number": "1e-11",
+     "record": "docs/foundations/prereg/GA6_multigrid.md",
+     "cases": [
+      "T3",
+      "T6",
+      "Q4",
+      "Q9",
+      "T4",
+      "T10",
+      "H8"
+     ],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_multigrid.py::test_mg7_natural_frequencies",
+     "kind": "external_solver",
+     "shows": "frequencies against Lanczos with a factorization (ARPACK), relative",
+     "number": "2e-11",
+     "record": "docs/foundations/prereg/GA6_multigrid.md",
+     "cases": [
+      "True",
+      "False"
+     ],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_multigrid.py::test_mg3_iterations_do_not_grow",
+     "kind": "internal_oracle",
+     "shows": "iterations for a block of 980 100 unknowns; 17 for 209 088",
+     "number": "18",
+     "record": "docs/foundations/prereg/GA6_multigrid.md",
+     "cases": [
+      "T10",
+      "H8"
+     ],
+     "study": "",
+     "shares": null
+    }
+   ],
+   "scope": "blocks, slender beams, plates, ties, bolts, cyclic sectors; up to 980 100 unknowns",
+   "not_shown": "Thin walls with one layer of cells and nearly incompressible material need several times as many iterations. Times were measured on one shared machine only.",
+   "sources": [
+    {
+     "key": "vanek_1996",
+     "read": "not read",
+     "used": ""
+    },
+    {
+     "key": "knyazev_2001",
+     "read": "not read",
+     "used": ""
+    }
+   ],
+   "gaps": [],
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
+  },
+  {
+   "id": "drawn_meshes",
+   "statement": "Drawings of lines, arcs, ellipses and splines are meshed with a smallest angle that is kept, named sides that are exactly the drawn ones, and the convergence orders of the cells.",
+   "equation": "Delaunay refinement until no angle is below 28 degrees; nodes of curved cells on the arcs",
+   "written_in": "docs/foundations/prereg/GA2_planar_mesher.md",
+   "assumptions": [
+    "corners of the drawing of 60 degrees or more; sharper ones keep their own angle"
+   ],
+   "code": [
+    "toporlogy.fem.mesh.planar:mesh_outline",
+    "toporlogy.core.drawing",
+    "toporlogy.core.curves"
+   ],
+   "evidence": [
+    {
+     "test": "tests/toporlogy/test_planar_mesher.py::test_pm2_random_drawings",
+     "kind": "analytic",
+     "shows": "150 random drawings: areas, sides, Euler's number; smallest angle without sharper corners, degrees",
+     "number": "28",
+     "record": "docs/foundations/prereg/GA2_planar_mesher.md",
+     "cases": [
+      "0",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9"
+     ],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_planar_mesher.py::test_pm5_thick_cylinder",
+     "kind": "analytic",
+     "shows": "order of the energy error in a thick cylinder, T6 (theory: 2)",
+     "number": "2.02",
+     "record": "docs/foundations/prereg/GA2_planar_mesher.md",
+     "cases": [
+      "T3",
+      "T6",
+      "Q4",
+      "Q9"
+     ],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_curves.py::test_cu5_elliptic_hole",
+     "kind": "analytic",
+     "shows": "stress at an elliptic hole in a wide plate, exact 5",
+     "number": "5.007",
+     "record": "docs/foundations/prereg/GA8_curves.md",
+     "cases": [
+      "2.0",
+      "0.5"
+     ],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_curves.py::test_cu2_order_of_the_distance",
+     "kind": "analytic",
+     "shows": "order in which arcs approach an ellipse (theory: 3), finest pair",
+     "number": "3.03",
+     "record": "docs/foundations/prereg/GA8_curves.md",
+     "cases": [],
+     "study": "order",
+     "shares": null
+    }
+   ],
+   "scope": "plane T3, T6, Q4, Q9; the solids that are swept or turned from them",
+   "not_shown": "Ruppert's proof ends at 20.7 degrees; that the refinement comes to an end at 28 is an experience.",
+   "sources": [
+    {
+     "key": "ruppert_1995",
+     "read": "not read",
+     "used": ""
+    },
+    {
+     "key": "shewchuk_2002",
+     "read": "not read",
+     "used": ""
+    },
+    {
+     "key": "meek_walton_1995",
+     "read": "abstract only",
+     "used": ""
+    }
+   ],
+   "gaps": [],
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
+  },
+  {
+   "id": "filled_solids",
+   "statement": "A solid that is joined and cut from shapes is filled with tetrahedra that fit together and follow its faces and edges, and a thick sphere made this way has the displacement of Lamé's solution.",
+   "equation": "isosurface stuffing on the body-centred lattice: dihedral angles from 9.32 to 161.64 degrees before the edges are drawn in; u_r = p a^3/(b^3 - a^3) ((1 - 2 nu) r + (1 + nu) b^3/(2 r^2))/E",
+   "written_in": "docs/foundations/prereg/GA3_solid_meshes.md",
+   "assumptions": [
+    "walls at least one cell thick"
+   ],
+   "code": [
+    "toporlogy.fem.mesh.stuffing:tetrahedra",
+    "toporlogy.fem.mesh.creases",
+    "toporlogy.solids"
+   ],
+   "evidence": [
+    {
+     "test": "tests/toporlogy/test_solid_meshes.py::test_sm4_random_bodies",
+     "kind": "analytic",
+     "shows": "60 random bodies without drawn edges: cells fit together, boundary nodes on the surface, smallest dihedral angle allowed by the theorem, degrees",
+     "number": "9.32",
+     "record": "docs/foundations/prereg/GA3_solid_meshes.md",
+     "cases": [
+      "0",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5"
+     ],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_solid_meshes.py::test_sm6_thick_sphere",
+     "kind": "analytic",
+     "shows": "displacement of a thick sphere under pressure with five T10 through the wall, per cent",
+     "number": "0.2",
+     "record": "docs/foundations/prereg/GA3_solid_meshes.md",
+     "cases": [],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_solid_meshes.py::test_sm11_sharp_edges",
+     "kind": "analytic",
+     "shows": "facets that lie on a plane face of the body, per cent, at least",
+     "number": "98.5",
+     "record": "docs/foundations/prereg/GA3_solid_meshes.md",
+     "cases": [
+      "box",
+      "angle"
+     ],
+     "study": "",
+     "shares": null
+    }
+   ],
+   "scope": "T4 and T10 on a uniform lattice; faces, round edges and corners of 40 degrees or more",
+   "not_shown": "The bounds of the angles next to drawn edges (smallest measured: 6.5 degrees). In one of twelve bodies two of about 270 crossing element edges were left. Walls thinner than a cell get holes; a mesh that lost a tenth of the volume is refused.",
+   "sources": [
+    {
+     "key": "labelle_shewchuk_2007",
+     "read": "parts read",
+     "used": "lattice, thresholds, parity rule"
+    }
+   ],
+   "gaps": [],
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
+  },
+  {
+   "id": "public_benchmarks",
+   "statement": "Analysis files reach the published values of four NAFEMS benchmarks for stresses and natural frequencies, and the converged values that another code gives for them.",
+   "equation": "LE1, LE10, LE11: a stress at a point; FV32: six frequencies",
+   "written_in": "docs/foundations/prereg/GA10_benchmarks.md",
+   "assumptions": [
+    "the statements of the benchmarks as other programs publish them; the NAFEMS document was not available"
+   ],
+   "code": [
+    "toporlogy.execution.analyse:run_analysis",
+    "toporlogy.configuration.analysis:read_analysis",
+    "toporlogy.fem.mesh.model:ElasticModel"
+   ],
+   "evidence": [
+    {
+     "test": "tests/toporlogy/test_fe_benchmarks.py::test_bm1_to_bm4_nafems_stress_and_temperature",
+     "kind": "published",
+     "shows": "stress of LE1 in MPa (target 92.7)",
+     "number": "92.61",
+     "record": "docs/foundations/prereg/GA10_benchmarks.md",
+     "cases": [
+      "nafems_le1",
+      "nafems_le10",
+      "nafems_le11"
+     ],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_fe_benchmarks.py::test_bm5_nafems_frequencies",
+     "kind": "published",
+     "shows": "first frequency of FV32 in Hz (target 44.623)",
+     "number": "44.618",
+     "record": "docs/foundations/prereg/GA10_benchmarks.md",
+     "cases": [],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_fe_benchmarks.py::test_bm6_references_by_ngsolve",
+     "kind": "external_solver",
+     "shows": "NGSolve with cells of high order: stress of LE1 in MPa",
+     "number": "92.658",
+     "record": "docs/foundations/prereg/GA10_benchmarks.md",
+     "cases": [
+      "le1",
+      "le10",
+      "le11",
+      "fv32"
+     ],
+     "study": "",
+     "shares": [
+      "NumPy, SciPy's eigsh for the frequencies"
+     ]
+    }
+   ],
+   "scope": "one mesh for each file, LE1 refined by the estimated error",
+   "not_shown": "LE10 is 1.8 % away on the mesh of the file. The target of LE11 is itself 0.6 % away from the converged value. Benchmarks for plasticity, contact and shells.",
+   "sources": [],
+   "gaps": [],
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
+  },
+  {
+   "id": "heat_in_parts",
+   "statement": "Steady conduction with held temperatures, convection, heat flows and sources on a general mesh gives exact and independent solutions, a balance of the heat, and the stresses of a hot part.",
+   "equation": "-div(k grad T) = s, k dT/dn = q + h (T_air - T); strain alpha (T - T_ref)",
+   "written_in": "docs/foundations/prereg/GA9_heat_and_fields.md",
+   "assumptions": [
+    "steady state",
+    "k, h and alpha do not depend on the temperature"
+   ],
+   "code": [
+    "toporlogy.fem.mesh.heat_model:HeatModel",
+    "toporlogy.fem.mesh.problem:HeatProblem"
+   ],
+   "evidence": [
+    {
+     "test": "tests/toporlogy/test_heat_analysis.py::test_he1_convection_from_a_plate",
+     "kind": "analytic",
+     "shows": "temperature of NAFEMS T4 with T6; the exact series gives 18.2538",
+     "number": "18.2536",
+     "record": "docs/foundations/prereg/GA9_heat_and_fields.md",
+     "cases": [
+      "T3",
+      "T6",
+      "Q4",
+      "Q9"
+     ],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_heat_analysis.py::test_he2_error_estimate_and_order",
+     "kind": "analytic",
+     "shows": "order of the error of the heat flux in a pipe with T6 (theory: 2)",
+     "number": "2.09",
+     "record": "docs/foundations/prereg/GA9_heat_and_fields.md",
+     "cases": [],
+     "study": "order",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_heat_analysis.py::test_he4_thermal_stress_of_a_pipe",
+     "kind": "analytic",
+     "shows": "hoop stress of a hot pipe against the closed formula, per cent of the largest",
+     "number": "0.2",
+     "record": "docs/foundations/prereg/GA9_heat_and_fields.md",
+     "cases": [],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_fe_benchmarks.py::test_bm7_heat_in_calculix",
+     "kind": "external_solver",
+     "shows": "temperatures against CalculiX on the same irregular mesh, relative",
+     "number": "2.5e-7",
+     "record": "docs/foundations/prereg/GA10_benchmarks.md",
+     "cases": [
+      "False",
+      "True"
+     ],
+     "study": "",
+     "shares": [
+      "the mesh file is written by this library"
+     ]
+    }
+   ],
+   "scope": "T3, T6, Q4, Q9, T10; plane and solid parts",
+   "not_shown": "Radiation, melting, transients in this path. Convection differs by 9e-4 from CalculiX, which integrates it with three points per face.",
    "sources": [],
    "gaps": [],
    "state": "grounded",

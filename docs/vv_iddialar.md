@@ -2,7 +2,7 @@
 
 Hiçbir iddiada "doğrulandı" alanı yoktur. Durum, zincirden, eldeki kodun özetinden ve son onaylı koşudan her seferinde yeniden türetilir: kod ya da test değiştiyse `stale`, bir halka eksikse ya da test geçmediyse `incomplete`, ikisi de yoksa `grounded`. Yalnız sonuncusu VERIFIED diye yazılır ve yalnız iddianın kapsamı içinde geçerlidir. Yeniden üretim: `python -m toporlogy.configuration.claims --write docs`.
 
-Son onaylı koşu: date 2026-12-25, python 3.13.18, system Linux, numpy 2.5.3, scipy 1.18.1, torch 2.16.0+cu132, commit 382d643; date 2026-12-25, python 3.11.18, system Linux, numpy 1.26.4, scipy 1.12.0, torch 2.2.2+cu121, neml 1.5.4, commit 382d643; date 2026-12-25, python 3.13.18, system Linux, numpy 2.5.3, scipy 1.18.1, torch 2.16.0+cu132, commit f30fe8c; date 2026-12-25, python 3.13.18, system Linux, numpy 2.5.3, scipy 1.18.1, torch 2.16.0+cu132, commit 9d2d6c0.
+Son onaylı koşu: date 2026-12-26, python 3.11.18, system Linux, numpy 1.26.4, scipy 1.12.0, torch 2.2.2+cu121, neml 1.5.4, commit 2f54e36; date 2026-12-26, python 3.11.18, system Linux, numpy 1.26.4, scipy 1.12.0, torch 2.2.2+cu121, neml 1.5.4, commit 6eaf5d0.
 
 | İddia | Durum | Ölçülen | Kanıtın türü |
 |:---|:---|:---|:---|
@@ -41,6 +41,13 @@ Son onaylı koşu: date 2026-12-25, python 3.13.18, system Linux, numpy 2.5.3, s
 | [`multiaxial_fatigue`](#multiaxial_fatigue) | VERIFIED in its scope | 4e-16; 2.0e-11; 0.76 | analytic, gradient, internal_oracle |
 | [`waves_in_periodic_structures`](#waves_in_periodic_structures) | VERIFIED in its scope | 2.7e-15; 4.4e-13; 0.04 to 1.24 %; 3.6e-9 | analytic, internal_oracle, gradient |
 | [`imperfection_sensitivity`](#imperfection_sensitivity) | VERIFIED in its scope | 9.4e-7; 1.00003; 9.2e-9; 6.6e-4 | analytic, gradient, internal_oracle |
+| [`part_analysis`](#part_analysis) | VERIFIED in its scope | 1e-5; 5.6e-8; 6e-14; 1e-9; 0.96 | external_solver, analytic, internal_oracle |
+| [`estimated_error`](#estimated_error) | VERIFIED in its scope | 0.97; 1.0; 2.997 | analytic |
+| [`large_models`](#large_models) | VERIFIED in its scope | 1e-11; 2e-11; 18 | external_solver, internal_oracle |
+| [`drawn_meshes`](#drawn_meshes) | VERIFIED in its scope | 28; 2.02; 5.007; 3.03 | analytic |
+| [`filled_solids`](#filled_solids) | VERIFIED in its scope | 9.32; 0.2; 98.5 | analytic |
+| [`public_benchmarks`](#public_benchmarks) | VERIFIED in its scope | 92.61; 44.618; 92.658 | published, external_solver |
+| [`heat_in_parts`](#heat_in_parts) | VERIFIED in its scope | 18.2536; 2.09; 0.2; 2.5e-7 | analytic, external_solver |
 
 ## mesh_elements
 
@@ -715,3 +722,140 @@ What an elastic structure carries beyond its critical load and with an imperfect
 | `test_imperfections.py::test_ko3_two_modes_together` | analytic | critical load of a triangular frame with a double mode over slope-deflection equations | 1.00003 | `docs/foundations/prereg/DY21_imperfections.md` |
 | `test_imperfections.py::test_ko7_what_changes_the_largest_load` | gradient | largest load by width and by shape against differences, worst relative | 9.2e-9 | `docs/foundations/prereg/DY21_imperfections.md` |
 | `test_imperfections.py::test_ko8_random_and_measured_shapes` | internal_oracle | 20 random shapes: small energy against the whole solid, root mean square over the critical load | 6.6e-4 | `docs/foundations/prereg/DY21_imperfections.md` |
+
+## part_analysis
+
+A part on a general mesh, with supports, ties between meshes that do not fit, weight, pressure and temperature, has the displacements and reactions of another finite element code on the same mesh.
+
+**VERIFIED in its scope** (`grounded`)
+
+- **Denklem:** K u = f with C u = d; tie: integral(m (u_a - u_b)) = 0 for dual multipliers m; f from faces, volume and D alpha dT (`docs/foundations/prereg/GA4_boundary_conditions.md`)
+- **Kaynak:** B. I. Wohlmuth (2000), not read
+- **Kabuller:** linear elasticity, small displacements; loads that do not follow the part
+- **Kod:** `toporlogy.fem.mesh.model:ElasticModel`, `toporlogy.fem.mesh.mortar`, `toporlogy.fem.mesh.files`
+- **Gösterildiği yer:** T3, T6, Q4, Q9, T4, T10, H8
+- **Göstermediği:** Contact, plasticity, buckling. The edge of a tie that ends inside cells is known to one facet. The centrifugal load differs by 7e-4 because CalculiX integrates it with four points. A measured part.
+
+| Test | Tür | Ne karşılaştırılıyor | Sayı | Kayıt |
+|:---|:---|:---|---:|:---|
+| `test_mesh_model.py::test_bc11_calculix` | external_solver | displacements and reactions against CalculiX, irregular mesh of T10, worst relative difference | 1e-5 | `docs/foundations/prereg/GA4_boundary_conditions.md` |
+| `test_mesh_files.py::test_mf8_calculix_solves_our_file` (3 durum) | external_solver | displacements of T4, T10 and H8 against CalculiX, T10 | 5.6e-8 | `docs/foundations/prereg/GA1_mesh_files.md` |
+| `test_mesh_model.py::test_bc5_tie` (3 durum) | analytic | error of a constant stress through a tie of two meshes that do not fit, at most | 6e-14 | `docs/foundations/prereg/GA4_boundary_conditions.md` |
+| `test_mesh_model.py::test_bc1_tension_and_bending` (4 durum) | analytic | tension and bending by loads on the faces against the exact fields | 1e-9 | `docs/foundations/prereg/GA4_boundary_conditions.md` |
+| `test_found_by_use.py::test_fu2_bond_over_part_of_a_face` | internal_oracle | energy of a tab bonded to the end of a plate against the same joint as one mesh, per cent, at most | 0.96 | `docs/foundations/prereg/GA13_found_by_use.md` |
+
+## estimated_error
+
+The error that is estimated from the smooth stress follows the true error in energy, and refining where it is large gives the best order also for a solution with a singular corner.
+
+**VERIFIED in its scope** (`grounded`)
+
+- **Denklem:** estimate^2 = integral((s* - s_h) : D^-1 : (s* - s_h)), s* from polynomials fitted to patches of cells (`docs/foundations/prereg/GA5_error_and_adaptivity.md`)
+- **Kaynak:** O. C. Zienkiewicz, J. Z. Zhu (1992), not read; O. C. Zienkiewicz, J. Z. Zhu (1987), not read
+- **Kabuller:** linear elasticity; exact boundary, or curved cells on it
+- **Kod:** `toporlogy.fem.mesh.recovery:estimate_error`, `toporlogy.fem.mesh.recovery:adapt`, `toporlogy.fem.mesh.recovery:recover_stress`
+- **Gösterildiği yer:** plane T3, T6, Q4, Q9; solid T4 and T10 on two sizes; one layer of cells through a thin part: 0.64 to 1.02
+- **Göstermediği:** It is no bound. The error at a single point can be larger than the one in energy. For T3 and T6 the smooth stress missed the registered gain of half an order.
+
+| Test | Tür | Ne karşılaştırılıyor | Sayı | Kayıt |
+|:---|:---|:---|---:|:---|
+| `test_mesh_recovery.py::test_re2_re3_thick_cylinder` (4 durum) | analytic | estimated over true energy error in a thick cylinder, the lowest of twelve meshes | 0.97 | `docs/foundations/prereg/GA5_error_and_adaptivity.md` |
+| `test_mesh_recovery.py::test_re4_re5_l_shape` (2 durum) | analytic | exponent of the error against the unknowns on an L-shaped domain, T6 (alike everywhere: 0.27) | 1.0 | `docs/foundations/prereg/GA5_error_and_adaptivity.md` |
+| `test_mesh_recovery.py::test_re6_hole_in_a_plate` | analytic | stress at the hole in a wide plate, exact 3 | 2.997 | `docs/foundations/prereg/GA5_error_and_adaptivity.md` |
+
+## large_models
+
+The multigrid solver for general meshes gives the displacements and frequencies of the direct solvers, with a number of iterations that hardly grows with the size.
+
+**VERIFIED in its scope** (`grounded`)
+
+- **Denklem:** conjugate gradients with smoothed aggregation on the rigid motions, quadratic cells over their linear ones (`docs/foundations/prereg/GA6_multigrid.md`)
+- **Kaynak:** P. Vaněk, J. Mandel, M. Brezina (1996), not read; A. V. Knyazev (2001), not read
+- **Kabuller:** symmetric positive definite after elimination of the constraints
+- **Kod:** `toporlogy.solvers.amg`, `toporlogy.fem.mesh.iterative`, `toporlogy.fem.mesh.assembly`
+- **Gösterildiği yer:** blocks, slender beams, plates, ties, bolts, cyclic sectors; up to 980 100 unknowns
+- **Göstermediği:** Thin walls with one layer of cells and nearly incompressible material need several times as many iterations. Times were measured on one shared machine only.
+
+| Test | Tür | Ne karşılaştırılıyor | Sayı | Kayıt |
+|:---|:---|:---|---:|:---|
+| `test_multigrid.py::test_mg2_same_as_direct` (7 durum) | external_solver | displacements against a direct solution (SuperLU), relative | 1e-11 | `docs/foundations/prereg/GA6_multigrid.md` |
+| `test_multigrid.py::test_mg7_natural_frequencies` (2 durum) | external_solver | frequencies against Lanczos with a factorization (ARPACK), relative | 2e-11 | `docs/foundations/prereg/GA6_multigrid.md` |
+| `test_multigrid.py::test_mg3_iterations_do_not_grow` (2 durum) | internal_oracle | iterations for a block of 980 100 unknowns; 17 for 209 088 | 18 | `docs/foundations/prereg/GA6_multigrid.md` |
+
+## drawn_meshes
+
+Drawings of lines, arcs, ellipses and splines are meshed with a smallest angle that is kept, named sides that are exactly the drawn ones, and the convergence orders of the cells.
+
+**VERIFIED in its scope** (`grounded`)
+
+- **Denklem:** Delaunay refinement until no angle is below 28 degrees; nodes of curved cells on the arcs (`docs/foundations/prereg/GA2_planar_mesher.md`)
+- **Kaynak:** J. Ruppert (1995), not read; J. R. Shewchuk (2002), not read; D. S. Meek, D. J. Walton (1995), abstract only
+- **Kabuller:** corners of the drawing of 60 degrees or more; sharper ones keep their own angle
+- **Kod:** `toporlogy.fem.mesh.planar:mesh_outline`, `toporlogy.core.drawing`, `toporlogy.core.curves`
+- **Gösterildiği yer:** plane T3, T6, Q4, Q9; the solids that are swept or turned from them
+- **Göstermediği:** Ruppert's proof ends at 20.7 degrees; that the refinement comes to an end at 28 is an experience.
+
+| Test | Tür | Ne karşılaştırılıyor | Sayı | Kayıt |
+|:---|:---|:---|---:|:---|
+| `test_planar_mesher.py::test_pm2_random_drawings` (10 durum) | analytic | 150 random drawings: areas, sides, Euler's number; smallest angle without sharper corners, degrees | 28 | `docs/foundations/prereg/GA2_planar_mesher.md` |
+| `test_planar_mesher.py::test_pm5_thick_cylinder` (4 durum) | analytic | order of the energy error in a thick cylinder, T6 (theory: 2) | 2.02 | `docs/foundations/prereg/GA2_planar_mesher.md` |
+| `test_curves.py::test_cu5_elliptic_hole` (2 durum) | analytic | stress at an elliptic hole in a wide plate, exact 5 | 5.007 | `docs/foundations/prereg/GA8_curves.md` |
+| `test_curves.py::test_cu2_order_of_the_distance` | analytic | order in which arcs approach an ellipse (theory: 3), finest pair | 3.03 | `docs/foundations/prereg/GA8_curves.md` |
+
+## filled_solids
+
+A solid that is joined and cut from shapes is filled with tetrahedra that fit together and follow its faces and edges, and a thick sphere made this way has the displacement of Lamé's solution.
+
+**VERIFIED in its scope** (`grounded`)
+
+- **Denklem:** isosurface stuffing on the body-centred lattice: dihedral angles from 9.32 to 161.64 degrees before the edges are drawn in; u_r = p a^3/(b^3 - a^3) ((1 - 2 nu) r + (1 + nu) b^3/(2 r^2))/E (`docs/foundations/prereg/GA3_solid_meshes.md`)
+- **Kaynak:** F. Labelle, J. R. Shewchuk (2007), parts read: lattice, thresholds, parity rule
+- **Kabuller:** walls at least one cell thick
+- **Kod:** `toporlogy.fem.mesh.stuffing:tetrahedra`, `toporlogy.fem.mesh.creases`, `toporlogy.solids`
+- **Gösterildiği yer:** T4 and T10 on a uniform lattice; faces, round edges and corners of 40 degrees or more
+- **Göstermediği:** The bounds of the angles next to drawn edges (smallest measured: 6.5 degrees). In one of twelve bodies two of about 270 crossing element edges were left. Walls thinner than a cell get holes; a mesh that lost a tenth of the volume is refused.
+
+| Test | Tür | Ne karşılaştırılıyor | Sayı | Kayıt |
+|:---|:---|:---|---:|:---|
+| `test_solid_meshes.py::test_sm4_random_bodies` (6 durum) | analytic | 60 random bodies without drawn edges: cells fit together, boundary nodes on the surface, smallest dihedral angle allowed by the theorem, degrees | 9.32 | `docs/foundations/prereg/GA3_solid_meshes.md` |
+| `test_solid_meshes.py::test_sm6_thick_sphere` | analytic | displacement of a thick sphere under pressure with five T10 through the wall, per cent | 0.2 | `docs/foundations/prereg/GA3_solid_meshes.md` |
+| `test_solid_meshes.py::test_sm11_sharp_edges` (2 durum) | analytic | facets that lie on a plane face of the body, per cent, at least | 98.5 | `docs/foundations/prereg/GA3_solid_meshes.md` |
+
+## public_benchmarks
+
+Analysis files reach the published values of four NAFEMS benchmarks for stresses and natural frequencies, and the converged values that another code gives for them.
+
+**VERIFIED in its scope** (`grounded`)
+
+- **Denklem:** LE1, LE10, LE11: a stress at a point; FV32: six frequencies (`docs/foundations/prereg/GA10_benchmarks.md`)
+- **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı
+- **Kabuller:** the statements of the benchmarks as other programs publish them; the NAFEMS document was not available
+- **Kod:** `toporlogy.execution.analyse:run_analysis`, `toporlogy.configuration.analysis:read_analysis`, `toporlogy.fem.mesh.model:ElasticModel`
+- **Gösterildiği yer:** one mesh for each file, LE1 refined by the estimated error
+- **Göstermediği:** LE10 is 1.8 % away on the mesh of the file. The target of LE11 is itself 0.6 % away from the converged value. Benchmarks for plasticity, contact and shells.
+
+| Test | Tür | Ne karşılaştırılıyor | Sayı | Kayıt |
+|:---|:---|:---|---:|:---|
+| `test_fe_benchmarks.py::test_bm1_to_bm4_nafems_stress_and_temperature` (3 durum) | published | stress of LE1 in MPa (target 92.7) | 92.61 | `docs/foundations/prereg/GA10_benchmarks.md` |
+| `test_fe_benchmarks.py::test_bm5_nafems_frequencies` | published | first frequency of FV32 in Hz (target 44.623) | 44.618 | `docs/foundations/prereg/GA10_benchmarks.md` |
+| `test_fe_benchmarks.py::test_bm6_references_by_ngsolve` (4 durum) | external_solver | NGSolve with cells of high order: stress of LE1 in MPa | 92.658 | `docs/foundations/prereg/GA10_benchmarks.md` |
+
+## heat_in_parts
+
+Steady conduction with held temperatures, convection, heat flows and sources on a general mesh gives exact and independent solutions, a balance of the heat, and the stresses of a hot part.
+
+**VERIFIED in its scope** (`grounded`)
+
+- **Denklem:** -div(k grad T) = s, k dT/dn = q + h (T_air - T); strain alpha (T - T_ref) (`docs/foundations/prereg/GA9_heat_and_fields.md`)
+- **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı
+- **Kabuller:** steady state; k, h and alpha do not depend on the temperature
+- **Kod:** `toporlogy.fem.mesh.heat_model:HeatModel`, `toporlogy.fem.mesh.problem:HeatProblem`
+- **Gösterildiği yer:** T3, T6, Q4, Q9, T10; plane and solid parts
+- **Göstermediği:** Radiation, melting, transients in this path. Convection differs by 9e-4 from CalculiX, which integrates it with three points per face.
+
+| Test | Tür | Ne karşılaştırılıyor | Sayı | Kayıt |
+|:---|:---|:---|---:|:---|
+| `test_heat_analysis.py::test_he1_convection_from_a_plate` (4 durum) | analytic | temperature of NAFEMS T4 with T6; the exact series gives 18.2538 | 18.2536 | `docs/foundations/prereg/GA9_heat_and_fields.md` |
+| `test_heat_analysis.py::test_he2_error_estimate_and_order` | analytic | order of the error of the heat flux in a pipe with T6 (theory: 2) | 2.09 | `docs/foundations/prereg/GA9_heat_and_fields.md` |
+| `test_heat_analysis.py::test_he4_thermal_stress_of_a_pipe` | analytic | hoop stress of a hot pipe against the closed formula, per cent of the largest | 0.2 | `docs/foundations/prereg/GA9_heat_and_fields.md` |
+| `test_fe_benchmarks.py::test_bm7_heat_in_calculix` (2 durum) | external_solver | temperatures against CalculiX on the same irregular mesh, relative | 2.5e-7 | `docs/foundations/prereg/GA10_benchmarks.md` |

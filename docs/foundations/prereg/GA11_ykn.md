@@ -38,3 +38,22 @@ The library kept its own table of claims and could export it as notes; YKN could
 | YK8 | `ykn test` over all claims, together with the environment for NEML: every claim shown | 42 of 42 | they are confirmed in this repository's own way; a difference would be a defect of one of the two |
 
 YK8 is a run of the command, not a test function; its output is kept in `docs/olcumler/ga11_ykn_test.txt`.
+
+## Result (2026-12-26)
+
+First run: all 9 tests; log `docs/olcumler/ga11_ilk_kosu.txt`. Much of it had been tried by hand while the bridge was written, so this is no surprise.
+
+| ID | Result |
+|---|---|
+| YK1, YK2, YK3 | passed; 42 contracts, 334 entries of the bibliography, none twice |
+| YK4 | YKN reads everything without a complaint; the small project goes from shown to open to contradicted and back |
+| YK5 | closed formulas to 1e-9; the slopes of the finite element stresses of the hot and the turning pipe within 1 % |
+| YK6 | the exponent of `spin_verdict` is the one that YKN derives |
+| YK7 | passed |
+| **YK8** | `ykn test`, all claims in one environment (Python 3.11, NumPy 1.26.4, SciPy 1.12.0, torch 2.2.2, with NEML, pyfe3d, scikit-fem, CalculiX and NGSolve): **293 tests passed, 42 of 42 claims shown**, 21 minutes on one busy core; output `docs/olcumler/ga11_ykn_test.txt` |
+
+The claims of the library were confirmed with the reports of the same run; both ways agree. One claim was added while writing (`filled_solids`, 42 instead of 41) and one check later (`test_fu2_bond_over_part_of_a_face` for `part_analysis`).
+
+**What YKN is used for beyond that:** it changed 209 single operators and numbers in the new formulas and showed where the tests did not notice ([GA13](GA13_found_by_use.md), [record](../../olcumler/ga13_degisen_formuller.txt)).
+
+**NOT VERIFIED:** the bibliography against Crossref (`ykn refs verify --online`), the CI job on GitHub. The sentences of the claims have not been confirmed by a person.

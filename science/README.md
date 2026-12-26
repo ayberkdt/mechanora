@@ -11,7 +11,7 @@ These files are for [YKN](https://github.com/ayberkdt/YKN), which runs the tests
 ```bash
 pip install "ykn @ git+https://github.com/ayberkdt/YKN"
 
-ykn test                                    # run the tests of all claims (about a quarter of an hour), then the verdicts
+ykn test                                    # run the tests of all claims (about 20 minutes), then the verdicts
 ykn test -- tests/toporlogy/test_curves.py  # only some of them
 ykn verification coverage                   # which checks are open, without running anything
 ykn verification gaps --claim "toporlogy.claims.drawn_meshes#main"

@@ -1,0 +1,104 @@
+........................................................................ [ 24%]
+........................................................................ [ 49%]
+........................................................................ [ 73%]
+........................................................................ [ 98%]
+.....                                                                    [100%]
+=============================== warnings summary ===============================
+tests/toporlogy/test_imperfect_panel.py::test_ip2_the_panel_by_two_codes
+  /home/claude/run_tree/tests/toporlogy/test_imperfect_panel.py:93: ValidityWarning: the surface turns by 11 degrees: the theory of moderate rotations is left
+    r = imperfect_panel(*cp.study_of(p, half, core), 0, 0.5, upto=float(old["f"][-1]), steps=20, stop="all")
+
+tests/toporlogy/test_mesh_verification.py: 286 warnings
+  /home/claude/venv311/lib/python3.11/site-packages/skfem/element/discrete_field.py:77: DeprecationWarning: Writing 'u.value' is unnecessary and can be replaced by 'u'.
+    warn("Writing 'u.value' is unnecessary "
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     VERIFIED      4 passed
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix VERIFIED      6 passed
+ngsolve  VERIFIED      4 passed
+============================= slowest 15 durations =============================
+179.10s setup    tests/toporlogy/test_dcb_separation.py::test_DCL03_propagation_against_lefm
+151.44s call     tests/toporlogy/test_whole_plies.py::test_wp2_against_every_sequence
+135.09s call     tests/toporlogy/test_periodic_waves.py::test_bw6_a_gap_for_all_waves
+77.21s call     tests/toporlogy/test_cohesive_mode_history.py::test_cm6_mixed_mode_bending_follows_fracture_mechanics
+48.61s call     tests/toporlogy/test_imperfections.py::test_ko3_two_modes_together
+36.74s call     tests/toporlogy/test_ply_damage.py::test_pd10_a_second_laminate_and_laboratory
+28.71s call     tests/toporlogy/test_laminate_optimization.py::test_lo5_finite_elements_against_all_sequences
+23.31s call     tests/toporlogy/test_cohesive_mode_history.py::test_cm5b_energy_of_a_full_separation_by_quadrature
+21.43s call     tests/toporlogy/test_imperfections.py::test_ko8_random_and_measured_shapes
+21.25s call     tests/toporlogy/test_laminate_optimization.py::test_lo3_the_best_of_43_million_sequences[2.0-695781.3]
+15.59s call     tests/toporlogy/test_ply_damage.py::test_pd1_energy_per_crack_area_does_not_depend_on_the_band[fibre_compression]
+15.46s call     tests/toporlogy/test_band_design.py::test_bd6_the_highest_frequency_is_not_the_best_design
+15.14s call     tests/toporlogy/test_laminate_optimization.py::test_lo3_the_best_of_43_million_sequences[1.0-242823.1]
+14.96s call     tests/toporlogy/test_ply_damage.py::test_pd1_energy_per_crack_area_does_not_depend_on_the_band[matrix_compression]
+14.74s call     tests/toporlogy/test_rigid_motion.py::test_dr4_integrators_order_and_constants
+293 passed, 6850 deselected, 287 warnings in 1239.31s (0:20:39)
+
+Shown (42)
+  A few modes and the static answer of the others give the motion of a structure on moving
+  supports as all modes do, for harmonic, random and transient motion.
+    Shown in all 4 cases, check = test_base_motion.py::test_bm1_spectrum_of_two_pulses,
+    test_base_motion.py::test_bm5_frequency_response_with_few_modes,
+    test_base_motion.py::test_bm7_shock_of_the_panel[0.011] or
+    test_base_motion.py::test_bm7_shock_of_the_panel[0.002].
+    [toporlogy.claims.base_motion#main]
+  The implicit update of the Chaboche law solves the backward Euler equations of the law and
+  returns their derivative.
+    Shown in all 5 cases, check =
+    test_neml_crosscheck.py::test_nl1_to_nl3_same_steps_same_stress[Chaboche: monotonic],
+    test_neml_crosscheck.py::test_nl1_to_nl3_same_steps_same_stress[Chaboche: cyclic],
+    test_neml_crosscheck.py::test_nl1_to_nl3_same_steps_same_stress[Chaboche:
+    non-proportional],
+    test_neml_crosscheck.py::test_nl1_to_nl3_same_steps_same_stress[Chaboche: tension and
+    torsion out of phase] or test_conformance.py::test_cf1_law_conforms[Chaboche].
+    [toporlogy.claims.chaboche_update#main]
+  No natural mode below a frequency is missed, repeated ones included, and every computed
+  eigenvalue comes with a bound that holds.
+    Shown in all 3 cases, check = test_eigen_count.py::test_de1_counts,
+    test_eigen_count.py::test_de6_bounds_hold or
+    test_modal_analysis.py::test_da3_nafems_fv32[Q9].  [toporlogy.claims.counted_modes#main]
+  The gradient of a compliance after creep includes the history of the creep strain.
+    Shown in all 4 cases, check = test_creep_topology.py::test_co3_gradient_matches_fd,
+    test_creep_topology.py::test_co2_forward_equals_history_fem[1.0],
+    test_creep_topology.py::test_co2_forward_equals_history_fem[0.4] or
+    test_creep_topology.py::test_co4b_detached_history_strong_creep_posthoc.
+    [toporlogy.claims.creep_gradient#main]
+  A cohesive layer reproduces linear elastic fracture mechanics while a delamination grows
+  in a double cantilever beam.
+    Shown in both cases, check = test_dcb_separation.py::test_DCL03_propagation_against_lefm
+    or test_dcb_separation.py::test_DCL04_energy_with_exact_dissipation.
+    [toporlogy.claims.delamination_dcb#main]
+  The energy that a thin delamination releases under compression stays below a bound that is
+  the same for every size and shape.
+    Shown in all 4 cases, check = test_sublaminate.py::test_dg1_exact_sizes,
+    test_sublaminate.py::test_dg3_straight_blister,
+    test_sublaminate.py::test_dg4_released_energy_against_a_direct_maximum or
+    test_sublaminate.py::test_dg5_round_blister_far_beyond_buckling.
+    [toporlogy.claims.delamination_growth#main]
+  With the toughness of the present mode ratio, a cohesive layer follows fracture mechanics
+  while a delamination grows in mixed-mode bending.
+    Shown in all 10 cases, check =
+    test_cohesive_mode_history.py::test_cm6_mixed_mode_bending_follows_fracture_mechanics,
+    test_cohesive_mode_history.py::test_cm5b_energy_of_a_full_separation_by_quadrature,
+    test_cohesive_mode_history.py::test_cm9a_crack_closure_against_the_compliance[Q9-dcb-None],
+    test_cohesive_mode_history.py::test_cm9a_crack_closure_against_the_compliance[Q9-enf-None],
+    test_cohesive_mode_history.py::test_cm9a_crack_closure_against_the_compliance[Q9-mmb-0.45]
+    or 5 more.  [toporlogy.claims.delamination_mixed_mode#main]
+  A gradient of a load history is refused when the path jumps inside a step, and one next to
+  a switch of the law is marked as one-sided.
+    Shown in all 8 cases, check = test_events.py::test_ev2_six_events,
+    test_events.py::test_ev5_no_derivative_through_a_jump,
+    test_events.py::test_ev6_continuous_paths_pass[one step far into the plastic range],
+    test_events.py::test_ev6_continuous_paths_pass[to the collapse load and back],
+    test_events.py::test_ev6_continuous_paths_pass[full reversals in one step] or 3 more.
+    [toporlogy.claims.derivative_events#main]
+  ... and 34 more: ykn verification coverage
+
+ykn graph    draws what rests on what
+EXIT 0
