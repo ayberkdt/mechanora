@@ -31,6 +31,9 @@ sign.
 **Another place.** The work of a second load p on the motion has the weights f_jp_j/λ_j of both signs. It is the
 difference of two responses, 4τH_fp = H_{f+τp} − H_{f−τp}, and |H_fp|² ≤ (Σ_j f_j²|h_j|/λ_j)(Σ_j p_j²|h_j|/λ_j).
 
+**A moving base** is the load −ρ·(its acceleration); the acceleration at a place is that of the base minus ω²H, a
+polygon moved by a number.
+
 **Scatter of the modulus** as in :func:`~toporlogy.fem.resonance.scattered_peak`.
 
 **Limits.** Forces constant in a pixel or on a side of the box; damping the same for all modes; what is bounded is the
@@ -46,7 +49,8 @@ from typing import Any
 
 import numpy as np
 
-from toporlogy.fem.pixel_structure import PixelStructure
+from toporlogy.core.domain import Domain
+from toporlogy.fem.pixel_structure import PixelStructure, box_sides
 from toporlogy.fem.resonance import ORDERS, over_scatter
 from toporlogy.solvers.moment_bounds import MomentBounds
 from toporlogy.solvers.phase_cover import PhaseFamily
@@ -67,8 +71,28 @@ class PixelLoad:
     body: Any = None
     base: Any = None
 
-    def _entries(self, part: PixelStructure, F: PhaseFamily, degree: int) -> np.ndarray:
-        """(unknowns,): the load on the moments (``degree`` 0) or on the nodes of conforming elements."""
+    @classmethod
+    def patch(cls, domain: Domain, solid: Any, nodes: Any, force: Any) -> PixelLoad:
+        """The total ``force`` (d,) spread evenly over the pixel sides on the box with all nodes among ``nodes``."""
+        on = np.asarray(solid, bool).reshape(domain.shape) & domain.active
+        sides = box_sides(domain, on, nodes)
+        count = sum(int(m.sum()) for _, _, m in sides)
+        if not count:
+            raise ValueError("no side of a solid pixel on the box has all its nodes in the patch")
+        t = np.asarray(force, float) / (count * domain.h ** (domain.dim - 1))
+        return cls(sides=[(a, e, t, m) for a, e, m in sides])
+
+    def _total(self, part: PixelStructure) -> np.ndarray:
+        """(components,): sum of the forces, from the moments of degree zero."""
+        F, m = part.bounding(1e-12), part.medium
+        f, nt = self._entries(part, F, 0, True), m.ncomp
+        first = [0, *((m.dim + 1) * nt + k * m.dim * nt for k in range(2 * m.dim))]                # of degree zero
+        rows = [f[:, a:a + nt] for a in first]
+        return np.asarray(sum(v.sum(axis=0) for v in rows))
+
+    def _entries(self, part: PixelStructure, F: PhaseFamily, degree: int, each: bool = False) -> np.ndarray:
+        """(unknowns,): the load on the moments (``degree`` 0) or on the nodes of conforming elements; ``each``: pixel
+        by pixel, with what goes into the supports."""
         m, off = part.medium, part._gone[id(F)]
         n, nt, pixels, on = np.array(m.E.shape), m.ncomp, m._pixels(), len(m._on)
         sides = np.linalg.norm(m.sides, axis=1)
@@ -100,6 +124,8 @@ class PixelLoad:
                 out[np.ix_(hit, np.arange(first, first + nt))] += area * t
             else:
                 out[hit] += area * (_means(m.dim, degree, axis, end)[:, None] * t).ravel()
+        if each:
+            return out
         out[off] = 0.0
         return np.asarray(F._gather @ out.ravel())
 
@@ -172,7 +198,8 @@ def part_peak(part: PixelStructure, load: PixelLoad, lo: float, hi: float, loss:
               scatter: tuple[float, float] = (1.0, 1.0), rtol: float = 0.02, points: int = 4) -> PartPeak:
     """Bounds of the largest ωⁿ|H(ω)|, ``lo`` ≤ ω ≤ ``hi``, n = 0, 1, 2 for ``kind`` displacement, velocity,
     acceleration, H the work of ``load`` (or of ``place``) on the motion under ``load``, with a loss factor ``loss`` or
-    a damping ``ratio`` of all modes, for all multiples of the modulus in ``scatter``. ``points``: solutions on each
+    a damping ``ratio`` of all modes, for all multiples of the modulus in ``scatter``. With a moving base and a
+    ``place``, the acceleration is the absolute one, supports included. ``points``: solutions on each
     side of a resonance; the work stops when the bounds are within ``rtol`` or halving a piece gains nothing."""
     if kind not in ORDERS:
         raise ValueError(f"kind: one of {sorted(ORDERS)}")
@@ -186,7 +213,10 @@ def part_peak(part: PixelStructure, load: PixelLoad, lo: float, hi: float, loss:
         raise ValueError("scatter: two multiples of the modulus around 1, the smaller one first")
     h = _Damped(loss, ratio)
     known = _Known(part, [load] if place is None else [load, place], (lo / math.sqrt(b), hi / math.sqrt(a)), points)
-    found = over_scatter(lambda c, d, n: known.peak(h, c, d, n, rtol), lo, hi, (a, b), ORDERS[kind])
+    rest = 0.0
+    if kind == "acceleration" and place is not None and load.base is not None:
+        rest = float(place._total(part) @ np.asarray(load.base, float).ravel())
+    found = over_scatter(lambda c, d, n: known.peak(h, c, d, n, rtol, rest), lo, hi, (a, b), ORDERS[kind])
     c, p, s = max(found, key=lambda v: v[0] * v[1].upper)
     s = min(max(s if math.isfinite(s) else lo * lo / (p.piece[0] * p.piece[1]), a), b)
     return PartPeak(max(v[0] * v[1].lower for v in found), c * p.upper, p.piece, p.frequencies, p.points, s)
@@ -308,8 +338,8 @@ class _Known:
                  for k in range(min(len(self.G), 2))]
         return math.sqrt(every[0] * every[-1])
 
-    def polygon(self, h: _Damped, a: float, b: float, n: int) -> tuple[float, float]:
-        """(least, largest) |x| of a polygon that contains sⁿᐟ²H for a ≤ s ≤ b."""
+    def polygon(self, h: _Damped, a: float, b: float, n: int, rest: float = 0.0) -> tuple[float, float]:
+        """(least, largest) |x − rest| of a polygon that contains sⁿᐟ²H for a ≤ s ≤ b."""
         far = []
         for angle in _ANGLES:
             total = 0.0
@@ -318,7 +348,7 @@ class _Known:
                 total += abs(factor) * self._integral(
                     k, lambda i, t, g=turn: h.turned(t, a, b, n, g, b * self.parts[i][1]),
                     lambda i, p, q, g=turn: h.bend(p, q, a, b, n, h._line(g, b * self.parts[i][1])))
-            far.append(total)
+            far.append(total - rest * math.cos(angle))
         d, out = 2.0 * math.pi / len(far), 0.0
         for v, w in zip(far, far[1:] + far[:1], strict=True):                           # between two neighbours
             out = max(out, min(v, w / math.cos(d)), min(w, v / math.cos(d)))
@@ -335,14 +365,15 @@ class _Known:
                 out = max(out, W / p * h.at_resonance * l ** (0.5 * n))
         return out
 
-    def peak(self, h: _Damped, lo: float, hi: float, n: int, rtol: float) -> PartPeak:
-        a, b = lo * lo, hi * hi
-        least = max(self.reached(h, a, b, n), *(self.polygon(h, v, v, n)[0] for v in (a, b)))
+    def peak(self, h: _Damped, lo: float, hi: float, n: int, rtol: float, rest: float = 0.0) -> PartPeak:
+        """Largest |ωⁿH − ``rest``|: −ω²H is the relative acceleration, ``rest`` that of the supports."""
+        a, b, more = lo * lo, hi * hi, abs(rest)
+        least = max(self.reached(h, a, b, n) - more, *(self.polygon(h, v, v, n, rest)[0] for v in (a, b)))
         cuts, wide = {a, b}, 3.0 / h.at_resonance
         for l, u, _ in self.groups[:-1]:
             cuts |= {v for v in (l * (1.0 - wide), u * (1.0 + wide)) if a < v < b}
         at = sorted(cuts)
-        pieces = [(self.above(h, c, d, n), c, d, False) for c, d in zip(at[:-1], at[1:], strict=True)]
+        pieces = [(self.above(h, c, d, n) + more, c, d, False) for c, d in zip(at[:-1], at[1:], strict=True)]
         while True:
             pieces.sort()
             top, c, d, exact = pieces[-1]
@@ -350,9 +381,9 @@ class _Known:
                 break
             if exact:
                 m = math.sqrt(c * d)
-                pieces[-1:] = [(min(self.above(h, p, q, n), top), p, q, False) for p, q in ((c, m), (m, d))]
+                pieces[-1:] = [(min(self.above(h, p, q, n) + more, top), p, q, False) for p, q in ((c, m), (m, d))]
             else:
-                near, far = self.polygon(h, c, d, n)
+                near, far = self.polygon(h, c, d, n, rest)
                 least, pieces[-1] = max(least, near), (min(top, far), c, d, True)
         top, c, d, _ = max(pieces)
         return PartPeak(least, top, (math.sqrt(c), math.sqrt(d)), self.frequencies, np.sqrt(self.x))

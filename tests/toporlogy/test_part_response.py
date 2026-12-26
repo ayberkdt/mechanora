@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import itertools
+import json
 import math
 from typing import Any
 
@@ -10,6 +11,8 @@ import pytest
 import scipy.sparse.linalg as spla
 
 import toporlogy.solvers.moment_bounds as mb
+from toporlogy.configuration.build import build_setup
+from toporlogy.configuration.registry import ConfigError
 from toporlogy.core.domain import Domain
 from toporlogy.fem.elements import D_iso, D_plane_strain, D_plane_stress
 from toporlogy.fem.modal import Modal
@@ -250,3 +253,68 @@ def test_pr8_refusals() -> None:
         y[i] = [(i + j) % 2 for j in range(4)]                                                               # the end hangs on corners
     with pytest.raises(ValueError, match="not held"):
         part_peak(PixelStructure(y, y, D_plane_stress(0.3), (2.0, 1.0), [(0, 0)]), PixelLoad(sides=[(0, 1, [0.0, 1.0])]), 0.1, 0.5, loss=0.1)
+
+
+# ---------------------------------------------------------------------------------------------------- moving base, meshes, study files
+def test_pr9_absolute_acceleration() -> None:
+    """The rod on a base that moves with a unit acceleration: at the end 1/cos(kL), k complex; with a scatter of the modulus as well."""
+    p, base, out = rod(16), PixelLoad(base=[1.0]), []
+    for a, b in ((0.3, 0.8), (0.5, 1.5), (1.2, 2.6), (2.2, 5.5)):
+        for scatter in ((1.0, 1.0), (0.85, 1.1)):
+            o = np.unique(np.r_[np.linspace(a, b, 4001), np.clip(np.outer([1, 3, 5], 1 + np.linspace(-0.04, 0.04, 2001)).ravel(), a, b)]) * FIRST
+            true = max(float(np.abs(WIDTH / np.cos(o * np.sqrt(RHO / (E * s * (1 + 0.02j))))).max()) for s in np.linspace(*scatter, 1 if scatter[0] == 1 else 41))
+            r = part_peak(p, base, a * FIRST, b * FIRST, loss=0.02, kind="acceleration", place=END, scatter=scatter)
+            out.append((a, b, scatter, r.lower / true - 1, r.upper / true - 1))
+            assert r.lower <= true * (1 + 1e-9) and true <= r.upper * (1 + 1e-9) and r.upper <= 1.05 * true
+    print("PR9 (band, scatter, lower / true - 1, upper / true - 1)", *out, sep="\n")
+
+
+def test_pr10_from_a_mesh() -> None:
+    """Supports, patches and thickness of a grid of elements: the same part as built by hand; what a continuum does not feel is refused."""
+    x = np.ones((8, 4))
+    x[3:5, 1:3] = 0.0
+    d = Domain((8, 4), 0.25, thickness=2.0)
+    y = np.asarray(d.node_coords())
+    feet = np.flatnonzero((y[:, 0] == 0) & ((y[:, 1] <= 0.25) | (y[:, 1] >= 0.75)))
+    C, fixed, end = D_plane_stress(0.3), d.dofs(feet), np.flatnonzero((y[:, 0] == 2) & (y[:, 1] >= 0.25) & (y[:, 1] <= 0.75))
+    p = PixelStructure.from_grid(d, x > 0, np.full(32, 1.0), np.full(32, 1.0), C, fixed)
+    q = PixelStructure(2 * x, 2 * x, C, (2.0, 1.0), [(0, 0, np.array([True, False, False, True]))])
+    v, w = PixelLoad.patch(d, x > 0, end, [0.0, 3.0]), PixelLoad(sides=[(0, 1, [0.0, 6.0], np.array([False, True, True, False]))])
+    a, b = (np.array([part_response(s, f, o) for o in (0.0, 0.2)]) for s, f in ((p, v), (q, w)))
+    print("PR10", a.tolist(), v._total(p))
+    assert np.array_equal(np.array(p.frequencies(3)), np.array(q.frequencies(3))) and np.allclose(a, b, rtol=1e-12) and np.allclose(v._total(p), [0.0, 3.0])
+    for bad, words in ((d.dofs([0]), "single nodes"), (d.dofs(feet, 0), "single nodes")):
+        with pytest.raises(ValueError, match=words):
+            PixelStructure.from_grid(d, x > 0, np.ones(32), np.ones(32), C, bad)
+    with pytest.raises(ValueError, match="filled in part"):
+        PixelStructure.from_grid(Domain((8, 4), 0.25, frac=np.where(x > 0, 0.5, 1.0)), x > 0, np.ones(32), np.ones(32), C, fixed)
+    with pytest.raises(ValueError, match="no side"):
+        PixelLoad.patch(d, x > 0, end[:1], [0.0, 1.0])
+
+
+def test_pr11_study_files(tmp_path: Any) -> None:
+    """``part: true`` in the steps modal_report and frequency_response: the numbers of a direct call, in the files; the limit is held against the
+    part; refusals."""
+    at_end, steps = {"type": "plane", "axis": "x", "at": "max"}, []
+    common = {"type": "frequency_response", "band": [0.004, 0.02], "watch_at": at_end, "watch": "y", "loss_factor": 0.03, "part": True}
+    steps += [{"type": "modal_report", "n_modes": 3, "part": True}, {**common, "force_at": at_end, "force": "y", "kind": "displacement"}, {**common, "base": "y", "limit": 1.0}]
+
+    def setup(post: list[dict[str, Any]]) -> Any:
+        return build_setup({"domain": {"type": "box", "shape": [16, 4], "h": 0.25}, "material": {"E0": 1.0, "nu": 0.3, "rho": 1.0},
+                            "supports": [{"type": "fixed", "where": {"type": "plane", "axis": "x", "at": "min"}}],
+                            "load_cases": [{"loads": [{"type": "force", "where": at_end, "force": [0.0, 1.0]}]}], "chain": [], "optimizer": "mma", "run": {"max_iter": 1},
+                            "objective": "compliance", "constraints": [{"response": "volume", "upper": 1.0}], "post": post})
+    s = setup(steps)
+    res = s.study.run(x0=np.ones(64), max_iter=1)
+    m, f, b = (step[1](res, s.study, tmp_path) for step in s.post)
+    x = np.ones((16, 4))
+    p, tip = PixelStructure(x, x, D_plane_stress(0.3), (4.0, 1.0), [(0, 0)]), PixelLoad(sides=[(0, 1, [0.0, 1.0])])
+    lo, hi = 0.004 * 2 * math.pi, 0.02 * 2 * math.pi
+    r, t = part_peak(p, tip, lo, hi, loss=0.03, place=tip), part_peak(p, PixelLoad(base=[0.0, 1.0]), lo, hi, loss=0.03, kind="acceleration", place=tip)
+    print("PR11", m["summary"], "|", f["summary"], "|", b["summary"])
+    assert np.allclose(np.array(m["part_hz"]).T * 2 * math.pi, p.frequencies(3)) and np.allclose([f["part"]["lower"], f["part"]["upper"]], [r.lower, r.upper], rtol=1e-9)
+    assert np.allclose([b["part"]["lower"], b["part"]["upper"]], [t.lower, t.upper], rtol=1e-9) and b["passed"] is False
+    assert json.loads((tmp_path / "frequency_response.json").read_text(encoding="utf-8"))["part"]["upper"] == b["part"]["upper"]
+    assert abs(f["upper"] / f["part"]["upper"] - 1) < 0.1 and f["part"]["lower"] <= f["part"]["upper"] <= 1.05 * f["part"]["lower"]
+    with pytest.raises((ConfigError, ValueError), match="loss factor only"):
+        setup([{**common, "base": "y", "alpha": 0.1}])

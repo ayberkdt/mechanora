@@ -27,10 +27,11 @@ from typing import Any
 
 import numpy as np
 
+from toporlogy.core.domain import Domain
 from toporlogy.fem.pixel_medium import PixelMedium, _conforming_element, _numbers
 from toporlogy.solvers.phase_cover import PhaseFamily
 
-__all__ = ["BandCheck", "PixelStructure"]
+__all__ = ["BandCheck", "PixelStructure", "box_sides"]
 
 
 @dataclass(frozen=True)
@@ -45,6 +46,27 @@ class BandCheck:
     def clear(self) -> bool:
         """No natural frequency of the part in the band, proven."""
         return self.low == self.high
+
+
+def _side_nodes(domain: Domain, axis: int, end: int) -> np.ndarray:
+    """(pixels of that side of the box, 2^(d−1)): the nodes of each pixel side."""
+    face = np.delete(np.array(domain.shape), axis)
+    i = np.stack([a.ravel() for a in np.meshgrid(*map(np.arange, face), indexing="ij")], axis=1)
+    corners = np.array(list(itertools.product((0, 1), repeat=domain.dim - 1)))
+    ijk = np.insert(i[:, None] + corners, axis, end * domain.shape[axis], axis=2)
+    return np.asarray(domain.node_number(ijk)).reshape(*face, -1)
+
+
+def box_sides(domain: Domain, solid: np.ndarray, nodes: np.ndarray) -> list[tuple[int, int, np.ndarray]]:
+    """(axis, end, mask) of the sides of the box where solid pixels have all nodes of their side among ``nodes``."""
+    among = np.zeros(domain.nn, bool)
+    among[np.asarray(nodes, np.int64)] = True
+    out = []
+    for axis, end in itertools.product(range(domain.dim), (0, 1)):
+        mask = among[_side_nodes(domain, axis, end)].all(axis=-1) & np.take(solid, end * (domain.shape[axis] - 1), axis)
+        if mask.any():
+            out.append((axis, end, mask))
+    return out
 
 
 class PixelStructure:
@@ -74,6 +96,29 @@ class PixelStructure:
             self._held[there, 2 * axis + end] |= mask[tuple(np.delete(pixels[there], axis, axis=1).T)]
         self._families: dict[tuple[str, float], PhaseFamily] = {}
         self._gone: dict[int, np.ndarray] = {}                                       # unknowns that are held, by pencil
+
+    @classmethod
+    def from_grid(cls, domain: Domain, solid: Any, E: Any, rho: Any, law: Any, fixed: Any) -> PixelStructure:
+        """The part made of the ``solid`` elements (one entry each) of a :class:`~toporlogy.core.domain.Domain`, with
+        moduli ``E`` and densities ``rho`` of all elements and the ``fixed`` degrees of freedom of its mesh. The latter
+        have to be all components of all nodes of whole pixel sides on the box: a node that is held alone holds nothing
+        in a continuum. A thickness in the plane goes into the moduli and densities."""
+        on = np.asarray(solid, bool).reshape(domain.shape) & domain.active
+        if (domain.frac[on] != 1.0).any():
+            raise ValueError("elements that are filled in part are not pixels of one material")
+        held = np.zeros(domain.ndof, bool)
+        held[np.asarray(fixed, np.int64)] = True
+        by_node = held.reshape(-1, domain.dim)
+        sides = box_sides(domain, on, np.flatnonzero(by_node.all(axis=1)))
+        touched, covered = np.zeros(domain.nn, bool), np.zeros(domain.nn, bool)
+        touched[domain.edof[on.ravel()].ravel() // domain.dim] = True
+        for axis, end, mask in sides:
+            covered[_side_nodes(domain, axis, end)[mask]] = True
+        if (by_node.any(axis=1) & touched & ~covered).any():
+            raise ValueError("supports of single nodes or components do not hold a continuum: all components on whole "
+                             "sides of pixels on the box are required")
+        E, rho = (np.where(on, np.asarray(v, float).reshape(domain.shape), 0.0) * domain.thickness for v in (E, rho))
+        return cls(E, rho, law, np.array(domain.shape) * domain.h, sides)
 
     # ------------------------------------------------------------------------------------------------ pencils
     def _family(self, K: np.ndarray, M: np.ndarray, dofs: np.ndarray, off: np.ndarray) -> PhaseFamily:

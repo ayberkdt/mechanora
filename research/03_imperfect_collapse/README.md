@@ -5,7 +5,7 @@
 ## What is there (DY21)
 
 * The collapse load of a structure with a given deviation, its derivatives with respect to the shape and the widths, and the worst deviation of a given size.
-* The distribution of the collapse load for a random field of deviations (root mean square and correlation length given), from an energy of a few modes, compared with the whole solid (0.7 % rms); a measurement of the shape narrows it.
+* The distribution of the collapse load for a random field of deviations (root mean square and correlation length given), from an energy of a few modes, compared with the whole solid (0.07 % rms where the change of the critical load is taken along, 0.8 % where not); a measurement of the shape narrows it.
 * One example, an arch: the design for the linear critical load promises 13.1 % more and carries 2.8 % less than equal widths; the design for the load that is carried gains 7.7 to 9.6 %.
 
 ## What others have
