@@ -69,7 +69,7 @@ def e3() -> list[dict[str, Any]]:
             lam = old.lowest(p, n + 1, 3.0, tol=1e-6).lam
             kappa = e.k1 / M ** 2 * float((rho[solid] / E[solid]).max())
             d = Domain((M, M), 1.0 / M)
-            q4 = PeriodicCell.from_grid(d, np.where(solid, E, 1e-6), np.where(solid, rho, 1e-9), 0.3)
+            q4 = PeriodicCell.from_grid(d, np.where(solid, E, 1e-6).ravel(), np.where(solid, rho, 1e-9).ravel(), 0.3)
             w = q4.bands(p, n + 1).omega[:n + 1]
             out.append({"medium": name, "pixels": M, "phases": p.tolist(), "from above": up.tolist(),
                         "present bound": low.tolist(), "bilinear elements": w.tolist(),

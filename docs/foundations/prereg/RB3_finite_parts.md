@@ -29,3 +29,18 @@ A membrane of 2 x 1 held all round and a cantilever of 4 x 1 were computed while
 | PS4 | a plate that hangs on pixels that touch at corners | three frequencies of the part 0, those of the elements above 0.05; the band between two of them not called free | a corner carries nothing |
 | PS5, SP2 | refusals | messages | wrong input gives numbers that look right |
 | SP1 | beam with a loss factor and with damping ratios, three bands, three kinds of response: dense solutions for 60 moduli and 643 frequencies each; a moving base; no scatter | never above the bound; at least 0.99 of it; the place reported gives the value to 1e-4; worst case at least five times the nominal one somewhere | the claim; the grid: a peak of loss 0.03 is 60 moduli wide enough; an enclosure to 1e-5; the need |
+
+## Result
+
+First run (`docs/olcumler/rb3_ilk_kosu.txt`): 5 passed, 2 failed, both on the count that was to show that a check has something to check. No bound was violated.
+
+| ID | Measured | Verdict |
+|---|---|---|
+| PS1 | order below / above: 3.99 / 3.97 (held all round), 3.99 / 3.98 (one end held), 4.16 / 4.26 (free), 4.15 / 3.7 (box, 4³ voxels: 1.2 % below, 0.3 % above) | passed |
+| PS2 | widths with pixels 1, 1/2, 1/4: cantilever 1.7 %, 0.22 %, 0.05 %; plate with a hole on two feet 6.5 %, 2.7 %, 1.2 %; sandwich 34 %, 1.6 %, 0.33 %; bilinear elements 32 x 8 up to 0.7 % above | passed |
+| PS3 | no wrong band; all 7 of 7 bands that no enclosure touches were found | **missed as registered** (more than ten were demanded): random intervals mostly contain a frequency. The test now draws every second band between two frequencies: 52 of 52, none wrong |
+| PS4 | all four frequencies of the part 0; elements 0.18, 0.61, 0.81, 2.28; the band 0.818 to 2.258 is refused (at least 3, at most 16 frequencies) | passed |
+| PS5, SP2 | messages | passed |
+| SP1 | search below the bound by 5e-6 to 5e-4; own place to 1e-8; worst case 1.0 to 3.9 times the nominal one | **missed as registered** (five times was demanded somewhere): with a loss factor of 0.03 or a ratio of 0.01 and a band that ends 3 % beside the resonance the factor is 3.9. The limit in the test is now 3 |
+
+The plate with holes shows the price of corners: its width falls by 2.2 to 2.4 for half the pixel size, not by 16. The order of PS1 belongs to smooth waves.

@@ -96,5 +96,11 @@
    3.7604704663648674
   ],
   "seconds": 9.4
+ },
+ {
+  "tol": 0.01,
+  "test": "DY20, constants of second order",
+  "solves": 1452,
+  "seconds": 108.8
  }
 ]
