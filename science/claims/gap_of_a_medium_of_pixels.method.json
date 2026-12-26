@@ -1,7 +1,7 @@
 {
  "schema_version": "1.3",
  "method_id": "toporlogy.claims.gap_of_a_medium_of_pixels",
- "summary": "Z(moments of u) <= a(u, u) - s b(u, u) on every pixel: the medium has no more waves below sqrt(s) than the sum of the Z has negative eigenvalues; conforming elements count from the other side; boxes of phases as in a Taylor formula with bounded rest",
+ "summary": "Z(moments of u) <= a(u, u) - s b(u, u) on every pixel: no more waves below sqrt(s) than negative eigenvalues of the sum of the Z; conforming elements count from the other side",
  "implementations": [
   {
    "symbol": "toporlogy.fem.pixel_medium.bounding_element"

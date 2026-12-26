@@ -2252,7 +2252,7 @@
   {
    "id": "gap_of_a_medium_of_pixels",
    "statement": "The gap between two bands of a periodic medium made of pixels is enclosed for the medium itself, not for a mesh of it, and for all wave vectors.",
-   "equation": "Z(moments of u) <= a(u, u) - s b(u, u) on every pixel: the medium has no more waves below sqrt(s) than the sum of the Z has negative eigenvalues; conforming elements count from the other side; boxes of phases as in a Taylor formula with bounded rest",
+   "equation": "Z(moments of u) <= a(u, u) - s b(u, u) on every pixel: no more waves below sqrt(s) than negative eigenvalues of the sum of the Z; conforming elements count from the other side",
    "written_in": "research/01_certified_band_gaps/THEORY.md",
    "assumptions": [
     "linear, without losses",
@@ -2393,7 +2393,7 @@
   {
    "id": "response_of_a_part",
    "statement": "The natural frequencies of a part made of pixels and its largest response in a band of frequencies are enclosed for the part itself, not for a mesh of it.",
-   "equation": "f_c'(K_c - s M_c)^-1 f_c <= sum f_j^2 / (l_j - s) <= f_b'(K_b - s M_b)^-1 f_b where both pencils count the same frequencies below s; the damped response of a whole band from a linear programme over the unknown weights",
+   "equation": "f_c'(K_c - s M_c)^-1 f_c <= sum f_j^2 / (l_j - s) <= f_b'(K_b - s M_b)^-1 f_b where both count the same frequencies below s; a whole band by a linear programme over the f_j^2",
    "written_in": "research/02_certified_peaks/THEORY.md",
    "assumptions": [
     "linear",

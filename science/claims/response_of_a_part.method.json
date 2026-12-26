@@ -1,7 +1,7 @@
 {
  "schema_version": "1.3",
  "method_id": "toporlogy.claims.response_of_a_part",
- "summary": "f_c'(K_c - s M_c)^-1 f_c <= sum f_j^2 / (l_j - s) <= f_b'(K_b - s M_b)^-1 f_b where both pencils count the same frequencies below s; the damped response of a whole band from a linear programme over the unknown weights",
+ "summary": "f_c'(K_c - s M_c)^-1 f_c <= sum f_j^2 / (l_j - s) <= f_b'(K_b - s M_b)^-1 f_b where both count the same frequencies below s; a whole band by a linear programme over the f_j^2",
  "implementations": [
   {
    "symbol": "toporlogy.fem.pixel_structure.box_sides"

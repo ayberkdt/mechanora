@@ -855,9 +855,8 @@ CLAIMS: tuple[Claim, ...] = (
         "gap_of_a_medium_of_pixels",
         "The gap between two bands of a periodic medium made of pixels is enclosed for the medium itself, not for a "
         "mesh of it, and for all wave vectors.",
-        "Z(moments of u) <= a(u, u) - s b(u, u) on every pixel: the medium has no more waves below sqrt(s) than the "
-        "sum of the Z has negative eigenvalues; conforming elements count from the other side; boxes of phases as in "
-        "a Taylor formula with bounded rest",
+        "Z(moments of u) <= a(u, u) - s b(u, u) on every pixel: no more waves below sqrt(s) than negative eigenvalues "
+        "of the sum of the Z; conforming elements count from the other side",
         "research/01_certified_band_gaps/THEORY.md",
         ("linear, without losses", "constant materials in every pixel or voxel, or holes"),
         ("toporlogy.fem.pixel_medium", "toporlogy.solvers.phase_cover"),
@@ -906,9 +905,8 @@ CLAIMS: tuple[Claim, ...] = (
         "response_of_a_part",
         "The natural frequencies of a part made of pixels and its largest response in a band of frequencies are "
         "enclosed for the part itself, not for a mesh of it.",
-        "f_c'(K_c - s M_c)^-1 f_c <= sum f_j^2 / (l_j - s) <= f_b'(K_b - s M_b)^-1 f_b where both pencils count the "
-        "same frequencies below s; the damped response of a whole band from a linear programme over the unknown "
-        "weights",
+        "f_c'(K_c - s M_c)^-1 f_c <= sum f_j^2 / (l_j - s) <= f_b'(K_b - s M_b)^-1 f_b where both count the same "
+        "frequencies below s; a whole band by a linear programme over the f_j^2",
         "research/02_certified_peaks/THEORY.md",
         ("linear", "one loss factor or damping ratio for all modes", "supports and loads on whole sides of pixels"),
         ("toporlogy.fem.pixel_structure", "toporlogy.fem.pixel_response", "toporlogy.solvers.moment_bounds"),
@@ -1191,6 +1189,8 @@ def chain_defects(c: Claim, root: Path | None = None) -> list[str]:
     """Links that are missing, found without running anything. ``root``: a checkout, to look at records and tests."""
     links = ("statement", "equation", "written_in", "assumptions", "code", "evidence", "scope", "not_shown")
     out = [f"no {n}" for n in links if not getattr(c, n)]
+    if len(c.equation) > 200:
+        out.append(f"the equation has {len(c.equation)} characters: YKN takes 200")
     out += [f"gap: {g}" for g in c.gaps]
     for s in c.sources:
         if s.key not in REFERENCES:

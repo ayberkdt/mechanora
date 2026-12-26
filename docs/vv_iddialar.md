@@ -712,7 +712,7 @@ The gap between two bands of a periodic medium made of pixels is enclosed for th
 
 **VERIFIED in its scope** (`grounded`)
 
-- **Denklem:** Z(moments of u) <= a(u, u) - s b(u, u) on every pixel: the medium has no more waves below sqrt(s) than the sum of the Z has negative eigenvalues; conforming elements count from the other side; boxes of phases as in a Taylor formula with bounded rest (`research/01_certified_band_gaps/THEORY.md`)
+- **Denklem:** Z(moments of u) <= a(u, u) - s b(u, u) on every pixel: no more waves below sqrt(s) than negative eigenvalues of the sum of the Z; conforming elements count from the other side (`research/01_certified_band_gaps/THEORY.md`)
 - **Kaynak:** V. Hoang, M. Plum, C. Wieners (2009), parts read; C. Carstensen, A. Ern, S. Puttkammer (2021), abstract only
 - **Kabuller:** linear, without losses; constant materials in every pixel or voxel, or holes
 - **Kod:** `toporlogy.fem.pixel_medium`, `toporlogy.solvers.phase_cover`
@@ -752,7 +752,7 @@ The natural frequencies of a part made of pixels and its largest response in a b
 
 **VERIFIED in its scope** (`grounded`)
 
-- **Denklem:** f_c'(K_c - s M_c)^-1 f_c <= sum f_j^2 / (l_j - s) <= f_b'(K_b - s M_b)^-1 f_b where both pencils count the same frequencies below s; the damped response of a whole band from a linear programme over the unknown weights (`research/02_certified_peaks/THEORY.md`)
+- **Denklem:** f_c'(K_c - s M_c)^-1 f_c <= sum f_j^2 / (l_j - s) <= f_b'(K_b - s M_b)^-1 f_b where both count the same frequencies below s; a whole band by a linear programme over the f_j^2 (`research/02_certified_peaks/THEORY.md`)
 - **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı
 - **Kabuller:** linear; one loss factor or damping ratio for all modes; supports and loads on whole sides of pixels
 - **Kod:** `toporlogy.fem.pixel_structure`, `toporlogy.fem.pixel_response`, `toporlogy.solvers.moment_bounds`
