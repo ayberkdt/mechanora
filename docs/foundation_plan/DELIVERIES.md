@@ -44,5 +44,6 @@ Planın teslim şablonundaki ([DELIVERY_TEMPLATE](plan/03_EXECUTION/DELIVERY_TEM
 | G2 | C08 | [FD_C08_results](../foundations/prereg/FD_C08_results.md) | `988b4c0` → `4386fbd` | [ham kayıt](../olcumler/fd_c08_ilk_kosu.txt) | `test_result_files.py` | — | C08 PASS |
 | G2 | S04 T06 | [FD_S04_beyond](../foundations/prereg/FD_S04_beyond.md) | `67444dd` → `02d50d7` | [ham kayıt](../olcumler/fd_s04b_ilk_kosu.txt) | `test_beyond.py` | `test_bl8_the_point_after_the_branch`, `test_bl8_the_largest_load_with_one_half_wave` | S04 PASS; T06 PARTIAL |
 | G2 | F02 | [FD_F02_notches](../foundations/prereg/FD_F02_notches.md) | `7a61740` → `38682e7` | [ham kayıt](../olcumler/fd_f02_ilk_kosu.txt) | `test_notches.py` | `test_nt5_an_elliptic_hole[28-0.03]` | F02 PASS |
+| G2 | M06 | [FD_M06_records](../foundations/prereg/FD_M06_records.md) | `1676c42` → `b330a2f` | [ham kayıt](../olcumler/fd_m06_ilk_kosu.txt) | `test_material_records.py` | `test_mr18_the_same_part[1e-12]` | M06 PASS |
 
-Kabul ölçütü karşılanan işler (25 / 84): V01, C01, V02, C02, C03, M01, S01, S02, T01, V03, V04, C08, M04, F01, F02, L01, S04, S05, T02, T05, D03, D05, F04, D07, V07. Bunların bir bölümü bu daldan önce de karşılanıyordu; hangisi olduğu [AUDIT.md](AUDIT.md) içinde.
+Kabul ölçütü karşılanan işler (26 / 84): V01, C01, V02, C02, C03, M01, S01, S02, T01, V03, V04, C08, M04, M06, F01, F02, L01, S04, S05, T02, T05, D03, D05, F04, D07, V07. Bunların bir bölümü bu daldan önce de karşılanıyordu; hangisi olduğu [AUDIT.md](AUDIT.md) içinde.
