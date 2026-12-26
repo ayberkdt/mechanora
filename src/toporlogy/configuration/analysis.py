@@ -20,6 +20,20 @@ The file says what the part is, how it is meshed, what holds it, what loads it a
     solve: {error: 0.05, peak: 0.03}          # refine the mesh until the estimated errors are this small
     limits: [{stress: von_mises, upper: 355 MPa, safety: 1.5}]
 
+**Fields.** Pressure, traction, temperature and heat flux take ``field: "0.2 * (30 - z)"`` instead of a number: a
+formula of the place (:mod:`toporlogy.configuration.formulas`) in the units of the file.
+
+**Heat.** Steady conduction, alone or as a load. Faces that are not named are insulated::
+
+    material: {E: 210 GPa, nu: 0.3, alpha: 1.2e-5, k: 45 W/m/K}
+    heat:
+      boundaries:
+        - {type: temperature, where: left, value: 400 K}
+        - {type: convection, where: [top, right], h: 80 W/m^2/K, ambient: 293 K}
+        - {type: flux, where: bore, value: 2e4 W/m^2}
+      reference: 293 K                        # the temperature at which the part has no stress
+    loads: {hot: [{type: temperature, from: heat}]}
+
 **Places.** ``where`` is the name of a side, face or set, a list of names, or a mapping: ``{x: min}``, ``{y: 12.5}``,
 ``{z: [0, 5]}`` (all given conditions together) or ``{shape: {type: cylinder, …}}`` for the faces on the surface of a
 shape. Several parts: ``parts: {plate: {…}, pin: {…}}``; their sets are ``plate.left``, ``pin.bore`` and so on, their
@@ -41,11 +55,13 @@ from toporlogy.configuration import units as units_module
 from toporlogy.configuration.drawings import SIDES, lengths, read_mapping, read_outline, typed
 from toporlogy.configuration.drawings import param as _p
 from toporlogy.configuration.drawings import param_table as _table
+from toporlogy.configuration.formulas import Formula
 from toporlogy.configuration.registry import REGISTRY, BuildContext, ConfigError, Param, join, suggest
 from toporlogy.core import drawing as dr
 from toporlogy.fem.mesh.files import read_mesh, renamed
+from toporlogy.fem.mesh.heat_model import HeatModel
 from toporlogy.fem.mesh.mesh import Mesh, box, rectangle
-from toporlogy.fem.mesh.model import Elastic, ElasticModel, ModelError, cut_open, interface_facets
+from toporlogy.fem.mesh.model import Elastic, ElasticModel, ModelError, OnMesh, cut_open, interface_facets
 from toporlogy.fem.mesh.planar import SizeField, mesh_outline
 from toporlogy.fem.mesh.solid import SweepLayer, extrude, joined, revolve
 from toporlogy.fem.mesh.stuffing import tetrahedra
@@ -55,7 +71,7 @@ __all__ = ["Analysis", "ANALYSIS_KEYS", "TABLES", "place_text", "read_analysis",
 _L, _P = "length", "force/length^2"
 
 ANALYSIS_KEYS = ("name", "schema_version", "units", "part", "parts", "plane", "thickness", "mesh", "material",
-                 "materials", "points", "supports", "connections", "loads", "combinations", "solve", "modes",
+                 "materials", "points", "supports", "connections", "heat", "loads", "combinations", "solve", "modes",
                  "results", "limits", "output")
 
 
@@ -84,8 +100,8 @@ TABLES: dict[str, dict[str, dict[str, Param]]] = {
                        _p("shortening", None, float, _L), _p("case", None, str)),
     },
     "load": {
-        "pressure": _table(_p("where"), _p("value", ..., float, _P)),
-        "traction": _table(_p("where"), _p("value", ..., list, _P)),
+        "pressure": _table(_p("where"), _p("value", None, float, _P), _p("field", None, str)),
+        "traction": _table(_p("where"), _p("value", None, list, _P), _p("field", None, list)),
         "force": _table(_p("where"), _p("force", None, list, "force"), _p("moment", None, list, "force*length"),
                         _p("about", None, list, _L)),
         "hydrostatic": _table(_p("where"), _p("density", ..., float, "mass/length^3"), _p("level", ..., float, _L),
@@ -93,17 +109,32 @@ TABLES: dict[str, dict[str, dict[str, Param]]] = {
         "bearing": _table(_p("where"), _p("force", ..., list, "force")),
         "gravity": _table(_p("acceleration", ..., list, "length/time^2")),
         "spin": _table(_p("rate", ..., float, "1/time"), _p("axis", "z"), _p("point", None, list, _L)),
-        "temperature": _table(_p("change", ..., float, "temperature difference")),
+        "temperature": _table(_p("change", None, float, "temperature difference"), _p("field", None, str),
+                              _p("from", None, str)),
         "displacement": _table(_p("where"), _p("components", "all"), _p("value", ..., list, _L), _p("name", None, str)),
         "point": _table(_p("point", ..., str), _p("force", None, list, "force"),
                         _p("moment", None, list, "force*length")),
     },
+    "boundary": {
+        "temperature": _table(_p("where"), _p("value", None, float, "temperature"), _p("field", None, str),
+                              _p("name", None, str)),
+        "convection": _table(_p("where"), _p("h", ..., float, "power/length^2/temperature"),
+                             _p("ambient", ..., float, "temperature"), _p("name", None, str)),
+        "flux": _table(_p("where"), _p("value", None, float, "power/length^2"), _p("field", None, str),
+                       _p("name", None, str)),
+    },
 }
+ONE_OF = {"pressure": ("value", "field"), "traction": ("value", "field"), "temperature": ("change", "field", "from"),
+          "boundary temperature": ("value", "field"), "boundary flux": ("value", "field")}
+"""Entries that need exactly one of these keys."""
+_HEAT = _table(_p("boundaries", [], list), _p("source", None), _p("reference", None, float, "temperature"))
+_SOURCE = _table(_p("value", None, float, "power/length^3"), _p("field", None, str), _p("region", None, str))
 
 _MESH = _table(_p("size", None, float, _L), _p("element", None, str), _p("near", None), _p("growth", 0.3, float),
                _p("arc", None, float), _p("layers", 2.0, float), _p("min_angle", 28.0, float))
-_MATERIAL = _table(_p("E", ..., float, _P), _p("nu", ..., float), _p("rho", 0.0, float, "mass/length^3"),
-                   _p("alpha", 0.0, float, "1/temperature"), _p("yield", None, float, _P))
+_MATERIAL = _table(_p("E", None, float, _P), _p("nu", None, float), _p("rho", 0.0, float, "mass/length^3"),
+                   _p("alpha", 0.0, float, "1/temperature"), _p("yield", None, float, _P),
+                   _p("k", None, float, "power/length/temperature"))
 _POINT = _table(_p("where"), _p("at", None, list, _L), _p("rigid", True, bool))
 _SOLVE = _table(_p("method", "auto", str), _p("error", None, float), _p("peak", None, float), _p("rounds", 12, int),
                 _p("max_cells", 200_000, int))
@@ -115,6 +146,8 @@ _LIMITS = {
     "displacement": _table(_p("displacement", ..., str), _p("upper", ..., float, _L), _p("safety", 1.0, float),
                            _p("where", None), _p("cases", None, list)),
     "frequency": _table(_p("frequency", ..., int), _p("lower", ..., float, "1/time")),
+    "temperature": _table(_p("temperature", ..., str), _p("upper", None, float, "temperature"),
+                          _p("lower", None, float, "temperature"), _p("where", None)),
 }
 _RESULTS = {
     "displacement": _table(_p("displacement", ..., str), _p("where", None), _p("at", None, list, _L),
@@ -123,6 +156,8 @@ _RESULTS = {
                      _p("take", "max", str), _p("name", None, str)),
     "reaction": _table(_p("reaction", ..., str), _p("about", None, list, _L), _p("name", None, str)),
     "point": _table(_p("point", ..., str), _p("name", None, str)),
+    "temperature": _table(_p("temperature", ..., str), _p("where", None), _p("at", None, list, _L),
+                          _p("name", None, str)),
 }
 STRESSES = ("von_mises", "max_principal", "min_principal", "xx", "yy", "zz", "yz", "xz", "xy")
 COMPONENTS = ("size", "x", "y", "z")
@@ -244,10 +279,14 @@ class Analysis:
     def setup(self, mesh: Mesh) -> ElasticModel:
         """The model on a mesh: materials, supports, connections, loads."""
         s = self.spec
-        mats = {k: Elastic(E=v["E"], nu=v["nu"], rho=v["rho"], alpha=v["alpha"]) for k, v in s["materials"].items()}
+        only_heat = not self.is_elastic
+        mats = {k: Elastic(E=1.0, nu=0.0) if only_heat else
+                Elastic(E=v["E"], nu=v["nu"], rho=v["rho"], alpha=v["alpha"]) for k, v in s["materials"].items()}
         one = len(mats) == 1 and "" in mats
         m = ElasticModel(mesh, mats[""] if one else mats, plane=s["plane"], thickness=s["thickness"])
         step = "points"
+        if s["heat"] is not None:
+            m.heat = self.heat_model(mesh).solve()
         try:
             for name, p in s["points"].items():
                 step = f"points.{name}"
@@ -268,6 +307,36 @@ class Analysis:
                 for i, q in enumerate(loads):
                     step = f"loads.{case}.{i}"
                     self._load(m, q, case)
+        except (ModelError, ValueError) as e:
+            raise ConfigError(str(e), step) from e
+        return m
+
+    @property
+    def is_elastic(self) -> bool:
+        """There is something to solve for displacements."""
+        s = self.spec
+        return bool(s["loads"] or s["modes"]) or any(c["type"] == "bolt" for c in s["connections"])
+
+    def heat_model(self, mesh: Mesh) -> HeatModel:
+        """Conduction on a mesh, from the section ``heat``."""
+        s, step = self.spec, "heat"
+        k = {name: v["k"] for name, v in s["materials"].items()}
+        try:
+            m = HeatModel(mesh, k[""] if len(k) == 1 and "" in k else k, s["thickness"])
+            for i, b in enumerate(s["heat"]["boundaries"]):
+                step = f"heat.boundaries.{i}"
+                name = b["name"] or place_text(b["where"])
+                given = b.get("value") if b.get("field") is None else b["field"]
+                if b["type"] == "temperature":
+                    m.held(select(m, b["where"], False), given, name)
+                elif b["type"] == "convection":
+                    m.convection(select(m, b["where"], True), b["h"], b["ambient"], name)
+                else:
+                    m.flux(select(m, b["where"], True), given, name)
+            for i, q in enumerate(s["heat"]["source"]):
+                step = f"heat.source.{i}"
+                m.source(q["value"] if q["field"] is None else q["field"], q["region"],
+                         "source" if q["region"] is None else f"source in {q['region']}")
         except (ModelError, ValueError) as e:
             raise ConfigError(str(e), step) from e
         return m
@@ -295,7 +364,8 @@ class Analysis:
         elif kind == "spin":
             m.spin(q["rate"], q["axis"], q["point"], case=case)
         elif kind == "temperature":
-            m.temperature(q["change"], case=case)
+            m.temperature(m.heat.T - self.spec["heat"]["reference"] if q["from"] is not None else
+                          q["change"] if q["field"] is None else q["field"], case=case)
         elif kind == "point":
             m.load_remote(q["point"], q["force"], q["moment"], case=case)
         elif kind == "displacement":
@@ -305,9 +375,11 @@ class Analysis:
         else:
             f = select(m, q["where"], True)
             if kind == "pressure":
-                m.pressure(f, q["value"], case=case)
+                m.pressure(f, q["value"] if q["field"] is None else q["field"], case=case)
             elif kind == "traction":
-                m.traction(f, np.asarray(q["value"], float), case=case)
+                parts = q["field"]
+                m.traction(f, np.asarray(q["value"], float) if parts is None else
+                           lambda x: np.stack([p(x) for p in parts], axis=1), case=case)
             elif kind == "force":
                 m.force(f, q["force"], q["moment"], q["about"], case=case)
             elif kind == "hydrostatic":
@@ -332,7 +404,7 @@ def place_text(on: Any) -> str:
     return ", ".join(f"{k}: {v}" for k, v in on.items() if k != "tol") if isinstance(on, Mapping) else ""
 
 
-def select(model: ElasticModel, on: Any, faces: bool) -> Any:
+def select(model: OnMesh, on: Any, faces: bool) -> Any:
     """Facets (nf, 2) or, with ``faces`` False, nodes of a place (module notes)."""
     mesh = model.mesh
     if isinstance(on, str):
@@ -539,7 +611,26 @@ def _rest(raw: Mapping[str, Any], a: Analysis, errors: list[tuple[str, str]], co
         return v if isinstance(v, list) else [v]
 
     def entry(spec: Any, kind: str, path: str) -> dict[str, Any]:
-        return typed(spec, TABLES[kind], kind, path, errors)
+        out = typed(spec, TABLES[kind], kind, path, errors)
+        if not out or kind not in ("load", "boundary"):
+            return out
+        return formulas(out, ONE_OF.get(("boundary " if kind == "boundary" else "") + out["type"], ()), path)
+
+    def formulas(spec: dict[str, Any], keys: tuple[str, ...], path: str) -> dict[str, Any]:
+        given = [k for k in keys if spec.get(k) is not None]
+        if keys and len(given) != 1 and all(k in spec for k in keys):
+            errors.append((path, f"needs one of {', '.join(keys)}" + (f", got {' and '.join(given)}" if given else "")))
+        elif spec.get("field") is not None:
+            many = isinstance(spec["field"], list)
+            texts = spec["field"] if many else [spec["field"]]
+            try:
+                if many and len(texts) != dim:
+                    raise ConfigError(f"needs {dim} formulas, one for each direction", join(path, "field"))
+                f = [Formula(str(t), dim, join(path, "field")) for t in texts]
+                spec["field"] = f if many else f[0]
+            except ConfigError as e:
+                errors.extend(e.errors)
+        return spec
 
     def places(spec: dict[str, Any], path: str) -> dict[str, Any]:
         for k in ("where", "from", "to", "low", "high"):
@@ -564,8 +655,9 @@ def _rest(raw: Mapping[str, Any], a: Analysis, errors: list[tuple[str, str]], co
     for c in bolts:
         if c.get("case") and c["case"] not in out["loads"]:
             out["loads"][c["case"]] = []
-    if not out["loads"] and not bolts and not (raw.get("modes") or 0):
-        errors.append(("loads", "are missing (or modes: the number of natural frequencies)"))
+    if not out["loads"] and not bolts and not (raw.get("modes") or 0) and "heat" not in raw:
+        errors.append(("loads", "are missing (or modes: the number of natural frequencies, or heat)"))
+    out["heat"] = _heat(raw, out, entry, places, formulas, errors)
     cases = list(out["loads"]) or (["load"] if bolts else [])
     out["combinations"] = {}
     for name, f in (raw.get("combinations") or {}).items():
@@ -583,6 +675,8 @@ def _rest(raw: Mapping[str, Any], a: Analysis, errors: list[tuple[str, str]], co
     if out["solve"].get("error") is not None and a.parts and not a.can_refine:
         errors.append(("solve.error", "a mesh from a file, a rectangle or a box cannot be refined; without this key "
                        "the error is estimated only"))
+    if out["solve"].get("error") is not None and not out["loads"] and not bolts:
+        errors.append(("solve.error", "refines for stresses and needs loads"))
     if out["solve"].get("peak") is not None and out["solve"].get("error") is None:
         errors.append(("solve.peak", "needs solve.error as well"))
     n = raw.get("modes") or 0
@@ -591,6 +685,10 @@ def _rest(raw: Mapping[str, Any], a: Analysis, errors: list[tuple[str, str]], co
         errors.append(("modes", f"expected a number of natural frequencies, got {n!r}"))
     if out["modes"] and any(not m.get("rho") for m in out["materials"].values()):
         errors.append(("modes", "every material needs a density (rho)"))
+    if out["loads"] or bolts or out["modes"]:
+        for name, m in out["materials"].items():
+            at = f"materials.{name}" if name else "material"
+            errors += [(join(at, key), "is missing") for key in ("E", "nu") if key in m and m[key] is None]
     out["results"] = [places(_by_key(v, _RESULTS, f"results.{i}", errors), f"results.{i}")
                       for i, v in enumerate(entries("results"))]
     out["limits"] = [places(_by_key(v, _LIMITS, f"limits.{i}", errors), f"limits.{i}")
@@ -598,7 +696,15 @@ def _rest(raw: Mapping[str, Any], a: Analysis, errors: list[tuple[str, str]], co
     for key in ("results", "limits"):
         for i, v in enumerate(out[key]):
             path = f"{key}.{i}"
-            for word, options in (("stress", STRESSES), ("displacement", COMPONENTS), ("take", TAKES)):
+            kind = v.get("kind")
+            if kind == "temperature" and out["heat"] is None:
+                errors.append((path, "there is no section heat"))
+            if kind == "temperature" and key == "limits" and (v.get("upper") is None) == (v.get("lower") is None):
+                errors.append((path, "needs one of upper and lower"))
+            if kind in ("stress", "displacement", "reaction", "point") and not out["loads"] and not bolts:
+                errors.append((path, "there are no loads"))
+            for word, options in (("stress", STRESSES), ("displacement", COMPONENTS), ("take", TAKES),
+                                  ("temperature", TAKES)):
                 if word in v and v[word] not in options:
                     errors.append((join(path, word), f'"{v[word]}"{suggest(str(v[word]), options)}; there are '
                                    f"{', '.join(options)}"))
@@ -621,3 +727,36 @@ def _rest(raw: Mapping[str, Any], a: Analysis, errors: list[tuple[str, str]], co
                 errors.append((f"loads.{case}.{i}.point", f'no point "{q.get("point")}"'))
     out["output"] = read_mapping(raw.get("output") or {}, _OUTPUT, "output", errors)
     return out
+
+
+def _heat(raw: Mapping[str, Any], out: dict[str, Any], entry: Any, places: Any, formulas: Any,
+          errors: list[tuple[str, str]]) -> dict[str, Any] | None:
+    """The section ``heat``, and the loads that need it."""
+    wants = [f"loads.{case}.{i}.from" for case, items in out["loads"].items() for i, q in enumerate(items)
+             if q.get("from") is not None]
+    for case, items in out["loads"].items():
+        for i, q in enumerate(items):
+            if q.get("from") not in (None, "heat"):
+                errors.append((f"loads.{case}.{i}.from", f'expected heat, got "{q["from"]}"'))
+    if raw.get("heat") is None:
+        errors += [(p, "there is no section heat") for p in wants]
+        return None
+    h = read_mapping(raw["heat"], _HEAT, "heat", errors)
+    if not h:
+        return None
+    h["boundaries"] = [places(entry(v, "boundary", f"heat.boundaries.{i}"), f"heat.boundaries.{i}")
+                       for i, v in enumerate(h["boundaries"])]
+    given = h["source"]
+    given = [] if given is None else given if isinstance(given, list) else [given]
+    h["source"] = [formulas(read_mapping(v if isinstance(v, Mapping) else {"value": v}, _SOURCE, f"heat.source.{i}",
+                                         errors), ("value", "field"), f"heat.source.{i}") for i, v in enumerate(given)]
+    if not any(b.get("type") in ("temperature", "convection") for b in h["boundaries"]):
+        errors.append(("heat.boundaries", "need a temperature or a convection, else no temperature is defined"))
+    if wants and h.get("reference") is None:
+        errors.append(("heat.reference", "is missing: the temperature at which the part has no stress"))
+    if out["connections"]:
+        errors.append(("heat", "does not cross ties, bolts and cyclic faces yet; draw the parts as regions of one"))
+    for name, m in out["materials"].items():
+        if "k" in m and m["k"] is None:
+            errors.append((join(f"materials.{name}" if name else "material", "k"), "is missing: the conductivity"))
+    return h

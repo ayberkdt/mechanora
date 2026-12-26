@@ -51,7 +51,7 @@ from toporlogy.fem.mesh.problem import ElasticProblem, rigid_modes
 from toporlogy.fem.mesh.reference import get
 from toporlogy.solvers.amg import IterationError
 
-__all__ = ["Elastic", "ElasticModel", "ModelError", "ModelSolution", "cut_open", "interface_facets"]
+__all__ = ["Elastic", "ElasticModel", "ModelError", "ModelSolution", "OnMesh", "cut_open", "interface_facets"]
 
 Where = str | np.ndarray | Sequence[int] | Callable[[np.ndarray], np.ndarray]
 
@@ -112,45 +112,11 @@ class _Point:
 _ITERATE_2D, _ITERATE_3D = 600_000, 100_000
 
 
-class ElasticModel:
-    """See the module notes. ``materials`` is one :class:`Elastic` or a mapping from region to :class:`Elastic`."""
+class OnMesh:
+    """Faces and nodes of ``mesh`` by a name, by a function of the points, or as numbers."""
 
-    def __init__(self, mesh: Mesh, materials: Elastic | Mapping[str, Elastic], plane: str = "stress",
-                 thickness: float = 1.0, degree: int | None = None) -> None:
-        if plane not in ("stress", "strain"):
-            raise ModelError(f"plane: stress or strain, got {plane!r}")
-        self.mesh, self.plane, self.thickness, self.dim = mesh, plane, float(thickness), mesh.dim
-        table = {None: materials} if isinstance(materials, Elastic) else dict(materials)
-        cell = np.zeros(mesh.n_cells, np.int64)
-        self.materials: list[Elastic] = list(table.values())
-        if None not in table:
-            missing = [r for r in mesh.regions if r not in table]
-            extra = [r for r in table if r not in mesh.regions]
-            if extra:
-                raise ModelError(f"no region {extra[0]!r}; the mesh has {', '.join(mesh.regions) or 'none'}")
-            cell[:] = -1
-            for i, name in enumerate(table):
-                cell[mesh.region(str(name))] = i
-            if (cell < 0).any():
-                raise ModelError(f"{int((cell < 0).sum())} cell(s) without a material (regions without one: "
-                                 f"{', '.join(missing) or 'cells of no region'})")
-        self.material_of = cell
-        D = np.stack([m.matrix(self.dim, plane) for m in self.materials])
-        k = 3 if self.dim == 2 else 6
-        if D.shape[1:] != (k, k):
-            raise ModelError(f"D must be ({k}, {k}), got {D.shape[1:]}")
-        self.problem = ElasticProblem(mesh, D[0] if len(D) == 1 else D[cell], thickness, degree)
-        self.n = self.problem.ndof
-        self.n_total = self.n
-        self.rows: list[_Row] = []
-        self.points: dict[str, _Point] = {}
-        self.cases: dict[str, list[np.ndarray]] = {}
-        self.thermal: dict[str, np.ndarray] = {}                                # case → nodal temperature change
-        self.springs_K: list[sp.csr_matrix] = []
-        self.point_mass: list[tuple[int, np.ndarray]] = []
-        self.notes: list[str] = []
+    mesh: Mesh
 
-    # ------------------------------------------------------------------ places
     def facets(self, where: Where) -> np.ndarray:
         """(cell, facet) pairs on the boundary."""
         m = self.mesh
@@ -188,6 +154,46 @@ class ElasticModel:
         if not len(n):
             raise ModelError(f"the set {where if isinstance(where, str) else 'chosen'!r} is empty")
         return np.asarray(n)
+
+
+class ElasticModel(OnMesh):
+    """See the module notes. ``materials`` is one :class:`Elastic` or a mapping from region to :class:`Elastic`."""
+
+    def __init__(self, mesh: Mesh, materials: Elastic | Mapping[str, Elastic], plane: str = "stress",
+                 thickness: float = 1.0, degree: int | None = None) -> None:
+        if plane not in ("stress", "strain"):
+            raise ModelError(f"plane: stress or strain, got {plane!r}")
+        self.mesh, self.plane, self.thickness, self.dim = mesh, plane, float(thickness), mesh.dim
+        table = {None: materials} if isinstance(materials, Elastic) else dict(materials)
+        cell = np.zeros(mesh.n_cells, np.int64)
+        self.materials: list[Elastic] = list(table.values())
+        if None not in table:
+            missing = [r for r in mesh.regions if r not in table]
+            extra = [r for r in table if r not in mesh.regions]
+            if extra:
+                raise ModelError(f"no region {extra[0]!r}; the mesh has {', '.join(mesh.regions) or 'none'}")
+            cell[:] = -1
+            for i, name in enumerate(table):
+                cell[mesh.region(str(name))] = i
+            if (cell < 0).any():
+                raise ModelError(f"{int((cell < 0).sum())} cell(s) without a material (regions without one: "
+                                 f"{', '.join(missing) or 'cells of no region'})")
+        self.material_of = cell
+        D = np.stack([m.matrix(self.dim, plane) for m in self.materials])
+        k = 3 if self.dim == 2 else 6
+        if D.shape[1:] != (k, k):
+            raise ModelError(f"D must be ({k}, {k}), got {D.shape[1:]}")
+        self.problem = ElasticProblem(mesh, D[0] if len(D) == 1 else D[cell], thickness, degree)
+        self.n = self.problem.ndof
+        self.n_total = self.n
+        self.rows: list[_Row] = []
+        self.points: dict[str, _Point] = {}
+        self.cases: dict[str, list[np.ndarray]] = {}
+        self.thermal: dict[str, np.ndarray] = {}                                # case → nodal temperature change
+        self.springs_K: list[sp.csr_matrix] = []
+        self.point_mass: list[tuple[int, np.ndarray]] = []
+        self.notes: list[str] = []
+        self.heat: Any = None                         # the HeatSolution that its temperatures come from
 
     def _components(self, components: Any) -> list[int]:
         axes = "xyz"[:self.dim]

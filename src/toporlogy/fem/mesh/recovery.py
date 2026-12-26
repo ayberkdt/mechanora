@@ -39,7 +39,7 @@ from toporlogy.fem.mesh.reference import get
 from toporlogy.references import cite
 
 __all__ = ["Adapted", "AdaptStep", "ErrorEstimate", "RecoveredStress", "adapt", "estimate_error", "goal_error",
-           "local_spread", "recover_stress", "refined_sizes", "von_mises_of"]
+           "local_spread", "recover_stress", "refined_sizes", "smooth_field", "von_mises_of"]
 
 # degree of the rule whose points are the good ones for the stresses of an element
 _SAMPLES = {"T3": 1, "T6": 2, "Q4": 1, "Q9": 3, "T4": 1, "T10": 2, "H8": 1}
@@ -134,6 +134,12 @@ def local_spread(solution: ModelSolution, recovered: RecoveredStress, case: str 
     raw = von_mises_of(s, m.plane, recovered.nu[cells][:, None])[m.mesh.cells[cells] == node]
     top = float(v[c, a])
     return float(np.abs(raw - top).max() / top) if top > 0.0 else 0.0
+
+
+def smooth_field(mesh: Mesh, field: Callable[[int], np.ndarray], region: np.ndarray) -> np.ndarray:
+    """The recovery for any field: ``field(degree)`` gives (n_cells, points, k) at the rule of that degree, ``region``
+    (n_cells,) says where it may jump. Result (n_cells, nodes per cell, k)."""
+    return _recover(mesh, field(_SAMPLES[mesh.element]), region)
 
 
 def _recover(mesh: Mesh, s: np.ndarray, region: np.ndarray) -> np.ndarray:

@@ -100,6 +100,11 @@ def _data(o: Outcome) -> dict[str, Any]:
                        **_short(stress_measure(s, n, r.plane, r.nu[at[:, 0]]))} for n in names]
             fields.append({"name": "displacement", "sign": False, **_short(np.linalg.norm(u, axis=1))})
             shown.append({"name": case, "move": move(u), "fields": fields})
+    if o.heat is not None:
+        q = np.linalg.norm(o.heat.smooth_flux()[at[:, 0], at[:, 1]], axis=1)
+        shown.append({"name": "temperature", "move": move(np.zeros((len(X), 3))), "fields": [
+            {"name": "temperature", "sign": False, "low": True, **_short(o.heat.T[points[:, 0]])},      # not from zero
+            {"name": "heat flux", "sign": False, **_short(q)}]})
     for i, f in enumerate(o.frequencies):
         u = o.shapes[points[:, 0], :, i]
         size = np.linalg.norm(u, axis=1)
@@ -188,7 +193,8 @@ const num=v=>v===0?'0':Math.abs(v)>=1e5||Math.abs(v)<1e-3?v.toExponential(2):Str
 function scale(){const S=F.sign?TWO:HEAT,px=new Uint8Array(4*256);
 for(let i=0;i<256;i++){const b=(Math.floor(i/256*BANDS)+.5)/BANDS;px.set([...ramp(S,b),255],4*i)}
 gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,256,1,0,gl.RGBA,gl.UNSIGNED_BYTE,px);
-const m=+cap.value>0?+cap.value:F.sign?Math.max(Math.abs(F.lo),Math.abs(F.hi)):F.hi;rh=m||1;rl=F.sign?-rh:0;
+const m=+cap.value>0?+cap.value:F.sign?Math.max(Math.abs(F.lo),Math.abs(F.hi)):F.hi;rh=F.low?(m>F.lo?m:F.lo+1):m||1;
+rl=F.sign?-rh:F.low?F.lo:0;
 bar.style.background='linear-gradient(to top,'+Array.from({length:BANDS},(_,i)=>{const q=ramp(S,(i+.5)/BANDS);
 return`rgb(${q}) ${100*i/BANDS}% ${100*(i+1)/BANDS}%`}).join(',')+')';
 ticks.innerHTML='';for(let i=0;i<=BANDS;i+=2){const s=document.createElement('span');
@@ -290,6 +296,18 @@ def _cases(r: Mapping[str, Any]) -> str:
                                        "energy error", "balance"], rows, (1, 2, 4, 5, 6)) + text)
 
 
+def _heat(r: Mapping[str, Any]) -> str:
+    if "heat" not in r:
+        return ""
+    h = r["heat"]
+    rows = [[_e(k), _n(v)] for k, v in h["heat into the part"].items()]
+    text = (f"<p>Temperatures from {_n(h['coldest'])} at ({_at(h['coldest at'])}) to {_n(h['hottest'])} at "
+            f"({_at(h['at'])}).</p><p class=dim>Heat per time that enters through each boundary (negative: leaves); "
+            f"together they miss {h['balance error']:.0e} of the sum. Estimated part of the heat flux that the mesh "
+            f"misses: {100 * h['energy error']:.2f} %.</p>")
+    return _card("Heat", _table(["boundary", "heat into the part"], rows, (1,)) + text)
+
+
 def _reactions(r: Mapping[str, Any]) -> str:
     rows = [[_e(k), _e(name), _at(f["force"]), _at(f["moment about the origin"])]
             for k, c in r["cases"].items() for name, f in c["reactions"].items()]
@@ -322,15 +340,18 @@ def _model(o: Outcome) -> str:
     unit = "as given in the file (one consistent set)"
     if r["units"]:
         unit = f"length {r['units'][0]}, force {r['units'][1]}, time s"
-    mats = "; ".join((f"{k}: " if k else "") + f"E = {v['E']:g}, ν = {v['nu']:g}"
-                     + (f", ρ = {v['rho']:g}" if v["rho"] else "") + (f", α = {v['alpha']:g}" if v["alpha"] else "")
-                     for k, v in a.spec["materials"].items())
+    mats = "; ".join((f"{k}: " if k else "") + ", ".join(
+        f"{sign} = {v[key]:g}" for sign, key in (("E", "E"), ("ν", "nu"), ("ρ", "rho"), ("α", "alpha"), ("k", "k"))
+        if v.get(key) is not None and (v[key] or key in ("E", "nu"))) for k, v in a.spec["materials"].items())
     solver = r.get("solver", {})
     how = solver.get("method", "–") + (f", {solver['iterations']} iterations" if "iterations" in solver else "")
     rows = [["mesh", f"{m['cells']} cells {m['element']}, {m['nodes']} nodes, {m['unknowns']} unknowns"],
             ["material", _e(mats)], ["solver", _e(how)], ["units", _e(unit)],
             ["kind", "plane " + a.spec["plane"] + f", thickness {a.spec['thickness']:g}" if a.dim == 2 else "solid"],
             ["time", f"{r['seconds']:.1f} s"]]
+    if not a.is_elastic:
+        return _card("Model", _table(["", ""], rows) + "<p class=dim>Steady conduction; conductivities do not depend "
+                     "on the temperature. Faces without a condition are insulated. No radiation.</p>")
     text = ("<p class=dim>Linear elastic material, small displacements, loads that do not follow the part and do not "
             "change in time. Contact, yielding, buckling and fatigue are not looked at. Stresses at sharp inner "
             "corners and at the ends of supports are infinite in this theory; the numbers there only depend on the "
@@ -371,12 +392,13 @@ def write_analysis_report(path: str | Path, o: Outcome) -> Path:
             "</canvas><div class=scale><div class=bar></div><div class=ticks></div></div><div class='pin max'></div>"
             f"<div class=tip></div></div><p class=dim>The deformation is enlarged for the eye; {hint}, wheel to zoom, "
             "point at a place to read its value. Colours change in 12 steps.</p></section>")
-    body = [f"<h1>{_e(r['name'])}</h1><p>{tag} <span class=dim>linear static analysis with toporlogy</span></p>"]
+    body = [f"<h1>{_e(r['name'])}</h1><p>{tag} <span class=dim>analysis with toporlogy</span></p>"]
     if r["limits"]:
         body.append(_limits(r))
     body.append(view)
     if r["cases"]:
         body.append(_cases(r))
+    body.append(_heat(r))
     if r["frequencies"]:
         rows = [[str(f["mode"]), f"{f['frequency']:.6g} Hz", f"{100 * f['error']:.2f} %"] for f in r["frequencies"]]
         body.append(_card("Natural frequencies", _table(["mode", "frequency", "estimated error"], rows, (0, 1, 2))))

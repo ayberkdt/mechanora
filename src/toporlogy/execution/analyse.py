@@ -6,9 +6,9 @@ estimated errors for ParaView) and ``report.html`` (:mod:`toporlogy.execution.an
 **Verdicts.** A limit is ``PASS`` or ``FAIL`` only if the uncertainty of the value does not reach the limit. For a
 stress the uncertainty is the difference between the single cells and the smooth stress at its largest place
 (:func:`~toporlogy.fem.mesh.recovery.local_spread`), for a displacement the estimated energy error, for a natural
-frequency half the square of it. Otherwise, and where the largest stress still grows with every refinement, the verdict
-is ``UNVERIFIED``. No verdict says that a part is safe: it compares the numbers of this model with the limit of the
-file.
+frequency half the square of it, for a temperature the estimated error of the heat flux times the range of the
+temperature. Otherwise, and where the largest stress still grows with every refinement, the verdict is ``UNVERIFIED``.
+No verdict says that a part is safe: it compares the numbers of this model with the limit of the file.
 """
 from __future__ import annotations
 
@@ -23,7 +23,8 @@ import numpy as np
 from toporlogy.configuration.analysis import Analysis, place_text, read_analysis, select
 from toporlogy.fem.mechanisms import MechanismError
 from toporlogy.fem.mesh.files import write_mesh
-from toporlogy.fem.mesh.findings import Finding, check_model, check_solution
+from toporlogy.fem.mesh.findings import Finding, check_mesh, check_model, check_solution
+from toporlogy.fem.mesh.heat_model import HeatSolution
 from toporlogy.fem.mesh.model import ElasticModel, ModelSolution
 from toporlogy.fem.mesh.recovery import (
     Adapted,
@@ -123,7 +124,7 @@ class Outcome:
         a, m, s = self.analysis, self.model, self.solution
         mesh = m.mesh
         yields = [v.get("yield") for v in a.spec["materials"].values()]
-        findings = check_model(m)
+        findings = check_model(m) if a.is_elastic else check_mesh(mesh)
         out: dict[str, Any] = {
             "name": a.name, "units": list(a.units.names) if a.units else None,
             "mesh": {"element": mesh.element, "cells": mesh.n_cells, "nodes": len(mesh.used_nodes()),
@@ -152,6 +153,12 @@ class Outcome:
                                  f"{100 * c['energy error']:.0f} % of the energy norm; stresses are rough values. "
                                  "Smaller cells or solve.error help")
                          for k, c in out["cases"].items() if c["energy error"] > 0.1]
+        if self.heat is not None:
+            out["heat"] = self._heat_summary(self.heat)
+            if out["heat"]["energy error"] > 0.1:
+                findings.append(Finding("warning", "coarse", "heat: the mesh misses about "
+                                        f"{100 * out['heat']['energy error']:.0f} % of the heat flux; smaller cells "
+                                        "help"))
         for i, f in enumerate(self.frequencies):
             out["frequencies"].append({"mode": i + 1, "frequency": float(f), "error": self._mode_error(i)})
         for q in a.spec["results"]:
@@ -171,6 +178,26 @@ class Outcome:
         out["status"] = "check" if bad else "ok"
         return out
 
+    @property
+    def heat(self) -> HeatSolution | None:
+        """The solution of the section ``heat``."""
+        h: HeatSolution | None = self.model.heat
+        return h
+
+    def _heat_summary(self, h: HeatSolution) -> dict[str, Any]:
+        n = self.model.mesh.used_nodes()
+        T, X = h.T[n], self.model.mesh.points[n]
+        hot, cold = int(np.argmax(T)), int(np.argmin(T))
+        return {"hottest": float(T[hot]), "at": [float(v) for v in X[hot]], "coldest": float(T[cold]),
+                "coldest at": [float(v) for v in X[cold]], "heat into the part": dict(h.power),
+                "energy error": h.estimate_error().relative, "balance error": h.balance}
+
+    def _temperature(self, q: Mapping[str, Any]) -> tuple[float, list[float] | None]:
+        assert self.heat is not None
+        nodes = self._nodes(q)
+        nodes = self.model.mesh.used_nodes() if nodes is None else nodes
+        return self._take(self.heat.T[nodes], self.model.mesh.points[nodes], q["temperature"])
+
     def _reaction(self, name: str, case: str) -> dict[str, list[float]]:
         assert self.solution is not None
         F, M = self.solution.reaction(name, case)
@@ -188,9 +215,13 @@ class Outcome:
         return 0.5 * estimate_error(s, "mode").relative ** 2
 
     def _result(self, q: Mapping[str, Any]) -> dict[str, Any]:
-        assert self.solution is not None
         s, kind = self.solution, q["kind"]
         place = "" if q.get("where") is None else f" at {place_text(q['where'])}"
+        if kind == "temperature":
+            value, at = self._temperature(q)
+            return {"name": q.get("name") or f"{q['temperature']} temperature{place}", "kind": kind,
+                    "cases": {"heat": {"value": value, "at": at}}}
+        assert s is not None
         measure = str(q.get("stress"))
         plain = {"reaction": f"reaction of {q.get('reaction')}", "point": f"point {q.get('point')}",
                  "stress": f"{q.get('take')} {NAMES.get(measure, 'stress ' + measure)}{place}",
@@ -218,6 +249,14 @@ class Outcome:
             return {"what": f"natural frequency {q['frequency']}", "value": f["frequency"], "limit": q["lower"],
                     "uncertainty": f["error"], "reserve": f["frequency"] / q["lower"] if q["lower"] else None,
                     "verdict": verdict, "case": None, "at": None}
+        if kind == "temperature":
+            value, at = self._temperature(q)
+            h, up = out["heat"], q["upper"] is not None
+            unsure, limit = h["energy error"] * (h["hottest"] - h["coldest"]), q["upper"] if up else q["lower"]
+            room = limit - value if up else value - limit
+            return {"what": f"{q['temperature']} temperature", "value": value, "limit": limit,
+                    "uncertainty": unsure / abs(value) if value else 0.0, "reserve": None, "case": "heat", "at": at,
+                    "verdict": "PASS" if room >= unsure else "FAIL" if room < -unsure else "UNVERIFIED"}
         assert self.solution is not None
         allowed = q["upper"] / q["safety"]
         worst: tuple[float, str, Any, Any] | None = None
@@ -269,6 +308,12 @@ class Outcome:
                 count = np.maximum(np.bincount(r.mesh.cells.ravel(), minlength=n), 1)
                 point[f"{case} von Mises"] = np.bincount(r.mesh.cells.ravel(), vm.ravel(), n) / count
                 cell[f"{case} energy error"] = estimate_error(self.solution, case, r).cells
+        if self.heat is not None:
+            point["temperature"] = self.heat.T
+            q = self.heat.smooth_flux()
+            count = np.maximum(np.bincount(self.model.mesh.cells.ravel(), minlength=n), 1)
+            point["heat flux"] = three(np.stack([np.bincount(self.model.mesh.cells.ravel(), q[..., i].ravel(), n)
+                                                 for i in range(q.shape[2])], axis=1) / count[:, None])
         for i in range(len(self.frequencies)):
             point[f"mode {i + 1}"] = three(self.shapes[:, :, i])
         return point, cell
@@ -342,6 +387,10 @@ def check(file: str | Path, say: Callable[[str], None] = print) -> int:
     say("faces and sets: " + (", ".join(sorted({*mesh.facet_sets, *mesh.node_sets})) or "none"))
     say("regions: " + (", ".join(mesh.regions) or "none"))
     model = a.setup(mesh)
+    if not a.is_elastic:
+        for f in check_mesh(mesh):
+            say(str(f))
+        return EXIT_OK
     try:
         model.check_motions()
         held = True
@@ -368,6 +417,11 @@ def describe(r: Mapping[str, Any]) -> list[str]:
         at = ", ".join(f"{v:.4g}" for v in c["stress at"])
         out.append(f"{case[:20]:<20} {c['largest displacement']:>13.5g} {c['largest von Mises stress']:>11.5g} "
                    f"{100 * c['stress spread']:>6.1f}% {100 * c['energy error']:>6.1f}%  {at}")
+    if "heat" in r:
+        h = r["heat"]
+        out.append(f"temperature {h['coldest']:.5g} to {h['hottest']:.5g}, estimated error of the heat flux "
+                   f"{100 * h['energy error']:.1f}%; heat into the part: "
+                   + ", ".join(f"{k} {v:.5g}" for k, v in h["heat into the part"].items()))
     for f in r["frequencies"]:
         out.append(f"mode {f['mode']}: {f['frequency']:.6g} Hz")
     for q in r["results"]:
