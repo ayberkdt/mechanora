@@ -207,7 +207,7 @@ G2 · **PARTIAL → EXISTING_VERIFIED** · önkoşul: S01, S02, M01
 - Dilim: [FD_S04_limit_loads](../foundations/prereg/FD_S04_limit_loads.md), [FD_S04_beyond](../foundations/prereg/FD_S04_beyond.md)
 - Kod: `solvers/newton.py:newton`, `solvers/continuation.py:arc_length`, `solvers/continuation.py:locate_critical`, `fem/mesh/history.py:HistoryProblem`, `fem/mesh/part_history.py:PartHistory`, `fem/mesh/part_history.py:Beyond`
 - Test: `test_beyond.py`, `test_limit_loads.py`, `test_nonlinear_solvers.py`, `test_continuation_singular.py`, `test_bifurcation.py`, `test_history_newton.py`, `test_nonlinear_foundations.py`
-- İddia: `history_newton`
+- İddia: `history_newton`, `part_beyond_limit`
 - Eski dilimler: SE3, SE8, SE10
 
 ### S05 — Sparse spectral solver ve mod kümeleri
@@ -389,7 +389,7 @@ G2 · **PARTIAL** · önkoşul: T02, T05, S04, C04
 - Dilim: [FD_T06_crooked_parts](../foundations/prereg/FD_T06_crooked_parts.md), [FD_S04_beyond](../foundations/prereg/FD_S04_beyond.md)
 - Kod: `fem/mesh/stability.py:deviated`, `fem/mesh/part_history.py:PartHistory`, `fem/mesh/part_history.py:Beyond`, `fem/koiter.py:PostBuckling`, `fem/imperfect.py:ImperfectStructure`, `fem/shell_nonlinear.py:NonlinearShell`
 - Test: `test_crooked_parts.py`, `test_beyond.py`, `test_imperfections.py`, `test_imperfection.py`, `test_imperfect_panel.py`, `test_cylinder.py`
-- İddia: `imperfection_sensitivity`, `imperfect_panel`
+- İddia: `imperfection_sensitivity`, `imperfect_panel`, `part_beyond_limit`
 - Eski dilimler: DY21, SD11, SD12
 
 ### T03 — Contact mechanics production integration
@@ -450,7 +450,7 @@ G2 · **PARTIAL → EXISTING_VERIFIED** · önkoşul: F01, C06
 - Dilim: [FD_F02_notches](../foundations/prereg/FD_F02_notches.md)
 - Kod: `fem/mesh/notches.py:sharp_corners`, `fem/mesh/notches.py:ball_means`, `fem/mesh/notches.py:corner_exponent`, `fem/mesh/recovery.py:adapt`, `execution/analyse.py:Outcome`
 - Test: `test_notches.py`, `test_mesh_model.py`, `test_analysis_file.py`
-- İddia: `estimated_error`
+- İddia: `mean_stress`
 - Eski dilimler: GA5
 
 ### F03 — Uniaxial fatigue and variable amplitude life

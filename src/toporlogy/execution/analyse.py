@@ -161,6 +161,8 @@ def rests_on(a: Analysis, iterative: bool = False) -> list[dict[str, Any]]:
            "drawn_meshes": bool(kinds & {"drawing", "extruded", "revolved"}), "filled_solids": "solid" in kinds,
            "estimated_error": bool(a.spec["loads"]), "large_models": iterative,
            "part_stability": bool(a.spec["buckling"]) or a.spec["modes_under"] is not None,
+           "part_beyond_limit": a.spec["history"] is not None and a.spec["history"]["beyond"] is not None,
+           "mean_stress": any(q.get("average") for q in [*a.spec["results"], *a.spec["limits"]]),
            "heat_in_parts": a.spec["heat"] is not None, "history_newton": a.spec["history"] is not None,
            "chaboche_update": "chaboche" in laws, "finite_j2": "j2" in laws and bool(a.spec["history"]["large"]),
            "ellipticity_limits": bool(laws - set(YIELDING))}

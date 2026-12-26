@@ -7,7 +7,8 @@
 **toporlogy** designs parts by topology optimisation: structures, heat paths and flow channels, on 2-D and 3-D grids
 and on unstructured meshes. One YAML file states the requirements, the material and the checks; the run returns the
 design with a verdict for every requirement. The methods are small, replaceable pieces, and what each one has been
-verified against is written down.
+verified against is written down. The repository is called Mechanora; the package, the command and the import stay
+`toporlogy`.
 
 The banner is one of its results ([`docs/assets/make_banner.py`](docs/assets/make_banner.py) re-runs and redraws
 it).
@@ -56,8 +57,10 @@ is built by [`test_readme_workflow.py`](tests/toporlogy/test_readme_workflow.py)
   gaps proven for all directions; what a structure carries with an imperfect shape
   ([below](#structural-dynamics));
 - **analysis of a part:** from a drawing, a solid made of shapes or a mesh file to stresses, temperatures and natural
-  frequencies, with a mesh that is refined where the estimated error asks for it and a verdict for every limit
+  frequencies, with a mesh that is refined where the estimated error asks for it and a verdict for every limit; loads
+  that come and go on metals that yield and rubber, buckling, crooked parts, limit loads and what comes after them
   ([below](#analysing-a-part));
+- **frames:** bars and beams with shear, oblique sections and pinned ends (`fem.frame`);
 - **heat and flow:** steady conduction with convection and radiation from surfaces that follow the design, transient
   heat, laminar flow, conjugate heat transfer, and thermoelasticity with the temperature of the design;
 - **design:** a differentiable design chain with density, phase and fibre-angle blocks; four optimisers (OC, MMA,
@@ -159,6 +162,9 @@ maximum member size. It keeps the part in one body and exports a smoothed STL wi
 | `run CONFIG [--set key.path=value] [--sweep key.path=v1,v2]` | one run, or every combination of a sweep (`sweep.csv`) |
 | `validate CONFIG` | build the study and check the boundary conditions without optimising |
 | `analyse FILE [--check]` | stresses, displacements, temperatures and frequencies of a part from one file ([below](#analysing-a-part)); `--check` only meshes it and looks at supports and names |
+| `crosscheck FILE` | the same file here and in CalculiX, number beside number; without that program NOT VERIFIED |
+| `benchmarks [NAME] [--run]` | benchmarks whose reference, limit and falsifier are written down in a file before the run ([`science/benchmarks/`](science/benchmarks/README.md)); every run is kept, also one that fails |
+| `datasets [NAME] [--check DIR]` | published measurements to compare with: source, licence, state of the files |
 | `show RUN_DIR` | summary of a finished run |
 | `compare RUN_DIR...` | several runs side by side |
 | `report RUN_DIR` | one self-contained HTML page: design, histories, checks, what is verified about the combination |
@@ -211,6 +217,15 @@ limits: [{stress: von_mises, upper: 240 MPa, safety: 1.2, where: fillet}, {displ
 - **Supports, connections, loads.** Fixed, rollers on any face, springs, reference points; faces glued although their
   cells do not fit, sectors of a ring, bolts with a preload; pressure and traction as numbers or formulas, forces and
   moments, pins, fluids, weight, rotation; steady heat with convection, whose temperatures load the part.
+- **Loads over time** (`history`). Every load case gets a course; metals yield with isotropic or cyclic hardening, rubber
+  and metals stretch far, pressures follow their faces. Stresses that remain are those of the report's last time.
+- **How much does it carry?** Buckling factors, also with a load that is held; a part that deviates from its drawing
+  (`imperfection`); after the last time of a history the factor of one load can be found instead of given, over the
+  limit load and down behind it (`beyond`).
+- **What is a limit about?** Von Mises, Tresca, principal stresses, plastic strain, the index of failure of materials
+  with different strengths in tension and compression, stresses along a line through a wall, forces in a cut, the mean
+  of a stress over a distance. At a corner that was drawn sharp no stress is finite: such a place is found and named,
+  and a limit on it is not judged.
 - **How good is it?** The error is estimated from the difference between the stresses of the cells and a smooth stress.
   A limit is PASS or FAIL only if that uncertainty does not reach it, otherwise UNVERIFIED.
 - **What is known about the method.** The page names the claims of the library that the calculation rests on, whether
@@ -219,8 +234,9 @@ limits: [{stress: von_mises, upper: 240 MPa, safety: 1.2, where: fillet}, {displ
   number above -1 and below 0.5`. `analyse FILE --check` stops after the mesh; `analyse --keys load` shows what a load
   can be.
 
-Eleven files to start from, among them five NAFEMS benchmarks, and a table of every key:
-[`examples/analysis/`](examples/analysis/README.md). From Python: `toporlogy.fem.mesh`.
+19 files to start from, among them six of NAFEMS benchmarks, and a table of every key:
+[`examples/analysis/`](examples/analysis/README.md). From Python: `toporlogy.fem.mesh`. What was built for this in
+which order, against which registered limits and with which misses: [`docs/foundation_plan/`](docs/foundation_plan/README.md).
 
 ## Configuration
 
@@ -911,6 +927,8 @@ Three categories are kept apart, as in 08 of the research plan:
 | Published dynamics | bicycle benchmark (Meijaard et al. 2007): 44 eigenvalues; NAFEMS FV32: six frequencies, values taken from another program's manual | 8.6e-13; 0.007 % with Q9, 1.06 % with Q4 | `test_polynomial_eigen.py`, `test_modal_analysis.py` |
 | Parts from a file | NAFEMS LE1, LE10, LE11, T4 and FV32 (targets as other programs publish them) and NGSolve with cells of order 5 to 10 | 0.05 %, 1.8 %, 0.4 %, 0.01 % and at most 0.1 % from the converged values | `test_fe_benchmarks.py` |
 | Supports, ties, loads, heat, frequencies | CalculiX 2.21 on the same mesh | to the digits of its files; up to 2e-3 where it integrates more coarsely | `test_mesh_model.py`, `test_fe_benchmarks.py` |
+| Parts that yield, stretch, buckle | CalculiX 2.21 on the same mesh: metal and rubber with large displacements, autofrettage, buckling factors also with a held load, an arch at and beyond its limit load | 3e-7 to 3e-5, except where that program calculates something else (its plane cell of four nodes in buckling, pressures that turn) | `test_part_history.py`, `test_stability.py`, `test_beyond.py` |
+| Limit loads, buckling, paths beyond them | closed forms: tubes, a sphere and a notched strip of an ideal metal; columns, a plate, rings, a narrow beam; a flat arch, a bar that necks, a rubber balloon | 0.998 to 1.042; at most 1.1 %; at most 1.1 % | `test_limit_loads.py`, `test_stability.py`, `test_beyond.py` |
 | Another team's shell | pyfe3d 0.12.3, quadrilateral with the same transverse shear stiffness | frequencies 0.02 %, buckling 0.03 % | `test_shell_crosscheck.py` |
 | Published tests: printed IN625 | yield stress at 30° and 60° from 0°, 45°, 90° with Hill 1948, blind (Moser et al. 2024) | failed: mean error 23.4 MPa, the isotropic criterion has 10.2 MPa | `test_in625_orientation.py` |
 | Laminates, sampling, reduced models | single ply and symmetric / balanced laminates in closed form; ABD by a second integration path; seeded MC / LHS / Sobol convergence; POD with an error bound | see the record (four pre-registered checks failed and are strict xfail) | `test_laminate.py`, `test_uq.py`, `test_rom.py`, [`laminat_uq.md`](docs/olcumler/laminat_uq.md) |
@@ -928,9 +946,11 @@ Three categories are kept apart, as in 08 of the research plan:
   histories on a mesh are Python only. Incompatible
   modes do not remove volumetric locking in 3-D on the tested mesh (H8IM error 0.72 at ν = 0.4999); use the
   Taylor–Hood elements there.
-- **Analysis of a part** ([details](docs/foundations/PART_ANALYSIS.md)). Linear and static: no contact, yielding,
-  buckling or fatigue in `analyse`. The estimated error is no bound. Free solids have cells of one size, and walls thinner
-  than a cell get holes. A bond that ends inside cells is known to one facet. No measured part was compared.
+- **Analysis of a part** ([details](docs/foundations/PART_ANALYSIS.md)). No contact, no fatigue and no motion in time in
+  `analyse`; properties do not depend on temperature there. Large displacements not for bodies of revolution, bolts and
+  heat. Buckling starts from a linear solution; a path beyond the limit load does not follow a branch. The estimated
+  error is no bound, and in a history it is that of the elastic part. Free solids have cells of one size, and walls
+  thinner than a cell get holes. A bond that ends inside cells is known to one facet. No measured part was compared.
 - **Independent references.** The second implementation in the tests has the same author, so it is not another
   team's code; scikit-fem, CalculiX and NGSolve (elements, supports, heat), pyfe3d (shells) and NEML (nine inelastic
   laws) are. The Timoshenko–Goodier three-grid rate check failed (1.34–1.82) because the largest

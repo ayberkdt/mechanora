@@ -691,7 +691,7 @@
     "test_analysis_file.py"
    ],
    "claims": [
-    "estimated_error"
+    "mean_stress"
    ],
    "earlier": [
     "GA5"
@@ -879,7 +879,8 @@
     "test_nonlinear_foundations.py"
    ],
    "claims": [
-    "history_newton"
+    "history_newton",
+    "part_beyond_limit"
    ],
    "earlier": [
     "SE3",
@@ -1064,7 +1065,8 @@
    ],
    "claims": [
     "imperfection_sensitivity",
-    "imperfect_panel"
+    "imperfect_panel",
+    "part_beyond_limit"
    ],
    "earlier": [
     "DY21",
