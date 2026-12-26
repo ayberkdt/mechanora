@@ -19,7 +19,8 @@ REFERENCES: tuple[Reference, ...] = (
     Reference("le_2010", "C. Le, J. Norato, T. Bruns, C. Ha, D. Tortorelli", 2010,
               "Stress-based topology optimization for continua",
               "Structural and Multidisciplinary Optimization 41(4):605-620", doi="10.1007/s00158-009-0440-y",
-              note="qp relaxed stress, regional P-norm, adaptive constraint scaling; record"),
+              note="qp relaxed stress, regional P-norm, adaptive constraint scaling, geometry of the L-bracket; record "
+                   "seen, paper not read here"),
     # --- stress -----------------------------------------------------------------------------
     Reference("bruggi_2008", "M. Bruggi", 2008,
               "On an alternative approach to stress constraints relaxation in topology optimization",

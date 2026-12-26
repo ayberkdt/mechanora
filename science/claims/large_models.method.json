@@ -1,0 +1,84 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.claims.large_models",
+ "summary": "conjugate gradients with smoothed aggregation on the rigid motions, quadratic cells over their linear ones",
+ "implementations": [
+  {
+   "symbol": "toporlogy.solvers.amg.conjugate_gradients"
+  },
+  {
+   "symbol": "toporlogy.solvers.amg.padded"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.iterative.linear_level"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.iterative.modes_with_multigrid"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.iterative.solve_with_multigrid"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.assembly.assemble_vector"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.assembly.Pattern.assemble"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.assembly.Pattern.assemble_parts"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-VANEK-1996",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "reading: not read"
+  },
+  {
+   "reference_id": "REF-KNYAZEV-2001",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "reading: not read"
+  }
+ ],
+ "conditions": [
+  {
+   "id": "A.large_models_1",
+   "kind": "analytic",
+   "description": "symmetric positive definite after elimination of the constraints",
+   "checker": null
+  }
+ ],
+ "limitations": [
+  "Shown for: blocks, slender beams, plates, ties, bolts, cyclic sectors; up to 980 100 unknowns. Not shown: Thin walls with one layer of cells and nearly incompressible material need several times as many iterations. Times were measured on one shared machine only."
+ ],
+ "required_claims": [
+  {
+   "claim_id": "toporlogy.claims.large_models#main",
+   "proposition": "The multigrid solver for general meshes gives the displacements and frequencies of the direct solvers, with a number of iterations that hardly grows with the size.",
+   "scope": {
+    "check": {
+     "set": [
+      "test_multigrid.py::test_mg2_same_as_direct[T3]",
+      "test_multigrid.py::test_mg2_same_as_direct[T6]",
+      "test_multigrid.py::test_mg2_same_as_direct[Q4]",
+      "test_multigrid.py::test_mg2_same_as_direct[Q9]",
+      "test_multigrid.py::test_mg2_same_as_direct[T4]",
+      "test_multigrid.py::test_mg2_same_as_direct[T10]",
+      "test_multigrid.py::test_mg2_same_as_direct[H8]",
+      "test_multigrid.py::test_mg7_natural_frequencies[True]",
+      "test_multigrid.py::test_mg7_natural_frequencies[False]",
+      "test_multigrid.py::test_mg3_iterations_do_not_grow[T10]",
+      "test_multigrid.py::test_mg3_iterations_do_not_grow[H8]"
+     ]
+    }
+   },
+   "requirement": {
+    "kind": "code_test"
+   }
+  }
+ ]
+}

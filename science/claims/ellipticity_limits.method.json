@@ -1,0 +1,83 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.claims.ellipticity_limits",
+ "summary": "min over |m| = |n| = 1 of (m x n) : dP/dF : (m x n) = 0; Ogden terms are polyconvex for alpha >= 3/2 or alpha <= -3",
+ "implementations": [
+  {
+   "symbol": "toporlogy.core.validity.ellipticity_range"
+  },
+  {
+   "symbol": "toporlogy.core.hyperelastic.arruda_boyce_mu0"
+  },
+  {
+   "symbol": "toporlogy.core.hyperelastic.FiberTension.initial_state"
+  },
+  {
+   "symbol": "toporlogy.core.hyperelastic.FiberTension.response"
+  },
+  {
+   "symbol": "toporlogy.core.hyperelastic.FiberTension.evaluate"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-HARTMANN-NEFF-2003",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "reading: parts read"
+  },
+  {
+   "reference_id": "REF-BALL-1977",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "reading: not read"
+  }
+ ],
+ "conditions": [
+  {
+   "id": "A.ellipticity_limits_1",
+   "kind": "analytic",
+   "description": "the energy is smooth",
+   "checker": null
+  },
+  {
+   "id": "A.ellipticity_limits_2",
+   "kind": "analytic",
+   "description": "seven one-parameter deformations, not every deformation",
+   "checker": null
+  }
+ ],
+ "limitations": [
+  "Shown for: stretches of 0.1 to 8, shear to 6. Not shown: Ellipticity is a property of the law. A part can buckle or a crack can grow long before it is lost."
+ ],
+ "required_claims": [
+  {
+   "claim_id": "toporlogy.claims.ellipticity_limits#main",
+   "proposition": "The stretch at which a hyperelastic law loses strong ellipticity is found where the closed forms put it.",
+   "scope": {
+    "check": {
+     "set": [
+      "test_validity.py::test_vd1_uniform_expansion_exact[MooneyRivlin]",
+      "test_validity.py::test_vd1_uniform_expansion_exact[MooneyRivlin C01]",
+      "test_validity.py::test_vd1_uniform_expansion_exact[Gent]",
+      "test_validity.py::test_vd1_uniform_expansion_exact[ArrudaBoyce]",
+      "test_validity.py::test_vd1_uniform_expansion_exact[Ogden]",
+      "test_validity.py::test_vd1_uniform_expansion_exact[FiniteJ2Hencky]",
+      "test_validity.py::test_vd2_saint_venant_kirchhoff_exact",
+      "test_validity.py::test_vd4_other_exponents_lose_ellipticity[0.5]",
+      "test_validity.py::test_vd4_other_exponents_lose_ellipticity[1.0]",
+      "test_validity.py::test_vd4_other_exponents_lose_ellipticity[1.4]",
+      "test_validity.py::test_vd4_other_exponents_lose_ellipticity[-1.0]",
+      "test_validity.py::test_vd4_other_exponents_lose_ellipticity[-2.0]",
+      "test_validity.py::test_vd4_other_exponents_lose_ellipticity[-2.9]"
+     ]
+    }
+   },
+   "requirement": {
+    "kind": "code_test"
+   }
+  }
+ ]
+}

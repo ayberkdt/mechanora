@@ -1,0 +1,66 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.claims.chaboche_update",
+ "summary": "X_i' = 2/3 C_i e_p' - gamma_i X_i p', R = Q (1 - exp(-b p)), |s - X|_vM = sigma_y + R",
+ "implementations": [
+  {
+   "symbol": "toporlogy.core.cyclic_plasticity.Chaboche.R"
+  },
+  {
+   "symbol": "toporlogy.core.cyclic_plasticity.Chaboche.dR"
+  },
+  {
+   "symbol": "toporlogy.core.cyclic_plasticity.Chaboche.hardening_energy"
+  },
+  {
+   "symbol": "toporlogy.core.cyclic_plasticity.Chaboche.initial_state"
+  },
+  {
+   "symbol": "toporlogy.core.cyclic_plasticity.Chaboche.update"
+  }
+ ],
+ "citations": [],
+ "conditions": [
+  {
+   "id": "A.chaboche_update_1",
+   "kind": "analytic",
+   "description": "small strains, additive split",
+   "checker": null
+  },
+  {
+   "id": "A.chaboche_update_2",
+   "kind": "analytic",
+   "description": "the hardening rules are the textbook forms; no primary text was read",
+   "checker": null
+  },
+  {
+   "id": "A.chaboche_update_3",
+   "kind": "analytic",
+   "description": "constant temperature",
+   "checker": null
+  }
+ ],
+ "limitations": [
+  "Shown for: strains to 2 %, proportional and non-proportional paths, up to several backstresses. Not shown: No comparison with cyclic tests of a metal: ratcheting and mean-stress relaxation are not validated."
+ ],
+ "required_claims": [
+  {
+   "claim_id": "toporlogy.claims.chaboche_update#main",
+   "proposition": "The implicit update of the Chaboche law solves the backward Euler equations of the law and returns their derivative.",
+   "scope": {
+    "check": {
+     "set": [
+      "test_neml_crosscheck.py::test_nl1_to_nl3_same_steps_same_stress[Chaboche: monotonic]",
+      "test_neml_crosscheck.py::test_nl1_to_nl3_same_steps_same_stress[Chaboche: cyclic]",
+      "test_neml_crosscheck.py::test_nl1_to_nl3_same_steps_same_stress[Chaboche: non-proportional]",
+      "test_neml_crosscheck.py::test_nl1_to_nl3_same_steps_same_stress[Chaboche: tension and torsion out of phase]",
+      "test_conformance.py::test_cf1_law_conforms[Chaboche]"
+     ]
+    }
+   },
+   "requirement": {
+    "kind": "code_test"
+   }
+  }
+ ]
+}

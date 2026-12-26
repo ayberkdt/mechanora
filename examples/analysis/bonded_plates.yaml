@@ -1,0 +1,26 @@
+# Two parts with meshes of their own, bonded where they touch; the cells of the two faces need not fit together.
+#   python -m toporlogy analyse examples/analysis/bonded_plates.yaml
+name: bonded plates
+units: {length: mm, force: N}
+parts:
+  plate:
+    type: extruded
+    outline: {type: rectangle, lo: [0, 0], hi: [60, 20]}
+    height: 4
+    n: 2
+  tab:
+    type: extruded
+    outline: {type: rectangle, lo: [40, 2], hi: [90, 18]}
+    height: 3
+    n: 2
+    start: 4                                                 # on top of the plate
+    mesh: {size: 2.5}
+mesh: {size: 3, element: T10}
+materials:
+  plate: {E: 70 GPa, nu: 0.33, yield: 240 MPa}
+  tab: {E: 210 GPa, nu: 0.3, yield: 355 MPa}
+supports: [{type: fixed, where: plate.left}]
+connections: [{type: tie, from: tab.lower, to: plate.upper}]
+loads: [{type: force, where: tab.right, force: [100 N, 0, -20 N]}]
+results: [{displacement: z, where: tab.right, take: min}, {stress: von_mises, region: plate, take: max}]
+limits: [{stress: von_mises, region: plate, upper: 240 MPa}]

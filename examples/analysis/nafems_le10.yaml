@@ -1,0 +1,27 @@
+# NAFEMS LE10, thick plate: the ring of LE1, 0.6 m thick, 1 MPa on its upper face. The outer face is held in the plane
+# and, along a line at half its height, in z. Target: stress in y at D (2, 0, 0.6) = -5.38 MPa; NGSolve: -5.384 (order 4), -5.377 (order 5).
+name: nafems_le10
+units: {length: m, force: N}
+part:
+  type: extruded
+  outline:
+    type: path
+    start: [2, 0]
+    moves:
+      - {to: [3.25, 0], name: DC}
+      - {to: [0, 2.75], centre: [0, 0], axes: [3.25, 2.75], name: BC}
+      - {to: [0, 1], name: AB}
+      - {to: start, centre: [0, 0], axes: [2, 1], clockwise: true, name: AD}
+  marks: {D: [2, 0]}
+  height: 0.6
+  n: 6
+mesh: {size: 0.2, element: T10, near: {D: 0.05}}
+material: {E: 210 GPa, nu: 0.3}
+supports:
+  - {type: fixed, where: DC, components: y}
+  - {type: fixed, where: AB, components: x}
+  - {type: fixed, where: BC, components: xy}
+  - {type: fixed, where: {set: BC, z: 0.3}, components: z, name: line at half the height}
+loads:
+  pressure: [{type: pressure, where: upper, value: 1 MPa}]
+results: [{stress: yy, at: [2, 0, 0.6], name: stress in y at D}]

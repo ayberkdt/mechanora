@@ -16,7 +16,7 @@ with a displacement-only element: use :mod:`toporlogy.fem.mesh.mixed`).
 """
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Iterator, Sequence
 from dataclasses import dataclass
 from typing import Any
 
@@ -35,6 +35,9 @@ from toporlogy.solvers.ordering import MeshOrder
 
 __all__ = ["Dirichlet", "UnsupportedBoundaryCondition", "Solution", "ElasticProblem", "HeatProblem",
            "rigid_modes", "stiffness_nullity"]
+
+PART = 1 << 23
+"""Entries of element matrices that are held in the memory together (64 MB)."""
 
 
 class UnsupportedBoundaryCondition(ValueError):
@@ -149,11 +152,15 @@ class _Linear:
     def _element_matrices(self) -> np.ndarray:
         raise NotImplementedError
 
+    def _element_parts(self) -> Iterator[np.ndarray]:
+        """The element matrices in pieces of the size that large meshes can afford (one piece by default)."""
+        yield self._element_matrices()
+
     @property
     def K(self) -> sp.csr_matrix:
         """Full global matrix (CSR)."""
         if self._K is None:
-            self._K = self.pattern.assemble(self._element_matrices())
+            self._K = self.pattern.assemble_parts(self._element_parts())
         return self._K
 
     def _invalidate(self) -> None:
@@ -299,6 +306,14 @@ class ElasticProblem(_Linear):
     def _element_matrices(self) -> np.ndarray:
         return kn.stiffness(self.geom, self.D, self.thickness)
 
+    def _element_parts(self) -> Iterator[np.ndarray]:
+        m = self.cell_dofs.shape[1]
+        step = max(1, PART // (m * m))
+        for s in range(0, self.mesh.n_cells, step):
+            part = slice(s, s + step)
+            D = self.D if self.D.ndim == 2 else self.D[part]
+            yield kn.stiffness(kn.part_of(self.geom, part), D, self.thickness)
+
     def element_stiffness(self) -> np.ndarray:
         return self._element_matrices()
 
@@ -313,19 +328,22 @@ class ElasticProblem(_Linear):
         return assemble_vector(self.ndof, self.facet_dofs(f), kn.facet_load(fg, pressure=p, thickness=self.thickness))
 
     def constrain(self, kind: str, *args: Any, **kwargs: Any) -> None:
-        """Placeholder of the constraint kinds the general mesh does not implement; always raises."""
-        raise UnsupportedBoundaryCondition(f"{kind!r} constraints are not implemented on the general mesh (only "
-                                           "Dirichlet DOF values); multi-point and periodic constraints: "
-                                           "toporlogy.fem.mesh.constraints; oblique supports exist on the regular "
-                                           "grid (toporlogy.boundary ConstrainedElasticity)")
+        """Always raises: this class knows values of single unknowns only, and says who knows the rest."""
+        raise UnsupportedBoundaryCondition(f"{kind!r} constraints are not implemented in this class (only Dirichlet "
+                                           "DOF values). Rollers on any face, springs, ties, cyclic faces, remote "
+                                           "points and bolts: toporlogy.fem.mesh.model.ElasticModel; multi-point and "
+                                           "periodic constraints as equations: toporlogy.fem.mesh.constraints")
 
     def mass(self, rho: float | np.ndarray = 1.0, lumped: bool = False) -> sp.csr_matrix:
         """Global consistent (or HRZ-lumped, diagonal) mass matrix."""
         g = kn.geometry(self.ref, self.mesh.cell_points(), rule(self.ref.cell, 2 * self.ref.degree))
-        M = kn.mass(g, rho, self.ncomp, self.thickness)
         if lumped:
+            M = kn.mass(g, rho, self.ncomp, self.thickness)
             return sp.diags(assemble_vector(self.ndof, self.cell_dofs, kn.lumped_mass_hrz(M))).tocsr()
-        return self.pattern.assemble(M)
+        r = np.broadcast_to(np.asarray(rho, float), (self.mesh.n_cells,))
+        step = max(1, PART // self.cell_dofs.shape[1] ** 2)
+        parts = (slice(s, s + step) for s in range(0, self.mesh.n_cells, step))
+        return self.pattern.assemble_parts(kn.mass(kn.part_of(g, p), r[p], self.ncomp, self.thickness) for p in parts)
 
     def strain(self, u: np.ndarray, degree: int | None = None) -> tuple[np.ndarray, kn.Geometry]:
         """Voigt strain (ne, nq, k) at the points of a rule (default the stiffness rule) and that geometry."""

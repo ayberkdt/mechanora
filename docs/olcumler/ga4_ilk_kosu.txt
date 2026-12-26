@@ -1,0 +1,166 @@
+..FF.....FFFF...F.FF.                                                    [100%]
+=================================== FAILURES ===================================
+______________________ test_bc1_tension_and_bending[T10] _______________________
+tests/toporlogy/test_mesh_model.py:80: in test_bc1_tension_and_bending
+    assert np.abs(got - want).max() < 1e-9 * np.abs(want).max()
+E   AssertionError: assert np.float64(0.004166666668022012) < (1e-09 * np.float64(0.8903888888888891))
+E    +  where np.float64(0.004166666668022012) = <built-in method max of numpy.ndarray object at 0x7f07ea8d9fb0>()
+E    +    where <built-in method max of numpy.ndarray object at 0x7f07ea8d9fb0> = array([[0.00000000e+00, 2.50000000e-03, 4.16666667e-03],\n       [0.00000000e+00, 1.25000000e-03, 4.16666667e-03],\n    ...03],\n       [5.65242297e-14, 1.25000000e-03, 4.16666667e-03],\n       [1.23567823e-13, 2.50000000e-03, 4.16666667e-03]]).max
+E    +      where array([[0.00000000e+00, 2.50000000e-03, 4.16666667e-03],\n       [0.00000000e+00, 1.25000000e-03, 4.16666667e-03],\n    ...03],\n       [5.65242297e-14, 1.25000000e-03, 4.16666667e-03],\n       [1.23567823e-13, 2.50000000e-03, 4.16666667e-03]]) = <ufunc 'absolute'>((array([[ 0.00000000e+00, -7.50000000e-03,  6.83333333e-03],\n       [ 0.00000000e+00, -3.75000000e-03,  7.95833333e-03]...      [ 6.66666667e-02, -1.25000000e-03, -8.89263889e-01],\n       [ 1.33333333e-01, -2.50000000e-03, -8.90388889e-01]]) - array([[-0.00000000e+00, -5.00000000e-03,  2.66666667e-03],\n       [-0.00000000e+00, -2.50000000e-03,  3.79166667e-03]...      [ 6.66666667e-02, -2.50000000e-03, -8.85097222e-01],\n       [ 1.33333333e-01, -5.00000000e-03, -8.86222222e-01]])))
+E    +        where <ufunc 'absolute'> = np.abs
+E    +  and   np.float64(0.8903888888888891) = <built-in method max of numpy.ndarray object at 0x7f07ea8d8ab0>()
+E    +    where <built-in method max of numpy.ndarray object at 0x7f07ea8d8ab0> = array([[0.00000000e+00, 5.00000000e-03, 2.66666667e-03],\n       [0.00000000e+00, 2.50000000e-03, 3.79166667e-03],\n    ...01],\n       [6.66666667e-02, 2.50000000e-03, 8.85097222e-01],\n       [1.33333333e-01, 5.00000000e-03, 8.86222222e-01]]).max
+E    +      where array([[0.00000000e+00, 5.00000000e-03, 2.66666667e-03],\n       [0.00000000e+00, 2.50000000e-03, 3.79166667e-03],\n    ...01],\n       [6.66666667e-02, 2.50000000e-03, 8.85097222e-01],\n       [1.33333333e-01, 5.00000000e-03, 8.86222222e-01]]) = <ufunc 'absolute'>(array([[-0.00000000e+00, -5.00000000e-03,  2.66666667e-03],\n       [-0.00000000e+00, -2.50000000e-03,  3.79166667e-03]...      [ 6.66666667e-02, -2.50000000e-03, -8.85097222e-01],\n       [ 1.33333333e-01, -5.00000000e-03, -8.86222222e-01]]))
+E    +        where <ufunc 'absolute'> = np.abs
+_______________________ test_bc1_tension_and_bending[H8] _______________________
+tests/toporlogy/test_mesh_model.py:67: in test_bc1_tension_and_bending
+    assert np.abs(r.displacement("tension") - want).max() < 1e-9 * np.abs(want).max()
+E   AssertionError: assert np.float64(0.0012500000000032169) < (1e-09 * np.float64(0.1))
+E    +  where np.float64(0.0012500000000032169) = <built-in method max of numpy.ndarray object at 0x7f07ea8f9590>()
+E    +    where <built-in method max of numpy.ndarray object at 0x7f07ea8f9590> = array([[0.00000000e+00, 1.25000000e-03, 1.77809156e-16],\n       [0.00000000e+00, 1.25000000e-03, 1.83285280e-16],\n    ...15],\n       [9.02056208e-16, 1.25000000e-03, 5.14050143e-15],\n       [2.91433544e-16, 1.25000000e-03, 5.14215406e-15]]).max
+E    +      where array([[0.00000000e+00, 1.25000000e-03, 1.77809156e-16],\n       [0.00000000e+00, 1.25000000e-03, 1.83285280e-16],\n    ...15],\n       [9.02056208e-16, 1.25000000e-03, 5.14050143e-15],\n       [2.91433544e-16, 1.25000000e-03, 5.14215406e-15]]) = <ufunc 'absolute'>((array([[ 0.00000000e+00,  5.00000000e-03,  2.25000000e-03],\n       [ 0.00000000e+00,  5.00000000e-03, -1.83285280e-16]...      [ 1.00000000e-01, -2.50000000e-03, -5.14050143e-15],\n       [ 1.00000000e-01, -2.50000000e-03, -2.25000000e-03]]) - array([[ 0.     ,  0.00375,  0.00225],\n       [ 0.     ,  0.00375, -0.     ],\n       [ 0.     ,  0.00375, -0.00225],\n ...,\n       [ 0.1    , -0.00375,  0.00225],\n       [ 0.1    , -0.00375, -0.     ],\n       [ 0.1    , -0.00375, -0.00225]])))
+E    +        where <ufunc 'absolute'> = np.abs
+E    +        and   array([[ 0.00000000e+00,  5.00000000e-03,  2.25000000e-03],\n       [ 0.00000000e+00,  5.00000000e-03, -1.83285280e-16]...      [ 1.00000000e-01, -2.50000000e-03, -5.14050143e-15],\n       [ 1.00000000e-01, -2.50000000e-03, -2.25000000e-03]]) = displacement('tension')
+E    +          where displacement = ModelSolution(model=<toporlogy.fem.mesh.model.ElasticModel object at 0x7f07ea5943e0>, names=['tension'], U=array([[ 0....], dropped=[]), group=array([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 2]), info={'method': 'direct', 'unknowns': 201}).displacement
+E    +  and   np.float64(0.1) = <built-in method max of numpy.ndarray object at 0x7f07ea8f9530>()
+E    +    where <built-in method max of numpy.ndarray object at 0x7f07ea8f9530> = array([[0.     , 0.00375, 0.00225],\n       [0.     , 0.00375, 0.     ],\n       [0.     , 0.00375, 0.00225],\n       [0.... 0.00225],\n       [0.1    , 0.00375, 0.00225],\n       [0.1    , 0.00375, 0.     ],\n       [0.1    , 0.00375, 0.00225]]).max
+E    +      where array([[0.     , 0.00375, 0.00225],\n       [0.     , 0.00375, 0.     ],\n       [0.     , 0.00375, 0.00225],\n       [0.... 0.00225],\n       [0.1    , 0.00375, 0.00225],\n       [0.1    , 0.00375, 0.     ],\n       [0.1    , 0.00375, 0.00225]]) = <ufunc 'absolute'>(array([[ 0.     ,  0.00375,  0.00225],\n       [ 0.     ,  0.00375, -0.     ],\n       [ 0.     ,  0.00375, -0.00225],\n ...,\n       [ 0.1    , -0.00375,  0.00225],\n       [ 0.1    , -0.00375, -0.     ],\n       [ 0.1    , -0.00375, -0.00225]]))
+E    +        where <ufunc 'absolute'> = np.abs
+_______________________________ test_bc5_tie[T4] _______________________________
+tests/toporlogy/test_mesh_model.py:190: in test_bc5_tie
+    assert np.abs(r.displacement() - mesh.points @ G.T).max() < 1e-10
+E   AssertionError: assert np.float64(0.006174938818218916) < 1e-10
+E    +  where np.float64(0.006174938818218916) = <built-in method max of numpy.ndarray object at 0x7f07ea5991d0>()
+E    +    where <built-in method max of numpy.ndarray object at 0x7f07ea5991d0> = array([[0.00000000e+00, 0.00000000e+00, 0.00000000e+00],\n       [0.00000000e+00, 0.00000000e+00, 0.00000000e+00],\n    ...00],\n       [0.00000000e+00, 0.00000000e+00, 0.00000000e+00],\n       [0.00000000e+00, 0.00000000e+00, 0.00000000e+00]]).max
+E    +      where array([[0.00000000e+00, 0.00000000e+00, 0.00000000e+00],\n       [0.00000000e+00, 0.00000000e+00, 0.00000000e+00],\n    ...00],\n       [0.00000000e+00, 0.00000000e+00, 0.00000000e+00],\n       [0.00000000e+00, 0.00000000e+00, 0.00000000e+00]]) = <ufunc 'absolute'>((array([[0.        , 0.        , 0.        ],\n       [0.0015    , 0.003     , 0.0045    ],\n       [0.003     , 0.006   ...  , 0.015     , 0.025     ],\n       [0.006     , 0.017     , 0.028     ],\n       [0.007     , 0.019     , 0.031     ]]) - (array([[0.        , 0.        , 0.        ],\n       [0.        , 0.        , 0.5       ],\n       [0.        , 0.      ...  , 1.        , 0.33333333],\n       [2.        , 1.        , 0.66666667],\n       [2.        , 1.        , 1.        ]]) @ array([[0.001, 0.004, 0.007],\n       [0.002, 0.005, 0.008],\n       [0.003, 0.006, 0.009]]))))
+E    +        where <ufunc 'absolute'> = np.abs
+E    +        and   array([[0.        , 0.        , 0.        ],\n       [0.0015    , 0.003     , 0.0045    ],\n       [0.003     , 0.006   ...  , 0.015     , 0.025     ],\n       [0.006     , 0.017     , 0.028     ],\n       [0.007     , 0.019     , 0.031     ]]) = displacement()
+E    +          where displacement = ModelSolution(model=<toporlogy.fem.mesh.model.ElasticModel object at 0x7f07ea5cea50>, names=['load'], U=array([[0.    ..., 1,\n       1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]), info={'method': 'direct', 'unknowns': 54}).displacement
+E    +        and   array([[0.        , 0.        , 0.        ],\n       [0.        , 0.        , 0.5       ],\n       [0.        , 0.      ...  , 1.        , 0.33333333],\n       [2.        , 1.        , 0.66666667],\n       [2.        , 1.        , 1.        ]]) = Mesh(points=array([[0.        , 0.        , 0.        ],\n       [0.        , 0.        , 0.5       ],\n       [0.      ... 71, 75, 79, 83, 87]), 'b_front': array([30, 34, 38, 42, 46, 50, 54, 58, 62, 66, 70, 74, 78, 82, 86, 90])}, regions={}).points
+E    +        and   array([[0.001, 0.004, 0.007],\n       [0.002, 0.005, 0.008],\n       [0.003, 0.006, 0.009]]) = array([[0.001, 0.002, 0.003],\n       [0.004, 0.005, 0.006],\n       [0.007, 0.008, 0.009]]).T
+______________________________ test_bc5_tie[T10] _______________________________
+tests/toporlogy/test_mesh_model.py:190: in test_bc5_tie
+    assert np.abs(r.displacement() - mesh.points @ G.T).max() < 1e-10
+E   AssertionError: assert np.float64(0.0031054436433053806) < 1e-10
+E    +  where np.float64(0.0031054436433053806) = <built-in method max of numpy.ndarray object at 0x7f07ea39a4f0>()
+E    +    where <built-in method max of numpy.ndarray object at 0x7f07ea39a4f0> = array([[0., 0., 0.],\n       [0., 0., 0.],\n       [0., 0., 0.],\n       ...,\n       [0., 0., 0.],\n       [0., 0., 0.],\n       [0., 0., 0.]], shape=(468, 3)).max
+E    +      where array([[0., 0., 0.],\n       [0., 0., 0.],\n       [0., 0., 0.],\n       ...,\n       [0., 0., 0.],\n       [0., 0., 0.],\n       [0., 0., 0.]], shape=(468, 3)) = <ufunc 'absolute'>((array([[0.     , 0.     , 0.     ],\n       [0.00075, 0.0015 , 0.00225],\n       [0.0015 , 0.003  , 0.0045 ],\n       ......  [0.006  , 0.017  , 0.028  ],\n       [0.0065 , 0.018  , 0.0295 ],\n       [0.007  , 0.019  , 0.031  ]], shape=(468, 3)) - (array([[0.        , 0.        , 0.        ],\n       [0.        , 0.        , 0.25      ],\n       [0.        , 0.      ...0.66666667],\n       [2.        , 1.        , 0.83333333],\n       [2.        , 1.        , 1.        ]], shape=(468, 3)) @ array([[0.001, 0.004, 0.007],\n       [0.002, 0.005, 0.008],\n       [0.003, 0.006, 0.009]]))))
+E    +        where <ufunc 'absolute'> = np.abs
+E    +        and   array([[0.     , 0.     , 0.     ],\n       [0.00075, 0.0015 , 0.00225],\n       [0.0015 , 0.003  , 0.0045 ],\n       ......  [0.006  , 0.017  , 0.028  ],\n       [0.0065 , 0.018  , 0.0295 ],\n       [0.007  , 0.019  , 0.031  ]], shape=(468, 3)) = displacement()
+E    +          where displacement = ModelSolution(model=<toporlogy.fem.mesh.model.ElasticModel object at 0x7f07ea5ceb30>, names=['load'], U=array([[0.   ]... 1, 1, 1, 1, 1, 1, 1,\n       1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]), info={'method': 'direct', 'unknowns': 531}).displacement
+E    +        and   array([[0.        , 0.        , 0.        ],\n       [0.        , 0.        , 0.25      ],\n       [0.        , 0.      ...0.66666667],\n       [2.        , 1.        , 0.83333333],\n       [2.        , 1.        , 1.        ]], shape=(468, 3)) = Mesh(points=array([[0.        , 0.        , 0.        ],\n       [0.        , 0.        , 0.25      ],\n       [0.      ...4, 341, 348, 355, 362, 369, 376, 383, 390, 397,\n       404, 411, 418, 425, 432, 439, 446, 453, 460, 467])}, regions={}).points
+E    +        and   array([[0.001, 0.004, 0.007],\n       [0.002, 0.005, 0.008],\n       [0.003, 0.006, 0.009]]) = array([[0.001, 0.002, 0.003],\n       [0.004, 0.005, 0.006],\n       [0.007, 0.008, 0.009]]).T
+_______________________________ test_bc5_tie[H8] _______________________________
+tests/toporlogy/test_mesh_model.py:190: in test_bc5_tie
+    assert np.abs(r.displacement() - mesh.points @ G.T).max() < 1e-10
+E   AssertionError: assert np.float64(0.008583384752847784) < 1e-10
+E    +  where np.float64(0.008583384752847784) = <built-in method max of numpy.ndarray object at 0x7f07ea565ef0>()
+E    +    where <built-in method max of numpy.ndarray object at 0x7f07ea565ef0> = array([[0.00000000e+00, 0.00000000e+00, 0.00000000e+00],\n       [0.00000000e+00, 0.00000000e+00, 0.00000000e+00],\n    ...00],\n       [0.00000000e+00, 0.00000000e+00, 0.00000000e+00],\n       [0.00000000e+00, 0.00000000e+00, 0.00000000e+00]]).max
+E    +      where array([[0.00000000e+00, 0.00000000e+00, 0.00000000e+00],\n       [0.00000000e+00, 0.00000000e+00, 0.00000000e+00],\n    ...00],\n       [0.00000000e+00, 0.00000000e+00, 0.00000000e+00],\n       [0.00000000e+00, 0.00000000e+00, 0.00000000e+00]]) = <ufunc 'absolute'>((array([[0.        , 0.        , 0.        ],\n       [0.0015    , 0.003     , 0.0045    ],\n       [0.003     , 0.006   ...  , 0.015     , 0.025     ],\n       [0.006     , 0.017     , 0.028     ],\n       [0.007     , 0.019     , 0.031     ]]) - (array([[0.        , 0.        , 0.        ],\n       [0.        , 0.        , 0.5       ],\n       [0.        , 0.      ...  , 1.        , 0.33333333],\n       [2.        , 1.        , 0.66666667],\n       [2.        , 1.        , 1.        ]]) @ array([[0.001, 0.004, 0.007],\n       [0.002, 0.005, 0.008],\n       [0.003, 0.006, 0.009]]))))
+E    +        where <ufunc 'absolute'> = np.abs
+E    +        and   array([[0.        , 0.        , 0.        ],\n       [0.0015    , 0.003     , 0.0045    ],\n       [0.003     , 0.006   ...  , 0.015     , 0.025     ],\n       [0.006     , 0.017     , 0.028     ],\n       [0.007     , 0.019     , 0.031     ]]) = displacement()
+E    +          where displacement = ModelSolution(model=<toporlogy.fem.mesh.model.ElasticModel object at 0x7f07ea5fc750>, names=['load'], U=array([[0.    ..., 1,\n       1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]), info={'method': 'direct', 'unknowns': 54}).displacement
+E    +        and   array([[0.        , 0.        , 0.        ],\n       [0.        , 0.        , 0.5       ],\n       [0.        , 0.      ...  , 1.        , 0.33333333],\n       [2.        , 1.        , 0.66666667],\n       [2.        , 1.        , 1.        ]]) = Mesh(points=array([[0.        , 0.        , 0.        ],\n       [0.        , 0.        , 0.5       ],\n       [0.      ... 71, 75, 79, 83, 87]), 'b_front': array([30, 34, 38, 42, 46, 50, 54, 58, 62, 66, 70, 74, 78, 82, 86, 90])}, regions={}).points
+E    +        and   array([[0.001, 0.004, 0.007],\n       [0.002, 0.005, 0.008],\n       [0.003, 0.006, 0.009]]) = array([[0.001, 0.002, 0.003],\n       [0.004, 0.005, 0.006],\n       [0.007, 0.008, 0.009]]).T
+_________________________ test_bc6_a_sector_of_a_ring __________________________
+tests/toporlogy/test_mesh_model.py:236: in test_bc6_a_sector_of_a_ring
+    assert ur[1] == pytest.approx(ur[0], rel=0.01)
+E   assert np.float64(1.3114804892330683) == 1.29554500986937 ± 0.0129555
+E     
+E     comparison failed
+E     Obtained: 1.3114804892330683
+E     Expected: 1.29554500986937 ± 0.0129555
+______________________________ test_bc9_reactions ______________________________
+tests/toporlogy/test_mesh_model.py:323: in test_bc9_reactions
+    assert np.allclose(r.reaction("a", "pull")[0], [-1.0, 0.25], atol=1e-10)
+E   assert False
+E    +  where False = <function allclose at 0x7f08bd98f170>(array([-1.  , -0.25]), [-1.0, 0.25], atol=1e-10)
+E    +    where <function allclose at 0x7f08bd98f170> = np.allclose
+______________________________ test_bc11_calculix ______________________________
+tests/toporlogy/test_mesh_model.py:375: in test_bc11_calculix
+    table = run(deck(tmp_path, mesh, model=model, name=f"job_{case}", step=f"*STEP\n*STATIC\n{text}\n*NODE PRINT, NSET=NALL\n"
+tests/toporlogy/_calculix.py:34: in run
+    raise RuntimeError(r.stdout[-3000:] + r.stderr[-1000:])
+E   RuntimeError: 
+E   ************************************************************
+E   
+E   CalculiX Version 2.21, Copyright(C) 1998-2023 Guido Dhondt
+E   CalculiX comes with ABSOLUTELY NO WARRANTY. This is free
+E   software, and you are welcome to redistribute it under
+E   certain conditions, see gpl.htm
+E   
+E   ************************************************************
+E   
+E   You are using an executable made on Sat Jul 29 10:52:01 CEST 2023
+E   
+E     The numbers below are estimated upper bounds
+E   
+E     number of:
+E   
+E      nodes:          175
+E      elements:           72
+E      one-dimensional elements:            0
+E      two-dimensional elements:            0
+E      integration points per element:            4
+E      degrees of freedom per node:            3
+E      layers per element:            1
+E   
+E      distributed facial loads:            0
+E      distributed volumetric loads:            1
+E      concentrated loads:            0
+E      single point constraints:           75
+E      multiple point constraints:            1
+E      terms in all multiple point constraints:            1
+E      tie constraints:            0
+E      dependent nodes tied by cyclic constraints:            0
+E      dependent nodes in pre-tension constraints:            0
+E   
+E      sets:           14
+E      terms in all sets:          295
+E   
+E      materials:            1
+E      constants per material and temperature:            2
+E      temperature points per material:            1
+E      plastic data points per material:            0
+E   
+E      orientations:            0
+E      amplitudes:            2
+E      data points in all amplitudes:            2
+E      print requests:            2
+E      transformations:            0
+E      property cards:            0
+E   
+E   
+E    STEP            1
+E   
+E    *ERROR in checktemp: no final temperature
+E           defined in node            1
+_____________________ test_bc12_refusals_and_free_motions ______________________
+tests/toporlogy/test_mesh_model.py:394: in test_bc12_refusals_and_free_motions
+    with pytest.raises(MechanismError, match=match):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: Regex pattern did not match.
+E     Expected regex: 'turns about the point \\[0\\. 0\\.\\]'
+E     Actual message: 'the model can move without strain (1 way(s)): the body turns about the point [-0. -0.]. Add supports or connections'
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+FAILED tests/toporlogy/test_mesh_model.py::test_bc1_tension_and_bending[T10]
+FAILED tests/toporlogy/test_mesh_model.py::test_bc1_tension_and_bending[H8]
+FAILED tests/toporlogy/test_mesh_model.py::test_bc5_tie[T4] - AssertionError:...
+FAILED tests/toporlogy/test_mesh_model.py::test_bc5_tie[T10] - AssertionError...
+FAILED tests/toporlogy/test_mesh_model.py::test_bc5_tie[H8] - AssertionError:...
+FAILED tests/toporlogy/test_mesh_model.py::test_bc6_a_sector_of_a_ring - asse...
+FAILED tests/toporlogy/test_mesh_model.py::test_bc9_reactions - assert False
+FAILED tests/toporlogy/test_mesh_model.py::test_bc11_calculix - RuntimeError: 
+FAILED tests/toporlogy/test_mesh_model.py::test_bc12_refusals_and_free_motions
+9 failed, 12 passed in 4.56s
+
+real	0m10.692s
+user	0m9.959s
+sys	0m0.651s

@@ -1,0 +1,7527 @@
+[
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-3DSYSTEMS-1989",
+  "aliases": [
+   "3dsystems_1989"
+  ],
+  "kind": "other",
+  "title": "StereoLithography Interface Specification",
+  "authors": [
+   "3D Systems",
+   "Inc."
+  ],
+  "year": 1989,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-ABBOTT-VONDOENHOFF-1959",
+  "aliases": [
+   "abbott_vondoenhoff_1959"
+  ],
+  "kind": "other",
+  "title": "Theory of Wing Sections, Including a Summary of Airfoil Data",
+  "authors": [
+   "I. H. Abbott",
+   "A. E. von Doenhoff"
+  ],
+  "year": 1959,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-ADAMS-2003",
+  "aliases": [
+   "adams_2003"
+  ],
+  "kind": "article",
+  "title": "Parallel multigrid smoothing: polynomial versus Gauss-Seidel",
+  "authors": [
+   "M. Adams",
+   "M. Brezina",
+   "J. Hu",
+   "R. Tuminaro"
+  ],
+  "year": 2003,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1016/S0021-9991(03)00194-3"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-ALEXANDERSEN-2022",
+  "aliases": [
+   "alexandersen_2022"
+  ],
+  "kind": "other",
+  "title": "A detailed introduction to density-based topology optimisation of fluid flow problems with implementation in MATLAB",
+  "authors": [
+   "J. Alexandersen"
+  ],
+  "year": 2022,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1007/s00158-022-03420-9"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-ALLEN-1969",
+  "aliases": [
+   "allen_1969"
+  ],
+  "kind": "other",
+  "title": "Analysis and Design of Structural Sandwich Panels",
+  "authors": [
+   "H. G. Allen"
+  ],
+  "year": 1969,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-ANDERSON-1999",
+  "aliases": [
+   "anderson_1999"
+  ],
+  "kind": "other",
+  "title": "Aircraft Performance and Design",
+  "authors": [
+   "J. D. Anderson Jr."
+  ],
+  "year": 1999,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-ANDERSON-2017",
+  "aliases": [
+   "anderson_2017"
+  ],
+  "kind": "other",
+  "title": "Fundamentals of Aerodynamics",
+  "authors": [
+   "J. D. Anderson Jr."
+  ],
+  "year": 2017,
+  "edition": "6th ed.",
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-ANDREASSEN-2011",
+  "aliases": [
+   "andreassen_2011"
+  ],
+  "kind": "article",
+  "title": "Efficient topology optimization in MATLAB using 88 lines of code",
+  "authors": [
+   "E. Andreassen",
+   "A. Clausen",
+   "M. Schevenels",
+   "B. S. Lazarov",
+   "O. Sigmund"
+  ],
+  "year": 2011,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1007/s00158-010-0594-7"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-ARXIV-1306-1454",
+  "aliases": [
+   "arxiv_1306_1454"
+  ],
+  "kind": "other",
+  "title": "H-SAGA truss sizing study (arXiv preprint 1306.1454; title not recorded)",
+  "authors": [
+   "(authors not recorded)"
+  ],
+  "year": 2013,
+  "edition": null,
+  "identifiers": {
+   "url": "https://arxiv.org/abs/1306.1454"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-ASTM-E1049-1985",
+  "aliases": [
+   "astm_e1049_1985"
+  ],
+  "kind": "other",
+  "title": "ASTM E1049-85: Standard Practices for Cycle Counting in Fatigue Analysis",
+  "authors": [
+   "ASTM"
+  ],
+  "year": 1985,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-AUTODESK-2011",
+  "aliases": [
+   "autodesk_2011"
+  ],
+  "kind": "other",
+  "title": "AutoCAD 2012 DXF Reference",
+  "authors": [
+   "Autodesk",
+   "Inc."
+  ],
+  "year": 2011,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-AZZI-TSAI-1965",
+  "aliases": [
+   "azzi_tsai_1965"
+  ],
+  "kind": "article",
+  "title": "Anisotropic strength of composites",
+  "authors": [
+   "V. D. Azzi",
+   "S. W. Tsai"
+  ],
+  "year": 1965,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1007/BF02326292"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-BAERENTZEN-AANAES-2005",
+  "aliases": [
+   "baerentzen_aanaes_2005"
+  ],
+  "kind": "article",
+  "title": "Signed distance computation using the angle weighted pseudonormal",
+  "authors": [
+   "J. A. Baerentzen",
+   "H. Aanaes"
+  ],
+  "year": 2005,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1109/TVCG.2005.49"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-BALL-1977",
+  "aliases": [
+   "ball_1977"
+  ],
+  "kind": "other",
+  "title": "Convexity conditions and existence theorems in nonlinear elasticity",
+  "authors": [
+   "J. M. Ball"
+  ],
+  "year": 1977,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-BAR-COHEN-ROHSENOW-1984",
+  "aliases": [
+   "bar_cohen_rohsenow_1984"
+  ],
+  "kind": "other",
+  "title": "Thermally optimum spacing of vertical, natural convection cooled, parallel plates",
+  "authors": [
+   "A. Bar-Cohen",
+   "W. M. Rohsenow"
+  ],
+  "year": 1984,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-BASQUIN-1910",
+  "aliases": [
+   "basquin_1910"
+  ],
+  "kind": "other",
+  "title": "The exponential law of endurance tests",
+  "authors": [
+   "O. H. Basquin"
+  ],
+  "year": 1910,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-BATHE-2014",
+  "aliases": [
+   "bathe_2014"
+  ],
+  "kind": "other",
+  "title": "Finite Element Procedures",
+  "authors": [
+   "K.-J. Bathe"
+  ],
+  "year": 2014,
+  "edition": "2nd ed.",
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-BATHE-DVORKIN-1985",
+  "aliases": [
+   "bathe_dvorkin_1985"
+  ],
+  "kind": "article",
+  "title": "A four-node plate bending element based on Mindlin/Reissner plate theory and a mixed interpolation",
+  "authors": [
+   "K.-J. Bathe",
+   "E. N. Dvorkin"
+  ],
+  "year": 1985,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1002/nme.1620210213"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-BAZANT-CEDOLIN-1991",
+  "aliases": [
+   "bazant_cedolin_1991"
+  ],
+  "kind": "other",
+  "title": "Stability of Structures: Elastic, Inelastic, Fracture and Damage Theories",
+  "authors": [
+   "Z. P. Bažant",
+   "L. Cedolin"
+  ],
+  "year": 1991,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-BELL-2012",
+  "aliases": [
+   "bell_2012"
+  ],
+  "kind": "article",
+  "title": "Exposing fine-grained parallelism in algebraic multigrid methods",
+  "authors": [
+   "N. Bell",
+   "S. Dalton",
+   "L. N. Olson"
+  ],
+  "year": 2012,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1137/110838844"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-BELYAEV-1968",
+  "aliases": [
+   "belyaev_1968"
+  ],
+  "kind": "other",
+  "title": "On the number of exits across the boundary of a region by a vector stochastic process",
+  "authors": [
+   "Yu. K. Belyaev"
+  ],
+  "year": 1968,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-BENASCIUTTI-TOVO-2005",
+  "aliases": [
+   "benasciutti_tovo_2005"
+  ],
+  "kind": "other",
+  "title": "Spectral methods for lifetime prediction under wide-band stationary random processes",
+  "authors": [
+   "D. Benasciutti",
+   "R. Tovo"
+  ],
+  "year": 2005,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-BENDSOE-1989",
+  "aliases": [
+   "bendsoe_1989"
+  ],
+  "kind": "article",
+  "title": "Optimal shape design as a material distribution problem",
+  "authors": [
+   "M. P. Bendsøe"
+  ],
+  "year": 1989,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1007/BF01650949"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-BENDSOE-SIGMUND-1999",
+  "aliases": [
+   "bendsoe_sigmund_1999"
+  ],
+  "kind": "other",
+  "title": "Material interpolation schemes in topology optimization",
+  "authors": [
+   "M. P. Bendsøe",
+   "O. Sigmund"
+  ],
+  "year": 1999,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-BERGAN-FELIPPA-1985",
+  "aliases": [
+   "bergan_felippa_1985"
+  ],
+  "kind": "article",
+  "title": "A triangular membrane element with rotational degrees of freedom",
+  "authors": [
+   "P. G. Bergan",
+   "C. A. Felippa"
+  ],
+  "year": 1985,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1016/0045-7825(85)90113-6"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-BERTSEKAS-1999",
+  "aliases": [
+   "bertsekas_1999"
+  ],
+  "kind": "other",
+  "title": "Nonlinear Programming",
+  "authors": [
+   "D. P. Bertsekas"
+  ],
+  "year": 1999,
+  "edition": "2nd",
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-BISHOP-HILL-1951",
+  "aliases": [
+   "bishop_hill_1951"
+  ],
+  "kind": "other",
+  "title": "A theoretical derivation of the plastic properties of a polycrystalline face-centred metal",
+  "authors": [
+   "J. F. W. Bishop",
+   "R. Hill"
+  ],
+  "year": 1951,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-BLOCH-1929",
+  "aliases": [
+   "bloch_1929"
+  ],
+  "kind": "other",
+  "title": "Über die Quantenmechanik der Elektronen in Kristallgittern",
+  "authors": [
+   "F. Bloch"
+  ],
+  "year": 1929,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-BOLEY-WEINER-1960",
+  "aliases": [
+   "boley_weiner_1960"
+  ],
+  "kind": "other",
+  "title": "Theory of Thermal Stresses",
+  "authors": [
+   "B. A. Boley",
+   "J. H. Weiner"
+  ],
+  "year": 1960,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-BOLTON-1975",
+  "aliases": [
+   "bolton_1975"
+  ],
+  "kind": "article",
+  "title": "Biarc curves",
+  "authors": [
+   "K. M. Bolton"
+  ],
+  "year": 1975,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1016/0010-4485(75)90086-X"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-BORRVALL-PETERSSON-2003",
+  "aliases": [
+   "borrvall_petersson_2003"
+  ],
+  "kind": "article",
+  "title": "Topology optimization of fluids in Stokes flow",
+  "authors": [
+   "T. Borrvall",
+   "J. Petersson"
+  ],
+  "year": 2003,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1002/fld.426"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-BOTSCH-KOBBELT-2010",
+  "aliases": [
+   "botsch_kobbelt_2010"
+  ],
+  "kind": "other",
+  "title": "Polygon Mesh Processing",
+  "authors": [
+   "M. Botsch",
+   "L. Kobbelt",
+   "M. Pauly",
+   "P. Alliez",
+   "B. Lévy"
+  ],
+  "year": 2010,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-BOURDIN-2001",
+  "aliases": [
+   "bourdin_2001"
+  ],
+  "kind": "article",
+  "title": "Filters in topology optimization",
+  "authors": [
+   "B. Bourdin"
+  ],
+  "year": 2001,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1002/nme.116"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-BOYD-BALAKRISHNAN-1990",
+  "aliases": [
+   "boyd_balakrishnan_1990"
+  ],
+  "kind": "other",
+  "title": "A regularity result for the singular values of a transfer matrix and a quadratically convergent algorithm for computing its L-infinity norm",
+  "authors": [
+   "S. Boyd",
+   "V. Balakrishnan"
+  ],
+  "year": 1990,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-BREDT-1896",
+  "aliases": [
+   "bredt_1896"
+  ],
+  "kind": "other",
+  "title": "Kritische Bemerkungen zur Drehungselastizität",
+  "authors": [
+   "R. Bredt"
+  ],
+  "year": 1896,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-BROWN-MILLER-1973",
+  "aliases": [
+   "brown_miller_1973"
+  ],
+  "kind": "other",
+  "title": "A theory for fatigue failure under multiaxial stress-strain conditions",
+  "authors": [
+   "M. W. Brown",
+   "K. J. Miller"
+  ],
+  "year": 1973,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-BROWN-SRAWLEY-1966",
+  "aliases": [
+   "brown_srawley_1966"
+  ],
+  "kind": "other",
+  "title": "Plane Strain Crack Toughness Testing of High Strength Metallic Materials",
+  "authors": [
+   "W. F. Brown Jr.",
+   "J. E. Srawley"
+  ],
+  "year": 1966,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-BRUGGI-2008",
+  "aliases": [
+   "bruggi_2008"
+  ],
+  "kind": "other",
+  "title": "On an alternative approach to stress constraints relaxation in topology optimization",
+  "authors": [
+   "M. Bruggi"
+  ],
+  "year": 2008,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-BRUHN-1973",
+  "aliases": [
+   "bruhn_1973"
+  ],
+  "kind": "other",
+  "title": "Analysis and Design of Flight Vehicle Structures",
+  "authors": [
+   "E. F. Bruhn"
+  ],
+  "year": 1973,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-BRUNS-TORTORELLI-2001",
+  "aliases": [
+   "bruns_tortorelli_2001"
+  ],
+  "kind": "article",
+  "title": "Topology optimization of non-linear elastic structures and compliant mechanisms",
+  "authors": [
+   "T. E. Bruns",
+   "D. A. Tortorelli"
+  ],
+  "year": 2001,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1016/S0045-7825(00)00278-4"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-BUDYNAS-NISBETT-2015",
+  "aliases": [
+   "budynas_nisbett_2015"
+  ],
+  "kind": "other",
+  "title": "Shigley's Mechanical Engineering Design",
+  "authors": [
+   "R. G. Budynas",
+   "J. K. Nisbett"
+  ],
+  "year": 2015,
+  "edition": "10th ed.",
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-CAMANHO-2007",
+  "aliases": [
+   "camanho_2007"
+  ],
+  "kind": "other",
+  "title": "Prediction of size effects in notched laminates using continuum damage mechanics",
+  "authors": [
+   "P. P. Camanho",
+   "P. Maimí",
+   "C. G. Dávila"
+  ],
+  "year": 2007,
+  "edition": null,
+  "identifiers": {
+   "url": "https://ntrs.nasa.gov/citations/20070035071"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-CAMERON-GRIFFIN-1989",
+  "aliases": [
+   "cameron_griffin_1989"
+  ],
+  "kind": "other",
+  "title": "An alternating frequency/time domain method for calculating the steady-state response of nonlinear dynamic systems",
+  "authors": [
+   "T. M. Cameron",
+   "J. H. Griffin"
+  ],
+  "year": 1989,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-CAMPBELL-1909",
+  "aliases": [
+   "campbell_1909"
+  ],
+  "kind": "other",
+  "title": "The study of discontinuous phenomena",
+  "authors": [
+   "N. R. Campbell"
+  ],
+  "year": 1909,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-CARSLAW-JAEGER-1959",
+  "aliases": [
+   "carslaw_jaeger_1959"
+  ],
+  "kind": "other",
+  "title": "Conduction of Heat in Solids",
+  "authors": [
+   "H. S. Carslaw",
+   "J. C. Jaeger"
+  ],
+  "year": 1959,
+  "edition": "2nd ed.",
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-CAUGHEY-1960",
+  "aliases": [
+   "caughey_1960"
+  ],
+  "kind": "other",
+  "title": "Classical normal modes in damped linear dynamic systems",
+  "authors": [
+   "T. K. Caughey"
+  ],
+  "year": 1960,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-CELIK-2008",
+  "aliases": [
+   "celik_2008"
+  ],
+  "kind": "article",
+  "title": "Procedure for estimation and reporting of uncertainty due to discretization in CFD applications",
+  "authors": [
+   "I. B. Celik",
+   "U. Ghia",
+   "P. J. Roache",
+   "C. J. Freitas",
+   "H. Coleman",
+   "P. E. Raad"
+  ],
+  "year": 2008,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1115/1.2960953"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-CFR14-PART23",
+  "aliases": [
+   "cfr14_part23"
+  ],
+  "kind": "other",
+  "title": "14 CFR Part 23 — Airworthiness Standards: Normal Category Airplanes (pre-amendment 64 load rules)",
+  "authors": [
+   "U.S. Federal Aviation Administration"
+  ],
+  "year": 2017,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-CFR14-PART25",
+  "aliases": [
+   "cfr14_part25"
+  ],
+  "kind": "other",
+  "title": "14 CFR Part 25 — Airworthiness Standards: Transport Category Airplanes",
+  "authors": [
+   "U.S. Federal Aviation Administration"
+  ],
+  "year": 2011,
+  "edition": null,
+  "identifiers": {
+   "url": "https://www.govinfo.gov/"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-CHEN-HOLST-2011",
+  "aliases": [
+   "chen_holst_2011"
+  ],
+  "kind": "article",
+  "title": "Efficient mesh optimization schemes based on optimal Delaunay triangulations",
+  "authors": [
+   "L. Chen",
+   "M. Holst"
+  ],
+  "year": 2011,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1016/j.cma.2010.11.007"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-CHOPRA-2012",
+  "aliases": [
+   "chopra_2012"
+  ],
+  "kind": "other",
+  "title": "Dynamics of Structures: Theory and Applications to Earthquake Engineering",
+  "authors": [
+   "A. K. Chopra"
+  ],
+  "year": 2012,
+  "edition": "4th ed.",
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-CHUNG-HULBERT-1993",
+  "aliases": [
+   "chung_hulbert_1993"
+  ],
+  "kind": "other",
+  "title": "A time integration algorithm for structural dynamics with improved numerical dissipation: the generalized-alpha method",
+  "authors": [
+   "J. Chung",
+   "G. M. Hulbert"
+  ],
+  "year": 1993,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-CLOUGH-PENZIEN-1993",
+  "aliases": [
+   "clough_penzien_1993"
+  ],
+  "kind": "other",
+  "title": "Dynamics of Structures",
+  "authors": [
+   "R. W. Clough",
+   "J. Penzien"
+  ],
+  "year": 1993,
+  "edition": "2nd ed.",
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-COFFIN-1954",
+  "aliases": [
+   "coffin_1954"
+  ],
+  "kind": "other",
+  "title": "A study of the effects of cyclic thermal stresses on a ductile metal",
+  "authors": [
+   "L. F. Coffin Jr."
+  ],
+  "year": 1954,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-COOK-2002",
+  "aliases": [
+   "cook_2002"
+  ],
+  "kind": "other",
+  "title": "Concepts and Applications of Finite Element Analysis",
+  "authors": [
+   "R. D. Cook",
+   "D. S. Malkus",
+   "M. E. Plesha",
+   "R. J. Witt"
+  ],
+  "year": 2002,
+  "edition": "4th ed.",
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-COSPAS-SARSAT-2024",
+  "aliases": [
+   "cospas_sarsat_2024"
+  ],
+  "kind": "other",
+  "title": "Cospas-Sarsat Update (Beacon Manufacturers Workshop, Jacksonville, 10 May 2024)",
+  "authors": [
+   "Cospas-Sarsat Secretariat"
+  ],
+  "year": 2024,
+  "edition": null,
+  "identifiers": {
+   "url": "https://www.sarsat.noaa.gov/wp-content/uploads/2024-BMW_Cospas-Sarsat-Update.pdf"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-CRAIG-KURDILA-2006",
+  "aliases": [
+   "craig_kurdila_2006"
+  ],
+  "kind": "other",
+  "title": "Fundamentals of Structural Dynamics",
+  "authors": [
+   "R. R. Craig",
+   "A. J. Kurdila"
+  ],
+  "year": 2006,
+  "edition": "2nd ed.",
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-CRANDALL-1970",
+  "aliases": [
+   "crandall_1970"
+  ],
+  "kind": "other",
+  "title": "The role of damping in vibration theory",
+  "authors": [
+   "S. H. Crandall"
+  ],
+  "year": 1970,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-CRISFIELD-1981",
+  "aliases": [
+   "crisfield_1981"
+  ],
+  "kind": "other",
+  "title": "A fast incremental/iterative solution procedure that handles \"snap-through\"",
+  "authors": [
+   "M. A. Crisfield"
+  ],
+  "year": 1981,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-CRISFIELD-1991",
+  "aliases": [
+   "crisfield_1991"
+  ],
+  "kind": "other",
+  "title": "Non-linear Finite Element Analysis of Solids and Structures, Vol. 1: Essentials",
+  "authors": [
+   "M. A. Crisfield"
+  ],
+  "year": 1991,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-CROSSLAND-1956",
+  "aliases": [
+   "crossland_1956"
+  ],
+  "kind": "other",
+  "title": "Effect of large hydrostatic pressures on the torsional fatigue strength of an alloy steel",
+  "authors": [
+   "B. Crossland"
+  ],
+  "year": 1956,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-DA-SILVA-2019",
+  "aliases": [
+   "da_silva_2019"
+  ],
+  "kind": "other",
+  "title": "Stress-constrained topology optimization considering uniform manufacturing uncertainties",
+  "authors": [
+   "G. A. da Silva",
+   "A. T. Beck",
+   "O. Sigmund"
+  ],
+  "year": 2019,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1016/j.cma.2018.10.020"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-DA-SILVA-2021",
+  "aliases": [
+   "da_silva_2021"
+  ],
+  "kind": "article",
+  "title": "Local versus global stress constraint strategies in topology optimization: a comparative study",
+  "authors": [
+   "G. A. da Silva",
+   "N. Aage",
+   "A. T. Beck",
+   "O. Sigmund"
+  ],
+  "year": 2021,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1002/nme.6781"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-DAILEY-1989",
+  "aliases": [
+   "dailey_1989"
+  ],
+  "kind": "other",
+  "title": "Eigenvector derivatives with repeated eigenvalues",
+  "authors": [
+   "R. L. Dailey"
+  ],
+  "year": 1989,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-DANG-VAN-1993",
+  "aliases": [
+   "dang_van_1993"
+  ],
+  "kind": "other",
+  "title": "Macro-micro approach in high-cycle multiaxial fatigue",
+  "authors": [
+   "K. Dang Van"
+  ],
+  "year": 1993,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-DANSKIN-1967",
+  "aliases": [
+   "danskin_1967"
+  ],
+  "kind": "other",
+  "title": "The Theory of Max-Min",
+  "authors": [
+   "J. M. Danskin"
+  ],
+  "year": 1967,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-DAVENPORT-1964",
+  "aliases": [
+   "davenport_1964"
+  ],
+  "kind": "other",
+  "title": "Note on the distribution of the largest value of a random function with application to gust loading",
+  "authors": [
+   "A. G. Davenport"
+  ],
+  "year": 1964,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-DAVILA-CAMANHO-2003",
+  "aliases": [
+   "davila_camanho_2003"
+  ],
+  "kind": "other",
+  "title": "Failure Criteria for FRP Laminates in Plane Stress",
+  "authors": [
+   "C. G. Dávila",
+   "P. P. Camanho"
+  ],
+  "year": 2003,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-DAVILA-CAMANHO-2005",
+  "aliases": [
+   "davila_camanho_2005"
+  ],
+  "kind": "article",
+  "title": "Failure criteria for FRP laminates",
+  "authors": [
+   "C. G. Dávila",
+   "P. P. Camanho",
+   "C. A. Rose"
+  ],
+  "year": 2005,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1177/0021998305046452"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-DAVIS-KAHAN-1970",
+  "aliases": [
+   "davis_kahan_1970"
+  ],
+  "kind": "other",
+  "title": "The rotation of eigenvectors by a perturbation. III",
+  "authors": [
+   "C. Davis",
+   "W. M. Kahan"
+  ],
+  "year": 1970,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-DEB-2002",
+  "aliases": [
+   "deb_2002"
+  ],
+  "kind": "article",
+  "title": "A fast and elitist multiobjective genetic algorithm: NSGA-II",
+  "authors": [
+   "K. Deb",
+   "A. Pratap",
+   "S. Agarwal",
+   "T. Meyarivan"
+  ],
+  "year": 2002,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1109/4235.996017"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-DER-KIUREGHIAN-1981",
+  "aliases": [
+   "der_kiureghian_1981"
+  ],
+  "kind": "other",
+  "title": "A response spectrum method for random vibration analysis of MDF systems",
+  "authors": [
+   "A. Der Kiureghian"
+  ],
+  "year": 1981,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-DIRLIK-1985",
+  "aliases": [
+   "dirlik_1985"
+  ],
+  "kind": "other",
+  "title": "Application of computers in fatigue analysis",
+  "authors": [
+   "T. Dirlik"
+  ],
+  "year": 1985,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-DOMPIERRE-1999",
+  "aliases": [
+   "dompierre_1999"
+  ],
+  "kind": "other",
+  "title": "How to subdivide pyramids, prisms, and hexahedra into tetrahedra",
+  "authors": [
+   "J. Dompierre",
+   "P. Labbe",
+   "M.-G. Vallet",
+   "R. Camarero"
+  ],
+  "year": 1999,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-DORAN-2013",
+  "aliases": [
+   "doran_2013"
+  ],
+  "kind": "other",
+  "title": "Isosurface stuffing improved: acute lattices and feature matching",
+  "authors": [
+   "C. Doran",
+   "A. Chang",
+   "R. Bridson"
+  ],
+  "year": 2013,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1145/2504459.2504507"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-DORN-1964",
+  "aliases": [
+   "dorn_1964"
+  ],
+  "kind": "other",
+  "title": "Automatic design of optimal structures",
+  "authors": [
+   "W. S. Dorn",
+   "R. E. Gomory",
+   "H. J. Greenberg"
+  ],
+  "year": 1964,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-DOWLING-2013",
+  "aliases": [
+   "dowling_2013"
+  ],
+  "kind": "other",
+  "title": "Mechanical Behavior of Materials",
+  "authors": [
+   "N. E. Dowling"
+  ],
+  "year": 2013,
+  "edition": "4th ed.",
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-DU-BOIS-2011",
+  "aliases": [
+   "du_bois_2011"
+  ],
+  "kind": "other",
+  "title": "On the quantification of eigenvalue curve veering: a veering index",
+  "authors": [
+   "J. L. du Bois",
+   "S. Adhikari",
+   "N. A. J. Lieven"
+  ],
+  "year": 2011,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-DUFFY-1982",
+  "aliases": [
+   "duffy_1982"
+  ],
+  "kind": "article",
+  "title": "Quadrature over a pyramid or cube of integrands with a singularity at a vertex",
+  "authors": [
+   "M. G. Duffy"
+  ],
+  "year": 1982,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1137/0719090"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-DUNAVANT-1985",
+  "aliases": [
+   "dunavant_1985"
+  ],
+  "kind": "article",
+  "title": "High degree efficient symmetrical Gaussian quadrature rules for the triangle",
+  "authors": [
+   "D. A. Dunavant"
+  ],
+  "year": 1985,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1002/nme.1620210612"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-EBERLY-2002",
+  "aliases": [
+   "eberly_2002"
+  ],
+  "kind": "other",
+  "title": "Polyhedral Mass Properties (Revisited)",
+  "authors": [
+   "D. Eberly"
+  ],
+  "year": 2002,
+  "edition": null,
+  "identifiers": {
+   "url": "https://www.geometrictools.com/Documentation/PolyhedralMassProperties.pdf"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-ECKART-1935",
+  "aliases": [
+   "eckart_1935"
+  ],
+  "kind": "other",
+  "title": "Some studies concerning rotating axes and polyatomic molecules",
+  "authors": [
+   "C. Eckart"
+  ],
+  "year": 1935,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-FATEMI-SOCIE-1988",
+  "aliases": [
+   "fatemi_socie_1988"
+  ],
+  "kind": "other",
+  "title": "A critical plane approach to multiaxial fatigue damage including out-of-phase loading",
+  "authors": [
+   "A. Fatemi",
+   "D. F. Socie"
+  ],
+  "year": 1988,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-FEDDERSEN-1966",
+  "aliases": [
+   "feddersen_1966"
+  ],
+  "kind": "other",
+  "title": "Discussion (finite-width secant correction)",
+  "authors": [
+   "C. E. Feddersen"
+  ],
+  "year": 1966,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-FENG-ZHANG-KHANDELWAL-2025",
+  "aliases": [
+   "feng_zhang_khandelwal_2025"
+  ],
+  "kind": "other",
+  "title": "Finite Strain Robust Topology Optimization Considering Multiple Uncertainties",
+  "authors": [
+   "N. Feng",
+   "G. Zhang",
+   "K. Khandelwal"
+  ],
+  "year": 2025,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-FERRARI-SIGMUND-2019",
+  "aliases": [
+   "ferrari_sigmund_2019"
+  ],
+  "kind": "article",
+  "title": "Revisiting topology optimization with buckling constraints",
+  "authors": [
+   "F. Ferrari",
+   "O. Sigmund"
+  ],
+  "year": 2019,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1007/s00158-019-02253-3"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-FERRARI-SIGMUND-2020",
+  "aliases": [
+   "ferrari_sigmund_2020"
+  ],
+  "kind": "other",
+  "title": "A new generation 99 line Matlab code for compliance topology optimization and its extension to 3D",
+  "authors": [
+   "F. Ferrari",
+   "O. Sigmund"
+  ],
+  "year": 2020,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-FERRARI-SIGMUND-GUEST-2021",
+  "aliases": [
+   "ferrari_sigmund_guest_2021"
+  ],
+  "kind": "article",
+  "title": "Topology optimization with linearized buckling criteria in 250 lines of Matlab",
+  "authors": [
+   "F. Ferrari",
+   "O. Sigmund",
+   "J. K. Guest"
+  ],
+  "year": 2021,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1007/s00158-021-02854-x"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-FINDLEY-1959",
+  "aliases": [
+   "findley_1959"
+  ],
+  "kind": "other",
+  "title": "A theory for the effect of mean stress on fatigue of metals under combined torsion and axial load or bending",
+  "authors": [
+   "W. N. Findley"
+  ],
+  "year": 1959,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-FORMAN-KEARNEY-1967",
+  "aliases": [
+   "forman_kearney_1967"
+  ],
+  "kind": "other",
+  "title": "Numerical analysis of crack propagation in cyclic-loaded structures",
+  "authors": [
+   "R. G. Forman",
+   "V. E. Kearney",
+   "R. M. Engle"
+  ],
+  "year": 1967,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-GANGL-2026",
+  "aliases": [
+   "gangl_2026"
+  ],
+  "kind": "other",
+  "title": "The SiMPL method for density-based multi-material topology optimization",
+  "authors": [
+   "P. Gangl",
+   "B. Keith",
+   "D. Kim",
+   "B. S. Lazarov",
+   "T. M. Surowiec"
+  ],
+  "year": 2026,
+  "edition": null,
+  "identifiers": {
+   "url": "https://arxiv.org/abs/2605.11994"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-GEORGE-1973",
+  "aliases": [
+   "george_1973"
+  ],
+  "kind": "article",
+  "title": "Nested dissection of a regular finite element mesh",
+  "authors": [
+   "A. George"
+  ],
+  "year": 1973,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1137/0710032"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-GERARD-1957",
+  "aliases": [
+   "gerard_1957"
+  ],
+  "kind": "other",
+  "title": "Handbook of Structural Stability, Part IV: Failure of Plates and Composite Elements",
+  "authors": [
+   "G. Gerard"
+  ],
+  "year": 1957,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-GERARD-BECKER-1957",
+  "aliases": [
+   "gerard_becker_1957"
+  ],
+  "kind": "other",
+  "title": "Handbook of Structural Stability, Part I: Buckling of Flat Plates",
+  "authors": [
+   "G. Gerard",
+   "H. Becker"
+  ],
+  "year": 1957,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-GERSBORG-HANSEN-2005",
+  "aliases": [
+   "gersborg_hansen_2005"
+  ],
+  "kind": "article",
+  "title": "Topology optimization of channel flow problems",
+  "authors": [
+   "A. Gersborg-Hansen",
+   "O. Sigmund",
+   "R. B. Haber"
+  ],
+  "year": 2005,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1007/s00158-004-0508-7"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-GIBSON-ASHBY-1997",
+  "aliases": [
+   "gibson_ashby_1997"
+  ],
+  "kind": "other",
+  "title": "Cellular Solids: Structure and Properties",
+  "authors": [
+   "L. J. Gibson",
+   "M. F. Ashby"
+  ],
+  "year": 1997,
+  "edition": "2nd ed.",
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-GILBERT-TYAS-2003",
+  "aliases": [
+   "gilbert_tyas_2003"
+  ],
+  "kind": "other",
+  "title": "Layout optimization of large-scale pin-jointed frames",
+  "authors": [
+   "M. Gilbert",
+   "A. Tyas"
+  ],
+  "year": 2003,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-GIRALDO-LONDONO-PAULINO-2021",
+  "aliases": [
+   "giraldo_londono_paulino_2021"
+  ],
+  "kind": "article",
+  "title": "PolyStress: a Matlab implementation for local stress-constrained topology optimization using the augmented Lagrangian method",
+  "authors": [
+   "O. Giraldo-Londoño",
+   "G. H. Paulino"
+  ],
+  "year": 2021,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1007/s00158-020-02760-8"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-GOLLA-HUGHES-1985",
+  "aliases": [
+   "golla_hughes_1985"
+  ],
+  "kind": "other",
+  "title": "Dynamics of viscoelastic structures: a time-domain, finite element formulation",
+  "authors": [
+   "D. F. Golla",
+   "P. C. Hughes"
+  ],
+  "year": 1985,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-GOLUB-VANLOAN-2013",
+  "aliases": [
+   "golub_vanloan_2013"
+  ],
+  "kind": "other",
+  "title": "Matrix Computations",
+  "authors": [
+   "G. H. Golub",
+   "C. F. Van Loan"
+  ],
+  "year": 2013,
+  "edition": "4th ed.",
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-GPS-SPS-PS-2008",
+  "aliases": [
+   "gps_sps_ps_2008"
+  ],
+  "kind": "other",
+  "title": "Global Positioning System Standard Positioning Service Performance Standard",
+  "authors": [
+   "U.S. Department of Defense"
+  ],
+  "year": 2008,
+  "edition": "4th ed.",
+  "identifiers": {
+   "url": "https://rosap.ntl.bts.gov/view/dot/16930"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-GRIMME-1997",
+  "aliases": [
+   "grimme_1997"
+  ],
+  "kind": "other",
+  "title": "Krylov projection methods for model reduction",
+  "authors": [
+   "E. J. Grimme"
+  ],
+  "year": 1997,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-GROSS-SRAWLEY-1964",
+  "aliases": [
+   "gross_srawley_1964"
+  ],
+  "kind": "other",
+  "title": "Stress-intensity factors for a single-edge-notch tension specimen by boundary collocation of a stress function",
+  "authors": [
+   "B. Gross",
+   "J. E. Srawley",
+   "W. F. Brown Jr."
+  ],
+  "year": 1964,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-GSC-GALILEO-2026",
+  "aliases": [
+   "gsc_galileo_2026"
+  ],
+  "kind": "other",
+  "title": "Galileo Reference Constellation: Orbital and Technical Parameters",
+  "authors": [
+   "European GNSS Service Centre"
+  ],
+  "year": 2026,
+  "edition": null,
+  "identifiers": {
+   "url": "https://www.gsc-europa.eu/system-service-status/orbital-and-technical-parameters"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-GU-CHEN-2019",
+  "aliases": [
+   "gu_chen_2019"
+  ],
+  "kind": "other",
+  "title": "(open-access article on Puck criterion parameters; title not recorded)",
+  "authors": [
+   "J. Gu",
+   "P. Chen"
+  ],
+  "year": 2019,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-GUEST-PREVOST-2004",
+  "aliases": [
+   "guest_prevost_2004"
+  ],
+  "kind": "article",
+  "title": "Achieving minimum length scale in topology optimization using nodal design variables and projection functions",
+  "authors": [
+   "J. K. Guest",
+   "J. H. Prévost",
+   "T. Belytschko"
+  ],
+  "year": 2004,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1002/nme.1064"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-GURDAL-HAFTKA-1999",
+  "aliases": [
+   "gurdal_haftka_1999"
+  ],
+  "kind": "other",
+  "title": "Design and Optimization of Laminated Composite Materials",
+  "authors": [
+   "Z. Gürdal",
+   "R. T. Haftka",
+   "P. Hajela"
+  ],
+  "year": 1999,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-HAFTKA-GURDAL-1992",
+  "aliases": [
+   "haftka_gurdal_1992"
+  ],
+  "kind": "other",
+  "title": "Elements of Structural Optimization",
+  "authors": [
+   "R. T. Haftka",
+   "Z. Gürdal"
+  ],
+  "year": 1992,
+  "edition": "3rd ed.",
+  "identifiers": {
+   "doi": "10.1007/978-94-011-2550-5"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-HALPIN-KARDOS-1976",
+  "aliases": [
+   "halpin_kardos_1976"
+  ],
+  "kind": "article",
+  "title": "The Halpin-Tsai equations: a review",
+  "authors": [
+   "J. C. Halpin",
+   "J. L. Kardos"
+  ],
+  "year": 1976,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1002/pen.760160512"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-HAMMARLING-MUNRO-TISSEUR-2013",
+  "aliases": [
+   "hammarling_munro_tisseur_2013"
+  ],
+  "kind": "other",
+  "title": "An algorithm for the complete solution of quadratic eigenvalue problems",
+  "authors": [
+   "S. Hammarling",
+   "C. J. Munro",
+   "F. Tisseur"
+  ],
+  "year": 2013,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-HAMMER-1997",
+  "aliases": [
+   "hammer_1997"
+  ],
+  "kind": "article",
+  "title": "Parametrization in laminate design for optimal compliance",
+  "authors": [
+   "V. B. Hammer",
+   "M. P. Bendsøe",
+   "R. Lipton",
+   "P. Pedersen"
+  ],
+  "year": 1997,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1016/0020-7683(96)00023-6"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-HARTMANN-NEFF-2003",
+  "aliases": [
+   "hartmann_neff_2003"
+  ],
+  "kind": "article",
+  "title": "Polyconvexity of generalized polynomial-type hyperelastic strain energy functions for near-incompressibility",
+  "authors": [
+   "S. Hartmann",
+   "P. Neff"
+  ],
+  "year": 2003,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1016/S0020-7683(03)00086-6"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-HASHIN-1980",
+  "aliases": [
+   "hashin_1980"
+  ],
+  "kind": "article",
+  "title": "Failure criteria for unidirectional fiber composites",
+  "authors": [
+   "Z. Hashin"
+  ],
+  "year": 1980,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1115/1.3153664"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-HASHIN-ROTEM-1973",
+  "aliases": [
+   "hashin_rotem_1973"
+  ],
+  "kind": "article",
+  "title": "A fatigue failure criterion for fiber reinforced materials",
+  "authors": [
+   "Z. Hashin",
+   "A. Rotem"
+  ],
+  "year": 1973,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1177/002199837300700404"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-HASHIN-SHTRIKMAN-1963",
+  "aliases": [
+   "hashin_shtrikman_1963"
+  ],
+  "kind": "other",
+  "title": "A variational approach to the theory of the elastic behaviour of multiphase materials",
+  "authors": [
+   "Z. Hashin",
+   "S. Shtrikman"
+  ],
+  "year": 1963,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-HASOFER-LIND-1974",
+  "aliases": [
+   "hasofer_lind_1974"
+  ],
+  "kind": "other",
+  "title": "Exact and invariant second-moment code format",
+  "authors": [
+   "A. M. Hasofer",
+   "N. C. Lind"
+  ],
+  "year": 1974,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-HEPPERLE-2012",
+  "aliases": [
+   "hepperle_2012"
+  ],
+  "kind": "other",
+  "title": "Electric Flight – Potential and Limitations",
+  "authors": [
+   "M. Hepperle"
+  ],
+  "year": 2012,
+  "edition": null,
+  "identifiers": {
+   "url": "https://elib.dlr.de/78726"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-HERTZ-1882",
+  "aliases": [
+   "hertz_1882"
+  ],
+  "kind": "other",
+  "title": "Über die Berührung fester elastischer Körper",
+  "authors": [
+   "H. Hertz"
+  ],
+  "year": 1882,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-HEYWOOD-1952",
+  "aliases": [
+   "heywood_1952"
+  ],
+  "kind": "other",
+  "title": "Designing by Photoelasticity",
+  "authors": [
+   "R. B. Heywood"
+  ],
+  "year": 1952,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-HIGHAM-2002",
+  "aliases": [
+   "higham_2002"
+  ],
+  "kind": "other",
+  "title": "Computing the nearest correlation matrix - a problem from finance",
+  "authors": [
+   "N. J. Higham"
+  ],
+  "year": 2002,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-HIGHAM-TISSEUR-2000",
+  "aliases": [
+   "higham_tisseur_2000"
+  ],
+  "kind": "article",
+  "title": "A block algorithm for matrix 1-norm estimation, with an application to 1-norm pseudospectra",
+  "authors": [
+   "N. J. Higham",
+   "F. Tisseur"
+  ],
+  "year": 2000,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1137/S0895479899356080"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-HILBER-HUGHES-TAYLOR-1977",
+  "aliases": [
+   "hilber_hughes_taylor_1977"
+  ],
+  "kind": "other",
+  "title": "Improved numerical dissipation for time integration algorithms in structural dynamics",
+  "authors": [
+   "H. M. Hilber",
+   "T. J. R. Hughes",
+   "R. L. Taylor"
+  ],
+  "year": 1977,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-HILL-1948",
+  "aliases": [
+   "hill_1948"
+  ],
+  "kind": "article",
+  "title": "A theory of the yielding and plastic flow of anisotropic metals",
+  "authors": [
+   "R. Hill"
+  ],
+  "year": 1948,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1098/rspa.1948.0045"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-HILL-1950",
+  "aliases": [
+   "hill_1950"
+  ],
+  "kind": "other",
+  "title": "The Mathematical Theory of Plasticity",
+  "authors": [
+   "R. Hill"
+  ],
+  "year": 1950,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-HINTON-ROCK-ZIENKIEWICZ-1976",
+  "aliases": [
+   "hinton_rock_zienkiewicz_1976"
+  ],
+  "kind": "article",
+  "title": "A note on mass lumping and related processes in the finite element method",
+  "authors": [
+   "E. Hinton",
+   "T. Rock",
+   "O. C. Zienkiewicz"
+  ],
+  "year": 1976,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1002/eqe.4290040305"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-HOFF-MAUTNER-1945",
+  "aliases": [
+   "hoff_mautner_1945"
+  ],
+  "kind": "other",
+  "title": "The buckling of sandwich-type panels",
+  "authors": [
+   "N. J. Hoff",
+   "S. E. Mautner"
+  ],
+  "year": 1945,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-HOFFMAN-1967",
+  "aliases": [
+   "hoffman_1967"
+  ],
+  "kind": "article",
+  "title": "The brittle strength of orthotropic materials",
+  "authors": [
+   "O. Hoffman"
+  ],
+  "year": 1967,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1177/002199836700100210"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-HOLMBERG-2013",
+  "aliases": [
+   "holmberg_2013"
+  ],
+  "kind": "article",
+  "title": "Stress constrained topology optimization",
+  "authors": [
+   "E. Holmberg",
+   "B. Torstenfelt",
+   "A. Klarbring"
+  ],
+  "year": 2013,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1007/s00158-012-0880-7"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-HORMANN-AGATHOS-2001",
+  "aliases": [
+   "hormann_agathos_2001"
+  ],
+  "kind": "article",
+  "title": "The point in polygon problem for arbitrary polygons",
+  "authors": [
+   "K. Hormann",
+   "A. Agathos"
+  ],
+  "year": 2001,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1016/S0925-7721(01)00012-8"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-HOW-2004",
+  "aliases": [
+   "how_2004"
+  ],
+  "kind": "other",
+  "title": "16.333 Aircraft Stability and Control, Lecture 2 (Fall 2004)",
+  "authors": [
+   "J. P. How"
+  ],
+  "year": 2004,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-HOWELL-2010",
+  "aliases": [
+   "howell_2010"
+  ],
+  "kind": "other",
+  "title": "Thermal Radiation Heat Transfer",
+  "authors": [
+   "J. R. Howell",
+   "R. Siegel",
+   "M. P. Menguc"
+  ],
+  "year": 2010,
+  "edition": "5th ed.",
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-HOWLAND-1930",
+  "aliases": [
+   "howland_1930"
+  ],
+  "kind": "other",
+  "title": "On the stresses in the neighbourhood of a circular hole in a strip under tension",
+  "authors": [
+   "R. C. J. Howland"
+  ],
+  "year": 1930,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-HUGHES-1986",
+  "aliases": [
+   "hughes_1986"
+  ],
+  "kind": "other",
+  "title": "Spacecraft Attitude Dynamics",
+  "authors": [
+   "P. C. Hughes"
+  ],
+  "year": 1986,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-HUGHES-2000",
+  "aliases": [
+   "hughes_2000"
+  ],
+  "kind": "other",
+  "title": "The Finite Element Method: Linear Static and Dynamic Finite Element Analysis",
+  "authors": [
+   "T. J. R. Hughes"
+  ],
+  "year": 2000,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-HUNT-1960",
+  "aliases": [
+   "hunt_1960"
+  ],
+  "kind": "other",
+  "title": "Stress and strain limits on the attainable velocity in mechanical vibration",
+  "authors": [
+   "F. V. Hunt"
+  ],
+  "year": 1960,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-HUTH-1986",
+  "aliases": [
+   "huth_1986"
+  ],
+  "kind": "other",
+  "title": "Influence of fastener flexibility on the prediction of load transfer and fatigue life for multiple-row joints",
+  "authors": [
+   "H. Huth"
+  ],
+  "year": 1986,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-IAMSAR-1998",
+  "aliases": [
+   "iamsar_1998"
+  ],
+  "kind": "other",
+  "title": "IAMSAR Manual: International Aeronautical and Maritime Search and Rescue Manual, Vol. II Mission Co-ordination",
+  "authors": [
+   "International Maritime Organization",
+   "International Civil Aviation Organization"
+  ],
+  "year": 1998,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-ICAO-CEC-2015",
+  "aliases": [
+   "icao_cec_2015"
+  ],
+  "kind": "other",
+  "title": "ICAO Carbon Emissions Calculator Methodology",
+  "authors": [
+   "International Civil Aviation Organization"
+  ],
+  "year": 2015,
+  "edition": "Version 8",
+  "identifiers": {
+   "url": "https://www.icao.int/sites/default/files/sp-files/environmental-protection/CarbonOffset/Documents/Methodology%20ICAO%20Carbon%20Calculator_v8-2015.pdf"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-IDELSOHN-CARDONA-1985",
+  "aliases": [
+   "idelsohn_cardona_1985"
+  ],
+  "kind": "other",
+  "title": "A reduction method for nonlinear structural dynamic analysis",
+  "authors": [
+   "S. R. Idelsohn",
+   "A. Cardona"
+  ],
+  "year": 1985,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-INCROPERA-2007",
+  "aliases": [
+   "incropera_2007"
+  ],
+  "kind": "other",
+  "title": "Fundamentals of Heat and Mass Transfer",
+  "authors": [
+   "F. P. Incropera",
+   "D. P. DeWitt",
+   "T. L. Bergman",
+   "A. S. Lavine"
+  ],
+  "year": 2007,
+  "edition": "6th ed.",
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-INGLIS-1913",
+  "aliases": [
+   "inglis_1913"
+  ],
+  "kind": "other",
+  "title": "Stresses in a plate due to the presence of cracks and sharp corners",
+  "authors": [
+   "C. E. Inglis"
+  ],
+  "year": 1913,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-IRONS-TREHARNE-1971",
+  "aliases": [
+   "irons_treharne_1971"
+  ],
+  "kind": "other",
+  "title": "A bound theorem in eigenvalues and its practical applications",
+  "authors": [
+   "B. M. Irons",
+   "G. Treharne"
+  ],
+  "year": 1971,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-ISO-2533-1975",
+  "aliases": [
+   "iso_2533_1975"
+  ],
+  "kind": "other",
+  "title": "ISO 2533: Standard Atmosphere",
+  "authors": [
+   "International Organization for Standardization"
+  ],
+  "year": 1975,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-JACOBSON-KAVAN-2013",
+  "aliases": [
+   "jacobson_kavan_2013"
+  ],
+  "kind": "article",
+  "title": "Robust inside-outside segmentation using generalized winding numbers",
+  "authors": [
+   "A. Jacobson",
+   "L. Kavan",
+   "O. Sorkine-Hornung"
+  ],
+  "year": 2013,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1145/2461912.2461916"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-JANSEN-2014",
+  "aliases": [
+   "jansen_2014"
+  ],
+  "kind": "article",
+  "title": "Topology optimization of fail-safe structures using a simplified local damage model",
+  "authors": [
+   "M. Jansen",
+   "G. Lombaert",
+   "M. Schevenels",
+   "O. Sigmund"
+  ],
+  "year": 2014,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1007/s00158-013-1001-y"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-JOHNSON-1985",
+  "aliases": [
+   "johnson_1985"
+  ],
+  "kind": "other",
+  "title": "Contact Mechanics",
+  "authors": [
+   "K. L. Johnson"
+  ],
+  "year": 1985,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-JOHNSON-COOK-1983",
+  "aliases": [
+   "johnson_cook_1983"
+  ],
+  "kind": "other",
+  "title": "A constitutive model and data for metals subjected to large strains, high strain rates and high temperatures",
+  "authors": [
+   "G. R. Johnson",
+   "W. H. Cook"
+  ],
+  "year": 1983,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-JOHNSON-COOK-1985",
+  "aliases": [
+   "johnson_cook_1985"
+  ],
+  "kind": "other",
+  "title": "Fracture characteristics of three metals subjected to various strains, strain rates, temperatures and pressures",
+  "authors": [
+   "G. R. Johnson",
+   "W. H. Cook"
+  ],
+  "year": 1985,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-JOHNSON-KIENHOLZ-1982",
+  "aliases": [
+   "johnson_kienholz_1982"
+  ],
+  "kind": "other",
+  "title": "Finite element prediction of damping in structures with constrained viscoelastic layers",
+  "authors": [
+   "C. D. Johnson",
+   "D. A. Kienholz"
+  ],
+  "year": 1982,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-JONES-1999",
+  "aliases": [
+   "jones_1999"
+  ],
+  "kind": "other",
+  "title": "Mechanics of Composite Materials",
+  "authors": [
+   "R. M. Jones"
+  ],
+  "year": 1999,
+  "edition": "2nd ed.",
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-KARNEY-2013",
+  "aliases": [
+   "karney_2013"
+  ],
+  "kind": "other",
+  "title": "Algorithms for geodesics",
+  "authors": [
+   "C. F. F. Karney"
+  ],
+  "year": 2013,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-KAW-2006",
+  "aliases": [
+   "kaw_2006"
+  ],
+  "kind": "other",
+  "title": "Mechanics of Composite Materials",
+  "authors": [
+   "A. K. Kaw"
+  ],
+  "year": 2006,
+  "edition": "2nd ed.",
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-KAY-2003",
+  "aliases": [
+   "kay_2003"
+  ],
+  "kind": "other",
+  "title": "Failure modeling of titanium 6Al-4V and aluminum 2024-T3 with the Johnson-Cook material model",
+  "authors": [
+   "G. Kay"
+  ],
+  "year": 2003,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-KEAST-1986",
+  "aliases": [
+   "keast_1986"
+  ],
+  "kind": "article",
+  "title": "Moderate-degree tetrahedral quadrature formulas",
+  "authors": [
+   "P. Keast"
+  ],
+  "year": 1986,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1016/0045-7825(86)90059-9"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-KEITH-2025",
+  "aliases": [
+   "keith_2025"
+  ],
+  "kind": "other",
+  "title": "Analysis of the SiMPL method for density-based topology optimization",
+  "authors": [
+   "B. Keith",
+   "D. Kim",
+   "B. S. Lazarov",
+   "T. M. Surowiec"
+  ],
+  "year": 2025,
+  "edition": null,
+  "identifiers": {
+   "url": "https://arxiv.org/abs/2409.19341"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-KENNEDY-HICKEN-2015",
+  "aliases": [
+   "kennedy_hicken_2015"
+  ],
+  "kind": "other",
+  "title": "Improved constraint-aggregation methods",
+  "authors": [
+   "G. J. Kennedy",
+   "J. E. Hicken"
+  ],
+  "year": 2015,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1016/j.cma.2015.02.017"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-KIM-2025",
+  "aliases": [
+   "kim_2025"
+  ],
+  "kind": "other",
+  "title": "A simple introduction to the SiMPL method for density-based topology optimization",
+  "authors": [
+   "D. Kim",
+   "B. S. Lazarov",
+   "T. M. Surowiec",
+   "B. Keith"
+  ],
+  "year": 2025,
+  "edition": null,
+  "identifiers": {
+   "url": "https://arxiv.org/abs/2411.19421"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-KJARTANSSON-1979",
+  "aliases": [
+   "kjartansson_1979"
+  ],
+  "kind": "other",
+  "title": "Constant Q-wave propagation and attenuation",
+  "authors": [
+   "E. Kjartansson"
+  ],
+  "year": 1979,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-KNYAZEV-2001",
+  "aliases": [
+   "knyazev_2001"
+  ],
+  "kind": "article",
+  "title": "Toward the optimal preconditioned eigensolver: locally optimal block preconditioned conjugate gradient method",
+  "authors": [
+   "A. V. Knyazev"
+  ],
+  "year": 2001,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1137/S1064827500366124"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-KO-LEE-BATHE-2017",
+  "aliases": [
+   "ko_lee_bathe_2017"
+  ],
+  "kind": "other",
+  "title": "A new MITC4+ shell element",
+  "authors": [
+   "Y. Ko",
+   "P.-S. Lee",
+   "K.-J. Bathe"
+  ],
+  "year": 2017,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1016/j.compstruc.2016.11.004"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-KOITER-1945",
+  "aliases": [
+   "koiter_1945"
+  ],
+  "kind": "other",
+  "title": "Over de stabiliteit van het elastisch evenwicht",
+  "authors": [
+   "W. T. Koiter"
+  ],
+  "year": 1945,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-KOOPMAN-1980",
+  "aliases": [
+   "koopman_1980"
+  ],
+  "kind": "other",
+  "title": "Search and Screening: General Principles with Historical Applications",
+  "authors": [
+   "B. O. Koopman"
+  ],
+  "year": 1980,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-KOVASZNAY-1948",
+  "aliases": [
+   "kovasznay_1948"
+  ],
+  "kind": "other",
+  "title": "Laminar flow behind a two-dimensional grid",
+  "authors": [
+   "L. I. G. Kovasznay"
+  ],
+  "year": 1948,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-KREISSELMEIER-STEINHAUSER-1979",
+  "aliases": [
+   "kreisselmeier_steinhauser_1979"
+  ],
+  "kind": "other",
+  "title": "Systematic control design by optimizing a vector performance index",
+  "authors": [
+   "G. Kreisselmeier",
+   "R. Steinhauser"
+  ],
+  "year": 1979,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-KRUEGER-2004",
+  "aliases": [
+   "krueger_2004"
+  ],
+  "kind": "other",
+  "title": "Virtual crack closure technique: history, approach, and applications",
+  "authors": [
+   "R. Krueger"
+  ],
+  "year": 2004,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-KRYSL-2022",
+  "aliases": [
+   "krysl_2022"
+  ],
+  "kind": "other",
+  "title": "Benchmarking computational shell models",
+  "authors": [
+   "P. Krysl"
+  ],
+  "year": 2022,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1007/s11831-022-09798-5"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-LABELLE-SHEWCHUK-2007",
+  "aliases": [
+   "labelle_shewchuk_2007"
+  ],
+  "kind": "article",
+  "title": "Isosurface stuffing: fast tetrahedral meshes with good dihedral angles",
+  "authors": [
+   "F. Labelle",
+   "J. R. Shewchuk"
+  ],
+  "year": 2007,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1145/1276377.1276448"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-LADECKY-2023",
+  "aliases": [
+   "ladecky_2023"
+  ],
+  "kind": "other",
+  "title": "An optimal preconditioned FFT-accelerated finite element solver for homogenization",
+  "authors": [
+   "M. Ladecky",
+   "R. J. Leute",
+   "A. Falsafi",
+   "I. Pultarova",
+   "L. Pastewka",
+   "T. Junge",
+   "J. Zeman"
+  ],
+  "year": 2023,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-LAMB-1917",
+  "aliases": [
+   "lamb_1917"
+  ],
+  "kind": "other",
+  "title": "On waves in an elastic plate",
+  "authors": [
+   "H. Lamb"
+  ],
+  "year": 1917,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-LAMBERTI-2008",
+  "aliases": [
+   "lamberti_2008"
+  ],
+  "kind": "article",
+  "title": "An efficient simulated annealing algorithm for design optimization of truss structures",
+  "authors": [
+   "L. Lamberti"
+  ],
+  "year": 2008,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1016/j.compstruc.2008.02.004"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-LANDAU-LIFSHITZ-1976",
+  "aliases": [
+   "landau_lifshitz_1976"
+  ],
+  "kind": "other",
+  "title": "Mechanics",
+  "authors": [
+   "L. D. Landau",
+   "E. M. Lifshitz"
+  ],
+  "year": 1976,
+  "edition": "3rd ed.",
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-LANGELAAR-2017",
+  "aliases": [
+   "langelaar_2017"
+  ],
+  "kind": "article",
+  "title": "An additive manufacturing filter for topology optimization of print-ready designs",
+  "authors": [
+   "M. Langelaar"
+  ],
+  "year": 2017,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1007/s00158-016-1522-2"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-LAZAROV-SIGMUND-2011",
+  "aliases": [
+   "lazarov_sigmund_2011"
+  ],
+  "kind": "article",
+  "title": "Filters in topology optimization based on Helmholtz-type differential equations",
+  "authors": [
+   "B. S. Lazarov",
+   "O. Sigmund"
+  ],
+  "year": 2011,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1002/nme.3072"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-LAZAROV-WANG-SIGMUND-2016",
+  "aliases": [
+   "lazarov_wang_sigmund_2016"
+  ],
+  "kind": "article",
+  "title": "Length scale and manufacturability in density-based topology optimization",
+  "authors": [
+   "B. S. Lazarov",
+   "F. Wang",
+   "O. Sigmund"
+  ],
+  "year": 2016,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1007/s00419-015-1106-4"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-LE-2010",
+  "aliases": [
+   "le_2010"
+  ],
+  "kind": "article",
+  "title": "Stress-based topology optimization for continua",
+  "authors": [
+   "C. Le",
+   "J. Norato",
+   "T. Bruns",
+   "C. Ha",
+   "D. Tortorelli"
+  ],
+  "year": 2010,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1007/s00158-009-0440-y"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-LERICHE-1994",
+  "aliases": [
+   "leriche_1994"
+  ],
+  "kind": "other",
+  "title": "Optimization of Composite Laminated Structures by Genetic Algorithms",
+  "authors": [
+   "R. Le Riche"
+  ],
+  "year": 1994,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-LERICHE-HAFTKA-1993",
+  "aliases": [
+   "leriche_haftka_1993"
+  ],
+  "kind": "article",
+  "title": "Optimization of laminate stacking sequence for buckling load maximization by genetic algorithm",
+  "authors": [
+   "R. Le Riche",
+   "R. T. Haftka"
+  ],
+  "year": 1993,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.2514/3.11710"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-LEWIS-2004",
+  "aliases": [
+   "lewis_2004"
+  ],
+  "kind": "other",
+  "title": "Fundamentals of the Finite Element Method for Heat and Fluid Flow",
+  "authors": [
+   "R. W. Lewis",
+   "P. Nithiarasu",
+   "K. N. Seetharamu"
+  ],
+  "year": 2004,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-LEY-LIN-1999",
+  "aliases": [
+   "ley_lin_1999"
+  ],
+  "kind": "other",
+  "title": "Facesheet Wrinkling in Sandwich Structures",
+  "authors": [
+   "R. P. Ley",
+   "W. Lin",
+   "U. Mbanefo"
+  ],
+  "year": 1999,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-LI-BETTESS-1997",
+  "aliases": [
+   "li_bettess_1997"
+  ],
+  "kind": "article",
+  "title": "Adaptive finite element methods: a review",
+  "authors": [
+   "L.-Y. Li",
+   "P. Bettess"
+  ],
+  "year": 1997,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1115/1.3101670"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-LIKINS-1966",
+  "aliases": [
+   "likins_1966"
+  ],
+  "kind": "other",
+  "title": "Effects of energy dissipation on the free body motions of spacecraft",
+  "authors": [
+   "P. W. Likins"
+  ],
+  "year": 1966,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-LIU-TOVAR-2014",
+  "aliases": [
+   "liu_tovar_2014"
+  ],
+  "kind": "article",
+  "title": "An efficient 3D topology optimization code written in Matlab",
+  "authors": [
+   "K. Liu",
+   "A. Tovar"
+  ],
+  "year": 2014,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1007/s00158-014-1107-x"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-LUKACZYK-2015",
+  "aliases": [
+   "lukaczyk_2015"
+  ],
+  "kind": "other",
+  "title": "SUAVE: An Open-Source Environment for Multi-Fidelity Conceptual Vehicle Design",
+  "authors": [
+   "T. W. Lukaczyk et al."
+  ],
+  "year": 2015,
+  "edition": null,
+  "identifiers": {
+   "url": "https://github.com/suavecode/SUAVE"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-LUTZE-2003",
+  "aliases": [
+   "lutze_2003"
+  ],
+  "kind": "other",
+  "title": "AOE 3104 problem-sheet solutions (Problem Sheets 4 and 5)",
+  "authors": [
+   "Lutze"
+  ],
+  "year": 2003,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-MA-1993",
+  "aliases": [
+   "ma_1993"
+  ],
+  "kind": "other",
+  "title": "Structural topology and shape optimization for a frequency response problem",
+  "authors": [
+   "Z.-D. Ma",
+   "N. Kikuchi",
+   "I. Hagiwara"
+  ],
+  "year": 1993,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-MACE-MANCONI-2008",
+  "aliases": [
+   "mace_manconi_2008"
+  ],
+  "kind": "other",
+  "title": "Modelling wave propagation in two-dimensional structures using finite element analysis",
+  "authors": [
+   "B. R. Mace",
+   "E. Manconi"
+  ],
+  "year": 2008,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-MACNEAL-HARDER-1985",
+  "aliases": [
+   "macneal_harder_1985"
+  ],
+  "kind": "article",
+  "title": "A proposed standard set of problems to test finite element accuracy",
+  "authors": [
+   "R. H. MacNeal",
+   "R. L. Harder"
+  ],
+  "year": 1985,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1016/0168-874X(85)90003-4"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-MANSON-1953",
+  "aliases": [
+   "manson_1953"
+  ],
+  "kind": "other",
+  "title": "Behavior of materials under conditions of thermal stress",
+  "authors": [
+   "S. S. Manson"
+  ],
+  "year": 1953,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-MATHIAS-1998",
+  "aliases": [
+   "mathias_1998"
+  ],
+  "kind": "other",
+  "title": "Quadratic residual bounds for the Hermitian eigenvalue problem",
+  "authors": [
+   "R. Mathias"
+  ],
+  "year": 1998,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-MCKAY-1979",
+  "aliases": [
+   "mckay_1979"
+  ],
+  "kind": "article",
+  "title": "A comparison of three methods for selecting values of input variables in the analysis of output from a computer code",
+  "authors": [
+   "M. D. McKay",
+   "R. J. Beckman",
+   "W. J. Conover"
+  ],
+  "year": 1979,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1080/00401706.1979.10489755"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-MEEK-WALTON-1995",
+  "aliases": [
+   "meek_walton_1995"
+  ],
+  "kind": "article",
+  "title": "Approximating smooth planar curves by arc splines",
+  "authors": [
+   "D. S. Meek",
+   "D. J. Walton"
+  ],
+  "year": 1995,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1016/0377-0427(94)00029-Z"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-MEGSON-2007",
+  "aliases": [
+   "megson_2007"
+  ],
+  "kind": "other",
+  "title": "Aircraft Structures for Engineering Students",
+  "authors": [
+   "T. H. G. Megson"
+  ],
+  "year": 2007,
+  "edition": "4th ed.",
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-MEGSON-2017",
+  "aliases": [
+   "megson_2017"
+  ],
+  "kind": "other",
+  "title": "Aircraft Structures for Engineering Students",
+  "authors": [
+   "T. H. G. Megson"
+  ],
+  "year": 2017,
+  "edition": "6th ed.",
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-MEIJAARD-2007",
+  "aliases": [
+   "meijaard_2007"
+  ],
+  "kind": "article",
+  "title": "Linearized dynamics equations for the balance and steer of a bicycle: a benchmark and review",
+  "authors": [
+   "J. P. Meijaard",
+   "J. M. Papadopoulos",
+   "A. Ruina",
+   "A. L. Schwab"
+  ],
+  "year": 2007,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1098/rspa.2007.1857"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-MICHELL-1904",
+  "aliases": [
+   "michell_1904"
+  ],
+  "kind": "other",
+  "title": "The limits of economy of material in frame-structures",
+  "authors": [
+   "A. G. M. Michell"
+  ],
+  "year": 1904,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-MIKI-1982",
+  "aliases": [
+   "miki_1982"
+  ],
+  "kind": "other",
+  "title": "Material design of composite laminates with required in-plane elastic properties",
+  "authors": [
+   "M. Miki"
+  ],
+  "year": 1982,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-MIL-HDBK-17-3F-2002",
+  "aliases": [
+   "mil_hdbk_17_3f_2002"
+  ],
+  "kind": "other",
+  "title": "MIL-HDBK-17-3F: Composite Materials Handbook, Volume 3 — Polymer Matrix Composites: Materials Usage, Design, and Analysis",
+  "authors": [
+   "U.S. Department of Defense"
+  ],
+  "year": 2002,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-MIL-HDBK-5J-2003",
+  "aliases": [
+   "mil_hdbk_5j_2003"
+  ],
+  "kind": "other",
+  "title": "MIL-HDBK-5J: Metallic Materials and Elements for Aerospace Vehicle Structures",
+  "authors": [
+   "U.S. Department of Defense"
+  ],
+  "year": 2003,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-MILES-1954",
+  "aliases": [
+   "miles_1954"
+  ],
+  "kind": "other",
+  "title": "On structural fatigue under random loading",
+  "authors": [
+   "J. W. Miles"
+  ],
+  "year": 1954,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-MINER-1945",
+  "aliases": [
+   "miner_1945"
+  ],
+  "kind": "other",
+  "title": "Cumulative damage in fatigue",
+  "authors": [
+   "M. A. Miner"
+  ],
+  "year": 1945,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-MIRTICH-1996",
+  "aliases": [
+   "mirtich_1996"
+  ],
+  "kind": "article",
+  "title": "Fast and accurate computation of polyhedral mass properties",
+  "authors": [
+   "B. Mirtich"
+  ],
+  "year": 1996,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1080/10867651.1996.10487458"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-MONTGOMERY-1991",
+  "aliases": [
+   "montgomery_1991"
+  ],
+  "kind": "other",
+  "title": "How much does the rigid body rotate? A Berry's phase from the 18th century",
+  "authors": [
+   "R. Montgomery"
+  ],
+  "year": 1991,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-MORROW-1968",
+  "aliases": [
+   "morrow_1968"
+  ],
+  "kind": "other",
+  "title": "Fatigue properties of metals",
+  "authors": [
+   "J. Morrow"
+  ],
+  "year": 1968,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-NAFEMS-1990",
+  "aliases": [
+   "nafems_1990"
+  ],
+  "kind": "other",
+  "title": "The Standard NAFEMS Benchmarks (TNSB), Rev. 3",
+  "authors": [
+   "NAFEMS"
+  ],
+  "year": 1990,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-NAFEMS-NBC08-2017",
+  "aliases": [
+   "nafems_nbc08_2017"
+  ],
+  "kind": "other",
+  "title": "NBC08: Calculation of the Hoop Burst Speed for Rotating Discs",
+  "authors": [
+   "NAFEMS"
+  ],
+  "year": 2017,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-NAKATSUKASA-2018",
+  "aliases": [
+   "nakatsukasa_2018"
+  ],
+  "kind": "other",
+  "title": "The AAA algorithm for rational approximation",
+  "authors": [
+   "Y. Nakatsukasa",
+   "O. Sète",
+   "L. N. Trefethen"
+  ],
+  "year": 2018,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-NASA-SP8007",
+  "aliases": [
+   "nasa_sp8007"
+  ],
+  "kind": "other",
+  "title": "Buckling of Thin-Walled Circular Cylinders (NASA SP-8007)",
+  "authors": [
+   "NASA"
+  ],
+  "year": 1968,
+  "edition": null,
+  "identifiers": {
+   "url": "https://ntrs.nasa.gov/citations/19690013955"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-NASA-STD5020B-2021",
+  "aliases": [
+   "nasa_std5020b_2021"
+  ],
+  "kind": "other",
+  "title": "NASA-STD-5020B: Requirements for Threaded Fastening Systems in Spaceflight Hardware",
+  "authors": [
+   "NASA"
+  ],
+  "year": 2021,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-NASA-STD7001C-2026",
+  "aliases": [
+   "nasa_std7001c_2026"
+  ],
+  "kind": "other",
+  "title": "Payload Vibroacoustic Test Criteria (NASA-STD-7001C)",
+  "authors": [
+   "NASA"
+  ],
+  "year": 2026,
+  "edition": null,
+  "identifiers": {
+   "url": "https://standards.nasa.gov/standard/NASA/NASA-STD-7001"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-NAYFEH-BALACHANDRAN-1995",
+  "aliases": [
+   "nayfeh_balachandran_1995"
+  ],
+  "kind": "other",
+  "title": "Applied Nonlinear Dynamics",
+  "authors": [
+   "A. H. Nayfeh",
+   "B. Balachandran"
+  ],
+  "year": 1995,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-NCAMP-2013-8552-IM7",
+  "aliases": [
+   "ncamp_2013_8552_im7"
+  ],
+  "kind": "other",
+  "title": "A Comparison of Equivalence Criteria and Basis Values for HEXCEL 8552 IM7 Unidirectional Tape computed from the NCAMP shared database",
+  "authors": [
+   "E. Clarkson"
+  ],
+  "year": 2013,
+  "edition": "NCAMP Report NCP-RP-2013-015 Rev A, Oct 31, 2013",
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-NELSON-1976",
+  "aliases": [
+   "nelson_1976"
+  ],
+  "kind": "other",
+  "title": "Simplified calculation of eigenvector derivatives",
+  "authors": [
+   "R. B. Nelson"
+  ],
+  "year": 1976,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-NEUBER-1961",
+  "aliases": [
+   "neuber_1961"
+  ],
+  "kind": "other",
+  "title": "Theory of stress concentration for shear-strained prismatical bodies with arbitrary nonlinear stress-strain law",
+  "authors": [
+   "H. Neuber"
+  ],
+  "year": 1961,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-NEWMARK-1959",
+  "aliases": [
+   "newmark_1959"
+  ],
+  "kind": "other",
+  "title": "A method of computation for structural dynamics",
+  "authors": [
+   "N. M. Newmark"
+  ],
+  "year": 1959,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-NIST-SEMATECH-2012",
+  "aliases": [
+   "nist_sematech_2012"
+  ],
+  "kind": "other",
+  "title": "e-Handbook of Statistical Methods",
+  "authors": [
+   "NIST/SEMATECH"
+  ],
+  "year": 2012,
+  "edition": null,
+  "identifiers": {
+   "url": "https://www.itl.nist.gov/div898/handbook/"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-NOCEDAL-WRIGHT-2006",
+  "aliases": [
+   "nocedal_wright_2006"
+  ],
+  "kind": "other",
+  "title": "Numerical Optimization",
+  "authors": [
+   "J. Nocedal",
+   "S. J. Wright"
+  ],
+  "year": 2006,
+  "edition": "2nd ed.",
+  "identifiers": {
+   "doi": "10.1007/978-0-387-40065-5"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-OLHOFF-DU-2016",
+  "aliases": [
+   "olhoff_du_2016"
+  ],
+  "kind": "other",
+  "title": "Generalized incremental frequency method for topological design of continuum structures for minimum dynamic compliance subject to forced vibration at a prescribed low or high value of the excitation frequency",
+  "authors": [
+   "N. Olhoff",
+   "J. Du"
+  ],
+  "year": 2016,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-PAGANO-1970",
+  "aliases": [
+   "pagano_1970"
+  ],
+  "kind": "article",
+  "title": "Exact solutions for rectangular bidirectional composites and sandwich plates",
+  "authors": [
+   "N. J. Pagano"
+  ],
+  "year": 1970,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1177/002199837000400102"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-PALMGREN-1924",
+  "aliases": [
+   "palmgren_1924"
+  ],
+  "kind": "other",
+  "title": "Die Lebensdauer von Kugellagern",
+  "authors": [
+   "A. Palmgren"
+  ],
+  "year": 1924,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-PARIS-ERDOGAN-1963",
+  "aliases": [
+   "paris_erdogan_1963"
+  ],
+  "kind": "other",
+  "title": "A critical analysis of crack propagation laws",
+  "authors": [
+   "P. Paris",
+   "F. Erdogan"
+  ],
+  "year": 1963,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-PARLETT-1998",
+  "aliases": [
+   "parlett_1998"
+  ],
+  "kind": "other",
+  "title": "The Symmetric Eigenvalue Problem",
+  "authors": [
+   "B. N. Parlett"
+  ],
+  "year": 1998,
+  "edition": "Classics in Applied Mathematics 20",
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-PILKEY-2008",
+  "aliases": [
+   "pilkey_2008"
+  ],
+  "kind": "other",
+  "title": "Peterson's Stress Concentration Factors",
+  "authors": [
+   "W. D. Pilkey",
+   "D. F. Pilkey"
+  ],
+  "year": 2008,
+  "edition": "3rd ed.",
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-PINEDA-1988",
+  "aliases": [
+   "pineda_1988"
+  ],
+  "kind": "other",
+  "title": "A parallel algorithm for polygon rasterization",
+  "authors": [
+   "J. Pineda"
+  ],
+  "year": 1988,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-PINHO-DAVILA-2005",
+  "aliases": [
+   "pinho_davila_2005"
+  ],
+  "kind": "other",
+  "title": "Failure Models and Criteria for FRP Under In-Plane or Three-Dimensional Stress States Including Shear Non-Linearity",
+  "authors": [
+   "S. T. Pinho",
+   "C. G. Dávila",
+   "P. P. Camanho",
+   "L. Iannucci",
+   "P. Robinson"
+  ],
+  "year": 2005,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-POPP-2012",
+  "aliases": [
+   "popp_2012"
+  ],
+  "kind": "article",
+  "title": "Dual quadratic mortar finite element methods for 3D finite deformation contact",
+  "authors": [
+   "A. Popp",
+   "B. I. Wohlmuth",
+   "M. W. Gee",
+   "W. A. Wall"
+  ],
+  "year": 2012,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1137/110848190"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-PREUMONT-1994",
+  "aliases": [
+   "preumont_1994"
+  ],
+  "kind": "other",
+  "title": "Predicting random high-cycle fatigue life with finite elements",
+  "authors": [
+   "A. Preumont",
+   "V. Piefort"
+  ],
+  "year": 1994,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-PRZEMIENIECKI-1968",
+  "aliases": [
+   "przemieniecki_1968"
+  ],
+  "kind": "other",
+  "title": "Theory of Matrix Structural Analysis",
+  "authors": [
+   "J. S. Przemieniecki"
+  ],
+  "year": 1968,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-PUCK-KOPP-2002",
+  "aliases": [
+   "puck_kopp_2002"
+  ],
+  "kind": "article",
+  "title": "Guidelines for the determination of the parameters in Puck's action plane strength criterion",
+  "authors": [
+   "A. Puck",
+   "J. Kopp",
+   "M. Knops"
+  ],
+  "year": 2002,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1016/S0266-3538(01)00202-0"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-PUCK-SCHURMANN-2002",
+  "aliases": [
+   "puck_schurmann_2002"
+  ],
+  "kind": "article",
+  "title": "Failure analysis of FRP laminates by means of physically based phenomenological models",
+  "authors": [
+   "A. Puck",
+   "H. Schürmann"
+  ],
+  "year": 2002,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1016/S0266-3538(01)00208-1"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-QIAN-SIGMUND-2013",
+  "aliases": [
+   "qian_sigmund_2013"
+  ],
+  "kind": "other",
+  "title": "Topological design of electromechanical actuators with robustness toward over- and under-etching",
+  "authors": [
+   "X. Qian",
+   "O. Sigmund"
+  ],
+  "year": 2013,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-RACKWITZ-FIESSLER-1978",
+  "aliases": [
+   "rackwitz_fiessler_1978"
+  ],
+  "kind": "article",
+  "title": "Structural reliability under combined random load sequences",
+  "authors": [
+   "R. Rackwitz",
+   "B. Fiessler"
+  ],
+  "year": 1978,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1016/0045-7949(78)90046-9"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-RAMBERG-OSGOOD-1943",
+  "aliases": [
+   "ramberg_osgood_1943"
+  ],
+  "kind": "other",
+  "title": "Description of stress-strain curves by three parameters",
+  "authors": [
+   "W. Ramberg",
+   "W. R. Osgood"
+  ],
+  "year": 1943,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-RAY-SAINI-2001",
+  "aliases": [
+   "ray_saini_2001"
+  ],
+  "kind": "other",
+  "title": "Engineering design optimization using a swarm with an intelligent information sharing among individuals",
+  "authors": [
+   "T. Ray",
+   "P. Saini"
+  ],
+  "year": 2001,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-RAYMER-1992",
+  "aliases": [
+   "raymer_1992"
+  ],
+  "kind": "other",
+  "title": "Aircraft Design: A Conceptual Approach",
+  "authors": [
+   "D. P. Raymer"
+  ],
+  "year": 1992,
+  "edition": "2nd ed.",
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-RAYMER-2006",
+  "aliases": [
+   "raymer_2006"
+  ],
+  "kind": "other",
+  "title": "Aircraft Design: A Conceptual Approach",
+  "authors": [
+   "D. P. Raymer"
+  ],
+  "year": 2006,
+  "edition": "4th ed.",
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-RAYMER-2012",
+  "aliases": [
+   "raymer_2012"
+  ],
+  "kind": "other",
+  "title": "Aircraft Design: A Conceptual Approach",
+  "authors": [
+   "D. P. Raymer"
+  ],
+  "year": 2012,
+  "edition": "5th ed.",
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-RAYMER-2018",
+  "aliases": [
+   "raymer_2018"
+  ],
+  "kind": "other",
+  "title": "Aircraft Design: A Conceptual Approach",
+  "authors": [
+   "D. P. Raymer"
+  ],
+  "year": 2018,
+  "edition": "6th ed.",
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-REDDY-2004",
+  "aliases": [
+   "reddy_2004"
+  ],
+  "kind": "other",
+  "title": "Mechanics of Laminated Composite Plates and Shells: Theory and Analysis",
+  "authors": [
+   "J. N. Reddy"
+  ],
+  "year": 2004,
+  "edition": "2nd ed.",
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-REUSS-1929",
+  "aliases": [
+   "reuss_1929"
+  ],
+  "kind": "article",
+  "title": "Berechnung der Fließgrenze von Mischkristallen auf Grund der Plastizitätsbedingung für Einkristalle",
+  "authors": [
+   "A. Reuss"
+  ],
+  "year": 1929,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1002/zamm.19290090104"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-RICE-1944",
+  "aliases": [
+   "rice_1944"
+  ],
+  "kind": "other",
+  "title": "Mathematical analysis of random noise",
+  "authors": [
+   "S. O. Rice"
+  ],
+  "year": 1944,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-RIKS-1979",
+  "aliases": [
+   "riks_1979"
+  ],
+  "kind": "other",
+  "title": "An incremental approach to the solution of snapping and buckling problems",
+  "authors": [
+   "E. Riks"
+  ],
+  "year": 1979,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-RIZZI-1976",
+  "aliases": [
+   "rizzi_1976"
+  ],
+  "kind": "other",
+  "title": "Optimization of multi-constrained structures based on optimality criteria",
+  "authors": [
+   "P. Rizzi"
+  ],
+  "year": 1976,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-ROACHE-1998",
+  "aliases": [
+   "roache_1998"
+  ],
+  "kind": "other",
+  "title": "Verification and Validation in Computational Science and Engineering",
+  "authors": [
+   "P. J. Roache"
+  ],
+  "year": 1998,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-ROBINSON-1944",
+  "aliases": [
+   "robinson_1944"
+  ],
+  "kind": "other",
+  "title": "Bursting tests of steam-turbine disk wheels",
+  "authors": [
+   "E. Robinson"
+  ],
+  "year": 1944,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-ROZZA-2008",
+  "aliases": [
+   "rozza_2008"
+  ],
+  "kind": "other",
+  "title": "Reduced basis approximation and a posteriori error estimation for affinely parametrized elliptic coercive partial differential equations",
+  "authors": [
+   "G. Rozza",
+   "D. B. P. Huynh",
+   "A. T. Patera"
+  ],
+  "year": 2008,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-RUHE-1973",
+  "aliases": [
+   "ruhe_1973"
+  ],
+  "kind": "other",
+  "title": "Algorithms for the nonlinear eigenvalue problem",
+  "authors": [
+   "A. Ruhe"
+  ],
+  "year": 1973,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-RUPPERT-1995",
+  "aliases": [
+   "ruppert_1995"
+  ],
+  "kind": "article",
+  "title": "A Delaunay refinement algorithm for quality 2-dimensional mesh generation",
+  "authors": [
+   "J. Ruppert"
+  ],
+  "year": 1995,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1006/jagm.1995.1021"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-RYTOV-1956",
+  "aliases": [
+   "rytov_1956"
+  ],
+  "kind": "other",
+  "title": "Acoustical properties of a thinly laminated medium",
+  "authors": [
+   "S. M. Rytov"
+  ],
+  "year": 1956,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-SAAD-2003",
+  "aliases": [
+   "saad_2003"
+  ],
+  "kind": "other",
+  "title": "Iterative Methods for Sparse Linear Systems",
+  "authors": [
+   "Y. Saad"
+  ],
+  "year": 2003,
+  "edition": "2nd ed.",
+  "identifiers": {
+   "doi": "10.1137/1.9780898718003"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-SCHAPERY-1968",
+  "aliases": [
+   "schapery_1968"
+  ],
+  "kind": "article",
+  "title": "Thermal expansion coefficients of composite materials based on energy principles",
+  "authors": [
+   "R. A. Schapery"
+  ],
+  "year": 1968,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1177/002199836800200308"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-SCHMIT-1960",
+  "aliases": [
+   "schmit_1960"
+  ],
+  "kind": "other",
+  "title": "Structural design by systematic synthesis",
+  "authors": [
+   "L. A. Schmit"
+  ],
+  "year": 1960,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-SCHMIT-FARSHI-1974",
+  "aliases": [
+   "schmit_farshi_1974"
+  ],
+  "kind": "article",
+  "title": "Some approximation concepts for structural synthesis",
+  "authors": [
+   "L. A. Schmit",
+   "B. Farshi"
+  ],
+  "year": 1974,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.2514/3.49321"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-SCHMIT-MIURA-1976",
+  "aliases": [
+   "schmit_miura_1976"
+  ],
+  "kind": "other",
+  "title": "Approximation concepts for efficient structural synthesis",
+  "authors": [
+   "L. A. Schmit",
+   "H. Miura"
+  ],
+  "year": 1976,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-SCHOEN-1970",
+  "aliases": [
+   "schoen_1970"
+  ],
+  "kind": "other",
+  "title": "Infinite periodic minimal surfaces without self-intersections",
+  "authors": [
+   "A. H. Schoen"
+  ],
+  "year": 1970,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-SCHOLZ-2013",
+  "aliases": [
+   "scholz_2013"
+  ],
+  "kind": "other",
+  "title": "Tail sizing (technical note AERO_TN_TailSizing_13-04-15)",
+  "authors": [
+   "D. Scholz"
+  ],
+  "year": 2013,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-SCHRENK-1940",
+  "aliases": [
+   "schrenk_1940"
+  ],
+  "kind": "other",
+  "title": "A Simple Approximation Method for Obtaining the Spanwise Lift Distribution",
+  "authors": [
+   "O. Schrenk"
+  ],
+  "year": 1940,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-SEDAGHATI-2005",
+  "aliases": [
+   "sedaghati_2005"
+  ],
+  "kind": "article",
+  "title": "Benchmark case studies in structural design optimization using the force method",
+  "authors": [
+   "R. Sedaghati"
+  ],
+  "year": 2005,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1016/j.ijsolstr.2005.03.030"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-SEGALMAN-2000",
+  "aliases": [
+   "segalman_2000"
+  ],
+  "kind": "other",
+  "title": "An efficient method for calculating RMS von Mises stress in a random vibration environment",
+  "authors": [
+   "D. J. Segalman",
+   "C. W. G. Fulcher",
+   "G. M. Reese",
+   "R. V. Field"
+  ],
+  "year": 2000,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-SENHORA-2020",
+  "aliases": [
+   "senhora_2020"
+  ],
+  "kind": "article",
+  "title": "Topology optimization with local stress constraints: a stress aggregation-free approach",
+  "authors": [
+   "F. V. Senhora",
+   "O. Giraldo-Londoño",
+   "I. F. M. Menezes",
+   "G. H. Paulino"
+  ],
+  "year": 2020,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1007/s00158-020-02573-9"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-SHANLEY-1960",
+  "aliases": [
+   "shanley_1960"
+  ],
+  "kind": "other",
+  "title": "Weight-Strength Analysis of Aircraft Structures",
+  "authors": [
+   "F. R. Shanley"
+  ],
+  "year": 1960,
+  "edition": "2nd ed.",
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-SHARPE-2021",
+  "aliases": [
+   "sharpe_2021"
+  ],
+  "kind": "other",
+  "title": "AeroSandbox: A Differentiable Framework for Aircraft Design Optimization",
+  "authors": [
+   "P. D. Sharpe"
+  ],
+  "year": 2021,
+  "edition": null,
+  "identifiers": {
+   "url": "https://github.com/peterdsharpe/AeroSandbox"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-SHEWCHUK-2002",
+  "aliases": [
+   "shewchuk_2002"
+  ],
+  "kind": "article",
+  "title": "Delaunay refinement algorithms for triangular mesh generation",
+  "authors": [
+   "J. R. Shewchuk"
+  ],
+  "year": 2002,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1016/S0925-7721(01)00047-5"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-SIGMUND-1997",
+  "aliases": [
+   "sigmund_1997"
+  ],
+  "kind": "article",
+  "title": "On the design of compliant mechanisms using topology optimization",
+  "authors": [
+   "O. Sigmund"
+  ],
+  "year": 1997,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1080/08905459708945415"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-SIGMUND-2007",
+  "aliases": [
+   "sigmund_2007"
+  ],
+  "kind": "article",
+  "title": "Morphology-based black and white filters for topology optimization",
+  "authors": [
+   "O. Sigmund"
+  ],
+  "year": 2007,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1007/s00158-006-0087-x"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-SIGMUND-2022",
+  "aliases": [
+   "sigmund_2022"
+  ],
+  "kind": "other",
+  "title": "On benchmarking and good scientific practise in topology optimization",
+  "authors": [
+   "O. Sigmund"
+  ],
+  "year": 2022,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1007/s00158-022-03427-2"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-SIGMUND-JENSEN-2003",
+  "aliases": [
+   "sigmund_jensen_2003"
+  ],
+  "kind": "other",
+  "title": "Systematic design of phononic band-gap materials and structures by topology optimization",
+  "authors": [
+   "O. Sigmund",
+   "J. S. Jensen"
+  ],
+  "year": 2003,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-SILVA-2019",
+  "aliases": [
+   "silva_2019"
+  ],
+  "kind": "other",
+  "title": "A critical analysis of using the dynamic compliance as objective function in topology optimization of one-material structures considering steady-state forced vibration problems",
+  "authors": [
+   "O. M. Silva",
+   "M. M. Neves",
+   "A. Lenzi"
+  ],
+  "year": 2019,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-SIMO-HUGHES-1998",
+  "aliases": [
+   "simo_hughes_1998"
+  ],
+  "kind": "other",
+  "title": "Computational Inelasticity",
+  "authors": [
+   "J. C. Simo",
+   "T. J. R. Hughes"
+  ],
+  "year": 1998,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-SINES-1959",
+  "aliases": [
+   "sines_1959"
+  ],
+  "kind": "other",
+  "title": "Behavior of metals under complex static and alternating stresses",
+  "authors": [
+   "G. Sines"
+  ],
+  "year": 1959,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-SMITH-1933",
+  "aliases": [
+   "smith_1933"
+  ],
+  "kind": "other",
+  "title": "The motion of a rotor carried by a flexible shaft in flexible bearings",
+  "authors": [
+   "D. M. Smith"
+  ],
+  "year": 1933,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-SMITH-WATSON-TOPPER-1970",
+  "aliases": [
+   "smith_watson_topper_1970"
+  ],
+  "kind": "other",
+  "title": "A stress-strain function for the fatigue of metals",
+  "authors": [
+   "K. N. Smith",
+   "P. Watson",
+   "T. H. Topper"
+  ],
+  "year": 1970,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-SNYDER-1987",
+  "aliases": [
+   "snyder_1987"
+  ],
+  "kind": "other",
+  "title": "Map Projections: A Working Manual",
+  "authors": [
+   "J. P. Snyder"
+  ],
+  "year": 1987,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-SOUTHWELL-1932",
+  "aliases": [
+   "southwell_1932"
+  ],
+  "kind": "other",
+  "title": "On the analysis of experimental observations in problems of elastic stability",
+  "authors": [
+   "R. V. Southwell"
+  ],
+  "year": 1932,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-SOUTHWELL-GOUGH-1921",
+  "aliases": [
+   "southwell_gough_1921"
+  ],
+  "kind": "other",
+  "title": "The free transverse vibration of airscrew blades",
+  "authors": [
+   "R. V. Southwell",
+   "B. S. Gough"
+  ],
+  "year": 1921,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-SPIELMAN-TENG-UNGOR-2007",
+  "aliases": [
+   "spielman_teng_ungor_2007"
+  ],
+  "kind": "article",
+  "title": "Parallel Delaunay refinement: algorithms and analyses",
+  "authors": [
+   "D. A. Spielman",
+   "S.-H. Teng",
+   "A. Ungor"
+  ],
+  "year": 2007,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1142/S0218195907002227"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-STEGER-1996",
+  "aliases": [
+   "steger_1996"
+  ],
+  "kind": "other",
+  "title": "On the calculation of arbitrary moments of polygons",
+  "authors": [
+   "C. Steger"
+  ],
+  "year": 1996,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-STRANG-FIX-1973",
+  "aliases": [
+   "strang_fix_1973"
+  ],
+  "kind": "other",
+  "title": "An Analysis of the Finite Element Method",
+  "authors": [
+   "G. Strang",
+   "G. J. Fix"
+  ],
+  "year": 1973,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-STRIPINIS-PAULAVICIUS-2021",
+  "aliases": [
+   "stripinis_paulavicius_2021"
+  ],
+  "kind": "other",
+  "title": "DIRECTGO: A new DIRECT-type MATLAB toolbox for derivative-free global optimization",
+  "authors": [
+   "L. Stripinis",
+   "R. Paulavičius"
+  ],
+  "year": 2021,
+  "edition": null,
+  "identifiers": {
+   "url": "https://arxiv.org/abs/2107.02205"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-SULLINS-1969",
+  "aliases": [
+   "sullins_1969"
+  ],
+  "kind": "other",
+  "title": "Manual for structural stability analysis of sandwich plates and shells",
+  "authors": [
+   "R. T. Sullins",
+   "G. W. Smith",
+   "E. E. Spier"
+  ],
+  "year": 1969,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-SUTHERLAND-HODGMAN-1974",
+  "aliases": [
+   "sutherland_hodgman_1974"
+  ],
+  "kind": "other",
+  "title": "Reentrant polygon clipping",
+  "authors": [
+   "I. E. Sutherland",
+   "G. W. Hodgman"
+  ],
+  "year": 1974,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-SVANBERG-1987",
+  "aliases": [
+   "svanberg_1987"
+  ],
+  "kind": "article",
+  "title": "The method of moving asymptotes — a new method for structural optimization",
+  "authors": [
+   "K. Svanberg"
+  ],
+  "year": 1987,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1002/nme.1620240207"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-SVANBERG-2002",
+  "aliases": [
+   "svanberg_2002"
+  ],
+  "kind": "other",
+  "title": "A class of globally convergent optimization methods based on conservative convex separable approximations",
+  "authors": [
+   "K. Svanberg"
+  ],
+  "year": 2002,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-SVANBERG-2007",
+  "aliases": [
+   "svanberg_2007"
+  ],
+  "kind": "other",
+  "title": "MMA and GCMMA - two methods for nonlinear optimization",
+  "authors": [
+   "K. Svanberg"
+  ],
+  "year": 2007,
+  "edition": null,
+  "identifiers": {
+   "url": "https://people.kth.se/~krille/mmagcmma.pdf"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-SWIFT-1971",
+  "aliases": [
+   "swift_1971"
+  ],
+  "kind": "other",
+  "title": "Development of the fail-safe design features of the DC-10",
+  "authors": [
+   "T. Swift"
+  ],
+  "year": 1971,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-TADA-PARIS-IRWIN-2000",
+  "aliases": [
+   "tada_paris_irwin_2000"
+  ],
+  "kind": "other",
+  "title": "The Stress Analysis of Cracks Handbook",
+  "authors": [
+   "H. Tada",
+   "P. C. Paris",
+   "G. R. Irwin"
+  ],
+  "year": 2000,
+  "edition": "3rd ed.",
+  "identifiers": {
+   "doi": "10.1115/1.801535"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-TAUBIN-1995",
+  "aliases": [
+   "taubin_1995"
+  ],
+  "kind": "other",
+  "title": "A signal processing approach to fair surface design",
+  "authors": [
+   "G. Taubin"
+  ],
+  "year": 1995,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1145/218380.218473"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-TAYLOR-1938",
+  "aliases": [
+   "taylor_1938"
+  ],
+  "kind": "other",
+  "title": "Plastic strain in metals",
+  "authors": [
+   "G. I. Taylor"
+  ],
+  "year": 1938,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-TAYLOR-BERESFORD-WILSON-1976",
+  "aliases": [
+   "taylor_beresford_wilson_1976"
+  ],
+  "kind": "article",
+  "title": "A non-conforming element for stress analysis",
+  "authors": [
+   "R. L. Taylor",
+   "P. J. Beresford",
+   "E. L. Wilson"
+  ],
+  "year": 1976,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1002/nme.1620100602"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-TIMOSHENKO-1925",
+  "aliases": [
+   "timoshenko_1925"
+  ],
+  "kind": "article",
+  "title": "Analysis of bi-metal thermostats",
+  "authors": [
+   "S. Timoshenko"
+  ],
+  "year": 1925,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1364/JOSA.11.000233"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-TIMOSHENKO-1956",
+  "aliases": [
+   "timoshenko_1956"
+  ],
+  "kind": "other",
+  "title": "Strength of Materials, Part II: Advanced Theory and Problems",
+  "authors": [
+   "S. Timoshenko"
+  ],
+  "year": 1956,
+  "edition": "3rd ed.",
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-TIMOSHENKO-GERE-1961",
+  "aliases": [
+   "timoshenko_gere_1961"
+  ],
+  "kind": "other",
+  "title": "Theory of Elastic Stability",
+  "authors": [
+   "S. P. Timoshenko",
+   "J. M. Gere"
+  ],
+  "year": 1961,
+  "edition": "2nd ed.",
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-TIMOSHENKO-GOODIER-1970",
+  "aliases": [
+   "timoshenko_goodier_1970"
+  ],
+  "kind": "other",
+  "title": "Theory of Elasticity",
+  "authors": [
+   "S. P. Timoshenko",
+   "J. N. Goodier"
+  ],
+  "year": 1970,
+  "edition": "3rd ed.",
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-TIMOSHENKO-WOINOWSKY-1959",
+  "aliases": [
+   "timoshenko_woinowsky_1959"
+  ],
+  "kind": "other",
+  "title": "Theory of Plates and Shells",
+  "authors": [
+   "S. P. Timoshenko",
+   "S. Woinowsky-Krieger"
+  ],
+  "year": 1959,
+  "edition": "2nd ed.",
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-TING-CHEN-2005",
+  "aliases": [
+   "ting_chen_2005"
+  ],
+  "kind": "article",
+  "title": "Poisson's ratio for anisotropic elastic materials can have no bounds",
+  "authors": [
+   "T. C. T. Ting",
+   "T. Chen"
+  ],
+  "year": 2005,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1093/qjmamj/hbh021"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-TISSEUR-2000",
+  "aliases": [
+   "tisseur_2000"
+  ],
+  "kind": "other",
+  "title": "Backward error and condition of polynomial eigenvalue problems",
+  "authors": [
+   "F. Tisseur"
+  ],
+  "year": 2000,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-TISSEUR-MEERBERGEN-2001",
+  "aliases": [
+   "tisseur_meerbergen_2001"
+  ],
+  "kind": "other",
+  "title": "The quadratic eigenvalue problem",
+  "authors": [
+   "F. Tisseur",
+   "K. Meerbergen"
+  ],
+  "year": 2001,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-TSAI-PAGANO-1968",
+  "aliases": [
+   "tsai_pagano_1968"
+  ],
+  "kind": "other",
+  "title": "Invariant properties of composite materials",
+  "authors": [
+   "S. W. Tsai",
+   "N. J. Pagano"
+  ],
+  "year": 1968,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-TSAI-WU-1971",
+  "aliases": [
+   "tsai_wu_1971"
+  ],
+  "kind": "article",
+  "title": "A general theory of strength for anisotropic materials",
+  "authors": [
+   "S. W. Tsai",
+   "E. M. Wu"
+  ],
+  "year": 1971,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1177/002199837100500106"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-TURK-1994",
+  "aliases": [
+   "turk_1994"
+  ],
+  "kind": "other",
+  "title": "The PLY polygon file format",
+  "authors": [
+   "G. Turk"
+  ],
+  "year": 1994,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-TURON-2006",
+  "aliases": [
+   "turon_2006"
+  ],
+  "kind": "other",
+  "title": "A damage model for the simulation of delamination in advanced composites under variable-mode loading",
+  "authors": [
+   "A. Turon",
+   "P. P. Camanho",
+   "J. Costa",
+   "C. G. Davila"
+  ],
+  "year": 2006,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-UIUC-ME598-2020-SELECTION",
+  "aliases": [
+   "uiuc_me598_2020_selection"
+  ],
+  "kind": "other",
+  "title": "Materials properties and selection (lecture 4)",
+  "authors": [
+   "University of Illinois Urbana-Champaign",
+   "ME 598"
+  ],
+  "year": 2020,
+  "edition": "Spring 2020 slides, after M. Ashby, Materials Selection in Mechanical Design",
+  "identifiers": {
+   "url": "https://courses.grainger.illinois.edu/me598dm/sp2020/4.selection.pdf"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-UK-CORSIA-ORDER-2021",
+  "aliases": [
+   "uk_corsia_order_2021"
+  ],
+  "kind": "other",
+  "title": "The Air Navigation (Carbon Offsetting and Reduction Scheme for International Aviation) Order 2021, SI 2021/534",
+  "authors": [
+   "UK Government"
+  ],
+  "year": 2021,
+  "edition": null,
+  "identifiers": {
+   "url": "https://www.legislation.gov.uk/uksi/2021/534/article/28"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-USEFUL-NUMBERS-ENV",
+  "aliases": [
+   "useful_numbers_env"
+  ],
+  "kind": "other",
+  "title": "Useful numbers for environmental studies",
+  "authors": [
+   "Polybags Ltd (compiler)"
+  ],
+  "year": 2017,
+  "edition": "12 pages; tables cite M. F. Ashby, Materials and the Environment, 2nd ed., Butte",
+  "identifiers": {
+   "url": "https://polybags.co.uk/environmentally-friendly/useful-numbers-for-environmental-studies.pdf"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-VANEK-1996",
+  "aliases": [
+   "vanek_1996"
+  ],
+  "kind": "article",
+  "title": "Algebraic multigrid by smoothed aggregation for second and fourth order elliptic problems",
+  "authors": [
+   "P. Vaněk",
+   "J. Mandel",
+   "M. Brezina"
+  ],
+  "year": 1996,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1007/BF02238511"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-VANOOSTEROM-STRACKEE-1983",
+  "aliases": [
+   "vanoosterom_strackee_1983"
+  ],
+  "kind": "article",
+  "title": "The solid angle of a plane triangle",
+  "authors": [
+   "A. van Oosterom",
+   "J. Strackee"
+  ],
+  "year": 1983,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1109/TBME.1983.325207"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-VINCENTY-1975",
+  "aliases": [
+   "vincenty_1975"
+  ],
+  "kind": "other",
+  "title": "Direct and inverse solutions of geodesics on the ellipsoid with application of nested equations",
+  "authors": [
+   "T. Vincenty"
+  ],
+  "year": 1975,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-VLASOV-1961",
+  "aliases": [
+   "vlasov_1961"
+  ],
+  "kind": "other",
+  "title": "Thin-Walled Elastic Beams",
+  "authors": [
+   "V. Z. Vlasov"
+  ],
+  "year": 1961,
+  "edition": "2nd ed.",
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-VOIGT-1889",
+  "aliases": [
+   "voigt_1889"
+  ],
+  "kind": "article",
+  "title": "Über die Beziehung zwischen den beiden Elasticitätsconstanten isotroper Körper",
+  "authors": [
+   "W. Voigt"
+  ],
+  "year": 1889,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1002/andp.18892741206"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-WADDOUPS-1971",
+  "aliases": [
+   "waddoups_1971"
+  ],
+  "kind": "other",
+  "title": "Macroscopic fracture mechanics of advanced composite materials",
+  "authors": [
+   "M. E. Waddoups",
+   "J. R. Eisenmann",
+   "B. E. Kaminski"
+  ],
+  "year": 1971,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-WADELL-1935",
+  "aliases": [
+   "wadell_1935"
+  ],
+  "kind": "article",
+  "title": "Volume, shape, and roundness of quartz particles",
+  "authors": [
+   "H. Wadell"
+  ],
+  "year": 1935,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1086/624298"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-WALKER-1970",
+  "aliases": [
+   "walker_1970"
+  ],
+  "kind": "other",
+  "title": "The effect of stress ratio during crack propagation and fatigue for 2024-T3 and 7075-T6 aluminum",
+  "authors": [
+   "K. Walker"
+  ],
+  "year": 1970,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-WANG-LAZAROV-SIGMUND-JENSEN-2014",
+  "aliases": [
+   "wang_lazarov_sigmund_jensen_2014"
+  ],
+  "kind": "other",
+  "title": "Interpolation scheme for fictitious domain techniques and topology optimization of finite strain elastic problems",
+  "authors": [
+   "F. Wang",
+   "B. S. Lazarov",
+   "O. Sigmund",
+   "J. S. Jensen"
+  ],
+  "year": 2014,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-WENSING-2018",
+  "aliases": [
+   "wensing_2018"
+  ],
+  "kind": "article",
+  "title": "Linear matrix inequalities for physically consistent inertial parameter identification: a statistical perspective on the mass distribution",
+  "authors": [
+   "P. M. Wensing",
+   "S. Kim",
+   "J.-J. E. Slotine"
+  ],
+  "year": 2018,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1109/LRA.2017.2729659",
+   "url": "https://arxiv.org/abs/1701.04395"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-WHITNEY-NUISMER-1974",
+  "aliases": [
+   "whitney_nuismer_1974"
+  ],
+  "kind": "other",
+  "title": "Stress fracture criteria for laminated composites containing stress concentrations",
+  "authors": [
+   "J. M. Whitney",
+   "R. J. Nuismer"
+  ],
+  "year": 1974,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-WIKIPEDIA-KING-AIR-2026",
+  "aliases": [
+   "wikipedia_king_air_2026"
+  ],
+  "kind": "other",
+  "title": "Beechcraft Super King Air",
+  "authors": [
+   "Wikipedia contributors"
+  ],
+  "year": 2026,
+  "edition": null,
+  "identifiers": {
+   "url": "https://en.wikipedia.org/wiki/Beechcraft_Super_King_Air"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-WIKIPEDIA-PT6-2026",
+  "aliases": [
+   "wikipedia_pt6_2026"
+  ],
+  "kind": "other",
+  "title": "Pratt & Whitney Canada PT6",
+  "authors": [
+   "Wikipedia contributors"
+  ],
+  "year": 2026,
+  "edition": null,
+  "identifiers": {
+   "url": "https://en.wikipedia.org/wiki/Pratt_%26_Whitney_Canada_PT6"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-WIKIPEDIA-QUEUES-2026",
+  "aliases": [
+   "wikipedia_queues_2026"
+  ],
+  "kind": "other",
+  "title": "Pollaczek–Khinchine formula; M/M/c queue; Erlang (unit)",
+  "authors": [
+   "Wikipedia contributors"
+  ],
+  "year": 2026,
+  "edition": null,
+  "identifiers": {
+   "url": "https://en.wikipedia.org/wiki/M/M/c_queue"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-WILEMAN-CHOUDHURY-1991",
+  "aliases": [
+   "wileman_choudhury_1991"
+  ],
+  "kind": "other",
+  "title": "Computation of member stiffness in bolted connections",
+  "authors": [
+   "J. Wileman",
+   "M. Choudhury",
+   "I. Green"
+  ],
+  "year": 1991,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-WILSON-1927",
+  "aliases": [
+   "wilson_1927"
+  ],
+  "kind": "article",
+  "title": "Probable inference, the law of succession, and statistical inference",
+  "authors": [
+   "E. B. Wilson"
+  ],
+  "year": 1927,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1080/01621459.1927.10502953"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-WILSON-1973",
+  "aliases": [
+   "wilson_1973"
+  ],
+  "kind": "other",
+  "title": "Incompatible displacement models",
+  "authors": [
+   "E. L. Wilson",
+   "R. L. Taylor",
+   "W. P. Doherty",
+   "J. Ghaboussi"
+  ],
+  "year": 1973,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-WISNOM-2010",
+  "aliases": [
+   "wisnom_2010"
+  ],
+  "kind": "other",
+  "title": "Scaling effects in notched composites",
+  "authors": [
+   "M. R. Wisnom",
+   "S. R. Hallett",
+   "others"
+  ],
+  "year": 2010,
+  "edition": null,
+  "identifiers": {
+   "url": "https://research-information.bris.ac.uk/ws/files/22917156/Wisnom_JCM_2010_Notched_scaling_overview_preprint.pdf"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-WITTRICK-WILLIAMS-1971",
+  "aliases": [
+   "wittrick_williams_1971"
+  ],
+  "kind": "other",
+  "title": "A general algorithm for computing natural frequencies of elastic structures",
+  "authors": [
+   "W. H. Wittrick",
+   "F. W. Williams"
+  ],
+  "year": 1971,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-WOHLMUTH-2000",
+  "aliases": [
+   "wohlmuth_2000"
+  ],
+  "kind": "article",
+  "title": "A mortar finite element method using dual spaces for the Lagrange multiplier",
+  "authors": [
+   "B. I. Wohlmuth"
+  ],
+  "year": 2000,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1137/S0036142999350929"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-WOINOWSKY-KRIEGER-1950",
+  "aliases": [
+   "woinowsky_krieger_1950"
+  ],
+  "kind": "other",
+  "title": "The effect of an axial force on the vibration of hinged bars",
+  "authors": [
+   "S. Woinowsky-Krieger"
+  ],
+  "year": 1950,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-WRIGGERS-SIMO-1990",
+  "aliases": [
+   "wriggers_simo_1990"
+  ],
+  "kind": "article",
+  "title": "A general procedure for the direct computation of turning and bifurcation points",
+  "authors": [
+   "P. Wriggers",
+   "J. C. Simo"
+  ],
+  "year": 1990,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1002/nme.1620300110"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-YOSHIDA-1990",
+  "aliases": [
+   "yoshida_1990"
+  ],
+  "kind": "other",
+  "title": "Construction of higher order symplectic integrators",
+  "authors": [
+   "H. Yoshida"
+  ],
+  "year": 1990,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-YOVANOVICH-2005",
+  "aliases": [
+   "yovanovich_2005"
+  ],
+  "kind": "other",
+  "title": "Four decades of research on thermal contact, gap, and joint resistance in microelectronics",
+  "authors": [
+   "M. M. Yovanovich"
+  ],
+  "year": 2005,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-ZENKERT-1995",
+  "aliases": [
+   "zenkert_1995"
+  ],
+  "kind": "other",
+  "title": "An Introduction to Sandwich Construction",
+  "authors": [
+   "D. Zenkert"
+  ],
+  "year": 1995,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-ZHANG-ALBERDI-KHANDELWAL-2018",
+  "aliases": [
+   "zhang_alberdi_khandelwal_2018"
+  ],
+  "kind": "other",
+  "title": "Topology optimization with incompressible materials under small and finite deformations using mixed u/p elements",
+  "authors": [
+   "G. Zhang",
+   "R. Alberdi",
+   "K. Khandelwal"
+  ],
+  "year": 2018,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-ZHOU-FLEURY-2016",
+  "aliases": [
+   "zhou_fleury_2016"
+  ],
+  "kind": "article",
+  "title": "Fail-safe topology optimization",
+  "authors": [
+   "M. Zhou",
+   "R. Fleury"
+  ],
+  "year": 2016,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1007/s00158-016-1507-1"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-ZIENKIEWICZ-TAYLOR-2013",
+  "aliases": [
+   "zienkiewicz_taylor_2013"
+  ],
+  "kind": "other",
+  "title": "The Finite Element Method: Its Basis and Fundamentals",
+  "authors": [
+   "O. C. Zienkiewicz",
+   "R. L. Taylor",
+   "J. Z. Zhu"
+  ],
+  "year": 2013,
+  "edition": "7th ed.",
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-ZIENKIEWICZ-XIE-1991",
+  "aliases": [
+   "zienkiewicz_xie_1991"
+  ],
+  "kind": "other",
+  "title": "A simple error estimator and adaptive time stepping procedure for dynamic analysis",
+  "authors": [
+   "O. C. Zienkiewicz",
+   "Y. M. Xie"
+  ],
+  "year": 1991,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-ZIENKIEWICZ-ZHU-1987",
+  "aliases": [
+   "zienkiewicz_zhu_1987"
+  ],
+  "kind": "article",
+  "title": "A simple error estimator and adaptive procedure for practical engineering analysis",
+  "authors": [
+   "O. C. Zienkiewicz",
+   "J. Z. Zhu"
+  ],
+  "year": 1987,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1002/nme.1620240206"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-ZIENKIEWICZ-ZHU-1992",
+  "aliases": [
+   "zienkiewicz_zhu_1992"
+  ],
+  "kind": "article",
+  "title": "The superconvergent patch recovery and a posteriori error estimates. Part 1: The recovery technique",
+  "authors": [
+   "O. C. Zienkiewicz",
+   "J. Z. Zhu"
+  ],
+  "year": 1992,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1002/nme.1620330702"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ }
+]

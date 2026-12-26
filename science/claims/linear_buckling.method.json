@@ -1,0 +1,81 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.claims.linear_buckling",
+ "summary": "(K - lambda G(sigma)) phi = 0; P = pi^2 E I / (4 L^2) for a clamped-free column",
+ "implementations": [
+  {
+   "symbol": "toporlogy.fem.buckling.LinearBuckling.element_stress"
+  },
+  {
+   "symbol": "toporlogy.fem.buckling.LinearBuckling.element_matrices"
+  },
+  {
+   "symbol": "toporlogy.fem.buckling.LinearBuckling.geometric_matrix"
+  },
+  {
+   "symbol": "toporlogy.fem.buckling.LinearBuckling.modes"
+  },
+  {
+   "symbol": "toporlogy.fem.buckling.LinearBuckling.low_density_share"
+  },
+  {
+   "symbol": "toporlogy.fem.buckling.LinearBuckling.stress_energy_share"
+  },
+  {
+   "symbol": "toporlogy.fem.buckling.LinearBuckling.localization"
+  },
+  {
+   "symbol": "toporlogy.fem.buckling.LinearBuckling.mode_forms"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-COOK-2002",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "reading: no record"
+  },
+  {
+   "reference_id": "REF-FERRARI-SIGMUND-2019",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "reading: no record"
+  }
+ ],
+ "conditions": [
+  {
+   "id": "A.linear_buckling_1",
+   "kind": "analytic",
+   "description": "linear elastic prebuckling state",
+   "checker": null
+  },
+  {
+   "id": "A.linear_buckling_2",
+   "kind": "analytic",
+   "description": "perfect geometry and loads",
+   "checker": null
+  }
+ ],
+ "limitations": [
+  "Shown for: slenderness 40 (2-D) and a square section (3-D), regular grids. Not shown: The eigenvalue is not the load at which a real part collapses: imperfections, plasticity and the path after buckling are not in it."
+ ],
+ "required_claims": [
+  {
+   "claim_id": "toporlogy.claims.linear_buckling#main",
+   "proposition": "The lowest eigenvalue of the linear buckling analysis converges to Euler's load of a slender column.",
+   "scope": {
+    "check": {
+     "set": [
+      "test_buckling.py::test_euler_column_2d_converges",
+      "test_buckling.py::test_euler_column_3d_h8im"
+     ]
+    }
+   },
+   "requirement": {
+    "kind": "code_test"
+   }
+  }
+ ]
+}

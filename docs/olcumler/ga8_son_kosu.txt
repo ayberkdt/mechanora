@@ -1,0 +1,19 @@
+.............                                                            [100%]
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+============================= slowest 8 durations ==============================
+16.47s call     tests/toporlogy/test_curves.py::test_cu6_solids_and_sharp_tips
+0.63s call     tests/toporlogy/test_curves.py::test_cu5_elliptic_hole[2.0]
+0.38s call     tests/toporlogy/test_curves.py::test_cu5_elliptic_hole[0.5]
+0.26s call     tests/toporlogy/test_curves.py::test_cu7_files_and_refusals
+0.24s call     tests/toporlogy/test_curves.py::test_cu3_splines
+0.17s call     tests/toporlogy/test_curves.py::test_cu4_meshes[T3]
+0.16s call     tests/toporlogy/test_curves.py::test_cu4_meshes[T6]
+0.16s call     tests/toporlogy/test_curves.py::test_cu4_meshes[Q4]
+13 passed in 19.25s
+EXIT 0

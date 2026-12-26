@@ -44,7 +44,7 @@ Local volume constraint of Wu, Aage, Westermann & Sigmund (2018, IEEE TVCG 24(2)
 R_e of the centroid of e (Eq. 1-2, uniform weights), ρ̄_e ≤ α (Eq. 6), aggregated by
 ``(1/n Σ_e ρ̄_e^p)^(1/p) ≤ α`` with p = 16 (Eq. 9). The paper notes that this p-mean under-estimates max ρ̄ and that
 the limit is exceeded at a few places; :class:`LocalVolume` therefore offers an adaptive correction factor
-c = max ρ̄ / p-mean from the previous evaluation (the normalised-aggregation idea of Le et al. 2010, ``le_norato_2010``;
+c = max ρ̄ / p-mean from the previous evaluation (the normalised-aggregation idea of Le et al. 2010, ``le_2010``;
 that paper was not read in this session). The relation α, R → maximum member thickness is purely geometric
 (:func:`max_thickness_settings`).
 

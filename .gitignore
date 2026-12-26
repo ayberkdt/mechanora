@@ -5,6 +5,7 @@
 !/README.md
 !/LICENSE
 !/pyproject.toml
+!/science/
 !/docs/
 !/examples/
 !/src/
@@ -38,3 +39,5 @@ runs/
 *.pkl
 *.npy
 *.npz
+.science/
+.ykn/

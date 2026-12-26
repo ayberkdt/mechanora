@@ -436,7 +436,7 @@ def stress_pnorm(mesh: VoxelMesh, xp: np.ndarray, F: np.ndarray, fixed: np.ndarr
     return pn, dpn, mx, U
 
 
-@cite("holmberg_2013", "le_norato_2010", "svanberg_1987",
+@cite("holmberg_2013", "le_2010", "svanberg_1987",
       note="min volume s.t. P-norm of qp-relaxed von Mises per load case, adaptive normalisation, adjoint, MMA")
 def optimize_stress(mesh: VoxelMesh, F: np.ndarray, fixed: np.ndarray, sigma_bar: float, *,
                     evaluate: np.ndarray | None = None, keep: np.ndarray | None = None, rmin: float = 2.0,

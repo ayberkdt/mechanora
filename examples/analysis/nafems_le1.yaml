@@ -1,0 +1,24 @@
+# NAFEMS LE1, elliptic membrane: a quarter of an elliptic ring under an outward pressure of 10 MPa on its outer edge.
+# Target: stress in y at D (2, 0) = 92.7 MPa. NGSolve with cells of order 6 gives 92.658 (docs/foundations/prereg/GA10).
+name: nafems_le1
+units: {length: m, force: N}
+part:
+  type: drawing
+  outline:
+    type: path
+    start: [2, 0]
+    moves:
+      - {to: [3.25, 0], name: DC}
+      - {to: [0, 2.75], centre: [0, 0], axes: [3.25, 2.75], name: BC}
+      - {to: [0, 1], name: AB}
+      - {to: start, centre: [0, 0], axes: [2, 1], clockwise: true, name: AD}
+thickness: 0.1
+mesh: {size: 0.6, element: T6}
+material: {E: 210 GPa, nu: 0.3}
+supports:
+  - {type: fixed, where: DC, components: y}
+  - {type: fixed, where: AB, components: x}
+loads:
+  outward: [{type: pressure, where: BC, value: -10 MPa}]
+solve: {error: 0.005, peak: 0.005}
+results: [{stress: yy, at: [2, 0], name: stress in y at D}]

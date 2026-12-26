@@ -1,0 +1,172 @@
+FFFFFFFFFF........F.F..........F                                         [100%]
+=================================== FAILURES ===================================
+__________________ test_mg1_symmetric_and_rigid_motions[T10] ___________________
+tests/toporlogy/test_multigrid.py:58: in test_mg1_symmetric_and_rigid_motions
+    assert far.any() and np.abs(lv.P @ Bc - B)[far].max() < 1e-9 * np.abs(B).max()
+E   AssertionError: assert (np.True_ and np.float64(0.026879862018345246) < (1e-09 * np.float64(1.0)))
+E    +  where np.True_ = <built-in method any of numpy.ndarray object at 0x7f26db772cd0>()
+E    +    where <built-in method any of numpy.ndarray object at 0x7f26db772cd0> = array([ True,  True,  True, ...,  True,  True,  True], shape=(4131,)).any
+E    +  and   np.float64(0.026879862018345246) = <built-in method max of numpy.ndarray object at 0x7f26db7738d0>()
+E    +    where <built-in method max of numpy.ndarray object at 0x7f26db7738d0> = array([[0.00000000e+00, 0.00000000e+00, 0.00000000e+00, 0.00000000e+00,\n        0.00000000e+00, 0.00000000e+00],\n     ...1934780e-16, 2.67512159e-16, 1.79770622e-06, 5.87721173e-07,\n        1.79770617e-06, 5.37387039e-18]], shape=(3159, 6)).max
+E    +  and   np.float64(1.0) = <built-in method max of numpy.ndarray object at 0x7f26db7739f0>()
+E    +    where <built-in method max of numpy.ndarray object at 0x7f26db7739f0> = array([[0. , 0. , 0. , 0. , 0. , 0. ],\n       [0. , 0. , 0. , 0. , 0. , 0. ],\n       [0. , 0. , 0. , 0. , 0. , 0. ],\n ... , 0. , 0. , 0.5, 0.5],\n       [0. , 1. , 0. , 0.5, 0. , 1. ],\n       [0. , 0. , 1. , 0.5, 1. , 0. ]], shape=(4131, 6)).max
+E    +      where array([[0. , 0. , 0. , 0. , 0. , 0. ],\n       [0. , 0. , 0. , 0. , 0. , 0. ],\n       [0. , 0. , 0. , 0. , 0. , 0. ],\n ... , 0. , 0. , 0.5, 0.5],\n       [0. , 1. , 0. , 0.5, 0. , 1. ],\n       [0. , 0. , 1. , 0.5, 1. , 0. ]], shape=(4131, 6)) = <ufunc 'absolute'>(array([[ 0. ,  0. ,  0. ,  0. ,  0. ,  0. ],\n       [ 0. ,  0. ,  0. ,  0. ,  0. ,  0. ],\n       [ 0. ,  0. ,  0. ,  0...0.5, -0.5],\n       [ 0. ,  1. ,  0. , -0.5,  0. ,  1. ],\n       [ 0. ,  0. ,  1. ,  0.5, -1. ,  0. ]], shape=(4131, 6)))
+E    +        where <ufunc 'absolute'> = np.abs
+________________ test_mg1_symmetric_and_rigid_motions[flat H8] _________________
+tests/toporlogy/test_multigrid.py:47: in test_mg1_symmetric_and_rigid_motions
+    assert len(C.levels) > 1 and C.complexity < 4.0
+E   AssertionError: assert (1 > 1)
+E    +  where 1 = len([_Level(A=<Compressed Sparse Row sparse matrix of dtype 'float64'\n	with 181547 stored elements and shape (3159, 3159)>...atrix of dtype 'float64'\n	with 109863 stored elements and shape (3159, 3159)>, top=2.4102049719862277, P=None, R=None)])
+E    +    where [_Level(A=<Compressed Sparse Row sparse matrix of dtype 'float64'\n	with 181547 stored elements and shape (3159, 3159)>...atrix of dtype 'float64'\n	with 109863 stored elements and shape (3159, 3159)>, top=2.4102049719862277, P=None, R=None)] = <toporlogy.solvers.amg.SmoothedAggregation object at 0x7f26db785a90>.levels
+___________________ test_mg1_symmetric_and_rigid_motions[T6] ___________________
+tests/toporlogy/test_multigrid.py:58: in test_mg1_symmetric_and_rigid_motions
+    assert far.any() and np.abs(lv.P @ Bc - B)[far].max() < 1e-9 * np.abs(B).max()
+E   AssertionError: assert (np.True_ and np.float64(0.019439997337508785) < (1e-09 * np.float64(1.0)))
+E    +  where np.True_ = <built-in method any of numpy.ndarray object at 0x7f26db8035d0>()
+E    +    where <built-in method any of numpy.ndarray object at 0x7f26db8035d0> = array([ True,  True,  True, ...,  True,  True,  True], shape=(9882,)).any
+E    +  and   np.float64(0.019439997337508785) = <built-in method max of numpy.ndarray object at 0x7f26db803c90>()
+E    +    where <built-in method max of numpy.ndarray object at 0x7f26db803c90> = array([[0.00000000e+00, 0.00000000e+00, 0.00000000e+00],\n       [0.00000000e+00, 0.00000000e+00, 0.00000000e+00],\n    ...664303e-14, 9.03492775e-16, 4.61852778e-14],\n       [1.47502757e-15, 4.28546088e-14, 4.46309656e-14]], shape=(9394, 3)).max
+E    +  and   np.float64(1.0) = <built-in method max of numpy.ndarray object at 0x7f26db803930>()
+E    +    where <built-in method max of numpy.ndarray object at 0x7f26db803930> = array([[0., 0., 0.],\n       [0., 0., 0.],\n       [0., 0., 0.],\n       ...,\n       [0., 1., 1.],\n       [1., 0., 1.],\n       [0., 1., 1.]], shape=(9882, 3)).max
+E    +      where array([[0., 0., 0.],\n       [0., 0., 0.],\n       [0., 0., 0.],\n       ...,\n       [0., 1., 1.],\n       [1., 0., 1.],\n       [0., 1., 1.]], shape=(9882, 3)) = <ufunc 'absolute'>(array([[ 0.,  0.,  0.],\n       [ 0.,  0.,  0.],\n       [ 0.,  0.,  0.],\n       ...,\n       [ 0.,  1.,  1.],\n       [ 1.,  0., -1.],\n       [ 0.,  1.,  1.]], shape=(9882, 3)))
+E    +        where <ufunc 'absolute'> = np.abs
+_________________________ test_mg2_same_as_direct[T3] __________________________
+tests/toporlogy/test_multigrid.py:67: in test_mg2_same_as_direct
+    m = ElasticModel(mesh, STEEL).fix("left").fix("right", "x", {"pull": 0.01})
+        ^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/mesh/model.py:142: in __init__
+    self.problem = ElasticProblem(mesh, D[0] if len(D) == 1 else D[cell], thickness, degree)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/mesh/problem.py:286: in __init__
+    super().__init__(mesh, mesh.dim, thickness, degree, solver)
+src/toporlogy/fem/mesh/problem.py:140: in __init__
+    self.geom = kn.geometry(self.ref, mesh.cell_points(), rule(self.ref.cell, self.degree))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/mesh/kernels.py:120: in geometry
+    check_jacobian(np.concatenate([detJ, np.linalg.det(Jn)], axis=1), element_scale(ref, X), cells)
+src/toporlogy/fem/mesh/kernels.py:73: in check_jacobian
+    raise InvertedElementError(f"{int(neg.sum())} inverted cell(s){what} (detJ < 0 at a quadrature point or "
+E   toporlogy.fem.mesh.kernels.InvertedElementError: 489 inverted cell(s) (detJ < 0 at a quadrature point or node), first: [6, 10, 26, 28, 32, 34, 51, 52, 59, 66]; min detJ/s_e = -7.659e-01
+_________________________ test_mg2_same_as_direct[T6] __________________________
+tests/toporlogy/test_multigrid.py:67: in test_mg2_same_as_direct
+    m = ElasticModel(mesh, STEEL).fix("left").fix("right", "x", {"pull": 0.01})
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/mesh/model.py:219: in fix
+    v = np.broadcast_to(np.asarray(value, float), (len(nodes), len(comp)))
+                        ^^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: float() argument must be a string or a real number, not 'dict'
+_________________________ test_mg2_same_as_direct[Q4] __________________________
+tests/toporlogy/test_multigrid.py:67: in test_mg2_same_as_direct
+    m = ElasticModel(mesh, STEEL).fix("left").fix("right", "x", {"pull": 0.01})
+        ^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/mesh/model.py:142: in __init__
+    self.problem = ElasticProblem(mesh, D[0] if len(D) == 1 else D[cell], thickness, degree)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/mesh/problem.py:286: in __init__
+    super().__init__(mesh, mesh.dim, thickness, degree, solver)
+src/toporlogy/fem/mesh/problem.py:140: in __init__
+    self.geom = kn.geometry(self.ref, mesh.cell_points(), rule(self.ref.cell, self.degree))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/mesh/kernels.py:120: in geometry
+    check_jacobian(np.concatenate([detJ, np.linalg.det(Jn)], axis=1), element_scale(ref, X), cells)
+src/toporlogy/fem/mesh/kernels.py:73: in check_jacobian
+    raise InvertedElementError(f"{int(neg.sum())} inverted cell(s){what} (detJ < 0 at a quadrature point or "
+E   toporlogy.fem.mesh.kernels.InvertedElementError: 585 inverted cell(s) (detJ < 0 at a quadrature point or node), first: [3, 5, 9, 13, 14, 16, 17, 25, 26, 27]; min detJ/s_e = -2.404e-01
+_________________________ test_mg2_same_as_direct[Q9] __________________________
+tests/toporlogy/test_multigrid.py:67: in test_mg2_same_as_direct
+    m = ElasticModel(mesh, STEEL).fix("left").fix("right", "x", {"pull": 0.01})
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/mesh/model.py:219: in fix
+    v = np.broadcast_to(np.asarray(value, float), (len(nodes), len(comp)))
+                        ^^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: float() argument must be a string or a real number, not 'dict'
+_________________________ test_mg2_same_as_direct[T4] __________________________
+tests/toporlogy/test_multigrid.py:67: in test_mg2_same_as_direct
+    m = ElasticModel(mesh, STEEL).fix("left").fix("right", "x", {"pull": 0.01})
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/mesh/model.py:219: in fix
+    v = np.broadcast_to(np.asarray(value, float), (len(nodes), len(comp)))
+                        ^^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: float() argument must be a string or a real number, not 'dict'
+_________________________ test_mg2_same_as_direct[T10] _________________________
+tests/toporlogy/test_multigrid.py:67: in test_mg2_same_as_direct
+    m = ElasticModel(mesh, STEEL).fix("left").fix("right", "x", {"pull": 0.01})
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/mesh/model.py:219: in fix
+    v = np.broadcast_to(np.asarray(value, float), (len(nodes), len(comp)))
+                        ^^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: float() argument must be a string or a real number, not 'dict'
+_________________________ test_mg2_same_as_direct[H8] __________________________
+tests/toporlogy/test_multigrid.py:67: in test_mg2_same_as_direct
+    m = ElasticModel(mesh, STEEL).fix("left").fix("right", "x", {"pull": 0.01})
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/mesh/model.py:219: in fix
+    v = np.broadcast_to(np.asarray(value, float), (len(nodes), len(comp)))
+                        ^^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: float() argument must be a string or a real number, not 'dict'
+____________________ test_mg5_flat_cells[flat T10-<lambda>] ____________________
+tests/toporlogy/test_multigrid.py:127: in test_mg5_flat_cells
+    both(m, 1e-7, 60)
+tests/toporlogy/test_multigrid.py:27: in both
+    assert diff.max() < limit and b.info["iterations"] <= most, (diff, b.info["iterations"])
+E   AssertionError: (array([3.9133658e-09]), 61)
+E   assert (np.float64(3.913365802678717e-09) < 1e-07 and 61 <= 60)
+E    +  where np.float64(3.913365802678717e-09) = <built-in method max of numpy.ndarray object at 0x7f26db888b10>()
+E    +    where <built-in method max of numpy.ndarray object at 0x7f26db888b10> = array([3.9133658e-09]).max
+________________________ test_mg6_patch_of_a_large_mesh ________________________
+tests/toporlogy/test_multigrid.py:142: in test_mg6_patch_of_a_large_mesh
+    m = ElasticModel(fine, STEEL).fix(fine.boundary_nodes(), value=lambda x: x @ G.T)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/mesh/model.py:142: in __init__
+    self.problem = ElasticProblem(mesh, D[0] if len(D) == 1 else D[cell], thickness, degree)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/mesh/problem.py:286: in __init__
+    super().__init__(mesh, mesh.dim, thickness, degree, solver)
+src/toporlogy/fem/mesh/problem.py:140: in __init__
+    self.geom = kn.geometry(self.ref, mesh.cell_points(), rule(self.ref.cell, self.degree))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/mesh/kernels.py:120: in geometry
+    check_jacobian(np.concatenate([detJ, np.linalg.det(Jn)], axis=1), element_scale(ref, X), cells)
+src/toporlogy/fem/mesh/kernels.py:73: in check_jacobian
+    raise InvertedElementError(f"{int(neg.sum())} inverted cell(s){what} (detJ < 0 at a quadrature point or "
+E   toporlogy.fem.mesh.kernels.InvertedElementError: 17 inverted cell(s) (detJ < 0 at a quadrature point or node), first: [2080, 3171, 4981, 5780, 5795, 5869, 6087, 7765, 8319, 9568]; min detJ/s_e = -4.214e-02
+______________________ test_mg9_refusals_and_the_way_back ______________________
+tests/toporlogy/test_multigrid.py:195: in test_mg9_refusals_and_the_way_back
+    with pytest.raises(IterationError, match="3 iterations"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE IterationError
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+============================= slowest 8 durations ==============================
+10.26s call     tests/toporlogy/test_multigrid.py::test_mg1_symmetric_and_rigid_motions[T6]
+6.78s call     tests/toporlogy/test_multigrid.py::test_mg3_iterations_do_not_grow[T10]
+6.12s call     tests/toporlogy/test_multigrid.py::test_mg3_iterations_do_not_grow[H8]
+6.05s call     tests/toporlogy/test_multigrid.py::test_mg4_reference_point_and_springs[True]
+4.82s call     tests/toporlogy/test_multigrid.py::test_mg4_reference_point_and_springs[False]
+3.25s call     tests/toporlogy/test_multigrid.py::test_mg5_flat_cells[plate-<lambda>]
+3.10s call     tests/toporlogy/test_multigrid.py::test_mg5_flat_cells[flat T10-<lambda>]
+1.98s call     tests/toporlogy/test_multigrid.py::test_mg4_bolt
+=========================== short test summary info ============================
+FAILED tests/toporlogy/test_multigrid.py::test_mg1_symmetric_and_rigid_motions[T10]
+FAILED tests/toporlogy/test_multigrid.py::test_mg1_symmetric_and_rigid_motions[flat H8]
+FAILED tests/toporlogy/test_multigrid.py::test_mg1_symmetric_and_rigid_motions[T6]
+FAILED tests/toporlogy/test_multigrid.py::test_mg2_same_as_direct[T3] - topor...
+FAILED tests/toporlogy/test_multigrid.py::test_mg2_same_as_direct[T6] - TypeE...
+FAILED tests/toporlogy/test_multigrid.py::test_mg2_same_as_direct[Q4] - topor...
+FAILED tests/toporlogy/test_multigrid.py::test_mg2_same_as_direct[Q9] - TypeE...
+FAILED tests/toporlogy/test_multigrid.py::test_mg2_same_as_direct[T4] - TypeE...
+FAILED tests/toporlogy/test_multigrid.py::test_mg2_same_as_direct[T10] - Type...
+FAILED tests/toporlogy/test_multigrid.py::test_mg2_same_as_direct[H8] - TypeE...
+FAILED tests/toporlogy/test_multigrid.py::test_mg5_flat_cells[flat T10-<lambda>]
+FAILED tests/toporlogy/test_multigrid.py::test_mg6_patch_of_a_large_mesh - to...
+FAILED tests/toporlogy/test_multigrid.py::test_mg9_refusals_and_the_way_back
+13 failed, 19 passed in 52.11s
+
+real	0m56.966s
+user	0m52.652s
+sys	0m4.035s

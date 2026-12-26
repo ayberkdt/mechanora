@@ -1,7 +1,7 @@
 """Command line: ``python -m toporlogy <command>``.
 
-Commands: ``run``, ``validate``, ``show``, ``report``, ``compare``, ``list``, ``explore``, ``materials``, ``bench``
-(``python -m toporlogy <command> -h``).
+Commands: ``run``, ``validate``, ``show``, ``report``, ``compare``, ``list``, ``explore``, ``materials``, ``bench``,
+``evidence`` and, for a part instead of a study, ``analyse`` (``python -m toporlogy <command> -h``).
 Exit codes: 0 = ok; 1 = run finished but not converged, a constraint violated or unverified, an objective unverified
 or a post step failed (connectivity verdict FAIL, manufacturing checks); 2 = config or input error (incl.
 boundary-condition check errors).
@@ -30,13 +30,13 @@ from toporlogy.configuration.schema import STATUS_OK
 from toporlogy.core.domain import is_grid
 from toporlogy.execution.runner import run_history_setup, run_setup
 from toporlogy.core.verdict import PASS, RETURNED_DESIGN, UNVERIFIED
-from toporlogy.execution.runs import read_run, write_sweep_csv
+from toporlogy.execution.runs import new_folder, read_run, write_sweep_csv
 
 __all__ = ["main"]
 
 PROG = "python -m toporlogy"
 COMMANDS = ("run", "validate", "show", "compare", "list", "explore", "materials", "report", "bench",
-            "evidence")
+            "evidence", "analyse")
 EXIT_OK, EXIT_FAIL, EXIT_CONFIG = 0, 1, 2
 LABEL = 14                       # width of the label column of key-value output (fits "CONFIG ERROR")
 
@@ -113,16 +113,31 @@ def vec(v: Sequence[float]) -> str:
 
 
 def report_config_error(e: ConfigError, source: str, command: str) -> int:
+    """The problems with their places, and what to do next; ``command`` checks a file without solving."""
     n = len(e.errors)
     err(kv("CONFIG ERROR", f"{source}  ({n} problem{'s' if n != 1 else ''})"))
     w = min(max((len(p) for p, _ in e.errors), default=0), 40)
     for p, m in e.errors:
         err(f"  {p:<{w}}  {m}" if p else f"  {m}")
     if any("unknown" in m for _, m in e.errors):
-        err(kv("NEXT", f"{PROG} list   (registered components and their parameters)"))
+        err(kv("NEXT", f"{PROG} analyse --keys   (every entry of an analysis with its keys)" if command == "analyse"
+               else f"{PROG} list   (registered components and their parameters)"))
     else:
-        err(kv("NEXT", f"fix the keys above, then: {PROG} {command} {source}"))
+        err(kv("NEXT", f"fix the keys above, then: {PROG} {command} {source}"
+               + (" --check" if command == "analyse" else "")))
     return EXIT_CONFIG
+
+
+def _wrong_command(raw: Any, source: str, part: bool) -> bool:
+    """Tell a user who gave a study to ``analyse`` (``part``) or an analysis of a part to a command for studies."""
+    keys = raw if isinstance(raw, dict) else {}
+    given = "part" in keys or "parts" in keys
+    if given == part or ("domain" not in keys and "load_cases" not in keys and not given):
+        return False
+    what = "study, not the analysis of a part" if part else "part to analyse, not a study"
+    err(kv("CONFIG ERROR", f"{source} is a {what}"))
+    err(kv("NEXT", f"{PROG} {'run' if part else 'analyse'} {source}"))
+    return True
 
 
 # ============================================================================================== run
@@ -169,13 +184,7 @@ class Progress:
 
 
 def _default_folder(cfg: dict[str, Any], suffix: str = "") -> Path:
-    name = "".join(ch if ch.isalnum() or ch in "._-" else "-" for ch in cfg["name"]) or "study"
-    base = Path(cfg["output"]["folder"]) / f"{time.strftime('%Y%m%d-%H%M%S')}_{name}{suffix}"
-    p, k = base, 2
-    while p.exists():
-        p = base.with_name(f"{base.name}-{k}")
-        k += 1
-    return p
+    return new_folder(cfg["output"]["folder"], cfg["name"] or "study", suffix)
 
 
 def _write_manifest(path: Path, manifest: dict[str, Any]) -> None:
@@ -253,6 +262,8 @@ def cmd_run(a: argparse.Namespace) -> int:
     src = a.config
     try:
         raw = read_config(src)
+        if _wrong_command(raw, src, part=False):
+            return EXIT_CONFIG
         if a.sweep:
             if is_history_config(raw):
                 raise ConfigError("--sweep is not supported by the history path (analysis type history) yet", "--sweep")
@@ -428,7 +439,10 @@ def _run_sweep(a: argparse.Namespace, raw: dict[str, Any]) -> int:
 def cmd_validate(a: argparse.Namespace) -> int:
     src = a.config
     try:
-        s = build_setup(read_config(src), a.set)
+        raw = read_config(src)
+        if _wrong_command(raw, src, part=False):
+            return EXIT_CONFIG
+        s = build_setup(raw, a.set)
     except ConfigError as e:
         return report_config_error(e, src, "validate")
     if isinstance(s, HistorySetup):               # analysis: history (configuration/history_build.py)
@@ -633,6 +647,22 @@ def cmd_report(a: argparse.Namespace) -> int:
         return EXIT_CONFIG
     out(kv("REPORT", f"{p}  ({p.stat().st_size / 1024:.0f} kB, one file, opens in any browser)"))
     return EXIT_OK
+
+
+def cmd_analyse(a: argparse.Namespace) -> int:
+    """A stress analysis from one file (toporlogy.configuration.analysis)."""
+    from toporlogy.execution.analyse import analyse, check
+    if a.keys is not None or a.config is None:
+        from toporlogy.configuration.analysis_reference import keys_text
+        text = keys_text(a.keys or "")
+        out(text or f'no entry "{a.keys}"; without a word all of them are shown')
+        return EXIT_OK if text else EXIT_CONFIG
+    if _wrong_command(read_config(a.config), a.config, part=True):
+        return EXIT_CONFIG
+    if a.check:
+        return check(a.config, out)
+    _, _, code = analyse(a.config, a.out, out)
+    return code
 
 
 def cmd_explore(a: argparse.Namespace) -> int:
@@ -1139,6 +1169,13 @@ def parser() -> argparse.ArgumentParser:
     r.add_argument("--resume", action="store_true",
                    help="continue in --out: a sweep (same request; finished runs are not re-run) or one run "
                         "from its checkpoint.ckpt (run.checkpoint_every > 0)")
+    y = sub.add_parser("analyse", help="stress analysis of a part from one file: mesh, supports, loads, limits, report")
+    y.add_argument("config", nargs="?", help="YAML file (docs: toporlogy.configuration.analysis)")
+    y.add_argument("--out", metavar="DIR", help="folder for the results (default: <output.folder>/<date-time>_<name>)")
+    y.add_argument("--check", action="store_true",
+                   help="only read, mesh and check the model; prints the names of its faces and regions")
+    y.add_argument("--keys", nargs="?", const="", metavar="WORD",
+                   help="show the entries of an analysis file with their keys, all or those with a WORD (load, tie, …)")
     v = sub.add_parser("validate", help="check a config and print the problem summary (no solve)")
     v.add_argument("config", help="YAML or JSON config file")
     v.add_argument("--set", action="append", default=[], metavar="KEY.PATH=VALUE", help="override (repeatable)")
@@ -1222,7 +1259,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     a = parser().parse_args(args)
     handlers = {"run": cmd_run, "validate": cmd_validate, "show": cmd_show, "compare": cmd_compare,
                 "list": cmd_list, "explore": cmd_explore, "materials": cmd_materials, "report": cmd_report,
-                "bench": cmd_bench, "evidence": cmd_evidence}
+                "bench": cmd_bench, "evidence": cmd_evidence, "analyse": cmd_analyse}
     if a.command in ("run", "explore"):
         return _with_torch_threads(lambda: _dispatch(handlers, a))
     return _dispatch(handlers, a)
@@ -1250,7 +1287,7 @@ def _dispatch(handlers: dict[str, Any], a: argparse.Namespace) -> int:
         sys.stdout.flush()
         return code
     except ConfigError as e:
-        return report_config_error(e, getattr(a, "config", ""), "validate")
+        return report_config_error(e, getattr(a, "config", ""), "analyse" if a.command == "analyse" else "validate")
     except OSError as e:                    # the reader closed the pipe ("toporlogy list | head"; EINVAL on Windows)
         closed = e.filename is None and e.errno in (errno.EPIPE, errno.EINVAL)
         if not closed or a.command in ("run", "explore", "report"):     # these leave files behind: not a normal end

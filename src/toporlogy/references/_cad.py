@@ -42,4 +42,8 @@ REFERENCES: tuple[Reference, ...] = (
     Reference("autodesk_2011", "Autodesk, Inc.", 2011, "AutoCAD 2012 DXF Reference", "Autodesk, Inc., San Rafael CA",
               note="group-code/value pairs; LINE, LWPOLYLINE, POLYLINE, CIRCLE, ARC, SPLINE entities; "
                    "bulge = tan(theta/4)"),
+    Reference("baerentzen_aanaes_2005", "J. A. Baerentzen, H. Aanaes", 2005,
+              "Signed distance computation using the angle weighted pseudonormal",
+              "IEEE Transactions on Visualization and Computer Graphics 11(3), 243-253", doi="10.1109/TVCG.2005.49",
+              note="inside or outside at edges and corners of a triangle surface; from memory, not looked up"),
 )

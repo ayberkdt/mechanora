@@ -123,7 +123,8 @@ class InterfaceElements:
         fg = kn.facet_geometry(fref, P[mf], np.asarray(minus_centroids, float), deg)
         n = fg.normal                                                   # (nf, nq, dim)
         if plus_centroids is not None:
-            side = np.einsum("fqi,fqi->fq", n, np.asarray(plus_centroids, float)[:, None, :] - fg.x)
+            mid = P[mf][:, :fref.n_vertices].mean(axis=1)                # one side per facet, also when it is curved
+            side = np.einsum("fqi,fq,fi->f", n, fg.dS, np.asarray(plus_centroids, float) - mid)
             if np.any(side <= 0.0):
                 raise ValueError("InterfaceElements: a plus cell lies on the minus side (swapped faces/normals)")
         nf, nq = fg.dS.shape

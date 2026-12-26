@@ -1,0 +1,68 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.claims.finite_j2",
+ "summary": "F = F_e F_p, tau = dW/d(ln V_e), F_p(n+1) = exp(dp N) F_p(n), |dev tau|_vM = sigma_y(p)",
+ "implementations": [
+  {
+   "symbol": "toporlogy.core.spectral.spectral_function"
+  },
+  {
+   "symbol": "toporlogy.core.spectral.spectral_frechet"
+  },
+  {
+   "symbol": "toporlogy.core.spectral.spectral_function_with_derivative"
+  },
+  {
+   "symbol": "toporlogy.core.spectral.spectral_vjp"
+  },
+  {
+   "symbol": "toporlogy.core.spectral.spectral_second"
+  },
+  {
+   "symbol": "toporlogy.core.spectral.spectral_hvp"
+  }
+ ],
+ "citations": [],
+ "conditions": [
+  {
+   "id": "A.finite_j2_1",
+   "kind": "analytic",
+   "description": "isotropic Hencky energy, no plastic spin",
+   "checker": null
+  },
+  {
+   "id": "A.finite_j2_2",
+   "kind": "analytic",
+   "description": "isotropic hardening",
+   "checker": null
+  },
+  {
+   "id": "A.finite_j2_3",
+   "kind": "analytic",
+   "description": "textbooks named in the record were not read",
+   "checker": null
+  }
+ ],
+ "limitations": [
+  "Shown for: material point and homogeneous patches, linear and Voce hardening. Not shown: No published finite-strain benchmark, no kinematic hardening, no localisation, no comparison with tests."
+ ],
+ "required_claims": [
+  {
+   "claim_id": "toporlogy.claims.finite_j2#main",
+   "proposition": "The finite-strain J2 update satisfies the multiplicative flow equations with the exponential map, keeps plastic volume and turns with the body.",
+   "scope": {
+    "check": {
+     "set": [
+      "test_finite_plasticity.py::test_F02_uniaxial_load_unload_closed_form",
+      "test_finite_plasticity.py::test_F05_F06_det_fp_and_full_residual_all_histories",
+      "test_finite_plasticity.py::test_F07_tangent_vs_central_fd",
+      "test_finite_plasticity.py::test_F04_objectivity_superposed_rotation"
+     ]
+    }
+   },
+   "requirement": {
+    "kind": "code_test"
+   }
+  }
+ ]
+}

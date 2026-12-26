@@ -40,7 +40,7 @@ from __future__ import annotations
 import difflib
 import importlib
 import inspect
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Container, Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -50,7 +50,7 @@ from toporlogy.configuration import units as _units
 
 
 __all__ = ["KINDS", "REQUIRED", "ConfigError", "Param", "Entry", "BuildContext", "Registry", "REGISTRY", "register",
-           "get", "names", "normalise_name", "suggest", "join"]
+           "get", "names", "normalise_name", "respell", "suggest", "join"]
 
 KINDS: dict[str, str] = {
     "domain": "design domain builder -> Domain",
@@ -96,12 +96,20 @@ def suggest(word: str, options: Sequence[str]) -> str:
     return f'; did you mean "{hit[0]}"?' if hit else ""
 
 
+def respell(spec: Mapping[str, Any], known: Container[str]) -> dict[str, Any]:
+    """``center`` and ``centre`` are the same key, whichever of the two a component uses."""
+    other = {"center": "centre", "centre": "center"}
+    return {other[k] if k in other and k not in known and other[k] in known and other[k] not in spec else k: v
+            for k, v in spec.items()}
+
+
 def join(path: str, key: str | int) -> str:
     return f"{path}.{key}" if path else str(key)
 
 
 # ---------------------------------------------------------------------------------------------- parameters
-_TYPE_NAMES = {float: "number", int: "integer", bool: "true/false", str: "text", list: "list", None: "any"}
+_TYPE_NAMES: dict[Any, str] = {float: "number", int: "integer", bool: "true/false", str: "text", list: "list",
+                               None: "any"}
 
 
 _TRUE, _FALSE = {"true", "yes", "on", "1"}, {"false", "no", "off", "0"}
@@ -113,7 +121,7 @@ class Param:
 
     name: str
     default: Any = REQUIRED
-    type: Any = None                 # float | int | bool | str | list | None (any)
+    type: Any = None                 # float | int | bool | str | list | None (any) | (value, path) -> plain data
     nullable: bool = False
     nested: str | None = None        # kind of a nested component ("selector", "selector[]")
     unit: str = ""
@@ -131,8 +139,10 @@ class Param:
         if value is None:
             if self.nullable or self.type is None:
                 return None
-            raise ConfigError(f"expected {_TYPE_NAMES[self.type]}, got null", path)
+            raise ConfigError(f"expected {_TYPE_NAMES.get(self.type, 'a mapping')}, got null", path)
         t = self.type
+        if t is not None and not isinstance(t, type):
+            return t(value, path)
         if t is None:
             if isinstance(value, str) and self.unit and self.nested is None \
                     and (_units.is_quantity(value) or _units.is_material_value(value)):
@@ -175,7 +185,7 @@ class Param:
             raise bad
         if t is list:
             items = list(value) if isinstance(value, list | tuple) else [value]
-            if self.unit and _units.active() is not None:
+            if self.unit:                                               # without a units section _with_unit explains
                 def one(v: Any) -> Any:                                 # also inside a list of points
                     if isinstance(v, list | tuple):
                         return [one(w) for w in v]
@@ -415,6 +425,7 @@ class Registry:
             errors.extend(e.errors)
             return None
         params = entry.params
+        spec = respell(spec, params)
         out: dict[str, Any] = {"type": entry.name}
         for key in spec:
             if key != "type" and key not in params:

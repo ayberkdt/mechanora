@@ -17,8 +17,8 @@ EXAMPLES = sorted((Path(__file__).resolve().parents[2] / "examples" / "research"
 
 
 def test_examples_are_found() -> None:
-    assert [p.stem for p in EXAMPLES] == ["buckling_column2d", "cold_plate2d", "double_pipe2d", "fail_safe2d",
-                                          "fiber_angle_cantilever2d", "fiber_angle_cantilever3d",
+    assert [p.stem for p in EXAMPLES] == ["buckling_column2d", "cold_plate2d", "double_pipe2d", "drawn_hook2d",
+                                          "fail_safe2d", "fiber_angle_cantilever2d", "fiber_angle_cantilever3d",
                                           "fiber_matrix_angle_cantilever2d", "graded_gyroid3d", "heat_sink2d",
                                           "hot_bracket2d", "inverter2d", "laminate_panel", "mbb_simpl2d",
                                           "mesh_cantilever2d", "mesh_column2d", "michell_cantilever2d",

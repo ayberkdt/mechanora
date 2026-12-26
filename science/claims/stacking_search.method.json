@@ -1,0 +1,114 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.claims.stacking_search",
+ "summary": "the lowest factor of buckling and the lowest squared frequency are concave in the stiffness, and the stiffness is linear in the choice of the plies: every linear cut bounds all sequences",
+ "implementations": [
+  {
+   "symbol": "toporlogy.optimization.stacking.broken_rules"
+  },
+  {
+   "symbol": "toporlogy.optimization.stacking.plate_check"
+  },
+  {
+   "symbol": "toporlogy.optimization.stacking.shell_check"
+  },
+  {
+   "symbol": "toporlogy.core.lamination.angle_functions"
+  },
+  {
+   "symbol": "toporlogy.core.lamination.ply_invariants"
+  },
+  {
+   "symbol": "toporlogy.core.lamination.invariant_matrices"
+  },
+  {
+   "symbol": "toporlogy.core.lamination.lamination_parameters"
+  },
+  {
+   "symbol": "toporlogy.core.lamination.laminate_stiffness"
+  },
+  {
+   "symbol": "toporlogy.core.lamination.support"
+  },
+  {
+   "symbol": "toporlogy.core.lamination.distance_to_laminates"
+  },
+  {
+   "symbol": "toporlogy.optimization.whole_plies.exact_margins"
+  },
+  {
+   "symbol": "toporlogy.optimization.whole_plies.whole_plies"
+  },
+  {
+   "symbol": "toporlogy.optimization.stacking.StackingSearch.angles"
+  },
+  {
+   "symbol": "toporlogy.optimization.stacking.StackingSearch.laminate"
+  },
+  {
+   "symbol": "toporlogy.optimization.stacking.StackingSearch.section"
+  },
+  {
+   "symbol": "toporlogy.optimization.stacking.StackingSearch.solve"
+  },
+  {
+   "symbol": "toporlogy.optimization.stacking.StackingSearch.first"
+  },
+  {
+   "symbol": "toporlogy.optimization.stacking.StackingSearch.run"
+  },
+  {
+   "symbol": "toporlogy.optimization.whole_plies.PlyStock.combinations"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-LERICHE-HAFTKA-1993",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "reading: no record"
+  }
+ ],
+ "conditions": [
+  {
+   "id": "A.stacking_search_1",
+   "kind": "analytic",
+   "description": "the requirement is a lowest eigenvalue",
+   "checker": null
+  },
+  {
+   "id": "A.stacking_search_2",
+   "kind": "analytic",
+   "description": "a finite set of angles, plies of one thickness",
+   "checker": null
+  }
+ ],
+ "limitations": [
+  "Shown for: symmetric laminates of one zone, within the discrete model that is searched. Not shown: Strength has no cut: a sequence can only be rejected after it was computed. No plies that end inside the part. The bound says nothing about continuous thicknesses or steered fibres."
+ ],
+ "required_claims": [
+  {
+   "claim_id": "toporlogy.claims.stacking_search#main",
+   "proposition": "The search over stacking sequences ends with the best sequence of its set and a bound that shows it.",
+   "scope": {
+    "check": {
+     "set": [
+      "test_laminate_optimization.py::test_lo3_the_best_of_43_million_sequences[1.0-242823.1]",
+      "test_laminate_optimization.py::test_lo3_the_best_of_43_million_sequences[2.0-695781.3]",
+      "test_laminate_optimization.py::test_lo4_rules_against_all_65536_sequences[free]",
+      "test_laminate_optimization.py::test_lo4_rules_against_all_65536_sequences[balanced]",
+      "test_laminate_optimization.py::test_lo4_rules_against_all_65536_sequences[workshop]",
+      "test_laminate_optimization.py::test_lo4_rules_against_all_65536_sequences[runs]",
+      "test_laminate_optimization.py::test_lo4_rules_against_all_65536_sequences[shares]",
+      "test_laminate_optimization.py::test_lo5_finite_elements_against_all_sequences",
+      "test_whole_plies.py::test_wp2_against_every_sequence"
+     ]
+    }
+   },
+   "requirement": {
+    "kind": "code_test"
+   }
+  }
+ ]
+}

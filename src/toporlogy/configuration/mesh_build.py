@@ -11,6 +11,11 @@ Schema (minimal scope; defaults in brackets):
     domain: {type: mesh, generator: rectangle, n: [48, 16], size: [3.0, 1.0], element: Q4, perturb: 0.0, seed: 0}
                                    # *required*; generator rectangle (2-D: element Q4 | T3 [Q4]) or box (3-D: H8 | T4
                                    # [H8]); perturb: interior vertices moved by up to this length (fem.mesh.perturb)
+                                   # generator drawing (2-D: T3 | T6 | Q4 | Q9 [T3]): h, outline, holes, inside,
+                                   # marks (configuration/drawings.py), near, growth, arc, layers (fem.mesh.planar)
+                                   # generator file: path (.msh or .inp, relative to the working directory), scale
+                                   # keep, void [[]] of these two: regions that stay solid or empty; their sets are
+                                   # the names of the drawing or the file
     material: {E0: 1.0, nu: 0.3, plane: stress}     # unit-modulus D; plane (2-D only): stress | strain
                                                     # (fem.elements.D_plane_stress | D_plane_strain); 3-D isotropic
                                                     # rho [1.0] with physics modal
@@ -99,6 +104,7 @@ from typing import Any
 import numpy as np
 
 from toporlogy.configuration.build import Setup, _constraint, _resultant
+from toporlogy.configuration.drawings import SIDES, read_outline
 from toporlogy.configuration.registry import BuildContext, ConfigError, Param, REGISTRY, join, normalise_name, suggest
 from toporlogy.configuration.resolve import _list, _section
 from toporlogy.configuration.schema import _CASE, _COMBINATION, _CONSTRAINT, _OUTPUT, _RUN
@@ -110,7 +116,8 @@ MESH_KEYS = ("name", "domain", "material", "physics", "supports", "load_cases", 
              "schema_version", "units")
 _DISTRIBUTE = ("nodes", "traction")
 _PLANES = ("stress", "strain")
-_ELEMENTS = {"rectangle": ("Q4", "T3"), "box": ("H8", "T4")}
+_ELEMENTS = {"rectangle": ("Q4", "T3"), "box": ("H8", "T4"), "drawing": ("T3", "T6", "Q4", "Q9"),
+             "file": ("T3", "T6", "Q4", "Q9", "T4", "T10", "H8")}
 # what a study may ask for: (mesh path, shell path)
 _OBJECTIVES = {"mesh": ("compliance", "volume", "stress", "buckling", "maximize"), "shell": ("compliance",)}
 _LIMITED = {"mesh": ("volume", "compliance", "stress", "buckling", "min_frequency"), "shell": ("volume",)}
@@ -127,6 +134,13 @@ _DOMAIN = {"type": Param("type", "mesh", str), "generator": Param("generator", "
            "n": Param("n"), "size": Param("size"),
            "element": Param("element", None, str, nullable=True), "perturb": Param("perturb", 0.0, float),
            "seed": Param("seed", 0, int)}
+_PASSIVE = {"keep": Param("keep", [], list), "void": Param("void", [], list)}
+_DRAWING = {"type": Param("type", "mesh", str), "generator": Param("generator", "drawing", str), **SIDES,
+            "h": Param("h", type=float), "element": Param("element", "T3", str),
+            "near": Param("near", None, None, nullable=True), "growth": Param("growth", 0.3, float),
+            "arc": Param("arc", None, float, nullable=True), "layers": Param("layers", 2.0, float), **_PASSIVE}
+_FILE = {"type": Param("type", "mesh", str), "generator": Param("generator", "file", str),
+         "path": Param("path", type=str), "scale": Param("scale", 1.0, float), **_PASSIVE}
 _MATERIAL = {"E0": Param("E0", 1.0, float), "nu": Param("nu", 0.3, float), "plane": Param("plane", "stress", str)}
 _MODAL_MATERIAL = {**_MATERIAL, "rho": Param("rho", 1.0, float)}
 _SHELL_DOMAIN = {"type": Param("type", "shell", str), "surface": Param("surface", type=str),
@@ -169,11 +183,44 @@ def _number_list(raw: Any, path: str, n: int, errors: list[tuple[str, str]], cas
     return out
 
 
+def _resolve_free_domain(raw: dict[str, Any], gen: str, errors: list[tuple[str, str]]) -> dict[str, Any] | None:
+    """Generators ``drawing`` and ``file``: the mesh is made or read here, because its names are needed."""
+    before = len(errors)
+    d = _section(raw, _DRAWING if gen == "drawing" else _FILE, "domain", errors, "domain type mesh")
+    d.update(type="mesh", generator=gen)
+    if gen == "drawing" and d.get("element") not in _ELEMENTS[gen]:
+        errors.append(("domain.element", f"generator drawing takes {' | '.join(_ELEMENTS[gen])}, got "
+                                         f"{d.get('element')!r}"))
+    if len(errors) > before:
+        return None
+    try:
+        mesh = _mesh(d)
+    except ConfigError as e:
+        errors.extend(e.errors)
+        return None
+    except (ValueError, OSError) as e:
+        errors.append(("domain", str(e)))
+        return None
+    for key in ("keep", "void"):
+        for i, name in enumerate(d[key]):
+            if name not in mesh.regions:
+                errors.append((f"domain.{key}.{i}", f'no region "{name}"{suggest(str(name), list(mesh.regions))}; '
+                                                    f"there are {', '.join(mesh.regions) or 'none'}"))
+    both = [v for v in d["keep"] if v in d["void"]]
+    if both:
+        errors.append(("domain.void", f'the region "{both[0]}" is in keep as well'))
+    d["dim"], d["sets"] = mesh.dim, tuple(sorted({*mesh.node_sets, *mesh.facet_sets}))
+    return d
+
+
 def _resolve_domain(raw: Any, errors: list[tuple[str, str]]) -> dict[str, Any] | None:
+    given = normalise_name(str(raw.get("generator", "rectangle"))) if isinstance(raw, dict) else "rectangle"
+    if given in ("drawing", "file"):
+        return _resolve_free_domain(raw, given, errors)
     d = _section(raw, _DOMAIN, "domain", errors, "domain type mesh")
     gen = normalise_name(d.get("generator", "rectangle"))
     if gen not in _ELEMENTS:
-        errors.append(("domain.generator", f'rectangle | box, got "{d.get("generator")}"'))
+        errors.append(("domain.generator", f'rectangle | box | drawing | file, got "{d.get("generator")}"'))
         return None
     dim = 2 if gen == "rectangle" else 3
     d.update(type="mesh", generator=gen)
@@ -192,6 +239,7 @@ def _resolve_domain(raw: Any, errors: list[tuple[str, str]]) -> dict[str, Any] |
     if "perturb" in d and not (math.isfinite(d["perturb"]) and d["perturb"] >= 0):
         errors.append(("domain.perturb", f"must be a finite length >= 0, got {d['perturb']}"))
     d["dim"] = dim                                       # removed again below (not part of the resolved config)
+    d["sets"] = _SETS[:2 * dim]                          # so are the names
     return d
 
 
@@ -257,10 +305,10 @@ def _resolve_physics(raw: Any, errors: list[tuple[str, str]]) -> dict[str, Any]:
     return {"type": "elasticity"}
 
 
-def _resolve_supports(raw: Any, dim: int, errors: list[tuple[str, str]],
-                     path: str = "supports") -> list[dict[str, Any]]:
+def _resolve_supports(raw: Any, dim: int, errors: list[tuple[str, str]], path: str = "supports",
+                      sets: tuple[str, ...] | None = None) -> list[dict[str, Any]]:
     out = []
-    sets = _SETS[:2 * dim]
+    sets = _SETS[:2 * dim] if sets is None else sets
     for i, s in enumerate(_list(raw, path, errors, 1)):
         p = join(path, i)
         if not isinstance(s, dict):
@@ -359,9 +407,10 @@ def _set_load(ld: dict[str, Any], p: str, sets: tuple[str, ...], what: str,
     return {"set": ld["set"], "distribute": how}
 
 
-def _resolve_loads(raw: Any, path: str, dim: int, errors: list[tuple[str, str]]) -> list[dict[str, Any]]:
+def _resolve_loads(raw: Any, path: str, dim: int, errors: list[tuple[str, str]], sets: tuple[str, ...] | None = None
+                   ) -> list[dict[str, Any]]:
     out = []
-    sets = _SETS[:2 * dim]
+    sets = _SETS[:2 * dim] if sets is None else sets
     keys = ["set", "point", "force", "distribute"]
     for i, ld in enumerate(_list(raw, path, errors, 1)):
         p = join(path, i)
@@ -555,16 +604,19 @@ def resolve_mesh(raw: dict[str, Any]) -> dict[str, Any]:
     else:
         d = _resolve_domain(raw["domain"], errors)
         dim = 2 if d is None else d.pop("dim")
+        names = None if d is None else d.pop("sets")
+        blind = d is None and str(raw["domain"].get("generator")) in ("drawing", "file")       # names not known
         r["domain"] = d
         r["material"] = _resolve_material(raw.get("material"), errors, _MODAL_MATERIAL if modal else _MATERIAL)
         if dim == 3 and r["material"].get("plane") == "strain":
             errors.append(("material.plane", "plane strain is a 2-D model; a 3-D mesh (generator box) is "
                                              "isotropic 3-D elasticity"))
         r["physics"] = _resolve_physics(raw.get("physics"), errors)
-        r["supports"] = _resolve_supports(raw.get("supports"), dim, errors) if "supports" in raw else []
-        r["load_cases"] = _resolve_cases(cases, errors, lambda v, p, e: _resolve_loads(v, p, dim, e),
-                                         lambda v, p, e: _resolve_supports(v, dim, e, p)) \
-            if "load_cases" in raw else []
+        r["supports"] = _resolve_supports(raw.get("supports"), dim, errors, sets=names) \
+            if "supports" in raw and not blind else []
+        r["load_cases"] = _resolve_cases(cases, errors, lambda v, p, e: _resolve_loads(v, p, dim, e, names),
+                                         lambda v, p, e: _resolve_supports(v, dim, e, p, names)) \
+            if "load_cases" in raw and not blind else []
     r["combinations"] = _resolve_combinations(raw.get("combinations"), [c["name"] for c in r["load_cases"]], errors)
     r["chain"] = _resolve_chain(raw.get("chain"), errors)
     r["interpolation"] = _resolve_component("interpolation", raw.get("interpolation", "simp"), "interpolation",
@@ -765,12 +817,30 @@ def _resolve_shell_loads(raw: Any, path: str, sets: tuple[str, ...],
 # ============================================================================================== build
 def _mesh(dom: dict[str, Any]) -> Any:
     from toporlogy.fem.mesh import box, perturb, rectangle
+    if dom["generator"] == "file":
+        from toporlogy.fem.mesh.files import read_mesh
+        return read_mesh(dom["path"], dom["scale"])
+    if dom["generator"] == "drawing":
+        from toporlogy.fem.mesh.planar import mesh_outline
+        errors: list[tuple[str, str]] = []
+        outline = read_outline(dom, "domain", errors)
+        if outline is None:
+            raise ConfigError(errors)
+        return mesh_outline(outline, dom["h"], dom["element"], near=dom["near"], growth=dom["growth"], arc=dom["arc"],
+                            layers=dom["layers"])
     n, size, el = dom["n"], dom["size"], dom["element"]
     m = rectangle(n[0], n[1], size[0], size[1], element=el) if dom["generator"] == "rectangle" else \
         box(n[0], n[1], n[2], size[0], size[1], size[2], element=el)
     if dom["perturb"] > 0:
         m = perturb(m, dom["perturb"], seed=dom["seed"])
     return m
+
+
+def _nodes_of(mesh: Any, name: str) -> np.ndarray:
+    """Nodes of a named set; of its facets where only these are named (files)."""
+    if name in mesh.node_sets:
+        return np.asarray(mesh.node_sets[name])
+    return np.unique(mesh.facet_nodes(mesh.facet_sets[name]))
 
 
 def _check_rigid(mesh: Any, fixed: np.ndarray, path: str = "supports") -> None:
@@ -878,21 +948,26 @@ def _build_mesh(r: dict[str, Any]) -> Setup:
     from toporlogy.optimization.mesh_study import MeshDomain, MeshElasticity
 
     dom = r["domain"]
+    moved = float(dom.get("perturb", 0.0))
     try:
         mesh = _mesh(dom)
-        d: Any = MeshDomain(mesh)             # Embed / Passive / Study read only what MeshDomain offers (MD1-MD5)
+        fixed_cells = {}
+        for key in ("keep", "void"):
+            fixed_cells[key] = np.zeros(mesh.n_cells, bool)
+            for name in dom.get(key, []):
+                fixed_cells[key][mesh.region(name)] = True
+        d: Any = MeshDomain(mesh, **fixed_cells)   # Embed / Passive / Study read only what MeshDomain offers (MD1-MD5)
     except ValueError as e:                   # an inverted or degenerate cell after perturb
-        raise ConfigError(f"domain type mesh: {e}", "domain.perturb" if dom["perturb"] > 0 else "domain") from None
-    dim, notes = d.dim, [f"mesh: {dom['generator']} {' x '.join(map(str, dom['n']))} {dom['element']}, "
-                         f"{mesh.n_cells} cells, {mesh.n_nodes} nodes" + (f", perturbed by up to {dom['perturb']:g} "
-                                                                          f"(seed {dom['seed']})" if dom["perturb"] > 0
-                                                                          else "")]
+        raise ConfigError(f"domain type mesh: {e}", "domain.perturb" if moved > 0 else "domain") from None
+    counts = " x ".join(map(str, dom["n"])) + " " if "n" in dom else ""
+    dim, notes = d.dim, [f"mesh: {dom['generator']} {counts}{mesh.element}, {mesh.n_cells} cells, {mesh.n_nodes} nodes"
+                         + (f", perturbed by up to {moved:g} (seed {dom['seed']})" if moved > 0 else "")
+                         + (f", {d.ne - d.n_design} cells kept solid or empty" if d.n_design < d.ne else "")]
 
     def fixed_of(specs: list[dict[str, Any]], path: str) -> np.ndarray:
         parts = []
         for i, s in enumerate(specs):
-            nodes = mesh.node_sets[s["set"]]
-            dofs = mesh.dofs(nodes, [_AXES.index(c) for c in s["fix"]])
+            dofs = mesh.dofs(_nodes_of(mesh, s["set"]), [_AXES.index(c) for c in s["fix"]])
             if not dofs.size:
                 raise ConfigError(f'node set "{s["set"]}" is empty', join(join(path, i), "set"))
             parts.append(dofs)
@@ -929,7 +1004,7 @@ def _build_mesh(r: dict[str, Any]) -> Setup:
                 area = float(fg.dS.sum()) * (prob.thickness if dim == 2 else 1.0)
                 Fc += prob.traction(facets, f / area)
             else:                                               # equal share per node
-                nodes = mesh.node_sets[ld["set"]]
+                nodes = _nodes_of(mesh, ld["set"])
                 if not nodes.size:
                     raise ConfigError(f'node set "{ld["set"]}" is empty', join(lp, "set"))
                 Fc.reshape(-1, dim)[nodes] += f / len(nodes)

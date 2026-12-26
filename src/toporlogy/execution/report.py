@@ -131,6 +131,78 @@ def _isometric(x: np.ndarray, level: float = 0.5, most: int = 24000) -> str:
             f'</style>{body}</svg>' + (f'<p class="dim">drawn on every {step}. voxel</p>' if step > 1 else ""))
 
 
+_CORNERS = {"T3": 3, "T6": 3, "Q4": 4, "Q9": 4, "T4": 4, "T10": 4, "H8": 8}
+_FACES = {"tet": ((0, 2, 1), (0, 1, 3), (1, 2, 3), (0, 3, 2)),
+          "hex": ((0, 3, 2, 1), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7))}
+
+
+def _mesh_picture(P: np.ndarray, cells: np.ndarray, element: str, x: np.ndarray, most: int = 60_000) -> str:
+    """The design on the cells of a mesh: grey values in the plane; in space the surface of the cells above 0.5, seen
+    from one corner, far faces first."""
+    C = cells[:, :_CORNERS[element]]
+
+    def shapes(Q: np.ndarray) -> str:
+        return "".join("M" + "L".join(f"{a:.4g} {b:.4g}" for a, b in q) + "Z" for q in Q)
+    if P.shape[1] == 2:
+        if len(C) > most:
+            return f'<p class="dim">{len(C)} cells are too many for a drawing here; see the .vtu file</p>'
+        lo, hi = P[np.unique(C)].min(axis=0), P[np.unique(C)].max(axis=0)
+        f = 1000.0 / float((hi - lo).max())
+        Q = np.stack([(P[..., 0] - lo[0]) * f, (hi[1] - P[..., 1]) * f], axis=-1)[C]
+        level = np.rint(np.clip(x, 0.0, 1.0) * 16).astype(int)
+        body = "".join(f'<path d="{shapes(Q[level == k])}" fill-opacity="{k / 16:g}" stroke-opacity="{k / 16:g}"/>'
+                       for k in range(1, 17) if (level == k).any())
+        edge = np.sort(np.concatenate([C[:, [i, (i + 1) % C.shape[1]]] for i in range(C.shape[1])]), axis=1)
+        uniq, count = np.unique(edge, axis=0, return_counts=True)
+        E = np.stack([(P[..., 0] - lo[0]) * f, (hi[1] - P[..., 1]) * f], axis=-1)[uniq[count == 1]]
+        rim = "".join(f"M{a[0]:.4g} {a[1]:.4g}L{b[0]:.4g} {b[1]:.4g}" for a, b in E)
+        w, h = (hi - lo) * f
+        return (f'<svg viewBox="-3 -3 {w + 6:.1f} {h + 6:.1f}" style="width:100%;max-height:560px" role="img" '
+                'aria-label="density of the design"><g fill="currentColor" stroke="currentColor" stroke-width=".6">'
+                f'{body}</g><path d="{rim}" fill="none" stroke="currentColor" stroke-opacity=".45" '
+                'stroke-width="1.5"/></svg>')
+    solid = C[x > 0.5]
+    if not len(solid):
+        return '<p class="dim">no solid cell</p>'
+    faces = np.concatenate([solid[:, f] for f in _FACES["hex" if solid.shape[1] == 8 else "tet"]])
+    _, first, count = np.unique(np.sort(faces, axis=1), axis=0, return_index=True, return_counts=True)
+    faces = faces[first[count == 1]]
+    if len(faces) > most:
+        return f'<p class="dim">{len(faces)} faces are too many for a drawing here; see the .vtu file</p>'
+    c30 = math.cos(math.pi / 6)
+    look = np.array([1.0, -1.0, 1.0]) / math.sqrt(3.0)
+    flat = np.column_stack([(P[:, 0] + P[:, 1]) * c30, (P[:, 0] - P[:, 1]) * 0.5 - P[:, 2]])
+    V = P[faces]
+    n = np.cross(V[:, 1] - V[:, 0], V[:, 2] - V[:, 0])
+    n /= np.maximum(np.linalg.norm(n, axis=1), 1e-300)[:, None]
+    out = np.einsum("ij,ij->i", n, V.mean(axis=1) - P[solid].mean(axis=(0, 1)))
+    n = n * np.where(out < 0, -1.0, 1.0)[:, None] if solid.shape[1] == 4 else n
+    order = np.argsort(V.mean(axis=1) @ look)
+    used = np.unique(faces)
+    lo, hi = flat[used].min(axis=0), flat[used].max(axis=0)
+    f = 1000.0 / float((hi - lo).max())
+    Q = (flat - lo) * f
+    shade = np.clip(0.45 + 0.5 * np.abs(n @ np.array([0.25, -0.5, 0.83])), 0.0, 1.0)
+    grey = np.rint(np.array([[150, 166, 186]]) * shade[:, None]).astype(int)
+    body = "".join(f'<path d="{shapes(Q[faces[i]][None])}" fill="#{r:02x}{g:02x}{b:02x}"/>'
+                   for i, (r, g, b) in zip(order.tolist(), grey[order].tolist(), strict=True))
+    w, h = (hi - lo) * f
+    return (f'<svg viewBox="-3 -3 {w + 6:.1f} {h + 6:.1f}" style="width:100%;max-height:560px" role="img" '
+            f'aria-label="solid cells of the design"><g stroke="#0002" stroke-width=".6">{body}</g></svg>')
+
+
+def _mesh_design(cfg: dict[str, Any], x: np.ndarray) -> str:
+    """The design of a study on a mesh; the mesh is made again from the config (the meshers give the same mesh)."""
+    from toporlogy.configuration.mesh_build import _mesh, is_mesh_config
+    if not is_mesh_config(cfg) or cfg["domain"].get("type") != "mesh":
+        return ""
+    try:
+        m = _mesh(cfg["domain"])
+    except Exception as e:  # noqa: BLE001 - a page without the picture is better than none
+        return f'<p class="dim">the mesh could not be made again for a drawing: {_e(e)}</p>'
+    return _mesh_picture(m.points, m.cells, m.element, x) if len(x) == m.n_cells else ""
+
+
 def _ticks(lo: float, hi: float, n: int = 4) -> list[float]:
     span = hi - lo
     raw = span / n
@@ -311,6 +383,11 @@ def write_report(folder: str | Path, out: str | Path | None = None) -> Path:
             size = " × ".join(map(str, x.shape))
             parts.append(f'<div class="card"><h2>Design</h2>{_isometric(x)}<p class="dim">{size} elements, voxels '
                          'above density 0.5</p></div>')
+        elif x is not None and x.ndim == 1:
+            drawing = _mesh_design(cfg, x)
+            if drawing:
+                parts.append(f'<div class="card"><h2>Design</h2>{drawing}<p class="dim">{len(x)} cells, dark = solid'
+                             '</p></div>')
     # ---- numbers
     rows = [[f"{_e(s.get('objective_name'))} (objective)", s.get("objective"), "–", "–"]]
     for c in s.get("constraints") or []:

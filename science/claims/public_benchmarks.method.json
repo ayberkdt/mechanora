@@ -1,0 +1,139 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.claims.public_benchmarks",
+ "summary": "LE1, LE10, LE11: a stress at a point; FV32: six frequencies",
+ "implementations": [
+  {
+   "symbol": "toporlogy.execution.analyse.run_analysis"
+  },
+  {
+   "symbol": "toporlogy.configuration.analysis.read_analysis"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.model.ElasticModel.fix"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.model.ElasticModel.roller"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.model.ElasticModel.springs"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.model.ElasticModel.remote"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.model.ElasticModel.fix_remote"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.model.ElasticModel.spring_remote"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.model.ElasticModel.mass_remote"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.model.ElasticModel.tie"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.model.ElasticModel.cyclic"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.model.ElasticModel.pretension"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.model.ElasticModel.pressure"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.model.ElasticModel.hydrostatic"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.model.ElasticModel.traction"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.model.ElasticModel.force"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.model.ElasticModel.bearing"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.model.ElasticModel.gravity"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.model.ElasticModel.spin"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.model.ElasticModel.temperature"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.model.ElasticModel.load_remote"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.model.ElasticModel.loads"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.model.ElasticModel.stiffness"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.model.ElasticModel.mass"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.model.ElasticModel.constraints"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.model.ElasticModel.check_motions"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.model.ElasticModel.check_constraints"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.model.ElasticModel.supports"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.model.ElasticModel.solve"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.model.ElasticModel.modes"
+  }
+ ],
+ "citations": [],
+ "conditions": [
+  {
+   "id": "A.public_benchmarks_1",
+   "kind": "analytic",
+   "description": "the statements of the benchmarks as other programs publish them; the NAFEMS document was not available",
+   "checker": null
+  }
+ ],
+ "limitations": [
+  "Shown for: one mesh for each file, LE1 refined by the estimated error. Not shown: LE10 is 1.8 % away on the mesh of the file. The target of LE11 is itself 0.6 % away from the converged value. Benchmarks for plasticity, contact and shells."
+ ],
+ "required_claims": [
+  {
+   "claim_id": "toporlogy.claims.public_benchmarks#main",
+   "proposition": "Analysis files reach the published values of four NAFEMS benchmarks for stresses and natural frequencies, and the converged values that another code gives for them.",
+   "scope": {
+    "check": {
+     "set": [
+      "test_fe_benchmarks.py::test_bm1_to_bm4_nafems_stress_and_temperature[nafems_le1]",
+      "test_fe_benchmarks.py::test_bm1_to_bm4_nafems_stress_and_temperature[nafems_le10]",
+      "test_fe_benchmarks.py::test_bm1_to_bm4_nafems_stress_and_temperature[nafems_le11]",
+      "test_fe_benchmarks.py::test_bm5_nafems_frequencies",
+      "test_fe_benchmarks.py::test_bm6_references_by_ngsolve[le1]",
+      "test_fe_benchmarks.py::test_bm6_references_by_ngsolve[le10]",
+      "test_fe_benchmarks.py::test_bm6_references_by_ngsolve[le11]",
+      "test_fe_benchmarks.py::test_bm6_references_by_ngsolve[fv32]"
+     ]
+    }
+   },
+   "requirement": {
+    "any_of": [
+     {
+      "kind": "code_test"
+     },
+     {
+      "kind": "independent_numerical_test"
+     }
+    ]
+   }
+  }
+ ]
+}

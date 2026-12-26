@@ -1,0 +1,16 @@
+.........                                                                [100%]
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      VERIFIED      2 passed
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix NOT VERIFIED  no test of this backend was selected
+ngsolve  NOT VERIFIED  no test of this backend was selected
+============================= slowest 4 durations ==============================
+5.70s call     tests/toporlogy/test_ykn_contracts.py::test_yk4_from_a_claim_to_a_verdict
+1.92s call     tests/toporlogy/test_ykn_contracts.py::test_yk7_evidence_behind_a_calculation
+1.62s call     tests/toporlogy/test_ykn_contracts.py::test_yk4_ykn_reads_everything
+1.39s call     tests/toporlogy/test_ykn_contracts.py::test_yk1_files_are_up_to_date
+9 passed in 11.72s

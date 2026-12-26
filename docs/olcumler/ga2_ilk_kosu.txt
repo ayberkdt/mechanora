@@ -1,0 +1,154 @@
+E   ValueError: data must be finite, check for nan or inf values
+_________________________ test_pm2_random_drawings[3] __________________________
+tests/toporlogy/test_planar_mesher.py:113: in test_pm2_random_drawings
+    m = mesh_outline(o, size, "T3", layers=float(rng.integers(0, 3)))
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/mesh/planar.py:501: in mesh_outline
+    _refine(outline, s, h, min_angle, rounds)
+src/toporlogy/fem/mesh/planar.py:712: in _refine
+    pick = _independent(cc, 0.75 * np.minimum(rad, want[todo][order]))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/mesh/planar.py:739: in _independent
+    for i, near in enumerate(cKDTree(X).query_ball_point(X, r)):
+                             ^^^^^^^^^^
+scipy/spatial/_ckdtree.pyx:589: in scipy.spatial._ckdtree.cKDTree.__init__
+    ???
+E   ValueError: data must be finite, check for nan or inf values
+_________________________ test_pm2_random_drawings[4] __________________________
+tests/toporlogy/test_planar_mesher.py:113: in test_pm2_random_drawings
+    m = mesh_outline(o, size, "T3", layers=float(rng.integers(0, 3)))
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/mesh/planar.py:501: in mesh_outline
+    _refine(outline, s, h, min_angle, rounds)
+src/toporlogy/fem/mesh/planar.py:724: in _refine
+    raise MeshingError(f"{len(todo)} triangle(s) are still too thin or too large after {rounds} rounds, the first at "
+E   toporlogy.fem.mesh.planar.MeshingError: 10 triangle(s) are still too thin or too large after 80 rounds, the first at (0.7497, -1.135); a smaller min_angle than 28 may help
+_________________________ test_pm2_random_drawings[5] __________________________
+tests/toporlogy/test_planar_mesher.py:113: in test_pm2_random_drawings
+    m = mesh_outline(o, size, "T3", layers=float(rng.integers(0, 3)))
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/mesh/planar.py:507: in mesh_outline
+    tri, lab = _refine(outline, s, h, min_angle, rounds)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/mesh/planar.py:712: in _refine
+    pick = _independent(cc, 0.75 * np.minimum(rad, want[todo][order]))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/mesh/planar.py:739: in _independent
+    for i, near in enumerate(cKDTree(X).query_ball_point(X, r)):
+                             ^^^^^^^^^^
+scipy/spatial/_ckdtree.pyx:589: in scipy.spatial._ckdtree.cKDTree.__init__
+    ???
+E   ValueError: data must be finite, check for nan or inf values
+_________________________ test_pm2_random_drawings[6] __________________________
+tests/toporlogy/test_planar_mesher.py:113: in test_pm2_random_drawings
+    m = mesh_outline(o, size, "T3", layers=float(rng.integers(0, 3)))
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/mesh/planar.py:501: in mesh_outline
+    _refine(outline, s, h, min_angle, rounds)
+src/toporlogy/fem/mesh/planar.py:712: in _refine
+    pick = _independent(cc, 0.75 * np.minimum(rad, want[todo][order]))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/mesh/planar.py:739: in _independent
+    for i, near in enumerate(cKDTree(X).query_ball_point(X, r)):
+                             ^^^^^^^^^^
+scipy/spatial/_ckdtree.pyx:589: in scipy.spatial._ckdtree.cKDTree.__init__
+    ???
+E   ValueError: data must be finite, check for nan or inf values
+_________________________ test_pm2_random_drawings[7] __________________________
+tests/toporlogy/test_planar_mesher.py:113: in test_pm2_random_drawings
+    m = mesh_outline(o, size, "T3", layers=float(rng.integers(0, 3)))
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/mesh/planar.py:501: in mesh_outline
+    _refine(outline, s, h, min_angle, rounds)
+src/toporlogy/fem/mesh/planar.py:712: in _refine
+    pick = _independent(cc, 0.75 * np.minimum(rad, want[todo][order]))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/mesh/planar.py:739: in _independent
+    for i, near in enumerate(cKDTree(X).query_ball_point(X, r)):
+                             ^^^^^^^^^^
+scipy/spatial/_ckdtree.pyx:589: in scipy.spatial._ckdtree.cKDTree.__init__
+    ???
+E   ValueError: data must be finite, check for nan or inf values
+_________________________ test_pm2_random_drawings[8] __________________________
+tests/toporlogy/test_planar_mesher.py:113: in test_pm2_random_drawings
+    m = mesh_outline(o, size, "T3", layers=float(rng.integers(0, 3)))
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/mesh/planar.py:501: in mesh_outline
+    _refine(outline, s, h, min_angle, rounds)
+src/toporlogy/fem/mesh/planar.py:712: in _refine
+    pick = _independent(cc, 0.75 * np.minimum(rad, want[todo][order]))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/mesh/planar.py:739: in _independent
+    for i, near in enumerate(cKDTree(X).query_ball_point(X, r)):
+                             ^^^^^^^^^^
+scipy/spatial/_ckdtree.pyx:589: in scipy.spatial._ckdtree.cKDTree.__init__
+    ???
+E   ValueError: data must be finite, check for nan or inf values
+_________________________ test_pm2_random_drawings[9] __________________________
+tests/toporlogy/test_planar_mesher.py:113: in test_pm2_random_drawings
+    m = mesh_outline(o, size, "T3", layers=float(rng.integers(0, 3)))
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/fem/mesh/planar.py:501: in mesh_outline
+    _refine(outline, s, h, min_angle, rounds)
+src/toporlogy/fem/mesh/planar.py:724: in _refine
+    raise MeshingError(f"{len(todo)} triangle(s) are still too thin or too large after {rounds} rounds, the first at "
+E   toporlogy.fem.mesh.planar.MeshingError: 7 triangle(s) are still too thin or too large after 80 rounds, the first at (1.177, 0.3027); a smaller min_angle than 28 may help
+________________________________ test_pm3_sizes ________________________________
+tests/toporlogy/test_planar_mesher.py:154: in test_pm3_sizes
+    assert 0.5 * h < le.min() and le.max() < 1.1 * h
+E   assert ((0.5 * 0.02) < np.float64(0.009787327237317985))
+E    +  where np.float64(0.009787327237317985) = <built-in method min of numpy.ndarray object at 0x7f9a124acbd0>()
+E    +    where <built-in method min of numpy.ndarray object at 0x7f9a124acbd0> = array([0.01968369, 0.0196028 , 0.01966799, 0.00981268, 0.0196028 ,\n       0.00981268, 0.01965205, 0.01958592, 0.019652...    0.01966799, 0.00981268, 0.00981268, 0.01956879, 0.00981268,\n       0.00981268, 0.01965205, 0.01963587, 0.01958592]).min
+__________________ test_pm4_materials_points_and_curved_sides __________________
+tests/toporlogy/test_planar_mesher.py:175: in test_pm4_materials_points_and_curved_sides
+    assert A[m.region("copper")].sum() == pytest.approx(exact, rel=2e-2 if element in ("T3", "Q4") else 2e-4)
+E   assert np.float64(0.2974999253520777) == 0.30776546738526 ± 0.00615531
+E     
+E     comparison failed
+E     Obtained: 0.2974999253520777
+E     Expected: 0.30776546738526 ± 0.00615531
+________________________ test_pm5_thick_cylinder[T6-2] _________________________
+tests/toporlogy/test_planar_mesher.py:222: in test_pm5_thick_cylinder
+    assert slow < 1.7 and flat[2][0] > 2 * res[2][0], (flat, slow)
+E   AssertionError: ([(0.054714163677289956, 75), (0.013140828144467872, 271), (0.003238092829391757, 1087)], np.float64(2.016819233432962))
+E   assert (np.float64(2.016819233432962) < 1.7)
+=============================== warnings summary ===============================
+tests/toporlogy/test_planar_mesher.py::test_pm2_random_drawings[0]
+tests/toporlogy/test_planar_mesher.py::test_pm2_random_drawings[1]
+tests/toporlogy/test_planar_mesher.py::test_pm2_random_drawings[2]
+tests/toporlogy/test_planar_mesher.py::test_pm2_random_drawings[3]
+tests/toporlogy/test_planar_mesher.py::test_pm2_random_drawings[5]
+tests/toporlogy/test_planar_mesher.py::test_pm2_random_drawings[6]
+tests/toporlogy/test_planar_mesher.py::test_pm2_random_drawings[7]
+tests/toporlogy/test_planar_mesher.py::test_pm2_random_drawings[8]
+  /home/claude/toporlogy/src/toporlogy/fem/mesh/planar.py:731: RuntimeWarning: divide by zero encountered in divide
+    return np.stack([b[:, 1] * aa - a[:, 1] * bb, a[:, 0] * bb - b[:, 0] * aa], axis=1) / (2.0 * det[:, None])
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+FAILED tests/toporlogy/test_planar_mesher.py::test_pm1_areas_and_lengths - as...
+FAILED tests/toporlogy/test_planar_mesher.py::test_pm2_random_drawings[0] - V...
+FAILED tests/toporlogy/test_planar_mesher.py::test_pm2_random_drawings[1] - V...
+FAILED tests/toporlogy/test_planar_mesher.py::test_pm2_random_drawings[2] - V...
+FAILED tests/toporlogy/test_planar_mesher.py::test_pm2_random_drawings[3] - V...
+FAILED tests/toporlogy/test_planar_mesher.py::test_pm2_random_drawings[4] - t...
+FAILED tests/toporlogy/test_planar_mesher.py::test_pm2_random_drawings[5] - V...
+FAILED tests/toporlogy/test_planar_mesher.py::test_pm2_random_drawings[6] - V...
+FAILED tests/toporlogy/test_planar_mesher.py::test_pm2_random_drawings[7] - V...
+FAILED tests/toporlogy/test_planar_mesher.py::test_pm2_random_drawings[8] - V...
+FAILED tests/toporlogy/test_planar_mesher.py::test_pm2_random_drawings[9] - t...
+FAILED tests/toporlogy/test_planar_mesher.py::test_pm3_sizes - assert ((0.5 *...
+FAILED tests/toporlogy/test_planar_mesher.py::test_pm4_materials_points_and_curved_sides
+FAILED tests/toporlogy/test_planar_mesher.py::test_pm5_thick_cylinder[T6-2]
+14 failed, 5 passed, 8 warnings in 16.49s
+
+real	0m25.389s
+user	0m21.073s
+sys	0m1.636s

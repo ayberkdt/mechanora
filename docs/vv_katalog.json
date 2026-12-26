@@ -1320,6 +1320,94 @@
    "runtime": "fast",
    "validation": "validation",
    "note": ""
+  },
+  {
+   "id": "nafems_part_analysis",
+   "kind": "published",
+   "test": "tests/toporlogy/test_fe_benchmarks.py::test_bm1_to_bm4_nafems_stress_and_temperature",
+   "quantity": "stress of LE1, LE10 and LE11, temperature of T4, each from an analysis file",
+   "reference": "nafems_1990 targets as other programs publish them; the document itself was not available (docs/foundations/prereg/GA10_benchmarks.md)",
+   "tolerance": "0.5, 3, 1.5 and 0.2 % of the target; 0.3, 3, 1 and 0.1 % of NGSolve or of the exact series",
+   "runtime": "fast",
+   "validation": "solution verification",
+   "note": ""
+  },
+  {
+   "id": "nafems_fv32_part_analysis",
+   "kind": "published",
+   "test": "tests/toporlogy/test_fe_benchmarks.py::test_bm5_nafems_frequencies",
+   "quantity": "six natural frequencies of the tapered membrane with triangles of a drawing",
+   "reference": "nafems_1990 targets as other programs publish them (docs/foundations/prereg/GA10_benchmarks.md)",
+   "tolerance": "0.15 %, all from above",
+   "runtime": "fast",
+   "validation": "solution verification",
+   "note": ""
+  },
+  {
+   "id": "ngsolve_nafems",
+   "kind": "external_solver",
+   "test": "tests/toporlogy/test_fe_benchmarks.py::test_bm6_references_by_ngsolve",
+   "quantity": "converged values of LE1, LE10, LE11 and FV32 with cells of order 5 to 10",
+   "reference": "NGSolve 6.2 (Python package)",
+   "tolerance": "repeats the stored values to 1e-5, LE10 to 1e-3",
+   "runtime": "fast",
+   "validation": "solution verification",
+   "note": ""
+  },
+  {
+   "id": "calculix_supports_and_loads",
+   "kind": "external_solver",
+   "test": "tests/toporlogy/test_mesh_model.py::test_bc11_calculix",
+   "quantity": "displacements and reactions of a part with supports, a tie, weight, pressure and temperature on the same mesh",
+   "reference": "CalculiX 2.21 (ccx)",
+   "tolerance": "see docs/foundations/prereg/GA4_boundary_conditions.md",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "calculix_heat_and_modes",
+   "kind": "external_solver",
+   "test": "tests/toporlogy/test_fe_benchmarks.py::test_bm7_heat_in_calculix",
+   "quantity": "temperatures on the same irregular mesh of T10, with a flux and with convection",
+   "reference": "CalculiX 2.21 (ccx)",
+   "tolerance": "2e-6; 2e-3 with convection, which CalculiX integrates with three points per face",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "elliptic_hole",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_curves.py::test_cu5_elliptic_hole",
+   "quantity": "largest stress at an elliptic hole in a wide plate, axis ratio 2 and 0.5",
+   "reference": "inglis_1913 1 + 2 a/b",
+   "tolerance": "1 %",
+   "runtime": "fast",
+   "validation": "solution verification",
+   "note": ""
+  },
+  {
+   "id": "tied_lap_joint",
+   "kind": "internal_oracle",
+   "test": "tests/toporlogy/test_found_by_use.py::test_fu2_bond_over_part_of_a_face",
+   "quantity": "energy of a tab bonded to the end of a plate, meshes that do not fit, either face as slave",
+   "reference": "the same joint as one mesh (docs/foundations/prereg/GA13_found_by_use.md)",
+   "tolerance": "2 %",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "thick_sphere_in_tetrahedra",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_solid_meshes.py::test_sm6_thick_sphere",
+   "quantity": "displacement of a thick sphere under pressure, filled with T10 from its shape",
+   "reference": "closed form (Lamé)",
+   "tolerance": "0.5 %",
+   "runtime": "fast",
+   "validation": "solution verification",
+   "note": ""
   }
  ],
  "materials": [

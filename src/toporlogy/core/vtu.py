@@ -9,7 +9,8 @@ get z = 0.
 
 A general mesh or a shell (``configuration/mesh_build.py``, ``docs/olcumler/ag_topoloji_onkayit.md`` AX5,
 ``kabuk_onkayit.md`` SX4) goes through :func:`write_cells_vtu`: explicit points, cells of one VTK type
-(:data:`VTK_TRIANGLE`, :data:`VTK_QUAD`, :data:`VTK_TETRA`, :data:`VTK_HEXAHEDRON`; the caller gives the cells in
+(:data:`VTK_TRIANGLE`, :data:`VTK_QUAD`, :data:`VTK_TETRA`, :data:`VTK_HEXAHEDRON` and the quadratic
+:data:`VTK_QUADRATIC_TRIANGLE`, :data:`VTK_QUADRATIC_TETRA`, :data:`VTK_BIQUADRATIC_QUAD`; the caller gives the cells in
 that type's node order) and the arrays, written exactly as the grid writer writes them.
 
 Values are written as ASCII with Python's shortest round-tripping ``repr``, so a float64 array reads back bit for bit
@@ -31,9 +32,12 @@ from typing import Any
 import numpy as np
 
 __all__ = ["write_vtu", "write_cells_vtu", "read_vtu", "VtuData", "VOIGT_CONVENTION", "VTK_TRIANGLE", "VTK_QUAD",
-           "VTK_TETRA", "VTK_HEXAHEDRON"]
+           "VTK_TETRA", "VTK_HEXAHEDRON", "VTK_QUADRATIC_TRIANGLE", "VTK_QUADRATIC_TETRA", "VTK_BIQUADRATIC_QUAD"]
 
 VTK_TRIANGLE, VTK_QUAD, VTK_TETRA, VTK_HEXAHEDRON = 5, 9, 10, 12
+VTK_QUADRATIC_TRIANGLE, VTK_QUADRATIC_TETRA, VTK_BIQUADRATIC_QUAD = 22, 24, 28
+_NODES = {VTK_TRIANGLE: 3, VTK_QUAD: 4, VTK_TETRA: 4, VTK_HEXAHEDRON: 8, VTK_QUADRATIC_TRIANGLE: 6,
+          VTK_QUADRATIC_TETRA: 10, VTK_BIQUADRATIC_QUAD: 9}
 VOIGT_CONVENTION = ("Voigt [xx, yy, zz, yz, xz, xy] (3-D), [xx, yy, xy] (2-D); stress with physical shear, strain "
                     "with engineering shear (gamma = 2 eps_ij); global coordinates")
 META_ARRAY = "toporlogy_meta_json"
@@ -127,8 +131,11 @@ def write_cells_vtu(path: str | Path, points: Any, cells: Any, cell_type: int,
     conn = conn.astype(np.int64)
     if conn.size and (conn.min() < 0 or conn.max() >= len(X)):
         raise ValueError(f"cell node index out of range [0, {len(X)})")
-    if int(cell_type) not in (VTK_TRIANGLE, VTK_QUAD, VTK_TETRA, VTK_HEXAHEDRON):
-        raise ValueError(f"cell type {cell_type} is not one of VTK_TRIANGLE, VTK_QUAD, VTK_TETRA, VTK_HEXAHEDRON")
+    if int(cell_type) not in _NODES:
+        raise ValueError(f"cell type {cell_type} is not one of VTK_TRIANGLE, VTK_QUAD, VTK_TETRA, VTK_HEXAHEDRON, "
+                         "VTK_QUADRATIC_TRIANGLE, VTK_QUADRATIC_TETRA, VTK_BIQUADRATIC_QUAD")
+    if int(cell_type) > VTK_HEXAHEDRON and conn.shape[1] != _NODES[int(cell_type)]:
+        raise ValueError(f"cells of type {cell_type} have {_NODES[int(cell_type)]} nodes, got {conn.shape[1]}")
     pts = np.zeros((len(X), 3))
     pts[:, :X.shape[1]] = X
     info = {"convention": VOIGT_CONVENTION, "dim": int(X.shape[1]), "cells": "the given cells in their order",

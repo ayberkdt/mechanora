@@ -1,0 +1,77 @@
+....F.....FFFF....                                                       [100%]
+=================================== FAILURES ===================================
+_______________________ test_re2_re3_thick_cylinder[T6] ________________________
+tests/toporlogy/test_mesh_recovery.py:89: in test_re2_re3_thick_cylinder
+    assert order[1] > order[0] + 0.5 and (smooth < raw).all(), order
+E   AssertionError: [np.float64(1.9770192739807035), np.float64(2.27574000810092)]
+E   assert (np.float64(2.27574000810092) > (np.float64(1.9770192739807035) + 0.5))
+_________________________ test_re4_re5_l_shape[T3-0.5] _________________________
+tests/toporlogy/test_mesh_recovery.py:192: in test_re4_re5_l_shape
+    assert r.reached, r.table()
+E   AssertionError:     cells  unknowns    error  largest stress  at
+E            36        60   31.59%          3.1687  0, 0
+E           136       172   20.54%          3.2079  0, 0
+E           200       242   15.78%          4.7202  0, 0
+E           248       296   13.27%          6.2652  0, 0
+E           293       344   11.74%           9.097  0, 0
+E           301       352   12.08%          8.5819  -0.01733, 0.01733
+E           350       404   10.99%          13.963  0, 0
+E           340       394   10.61%          14.074  0, 0
+E   assert False
+E    +  where False = Adapted(solution=ModelSolution(model=<toporlogy.fem.mesh.model.ElasticModel object at 0x7ff9e70e8750>, names=['load'],... place=(0.0, 0.0), goal=None, goal_error=None)], reached=False, notes=['the wanted error was not reached in 8 rounds']).reached
+_________________________ test_re4_re5_l_shape[T6-1.0] _________________________
+tests/toporlogy/test_mesh_recovery.py:192: in test_re4_re5_l_shape
+    assert r.reached, r.table()
+E   AssertionError:     cells  unknowns    error  largest stress  at
+E            36       190   17.56%          2.8311  -0.1179, -0.1179
+E            56       274   12.66%          3.1273  -0.07634, 0.07634
+E            72       342    9.40%           4.188  -0.04145, 0.04145
+E            94       434    6.95%          5.3045  -0.02383, 0.02383
+E           142       638    5.13%          8.3419  0, 0
+E           169       748    4.36%           10.51  -0.007005, -0.007005
+E           169       756    3.79%          12.152  -0.004834, -0.004834
+E           182       802    3.49%          13.378  0, 0
+E   assert False
+E    +  where False = Adapted(solution=ModelSolution(model=<toporlogy.fem.mesh.model.ElasticModel object at 0x7ff9e7098050>, names=['load'],...rner, at a point load or at the end of a support. Use a fillet, spread the load, or read the stress at some distance']).reached
+___________________________ test_re6_hole_in_a_plate ___________________________
+tests/toporlogy/test_mesh_recovery.py:219: in test_re6_hole_in_a_plate
+    assert r.reached and not r.notes, (r.table(), r.notes)
+E   AssertionError: ('    cells  unknowns    error  largest stress  at
+E            33       172    5.06%          2.8179  0, 1
+E           138     ...    3.019  0, 1
+E           152       690    0.75%           3.014  0, 1', ['the wanted error was not reached in 8 rounds'])
+E   assert (False)
+E    +  where False = Adapted(solution=ModelSolution(model=<toporlogy.fem.mesh.model.ElasticModel object at 0x7ff9e70e8bb0>, names=['load'],... place=(0.0, 1.0), goal=None, goal_error=None)], reached=False, notes=['the wanted error was not reached in 8 rounds']).reached
+______________________________ test_re7_goal[T3] _______________________________
+tests/toporlogy/test_mesh_recovery.py:245: in test_re7_goal
+    assert r.reached and abs(r.steps[-1].goal / exact - 1.0) < 0.01, (r.table(), exact)
+E   AssertionError: ('    cells  unknowns    error  largest stress  at
+E            36        60   23.66%         0.75117  -0.2357, -0.2357   g...goal 1.21195 ± 0.0056
+E          2157      2326    0.47%          13.607  0, 0   goal 1.21188 ± 0.0057', 1.2146726959071383)
+E   assert (False)
+E    +  where False = Adapted(solution=ModelSolution(model=<toporlogy.fem.mesh.model.ElasticModel object at 0x7ff9e70ea270>, names=['load'],...844945366214, goal_error=0.005709746083554311)], reached=False, notes=['the wanted error was not reached in 8 rounds']).reached
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+============================= slowest 6 durations ==============================
+12.16s call     tests/toporlogy/test_mesh_recovery.py::test_re2_thick_sphere[T10]
+8.19s call     tests/toporlogy/test_mesh_recovery.py::test_re7_goal[T3]
+5.39s call     tests/toporlogy/test_mesh_recovery.py::test_re8_sharp_corner_and_fillet
+5.38s call     tests/toporlogy/test_mesh_recovery.py::test_re9_solid_of_one_size
+5.17s call     tests/toporlogy/test_mesh_recovery.py::test_re2_thick_sphere[T4]
+2.51s call     tests/toporlogy/test_mesh_recovery.py::test_re4_re5_l_shape[T6-1.0]
+=========================== short test summary info ============================
+FAILED tests/toporlogy/test_mesh_recovery.py::test_re2_re3_thick_cylinder[T6]
+FAILED tests/toporlogy/test_mesh_recovery.py::test_re4_re5_l_shape[T3-0.5] - ...
+FAILED tests/toporlogy/test_mesh_recovery.py::test_re4_re5_l_shape[T6-1.0] - ...
+FAILED tests/toporlogy/test_mesh_recovery.py::test_re6_hole_in_a_plate - Asse...
+FAILED tests/toporlogy/test_mesh_recovery.py::test_re7_goal[T3] - AssertionEr...
+5 failed, 13 passed in 47.48s
+
+real	0m56.869s
+user	0m52.312s
+sys	0m1.993s

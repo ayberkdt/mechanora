@@ -1,0 +1,21 @@
+.....................                                                    [100%]
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix NOT VERIFIED  no test of this backend was selected
+ngsolve  NOT VERIFIED  no test of this backend was selected
+============================= slowest 5 durations ==============================
+24.30s call     tests/toporlogy/test_shapes_in_files.py::test_sf4_flange_from_a_file
+0.46s call     tests/toporlogy/test_shapes_in_files.py::test_sf5_voxel_domains
+0.32s call     tests/toporlogy/test_shapes_in_files.py::test_sf1_same_as_in_python[revolved]
+0.19s call     tests/toporlogy/test_shapes_in_files.py::test_sf7_surface_beside_the_file
+0.16s call     tests/toporlogy/test_shapes_in_files.py::test_sf2_lengths_with_units
+21 passed in 26.37s
+
+real	0m36.331s
+user	0m23.918s
+sys	0m0.736s

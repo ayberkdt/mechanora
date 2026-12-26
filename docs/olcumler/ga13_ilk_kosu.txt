@@ -1,0 +1,149 @@
+FF..F........                                                            [100%]
+=================================== FAILURES ===================================
+_________________ test_fu1_weights_of_partly_covered_faces[L2] _________________
+
+kind = 'L2'
+
+    @pytest.mark.parametrize("kind", ["L2", "L3", "T3", "T6", "Q4"])
+    def test_fu1_weights_of_partly_covered_faces(kind):
+        rng = np.random.default_rng(13)
+        partly = 0
+        for _ in range(40):
+            (Xs, s), (Xm, m) = face(kind, int(rng.integers(2, 6)), rng), face(kind, int(rng.integers(2, 6)), rng)
+            shift = rng.uniform(-0.7, 0.7, Xs.shape[1])
+            shift[-1] = 0.0
+            if kind[0] != "L":
+                a = rng.uniform(0, np.pi)
+                Xm = (Xm - [0.5, 0.5, 0]) @ np.array([[np.cos(a), np.sin(a), 0], [-np.sin(a), np.cos(a), 0], [0, 0, 1]]) + [0.5, 0.5, 0]
+            try:
+                nodes, i, j, w, gap, share = mortar_weights(kind, Xs, s, Xm + shift, m, 0.02)
+            except ValueError as e:
+                assert "ends inside every facet" in str(e)
+                continue
+            partly += share < 1.0
+            assert np.abs(np.bincount(i, w, len(nodes)) - 1.0).max() < 1e-12 and gap <= 0.02
+            X = np.stack([np.bincount(i, w * (Xm + shift)[j, k], len(nodes)) for k in range(Xs.shape[1])], axis=1)
+            assert np.abs(X - Xs[nodes]).max() < 1e-10 and np.abs(w).max() < 10.0
+>       assert partly > 20
+E       assert 14 > 20
+
+tests/toporlogy/test_found_by_use.py:69: AssertionError
+_________________ test_fu1_weights_of_partly_covered_faces[L3] _________________
+
+kind = 'L3'
+
+    @pytest.mark.parametrize("kind", ["L2", "L3", "T3", "T6", "Q4"])
+    def test_fu1_weights_of_partly_covered_faces(kind):
+        rng = np.random.default_rng(13)
+        partly = 0
+        for _ in range(40):
+            (Xs, s), (Xm, m) = face(kind, int(rng.integers(2, 6)), rng), face(kind, int(rng.integers(2, 6)), rng)
+            shift = rng.uniform(-0.7, 0.7, Xs.shape[1])
+            shift[-1] = 0.0
+            if kind[0] != "L":
+                a = rng.uniform(0, np.pi)
+                Xm = (Xm - [0.5, 0.5, 0]) @ np.array([[np.cos(a), np.sin(a), 0], [-np.sin(a), np.cos(a), 0], [0, 0, 1]]) + [0.5, 0.5, 0]
+            try:
+                nodes, i, j, w, gap, share = mortar_weights(kind, Xs, s, Xm + shift, m, 0.02)
+            except ValueError as e:
+                assert "ends inside every facet" in str(e)
+                continue
+            partly += share < 1.0
+            assert np.abs(np.bincount(i, w, len(nodes)) - 1.0).max() < 1e-12 and gap <= 0.02
+            X = np.stack([np.bincount(i, w * (Xm + shift)[j, k], len(nodes)) for k in range(Xs.shape[1])], axis=1)
+>           assert np.abs(X - Xs[nodes]).max() < 1e-10 and np.abs(w).max() < 10.0
+E           AssertionError: assert (np.float64(9.769962616701378e-15) < 1e-10 and np.float64(10.275995186101829) < 10.0)
+E            +  where np.float64(9.769962616701378e-15) = <built-in method max of numpy.ndarray object at 0x7fb8a9673f30>()
+E            +    where <built-in method max of numpy.ndarray object at 0x7fb8a9673f30> = array([[3.46944695e-18, 0.00000000e+00],\n       [2.77555756e-17, 0.00000000e+00],\n       [0.00000000e+00, 0.00000000e+...   [5.55111512e-17, 0.00000000e+00],\n       [1.11022302e-16, 0.00000000e+00],\n       [1.66533454e-15, 0.00000000e+00]]).max
+E            +      where array([[3.46944695e-18, 0.00000000e+00],\n       [2.77555756e-17, 0.00000000e+00],\n       [0.00000000e+00, 0.00000000e+...   [5.55111512e-17, 0.00000000e+00],\n       [1.11022302e-16, 0.00000000e+00],\n       [1.66533454e-15, 0.00000000e+00]]) = <ufunc 'absolute'>((array([[3.46944695e-18, 0.00000000e+00],\n       [2.03423523e-01, 0.00000000e+00],\n       [3.43745922e-01, 0.00000000e+...   [3.78126138e-01, 0.00000000e+00],\n       [5.59031116e-01, 0.00000000e+00],\n       [8.52777939e-01, 0.00000000e+00]]) - array([[0.        , 0.        ],\n       [0.20342352, 0.        ],\n       [0.34374592, 0.        ],\n       [0.41250635,...58472, 0.        ],\n       [0.37812614, 0.        ],\n       [0.55903112, 0.        ],\n       [0.85277794, 0.        ]])))
+E            +        where <ufunc 'absolute'> = np.abs
+E            +  and   np.float64(10.275995186101829) = <built-in method max of numpy.ndarray object at 0x7fb8a9673e10>()
+E            +    where <built-in method max of numpy.ndarray object at 0x7fb8a9673e10> = array([1.58419525e-01, 4.84199716e-01, 7.20816949e-03, 1.74006469e-02,\n       9.85082163e-01, 3.81083659e-01, 8.041378...3.45558060e-01, 2.11587208e-01, 6.80128746e-03, 4.22154645e-02,\n       1.22973344e+00, 2.84733081e-02, 2.93620927e-01]).max
+E            +      where array([1.58419525e-01, 4.84199716e-01, 7.20816949e-03, 1.74006469e-02,\n       9.85082163e-01, 3.81083659e-01, 8.041378...3.45558060e-01, 2.11587208e-01, 6.80128746e-03, 4.22154645e-02,\n       1.22973344e+00, 2.84733081e-02, 2.93620927e-01]) = <ufunc 'absolute'>(array([-1.58419525e-01,  4.84199716e-01,  7.20816949e-03, -1.74006469e-02,\n        9.85082163e-01, -3.81083659e-01,  8...8060e-01,  2.11587208e-01, -6.80128746e-03,  4.22154645e-02,\n        1.22973344e+00,  2.84733081e-02, -2.93620927e-01]))
+E            +        where <ufunc 'absolute'> = np.abs
+
+tests/toporlogy/test_found_by_use.py:68: AssertionError
+_________________ test_fu1_weights_of_partly_covered_faces[Q4] _________________
+
+kind = 'Q4'
+
+    @pytest.mark.parametrize("kind", ["L2", "L3", "T3", "T6", "Q4"])
+    def test_fu1_weights_of_partly_covered_faces(kind):
+        rng = np.random.default_rng(13)
+        partly = 0
+        for _ in range(40):
+            (Xs, s), (Xm, m) = face(kind, int(rng.integers(2, 6)), rng), face(kind, int(rng.integers(2, 6)), rng)
+            shift = rng.uniform(-0.7, 0.7, Xs.shape[1])
+            shift[-1] = 0.0
+            if kind[0] != "L":
+                a = rng.uniform(0, np.pi)
+                Xm = (Xm - [0.5, 0.5, 0]) @ np.array([[np.cos(a), np.sin(a), 0], [-np.sin(a), np.cos(a), 0], [0, 0, 1]]) + [0.5, 0.5, 0]
+            try:
+>               nodes, i, j, w, gap, share = mortar_weights(kind, Xs, s, Xm + shift, m, 0.02)
+                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_found_by_use.py:61: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/toporlogy/fem/mesh/mortar.py:75: in mortar_weights
+    C[use] = np.linalg.solve(Q[use], np.eye(k) * D[use][:, None, :]).transpose(0, 2, 1)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.13/site-packages/numpy/linalg/_linalg.py:463: in solve
+    r = gufunc(a, b, signature=signature)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+err = 'invalid value', flag = 8
+
+    def _raise_linalgerror_singular(err, flag):
+>       raise LinAlgError("Singular matrix")
+E       numpy.linalg.LinAlgError: Singular matrix
+
+/usr/local/lib/python3.13/site-packages/numpy/linalg/_linalg.py:144: LinAlgError
+
+During handling of the above exception, another exception occurred:
+
+kind = 'Q4'
+
+    @pytest.mark.parametrize("kind", ["L2", "L3", "T3", "T6", "Q4"])
+    def test_fu1_weights_of_partly_covered_faces(kind):
+        rng = np.random.default_rng(13)
+        partly = 0
+        for _ in range(40):
+            (Xs, s), (Xm, m) = face(kind, int(rng.integers(2, 6)), rng), face(kind, int(rng.integers(2, 6)), rng)
+            shift = rng.uniform(-0.7, 0.7, Xs.shape[1])
+            shift[-1] = 0.0
+            if kind[0] != "L":
+                a = rng.uniform(0, np.pi)
+                Xm = (Xm - [0.5, 0.5, 0]) @ np.array([[np.cos(a), np.sin(a), 0], [-np.sin(a), np.cos(a), 0], [0, 0, 1]]) + [0.5, 0.5, 0]
+            try:
+                nodes, i, j, w, gap, share = mortar_weights(kind, Xs, s, Xm + shift, m, 0.02)
+            except ValueError as e:
+>               assert "ends inside every facet" in str(e)
+E               AssertionError: assert 'ends inside every facet' in 'Singular matrix'
+E                +  where 'Singular matrix' = str(LinAlgError('Singular matrix'))
+
+tests/toporlogy/test_found_by_use.py:63: AssertionError
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix NOT VERIFIED  no test of this backend was selected
+ngsolve  NOT VERIFIED  no test of this backend was selected
+============================= slowest 5 durations ==============================
+12.35s call     tests/toporlogy/test_found_by_use.py::test_fu2_bond_over_part_of_a_face
+0.62s call     tests/toporlogy/test_found_by_use.py::test_fu1_weights_of_partly_covered_faces[T6]
+0.33s call     tests/toporlogy/test_found_by_use.py::test_fu5_fu7_energy_norm_and_stresses[T10]
+0.26s call     tests/toporlogy/test_found_by_use.py::test_fu1_weights_of_partly_covered_faces[T3]
+0.25s call     tests/toporlogy/test_found_by_use.py::test_fu3_remarks_reach_the_user
+=========================== short test summary info ============================
+FAILED tests/toporlogy/test_found_by_use.py::test_fu1_weights_of_partly_covered_faces[L2]
+FAILED tests/toporlogy/test_found_by_use.py::test_fu1_weights_of_partly_covered_faces[L3]
+FAILED tests/toporlogy/test_found_by_use.py::test_fu1_weights_of_partly_covered_faces[Q4]
+3 failed, 10 passed in 14.58s
+
+real	0m18.667s
+user	0m17.577s
+sys	0m0.982s

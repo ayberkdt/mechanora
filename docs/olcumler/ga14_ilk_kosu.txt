@@ -1,0 +1,568 @@
+.FFFF.F.....F..                                                          [100%]
+=================================== FAILURES ===================================
+_________________________ test_wf1_wrong_values[solid] _________________________
+
+raw = {'part': {'type': 'solid', 'shapes': [{'type': 'box', 'lo': [0, 0, 0], 'hi': [30, 20, 10]}, {'type': 'cylinder', 'p0':...s': 4}}, 'sharp': 40}, 'mesh': {'size': 6, 'element': 'T4'}, 'material': {'E': 1000, 'nu': 0.3}, 'supports': None, ...}
+calculate = None
+
+    def outcome(raw, calculate=None):
+        """``None``, the problems with their places, or the text of any other exception. ``calculate``: folder for a page."""
+        try:
+            with warnings.catch_warnings(), np.errstate(all="ignore"):
+                warnings.simplefilter("ignore")
+                a = read_analysis(raw, EXAMPLES)
+                a.check_size()
+                if calculate is None:
+                    m = a.setup(a.mesher())
+                    if a.is_elastic:
+                        m.check_constraints()
+>                       m.check_motions()
+
+tests/toporlogy/test_wrong_files.py:144: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <toporlogy.fem.mesh.model.ElasticModel object at 0x7f70202d5e50>
+
+    def check_motions(self) -> None:
+        """Raise :class:`~toporlogy.fem.mechanisms.MechanismError` when a piece can move as a rigid body."""
+        n_piece, lab = self.mesh.components()
+        cols, what = [], []
+        for c in range(n_piece):
+            nodes = np.unique(self.mesh.cells[lab == c])
+            R = rigid_modes(self.mesh.points[nodes], self.dim)
+            V = np.zeros((self.n_total, R.shape[1]))
+            V[(self.dim * nodes[:, None] + np.arange(self.dim)).ravel()] = R
+            cols.append(V)
+            what += [(c, nodes)] * R.shape[1]
+        extra = np.arange(self.n, self.n_total)
+        if len(extra):
+            V = np.zeros((self.n_total, len(extra)))
+            V[extra, np.arange(len(extra))] = 1.0
+            cols.append(V)
+        V = np.hstack(cols)
+        V = V / np.linalg.norm(V, axis=0)
+        parts = [np.zeros((1, V.shape[1]))]
+        if self.rows:
+            C = sp.vstack([r.C for r in self.rows]).tocsr()
+            size = np.maximum(np.asarray(np.sqrt(C.multiply(C).sum(axis=1))).ravel(), 1e-300)
+            A = np.asarray((sp.diags(1.0 / size) @ C) @ V)
+            parts.append(A * np.sqrt(self.n_total / max(1, len(A))))
+        for S in self.springs_K:
+            S = S.copy()
+            S.resize((self.n_total, self.n_total))
+            A = np.asarray(S @ V)
+            parts.append(A / max(float(np.abs(S.data).max(initial=0.0)), 1e-300))
+        A = np.vstack(parts)
+        _, sv, Vt = np.linalg.svd(np.linalg.qr(A, mode="r") if len(A) > A.shape[1] else A, full_matrices=True)
+        sv = np.concatenate([sv, np.zeros(V.shape[1] - len(sv))])
+        free = Vt[sv < 1e-7 * max(1.0, float(sv.max(initial=0.0)))]
+        if not len(free):
+            return
+        u = V @ free[-1]
+        text = []
+        for c in range(n_piece):
+            nodes = np.unique(self.mesh.cells[lab == c])
+            U = u[:self.n].reshape(-1, self.dim)[nodes]
+            if np.abs(U).max() > 1e-6 * np.abs(u).max():
+                text.append(_describe(self.mesh.points[nodes], U, c, n_piece))
+>       raise MechanismError(f"the model can move without strain ({len(free)} way{'s' if len(free) > 1 else ''}): "
+                             + ("; ".join(text) or "a reference point is not held") + ". Add supports or connections")
+E       toporlogy.fem.mechanisms.MechanismError: the model can move without strain (6 ways): the body turns about the axis through (14.88, 9.905, 4.998) along z. Add supports or connections
+
+src/toporlogy/fem/mesh/model.py:743: MechanismError
+
+During handling of the above exception, another exception occurred:
+
+name = 'solid'
+
+    @pytest.mark.parametrize("name", FILES)
+    def test_wf1_wrong_values(name):
+        """A part of the values here; all of them in the slow test."""
+>       assert not wrong_ones(name, (None, -1, "text", ["a", "b"], DROP) if name in ("plane", "solid", "two") else VALUES)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_wrong_files.py:184: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/toporlogy/test_wrong_files.py:173: in wrong_ones
+    for at, v, got in sweep(name, values, folder):
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/toporlogy/test_wrong_files.py:167: in sweep
+    yield at, v, outcome(changed(tree, at, v), folder)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+raw = {'part': {'type': 'solid', 'shapes': [{'type': 'box', 'lo': [0, 0, 0], 'hi': [30, 20, 10]}, {'type': 'cylinder', 'p0':...s': 4}}, 'sharp': 40}, 'mesh': {'size': 6, 'element': 'T4'}, 'material': {'E': 1000, 'nu': 0.3}, 'supports': None, ...}
+calculate = None
+
+    def outcome(raw, calculate=None):
+        """``None``, the problems with their places, or the text of any other exception. ``calculate``: folder for a page."""
+        try:
+            with warnings.catch_warnings(), np.errstate(all="ignore"):
+                warnings.simplefilter("ignore")
+                a = read_analysis(raw, EXAMPLES)
+                a.check_size()
+                if calculate is None:
+                    m = a.setup(a.mesher())
+                    if a.is_elastic:
+                        m.check_constraints()
+                        m.check_motions()
+                else:
+                    o = run_analysis(a)
+                    describe(o.summary)
+                    o.fields()
+                    write_analysis_report(calculate / "report.html", o)
+        except ConfigError as e:
+            return e.errors
+>       except A.MechanismError as e:
+               ^^^^^^^^^^^^^^^^
+E       AttributeError: module 'toporlogy.configuration.analysis' has no attribute 'MechanismError'
+
+tests/toporlogy/test_wrong_files.py:152: AttributeError
+__________________________ test_wf1_wrong_values[two] __________________________
+
+raw = {'parts': {'low': {'type': 'extruded', 'outline': {'type': 'rectangle', 'lo': [0, 0], 'hi': [20, 10]}, 'height': 4, 'n...element': 'H8'}, 'materials': {'low': {'E': 1000, 'nu': 0.3}, 'high': {'E': 500, 'nu': 0.2}}, 'connections': None, ...}
+calculate = None
+
+    def outcome(raw, calculate=None):
+        """``None``, the problems with their places, or the text of any other exception. ``calculate``: folder for a page."""
+        try:
+            with warnings.catch_warnings(), np.errstate(all="ignore"):
+                warnings.simplefilter("ignore")
+                a = read_analysis(raw, EXAMPLES)
+                a.check_size()
+                if calculate is None:
+                    m = a.setup(a.mesher())
+                    if a.is_elastic:
+                        m.check_constraints()
+>                       m.check_motions()
+
+tests/toporlogy/test_wrong_files.py:144: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <toporlogy.fem.mesh.model.ElasticModel object at 0x7f70202d56d0>
+
+    def check_motions(self) -> None:
+        """Raise :class:`~toporlogy.fem.mechanisms.MechanismError` when a piece can move as a rigid body."""
+        n_piece, lab = self.mesh.components()
+        cols, what = [], []
+        for c in range(n_piece):
+            nodes = np.unique(self.mesh.cells[lab == c])
+            R = rigid_modes(self.mesh.points[nodes], self.dim)
+            V = np.zeros((self.n_total, R.shape[1]))
+            V[(self.dim * nodes[:, None] + np.arange(self.dim)).ravel()] = R
+            cols.append(V)
+            what += [(c, nodes)] * R.shape[1]
+        extra = np.arange(self.n, self.n_total)
+        if len(extra):
+            V = np.zeros((self.n_total, len(extra)))
+            V[extra, np.arange(len(extra))] = 1.0
+            cols.append(V)
+        V = np.hstack(cols)
+        V = V / np.linalg.norm(V, axis=0)
+        parts = [np.zeros((1, V.shape[1]))]
+        if self.rows:
+            C = sp.vstack([r.C for r in self.rows]).tocsr()
+            size = np.maximum(np.asarray(np.sqrt(C.multiply(C).sum(axis=1))).ravel(), 1e-300)
+            A = np.asarray((sp.diags(1.0 / size) @ C) @ V)
+            parts.append(A * np.sqrt(self.n_total / max(1, len(A))))
+        for S in self.springs_K:
+            S = S.copy()
+            S.resize((self.n_total, self.n_total))
+            A = np.asarray(S @ V)
+            parts.append(A / max(float(np.abs(S.data).max(initial=0.0)), 1e-300))
+        A = np.vstack(parts)
+        _, sv, Vt = np.linalg.svd(np.linalg.qr(A, mode="r") if len(A) > A.shape[1] else A, full_matrices=True)
+        sv = np.concatenate([sv, np.zeros(V.shape[1] - len(sv))])
+        free = Vt[sv < 1e-7 * max(1.0, float(sv.max(initial=0.0)))]
+        if not len(free):
+            return
+        u = V @ free[-1]
+        text = []
+        for c in range(n_piece):
+            nodes = np.unique(self.mesh.cells[lab == c])
+            U = u[:self.n].reshape(-1, self.dim)[nodes]
+            if np.abs(U).max() > 1e-6 * np.abs(u).max():
+                text.append(_describe(self.mesh.points[nodes], U, c, n_piece))
+>       raise MechanismError(f"the model can move without strain ({len(free)} way{'s' if len(free) > 1 else ''}): "
+                             + ("; ".join(text) or "a reference point is not held") + ". Add supports or connections")
+E       toporlogy.fem.mechanisms.MechanismError: the model can move without strain (4 ways): piece 1 (at (10, 5, 6)) slides along x. Add supports or connections
+
+src/toporlogy/fem/mesh/model.py:743: MechanismError
+
+During handling of the above exception, another exception occurred:
+
+name = 'two'
+
+    @pytest.mark.parametrize("name", FILES)
+    def test_wf1_wrong_values(name):
+        """A part of the values here; all of them in the slow test."""
+>       assert not wrong_ones(name, (None, -1, "text", ["a", "b"], DROP) if name in ("plane", "solid", "two") else VALUES)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_wrong_files.py:184: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/toporlogy/test_wrong_files.py:173: in wrong_ones
+    for at, v, got in sweep(name, values, folder):
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/toporlogy/test_wrong_files.py:167: in sweep
+    yield at, v, outcome(changed(tree, at, v), folder)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+raw = {'parts': {'low': {'type': 'extruded', 'outline': {'type': 'rectangle', 'lo': [0, 0], 'hi': [20, 10]}, 'height': 4, 'n...element': 'H8'}, 'materials': {'low': {'E': 1000, 'nu': 0.3}, 'high': {'E': 500, 'nu': 0.2}}, 'connections': None, ...}
+calculate = None
+
+    def outcome(raw, calculate=None):
+        """``None``, the problems with their places, or the text of any other exception. ``calculate``: folder for a page."""
+        try:
+            with warnings.catch_warnings(), np.errstate(all="ignore"):
+                warnings.simplefilter("ignore")
+                a = read_analysis(raw, EXAMPLES)
+                a.check_size()
+                if calculate is None:
+                    m = a.setup(a.mesher())
+                    if a.is_elastic:
+                        m.check_constraints()
+                        m.check_motions()
+                else:
+                    o = run_analysis(a)
+                    describe(o.summary)
+                    o.fields()
+                    write_analysis_report(calculate / "report.html", o)
+        except ConfigError as e:
+            return e.errors
+>       except A.MechanismError as e:
+               ^^^^^^^^^^^^^^^^
+E       AttributeError: module 'toporlogy.configuration.analysis' has no attribute 'MechanismError'
+
+tests/toporlogy/test_wrong_files.py:152: AttributeError
+_________________________ test_wf1_wrong_values[ring] __________________________
+
+raw = {'part': {'type': 'revolved', 'outline': {'type': 'path', 'start': [10, 0], 'moves': [{'to': [20, 0]}, {'to': [20, 5],... 'nu': 0.3, 'rho': 1e-09}, 'connections': [{'type': 'cyclic', 'low': 'start', 'high': 'end', 'degrees': 30, ...}], ...}
+calculate = None
+
+    def outcome(raw, calculate=None):
+        """``None``, the problems with their places, or the text of any other exception. ``calculate``: folder for a page."""
+        try:
+            with warnings.catch_warnings(), np.errstate(all="ignore"):
+                warnings.simplefilter("ignore")
+                a = read_analysis(raw, EXAMPLES)
+                a.check_size()
+                if calculate is None:
+                    m = a.setup(a.mesher())
+                    if a.is_elastic:
+                        m.check_constraints()
+>                       m.check_motions()
+
+tests/toporlogy/test_wrong_files.py:144: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <toporlogy.fem.mesh.model.ElasticModel object at 0x7f702081d9a0>
+
+    def check_motions(self) -> None:
+        """Raise :class:`~toporlogy.fem.mechanisms.MechanismError` when a piece can move as a rigid body."""
+        n_piece, lab = self.mesh.components()
+        cols, what = [], []
+        for c in range(n_piece):
+            nodes = np.unique(self.mesh.cells[lab == c])
+            R = rigid_modes(self.mesh.points[nodes], self.dim)
+            V = np.zeros((self.n_total, R.shape[1]))
+            V[(self.dim * nodes[:, None] + np.arange(self.dim)).ravel()] = R
+            cols.append(V)
+            what += [(c, nodes)] * R.shape[1]
+        extra = np.arange(self.n, self.n_total)
+        if len(extra):
+            V = np.zeros((self.n_total, len(extra)))
+            V[extra, np.arange(len(extra))] = 1.0
+            cols.append(V)
+        V = np.hstack(cols)
+        V = V / np.linalg.norm(V, axis=0)
+        parts = [np.zeros((1, V.shape[1]))]
+        if self.rows:
+            C = sp.vstack([r.C for r in self.rows]).tocsr()
+            size = np.maximum(np.asarray(np.sqrt(C.multiply(C).sum(axis=1))).ravel(), 1e-300)
+            A = np.asarray((sp.diags(1.0 / size) @ C) @ V)
+            parts.append(A * np.sqrt(self.n_total / max(1, len(A))))
+        for S in self.springs_K:
+            S = S.copy()
+            S.resize((self.n_total, self.n_total))
+            A = np.asarray(S @ V)
+            parts.append(A / max(float(np.abs(S.data).max(initial=0.0)), 1e-300))
+        A = np.vstack(parts)
+        _, sv, Vt = np.linalg.svd(np.linalg.qr(A, mode="r") if len(A) > A.shape[1] else A, full_matrices=True)
+        sv = np.concatenate([sv, np.zeros(V.shape[1] - len(sv))])
+        free = Vt[sv < 1e-7 * max(1.0, float(sv.max(initial=0.0)))]
+        if not len(free):
+            return
+        u = V @ free[-1]
+        text = []
+        for c in range(n_piece):
+            nodes = np.unique(self.mesh.cells[lab == c])
+            U = u[:self.n].reshape(-1, self.dim)[nodes]
+            if np.abs(U).max() > 1e-6 * np.abs(u).max():
+                text.append(_describe(self.mesh.points[nodes], U, c, n_piece))
+>       raise MechanismError(f"the model can move without strain ({len(free)} way{'s' if len(free) > 1 else ''}): "
+                             + ("; ".join(text) or "a reference point is not held") + ". Add supports or connections")
+E       toporlogy.fem.mechanisms.MechanismError: the model can move without strain (2 ways): the body turns about the axis through (0, 0, 2.5) along z. Add supports or connections
+
+src/toporlogy/fem/mesh/model.py:743: MechanismError
+
+During handling of the above exception, another exception occurred:
+
+name = 'ring'
+
+    @pytest.mark.parametrize("name", FILES)
+    def test_wf1_wrong_values(name):
+        """A part of the values here; all of them in the slow test."""
+>       assert not wrong_ones(name, (None, -1, "text", ["a", "b"], DROP) if name in ("plane", "solid", "two") else VALUES)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_wrong_files.py:184: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/toporlogy/test_wrong_files.py:173: in wrong_ones
+    for at, v, got in sweep(name, values, folder):
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/toporlogy/test_wrong_files.py:167: in sweep
+    yield at, v, outcome(changed(tree, at, v), folder)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+raw = {'part': {'type': 'revolved', 'outline': {'type': 'path', 'start': [10, 0], 'moves': [{'to': [20, 0]}, {'to': [20, 5],... 'nu': 0.3, 'rho': 1e-09}, 'connections': [{'type': 'cyclic', 'low': 'start', 'high': 'end', 'degrees': 30, ...}], ...}
+calculate = None
+
+    def outcome(raw, calculate=None):
+        """``None``, the problems with their places, or the text of any other exception. ``calculate``: folder for a page."""
+        try:
+            with warnings.catch_warnings(), np.errstate(all="ignore"):
+                warnings.simplefilter("ignore")
+                a = read_analysis(raw, EXAMPLES)
+                a.check_size()
+                if calculate is None:
+                    m = a.setup(a.mesher())
+                    if a.is_elastic:
+                        m.check_constraints()
+                        m.check_motions()
+                else:
+                    o = run_analysis(a)
+                    describe(o.summary)
+                    o.fields()
+                    write_analysis_report(calculate / "report.html", o)
+        except ConfigError as e:
+            return e.errors
+>       except A.MechanismError as e:
+               ^^^^^^^^^^^^^^^^
+E       AttributeError: module 'toporlogy.configuration.analysis' has no attribute 'MechanismError'
+
+tests/toporlogy/test_wrong_files.py:152: AttributeError
+_________________________ test_wf1_wrong_values[grid] __________________________
+
+raw = {'part': {'type': 'box', 'size': [10, 10, 20], 'cells': [2, 2, 4], 'origin': [0, 0, 0]}, 'mesh': {'element': 'H8'}, 'material': {'E': 1000, 'nu': 0.3}, 'supports': None, ...}
+calculate = None
+
+    def outcome(raw, calculate=None):
+        """``None``, the problems with their places, or the text of any other exception. ``calculate``: folder for a page."""
+        try:
+            with warnings.catch_warnings(), np.errstate(all="ignore"):
+                warnings.simplefilter("ignore")
+                a = read_analysis(raw, EXAMPLES)
+                a.check_size()
+                if calculate is None:
+                    m = a.setup(a.mesher())
+                    if a.is_elastic:
+                        m.check_constraints()
+>                       m.check_motions()
+
+tests/toporlogy/test_wrong_files.py:144: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <toporlogy.fem.mesh.model.ElasticModel object at 0x7f702081d7c0>
+
+    def check_motions(self) -> None:
+        """Raise :class:`~toporlogy.fem.mechanisms.MechanismError` when a piece can move as a rigid body."""
+        n_piece, lab = self.mesh.components()
+        cols, what = [], []
+        for c in range(n_piece):
+            nodes = np.unique(self.mesh.cells[lab == c])
+            R = rigid_modes(self.mesh.points[nodes], self.dim)
+            V = np.zeros((self.n_total, R.shape[1]))
+            V[(self.dim * nodes[:, None] + np.arange(self.dim)).ravel()] = R
+            cols.append(V)
+            what += [(c, nodes)] * R.shape[1]
+        extra = np.arange(self.n, self.n_total)
+        if len(extra):
+            V = np.zeros((self.n_total, len(extra)))
+            V[extra, np.arange(len(extra))] = 1.0
+            cols.append(V)
+        V = np.hstack(cols)
+        V = V / np.linalg.norm(V, axis=0)
+        parts = [np.zeros((1, V.shape[1]))]
+        if self.rows:
+            C = sp.vstack([r.C for r in self.rows]).tocsr()
+            size = np.maximum(np.asarray(np.sqrt(C.multiply(C).sum(axis=1))).ravel(), 1e-300)
+            A = np.asarray((sp.diags(1.0 / size) @ C) @ V)
+            parts.append(A * np.sqrt(self.n_total / max(1, len(A))))
+        for S in self.springs_K:
+            S = S.copy()
+            S.resize((self.n_total, self.n_total))
+            A = np.asarray(S @ V)
+            parts.append(A / max(float(np.abs(S.data).max(initial=0.0)), 1e-300))
+        A = np.vstack(parts)
+        _, sv, Vt = np.linalg.svd(np.linalg.qr(A, mode="r") if len(A) > A.shape[1] else A, full_matrices=True)
+        sv = np.concatenate([sv, np.zeros(V.shape[1] - len(sv))])
+        free = Vt[sv < 1e-7 * max(1.0, float(sv.max(initial=0.0)))]
+        if not len(free):
+            return
+        u = V @ free[-1]
+        text = []
+        for c in range(n_piece):
+            nodes = np.unique(self.mesh.cells[lab == c])
+            U = u[:self.n].reshape(-1, self.dim)[nodes]
+            if np.abs(U).max() > 1e-6 * np.abs(u).max():
+                text.append(_describe(self.mesh.points[nodes], U, c, n_piece))
+>       raise MechanismError(f"the model can move without strain ({len(free)} way{'s' if len(free) > 1 else ''}): "
+                             + ("; ".join(text) or "a reference point is not held") + ". Add supports or connections")
+E       toporlogy.fem.mechanisms.MechanismError: the model can move without strain (6 ways): the body turns about the axis through (5, 5, 10) along z. Add supports or connections
+
+src/toporlogy/fem/mesh/model.py:743: MechanismError
+
+During handling of the above exception, another exception occurred:
+
+name = 'grid'
+
+    @pytest.mark.parametrize("name", FILES)
+    def test_wf1_wrong_values(name):
+        """A part of the values here; all of them in the slow test."""
+>       assert not wrong_ones(name, (None, -1, "text", ["a", "b"], DROP) if name in ("plane", "solid", "two") else VALUES)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_wrong_files.py:184: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/toporlogy/test_wrong_files.py:173: in wrong_ones
+    for at, v, got in sweep(name, values, folder):
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/toporlogy/test_wrong_files.py:167: in sweep
+    yield at, v, outcome(changed(tree, at, v), folder)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+raw = {'part': {'type': 'box', 'size': [10, 10, 20], 'cells': [2, 2, 4], 'origin': [0, 0, 0]}, 'mesh': {'element': 'H8'}, 'material': {'E': 1000, 'nu': 0.3}, 'supports': None, ...}
+calculate = None
+
+    def outcome(raw, calculate=None):
+        """``None``, the problems with their places, or the text of any other exception. ``calculate``: folder for a page."""
+        try:
+            with warnings.catch_warnings(), np.errstate(all="ignore"):
+                warnings.simplefilter("ignore")
+                a = read_analysis(raw, EXAMPLES)
+                a.check_size()
+                if calculate is None:
+                    m = a.setup(a.mesher())
+                    if a.is_elastic:
+                        m.check_constraints()
+                        m.check_motions()
+                else:
+                    o = run_analysis(a)
+                    describe(o.summary)
+                    o.fields()
+                    write_analysis_report(calculate / "report.html", o)
+        except ConfigError as e:
+            return e.errors
+>       except A.MechanismError as e:
+               ^^^^^^^^^^^^^^^^
+E       AttributeError: module 'toporlogy.configuration.analysis' has no attribute 'MechanismError'
+
+tests/toporlogy/test_wrong_files.py:152: AttributeError
+_______________________________ test_wf5_ranges ________________________________
+
+    def test_wf5_ranges():
+        """Every number, list and word in the tables: a value outside is refused at its own key."""
+        tables = {**{f"{k}.{t}": v for k, rows in A.TABLES.items() for t, v in rows.items()}, **A.SECTIONS,
+                  **{f"limit.{k}": v for k, v in A.LIMITS.items()}, **{f"result.{k}": v for k, v in A.RESULTS.items()},
+                  **{f"outline.{k}": v for k, v in OUTLINES.items()}}
+        seen = 0
+        for name, table in tables.items():
+            for key, p in table.items():
+                for v in outside(p.type):
+                    if v is None and p.nullable:
+                        continue
+                    errors = []
+                    read_mapping({key: v}, table, "", errors)
+                    hit = [at for at, _ in errors if at == key or at.startswith(key + ".")]
+>                   assert hit, (name, key, v)
+E                   AssertionError: ('outline.polygon', 'names', [None])
+E                   assert []
+
+tests/toporlogy/test_wrong_files.py:269: AssertionError
+____________________________ test_wf8_command_line _____________________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-571/test_wf8_command_line0')
+capsys = <_pytest.capture.CaptureFixture object at 0x7f70201e3cb0>
+
+    def test_wf8_command_line(tmp_path, capsys):
+        """Exit code 2, the place, what to do next, for the commonest mistakes; studies and analyses given to the wrong command;
+        the keys in the terminal."""
+        good = yaml.safe_load(CUBE.replace("SX", "1").replace("SY", "0").replace("SZ", "0"))
+    
+        def said(raw, *more):
+            f = tmp_path / "f.yaml"
+            f.write_text(raw if isinstance(raw, str) else yaml.safe_dump(raw), encoding="utf-8")
+            code = main(["analyse", str(f), "--out", str(tmp_path / "out"), *more])
+            got = capsys.readouterr()
+            return code, got.out + got.err
+        assert said(good)[0] == 0
+        for change, words in (
+                (lambda d: d.pop("supports"), "supports  the model can move without strain (6 ways)"),
+                (lambda d: d["supports"].pop(), "slides along z"),
+                (lambda d: [q.update(value=[0, 0, 0]) for q in d["loads"]], "loads  the model has no load"),
+                (lambda d: d["loads"].append({"type": "displacement", "where": "left", "components": "x", "value": 1}),
+                 "two conditions want different displacements"),
+                (lambda d: d["material"].update(nu=0.5), "material.nu  expected a number above -1 and below 0.5, got 0.5"),
+                (lambda d: d["part"].update(cells=[500, 500, 500]), "asks for about 1.2e+08 cells, more than solve.max_cells"),
+                (lambda d: d["part"].update(type="extruded", height=5, outline={"type": "circle", "centre": [0, 0], "radius": 9}),
+                 "unknown key")):
+            d = copy.deepcopy(good)
+            change(d)
+            code, text = said(d)
+            assert code == 2 and words in text and "NEXT" in text and "Traceback" not in text, (words, text)
+            assert "analyse" in text.split("NEXT")[1]
+        assert "analyse --keys" in text
+        code, text = said(CUBE.replace("SX", "1").replace("SY", "0").replace("SZ", "0") + "\nloads: []\n")
+        assert code == 2 and "loads" in text                                                             # a key given twice
+        study = tmp_path / "study.yaml"
+        study.write_text("domain: {type: box}\nload_cases: []\n", encoding="utf-8")
+        assert main(["analyse", str(study)]) == 2 and f"run {study}" in capsys.readouterr().err
+        for command in ("run", "validate"):
+>           assert main([command, str(tmp_path / "f.yaml")]) == 2 and "analyse" in capsys.readouterr().err
+E           AssertionError: assert (2 == 2 and 'analyse' in 'CONFIG ERROR  /tmp/pytest-of-root/pytest-571/test_wf8_command_line0/f.yaml  (1 problem)\n  cannot parse f.yaml: dupli... fix the keys above, then: python -m toporlogy validate /tmp/pytest-of-root/pytest-571/test_wf8_command_line0/f.yaml\n')
+E            +  where 2 = main(['run', '/tmp/pytest-of-root/pytest-571/test_wf8_command_line0/f.yaml'])
+E            +  and   'CONFIG ERROR  /tmp/pytest-of-root/pytest-571/test_wf8_command_line0/f.yaml  (1 problem)\n  cannot parse f.yaml: dupli... fix the keys above, then: python -m toporlogy validate /tmp/pytest-of-root/pytest-571/test_wf8_command_line0/f.yaml\n' = CaptureResult(out='', err='CONFIG ERROR  /tmp/pytest-of-root/pytest-571/test_wf8_command_line0/f.yaml  (1 problem)\n  ...fix the keys above, then: python -m toporlogy validate /tmp/pytest-of-root/pytest-571/test_wf8_command_line0/f.yaml\n').err
+E            +    where CaptureResult(out='', err='CONFIG ERROR  /tmp/pytest-of-root/pytest-571/test_wf8_command_line0/f.yaml  (1 problem)\n  ...fix the keys above, then: python -m toporlogy validate /tmp/pytest-of-root/pytest-571/test_wf8_command_line0/f.yaml\n') = readouterr()
+E            +      where readouterr = <_pytest.capture.CaptureFixture object at 0x7f70201e3cb0>.readouterr
+
+tests/toporlogy/test_wrong_files.py:385: AssertionError
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix NOT VERIFIED  no test of this backend was selected
+ngsolve  NOT VERIFIED  no test of this backend was selected
+============================= slowest 8 durations ==============================
+42.52s call     tests/toporlogy/test_wrong_files.py::test_wf1_wrong_values[plane]
+17.52s call     tests/toporlogy/test_wrong_files.py::test_wf1_wrong_values[solid]
+6.10s call     tests/toporlogy/test_wrong_files.py::test_wf1_wrong_values[ring]
+5.14s call     tests/toporlogy/test_wrong_files.py::test_wf1_wrong_values[two]
+4.79s call     tests/toporlogy/test_wrong_files.py::test_wf2_two_changes_at_once[60-1]
+1.05s call     tests/toporlogy/test_wrong_files.py::test_wf9_how_many_cells
+0.72s call     tests/toporlogy/test_wrong_files.py::test_wf7_where_a_drawing_crosses
+0.53s call     tests/toporlogy/test_wrong_files.py::test_wf10_spellings_and_closed_polygons
+=========================== short test summary info ============================
+FAILED tests/toporlogy/test_wrong_files.py::test_wf1_wrong_values[solid] - At...
+FAILED tests/toporlogy/test_wrong_files.py::test_wf1_wrong_values[two] - Attr...
+FAILED tests/toporlogy/test_wrong_files.py::test_wf1_wrong_values[ring] - Att...
+FAILED tests/toporlogy/test_wrong_files.py::test_wf1_wrong_values[grid] - Att...
+FAILED tests/toporlogy/test_wrong_files.py::test_wf5_ranges - AssertionError:...
+FAILED tests/toporlogy/test_wrong_files.py::test_wf8_command_line - Assertion...
+6 failed, 9 passed, 11 deselected in 81.97s (0:01:21)

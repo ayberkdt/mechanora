@@ -1,0 +1,19 @@
+..........                                                               [100%]
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+============================= slowest 8 durations ==============================
+3.73s call     tests/toporlogy/test_heat_analysis.py::test_he5_from_a_file
+0.32s call     tests/toporlogy/test_heat_analysis.py::test_he7_refusals
+0.31s call     tests/toporlogy/test_heat_analysis.py::test_he2_error_estimate_and_order
+0.28s call     tests/toporlogy/test_heat_analysis.py::test_he6_formulas
+0.22s call     tests/toporlogy/test_heat_analysis.py::test_he4_thermal_stress_of_a_pipe
+0.12s call     tests/toporlogy/test_heat_analysis.py::test_he1_convection_from_a_plate[T6]
+0.12s call     tests/toporlogy/test_heat_analysis.py::test_he3_sources_fluxes_regions_and_space
+0.11s call     tests/toporlogy/test_heat_analysis.py::test_he1_convection_from_a_plate[Q9]
+10 passed in 5.53s
+EXIT 0

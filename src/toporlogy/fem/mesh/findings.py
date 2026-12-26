@@ -1,0 +1,120 @@
+"""What could be wrong with a model, before and after it is solved, in words a user can act on.
+
+Nothing here stops a calculation; the model itself refuses what has no solution (free motions, inverted cells, missing
+materials). A :class:`Finding` has a level: ``"error"`` (the result cannot be used), ``"warning"`` (look at it) or
+``"note"``. The thresholds are experience and not standards; every text names the number it is about."""
+from __future__ import annotations
+
+from collections.abc import Sequence
+from dataclasses import dataclass
+from typing import TYPE_CHECKING, Any
+
+import numpy as np
+from scipy.spatial import cKDTree
+
+from toporlogy.fem.mesh.mesh import Mesh
+from toporlogy.fem.mesh.quality import quality_from_nodes
+
+if TYPE_CHECKING:
+    from toporlogy.fem.mesh.model import ElasticModel, ModelSolution
+
+__all__ = ["Finding", "check_mesh", "check_model", "check_solution"]
+
+_LINEAR = {"T3": "T6", "T4": "T10"}
+
+
+@dataclass(frozen=True)
+class Finding:
+    level: str
+    code: str
+    text: str
+    place: tuple[float, ...] | None = None
+
+    def __str__(self) -> str:
+        at = "" if self.place is None else " at (" + ", ".join(f"{v:.4g}" for v in self.place) + ")"
+        return f"{self.level}: {self.text}{at}"
+
+
+def _tuple(x: Any) -> tuple[float, ...]:
+    return tuple(float(v) for v in np.asarray(x).ravel())
+
+
+def check_mesh(mesh: Mesh, most: int = 60_000) -> list[Finding]:
+    """Shape of the cells, nodes that lie on each other, nodes of no cell. Of very large meshes every n-th cell is
+    looked at, at most ``most`` in all."""
+    out: list[Finding] = []
+    pick = np.arange(0, mesh.n_cells, max(1, -(-mesh.n_cells // most)))
+    q = quality_from_nodes(mesh.ref, mesh.points[mesh.cells[pick]])
+    bad = q.mean_ratio_min < 0.1
+    if bad.any():
+        k = int(np.argmin(q.mean_ratio_min))
+        out.append(Finding("warning", "shape", f"{int(bad.sum())} of {len(pick)} cells looked at are nearly flat (mean "
+                           f"ratio below 0.1, the worst {q.mean_ratio_min[k]:.2g}); stresses there are poor",
+                           _tuple(mesh.points[mesh.cells[pick[k]]].mean(axis=0))))
+    used = mesh.used_nodes()
+    if len(used) < mesh.n_nodes:
+        out.append(Finding("note", "unused_nodes", f"{mesh.n_nodes - len(used)} node(s) belong to no cell"))
+    X = mesh.points[used]
+    size = float(np.ptp(X, axis=0).max())
+    pairs = cKDTree(X).query_pairs(1e-7 * size, output_type="ndarray")
+    if len(pairs):
+        out.append(Finding("warning", "gap", f"{len(pairs)} pair(s) of nodes lie on each other without being one: "
+                           "the body is open there, unless a connection closes it", _tuple(X[pairs[0, 0]])))
+    return out
+
+
+def check_model(model: ElasticModel) -> list[Finding]:
+    """The mesh, the kind of cells for the material, pieces without a connection, what the model itself remarked."""
+    m = model.mesh
+    out = check_mesh(m)
+    out += [Finding("warning", "model", t) for t in model.warnings] + [Finding("note", "model", t) for t in model.notes]
+    if m.element in _LINEAR:
+        out.append(Finding("warning", "linear_cells", f"{m.element} cells are much too stiff in bending and in nearly "
+                           f"incompressible material; use {_LINEAR[m.element]}"))
+    nu = max(float(a.nu) for a in model.materials)
+    if nu >= 0.49 and model.plane != "stress" or nu >= 0.49 and m.dim == 3:
+        how = "linear cells completely" if m.ref.degree == 1 else "quadratic ones lose accuracy in the pressure"
+        out.append(Finding("warning", "incompressible", f"Poisson's ratio {nu:g}: displacement elements lock, {how}; "
+                           "toporlogy.fem.mesh.mixed has elements for it"))
+    for a in model.materials:
+        c = float(np.sqrt(a.E / a.rho)) if a.rho > 0.0 else 1e3
+        if not 20.0 < c < 3e7:                          # rubber in m/s: 30, diamond in mm/s: 2e7
+            out.append(Finding("warning", "density", f"E = {a.E:.4g} and rho = {a.rho:.4g} do not seem to fit: the "
+                               f"speed of sound √(E/rho) would be {c:.2g} lengths per second (steel: 5 200 m/s, 5.2e6 "
+                               "mm/s). With N and mm a density is in t/mm³: 7.85e-9 for steel"))
+    ties = [r for r in model.rows if not r.support]
+    if any(f.code == "gap" for f in out) and ties:
+        text = "the body is open there, unless a connection closes it"
+        out = [Finding("note", f.code, f.text.replace(text, "there are connections in the model"), f.place)
+               if f.code == "gap" else f for f in out]
+    return out
+
+
+def check_solution(solution: ModelSolution, yield_stress: Sequence[float | None] | None = None,
+                   largest: dict[str, tuple[float, Any]] | None = None) -> list[Finding]:
+    """Balance of the forces, size of the displacements and strains, stress against the yield stress of the material
+    (``yield_stress``: one per material, ``largest``: case → largest von Mises stress and its place, from the recovered
+    stress; both optional)."""
+    m, out = solution.model, []
+    size = float(np.ptp(m.mesh.points[m.mesh.used_nodes()], axis=0).max())
+    for case in solution.names:
+        b = solution.balance(case)
+        rest = max(b["force error"], b["moment error"])
+        if rest > 1e-6:
+            out.append(Finding("error" if rest > 1e-3 else "warning", "balance",
+                               f"case {case!r}: loads and reactions differ by {rest:.1e} of the loads"))
+        u = float(np.linalg.norm(solution.displacement(case), axis=1).max())
+        if u > 0.05 * size:
+            out.append(Finding("warning", "large_displacement", f"case {case!r}: the largest displacement is "
+                               f"{100 * u / size:.0f} % of the size of the body; the theory of small displacements "
+                               "does not hold"))
+        if largest and yield_stress and case in largest:
+            s, x = largest[case]
+            limit = min((v for v in yield_stress if v), default=None)
+            if limit is not None and s > limit:
+                out.append(Finding("warning", "yield", f"case {case!r}: the largest von Mises stress {s:.4g} is above "
+                                   f"the yield stress {limit:.4g}; this calculation knows no yielding", _tuple(x)))
+    if "fallback" in solution.info:
+        out.append(Finding("note", "solver", f"the iterative solver gave up ({solution.info['fallback']}); the direct "
+                           "one was used"))
+    return out

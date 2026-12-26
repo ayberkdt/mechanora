@@ -1,0 +1,77 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.claims.notched_laminate",
+ "summary": "m(r) = exp(A (1 - r)) / r for four damage modes of every ply, A = 2 l X^2 / (2 E G - l X^2): the energy G per crack area does not depend on the band l; height of the band X_t t / (2 S_L)",
+ "implementations": [
+  {
+   "symbol": "toporlogy.core.ply_damage.LaminateDamage.initial_state"
+  },
+  {
+   "symbol": "toporlogy.core.ply_damage.LaminateDamage.evaluate"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.laminate_damage.NotchedLaminate.run"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-CAMANHO-2007",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "reading: parts read"
+  },
+  {
+   "reference_id": "REF-WISNOM-2010",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "reading: parts read"
+  }
+ ],
+ "conditions": [
+  {
+   "id": "A.notched_laminate_1",
+   "kind": "analytic",
+   "description": "plies stay together; thin plies",
+   "checker": null
+  },
+  {
+   "id": "A.notched_laminate_2",
+   "kind": "analytic",
+   "description": "the crack of the laminate runs along a row of elements",
+   "checker": null
+  },
+  {
+   "id": "A.notched_laminate_3",
+   "kind": "analytic",
+   "description": "the height of the band is a property of the plies (shear lag, own estimate), not of the mesh",
+   "checker": null
+  }
+ ],
+ "limitations": [
+  "Shown for: laminates of plies of 0.13 mm in tension. Not shown: On the first laminate two of five holes miss the registered limit of 10 % (+14.5 % at 2 mm, +10.2 % at 8 mm). Thick blocks of plies, compression and delamination around the hole were not tried."
+ ],
+ "required_claims": [
+  {
+   "claim_id": "toporlogy.claims.notched_laminate#main",
+   "proposition": "The tensile strength of a second IM7/8552 laminate with holes of 3 to 25 mm follows from the stiffness, the strengths and the fracture energies of its plies to within 8 % of the mean of the tests, with no number adjusted.",
+   "scope": {
+    "check": {
+     "set": [
+      "test_ply_damage.py::test_pd10_a_second_laminate_and_laboratory",
+      "test_ply_damage.py::test_pd7_a_laminate_without_a_hole",
+      "test_ply_damage.py::test_pd1_energy_per_crack_area_does_not_depend_on_the_band[fibre_tension]",
+      "test_ply_damage.py::test_pd1_energy_per_crack_area_does_not_depend_on_the_band[fibre_compression]",
+      "test_ply_damage.py::test_pd1_energy_per_crack_area_does_not_depend_on_the_band[matrix_tension]",
+      "test_ply_damage.py::test_pd1_energy_per_crack_area_does_not_depend_on_the_band[matrix_compression]",
+      "test_ply_damage.py::test_pd1_energy_per_crack_area_does_not_depend_on_the_band[shear]"
+     ]
+    }
+   },
+   "requirement": {
+    "kind": "code_test"
+   }
+  }
+ ]
+}

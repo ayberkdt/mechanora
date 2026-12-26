@@ -1,0 +1,22 @@
+.........                                                                [100%]
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+============================= slowest 8 durations ==============================
+4.69s call     tests/toporlogy/test_ykn_contracts.py::test_yk4_from_a_claim_to_a_verdict
+1.55s call     tests/toporlogy/test_ykn_contracts.py::test_yk7_evidence_behind_a_calculation
+1.24s call     tests/toporlogy/test_ykn_contracts.py::test_yk4_ykn_reads_everything
+0.80s call     tests/toporlogy/test_ykn_contracts.py::test_yk1_files_are_up_to_date
+0.49s call     tests/toporlogy/test_ykn_contracts.py::test_yk5_elements_follow_the_theory
+0.03s call     tests/toporlogy/test_ykn_contracts.py::test_yk6_growth_of_a_wobble
+0.02s call     tests/toporlogy/test_ykn_contracts.py::test_yk2_marks_and_scopes
+0.01s call     tests/toporlogy/test_ykn_contracts.py::test_yk3_bibliography
+9 passed in 9.08s
+
+real	0m17.144s
+user	0m13.856s
+sys	0m1.903s

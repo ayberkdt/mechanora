@@ -55,6 +55,9 @@ is built by [`test_readme_workflow.py`](tests/toporlogy/test_readme_workflow.py)
   rotating structures; large amplitudes; fatigue under stresses out of phase; waves in periodic structures with band
   gaps proven for all directions; what a structure carries with an imperfect shape
   ([below](#structural-dynamics));
+- **analysis of a part:** from a drawing, a solid made of shapes or a mesh file to stresses, temperatures and natural
+  frequencies, with a mesh that is refined where the estimated error asks for it and a verdict for every limit
+  ([below](#analysing-a-part));
 - **heat and flow:** steady conduction with convection and radiation from surfaces that follow the design, transient
   heat, laminar flow, conjugate heat transfer, and thermoelasticity with the temperature of the design;
 - **design:** a differentiable design chain with density, phase and fibre-angle blocks; four optimisers (OC, MMA,
@@ -97,7 +100,7 @@ expected failure (see [Verification](#verification-and-validation)).
 | Developed and tested on | Windows 11 and Linux, CPU; CUDA for the multigrid solver |
 
 **Contents:** [Gallery](#what-it-looks-like) · [Inside](#what-is-inside) · [Install](#install) ·
-[Quickstart](#quickstart) · [Configuration](#configuration) · [Python API](#python-api) ·
+[Quickstart](#quickstart) · [Analysing a part](#analysing-a-part) · [Configuration](#configuration) · [Python API](#python-api) ·
 [Architecture](#architecture) · [Materials](#materials-and-tensors) · [Physics](#physics) ·
 [Heat, flow, service](#heat-flow-and-design-for-service) · [Dynamics](#structural-dynamics) · [Stress](#stress) · [Buckling](#buckling) ·
 [Load histories](#load-histories-on-general-meshes) · [Composites](#laminated-and-sandwich-shells) ·
@@ -117,6 +120,7 @@ pip install -e ".[post,fast,mesh,dev]" # everything
 | `fast` | pypardiso | MKL PARDISO direct solver (SuperLU otherwise) |
 | `mesh` | gmsh | tetrahedral (T10) re-analysis of the finished part |
 | `plot` | matplotlib | plots |
+| `oracle`, `reference` | neml (Python 3.11), pyfe3d; ngsolve | tests against independent codes; CalculiX (`ccx`) comes from the system |
 | `dev` | pytest, pytest-timeout, pytest-xdist, hypothesis, mypy, ruff, scikit-fem | tests and static checks |
 
 On Windows, torch and MKL each ship `libiomp5md.dll`, and loading MKL after torch aborts the process. `import toporlogy`
@@ -154,11 +158,12 @@ maximum member size. It keeps the part in one body and exports a smoothed STL wi
 |:---|:---|
 | `run CONFIG [--set key.path=value] [--sweep key.path=v1,v2]` | one run, or every combination of a sweep (`sweep.csv`) |
 | `validate CONFIG` | build the study and check the boundary conditions without optimising |
+| `analyse FILE [--check]` | stresses, displacements, temperatures and frequencies of a part from one file ([below](#analysing-a-part)); `--check` only meshes it and looks at supports and names |
 | `show RUN_DIR` | summary of a finished run |
 | `compare RUN_DIR...` | several runs side by side |
 | `report RUN_DIR` | one self-contained HTML page: design, histories, checks, what is verified about the combination |
 | `materials [ID] [--at K] [--rank INDEX] [--card FILE]` | the material records with their sources; ranking by an Ashby index; a material card with the class and source of every number |
-| `evidence [NAME] [--ykn DIR]` | what the main claims rest on, what was read, and whether the code on this machine is the code that was tested |
+| `evidence [NAME] [--ykn DIR]` | what the main claims rest on, what was read, and whether the code on this machine is the code that was tested; [YKN](science/README.md) runs and judges the same claims with `ykn test` |
 | `bench [--bar N ...] [--compare FILE]` | time and memory of the parts of an analysis and of whole elastic-plastic problems, against an earlier record |
 | `list [KIND]` | every registered component with its parameters and units |
 | `explore CONFIG --var key.path=lo:hi ... --budget N` | preliminary design: surrogate-guided runs, the range that can still meet `--require`, verified candidates ([below](#preliminary-design-exploration)) |
@@ -172,6 +177,50 @@ Exit codes:
 
 Only a value computed on the returned design can PASS or FAIL. A value read from an older run folder or from the
 last iterate is UNVERIFIED, and is never shown as "ok".
+
+## Analysing a part
+
+`analyse` answers what a given part does under given loads. It needs no other program: it makes the mesh, solves,
+estimates its own error, refines the mesh where that error sits, and compares the result with your limits.
+
+```yaml
+name: bracket
+units: {length: mm, force: N}
+part:
+  type: drawing
+  outline:
+    type: polygon
+    points: [[0, 0], [100, 0], [100, 25], [30, 25], [30, 110], [0, 110]]
+    names: [bottom, tip, upper, inner, top, wall]
+    radii: [0, 4, 4, 8, 4, 0]
+    corners: ["", "", "", fillet, "", ""]
+thickness: 6 mm
+mesh: {size: 8, element: T6}
+material: {E: 70 GPa, nu: 0.33, yield: 240 MPa}
+supports: [{type: fixed, where: wall}]
+loads: [{type: force, where: tip, force: [0, -1 kN]}]
+solve: {error: 0.02, peak: 0.02}                       # refine until the errors are below 2 %
+limits: [{stress: von_mises, upper: 240 MPa, safety: 1.2, where: fillet}, {displacement: y, upper: 1 mm}]
+```
+
+<img src="docs/assets/analysis_flange.png" width="640" alt="Report of a flange: two limits passed, and the part coloured by von Mises stress, largest next to a bolt hole.">
+
+- **Part and mesh.** Drawings of lines, arcs, ellipses and splines with holes and regions inside; pushed up in layers or
+  turned; solids joined and cut from shapes; meshes from gmsh, Abaqus or CalculiX files. Triangles keep an angle of
+  28° away from sharper corners, and named sides stay exactly the drawn ones.
+- **Supports, connections, loads.** Fixed, rollers on any face, springs, reference points; faces glued although their
+  cells do not fit, sectors of a ring, bolts with a preload; pressure and traction as numbers or formulas, forces and
+  moments, pins, fluids, weight, rotation; steady heat with convection, whose temperatures load the part.
+- **How good is it?** The error is estimated from the difference between the stresses of the cells and a smooth stress.
+  A limit is PASS or FAIL only if that uncertainty does not reach it, otherwise UNVERIFIED.
+- **What is known about the method.** The page names the claims of the library that the calculation rests on, whether
+  exactly this code passed their tests, and what they do not show.
+- **Mistakes in a file** come back with their place, all at once and before the calculation: `material.nu  expected a
+  number above -1 and below 0.5`. `analyse FILE --check` stops after the mesh; `analyse --keys load` shows what a load
+  can be.
+
+Eleven files to start from, among them five NAFEMS benchmarks, and a table of every key:
+[`examples/analysis/`](examples/analysis/README.md). From Python: `toporlogy.fem.mesh`.
 
 ## Configuration
 
@@ -207,11 +256,11 @@ run: {max_iter: 300, tol: 0.01}
 - connectivity;
 - the full post-processing chain.
 
-Twenty-two more are in [`examples/research/`](examples/research/README.md): stress, buckling, mechanisms, fibre angles,
-general meshes and shells, a sandwich panel of plies, units, heat, flow, coupled load and heat, fail-safe design,
+Twenty-four more are in [`examples/research/`](examples/research/README.md): stress, buckling, mechanisms, fibre angles,
+general meshes, a part inside a drawn outline, shells, a sandwich panel of plies, units, heat, flow, coupled load and heat, fail-safe design,
 vibration, a printable lattice and the comparison with the best truss.
 
-141 components in 13 kinds can be used from YAML. `python -m toporlogy list` documents them, and
+173 components in 13 kinds can be used from YAML. `python -m toporlogy list` documents them, and
 [`docs/registry.md`](docs/registry.md) shows how to add one in a single line.
 
 **Units and schema.** A config may carry `schema_version: "1"` (another version is refused) and a `units` section.
@@ -855,6 +904,8 @@ Three categories are kept apart, as in 08 of the research plan:
 | Published tests: open holes | IM7/8552 with holes of 3.2 to 25.4 mm (Wisnom et al. 2010, one lay-up); no fitted number | −1.2 to +0.6 % for three holes, +9.5 % for the smallest (strict xfail) | `test_open_hole.py` |
 | Published tests: open holes, ply by ply | the same four and five of Camanho et al. 2007 (2 to 10 mm) | −1.1 to +7.9 % (blind); +14.5, +1.1, −0.3, +10.2, +5.2 % (strict xfail: the limit was 10 %) | `test_ply_damage.py` |
 | Published dynamics | bicycle benchmark (Meijaard et al. 2007): 44 eigenvalues; NAFEMS FV32: six frequencies, values taken from another program's manual | 8.6e-13; 0.007 % with Q9, 1.06 % with Q4 | `test_polynomial_eigen.py`, `test_modal_analysis.py` |
+| Parts from a file | NAFEMS LE1, LE10, LE11, T4 and FV32 (targets as other programs publish them) and NGSolve with cells of order 5 to 10 | 0.05 %, 1.8 %, 0.4 %, 0.01 % and at most 0.1 % from the converged values | `test_fe_benchmarks.py` |
+| Supports, ties, loads, heat, frequencies | CalculiX 2.21 on the same mesh | to the digits of its files; up to 2e-3 where it integrates more coarsely | `test_mesh_model.py`, `test_fe_benchmarks.py` |
 | Another team's shell | pyfe3d 0.12.3, quadrilateral with the same transverse shear stiffness | frequencies 0.02 %, buckling 0.03 % | `test_shell_crosscheck.py` |
 | Published tests: printed IN625 | yield stress at 30° and 60° from 0°, 45°, 90° with Hill 1948, blind (Moser et al. 2024) | failed: mean error 23.4 MPa, the isotropic criterion has 10.2 MPa | `test_in625_orientation.py` |
 | Laminates, sampling, reduced models | single ply and symmetric / balanced laminates in closed form; ABD by a second integration path; seeded MC / LHS / Sobol convergence; POD with an error bound | see the record (four pre-registered checks failed and are strict xfail) | `test_laminate.py`, `test_uq.py`, `test_rom.py`, [`laminat_uq.md`](docs/olcumler/laminat_uq.md) |
@@ -869,12 +920,15 @@ Three categories are kept apart, as in 08 of the research plan:
   no projection, so designs stay grey; robust, connectivity, schedule, other responses and other post steps are refused,
   and the shell filter measures a straight 3-D distance, not a distance on the surface. Laminated shells (`laminate`) are
   designed by thickness and angle, not by density. Quadratic cells and load
-  histories on a mesh are Python only. The only NAFEMS benchmarks are the two laminated plates of R0031 and the tapered
-  membrane FV32. Incompatible
+  histories on a mesh are Python only. Incompatible
   modes do not remove volumetric locking in 3-D on the tested mesh (H8IM error 0.72 at ν = 0.4999); use the
   Taylor–Hood elements there.
+- **Analysis of a part** ([details](docs/foundations/PART_ANALYSIS.md)). Linear and static: no contact, yielding,
+  buckling or fatigue in `analyse`. The estimated error is no bound. Free solids have cells of one size, and walls thinner
+  than a cell get holes. A bond that ends inside cells is known to one facet. No measured part was compared.
 - **Independent references.** The second implementation in the tests has the same author, so it is not another
-  team's code; scikit-fem (elements) and NEML (nine inelastic laws) are. The Timoshenko–Goodier three-grid rate check failed (1.34–1.82) because the largest
+  team's code; scikit-fem, CalculiX and NGSolve (elements, supports, heat), pyfe3d (shells) and NEML (nine inelastic
+  laws) are. The Timoshenko–Goodier three-grid rate check failed (1.34–1.82) because the largest
   error sits at a loaded corner; that is a strict xfail.
 - **T10 convergence of finished parts.** The finest mesh of a converging sequence on `cantilever3d` (about 750 000
   T10 elements) does not fit in 16 GB. The R-01 experiment that needs it is pre-registered but not run
@@ -1003,7 +1057,7 @@ python -m pytest tests/toporlogy/test_baseline.py -m baseline   # bitwise baseli
 python -m pytest tests/toporlogy -m slow                        # pre-registered sweeps and full example runs (weekly in CI)
 ```
 
-The main suite takes 34 minutes on two cores: 6042 tests pass, 135 are recorded failures (NumPy 2.5, 25 Dec 2026). Set
+The main suite takes about an hour on two cores: 6733 tests pass, 137 are recorded failures (NumPy 2.5, 26 Dec 2026). Set
 `OMP_NUM_THREADS=1` when several processes run.
 
 Guard rails for refactoring (`tests/toporlogy`):

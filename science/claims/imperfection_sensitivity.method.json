@@ -1,0 +1,146 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.claims.imperfection_sensitivity",
+ "summary": "energy to degree four in the critical modes and the load; [K -f; c' 0](du/ds; dl/ds) = (0; 1); at dl/ds = 0: dl = phi' dr / phi' f",
+ "implementations": [
+  {
+   "symbol": "toporlogy.fem.koiter.bordered_solver"
+  },
+  {
+   "symbol": "toporlogy.fem.koiter.critical_state"
+  },
+  {
+   "symbol": "toporlogy.fem.koiter.second_force"
+  },
+  {
+   "symbol": "toporlogy.fem.koiter.shape_fields"
+  },
+  {
+   "symbol": "toporlogy.fem.koiter.stress_stiffness"
+  },
+  {
+   "symbol": "toporlogy.fem.koiter.PostBuckling.numbers"
+  },
+  {
+   "symbol": "toporlogy.fem.koiter.PostBuckling.needed"
+  },
+  {
+   "symbol": "toporlogy.fem.koiter.PostBuckling.probability"
+  },
+  {
+   "symbol": "toporlogy.fem.koiter.PostBuckling.follow"
+  },
+  {
+   "symbol": "toporlogy.fem.koiter.PostBuckling.limit_loads"
+  },
+  {
+   "symbol": "toporlogy.fem.koiter.PostBuckling.norm"
+  },
+  {
+   "symbol": "toporlogy.fem.koiter.PostBuckling.worst"
+  },
+  {
+   "symbol": "toporlogy.fem.koiter.PostBuckling.sample"
+  },
+  {
+   "symbol": "toporlogy.fem.imperfect.ImperfectStructure.force"
+  },
+  {
+   "symbol": "toporlogy.fem.imperfect.ImperfectStructure.tangent"
+  },
+  {
+   "symbol": "toporlogy.fem.imperfect.ImperfectStructure.linearize"
+  },
+  {
+   "symbol": "toporlogy.fem.imperfect.ImperfectStructure.solve"
+  },
+  {
+   "symbol": "toporlogy.fem.imperfect.ImperfectStructure.limit"
+  },
+  {
+   "symbol": "toporlogy.fem.imperfect.ImperfectStructure.worst"
+  },
+  {
+   "symbol": "toporlogy.fem.cubic_model.CubicModel.force"
+  },
+  {
+   "symbol": "toporlogy.fem.cubic_model.CubicModel.tangent"
+  },
+  {
+   "symbol": "toporlogy.fem.cubic_model.CubicModel.energy"
+  },
+  {
+   "symbol": "toporlogy.fem.cubic_model.CubicModel.system"
+  },
+  {
+   "symbol": "toporlogy.fem.cubic_model.CubicModel.load"
+  },
+  {
+   "symbol": "toporlogy.fem.cubic_model.CubicModel.static"
+  },
+  {
+   "symbol": "toporlogy.fem.cubic_model.StVKSolid.whole"
+  },
+  {
+   "symbol": "toporlogy.fem.cubic_model.StVKSolid.parts"
+  },
+  {
+   "symbol": "toporlogy.fem.cubic_model.StVKSolid.force"
+  },
+  {
+   "symbol": "toporlogy.fem.cubic_model.StVKSolid.energy"
+  },
+  {
+   "symbol": "toporlogy.fem.cubic_model.StVKSolid.tangent"
+  },
+  {
+   "symbol": "toporlogy.fem.cubic_model.StVKSolid.shapes"
+  },
+  {
+   "symbol": "toporlogy.fem.cubic_model.StVKSolid.on"
+  }
+ ],
+ "citations": [],
+ "conditions": [
+  {
+   "id": "A.imperfection_sensitivity_1",
+   "kind": "analytic",
+   "description": "St. Venant-Kirchhoff material: large rotations, small strains",
+   "checker": null
+  },
+  {
+   "id": "A.imperfection_sensitivity_2",
+   "kind": "analytic",
+   "description": "dead loads",
+   "checker": null
+  },
+  {
+   "id": "A.imperfection_sensitivity_3",
+   "kind": "analytic",
+   "description": "stress-free deviations",
+   "checker": null
+  }
+ ],
+ "limitations": [
+  "Shown for: plane columns, arches and frames of slenderness 16 to 100, a square column in space. Not shown: Shells, plasticity, residual stresses, a measured structure or shape. The first maximum of a path is not proven to be the lowest load, nor the worst deviation the worst of all."
+ ],
+ "required_claims": [
+  {
+   "claim_id": "toporlogy.claims.imperfection_sensitivity#main",
+   "proposition": "What an elastic structure carries beyond its critical load and with an imperfect shape follows from the exact third and fourth derivatives of its energy. The largest load of the whole solid comes with its derivatives by the design and by the shape.",
+   "scope": {
+    "check": {
+     "set": [
+      "test_imperfections.py::test_ko1_column_against_the_elastica",
+      "test_imperfections.py::test_ko3_two_modes_together",
+      "test_imperfections.py::test_ko7_what_changes_the_largest_load",
+      "test_imperfections.py::test_ko8_random_and_measured_shapes"
+     ]
+    }
+   },
+   "requirement": {
+    "kind": "code_test"
+   }
+  }
+ ]
+}

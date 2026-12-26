@@ -1,0 +1,27 @@
+# A hook designed inside a drawn outline: the domain is the drawing, meshed with triangles that follow its round
+# corners and its hole. A ring of 3 mm around the pin stays solid.
+#   python -m toporlogy run examples/research/drawn_hook2d.yaml --out runs/hook
+name: drawn_hook2d
+domain:
+  type: mesh
+  generator: drawing                          # outline, holes and regions as in examples/analysis
+  h: 1.2
+  element: T3
+  outline:
+    type: polygon
+    points: [[0, 0], [60, 0], [60, 24], [24, 24], [24, 70], [0, 70]]
+    names: [bottom, tip, upper, inner, top, wall]
+    radii: [0, 3, 3, 6, 3, 0]
+  holes: [{type: circle, centre: [48, 12], radius: 4, name: pin}]
+  inside: [{region: ring, type: circle, centre: [48, 12], radius: 7}]
+  near: {pin: 0.7}
+  keep: [ring]
+material: {E0: 1.0, nu: 0.3}
+supports: [{set: wall, fix: all}]
+load_cases:
+  - name: pull
+    loads: [{set: pin, force: [0, -1], distribute: traction}]
+chain: [{type: density_filter, rmin: 2.4}]
+constraints: [{response: volume, upper: 0.4}]
+run: {max_iter: 120, tol: 0.01}
+post: [{type: vtu}]

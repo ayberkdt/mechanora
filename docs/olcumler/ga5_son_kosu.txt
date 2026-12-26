@@ -1,0 +1,22 @@
+.......................................                                  [100%]
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+============================= slowest 8 durations ==============================
+14.14s call     tests/toporlogy/test_mesh_recovery.py::test_re2_thick_sphere[T10]
+7.62s call     tests/toporlogy/test_mesh_recovery.py::test_re4_re5_l_shape[T6-1.0]
+5.46s call     tests/toporlogy/test_mesh_recovery.py::test_re4_re5_l_shape[T3-0.5]
+4.80s call     tests/toporlogy/test_mesh_recovery.py::test_re2_thick_sphere[T4]
+4.64s call     tests/toporlogy/test_mesh_recovery.py::test_re9_solid_of_one_size
+4.18s call     tests/toporlogy/test_planar_mesher.py::test_pm5_thick_cylinder[Q9]
+4.15s call     tests/toporlogy/test_planar_mesher.py::test_pm5_thick_cylinder[T6 straight]
+4.12s call     tests/toporlogy/test_mesh_recovery.py::test_re8_sharp_corner_and_fillet
+39 passed in 91.87s (0:01:31)
+
+real	1m41.104s
+user	1m35.746s
+sys	0m2.475s

@@ -2058,6 +2058,55 @@
    "backend": "işletim sistemi (Linux'ta ortak OpenMP) ve en az iki çekirdek",
    "covers": "TC2: numba'nın paralel döngüsünün torch'un iş parçacığı sayısını değiştirdiğini gösteren negatif kontrol",
    "status_when_skipped": "TC1 yine koşar; hatanın orada görülebildiği gösterilmemiş olur"
+  },
+  {
+   "file": "tests/toporlogy/test_fe_benchmarks.py",
+   "site": "@pytest.mark.skipif(CCX is None, reason=\"CalculiX (ccx) not installed\")",
+   "backend": "CalculiX (ccx, sistem paketi)",
+   "covers": "BM7, BM8: aynı düzensiz T10 ağında sıcaklıklar ve doğal frekanslar",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_fe_benchmarks.py",
+   "site": "pytest.importorskip(\"ngsolve\", reason=\"NGSolve not installed\")",
+   "backend": "NGSolve (ek paket reference)",
+   "covers": "BM6: LE1, LE10, LE11 ve FV32'nin yakınsamış karşılaştırma değerleri yeniden hesaplanır; kayıtlı değerlerle karşılaştırma her ortamda koşar",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_mesh_files.py",
+   "site": "@pytest.mark.skipif(CCX is None, reason=\"CalculiX (ccx) not installed\")",
+   "backend": "CalculiX (ccx, sistem paketi)",
+   "covers": "MF8: yazdığımız .inp dosyasını CalculiX çözer, yer değiştirmeler aynı",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_mesh_files.py",
+   "site": "gmsh = pytest.importorskip(\"gmsh\")",
+   "backend": "gmsh (ek paket mesh)",
+   "covers": "MF5: gmsh yazdığımız dosyayı okur; hücreler, hacim ve adlar aynı",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_mesh_files.py",
+   "site": "pytest.importorskip(\"vtk\")",
+   "backend": "vtk (ek paket post)",
+   "covers": "MF6: VTK ikinci derece hücreleri doğru yerde okur",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_mesh_model.py",
+   "site": "@pytest.mark.skipif(CCX is None, reason=\"CalculiX (ccx) not installed\")",
+   "backend": "CalculiX (ccx, sistem paketi)",
+   "covers": "BC11: mesnet, yapıştırma, ağırlık, basınç ve sıcaklıkla yer değiştirme ve tepkiler",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_ykn_contracts.py",
+   "site": "pytest.importorskip(\"ykn\")",
+   "backend": "ykn",
+   "covers": "YK4: YKN bütün sözleşmeleri ve kuramları okur; bir iddia gösterilmiş, açık ve çelişmiş duruma doğru geçer",
+   "status_when_skipped": "NOT VERIFIED"
   }
  ]
 }

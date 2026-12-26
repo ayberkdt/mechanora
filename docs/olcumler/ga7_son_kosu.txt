@@ -1,0 +1,19 @@
+........................                                                 [100%]
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+============================= slowest 8 durations ==============================
+6.54s call     tests/toporlogy/test_analysis_file.py::test_an8_frequency
+2.43s call     tests/toporlogy/test_analysis_file.py::test_an7_written_files
+2.08s call     tests/toporlogy/test_analysis_file.py::test_an5_verdicts
+1.51s call     tests/toporlogy/test_analysis_file.py::test_an11_topology_study[drawing]
+1.40s call     tests/toporlogy/test_analysis_file.py::test_an12_watched_places
+1.23s call     tests/toporlogy/test_analysis_file.py::test_an1_same_as_python
+1.13s call     tests/toporlogy/test_analysis_file.py::test_an9_findings
+1.05s call     tests/toporlogy/test_analysis_file.py::test_an2_every_kind_of_part[solid]
+24 passed in 20.69s
+EXIT 0

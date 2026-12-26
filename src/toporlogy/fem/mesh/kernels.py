@@ -11,7 +11,7 @@ Voigt order and strain convention of :mod:`toporlogy.core.tensor`: 3-D ``[εx, �
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any
 
 import numpy as np
@@ -23,7 +23,7 @@ from toporlogy.fem.mesh.reference import ReferenceElement, get
 __all__ = ["InvertedElementError", "DegenerateElementError", "DETJ_TOL", "Geometry", "geometry", "check_jacobian",
            "element_scale", "strain_matrix", "stiffness", "mass", "cell_moments", "lumped_mass_hrz", "conduction",
            "body_load", "FacetGeometry", "facet_geometry", "facet_load", "facet_mass", "facet_reference", "gradients",
-           "stiffness_degree", "is_curved", "default_degree", "BLOCK_BYTES", "cell_blocks", "btcb", "bts"]
+           "stiffness_degree", "is_curved", "default_degree", "BLOCK_BYTES", "cell_blocks", "btcb", "bts", "part_of"]
 
 DETJ_TOL = 1e-12
 """detJ < −DETJ_TOL · s_e is an inverted cell, |detJ| ≤ DETJ_TOL · s_e a degenerate one; s_e = (longest edge)^dim."""
@@ -92,6 +92,11 @@ class Geometry:
     dNdx: np.ndarray
     N: np.ndarray
     dV: np.ndarray
+
+
+def part_of(g: Geometry, cells: slice) -> Geometry:
+    """The data of some of the cells."""
+    return replace(g, x=g.x[cells], J=g.J[cells], detJ=g.detJ[cells], dNdx=g.dNdx[cells], dV=g.dV[cells])
 
 
 def _jacobian(X: np.ndarray, dN: np.ndarray) -> np.ndarray:
@@ -325,8 +330,10 @@ class FacetGeometry:
 
 def facet_geometry(facet_ref: ReferenceElement, Xf: np.ndarray, cell_centroid: np.ndarray,
                    degree: int) -> FacetGeometry:
-    """Facet points (nf, nfn, dim) of a dim-D mesh, facet element ``facet_ref`` (dimension dim − 1); the normal is
-    oriented away from ``cell_centroid`` (nf, dim) of the owning cell."""
+    """Facet points (nf, nfn, dim) of a dim-D mesh, facet element ``facet_ref`` (dimension dim − 1); the normal points
+    out of the owning cell with ``cell_centroid`` (nf, dim), the mean of its vertices. The side is a property of the
+    facet: it is read once from the flat facet through its vertices. Asked at every point of a facet that bends into
+    its cell, as at a bore, "away from the centroid" can turn the normal over."""
     q = rule(facet_ref.cell, degree)
     N = facet_ref.shape(q.points)
     dN = facet_ref.grad(q.points)                              # (nq, nfn, dim - 1)
@@ -344,8 +351,14 @@ def facet_geometry(facet_ref: ReferenceElement, Xf: np.ndarray, cell_centroid: n
         raise DegenerateElementError(f"{len(bad)} degenerate facet(s), first: {bad[:10].tolist()}", bad)
     n = nrm / js[..., None]
     x = np.einsum("qn,fni->fqi", N, Xf)
-    side = np.einsum("fqi,fqi->fq", n, x - cell_centroid[:, None, :])
-    n = np.where((side < 0)[..., None], -n, n)
+    V = Xf[:, :facet_ref.n_vertices]
+    if dim == 2:
+        t = V[:, 1] - V[:, 0]
+        flat = np.stack([t[:, 1], -t[:, 0]], axis=-1)
+    else:
+        flat = np.cross(V[:, 1] - V[:, 0], V[:, -1] - V[:, 0])
+    side = np.einsum("fi,fi->f", flat, V.mean(axis=1) - cell_centroid)
+    n = np.where((side < 0)[:, None, None], -n, n)
     return FacetGeometry(facet_ref, x, n, q.weights[None, :] * js, N)
 
 

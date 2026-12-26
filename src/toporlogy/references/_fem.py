@@ -74,4 +74,80 @@ REFERENCES: tuple[Reference, ...] = (
               note="Galerkin conduction and convection boundary matrices"),
     Reference("boley_weiner_1960", "B. A. Boley, J. H. Weiner", 1960, "Theory of Thermal Stresses",
               "Wiley, New York", note="thermal initial strain α ΔT; plane-strain (1+ν) factor"),
+    # --- smooth curves in drawings (docs/foundations/prereg/GA8_curves.md)
+    Reference("bolton_1975", "K. M. Bolton", 1975, "Biarc curves", "Computer-Aided Design 7(2), 89-92",
+              doi="10.1016/0010-4485(75)90086-X",
+              note="two arcs with a common tangent between two points with given directions; record seen in a list of "
+                   "references, text not read, DOI from memory"),
+    Reference("meek_walton_1995", "D. S. Meek, D. J. Walton", 1995,
+              "Approximating smooth planar curves by arc splines",
+              "Journal of Computational and Applied Mathematics 59(2), 221-231", doi="10.1016/0377-0427(94)00029-Z",
+              note="chains of arcs arbitrarily close to a smooth curve; bibliographic record and abstract seen, text "
+                   "not read; the order of the distance is measured here (GA8)"),
+    # --- meshes from drawings and shapes (docs/foundations/prereg/GA2_planar_mesher.md, GA3_solid_meshes.md)
+    Reference("ruppert_1995", "J. Ruppert", 1995,
+              "A Delaunay refinement algorithm for quality 2-dimensional mesh generation",
+              "Journal of Algorithms 18(3), 548-585", doi="10.1006/jagm.1995.1021",
+              note="halving encroached segments, circumcentres of thin triangles; bibliographic record seen, text not "
+                   "read, DOI from memory"),
+    Reference("shewchuk_2002", "J. R. Shewchuk", 2002, "Delaunay refinement algorithms for triangular mesh generation",
+              "Computational Geometry 22(1-3), 21-74", doi="10.1016/S0925-7721(01)00047-5",
+              note="proofs, bound of 20.7 degrees, treatment of small angles in the input; record seen, text not read "
+                   "for this work"),
+    Reference("spielman_teng_ungor_2007", "D. A. Spielman, S.-H. Teng, A. Ungor", 2007,
+              "Parallel Delaunay refinement: algorithms and analyses",
+              "International Journal of Computational Geometry & Applications 17(1), 1-30",
+              doi="10.1142/S0218195907002227",
+              note="insertion of independent sets of circumcentres; abstract read (arXiv cs/0207063), proofs not"),
+    Reference("chen_holst_2011", "L. Chen, M. Holst", 2011,
+              "Efficient mesh optimization schemes based on optimal Delaunay triangulations",
+              "Computer Methods in Applied Mechanics and Engineering 200(9-12), 967-984",
+              doi="10.1016/j.cma.2010.11.007",
+              note="moving a point to the weighted centroid of its patch (CPT smoothing); abstract read"),
+    Reference("labelle_shewchuk_2007", "F. Labelle, J. R. Shewchuk", 2007,
+              "Isosurface stuffing: fast tetrahedral meshes with good dihedral angles",
+              "ACM Transactions on Graphics 26(3), 57", doi="10.1145/1276377.1276448",
+              note="body-centred cubic lattice, snapping thresholds, parity rule; a machine-made extract of the text "
+                   "was read, the stencils were derived here, DOI from memory"),
+    Reference("dompierre_1999", "J. Dompierre, P. Labbe, M.-G. Vallet, R. Camarero", 1999,
+              "How to subdivide pyramids, prisms, and hexahedra into tetrahedra",
+              "Proceedings of the 8th International Meshing Roundtable, Sandia National Laboratories, 195-204",
+              note="diagonals from the smallest node number make neighbouring prisms fit; from memory, not looked up"),
+    Reference("doran_2013", "C. Doran, A. Chang, R. Bridson", 2013,
+              "Isosurface stuffing improved: acute lattices and feature matching",
+              "ACM SIGGRAPH 2013 Talks", doi="10.1145/2504459.2504507",
+              note="edges and corners by moving boundary nodes after the stuffing, then optimization; abstract seen, "
+                   "DOI from memory"),
+    Reference("wohlmuth_2000", "B. I. Wohlmuth", 2000,
+              "A mortar finite element method using dual spaces for the Lagrange multiplier",
+              "SIAM Journal on Numerical Analysis 38(3), 989-1012", doi="10.1137/S0036142999350929",
+              note="multiplier functions that are biorthogonal to the traces; from memory, not looked up"),
+    Reference("popp_2012", "A. Popp, B. I. Wohlmuth, M. W. Gee, W. A. Wall", 2012,
+              "Dual quadratic mortar finite element methods for 3D finite deformation contact",
+              "SIAM Journal on Scientific Computing 34(4), B421-B446", doi="10.1137/110848190",
+              note="change of basis for quadratic triangles, whose corner functions have the integral zero; from "
+                   "memory, not looked up; the value 1/5 of the parameter is the usual one there"),
+    Reference("timoshenko_1925", "S. Timoshenko", 1925, "Analysis of bi-metal thermostats",
+              "Journal of the Optical Society of America 11(3), 233-255", doi="10.1364/JOSA.11.000233",
+              note="curvature of a strip of two metals; formula from memory"),
+    Reference("li_bettess_1997", "L.-Y. Li, P. Bettess", 1997, "Adaptive finite element methods: a review",
+              "Applied Mechanics Reviews 50(10), 581-591", doi="10.1115/1.3101670",
+              note="optimal mesh criteria: fewest elements for a given error; from memory, not looked up; the formula "
+                   "in use is derived in the code from h^p"),
+    Reference("vanek_1996", "P. Vaněk, J. Mandel, M. Brezina", 1996, "Algebraic multigrid by smoothed aggregation for "
+              "second and fourth order elliptic problems", "Computing 56(3), 179-196", doi="10.1007/BF02238511",
+              note="tentative functions from the modes without energy, one damped Jacobi step; bibliographic data and "
+                   "abstract looked up 2026-12, the paper itself not re-read"),
+    Reference("bell_2012", "N. Bell, S. Dalton, L. N. Olson", 2012, "Exposing fine-grained parallelism in algebraic "
+              "multigrid methods", "SIAM Journal on Scientific Computing 34(4), C123-C152", doi="10.1137/110838844",
+              note="aggregates grown from a maximal independent set of distance two that is found in parallel; data "
+                   "looked up 2026-12 (the DOI is from memory), the paper itself not re-read"),
+    Reference("adams_2003", "M. Adams, M. Brezina, J. Hu, R. Tuminaro", 2003, "Parallel multigrid smoothing: "
+              "polynomial versus Gauss-Seidel", "Journal of Computational Physics 188, 593-610",
+              doi="10.1016/S0021-9991(03)00194-3",
+              note="Chebyshev polynomials as smoothers; from memory, not looked up"),
+    Reference("knyazev_2001", "A. V. Knyazev", 2001, "Toward the optimal preconditioned eigensolver: locally optimal "
+              "block preconditioned conjugate gradient method", "SIAM Journal on Scientific Computing 23(2), 517-541",
+              doi="10.1137/S1064827500366124", note="the method behind scipy.sparse.linalg.lobpcg; from memory, not "
+              "looked up"),
 )

@@ -1,0 +1,94 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.claims.counted_modes",
+ "summary": "number of negative pivots of K - s M = number of eigenvalues below s; |lambda - theta| <= rho^2/(g - rho)",
+ "implementations": [
+  {
+   "symbol": "toporlogy.solvers.eigen_count.certified_modes"
+  },
+  {
+   "symbol": "toporlogy.solvers.eigen_count.complement"
+  },
+  {
+   "symbol": "toporlogy.solvers.eigen_count.enclosures"
+  },
+  {
+   "symbol": "toporlogy.solvers.eigen_count.modes_in_band"
+  },
+  {
+   "symbol": "toporlogy.solvers.eigen_count.with_missed"
+  },
+  {
+   "symbol": "toporlogy.fem.modal_analysis.carried_mass"
+  },
+  {
+   "symbol": "toporlogy.fem.modal_analysis.ground_springs"
+  },
+  {
+   "symbol": "toporlogy.fem.modal_analysis.lumped_mass"
+  },
+  {
+   "symbol": "toporlogy.fem.modal_analysis.modal_analysis"
+  },
+  {
+   "symbol": "toporlogy.fem.modal_analysis.structural_model"
+  },
+  {
+   "symbol": "toporlogy.solvers.eigen_count.ShiftedPencil.solve"
+  },
+  {
+   "symbol": "toporlogy.solvers.eigen_count.ShiftedPencil.refined"
+  },
+  {
+   "symbol": "toporlogy.solvers.eigen_count.SpectrumCounter.at"
+  },
+  {
+   "symbol": "toporlogy.solvers.eigen_count.SpectrumCounter.below"
+  },
+  {
+   "symbol": "toporlogy.fem.modal_analysis.ModalReport.modes_for"
+  },
+  {
+   "symbol": "toporlogy.fem.modal_analysis.ModalReport.table"
+  },
+  {
+   "symbol": "toporlogy.fem.modal_analysis.StructuralModel.plus"
+  }
+ ],
+ "citations": [],
+ "conditions": [
+  {
+   "id": "A.counted_modes_1",
+   "kind": "analytic",
+   "description": "K symmetric, M positive definite or semidefinite",
+   "checker": null
+  },
+  {
+   "id": "A.counted_modes_2",
+   "kind": "analytic",
+   "description": "shifts that are not eigenvalues",
+   "checker": null
+  }
+ ],
+ "limitations": [
+  "Shown for: grids, meshes and shells of up to some ten thousand unknowns. Not shown: The frequencies of the continuum: the count is one of the discrete model. The target values of FV32 were read in the manual of another program, not in the NAFEMS report."
+ ],
+ "required_claims": [
+  {
+   "claim_id": "toporlogy.claims.counted_modes#main",
+   "proposition": "No natural mode below a frequency is missed, repeated ones included, and every computed eigenvalue comes with a bound that holds.",
+   "scope": {
+    "check": {
+     "set": [
+      "test_eigen_count.py::test_de1_counts",
+      "test_eigen_count.py::test_de6_bounds_hold",
+      "test_modal_analysis.py::test_da3_nafems_fv32[Q9]"
+     ]
+    }
+   },
+   "requirement": {
+    "kind": "code_test"
+   }
+  }
+ ]
+}

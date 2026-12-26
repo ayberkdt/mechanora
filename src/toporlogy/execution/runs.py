@@ -18,6 +18,18 @@ from toporlogy.core.verdict import (FAIL, LAST_ITERATE, MISSING, PASS, RETURNED_
 
 
 # ============================================================================================== running
+def new_folder(parent: str | Path, name: str, suffix: str = "") -> Path:
+    """Path of a folder that does not exist yet: ``<parent>/<date-time>_<name>``, with a number behind it if two runs
+    start in the same second. Letters that a file system may refuse become dashes."""
+    plain = "".join(ch if ch.isalnum() or ch in "._-" else "-" for ch in name)
+    base = Path(parent) / f"{time.strftime('%Y%m%d-%H%M%S')}_{plain}{suffix}"
+    p, k = base, 2
+    while p.exists():
+        p = base.with_name(f"{base.name}-{k}")
+        k += 1
+    return p
+
+
 def write_resolved(resolved: dict[str, Any], folder: str | Path, source: str | None = None,
                    overrides: Sequence[str] = ()) -> Path:
     """Write ``config.resolved.yaml`` with a provenance block; returns its path."""

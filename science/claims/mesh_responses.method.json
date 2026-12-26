@@ -1,0 +1,150 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.claims.mesh_responses",
+ "summary": "f = sigma^T P sigma + q^T sigma; (K + K_s(preload) - lambda G) phi = 0; (K - omega^2 M) phi = 0; derivatives of the eigenvalues by the Rayleigh quotient",
+ "implementations": [
+  {
+   "symbol": "toporlogy.optimization.mesh_responses.stress_stiffness_degree"
+  },
+  {
+   "symbol": "toporlogy.optimization.stress.RelaxedIndex.solid_ratio"
+  },
+  {
+   "symbol": "toporlogy.optimization.stress.RelaxedIndex.density"
+  },
+  {
+   "symbol": "toporlogy.fem.buckling.gauss_operators"
+  },
+  {
+   "symbol": "toporlogy.fem.buckling.largest_inverse_factors"
+  },
+  {
+   "symbol": "toporlogy.fem.modal.element_mass"
+  },
+  {
+   "symbol": "toporlogy.fem.modal.find_clusters"
+  },
+  {
+   "symbol": "toporlogy.fem.modal.lowest_modes"
+  },
+  {
+   "symbol": "toporlogy.optimization.mesh_responses.MeshBuckling.element_stress"
+  },
+  {
+   "symbol": "toporlogy.optimization.mesh_responses.MeshBuckling.element_matrices"
+  },
+  {
+   "symbol": "toporlogy.optimization.mesh_responses.MeshBuckling.geometric_matrix"
+  },
+  {
+   "symbol": "toporlogy.optimization.mesh_responses.MeshBuckling.modes"
+  },
+  {
+   "symbol": "toporlogy.optimization.mesh_responses.MeshBuckling.mode_forms"
+  },
+  {
+   "symbol": "toporlogy.optimization.mesh_responses.MeshFailureIndex.solid_ratio"
+  },
+  {
+   "symbol": "toporlogy.optimization.mesh_responses.MeshFailureIndex.weights"
+  },
+  {
+   "symbol": "toporlogy.optimization.mesh_responses.MeshHistory.values"
+  },
+  {
+   "symbol": "toporlogy.optimization.mesh_responses.MeshModal.add_point_mass"
+  },
+  {
+   "symbol": "toporlogy.optimization.mesh_responses.MeshModal.stiffness"
+  },
+  {
+   "symbol": "toporlogy.optimization.mesh_responses.MeshModal.mass_matrix"
+  },
+  {
+   "symbol": "toporlogy.optimization.mesh_responses.MeshModal.solve_numpy"
+  },
+  {
+   "symbol": "toporlogy.optimization.mesh_responses.MeshModal.static"
+  },
+  {
+   "symbol": "toporlogy.optimization.mesh_responses.MeshModal.element_modal_energies"
+  },
+  {
+   "symbol": "toporlogy.fem.buckling.LinearBuckling.element_stress"
+  },
+  {
+   "symbol": "toporlogy.fem.buckling.LinearBuckling.element_matrices"
+  },
+  {
+   "symbol": "toporlogy.fem.buckling.LinearBuckling.geometric_matrix"
+  },
+  {
+   "symbol": "toporlogy.fem.buckling.LinearBuckling.modes"
+  },
+  {
+   "symbol": "toporlogy.fem.buckling.LinearBuckling.low_density_share"
+  },
+  {
+   "symbol": "toporlogy.fem.buckling.LinearBuckling.stress_energy_share"
+  },
+  {
+   "symbol": "toporlogy.fem.buckling.LinearBuckling.localization"
+  },
+  {
+   "symbol": "toporlogy.fem.buckling.LinearBuckling.mode_forms"
+  },
+  {
+   "symbol": "toporlogy.fem.modal.Modal.add_point_mass"
+  },
+  {
+   "symbol": "toporlogy.fem.modal.Modal.stiffness"
+  }
+ ],
+ "citations": [],
+ "conditions": [
+  {
+   "id": "A.mesh_responses_1",
+   "kind": "analytic",
+   "description": "linear elastic",
+   "checker": null
+  },
+  {
+   "id": "A.mesh_responses_2",
+   "kind": "analytic",
+   "description": "eigenvalues: a cluster is taken whole by the aggregate",
+   "checker": null
+  }
+ ],
+ "limitations": [
+  "Shown for: distorted plane and solid meshes; column and cantilever twenty times as long as high. Not shown: A linear buckling factor is not a collapse load. No other program was compared. The design runs show that the pieces work together, not that a design is the best one."
+ ],
+ "required_claims": [
+  {
+   "claim_id": "toporlogy.claims.mesh_responses#main",
+   "proposition": "Stress of any criterion, linear buckling with a held load and natural frequencies on a general mesh have the values of the regular grid code, the loads of beam theory and exact gradients.",
+   "scope": {
+    "check": {
+     "set": [
+      "test_mesh_responses.py::test_gm2_buckling_on_a_grid[None-2]",
+      "test_mesh_responses.py::test_gm2_buckling_on_a_grid[None-3]",
+      "test_mesh_responses.py::test_gm2_buckling_on_a_grid[1-2]",
+      "test_mesh_responses.py::test_gm2_buckling_on_a_grid[1-3]",
+      "test_mesh_responses.py::test_gm4_differences_on_distorted_meshes[T3]",
+      "test_mesh_responses.py::test_gm4_differences_on_distorted_meshes[T6]",
+      "test_mesh_responses.py::test_gm4_differences_on_distorted_meshes[Q4]",
+      "test_mesh_responses.py::test_gm4_differences_on_distorted_meshes[Q9]",
+      "test_mesh_responses.py::test_gm4_differences_on_distorted_meshes[T4]",
+      "test_mesh_responses.py::test_gm4_differences_on_distorted_meshes[T10]",
+      "test_mesh_responses.py::test_gm4_differences_on_distorted_meshes[H8]",
+      "test_mesh_responses.py::test_gm5_column_and_cantilever[T6-n0]",
+      "test_mesh_responses.py::test_gm5_column_and_cantilever[Q9-n1]",
+      "test_mesh_responses.py::test_gm5_column_and_cantilever[Q4-n2]"
+     ]
+    }
+   },
+   "requirement": {
+    "kind": "code_test"
+   }
+  }
+ ]
+}

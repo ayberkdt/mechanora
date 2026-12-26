@@ -1,0 +1,78 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.claims.estimated_error",
+ "summary": "estimate^2 = integral((s* - s_h) : D^-1 : (s* - s_h)), s* from polynomials fitted to patches of cells",
+ "implementations": [
+  {
+   "symbol": "toporlogy.fem.mesh.recovery.estimate_error"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.recovery.adapt"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.recovery.recover_stress"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-ZIENKIEWICZ-ZHU-1992",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "reading: not read"
+  },
+  {
+   "reference_id": "REF-ZIENKIEWICZ-ZHU-1987",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "reading: not read"
+  }
+ ],
+ "conditions": [
+  {
+   "id": "A.estimated_error_1",
+   "kind": "analytic",
+   "description": "linear elasticity",
+   "checker": null
+  },
+  {
+   "id": "A.estimated_error_2",
+   "kind": "analytic",
+   "description": "exact boundary, or curved cells on it",
+   "checker": null
+  }
+ ],
+ "limitations": [
+  "Shown for: plane T3, T6, Q4, Q9; solid T4 and T10 on two sizes; one layer of cells through a thin part: 0.64 to 1.02. Not shown: It is no bound. The error at a single point can be larger than the one in energy. For T3 and T6 the smooth stress missed the registered gain of half an order."
+ ],
+ "required_claims": [
+  {
+   "claim_id": "toporlogy.claims.estimated_error#main",
+   "proposition": "The error that is estimated from the smooth stress follows the true error in energy, and refining where it is large gives the best order also for a solution with a singular corner.",
+   "scope": {
+    "check": {
+     "set": [
+      "test_mesh_recovery.py::test_re2_re3_thick_cylinder[T3]",
+      "test_mesh_recovery.py::test_re2_re3_thick_cylinder[T6]",
+      "test_mesh_recovery.py::test_re2_re3_thick_cylinder[Q4]",
+      "test_mesh_recovery.py::test_re2_re3_thick_cylinder[Q9]",
+      "test_mesh_recovery.py::test_re4_re5_l_shape[T3-0.5]",
+      "test_mesh_recovery.py::test_re4_re5_l_shape[T6-1.0]",
+      "test_mesh_recovery.py::test_re6_hole_in_a_plate"
+     ]
+    }
+   },
+   "requirement": {
+    "any_of": [
+     {
+      "kind": "code_test"
+     },
+     {
+      "kind": "convergence_study"
+     }
+    ]
+   }
+  }
+ ]
+}

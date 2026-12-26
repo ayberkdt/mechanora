@@ -1,0 +1,113 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.claims.mass_and_axes",
+ "summary": "m = integral(rho); c = integral(rho x)/m; J = integral(rho (|r|^2 1 - r r^T)), r = x - c; J = R diag(I) R^T",
+ "implementations": [
+  {
+   "symbol": "toporlogy.core.mass_properties.point_masses"
+  },
+  {
+   "symbol": "toporlogy.core.mass_properties.polyhedron_mass"
+  },
+  {
+   "symbol": "toporlogy.core.mass_properties.principal_axes"
+  },
+  {
+   "symbol": "toporlogy.core.mass_properties.principal_rates"
+  },
+  {
+   "symbol": "toporlogy.core.mass_properties.grid_moments"
+  },
+  {
+   "symbol": "toporlogy.core.mass_properties.mass_properties"
+  },
+  {
+   "symbol": "toporlogy.core.mass_properties.MassDistribution.from_inertia"
+  },
+  {
+   "symbol": "toporlogy.core.mass_properties.MassDistribution.inertia_about"
+  },
+  {
+   "symbol": "toporlogy.core.mass_properties.MassDistribution.moment"
+  },
+  {
+   "symbol": "toporlogy.core.mass_properties.MassDistribution.pseudo_inertia"
+  },
+  {
+   "symbol": "toporlogy.core.mass_properties.MassDistribution.spatial"
+  },
+  {
+   "symbol": "toporlogy.core.mass_properties.MassDistribution.realizable"
+  },
+  {
+   "symbol": "toporlogy.core.mass_properties.MassDistribution.without"
+  },
+  {
+   "symbol": "toporlogy.core.mass_properties.MassDistribution.moved"
+  },
+  {
+   "symbol": "toporlogy.core.mass_properties.MassDistribution.unbalance"
+  },
+  {
+   "symbol": "toporlogy.core.mass_properties.PrincipalAxes.direction"
+  },
+  {
+   "symbol": "toporlogy.core.mass_properties.PrincipalAxes.uncertainty"
+  },
+  {
+   "symbol": "toporlogy.core.mass_properties.PrincipalAxes.tilt"
+  },
+  {
+   "symbol": "toporlogy.core.mass_properties.Unbalance.bearing_forces"
+  },
+  {
+   "symbol": "toporlogy.core.mass_properties.Unbalance.corrections"
+  },
+  {
+   "symbol": "toporlogy.core.mass_properties.ElementMoments.properties"
+  }
+ ],
+ "citations": [],
+ "conditions": [
+  {
+   "id": "A.mass_and_axes_1",
+   "kind": "analytic",
+   "description": "constant density in every element or body",
+   "checker": null
+  },
+  {
+   "id": "A.mass_and_axes_2",
+   "kind": "analytic",
+   "description": "flat faces of a closed surface",
+   "checker": null
+  }
+ ],
+ "limitations": [
+  "Shown for: polyhedra, point masses, seven element types, designs on grids and meshes. Not shown: The mass of a made part: weighing is not replaced. Products of inertia of thin coatings, liquids that move."
+ ],
+ "required_claims": [
+  {
+   "claim_id": "toporlogy.claims.mass_and_axes#main",
+   "proposition": "Mass, centre, inertia and principal axes of closed surfaces, meshes and designs are those of closed forms, also for a body far from the origin.",
+   "scope": {
+    "check": {
+     "set": [
+      "test_mass_distribution.py::test_dm1_polyhedra_in_closed_form",
+      "test_mass_distribution.py::test_dm2_a_body_far_from_the_origin",
+      "test_mass_distribution.py::test_dm7_cells_against_their_boundary[T3]",
+      "test_mass_distribution.py::test_dm7_cells_against_their_boundary[T6]",
+      "test_mass_distribution.py::test_dm7_cells_against_their_boundary[Q4]",
+      "test_mass_distribution.py::test_dm7_cells_against_their_boundary[Q9]",
+      "test_mass_distribution.py::test_dm7_cells_against_their_boundary[T4]",
+      "test_mass_distribution.py::test_dm7_cells_against_their_boundary[T10]",
+      "test_mass_distribution.py::test_dm7_cells_against_their_boundary[H8]",
+      "test_mass_distribution.py::test_dm6_derivatives_of_moments_and_axes"
+     ]
+    }
+   },
+   "requirement": {
+    "kind": "code_test"
+   }
+  }
+ ]
+}

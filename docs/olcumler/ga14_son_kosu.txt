@@ -1,0 +1,17 @@
+..............................                                           [100%]
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix NOT VERIFIED  no test of this backend was selected
+ngsolve  NOT VERIFIED  no test of this backend was selected
+============================= slowest 5 durations ==============================
+84.55s call     tests/toporlogy/test_wrong_files.py::test_wf3_calculated_to_the_page[plane]
+44.09s call     tests/toporlogy/test_wrong_files.py::test_wf1_all_wrong_values[plane]
+40.99s call     tests/toporlogy/test_wrong_files.py::test_wf3_calculated_to_the_page[solid]
+32.77s call     tests/toporlogy/test_wrong_files.py::test_wf1_all_wrong_values[solid]
+23.75s call     tests/toporlogy/test_wrong_files.py::test_wf2_two_changes_at_once[1500-20261226]
+30 passed in 324.27s (0:05:24)
