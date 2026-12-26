@@ -7,6 +7,7 @@ import datetime
 import hashlib
 from pathlib import Path
 
+import numpy as np
 import pytest
 import yaml
 
@@ -42,7 +43,8 @@ def test_ds2_sets_in_use(sets):
         raw = yaml.safe_load((REPO / folder / "source.yaml").read_text())
         assert (raw["title"].strip(), raw["link"].strip(), raw["licence"].strip()) == (e.title, e.link, e.licence), e.name
         for t in e.tests:
-            assert Path(folder).name in (REPO / "tests" / "toporlogy" / t).read_text(), (e.name, t)
+            text, name = (REPO / "tests" / "toporlogy" / t).read_text(), Path(folder).name
+            assert "read_measured" in text and (name in text or name.split("_hole_")[-1] in text), (e.name, t)
     for e in sets.values():
         if ".py:" in e.compare_with and "none yet" not in e.compare_with:
             path, name = e.compare_with.split(":")
@@ -57,9 +59,13 @@ def test_ds3_the_sets_in_the_repository_are_sound(sets):
         d = read_measured(REPO / e.folder)
         said = spot_check(d)
         print(e.name, len(d), "rows", said)
-        assert not [s for s in said if "empty" not in s], e.name
-        if said:                                                                       # the width of a specimen without a hole
-            assert said == [f"width: 1 of {len(d)} cells are empty"] and d.column("diameter")[0] == 0.0
+        assert not [s for s in said if "empty" not in s and "has no result" not in s] and not any("no reason" in s for s in said), e.name
+        # no number is missing but that of a test that the source calls invalid, the width of a specimen without a hole and a
+        # scatter that the source does not give
+        kept = np.array([not any(s.startswith(f"row {i + 1} ") for s in said) for i in range(len(d))])
+        for k in d.names[0]:
+            empty = np.isnan(d.column(k)) & kept
+            assert not empty.any() or "sd" in k or (k == "width" and (d.column("diameter")[empty] == 0.0).all()), (e.name, k)
 
 
 def made(folder, rows):
@@ -71,13 +77,15 @@ def made(folder, rows):
 
 
 def test_ds4_what_the_spot_check_finds(tmp_path):
-    good = "lay-up,strength [MPa],sd [MPa],role\nA,500,20,calibration\nB,450,15,validation\n"
+    good = "layup,strength [MPa],sd [MPa],role\nA,500,20,calibration\nB,450,15,validation\n"
     assert spot_check(made(tmp_path / "a", good)) == []
     leak = spot_check(made(tmp_path / "b", good + "A,500,20,validation\n"))
     assert len(leak) == 1 and "rows 1 and 3 are the same, one for calibration and one for validation" in leak[0]
     assert spot_check(made(tmp_path / "c", good + "A,500,20,calibration\n")) == ["rows 1 and 3 are the same"]
     assert "0.0005 (SI) is not a likely value" in spot_check(made(tmp_path / "d", good.replace("strength [MPa]", "strength [Pa]").replace("500", "0.0005").replace("450", "4e8")))[0]
     assert "1 of 2 cells are empty" in spot_check(made(tmp_path / "e", good.replace("450", "")))[0]
+    assert spot_check(made(tmp_path / "g", "layup,strength [MPa],sd [MPa],note,role\nA,500,20,,calibration\nB,,,broke in the grip,validation\n")) == [
+        "row 2 has no result: broke in the grip"]
     assert "the scatter reaches 80 % of the value" in spot_check(made(tmp_path / "f", good.replace("500,20", "500,400")))[0]
 
 

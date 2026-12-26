@@ -406,15 +406,19 @@
   },
   "V04": {
    "before": "PARTIAL",
-   "now": "PARTIAL",
-   "has": "İki ölçüm kümesi dosyada (IM7/8552 delikli laminat, basılmış IN625), kaynağı ve ayrımı ile; bir titreşim kümesi için veriye bakmadan yazılmış tahmin",
-   "missing": "aday kümelerin tek bir listesi, erişim durumu ve lisansı yok",
+   "now": "EXISTING_VERIFIED",
+   "has": "Dört ölçüm kümesi dosyada (IM7/8552 katman ve iki delikli laminat, basılmış IN625), kaynağı ve ayrımı ile; yedi hazır ve üç engelli aday listede; indirilen dosyayı denetleyen komut; kümede sızıntı, birim ve eksik hücre denetimi",
+   "missing": "hazır kümelerin dosyaları indirilmedi (ağ izni); sandviç eğilmesi için lisansı görülmüş küme yok",
    "code": [
+    "configuration/datasets.py:read_datasets",
+    "configuration/datasets.py:spot_check",
     "optimization/measured_data.py:read_measured"
    ],
    "tests": [
+    "test_datasets.py",
     "test_measured_data.py",
     "test_open_hole.py",
+    "test_ply_damage.py",
     "test_in625_orientation.py"
    ],
    "claims": [
@@ -424,7 +428,9 @@
     "SB5",
     "SB5b"
    ],
-   "slice": ""
+   "slice": "FD_V04_measured_data",
+   "decision": "PASS",
+   "result": "Ölçüm verilerinin tek listesi `science/datasets.yaml`: 14 küme, her birinin kaynağı, lisansı, koşulları, tekrar sayısı ve veri görülmeden yazılmış ayrımı var. Planın istediği yedi ailenin altısında kullanılabilir bir aday var; sandviç eğilmesinde lisans görülmediği için yok. Yeni bir ölçümle karşılaştırma YAPILMADI: çalışma ortamı zenodo.org'a erişemiyor."
   },
   "C04": {
    "before": "PARTIAL",

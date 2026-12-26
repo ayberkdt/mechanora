@@ -1173,7 +1173,7 @@ def cmd_datasets(a: argparse.Namespace) -> int:
     if a.check is not None:
         found = check_files(e, a.check)
         for name, state in found.items():
-            out(kv(state, name))
+            out(f"{state:<20}{name}")
         if not found:
             out(f"{e.name} lists no files")
         return EXIT_OK if found and set(found.values()) == {"as listed"} else EXIT_FAIL

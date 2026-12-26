@@ -37,7 +37,7 @@ flowchart LR
   S02["S02 Robust Krylov ve preconditioner"]:::done
   T01["T01 Tek modelden doğrusal parça ve yük durumları"]:::done
   V03["V03 Independent solver adapter and reproducible runs"]:::done
-  V04["V04 Experimental data acquisition and calibration protocol"]:::partly
+  V04["V04 Experimental data acquisition and calibration protocol"]:::done
   classDef done fill:#1f6f4a,color:#ffffff,stroke:#1f6f4a
   classDef partly fill:#d9e8df,color:#1a1a1a,stroke:#1f6f4a
   classDef none fill:#ffffff,color:#1a1a1a,stroke:#8a8a8a,stroke-dasharray:4 3
@@ -213,7 +213,7 @@ flowchart LR
   S01["S01 Solver contract, matrix class ve residual"]:::done
   T01["T01 Tek modelden doğrusal parça ve yük durumları"]:::done
   V03["V03 Independent solver adapter and reproducible runs"]:::done
-  V04["V04 Experimental data acquisition and calibration protocol"]:::partly
+  V04["V04 Experimental data acquisition and calibration protocol"]:::done
   C04["C04 Plaka/kabuk ve solid-shell eleman kalitesi"]:::partly
   C06["C06 Goal-oriented h/p adaptivity ve field transfer"]:::partly
   M06["M06 Material data catalog, temperature ve provenance"]:::partly

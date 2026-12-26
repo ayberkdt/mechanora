@@ -119,7 +119,7 @@ sets:
     split: "the hole of 6 mm fits the length, the others are kept"
     compare_with: fem/mesh/open_hole.py:OpenHole
     folder: examples/foundations/measured/im7_8552_open_hole_camanho_2007
-    tests: [test_measured_data.py, test_open_hole.py]
+    tests: [test_open_hole.py, test_ply_damage.py]
   open_hole_im7_wisnom:
     family: open hole laminate
     state: in use
@@ -139,7 +139,7 @@ sets:
     split: "nothing of this set is fitted; all holes validate"
     compare_with: fem/mesh/open_hole.py:OpenHole
     folder: examples/foundations/measured/im7_8552_open_hole_wisnom_2010
-    tests: [test_measured_data.py, test_open_hole.py]
+    tests: [test_open_hole.py, test_ply_damage.py]
   ply_im7_camanho:
     family: ply properties
     state: in use
@@ -154,12 +154,12 @@ sets:
     specimens: unidirectional and cross-ply coupons
     conditions: room temperature
     repeats: not stated in the table
-    uncertainty: standard deviations in the table
+    uncertainty: standard deviations in the tables; none for the two fracture energies of the matrix
     numbers_seen: all
     split: "input of a model; nothing is compared with it"
     compare_with: core/ply_damage.py:LaminateDamage
     folder: examples/foundations/measured/im7_8552_ply_camanho_2007
-    tests: [test_measured_data.py, test_open_hole.py, test_ply_damage.py]
+    tests: [test_open_hole.py]
   in625_orientation:
     family: static metal
     state: in use

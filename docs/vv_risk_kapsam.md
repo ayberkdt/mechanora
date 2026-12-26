@@ -4,7 +4,7 @@ Kaynak: `tests/toporlogy/_vv_layers.py` (dosya → katman sınıflaması elle, d
 
 | Katman | core | geometry | boundary | design | fem | solvers | optimization | optimizers | configuration | execution | post | references |
 |:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| U unit / property | 114/1419 | 7/60 | 2/21 | 16/197 | 83/948 | 27/309 | 58/690 | 16/183 | 40/450 | 15/140 | 7/91 | — |
+| U unit / property | 114/1419 | 7/60 | 2/21 | 16/197 | 83/948 | 27/309 | 59/697 | 16/183 | 41/457 | 16/147 | 7/91 | — |
 | MP material point | 71/876 | — | — | 10/150 | 38/408 | 3/52 | 24/275 | 8/127 | 9/121 | 2/25 | 4/55 | — |
 | EL element patch / quadrature | 36/439 | 2/22 | — | 3/32 | 43/540 | 4/74 | 8/101 | 4/48 | 8/130 | 5/79 | 3/40 | — |
 | AS assembly / BC / reactions | 60/766 | 1/23 | 8/87 | 4/93 | 65/806 | 12/159 | 11/188 | 3/77 | 13/217 | 7/122 | 1/20 | — |
@@ -12,7 +12,7 @@ Kaynak: `tests/toporlogy/_vv_layers.py` (dosya → katman sınıflaması elle, d
 | IS independent solver / implementation | 108/1274 | 2/14 | 2/24 | 9/159 | 98/1229 | 28/369 | 43/507 | 12/165 | 33/451 | 11/156 | 3/47 | — |
 | OG optimization / KKT / gradient | 64/722 | 1/8 | 4/40 | 27/305 | 83/862 | 12/144 | 91/899 | 36/399 | 49/541 | 14/146 | 4/69 | — |
 | E2E end-to-end geometry | 38/420 | 9/75 | — | 7/60 | 40/437 | 2/21 | 32/298 | 8/77 | 35/331 | 20/190 | 13/114 | — |
-| IC integration / compatibility | 52/537 | 3/40 | 5/40 | 18/195 | 55/565 | 7/76 | 49/481 | 17/172 | 70/704 | 34/312 | 4/35 | 1/11 |
+| IC integration / compatibility | 52/537 | 3/40 | 5/40 | 18/195 | 55/565 | 7/76 | 50/488 | 17/172 | 71/711 | 35/319 | 4/35 | 1/11 |
 | PF performance | 7/71 | — | 2/25 | 1/14 | 10/109 | 8/90 | 4/29 | 1/14 | 2/22 | 2/13 | — | — |
 
 Boş hücreler (açık risk adayı; her biri bir risk değildir, örn. `references` için çoğu katman anlamsız):
@@ -100,6 +100,7 @@ Katman sınıflaması (dosya → katmanlar):
 - `test_cylinder.py`: U, AN, IC, E2E
 - `test_damage.py`: U, MP, AS, AN
 - `test_damping.py`: U, MP, AN, IS
+- `test_datasets.py`: U, IC
 - `test_dcb.py`: EL, AS, AN
 - `test_dcb_separation.py`: EL, AS, AN
 - `test_deriving_methods.py`: OG, IC

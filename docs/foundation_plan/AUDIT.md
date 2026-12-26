@@ -7,9 +7,9 @@ Kaynak `audit.json` ve `plan/06_BACKLOG/tasks.json`; yeniden üretim `python tes
 | Sınıf | Anlamı | Önce | Şimdi |
 |:---|:---|---:|---:|
 | MISSING | yok | 18 | 17 |
-| PARTIAL | bir bölümü var | 56 | 49 |
+| PARTIAL | bir bölümü var | 56 | 48 |
 | EXISTING_NOT_VERIFIED | var, bağımsız kanıtı yok | 0 | 0 |
-| EXISTING_VERIFIED | var ve bağımsız kanıtı var | 10 | 18 |
+| EXISTING_VERIFIED | var ve bağımsız kanıtı var | 10 | 19 |
 | NOT_APPLICABLE | bu depoya uygun değil | 0 | 0 |
 
 EXISTING_VERIFIED kapalı biçim, üretilmiş çözüm, yayımlanmış sayı ya da başka bir kodla karşılaştırma demektir; ölçümle doğrulama demek değildir.
@@ -19,14 +19,14 @@ EXISTING_VERIFIED kapalı biçim, üretilmiş çözüm, yayımlanmış sayı ya 
 | Kapı | Hedef | Biten iş | Durum |
 |:---|:---|---:|:---|
 | G0 | denetim, ortak sözleşme, kıyas şeması | 3 / 3 | açık |
-| G1 | temel: eleman, çözücü, malzeme noktası, doğrusal parça | 7 / 8 | kapalı |
+| G1 | temel: eleman, çözücü, malzeme noktası, doğrusal parça | 8 / 8 | açık |
 | G2 | mekanik doğruluk: doğrusal olmama, burkulma, kabuk, yorulma ve kırılmanın başlangıcı | 3 / 24 | kapalı |
 | G3 | dinamik ve ölçek | 3 / 21 | kapalı |
 | G4 | akustik, aeroelastisite, ısı-yapı bağı | 0 / 15 | kapalı |
 | G5 | tasarım | 1 / 11 | kapalı |
 | G6 | tam doğrulama ve altı gösterim | 1 / 2 | kapalı |
 
-Önkoşulları bitmiş işler, planın sırasıyla: V04, C04, C05, M02, M03, M06, S03, S04, C07.
+Önkoşulları bitmiş işler, planın sırasıyla: C04, C05, M02, M03, M06, S03, S04, C07.
 
 ## Denetimde koşulan iddialar
 
@@ -883,7 +883,7 @@ G5 · **PARTIAL** · önkoşul: O01, O03
 
 ## WP12 — Verification, Validation, Data and Scientific Assurance
 
-1 MISSING, 3 PARTIAL, 4 EXISTING_VERIFIED.
+1 MISSING, 2 PARTIAL, 5 EXISTING_VERIFIED.
 
 ### V01 — Baseline audit and capability reconciliation
 
@@ -923,12 +923,14 @@ G1 · **PARTIAL → EXISTING_VERIFIED** · önkoşul: V02, C01
 
 ### V04 — Experimental data acquisition and calibration protocol
 
-G1 · **PARTIAL** · önkoşul: V02
+G1 · **PARTIAL → EXISTING_VERIFIED** · önkoşul: V02
 
-- **Var:** İki ölçüm kümesi dosyada (IM7/8552 delikli laminat, basılmış IN625), kaynağı ve ayrımı ile; bir titreşim kümesi için veriye bakmadan yazılmış tahmin.
-- **Eksik:** aday kümelerin tek bir listesi, erişim durumu ve lisansı yok.
-- Kod: `optimization/measured_data.py:read_measured`
-- Test: `test_measured_data.py`, `test_open_hole.py`, `test_in625_orientation.py`
+- **Var:** Dört ölçüm kümesi dosyada (IM7/8552 katman ve iki delikli laminat, basılmış IN625), kaynağı ve ayrımı ile; yedi hazır ve üç engelli aday listede; indirilen dosyayı denetleyen komut; kümede sızıntı, birim ve eksik hücre denetimi.
+- **Eksik:** hazır kümelerin dosyaları indirilmedi (ağ izni); sandviç eğilmesi için lisansı görülmüş küme yok.
+- **Bu programda:** Ölçüm verilerinin tek listesi `science/datasets.yaml`: 14 küme, her birinin kaynağı, lisansı, koşulları, tekrar sayısı ve veri görülmeden yazılmış ayrımı var. Planın istediği yedi ailenin altısında kullanılabilir bir aday var; sandviç eğilmesinde lisans görülmediği için yok. Yeni bir ölçümle karşılaştırma YAPILMADI: çalışma ortamı zenodo.org'a erişemiyor. Karar: PASS.
+- Dilim: [FD_V04_measured_data](../foundations/prereg/FD_V04_measured_data.md)
+- Kod: `configuration/datasets.py:read_datasets`, `configuration/datasets.py:spot_check`, `optimization/measured_data.py:read_measured`
+- Test: `test_datasets.py`, `test_measured_data.py`, `test_open_hole.py`, `test_ply_damage.py`, `test_in625_orientation.py`
 - İddia: `open_hole_strength`
 - Eski dilimler: SB5, SB5b
 

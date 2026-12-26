@@ -2005,6 +2005,25 @@
   "register": "<method>",
   "register_waves": "register_waves()"
  },
+ "toporlogy.configuration.datasets": {
+  "ACCESS": "<tuple>",
+  "DatasetEntry": {
+   "attrs": [
+    "blocker",
+    "files",
+    "folder",
+    "notes",
+    "tests"
+   ],
+   "class": "DatasetEntry"
+  },
+  "FAMILIES": "<tuple>",
+  "STATES": "<tuple>",
+  "check_files": "check_files(entry,folder)",
+  "datasets_page": "datasets_page(entries)",
+  "read_datasets": "read_datasets(path,today)",
+  "spot_check": "spot_check(d)"
+ },
  "toporlogy.configuration.drawings": {
   "OUTLINES": "<dict>",
   "SIDES": "<dict>",
@@ -8824,6 +8843,7 @@
   "MeasuredData": {
    "attrs": [
     "column",
+    "names",
     "rows",
     "text",
     "value"

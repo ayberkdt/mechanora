@@ -111,8 +111,8 @@ def _entry(name: str, v: Any, today: datetime.date, errors: list[tuple[str, str]
         measured = {}
     for q, u in measured.items():
         try:
-            if u != "not stated":
-                parse_quantity(f"1 {u}" if u != "1" else "1")
+            if u not in ("1", "not stated"):                                              # 1: a number without a unit
+                parse_quantity(f"1 {u}")
         except (UnitError, ValueError) as e:
             bad(f"measured.{q}", str(e))
     state, licence = v.get("state"), str(v.get("licence"))
@@ -179,10 +179,14 @@ def spot_check(d: MeasuredData) -> list[str]:
     out = []
     numbers = {k: d.column(k) for k in d.names[0]}
     texts = {k: d.text(k) for k in d.names[1] if k != "note"}
+    note = d.text("note") if "note" in d.names[1] else ("",) * len(d)
+    gone = np.mean([np.isnan(v) for v in numbers.values()], axis=0) > 0.5 if numbers else np.zeros(len(d), bool)
+    for i in np.flatnonzero(gone).tolist():
+        out.append(f"row {i + 1} has no result: {note[i] or 'no reason is given'}")
     for k, v in numbers.items():
-        empty = int(np.isnan(v).sum())
+        empty = int(np.isnan(v[~gone]).sum())
         if empty:
-            out.append(f"{k}: {empty} of {len(v)} cells are empty")
+            out.append(f"{k}: {empty} of {int((~gone).sum())} cells are empty")
         first = re.split(r"[ _\d]", k)[0]
         lo, hi = _LIKELY.get(k, _LIKELY.get(first, (-np.inf, np.inf)))
         if k.split()[-1] == "sd" or k.startswith("sd"):
@@ -229,7 +233,7 @@ def datasets_page(entries: Mapping[str, DatasetEntry]) -> str:
     return "\n".join(out) + "\n"
 
 
-def main(argv: list[str] | None = None) -> int:
+def _write(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description="write the page of the data sets")
     p.add_argument("--file", default="science/datasets.yaml")
     p.add_argument("--write", metavar="PAGE", required=True)
@@ -240,4 +244,4 @@ def main(argv: list[str] | None = None) -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    raise SystemExit(_write())

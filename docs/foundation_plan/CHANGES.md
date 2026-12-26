@@ -28,3 +28,5 @@ Planın kapsamında değişen imza, girdi ve sayılar. Yeni eklenenler burada de
 | V03 | `fem.mesh.problem.ElasticProblem.mass` | yeni isteğe bağlı `degree` | karşı programın nokta sayısıyla karşılaştırma |
 | V03 | `core.digest` | yeni `file_digest` | girdi ve yanıt dosyalarının özeti |
 | V03 | komut satırı | yeni `crosscheck DOSYA [--case AD] [--out KLASÖR]` | bağımsız hesap |
+| [V04](../foundations/prereg/FD_V04_measured_data.md) | komut satırı | yeni `datasets [AD] [--check KLASÖR]` | ölçüm verilerinin listesi |
+| V04 | `optimization.measured_data.MeasuredData` | yeni `names` | sütunların listesi |

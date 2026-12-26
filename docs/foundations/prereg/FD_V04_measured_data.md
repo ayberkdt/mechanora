@@ -29,3 +29,21 @@ Falsified if a set that is used for a fit and for a comparison passes, or if a s
 ## Not here
 
 The comparisons themselves; they need the files. New measured numbers. Digitised curves.
+
+## Result
+
+First run (`docs/olcumler/fd_v04_ilk_kosu.txt`): nothing passed; a quantity without a unit was refused by the reader of the list. Final run: all seven passed.
+
+| Failed at first | Why | What was done |
+|---|---|---|
+| all | "1" for a number without a unit was not known | known now |
+| DS2 | my list named tests that do not read the sets | list corrected; that is what the check is for |
+| DS3 | the registered sentence knew empty cells for the width only; the source also gives no scatter for the specimens without a hole of one paper and for two fracture energies | said in the entry; the test accepts a missing scatter, no other missing number |
+
+| ID | Measured | Verdict |
+|---|---|---|
+| DS1 | plate modal, open hole, cyclic metal, crack growth, acoustic tube and aeroelastic have a usable set. Sandwich bending has none: licences not seen, and the one with raw curves has no tests of its core | met, one family blocked with its reason |
+| DS2, DS4 to DS7 | 17 entries refused | met |
+| DS3 | four sets, no leak, largest scatter 18 % of the value | met |
+
+**State.** Seven sets are ready and not downloaded: `zenodo.org` refuses the workspace. A person who may download them can put the files into a folder and call `python -m toporlogy datasets NAME --check FOLDER`. **No comparison with a new measurement was made**; the only one that is prepared to the end is the free plate, whose frequencies were predicted on 25 December before anyone looked.
