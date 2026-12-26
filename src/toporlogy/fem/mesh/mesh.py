@@ -41,6 +41,8 @@ class Mesh:
     facet_sets : mapping name → (nf, 2) int
         (cell, local facet) pairs.
     node_sets : mapping name → (n,) int
+    regions : mapping name → tag
+        Names of values of ``cell_tags`` (parts, materials); :meth:`region` gives the cells of one.
     """
 
     points: np.ndarray
@@ -49,6 +51,7 @@ class Mesh:
     cell_tags: np.ndarray = field(default_factory=lambda: np.zeros(0, np.int64))
     facet_sets: dict[str, np.ndarray] = field(default_factory=dict)
     node_sets: dict[str, np.ndarray] = field(default_factory=dict)
+    regions: dict[str, int] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
         if isinstance(self.cells, Mapping):
@@ -68,6 +71,9 @@ class Mesh:
         self.cell_tags = np.asarray(self.cell_tags, np.int64).reshape(len(self.cells))
         self.facet_sets = {k: np.asarray(v, np.int64).reshape(-1, 2) for k, v in self.facet_sets.items()}
         self.node_sets = {k: np.asarray(v, np.int64).ravel() for k, v in self.node_sets.items()}
+        self.regions = {str(k): int(v) for k, v in self.regions.items()}
+        if len(set(self.regions.values())) < len(self.regions):
+            raise ValueError("two regions with the same tag")
         self._boundary: np.ndarray | None = None
 
     # ------------------------------------------------------------------ sizes
@@ -90,6 +96,12 @@ class Mesh:
     def used_nodes(self) -> np.ndarray:
         """Nodes of at least one cell (ascending)."""
         return np.unique(self.cells)
+
+    def region(self, name: str) -> np.ndarray:
+        """The cells of a named region."""
+        if name not in self.regions:
+            raise ValueError(f"no region {name!r}; the mesh has {', '.join(self.regions) or 'none'}")
+        return np.flatnonzero(self.cell_tags == self.regions[name])
 
     def cell_points(self, cells: np.ndarray | None = None) -> np.ndarray:
         """(nc, n_nodes_per_cell, dim) node coordinates of the cells."""

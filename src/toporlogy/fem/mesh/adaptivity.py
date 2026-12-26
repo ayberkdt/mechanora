@@ -241,7 +241,7 @@ def newest_vertex_labelling(mesh: Mesh) -> Mesh:
     new_cells = np.take_along_axis(c, rot, axis=1)
     fs = {k: np.column_stack([v[:, 0], (v[:, 1] - i[v[:, 0]]) % 3]) for k, v in mesh.facet_sets.items()}
     return Mesh(mesh.points.copy(), new_cells, "T3", cell_tags=mesh.cell_tags.copy(), facet_sets=fs,
-                node_sets={k: v.copy() for k, v in mesh.node_sets.items()})
+                node_sets={k: v.copy() for k, v in mesh.node_sets.items()}, regions=dict(mesh.regions))
 
 
 @dataclass(frozen=True)
@@ -389,7 +389,7 @@ def refine(mesh: Mesh, marked: np.ndarray) -> Refinement:
                 fsets[name].append((j, f))
     new = Mesh(np.array(P, float), cells, "T3", cell_tags=np.array([tags[i] for i in keep], np.int64),
                facet_sets={k: np.array(v, np.int64).reshape(-1, 2) for k, v in fsets.items()},
-               node_sets={k: np.array(sorted(v), np.int64) for k, v in node_sets.items()})
+               node_sets={k: np.array(sorted(v), np.int64) for k, v in node_sets.items()}, regions=dict(mesh.regions))
     return Refinement(new, np.array([root[i] for i in keep], np.int64), n_old,
                       np.array(parents, np.int64).reshape(-1, 2), len(parents))
 
@@ -410,10 +410,11 @@ def refine_uniform(mesh: Mesh, rounds: int = 1) -> Refinement:
 # ---------------------------------------------------------------------------------------------- state
 def mesh_state(mesh: Mesh) -> dict[str, np.ndarray]:
     """Checkpoint of a mesh as plain arrays (``np.savez``-able): points, cells, cell tags, and one array per facet and
-    node set (keys ``facet:<name>``, ``node:<name>``)."""
+    node set and the tag of each named region (keys ``facet:<name>``, ``node:<name>``, ``region:<name>``)."""
     st = {"points": mesh.points.copy(), "cells": mesh.cells.copy(), "cell_tags": mesh.cell_tags.copy()}
     st.update({f"facet:{k}": v.copy() for k, v in mesh.facet_sets.items()})
     st.update({f"node:{k}": v.copy() for k, v in mesh.node_sets.items()})
+    st.update({f"region:{k}": np.array(v, np.int64) for k, v in mesh.regions.items()})
     return st
 
 
@@ -421,7 +422,8 @@ def mesh_from_state(state: dict[str, np.ndarray]) -> Mesh:
     """Inverse of :func:`mesh_state`."""
     return Mesh(state["points"], state["cells"], "T3", cell_tags=state["cell_tags"],
                 facet_sets={k[6:]: v for k, v in state.items() if k.startswith("facet:")},
-                node_sets={k[5:]: v for k, v in state.items() if k.startswith("node:")})
+                node_sets={k[5:]: v for k, v in state.items() if k.startswith("node:")},
+                regions={k[7:]: int(v) for k, v in state.items() if k.startswith("region:")})
 
 
 # ---------------------------------------------------------------------------------------------- workflow

@@ -138,7 +138,7 @@ def crack_mesh(mesh: Mesh, tip, tol: float = 1e-9) -> Mesh:
     cells = mesh.cells.copy()
     pc = cells[above]
     cells[above] = np.where(new_id[pc] >= 0, new_id[pc], pc)
-    return Mesh(np.vstack([P, P[dup]]), cells, mesh.element, cell_tags=mesh.cell_tags.copy())
+    return Mesh(np.vstack([P, P[dup]]), cells, mesh.element, cell_tags=mesh.cell_tags.copy(), regions=dict(mesh.regions))
 
 
 def plateau_weight(points: np.ndarray, tip, r_in: float, r_out: float) -> np.ndarray:
