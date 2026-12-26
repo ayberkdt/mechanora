@@ -215,6 +215,9 @@ limits: [{stress: von_mises, upper: 240 MPa, safety: 1.2, where: fillet}, {displ
   A limit is PASS or FAIL only if that uncertainty does not reach it, otherwise UNVERIFIED.
 - **What is known about the method.** The page names the claims of the library that the calculation rests on, whether
   exactly this code passed their tests, and what they do not show.
+- **Mistakes in a file** come back with their place, all at once and before the calculation: `material.nu  expected a
+  number above -1 and below 0.5`. `analyse FILE --check` stops after the mesh; `analyse --keys load` shows what a load
+  can be.
 
 Eleven files to start from, among them five NAFEMS benchmarks, and a table of every key:
 [`examples/analysis/`](examples/analysis/README.md). From Python: `toporlogy.fem.mesh`.

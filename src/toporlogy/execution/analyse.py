@@ -32,6 +32,7 @@ import numpy as np
 from toporlogy.configuration.analysis import Analysis, place_text, read_analysis, select
 from toporlogy.configuration.claims import CLAIMS, claim_state, confirmed_run, label
 from toporlogy.configuration.registry import ConfigError
+from toporlogy.execution.runs import new_folder
 from toporlogy.fem.mechanisms import MechanismError, SolveResidualError
 from toporlogy.fem.mesh.constraints import ConstraintError
 from toporlogy.fem.mesh.files import write_mesh
@@ -421,7 +422,7 @@ def analyse(file: str | Path, out: str | Path | None = None, say: Callable[[str]
     a = read_analysis(file)
     outcome = run_analysis(a, say)
     o = a.spec["output"]
-    folder = Path(out) if out is not None else Path(o["folder"]) / f"{time.strftime('%Y%m%d-%H%M%S')}_{a.name}"
+    folder = Path(out) if out is not None else new_folder(o["folder"], a.name)
     folder.mkdir(parents=True, exist_ok=True)
     (folder / "results.json").write_text(json.dumps(outcome.summary, indent=1, ensure_ascii=False) + "\n",
                                          encoding="utf-8")

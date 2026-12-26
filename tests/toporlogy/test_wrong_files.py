@@ -24,6 +24,9 @@ from toporlogy.core import drawing as dr
 from toporlogy.execution.analyse import describe, run_analysis
 from toporlogy.execution.analysis_report import write_analysis_report
 from toporlogy.execution.cli import main
+from toporlogy.fem.mechanisms import MechanismError
+from toporlogy.fem.mesh.constraints import ConstraintError
+from toporlogy.fem.mesh.planar import TooManyCells, mesh_outline
 
 EXAMPLES = Path(__file__).resolve().parents[2] / "examples" / "analysis"
 
@@ -149,9 +152,7 @@ def outcome(raw, calculate=None):
                 write_analysis_report(calculate / "report.html", o)
     except ConfigError as e:
         return e.errors
-    except A.MechanismError as e:
-        return [("supports", str(e))]
-    except A.ConstraintError as e:
+    except (MechanismError, ConstraintError) as e:                 # run_analysis turns them into problems of the file
         return [("supports", str(e))]
     except Exception as e:                                                                # noqa: BLE001 - counted
         at = traceback.extract_tb(e.__traceback__)[-1]
@@ -248,7 +249,7 @@ def outside(kind):
     if isinstance(kind, Word):
         return ["no such word", 3, None, [], {}]
     if isinstance(kind, Words):
-        return [[], [None], [{}], [True]] + ([["a"] * (kind.n + 1)] if kind.n else [])
+        return [[], [{}], [True]] + ([] if kind.empty else [[None]]) + ([["a"] * (kind.n + 1)] if kind.n else [])
     return []
 
 
@@ -268,7 +269,7 @@ def test_wf5_ranges():
                 hit = [at for at, _ in errors if at == key or at.startswith(key + ".")]
                 assert hit, (name, key, v)
                 seen += 1
-    assert seen > 1000
+    assert seen > 900
     d = yaml.safe_load(FILES["plane"])
     for at, v, key in ((("material",), {"E": 1.0, "nu": 0.3}, "material"), (("thickness",), 0, "thickness"),
                        (("modes",), 1e6, "modes"), (("modes",), -1, "modes"), (("plane",), "stres", "plane"),
@@ -381,6 +382,7 @@ def test_wf8_command_line(tmp_path, capsys):
     study = tmp_path / "study.yaml"
     study.write_text("domain: {type: box}\nload_cases: []\n", encoding="utf-8")
     assert main(["analyse", str(study)]) == 2 and f"run {study}" in capsys.readouterr().err
+    assert said(good)[0] == 0
     for command in ("run", "validate"):
         assert main([command, str(tmp_path / "f.yaml")]) == 2 and "analyse" in capsys.readouterr().err
     assert main(["analyse", "--keys"]) == 0
@@ -429,3 +431,52 @@ def test_wf10_spellings_and_closed_polygons():
     a = read_analysis(solid)
     mesh = a.mesher()
     assert np.isclose(mesh.points[A.select(a.setup(mesh), {"x": [29, "max"]}, False)][:, 0].max(), 30.0)
+
+
+def test_wf11_names(tmp_path, capsys):
+    """Names with letters that a file system or a page takes for something else; two runs in the same second."""
+    odd = 'a </script><img src=x onerror=alert(1)>'
+    raw = yaml.safe_load(CUBE.replace("SX", "1").replace("SY", "0").replace("SZ", "0"))
+    raw |= {"name": 'v2/3: "final" <b>', "output": {"folder": str(tmp_path / "runs")},
+            "results": [{"reaction": odd}, {"displacement": "x", "name": "<script>alert(2)</script>"}]}
+    raw["supports"][0]["name"] = odd
+    raw["loads"] = {odd: raw["loads"]}
+    f = tmp_path / "f.yaml"
+    f.write_text(yaml.safe_dump(raw), encoding="utf-8")
+    assert [main(["analyse", str(f)]) for _ in range(2)] == [0, 0]
+    folders = list((tmp_path / "runs").iterdir())
+    assert len(folders) == 2 and all((p / "results.json").is_file() for p in folders)
+    assert all(c.isalnum() or c in "._-" for p in folders for c in p.name)
+    page = (folders[0] / "report.html").read_text(encoding="utf-8")
+    shown = page.split("<script type='application/json'")[0]                            # the rest is data, set as text
+    assert "<img src=x" not in shown and "<script>alert" not in shown and "&lt;img src=x" in shown
+    assert page.count("</script>") == 2 and all(v[1] == "'" for v in page.split("innerHTML")[1:])         # constants only
+    capsys.readouterr()
+
+
+def test_wf12_more_cells_than_allowed():
+    """A mesh that would become too large is refused while it is made, whatever asks for it: the size, a side, an arc, the
+    layers of a wall, a growth of nearly nothing. A refinement ends there with a remark."""
+    o = dr.Outline(dr.polygon([(0, 0), (100, 0), (100, 40), (0, 40)], ["b", "r", "t", "l"])).hole(dr.circle((50, 20), 10, "hole"))
+    assert mesh_outline(o, 10.0, "T3", most=500).n_cells < 500
+    for change in ({"size": 1.0}, {"near": {"hole": 0.01}}, {"near": {"b": 1e-9}}, {"arc": 0.2}, {"layers": 200.0},
+                   {"near": {"b": 0.5}, "growth": 1e-6}):
+        with pytest.raises(TooManyCells, match="more than 500 cells"):
+            mesh_outline(o, **{"size": 10.0, "element": "T3", "most": 500, **change})
+    with pytest.raises(TooManyCells):
+        mesh_outline(o, 3.0, "Q4", most=500)
+    raw = coarse("bracket", 1)
+    raw["solve"] = {"error": 1e-4, "max_cells": 600}
+    r = run_analysis(read_analysis(raw)).summary
+    assert not r["refinement"]["reached"] and any("stopped at" in f["text"] and "600" in f["text"] for f in r["findings"])
+    raw["mesh"]["near"] = {"fillet": 1e-5}
+    raw["solve"] = {}
+    assert any(p == "mesh" and "solve.max_cells" in m for p, m in outcome(raw))
+
+
+@pytest.mark.slow
+def test_wf12_a_sliver():
+    """The file of WF2 that had filled the memory: a corner of a hundredth of a degree, 100 m long."""
+    raw = coarse("hot_bracket", 3)
+    raw["part"]["outline"]["points"][1][0], raw["mesh"]["size"] = 1e5, 1e5
+    assert outcome(raw) == [("part", "the sides cannot be made edges of the triangulation; the drawing is nearly degenerate")]

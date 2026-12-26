@@ -79,7 +79,7 @@ from toporlogy.fem.mesh.heat_model import HeatModel
 from toporlogy.fem.mesh.kernels import DegenerateElementError, InvertedElementError
 from toporlogy.fem.mesh.mesh import Mesh, box, rectangle
 from toporlogy.fem.mesh.model import Elastic, ElasticModel, ModelError, OnMesh, cut_open, interface_facets
-from toporlogy.fem.mesh.planar import SizeField, mesh_outline
+from toporlogy.fem.mesh.planar import SizeField, TooManyCells, mesh_outline
 from toporlogy.fem.mesh.solid import SweepLayer, extrude, joined, revolve
 from toporlogy.fem.mesh.stuffing import tetrahedra
 
@@ -174,8 +174,8 @@ _SOURCE = _table(_p("value", None, _ANY, "power/length^3"), _p("field", None, _T
 
 _MESH = _table(_p("size", None, POSITIVE, _L), _p("element", None, _TEXT),
                _p("near", None, Table(POSITIVE, "size"), _L),
-               _p("growth", 0.3, POSITIVE), _p("arc", None, Number(above=0.0, most=120.0)),
-               _p("layers", 2.0, Number(least=0.0)), _p("min_angle", 28.0, Number(least=0.0, most=33.0)))
+               _p("growth", 0.3, POSITIVE), _p("arc", None, Number(least=0.5, most=120.0)),
+               _p("layers", 2.0, Number(least=0.0, most=100.0)), _p("min_angle", 28.0, Number(least=0.0, most=33.0)))
 _MATERIAL = _table(_p("E", None, POSITIVE, _P), _p("nu", None, Number(above=-1.0, below=0.5)),
                    _p("rho", 0.0, _NOT_NEGATIVE, "mass/length^3"), _p("alpha", 0.0, _ANY, "1/temperature"),
                    _p("yield", None, POSITIVE, _P), _p("k", None, POSITIVE, "power/length/temperature"))
@@ -250,9 +250,17 @@ class _Part:
     def path(self) -> str:
         return f"parts.{self.name}" if self.name else "part"
 
-    def expected_cells(self) -> float:
-        """About how many cells of the size in the file fill the part; finer cells near sides are not counted."""
-        s, element, h = self.spec, self.mesh["element"], self.mesh["size"]
+    @property
+    def _swept(self) -> float:
+        """Cells of the part for one cell of its drawing."""
+        s = self.spec
+        rows = sum(v["n"] for v in s["layers"]) if s.get("layers") else s.get("n", 1)
+        return rows * (3.0 if self.mesh["element"] in ("T4", "T10") else 1.0)
+
+    def expected_cells(self, size: float | None = None) -> float:
+        """About how many cells of this size (default that of the file) fill the part; finer cells near sides are not
+        counted."""
+        s, element, h = self.spec, self.mesh["element"], size or self.mesh["size"]
         if self.file is not None:
             return self.file.n_cells
         if s["type"] in ("rectangle", "box"):
@@ -262,11 +270,10 @@ class _Part:
             X = lo + (np.indices((24, 24, 24)).reshape(3, -1).T + 0.5) / 24.0 * (hi - lo)
             return 13.0 * float(np.prod((hi - lo) / h)) * float(np.mean(np.asarray(self.shape.sdf(X)) < 0.0))
         assert self.outline is not None
-        rows = sum(v["n"] for v in s["layers"]) if s.get("layers") else s.get("n", 1)
-        return self.outline.area / h ** 2 * (1.8 if element in ("Q4", "Q9", "H8") else 2.2) * rows * (
-            3.0 if element in ("T4", "T10") else 1.0)
+        return self.outline.area / h ** 2 * (1.8 if element in ("Q4", "Q9", "H8") else 2.2) * self._swept
 
-    def make(self, size: Any) -> Mesh:
+    def make(self, size: Any, most: float) -> Mesh:
+        """The mesh, with at most ``most`` cells (:class:`~toporlogy.fem.mesh.planar.TooManyCells`)."""
         s, m = self.spec, self.mesh
         kind, element = s["type"], m["element"]
         if kind == "file":
@@ -287,12 +294,14 @@ class _Part:
         else:
             h = min(float(size), own)
         if kind == "solid":
+            if self.expected_cells(h) > 1.5 * most:                                              # it is an estimate
+                raise TooManyCells(most, "larger cells help")
             return tetrahedra(self.shape, h, element, named=self.faces or None, sharp=s["sharp"],
                               bounds=None if s["bounds"] is None else tuple(s["bounds"]))
         assert self.outline is not None
         plane = {"T10": "T6", "T4": "T3", "H8": "Q4"}.get(element, element)
         flat = mesh_outline(self.outline, h, plane, near=m["near"], growth=m["growth"], arc=m["arc"],
-                            layers=m["layers"], min_angle=m["min_angle"])
+                            layers=m["layers"], min_angle=m["min_angle"], most=most / self._swept)
         if kind == "drawing":
             return flat
         if kind == "revolved":
@@ -341,7 +350,11 @@ class Analysis:
         whole: Mesh | None = None
         for p in self.parts:
             try:
-                m = p.make(size)
+                m = p.make(size, self.spec["solve"]["max_cells"])
+            except TooManyCells as e:
+                if size != self.size:                                          # a round of the refinement deals with it
+                    raise
+                raise MeshProblem(f"{e}. If they are wanted, raise solve.max_cells", "mesh") from e
             except (ValueError, OverflowError, FloatingPointError) as e:
                 raise MeshProblem(str(e), p.path) from e
             if p.name:

@@ -110,8 +110,8 @@ inside a drawing.
 
 | Type | Keys | |
 |---|---|---|
-| `stress` | **stress**, **upper**, safety = 1.0, where, region, cases | `von_mises`, `max_principal`, `min_principal` or a component; `where` or `region` leave out places where the stress has no finite value |
-| `displacement` | **displacement**, **upper**, safety = 1.0, where, cases | `size`, `x`, `y` or `z` |
+| `stress` | **stress**, **upper**, safety = 1.0, where, region, cases | `von_mises`, `max_principal` (the largest tension), `min_principal` (the largest compression) or a component (its magnitude); `where` or `region` leave out places where the stress has no finite value |
+| `displacement` | **displacement**, **upper**, safety = 1.0, where, cases | `size`, `x`, `y` or `z` (their magnitude) |
 | `frequency` | **frequency**, **lower** | number of the mode and its lowest allowed frequency |
 | `temperature` | **temperature**, upper, lower, where | `max`, `min` or `mean` |
 

@@ -33,7 +33,7 @@ import scipy.sparse as sp
 from toporlogy.fem.mesh import kernels as kn
 from toporlogy.fem.mesh.mesh import Mesh
 from toporlogy.fem.mesh.model import ElasticModel, ModelError, ModelSolution
-from toporlogy.fem.mesh.planar import SizeField
+from toporlogy.fem.mesh.planar import SizeField, TooManyCells
 from toporlogy.fem.mesh.quadrature import QuadratureRule, rule
 from toporlogy.fem.mesh.reference import get
 from toporlogy.references import cite
@@ -402,12 +402,20 @@ def adapt(mesher: Callable[[Any], Mesh], setup: Callable[[Mesh], ElasticModel], 
     cells, one = np.ones(1), float(size)
     for turn in range(rounds):
         try:
-            mesh = mesher(ask)
-        except (TypeError, ValueError):
-            if turn != 1 or not isinstance(ask, SizeField):
+            try:
+                mesh = mesher(ask)
+            except TooManyCells:
                 raise
-            uniform = True
-            mesh = mesher(one)
+            except (TypeError, ValueError):
+                if turn != 1 or not isinstance(ask, SizeField):
+                    raise
+                uniform = True
+                mesh = mesher(one)
+        except TooManyCells as e:
+            if solution is None:
+                raise
+            notes.append(f"stopped at {steps[-1].cells} cells: the next mesh {e}")
+            break
         if mesh.n_cells > max_cells and solution is not None:
             notes.append(f"stopped at {steps[-1].cells} cells: the next mesh would have {mesh.n_cells}, more than "
                          f"{max_cells}")

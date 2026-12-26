@@ -36,7 +36,14 @@ from toporlogy.fem.mesh.mesh import Mesh
 from toporlogy.fem.mesh.reference import get
 from toporlogy.references import cite
 
-__all__ = ["MeshingError", "SizeField", "mesh_outline", "quadratic", "quadrilaterals"]
+__all__ = ["TooManyCells", "MeshingError", "SizeField", "mesh_outline", "quadratic", "quadrilaterals"]
+
+
+class TooManyCells(ValueError):
+    """The sizes ask for more cells than allowed; raised before the memory for them is taken."""
+
+    def __init__(self, most: float, hint: str = "") -> None:
+        super().__init__(f"asks for more than {most:.6g} cells" + (f"; {hint}" if hint else ""))
 
 
 class MeshingError(ValueError):
@@ -121,8 +128,8 @@ def _limited(P: np.ndarray, h: np.ndarray, growth: float) -> np.ndarray:
     return np.asarray(dijkstra(G.maximum(G.T), directed=False, indices=n)[:n])
 
 
-def _outline_field(o: Outline, size: Any, growth: float, near: Mapping[str, float], arc: float, layers: float
-                   ) -> SizeField:
+def _outline_field(o: Outline, size: Any, growth: float, near: Mapping[str, float], arc: float, layers: float,
+                   most: float) -> SizeField:
     known = {s.name for s in o.sides} | set(o.points)
     for name in near:
         if name not in known:
@@ -136,6 +143,9 @@ def _outline_field(o: Outline, size: Any, growth: float, near: Mapping[str, floa
         for p in s.pieces:                                                           # a curve: each arc its own size
             want = min(whole, p.radius * min(arc, s.sweep)) if p.centre is not None else whole
             if want < own * (1 - 1e-12):
+                if p.length > most * want:
+                    raise TooManyCells(most, f"the cells at the side {s.name!r} have {want / own:.1e} of the size "
+                                             "inside")
                 X = p.at(np.linspace(0.0, 1.0, 1 + max(1, int(np.ceil(2.0 * p.length / want)))))
                 P.append(X)
                 h.append(np.full(len(X), want))
@@ -209,7 +219,8 @@ class _State:
       note="Delaunay refinement in rounds of independent points; patch-centre smoothing")
 def mesh_outline(outline: Outline, size: float | Callable[[np.ndarray], np.ndarray], element: str = "T3",
                  near: Mapping[str, float] | None = None, growth: float = 0.3, arc: float | None = None,
-                 layers: float = 2.0, min_angle: float = 28.0, smooth: int = 5, rounds: int = 80) -> Mesh:
+                 layers: float = 2.0, min_angle: float = 28.0, smooth: int = 5, rounds: int = 80,
+                 most: float = 5e6) -> Mesh:
     """Mesh of ``outline`` (module notes) with cells ``T3``, ``T6``, ``Q4`` or ``Q9``.
 
     Parameters
@@ -224,6 +235,8 @@ def mesh_outline(outline: Outline, size: float | Callable[[np.ndarray], np.ndarr
         Edges across the thickness of a wall, at least about this many (0: the size alone decides).
     min_angle : float
         Smallest angle of the triangles in degrees, at most 33.
+    most : float
+        Raise :class:`TooManyCells` when the mesh would have more cells than this (default five million).
     """
     if element not in ("T3", "T6", "Q4", "Q9"):
         raise ValueError(f"element T3, T6, Q4 or Q9, got {element!r}")
@@ -239,19 +252,20 @@ def mesh_outline(outline: Outline, size: float | Callable[[np.ndarray], np.ndarr
     unit, lo, scale = _unit(outline)
     top: Any = ((lambda X: k * np.asarray(size(lo + scale * X)) / scale) if callable(size)
                 else _rounded(k * size / scale))
+    triangles = most / (3.0 if quads else 1.0)
     h = _outline_field(unit, top, growth, {n: _rounded(k * v / scale) for n, v in (near or {}).items()}, arc_rad,
-                       layers / k)
-    s = _divide(unit, h, arc_rad)
+                       layers / k, triangles)
+    s = _divide(unit, h, arc_rad, triangles)
     s.lo, s.scale = lo, scale
-    s.X = np.vstack([s.X, _lattice(unit, s, h, top)])
+    s.X = np.vstack([s.X, _lattice(unit, s, h, top, triangles)])
     s.fixed = np.concatenate([s.fixed, np.zeros(len(s.X) - len(s.fixed), bool)])
-    _refine(unit, s, h, min(min_angle, 20.0), rounds)
+    _refine(unit, s, h, min(min_angle, 20.0), rounds, triangles)
     for _ in range(int(smooth)):
         tri, _ = _triangulate(unit, s)
         if _patch_centres(s, tri, h) < 0.05:
             break
     for _ in range(6):
-        tri, lab = _refine(unit, s, h, min_angle, rounds)
+        tri, lab = _refine(unit, s, h, min_angle, rounds, triangles)
         mesh, ends, on_arc = _to_mesh(outline, _placed(outline, s), tri, lab, "T6" if curved else "T3")
         folded = _folded(mesh) if curved else np.zeros(0, np.int64)
         if not len(folded):
@@ -312,7 +326,7 @@ def _placed(o: Outline, s: _State) -> _State:
     return replace(s, X=X, sides=o.sides, lo=np.zeros(2), scale=1.0)
 
 
-def _divide(o: Outline, h: SizeField, arc: float) -> _State:
+def _divide(o: Outline, h: SizeField, arc: float, most: float) -> _State:
     """The sides cut to the size field; corners and named points first."""
     X: list[np.ndarray] = []
     ends: list[np.ndarray] = []
@@ -322,12 +336,14 @@ def _divide(o: Outline, h: SizeField, arc: float) -> _State:
     for loop in o.loops:
         first = count
         for i, s in enumerate(loop.sides):
-            q, rate = _sampled(s, h)
+            q, rate = _sampled(s, h, most)
             step = np.diff(q)
             total = np.concatenate([[0.0], np.cumsum((rate[1:] + rate[:-1]) / 2.0 * step)])
             n = max(1, int(np.ceil(total[-1] - 1e-6)))
             if s.curved:
                 n = max(n, int(np.ceil(s.sweep / arc - 1e-9)))
+            if count + n > most:
+                raise TooManyCells(most, "larger cells on the arcs or at the sides help")
             goal = np.linspace(0.0, total[-1], n + 1)                    # the rate is linear in between: a quadratic
             j = np.clip(np.searchsorted(total, goal, side="right") - 1, 0, len(step) - 1)
             slope = (rate[j + 1] - rate[j]) / (2.0 * step[j])
@@ -359,7 +375,7 @@ def _divide(o: Outline, h: SizeField, arc: float) -> _State:
     return st
 
 
-def _sampled(s: Side, h: SizeField) -> tuple[np.ndarray, np.ndarray]:
+def _sampled(s: Side, h: SizeField, most: float) -> tuple[np.ndarray, np.ndarray]:
     """Parameters along a side, at least ten to a cell, and cells per unit of the parameter there."""
     q = np.linspace(0.0, 1.0, 33)
     v = h(s.at(q))
@@ -367,12 +383,14 @@ def _sampled(s: Side, h: SizeField) -> tuple[np.ndarray, np.ndarray]:
         cut = np.flatnonzero(np.diff(q) * s.length > 0.1 * np.minimum(v[1:], v[:-1]))
         if not len(cut):
             break
+        if len(q) > 20.0 * most:
+            raise TooManyCells(most, "larger cells at the sides help")
         mid = (q[cut] + q[cut + 1]) / 2.0
         q, v = np.insert(q, cut + 1, mid), np.insert(v, cut + 1, h(s.at(mid)))
     return q, s.length / v
 
 
-def _lattice(o: Outline, s: _State, h: SizeField, top: Any) -> np.ndarray:
+def _lattice(o: Outline, s: _State, h: SizeField, top: Any, most: float) -> np.ndarray:
     """Points of a triangular lattice where the size field is (nearly) constant at its largest value."""
     if callable(top):
         return np.zeros((0, 2))
@@ -386,6 +404,8 @@ def _lattice(o: Outline, s: _State, h: SizeField, top: Any) -> np.ndarray:
     pad = np.array([(hi[0] - lo[0]) - (nx - 2) * d, (hi[1] - lo[1]) - (ny - 2) * d * np.sqrt(0.75)]) / 2.0
     P = lo + pad + np.stack([(i + 0.5 * (j % 2)) * d, j * d * np.sqrt(0.75)], axis=-1).reshape(-1, 2)
     P = P[_labelled(o, P)]
+    if 2 * len(P) > most:
+        raise TooManyCells(most, "larger cells help")
     P = P[h(P) > 0.9 * d]
     if not len(P):
         return P
@@ -402,6 +422,7 @@ def _labelled(o: Outline, X: np.ndarray) -> np.ndarray:
 def _triangulate(o: Outline, s: _State) -> tuple[np.ndarray, np.ndarray]:
     """Triangles in the part (counter-clockwise) and the number of the boundary around them; sides that Qhull does not
     show as edges are halved until all of them are there."""
+    many = 8 * len(s.ends) + 1000                                       # so far nothing sensible needed twice as many
     for _ in range(60):
         tri = Delaunay(s.X)
         T = tri.simplices.astype(np.int64)
@@ -412,6 +433,8 @@ def _triangulate(o: Outline, s: _State) -> tuple[np.ndarray, np.ndarray]:
         wall_code = wall[:, 0] * n + wall[:, 1]
         missing = ~np.isin(wall_code, code)
         if missing.any():
+            if len(s.ends) > many:
+                break
             _halve(s, np.flatnonzero(missing))
             continue
         nb = tri.neighbors
@@ -505,7 +528,8 @@ def _encroached(s: _State, P: np.ndarray, own: bool) -> np.ndarray:
                      np.fromiter((i for v in hits for i in v), int, int(n.sum()))], axis=1)
 
 
-def _refine(o: Outline, s: _State, h: SizeField, min_angle: float, rounds: int) -> tuple[np.ndarray, np.ndarray]:
+def _refine(o: Outline, s: _State, h: SizeField, min_angle: float, rounds: int, most: float
+            ) -> tuple[np.ndarray, np.ndarray]:
     """Rounds of Delaunay refinement until no side is encroached and no triangle is too large or too thin."""
     sin_min = np.sin(np.radians(min_angle))
     for _ in range(rounds):
@@ -513,6 +537,8 @@ def _refine(o: Outline, s: _State, h: SizeField, min_angle: float, rounds: int) 
             bad = _encroached(s, s.X, own=True)
             if not len(bad):
                 break
+            if 2 * len(s.X) > most + 1000:
+                raise TooManyCells(most, "larger cells at the sides, or a larger growth, help")
             _halve(s, bad[:, 0])
         T, lab = _triangulate(o, s)
         V = s.X[T]
@@ -542,6 +568,8 @@ def _refine(o: Outline, s: _State, h: SizeField, min_angle: float, rounds: int) 
             cc = cc[((cc > lo) & (cc < hi)).all(axis=1)]
             s.X = np.vstack([s.X, cc])
             s.fixed = np.concatenate([s.fixed, np.zeros(len(cc), bool)])
+        if 2 * len(s.X) > most + 1000:
+            raise TooManyCells(most, "larger cells at the sides, or a larger growth, help")
     x = s.lo + s.scale * V[todo[0]].mean(axis=0)
     raise MeshingError(f"{len(todo)} triangle(s) are still too thin or too large after {rounds} rounds, the first at "
                        f"({x[0]:.4g}, {x[1]:.4g}); a smaller min_angle than {min_angle:g} may help")

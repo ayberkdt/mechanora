@@ -1,7 +1,7 @@
 """Command line: ``python -m toporlogy <command>``.
 
-Commands: ``run``, ``validate``, ``show``, ``report``, ``compare``, ``list``, ``explore``, ``materials``, ``bench``
-(``python -m toporlogy <command> -h``).
+Commands: ``run``, ``validate``, ``show``, ``report``, ``compare``, ``list``, ``explore``, ``materials``, ``bench``,
+``evidence`` and, for a part instead of a study, ``analyse`` (``python -m toporlogy <command> -h``).
 Exit codes: 0 = ok; 1 = run finished but not converged, a constraint violated or unverified, an objective unverified
 or a post step failed (connectivity verdict FAIL, manufacturing checks); 2 = config or input error (incl.
 boundary-condition check errors).
@@ -30,7 +30,7 @@ from toporlogy.configuration.schema import STATUS_OK
 from toporlogy.core.domain import is_grid
 from toporlogy.execution.runner import run_history_setup, run_setup
 from toporlogy.core.verdict import PASS, RETURNED_DESIGN, UNVERIFIED
-from toporlogy.execution.runs import read_run, write_sweep_csv
+from toporlogy.execution.runs import new_folder, read_run, write_sweep_csv
 
 __all__ = ["main"]
 
@@ -184,13 +184,7 @@ class Progress:
 
 
 def _default_folder(cfg: dict[str, Any], suffix: str = "") -> Path:
-    name = "".join(ch if ch.isalnum() or ch in "._-" else "-" for ch in cfg["name"]) or "study"
-    base = Path(cfg["output"]["folder"]) / f"{time.strftime('%Y%m%d-%H%M%S')}_{name}{suffix}"
-    p, k = base, 2
-    while p.exists():
-        p = base.with_name(f"{base.name}-{k}")
-        k += 1
-    return p
+    return new_folder(cfg["output"]["folder"], cfg["name"] or "study", suffix)
 
 
 def _write_manifest(path: Path, manifest: dict[str, Any]) -> None:

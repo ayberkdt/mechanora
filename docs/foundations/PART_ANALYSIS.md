@@ -12,7 +12,7 @@ Status of 26 December 2026. Before, the library could analyse regular grids and 
 | Steady heat, and its temperatures as a load | `fem/mesh/heat_model.py` | [GA9](prereg/GA9_heat_and_fields.md) |
 | Smooth stresses, estimated error, refinement | `fem/mesh/recovery.py` | [GA5](prereg/GA5_error_and_adaptivity.md) |
 | Large systems | `solvers/amg.py`, `fem/mesh/iterative.py` | [GA6](prereg/GA6_multigrid.md) |
-| File, command, page | `configuration/analysis.py`, `execution/analyse.py` | [GA7](prereg/GA7_analysis_file.md) |
+| File, command, page | `configuration/analysis.py`, `configuration/values.py`, `execution/analyse.py` | [GA7](prereg/GA7_analysis_file.md), [GA14](prereg/GA14_wrong_files.md) |
 | Evidence: claims for YKN, theories, what a calculation rests on | `configuration/ykn_contracts.py`, `science/` | [GA11](prereg/GA11_ykn.md) |
 
 ## Checked against
@@ -34,6 +34,7 @@ Kept here because each of these had passed the checks that came before it.
 * The error estimate of thin parts with one layer of cells was 4 to 10 times too large (GA7).
 * The same drawing had another mesh in metres than in millimetres, first for straight sides (GA7), then again for curves (GA13).
 * The rule for four-node faces in a tie was not exact (GA13).
+* One file in ten with a single mistake in it ended in an exception from somewhere inside, a missing support among them; a limit on the largest tension failed under pure compression (GA14).
 
 ## Limits
 
