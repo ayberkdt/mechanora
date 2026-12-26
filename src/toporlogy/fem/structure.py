@@ -36,8 +36,8 @@ from toporlogy.core.digest import digest
 from toporlogy.fem.mechanisms import MechanismError
 from toporlogy.fem.mesh.assembly import Pattern
 from toporlogy.fem.mesh.constraints import LinearConstraints, Reduction
-from toporlogy.fem.mesh.linear import Factorization
 from toporlogy.solvers.diagnostics import symmetric_pivots
+from toporlogy.solvers.linear_system import solve_linear
 
 __all__ = ["KINDS", "GridStructure", "LinearStructure", "MatrixStructure", "ShellStructure", "StaticSolution",
            "Unknowns", "check_structure", "free_motions", "motions_of_the_whole", "resultant", "static_solution"]
@@ -260,9 +260,11 @@ def _in_words(groups: Sequence[Unknowns], v: np.ndarray) -> str:
     return f"{worst.quantity} {worst.components[c]} at ({at}){' of ' + worst.owner if worst.owner else ''}"
 
 
-def static_solution(s: LinearStructure) -> StaticSolution:
+def static_solution(s: LinearStructure, method: str = "auto") -> StaticSolution:
     """All load cases of a structure. A structure that can still move is refused
-    (:class:`~toporlogy.fem.mechanisms.MechanismError`)."""
+    (:class:`~toporlogy.fem.mechanisms.MechanismError`), and so is an answer that is not exact enough
+    (:class:`~toporlogy.solvers.linear_system.NotSolved`). ``method``: that of
+    :class:`~toporlogy.solvers.linear_system.LinearSolver`, whose report is ``info["solve"]``."""
     if s.kind not in KINDS:
         raise ValueError(f"kind of a structure: {' | '.join(KINDS)}, got {s.kind!r}")
     names, F = s.loads()
@@ -272,12 +274,14 @@ def static_solution(s: LinearStructure) -> StaticSolution:
     _held(s, red)
     K = sp.csr_matrix(s.stiffness())
     fr = red.reduce_load(K, F)
-    z = Factorization(red.reduce_matrix(K), s.kind).solve(fr).reshape(fr.shape) if len(red.masters) else \
-        np.zeros((0, F.shape[1]))
+    z: np.ndarray = np.zeros((0, F.shape[1]))
+    info: dict[str, Any] = {"unknowns": len(red.masters), "solve": None}
+    if len(red.masters):
+        answer = solve_linear(red.reduce_matrix(K), fr, s.kind, method)
+        z, info["solve"] = answer.x.reshape(fr.shape), answer.report
     U = red.expand(z)
     U = np.broadcast_to(U if U.ndim == 2 else U[:, None], F.shape).copy()
-    return StaticSolution(s.unknowns(), tuple(names), U, F, np.asarray(K @ U) - F, red, s.fingerprint(),
-                          {"unknowns": len(red.masters)})
+    return StaticSolution(s.unknowns(), tuple(names), U, F, np.asarray(K @ U) - F, red, s.fingerprint(), info)
 
 
 # ----------------------------------------------------------------------------------------------- the adapters

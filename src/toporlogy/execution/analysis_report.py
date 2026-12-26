@@ -344,7 +344,8 @@ def _model(o: Outcome) -> str:
         f"{sign} = {v[key]:g}" for sign, key in (("E", "E"), ("ν", "nu"), ("ρ", "rho"), ("α", "alpha"), ("k", "k"))
         if v.get(key) is not None and (v[key] or key in ("E", "nu"))) for k, v in a.spec["materials"].items())
     solver = r.get("solver", {})
-    how = solver.get("method", "–") + (f", {solver['iterations']} iterations" if "iterations" in solver else "")
+    how = solver.get("method", "–") + (f", {solver['iterations']} iterations" if "iterations" in solver else "") + (
+        f", backward error {solver['backward_error']:.0e}" if "backward_error" in solver else "")
     rows = [["mesh", f"{m['cells']} cells {m['element']}, {m['nodes']} nodes, {m['unknowns']} unknowns"],
             ["material", _e(mats)], ["solver", _e(how)], ["units", _e(unit)],
             ["kind", "plane " + a.spec["plane"] + f", thickness {a.spec['thickness']:g}" if a.dim == 2 else "solid"],

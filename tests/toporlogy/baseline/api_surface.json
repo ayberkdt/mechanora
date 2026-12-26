@@ -7269,7 +7269,7 @@
   "free_motions": "free_motions(s,reduction,tol)",
   "motions_of_the_whole": "motions_of_the_whole(groups,about)",
   "resultant": "resultant(groups,f,about)",
-  "static_solution": "static_solution(s)"
+  "static_solution": "static_solution(s,method)"
  },
  "toporlogy.fem.tensor_elastic": {
   "TENSOR_ELEMENTS": "<dict>",
@@ -10700,6 +10700,7 @@
   "krylov_solve": "krylov_solve(A,b,method,structure,M,rtol,maxiter,x0)",
   "solve_report": "solve_report(A,x,b,condition,reference)",
   "solve_with_gauge": "solve_with_gauge(A,b,N,rtol)",
+  "symmetric_factor": "symmetric_factor(A)",
   "symmetric_pivots": "symmetric_pivots(A)",
   "tangent_check": "tangent_check(force,K,x,directions,steps,size,seed)"
  },
@@ -10950,6 +10951,55 @@
   "imperfection_study": "imperfection_study(problem,phi,lam_cr,amplitude,settings,spectrum,lam_stop,stop,refine)",
   "mode_amplitude": "mode_amplitude(path,phi)",
   "southwell": "southwell(lam,delta,window)"
+ },
+ "toporlogy.solvers.linear_system": {
+  "CLASSES": "<tuple>",
+  "CORRECTIONS": "<int>",
+  "DIRECT_MAX": "<int>",
+  "DIRECT_TOL": "<float>",
+  "ITERATIVE_TOL": "<float>",
+  "LinearReport": {
+   "attrs": [
+    "backward_error",
+    "condition",
+    "factor_nnz",
+    "iterations",
+    "null_space",
+    "ok",
+    "preconditioner",
+    "reason",
+    "residual",
+    "restarts",
+    "setup_s",
+    "solve_s",
+    "tolerance",
+    "work_bytes"
+   ],
+   "class": "LinearReport"
+  },
+  "LinearSolution": {
+   "attrs": [
+    "x"
+   ],
+   "class": "LinearSolution"
+  },
+  "LinearSolver": {
+   "attrs": [
+    "adjoint",
+    "solve"
+   ],
+   "class": "LinearSolver"
+  },
+  "NotSolved": {
+   "attrs": [],
+   "class": "NotSolved"
+  },
+  "ROUTES": "<dict>",
+  "STATUSES": "<tuple>",
+  "common_report": "common_report(result,A,b,x,kind,tolerance)",
+  "equilibrated": "equilibrated(A,symmetric,rounds)",
+  "flexible_gmres": "flexible_gmres(A,b,M,rtol,restart,max_iterations,x0)",
+  "solve_linear": "solve_linear(A,b,kind,method,options)"
  },
  "toporlogy.solvers.mode_identity": {
   "Followed": {

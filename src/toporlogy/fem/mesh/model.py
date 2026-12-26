@@ -53,6 +53,7 @@ from toporlogy.fem.mesh.problem import ElasticProblem, rigid_modes
 from toporlogy.fem.mesh.reference import get
 from toporlogy.fem.structure import Unknowns, resultant
 from toporlogy.solvers.amg import IterationError
+from toporlogy.solvers.linear_system import common_report
 
 __all__ = ["Elastic", "ElasticModel", "ModelError", "ModelSolution", "OnMesh", "cut_open", "interface_facets"]
 
@@ -829,7 +830,8 @@ class ElasticModel(OnMesh):
                 z, report = solve_with_multigrid(self.mesh, K, f, red.masters, self._following(red), self._rigid(),
                                                  max_iterations=400 if method == "iterative" else 150)
                 return z, {"method": "iterative", "unknowns": n, "iterations": report.iterations,
-                           "residual": report.residual, "levels": report.levels, "report": report}
+                           "residual": report.residual, "levels": report.levels, "report": report,
+                           "solve": common_report(report, K, f, z, "spd")}
             except IterationError as e:
                 if method == "iterative":
                     raise
@@ -839,7 +841,8 @@ class ElasticModel(OnMesh):
             fact = Factorization(K, "spd") if self.springs_K else self.problem.factorize(self.problem.K, red.masters)
         else:
             fact = Factorization(K, "spd")
-        return fact.solve(f).reshape(f.shape), {"method": "direct", "unknowns": n, **note}
+        z = fact.solve(f).reshape(f.shape)
+        return z, {"method": "direct", "unknowns": n, **note, "solve": common_report(fact, K, f, z, "spd")}
 
     def _rigid(self) -> np.ndarray:
         """(n_total, 3 or 6) rigid motions of the whole model about the middle of the mesh, reference points included.

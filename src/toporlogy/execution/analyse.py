@@ -164,7 +164,9 @@ class Outcome:
             "cases": {}, "results": [], "limits": [], "frequencies": []}
         largest: dict[str, tuple[float, Any]] = {}
         if s is not None:
-            out["solver"] = {k: v for k, v in s.info.items() if k != "report"}
+            out["solver"] = {k: v for k, v in s.info.items() if k not in ("report", "solve")}
+            if s.info.get("solve") is not None:
+                out["solver"].update(status=s.info["solve"].status, backward_error=s.info["solve"].backward_error)
             for case in s.names:
                 r = self.recovered(case)
                 top, place = r.largest()
