@@ -161,7 +161,7 @@ inside a drawing.
 | Section | Keys | |
 |---|---|---|
 | `mesh` | size, element, near, growth = 0.3, arc, layers = 2.0, min_angle = 28.0 | `size` of the cells; `element`: T3, T6, Q4, Q9 in the plane, T4, T10, H8 in space; `near: {side: size}`: finer there; `growth`: how fast cells become larger away from it; `arc`: largest angle of a cell on an arc in degrees; `layers` of cells through a thin wall; smallest angle of the triangles |
-| `material` | E, nu, rho, alpha, yield, k, law, strength | Young's modulus, Poisson's ratio, density, thermal expansion, yield stress (only compared with the result, or where the `law` yields), conductivity; several: `materials: {region: {…}}` |
+| `material` | E, nu, rho, alpha, yield, k, law, strength, catalog, at, basis = A | Young's modulus, Poisson's ratio, density, thermal expansion, yield stress (only compared with the result, or where the `law` yields), conductivity; several: `materials: {region: {…}}`. `catalog: al_6061_t6` takes them from a record with sources (`python -m toporlogy materials`), `at: 77 K` those that are known at that temperature, `basis: B` the B-basis strengths |
 | `strength` | tension, compression, basis | of a material: `tension` and `compression` where it fails, both positive; `basis` in words (tabulated minimum, mean of tests, …) is repeated in the report |
 | `points` | **where**, at, rigid = True | `points: {name: {where: face, at: [x, y, z]}}` carries loads and supports; with `rigid: false` the face may deform and the point follows in the mean |
 | `heat` | boundaries, source, reference | see above; `reference`: the temperature without stress |

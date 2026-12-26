@@ -427,6 +427,24 @@ def _deviation(r: Mapping[str, Any]) -> str:
         "deviations and stresses from its making are not in it; another shape can carry less.</p>")
 
 
+def _records(r: Mapping[str, Any]) -> str:
+    """Materials of the catalogue: every number with its source."""
+    out = []
+    for region, v in r.get("records", {}).items():
+        rows = [[_e(q["property"]), f"{q['value']:.6g} {_e(q['unit'] if q['unit'] != '1' else '')}", _e(q["source"])]
+                for q in v["values"].values()]
+        gone = "; ".join(f"{k}: {why}" for k, why in v["left out"].items())
+        at = "at room temperature" if v["at"] is None else f"at {v['at']:g} K"
+        out.append(f"<p><b>{_e(region)}</b>: {_e(v['name'])} ({_e(v['id'])}), {_e(v['condition'])}, {at}</p>"
+                   + _table(["property", "value", "source"], rows, (1,))
+                   + (f"<p class=dim>Left out: {_e(gone)}.</p>" if gone else ""))
+    if not out:
+        return ""
+    return _card("Material data", "".join(out) + "<p class=dim>A basis: 99 % of the material is at least as strong, "
+                 "with 95 % confidence; B basis: 90 %. Taken from the sources that are named, not from tests of this "
+                 "material; not for the substantiation of airworthiness.</p>")
+
+
 def _buckling(b: Mapping[str, Any]) -> str:
     """The factors of one load case."""
     title = f"Buckling under {b['case']}" + (f" with {b['held']} acting all the time" if b["held"] else "")
@@ -570,7 +588,7 @@ def write_analysis_report(path: str | Path, o: Outcome) -> Path:
         body.append(_card(f"Natural frequencies{under}", _table(["mode", "frequency", "estimated error"], rows,
                                                                 (0, 1, 2))))
     body += [_buckling(b) for b in r["buckling"]]
-    body += [_results(r), _reactions(r), _refinement(r), _findings(r), _model(o), _evidence(r)]
+    body += [_results(r), _reactions(r), _refinement(r), _findings(r), _model(o), _records(r), _evidence(r)]
     page = ("<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content='width=device-width,"
             f"initial-scale=1'><title>{_e(r['name'])} – analysis</title><style>{_CSS}{_STYLE}</style><main>"
             + "".join(body) + f"</main><script type='application/json' id=data>{data}</script>"

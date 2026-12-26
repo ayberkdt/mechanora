@@ -101,7 +101,9 @@ SAYS: dict[str, dict[str, str]] = {
                 "largest angle of a cell on an arc in degrees; `layers` of cells through a thin wall; smallest angle "
                 "of the triangles",
         "material": "Young's modulus, Poisson's ratio, density, thermal expansion, yield stress (only compared with "
-                    "the result, or where the `law` yields), conductivity; several: `materials: {region: {…}}`",
+                    "the result, or where the `law` yields), conductivity; several: `materials: {region: {…}}`. "
+                    "`catalog: al_6061_t6` takes them from a record with sources (`python -m toporlogy materials`), "
+                    "`at: 77 K` those that are known at that temperature, `basis: B` the B-basis strengths",
         "strength": "of a material: `tension` and `compression` where it fails, both positive; `basis` in words "
                     "(tabulated minimum, mean of tests, …) is repeated in the report",
         "points": "`points: {name: {where: face, at: [x, y, z]}}` carries loads and supports; with `rigid: false` the "

@@ -382,6 +382,14 @@ class Outcome:
             "mesh": {"element": mesh.element, "cells": mesh.n_cells, "nodes": len(mesh.used_nodes()),
                      "unknowns": m.n_total, "regions": list(mesh.regions)},
             "digests": self._digests(), "cases": {}, "results": [], "limits": [], "frequencies": []}
+        if a.spec["records"]:
+            out["records"] = {k or "material": v for k, v in a.spec["records"].items()}
+        for k, v in a.spec["records"].items():
+            gone = [key for key in v["left out"] if a.spec["materials"][k].get(key) in (None, 0.0)]
+            if gone:
+                findings.append(Finding("note", "left_out", f"{k or 'material'}: the record {v['id']} has no value of "
+                                        f"{', '.join(gone)}" + ("" if v["at"] is None else f" at {v['at']:g} K")
+                                        + "; nothing took its place"))
         largest: dict[str, tuple[float, Any]] = {}
         if s is not None:
             out["solver"] = {k: v for k, v in s.info.items() if k not in ("report", "solve")}

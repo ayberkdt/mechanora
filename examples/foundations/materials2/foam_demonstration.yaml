@@ -1,0 +1,18 @@
+# Every number is invented. The card shows how a foam carries its properties without a law: the core of a sandwich.
+schema: 2
+name: demonstration foam core
+date: 2026-12-27
+units: {stress: MPa, temperature: K}
+properties:
+  elastic:
+    E: {value: 70.0, unit: MPa, class: synthetic, reason: "round number of the size of a stiff foam core, no material behind it"}
+    G: {value: 25.0, unit: MPa, class: synthetic, reason: "round number, not calculated from E"}
+  strength:
+    Xt: {value: 1.8, unit: MPa, class: synthetic, reason: "round number, larger than in compression as foams often are"}
+    Xc: {value: 0.9, unit: MPa, class: synthetic, reason: round number}
+    S12: {value: 0.7, unit: MPa, class: synthetic, reason: round number}
+  thermal:
+    rho: {value: 60.0, unit: kg/m^3, class: synthetic, reason: round number}
+    k: {T: [250.0, 300.0, 350.0], values: [0.028, 0.032, 0.037], unit: W/m/K, class: synthetic, reason: round numbers that grow with temperature}
+validity: {temperature: [250.0, 350.0]}
+record: {grade: none, process: none, orientation: none, extrapolation: forbid}

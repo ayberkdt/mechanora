@@ -9,6 +9,7 @@
 | [adr/](adr) | mimari kararlar |
 | [gates/](gates) | kapı değerlendirmeleri: planın istediği kanıt ve bulunan karşılığı, kaçan sınırlar, bilinmeyenler |
 | [CHANGES.md](CHANGES.md) | var olan fonksiyonlarda değişen sayı, girdi ve imzalar |
+| [DELIVERIES.md](DELIVERIES.md) | teslim edilen dilimler: kayıt, ilk koşudan önceki ve sonraki commit, ham kayıt, testler, kaçan sınırlar, karar |
 
 Kıyaslar [science/benchmarks](../../science/benchmarks/README.md) altında dosya olarak duruyor ve `python -m toporlogy benchmarks` ile koşuluyor.
 

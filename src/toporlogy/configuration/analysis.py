@@ -42,6 +42,11 @@ judges these parts, which have a value also beside a sharp corner (:mod:`toporlo
       reference: 293 K                        # the temperature at which the part has no stress
     loads: {hot: [{type: temperature, from: heat}]}
 
+**A material from the catalogue.** ``material: {catalog: al_6061_t6}`` takes E, nu, rho, alpha, k, the yield stress and
+the strength of a record with traceable sources (:mod:`toporlogy.core.material_data`; ``basis: B`` for the B-basis
+strengths), with ``at: 77 K`` those that have a law at that temperature. What the record does not know is left out and
+said, a value that the file gives beside it is refused, and the results repeat every number with its source.
+
 **A history.** Materials that yield or stretch far, and loads that come and go. Every load case gets a course over
 time, results and limits are about the times in ``report``, which take the place of the load cases::
 
@@ -95,6 +100,7 @@ from typing import Any
 import numpy as np
 
 from toporlogy.configuration import units as units_module
+from toporlogy.core.material_data import ENGINEERING_MATERIALS, PROPERTY_UNITS
 from toporlogy.configuration.drawings import POSITIVE, SIDES, read_mapping, read_outline, typed
 from toporlogy.configuration.drawings import param as _p
 from toporlogy.configuration.drawings import param_table as _table
@@ -252,7 +258,8 @@ _MESH = _table(_p("size", None, POSITIVE, _L), _p("element", None, _TEXT),
 _MATERIAL = _table(_p("E", None, POSITIVE, _P), _p("nu", None, Number(above=-1.0, below=0.5)),
                    _p("rho", 0.0, _NOT_NEGATIVE, "mass/length^3"), _p("alpha", 0.0, _ANY, "1/temperature"),
                    _p("yield", None, POSITIVE, _P), _p("k", None, POSITIVE, "power/length/temperature"),
-                   _p("law", None), _p("strength", None))
+                   _p("law", None), _p("strength", None), _p("catalog", None, _TEXT),
+                   _p("at", None, POSITIVE, "temperature"), _p("basis", "A", Word(("A", "B"))))
 _STRENGTH = _table(_p("tension", None, POSITIVE, _P), _p("compression", None, POSITIVE, _P), _p("basis", None, _TEXT))
 _POINT = _table(_p("where"), _p("at", None, _VECTOR, _L), _p("rigid", True, bool))
 _SOLVE = _table(_p("method", "auto", Word(("auto", "direct", "iterative"))), _p("error", None, _SHARE),
@@ -949,12 +956,18 @@ def _rest(raw: Mapping[str, Any], a: Analysis, errors: list[tuple[str, str]], co
         errors.append(("material", "one of material and materials (region → material) is needed"))
         out["materials"] = {}
     elif "material" in raw:
-        out["materials"] = {"": read_mapping(raw["material"], _MATERIAL, "material", errors)}
+        out["materials"] = {"": raw["material"]}
     else:
-        given = section("materials", "region → {E, nu, …}")
-        out["materials"] = {k: read_mapping(v, _MATERIAL, f"materials.{k}", errors) for k, v in given.items()}
-        if not given:
+        out["materials"] = section("materials", "region → {E, nu, …}")
+        if not out["materials"]:
             errors.append(("materials", "expected a mapping region → {E, nu, …}"))
+    out["records"] = {}
+    for k, v in out["materials"].items():
+        path = f"materials.{k}" if k else "material"
+        full, record = _from_catalog(v, path, errors)
+        out["materials"][k] = read_mapping(full, _MATERIAL, path, errors)
+        if record is not None:
+            out["records"][k] = record
     for k, m in out["materials"].items():
         _read_law(m, join(f"materials.{k}" if k else "material", "law"), errors)
         if m and m.get("strength") is not None:
@@ -1131,6 +1144,55 @@ def _asked(v: Mapping[str, Any], key: str, path: str, out: Mapping[str, Any], na
     if v.get("where") is not None and v.get("at") is not None:
         wrong.append((path, "one of where and at"))
     return wrong
+
+
+def _from_catalog(v: Any, path: str, errors: list[tuple[str, str]]) -> tuple[Any, dict[str, Any] | None]:
+    """A material that names a record of :mod:`toporlogy.core.material_data`: the mapping with the numbers of the
+    record in SI units, and what they are and where they come from. Without ``at`` the values at room temperature; with
+    it those that have a law there, and no value of another temperature in place of the others."""
+    if not isinstance(v, Mapping) or v.get("catalog") is None:
+        if isinstance(v, Mapping):
+            errors += [(join(path, k), "belongs to a record: catalog is missing") for k in ("at", "basis") if k in v]
+        return v, None
+    own = {str(k): x for k, x in v.items() if k not in ("catalog", "at", "basis")}
+    name, basis, before = str(v["catalog"]), str(v.get("basis") or "A"), len(errors)
+    if name not in ENGINEERING_MATERIALS:
+        errors.append((join(path, "catalog"), f'no record "{name}"{suggest(name, list(ENGINEERING_MATERIALS))}; '
+                       "python -m toporlogy materials lists them"))
+    if units_module.active() is None:
+        errors.append((join(path, "catalog"), "a record is in SI units; the file needs units, for example "
+                       "{length: mm, force: N}"))
+    T = read_mapping({"at": v["at"]}, {"at": _MATERIAL["at"]}, path, errors).get("at") if v.get("at") is not None \
+        else None
+    if len(errors) > before:
+        return {"E": 1.0, "nu": 0.0, **own}, None                                      # said once, not again below
+    m, left = ENGINEERING_MATERIALS[name], {}
+    values: dict[str, dict[str, Any]] = {}
+    for key, prop in (("E", "E"), ("nu", "nu"), ("rho", "rho"), ("alpha", "alpha"), ("k", "k"),
+                      ("yield", "Fty"), ("strength", "Ftu")):
+        what = prop + ("_B" if basis == "B" and prop in ("Fty", "Ftu") else "")
+        try:
+            value = m.at(what, T)
+        except KeyError:
+            left[key] = "not in the sources read" + (f" for the basis {basis}" if what != prop else "")
+        except ValueError as e:
+            left[key] = str(e).removeprefix(f"{name}.{prop} ").removeprefix(f"{name}: ")
+        else:
+            values[key] = {"property": what, "value": value, "unit": PROPERTY_UNITS[what],
+                           "source": m.source_of(what, T)}
+    errors += [(join(path, k), f"is given by the record {name} already: one source for one value") for k in values
+               if k in own]
+    if "E" in left and "E" not in own:
+        errors.append((join(path, "E"), f"{name}: {left['E']}"))
+    if "nu" in left and "nu" not in own:
+        errors.append((join(path, "nu"), f"{name}: {left['nu']}; give the one you mean"))
+    full = {k: f"{q['value']!r} {q['unit']}" if q["unit"] != "1" else q["value"] for k, q in values.items()}
+    if "strength" in full:
+        full["strength"] = {"tension": full["strength"], "basis": f"{basis}-basis, {values['strength']['source']}"}
+    if len(errors) > before:
+        return {"E": 1.0, "nu": 0.0, **own}, None
+    return {**own, **full}, {"id": name, "name": m.name, "condition": m.condition, "note": m.note, "at": T,
+                             "basis": basis, "values": values, "left out": left}
 
 
 def _read_buckling(given: list[Any], plane: str, cases: list[str], errors: list[tuple[str, str]]
