@@ -42,3 +42,26 @@ Both errors are on the unsafe side: a file would have said that a part carries w
 ## Not here
 
 A projection for large strains (F-bar) and mixed cells for them; T3 and T4 made able to flow; loads beyond the limit load (arc length, T06).
+
+## Result
+
+First run (`docs/olcumler/fd_s04_ilk_kosu.txt`): 44 passed, 5 failed. Final run: 49 passed.
+
+| Failed at first | Why | What was done |
+|---|---|---|
+| LL1 a good solution with a stiff spring | my tolerance: accepted at 1e-7 of the load by the backward error, which is what the rule is for; I had asked for 1e-9 | the test asks for 1e-6, the number of the rule |
+| LL4 T6, Q9, Q4: force still growing | the pull of 0.03 was too short: the force grew by 2.7 % at its end, so it was no limit load yet | pulled to 0.12 in 40 steps; the registered limits stayed |
+| LL5 T6 in plane strain | **a fault of the new code**: where the projection is the identity, the flag "three stresses" was not set | set; the old path keeps its digests |
+
+| ID | Measured | Verdict |
+|---|---|---|
+| LL1 | two unknowns: ends as not converged with 5 % out of balance; tube at 1.3: last state at 1.000, largest residual of an accepted step 8e-11 of the load, displacements of the size of the tube | met |
+| LL2 | T6, Q9, T10: 0.998 to 1.000; T3, Q4, H8: 1.000 to 1.020 | met (known before) |
+| LL3 | all eight go to 1.3, with displacements up to 2e4 times the tube | met (known before) |
+| LL4 | eight cells: Q9 1.013, T6 1.030, Q4 1.042; four cells: 1.024, 1.065, 1.077; growth at the end below 0.05 % | met |
+| LL5 | patch 1e-12; inside displacement of Q4 1.7 and 0.4 % (without the projection 94 and 80 %), Q9 5e-5 and 3e-6 (9 and 0.6 %) | met |
+| LL6 | H8 and Q4 with their full change of volume in CalculiX 5e-7 at most; CalculiX has no cell with this projection, so the projected cells were not compared with another program | met |
+
+**Found by the older tests afterwards.** The stricter rule stopped the heated shells of IP4 (load factor 0), DG3 and DG6 (a blister with a load of 1e-9). Their residual was measured against that load, and until now "rounding" had let it through. The forces that are there without the load, those at the supports included, belong to the measure now. All 29 tests of these shells pass with their old limits.
+
+**State.** A history on a part ends at the limit load and says so. It does not go beyond: arc length is not connected to parts, and there is no trust region (the line search is the only globalization).

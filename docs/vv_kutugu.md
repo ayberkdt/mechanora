@@ -2,7 +2,7 @@
 
 `tests/toporlogy/test_catalog_ledger.py` bu kütüğü toplanan testlerle karşılaştırır: her xfail strict (XPASS koşuyu kırar), kütük toplanan strict xfail listesiyle ve test kaynaklarındaki atlama noktalarıyla birebir aynı. Beklenen başarısızlık PASS sayılmaz; atlanan bir arka ucun testi NOT VERIFIED'dır. Yeniden üretim: `python tests/toporlogy/test_catalog_ledger.py --write`.
 
-Toplam 192 strict xfail (34 tanesi yavaş pakette), 54 atlama noktası.
+Toplam 193 strict xfail (34 tanesi yavaş pakette), 56 atlama noktası.
 
 Risk düzeyleri: **low** ölçüt ya da kontrolün kendisi; kod sonucu başka testle doğrulanmış; **medium** açıklanmamış sayısal fark ya da referans yeniden üretilemiyor; **high** kullanıcıya görünen sessiz kabul (yanlış sonuç üretebilir).
 
@@ -202,6 +202,7 @@ Risk düzeyleri: **low** ölçüt ya da kontrolün kendisi; kod sonucu başka te
 | `test_sections.py::test_tl6_membrane_von_mises_in_the_corner` | pre-registered check failed (wrong claim) | fem.mesh.sections.linearized (CPU) | keskin köşeden başlayan çizgide membran von Mises gerilmesi 2, 0,5 ve 0,05 mm hücrelerle %19 ve %7 değişiyor, istenen %5 ve %2: duvara dik gerilmenin ortalaması köşeye kadar bir integral, mertebesi 0,54 | low | duvar boyunca gerilme ve kayma kuvvetten geliyor ve ağdan bağımsız; geri kalanın belirsizliği ikinci bir integralle gösteriliyor (test_tl6_the_uncertainty_shows_what_is_missing); satır kayıt olarak kalır | docs/foundations/prereg/FD_T01_linear_parts.md | — |
 | `test_crosscheck.py::test_op2_cells_that_are_not_the_same[stress]` | pre-registered check failed (wrong claim) | CalculiX 2.21 (ccx), CPS6 | düzlem gerilmede fark ağla en az 6 kat küçülmeliydi; 0,16, 0,21, 0,24 % kalıyor: CalculiX'in bu hücreleri kalınlığı hisseden katılar | low | karşılaştırma düzlem gerilmeyi eşdeğer sabitlerle düzlem şekil değiştirme olarak aktarıyor (4e-7 içinde aynı); kalınlığın etkisi ayrı testte (test_op2_the_thickness_is_what_its_plane_stress_feels); satır kayıt olarak kalır | docs/foundations/prereg/FD_V03_other_program.md | — |
 | `test_crosscheck.py::test_op5_frequencies[T4-1e-05]` | pre-registered check failed (wrong claim) | CalculiX 2.21 (ccx), C3D4 | T4 frekansları 1e-5 içinde aynı beklenmişti; %3 farklı: CalculiX bu hücrenin kütlesini tek noktayla topluyor | low | aynı sayıda noktayla bütün hücrelerde 5e-7 içinde aynı (test_op5_the_mass_is_the_only_difference); satır kayıt olarak kalır | docs/foundations/prereg/FD_V03_other_program.md | — |
+| `test_part_history.py::test_nh2_newton_converges_quadratically` | pre-registered check failed (wrong claim) | Newton (CPU), T6, Mooney–Rivlin | artık a sonrası artığın 30 a^1,7'nin altında kalması beklenmişti; ilk çift 1,6e-4 → 1,8e-5 üstünde: sabit, kauçuğun hacim ve kayma modülü oranıyla (500) büyüyor | low | teğet ayrı testte farklarla karşılaştırılıyor (test_nh2_the_tangent_of_a_step, en çok 6e-8); sonraki çift 1,8e-5 → 5,8e-12; satır kayıt olarak kalır | docs/foundations/prereg/FD_T02_nonlinear_parts.md | — |
 
 ## 2. Atlama noktaları
 
@@ -261,3 +262,5 @@ Risk düzeyleri: **low** ölçüt ya da kontrolün kendisi; kod sonucu başka te
 | test_axisymmetric.py | `@pytest.mark.skipif(CCX is None, reason="CalculiX (ccx) not installed")` | CalculiX (ccx) | AX7: basınçlı küre aynı üçgenlerle CAX6 | NOT VERIFIED |
 | test_sections.py | `@pytest.mark.skipif(CCX is None, reason="CalculiX (ccx) not installed")` | CalculiX (ccx) | TL7: iç yüzeylerden geçen kuvvet ve moment, aynı T10 ağında | NOT VERIFIED |
 | test_crosscheck.py | `without = pytest.mark.skipif(not HERE, reason="CalculiX (ccx) not installed")` | CalculiX (ccx) | OP1–OP8: aynı parça CalculiX'te, hatalı girdiler, frekanslar, komut | NOT VERIFIED |
+| test_limit_loads.py | `@pytest.mark.parametrize("element", [pytest.param(e, marks=[pytest.mark.calculix, pytest.mark.skipif(CCX is None, reason="CalculiX (ccx) not installed")]) for e in ("H8", "Q4")])` | CalculiX (ccx) | LL6: J2, tam integralli aynı H8 ve Q4 hücreleri, yükleme ve boşaltma | NOT VERIFIED |
+| test_part_history.py | `needs = [pytest.mark.calculix, pytest.mark.skipif(CCX is None, reason="CalculiX (ccx) not installed")]` | CalculiX (ccx) | NH7: aynı hücrelerle akma, büyük yer değiştirme, kauçuk ve otofretaj | NOT VERIFIED |

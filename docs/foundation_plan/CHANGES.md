@@ -34,3 +34,12 @@ Planın kapsamında değişen imza, girdi ve sayılar. Yeni eklenenler burada de
 | T01 | `fem.mesh.model.ModelSolution.energy` | **düzeltme**: aynı durumda ½ E α² ΔT² payı eksikti | aynı |
 | V03 | `execution.calculix` | düzlem şekil değiştirmede düzleme dik gerilme de karşılaştırılıyor | yukarıdaki hatayı üç bileşenle bulamazdı |
 | T01 | `configuration.analysis.Analysis.digest` | **düzeltme**: adı `.nan` olan bir girdi özet hesabını durduruyordu | tam hızlı takım buldu |
+| [S04](../foundations/prereg/FD_S04_limit_loads.md) | `solvers.newton`, `solvers.continuation` | **düzeltme**: geriye dönük hata, yükün 1e-6'sından büyük bir artığı artık bağışlamıyor (`EXCUSED`) | çöküş yükünün ötesinde yer değiştirmeler 1e13 olunca yükün %4–100'ü dengesizken adım "yakınsadı" sayılıyordu; güvensiz yönde |
+| S04 | `fem.mesh.history.HistoryProblem` | yeni `dilatation="full"|"projected"`; varsayılan eskisi gibi `full`, eski yol aynı bitleri veriyor | tam integralli hücrelerin çoğu akan metalde kilitleniyor ve limit yük tanımıyor |
+| S04 | `fem.shell_nonlinear.NonlinearShell.load_steps` | artık, yükün yanında sıcaklığın ve sabit yüklerin kuvvetiyle de ölçülüyor (önceden yalnız yükle; yük yokken yükün 1e-12'siyle) | yeni kural bu ölçeği ortaya çıkardı; sonuçlar aynı |
+| [T02](../foundations/prereg/FD_T02_nonlinear_parts.md) | analiz dosyası | yeni bölüm `history`, malzemede yeni `law`, sonuç ve sınırda `strain: plastic`; bu bölümü olmayan dosyalar aynı sayıları veriyor | parça akabilsin, geri yaylansın, çok yer değiştirsin ([ADR-004](adr/ADR-004_histories_in_the_analysis_file.md)) |
+| T02 | `fem.mesh.part_history` | yeni modül: `Course`, `PartHistory`, `PartState`, `HistorySolution` | parça modeli ile yük geçmişi arasındaki tek bağ |
+| T02 | `fem.mesh.history.HistoryProblem` | yeni `conditions`, `followers`, `free_strain`, `load`, `extra`, `added`, `plane="axisymmetric"`, `degree` bir kural da olabiliyor, `advance(watch=)`, `StepResult.load`; eski çağrılar aynı bitleri veriyor | mesnet, bağ, yay ve takip eden basınç |
+| T02 | `fem.mesh.kernels.part_of`, `core.regions.MaterialRegions` | sayı dizisi de alıyor; yeni `plane_stress` | bölgeye göre yasa |
+| T02 | `execution.crosscheck`, `fem.mesh.sections` | yük geçmişi olan dosyayı, büyük yer değiştirmeli kesiti açık sözle reddediyor | yanlış karşılaştırma olmasın |
+| T02 | `execution.analyse` | `Outcome` yeni `history`; geçmişi olan dosyada `history.csv` ve raporda "Load history" | eğriler ve adımlar |

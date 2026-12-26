@@ -7,12 +7,12 @@ Kaynak: `tests/toporlogy/_vv_layers.py` (dosya → katman sınıflaması elle, d
 | U unit / property | 114/1419 | 7/60 | 2/21 | 16/197 | 83/948 | 27/309 | 59/697 | 16/183 | 41/457 | 16/147 | 7/91 | — |
 | MP material point | 71/876 | — | — | 10/150 | 38/408 | 3/52 | 24/275 | 8/127 | 9/121 | 2/25 | 4/55 | — |
 | EL element patch / quadrature | 36/439 | 2/22 | — | 3/32 | 43/540 | 4/74 | 8/101 | 4/48 | 8/130 | 5/79 | 3/40 | — |
-| AS assembly / BC / reactions | 60/767 | 1/23 | 8/87 | 4/93 | 65/807 | 12/159 | 11/188 | 3/77 | 13/217 | 7/122 | 1/20 | — |
-| AN analytical / MMS | 148/1790 | 3/28 | 1/11 | 13/205 | 139/1587 | 29/350 | 71/828 | 18/228 | 47/584 | 17/199 | 4/59 | — |
-| IS independent solver / implementation | 108/1275 | 2/14 | 2/24 | 9/159 | 98/1230 | 28/369 | 43/507 | 12/165 | 33/451 | 11/156 | 3/47 | — |
+| AS assembly / BC / reactions | 62/802 | 1/23 | 8/87 | 4/93 | 67/842 | 14/194 | 11/188 | 3/77 | 14/243 | 8/148 | 1/20 | — |
+| AN analytical / MMS | 150/1825 | 3/28 | 1/11 | 13/205 | 141/1622 | 31/385 | 71/828 | 18/228 | 48/610 | 18/225 | 4/59 | — |
+| IS independent solver / implementation | 110/1310 | 2/14 | 2/24 | 9/159 | 100/1265 | 30/404 | 43/507 | 12/165 | 34/477 | 12/182 | 3/47 | — |
 | OG optimization / KKT / gradient | 64/722 | 1/8 | 4/40 | 27/305 | 83/862 | 12/144 | 91/899 | 36/399 | 49/541 | 14/146 | 4/69 | — |
-| E2E end-to-end geometry | 38/421 | 9/75 | — | 7/60 | 40/438 | 2/21 | 32/298 | 8/77 | 35/331 | 20/190 | 13/114 | — |
-| IC integration / compatibility | 52/537 | 3/40 | 5/40 | 18/195 | 55/565 | 7/76 | 50/488 | 17/172 | 71/711 | 35/319 | 4/35 | 1/11 |
+| E2E end-to-end geometry | 39/447 | 9/75 | — | 7/60 | 41/464 | 3/47 | 32/298 | 8/77 | 36/357 | 21/216 | 13/114 | — |
+| IC integration / compatibility | 53/563 | 3/40 | 5/40 | 18/195 | 56/591 | 8/102 | 50/488 | 17/172 | 72/737 | 36/345 | 4/35 | 1/11 |
 | PF performance | 7/71 | — | 2/25 | 1/14 | 10/109 | 8/90 | 4/29 | 1/14 | 2/22 | 2/13 | — | — |
 
 Boş hücreler (açık risk adayı; her biri bir risk değildir, örn. `references` için çoğu katman anlamsız):
@@ -193,6 +193,7 @@ Katman sınıflaması (dosya → katmanlar):
 - `test_larc04.py`: U, MP, AN, IS
 - `test_lattice.py`: U, AN, IS, OG, IC, E2E
 - `test_lengthscale.py`: U, OG
+- `test_limit_loads.py`: AS, AN, IS
 - `test_limits_have_reasons.py`: U, IC
 - `test_linear_elastic.py`: U, MP
 - `test_linear_system.py`: U, AN, IS, AS
@@ -264,6 +265,7 @@ Katman sınıflaması (dosya → katmanlar):
 - `test_overload_bracket.py`: OG, E2E
 - `test_pardiso.py`: U, AS, PF
 - `test_pareto.py`: AN, OG
+- `test_part_history.py`: AS, AN, IS, E2E, IC
 - `test_part_response.py`: U, AN, IC
 - `test_pde_filter.py`: U, OG
 - `test_periodic_filter.py`: U, OG

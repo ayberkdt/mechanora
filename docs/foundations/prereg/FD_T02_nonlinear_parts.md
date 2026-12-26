@@ -60,3 +60,33 @@ Task T02 of `docs/foundation_plan/plan/02_WORK_PACKAGES/WP04_Structural_Mechanic
 ## Not here
 
 Contact in the file. Histories of temperature that follow from transient heat (H01, H02). Creep and rate effects in the file. Modes and buckling of a loaded state (T05). Arc length on a part: a load-controlled history ends at its limit load (T06). Refinement of the mesh during a history (C06). Cuts and lines with large displacements. Mixed cells for incompressible large strains (M03).
+
+## Result
+
+First run (`docs/olcumler/fd_t02_ilk_kosu.txt`): 47 passed, 16 failed. Final run: 64 passed, one missed limit kept as a strict xfail.
+
+| Failed at first | Why | What was done |
+|---|---|---|
+| NH4 tube, NH9 | **two faults of the library**: cells without a limit load, and steps accepted with 4 to 100 % of the load out of balance | slice [S04](FD_S04_limit_loads.md) |
+| NH1 stress at other points | **a fault of the new code**: in cells that are not parallel, curved or around the axis the stress was carried from the points of the stiffness and was off by up to 2 % | cells whose law has no memory ask the law at the point itself |
+| NH10 | **a fault of the new code**: a product of sparse matrices drops zeros, the pattern was no longer symmetric and negative eigenvalues were not counted | the pattern is kept |
+| NH2 rate of Newton | the first pair, 1.6e-4 to 1.8e-5, is above 30 a^1.7. The constant grows with the ratio of bulk and shear modulus of the rubber (500), which I had not thought of | **missed as registered**, strict xfail; the tangent itself is compared with differences in a new test (6e-11 to 6e-8) |
+| NH5 | my bar yielded in a way that makes the energy balance exact, so that there was no order to see | heated to another temperature |
+| NH7 | loads too high: CalculiX itself did not get through for T6 and the metal | lower loads (60 to 20 MPa for T10 and T6, 60 to 46 MPa for the metal) and more steps; limits unchanged |
+| NH7 large displacements | the displacements were below the 20 mm that the test demands | higher loads |
+| NH13 | the sentence about energy is not printed below 5 % | asked for where it is printed |
+
+| ID | Measured | Verdict |
+|---|---|---|
+| NH1 | at most 7e-11 | met |
+| NH2 | identities at rounding, tangent of the pressure met; rate of Newton missed in its first pair | met but for one |
+| NH3 | met | met |
+| NH4 | bars at rounding; bending 1e-8 and 2e-4 of the yield stress; tube 0.9998 | met |
+| NH5 | 1e-13; balance 0.56, 0.14, 0.03 % | met |
+| NH6 | elastica at most 1.1e-4 of the length; rubber tube 1.50037 and 1.50039 for 1.5, with the dead pressure 1.317; block at rounding | met |
+| NH7 | same cells and laws 4e-7; large displacements 2e-7 (23 and 33 of 100 mm); rubber 0.01 % / 0.4 % / 0.3 % (displacement, force, stress), metal at 9.6 % plastic strain 0.05 % / 0.3 % / 0.3 %; autofrettage 0.03 and 0.12 % | met |
+| NH8 | orders 1.007 and 2.000; 1.06 % and 5e-6 at 64 steps | met |
+| NH9 to NH13 | as said | met |
+| NH14 | all 1060 numbers of the twelve older examples (the lug is one of them) are the same | met |
+
+**State.** What the file knows now: metals that yield (linear, Voce or Chaboche hardening) and four rubber laws, each with small or large displacements, along courses of loads; release, springback, limit load, pressures that turn with the surface. **What it does not know:** contact, creep and rates, temperatures from a transient calculation, cuts and lines with large displacements, the way beyond a limit load. Laws are given by numbers in the file; no measured material was used here.

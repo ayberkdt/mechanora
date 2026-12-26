@@ -1926,6 +1926,16 @@
    "resolution": "aynı sayıda noktayla bütün hücrelerde 5e-7 içinde aynı (test_op5_the_mass_is_the_only_difference); satır kayıt olarak kalır",
    "record": "docs/foundations/prereg/FD_V03_other_program.md",
    "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_part_history.py::test_nh2_newton_converges_quadratically",
+   "kind": "pre-registered check failed (wrong claim)",
+   "model_backend": "Newton (CPU), T6, Mooney–Rivlin",
+   "reason": "artık a sonrası artığın 30 a^1,7'nin altında kalması beklenmişti; ilk çift 1,6e-4 → 1,8e-5 üstünde: sabit, kauçuğun hacim ve kayma modülü oranıyla (500) büyüyor",
+   "risk": "low",
+   "resolution": "teğet ayrı testte farklarla karşılaştırılıyor (test_nh2_the_tangent_of_a_step, en çok 6e-8); sonraki çift 1,8e-5 → 5,8e-12; satır kayıt olarak kalır",
+   "record": "docs/foundations/prereg/FD_T02_nonlinear_parts.md",
+   "slow": false
   }
  ],
  "skips": [
@@ -2305,6 +2315,20 @@
    "site": "without = pytest.mark.skipif(not HERE, reason=\"CalculiX (ccx) not installed\")",
    "backend": "CalculiX (ccx)",
    "covers": "OP1–OP8: aynı parça CalculiX'te, hatalı girdiler, frekanslar, komut",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_limit_loads.py",
+   "site": "@pytest.mark.parametrize(\"element\", [pytest.param(e, marks=[pytest.mark.calculix, pytest.mark.skipif(CCX is None, reason=\"CalculiX (ccx) not installed\")]) for e in (\"H8\", \"Q4\")])",
+   "backend": "CalculiX (ccx)",
+   "covers": "LL6: J2, tam integralli aynı H8 ve Q4 hücreleri, yükleme ve boşaltma",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_part_history.py",
+   "site": "needs = [pytest.mark.calculix, pytest.mark.skipif(CCX is None, reason=\"CalculiX (ccx) not installed\")]",
+   "backend": "CalculiX (ccx)",
+   "covers": "NH7: aynı hücrelerle akma, büyük yer değiştirme, kauçuk ve otofretaj",
    "status_when_skipped": "NOT VERIFIED"
   }
  ]

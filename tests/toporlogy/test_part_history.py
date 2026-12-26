@@ -408,11 +408,12 @@ needs = [pytest.mark.calculix, pytest.mark.skipif(CCX is None, reason="CalculiX 
 
 @pytest.mark.parametrize("element", [pytest.param(e, marks=needs) for e in ("T10", "T4", "T6", "T3")])
 def test_nh7_plasticity_in_calculix(element, tmp_path):
-    """Loaded to about 2 % plastic strain and released, ten equal steps each way."""
+    """Loaded to about 1 % plastic strain and released, ten equal steps each way. Linear cells are stiffer and get three times the load."""
+    F = 20.0 if element in ("T10", "T6") else 60.0
     if element in ("T10", "T4"):
-        m = ElasticModel(perturb(box(6, 2, 2, 60.0, 20.0, 20.0, element), 0.1, seed=3), STEEL).fix("left").traction("right", [0.0, -20.0, 6.0], case="F").pressure("top", 5.0, case="F")
+        m = ElasticModel(perturb(box(6, 2, 2, 60.0, 20.0, 20.0, element), 0.1, seed=3), STEEL).fix("left").traction("right", [0.0, -F, 0.3 * F], case="F").pressure("top", 5.0, case="F")
     else:
-        m = ElasticModel(perturb(rectangle(12, 4, 60.0, 20.0, element), 0.1, seed=3), STEEL, plane="strain").fix("left").traction("right", [0.0, -20.0], case="F").pressure("top", 5.0, case="F")
+        m = ElasticModel(perturb(rectangle(12, 4, 60.0, 20.0, element), 0.1, seed=3), STEEL, plane="strain").fix("left").traction("right", [0.0, -F], case="F").pressure("top", 5.0, case="F")
     s = PartHistory(m, PhysicalJ2(K, G, 240.0, 2000.0)).run({"F": UP_AND_DOWN}, 0.1, {"loaded": 1.0, "released": 2.0})
     there = run_history(m, tmp_path, "F", [1.0, 0.0], 10, plastic=[(240.0, 0.0), (2240.0, 1.0)])
     for k, name in enumerate(s.names):
@@ -439,19 +440,21 @@ def test_nh7_large_displacements_in_calculix(element, tmp_path):
 def test_nh7_large_strains_in_calculix(what, tmp_path):
     """Other laws there: the volume energy of the rubber is (J - 1)²/D1, that of the metal is neo-Hookean. Both differ in the second
     order of a small elastic strain. The limit is the 2 % of the plan."""
+    n = 20
     if what == "rubber":
         C10, C01, kappa = 0.4, 0.1, 50.0
         law, soft = rubber(C10, C01, kappa)
         m = ElasticModel(box(6, 2, 2, 30.0, 10.0, 10.0, "T10"), soft).fix("left").traction("right", [0.3, 0.1, 0.0], case="F").pressure("top", 0.02, case="F")
         cards = {"hyper": f"*HYPERELASTIC, MOONEY-RIVLIN\n{C10}, {C01}, {2 / kappa}"}
     else:
-        law = FiniteJ2Hencky(K, G, 240.0, 2000.0)
-        m = ElasticModel(box(6, 2, 2, 30.0, 10.0, 10.0, "T10"), STEEL).fix("left").traction("right", [0.0, 24.0, 0.0], case="F").pressure("top", 5.0, case="F")
+        law, n = FiniteJ2Hencky(K, G, 240.0, 2000.0), 80
+        m = ElasticModel(box(6, 2, 2, 30.0, 10.0, 10.0, "T10"), STEEL).fix("left").traction("right", [0.0, 46.0, 0.0], case="F").pressure("top", 5.0, case="F")
         cards = {"plastic": [(240.0, 0.0), (2240.0, 1.0)]}
-    s = PartHistory(m, law, large=True).run({"F": RAMP}, 0.05, {"end": 1.0})
-    r = beside(s, "end", run_history(m, tmp_path, "F", [1.0], 20, large=True, **cards)[0])
+    s = PartHistory(m, law, large=True).run({"F": RAMP}, 1.0 / n, {"end": 1.0})
+    r = beside(s, "end", run_history(m, tmp_path, "F", [1.0], n, large=True, **cards)[0])
     print(what, {a: f"{v:.1e}" for a, v in r.items()}, "largest displacement", s.log[-1]["displacement"], s.log[-1]["plastic strain"])
     assert max(r["displacement"], r["force"]) < 0.02 and r["stress"] < 0.05, r
+    assert what == "rubber" or s.log[-1]["plastic strain"] > 0.05
 
 
 @pytest.mark.parametrize("n", [pytest.param(16, marks=needs)])

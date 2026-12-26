@@ -1444,11 +1444,13 @@
    "attrs": [
     "can_refine",
     "check_size",
+    "courses",
     "digest",
     "dim",
     "heat_model",
     "is_elastic",
     "mesher",
+    "part_history",
     "setup",
     "size"
    ],
@@ -4913,7 +4915,9 @@
     "displacement_values",
     "fields",
     "heat",
+    "history",
     "line",
+    "plastic",
     "recovered",
     "stress_values"
    ],
@@ -4922,6 +4926,7 @@
   "analyse": "analyse(file,out,say)",
   "check": "check(file,say)",
   "describe": "describe(r)",
+  "history_rows": "history_rows(r)",
   "line_measure": "line_measure(T,what)",
   "rests_on": "rests_on(a,iterative)",
   "run_analysis": "run_analysis(a,say)",
@@ -5978,6 +5983,7 @@
     "displacement",
     "energy",
     "full_stress",
+    "large",
     "reaction",
     "remote",
     "stress",
@@ -6261,6 +6267,7 @@
    ],
    "class": "Finding"
   },
+  "check_history": "check_history(s)",
   "check_mesh": "check_mesh(mesh,most)",
   "check_model": "check_model(model)",
   "check_solution": "check_solution(solution,yield_stress,largest)"
@@ -6312,6 +6319,8 @@
     "follow",
     "integrate",
     "linearize",
+    "n_total",
+    "respond",
     "restart",
     "step",
     "tangent_check"
@@ -6328,13 +6337,15 @@
   },
   "StepResult": {
    "attrs": [
+    "load",
     "negative",
     "outside",
     "record",
     "start"
    ],
    "class": "StepResult"
-  }
+  },
+  "follower_loads": "follower_loads(hp,u,followers)"
  },
  "toporlogy.fem.mesh.homogenization": {
   "MESH_BCS": "<tuple>",
@@ -6648,6 +6659,7 @@
     "displacement",
     "energy",
     "full_stress",
+    "large",
     "reaction",
     "remote",
     "stress",
@@ -6722,6 +6734,51 @@
   "point_strength": "point_strength(strength,diameter,width,distance,plate)",
   "strip_concentration": "strip_concentration(ratio,plate)",
   "strip_mesh": "strip_mesh(diameter,width,length,first,growth,around,height)"
+ },
+ "toporlogy.fem.mesh.part_history": {
+  "Course": {
+   "attrs": [],
+   "class": "Course"
+  },
+  "HistorySolution": {
+   "attrs": [
+    "balance",
+    "combined",
+    "digests",
+    "displacement",
+    "energy",
+    "full_stress",
+    "imbalance",
+    "large",
+    "left",
+    "part",
+    "plastic_strain",
+    "reaction",
+    "remote",
+    "state",
+    "stopped",
+    "stress",
+    "supports",
+    "vector"
+   ],
+   "class": "HistorySolution"
+  },
+  "PartHistory": {
+   "attrs": [
+    "checkpoint",
+    "fingerprint",
+    "reset",
+    "restore",
+    "run",
+    "stress_there",
+    "t"
+   ],
+   "class": "PartHistory"
+  },
+  "PartState": {
+   "attrs": [],
+   "class": "PartState"
+  }
  },
  "toporlogy.fem.mesh.phase_field": {
   "PhaseFieldProblem": {
@@ -11231,6 +11288,7 @@
  },
  "toporlogy.solvers.newton": {
   "CODES": "<tuple>",
+  "EXCUSED": "<float>",
   "LinearSolveFailure": {
    "attrs": [
     "code"

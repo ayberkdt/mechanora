@@ -21,6 +21,7 @@ from toporlogy.core.finite_plasticity import FiniteJ2Hencky
 from toporlogy.core.plane_stress import PlaneStress
 from toporlogy.core.viscoplastic import PhysicalJ2
 from toporlogy.fem.elements import D_iso
+from toporlogy.fem.mesh.findings import check_history
 from toporlogy.fem.mesh.history import HistoryProblem, StepRejected
 from toporlogy.fem.mesh.mesh import box, perturb, rectangle
 from toporlogy.fem.mesh.model import Elastic, ElasticModel
@@ -83,7 +84,7 @@ def test_ll1_newton_and_a_load_that_nothing_carries():
     settings = NewtonSettings(rtol=1e-10, eta_tol=1e-13, max_iter=40)
     good, bad = newton(Yielding(0.9), np.zeros(2), 1.0, settings), newton(Yielding(1.05), np.zeros(2), 1.0, settings)
     print(good.record.iterations, bad.record.code, bad.record.residuals[-1], bad.record.backward_errors[-1])
-    assert good.converged and good.x == pytest.approx([math.atanh(0.9)] * 2, rel=1e-9)
+    assert good.converged and good.x == pytest.approx([math.atanh(0.9)] * 2, rel=1e-6)                                     # rounding of the stiff spring
     assert not bad.converged and min(bad.record.backward_errors) < 1e-13 and min(bad.record.residuals) > 0.04               # that would have been enough
     assert EXCUSED == 1e-6
 
@@ -142,11 +143,12 @@ def notched(element, n, W=10.0, b=1.0, H=10.0):
 
 @pytest.mark.parametrize("element", ["Q4", "Q9", "T6"])
 def test_ll4_a_strip_with_two_deep_notches(element):
-    """The end is pulled by 4 σ_y b/E ... until the force stays; the force is the reaction there."""
+    """The end is pulled until the force stays; the force is the reaction there. In the first run the pull was a fourth of this and the
+    force still grew."""
     found = []
     for n in (4, 8):
         m = notched(element, n)
-        s = PartHistory(m, IDEAL).run({"pull": Course([0, 1], [0, 0.03])}, 0.05, {"end": 1.0})
+        s = PartHistory(m, IDEAL).run({"pull": Course([0, 1], [0, 0.12])}, 0.025, {"end": 1.0})
         force = np.array([q["reactions"]["top"][1] for q in s.log])
         found.append(force[-1] / (2.0 * SHEAR * (1.0 + math.pi / 2)))
         print(element, n, "cells", m.mesh.n_cells, "force over the exact one", found[-1], "still growing by", force[-1] / force[-4] - 1.0, s.stopped)
@@ -190,7 +192,7 @@ def test_ll5_a_tube_that_hardly_changes_its_volume(element):
         for n in (4, 8):
             m = ElasticModel(around_a_corner(rectangle(n, n, 10.0, math.pi / 2, element)), Elastic(1000.0, nu), plane="strain").roller("bottom").roller("top").pressure("left", p)
             hp = HistoryProblem(m.mesh, hooke(nu), plane="strain", dilatation=how, on_outside="ignore")
-            hp.in_space = how == "full"
+            hp.in_space = hp.soft is None
             red = m.reduce(["load"])
             u = hp.step(TimeStep(0.0, 1.0), m.loads()[1][:, 0], conditions=(red.T, red.masters, red.u0[:, 0])).u.reshape(-1, 2)
             i = m.mesh.node_sets["left"]
@@ -227,4 +229,11 @@ def test_ll6_refusals():
     for mesh, plane, law, soft in ((flat, "strain", IDEAL, None), (ring, "axisymmetric", IDEAL, 1), (q, "strain", IDEAL, 0), (q, "strain", None, None), (q, "stress", IDEAL, None)):
         m = ElasticModel(mesh, STEEL, plane=plane).fix("bottom").pressure("top", 1.0)
         assert PartHistory(m, law).hp.soft == soft
-    assert PartHistory(ElasticModel(q, STEEL, plane="strain").fix("bottom").pressure("top", 1.0), FiniteJ2Hencky(K, G, SY), large=True).hp.soft is None
+    # the page says it where a cell still cannot flow
+    codes = {}
+    for element in ("T3", "Q4", "T6"):
+        for large in (False, True):
+            m = ElasticModel(rectangle(4, 4, 1.0, 1.0, element), STEEL, plane="strain").fix("bottom").fix("top", "y", 0.0).fix("top", "x", 0.02, case="push")
+            s = PartHistory(m, (FiniteJ2Hencky if large else PhysicalJ2)(K, G, SY), large=large).run({"push": Course([0, 1], [0, 1])}, 0.25, {"end": 1.0})
+            codes[element, large] = "cells_that_cannot_flow" in [f.code for f in check_history(s)]
+    assert codes == {("T3", False): True, ("T3", True): True, ("Q4", False): False, ("Q4", True): True, ("T6", False): False, ("T6", True): False}

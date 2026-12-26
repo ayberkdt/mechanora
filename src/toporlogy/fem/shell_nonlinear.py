@@ -157,9 +157,12 @@ class NonlinearShell:
         there is none."""
         x, out = np.zeros(len(self.shell.free)) if start is None else start.u[self.shell.free], []
         size = float(np.linalg.norm(self.load))
+        # what is there without the load, at the supports too: constant forces, and the thrust of a heated held shell
+        s = self.shell
+        rest = float(np.linalg.norm(assemble_vector(s.ndof, s.edof, self._element(np.zeros(s.ndof))[0]) - self.f0))
         for lam in factors:
             prob = _Fixed(self, float(lam))
-            scale = max(abs(float(lam)) * size, float(np.linalg.norm(self.f0[self.shell.free])), 1e-12 * size)
+            scale = max(abs(float(lam)) * size, rest, 1e-12 * size)
             # full steps: a new deflection first makes large membrane forces, which the next correction takes back, so
             # the residual has to be allowed to grow at the start
             rules = NewtonSettings(max_iter=max_iter, rtol=tol, divergence=float("inf"), stagnation_window=max_iter + 1)

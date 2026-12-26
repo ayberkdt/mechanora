@@ -5,6 +5,7 @@ materials). A :class:`Finding` has a level: ``"error"`` (the result cannot be us
 ``"note"``. The thresholds are experience and not standards; every text names the number it is about."""
 from __future__ import annotations
 
+import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
@@ -150,7 +151,14 @@ def check_history(s: HistorySolution) -> list[Finding]:
                            f"{top['von Mises']:.4g} in a point of a cell), which is not a time of the report; limits "
                            "do not look at it"))
     plastic = max((q["plastic strain"] or 0.0 for q in s.log), default=0.0)
-    if plastic > 5e-3 and m.mesh.ref.degree == 1 and (m.dim == 3 or m.plane != "stress"):
-        out.append(Finding("warning", "linear_cells", f"{m.mesh.element} cells are too stiff when a material flows, "
-                           "because it keeps its volume; use second-order cells"))
+    if plastic > 5e-3 and (m.dim == 3 or m.plane != "stress"):
+        dim, hp = m.dim, s.part.hp
+        if m.mesh.element in ("T3", "T4"):
+            out.append(Finding("warning", "cells_that_cannot_flow", f"{m.mesh.element} cells are too stiff when a "
+                               "material flows and keeps its volume; use second-order cells"))
+        elif hp.soft is None and hp.nq > math.comb(m.mesh.ref.degree - 1 + dim, dim):
+            out.append(Finding("warning", "cells_that_cannot_flow", f"{m.mesh.element} cells with {hp.nq} points hold "
+                               "their volume at too many places to flow; with large strains this part has no limit "
+                               "load in the calculation. " + ("T10 cells with straight sides" if dim == 3 else "T6 "
+                                                              "cells") + " can flow"))
     return out

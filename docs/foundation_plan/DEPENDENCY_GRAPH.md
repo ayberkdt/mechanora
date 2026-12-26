@@ -134,7 +134,7 @@ flowchart LR
   S04["S04 Nonlinear Newton, line search ve continuation"]:::partly
   M05["M05 Finite-strain inelastic & regularized damage"]:::partly
   S05["S05 Sparse spectral solver ve mod kümeleri"]:::done
-  T02["T02 Nonlinear static ve yük geçmişi entegrasyonu"]:::partly
+  T02["T02 Nonlinear static ve yük geçmişi entegrasyonu"]:::done
   H02["H02 Thermal stress and prestress transfer"]:::partly
   T05["T05 Buckling and prestressed equilibrium"]:::partly
   T06["T06 Postbuckling, geometric defects and limit load"]:::partly
@@ -228,7 +228,7 @@ flowchart LR
   S04["S04 Nonlinear Newton, line search ve continuation"]:::partly
   M05["M05 Finite-strain inelastic & regularized damage"]:::partly
   S05["S05 Sparse spectral solver ve mod kümeleri"]:::done
-  T02["T02 Nonlinear static ve yük geçmişi entegrasyonu"]:::partly
+  T02["T02 Nonlinear static ve yük geçmişi entegrasyonu"]:::done
   T05["T05 Buckling and prestressed equilibrium"]:::partly
   C07["C07 Assembly ve interface sanal iş korunumu"]:::partly
   D01["D01 Shared modal/FRF on beam shell solid and prestress"]:::partly

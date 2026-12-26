@@ -18,7 +18,7 @@ from toporlogy.core.porous_plasticity import GTN
 from toporlogy.core.regions import MaterialRegions
 from toporlogy.core.viscoelastic import GeneralizedMaxwell, PronySeries
 from toporlogy.core.viscoplastic import DruckerPrager, Perzyna, PhysicalJ2
-from toporlogy.fem.mesh.history import HistoryProblem, StepRejected, _StepProblem
+from toporlogy.fem.mesh.history import HistoryProblem, StepRejected, _Free, _StepProblem
 from toporlogy.fem.mesh.mesh import Mesh, box, rectangle
 
 K, G, SY = 160e9, 80e9, 400e6                               # synthetic metal [Pa]
@@ -483,7 +483,7 @@ def test_rl3_an_unsolved_state_is_not_accepted() -> None:
     p.step(TimeStep(0.0, 1.0), prescribed=(pd, pv(1e-3)))
     u = p.step(TimeStep(1.0, 1.0), prescribed=(pd, pv(1.2e-3)), tol=1e-13).u
     free = np.setdiff1d(np.arange(p.ndof), pd)
-    prob = _StepProblem(p, TimeStep(2.0, 1.0), np.zeros(p.ndof), free, u, False, p.cost, 1e-16)
+    prob = _StepProblem(p, TimeStep(2.0, 1.0), np.zeros(p.ndof), _Free(free, u, pd), False, p.cost, 1e-16)
     x = u[free]
     good = prob.measure(prob.linearize(x), x)[1]
     off = x + 1e-12 * np.abs(u).max() * np.random.default_rng(1).choice([-1.0, 1.0], len(x))

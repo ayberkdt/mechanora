@@ -249,7 +249,7 @@ class _Through:
         return np.asarray(self.down_ @ r)
 
     def block(self, K: Any) -> Any:
-        return K[self.free][:, self.free] if self.picks else mirrored(self.down_ @ (K @ self.T))
+        return K[self.free][:, self.free] if self.picks else same_both_ways(self.down_ @ (K @ self.T))
 
     def given(self, u0: np.ndarray) -> np.ndarray:
         return self.full(u0[self.free]) - u0
@@ -323,7 +323,7 @@ class _StepProblem:
         if hp.added is not None:
             K = K + hp.added
         if lin.aux[4] is not None or hp.added is not None:
-            K = mirrored(K)
+            K = same_both_ways(K)
         self.cost.assembly_s += time.perf_counter() - t0
         return K
 
@@ -405,7 +405,7 @@ class _PathProblem:
             self.watched.append(self.watch(self.hp.u, lam, r))
 
 
-def mirrored(A: Any) -> sp.csr_matrix:
+def same_both_ways(A: Any) -> sp.csr_matrix:
     """``A`` with a place for a_ji wherever there is one for a_ij. Sums and products of sparse matrices leave out what
     is exactly zero, and then a symmetric matrix may lose one of two places: the factorisation of large systems and the
     count of negative eigenvalues need both."""

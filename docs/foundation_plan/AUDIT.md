@@ -7,9 +7,9 @@ Kaynak `audit.json` ve `plan/06_BACKLOG/tasks.json`; yeniden üretim `python tes
 | Sınıf | Anlamı | Önce | Şimdi |
 |:---|:---|---:|---:|
 | MISSING | yok | 18 | 17 |
-| PARTIAL | bir bölümü var | 56 | 48 |
+| PARTIAL | bir bölümü var | 56 | 47 |
 | EXISTING_NOT_VERIFIED | var, bağımsız kanıtı yok | 0 | 0 |
-| EXISTING_VERIFIED | var ve bağımsız kanıtı var | 10 | 19 |
+| EXISTING_VERIFIED | var ve bağımsız kanıtı var | 10 | 20 |
 | NOT_APPLICABLE | bu depoya uygun değil | 0 | 0 |
 
 EXISTING_VERIFIED kapalı biçim, üretilmiş çözüm, yayımlanmış sayı ya da başka bir kodla karşılaştırma demektir; ölçümle doğrulama demek değildir.
@@ -20,13 +20,13 @@ EXISTING_VERIFIED kapalı biçim, üretilmiş çözüm, yayımlanmış sayı ya 
 |:---|:---|---:|:---|
 | G0 | denetim, ortak sözleşme, kıyas şeması | 3 / 3 | açık |
 | G1 | temel: eleman, çözücü, malzeme noktası, doğrusal parça | 8 / 8 | açık |
-| G2 | mekanik doğruluk: doğrusal olmama, burkulma, kabuk, yorulma ve kırılmanın başlangıcı | 3 / 24 | kapalı |
+| G2 | mekanik doğruluk: doğrusal olmama, burkulma, kabuk, yorulma ve kırılmanın başlangıcı | 4 / 24 | kapalı |
 | G3 | dinamik ve ölçek | 3 / 21 | kapalı |
 | G4 | akustik, aeroelastisite, ısı-yapı bağı | 0 / 15 | kapalı |
 | G5 | tasarım | 1 / 11 | kapalı |
 | G6 | tam doğrulama ve altı gösterim | 1 / 2 | kapalı |
 
-Önkoşulları bitmiş işler, planın sırasıyla: C04, C05, M02, M03, M06, S03, S04, C07.
+Önkoşulları bitmiş işler, planın sırasıyla: C04, C05, M02, M03, M06, S03, S04, T05, C07.
 
 ## Denetimde koşulan iddialar
 
@@ -81,7 +81,7 @@ G0 · **PARTIAL → EXISTING_VERIFIED** · önkoşul: V01
 G1 · **EXISTING_VERIFIED** · önkoşul: C01, V02
 
 - **Var:** Eleman türünü bilmeyen tek denetim (`check_element`): simetri, enerjisiz hareketler, sahte mod, yama, enerji, kütle ve atalet, yük bileşkesi, montaj, numaralama, döndürme, bozuk hücrenin reddi, yakınsama; yedi ağ hücresi (gerilme, şekil değiştirme, katı, ısı), dört ızgara elemanı ve katmanlı kabuk için durumlar; katalogda olup durumu olmayan eleman testi düşürür.
-- **Eksik:** eğri kenarlı hücreler ve kilitlenme ayrı testlerde; karışık (u-p) elemanların kendi koşulu var.
+- **Eksik:** eğri kenarlı hücreler ve kilitlenme ayrı testlerde (elastisitede C02, akmada S04); büyük şekil değiştirme için karışık hücre yok.
 - **Bu programda:** Bütün elemanlar artık aynı on iki denetimden geçiyor (24 durum); denetimlerin her biri kendisi için konmuş hatayı yakalıyor. Yedi hücre yamada 1e-15, scikit-fem ile 8e-14 içinde. Kayıtlı bir sınır kaçtı: T3'ün mertebesi 4, 8, 16 hücrede görünmüyor (1,63–1,67), 16, 24, 32 hücrede var. Karar: PASS.
 - Dilim: [FD_C02_elements](../foundations/prereg/FD_C02_elements.md)
 - Kod: `fem/element_checks.py:check_element`, `fem/element_checks.py:mesh_element`, `execution/independent_codes.py:scikit_fem_elasticity`, `fem/mesh/reference.py:get`, `fem/mesh/kernels.py:stiffness`, `fem/mesh/manufactured.py:Manufactured`
@@ -200,10 +200,12 @@ G2 · **PARTIAL** · önkoşul: S01, S02, C02
 
 G2 · **PARTIAL** · önkoşul: S01, S02, M01
 
-- **Var:** Newton, çizgi araması, yük denetimi, yer değiştirme denetimi, yay uzunluğu, kritik noktanın bulunması, dal değiştirme, reddedilen adımda geri dönüş.
-- **Eksik:** bunlar ızgarada; genel ağda yalnız yük geçmişi ve yer değiştirme denetimi var, yay uzunluğu parça modeline bağlı değil.
-- Kod: `solvers/newton.py:newton`, `solvers/continuation.py:arc_length`, `solvers/continuation.py:locate_critical`, `fem/mesh/history.py:HistoryProblem`
-- Test: `test_nonlinear_solvers.py`, `test_continuation_singular.py`, `test_bifurcation.py`, `test_history_newton.py`, `test_nonlinear_foundations.py`
+- **Var:** Newton, çizgi araması, yük denetimi, yer değiştirme denetimi, yay uzunluğu, kritik noktanın bulunması, dal değiştirme, reddedilen adımda geri dönüş; parça modelinde adım denetimi, en küçük adımda açık bitiş ve limit yük; geriye dönük hata yükün 1e-6'sından büyük bir artığı artık bağışlamıyor.
+- **Eksik:** parça modelinde yay uzunluğu yok (geçmiş limit yükte bitiyor); güven bölgesi yöntemi yok.
+- **Bu programda:** Çöküş yükünde kütüphanenin iki hatası güvensiz yöndeydi ve düzeltildi: Newton, yükün %4–100'ü dengesizken adımı "yuvarlama düzeyi" diye kabul edebiliyordu; tam integralli hücrelerin çoğunda metalin çöküş yükü hiç yoktu. Hacim değişimi izdüşümüyle 22 durumda limit yük kapalı çözümün 0,998–1,020 katı. İzdüşümsüz H8 ve Q4 CalculiX ile 5e-7 içinde; izdüşümlü hücreler başka bir programla karşılaştırılmadı. Karar: PARTIAL.
+- Dilim: [FD_S04_limit_loads](../foundations/prereg/FD_S04_limit_loads.md)
+- Kod: `solvers/newton.py:newton`, `solvers/continuation.py:arc_length`, `solvers/continuation.py:locate_critical`, `fem/mesh/history.py:HistoryProblem`, `fem/mesh/part_history.py:PartHistory`
+- Test: `test_nonlinear_solvers.py`, `test_continuation_singular.py`, `test_bifurcation.py`, `test_history_newton.py`, `test_nonlinear_foundations.py`, `test_limit_loads.py`
 - İddia: `history_newton`
 - Eski dilimler: SE3, SE8, SE10
 
@@ -261,10 +263,10 @@ G1 · **EXISTING_VERIFIED** · önkoşul: C01, V02
 
 G2 · **PARTIAL** · önkoşul: M01
 
-- **Var:** J2, Voce, Chaboche, Hill 1948, Perzyna, Drucker–Prager; NEML ile 47 geçmiş; Hill katsayılarının ölçülen akma gerilmelerinden bulunması ve kör sınama (başarısız, kayıtlı).
-- **Eksik:** düzlem gerilmede yerel çözüm yok (ince sac akamıyor); Barlat yok; Hill ile kinematik pekleşme bir arada yok.
-- Kod: `core/viscoplastic.py:PhysicalJ2`, `core/cyclic_plasticity.py:Chaboche`, `core/cyclic_plasticity.py:Hill48`
-- Test: `test_cyclic_plasticity.py`, `test_viscoplastic.py`, `test_neml_crosscheck.py`, `test_in625_orientation.py`
+- **Var:** J2, Voce, Chaboche, Hill 1948, Perzyna, Drucker–Prager; düzlem gerilmede herhangi bir yasa (`PlaneStress`); analiz dosyasında J2 ve Chaboche; NEML ile 47 geçmiş; Hill katsayılarının ölçülen akma gerilmelerinden bulunması ve kör sınama (başarısız, kayıtlı).
+- **Eksik:** Barlat yok; Hill ile kinematik pekleşme bir arada yok; analiz dosyasında yöne bağlı akma yok.
+- Kod: `core/viscoplastic.py:PhysicalJ2`, `core/cyclic_plasticity.py:Chaboche`, `core/cyclic_plasticity.py:Hill48`, `core/plane_stress.py:PlaneStress`
+- Test: `test_cyclic_plasticity.py`, `test_viscoplastic.py`, `test_neml_crosscheck.py`, `test_in625_orientation.py`, `test_material_point.py`, `test_part_history.py`
 - İddia: `chaboche_update`
 - Eski dilimler: ASM C1, ASM C2, SB4, SB5b
 
@@ -272,10 +274,10 @@ G2 · **PARTIAL** · önkoşul: M01
 
 G2 · **PARTIAL** · önkoşul: M01, C02
 
-- **Var:** Neo-Hooke, Mooney–Rivlin, Gent, Arruda–Boyce, Ogden ve lif katkısı; enerjiden bağımsız türevle; eliptikliğin kaybolduğu uzama; genel ağda parça çözümü.
-- **Eksik:** Yeoh yok; büyük şekil değiştirmede neredeyse sıkışmaz karışık eleman yok; parça düzeyinde bağımsız kodla karşılaştırma yok.
-- Kod: `core/hyperelastic.py:MooneyRivlin`, `core/hyperelastic.py:Ogden`, `core/validity.py:ellipticity_range`, `fem/mesh/history.py:HistoryProblem`
-- Test: `test_hyperelastic.py`, `test_fea_finite_history.py`, `test_validity.py`
+- **Var:** Neo-Hooke, Mooney–Rivlin, Gent, Arruda–Boyce, Ogden ve lif katkısı; enerjiden bağımsız türevle; eliptikliğin kaybolduğu uzama; analiz dosyasında dört yasa; parça düzeyinde CalculiX ile karşılaştırma.
+- **Eksik:** Yeoh yok; büyük şekil değiştirmede neredeyse sıkışmaz karışık eleman (F-bar, u–p) yok.
+- Kod: `core/hyperelastic.py:MooneyRivlin`, `core/hyperelastic.py:Ogden`, `core/validity.py:ellipticity_range`, `fem/mesh/part_history.py:PartHistory`
+- Test: `test_hyperelastic.py`, `test_fea_finite_history.py`, `test_validity.py`, `test_part_history.py`
 - İddia: `ellipticity_limits`
 - Eski dilimler: ASM H1, SB2
 
@@ -335,7 +337,7 @@ G3 · **PARTIAL** · önkoşul: C02, M01, M06, S03
 
 ## WP04 — Structural Mechanics & Structural Stability
 
-6 PARTIAL, 1 EXISTING_VERIFIED.
+5 PARTIAL, 2 EXISTING_VERIFIED.
 
 ### T01 — Tek modelden doğrusal parça ve yük durumları
 
@@ -352,12 +354,14 @@ G1 · **PARTIAL → EXISTING_VERIFIED** · önkoşul: C01, C02, S01, M01, V02
 
 ### T02 — Nonlinear static ve yük geçmişi entegrasyonu
 
-G2 · **PARTIAL** · önkoşul: T01, S04, M02, M03
+G2 · **PARTIAL → EXISTING_VERIFIED** · önkoşul: T01, S04, M02, M03
 
-- **Var:** Genel ağda yük geçmişi: adım denetimi, geri alma, plastisite, sürünme, hasar, büyük şekil değiştirme; ızgarada takip eden basınç.
-- **Eksik:** analiz dosyasından ulaşılamıyor; bağ, roller, referans noktası ve cıvata ile birlikte çözülemiyor; genel ağda takip eden basınç yok.
-- Kod: `fem/mesh/history.py:HistoryProblem`, `core/regions.py:MaterialRegions`, `fem/nonlinear.py:NonlinearElasticity`, `fem/follower.py:FollowerPressure`
-- Test: `test_history_fem.py`, `test_history_newton.py`, `test_fea_finite_history.py`, `test_follower.py`, `test_history_time_convergence.py`
+- **Var:** Parça modelinde ve analiz dosyasında yük geçmişi (`history`): adım denetimi, plastisite, kauçuk yasaları, büyük yer değiştirme, takip eden basınç ve teğeti, enerji dökümü, denetim noktası; Python'dan ayrıca sürünme, hasar ve hız etkisi.
+- **Eksik:** dosyada temas, sürünme ve hız etkisi yok; geçici sıcaklık alanı geçmişe bağlanamıyor; büyük yer değiştirmede kesit ve çizgi sonucu yok.
+- **Bu programda:** Analiz dosyasındaki parça artık yük geçmişi boyunca akabiliyor, geri yaylanabiliyor ve büyük yer değiştirme yapabiliyor (bağ, roller, referans noktası, cıvata ve yaylarla birlikte). CalculiX ile aynı hücrelerde 4e-7; elastika 1e-4; kalın tüpün limit yükü 0,9998. Kayıtlı bir sınır kaçtı: Newton'un ilk adım çifti yazdığım karesel sınırın üstünde. Karar: PASS.
+- Dilim: [FD_T02_nonlinear_parts](../foundations/prereg/FD_T02_nonlinear_parts.md)
+- Kod: `fem/mesh/part_history.py:PartHistory`, `fem/mesh/history.py:HistoryProblem`, `fem/mesh/history.py:follower_loads`, `core/regions.py:MaterialRegions`, `fem/nonlinear.py:NonlinearElasticity`, `execution/analyse.py:run_analysis`
+- Test: `test_part_history.py`, `test_limit_loads.py`, `test_history_fem.py`, `test_history_newton.py`, `test_fea_finite_history.py`, `test_follower.py`, `test_history_time_convergence.py`
 - İddia: `history_newton`
 - Eski dilimler: H, SE3, ASM FE-A
 

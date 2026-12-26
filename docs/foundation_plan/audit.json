@@ -195,7 +195,7 @@
    "before": "EXISTING_VERIFIED",
    "now": "EXISTING_VERIFIED",
    "has": "Eleman türünü bilmeyen tek denetim (`check_element`): simetri, enerjisiz hareketler, sahte mod, yama, enerji, kütle ve atalet, yük bileşkesi, montaj, numaralama, döndürme, bozuk hücrenin reddi, yakınsama; yedi ağ hücresi (gerilme, şekil değiştirme, katı, ısı), dört ızgara elemanı ve katmanlı kabuk için durumlar; katalogda olup durumu olmayan eleman testi düşürür",
-   "missing": "eğri kenarlı hücreler ve kilitlenme ayrı testlerde; karışık (u-p) elemanların kendi koşulu var",
+   "missing": "eğri kenarlı hücreler ve kilitlenme ayrı testlerde (elastisitede C02, akmada S04); büyük şekil değiştirme için karışık hücre yok",
    "code": [
     "fem/element_checks.py:check_element",
     "fem/element_checks.py:mesh_element",
@@ -539,18 +539,21 @@
   "M02": {
    "before": "PARTIAL",
    "now": "PARTIAL",
-   "has": "J2, Voce, Chaboche, Hill 1948, Perzyna, Drucker–Prager; NEML ile 47 geçmiş; Hill katsayılarının ölçülen akma gerilmelerinden bulunması ve kör sınama (başarısız, kayıtlı)",
-   "missing": "düzlem gerilmede yerel çözüm yok (ince sac akamıyor); Barlat yok; Hill ile kinematik pekleşme bir arada yok",
+   "has": "J2, Voce, Chaboche, Hill 1948, Perzyna, Drucker–Prager; düzlem gerilmede herhangi bir yasa (`PlaneStress`); analiz dosyasında J2 ve Chaboche; NEML ile 47 geçmiş; Hill katsayılarının ölçülen akma gerilmelerinden bulunması ve kör sınama (başarısız, kayıtlı)",
+   "missing": "Barlat yok; Hill ile kinematik pekleşme bir arada yok; analiz dosyasında yöne bağlı akma yok",
    "code": [
     "core/viscoplastic.py:PhysicalJ2",
     "core/cyclic_plasticity.py:Chaboche",
-    "core/cyclic_plasticity.py:Hill48"
+    "core/cyclic_plasticity.py:Hill48",
+    "core/plane_stress.py:PlaneStress"
    ],
    "tests": [
     "test_cyclic_plasticity.py",
     "test_viscoplastic.py",
     "test_neml_crosscheck.py",
-    "test_in625_orientation.py"
+    "test_in625_orientation.py",
+    "test_material_point.py",
+    "test_part_history.py"
    ],
    "claims": [
     "chaboche_update"
@@ -566,18 +569,19 @@
   "M03": {
    "before": "PARTIAL",
    "now": "PARTIAL",
-   "has": "Neo-Hooke, Mooney–Rivlin, Gent, Arruda–Boyce, Ogden ve lif katkısı; enerjiden bağımsız türevle; eliptikliğin kaybolduğu uzama; genel ağda parça çözümü",
-   "missing": "Yeoh yok; büyük şekil değiştirmede neredeyse sıkışmaz karışık eleman yok; parça düzeyinde bağımsız kodla karşılaştırma yok",
+   "has": "Neo-Hooke, Mooney–Rivlin, Gent, Arruda–Boyce, Ogden ve lif katkısı; enerjiden bağımsız türevle; eliptikliğin kaybolduğu uzama; analiz dosyasında dört yasa; parça düzeyinde CalculiX ile karşılaştırma",
+   "missing": "Yeoh yok; büyük şekil değiştirmede neredeyse sıkışmaz karışık eleman (F-bar, u–p) yok",
    "code": [
     "core/hyperelastic.py:MooneyRivlin",
     "core/hyperelastic.py:Ogden",
     "core/validity.py:ellipticity_range",
-    "fem/mesh/history.py:HistoryProblem"
+    "fem/mesh/part_history.py:PartHistory"
    ],
    "tests": [
     "test_hyperelastic.py",
     "test_fea_finite_history.py",
-    "test_validity.py"
+    "test_validity.py",
+    "test_part_history.py"
    ],
    "claims": [
     "ellipticity_limits"
@@ -842,20 +846,22 @@
   "S04": {
    "before": "PARTIAL",
    "now": "PARTIAL",
-   "has": "Newton, çizgi araması, yük denetimi, yer değiştirme denetimi, yay uzunluğu, kritik noktanın bulunması, dal değiştirme, reddedilen adımda geri dönüş",
-   "missing": "bunlar ızgarada; genel ağda yalnız yük geçmişi ve yer değiştirme denetimi var, yay uzunluğu parça modeline bağlı değil",
+   "has": "Newton, çizgi araması, yük denetimi, yer değiştirme denetimi, yay uzunluğu, kritik noktanın bulunması, dal değiştirme, reddedilen adımda geri dönüş; parça modelinde adım denetimi, en küçük adımda açık bitiş ve limit yük; geriye dönük hata yükün 1e-6'sından büyük bir artığı artık bağışlamıyor",
+   "missing": "parça modelinde yay uzunluğu yok (geçmiş limit yükte bitiyor); güven bölgesi yöntemi yok",
    "code": [
     "solvers/newton.py:newton",
     "solvers/continuation.py:arc_length",
     "solvers/continuation.py:locate_critical",
-    "fem/mesh/history.py:HistoryProblem"
+    "fem/mesh/history.py:HistoryProblem",
+    "fem/mesh/part_history.py:PartHistory"
    ],
    "tests": [
     "test_nonlinear_solvers.py",
     "test_continuation_singular.py",
     "test_bifurcation.py",
     "test_history_newton.py",
-    "test_nonlinear_foundations.py"
+    "test_nonlinear_foundations.py",
+    "test_limit_loads.py"
    ],
    "claims": [
     "history_newton"
@@ -865,7 +871,9 @@
     "SE8",
     "SE10"
    ],
-   "slice": ""
+   "slice": "FD_S04_limit_loads",
+   "decision": "PARTIAL",
+   "result": "Çöküş yükünde kütüphanenin iki hatası güvensiz yöndeydi ve düzeltildi: Newton, yükün %4–100'ü dengesizken adımı \"yuvarlama düzeyi\" diye kabul edebiliyordu; tam integralli hücrelerin çoğunda metalin çöküş yükü hiç yoktu. Hacim değişimi izdüşümüyle 22 durumda limit yük kapalı çözümün 0,998–1,020 katı. İzdüşümsüz H8 ve Q4 CalculiX ile 5e-7 içinde; izdüşümlü hücreler başka bir programla karşılaştırılmadı."
   },
   "M05": {
    "before": "PARTIAL",
@@ -923,16 +931,20 @@
   },
   "T02": {
    "before": "PARTIAL",
-   "now": "PARTIAL",
-   "has": "Genel ağda yük geçmişi: adım denetimi, geri alma, plastisite, sürünme, hasar, büyük şekil değiştirme; ızgarada takip eden basınç",
-   "missing": "analiz dosyasından ulaşılamıyor; bağ, roller, referans noktası ve cıvata ile birlikte çözülemiyor; genel ağda takip eden basınç yok",
+   "now": "EXISTING_VERIFIED",
+   "has": "Parça modelinde ve analiz dosyasında yük geçmişi (`history`): adım denetimi, plastisite, kauçuk yasaları, büyük yer değiştirme, takip eden basınç ve teğeti, enerji dökümü, denetim noktası; Python'dan ayrıca sürünme, hasar ve hız etkisi",
+   "missing": "dosyada temas, sürünme ve hız etkisi yok; geçici sıcaklık alanı geçmişe bağlanamıyor; büyük yer değiştirmede kesit ve çizgi sonucu yok",
    "code": [
+    "fem/mesh/part_history.py:PartHistory",
     "fem/mesh/history.py:HistoryProblem",
+    "fem/mesh/history.py:follower_loads",
     "core/regions.py:MaterialRegions",
     "fem/nonlinear.py:NonlinearElasticity",
-    "fem/follower.py:FollowerPressure"
+    "execution/analyse.py:run_analysis"
    ],
    "tests": [
+    "test_part_history.py",
+    "test_limit_loads.py",
     "test_history_fem.py",
     "test_history_newton.py",
     "test_fea_finite_history.py",
@@ -947,7 +959,9 @@
     "SE3",
     "ASM FE-A"
    ],
-   "slice": ""
+   "slice": "FD_T02_nonlinear_parts",
+   "decision": "PASS",
+   "result": "Analiz dosyasındaki parça artık yük geçmişi boyunca akabiliyor, geri yaylanabiliyor ve büyük yer değiştirme yapabiliyor (bağ, roller, referans noktası, cıvata ve yaylarla birlikte). CalculiX ile aynı hücrelerde 4e-7; elastika 1e-4; kalın tüpün limit yükü 0,9998. Kayıtlı bir sınır kaçtı: Newton'un ilk adım çifti yazdığım karesel sınırın üstünde."
   },
   "H02": {
    "before": "PARTIAL",

@@ -63,8 +63,8 @@ SAYS: dict[str, dict[str, str]] = {
               "`history.large` the same in large strains",
         "chaboche": "metal under loads that change their sign: one backstress for each pair `C`, `gamma`, and "
                     "isotropic hardening `Q` (1 − exp(−`b` p)); small strains",
-        "mooney_rivlin": "rubber: C10 (I₁ − 3) + C01 (I₂ − 3) + ½ kappa (ln J)²; without `C01` neo-Hookean",
-        "gent": "rubber that locks at I₁ − 3 = Jm", "arruda_boyce": "rubber of chains with N links",
+        "mooney_rivlin": "rubber: C10 (I1 − 3) + C01 (I2 − 3) + kappa/2 (ln J)^2; without `C01` neo-Hookean",
+        "gent": "rubber that locks at I1 − 3 = Jm", "arruda_boyce": "rubber of chains with N links",
         "ogden": "rubber: a sum of powers of the stretches"},
     "boundary": {
         "temperature": "holds the temperature", "convection": "heat `h` (ambient − T) per area",

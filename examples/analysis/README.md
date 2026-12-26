@@ -18,9 +18,11 @@ A run writes a folder with `report.html` (the deformed part to turn and to point
 | [`flange.yaml`](flange.yaml) | solid joined and cut from shapes, circle of holes, faces named by shapes, a moment | 16 762 T10 | passes, with remarks on coarse cells at the holes |
 | [`nozzle.yaml`](nozzle.yaml) | contour with splines, turned by 30°, symmetry on both cuts, hot gas and coolant | 6 444 T10 | passes |
 | [`bonded_plates.yaml`](bonded_plates.yaml) | two parts of two materials, glued where they touch, with cells that do not fit | 3 288 T10 | passes |
+| [`autofrettage.yaml`](autofrettage.yaml) | body of revolution; a metal that yields; pressed to 550 MPa, released, put to work: a `history` | 32 Q9 | passes; the inside is left in compression |
+| [`rubber_bush.yaml`](rubber_bush.yaml) | rubber with large strains, a pressure that turns with its walls: a `history` with `large` | 668 T6 | passes |
 | `nafems_*.yaml` | five public benchmarks with known answers: LE1, LE10, LE11, FV32, T4 ([results](../../docs/foundations/prereg/GA10_benchmarks.md)) | 233 to 5 382 | within 0.05 to 1.8 % of the converged values |
 
-**What it does not do:** contact, yielding, buckling, fatigue, large displacements, loads that change in time. The page of every run says so, too. A limit is only ever compared with the numbers of the model.
+**What it does not do:** contact, buckling, fatigue, creep, vibration under loads that change in time. Yielding and large displacements need a `history`; a file without one stays with an elastic part and small displacements, whatever the load. The page of every run says so, too. A limit is only ever compared with the numbers of the model.
 
 **How places are named.** `where: bore` is a side of the drawing, a face or a set of a mesh file; `where: [bore, left]` several of them. `{x: min}`, `{z: [0, 5]}`, `{x: [80, max]}` and `{set: bore, z: max}` choose by position, `{shape: {type: cylinder, …}}` takes what lies on the surface of a shape. With `units`, every value may carry one: `210 GPa`, `5 kN`, `7850 kg/m^3`. A formula such as `field: "0.2 * (30 - z)"` uses x, y, z and r in the units of the file.
 
@@ -103,8 +105,8 @@ inside a drawing.
 |---|---|---|
 | `j2` | hardening, saturation, rate | metal that yields at `yield` (of the material) by von Mises and hardens in all directions: stress = yield + hardening p + (saturation − yield)(1 − exp(−rate p)) with the plastic strain p; with `history.large` the same in large strains |
 | `chaboche` | **C**, **gamma**, Q, b | metal under loads that change their sign: one backstress for each pair `C`, `gamma`, and isotropic hardening `Q` (1 − exp(−`b` p)); small strains |
-| `mooney_rivlin` | **C10**, C01, **kappa** | rubber: C10 (I₁ − 3) + C01 (I₂ − 3) + ½ kappa (ln J)²; without `C01` neo-Hookean |
-| `gent` | **mu**, **Jm**, **kappa** | rubber that locks at I₁ − 3 = Jm |
+| `mooney_rivlin` | **C10**, C01, **kappa** | rubber: C10 (I1 − 3) + C01 (I2 − 3) + kappa/2 (ln J)^2; without `C01` neo-Hookean |
+| `gent` | **mu**, **Jm**, **kappa** | rubber that locks at I1 − 3 = Jm |
 | `arruda_boyce` | **mu**, **N**, **kappa** | rubber of chains with N links |
 | `ogden` | **mu**, **alpha**, **kappa** | rubber: a sum of powers of the stretches |
 

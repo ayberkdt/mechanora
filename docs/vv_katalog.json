@@ -1754,6 +1754,94 @@
    "runtime": "fast",
    "validation": "code verification",
    "note": ""
+  },
+  {
+   "id": "limit_loads_of_tubes_and_spheres",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_limit_loads.py::test_ll2_collapse_pressures",
+   "quantity": "last pressure an ideally plastic tube or sphere carries, seven cells, two meshes",
+   "reference": "2/sqrt(3) sy ln(b/a) and 2 sy ln(b/a)",
+   "tolerance": "1 % quadratic, 3 % linear cells (measured 0.2 % and 2 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "notched_strip_limit_load",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_limit_loads.py::test_ll4_a_strip_with_two_deep_notches",
+   "quantity": "limit force of a strip with two deep notches in plane strain, Q4, Q9, T6",
+   "reference": "slip lines: (2 + pi) k b",
+   "tolerance": "0.99 to 1.05 (measured 1.013 to 1.042)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "plain_plastic_cells_in_calculix",
+   "kind": "external_solver",
+   "test": "tests/toporlogy/test_limit_loads.py::test_ll6_plain_cells_in_calculix",
+   "quantity": "J2 loaded and released with the full change of volume, H8 and Q4",
+   "reference": "CalculiX 2.21 (ccx), C3D8 and CPE4",
+   "tolerance": "1e-5 (measured 5e-7)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "elastica_on_a_mesh",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_part_history.py::test_nh6_a_cantilever_that_bends_far",
+   "quantity": "tip of a slender cantilever at P L^2/(E I) = 2, 5, 10, Q9 and T6",
+   "reference": "elliptic integrals",
+   "tolerance": "5e-3 of the length (measured 1.1e-4)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "rubber_tube_blown_up",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_part_history.py::test_nh6_a_rubber_tube_blown_up",
+   "quantity": "stretch of a rubber tube under a pressure that follows its wall",
+   "reference": "closed form for an incompressible tube",
+   "tolerance": "1 % (measured 0.03 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "plastic_part_in_calculix",
+   "kind": "external_solver",
+   "test": "tests/toporlogy/test_part_history.py::test_nh7_plasticity_in_calculix",
+   "quantity": "J2 loaded and released, T10, T4, T6, T3: displacement, force, stress, plastic strain",
+   "reference": "CalculiX 2.21 (ccx)",
+   "tolerance": "1e-5 (measured 4e-7)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "large_displacements_in_calculix",
+   "kind": "external_solver",
+   "test": "tests/toporlogy/test_part_history.py::test_nh7_large_displacements_in_calculix",
+   "quantity": "a force and a pressure that follows, T10 and T6, 23 and 33 of 100 mm",
+   "reference": "CalculiX 2.21 (ccx), NLGEOM",
+   "tolerance": "1e-5 (measured 2.3e-7)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "autofrettage_in_calculix",
+   "kind": "external_solver",
+   "test": "tests/toporlogy/test_part_history.py::test_nh7_a_tube_in_calculix",
+   "quantity": "tube pressed beyond yield and released: radial displacement, hoop stress inside",
+   "reference": "CalculiX 2.21 (ccx), CAX6",
+   "tolerance": "1 % (measured 0.12 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
   }
  ],
  "materials": [
