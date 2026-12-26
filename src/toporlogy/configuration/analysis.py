@@ -27,6 +27,10 @@ distance from the axis x = 0, y runs along it, the stress ``zz`` is around it, a
 **Fields.** Pressure, traction, temperature and heat flux take ``field: "0.2 * (30 - z)"`` instead of a number: a
 formula of the place (:mod:`toporlogy.configuration.formulas`) in the units of the file.
 
+**Cuts and lines.** ``results: [{section: [40, 0, 0], normal: x}]`` gives the force and the moment that pass through a
+cut, ``{line: [[50, 0], [58, 0]]}`` the membrane and bending parts of the stress through a wall. A limit on a line
+judges these parts, which have a value also beside a sharp corner (:mod:`toporlogy.fem.mesh.sections`).
+
 **Heat.** Steady conduction, alone or as a load. Faces that are not named are insulated::
 
     material: {E: 210 GPa, nu: 0.3, alpha: 1.2e-5, k: 45 W/m/K}
@@ -78,6 +82,7 @@ from toporlogy.configuration.values import (
     misfits,
 )
 from toporlogy.core import drawing as dr
+from toporlogy.core.digest import digest
 from toporlogy.fem.mechanisms import SolveResidualError
 from toporlogy.fem.mesh.files import read_mesh, renamed
 from toporlogy.fem.mesh.heat_model import HeatModel
@@ -85,6 +90,7 @@ from toporlogy.fem.mesh.kernels import DegenerateElementError, InvertedElementEr
 from toporlogy.fem.mesh.mesh import Mesh, box, rectangle
 from toporlogy.fem.mesh.model import PLANES, Elastic, ElasticModel, ModelError, OnMesh, cut_open, interface_facets
 from toporlogy.fem.mesh.planar import SizeField, TooManyCells, mesh_outline
+from toporlogy.fem.mesh.sections import layer_of, points_through
 from toporlogy.fem.mesh.solid import SweepLayer, extrude, joined, revolve
 from toporlogy.fem.mesh.stuffing import tetrahedra
 
@@ -99,6 +105,8 @@ ANALYSIS_KEYS = ("name", "schema_version", "units", "part", "parts", "plane", "t
 
 
 STRESSES = ("von_mises", "max_principal", "min_principal", "xx", "yy", "zz", "yz", "xz", "xy")
+LINE_STRESSES = ("von_mises", "max_principal", "min_principal", "through", "along", "across")
+"""Of a line through a wall; the last three are the normal stresses in its own axes."""
 COMPONENTS = ("size", "x", "y", "z")
 TAKES = ("max", "min", "mean")
 MODES = 500
@@ -107,7 +115,7 @@ MODES = 500
 _ANY, _NOT_NEGATIVE = Number(), Number(least=0.0)
 _COUNT, _SHARE = Number(least=1, most=100_000, whole=True), Number(above=0.0, below=1.0)
 _VECTOR, _MOVED, _CASES = Numbers(DIM), Numbers(DIM, some=True), Words()
-_TEXT = Name()
+_TEXT, _LINE = Name(), Rows(Numbers(DIM), 2, 2)
 _MOTIONS = ("ux", "uy", "uz", "rx", "ry", "rz")
 
 
@@ -198,6 +206,9 @@ LIMITS = {
     "frequency": _table(_p("frequency", ..., _COUNT), _p("lower", ..., POSITIVE, "1/time")),
     "temperature": _table(_p("temperature", ..., Word(TAKES)), _p("upper", None, _ANY, "temperature"),
                           _p("lower", None, _ANY, "temperature"), _p("where", None)),
+    "line": _table(_p("line", ..., _LINE, _L), _p("stress", "von_mises", Word(LINE_STRESSES)),
+                   _p("take", "linear", Word(("membrane", "linear"))), _p("upper", ..., POSITIVE, _P),
+                   _p("safety", 1.0, POSITIVE), _p("cases", None, _CASES)),
 }
 RESULTS = {
     "displacement": _table(_p("displacement", ..., Word(COMPONENTS)), _p("where", None), _p("at", None, _VECTOR, _L),
@@ -208,6 +219,9 @@ RESULTS = {
     "point": _table(_p("point", ..., _TEXT), _p("name", None, _TEXT)),
     "temperature": _table(_p("temperature", ..., Word(TAKES)), _p("where", None), _p("at", None, _VECTOR, _L),
                           _p("name", None, _TEXT)),
+    "section": _table(_p("section", ..., _VECTOR, _L), _p("normal", ..., DIRECTION), _p("up", None, DIRECTION),
+                      _p("about", None, _VECTOR, _L), _p("region", None, _TEXT), _p("name", None, _TEXT)),
+    "line": _table(_p("line", ..., _LINE, _L), _p("stress", "von_mises", Word(LINE_STRESSES)), _p("name", None, _TEXT)),
 }
 SECTIONS = {"mesh": _MESH, "material": _MATERIAL, "points": _POINT, "heat": _HEAT, "source": _SOURCE,
             "layers": _LAYER, "solve": _SOLVE, "output": _OUTPUT}
@@ -328,6 +342,7 @@ class Analysis:
     spec: dict[str, Any]
     parts: list[_Part]
     units: units_module.UnitSystem | None
+    digest: str = ""                                                       # of the content of the file
 
     @property
     def dim(self) -> int:
@@ -462,6 +477,10 @@ class Analysis:
             select(m, q["where"], False)
         if q.get("region"):
             m.mesh.region(q["region"])
+        if q["kind"] == "line":
+            points_through(m.mesh, *q["line"])
+        if q["kind"] == "section":
+            layer_of(m, q["section"], q["normal"], q["region"], q["up"])
         known = m.supports()
         if q["kind"] == "reaction" and q["reaction"] not in known:
             raise ModelError(f"no support {q['reaction']!r}{suggest(q['reaction'], known)}; there are "
@@ -740,6 +759,7 @@ def read_analysis(source: str | Path | Mapping[str, Any], folder: str | Path | N
         a.spec = _rest(raw, a, errors, context)
     if errors:
         raise ConfigError(errors)
+    a.digest = digest(raw)
     return a
 
 
@@ -910,7 +930,7 @@ def _asked(v: Mapping[str, Any], key: str, path: str, out: Mapping[str, Any], na
         wrong.append((path, "there is no section heat"))
     if kind == "temperature" and key == "limits" and (v.get("upper") is None) == (v.get("lower") is None):
         wrong.append((path, "needs one of upper and lower"))
-    if kind in ("stress", "displacement", "reaction", "point") and not out["loads"] and not bolts:
+    if kind in ("stress", "displacement", "reaction", "point", "section", "line") and not out["loads"] and not bolts:
         wrong.append((path, "there are no loads"))
     wrong += [(join(path, "cases"), f'no load case "{k}"{suggest(k, names)}') for k in v.get("cases") or []
               if k not in names]

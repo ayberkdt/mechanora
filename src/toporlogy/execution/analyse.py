@@ -15,6 +15,10 @@ for a natural frequency half the square of it, for a temperature the estimated e
 the temperature. Otherwise, and where the largest stress still grows with every refinement, the verdict is
 ``UNVERIFIED``. No verdict says that a part is safe: it compares the numbers of this model with the limit of the file.
 
+**Digests.** ``results.json`` holds the digest of the file and, for every load case, of the part and the loads that its
+numbers belong to (:meth:`~toporlogy.fem.mesh.model.ElasticModel.case_digests`); a combination has one of its factors
+and cases. Two results with the same digest are results of the same problem.
+
 **Evidence** (:func:`rests_on`): the main claims of the library that speak of what this calculation used, what they do
 not show, and whether their tests were passed by the code on this machine (:mod:`toporlogy.configuration.claims`).
 """
@@ -32,6 +36,7 @@ import numpy as np
 from toporlogy.configuration.analysis import Analysis, place_text, read_analysis, select
 from toporlogy.configuration.claims import CLAIMS, claim_state, confirmed_run, label
 from toporlogy.configuration.registry import ConfigError
+from toporlogy.core.digest import digest
 from toporlogy.execution.runs import new_folder
 from toporlogy.fem.mechanisms import MechanismError, SolveResidualError
 from toporlogy.fem.mesh.constraints import ConstraintError
@@ -39,6 +44,7 @@ from toporlogy.fem.mesh.files import write_mesh
 from toporlogy.fem.mesh.findings import Finding, check_mesh, check_model, check_solution
 from toporlogy.fem.mesh.heat_model import HeatSolution
 from toporlogy.fem.mesh.model import ElasticModel, ModelError, ModelSolution
+from toporlogy.fem.mesh.sections import LineStress, linearized, section_forces
 from toporlogy.fem.mesh.recovery import (
     Adapted,
     RecoveredStress,
@@ -50,7 +56,8 @@ from toporlogy.fem.mesh.recovery import (
 )
 from toporlogy.solvers.amg import IterationError
 
-__all__ = ["Outcome", "analyse", "check", "describe", "rests_on", "run_analysis", "stress_measure"]
+__all__ = ["LINE_PARTS", "Outcome", "analyse", "check", "describe", "line_measure", "rests_on", "run_analysis",
+           "stress_measure"]
 
 NAMES = {"von_mises": "von Mises stress", "max_principal": "largest principal stress",
          "min_principal": "smallest principal stress", "size": "displacement"}
@@ -80,6 +87,19 @@ def stress_measure(s: np.ndarray, what: str, plane: str, nu: Any) -> np.ndarray:
     return np.asarray(np.linalg.eigvalsh(T)[..., -1 if what == "max_principal" else 0])
 
 
+LINE_PARTS = ("membrane", "membrane + bending, first end", "membrane + bending, second end", "all, first end",
+              "all, second end")
+
+
+def line_measure(T: np.ndarray, what: str) -> np.ndarray:
+    """One number for each tensor (…, 3, 3) in the axes of a line: ``von_mises``, ``max_principal``, ``min_principal``
+    or the normal stress ``through``, ``along`` or ``across``."""
+    own = ("through", "along", "across")
+    if what in own:
+        return np.asarray(T[..., own.index(what), own.index(what)])
+    return stress_measure(np.stack([T[..., i, j] for i, j in _VOIGT], axis=-1), what, "solid", 0.0)
+
+
 def rests_on(a: Analysis, iterative: bool = False) -> list[dict[str, Any]]:
     """The claims that speak of what an analysis uses: statement, whether the code on this machine passed their tests,
     and what they do not show. A part from a mesh file brings no claim about its mesh."""
@@ -106,6 +126,7 @@ class Outcome:
         self.analysis, self.solution, self.model, self.adapted = analysis, solution, model, adapted
         self.frequencies, self.shapes = frequencies, shapes
         self.stress: dict[str, RecoveredStress] = {}
+        self.lines: dict[tuple[Any, ...], tuple[LineStress, LineStress]] = {}
         self.seconds = seconds
         self.notes = list(adapted.notes) if adapted else []
         self.summary = self._summary()
@@ -116,6 +137,16 @@ class Outcome:
         if case not in self.stress:
             self.stress[case] = recover_stress(self.solution, case)
         return self.stress[case]
+
+    def line(self, case: str, q: Mapping[str, Any]) -> tuple[LineStress, LineStress]:
+        """The stresses of a line through a wall, from the smooth stress and from that of the single cells."""
+        assert self.solution is not None
+        a, b = q["line"]
+        key = (case, tuple(a), tuple(b))
+        if key not in self.lines:
+            self.lines[key] = (linearized(self.solution, a, b, case, self.recovered(case)),
+                               linearized(self.solution, a, b, case, smooth=False))
+        return self.lines[key]
 
     def _nodes(self, q: Mapping[str, Any]) -> np.ndarray | None:
         """Nodes that a result or a limit is about (None: all)."""
@@ -164,7 +195,7 @@ class Outcome:
             "name": a.name, "units": list(a.units.names) if a.units else None,
             "mesh": {"element": mesh.element, "cells": mesh.n_cells, "nodes": len(mesh.used_nodes()),
                      "unknowns": m.n_total, "regions": list(mesh.regions)},
-            "cases": {}, "results": [], "limits": [], "frequencies": []}
+            "digests": self._digests(), "cases": {}, "results": [], "limits": [], "frequencies": []}
         largest: dict[str, tuple[float, Any]] = {}
         if s is not None:
             out["solver"] = {k: v for k, v in s.info.items() if k not in ("report", "solve")}
@@ -216,6 +247,16 @@ class Outcome:
         out["status"] = "check" if bad else "ok"
         return out
 
+    def _digests(self) -> dict[str, Any]:
+        s = self.solution
+        out: dict[str, Any] = {"file": self.analysis.digest, "cases": {}}
+        if s is not None:
+            one = self.model.case_digests()
+            both = self.analysis.spec["combinations"]
+            out["cases"] = {k: one[k] if k in one else digest({one[c]: f for c, f in both[k].items()})
+                            for k in s.names}
+        return out
+
     @property
     def heat(self) -> HeatSolution | None:
         """The solution of the section ``heat``."""
@@ -264,6 +305,8 @@ class Outcome:
                     "cases": {"heat": {"value": value, "at": at}}}
         assert s is not None
         measure = str(q.get("stress"))
+        if kind in ("section", "line"):
+            return self._through(q)
         plain = {"reaction": f"reaction of {q.get('reaction')}", "point": f"point {q.get('point')}",
                  "stress": f"{q.get('take')} {NAMES.get(measure, 'stress ' + measure)}{place}",
                  "displacement": f"{q.get('take')} displacement {q.get('displacement')}{place}"}
@@ -279,6 +322,27 @@ class Outcome:
                 v, x = self.stress_values(case, q)[:2] if kind == "stress" else self.displacement_values(case, q)
                 value, at = self._take(v, x, q["take"])
                 out["cases"][case] = {"value": value, "at": at}
+        return out
+
+    def _through(self, q: Mapping[str, Any]) -> dict[str, Any]:
+        """Forces in a cut, or the parts of the stress along a line, with their names."""
+        assert self.solution is not None
+        out: dict[str, Any] = {"kind": q["kind"], "cases": {}}
+        if q["kind"] == "section":
+            place = ", ".join(f"{v:.4g}" for v in q["section"])
+            out["name"] = q.get("name") or f"cut at ({place})"
+            for case in self.solution.names:
+                f = section_forces(self.solution, q["section"], q["normal"], case, q["region"], q["about"], q["up"])
+                at = [float(v) for v in f.centroid[:f.dim]]
+                out["cases"][case] = {"value": [float(v) for v in f.values], "parts": list(f.names), "at": at,
+                                      "area": f.area, "offset": f.offset}
+            return out
+        what = str(q["stress"])
+        out["name"] = q.get("name") or f"{NAMES.get(what, 'stress ' + what)} through the wall"
+        for case in self.solution.names:
+            r = self.line(case, q)[0]
+            v = [float(x) for name in ("membrane", "linear", "total") for x in line_measure(r.part(name), what)]
+            out["cases"][case] = {"value": v, "parts": list(LINE_PARTS), "at": None, "thickness": r.thickness}
         return out
 
     def _limit(self, q: Mapping[str, Any], out: Mapping[str, Any]) -> dict[str, Any]:
@@ -300,12 +364,16 @@ class Outcome:
                     "uncertainty": unsure / abs(value) if value else 0.0, "reserve": None, "case": "heat", "at": at,
                     "verdict": "PASS" if room >= unsure else "FAIL" if room < -unsure else "UNVERIFIED"}
         assert self.solution is not None
-        allowed, sign = q["upper"] / q["safety"], {"max_principal": 1.0, "min_principal": -1.0}.get(q[kind])
+        what = q["stress"] if kind == "line" else q[kind]
+        allowed, sign = q["upper"] / q["safety"], {"max_principal": 1.0, "min_principal": -1.0}.get(what)
         worst: tuple[float, float, str, Any, Any] | None = None
         for case in q.get("cases") or self.solution.names:
-            index = None
+            index: Any = None
             if kind == "stress":
                 v, x, index = self.stress_values(case, q)
+            elif kind == "line":
+                v, index = (line_measure(r.part(q["take"]), what) for r in self.line(case, q))    # smooth, single cells
+                x = np.array(q["line"])
             else:
                 v, x = self.displacement_values(case, q)
             size = np.abs(v) if sign is None else sign * v
@@ -315,14 +383,21 @@ class Outcome:
                          None if index is None else index[i])
         assert worst is not None
         judged, value, case, at, index = worst
-        unsure = out["cases"][case]["energy error"] if index is None else \
-            local_spread(self.solution, self.recovered(case), case, (int(index[0]), int(index[1])))
+        if kind == "line":
+            unsure = abs(float(index) - value) / abs(value) if value else 0.0
+            at = None if q["take"] == "membrane" else at
+        elif index is None:
+            unsure = out["cases"][case]["energy error"]
+        else:
+            unsure = local_spread(self.solution, self.recovered(case), case, (int(index[0]), int(index[1])))
         lo, hi = judged - abs(judged) * unsure, judged + abs(judged) * unsure
         verdict = "PASS" if hi <= allowed else "FAIL" if lo > allowed else "UNVERIFIED"
         if kind == "stress" and self._grows(q):
             verdict = "UNVERIFIED"
-        what = NAMES.get(q[kind], f"stress {q[kind]}" if kind == "stress" else f"displacement {q[kind]}")
-        return {"what": what, "value": value, "limit": q["upper"], "safety": q["safety"], "uncertainty": unsure,
+        name = NAMES.get(what, f"displacement {what}" if kind == "displacement" else f"stress {what}")
+        if kind == "line":
+            name = f"{q['take']} {name} through the wall"
+        return {"what": name, "value": value, "limit": q["upper"], "safety": q["safety"], "uncertainty": unsure,
                 "reserve": allowed / judged if judged > 0.0 else None, "verdict": verdict, "case": case, "at": at}
 
     def _grows(self, q: Mapping[str, Any]) -> bool:
@@ -494,6 +569,8 @@ def describe(r: Mapping[str, Any]) -> list[str]:
         for case, v in q["cases"].items():
             value = v["value"]
             text = ", ".join(f"{x:.5g}" for x in value) if isinstance(value, list) else f"{value:.5g}"
+            if "parts" in v:
+                text = ", ".join(f"{k} {x:.5g}" for k, x in zip(v["parts"], value, strict=True))
             out.append(f"{q['name']} [{case}]: {text}")
     for q in r["limits"]:
         case = f" [{q['case']}]" if q["case"] else ""

@@ -115,19 +115,21 @@ class Numbers(Kind):
 
 @dataclass(frozen=True)
 class Rows(Kind):
-    """A list of lists of numbers, such as points; at least ``least`` of them."""
+    """A list of lists of numbers, such as points; at least ``least`` of them, at most ``most``."""
 
     item: Numbers = Numbers(2)
     least: int = 1
+    most: int | None = None
 
     def of(self, unit: str) -> Rows:
         return replace(self, item=self.item.of(unit))
 
     def says(self) -> str:
-        return f"a list of {self.least} or more lists with {self.item.says()}"
+        n = str(self.least) if self.most == self.least else f"{self.least} or more"
+        return f"a list of {n} lists with {self.item.says()}"
 
     def __call__(self, value: Any, path: str) -> list[list[float]]:
-        if not isinstance(value, list | tuple) or len(value) < self.least:
+        if not isinstance(value, list | tuple) or not self.least <= len(value) <= (self.most or len(value)):
             raise ConfigError(f"expected {self.says()}, got {_show(value)}", path)
         return [self.item(v, f"{path}.{i}") for i, v in enumerate(value)]
 
@@ -234,6 +236,8 @@ def misfits(spec: Mapping[str, Any], table: Mapping[str, Param], dim: int, path:
             wrong = p.type.wrong(v, n)
             if wrong:
                 out.append((join(path, name), wrong))
+        elif isinstance(p.type, Rows) and p.type.item.n == DIM and isinstance(v, list):
+            out += [(f"{join(path, name)}.{i}", w) for i, r in enumerate(v) if (w := p.type.item.wrong(r, dim))]
         elif p.type is axis_letters and dim == 2 and "z" in str(v):
             out.append((join(path, name), f"a plane part has the directions x and y, got {v}"))
     return out

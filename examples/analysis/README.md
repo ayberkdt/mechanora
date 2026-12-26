@@ -115,6 +115,7 @@ inside a drawing.
 | `displacement` | **displacement**, **upper**, safety = 1.0, where, cases | `size`, `x`, `y` or `z` (their magnitude) |
 | `frequency` | **frequency**, **lower** | number of the mode and its lowest allowed frequency |
 | `temperature` | **temperature**, upper, lower, where | `max`, `min` or `mean` |
+| `line` | **line**, stress = von_mises, take = linear, **upper**, safety = 1.0, cases | from one side of a wall to the other: its `membrane` part, or `linear` (membrane and bending, the larger end); also beside a sharp corner |
 
 ### Results
 
@@ -127,6 +128,8 @@ inside a drawing.
 | `reaction` | **reaction**, about, name | force and moment of a support |
 | `point` | **point**, name | motion of a reference point |
 | `temperature` | **temperature**, where, at, name | `max`, `min` or `mean` |
+| `section` | **section**, **normal**, up, about, region, name | what passes through the cut at a point with a normal: N, V, M in the plane, N, Vy, Vz, T, My, Mz in space (y is the part of `up` across the normal), N of a body of revolution; moments about the centroid or `about`; `region`: only there |
+| `line` | **line**, stress = von_mises, name | from one side of a wall to the other: membrane, membrane with bending, and all of the stress at both ends; `through`, `along` and `across`: normal stresses in the axes of the line |
 
 ### Mesh, material and the rest
 

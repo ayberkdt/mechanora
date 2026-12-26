@@ -66,11 +66,18 @@ SAYS: dict[str, dict[str, str]] = {
                   "value",
         "displacement": "`size`, `x`, `y` or `z` (their magnitude)",
         "frequency": "number of the mode and its lowest allowed frequency",
-        "temperature": "`max`, `min` or `mean`"},
+        "temperature": "`max`, `min` or `mean`",
+        "line": "from one side of a wall to the other: its `membrane` part, or `linear` (membrane and bending, the "
+                "larger end); also beside a sharp corner"},
     "result": {
         "displacement": "`take`: `max`, `min` or `mean`", "stress": "as for limits; `at`: the nearest node",
         "reaction": "force and moment of a support", "point": "motion of a reference point",
-        "temperature": "`max`, `min` or `mean`"},
+        "temperature": "`max`, `min` or `mean`",
+        "section": "what passes through the cut at a point with a normal: N, V, M in the plane, N, Vy, Vz, T, My, Mz "
+                   "in space (y is the part of `up` across the normal), N of a body of revolution; moments about the "
+                   "centroid or `about`; `region`: only there",
+        "line": "from one side of a wall to the other: membrane, membrane with bending, and all of the stress at both "
+                "ends; `through`, `along` and `across`: normal stresses in the axes of the line"},
     "section": {
         "mesh": "`size` of the cells; `element`: T3, T6, Q4, Q9 in the plane, T4, T10, H8 in space; "
                 "`near: {side: size}`: finer there; `growth`: how fast cells become larger away from it; `arc`: "

@@ -217,6 +217,7 @@ class ElasticModel(OnMesh):
         self.notes: list[str] = []
         self.warnings: list[str] = []
         self.heat: Any = None                         # the HeatSolution that its temperatures come from
+        self._kept: tuple[str, Factorization] | None = None                     # factors of the last direct solution
         if self.around:
             used = mesh.used_nodes()
             on = used[mesh.points[used, 0] <= 1e-9 * float(np.ptp(mesh.points[used], axis=0).max())]
@@ -831,6 +832,19 @@ class ElasticModel(OnMesh):
             "conditions": [[r.label, r.C, r.d] for r in self.rows],
             "springs": self.springs_K, "masses": [[first, M] for first, M in self.point_mass], "cases": names, "F": F})
 
+    def case_digests(self) -> dict[str, str]:
+        """Load case → digest of what its solution depends on: the part with its materials, supports, connections and
+        springs, and the loads, temperatures and given displacements of this case. The names of the cases and the other
+        cases do not count."""
+        names, F = self.loads()
+        part = digest({
+            "mesh": [self.mesh.element, self.mesh.points, self.mesh.cells], "plane": [self.plane, self.thickness],
+            "degree": self.problem.degree, "D": self.problem.D, "of": self.material_of,
+            "heat": [m.alpha for m in self.materials], "conditions": [r.C for r in self.rows],
+            "springs": self.springs_K})
+        return {k: digest({"part": part, "F": F[:, c], "warmed": self.thermal.get(k),
+                           "given": [r.d.get(k) for r in self.rows]}) for c, k in enumerate(names)}
+
     def supports(self) -> list[str]:
         """Names under which a solution has the reactions."""
         return [r.label for r in self.rows if r.support] + ["springs"] * bool(self.springs_K)
@@ -839,7 +853,9 @@ class ElasticModel(OnMesh):
     def solve(self, method: str = "auto") -> ModelSolution:
         """All load cases. ``method``: ``"direct"``, ``"iterative"`` (conjugate gradients with algebraic multigrid) or
         ``"auto"``: iterative above 100 000 unknowns in space and 600 000 in the plane, and direct after all if that
-        does not converge in 150 iterations (thin walls). ``info`` of the solution says what was done."""
+        does not converge in 150 iterations (thin walls). ``info`` of the solution says what was done. The factors of a
+        direct solution are kept and used again while the matrix stays the same (further load cases);
+        :meth:`forget` frees them."""
         if method not in ("auto", "direct", "iterative"):
             raise ModelError(f"method: auto, direct or iterative, got {method!r}")
         names, F = self.loads()
@@ -880,13 +896,22 @@ class ElasticModel(OnMesh):
                 if method == "iterative":
                     raise
                 note = {"fallback": str(e)}
-        plain = red.pure_selection and self.n_total == self.n
-        if plain:
-            fact = Factorization(K, "spd") if self.springs_K else self.problem.factorize(self.problem.K, red.masters)
-        else:
-            fact = Factorization(K, "spd")
+        key = digest({"K": K, "unknowns": red.masters})
+        again = self._kept is not None and self._kept[0] == key
+        if not again:
+            self._kept = None                                                         # not two of them at the same time
+            plain = red.pure_selection and self.n_total == self.n and not self.springs_K
+            self._kept = key, self.problem.factorize(self.problem.K, red.masters) if plain else Factorization(K, "spd")
+        assert self._kept is not None
+        fact = self._kept[1]
         z = fact.solve(f).reshape(f.shape)
-        return z, {"method": "direct", "unknowns": n, **note, "solve": common_report(fact, K, f, z, "spd")}
+        return z, {"method": "direct", "unknowns": n, "factors": "used again" if again else "new", **note,
+                   "solve": common_report(fact, K, f, z, "spd")}
+
+    def forget(self) -> ElasticModel:
+        """Free the factors that :meth:`solve` keeps."""
+        self._kept = None
+        return self
 
     def _rigid(self) -> np.ndarray:
         """(n_total, 3 or 6) rigid motions of the whole model about the middle of the mesh, reference points included.

@@ -318,8 +318,11 @@ def _reactions(r: Mapping[str, Any]) -> str:
 
 
 def _results(r: Mapping[str, Any]) -> str:
-    rows = [[_e(q["name"]), _e(k), _at(v["value"]) if isinstance(v["value"], list) else _n(v["value"]),
-             _at(v.get("at"))] for q in r["results"] for k, v in q["cases"].items()]
+    def value(v: Mapping[str, Any]) -> str:
+        if "parts" in v:
+            return "<br>".join(f"{_e(p)}: {_n(x)}" for p, x in zip(v["parts"], v["value"], strict=True))
+        return _at(v["value"]) if isinstance(v["value"], list) else _n(v["value"])
+    rows = [[_e(q["name"]), _e(k), value(v), _at(v.get("at"))] for q in r["results"] for k, v in q["cases"].items()]
     return _card("Results asked for", _table(["result", "case", "value", "place"], rows, (2,))) if rows else ""
 
 
