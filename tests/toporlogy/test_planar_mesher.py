@@ -4,21 +4,10 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
+from toporlogy.core.drawing import DrawingError, Outline, Side, circle, path, polygon, slot
 from toporlogy.fem.elements import D_plane_strain
 from toporlogy.fem.mesh import Dirichlet, ElasticProblem, straighten
-from toporlogy.fem.mesh.planar import (
-    MeshingError,
-    Outline,
-    Side,
-    SizeField,
-    circle,
-    mesh_outline,
-    path,
-    polygon,
-    quadratic,
-    quadrilaterals,
-    slot,
-)
+from toporlogy.fem.mesh.planar import MeshingError, SizeField, mesh_outline, quadratic, quadrilaterals
 
 RECT = [(0.0, 0.0), (3.0, 0.0), (3.0, 1.0), (0.0, 1.0)]
 NAMES = ["bottom", "right", "top", "left"]
@@ -90,7 +79,7 @@ def drawing(rng):
     radii = 0.05 * (rng.random(n) < 0.3)
     try:
         o = Outline(polygon(P, [f"s{i}" for i in range(n)], radii, [f"c{i}" for i in range(n)]), "body")
-    except MeshingError:
+    except DrawingError:
         return drawing(rng)
     if rng.random() < 0.5:
         o.hole(circle(rng.uniform(-0.05, 0.05, 2), 0.08, "bore"))
@@ -98,7 +87,7 @@ def drawing(rng):
         o.inside(circle((0.0, 0.0), 0.09, "face"), "core")
     try:
         o.check()
-    except MeshingError:
+    except DrawingError:
         return drawing(rng)
     return o
 
@@ -257,7 +246,7 @@ def test_pm7_refusals():
             (lambda: path((0, 0), {"to": (np.nan, 0)}), "not finite"),
             (lambda: Outline([Side((0, 0), (1, 0)), Side((1, 0.1), (0, 0))]), "no closed chain"),
             (lambda: Outline(polygon([(0, 0), (1, 0), (2, 0)])), "encloses nothing")):
-        with pytest.raises(MeshingError, match=match):
+        with pytest.raises((DrawingError, MeshingError), match=match):
             make()
     for make, match in ((lambda: mesh_outline(Outline(rect), 0.2, "Q8"), "T3, T6, Q4 or Q9"),
                         (lambda: mesh_outline(Outline(rect), 0.2, min_angle=40.0), "between 0 and 33"),

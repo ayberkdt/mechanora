@@ -99,4 +99,8 @@ REFERENCES: tuple[Reference, ...] = (
               "ACM Transactions on Graphics 26(3), 57", doi="10.1145/1276377.1276448",
               note="body-centred cubic lattice, snapping thresholds, parity rule; a machine-made extract of the text "
                    "was read, the stencils were derived here, DOI from memory"),
+    Reference("dompierre_1999", "J. Dompierre, P. Labbe, M.-G. Vallet, R. Camarero", 1999,
+              "How to subdivide pyramids, prisms, and hexahedra into tetrahedra",
+              "Proceedings of the 8th International Meshing Roundtable, Sandia National Laboratories, 195-204",
+              note="diagonals from the smallest node number make neighbouring prisms fit; from memory, not looked up"),
 )

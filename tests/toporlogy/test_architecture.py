@@ -22,7 +22,7 @@ SRC = REPO / "src" / "toporlogy"
 # prefix (relative to toporlogy) -> layer; the longest matching prefix wins
 LAYER_OF = {
     "references": "base", "core": "base",
-    "geometry": "geometry",
+    "geometry": "geometry", "solids": "geometry",
     "solvers": "solvers",
     "fem": "physics",
     "design": "design",
