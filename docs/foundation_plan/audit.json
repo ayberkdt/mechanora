@@ -675,17 +675,20 @@
   },
   "F02": {
    "before": "PARTIAL",
-   "now": "PARTIAL",
-   "has": "Kirsch deliği, tekil noktada büyüyen gerilmenin tanınması ve karar verilmemesi",
-   "missing": "ortalama gerilme, kritik uzaklık ya da sıcak nokta yöntemi ve çentik duyarlığı yok",
+   "now": "EXISTING_VERIFIED",
+   "has": "Delik kenarında gerilme yığılması, uyarlamalı ağda gerilmenin büyüyüp büyümediği, duvar içinden doğrusallaştırma; keskin köşenin bulunması ve büyüme üssü, malzeme içinde uzaklık üstünden ortalama gerilme ve belirsizliği, sonuçta ve sınırda",
+   "missing": "kaynakta sıcak nokta yöntemi ve çentik duyarlığı yok (plan bunlar için kaynaklı veri istiyor); iki malzemenin köşesi, tutulan yüzün ucu ve tekil kuvvet bulunmuyor",
    "code": [
-    "optimization/stress_singularity.py",
-    "fem/mesh/recovery.py:adapt"
+    "fem/mesh/notches.py:sharp_corners",
+    "fem/mesh/notches.py:ball_means",
+    "fem/mesh/notches.py:corner_exponent",
+    "fem/mesh/recovery.py:adapt",
+    "execution/analyse.py:Outcome"
    ],
    "tests": [
-    "test_stress_singularity.py",
-    "test_mesh_recovery.py",
-    "test_mesh_verification.py"
+    "test_notches.py",
+    "test_mesh_model.py",
+    "test_analysis_file.py"
    ],
    "claims": [
     "estimated_error"
@@ -693,7 +696,9 @@
    "earlier": [
     "GA5"
    ],
-   "slice": ""
+   "slice": "FD_F02_notches",
+   "decision": "PASS",
+   "result": "Keskin iç köşeler hücrelerin açılarından bulunuyor (düzlemde düğüm, uzayda kenar; simetri düzleminde yarım çatlak da) ve oradaki en büyük gerilme artık yargılanmıyor: sınır, sayı ne olursa olsun UNVERIFIED. Bunun yerine verilen uzaklık içindeki ortalama gerilme isteniyor: Kirsch deliğinde kesin alanın ortalamasından %0,17, 270° köşenin kesin alanından en çok %0,54 ayrılıyor; uzaklığın varsayılan değeri yok."
   },
   "F03": {
    "before": "PARTIAL",

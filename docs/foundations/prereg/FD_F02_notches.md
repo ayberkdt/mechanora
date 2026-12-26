@@ -46,3 +46,25 @@ That the mean is the mean of the stress of the exact solution over that region, 
 ## Not here
 
 Hot-spot extrapolation to a weld toe, notch sensitivity, a mean over a surface or a line (a line through a wall is there: `{line: …}`), means for the index of failure.
+
+## Result
+
+First run (`docs/olcumler/fd_f02_ilk_kosu.txt`): 30 of 32 passed. One mesh of the test was not a mesh (nodes in the middle of a side had been graded with the others), one was too coarse, see NT5. Final run: 32 passed, 1 expected failure.
+
+| ID | Measured | Verdict |
+|---|---|---|
+| NT1, NT2 | as said | met |
+| NT3 | largest stress 1.0018 and 0.9998 of 3; means within 0.17 % for all three distances and measures, the shear stress of the half that is there is taken away by the mirrored one | met |
+| NT4 | means within 0.22, 0.28 and 0.54 % at the distances 0.5, 0.1 and 0.02; the largest stress of the mesh grows by 1.385 and 1.378 for a predicted 1.371 | met |
+| NT5 | 4.4 % below 5 with 28 cells between hole and edge: **missed**; with 70 cells 0.2 % | missed as registered, strict expected failure |
+| NT6 | 0.10 to 0.12 % in the plane, 0.17 to 0.26 % in space | met |
+| NT7 | exact to rounding | met |
+| NT8 | the largest stress of the corner is not judged, with an allowed value of 1 as with one of a million; its mean over 1 mm is; with a fillet of 3 mm both are | met |
+| NT9 | as said. In the first run the value was no number (no point at all within the distance), which a results file cannot hold; now it is the stress at the node, with 100 % uncertainty | met after a repair |
+| NT10 | 19 553 nodes: 0.3 mm beside the largest of the first estimate, 0.1 % higher; the largest stress lies elsewhere, at the corner | met |
+
+The numbers of the fourteen older examples are the same; `flange.yaml` has the new finding.
+
+**Time.** 150 means in a part of 6444 T10 cells: 3.6 s for a distance of 1 % of the size of the part, 14 s for 3 %, more than the solution itself (2.7 s).
+
+**State.** The acceptance of the plan is met: hole within 0.2 % of 3, a sharp corner is named and no limit on its stress passes, the mean is documented with its region and its uncertainty and has no default distance. Not there: hot spots of welds and notch sensitivity, for which the plan asks for sourced data.

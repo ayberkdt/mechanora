@@ -1976,6 +1976,16 @@
    "resolution": "üçüncü Euler yükünün kapalı çözümüyle karşılaştırılıyor (0,969; test_bl8_a_branch_is_named)",
    "record": "docs/foundations/prereg/FD_S04_beyond.md",
    "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_notches.py::test_nt5_an_elliptic_hole[28-0.03]",
+   "kind": "pre-registered check failed (mesh)",
+   "model_backend": "CPU, Q9",
+   "reason": "eliptik delikte en büyük gerilme, delikten kenara 28 hücreyle 5'in %4,4 altında, sınır %3",
+   "risk": "low",
+   "resolution": "70 hücreyle %0,2; satır kayıt olarak kalır",
+   "record": "docs/foundations/prereg/FD_F02_notches.md",
+   "slow": false
   }
  ],
  "skips": [

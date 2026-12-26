@@ -2073,6 +2073,61 @@
    "runtime": "fast",
    "validation": "code verification",
    "note": ""
+  },
+  {
+   "id": "mean_beside_a_hole",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_notches.py::test_nt3_a_hole",
+   "quantity": "largest stress at a round hole and means over 0.1, 0.3 and 1 radius at its edge, T6 and Q9",
+   "reference": "Kirsch's field, integrated over the whole disc",
+   "tolerance": "3 % and 1 % (measured 0.18 % and 0.17 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "mean_at_a_sharp_corner",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_notches.py::test_nt4_a_sharp_corner",
+   "quantity": "means over 0.5, 0.1 and 0.02 at a corner of 270 degrees, Q9",
+   "reference": "field of a wedge with free faces (Airy's function)",
+   "tolerance": "1 % (measured 0.54 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "stress_of_a_corner_grows",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_notches.py::test_nt4_the_largest_stress_of_the_mesh",
+   "quantity": "largest stress of three meshes at a sharp corner",
+   "reference": "2^(1 - 0.5445) for cells of half the size",
+   "tolerance": "10 % (measured 1 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "mean_in_bending",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_notches.py::test_nt6_bending",
+   "quantity": "mean over a half disc and a half ball at the surface of a bent bar",
+   "reference": "depths 4 r / (3 pi) and 3 r / 8",
+   "tolerance": "0.5 % (measured 0.26 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "elliptic_hole_in_a_part",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_notches.py::test_nt5_an_elliptic_hole",
+   "quantity": "largest stress at an elliptic hole 2:1",
+   "reference": "1 + 2 a / b = 5",
+   "tolerance": "1 % (measured 0.2 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
   }
  ],
  "materials": [

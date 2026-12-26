@@ -62,9 +62,9 @@ def test_nt1_a_crack_and_half_of_it():
     assert not sharp_corners(half) and len(got) == 1 and np.allclose(half.points[next(iter(got))], [1, 0]) and abs(next(iter(got.values())) - 360) < 1e-9
 
 
-def ring(element, n, inside=1.0, outside=5.0, turn=pi / 2):
+def ring(element, n, inside=1.0, outside=5.0, turn=pi / 2, across=None):
     """A ring around the origin, its cells smaller towards the hole."""
-    m = rectangle(n, n, 1.0, 1.0, element)
+    m = rectangle(across or n, n, 1.0, 1.0, element)
     r, q = inside * (outside / inside) ** m.points[:, 0], turn * m.points[:, 1]
     X = np.column_stack([r * np.cos(q), r * np.sin(q)])
     X[np.abs(X) < 1e-12] = 0.0
@@ -151,7 +151,10 @@ def corner(X):
 def l_part(n, power=3):
     """An L of size 1 around the origin, its cells smaller towards the corner, with the exact field on its outer edges."""
     m = without(rectangle(2 * n, 2 * n, 2.0, 2.0, "Q9", (-1.0, -1.0)), lambda c: (c[:, 0] > 0) & (c[:, 1] > 0))
-    m = replace(m, points=np.sign(m.points) * np.abs(m.points) ** power)
+    at = np.linspace(-1.0, 1.0, 4 * n + 1)
+    to = np.sign(at) * np.abs(at) ** power
+    to[1::2] = 0.5 * (to[:-1:2] + to[2::2])                                                       # nodes on sides stay in their middle
+    m = replace(m, points=np.interp(m.points, at, to))
     out = m.facets_where(lambda x: np.abs(np.abs(x).max(axis=1) - 1) < 1e-9)
     model = ElasticModel(m, Elastic(1000.0, 0.3))
 
@@ -194,16 +197,18 @@ def test_nt4_the_largest_stress_of_the_mesh():
 
 
 # ------------------------------------------------------------------------------------------------------ NT5
-def test_nt5_an_elliptic_hole():
+@pytest.mark.parametrize(("across", "limit"), [pytest.param(28, 0.03, marks=pytest.mark.xfail(strict=True, reason="missed as registered: 4.4 % below, 28 cells across "
+                                               "are too few for this radius")), (70, 0.01)])
+def test_nt5_an_elliptic_hole(across, limit):
     """Half axes 2 across the load and 1 along it: 1 + 2 * 2 / 1 = 5."""
-    m = ring("Q9", 28, 1.0, 60.0)
+    m = ring("Q9", 28, 1.0, 60.0, across=across)
     t = np.log(np.linalg.norm(m.points, axis=1)) / np.log(60.0)
     m = replace(m, points=m.points * np.column_stack([np.ones(m.n_nodes), 2 - t]))
     model = ElasticModel(m, Elastic(1000.0, 0.3)).roller("bottom").roller("top")
     model.traction("right", lambda X: np.stack([X[..., 0], 0 * X[..., 0]], axis=-1) / np.linalg.norm(X, axis=-1, keepdims=True), case="pull")
     r = recover_stress(model.solve(), "pull")
-    print("NT5", r.largest())
-    assert abs(r.largest()[0] / 5 - 1) < 0.03 and np.allclose(r.largest()[1], [0, 2]) and not sharp_corners(m)
+    print("NT5", across, r.largest())
+    assert abs(r.largest()[0] / 5 - 1) < limit and np.allclose(r.largest()[1], [0, 2]) and not sharp_corners(m)
 
 
 # ------------------------------------------------------------------------------------------------------ NT6
@@ -292,7 +297,7 @@ def test_nt8_an_index_of_failure():
 def test_nt9_no_silent_answer():
     q = outcome(bracket(mesh={"element": "T6", "size": 3.0}, limits=[{"stress": "von_mises", "upper": 1e6, "average": 0.01}])).summary["limits"][0]
     print("NT9", q)
-    assert q["verdict"] == "UNVERIFIED" and q["uncertainty"] >= 1.0 and "larger than the distance" in q["why"]
+    assert q["verdict"] == "UNVERIFIED" and q["uncertainty"] >= 1.0 and "larger than the distance" in q["why"] and np.isfinite(q["value"])
     for bad, place, text in (({"stress": "von_mises", "average": 1.0, "take": "mean"}, "results.0.take", "max or min"), ({"stress": "von_mises", "average": 0.0}, "results.0.average", "above 0"),
                              ({"displacement": "x", "average": 1.0}, "results.0", "average")):
         with pytest.raises(ConfigError) as e:

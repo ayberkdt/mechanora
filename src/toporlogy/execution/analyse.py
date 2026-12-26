@@ -187,6 +187,7 @@ class Outcome:
         self.lines: dict[tuple[Any, ...], tuple[LineStress, ...]] = {}
         self.strain: dict[str, np.ndarray] = {}
         self.fails: dict[tuple[str, str], np.ndarray] = {}
+        self.means: dict[str, tuple[np.ndarray, np.ndarray, np.ndarray]] = {}
         self.seconds = seconds
         self.notes = list(adapted.notes) if adapted else []
         self.summary = self._summary()
@@ -315,26 +316,31 @@ class Outcome:
         """(values, places, uncertainties) of a measure of the mean stress over the distance ``q["average"]``
         (:mod:`toporlogy.fem.mesh.notches`) at the nodes that a result is about; of many nodes those with the largest
         value by a first estimate, times ``sign`` or, for None, in magnitude."""
+        key = repr((case, sign, [q.get(k) for k in ("stress", "average", "where", "at", "region")]))
+        if key in self.means:
+            return self.means[key]
         s, m, r = self.solution, self.model, self.recovered(case)
         assert s is not None
         index, nu = self._chosen(np.zeros(m.mesh.cells.shape), q)[2], np.array([v.nu for v in m.materials])
         pairs, one = np.unique(np.column_stack([m.mesh.cells[index[:, 0], index[:, 1]], m.material_of[index[:, 0]]]),
                                axis=0, return_index=True)
         only = np.asarray(m.mesh.region(q["region"])) if q.get("region") else None
+        own = r.full[index[one, 0], index[one, 1]]                                         # the stress at the node
 
         def measure(t: np.ndarray) -> np.ndarray:
             return stress_measure(t, q["stress"], r.plane, nu[pairs[:, 1]])
         if len(pairs) > _MANY:
             t = first_means(s, pairs[:, 0], pairs[:, 1], q["average"], case, only)
-            empty = np.isnan(t).any(axis=1)              # cells larger than the distance: the stress of the node itself
-            t[empty] = r.full[index[one[empty], 0], index[one[empty], 1]]
-            v = measure(t)
-            pairs = pairs[np.sort(np.argsort(np.abs(v) if sign is None else sign * v)[-_MANY:])]
+            v = measure(np.where(np.isnan(t), own, t))                             # NaN: cells larger than the distance
+            some = np.sort(np.argsort(np.abs(v) if sign is None else sign * v)[-_MANY:])
+            pairs, own = pairs[some], own[some]
         b = ball_means(s, r.full, pairs[:, 0], pairs[:, 1], q["average"], case, only, self._mirrors[1])
-        v, others = measure(b.stress), [measure(b.smooth), measure(np.nan_to_num(b.coarse))]
+        v = measure(np.where(np.isnan(b.stress), own, b.stress))
+        others = [measure(np.nan_to_num(t)) for t in (b.smooth, b.coarse)]
         off = np.maximum(*(np.abs(o - v) for o in others)) / np.maximum(np.abs(v), 1e-300)
         off = np.where(np.isnan(b.coarse).any(axis=1), 1.0, np.where(v == 0.0, 0.0, off))
-        return v, m.mesh.points[pairs[:, 0]], off
+        self.means[key] = v, m.mesh.points[pairs[:, 0]], off
+        return self.means[key]
 
     def _chosen(self, v: np.ndarray, q: Mapping[str, Any]) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
         """Those of the values ``v`` (n_cells, nodes per cell) that a result is about."""

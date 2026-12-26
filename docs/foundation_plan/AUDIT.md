@@ -7,9 +7,9 @@ Kaynak `audit.json` ve `plan/06_BACKLOG/tasks.json`; yeniden üretim `python tes
 | Sınıf | Anlamı | Önce | Şimdi |
 |:---|:---|---:|---:|
 | MISSING | yok | 18 | 17 |
-| PARTIAL | bir bölümü var | 56 | 43 |
+| PARTIAL | bir bölümü var | 56 | 42 |
 | EXISTING_NOT_VERIFIED | var, bağımsız kanıtı yok | 0 | 0 |
-| EXISTING_VERIFIED | var ve bağımsız kanıtı var | 10 | 24 |
+| EXISTING_VERIFIED | var ve bağımsız kanıtı var | 10 | 25 |
 | NOT_APPLICABLE | bu depoya uygun değil | 0 | 0 |
 
 EXISTING_VERIFIED kapalı biçim, üretilmiş çözüm, yayımlanmış sayı ya da başka bir kodla karşılaştırma demektir; ölçümle doğrulama demek değildir.
@@ -20,7 +20,7 @@ EXISTING_VERIFIED kapalı biçim, üretilmiş çözüm, yayımlanmış sayı ya 
 |:---|:---|---:|:---|
 | G0 | denetim, ortak sözleşme, kıyas şeması | 3 / 3 | açık |
 | G1 | temel: eleman, çözücü, malzeme noktası, doğrusal parça | 8 / 8 | açık |
-| G2 | mekanik doğruluk: doğrusal olmama, burkulma, kabuk, yorulma ve kırılmanın başlangıcı | 8 / 24 | kapalı |
+| G2 | mekanik doğruluk: doğrusal olmama, burkulma, kabuk, yorulma ve kırılmanın başlangıcı | 9 / 24 | kapalı |
 | G3 | dinamik ve ölçek | 3 / 21 | kapalı |
 | G4 | akustik, aeroelastisite, ısı-yapı bağı | 0 / 15 | kapalı |
 | G5 | tasarım | 1 / 11 | kapalı |
@@ -426,7 +426,7 @@ G3 · **PARTIAL** · önkoşul: T02, T04, F01, F03
 
 ## WP05 — Strength, Failure & Durability
 
-5 PARTIAL, 2 EXISTING_VERIFIED.
+4 PARTIAL, 3 EXISTING_VERIFIED.
 
 ### F01 — Stress measures, failure criteria and reserve factors
 
@@ -442,12 +442,14 @@ G2 · **PARTIAL → EXISTING_VERIFIED** · önkoşul: T01, M01, M06
 
 ### F02 — Stress concentrations, notch and structural assessment
 
-G2 · **PARTIAL** · önkoşul: F01, C06
+G2 · **PARTIAL → EXISTING_VERIFIED** · önkoşul: F01, C06
 
-- **Var:** Kirsch deliği, tekil noktada büyüyen gerilmenin tanınması ve karar verilmemesi.
-- **Eksik:** ortalama gerilme, kritik uzaklık ya da sıcak nokta yöntemi ve çentik duyarlığı yok.
-- Kod: `optimization/stress_singularity.py`, `fem/mesh/recovery.py:adapt`
-- Test: `test_stress_singularity.py`, `test_mesh_recovery.py`, `test_mesh_verification.py`
+- **Var:** Delik kenarında gerilme yığılması, uyarlamalı ağda gerilmenin büyüyüp büyümediği, duvar içinden doğrusallaştırma; keskin köşenin bulunması ve büyüme üssü, malzeme içinde uzaklık üstünden ortalama gerilme ve belirsizliği, sonuçta ve sınırda.
+- **Eksik:** kaynakta sıcak nokta yöntemi ve çentik duyarlığı yok (plan bunlar için kaynaklı veri istiyor); iki malzemenin köşesi, tutulan yüzün ucu ve tekil kuvvet bulunmuyor.
+- **Bu programda:** Keskin iç köşeler hücrelerin açılarından bulunuyor (düzlemde düğüm, uzayda kenar; simetri düzleminde yarım çatlak da) ve oradaki en büyük gerilme artık yargılanmıyor: sınır, sayı ne olursa olsun UNVERIFIED. Bunun yerine verilen uzaklık içindeki ortalama gerilme isteniyor: Kirsch deliğinde kesin alanın ortalamasından %0,17, 270° köşenin kesin alanından en çok %0,54 ayrılıyor; uzaklığın varsayılan değeri yok. Karar: PASS.
+- Dilim: [FD_F02_notches](../foundations/prereg/FD_F02_notches.md)
+- Kod: `fem/mesh/notches.py:sharp_corners`, `fem/mesh/notches.py:ball_means`, `fem/mesh/notches.py:corner_exponent`, `fem/mesh/recovery.py:adapt`, `execution/analyse.py:Outcome`
+- Test: `test_notches.py`, `test_mesh_model.py`, `test_analysis_file.py`
 - İddia: `estimated_error`
 - Eski dilimler: GA5
 

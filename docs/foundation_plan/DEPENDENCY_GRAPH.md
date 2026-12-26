@@ -123,7 +123,7 @@ flowchart LR
   M04["M04 Time-dependent plastic, viscoelastic ve creep"]:::done
   M06["M06 Material data catalog, temperature ve provenance"]:::partly
   F01["F01 Stress measures, failure criteria and reserve factors"]:::done
-  F02["F02 Stress concentrations, notch and structural assessment"]:::partly
+  F02["F02 Stress concentrations, notch and structural assessment"]:::done
   F03["F03 Uniaxial fatigue and variable amplitude life"]:::partly
   F05["F05 Fracture energy, SIF and mixed-mode"]:::partly
   H01["H01 Thermal operators and temperature-dependent materials"]:::partly
@@ -218,7 +218,7 @@ flowchart LR
   C06["C06 Goal-oriented h/p adaptivity ve field transfer"]:::partly
   M06["M06 Material data catalog, temperature ve provenance"]:::partly
   F01["F01 Stress measures, failure criteria and reserve factors"]:::done
-  F02["F02 Stress concentrations, notch and structural assessment"]:::partly
+  F02["F02 Stress concentrations, notch and structural assessment"]:::done
   F03["F03 Uniaxial fatigue and variable amplitude life"]:::partly
   F05["F05 Fracture energy, SIF and mixed-mode"]:::partly
   L01["L01 Lamina/laminate tensor ve ABD"]:::done
