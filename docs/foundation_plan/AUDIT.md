@@ -7,9 +7,9 @@ Kaynak `audit.json` ve `plan/06_BACKLOG/tasks.json`; yeniden üretim `python tes
 | Sınıf | Anlamı | Önce | Şimdi |
 |:---|:---|---:|---:|
 | MISSING | yok | 18 | 17 |
-| PARTIAL | bir bölümü var | 56 | 50 |
+| PARTIAL | bir bölümü var | 56 | 49 |
 | EXISTING_NOT_VERIFIED | var, bağımsız kanıtı yok | 0 | 0 |
-| EXISTING_VERIFIED | var ve bağımsız kanıtı var | 10 | 17 |
+| EXISTING_VERIFIED | var ve bağımsız kanıtı var | 10 | 18 |
 | NOT_APPLICABLE | bu depoya uygun değil | 0 | 0 |
 
 EXISTING_VERIFIED kapalı biçim, üretilmiş çözüm, yayımlanmış sayı ya da başka bir kodla karşılaştırma demektir; ölçümle doğrulama demek değildir.
@@ -19,14 +19,14 @@ EXISTING_VERIFIED kapalı biçim, üretilmiş çözüm, yayımlanmış sayı ya 
 | Kapı | Hedef | Biten iş | Durum |
 |:---|:---|---:|:---|
 | G0 | denetim, ortak sözleşme, kıyas şeması | 3 / 3 | açık |
-| G1 | temel: eleman, çözücü, malzeme noktası, doğrusal parça | 6 / 8 | kapalı |
+| G1 | temel: eleman, çözücü, malzeme noktası, doğrusal parça | 7 / 8 | kapalı |
 | G2 | mekanik doğruluk: doğrusal olmama, burkulma, kabuk, yorulma ve kırılmanın başlangıcı | 3 / 24 | kapalı |
 | G3 | dinamik ve ölçek | 3 / 21 | kapalı |
 | G4 | akustik, aeroelastisite, ısı-yapı bağı | 0 / 15 | kapalı |
 | G5 | tasarım | 1 / 11 | kapalı |
 | G6 | tam doğrulama ve altı gösterim | 1 / 2 | kapalı |
 
-Önkoşulları bitmiş işler, planın sırasıyla: V03, V04, C04, C05, M02, M03, M06, S03, S04, C07.
+Önkoşulları bitmiş işler, planın sırasıyla: V04, C04, C05, M02, M03, M06, S03, S04, C07.
 
 ## Denetimde koşulan iddialar
 
@@ -883,7 +883,7 @@ G5 · **PARTIAL** · önkoşul: O01, O03
 
 ## WP12 — Verification, Validation, Data and Scientific Assurance
 
-1 MISSING, 4 PARTIAL, 3 EXISTING_VERIFIED.
+1 MISSING, 3 PARTIAL, 4 EXISTING_VERIFIED.
 
 ### V01 — Baseline audit and capability reconciliation
 
@@ -910,12 +910,14 @@ G0 · **PARTIAL → EXISTING_VERIFIED** · önkoşul: V01
 
 ### V03 — Independent solver adapter and reproducible runs
 
-G1 · **PARTIAL** · önkoşul: V02, C01
+G1 · **PARTIAL → EXISTING_VERIFIED** · önkoşul: V02, C01
 
-- **Var:** CalculiX, NGSolve, scikit-fem, pyfe3d ve NEML ile karşılaştırmalar testlerin içinde.
-- **Eksik:** kullanıcı kendi parçasını bağımsız kodla karşılaştıramıyor; girdi ve çıktı dosyalarının özeti saklanmıyor.
-- Kod: `fem/mesh/files.py:write_mesh`
-- Test: `test_mesh_model.py`, `test_fe_benchmarks.py`, `test_mesh_verification.py`, `test_neml_crosscheck.py`, `test_shell_crosscheck.py`
+- **Var:** CalculiX, NGSolve, scikit-fem, pyfe3d ve NEML ile karşılaştırmalar testlerin içinde; kullanıcı kendi analiz dosyasını `crosscheck` ile CalculiX'e hesaplatabiliyor: yer değiştirme, düğüm kuvveti, hücre gerilmesi, frekans; birim, yük, mesnet hatasını adıyla söyleyen rapor; bitmiş biçimde aktarılan her şey raporda yazılı.
+- **Eksik:** temas, cıvata, yay, ısı iletimi ve doğrusal olmayan yasa aktarılmıyor; aynı komutun arkasında ikinci bir program yok; Abaqus yok (lisans).
+- **Bu programda:** `python -m toporlogy crosscheck DOSYA` aynı parçayı CalculiX'e veriyor, sonucu her düğüm ve hücrede karşılaştırıyor ve girdi ile yanıtların özetini saklıyor. Depodaki on örnek (eğri hücre, yapıştırma, sıcaklık) yazılan bütün basamaklarda aynı: en çok 3,5e-7. Dosyaya elle konan on hatanın onu da bulundu, sekizinin nedeni sözle doğru söylendi. Program yoksa ya da parça aktarılamıyorsa NOT VERIFIED. Karar: PASS.
+- Dilim: [FD_V03_other_program](../foundations/prereg/FD_V03_other_program.md)
+- Kod: `execution/calculix.py:run_calculix`, `execution/calculix.py:with_its_points`, `execution/crosscheck.py:crosscheck`, `execution/crosscheck.py:likely_cause`, `execution/independent_codes.py:NotAvailable`
+- Test: `test_crosscheck.py`, `test_mesh_model.py`, `test_fe_benchmarks.py`, `test_mesh_verification.py`, `test_neml_crosscheck.py`, `test_shell_crosscheck.py`
 - İddia: `part_analysis`, `public_benchmarks`
 - Eski dilimler: GA10, SB4
 

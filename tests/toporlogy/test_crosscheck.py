@@ -16,15 +16,21 @@ import re
 
 import numpy as np
 import pytest
+import scipy.sparse as sp
+from scipy.sparse.linalg import eigsh
 
 from toporlogy.execution import calculix
-from toporlogy.execution.calculix import run_calculix
+from toporlogy.execution.calculix import run_calculix, with_its_points
 from toporlogy.execution.cli import main
-from toporlogy.execution.crosscheck import AGREES, DIFFERS, NOT_VERIFIED, compare_solutions, crosscheck, likely_cause, same_cells
+from toporlogy.execution.crosscheck import AGREES, DIFFERS, NOT_VERIFIED, compare_solutions, crosscheck, likely_cause, other_points, same_cells
 from toporlogy.execution.independent_codes import NotAvailable
+from toporlogy.core.drawing import Outline, polygon
+from toporlogy.fem.mesh import kernels as kn
 from toporlogy.fem.mesh.mesh import box, perturb, rectangle
 from toporlogy.fem.mesh.model import Elastic, ElasticModel
-from toporlogy.fem.mesh.solid import joined
+from toporlogy.fem.mesh.planar import mesh_outline
+from toporlogy.fem.mesh.quadrature import rule
+from toporlogy.fem.mesh.solid import joined, revolve
 
 try:
     calculix.calculix_program()
@@ -41,9 +47,9 @@ def needs(test):
 STEEL, SOFT = Elastic(210e3, 0.3, rho=7.85e-9, alpha=1.2e-5), Elastic(70e3, 0.33, rho=2.7e-9, alpha=2.3e-5)
 
 
-def check(m, folder, case):
+def check(m, folder, case, **how):
     s = m.solve()
-    r = compare_solutions(s, run_calculix(m, folder / case, case))
+    r = compare_solutions(s, run_calculix(m, folder / case, case, **how))
     print(m.mesh.element, m.plane if m.dim == 2 else "", case, r["same cells"], [(q["what"][:30], f"{q['difference']:.1e}", f"{q['limit']:.1e}") for q in r["rows"]])
     return r
 
@@ -59,38 +65,69 @@ def two_materials(mesh, plane="strain"):
 
 
 @needs
-@pytest.mark.parametrize("name", ["T3", "T6", "Q4", "T4", "T10", "H8"])
-def test_op1_same_cells(name, tmp_path):
+@pytest.mark.parametrize(("name", "plane"), [("T3", "strain"), ("T6", "strain"), ("Q4", "strain"), ("T4", ""), ("T10", ""), ("H8", ""),
+                                             ("T3", "stress"), ("T6", "stress"), ("Q4", "stress")])
+def test_op1_same_cells(name, plane, tmp_path):
     if name in ("T4", "T10", "H8"):
         m = two_materials(perturb(box(5, 3, 3, 50.0, 20.0, 20.0, name), 0.9, seed=4)).fix("left")
         m.pressure("top", 3.0, case="p").gravity([1e3, -2e3, -9.81e3], case="g").force("right", [100.0, 1e3, -50.0], [1e4, 0, 2e4], case="f")
     else:
-        m = two_materials(perturb(rectangle(8, 4, 40.0, 20.0, name, (10.0, 0.0)), 0.8, seed=4)).fix("bottom")
+        m = two_materials(perturb(rectangle(8, 4, 40.0, 20.0, name, (10.0, 0.0)), 0.8, seed=4), plane).fix("bottom")
         m.pressure("left", 3.0, case="p").gravity([1e3, -9.81e3], case="g").force("top", [100.0, 1e3], 2e3, case="f")
     m.temperature(lambda X: 20.0 + X[:, 0], case="t")
-    if name == "H8":
-        m.spin(100.0, "z", [0, 10, 0], case="w")
+    m.spin(100.0, "z", [0, 10, 0][:m.mesh.dim], case="w")
     for case in m.cases:
         if case == "t" and name in ("Q4", "H8"):
             assert not same_cells(m, case)[0]
             continue
         r = check(m, tmp_path, case)
         assert r["same cells"] and r["verdict"] == AGREES, r
+        assert bool(r["points"]) == (case == "w" and name not in ("Q4", "H8")), r
+    twice = with_its_points(with_its_points(m))
+    assert np.abs(twice.loads()[1] - with_its_points(m).loads()[1]).max() == 0.0 and m.mass_degree is None
 
 
 # ------------------------------------------------------------------------------------------------------ OP2
 @needs
-@pytest.mark.parametrize("plane", ["stress", "axisymmetric"])
+@pytest.mark.parametrize("plane", [pytest.param("stress", marks=pytest.mark.xfail(strict=True, reason="missed as registered: its cells for "
+                                   "plane stress are solids that feel the thickness; the difference stays at 0.2 %")), "axisymmetric"])
 def test_op2_cells_that_are_not_the_same(plane, tmp_path):
+    """With its own cells for plane stress. The comparison of a file uses plane strain with other constants instead (OP1)."""
     off = []
     for n in (4, 8, 16):
         mesh = rectangle(2 * n, n, 40.0, 20.0, "T6", (10.0, 0.0))
         m = ElasticModel(mesh, STEEL, plane, 1.0 if plane == "axisymmetric" else 4.0).fix("bottom").pressure("left", 3.0, case="p")
-        r = check(m, tmp_path / str(n), "p")
-        assert not r["same cells"] and r["verdict"] == AGREES, r
-        off.append(r["rows"][0]["difference"])
+        u, there = m.solve().displacement("p"), run_calculix(m, tmp_path / str(n), "p", own_plane_stress=True)
+        off.append(np.abs(there.displacement - u).max() / np.abs(u).max())
+        if plane == "axisymmetric":
+            r = compare_solutions(m.solve(), there)
+            assert not r["same cells"] and r["verdict"] == AGREES and len(r["rows"]) == 3, r
     print(plane, "differences", off)
     assert off[2] < off[0] / 6
+
+
+@needs
+def test_op2_the_thickness_is_what_its_plane_stress_feels(tmp_path):
+    off = []
+    for t in (4.0, 0.4, 0.04):
+        m = ElasticModel(rectangle(16, 8, 40.0, 20.0, "T6"), STEEL, "stress", t).fix("bottom").pressure("left", 3.0, case="p")
+        u = m.solve().displacement("p")
+        off.append(np.abs(run_calculix(m, tmp_path / str(t), "p", own_plane_stress=True).displacement - u).max() / np.abs(u).max())
+    print("thickness 4, 0.4, 0.04", off)
+    assert off[0] > 1e-3 and off[2] < off[0] / 5
+
+
+@needs
+def test_op2_curved_cells(tmp_path):
+    """Found with the examples of this library: CalculiX has four points in every T10, we take more in a curved one; and a mean over
+    points has to be one over the same points."""
+    o = Outline(polygon([(20, 0), (30, 0), (30, 10), (20, 10)], names=["low", "out", "top", "in"]))
+    m = ElasticModel(revolve(mesh_outline(o, 5.0, "T6"), 90.0, 6), STEEL).roller("start").roller("end").fix("low", "z")
+    m.pressure("in", 5.0, case="p").spin(100.0, case="w").gravity([0, 0, -9810.0], case="g")
+    for case in m.cases:
+        r = check(m, tmp_path, case)
+        assert "curved cells" in r["points"] and r["verdict"] == AGREES, r
+        assert 1e-5 < r["change by points"] < 1e-2
 
 
 # ------------------------------------------------------------------------------------------------------ OP3
@@ -198,29 +235,57 @@ def test_op4_causes_without_the_program():
     loose = u.copy()
     loose[0, 2] = 0.7
     assert re.match(r"supports: 1 node\(s\) about \(.*\) are held along z here and move there$", say(loose, f))
+    assert say(u * (1 + 1e-4 * (X[:, :1] > 0.9)), f).startswith("nearly the same")
     assert "neither one factor nor a support" in say(u + 0.3 * np.where(held, 0.0, np.sin(9 * X)), f)
 
 
 # ------------------------------------------------------------------------------------------------------ OP5
+def uneven(name):
+    if name in ("T4", "T10", "H8"):
+        return ElasticModel(perturb(box(5, 3, 3, 50.0, 20.0, 20.0, name), 0.9, seed=4), STEEL).fix("left")
+    return ElasticModel(perturb(rectangle(8, 4, 40.0, 20.0, name), 0.8, seed=4), STEEL, "strain").fix("left")
+
+
 @needs
-@pytest.mark.parametrize(("name", "limit"), [("T4", 1e-5), ("T10", 5e-3)])
+@pytest.mark.parametrize(("name", "limit"), [
+    pytest.param("T4", 1e-5, marks=pytest.mark.xfail(strict=True, reason="missed as registered: 3 %; CalculiX integrates the mass of this "
+                                                     "cell with one point")), ("T10", 5e-3)])
 def test_op5_frequencies(name, limit, tmp_path):
-    m = ElasticModel(perturb(box(5, 3, 3, 50.0, 20.0, 20.0, name), 0.9, seed=4), STEEL).fix("left")
+    m = uneven(name)
     here, _ = m.modes(5)
     there = run_calculix(m, tmp_path, modes=5).frequencies
     print(name, there / here - 1)
     assert np.abs(there / here - 1).max() < limit
 
 
+@needs
+@pytest.mark.parametrize(("name", "points"), [("T3", 1), ("T4", 1), ("T6", 3), ("T10", 4), ("Q4", 4), ("H8", 8)])
+def test_op5_the_mass_is_the_only_difference(name, points, tmp_path):
+    """With as many points as CalculiX has for the mass our frequencies are its frequencies. Q4 and H8: that is what we have."""
+    m = uneven(name)
+    there = run_calculix(m, tmp_path, modes=4).frequencies
+    P, mesh = m.problem, m.mesh
+    q = next(q for q in (rule(mesh.ref.cell, k) for k in range(1, 6)) if len(q.weights) == points)
+    M = P.pattern.assemble(kn.mass(kn.geometry(mesh.ref, mesh.cell_points(), q), STEEL.rho, P.ncomp, 1.0))
+    free = np.setdiff1d(np.arange(P.ndof), (P.ncomp * m.nodes("left")[:, None] + np.arange(P.ncomp)).ravel())
+    w = eigsh(sp.csc_matrix(P.K[free][:, free]), 4, sp.csc_matrix(M[free][:, free]), sigma=0)[0]
+    here = np.sqrt(np.sort(w)) / (2 * np.pi)
+    print(name, points, there / here - 1)
+    assert np.abs(there / here - 1).max() < 1e-5
+    np.testing.assert_allclose(with_its_points(m).modes(4)[0], here, rtol=1e-8)
+    assert other_points(m, None) == ([] if name in ("Q4", "H8") else ["mass"])
+
+
 # ------------------------------------------------------------------------------------------------------ OP6
 FILE = """
 name: arm
 units: {length: mm, force: N}
-part: {type: box, size: [60, 20, 20], cells: [6, 3, 3], element: T10}
+part: {type: box, size: [60, 20, 20], cells: [6, 3, 3]}
+mesh: {element: T10}
 material: {E: 210 GPa, nu: 0.3, rho: 7850 kg/m^3}
 supports: [{type: fixed, where: left}]
 loads:
-  own weight: [{type: gravity, g: [0, 0, -9.81 m/s^2]}]
+  own weight: [{type: gravity, acceleration: [0, 0, -9.81 m/s^2]}]
   pull: [{type: force, where: right, force: [500, 0, 100]}, {type: pressure, where: top, value: 2 MPa}]
 modes: 2
 """

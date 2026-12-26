@@ -131,6 +131,9 @@ Durumlar: **SUPPORTED** hızlı pakette bir referansa ya da sonlu farka karşı 
 | section_forces_of_a_portal | independent_same_author | test_sections.py::test_tl3_a_portal_as_members_and_as_a_part | N, V, M in five cuts of a closed frame meshed with T6 | the same frame as members | 3 % (measured 1.3 %) | fast | code verification |
 | linear_stress_beside_a_corner | analytic | test_sections.py::test_tl6_beside_a_sharp_corner | membrane and bending stress in a wall that begins in a sharp corner, cells of 2 to 0.05 mm | statics | 1e-6 | fast | code verification |
 | faces_inside_a_solid_in_calculix | external_solver | test_sections.py::test_tl7_forces_on_inner_faces_in_calculix | force and moment on faces inside a T10 mesh | CalculiX 2.21 (ccx), *SECTION PRINT | 3 % (measured 1.4 %) | fast | code verification |
+| a_part_in_calculix | external_solver | test_crosscheck.py::test_op1_same_cells | displacements, forces and stresses of every node and cell, six cells, five kinds of load | CalculiX 2.21 (ccx) | 1e-5 (measured 4e-7) | fast | code verification |
+| equations_in_calculix | external_solver | test_crosscheck.py::test_op3_equations | a rigid face, a tie of meshes that do not fit, an oblique support with a given motion | CalculiX 2.21 (ccx), *EQUATION | 1e-5 (measured 3e-7) | fast | code verification |
+| frequencies_with_its_mass_points | external_solver | test_crosscheck.py::test_op5_the_mass_is_the_only_difference | four natural frequencies with each of six cells | CalculiX 2.21 (ccx), *FREQUENCY | 1e-5 (measured 4e-7) | fast | code verification |
 
 `validation` düzeyindeki satırlar yayımlanmış deneylerle karşılaştırmadır; bir satır yalnız kendi niceliği ve malzemesi için konuşur, kütüphaneyi valide etmez. Öbür satırlar code/solution verification. Aynı yazarın ikinci uygulaması (`independent_same_author`) dış ekip doğrulaması sayılmaz.
 

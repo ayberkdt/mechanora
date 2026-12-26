@@ -2,7 +2,7 @@
 
 `tests/toporlogy/test_catalog_ledger.py` bu kütüğü toplanan testlerle karşılaştırır: her xfail strict (XPASS koşuyu kırar), kütük toplanan strict xfail listesiyle ve test kaynaklarındaki atlama noktalarıyla birebir aynı. Beklenen başarısızlık PASS sayılmaz; atlanan bir arka ucun testi NOT VERIFIED'dır. Yeniden üretim: `python tests/toporlogy/test_catalog_ledger.py --write`.
 
-Toplam 190 strict xfail (34 tanesi yavaş pakette), 53 atlama noktası.
+Toplam 192 strict xfail (34 tanesi yavaş pakette), 54 atlama noktası.
 
 Risk düzeyleri: **low** ölçüt ya da kontrolün kendisi; kod sonucu başka testle doğrulanmış; **medium** açıklanmamış sayısal fark ya da referans yeniden üretilemiyor; **high** kullanıcıya görünen sessiz kabul (yanlış sonuç üretebilir).
 
@@ -200,6 +200,8 @@ Risk düzeyleri: **low** ölçüt ya da kontrolün kendisi; kod sonucu başka te
 | `test_element_checks.py::test_c02_2_beams_with_shear_of_the_registered_order[beam rectangle]` | pre-registered check failed (wrong claim) | fem.frame.Frame (CPU) | iddia edilen mertebe 4, ölçülen 2,58: kaymalı kirişin elemanında kayma birim şekil değiştirmesi eleman boyunca sabit; kendi atalet yükü doğrusal değişen kayma ister | low | hata ifadesi (kh)²/12 · kaymanın enerji payı + (kh)⁴/720 ölçümle %2 içinde (test_fr8_how_frequencies_depend_on_the_members); daha çok eleman yeter; satır kayıt olarak kalır | docs/foundations/prereg/FD_C03_frames.md | — |
 | `test_element_checks.py::test_c02_2_beams_with_shear_of_the_registered_order[beam in the plane]` | pre-registered check failed (wrong claim) | fem.frame.Frame (CPU) | iddia edilen mertebe 4, ölçülen 2,58: kaymalı kirişin elemanında kayma birim şekil değiştirmesi eleman boyunca sabit; kendi atalet yükü doğrusal değişen kayma ister | low | hata ifadesi (kh)²/12 · kaymanın enerji payı + (kh)⁴/720 ölçümle %2 içinde (test_fr8_how_frequencies_depend_on_the_members); daha çok eleman yeter; satır kayıt olarak kalır | docs/foundations/prereg/FD_C03_frames.md | — |
 | `test_sections.py::test_tl6_membrane_von_mises_in_the_corner` | pre-registered check failed (wrong claim) | fem.mesh.sections.linearized (CPU) | keskin köşeden başlayan çizgide membran von Mises gerilmesi 2, 0,5 ve 0,05 mm hücrelerle %19 ve %7 değişiyor, istenen %5 ve %2: duvara dik gerilmenin ortalaması köşeye kadar bir integral, mertebesi 0,54 | low | duvar boyunca gerilme ve kayma kuvvetten geliyor ve ağdan bağımsız; geri kalanın belirsizliği ikinci bir integralle gösteriliyor (test_tl6_the_uncertainty_shows_what_is_missing); satır kayıt olarak kalır | docs/foundations/prereg/FD_T01_linear_parts.md | — |
+| `test_crosscheck.py::test_op2_cells_that_are_not_the_same[stress]` | pre-registered check failed (wrong claim) | CalculiX 2.21 (ccx), CPS6 | düzlem gerilmede fark ağla en az 6 kat küçülmeliydi; 0,16, 0,21, 0,24 % kalıyor: CalculiX'in bu hücreleri kalınlığı hisseden katılar | low | karşılaştırma düzlem gerilmeyi eşdeğer sabitlerle düzlem şekil değiştirme olarak aktarıyor (4e-7 içinde aynı); kalınlığın etkisi ayrı testte (test_op2_the_thickness_is_what_its_plane_stress_feels); satır kayıt olarak kalır | docs/foundations/prereg/FD_V03_other_program.md | — |
+| `test_crosscheck.py::test_op5_frequencies[T4-1e-05]` | pre-registered check failed (wrong claim) | CalculiX 2.21 (ccx), C3D4 | T4 frekansları 1e-5 içinde aynı beklenmişti; %3 farklı: CalculiX bu hücrenin kütlesini tek noktayla topluyor | low | aynı sayıda noktayla bütün hücrelerde 5e-7 içinde aynı (test_op5_the_mass_is_the_only_difference); satır kayıt olarak kalır | docs/foundations/prereg/FD_V03_other_program.md | — |
 
 ## 2. Atlama noktaları
 
@@ -258,3 +260,4 @@ Risk düzeyleri: **low** ölçüt ya da kontrolün kendisi; kod sonucu başka te
 | test_axisymmetric.py | `pytest.importorskip("skfem")` | scikit-fem (dev extra) | AX2: eksenel simetrik dört hücrenin matrisleri scikit-fem ile | NOT VERIFIED |
 | test_axisymmetric.py | `@pytest.mark.skipif(CCX is None, reason="CalculiX (ccx) not installed")` | CalculiX (ccx) | AX7: basınçlı küre aynı üçgenlerle CAX6 | NOT VERIFIED |
 | test_sections.py | `@pytest.mark.skipif(CCX is None, reason="CalculiX (ccx) not installed")` | CalculiX (ccx) | TL7: iç yüzeylerden geçen kuvvet ve moment, aynı T10 ağında | NOT VERIFIED |
+| test_crosscheck.py | `without = pytest.mark.skipif(not HERE, reason="CalculiX (ccx) not installed")` | CalculiX (ccx) | OP1–OP8: aynı parça CalculiX'te, hatalı girdiler, frekanslar, komut | NOT VERIFIED |

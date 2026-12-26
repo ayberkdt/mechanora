@@ -35,3 +35,28 @@ Falsified if the same cells differ by more than the printed digits, or if one of
 ## Not here
 
 Contact, bolts, springs, heat conduction and nonlinear laws in the other program (its heat conduction is compared in BM7); a second program behind the same command; Abaqus (no licence).
+
+## Result
+
+First run (`docs/olcumler/fd_v03_ilk_kosu.txt`): 5 of 19 tests failed. Final run: 30 tests, all passed but for the two that are kept as missed.
+
+| Failed at first | Why | What was done |
+|---|---|---|
+| OP3, rigid face | **my error in the adapter**: the columns of the elimination were taken for numbers of unknowns, so the equations of a rigid face went over wrong. The comparison found it (99 % difference) | repaired |
+| OP2, plane stress | the difference did not fall with the mesh: 0.16, 0.21, 0.24 %. CalculiX's cells for plane stress are solids that feel the thickness of the part (0.02 % with a tenth of it) | **missed as registered**, kept. The command hands plane stress over as plane strain with the equivalent constants, which its cells solve exactly as ours |
+| OP5, T4 | 3 % instead of 1e-5: CalculiX integrates the mass of this cell with one point | **missed as registered**, kept. With its number of points for the mass all six cells give its frequencies within 5e-7 |
+| OP6, OP7 | keys in the file of the test; the folder was not made if the program was missing | repaired |
+
+Then the command was tried on the twelve examples of the repository, which was not registered. Five of them were called DIFFERS: a curved T10 has four points there and up to 18 here, and a mean over points had been compared with one over other points. The first repair, a limit of twice the error of the mesh for them, was dropped: with 36 % for LE10 it would have let almost anything pass. Now our model is solved a second time with CalculiX's points and compared digit by digit, and what our points change is told (at most 0.2 %, in the `flange`).
+
+| ID | Measured | Verdict |
+|---|---|---|
+| OP1 | nine pairs of cell and plane, five loads: at most 4.3e-7 | met |
+| OP2 | bodies of revolution: 1.2e-3, 3.0e-4, 1.5e-4 | met; plane stress **missed** |
+| OP3 | at most 4.5e-7, with 21 constants as well | met |
+| OP4 | ten of ten are DIFFERS, eight of eight causes named | met |
+| OP5 | T10 2.2e-4 | met; T4 **missed** |
+| OP6, OP7, OP8 | the same digests twice; five reasons for NOT VERIFIED | met |
+| examples | ten files with loads or frequencies (curved cells, ties, rollers, a temperature field from our own conduction): at most 3.5e-7 in displacement, force and stress of every node and cell; LE11 as a body of revolution 1.5e-4 in displacement (its cells are wedges). `nafems_t4` has only heat: NOT VERIFIED | |
+
+**What this is worth.** Stiffness, assembly, solution, stresses, weight, rotation and even pressures are now checked against another team's code for any user's part, to all printed digits. Forces on faces, equations of ties and rigid faces, temperatures of the nodes and the constants for plane stress are ours and only handed over.

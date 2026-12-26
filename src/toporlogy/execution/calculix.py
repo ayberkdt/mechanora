@@ -11,15 +11,25 @@ natural frequencies. What is the other program's own work and what is not:
 
 * its own: stiffness, mass, assembly, solution, stresses; the integrals of an even pressure, of weight and rotation;
 * temperature: the values at the nodes are handed over, the rest is its own;
-* other loads (a force on a face, a varying pressure, …) are handed over as forces at the nodes, so an error in them
-  would not be found;
+* other loads (a force on a face, a varying pressure, …) are handed over as forces at the nodes, so an error in
+  them would not be found;
 * supports, rigid faces and ties are handed over as equations between unknowns, which the program applies.
+
+**Plane stress.** Its cells for it are solids with one layer that are free of stress across the plane in the mean only,
+so they feel the thickness: with a tenth of the size of a part the displacements were 0.2 % off on every mesh. Therefore
+a part in plane stress goes over in plane strain, with the constants E (1 + 2ν) / (1 + ν)² and ν / (1 + ν) and no
+expansion across the plane, which gives the same stresses in the plane. ``own_plane_stress`` takes its own cells.
+
+**Integration points.** It has one in T3 and T4, three in T6, four in T10 and Q4, eight in H8, for everything. That is
+enough for the stiffness of a straight cell, but not for a curved one, for the mass and for the centrifugal load.
+:func:`with_its_points` gives our model with the same points; with it the two programs agree in all printed digits.
 
 :attr:`OtherRun.shared` lists what was handed over in finished form. Not possible: elastic foundations, bodies at
 points, contact, tightened bolts, Q9 cells, plane parts with their own matrix of elasticity.
 """
 from __future__ import annotations
 
+import copy
 import os
 import re
 import shutil
@@ -32,10 +42,14 @@ import numpy as np
 
 from toporlogy.core.digest import file_digest
 from toporlogy.execution.independent_codes import NotAvailable
+from toporlogy.fem.mesh import kernels as kn
+from toporlogy.fem.mesh.constraints import Reduction
 from toporlogy.fem.mesh.files import side_numbers, write_mesh
 from toporlogy.fem.mesh.model import ElasticModel, ModelSolution
+from toporlogy.fem.mesh.problem import ElasticProblem
 
-__all__ = ["CELLS", "OtherRun", "calculix_program", "cell_means", "hand_over", "read_tables", "run_calculix"]
+__all__ = ["CELLS", "OtherRun", "calculix_program", "cell_means", "hand_over", "read_tables", "run_calculix",
+           "with_its_points"]
 
 CELLS = {("T3", "stress"): "CPS3", ("T3", "strain"): "CPE3", ("T3", "axisymmetric"): "CAX3",
          ("T6", "stress"): "CPS6", ("T6", "strain"): "CPE6", ("T6", "axisymmetric"): "CAX6",
@@ -86,11 +100,14 @@ def _set(name: str, kind: str, ids: np.ndarray) -> list[str]:
     return [f"*{kind}, {kind}={name}", *_lines([str(i + 1) for i in np.asarray(ids).tolist()], 12)]
 
 
-def _material(m: ElasticModel, i: int) -> list[str]:
+def _material(m: ElasticModel, i: int, as_strain: bool) -> list[str]:
     a = m.materials[i]
     out = [f"*MATERIAL, NAME=MAT{i}"]
     if a.D is None:
-        out += ["*ELASTIC", f"{_number(a.E)}, {_number(a.nu)}"]
+        E, nu = a.E, a.nu
+        if as_strain:                                                                                  # module notes
+            E, nu = E * (1.0 + 2.0 * nu) / (1.0 + nu) ** 2, nu / (1.0 + nu)
+        out += ["*ELASTIC", f"{_number(E)}, {_number(nu)}"]
     elif m.dim == 3:
         D = np.asarray(a.D, float)[np.ix_([0, 1, 2, 5, 4, 3], [0, 1, 2, 5, 4, 3])]              # its order: 12, 13, 23
         upper = [_number(D[r, c]) for c in range(6) for r in range(c + 1)]
@@ -100,15 +117,16 @@ def _material(m: ElasticModel, i: int) -> list[str]:
     if a.rho:
         out += ["*DENSITY", _number(a.rho)]
     if np.any(a.alpha):
-        v = np.atleast_1d(np.asarray(a.alpha, float))
-        v = np.append(v, 0.0) if len(v) == 2 else np.broadcast_to(v, (3,))
+        v = np.asarray(a.alpha, float)
+        if m.dim == 2 and not m.around and (as_strain or v.ndim):
+            v = np.append(a.expansion(2, m.plane)[:2], 0.0)                                       # what the plane feels
+        v = np.broadcast_to(v, (3,))
         out += ["*EXPANSION, ZERO=0., TYPE=ORTHO", ", ".join(_number(x) for x in v)]
     return out
 
 
-def _conditions(m: ElasticModel, case: str) -> tuple[list[str], list[str], int, bool]:
+def _conditions(m: ElasticModel, red: Reduction) -> tuple[list[str], list[str], int, bool]:
     """(lines for nodes, lines of conditions, number of nodes with those for the other unknowns, any equation)."""
-    red = m.reduce([case])
     T, u0 = red.T.tocsr(), np.asarray(red.u0).reshape(m.n_total, -1)[:, 0]
     N = m.mesh.n_nodes + (m.n_total - m.n)
     where = "".join(", 0.0" for _ in range(m.dim))
@@ -124,7 +142,8 @@ def _conditions(m: ElasticModel, case: str) -> tuple[list[str], list[str], int, 
             held.append(f"{node}, {c}, {c}, {_number(u0[s])}")
             continue
         terms = [f"{at(s)}, {_number(1.0)}"]
-        terms += [f"{at(j)}, {_number(-v)}" for j, v in zip(T.indices[lo:hi].tolist(), T.data[lo:hi], strict=True)]
+        k = np.asarray(red.masters)[T.indices[lo:hi]].tolist()
+        terms += [f"{at(j)}, {_number(-v)}" for j, v in zip(k, T.data[lo:hi], strict=True) if v != 0.0]
         if u0[s] != 0.0:                                                # no right-hand side there: one more node for it
             N += 1
             nodes.append(f"{N}{where}")
@@ -172,11 +191,17 @@ def _loads(m: ElasticModel, case: str) -> tuple[list[str], list[str], bool]:
     return out, list(dict.fromkeys(shared)), warm is not None
 
 
-def hand_over(m: ElasticModel, folder: str | Path, case: str = "load", modes: int = 0, name: str = "job"
-              ) -> tuple[Path, tuple[str, ...]]:
+def _plane(m: ElasticModel, own: bool) -> str:
+    return "solid" if m.dim == 3 else "strain" if m.plane == "stress" and not own else m.plane
+
+
+def hand_over(m: ElasticModel, folder: str | Path, case: str = "load", modes: int = 0, name: str = "job",
+              own_plane_stress: bool = False) -> tuple[Path, tuple[str, ...]]:
     """Write the load ``case`` (or, with ``modes``, the search for that many natural frequencies) as an input file.
     Returns its path and what was handed over in finished form."""
-    cell = CELLS.get((m.mesh.element, "solid" if m.dim == 3 else m.plane))
+    plane = _plane(m, own_plane_stress)
+    as_strain = plane != m.plane and m.dim == 2
+    cell = CELLS.get((m.mesh.element, plane))
     if cell is None:
         raise NotAvailable(f"CalculiX has no element like {m.mesh.element}")
     if m.springs_K:
@@ -189,17 +214,18 @@ def hand_over(m: ElasticModel, folder: str | Path, case: str = "load", modes: in
                    cell_tags=m.material_of.astype(np.int64))
     p = write_mesh(Path(folder) / f"{name}.inp", bare)
     text = [re.sub(r"TYPE=C[A-Z0-9]+", f"TYPE={cell}", p.read_text(encoding="utf-8")).rstrip("\n")]
-    extra, held, last, equations = _conditions(m, case)
+    extra, held, last, equations = _conditions(m, m.reduce([case]))
     text += extra
     text += [f"*ELSET, ELSET=EVERY, GENERATE\n1, {m.mesh.n_cells}", f"*NSET, NSET=NALL, GENERATE\n1, {m.mesh.n_nodes}",
              f"*NSET, NSET=ALSO, GENERATE\n1, {last}"]
     for i in np.unique(m.material_of).tolist():
-        text += _material(m, i)
+        text += _material(m, i, as_strain)
         text.append(f"*SOLID SECTION, ELSET=PART{i}, MATERIAL=MAT{i}")
         if m.dim == 2 and not m.around:
             text.append(_number(m.thickness))
     text += held
     shared = ["equations of rigid faces, ties and oblique supports"] if equations else []
+    shared += ["constants that turn plane stress into plane strain"] if as_strain else []
     if modes:
         text += ["*STEP", "*FREQUENCY", str(int(modes)), "*NODE PRINT, NSET=NALL, TOTALS=ONLY", "RF", "*END STEP"]
     else:
@@ -232,13 +258,14 @@ def read_tables(text: str) -> dict[str, np.ndarray]:
 
 
 def run_calculix(m: ElasticModel, folder: str | Path, case: str = "load", modes: int = 0, timeout: float = 3600.0,
-                 threads: int = 1, edit: Callable[[str], str] | None = None) -> OtherRun:
+                 threads: int = 1, edit: Callable[[str], str] | None = None, own_plane_stress: bool = False
+                 ) -> OtherRun:
     """Hand the ``case`` over, let CalculiX solve it and read its tables (seven digits). The input file and all that the
     program wrote stay in ``folder``. ``edit``: changes the text of the input file before the program reads it."""
     program = calculix_program()
     where = Path(folder)
     where.mkdir(parents=True, exist_ok=True)
-    p, shared = hand_over(m, where, case, modes)
+    p, shared = hand_over(m, where, case, modes, own_plane_stress=own_plane_stress)
     if edit is not None:
         p.write_text(edit(p.read_text(encoding="utf-8")), encoding="utf-8")
     env = {"OMP_NUM_THREADS": str(threads), "PATH": os.environ.get("PATH", "/usr/bin:/bin")}
@@ -253,14 +280,14 @@ def run_calculix(m: ElasticModel, folder: str | Path, case: str = "load", modes:
         said = " ".join(re.findall(r"\*ERROR.*(?:\n.*){0,3}", r.stdout)[:1] or [r.stdout[-300:]])
         raise NotAvailable("CalculiX gave no result: " + re.sub(r"\s+", " ", said))
     seen = re.search(r"Version\s+([\w.]+)", r.stdout)
-    out = OtherRun("CalculiX", seen.group(1) if seen else "?", case, CELLS[m.mesh.element, "solid" if m.dim == 3 else
-                                                                         m.plane], where, shared=shared)
+    cell = CELLS[m.mesh.element, _plane(m, own_plane_stress)]
+    out = OtherRun("CalculiX", seen.group(1) if seen else "?", case, cell, where, shared=shared)
     table = read_tables(dat.read_text(encoding="utf-8"))
     if modes:
         out.frequencies = _frequencies(table, modes)
     else:
         out.displacement = _by_number(table, "displacements", m.mesh.n_nodes)[:, :m.dim]
-        out.nodal_force = _by_number(table, "forces", m.mesh.n_nodes)[:, :m.dim] * (180.0 if m.around else 1.0)   # 2°
+        out.nodal_force = _by_number(table, "forces", m.mesh.n_nodes)[:, :m.dim] * (180.0 if m.around else 1.0)    # 2°
         s = next(v for k, v in table.items() if k.startswith("stresses"))
         cells = s[:, 0].astype(int) - 1
         n = np.bincount(cells, minlength=m.mesh.n_cells)
@@ -283,7 +310,34 @@ def _frequencies(table: Mapping[str, np.ndarray], n: int) -> np.ndarray:
     return np.asarray(v[:n, 3])
 
 
+def _degree(m: ElasticModel) -> int:
+    """Of the rule with its integration points."""
+    return 1 if m.mesh.element in ("T3", "T4") else 2
+
+
+def with_its_points(m: ElasticModel) -> ElasticModel:
+    """``m`` with the integration points that its cells have: for stiffness, mass, weight, rotation and the pressure on
+    faces of T10 (module notes)."""
+    t, d = copy.copy(m), _degree(m)
+    t.problem = ElasticProblem(m.mesh, m.problem.D, m.thickness, d, around=m.around)
+    t.mass_degree = d
+    t.forget()
+    known = {id(a.vector): a for a in m.acts if a.vector is not None}
+
+    def again(v: np.ndarray) -> np.ndarray:
+        a = known.get(id(v))
+        if a is not None and a.kind in ("gravity", "spin"):
+            return t.body_load(a.kind, a.value)
+        if a is not None and a.kind == "pressure" and a.facets is not None and m.mesh.element == "T10" \
+                and not callable(a.value):
+            return t.problem.pressure(a.facets, a.value, 2)
+        return v
+    t.cases = {c: [again(v) for v in vectors] for c, vectors in m.cases.items()}
+    return t
+
+
 def cell_means(solution: ModelSolution, case: str) -> np.ndarray:
-    """(cells, k) mean over the points of the stiffness rule of our stress, as :attr:`OtherRun.cell_stress`."""
-    s = solution.stress(case)
-    return np.asarray(s.mean(axis=1))
+    """(cells, k) mean of our stress over the points that its cells have, as :attr:`OtherRun.cell_stress`."""
+    m = solution.model
+    g = m.problem.at(kn.rule(m.mesh.ref.cell, _degree(m)))
+    return np.asarray(solution.stress(case, geometry=g, cells=np.arange(m.mesh.n_cells)).mean(axis=1))

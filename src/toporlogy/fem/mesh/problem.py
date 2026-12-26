@@ -378,9 +378,10 @@ class ElasticProblem(_Linear):
                                            "points and bolts: toporlogy.fem.mesh.model.ElasticModel; multi-point and "
                                            "periodic constraints as equations: toporlogy.fem.mesh.constraints")
 
-    def mass(self, rho: float | np.ndarray = 1.0, lumped: bool = False) -> sp.csr_matrix:
-        """Global consistent (or HRZ-lumped, diagonal) mass matrix."""
-        g = self.at(rule(self.ref.cell, 2 * self.ref.degree + self.around))
+    def mass(self, rho: float | np.ndarray = 1.0, lumped: bool = False, degree: int | None = None) -> sp.csr_matrix:
+        """Global consistent (or HRZ-lumped, diagonal) mass matrix. ``degree`` of the rule: exact in straight cells if
+        it is not given."""
+        g = self.at(rule(self.ref.cell, 2 * self.ref.degree + self.around if degree is None else degree))
         if lumped:
             M = kn.mass(g, rho, self.ncomp, self.thickness)
             return sp.diags(assemble_vector(self.ndof, self.cell_dofs, kn.lumped_mass_hrz(M))).tocsr()

@@ -374,13 +374,18 @@
   },
   "V03": {
    "before": "PARTIAL",
-   "now": "PARTIAL",
-   "has": "CalculiX, NGSolve, scikit-fem, pyfe3d ve NEML ile karşılaştırmalar testlerin içinde",
-   "missing": "kullanıcı kendi parçasını bağımsız kodla karşılaştıramıyor; girdi ve çıktı dosyalarının özeti saklanmıyor",
+   "now": "EXISTING_VERIFIED",
+   "has": "CalculiX, NGSolve, scikit-fem, pyfe3d ve NEML ile karşılaştırmalar testlerin içinde; kullanıcı kendi analiz dosyasını `crosscheck` ile CalculiX'e hesaplatabiliyor: yer değiştirme, düğüm kuvveti, hücre gerilmesi, frekans; birim, yük, mesnet hatasını adıyla söyleyen rapor; bitmiş biçimde aktarılan her şey raporda yazılı",
+   "missing": "temas, cıvata, yay, ısı iletimi ve doğrusal olmayan yasa aktarılmıyor; aynı komutun arkasında ikinci bir program yok; Abaqus yok (lisans)",
    "code": [
-    "fem/mesh/files.py:write_mesh"
+    "execution/calculix.py:run_calculix",
+    "execution/calculix.py:with_its_points",
+    "execution/crosscheck.py:crosscheck",
+    "execution/crosscheck.py:likely_cause",
+    "execution/independent_codes.py:NotAvailable"
    ],
    "tests": [
+    "test_crosscheck.py",
     "test_mesh_model.py",
     "test_fe_benchmarks.py",
     "test_mesh_verification.py",
@@ -395,7 +400,9 @@
     "GA10",
     "SB4"
    ],
-   "slice": ""
+   "slice": "FD_V03_other_program",
+   "decision": "PASS",
+   "result": "`python -m toporlogy crosscheck DOSYA` aynı parçayı CalculiX'e veriyor, sonucu her düğüm ve hücrede karşılaştırıyor ve girdi ile yanıtların özetini saklıyor. Depodaki on örnek (eğri hücre, yapıştırma, sıcaklık) yazılan bütün basamaklarda aynı: en çok 3,5e-7. Dosyaya elle konan on hatanın onu da bulundu, sekizinin nedeni sözle doğru söylendi. Program yoksa ya da parça aktarılamıyorsa NOT VERIFIED."
   },
   "V04": {
    "before": "PARTIAL",

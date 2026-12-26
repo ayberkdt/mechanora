@@ -234,6 +234,7 @@ class ElasticModel(OnMesh):
         self.warnings: list[str] = []
         self.heat: Any = None                         # the HeatSolution that its temperatures come from
         self._kept: tuple[str, Factorization] | None = None                     # factors of the last direct solution
+        self.mass_degree: int | None = None                               # of the rule for mass and weight; None: exact
         if self.around:
             used = mesh.used_nodes()
             on = used[mesh.points[used, 0] <= 1e-9 * float(np.ptp(mesh.points[used], axis=0).max())]
@@ -655,7 +656,7 @@ class ElasticModel(OnMesh):
         a = np.asarray(g, float)
         if self.around and a[0] != 0.0:
             self._same_all_around("gravity across the axis")
-        return self._inertia(lambda x: np.broadcast_to(a, x.shape), case, "gravity", a)
+        return self._inertia("gravity", a, case)
 
     def spin(self, omega: float, axis: Any = "z", point: Any = None, case: str = "load") -> ElasticModel:
         """The centrifugal force ρ ω² r of a steady rotation (rad per time) about the axis through ``point`` (in the
@@ -663,31 +664,42 @@ class ElasticModel(OnMesh):
         if self.around:
             if point is not None or not (isinstance(axis, str) and axis in ("y", "z")):
                 self._same_all_around("a rotation about another axis than its own")
-            return self._inertia(lambda x: omega ** 2 * x * np.array([1.0, 0.0]), case, "spin",
-                                 (float(omega), np.zeros(2), np.array([0.0, 1.0])))
+            return self._inertia("spin", (float(omega), np.zeros(2), np.array([0.0, 1.0])), case)
         p = np.zeros(self.dim) if point is None else np.asarray(point, float)
         e = None if self.dim == 2 else np.eye(3)["xyz".index(axis)] if isinstance(axis, str) else \
             np.asarray(axis, float) / np.linalg.norm(axis)
+        return self._inertia("spin", (float(omega), p, e), case)
 
-        def b(x: np.ndarray) -> np.ndarray:
-            r = x - p
-            if e is not None:
-                r = r - (r @ e)[:, None] * e
-            return np.asarray(omega ** 2 * r)
-        return self._inertia(b, case, "spin", (float(omega), p, e))
+    @staticmethod
+    def _acceleration(kind: str, value: Any, x: np.ndarray) -> np.ndarray:
+        """(n, dim) at the points x: of a ``"gravity"`` g, or of a ``"spin"`` (ω, point, axis; None: across the
+        plane)."""
+        if kind == "gravity":
+            return np.broadcast_to(value, x.shape)
+        omega, p, e = value
+        r = x - p
+        if e is not None:
+            r = r - (r @ e)[:, None] * e
+        return np.asarray(omega ** 2 * r)
 
-    def _inertia(self, a: Callable[[np.ndarray], np.ndarray], case: str, kind: str, value: Any) -> ElasticModel:
+    def body_load(self, kind: str, value: Any) -> np.ndarray:
+        """(n,) load of the weight or the rotation of all regions, from ρ and the acceleration; :attr:`mass_degree`
+        points."""
         rho = np.array([m.rho for m in self.materials])[self.material_of]
-        if not rho.any() and not self.point_mass:
-            raise ModelError("no region has a density (rho)")
-        g = self.problem.at(kn.rule(self.mesh.ref.cell, 2 * self.mesh.ref.degree + self.around))
-        acc = a(g.x.reshape(-1, self.dim)).reshape(g.x.shape)
+        d = 2 * self.mesh.ref.degree + self.around if self.mass_degree is None else self.mass_degree
+        g = self.problem.at(kn.rule(self.mesh.ref.cell, d))
+        acc = self._acceleration(kind, value, g.x.reshape(-1, self.dim)).reshape(g.x.shape)
         w = g.dV * rho[:, None] * (self.thickness if self.dim == 2 else 1.0)
         fe = np.einsum("qa,eqi,eq->eai", g.N, acc, w).reshape(self.mesh.n_cells, -1)
-        self._put(kind, case, assemble_vector(self.n, self.problem.cell_dofs, fe), value)
+        return np.asarray(assemble_vector(self.n, self.problem.cell_dofs, fe))
+
+    def _inertia(self, kind: str, value: Any, case: str) -> ElasticModel:
+        if not any(m.rho for m in self.materials) and not self.point_mass:
+            raise ModelError("no region has a density (rho)")
+        self._put(kind, case, self.body_load(kind, value), value)
         for first, M in self.point_mass:
             name = next(k for k, v in self.points.items() if v.first == first)
-            at = a(self.points[name].at[None])[0]
+            at = self._acceleration(kind, value, self.points[name].at[None])[0]
             self._extra_load(case, first + np.arange(self.dim), M[0, 0] * at)
         return self
 
@@ -756,8 +768,8 @@ class ElasticModel(OnMesh):
     def mass(self) -> sp.csr_matrix:
         """Consistent mass matrix with the masses of the reference points."""
         rho = np.array([m.rho for m in self.materials])[self.material_of]
-        M = self.problem.mass(rho).tolil() if self.point_mass else self.problem.mass(rho)
-        M = sp.csr_matrix(M)
+        M = self.problem.mass(rho, degree=self.mass_degree)
+        M = sp.csr_matrix(M.tolil() if self.point_mass else M)
         M.resize((self.n_total, self.n_total))
         for first, P in self.point_mass:
             i = first + np.arange(len(P))

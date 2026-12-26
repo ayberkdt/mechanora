@@ -10,10 +10,12 @@ The result is one of
 * ``NOT VERIFIED``: the program is not installed, gave no result, or the part has something that cannot be handed over.
   Nothing was compared.
 
-**Limits.** Some cells are the same in both programs (:func:`same_cells`): then everything has to agree up to the seven
-digits that CalculiX prints, limit 1e-5. Others are not: its cells for plane stress and for bodies of revolution are
-thin solids. Then the two solutions differ by about the error of the mesh, and the limit is twice the estimated error
-of ours.
+**Limits.** The cells of both programs are the same but for the number of integration points
+(:func:`~toporlogy.execution.calculix.with_its_points`). So the comparison is one of digits: our model with its points
+has to agree up to the seven digits that CalculiX prints, limit 1e-5; what the other points change is told beside it.
+Two things cannot be made equal (:func:`same_cells`): it makes wedges of 2° of a body of revolution, and takes one mean
+temperature in a cell of first order. There the two solutions differ by about the error of the mesh, and the limit is
+twice the estimated error of ours.
 
 **What agreement means.** Two programs solved the same equations on the same mesh. It says nothing about the model: a
 wrong load in the file is wrong in both. What was not calculated independently is listed (``shared``).
@@ -33,35 +35,43 @@ import numpy as np
 from toporlogy.configuration.analysis import read_analysis
 from toporlogy.configuration.registry import ConfigError, suggest
 from toporlogy.execution.analyse import Outcome, run_analysis
-from toporlogy.execution.calculix import OtherRun, cell_means, run_calculix
+from toporlogy.execution.calculix import OtherRun, cell_means, run_calculix, with_its_points
 from toporlogy.execution.independent_codes import NotAvailable
 from toporlogy.execution.runs import new_folder
 from toporlogy.fem.mesh.model import ElasticModel, ModelSolution
 from toporlogy.fem.mesh.recovery import estimate_error
 
-__all__ = ["AGREES", "DIFFERS", "NOT_VERIFIED", "compare_solutions", "crosscheck", "likely_cause", "nodal_forces",
-           "same_cells"]
+__all__ = ["AGREES", "DIFFERS", "NOT_VERIFIED", "compare_solutions", "crosscheck", "describe_crosscheck",
+           "likely_cause", "nodal_forces", "other_points", "same_cells"]
 
 AGREES, DIFFERS, NOT_VERIFIED = "AGREES", "DIFFERS", "NOT VERIFIED"
 DIGITS = 1e-5
-"""Limit for the same cells: seven printed digits, of which the last ones are lost in sums."""
+"""Limit for the same equations: seven printed digits, of which the last ones are lost in sums."""
 
 
 def same_cells(m: ElasticModel, case: str | None) -> tuple[bool, str]:
-    """Whether CalculiX has the same discrete equations for a load ``case`` (None: natural frequencies), and why not.
-    Found by comparing all of its cells with ours (FD_V03)."""
-    if m.dim == 2 and m.plane == "stress":
-        return False, "its plane stress cells are thin solids that are free of stress across the plane in the mean"
+    """Whether CalculiX has the same discrete equations as our model with its integration points for a load ``case``
+    (None: natural frequencies), and why not. Found by comparing all of its cells with ours (FD_V03)."""
     if m.around:
         return False, "its axisymmetric cells are wedges of 2°"
-    first = m.mesh.element in ("Q4", "H8")
-    if case is None:
-        return first or m.mesh.element == "T4", "" if first else "it integrates the mass with fewer points"
-    if case in m.thermal and first:
+    if case is not None and case in m.thermal and m.mesh.element in ("Q4", "H8"):
         return False, "it takes one mean temperature in a cell of first order"
-    if any(a.kind == "spin" and a.case == case for a in m.acts) and not first:
-        return False, "it integrates the centrifugal load with fewer points"
     return True, ""
+
+
+def other_points(m: ElasticModel, case: str | None) -> list[str]:
+    """Where our model has more integration points than CalculiX, in words."""
+    out, second = [], m.mesh.element in ("T6", "T10")
+    if second and m.problem.degree > 2:
+        g = m.problem.geom
+        J = g.dV / g.rule.weights                                                         # constant in a straight cell
+        if float((np.ptp(J, axis=1) / J.max(axis=1)).max()) > 1e-9:
+            out.append("curved cells")
+    if case is None and m.mesh.element not in ("Q4", "H8"):
+        out.append("mass")
+    if any(a.kind == "spin" and a.case == case for a in m.acts) and m.mesh.element not in ("Q4", "H8"):
+        out.append("centrifugal load")
+    return out
 
 
 def nodal_forces(solution: ModelSolution, case: str) -> np.ndarray:
@@ -77,44 +87,40 @@ def nodal_forces(solution: ModelSolution, case: str) -> np.ndarray:
 
 def compare_solutions(solution: ModelSolution, other: OtherRun) -> dict[str, Any]:
     """The differences between a load case here and there: ``verdict``, ``rows`` with what, difference and limit,
-    ``same`` cells or why not, the likely ``cause`` of a difference that is too large."""
+    ``same`` cells or why not, ``points`` where ours has more and how much that changes the displacement, and the likely
+    ``cause`` of a difference that is too large."""
     m, case = solution.model, other.case
     same, why = same_cells(m, case)
+    points = other_points(m, case) if same else []
     assert other.displacement is not None and other.nodal_force is not None and other.cell_stress is not None
-    u, f, s = solution.displacement(case), nodal_forces(solution, case), cell_means(solution, case)
-    volume = m.problem.geom.dV.sum(axis=1)
-    rows: list[dict[str, Any]] = []
-
-    def add(what: str, difference: float, limit: float) -> None:
-        rows.append({"what": what, "difference": float(difference), "limit": float(limit),
-                     "within": bool(difference <= limit)})
 
     def largest(a: np.ndarray, b: np.ndarray) -> float:
         size = float(np.linalg.norm(b, axis=1).max())
         return float(np.linalg.norm(a - b, axis=1).max()) / size if size > 0.0 else float(np.abs(a).max())
-
-    def mean(a: np.ndarray, b: np.ndarray) -> float:
-        size = float(volume @ (b * b).sum(axis=1))
-        return float(np.sqrt(volume @ ((a - b) ** 2).sum(axis=1) / size)) if size > 0.0 else float(np.abs(a).max())
-    limit = DIGITS
-    if not same:
-        limit = max(2.0 * float(estimate_error(solution, case).relative), DIGITS)
-    add("displacement, largest difference of a node", largest(other.displacement, u), limit)
+    ours, change = solution, 0.0
+    if points:
+        ours = with_its_points(m).solve()
+        change = largest(ours.displacement(case), solution.displacement(case))
+    u, f, s = ours.displacement(case), nodal_forces(ours, case), cell_means(ours, case)
+    limit = DIGITS if same else max(2.0 * float(estimate_error(solution, case).relative), DIGITS)
+    pairs = [("displacement, largest difference of a node", largest(other.displacement, u))]
     if same:
-        add("force, largest difference of a node", largest(other.nodal_force, f), limit)
-        add("mean stress of a cell, largest difference", largest(other.cell_stress, s), limit)
+        pairs += [("force, largest difference of a node", largest(other.nodal_force, f)),
+                  ("mean stress of a cell, largest difference", largest(other.cell_stress, s))]
     else:
-        size = float(np.abs(f).sum())
+        size, volume = float(np.abs(f).sum()), m.problem.geom.dV.sum(axis=1)
         for a in m.acts:
             if a.kind in ("fix", "roller") and a.nodes is not None and size > 0.0:
-                add(f"force on the {len(a.nodes)} nodes of a support ({a.kind})", float(np.linalg.norm(
-                    (other.nodal_force - f)[a.nodes].sum(axis=0))) / size, limit)
-        add("mean stress of the cells, mean difference", mean(other.cell_stress, s), limit)
+                off = float(np.linalg.norm((other.nodal_force - f)[a.nodes].sum(axis=0))) / size
+                pairs.append((f"force on the {len(a.nodes)} nodes of a support ({a.kind})", off))
+        total = float(volume @ (s * s).sum(axis=1))
+        off = float(np.sqrt(volume @ ((other.cell_stress - s) ** 2).sum(axis=1) / total)) if total > 0.0 else 0.0
+        pairs.append(("mean stress of the cells, mean difference", off))
+    rows = [{"what": k, "difference": float(v), "limit": limit, "within": bool(v <= limit)} for k, v in pairs]
     good = all(r["within"] for r in rows)
-    held = np.abs(u) == 0.0
-    cause = "" if good else likely_cause(m.mesh.points, u, other.displacement, f, other.nodal_force, held)
-    return {"case": case, "verdict": AGREES if good else DIFFERS, "same cells": same, "why not": why, "rows": rows,
-            "cause": cause}
+    cause = "" if good else likely_cause(m.mesh.points, u, other.displacement, f, other.nodal_force, u == 0.0)
+    return {"case": case, "verdict": AGREES if good else DIFFERS, "same cells": same, "why not": why, "points": points,
+            "change by points": change, "rows": rows, "cause": cause}
 
 
 def _factor(a: np.ndarray, b: np.ndarray) -> tuple[float, float]:
@@ -148,6 +154,10 @@ def likely_cause(X: np.ndarray, u: np.ndarray, v: np.ndarray, f: np.ndarray, g: 
     if size == 0.0:
         return "nothing moves there: no load arrived"
     if left_u < tol and left_f < tol:
+        if abs(ku - 1.0) < tol and abs(kf - 1.0) < tol:
+            worst = np.argsort(-np.linalg.norm(v - u, axis=1))[:1]
+            return (f"nearly the same (forces within {left_f:.1g}); the displacements differ most at {place(worst)}: a "
+                    "small part of a load or a support, or cells that are not the same")
         if abs(kf / ku - 1.0) < tol:
             if abs(ku + 1.0) < tol:
                 return "the loads there act in the opposite direction"
@@ -155,9 +165,8 @@ def likely_cause(X: np.ndarray, u: np.ndarray, v: np.ndarray, f: np.ndarray, g: 
         if abs(kf - 1.0) < tol:
             return f"the part there is {_times(1.0 / ku)} as stiff: Young's modulus, or a thickness or length"
         if abs(ku - 1.0) < tol:
-            return (f"the same displacements with {_times(kf)} our forces: stiffness and loads are both that much "
-                    "larger (thickness, unit of force), or Young's modulus where only temperature or a given motion "
-                    "acts")
+            return (f"the same displacements with {_times(kf)} our forces: stiffness and loads have the same factor "
+                    "(thickness, unit of force), or Young's modulus where only temperature or a given motion acts")
         return f"displacements there are {_times(ku)} ours and forces {_times(kf)}: more than one thing differs"
     out = []
     for c in range(X.shape[1]):
@@ -188,6 +197,7 @@ def crosscheck(file: str | Path | Mapping[str, Any], out: str | Path | None = No
             raise ConfigError(f"no load case {c!r}{suggest(c, known)}; there are {', '.join(known) or 'none'}")
     o = run_analysis(a, echo)
     folder = new_folder(out if out is not None else a.folder / "results", f"{a.name}_crosscheck")
+    folder.mkdir(parents=True, exist_ok=True)
     r = _all_cases(o, folder, cases or known, edit)
     (folder / "crosscheck.json").write_text(json.dumps(r, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     (folder / "crosscheck.html").write_text(_page(r), encoding="utf-8")
@@ -230,14 +240,19 @@ def _frequencies(o: Outcome, other: OtherRun) -> dict[str, Any]:
     here = np.array([q["frequency"] for q in o.summary["frequencies"]])
     error = max((q["error"] for q in o.summary["frequencies"]), default=0.0)
     same, why = same_cells(o.model, None)
-    off = float((np.abs(other.frequencies - here) / np.maximum(np.abs(here), 1e-300)).max())
+    points = other_points(o.model, None) if same else []
+    ours = with_its_points(o.model).modes(len(here))[0] if points else here
+
+    def largest(a: np.ndarray, b: np.ndarray) -> float:
+        return float((np.abs(a - b) / np.maximum(np.abs(b), 1e-300)).max())
+    off = largest(other.frequencies, ours)
     limit = DIGITS if same else max(2.0 * float(error), 5e-3)
     row = {"what": f"natural frequencies 1 to {len(here)}, largest difference", "difference": off, "limit": limit,
            "within": off <= limit}
-    k = float(np.median(other.frequencies / np.maximum(here, 1e-300)))
+    k = float(np.median(other.frequencies / np.maximum(ours, 1e-300)))
     cause = "" if off <= limit else f"frequencies there are {_times(k)} ours, so stiffness over mass {_times(k * k)}"
     return {"case": "natural frequencies", "verdict": AGREES if off <= limit else DIFFERS, "same cells": same,
-            "why not": why, "rows": [row], "cause": cause}
+            "why not": why, "points": points, "change by points": largest(ours, here), "rows": [row], "cause": cause}
 
 
 def describe_crosscheck(r: Mapping[str, Any]) -> list[str]:
@@ -251,6 +266,9 @@ def describe_crosscheck(r: Mapping[str, Any]) -> list[str]:
                          f"(limit {q['limit']:.2g})")
         if not c["same cells"]:
             lines.append(f"    {c['case']}: not the same cells ({c['why not']}); limit: the error of our mesh")
+        if c["points"]:
+            lines.append(f"    {c['case']}: compared with its integration points for {' and '.join(c['points'])}; ours "
+                         f"change the result by {c['change by points']:.1g}")
         if c["shared"]:
             lines.append(f"    {c['case']}: handed over in finished form: {', '.join(c['shared'])}")
         if c["cause"]:
@@ -266,7 +284,7 @@ def _page(r: Mapping[str, Any]) -> str:
         return ("<table><tr>" + "".join(f"<th>{h}</th>" for h in head) + "</tr>"
                 + "".join("<tr>" + "".join(f"<td>{c}</td>" for c in q) + "</tr>" for q in rows) + "</table>")
     parts = [f"<h1>{_e(r['name'])}: {_e(r['verdict'])}</h1>",
-             f"<p>The same mesh ({r["mesh"]["cells"]} cells {_e(r["mesh"]["element"])}), material and loads here and "
+             f"<p>The same mesh ({r['mesh']['cells']} cells {_e(r['mesh']['element'])}), material and loads here and "
              f"in {_e(r['program'])} {_e(r['version'] or '')}. {_e(r['why'])}</p>",
              "<p>Agreement tells that two programs solved the same equations, not that the model is right.</p>"]
     for c in r["cases"]:
@@ -276,6 +294,8 @@ def _page(r: Mapping[str, Any]) -> str:
             for q in c["rows"]]))
         said = [f"Cells there: {c['cell']}."]
         said += [f"Not the same as ours: {c['why not']}."] if not c["same cells"] else []
+        said += [f"Compared with its integration points for {' and '.join(c['points'])}; ours change the result by "
+                 f"{c['change by points']:.1g}."] if c["points"] else []
         said += [f"Handed over in finished form, so not checked: {', '.join(c['shared'])}."] if c["shared"] else []
         said += [f"Likely cause: {c['cause']}."] if c["cause"] else []
         parts.append(f"<p>{_e(' '.join(said))}</p>")

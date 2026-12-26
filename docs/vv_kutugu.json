@@ -1906,6 +1906,26 @@
    "resolution": "duvar boyunca gerilme ve kayma kuvvetten geliyor ve ağdan bağımsız; geri kalanın belirsizliği ikinci bir integralle gösteriliyor (test_tl6_the_uncertainty_shows_what_is_missing); satır kayıt olarak kalır",
    "record": "docs/foundations/prereg/FD_T01_linear_parts.md",
    "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_crosscheck.py::test_op2_cells_that_are_not_the_same[stress]",
+   "kind": "pre-registered check failed (wrong claim)",
+   "model_backend": "CalculiX 2.21 (ccx), CPS6",
+   "reason": "düzlem gerilmede fark ağla en az 6 kat küçülmeliydi; 0,16, 0,21, 0,24 % kalıyor: CalculiX'in bu hücreleri kalınlığı hisseden katılar",
+   "risk": "low",
+   "resolution": "karşılaştırma düzlem gerilmeyi eşdeğer sabitlerle düzlem şekil değiştirme olarak aktarıyor (4e-7 içinde aynı); kalınlığın etkisi ayrı testte (test_op2_the_thickness_is_what_its_plane_stress_feels); satır kayıt olarak kalır",
+   "record": "docs/foundations/prereg/FD_V03_other_program.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_crosscheck.py::test_op5_frequencies[T4-1e-05]",
+   "kind": "pre-registered check failed (wrong claim)",
+   "model_backend": "CalculiX 2.21 (ccx), C3D4",
+   "reason": "T4 frekansları 1e-5 içinde aynı beklenmişti; %3 farklı: CalculiX bu hücrenin kütlesini tek noktayla topluyor",
+   "risk": "low",
+   "resolution": "aynı sayıda noktayla bütün hücrelerde 5e-7 içinde aynı (test_op5_the_mass_is_the_only_difference); satır kayıt olarak kalır",
+   "record": "docs/foundations/prereg/FD_V03_other_program.md",
+   "slow": false
   }
  ],
  "skips": [
@@ -2278,6 +2298,13 @@
    "site": "@pytest.mark.skipif(CCX is None, reason=\"CalculiX (ccx) not installed\")",
    "backend": "CalculiX (ccx)",
    "covers": "TL7: iç yüzeylerden geçen kuvvet ve moment, aynı T10 ağında",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_crosscheck.py",
+   "site": "without = pytest.mark.skipif(not HERE, reason=\"CalculiX (ccx) not installed\")",
+   "backend": "CalculiX (ccx)",
+   "covers": "OP1–OP8: aynı parça CalculiX'te, hatalı girdiler, frekanslar, komut",
    "status_when_skipped": "NOT VERIFIED"
   }
  ]

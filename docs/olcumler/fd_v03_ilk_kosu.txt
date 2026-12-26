@@ -1,0 +1,106 @@
+T3 strain p True [('displacement, largest differen', '7.2e-08', '1.0e-05'), ('force, largest difference of a', '2.1e-07', '1.0e-05'), ('mean stress of a cell, largest', '1.4e-07', '1.0e-05')]
+T3 strain g True [('displacement, largest differen', '7.0e-08', '1.0e-05'), ('force, largest difference of a', '1.0e-07', '1.0e-05'), ('mean stress of a cell, largest', '2.9e-07', '1.0e-05')]
+T3 strain f True [('displacement, largest differen', '8.4e-08', '1.0e-05'), ('force, largest difference of a', '2.8e-07', '1.0e-05'), ('mean stress of a cell, largest', '1.4e-07', '1.0e-05')]
+T3 strain t True [('displacement, largest differen', '1.3e-07', '1.0e-05'), ('force, largest difference of a', '5.0e-08', '1.0e-05'), ('mean stress of a cell, largest', '1.7e-07', '1.0e-05')]
+.T6 strain p True [('displacement, largest differen', '8.6e-08', '1.0e-05'), ('force, largest difference of a', '2.7e-07', '1.0e-05'), ('mean stress of a cell, largest', '8.4e-08', '1.0e-05')]
+T6 strain g True [('displacement, largest differen', '7.9e-08', '1.0e-05'), ('force, largest difference of a', '1.0e-07', '1.0e-05'), ('mean stress of a cell, largest', '1.1e-07', '1.0e-05')]
+T6 strain f True [('displacement, largest differen', '8.3e-08', '1.0e-05'), ('force, largest difference of a', '3.2e-07', '1.0e-05'), ('mean stress of a cell, largest', '1.3e-07', '1.0e-05')]
+T6 strain t True [('displacement, largest differen', '1.3e-07', '1.0e-05'), ('force, largest difference of a', '9.4e-08', '1.0e-05'), ('mean stress of a cell, largest', '2.0e-07', '1.0e-05')]
+.Q4 strain p True [('displacement, largest differen', '7.6e-08', '1.0e-05'), ('force, largest difference of a', '1.3e-07', '1.0e-05'), ('mean stress of a cell, largest', '7.3e-08', '1.0e-05')]
+Q4 strain g True [('displacement, largest differen', '7.5e-08', '1.0e-05'), ('force, largest difference of a', '7.3e-08', '1.0e-05'), ('mean stress of a cell, largest', '1.5e-07', '1.0e-05')]
+Q4 strain f True [('displacement, largest differen', '6.3e-08', '1.0e-05'), ('force, largest difference of a', '3.1e-07', '1.0e-05'), ('mean stress of a cell, largest', '1.1e-07', '1.0e-05')]
+.T4  p True [('displacement, largest differen', '3.3e-07', '1.0e-05'), ('force, largest difference of a', '3.0e-07', '1.0e-05'), ('mean stress of a cell, largest', '1.7e-07', '1.0e-05')]
+T4  g True [('displacement, largest differen', '1.5e-07', '1.0e-05'), ('force, largest difference of a', '1.5e-07', '1.0e-05'), ('mean stress of a cell, largest', '7.1e-08', '1.0e-05')]
+T4  f True [('displacement, largest differen', '1.8e-07', '1.0e-05'), ('force, largest difference of a', '2.1e-07', '1.0e-05'), ('mean stress of a cell, largest', '1.4e-07', '1.0e-05')]
+T4  t True [('displacement, largest differen', '1.3e-07', '1.0e-05'), ('force, largest difference of a', '1.8e-07', '1.0e-05'), ('mean stress of a cell, largest', '2.9e-07', '1.0e-05')]
+.T10  p True [('displacement, largest differen', '2.1e-07', '1.0e-05'), ('force, largest difference of a', '1.2e-07', '1.0e-05'), ('mean stress of a cell, largest', '8.5e-08', '1.0e-05')]
+T10  g True [('displacement, largest differen', '1.3e-07', '1.0e-05'), ('force, largest difference of a', '2.9e-07', '1.0e-05'), ('mean stress of a cell, largest', '1.3e-07', '1.0e-05')]
+T10  f True [('displacement, largest differen', '1.6e-07', '1.0e-05'), ('force, largest difference of a', '1.2e-07', '1.0e-05'), ('mean stress of a cell, largest', '9.4e-08', '1.0e-05')]
+T10  t True [('displacement, largest differen', '1.5e-07', '1.0e-05'), ('force, largest difference of a', '7.0e-08', '1.0e-05'), ('mean stress of a cell, largest', '4.2e-08', '1.0e-05')]
+.H8  p True [('displacement, largest differen', '2.3e-07', '1.0e-05'), ('force, largest difference of a', '4.3e-07', '1.0e-05'), ('mean stress of a cell, largest', '9.1e-08', '1.0e-05')]
+H8  g True [('displacement, largest differen', '1.5e-07', '1.0e-05'), ('force, largest difference of a', '1.5e-07', '1.0e-05'), ('mean stress of a cell, largest', '4.8e-08', '1.0e-05')]
+H8  f True [('displacement, largest differen', '1.4e-07', '1.0e-05'), ('force, largest difference of a', '6.5e-08', '1.0e-05'), ('mean stress of a cell, largest', '6.8e-08', '1.0e-05')]
+H8  w True [('displacement, largest differen', '5.8e-08', '1.0e-05'), ('force, largest difference of a', '2.0e-07', '1.0e-05'), ('mean stress of a cell, largest', '4.4e-08', '1.0e-05')]
+.T6 stress p False [('displacement, largest differen', '1.6e-03', '1.6e-01'), ('force on the 17 nodes of a sup', '1.0e-08', '1.6e-01'), ('mean stress of the cells, mean', '2.4e-03', '1.6e-01')]
+T6 stress p False [('displacement, largest differen', '2.1e-03', '9.6e-02'), ('force on the 33 nodes of a sup', '8.8e-09', '9.6e-02'), ('mean stress of the cells, mean', '2.7e-03', '9.6e-02')]
+T6 stress p False [('displacement, largest differen', '2.4e-03', '5.7e-02'), ('force on the 65 nodes of a sup', '7.3e-09', '5.7e-02'), ('mean stress of the cells, mean', '3.5e-03', '5.7e-02')]
+stress differences [0.0015660803243216846, 0.002074515322839793, 0.002433606250593113]
+FT6 axisymmetric p False [('displacement, largest differen', '1.5e-03', '1.7e-01'), ('force on the 17 nodes of a sup', '1.4e-03', '1.7e-01'), ('mean stress of the cells, mean', '7.7e-03', '1.7e-01')]
+T6 axisymmetric p False [('displacement, largest differen', '4.1e-04', '1.0e-01'), ('force on the 33 nodes of a sup', '7.0e-04', '1.0e-01'), ('mean stress of the cells, mean', '2.2e-03', '1.0e-01')]
+T6 axisymmetric p False [('displacement, largest differen', '1.4e-04', '6.2e-02'), ('force on the 65 nodes of a sup', '3.7e-04', '6.2e-02'), ('mean stress of the cells, mean', '6.3e-04', '6.2e-02')]
+axisymmetric differences [0.001504107836968417, 0.0004057151461203784, 0.00014429978313486676]
+.T10  arm True [('displacement, largest differen', '9.9e-01', '1.0e-05'), ('force, largest difference of a', '1.0e+00', '1.0e-05'), ('mean stress of a cell, largest', '1.0e+00', '1.0e-05')]
+FT10  f True [('displacement, largest differen', '5.6e-08', '1.0e-05'), ('force, largest difference of a', '2.5e-07', '1.0e-05'), ('mean stress of a cell, largest', '2.5e-07', '1.0e-05')]
+T10  t True [('displacement, largest differen', '2.8e-07', '1.0e-05'), ('force, largest difference of a', '3.0e-07', '1.0e-05'), ('mean stress of a cell, largest', '2.0e-07', '1.0e-05')]
+.E in Pa → DIFFERS the part there is 1e+06 times (10^6: another unit?) as stiff: Young's modulus, or a thickness or length
+load in kPa → DIFFERS the loads there are 1000 times (10^3: another unit?) ours
+weight upwards → DIFFERS the loads there act in the opposite direction
+support missing at a corner → DIFFERS supports: 21 node(s) about (0, 3.333, 10) are held along x here and move there; 17 node(s) about (0, 2.745, 10.78) are held along y here and move there; 18 node(s) about (0, 3.333, 10) are held along z here and move there
+support without y → DIFFERS supports: 49 node(s) about (0, 10, 10) are held along y here and move there
+support too many → DIFFERS supports: 49 node(s) about (60, 10, 10) are held along y there and move here
+nu 0.4 → DIFFERS neither one factor nor a support explains it; the forces at the nodes differ most at (0, 20, 10) (their sizes add up to 2.515e+04 here and 2.974e+04 there): another load, material or geometry
+no density → DIFFERS the loads there are 1.274e-22 times ours
+one side without pressure → DIFFERS neither one factor nor a support explains it; the forces at the nodes differ most at (5, 20, 16.67) (their sizes add up to 2.515e+04 here and 2.401e+04 there): another load, material or geometry
+half the thickness → DIFFERS the same displacements with 0.5 times our forces: stiffness and loads are both that much larger (thickness, unit of force), or Young's modulus where only temperature or a given motion acts
+..T4 [0.00372469 0.00470158 0.03042808 0.00272206 0.02299341]
+FT10 [7.03288403e-06 1.22583906e-05 9.06391807e-05 1.52876467e-04
+ 2.16418837e-04]
+.CONFIG ERROR  /tmp/pytest-of-root/pytest-805/test_op6_a_file0/arm.yaml  (3 problems)
+  part.element                     unknown key "element"
+  loads.own weight.0.g             unknown key "g"
+  loads.own weight.0.acceleration  is missing
+NEXT          python -m toporlogy list   (registered components and their parameters)
+FCONFIG ERROR  /tmp/pytest-of-root/pytest-805/test_op7_without_the_program0/arm.yaml  (3 problems)
+  part.element                     unknown key "element"
+  loads.own weight.0.g             unknown key "g"
+  loads.own weight.0.acceleration  is missing
+NEXT          python -m toporlogy list   (registered components and their parameters)
+F..T10  load True [('displacement, largest differen', '4.4e-07', '1.0e-05'), ('force, largest difference of a', '3.5e-07', '1.0e-05'), ('mean stress of a cell, largest', '8.3e-08', '1.0e-05')]
+.
+=================================== FAILURES ===================================
+_________________ test_op2_cells_that_are_not_the_same[stress] _________________
+tests/toporlogy/test_crosscheck.py:93: in test_op2_cells_that_are_not_the_same
+    assert off[2] < off[0] / 6
+E   assert 0.002433606250593113 < (0.0015660803243216846 / 6)
+______________________________ test_op3_equations ______________________________
+tests/toporlogy/test_crosscheck.py:106: in test_op3_equations
+    assert r["verdict"] == AGREES and r["same cells"], r
+E   AssertionError: {'case': 'arm', 'verdict': 'DIFFERS', 'same cells': True, 'why not': '', ...}
+E   assert ('DIFFERS' == 'AGREES'
+E     
+E     - AGREES
+E     + DIFFERS)
+________________________ test_op5_frequencies[T4-1e-05] ________________________
+tests/toporlogy/test_crosscheck.py:212: in test_op5_frequencies
+    assert np.abs(there / here - 1).max() < limit
+E   AssertionError: assert np.float64(0.03042807768505451) < 1e-05
+E    +  where np.float64(0.03042807768505451) = <built-in method max of numpy.ndarray object at 0x7f3c85a00690>()
+E    +    where <built-in method max of numpy.ndarray object at 0x7f3c85a00690> = array([0.00372469, 0.00470158, 0.03042808, 0.00272206, 0.02299341]).max
+E    +      where array([0.00372469, 0.00470158, 0.03042808, 0.00272206, 0.02299341]) = <ufunc 'absolute'>(((array([ 7362.218,  7941.911, 21533.95 , 26728.58 , 31121.36 ]) / array([ 7334.89775889,  7904.74621149, 20898.06214169, 26656.02073324,\n       30421.85775424])) - 1))
+E    +        where <ufunc 'absolute'> = np.abs
+_______________________________ test_op6_a_file ________________________________
+tests/toporlogy/test_crosscheck.py:233: in test_op6_a_file
+    assert main(["crosscheck", str(f), "--out", str(tmp_path / "one")]) == 0
+E   AssertionError: assert 2 == 0
+E    +  where 2 = main(['crosscheck', '/tmp/pytest-of-root/pytest-805/test_op6_a_file0/arm.yaml', '--out', '/tmp/pytest-of-root/pytest-805/test_op6_a_file0/one'])
+_________________________ test_op7_without_the_program _________________________
+tests/toporlogy/test_crosscheck.py:257: in test_op7_without_the_program
+    assert main(["crosscheck", str(f), "--out", str(tmp_path / "out")]) == 1
+E   AssertionError: assert 2 == 1
+E    +  where 2 = main(['crosscheck', '/tmp/pytest-of-root/pytest-805/test_op7_without_the_program0/arm.yaml', '--out', '/tmp/pytest-of-root/pytest-805/test_op7_without_the_program0/out'])
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix FAILED        12 passed, 4 FAILED
+ngsolve  NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+FAILED tests/toporlogy/test_crosscheck.py::test_op2_cells_that_are_not_the_same[stress]
+FAILED tests/toporlogy/test_crosscheck.py::test_op3_equations - AssertionErro...
+FAILED tests/toporlogy/test_crosscheck.py::test_op5_frequencies[T4-1e-05] - A...
+FAILED tests/toporlogy/test_crosscheck.py::test_op6_a_file - AssertionError: ...
+FAILED tests/toporlogy/test_crosscheck.py::test_op7_without_the_program - Ass...
+5 failed, 14 passed in 3.92s

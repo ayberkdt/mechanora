@@ -23,3 +23,8 @@ Planın kapsamında değişen imza, girdi ve sayılar. Yeni eklenenler burada de
 | T01 | `fem.mesh.model.ElasticModel.solve` | matris değişmediyse çarpanlar yeniden kullanılıyor (`info["factors"]`); `forget()` bırakır | yeni yük durumunda yeniden ayrıştırma yok |
 | T01 | analiz dosyası | yeni sonuçlar `section` ve `line`, yeni sınır `line`; `results.json` içinde `digests` ve değerin yanında `parts` | kesit kuvvetleri ve doğrusallaştırılmış gerilme |
 | T01 | `examples/analysis/bracket.yaml` | kesit, çizgi ve çizgiye konan sınır eklendi | örnek |
+| [V03](../foundations/prereg/FD_V03_other_program.md) | `fem.mesh.files.write_mesh` (.inp) | **düzeltme**: sayılar en çok 20 karakter; daha uzunlarını CalculiX reddediyordu (metre birimiyle küçük parçalar) | dosya yazılıyor ama okunamıyordu |
+| V03 | `fem.mesh.model.ElasticModel` | mesnet ve yükleri istendikleri gibi saklıyor (`acts`); yeni `mass_degree`, `body_load`; sayılar aynı | başka bir program kendi yük integralini kurabilsin |
+| V03 | `fem.mesh.problem.ElasticProblem.mass` | yeni isteğe bağlı `degree` | karşı programın nokta sayısıyla karşılaştırma |
+| V03 | `core.digest` | yeni `file_digest` | girdi ve yanıt dosyalarının özeti |
+| V03 | komut satırı | yeni `crosscheck DOSYA [--case AD] [--out KLASÖR]` | bağımsız hesap |

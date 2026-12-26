@@ -1721,6 +1721,39 @@
    "runtime": "fast",
    "validation": "code verification",
    "note": ""
+  },
+  {
+   "id": "a_part_in_calculix",
+   "kind": "external_solver",
+   "test": "tests/toporlogy/test_crosscheck.py::test_op1_same_cells",
+   "quantity": "displacements, forces and stresses of every node and cell, six cells, five kinds of load",
+   "reference": "CalculiX 2.21 (ccx)",
+   "tolerance": "1e-5 (measured 4e-7)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "equations_in_calculix",
+   "kind": "external_solver",
+   "test": "tests/toporlogy/test_crosscheck.py::test_op3_equations",
+   "quantity": "a rigid face, a tie of meshes that do not fit, an oblique support with a given motion",
+   "reference": "CalculiX 2.21 (ccx), *EQUATION",
+   "tolerance": "1e-5 (measured 3e-7)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "frequencies_with_its_mass_points",
+   "kind": "external_solver",
+   "test": "tests/toporlogy/test_crosscheck.py::test_op5_the_mass_is_the_only_difference",
+   "quantity": "four natural frequencies with each of six cells",
+   "reference": "CalculiX 2.21 (ccx), *FREQUENCY",
+   "tolerance": "1e-5 (measured 4e-7)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
   }
  ],
  "materials": [

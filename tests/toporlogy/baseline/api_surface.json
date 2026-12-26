@@ -3069,7 +3069,8 @@
   "structural_precursor": "structural_precursor(eta)"
  },
  "toporlogy.core.digest": {
-  "digest": "digest(parts,length)"
+  "digest": "digest(parts,length)",
+  "file_digest": "file_digest(path,length)"
  },
  "toporlogy.core.domain": {
   "Domain": {
@@ -4957,8 +4958,39 @@
   "run_benchmark": "run_benchmark(m,path,cases,machine)",
   "standing": "standing(m,runs)"
  },
+ "toporlogy.execution.calculix": {
+  "CELLS": "<dict>",
+  "OtherRun": {
+   "attrs": [
+    "cell_stress",
+    "displacement",
+    "frequencies",
+    "nodal_force",
+    "shared"
+   ],
+   "class": "OtherRun"
+  },
+  "calculix_program": "calculix_program()",
+  "cell_means": "cell_means(solution,case)",
+  "hand_over": "hand_over(m,folder,case,modes,name,own_plane_stress)",
+  "read_tables": "read_tables(text)",
+  "run_calculix": "run_calculix(m,folder,case,modes,timeout,threads,edit,own_plane_stress)",
+  "with_its_points": "with_its_points(m)"
+ },
  "toporlogy.execution.cli": {
   "main": "main(argv)"
+ },
+ "toporlogy.execution.crosscheck": {
+  "AGREES": "<str>",
+  "DIFFERS": "<str>",
+  "NOT_VERIFIED": "<str>",
+  "compare_solutions": "compare_solutions(solution,other)",
+  "crosscheck": "crosscheck(file,out,cases,echo,edit)",
+  "describe_crosscheck": "describe_crosscheck(r)",
+  "likely_cause": "likely_cause(X,u,v,f,g,held,tol)",
+  "nodal_forces": "nodal_forces(solution,case)",
+  "other_points": "other_points(m,case)",
+  "same_cells": "same_cells(m,case)"
  },
  "toporlogy.execution.exploration_runs": {
   "ConfigEvaluator": {
@@ -5776,6 +5808,7 @@
   "ElasticModel": {
    "attrs": [
     "bearing",
+    "body_load",
     "case_digests",
     "check_constraints",
     "check_motions",
@@ -6198,6 +6231,7 @@
   },
   "read_mesh": "read_mesh(path,scale)",
   "read_mesh_file": "read_mesh_file(path,scale)",
+  "side_numbers": "side_numbers(mesh)",
   "write_mesh": "write_mesh(path,mesh,point_data,cell_data)"
  },
  "toporlogy.fem.mesh.findings": {
@@ -6515,6 +6549,16 @@
   "deviatoric_D": "deviatoric_D(dim,mu)"
  },
  "toporlogy.fem.mesh.model": {
+  "Act": {
+   "attrs": [
+    "case",
+    "facets",
+    "nodes",
+    "value",
+    "vector"
+   ],
+   "class": "Act"
+  },
   "Elastic": {
    "attrs": [
     "D",
@@ -6530,6 +6574,7 @@
   "ElasticModel": {
    "attrs": [
     "bearing",
+    "body_load",
     "case_digests",
     "check_constraints",
     "check_motions",

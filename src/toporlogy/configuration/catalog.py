@@ -1113,6 +1113,33 @@ _BENCHMARK_ROWS: tuple[tuple[str, ...], ...] = (
         '3 % (measured 1.4 %)',
         'fast',
     ),
+    (
+        'a_part_in_calculix',
+        'external_solver',
+        'test_crosscheck.py::test_op1_same_cells',
+        'displacements, forces and stresses of every node and cell, six cells, five kinds of load',
+        'CalculiX 2.21 (ccx)',
+        '1e-5 (measured 4e-7)',
+        'fast',
+    ),
+    (
+        'equations_in_calculix',
+        'external_solver',
+        'test_crosscheck.py::test_op3_equations',
+        'a rigid face, a tie of meshes that do not fit, an oblique support with a given motion',
+        'CalculiX 2.21 (ccx), *EQUATION',
+        '1e-5 (measured 3e-7)',
+        'fast',
+    ),
+    (
+        'frequencies_with_its_mass_points',
+        'external_solver',
+        'test_crosscheck.py::test_op5_the_mass_is_the_only_difference',
+        'four natural frequencies with each of six cells',
+        'CalculiX 2.21 (ccx), *FREQUENCY',
+        '1e-5 (measured 4e-7)',
+        'fast',
+    ),
 )
 BENCHMARKS: tuple[Benchmark, ...] = tuple(Benchmark(r[0], r[1], T + r[2], *r[3:])
                                           for r in _BENCHMARK_ROWS)
