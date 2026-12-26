@@ -61,6 +61,7 @@ FILE_LAYERS: dict[str, tuple[str, ...]] = {
     "test_backlog.py": ("IC",),
     "test_limits_have_reasons.py": ("U", "IC"),
     "test_foundation_plan.py": ("IC",),
+    "test_structure.py": ("U", "AS", "IC", "IS"),
     "test_speedups.py": ("IS", "OG", "PF"),
     "test_aggregates.py": ("U", "OG"), "test_api_surface.py": ("IC",), "test_architecture.py": ("IC",),
     "test_baseline.py": ("IC",), "test_baseline_policy.py": ("IC",), "test_bc.py": ("AS",),

@@ -35,7 +35,9 @@ import scipy.sparse.linalg as spla
 from toporlogy.core.mass_properties import MassDistribution
 from toporlogy.fem.body_motion import BodyMotion, rigid_motions
 from toporlogy.fem.laminated_shell import LaminatedShell
+from toporlogy.fem.structure import LinearStructure
 from toporlogy.solvers.eigen_count import certified_modes
+from toporlogy.solvers.ordering import MeshOrder
 
 __all__ = ["ModalReport", "StructuralModel", "carried_mass", "ground_springs", "lumped_mass", "modal_analysis",
            "structural_model"]
@@ -77,7 +79,13 @@ class StructuralModel:
 def structural_model(model: Any, E: Any = 1.0, rho: Any = 1.0) -> StructuralModel:
     """:class:`StructuralModel` of a :class:`~toporlogy.fem.modal.Modal` (grid),
     :class:`~toporlogy.optimization.mesh_responses.MeshModal` or :class:`~toporlogy.fem.laminated_shell.LaminatedShell`
-    for the moduli ``E`` and densities ``rho`` of its elements (for a shell: factors)."""
+    for the moduli ``E`` and densities ``rho`` of its elements (for a shell: factors). Any
+    :class:`~toporlogy.fem.structure.LinearStructure` brings its own moduli and masses; conditions that tie unknowns to
+    each other are refused."""
+    if isinstance(model, LinearStructure):
+        if not (np.ndim(E) == np.ndim(rho) == 0 and E == 1.0 and rho == 1.0):
+            raise ValueError("a structure has its own moduli and densities; E and rho are not used")
+        return _of_structure(model)
     if isinstance(model, LaminatedShell):
         K = model.factorized(E)[0]
         whole = model.mass_matrix(rho)
@@ -94,6 +102,21 @@ def structural_model(model: Any, E: Any = 1.0, rho: Any = 1.0) -> StructuralMode
         p = model.elastic.problem.order.pattern(_sorted(K), model.free)
         nodes, order = np.asarray(model.elastic.problem.mesh.points, float), (p.order, p.blocks)
     return StructuralModel(K, M, model.whole_mass(r), model.free, nodes, nodes.shape[1], *order)
+
+
+def _of_structure(s: LinearStructure) -> StructuralModel:
+    red, groups = s.reduce(["load"]), s.unknowns()
+    if not red.pure_selection or any(g.owner for g in groups):
+        raise ValueError("the dynamics takes structures whose conditions hold single unknowns; ties, reference points, "
+                         "bolts and oblique supports need the natural frequencies of the model itself "
+                         "(ElasticModel.modes)")
+    K, M = sp.csr_matrix(s.stiffness()), sp.csr_matrix(s.mass())
+    if not M.nnz:
+        raise ValueError("the structure has no mass")
+    Kr, Mr = _sorted(red.reduce_matrix(K)), _sorted(red.reduce_matrix(M))
+    X, k = np.asarray(groups[0].places, float), groups[0].between
+    p = MeshOrder(X, k).pattern(Kr, red.masters)
+    return StructuralModel(Kr, Mr, M, red.masters, X, k, p.order, p.blocks)
 
 
 def _sorted(K: Any) -> sp.csr_matrix:

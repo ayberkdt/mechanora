@@ -246,7 +246,7 @@ class Outcome:
         m = self.model
         U = np.zeros((m.n_total, 1))
         U[:m.n, 0] = self.shapes[:, :, i].ravel()
-        red = m._reduce(["mode"])
+        red = m.reduce(["mode"])
         s = ModelSolution(m, ["mode"], U, np.zeros_like(U), m.stiffness(), red, m._group_of(red))
         return 0.5 * estimate_error(s, "mode").relative ** 2
 

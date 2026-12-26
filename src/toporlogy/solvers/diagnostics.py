@@ -30,7 +30,7 @@ import scipy.sparse as sp
 import scipy.sparse.linalg as spla
 
 __all__ = ["FORWARD_TOL", "SYMMETRY_TOL", "SolveReport", "solve_report", "FactorReport", "StepCost", "TangentCheck",
-           "tangent_check", "condition_1norm_estimate", "inertia",
+           "tangent_check", "condition_1norm_estimate", "inertia", "symmetric_pivots",
            "KrylovResult", "KRYLOV", "krylov_solve", "check_compatible", "solve_with_gauge", "RefinementResult",
            "iterative_refinement"]
 
@@ -238,6 +238,22 @@ def inertia(A: Any, zero_tol: float | None = None) -> tuple[int, int, int]:
         neg += int((ev < -tol).sum())
         zer += int((np.abs(ev) <= tol).sum())
     return pos, neg, zer
+
+
+def symmetric_pivots(A: Any) -> np.ndarray:
+    """Pivots of a symmetric matrix that is scaled to a unit diagonal, eliminated without exchanging rows: all positive
+    if and only if it is positive definite; the smallest one tells how near it is to being singular."""
+    A = sp.csr_matrix(A)
+    d = A.diagonal()
+    if not (d > 0.0).all():
+        return np.asarray(np.minimum(d, 0.0))
+    S = sp.diags(1.0 / np.sqrt(d))
+    try:
+        f = spla.splu(sp.csc_matrix(S @ A @ S), permc_spec="MMD_AT_PLUS_A", diag_pivot_thresh=0.0,
+                      options={"SymmetricMode": True})
+    except RuntimeError:                                                                        # an exact zero pivot
+        return np.zeros(1)
+    return np.asarray(f.U.diagonal())
 
 
 @dataclass

@@ -39,6 +39,7 @@ import numpy as np
 import scipy.sparse as sp
 from scipy.spatial import cKDTree
 
+from toporlogy.core.digest import digest
 from toporlogy.fem.elements import D_iso, D_plane_strain, D_plane_stress
 from toporlogy.fem.mechanisms import MechanismError
 from toporlogy.fem.mesh import kernels as kn
@@ -50,6 +51,7 @@ from toporlogy.fem.mesh.mortar import mortar_weights, nearest_on_facets
 from toporlogy.fem.mesh.iterative import modes_with_multigrid, solve_with_multigrid
 from toporlogy.fem.mesh.problem import ElasticProblem, rigid_modes
 from toporlogy.fem.mesh.reference import get
+from toporlogy.fem.structure import Unknowns, resultant
 from toporlogy.solvers.amg import IterationError
 
 __all__ = ["Elastic", "ElasticModel", "ModelError", "ModelSolution", "OnMesh", "cut_open", "interface_facets"]
@@ -158,7 +160,10 @@ class OnMesh:
 
 
 class ElasticModel(OnMesh):
-    """See the module notes. ``materials`` is one :class:`Elastic` or a mapping from region to :class:`Elastic`."""
+    """See the module notes. ``materials`` is one :class:`Elastic` or a mapping from region to :class:`Elastic`. A
+    :class:`~toporlogy.fem.structure.LinearStructure`."""
+
+    kind = "spd"
 
     def __init__(self, mesh: Mesh, materials: Elastic | Mapping[str, Elastic], plane: str = "stress",
                  thickness: float = 1.0, degree: int | None = None) -> None:
@@ -746,7 +751,40 @@ class ElasticModel(OnMesh):
     def check_constraints(self) -> None:
         """Raise :class:`~toporlogy.fem.mesh.constraints.ConstraintError` if supports, connections and given
         displacements contradict each other in a load case."""
-        self._reduce(self.loads()[0])
+        self.reduce(self.loads()[0])
+
+    # ------------------------------------------------------------------ as a structure (toporlogy.fem.structure)
+    @property
+    def grounded(self) -> bool:
+        """Springs tie the model to the ground."""
+        return bool(self.springs_K)
+
+    def _is_bolt(self, name: str) -> bool:
+        return any(r.label == f"bolt {name!r}" for r in self.rows)
+
+    def unknowns(self) -> tuple[Unknowns, ...]:
+        """The displacements of the nodes, then those of every reference point (displacements and rotations) and bolt
+        (its shortening)."""
+        axes = tuple("xyz"[:self.dim])
+        out = [Unknowns("displacement", axes, "length", self.mesh.points)]
+        for name, p in self.points.items():
+            at, k = p.at[None], self.dim + self.n_rot
+            if self._is_bolt(name):
+                out.append(Unknowns("shortening", ("along",), "length", at, p.first, 1, name))
+                continue
+            out += [Unknowns("displacement", axes, "length", at, p.first, k, name),
+                    Unknowns("rotation", ("z",) if self.dim == 2 else axes, "1", at, p.first + self.dim, k, name)]
+        return tuple(out)
+
+    def fingerprint(self) -> str:
+        """Digest of everything that a solution depends on: mesh, materials, conditions, springs, masses, loads."""
+        names, F = self.loads()
+        return digest({
+            "mesh": [self.mesh.element, self.mesh.points, self.mesh.cells], "plane": [self.plane, self.thickness],
+            "degree": self.problem.degree, "D": self.problem.D, "of": self.material_of,
+            "rho": [m.rho for m in self.materials], "heat": [[m.alpha for m in self.materials], self.thermal],
+            "conditions": [[r.label, r.C, r.d] for r in self.rows],
+            "springs": self.springs_K, "masses": [[first, M] for first, M in self.point_mass], "cases": names, "F": F})
 
     def supports(self) -> list[str]:
         """Names under which a solution has the reactions."""
@@ -763,7 +801,7 @@ class ElasticModel(OnMesh):
         if not F.any() and not any(np.any(v) for r in self.rows for v in r.d.values()):
             raise ModelError("the model has no load")
         self.check_motions()
-        red = self._reduce(names)
+        red = self.reduce(names)
         K = self.stiffness()
         Kr, fr = red.reduce_matrix(K), red.reduce_load(K, F)
         z, info = self._linear_solve(Kr, fr, red, method)
@@ -771,8 +809,9 @@ class ElasticModel(OnMesh):
         U = np.broadcast_to(U if U.ndim == 2 else U[:, None], F.shape).copy()
         return ModelSolution(self, names, U, F, K, red, self._group_of(red), info)
 
-    def _reduce(self, names: Sequence[str]) -> Reduction:
-        C, self._groups = self.constraints(names)
+    def reduce(self, cases: Sequence[str]) -> Reduction:
+        """All conditions of the load cases eliminated: u = T z + u0."""
+        C, self._groups = self.constraints(cases)
         active = np.concatenate([self.problem.active, np.arange(self.n, self.n_total)])
         return C.eliminate(active, redundant="drop")
 
@@ -814,7 +853,7 @@ class ElasticModel(OnMesh):
         V[:self.n] = np.concatenate([np.broadcast_to(np.eye(t), (len(X), t, t)), _arm((X - c) / size)],
                                     axis=2).reshape(self.n, -1)
         for name, p in self.points.items():
-            if any(r.label == f"bolt {name!r}" for r in self.rows):                          # its shortening: no motion
+            if self._is_bolt(name):                                                          # its shortening: no motion
                 continue
             V[p.first:p.first + t] = np.hstack([np.eye(t), _arm((p.at[None] - c) / size)[0]])
             V[p.first + t:p.first + t + k, t:] = np.eye(k) / size
@@ -827,7 +866,7 @@ class ElasticModel(OnMesh):
         from scipy.sparse.linalg import LinearOperator, eigsh
         if method not in ("auto", "direct", "iterative"):
             raise ModelError(f"method: auto, direct or iterative, got {method!r}")
-        red = self._reduce(["load"])
+        red = self.reduce(["load"])
         K, M = red.reduce_matrix(self.stiffness()), red.reduce_matrix(self.mass())
         if not M.nnz:
             raise ModelError("no region has a density (rho)")
@@ -1031,7 +1070,7 @@ class ModelSolution:
         """Displacements and rotations of a reference point; of a bolt its shortening and force."""
         p = self.model._point(name)
         c = self._c(case)
-        if any(r.label == f"bolt {name!r}" for r in self.model.rows):
+        if self.model._is_bolt(name):
             force = -sum(float((self._row_force(g, c))[p.first]) for g, r in enumerate(self.model.rows)
                          if r.label == f"bolt {name!r}")
             return np.array([self.U[p.first, c], force])
@@ -1043,19 +1082,7 @@ class ModelSolution:
         return np.asarray(self.reduction.C_used[on].T @ self.multipliers[on, c])
 
     def _resultant(self, f: np.ndarray, about: Any = None) -> tuple[np.ndarray, np.ndarray]:
-        m = self.model
-        p = np.zeros(m.dim) if about is None else np.asarray(about, float)
-        v = f[:m.n].reshape(-1, m.dim)
-        r = m.mesh.points - p
-        F = v.sum(axis=0)
-        M = np.array([(r[:, 0] * v[:, 1] - r[:, 1] * v[:, 0]).sum()]) if m.dim == 2 else np.cross(r, v).sum(axis=0)
-        for name, q in m.points.items():
-            if any(row.label == f"bolt {name!r}" for row in m.rows):
-                continue
-            e = f[q.first:q.first + m.dim + m.n_rot]
-            F = F + e[:m.dim]
-            M = M + e[m.dim:] + _cross(q.at - p, e[:m.dim], m.dim)
-        return F, M
+        return resultant(self.model.unknowns(), f, about)
 
     def supports(self) -> list[str]:
         return self.model.supports()
