@@ -1,5 +1,5 @@
-# The frame of a screw clamp in a brittle material: it carries much more in compression than in tension. The largest
-# von Mises stress is not where it breaks.
+# The frame of a screw clamp in a brittle material: it carries much more in compression than in tension, so the pulled
+# throat decides and not the pressed back.
 #   python -m toporlogy analyse examples/analysis/clamp.yaml
 name: clamp
 units: {length: mm, force: N}

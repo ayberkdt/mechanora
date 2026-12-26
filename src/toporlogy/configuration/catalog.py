@@ -1275,6 +1275,33 @@ _BENCHMARK_ROWS: tuple[tuple[str, ...], ...] = (
         '1e-5 (measured 3e-7)',
         'fast',
     ),
+    (
+        'failure_criteria_in_closed_form',
+        'analytic',
+        'test_failure_limits.py::test_fc1_where_each_criterion_is_one',
+        'stress at which six criteria reach 1 in five states',
+        'closed forms',
+        '1e-13',
+        'fast',
+    ),
+    (
+        'failure_criteria_in_any_axes',
+        'independent_same_author',
+        'test_failure_limits.py::test_fc2_any_stress_in_any_axes',
+        'six criteria for 400 random stresses in random axes',
+        'principal stresses by a Jacobi iteration in long numbers',
+        '1e-13 (measured 4e-15)',
+        'fast',
+    ),
+    (
+        'tresca_stress_at_a_bore',
+        'analytic',
+        'test_failure_limits.py::test_fc6_a_tube_and_a_strip_that_is_warm',
+        'Tresca stress at the bore of a tube under pressure',
+        '2 p b^2 / (b^2 - a^2)',
+        '1 % (measured 0.03 %)',
+        'fast',
+    ),
 )
 BENCHMARKS: tuple[Benchmark, ...] = tuple(Benchmark(r[0], r[1], T + r[2], *r[3:])
                                           for r in _BENCHMARK_ROWS)

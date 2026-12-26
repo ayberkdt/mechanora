@@ -1919,6 +1919,39 @@
    "runtime": "fast",
    "validation": "code verification",
    "note": ""
+  },
+  {
+   "id": "failure_criteria_in_closed_form",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_failure_limits.py::test_fc1_where_each_criterion_is_one",
+   "quantity": "stress at which six criteria reach 1 in five states",
+   "reference": "closed forms",
+   "tolerance": "1e-13",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "failure_criteria_in_any_axes",
+   "kind": "independent_same_author",
+   "test": "tests/toporlogy/test_failure_limits.py::test_fc2_any_stress_in_any_axes",
+   "quantity": "six criteria for 400 random stresses in random axes",
+   "reference": "principal stresses by a Jacobi iteration in long numbers",
+   "tolerance": "1e-13 (measured 4e-15)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "tresca_stress_at_a_bore",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_failure_limits.py::test_fc6_a_tube_and_a_strip_that_is_warm",
+   "quantity": "Tresca stress at the bore of a tube under pressure",
+   "reference": "2 p b^2 / (b^2 - a^2)",
+   "tolerance": "1 % (measured 0.03 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
   }
  ],
  "materials": [

@@ -7,9 +7,9 @@ Kaynak `audit.json` ve `plan/06_BACKLOG/tasks.json`; yeniden üretim `python tes
 | Sınıf | Anlamı | Önce | Şimdi |
 |:---|:---|---:|---:|
 | MISSING | yok | 18 | 17 |
-| PARTIAL | bir bölümü var | 56 | 46 |
+| PARTIAL | bir bölümü var | 56 | 45 |
 | EXISTING_NOT_VERIFIED | var, bağımsız kanıtı yok | 0 | 0 |
-| EXISTING_VERIFIED | var ve bağımsız kanıtı var | 10 | 21 |
+| EXISTING_VERIFIED | var ve bağımsız kanıtı var | 10 | 22 |
 | NOT_APPLICABLE | bu depoya uygun değil | 0 | 0 |
 
 EXISTING_VERIFIED kapalı biçim, üretilmiş çözüm, yayımlanmış sayı ya da başka bir kodla karşılaştırma demektir; ölçümle doğrulama demek değildir.
@@ -20,7 +20,7 @@ EXISTING_VERIFIED kapalı biçim, üretilmiş çözüm, yayımlanmış sayı ya 
 |:---|:---|---:|:---|
 | G0 | denetim, ortak sözleşme, kıyas şeması | 3 / 3 | açık |
 | G1 | temel: eleman, çözücü, malzeme noktası, doğrusal parça | 8 / 8 | açık |
-| G2 | mekanik doğruluk: doğrusal olmama, burkulma, kabuk, yorulma ve kırılmanın başlangıcı | 5 / 24 | kapalı |
+| G2 | mekanik doğruluk: doğrusal olmama, burkulma, kabuk, yorulma ve kırılmanın başlangıcı | 6 / 24 | kapalı |
 | G3 | dinamik ve ölçek | 3 / 21 | kapalı |
 | G4 | akustik, aeroelastisite, ısı-yapı bağı | 0 / 15 | kapalı |
 | G5 | tasarım | 1 / 11 | kapalı |
@@ -414,25 +414,27 @@ G3 · **PARTIAL** · önkoşul: T01, T03, C07
 
 G3 · **PARTIAL** · önkoşul: T02, T04, F01, F03
 
-- **Var:** Dayanım ölçütleri ve yorulma ayrı fonksiyonlar olarak var; analizde gerilme sınırı var.
-- **Eksik:** analiz sonucu yorulmaya ve öteki ölçütlere bağlanmıyor; aynı duruma ait oldukları bir özetle gösterilmiyor.
-- Kod: `execution/analyse.py:stress_measure`, `core/fatigue.py:rainflow`, `optimization/strength.py:Criterion`
-- Test: `test_analysis_file.py`, `test_fatigue.py`, `test_strength.py`
+- **Var:** Dayanım ölçütleri analiz dosyasında sınır ve sonuç (F01), kesitte membran ve eğilme payları (T01), kabul edilmiş durumun özeti `results.json` içinde; yorulma ayrı fonksiyonlar olarak.
+- **Eksik:** analizin gerilme geçmişi yorulmaya bağlanmıyor.
+- Kod: `execution/analyse.py:failure_index`, `core/fatigue.py:rainflow`, `optimization/strength.py:Criterion`
+- Test: `test_analysis_file.py`, `test_fatigue.py`, `test_strength.py`, `test_failure_limits.py`
 - Eski dilimler: ASM L1, DY19
 
 
 ## WP05 — Strength, Failure & Durability
 
-6 PARTIAL, 1 EXISTING_VERIFIED.
+5 PARTIAL, 2 EXISTING_VERIFIED.
 
 ### F01 — Stress measures, failure criteria and reserve factors
 
-G2 · **PARTIAL** · önkoşul: T01, M01, M06
+G2 · **PARTIAL → EXISTING_VERIFIED** · önkoşul: T01, M01, M06
 
-- **Var:** Von Mises, Tresca, Drucker–Prager, en büyük asal gerilme, Tsai–Wu (tasarım yanıtları); asal gerilmeler ve von Mises analizde.
-- **Eksik:** analiz dosyasında tek dayanım değeri var: çekme ve basma ayrı verilemiyor, basınca duyarlı ölçüt seçilemiyor.
-- Kod: `optimization/strength.py:Criterion`, `execution/analyse.py:stress_measure`
-- Test: `test_strength.py`, `test_independent_stress.py`, `test_analysis_file.py`
+- **Var:** Von Mises, Tresca, en büyük asal gerilme (Rankine), Mohr–Coulomb, Drucker–Prager, Raghava, Tsai–Wu (tasarım yanıtları); Tsai–Wu dışındakiler analiz dosyasında sınır ve sonuç olarak, bölgeye göre dayanımla.
+- **Eksik:** sıcaklığa, kalınlığa ya da yöne bağlı dayanım yok; katalog kaydı dosyadan okunamıyor (M06); ölçütün malzemeye uyduğunu gösteren deney verisi yok.
+- **Bu programda:** Analiz dosyası artık çekme ve basma dayanımını ayrı alıyor; altı ölçütten biriyle her yeri kendi malzemesinin dayanımıyla karşılaştırıp rezerv katsayısı veriyor. Dayanım eksikse karar UNVERIFIED ve hangi malzemede olduğu yazıyor. Ölçütler 400 rastgele gerilmede kendi yazdığım özdeğer hesabıyla 4e-15 içinde. Karar: PASS.
+- Dilim: [FD_F01_failure_limits](../foundations/prereg/FD_F01_failure_limits.md)
+- Kod: `optimization/strength.py:Criterion`, `execution/analyse.py:failure_index`, `execution/analyse.py:stress_measure`
+- Test: `test_failure_limits.py`, `test_strength.py`, `test_independent_stress.py`, `test_analysis_file.py`
 - Eski dilimler: GA7
 
 ### F02 — Stress concentrations, notch and structural assessment
@@ -763,10 +765,10 @@ G2 · **PARTIAL** · önkoşul: T01, M06, S01
 
 G2 · **PARTIAL** · önkoşul: H01, T02
 
-- **Var:** Hesaplanan sıcaklık parçaya yük olur; serbest genleşme gerilmesiz; ısıl kalın boru.
-- **Eksik:** α(T) ve E(T) parçada yok; ısıl ön gerilmenin titreşim ve burkulmaya aktarımı yok.
-- Kod: `fem/mesh/model.py:ElasticModel`, `core/properties.py`, `fem/thermoelastic.py`
-- Test: `test_heat_analysis.py`, `test_mesh_model.py`, `test_properties.py`, `test_thermoelastic.py`
+- **Var:** Hesaplanan sıcaklık parçaya yük olur; serbest genleşme gerilmesiz; ısıl kalın boru; ısıl ön gerilmeyle burkulma ve yük altında frekans (T05; CalculiX ile frekanslar 1e-4).
+- **Eksik:** α(T) ve E(T) parçada yok.
+- Kod: `fem/mesh/model.py:ElasticModel`, `core/properties.py`, `fem/thermoelastic.py`, `fem/mesh/stability.py:modes_under`
+- Test: `test_heat_analysis.py`, `test_mesh_model.py`, `test_properties.py`, `test_thermoelastic.py`, `test_stability.py`
 - İddia: `heat_in_parts`, `part_analysis`
 - Eski dilimler: GA9, P
 

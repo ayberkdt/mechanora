@@ -50,3 +50,6 @@ Planın kapsamında değişen imza, girdi ve sayılar. Yeni eklenenler burada de
 | T05 | `fem.mesh.kernels.prestress_stiffness` | `MeshBuckling` içindeki çekirdek buraya taşındı; sayılar aynı | iki yerde aynı formül olmasın |
 | T05 | `fem.mesh.history.follower_loads` | artık ağ ve kalınlık alıyor; yeni `pressure_at` | geçmiş dışında da kullanılıyor (ikisi de T02 ile bu dalda geldi) |
 | T05 | `execution.calculix`, `crosscheck` | `*BUCKLE` ve yük altında `*FREQUENCY`; karşılaştırılamayanlar `left out` ile söyleniyor | bağımsız hesap |
+| [F01](../foundations/prereg/FD_F01_failure_limits.md) | analiz dosyası | malzemede yeni `strength: {tension, compression, basis}`; yeni sınır ve sonuç `failure`; gerilme ölçüsü olarak yeni `tresca`, `mean` | gevrek malzeme ve birden çok malzemeli parça |
+| F01 | `optimization.strength.CRITERIA` | yeni `max_principal`, `mohr_coulomb`; öbürleri aynı | asal gerilme ölçütleri yalnız analizde vardı ve tek dayanımla |
+| F01 | `execution.analyse` | yeni `failure_index` | aynı ölçüt modülü analizde |

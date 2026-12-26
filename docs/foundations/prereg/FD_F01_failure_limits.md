@@ -27,7 +27,7 @@ A limit of an analysis file compares one stress with one number for the whole pa
 | FC1 | Six criteria in tension, compression, shear, tension from two and three sides: index 1 at the stress in closed form, 0.37 at 0.37 of it; pressure from all sides | 1e-13 | rounding of one eigenvalue problem |
 | FC2 | 400 random stresses in random axes against the definitions with principal stresses from my own Jacobi iteration in long numbers; the measures of a stress; equal strengths make two criteria those without a difference; plane strain and bodies of revolution | 1e-13 of the largest component | as above; eigenvalues of a symmetric matrix are known to rounding of its size |
 | FC3 | Gradients of the two new criteria against central differences | 1e-6 | step 1e-4 of a function with kinks only where two principal stresses meet |
-| FC4 | A bar with 200 MPa in tension and in compression, strengths 240 and 820: value, reserve, verdict; the load times its reserve brings the index to 1 | 1e-9 | statics |
+| FC4 | A bar with 200 MPa in tension and in compression, strengths 240 and 820: value, reserve, verdict; the load times its reserve brings the index to 1 | 1e-9 | statics; rounding of the solution |
 | FC4 | `failure: von_mises` with a yield stress against the old limit on the stress, under tension and bending: reserve, place, uncertainty, verdict | 1e-12 | the same number divided at another place |
 | FC5 | Two materials side by side: the weaker one counts and not the one with more stress; strengths that are missing for one, for all, for compression only | 1e-6; verdicts as said | closed form; the plan: missing allowables are NOT_VERIFIED |
 | FC6 | Tresca stress at the bore of a thick tube, 2 p b²/(b² − a²); a strip in plane strain that gets warm: −E α ΔT across the plane | 1 %; 1e-9 | error of the mesh at the bore; uniform state |
@@ -43,3 +43,23 @@ Before and after: `results.json` of the fifteen examples that exist.
 ## Not here
 
 Strengths by temperature, direction or thickness; records of the catalogue in the file (M06). Notches and critical distances (F02), fatigue from the stresses of an analysis (T07). A criterion for foams or wood.
+
+## Result
+
+First run (`docs/olcumler/fd_f01_ilk_kosu.txt`): 4 of 16 new checks failed, all by mistakes in my files (a region that touches the edge of a drawing, a wrong key of a load); one older test lists the criteria by name and had to learn the two new ones. Final run: 16 passed. **No limit was missed.**
+
+| ID | Measured | Verdict |
+|---|---|---|
+| FC1 | below 1e-13 | met |
+| FC2 | at most 3.8e-15 of the largest component | met |
+| FC3 | met | met |
+| FC4 | bar 1e-9; the old limit and the new one agree to 1e-12 | met |
+| FC5 | the weaker material counts (index 0.83 at 100 MPa against 0.33 at 300 MPa); four cases of missing strengths | met |
+| FC6 | bore 160.04 for 160; warm strip 0.25 | met |
+| FC7, FC8 | as said; reserve of the example 1.18 | met |
+
+The 2638 numbers of the fourteen older examples are the same.
+
+**A property to know.** The cone of Drucker and Prager through strengths of 1 to more than 3 is open: pressure from two sides never makes it fail. The library says so in its notes; Mohr–Coulomb and Raghava do not have this.
+
+**State.** Reserve factors for parts of several materials, with tension and compression apart. **Not there:** strengths that depend on temperature, thickness or direction, records of the catalogue in the file (M06). The strengths are numbers that the user writes; `basis` repeats in the report what they are.

@@ -122,7 +122,7 @@ flowchart LR
   M03["M03 Finite-strain elastic/hyperelastic families"]:::partly
   M04["M04 Time-dependent plastic, viscoelastic ve creep"]:::done
   M06["M06 Material data catalog, temperature ve provenance"]:::partly
-  F01["F01 Stress measures, failure criteria and reserve factors"]:::partly
+  F01["F01 Stress measures, failure criteria and reserve factors"]:::done
   F02["F02 Stress concentrations, notch and structural assessment"]:::partly
   F03["F03 Uniaxial fatigue and variable amplitude life"]:::partly
   F05["F05 Fracture energy, SIF and mixed-mode"]:::partly
@@ -217,7 +217,7 @@ flowchart LR
   C04["C04 Plaka/kabuk ve solid-shell eleman kalitesi"]:::partly
   C06["C06 Goal-oriented h/p adaptivity ve field transfer"]:::partly
   M06["M06 Material data catalog, temperature ve provenance"]:::partly
-  F01["F01 Stress measures, failure criteria and reserve factors"]:::partly
+  F01["F01 Stress measures, failure criteria and reserve factors"]:::done
   F02["F02 Stress concentrations, notch and structural assessment"]:::partly
   F03["F03 Uniaxial fatigue and variable amplitude life"]:::partly
   F05["F05 Fracture energy, SIF and mixed-mode"]:::partly

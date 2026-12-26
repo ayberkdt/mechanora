@@ -647,14 +647,16 @@
   },
   "F01": {
    "before": "PARTIAL",
-   "now": "PARTIAL",
-   "has": "Von Mises, Tresca, Drucker–Prager, en büyük asal gerilme, Tsai–Wu (tasarım yanıtları); asal gerilmeler ve von Mises analizde",
-   "missing": "analiz dosyasında tek dayanım değeri var: çekme ve basma ayrı verilemiyor, basınca duyarlı ölçüt seçilemiyor",
+   "now": "EXISTING_VERIFIED",
+   "has": "Von Mises, Tresca, en büyük asal gerilme (Rankine), Mohr–Coulomb, Drucker–Prager, Raghava, Tsai–Wu (tasarım yanıtları); Tsai–Wu dışındakiler analiz dosyasında sınır ve sonuç olarak, bölgeye göre dayanımla",
+   "missing": "sıcaklığa, kalınlığa ya da yöne bağlı dayanım yok; katalog kaydı dosyadan okunamıyor (M06); ölçütün malzemeye uyduğunu gösteren deney verisi yok",
    "code": [
     "optimization/strength.py:Criterion",
+    "execution/analyse.py:failure_index",
     "execution/analyse.py:stress_measure"
    ],
    "tests": [
+    "test_failure_limits.py",
     "test_strength.py",
     "test_independent_stress.py",
     "test_analysis_file.py"
@@ -663,7 +665,9 @@
    "earlier": [
     "GA7"
    ],
-   "slice": ""
+   "slice": "FD_F01_failure_limits",
+   "decision": "PASS",
+   "result": "Analiz dosyası artık çekme ve basma dayanımını ayrı alıyor; altı ölçütten biriyle her yeri kendi malzemesinin dayanımıyla karşılaştırıp rezerv katsayısı veriyor. Dayanım eksikse karar UNVERIFIED ve hangi malzemede olduğu yazıyor. Ölçütler 400 rastgele gerilmede kendi yazdığım özdeğer hesabıyla 4e-15 içinde."
   },
   "F02": {
    "before": "PARTIAL",
@@ -966,18 +970,20 @@
   "H02": {
    "before": "PARTIAL",
    "now": "PARTIAL",
-   "has": "Hesaplanan sıcaklık parçaya yük olur; serbest genleşme gerilmesiz; ısıl kalın boru",
-   "missing": "α(T) ve E(T) parçada yok; ısıl ön gerilmenin titreşim ve burkulmaya aktarımı yok",
+   "has": "Hesaplanan sıcaklık parçaya yük olur; serbest genleşme gerilmesiz; ısıl kalın boru; ısıl ön gerilmeyle burkulma ve yük altında frekans (T05; CalculiX ile frekanslar 1e-4)",
+   "missing": "α(T) ve E(T) parçada yok",
    "code": [
     "fem/mesh/model.py:ElasticModel",
     "core/properties.py",
-    "fem/thermoelastic.py"
+    "fem/thermoelastic.py",
+    "fem/mesh/stability.py:modes_under"
    ],
    "tests": [
     "test_heat_analysis.py",
     "test_mesh_model.py",
     "test_properties.py",
-    "test_thermoelastic.py"
+    "test_thermoelastic.py",
+    "test_stability.py"
    ],
    "claims": [
     "heat_in_parts",
@@ -1443,17 +1449,18 @@
   "T07": {
    "before": "PARTIAL",
    "now": "PARTIAL",
-   "has": "Dayanım ölçütleri ve yorulma ayrı fonksiyonlar olarak var; analizde gerilme sınırı var",
-   "missing": "analiz sonucu yorulmaya ve öteki ölçütlere bağlanmıyor; aynı duruma ait oldukları bir özetle gösterilmiyor",
+   "has": "Dayanım ölçütleri analiz dosyasında sınır ve sonuç (F01), kesitte membran ve eğilme payları (T01), kabul edilmiş durumun özeti `results.json` içinde; yorulma ayrı fonksiyonlar olarak",
+   "missing": "analizin gerilme geçmişi yorulmaya bağlanmıyor",
    "code": [
-    "execution/analyse.py:stress_measure",
+    "execution/analyse.py:failure_index",
     "core/fatigue.py:rainflow",
     "optimization/strength.py:Criterion"
    ],
    "tests": [
     "test_analysis_file.py",
     "test_fatigue.py",
-    "test_strength.py"
+    "test_strength.py",
+    "test_failure_limits.py"
    ],
    "claims": [],
    "earlier": [

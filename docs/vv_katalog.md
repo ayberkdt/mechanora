@@ -149,6 +149,9 @@ Durumlar: **SUPPORTED** hızlı pakette bir referansa ya da sonlu farka karşı 
 | narrow_beam_moves_sideways | independent_same_author | test_stability.py::test_bk7_a_narrow_beam_moves_sideways | end force at three heights at which a narrow cantilever moves sideways | one-dimensional problem with torsion and warping | 2 % (measured 1.1 %) | fast | code verification |
 | strip_vibrates_while_it_turns | independent_same_author | test_stability.py::test_bk8_a_blade_that_turns | frequency of a strip clamped at the axis of its turn | one-dimensional problem | 0.5 % (measured 0.06 %) | fast | code verification |
 | buckling_in_calculix | external_solver | test_stability.py::test_bk10_the_same_cells_in_calculix | three factors, also with a held load, and frequencies under load, five cells | CalculiX 2.21 (ccx), *BUCKLE | 1e-5 (measured 3e-7) | fast | code verification |
+| failure_criteria_in_closed_form | analytic | test_failure_limits.py::test_fc1_where_each_criterion_is_one | stress at which six criteria reach 1 in five states | closed forms | 1e-13 | fast | code verification |
+| failure_criteria_in_any_axes | independent_same_author | test_failure_limits.py::test_fc2_any_stress_in_any_axes | six criteria for 400 random stresses in random axes | principal stresses by a Jacobi iteration in long numbers | 1e-13 (measured 4e-15) | fast | code verification |
+| tresca_stress_at_a_bore | analytic | test_failure_limits.py::test_fc6_a_tube_and_a_strip_that_is_warm | Tresca stress at the bore of a tube under pressure | 2 p b^2 / (b^2 - a^2) | 1 % (measured 0.03 %) | fast | code verification |
 
 `validation` düzeyindeki satırlar yayımlanmış deneylerle karşılaştırmadır; bir satır yalnız kendi niceliği ve malzemesi için konuşur, kütüphaneyi valide etmez. Öbür satırlar code/solution verification. Aynı yazarın ikinci uygulaması (`independent_same_author`) dış ekip doğrulaması sayılmaz.
 

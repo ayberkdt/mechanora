@@ -67,7 +67,7 @@ def principal(s):
         for p, q in ((0, 1), (0, 2), (1, 2)):
             if A[p, q] != 0:
                 h = (A[q, q] - A[p, p]) / (2 * A[p, q])
-                t = (1 if h >= 0 else -1) / (abs(h) + np.sqrt(h * h + 1))
+                t = (1 if h >= 0 else -1) / (abs(h) + np.hypot(h, 1))
                 c = 1 / np.sqrt(t * t + 1)
                 J = np.eye(3, dtype=np.longdouble)
                 J[p, p] = J[q, q] = c
@@ -165,11 +165,10 @@ def test_fc4_the_old_limit_is_one_of_them():
 # ------------------------------------------------------------------------------------------------------ FC5
 def layers(**strengths):
     """Two materials side by side in a strip that is pulled along both: the stresses are as E, 300 and 100."""
-    return {"name": "layers", "part": {"type": "drawing", "outline": {"type": "rectangle", "lo": [0, 0], "hi": [60, 20], "names": ["low", "right", "high", "left"]},
-                                       "inside": {"core": {"type": "rectangle", "lo": [0, 0], "hi": [60, 10]}}},
-            "mesh": {"size": 5, "element": "T6"}, "materials": {"part": {"E": 210e3, "nu": 0.0, **strengths.get("part", {})}, "core": {"E": 70e3, "nu": 0.0, **strengths.get("core", {})}},
-            "supports": [{"type": "fixed", "where": "left", "components": "x"}, {"type": "fixed", "where": "low", "components": "y"}],
-            "loads": {"stretch": [{"type": "displacement", "where": "right", "components": "x", "value": 60 * 300.0 / 210e3}]}}
+    return {"name": "layers", "parts": {"part": {"type": "rectangle", "origin": [0, 10], "size": [60, 10], "cells": [12, 2]}, "core": {"type": "rectangle", "size": [60, 10], "cells": [12, 2]}},
+            "connections": [{"type": "tie", "from": "part.bottom", "to": "core.top"}], "mesh": {"element": "Q9"}, "materials": {"part": {"E": 210e3, "nu": 0.0, **strengths.get("part", {})}, "core": {"E": 70e3, "nu": 0.0, **strengths.get("core", {})}},
+            "supports": [{"type": "fixed", "where": ["part.left", "core.left"], "components": "x"}, {"type": "fixed", "where": "core.bottom", "components": "y"}],
+            "loads": {"stretch": [{"type": "displacement", "where": ["part.right", "core.right"], "components": "x", "value": 60 * 300.0 / 210e3}]}}
 
 
 def test_fc5_every_place_against_its_own_material():
@@ -212,7 +211,7 @@ def test_fc6_a_tube_and_a_strip_that_is_warm():
     print("tube", a["value"], want)
     assert abs(a["value"] / want - 1.0) < 0.01 and abs(b["value"] * 300.0 / a["value"] - 1.0) < 1e-12
     warm = bar(0.0, plane="strain", material={"E": 200e3, "nu": 0.3, "alpha": 1e-5, "strength": {"tension": 100.0, "compression": 400.0}},
-               supports=[{"type": "roller", "where": "left"}, {"type": "roller", "where": "bottom"}], loads={"warm": [{"type": "temperature", "value": 50.0}]},
+               supports=[{"type": "roller", "where": "left"}, {"type": "roller", "where": "bottom"}], loads={"warm": [{"type": "temperature", "change": 50.0}]},
                limits=[{"failure": "mohr_coulomb"}, {"failure": "max_principal"}])
     q = run_analysis(read_analysis(warm)).summary["limits"]
     assert all(abs(v["value"] - 0.25) < 1e-9 for v in q)
