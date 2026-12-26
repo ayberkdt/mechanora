@@ -46,11 +46,11 @@ First run: 5 passed, 14 failed; log `docs/olcumler/ga2_ilk_kosu.txt`. Last run: 
 | PM6 | table below | — |
 | PM7, PM8 | — | passed |
 
-**PM2, found by the random drawings.** Three points of one straight side can form a triangle of area zero that Qhull reports and that the search for the material took as material. Its circumcentre is infinite, and the refinement never ended: 11 of 150 drawings were refused and 23 stopped with an error. Such triangles are dropped. None of the six drawings I had looked at showed it.
+**PM2, found by the random drawings.** Three points of one straight side can form a triangle of area zero that Qhull reports and that the search for the material took as material. Its circumcentre is infinite, and the refinement did not end: 11 of 150 drawings were refused and 23 divided by zero. Such triangles are dropped. None of the six drawings I had looked at showed it.
 
-**Smoothing.** The density h⁻⁴ of the theory gave more cells than no smoothing at all; with h⁻² 60 random drawings need 10 % fewer cells, the mean of the smallest angles rises from 45.2 to 47.2°, and 6 instead of 14.5 % of the triangles are below 35°. This is a choice by trial on my own drawings and is written as such in the code.
+**Smoothing.** The density h⁻⁴ of the theory gave as many cells as no smoothing at all; with h⁻² 60 random drawings need 10 % fewer cells, the mean of the smallest angles rises from 45.2 to 47.2°, and 6 instead of 14.5 % of the triangles are below 35°. This is a choice by trial on my own drawings and is written as such in the code.
 
-**PM6, other programs, same size, corners and arcs of 15°** (Triangle 1.6 and gmsh 5.0.0; mean = mean of the smallest angle of each triangle):
+**PM6, other programs, same size, corners and arcs of 15°** (Triangle through the Python package 20250106, gmsh 5.0.0; mean = mean of the smallest angle of each triangle):
 
 | Drawing | here | Triangle | gmsh |
 |---|---|---|---|
