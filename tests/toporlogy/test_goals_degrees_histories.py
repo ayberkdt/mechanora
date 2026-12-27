@@ -3,6 +3,7 @@ docs/foundations/prereg/FD_C06_goals_degrees_histories.md)."""
 import json
 import math
 from dataclasses import replace
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
@@ -214,6 +215,29 @@ def test_gq4_from_a_file(tmp_path):
             a = read_analysis(tree)
             a.setup(a.mesher())
         assert any(p.startswith(place) for p, _ in e.value.errors), (solve, e.value.errors)
+
+
+@pytest.mark.parametrize("element", ["T3", "T6"])
+def test_gq6_a_thick_tube(element):
+    """Estimate over true error of a mean motion and of a force, with the truth in closed form (Lamé, plane strain)."""
+    a, b, nu, E = 1.0, 2.0, 0.3, 1.0
+    A = a * a / (b * b - a * a)                                                        # σ_r = A (1 − b²/r²) for p = 1
+    way = (1.0 + nu) / E * A * ((1.0 - 2.0 * nu) * a + b * b / a)                                    # of the inner face
+    out = []
+    for h in (0.4, 0.2, 0.1):
+        m = cylinder(element, h)
+        s = m.solve()
+        g = mean_displacement(m, "inner", "x")                                       # the mean of cos over a quarter: 2/π
+        out.append(goal_error(s, g)[0] / (way * 2.0 / math.pi - g.value(s)))
+        w = ElasticModel(m.mesh, Elastic(E, nu), plane="strain", degree=2 * m.mesh.ref.degree + 2).fix("low", "y").fix("side", "x")
+        for k in range(2):
+            w.fix("inner", "xy"[k], lambda x, k=k: x[:, k] / np.hypot(x[:, 0], x[:, 1]) * way)
+        t = w.solve()
+        f = force_of_support(w, "inner", "x")                                             # p a for each unit of its length
+        out.append(goal_error(t, f)[0] / (a - f.value(t)))
+    print(element, "motion", np.round(out[::2], 3), "force", np.round(out[1::2], 3))
+    low, high = (0.6, 1.4) if element == "T3" else (0.7, 1.3)
+    assert low < min(out) and max(out) < high
 
 
 def test_gq5_nothing_has_no_relative_error():
@@ -452,6 +476,45 @@ def test_ha2_refined_from_the_start(kind):
     print(kind, [(q.cells, round(q.error, 4)) for q in a.steps], "true", worst, "even mesh of", even.model.mesh.n_cells, alike)
     assert a.reached and worst < 1.4 * 0.03
     assert worst < 0.7 * alike
+
+
+def sphere(X, a, b, c, Y):
+    """Stress and strain (rr, zz, hoop, rz) of a perfectly plastic sphere that has yielded from ``a`` to ``c`` (Hill 1950). In the
+    plastic part the change of volume is elastic, which gives the displacement."""
+    R = np.hypot(X[:, 0], X[:, 1])
+    f = 2.0 * Y / 3.0 * (c / b) ** 3
+    sr = np.where(R < c, -2.0 * Y / 3.0 * (1.0 + 3.0 * np.log(c / R) - (c / b) ** 3), -f * ((b / R) ** 3 - 1.0))
+    st = np.where(R < c, sr + Y, f * (0.5 * (b / R) ** 3 + 1.0))
+    et = np.where(R < c, (1.0 - NU) * Y * (c / R) ** 3 / E + (1.0 - 2.0 * NU) * sr / E, ((1.0 - NU) * st - NU * sr) / E)
+    er = np.where(R < c, -2.0 * (1.0 - NU) * Y * (c / R) ** 3 / E + (1.0 - 2.0 * NU) * (sr + 2.0 * Y) / E, (sr - 2.0 * NU * st) / E)
+    n = X / R[:, None]
+
+    def turned(r, t, shear):
+        return np.stack([t + (r - t) * n[:, 0] ** 2, t + (r - t) * n[:, 1] ** 2, t, shear * (r - t) * n[:, 0] * n[:, 1]], axis=1)
+    return turned(sr, st, 1.0), turned(er, et, 2.0)
+
+
+def test_ha6_a_hollow_sphere():
+    """Yielded to half its wall: the error of the state against the closed solution, and the estimate."""
+    a, b, c, Y = 10.0, 20.0, 15.0, 250.0
+    p = 2.0 * Y / 3.0 * (1.0 + 3.0 * math.log(c / a) - (c / b) ** 3)
+    side = ((a, 0.0), {"to": (b, 0.0), "name": "low"}, {"to": (0.0, b), "centre": (0.0, 0.0), "name": "outer"}, {"to": (0.0, a), "name": "axis"},
+            {"to": (a, 0.0), "centre": (0.0, 0.0), "clockwise": True, "name": "inner"})
+    out = []
+    for h in (3.0, 1.5):
+        m = ElasticModel(mesh_outline(Outline(path(*side)), h, "T6"), Elastic(E, NU), plane="axisymmetric").fix("low", "y").pressure("inner", p, case="p")
+        s = PartHistory(m, PhysicalJ2(K, G, Y, 0.0)).run({"p": Course([0.0, 1.0], [0.0, 1.0])}, 0.1, {"full": 1.0})
+        g = m.problem.at(rule(m.mesh.ref.cell, 8))
+        n, w = len(g.rule.points), g.dV.ravel()
+        at = SimpleNamespace(xi=np.tile(g.rule.points, (m.mesh.n_cells, 1)), cell=np.repeat(np.arange(m.mesh.n_cells), n))
+        exact = sphere(g.x.reshape(-1, 2), a, b, c, Y)
+        mine = tensors(s, "full", at, slice(None))
+        true = math.sqrt(0.5 * float((norms(mine[0] - exact[0], mine[1] - exact[1], w) / norms(*exact, w)).sum()))
+        e = history_error(s, "full")
+        out.append(e.total / e.energy / true)
+        print(m.mesh.n_cells, f"true {true:.3%}, estimate over it {out[-1]:.3f}")
+    assert 0.6 < min(out) and max(out) < 1.4
+
 
 
 @pytest.mark.parametrize("kind", KINDS)

@@ -71,3 +71,12 @@ First run (`docs/olcumler/fd_c06_ilk_kosu.txt`): 32 passed, 10 failed.
 **Falsifiers.** The sign of the oblique goal's estimate is right; beyond a factor 2 it is wrong on T6 (GQ2), so an estimate of a goal made of several motions says little. The others did not speak.
 
 **State.** The plan asked for an estimator report, a refinement loop with convergence of the wanted number, and a transfer of fields between meshes; it accepts that the error falls and is no larger than on an even mesh with the same unknowns, that the quality of the estimate is reported, and that it is called an estimate. That is so. Not done: orders above two, a goal for histories, cells that become larger again.
+
+## Added on 27 December 2026: evidence from outside
+
+The claims written for this slice, `error_of_a_goal` and `error_beyond_yield`, rested on finer meshes of the same library only. The rule for claims asks for at least one number from outside, and the test of that rule (TR1) had not been run with the slice. Two parts with a closed solution are added; the limits are those of GQ2 and HA1 and were written before their first run.
+
+| ID | Check | Limit | Reason |
+|---|---|---|---|
+| GQ6 | thick tube under pressure, plane strain (Lamé): mean displacement of its inner face; the same tube widened by a given way: force of the inner face; estimate over true error, three meshes of T3 and T6 | T3 0.6 to 1.4; T6 0.7 to 1.3 | as GQ2; the truth is the closed solution |
+| HA6 | hollow sphere of perfectly plastic metal under pressure, yielded to half its wall (Hill 1950, for any Poisson's ratio): stresses and strains in closed form; estimate over true error at the full pressure, two meshes of T6 | 0.6 to 1.4 | as HA1; the truth is the closed solution |
