@@ -20,12 +20,14 @@ follows from ::
 
 which has one root p > 0 if the quotient is larger than ln r₃₂/ln r₂₁, and none otherwise. Then f₀ = f₁ − (f₂ − f₁)/
 (r₂₁^p − 1), and the uncertainty is ``safety`` (1.25) times |f₁ − f₀|, the grid convergence index of Roache, with an
-order that is not higher than the method allows. It is given only where the numbers *behave* like that law, because on
+order that is not higher than the method allows; with three meshes, whose order nothing confirms, not higher than the
+lowest one of the method. It is given only where the numbers *behave* like that law, because on
 three meshes any three numbers have some order:
 
-* the observed order lies in the range that the method allows for this number (``formal``), a quarter of it wider; or
-* with four meshes or more, the orders of the two finest triples agree within :data:`AGREE` of the larger one. That
-  also covers a solution with a sharp corner, which converges slowly but steadily.
+* with three meshes, the observed order lies in the range that the method allows for this number (``formal``), a
+  quarter of it wider;
+* with four or more, the orders of the two finest triples agree within :data:`AGREE` of the larger one. That also covers
+  a solution with a sharp corner, which converges slowly but steadily.
 
 Numbers that go to and fro, move apart, or settle at no order have an unknown discretization error.
 """
@@ -218,15 +220,17 @@ def mesh_study(sizes: Sequence[float], values: Sequence[float], formal: tuple[fl
                              "no order": "two of the three finest meshes give the same number, the third another one"
                              }.get(kind, kind), before=before)
     limit = F[0] - (F[1] - F[0]) / math.expm1(p * math.log(H[1] / H[0]))
-    lowest, highest = (0.75 * formal[0], 1.25 * formal[1]) if formal is not None else (math.inf, -math.inf)
-    steady = before is not None and abs(p - before) <= AGREE * max(p, before)
-    if not (lowest <= p <= highest or steady):
+    if len(H) > 3:
+        steady = before is not None and abs(p - before) <= AGREE * max(p, before)
+    else:
+        steady = formal is not None and 0.75 * formal[0] <= p <= 1.25 * formal[1]
+    if not steady:
         told = f"the observed order is {p:.2g}"
         told += f", {before:.2g} on the coarser meshes" if before is not None else ""
         told += "" if formal is None else f", and {formal[0]:g} to {formal[1]:g} belong to a smooth solution"
         return answer("no order", told + "; the meshes are too coarse for this number, or it has no order", p, before,
                       limit)
-    used = min(p, formal[1]) if formal is not None else p
+    used = p if formal is None else min(p, formal[1] if len(H) > 3 else formal[0])
     u = safety * abs(F[1] - F[0]) / math.expm1(used * math.log(H[1] / H[0]))
     return answer("order", f"{len(H)} meshes, observed order {p:.3g}" + (f" ({before:.3g} before)" if before else "")
                   + f"; {safety:g} times the distance to the extrapolated value", p, before, limit, u)

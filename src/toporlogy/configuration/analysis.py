@@ -185,6 +185,7 @@ from toporlogy.fem.mesh.model import (DILATATIONS, PLANES, Elastic, ElasticModel
                                       interface_facets)
 from toporlogy.fem.mesh.nonlinear_heat import CAPACITY_UNITS, CONDUCTIVITY_UNITS
 from toporlogy.fem.mesh.part_history import Beyond, Course, PartHistory
+from toporlogy.fem.mesh.nested import halved
 from toporlogy.fem.mesh.planar import MeshingError, SizeField, TooManyCells, mesh_outline
 from toporlogy.fem.mesh.sections import layer_of, points_through
 from toporlogy.fem.mesh.crack_front import open_crack
@@ -600,6 +601,17 @@ class _Part:
                                              tuple(v["regions"]), v["name"]) for v in s["layers"]], start=s["start"])
         return extrude(flat, s["height"], s["n"], s["start"])
 
+    @property
+    def keeps_its_shape(self) -> bool:
+        """Dividing the cells does not bring the mesh nearer to the part: its curved faces are not known here."""
+        return self.spec["type"] in ("solid", "file") or any(v.curved for v in self.line)
+
+    def divided(self, mesh: Mesh) -> Mesh:
+        """The mesh with cells of half the size, on the sides of the drawing (:mod:`toporlogy.fem.mesh.nested`)."""
+        how = {"extruded": "extruded", "revolved": "revolved"}.get(self.spec["type"], "plane")
+        sides = [] if self.outline is None else [v for loop in self.outline.loops for v in loop.sides]
+        return halved(mesh, sides, how)
+
     def strip(self, h: float, element: str) -> Mesh:
         """The plane mesh of a wall."""
         s, arc = self.spec, self.mesh["arc"] or 15.0
@@ -674,6 +686,7 @@ class Analysis:
     parts: list[_Part]
     units: units_module.UnitSystem | None
     raw: Mapping[str, Any] = field(default_factory=dict)                                     # the file as it was read
+    halvings: int = 0                                              # how often the cells of every mesh are divided
     measured_stresses: Stresses | None = None                                              # of the last part_history
 
     @property
@@ -723,6 +736,11 @@ class Analysis:
                 raise MeshProblem(f"{e}. If they are wanted, raise solve.max_cells", "mesh") from e
             except (ValueError, OverflowError, FloatingPointError) as e:
                 raise MeshProblem(str(e), p.path) from e
+            for _ in range(self.halvings):
+                if m.n_cells * 2 ** m.dim > self.spec["solve"]["max_cells"]:
+                    raise MeshProblem(f"{m.n_cells} cells, each divided into {2 ** m.dim}, are more than "
+                                      "solve.max_cells", p.path)
+                m = p.divided(m)
             if p.name:
                 own = {k: (p.name if len(m.regions) <= 1 else f"{p.name}.{k}") for k in m.regions}
                 m = replace(m, facet_sets={f"{p.name}.{k}": v for k, v in m.facet_sets.items()},

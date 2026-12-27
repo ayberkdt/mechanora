@@ -7,9 +7,9 @@ Kaynak `audit.json` ve `plan/06_BACKLOG/tasks.json`; yeniden üretim `python tes
 | Sınıf | Anlamı | Önce | Şimdi |
 |:---|:---|---:|---:|
 | MISSING | yok | 18 | 16 |
-| PARTIAL | bir bölümü var | 56 | 24 |
+| PARTIAL | bir bölümü var | 56 | 21 |
 | EXISTING_NOT_VERIFIED | var, bağımsız kanıtı yok | 0 | 0 |
-| EXISTING_VERIFIED | var ve bağımsız kanıtı var | 10 | 44 |
+| EXISTING_VERIFIED | var ve bağımsız kanıtı var | 10 | 47 |
 | NOT_APPLICABLE | bu depoya uygun değil | 0 | 0 |
 
 EXISTING_VERIFIED kapalı biçim, üretilmiş çözüm, yayımlanmış sayı ya da başka bir kodla karşılaştırma demektir; ölçümle doğrulama demek değildir.
@@ -21,12 +21,12 @@ EXISTING_VERIFIED kapalı biçim, üretilmiş çözüm, yayımlanmış sayı ya 
 | G0 | denetim, ortak sözleşme, kıyas şeması | 3 / 3 | açık |
 | G1 | temel: eleman, çözücü, malzeme noktası, doğrusal parça | 8 / 8 | açık |
 | G2 | mekanik doğruluk: doğrusal olmama, burkulma, kabuk, yorulma ve kırılmanın başlangıcı | 24 / 24 | açık |
-| G3 | dinamik ve ölçek | 7 / 21 | kapalı |
+| G3 | dinamik ve ölçek | 10 / 21 | kapalı |
 | G4 | akustik, aeroelastisite, ısı-yapı bağı | 0 / 15 | kapalı |
 | G5 | tasarım | 1 / 11 | kapalı |
 | G6 | tam doğrulama ve altı gösterim | 1 / 2 | kapalı |
 
-Önkoşulları bitmiş işler, planın sırasıyla: D06, F06, F07, L04, M08, S06, S07, T03, T07, V05, V06, A01, E01, H03, H04, L06.
+Önkoşulları bitmiş işler, planın sırasıyla: D06, F06, F07, L04, M08, S06, T03, V06, A01, E01, H03, H04, L06, O01.
 
 ## Denetimde koşulan iddialar
 
@@ -166,7 +166,7 @@ G3 · **PARTIAL → EXISTING_VERIFIED** · önkoşul: C01, C02
 
 ## WP02 — High-performance Solvers & Numerical Linear Algebra
 
-2 PARTIAL, 5 EXISTING_VERIFIED.
+1 PARTIAL, 6 EXISTING_VERIFIED.
 
 ### S01 — Solver contract, matrix class ve residual
 
@@ -243,12 +243,14 @@ G3 · **PARTIAL** · önkoşul: S03, S05, V02
 
 ### S07 — Checkpoint ve discrete-adjoint memory
 
-G3 · **PARTIAL** · önkoşul: S04, C01
+G3 · **PARTIAL → EXISTING_VERIFIED** · önkoşul: S04, C01
 
-- **Var:** Yük geçmişinin tam türevi, viskoelastik ve geçici problemlerde kontrol noktası ile bellek azaltma, optimizasyonun durdurulup sürdürülmesi.
-- **Eksik:** genel ağdaki geçmiş türevinde kontrol noktası yok; durumların özeti (hash) yok.
-- Kod: `optimization/history_adjoint.py:SolvedHistory`, `optimization/checkpoint.py`, `optimization/implicit.py`
-- Test: `test_history_adjoint.py`, `test_checkpoint_adjoint.py`, `test_transient_checkpoint.py`, `test_checkpoint.py`, `test_implicit.py`
+- **Var:** Denetim yanlıştı: genel ağda kontrol noktası SC2'den beri vardı. Eklenenler: durum özetleri, gizli bellekli yasanın yakalanması, `SolvedHistory.of_part`, yük durumlarına göre türev.
+- **Eksik:** büyük şekil değiştirme, cıvata, ince hücre ve temasta türev yok; sıcaklığa göre türev yok.
+- **Bu programda:** Bağlı, noktalı, yaylı, eğik mesnetli, dönel ve ısınan parçalarda geçmişin tam türevi: 12 türev farklara 3,2e-9, Taylor mertebesi 1,97–2,08. Seyrek saklanan durumlarla aynı bitler, bellek 0,30 katı; her adımın özeti raporunkiyle aynı; reddedilen 26 adım iz bırakmıyor. Kupon eğrisinden akma ve pekleşme dört düzeltmede geri bulundu (yapay veri) Karar: PASS.
+- Dilim: [FD_S07_adjoint_of_parts](../foundations/prereg/FD_S07_adjoint_of_parts.md)
+- Kod: `optimization/history_adjoint.py:SolvedHistory`, `optimization/checkpoint.py`, `optimization/implicit.py`, `core/digest.py`
+- Test: `test_adjoint_of_parts.py`, `test_history_adjoint.py`, `test_checkpoint_adjoint.py`, `test_transient_checkpoint.py`, `test_checkpoint.py`, `test_implicit.py`
 - İddia: `history_gradient`
 - Eski dilimler: SC2, D3
 
@@ -358,7 +360,7 @@ G3 · **PARTIAL** · önkoşul: C02, M01, M06, S03
 
 ## WP04 — Structural Mechanics & Structural Stability
 
-2 PARTIAL, 5 EXISTING_VERIFIED.
+1 PARTIAL, 6 EXISTING_VERIFIED.
 
 ### T01 — Tek modelden doğrusal parça ve yük durumları
 
@@ -440,12 +442,15 @@ G3 · **PARTIAL → EXISTING_VERIFIED** · önkoşul: T01, T03, C07
 
 ### T07 — Fatigue/strength/post-processing links to accepted state
 
-G3 · **PARTIAL** · önkoşul: T02, T04, F01, F03
+G3 · **PARTIAL → EXISTING_VERIFIED** · önkoşul: T02, T04, F01, F03
 
-- **Var:** Dayanım ölçütleri analiz dosyasında sınır ve sonuç (F01), kesitte membran ve eğilme payları (T01), kabul edilmiş durumun özeti `results.json` içinde; yorulma ayrı fonksiyonlar olarak.
-- **Eksik:** analizin gerilme geçmişi yorulmaya bağlanmıyor.
-- Kod: `execution/analyse.py:failure_index`, `core/fatigue.py:rainflow`, `optimization/strength.py:Criterion`
-- Test: `test_analysis_file.py`, `test_fatigue.py`, `test_strength.py`, `test_failure_limits.py`
+- **Var:** Dayanım ölçütleri, kesit payları, kabul edilmiş durumun özeti; ömür kaydında kullanılan durumların özetleri (raporunkiyle aynı); örnek `pressed_tube.yaml`.
+- **Eksik:** dosyadan şekil değiştirme ömrü yok; çok çevrimli birikim yalnız hesaplanan geçmiş kadar görülüyor; ölçülmüş ömür karşılaştırılmadı.
+- **Bu programda:** Yorulma ömrü artık kabul edilmiş durumlardan hesaplanabiliyor: geçmişin raporladığı zamanlar ya da temaslı birleşimler (`states`). Kütüphaneden elle sayımla 1e-15 aynı; bir kez aşırı yüklenen çentikli çubuk 5747, yüklenmeyen 630 program dayanıyor. Çevrim kapanmıyorsa, yük arada dönüyorsa, malzeme her geçişte akıyorsa ya da duruma varılmadıysa sonuç UNVERIFIED Karar: PASS.
+- Dilim: [FD_T07_life_from_states](../foundations/prereg/FD_T07_life_from_states.md)
+- Kod: `execution/part_fatigue.py:worst_life`, `configuration/fatigue_section.py`, `execution/analyse.py:Outcome`, `core/fatigue.py:rainflow`, `optimization/strength.py:Criterion`
+- Test: `test_life_from_states.py`, `test_part_life.py`, `test_analysis_file.py`, `test_fatigue.py`, `test_strength.py`, `test_failure_limits.py`
+- İddia: `part_life`
 - Eski dilimler: ASM L1, DY19
 
 
@@ -939,7 +944,7 @@ G5 · **PARTIAL** · önkoşul: O01, O03
 
 ## WP12 — Verification, Validation, Data and Scientific Assurance
 
-1 MISSING, 2 PARTIAL, 5 EXISTING_VERIFIED.
+1 MISSING, 1 PARTIAL, 6 EXISTING_VERIFIED.
 
 ### V01 — Baseline audit and capability reconciliation
 
@@ -994,13 +999,15 @@ G1 · **PARTIAL → EXISTING_VERIFIED** · önkoşul: V02
 
 ### V05 — Error budgets and engineering reporting
 
-G3 · **PARTIAL** · önkoşul: V03, C06, S01
+G3 · **PARTIAL → EXISTING_VERIFIED** · önkoşul: V03, C06, S01
 
-- **Var:** Ayrıklaştırma hatası kestirimi, geriye dönük hata, tekil gerilmede karar vermeme, PASS / FAIL / UNVERIFIED.
-- **Eksik:** hata paylarının ayrı ayrı gösterildiği tek kayıt, üç ağdan mertebe ve GCI yok.
-- Kod: `fem/mesh/recovery.py:estimate_error`, `core/verdict.py`, `execution/analyse.py:Outcome`
-- Test: `test_mesh_recovery.py`, `test_analysis_file.py`, `test_result_contract.py`
-- İddia: `estimated_error`
+- **Var:** `ErrorBudget`, `mesh_study`, hücreleri bölen ve yeni düğümleri çizimin üstüne taşıyan `halved`; raporda tablo ve yakınsama eğrileri; üç ağın davranışı yoksa 'bilinmiyor'.
+- **Eksik:** serbest katı, CAD ve kıvrık duvarda eğri yüz ilk ağın biçiminde kalıyor (raporda yazıyor); girdi saçılımı ve ölçüm payı dosyadan verilemiyor.
+- **Bu programda:** Her sınırın hata payları altı kaynağa ayrı ayrı yazılıyor; bilinmeyen pay bilinmeyen kalıyor ve kararı açık bırakıyor. `analyse --meshes 3` iç içe ağlardan mertebe ve GCI veriyor: 112 kabul edilen çalışmanın %99,1'i gerçek değeri içeriyor; NAFEMS LE1 92,635 ± 0,041 (NGSolve 92,658); keskin köşede mertebe 1,091 (kuram 1,089). Zaman adımı payının ilk yolu kaçtı ve değiştirildi Karar: PASS.
+- Dilim: [FD_V05_error_budget](../foundations/prereg/FD_V05_error_budget.md)
+- Kod: `core/error_budget.py:ErrorBudget`, `core/error_budget.py:mesh_study`, `execution/mesh_study.py:study_meshes`, `fem/mesh/nested.py:halved`, `fem/mesh/recovery.py:estimate_error`, `core/verdict.py`, `execution/analyse.py:Outcome`
+- Test: `test_error_budget.py`, `test_mesh_recovery.py`, `test_analysis_file.py`, `test_result_contract.py`
+- İddia: `order_and_budget`, `estimated_error`
 - Eski dilimler: GA5, GA7
 
 ### V06 — UQ, sensitivity and calibration bridge

@@ -10,6 +10,12 @@
    "symbol": "toporlogy.optimization.events.region_of"
   },
   {
+   "symbol": "toporlogy.optimization.history_adjoint.SolvedHistory.of_part"
+  },
+  {
+   "symbol": "toporlogy.optimization.history_adjoint.SolvedHistory.by_case"
+  },
+  {
    "symbol": "toporlogy.optimization.history_adjoint.SolvedHistory.value"
   },
   {

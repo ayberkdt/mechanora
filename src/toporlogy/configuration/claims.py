@@ -1262,6 +1262,26 @@ CLAIMS: tuple[Claim, ...] = (
         "the ends of the band and where a watched place moves most, not at every frequency.",
         (Source("craig_kurdila_2006"),)),
     Claim(
+        "order_and_budget",
+        "Three meshes or more whose cells are divided show the order of convergence of a number, and the interval of "
+        "the grid convergence index holds the true value; where they show no order the error stays unknown.",
+        "(f3 - f2)/(f2 - f1) = r21^p (r32^p - 1)/(r21^p - 1); u = 1.25 |f2 - f1|/(r21^p - 1)",
+        P + "FD_V05_error_budget.md",
+        ("linear_elastic",),
+        ("toporlogy.core.error_budget:mesh_study", "toporlogy.fem.mesh.nested:halved",
+         "toporlogy.execution.mesh_study:study_meshes"),
+        (Evidence(T + "test_error_budget.py::test_eb5_a_tube_with_a_known_answer", "analytic",
+                  "share of 112 studies of a thick tube whose interval holds the true value", "0.991",
+                  P + "FD_V05_error_budget.md"),
+         Evidence(T + "test_error_budget.py::test_eb7_a_sharp_corner", "analytic",
+                  "observed order beside an inner corner, 1.089 in theory", "1.091", P + "FD_V05_error_budget.md"),
+         Evidence(T + "test_error_budget.py::test_eb6_a_published_value", "published",
+                  "NAFEMS LE1 on three meshes, half width of the interval, MPa", "0.041",
+                  P + "FD_V05_error_budget.md")),
+        "elastic parts in the plane; meshes divided from one coarse mesh",
+        "An estimate is no bound. Meshes of a generator for three sizes follow no order. Time steps of a history with "
+        "plastic flow seldom do."),
+    Claim(
         "parts_that_touch",
         "Parts whose meshes do not fit press on each other, part, stick and slide by the law of Coulomb, within the "
         "error of the mesh.",

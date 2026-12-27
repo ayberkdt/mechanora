@@ -1,14 +1,18 @@
 """One analysis on several meshes: order of convergence and an error budget for every limit and every number asked for.
 
-``python -m toporlogy analyse FILE --meshes 3`` runs the file as it is and with cells ``ratio`` times, ``ratio``² times
-… as large, and hands the numbers to :func:`~toporlogy.core.error_budget.mesh_study`. What the file fixes by numbers of
-cells (``cells``, ``n``, ``through``) is divided by the same factor and rounded, so the size of a mesh is taken from
-what it became: (volume / cells)^(1/dim). A mesh from a file cannot be made coarser and is refused, and so is
-``solve.error``, which makes the meshes itself.
+``python -m toporlogy analyse FILE --meshes 3`` makes a mesh with cells 4 times as large as the file wants, and from it
+two more by dividing every cell (:mod:`toporlogy.fem.mesh.nested`), so that the finest one is about that of the file;
+with 4 meshes the first one is 8 times as large. The report is that of the finest mesh. What the file fixes by numbers
+of cells (``cells``, ``n``, ``through``) is divided and rounded for the first mesh; a mesh from a file is the first one
+itself. New nodes on curved sides of a drawing are moved onto them; other curved faces (free solids, CAD, curved walls,
+files) keep the shape of the first mesh, and ``notes`` says so. ``solve.error`` makes its own meshes and is refused.
+
+The numbers go to :func:`~toporlogy.core.error_budget.mesh_study`.
 
 **Shares** of the budget of a limit: the cells from the study; the equations from the balance of the solution; the time
-steps of a history from one more run of the coarsest mesh with half the step, twice the difference (backward Euler and
-the return to the yield surface are of first order). Scatter of the input, measurements and what the model leaves out
+steps of a history from two more runs of the coarsest mesh with a half and a quarter of the step, by the same rules as
+for the cells: first order is what backward Euler and the return to the yield surface have, and where the numbers do
+not follow it the share is unknown. Scatter of the input, measurements and what the model leaves out
 are unknown to a file and are listed as that.
 
 The orders that a smooth solution has with cells of degree k: stresses and strains k to 2k (recovered at the nodes, one
@@ -19,8 +23,7 @@ from __future__ import annotations
 import copy
 import math
 from collections.abc import Callable, Mapping
-from dataclasses import dataclass
-from pathlib import Path
+from dataclasses import dataclass, field, replace
 from typing import Any
 
 import numpy as np
@@ -33,7 +36,7 @@ from toporlogy.execution.analyse import Outcome, run_analysis
 __all__ = ["StudiedMeshes", "coarser", "study_meshes"]
 
 _COUNTS = ("n", "through")
-_LOCAL = ("stress", "strain", "failure", "contact", "joint")
+_LOCAL = ("stress", "strain", "failure", "contact", "joint", "life")
 
 
 def coarser(raw: Mapping[str, Any], factor: float) -> dict[str, Any]:
@@ -83,53 +86,53 @@ def _times(v: Any, factor: float) -> Any:
 @dataclass
 class StudiedMeshes:
     """``runs``: the finest mesh first; ``sizes`` of their cells; ``limits`` and ``results``: one entry for every limit
-    and number of the file, as they go into ``results.json``; ``halved``: the run with half the time step."""
+    and number of the file, as they go into ``results.json``; ``shorter``: runs with a half and a quarter of the step.
+    """
 
     runs: list[Outcome]
     sizes: list[float]
     limits: list[dict[str, Any]]
     results: list[dict[str, Any]]
-    halved: Outcome | None = None
+    shorter: tuple[Outcome, ...] = ()
+    notes: list[str] = field(default_factory=list)
 
     @property
     def told(self) -> dict[str, Any]:
         return {"meshes": [{"cells": o.model.mesh.n_cells, "unknowns": o.summary["mesh"]["unknowns"], "size": h}
                            for o, h in zip(self.runs, self.sizes, strict=True)],
-                "limits": self.limits, "results": self.results}
+                "limits": self.limits, "results": self.results, "notes": self.notes}
 
 
 def _formal(kind: str, degree: int) -> tuple[float, float]:
     return (float(degree), 2.0 * degree) if kind in _LOCAL else (float(degree + 1), 2.0 * max(degree, 1))
 
 
-def study_meshes(a: Analysis, meshes: int = 3, ratio: float = 1.5, say: Callable[[str], None] = lambda s: None
-                 ) -> StudiedMeshes:
-    """See the module notes. The first run is the file as it is."""
-    if meshes < 3 or not ratio > 1.0:
-        raise ConfigError("a mesh study needs three meshes or more and a ratio above 1", "solve")
+def study_meshes(a: Analysis, meshes: int = 3, say: Callable[[str], None] = lambda s: None) -> StudiedMeshes:
+    """See the module notes."""
+    if meshes < 3:
+        raise ConfigError("a mesh study needs three meshes or more", "solve")
     if a.spec["solve"]["error"] is not None:
         raise ConfigError("makes its own meshes; leave it out for a study on given ones", "solve.error")
     if not a.is_elastic:
         raise ConfigError("a mesh study is about stresses and motions; this file has temperatures only", "heat")
-    files = [a, *(read_analysis(coarser(a.raw, ratio ** k), a.folder) for k in range(1, meshes))]
-    runs = []
-    for one in files:
-        runs.append(run_analysis(one, say))
-        o = runs[-1]
-        if len(o.summary["limits"]) != len(runs[0].summary["limits"]):
-            raise ConfigError("the meshes do not answer the same questions", "limits")
+    first = a if any(p.file is not None for p in a.parts) else read_analysis(
+        coarser(a.raw, 2.0 ** (meshes - 1)), a.folder)
+    files = [replace(first, halvings=k) for k in reversed(range(meshes))]
+    runs = [run_analysis(one, say) for one in files]
+    if len({(len(o.summary["limits"]), len(o.summary["results"])) for o in runs}) > 1:
+        raise ConfigError("the meshes do not answer the same questions", "limits")
     sizes = [(float(o.model.problem.geom.dV.sum()) / o.model.mesh.n_cells) ** (1.0 / o.model.dim) for o in runs]
-    if any(y <= 1.02 * x for x, y in zip(sizes, sizes[1:], strict=False)):
-        raise ConfigError("the numbers of cells in the file are so small that coarser meshes are the same one",
-                          "part.cells" if "cells" in a.parts[0].spec else "mesh.size")
-    halved = None
-    if a.spec["history"] is not None:
-        half = copy.deepcopy(dict(files[-1].raw))
-        half["history"]["step"] = _times(half["history"]["step"], 0.5)
-        say("half the time step on the coarsest mesh")
-        halved = run_analysis(read_analysis(half, a.folder), say)
+    shorter = []
+    for part in (0.5, 0.25) if a.spec["history"] is not None else ():
+        one_ = copy.deepcopy(dict(files[-1].raw))
+        one_["history"]["step"] = _times(one_["history"]["step"], part)
+        say(f"{part:g} of the time step on the coarsest mesh")
+        shorter.append(run_analysis(read_analysis(one_, a.folder), say))
     degree = runs[0].model.mesh.ref.degree
-    out = StudiedMeshes(runs, sizes, [], [], halved)
+    kept = [p.path for p in a.parts if p.keeps_its_shape]
+    notes = [f"the curved faces of {', '.join(kept)} keep the shape that they have on the coarsest mesh; what that "
+             "changes is not in these numbers"] if kept else []
+    out = StudiedMeshes(runs, sizes, [], [], tuple(shorter), notes)
     for i, q in enumerate(a.spec["limits"]):
         out.limits.append(_limit(out, i, q, degree))
     for i, q in enumerate(a.spec["results"]):
@@ -166,13 +169,7 @@ def _limit(s: StudiedMeshes, i: int, q: Mapping[str, Any], degree: int) -> dict[
     off = max(float(case.get("balance error", 0.0)), float(o.summary["solver"].get("backward_error", 0.0)))
     shares = [Share.unknown("discretization", m) if isinstance(m, str) else m.share,
               Share("algebraic", off * abs(value), "estimate", f"balance of loads and reactions {off:.0e}")]
-    if s.halved is not None:
-        a, b = rows[-1]["value"], s.halved.summary["limits"][i]["value"]
-        shares.append(Share.unknown("time steps", "a run with half the step has no number here")
-                      if a is None or b is None else Share("time steps", 2.0 * abs(a - b), "estimate",
-                      "twice the change with half the step, on the coarsest mesh"))
-    else:
-        shares.append(Share("time steps", 0.0, "bound", "the calculation has no time steps"))
+    shares.append(_steps([rows[-1]["value"], *(o.summary["limits"][i]["value"] for o in s.shorter)]))
     shares += [Share.unknown("input", "the file says nothing of the scatter of its numbers"),
                Share.unknown("measurement", "no measurement was used"),
                Share.unknown("model form", "not compared with a test")]
@@ -185,6 +182,19 @@ def _limit(s: StudiedMeshes, i: int, q: Mapping[str, Any], degree: int) -> dict[
         verdict, why = fine["verdict"], fine.get("why") or "the run itself does not decide it"
     return {**out, "shares": [{"source": v.source, "size": v.size, "known": v.known, "basis": v.basis}
                               for v in b_.shares], "total": b_.total, "verdict": verdict, "verdict why": why}
+
+
+def _steps(values: list[Any]) -> Share:
+    """The share of the time steps from the number with the step of the file, a half and a quarter of it."""
+    if len(values) == 1:
+        return Share("time steps", 0.0, "bound", "the calculation has no time steps")
+    if any(v is None for v in values):
+        return Share.unknown("time steps", "a run with shorter steps has no number here")
+    m = mesh_study((1.0, 0.5, 0.25), values, (1.0, 1.0))
+    if m.uncertainty is None:
+        return Share.unknown("time steps", "with a half and a quarter of the step: " + m.why)
+    return Share("time steps", abs(values[0] - values[-1]) + m.uncertainty, "estimate", "change with a quarter of the "
+                 "step and what is left there, on the coarsest mesh")
 
 
 def _result(s: StudiedMeshes, i: int, kind: str, degree: int) -> list[dict[str, Any]]:
@@ -204,14 +214,9 @@ def _result(s: StudiedMeshes, i: int, kind: str, degree: int) -> list[dict[str, 
     return out
 
 
-def study_file(file: str | Path, meshes: int, say: Callable[[str], None] = print) -> StudiedMeshes:
-    """:func:`study_meshes` of a file."""
-    return study_meshes(read_analysis(file), meshes, say=say)
-
-
 def describe_study(t: Mapping[str, Any]) -> list[str]:
     """The study as text for the terminal."""
-    out = ["meshes: " + ", ".join(f"{m['cells']} cells of {m['size']:.4g}" for m in t["meshes"])]
+    out = ["meshes: " + ", ".join(f"{m['cells']} cells of {m['size']:.4g}" for m in t["meshes"]), *t["notes"]]
     for q in (*t["limits"], *t["results"]):
         values = ", ".join("none" if v is None else f"{v:.6g}" for v in q["values"])
         found = q["why"] if q["uncertainty"] is None else \

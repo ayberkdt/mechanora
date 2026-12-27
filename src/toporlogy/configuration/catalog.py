@@ -2158,6 +2158,33 @@ _BENCHMARK_ROWS: tuple[tuple[str, ...], ...] = (
         '1e-9 (measured 1e-15)',
         'fast',
     ),
+    (
+        'tube_on_three_meshes',
+        'analytic',
+        'test_error_budget.py::test_eb5_a_tube_with_a_known_answer',
+        'thick tube on 144 sets of three meshes: how often the interval of the grid convergence index holds the true value',
+        'Lame',
+        '0.9 (measured 0.991)',
+        'fast',
+    ),
+    (
+        'order_at_an_inner_corner',
+        'analytic',
+        'test_error_budget.py::test_eb7_a_sharp_corner',
+        'observed order beside an angle of 270 degrees on divided meshes',
+        'exponent 0.5445 of the corner',
+        '2 % (measured 0.2 %)',
+        'fast',
+    ),
+    (
+        'nafems_le1_nested',
+        'published',
+        'test_error_budget.py::test_eb6_a_published_value',
+        'stress at D with its interval on three, four and five divided meshes',
+        'NAFEMS LE1, 92.7 MPa; NGSolve 92.658',
+        'inside the interval',
+        'fast',
+    ),
 )
 BENCHMARKS: tuple[Benchmark, ...] = tuple(Benchmark(r[0], r[1], T + r[2], *r[3:])
                                           for r in _BENCHMARK_ROWS)

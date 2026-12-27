@@ -253,6 +253,9 @@ limits: [{stress: von_mises, upper: 240 MPa, safety: 1.2, where: fillet}, {displ
   layers from the forces that they put on each other (`joint: shear`), which is right with one row of cells per ply.
 - **Parts that shake.** Loads or supports that swing, also while other loads act: the largest amplitude in a band of
   frequencies is enclosed by bounds, the modes are counted, and the stresses are those of the worst instant.
+- **What a number may be off by.** `analyse FILE --meshes 3` divides the cells twice, finds the order of convergence of
+  every number and lists the error of each limit by its sources; what nobody has looked at stays unknown and the verdict
+  open.
 - **Joints that open.** Parts press on each other, part, stick and slide although their meshes do not fit; a tightened
   bolt keeps its length and not its force, and is judged with tension and shear together.
 - **Assemblies from reduced parts.** Parts are made small one by one, joined across meshes that do not fit, and every

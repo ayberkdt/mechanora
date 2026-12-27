@@ -1449,6 +1449,7 @@
     "digest",
     "dim",
     "goal",
+    "halvings",
     "heat_model",
     "holds_volume",
     "is_elastic",
@@ -2086,7 +2087,7 @@
   "programme": "programme(q)",
   "read_columns": "read_columns(path)",
   "read_curve": "read_curve(value,path,errors)",
-  "read_programmes": "read_programmes(raw,cases,folder,errors)"
+  "read_programmes": "read_programmes(raw,cases,folder,errors,adds)"
  },
  "toporlogy.configuration.formulas": {
   "FUNCTIONS": "<dict>",
@@ -3267,6 +3268,35 @@
   "side_distance": "side_distance(side,P)",
   "slot": "slot(a,b,radius,name)",
   "spline": "spline(points,name,start,end,closed,tol)"
+ },
+ "toporlogy.core.error_budget": {
+  "AGREE": "<float>",
+  "ErrorBudget": {
+   "attrs": [
+    "independent",
+    "interval",
+    "total",
+    "unknown",
+    "verdict"
+   ],
+   "class": "ErrorBudget"
+  },
+  "KNOWN_BY": "<tuple>",
+  "MeshStudy": {
+   "attrs": [
+    "notes",
+    "share"
+   ],
+   "class": "MeshStudy"
+  },
+  "SOURCES": "<tuple>",
+  "Share": {
+   "attrs": [
+    "unknown"
+   ],
+   "class": "Share"
+  },
+  "mesh_study": "mesh_study(sizes,values,formal,safety)"
  },
  "toporlogy.core.fatigue": {
   "CrackGrowthEvent": {
@@ -5028,6 +5058,7 @@
     "corners",
     "crack",
     "criteria",
+    "digest_of",
     "displacement_values",
     "failure",
     "fields",
@@ -5049,7 +5080,7 @@
    ],
    "class": "Outcome"
   },
-  "analyse": "analyse(file,out,say)",
+  "analyse": "analyse(file,out,say,meshes)",
   "check": "check(file,say)",
   "describe": "describe(r)",
   "failure_index": "failure_index(s,kind,plane,nu,tension,compression)",
@@ -5197,8 +5228,20 @@
   "pyfe3d_frame": "pyfe3d_frame(frame)",
   "scikit_fem_elasticity": "scikit_fem_elasticity(mesh,D,body,held,around)"
  },
+ "toporlogy.execution.mesh_study": {
+  "StudiedMeshes": {
+   "attrs": [
+    "shorter",
+    "told"
+   ],
+   "class": "StudiedMeshes"
+  },
+  "coarser": "coarser(raw,factor)",
+  "study_meshes": "study_meshes(a,meshes,say)"
+ },
  "toporlogy.execution.part_fatigue": {
-  "life_findings": "life_findings(t,yields)",
+  "FLOWS": "<float>",
+  "life_findings": "life_findings(t,yields,flows)",
   "life_limit": "life_limit(t,q,grows)",
   "worst_life": "worst_life(o,name,index)"
  },
@@ -6691,6 +6734,7 @@
     "n_total",
     "respond",
     "restart",
+    "seen",
     "softness",
     "step",
     "tangent_check"
@@ -7151,6 +7195,10 @@
   "mortar_weights": "mortar_weights(facet,Xs,slave,Xm,master,tol,around)",
   "nearest_on_facets": "nearest_on_facets(facet,V,P,near)"
  },
+ "toporlogy.fem.mesh.nested": {
+  "halved": "halved(mesh,sides,how)",
+  "nearest_on_side": "nearest_on_side(side,X)"
+ },
  "toporlogy.fem.mesh.nonlinear_heat": {
   "HeatStepResult": {
    "attrs": [
@@ -7227,7 +7275,9 @@
    "class": "Beyond"
   },
   "Course": {
-   "attrs": [],
+   "attrs": [
+    "turns"
+   ],
    "class": "Course"
   },
   "HistorySolution": {
@@ -9077,7 +9127,9 @@
   },
   "HistoryStep": {
    "attrs": [
+    "conditions",
     "f_ext",
+    "free_strain",
     "prescribed"
    ],
    "class": "HistoryStep"
@@ -9093,11 +9145,18 @@
   "KEEP": "<int>",
   "SolvedHistory": {
    "attrs": [
+    "by_case",
     "gradients",
+    "kept_bytes",
+    "of_part",
     "trace",
     "value"
    ],
    "class": "SolvedHistory"
+  },
+  "StateMismatch": {
+   "attrs": [],
+   "class": "StateMismatch"
   },
   "StepTrace": {
    "attrs": [

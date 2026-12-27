@@ -22,6 +22,9 @@
    "symbol": "toporlogy.fem.mesh.history.HistoryProblem.respond"
   },
   {
+   "symbol": "toporlogy.fem.mesh.history.HistoryProblem.seen"
+  },
+  {
    "symbol": "toporlogy.fem.mesh.history.HistoryProblem.linearize"
   },
   {
@@ -95,9 +98,6 @@
   },
   {
    "symbol": "toporlogy.fem.mesh.model.ElasticModel.pretension"
-  },
-  {
-   "symbol": "toporlogy.fem.mesh.model.ElasticModel.pressure"
   }
  ],
  "citations": [],

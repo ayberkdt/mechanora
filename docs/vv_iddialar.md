@@ -28,9 +28,9 @@ Son onaylı koşu: date 2026-12-27, python 3.11.18, system Linux, numpy 1.26.4, 
 | [`base_motion`](#base_motion) | VERIFIED in its scope | 0.081 %; 0.35 %; −0.017 % | analytic, internal_oracle |
 | [`larc04`](#larc04) | VERIFIED in its scope | 4.4e-16; 1.0e-11; 7.097 | analytic, published |
 | [`creep_gradient`](#creep_gradient) | VERIFIED in its scope | 7.1e-11; 5.9e-16; 1.3e-2 | gradient, internal_oracle |
-| [`history_gradient`](#history_gradient) | NOT VERIFIED | 9.9e-13; 1e-10; 3.1e-9; 1.3 | internal_oracle, analytic, gradient |
+| [`history_gradient`](#history_gradient) | NOT VERIFIED | 9.9e-13; 1e-10; 3.1e-9; 3.2e-9; 1.3 | internal_oracle, analytic, gradient |
 | [`mesh_responses`](#mesh_responses) | VERIFIED in its scope | 4.3e-13; 5.7e-7; −0.05 % | internal_oracle, gradient, analytic |
-| [`derivative_events`](#derivative_events) | VERIFIED in its scope | 1e-3; 0.0203; no point softened | analytic |
+| [`derivative_events`](#derivative_events) | NOT VERIFIED | 1e-3; 0.0203; no point softened | analytic |
 | [`mass_and_axes`](#mass_and_axes) | VERIFIED in its scope | 1.1e-15; 1.3e-11; 3.9e-15; 6.1e-9 | analytic, internal_oracle, gradient |
 | [`free_rotation`](#free_rotation) | VERIFIED in its scope | 4.3e-10; 5e-15; 4.9e-14 | external_solver, analytic |
 | [`momentum_of_flexible_bodies`](#momentum_of_flexible_bodies) | NOT VERIFIED | 1.6e-14; −0.095 %; 8.6e-14; −0.018 % | analytic, internal_oracle |
@@ -55,6 +55,7 @@ Son onaylı koşu: date 2026-12-27, python 3.11.18, system Linux, numpy 1.26.4, 
 | [`layered_walls`](#layered_walls) | NOT VERIFIED | 0.9842; 3.8; 2.9e-7 | analytic, external_solver |
 | [`stress_intensities`](#stress_intensities) | NOT VERIFIED | 4.5; 0.9915; 0.994 | analytic, published, internal_oracle |
 | [`vibration_of_parts`](#vibration_of_parts) | NOT VERIFIED | 7e-5; 0.77; 2e-6; 0.98 | external_solver, analytic, internal_oracle |
+| [`order_and_budget`](#order_and_budget) | NOT VERIFIED | 0.991; 1.091; 0.041 | analytic, published |
 | [`parts_that_touch`](#parts_that_touch) | NOT VERIFIED | 0.43; 1.29; 1.8e-7; 0.641 | analytic, external_solver |
 | [`bolts_keep_their_length`](#bolts_keep_their_length) | NOT VERIFIED | 4.2e-7; 5.0e-8; 104.9 | analytic, external_solver |
 | [`parts_reduced_one_by_one`](#parts_reduced_one_by_one) | NOT VERIFIED | 0.093; 1.4; 3.8e-4 | analytic, internal_oracle |
@@ -72,7 +73,7 @@ Son onaylı koşu: date 2026-12-27, python 3.11.18, system Linux, numpy 1.26.4, 
 | [`heat_in_parts`](#heat_in_parts) | NOT VERIFIED | 18.2536; 2.09; 0.2; 2.5e-7 | analytic, external_solver |
 | [`heat_in_time`](#heat_in_time) | VERIFIED in its scope | 8.8e-8; 0.27; 1.99; 0.13; 4.4e-16; 0.16 | analytic, internal_oracle, external_solver |
 | [`thermal_stress`](#thermal_stress) | NOT VERIFIED | 8.3e-13; 0.34; 0.30; 0.016; 2.00 | analytic, external_solver |
-| [`part_life`](#part_life) | NOT VERIFIED | 0; 0; 2.3e-13; 5.6e-6; 0.9895 | external_solver, internal_oracle, analytic |
+| [`part_life`](#part_life) | NOT VERIFIED | 0; 0; 2.3e-13; 5747; 5.6e-6; 0.9895 | external_solver, internal_oracle, analytic |
 | [`cad_meshes`](#cad_meshes) | VERIFIED in its scope | 1.2e-4; 0.98; 0.166 | analytic, internal_oracle |
 | [`nearly_incompressible`](#nearly_incompressible) | NOT VERIFIED | 2.2e-14; 0.62; 0.301; 2.1e-15; 0.76 | external_solver, analytic, gradient, internal_oracle |
 
@@ -508,7 +509,7 @@ The gradient of a compliance after creep includes the history of the creep strai
 
 The gradient of any response of a load history on a general mesh is that of the computed path, by the factor of every cell, the parameters of the law, the loads, the supports and the initial state.
 
-**NOT VERIFIED** (`stale`): toporlogy.fem.mesh.history is not the code of the confirmed run
+**NOT VERIFIED** (`stale`): toporlogy.optimization.history_adjoint is not the code of the confirmed run; toporlogy.fem.mesh.history is not the code of the confirmed run; no result of tests/toporlogy/test_adjoint_of_parts.py::test_aj2_parts_that_yield[oblique]; no result of tests/toporlogy/test_adjoint_of_parts.py::test_aj2_parts_that_yield[ring]; no result of tests/toporlogy/test_adjoint_of_parts.py::test_aj2_parts_that_yield[tied]; no result of tests/toporlogy/test_adjoint_of_parts.py::test_aj2_parts_that_yield[warm]
 
 - **Denklem:** K_n(T) lambda_n = -(dJ/du_n + terms of the state at n), stepping backwards through the derivative of the update x_n = g(x_(n-1), eps_n, theta) (`docs/foundations/prereg/SC2_history_adjoint.md`)
 - **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı
@@ -522,6 +523,7 @@ The gradient of any response of a load history on a general mesh is that of the 
 | `test_history_adjoint.py::test_ha1_the_grid_adjoint_of_j2_plasticity` (2 durum) | internal_oracle | J2 against the older path adjoint of the regular grid, 2-D and 3-D, relative | 9.9e-13 | `docs/foundations/prereg/SC2_history_adjoint.md` |
 | `test_history_adjoint.py::test_ha6_work_of_an_elastic_body` | analytic | derivatives of the work of an elastic body by factors and support displacements; registered limit | 1e-10 | `docs/foundations/prereg/SC2_history_adjoint.md` |
 | `test_history_adjoint.py::test_ha7_parameters_loads_supports_and_initial_state` | gradient | six parameters, loads, supports and initial strain against differences, worst relative | 3.1e-9 | `docs/foundations/prereg/SC2_history_adjoint.md` |
+| `test_adjoint_of_parts.py::test_aj2_parts_that_yield` (4 durum) | gradient | yield stress, hardening and load of four parts with ties, points, springs, oblique supports and heat against differences, worst relative | 3.2e-9 | `docs/foundations/prereg/FD_S07_adjoint_of_parts.md` |
 | `test_history_adjoint.py::test_ha8_a_forgotten_history_is_seen` | gradient | negative control: gradient without the history, relative error | 1.3 | `docs/foundations/prereg/SC2_history_adjoint.md` |
 
 ## mesh_responses
@@ -547,7 +549,7 @@ Stress of any criterion, linear buckling with a held load and natural frequencie
 
 A gradient of a load history is refused when the path jumps inside a step, and one next to a switch of the law is marked as one-sided.
 
-**VERIFIED in its scope** (`grounded`)
+**NOT VERIFIED** (`stale`): toporlogy.optimization.history_adjoint is not the code of the confirmed run
 
 - **Denklem:** a jump needs a point with (sigma(eps_n) - sigma(eps_(n-1))) : (eps_n - eps_(n-1)) < 0; such a step is repeated in parts until its strain change shrinks with the part (`docs/foundations/prereg/SC4_events.md`)
 - **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı
@@ -1031,6 +1033,25 @@ Modes and frequency responses of parts and frames with ties, points, masses and 
 | `test_common_dynamics.py::test_vr2_a_beam_under_tension` | analytic | buckling load of a beam from the load at which its lowest frequency vanishes, relative | 2e-6 | `docs/foundations/prereg/FD_D01_common_dynamics.md` |
 | `test_common_dynamics.py::test_vr5_two_forces_two_places` | internal_oracle | six modes and a static answer against direct solutions, per cent of the largest response | 0.98 | `docs/foundations/prereg/FD_D01_common_dynamics.md` |
 
+## order_and_budget
+
+Three meshes or more whose cells are divided show the order of convergence of a number, and the interval of the grid convergence index holds the true value; where they show no order the error stays unknown.
+
+**NOT VERIFIED** (`incomplete`): no confirmed run of toporlogy.core.error_budget; no confirmed run of toporlogy.fem.mesh.nested; no confirmed run of toporlogy.execution.mesh_study; no result of tests/toporlogy/test_error_budget.py::test_eb5_a_tube_with_a_known_answer; no result of tests/toporlogy/test_error_budget.py::test_eb7_a_sharp_corner; no result of tests/toporlogy/test_error_budget.py::test_eb6_a_published_value
+
+- **Denklem:** (f3 - f2)/(f2 - f1) = r21^p (r32^p - 1)/(r21^p - 1); u = 1.25 |f2 - f1|/(r21^p - 1) (`docs/foundations/prereg/FD_V05_error_budget.md`)
+- **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı
+- **Kabuller:** The material is linear elastic. (`linear_elastic`)
+- **Kod:** `toporlogy.core.error_budget:mesh_study`, `toporlogy.fem.mesh.nested:halved`, `toporlogy.execution.mesh_study:study_meshes`
+- **Gösterildiği yer:** elastic parts in the plane; meshes divided from one coarse mesh
+- **Göstermediği:** An estimate is no bound. Meshes of a generator for three sizes follow no order. Time steps of a history with plastic flow seldom do.
+
+| Test | Tür | Ne karşılaştırılıyor | Sayı | Kayıt |
+|:---|:---|:---|---:|:---|
+| `test_error_budget.py::test_eb5_a_tube_with_a_known_answer` | analytic | share of 112 studies of a thick tube whose interval holds the true value | 0.991 | `docs/foundations/prereg/FD_V05_error_budget.md` |
+| `test_error_budget.py::test_eb7_a_sharp_corner` | analytic | observed order beside an inner corner, 1.089 in theory | 1.091 | `docs/foundations/prereg/FD_V05_error_budget.md` |
+| `test_error_budget.py::test_eb6_a_published_value` | published | NAFEMS LE1 on three meshes, half width of the interval, MPa | 0.041 | `docs/foundations/prereg/FD_V05_error_budget.md` |
+
 ## parts_that_touch
 
 Parts whose meshes do not fit press on each other, part, stick and slide by the law of Coulomb, within the error of the mesh.
@@ -1367,9 +1388,9 @@ A warm part whose expansion, modulus and yield stress depend on the temperature 
 
 ## part_life
 
-The damage of a programme of loads in an elastic part is that of its load cases added with their factors: the cycles are counted as two published codes count them, and the place and the plane are the worst ones.
+The damage of a programme of loads in an elastic part is that of its load cases added with their factors, in a part that has yielded that of its finished states: the cycles are counted as two published codes count them, and the place and the plane are the worst ones.
 
-**NOT VERIFIED** (`stale`): toporlogy.core.fatigue is not the code of the confirmed run
+**NOT VERIFIED** (`stale`): toporlogy.core.fatigue is not the code of the confirmed run; toporlogy.execution.part_fatigue is not the code of the confirmed run; no result of tests/toporlogy/test_life_from_states.py::test_lh2_yielded_once
 
 - **Denklem:** sigma(t) = sum_c f_c(t) sigma_c; D = sum n_i / N(s_i); count(B1 n1 times, ...) = sum (n_b - 1) count(B_b) + count(B1 B2 ...) (`docs/foundations/prereg/FD_F03_life.md`)
 - **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı
@@ -1383,6 +1404,7 @@ The damage of a programme of loads in an elastic part is that of its load cases 
 | `test_part_life.py::test_lp2_repeated_histories_in_two_other_codes` | external_solver | difference of the counted ranges and means of 300 repeated histories to rainflow and fatpack | 0 | `docs/foundations/prereg/FD_F03_life.md` |
 | `test_part_life.py::test_lp3_blocks_and_a_written_out_programme` | internal_oracle | difference to 300 programmes written out block by block | 0 | `docs/foundations/prereg/FD_F03_life.md` |
 | `test_part_life.py::test_lp5_a_record_against_another_code` | external_solver | damage of a bar under a record of 400 states against fatpack, relative | 2.3e-13 | `docs/foundations/prereg/FD_F03_life.md` |
+| `test_life_from_states.py::test_lh2_yielded_once` | internal_oracle | programmes that a notched bar bears after an overload, as counted by hand from its states | 5747 | `docs/foundations/prereg/FD_T07_life_from_states.md` |
 | `test_part_life.py::test_lp7_out_of_phase` (3 durum) | analytic | amplitude of the worst plane under tension and shear out of phase, relative | 5.6e-6 | `docs/foundations/prereg/FD_F03_life.md` |
 | `test_part_life.py::test_lp9_finer_cells_and_the_interval` (5 durum) | analytic | life at the edge of a hole over the exact one, finest mesh | 0.9895 | `docs/foundations/prereg/FD_F03_life.md` |
 

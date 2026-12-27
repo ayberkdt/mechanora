@@ -1750,6 +1750,21 @@
      "shares": null
     },
     {
+     "test": "tests/toporlogy/test_adjoint_of_parts.py::test_aj2_parts_that_yield",
+     "kind": "gradient",
+     "shows": "yield stress, hardening and load of four parts with ties, points, springs, oblique supports and heat against differences, worst relative",
+     "number": "3.2e-9",
+     "record": "docs/foundations/prereg/FD_S07_adjoint_of_parts.md",
+     "cases": [
+      "oblique",
+      "ring",
+      "tied",
+      "warm"
+     ],
+     "study": "",
+     "shares": null
+    },
+    {
      "test": "tests/toporlogy/test_history_adjoint.py::test_ha8_a_forgotten_history_is_seen",
      "kind": "gradient",
      "shows": "negative control: gradient without the history, relative error",
@@ -1767,7 +1782,12 @@
    "state": "stale",
    "label": "NOT VERIFIED",
    "reasons": [
-    "toporlogy.fem.mesh.history is not the code of the confirmed run"
+    "toporlogy.optimization.history_adjoint is not the code of the confirmed run",
+    "toporlogy.fem.mesh.history is not the code of the confirmed run",
+    "no result of tests/toporlogy/test_adjoint_of_parts.py::test_aj2_parts_that_yield[oblique]",
+    "no result of tests/toporlogy/test_adjoint_of_parts.py::test_aj2_parts_that_yield[ring]",
+    "no result of tests/toporlogy/test_adjoint_of_parts.py::test_aj2_parts_that_yield[tied]",
+    "no result of tests/toporlogy/test_adjoint_of_parts.py::test_aj2_parts_that_yield[warm]"
    ]
   },
   {
@@ -1898,9 +1918,11 @@
    "not_shown": "Smaller jumps are not seen. The derivative through a jump itself is not available.",
    "sources": [],
    "gaps": [],
-   "state": "grounded",
-   "label": "VERIFIED in its scope",
-   "reasons": []
+   "state": "stale",
+   "label": "NOT VERIFIED",
+   "reasons": [
+    "toporlogy.optimization.history_adjoint is not the code of the confirmed run"
+   ]
   },
   {
    "id": "mass_and_axes",
@@ -3638,6 +3660,66 @@
    ]
   },
   {
+   "id": "order_and_budget",
+   "statement": "Three meshes or more whose cells are divided show the order of convergence of a number, and the interval of the grid convergence index holds the true value; where they show no order the error stays unknown.",
+   "equation": "(f3 - f2)/(f2 - f1) = r21^p (r32^p - 1)/(r21^p - 1); u = 1.25 |f2 - f1|/(r21^p - 1)",
+   "written_in": "docs/foundations/prereg/FD_V05_error_budget.md",
+   "assumptions": [
+    "linear_elastic"
+   ],
+   "code": [
+    "toporlogy.core.error_budget:mesh_study",
+    "toporlogy.fem.mesh.nested:halved",
+    "toporlogy.execution.mesh_study:study_meshes"
+   ],
+   "evidence": [
+    {
+     "test": "tests/toporlogy/test_error_budget.py::test_eb5_a_tube_with_a_known_answer",
+     "kind": "analytic",
+     "shows": "share of 112 studies of a thick tube whose interval holds the true value",
+     "number": "0.991",
+     "record": "docs/foundations/prereg/FD_V05_error_budget.md",
+     "cases": [],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_error_budget.py::test_eb7_a_sharp_corner",
+     "kind": "analytic",
+     "shows": "observed order beside an inner corner, 1.089 in theory",
+     "number": "1.091",
+     "record": "docs/foundations/prereg/FD_V05_error_budget.md",
+     "cases": [],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_error_budget.py::test_eb6_a_published_value",
+     "kind": "published",
+     "shows": "NAFEMS LE1 on three meshes, half width of the interval, MPa",
+     "number": "0.041",
+     "record": "docs/foundations/prereg/FD_V05_error_budget.md",
+     "cases": [],
+     "study": "",
+     "shares": null
+    }
+   ],
+   "scope": "elastic parts in the plane; meshes divided from one coarse mesh",
+   "not_shown": "An estimate is no bound. Meshes of a generator for three sizes follow no order. Time steps of a history with plastic flow seldom do.",
+   "sources": [],
+   "gaps": [],
+   "state": "incomplete",
+   "label": "NOT VERIFIED",
+   "reasons": [
+    "no confirmed run of toporlogy.core.error_budget",
+    "no confirmed run of toporlogy.fem.mesh.nested",
+    "no confirmed run of toporlogy.execution.mesh_study",
+    "no result of tests/toporlogy/test_error_budget.py::test_eb5_a_tube_with_a_known_answer",
+    "no result of tests/toporlogy/test_error_budget.py::test_eb7_a_sharp_corner",
+    "no result of tests/toporlogy/test_error_budget.py::test_eb6_a_published_value"
+   ]
+  },
+  {
    "id": "parts_that_touch",
    "statement": "Parts whose meshes do not fit press on each other, part, stick and slide by the law of Coulomb, within the error of the mesh.",
    "equation": "g_i >= 0, p_i >= 0, g_i p_i = 0; |t_i| <= mu p_i, t_i against the slip of the step (weighted by the mortar)",
@@ -5084,7 +5166,7 @@
   },
   {
    "id": "part_life",
-   "statement": "The damage of a programme of loads in an elastic part is that of its load cases added with their factors: the cycles are counted as two published codes count them, and the place and the plane are the worst ones.",
+   "statement": "The damage of a programme of loads in an elastic part is that of its load cases added with their factors, in a part that has yielded that of its finished states: the cycles are counted as two published codes count them, and the place and the plane are the worst ones.",
    "equation": "sigma(t) = sum_c f_c(t) sigma_c; D = sum n_i / N(s_i); count(B1 n1 times, ...) = sum (n_b - 1) count(B_b) + count(B1 B2 ...)",
    "written_in": "docs/foundations/prereg/FD_F03_life.md",
    "assumptions": [
@@ -5132,6 +5214,16 @@
      ]
     },
     {
+     "test": "tests/toporlogy/test_life_from_states.py::test_lh2_yielded_once",
+     "kind": "internal_oracle",
+     "shows": "programmes that a notched bar bears after an overload, as counted by hand from its states",
+     "number": "5747",
+     "record": "docs/foundations/prereg/FD_T07_life_from_states.md",
+     "cases": [],
+     "study": "",
+     "shares": null
+    },
+    {
      "test": "tests/toporlogy/test_part_life.py::test_lp7_out_of_phase",
      "kind": "analytic",
      "shows": "amplitude of the worst plane under tension and shear out of phase, relative",
@@ -5169,7 +5261,9 @@
    "state": "stale",
    "label": "NOT VERIFIED",
    "reasons": [
-    "toporlogy.core.fatigue is not the code of the confirmed run"
+    "toporlogy.core.fatigue is not the code of the confirmed run",
+    "toporlogy.execution.part_fatigue is not the code of the confirmed run",
+    "no result of tests/toporlogy/test_life_from_states.py::test_lh2_yielded_once"
    ]
   },
   {

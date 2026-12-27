@@ -324,7 +324,7 @@ def _meshes(r: Mapping[str, Any]) -> str:
         numbers = all(isinstance(v, int | float) for v in q["values"])
         rows.append([_e(q["what"]) + (f"<br><span class=dim>{_e(q['case'])}</span>" if q["case"] else ""),
                      *(_n(v) for v in q["values"]), "–" if q["order"] is None else f"{q['order']:.2f}",
-                     _n(q["limit"]), "unknown" if q["uncertainty"] is None else "± " + _n(q["uncertainty"]),
+                     _n(q["limit"]), "unknown" if q["uncertainty"] is None else "±\u00a0" + _n(q["uncertainty"]),
                      _e(q["why"])])
         if numbers and len(curves) < 60_000:
             x, y = list(size), [float(v) for v in q["values"]]
@@ -346,7 +346,7 @@ def _meshes(r: Mapping[str, Any]) -> str:
     return _card("On several meshes", text + f"<div class=curves>{curves}</div><p class=dim>The point at size zero is "
                  "the extrapolated value. The uncertainty of the cells is 1.25 times the distance to it, and is given "
                  "only where the numbers follow an order. Shares are added as they are; an estimate is no bound, and "
-                 "what is unknown is not in the sum.</p>")
+                 "what is unknown is not in the sum.</p>" + "".join(f"<p>{_e(v)}</p>" for v in t["notes"]))
 
 
 def _cases(r: Mapping[str, Any]) -> str:

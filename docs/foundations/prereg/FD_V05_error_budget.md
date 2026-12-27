@@ -28,3 +28,30 @@ Task V05 of the [foundation plan](../../foundation_plan/AUDIT.md) (gate G3). Lim
 **What the tests can show.** The behaviour of the rule on smooth and singular elastic problems with structured meshes. On free meshes neighbouring sizes give scattered orders, and the study then says "no order" more often.
 
 **Not here.** Scatter of the input (V06), a measured comparison, contact and cracks as studies of their own.
+
+## Result
+
+First run (`docs/olcumler/fd_v05_ilk_kosu.txt`): 22 passed, 4 failed. Two failures were faults of tests (another NAFEMS file was opened, a key was misspelt). Two were real, and both changed the method. No limit was changed.
+
+**Meshes of a generator show no order.** Three meshes that are made for three sizes differ in more than the size. On LE1 the stress went to and fro, and the displacement beside a sharp corner had orders from 0.6 to 2.3. Now one coarse mesh is divided (`fem/mesh/nested.py`), the new nodes on curved sides are moved onto the drawing, and the orders are those of the theory.
+
+**One halving of the time step says too little.** The share of EB8, twice the change with half the step, held 1.1e-5 where 1.5e-5 was off, and three times the change failed for a displacement. The share now comes from a half and a quarter of the step by the same rules as for the cells, and is unknown where the numbers follow no order; with two to eight steps for each branch of this tube that is so in five of six cases.
+
+**One more rule after the first run.** With three meshes, whose order nothing confirms, the index takes the lowest order of the method and not the observed one. On LE1 three meshes had shown 3.18 where 2 is true. The intervals of EB5 hold the true value in 99.1 % instead of 93.8 % of the studies.
+
+| ID | Measured | Verdict |
+|---|---|---|
+| EB1 | 1e-8 | met |
+| EB2 | as said | met |
+| EB3 | as said | met |
+| EB4 | as said | met |
+| EB5 | 0.991 of 112 accepted studies (0.938 at the first run) | met |
+| EB5 | 112 of 144 accepted, 0.78 | met |
+| EB6 | 92.635 ± 0.041 on three meshes, 92.889 ± 0.39 on four, 92.721 ± 0.090 on five; NGSolve gives 92.658 | met (first run: another file) |
+| EB7 | stress unknown, UNVERIFIED; displacement -0.11655 ± 0.00038 against -0.11685 | met with divided meshes; first run: unknown |
+| EB7 | with six meshes: order 1.091 (theory 1.089), growth of the stress with 0.459 (0.4555) | later |
+| EB8 | the first way missed; known in one of six cases then, and right there | **missed** as registered, replaced |
+| EB9 | as said | met |
+| EB10 | divided meshes: volume 1e-12, faces, regions, nodes of all seven elements; area of a ring 9.4e-6 → 2.5e-9 in three divisions, without the drawing it stays | later |
+
+**Falsifiers.** None spoke.

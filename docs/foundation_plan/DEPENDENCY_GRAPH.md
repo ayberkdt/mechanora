@@ -244,12 +244,12 @@ flowchart LR
   L05["L05 Composite fatigue and stiffness degradation"]:::none
   M08["M08 RVE ve homogenization genişletme"]:::partly
   S06["S06 DOF scaling ve multi-backend performance"]:::partly
-  S07["S07 Checkpoint ve discrete-adjoint memory"]:::partly
+  S07["S07 Checkpoint ve discrete-adjoint memory"]:::done
   T03["T03 Contact mechanics production integration"]:::partly
   D04["D04 Time integration, nonlinear vibration and contact dynamics"]:::partly
   T04["T04 Mechanical connections: bolts, pins, ties, springs"]:::done
-  T07["T07 Fatigue/strength/post-processing links to accepted state"]:::partly
-  V05["V05 Error budgets and engineering reporting"]:::partly
+  T07["T07 Fatigue/strength/post-processing links to accepted state"]:::done
+  V05["V05 Error budgets and engineering reporting"]:::done
   V06["V06 UQ, sensitivity and calibration bridge"]:::partly
   classDef done fill:#1f6f4a,color:#ffffff,stroke:#1f6f4a
   classDef partly fill:#d9e8df,color:#1a1a1a,stroke:#1f6f4a
@@ -399,9 +399,9 @@ flowchart LR
   D03["D03 Random vibration, shock and multi-support excitation"]:::done
   F04["F04 Multiaxial and spectral fatigue"]:::done
   L05["L05 Composite fatigue and stiffness degradation"]:::none
-  S07["S07 Checkpoint ve discrete-adjoint memory"]:::partly
-  T07["T07 Fatigue/strength/post-processing links to accepted state"]:::partly
-  V05["V05 Error budgets and engineering reporting"]:::partly
+  S07["S07 Checkpoint ve discrete-adjoint memory"]:::done
+  T07["T07 Fatigue/strength/post-processing links to accepted state"]:::done
+  V05["V05 Error budgets and engineering reporting"]:::done
   V06["V06 UQ, sensitivity and calibration bridge"]:::partly
   A05["A05 Transmission loss, sound power and vibroacoustic outputs"]:::none
   E04["E04 Static aeroelastic wing and divergence"]:::none

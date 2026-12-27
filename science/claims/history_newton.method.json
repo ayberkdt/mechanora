@@ -16,6 +16,9 @@
    "symbol": "toporlogy.fem.mesh.history.HistoryProblem.respond"
   },
   {
+   "symbol": "toporlogy.fem.mesh.history.HistoryProblem.seen"
+  },
+  {
    "symbol": "toporlogy.fem.mesh.history.HistoryProblem.linearize"
   },
   {
@@ -95,9 +98,6 @@
   },
   {
    "symbol": "toporlogy.fem.mesh.kernels.stiffness_degree"
-  },
-  {
-   "symbol": "toporlogy.fem.mesh.kernels.is_curved"
   }
  ],
  "citations": [],

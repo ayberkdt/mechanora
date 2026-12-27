@@ -1,0 +1,46 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.claims.order_and_budget",
+ "summary": "(f3 - f2)/(f2 - f1) = r21^p (r32^p - 1)/(r21^p - 1); u = 1.25 |f2 - f1|/(r21^p - 1)",
+ "implementations": [
+  {
+   "symbol": "toporlogy.core.error_budget.mesh_study"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.nested.halved"
+  },
+  {
+   "symbol": "toporlogy.execution.mesh_study.study_meshes"
+  }
+ ],
+ "citations": [],
+ "conditions": [
+  {
+   "id": "A.linear_elastic",
+   "kind": "analytic",
+   "description": "The material is linear elastic. Otherwise: Above its yield stress a metal flows: the displacements get larger, and the largest stress smaller, than the linear solution says.",
+   "checker": null
+  }
+ ],
+ "limitations": [
+  "Shown for: elastic parts in the plane; meshes divided from one coarse mesh. Not shown: An estimate is no bound. Meshes of a generator for three sizes follow no order. Time steps of a history with plastic flow seldom do."
+ ],
+ "required_claims": [
+  {
+   "claim_id": "toporlogy.claims.order_and_budget#main",
+   "proposition": "Three meshes or more whose cells are divided show the order of convergence of a number, and the interval of the grid convergence index holds the true value; where they show no order the error stays unknown.",
+   "scope": {
+    "check": {
+     "set": [
+      "test_error_budget.py::test_eb5_a_tube_with_a_known_answer",
+      "test_error_budget.py::test_eb7_a_sharp_corner",
+      "test_error_budget.py::test_eb6_a_published_value"
+     ]
+    }
+   },
+   "requirement": {
+    "kind": "code_test"
+   }
+  }
+ ]
+}

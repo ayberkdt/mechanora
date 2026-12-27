@@ -1512,15 +1512,17 @@
   },
   "S07": {
    "before": "PARTIAL",
-   "now": "PARTIAL",
-   "has": "Yük geçmişinin tam türevi, viskoelastik ve geçici problemlerde kontrol noktası ile bellek azaltma, optimizasyonun durdurulup sürdürülmesi",
-   "missing": "genel ağdaki geçmiş türevinde kontrol noktası yok; durumların özeti (hash) yok",
+   "now": "EXISTING_VERIFIED",
+   "has": "Denetim yanlıştı: genel ağda kontrol noktası SC2'den beri vardı. Eklenenler: durum özetleri, gizli bellekli yasanın yakalanması, `SolvedHistory.of_part`, yük durumlarına göre türev",
+   "missing": "büyük şekil değiştirme, cıvata, ince hücre ve temasta türev yok; sıcaklığa göre türev yok",
    "code": [
     "optimization/history_adjoint.py:SolvedHistory",
     "optimization/checkpoint.py",
-    "optimization/implicit.py"
+    "optimization/implicit.py",
+    "core/digest.py"
    ],
    "tests": [
+    "test_adjoint_of_parts.py",
     "test_history_adjoint.py",
     "test_checkpoint_adjoint.py",
     "test_transient_checkpoint.py",
@@ -1534,7 +1536,9 @@
     "SC2",
     "D3"
    ],
-   "slice": ""
+   "slice": "FD_S07_adjoint_of_parts",
+   "decision": "PASS",
+   "result": "Bağlı, noktalı, yaylı, eğik mesnetli, dönel ve ısınan parçalarda geçmişin tam türevi: 12 türev farklara 3,2e-9, Taylor mertebesi 1,97–2,08. Seyrek saklanan durumlarla aynı bitler, bellek 0,30 katı; her adımın özeti raporunkiyle aynı; reddedilen 26 adım iz bırakmıyor. Kupon eğrisinden akma ve pekleşme dört düzeltmede geri bulundu (yapay veri)"
   },
   "T03": {
    "before": "PARTIAL",
@@ -1610,50 +1614,66 @@
   },
   "T07": {
    "before": "PARTIAL",
-   "now": "PARTIAL",
-   "has": "Dayanım ölçütleri analiz dosyasında sınır ve sonuç (F01), kesitte membran ve eğilme payları (T01), kabul edilmiş durumun özeti `results.json` içinde; yorulma ayrı fonksiyonlar olarak",
-   "missing": "analizin gerilme geçmişi yorulmaya bağlanmıyor",
+   "now": "EXISTING_VERIFIED",
+   "has": "Dayanım ölçütleri, kesit payları, kabul edilmiş durumun özeti; ömür kaydında kullanılan durumların özetleri (raporunkiyle aynı); örnek `pressed_tube.yaml`",
+   "missing": "dosyadan şekil değiştirme ömrü yok; çok çevrimli birikim yalnız hesaplanan geçmiş kadar görülüyor; ölçülmüş ömür karşılaştırılmadı",
    "code": [
-    "execution/analyse.py:failure_index",
+    "execution/part_fatigue.py:worst_life",
+    "configuration/fatigue_section.py",
+    "execution/analyse.py:Outcome",
     "core/fatigue.py:rainflow",
     "optimization/strength.py:Criterion"
    ],
    "tests": [
+    "test_life_from_states.py",
+    "test_part_life.py",
     "test_analysis_file.py",
     "test_fatigue.py",
     "test_strength.py",
     "test_failure_limits.py"
    ],
-   "claims": [],
+   "claims": [
+    "part_life"
+   ],
    "earlier": [
     "ASM L1",
     "DY19"
    ],
-   "slice": ""
+   "slice": "FD_T07_life_from_states",
+   "decision": "PASS",
+   "result": "Yorulma ömrü artık kabul edilmiş durumlardan hesaplanabiliyor: geçmişin raporladığı zamanlar ya da temaslı birleşimler (`states`). Kütüphaneden elle sayımla 1e-15 aynı; bir kez aşırı yüklenen çentikli çubuk 5747, yüklenmeyen 630 program dayanıyor. Çevrim kapanmıyorsa, yük arada dönüyorsa, malzeme her geçişte akıyorsa ya da duruma varılmadıysa sonuç UNVERIFIED"
   },
   "V05": {
    "before": "PARTIAL",
-   "now": "PARTIAL",
-   "has": "Ayrıklaştırma hatası kestirimi, geriye dönük hata, tekil gerilmede karar vermeme, PASS / FAIL / UNVERIFIED",
-   "missing": "hata paylarının ayrı ayrı gösterildiği tek kayıt, üç ağdan mertebe ve GCI yok",
+   "now": "EXISTING_VERIFIED",
+   "has": "`ErrorBudget`, `mesh_study`, hücreleri bölen ve yeni düğümleri çizimin üstüne taşıyan `halved`; raporda tablo ve yakınsama eğrileri; üç ağın davranışı yoksa 'bilinmiyor'",
+   "missing": "serbest katı, CAD ve kıvrık duvarda eğri yüz ilk ağın biçiminde kalıyor (raporda yazıyor); girdi saçılımı ve ölçüm payı dosyadan verilemiyor",
    "code": [
+    "core/error_budget.py:ErrorBudget",
+    "core/error_budget.py:mesh_study",
+    "execution/mesh_study.py:study_meshes",
+    "fem/mesh/nested.py:halved",
     "fem/mesh/recovery.py:estimate_error",
     "core/verdict.py",
     "execution/analyse.py:Outcome"
    ],
    "tests": [
+    "test_error_budget.py",
     "test_mesh_recovery.py",
     "test_analysis_file.py",
     "test_result_contract.py"
    ],
    "claims": [
+    "order_and_budget",
     "estimated_error"
    ],
    "earlier": [
     "GA5",
     "GA7"
    ],
-   "slice": ""
+   "slice": "FD_V05_error_budget",
+   "decision": "PASS",
+   "result": "Her sınırın hata payları altı kaynağa ayrı ayrı yazılıyor; bilinmeyen pay bilinmeyen kalıyor ve kararı açık bırakıyor. `analyse --meshes 3` iç içe ağlardan mertebe ve GCI veriyor: 112 kabul edilen çalışmanın %99,1'i gerçek değeri içeriyor; NAFEMS LE1 92,635 ± 0,041 (NGSolve 92,658); keskin köşede mertebe 1,091 (kuram 1,089). Zaman adımı payının ilk yolu kaçtı ve değiştirildi"
   },
   "V06": {
    "before": "PARTIAL",

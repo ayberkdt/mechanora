@@ -4,6 +4,12 @@
  "summary": "K_n(T) lambda_n = -(dJ/du_n + terms of the state at n), stepping backwards through the derivative of the update x_n = g(x_(n-1), eps_n, theta)",
  "implementations": [
   {
+   "symbol": "toporlogy.optimization.history_adjoint.SolvedHistory.of_part"
+  },
+  {
+   "symbol": "toporlogy.optimization.history_adjoint.SolvedHistory.by_case"
+  },
+  {
    "symbol": "toporlogy.optimization.history_adjoint.SolvedHistory.value"
   },
   {
@@ -32,6 +38,9 @@
   },
   {
    "symbol": "toporlogy.fem.mesh.history.HistoryProblem.respond"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.history.HistoryProblem.seen"
   },
   {
    "symbol": "toporlogy.fem.mesh.history.HistoryProblem.linearize"
@@ -89,15 +98,6 @@
   },
   {
    "symbol": "toporlogy.core.update_derivative.StateVector.unpack"
-  },
-  {
-   "symbol": "toporlogy.core.update_derivative.UpdateDerivative.matrix"
-  },
-  {
-   "symbol": "toporlogy.core.update_derivative.UpdateDerivative.vjp"
-  },
-  {
-   "symbol": "toporlogy.core.update_derivative.UpdateDerivative.jvp"
   }
  ],
  "citations": [],
@@ -141,6 +141,10 @@
       "test_history_adjoint.py::test_ha1_the_grid_adjoint_of_j2_plasticity[3]",
       "test_history_adjoint.py::test_ha6_work_of_an_elastic_body",
       "test_history_adjoint.py::test_ha7_parameters_loads_supports_and_initial_state",
+      "test_adjoint_of_parts.py::test_aj2_parts_that_yield[oblique]",
+      "test_adjoint_of_parts.py::test_aj2_parts_that_yield[ring]",
+      "test_adjoint_of_parts.py::test_aj2_parts_that_yield[tied]",
+      "test_adjoint_of_parts.py::test_aj2_parts_that_yield[warm]",
       "test_history_adjoint.py::test_ha8_a_forgotten_history_is_seen"
      ]
     }

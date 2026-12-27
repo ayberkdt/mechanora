@@ -3010,6 +3010,61 @@
    "runtime": "fast",
    "validation": "code verification",
    "note": ""
+  },
+  {
+   "id": "gradient_of_a_part",
+   "kind": "gradient",
+   "test": "tests/toporlogy/test_adjoint_of_parts.py::test_aj2_parts_that_yield",
+   "quantity": "yield stress, hardening and load of four parts with ties, points, springs, oblique supports, heat",
+   "reference": "central differences",
+   "tolerance": "1e-6 (measured 3.2e-9)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "overload_of_a_notch",
+   "kind": "internal_oracle",
+   "test": "tests/toporlogy/test_life_from_states.py::test_lh2_yielded_once",
+   "quantity": "life of a notched bar after an overload that leaves compression in the notch",
+   "reference": "the count by hand from the states of the solution",
+   "tolerance": "1e-9 (measured 1e-15)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "tube_on_three_meshes",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_error_budget.py::test_eb5_a_tube_with_a_known_answer",
+   "quantity": "thick tube on 144 sets of three meshes: how often the interval of the grid convergence index holds the true value",
+   "reference": "Lame",
+   "tolerance": "0.9 (measured 0.991)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "order_at_an_inner_corner",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_error_budget.py::test_eb7_a_sharp_corner",
+   "quantity": "observed order beside an angle of 270 degrees on divided meshes",
+   "reference": "exponent 0.5445 of the corner",
+   "tolerance": "2 % (measured 0.2 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "nafems_le1_nested",
+   "kind": "published",
+   "test": "tests/toporlogy/test_error_budget.py::test_eb6_a_published_value",
+   "quantity": "stress at D with its interval on three, four and five divided meshes",
+   "reference": "NAFEMS LE1, 92.7 MPa; NGSolve 92.658",
+   "tolerance": "inside the interval",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
   }
  ],
  "materials": [
