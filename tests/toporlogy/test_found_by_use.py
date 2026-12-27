@@ -242,9 +242,9 @@ def test_fu8_spin_about_any_axis_and_a_pin_on_part_of_a_bore():
     ring.hole(circle((0.0, 0.0), 1.0, "bore"))
     flat = mesh_outline(ring, 0.3, "T6")
     whole = ElasticModel(flat, STEEL).bearing("bore", [3.0, 1.0])
-    assert not whole.notes and np.allclose(whole.fix("left").solve().reaction("left")[0], [-3.0, -1.0], atol=1e-3)
+    assert not whole.notes and not whole.warnings and np.allclose(whole.fix("left").solve().reaction("left")[0], [-3.0, -1.0], atol=1e-3)
     upper = ElasticModel(flat, STEEL).bearing(lambda x: (np.abs(np.hypot(*x.T) - 1) < 1e-9) & (x[:, 1] > 0), [3.0, 1.0])
-    assert any("not symmetric" in n for n in upper.notes)
+    assert any("not symmetric" in n for n in upper.warnings)                       # a note until FD_C05_cad_meshes.md
 
 
 def test_fu8_totals_of_forces():

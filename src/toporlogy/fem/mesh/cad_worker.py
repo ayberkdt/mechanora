@@ -1,6 +1,6 @@
 """Subprocess worker of :mod:`toporlogy.fem.mesh.cad`: reads or builds a solid with OpenCASCADE and meshes it by gmsh.
 
-Run as ``python _cad_worker.py request.json answer.json``. In a process of its own, so that a crash or an endless loop
+Run as ``python cad_worker.py request.json answer.json``. In a process of its own, so that a crash or an endless loop
 of the kernel is a message for the caller, and so that gmsh's runtime never meets torch or MKL. Imports only gmsh and
 the standard library.
 """

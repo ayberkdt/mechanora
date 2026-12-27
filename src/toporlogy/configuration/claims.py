@@ -1293,7 +1293,7 @@ CLAIMS: tuple[Claim, ...] = (
         "V_mesh = V, A_mesh(face) = A(face) within 2 %",
         P + "FD_C05_cad_meshes.md",
         ("gmsh with its OpenCASCADE kernel is installed", "the geometry of the file is sound"),
-        ("toporlogy.fem.mesh.cad:cad_mesh", "toporlogy.fem.mesh._cad_worker"),
+        ("toporlogy.fem.mesh.cad:cad_mesh", "toporlogy.fem.mesh.cad_worker"),
         (Evidence(T + "test_cad_meshes.py::test_cm1_volumes_and_areas", "analytic",
                   "volumes of nine solids in curved T10 cells against closed forms, worst relative difference",
                   "1.2e-4", P + "FD_C05_cad_meshes.md",

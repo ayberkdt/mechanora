@@ -2,7 +2,7 @@
 
 Hiçbir iddiada "doğrulandı" alanı yoktur. Durum, zincirden, eldeki kodun özetinden ve son onaylı koşudan her seferinde yeniden türetilir: kod ya da test değiştiyse `stale`, bir halka eksikse ya da test geçmediyse `incomplete`, ikisi de yoksa `grounded`. Yalnız sonuncusu VERIFIED diye yazılır ve yalnız iddianın kapsamı içinde geçerlidir. Yeniden üretim: `python -m toporlogy.configuration.claims --write docs`.
 
-Son onaylı koşu: date 2026-12-27, python 3.11.18, system Linux, numpy 1.26.4, scipy 1.12.0, torch 2.2.2+cu121, neml 1.5.4, commit 564b575; date 2026-12-27, python 3.11.18, system Linux, numpy 1.26.4, scipy 1.12.0, torch 2.2.2+cu121, neml 1.5.4, commit b72429a; date 2026-12-26, python 3.11.18, system Linux, numpy 1.26.4, scipy 1.12.0, torch 2.2.2+cu121, neml 1.5.4, commit 292499e; date 2026-12-26, python 3.11.18, system Linux, numpy 1.26.4, scipy 1.12.0, torch 2.2.2+cu121, neml 1.5.4, commit 2ee7a1a; date 2026-12-26, python 3.11.18, system Linux, numpy 1.26.4, scipy 1.12.0, torch 2.2.2+cu121, neml 1.5.4, commit 86d7655; date 2026-12-26, python 3.11.18, system Linux, numpy 1.26.4, scipy 1.12.0, torch 2.2.2+cu121, neml 1.5.4, commit 6eaf5d0; date 2026-12-26, python 3.11.18, system Linux, numpy 1.26.4, scipy 1.12.0, torch 2.2.2+cu121, neml 1.5.4, commit 2f54e36.
+Son onaylı koşu: date 2026-12-27, python 3.11.18, system Linux, numpy 1.26.4, scipy 1.12.0, torch 2.2.2+cu121, neml 1.5.4, commit 5e85914; date 2026-12-27, python 3.13.18, system Linux, numpy 2.5.5, scipy 1.18.1, torch 2.16.0+cu132, commit 5e85914; date 2026-12-27, python 3.11.18, system Linux, numpy 1.26.4, scipy 1.12.0, torch 2.2.2+cu121, neml 1.5.4, commit 564b575; date 2026-12-27, python 3.11.18, system Linux, numpy 1.26.4, scipy 1.12.0, torch 2.2.2+cu121, neml 1.5.4, commit b72429a; date 2026-12-26, python 3.11.18, system Linux, numpy 1.26.4, scipy 1.12.0, torch 2.2.2+cu121, neml 1.5.4, commit 292499e; date 2026-12-26, python 3.11.18, system Linux, numpy 1.26.4, scipy 1.12.0, torch 2.2.2+cu121, neml 1.5.4, commit 2ee7a1a; date 2026-12-26, python 3.11.18, system Linux, numpy 1.26.4, scipy 1.12.0, torch 2.2.2+cu121, neml 1.5.4, commit 86d7655; date 2026-12-26, python 3.11.18, system Linux, numpy 1.26.4, scipy 1.12.0, torch 2.2.2+cu121, neml 1.5.4, commit 6eaf5d0; date 2026-12-26, python 3.11.18, system Linux, numpy 1.26.4, scipy 1.12.0, torch 2.2.2+cu121, neml 1.5.4, commit 2f54e36.
 
 | İddia | Durum | Ölçülen | Kanıtın türü |
 |:---|:---|:---|:---|
@@ -56,6 +56,8 @@ Son onaylı koşu: date 2026-12-27, python 3.11.18, system Linux, numpy 1.26.4, 
 | [`heat_in_parts`](#heat_in_parts) | VERIFIED in its scope | 18.2536; 2.09; 0.2; 2.5e-7 | analytic, external_solver |
 | [`heat_in_time`](#heat_in_time) | VERIFIED in its scope | 8.8e-8; 0.27; 1.99; 0.13; 4.4e-16; 0.16 | analytic, internal_oracle, external_solver |
 | [`thermal_stress`](#thermal_stress) | VERIFIED in its scope | 8.3e-13; 0.34; 0.30; 0.016; 2.00 | analytic, external_solver |
+| [`part_life`](#part_life) | VERIFIED in its scope | 0; 0; 2.3e-13; 5.6e-6; 0.9895 | external_solver, internal_oracle, analytic |
+| [`cad_meshes`](#cad_meshes) | VERIFIED in its scope | 1.2e-4; 0.98; 0.166 | analytic, internal_oracle |
 
 ## mesh_elements
 
@@ -1033,3 +1035,43 @@ A warm part whose expansion, modulus and yield stress depend on the temperature 
 | `test_thermal_stress.py::test_hq4_calculix` | external_solver | displacements against CalculiX on the same irregular mesh, per cent of the largest | 0.30 | `docs/foundations/prereg/FD_H02_thermal_stress.md` |
 | `test_thermal_stress.py::test_hq10_two_materials` | analytic | curvature of a strip of two materials against beam theory, per cent | 0.016 | `docs/foundations/prereg/FD_H02_thermal_stress.md` |
 | `test_thermal_stress.py::test_hq11_cells_of_different_stiffness` | analytic | order of the error from one stiffness per cell (theory: 2) | 2.00 | `docs/foundations/prereg/FD_H02_thermal_stress.md` |
+
+## part_life
+
+The damage of a programme of loads in an elastic part is that of its load cases added with their factors: the cycles are counted as two published codes count them, and the place and the plane are the worst ones.
+
+**VERIFIED in its scope** (`grounded`)
+
+- **Denklem:** sigma(t) = sum_c f_c(t) sigma_c; D = sum n_i / N(s_i); count(B1 n1 times, ...) = sum (n_b - 1) count(B_b) + count(B1 B2 ...) (`docs/foundations/prereg/FD_F03_life.md`)
+- **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı
+- **Kabuller:** elastic stresses; Miner's rule: the order of the loads does not count; normal stress, or twice the shear stress, of a material plane; a curve from bars in tension; the programme comes again without end
+- **Kod:** `toporlogy.core.fatigue:closed_cycles`, `toporlogy.fem.mesh.life:part_life`, `toporlogy.execution.part_fatigue:worst_life`
+- **Gösterildiği yer:** plane parts in T6 and Q9; stresses without a mesh for shear and for loads out of phase
+- **Göstermediği:** The life of a real part: the curves are invented and no measured life was compared. Effects of the order of the loads, local yielding, cracks that grow, surfaces, welds and heat.
+
+| Test | Tür | Ne karşılaştırılıyor | Sayı | Kayıt |
+|:---|:---|:---|---:|:---|
+| `test_part_life.py::test_lp2_repeated_histories_in_two_other_codes` | external_solver | difference of the counted ranges and means of 300 repeated histories to rainflow and fatpack | 0 | `docs/foundations/prereg/FD_F03_life.md` |
+| `test_part_life.py::test_lp3_blocks_and_a_written_out_programme` | internal_oracle | difference to 300 programmes written out block by block | 0 | `docs/foundations/prereg/FD_F03_life.md` |
+| `test_part_life.py::test_lp5_a_record_against_another_code` | external_solver | damage of a bar under a record of 400 states against fatpack, relative | 2.3e-13 | `docs/foundations/prereg/FD_F03_life.md` |
+| `test_part_life.py::test_lp7_out_of_phase` (3 durum) | analytic | amplitude of the worst plane under tension and shear out of phase, relative | 5.6e-6 | `docs/foundations/prereg/FD_F03_life.md` |
+| `test_part_life.py::test_lp9_finer_cells_and_the_interval` (5 durum) | analytic | life at the edge of a hole over the exact one, finest mesh | 0.9895 | `docs/foundations/prereg/FD_F03_life.md` |
+
+## cad_meshes
+
+The solid of a STEP file is meshed with its volume, its faces, its bodies and its unit, or not at all; cells whose size changes from place to place reach the same estimated error with a sixth of the unknowns.
+
+**VERIFIED in its scope** (`grounded`)
+
+- **Denklem:** V_mesh = V, A_mesh(face) = A(face) within 2 % (`docs/foundations/prereg/FD_C05_cad_meshes.md`)
+- **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı
+- **Kabuller:** gmsh with its OpenCASCADE kernel is installed; the geometry of the file is sound
+- **Kod:** `toporlogy.fem.mesh.cad:cad_mesh`, `toporlogy.fem.mesh.cad_worker`
+- **Gösterildiği yer:** solids of planes, cylinders, cones, spheres and tori; T4 and T10; gmsh 5.0.0
+- **Göstermediği:** Files of other CAD programs, geometry with gaps, free-form surfaces, thin walls with more than one layer.
+
+| Test | Tür | Ne karşılaştırılıyor | Sayı | Kayıt |
+|:---|:---|:---|---:|:---|
+| `test_cad_meshes.py::test_cm1_volumes_and_areas` (9 durum) | analytic | volumes of nine solids in curved T10 cells against closed forms, worst relative difference | 1.2e-4 | `docs/foundations/prereg/FD_C05_cad_meshes.md` |
+| `test_cad_meshes.py::test_cm8_a_hollow_sphere` (1 durum) | analytic | hoop stress at the inside of a hollow sphere against Lame, worst node, per cent | 0.98 | `docs/foundations/prereg/FD_C05_cad_meshes.md` |
+| `test_cad_meshes.py::test_cm7_refinement_with_graded_cells` | internal_oracle | unknowns with graded cells over those with cells of one size, estimated error 3 % | 0.166 | `docs/foundations/prereg/FD_C05_cad_meshes.md` |

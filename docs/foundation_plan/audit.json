@@ -466,7 +466,7 @@
    "missing": "başka bir CAD programının yazdığı STEP dosyası denenmedi; bozuk geometriyi onarma ve ince duvarda istenen sayıda katman yok; gmsh yoksa serbest katılarda hücreler tek boyda",
    "code": [
     "fem/mesh/cad.py:cad_mesh",
-    "fem/mesh/_cad_worker.py:run",
+    "fem/mesh/cad_worker.py:run",
     "fem/mesh/findings.py:one_cell_walls",
     "fem/mesh/planar.py:mesh_outline",
     "fem/mesh/stuffing.py:tetrahedra",

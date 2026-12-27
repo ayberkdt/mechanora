@@ -7,7 +7,7 @@ Status of 27 December 2026. Before, the library could analyse regular grids and 
 | Drawings: lines, arcs, ellipses, splines, holes, regions | `core/drawing.py`, `core/curves.py` | [GA2](prereg/GA2_planar_mesher.md), [GA8](prereg/GA8_curves.md) |
 | Triangles and quadrilaterals inside a drawing | `fem/mesh/planar.py` | [GA2](prereg/GA2_planar_mesher.md) |
 | Solids: pushed up, turned, joined and cut from shapes | `fem/mesh/solid.py`, `stuffing.py`, `creases.py`, `solids.py` | [GA3](prereg/GA3_solid_meshes.md), [GA12](prereg/GA12_shapes_in_files.md) |
-| Solids of STEP files; cells whose size changes from place to place, by gmsh | `fem/mesh/cad.py`, `_cad_worker.py` | [FD_C05](prereg/FD_C05_cad_meshes.md) |
+| Solids of STEP files; cells whose size changes from place to place, by gmsh | `fem/mesh/cad.py`, `cad_worker.py` | [FD_C05](prereg/FD_C05_cad_meshes.md) |
 | Meshes of other programs: gmsh, Abaqus, CalculiX (for VTK: written only) | `fem/mesh/files.py` | [GA1](prereg/GA1_mesh_files.md) |
 | Supports, connections, loads, reference points, bolts | `fem/mesh/model.py`, `mortar.py` | [GA4](prereg/GA4_boundary_conditions.md), [GA13](prereg/GA13_found_by_use.md) |
 | Heat, steady and in time, k(T) and c(T), and its temperatures as a load | `fem/mesh/heat_model.py`, `nonlinear_heat.py` | [GA9](prereg/GA9_heat_and_fields.md), [FD_H01](prereg/FD_H01_heat.md) |

@@ -347,7 +347,7 @@ def test_cm12_without_gmsh(monkeypatch, tmp_path):
     worker = tmp_path / "worker.py"
     worker.write_text("import sys\nsys.exit('import: No module named gmsh')\n")
     monkeypatch.setattr(cad, "__file__", str(tmp_path / "cad.py"))
-    worker.rename(tmp_path / "_cad_worker.py")
+    worker.rename(tmp_path / "cad_worker.py")
     with pytest.raises(NoKernel, match="pip install"):
         cad_solid(tmp_path / "a.step")
     with pytest.raises(ConfigError, match="needs gmsh"):

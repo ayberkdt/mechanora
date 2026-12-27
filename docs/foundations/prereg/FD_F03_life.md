@@ -71,7 +71,7 @@ First run (`docs/olcumler/fd_f03_ilk_kosu.txt`): 52 of 60 passed.
 | LP6 | 5e-13, at the edge | met |
 | LP7 | shear to rounding; out of phase 5.6e-6 at most, all of it from the 720 states; the older search: the same | met after a repair |
 | LP8 | the same place and damage in four programmes; 128 of 400 places had to be looked at; no bound below a damage | met |
-| LP9 | 10.4 % shorter in cells of 0.2 of the radius (stress 1.85 % too large): **missed** (limit 10 %) | missed as registered, strict expected failure. Post hoc: 26, 10, 4 and 1 % with cells of 0.4, 0.2, 0.1 and 0.05, and in these and a very coarse mesh (50 % off) the exact life lies between what the page calls least and most |
+| LP9 | 10.4 % shorter in cells of 0.2 of the radius (stress 1.85 % too large): **missed** (limit 10 %) | missed as registered, strict expected failure. Post hoc: 26, 10, 4 and 1 % (0.9895 of the exact life) with cells of 0.4, 0.2, 0.1 and 0.05, and in these and a very coarse mesh (50 % off) the exact life lies between what the page calls least and most |
 | LP10 to LP14 | as said; metres 5e-12 | met |
 
 **Time.** A lug of 10 180 nodes (T10) with two cases and five states: the life adds less than the scatter of two runs of the solution (23 to 27 s). 20 000 random places under 14 states: 1.1 s.

@@ -119,7 +119,7 @@ G2 · **PARTIAL → EXISTING_VERIFIED** · önkoşul: C01, C02
 - **Eksik:** başka bir CAD programının yazdığı STEP dosyası denenmedi; bozuk geometriyi onarma ve ince duvarda istenen sayıda katman yok; gmsh yoksa serbest katılarda hücreler tek boyda.
 - **Bu programda:** CAD programından çıkan STEP dosyası doğrudan parça olabiliyor: gmsh ayrı süreçte okuyor ve ağı kuruyor, yüzeyler numarası ve adıyla geliyor, gövdeler bölge oluyor. Dokuz katının hacmi en çok 1,2e-4, yüzey alanı 6e-4. İncelme artık katılarda da yere göre: aynı hata altıda bir bilinmeyenle. Tek hücre kalınlığındaki duvar söyleniyor; yüzeyi ya da hacmi eksik ağ reddediliyor. Karar: PASS.
 - Dilim: [FD_C05_cad_meshes](../foundations/prereg/FD_C05_cad_meshes.md)
-- Kod: `fem/mesh/cad.py:cad_mesh`, `fem/mesh/_cad_worker.py:run`, `fem/mesh/findings.py:one_cell_walls`, `fem/mesh/planar.py:mesh_outline`, `fem/mesh/stuffing.py:tetrahedra`, `fem/mesh/files.py:read_mesh`, `fem/mesh/quality.py`
+- Kod: `fem/mesh/cad.py:cad_mesh`, `fem/mesh/cad_worker.py:run`, `fem/mesh/findings.py:one_cell_walls`, `fem/mesh/planar.py:mesh_outline`, `fem/mesh/stuffing.py:tetrahedra`, `fem/mesh/files.py:read_mesh`, `fem/mesh/quality.py`
 - Test: `test_cad_meshes.py`, `test_planar_mesher.py`, `test_solid_meshes.py`, `test_mesh_files.py`, `test_found_by_use.py`
 - İddia: `cad_meshes`, `drawn_meshes`, `filled_solids`
 - Eski dilimler: GA1, GA2, GA3, GA8, GA12

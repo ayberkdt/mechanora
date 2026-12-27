@@ -9,6 +9,25 @@
    "scipy": "1.12.0",
    "torch": "2.2.2+cu121",
    "neml": "1.5.4",
+   "commit": "5e85914"
+  },
+  {
+   "date": "2026-12-27",
+   "python": "3.13.18",
+   "system": "Linux",
+   "numpy": "2.5.5",
+   "scipy": "1.18.1",
+   "torch": "2.16.0+cu132",
+   "commit": "5e85914"
+  },
+  {
+   "date": "2026-12-27",
+   "python": "3.11.18",
+   "system": "Linux",
+   "numpy": "1.26.4",
+   "scipy": "1.12.0",
+   "torch": "2.2.2+cu121",
+   "neml": "1.5.4",
    "commit": "564b575"
   },
   {
@@ -3543,6 +3562,161 @@
    ],
    "scope": "Q9, T6, T10; plane parts, a body of revolution, one solid; histories with alpha(T) only",
    "not_shown": "Creep and other laws that act over time in a hot part; a Poisson's ratio that changes; a measured part.",
+   "sources": [],
+   "gaps": [],
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
+  },
+  {
+   "id": "part_life",
+   "statement": "The damage of a programme of loads in an elastic part is that of its load cases added with their factors: the cycles are counted as two published codes count them, and the place and the plane are the worst ones.",
+   "equation": "sigma(t) = sum_c f_c(t) sigma_c; D = sum n_i / N(s_i); count(B1 n1 times, ...) = sum (n_b - 1) count(B_b) + count(B1 B2 ...)",
+   "written_in": "docs/foundations/prereg/FD_F03_life.md",
+   "assumptions": [
+    "elastic stresses",
+    "Miner's rule: the order of the loads does not count",
+    "normal stress, or twice the shear stress, of a material plane; a curve from bars in tension",
+    "the programme comes again without end"
+   ],
+   "code": [
+    "toporlogy.core.fatigue:closed_cycles",
+    "toporlogy.fem.mesh.life:part_life",
+    "toporlogy.execution.part_fatigue:worst_life"
+   ],
+   "evidence": [
+    {
+     "test": "tests/toporlogy/test_part_life.py::test_lp2_repeated_histories_in_two_other_codes",
+     "kind": "external_solver",
+     "shows": "difference of the counted ranges and means of 300 repeated histories to rainflow and fatpack",
+     "number": "0",
+     "record": "docs/foundations/prereg/FD_F03_life.md",
+     "cases": [],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_part_life.py::test_lp3_blocks_and_a_written_out_programme",
+     "kind": "internal_oracle",
+     "shows": "difference to 300 programmes written out block by block",
+     "number": "0",
+     "record": "docs/foundations/prereg/FD_F03_life.md",
+     "cases": [],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_part_life.py::test_lp5_a_record_against_another_code",
+     "kind": "external_solver",
+     "shows": "damage of a bar under a record of 400 states against fatpack, relative",
+     "number": "2.3e-13",
+     "record": "docs/foundations/prereg/FD_F03_life.md",
+     "cases": [],
+     "study": "",
+     "shares": [
+      "the stress of the bar is ours"
+     ]
+    },
+    {
+     "test": "tests/toporlogy/test_part_life.py::test_lp7_out_of_phase",
+     "kind": "analytic",
+     "shows": "amplitude of the worst plane under tension and shear out of phase, relative",
+     "number": "5.6e-6",
+     "record": "docs/foundations/prereg/FD_F03_life.md",
+     "cases": [
+      "100.0-80.0",
+      "100.0-40.0",
+      "60.0-90.0"
+     ],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_part_life.py::test_lp9_finer_cells_and_the_interval",
+     "kind": "analytic",
+     "shows": "life at the edge of a hole over the exact one, finest mesh",
+     "number": "0.9895",
+     "record": "docs/foundations/prereg/FD_F03_life.md",
+     "cases": [
+      "1.0-45-2.0-1.0",
+      "0.4-20-1.0-0.3",
+      "0.2-10-1.0-0.12",
+      "0.1-5-1.0-0.05",
+      "0.05-2.5-1.0-0.02"
+     ],
+     "study": "",
+     "shares": null
+    }
+   ],
+   "scope": "plane parts in T6 and Q9; stresses without a mesh for shear and for loads out of phase",
+   "not_shown": "The life of a real part: the curves are invented and no measured life was compared. Effects of the order of the loads, local yielding, cracks that grow, surfaces, welds and heat.",
+   "sources": [],
+   "gaps": [],
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
+  },
+  {
+   "id": "cad_meshes",
+   "statement": "The solid of a STEP file is meshed with its volume, its faces, its bodies and its unit, or not at all; cells whose size changes from place to place reach the same estimated error with a sixth of the unknowns.",
+   "equation": "V_mesh = V, A_mesh(face) = A(face) within 2 %",
+   "written_in": "docs/foundations/prereg/FD_C05_cad_meshes.md",
+   "assumptions": [
+    "gmsh with its OpenCASCADE kernel is installed",
+    "the geometry of the file is sound"
+   ],
+   "code": [
+    "toporlogy.fem.mesh.cad:cad_mesh",
+    "toporlogy.fem.mesh.cad_worker"
+   ],
+   "evidence": [
+    {
+     "test": "tests/toporlogy/test_cad_meshes.py::test_cm1_volumes_and_areas",
+     "kind": "analytic",
+     "shows": "volumes of nine solids in curved T10 cells against closed forms, worst relative difference",
+     "number": "1.2e-4",
+     "record": "docs/foundations/prereg/FD_C05_cad_meshes.md",
+     "cases": [
+      "cylinder",
+      "plate",
+      "holed",
+      "octant",
+      "frustum",
+      "torus",
+      "rib",
+      "sheet",
+      "pinned"
+     ],
+     "study": "",
+     "shares": [
+      "gmsh wrote the files that gmsh reads"
+     ]
+    },
+    {
+     "test": "tests/toporlogy/test_cad_meshes.py::test_cm8_a_hollow_sphere",
+     "kind": "analytic",
+     "shows": "hoop stress at the inside of a hollow sphere against Lame, worst node, per cent",
+     "number": "0.98",
+     "record": "docs/foundations/prereg/FD_C05_cad_meshes.md",
+     "cases": [
+      "1.0-limits1"
+     ],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_cad_meshes.py::test_cm7_refinement_with_graded_cells",
+     "kind": "internal_oracle",
+     "shows": "unknowns with graded cells over those with cells of one size, estimated error 3 %",
+     "number": "0.166",
+     "record": "docs/foundations/prereg/FD_C05_cad_meshes.md",
+     "cases": [],
+     "study": "",
+     "shares": null
+    }
+   ],
+   "scope": "solids of planes, cylinders, cones, spheres and tori; T4 and T10; gmsh 5.0.0",
+   "not_shown": "Files of other CAD programs, geometry with gaps, free-form surfaces, thin walls with more than one layer.",
    "sources": [],
    "gaps": [],
    "state": "grounded",

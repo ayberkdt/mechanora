@@ -83,7 +83,7 @@ def _ask(request: Mapping[str, Any], folder: Path, wait: float) -> dict[str, Any
     q, a = folder / "request.json", folder / "answer.json"
     q.write_text(json.dumps(request), encoding="utf-8")
     try:
-        r = subprocess.run([sys.executable, str(Path(__file__).with_name("_cad_worker.py")),  # noqa: S603 - ours
+        r = subprocess.run([sys.executable, str(Path(__file__).with_name("cad_worker.py")),  # noqa: S603 - ours
                             str(q), str(a)], capture_output=True, text=True, timeout=wait, cwd=folder)
     except subprocess.TimeoutExpired as e:
         raise MeshingError(f"gmsh did not finish within {wait:.0f} s; larger cells help") from e
