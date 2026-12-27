@@ -1,0 +1,36 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.core_crack_growth_growth_law",
+ "summary": "``rate`` at the range ``at``, slope ``m``, measured between the ranges ``of``; the rest: module notes.",
+ "implementations": [
+  {
+   "symbol": "toporlogy.core.crack_growth.GrowthLaw.range_at_zero"
+  },
+  {
+   "symbol": "toporlogy.core.crack_growth.GrowthLaw.ends"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-PARIS-ERDOGAN-1963",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "the equations as they are written everywhere; reading: no record"
+  },
+  {
+   "reference_id": "REF-WALKER-1970",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "the equations as they are written everywhere; reading: no record"
+  },
+  {
+   "reference_id": "REF-FORMAN-KEARNEY-1967",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "the equations as they are written everywhere; reading: no record"
+  }
+ ]
+}

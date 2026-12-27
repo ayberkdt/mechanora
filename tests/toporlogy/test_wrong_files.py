@@ -164,6 +164,21 @@ loads: [{type: traction, where: top, value: [0, 10]}]
 results: [{crack: slit, name: K}]
 limits: [{crack: slit, upper: 20 MPa*m^0.5, safety: 1.5, cases: [load]}]
 """,
+    "growth": """
+units: {length: mm, force: N}
+part: {type: drawing, outline: {type: rectangle, lo: [0, 0], hi: [60, 60]}, lines: {slit: [[0, 30], [12, 30]]}}
+plane: stress
+thickness: 2
+mesh: {size: 14, near: {slit: 2}}
+material: {E: 7.0e4, nu: 0.3, yield: 300, growth: {rate: 1.0e-4 mm, at: 316, m: 3, range: [150, 1500], gamma: 0.6, threshold: 60, toughness: 2000, forman: true, source: mine}}
+cracks: {slit: {face: slit}}
+supports: [{type: fixed, where: bottom}]
+loads: {pull: [{type: traction, where: top, value: [0, 60]}], side: [{type: traction, where: right, value: [1, 0]}]}
+fatigue: {duty: {blocks: [{cycles: 100, loads: {pull: [0.2, 1], side: [0, 0.1]}}, {loads: {pull: [0, 1.3]}}]}}
+growth: {slow: {crack: slit, programme: duty, until: 12, step: 6, retardation: {exponent: 1.3, yield: 300, zone: 0.3}}}
+limits: [{growth: slow, lower: 10, safety: 2}]
+output: {folder: runs, vtu: false, report: false}
+""",
     "welded": """
 units: {length: mm, force: N}
 part: {type: extruded, outline: {type: rectangle, lo: [0, 0], hi: [60, 40]}, layers: [{height: 2, name: root}, {height: 2, name: cap}]}

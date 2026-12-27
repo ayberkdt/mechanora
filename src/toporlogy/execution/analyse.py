@@ -214,7 +214,7 @@ def rests_on(a: Analysis, iterative: bool = False) -> list[dict[str, Any]]:
            "estimated_error": bool(a.spec["loads"]) and a.spec["history"] is None, "large_models": iterative,
            "error_of_a_goal": a.spec["solve"]["goal"] is not None, "error_beyond_yield": a.spec["history"] is not None,
            "thin_cells": any(p.mesh["thin"] for p in a.parts),
-           "stress_intensities": bool(a.spec["cracks"]),
+           "stress_intensities": bool(a.spec["cracks"]), "crack_growth": bool(a.spec["growth"]),
            "vibration_of_parts": bool(a.spec["response"]) or bool(a.spec["modes"]) and a.is_elastic,
            "interface_transfer": any(c["type"] == "tie" for c in a.spec["connections"]),
            "parts_that_touch": any(c["type"] == "contact" for c in a.spec["connections"]),
@@ -228,7 +228,8 @@ def rests_on(a: Analysis, iterative: bool = False) -> list[dict[str, Any]]:
            "heat_in_parts": a.spec["heat"] is not None,
            "heat_in_time": a.spec["heat"] is not None and (a.spec["heat"]["time"] is not None or any(
                isinstance(m["k"], Mapping) for m in a.spec["materials"].values())),
-           "part_life": bool(a.spec["fatigue"]), "nearly_incompressible": a.holds_volume,
+           "part_life": any(q["kind"] == "life" for q in a.spec["limits"]) or bool(a.spec["fatigue"]) and not a.spec[
+               "growth"], "nearly_incompressible": a.holds_volume,
            "thermal_stress": any(isinstance(m[k], Mapping) for m in a.spec["materials"].values()
                                  for k in ("E", "alpha", "yield")),
            "history_newton": a.spec["history"] is not None,

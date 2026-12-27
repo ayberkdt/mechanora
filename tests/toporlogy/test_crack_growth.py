@@ -14,7 +14,6 @@ from toporlogy.execution.analyse import describe, run_analysis
 from toporlogy.execution.part_growth import cycles_in_order
 from toporlogy.fem.mesh.crack_front import stress_intensities
 from toporlogy.fem.mesh.life import LoadProgramme
-from toporlogy.fem.mesh.model import ModelError
 
 LAW = GrowthLaw(1e-4, 10.0, 3.0, (1.0, 100.0))
 S = 20.0
@@ -76,13 +75,17 @@ def test_cg4_small_cycles_that_wake_up():
     assert g.life == pytest.approx(want, rel=2e-3)
 
 
-def test_cg5_one_overload():
+@pytest.mark.parametrize("cycles", [pytest.param(False, marks=pytest.mark.xfail(strict=True, reason=(
+    "missed as registered: 306.95 cycles for 306.06 of the closed integral, 2.9e-3 where 1e-3 was asked; cycles are not a continuous flow, "
+    "which costs p/2 ln(R/r) = 0.90 of them (FD_F06)"))), True])
+def test_cg5_one_overload(cycles):
+    """``cycles``: the closed form with the next term of the sum over single cycles."""
     k, o, p, n = 15.0, 30.0, 1.3, 200000.0
     w = Retardation(p, 300.0)
     r, R, rate, first = float(w.reach(k)), float(w.reach(o)), float(LAW(0.0, k)), float(LAW(0.0, o))
     delay = (R ** (p + 1.0) - r ** (p + 1.0)) / ((p + 1.0) * r ** p) / rate
     g = grow(lambda a: [(1.0, np.array([[0.0, o]])), (n, np.array([[0.0, k]]))], LAW, 0.0, 0.1, w)
-    want = 1.0 + delay + (0.1 - first - (R - r)) / rate
+    want = 1.0 + delay + (0.1 - first - (R - r)) / rate + (0.5 * p * math.log(R / r) if cycles else 0.0)
     print("CG5", delay, (R - r) / rate, g.life * (n + 1.0), want)
     assert g.life * (n + 1.0) == pytest.approx(want, rel=1e-3) and delay > 3.0 * (R - r) / rate
 
@@ -159,7 +162,7 @@ def test_cg7_cg8_through_a_plate():
 
 
 def whole(line, **more):
-    r = changed(HALF, part__outline__lo=[-B, 0], part__lines__flaw=line, **more)
+    r = changed(HALF, **{"part__outline__lo": [-B, 0], "part__lines__flaw": line, **more})
     r["supports"] = [{"type": "fixed", "where": {"x": "min", "y": "min"}}, {"type": "fixed", "where": {"x": "max", "y": "min"}, "components": "y"}]
     return r
 
@@ -245,7 +248,7 @@ def test_cg13_overloads_do_not_pass_a_limit():
 def test_cg13_refusals():
     side = [{"type": "traction", "where": "top", "value": ["40 MPa", 0]}, {"type": "traction", "where": "bottom", "value": ["-40 MPa", 0]}]
     both = whole([[-5, 150], [5, 150]], loads__side=side, fatigue__go__blocks=[{"cycles": 10, "loads": {"pull": [0, 1, 0, 0], "side": [0, 0, 0, 1]}}])
-    with pytest.raises(ModelError, match="degrees apart"):
+    with pytest.raises(ConfigError, match="growth.slow: the states of the programme pull .* degrees apart"):
         go(both)
     for bad, says in (
             (changed(HALF, growth__slow__crack="flow"), 'no crack "flow"'), (changed(HALF, growth__slow__programme="stop"), 'no programme "stop"'),
@@ -262,6 +265,6 @@ def test_cg13_refusals():
         go(arc)
     for wrong in ({"rate": 0.0}, {"gamma": 1.5}, {"of": (3.0, 2.0)}, {"threshold": 200.0}):
         with pytest.raises(ValueError):
-            GrowthLaw(**{**{"rate": 1e-4, "at": 10.0, "m": 3.0, "of": (1.0, 100.0)}, **wrong})
+            GrowthLaw(**{"rate": 1e-4, "at": 10.0, "m": 3.0, "of": (1.0, 100.0), **wrong})
     with pytest.raises(ValueError, match="to a larger one"):
         grow(always(0.0, 1.0), LAW, 2.0, 1.0)

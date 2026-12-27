@@ -1,0 +1,147 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.1.1, pluggy-1.6.0 -- /home/claude/venv/bin/python
+hypothesis profile 'default'
+toporlogy git a977d92183a7a2de029518901e05edb746a1553b | python 3.13.18 | numpy 2.5.3 | scipy 1.18.1 | torch 2.16.0+cu132 (cuda False) | Linux x86_64
+optional: pypardiso 0.4.7, gmsh -, pyvista 0.49.3, vtk 9.7.3, numba 0.68.1, neml -, pyfe3d 0.12.3, ngsolve -, ykn - | PARDISO: True (ok)
+rootdir: /home/claude/toporlogy
+configfile: pyproject.toml
+plugins: timeout-2.4.0, xdist-3.9.0, hypothesis-6.179.0, platformdirs-4.13.5, anyio-4.15.1
+timeout: 900.0s
+timeout method: signal
+timeout func_only: False
+collecting ... collected 22 items
+
+tests/toporlogy/test_crack_growth.py::test_cg1_constant_k[law0-0.0-0.0008] PASSED
+tests/toporlogy/test_crack_growth.py::test_cg1_constant_k[law1-10.0-0.00028284271247461907] PASSED
+tests/toporlogy/test_crack_growth.py::test_cg1_constant_k[law2-5.0-0.0007500000000000001] PASSED
+tests/toporlogy/test_crack_growth.py::test_cg2_a_large_plate[2.0] CG2 2.0 3.552713678800501e-15
+PASSED
+tests/toporlogy/test_crack_growth.py::test_cg2_a_large_plate[3.0] CG2 3.0 -1.1102230246251565e-15
+PASSED
+tests/toporlogy/test_crack_growth.py::test_cg2_a_large_plate[4.5] CG2 4.5 -1.4432899320127035e-15
+PASSED
+tests/toporlogy/test_crack_growth.py::test_cg3_a_programme_written_out CG3 0.021441628635300285 0.021441628635300285 15.0 15.0
+PASSED
+tests/toporlogy/test_crack_growth.py::test_cg4_small_cycles_that_wake_up CG4 1.1190581936148891 0.0002583191193470391
+PASSED
+tests/toporlogy/test_crack_growth.py::test_cg5_one_overload CG5 23.836300155172925 7.073553026306461 306.946767816623 306.05904342516277
+FAILED
+tests/toporlogy/test_crack_growth.py::test_cg6_overloads_against_every_cycle[50] CG6 50 17.09224870193377 17.098039215686274 -0.00033866536855242657 16.0359061660428 879
+PASSED
+tests/toporlogy/test_crack_growth.py::test_cg6_overloads_against_every_cycle[500] CG6 500 1.8539135663908684 1.8542914171656686 -0.0002037709775832841 1.8308711764379584 478
+PASSED
+tests/toporlogy/test_crack_growth.py::test_cg7_cg8_through_a_plate CG7 1 26 119.60649468336312 0.0050632573009654624 0.002461639491799339 0.024721452945937198 0.005031431966791915
+CG7 2 14 119.61754444054793 0.005156109323574576 0.002461639491799339 0.025609921809704665 0.005031431966791915
+CG7 5 6 119.68445559902868 0.00571836931681724 0.002461639491799339 0.004959938978462733 0.005031431966791915
+PASSED
+tests/toporlogy/test_crack_growth.py::test_cg9_two_tips CG9 119.61754444054793 119.58968681413573 2 [-29.99999913744107, 150.00019679223178] [29.998465064322332, 150.00024590857373]
+PASSED
+tests/toporlogy/test_crack_growth.py::test_cg10_it_finds_its_way[30] FAILED
+tests/toporlogy/test_crack_growth.py::test_cg10_it_finds_its_way[45] FAILED
+tests/toporlogy/test_crack_growth.py::test_cg10_it_finds_its_way[60] FAILED
+tests/toporlogy/test_crack_growth.py::test_cg11_an_arc[30] CG11 30 [ 0.00200843 -0.00587898] 0.2991881403052766 [0.13463466 0.17951288 0.22439111 0.26926933] 0.0003820510035796179
+CG11 30 [ 0.00267433 -0.00390846] 0.224394767092892 [0.10097765 0.13463686 0.16829608 0.20195529] 0.0006873537858522462
+PASSED
+tests/toporlogy/test_crack_growth.py::test_cg11_an_arc[60] CG11 60 [0.00394539 0.00348953] 0.29990213968597457 [0.13495596 0.17994128 0.2249266  0.26991193] 0.0003340565122843808
+CG11 60 [0.00218006 0.00469798] 0.22493029290935332 [0.10121863 0.13495818 0.16869772 0.20243726] 0.0002642292758288051
+PASSED
+tests/toporlogy/test_crack_growth.py::test_cg12_taken_up_again CG12 94.62798677241204 24.987191697537902 119.61754444054793 -1.977946135789388e-05
+PASSED
+tests/toporlogy/test_crack_growth.py::test_cg13_how_it_ends CG13 31.075392116980854 25.031496183290802 [('PASS', ''), ('UNVERIFIED', 'between 118 programmes without the effect of overloads and inside the data of the law, and 122 at most'), ('FAIL', '')] 118.24898793224003 120.23147346729237 122.25595810500067 [{'length': 5.0, 'rounds': 0.0, 'what': 'begins'}, {'length': 31.075392116980854, 'rounds': 120.23147346729237, 'what': 'reaches the toughness'}]
+CG13 ['life', 'least', 'most'] PASS ['load case             displacement   von Mises  spread   error  place of the stress', 'pull                       0.25167      174.23   41.4%    1.2%  5.193, 150.2', 'crack flaw under go: without end programmes to a length at which no cycle grows it (at least without end, at most without end)', 'PASS: growth of crack flaw, in programmes [go] without end against 1e+06', 'taken for granted: calculated, holds: small_displacements, linear_elastic; for you to judge: quasi_static, rigid_supports, stress_free_start, plane_state, isotropic_stiffness', 'evidence: 0 of 7 claims behind this calculation were confirmed with this code; NOT VERIFIED: mesh_elements, part_analysis, estimated_error, stress_intensities, drawn_meshes, public_benchmarks, part_life (toporlogy evidence NAME)']
+PASSED
+tests/toporlogy/test_crack_growth.py::test_cg13_overloads_do_not_pass_a_limit CG13 2284.6942059236126 12809.842753751243 2241.220005854064 2241.220005854064 UNVERIFIED between 2.24e+03 programmes without the effect of overloads and inside the data of the law, and 1.53e+04 at most
+PASSED
+tests/toporlogy/test_crack_growth.py::test_cg13_refusals FAILED
+
+=================================== FAILURES ===================================
+____________________________ test_cg5_one_overload _____________________________
+tests/toporlogy/test_crack_growth.py:87: in test_cg5_one_overload
+    assert g.life * (n + 1.0) == pytest.approx(want, rel=1e-3) and delay > 3.0 * (R - r) / rate
+E   assert (306.946767816623 == 306.05904342516277 ± 0.306059
+E
+E     comparison failed
+E     Obtained: 306.946767816623
+E     Expected: 306.05904342516277 ± 0.306059)
+________________________ test_cg10_it_finds_its_way[30] ________________________
+tests/toporlogy/test_crack_growth.py:179: in test_cg10_it_finds_its_way
+    r = whole([(-d + [0, 150]).tolist(), (d + [0, 150]).tolist()], growth__slow__until=12, part__outline__lo=[-150, 0], part__outline__hi=[150, 300])
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/toporlogy/test_crack_growth.py:162: in whole
+    r = changed(HALF, part__outline__lo=[-B, 0], part__lines__flaw=line, **more)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: tests.toporlogy.test_crack_growth.changed() got multiple values for keyword argument 'part__outline__lo'
+________________________ test_cg10_it_finds_its_way[45] ________________________
+tests/toporlogy/test_crack_growth.py:179: in test_cg10_it_finds_its_way
+    r = whole([(-d + [0, 150]).tolist(), (d + [0, 150]).tolist()], growth__slow__until=12, part__outline__lo=[-150, 0], part__outline__hi=[150, 300])
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/toporlogy/test_crack_growth.py:162: in whole
+    r = changed(HALF, part__outline__lo=[-B, 0], part__lines__flaw=line, **more)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: tests.toporlogy.test_crack_growth.changed() got multiple values for keyword argument 'part__outline__lo'
+________________________ test_cg10_it_finds_its_way[60] ________________________
+tests/toporlogy/test_crack_growth.py:179: in test_cg10_it_finds_its_way
+    r = whole([(-d + [0, 150]).tolist(), (d + [0, 150]).tolist()], growth__slow__until=12, part__outline__lo=[-150, 0], part__outline__hi=[150, 300])
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/toporlogy/test_crack_growth.py:162: in whole
+    r = changed(HALF, part__outline__lo=[-B, 0], part__lines__flaw=line, **more)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: tests.toporlogy.test_crack_growth.changed() got multiple values for keyword argument 'part__outline__lo'
+______________________________ test_cg13_refusals ______________________________
+src/toporlogy/execution/analyse.py:1392: in _with_places
+    yield
+/usr/local/lib/python3.13/contextlib.py:85: in inner
+    return func(*args, **kwds)
+           ^^^^^^^^^^^^^^^^^^^
+src/toporlogy/execution/analyse.py:1466: in run_analysis
+    return Outcome(a, solution, model, adapted, f, U, time.perf_counter() - t0, buckled, crooked, shaken, masses, say)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/execution/analyse.py:272: in __init__
+    self.summary = self._summary()
+                   ^^^^^^^^^^^^^^^
+src/toporlogy/execution/analyse.py:629: in _summary
+    out["growth"] = [self.growth(name) for name in a.spec["growth"]]
+                     ^^^^^^^^^^^^^^^^^
+src/toporlogy/execution/analyse.py:503: in growth
+    self.grown[name] = crack_growth(self.analysis, name, self.say)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/execution/part_growth.py:255: in crack_growth
+    path, i = _walk(a, q, p, law_of, say)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/toporlogy/execution/part_growth.py:205: in _walk
+    turn, k = _turned(K, F)
+              ^^^^^^^^^^^^^
+src/toporlogy/execution/part_growth.py:156: in _turned
+    raise ModelError(f"the states of the programme pull the crack in directions that are "
+E   toporlogy.fem.mesh.model.ModelError: the states of the programme pull the crack in directions that are 65 degrees apart; how it grows then is not known
+
+The above exception was the direct cause of the following exception:
+tests/toporlogy/test_crack_growth.py:249: in test_cg13_refusals
+    go(both)
+tests/toporlogy/test_crack_growth.py:137: in go
+    return run_analysis(read_analysis(raw, folder)).summary
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.13/contextlib.py:84: in inner
+    with self._recreate_cm():
+         ^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.13/contextlib.py:162: in __exit__
+    self.gen.throw(value)
+src/toporlogy/execution/analyse.py:1401: in _with_places
+    raise ConfigError(str(e), "loads") from e
+E   toporlogy.configuration.registry.ConfigError: loads: the states of the programme pull the crack in directions that are 65 degrees apart; how it grows then is not known
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix NOT VERIFIED  no test of this backend was selected
+ngsolve  NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+FAILED tests/toporlogy/test_crack_growth.py::test_cg5_one_overload - assert (...
+FAILED tests/toporlogy/test_crack_growth.py::test_cg10_it_finds_its_way[30]
+FAILED tests/toporlogy/test_crack_growth.py::test_cg10_it_finds_its_way[45]
+FAILED tests/toporlogy/test_crack_growth.py::test_cg10_it_finds_its_way[60]
+FAILED tests/toporlogy/test_crack_growth.py::test_cg13_refusals - toporlogy.c...
+======================== 5 failed, 17 passed in 23.97s =========================

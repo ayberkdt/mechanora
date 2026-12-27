@@ -224,6 +224,32 @@ def _fatigue(o: Outcome, r: Mapping[str, Any]) -> Iterator[_Row]:
     yield "programme_repeats", OPEN, f"{len(told)} programme(s)"
 
 
+def _growth(o: Outcome, r: Mapping[str, Any]) -> Iterator[_Row]:
+    told, asked = r.get("growth", ()), o.analysis.spec["growth"]
+    if not told:
+        return
+    yield "crack_is_long", OPEN, ", ".join(f"crack {t['crack']} begins with {t['first']:.4g}" for t in told)
+    yield "law_of_this_sheet", OPEN, "; ".join(
+        f"crack {t['crack']}: K = {t['steps'][0]['K']:.4g} at the beginning, {t['steps'][-1]['K']:.4g} at the last step"
+        for t in told)
+    many = [t["name"] for t in told if t["kinds of cycles"] > 1 and asked[t["name"]]["retardation"] is None]
+    if many:
+        yield "cycles_grow_alone", OPEN, f"cycles of more than one size in {', '.join(many)}"
+    slowed = [t["name"] for t in told if asked[t["name"]]["retardation"] is not None]
+    if slowed:
+        yield "overload_slows_in_its_zone", OPEN, ", ".join(slowed) + ": no limit is passed because of it"
+    for t in told:
+        if t["without a yield stress"] or not t["events"]:
+            continue
+        end = next((e for e in t["events"] if "plastic zone" in e["what"]), None)
+        yield "small_scale_yielding", HOLDS if end is None else BROKEN, (
+            f"crack {t['crack']}: up to its last length" if end is None else
+            f"crack {t['crack']}: not from a length of {end['length']:.4g} on, after {end['rounds']:.4g} of "
+            f"{t['events'][-1]['rounds']:.4g} programmes")
+    if all(q["name"] != "programme_repeats" for q in r.get("assumptions", ())) and "fatigue" not in r:
+        yield "programme_repeats", OPEN, f"{len(told)} programme(s)"
+
+
 def assumed(o: Outcome, r: Mapping[str, Any]) -> list[dict[str, Any]]:
     """The assumptions of an analysis (module notes): name, sentence, state, what was looked at, what happens
     otherwise. ``r``: its summary up to the findings."""
@@ -238,7 +264,7 @@ def assumed(o: Outcome, r: Mapping[str, Any]) -> list[dict[str, Any]]:
     elif o.analysis.is_elastic:
         rows += [q for q in _part(o, r) if q[0] != "stress_free_start"]
         rows.append(next(iter(_material(o, r))))
-    rows += [*_vibration(o, r), *_heat(o, r), *_fatigue(o, r)]
+    rows += [*_vibration(o, r), *_heat(o, r), *_fatigue(o, r), *_growth(o, r)]
     reasons = o.analysis.spec["assumptions"]
     return [{"name": name, "says": ASSUMPTIONS[name].says, "state": ACCEPTED if name in reasons and state != HOLDS
              else state, "looked at": told, "reason": reasons.get(name, ""), "otherwise": ASSUMPTIONS[name].otherwise}

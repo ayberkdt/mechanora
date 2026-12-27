@@ -266,6 +266,9 @@ limits: [{stress: von_mises, upper: 240 MPa, safety: 1.2, where: fillet}, {displ
 - **Thin walls that give way.** Thin cells follow a shell through large turns and yielding, over its largest load and
   back. The part may start as crooked as a table or a scan says and with the stresses that a weld left in it; the result
   says how much of them could be in balance, and where another path begins that the calculation did not follow.
+- **A crack that grows.** `growth: {slow: {crack: flaw, programme: flight}}` makes a crack in a drawing longer step by
+  step, with a new mesh each time, along the way that it finds itself, and says after how many programmes the part
+  breaks: by the law of the material, by its data alone, with and without the effect of overloads.
 - **Cracks.** A line in a drawing, or the face between two regions, is opened as a crack (`cracks`). K_I, K_II and K_III
   come at the tip or along a front of any shape, from several rings around it that have to agree, and a limit compares
   them with the toughness, unless the faces press on each other or too much of the part yields.
@@ -285,7 +288,7 @@ limits: [{stress: von_mises, upper: 240 MPa, safety: 1.2, where: fillet}, {displ
   number above -1 and below 0.5`. `analyse FILE --check` stops after the mesh; `analyse --keys load` shows what a load
   can be.
 
-33 files to start from, among them six of NAFEMS benchmarks, and a table of every key:
+34 files to start from, among them six of NAFEMS benchmarks, and a table of every key:
 [`examples/analysis/`](examples/analysis/README.md). From Python: `toporlogy.fem.mesh`. What was built for this in
 which order, against which registered limits and with which misses: [`docs/foundation_plan/`](docs/foundation_plan/README.md).
 

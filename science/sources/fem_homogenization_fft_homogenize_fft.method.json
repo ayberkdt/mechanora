@@ -1,7 +1,7 @@
 {
  "schema_version": "1.3",
  "method_id": "toporlogy.sources.fem_homogenization_fft_homogenize_fft",
- "summary": "Effective stiffness of the periodic cell with element moduli ``E`` (array of the shape of the grid, > 0) and one Poisson's ratio (or one unit-modulus elasticity ``D``). ``cases``: unit strains to solv",
+ "summary": "Effective stiffness of the periodic cell with element moduli ``E`` (array of the shape of the grid, > 0) and one Poisson's ratio (or one unit-modulus elasticity ``D``; or several, (p, k, k), and the n",
  "implementations": [
   {
    "symbol": "toporlogy.fem.homogenization_fft.homogenize_fft"

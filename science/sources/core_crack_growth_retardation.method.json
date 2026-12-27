@@ -1,0 +1,19 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.core_crack_growth_retardation",
+ "summary": "Wheeler's exponent ``p``, the yield stress ``flow`` and ``zone``, the plastic zone over (K_max/σ_y)²: 1/π in plane stress and 1/(3π) in plane strain (twice Irwin's radius). An exponent belongs to the ",
+ "implementations": [
+  {
+   "symbol": "toporlogy.core.crack_growth.Retardation.reach"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-WHEELER-1972",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "the equation as everyone writes it; not read; reading: not read"
+  }
+ ]
+}

@@ -760,7 +760,8 @@ def _growth(t: Mapping[str, Any]) -> str:
     c = t.get("curve")
     chart = "" if c is None else _curve("Length of the crack", "programmes", c["rounds"], c["length"], zero=False)
     events = [[_n(e["rounds"]), _n(e["length"]), _e(e["what"])] for e in t["events"]]
-    steps = [[_n(s["grown"]), _at(s["at"]), f"{s['turn']:.1f}°", _n(s["K"]), f"{100 * s['uncertainty']:.1f} %",
+    steps = [[_n(s["grown"]), _at(s["at"]), f"{round(s['turn'], 1) + 0.0:.1f}°", _n(s["K"]),
+              f"{100 * s['uncertainty']:.1f} %",
               "–" if s["rounds"] is None else _n(s["rounds"])] for s in t["steps"]]
     text = ("<p class=dim>Every line of the lower table is a mesh of its own with the crack one piece longer. K: the "
             "largest one of the programme, for the direction that the crack takes there. At least: without the effect "

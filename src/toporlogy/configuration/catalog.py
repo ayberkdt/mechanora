@@ -2248,6 +2248,33 @@ _BENCHMARK_ROWS: tuple[tuple[str, ...], ...] = (
         '1e-7 (measured 3.6e-10)',
         'fast',
     ),
+    (
+        'crack_through_a_plate',
+        'analytic',
+        'test_crack_growth.py::test_cg7_cg8_through_a_plate',
+        'programmes until a crack in the middle of a plate has grown from 5 to 30 mm',
+        "integral over Feddersen's K with Tada's correction",
+        '1 % (measured 0.5 %)',
+        'fast',
+    ),
+    (
+        'crack_that_turns',
+        'analytic',
+        'test_crack_growth.py::test_cg10_it_finds_its_way',
+        'first turn of a crack at 30, 45 and 60 degrees to the load',
+        'largest hoop stress',
+        '0.5 degrees (measured 0.03)',
+        'fast',
+    ),
+    (
+        'arc_crack',
+        'analytic',
+        'test_crack_growth.py::test_cg11_an_arc',
+        'K_I and K_II of an arc under pull from all sides',
+        'closed form',
+        '1 %, 2 % (measured 0.39, 0.59 %)',
+        'fast',
+    ),
 )
 BENCHMARKS: tuple[Benchmark, ...] = tuple(Benchmark(r[0], r[1], T + r[2], *r[3:])
                                           for r in _BENCHMARK_ROWS)

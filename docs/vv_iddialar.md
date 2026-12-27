@@ -53,8 +53,11 @@ Son onaylı koşu: date 2026-12-27, python 3.11.18, system Linux, numpy 1.26.4, 
 | [`error_beyond_yield`](#error_beyond_yield) | NOT VERIFIED | 0.91; 0.75; 3.96 | analytic, internal_oracle |
 | [`thin_cells`](#thin_cells) | NOT VERIFIED | 0.9906; 0.9884; 0.76; 22.60 | analytic, published, external_solver |
 | [`layered_walls`](#layered_walls) | NOT VERIFIED | 0.9842; 3.8; 2.9e-7 | analytic, external_solver |
-| [`stress_intensities`](#stress_intensities) | NOT VERIFIED | 4.5; 0.9915; 0.994 | analytic, published, internal_oracle |
+| [`stress_intensities`](#stress_intensities) | NOT VERIFIED | 4.5; 0.9915; 0.994; 0.59 | analytic, published, internal_oracle |
+| [`crack_growth`](#crack_growth) | NOT VERIFIED | +0.57; 53.11; -3.4e-4 | analytic, internal_oracle |
 | [`vibration_of_parts`](#vibration_of_parts) | NOT VERIFIED | 7e-5; 0.77; 2e-6; 0.98 | external_solver, analytic, internal_oracle |
+| [`effective_cells`](#effective_cells) | NOT VERIFIED | 1.0e-13; 6.5e-14; 2.000006; 5e-14 | analytic, internal_oracle |
+| [`numbers_that_scatter`](#numbers_that_scatter) | NOT VERIFIED | 0.1238; 5.2; 39 | analytic, internal_oracle |
 | [`order_and_budget`](#order_and_budget) | NOT VERIFIED | 0.991; 1.091; 0.041 | analytic, published |
 | [`parts_that_touch`](#parts_that_touch) | NOT VERIFIED | 0.43; 1.29; 1.8e-7; 0.641 | analytic, external_solver |
 | [`bolts_keep_their_length`](#bolts_keep_their_length) | NOT VERIFIED | 4.2e-7; 5.0e-8; 104.9 | analytic, external_solver |
@@ -62,7 +65,7 @@ Son onaylı koşu: date 2026-12-27, python 3.11.18, system Linux, numpy 1.26.4, 
 | [`interface_transfer`](#interface_transfer) | NOT VERIFIED | 2.97; 4e-15; 3e-13 | analytic, internal_oracle |
 | [`walls_that_turn_far`](#walls_that_turn_far) | NOT VERIFIED | 0.9987; 1.17; 0.14; 1.1547 | published, external_solver, analytic |
 | [`stresses_before_the_loads`](#stresses_before_the_loads) | NOT VERIFIED | 1.5e-8; 224.3 | analytic, external_solver |
-| [`large_models`](#large_models) | NOT VERIFIED | 1e-11; 2e-11; 18; 8.0e-15; 3.0e-14 | external_solver, internal_oracle |
+| [`large_models`](#large_models) | NOT VERIFIED | 1e-11; 7.4e-10; 3.6e-10; 18; 8.0e-15; 3.0e-14 | external_solver, internal_oracle |
 | [`directional_yield`](#directional_yield) | VERIFIED in its scope | 1.2e-11; 0.9984; 5.3e-16 | analytic, internal_oracle |
 | [`state_on_another_mesh`](#state_on_another_mesh) | NOT VERIFIED | 1.2e-10; 0.18 | analytic, internal_oracle |
 | [`first_terms_of_large_displacements`](#first_terms_of_large_displacements) | NOT VERIFIED | 2.9e-08; 0.05924; 0.2221 | gradient, analytic |
@@ -996,22 +999,42 @@ Walls of layers with directions of their own have the deflections and frequencie
 
 ## stress_intensities
 
-K_I, K_II and K_III at the tip or along the front of a plane crack in an elastic part follow from an integral over a tube around it, for a front of any shape.
+K_I, K_II and K_III at the tip or along the front of a crack in an elastic part follow from an integral over a tube around it, for a front of any shape.
 
-**NOT VERIFIED** (`incomplete`): no confirmed run of toporlogy.fem.mesh.crack_front; no result of tests/toporlogy/test_crack_front.py::test_cf3_a_round_crack[tension]; no result of tests/toporlogy/test_crack_front.py::test_cf3_a_round_crack[pressure]; no result of tests/toporlogy/test_crack_front.py::test_cf3_a_round_crack[shear]; no result of tests/toporlogy/test_crack_front.py::test_cf5_an_edge_crack_from_a_file; no result of tests/toporlogy/test_crack_front.py::test_cf4_the_energy_of_a_growing_crack
+**NOT VERIFIED** (`incomplete`): no confirmed run of toporlogy.fem.mesh.crack_front; no result of tests/toporlogy/test_crack_front.py::test_cf3_a_round_crack[tension]; no result of tests/toporlogy/test_crack_front.py::test_cf3_a_round_crack[pressure]; no result of tests/toporlogy/test_crack_front.py::test_cf3_a_round_crack[shear]; no result of tests/toporlogy/test_crack_front.py::test_cf5_an_edge_crack_from_a_file; no result of tests/toporlogy/test_crack_front.py::test_cf4_the_energy_of_a_growing_crack; no result of tests/toporlogy/test_crack_growth.py::test_cg11_an_arc[30]; no result of tests/toporlogy/test_crack_growth.py::test_cg11_an_arc[60]
 
 - **Denklem:** K = E' I / (2 L), I = integral((s_ij ua_i,k + sa_ij u_i,k - s:ea delta_kj) q_k,j + sa_ij,j u_i,k q_k) - the same over the faces of the crack and the ends of the front (`docs/foundations/prereg/FD_F05_cracks.md`)
 - **Kaynak:** J. R. Rice (1968), not read; C. F. Shih, B. Moran, T. Nakamura (1986), abstract only; H. Tada, P. C. Paris, G. R. Irwin (2000), no record; M. Y. He, J. W. Hutchinson (2000), parts read
 - **Kabuller:** The part moves so little that equilibrium can be written for its shape as drawn. (`small_displacements`) The material is linear elastic. (`linear_elastic`) The stiffness is the same in all directions. (`isotropic_stiffness`) The faces of the crack do not press on each other. (`closed_faces_are_free`)
 - **Kod:** `toporlogy.fem.mesh.crack_front:stress_intensities`, `toporlogy.fem.mesh.crack_front:open_crack`, `toporlogy.fem.mesh.crack_front:crack_fronts`
-- **Gösterildiği yer:** plane cracks in one isotropic material, T6 and T10 cells of a fifth of the crack or less
-- **Göstermediği:** The numbers go up and down by a few per cent from node to node of a front. Cracks between two materials, contact of the faces, temperature and weight inside the tube are refused. No measured K was compared, and no crack grows.
+- **Gösterildiği yer:** plane cracks in solids and any lines in the plane, in one isotropic material, T6 and T10 cells of a fifth of the crack or less
+- **Göstermediği:** The numbers go up and down by a few per cent from node to node of a front. Cracks between two materials, contact of the faces, temperature and weight inside the tube are refused. No measured K was compared.
 
 | Test | Tür | Ne karşılaştırılıyor | Sayı | Kayıt |
 |:---|:---|:---|---:|:---|
 | `test_crack_front.py::test_cf3_a_round_crack` (3 durum) | analytic | largest error of K_I, K_II, K_III along a round crack under tension, pressure and shear, per cent of the largest K | 4.5 | `docs/foundations/prereg/FD_F05_cracks.md` |
 | `test_crack_front.py::test_cf5_an_edge_crack_from_a_file` | published | K_I of an edge crack over the polynomial of the handbooks | 0.9915 | `docs/foundations/prereg/FD_F05_cracks.md` |
 | `test_crack_front.py::test_cf4_the_energy_of_a_growing_crack` | internal_oracle | J along the front over the energy that a longer crack sets free | 0.994 | `docs/foundations/prereg/FD_F05_cracks.md` |
+| `test_crack_growth.py::test_cg11_an_arc` (2 durum) | analytic | largest error of K_II of an arc in the plane under pull from all sides, per cent | 0.59 | `docs/foundations/prereg/FD_F06_crack_growth.md` |
+
+## crack_growth
+
+A crack in the plane that is lengthened mesh by mesh goes the way of the largest hoop stress, and takes as many rounds of a programme of loads as the law of its material says.
+
+**NOT VERIFIED** (`incomplete`): no confirmed run of toporlogy.core.crack_growth; no confirmed run of toporlogy.execution.part_growth; no confirmed run of toporlogy.fem.mesh.crack_front; no result of tests/toporlogy/test_crack_growth.py::test_cg7_cg8_through_a_plate; no result of tests/toporlogy/test_crack_growth.py::test_cg10_it_finds_its_way[30]; no result of tests/toporlogy/test_crack_growth.py::test_cg10_it_finds_its_way[45]; no result of tests/toporlogy/test_crack_growth.py::test_cg10_it_finds_its_way[60]; no result of tests/toporlogy/test_crack_growth.py::test_cg6_overloads_against_every_cycle[50]; no result of tests/toporlogy/test_crack_growth.py::test_cg6_overloads_against_every_cycle[500]
+
+- **Denklem:** da/dN = rate (K_max (1 - R)^g / at)^m; N = integral da / sum over the cycles; tan(turn/2) = -2 K_II / (K_I + sqrt(K_I^2 + 8 K_II^2)); after an overload times (r/(z - a))^p (`docs/foundations/prereg/FD_F06_crack_growth.md`)
+- **Kaynak:** P. Paris, F. Erdogan (1963), no record; K. Walker (1970), no record; O. E. Wheeler (1972), not read; F. Erdogan, G. C. Sih (1963), not read
+- **Kabuller:** The metal yields only in a zone around the tip of the crack that is small against the crack and the material around it. (`small_scale_yielding`) The faces of the crack do not press on each other. (`closed_faces_are_free`) The crack is long beside the grains of the metal, as those were with which its law was measured. (`crack_is_long`) The law of crack growth was measured on this metal, with this thickness, temperature and environment. (`law_of_this_sheet`) Every cycle grows the crack as if the ones before it had not been there. (`cycles_grow_alone`)
+- **Kod:** `toporlogy.core.crack_growth`, `toporlogy.execution.part_growth`, `toporlogy.fem.mesh.crack_front`
+- **Gösterildiği yer:** cracks in the plane, laws of Paris, Walker and Forman, programmes with one or several load cases, Wheeler's overloads
+- **Göstermediği:** How a real metal grows its cracks: no measured curve was compared, and the scatter of the law is not in the number. Fronts in solids do not grow. Closure before K = 0 and short cracks are not in the law.
+
+| Test | Tür | Ne karşılaştırılıyor | Sayı | Kayıt |
+|:---|:---|:---|---:|:---|
+| `test_crack_growth.py::test_cg7_cg8_through_a_plate` | analytic | programmes from 5 to 30 mm in a plate of 100 mm against the closed integral, per cent | +0.57 | `docs/foundations/prereg/FD_F06_crack_growth.md` |
+| `test_crack_growth.py::test_cg10_it_finds_its_way` (3 durum) | analytic | first turn of a crack at 45 degrees to the load, 53.13 degrees in theory | 53.11 | `docs/foundations/prereg/FD_F06_crack_growth.md` |
+| `test_crack_growth.py::test_cg6_overloads_against_every_cycle` (2 durum) | internal_oracle | programmes with overloads against a loop over every cycle, relative | -3.4e-4 | `docs/foundations/prereg/FD_F06_crack_growth.md` |
 
 ## vibration_of_parts
 
@@ -1032,6 +1055,45 @@ Modes and frequency responses of parts and frames with ties, points, masses and 
 | `test_common_dynamics.py::test_vr9_a_plate_of_thin_cells` | analytic | largest difference of five frequencies of a thin plate from the theory, per cent | 0.77 | `docs/foundations/prereg/FD_D01_common_dynamics.md` |
 | `test_common_dynamics.py::test_vr2_a_beam_under_tension` | analytic | buckling load of a beam from the load at which its lowest frequency vanishes, relative | 2e-6 | `docs/foundations/prereg/FD_D01_common_dynamics.md` |
 | `test_common_dynamics.py::test_vr5_two_forces_two_places` | internal_oracle | six modes and a static answer against direct solutions, per cent of the largest response | 0.98 | `docs/foundations/prereg/FD_D01_common_dynamics.md` |
+
+## effective_cells
+
+Stiffness, thermal expansion and conductivity of a periodic cell of several materials are those of the discrete cell, by finite elements on a mesh and by iteration in Fourier space.
+
+**NOT VERIFIED** (`incomplete`): no confirmed run of toporlogy.fem.rve; no confirmed run of toporlogy.fem.homogenization_fft; no confirmed run of toporlogy.fem.mesh.homogenization; no result of tests/toporlogy/test_rve.py::test_rv2_layers[fft]; no result of tests/toporlogy/test_rve.py::test_rv2_layers[mesh]; no result of tests/toporlogy/test_rve.py::test_rv6_levin[shape0]; no result of tests/toporlogy/test_rve.py::test_rv6_levin[shape1]; no result of tests/toporlogy/test_rve.py::test_rv8_a_checkerboard; no result of tests/toporlogy/test_rve.py::test_rv3_rv4_two_solvers[shape0]; no result of tests/toporlogy/test_rve.py::test_rv3_rv4_two_solvers[shape1]
+
+- **Denklem:** C* = <eps(u_i) : C : eps(u_j)>, C* alpha* = <sigma_i : alpha>, k* = <grad T_i . k grad T_j> (`docs/foundations/prereg/FD_M08_effective_cells.md`)
+- **Kaynak:** Z. Hashin, S. Shtrikman (1963), not read
+- **Kabuller:** The material is linear elastic. (`linear_elastic`) The statement is about the cell with its mesh. (`discrete_cell`)
+- **Kod:** `toporlogy.fem.rve`, `toporlogy.fem.homogenization_fft`, `toporlogy.fem.mesh.homogenization`
+- **Gösterildiği yer:** phases with contrasts up to 200, in the plane (plane stress) and in space
+- **Göstermediği:** Strength and yielding of a cell. How large a cell of a real material must be; small cells scatter less than they should. No measured composite was compared.
+
+| Test | Tür | Ne karşılaştırılıyor | Sayı | Kayıt |
+|:---|:---|:---|---:|:---|
+| `test_rve.py::test_rv2_layers` (2 durum) | analytic | expansion of a laminate of three phases against the closed form, relative | 1.0e-13 | `docs/foundations/prereg/FD_M08_effective_cells.md` |
+| `test_rve.py::test_rv6_levin` (2 durum) | analytic | expansion of two phases at random against Levin's relation, relative | 6.5e-14 | `docs/foundations/prereg/FD_M08_effective_cells.md` |
+| `test_rve.py::test_rv8_a_checkerboard` | analytic | conductivity of a checkerboard, 2 in theory | 2.000006 | `docs/foundations/prereg/FD_M08_effective_cells.md` |
+| `test_rve.py::test_rv3_rv4_two_solvers` (2 durum) | internal_oracle | stiffness in Fourier space against the mesh, relative | 5e-14 | `docs/foundations/prereg/FD_M08_effective_cells.md` |
+
+## numbers_that_scatter
+
+Scatter that is stated for the numbers of a file, or read from a table of specimens, is carried through the part correctly, and the share of draws that miss a limit comes with its interval.
+
+**NOT VERIFIED** (`incomplete`): no confirmed run of toporlogy.execution.part_scatter; no confirmed run of toporlogy.configuration.scatter_section; no confirmed run of toporlogy.optimization.uq; no result of tests/toporlogy/test_part_scatter.py::test_up2_up3_correlated_logarithms; no result of tests/toporlogy/test_part_scatter.py::test_up5_the_next_specimen[5]; no result of tests/toporlogy/test_part_scatter.py::test_up5_the_next_specimen[12]; no result of tests/toporlogy/test_part_scatter.py::test_up7_from_tests_to_a_part
+
+- **Denklem:** x = mean + L z sqrt(nu/chi2), S (1 + 1/n), nu = n - d for a table; P(miss) by Clopper-Pearson (`docs/foundations/prereg/FD_V06_scatter.md`)
+- **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı
+- **Kabuller:** The points of a test scatter independently of each other. (`independent_scatter`) Stress and strain are the same everywhere in a specimen. (`even_specimens`)
+- **Kod:** `toporlogy.execution.part_scatter:study_scatter`, `toporlogy.configuration.scatter_section:Specimens`, `toporlogy.optimization.uq:ParameterSpace`
+- **Gösterildiği yer:** independent draws; normal, lognormal and uniform numbers and tables of specimens
+- **Göstermediği:** The distributions are statements of the file, and none was measured. Rare events need many draws; one in a thousand needs 3688 without a miss.
+
+| Test | Tür | Ne karşılaştırılıyor | Sayı | Kayıt |
+|:---|:---|:---|---:|:---|
+| `test_part_scatter.py::test_up2_up3_correlated_logarithms` | analytic | deviation of the logarithm of a stress from two correlated numbers, 0.1198 in theory | 0.1238 | `docs/foundations/prereg/FD_V06_scatter.md` |
+| `test_part_scatter.py::test_up5_the_next_specimen` (2 durum) | analytic | next specimen above the 95 % quantile from a table of five, per cent | 5.2 | `docs/foundations/prereg/FD_V06_scatter.md` |
+| `test_part_scatter.py::test_up7_from_tests_to_a_part` | internal_oracle | laboratories of 40 whose interval holds the force of a part that was not tested | 39 | `docs/foundations/prereg/FD_V06_scatter.md` |
 
 ## order_and_budget
 
@@ -1171,7 +1233,7 @@ A part starts from the balanced stress field that is nearest to the given one, a
 
 The multigrid solver for general meshes gives the displacements and frequencies of the direct solvers, with a number of iterations that hardly grows with the size.
 
-**NOT VERIFIED** (`stale`): toporlogy.fem.mesh.matrix_free is not the code of the confirmed run
+**NOT VERIFIED** (`stale`): toporlogy.fem.mesh.iterative is not the code of the confirmed run; toporlogy.fem.mesh.matrix_free is not the code of the confirmed run; no result of tests/toporlogy/test_ladder.py::test_ld1_ld2_ld6_two_solvers[4-T10]; no result of tests/toporlogy/test_ladder.py::test_ld1_ld2_ld6_two_solvers[12-H8]
 
 - **Denklem:** conjugate gradients with smoothed aggregation on the rigid motions, quadratic cells over their linear ones (`docs/foundations/prereg/GA6_multigrid.md`)
 - **Kaynak:** P. Vaněk, J. Mandel, M. Brezina (1996), abstract only; A. V. Knyazev (2001), not read
@@ -1183,7 +1245,8 @@ The multigrid solver for general meshes gives the displacements and frequencies 
 | Test | Tür | Ne karşılaştırılıyor | Sayı | Kayıt |
 |:---|:---|:---|---:|:---|
 | `test_multigrid.py::test_mg2_same_as_direct` (7 durum) | external_solver | displacements against a direct solution (SuperLU), relative | 1e-11 | `docs/foundations/prereg/GA6_multigrid.md` |
-| `test_multigrid.py::test_mg7_natural_frequencies` (2 durum) | external_solver | frequencies against Lanczos with a factorization (ARPACK), relative | 2e-11 | `docs/foundations/prereg/GA6_multigrid.md` |
+| `test_multigrid.py::test_mg7_natural_frequencies` (2 durum) | external_solver | frequencies against Lanczos with a factorization (ARPACK), relative | 7.4e-10 | `docs/foundations/prereg/FD_S06_ladder.md` |
+| `test_ladder.py::test_ld1_ld2_ld6_two_solvers` (2 durum) | external_solver | work of the load of a block with cubes 1000 times as stiff against a direct solution, relative | 3.6e-10 | `docs/foundations/prereg/FD_S06_ladder.md` |
 | `test_multigrid.py::test_mg3_iterations_do_not_grow` (2 durum) | internal_oracle | iterations for a block of 980 100 unknowns; 17 for 209 088 | 18 | `docs/foundations/prereg/GA6_multigrid.md` |
 | `test_matrix_free.py::test_mf1_products` (18 durum) | internal_oracle | products worked out cell by cell against the assembled matrix, relative | 8.0e-15 | `docs/foundations/prereg/FD_S03_matrix_free.md` |
 | `test_matrix_free.py::test_mf3_the_level_is_the_condensed_matrix` (8 durum) | internal_oracle | condensed products of eight models with ties, points, bolts and oblique supports, relative | 3.0e-14 | `docs/foundations/prereg/FD_S03_matrix_free.md` |

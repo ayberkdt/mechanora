@@ -1214,8 +1214,8 @@ CLAIMS: tuple[Claim, ...] = (
         (Source("pagano_1970", "values quoted by others"),)),
     Claim(
         "stress_intensities",
-        "K_I, K_II and K_III at the tip or along the front of a plane crack in an elastic part follow from an integral "
-        "over a tube around it, for a front of any shape.",
+        "K_I, K_II and K_III at the tip or along the front of a crack in an elastic part follow from an integral over "
+        "a tube around it, for a front of any shape.",
         "K = E' I / (2 L), I = integral((s_ij ua_i,k + sa_ij u_i,k - s:ea delta_kj) q_k,j + sa_ij,j u_i,k q_k) - the "
         "same over the faces of the crack and the ends of the front",
         P + "FD_F05_cracks.md",
@@ -1229,12 +1229,38 @@ CLAIMS: tuple[Claim, ...] = (
                   "K_I of an edge crack over the polynomial of the handbooks", "0.9915", P + "FD_F05_cracks.md"),
          Evidence(T + "test_crack_front.py::test_cf4_the_energy_of_a_growing_crack", "internal_oracle",
                   "J along the front over the energy that a longer crack sets free", "0.994",
-                  P + "FD_F05_cracks.md")),
-        "plane cracks in one isotropic material, T6 and T10 cells of a fifth of the crack or less",
+                  P + "FD_F05_cracks.md"),
+         Evidence(T + "test_crack_growth.py::test_cg11_an_arc", "analytic",
+                  "largest error of K_II of an arc in the plane under pull from all sides, per cent", "0.59",
+                  P + "FD_F06_crack_growth.md", ("30", "60"))),
+        "plane cracks in solids and any lines in the plane, in one isotropic material, T6 and T10 cells of a fifth of "
+        "the crack or less",
         "The numbers go up and down by a few per cent from node to node of a front. Cracks between two materials, "
-        "contact of the faces, temperature and weight inside the tube are refused. No measured K was compared, and no "
-        "crack grows.",
+        "contact of the faces, temperature and weight inside the tube are refused. No measured K was compared.",
         (Source("rice_1968"), Source("shih_1986"), Source("tada_paris_irwin_2000"), Source("he_hutchinson_2000"))),
+    Claim(
+        "crack_growth",
+        "A crack in the plane that is lengthened mesh by mesh goes the way of the largest hoop stress, and takes as "
+        "many rounds of a programme of loads as the law of its material says.",
+        "da/dN = rate (K_max (1 - R)^g / at)^m; N = integral da / sum over the cycles; tan(turn/2) = -2 K_II / (K_I + "
+        "sqrt(K_I^2 + 8 K_II^2)); after an overload times (r/(z - a))^p",
+        P + "FD_F06_crack_growth.md",
+        ("small_scale_yielding", "closed_faces_are_free", "crack_is_long", "law_of_this_sheet", "cycles_grow_alone"),
+        ("toporlogy.core.crack_growth", "toporlogy.execution.part_growth", "toporlogy.fem.mesh.crack_front"),
+        (Evidence(T + "test_crack_growth.py::test_cg7_cg8_through_a_plate", "analytic",
+                  "programmes from 5 to 30 mm in a plate of 100 mm against the closed integral, per cent", "+0.57",
+                  P + "FD_F06_crack_growth.md"),
+         Evidence(T + "test_crack_growth.py::test_cg10_it_finds_its_way", "analytic",
+                  "first turn of a crack at 45 degrees to the load, 53.13 degrees in theory", "53.11",
+                  P + "FD_F06_crack_growth.md", ("30", "45", "60")),
+         Evidence(T + "test_crack_growth.py::test_cg6_overloads_against_every_cycle", "internal_oracle",
+                  "programmes with overloads against a loop over every cycle, relative", "-3.4e-4",
+                  P + "FD_F06_crack_growth.md", ("50", "500"))),
+        "cracks in the plane, laws of Paris, Walker and Forman, programmes with one or several load cases, Wheeler's "
+        "overloads",
+        "How a real metal grows its cracks: no measured curve was compared, and the scatter of the law is not in the "
+        "number. Fronts in solids do not grow. Closure before K = 0 and short cracks are not in the law.",
+        (Source("paris_erdogan_1963"), Source("walker_1970"), Source("wheeler_1972"), Source("erdogan_sih_1963"))),
     Claim(
         "vibration_of_parts",
         "Modes and frequency responses of parts and frames with ties, points, masses and loads that act all the time, "

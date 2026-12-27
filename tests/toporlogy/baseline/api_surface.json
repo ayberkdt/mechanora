@@ -2096,6 +2096,15 @@
    "class": "Formula"
   }
  },
+ "toporlogy.configuration.growth_section": {
+  "GROWTH": "<dict>",
+  "GROWTH_LAW": "<dict>",
+  "RETARDATION": "<dict>",
+  "growth_law": "growth_law(q)",
+  "read_growth": "read_growth(raw,out,errors)",
+  "read_growth_law": "read_growth_law(value,path,errors)",
+  "retardation": "retardation(q,flow,plane)"
+ },
  "toporlogy.configuration.helpers": {
   "Applied": {
    "attrs": [
@@ -2351,6 +2360,26 @@
   "set_path": "set_path(d,key,value,flag)",
   "suggest": "suggest(word,options)",
   "sweep_combinations": "sweep_combinations(sweep)"
+ },
+ "toporlogy.configuration.scatter_section": {
+  "SCATTER": "<dict>",
+  "SCATTER_TABLE": "<dict>",
+  "Scatter": {
+   "attrs": [
+    "draw",
+    "places",
+    "specimens"
+   ],
+   "class": "Scatter"
+  },
+  "Specimens": {
+   "attrs": [
+    "draw"
+   ],
+   "class": "Specimens"
+  },
+  "put": "put(raw,place,value)",
+  "read_scatter": "read_scatter(value,raw,folder,errors)"
  },
  "toporlogy.configuration.schema": {
   "NO_LOAD_PHYSICS": "<tuple>",
@@ -2795,6 +2824,39 @@
   "settled": "settled(g,slope,x,tol)",
   "small_strain_history_evaluate": "small_strain_history_evaluate(model,kin,committed,request)",
   "svk_energy_torch": "svk_energy_torch(D6)"
+ },
+ "toporlogy.core.crack_growth": {
+  "CycleGroup": "<GenericAlias>",
+  "GrowthCurve": {
+   "attrs": [
+    "life",
+    "passes"
+   ],
+   "class": "GrowthCurve"
+  },
+  "GrowthLaw": {
+   "attrs": [
+    "ends",
+    "forman",
+    "gamma",
+    "inside",
+    "range_at_zero",
+    "source",
+    "threshold",
+    "toughness"
+   ],
+   "class": "GrowthLaw"
+  },
+  "Retardation": {
+   "attrs": [
+    "reach",
+    "zone"
+   ],
+   "class": "Retardation"
+  },
+  "grow": "grow(cycles,law,start,end,after,panels,change,most)",
+  "kinked": "kinked(K1,K2,turn)",
+  "turn_of_the_crack": "turn_of_the_crack(K1,K2)"
  },
  "toporlogy.core.creep": {
   "ArrheniusFactor": {
@@ -5062,6 +5124,7 @@
     "displacement_values",
     "failure",
     "fields",
+    "growth",
     "heat",
     "heat_history",
     "heat_states",
@@ -5080,7 +5143,7 @@
    ],
    "class": "Outcome"
   },
-  "analyse": "analyse(file,out,say,meshes)",
+  "analyse": "analyse(file,out,say,meshes,scatter)",
   "check": "check(file,say)",
   "describe": "describe(r)",
   "failure_index": "failure_index(s,kind,plane,nu,tension,compression)",
@@ -5228,6 +5291,14 @@
   "pyfe3d_frame": "pyfe3d_frame(frame)",
   "scikit_fem_elasticity": "scikit_fem_elasticity(mesh,D,body,held,around)"
  },
+ "toporlogy.execution.ladder": {
+  "COLUMNS": "<tuple>",
+  "ladder_table": "ladder_table(record)",
+  "run_ladder": "run_ladder(sizes,elements,methods,modes,modes_up_to,say,how)",
+  "run_step": "run_step(k,element,method,contrast,tolerance,modes,memory,timeout)",
+  "steps_for": "steps_for(wanted,element)",
+  "write_ladder": "write_ladder(record,path)"
+ },
  "toporlogy.execution.mesh_study": {
   "StudiedMeshes": {
    "attrs": [
@@ -5237,13 +5308,32 @@
    "class": "StudiedMeshes"
   },
   "coarser": "coarser(raw,factor)",
-  "study_meshes": "study_meshes(a,meshes,say)"
+  "study_meshes": "study_meshes(a,meshes,say,drawn)"
  },
  "toporlogy.execution.part_fatigue": {
   "FLOWS": "<float>",
   "life_findings": "life_findings(t,yields,flows)",
   "life_limit": "life_limit(t,q,grows)",
   "worst_life": "worst_life(o,name,index)"
+ },
+ "toporlogy.execution.part_growth": {
+  "APART": "<float>",
+  "crack_growth": "crack_growth(a,name,say)",
+  "cycles_in_order": "cycles_in_order(p)",
+  "describe_growth": "describe_growth(t)",
+  "growth_findings": "growth_findings(t)",
+  "growth_limit": "growth_limit(t,q)"
+ },
+ "toporlogy.execution.part_scatter": {
+  "ScatterStudy": {
+   "attrs": [],
+   "class": "ScatterStudy"
+  },
+  "describe_scatter": "describe_scatter(t)",
+  "draws_needed": "draws_needed(probability,level)",
+  "partial_ranks": "partial_ranks(X,y)",
+  "shares_of_the_input": "shares_of_the_input(s,fine)",
+  "study_scatter": "study_scatter(a,say)"
  },
  "toporlogy.execution.record": {
   "Recorder": {
@@ -5913,10 +6003,12 @@
  },
  "toporlogy.fem.homogenization_fft": {
   "FFTHomogenized": {
-   "attrs": [],
+   "attrs": [
+    "fields"
+   ],
    "class": "FFTHomogenized"
   },
-  "homogenize_fft": "homogenize_fft(E,nu,D,cases,rtol,max_iter)"
+  "homogenize_fft": "homogenize_fft(E,nu,D,cases,rtol,max_iter,phase,keep)"
  },
  "toporlogy.fem.imperfect": {
   "ImperfectStructure": {
@@ -6149,6 +6241,7 @@
     "facet_geometry",
     "factorization",
     "factorize",
+    "forget",
     "free_strain",
     "geom",
     "mass",
@@ -6198,6 +6291,7 @@
     "factorization",
     "factorize",
     "flux",
+    "forget",
     "geom",
     "pattern",
     "pieces",
@@ -6800,6 +6894,13 @@
   "split_mesh": "split_mesh(mesh,axis,value,tol)"
  },
  "toporlogy.fem.mesh.iterative": {
+  "MeshMultigrid": {
+   "attrs": [
+    "setup_s",
+    "solve"
+   ],
+   "class": "MeshMultigrid"
+  },
   "linear_level": "linear_level(mesh,keep,follow)",
   "modes_with_multigrid": "modes_with_multigrid(mesh,K,M,masters,follow,modes,n,shift,rtol,rounds)",
   "solve_with_multigrid": "solve_with_multigrid(mesh,K,F,masters,follow,modes,rtol,degree,max_iterations)",
@@ -7401,6 +7502,7 @@
     "facet_geometry",
     "factorization",
     "factorize",
+    "forget",
     "free_strain",
     "geom",
     "mass",
@@ -7433,6 +7535,7 @@
     "factorization",
     "factorize",
     "flux",
+    "forget",
     "geom",
     "pattern",
     "pieces",
@@ -8039,6 +8142,39 @@
    ],
    "class": "RotatingStructure"
   }
+ },
+ "toporlogy.fem.rve": {
+  "CellPhase": {
+   "attrs": [
+    "D",
+    "E",
+    "alpha",
+    "expansion",
+    "k",
+    "matrix",
+    "nu"
+   ],
+   "class": "CellPhase"
+  },
+  "Effective": {
+   "attrs": [],
+   "class": "Effective"
+  },
+  "MaterialCell": {
+   "attrs": [
+    "dim",
+    "fractions",
+    "shape",
+    "volumes",
+    "voxels"
+   ],
+   "class": "MaterialCell"
+  },
+  "effective": "effective(cell,way,bc,rtol)",
+  "nearest_isotropic": "nearest_isotropic(C)",
+  "random_discs": "random_discs(n,fraction,radius,seed,dim,tries)",
+  "size_sweep": "size_sweep(make,sizes,draws,take,way,bounds)",
+  "two_phase_bounds": "two_phase_bounds(a,b,share,dim)"
  },
  "toporlogy.fem.shell": {
   "DRILL": "<float>",
@@ -10392,6 +10528,7 @@
     "joint_check",
     "names",
     "nominal",
+    "of_fit",
     "sample",
     "transform"
    ],

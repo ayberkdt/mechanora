@@ -13,7 +13,7 @@
    "locator": null,
    "review": "pending",
    "relation": "background",
-   "note": "locally optimal block preconditioned conjugate gradients, SciPy's implementation; reading: not read"
+   "note": "the preconditioned residual as new direction; here the whole subspace is kept up to a size and not three blocks of it, because that form stopped at an error of 1e-7 to 1e-4; reading: not read"
   }
  ]
 }

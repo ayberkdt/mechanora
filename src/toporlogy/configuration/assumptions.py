@@ -276,6 +276,22 @@ ASSUMPTIONS: Mapping[str, Assumption] = _register(
      "The faces of the crack do not press on each other.", "condition",
      "A crack under pressure closes; its faces carry the load, and K_I < 0 of a calculation without contact has no "
      "meaning."),
+    ("crack_is_long",
+     "The crack is long beside the grains of the metal, as those were with which its law was measured.", "condition",
+     "Short cracks grow faster than the law says, and also below its threshold."),
+    ("law_of_this_sheet",
+     "The law of crack growth was measured on this metal, with this thickness, temperature and environment.",
+     "condition",
+     "Growth differs by a factor of two between tests of one plate, and by more between thicknesses, batches, and dry "
+     "and wet air."),
+    ("cycles_grow_alone",
+     "Every cycle grows the crack as if the ones before it had not been there.", "hypothesis",
+     "An overload slows the crack for a while, a compression after it takes that away. Without an entry "
+     "`retardation` neither is calculated."),
+    ("overload_slows_in_its_zone",
+     "An overload slows the crack inside its plastic zone, by the ratio of the zones to a power (Wheeler).",
+     "hypothesis",
+     "The power belongs to one metal and one kind of programme; compressions after the overload are not in it."),
     ("pure_opening",
      "The crack opens and does not slide.", "condition",
      "With sliding the energy that the crack needs is another one, usually larger."),
@@ -443,6 +459,7 @@ ASSUMPTIONS: Mapping[str, Assumption] = _register(
     dead_loads=(T + "test_assumptions.py::test_as5_a_ring_in_water",),
     small_scale_yielding=(T + "test_crack_front.py::test_cf8_units_and_refusals",),
     closed_faces_are_free=(T + "test_crack_front.py::test_cf7_a_buried_flaw_from_a_file",),
+    overload_slows_in_its_zone=(T + "test_crack_growth.py::test_cg13_overloads_do_not_pass_a_limit",),
 )
 
 OF_AN_ANALYSIS = ("small_displacements", "linear_elastic", "dead_loads", "quasi_static", "linear_vibration",
@@ -452,7 +469,8 @@ OF_AN_ANALYSIS = ("small_displacements", "linear_elastic", "dead_loads", "quasi_
                   "isotropic_stiffness", "constant_properties", "free_faces_at_the_corner",
                   "one_material_within_the_distance", "isotropic_hardening", "small_strains", "steady_heat",
                   "boundaries_from_the_start", "no_latent_heat", "constant_heat_properties", "elastic_cycles", "miner",
-                  "plane_of_the_material", "programme_repeats", "small_scale_yielding", "closed_faces_are_free")
+                  "plane_of_the_material", "programme_repeats", "small_scale_yielding", "closed_faces_are_free",
+                  "crack_is_long", "law_of_this_sheet", "cycles_grow_alone", "overload_slows_in_its_zone")
 """Those that an analysis file can bring with it; its section ``assumptions`` may give a reason for each."""
 
 CALCULATED = ("small_displacements", "linear_elastic", "dead_loads", "small_strains", "elastic_cycles",

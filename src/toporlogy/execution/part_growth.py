@@ -57,7 +57,8 @@ _MOST = 200                                                                     
 _KEPT = ("name", "schema_version", "units", "part", "parts", "plane", "thickness", "mesh", "material", "materials",
          "cracks", "points", "supports", "connections", "heat", "loads", "combinations", "residual")
 _SAID = {"length": "the length that was asked for", "toughness": "the toughness", "data": "the end of the data",
-         "arrest": "a length at which no cycle grows it", "surface": "the next surface", "steps": "the last step"}
+         "arrest": "a length at which no cycle grows it", "surface": "the next surface", "steps": "the last step",
+         "apart": "a place where the loads pull it in different directions"}
 
 
 def cycles_in_order(p: LoadProgramme) -> Callable[[np.ndarray], list[CycleGroup]]:
@@ -127,6 +128,10 @@ def _line(a: Analysis, raw: Mapping[str, Any], crack: str) -> list[list[float]]:
     return line
 
 
+def _length(line: list[list[float]]) -> float:
+    return float(np.linalg.norm(np.diff(np.array(line), axis=0), axis=1).sum())
+
+
 def _solve(b: Analysis, cases: Sequence[str]) -> ModelSolution:
     s = b.setup(b.mesher()).solve(b.spec["solve"]["method"])
     return s.combined(b.spec["combinations"]) if any(c not in s.names for c in cases) else s
@@ -145,6 +150,10 @@ def _around(s: ModelSolution, front: CrackFront, name: str, cases: Sequence[str]
     return K, float(off.max() / max(float(np.hypot(K[:, 0], K[:, 1]).max()), 1e-300))
 
 
+class _Apart(ValueError):
+    """The loads ask for different directions."""
+
+
 def _turned(K: np.ndarray, F: np.ndarray) -> tuple[float, np.ndarray]:
     """The turn [rad] of the crack for K (cases, 2) and the states F (states, cases), and K of the cases there."""
     k = F @ K
@@ -153,8 +162,8 @@ def _turned(K: np.ndarray, F: np.ndarray) -> tuple[float, np.ndarray]:
     i = int(np.argmax(size))
     strong = size > 0.5 * max(float(size[i]), 0.0)
     if size[i] > 0.0 and np.degrees(np.abs(turns[strong] - turns[i]).max(initial=0.0)) > APART:
-        raise ModelError(f"the states of the programme pull the crack in directions that are "
-                         f"{np.degrees(np.ptp(turns[strong])):.0f} degrees apart; how it grows then is not known")
+        raise _Apart(f"the states of the programme pull the crack in directions that are "
+                     f"{np.degrees(np.ptp(turns[strong])):.0f} degrees apart; how it grows then is not known")
     return float(turns[i]), kinked(K[:, 0], K[:, 1], float(turns[i]))
 
 
@@ -174,7 +183,7 @@ def _walk(a: Analysis, q: Mapping[str, Any], p: LoadProgramme, law_of: Callable[
     raw = {k: copy.deepcopy(v) for k, v in a.raw.items() if k in _KEPT}
     raw["solve"] = {"method": a.spec["solve"]["method"], "max_cells": a.spec["solve"]["max_cells"]}
     line, name, F, order = _line(a, raw, q["crack"]), q["crack"], p.states, cycles_in_order(p)
-    path, material, step = _Path([], [], "steps"), 0, q["step"]
+    path, material = _Path([], [], "steps"), 0
     given = a.spec["cracks"][name]["radii"]
     for n in range(_MOST):
         path.lines.append(copy.deepcopy(line))
@@ -185,24 +194,25 @@ def _walk(a: Analysis, q: Mapping[str, Any], p: LoadProgramme, law_of: Callable[
             if not path.tips:
                 near = [int(np.argmin([np.linalg.norm(f.points[0] - P[k]) for k in (0, -1)])) for f in fronts]
                 path.tips = [_Tip(k) for k in near]
-                step = step or 6.0 * max(f.cell for f in fronts)
+            cell = max(f.cell for f in fronts)
+            step = q["step"] or min(6.0 * cell, max(cell, 0.25 * _length(line)))
             found = []
             for tip in path.tips:
                 f = fronts[int(np.argmin([np.linalg.norm(q.points[0] - P[-tip.end]) for q in fronts]))]
                 K, off = _around(s, f, name, p.cases, given if n == 0 else None)
                 material = _material(s, f)
                 found.append((K, off, f))
-        except (MeshProblem, ModelError) as e:
+            ways = [_turned(K, F) for K, _, _ in found]
+        except (MeshProblem, ModelError, _Apart) as e:
             if n == 0:
-                raise
+                raise ConfigError(str(e), f"growth.{q['name']}") from e
             path.lines.pop()
-            path.ended, path.why = "surface", str(e)
+            path.ended, path.why = "apart" if isinstance(e, _Apart) else "surface", str(e)
             for tip in path.tips:                                                     # the step that could not be made
                 tip.way = tip.way[:len(tip.K)]
             return path, material
         law, rates = law_of(material), []
-        for tip, (K, off, f) in zip(path.tips, found, strict=True):
-            turn, k = _turned(K, F)
+        for tip, (_, off, f), (turn, k) in zip(path.tips, found, ways, strict=True):
             tip.K.append(k)
             tip.error.append(off)
             tip.free.append(float(f.free))
@@ -242,7 +252,7 @@ def _material(s: ModelSolution, f: CrackFront) -> int:
 def crack_growth(a: Analysis, name: str, say: Callable[[str], None] = lambda s: None) -> dict[str, Any]:
     """The entry ``name`` of the section ``growth`` (module notes): the steps, the three lives, what happens on the
     way."""
-    q = a.spec["growth"][name]
+    q = {**a.spec["growth"][name], "name": name}
     p = programme(a.spec["fatigue"][q["programme"]])
     materials = list(a.spec["materials"].items())
 
@@ -257,11 +267,12 @@ def crack_growth(a: Analysis, name: str, say: Callable[[str], None] = lambda s: 
     flow = float(m["yield"]) if isinstance(m.get("yield"), int | float) else None
     after = retardation(q["retardation"], flow, a.spec["plane"])
     tip = max(path.tips, key=lambda t: t.way[-1])
-    first = float(np.linalg.norm(np.diff(np.array(path.lines[0]), axis=0), axis=1).sum())
+    first = _length(path.lines[0])
     x, order, F = np.array(tip.way[:len(tip.K)]), cycles_in_order(p), p.states
     out: dict[str, Any] = {"name": name, "crack": q["crack"], "programme": q["programme"], "first": first,
                            "tips": len(path.tips), "ended": path.ended, "why": path.why, "events": [],
-                           "line": path.lines[-1], "states": len(F), "blocks": [n for n, _ in p.blocks]}
+                           "line": path.lines[-1], "states": len(F), "blocks": [n for n, _ in p.blocks],
+                           "kinds of cycles": len({tuple(np.round(c, 9)) for _, g in order(F @ tip.K[0]) for c in g})}
     if len(x) < 2 or x[-1] <= 0.0:                                                 # broken, or standing, from the start
         none = path.ended == "arrest"
         life = math.inf if none else 0.0 if path.ended == "toughness" else math.nan
@@ -292,7 +303,7 @@ def crack_growth(a: Analysis, name: str, say: Callable[[str], None] = lambda s: 
         cautious = run(replace(law, inside=True), 1.0 + off, small) if small > first else None
         bold = run(replace(law, threshold=max(law.threshold, law.of[0])), 1.0 - off, end, after)
         lives = {"life": curve.life, "least": 0.0 if cautious is None else cautious.life, "most": bold.life}
-        if path.ended in ("surface", "steps", "length") and curve.ended == "length":
+        if path.ended in ("surface", "steps", "length", "apart") and curve.ended == "length":
             curve.ended = path.ended
         out["ended"] = curve.ended
         out["curve"] = {"rounds": curve.rounds.tolist(), "length": curve.length.tolist(), "high": curve.high.tolist(),
@@ -371,11 +382,9 @@ def growth_limit(t: Mapping[str, Any], q: Mapping[str, Any]) -> dict[str, Any]:
 def growth_findings(t: Mapping[str, Any]) -> list[Finding]:
     """What weakens the number of programmes."""
     out = []
-    if t["ended"] == "surface":
-        out.append(Finding("warning", "growth_stopped", f"crack {t['crack']} was followed until its tip came near the "
-                           f"next surface or the mesh could not be made: {t['why']}"))
-    if t["ended"] == "steps":
-        out.append(Finding("warning", "growth_stopped", f"crack {t['crack']}: {t['why']}"))
+    if t["ended"] in ("surface", "steps", "apart"):
+        out.append(Finding("warning", "growth_stopped", f"crack {t['crack']} was followed to {_SAID[t['ended']]} only: "
+                           f"{t['why']}"))
     begins = next((e for e in t["events"] if "measured range" in e["what"]), None)
     if begins is not None and begins["rounds"] <= 0.0:
         out.append(Finding("warning", "beyond_the_law", f"the cycles of {t['programme']} are above the measured range "
@@ -390,7 +399,8 @@ def describe_growth(t: Mapping[str, Any]) -> list[str]:
     """The growth as text for the terminal."""
     def said(k: str) -> str:
         return "without end" if k in t["without end"] else "unknown" if t[k] is None else f"{t[k]:.4g}"
-    out = [f"crack {t['crack']} under {t['programme']}: {said('life')} programmes to {_SAID[t['ended']]} "
+    much = "no end, it reaches" if "life" in t["without end"] else f"{said('life')} programmes to"
+    out = [f"crack {t['crack']} under {t['programme']}: {much} {_SAID[t['ended']]} "
            f"(at least {said('least')}, at most {said('most')})"]
     out += [f"  {e['rounds']:>10.4g} programmes, length {e['length']:.4g}: {e['what']}" for e in t["events"]]
     return out

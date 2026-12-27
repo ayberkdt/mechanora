@@ -70,12 +70,12 @@
   }
  ],
  "limitations": [
-  "Shown for: plane cracks in one isotropic material, T6 and T10 cells of a fifth of the crack or less. Not shown: The numbers go up and down by a few per cent from node to node of a front. Cracks between two materials, contact of the faces, temperature and weight inside the tube are refused. No measured K was compared, and no crack grows."
+  "Shown for: plane cracks in solids and any lines in the plane, in one isotropic material, T6 and T10 cells of a fifth of the crack or less. Not shown: The numbers go up and down by a few per cent from node to node of a front. Cracks between two materials, contact of the faces, temperature and weight inside the tube are refused. No measured K was compared."
  ],
  "required_claims": [
   {
    "claim_id": "toporlogy.claims.stress_intensities#main",
-   "proposition": "K_I, K_II and K_III at the tip or along the front of a plane crack in an elastic part follow from an integral over a tube around it, for a front of any shape.",
+   "proposition": "K_I, K_II and K_III at the tip or along the front of a crack in an elastic part follow from an integral over a tube around it, for a front of any shape.",
    "scope": {
     "check": {
      "set": [
@@ -83,7 +83,9 @@
       "test_crack_front.py::test_cf3_a_round_crack[pressure]",
       "test_crack_front.py::test_cf3_a_round_crack[shear]",
       "test_crack_front.py::test_cf5_an_edge_crack_from_a_file",
-      "test_crack_front.py::test_cf4_the_energy_of_a_growing_crack"
+      "test_crack_front.py::test_cf4_the_energy_of_a_growing_crack",
+      "test_crack_growth.py::test_cg11_an_arc[30]",
+      "test_crack_growth.py::test_cg11_an_arc[60]"
      ]
     }
    },

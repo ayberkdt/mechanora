@@ -31,3 +31,31 @@ Task F06 of the [foundation plan](../../foundation_plan/AUDIT.md) (gate G3). Lim
 **What the tests can show.** That K, its direction and the sum are right for a law that is given. How a real alloy grows is in the numbers of the law.
 
 **Not here.** Cracks in solids; short cracks; closure of the faces before K = 0; NASGRO's equation (no source read); a measured growth curve: public ones could not be reached from here, so the comparison with a test is NOT VERIFIED.
+
+## Result
+
+First run (`docs/olcumler/fd_f06_ilk_kosu.txt`): 17 passed, 5 failed. No limit was changed.
+
+**Missed: the delay of one overload (CG5).** 306.95 cycles were followed where the closed integral gives 306.06, 2.9e-3 where 1e-3 was asked. The integral takes the growth for a flow; single cycles lag behind it by half a cycle for every factor e by which the rate rises, here p/2 ln(R/r) = 0.90 cycles. With this term the two are 4e-5 apart. The limit stays as a strict xfail, the closed form with the term is a test of its own.
+
+**Faults of the tests.** CG10 built its plate with a key given twice, and the refusal of loads that pull in different directions came with the place in the file, which the test did not expect; the place is `growth.NAME` now.
+
+| ID | Measured | Verdict |
+|---|---|---|
+| CG1 | 1e-12 | met |
+| CG2 | 4e-15 | met |
+| CG3 | the same digits; 15 cycles in both | met |
+| CG4 | 2.6e-4 | met |
+| CG5 | 2.9e-3; with single cycles 4e-5 | **missed** |
+| CG6 | -3.4e-4 and -2.0e-4 | met |
+| CG7 | programmes +0.51, +0.52 and +0.57 %; K at most 0.25 % | met |
+| CG8 | 0.07 % | met |
+| CG9 | 0.02 % | met |
+| CG10 | 59.99 for 60.00, 53.11 for 53.13, 43.19 for 43.22 degrees; 4.5, 3.0 and 1.7 degrees from the right angle at the end | met |
+| CG11 | K_I 0.20 to 0.39 %, K_II 0.35 to 0.59 % | met |
+| CG12 | 2e-5 | met |
+| CG13 | breaks at 25.03 for 25; verdicts and refusals as said; with overloads 5.6 times the life, and no limit passed because of it | met |
+
+**After the run.** The step between two meshes grows with the crack if the file gives none (a quarter of its length, at most six cells): the example [`growing_crack.yaml`](../../../examples/analysis/growing_crack.yaml) takes 22 meshes and 4 s, and is 0.02 % from steps of 0.5 mm.
+
+**Falsifiers.** None spoke.

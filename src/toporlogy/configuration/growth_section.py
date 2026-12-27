@@ -19,7 +19,8 @@ the range counts), ``threshold`` the range below which nothing grows, ``toughnes
 in them.
 
 **Programme.** One of the section ``fatigue``; its blocks with ``loads``. ``until``: how far the crack grows at most.
-``step``: how far it grows between two meshes, by default as far as the integrals around its tip reach.
+``step``: how far it grows between two meshes; by default a quarter of its length, and at most as far as the integrals
+around its tip reach (six cells).
 ``retardation: {exponent: 1.3}``: Wheeler's, after overloads; ``yield`` and ``zone`` are those of the material and of
 the plane if they are not given (:class:`toporlogy.core.crack_growth.Retardation`).
 """
@@ -91,7 +92,7 @@ def read_growth(raw: Any, out: Mapping[str, Any], errors: list[tuple[str, str]])
         if q["retardation"] is not None:
             q["retardation"] = r = read_mapping(q["retardation"], RETARDATION, join(path, "retardation"), errors)
             flow = [m.get("yield") for m in out["materials"].values() if m and m.get("growth") is not None]
-            if r and r["yield"] is None and any(not isinstance(y, int | float) for y in flow):
+            if "yield" in r and r["yield"] is None and any(not isinstance(y, int | float) for y in flow):
                 errors.append((join(path, "retardation"), "needs yield, or a material with one yield stress"))
         found[str(name)] = q
     if found and out["history"] is not None:

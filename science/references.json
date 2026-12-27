@@ -1681,6 +1681,28 @@
  },
  {
   "schema_version": "1.0",
+  "reference_id": "REF-ERDOGAN-SIH-1963",
+  "aliases": [
+   "erdogan_sih_1963"
+  ],
+  "kind": "other",
+  "title": "On the crack extension in plates under plane loading and transverse shear",
+  "authors": [
+   "F. Erdogan",
+   "G. C. Sih"
+  ],
+  "year": 1963,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
   "reference_id": "REF-FATEMI-SOCIE-1988",
   "aliases": [
    "fatemi_socie_1988"
@@ -1811,6 +1833,29 @@
    "W. N. Findley"
   ],
   "year": 1959,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-FORMAN-KEARNEY-1967",
+  "aliases": [
+   "forman_kearney_1967"
+  ],
+  "kind": "other",
+  "title": "Numerical analysis of crack propagation in cyclic-loaded structures",
+  "authors": [
+   "R. G. Forman",
+   "V. E. Kearney",
+   "R. M. Engle"
+  ],
+  "year": 1967,
   "edition": null,
   "identifiers": {},
   "license": null,
@@ -5250,6 +5295,27 @@
  },
  {
   "schema_version": "1.0",
+  "reference_id": "REF-WALKER-1970",
+  "aliases": [
+   "walker_1970"
+  ],
+  "kind": "other",
+  "title": "The effect of stress ratio during crack propagation and fatigue for 2024-T3 and 7075-T6 aluminum",
+  "authors": [
+   "K. Walker"
+  ],
+  "year": 1970,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
   "reference_id": "REF-WALKINGTON-2000",
   "aliases": [
    "walkington_2000"
@@ -5312,6 +5378,27 @@
    "doi": "10.1109/LRA.2017.2729659",
    "url": "https://arxiv.org/abs/1701.04395"
   },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-WHEELER-1972",
+  "aliases": [
+   "wheeler_1972"
+  ],
+  "kind": "other",
+  "title": "Spectrum loading and crack growth",
+  "authors": [
+   "O. E. Wheeler"
+  ],
+  "year": 1972,
+  "edition": null,
+  "identifiers": {},
   "license": null,
   "bibliographic_check": {
    "status": "unchecked",

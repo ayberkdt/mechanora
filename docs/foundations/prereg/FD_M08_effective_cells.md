@@ -12,7 +12,7 @@ Task M08 of the [foundation plan](../../foundation_plan/AUDIT.md) (gate G3). Lim
 
 | ID | Check | Limit | Reason |
 |---|---|---|---|
-| RV1 | a uniform cell, all boundary conditions and both ways, plane and space: stiffness, expansion, conductivity | 1e-9 | exact |
+| RV1 | a uniform cell, all boundary conditions and both ways, plane and space: stiffness, expansion, conductivity | 1e-9 | the elements contain the uniform state |
 | RV2 | layers of three phases with different Poisson's ratios in space: stiffness, expansion and conductivity against the closed form of a laminate | 1e-9 | the elements contain the solution |
 | RV3 | three phases, contrast 200, 24 × 24 and 8 × 8 × 8 voxels: mesh against Fourier | 1e-7 | residual 1e-10, contrast |
 | RV4 | in all cells of these tests: energy against mean stress, symmetry; order between Reuss and Voigt | 1e-6; 1e-6; true | the plan |
@@ -53,4 +53,4 @@ First run (`docs/olcumler/fd_m08_ilk_kosu.txt`): 19 passed, 1 failed. No limit w
 
 **Falsifiers.** None spoke.
 
-**After the run.** The classes were called `Cell` and `Phase` when the tests ran first; both names exist elsewhere in the package, which has every public name once. They are `MaterialCell` and `CellPhase` now, and `isotropic_moduli` is `nearest_isotropic`.
+**After the run.** The reason for the limit of RV1 was one word when it was registered; it was written out, the limit is the same. The classes were called `Cell` and `Phase` when the tests ran first; both names exist elsewhere in the package, which has every public name once. They are `MaterialCell` and `CellPhase` now, and `isotropic_moduli` is `nearest_isotropic`.

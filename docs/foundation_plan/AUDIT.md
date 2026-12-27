@@ -7,9 +7,9 @@ Kaynak `audit.json` ve `plan/06_BACKLOG/tasks.json`; yeniden üretim `python tes
 | Sınıf | Anlamı | Önce | Şimdi |
 |:---|:---|---:|---:|
 | MISSING | yok | 18 | 16 |
-| PARTIAL | bir bölümü var | 56 | 21 |
+| PARTIAL | bir bölümü var | 56 | 17 |
 | EXISTING_NOT_VERIFIED | var, bağımsız kanıtı yok | 0 | 0 |
-| EXISTING_VERIFIED | var ve bağımsız kanıtı var | 10 | 47 |
+| EXISTING_VERIFIED | var ve bağımsız kanıtı var | 10 | 51 |
 | NOT_APPLICABLE | bu depoya uygun değil | 0 | 0 |
 
 EXISTING_VERIFIED kapalı biçim, üretilmiş çözüm, yayımlanmış sayı ya da başka bir kodla karşılaştırma demektir; ölçümle doğrulama demek değildir.
@@ -21,12 +21,12 @@ EXISTING_VERIFIED kapalı biçim, üretilmiş çözüm, yayımlanmış sayı ya 
 | G0 | denetim, ortak sözleşme, kıyas şeması | 3 / 3 | açık |
 | G1 | temel: eleman, çözücü, malzeme noktası, doğrusal parça | 8 / 8 | açık |
 | G2 | mekanik doğruluk: doğrusal olmama, burkulma, kabuk, yorulma ve kırılmanın başlangıcı | 24 / 24 | açık |
-| G3 | dinamik ve ölçek | 10 / 21 | kapalı |
+| G3 | dinamik ve ölçek | 14 / 21 | kapalı |
 | G4 | akustik, aeroelastisite, ısı-yapı bağı | 0 / 15 | kapalı |
 | G5 | tasarım | 1 / 11 | kapalı |
 | G6 | tam doğrulama ve altı gösterim | 1 / 2 | kapalı |
 
-Önkoşulları bitmiş işler, planın sırasıyla: D06, F06, F07, L04, M08, S06, T03, V06, A01, E01, H03, H04, L06, O01.
+Önkoşulları bitmiş işler, planın sırasıyla: D06, F07, L04, T03, A01, E01, H03, H04, L06, O01.
 
 ## Denetimde koşulan iddialar
 
@@ -166,7 +166,7 @@ G3 · **PARTIAL → EXISTING_VERIFIED** · önkoşul: C01, C02
 
 ## WP02 — High-performance Solvers & Numerical Linear Algebra
 
-1 PARTIAL, 6 EXISTING_VERIFIED.
+7 EXISTING_VERIFIED.
 
 ### S01 — Solver contract, matrix class ve residual
 
@@ -233,12 +233,15 @@ G2 · **EXISTING_VERIFIED** · önkoşul: S01, C02
 
 ### S06 — DOF scaling ve multi-backend performance
 
-G3 · **PARTIAL** · önkoşul: S03, S05, V02
+G3 · **PARTIAL → EXISTING_VERIFIED** · önkoşul: S03, S05, V02
 
-- **Var:** `toporlogy bench`: parçaların süresi ve belleği, elastik-plastik çubukta 38 000, 107 000 ve 256 000 serbestlik; doğrusal çok ızgara için ayrı ölçüm.
-- **Eksik:** aynı hedef doğrulukta 1 000 → 1 000 000 merdiveni yok; 1 000 000 denenmedi.
-- Kod: `execution/bench.py`
-- Test: `test_bench.py`, `test_factor_memory.py`
+- **Var:** `toporlogy bench --ladder`: her basamak ayrı süreç, kurma ve çözme ayrı, ikinci yük, bellek ve süre sınırı, JSON ve CSV; durumlar: ok, blocked, no result, less exact.
+- **Eksik:** CUDA bu makinede yok (NOT VERIFIED); birden çok makine yok; doğrusal olmayan problemler `bench --bar` ile 256 000 serbestliğe kadar.
+- **Bu programda:** 1 000'den 1 091 664 bilinmeyene, her basamakta aynı doğruluk (yükün işi 1e-8): çok ağlı çözücü 7–9 yerine 11 adım; T10 26 s ve 1,72 GB, H8 45 s ve 6,07 GB; doğrudan çözücü 90 000'de 5,3 s ve 3 GB, bir milyonda belleğe sığmıyor ve bunu söylüyor. İlk koşuda H8 bir milyonda 7 GB'a sığmadı; matrisin dört kopyası bire indirildi. SciPy'nin LOBPCG'si karşıtlığı yüksek blokta 2,4e-4 hatada takıldı; yerine blok Davidson geldi Karar: PASS.
+- Dilim: [FD_S06_ladder](../foundations/prereg/FD_S06_ladder.md)
+- Kod: `execution/ladder.py:run_ladder`, `fem/mesh/iterative.py:MeshMultigrid`, `execution/bench.py`
+- Test: `test_ladder.py`, `test_multigrid.py`, `test_matrix_free.py`, `test_bench.py`
+- İddia: `large_models`
 - Eski dilimler: SE4, SE5, GA6
 
 ### S07 — Checkpoint ve discrete-adjoint memory
@@ -257,7 +260,7 @@ G3 · **PARTIAL → EXISTING_VERIFIED** · önkoşul: S04, C01
 
 ## WP03 — Materials & Constitutive Mechanics
 
-1 PARTIAL, 7 EXISTING_VERIFIED.
+8 EXISTING_VERIFIED.
 
 ### M01 — Constitutive protocol, history ve tangent
 
@@ -349,12 +352,15 @@ G2 · **PARTIAL → EXISTING_VERIFIED** · önkoşul: M01, M02, M03, S04
 
 ### M08 — RVE ve homogenization genişletme
 
-G3 · **PARTIAL** · önkoşul: C02, M01, M06, S03
+G3 · **PARTIAL → EXISTING_VERIFIED** · önkoşul: C02, M01, M06, S03
 
-- **Var:** Izgarada ve genel ağda periyodik homojenleştirme, FFT ile büyük hücreler, Hill–Mandel denetimi, sabit yer değiştirme ve sabit gerilme sınırları.
-- **Eksik:** hücre boyu ve rastgele dağılım taraması yok; ısıl etkin tensör yok; iki yolun ortak sözleşmesi yok.
-- Kod: `fem/homogenization.py`, `fem/homogenization_fft.py`, `fem/mesh/homogenization.py`
-- Test: `test_homogenization.py`, `test_mesh_homogenization.py`, `test_mesh_bounds.py`, `test_lattice.py`
+- **Var:** `MaterialCell`, `CellPhase`, `Effective`; Hill–Mandel, simetri ve Reuss–Voigt denetimi her sonuçta; periyodik, sabit gerilme, sabit yer değiştirme; Hashin–Shtrikman yalnız karşılaştırma için.
+- **Eksik:** hücrenin dayanımı ve akması yok (planın da sınırı); düzlem şekil değiştirmede sıcaklık yok; ölçülmüş bir kompozitle karşılaştırılmadı.
+- **Bu programda:** Hücre için tek sözleşme (`fem/rve.py`): ağ ve Fourier yolu aynı sonucu veriyor (5e-14, karşıtlık 200, fazların Poisson oranı farklı); ısıl genleşme ek çözüm olmadan (Levin 6,5e-14, ayrı çözümle 5,8e-15); üç fazlı laminat 1e-13; dama tahtası 2,000006 (2). Hücre boyu taramasında küçük hücrelerin saçılımı beklenen güçle düşmedi (-0,21, sınır -1 ± 0,4): üç disk kümelenemiyor; büyüklerde -1,21 Karar: PASS.
+- Dilim: [FD_M08_effective_cells](../foundations/prereg/FD_M08_effective_cells.md)
+- Kod: `fem/rve.py:effective`, `fem/rve.py:size_sweep`, `fem/homogenization.py`, `fem/homogenization_fft.py`, `fem/mesh/homogenization.py`
+- Test: `test_rve.py`, `test_homogenization.py`, `test_mesh_homogenization.py`, `test_mesh_bounds.py`, `test_lattice.py`
+- İddia: `effective_cells`
 - Eski dilimler: MH, MB, TMD T10
 
 
@@ -456,7 +462,7 @@ G3 · **PARTIAL → EXISTING_VERIFIED** · önkoşul: T02, T04, F01, F03
 
 ## WP05 — Strength, Failure & Durability
 
-2 PARTIAL, 5 EXISTING_VERIFIED.
+1 PARTIAL, 6 EXISTING_VERIFIED.
 
 ### F01 — Stress measures, failure criteria and reserve factors
 
@@ -522,12 +528,15 @@ G3 · **EXISTING_VERIFIED** · önkoşul: F03, D03
 
 ### F06 — Fatigue crack growth and residual life
 
-G3 · **PARTIAL** · önkoşul: F03, F05
+G3 · **PARTIAL → EXISTING_VERIFIED** · önkoşul: F03, F05
 
-- **Var:** Paris yasasının kapalı ömrü, eşik ve kırılma tokluğunda duruş.
-- **Eksik:** değişken genlik, gecikme, sonlu elemanla ilerleyen çatlak yok.
-- Kod: `core/fatigue.py:paris_life`
-- Test: `test_fatigue.py`
+- **Var:** Paris, Walker, Forman; değişken genlik (F03'ün programı); eşik, tokluk, veri sınırı, plastik bölge, durma olayları; dosyada `growth` bölümü ve `limits: growth`; düzlemde dönen çatlaklar için K.
+- **Eksik:** ölçülmüş büyüme eğrisiyle karşılaştırma NOT VERIFIED (açık veri buradan indirilemiyor); katılarda cephe ilerlemiyor; NASGRO denklemi yok (kaynak okunmadı); kapanma ve kısa çatlak yok.
+- **Bu programda:** Çatlak, çizimdeki çizgisi her adımda uzatılıp yeniden ağlanarak kendi yolunu buluyor: düzlemsel levhada ömür kapalı integralden %0,5, dönüş açıları kuramdan 0,03° ayrı; kaldığı yerden sürdürülünce 2e-5. Aşırı yük gecikmesi (Wheeler) kapalı çözümle 2,9e-3 (sınır 1e-3 kaçtı: tek döngüler akış değil; o terimle 4e-5). Ömrün üç sayısı: yasa, yalnız veriye dayanan alt değer, üst değer; aşırı yükün yararı hiçbir sınırı geçirmiyor Karar: PASS.
+- Dilim: [FD_F06_crack_growth](../foundations/prereg/FD_F06_crack_growth.md)
+- Kod: `core/crack_growth.py:GrowthLaw`, `core/crack_growth.py:grow`, `execution/part_growth.py:crack_growth`, `configuration/growth_section.py:read_growth`, `fem/mesh/crack_front.py:crack_fronts`
+- Test: `test_crack_growth.py`, `test_fatigue.py`, `test_crack_front.py`
+- İddia: `crack_growth`, `stress_intensities`
 - Eski dilimler: ASM L1
 
 ### F07 — Damage evolution and component failure
@@ -944,7 +953,7 @@ G5 · **PARTIAL** · önkoşul: O01, O03
 
 ## WP12 — Verification, Validation, Data and Scientific Assurance
 
-1 MISSING, 1 PARTIAL, 6 EXISTING_VERIFIED.
+1 MISSING, 7 EXISTING_VERIFIED.
 
 ### V01 — Baseline audit and capability reconciliation
 
@@ -1012,12 +1021,15 @@ G3 · **PARTIAL → EXISTING_VERIFIED** · önkoşul: V03, C06, S01
 
 ### V06 — UQ, sensitivity and calibration bridge
 
-G3 · **PARTIAL** · önkoşul: V04, M07
+G3 · **PARTIAL → EXISTING_VERIFIED** · önkoşul: V04, M07
 
-- **Var:** Örnekleme, yayılım, güven aralıklı ortalama, kuantil ve olasılık, Sobol, başarısız örneklerin saklanması.
-- **Eksik:** bağıntılı girdiler yok; ölçülmüş dağılımdan başlayan bir örnek yok.
-- Kod: `optimization/uq.py`
-- Test: `test_uq.py`
+- **Var:** Denetim yanlıştı: bağıntılı girdi U7'den beri vardı. Eklenenler: dosya bölümü, kupon tablosundan öngörü dağılımı, kısmi sıra bağıntıları, kalibrasyondan `ParameterSpace.of_fit`, hata bütçesine girdi payı, örnek.
+- **Eksik:** ölçülmüş bir malzeme saçılımı yok (örneğin tablosu uydurma); nadir olay yöntemi ve uzayda saçılan alan yok.
+- **Bu programda:** Dosyadaki sayılar saçılabiliyor (`scatter`, `--scatter`): sınırın kaçta kaç kez kaçtığı aralığıyla, karar olasılığa göre. Doğrusal ve bağıntılı lognormal durumlar kapalı çözümün %99,9 aralığında; beş kuponluk tablodan sonraki kupon %5,2 aşıyor (düz uydurmada %10,3); 40 sanal laboratuvarın 39'unda ölçülmemiş parçanın kuvveti aralıkta. UP4'ün eğimi 0,001 ile kaçtı Karar: PASS.
+- Dilim: [FD_V06_scatter](../foundations/prereg/FD_V06_scatter.md)
+- Kod: `execution/part_scatter.py:study_scatter`, `configuration/scatter_section.py:read_scatter`, `optimization/uq.py:ParameterSpace`
+- Test: `test_part_scatter.py`, `test_uq.py`
+- İddia: `numbers_that_scatter`
 - Eski dilimler: laminat_uq
 
 ### V07 — Scientific claim and regression release audit

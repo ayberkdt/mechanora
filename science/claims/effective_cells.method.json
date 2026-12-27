@@ -1,0 +1,88 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.claims.effective_cells",
+ "summary": "C* = <eps(u_i) : C : eps(u_j)>, C* alpha* = <sigma_i : alpha>, k* = <grad T_i . k grad T_j>",
+ "implementations": [
+  {
+   "symbol": "toporlogy.fem.rve.effective"
+  },
+  {
+   "symbol": "toporlogy.fem.rve.nearest_isotropic"
+  },
+  {
+   "symbol": "toporlogy.fem.rve.random_discs"
+  },
+  {
+   "symbol": "toporlogy.fem.rve.size_sweep"
+  },
+  {
+   "symbol": "toporlogy.fem.rve.two_phase_bounds"
+  },
+  {
+   "symbol": "toporlogy.fem.homogenization_fft.homogenize_fft"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.homogenization.homogenize_mesh_elasticity"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.homogenization.homogenize_mesh_conduction"
+  },
+  {
+   "symbol": "toporlogy.fem.rve.MaterialCell.voxels"
+  },
+  {
+   "symbol": "toporlogy.fem.rve.CellPhase.matrix"
+  },
+  {
+   "symbol": "toporlogy.fem.rve.CellPhase.expansion"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-HASHIN-SHTRIKMAN-1963",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "reading: not read"
+  }
+ ],
+ "conditions": [
+  {
+   "id": "A.linear_elastic",
+   "kind": "analytic",
+   "description": "The material is linear elastic. Otherwise: Above its yield stress a metal flows: the displacements get larger, and the largest stress smaller, than the linear solution says.",
+   "checker": null
+  },
+  {
+   "id": "A.discrete_cell",
+   "kind": "intended_use",
+   "description": "The statement is about the cell with its mesh. Otherwise: The continuous cell has lower frequencies; two-sided bounds are a claim of their own.",
+   "checker": null
+  }
+ ],
+ "limitations": [
+  "Shown for: phases with contrasts up to 200, in the plane (plane stress) and in space. Not shown: Strength and yielding of a cell. How large a cell of a real material must be; small cells scatter less than they should. No measured composite was compared."
+ ],
+ "required_claims": [
+  {
+   "claim_id": "toporlogy.claims.effective_cells#main",
+   "proposition": "Stiffness, thermal expansion and conductivity of a periodic cell of several materials are those of the discrete cell, by finite elements on a mesh and by iteration in Fourier space.",
+   "scope": {
+    "check": {
+     "set": [
+      "test_rve.py::test_rv2_layers[fft]",
+      "test_rve.py::test_rv2_layers[mesh]",
+      "test_rve.py::test_rv6_levin[shape0]",
+      "test_rve.py::test_rv6_levin[shape1]",
+      "test_rve.py::test_rv8_a_checkerboard",
+      "test_rve.py::test_rv3_rv4_two_solvers[shape0]",
+      "test_rve.py::test_rv3_rv4_two_solvers[shape1]"
+     ]
+    }
+   },
+   "requirement": {
+    "kind": "code_test"
+   }
+  }
+ ]
+}

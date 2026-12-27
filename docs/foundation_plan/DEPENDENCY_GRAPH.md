@@ -237,20 +237,20 @@ flowchart LR
   D05["D05 Rotor and rotating structures extension"]:::done
   D06["D06 Experimental modal analysis and model updating"]:::partly
   F04["F04 Multiaxial and spectral fatigue"]:::done
-  F06["F06 Fatigue crack growth and residual life"]:::partly
+  F06["F06 Fatigue crack growth and residual life"]:::done
   F07["F07 Damage evolution and component failure"]:::partly
   L03["L03 Ply failure, progressive damage, delamination"]:::partly
   L04["L04 Sandwich core mechanics ve face wrinkling"]:::partly
   L05["L05 Composite fatigue and stiffness degradation"]:::none
-  M08["M08 RVE ve homogenization genişletme"]:::partly
-  S06["S06 DOF scaling ve multi-backend performance"]:::partly
+  M08["M08 RVE ve homogenization genişletme"]:::done
+  S06["S06 DOF scaling ve multi-backend performance"]:::done
   S07["S07 Checkpoint ve discrete-adjoint memory"]:::done
   T03["T03 Contact mechanics production integration"]:::partly
   D04["D04 Time integration, nonlinear vibration and contact dynamics"]:::partly
   T04["T04 Mechanical connections: bolts, pins, ties, springs"]:::done
   T07["T07 Fatigue/strength/post-processing links to accepted state"]:::done
   V05["V05 Error budgets and engineering reporting"]:::done
-  V06["V06 UQ, sensitivity and calibration bridge"]:::partly
+  V06["V06 UQ, sensitivity and calibration bridge"]:::done
   classDef done fill:#1f6f4a,color:#ffffff,stroke:#1f6f4a
   classDef partly fill:#d9e8df,color:#1a1a1a,stroke:#1f6f4a
   classDef none fill:#ffffff,color:#1a1a1a,stroke:#8a8a8a,stroke-dasharray:4 3
@@ -402,7 +402,7 @@ flowchart LR
   S07["S07 Checkpoint ve discrete-adjoint memory"]:::done
   T07["T07 Fatigue/strength/post-processing links to accepted state"]:::done
   V05["V05 Error budgets and engineering reporting"]:::done
-  V06["V06 UQ, sensitivity and calibration bridge"]:::partly
+  V06["V06 UQ, sensitivity and calibration bridge"]:::done
   A05["A05 Transmission loss, sound power and vibroacoustic outputs"]:::none
   E04["E04 Static aeroelastic wing and divergence"]:::none
   E05["E05 DLM or rational unsteady lifting-surface coupling"]:::none

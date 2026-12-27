@@ -1,0 +1,135 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.claims.crack_growth",
+ "summary": "da/dN = rate (K_max (1 - R)^g / at)^m; N = integral da / sum over the cycles; tan(turn/2) = -2 K_II / (K_I + sqrt(K_I^2 + 8 K_II^2)); after an overload times (r/(z - a))^p",
+ "implementations": [
+  {
+   "symbol": "toporlogy.core.crack_growth.grow"
+  },
+  {
+   "symbol": "toporlogy.core.crack_growth.kinked"
+  },
+  {
+   "symbol": "toporlogy.core.crack_growth.turn_of_the_crack"
+  },
+  {
+   "symbol": "toporlogy.execution.part_growth.crack_growth"
+  },
+  {
+   "symbol": "toporlogy.execution.part_growth.cycles_in_order"
+  },
+  {
+   "symbol": "toporlogy.execution.part_growth.describe_growth"
+  },
+  {
+   "symbol": "toporlogy.execution.part_growth.growth_findings"
+  },
+  {
+   "symbol": "toporlogy.execution.part_growth.growth_limit"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.crack_front.crack_fronts"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.crack_front.open_crack"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.crack_front.stress_intensities"
+  },
+  {
+   "symbol": "toporlogy.core.crack_growth.GrowthLaw.range_at_zero"
+  },
+  {
+   "symbol": "toporlogy.core.crack_growth.GrowthLaw.ends"
+  },
+  {
+   "symbol": "toporlogy.core.crack_growth.Retardation.reach"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-PARIS-ERDOGAN-1963",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "reading: no record"
+  },
+  {
+   "reference_id": "REF-WALKER-1970",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "reading: no record"
+  },
+  {
+   "reference_id": "REF-WHEELER-1972",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "reading: not read"
+  },
+  {
+   "reference_id": "REF-ERDOGAN-SIH-1963",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "reading: not read"
+  }
+ ],
+ "conditions": [
+  {
+   "id": "A.small_scale_yielding",
+   "kind": "intended_use",
+   "description": "The metal yields only in a zone around the tip of the crack that is small against the crack and the material around it. Otherwise: Then K decides whether the crack runs. In a tough or thin part it yields far around the tip first, and a limit on K says nothing.",
+   "checker": null
+  },
+  {
+   "id": "A.closed_faces_are_free",
+   "kind": "intended_use",
+   "description": "The faces of the crack do not press on each other. Otherwise: A crack under pressure closes; its faces carry the load, and K_I < 0 of a calculation without contact has no meaning.",
+   "checker": null
+  },
+  {
+   "id": "A.crack_is_long",
+   "kind": "intended_use",
+   "description": "The crack is long beside the grains of the metal, as those were with which its law was measured. Otherwise: Short cracks grow faster than the law says, and also below its threshold.",
+   "checker": null
+  },
+  {
+   "id": "A.law_of_this_sheet",
+   "kind": "intended_use",
+   "description": "The law of crack growth was measured on this metal, with this thickness, temperature and environment. Otherwise: Growth differs by a factor of two between tests of one plate, and by more between thicknesses, batches, and dry and wet air.",
+   "checker": null
+  },
+  {
+   "id": "A.cycles_grow_alone",
+   "kind": "empirical",
+   "description": "Every cycle grows the crack as if the ones before it had not been there. Otherwise: An overload slows the crack for a while, a compression after it takes that away. Without an entry `retardation` neither is calculated.",
+   "checker": null
+  }
+ ],
+ "limitations": [
+  "Shown for: cracks in the plane, laws of Paris, Walker and Forman, programmes with one or several load cases, Wheeler's overloads. Not shown: How a real metal grows its cracks: no measured curve was compared, and the scatter of the law is not in the number. Fronts in solids do not grow. Closure before K = 0 and short cracks are not in the law."
+ ],
+ "required_claims": [
+  {
+   "claim_id": "toporlogy.claims.crack_growth#main",
+   "proposition": "A crack in the plane that is lengthened mesh by mesh goes the way of the largest hoop stress, and takes as many rounds of a programme of loads as the law of its material says.",
+   "scope": {
+    "check": {
+     "set": [
+      "test_crack_growth.py::test_cg7_cg8_through_a_plate",
+      "test_crack_growth.py::test_cg10_it_finds_its_way[30]",
+      "test_crack_growth.py::test_cg10_it_finds_its_way[45]",
+      "test_crack_growth.py::test_cg10_it_finds_its_way[60]",
+      "test_crack_growth.py::test_cg6_overloads_against_every_cycle[50]",
+      "test_crack_growth.py::test_cg6_overloads_against_every_cycle[500]"
+     ]
+    }
+   },
+   "requirement": {
+    "kind": "code_test"
+   }
+  }
+ ]
+}

@@ -3495,7 +3495,7 @@
   },
   {
    "id": "stress_intensities",
-   "statement": "K_I, K_II and K_III at the tip or along the front of a plane crack in an elastic part follow from an integral over a tube around it, for a front of any shape.",
+   "statement": "K_I, K_II and K_III at the tip or along the front of a crack in an elastic part follow from an integral over a tube around it, for a front of any shape.",
    "equation": "K = E' I / (2 L), I = integral((s_ij ua_i,k + sa_ij u_i,k - s:ea delta_kj) q_k,j + sa_ij,j u_i,k q_k) - the same over the faces of the crack and the ends of the front",
    "written_in": "docs/foundations/prereg/FD_F05_cracks.md",
    "assumptions": [
@@ -3543,10 +3543,23 @@
      "cases": [],
      "study": "",
      "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_crack_growth.py::test_cg11_an_arc",
+     "kind": "analytic",
+     "shows": "largest error of K_II of an arc in the plane under pull from all sides, per cent",
+     "number": "0.59",
+     "record": "docs/foundations/prereg/FD_F06_crack_growth.md",
+     "cases": [
+      "30",
+      "60"
+     ],
+     "study": "",
+     "shares": null
     }
    ],
-   "scope": "plane cracks in one isotropic material, T6 and T10 cells of a fifth of the crack or less",
-   "not_shown": "The numbers go up and down by a few per cent from node to node of a front. Cracks between two materials, contact of the faces, temperature and weight inside the tube are refused. No measured K was compared, and no crack grows.",
+   "scope": "plane cracks in solids and any lines in the plane, in one isotropic material, T6 and T10 cells of a fifth of the crack or less",
+   "not_shown": "The numbers go up and down by a few per cent from node to node of a front. Cracks between two materials, contact of the faces, temperature and weight inside the tube are refused. No measured K was compared.",
    "sources": [
     {
      "key": "rice_1968",
@@ -3574,7 +3587,100 @@
     "no result of tests/toporlogy/test_crack_front.py::test_cf3_a_round_crack[pressure]",
     "no result of tests/toporlogy/test_crack_front.py::test_cf3_a_round_crack[shear]",
     "no result of tests/toporlogy/test_crack_front.py::test_cf5_an_edge_crack_from_a_file",
-    "no result of tests/toporlogy/test_crack_front.py::test_cf4_the_energy_of_a_growing_crack"
+    "no result of tests/toporlogy/test_crack_front.py::test_cf4_the_energy_of_a_growing_crack",
+    "no result of tests/toporlogy/test_crack_growth.py::test_cg11_an_arc[30]",
+    "no result of tests/toporlogy/test_crack_growth.py::test_cg11_an_arc[60]"
+   ]
+  },
+  {
+   "id": "crack_growth",
+   "statement": "A crack in the plane that is lengthened mesh by mesh goes the way of the largest hoop stress, and takes as many rounds of a programme of loads as the law of its material says.",
+   "equation": "da/dN = rate (K_max (1 - R)^g / at)^m; N = integral da / sum over the cycles; tan(turn/2) = -2 K_II / (K_I + sqrt(K_I^2 + 8 K_II^2)); after an overload times (r/(z - a))^p",
+   "written_in": "docs/foundations/prereg/FD_F06_crack_growth.md",
+   "assumptions": [
+    "small_scale_yielding",
+    "closed_faces_are_free",
+    "crack_is_long",
+    "law_of_this_sheet",
+    "cycles_grow_alone"
+   ],
+   "code": [
+    "toporlogy.core.crack_growth",
+    "toporlogy.execution.part_growth",
+    "toporlogy.fem.mesh.crack_front"
+   ],
+   "evidence": [
+    {
+     "test": "tests/toporlogy/test_crack_growth.py::test_cg7_cg8_through_a_plate",
+     "kind": "analytic",
+     "shows": "programmes from 5 to 30 mm in a plate of 100 mm against the closed integral, per cent",
+     "number": "+0.57",
+     "record": "docs/foundations/prereg/FD_F06_crack_growth.md",
+     "cases": [],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_crack_growth.py::test_cg10_it_finds_its_way",
+     "kind": "analytic",
+     "shows": "first turn of a crack at 45 degrees to the load, 53.13 degrees in theory",
+     "number": "53.11",
+     "record": "docs/foundations/prereg/FD_F06_crack_growth.md",
+     "cases": [
+      "30",
+      "45",
+      "60"
+     ],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_crack_growth.py::test_cg6_overloads_against_every_cycle",
+     "kind": "internal_oracle",
+     "shows": "programmes with overloads against a loop over every cycle, relative",
+     "number": "-3.4e-4",
+     "record": "docs/foundations/prereg/FD_F06_crack_growth.md",
+     "cases": [
+      "50",
+      "500"
+     ],
+     "study": "",
+     "shares": null
+    }
+   ],
+   "scope": "cracks in the plane, laws of Paris, Walker and Forman, programmes with one or several load cases, Wheeler's overloads",
+   "not_shown": "How a real metal grows its cracks: no measured curve was compared, and the scatter of the law is not in the number. Fronts in solids do not grow. Closure before K = 0 and short cracks are not in the law.",
+   "sources": [
+    {
+     "key": "paris_erdogan_1963",
+     "used": ""
+    },
+    {
+     "key": "walker_1970",
+     "used": ""
+    },
+    {
+     "key": "wheeler_1972",
+     "used": ""
+    },
+    {
+     "key": "erdogan_sih_1963",
+     "used": ""
+    }
+   ],
+   "gaps": [],
+   "state": "incomplete",
+   "label": "NOT VERIFIED",
+   "reasons": [
+    "no confirmed run of toporlogy.core.crack_growth",
+    "no confirmed run of toporlogy.execution.part_growth",
+    "no confirmed run of toporlogy.fem.mesh.crack_front",
+    "no result of tests/toporlogy/test_crack_growth.py::test_cg7_cg8_through_a_plate",
+    "no result of tests/toporlogy/test_crack_growth.py::test_cg10_it_finds_its_way[30]",
+    "no result of tests/toporlogy/test_crack_growth.py::test_cg10_it_finds_its_way[45]",
+    "no result of tests/toporlogy/test_crack_growth.py::test_cg10_it_finds_its_way[60]",
+    "no result of tests/toporlogy/test_crack_growth.py::test_cg6_overloads_against_every_cycle[50]",
+    "no result of tests/toporlogy/test_crack_growth.py::test_cg6_overloads_against_every_cycle[500]"
    ]
   },
   {
@@ -3657,6 +3763,160 @@
     "no result of tests/toporlogy/test_common_dynamics.py::test_vr9_a_plate_of_thin_cells",
     "no result of tests/toporlogy/test_common_dynamics.py::test_vr2_a_beam_under_tension",
     "no result of tests/toporlogy/test_common_dynamics.py::test_vr5_two_forces_two_places"
+   ]
+  },
+  {
+   "id": "effective_cells",
+   "statement": "Stiffness, thermal expansion and conductivity of a periodic cell of several materials are those of the discrete cell, by finite elements on a mesh and by iteration in Fourier space.",
+   "equation": "C* = <eps(u_i) : C : eps(u_j)>, C* alpha* = <sigma_i : alpha>, k* = <grad T_i . k grad T_j>",
+   "written_in": "docs/foundations/prereg/FD_M08_effective_cells.md",
+   "assumptions": [
+    "linear_elastic",
+    "discrete_cell"
+   ],
+   "code": [
+    "toporlogy.fem.rve",
+    "toporlogy.fem.homogenization_fft",
+    "toporlogy.fem.mesh.homogenization"
+   ],
+   "evidence": [
+    {
+     "test": "tests/toporlogy/test_rve.py::test_rv2_layers",
+     "kind": "analytic",
+     "shows": "expansion of a laminate of three phases against the closed form, relative",
+     "number": "1.0e-13",
+     "record": "docs/foundations/prereg/FD_M08_effective_cells.md",
+     "cases": [
+      "fft",
+      "mesh"
+     ],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_rve.py::test_rv6_levin",
+     "kind": "analytic",
+     "shows": "expansion of two phases at random against Levin's relation, relative",
+     "number": "6.5e-14",
+     "record": "docs/foundations/prereg/FD_M08_effective_cells.md",
+     "cases": [
+      "shape0",
+      "shape1"
+     ],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_rve.py::test_rv8_a_checkerboard",
+     "kind": "analytic",
+     "shows": "conductivity of a checkerboard, 2 in theory",
+     "number": "2.000006",
+     "record": "docs/foundations/prereg/FD_M08_effective_cells.md",
+     "cases": [],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_rve.py::test_rv3_rv4_two_solvers",
+     "kind": "internal_oracle",
+     "shows": "stiffness in Fourier space against the mesh, relative",
+     "number": "5e-14",
+     "record": "docs/foundations/prereg/FD_M08_effective_cells.md",
+     "cases": [
+      "shape0",
+      "shape1"
+     ],
+     "study": "",
+     "shares": null
+    }
+   ],
+   "scope": "phases with contrasts up to 200, in the plane (plane stress) and in space",
+   "not_shown": "Strength and yielding of a cell. How large a cell of a real material must be; small cells scatter less than they should. No measured composite was compared.",
+   "sources": [
+    {
+     "key": "hashin_shtrikman_1963",
+     "used": ""
+    }
+   ],
+   "gaps": [],
+   "state": "incomplete",
+   "label": "NOT VERIFIED",
+   "reasons": [
+    "no confirmed run of toporlogy.fem.rve",
+    "no confirmed run of toporlogy.fem.homogenization_fft",
+    "no confirmed run of toporlogy.fem.mesh.homogenization",
+    "no result of tests/toporlogy/test_rve.py::test_rv2_layers[fft]",
+    "no result of tests/toporlogy/test_rve.py::test_rv2_layers[mesh]",
+    "no result of tests/toporlogy/test_rve.py::test_rv6_levin[shape0]",
+    "no result of tests/toporlogy/test_rve.py::test_rv6_levin[shape1]",
+    "no result of tests/toporlogy/test_rve.py::test_rv8_a_checkerboard",
+    "no result of tests/toporlogy/test_rve.py::test_rv3_rv4_two_solvers[shape0]",
+    "no result of tests/toporlogy/test_rve.py::test_rv3_rv4_two_solvers[shape1]"
+   ]
+  },
+  {
+   "id": "numbers_that_scatter",
+   "statement": "Scatter that is stated for the numbers of a file, or read from a table of specimens, is carried through the part correctly, and the share of draws that miss a limit comes with its interval.",
+   "equation": "x = mean + L z sqrt(nu/chi2), S (1 + 1/n), nu = n - d for a table; P(miss) by Clopper-Pearson",
+   "written_in": "docs/foundations/prereg/FD_V06_scatter.md",
+   "assumptions": [
+    "independent_scatter",
+    "even_specimens"
+   ],
+   "code": [
+    "toporlogy.execution.part_scatter:study_scatter",
+    "toporlogy.configuration.scatter_section:Specimens",
+    "toporlogy.optimization.uq:ParameterSpace"
+   ],
+   "evidence": [
+    {
+     "test": "tests/toporlogy/test_part_scatter.py::test_up2_up3_correlated_logarithms",
+     "kind": "analytic",
+     "shows": "deviation of the logarithm of a stress from two correlated numbers, 0.1198 in theory",
+     "number": "0.1238",
+     "record": "docs/foundations/prereg/FD_V06_scatter.md",
+     "cases": [],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_part_scatter.py::test_up5_the_next_specimen",
+     "kind": "analytic",
+     "shows": "next specimen above the 95 % quantile from a table of five, per cent",
+     "number": "5.2",
+     "record": "docs/foundations/prereg/FD_V06_scatter.md",
+     "cases": [
+      "5",
+      "12"
+     ],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_part_scatter.py::test_up7_from_tests_to_a_part",
+     "kind": "internal_oracle",
+     "shows": "laboratories of 40 whose interval holds the force of a part that was not tested",
+     "number": "39",
+     "record": "docs/foundations/prereg/FD_V06_scatter.md",
+     "cases": [],
+     "study": "",
+     "shares": null
+    }
+   ],
+   "scope": "independent draws; normal, lognormal and uniform numbers and tables of specimens",
+   "not_shown": "The distributions are statements of the file, and none was measured. Rare events need many draws; one in a thousand needs 3688 without a miss.",
+   "sources": [],
+   "gaps": [],
+   "state": "incomplete",
+   "label": "NOT VERIFIED",
+   "reasons": [
+    "no confirmed run of toporlogy.execution.part_scatter",
+    "no confirmed run of toporlogy.configuration.scatter_section",
+    "no confirmed run of toporlogy.optimization.uq",
+    "no result of tests/toporlogy/test_part_scatter.py::test_up2_up3_correlated_logarithms",
+    "no result of tests/toporlogy/test_part_scatter.py::test_up5_the_next_specimen[5]",
+    "no result of tests/toporlogy/test_part_scatter.py::test_up5_the_next_specimen[12]",
+    "no result of tests/toporlogy/test_part_scatter.py::test_up7_from_tests_to_a_part"
    ]
   },
   {
@@ -4269,11 +4529,24 @@
      "test": "tests/toporlogy/test_multigrid.py::test_mg7_natural_frequencies",
      "kind": "external_solver",
      "shows": "frequencies against Lanczos with a factorization (ARPACK), relative",
-     "number": "2e-11",
-     "record": "docs/foundations/prereg/GA6_multigrid.md",
+     "number": "7.4e-10",
+     "record": "docs/foundations/prereg/FD_S06_ladder.md",
      "cases": [
       "True",
       "False"
+     ],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_ladder.py::test_ld1_ld2_ld6_two_solvers",
+     "kind": "external_solver",
+     "shows": "work of the load of a block with cubes 1000 times as stiff against a direct solution, relative",
+     "number": "3.6e-10",
+     "record": "docs/foundations/prereg/FD_S06_ladder.md",
+     "cases": [
+      "4-T10",
+      "12-H8"
      ],
      "study": "",
      "shares": null
@@ -4356,7 +4629,10 @@
    "state": "stale",
    "label": "NOT VERIFIED",
    "reasons": [
-    "toporlogy.fem.mesh.matrix_free is not the code of the confirmed run"
+    "toporlogy.fem.mesh.iterative is not the code of the confirmed run",
+    "toporlogy.fem.mesh.matrix_free is not the code of the confirmed run",
+    "no result of tests/toporlogy/test_ladder.py::test_ld1_ld2_ld6_two_solvers[4-T10]",
+    "no result of tests/toporlogy/test_ladder.py::test_ld1_ld2_ld6_two_solvers[12-H8]"
    ]
   },
   {
