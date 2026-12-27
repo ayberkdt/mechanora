@@ -1498,7 +1498,7 @@ def _asked(v: Mapping[str, Any], key: str, path: str, out: Mapping[str, Any], na
     if kind in ("stress", "failure", "displacement", "reaction", "point", "section", "line", "strain") and not (
             out["loads"] or bolts):
         wrong.append((path, "there are no loads"))
-    if v["kind"] == "stress" and (v.get("stress") in ON_A_PLANE) != (v.get("direction") is not None):
+    if kind == "stress" and (v.get("stress") in ON_A_PLANE) != (v.get("direction") is not None):
         wrong.append((join(path, "direction"), "is the normal of the plane on which the stresses normal and shear act; "
                       "it belongs to these two, and they need it"))
     if v.get("average") is not None and v.get("take") == "mean":

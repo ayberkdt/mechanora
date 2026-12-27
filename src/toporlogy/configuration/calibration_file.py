@@ -143,11 +143,11 @@ def read_calibration_file(source: str | Path | Mapping[str, Any], folder: str | 
         base, digest = Path(folder) if folder is not None else at.parent, _digest(data)
     errors: list[tuple[str, str]] = []
     q = read_mapping(raw, _FILE, "", errors)
-    errors += [(k, f"expected a mapping, got {q[k]!r}") for k in _MAPPINGS
-               if q.get(k) is not None and not isinstance(q[k], Mapping)]
+    errors += [(k, f"expected a mapping, got {q[k]!r}") for k in _MAPPINGS if k in q and not isinstance(
+        q[k], Mapping) and (q[k] is not None or k in ("units", "tests"))]
     if errors:
         raise ConfigError(errors)
-    unit = q["units"].get("stress")
+    unit = str(q["units"].get("stress"))
     if set(q["units"]) != {"stress"} or unit not in UNIT_FACTORS["stress"]:
         errors.append(("units", f"needs stress: {' | '.join(UNIT_FACTORS['stress'])}, got {q['units']!r}"))
     date = q["date"]

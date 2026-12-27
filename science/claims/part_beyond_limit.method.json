@@ -7,6 +7,12 @@
    "symbol": "toporlogy.fem.mesh.history.HistoryProblem.restart"
   },
   {
+   "symbol": "toporlogy.fem.mesh.history.HistoryProblem.softness"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.history.HistoryProblem.gradient"
+  },
+  {
    "symbol": "toporlogy.fem.mesh.history.HistoryProblem.respond"
   },
   {
@@ -20,6 +26,9 @@
   },
   {
    "symbol": "toporlogy.fem.mesh.history.HistoryProblem.tangent_check"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.history.HistoryProblem.limit"
   },
   {
    "symbol": "toporlogy.fem.mesh.history.HistoryProblem.step"
@@ -47,6 +56,9 @@
   },
   {
    "symbol": "toporlogy.fem.mesh.part_history.PartHistory.restore"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.part_history.PartHistory.calm"
   },
   {
    "symbol": "toporlogy.fem.mesh.part_history.PartHistory.stress_there"

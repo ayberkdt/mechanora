@@ -2,7 +2,7 @@
 
 Hiçbir iddiada "doğrulandı" alanı yoktur. Durum, zincirden, eldeki kodun özetinden ve son onaylı koşudan her seferinde yeniden türetilir: kod ya da test değiştiyse `stale`, bir halka eksikse ya da test geçmediyse `incomplete`, ikisi de yoksa `grounded`. Yalnız sonuncusu VERIFIED diye yazılır ve yalnız iddianın kapsamı içinde geçerlidir. Yeniden üretim: `python -m toporlogy.configuration.claims --write docs`.
 
-Son onaylı koşu: date 2026-12-27, python 3.11.18, system Linux, numpy 1.26.4, scipy 1.12.0, torch 2.2.2+cu121, neml 1.5.4, commit 5e85914; date 2026-12-27, python 3.13.18, system Linux, numpy 2.5.5, scipy 1.18.1, torch 2.16.0+cu132, commit 5e85914; date 2026-12-27, python 3.11.18, system Linux, numpy 1.26.4, scipy 1.12.0, torch 2.2.2+cu121, neml 1.5.4, commit 564b575; date 2026-12-27, python 3.11.18, system Linux, numpy 1.26.4, scipy 1.12.0, torch 2.2.2+cu121, neml 1.5.4, commit b72429a; date 2026-12-26, python 3.11.18, system Linux, numpy 1.26.4, scipy 1.12.0, torch 2.2.2+cu121, neml 1.5.4, commit 292499e; date 2026-12-26, python 3.11.18, system Linux, numpy 1.26.4, scipy 1.12.0, torch 2.2.2+cu121, neml 1.5.4, commit 2ee7a1a; date 2026-12-26, python 3.11.18, system Linux, numpy 1.26.4, scipy 1.12.0, torch 2.2.2+cu121, neml 1.5.4, commit 86d7655; date 2026-12-26, python 3.11.18, system Linux, numpy 1.26.4, scipy 1.12.0, torch 2.2.2+cu121, neml 1.5.4, commit 6eaf5d0; date 2026-12-26, python 3.11.18, system Linux, numpy 1.26.4, scipy 1.12.0, torch 2.2.2+cu121, neml 1.5.4, commit 2f54e36.
+Son onaylı koşu: date 2026-12-27, python 3.11.18, system Linux, numpy 1.26.4, scipy 1.12.0, torch 2.2.2+cu121, neml 1.5.4, commit 5544bf7; date 2026-12-27, python 3.11.18, system Linux, numpy 1.26.4, scipy 1.12.0, torch 2.2.2+cu121, neml 1.5.4, commit 6fcde3f; date 2026-12-27, python 3.11.18, system Linux, numpy 1.26.4, scipy 1.12.0, torch 2.2.2+cu121, neml 1.5.4, commit 5e85914; date 2026-12-27, python 3.13.18, system Linux, numpy 2.5.5, scipy 1.18.1, torch 2.16.0+cu132, commit 5e85914; date 2026-12-27, python 3.11.18, system Linux, numpy 1.26.4, scipy 1.12.0, torch 2.2.2+cu121, neml 1.5.4, commit 564b575; date 2026-12-27, python 3.11.18, system Linux, numpy 1.26.4, scipy 1.12.0, torch 2.2.2+cu121, neml 1.5.4, commit b72429a; date 2026-12-26, python 3.11.18, system Linux, numpy 1.26.4, scipy 1.12.0, torch 2.2.2+cu121, neml 1.5.4, commit 292499e; date 2026-12-26, python 3.11.18, system Linux, numpy 1.26.4, scipy 1.12.0, torch 2.2.2+cu121, neml 1.5.4, commit 2ee7a1a; date 2026-12-26, python 3.11.18, system Linux, numpy 1.26.4, scipy 1.12.0, torch 2.2.2+cu121, neml 1.5.4, commit 86d7655; date 2026-12-26, python 3.11.18, system Linux, numpy 1.26.4, scipy 1.12.0, torch 2.2.2+cu121, neml 1.5.4, commit 6eaf5d0; date 2026-12-26, python 3.11.18, system Linux, numpy 1.26.4, scipy 1.12.0, torch 2.2.2+cu121, neml 1.5.4, commit 2f54e36.
 
 | İddia | Durum | Ölçülen | Kanıtın türü |
 |:---|:---|:---|:---|
@@ -49,7 +49,9 @@ Son onaylı koşu: date 2026-12-27, python 3.11.18, system Linux, numpy 1.26.4, 
 | [`imperfection_sensitivity`](#imperfection_sensitivity) | VERIFIED in its scope | 9.4e-7; 1.00003; 9.2e-9; 6.6e-4 | analytic, gradient, internal_oracle |
 | [`part_analysis`](#part_analysis) | VERIFIED in its scope | 1e-5; 5.6e-8; 6e-14; 1e-9; 0.96 | external_solver, analytic, internal_oracle |
 | [`estimated_error`](#estimated_error) | VERIFIED in its scope | 0.97; 1.0; 2.997 | analytic |
-| [`large_models`](#large_models) | VERIFIED in its scope | 1e-11; 2e-11; 18 | external_solver, internal_oracle |
+| [`large_models`](#large_models) | VERIFIED in its scope | 1e-11; 2e-11; 18; 8.0e-15; 3.0e-14 | external_solver, internal_oracle |
+| [`directional_yield`](#directional_yield) | VERIFIED in its scope | 1.2e-11; 0.9984; 5.3e-16 | analytic, internal_oracle |
+| [`material_calibration`](#material_calibration) | NOT VERIFIED | 1.1e-04; 3.14; 3.1e-10; 4; 1e-7 | analytic, internal_oracle |
 | [`drawn_meshes`](#drawn_meshes) | VERIFIED in its scope | 28; 2.02; 5.007; 3.03 | analytic |
 | [`filled_solids`](#filled_solids) | VERIFIED in its scope | 9.32; 0.2; 98.5 | analytic |
 | [`public_benchmarks`](#public_benchmarks) | VERIFIED in its scope | 92.61; 44.618; 92.658 | published, external_solver |
@@ -58,6 +60,7 @@ Son onaylı koşu: date 2026-12-27, python 3.11.18, system Linux, numpy 1.26.4, 
 | [`thermal_stress`](#thermal_stress) | VERIFIED in its scope | 8.3e-13; 0.34; 0.30; 0.016; 2.00 | analytic, external_solver |
 | [`part_life`](#part_life) | VERIFIED in its scope | 0; 0; 2.3e-13; 5.6e-6; 0.9895 | external_solver, internal_oracle, analytic |
 | [`cad_meshes`](#cad_meshes) | VERIFIED in its scope | 1.2e-4; 0.98; 0.166 | analytic, internal_oracle |
+| [`nearly_incompressible`](#nearly_incompressible) | VERIFIED in its scope | 2.2e-14; 0.62; 0.301; 2.1e-15; 0.76 | external_solver, analytic, gradient, internal_oracle |
 
 ## mesh_elements
 
@@ -905,8 +908,8 @@ The multigrid solver for general meshes gives the displacements and frequencies 
 - **Denklem:** conjugate gradients with smoothed aggregation on the rigid motions, quadratic cells over their linear ones (`docs/foundations/prereg/GA6_multigrid.md`)
 - **Kaynak:** P. Vaněk, J. Mandel, M. Brezina (1996), not read; A. V. Knyazev (2001), not read
 - **Kabuller:** symmetric positive definite after elimination of the constraints
-- **Kod:** `toporlogy.solvers.amg`, `toporlogy.fem.mesh.iterative`, `toporlogy.fem.mesh.assembly`
-- **Gösterildiği yer:** blocks, slender beams, plates, ties, bolts, cyclic sectors; up to 980 100 unknowns
+- **Kod:** `toporlogy.solvers.amg`, `toporlogy.fem.mesh.iterative`, `toporlogy.fem.mesh.assembly`, `toporlogy.fem.mesh.matrix_free`
+- **Gösterildiği yer:** blocks, slender beams, plates, ties, bolts, cyclic sectors; up to 3 149 280 unknowns
 - **Göstermediği:** Thin walls with one layer of cells and nearly incompressible material need several times as many iterations. Times were measured on one shared machine only.
 
 | Test | Tür | Ne karşılaştırılıyor | Sayı | Kayıt |
@@ -914,6 +917,48 @@ The multigrid solver for general meshes gives the displacements and frequencies 
 | `test_multigrid.py::test_mg2_same_as_direct` (7 durum) | external_solver | displacements against a direct solution (SuperLU), relative | 1e-11 | `docs/foundations/prereg/GA6_multigrid.md` |
 | `test_multigrid.py::test_mg7_natural_frequencies` (2 durum) | external_solver | frequencies against Lanczos with a factorization (ARPACK), relative | 2e-11 | `docs/foundations/prereg/GA6_multigrid.md` |
 | `test_multigrid.py::test_mg3_iterations_do_not_grow` (2 durum) | internal_oracle | iterations for a block of 980 100 unknowns; 17 for 209 088 | 18 | `docs/foundations/prereg/GA6_multigrid.md` |
+| `test_matrix_free.py::test_mf1_products` (18 durum) | internal_oracle | products worked out cell by cell against the assembled matrix, relative | 8.0e-15 | `docs/foundations/prereg/FD_S03_matrix_free.md` |
+| `test_matrix_free.py::test_mf3_the_level_is_the_condensed_matrix` (8 durum) | internal_oracle | condensed products of eight models with ties, points, bolts and oblique supports, relative | 3.0e-14 | `docs/foundations/prereg/FD_S03_matrix_free.md` |
+
+## directional_yield
+
+A part whose yield stress depends on the direction flows as Hill's law of 1948 says: strips cut at an angle, the thinning of a sheet, the limit load of a tube.
+
+**VERIFIED in its scope** (`grounded`)
+
+- **Denklem:** q^2 = F (s22 - s33)^2 + G (s33 - s11)^2 + H (s11 - s22)^2 + 2 L s23^2 + 2 M s13^2 + 2 N s12^2 in the axes of the material, flow along the normal of q = yield stress (`docs/foundations/prereg/FD_M02_directional_yield.md`)
+- **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı
+- **Kabuller:** small strains; a stiffness that is the same in all directions; hardening that forgets its direction
+- **Kod:** `toporlogy.core.cyclic_plasticity:Hill48`, `toporlogy.core.cyclic_plasticity:hill48_from_ratios`, `toporlogy.core.cyclic_plasticity:hill48_from_yields`, `toporlogy.core.plane_stress:PlaneStress`
+- **Gösterildiği yer:** strips, a plate with a hole, a tube; r-values from 0.4 to 4
+- **Göstermediği:** Whether Hill's law describes a given metal: for printed IN625 it missed the yield stress between the measured directions by 23 MPa on average (SB5b). No other program was used for comparison.
+
+| Test | Tür | Ne karşılaştırılıyor | Sayı | Kayıt |
+|:---|:---|:---|---:|:---|
+| `test_directional_yield.py::test_dy2_strips_at_an_angle` (20 durum) | analytic | elongation of strips at five angles against the flow rule, relative, at most | 1.2e-11 | `docs/foundations/prereg/FD_M02_directional_yield.md` |
+| `test_directional_yield.py::test_dy5_a_tube_of_a_metal_with_its_own_way_through_the_thickness` (3 durum) | analytic | largest pressure of a tube of an ideal metal with r = 0.4 over the formula | 0.9984 | `docs/foundations/prereg/FD_M02_directional_yield.md` |
+| `test_directional_yield.py::test_dy4_a_part_that_is_turned_with_its_material` | internal_oracle | displacements of a part turned with its material, relative difference | 5.3e-16 | `docs/foundations/prereg/FD_M02_directional_yield.md` |
+
+## material_calibration
+
+toporlogy calibrate finds the numbers of a law from the tests of a material by weighted least squares with error bars of the right size, and names the numbers that the tests do not determine instead of writing a card.
+
+**NOT VERIFIED** (`incomplete`): tests/toporlogy/test_calibration.py::test_cl6_what_the_tests_cannot_tell[Poisson's ratio of a bar]: failed
+
+- **Denklem:** min over theta of the sum of ((law(theta) - stress) / scatter)^2; covariance (J^T J)^-1 with J the derivative of the answers of the law; bars from the rate equations, exactly between their points (`docs/foundations/prereg/FD_M07_calibration.md`)
+- **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı
+- **Kabuller:** the law is the right one and its scatter was stated; points that scatter independently; specimens in which the state is the same everywhere
+- **Kod:** `toporlogy.optimization.calibration`, `toporlogy.optimization.identification:identify`, `toporlogy.configuration.calibration_file`, `toporlogy.execution.calibrate`
+- **Gösterildiği yer:** invented data of five laws of rubber and two of metals, up to eight numbers and 90 points
+- **Göstermediği:** Any measured material. Errors that run along a whole curve, rates, temperatures, damage by the first stretch, specimens that neck or bulge.
+
+| Test | Tür | Ne karşılaştırılıyor | Sayı | Kayıt |
+|:---|:---|:---|---:|:---|
+| `test_calibration.py::test_cl5_two_other_ways_to_fit` (4 durum) | analytic | numbers against the normal equations or MINPACK on closed forms, in error bars | 1.1e-04 | `docs/foundations/prereg/FD_M07_calibration.md` |
+| `test_calibration.py::test_cl4_error_bars_are_as_large_as_they_should_be` (2 durum) | analytic | mean square distance from the truth over 60 draws, Yeoh with three numbers, expected 3 | 3.14 | `docs/foundations/prereg/FD_M07_calibration.md` |
+| `test_calibration.py::test_cl13_the_spacing_of_the_points_does_not_matter` | analytic | stress of a bar strained back and forth against the rate equations integrated by SciPy, MPa | 3.1e-10 | `docs/foundations/prereg/FD_M07_calibration.md` |
+| `test_calibration.py::test_cl6_what_the_tests_cannot_tell` (4 durum) | internal_oracle | sets of tests that do not determine all numbers; none got a card | 4 | `docs/foundations/prereg/FD_M07_calibration.md` |
+| `test_calibration.py::test_cl9_the_card_in_a_part` (7 durum) | internal_oracle | force on a cell that uses the card against the law of the fit, relative, at most | 1e-7 | `docs/foundations/prereg/FD_M07_calibration.md` |
 
 ## drawn_meshes
 
@@ -1075,3 +1120,24 @@ The solid of a STEP file is meshed with its volume, its faces, its bodies and it
 | `test_cad_meshes.py::test_cm1_volumes_and_areas` (9 durum) | analytic | volumes of nine solids in curved T10 cells against closed forms, worst relative difference | 1.2e-4 | `docs/foundations/prereg/FD_C05_cad_meshes.md` |
 | `test_cad_meshes.py::test_cm8_a_hollow_sphere` (1 durum) | analytic | hoop stress at the inside of a hollow sphere against Lame, worst node, per cent | 0.98 | `docs/foundations/prereg/FD_C05_cad_meshes.md` |
 | `test_cad_meshes.py::test_cm7_refinement_with_graded_cells` | internal_oracle | unknowns with graded cells over those with cells of one size, estimated error 3 % | 0.166 | `docs/foundations/prereg/FD_C05_cad_meshes.md` |
+
+## nearly_incompressible
+
+Cells whose change of volume is replaced by its projection on a constant (Q4, H8) or a linear function (Q9, T7, T11) stay as accurate when the material hardly changes its volume, at small and at large strains.
+
+**VERIFIED in its scope** (`grounded`)
+
+- **Denklem:** Theta = projection of det F in each cell; W(F_bar) with F_bar = (Theta / det F)^(1/3) F; forces and tangent derived from that energy (`docs/foundations/prereg/FD_M03_rubber.md`)
+- **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı
+- **Kabuller:** an isotropic law, or one that keeps its volume while it flows; straight or slightly curved cells; not T3, T4, T6 and T10: an analysis file takes T7 and T11 instead of the last two
+- **Kod:** `toporlogy.fem.mesh.kernels:mean_volume`, `toporlogy.fem.mesh.kernels:volume_degrees`, `toporlogy.fem.mesh.history:HistoryProblem`, `toporlogy.fem.mesh.model:ElasticModel`
+- **Gösterildiği yer:** plane parts and small bodies; bulk modulus up to 1e5 times the shear modulus
+- **Göstermediği:** A measured piece of rubber. Bodies of revolution at large strains, shells, softening after the first stretch, tearing.
+
+| Test | Tür | Ne karşılaştırılıyor | Sayı | Kayıt |
+|:---|:---|:---|---:|:---|
+| `test_rubber.py::test_ru8_the_same_cells_in_ngsolve` (2 durum) | external_solver | forces of a pad pressed by 20 % and sheared by 30 % against NGSolve on the same cells, relative | 2.2e-14 | `docs/foundations/prereg/FD_M03_rubber.md` |
+| `test_rubber.py::test_ru7_cook_in_ngsolve` (2 durum) | external_solver | Cook's membrane at large strains against NGSolve on its own mesh, T7, percent | 0.62 | `docs/foundations/prereg/FD_M03_rubber.md` |
+| `test_rubber.py::test_ru6_a_spinning_tube` (3 durum) | analytic | mean stress of a turning tube with a Poisson's ratio of 0.4999, T7, percent | 0.301 | `docs/foundations/prereg/FD_M03_rubber.md` |
+| `test_rubber.py::test_ru2_forces_and_tangents_by_other_derivatives` (10 durum) | gradient | forces against derivatives of the energy written again in torch, relative | 2.1e-15 | `docs/foundations/prereg/FD_M03_rubber.md` |
+| `test_rubber.py::test_ru5_the_error_stops_growing` | internal_oracle | stiffness of a bonded pad with a Poisson's ratio of 0.499999 against a fine mesh, Q9, percent | 0.76 | `docs/foundations/prereg/FD_M03_rubber.md` |

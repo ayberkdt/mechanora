@@ -17,6 +17,7 @@ import yaml
 from toporlogy.configuration import analysis as A
 from toporlogy.configuration.analysis import read_analysis
 from toporlogy.configuration.analysis_reference import keys_text
+from toporlogy.configuration.calibration_file import read_calibration_file
 from toporlogy.configuration.drawings import OUTLINES, read_mapping
 from toporlogy.configuration.registry import ConfigError
 from toporlogy.configuration.values import Number, Numbers, Rows, Table, Word, Words
@@ -107,6 +108,31 @@ mesh: {element: H8}
 material: {E: 1000, nu: 0.3}
 supports: [{type: fixed, where: back}]
 loads: {p: [{type: pressure, where: right, field: "0.1 * z"}, {type: traction, where: top, field: ["0", "x", "0.1"]}]}
+""",
+    "flow": """
+units: {length: mm, force: N}
+plane: stress
+part: {type: rectangle, size: [20, 10], cells: [2, 1]}
+mesh: {element: Q9}
+material:
+  E: 205000
+  nu: 0.3
+  yield: 650 MPa
+  law: {type: hill, hardening: 1000, saturation: 800, rate: 20, across: 745, between: 720, angle: 45, axis: [1, 0, 0]}
+supports: [{type: fixed, where: left}]
+loads: {pull: [{type: traction, where: right, value: [600, 0]}]}
+history: {loads: {pull: {table: [[0, 0], [1, 1]]}}, step: 0.5, report: {end: 1}, large: false}
+results: [{stress: normal, direction: [0, 1, 0], take: mean}, {strain: plastic}]
+limits: [{stress: shear, direction: x, upper: 500, average: 2}]
+""",
+    "card": """
+units: {length: mm, force: N}
+part: {type: box, size: [10, 10, 10], cells: [1, 1, 1]}
+mesh: {element: H8}
+material: {card: ../foundations/materials2/al_6061_t6_handbook.yaml, rho: 2700 kg/m^3}
+supports: [{type: fixed, where: left}]
+loads: {pull: [{type: force, where: right, force: [100, 0, 0]}]}
+history: {loads: {pull: {ramp: 1}}, step: 0.5, report: {end: 1}}
 """}
 DROP = object()
 VALUES = (None, 0, -1, 5, 1e300, math.nan, "text", "", "3 mm", "7 kg", [], [1], ["a", "b"], {}, {"a": 1}, True,
@@ -185,6 +211,26 @@ def wrong_ones(name, values, folder=None, near=None):
 def test_wf1_wrong_values(name):
     """A part of the values here; all of them in the slow test."""
     assert not wrong_ones(name, (None, -1, "text", ["a", "b"], DROP) if name in ("plane", "solid", "two") else VALUES)
+
+
+def test_wf1_wrong_values_of_a_calibration():
+    """The file with the tests of a material: a problem with its place, or a file that can be read."""
+    folder = EXAMPLES.parent / "calibration"
+    tree = yaml.safe_load((folder / "rubber.yaml").read_text(encoding="utf-8"))
+    tree.update(bounds={"C10": [0.1, 1.0]}, source={k: "x" for k in ("title", "link", "licence", "read")}, starts=2, seed=1)
+    tree["tests"]["wide strip pulled"].update(x="strain", y="stress", strain=True, scatter=0.02)
+    assert read_calibration_file(tree, folder).tests
+    bad = []
+    for at in places(tree):
+        for v in (*VALUES, *UNSEEN):
+            try:
+                with np.errstate(all="ignore"):
+                    read_calibration_file(changed(tree, at, v), folder)
+            except ConfigError as e:
+                assert e.errors and all(isinstance(p, str) for p, _ in e.errors)
+            except Exception as e:                                                        # noqa: BLE001 - counted
+                bad.append((".".join(map(str, at)), v, f"{type(e).__name__}: {str(e)[:90]}"))
+    assert not bad
 
 
 @pytest.mark.slow

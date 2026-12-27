@@ -9,6 +9,26 @@
    "scipy": "1.12.0",
    "torch": "2.2.2+cu121",
    "neml": "1.5.4",
+   "commit": "5544bf7"
+  },
+  {
+   "date": "2026-12-27",
+   "python": "3.11.18",
+   "system": "Linux",
+   "numpy": "1.26.4",
+   "scipy": "1.12.0",
+   "torch": "2.2.2+cu121",
+   "neml": "1.5.4",
+   "commit": "6fcde3f"
+  },
+  {
+   "date": "2026-12-27",
+   "python": "3.11.18",
+   "system": "Linux",
+   "numpy": "1.26.4",
+   "scipy": "1.12.0",
+   "torch": "2.2.2+cu121",
+   "neml": "1.5.4",
    "commit": "5e85914"
   },
   {
@@ -3027,7 +3047,8 @@
    "code": [
     "toporlogy.solvers.amg",
     "toporlogy.fem.mesh.iterative",
-    "toporlogy.fem.mesh.assembly"
+    "toporlogy.fem.mesh.assembly",
+    "toporlogy.fem.mesh.matrix_free"
    ],
    "evidence": [
     {
@@ -3073,9 +3094,57 @@
      ],
      "study": "",
      "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_matrix_free.py::test_mf1_products",
+     "kind": "internal_oracle",
+     "shows": "products worked out cell by cell against the assembled matrix, relative",
+     "number": "8.0e-15",
+     "record": "docs/foundations/prereg/FD_S03_matrix_free.md",
+     "cases": [
+      "T3-straight",
+      "T3-curved",
+      "T6-straight",
+      "T6-curved",
+      "T7-straight",
+      "T7-curved",
+      "Q4-straight",
+      "Q4-curved",
+      "Q9-straight",
+      "Q9-curved",
+      "T4-straight",
+      "T4-curved",
+      "T10-straight",
+      "T10-curved",
+      "T11-straight",
+      "T11-curved",
+      "H8-straight",
+      "H8-curved"
+     ],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_matrix_free.py::test_mf3_the_level_is_the_condensed_matrix",
+     "kind": "internal_oracle",
+     "shows": "condensed products of eight models with ties, points, bolts and oblique supports, relative",
+     "number": "3.0e-14",
+     "record": "docs/foundations/prereg/FD_S03_matrix_free.md",
+     "cases": [
+      "tie",
+      "rigid point",
+      "elastic point",
+      "sector",
+      "bolt",
+      "oblique",
+      "flat",
+      "plate"
+     ],
+     "study": "",
+     "shares": null
     }
    ],
-   "scope": "blocks, slender beams, plates, ties, bolts, cyclic sectors; up to 980 100 unknowns",
+   "scope": "blocks, slender beams, plates, ties, bolts, cyclic sectors; up to 3 149 280 unknowns",
    "not_shown": "Thin walls with one layer of cells and nearly incompressible material need several times as many iterations. Times were measured on one shared machine only.",
    "sources": [
     {
@@ -3093,6 +3162,186 @@
    "state": "grounded",
    "label": "VERIFIED in its scope",
    "reasons": []
+  },
+  {
+   "id": "directional_yield",
+   "statement": "A part whose yield stress depends on the direction flows as Hill's law of 1948 says: strips cut at an angle, the thinning of a sheet, the limit load of a tube.",
+   "equation": "q^2 = F (s22 - s33)^2 + G (s33 - s11)^2 + H (s11 - s22)^2 + 2 L s23^2 + 2 M s13^2 + 2 N s12^2 in the axes of the material, flow along the normal of q = yield stress",
+   "written_in": "docs/foundations/prereg/FD_M02_directional_yield.md",
+   "assumptions": [
+    "small strains",
+    "a stiffness that is the same in all directions",
+    "hardening that forgets its direction"
+   ],
+   "code": [
+    "toporlogy.core.cyclic_plasticity:Hill48",
+    "toporlogy.core.cyclic_plasticity:hill48_from_ratios",
+    "toporlogy.core.cyclic_plasticity:hill48_from_yields",
+    "toporlogy.core.plane_stress:PlaneStress"
+   ],
+   "evidence": [
+    {
+     "test": "tests/toporlogy/test_directional_yield.py::test_dy2_strips_at_an_angle",
+     "kind": "analytic",
+     "shows": "elongation of strips at five angles against the flow rule, relative, at most",
+     "number": "1.2e-11",
+     "record": "docs/foundations/prereg/FD_M02_directional_yield.md",
+     "cases": [
+      "0.0-plane-sheet",
+      "0.0-plane-printed",
+      "0.0-space-sheet",
+      "0.0-space-printed",
+      "25.0-plane-sheet",
+      "25.0-plane-printed",
+      "25.0-space-sheet",
+      "25.0-space-printed",
+      "45.0-plane-sheet",
+      "45.0-plane-printed",
+      "45.0-space-sheet",
+      "45.0-space-printed",
+      "70.0-plane-sheet",
+      "70.0-plane-printed",
+      "70.0-space-sheet",
+      "70.0-space-printed",
+      "90.0-plane-sheet",
+      "90.0-plane-printed",
+      "90.0-space-sheet",
+      "90.0-space-printed"
+     ],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_directional_yield.py::test_dy5_a_tube_of_a_metal_with_its_own_way_through_the_thickness",
+     "kind": "analytic",
+     "shows": "largest pressure of a tube of an ideal metal with r = 0.4 over the formula",
+     "number": "0.9984",
+     "record": "docs/foundations/prereg/FD_M02_directional_yield.md",
+     "cases": [
+      "0.4",
+      "1.0",
+      "4.0"
+     ],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_directional_yield.py::test_dy4_a_part_that_is_turned_with_its_material",
+     "kind": "internal_oracle",
+     "shows": "displacements of a part turned with its material, relative difference",
+     "number": "5.3e-16",
+     "record": "docs/foundations/prereg/FD_M02_directional_yield.md",
+     "cases": [],
+     "study": "",
+     "shares": null
+    }
+   ],
+   "scope": "strips, a plate with a hole, a tube; r-values from 0.4 to 4",
+   "not_shown": "Whether Hill's law describes a given metal: for printed IN625 it missed the yield stress between the measured directions by 23 MPa on average (SB5b). No other program was used for comparison.",
+   "sources": [],
+   "gaps": [],
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
+  },
+  {
+   "id": "material_calibration",
+   "statement": "toporlogy calibrate finds the numbers of a law from the tests of a material by weighted least squares with error bars of the right size, and names the numbers that the tests do not determine instead of writing a card.",
+   "equation": "min over theta of the sum of ((law(theta) - stress) / scatter)^2; covariance (J^T J)^-1 with J the derivative of the answers of the law; bars from the rate equations, exactly between their points",
+   "written_in": "docs/foundations/prereg/FD_M07_calibration.md",
+   "assumptions": [
+    "the law is the right one and its scatter was stated",
+    "points that scatter independently",
+    "specimens in which the state is the same everywhere"
+   ],
+   "code": [
+    "toporlogy.optimization.calibration",
+    "toporlogy.optimization.identification:identify",
+    "toporlogy.configuration.calibration_file",
+    "toporlogy.execution.calibrate"
+   ],
+   "evidence": [
+    {
+     "test": "tests/toporlogy/test_calibration.py::test_cl5_two_other_ways_to_fit",
+     "kind": "analytic",
+     "shows": "numbers against the normal equations or MINPACK on closed forms, in error bars",
+     "number": "1.1e-04",
+     "record": "docs/foundations/prereg/FD_M07_calibration.md",
+     "cases": [
+      "mooney_rivlin",
+      "yeoh",
+      "gent",
+      "ogden"
+     ],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_calibration.py::test_cl4_error_bars_are_as_large_as_they_should_be",
+     "kind": "analytic",
+     "shows": "mean square distance from the truth over 60 draws, Yeoh with three numbers, expected 3",
+     "number": "3.14",
+     "record": "docs/foundations/prereg/FD_M07_calibration.md",
+     "cases": [
+      "mooney_rivlin",
+      "yeoh"
+     ],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_calibration.py::test_cl13_the_spacing_of_the_points_does_not_matter",
+     "kind": "analytic",
+     "shows": "stress of a bar strained back and forth against the rate equations integrated by SciPy, MPa",
+     "number": "3.1e-10",
+     "record": "docs/foundations/prereg/FD_M07_calibration.md",
+     "cases": [],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_calibration.py::test_cl6_what_the_tests_cannot_tell",
+     "kind": "internal_oracle",
+     "shows": "sets of tests that do not determine all numbers; none got a card",
+     "number": "4",
+     "record": "docs/foundations/prereg/FD_M07_calibration.md",
+     "cases": [
+      "Poisson's ratio of a bar",
+      "a bar that does not yield",
+      "a wide strip alone",
+      "the bulk modulus of a rubber"
+     ],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_calibration.py::test_cl9_the_card_in_a_part",
+     "kind": "internal_oracle",
+     "shows": "force on a cell that uses the card against the law of the fit, relative, at most",
+     "number": "1e-7",
+     "record": "docs/foundations/prereg/FD_M07_calibration.md",
+     "cases": [
+      "mooney_rivlin",
+      "yeoh",
+      "gent",
+      "arruda_boyce",
+      "ogden",
+      "j2",
+      "chaboche"
+     ],
+     "study": "",
+     "shares": null
+    }
+   ],
+   "scope": "invented data of five laws of rubber and two of metals, up to eight numbers and 90 points",
+   "not_shown": "Any measured material. Errors that run along a whole curve, rates, temperatures, damage by the first stretch, specimens that neck or bulge.",
+   "sources": [],
+   "gaps": [],
+   "state": "incomplete",
+   "label": "NOT VERIFIED",
+   "reasons": [
+    "tests/toporlogy/test_calibration.py::test_cl6_what_the_tests_cannot_tell[Poisson's ratio of a bar]: failed"
+   ]
   },
   {
    "id": "drawn_meshes",
@@ -3717,6 +3966,105 @@
    ],
    "scope": "solids of planes, cylinders, cones, spheres and tori; T4 and T10; gmsh 5.0.0",
    "not_shown": "Files of other CAD programs, geometry with gaps, free-form surfaces, thin walls with more than one layer.",
+   "sources": [],
+   "gaps": [],
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
+  },
+  {
+   "id": "nearly_incompressible",
+   "statement": "Cells whose change of volume is replaced by its projection on a constant (Q4, H8) or a linear function (Q9, T7, T11) stay as accurate when the material hardly changes its volume, at small and at large strains.",
+   "equation": "Theta = projection of det F in each cell; W(F_bar) with F_bar = (Theta / det F)^(1/3) F; forces and tangent derived from that energy",
+   "written_in": "docs/foundations/prereg/FD_M03_rubber.md",
+   "assumptions": [
+    "an isotropic law, or one that keeps its volume while it flows",
+    "straight or slightly curved cells",
+    "not T3, T4, T6 and T10: an analysis file takes T7 and T11 instead of the last two"
+   ],
+   "code": [
+    "toporlogy.fem.mesh.kernels:mean_volume",
+    "toporlogy.fem.mesh.kernels:volume_degrees",
+    "toporlogy.fem.mesh.history:HistoryProblem",
+    "toporlogy.fem.mesh.model:ElasticModel"
+   ],
+   "evidence": [
+    {
+     "test": "tests/toporlogy/test_rubber.py::test_ru8_the_same_cells_in_ngsolve",
+     "kind": "external_solver",
+     "shows": "forces of a pad pressed by 20 % and sheared by 30 % against NGSolve on the same cells, relative",
+     "number": "2.2e-14",
+     "record": "docs/foundations/prereg/FD_M03_rubber.md",
+     "cases": [
+      "H8",
+      "T11"
+     ],
+     "study": "",
+     "shares": [
+      "the corners of the cells"
+     ]
+    },
+    {
+     "test": "tests/toporlogy/test_rubber.py::test_ru7_cook_in_ngsolve",
+     "kind": "external_solver",
+     "shows": "Cook's membrane at large strains against NGSolve on its own mesh, T7, percent",
+     "number": "0.62",
+     "record": "docs/foundations/prereg/FD_M03_rubber.md",
+     "cases": [
+      "2.0",
+      "5000.0"
+     ],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_rubber.py::test_ru6_a_spinning_tube",
+     "kind": "analytic",
+     "shows": "mean stress of a turning tube with a Poisson's ratio of 0.4999, T7, percent",
+     "number": "0.301",
+     "record": "docs/foundations/prereg/FD_M03_rubber.md",
+     "cases": [
+      "Q4",
+      "Q9",
+      "T7"
+     ],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_rubber.py::test_ru2_forces_and_tangents_by_other_derivatives",
+     "kind": "gradient",
+     "shows": "forces against derivatives of the energy written again in torch, relative",
+     "number": "2.1e-15",
+     "record": "docs/foundations/prereg/FD_M03_rubber.md",
+     "cases": [
+      "Q4-all",
+      "Q4-some",
+      "Q9-all",
+      "Q9-some",
+      "T7-all",
+      "T7-some",
+      "H8-all",
+      "H8-some",
+      "T11-all",
+      "T11-some"
+     ],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_rubber.py::test_ru5_the_error_stops_growing",
+     "kind": "internal_oracle",
+     "shows": "stiffness of a bonded pad with a Poisson's ratio of 0.499999 against a fine mesh, Q9, percent",
+     "number": "0.76",
+     "record": "docs/foundations/prereg/FD_M03_rubber.md",
+     "cases": [],
+     "study": "",
+     "shares": null
+    }
+   ],
+   "scope": "plane parts and small bodies; bulk modulus up to 1e5 times the shear modulus",
+   "not_shown": "A measured piece of rubber. Bodies of revolution at large strains, shells, softening after the first stretch, tearing.",
    "sources": [],
    "gaps": [],
    "state": "grounded",
