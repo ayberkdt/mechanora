@@ -1049,6 +1049,30 @@
  },
  {
   "schema_version": "1.0",
+  "reference_id": "REF-CRAIG-BAMPTON-1968",
+  "aliases": [
+   "craig_bampton_1968"
+  ],
+  "kind": "article",
+  "title": "Coupling of substructures for dynamic analyses",
+  "authors": [
+   "R. R. Craig",
+   "M. C. C. Bampton"
+  ],
+  "year": 1968,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.2514/3.4741"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
   "reference_id": "REF-CRAIG-KURDILA-2006",
   "aliases": [
    "craig_kurdila_2006"
@@ -1608,6 +1632,31 @@
  },
  {
   "schema_version": "1.0",
+  "reference_id": "REF-ELSSEL-VOSS-2006",
+  "aliases": [
+   "elssel_voss_2006"
+  ],
+  "kind": "article",
+  "title": "An a priori bound for automated multilevel substructuring",
+  "authors": [
+   "K. Elssel",
+   "H. Voss"
+  ],
+  "year": 2006,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1137/040616097",
+   "url": "https://tore.tuhh.de/handle/11420/65"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
   "reference_id": "REF-FATEMI-SOCIE-1988",
   "aliases": [
    "fatemi_socie_1988"
@@ -1975,6 +2024,29 @@
   "edition": null,
   "identifiers": {
    "doi": "10.1002/nme.1064"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-GUYAN-1965",
+  "aliases": [
+   "guyan_1965"
+  ],
+  "kind": "article",
+  "title": "Reduction of stiffness and mass matrices",
+  "authors": [
+   "R. J. Guyan"
+  ],
+  "year": 1965,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.2514/3.2874"
   },
   "license": null,
   "bibliographic_check": {

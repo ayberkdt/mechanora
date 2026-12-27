@@ -237,6 +237,9 @@ Durumlar: **SUPPORTED** hızlı pakette bir referansa ya da sonlu farka karşı 
 | steady_state_in_calculix | external_solver | test_common_dynamics.py::test_vr6_calculix | natural frequencies, response with 2 % damping, frequencies under load | CalculiX, C3D10 | 0.1 % (measured 0.007, 0.01, 0.03 %) | fast | code verification |
 | shaken_mass | analytic | test_common_dynamics.py::test_vr7_a_mass_that_is_shaken | transmissibility of a mass on a light block and its largest value | oscillator with structural damping | 0.1 % (measured 0.0007 %) | fast | code verification |
 | plate_on_simple_supports | analytic | test_common_dynamics.py::test_vr9_a_plate_of_thin_cells | five frequencies of a thin plate, one flat cell across | plate theory | 1 % (measured 0.8 %) | fast | code verification |
+| free_beam_of_two_parts | analytic | test_component_modes.py::test_cb5_a_free_beam_of_two_halves | free beam joined from two halves with six modes each | cos x cosh x = 1 | 0.2 % (measured 0.09 %) | fast | code verification |
+| bounds_of_joined_parts | internal_oracle | test_component_modes.py::test_cb3_cb10_bounds | frequencies of parts joined after a reduction between two bounds that need small matrices only | the whole, not reduced | inside (all of 144) | fast | code verification |
+| plate_on_legs | internal_oracle | test_component_modes.py::test_cb6_a_plate_on_four_legs | plate of flat cells on four beams, ten frequencies | the whole, not reduced | 2 % (measured 0.006 %) | fast | code verification |
 
 `validation` düzeyindeki satırlar yayımlanmış deneylerle karşılaştırmadır; bir satır yalnız kendi niceliği ve malzemesi için konuşur, kütüphaneyi valide etmez. Öbür satırlar code/solution verification. Aynı yazarın ikinci uygulaması (`independent_same_author`) dış ekip doğrulaması sayılmaz.
 

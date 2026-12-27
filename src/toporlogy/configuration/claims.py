@@ -1258,6 +1258,29 @@ CLAIMS: tuple[Claim, ...] = (
         "the ends of the band and where a watched place moves most, not at every frequency.",
         (Source("craig_kurdila_2006"),)),
     Claim(
+        "parts_reduced_one_by_one",
+        "Parts are reduced one by one and joined; every natural frequency of the whole lies between two bounds that "
+        "need the small matrices only.",
+        "nu_k <= lambda_k <= theta_k; nu_k of (K_V, M_V + theta_k l_c/(l_c - theta_k) R), R = C K_W^-1 C^T",
+        P + "FD_D02_component_modes.md",
+        ("linear_vibration", "modes_counted"),
+        ("toporlogy.fem.component_modes:reduce_part", "toporlogy.fem.component_modes:join_parts",
+         "toporlogy.fem.component_modes:synthesis"),
+        (Evidence(T + "test_component_modes.py::test_cb5_a_free_beam_of_two_halves", "analytic",
+                  "largest difference of four frequencies of a free beam from the closed form, per cent", "0.093",
+                  P + "FD_D02_component_modes.md"),
+         Evidence(T + "test_component_modes.py::test_cb3_cb10_bounds", "internal_oracle",
+                  "frequencies of the whole that lie between their bounds, of 144, all; largest excess of the values "
+                  "with eight modes for each part, per cent", "1.4", P + "FD_D02_component_modes.md",
+                  tuple(f"{m}-{c}" for m in (0, 3, 8, 20) for c in ("H8", "T10", "three"))),
+         Evidence(T + "test_component_modes.py::test_cb4b_a_band_with_a_proof", "internal_oracle",
+                  "response of the joined parts against the whole, share of the largest", "3.8e-4",
+                  P + "FD_D02_component_modes.md")),
+        "linear vibrations of parts that hold still when their boundary is held; frequencies below the cutoff",
+        "The bounds are about the discrete whole; the error of the meshes is another matter. For a response there is "
+        "an estimate to first order and no bound. No measured assembly was compared.",
+        (Source("craig_bampton_1968"), Source("guyan_1965"), Source("elssel_voss_2006"))),
+    Claim(
         "interface_transfer",
         "Motions pass between two models by T and forces by its transpose, so that no work is lost, rigid motions "
         "arrive as they are and force and moment as they left, also across a gap.",

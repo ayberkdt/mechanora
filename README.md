@@ -253,6 +253,8 @@ limits: [{stress: von_mises, upper: 240 MPa, safety: 1.2, where: fillet}, {displ
   layers from the forces that they put on each other (`joint: shear`), which is right with one row of cells per ply.
 - **Parts that shake.** Loads or supports that swing, also while other loads act: the largest amplitude in a band of
   frequencies is enclosed by bounds, the modes are counted, and the stresses are those of the worst instant.
+- **Assemblies from reduced parts.** Parts are made small one by one, joined across meshes that do not fit, and every
+  natural frequency of the whole comes with a lower and an upper bound that is proven without assembling it.
 - **Thin walls that give way.** Thin cells follow a shell through large turns and yielding, over its largest load and
   back. The part may start as crooked as a table or a scan says and with the stresses that a weld left in it; the result
   says how much of them could be in balance, and where another path begins that the calculation did not follow.

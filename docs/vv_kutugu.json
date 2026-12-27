@@ -2316,6 +2316,26 @@
    "resolution": "sınır değiştirilmedi; iddia sınırlarında yazılı: yüklü eğri yüzün ortalama hareketinde tahmin üçte bir düşük kalabilir",
    "record": "docs/foundations/prereg/FD_C06_goals_degrees_histories.md",
    "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_component_modes.py::test_cb4_the_band",
+   "kind": "pre-registered check failed (limit)",
+   "model_backend": "fem/component_modes.py",
+   "reason": "all modes up to twice the band do not give 2 %: the lowest modes left out move the interface too much",
+   "risk": "low",
+   "resolution": "synthesis(band=…, error=…) proves what is asked",
+   "record": "docs/foundations/prereg/FD_D02_component_modes.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_component_modes.py::test_cb8_two_dampings[twice]",
+   "kind": "pre-registered check failed (limit)",
+   "model_backend": "fem/component_modes.py",
+   "reason": "all modes up to twice the band do not give 2 % with light damping",
+   "risk": "low",
+   "resolution": "synthesis(band=…, error=…) proves what is asked",
+   "record": "docs/foundations/prereg/FD_D02_component_modes.md",
+   "slow": false
   }
  ],
  "skips": [

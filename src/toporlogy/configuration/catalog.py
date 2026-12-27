@@ -2059,6 +2059,33 @@ _BENCHMARK_ROWS: tuple[tuple[str, ...], ...] = (
         '1 % (measured 0.8 %)',
         'fast',
     ),
+    (
+        'free_beam_of_two_parts',
+        'analytic',
+        'test_component_modes.py::test_cb5_a_free_beam_of_two_halves',
+        'free beam joined from two halves with six modes each',
+        'cos x cosh x = 1',
+        '0.2 % (measured 0.09 %)',
+        'fast',
+    ),
+    (
+        'bounds_of_joined_parts',
+        'internal_oracle',
+        'test_component_modes.py::test_cb3_cb10_bounds',
+        'frequencies of parts joined after a reduction between two bounds that need small matrices only',
+        'the whole, not reduced',
+        'inside (all of 144)',
+        'fast',
+    ),
+    (
+        'plate_on_legs',
+        'internal_oracle',
+        'test_component_modes.py::test_cb6_a_plate_on_four_legs',
+        'plate of flat cells on four beams, ten frequencies',
+        'the whole, not reduced',
+        '2 % (measured 0.006 %)',
+        'fast',
+    ),
 )
 BENCHMARKS: tuple[Benchmark, ...] = tuple(Benchmark(r[0], r[1], T + r[2], *r[3:])
                                           for r in _BENCHMARK_ROWS)

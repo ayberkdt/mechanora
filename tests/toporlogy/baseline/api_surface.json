@@ -5413,6 +5413,35 @@
   "gauss_operators": "gauss_operators(dim)",
   "largest_inverse_factors": "largest_inverse_factors(K,KG,solve,k,tol,patience)"
  },
+ "toporlogy.fem.component_modes": {
+  "JoinedParts": {
+   "attrs": [
+    "change_of_response",
+    "cutoff",
+    "frequencies",
+    "left_out",
+    "motion",
+    "share",
+    "stiffness_of"
+   ],
+   "class": "JoinedParts"
+  },
+  "Link": {
+   "attrs": [],
+   "class": "Link"
+  },
+  "ReducedPart": {
+   "attrs": [
+    "at",
+    "size"
+   ],
+   "class": "ReducedPart"
+  },
+  "join_parts": "join_parts(parts,links)",
+  "link": "link(to,source,T,rows,columns)",
+  "reduce_part": "reduce_part(structure,boundary,modes,up_to,motions,loads)",
+  "synthesis": "synthesis(structures,links,modes,up_to,also,loads,band,error)"
+ },
  "toporlogy.fem.cubic_model": {
   "CubicModel": {
    "attrs": [

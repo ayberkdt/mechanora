@@ -2911,6 +2911,39 @@
    "runtime": "fast",
    "validation": "code verification",
    "note": ""
+  },
+  {
+   "id": "free_beam_of_two_parts",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_component_modes.py::test_cb5_a_free_beam_of_two_halves",
+   "quantity": "free beam joined from two halves with six modes each",
+   "reference": "cos x cosh x = 1",
+   "tolerance": "0.2 % (measured 0.09 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "bounds_of_joined_parts",
+   "kind": "internal_oracle",
+   "test": "tests/toporlogy/test_component_modes.py::test_cb3_cb10_bounds",
+   "quantity": "frequencies of parts joined after a reduction between two bounds that need small matrices only",
+   "reference": "the whole, not reduced",
+   "tolerance": "inside (all of 144)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "plate_on_legs",
+   "kind": "internal_oracle",
+   "test": "tests/toporlogy/test_component_modes.py::test_cb6_a_plate_on_four_legs",
+   "quantity": "plate of flat cells on four beams, ten frequencies",
+   "reference": "the whole, not reduced",
+   "tolerance": "2 % (measured 0.006 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
   }
  ],
  "materials": [

@@ -3638,6 +3638,102 @@
    ]
   },
   {
+   "id": "parts_reduced_one_by_one",
+   "statement": "Parts are reduced one by one and joined; every natural frequency of the whole lies between two bounds that need the small matrices only.",
+   "equation": "nu_k <= lambda_k <= theta_k; nu_k of (K_V, M_V + theta_k l_c/(l_c - theta_k) R), R = C K_W^-1 C^T",
+   "written_in": "docs/foundations/prereg/FD_D02_component_modes.md",
+   "assumptions": [
+    "linear_vibration",
+    "modes_counted"
+   ],
+   "code": [
+    "toporlogy.fem.component_modes:reduce_part",
+    "toporlogy.fem.component_modes:join_parts",
+    "toporlogy.fem.component_modes:synthesis"
+   ],
+   "evidence": [
+    {
+     "test": "tests/toporlogy/test_component_modes.py::test_cb5_a_free_beam_of_two_halves",
+     "kind": "analytic",
+     "shows": "largest difference of four frequencies of a free beam from the closed form, per cent",
+     "number": "0.093",
+     "record": "docs/foundations/prereg/FD_D02_component_modes.md",
+     "cases": [],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_component_modes.py::test_cb3_cb10_bounds",
+     "kind": "internal_oracle",
+     "shows": "frequencies of the whole that lie between their bounds, of 144, all; largest excess of the values with eight modes for each part, per cent",
+     "number": "1.4",
+     "record": "docs/foundations/prereg/FD_D02_component_modes.md",
+     "cases": [
+      "0-H8",
+      "0-T10",
+      "0-three",
+      "3-H8",
+      "3-T10",
+      "3-three",
+      "8-H8",
+      "8-T10",
+      "8-three",
+      "20-H8",
+      "20-T10",
+      "20-three"
+     ],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_component_modes.py::test_cb4b_a_band_with_a_proof",
+     "kind": "internal_oracle",
+     "shows": "response of the joined parts against the whole, share of the largest",
+     "number": "3.8e-4",
+     "record": "docs/foundations/prereg/FD_D02_component_modes.md",
+     "cases": [],
+     "study": "",
+     "shares": null
+    }
+   ],
+   "scope": "linear vibrations of parts that hold still when their boundary is held; frequencies below the cutoff",
+   "not_shown": "The bounds are about the discrete whole; the error of the meshes is another matter. For a response there is an estimate to first order and no bound. No measured assembly was compared.",
+   "sources": [
+    {
+     "key": "craig_bampton_1968",
+     "used": ""
+    },
+    {
+     "key": "guyan_1965",
+     "used": ""
+    },
+    {
+     "key": "elssel_voss_2006",
+     "used": ""
+    }
+   ],
+   "gaps": [],
+   "state": "incomplete",
+   "label": "NOT VERIFIED",
+   "reasons": [
+    "no confirmed run of toporlogy.fem.component_modes",
+    "no result of tests/toporlogy/test_component_modes.py::test_cb5_a_free_beam_of_two_halves",
+    "no result of tests/toporlogy/test_component_modes.py::test_cb3_cb10_bounds[0-H8]",
+    "no result of tests/toporlogy/test_component_modes.py::test_cb3_cb10_bounds[0-T10]",
+    "no result of tests/toporlogy/test_component_modes.py::test_cb3_cb10_bounds[0-three]",
+    "no result of tests/toporlogy/test_component_modes.py::test_cb3_cb10_bounds[3-H8]",
+    "no result of tests/toporlogy/test_component_modes.py::test_cb3_cb10_bounds[3-T10]",
+    "no result of tests/toporlogy/test_component_modes.py::test_cb3_cb10_bounds[3-three]",
+    "no result of tests/toporlogy/test_component_modes.py::test_cb3_cb10_bounds[8-H8]",
+    "no result of tests/toporlogy/test_component_modes.py::test_cb3_cb10_bounds[8-T10]",
+    "no result of tests/toporlogy/test_component_modes.py::test_cb3_cb10_bounds[8-three]",
+    "no result of tests/toporlogy/test_component_modes.py::test_cb3_cb10_bounds[20-H8]",
+    "no result of tests/toporlogy/test_component_modes.py::test_cb3_cb10_bounds[20-T10]",
+    "no result of tests/toporlogy/test_component_modes.py::test_cb3_cb10_bounds[20-three]",
+    "no result of tests/toporlogy/test_component_modes.py::test_cb4b_a_band_with_a_proof"
+   ]
+  },
+  {
    "id": "interface_transfer",
    "statement": "Motions pass between two models by T and forces by its transpose, so that no work is lost, rigid motions arrive as they are and force and moment as they left, also across a gap.",
    "equation": "u_to = T u_from, f_from = T^T f_to; u(x) = u(y) + (d.t^a) du/ds^a - (d.n) (du/ds^a . n) t^a",

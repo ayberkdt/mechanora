@@ -232,7 +232,7 @@ flowchart LR
   T05["T05 Buckling and prestressed equilibrium"]:::done
   C07["C07 Assembly ve interface sanal iş korunumu"]:::done
   D01["D01 Shared modal/FRF on beam shell solid and prestress"]:::done
-  D02["D02 Craig–Bampton, Guyan and component mode synthesis"]:::none
+  D02["D02 Craig–Bampton, Guyan and component mode synthesis"]:::done
   D03["D03 Random vibration, shock and multi-support excitation"]:::done
   D05["D05 Rotor and rotating structures extension"]:::done
   D06["D06 Experimental modal analysis and model updating"]:::partly
@@ -311,7 +311,7 @@ flowchart LR
   T05["T05 Buckling and prestressed equilibrium"]:::done
   C07["C07 Assembly ve interface sanal iş korunumu"]:::done
   D01["D01 Shared modal/FRF on beam shell solid and prestress"]:::done
-  D02["D02 Craig–Bampton, Guyan and component mode synthesis"]:::none
+  D02["D02 Craig–Bampton, Guyan and component mode synthesis"]:::done
   T03["T03 Contact mechanics production integration"]:::partly
   D04["D04 Time integration, nonlinear vibration and contact dynamics"]:::partly
   A01["A01 Acoustic scalar FE and cavity modes"]:::none
@@ -395,7 +395,7 @@ flowchart LR
   H02["H02 Thermal stress and prestress transfer"]:::done
   T06["T06 Postbuckling, geometric defects and limit load"]:::done
   D01["D01 Shared modal/FRF on beam shell solid and prestress"]:::done
-  D02["D02 Craig–Bampton, Guyan and component mode synthesis"]:::none
+  D02["D02 Craig–Bampton, Guyan and component mode synthesis"]:::done
   D03["D03 Random vibration, shock and multi-support excitation"]:::done
   F04["F04 Multiaxial and spectral fatigue"]:::done
   L05["L05 Composite fatigue and stiffness degradation"]:::none

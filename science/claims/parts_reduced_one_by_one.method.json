@@ -1,0 +1,85 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.claims.parts_reduced_one_by_one",
+ "summary": "nu_k <= lambda_k <= theta_k; nu_k of (K_V, M_V + theta_k l_c/(l_c - theta_k) R), R = C K_W^-1 C^T",
+ "implementations": [
+  {
+   "symbol": "toporlogy.fem.component_modes.reduce_part"
+  },
+  {
+   "symbol": "toporlogy.fem.component_modes.join_parts"
+  },
+  {
+   "symbol": "toporlogy.fem.component_modes.synthesis"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-CRAIG-BAMPTON-1968",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "reading: not read"
+  },
+  {
+   "reference_id": "REF-GUYAN-1965",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "reading: not read"
+  },
+  {
+   "reference_id": "REF-ELSSEL-VOSS-2006",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "reading: abstract only"
+  }
+ ],
+ "conditions": [
+  {
+   "id": "A.linear_vibration",
+   "kind": "analytic",
+   "description": "The motion is so small, and the damping such, that the response is proportional to the load. Otherwise: Peaks bend over, frequencies depend on the amplitude, and responses to several loads do not add up.",
+   "checker": null
+  },
+  {
+   "id": "A.modes_counted",
+   "kind": "intended_use",
+   "description": "All modes below a limit are known, and were counted. Otherwise: A mode that is missed can hide a peak; the count finds that.",
+   "checker": null
+  }
+ ],
+ "limitations": [
+  "Shown for: linear vibrations of parts that hold still when their boundary is held; frequencies below the cutoff. Not shown: The bounds are about the discrete whole; the error of the meshes is another matter. For a response there is an estimate to first order and no bound. No measured assembly was compared."
+ ],
+ "required_claims": [
+  {
+   "claim_id": "toporlogy.claims.parts_reduced_one_by_one#main",
+   "proposition": "Parts are reduced one by one and joined; every natural frequency of the whole lies between two bounds that need the small matrices only.",
+   "scope": {
+    "check": {
+     "set": [
+      "test_component_modes.py::test_cb5_a_free_beam_of_two_halves",
+      "test_component_modes.py::test_cb3_cb10_bounds[0-H8]",
+      "test_component_modes.py::test_cb3_cb10_bounds[0-T10]",
+      "test_component_modes.py::test_cb3_cb10_bounds[0-three]",
+      "test_component_modes.py::test_cb3_cb10_bounds[3-H8]",
+      "test_component_modes.py::test_cb3_cb10_bounds[3-T10]",
+      "test_component_modes.py::test_cb3_cb10_bounds[3-three]",
+      "test_component_modes.py::test_cb3_cb10_bounds[8-H8]",
+      "test_component_modes.py::test_cb3_cb10_bounds[8-T10]",
+      "test_component_modes.py::test_cb3_cb10_bounds[8-three]",
+      "test_component_modes.py::test_cb3_cb10_bounds[20-H8]",
+      "test_component_modes.py::test_cb3_cb10_bounds[20-T10]",
+      "test_component_modes.py::test_cb3_cb10_bounds[20-three]",
+      "test_component_modes.py::test_cb4b_a_band_with_a_proof"
+     ]
+    }
+   },
+   "requirement": {
+    "kind": "code_test"
+   }
+  }
+ ]
+}

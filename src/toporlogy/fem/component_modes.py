@@ -9,7 +9,7 @@ B is the identity, or the few motions that the boundary is allowed (``motions``:
 column is Guyan's condensation. Every static answer to forces on the boundary, and to the loads that were given, is
 exact, whatever Z is.
 
-**Put together** (:func:`join`): the boundaries follow each other through links u_to = T u_from
+**Put together** (:func:`join_parts`): the boundaries follow each other through links u_to = T u_from
 (:class:`~toporlogy.fem.interface_map.InterfaceMap`), forces go back with Tᵀ. The result is a
 :class:`~toporlogy.fem.modal_analysis.StructuralModel` like any other, with a small K and M, and :meth:`StructuralModel.
 on_all` gives the motion of every unknown of every part. Modal analysis, frequency responses and their bounds work on
@@ -53,7 +53,7 @@ from toporlogy.fem.structure import Unknowns
 from toporlogy.references import cite
 from toporlogy.solvers.eigen_count import SpectrumCounter, certified_modes, modes_in_band
 
-__all__ = ["JoinedParts", "Link", "ReducedPart", "join", "link", "reduce_part", "synthesis"]
+__all__ = ["JoinedParts", "Link", "ReducedPart", "join_parts", "link", "reduce_part", "synthesis"]
 
 
 @dataclass(frozen=True)
@@ -91,6 +91,75 @@ class ReducedPart:
         return k
 
 
+class _Inside:
+    """A part with its boundary held: everything that does not depend on the modes that are kept."""
+
+    def __init__(self, structure: StructuralModel, boundary: Any, motions: Any = None, loads: Any = None) -> None:
+        t0, s = time.perf_counter(), structure
+        dofs = np.atleast_1d(np.asarray(boundary, np.int64))
+        where = np.full(s.ndof, -1, np.int64)
+        where[s.free] = np.arange(s.free.size)
+        if not dofs.size or np.unique(dofs).size != dofs.size or (where[dofs] < 0).any():
+            raise ValueError("the boundary needs free degrees of freedom of the part, each once")
+        if motions is None:
+            dofs = np.sort(dofs)
+        self.structure, self.boundary = s, dofs if motions is None else None
+        self.b = b = where[dofs]
+        self.i = i = np.setdiff1d(np.arange(s.free.size), b)
+        self.B = B = np.eye(b.size) if motions is None else np.asarray(motions, float).reshape(b.size, -1)
+        if i.size < 3:
+            raise ValueError("nothing is left inside the boundary: this part need not be reduced")
+        K, M = sp.csr_matrix(s.K), sp.csr_matrix(s.M)
+        self.K, self.M = sp.csr_matrix(K[i][:, i]), sp.csr_matrix(M[i][:, i])
+        self.held = SpectrumCounter(self.K, self.M).at(0.0)
+        if self.held.negative or not self.held.certain:
+            raise ValueError("the part still moves, or has buckled, when its boundary is held: more of it has to be "
+                             "held, or to belong to the boundary")
+        KB, MB = (np.asarray(A[i][:, b] @ B) for A in (K, M))
+        self.X = X = -self.answer(KB)
+        self.MX = MB + np.asarray(self.M @ X)
+        self.MB = MB
+        self.Kbb = _even(B.T @ np.asarray(K[b][:, b] @ B) + KB.T @ X)
+        self.Mbb = _even(B.T @ np.asarray(M[b][:, b] @ B) + MB.T @ X + X.T @ self.MX)
+        self.Y = self.answer(self.MX)                                                          # K⁻¹ of what M couples
+        F = np.zeros((s.free.size, 0)) if loads is None else s.on_free(np.asarray(loads, float).reshape(s.ndof, -1))
+        self.W = self.answer(F[i])
+        self.seconds = time.perf_counter() - t0
+
+    def answer(self, F: np.ndarray) -> np.ndarray:
+        """K⁻¹F, with two rounds against the rounding of the factors."""
+        if not F.shape[1]:
+            return np.zeros(F.shape)
+        x = self.held.solve(F)
+        for _ in range(2):
+            x = x + self.held.solve(F - np.asarray(self.K @ x))
+        return np.asarray(x)
+
+    def keep(self, modes: int | None, up_to: float | None) -> ReducedPart:
+        """The part with so many modes, or all below a circular frequency."""
+        t0 = time.perf_counter()
+        if up_to is not None:
+            Phi, cutoff = modes_in_band(self.K, self.M, float(up_to) ** 2).Phi, float(up_to) ** 2
+        elif not modes:
+            Phi, cutoff = np.zeros((self.i.size, 0)), float(certified_modes(self.K, self.M, 1).lower[0])
+        else:
+            c = certified_modes(self.K, self.M, min(int(modes), self.i.size - 2))
+            Phi, cutoff = c.Phi, float(c.below)
+        Z = np.hstack([Phi, _beside(self.W, Phi, self.K)])
+        G = _even(Z.T @ np.asarray(self.K @ Z))                             # diagonal: modes, and vectors beside them
+        MZ = np.asarray(self.M @ Z)
+        Mbz = self.MB.T @ Z + self.X.T @ MZ
+        L, Y = np.hstack([self.MX, MZ]), np.hstack([self.Y, self.answer(MZ)])
+        A = Z.T @ L
+        left = L.T @ Y - A.T @ (np.linalg.solve(G, A) if len(G) else A)
+        p = self.B.shape[1]
+        basis = np.zeros((self.structure.free.size, p + Z.shape[1]))
+        basis[self.b, :p], basis[self.i, :p], basis[self.i, p:] = self.B, self.X, Z
+        return ReducedPart(self.structure, self.boundary, p, sla.block_diag(self.Kbb, G),
+                           _even(np.block([[self.Mbb, Mbz], [Mbz.T, Z.T @ MZ]])), basis, _even(left), cutoff,
+                           Phi.shape[1], self.seconds + time.perf_counter() - t0)
+
+
 @cite("craig_bampton_1968", "guyan_1965", note="modes with the boundary held and constraint modes; the bound of what "
       "is left out is derived here")
 def reduce_part(structure: StructuralModel, boundary: Any, modes: int | None = None, up_to: float | None = None,
@@ -101,54 +170,7 @@ def reduce_part(structure: StructuralModel, boundary: Any, modes: int | None = N
     (n, m): forces on the inside whose static answers are kept."""
     if (modes is None) == (up_to is None):
         raise ValueError("give modes (a number) or up_to (a circular frequency)")
-    t0, s = time.perf_counter(), structure
-    dofs = np.atleast_1d(np.asarray(boundary, np.int64))
-    where = np.full(s.ndof, -1, np.int64)
-    where[s.free] = np.arange(s.free.size)
-    if not dofs.size or np.unique(dofs).size != dofs.size or (where[dofs] < 0).any():
-        raise ValueError("the boundary needs free degrees of freedom of the part, each once")
-    if motions is None:
-        dofs = np.sort(dofs)
-    b = where[dofs]
-    i = np.setdiff1d(np.arange(s.free.size), b)
-    B = np.eye(b.size) if motions is None else np.asarray(motions, float).reshape(b.size, -1)
-    K, M = sp.csr_matrix(s.K), sp.csr_matrix(s.M)
-    Kii, Mii = sp.csr_matrix(K[i][:, i]), sp.csr_matrix(M[i][:, i])
-    n, p = i.size, B.shape[1]
-    if n < 3:
-        raise ValueError("nothing is left inside the boundary: this part need not be reduced")
-    held = SpectrumCounter(Kii, Mii).at(0.0)
-    if held.negative or not held.certain:
-        raise ValueError("the part still moves, or has buckled, when its boundary is held: more of it has to be held, "
-                         "or to belong to the boundary")
-
-    def answer(F: np.ndarray) -> np.ndarray:
-        return np.column_stack([held.refined(f) for f in F.T]) if F.shape[1] else np.zeros((n, 0))
-    X = -answer(np.asarray(K[i][:, b] @ B))
-    if up_to is not None:
-        Phi, cutoff = modes_in_band(Kii, Mii, float(up_to) ** 2).Phi, float(up_to) ** 2
-    elif modes == 0:
-        Phi, cutoff = np.zeros((n, 0)), float(certified_modes(Kii, Mii, 1).lower[0])
-    else:
-        c = certified_modes(Kii, Mii, min(int(modes or 0), n - 2))
-        Phi, cutoff = c.Phi, float(c.below)
-    F = np.zeros((s.free.size, 0)) if loads is None else s.on_free(np.asarray(loads, float).reshape(s.ndof, -1))
-    W = answer(F[i])
-    Z = np.hstack([Phi, _beside(W, Phi, Kii)])
-    G = Z.T @ np.asarray(Kii @ Z)                                                    # diagonal for modes and Beside
-    MX = np.asarray(M[i][:, b] @ B) + np.asarray(Mii @ X)
-    MZ = np.asarray(Mii @ Z)
-    Kq = sla.block_diag(B.T @ (np.asarray(K[b][:, b] @ B) + np.asarray(K[b][:, i] @ X)), G)
-    Mbb = B.T @ (np.asarray(M[b][:, b] @ B) + np.asarray(M[b][:, i] @ X)) + X.T @ MX
-    Mbz = B.T @ np.asarray(M[b][:, i] @ Z) + X.T @ MZ
-    Mq = np.block([[Mbb, Mbz], [Mbz.T, Z.T @ MZ]])
-    L = np.hstack([MX, MZ])
-    A = Z.T @ L
-    left = L.T @ answer(L) - A.T @ (np.linalg.solve(G, A) if len(G) else A)
-    basis = np.zeros((s.free.size, p + Z.shape[1]))
-    basis[b, :p], basis[i, :p], basis[i, p:] = B, X, Z
-    return ReducedPart(s, dofs if motions is None else None, p, _even(Kq), _even(Mq), basis, _even(left), cutoff,
-                       Phi.shape[1], time.perf_counter() - t0)
+    return _Inside(structure, boundary, motions, loads).keep(modes, up_to)
 
 
 def _even(A: np.ndarray) -> np.ndarray:
@@ -275,7 +297,7 @@ class JoinedParts:
         return out
 
 
-def join(parts: Sequence[ReducedPart], links: Sequence[Link]) -> JoinedParts:
+def join_parts(parts: Sequence[ReducedPart], links: Sequence[Link]) -> JoinedParts:
     """The reduced ``parts`` joined by ``links``. The unknowns of the result are numbered part by part."""
     first = np.cumsum([0, *(p.size for p in parts)])
     n, blocks = int(first[-1]), []
@@ -323,14 +345,37 @@ def _matrix(s: StructuralModel) -> sp.csr_matrix:
 
 def synthesis(structures: Sequence[StructuralModel], links: Sequence[Link], modes: int | None = None,
               up_to: float | None = None, also: Mapping[int, Any] | None = None,
-              loads: Mapping[int, Any] | None = None) -> JoinedParts:
+              loads: Mapping[int, Any] | None = None, band: float | None = None, error: float = 1e-3) -> JoinedParts:
     """Reduce every structure with the boundary that the ``links`` need and join them. ``also``: part → further degrees
-    of freedom that stay as they are; ``loads``: part → forces (n, m) on its inside whose static answers are kept."""
+    of freedom that stay as they are; ``loads``: part → forces (n, m) on its inside whose static answers are kept.
+
+    ``modes`` or ``up_to`` as in :func:`reduce_part`, or ``band``, a circular frequency: as many modes as it takes to
+    prove that every frequency of the whole below it is known within the part ``error``. A response at a resonance with
+    the loss factor η is then wrong by about 2 ``error``/η. The usual rule, all modes up to twice the band, proves
+    nothing and can be wrong by several percent."""
     need: list[set[int]] = [set() for _ in structures]
     for q in links:
         need[q.to].update(q.rows.tolist())
         need[q.source].update(q.columns.tolist())
     for i, d in (also or {}).items():
         need[i].update(np.atleast_1d(np.asarray(d, np.int64)).tolist())
-    return join([reduce_part(s, sorted(need[i]), modes, up_to, loads=(loads or {}).get(i))
-                 for i, s in enumerate(structures)], links)
+
+    if sum(v is not None for v in (modes, up_to, band)) != 1:
+        raise ValueError("one of modes, up_to and band")
+    inside = [_Inside(s, sorted(need[i]), None, (loads or {}).get(i)) for i, s in enumerate(structures)]
+
+    def made(modes: int | None, up_to: float | None) -> JoinedParts:
+        return join_parts([p.keep(modes, up_to) for p in inside], links)
+    if band is None:
+        return made(modes, up_to)
+    reach = 1.5
+    while True:
+        out = made(None, reach * float(band))
+        n = int((sla.eigh(out.model.K.toarray(), out.model.M.toarray(), eigvals_only=True) < float(band) ** 2).sum())
+        low, up = out.frequencies(min(n + 1, out.model.free.size))
+        flexible = up > 1e-4 * float(band) / (2.0 * math.pi)
+        if (up[flexible] - low[flexible] <= error * up[flexible]).all():
+            return out
+        if reach > 100.0:
+            raise ValueError(f"with all modes up to 100 times the band the frequencies are not proven within {error:g}")
+        reach *= 1.6

@@ -1,0 +1,26 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.fem_component_modes_reduce_part",
+ "summary": "Reduce a part (module notes). ``boundary``: degrees of freedom of the whole part that other parts, supports or observers need; they must be free. ``modes``: number of modes with the boundary held (0: ",
+ "implementations": [
+  {
+   "symbol": "toporlogy.fem.component_modes.reduce_part"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-CRAIG-BAMPTON-1968",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "modes with the boundary held and constraint modes; the bound of what is left out is derived here; reading: not read"
+  },
+  {
+   "reference_id": "REF-GUYAN-1965",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "modes with the boundary held and constraint modes; the bound of what is left out is derived here; reading: not read"
+  }
+ ]
+}

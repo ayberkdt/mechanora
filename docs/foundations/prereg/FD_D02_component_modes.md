@@ -29,3 +29,31 @@ Task D02 of the [foundation plan](../../foundation_plan/AUDIT.md) (gate G3). Bas
 **What the tests can show.** The bounds are about the discrete whole; the error of the meshes is another matter. No measured assembly.
 
 **Not here.** Free-interface modes; reduction of the interface itself; parts that turn far; contact between parts.
+
+## Result
+
+First run (`docs/olcumler/fd_d02_ilk_kosu.txt`): 19 passed, 2 failed. No limit was changed.
+
+**Missed: the rule of thumb.** CB4 and CB8 keep all modes up to twice the band, the usual choice. That gives the fifth frequency 3.2 % too high and a response that is off by 13 % of its largest value (loss factor 0.02), 3.6 % with the two dampings of CB8. Both stay as strict xfails.
+
+**Added after the first run.** `synthesis(band=…, error=…)` looks for the modes that *prove* what is asked, by the bounds. It ends at 70 instead of 49 unknowns in CB4: frequencies within 7.5e-5 (asked 2e-4), response within 3.8e-4 of the largest. What does not depend on the kept modes is now calculated once for each part and not in every round, and static answers are solved for in blocks.
+
+| ID | Measured | Verdict |
+|---|---|---|
+| CB1 | 4e-11, 47 unknowns for 1008 | met |
+| CB2 | 6e-11; rigid motions below 5e-3 Hz with a first frequency of 1395 Hz; mass, centre, inertia within the limits | met |
+| CB3 | every frequency of the whole between its bounds, twelve cases with twelve frequencies. With 8 modes for each part the values are at most 1.4 % too high and the lower bounds much closer, 0.0000 to 0.07 % | met |
+| CB4 | frequencies 3.2 %, response 12.8 % | **missed** |
+| CB4 | the estimate tells 0.96 to 1.14 of the difference | met |
+| CB4b | 7.5e-5 and 3.8e-4 | met (after the first run) |
+| CB5 | at most 0.093 %, 18 unknowns | met |
+| CB6 | 4.7e-5 to 6e-5 and below for ten frequencies, 40 unknowns for 1206 | met |
+| CB7 | the same digits | met |
+| CB8 | 3.6 % with twice the band | **missed**; 2.6e-5 with a proof |
+| CB9 | 7e-11 | met |
+| CB10 | holds in all twelve cases | met |
+| CB11 | as said | met |
+
+**Falsifiers.** None spoke.
+
+**Cost** (three blocks of H8 in a row, 16 056 unknowns, one thread of a virtual Xeon at 2.3 GHz, NumPy 2.5, float64, process time, at most 1.5 GB): 40 direct responses of the whole 35 s; three parts reduced with the search for the proof 14.5 s, of which one reduction 7.2 s, and then 0.9 s for ten frequencies with bounds and the same 40 responses, which are 5.7e-4 of the largest off. 490 unknowns, 3.0 % of the whole. For natural frequencies alone the detour does not pay: the whole gives twelve in 2.2 s.

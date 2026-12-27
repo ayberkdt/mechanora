@@ -6,10 +6,10 @@ Kaynak `audit.json` ve `plan/06_BACKLOG/tasks.json`; yeniden üretim `python tes
 
 | Sınıf | Anlamı | Önce | Şimdi |
 |:---|:---|---:|---:|
-| MISSING | yok | 18 | 17 |
+| MISSING | yok | 18 | 16 |
 | PARTIAL | bir bölümü var | 56 | 25 |
 | EXISTING_NOT_VERIFIED | var, bağımsız kanıtı yok | 0 | 0 |
-| EXISTING_VERIFIED | var ve bağımsız kanıtı var | 10 | 42 |
+| EXISTING_VERIFIED | var ve bağımsız kanıtı var | 10 | 43 |
 | NOT_APPLICABLE | bu depoya uygun değil | 0 | 0 |
 
 EXISTING_VERIFIED kapalı biçim, üretilmiş çözüm, yayımlanmış sayı ya da başka bir kodla karşılaştırma demektir; ölçümle doğrulama demek değildir.
@@ -21,12 +21,12 @@ EXISTING_VERIFIED kapalı biçim, üretilmiş çözüm, yayımlanmış sayı ya 
 | G0 | denetim, ortak sözleşme, kıyas şeması | 3 / 3 | açık |
 | G1 | temel: eleman, çözücü, malzeme noktası, doğrusal parça | 8 / 8 | açık |
 | G2 | mekanik doğruluk: doğrusal olmama, burkulma, kabuk, yorulma ve kırılmanın başlangıcı | 24 / 24 | açık |
-| G3 | dinamik ve ölçek | 5 / 21 | kapalı |
+| G3 | dinamik ve ölçek | 6 / 21 | kapalı |
 | G4 | akustik, aeroelastisite, ısı-yapı bağı | 0 / 15 | kapalı |
 | G5 | tasarım | 1 / 11 | kapalı |
 | G6 | tam doğrulama ve altı gösterim | 1 / 2 | kapalı |
 
-Önkoşulları bitmiş işler, planın sırasıyla: D02, D06, F06, F07, L04, M08, S06, S07, T03, V05, V06, A01, E01, H03, H04, L06.
+Önkoşulları bitmiş işler, planın sırasıyla: D06, F06, F07, L04, M08, S06, S07, T03, V05, V06, A01, E01, H03, H04, L06.
 
 ## Denetimde koşulan iddialar
 
@@ -602,7 +602,7 @@ G4 · **PARTIAL** · önkoşul: L02, D01, H02
 
 ## WP07 — Structural Dynamics & Vibration
 
-1 MISSING, 2 PARTIAL, 4 EXISTING_VERIFIED.
+2 PARTIAL, 5 EXISTING_VERIFIED.
 
 ### D01 — Shared modal/FRF on beam shell solid and prestress
 
@@ -619,10 +619,15 @@ G3 · **PARTIAL → EXISTING_VERIFIED** · önkoşul: T05, S05, C03, C04
 
 ### D02 — Craig–Bampton, Guyan and component mode synthesis
 
-G3 · **MISSING** · önkoşul: D01, C07
+G3 · **MISSING → EXISTING_VERIFIED** · önkoşul: D01, C07
 
-- **Var:** Hatası sınırlı küçük frekans yanıtı modeli tek gövde için var.
-- **Eksik:** Craig–Bampton, Guyan ve parçaların ayrı ayrı indirgenip birleştirilmesi yok.
+- **Var:** Ayrı indirgenen, saklanan ve yeniden kullanılan parça; `InterfaceMap` ile bağ; parça başına sönüm; yanıttaki değişimin birinci mertebe kestirimi (farkın 0,96–1,14'ü); arayüz hareketi ve kuvveti geri alınıyor.
+- **Eksik:** arayüzün kendisi indirgenmiyor; serbest arayüzlü modlar yok; yanıt için kanıtlı sınır yok, kestirim var.
+- **Bu programda:** Parçalar ayrı ayrı indirgenip (Craig–Bampton, Guyan) uymayan ağlardan bağlanıyor; bütünün her frekansı için küçük matrislerden iki taraflı kanıtlı sınır (12 durum × 12 frekans, hepsi sınırın içinde). Durağan yanıt tam (4e-11). 'Bandın iki katı' kuralı yetmedi: frekans %3,2, yanıt %12,8 (ön kayıtlı sınır %2, kaçtı); sınırlardan seçilen modlarla 7,5e-5 ve 3,8e-4. 16 056 bilinmeyen 490'a iniyor, 40 yanıt 35 s yerine 15 s Karar: PASS.
+- Dilim: [FD_D02_component_modes](../foundations/prereg/FD_D02_component_modes.md)
+- Kod: `fem/component_modes.py:reduce_part`, `fem/component_modes.py:join`, `fem/component_modes.py:synthesis`, `fem/component_modes.py:JoinedParts`
+- Test: `test_component_modes.py`
+- İddia: `parts_reduced_one_by_one`
 
 ### D03 — Random vibration, shock and multi-support excitation
 

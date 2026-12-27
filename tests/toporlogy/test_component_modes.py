@@ -9,7 +9,7 @@ import scipy.sparse as sp
 import scipy.sparse.linalg as spl
 
 from toporlogy.core.damping import StructuralLoss
-from toporlogy.fem.component_modes import join, link, reduce_part, synthesis
+from toporlogy.fem.component_modes import join_parts, link, reduce_part, synthesis
 from toporlogy.fem.frame import Frame, Section
 from toporlogy.fem.frequency_response import FrequencyResponse
 from toporlogy.fem.interface_map import MeshFace, interface_map
@@ -135,14 +135,19 @@ def test_cb3_cb10_bounds(built, name, modes):
     assert (((theta - lam) / lam)[below] <= (theta / (cut ** 2 - theta))[below] * (1.0 + 1e-8) + 1e-8).all()
 
 
-def test_cb4_the_band(built):
+TWICE = ("missed as registered: with all modes up to twice the band the fifth frequency is 3.2 % too high and the response "
+         "with a loss factor of 0.02 is off by 13 % of its largest value; the rule of thumb is no proof (FD_D02)")
+
+
+def band_of(built, **how):
     s, links, w, exact = built["H8"]
     hi = 1.02 * exact.frequency[4]
-    j = synthesis(s, links, up_to=2.0 * TAU * hi)
+    how = {k: v * TAU * hi if k in ("up_to", "band") else v for k, v in how.items()}
+    j = synthesis(s, links, **how)
     low, up = j.frequencies(5)
     end = s[0].ndof + s[1].ndof - 1
     tip = s[1].ndof - 1
-    j2 = synthesis(s, links, up_to=2.0 * TAU * hi, also={1: [tip]})
+    j2 = synthesis(s, links, **how, also={1: [tip]})
     F = np.zeros((w.ndof, 1))
     F[end] = 1.0
     om = TAU * np.linspace(0.02 * hi, hi, 60)
@@ -152,10 +157,25 @@ def test_cb4_the_band(built):
     off = np.abs(here - there)
     part = (off > 1e-4 * np.abs(there)) & (off < 0.1 * np.abs(there))
     ratio = np.abs(told[part]) / off[part]
-    print("CB4", j.model.free.size, up / exact.frequency[:5] - 1.0, off.max() / np.abs(there).max(), part.sum(), ratio.min(), ratio.max())
-    assert np.abs(up / exact.frequency[:5] - 1.0).max() < 0.02
-    assert off.max() < 0.02 * np.abs(there).max()
-    assert part.sum() > 5 and ratio.min() > 0.8 and ratio.max() < 1.25
+    print("CB4", how, j.model.free.size, up / exact.frequency[:5] - 1.0, off.max() / np.abs(there).max(), part.sum(), ratio)
+    return np.abs(up / exact.frequency[:5] - 1.0).max(), off.max() / np.abs(there).max(), ratio
+
+
+def test_cb4_what_the_estimate_tells(built):
+    ratio = band_of(built, up_to=2.0)[2]
+    assert ratio.size > 5 and ratio.min() > 0.8 and ratio.max() < 1.25
+
+
+@pytest.mark.xfail(strict=True, reason=TWICE)
+def test_cb4_the_band(built):
+    frequency, response, _ = band_of(built, up_to=2.0)
+    assert frequency < 0.02 and response < 0.02
+
+
+def test_cb4b_a_band_with_a_proof(built):
+    """After the first run: the program looks for the modes that prove what is asked."""
+    frequency, response, _ = band_of(built, band=1.0, error=2e-4)
+    assert frequency < 2e-4 and response < 0.02
 
 
 def test_cb5_a_free_beam_of_two_halves():
@@ -211,16 +231,21 @@ def test_cb7_one_part_at_two_places():
     base, links = table()
     one = [reduce_part(base[0], np.unique(np.concatenate([q.rows for q in links])), modes=20)]
     legs = [reduce_part(q, 6 * 8 + np.arange(6), modes=5) for q in base[1:]]
-    a, b = join([*one, *legs], links), join([*one, *[legs[0]] * 4], links)
+    a, b = join_parts([*one, *legs], links), join_parts([*one, *[legs[0]] * 4], links)
     fa, fb = a.frequencies(10), b.frequencies(10)
     print("CB7", np.abs(np.array(fa) / np.array(fb) - 1.0).max())
     assert np.abs(np.array(fa) / np.array(fb) - 1.0).max() < 1e-9
 
 
-def test_cb8_two_dampings(built):
+@pytest.mark.parametrize("how", [
+    pytest.param("twice", marks=pytest.mark.xfail(strict=True, reason=(
+        "missed as registered: with all modes up to twice the band and loss factors of 0.005 and 0.1 the response is off by "
+        "3.6 % of its largest value (FD_D02)"))), "proven"])
+def test_cb8_two_dampings(built, how):
     s, links, w, exact = built["H8"]
     hi = 1.02 * exact.frequency[3]
-    j = synthesis(s, links, up_to=2.0 * TAU * hi, also={1: [s[1].ndof - 1]})
+    way = {"up_to": 2.0 * TAU * hi} if how == "twice" else {"band": TAU * hi, "error": 5e-5}
+    j = synthesis(s, links, also={1: [s[1].ndof - 1]}, **way)
     g = [StructuralLoss(0.005), StructuralLoss(0.1)]
     F = np.zeros((w.ndof, 1))
     F[-1] = 1.0
@@ -258,6 +283,8 @@ def test_cb11_what_it_refuses(built):
     with pytest.raises(ValueError, match="still moves"):
         reduce_part(s[1], q.rows[:2], modes=1)
     with pytest.raises(ValueError, match="not one of the boundary"):
-        join([reduce_part(s[0], q.columns[3:], modes=1), reduce_part(s[1], q.rows, modes=1)], links)
+        join_parts([reduce_part(s[0], q.columns[3:], modes=1), reduce_part(s[1], q.rows, modes=1)], links)
+    with pytest.raises(ValueError, match="one of modes, up_to and band"):
+        synthesis(s, links, modes=3, band=1e4)
     with pytest.raises(ValueError, match="numbers"):
         link(0, 1, np.eye(3), rows=[1, 2])

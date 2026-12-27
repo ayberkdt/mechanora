@@ -55,6 +55,7 @@ Son onaylı koşu: date 2026-12-27, python 3.11.18, system Linux, numpy 1.26.4, 
 | [`layered_walls`](#layered_walls) | NOT VERIFIED | 0.9842; 3.8; 2.9e-7 | analytic, external_solver |
 | [`stress_intensities`](#stress_intensities) | NOT VERIFIED | 4.5; 0.9915; 0.994 | analytic, published, internal_oracle |
 | [`vibration_of_parts`](#vibration_of_parts) | NOT VERIFIED | 7e-5; 0.77; 2e-6; 0.98 | external_solver, analytic, internal_oracle |
+| [`parts_reduced_one_by_one`](#parts_reduced_one_by_one) | NOT VERIFIED | 0.093; 1.4; 3.8e-4 | analytic, internal_oracle |
 | [`interface_transfer`](#interface_transfer) | NOT VERIFIED | 2.97; 4e-15; 3e-13 | analytic, internal_oracle |
 | [`walls_that_turn_far`](#walls_that_turn_far) | NOT VERIFIED | 0.9987; 1.17; 0.14; 1.1547 | published, external_solver, analytic |
 | [`stresses_before_the_loads`](#stresses_before_the_loads) | NOT VERIFIED | 1.5e-8; 224.3 | analytic, external_solver |
@@ -1027,6 +1028,25 @@ Modes and frequency responses of parts and frames with ties, points, masses and 
 | `test_common_dynamics.py::test_vr9_a_plate_of_thin_cells` | analytic | largest difference of five frequencies of a thin plate from the theory, per cent | 0.77 | `docs/foundations/prereg/FD_D01_common_dynamics.md` |
 | `test_common_dynamics.py::test_vr2_a_beam_under_tension` | analytic | buckling load of a beam from the load at which its lowest frequency vanishes, relative | 2e-6 | `docs/foundations/prereg/FD_D01_common_dynamics.md` |
 | `test_common_dynamics.py::test_vr5_two_forces_two_places` | internal_oracle | six modes and a static answer against direct solutions, per cent of the largest response | 0.98 | `docs/foundations/prereg/FD_D01_common_dynamics.md` |
+
+## parts_reduced_one_by_one
+
+Parts are reduced one by one and joined; every natural frequency of the whole lies between two bounds that need the small matrices only.
+
+**NOT VERIFIED** (`incomplete`): no confirmed run of toporlogy.fem.component_modes; no result of tests/toporlogy/test_component_modes.py::test_cb5_a_free_beam_of_two_halves; no result of tests/toporlogy/test_component_modes.py::test_cb3_cb10_bounds[0-H8]; no result of tests/toporlogy/test_component_modes.py::test_cb3_cb10_bounds[0-T10]; no result of tests/toporlogy/test_component_modes.py::test_cb3_cb10_bounds[0-three]; no result of tests/toporlogy/test_component_modes.py::test_cb3_cb10_bounds[3-H8]; no result of tests/toporlogy/test_component_modes.py::test_cb3_cb10_bounds[3-T10]; no result of tests/toporlogy/test_component_modes.py::test_cb3_cb10_bounds[3-three]; no result of tests/toporlogy/test_component_modes.py::test_cb3_cb10_bounds[8-H8]; no result of tests/toporlogy/test_component_modes.py::test_cb3_cb10_bounds[8-T10]; no result of tests/toporlogy/test_component_modes.py::test_cb3_cb10_bounds[8-three]; no result of tests/toporlogy/test_component_modes.py::test_cb3_cb10_bounds[20-H8]; no result of tests/toporlogy/test_component_modes.py::test_cb3_cb10_bounds[20-T10]; no result of tests/toporlogy/test_component_modes.py::test_cb3_cb10_bounds[20-three]; no result of tests/toporlogy/test_component_modes.py::test_cb4b_a_band_with_a_proof
+
+- **Denklem:** nu_k <= lambda_k <= theta_k; nu_k of (K_V, M_V + theta_k l_c/(l_c - theta_k) R), R = C K_W^-1 C^T (`docs/foundations/prereg/FD_D02_component_modes.md`)
+- **Kaynak:** R. R. Craig, M. C. C. Bampton (1968), not read; R. J. Guyan (1965), not read; K. Elssel, H. Voss (2006), abstract only
+- **Kabuller:** The motion is so small, and the damping such, that the response is proportional to the load. (`linear_vibration`) All modes below a limit are known, and were counted. (`modes_counted`)
+- **Kod:** `toporlogy.fem.component_modes:reduce_part`, `toporlogy.fem.component_modes:join_parts`, `toporlogy.fem.component_modes:synthesis`
+- **Gösterildiği yer:** linear vibrations of parts that hold still when their boundary is held; frequencies below the cutoff
+- **Göstermediği:** The bounds are about the discrete whole; the error of the meshes is another matter. For a response there is an estimate to first order and no bound. No measured assembly was compared.
+
+| Test | Tür | Ne karşılaştırılıyor | Sayı | Kayıt |
+|:---|:---|:---|---:|:---|
+| `test_component_modes.py::test_cb5_a_free_beam_of_two_halves` | analytic | largest difference of four frequencies of a free beam from the closed form, per cent | 0.093 | `docs/foundations/prereg/FD_D02_component_modes.md` |
+| `test_component_modes.py::test_cb3_cb10_bounds` (12 durum) | internal_oracle | frequencies of the whole that lie between their bounds, of 144, all; largest excess of the values with eight modes for each part, per cent | 1.4 | `docs/foundations/prereg/FD_D02_component_modes.md` |
+| `test_component_modes.py::test_cb4b_a_band_with_a_proof` | internal_oracle | response of the joined parts against the whole, share of the largest | 3.8e-4 | `docs/foundations/prereg/FD_D02_component_modes.md` |
 
 ## interface_transfer
 

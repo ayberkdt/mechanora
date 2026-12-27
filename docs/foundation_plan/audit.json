@@ -1256,14 +1256,25 @@
   },
   "D02": {
    "before": "MISSING",
-   "now": "MISSING",
-   "has": "Hatası sınırlı küçük frekans yanıtı modeli tek gövde için var",
-   "missing": "Craig–Bampton, Guyan ve parçaların ayrı ayrı indirgenip birleştirilmesi yok",
-   "code": [],
-   "tests": [],
-   "claims": [],
+   "now": "EXISTING_VERIFIED",
+   "has": "Ayrı indirgenen, saklanan ve yeniden kullanılan parça; `InterfaceMap` ile bağ; parça başına sönüm; yanıttaki değişimin birinci mertebe kestirimi (farkın 0,96–1,14'ü); arayüz hareketi ve kuvveti geri alınıyor",
+   "missing": "arayüzün kendisi indirgenmiyor; serbest arayüzlü modlar yok; yanıt için kanıtlı sınır yok, kestirim var",
+   "code": [
+    "fem/component_modes.py:reduce_part",
+    "fem/component_modes.py:join",
+    "fem/component_modes.py:synthesis",
+    "fem/component_modes.py:JoinedParts"
+   ],
+   "tests": [
+    "test_component_modes.py"
+   ],
+   "claims": [
+    "parts_reduced_one_by_one"
+   ],
    "earlier": [],
-   "slice": ""
+   "slice": "FD_D02_component_modes",
+   "decision": "PASS",
+   "result": "Parçalar ayrı ayrı indirgenip (Craig–Bampton, Guyan) uymayan ağlardan bağlanıyor; bütünün her frekansı için küçük matrislerden iki taraflı kanıtlı sınır (12 durum × 12 frekans, hepsi sınırın içinde). Durağan yanıt tam (4e-11). 'Bandın iki katı' kuralı yetmedi: frekans %3,2, yanıt %12,8 (ön kayıtlı sınır %2, kaçtı); sınırlardan seçilen modlarla 7,5e-5 ve 3,8e-4. 16 056 bilinmeyen 490'a iniyor, 40 yanıt 35 s yerine 15 s"
   },
   "D03": {
    "before": "EXISTING_VERIFIED",
