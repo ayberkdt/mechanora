@@ -123,11 +123,24 @@ def von_mises_of(s: np.ndarray, plane: str = "stress", nu: Any = 0.3) -> np.ndar
 def recover_stress(solution: ModelSolution, case: str | None = None) -> RecoveredStress:
     """The smooth stress of one load case (module notes)."""
     m = solution.model
-    v = _recover(m.mesh, solution.full_stress(case, _SAMPLES[m.mesh.element]), m.material_of)
+    v = np.concatenate([_recover(mesh, solution.full_stress(case, degree, cells=cells), m.material_of[cells], degree)
+                        for mesh, cells, degree in _kinds(m)])
+    v = v[np.argsort(np.concatenate([cells for _, cells, _ in _kinds(m)]))]
     nu, across = np.array([a.nu for a in m.materials])[m.material_of], None
     if m.dim == 2 and m.plane == "strain":
         across, v = v[..., 2], v[..., [0, 1, 3]]
     return RecoveredStress(m.mesh, v, m.plane, nu, across)
+
+
+def _kinds(m: ElasticModel) -> list[tuple[Mesh, np.ndarray, int]]:
+    """Ordinary and thin cells, each kind as a mesh of its own with the degree of the rule of its good points: a thin
+    cell bends by itself, so that one point in its middle knows half of its stress."""
+    mesh, own = m.mesh, _SAMPLES[m.mesh.element]
+    every = np.arange(mesh.n_cells)
+    if m.problem.thin is None:
+        return [(mesh, every, own)]
+    return [(Mesh(mesh.points, mesh.cells[on], mesh.element), every[on], degree)
+            for on, degree in ((m.problem.thin < 0, own), (m.problem.thin >= 0, 3)) if on.any()]
 
 
 def local_spread(solution: ModelSolution, recovered: RecoveredStress, case: str | None = None,
@@ -162,10 +175,10 @@ def smooth_field(mesh: Mesh, field: Callable[[int], np.ndarray], region: np.ndar
     return _recover(mesh, field(_SAMPLES[mesh.element]), region)
 
 
-def _recover(mesh: Mesh, s: np.ndarray, region: np.ndarray) -> np.ndarray:
-    """(n_cells, nodes, k) from the values ``s`` (n_cells, points, k) at the sampling rule."""
+def _recover(mesh: Mesh, s: np.ndarray, region: np.ndarray, degree: int | None = None) -> np.ndarray:
+    """(n_cells, nodes, k) from the values ``s`` (n_cells, points, k) at the sampling rule, or at that of ``degree``."""
     ref, dim, nv = mesh.ref, mesh.dim, mesh.ref.n_vertices
-    q = rule(ref.cell, _SAMPLES[mesh.element])
+    q = rule(ref.cell, _SAMPLES[mesh.element] if degree is None else degree)
     X = np.einsum("qn,cni->cqi", ref.shape(q.points), mesh.cell_points())
     # patches: a vertex and a material
     code = mesh.cells[:, :nv] * (int(region.max()) + 1) + region[:, None]

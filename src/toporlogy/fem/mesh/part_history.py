@@ -267,6 +267,8 @@ class PartHistory:
         mesh = model.mesh
         if model.factor is not None:
             raise ModelError("a history has one stiffness for all cells of a material")
+        if model.problem.thin is not None:
+            raise ModelError("thin cells are for an elastic part; a history needs ordinary ones, and T10 bend well")
         if self.large:
             self._refuse_small_rotations()
         flat = model.dim == 2 and model.plane == "stress"

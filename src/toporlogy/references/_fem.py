@@ -32,6 +32,19 @@ REFERENCES: tuple[Reference, ...] = (
               "A four-node plate bending element based on Mindlin/Reissner plate theory and a mixed interpolation",
               "Int. J. Numer. Methods Eng. 21(2):367-383", doi="10.1002/nme.1620210213",
               note="MITC4 assumed covariant transverse shear strains"),
+    Reference("dvorkin_bathe_1984", "E. N. Dvorkin, K.-J. Bathe", 1984, "A continuum mechanics based four-node shell "
+              "element for general non-linear analysis", "Engineering Computations 1(1):77-88", doi="10.1108/eb023562",
+              note="transverse shear strains from the middles of the edges", read="abstract only"),
+    Reference("simo_rifai_1990", "J. C. Simo, M. S. Rifai", 1990, "A class of mixed assumed strain methods and the "
+              "method of incompatible modes", "International Journal for Numerical Methods in Engineering "
+              "29(8):1595-1638", doi="10.1002/nme.1620290802",
+              note="strains that no displacement makes, eliminated in every cell; from memory, seen in the lists of "
+                   "other papers, the text not read", read="not read"),
+    Reference("betsch_stein_1995", "P. Betsch, E. Stein", 1995, "An assumed strain approach avoiding artificial "
+              "thickness straining for a non-linear 4-node shell element", "Communications in Numerical Methods in "
+              "Engineering 11(11):899-909", doi="10.1002/cnm.1640111104",
+              note="thickness strain from the corners of the middle plane; from memory, title seen in the lists of "
+                   "other papers, the text not read", read="not read"),
     Reference("ko_lee_bathe_2017", "Y. Ko, P.-S. Lee, K.-J. Bathe", 2017, "A new MITC4+ shell element",
               "Computers & Structures 182:404-418", doi="10.1016/j.compstruc.2016.11.004",
               note="assumed membrane strains against the membrane locking of distorted meshes; only the abstract was "

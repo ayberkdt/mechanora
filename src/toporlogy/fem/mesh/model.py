@@ -58,6 +58,7 @@ from toporlogy.fem.mesh.mortar import mortar_weights, nearest_on_facets
 from toporlogy.fem.mesh.iterative import modes_with_multigrid, solve_with_multigrid, solve_without_matrix
 from toporlogy.fem.mesh.problem import ElasticProblem, rigid_modes
 from toporlogy.fem.mesh.reference import get
+from toporlogy.fem.mesh.solid_shell import thickness_axis
 from toporlogy.fem.structure import Unknowns, resultant
 from toporlogy.solvers.amg import IterationError
 from toporlogy.solvers.linear_system import common_report
@@ -202,14 +203,16 @@ class ElasticModel(OnMesh):
     ``factor`` (n_cells,): how much stiffer or softer than its material a cell is, for a part that is not equally warm
     everywhere; Poisson's ratio stays. ``dilatation``: auto, the change of volume of the cells of a material that hardly
     changes its volume (ν from 0.45 on) is reduced to what the cells can follow
-    (:func:`~toporlogy.fem.mesh.kernels.volume_degrees`); full, nowhere; projected, in all cells. A
-    :class:`~toporlogy.fem.structure.LinearStructure`."""
+    (:func:`~toporlogy.fem.mesh.kernels.volume_degrees`); full, nowhere; projected, in all cells. ``thin``: the H8 cells
+    that are thin or long and shall bend like plates, shells and beams (:mod:`toporlogy.fem.mesh.solid_shell`): True for
+    all, names of regions, or a mask. A :class:`~toporlogy.fem.structure.LinearStructure`."""
 
     kind = "spd"
 
     def __init__(self, mesh: Mesh, materials: Elastic | Mapping[str, Elastic], plane: str = "stress",
                  thickness: float = 1.0, degree: int | None = None, drawn: Mesh | None = None,
-                 factor: np.ndarray | None = None, dilatation: str = "auto") -> None:
+                 factor: np.ndarray | None = None, dilatation: str = "auto",
+                 thin: bool | str | Sequence[str] | np.ndarray = False) -> None:
         if dilatation not in DILATATIONS:
             raise ModelError(f"dilatation: {' | '.join(DILATATIONS)}, got {dilatation!r}")
         if drawn is not None and not (np.array_equal(drawn.cells, mesh.cells) and drawn.points.shape
@@ -247,11 +250,13 @@ class ElasticModel(OnMesh):
                 np.isfinite(self.factor) & (self.factor > 0.0)).all()):
             raise ModelError(f"factor: a positive number for each of the {mesh.n_cells} cells")
         self._elasticities = D
+        shell = self._thin_cells(thin)
+        volume = None if dilatation == "full" else kn.volume_degrees(
+            mesh.ref, np.full(mesh.n_cells, 0.5) if dilatation == "projected" and plane != "stress" else self.poisson())
         self.problem = ElasticProblem(
             mesh, D[cell] * self.factor[:, None, None] if self.factor is not None else D[0] if len(D) == 1 else D[cell],
-            thickness, degree, around=self.around, volume=None if dilatation == "full" else kn.volume_degrees(
-                mesh.ref, np.full(mesh.n_cells, 0.5) if dilatation == "projected" and plane != "stress" else
-                self.poisson()))
+            thickness, degree, around=self.around, thin=shell,
+            volume=volume if volume is None or shell is None else np.where(shell >= 0, -1, volume))
         self.n = self.problem.ndof
         self.n_total = self.n
         self.rows: list[_Row] = []
@@ -272,6 +277,26 @@ class ElasticModel(OnMesh):
             on = used[mesh.points[used, 0] <= 1e-9 * float(np.ptp(mesh.points[used], axis=0).max())]
             if len(on):
                 self._equations(np.arange(len(on)), 2 * on, np.ones(len(on)), len(on), {}, "axis", False)
+
+    def _thin_cells(self, thin: bool | str | Sequence[str] | np.ndarray) -> np.ndarray | None:
+        """The direction of the thickness of every thin cell, −1 for the others."""
+        if isinstance(thin, bool) and not thin:
+            return None
+        mesh, on = self.mesh, np.zeros(self.mesh.n_cells, bool)
+        if mesh.element != "H8":
+            raise ModelError(f"thin cells are H8 cells, got {mesh.element}")
+        if isinstance(thin, bool):
+            on[:] = True
+        elif isinstance(thin, np.ndarray):
+            if thin.dtype != bool or thin.shape != on.shape:
+                raise ModelError(f"thin: True, names of regions or a mask of {mesh.n_cells} cells")
+            on |= thin
+        else:
+            for name in [thin] if isinstance(thin, str) else thin:
+                if name not in mesh.regions:
+                    raise ModelError(f"thin: no region {name!r}; the mesh has {', '.join(mesh.regions) or 'none'}")
+                on[mesh.region(name)] = True
+        return np.where(on, thickness_axis(mesh.cell_points()), -1)
 
     def poisson(self) -> np.ndarray:
         """(cells,) Poisson's ratio of the cells where the plane does not give way: −1 in plane stress and for a
@@ -787,7 +812,7 @@ class ElasticModel(OnMesh):
             return None
         a = np.stack([m.expansion(self.dim, self.plane) for m in self.materials])[self.material_of]
         T = np.einsum("qn,en->eq", self.problem.geom.N, self._warmth(change))
-        return np.asarray(T[:, :, None] * a[:, None, :])
+        return self.problem.free_strain(np.asarray(T[:, :, None] * a[:, None, :]), self.problem.geom)
 
     def loads(self) -> tuple[list[str], np.ndarray]:
         """Names of the cases and the load vectors (n_total, cases)."""
@@ -1401,7 +1426,8 @@ class ModelSolution:
         if c in self.thermal:
             a = np.stack([m.expansion(self.model.dim, self.model.plane) for m in self.model.materials])[
                 self.model.material_of[pick]]
-            eps -= (self.model._warmth(self.thermal[c], pick) @ g.N.T)[..., None] * a[:, None, :]
+            eps -= pr.free_strain((self.model._warmth(self.thermal[c], pick) @ g.N.T)[..., None] * a[:, None, :], g,
+                                  pick)
         D = pr.D if pr.D.ndim == 2 else pr.D[pick]
         return np.asarray(eps @ np.swapaxes(D, -1, -2))
 

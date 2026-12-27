@@ -75,6 +75,8 @@ def other_points(m: ElasticModel, case: str | None) -> list[str]:
             out.append("curved cells")
     if m.problem.volume is not None:
         out.append("cells that change their volume together")
+    if m.problem.thin is not None:
+        out.append("cells that bend like shells")
     if case is None and m.mesh.element not in ("Q4", "H8"):
         out.append("mass")
     if any(a.kind == "spin" and a.case == case for a in m.acts) and m.mesh.element not in ("Q4", "H8"):

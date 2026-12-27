@@ -29,6 +29,7 @@ third term is not calculated for a model with such points (``terms[1]`` is None 
 from __future__ import annotations
 
 import math
+from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Any
 
@@ -99,10 +100,23 @@ class _Points:
         return np.einsum("eqkj,ej->eqk", self.B, u[:self.m.n].reshape(-1, self.m.dim)[self.nodes].reshape(
             len(self.nodes), -1))
 
-    def quadratic(self, H: np.ndarray, G: np.ndarray) -> np.ndarray:
-        """sym(Hᵀ G) as a Voigt strain, its change of volume treated like that of the cells."""
-        A = np.einsum("eqki,eqkj->eqij", H, G)
+    def _turned(self, u: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+        """Which cells are thin, and the matrices that make sym(∇uᵀ ∇v) of the displacements v in them."""
+        pick, row = self.p._thin(slice(None))
+        if not len(pick):
+            return pick, np.zeros(0)
+        ue = u[:self.m.n].reshape(-1, self.m.dim)[self.nodes[pick]]
+        return pick, self.p.thin_cells.matrix(self.g.rule.points, row, ue)
+
+    def quadratic(self, u: np.ndarray, v: np.ndarray) -> np.ndarray:
+        """sym(∇uᵀ ∇v) as a Voigt strain, its change of volume and the strains of thin cells treated like those of the
+        cells."""
+        A = np.einsum("eqki,eqkj->eqij", self.gradient(u), self.gradient(v))
         e = np.stack([A[..., i, i] if i == j else A[..., i, j] + A[..., j, i] for i, j in self.pairs], axis=-1)
+        flat, B = self._turned(u)
+        if len(flat):
+            e[flat] = np.einsum("eqkj,ej->eqk", B, v[:self.m.n].reshape(-1, self.m.dim)[self.nodes[flat]].reshape(
+                len(flat), -1))
         pick, degree, own = self.p._soft(slice(None))
         if own is not None:
             e[pick] = kn.soft_strains(e[pick][..., None], own, degree, self.p._shared)[..., 0]
@@ -117,10 +131,17 @@ class _Points:
             S[..., i, j] = S[..., j, i] = s[..., v]
         return S
 
-    def forces(self, s: np.ndarray, P: np.ndarray) -> np.ndarray:
-        """∫ Bᵀ s + ∇Nᵀ P over the cells, as a vector of all unknowns of the model."""
+    def forces(self, s: np.ndarray, turned: Sequence[tuple[np.ndarray, np.ndarray]]) -> np.ndarray:
+        """∫ Bᵀ s + ∇Nᵀ (∇u s′) over the cells for every pair (u, s′) of ``turned``, as a vector of all unknowns of the
+        model."""
         f = np.einsum("eqkj,eqk,eq->ej", self.B, s, self.w, optimize=True).reshape(len(self.nodes), -1, self.m.dim)
-        d = self.m.dim
+        d, P = self.m.dim, sum(self.gradient(u) @ self.tensor(t) for u, t in turned)
+        for u, t in turned:
+            flat, B = self._turned(u)
+            if len(flat):
+                P[flat] = 0.0
+                f[flat] += np.einsum("eqkj,eqk,eq->ej", B, t[flat], self.w[flat], optimize=True).reshape(
+                    len(flat), -1, d)
         f += np.einsum("eqij,eqaj,eq->eai", P[..., :d, :d], self.g.dNdx, self.w, optimize=True)
         if self.p.around:
             f[..., 0] += np.einsum("eq,eqa,eq->ea", P[..., 2, 2], self.over, self.w)
@@ -174,9 +195,9 @@ def second_order(solution: ModelSolution, case: str | None = None) -> SecondOrde
     K = red.reduce_matrix(solution.K)
     fact = m.factors(K, red)[0]
     at = _Points(m)
-    H1, s1 = at.gradient(u1), solution.stress(name)
-    e2 = 0.5 * at.quadratic(H1, H1)
-    r2 = at.forces(at.stress(e2), H1 @ at.tensor(s1))
+    s1 = solution.stress(name)
+    e2 = 0.5 * at.quadratic(u1, u1)
+    r2 = at.forces(at.stress(e2), [(u1, s1)])
     faces = _turned_faces(m, u1)
     offset = np.zeros(m.n_total) if faces is None else faces
     if faces is not None:
@@ -188,8 +209,7 @@ def second_order(solution: ModelSolution, case: str | None = None) -> SecondOrde
     a = -float(u1 @ (r2 + moved)) / work                                 # f · u₂; the loads do no work on the offset
     b = None
     if faces is None:
-        H2 = at.gradient(u2)
-        r3 = at.forces(at.stress(at.quadratic(H1, H2)), H1 @ at.tensor(s2) + H2 @ at.tensor(s1))
+        r3 = at.forces(at.stress(at.quadratic(u1, u2)), [(u1, s2), (u2, s1)])
         b = -float(u1 @ r3) / work
     push = None
     if any(q.kind == "pressure" and solution.made_of[name].get(str(q.case)) for q in m.acts):

@@ -28,6 +28,7 @@ SMALL = 0.05
 """An effect that is left out and changes an answer by this part of it or less is called small."""
 
 _LINEAR = {"T3": "T6", "T4": "T10"}
+_FLAT = 5.0                                             # an ordinary H8 cell this much wider than thick bends badly
 
 
 @dataclass(frozen=True)
@@ -119,6 +120,17 @@ def check_model(model: ElasticModel) -> list[Finding]:
     if m.element in _LINEAR:
         out.append(Finding("warning", "linear_cells", f"{m.element} cells are much too stiff in bending and in nearly "
                            f"incompressible material; use {_LINEAR[m.element]}"))
+    if m.element == "H8":
+        X = m.cell_points()
+        sides = np.sort(np.stack([np.linalg.norm(X[:, list(b)].mean(axis=1) - X[:, list(a)].mean(axis=1), axis=1)
+                                  for a, b in (((0, 3, 4, 7), (1, 2, 5, 6)), ((0, 1, 4, 5), (2, 3, 6, 7)),
+                                               ((0, 1, 2, 3), (4, 5, 6, 7)))], axis=1), axis=1)
+        plain = np.ones(m.n_cells, bool) if model.problem.thin is None else model.problem.thin < 0
+        ratio = sides[:, 1] / sides[:, 0]
+        if (flat := plain & (ratio > _FLAT)).any():
+            out.append(Finding("warning", "flat_cells", f"{int(flat.sum())} H8 cells are up to {ratio[flat].max():.3g} "
+                               "times as wide as thick and far too stiff when they are bent; with thin: true (mesh.thin "
+                               "in a file) they bend like shells"))
     nu, kept = float(model.poisson().max()), model.problem.volume
     if nu >= NEARLY_CONSTANT_VOLUME:
         if kept is not None:

@@ -122,7 +122,8 @@ SAYS: dict[str, dict[str, str]] = {
         "mesh": "`size` of the cells; `element`: T3, T6, Q4, Q9 in the plane, T4, T10, H8 in space; "
                 "`near: {side: size}`: finer there; `growth`: how fast cells become larger away from it; `arc`: "
                 "largest angle of a cell on an arc in degrees; `layers` of cells through a thin wall; smallest angle "
-                "of the triangles; `program: gmsh` for solids of simple shapes",
+                "of the triangles; `program: gmsh` for solids of simple shapes; `thin: true`: H8 cells that bend like "
+                "a plate or a shell, one or a few through the wall, however thin it is",
         "material": "Young's modulus, Poisson's ratio, density, thermal expansion, yield stress (only compared with "
                     "the result, or where the `law` yields), conductivity `k`, specific heat `c`; several: "
                     "`materials: {region: {…}}`. `k`, `c`, `alpha`, `E` and `yield` may depend on temperature: "

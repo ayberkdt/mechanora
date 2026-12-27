@@ -319,7 +319,7 @@ _MESH = _table(_p("size", None, POSITIVE, _L), _p("element", None, _TEXT),
                _p("near", None, Table(POSITIVE, "size"), _L),
                _p("growth", 0.3, POSITIVE), _p("arc", None, Number(least=0.5, most=120.0)),
                _p("layers", 2.0, Number(least=0.0, most=100.0)), _p("min_angle", 28.0, Number(least=0.0, most=33.0)),
-               _p("program", None, Word(("own", "gmsh"))))
+               _p("program", None, Word(("own", "gmsh"))), _p("thin", False, bool))
 _MATERIAL = _table(_p("E", None, OfTemperature(), _P), _p("nu", None, Number(above=-1.0, below=0.5)),
                    _p("rho", 0.0, _NOT_NEGATIVE, "mass/length^3"),
                    _p("alpha", 0.0, OfTemperature(_ANY), "1/temperature"),
@@ -649,6 +649,12 @@ class Analysis:
         return self.is_elastic and s["solve"]["dilatation"] != "full" and not flat and any(
             v["nu"] is not None and v["nu"] >= NEARLY_CONSTANT_VOLUME for v in s["materials"].values())
 
+    def _thin(self, mesh: Mesh) -> bool | list[str]:
+        """Which regions have cells that bend like shells: those of the parts with ``mesh.thin``."""
+        thin = [p.name for p in self.parts if p.mesh["thin"]]
+        return bool(thin) if len(self.parts) == 1 else [
+            r for r in mesh.regions if any(r == k or r.startswith(f"{k}.") for k in thin)]
+
     def setup(self, mesh: Mesh, drawn: Mesh | None = None, dry: bool = False) -> ElasticModel:
         """The model on a mesh: materials, supports, connections, loads. ``drawn``: the mesh before a deviation of the
         shape, on which the places of the file are looked up. ``dry``: to check the file only; the heat is set up and
@@ -668,7 +674,7 @@ class Analysis:
             factor, uneven = (None, 0.0) if dry else self._softer(mesh, warm if past is None or h["state"] is None else
                                                                   past.states[h["state"]])
             m = ElasticModel(mesh, mats[""] if one else mats, plane=s["plane"], thickness=s["thickness"], drawn=drawn,
-                             factor=factor, dilatation=s["solve"]["dilatation"])
+                             factor=factor, dilatation=s["solve"]["dilatation"], thin=self._thin(mesh))
             m.heat, m.heat_history = warm, past
             if uneven > 0.1:
                 m.warnings.append(f"the modulus changes with the temperature by up to {100 * uneven:.0f} % inside one "
@@ -1201,10 +1207,14 @@ def _prepare(p: _Part, path: str, folder: Path, errors: list[tuple[str, str]], c
                 p.file = renamed(p.file, {str(k): str(v) for k, v in s["names"].items()})
         except (OSError, ValueError) as e:
             errors.append((join(path, "path"), str(e)))
+        if m["thin"] and p.file is not None and p.file.element != "H8":
+            errors.append(("mesh.thin", f"is for H8 cells; the file has {p.file.element}"))
         return
-    m["element"] = m["element"] or ("T6" if flat else "T10")
+    m["element"] = m["element"] or ("T6" if flat else "H8" if m["thin"] else "T10")
     if m["element"] not in allowed:
         errors.append(("mesh.element", f"{m['element']} is not possible for {kind}; there are {', '.join(allowed)}"))
+    if m["thin"] and m["element"] != "H8":
+        errors.append(("mesh.thin", "is for H8 cells, which box, extruded and revolved parts can have"))
     if kind in ("rectangle", "box"):
         return
     if m["size"] is None and not any(at.endswith("mesh.size") for at, _ in errors):
@@ -1489,7 +1499,7 @@ def _rest(raw: Mapping[str, Any], a: Analysis, errors: list[tuple[str, str]], co
     if out["modes"] and any(not m.get("rho") for m in out["materials"].values()):
         errors.append(("modes", "every material needs a density (rho)"))
     out["buckling"] = _read_buckling(entries("buckling"), out["plane"], both, errors)
-    out["history"] = _read_history(raw, out, cases, errors)
+    out["history"] = _read_history(raw, out, cases, errors, any(p.mesh["thin"] for p in a.parts))
     out["fatigue"] = read_programmes(raw.get("fatigue"), both, a.folder, errors)
     if out["fatigue"] and out["history"] is not None:
         errors.append(("fatigue", "adds the elastic stresses of load cases, and those of a history do not add; a life "
@@ -1828,9 +1838,10 @@ def _read_law(m: dict[str, Any], path: str, errors: list[tuple[str, str]]) -> No
         errors.append((path, "kappa is too small for this shear modulus"))
 
 
-def _read_history(raw: Mapping[str, Any], out: dict[str, Any], cases: list[str], errors: list[tuple[str, str]]
-                  ) -> dict[str, Any] | None:
-    """The section ``history``, and what does not go together with it."""
+def _read_history(raw: Mapping[str, Any], out: dict[str, Any], cases: list[str], errors: list[tuple[str, str]],
+                  thin: bool = False) -> dict[str, Any] | None:
+    """The section ``history``, and what does not go together with it. ``thin``: a part has cells that bend like
+    shells."""
     laws = {k: m["law"]["type"] for k, m in out["materials"].items() if m and m.get("law")}
 
     def at(k: str, *keys: str) -> str:
@@ -1885,6 +1896,8 @@ def _read_history(raw: Mapping[str, Any], out: dict[str, Any], cases: list[str],
                            "solve.error"))
     if out["solve"].get("method") == "iterative":
         errors.append(("solve.method", "a history is solved directly"))
+    if thin:
+        errors.append(("mesh.thin", "is for elastic parts; a history needs ordinary cells, and T10 bend well"))
     large = bool(h.get("large"))
     for k, name in laws.items():
         if name not in YIELDING and not large:
