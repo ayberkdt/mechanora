@@ -59,10 +59,11 @@ from toporlogy.fem.mesh.linear import Factorization
 from toporlogy.fem.mesh.mesh import Mesh
 from toporlogy.fem.mesh.model import ElasticModel, ModelError, ModelSolution
 from toporlogy.fem.mesh.recovery import _difference, estimate_error, recover_stress, von_mises_of
+from toporlogy.fem.modal_analysis import StructuralModel, structural_model
 from toporlogy.references import cite
 
 __all__ = ["SAME", "Buckling", "added_stiffness", "arms_stiffness", "buckling", "deviated", "mode_errors",
-           "modes_under", "turned_pressures", "yielded_before"]
+           "modes_under", "turned_pressures", "vibrating", "yielded_before"]
 
 SAME = 1e-3
 """Factors that differ by less than this part are one: any mixture of their shapes is a buckling shape, too."""
@@ -422,6 +423,12 @@ def modes_under(solution: ModelSolution, case: str | None = None, n: int = 6) ->
         raise ModelError(f"the loads of {name!r} have buckled the part already ({seen} negative eigenvalue(s)); there "
                          "is nothing that it could vibrate about")
     return m.modes(n, added=A)
+
+
+def vibrating(solution: ModelSolution, case: str | None = None) -> StructuralModel:
+    """The part while the loads of ``case`` act, as the modal analysis and the frequency responses take it
+    (:mod:`toporlogy.fem.modal_analysis`, :mod:`toporlogy.fem.frequency_response`)."""
+    return structural_model(solution.model).plus(K=added_stiffness(solution, case))
 
 
 def mode_errors(m: ElasticModel, frequencies: np.ndarray, shapes: np.ndarray, solution: ModelSolution | None = None,

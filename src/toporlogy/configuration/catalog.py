@@ -1978,6 +1978,33 @@ _BENCHMARK_ROWS: tuple[tuple[str, ...], ...] = (
         '2 % (measured 0.1 %)',
         'fast',
     ),
+    (
+        'motions_across_an_interface',
+        'analytic',
+        'test_interface_map.py::test_im1_im2_work_and_rigid_motions',
+        'work, rigid motions, force and moment across meshes that do not fit, flat, curved, with a gap',
+        'virtual work, rigid motions',
+        '1e-10, 1e-8 (measured 4e-15, 1e-16)',
+        'fast',
+    ),
+    (
+        'constant_traction_across_an_interface',
+        'analytic',
+        'test_interface_map.py::test_im3_a_constant_traction',
+        'constant traction handed to another mesh',
+        'closed form',
+        '1e-10 (measured 1e-14)',
+        'fast',
+    ),
+    (
+        'wave_across_an_interface',
+        'analytic',
+        'test_interface_map.py::test_im4_a_wave',
+        'error of a smooth motion on another mesh, order',
+        'smooth functions',
+        'order 1.8 and 2.7 (measured 1.93 to 2.98)',
+        'fast',
+    ),
 )
 BENCHMARKS: tuple[Benchmark, ...] = tuple(Benchmark(r[0], r[1], T + r[2], *r[3:])
                                           for r in _BENCHMARK_ROWS)

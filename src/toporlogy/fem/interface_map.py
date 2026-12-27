@@ -173,7 +173,7 @@ def _rigid(to: Face, source: Any) -> InterfaceMap:
 
 
 def _mean(to: Any, source: Face) -> InterfaceMap:
-    """``to``: the place of the point. The rigid motion that comes closest to that of the face, its area as the weight."""
+    """``to``: the place of the point. The rigid motion that comes closest to that of the face, weighted by its area."""
     m, d = source.mesh, source.mesh.dim
     f = get(m.ref.facet_element)
     g = kn.facet_geometry(f, m.points[source.nodes], m.cell_centroids()[np.asarray(source.facets)[:, 0]],
@@ -185,8 +185,9 @@ def _mean(to: Any, source: Face) -> InterfaceMap:
     W = sp.kron(M, sp.eye(d), format="csr")
     R = motions_of_the_whole((source.group,), to)
     A = R.T @ (W @ R)
-    if np.linalg.cond(A / np.sqrt(np.outer(np.diag(A), np.diag(A)))) > 1e10:
-        raise ValueError("mean: the face is a line or a point and does not know how it turns")
+    size = np.sqrt(np.diag(A))
+    if not (size > 0).all() or np.linalg.cond(A / np.outer(size, size)) > 1e10:
+        raise ValueError("mean: the face is empty, a line or a point and does not know how it turns")
     T = np.linalg.solve(A, np.asarray(W @ R).T)
     return InterfaceMap("mean", sp.csr_matrix(T), _point(to, d), (source.group,), np.arange(R.shape[1]))
 

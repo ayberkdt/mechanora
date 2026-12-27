@@ -564,6 +564,27 @@ class Frame:
         M = self._assembled(self.M_local)
         return sp.csr_matrix(M + self._diagonal(self.masses)) if self.masses else M
 
+    def stiffness_of_tension(self, N: Any) -> sp.csr_matrix:
+        """What axial forces ``N`` (m,) or (m, 2: at the two ends) add to the stiffness for motions across the members:
+        ∫ (N/A) ∫_A |∂u_across/∂x|² dA dx, on the motions of the members themselves (module notes). Tension stiffens,
+        compression softens. Moments, shear and torsion that act add nothing here: a deep beam that turns aside needs
+        cells."""
+        q = np.asarray(N, float)
+        q = np.repeat(q[:, None], 2, axis=1) if q.ndim == 1 else q
+        m, across = len(self.members), np.array([1] if self.plane else [1, 2, 3])
+        if q.shape != (m, 2) or not np.isfinite(q).all():
+            raise ModelError(f"axial forces: one for each of the {m} members, or two for their ends")
+        J = np.stack([sec.inertia(1.0)[np.ix_(across, across)] / sec.A for sec in self.sections])[self.section_of]
+        s = np.array([0.0, 1.0, 2.0, 3.0]) / 3.0                                # the motions are cubic: four places
+        at = np.stack([self._shape(x * self.L)[:, across] for x in s])
+        V = np.linalg.inv(np.vander(s, increasing=True))                        # coefficients of x⁰ … x³ from values
+        K = np.zeros((m, 2 * self.c, 2 * self.c))
+        for p, w in zip(*_G[4], strict=True):
+            x = 0.5 * (1.0 + p)
+            slope = np.tensordot(np.array([0.0, 1.0, 2.0 * x, 3.0 * x * x]) @ V, at, axes=1) / self.L[:, None, None]
+            K += (0.5 * w * self.L * ((1.0 - x) * q[:, 0] + x * q[:, 1]))[:, None, None] * (_t(slope) @ J @ slope)
+        return self._assembled(0.5 * (K + _t(K)))
+
     def cases(self) -> list[str]:
         return list(dict.fromkeys([*self.nodal, *self.lines])) or ["load"]
 
@@ -690,6 +711,12 @@ class FrameSolution:
             u = np.einsum("mij,mj->mi", f.turn, self.base.U[:, self.base._case(case)][f.numbers])
             self._ends[k] = np.einsum("mij,mj->mi", f.K_local, u) - self._loads[k]
         return self._ends[k]
+
+    def tension(self, case: str | None = None) -> np.ndarray:
+        """(m, 2) axial forces at the ends of the members, positive in tension; for
+        :meth:`Frame.stiffness_of_tension`."""
+        p = self.ends(case)
+        return np.stack([-p[:, 0], p[:, self.frame.c]], axis=1)
 
     def forces(self, member: int, x: Any = None, case: str | None = None) -> np.ndarray:
         """Section forces at the distances ``x`` from the first end (default 21 places): (k, 6) N, V_y, V_z, T, M_y,

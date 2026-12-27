@@ -19,6 +19,7 @@ import numpy as np
 from toporlogy.execution.analyse import FAILS, Outcome, stress_measure
 from toporlogy.execution.report import _CSS, _e, _ticks
 from toporlogy.fem.mesh.mesh import Mesh
+from toporlogy.fem.mesh.recovery import recover_stress
 
 __all__ = ["surface", "write_analysis_report"]
 
@@ -119,6 +120,14 @@ def _data(o: Outcome) -> dict[str, Any]:
         size = np.linalg.norm(u, axis=1)
         shown.append({"name": f"mode {i + 1}: {f:.4g} Hz", "wave": True, "move": move(u), "fields": [
             {"name": "displacement (any scale)", "sign": False, **_short(size / (size.max(initial=0.0) or 1.0))}]})
+    for v in o.shaken:
+        rec = recover_stress(v.state, v.name)
+        s = rec.full[at[:, 0], at[:, 1]]
+        u = v.state.displacement(v.name)[points[:, 0]]
+        shown.append({"name": f"{v.name} Hz, the instant of its largest stress", "wave": True, "move": move(u),
+                      "fields": [{"name": label["von_mises"], "sign": False,
+                                  **_short(stress_measure(s, "von_mises", rec.plane, rec.nu[at[:, 0]]))},
+                                 {"name": "displacement", "sign": False, **_short(np.linalg.norm(u, axis=1))}]})
     for b in o.buckled:
         for i, f in enumerate(b.factors):
             u = b.shapes[points[:, 0], :, i]
@@ -531,6 +540,63 @@ def _buckling(b: Mapping[str, Any]) -> str:
                  + text)
 
 
+def _response(q: Mapping[str, Any]) -> str:
+    """One load, or the supports, that swing: curves on logarithmic scales, the largest amplitudes, the stresses."""
+    act = f"{q['load']} swings" if q["base"] is None else (
+        f"all supports move with an acceleration of {q['base']['acceleration']:g} along "
+        f"({', '.join(f'{v:g}' for v in q['base']['along'])})")
+    how = f"every mode with {100 * q['damping']:g} % of critical damping" if q["damping"] is not None else (
+        "loss factor " + (", ".join(f"{k} {v:g}" for k, v in q["loss"].items()) if isinstance(q["loss"], Mapping)
+                          else f"{q['loss']:g}"))
+    m = q["modes"]
+    head = (f"<p>{_e(act)} between {q['from']:g} and {q['to']:g} Hz" + (
+        f" while {_e(q['under'])} acts" if q["under"] else "") + f"; {_e(how)}. {m['in the band']} natural "
+        f"frequencies lie in the band, {m['used']} modes and the static answer of the others make the curves.</p>")
+    curves = "".join(_spectrum(f"{w['name']}: {w['take']} along {w['along']}", w["curve"]["frequency"],
+                               w["curve"]["size"], w["frequency"], w["value"]) for w in q["watch"])
+    rows = [[_e(w["name"]), f"{w['take']} {w['along']}", f"{w['value']:.5g}", f"{w['frequency']:.6g} Hz",
+             f"{w['bounds'][0]:.5g} to {w['bounds'][1]:.5g}", f"{w['check']:.1g}"] for w in q["watch"]]
+    s = q["stress"]
+    text = (f"<p>Largest von Mises stress {_n(s['value'])} at {s['frequency']:.6g} Hz, {_at(s['at'])}, among those at "
+            "the natural frequencies in the band, at its ends and where a watched place moves most.</p>"
+            f"<p class=dim>The largest amplitude lies between the bounds; no sweep can miss it. The last column is "
+            f"the difference from a second way ({_e(q['checked'])}).</p>")
+    return _card(f"Response to {q['name']}", head + curves + _table(
+        ["place", "motion", "largest", "at", "proven between", "difference"], rows, (2, 3, 4, 5)) + text)
+
+
+def _spectrum(title: str, x: list[float], y: list[float], at: float, top: float) -> str:
+    """An amplitude over the frequency, both on logarithmic scales, with its largest value marked."""
+    w, h, x0, x1, y0, y1 = 520, 250, 66, 500, 18, 206
+    v = np.maximum(np.asarray(y, float), 1e-300)
+    a, b = np.log10(np.asarray(x, float)), np.log10(v)
+    hi = math.ceil(max(float(b.max()), math.log10(max(top, 1e-300))) - 1e-9)
+    lo = max(math.floor(float(b.min()) + 1e-9), hi - 6)
+    lo = lo if lo < hi else hi - 1
+
+    def X(u: float) -> float:
+        return x0 + (x1 - x0) * (u - float(a[0])) / (float(a[-1]) - float(a[0]))
+
+    def Y(u: float) -> float:
+        return y1 - (y1 - y0) * (max(u, lo) - lo) / (hi - lo)
+    out = [f'<line x1="{x0}" x2="{x1}" y1="{Y(m):.1f}" y2="{Y(m):.1f}" stroke="var(--line)"/><text x="{x0 - 8}" '
+           f'y="{Y(m) + 4:.1f}" text-anchor="end">1e{m}</text>' for m in range(lo, hi + 1)]
+    marks = [k * 10.0 ** p for p in range(math.floor(float(a[0])), math.ceil(float(a[-1])) + 1) for k in (1, 2, 5)]
+    marks = [m for m in marks if x[0] <= m <= x[-1]]
+    marks = marks if len(marks) <= 7 else [m for m in marks if f"{m:e}"[0] == "1"]
+    out += [f'<text x="{X(math.log10(m)):.1f}" y="{y1 + 18}" text-anchor="middle">{m:g}</text>' for m in marks]
+    d = "L".join(f"{X(p):.1f} {Y(q):.1f}" for p, q in zip(a.tolist(), b.tolist(), strict=True))
+    out.append(f'<path d="M{d}" fill="none" stroke="var(--s1)" stroke-width="2" stroke-linejoin="round"/>')
+    px, py = X(math.log10(at)), Y(math.log10(max(top, 1e-300)))
+    side = "end" if px > 0.7 * x1 else "start"
+    out.append(f'<circle cx="{px:.1f}" cy="{py:.1f}" r="4.5" fill="var(--s1)" stroke="var(--card)" stroke-width="2">'
+               f'<title>{top:.5g} at {at:.6g} Hz</title></circle><text x="{px + (-9 if side == "end" else 9):.1f}" '
+               f'y="{max(py + 4, 14):.1f}" text-anchor="{side}">{top:.4g} at {at:.4g} Hz</text>')
+    return (f'<figure class=curve><figcaption>{_e(title)}</figcaption><svg viewBox="0 0 {w} {h}" role="img" '
+            f'aria-label="{_e(title)} over the frequency; the table has the largest value">{"".join(out)}'
+            f'<text x="{(x0 + x1) / 2}" y="{h - 6}" text-anchor="middle">frequency in Hz</text></svg></figure>')
+
+
 def _life(t: Mapping[str, Any]) -> str:
     """The worst place of one programme of loads: life, the cycles there, and the curve of the material with them."""
     title = f"Life under {t['name']}"
@@ -754,10 +820,18 @@ def write_analysis_report(path: str | Path, o: Outcome) -> Path:
         body.append(_cases(r))
     body += [_deviation(r), _before(r), _history(r), _heat(r), *(_life(t) for t in r.get("fatigue", ()))]
     if r["frequencies"]:
-        rows = [[str(f["mode"]), f"{f['frequency']:.6g} Hz", f"{100 * f['error']:.2f} %"] for f in r["frequencies"]]
+        known = r["modes counted"]
+        rows = [[str(f["mode"]), f"{f['frequency']:.6g} Hz", f"{100 * f['error']:.2f} %",
+                 *(f"{100 * v:.1f} %" for v in f.get("mass", ()))] for f in r["frequencies"]]
+        axes = ["x", "y", "z"][:len(r["frequencies"][0].get("mass", ()))]
         under = f" while {r['frequencies under']} acts" if "frequencies under" in r else ""
-        body.append(_card(f"Natural frequencies{under}", _table(["mode", "frequency", "estimated error"], rows,
-                                                                (0, 1, 2))))
+        note = ("✓ counted: none was missed. The shares are the parts of the mass that a mode moves along the axes; a "
+                "support that shakes along an axis drives the modes with a large share there.") if known else \
+            "? not counted whether one was missed"
+        body.append(_card(f"Natural frequencies{under}", _table(
+            ["mode", "frequency", "estimated error", *(f"mass along {k}" for k in axes)], rows,
+            tuple(range(3 + len(axes)))) + f"<p class=dim>{note}</p>"))
+    body += [_response(q) for q in r.get("response", ())]
     body += [_buckling(b) for b in r["buckling"]]
     body += [_results(r), _reactions(r), _refinement(r), _findings(r), _assumed(r), _model(o), _records(r),
              _evidence(r)]

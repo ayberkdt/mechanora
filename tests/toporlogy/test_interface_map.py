@@ -9,7 +9,7 @@ import scipy.sparse.linalg as spl
 
 from toporlogy.fem.interface_map import MAPS, Face, interface_map
 from toporlogy.fem.mesh.mesh import Mesh, box, perturb, rectangle
-from toporlogy.fem.mesh.model import Elastic, ElasticModel, ModelError
+from toporlogy.fem.mesh.model import Elastic, ElasticModel
 from toporlogy.fem.structure import resultant
 
 
@@ -164,5 +164,5 @@ def test_im8_what_it_refuses():
     with pytest.raises(ValueError, match="mortar | nearest"):
         interface_map("glue", to, source)
     line = Face(source.mesh, source.facets[:0])
-    with pytest.raises((ValueError, ModelError, np.linalg.LinAlgError)):
+    with pytest.raises(ValueError, match="does not know how it turns"):
         interface_map("mean", [0.0, 0.0, 0.0], line)

@@ -1232,6 +1232,30 @@ CLAIMS: tuple[Claim, ...] = (
         "crack grows.",
         (Source("rice_1968"), Source("shih_1986"), Source("tada_paris_irwin_2000"), Source("he_hutchinson_2000"))),
     Claim(
+        "interface_transfer",
+        "Motions pass between two models by T and forces by its transpose, so that no work is lost, rigid motions "
+        "arrive as they are and force and moment as they left, also across a gap.",
+        "u_to = T u_from, f_from = T^T f_to; u(x) = u(y) + (d.t^a) du/ds^a - (d.n) (du/ds^a . n) t^a",
+        P + "FD_C07_interface_map.md",
+        ("isotropic_stiffness",),
+        ("toporlogy.fem.interface_map:InterfaceMap", "toporlogy.fem.interface_map:interface_map",
+         "toporlogy.fem.mesh.mortar:arms_over"),
+        (Evidence(T + "test_interface_map.py::test_im4_a_wave", "analytic",
+                  "order of the error of a smooth motion on another mesh, quadratic facets (linear 1.95 to 2.00)",
+                  "2.97", P + "FD_C07_interface_map.md",
+                  ("mortar-T4-1.8", "mortar-H8-1.8", "mortar-T10-2.7", "nearest-T4-1.8", "nearest-H8-1.8",
+                   "nearest-T10-2.7")),
+         Evidence(T + "test_interface_map.py::test_im1_im2_work_and_rigid_motions", "analytic",
+                  "largest error of a rigid motion of size 1, with and without a gap, flat and curved faces", "4e-15",
+                  P + "FD_C07_interface_map.md", ("T3", "T6", "Q4", "Q9", "T4", "T10", "H8")),
+         Evidence(T + "test_interface_map.py::test_im5_two_systems_make_one", "internal_oracle",
+                  "two halves of a bar coupled by the map against one model with a tie, displacements", "3e-13",
+                  P + "FD_C07_interface_map.md")),
+        "faces of cells with matching kinds of facets for the mean, any points for the nearest place; small turns",
+        "No physics of an interface is in it: contact, a fluid and sound bring their own equations. Across a gap the "
+        "face carries the other side as by rigid arms.",
+        (Source("popp_2012"), Source("wohlmuth_2000"))),
+    Claim(
         "walls_that_turn_far",
         "Thin cells follow plates and shells through large turns, over their largest load and, with a law that yields, "
         "to the load that a crooked panel carries.",

@@ -92,6 +92,11 @@ limit asks for the smallest one that is allowed: ``{buckling: push, lower: 3}``.
 of the part without loads, ``modes: {number: 4, under: pull}`` those while a case acts
 (:mod:`toporlogy.fem.mesh.stability`).
 
+**Loads that swing.** ``response: [{name: shaker, load: push, from: 10, to: 500, damping: 0.02, watch: [{at: [0, 0,
+80], along: z}]}]``: the loads of a case act as F cos(2πft), or with ``base: {along: z, acceleration: 9.81}`` in place
+of ``load`` everything that holds the part moves. The largest amplitude of the band is enclosed, not picked from a
+sweep, and the stresses at the resonances are calculated (:mod:`toporlogy.execution.vibration`).
+
 **Stresses from its making.** ``residual: [{file: weld.csv}]`` or ``[{region: weld, xx: 250 MPa}]`` gives the part
 stresses before the loads of a history (:mod:`toporlogy.configuration.measured_section`). It finds its balance with them
 first, and the result says how much of the given field was left.
@@ -185,6 +190,7 @@ from toporlogy.fem.mesh.crack_front import open_crack
 from toporlogy.fem.mesh.directions import fixed_frame, stiffness_of_fibres, wall_frames
 from toporlogy.fem.mesh.solid import SweepLayer, extrude, joined, revolve
 from toporlogy.fem.mesh.wall import wall_along
+from toporlogy.fem.resonance import ORDERS
 from toporlogy.fem.mesh.stuffing import tetrahedra
 from toporlogy.optimization import calibration
 from toporlogy.optimization.material_cards import load_material_card
@@ -197,7 +203,7 @@ _L, _P = "length", "force/length^2"
 
 ANALYSIS_KEYS = ("name", "schema_version", "units", "part", "parts", "plane", "thickness", "mesh", "material",
                  "materials", "cracks", "points", "supports", "connections", "heat", "loads", "combinations", "history",
-                 "fatigue", "solve", "modes", "buckling", "imperfection", "residual", "results", "limits",
+                 "fatigue", "solve", "modes", "response", "buckling", "imperfection", "residual", "results", "limits",
                  "assumptions", "output")
 
 
@@ -228,6 +234,7 @@ STEPS = 100_000
 """Most steps of heat in time."""
 
 _ANY, _NOT_NEGATIVE = Number(), Number(least=0.0)
+_LOSS = Number(above=0.0, most=2.0)
 _COUNT, _SHARE = Number(least=1, most=100_000, whole=True), Number(above=0.0, below=1.0)
 _VECTOR, _MOVED, _CASES = Numbers(DIM), Numbers(DIM, some=True), Words()
 _TEXT, _LINE = Name(), Rows(Numbers(DIM), 2, 2)
@@ -359,6 +366,13 @@ _HISTORY = _table(_p("loads", None, Table(None, "course")), _p("step", ..., POSI
 _BEYOND = _table(_p("case", None, _TEXT), _p("displacement", ..., POSITIVE, _L),
                  _p("points", 40, Number(least=5, most=1000, whole=True)))
 _MODES = _table(_p("number", ..., Number(least=1, most=MODES, whole=True)), _p("under", None, _TEXT))
+_RESPONSE = _table(_p("name", None, _TEXT), _p("load", None, _TEXT), _p("base", None),
+                   _p("from", ..., POSITIVE, "1/time"), _p("to", ..., POSITIVE, "1/time"), _p("under", None, _TEXT),
+                   _p("damping", None, _SHARE), _p("loss", None), _p("watch", ...),
+                   _p("points", 200, Number(least=20, most=5000, whole=True)))
+_BASE = _table(_p("along", ..., DIRECTION), _p("acceleration", ..., POSITIVE, "length/time^2"))
+_WATCH = _table(_p("name", None, _TEXT), _p("at", None, _VECTOR, _L), _p("point", None, _TEXT),
+                _p("along", ..., Word(COMPONENTS[1:])), _p("take", "displacement", Word(tuple(ORDERS))))
 _BUCKLING = _table(_p("case", None, _TEXT), _p("held", None, _TEXT),
                    _p("modes", 2, Number(least=1, most=100, whole=True)))
 _IMPERFECTION = _table(_p("case", None, _TEXT), _p("held", None, _TEXT),
@@ -389,6 +403,8 @@ LIMITS = {
     "displacement": _table(_p("displacement", ..., Word(COMPONENTS)), _p("upper", ..., POSITIVE, _L),
                            _p("safety", 1.0, POSITIVE), _p("where", None), _p("cases", None, _CASES)),
     "frequency": _table(_p("frequency", ..., _COUNT), _p("lower", ..., POSITIVE, "1/time")),
+    "response": _table(_p("response", ..., _TEXT), _p("watch", None, _TEXT), _p("stress", None, Word(("von_mises",))),
+                       _p("upper", ..., POSITIVE), _p("safety", 1.0, POSITIVE)),
     "buckling": _table(_p("buckling", ..., _TEXT), _p("lower", ..., POSITIVE)),
     "life": _table(_p("life", ..., _TEXT), _p("lower", ..., POSITIVE), _p("safety", 1.0, POSITIVE), _p("where", None),
                    _p("region", None, _TEXT)),
@@ -428,7 +444,8 @@ SECTIONS = {"mesh": _MESH, "material": _MATERIAL, "strength": _STRENGTH, "life c
             "time": _TIME, "source": _SOURCE, "cracks": _CRACK,
             "layers": _LAYER, "plies": _PLY, "orthotropic": _ORTHOTROPIC,
             "history": _HISTORY, "course": _COURSE,
-            "beyond": _BEYOND, "modes": _MODES, "buckling": _BUCKLING, "imperfection": _IMPERFECTION,
+            "beyond": _BEYOND, "modes": _MODES, "response": _RESPONSE, "base": _BASE, "watch": _WATCH,
+            "buckling": _BUCKLING, "imperfection": _IMPERFECTION,
             "residual": _RESIDUAL, "solve": _SOLVE, "output": _OUTPUT}
 """Entries without a type."""
 
@@ -1641,8 +1658,8 @@ def _rest(raw: Mapping[str, Any], a: Analysis, errors: list[tuple[str, str]], co
     for c in bolts:
         if c.get("case") and c["case"] not in out["loads"]:
             out["loads"][c["case"]] = []
-    if not out["loads"] and not bolts and not (raw.get("modes") or 0) and "heat" not in raw:
-        errors.append(("loads", "are missing (or modes: the number of natural frequencies, or heat)"))
+    if not out["loads"] and not bolts and not (raw.get("modes") or 0) and "heat" not in raw and "response" not in raw:
+        errors.append(("loads", "are missing (or modes: the number of natural frequencies, response, or heat)"))
     out["heat"] = _heat(raw, out, entry, places, formulas, errors)
     _laws_of_stress(raw, out, errors)
     cases = list(out["loads"]) or (["load"] if bolts else [])
@@ -1682,6 +1699,7 @@ def _rest(raw: Mapping[str, Any], a: Analysis, errors: list[tuple[str, str]], co
         out["modes"] = alone("modes", 0, Number(least=0, most=MODES, whole=True))
     if out["modes"] and any(not m.get("rho") for m in out["materials"].values()):
         errors.append(("modes", "every material needs a density (rho)"))
+    out["response"] = _read_response(entries("response"), out, both, dim, errors)
     out["buckling"] = _read_buckling(entries("buckling"), out["plane"], both, errors)
     out["history"] = _read_history(raw, out, cases, errors)
     out["fatigue"] = read_programmes(raw.get("fatigue"), both, a.folder, errors)
@@ -1798,6 +1816,17 @@ def _asked(v: Mapping[str, Any], key: str, path: str, out: Mapping[str, Any], na
     what = "load case" if out["history"] is None else "time in history.report"
     wrong += [(join(path, "cases"), f'no {what} "{k}"{suggest(k, names)}') for k in v.get("cases") or []
               if k not in names]
+    if kind == "response":
+        of = next((r for r in out["response"] if r.get("name") == v.get("response")), None)
+        names = [r.get("name") for r in out["response"]]
+        if of is None:
+            wrong.append((join(path, "response"), f'no response "{v.get("response")}"'
+                          + suggest(str(v.get("response")), [n for n in names if n])))
+        elif (v.get("watch") is None) == (v.get("stress") is None):
+            wrong.append((path, "needs one of watch (the name of a watched place) and stress"))
+        elif v.get("watch") is not None and v["watch"] not in (known := [w["name"] for w in of["watch"]]):
+            wrong.append((join(path, "watch"), f'nothing is watched under the name "{v["watch"]}"'
+                          + suggest(v["watch"], known)))
     if kind == "frequency" and not 1 <= v.get("frequency", 0) <= out["modes"]:
         wrong.append((join(path, "frequency"), f"the number of a mode, 1 to modes ({out['modes']})"))
     if kind == "buckling" and v.get("buckling") not in (known := [q.get("case") for q in out["buckling"]]):
@@ -1969,6 +1998,75 @@ def _read_buckling(given: list[Any], plane: str, cases: list[str], errors: list[
                            "name"))
         out.append(q)
     return out
+
+
+def _read_response(given: list[Any], out: Mapping[str, Any], cases: list[str], dim: int, errors: list[tuple[str, str]]
+                   ) -> list[dict[str, Any]]:
+    """The section ``response``: loads or supports that swing."""
+    got: list[dict[str, Any]] = []
+    if given and out["plane"] == "axisymmetric":
+        errors.append(("response", "a body of revolution vibrates in waves around its axis too, which its section does "
+                       "not have; make a solid of it (revolved)"))
+    if given and any(not (m or {}).get("rho") for m in out["materials"].values()):
+        errors.append(("response", "every material needs a density (rho)"))
+    for i, v in enumerate(given):
+        path = f"response.{i}"
+        q = read_mapping(v, _RESPONSE, path, errors)
+        if not q or not {"from", "to", "watch"} <= {k for k in q if q[k] is not None}:
+            continue
+        q["name"] = q["name"] or f"response {i + 1}"
+        if q["name"] in [r["name"] for r in got]:
+            errors.append((join(path, "name"), f'"{q["name"]}" is given twice'))
+        if not q["from"] < q["to"]:
+            errors.append((join(path, "to"), "must lie above from"))
+        if (q["load"] is None) == (q["base"] is None):
+            errors.append((path, "needs one of load (a case that swings) and base (the supports move together)"))
+        errors += [(join(path, k), f'no load case "{q[k]}"{suggest(q[k], cases)}') for k in ("load", "under")
+                   if q[k] is not None and q[k] not in cases]
+        if q["base"] is not None:
+            q["base"] = read_mapping(q["base"], _BASE, join(path, "base"), errors) or None
+        if (q["damping"] is None) == (q["loss"] is None):
+            errors.append((path, "needs one of damping (the part of critical damping of every mode, such as 0.02) and "
+                           "loss (the loss factor of the material); without damping a resonance has no height"))
+        q["materials"] = list(out["materials"])
+        q["loss"] = _read_loss(q["loss"], q["materials"], join(path, "loss"), errors)
+        watch: list[dict[str, Any]] = []
+        for j, w in enumerate(q["watch"] if isinstance(q["watch"], list) else [q["watch"]]):
+            at = f"{path}.watch.{j}"
+            r = read_mapping(w, _WATCH, at, errors)
+            if not r or r.get("along") is None:
+                continue
+            if (r["at"] is None) == (r["point"] is None):
+                errors.append((at, "needs one of at (the nearest node) and point"))
+            elif r["point"] is not None and r["point"] not in out["points"]:
+                errors.append((join(at, "point"), f'no point "{r["point"]}"{suggest(r["point"], list(out["points"]))}'))
+            elif r["at"] is not None and len(r["at"]) != dim:
+                errors.append((join(at, "at"), f"needs {dim} numbers"))
+            if "xyz".index(r["along"]) >= dim:
+                errors.append((join(at, "along"), "a plane part has the axes x and y"))
+            r["name"] = r["name"] or f"{r['take']} {r['along']} {j + 1}"
+            if r["name"] in [o["name"] for o in watch]:
+                errors.append((join(at, "name"), f'"{r["name"]}" is given twice'))
+            watch.append(r)
+        q["watch"] = watch
+        got.append(q)
+    return got
+
+
+def _read_loss(v: Any, materials: list[Any], path: str, errors: list[tuple[str, str]]) -> Any:
+    """One loss factor, or material → loss factor (the others have none)."""
+    if v is None:
+        return None
+    try:
+        q = Table(_LOSS)(v, path) if isinstance(v, Mapping) else _LOSS(v, path)
+    except ConfigError as e:
+        errors.extend(e.errors)
+        return None
+    if isinstance(q, Mapping):
+        known = [str(m) for m in materials if m]
+        errors += [(join(path, k), f'no material of a region "{k}"{suggest(k, known)}') for k in q if k not in known]
+        return dict(q) if all(k in known for k in q) else None
+    return q
 
 
 def _read_imperfection(given: list[Any], out: Mapping[str, Any], cases: list[str], folder: Path, dim: int,
@@ -2148,6 +2246,8 @@ def _read_history(raw: Mapping[str, Any], out: dict[str, Any], cases: list[str],
         errors.append(("combinations", "states of a history do not add up; give the load cases their courses together"))
     if out["modes"]:
         errors.append(("modes", "are those of the unloaded part; ask for them in a file without a history"))
+    if out["response"]:
+        errors.append(("response", "is that of an elastic part; ask for it in a file without a history"))
     if out["buckling"]:
         errors.append(("buckling", "starts from a linear solution; a history says by itself whether its states are "
                        "stable"))

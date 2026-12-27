@@ -26,3 +26,21 @@ Task C07 of the [foundation plan](../../foundation_plan/AUDIT.md) (gate G3). Bas
 **What the tests can show.** Algebra and order of convergence. No physics of an interface is in here.
 
 **Not here.** Contact, fluids, sound: they bring their own residual and sign. Maps in time.
+
+## Result
+
+First run (`docs/olcumler/fd_c07_ilk_kosu.txt`): 22 passed. Afterwards the message for an empty face was made one of its own (it had come from a division by zero, with a warning), and its test asks for that message.
+
+| ID | Measured | Verdict |
+|---|---|---|
+| IM1 | at most 2e-16 | met |
+| IM2 | rigid motions at most 4e-15, force and moment 1e-16; without the arms a turn is wrong by 5.8 % at a gap of a twentieth of the part | met |
+| IM3 | at most 1e-14 of the largest nodal force | met |
+| IM4 | mortar: 2.00 (T4), 1.95 (H8), 2.97 (T10); nearest: 1.93, 1.94, 2.98 | met |
+| IM5 | 3e-13 | met |
+| IM6 | force 3e-12, moment 3e-12 of what there is; a turn leaves 1e-14 | met |
+| IM7, IM8 | within the limits | met |
+
+**Falsifiers.** None spoke.
+
+**What changed for a user.** `ElasticModel.tie` across a gap (more than 1e-13 of the face) now carries the moment F g and does not strain a body that turns as a whole. Faces that lie on each other: the same numbers as before.

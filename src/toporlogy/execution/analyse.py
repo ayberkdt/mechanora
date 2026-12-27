@@ -64,6 +64,7 @@ from toporlogy.execution.assumed import assumed, assumed_line
 from toporlogy.execution.part_fatigue import life_findings, life_limit, worst_life
 from toporlogy.execution.record import environment
 from toporlogy.execution.runs import new_folder
+from toporlogy.execution.vibration import Shaken, shake
 from toporlogy.fem.mechanisms import MechanismError, SolveResidualError
 from toporlogy.fem.mesh.adapt_history import history_error, refine_history
 from toporlogy.fem.mesh.constraints import ConstraintError
@@ -100,14 +101,17 @@ from toporlogy.fem.mesh.stability import (
     deviated,
     mode_errors,
     modes_under,
+    vibrating,
     yielded_before,
 )
+from toporlogy.fem.modal_analysis import modal_analysis, structural_model
 from toporlogy.optimization.strength import Criterion
 from toporlogy.solvers.amg import IterationError
 
 __all__ = ["LINE_PARTS", "Outcome", "analyse", "check", "describe", "failure_index", "history_rows", "line_measure",
            "rests_on", "run_analysis", "stress_measure"]
 
+_COUNTED = 60_000                                      # unknowns; the modes of larger models are not counted
 _FELL = 0.99                                       # of a largest force; less than that is a fall and no wobble
 _TAKEN = 0.2                                      # share of the given stresses that is worth a word if it was lost
 CRACK_PARTS = ("K_I", "K_II", "K_III", "all modes")
@@ -239,9 +243,11 @@ class Outcome:
 
     def __init__(self, analysis: Analysis, solution: ModelSolution | None, model: ElasticModel,
                  adapted: Adapted | None, frequencies: np.ndarray, shapes: np.ndarray, seconds: float,
-                 buckled: Sequence[Buckling] = (), crooked: Sequence[dict[str, Any]] = ()) -> None:
+                 buckled: Sequence[Buckling] = (), crooked: Sequence[dict[str, Any]] = (),
+                 shaken: Sequence[Shaken] = (), masses: np.ndarray | None = None) -> None:
         self.analysis, self.solution, self.model, self.adapted = analysis, solution, model, adapted
         self.frequencies, self.shapes, self.buckled = frequencies, shapes, list(buckled)
+        self.shaken, self.masses = list(shaken), masses
         self.crooked = list(crooked)
         self.stress: dict[str, RecoveredStress] = {}
         self.lines: dict[tuple[Any, ...], tuple[LineStress, ...]] = {}
@@ -583,11 +589,18 @@ class Outcome:
         errors = mode_errors(m, self.frequencies, self.shapes, *(() if under is None else (s, under)))
         for i, f in enumerate(self.frequencies):
             out["frequencies"].append({"mode": i + 1, "frequency": float(f), "error": float(errors[i])})
+            if self.masses is not None:                                  # shares of the mass along the axes; counted
+                out["frequencies"][-1]["mass"] = [float(v) for v in self.masses[i]]
         if under is not None:
             out["frequencies under"] = under
             if s is not None and any(q.kind == "spin" and s.made_of[under].get(str(q.case)) for q in m.acts):
                 findings.append(Finding("warning", "coriolis", f"the natural frequencies under {under!r} are those in "
                                         "the turning frame without the forces of Coriolis"))
+        if self.shaken:
+            out["response"] = [q.told for q in self.shaken]
+            findings += [f for q in self.shaken for f in q.findings]
+        if len(self.frequencies):
+            out["modes counted"] = self.masses is not None
         out["buckling"] = []
         for shape in self.buckled:
             told, more = self._buckling(shape, yields)
@@ -968,6 +981,8 @@ class Outcome:
                     "verdict": verdict, "case": None, "at": None}
         if kind == "temperature":
             return self._temperature_limit(q, out["heat"])
+        if kind == "response":
+            return self._response_limit(q, out)
         if kind == "buckling":
             b = next(v for v in out["buckling"] if v["case"] == q["buckling"])
             name = f"buckling factor of {q['buckling']}" + (f" with {b['held']} held" if b["held"] else "")
@@ -1050,6 +1065,24 @@ class Outcome:
         return {"what": name, "value": value, "limit": q["upper"], "safety": q["safety"], "uncertainty": unsure,
                 "reserve": allowed / judged if judged > 0.0 else None, "verdict": verdict, "case": case, "at": at,
                 "why": why}
+
+    @staticmethod
+    def _response_limit(q: Mapping[str, Any], out: Mapping[str, Any]) -> dict[str, Any]:
+        """The largest amplitude in the band at a watched place, or the largest stress, against its limit."""
+        r = next(v for v in out["response"] if v["name"] == q["response"])
+        if q["watch"] is None:
+            v, what = r["stress"], f"von Mises stress of {r['name']}"
+            top, unsure = v["value"], max(v["spread"], v["energy error"])
+        else:
+            v = next(w for w in r["watch"] if w["name"] == q["watch"])
+            what, top = f"{v['take']} {v['along']} of {v['name']}, {r['name']}", v["bounds"][1]
+            unsure = (v["bounds"][1] - v["bounds"][0]) / max(v["bounds"][1], 1e-300) + r["stress"]["energy error"] ** 2
+        allowed = q["upper"] / q["safety"]
+        lo, hi = top * (1.0 - unsure), top * (1.0 + unsure)
+        verdict = "PASS" if hi <= allowed else "FAIL" if lo > allowed else "UNVERIFIED"
+        return {"what": what, "value": v["value"], "limit": q["upper"], "safety": q["safety"], "uncertainty": unsure,
+                "reserve": allowed / top if top > 0.0 else None, "verdict": verdict,
+                "case": f"{v['frequency']:.5g} Hz", "at": v["at"]}
 
     def _fails(self, q: Mapping[str, Any]) -> dict[str, Any]:
         """A limit on the index of failure: every place against the strengths of its own material."""
@@ -1151,6 +1184,8 @@ class Outcome:
                 / count[:, None])
         for i in range(len(self.frequencies)):
             point[f"mode {i + 1}"] = three(self.shapes[:, :, i])
+        for w in self.shaken:
+            point[f"{w.told['name']} at its largest stress"] = three(w.state.displacement(w.name))
         for b in self.buckled:
             for i in range(len(b.factors)):
                 point[f"{b.case} buckling {i + 1}"] = three(b.shapes[:, :, i])
@@ -1284,17 +1319,40 @@ def run_analysis(a: Analysis, say: Callable[[str], None] = lambda s: None) -> Ou
     if solution is not None and a.spec["combinations"]:
         solution = solution.combined(a.spec["combinations"])
     n, under = a.spec["modes"], a.spec["modes_under"]
-    f, U = np.zeros(0), np.zeros((model.mesh.n_nodes, model.dim, 0))
+    f, U, masses = np.zeros(0), np.zeros((model.mesh.n_nodes, model.dim, 0)), None
     if n:
         with _at("modes.under"):
-            f, U = model.modes(n, method=s["method"]) if under is None or solution is None else modes_under(
-                solution, under, n)
+            f, U, masses = _natural(model, solution, n, under, s["method"])
+    shaken = []
+    for i, q in enumerate(a.spec["response"]):
+        with _at(f"response.{i}"):
+            try:
+                shaken.append(shake(model, solution, q))
+            except ValueError as e:
+                raise ConfigError(str(e), f"response.{i}") from e
     buckled = []
     for i, q in enumerate(a.spec["buckling"]):
         with _at(f"buckling.{i}"):
             assert solution is not None
             buckled.append(buckling(solution, q["case"], q["modes"], q["held"]))
-    return Outcome(a, solution, model, adapted, f, U, time.perf_counter() - t0, buckled, crooked)
+    return Outcome(a, solution, model, adapted, f, U, time.perf_counter() - t0, buckled, crooked, shaken, masses)
+
+
+def _natural(model: ElasticModel, solution: ModelSolution | None, n: int, under: str | None, method: str
+             ) -> tuple[np.ndarray, np.ndarray, np.ndarray | None]:
+    """(frequencies, shapes, shares (modes, dim) of the mass that moves along the axes, Γ²/m) of the ``n`` lowest modes,
+    counted (:func:`~toporlogy.fem.modal_analysis.modal_analysis`); shares None: too large a model, or a body of
+    revolution, whose modes are calculated and not counted."""
+    if model.around or method == "iterative" or model.n_total > _COUNTED:
+        return *(model.modes(n, method=method) if under is None or solution is None else modes_under(
+            solution, under, n)), None
+    r = modal_analysis(structural_model(model) if under is None or solution is None else vibrating(solution, under), n)
+    if r.negative and under is not None and solution is not None:
+        modes_under(solution, under, n)                                                 # says what has happened
+    lam = r.eigenvalue[:n]
+    f = np.sqrt(np.where(lam < 1e-8 * np.abs(lam).max(initial=0.0), 0.0, lam)) / (2.0 * np.pi)
+    shares = r.effective[:n, :model.dim] / np.maximum(r.total[:model.dim], 1e-300)
+    return f, r.modes[:model.n, :n].reshape(-1, model.dim, len(f)), shares
 
 
 def _most_carried(h: HistorySolution) -> list[dict[str, Any]]:
@@ -1497,6 +1555,15 @@ def describe(r: Mapping[str, Any]) -> list[str]:
     for f in r["frequencies"]:
         out.append(f"mode {f['mode']}: {f['frequency']:.6g} Hz"
                    + (f" under {r['frequencies under']}" if "frequencies under" in r else ""))
+    for q in r.get("response", ()):
+        how = f"loss factor {q['loss']}" if q["damping"] is None else f"damping ratio {q['damping']:g}"
+        out.append(f"{q['name']}: {q['load'] or 'moving supports'}, {q['from']:g} to {q['to']:g} Hz, {how}, "
+                   f"{q['modes']['in the band']} mode(s) in the band"
+                   + (f", under {q['under']}" if q["under"] else ""))
+        out += [f"  {w['name']}: {w['take']} {w['along']} up to {w['value']:.5g} at {w['frequency']:.5g} Hz"
+                for w in q["watch"]]
+        out.append(f"  largest von Mises stress {q['stress']['value']:.5g} at {q['stress']['frequency']:.5g} Hz, "
+                   + ", ".join(f"{v:.4g}" for v in q["stress"]["at"]))
     for b in r["buckling"]:
         out.append(f"buckling under {b['case']}" + (f" with {b['held']} held" if b["held"] else "") + ": "
                    + (", ".join(f"{v:.5g}" for v in b["factors"]) + " times the load" if b["factors"] else "none"))

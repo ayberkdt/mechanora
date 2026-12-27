@@ -65,13 +65,17 @@ def _displacements(o: Outcome, r: Mapping[str, Any]) -> _Row:
 def _elastic(o: Outcome, r: Mapping[str, Any]) -> _Row:
     """The largest stress against the yield stresses."""
     given = [np.min(y) for y in o.yields if y is not None]
-    top = max((c["largest von Mises stress"] for c in r["cases"].values()), default=0.0)
+    top = max([*(c["largest von Mises stress"] for c in r["cases"].values()),
+               *(q["stress"]["value"] for q in r.get("response", ()))], default=0.0)
     if len(given) < len(o.yields) or not given:
         return "linear_elastic", OPEN, (f"the largest von Mises stress is {top:.4g}, and the file gives no yield stress"
                                         + (" for every material" if given else ""))
     assert o.solution is not None
     if top <= min(given):
         return "linear_elastic", HOLDS, f"the largest von Mises stress is {top:.4g}, the yield stress {min(given):.4g}"
+    if not any(c["largest von Mises stress"] == top for c in r["cases"].values()):
+        return "linear_elastic", BROKEN, (f"the largest von Mises stress {top:.4g} of a response is above the yield "
+                                          f"stress {min(given):.4g}")
     m = o.model
     limit = np.array([np.inf if y is None else float(np.min(y)) for y in o.yields])[m.material_of][:, None]
     dV = m.problem.geom.dV
@@ -95,6 +99,20 @@ def _loads(o: Outcome, r: Mapping[str, Any]) -> Iterator[_Row]:
         "natural frequencies are not calculated (modes: 1 does it)" if not f else
         f"the lowest natural frequency is {f[0]:.4g} Hz: a load that takes at least "
         f"{1.0 / (math.pi * SMALL * f[0]):.2g} s to come exceeds this answer by {100 * SMALL:g} % at most")
+
+
+def _vibration(o: Outcome, r: Mapping[str, Any]) -> Iterator[_Row]:
+    of = r.get("response", ())
+    if not of:
+        return
+    size = float(np.ptp(o.model.mesh.points[o.model.mesh.used_nodes()], axis=0).max())
+    top = max(float(np.linalg.norm(q.state.displacement(q.name), axis=1).max()) for q in o.shaken)
+    yield "linear_vibration", OPEN, f"the part moves by {_percent(top / size)} of its size at its largest stress"
+    one = [q["name"] for q in of if q["damping"] is not None or not isinstance(q["loss"], Mapping)]
+    if one:
+        yield "one_damping_for_all_modes", OPEN, ", ".join(one) + ": a peak is as high as its damping is small"
+    if any(q["base"] is not None for q in of):
+        yield "supports_move_alike", OPEN, ", ".join(q["name"] for q in of if q["base"] is not None)
 
 
 def _part(o: Outcome, r: Mapping[str, Any]) -> Iterator[_Row]:

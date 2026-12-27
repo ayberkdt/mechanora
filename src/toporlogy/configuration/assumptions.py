@@ -437,7 +437,8 @@ ASSUMPTIONS: Mapping[str, Assumption] = _register(
     closed_faces_are_free=(T + "test_crack_front.py::test_cf7_a_buried_flaw_from_a_file",),
 )
 
-OF_AN_ANALYSIS = ("small_displacements", "linear_elastic", "dead_loads", "quasi_static", "rigid_supports",
+OF_AN_ANALYSIS = ("small_displacements", "linear_elastic", "dead_loads", "quasi_static", "linear_vibration",
+                  "one_damping_for_all_modes", "supports_move_alike", "rigid_supports",
                   "stress_free_start", "no_new_contact", "plane_state", "perfect_shape", "straight_before_it_buckles",
                   "isotropic_stiffness", "constant_properties", "free_faces_at_the_corner",
                   "one_material_within_the_distance", "isotropic_hardening", "small_strains", "steady_heat",

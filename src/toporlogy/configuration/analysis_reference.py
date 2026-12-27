@@ -104,6 +104,8 @@ SAYS: dict[str, dict[str, str]] = {
                    "(brittle), `drucker_prager` and `raghava` (pressure helps); UNVERIFIED without the strengths",
         "displacement": "`size`, `x`, `y` or `z` (their magnitude)",
         "frequency": "number of the mode and its lowest allowed frequency",
+        "response": "name of an entry of the section `response`: the largest amplitude in its band at the place "
+                    "`watch`, or the largest `stress: von_mises`; `upper` in the units of the file",
         "buckling": "load case of the section `buckling` and the smallest factor that is allowed; the limit counts for "
                     "its first factor",
         "life": "name of a programme of the section `fatigue` and how often it must be borne at least (`lower`), "
@@ -187,6 +189,16 @@ SAYS: dict[str, dict[str, str]] = {
                   "straight lines through the pairs `[time, factor]` of `table`",
         "modes": "natural frequencies: `modes: 4`, or with `under` a load case or combination that acts all the time; "
                  "every material needs `rho`",
+        "response": "`response: [{load: push, from: 10, to: 500, damping: 0.02, watch: […]}]`: the loads of the case "
+                    "(or combination) `load` swing as F cos(2πft), or with `base` in place of it all supports; "
+                    "`under`: loads that act all the time. `damping`: part of the critical damping of every mode, or "
+                    "`loss`: loss factor, one or material → number, which couples the modes. `points` of the curve",
+        "base": "of a `response`: the supports move together `along` an axis with this amplitude of the "
+                "`acceleration`; accelerations of the part are absolute then, displacements and velocities relative to "
+                "the supports",
+        "watch": "of a `response`: the motion of the node nearest to `at`, or of a `point`, `along` an axis; `take`: "
+                 "`displacement`, `velocity` or `acceleration`; its largest amplitude in the band is enclosed by "
+                 "bounds",
         "buckling": "`buckling: [{case: push}]`: factors at which the load `case` (or combination) buckles the part, "
                     "smallest first, `modes` of them; `held`: a case that acts with its full size from the start",
         "imperfection": "`imperfection: [{case: push, size: 0.5 mm}]`: the part deviates from the drawing by its "

@@ -489,6 +489,15 @@ class ElasticProblem(_Linear):
     def element_stiffness(self) -> np.ndarray:
         return self._element_matrices()
 
+    def stiffness_of(self, cells: np.ndarray) -> sp.csr_matrix:
+        """Full matrix of the cells of the mask ``cells`` (n_cells,) alone."""
+        def parts() -> Iterator[np.ndarray]:
+            first = 0
+            for Ke in self._element_parts():
+                yield Ke * cells[first:first + len(Ke), None, None]
+                first += len(Ke)
+        return self.pattern.assemble_parts(parts())
+
     def traction(self, facets: np.ndarray, t: Any, degree: int | None = None) -> np.ndarray:
         """Consistent global load of a traction vector t (force per area; constant or callable of x)."""
         fg, f = self.facet_geometry(facets, degree)

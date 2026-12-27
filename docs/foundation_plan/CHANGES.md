@@ -124,3 +124,4 @@ Planın kapsamında değişen imza, girdi ve sayılar. Yeni eklenenler burada de
 | [T06](../foundations/prereg/FD_T06b_shells_shapes_stresses.md) | `stress_free_start` varsayımı | `residual` verilince listelenmiyor | parça gerilmesiz başlamıyor |
 | [T06](../foundations/prereg/FD_T06b_shells_shapes_stresses.md) | `history_error` | iki noktası arasında neredeyse ters dönen hücrede kendi noktalarındaki değerler | köprü mesnedi örneği C06'dan beri istisnayla bitiyordu |
 | [T06](../foundations/prereg/FD_T06b_shells_shapes_stresses.md) | `fem.mesh.solid_shell.ThinCells` | `displaced`, `more`, `shape_gradient` ayrı | geçmiş aynı matrisleri kullanıyor |
+| [C07](../foundations/prereg/FD_C07_interface_map.md) | `ElasticModel.tie`, parça bağları | aralık üzerinden bağ, ana yüzeyin dönüşüyle de taşınıyor; aralık yoksa sayılar aynı | aralık g üzerinden geçen F kuvveti F g momentini kaybediyor, bütün olarak dönen gövde geriliyordu |

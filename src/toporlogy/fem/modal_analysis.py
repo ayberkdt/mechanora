@@ -25,7 +25,7 @@ Linear vibrations about an equilibrium; the preload does not change with the vib
 from __future__ import annotations
 
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any
 
 import numpy as np
@@ -35,7 +35,7 @@ import scipy.sparse.linalg as spla
 from toporlogy.core.mass_properties import MassDistribution
 from toporlogy.fem.body_motion import BodyMotion, rigid_motions
 from toporlogy.fem.laminated_shell import LaminatedShell
-from toporlogy.fem.structure import LinearStructure
+from toporlogy.fem.structure import LinearStructure, Unknowns, motions_of_the_whole
 from toporlogy.solvers.eigen_count import certified_modes
 from toporlogy.solvers.ordering import MeshOrder
 
@@ -45,10 +45,13 @@ __all__ = ["ModalReport", "StructuralModel", "carried_mass", "ground_springs", "
 
 @dataclass(frozen=True)
 class StructuralModel:
-    """What a modal analysis needs of a structure: ``K`` (free, free), ``M`` and the mass ``whole`` over all n degrees
-    of freedom, ``free`` ones, ``nodes`` (nn, dim), ``per_node`` degrees of freedom, and an elimination ``order`` with
-    its ``blocks``. ``edof`` and ``me``: mass matrices of the elements (ne, nl, nl) with their densities, for
-    energies."""
+    """What the dynamics need of a structure: ``K`` and ``M`` (free, free), the mass ``whole`` over all n degrees of
+    freedom, the ``free`` ones, ``nodes`` (nn, dim), ``per_node`` degrees of freedom, and an elimination ``order`` with
+    its ``blocks``.
+
+    Where conditions tie degrees of freedom to each other (ties, rigid faces, hinges), ``follow`` (n, free) gives all
+    of them from the free ones, and ``groups`` says what they are when they are not ``per_node`` at every node (points
+    with rotations, bolts)."""
 
     K: sp.csr_matrix
     M: sp.csr_matrix
@@ -58,30 +61,60 @@ class StructuralModel:
     per_node: int
     order: np.ndarray | None = None
     blocks: np.ndarray | None = None
+    follow: sp.csr_matrix | None = None
+    groups: tuple[Unknowns, ...] | None = None
 
     @property
     def ndof(self) -> int:
-        return int(self.nodes.shape[0] * self.per_node)
+        return int(self.nodes.shape[0] * self.per_node) if self.groups is None else int(self.whole.shape[0])
+
+    def on_free(self, F: Any) -> np.ndarray:
+        """Forces (n, …) on all degrees of freedom as those on the free ones that do the same work."""
+        return np.asarray(F[self.free] if self.follow is None else self.follow.T @ F)
+
+    def on_all(self, U: np.ndarray) -> np.ndarray:
+        """Motions (free, …) of all degrees of freedom."""
+        if self.follow is not None:
+            return np.asarray(self.follow @ U.reshape(len(U), -1)).reshape(-1, *U.shape[1:])
+        out = np.zeros((self.ndof, *U.shape[1:]), U.dtype)
+        out[self.free] = U
+        return out
+
+    def rigid(self, about: Any = None) -> np.ndarray:
+        """(n, 3 or 6) unit translations and rotations about the point ``about`` (default the origin)."""
+        return rigid_motions(self.nodes, about, self.per_node) if self.groups is None else motions_of_the_whole(
+            self.groups, about)
+
+    def places(self) -> np.ndarray:
+        """(places, dim) numbers of the displacements, place by place."""
+        d = self.nodes.shape[1]
+        if self.groups is None:
+            return np.arange(self.ndof).reshape(-1, self.per_node)[:, :d]
+        return np.vstack([g.numbers().reshape(-1, d) for g in self.groups if g.quantity == "displacement"
+                          and len(g.components) == d])
 
     def plus(self, K: Any = None, M: Any = None) -> StructuralModel:
         """The model with a further stiffness and mass (n, n) over all degrees of freedom."""
-        k, m, w, fr = self.K, self.M, self.whole, self.free
+        k, m, w, fr, T = self.K, self.M, self.whole, self.free, self.follow
+
+        def on(A: sp.csr_matrix) -> sp.csr_matrix:
+            return A[fr][:, fr] if T is None else T.T @ A @ T
         if K is not None:
-            k = sp.csr_matrix(k + sp.csr_matrix(K)[fr][:, fr])
+            k = sp.csr_matrix(k + on(sp.csr_matrix(K)))
         if M is not None:
             extra = sp.csr_matrix(M)
-            m, old = sp.csr_matrix(m + extra[fr][:, fr]), w
+            m, old = sp.csr_matrix(m + on(extra)), w
             w = spla.LinearOperator(old.shape, matvec=lambda v: np.asarray(old @ v).reshape(-1) + extra @ np.reshape(
                 v, -1), dtype=float)
-        return StructuralModel(k, m, w, fr, self.nodes, self.per_node, self.order, self.blocks)
+        return replace(self, K=k, M=m, whole=w)
 
 
 def structural_model(model: Any, E: Any = 1.0, rho: Any = 1.0) -> StructuralModel:
     """:class:`StructuralModel` of a :class:`~toporlogy.fem.modal.Modal` (grid),
     :class:`~toporlogy.optimization.mesh_responses.MeshModal` or :class:`~toporlogy.fem.laminated_shell.LaminatedShell`
     for the moduli ``E`` and densities ``rho`` of its elements (for a shell: factors). Any
-    :class:`~toporlogy.fem.structure.LinearStructure` brings its own moduli and masses; conditions that tie unknowns to
-    each other are refused."""
+    :class:`~toporlogy.fem.structure.LinearStructure` (a part of any mesh, a frame, a grid) brings its own moduli,
+    masses and conditions."""
     if isinstance(model, LinearStructure):
         if not (np.ndim(E) == np.ndim(rho) == 0 and E == 1.0 and rho == 1.0):
             raise ValueError("a structure has its own moduli and densities; E and rho are not used")
@@ -106,10 +139,6 @@ def structural_model(model: Any, E: Any = 1.0, rho: Any = 1.0) -> StructuralMode
 
 def _of_structure(s: LinearStructure) -> StructuralModel:
     red, groups = s.reduce(["load"]), s.unknowns()
-    if not red.pure_selection or any(g.owner for g in groups):
-        raise ValueError("the dynamics takes structures whose conditions hold single unknowns; ties, reference points, "
-                         "bolts, hinges and oblique supports need the natural frequencies of the model itself "
-                         "(ElasticModel.modes, Frame.modes)")
     if any("r" in g.components for g in groups):
         raise ValueError("the dynamics needs a body that can move in every direction; the natural frequencies of an "
                          "axisymmetric part, for motions that are the same all around: ElasticModel.modes")
@@ -118,6 +147,8 @@ def _of_structure(s: LinearStructure) -> StructuralModel:
         raise ValueError("the structure has no mass")
     Kr, Mr = _sorted(red.reduce_matrix(K)), _sorted(red.reduce_matrix(M))
     X, k = np.asarray(groups[0].places, float), groups[0].between
+    if not red.pure_selection or any(g.owner for g in groups):
+        return StructuralModel(Kr, Mr, M, red.masters, X, k, None, None, sp.csr_matrix(red.T), groups)
     p = MeshOrder(X, k).pattern(Kr, red.masters)
     return StructuralModel(Kr, Mr, M, red.masters, X, k, p.order, p.blocks)
 
@@ -232,17 +263,15 @@ def modal_analysis(model: StructuralModel, k: int = 10, tol: float = 0.0) -> Mod
     part (module notes); all modes of the last group are included. A free body gives its rigid motions as modes with
     λ = 0."""
     c = certified_modes(model.K, model.M, k, model.order, model.blocks, tol)
-    full = np.zeros((model.ndof, c.lam.size))
-    full[model.free] = c.Phi
-    body = BodyMotion(model.whole, model.nodes, model.per_node)
+    full = model.on_all(c.Phi)
+    body = BodyMotion(model.whole, model.nodes, model.per_node, None if model.groups is None else model.rigid)
     total = np.diag(body.A).copy()
     gamma = full.T @ body.MR
-    fr = model.free
-    a = body.MR[fr]
+    a = model.on_free(body.MR)
     reach = np.array([_quadratic(model.M, a[:, i]) for i in range(a.shape[1])])
-    one = rigid_motions(model.nodes, None, model.per_node)[:, 0]
-    w = np.asarray(model.whole @ one).reshape(-1, model.per_node)[:, 0]                    # nodal masses (row sums)
-    e = (full.reshape(-1, model.per_node, c.lam.size)[:, :np.shape(model.nodes)[1]] ** 2).sum(axis=1)
+    at = model.places()
+    w = np.asarray(model.whole @ model.rigid()[:, 0]).reshape(-1)[at[:, 0]]                # masses of the places
+    e = (full[at] ** 2).sum(axis=1)
     share = (w @ e) ** 2 / np.maximum(w.sum() * (w @ e ** 2), 1e-300)
     return ModalReport(c.lam, c.lower, c.upper, c.below, c.negative, c.groups, full, gamma, total,
                        np.maximum(total - reach, 0.0), share, body)
