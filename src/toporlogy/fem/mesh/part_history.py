@@ -36,13 +36,14 @@ undeformed part; every other load keeps its direction and its size. Stresses are
 those of the forces at their places now. Refused: conditions that hold for small rotations only (rigid faces and mean
 motions, bolts, rollers on curved faces), spinning, temperature, bodies of revolution.
 
-**Cells.** Where a law yields, the change of volume of each cell is projected (``dilatation="projected"`` of
-:class:`~toporlogy.fem.mesh.history.HistoryProblem`), because most cells know no limit load without it. ``"full"``
-leaves it out: the cells of the linear model.
+**Cells.** If a law yields, the change of volume of each cell is projected (``dilatation="projected"`` of
+:class:`~toporlogy.fem.mesh.history.HistoryProblem`), because most cells know no limit load without it. So it is in the
+cells of a law that hardly changes its volume, like rubber: what these can follow is less in T6 and T10
+(:func:`~toporlogy.fem.mesh.kernels.volume_degrees`, the rule of the linear model). ``"full"`` leaves both out.
 
 **Stresses.** At the integration points as the laws gave them. Elsewhere: in cells that have not flowed yet the law is
-asked at that place; in the others a polynomial goes through the values of the points as well as it can
-(:meth:`HistorySolution.full_stress`).
+asked at that place; in the others, and in one that is nearly inside out there (:meth:`PartHistory.calm`), a polynomial
+goes through the values of the points as well as it can (:meth:`HistorySolution.full_stress`).
 
 **Energy.** After each step the solution knows the work of the loads and the supports (trapezoidal rule), the work done
 against thermal expansion, the energy stored in body and springs and the energy dissipated by the laws. For an exact
@@ -61,8 +62,8 @@ from typing import Any
 import numpy as np
 import scipy.sparse as sp
 
-from toporlogy.core.constitutive import (Kinematics, LinearElastic, MaterialRequest, MaterialResponse,
-                                         SaintVenantKirchhoff, TimeStep)
+from toporlogy.core.constitutive import (ConstitutiveFailure, Kinematics, LinearElastic, MaterialRequest,
+                                         MaterialResponse, SaintVenantKirchhoff, TimeStep)
 from toporlogy.core.digest import digest
 from toporlogy.core.plane_stress import PlaneStress
 from toporlogy.core.regions import MaterialRegions
@@ -188,6 +189,20 @@ def _stiffness_of(law: Any) -> tuple[float, float] | None:
     return 9.0 * K * G / (3.0 * K + G), (3.0 * K - 2.0 * G) / (2.0 * (3.0 * K + G))
 
 
+_CALM = 0.5
+_FLOWS = ({"plastic_strain", "alpha"}, {"creep_strain"}, {"Fp", "p"})
+"""State of a law with a strain that keeps the volume and can become much larger than the elastic one."""
+
+
+def _relaxed_poisson(law: Any) -> float:
+    """Poisson's ratio after a long time, which is larger where the shear stiffness fades; 0 if the law does not say."""
+    slow = getattr(law, "equilibrium_moduli", None)
+    if callable(slow):
+        K, G = slow()
+        return (3.0 * K - 2.0 * G) / (2.0 * (3.0 * K + G)) if K > 0.0 else 0.0
+    return (_stiffness_of(getattr(law, "eq", law)) or (0.0, 0.0))[1]
+
+
 def _told(v: Any) -> Any:
     """A law as plain values for a digest."""
     if isinstance(v, Mapping):
@@ -277,11 +292,8 @@ class PartHistory:
         if len(self.laws) > 1:
             law = MaterialRegions.of_cells(self.laws, index.reshape(-1), nq)
         self.law_of = index.reshape(-1)
-        if dilatation == "auto":
-            flows = any({"plastic_strain", "alpha"} <= set(v.state_fields) for v in self.laws)
-            dilatation = "projected" if flows and not self.large and not flat else "full"
         self.hp = HistoryProblem(mesh, law, model.thickness, model.plane if model.dim == 2 else "strain", points,
-                                 dilatation=dilatation)
+                                 dilatation=self._cells(flat) if dilatation == "auto" else dilatation)
         self.hp.in_space = model.dim == 2 and model.plane == "strain"
         self.hp.extra = model.n_total - model.n
         if model.springs_K:
@@ -294,6 +306,17 @@ class PartHistory:
         self.cases = list(model.cases) or ["load"]
         self._loads()
         self.reset()
+
+    def _cells(self, flat: bool) -> Any:
+        """What each cell does with its change of volume (module notes)."""
+        if flat:
+            return "full"
+        ref = self.model.mesh.ref
+        flows = any(any(f <= set(v.state_fields) for f in _FLOWS) for v in self.laws)
+        own = np.array([_relaxed_poisson(v) for v in self.laws])[self.law_of]
+        plain = np.array([isinstance(v, _Linear) for v in self.laws])[self.law_of]
+        held = kn.volume_degrees(ref, np.where(plain, self.model.poisson(), own))
+        return np.where(held >= 0, held, ref.degree - 1 if flows else -1)
 
     # ------------------------------------------------------------------ what the model says
     def _refuse_small_rotations(self) -> None:
@@ -408,7 +431,7 @@ class PartHistory:
 
     def _stress(self, r: StepResult) -> np.ndarray:
         """True stresses (cells, points, k): k = 6, in plane strain and around an axis 4, in plane stress 3."""
-        return self._true(r.stress, r.diagnostics, self.hp._full_grad(r.u) if self.large else None)
+        return self._true(r.stress, r.diagnostics, self.hp.gradient(r.u[:self.model.n]) if self.large else None)
 
     def _true(self, s: np.ndarray, told: Mapping[str, np.ndarray], H: np.ndarray | None) -> np.ndarray:
         """True stresses (…, k) of the stresses of a law, what else it ``told``, and displacement gradients ``H``."""
@@ -417,11 +440,11 @@ class PartHistory:
             s = np.stack([s[..., 0], s[..., 1], told["S_zz" if self.large else "sigma_zz"], s[..., 2]], axis=-1)
         if H is None:
             return s
-        d = m.dim
+        d = H.shape[-1]                                     # 3 in plane strain, too, if the change of volume is reduced
         F = np.zeros((*s.shape[:-1], 3, 3))
         F[...] = np.eye(3)
         F[..., :d, :d] += H
-        if d == 2 and m.plane == "stress":
+        if m.dim == 2 and m.plane == "stress":
             F[..., 2, 2] += told["thickness_strain"]
         C = F @ stress_tensor(s) @ np.swapaxes(F, -1, -2) / np.linalg.det(F)[..., None, None]
         pairs = {3: ((0, 0), (1, 1), (0, 1)), 4: ((0, 0), (1, 1), (2, 2), (0, 1)),
@@ -437,15 +460,25 @@ class PartHistory:
                 out &= (v == start[k]).reshape(self.hp.ne, -1).all(axis=1)
         return out
 
+    def calm(self, state: PartState, g: kn.Geometry, cells: np.ndarray) -> np.ndarray:
+        """Which of ``cells`` keep at the points of ``g`` at least half of the smallest det F at their own points. The
+        others are nearly inside out there, beside a sharp corner for example, and a law has nothing to say of it."""
+        m = self.model
+        ue = state.u[:m.n].reshape(-1, m.dim)[m.mesh.cells[cells]]
+        J = np.linalg.det(np.eye(m.dim) + np.einsum("eni,eqnj->eqij", ue, g.dNdx))
+        own = np.linalg.det(np.eye(m.dim) + self.hp._full_grad(state.u[:m.n], cells))
+        return np.asarray(J.min(axis=1) >= _CALM * own.min(axis=1))
+
     def stress_there(self, state: PartState, g: kn.Geometry, cells: np.ndarray) -> np.ndarray:
         """True stresses (cells, points of ``g``, k) that the laws give at other points of cells without a memory."""
         hp, m = self.hp, self.model
         ue = state.u[:m.n].reshape(-1, m.dim)[m.mesh.cells[cells]]
         n = len(g.N)
         if self.large:
-            H = np.einsum("eni,eqnj->eqij", ue, g.dNdx).reshape(-1, m.dim, m.dim)
+            H = hp.gradient(state.u[:m.n], cells, g)
+            H = H.reshape(-1, *H.shape[2:])
         else:
-            B = hp._soft_strain_matrix(g, kn.part_of(hp.geom, cells)) if hp.soft is not None else \
+            B = hp._soft_strain_matrix(g, kn.part_of(hp.geom, cells), hp.softness(cells)) if hp.soft is not None else \
                 kn.ring_strain_matrix(g) if m.around else kn.strain_matrix(g.dNdx)
             H = hp._as_gradient(np.einsum("eqkj,ej->eqk", B, ue.reshape(len(cells), -1)).reshape(-1, hp.k))
         warm = None if state.thermal is None else self._grown(state.thermal, g.N, cells)
@@ -783,7 +816,20 @@ class HistorySolution(ModelSolution):
         if q.points.shape == own.shape and np.abs(q.points - own).max() < 1e-12:
             return out
         g = kn.geometry(ref, X, q, check=False)
-        out[fresh] = self.part.stress_there(state, g, pick[fresh])
+        if self.part.large:
+            calm = self.part.calm(state, g, pick[fresh])
+            fresh, g = fresh[calm], kn.part_of(g, calm)
+
+        def ask(some: np.ndarray) -> None:
+            """The laws in ``some`` cells, and not in those where one of them has no answer (a rubber that locks)."""
+            try:
+                out[fresh[some]] = self.part.stress_there(state, kn.part_of(g, some), pick[fresh[some]])
+            except ConstitutiveFailure:
+                if len(some) > 1:
+                    ask(some[:len(some) // 2])
+                    ask(some[len(some) // 2:])
+        if len(fresh):
+            ask(np.arange(len(fresh)))
         return out
 
     def plastic_strain(self, case: str | None = None, degree: int | None = None, geometry: kn.Geometry | None = None,

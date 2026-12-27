@@ -211,7 +211,8 @@ def hand_over(m: ElasticModel, folder: str | Path, case: str = "load", modes: in
     as_strain = plane != m.plane and m.dim == 2
     cell = CELLS.get((m.mesh.element, plane))
     if cell is None:
-        raise NotAvailable(f"CalculiX has no element like {m.mesh.element}")
+        raise NotAvailable(f"CalculiX has no element like {m.mesh.element}" + (
+            "; with solve.dilatation: full the cells are such that it knows" if m.mesh.ref.bubble else ""))
     if m.factor is not None:
         raise NotAvailable("a stiffness that depends on the temperature is not handed over yet")
     if m.springs_K:

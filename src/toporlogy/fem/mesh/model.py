@@ -60,11 +60,13 @@ from toporlogy.fem.structure import Unknowns, resultant
 from toporlogy.solvers.amg import IterationError
 from toporlogy.solvers.linear_system import common_report
 
-__all__ = ["PLANES", "Act", "Elastic", "ElasticModel", "ModelError", "ModelSolution", "OnMesh", "cut_open",
-           "interface_facets"]
+__all__ = ["DILATATIONS", "PLANES", "Act", "Elastic", "ElasticModel", "ModelError", "ModelSolution", "OnMesh",
+           "cut_open", "interface_facets"]
 
 PLANES = ("stress", "strain", "axisymmetric")
 """What a plane mesh stands for."""
+DILATATIONS = ("auto", "full", "projected")
+"""What cells do with their change of volume: auto, as their material needs it; full, nothing; projected, all."""
 Where = str | np.ndarray | Sequence[int] | Callable[[np.ndarray], np.ndarray]
 
 
@@ -196,13 +198,18 @@ class OnMesh:
 class ElasticModel(OnMesh):
     """See the module notes. ``materials`` is one :class:`Elastic` or a mapping from region to :class:`Elastic`.
     ``factor`` (n_cells,): how much stiffer or softer than its material a cell is, for a part that is not equally warm
-    everywhere; Poisson's ratio stays. A :class:`~toporlogy.fem.structure.LinearStructure`."""
+    everywhere; Poisson's ratio stays. ``dilatation``: auto, the change of volume of the cells of a material that hardly
+    changes its volume (ν from 0.45 on) is reduced to what the cells can follow
+    (:func:`~toporlogy.fem.mesh.kernels.volume_degrees`); full, nowhere; projected, in all cells. A
+    :class:`~toporlogy.fem.structure.LinearStructure`."""
 
     kind = "spd"
 
     def __init__(self, mesh: Mesh, materials: Elastic | Mapping[str, Elastic], plane: str = "stress",
                  thickness: float = 1.0, degree: int | None = None, drawn: Mesh | None = None,
-                 factor: np.ndarray | None = None) -> None:
+                 factor: np.ndarray | None = None, dilatation: str = "auto") -> None:
+        if dilatation not in DILATATIONS:
+            raise ModelError(f"dilatation: {' | '.join(DILATATIONS)}, got {dilatation!r}")
         if drawn is not None and not (np.array_equal(drawn.cells, mesh.cells) and drawn.points.shape
                                       == mesh.points.shape):
             raise ModelError("the drawn mesh has the same cells, only its nodes lie elsewhere")
@@ -239,7 +246,9 @@ class ElasticModel(OnMesh):
             raise ModelError(f"factor: a positive number for each of the {mesh.n_cells} cells")
         self.problem = ElasticProblem(
             mesh, D[cell] * self.factor[:, None, None] if self.factor is not None else D[0] if len(D) == 1 else D[cell],
-            thickness, degree, around=self.around)
+            thickness, degree, around=self.around, volume=None if dilatation == "full" else kn.volume_degrees(
+                mesh.ref, np.full(mesh.n_cells, 0.5) if dilatation == "projected" and plane != "stress" else
+                self.poisson()))
         self.n = self.problem.ndof
         self.n_total = self.n
         self.rows: list[_Row] = []
@@ -260,6 +269,12 @@ class ElasticModel(OnMesh):
             on = used[mesh.points[used, 0] <= 1e-9 * float(np.ptp(mesh.points[used], axis=0).max())]
             if len(on):
                 self._equations(np.arange(len(on)), 2 * on, np.ones(len(on)), len(on), {}, "axis", False)
+
+    def poisson(self) -> np.ndarray:
+        """(cells,) Poisson's ratio of the cells where the plane does not give way: −1 in plane stress and for a
+        material with a matrix D."""
+        free = self.dim == 2 and self.plane == "stress"
+        return np.array([-1.0 if free or m.D is not None else float(m.nu) for m in self.materials])[self.material_of]
 
     def _same_all_around(self, what: str) -> None:
         if self.around:
@@ -709,7 +724,7 @@ class ElasticModel(OnMesh):
         """(n,) load of the weight or the rotation of all regions, from ρ and the acceleration; :attr:`mass_degree`
         points."""
         rho = np.array([m.rho for m in self.materials])[self.material_of]
-        d = 2 * self.mesh.ref.degree + self.around if self.mass_degree is None else self.mass_degree
+        d = 2 * self.mesh.ref.highest + self.around if self.mass_degree is None else self.mass_degree
         g = self.problem.at(kn.rule(self.mesh.ref.cell, d))
         acc = self._acceleration(kind, value, g.x.reshape(-1, self.dim)).reshape(g.x.shape)
         w = g.dV * rho[:, None] * (self.thickness if self.dim == 2 else 1.0)
@@ -905,11 +920,15 @@ class ElasticModel(OnMesh):
         """Digest of everything that a solution depends on: mesh, materials, conditions, springs, masses, loads."""
         names, F = self.loads()
         return digest({
+            **self._mean_volume(),
             "mesh": [self.mesh.element, self.mesh.points, self.mesh.cells], "plane": [self.plane, self.thickness],
             "degree": self.problem.degree, "D": self.problem.D, "of": self.material_of,
             "rho": [m.rho for m in self.materials], "heat": [[m.alpha for m in self.materials], self.thermal],
             "conditions": [[r.label, r.C, r.d] for r in self.rows],
             "springs": self.springs_K, "masses": [[first, M] for first, M in self.point_mass], "cases": names, "F": F})
+
+    def _mean_volume(self) -> dict[str, Any]:
+        return {} if self.problem.volume is None else {"volume": self.problem.volume}
 
     def case_digests(self) -> dict[str, str]:
         """Load case → digest of what its solution depends on: the part with its materials, supports, connections and
@@ -917,6 +936,7 @@ class ElasticModel(OnMesh):
         cases do not count."""
         names, F = self.loads()
         part = digest({
+            **self._mean_volume(),
             "mesh": [self.mesh.element, self.mesh.points, self.mesh.cells], "plane": [self.plane, self.thickness],
             "degree": self.problem.degree, "D": self.problem.D, "of": self.material_of,
             "heat": [m.alpha for m in self.materials], "conditions": [r.C for r in self.rows],
@@ -1336,9 +1356,9 @@ class ModelSolution:
         pick: Any = slice(None) if cells is None else cells
         nodes, g = pr.mesh.cells[pick], geometry
         if g is None:
-            q = kn.rule(pr.ref.cell, pr.degree if degree is None else degree)
+            q = pr.geom.rule if degree is None else kn.rule(pr.ref.cell, degree)
             g = pr.geom if degree is None and cells is None else kn.geometry(pr.ref, pr.mesh.points[nodes], q)
-        eps = pr.strain_of(g, self.vector(case)[:pr.ndof].reshape(-1, pr.ncomp)[nodes])
+        eps = pr.strain_of(g, self.vector(case)[:pr.ndof].reshape(-1, pr.ncomp)[nodes], pick)
         if c in self.thermal:
             a = np.stack([m.expansion(self.model.dim, self.model.plane) for m in self.model.materials])[
                 self.model.material_of[pick]]
@@ -1361,7 +1381,7 @@ class ModelSolution:
             if g is None:
                 g = m.problem.geom if degree is None and cells is None else kn.geometry(
                     m.mesh.ref, m.mesh.points[m.mesh.cells[pick]],
-                    kn.rule(m.mesh.ref.cell, m.problem.degree if degree is None else degree))
+                    m.problem.geom.rule if degree is None else kn.rule(m.mesh.ref.cell, degree))
             across = self._held_across(self.names[self._c(case)], g, pick)
             zz = zz if across is None else zz - across[0]
         return np.stack([s[..., 0], s[..., 1], zz, s[..., 2]], axis=-1)

@@ -33,7 +33,7 @@ from toporlogy.fem.mesh import kernels as kn
 from toporlogy.fem.mesh.assembly import Pattern, assemble_vector
 from toporlogy.fem.mesh.linear import Factorization, smallest_ordered
 from toporlogy.fem.mesh.mesh import Mesh
-from toporlogy.fem.mesh.quadrature import QuadratureRule, rule, symmetric_rule
+from toporlogy.fem.mesh.quadrature import QuadratureRule, rule
 from toporlogy.fem.mesh.reference import get
 from toporlogy.solvers.ordering import MeshOrder
 
@@ -146,8 +146,10 @@ class _Linear:
         if self.around:
             kn.check_beside_axis(mesh.cell_points())
         if degree is None:
-            self.degree = kn.ring_degree(self.ref) if self.around else kn.default_degree(self.ref, mesh.cell_points())
-            self.geom = self.at((symmetric_rule if self.around else rule)(self.ref.cell, self.degree))
+            q = kn.cell_rule(self.ref, mesh.cell_points(), self.around)
+            self.degree = q.degree if self.ref.bubble else kn.ring_degree(self.ref) if self.around else \
+                kn.default_degree(self.ref, mesh.cell_points())
+            self.geom = self.at(q)
         else:
             self.degree = int(degree)
             self.geom = self.at(rule(self.ref.cell, self.degree))
@@ -303,12 +305,21 @@ class ElasticProblem(_Linear):
         Quadrature degree (default: exact for Bᵀ D B on affine simplices / parallelograms).
     solver : {"auto", "dissection", "own"}
         Direct solver (:data:`toporlogy.fem.mesh.linear.SOLVERS`).
+    volume : array, optional
+        For each cell the degree (0 or 1) of the polynomial that its change of volume is reduced to, −1 for a cell that
+        stays as it is (:func:`toporlogy.fem.mesh.kernels.soft_strains`): for material that hardly changes its volume.
+        Not for plane stress. In plane strain the strain across the plane stays zero, and what the change of volume
+        loses is shared by the two others.
     """
 
     def __init__(self, mesh: Mesh, D: np.ndarray, thickness: float = 1.0, degree: int | None = None,
-                 solver: str = "auto", around: bool = False) -> None:
+                 solver: str = "auto", around: bool = False, volume: np.ndarray | None = None) -> None:
         super().__init__(mesh, mesh.dim, thickness, degree, solver, around)
         self.k = 4 if self.around else 3 if mesh.dim == 2 else 6
+        self.volume = None if volume is None or np.max(volume) < 0 else np.array(volume, np.int64)
+        if self.volume is not None and (self.volume.shape != (mesh.n_cells,) or self.volume.max() > mesh.ref.degree - 1
+                                        or self.volume.min() < -1):
+            raise ValueError(f"volume: for each of the {mesh.n_cells} cells -1 or a degree up to {mesh.ref.degree - 1}")
         self.set_D(D)
 
     def set_D(self, D: np.ndarray) -> None:
@@ -327,14 +338,39 @@ class ElasticProblem(_Linear):
         self.D = D
         self._invalidate()
 
-    def strain_matrix(self, g: kn.Geometry) -> np.ndarray:
-        """B (ne, nq, k, n_nodes · dim) at the points of ``g``."""
-        return kn.ring_strain_matrix(g) if self.around else kn.strain_matrix(g.dNdx)
+    def strain_matrix(self, g: kn.Geometry, cells: Any = slice(None)) -> np.ndarray:
+        """B (ne, nq, k, n_nodes · dim) at the points of ``g`` in ``cells``."""
+        B = kn.ring_strain_matrix(g) if self.around else kn.strain_matrix(g.dNdx)
+        pick, degree, own = self._soft(cells)
+        if own is not None:
+            there = kn.ring_strain_matrix(own) if self.around else kn.strain_matrix(own.dNdx)
+            B[pick] = kn.soft_strains(there, own, degree, self._shared, kn.part_of(g, pick), B[pick])
+        return B
 
-    def strain_of(self, g: kn.Geometry, ue: np.ndarray) -> np.ndarray:
-        """Voigt strain (ne, nq, k) at the points of ``g`` for displacements ``ue`` (ne, n_nodes, dim) of the nodes."""
-        G = np.swapaxes(ue, 1, 2)[:, None] @ g.dNdx
-        return self._strain(G, g.N @ ue, g.x)
+    @property
+    def _shared(self) -> int:
+        """Normal strains that the change of volume is made of."""
+        return 2 if self.k == 3 else 3
+
+    def _soft(self, cells: Any) -> tuple[np.ndarray, np.ndarray, kn.Geometry | None]:
+        """Which of ``cells`` have a reduced change of volume, its degrees and the points that it is fitted at."""
+        if self.volume is None:
+            return np.zeros(0, int), np.zeros(0, int), None
+        degree = self.volume[cells]
+        pick = np.flatnonzero(degree >= 0)
+        return pick, degree[pick], kn.part_of(kn.part_of(self.geom, cells), pick) if len(pick) else None
+
+    def strain_of(self, g: kn.Geometry, ue: np.ndarray, cells: Any = slice(None)) -> np.ndarray:
+        """Voigt strain (ne, nq, k) at the points of ``g`` for displacements ``ue`` (ne, n_nodes, dim) of the nodes of
+        ``cells``."""
+        def at(g: kn.Geometry, ue: np.ndarray) -> np.ndarray:
+            return self._strain(np.swapaxes(ue, 1, 2)[:, None] @ g.dNdx, g.N @ ue, g.x)
+        e = at(g, ue)
+        pick, degree, own = self._soft(cells)
+        if own is not None:
+            e[pick] = kn.soft_strains(at(own, ue[pick])[..., None], own, degree, self._shared, kn.part_of(g, pick),
+                                      e[pick][..., None])[..., 0]
+        return e
 
     def _strain(self, G: np.ndarray, u: np.ndarray, x: np.ndarray) -> np.ndarray:
         """Voigt strain of the gradient ``G``; a body of revolution needs ``u`` and the place ``x`` as well."""
@@ -356,7 +392,7 @@ class ElasticProblem(_Linear):
             part = slice(s, s + step)
             D = self.D if self.D.ndim == 2 else self.D[part]
             g = kn.part_of(self.geom, part)
-            yield kn.stiffness(g, D, self.thickness, self.strain_matrix(g))
+            yield kn.stiffness(g, D, self.thickness, self.strain_matrix(g, part))
 
     def element_stiffness(self) -> np.ndarray:
         return self._element_matrices()
@@ -381,7 +417,7 @@ class ElasticProblem(_Linear):
     def mass(self, rho: float | np.ndarray = 1.0, lumped: bool = False, degree: int | None = None) -> sp.csr_matrix:
         """Global consistent (or HRZ-lumped, diagonal) mass matrix. ``degree`` of the rule: exact in straight cells if
         it is not given."""
-        g = self.at(rule(self.ref.cell, 2 * self.ref.degree + self.around if degree is None else degree))
+        g = self.at(rule(self.ref.cell, 2 * self.ref.highest + self.around if degree is None else degree))
         if lumped:
             M = kn.mass(g, rho, self.ncomp, self.thickness)
             return sp.diags(assemble_vector(self.ndof, self.cell_dofs, kn.lumped_mass_hrz(M))).tocsr()
@@ -469,7 +505,7 @@ class HeatProblem(_Linear):
     def capacity(self, rho_cp: float | np.ndarray = 1.0, lumped: bool = False) -> sp.csr_matrix:
         """Global consistent (or HRZ-lumped, diagonal) heat-capacity matrix ``∫ ρ c_p N Nᵀ dV`` (ρ c_p scalar or one
         per cell, J / (m³ K); thickness included in 2-D). ``Σ_ij C_ij = ∫ ρ c_p dV``."""
-        g = self.at(rule(self.ref.cell, 2 * self.ref.degree + self.around))
+        g = self.at(rule(self.ref.cell, 2 * self.ref.highest + self.around))
         C = kn.mass(g, rho_cp, 1, self.thickness)
         if lumped:
             return sp.diags(assemble_vector(self.ndof, self.cell_dofs, kn.lumped_mass_hrz(C))).tocsr()

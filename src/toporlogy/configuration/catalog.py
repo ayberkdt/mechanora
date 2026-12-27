@@ -148,6 +148,16 @@ ELEMENTS: tuple[Element, ...] = (
           ("Q9", "quadrilateral", 9, "biquadratic", "3 x 3 Gauss", "as in plane strain (not measured apart)"),
           ("T3", "triangle", 3, "linear", "3-point (degree 2)", "as in plane strain (not measured apart)"),
           ("T6", "triangle", 6, "quadratic", "6-point (degree 4)", "as in plane strain (not measured apart)"))),
+    *(Element(f"mesh:{name}", dim, geom, nodes, dim, interp + " with a bubble; a linear change of volume in each cell "
+              "of a material that hardly changes it", quad, (),
+              "none near nu = 0.5: error in the stiffness of a bonded pad with two layers below 1.5 % for nu = 0.3 to "
+              "0.4999", _MESH + "; analysis files take them by themselves for nu from 0.45 on",
+              ("crouzeix_raviart_1973", "hughes_1980", "simo_taylor_pister_1985"),
+              (T + "test_element_checks.py::test_c02_2_all_elements", T + "test_rubber.py::test_ru5_a_bonded_pad",
+               T + "test_rubber.py::test_ru4_the_pairs_are_stable"), "fem/mesh/mesh.py (bubbled)")
+      for name, dim, geom, nodes, interp, quad in (
+          ("T7", 2, "triangle", 7, "quadratic", "6-point (degree 4)"),
+          ("T11", 3, "tetrahedron", 11, "quadratic", "14-point (degree 5)"))),
     Element("beam", 1, "straight member in the plane or in space", 2, 6, "that of the section forces, exact for loads "
             "at its ends; with or without shear", "exact", (), "none (slenderness 1 to 1e4 measured)",
             "any section: offsets of centroid and shear centre, coupled bending",
@@ -2061,6 +2071,11 @@ RULES: tuple[Rule, ...] = (
                                                            "material": "nu_near_0.5"}, EXPERIMENTAL,
          "runs, but locks (L2 error 0.94-0.996 at nu = 0.4999): use the Taylor-Hood elements",
          (T + "test_mesh_locking.py::test_l1b_displacement_elements_lock",)),
+    Rule("mesh_nearly_incompressible_mean_volume", {"element": "mesh:Q4|mesh:Q9|mesh:H8|mesh:T7|mesh:T11",
+                                                    "material": "nu_near_0.5", "physics": "ElasticModel|PartHistory"},
+         SUPPORTED, "nu from 0.45 on: the change of volume of a cell is constant (Q4, H8) or linear (Q9, T7, T11); "
+         "small and large strains, linear parts and histories",
+         (T + "test_rubber.py::test_ru5_a_bonded_pad", T + "test_rubber.py::test_ru7_cook_in_ngsolve")),
     Rule("mesh_incompressible_mixed", {"element": "mesh:TH-*", "material": "nu_0.5"}, SUPPORTED,
          "lambda = inf exact; the zero-mean pressure gauge is added when the constant pressure is in the null space",
          (T + "test_mesh_locking.py::test_l1e_taylor_hood_converges_near_and_at_incompressibility",)),

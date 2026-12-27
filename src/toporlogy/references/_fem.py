@@ -6,6 +6,15 @@ REFERENCES: tuple[Reference, ...] = (
               "A block algorithm for matrix 1-norm estimation, with an application to 1-norm pseudospectra",
               "SIAM J. Matrix Anal. Appl. 21(4):1185-1201", doi="10.1137/S0895479899356080"),
     # --- element formulations -------------------------------------------------------------------
+    Reference("hughes_1980", "T. J. R. Hughes", 1980, "Generalization of selective integration procedures to "
+              "anisotropic and nonlinear media", "International Journal for Numerical Methods in Engineering "
+              "15(9):1413-1418", doi="10.1002/nme.1620150914",
+              note="strain matrices with a mean change of volume; from memory, not looked up, the text not read"),
+    Reference("simo_taylor_pister_1985", "J. C. Simo, R. L. Taylor, K. S. Pister", 1985, "Variational and projection "
+              "methods for the volume constraint in finite deformation elasto-plasticity", "Computer Methods in "
+              "Applied Mechanics and Engineering 51:177-208", doi="10.1016/0045-7825(85)90033-7",
+              note="the change of volume of a cell as a field of its own at large strains; from memory, not looked up, "
+                   "the text not read; the equations are derived in fem.mesh.history"),
     Reference("przemieniecki_1968", "J. S. Przemieniecki", 1968, "Theory of Matrix Structural Analysis",
               "McGraw-Hill, New York", note="bar, plane and space frame stiffness and consistent mass matrices"),
     Reference("cowper_1966", "G. R. Cowper", 1966, "The Shear Coefficient in Timoshenko's Beam Theory",
@@ -59,6 +68,13 @@ REFERENCES: tuple[Reference, ...] = (
     Reference("dunavant_1985", "D. A. Dunavant", 1985,
               "High degree efficient symmetrical Gaussian quadrature rules for the triangle",
               "Int. J. Numer. Methods Eng. 21(6):1129-1148", doi="10.1002/nme.1620210612"),
+    Reference("walkington_2000", "N. J. Walkington", 2000, "Quadrature on simplices of arbitrary dimension",
+              "Technical Report 00-CNA-023, Carnegie Mellon University",
+              note="14 points of degree 5 with positive weights on the tetrahedron; from memory, not looked up"),
+    Reference("crouzeix_raviart_1973", "M. Crouzeix, P.-A. Raviart", 1973, "Conforming and nonconforming finite "
+              "element methods for solving the stationary Stokes equations I", "RAIRO Analyse Numerique 7(R3):33-75",
+              note="quadratic displacements with a bubble and a linear pressure in each cell; from memory, not looked "
+                   "up, the text not read"),
     Reference("keast_1986", "P. Keast", 1986, "Moderate-degree tetrahedral quadrature formulas",
               "Comput. Methods Appl. Mech. Eng. 55(3):339-348", doi="10.1016/0045-7825(86)90059-9"),
     Reference("duffy_1982", "M. G. Duffy", 1982,

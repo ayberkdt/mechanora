@@ -198,7 +198,7 @@ def _outwards(m: ElasticModel, value: Any) -> sp.csr_matrix:
     omega, _, e = value
     P = np.eye(m.dim) if e is None else np.eye(3) - np.outer(e, e)
     rho = np.array([v.rho for v in m.materials])[m.material_of]
-    g = m.problem.at(kn.rule(m.mesh.ref.cell, 2 * m.mesh.ref.degree if m.mass_degree is None else m.mass_degree))
+    g = m.problem.at(kn.rule(m.mesh.ref.cell, 2 * m.mesh.ref.highest if m.mass_degree is None else m.mass_degree))
     one = kn.mass(g, rho * omega ** 2, 1, m.thickness if m.dim == 2 else 1.0)
     size = one.shape[1] * m.dim
     A = _grown(m.problem.pattern.assemble(np.einsum("eab,ij->eaibj", one, P).reshape(len(one), size, size)), m.n_total)

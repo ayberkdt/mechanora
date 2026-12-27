@@ -1,0 +1,29 @@
+# The section of a laminated bearing of a bridge: rubber with two steel shims in it. First pressed by a tenth of the
+# rubber, then pushed sideways by half of its height. The shims keep the rubber from bulging out, so it is stiff under
+# weight and soft sideways, and both come from a material that hardly changes its volume.
+#   python -m toporlogy analyse examples/analysis/bridge_bearing.yaml
+name: bridge bearing
+units: {length: mm, force: N}
+plane: strain
+thickness: 300
+part:
+  type: drawing
+  outline: {type: rectangle, lo: [0, 0], hi: [100, 30], names: [lower, right, upper, left]}
+  inside:
+    - {region: steel, type: rectangle, lo: [4, 8], hi: [96, 11], radii: 1}
+    - {region: steel, type: rectangle, lo: [4, 19], hi: [96, 22], radii: 1}
+mesh: {size: 4}
+materials:
+  part: {law: {type: yeoh, C10: 0.45 MPa, C20: -0.02 MPa, C30: 0.002 MPa, kappa: 1500 MPa}}
+  steel: {E: 210 GPa, nu: 0.3, yield: 235 MPa}
+supports: [{type: fixed, where: lower}]
+loads:
+  press: [{type: displacement, where: upper, components: y, value: -2.4}]
+  push: [{type: displacement, where: upper, components: x, value: 12}]
+history:
+  loads: {press: {table: [[0, 0], [1, 1]]}, push: {table: [[0, 0], [1, 0], [2, 1]]}}
+  step: 0.2
+  report: {pressed: 1, pushed: 2}
+  large: true
+results: [{reaction: lower}, {displacement: size, where: right, take: max}]
+limits: [{stress: von_mises, region: steel, upper: 235 MPa}]

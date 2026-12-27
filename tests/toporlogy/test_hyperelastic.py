@@ -19,7 +19,7 @@ from scipy.optimize import brentq
 from toporlogy.core import tensor as T
 from toporlogy.core.constitutive import (InadmissibleState, Kinematics, MaterialRequest, energy_oracle,
                                          neo_hooke_response)
-from toporlogy.core.hyperelastic import ArrudaBoyce, FiberTension, Gent, MooneyRivlin, Ogden, arruda_boyce_mu0
+from toporlogy.core.hyperelastic import ArrudaBoyce, FiberTension, Gent, MooneyRivlin, Ogden, Yeoh, arruda_boyce_mu0
 
 RNG = np.random.default_rng(20261203)
 
@@ -46,6 +46,8 @@ def build(name: str, scale: float = 1.0):
     s = scale
     if name == "mr":
         return MooneyRivlin(0.4 * MPA * s, 0.1 * MPA * s, KAPPA * s)
+    if name == "yeoh":                                                    # added on 27 Dec 2026: FD_M03_rubber.md
+        return Yeoh(0.6 * MPA * s, -0.03 * MPA * s, 0.0015 * MPA * s, KAPPA * s)
     if name == "ogden":
         return Ogden([0.6 * MPA * s, 0.004 * MPA * s, 0.012 * MPA * s], [1.3, 5.0, -2.0], KAPPA * s)
     if name == "gent":
@@ -57,7 +59,7 @@ def build(name: str, scale: float = 1.0):
     raise KeyError(name)
 
 
-LAWS = ["mr", "ogden", "gent", "ab", "fiber"]
+LAWS = ["mr", "yeoh", "ogden", "gent", "ab", "fiber"]
 
 
 # ------------------------------------------------------------------------------------------- torch oracle energies
@@ -91,6 +93,9 @@ def oracle_energy(name: str, vol: str = "log"):
                 a = torch.as_tensor(FIB_DIR)
                 x = torch.relu(a @ C @ a - 1.0)
                 w = w + 2.0 * MPA / (2.0 * 1.5) * (torch.exp(1.5 * x ** 2) - 1.0)
+        elif name == "yeoh":
+            x = I1b - 3.0
+            w = 0.6 * MPA * x - 0.03 * MPA * x ** 2 + 0.0015 * MPA * x ** 3
         elif name == "gent":
             w = -0.5 * 1.0 * MPA * 5.0 * torch.log(1.0 - (I1b - 3.0) / 5.0)
         elif name == "ab":

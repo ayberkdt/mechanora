@@ -13,6 +13,7 @@ from typing import TYPE_CHECKING, Any
 import numpy as np
 from scipy.spatial import cKDTree
 
+from toporlogy.fem.mesh.kernels import NEARLY_CONSTANT_VOLUME
 from toporlogy.fem.mesh.mesh import Mesh
 from toporlogy.fem.mesh.quality import quality_from_nodes
 
@@ -62,7 +63,7 @@ def check_mesh(mesh: Mesh, most: int = 60_000) -> list[Finding]:
     if len(pairs):
         out.append(Finding("warning", "gap", f"{len(pairs)} pair(s) of nodes lie on each other without being one: "
                            "the body is open there, unless a connection closes it", _tuple(X[pairs[0, 0]])))
-    if mesh.element in ("T4", "T10"):
+    if mesh.element in ("T4", "T10", "T11"):
         share, thinnest, place = one_cell_walls(mesh)
         if share > 0.05:
             stiff = mesh.element == "T4"
@@ -109,11 +110,26 @@ def check_model(model: ElasticModel) -> list[Finding]:
     if m.element in _LINEAR:
         out.append(Finding("warning", "linear_cells", f"{m.element} cells are much too stiff in bending and in nearly "
                            f"incompressible material; use {_LINEAR[m.element]}"))
-    nu = max(float(a.nu) for a in model.materials)
-    if nu >= 0.49 and model.plane != "stress" or nu >= 0.49 and m.dim == 3:
-        how = "linear cells completely" if m.ref.degree == 1 else "quadratic ones lose accuracy in the pressure"
-        out.append(Finding("warning", "incompressible", f"Poisson's ratio {nu:g}: displacement elements lock, {how}; "
-                           "toporlogy.fem.mesh.mixed has elements for it"))
+    nu, kept = float(model.poisson().max()), model.problem.volume
+    if nu >= NEARLY_CONSTANT_VOLUME:
+        if kept is not None:
+            out.append(Finding("note", "incompressible", f"Poisson's ratio {nu:g}: {int((kept >= 0).sum())} of the "
+                               f"{m.n_cells} cells change their volume together ("
+                               + ("a linear function in each" if kept.max() > 0 else "one number for each")
+                               + "); asked for it at every point they would be far too stiff"))
+        elif m.element in ("T3", "T4"):
+            out.append(Finding("warning", "incompressible", f"Poisson's ratio {nu:g}: {m.element} cells that keep "
+                               "their volume can hardly deform, and the estimated error does not show it: with ν = "
+                               "0.4999 nearly three quarters of a displacement were missing where it said 16 to 18 %; "
+                               f"use {_LINEAR[m.element]}"))
+        else:
+            more = "T7" if m.element == "T6" else "T11"
+            out.append(Finding("warning", "incompressible", f"Poisson's ratio {nu:g}: these {m.element} cells ask for a "
+                               "constant volume at more points than they can serve, are too stiff, and their mean "
+                               "stress jumps up and down; " + (
+                                   f"{more} cells do not (toporlogy.fem.mesh.mesh.bubbled, and an analysis file takes "
+                                   "them)" if m.element in ("T6", "T10") else "they need not") + ", unless dilatation "
+                               "is full"))
     for a in model.materials:
         c = float(np.sqrt(a.E / a.rho)) if a.rho > 0.0 else 1e3
         if not 20.0 < c < 3e7:                          # rubber in m/s: 30, diamond in mm/s: 2e7
@@ -236,15 +252,14 @@ def check_history(s: HistorySolution) -> list[Finding]:
         out.append(Finding("note", "between", f"the stress was largest at t = {top['t']:.4g} (von Mises "
                            f"{top['von Mises']:.4g} in a point of a cell), which is not a time of the report; limits "
                            "do not look at it"))
-    plastic = max((q["plastic strain"] or 0.0 for q in s.log), default=0.0)
-    if plastic > 5e-3 and (m.dim == 3 or m.plane != "stress"):
-        dim, hp = m.dim, s.part.hp
+    dim, hp = m.dim, s.part.hp
+    crept = hp.store.committed.get("p_cr")
+    flowed = max([*(q["plastic strain"] or 0.0 for q in s.log), 0.0 if crept is None else float(crept.max())])
+    if flowed > 5e-3 and (m.dim == 3 or m.plane != "stress"):
         if m.mesh.element in ("T3", "T4"):
             out.append(Finding("warning", "cells_that_cannot_flow", f"{m.mesh.element} cells are too stiff when a "
                                "material flows and keeps its volume; use second-order cells"))
         elif hp.soft is None and hp.nq > math.comb(m.mesh.ref.degree - 1 + dim, dim):
             out.append(Finding("warning", "cells_that_cannot_flow", f"{m.mesh.element} cells with {hp.nq} points hold "
-                               "their volume at too many places to flow; with large strains this part has no limit "
-                               "load in the calculation. " + ("T10 cells with straight sides" if dim == 3 else "T6 "
-                                                              "cells") + " can flow"))
+                               "their volume at too many places to flow; without solve.dilatation: full they can"))
     return out

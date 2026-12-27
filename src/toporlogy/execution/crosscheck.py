@@ -73,6 +73,8 @@ def other_points(m: ElasticModel, case: str | None) -> list[str]:
         J = g.dV / g.rule.weights                                                         # constant in a straight cell
         if float((np.ptp(J, axis=1) / J.max(axis=1)).max()) > 1e-9:
             out.append("curved cells")
+    if m.problem.volume is not None:
+        out.append("cells that change their volume together")
     if case is None and m.mesh.element not in ("Q4", "H8"):
         out.append("mass")
     if any(a.kind == "spin" and a.case == case for a in m.acts) and m.mesh.element not in ("Q4", "H8"):

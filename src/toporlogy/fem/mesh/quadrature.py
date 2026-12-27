@@ -21,6 +21,7 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 from functools import cache
+from itertools import combinations
 
 import numpy as np
 
@@ -112,12 +113,24 @@ def _rule_cached(cell: str, degree: int) -> QuadratureRule:
     return QuadratureRule(cell, P, W, degree, f"collapsed gauss-legendre ({len(W)} points)")
 
 
-@cite("dunavant_1985", note="the six points of degree 4, from their closed form")
+_TET14 = ((0.3108859192633006098, 0.0187813209530026418), (0.092735250310891226402, 0.012248840519393658257),
+          (0.045503704125649649492, 0.007091003462846911073))
+"""Distances and weights of the 14 points of degree 5: two orbits (a, a, a, 1 - 3a), one (a, a, 1/2 - a, 1/2 - a)."""
+
+
+@cite("dunavant_1985", "walkington_2000", note="six points of degree 4 on the triangle, from their closed form; 14 of "
+      "degree 5 on the tetrahedron, solved again from the 56 moments in forty digits")
 def symmetric_rule(cell: str, degree: int) -> QuadratureRule:
-    """:func:`rule` with points that stay the same when the cell is turned: hypercubes, and triangles up to degree 4."""
+    """:func:`rule` with points that stay the same when the cell is turned: hypercubes, triangles up to degree 4 and
+    tetrahedra up to 5."""
+    if cell == "tet" and 2 < degree <= 5:
+        a, w = np.array(_TET14).T
+        corner = [np.where(np.eye(4)[i] > 0.0, 1.0 - 3.0 * a[k], a[k]) for k in (0, 1) for i in range(4)]
+        edge = [np.where(np.isin(np.arange(4), pair), a[2], 0.5 - a[2]) for pair in combinations(range(4), 2)]
+        return QuadratureRule(cell, np.array(corner + edge)[:, 1:], np.repeat(w, (4, 4, 6)), 5, "tetrahedron 14-point")
     if cell != "tri" or degree <= 2:
         if cell == "tet" and degree > 2:
-            raise ValueError("no symmetric rule for a tetrahedron above degree 2")
+            raise ValueError("no symmetric rule for a tetrahedron above degree 5")
         return rule(cell, degree)
     if degree > 4:
         raise ValueError(f"no symmetric rule for a triangle above degree 4, got {degree}")

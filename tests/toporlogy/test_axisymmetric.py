@@ -71,7 +71,7 @@ def test_ax1_a_rule_that_can_be_turned():
     np.testing.assert_allclose(key(turned), key(q.points), atol=1e-15)
     assert (q.weights > 0).all() and (q.points > 0).all()
     assert symmetric_rule("quad", 5) is rule("quad", 5) and symmetric_rule("tri", 2) is rule("tri", 2)
-    for cell, degree in (("tri", 5), ("tet", 3)):
+    for cell, degree in (("tri", 5), ("tet", 6)):
         with pytest.raises(ValueError, match="no symmetric rule"):
             symmetric_rule(cell, degree)
 

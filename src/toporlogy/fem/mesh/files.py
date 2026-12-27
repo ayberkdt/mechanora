@@ -27,7 +27,7 @@ from typing import Any
 
 import numpy as np
 
-from toporlogy.fem.mesh.mesh import Mesh
+from toporlogy.fem.mesh.mesh import Mesh, unbubbled
 from toporlogy.fem.mesh.reference import get
 
 __all__ = ["MeshFile", "MeshFileError", "read_mesh", "read_mesh_file", "side_numbers", "write_mesh"]
@@ -532,6 +532,7 @@ def write_mesh(path: str | Path, mesh: Mesh, point_data: Mapping[str, Any] | Non
     kind = p.suffix.lower()
     if kind == ".vtu":
         from toporlogy.core.vtu import write_cells_vtu
+        mesh = unbubbled(mesh)                                        # the points in the middle stay, for no cell
         cells = mesh.cells[:, _SWAP] if mesh.element == "T10" else mesh.cells
         if mesh.element not in _VTK:
             raise ValueError(f"{mesh.element} meshes are not written as .vtu")
@@ -591,6 +592,9 @@ def _msh_text(mesh: Mesh) -> str:
     low = _GMSH_CODE[mesh.ref.facet_element or "point"]
     for i, f in enumerate(facets.values(), 1):
         add(low, i, mesh.facet_nodes(f))
+    if mesh.element not in _GMSH_CODE:
+        raise ValueError(f"gmsh has no element for {mesh.element}; toporlogy.fem.mesh.mesh.unbubbled leaves the middle "
+                         "nodes out")
     code = _GMSH_CODE[mesh.element]
     for tag, r in zip(mesh.cell_tags.tolist(), (mesh.cells + 1).tolist(), strict=True):
         rows.append(f"{len(rows) + 1} {code} 2 {tag} {tag} " + " ".join(map(str, r)))
@@ -605,7 +609,8 @@ def _short(v: float) -> str:
 
 def _inp_text(mesh: Mesh) -> str:
     if mesh.element not in _ABAQUS_CODE:
-        raise ValueError(f"Abaqus has no element for {mesh.element}")
+        raise ValueError(f"Abaqus has no element for {mesh.element}" + (
+            "; toporlogy.fem.mesh.mesh.unbubbled leaves the middle nodes out" if mesh.ref.bubble else ""))
     out = ["*HEADING", "written by toporlogy", "*NODE"]
     out += [f"{i}, " + ", ".join(map(_short, x)) for i, x in enumerate(mesh.points.tolist(), 1)]
     cells = mesh.cells[:, _SWAP] if mesh.element == "T10" else mesh.cells

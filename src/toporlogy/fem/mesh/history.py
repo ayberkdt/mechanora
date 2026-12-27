@@ -88,8 +88,23 @@ stress across the plane. :class:`~toporlogy.fem.mesh.part_history.PartHistory` p
 Cells that ask for this at more points than their displacements can serve never reach a limit load: quadrilaterals,
 hexahedra, curved tetrahedra and every cell around an axis went past 1.3 times it as if there were none.
 ``dilatation="projected"`` replaces the change of volume in every cell by the nearest polynomial of one degree less than
-the displacements (the mean dilatation or B̄ method). It is there for small strains; plane stress does not need it, and
-triangles in plane strain and tetrahedra with straight sides have no more points than such a polynomial anyway.
+the displacements (the mean dilatation or B̄ method); an array gives the degree of each cell, and -1 to those that stay
+as they are. Plane stress does not need it, and triangles in plane strain and tetrahedra with straight sides have no
+more points than a polynomial of that degree anyway.
+
+The same with large strains (``docs/foundations/prereg/FD_M03_rubber.md``), for metals that flow and for rubber that
+hardly changes its volume. The law sees F̄ = α F with α = (Θ/J)^{1/3}; J = det F, and Θ is the polynomial of the cell
+that is nearest to J (:func:`~toporlogy.fem.mesh.kernels.mean_volume`). All follows from the energy ∫ W(F̄) dV₀: with
+δα = α z·δu, z = (t − a)/3, a·δu = δJ/J and t·δu = δΘ/Θ, the strain is δĒ = α² (B δu + C z·δu), and the tangent has,
+besides the terms of the full method, those of the second derivatives of ln α. In plane strain F̄₃₃ = α. There are no
+further unknowns and the tangent of an elastic law stays symmetric; it is the mixed method with a pressure of the same
+polynomials, solved cell by cell.
+
+Newton's method alone needs many small steps then: a displacement that is right to first order changes the volume in
+second order, and the bulk modulus makes a large force of that. So a step begins with rounds in which every cell has Θ
+and its mean stress p as unknowns of their own, stationary points of ∫ W((Θ/J)^{1/3} F) + p (J − Θ) dV₀ that are gone
+from the equations before these are solved; Θ follows the displacements linearly and is no longer thrown off. Newton's
+method without them begins where they end, and only what it accepts counts.
 
 Validity (``docs/foundations/prereg/SB2_validity.md``): after every step the largest rotation and strain of a
 small-strain analysis are compared with the limits of :mod:`toporlogy.core.validity` (about 0.4° for a metal, 5 %
@@ -109,7 +124,8 @@ from typing import Any
 import numpy as np
 import scipy.sparse as sp
 
-from toporlogy.core.constitutive import (ConstitutiveFailure, Kinematics, MaterialRequest, StateStore, TimeStep)
+from toporlogy.core.constitutive import (ConstitutiveFailure, InadmissibleState, Kinematics, MaterialRequest,
+                                         StateStore, TimeStep)
 from toporlogy.core import tensor as T
 from toporlogy.core.validity import (DEFAULT_STRAIN, Excess, SmallStrainWarning, ValidityWarning,
                                      effective_ranges, excess, point_values, rotation_limit)
@@ -117,7 +133,7 @@ from toporlogy.fem.mesh import kernels as kn
 from toporlogy.fem.mesh.assembly import Pattern, assemble_vector
 from toporlogy.fem.mesh.linear import Factorization, smallest_ordered
 from toporlogy.fem.mesh.mesh import Mesh
-from toporlogy.fem.mesh.quadrature import QuadratureRule, rule, symmetric_rule
+from toporlogy.fem.mesh.quadrature import QuadratureRule, rule
 from toporlogy.fem.mesh.reference import get
 from toporlogy.solvers.continuation import (DENSE_UP_TO, ArcLengthSettings, ContinuationError, ContinuationPoint,
                                             arc_length, displacement_control, load_control)
@@ -129,6 +145,7 @@ __all__ = ["STARTS", "FollowedPath", "HistoryPath", "HistoryProblem", "StepResul
            "pressure_at"]
 
 STARTS = ("auto", "secant", "tangent", "boundary")
+_OWN_VOLUMES, _OWN_ENOUGH, _OWN_WORSE = 12, 1e-7, 3.0       # rounds at most; of the largest force; of the last change
 _SECANT_COS, _SECANT_MAX = 0.95, 5.0
 _PROBES, _PROBE, _PROBE_CHANGE = 4, 1e-4, 1e-3            # at most; of the predicted step; of the trace of a cell
 _ROUNDING = 8.0 * float(np.finfo(float).eps)                       # of |K| |u|: no iteration gets below it
@@ -282,9 +299,9 @@ class _StepProblem:
         """Linearisation at a full displacement vector; the tangent stays as element matrices until it is solved."""
         t0 = time.perf_counter()
         hp = self.hp
-        r = hp._evaluate(u[:hp.ndof], self.step, energy=self.energy, free_strain=self.free_strain)
+        r = self._respond(u[:hp.ndof])
         t1 = time.perf_counter()
-        fint, Ke = hp._internal(r, u[:hp.ndof])
+        fint, Ke = self._cells(r, u[:hp.ndof])
         r.tangent = None                                      # it is in the element matrices now
         self.cost.material_s += t1 - t0
         self.cost.element_s += time.perf_counter() - t1
@@ -302,6 +319,12 @@ class _StepProblem:
         if self.conservative and r.energy is not None:
             pi = float(np.sum(self.hp._dVs.reshape(-1) * r.energy)) - float(self.f @ u)
         return Linearization(self.on.down(res), Ke, 0.0, pi, (u, r, fint, res, turned, f))
+
+    def _respond(self, u: np.ndarray) -> Any:
+        return self.hp._evaluate(u, self.step, energy=self.energy, free_strain=self.free_strain)
+
+    def _cells(self, r: Any, u: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+        return self.hp._internal(r, u)
 
     def measure(self, lin: Linearization, x: np.ndarray) -> tuple[float, float]:
         # force scale: the largest internal force met in this step, not only the current one (an unloading step can end
@@ -349,6 +372,98 @@ class _StepProblem:
 
     def solve(self, lin: Linearization, rhs: np.ndarray) -> np.ndarray:
         return self.solve_with(self.assemble(lin), rhs)
+
+
+class _OwnVolumes(_StepProblem):
+    """The same step with the change of volume Θ and the mean stress p of every cell as unknowns of their own
+    (module notes): stationary points of ∫ W((Θ/J)^{1/3} F) + p (J − Θ) dV₀. They are gone from the equations before
+    these are solved, and :meth:`move` gives them their part of the solution."""
+
+    def begin(self, u: np.ndarray, x: np.ndarray) -> np.ndarray:
+        """From the equilibrium ``u`` to the unknowns ``x``; the displacements there."""
+        hp = self.hp
+        soft = hp.softness()
+        degree = np.broadcast_to(soft, (hp.ne,)) if np.ndim(soft) == 0 else soft
+        self.pick = np.flatnonzero(degree >= 0)
+        self.g = replace(kn.part_of(hp.geom, self.pick), dV=hp._dVs[self.pick])        # thickness and factors with it
+        self.P = kn.volume_basis(self.g, self.g, degree[self.pick])
+        self.PW, A = kn.volume_fit(self.g, degree[self.pick])
+        self.inverse = np.linalg.inv(A)
+        J = np.linalg.det(np.eye(hp.dim) + hp._full_grad(u[:hp.ndof], self.pick))
+        self.theta = np.einsum("eij,ejq,eq->ei", self.inverse, self.PW, J)
+        self.p: np.ndarray | None = None                                                         # what fits to theta
+        self.energy = False
+        self.at(u)
+        there = self.on.full(x)
+        self.move(there - u)
+        return there
+
+    def _volume(self) -> np.ndarray:
+        return np.asarray(np.einsum("eqi,ei->eq", self.P, self.theta))
+
+    def _respond(self, u: np.ndarray) -> Any:
+        hp = self.hp
+        H = hp.gradient(u)
+        swell = self._volume()
+        if not swell.min(initial=1.0) > 0.0:
+            raise InadmissibleState("the change of volume of a cell is not positive")
+        n = H.shape[-1]
+        F = np.eye(n) + np.pad(hp._full_grad(u, self.pick), ((0, 0), (0, 0), (0, n - hp.dim), (0, n - hp.dim)))
+        H[self.pick] = np.cbrt(swell / np.linalg.det(F))[..., None, None] * F - np.eye(n)
+        return hp.respond(hp.model, H.reshape(-1, n, n), hp.store.committed, self.step)
+
+    def _cells(self, r: Any, u: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+        hp, pick = self.hp, self.pick
+        S, C = r.stress.reshape(hp.ne, hp.nq, hp.k), r.tangent.reshape(hp.ne, hp.nq, hp.k, hp.k)
+        nloc = hp.cell_dofs.shape[1]
+        fe, Ke = np.zeros((hp.ne, nloc)), np.zeros((hp.ne, nloc, nloc))
+        rest = np.setdiff1d(np.arange(hp.ne), pick)
+        if len(rest):
+            fe[rest], Ke[rest] = hp._projected_cells(rest, u, S[rest], C[rest])
+        S, C, w, P, PW, theta = S[pick], C[pick], self.g.dV, self.P, self.PW, self._volume()
+        q = hp._deformed(self.g, u[hp.cell_dofs[pick]])
+        a2 = np.cbrt(theta / q.J) ** 2
+        s0, v = np.einsum("eqk,eqk->eq", S, q.c), w * a2
+        pi = a2 * s0 / (3.0 * theta)                                                     # mean stress of the law at Θ
+        if self.p is None:
+            self.p = np.einsum("eij,ejq,eq->ei", self.inverse, PW, pi)
+        p = np.einsum("eqi,ei->eq", P, self.p)
+        B = a2[..., None, None] * (q.B - q.c[..., None] * q.a[:, :, None, :] / 3.0)
+        SB = np.einsum("eqk,eqkj->eqj", S, B)
+        Ja = q.J[..., None] * q.a
+        CB = np.einsum("eqkl,eqlj->eqkj", C, B)
+        one = P / (3.0 * theta[..., None])
+        # rows: displacements u, change of volume t; columns: u, t and the mean stress p; g: what is left over
+        Cc = np.einsum("eqkl,eql->eqk", C, q.c)
+        Kut = np.einsum("eqj,eqi,eq->eji", np.einsum("eqkj,eqk->eqj", B, Cc) * a2[..., None] + 2.0 * SB, one, w)
+        Ktu = np.einsum("eqi,eqj,eq->eij", one, np.einsum("eqk,eqkj->eqj", q.c, CB) * a2[..., None] + 2.0 * SB, w)
+        Ktt = np.einsum("eqi,eqj,eq->eij", one, one, w * (a2 ** 2 * np.einsum("eqk,eqk->eq", Cc, q.c) - a2 * s0))
+        G = self.inverse @ (PW @ Ja)
+        gp = np.einsum("eiq,eq->ei", PW, q.J - theta)
+        gt = np.einsum("eiq,eq->ei", PW, pi - p)
+        h = np.einsum("eij,ej->ei", self.inverse, gp)
+        left = gt + np.einsum("eij,ej->ei", Ktt, h)
+        fe[pick] = kn.bts(B, S, w) + np.einsum("eqj,eq->ej", Ja, w * p) + np.einsum("eji,ei->ej", Kut, h) + \
+            np.einsum("eij,ei->ej", G, left)
+        K = kn.btcb(B, C, w)
+        hp._add_stress(K, self.g.dNdx, S, v)
+        az = np.swapaxes(q.a * (-2.0 / 3.0 * w)[..., None], 1, 2) @ (SB + a2[..., None] * (s0[..., None] / 3.0) * q.a)
+        K += az + np.swapaxes(az, 1, 2) + np.swapaxes(q.a * (2.0 / 9.0 * v * s0 + w * p * q.J)[..., None], 1, 2) @ q.a
+        hp._add_turned(K, q.near, v * s0 / 3.0 - w * p * q.J)
+        KG = Kut @ G
+        Ke[pick] = K + KG + np.swapaxes(G, 1, 2) @ Ktu + np.swapaxes(G, 1, 2) @ Ktt @ G
+        self.kept = G, h, Ktu, Ktt, gt
+        return assemble_vector(hp.ndof, hp.cell_dofs, fe), Ke
+
+    def move(self, du: np.ndarray) -> None:
+        """Θ and p after the displacements have changed by ``du`` in the equations of the last linearisation."""
+        G, h, Ktu, Ktt, gt = self.kept
+        assert self.p is not None
+        ue = du[self.hp.cell_dofs[self.pick]]
+        dt = np.einsum("eij,ej->ei", G, ue) + h
+        self.theta = self.theta + dt
+        self.p = self.p + np.einsum("eij,ej->ei", self.inverse, np.einsum("eij,ej->ei", Ktu, ue) + np.einsum(
+            "eij,ej->ei", Ktt, dt) + gt)
 
 
 class _LoadPath:
@@ -567,6 +682,18 @@ def _area_vector(g: np.ndarray) -> np.ndarray:
     return np.stack([g[..., 1, 0], -g[..., 0, 0]], axis=-1)
 
 
+@dataclass
+class _Deformed:
+    """Of m deformed cells at their points: J = det F, the gradients of the shape functions in the deformed cell (…, nn,
+    d) and as δJ/J (…, nloc), the matrices of δE and the tensor C = Fᵀ F in the components of a strain."""
+
+    J: np.ndarray
+    near: np.ndarray
+    a: np.ndarray
+    B: np.ndarray
+    c: np.ndarray
+
+
 class HistoryProblem:
     """Small-strain solid with a history material on ``mesh`` (module notes). ``degree`` of the quadrature rule, or the
     rule itself. ``solver``: direct solver of the tangent
@@ -607,28 +734,33 @@ class HistoryProblem:
         self.validity, self.on_outside = effective_ranges({**default, **given}), on_outside
         self._said: set[str] = set()                                       # quantities already warned about
         self.dim = int(mesh.dim)
-        if dilatation not in ("full", "projected"):
-            raise ValueError(f"dilatation: full | projected, got {dilatation!r}")
-        if dilatation == "projected" and (kin != "small" or (self.dim == 2 and plane == "stress")):
-            raise ValueError("the change of volume is projected for small strains in space, in plane strain and around "
-                             "an axis")
         low = mesh.ref.degree - 1
-        self.soft = low if dilatation == "projected" else None
-        self.k = 6 if self.dim == 3 else 4 if self.around or self.soft is not None else 3
+        if isinstance(dilatation, str):
+            if dilatation not in ("full", "projected"):
+                raise ValueError(f"dilatation: full | projected, or a degree per cell, got {dilatation!r}")
+            wanted = np.full(mesh.n_cells, low if dilatation == "projected" else -1)
+        else:
+            wanted = np.array(dilatation, np.int64)
+            if wanted.shape != (mesh.n_cells,) or wanted.min() < -1 or wanted.max() > low:
+                raise ValueError(f"dilatation: for each of the {mesh.n_cells} cells -1 (as it is) or a degree up to "
+                                 f"{low}")
+        if (wanted >= 0).any() and self.dim == 2 and plane == "stress":
+            raise ValueError("the change of volume is projected in space, in plane strain and around an axis")
         self.plane = "3d" if self.dim == 3 or self.around else plane
         self.thickness = float(thickness)
         if isinstance(degree, QuadratureRule):
             points = degree
-        elif self.around and degree is None:
-            points = symmetric_rule(mesh.ref.cell, kn.ring_degree(mesh.ref))
         else:
-            points = rule(mesh.ref.cell, kn.default_degree(mesh.ref, mesh.cell_points()) if degree is None else degree)
+            points = kn.cell_rule(mesh.ref, mesh.cell_points(), self.around) if degree is None else \
+                rule(mesh.ref.cell, degree)
         self.geom = kn.geometry(mesh.ref, mesh.cell_points(), points)
         if self.around:
             kn.check_beside_axis(mesh.cell_points())
             self.geom = kn.all_around(self.geom)
-        if self.soft is not None and self.geom.dV.shape[1] == math.comb(low + self.dim, self.dim) and not self.around:
-            self.soft, self.k = None, 6 if self.dim == 3 else 3                             # such a polynomial already
+        if self.geom.dV.shape[1] == math.comb(low + self.dim, self.dim) and not self.around:
+            wanted[wanted == low] = -1                      # any values at so few points are such a polynomial already
+        self.soft: int | np.ndarray | None = None if wanted.max() < 0 else wanted if np.ptp(wanted) else int(wanted[0])
+        self.k = 6 if self.dim == 3 else 4 if self.around or self.soft is not None else 3
         self.dV = self.geom.dV * (self.thickness if self.dim == 2 else 1.0)
         self.cell_dofs = mesh.cell_dofs(self.dim)
         self.ndof = mesh.n_nodes * self.dim
@@ -660,37 +792,29 @@ class HistoryProblem:
         return self.ndof + self.extra
 
     # ------------------------------------------------------------------ kinematics
+    def softness(self, cells: Any = slice(None)) -> Any:
+        """The degree of the change of volume of ``cells``: one number, or one per cell (-1: as it is)."""
+        return self.soft[cells] if isinstance(self.soft, np.ndarray) else self.soft
+
     def _strain_matrix(self, cells: slice = slice(None)) -> np.ndarray:
         g = kn.part_of(self.geom, cells)
         if self.soft is None:
             return kn.ring_strain_matrix(g) if self.around else kn.strain_matrix(g.dNdx)
-        return self._soft_strain_matrix(g, g)
+        return self._soft_strain_matrix(g, g, self.softness(cells))
 
-    def _soft_strain_matrix(self, g: kn.Geometry, own: kn.Geometry) -> np.ndarray:
+    def _soft_strain_matrix(self, g: kn.Geometry, own: kn.Geometry, soft: Any) -> np.ndarray:
         """Strain matrices at the points of ``g`` with the change of volume of each cell replaced by its projection to
-        polynomials of the degree ``self.soft`` (0 or 1), taken at the points of ``own`` (module notes). In plane
-        strain with a third row, the strain across the plane."""
+        polynomials of the degree ``soft``, taken at the points of ``own`` (module notes). In plane strain with a third
+        row, the strain across the plane."""
         def rows(q: kn.Geometry) -> np.ndarray:
             if self.around:
                 return kn.ring_strain_matrix(q)
             B = kn.strain_matrix(q.dNdx)
             return B if self.dim == 3 else np.insert(B, 2, 0.0, axis=2)
 
-        def basis(q: kn.Geometry) -> np.ndarray:
-            if not self.soft:
-                return np.ones((*q.x.shape[:2], 1))
-            middle = np.einsum("eqi,eq->ei", own.x, own.dV) / own.dV.sum(axis=1)[:, None]
-            size = np.ptp(own.x, axis=1).max(axis=1)
-            return np.concatenate([np.ones((*q.x.shape[:2], 1)), (q.x - middle[:, None]) / size[:, None, None]], axis=2)
-        at_own = rows(own)
-        b = at_own[:, :, :3].sum(axis=2)                                                         # rows of div u
-        P = basis(own)
-        PW = np.swapaxes(P, 1, 2) * own.dV[:, None]
-        c = np.linalg.solve(PW @ P, PW @ b)
-        B = at_own if g is own else rows(g)
-        bg = b if g is own else B[:, :, :3].sum(axis=2)
-        B[:, :, :3] += ((basis(g) @ c - bg) / 3.0)[:, :, None]
-        return B
+        if g is own:
+            return kn.soft_strains(rows(own), own, soft, 3)
+        return kn.soft_strains(rows(own), own, soft, 3, g, rows(g))
 
     @property
     def B(self) -> np.ndarray:
@@ -727,7 +851,7 @@ class HistoryProblem:
                 H[:, i, j] = H[:, j, i] = 0.5 * eps[:, v]
         return H
 
-    def _full_grad(self, u: np.ndarray, cells: slice = slice(None)) -> np.ndarray:
+    def _full_grad(self, u: np.ndarray, cells: Any = slice(None)) -> np.ndarray:
         """Displacement gradients ∂u/∂X (ne, nq, dim, dim) of the ``cells``; of a body of revolution (ne, nq, 3, 3)
         with the strain u/x around the axis."""
         dofs = self.cell_dofs[cells]
@@ -738,8 +862,38 @@ class HistoryProblem:
             H[..., 2, 2] = (U[:, :, 0] @ self.geom.N.T) / self.geom.x[cells][..., 0]
         return H
 
+    def gradient(self, u: np.ndarray, cells: Any = slice(None), g: kn.Geometry | None = None) -> np.ndarray:
+        """The displacement gradients (cells, points, n, n) that a law of large strains sees, at its points or those of
+        ``g``: F̄ − I if the change of volume is projected (module notes; n = 3 in plane strain, too), else ∂u/∂X."""
+        if g is None and self.soft is None:
+            return self._full_grad(u, cells)
+        own = kn.part_of(self.geom, cells)
+        U = u[self.cell_dofs[cells]].reshape(len(own.dV), -1, self.dim)
+        g = own if g is None else g
+        H = np.einsum("eni,eqnj->eqij", U, g.dNdx)
+        if self.soft is None:
+            return np.asarray(H)
+        F = np.eye(self.dim) + H
+        there = F if g is own else np.eye(self.dim) + np.einsum("eni,eqnj->eqij", U, own.dNdx)
+        J, at_own = np.linalg.det(F), np.linalg.det(there)
+        if not (np.isfinite(at_own).all() and at_own.min() > 0.0 and J.min() > 0.0):
+            raise InadmissibleState("a cell is turned inside out (det F <= 0)")
+        swell = kn.mean_volume(at_own[..., None], own, self.softness(cells), None if g is own else g,
+                               J[..., None])[..., 0]
+        if not swell.min() > 0.0:
+            raise InadmissibleState("the change of volume of a cell is not positive (det F <= 0)")
+        out = np.zeros((*J.shape, 3, 3))
+        out[..., :self.dim, :self.dim] = F
+        if self.dim == 2:
+            out[..., 2, 2] = 1.0
+        return np.asarray(np.cbrt(swell / J)[..., None, None] * out - np.eye(3))
+
     def _evaluate(self, u: np.ndarray, step: TimeStep, energy: bool = False, free_strain: Any = None) -> Any:
-        H = self._full_grad(u).reshape(-1, self.dim, self.dim) if self.measure == "finite" else self._grad(u)
+        if self.measure == "finite":
+            H = self.gradient(u[:self.ndof])
+            H = H.reshape(-1, *H.shape[2:])
+        else:
+            H = self._grad(u)
         return self.respond(self.model, H, self.store.committed, step, energy, free_strain)
 
     def respond(self, model: Any, H: np.ndarray, committed: Mapping[str, np.ndarray], step: TimeStep,
@@ -789,6 +943,10 @@ class HistoryProblem:
                 B = self._strain_matrix(s)
                 fe[s], Ke[s] = kn.bts(B, sig[s], self._dVs[s]), kn.btcb(B, C[s], self._dVs[s])
             return assemble_vector(self.ndof, self.cell_dofs, fe), Ke
+        if self.soft is not None:
+            for s in self._cell_blocks():
+                fe[s], Ke[s] = self._projected_cells(s, u if u is not None else self.u, sig[s], C[s])
+            return assemble_vector(self.ndof, self.cell_dofs, fe), Ke
         F = np.eye(self.dim) + self._full_grad(u if u is not None else self.u)            # (ne, nq, dim, dim)
         S = np.zeros((self.ne, self.nq, self.dim, self.dim))
         for v, (j, k) in enumerate(T.voigt_pairs(self.dim)):
@@ -802,6 +960,71 @@ class HistoryProblem:
             for i in range(self.dim):
                 K4[:, :, i, :, i] += Kg
         return assemble_vector(self.ndof, self.cell_dofs, fe), Ke
+
+    def _deformed(self, g: kn.Geometry, ue: np.ndarray) -> _Deformed:
+        """What the cells ``g`` with the displacements ``ue`` (m, nloc) need for their forces and tangents."""
+        d, dN = self.dim, g.dNdx
+        m, nq, nn, _ = dN.shape
+        F = np.eye(d) + np.einsum("eni,eqnj->eqij", ue.reshape(m, nn, d), dN)
+        near = np.einsum("eqnj,eqji->eqni", dN, np.linalg.inv(F))                      # gradients in the deformed cell
+        full = np.einsum("eqki,eqkj->eqij", F, F)
+        B, c = np.zeros((m, nq, self.k, nn * d)), np.zeros((m, nq, self.k))
+        for v, (i, j) in zip(self._in_space_of_plane(), T.voigt_pairs(d), strict=True):
+            row = dN[..., j, None] * F[:, :, None, :, i]
+            if i != j:
+                row = row + dN[..., i, None] * F[:, :, None, :, j]
+            B[:, :, v] = row.reshape(m, nq, -1)
+            c[..., v] = (1.0 if i == j else 2.0) * full[..., i, j]
+        if d == 2:
+            c[..., 2] = 1.0
+        return _Deformed(np.linalg.det(F), near, near.reshape(m, nq, nn * d), B, c)
+
+    def _in_space_of_plane(self) -> Sequence[int]:
+        """Where the strains of the mesh are among the ``k`` that a law of large strains is asked with."""
+        return range(self.k) if self.dim == 3 else (0, 1, 3)
+
+    def _add_stress(self, K: np.ndarray, dN: np.ndarray, S: np.ndarray, v: np.ndarray) -> None:
+        """K += ∫ (∇N S ∇Nᵀ) ⊗ I with the weights ``v``."""
+        m, nq, nn, d = dN.shape
+        stress = np.zeros((m, nq, d, d))
+        for q, (i, j) in zip(self._in_space_of_plane(), T.voigt_pairs(d), strict=True):
+            stress[..., i, j] = stress[..., j, i] = S[..., q]
+        Kg = kn.btcb(np.ascontiguousarray(dN.transpose(0, 1, 3, 2)), stress, v)
+        K4 = K.reshape(m, nn, d, nn, d)
+        for i in range(d):
+            K4[:, :, i, :, i] += Kg
+
+    @staticmethod
+    def _add_turned(K: np.ndarray, near: np.ndarray, v: np.ndarray) -> None:
+        """K −= ∫ v ∂²ln J/∂u², which is −Σ g_b[j] g_c[i] for the unknowns (b, i) and (c, j)."""
+        m, nq, nn, d = near.shape
+        flat = near.reshape(m, nq, nn * d)
+        two = np.swapaxes(flat * v[..., None], 1, 2) @ flat
+        K.reshape(m, nn, d, nn, d)[...] += np.swapaxes(two.reshape(m, nn, d, nn, d), 2, 4)
+
+    def _projected_cells(self, cells: Any, u: np.ndarray, S: np.ndarray, C: np.ndarray
+                         ) -> tuple[np.ndarray, np.ndarray]:
+        """Forces (m, nloc) and tangents (m, nloc, nloc) of large strains with a projected change of volume (module
+        notes); ``S`` (m, nq, k) and ``C`` (m, nq, k, k) are what the law says at F̄."""
+        g, soft = kn.part_of(self.geom, cells), self.softness(cells)
+        q = self._deformed(g, u[self.cell_dofs[cells]])
+        swell = kn.mean_volume(q.J[..., None], g, soft)[..., 0]
+        t = kn.mean_volume(q.J[..., None] * q.a, g, soft) / swell[..., None]                                    # δΘ / Θ
+        z = (t - q.a) / 3.0
+        a2 = np.cbrt(swell / q.J) ** 2
+        w = self._dVs[cells]
+        v = w * a2                                                                                    # weights of α² dV
+        inside = v * np.einsum("eqk,eqk->eq", S, q.c)                                                      # α² S : C dV
+        Bbar = a2[..., None, None] * (q.B + q.c[..., None] * z[:, :, None, :])
+        fe, K = kn.bts(Bbar, S, w), kn.btcb(Bbar, C, w)
+        self._add_stress(K, g.dNdx, S, v)
+        zb = np.swapaxes(z * (2.0 * v)[..., None], 1, 2) @ np.einsum("eqk,eqkj->eqj", S, q.B)
+        K += zb + np.swapaxes(zb, 1, 2) + np.swapaxes(z * (2.0 * inside)[..., None], 1, 2) @ z
+        K -= np.swapaxes(t * (inside / 3.0)[..., None], 1, 2) @ t
+        back = q.J * kn.mean_volume_back((inside / (3.0 * swell))[..., None], g, soft)[..., 0]
+        K += np.swapaxes(q.a * back[..., None], 1, 2) @ q.a
+        self._add_turned(K, q.near, inside / 3.0 - back)
+        return fe, K
 
     def linearize(self, u: np.ndarray, step: TimeStep) -> tuple[np.ndarray, Any]:
         """Internal force f_int (ndof,) and tangent (sparse CSR) at displacement ``u`` from the committed state; nothing
@@ -886,6 +1109,29 @@ class HistoryProblem:
             warnings.warn(f"t = {t:g} s: {x}: {why}", SmallStrainWarning if small else ValidityWarning, stacklevel=3)
 
     # ------------------------------------------------------------------ step
+    def _own_volumes(self, prob: _StepProblem, x0: np.ndarray) -> tuple[np.ndarray | None, int]:
+        """A better first iterate than ``x0`` for cells that hardly change their volume (module notes), or None, and
+        how many systems were solved for it."""
+        by = _OwnVolumes(self, prob.step, prob.f, prob.on, False, prob.cost, prob.tol, prob.followers)
+        by.scale, x, last = prob.scale, x0.copy(), math.inf
+        try:
+            u = by.begin(self.u, x)
+            for k in range(_OWN_VOLUMES):
+                lin = by.at(u)
+                if by.measure(lin, x)[0] <= _OWN_ENOUGH:
+                    return x, k
+                dx = by.solve(lin, lin.residual)
+                size = float(np.linalg.norm(dx))
+                if size > _OWN_WORSE * last:
+                    break
+                x, last = x - dx, size
+                new = by.on.full(x)
+                by.move(new - u)
+                u = new
+        except (ConstitutiveFailure, LinearSolveFailure):
+            pass
+        return None, 0
+
     def _start(self, kind: str, prob: _StepProblem) -> np.ndarray | None:
         """First iterate of the unknowns (module notes); None when this start does not exist here."""
         u0, on = self.u, prob.on
@@ -973,7 +1219,11 @@ class HistoryProblem:
                                   line_search="backtracking" if line_search else "none")
         rec: StepRecord | None = None
         reason = "no start"
-        for kind in (("secant", "tangent") if start == "auto" else (start,)):
+        own = self.measure == "finite" and self.soft is not None
+        ways = [("tangent", True)] * own + [("secant", False), ("tangent", False)] if start == "auto" else \
+            [(start, False)]
+        for kind, by_volumes in ways:
+            rounds = 0
             prob = _StepProblem(self, step, f, on, en, cost, tol, followers, free_strain)
             try:
                 x0 = self._start(kind, prob)
@@ -983,6 +1233,10 @@ class HistoryProblem:
                 kind, x0 = "tangent", self._start("tangent", prob)
             if x0 is None:
                 continue
+            if by_volumes:
+                x0, rounds = self._own_volumes(prob, x0)
+                if x0 is None:
+                    continue
             out = newton(prob, x0, 1.0, settings, step.t_next)
             rec = out.record
             if out.converged and (max_iter > 0 or rec.iterations == 0):
@@ -1002,6 +1256,7 @@ class HistoryProblem:
             raise self._rejected(step, "outside the range of validity: " + "; ".join(map(str, outside)), rec, cost)
         negative = self._negative(prob.assemble(out.lin), on, cost) if stability else None
         done = self._accept(step, out.lin.aux, on, en, kind, rec, prob.scale, cost, negative, outside)
+        done.iterations += rounds
         return done if conditions is not None else replace(done, reactions=res[pd].copy())
 
     def _accept(self, step: TimeStep, aux: tuple[Any, ...], on: _Free | _Through, energy: bool, kind: str,

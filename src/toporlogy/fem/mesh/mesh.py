@@ -23,7 +23,7 @@ from scipy.sparse.csgraph import connected_components
 
 from toporlogy.fem.mesh.reference import ReferenceElement, get
 
-__all__ = ["Mesh", "rectangle", "box", "perturb", "straighten"]
+__all__ = ["MIDDLE", "Mesh", "bubbled", "rectangle", "box", "perturb", "straighten", "unbubbled"]
 
 
 @dataclass
@@ -215,6 +215,30 @@ def straighten(mesh: Mesh) -> Mesh:
     return replace(mesh, points=P)
 
 
+MIDDLE = {"T6": "T7", "T10": "T11"}
+"""Cells that can get a node in the middle, and what they are with it."""
+
+
+def bubbled(mesh: Mesh) -> Mesh:
+    """A T6 or T10 mesh with one more node in the middle of every cell, T7 or T11, for material that hardly changes its
+    volume. All other nodes keep their numbers and the cells their shape; names of faces and regions stay."""
+    if mesh.element not in MIDDLE:
+        raise ValueError(f"a node in the middle is for {' and '.join(MIDDLE)} cells, not for {mesh.element}")
+    ref, n = mesh.ref, mesh.n_nodes
+    N = ref.shape(np.full((1, ref.dim), 1.0 / (ref.dim + 1)))[0]
+    return replace(mesh, points=np.vstack([mesh.points, np.einsum("a,eai->ei", N, mesh.points[mesh.cells])]),
+                   element=MIDDLE[mesh.element], cells=np.column_stack([mesh.cells, n + np.arange(mesh.n_cells)]))
+
+
+def unbubbled(mesh: Mesh) -> Mesh:
+    """The cells of :func:`bubbled` without their nodes in the middle, as other programs know them. The nodes and their
+    numbers stay; those in the middle belong to no cell then."""
+    back = {v: k for k, v in MIDDLE.items()}
+    if mesh.element not in back:
+        return mesh
+    return replace(mesh, element=back[mesh.element], cells=mesh.cells[:, :-1])
+
+
 def perturb(mesh: Mesh, amplitude: float, seed: int = 0, curved: float = 0.0) -> Mesh:
     """Move every interior vertex by a uniform random vector in ``[-amplitude, amplitude]^dim`` (boundary nodes
     stay), then place higher-order nodes on the straight-sided cells; ``curved`` > 0 then moves interior
@@ -280,6 +304,8 @@ def _structured(counts: Sequence[int], lengths: Sequence[float], origin: Sequenc
     dim = len(counts)
     if ref.dim != dim:
         raise ValueError(f"{element} is a {ref.dim}-D element")
+    if ref.bubble:
+        return bubbled(_structured(counts, lengths, origin, next(k for k, v in MIDDLE.items() if v == element)))
     org = np.zeros(dim) if origin is None else np.asarray(origin, float)
     k = ref.degree                                           # node spacing: doubled grid for quadratic elements
     nn = [k * n + 1 for n in counts]
@@ -315,12 +341,12 @@ def _structured(counts: Sequence[int], lengths: Sequence[float], origin: Sequenc
 def rectangle(nx: int, ny: int, lx: float = 1.0, ly: float = 1.0, element: str = "Q4",
               origin: Sequence[float] | None = None) -> Mesh:
     """Structured mesh of ``[0, lx] × [0, ly]`` (+ origin), nx × ny squares (``Q4``, ``Q9``) or 2 nx ny triangles
-    (``T3``, ``T6``); facet and node sets ``left right bottom top``."""
+    (``T3``, ``T6``, ``T7``); facet and node sets ``left right bottom top``."""
     return _structured((nx, ny), (lx, ly), origin, element)
 
 
 def box(nx: int, ny: int, nz: int, lx: float = 1.0, ly: float = 1.0, lz: float = 1.0, element: str = "H8",
         origin: Sequence[float] | None = None) -> Mesh:
-    """Structured mesh of a box: nx ny nz hexahedra (``H8``) or 6 nx ny nz tetrahedra (``T4``, ``T10``); facet and
-    node sets ``left right bottom top back front`` (x, y, z min / max)."""
+    """Structured mesh of a box: nx ny nz hexahedra (``H8``) or 6 nx ny nz tetrahedra (``T4``, ``T10``, ``T11``); facet
+    and node sets ``left right bottom top back front`` (x, y, z min / max)."""
     return _structured((nx, ny, nz), (lx, ly, lz), origin, element)

@@ -69,6 +69,8 @@ SAYS: dict[str, dict[str, str]] = {
         "chaboche": "metal under loads that change their sign: one backstress for each pair `C`, `gamma`, and "
                     "isotropic hardening `Q` (1 − exp(−`b` p)); small strains",
         "mooney_rivlin": "rubber: C10 (I1 − 3) + C01 (I2 − 3) + kappa/2 (ln J)^2; without `C01` neo-Hookean",
+        "yeoh": "rubber: C10 x + C20 x^2 + C30 x^3 + kappa/2 (ln J)^2 with x = I1 − 3; `C20` may be negative as long "
+                "as the material does not get weaker",
         "gent": "rubber that locks at I1 − 3 = Jm", "arruda_boyce": "rubber of chains with N links",
         "ogden": "rubber: a sum of powers of the stretches"},
     "boundary": {
@@ -149,7 +151,9 @@ SAYS: dict[str, dict[str, str]] = {
                         "buckling shape number `shape` under the load `case` (with `held` acting), `size` where it "
                         "moves most, negative to the other side; for a `history` with `large`",
         "solve": "`error` and `peak`: refine until the estimated energy error, and the change of the largest stress "
-                 "that the limits ask for, are this small; `method`: auto, direct or iterative",
+                 "that the limits ask for, are this small; `method`: auto, direct or iterative; `dilatation`: `auto` "
+                 "lets all points of a cell change their volume together where the material hardly changes it (nu from "
+                 "0.45 on, rubber) or flows, `full` nowhere, `projected` everywhere",
         "output": "folder of the runs, file for ParaView, HTML page; `points`: also `points.npz` with the stresses "
                   "at the integration points as they were calculated"},
 }

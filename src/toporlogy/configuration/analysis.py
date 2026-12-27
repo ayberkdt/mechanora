@@ -144,7 +144,7 @@ from toporlogy.core import drawing as dr
 from toporlogy.core.cyclic_plasticity import Chaboche
 from toporlogy.core.digest import digest
 from toporlogy.core.finite_plasticity import FiniteJ2Hencky
-from toporlogy.core.hyperelastic import ArrudaBoyce, Gent, MooneyRivlin, Ogden
+from toporlogy.core.hyperelastic import ArrudaBoyce, Gent, MooneyRivlin, Ogden, Yeoh
 from toporlogy.core.material_data import ENGINEERING_MATERIALS, PROPERTY_UNITS
 from toporlogy.core.properties import PiecewiseLinear, PropertyFunction
 from toporlogy.core.viscoplastic import PhysicalJ2
@@ -152,9 +152,10 @@ from toporlogy.fem.mechanisms import SolveResidualError
 from toporlogy.fem.mesh.cad import SHAPES, CadSolid, cad_mesh, cad_solid
 from toporlogy.fem.mesh.files import read_mesh, renamed
 from toporlogy.fem.mesh.heat_model import HeatModel, HeatSolution
-from toporlogy.fem.mesh.kernels import DegenerateElementError, InvertedElementError
-from toporlogy.fem.mesh.mesh import Mesh, box, rectangle
-from toporlogy.fem.mesh.model import PLANES, Elastic, ElasticModel, ModelError, OnMesh, cut_open, interface_facets
+from toporlogy.fem.mesh.kernels import NEARLY_CONSTANT_VOLUME, DegenerateElementError, InvertedElementError
+from toporlogy.fem.mesh.mesh import MIDDLE, Mesh, box, bubbled, rectangle
+from toporlogy.fem.mesh.model import (DILATATIONS, PLANES, Elastic, ElasticModel, ModelError, OnMesh, cut_open,
+                                      interface_facets)
 from toporlogy.fem.mesh.nonlinear_heat import CAPACITY_UNITS, CONDUCTIVITY_UNITS
 from toporlogy.fem.mesh.part_history import Beyond, Course, PartHistory
 from toporlogy.fem.mesh.planar import MeshingError, SizeField, TooManyCells, mesh_outline
@@ -267,6 +268,8 @@ TABLES: dict[str, dict[str, dict[str, Param]]] = {
                            _p("gamma", ..., Numbers(None, _NOT_NEGATIVE)), _p("Q", 0.0, _ANY, _P),
                            _p("b", 0.0, _NOT_NEGATIVE)),
         "mooney_rivlin": _table(_p("C10", ..., POSITIVE, _P), _p("C01", 0.0, _NOT_NEGATIVE, _P), _MODULUS),
+        "yeoh": _table(_p("C10", ..., POSITIVE, _P), _p("C20", 0.0, _ANY, _P), _p("C30", 0.0, _NOT_NEGATIVE, _P),
+                       _MODULUS),
         "gent": _table(_p("mu", ..., POSITIVE, _P), _p("Jm", ..., POSITIVE), _MODULUS),
         "arruda_boyce": _table(_p("mu", ..., POSITIVE, _P), _p("N", ..., Number(above=1.0)), _MODULUS),
         "ogden": _table(_p("mu", ..., _MODULI, _P), _p("alpha", ..., Numbers()), _MODULUS),
@@ -305,7 +308,7 @@ _STRENGTH = _table(_p("tension", None, POSITIVE, _P), _p("compression", None, PO
 _POINT = _table(_p("where"), _p("at", None, _VECTOR, _L), _p("rigid", True, bool))
 _SOLVE = _table(_p("method", "auto", Word(("auto", "direct", "iterative"))), _p("error", None, _SHARE),
                 _p("peak", None, _SHARE), _p("rounds", 12, _COUNT),
-                _p("max_cells", 200_000, Number(least=1, whole=True)))
+                _p("max_cells", 200_000, Number(least=1, whole=True)), _p("dilatation", "auto", Word(DILATATIONS)))
 _COURSE = _table(_p("ramp", None, POSITIVE), _p("hold", None, bool), _p("table", None, Rows(Numbers(2))))
 _HISTORY = _table(_p("loads", None, Table(None, "course")), _p("step", ..., POSITIVE), _p("smallest", None, POSITIVE),
                   _p("report", ..., Table(POSITIVE, "time")), _p("large", False, bool), _p("beyond", None))
@@ -601,7 +604,15 @@ class Analysis:
                     whole = cut_open(whole, interface_facets(whole, a, b), c["name"])
                 except ValueError as e:
                     raise MeshProblem(str(e), f"connections.{i}") from e
-        return whole
+        return bubbled(whole) if whole.element in MIDDLE and self.holds_volume else whole
+
+    @property
+    def holds_volume(self) -> bool:
+        """A material of the part hardly changes its volume, and its cells may be made for that."""
+        s = self.spec
+        flat = self.dim == 2 and s["plane"] == "stress"
+        return self.is_elastic and s["solve"]["dilatation"] != "full" and not flat and any(
+            v["nu"] is not None and v["nu"] >= NEARLY_CONSTANT_VOLUME for v in s["materials"].values())
 
     def setup(self, mesh: Mesh, drawn: Mesh | None = None, dry: bool = False) -> ElasticModel:
         """The model on a mesh: materials, supports, connections, loads. ``drawn``: the mesh before a deviation of the
@@ -622,7 +633,7 @@ class Analysis:
             factor, uneven = (None, 0.0) if dry else self._softer(mesh, warm if past is None or h["state"] is None else
                                                                   past.states[h["state"]])
             m = ElasticModel(mesh, mats[""] if one else mats, plane=s["plane"], thickness=s["thickness"], drawn=drawn,
-                             factor=factor)
+                             factor=factor, dilatation=s["solve"]["dilatation"])
             m.heat, m.heat_history = warm, past
             if uneven > 0.1:
                 m.warnings.append(f"the modulus changes with the temperature by up to {100 * uneven:.0f} % inside one "
@@ -675,7 +686,7 @@ class Analysis:
                 except ValueError as e:
                     raise ConfigError(str(e), at) from e
         try:
-            return PartHistory(m, laws, h["large"])
+            return PartHistory(m, laws, h["large"], self.spec["solve"]["dilatation"])
         except ModelError as e:
             raise ConfigError(str(e), "history") from e
 
@@ -896,6 +907,8 @@ def _law(v: Mapping[str, Any], large: bool) -> Any:
                                                          q["rate"] or 0.0)
     if kind == "mooney_rivlin":
         return MooneyRivlin(q["C10"], q["C01"], q["kappa"])
+    if kind == "yeoh":
+        return Yeoh(q["C10"], q["C20"], q["C30"], q["kappa"])
     if kind == "ogden":
         return Ogden(q["mu"], q["alpha"], q["kappa"])
     return Gent(q["mu"], q["Jm"], q["kappa"]) if kind == "gent" else ArrudaBoyce(q["mu"], q["N"], q["kappa"])

@@ -42,7 +42,7 @@ __all__ = ["Adapted", "AdaptStep", "ErrorEstimate", "RecoveredStress", "adapt", 
            "local_spread", "recover_stress", "refined_sizes", "smooth_field", "von_mises_of"]
 
 # degree of the rule whose points are the good ones for the stresses of an element
-_SAMPLES = {"T3": 1, "T6": 2, "Q4": 1, "Q9": 3, "T4": 1, "T10": 2, "H8": 1}
+_SAMPLES = {"T3": 1, "T6": 2, "T7": 2, "Q4": 1, "Q9": 3, "T4": 1, "T10": 2, "T11": 2, "H8": 1}
 
 
 def _powers(dim: int, degree: int) -> np.ndarray:

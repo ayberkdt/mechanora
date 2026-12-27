@@ -220,8 +220,7 @@ def test_ll6_plain_cells_in_calculix(element, tmp_path):
 
 def test_ll6_refusals():
     q = rectangle(2, 2, 1.0, 1.0, "Q4")
-    for law, plane, how, words in ((IDEAL, "strain", "half", r"full \| projected"), (PlaneStress(IDEAL), "stress", "projected", "in space, in plane strain and around"),
-                                   (FiniteJ2Hencky(K, G, SY), "strain", "projected", "small strains")):
+    for law, plane, how, words in ((IDEAL, "strain", "half", r"full \| projected"), (PlaneStress(IDEAL), "stress", "projected", "in space, in plane strain and around")):
         with pytest.raises(ValueError, match=words):
             HistoryProblem(q, law, plane=plane, dilatation=how)
     # what "auto" means: projected where a law yields, unless the cell has no more points than such a polynomial has terms
@@ -229,11 +228,11 @@ def test_ll6_refusals():
     for mesh, plane, law, soft in ((flat, "strain", IDEAL, None), (ring, "axisymmetric", IDEAL, 1), (q, "strain", IDEAL, 0), (q, "strain", None, None), (q, "stress", IDEAL, None)):
         m = ElasticModel(mesh, STEEL, plane=plane).fix("bottom").pressure("top", 1.0)
         assert PartHistory(m, law).hp.soft == soft
-    # the page says it where a cell still cannot flow
+    # the page says it where a cell still cannot flow (Q4 at large strains can since FD_M03_rubber.md)
     codes = {}
     for element in ("T3", "Q4", "T6"):
         for large in (False, True):
             m = ElasticModel(rectangle(4, 4, 1.0, 1.0, element), STEEL, plane="strain").fix("bottom").fix("top", "y", 0.0).fix("top", "x", 0.02, case="push")
             s = PartHistory(m, (FiniteJ2Hencky if large else PhysicalJ2)(K, G, SY), large=large).run({"push": Course([0, 1], [0, 1])}, 0.25, {"end": 1.0})
             codes[element, large] = "cells_that_cannot_flow" in [f.code for f in check_history(s)]
-    assert codes == {("T3", False): True, ("T3", True): True, ("Q4", False): False, ("Q4", True): True, ("T6", False): False, ("T6", True): False}
+    assert codes == {("T3", False): True, ("T3", True): True, ("Q4", False): False, ("Q4", True): False, ("T6", False): False, ("T6", True): False}

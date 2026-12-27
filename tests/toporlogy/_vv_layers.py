@@ -47,6 +47,7 @@ FILE_LAYERS: dict[str, tuple[str, ...]] = {
     "test_path_direction.py": ("U", "AN", "E2E"),
     "test_part_life.py": ("U", "AN", "IS", "E2E", "IC"),
     "test_cad_meshes.py": ("U", "AS", "AN", "E2E", "IC"),
+    "test_rubber.py": ("MP", "EL", "AN", "IS", "E2E", "IC"),
     "test_notches.py": ("U", "AN", "E2E", "IC"),
     "test_material_records.py": ("U", "AN", "E2E", "IC"),
     "test_heat_in_time.py": ("U", "AS", "AN", "IS", "E2E", "IC"),

@@ -25,11 +25,13 @@ __all__ = ["surface", "write_analysis_report"]
 _TRIANGLES = {
     "T3": ((0, 1, 2),), "T6": ((0, 3, 5), (3, 1, 4), (5, 4, 2), (3, 4, 5)), "Q4": ((0, 1, 2), (0, 2, 3)),
     "Q9": ((0, 4, 8), (4, 1, 8), (1, 5, 8), (5, 2, 8), (2, 6, 8), (6, 3, 8), (3, 7, 8), (7, 0, 8)),
+    "T7": ((0, 3, 6), (3, 1, 6), (1, 4, 6), (4, 2, 6), (2, 5, 6), (5, 0, 6)),
 }
 _EDGES = {
     "T3": ((0, 1), (1, 2), (2, 0)), "T6": ((0, 3), (3, 1), (1, 4), (4, 2), (2, 5), (5, 0)),
     "Q4": ((0, 1), (1, 2), (2, 3), (3, 0)),
     "Q9": ((0, 4), (4, 1), (1, 5), (5, 2), (2, 6), (6, 3), (3, 7), (7, 0)),
+    "T7": ((0, 3), (3, 1), (1, 4), (4, 2), (2, 5), (5, 0)),
 }
 MOST_TRIANGLES = 600_000
 
@@ -48,8 +50,8 @@ def surface(mesh: Mesh, region: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.
         cell = f[:, 0]
         local = np.array(ref.facets)[f[:, 1]]
         kind = ref.facet_element
-    if len(cell) * len(_TRIANGLES[kind]) > MOST_TRIANGLES and kind in ("T6", "Q9"):              # corners only
-        kind = {"T6": "T3", "Q9": "Q4"}[kind]
+    if len(cell) * len(_TRIANGLES[kind]) > MOST_TRIANGLES and kind in ("T6", "T7", "Q9"):        # corners only
+        kind = {"T6": "T3", "T7": "T3", "Q9": "Q4"}[kind]
         local = local[:, :3 if kind == "T3" else 4]
     nodes = mesh.cells[cell[:, None], local]
     code = nodes * (int(region.max()) + 1) + region[cell][:, None]
