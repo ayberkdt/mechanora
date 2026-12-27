@@ -1435,6 +1435,10 @@ def read_analysis(source: str | Path | Mapping[str, Any], folder: str | Path | N
     with units_module.use(system):
         a = Analysis(str(raw.get("name") or stem), base, {}, _parts(raw, base, errors, context), system, raw)
         a.spec = _rest(raw, a, errors, context)
+    if errors and "material" in raw:                             # the plies share it: said once, where it stands
+        plies = [f"materials.{k}" for k in a.spec["materials"] if k]
+        errors = list(dict.fromkeys((next((f"material{at[len(k):]}" for k in plies if at.startswith(k)), at), text)
+                                    for at, text in errors))
     if errors:
         raise ConfigError(errors)
     return a
