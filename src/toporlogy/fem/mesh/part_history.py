@@ -481,18 +481,22 @@ class PartHistory:
         own = np.linalg.det(np.eye(m.dim) + self.hp._full_grad(state.u[:m.n], cells))
         return np.asarray(J.min(axis=1) >= _CALM * own.min(axis=1))
 
+    def gradients(self, u: np.ndarray, g: kn.Geometry, cells: np.ndarray) -> np.ndarray:
+        """The displacement gradients (cells · points, n, n) that the laws see at the points of ``g`` in ``cells``; with
+        small strains their symmetric part."""
+        hp, m = self.hp, self.model
+        if self.large:
+            H = hp.gradient(u[:m.n], cells, g)
+            return H.reshape(-1, *H.shape[2:])
+        ue = u[:m.n].reshape(-1, m.dim)[m.mesh.cells[cells]]
+        B = hp._soft_strain_matrix(g, kn.part_of(hp.geom, cells), hp.softness(cells)) if hp.soft is not None else \
+            kn.ring_strain_matrix(g) if m.around else kn.strain_matrix(g.dNdx)
+        return hp._as_gradient(np.einsum("eqkj,ej->eqk", B, ue.reshape(len(cells), -1)).reshape(-1, hp.k))
+
     def stress_there(self, state: PartState, g: kn.Geometry, cells: np.ndarray) -> np.ndarray:
         """True stresses (cells, points of ``g``, k) that the laws give at other points of cells without a memory."""
-        hp, m = self.hp, self.model
-        ue = state.u[:m.n].reshape(-1, m.dim)[m.mesh.cells[cells]]
-        n = len(g.N)
-        if self.large:
-            H = hp.gradient(state.u[:m.n], cells, g)
-            H = H.reshape(-1, *H.shape[2:])
-        else:
-            B = hp._soft_strain_matrix(g, kn.part_of(hp.geom, cells), hp.softness(cells)) if hp.soft is not None else \
-                kn.ring_strain_matrix(g) if m.around else kn.strain_matrix(g.dNdx)
-            H = hp._as_gradient(np.einsum("eqkj,ej->eqk", B, ue.reshape(len(cells), -1)).reshape(-1, hp.k))
+        hp, n = self.hp, len(g.N)
+        H = self.gradients(state.u, g, cells)
         warm = None if state.thermal is None else self._grown(state.thermal, g.N, cells)
         out: np.ndarray | None = None
         for i, law in enumerate(self.laws):

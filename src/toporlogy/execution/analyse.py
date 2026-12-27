@@ -63,6 +63,7 @@ from toporlogy.execution.part_fatigue import life_findings, life_limit, worst_li
 from toporlogy.execution.record import environment
 from toporlogy.execution.runs import new_folder
 from toporlogy.fem.mechanisms import MechanismError, SolveResidualError
+from toporlogy.fem.mesh.adapt_history import history_error, refine_history
 from toporlogy.fem.mesh.constraints import ConstraintError
 from toporlogy.fem.mesh.files import write_mesh
 from toporlogy.fem.mesh.findings import Finding, check_history, check_mesh, check_model, check_solution
@@ -73,6 +74,7 @@ from toporlogy.fem.mesh.part_history import HistorySolution
 from toporlogy.fem.mesh.sections import LineStress, linearized, section_forces
 from toporlogy.fem.mesh.recovery import (
     Adapted,
+    ErrorEstimate,
     RecoveredStress,
     adapt,
     estimate_error,
@@ -226,6 +228,12 @@ class Outcome:
         self.summary = self._summary()
 
     # ------------------------------------------------------------------ values
+    def _error(self, case: str, r: RecoveredStress) -> ErrorEstimate:
+        """Estimated error of the energy; of a state of a history with its strains, which the stress alone does not
+        tell."""
+        assert self.solution is not None
+        return (estimate_error if self.history is None else history_error)(self.solution, case, r)
+
     def recovered(self, case: str) -> RecoveredStress:
         assert self.solution is not None
         if case not in self.stress:
@@ -470,7 +478,7 @@ class Outcome:
                 r = self.recovered(case)
                 top, place = r.largest()
                 largest[case] = (top, place)
-                e = estimate_error(s, case, r)
+                e = self._error(case, r)
                 empty = self.history is not None and top < 1e-6 * max(q["von Mises"] for q in self.history.log)
                 u = np.linalg.norm(s.displacement(case), axis=1)
                 k = int(np.argmax(u))
@@ -538,7 +546,12 @@ class Outcome:
         if self.adapted is not None:
             out["refinement"] = {"reached": self.adapted.reached, "rounds": [
                 {"cells": t.cells, "unknowns": t.unknowns, "error": t.error, "largest stress": t.stress,
-                 "at": list(t.place)} for t in self.adapted.steps]}
+                 "at": list(t.place), **({} if t.goal is None else {"goal": t.goal, "goal error": t.goal_error})}
+                for t in self.adapted.steps]}
+            if a.spec["solve"]["goal"] is not None:
+                last, asked = self.adapted.steps[-1], a.goal(self.model)
+                out["refinement"]["goal"] = {"name": asked.name, "case": asked.case, "value": last.goal,
+                                             "error": last.goal_error}
             findings += [Finding("warning", "refinement", n) for n in self.notes]
         out["findings"] = [f.told() for f in findings]
         out["assumptions"] = assumed(self, out)
@@ -954,7 +967,7 @@ class Outcome:
                         r.mesh.cells.ravel(), r.across.ravel(), n) / each
                 count = np.maximum(np.bincount(r.mesh.cells.ravel(), minlength=n), 1)
                 point[f"{case} von Mises"] = np.bincount(r.mesh.cells.ravel(), vm.ravel(), n) / count
-                cell[f"{case} energy error"] = estimate_error(self.solution, case, r).cells
+                cell[f"{case} energy error"] = self._error(case, r).cells
                 own, dV = self.solution.full_stress(case), self.model.problem.geom.dV
                 cell[f"{case} stress of the cell"] = np.einsum("eqk,eq->ek", own, dV) / dV.sum(axis=1)[:, None]
                 if self.history is not None and self.history.state(case).plastic is not None:
@@ -1088,9 +1101,18 @@ def run_analysis(a: Analysis, say: Callable[[str], None] = lambda s: None) -> Ou
     s, adapted = a.spec["solve"], None
     crooked: list[dict[str, Any]] = []
     loaded = bool(a.spec["loads"]) or any(c["type"] == "bolt" for c in a.spec["connections"])
+    h = a.spec["history"]
+
+    def run(model: ElasticModel) -> HistorySolution:
+        """The whole history on a mesh, from the crooked part if there is a deviation."""
+        if a.spec["imperfection"]:
+            model, crooked[:] = _crooked(a, model)
+        return a.part_history(model).run(a.courses(), h["step"], h["report"], h["smallest"], beyond=a.beyond())
     if loaded and s["error"] is not None:
-        adapted = adapt(a.mesher, a.setup, a.size, error=s["error"], peak=s["peak"], watch=_watched(a),
-                        rounds=s["rounds"], max_cells=s["max_cells"], solver=s["method"])
+        how = {"rounds": s["rounds"], "max_cells": s["max_cells"]}
+        adapted = refine_history(a.mesher, a.setup, run, a.size, s["error"], **how) if h is not None else adapt(
+            a.mesher, a.setup, a.size, error=s["error"], peak=s["peak"], watch=_watched(a), solver=s["method"],
+            goal=None if s["goal"] is None else a.goal, **how)
         solution: ModelSolution | None = adapted.solution
         model = adapted.solution.model
         say(adapted.table())
@@ -1098,11 +1120,8 @@ def run_analysis(a: Analysis, say: Callable[[str], None] = lambda s: None) -> Ou
         mesh = a.mesher()
         say(f"{mesh.n_cells} cells {mesh.element}, {mesh.n_nodes} nodes")
         model = a.setup(mesh)
-        if a.spec["imperfection"]:
-            model, crooked = _crooked(a, model)
-        h = a.spec["history"]
-        solution = None if not loaded else model.solve(s["method"]) if h is None else a.part_history(model).run(
-            a.courses(), h["step"], h["report"], h["smallest"], beyond=a.beyond())
+        solution = None if not loaded else model.solve(s["method"]) if h is None else run(model)
+        model = model if solution is None else solution.model
     if solution is not None and a.spec["combinations"]:
         solution = solution.combined(a.spec["combinations"])
     n, under = a.spec["modes"], a.spec["modes_under"]
@@ -1256,6 +1275,10 @@ def describe(r: Mapping[str, Any]) -> list[str]:
                 f"the limit load is {b['limit']:.6g} times {b['case']}" if b["limit"] is not None else
                 f"{b['case']} stands still at {b['last']:.6g} times" if b["still"] else
                 f"no limit load up to {b['last']:.6g} times {b['case']}") + f"; the path ends at {b['last']:.6g} times")
+    if "goal" in r.get("refinement", {}):
+        q = r["refinement"]["goal"]
+        out.append(f"the mesh was made for the {q['name']}" + (f", case {q['case']}" if q["case"] else "")
+                   + f": {q['value']:.6g}, estimated error {q['error']:+.2g}")
     if r["cases"]:
         out.append(f"{'state' if 'history' in r else 'load case':<20} {'displacement':>13} {'von Mises':>11} "
                    f"{'spread':>7} {'error':>7}  place of the stress")

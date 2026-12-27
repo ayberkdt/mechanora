@@ -101,6 +101,13 @@ REFERENCES: tuple[Reference, ...] = (
               "International Journal for Numerical Methods in Engineering 50(7):1701-1736",
               note="cohesive layers with two straight branches; from memory, not looked up, the text not read",
               read="not read"),
+    Reference("doerfler_1996", "W. Dörfler", 1996, "A convergent adaptive algorithm for Poisson's equation",
+              "SIAM Journal on Numerical Analysis 33(3):1106-1124", doi="10.1137/0733054",
+              note="refine the cells that hold a fixed part of the squared error; from memory, not looked up",
+              read="not read"),
+    Reference("becker_rannacher_2001", "R. Becker, R. Rannacher", 2001, "An optimal control approach to a posteriori "
+              "error estimation in finite element methods", "Acta Numerica 10:1-102", doi="10.1017/S0962492901000010",
+              note="a second solution for the wanted number weighs the errors of the cells", read="abstract only"),
     Reference("peric_1996", "D. Perić, C. Hochard, M. Dutko, D. R. J. Owen", 1996, "Transfer operators for evolving "
               "meshes in small strain elasto-placticity",
               "Computer Methods in Applied Mechanics and Engineering 137(3-4):331-344",

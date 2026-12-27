@@ -114,6 +114,10 @@ SAYS: dict[str, dict[str, str]] = {
                    "centroid or `about`; `region`: only there",
         "line": "from one side of a wall to the other: membrane, membrane with bending, and all of the stress at both "
                 "ends; `through`, `along` and `across`: normal stresses in the axes of the line"},
+    "goal": {
+        "displacement": "mean over the face `where`; a point has no such estimate",
+        "reaction": "the force of a support",
+        "point": "`ux` … `rz` of a reference point", "stress": "mean over the part or a `region`"},
     "section": {
         "mesh": "`size` of the cells; `element`: T3, T6, Q4, Q9 in the plane, T4, T10, H8 in space; "
                 "`near: {side: size}`: finer there; `growth`: how fast cells become larger away from it; `arc`: "
@@ -160,9 +164,11 @@ SAYS: dict[str, dict[str, str]] = {
                         "buckling shape number `shape` under the load `case` (with `held` acting), `size` where it "
                         "moves most, negative to the other side; for a `history` with `large`",
         "solve": "`error` and `peak`: refine until the estimated energy error, and the change of the largest stress "
-                 "that the limits ask for, are this small; `method`: auto, direct or iterative; `dilatation`: `auto` "
-                 "lets all points of a cell change their volume together where the material hardly changes it (nu from "
-                 "0.45 on, rubber) or flows, `full` nowhere, `projected` everywhere",
+                 "that the limits ask for, are this small; with a `history` the whole history again on finer meshes "
+                 "until the error of every state is; `goal`: refine for one number instead; `method`: auto, direct or "
+                 "iterative; `dilatation`: `auto` lets all points of a cell change their volume together where the "
+                 "material hardly changes it (nu from 0.45 on, rubber) or flows, `full` nowhere, `projected` "
+                 "everywhere",
         "output": "folder of the runs, file for ParaView, HTML page; `points`: also `points.npz` with the stresses "
                   "at the integration points as they were calculated"},
 }
@@ -176,6 +182,8 @@ HEADS = {
     "boundary": ("Heat", "`heat: {boundaries: [{type: …}], source, reference}`; faces without an entry are insulated"),
     "limit": ("Limits", "`limits: [{stress: von_mises, upper: …}]`; verdict PASS, FAIL or UNVERIFIED"),
     "result": ("Results", "`results: [{displacement: x, where: …}]`"),
+    "goal": ("Goals of the refinement", "`solve: {error: 0.01, goal: {displacement: y, where: tip}}`; `error` is then "
+             "the relative error of this number, estimated with a second solution"),
 }
 
 
@@ -189,7 +197,7 @@ def _keys(table: Mapping[str, Param]) -> str:
 
 def reference() -> str:
     """The tables as Markdown. Bold keys are needed; the others show their default if they have one."""
-    tables = {**A.TABLES, "outline": OUTLINES, "limit": A.LIMITS, "result": A.RESULTS}
+    tables = {**A.TABLES, "outline": OUTLINES, "limit": A.LIMITS, "result": A.RESULTS, "goal": A.GOALS}
     out = ["**Bold** keys are needed, the others may be left out."]
     for kind, (title, how) in HEADS.items():
         out += ["", f"### {title}", "", f"{how}.", "", "| Type | Keys | |", "|---|---|---|"]
@@ -216,7 +224,8 @@ def _says(p: Param) -> str:
 def keys_text(word: str = "") -> str:
     """The same for the terminal, with ranges and units: all entries, or those of which the name, the section or the
     keys contain ``word``. ``*``: needed."""
-    tables = {**A.TABLES, "outline": OUTLINES, "limit": A.LIMITS, "result": A.RESULTS, "section": A.SECTIONS}
+    tables = {**A.TABLES, "outline": OUTLINES, "limit": A.LIMITS, "result": A.RESULTS, "goal": A.GOALS,
+              "section": A.SECTIONS}
     heads = {**HEADS, "section": ("Mesh, material and the rest", "`mesh: {size: …}`, `material: {E: …}`, …")}
     out = []
     for kind, (title, how) in heads.items():

@@ -441,12 +441,19 @@ def _results(r: Mapping[str, Any]) -> str:
 def _refinement(r: Mapping[str, Any]) -> str:
     if "refinement" not in r:
         return ""
-    q = r["refinement"]
+    q, goal = r["refinement"], r["refinement"].get("goal")
     rows = [[str(i + 1), str(t["cells"]), str(t["unknowns"]), f"{100 * t['error']:.2f} %", _n(t["largest stress"]),
-             _at(t["at"])] for i, t in enumerate(q["rounds"])]
+             _at(t["at"]), *([] if goal is None else [f"{t['goal']:.6g}", f"{t['goal error']:+.2g}"])]
+            for i, t in enumerate(q["rounds"])]
     end = "The wanted accuracy was reached." if q["reached"] else "The wanted accuracy was not reached."
-    return _card("Refinement", _table(["round", "cells", "unknowns", "estimated error", "largest stress", "place"],
-                                      rows, (0, 1, 2, 3, 4)) + f"<p class=dim>{end}</p>")
+    if goal is not None:
+        end = (f"The mesh was made for one number, the {_e(goal['name'])}"
+               + (f" of case {_e(goal['case'])}" if goal["case"] else "") + f": {goal['value']:.6g}, to which the mesh "
+               f"probably owes another {goal['error']:+.2g}. This is an estimate and no bound, and says nothing about "
+               f"other numbers. {end}")
+    return _card("Refinement", _table(["round", "cells", "unknowns", "estimated error", "largest stress", "place",
+                                       *([] if goal is None else ["goal", "its error"])],
+                                      rows, (0, 1, 2, 3, 4, 6, 7)) + f"<p class=dim>{end}</p>")
 
 
 def _deviation(r: Mapping[str, Any]) -> str:

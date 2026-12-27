@@ -121,7 +121,7 @@ from __future__ import annotations
 
 import hashlib
 import re
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any
@@ -162,8 +162,10 @@ from toporlogy.core.material_data import ENGINEERING_MATERIALS, PROPERTY_UNITS
 from toporlogy.core.properties import PiecewiseLinear, PropertyFunction
 from toporlogy.core.viscoplastic import PhysicalJ2
 from toporlogy.fem.mechanisms import SolveResidualError
+from toporlogy.fem.mesh import goals
 from toporlogy.fem.mesh.cad import SHAPES, CadSolid, cad_mesh, cad_solid
 from toporlogy.fem.mesh.files import read_mesh, renamed
+from toporlogy.fem.mesh.goals import Goal
 from toporlogy.fem.mesh.heat_model import HeatModel, HeatSolution
 from toporlogy.fem.mesh.kernels import NEARLY_CONSTANT_VOLUME, DegenerateElementError, InvertedElementError
 from toporlogy.fem.mesh.mesh import MIDDLE, Mesh, box, bubbled, rectangle
@@ -179,8 +181,8 @@ from toporlogy.optimization import calibration
 from toporlogy.optimization.material_cards import load_material_card
 from toporlogy.optimization.strength import CRITERIA
 
-__all__ = ["Analysis", "ANALYSIS_KEYS", "LIMITS", "MODES", "RESULTS", "SECTIONS", "TABLES", "MeshProblem", "place_text",
-           "read_analysis", "select", "support_name"]
+__all__ = ["Analysis", "ANALYSIS_KEYS", "GOALS", "LIMITS", "MODES", "RESULTS", "SECTIONS", "TABLES", "MeshProblem",
+           "place_text", "read_analysis", "select", "support_name"]
 
 _L, _P = "length", "force/length^2"
 
@@ -330,7 +332,7 @@ _MATERIAL = _table(_p("E", None, OfTemperature(), _P), _p("nu", None, Number(abo
 _STRENGTH = _table(_p("tension", None, POSITIVE, _P), _p("compression", None, POSITIVE, _P), _p("basis", None, _TEXT))
 _POINT = _table(_p("where"), _p("at", None, _VECTOR, _L), _p("rigid", True, bool))
 _SOLVE = _table(_p("method", "auto", Word(("auto", "direct", "iterative"))), _p("error", None, _SHARE),
-                _p("peak", None, _SHARE), _p("rounds", 12, _COUNT),
+                _p("peak", None, _SHARE), _p("goal", None), _p("rounds", 12, _COUNT),
                 _p("max_cells", 200_000, Number(least=1, whole=True)), _p("dilatation", "auto", Word(DILATATIONS)))
 _COURSE = _table(_p("ramp", None, POSITIVE), _p("hold", None, bool), _p("table", None, Rows(Numbers(2))))
 _HISTORY = _table(_p("loads", None, Table(None, "course")), _p("step", ..., POSITIVE), _p("smallest", None, POSITIVE),
@@ -393,6 +395,15 @@ SECTIONS = {"mesh": _MESH, "material": _MATERIAL, "strength": _STRENGTH, "life c
 
 
 # ------------------------------------------------------------------------------------------------ reading
+GOALS = {
+    "displacement": _table(_p("displacement", ..., Word(COMPONENTS[1:])), _p("where"), _p("case", None, _TEXT)),
+    "reaction": _table(_p("reaction", ..., _TEXT), _p("along", ..., Word(COMPONENTS[1:])), _p("case", None, _TEXT)),
+    "point": _table(_p("point", ..., _TEXT), _p("motion", ..., Word(_MOTIONS)), _p("case", None, _TEXT)),
+    "stress": _table(_p("stress", ..., Word(STRESSES[5:11])), _p("region", None, _TEXT), _p("case", None, _TEXT)),
+}
+"""Numbers that a mesh can be made for (:mod:`toporlogy.fem.mesh.goals`)."""
+
+
 def _by_key(spec: Any, tables: Mapping[str, dict[str, Param]], path: str, errors: list[tuple[str, str]]
             ) -> dict[str, Any]:
     """An entry that is named by its first key, ``{stress: von_mises, …}``. In ``{line: …, stress: along}`` the stress
@@ -686,8 +697,12 @@ class Analysis:
                 for i, q in enumerate(s[key]):
                     step = f"{key}.{i}"
                     self._asks(m, q)
+            if s["solve"]["goal"] is not None:
+                self.goal(m)
         except (InvertedElementError, DegenerateElementError) as e:
             raise ConfigError(str(e), "part" if len(self.parts) == 1 else "parts") from e
+        except ConfigError:
+            raise
         except (ValueError, SolveResidualError) as e:
             raise ConfigError(str(e), step) from e
         return m
@@ -874,6 +889,21 @@ class Analysis:
         if q["kind"] == "reaction" and q["reaction"] not in known:
             raise ModelError(f"no support {q['reaction']!r}{suggest(q['reaction'], known)}; there are "
                              f"{', '.join(known) or 'none'}")
+
+    def goal(self, m: ElasticModel) -> Goal:
+        """``solve.goal`` on a mesh."""
+        q = self.spec["solve"]["goal"]
+        try:
+            if q["kind"] == "displacement":
+                got = goals.mean_displacement(m, select(m, q["where"], True), q["displacement"], q["case"])
+                return replace(got, name=f"mean displacement {q['displacement']} of {place_text(q['where'])}")
+            if q["kind"] == "reaction":
+                return goals.force_of_support(m, q["reaction"], q["along"], q["case"])
+            if q["kind"] == "point":
+                return goals.motion_of_point(m, q["point"], q["motion"], q["case"])
+            return goals.mean_stress(m, q["stress"][0], q["stress"][1], q["region"], q["case"])
+        except (ModelError, ValueError) as e:
+            raise ConfigError(str(e), "solve.goal") from e
 
     def _support(self, m: ElasticModel, c: dict[str, Any], i: int) -> None:
         kind = c["type"]
@@ -1442,6 +1472,8 @@ def _rest(raw: Mapping[str, Any], a: Analysis, errors: list[tuple[str, str]], co
         errors.append(("solve.error", "refines for stresses and needs loads"))
     if out["solve"].get("peak") is not None and out["solve"].get("error") is None:
         errors.append(("solve.peak", "needs solve.error as well"))
+    if out["solve"].get("goal") is not None:
+        out["solve"]["goal"] = _read_goal(out, cases, places, errors)
     both = [*cases, *out["combinations"]]
     out["modes_under"] = None
     if isinstance(raw.get("modes"), Mapping):
@@ -1499,6 +1531,24 @@ def _rest(raw: Mapping[str, Any], a: Analysis, errors: list[tuple[str, str]], co
                                + suggest(str(q.get("point")), list(out["points"]))))
     out["output"] = read_mapping(raw.get("output") or {}, _OUTPUT, "output", errors)
     return out
+
+
+def _read_goal(out: Mapping[str, Any], cases: list[str], places: Callable[..., dict[str, Any]],
+               errors: list[tuple[str, str]]) -> dict[str, Any] | None:
+    """``solve.goal``: the number that the mesh is refined for."""
+    at, before = "solve.goal", len(errors)
+    q = _by_key(out["solve"]["goal"], GOALS, at, errors)
+    if not q or len(errors) > before:
+        return None
+    if out["solve"].get("error") is None:
+        errors.append((at, "needs solve.error: the wanted relative error of this number"))
+    if out["solve"].get("peak") is not None:
+        errors.append((at, "one of goal and peak: the mesh is refined for a mean or for the largest stress"))
+    if q["case"] is not None and q["case"] not in cases:
+        errors.append((f"{at}.case", f'no load case "{q["case"]}"{suggest(q["case"], cases)}'))
+    if q["kind"] == "point" and q["point"] not in out["points"]:
+        errors.append((f"{at}.point", f'no point "{q["point"]}"{suggest(q["point"], list(out["points"]))}'))
+    return places(q, at)
 
 
 def _asked(v: Mapping[str, Any], key: str, path: str, out: Mapping[str, Any], names: list[str], bolts: list[Any]
@@ -1829,9 +1879,10 @@ def _read_history(raw: Mapping[str, Any], out: dict[str, Any], cases: list[str],
     if out["buckling"]:
         errors.append(("buckling", "starts from a linear solution; a history says by itself whether its states are "
                        "stable"))
-    for k in ("error", "peak"):
+    for k in ("goal", "peak"):
         if out["solve"].get(k) is not None:
-            errors.append((f"solve.{k}", "the mesh is refined for linear calculations only"))
+            errors.append((f"solve.{k}", "is for linear calculations; a history refines for the error of its states, "
+                           "solve.error"))
     if out["solve"].get("method") == "iterative":
         errors.append(("solve.method", "a history is solved directly"))
     large = bool(h.get("large"))

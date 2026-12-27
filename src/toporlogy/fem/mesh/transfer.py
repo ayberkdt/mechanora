@@ -41,9 +41,8 @@ What this is not: a remeshing of a strongly distorted part. The gradients still 
 """
 from __future__ import annotations
 
-import math
 from collections.abc import Mapping
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from typing import Any
 
 import numpy as np
@@ -54,7 +53,7 @@ from toporlogy.fem.mesh.history import follower_loads
 from toporlogy.fem.mesh.locate import inverse_map, locate
 from toporlogy.fem.mesh.mesh import Mesh
 from toporlogy.fem.mesh.model import ModelError
-from toporlogy.fem.mesh.part_history import PartHistory, same_laws
+from toporlogy.fem.mesh.part_history import PartHistory, PartState, same_laws
 from toporlogy.fem.mesh.reference import get
 from toporlogy.references import cite
 
@@ -71,7 +70,7 @@ class Transferred:
     nodes and points that lay outside every old cell (a curved edge) and took the values of the nearest one;
     ``residual``: imbalance of the moved state over the largest forces; ``moved``: largest change of a displacement
     while it settled, over the largest displacement; ``stored`` and ``plastic`` (∫ p dV, None without a plastic strain):
-    before and after; ``dissipated``: by the settling, and before it."""
+    before and after; ``dissipated``: by the settling, and before it; ``state``: the settled one."""
 
     cells: tuple[int, int]
     beside: int
@@ -80,6 +79,7 @@ class Transferred:
     stored: tuple[float, float]
     plastic: tuple[float, float] | None
     dissipated: tuple[float, float]
+    state: PartState = field(repr=False)
 
     def __str__(self) -> str:
         a, b = self.stored
@@ -292,18 +292,14 @@ def transfer_state(old: PartHistory, new: PartHistory, tol: float = 1e-10, max_i
     hp.store.restore(state)
     out_of_balance = _imbalance(new, asked, t)
     r = hp.step(TimeStep(t, 0.0), start="tangent", tol=tol, max_iter=max_iter, energy=True, **asked)
-    e = r.diagnostics.get("energy")
-    stored = math.nan if e is None else hp.integrate(e) + (
-        0.0 if hp.added is None else 0.5 * float(hp.u @ (hp.added @ hp.u)))
-    gone = hp.integrate(r.diagnostics["dissipation"]) if "dissipation" in r.diagnostics else 0.0
     assert r.load is not None and r.reactions is not None
     new.log = [dict(q) for q in old.log]
-    new.sums = replace(old.sums, f=r.load.copy(), rest=r.reactions.copy(), u=r.u.copy(),
-                       dissipated=old.sums.dissipated + gone)
+    new.sums = replace(old.sums, f=r.load.copy(), rest=r.reactions.copy(), u=r.u.copy())
     if "free_strain" in asked:
         new.sums.free, new.sums.stress = np.array(asked["free_strain"]), new.normal_stresses(r)
+    work = new._account(r, asked.get("free_strain"))                  # no motion: only what the settling dissipated
     top, a, b = float(np.abs(old.hp.u).max()), _plastic(old), _plastic(new)
     return Transferred((old.hp.ne, hp.ne), beside + more, out_of_balance / (new.sums.forces or 1.0),
                        float(np.abs(r.u - u)[:new.model.n].max()) / top if top > 0.0 else 0.0,
-                       (float(old.log[-1]["stored"]), stored), None if a is None or b is None else (a, b),
-                       (gone, old.sums.dissipated))
+                       (float(old.log[-1]["stored"]), work["stored"]), None if a is None or b is None else (a, b),
+                       (work["dissipated"] - old.sums.dissipated, old.sums.dissipated), new._state(t, r, work))

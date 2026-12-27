@@ -37,6 +37,7 @@ from toporlogy.fem.mesh import kernels as kn
 from toporlogy.fem.mesh.mesh import Mesh
 from toporlogy.fem.mesh.problem import Dirichlet, HeatProblem
 from toporlogy.fem.mesh.quadrature import rule
+from toporlogy.references import cite
 
 __all__ = ["cell_areas", "cell_gradients", "newest_vertex_labelling", "Refinement", "refine", "refine_uniform",
            "residual_indicators", "zz_indicators", "dorfler_mark", "free_dofs", "AdaptiveLevel", "AdaptiveResult",
@@ -199,6 +200,7 @@ def zz_indicators(mesh: Mesh, u: np.ndarray, kappa: Any = 1.0) -> np.ndarray:
     return kap * A / 3.0 * np.einsum("eij,eij->e", mids, mids)
 
 
+@cite("doerfler_1996", note="cells that hold a fixed part of the squared error")
 def dorfler_mark(eta2: np.ndarray, theta: float) -> np.ndarray:
     """Cell numbers (ascending) of the smallest set M with ``Σ_M η_T² ≥ θ Σ η_T²``.
 
