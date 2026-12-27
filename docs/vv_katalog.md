@@ -207,6 +207,10 @@ Durumlar: **SUPPORTED** hızlı pakette bir referansa ya da sonlu farka karşı 
 | tearing_of_a_bar | analytic | test_state_transfer.py::test_lp4_a_crack_band_keeps_the_work | work of tearing a bar on three meshes | fracture energy times area | 0.5 % (measured 0.22 %) | fast | code verification |
 | goal_of_a_part | internal_oracle | test_goals_degrees_histories.py::test_gq3_the_mesh_for_a_number | displacement, force of a support and motion of a point on meshes made for them to 0.1 % | the same goals to 2e-5 | 0.15 % (measured 0.10 %) | fast | code verification |
 | history_on_its_own_mesh | internal_oracle | test_goals_degrees_histories.py::test_ha3_refined_on_the_way | stress and strain of notched bars pulled beyond yield and released, meshes made on the way | a mesh about 25 times finer | 4.2 % (measured 4.0 %) | fast | code verification |
+| thin_plate_sweep | analytic | test_thin_cells.py::test_tc2_supported_plate_from_10_to_1000 | deflection of a supported square plate of 1/10 to 1/1000, thin H8 cells | double series with shear | 3 % (measured 0.9 %) | fast | code verification |
+| thin_shells | published | test_thin_cells.py::test_tc3_published_shells | roof, hemisphere with a hole, twisted beam, pinched cylinder with thin H8 cells | MacNeal and Harder 1985 and later corrections | 1 %; cylinder 3 % (measured 0.5 %; 1.2 %) | fast | code verification |
+| thin_panel_calculix | external_solver | test_thin_cells.py::test_tc4_a_panel_with_a_hole_in_calculix | displacements of a bent and twisted panel with a hole | CalculiX, C3D10 | 2 % (measured 0.8 %) | fast | code verification |
+| channel_that_twists | analytic | test_thin_cells.py::test_tc10_a_channel_buckles_by_twisting | buckling of a channel by bending and by twisting | Vlasov's equations of thin-walled bars | 3 % (measured 1.5 %) | fast | code verification |
 
 `validation` düzeyindeki satırlar yayımlanmış deneylerle karşılaştırmadır; bir satır yalnız kendi niceliği ve malzemesi için konuşur, kütüphaneyi valide etmez. Öbür satırlar code/solution verification. Aynı yazarın ikinci uygulaması (`independent_same_author`) dış ekip doğrulaması sayılmaz.
 

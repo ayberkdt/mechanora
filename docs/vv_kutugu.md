@@ -2,7 +2,7 @@
 
 `tests/toporlogy/test_catalog_ledger.py` bu kütüğü toplanan testlerle karşılaştırır: her xfail strict (XPASS koşuyu kırar), kütük toplanan strict xfail listesiyle ve test kaynaklarındaki atlama noktalarıyla birebir aynı. Beklenen başarısızlık PASS sayılmaz; atlanan bir arka ucun testi NOT VERIFIED'dır. Yeniden üretim: `python tests/toporlogy/test_catalog_ledger.py --write`.
 
-Toplam 216 strict xfail (35 tanesi yavaş pakette), 69 atlama noktası.
+Toplam 223 strict xfail (35 tanesi yavaş pakette), 70 atlama noktası.
 
 Risk düzeyleri: **low** ölçüt ya da kontrolün kendisi; kod sonucu başka testle doğrulanmış; **medium** açıklanmamış sayısal fark ya da referans yeniden üretilemiyor; **high** kullanıcıya görünen sessiz kabul (yanlış sonuç üretebilir).
 
@@ -226,6 +226,13 @@ Risk düzeyleri: **low** ölçüt ya da kontrolün kendisi; kod sonucu başka te
 | `test_goals_degrees_histories.py::test_ha1_the_error_beyond_yield[plane strain-back]` | pre-registered check failed (limit) | history_error, T6, düzlem şekil değiştirme | Yük geri alındıktan sonra kaba ağda tahmin gerçek hatanın 0,50'si; kayıtlı sınır 0,6 | medium | incelme bütün durumlara bakıp en kötüsünü alıyor; yalnız son durumu soran biri hatayı yarı yarıya az görür, raporda her durumun hatası yazılı | docs/foundations/prereg/FD_C06_goals_degrees_histories.md | — |
 | `test_goals_degrees_histories.py::test_ha1_the_stress_alone_says_too_little[large strains]` | pre-registered expectation wrong | estimate_error, FiniteJ2Hencky | Büyük şekil değiştirmede akma yaygın; yalnız gerilmeye bakan tahmin de 0,9 çıkıyor | low | beklenti yanlıştı; kullanılan tahmin sınır içinde | docs/foundations/prereg/FD_C06_goals_degrees_histories.md | — |
 | `test_goals_degrees_histories.py::test_ha2_refined_from_the_start[plane strain]` | pre-registered check failed (limit) | refine_history, T6, düzlem şekil değiştirme | Yüzde 3 istenince gerçek hata yüzde 4,27; kayıtlı sınır 4,2 | low | tahmin bir üst sınır değil; belge ve rapor böyle söylüyor | docs/foundations/prereg/FD_C06_goals_degrees_histories.md | — |
+| `test_thin_cells.py::test_tc1_forces_of_any_constant_stress` | pre-registered expectation wrong | ThinCells, H8 | Düzleminde çarpık hücrede duvara dik sabit gerilmenin düğüm kuvvetleri üçte bire kadar yanlış | low | ince duvarda böyle bir gerilme tek başına oluşmaz; düzlemdeki sabit gerilme 1e-15 | docs/foundations/prereg/FD_C04_thin_cells.md | — |
+| `test_thin_cells.py::test_tc1_warped_cells_at_sixteen` | pre-registered check failed (limit) | ThinCells, H8 | Burulmuş ve kalınlaşan duvarda sabit gerilme 16 hücreyle %1,5; kayıtlı sınır %0,5 | low | hata hücre boyunun karesiyle düşüyor | docs/foundations/prereg/FD_C04_thin_cells.md | — |
+| `test_thin_cells.py::test_tc2_cantilever_from_10_to_1000[0.3-in]` | pre-registered check failed (limit) | ThinCells, H8 | Bir kenarı ötekinin dört katı olan uzun hücreler düzlemlerinde %26 katı; kayıtlı sınır %10 | medium | `crooked_thin_cells` uyarısı duvara eğik hücreleri söylüyor, düzlem içi çarpıklığı söylemiyor | docs/foundations/prereg/FD_C04_thin_cells.md | — |
+| `test_thin_cells.py::test_tc5_estimated_error[8]` | pre-registered check failed (limit) | estimate_error, ince H8 | Tahmin gerçek hatanın 1,47 katı; kayıtlı sınır 1,25 | low | fazla tahmin; ince ağda 1,15 | docs/foundations/prereg/FD_C04_thin_cells.md | — |
+| `test_thin_cells.py::test_tc5_estimated_error[16]` | pre-registered check failed (limit) | estimate_error, ince H8 | Tahmin gerçek hatanın 1,27 katı; kayıtlı sınır 1,25 | low | fazla tahmin; ince ağda 1,15 | docs/foundations/prereg/FD_C04_thin_cells.md | — |
+| `test_thin_cells.py::test_tc6_a_temperature_across_the_wall[1000]` | pre-registered check failed (limit) | ThinCells, H8 | 1/1000 incelikte serbest plakada yuvarlama gerilmesi E α ΔT'nin 6,5e-5'i; kayıtlı sınır 1e-6 | low | yuvarlama inceliğin karesiyle büyüyor; sonucu etkilemiyor | docs/foundations/prereg/FD_C04_thin_cells.md | — |
+| `test_thin_cells.py::test_tc9_more_layers_come_nearer_to_the_series` | pre-registered expectation wrong | ThinCells, H8 | Kalın plakada katman sayısı seriye yaklaştırmıyor: katı çözümün kendisi seriden %0,9 ayrı | low | beklenti yanlıştı; T10 katı ile %0,6 içinde | docs/foundations/prereg/FD_C04_thin_cells.md | — |
 
 ## 2. Atlama noktaları
 
@@ -300,3 +307,4 @@ Risk düzeyleri: **low** ölçüt ya da kontrolün kendisi; kod sonucu başka te
 | test_matrix_free.py | `pytest.skip("peak memory cannot be read on this platform")` | /proc (Linux) | MF5: en büyük bellek, matrisli ve matrissiz | NOT VERIFIED |
 | test_assumptions.py | `pytest.importorskip("ykn")` | ykn | YKN'nin sözleşmeleri, kaynakları ve kuramları okuması; yedi fonksiyonun kuramdan türetilmesi | NOT VERIFIED |
 | test_state_transfer.py | `@pytest.mark.skipif(CCX is None, reason="CalculiX (ccx) not installed")` | calculix | LP1: boyun veren şerit CalculiX yanında | NOT VERIFIED |
+| test_thin_cells.py | `@pytest.mark.skipif(CCX is None, reason="CalculiX (ccx) not installed")` | CalculiX (ccx) | TC4: delikli panel, C3D10 hücreleriyle karşılaştırma | NOT VERIFIED |

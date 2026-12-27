@@ -2581,6 +2581,50 @@
    "runtime": "fast",
    "validation": "code verification",
    "note": ""
+  },
+  {
+   "id": "thin_plate_sweep",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_thin_cells.py::test_tc2_supported_plate_from_10_to_1000",
+   "quantity": "deflection of a supported square plate of 1/10 to 1/1000, thin H8 cells",
+   "reference": "double series with shear",
+   "tolerance": "3 % (measured 0.9 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "thin_shells",
+   "kind": "published",
+   "test": "tests/toporlogy/test_thin_cells.py::test_tc3_published_shells",
+   "quantity": "roof, hemisphere with a hole, twisted beam, pinched cylinder with thin H8 cells",
+   "reference": "MacNeal and Harder 1985 and later corrections",
+   "tolerance": "1 %; cylinder 3 % (measured 0.5 %; 1.2 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "thin_panel_calculix",
+   "kind": "external_solver",
+   "test": "tests/toporlogy/test_thin_cells.py::test_tc4_a_panel_with_a_hole_in_calculix",
+   "quantity": "displacements of a bent and twisted panel with a hole",
+   "reference": "CalculiX, C3D10",
+   "tolerance": "2 % (measured 0.8 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "channel_that_twists",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_thin_cells.py::test_tc10_a_channel_buckles_by_twisting",
+   "quantity": "buckling of a channel by bending and by twisting",
+   "reference": "Vlasov's equations of thin-walled bars",
+   "tolerance": "3 % (measured 1.5 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
   }
  ],
  "materials": [

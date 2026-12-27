@@ -131,7 +131,7 @@ import yaml
 
 from toporlogy.configuration import units as units_module
 from toporlogy.configuration.assumptions import OF_AN_ANALYSIS
-from toporlogy.configuration.drawings import POSITIVE, SIDES, read_mapping, read_outline, typed
+from toporlogy.configuration.drawings import POSITIVE, SIDES, line_of, read_mapping, read_outline, typed
 from toporlogy.configuration.drawings import param as _p
 from toporlogy.configuration.drawings import param_table as _table
 from toporlogy.configuration.fatigue_section import BLOCK, LIFE_CURVE, PROGRAMME, read_curve, read_programmes
@@ -176,6 +176,7 @@ from toporlogy.fem.mesh.part_history import Beyond, Course, PartHistory
 from toporlogy.fem.mesh.planar import MeshingError, SizeField, TooManyCells, mesh_outline
 from toporlogy.fem.mesh.sections import layer_of, points_through
 from toporlogy.fem.mesh.solid import SweepLayer, extrude, joined, revolve
+from toporlogy.fem.mesh.wall import wall_along
 from toporlogy.fem.mesh.stuffing import tetrahedra
 from toporlogy.optimization import calibration
 from toporlogy.optimization.material_cards import load_material_card
@@ -243,6 +244,8 @@ TABLES: dict[str, dict[str, dict[str, Param]]] = {
         "drawing": SIDES,
         "extruded": {**SIDES, **_table(_p("height", None, POSITIVE, _L), _p("n", 1, _COUNT), _p("layers", None, list),
                                        _p("start", 0.0, _ANY, _L))},
+        "wall": _table(_p("line"), _p("thickness", ..., POSITIVE, _L), _p("through", 1, _COUNT),
+                       _p("height", ..., POSITIVE, _L), _p("n", None, _COUNT), _p("start", 0.0, _ANY, _L)),
         "revolved": {**SIDES, **_table(_p("angle", 360.0, Number(above=0.0, most=360.0)), _p("n", 24, _COUNT))},
         "solid": _table(_p("shapes"), _p("faces", None, Table(None, "shape")),
                         _p("bounds", None, Rows(Numbers(3), 2), _L), _p("sharp", 40.0, Number(above=0.0, below=180.0))),
@@ -428,6 +431,7 @@ class _Part:
     spec: dict[str, Any]
     mesh: dict[str, Any]
     outline: dr.Outline | None = None
+    line: list[dr.Side] = field(default_factory=list)                      # the middle of a wall
     shape: Any = None
     faces: dict[str, Any] = field(default_factory=dict)
     file: Mesh | None = None
@@ -445,7 +449,7 @@ class _Part:
     @property
     def free(self) -> bool:
         """Cells of one size only."""
-        return self.spec["type"] == "solid" and self.source is None
+        return self.spec["type"] == "wall" or (self.spec["type"] == "solid" and self.source is None)
 
     @property
     def path(self) -> str:
@@ -474,6 +478,9 @@ class _Part:
                 return 0.0
             X = lo + (np.indices((24, 24, 24)).reshape(3, -1).T + 0.5) / 24.0 * (hi - lo)
             return 13.0 * float(np.prod((hi - lo) / h)) * float(np.mean(np.asarray(self.shape.sdf(X)) < 0.0))
+        if self.line:
+            along = sum(max(v.length / h, np.degrees(v.sweep) / (self.mesh["arc"] or 15.0), 1.0) for v in self.line)
+            return along * s["through"] * (s["n"] or max(s["height"] / h, 1.0)) * (1.0 if element == "H8" else 6.0)
         assert self.outline is not None
         return self.outline.area / h ** 2 * (1.8 if element in ("Q4", "Q9", "H8") else 2.2) * self._swept
 
@@ -494,7 +501,7 @@ class _Part:
         own = m["size"]
         if isinstance(size, SizeField):
             if self.free:
-                raise TypeError("tetrahedra of free shapes have one size")
+                raise TypeError("tetrahedra of free shapes and walls have one size")
             h: Any = lambda X: np.minimum(size(X), own)
         else:
             h = min(float(size), own)
@@ -505,8 +512,13 @@ class _Part:
                 raise TooManyCells(most, "larger cells help")
             return tetrahedra(self.shape, h, element, named=self.faces or None, sharp=s["sharp"],
                               bounds=None if s["bounds"] is None else tuple(s["bounds"]))
-        assert self.outline is not None
         plane = {"T10": "T6", "T4": "T3", "H8": "Q4"}.get(element, element)
+        if self.line:
+            if self.expected_cells(h) > most:
+                raise TooManyCells(most, "larger cells help")
+            strip = wall_along(self.line, s["thickness"], h, s["through"], plane, m["arc"] or 15.0)
+            return extrude(strip, s["height"], s["n"] or max(1, int(np.ceil(s["height"] / h - 1e-9))), s["start"])
+        assert self.outline is not None
         flat = mesh_outline(self.outline, h, plane, near=m["near"], growth=m["growth"], arc=m["arc"],
                             layers=m["layers"], min_angle=m["min_angle"], most=most / self._swept)
         if kind == "drawing":
@@ -517,7 +529,6 @@ class _Part:
             return extrude(flat, [SweepLayer(v["height"], v["n"], None if v["regions"] is None else
                                              tuple(v["regions"])) for v in s["layers"]], start=s["start"])
         return extrude(flat, s["height"], s["n"], s["start"])
-
 
     def _by_gmsh(self, h: Any, sizes: SizeField | None, most: float) -> Mesh:
         """Tetrahedra by gmsh, with the names of the file on the faces."""
@@ -652,8 +663,9 @@ class Analysis:
     def _thin(self, mesh: Mesh) -> bool | list[str]:
         """Which regions have cells that bend like shells: those of the parts with ``mesh.thin``."""
         thin = [p.name for p in self.parts if p.mesh["thin"]]
-        return bool(thin) if len(self.parts) == 1 else [
-            r for r in mesh.regions if any(r == k or r.startswith(f"{k}.") for k in thin)]
+        if len(self.parts) == 1 or not thin:
+            return bool(thin)
+        return [r for r in mesh.regions if any(r == k or r.startswith(f"{k}.") for k in thin)]
 
     def setup(self, mesh: Mesh, drawn: Mesh | None = None, dry: bool = False) -> ElasticModel:
         """The model on a mesh: materials, supports, connections, loads. ``drawn``: the mesh before a deviation of the
@@ -1214,7 +1226,7 @@ def _prepare(p: _Part, path: str, folder: Path, errors: list[tuple[str, str]], c
     if m["element"] not in allowed:
         errors.append(("mesh.element", f"{m['element']} is not possible for {kind}; there are {', '.join(allowed)}"))
     if m["thin"] and m["element"] != "H8":
-        errors.append(("mesh.thin", "is for H8 cells, which box, extruded and revolved parts can have"))
+        errors.append(("mesh.thin", "is for H8 cells, which box, extruded, wall and revolved parts can have"))
     if kind in ("rectangle", "box"):
         return
     if m["size"] is None and not any(at.endswith("mesh.size") for at, _ in errors):
@@ -1246,6 +1258,14 @@ def _prepare(p: _Part, path: str, folder: Path, errors: list[tuple[str, str]], c
             _for_gmsh(p, shapes, path, errors)
         elif m["near"] and not p.name:
             errors.append(("mesh.near", "the cells of a free solid have one size; with program: gmsh they need not"))
+        return
+    if kind == "wall":
+        p.line = line_of(s["line"], join(path, "line"), errors)
+        if p.line and m["size"]:
+            try:
+                wall_along(p.line, s["thickness"], m["size"], s["through"], "Q4", m["arc"] or 15.0)
+            except ValueError as e:
+                errors.append((join(path, "line"), str(e)))
         return
     p.outline = read_outline(s, path, errors)
     if kind == "extruded":

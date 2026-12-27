@@ -26,13 +26,48 @@ Task C04 of the [foundation plan](../../foundation_plan/AUDIT.md) (gate G2). Bas
 | TC6 | four frequencies of a supported plate; buckling of a clamped strip; 1/30 and 1/1000 | 2.5 %; 1 % | 20 cells: the fourth shape has two half waves each way, (π/20)²/… ≈ 2 % |
 | TC6 | temperature that changes across the wall, free and held, at the points and at the faces | 1e-9 of E α ΔT times the ratio | exact; rounding grows with the ratio |
 | TC7 | first terms of large displacements of a clamped strip and a strut, against T10 | 3 % | two discretisations |
-| TC8 | thin cells beside ordinary ones, constant stress; a clamped panel from a file against a series; the same with ordinary cells is warned about; refusals | 1e-9; 2 % | — ° |
+| TC8 | thin cells beside ordinary ones, constant stress; a clamped panel from a file against a series; the same with ordinary cells is warned about; refusals | 1e-9; 2 % | exact with parallel faces; the coefficient of the series has three digits |
 | TC9 | plate of 1/10, one, two and three layers | 0.985 to 0.995 with one; nearer to one with three | constant shear in a cell |
-
-° A constant stress is exact with parallel faces; the series coefficient has three digits.
 
 **Falsifiers.** A seventh motion without energy, or a negative one. A trend with the thickness in TC2. TC4 beyond 5 %.
 
 **What the tests can show.** Closed forms, published values, one other program. Not a measurement.
 
-**Not here.** Histories with thin cells (yielding, large displacements): the added strains need an answer of the law there. Shells that meet at an angle share an edge of solid cells, as in T10. Layers of different materials come with [L02].
+**Not here.** Histories with thin cells (yielding, large displacements): the added strains need an answer of the law there. Shells that meet at an angle share an edge of solid cells, as in T10. Layers of different materials come with L02.
+
+## Result
+
+First run (`docs/olcumler/fd_c04_ilk_kosu.txt`): 19 passed, 8 failed. (The reason of TC8 stood under the table; it was put into its cell after the run.)
+
+**A fault that none of the registered checks saw.** A thin-walled channel, tried on a file after the first run, buckled by twisting at 3.1 times its load, a seventh of the true factor. The stiffness that a stress adds had been taken with the strains of ordinary H8 cells. When a wall turns, its small stresses across and through the wall do work on the square of the turn, and only with the strains of the cells themselves do these parts take each other away. All registered cases were flat walls under a stress in their plane, where both are the same. Corrected (`ThinCells.prestress`); TC10 below compares with the theory of thin-walled bars and checks the added stiffness against the quadratic strain for any displacements.
+
+**The way through the wall.** It was the thinnest direction of each cell, and wrong for cells as wide as thick (TC2 at 1/10, 0.85 to 0.88 across). Now it is the shortest way through the cells from surface to surface.
+
+**Faults of tests.** TC1: the smallest stiffness of a cell of ratio 1/50 is 1e-9 of the largest and was compared with 1e-7; now with the six motions, which are 1e6 times smaller. TC1: the constant strain was asked for with displacements on the whole rim, which is nearly every node of a wall; now the forces of the constant stress are applied. TC5: the true error was taken at the points at which the stress is best.
+
+| ID | Measured | Verdict |
+|---|---|---|
+| TC1 | six motions; constant strains 1e-14; forces of a constant stress in the plane of the wall 1e-15 | met |
+| TC1 | a constant stress across the wall in crooked cells: up to a third of its force is wrong | **expectation wrong**, strict xfail. No load of a thin wall makes such a stress alone |
+| TC1 | warped and tapered: 30, 7.0, 1.5 % with 4, 8, 16 cells | falls fourfold; the 0.5 % **missed**, strict xfail |
+| TC2 | supported plate, 1/10 … 1/1000: 0.9913, 0.9985, 0.9994, 0.9994, 0.9995; crooked 0.9906, 0.9978, 0.9986, 0.9987, 0.9987; ordinary H8 0.80, 0.67, 0.24, 0.035, 0.003 | met, no trend |
+| TC2 | clamped plate, 1/30 … 1/1000: 1.0176, 1.0009, 0.9995, 0.9993 | met at 1/100 and beyond; at 1/30 the reference has no shear, which is 1.8 % there |
+| TC2 | cantilever, straight: across 0.9965 to 0.9989, in its plane 0.9965, moment 1.0000 to 1.0013; crooked: 0.9938 to 0.9944 and 1.000 | met |
+| TC2 | cantilever, crooked (one side of a cell four times the other), in its plane: 0.745 | **missed** (0.9), strict xfail |
+| TC3 | 32 cells: roof 0.9972, hemisphere 0.9984, twisted beam 0.9949 to 0.9975, pinched cylinder 0.9884 | met |
+| TC4 | 8 148 unknowns against 27 972 of CalculiX: 0.47, 0.48, 0.76 % apart | met |
+| TC5 | stress in the middle 0.9831 with 8 cells, 0.9958 with 16 | met |
+| TC5 | estimated over true error 1.47, 1.27, with 32 cells 1.15 | **missed** (1.25), strict xfail; too careful, and better with smaller cells |
+| TC6 | frequencies 0.3 % (1/30), 1.1 % (1/1000); buckling 1.0003 and 1.0018 | met |
+| TC6 | temperature: 1/10 6e-13; 1/1000 free 6.5e-5 of E α ΔT, held 1e-12 | 1/1000 free **missed**, strict xfail: rounding grows with the square of the ratio, not with the ratio. A solution by a direct method cannot do better, and a stress of 6e-5 does not matter |
+| TC7 | strip (0.000488, −0.1735) against (0.000486, −0.1707); strut (0.0772, 0.0535) against (0.0772, 0.0536) | met |
+| TC8 | constant stress through both kinds of cells 1e-10; panel from a file 0.3 % from the series, with ordinary cells a eleventh | met |
+| TC9 | one, two, three layers 0.9915, 0.9855, 0.9876 of the series | **expectation wrong**, strict xfail: a solid of T10 cells gives 0.9901, so the series, whose shear factor is 5/6, is the approximation here |
+| TC10 | after the first run: channel 40 × 60 × 2 × 800, load on the back of its web. Factors 11.98 (bends) and 22.60 (turns) against 12.16 and 22.46 of Vlasov's theory, with 4 248 unknowns; T10 12.02 and 21.82 with 60 417 | 1.5 and 0.6 % |
+| TC11 | after the first run: walls along lines | areas and circles exact |
+
+**A mesh with rows through the wall.** Quadrilaterals made of the triangles of a drawing have no direction through a thin wall; the same channel from a drawing had ten times the cells and was 2 to 8 % too stiff. New part `wall` (`fem/mesh/wall.py`): a middle line of straight, round or smooth pieces, a thickness, rows through it. Cells that lean are warned about.
+
+**Falsifiers.** None spoke: six motions, no trend with the thickness, TC4 below 1 %. The buckling fault shows what they were blind to.
+
+**State.** The plan asks for one consistent family of shells, a solid-shell with a table of benchmarks and that it works together with the shell that is there; for a sweep from 10 to 1000 without locking and 3 % on chosen quantities. All met for elastic parts. The four-node shell (`fem/laminated_shell.py`) stays for layered surfaces given by a formula; both are compared with the same references. Not verified by a measurement.

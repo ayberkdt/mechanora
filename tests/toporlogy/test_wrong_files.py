@@ -18,7 +18,7 @@ from toporlogy.configuration import analysis as A
 from toporlogy.configuration.analysis import read_analysis
 from toporlogy.configuration.analysis_reference import keys_text
 from toporlogy.configuration.calibration_file import read_calibration_file
-from toporlogy.configuration.drawings import OUTLINES, read_mapping
+from toporlogy.configuration.drawings import LINES, OUTLINES, read_mapping
 from toporlogy.configuration.registry import ConfigError
 from toporlogy.configuration.values import Number, Numbers, Rows, Table, Word, Words
 from toporlogy.core import drawing as dr
@@ -134,6 +134,22 @@ material: {card: ../foundations/materials2/al_6061_t6_handbook.yaml, rho: 2700 k
 supports: [{type: fixed, where: left}]
 loads: {pull: [{type: force, where: right, force: [100, 0, 0]}]}
 history: {loads: {pull: {ramp: 1}}, step: 0.5, report: {end: 1}}
+""",
+    "walls": """
+units: {length: mm, force: N}
+part:
+  type: wall
+  line: {type: polyline, points: [[0, 0], [40, 0], [40, 30]], names: [foot, web], radii: 5, corners: [a, bend, b]}
+  thickness: 2
+  through: 1
+  height: 60
+  n: 4
+  start: 5
+  mesh: {size: 15, element: H8, thin: true, arc: 45}
+material: {E: 70 GPa, nu: 0.33, yield: 100 MPa}
+supports: [{type: fixed, where: lower}]
+loads: [{type: pressure, where: web.left, value: 0.01}, {type: traction, where: end, value: [1, 0, 0]}]
+buckling: [{case: load, modes: 1}]
 """}
 DROP = object()
 VALUES = (None, 0, -1, 5, 1e300, math.nan, "text", "", "3 mm", "7 kg", [], [1], ["a", "b"], {}, {"a": 1}, True,
@@ -306,7 +322,7 @@ def test_wf5_ranges():
     """Every number, list and word in the tables: a value outside is refused at its own key."""
     tables = {**{f"{k}.{t}": v for k, rows in A.TABLES.items() for t, v in rows.items()}, **A.SECTIONS,
               **{f"limit.{k}": v for k, v in A.LIMITS.items()}, **{f"result.{k}": v for k, v in A.RESULTS.items()},
-              **{f"outline.{k}": v for k, v in OUTLINES.items()}}
+              **{f"outline.{k}": v for k, v in OUTLINES.items()}, **{f"line.{k}": v for k, v in LINES.items()}}
     seen = 0
     for name, table in tables.items():
         for key, p in table.items():
@@ -437,7 +453,7 @@ def test_wf8_command_line(tmp_path, capsys):
     assert main(["analyse", "--keys"]) == 0
     text = capsys.readouterr().out
     assert text.isascii()
-    for tables in (*A.TABLES.values(), A.SECTIONS, A.LIMITS, A.RESULTS, OUTLINES):
+    for tables in (*A.TABLES.values(), A.SECTIONS, A.LIMITS, A.RESULTS, OUTLINES, LINES):
         assert all(f"  {name}\n" in text and all(f"        {k}" in text for k in table) for name, table in tables.items())
     assert keys_text("tie").count("\n") < 12 and main(["analyse", "--keys", "wormhole"]) == 2
 
@@ -451,6 +467,8 @@ def test_wf9_how_many_cells(tmp_path):
             ({"type": "drawing", **plate}, "T3", 3), ({"type": "drawing", **plate}, "Q9", 3),
             ({"type": "extruded", "height": 6, "n": 3, **plate}, "T10", 5), ({"type": "extruded", "height": 6, "n": 3, **plate}, "H8", 5),
             ({"type": "extruded", "layers": [{"height": 1, "n": 2}, {"height": 2, "n": 3}], **plate}, "T4", 5),
+            ({"type": "wall", "line": [[0, 0], [40, 0], [40, 30]], "thickness": 2, "height": 50, "through": 2}, "H8", 4),
+            ({"type": "wall", "line": {"type": "circle", "centre": [0, 0], "radius": 20}, "thickness": 1, "height": 30}, "T10", 6),
             ({"type": "revolved", "n": 6, "angle": 90, "outline": {"type": "rectangle", "lo": [10, 0], "hi": [30, 20]}}, "T4", 4),
             ({"type": "solid", "shapes": block}, "T4", 2.5)):
         a = read_analysis({"part": part, "mesh": {"size": size, "element": element}, "material": {"E": 1.0, "nu": 0.3},

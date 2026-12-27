@@ -58,7 +58,7 @@ from toporlogy.fem.mesh.mortar import mortar_weights, nearest_on_facets
 from toporlogy.fem.mesh.iterative import modes_with_multigrid, solve_with_multigrid, solve_without_matrix
 from toporlogy.fem.mesh.problem import ElasticProblem, rigid_modes
 from toporlogy.fem.mesh.reference import get
-from toporlogy.fem.mesh.solid_shell import thickness_axis
+from toporlogy.fem.mesh.solid_shell import wall_axis
 from toporlogy.fem.structure import Unknowns, resultant
 from toporlogy.solvers.amg import IterationError
 from toporlogy.solvers.linear_system import common_report
@@ -296,7 +296,7 @@ class ElasticModel(OnMesh):
                 if name not in mesh.regions:
                     raise ModelError(f"thin: no region {name!r}; the mesh has {', '.join(mesh.regions) or 'none'}")
                 on[mesh.region(name)] = True
-        return np.where(on, thickness_axis(mesh.cell_points()), -1)
+        return np.where(on, wall_axis(mesh.cell_points(), mesh.cells), -1)
 
     def poisson(self) -> np.ndarray:
         """(cells,) Poisson's ratio of the cells where the plane does not give way: −1 in plane stress and for a

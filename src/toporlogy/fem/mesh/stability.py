@@ -131,7 +131,7 @@ def _added(solution: ModelSolution, case: str | None) -> _Added:
     g, s = m.problem.geom, solution.stress(name)
     w = g.dV * t
     size = m.mesh.ref.n_nodes * m.dim
-    G = m.problem.pattern.assemble_parts(kn.prestress_stiffness(g.dNdx[b], s[b], w[b])
+    G = m.problem.pattern.assemble_parts(m.problem.prestress(s[b], w[b], b)
                                          for b in kn.cell_blocks(m.mesh.n_cells, 8 * size * size))
     out = _Added(_grown(G, m.n_total))
     out.fixed = sp.csr_matrix(out.fixed + arms_stiffness(solution, c))

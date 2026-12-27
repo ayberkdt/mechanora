@@ -245,6 +245,9 @@ limits: [{stress: von_mises, upper: 240 MPa, safety: 1.2, where: fillet}, {displ
   with different strengths in tension and compression, stresses along a line through a wall or on a plane such as a layer or a joint, forces in a
   cut, the mean of a stress over a distance. At a corner that was drawn sharp no stress is finite: such a place is found and named,
   and a limit on it is not judged.
+- **Thin walls.** With `mesh: {thin: true}` flat cells bend like plates at any thickness and keep the faces of a solid, for
+  loads, bolts and parts beside them. The part `wall` makes profiles, tubes and curved shells from a middle line and a
+  thickness. A channel that buckles by twisting takes 4 000 unknowns instead of 60 000.
 - **How large may it be?** Parts with quadratic cells are solved without their matrix: three million unknowns in 3.2 GB
   and a minute and a half with one thread.
 - **How good is it?** The error is estimated from the difference between the stresses of the cells and a smooth stress,
@@ -261,7 +264,7 @@ limits: [{stress: von_mises, upper: 240 MPa, safety: 1.2, where: fillet}, {displ
   number above -1 and below 0.5`. `analyse FILE --check` stops after the mesh; `analyse --keys load` shows what a load
   can be.
 
-25 files to start from, among them six of NAFEMS benchmarks, and a table of every key:
+26 files to start from, among them six of NAFEMS benchmarks, and a table of every key:
 [`examples/analysis/`](examples/analysis/README.md). From Python: `toporlogy.fem.mesh`. What was built for this in
 which order, against which registered limits and with which misses: [`docs/foundation_plan/`](docs/foundation_plan/README.md).
 
@@ -979,7 +982,8 @@ Three categories are kept apart, as in 08 of the research plan:
   and a part that yields has none. Heat acts on faces that do not change in time. A stiffness that depends on the temperature is that of one
   state in one analysis, and not for histories. Large displacements not for bodies of revolution, bolts and heat.
   Buckling starts from a linear solution; a path beyond the limit load does not follow a branch. The estimated
-  error is no bound, and in a history it is that of the elastic part. Without gmsh free solids have cells of one
+  error is no bound; in a history it says nothing about the time steps. Thin cells (`mesh.thin`) are elastic, without a
+  history. Without gmsh free solids have cells of one
   size, and walls thinner than a cell get holes. No STEP file of another CAD program was tried. A bond that ends inside cells is known to one facet. Near ν = 0.5 the cells T3 and T4 miss most of the displacement; they are named and not
   replaced. No measured part and no measured rubber was compared, and `calibrate` has seen invented tests only.
 - **Independent references.** The second implementation in the tests has the same author, so it is not another

@@ -223,15 +223,19 @@ def _names(names: str | Sequence[str] | None, n: int, what: str) -> list[str]:
 
 
 def polygon(points: Sequence[Point], names: str | Sequence[str] | None = None, radii: float | Sequence[float] = 0.0,
-            corners: str | Sequence[str] | None = None) -> list[Side]:
+            corners: str | Sequence[str] | None = None, closed: bool = True) -> list[Side]:
     """Closed polygon; ``names[i]`` is the side from point i to point i + 1, ``radii[i]`` rounds the corner i and
-    ``corners[i]`` names that arc (default: no name)."""
+    ``corners[i]`` names that arc (default: no name). Not ``closed``: the line from the first point to the last one."""
     P = np.array([_pair(p) for p in points])
     n = len(P)
-    if n < 3:
-        raise DrawingError("a polygon needs three points")
+    if n < (3 if closed else 2):
+        raise DrawingError("a polygon needs three points" if closed else "a line needs two points")
+    if not closed and names is not None and not isinstance(names, str) and len(names) == n - 1:
+        names = [*names, ""]
     side_names, arc_names = _names(names, n, "polygon"), _names(corners, n, "corners")
-    r = np.broadcast_to(np.asarray(radii, float), (n,))
+    r = np.array(np.broadcast_to(np.asarray(radii, float), (n,)))
+    if not closed:
+        r[[0, -1]] = 0.0
     enter, leave, arcs = P.copy(), P.copy(), {}
     for i in np.flatnonzero(r).tolist():
         u, v = P[i - 1] - P[i], P[(i + 1) % n] - P[i]
@@ -245,7 +249,7 @@ def polygon(points: Sequence[Point], names: str | Sequence[str] | None = None, r
         turn = np.pi - 2.0 * half
         arcs[i] = (P[i] + r[i] / np.sin(half) * w, turn if u[0] * v[1] - u[1] * v[0] < 0.0 else -turn)
     out: list[Side] = []
-    for i in range(n):
+    for i in range(n if closed else n - 1):
         j = (i + 1) % n
         if (enter[j] - leave[i]) @ (P[j] - P[i]) < -1e-12 * np.sum((P[j] - P[i]) ** 2):
             raise DrawingError(f"the radii at the corners {i} and {j} do not fit on the side between them")
@@ -314,12 +318,13 @@ def slot(a: Point, b: Point, radius: float, name: str = "") -> list[Side]:
             Side(c[3], m[1], name, _pair(p), np.pi / 2), Side(m[1], c[0], name, _pair(p), np.pi / 2)]
 
 
-def path(start: Point, *moves: Mapping[str, Any]) -> list[Side]:
+def path(start: Point, *moves: Mapping[str, Any], closed: bool = True) -> list[Side]:
     """A closed boundary from ``start``: every move is ``{"to": point, "name": str}`` and for an arc one of ``"centre"``
     (with ``"clockwise": True`` for that way round), ``"through"`` (a point between) or ``"radius"`` (the shorter arc;
     positive: centre on the left). A piece of an ellipse has ``"centre"`` and ``"axes"``, the semi-axes along x and y
     (``"angle"``: degrees from there). A smooth curve has ``"spline"``, the points between, and if wanted the directions
-    ``"leave"`` and ``"arrive"`` at its ends. The last move must come back to ``start``; ``{"to": "start"}`` does."""
+    ``"leave"`` and ``"arrive"`` at its ends. The last move must come back to ``start``; ``{"to": "start"}`` does. Not
+    ``closed``: it may end anywhere."""
     out: list[Side] = []
     first = at = _pair(start)
     for k, m in enumerate(moves):
@@ -370,7 +375,7 @@ def path(start: Point, *moves: Mapping[str, Any]) -> list[Side]:
                 raise DrawingError(f"move {k}: a full circle in one move; use circle()")
             out.append(Side(at, to, name, _pair(c), turn))
         at = to
-    if at != first:
+    if closed and at != first:
         raise DrawingError(f"the boundary is not closed: it ends at {at} and began at {first}")
     return out
 

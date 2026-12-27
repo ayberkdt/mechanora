@@ -7,9 +7,9 @@ Kaynak `audit.json` ve `plan/06_BACKLOG/tasks.json`; yeniden üretim `python tes
 | Sınıf | Anlamı | Önce | Şimdi |
 |:---|:---|---:|---:|
 | MISSING | yok | 18 | 17 |
-| PARTIAL | bir bölümü var | 56 | 31 |
+| PARTIAL | bir bölümü var | 56 | 30 |
 | EXISTING_NOT_VERIFIED | var, bağımsız kanıtı yok | 0 | 0 |
-| EXISTING_VERIFIED | var ve bağımsız kanıtı var | 10 | 36 |
+| EXISTING_VERIFIED | var ve bağımsız kanıtı var | 10 | 37 |
 | NOT_APPLICABLE | bu depoya uygun değil | 0 | 0 |
 
 EXISTING_VERIFIED kapalı biçim, üretilmiş çözüm, yayımlanmış sayı ya da başka bir kodla karşılaştırma demektir; ölçümle doğrulama demek değildir.
@@ -20,13 +20,13 @@ EXISTING_VERIFIED kapalı biçim, üretilmiş çözüm, yayımlanmış sayı ya 
 |:---|:---|---:|:---|
 | G0 | denetim, ortak sözleşme, kıyas şeması | 3 / 3 | açık |
 | G1 | temel: eleman, çözücü, malzeme noktası, doğrusal parça | 8 / 8 | açık |
-| G2 | mekanik doğruluk: doğrusal olmama, burkulma, kabuk, yorulma ve kırılmanın başlangıcı | 20 / 24 | kapalı |
+| G2 | mekanik doğruluk: doğrusal olmama, burkulma, kabuk, yorulma ve kırılmanın başlangıcı | 21 / 24 | kapalı |
 | G3 | dinamik ve ölçek | 3 / 21 | kapalı |
 | G4 | akustik, aeroelastisite, ısı-yapı bağı | 0 / 15 | kapalı |
 | G5 | tasarım | 1 / 11 | kapalı |
 | G6 | tam doğrulama ve altı gösterim | 1 / 2 | kapalı |
 
-Önkoşulları bitmiş işler, planın sırasıyla: C04, F05, C07, M08, S06, S07, V05, V06, A01, H03.
+Önkoşulları bitmiş işler, planın sırasıyla: F05, L02, T06, C07, D01, M08, S06, S07, V05, V06, A01, H03.
 
 ## Denetimde koşulan iddialar
 
@@ -61,7 +61,7 @@ Sekiz paketten on iddianın testleri, denetlenen commit'te ve bütün bağımsı
 
 ## WP01 — Computational Mechanics Core
 
-2 PARTIAL, 6 EXISTING_VERIFIED.
+1 PARTIAL, 7 EXISTING_VERIFIED.
 
 ### C01 — Ortak model, field ve operatör sözleşmesi
 
@@ -102,13 +102,15 @@ G1 · **MISSING → EXISTING_VERIFIED** · önkoşul: C02
 
 ### C04 — Plaka/kabuk ve solid-shell eleman kalitesi
 
-G2 · **PARTIAL** · önkoşul: C02, M01
+G2 · **PARTIAL → EXISTING_VERIFIED** · önkoşul: C02, M01
 
-- **Var:** Katmanlı MITC4 kabuk (altı serbestlik, varsayılan zar alanı): Scordelis–Lo çatısı, delikli yarım küre ve burulmuş kiriş %0,5 içinde, pyfe3d ile karşılaştırma; düz yüzeyli kabuk; ızgarada Mindlin plakası; orta dönmeli doğrusal olmayan kabuk.
-- **Eksik:** katı-kabuk elemanı yok; sıkıştırılmış silindir ölçüldü ama kullanılmıyor (kaymaya esnek kabukta nokta yükün altında sınır yok); incelik taraması tek tabloda değil.
-- Kod: `fem/laminated_shell.py:LaminatedShell`, `fem/shell.py:FlatShell`, `fem/plate.py:MindlinPlate`, `fem/shell_nonlinear.py:NonlinearShell`
-- Test: `test_laminated_shell.py`, `test_shell.py`, `test_plate.py`, `test_shell_crosscheck.py`, `test_shell_nonlinear.py`
-- İddia: `laminated_shell`
+- **Var:** Katı-kabuk hücresi (kenar ortalarından kayma, köşelerden kalınlık şekil değiştirmesi, sekiz ek şekil değiştirme): gerilme, hata tahmini, titreşim, burkulma, sıcaklık, büyük yer değiştirmenin ilk terimleri; çizgi boyunca duvar ağı (`wall`); katmanlı MITC4 kabuk, düz yüzeyli kabuk, Mindlin plakası, orta dönmeli doğrusal olmayan kabuk.
+- **Eksik:** akma ve büyük yer değiştirme geçmişi ince hücrelerle çalışmıyor (reddediliyor); düzleminde çok çarpık uzun hücre %26 katı; ölçümle karşılaştırma yok.
+- **Bu programda:** İnce H8 hücreleri (`mesh: {thin: true}`): 1/10–1/1000 incelikte plaka seriden en çok %0,9 ayrılıyor ve incelikle değişmiyor (sıradan H8 1/1000'de %0,3'ünü veriyor); çatı, yarım küre, burulmuş kiriş %0,5, sıkıştırılmış silindir %1,2; CalculiX'e %0,8, üçte bir bilinmeyenle; U kesitli çubuğun eğilme ve burulma burkulması ince duvar kuramına %1,5 ve %0,6. Dört kayıtlı sınır kaçırıldı, iki beklenti yanlıştı. Deneme sırasında kayıtlı hiçbir denetimin görmediği bir hata bulundu ve düzeltildi (dönen duvarda gerilme katılığı) Karar: PASS.
+- Dilim: [FD_C04_thin_cells](../foundations/prereg/FD_C04_thin_cells.md)
+- Kod: `fem/mesh/solid_shell.py:ThinCells`, `fem/mesh/solid_shell.py:wall_axis`, `fem/mesh/wall.py:wall_along`, `fem/laminated_shell.py:LaminatedShell`, `fem/shell.py:FlatShell`, `fem/plate.py:MindlinPlate`, `fem/shell_nonlinear.py:NonlinearShell`
+- Test: `test_thin_cells.py`, `test_laminated_shell.py`, `test_shell.py`, `test_plate.py`, `test_shell_crosscheck.py`, `test_shell_nonlinear.py`
+- İddia: `thin_cells`, `laminated_shell`
 - Eski dilimler: SD1, SD7a
 
 ### C05 — Graded ve yüksek kaliteli body-fitted mesh

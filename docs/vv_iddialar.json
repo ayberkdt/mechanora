@@ -166,9 +166,11 @@
    "not_shown": "The rates of the solid elements are in the slow suite; T4 and T10 missed their registered limit on the coarse series and met it one refinement later. Elements of low order lock in bending and near incompressibility.",
    "sources": [],
    "gaps": [],
-   "state": "grounded",
-   "label": "VERIFIED in its scope",
-   "reasons": []
+   "state": "stale",
+   "label": "NOT VERIFIED",
+   "reasons": [
+    "toporlogy.fem.mesh.problem is not the code of the confirmed run"
+   ]
   },
   {
    "id": "linear_buckling",
@@ -3231,6 +3233,117 @@
    ]
   },
   {
+   "id": "thin_cells",
+   "statement": "H8 cells with assumed and added strains bend like plates and shells at any thickness, with the faces and unknowns of a solid.",
+   "equation": "K = integral(B^T D B), B = B~ - M H^-1 L: transverse shear from the middles of the edges, thickness strain from the corners of the middle plane, eight added strains eliminated in every cell",
+   "written_in": "docs/foundations/prereg/FD_C04_thin_cells.md",
+   "assumptions": [
+    "small_displacements",
+    "linear_elastic",
+    "nearly_regular_cells"
+   ],
+   "code": [
+    "toporlogy.fem.mesh.solid_shell:ThinCells",
+    "toporlogy.fem.mesh.solid_shell:wall_axis",
+    "toporlogy.fem.mesh.wall:wall_along"
+   ],
+   "evidence": [
+    {
+     "test": "tests/toporlogy/test_thin_cells.py::test_tc2_supported_plate_from_10_to_1000",
+     "kind": "analytic",
+     "shows": "deflection of a supported plate over the series, lengths of 10 to 1000 thicknesses, the lowest",
+     "number": "0.9906",
+     "record": "docs/foundations/prereg/FD_C04_thin_cells.md",
+     "cases": [
+      "0.0",
+      "0.6"
+     ],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_thin_cells.py::test_tc3_published_shells",
+     "kind": "published",
+     "shows": "deflection of a pinched cylinder over the published value, the worst of four shells",
+     "number": "0.9884",
+     "record": "docs/foundations/prereg/FD_C04_thin_cells.md",
+     "cases": [
+      "Scordelis-Lo roof, R/t = 100",
+      "hemisphere with a hole, R/t = 250",
+      "pinched cylinder, R/t = 100",
+      "twisted beam, L/t = 37, along",
+      "twisted beam, L/t = 37, across",
+      "twisted beam, L/t = 3750, along",
+      "twisted beam, L/t = 3750, across"
+     ],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_thin_cells.py::test_tc4_a_panel_with_a_hole_in_calculix",
+     "kind": "external_solver",
+     "shows": "displacements of a panel with a hole against C3D10 cells of CalculiX, the largest difference, per cent",
+     "number": "0.76",
+     "record": "docs/foundations/prereg/FD_C04_thin_cells.md",
+     "cases": [],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_thin_cells.py::test_tc10_a_channel_buckles_by_twisting",
+     "kind": "analytic",
+     "shows": "load at which a channel buckles by twisting over that of the theory of thin-walled bars: 22.60 against 22.46",
+     "number": "22.60",
+     "record": "docs/foundations/prereg/FD_C04_thin_cells.md",
+     "cases": [],
+     "study": "",
+     "shares": null
+    }
+   ],
+   "scope": "elastic walls with one to three rows of cells, nearly rectangular in their plane",
+   "not_shown": "Long cells with one side four times the other were 26 per cent too stiff in their plane. Yielding and histories of large displacements are refused. No measurement.",
+   "sources": [
+    {
+     "key": "dvorkin_bathe_1984",
+     "used": ""
+    },
+    {
+     "key": "simo_rifai_1990",
+     "used": ""
+    },
+    {
+     "key": "betsch_stein_1995",
+     "used": ""
+    },
+    {
+     "key": "macneal_harder_1985",
+     "used": ""
+    },
+    {
+     "key": "vlasov_1961",
+     "used": ""
+    }
+   ],
+   "gaps": [],
+   "state": "incomplete",
+   "label": "NOT VERIFIED",
+   "reasons": [
+    "no confirmed run of toporlogy.fem.mesh.solid_shell",
+    "no confirmed run of toporlogy.fem.mesh.wall",
+    "no result of tests/toporlogy/test_thin_cells.py::test_tc2_supported_plate_from_10_to_1000[0.0]",
+    "no result of tests/toporlogy/test_thin_cells.py::test_tc2_supported_plate_from_10_to_1000[0.6]",
+    "no result of tests/toporlogy/test_thin_cells.py::test_tc3_published_shells[Scordelis-Lo roof, R/t = 100]",
+    "no result of tests/toporlogy/test_thin_cells.py::test_tc3_published_shells[hemisphere with a hole, R/t = 250]",
+    "no result of tests/toporlogy/test_thin_cells.py::test_tc3_published_shells[pinched cylinder, R/t = 100]",
+    "no result of tests/toporlogy/test_thin_cells.py::test_tc3_published_shells[twisted beam, L/t = 37, along]",
+    "no result of tests/toporlogy/test_thin_cells.py::test_tc3_published_shells[twisted beam, L/t = 37, across]",
+    "no result of tests/toporlogy/test_thin_cells.py::test_tc3_published_shells[twisted beam, L/t = 3750, along]",
+    "no result of tests/toporlogy/test_thin_cells.py::test_tc3_published_shells[twisted beam, L/t = 3750, across]",
+    "no result of tests/toporlogy/test_thin_cells.py::test_tc4_a_panel_with_a_hole_in_calculix",
+    "no result of tests/toporlogy/test_thin_cells.py::test_tc10_a_channel_buckles_by_twisting"
+   ]
+  },
+  {
    "id": "large_models",
    "statement": "The multigrid solver for general meshes gives the displacements and frequencies of the direct solvers, with a number of iterations that hardly grows with the size.",
    "equation": "conjugate gradients with smoothed aggregation on the rigid motions, quadratic cells over their linear ones",
@@ -3769,9 +3882,11 @@
     }
    ],
    "gaps": [],
-   "state": "grounded",
-   "label": "VERIFIED in its scope",
-   "reasons": []
+   "state": "stale",
+   "label": "NOT VERIFIED",
+   "reasons": [
+    "toporlogy.core.drawing is not the code of the confirmed run"
+   ]
   },
   {
    "id": "filled_solids",
@@ -3978,9 +4093,11 @@
    "not_shown": "Radiation, melting. Convection differs by 9e-4 from CalculiX, which integrates it with three points per face.",
    "sources": [],
    "gaps": [],
-   "state": "grounded",
-   "label": "VERIFIED in its scope",
-   "reasons": []
+   "state": "stale",
+   "label": "NOT VERIFIED",
+   "reasons": [
+    "toporlogy.fem.mesh.problem is not the code of the confirmed run"
+   ]
   },
   {
    "id": "heat_in_time",

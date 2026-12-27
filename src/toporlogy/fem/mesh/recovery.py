@@ -123,24 +123,36 @@ def von_mises_of(s: np.ndarray, plane: str = "stress", nu: Any = 0.3) -> np.ndar
 def recover_stress(solution: ModelSolution, case: str | None = None) -> RecoveredStress:
     """The smooth stress of one load case (module notes)."""
     m = solution.model
-    v = np.concatenate([_recover(mesh, solution.full_stress(case, degree, cells=cells), m.material_of[cells], degree)
-                        for mesh, cells, degree in _kinds(m)])
-    v = v[np.argsort(np.concatenate([cells for _, cells, _ in _kinds(m)]))]
+    v = _recover(m.mesh, solution.full_stress(case, _SAMPLES[m.mesh.element]), m.material_of) \
+        if m.problem.thin is None else _beside_thin(solution, case)
     nu, across = np.array([a.nu for a in m.materials])[m.material_of], None
     if m.dim == 2 and m.plane == "strain":
         across, v = v[..., 2], v[..., [0, 1, 3]]
     return RecoveredStress(m.mesh, v, m.plane, nu, across)
 
 
-def _kinds(m: ElasticModel) -> list[tuple[Mesh, np.ndarray, int]]:
-    """Ordinary and thin cells, each kind as a mesh of its own with the degree of the rule of its good points: a thin
-    cell bends by itself, so that one point in its middle knows half of its stress."""
-    mesh, own = m.mesh, _SAMPLES[m.mesh.element]
-    every = np.arange(mesh.n_cells)
-    if m.problem.thin is None:
-        return [(mesh, every, own)]
-    return [(Mesh(mesh.points, mesh.cells[on], mesh.element), every[on], degree)
-            for on, degree in ((m.problem.thin < 0, own), (m.problem.thin >= 0, 3)) if on.any()]
+def _beside_thin(solution: ModelSolution, case: str | None) -> np.ndarray:
+    """The smooth stress of ordinary and of thin cells, each kind as a mesh of its own. A thin cell bends by itself: one
+    point in its middle knows half of its stress, and the good points are two on the line through its middle and the
+    wall."""
+    m, thin = solution.model, solution.model.problem.thin
+    assert thin is not None
+    out = np.empty((m.mesh.n_cells, m.mesh.ref.n_nodes, m.problem.k))
+    for kind in (thin < 0, thin >= 0):
+        on = np.flatnonzero(kind)
+        if not len(on):
+            continue
+        n = 1 if thin[on[0]] < 0 else 2
+        s, X = np.empty((len(on), n, m.problem.k)), np.empty((len(on), n, 3))
+        for axis in np.unique(thin[on]).tolist():
+            of = np.flatnonzero(thin[on] == axis)
+            x = np.zeros((n, 3))
+            if n == 2:
+                x[:, axis] = [-1.0 / np.sqrt(3.0), 1.0 / np.sqrt(3.0)]
+            g = m.problem.at(QuadratureRule("hex", x, np.full(n, 8.0 / n), 1, "good points"), on[of])
+            s[of], X[of] = solution.full_stress(case, geometry=g, cells=on[of]), g.x
+        out[on] = _recover(Mesh(m.mesh.points, m.mesh.cells[on], m.mesh.element), s, m.material_of[on], X)
+    return out
 
 
 def local_spread(solution: ModelSolution, recovered: RecoveredStress, case: str | None = None,
@@ -175,11 +187,12 @@ def smooth_field(mesh: Mesh, field: Callable[[int], np.ndarray], region: np.ndar
     return _recover(mesh, field(_SAMPLES[mesh.element]), region)
 
 
-def _recover(mesh: Mesh, s: np.ndarray, region: np.ndarray, degree: int | None = None) -> np.ndarray:
-    """(n_cells, nodes, k) from the values ``s`` (n_cells, points, k) at the sampling rule, or at that of ``degree``."""
+def _recover(mesh: Mesh, s: np.ndarray, region: np.ndarray, X: np.ndarray | None = None) -> np.ndarray:
+    """(n_cells, nodes, k) from the values ``s`` (n_cells, points, k) at the sampling rule or at ``X`` (n_cells, points,
+    dim)."""
     ref, dim, nv = mesh.ref, mesh.dim, mesh.ref.n_vertices
-    q = rule(ref.cell, _SAMPLES[mesh.element] if degree is None else degree)
-    X = np.einsum("qn,cni->cqi", ref.shape(q.points), mesh.cell_points())
+    if X is None:
+        X = np.einsum("qn,cni->cqi", ref.shape(rule(ref.cell, _SAMPLES[mesh.element]).points), mesh.cell_points())
     # patches: a vertex and a material
     code = mesh.cells[:, :nv] * (int(region.max()) + 1) + region[:, None]
     uniq, back = np.unique(code, return_inverse=True)

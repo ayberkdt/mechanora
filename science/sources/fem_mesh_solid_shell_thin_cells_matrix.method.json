@@ -1,0 +1,33 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.fem_mesh_solid_shell_thin_cells_matrix",
+ "summary": "B (cells, points, 6, 24) of the module notes at the reference points ``x`` of some of the cells. ``about`` (cells, 8, 3): displacements w; then the matrix that makes the strain sym(∇wᵀ ∇u) of u, which",
+ "implementations": [
+  {
+   "symbol": "toporlogy.fem.mesh.solid_shell.ThinCells.matrix"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-DVORKIN-BATHE-1984",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "which strains come from where; written down here from the ideas, the formulas are not copied; reading: abstract only"
+  },
+  {
+   "reference_id": "REF-BETSCH-STEIN-1995",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "which strains come from where; written down here from the ideas, the formulas are not copied; reading: not read"
+  },
+  {
+   "reference_id": "REF-SIMO-RIFAI-1990",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "which strains come from where; written down here from the ideas, the formulas are not copied; reading: not read"
+  }
+ ]
+}

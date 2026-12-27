@@ -114,7 +114,7 @@ flowchart LR
   S01["S01 Solver contract, matrix class ve residual"]:::done
   S02["S02 Robust Krylov ve preconditioner"]:::done
   T01["T01 Tek modelden doğrusal parça ve yük durumları"]:::done
-  C04["C04 Plaka/kabuk ve solid-shell eleman kalitesi"]:::partly
+  C04["C04 Plaka/kabuk ve solid-shell eleman kalitesi"]:::done
   C05["C05 Graded ve yüksek kaliteli body-fitted mesh"]:::done
   C06["C06 Goal-oriented h/p adaptivity ve field transfer"]:::done
   C08["C08 Mesh ve sonuç export determinism"]:::done
@@ -214,7 +214,7 @@ flowchart LR
   T01["T01 Tek modelden doğrusal parça ve yük durumları"]:::done
   V03["V03 Independent solver adapter and reproducible runs"]:::done
   V04["V04 Experimental data acquisition and calibration protocol"]:::done
-  C04["C04 Plaka/kabuk ve solid-shell eleman kalitesi"]:::partly
+  C04["C04 Plaka/kabuk ve solid-shell eleman kalitesi"]:::done
   C06["C06 Goal-oriented h/p adaptivity ve field transfer"]:::done
   M06["M06 Material data catalog, temperature ve provenance"]:::done
   F01["F01 Stress measures, failure criteria and reserve factors"]:::done

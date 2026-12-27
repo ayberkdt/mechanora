@@ -25,8 +25,8 @@ from toporlogy.configuration.units import is_quantity
 from toporlogy.configuration.values import Kind, Name, Number, Numbers, Rows, Table, Words
 from toporlogy.core import drawing as dr
 
-__all__ = ["OUTLINES", "SIDES", "drawn", "lengths", "loop", "loops", "param", "param_table", "read_mapping",
-           "read_outline", "sides_of", "typed"]
+__all__ = ["LINES", "OUTLINES", "SIDES", "drawn", "lengths", "line_of", "loop", "loops", "param", "param_table",
+           "read_mapping", "read_outline", "sides_of", "typed"]
 
 _L = "length"
 
@@ -61,6 +61,8 @@ OUTLINES: dict[str, dict[str, Param]] = {
                         param("name", "", str)),
     "path": param_table(param("start", ..., POINT, _L), param("moves", ..., list)),
 }
+LINES = {"polyline": param_table(param("points", ..., Rows(Numbers(2), 2), _L), _NAMES, *_ROUND)}
+"""The middle of a wall (:func:`line_of`), besides the types of ``OUTLINES``."""
 _MOVE = param_table(
     param("to"), param("name", "", str), param("centre", None, POINT, _L), param("clockwise", None, bool),
     param("through", None, POINT, _L), param("radius", None, Number(), _L),
@@ -136,18 +138,26 @@ def _move(m: Any, path: str, errors: list[tuple[str, str]]) -> dict[str, Any]:
     return {k: v for k, v in got.items() if v is not None and (k != "name" or v)}
 
 
-def sides_of(spec: Any, path: str, errors: list[tuple[str, str]], of: str = "") -> list[dr.Side]:
-    """The closed line of an outline; ``of`` comes before the names of a rectangle that brings none."""
-    s = typed(spec, OUTLINES, "outline", path, errors)
+def line_of(spec: Any, path: str, errors: list[tuple[str, str]]) -> list[dr.Side]:
+    """The middle line of a wall: a list of points, a ``polyline``, a ``path`` that may end anywhere, or an outline."""
+    return sides_of({"type": "polyline", "points": spec} if isinstance(spec, list | tuple) else spec, path, errors,
+                    closed=False)
+
+
+def sides_of(spec: Any, path: str, errors: list[tuple[str, str]], of: str = "", closed: bool = True) -> list[dr.Side]:
+    """The closed line of an outline; ``of`` comes before the names of a rectangle that brings none. Not ``closed``: see
+    :func:`line_of`."""
+    s = typed(spec, OUTLINES if closed else {**LINES, **OUTLINES}, "outline" if closed else "line", path, errors)
     n = len(errors)
     if not s or any(p.startswith(path) for p, _ in errors):
         return []
     try:
         if s["type"] == "path":
             moves = [_move(m, f"{path}.moves.{k}", errors) for k, m in enumerate(s["moves"])]
-            if len(moves) < 2 and len(errors) == n:
-                errors.append((join(path, "moves"), "at least two moves enclose an area"))
-            return dr.path(s["start"], *moves) if len(errors) == n else []
+            if len(moves) < (2 if closed else 1) and len(errors) == n:
+                errors.append((join(path, "moves"), "at least two moves enclose an area" if closed else
+                               "are missing: a list with one move or more"))
+            return dr.path(s["start"], *moves, closed=closed) if len(errors) == n else []
         if s["type"] == "circle":
             return dr.circle(s["centre"], s["radius"], s["name"])
         if s["type"] == "ellipse":
@@ -167,7 +177,7 @@ def sides_of(spec: Any, path: str, errors: list[tuple[str, str]], of: str = "") 
 
         def each(v: Any) -> Any:
             return v[0] if isinstance(v, list) and len(v) == 1 else v
-        return dr.polygon(points, each(s["names"]), each(s["radii"]), each(s["corners"]))
+        return dr.polygon(points, each(s["names"]), each(s["radii"]), each(s["corners"]), s["type"] != "polyline")
     except (dr.DrawingError, ValueError, TypeError) as e:
         errors.append((path, str(e)))
         return []

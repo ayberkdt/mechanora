@@ -1,0 +1,26 @@
+# A channel of 2 mm sheet, clamped at its foot and pressed on the back of its web: does it bend, or twist, before it
+# yields? Its cells are flat and still bend like plates (mesh.thin): 1120 of them where solid cells take ten times the unknowns.
+name: thin_channel
+units: {length: mm, force: N}
+part:
+  type: wall
+  line: {type: polyline, points: [[40, 1], [1, 1], [1, 59], [40, 59]], names: [low, web, high]}   # the middle of the wall
+  thickness: 2
+  height: 800
+mesh: {size: 10, thin: true}
+material: {E: 70 GPa, nu: 0.33, rho: 2700 kg/m^3, yield: 160 MPa}
+points: {end: {where: upper, at: [0, 30, 800], rigid: false}}
+supports: [{type: fixed, where: lower}]
+loads:
+  press: [{type: point, point: end, force: [0, 0, -1000]}]
+  side: [{type: point, point: end, force: [0, -100, 0]}]
+combinations: {both: {press: 1, side: 1}}
+buckling: [{case: press, modes: 3}]
+modes: 3
+results:
+  - {displacement: size, where: upper}
+  - {stress: von_mises, where: web.right}
+limits:
+  - {buckling: press, lower: 5}
+  - {stress: von_mises, upper: 160 MPa, safety: 1.5}
+output: {folder: runs}

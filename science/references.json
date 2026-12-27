@@ -478,6 +478,30 @@
  },
  {
   "schema_version": "1.0",
+  "reference_id": "REF-BETSCH-STEIN-1995",
+  "aliases": [
+   "betsch_stein_1995"
+  ],
+  "kind": "article",
+  "title": "An assumed strain approach avoiding artificial thickness straining for a non-linear 4-node shell element",
+  "authors": [
+   "P. Betsch",
+   "E. Stein"
+  ],
+  "year": 1995,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1002/cnm.1640111104"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
   "reference_id": "REF-BISHOP-HILL-1951",
   "aliases": [
    "bishop_hill_1951"
@@ -1506,6 +1530,30 @@
   "edition": null,
   "identifiers": {
    "doi": "10.1002/nme.1620210612"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-DVORKIN-BATHE-1984",
+  "aliases": [
+   "dvorkin_bathe_1984"
+  ],
+  "kind": "article",
+  "title": "A continuum mechanics based four-node shell element for general non-linear analysis",
+  "authors": [
+   "E. N. Dvorkin",
+   "K.-J. Bathe"
+  ],
+  "year": 1984,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1108/eb023562"
   },
   "license": null,
   "bibliographic_check": {
@@ -4212,6 +4260,30 @@
  },
  {
   "schema_version": "1.0",
+  "reference_id": "REF-SIMO-RIFAI-1990",
+  "aliases": [
+   "simo_rifai_1990"
+  ],
+  "kind": "article",
+  "title": "A class of mixed assumed strain methods and the method of incompatible modes",
+  "authors": [
+   "J. C. Simo",
+   "M. S. Rifai"
+  ],
+  "year": 1990,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1002/nme.1620290802"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
   "reference_id": "REF-SIMO-TAYLOR-PISTER-1985",
   "aliases": [
    "simo_taylor_pister_1985"
@@ -4819,6 +4891,27 @@
   "identifiers": {
    "doi": "10.1109/TBME.1983.325207"
   },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-VLASOV-1961",
+  "aliases": [
+   "vlasov_1961"
+  ],
+  "kind": "other",
+  "title": "Thin-Walled Elastic Beams",
+  "authors": [
+   "V. Z. Vlasov"
+  ],
+  "year": 1961,
+  "edition": "2nd ed.",
+  "identifiers": {},
   "license": null,
   "bibliographic_check": {
    "status": "unchecked",

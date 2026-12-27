@@ -1789,6 +1789,42 @@ _BENCHMARK_ROWS: tuple[tuple[str, ...], ...] = (
         '4.2 % (measured 4.0 %)',
         'fast',
     ),
+    (
+        'thin_plate_sweep',
+        'analytic',
+        'test_thin_cells.py::test_tc2_supported_plate_from_10_to_1000',
+        'deflection of a supported square plate of 1/10 to 1/1000, thin H8 cells',
+        'double series with shear',
+        '3 % (measured 0.9 %)',
+        'fast',
+    ),
+    (
+        'thin_shells',
+        'published',
+        'test_thin_cells.py::test_tc3_published_shells',
+        'roof, hemisphere with a hole, twisted beam, pinched cylinder with thin H8 cells',
+        'MacNeal and Harder 1985 and later corrections',
+        '1 %; cylinder 3 % (measured 0.5 %; 1.2 %)',
+        'fast',
+    ),
+    (
+        'thin_panel_calculix',
+        'external_solver',
+        'test_thin_cells.py::test_tc4_a_panel_with_a_hole_in_calculix',
+        'displacements of a bent and twisted panel with a hole',
+        'CalculiX, C3D10',
+        '2 % (measured 0.8 %)',
+        'fast',
+    ),
+    (
+        'channel_that_twists',
+        'analytic',
+        'test_thin_cells.py::test_tc10_a_channel_buckles_by_twisting',
+        'buckling of a channel by bending and by twisting',
+        "Vlasov's equations of thin-walled bars",
+        '3 % (measured 1.5 %)',
+        'fast',
+    ),
 )
 BENCHMARKS: tuple[Benchmark, ...] = tuple(Benchmark(r[0], r[1], T + r[2], *r[3:])
                                           for r in _BENCHMARK_ROWS)

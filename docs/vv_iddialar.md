@@ -6,7 +6,7 @@ Son onaylı koşu: date 2026-12-27, python 3.11.18, system Linux, numpy 1.26.4, 
 
 | İddia | Durum | Ölçülen | Kanıtın türü |
 |:---|:---|:---|:---|
-| [`mesh_elements`](#mesh_elements) | VERIFIED in its scope | 1.7e-14; 1.902 | external_solver, mms |
+| [`mesh_elements`](#mesh_elements) | NOT VERIFIED | 1.7e-14; 1.902 | external_solver, mms |
 | [`linear_buckling`](#linear_buckling) | VERIFIED in its scope | 1.007; 0.9975 | analytic |
 | [`part_stability`](#part_stability) | NOT VERIFIED | 0.19 %; 0.09 %; 1e-13; 3.3e-7; 0 and 1 | analytic, external_solver, internal_oracle |
 | [`part_beyond_limit`](#part_beyond_limit) | NOT VERIFIED | 1.1 %; 2.2e-12; 0.9 %; 0.99999; 3.7e-7 | analytic, external_solver |
@@ -51,15 +51,16 @@ Son onaylı koşu: date 2026-12-27, python 3.11.18, system Linux, numpy 1.26.4, 
 | [`estimated_error`](#estimated_error) | NOT VERIFIED | 0.97; 1.0; 2.997 | analytic |
 | [`error_of_a_goal`](#error_of_a_goal) | NOT VERIFIED | 1.14; 0.098 | internal_oracle |
 | [`error_beyond_yield`](#error_beyond_yield) | NOT VERIFIED | 0.75; 3.96 | internal_oracle |
+| [`thin_cells`](#thin_cells) | NOT VERIFIED | 0.9906; 0.9884; 0.76; 22.60 | analytic, published, external_solver |
 | [`large_models`](#large_models) | VERIFIED in its scope | 1e-11; 2e-11; 18; 8.0e-15; 3.0e-14 | external_solver, internal_oracle |
 | [`directional_yield`](#directional_yield) | VERIFIED in its scope | 1.2e-11; 0.9984; 5.3e-16 | analytic, internal_oracle |
 | [`state_on_another_mesh`](#state_on_another_mesh) | NOT VERIFIED | 1.2e-10; 0.18 | analytic, internal_oracle |
 | [`first_terms_of_large_displacements`](#first_terms_of_large_displacements) | NOT VERIFIED | 2.9e-08; 0.05924; 0.2221 | gradient, analytic |
 | [`material_calibration`](#material_calibration) | VERIFIED in its scope | 1.1e-04; 3.14; 3.1e-10; 4; 1e-7 | analytic, internal_oracle |
-| [`drawn_meshes`](#drawn_meshes) | VERIFIED in its scope | 28; 2.02; 5.007; 3.03 | analytic |
+| [`drawn_meshes`](#drawn_meshes) | NOT VERIFIED | 28; 2.02; 5.007; 3.03 | analytic |
 | [`filled_solids`](#filled_solids) | VERIFIED in its scope | 9.32; 0.2; 98.5 | analytic |
 | [`public_benchmarks`](#public_benchmarks) | NOT VERIFIED | 92.61; 44.618; 92.658 | published, external_solver |
-| [`heat_in_parts`](#heat_in_parts) | VERIFIED in its scope | 18.2536; 2.09; 0.2; 2.5e-7 | analytic, external_solver |
+| [`heat_in_parts`](#heat_in_parts) | NOT VERIFIED | 18.2536; 2.09; 0.2; 2.5e-7 | analytic, external_solver |
 | [`heat_in_time`](#heat_in_time) | VERIFIED in its scope | 8.8e-8; 0.27; 1.99; 0.13; 4.4e-16; 0.16 | analytic, internal_oracle, external_solver |
 | [`thermal_stress`](#thermal_stress) | NOT VERIFIED | 8.3e-13; 0.34; 0.30; 0.016; 2.00 | analytic, external_solver |
 | [`part_life`](#part_life) | NOT VERIFIED | 0; 0; 2.3e-13; 5.6e-6; 0.9895 | external_solver, internal_oracle, analytic |
@@ -70,7 +71,7 @@ Son onaylı koşu: date 2026-12-27, python 3.11.18, system Linux, numpy 1.26.4, 
 
 The displacement elements of the general mesh have the stiffness, the loads and the solution of an independent finite element code, and the plane ones converge at the rates of their degree.
 
-**VERIFIED in its scope** (`grounded`)
+**NOT VERIFIED** (`stale`): toporlogy.fem.mesh.problem is not the code of the confirmed run
 
 - **Denklem:** find u with integral(eps(v) : D : eps(u)) = integral(v . b); error of order k + 1 in the displacement and k in energy (`docs/olcumler/fem_genel_onkayit.md`)
 - **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı
@@ -941,6 +942,26 @@ The error of a state of a history is estimated from its smooth stresses and stra
 | `test_goals_degrees_histories.py::test_ha1_the_error_beyond_yield` (8 durum) | internal_oracle | estimated over true error at half and full load, two meshes, three parts, the lowest | 0.75 | `docs/foundations/prereg/FD_C06_goals_degrees_histories.md` |
 | `test_goals_degrees_histories.py::test_ha3_refined_on_the_way` (3 durum) | internal_oracle | true error of notched bars whose mesh was refined on the way to a wanted 3 per cent, the largest, per cent | 3.96 | `docs/foundations/prereg/FD_C06_goals_degrees_histories.md` |
 
+## thin_cells
+
+H8 cells with assumed and added strains bend like plates and shells at any thickness, with the faces and unknowns of a solid.
+
+**NOT VERIFIED** (`incomplete`): no confirmed run of toporlogy.fem.mesh.solid_shell; no confirmed run of toporlogy.fem.mesh.wall; no result of tests/toporlogy/test_thin_cells.py::test_tc2_supported_plate_from_10_to_1000[0.0]; no result of tests/toporlogy/test_thin_cells.py::test_tc2_supported_plate_from_10_to_1000[0.6]; no result of tests/toporlogy/test_thin_cells.py::test_tc3_published_shells[Scordelis-Lo roof, R/t = 100]; no result of tests/toporlogy/test_thin_cells.py::test_tc3_published_shells[hemisphere with a hole, R/t = 250]; no result of tests/toporlogy/test_thin_cells.py::test_tc3_published_shells[pinched cylinder, R/t = 100]; no result of tests/toporlogy/test_thin_cells.py::test_tc3_published_shells[twisted beam, L/t = 37, along]; no result of tests/toporlogy/test_thin_cells.py::test_tc3_published_shells[twisted beam, L/t = 37, across]; no result of tests/toporlogy/test_thin_cells.py::test_tc3_published_shells[twisted beam, L/t = 3750, along]; no result of tests/toporlogy/test_thin_cells.py::test_tc3_published_shells[twisted beam, L/t = 3750, across]; no result of tests/toporlogy/test_thin_cells.py::test_tc4_a_panel_with_a_hole_in_calculix; no result of tests/toporlogy/test_thin_cells.py::test_tc10_a_channel_buckles_by_twisting
+
+- **Denklem:** K = integral(B^T D B), B = B~ - M H^-1 L: transverse shear from the middles of the edges, thickness strain from the corners of the middle plane, eight added strains eliminated in every cell (`docs/foundations/prereg/FD_C04_thin_cells.md`)
+- **Kaynak:** E. N. Dvorkin, K.-J. Bathe (1984), abstract only; J. C. Simo, M. S. Rifai (1990), not read; P. Betsch, E. Stein (1995), not read; R. H. MacNeal, R. L. Harder (1985), no record; V. Z. Vlasov (1961), no record
+- **Kabuller:** The part moves so little that equilibrium can be written for its shape as drawn. (`small_displacements`) The material is linear elastic. (`linear_elastic`) The cells have straight edges and corners moved by at most a fifth of their size. (`nearly_regular_cells`)
+- **Kod:** `toporlogy.fem.mesh.solid_shell:ThinCells`, `toporlogy.fem.mesh.solid_shell:wall_axis`, `toporlogy.fem.mesh.wall:wall_along`
+- **Gösterildiği yer:** elastic walls with one to three rows of cells, nearly rectangular in their plane
+- **Göstermediği:** Long cells with one side four times the other were 26 per cent too stiff in their plane. Yielding and histories of large displacements are refused. No measurement.
+
+| Test | Tür | Ne karşılaştırılıyor | Sayı | Kayıt |
+|:---|:---|:---|---:|:---|
+| `test_thin_cells.py::test_tc2_supported_plate_from_10_to_1000` (2 durum) | analytic | deflection of a supported plate over the series, lengths of 10 to 1000 thicknesses, the lowest | 0.9906 | `docs/foundations/prereg/FD_C04_thin_cells.md` |
+| `test_thin_cells.py::test_tc3_published_shells` (7 durum) | published | deflection of a pinched cylinder over the published value, the worst of four shells | 0.9884 | `docs/foundations/prereg/FD_C04_thin_cells.md` |
+| `test_thin_cells.py::test_tc4_a_panel_with_a_hole_in_calculix` | external_solver | displacements of a panel with a hole against C3D10 cells of CalculiX, the largest difference, per cent | 0.76 | `docs/foundations/prereg/FD_C04_thin_cells.md` |
+| `test_thin_cells.py::test_tc10_a_channel_buckles_by_twisting` | analytic | load at which a channel buckles by twisting over that of the theory of thin-walled bars: 22.60 against 22.46 | 22.60 | `docs/foundations/prereg/FD_C04_thin_cells.md` |
+
 ## large_models
 
 The multigrid solver for general meshes gives the displacements and frequencies of the direct solvers, with a number of iterations that hardly grows with the size.
@@ -1043,7 +1064,7 @@ toporlogy calibrate finds the numbers of a law from the tests of a material by w
 
 Drawings of lines, arcs, ellipses and splines are meshed with a smallest angle that is kept, named sides that are exactly the drawn ones, and the convergence orders of the cells.
 
-**VERIFIED in its scope** (`grounded`)
+**NOT VERIFIED** (`stale`): toporlogy.core.drawing is not the code of the confirmed run
 
 - **Denklem:** Delaunay refinement until no angle is below 28 degrees; nodes of curved cells on the arcs (`docs/foundations/prereg/GA2_planar_mesher.md`)
 - **Kaynak:** J. Ruppert (1995), not read; J. R. Shewchuk (2002), not read; D. S. Meek, D. J. Walton (1995), abstract only
@@ -1101,7 +1122,7 @@ Analysis files reach the published values of four NAFEMS benchmarks for stresses
 
 Steady conduction with held temperatures, convection, heat flows and sources on a general mesh gives exact and independent solutions, a balance of the heat, and the stresses of a hot part.
 
-**VERIFIED in its scope** (`grounded`)
+**NOT VERIFIED** (`stale`): toporlogy.fem.mesh.problem is not the code of the confirmed run
 
 - **Denklem:** -div(k grad T) = s, k dT/dn = q + h (T_air - T); strain alpha (T - T_ref) (`docs/foundations/prereg/GA9_heat_and_fields.md`)
 - **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı

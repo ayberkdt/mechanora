@@ -20,6 +20,7 @@ A run writes a folder with `report.html` (the deformed part to turn and to point
 | [`bonded_plates.yaml`](bonded_plates.yaml) | two parts of two materials, glued where they touch, with cells that do not fit | 3 288 T10 | passes |
 | [`autofrettage.yaml`](autofrettage.yaml) | body of revolution; a metal that yields; pressed to 550 MPa, released, put to work: a `history` | 32 Q9 | passes; the inside is left in compression |
 | [`notched_bar.yaml`](notched_bar.yaml) | round bar with a groove, overloaded once and released; mesh refined for the whole `history` (`solve.error`) | 74 T6 | passes; the groove keeps a compressive stress of 346 MPa |
+| [`thin_channel.yaml`](thin_channel.yaml) | channel of 2 mm sheet pressed on its web: buckling by bending and by twisting, with flat cells that bend like plates (part `wall`, `mesh.thin`) | 1 120 H8 | passes; it bends at 11.9 times the load and turns at 22.3 |
 | [`rubber_bush.yaml`](rubber_bush.yaml) | rubber with large strains, a pressure that turns with its walls: a `history` with `large` | 668 T7 | passes |
 | [`bridge_bearing.yaml`](bridge_bearing.yaml) | rubber with two steel plates in it under the weight of a bridge that moves sideways: a material that hardly changes its volume | 1 946 T7 | passes, reserve factor 1.46 |
 | [`printed_lug.yaml`](printed_lug.yaml) | a lug of printed metal that yields earlier along the direction in which it was built (published yield stresses): `law: {type: hill}`, stresses on the plane of the layers | 412 T6 | passes, reserve factor 1.09 |
@@ -52,6 +53,7 @@ A run writes a folder with `report.html` (the deformed part to turn and to point
 | `box` | **size**, **cells**, origin | regular grid of a box; faces `left right bottom top back front` |
 | `drawing` | **outline**, holes, inside, marks, region = part | plane part with a drawn outline, holes, regions inside and named points (`marks`) |
 | `extruded` | **outline**, holes, inside, marks, region = part, height, n = 1, layers, start | a drawing pushed up in z; the sides keep their names, the ends are `lower` and `upper`; `layers` with own heights and regions make steps |
+| `wall` | **line**, **thickness**, through = 1, **height**, n, start | a wall of one thickness along `line`, the middle of it, pushed up in z, for profiles, tubes and curved shells: a list of points, a polyline, a path that may end anywhere, or a closed outline. `through` rows of cells through the wall, `n` along z (default: from the size). Faces `left right start end` as seen along the line, `inner outer` of a closed one, `lower upper`; a piece of the line with a name is a region with the faces `NAME.left` … |
 | `revolved` | **outline**, holes, inside, marks, region = part, angle = 360.0, n = 24 | a drawing in (radius, z) turned about z; the cuts are `start` and `end` |
 | `solid` | **shapes**, faces, bounds, sharp = 40.0 | shapes joined and cut in order, filled with tetrahedra of one size, or with `mesh: {program: gmsh}` with cells whose size changes from place to place; `faces` names faces by shapes; edges sharper than `sharp` degrees are kept |
 | `file` | **path**, scale = 1.0, names | a mesh from gmsh (.msh), Abaqus or CalculiX (.inp); `names` renames its sets |
@@ -70,6 +72,14 @@ inside a drawing.
 | `spline` | **points**, name | closed curve through the points |
 | `slot` | **a**, **b**, **radius**, name | two half circles about `a` and `b` and two straight sides |
 | `path` | **start**, **moves** | `moves`: `{to: [x, y]}` a line; with `centre` (and `clockwise`) or `radius` an arc; with `axes` a piece of an ellipse; with `spline: [points between]` a curve; each may have a `name` |
+
+### Middle lines of walls
+
+`line: …` of a part `wall`: a list of points, any outline, or.
+
+| Type | Keys | |
+|---|---|---|
+| `polyline` | **points**, names, radii, corners | points in order; `names` of the pieces, `radii` of round corners, `corners` names the arcs |
 
 ### Supports
 
@@ -181,7 +191,7 @@ inside a drawing.
 
 | Section | Keys | |
 |---|---|---|
-| `mesh` | size, element, near, growth = 0.3, arc, layers = 2.0, min_angle = 28.0, program | `size` of the cells; `element`: T3, T6, Q4, Q9 in the plane, T4, T10, H8 in space; `near: {side: size}`: finer there; `growth`: how fast cells become larger away from it; `arc`: largest angle of a cell on an arc in degrees; `layers` of cells through a thin wall; smallest angle of the triangles; `program: gmsh` for solids of simple shapes |
+| `mesh` | size, element, near, growth = 0.3, arc, layers = 2.0, min_angle = 28.0, program, thin | `size` of the cells; `element`: T3, T6, Q4, Q9 in the plane, T4, T10, H8 in space; `near: {side: size}`: finer there; `growth`: how fast cells become larger away from it; `arc`: largest angle of a cell on an arc in degrees; `layers` of cells through a thin wall; smallest angle of the triangles; `program: gmsh` for solids of simple shapes; `thin: true`: H8 cells that bend like a plate or a shell, one or a few through the wall, however thin it is |
 | `material` | E, nu, rho, alpha, yield, k, c, law, strength, fatigue, catalog, card, at, basis = A | Young's modulus, Poisson's ratio, density, thermal expansion, yield stress (only compared with the result, or where the `law` yields), conductivity `k`, specific heat `c`; several: `materials: {region: {…}}`. `k`, `c`, `alpha`, `E` and `yield` may depend on temperature: `{table: [[20 degC, 160 W/m/K], …]}`, straight between the pairs, or `{law: "@al_6061_t6.k"}` from a record; `k` may be one number for every axis. `catalog: al_6061_t6` takes them from a record with sources (`python -m toporlogy materials`), `at: 77 K` those that are known at that temperature, `basis: B` the B-basis strengths |
 | `strength` | tension, compression, basis | of a material: `tension` and `compression` where it fails, both positive; `basis` in words (tabulated minimum, mean of tests, …) is repeated in the report |
 | `life curve` | strength, life, k, range, cycles, amplitude, **mean**, ultimate, endurance, source | `material: {…, fatigue: {…}}`: the amplitude `strength` of a fully reversed stress is borne `life` cycles, `k` is the exponent of the line, `range` where it is known; or the measured points `cycles` and `amplitude`. `mean`: what a mean stress does, `goodman` or `gerber` with the `ultimate` strength, `swt` or `none`; `endurance`: an amplitude without damage as long as no cycle is above it |

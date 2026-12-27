@@ -18,27 +18,35 @@ the first two points, H = ∫ Mᵀ D M dV and L = ∫ Mᵀ D B̃ dV
 
     α = −H⁻¹ L u,     B = B̃ − M H⁻¹ L,     K = ∫ Bᵀ D B dV = ∫ B̃ᵀ D B̃ dV − Lᵀ H⁻¹ L.
 
-Everything that is made of B stays as it is: stiffness, stresses at any point, estimated errors, buckling and
-vibration. A free strain ε₀ (temperature) moves α as well; the stress is D (B u − ε₀ + M H⁻¹ ∫ Mᵀ D ε₀ dV).
+Everything that is made of B stays as it is: stiffness, stresses at any point, estimated errors, vibration. A free
+strain ε₀ (temperature) moves α as well; the stress is D (B u − ε₀ + M H⁻¹ ∫ Mᵀ D ε₀ dV).
 
-**Which way is the thickness?** The direction of the reference cell in which its edges are shortest, chosen for each
-cell, or given. Cells need no neighbours of the same kind: faces and unknowns are those of H8.
+**Large turns.** The quadratic strain ½ (∂u/∂i · ∂u/∂j) is taken at the same places as e_ij, and so is the stiffness
+that a stress adds (:meth:`ThinCells.prestress`). Taken at every point instead, it does not fit the forces that hold the
+stress in balance: a channel section would then buckle by twisting at a seventh of its load.
 
-**What it does not do.** One cell through the thickness has a constant transverse shear; a plate that is ten times as
-long as thick is then 0.8 % too stiff. By symmetry two cells do no better, three do. The strains hold for an elastic
-law: α was eliminated with D. Warped or tapered cells do not hold a constant strain exactly; the error falls with their
-size.
+**Which way is the thickness?** The way through the wall: from a cell through its opposite faces to the next cells until
+the surface on both sides, in each of the three directions, and the shortest of the three ways counts
+(:func:`wall_axis`). So a wall of several cells, or one whose cells are smaller in its plane than it is thick, has one
+direction everywhere. Cells need no neighbours of the same kind: faces and unknowns are those of H8.
+
+**What it does not do.** One cell through the thickness has a constant transverse shear and no factor 5/6 for it; a
+plate that is ten times as long as thick comes out 0.8 % stiffer than the theory with that factor. The strains hold for
+an elastic law: α was eliminated with D. Warped or tapered cells do not hold a constant strain exactly; the error falls
+with their size. Long cells with strongly crooked sides are less exact, as those of every shell with four nodes.
 """
 from __future__ import annotations
 
 from typing import Any
 
 import numpy as np
+import scipy.sparse as sp
+from scipy.sparse.csgraph import connected_components
 
 from toporlogy.fem.mesh.quadrature import QuadratureRule
 from toporlogy.references import cite
 
-__all__ = ["ThinCells", "thickness_axis"]
+__all__ = ["ThinCells", "thickness_axis", "wall_axis"]
 
 _SIGNS = np.array([[-1, -1, -1], [1, -1, -1], [1, 1, -1], [-1, 1, -1], [-1, -1, 1], [1, -1, 1], [1, 1, 1], [-1, 1, 1]],
                   float)
@@ -52,6 +60,28 @@ def thickness_axis(X: np.ndarray) -> np.ndarray:
         a, b = X[:, _SIGNS[:, i] < 0], X[:, _SIGNS[:, i] > 0]
         out[:, i] = np.linalg.norm(b.mean(axis=1) - a.mean(axis=1), axis=1)
     return np.asarray(out.argmin(axis=1))
+
+
+def wall_axis(X: np.ndarray, cells: np.ndarray) -> np.ndarray:
+    """(cells,) the direction 0, 1 or 2 of the reference cell that leads through the wall (module notes), of H8 cells
+    with the nodes ``cells`` (cells, 8) at ``X`` (cells, 8, 3). Equal ways: the last direction."""
+    n = len(cells)
+    length = np.empty((n, 3))
+    faces = np.empty((n, 3, 2, 4), np.int64)
+    for i in range(3):
+        low, high = np.flatnonzero(_SIGNS[:, i] < 0), np.flatnonzero(_SIGNS[:, i] > 0)
+        length[:, i] = np.linalg.norm(X[:, high].mean(axis=1) - X[:, low].mean(axis=1), axis=1)
+        faces[:, i, 0], faces[:, i, 1] = cells[:, low], cells[:, high]
+    # a way is a chain of (cell, direction) pairs that are joined where two cells share a face
+    _, face = np.unique(np.sort(faces.reshape(-1, 4), axis=1), axis=0, return_inverse=True)
+    pair = np.repeat(np.arange(3 * n), 2)
+    order = np.argsort(face.ravel(), kind="stable")
+    f, p = face.ravel()[order], pair[order]
+    same = f[1:] == f[:-1]
+    joined = sp.coo_matrix((np.ones(same.sum()), (p[:-1][same], p[1:][same])), shape=(3 * n, 3 * n))
+    _, chain = connected_components(joined, directed=False)
+    way = np.bincount(chain, length.ravel())[chain].reshape(n, 3)
+    return np.asarray(2 - (way[:, ::-1] <= (1.0 + 1e-6) * way.min(axis=1, keepdims=True)).argmax(axis=1))
 
 
 def _grad(x: np.ndarray) -> np.ndarray:
@@ -73,6 +103,23 @@ def _pairs(X: np.ndarray, x: np.ndarray, axes: tuple[int, int, int], which: tupl
         if i != j:
             out[:, :, k] += dN[None, :, :, j, None] * g[:, :, None, i]
     return out.reshape(len(X), len(x), len(which), 24)
+
+
+def _places(x: np.ndarray, axes: tuple[int, int, int]
+            ) -> list[tuple[int, tuple[int, int], np.ndarray, np.ndarray | None]]:
+    """Where the natural strains at ``x`` come from: number and directions of each, the reference points at which it is
+    taken and their shares (points of ``x``, places); None: at ``x`` itself."""
+    y = x[:, list(axes)]                                                                                # r, s, t
+
+    def at(p: list[list[float]]) -> np.ndarray:
+        q = np.zeros((len(p), 3))
+        q[:, list(axes)] = p
+        return q
+    corners = 0.25 * (1.0 + y[:, :1] * [-1, 1, 1, -1]) * (1.0 + y[:, 1:2] * [-1, -1, 1, 1])
+    return [(0, (0, 0), x, None), (1, (1, 1), x, None), (5, (0, 1), x, None),
+            (2, (2, 2), at([[-1, -1, 0], [1, -1, 0], [1, 1, 0], [-1, 1, 0]]), corners),
+            (4, (0, 2), at([[0, -1, 0], [0, 1, 0]]), 0.5 * (1.0 + y[:, 1:2] * [-1, 1])),
+            (3, (1, 2), at([[-1, 0, 0], [1, 0, 0]]), 0.5 * (1.0 + y[:, :1] * [-1, 1]))]
 
 
 def _to_space(Ji: np.ndarray) -> np.ndarray:
@@ -127,20 +174,10 @@ class ThinCells:
             W = X if about is None else about[on]
             y = x[:, list(axes)]                                                                        # r, s, t
 
-            def at(p: list[list[float]], axes: tuple[int, int, int] = axes) -> np.ndarray:
-                """Reference coordinates of points given as r, s, t."""
-                q = np.zeros((len(p), 3))
-                q[:, list(axes)] = p
-                return q
             e = np.empty((len(on), len(x), 6, 24))
-            e[:, :, (0, 1, 5)] = _pairs(W, x, axes, ((0, 0), (1, 1), (0, 1)))
-            tt = _pairs(W, at([[-1, -1, 0], [1, -1, 0], [1, 1, 0], [-1, 1, 0]]), axes, ((2, 2),))[:, :, 0]
-            w = 0.25 * (1.0 + y[:, :1] * [-1, 1, 1, -1]) * (1.0 + y[:, 1:2] * [-1, -1, 1, 1])
-            e[:, :, 2] = np.einsum("pq,cqj->cpj", w, tt)
-            rt = _pairs(W, at([[0, -1, 0], [0, 1, 0]]), axes, ((0, 2),))[:, :, 0]
-            e[:, :, 4] = np.einsum("pq,cqj->cpj", 0.5 * (1.0 + y[:, 1:2] * [-1, 1]), rt)
-            st = _pairs(W, at([[-1, 0, 0], [1, 0, 0]]), axes, ((1, 2),))[:, :, 0]
-            e[:, :, 3] = np.einsum("pq,cqj->cpj", 0.5 * (1.0 + y[:, :1] * [-1, 1]), st)
+            for k, pair, q, share in _places(x, axes):
+                v = _pairs(W, q, axes, (pair,))[:, :, 0]
+                e[:, :, k] = v if share is None else np.einsum("pq,cqj->cpj", share, v)
             J = np.einsum("pai,cax->cpix", _grad(x), X)                                             # ∂x/∂ξ_i in rows
             Ji = np.linalg.inv(J).swapaxes(2, 3)[:, :, list(axes)]                                  # ∂(r, s, t)/∂x
             B[on] = _to_space(Ji) @ e
@@ -184,6 +221,26 @@ class ThinCells:
             G = np.einsum("cil,cpkl,ckm,cpmj,cp->cij", self.Hinv[c], N, self._stiff(c), own,
                           self._volumes(self.points, self.weights, c), optimize=True)
         return np.asarray(B - np.einsum("cpki,cij->cpkj", M, G))
+
+    def prestress(self, s: np.ndarray, cells: Any = None) -> np.ndarray:
+        """What the stresses ``s`` (cells, points of the rule, 6) add to the stiffness, ∫ s : sym(∇uᵀ ∇v) with the
+        strains of these cells (cells, 24, 24). M does no work on s."""
+        c = np.arange(len(self.X)) if cells is None else np.arange(len(self.X))[cells]
+        out = np.zeros((len(c), 8, 8))
+        x, sw = self.points, s * self._volumes(self.points, self.weights, c)[:, :, None]
+        for a in range(3):
+            on = np.flatnonzero(self.axis[c] == a)
+            if not len(on):
+                continue
+            axes = ((a + 1) % 3, (a + 2) % 3, a)
+            Ji = np.linalg.inv(np.einsum("pai,cax->cpix", _grad(x), self.X[c[on]])).swapaxes(2, 3)[:, :, list(axes)]
+            own = np.einsum("cpki,cpk->cpi", _to_space(Ji), sw[on])                             # on natural strains
+            for k, (i, j), q, share in _places(x, axes):
+                dN = _grad(q)[:, :, list(axes)]
+                P = np.einsum("qa,qb->qab", dN[:, :, i], dN[:, :, j])
+                v = own[:, :, k] if share is None else own[:, :, k] @ share
+                out[on] += np.einsum("cq,qab->cab", v, P if i == j else P + P.swapaxes(1, 2))
+        return np.asarray(np.einsum("cab,xy->caxby", out, np.eye(3)).reshape(len(c), 24, 24))
 
     def free(self, e0: np.ndarray, cells: Any = None, x: np.ndarray | None = None) -> np.ndarray:
         """What a free strain ``e0`` (cells, points of the rule, 6) becomes for the stress D (B u − result), at the

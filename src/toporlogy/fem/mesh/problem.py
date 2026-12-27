@@ -425,6 +425,15 @@ class ElasticProblem(_Linear):
             B[flat] = self.thin_cells.matrix(g.rule.points, row)
         return B
 
+    def prestress(self, s: np.ndarray, w: np.ndarray, cells: slice) -> np.ndarray:
+        """Element matrices of what the stresses ``s`` (cells, points of the stiffness, Voigt) add to it; ``w``: the
+        volumes, with the thickness."""
+        k = kn.prestress_stiffness(self.geom.dNdx[cells], s, w)
+        flat, row = self._thin(cells)
+        if len(flat):
+            k[flat] = self.thin_cells.prestress(s[flat], row)
+        return k
+
     @property
     def _shared(self) -> int:
         """Normal strains that the change of volume is made of."""

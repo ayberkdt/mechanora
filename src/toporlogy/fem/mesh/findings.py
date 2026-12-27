@@ -29,6 +29,7 @@ SMALL = 0.05
 
 _LINEAR = {"T3": "T6", "T4": "T10"}
 _FLAT = 5.0                                             # an ordinary H8 cell this much wider than thick bends badly
+_LEAN = 35.0                                            # degrees; a mitred right angle has 22.5 in the mean
 
 
 @dataclass(frozen=True)
@@ -52,11 +53,13 @@ def _tuple(x: Any) -> tuple[float, ...]:
     return tuple(float(v) for v in np.asarray(x).ravel())
 
 
-def check_mesh(mesh: Mesh, most: int = 60_000) -> list[Finding]:
+def check_mesh(mesh: Mesh, most: int = 60_000, thin: np.ndarray | None = None) -> list[Finding]:
     """Shape of the cells, nodes that lie on each other, nodes of no cell. Of very large meshes every n-th cell is
-    looked at, at most ``most`` in all."""
+    looked at, at most ``most`` in all. ``thin`` (cells,): cells that are made to be flat."""
     out: list[Finding] = []
     pick = np.arange(0, mesh.n_cells, max(1, -(-mesh.n_cells // most)))
+    if thin is not None:
+        pick = pick[~thin[pick]]
     q = quality_from_nodes(mesh.ref, mesh.points[mesh.cells[pick]])
     bad = q.mean_ratio_min < 0.1
     if bad.any():
@@ -112,10 +115,22 @@ def one_cell_walls(mesh: Mesh) -> tuple[float, float, tuple[float, ...] | None]:
     return float(area[thin].sum() / area.sum()), float(t[k]), _tuple(X[tri[k]].mean(axis=0))
 
 
+def _leaning(X: np.ndarray, axis: np.ndarray) -> np.ndarray:
+    """How far the edges of H8 cells ``X`` (cells, 8, 3) through the wall, along the direction ``axis`` of the reference
+    cell, are from being square to its middle, degrees; the mean of the four."""
+    low = np.array([[0, 3, 7, 4], [0, 1, 5, 4], [0, 1, 2, 3]])[axis]
+    high = np.array([[1, 2, 6, 5], [3, 2, 6, 7], [4, 5, 6, 7]])[axis]
+    a, b = np.take_along_axis(X, low[:, :, None], axis=1), np.take_along_axis(X, high[:, :, None], axis=1)
+    mid, d = 0.5 * (a + b), b - a
+    n = np.cross(mid[:, 2] - mid[:, 0], mid[:, 3] - mid[:, 1])[:, None]
+    cos = np.abs((d * n).sum(axis=2)) / (np.linalg.norm(d, axis=2) * np.linalg.norm(n, axis=2))
+    return np.asarray(np.degrees(np.arccos(np.clip(cos, 0.0, 1.0))).mean(axis=1))
+
+
 def check_model(model: ElasticModel) -> list[Finding]:
     """The mesh, the kind of cells for the material, pieces without a connection, what the model itself remarked."""
-    m = model.mesh
-    out = check_mesh(m)
+    m, thin = model.mesh, model.problem.thin
+    out = check_mesh(m, thin=None if thin is None else thin >= 0)
     out += [Finding("warning", "model", t) for t in model.warnings] + [Finding("note", "model", t) for t in model.notes]
     if m.element in _LINEAR:
         out.append(Finding("warning", "linear_cells", f"{m.element} cells are much too stiff in bending and in nearly "
@@ -125,12 +140,22 @@ def check_model(model: ElasticModel) -> list[Finding]:
         sides = np.sort(np.stack([np.linalg.norm(X[:, list(b)].mean(axis=1) - X[:, list(a)].mean(axis=1), axis=1)
                                   for a, b in (((0, 3, 4, 7), (1, 2, 5, 6)), ((0, 1, 4, 5), (2, 3, 6, 7)),
                                                ((0, 1, 2, 3), (4, 5, 6, 7)))], axis=1), axis=1)
-        plain = np.ones(m.n_cells, bool) if model.problem.thin is None else model.problem.thin < 0
+        plain = np.ones(m.n_cells, bool) if thin is None else thin < 0
         ratio = sides[:, 1] / sides[:, 0]
         if (flat := plain & (ratio > _FLAT)).any():
             out.append(Finding("warning", "flat_cells", f"{int(flat.sum())} H8 cells are up to {ratio[flat].max():.3g} "
-                               "times as wide as thick and far too stiff when they are bent; with thin: true (mesh.thin "
-                               "in a file) they bend like shells"))
+                               "times as wide as thick and far too stiff when they are bent; with thin: true "
+                               "(mesh.thin in a file) they bend like shells"))
+    if thin is not None:
+        on = np.flatnonzero(thin >= 0)
+        lean = _leaning(m.cell_points(on), thin[on])
+        if (bad := lean > _LEAN).any():
+            k = int(lean.argmax())
+            out.append(Finding("warning", "crooked_thin_cells", f"{int(bad.sum())} thin cells have sides that are not "
+                               f"square to the wall ({lean[k]:.0f} degrees off) and may be too stiff: they need rows "
+                               "of cells through the wall, as the parts wall and box have them and a drawing of the "
+                               "wall that is pushed through its thickness",
+                               _tuple(m.cell_points(on[[k]])[0].mean(axis=0))))
     nu, kept = float(model.poisson().max()), model.problem.volume
     if nu >= NEARLY_CONSTANT_VOLUME:
         if kept is not None:

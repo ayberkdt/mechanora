@@ -443,16 +443,20 @@
   },
   "C04": {
    "before": "PARTIAL",
-   "now": "PARTIAL",
-   "has": "Katmanlı MITC4 kabuk (altı serbestlik, varsayılan zar alanı): Scordelis–Lo çatısı, delikli yarım küre ve burulmuş kiriş %0,5 içinde, pyfe3d ile karşılaştırma; düz yüzeyli kabuk; ızgarada Mindlin plakası; orta dönmeli doğrusal olmayan kabuk",
-   "missing": "katı-kabuk elemanı yok; sıkıştırılmış silindir ölçüldü ama kullanılmıyor (kaymaya esnek kabukta nokta yükün altında sınır yok); incelik taraması tek tabloda değil",
+   "now": "EXISTING_VERIFIED",
+   "has": "Katı-kabuk hücresi (kenar ortalarından kayma, köşelerden kalınlık şekil değiştirmesi, sekiz ek şekil değiştirme): gerilme, hata tahmini, titreşim, burkulma, sıcaklık, büyük yer değiştirmenin ilk terimleri; çizgi boyunca duvar ağı (`wall`); katmanlı MITC4 kabuk, düz yüzeyli kabuk, Mindlin plakası, orta dönmeli doğrusal olmayan kabuk",
+   "missing": "akma ve büyük yer değiştirme geçmişi ince hücrelerle çalışmıyor (reddediliyor); düzleminde çok çarpık uzun hücre %26 katı; ölçümle karşılaştırma yok",
    "code": [
+    "fem/mesh/solid_shell.py:ThinCells",
+    "fem/mesh/solid_shell.py:wall_axis",
+    "fem/mesh/wall.py:wall_along",
     "fem/laminated_shell.py:LaminatedShell",
     "fem/shell.py:FlatShell",
     "fem/plate.py:MindlinPlate",
     "fem/shell_nonlinear.py:NonlinearShell"
    ],
    "tests": [
+    "test_thin_cells.py",
     "test_laminated_shell.py",
     "test_shell.py",
     "test_plate.py",
@@ -460,13 +464,16 @@
     "test_shell_nonlinear.py"
    ],
    "claims": [
+    "thin_cells",
     "laminated_shell"
    ],
    "earlier": [
     "SD1",
     "SD7a"
    ],
-   "slice": ""
+   "slice": "FD_C04_thin_cells",
+   "decision": "PASS",
+   "result": "İnce H8 hücreleri (`mesh: {thin: true}`): 1/10–1/1000 incelikte plaka seriden en çok %0,9 ayrılıyor ve incelikle değişmiyor (sıradan H8 1/1000'de %0,3'ünü veriyor); çatı, yarım küre, burulmuş kiriş %0,5, sıkıştırılmış silindir %1,2; CalculiX'e %0,8, üçte bir bilinmeyenle; U kesitli çubuğun eğilme ve burulma burkulması ince duvar kuramına %1,5 ve %0,6. Dört kayıtlı sınır kaçırıldı, iki beklenti yanlıştı. Deneme sırasında kayıtlı hiçbir denetimin görmediği bir hata bulundu ve düzeltildi (dönen duvarda gerilme katılığı)"
   },
   "C05": {
    "before": "PARTIAL",

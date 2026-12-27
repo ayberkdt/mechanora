@@ -2062,17 +2062,19 @@
   "spot_check": "spot_check(d)"
  },
  "toporlogy.configuration.drawings": {
+  "LINES": "<dict>",
   "OUTLINES": "<dict>",
   "SIDES": "<dict>",
   "drawn": "drawn(outline,holes)",
   "lengths": "lengths(v,path,errors)",
+  "line_of": "line_of(spec,path,errors)",
   "loop": "loop(value,path)",
   "loops": "loops(value,path)",
   "param": "param(name,default,kind,unit)",
   "param_table": "param_table(params)",
   "read_mapping": "read_mapping(spec,table,path,errors,skip)",
   "read_outline": "read_outline(s,path,errors)",
-  "sides_of": "sides_of(spec,path,errors,of)",
+  "sides_of": "sides_of(spec,path,errors,of,closed)",
   "typed": "typed(spec,tables,kind,path,errors)"
  },
  "toporlogy.configuration.fatigue_section": {
@@ -3240,8 +3242,8 @@
   "ellipse": "ellipse(centre,a,b,angle,name,tol)",
   "enclosed_area": "enclosed_area(sides)",
   "inside_polygon": "inside_polygon(P,X)",
-  "path": "path(start,moves)",
-  "polygon": "polygon(points,names,radii,corners)",
+  "path": "path(start,moves,closed)",
+  "polygon": "polygon(points,names,radii,corners,closed)",
   "polyline": "polyline(sides,per_turn)",
   "side_distance": "side_distance(side,P)",
   "slot": "slot(a,b,radius,name)",
@@ -6018,11 +6020,13 @@
     "facet_geometry",
     "factorization",
     "factorize",
+    "free_strain",
     "geom",
     "mass",
     "pattern",
     "pieces",
     "pressure",
+    "prestress",
     "set_D",
     "solve",
     "strain",
@@ -6469,7 +6473,7 @@
   },
   "SMALL": "<float>",
   "check_history": "check_history(s)",
-  "check_mesh": "check_mesh(mesh,most)",
+  "check_mesh": "check_mesh(mesh,most,thin)",
   "check_model": "check_model(model)",
   "check_solution": "check_solution(solution,yield_stress,largest,second)",
   "one_cell_walls": "one_cell_walls(mesh)"
@@ -7190,11 +7194,13 @@
     "facet_geometry",
     "factorization",
     "factorize",
+    "free_strain",
     "geom",
     "mass",
     "pattern",
     "pieces",
     "pressure",
+    "prestress",
     "set_D",
     "solve",
     "strain",
@@ -7370,6 +7376,18 @@
   "joined": "joined(a,b,tol)",
   "revolve": "revolve(mesh,angle,n)"
  },
+ "toporlogy.fem.mesh.solid_shell": {
+  "ThinCells": {
+   "attrs": [
+    "free",
+    "matrix",
+    "prestress"
+   ],
+   "class": "ThinCells"
+  },
+  "thickness_axis": "thickness_axis(X)",
+  "wall_axis": "wall_axis(X,cells)"
+ },
  "toporlogy.fem.mesh.stability": {
   "Buckling": {
    "attrs": [
@@ -7425,6 +7443,9 @@
   },
   "move_field": "move_field(v,own,xi,cell)",
   "transfer_state": "transfer_state(old,new,tol,max_iter)"
+ },
+ "toporlogy.fem.mesh.wall": {
+  "wall_along": "wall_along(line,thickness,size,through,element,arc)"
  },
  "toporlogy.fem.modal": {
   "Modal": {

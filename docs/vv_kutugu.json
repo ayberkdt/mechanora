@@ -2166,6 +2166,76 @@
    "resolution": "tahmin bir üst sınır değil; belge ve rapor böyle söylüyor",
    "record": "docs/foundations/prereg/FD_C06_goals_degrees_histories.md",
    "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_thin_cells.py::test_tc1_forces_of_any_constant_stress",
+   "kind": "pre-registered expectation wrong",
+   "model_backend": "ThinCells, H8",
+   "reason": "Düzleminde çarpık hücrede duvara dik sabit gerilmenin düğüm kuvvetleri üçte bire kadar yanlış",
+   "risk": "low",
+   "resolution": "ince duvarda böyle bir gerilme tek başına oluşmaz; düzlemdeki sabit gerilme 1e-15",
+   "record": "docs/foundations/prereg/FD_C04_thin_cells.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_thin_cells.py::test_tc1_warped_cells_at_sixteen",
+   "kind": "pre-registered check failed (limit)",
+   "model_backend": "ThinCells, H8",
+   "reason": "Burulmuş ve kalınlaşan duvarda sabit gerilme 16 hücreyle %1,5; kayıtlı sınır %0,5",
+   "risk": "low",
+   "resolution": "hata hücre boyunun karesiyle düşüyor",
+   "record": "docs/foundations/prereg/FD_C04_thin_cells.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_thin_cells.py::test_tc2_cantilever_from_10_to_1000[0.3-in]",
+   "kind": "pre-registered check failed (limit)",
+   "model_backend": "ThinCells, H8",
+   "reason": "Bir kenarı ötekinin dört katı olan uzun hücreler düzlemlerinde %26 katı; kayıtlı sınır %10",
+   "risk": "medium",
+   "resolution": "`crooked_thin_cells` uyarısı duvara eğik hücreleri söylüyor, düzlem içi çarpıklığı söylemiyor",
+   "record": "docs/foundations/prereg/FD_C04_thin_cells.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_thin_cells.py::test_tc5_estimated_error[8]",
+   "kind": "pre-registered check failed (limit)",
+   "model_backend": "estimate_error, ince H8",
+   "reason": "Tahmin gerçek hatanın 1,47 katı; kayıtlı sınır 1,25",
+   "risk": "low",
+   "resolution": "fazla tahmin; ince ağda 1,15",
+   "record": "docs/foundations/prereg/FD_C04_thin_cells.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_thin_cells.py::test_tc5_estimated_error[16]",
+   "kind": "pre-registered check failed (limit)",
+   "model_backend": "estimate_error, ince H8",
+   "reason": "Tahmin gerçek hatanın 1,27 katı; kayıtlı sınır 1,25",
+   "risk": "low",
+   "resolution": "fazla tahmin; ince ağda 1,15",
+   "record": "docs/foundations/prereg/FD_C04_thin_cells.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_thin_cells.py::test_tc6_a_temperature_across_the_wall[1000]",
+   "kind": "pre-registered check failed (limit)",
+   "model_backend": "ThinCells, H8",
+   "reason": "1/1000 incelikte serbest plakada yuvarlama gerilmesi E α ΔT'nin 6,5e-5'i; kayıtlı sınır 1e-6",
+   "risk": "low",
+   "resolution": "yuvarlama inceliğin karesiyle büyüyor; sonucu etkilemiyor",
+   "record": "docs/foundations/prereg/FD_C04_thin_cells.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_thin_cells.py::test_tc9_more_layers_come_nearer_to_the_series",
+   "kind": "pre-registered expectation wrong",
+   "model_backend": "ThinCells, H8",
+   "reason": "Kalın plakada katman sayısı seriye yaklaştırmıyor: katı çözümün kendisi seriden %0,9 ayrı",
+   "risk": "low",
+   "resolution": "beklenti yanlıştı; T10 katı ile %0,6 içinde",
+   "record": "docs/foundations/prereg/FD_C04_thin_cells.md",
+   "slow": false
   }
  ],
  "skips": [
@@ -2650,6 +2720,13 @@
    "site": "@pytest.mark.skipif(CCX is None, reason=\"CalculiX (ccx) not installed\")",
    "backend": "calculix",
    "covers": "LP1: boyun veren şerit CalculiX yanında",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_thin_cells.py",
+   "site": "@pytest.mark.skipif(CCX is None, reason=\"CalculiX (ccx) not installed\")",
+   "backend": "CalculiX (ccx)",
+   "covers": "TC4: delikli panel, C3D10 hücreleriyle karşılaştırma",
    "status_when_skipped": "NOT VERIFIED"
   }
  ]

@@ -1145,6 +1145,36 @@ CLAIMS: tuple[Claim, ...] = (
         "the error of the time steps is not in it.",
         (Source("zienkiewicz_zhu_1992"),)),
     Claim(
+        "thin_cells",
+        "H8 cells with assumed and added strains bend like plates and shells at any thickness, with the faces and "
+        "unknowns of a solid.",
+        "K = integral(B^T D B), B = B~ - M H^-1 L: transverse shear from the middles of the edges, thickness strain "
+        "from the corners of the middle plane, eight added strains eliminated in every cell",
+        P + "FD_C04_thin_cells.md",
+        ("small_displacements", "linear_elastic", "nearly_regular_cells"),
+        ("toporlogy.fem.mesh.solid_shell:ThinCells", "toporlogy.fem.mesh.solid_shell:wall_axis",
+         "toporlogy.fem.mesh.wall:wall_along"),
+        (Evidence(T + "test_thin_cells.py::test_tc2_supported_plate_from_10_to_1000", "analytic",
+                  "deflection of a supported plate over the series, lengths of 10 to 1000 thicknesses, the lowest",
+                  "0.9906", P + "FD_C04_thin_cells.md", ("0.0", "0.6")),
+         Evidence(T + "test_thin_cells.py::test_tc3_published_shells", "published",
+                  "deflection of a pinched cylinder over the published value, the worst of four shells", "0.9884",
+                  P + "FD_C04_thin_cells.md",
+                  ("Scordelis-Lo roof, R/t = 100", "hemisphere with a hole, R/t = 250", "pinched cylinder, R/t = 100",
+                   "twisted beam, L/t = 37, along", "twisted beam, L/t = 37, across", "twisted beam, L/t = 3750, along",
+                   "twisted beam, L/t = 3750, across")),
+         Evidence(T + "test_thin_cells.py::test_tc4_a_panel_with_a_hole_in_calculix", "external_solver",
+                  "displacements of a panel with a hole against C3D10 cells of CalculiX, the largest difference, per "
+                  "cent", "0.76", P + "FD_C04_thin_cells.md"),
+         Evidence(T + "test_thin_cells.py::test_tc10_a_channel_buckles_by_twisting", "analytic",
+                  "load at which a channel buckles by twisting over that of the theory of thin-walled bars: 22.60 "
+                  "against 22.46", "22.60", P + "FD_C04_thin_cells.md")),
+        "elastic walls with one to three rows of cells, nearly rectangular in their plane",
+        "Long cells with one side four times the other were 26 per cent too stiff in their plane. Yielding and "
+        "histories of large displacements are refused. No measurement.",
+        (Source("dvorkin_bathe_1984"), Source("simo_rifai_1990"), Source("betsch_stein_1995"),
+         Source("macneal_harder_1985"), Source("vlasov_1961"))),
+    Claim(
         "large_models",
         "The multigrid solver for general meshes gives the displacements and frequencies of the direct solvers, with a "
         "number of iterations that hardly grows with the size.",

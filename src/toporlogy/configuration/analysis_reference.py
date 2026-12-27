@@ -15,7 +15,7 @@ from pathlib import Path
 
 from toporlogy.configuration import analysis as A
 from toporlogy.configuration.assumptions import ASSUMPTIONS, CALCULATED, OF_AN_ANALYSIS
-from toporlogy.configuration.drawings import OUTLINES
+from toporlogy.configuration.drawings import LINES, OUTLINES
 from toporlogy.configuration.registry import Param
 from toporlogy.configuration.values import Kind
 
@@ -33,6 +33,11 @@ SAYS: dict[str, dict[str, str]] = {
         "drawing": "plane part with a drawn outline, holes, regions inside and named points (`marks`)",
         "extruded": "a drawing pushed up in z; the sides keep their names, the ends are `lower` and `upper`; `layers` "
                     "with own heights and regions make steps",
+        "wall": "a wall of one thickness along `line`, the middle of it, pushed up in z, for profiles, tubes and "
+                "curved shells: a list of points, a polyline, a path that may end anywhere, or a closed outline. "
+                "`through` rows of cells through the wall, `n` along z (default: from the size). Faces `left right "
+                "start end` as seen along the line, `inner outer` of a closed one, `lower upper`; a piece of the line "
+                "with a name is a region with the faces `NAME.left` …",
         "revolved": "a drawing in (radius, z) turned about z; the cuts are `start` and `end`",
         "solid": "shapes joined and cut in order, filled with tetrahedra of one size, or with `mesh: {program: gmsh}` "
                  "with cells whose size changes from place to place; `faces` names faces by shapes; edges sharper than "
@@ -48,6 +53,8 @@ SAYS: dict[str, dict[str, str]] = {
         "slot": "two half circles about `a` and `b` and two straight sides",
         "path": "`moves`: `{to: [x, y]}` a line; with `centre` (and `clockwise`) or `radius` an arc; with `axes` a "
                 "piece of an ellipse; with `spline: [points between]` a curve; each may have a `name`"},
+    "line": {
+        "polyline": "points in order; `names` of the pieces, `radii` of round corners, `corners` names the arcs"},
     "support": {
         "fixed": "held in all or in the named components (`x`, `yz`, …)",
         "roller": "held along the normal, free along the face, whatever its shape",
@@ -176,6 +183,7 @@ SAYS: dict[str, dict[str, str]] = {
 HEADS = {
     "part": ("Parts", "`part: {type: …}`, or `parts: {name: {type: …}, …}` with sets `name.side`"),
     "outline": ("Outlines and holes", "inside a drawing"),
+    "line": ("Middle lines of walls", "`line: …` of a part `wall`: a list of points, any outline, or"),
     "support": ("Supports", "`supports: [{type: …}]`"),
     "connection": ("Connections", "`connections: [{type: …}]`"),
     "load": ("Loads", "`loads: [{type: …}]`, or load cases `loads: {name: [{type: …}], …}`"),
@@ -198,7 +206,8 @@ def _keys(table: Mapping[str, Param]) -> str:
 
 def reference() -> str:
     """The tables as Markdown. Bold keys are needed; the others show their default if they have one."""
-    tables = {**A.TABLES, "outline": OUTLINES, "limit": A.LIMITS, "result": A.RESULTS, "goal": A.GOALS}
+    tables = {**A.TABLES, "outline": OUTLINES, "line": LINES, "limit": A.LIMITS, "result": A.RESULTS,
+              "goal": A.GOALS}
     out = ["**Bold** keys are needed, the others may be left out."]
     for kind, (title, how) in HEADS.items():
         out += ["", f"### {title}", "", f"{how}.", "", "| Type | Keys | |", "|---|---|---|"]
@@ -225,8 +234,8 @@ def _says(p: Param) -> str:
 def keys_text(word: str = "") -> str:
     """The same for the terminal, with ranges and units: all entries, or those of which the name, the section or the
     keys contain ``word``. ``*``: needed."""
-    tables = {**A.TABLES, "outline": OUTLINES, "limit": A.LIMITS, "result": A.RESULTS, "goal": A.GOALS,
-              "section": A.SECTIONS}
+    tables = {**A.TABLES, "outline": OUTLINES, "line": LINES, "limit": A.LIMITS, "result": A.RESULTS,
+              "goal": A.GOALS, "section": A.SECTIONS}
     heads = {**HEADS, "section": ("Mesh, material and the rest", "`mesh: {size: …}`, `material: {E: …}`, …")}
     out = []
     for kind, (title, how) in heads.items():
