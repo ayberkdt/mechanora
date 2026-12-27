@@ -218,9 +218,13 @@ class _Linear:
         return self._K
 
     def _invalidate(self) -> None:
+        self.forget()
+        self._version += 1
+
+    def forget(self) -> None:
+        """Free the matrix and its factors, which are made again when somebody asks for them."""
         self._K = None
         self._fact = None
-        self._version += 1
 
     # ------------------------------------------------------------------ loads
     def _check_facets(self, facets: np.ndarray) -> np.ndarray:

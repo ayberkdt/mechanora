@@ -1,13 +1,14 @@
 """Effective properties of a cell of several materials: stiffness, thermal expansion and conductivity, one contract for
 all ways to find them.
 
-A :class:`Cell` has isotropic or anisotropic :class:`Phase` s and either a mesh with its lattice vectors or voxels.
-:func:`effective` answers for it by finite elements (``way="mesh"``) or, for voxels, by the same elements without a
-matrix and with a preconditioner in Fourier space (``way="fft"``), and returns the same :class:`Effective` with the same
-checks. The solvers are those of :mod:`toporlogy.fem.mesh.homogenization` and :mod:`toporlogy.fem.homogenization_fft`.
+A :class:`MaterialCell` has isotropic or anisotropic :class:`CellPhase` s and either a mesh with its lattice vectors or
+voxels. :func:`effective` answers for it by finite elements (``way="mesh"``) or, for voxels, by the same elements
+without a matrix and with a preconditioner in Fourier space (``way="fft"``), and returns the same :class:`Effective`
+with the same checks. The solvers are those of :mod:`toporlogy.fem.mesh.homogenization` and
+:mod:`toporlogy.fem.homogenization_fft`.
 
-**From the unit strains to everything.** With u_i the displacements for the mean strain e_i (periodic, or u = ε̄ x on the
-boundary) and σ_i = C ε(u_i) ::
+**From the unit strains to everything.** With u_i the displacements for the mean strain e_i (periodic, or u = ε̄ x on
+the boundary) and σ_i = C ε(u_i) ::
 
     C*_ij = <ε(u_i) : C : ε(u_j)> ,        C* α* = t ,   t_i = <σ_i : α> ,
 
@@ -50,7 +51,7 @@ from toporlogy.fem.mesh.mesh import Mesh, box, rectangle
 from toporlogy.fem.mesh.problem import ElasticProblem
 from toporlogy.references import cite
 
-__all__ = ["Cell", "Effective", "Phase", "effective", "isotropic_moduli", "random_discs", "size_sweep",
+__all__ = ["MaterialCell", "Effective", "CellPhase", "effective", "nearest_isotropic", "random_discs", "size_sweep",
            "two_phase_bounds"]
 
 WAYS = ("mesh", "fft")
@@ -58,7 +59,7 @@ _BLOCK = 20_000                                                                 
 
 
 @dataclass(frozen=True)
-class Phase:
+class CellPhase:
     """One material: ``E`` and ``nu`` or a Voigt matrix ``D`` (k, k; in the plane that of plane stress), thermal
     expansion ``alpha`` (one number or a Voigt vector of free strains), conductivity ``k``."""
 
@@ -79,18 +80,18 @@ class Phase:
 
 
 @dataclass(frozen=True)
-class Cell:
+class MaterialCell:
     """A cell of ``phases``: the number ``phase`` (n_cells,) of each cell of a ``mesh`` with ``lattice`` (dim, dim), one
     vector per row; or voxels of size 1, an array ``phase`` of the shape of the grid (:meth:`voxels`)."""
 
-    phases: tuple[Phase, ...]
+    phases: tuple[CellPhase, ...]
     phase: np.ndarray
     mesh: Mesh
     lattice: np.ndarray
     shape: tuple[int, ...] | None = None
 
     @classmethod
-    def voxels(cls, phase: Any, phases: Sequence[Phase]) -> Cell:
+    def voxels(cls, phase: Any, phases: Sequence[CellPhase]) -> MaterialCell:
         of = np.asarray(phase)
         if of.ndim not in (2, 3) or min(of.shape) < 2:
             raise ValueError("voxels: a grid in the plane or in space, two or more along every axis")
@@ -148,14 +149,14 @@ class Effective:
     info: dict[str, Any] = field(default_factory=dict)
 
 
-def _means(cell: Cell) -> tuple[np.ndarray, np.ndarray]:
+def _means(cell: MaterialCell) -> tuple[np.ndarray, np.ndarray]:
     """The stiffness for a uniform strain (Voigt) and for a uniform stress (Reuss)."""
     D = np.array([p.matrix(cell.dim) for p in cell.phases])
     return np.einsum("p,pij->ij", cell.fractions, D), np.linalg.inv(np.einsum("p,pij->ij", cell.fractions,
                                                                               np.linalg.inv(D)))
 
 
-def effective(cell: Cell, way: str = "mesh", bc: str = "periodic", rtol: float = 1e-10) -> Effective:
+def effective(cell: MaterialCell, way: str = "mesh", bc: str = "periodic", rtol: float = 1e-10) -> Effective:
     """The effective properties of a cell (module notes). ``bc``: periodic, kubc (u = ε̄ x on the boundary) or subc
     (uniform tractions); ``rtol``: residual of the iteration in Fourier space."""
     if way not in WAYS or bc not in MESH_BCS:
@@ -216,7 +217,7 @@ def effective(cell: Cell, way: str = "mesh", bc: str = "periodic", rtol: float =
     return Effective(found, alpha, k, cell.fractions, way, bc, energy, symmetry, bool(ordered), info)
 
 
-def isotropic_moduli(C: np.ndarray) -> tuple[float, float]:
+def nearest_isotropic(C: np.ndarray) -> tuple[float, float]:
     """Bulk and shear modulus of the isotropic stiffness nearest to ``C`` (in the plane: of area and shear)."""
     d = 2 if len(C) == 3 else 3
     n = np.array([1.0] * d + [0.0] * (len(C) - d))
@@ -227,14 +228,14 @@ def isotropic_moduli(C: np.ndarray) -> tuple[float, float]:
 
 @cite("hashin_shtrikman_1963", note="two isotropic phases in space, and the same argument in the plane; written from "
                                     "memory and checked at the ends and against the coated-sphere value")
-def two_phase_bounds(a: Phase, b: Phase, share: float, dim: int = 3
+def two_phase_bounds(a: CellPhase, b: CellPhase, share: float, dim: int = 3
                      ) -> tuple[tuple[float, float], tuple[float, float]]:
     """((K low, K high), (G low, G high)) of an isotropic arrangement of two isotropic phases, ``share`` of ``b``. The
     phases have to be ordered: one is stiffer in both moduli."""
     if a.D is not None or b.D is not None or not 0.0 <= share <= 1.0:
         raise ValueError("two isotropic phases and a share from 0 to 1")
 
-    def moduli(p: Phase) -> tuple[float, float]:
+    def moduli(p: CellPhase) -> tuple[float, float]:
         K = p.E / (3.0 * (1.0 - 2.0 * p.nu)) if dim == 3 else p.E / (2.0 * (1.0 - p.nu))
         return K, p.E / (2.0 * (1.0 + p.nu))
     (Ka, Ga), (Kb, Gb) = moduli(a), moduli(b)
@@ -277,7 +278,8 @@ def random_discs(n: int, fraction: float, radius: float, seed: int, dim: int = 2
     return out
 
 
-def size_sweep(make: Callable[[int, int], Cell], sizes: Sequence[int], draws: int, take: Callable[[Effective], float],
+def size_sweep(make: Callable[[int, int], MaterialCell], sizes: Sequence[int], draws: int,
+               take: Callable[[Effective], float],
                way: str = "mesh", bounds: bool = True) -> list[dict[str, Any]]:
     """Cells ``make(size, seed)`` of every size, ``draws`` of each: mean of the number ``take`` finds in the periodic
     answer, its scatter from cell to cell, the standard error of the mean, the smallest and largest share of the last

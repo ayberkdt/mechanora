@@ -77,8 +77,9 @@ def _preconditioner(mesh: Mesh, K: sp.csr_matrix, masters: np.ndarray, follow: n
     """The multigrid cycle for the matrix of the unknowns ``masters``, padded to whole nodes."""
     keep, slaves, B, X = _padded_model(mesh, masters, follow, modes)
     first = linear_level(mesh, keep, slaves) if mesh.ref.degree > 1 else None
-    return SmoothedAggregation(padded(K, masters, len(modes), mesh.dim), B, mesh.dim, first=first, points=X,
-                               degree=degree)
+    A = padded(K, masters, len(modes), mesh.dim)
+    del K                                                  # a gigabyte for a million unknowns, if nobody else has it
+    return SmoothedAggregation(A, B, mesh.dim, first=first, points=X, degree=degree)
 
 
 class MeshMultigrid:
@@ -92,7 +93,9 @@ class MeshMultigrid:
                  modes: np.ndarray, T: sp.csr_matrix | None = None, degree: int = 2) -> None:
         self.masters = masters
         if T is None:
-            self.cycle = _preconditioner(mesh, sp.csr_matrix(K), masters, follow, modes, degree)
+            kept = [sp.csr_matrix(K)]
+            del K
+            self.cycle = _preconditioner(mesh, kept.pop(), masters, follow, modes, degree)
             self.A, self.n = self.cycle.levels[0].A, self.cycle.sizes[0]
             return
         assert isinstance(K, CellStiffness)

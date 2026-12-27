@@ -29,6 +29,7 @@ from typing import Any
 import numpy as np
 
 from toporlogy.execution.record import environment, peak_memory
+from toporlogy.fem.mesh.constraints import Reduction
 from toporlogy.fem.mesh.iterative import MeshMultigrid
 from toporlogy.fem.mesh.matrix_free import CellStiffness
 from toporlogy.fem.mesh.mesh import box
@@ -91,8 +92,7 @@ def _step(job: Mapping[str, Any]) -> dict[str, Any]:
         # half of the digits: the error of the work is the square of that of the energy norm
         rtol = float(np.sqrt(job["tolerance"])) * 0.3
         s = MeshMultigrid(m.mesh, CellStiffness(m), red.masters, m._following(red), m._rigid(), red.T) if \
-            m.mesh.ref.degree > 1 else MeshMultigrid(m.mesh, red.reduce_matrix(m.stiffness()), red.masters,
-                                                     m._following(red), m._rigid())
+            m.mesh.ref.degree > 1 else MeshMultigrid(m.mesh, _alone(m, red), red.masters, m._following(red), m._rigid())
         out["setup_s"] = lap()
         z, r = s.solve(a, rtol)
         out.update(first_s=lap(), iterations=r.iterations, residual=r.residual)
@@ -125,6 +125,13 @@ def _step(job: Mapping[str, Any]) -> dict[str, Any]:
         out["modes_s"] = lap()
         out["peak_gb"] = (peak_memory() or 0) / 1e9
     return out
+
+
+def _alone(m: ElasticModel, red: Reduction) -> Any:
+    """The matrix of the unknowns, and no other copy of it in the memory."""
+    K = red.reduce_matrix(m.stiffness())
+    m.forget()
+    return K
 
 
 def _nothing(n: int) -> Any:

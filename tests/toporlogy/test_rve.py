@@ -10,14 +10,14 @@ from toporlogy.fem.mesh.constraints import LinearConstraints, periodic_lattice, 
 from toporlogy.fem.mesh.mesh import rectangle
 from toporlogy.fem.mesh.nested import halved
 from toporlogy.fem.mesh.problem import ElasticProblem
-from toporlogy.fem.rve import Cell, Phase, effective, isotropic_moduli, random_discs, size_sweep, two_phase_bounds
+from toporlogy.fem.rve import MaterialCell, CellPhase, effective, nearest_isotropic, random_discs, size_sweep, two_phase_bounds
 
-SOFT, STIFF, MID = Phase(1.0, 0.35, 6e-5, 0.3), Phase(200.0, 0.2, 1e-5, 40.0), Phase(12.0, 0.05, 2e-5, 5.0)
+SOFT, STIFF, MID = CellPhase(1.0, 0.35, 6e-5, 0.3), CellPhase(200.0, 0.2, 1e-5, 40.0), CellPhase(12.0, 0.05, 2e-5, 5.0)
 HOW = [("mesh", "periodic"), ("fft", "periodic"), ("mesh", "kubc"), ("mesh", "subc")]
 
 
 def three(shape, seed=0):
-    return Cell.voxels(np.random.default_rng(seed).integers(0, 3, shape), (SOFT, STIFF, MID))
+    return MaterialCell.voxels(np.random.default_rng(seed).integers(0, 3, shape), (SOFT, STIFF, MID))
 
 
 def checked(e):
@@ -28,7 +28,7 @@ def checked(e):
 @pytest.mark.parametrize("shape", [(4, 3), (3, 2, 2)])
 @pytest.mark.parametrize(("way", "bc"), HOW)
 def test_rv1_a_uniform_cell(way, bc, shape):
-    c = Cell.voxels(np.zeros(shape, int), (MID,))
+    c = MaterialCell.voxels(np.zeros(shape, int), (MID,))
     e, d = checked(effective(c, way, bc)), len(shape)
     np.testing.assert_allclose(e.C, MID.matrix(d), atol=1e-9 * 12.0)
     np.testing.assert_allclose(e.alpha, MID.expansion(d), atol=1e-9 * 2e-5)
@@ -62,7 +62,7 @@ def laminate(phases, f):
 @pytest.mark.parametrize("way", ["mesh", "fft"])
 def test_rv2_layers(way):
     z = np.array([0, 0, 0, 1, 2, 2, 0, 1])
-    c = Cell.voxels(np.broadcast_to(z, (2, 2, 8)).copy(), (SOFT, STIFF, MID))
+    c = MaterialCell.voxels(np.broadcast_to(z, (2, 2, 8)).copy(), (SOFT, STIFF, MID))
     e = checked(effective(c, way))
     C, a, k = laminate((SOFT, STIFF, MID), np.array([4, 2, 2]) / 8.0)
     print("RV2", way, np.abs(e.C - C).max() / np.abs(C).max(), np.abs(e.alpha - a).max() / np.abs(a).max(), np.abs(e.k - k).max() / k.max())
@@ -93,7 +93,7 @@ def test_rv5_boundary_conditions(shape):
 @pytest.mark.parametrize("shape", [(16, 16), (6, 6, 6)])
 def test_rv6_levin(shape):
     of = np.random.default_rng(4).integers(0, 2, shape)
-    e = checked(effective(Cell.voxels(of, (SOFT, STIFF))))
+    e = checked(effective(MaterialCell.voxels(of, (SOFT, STIFF))))
     d = len(shape)
     S, S1, S2 = np.linalg.inv(e.C), np.linalg.inv(SOFT.matrix(d)), np.linalg.inv(STIFF.matrix(d))
     levin = SOFT.expansion(d) + (S - S1) @ np.linalg.solve(S2 - S1, STIFF.expansion(d) - SOFT.expansion(d))
@@ -124,7 +124,7 @@ def test_rv8_a_checkerboard():
     of = np.array([(int(x) + int(y)) % 2 for x, y in m.cell_centroids()])
     v, h = [], []
     for k in range(5):
-        c = Cell((Phase(k=1.0), Phase(k=4.0)), of, m, 2.0 * np.eye(2))
+        c = MaterialCell((CellPhase(k=1.0), CellPhase(k=4.0)), of, m, 2.0 * np.eye(2))
         v.append(float(effective(c).k[0, 0]) if k < 4 else float(effective(c).k[1, 1]))
         h.append(0.5 ** k)
         m, of = halved(m), np.repeat(of, 4)
@@ -133,11 +133,11 @@ def test_rv8_a_checkerboard():
     assert s.limit == pytest.approx(2.0, rel=2e-3) and s.uncertainty is not None and abs(v[-1] - 2.0) <= s.uncertainty
 
 
-A, B = Phase(1.0, 0.3), Phase(20.0, 0.3)
+A, B = CellPhase(1.0, 0.3), CellPhase(20.0, 0.3)
 
 
 def discs(n, seed):
-    return Cell.voxels(random_discs(n, 0.3, 4.0, seed), (A, B))
+    return MaterialCell.voxels(random_discs(n, 0.3, 4.0, seed), (A, B))
 
 
 def falls(r):
@@ -149,13 +149,13 @@ def falls(r):
         "missed as registered: the scatter of the smallest cells is no larger, power -0.21 where -1 +- 0.4 was asked; three discs that do not "
         "overlap cannot cluster (FD_M08)"))), pytest.param((48, 96, 192), 24, marks=pytest.mark.slow)])
 def test_rv9_the_scatter_falls(sizes, draws):
-    r = size_sweep(discs, sizes, draws, lambda e: isotropic_moduli(e.C)[0], "fft", bounds=False)
+    r = size_sweep(discs, sizes, draws, lambda e: nearest_isotropic(e.C)[0], "fft", bounds=False)
     print("RV9", falls(r), [(q["size"], q["mean"], q["scatter"]) for q in r])
     assert abs(falls(r) + 1.0) < 0.4
 
 
 def test_rv9_how_large_a_cell():
-    r = size_sweep(discs, (24, 48, 96), 12, lambda e: isotropic_moduli(e.C)[0], "fft")
+    r = size_sweep(discs, (24, 48, 96), 12, lambda e: nearest_isotropic(e.C)[0], "fft")
     slope = falls(r)
     gap = [q["kubc"] - q["subc"] for q in r]
     for q in r:
@@ -168,26 +168,26 @@ def test_rv9_how_large_a_cell():
 
 
 def test_rv10_bounds_and_refusals():
-    a, b = Phase(1.0, 0.3), Phase(50.0, 0.2)
+    a, b = CellPhase(1.0, 0.3), CellPhase(50.0, 0.2)
     for dim in (2, 3):
         for f, p in ((0.0, a), (1.0, b)):
             (K0, K1), (G0, G1) = two_phase_bounds(a, b, f, dim)
-            K, G = isotropic_moduli(p.matrix(dim))
+            K, G = nearest_isotropic(p.matrix(dim))
             np.testing.assert_allclose([K0, K1, G0, G1], [K, K, G, G], rtol=1e-12)
     # a sphere of b in a shell of a with the share 0.4 has the lower bulk modulus: Lame's solution of the two
-    f, (Ka, Ga), (Kb, _) = 0.4, isotropic_moduli(a.matrix(3)), isotropic_moduli(b.matrix(3))
+    f, (Ka, Ga), (Kb, _) = 0.4, nearest_isotropic(a.matrix(3)), nearest_isotropic(b.matrix(3))
     # u = A r in the core, B r + C / r² in the shell of radius 1; pressure and displacement fit at r³ = f; u(1) = 1/3 of a unit volume strain
     M = np.array([[1.0, -1.0, -1.0 / f], [3.0 * Kb, -3.0 * Ka, 4.0 * Ga / f], [0.0, 1.0, 1.0]])
     A, B, C = np.linalg.solve(M, [0.0, 0.0, 1.0 / 3.0])
     assert two_phase_bounds(a, b, f, 3)[0][0] == pytest.approx(3.0 * Ka * B - 4.0 * Ga * C, rel=1e-12)
     v = np.zeros((3, 3), int)
-    for bad, says in ((lambda: Cell.voxels(v[0], (a,)), "a grid in the plane"), (lambda: Cell.voxels(v + 1, (a,)), "the number of one of the 1 phases"),
-                      (lambda: Cell.voxels(v, (Phase(D=-np.eye(3)),)), "positive definite"), (lambda: Cell.voxels(v, (Phase(D=np.eye(6)),)), r"a stiffness \(3, 3\)"),
-                      (lambda: effective(Cell.voxels(v, (a,)), "fft", "kubc"), "fft needs voxels and is periodic"), (lambda: effective(Cell.voxels(v, (a,)), "magic"), "way: mesh"),
-                      (lambda: two_phase_bounds(a, Phase(1.0, 0.0), 0.5), "stiffer in bulk and in shear"), (lambda: random_discs(20, 0.9, 4.0, 0, tries=2000), "no room"),
+    for bad, says in ((lambda: MaterialCell.voxels(v[0], (a,)), "a grid in the plane"), (lambda: MaterialCell.voxels(v + 1, (a,)), "the number of one of the 1 phases"),
+                      (lambda: MaterialCell.voxels(v, (CellPhase(D=-np.eye(3)),)), "positive definite"), (lambda: MaterialCell.voxels(v, (CellPhase(D=np.eye(6)),)), r"a stiffness \(3, 3\)"),
+                      (lambda: effective(MaterialCell.voxels(v, (a,)), "fft", "kubc"), "fft needs voxels and is periodic"), (lambda: effective(MaterialCell.voxels(v, (a,)), "magic"), "way: mesh"),
+                      (lambda: two_phase_bounds(a, CellPhase(1.0, 0.0), 0.5), "stiffer in bulk and in shear"), (lambda: random_discs(20, 0.9, 4.0, 0, tries=2000), "no room"),
                       (lambda: size_sweep(lambda n, s: None, (4,), 2, float), "three draws")):
         with pytest.raises(ValueError, match=says):
             bad()
-    c = Cell.voxels(v, (a,))
+    c = MaterialCell.voxels(v, (a,))
     with pytest.raises(ValueError, match="fft needs voxels"):
         effective(replace(c, shape=None), "fft")

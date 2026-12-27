@@ -174,6 +174,7 @@ maximum member size. It keeps the part in one body and exports a smoothed STL wi
 | `evidence [NAME] [--ykn DIR]` | what the main claims rest on, what was read, and whether the code on this machine is the code that was tested; [YKN](science/README.md) runs and judges the same claims with `ykn test` |
 | `assumptions [NAME]` | what the calculations take for granted: one register, with what looks at each assumption, what to use where it does not hold, and which claims and derivations rest on it ([docs/varsayimlar.md](docs/varsayimlar.md)) |
 | `bench [--bar N ...] [--compare FILE]` | time and memory of the parts of an analysis and of whole elastic-plastic problems, against an earlier record |
+| `bench --ladder N ... [--modes N] [--memory GB] [--csv FILE]` | one problem from a thousand to a million unknowns at equal accuracy: set-up, first and second load, memory, and a word for what does not fit ([record](docs/olcumler/fd_s06_ladder.csv)) |
 | `list [KIND]` | every registered component with its parameters and units |
 | `explore CONFIG --var key.path=lo:hi ... --budget N` | preliminary design: surrogate-guided runs, the range that can still meet `--require`, verified candidates ([below](#preliminary-design-exploration)) |
 

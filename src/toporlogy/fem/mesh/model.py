@@ -1287,8 +1287,9 @@ class ElasticModel(OnMesh):
         return self._kept[1], again
 
     def forget(self) -> ElasticModel:
-        """Free the factors that :meth:`solve` keeps."""
+        """Free the factors that :meth:`solve` keeps, and the matrix."""
         self._kept = None
+        self.problem.forget()
         return self
 
     def _rigid(self) -> np.ndarray:

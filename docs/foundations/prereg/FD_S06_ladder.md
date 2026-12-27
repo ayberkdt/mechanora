@@ -27,3 +27,34 @@ Task S06 of the [foundation plan](../../foundation_plan/AUDIT.md) (gate G3). Lim
 **What the tests can show.** One machine with two virtual cores and 8 GB, one thread, double precision. Costs on it are no costs elsewhere; ratios and counts are.
 
 **Not here.** Several machines or a graphics card (CUDA is NOT VERIFIED on this machine); indefinite and non-linear problems, which `toporlogy bench --bar` measures.
+
+## Result
+
+First run of the ladder and of the tests: `docs/olcumler/fd_s06_ilk_kosu.txt`; the record that the tests read is `docs/olcumler/fd_s06_ladder.json` (`.csv`). No limit was changed.
+
+**Missed in the first run: LD4 for H8.** 1 091 664 unknowns with linear cells did not fit into 7 GB. Four copies of the matrix were in the memory at the same time: of the problem, of the model, of the unknowns, and of the multigrid cycle. They are given back as soon as the next one is there (`ElasticModel.forget`, `MeshMultigrid`); the second run needed 6.07 GB. T10 needs no matrix on its finest level and took 1.72 GB in both runs.
+
+| ID | Measured | Verdict |
+|---|---|---|
+| LD1 | at most 3.6e-10 (T10, 3888 unknowns) | met |
+| LD2 | at most 2.2e-11 | met |
+| LD3 | 11 iterations for 7 (H8) and for 9 (T10) | met |
+| LD4 | T10: 26 s, 1.72 GB; H8: 45 s, 6.07 GB | T10 met; H8 **missed in the first run**, met after the repair |
+| LD5 | both blocked, and they say so | met |
+| LD6 | 4 for 9, 4 for 7, 4 for 8 iterations | met |
+| LD7 | at most 5.6e-10 | met |
+| LD8 | at most 4.5e-10; the six motions are 0 | met |
+| LD9 | as said | met |
+
+| Cell, unknowns | Method | Set up | Load | Memory |
+|---|---|---|---|---|
+| H8, 90 000 | iterative; direct | 2.1 s; 5.3 s | 0.62 s; 0.27 s | 1.7 GB; 2.9 GB |
+| T10, 90 000 | iterative; direct | 1.0 s; 5.3 s | 0.50 s; 0.23 s | 1.6 GB; 3.0 GB |
+| H8, 1 091 664 | iterative; direct | 30 s; blocked | 9.2 s; – | 6.1 GB; over 6.5 GB |
+| T10, 1 091 664 | iterative; direct | 14 s; blocked | 8.7 s; – | 1.7 GB; over 6.5 GB |
+
+One thread, float64, the work of the load right to 1e-8; about 0.6 GB of the memory is Python with its libraries. With several loads the direct way is the cheaper one as long as its factors fit.
+
+**Older result that moved.** With the block Davidson method the natural frequencies of MG7 ([GA6](GA6_multigrid.md)) differ from the direct ones by 8.8e-11 (held) and 7.4e-10 (free), where LOBPCG gave 2e-11; the limit there is 1e-7.
+
+**Falsifiers.** None spoke.

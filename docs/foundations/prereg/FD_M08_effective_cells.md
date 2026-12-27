@@ -4,7 +4,7 @@ Task M08 of the [foundation plan](../../foundation_plan/AUDIT.md) (gate G3). Lim
 
 **Need.** Periodic homogenization existed three times (regular grid, general mesh, Fourier preconditioner), each with its own result and one Poisson's ratio for all materials. Missing: phases that differ in everything, thermal expansion, a common result with its checks, and an answer to "how large must a cell be".
 
-**Method.** `fem/rve.py`, module notes: `Cell`, `Phase`, `effective`, `Effective`, `size_sweep`; the solvers stay where they are and take a stiffness for every cell or voxel. The thermal expansion comes from the unit strains by reciprocity, without another problem.
+**Method.** `fem/rve.py`, module notes: `MaterialCell`, `CellPhase`, `effective`, `Effective`, `size_sweep`; the solvers stay where they are and take a stiffness for every cell or voxel. The thermal expansion comes from the unit strains by reciprocity, without another problem.
 
 **Sources.** Hill and Mandel, Levin's relation between thermal expansion and stiffness, the bounds of Hashin and Shtrikman and Dykhne's checkerboard are used from memory; the bounds are checked at their ends. Nothing new was read.
 
@@ -52,3 +52,5 @@ First run (`docs/olcumler/fd_m08_ilk_kosu.txt`): 19 passed, 1 failed. No limit w
 | RV10 | 1e-12; as said | met |
 
 **Falsifiers.** None spoke.
+
+**After the run.** The classes were called `Cell` and `Phase` when the tests ran first; both names exist elsewhere in the package, which has every public name once. They are `MaterialCell` and `CellPhase` now, and `isotropic_moduli` is `nearest_isotropic`.

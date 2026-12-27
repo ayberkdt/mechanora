@@ -1,0 +1,64 @@
+== first run of the ladder
+22:26:45 H8 iterative 600 ok {'model_s': 0.011663123001198983, 'setup_s': 0.019410509001318133, 'first_s': 0.0012480019977374468, 'iterations': 1, 'second_iterations': 1, 'warm_iterations': 1, 'peak_gb': 0.62707712, 'work': 23.345736928652766, 'error_of_work': 0.0, 'modes_s': 0.03031216800081893}
+22:26:48 H8 iterative 12168 ok {'model_s': 0.05766136400052346, 'setup_s': 0.22390807700139703, 'first_s': 0.033417750000808155, 'iterations': 7, 'second_iterations': 7, 'warm_iterations': 4, 'peak_gb': 0.80211968, 'work': 28.074484077198342, 'error_of_work': 2.945601149767402e-12, 'modes_s': 0.5475291490001837}
+22:27:00 H8 iterative 90000 ok {'model_s': 0.4215106370029389, 'setup_s': 2.197616968998773, 'first_s': 0.674069517001044, 'iterations': 10, 'second_iterations': 10, 'warm_iterations': 5, 'peak_gb': 1.730056192, 'work': 28.788248696409603, 'error_of_work': 1.0376099927753224e-12, 'modes_s': 5.419912233002833}
+22:27:30 H8 iterative 1091664 blocked: more than 7 GB of memory {'model_s': None, 'setup_s': None, 'first_s': None, 'iterations': None, 'second_iterations': None, 'warm_iterations': None, 'peak_gb': None, 'work': None, 'error_of_work': None, 'modes_s': None}
+22:27:33 T10 iterative 3888 ok {'model_s': 0.020815579999180045, 'setup_s': 0.05636393299937481, 'first_s': 0.03357664099894464, 'iterations': 9, 'second_iterations': 9, 'warm_iterations': 4, 'peak_gb': 0.673857536, 'work': 27.135035767198573, 'error_of_work': 1.2274434715413982e-17, 'modes_s': 0.20877986199775478}
+22:27:43 T10 iterative 90000 ok {'model_s': 0.2825647379977454, 'setup_s': 0.9265955080009007, 'first_s': 0.47147506900000735, 'iterations': 8, 'second_iterations': 8, 'warm_iterations': 4, 'peak_gb': 1.588793344, 'work': 28.851170707158545, 'error_of_work': 1.1558562408609704e-16, 'modes_s': 4.923391550000815}
+22:28:28 T10 iterative 1091664 ok {'model_s': 3.6462620929996774, 'setup_s': 13.011267103000137, 'first_s': 7.570648447002895, 'iterations': 11, 'second_iterations': 11, 'warm_iterations': 5, 'peak_gb': 1.742606336, 'work': 29.128260082224187, 'error_of_work': 1.0576260413653397e-16, 'modes_s': None}
+22:28:31 H8 direct 600 ok {'model_s': 0.012021940998238279, 'setup_s': 0.020875041002000216, 'first_s': 0.0010773159992822912, 'iterations': None, 'second_iterations': None, 'warm_iterations': None, 'peak_gb': 0.618315776, 'work': 23.345736928639738, 'error_of_work': 9.494068897328043e-13, 'modes_s': 0.029745973999524722}
+22:28:34 H8 direct 12168 ok {'model_s': 0.055284963997110026, 'setup_s': 0.23727838000195334, 'first_s': 0.012660724998568185, 'iterations': None, 'second_iterations': None, 'warm_iterations': None, 'peak_gb': 0.867352576, 'work': 28.074484080173725, 'error_of_work': 1.2411740707275553e-11, 'modes_s': 0.6575303690005967}
+22:28:54 H8 direct 90000 ok {'model_s': 0.41467324899713276, 'setup_s': 4.970262495000497, 'first_s': 0.21966845300266868, 'iterations': None, 'second_iterations': None, 'warm_iterations': None, 'peak_gb': 2.947756032, 'work': 28.788248704677777, 'error_of_work': 1.0304758795970999e-11, 'modes_s': 12.413756521000323}
+22:29:20 H8 direct 1091664 blocked: more than 6.5 GB of memory {'model_s': None, 'setup_s': None, 'first_s': None, 'iterations': None, 'second_iterations': None, 'warm_iterations': None, 'peak_gb': None, 'work': None, 'error_of_work': None, 'modes_s': None}
+22:29:22 T10 direct 3888 ok {'model_s': 0.01584462800019537, 'setup_s': 0.05832331399869872, 'first_s': 0.0032663720012351405, 'iterations': None, 'second_iterations': None, 'warm_iterations': None, 'peak_gb': 0.67946496, 'work': 27.135035776839267, 'error_of_work': 2.2407477449451417e-12, 'modes_s': 0.175510763998318}
+22:29:45 T10 direct 90000 ok {'model_s': 0.30408277099923, 'setup_s': 5.121003103999101, 'first_s': 0.24561403199913912, 'iterations': None, 'second_iterations': None, 'warm_iterations': None, 'peak_gb': 3.015933952, 'work': 28.851170715476133, 'error_of_work': 1.1703827854241259e-11, 'modes_s': 14.743499120999331}
+22:30:05 T10 direct 1091664 blocked: more than 6.5 GB of memory {'model_s': None, 'setup_s': None, 'first_s': None, 'iterations': None, 'second_iterations': None, 'warm_iterations': None, 'peak_gb': None, 'work': None, 'error_of_work': None, 'modes_s': None}
+ALLDONE 22:30:05
+
+== first run of the tests (the ladder was run again after its first run)
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.1.1, pluggy-1.6.0 -- /home/claude/venv/bin/python
+hypothesis profile 'default'
+toporlogy git 369907a6136c6bed1d7bbb1393005fd7f06d9abd | python 3.13.18 | numpy 2.5.3 | scipy 1.18.1 | torch 2.16.0+cu132 (cuda False) | Linux x86_64
+optional: pypardiso 0.4.7, gmsh -, pyvista 0.49.3, vtk 9.7.3, numba 0.68.1, neml -, pyfe3d 0.12.3, ngsolve -, ykn - | PARDISO: True (ok)
+rootdir: /home/claude/toporlogy
+configfile: pyproject.toml
+plugins: timeout-2.4.0, xdist-3.9.0, hypothesis-6.179.0, platformdirs-4.13.5, anyio-4.15.1
+timeout: 900.0s
+timeout method: signal
+timeout func_only: False
+collecting ... collected 10 items
+
+tests/toporlogy/test_ladder.py::test_ld1_ld2_ld6_two_solvers[4-T10] LD1 4 T10 -3.552858007793702e-10 1.2274434715413982e-17 2.2407477449451417e-12 9 9 4
+PASSED
+tests/toporlogy/test_ladder.py::test_ld1_ld2_ld6_two_solvers[12-H8] LD1 12 H8 -1.0598177890841498e-10 2.945601149767402e-12 1.2411740707275553e-11 7 7 4
+PASSED
+tests/toporlogy/test_ladder.py::test_ld1_ld2_ld6_two_solvers[12-T10] LD1 12 T10 -2.8829294507204395e-10 1.1558562408609704e-16 1.1703827854241259e-11 8 8 4
+PASSED
+tests/toporlogy/test_ladder.py::test_ld3_ld4_ld5_the_ladder_that_was_run LD3 H8 1091664 11 7 6.065238016 blocked: more than 6.5 GB of memory
+LD3 T10 1091664 11 9 1.718837248 blocked: more than 6.5 GB of memory
+PASSED
+tests/toporlogy/test_ladder.py::test_ld7_frequencies[4-T10-1.0] LD7 4 T10 1.0 3.584899044284384e-10
+PASSED
+tests/toporlogy/test_ladder.py::test_ld7_frequencies[4-T10-1000.0] LD7 4 T10 1000.0 5.53865397989739e-10
+PASSED
+tests/toporlogy/test_ladder.py::test_ld7_frequencies[12-H8-1.0] LD7 12 H8 1.0 5.859090990156801e-11
+PASSED
+tests/toporlogy/test_ladder.py::test_ld7_frequencies[12-H8-1000.0] LD7 12 H8 1000.0 8.258038697306347e-11
+PASSED
+tests/toporlogy/test_ladder.py::test_ld8_free_and_equal_frequencies LD8 [0.         0.         0.         0.         0.         0.
+ 0.05527752] [5.89506222e-11 4.17443857e-14 4.45380621e-10 3.88474142e-10
+ 3.26688232e-10 1.79234405e-12]
+PASSED
+tests/toporlogy/test_ladder.py::test_ld9_what_blocks_a_step PASSED
+
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix NOT VERIFIED  no test of this backend was selected
+ngsolve  NOT VERIFIED  no test of this backend was selected
+============================= 10 passed in 34.34s ==============================

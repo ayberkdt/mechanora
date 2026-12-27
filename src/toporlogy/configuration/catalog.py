@@ -2239,6 +2239,15 @@ _BENCHMARK_ROWS: tuple[tuple[str, ...], ...] = (
         '0.2 % (measured 0.0003 %)',
         'fast',
     ),
+    (
+        'ladder_of_sizes',
+        'external_solver',
+        'test_ladder.py::test_ld1_ld2_ld6_two_solvers',
+        'work of the load of a block with stiff cubes, multigrid against a direct solver',
+        'PARDISO or SuperLU',
+        '1e-7 (measured 3.6e-10)',
+        'fast',
+    ),
 )
 BENCHMARKS: tuple[Benchmark, ...] = tuple(Benchmark(r[0], r[1], T + r[2], *r[3:])
                                           for r in _BENCHMARK_ROWS)
