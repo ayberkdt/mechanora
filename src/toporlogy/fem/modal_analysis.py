@@ -61,7 +61,7 @@ class StructuralModel:
     per_node: int
     order: np.ndarray | None = None
     blocks: np.ndarray | None = None
-    follow: sp.csr_matrix | None = None
+    follow: sp.csr_matrix | np.ndarray | None = None
     groups: tuple[Unknowns, ...] | None = None
 
     @property

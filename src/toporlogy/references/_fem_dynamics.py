@@ -18,6 +18,17 @@ REFERENCES: tuple[Reference, ...] = (
     Reference("craig_kurdila_2006", "R. R. Craig, A. J. Kurdila", 2006, "Fundamentals of Structural Dynamics",
               "John Wiley & Sons, Hoboken NJ", "2nd ed.",
               note="mode superposition, mode-acceleration method; memory, not confirmed", read="not read"),
+    Reference("craig_bampton_1968", "R. R. Craig, M. C. C. Bampton", 1968,
+              "Coupling of substructures for dynamic analyses", "AIAA Journal 6(7), 1313-1319", doi="10.2514/3.4741",
+              note="modes with the interface held and constraint modes; from memory", read="not read"),
+    Reference("guyan_1965", "R. J. Guyan", 1965, "Reduction of stiffness and mass matrices",
+              "AIAA Journal 3(2), 380", doi="10.2514/3.2874", note="static condensation; from memory", read="not read"),
+    Reference("elssel_voss_2006", "K. Elssel, H. Voss", 2006,
+              "An a priori bound for automated multilevel substructuring",
+              "SIAM Journal on Matrix Analysis and Applications 28(2), 386-397", doi="10.1137/040616097",
+              url="https://tore.tuhh.de/handle/11420/65",
+              note="the abstract: the problem as a rational one of the size of the projected one, and its min-max "
+                   "characterisation", read="abstract only"),
     # --- mass distribution and rotation ----------------------------------------------------------
     Reference("wensing_2018", "P. M. Wensing, S. Kim, J.-J. E. Slotine", 2018,
               "Linear matrix inequalities for physically consistent inertial parameter identification: a statistical "

@@ -239,6 +239,7 @@ FILE_LAYERS: dict[str, tuple[str, ...]] = {
     "test_thin_cells.py": ("EL", "AN", "IS", "E2E", "IC"),
     "test_interface_map.py": ("EL", "AN", "IS"),
     "test_common_dynamics.py": ("EL", "AN", "IS"),
+    "test_component_modes.py": ("EL", "AN", "IS"),
     "test_layered_solids.py": ("EL", "AN", "IS", "E2E", "IC"),
     "test_shells_shapes_stresses.py": ("EL", "AN", "IS", "E2E", "IC"),
     "test_crack_front.py": ("EL", "AN", "IS", "E2E", "IC"),
