@@ -706,22 +706,31 @@
   },
   "F03": {
    "before": "PARTIAL",
-   "now": "PARTIAL",
-   "has": "Yağmur akışı sayımı, Basquin, şekil değiştirme-ömür, Goodman, SWT, Miner, kalibrasyon aralığı dışında uyarı",
-   "missing": "ölçülmüş eğri yok; parça analizinin gerilme geçmişine bağlı değil; Gerber yok",
+   "now": "EXISTING_VERIFIED",
+   "has": "Yağmur akışı sayımı, Basquin ve ölçülmüş noktalarla eğri, şekil değiştirme-ömür, Goodman, Gerber, SWT, Miner; parça analizinde `fatigue` bölümü ve `life` sınırı; kayıt dosyasından yük geçmişi; veri aralığının dışı ve ağın belirsizliği ömrün alt ve üst değerinde",
+   "missing": "kütüphanede ölçülmüş eğri ve ölçülmüş ömür yok; geçmişlerin (akan parça) şekil değiştirmesinden ömür yok; Walker, Morrow ve dağılım bandı yok",
    "code": [
     "core/fatigue.py:rainflow",
-    "core/fatigue.py:strain_life",
-    "core/fatigue.py:miner_damage"
+    "core/fatigue.py:closed_cycles",
+    "core/fatigue.py:LifeCurve",
+    "fem/mesh/life.py:part_life",
+    "configuration/fatigue_section.py:read_programmes",
+    "execution/part_fatigue.py:worst_life"
    ],
    "tests": [
-    "test_fatigue.py"
+    "test_part_life.py",
+    "test_fatigue.py",
+    "test_multiaxial_fatigue.py"
    ],
-   "claims": [],
+   "claims": [
+    "part_life"
+   ],
    "earlier": [
     "ASM L1"
    ],
-   "slice": ""
+   "slice": "FD_F03_life",
+   "decision": "PASS",
+   "result": "Analiz dosyasındaki parçanın ömrü hesaplanıyor: yük durumlarının katsayılarından bir program, bütün programın çevrim sayımı (bloklar arasındakiler dahil), en kötü yer ve düzlem, Goodman, Gerber, SWT, Miner. Sayım iki yayımlanmış kodla (rainflow, fatpack) 600 geçmişte aynı, 400 durumlu bir kaydın hasarı fatpack ile 2e-13. Eğrinin verisi yetmediğinde sınır UNVERIFIED."
   },
   "F05": {
    "before": "PARTIAL",

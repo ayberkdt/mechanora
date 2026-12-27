@@ -1257,6 +1257,35 @@ CLAIMS: tuple[Claim, ...] = (
                   P + "FD_H02_thermal_stress.md")),
         "Q9, T6, T10; plane parts, a body of revolution, one solid; histories with alpha(T) only",
         "Creep and other laws that act over time in a hot part; a Poisson's ratio that changes; a measured part."),
+    Claim(
+        "part_life",
+        "The damage of a programme of loads in an elastic part is that of its load cases added with their factors: the "
+        "cycles are counted as two published codes count them, and the place and the plane are the worst ones.",
+        "sigma(t) = sum_c f_c(t) sigma_c; D = sum n_i / N(s_i); count(B1 n1 times, ...) = sum (n_b - 1) count(B_b) + "
+        "count(B1 B2 ...)",
+        P + "FD_F03_life.md",
+        ("elastic stresses", "Miner's rule: the order of the loads does not count",
+         "normal stress, or twice the shear stress, of a material plane; a curve from bars in tension",
+         "the programme comes again without end"),
+        ("toporlogy.core.fatigue:closed_cycles", "toporlogy.fem.mesh.life:part_life",
+         "toporlogy.execution.part_fatigue:worst_life"),
+        (Evidence(T + "test_part_life.py::test_lp2_repeated_histories_in_two_other_codes", "external_solver",
+                  "difference of the counted ranges and means of 300 repeated histories to rainflow and fatpack", "0",
+                  P + "FD_F03_life.md"),
+         Evidence(T + "test_part_life.py::test_lp3_blocks_and_a_written_out_programme", "internal_oracle",
+                  "difference to 300 programmes written out block by block", "0", P + "FD_F03_life.md"),
+         Evidence(T + "test_part_life.py::test_lp5_a_record_against_another_code", "external_solver",
+                  "damage of a bar under a record of 400 states against fatpack, relative", "2.3e-13",
+                  P + "FD_F03_life.md", shares=("the stress of the bar is ours",)),
+         Evidence(T + "test_part_life.py::test_lp7_out_of_phase", "analytic",
+                  "amplitude of the worst plane under tension and shear out of phase, relative", "5.6e-6",
+                  P + "FD_F03_life.md", ("100.0-80.0", "100.0-40.0", "60.0-90.0")),
+         Evidence(T + "test_part_life.py::test_lp9_finer_cells_and_the_interval", "analytic",
+                  "life at the edge of a hole over the exact one, finest mesh", "0.9895", P + "FD_F03_life.md",
+                  ("1.0-45-2.0-1.0", "0.4-20-1.0-0.3", "0.2-10-1.0-0.12", "0.1-5-1.0-0.05", "0.05-2.5-1.0-0.02"))),
+        "plane parts in T6 and Q9; stresses without a mesh for shear and for loads out of phase",
+        "The life of a real part: the curves are invented and no measured life was compared. Effects of the order of "
+        "the loads, local yielding, cracks that grow, surfaces, welds and heat."),
 )
 
 

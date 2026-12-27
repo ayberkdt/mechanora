@@ -526,7 +526,8 @@ def _life(t: Mapping[str, Any]) -> str:
             f"{100 * t['mesh']:.1f} %, the difference between single cells and the smooth stress at this place. "
             "Miner's rule: the order of the loads does not count. Curve: "
             f"{_e(c['source'] or 'the file does not say where it comes from')}.</p>")
-    names = ["cycles", "amplitude", "mean", "equivalent", "cycles to failure", "share of the damage", "between the loads"]
+    names = ["cycles", "amplitude", "mean", "equivalent", "cycles to failure", "share of the damage",
+             "between the loads"]
     return _card(title, head + _life_chart(t) + _table(names, rows, (0, 1, 2, 3, 4, 5)) + text)
 
 

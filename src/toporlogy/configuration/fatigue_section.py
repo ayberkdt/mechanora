@@ -98,9 +98,9 @@ def read_programmes(raw: Any, cases: Sequence[str], folder: Path, errors: list[t
         q = read_mapping(v, PROGRAMME, path, errors)
         blocks = []
         for i, b in enumerate(q.get("blocks") or []):
-            at = f"{path}.blocks.{i}"
+            at, known = f"{path}.blocks.{i}", len(errors)
             one = read_mapping(b, BLOCK, at, errors)
-            if one:
+            if len(errors) == known:
                 blocks.append((one["cycles"], _loads(one, cases, folder, at, errors)))
         if q and not q.get("blocks") and len(errors) == before:
             errors.append((join(path, "blocks"), "has no block"))

@@ -19,6 +19,7 @@ Status of 27 December 2026. Before, the library could analyse regular grids and 
 | Stresses along a line, forces in a cut | `fem/mesh/sections.py` | [FD_T01](prereg/FD_T01_linear_parts.md) |
 | Materials of the catalogue with their sources | `configuration/analysis.py`, `core/material_data.py` | [FD_M06](prereg/FD_M06_records.md) |
 | Indices of failure; sharp corners and means over a distance | `execution/analyse.py`, `fem/mesh/notches.py` | [FD_F01](prereg/FD_F01_failure_limits.md), [FD_F02](prereg/FD_F02_notches.md) |
+| How long a part lasts under loads that come again | `configuration/fatigue_section.py`, `fem/mesh/life.py`, `execution/part_fatigue.py`, `core/fatigue.py` | [FD_F03](prereg/FD_F03_life.md) |
 | What a results file says of itself | `execution/analyse.py` | [FD_C08](prereg/FD_C08_results.md) |
 | Large systems | `solvers/amg.py`, `fem/mesh/iterative.py` | [GA6](prereg/GA6_multigrid.md) |
 | File, command, page | `configuration/analysis.py`, `configuration/values.py`, `execution/analyse.py` | [GA7](prereg/GA7_analysis_file.md), [GA14](prereg/GA14_wrong_files.md) |
@@ -33,6 +34,7 @@ Status of 27 December 2026. Before, the library could analyse regular grids and 
 | NGSolve, cells of order 5 to 10 | the converged values above | — |
 | Closed solutions | thick pipe (cold, hot, turning), elliptic holes, thick sphere, beams, Kirsch | see the slices |
 | One mesh instead of two | bond over part of a face | below 1 % in energy |
+| rainflow 3.3.0, fatpack 1.3.0 | counts of cycles, damage of a record | none; 2e-13 |
 
 ## What went wrong on the way
 
@@ -51,7 +53,7 @@ Kept here because each of these had passed the checks that came before it.
 
 ## Limits
 
-* No contact (between faces that touch, use a tie or `fem.mesh.contact` from Python), no fatigue, no motion in time. A stiffness that depends on temperature is that of one state in one analysis, and not for histories. Large displacements not for bodies of revolution, bolts, faces that move as a whole, and heat.
+* No contact (between faces that touch, use a tie or `fem.mesh.contact` from Python), no motion in time. Lives are those of elastic stresses and of a curve that the file brings; none comes with the library, and a part that yields has none. A stiffness that depends on temperature is that of one state in one analysis, and not for histories. Large displacements not for bodies of revolution, bolts, faces that move as a whole, and heat.
 * A path beyond the limit load shows equilibria. A part under a dead load jumps there, and where two paths part a real one takes the other; that is named, not followed.
 * The estimated error is an estimate and no bound; at a point the error can be larger than in energy. At sharp inner corners, ends of supports and point loads the stress has no finite value; sharp corners between free faces are found and named, the others only by the refinement.
 * Free solids have cells of one size. A wall thinner than a cell gets holes, and a mesh that has lost a tenth of the volume is refused. Next to drawn edges flat cells can remain; they are counted in the remarks.
@@ -61,4 +63,4 @@ Kept here because each of these had passed the checks that came before it.
 
 ## Next
 
-Contact in the file; regions that share sides with the outline; graded tetrahedra; the error of a chosen result (`goal_error` exists in Python) in the page; fatigue from the stresses of a history. In the order of the plan: [open tasks](../foundation_plan/AUDIT.md).
+Contact in the file; regions that share sides with the outline; graded tetrahedra; the error of a chosen result (`goal_error` exists in Python) in the page; a life from the strains of a history. In the order of the plan: [open tasks](../foundation_plan/AUDIT.md).

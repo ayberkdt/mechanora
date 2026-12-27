@@ -1545,6 +1545,42 @@ _BENCHMARK_ROWS: tuple[tuple[str, ...], ...] = (
         '1 % (measured 0.13 %)',
         'fast',
     ),
+    (
+        'cycle_counts_of_two_packages',
+        'external_solver',
+        'test_part_life.py::test_lp2_repeated_histories_in_two_other_codes',
+        'cycles of 300 histories that repeat without end',
+        'rainflow 3.3.0 and fatpack 1.3.0',
+        '1e-12 (no difference)',
+        'fast',
+    ),
+    (
+        'damage_of_a_record',
+        'external_solver',
+        'test_part_life.py::test_lp5_a_record_against_another_code',
+        'damage of a bar under 400 states of one load, Goodman, Miner',
+        'fatpack 1.3.0: count, mean, line and sum',
+        '1e-9 (measured 2.3e-13)',
+        'fast',
+    ),
+    (
+        'life_beside_a_hole',
+        'analytic',
+        'test_part_life.py::test_lp9_finer_cells_and_the_interval',
+        'life at the edge of a hole in a pulled plate',
+        'Kirsch: three times the load',
+        '2 % in cells of 0.05 of the radius (measured 1.0 %)',
+        'fast',
+    ),
+    (
+        'tension_and_shear_out_of_phase',
+        'analytic',
+        'test_part_life.py::test_lp7_out_of_phase',
+        'amplitude of the worst plane, normal and shear',
+        'closed form over the angle of the plane',
+        '1e-5 (measured 5.6e-6)',
+        'fast',
+    ),
 )
 BENCHMARKS: tuple[Benchmark, ...] = tuple(Benchmark(r[0], r[1], T + r[2], *r[3:])
                                           for r in _BENCHMARK_ROWS)

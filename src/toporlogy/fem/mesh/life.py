@@ -43,7 +43,8 @@ __all__ = ["KINDS", "LoadProgramme", "PartLife", "CycleRow", "largest_amplitude"
            "plane_signal"]
 
 KINDS = ("normal", "shear")
-_LEVEL, _TURNS, _ROUNDS = 8, 8, 24
+_LEVEL, _TURNS, _ROUNDS = 8, 8, 60
+_NOTHING = 1e-10                                             # amplitudes below this part of the stress there: rounding
 _BATCH, _MOST = 32, 80                                                        # places at a time, and how many times
 _FEW = 40                                                              # states: up to here all pairs give a finer bound
 _SIZE = 4_000_000                                                             # numbers in one table of histories
@@ -169,15 +170,17 @@ def _grid(kind: str) -> tuple[np.ndarray, np.ndarray]:
     return np.repeat(n, _TURNS, axis=0), d.reshape(-1, 3)
 
 
-def _count(signal: np.ndarray, mean: np.ndarray | None, p: LoadProgramme, curve: LifeCurve) -> np.ndarray:
-    """(3, S) damage of signals (S, all states); ``mean`` (S, states): what stands for the mean, if not the signal."""
+def _count(signal: np.ndarray, mean: np.ndarray | None, floor: np.ndarray, p: LoadProgramme, curve: LifeCurve
+           ) -> np.ndarray:
+    """(3, S) damage of signals (S, all states); ``mean`` (S, states): what stands for the mean, if not the signal;
+    ``floor`` (S,): amplitudes that are none."""
     out = np.zeros((3, len(signal)))
     for weight, on in p.passes:
         x = signal[:, on]
         a, b = closed_cycles(x)
         n, row = (a >= 0) * weight, np.arange(len(x))[:, None]
-        m = x if mean is None else mean[:, on]
-        out += curve.damage(0.5 * np.abs(x[row, a] - x[row, b]), 0.5 * (m[row, a] + m[row, b]), n)
+        m, amplitude = x if mean is None else mean[:, on], 0.5 * np.abs(x[row, a] - x[row, b])
+        out += curve.damage(np.where(amplitude <= floor[:, None], 0.0, amplitude), 0.5 * (m[row, a] + m[row, b]), n)
     return out
 
 
@@ -188,24 +191,28 @@ def _damage(s: np.ndarray, kind: str, n: np.ndarray, d: np.ndarray, p: LoadProgr
     Q = w.shape[1]
     out, each = np.empty((3, P, Q)), max(1, _SIZE // (T * Q))
     first = None if kind == "normal" else s[..., :3].sum(axis=-1)                                      # I₁ (T, places)
+    floor = _NOTHING * _size(s).max(axis=0)
     for k in range(0, P, each):
         on = slice(k, k + each)
         x = np.einsum("tpv,pqv->pqt", s[:, on], np.broadcast_to(w[on] if len(w) > 1 else w, (len(s[0, on]), Q, 6)),
                       optimize=True)
         m = None if first is None else np.repeat(first[:, on].T, Q, axis=0)
-        out[:, on] = _count(x.reshape(-1, T), m, p, curve).reshape(3, -1, Q)
+        out[:, on] = _count(x.reshape(-1, T), m, np.repeat(floor[on], Q), p, curve).reshape(3, -1, Q)
     return out
+
+
+def _size(s: np.ndarray) -> np.ndarray:
+    """Norm √(σ:σ) of stresses (…, 6)."""
+    return np.asarray(np.sqrt((s[..., :3] ** 2).sum(axis=-1) + 2.0 * (s[..., 3:] ** 2).sum(axis=-1)))
 
 
 def _bound(s: np.ndarray, p: LoadProgramme, curve: LifeCurve) -> np.ndarray:
     """(places,) more damage than any plane can have: a tensor's normal stress is at most its norm |σ|, twice its shear
     stress √2 |σ| and I₁ √3 |σ|; a row of T states closes T/2 cycles at most."""
-    size = np.sqrt((s[..., :3] ** 2).sum(axis=-1) + 2.0 * (s[..., 3:] ** 2).sum(axis=-1))
-    out = np.zeros(s.shape[1])
+    size, out = _size(s), np.zeros(s.shape[1])
     for weight, on in p.passes:
         x = s[on]
-        r = x - 0.5 * (x.max(axis=0) + x.min(axis=0))
-        a = math.sqrt(2.0) * np.sqrt((r[..., :3] ** 2).sum(axis=-1) + 2.0 * (r[..., 3:] ** 2).sum(axis=-1)).max(axis=0)
+        a = math.sqrt(2.0) * _size(x - 0.5 * (x.max(axis=0) + x.min(axis=0))).max(axis=0)
         m = math.sqrt(3.0) * size[on].max(axis=0)
         free = LifeCurve(curve.life, curve.amplitude, curve.mean, curve.ultimate)
         out += free.damage(a[:, None], m[:, None], weight * max(1, len(on) // 2))[1]
@@ -253,7 +260,9 @@ def _refined(s: np.ndarray, kind: str, n: np.ndarray, d: np.ndarray, p: LoadProg
         k = np.argmax(t[1], axis=1)
         up = t[1, row, k] > here[1]
         here[:, up], n[up], d[up] = t[:, row, k][:, up], a[row, k][up], b[row, k][up]
-        step[~up] *= 0.5
+        step *= np.where(up, 0.7, 0.5)                               # smaller after a gain too: no zigzag along a ridge
+        if step.max() < 1e-9:
+            break
     return here, n, d
 
 
@@ -341,6 +350,7 @@ def _along_one_state(S: np.ndarray, one: tuple[np.ndarray, np.ndarray], p: LoadP
     """All states are g times one: the count is the same everywhere, only the scale differs."""
     g, v = one
     size, axes = np.linalg.eigh(_tensor(np.einsum("c,cpv->pv", v, S)))
+    size = np.where(np.abs(size) <= _NOTHING * np.abs(size).max(axis=1)[:, None], 0.0, size)
     a, m, n = [], [], []
     for weight, on in p.passes:
         x = g[on]

@@ -2026,6 +2026,16 @@
    "resolution": "özdeğer aramasının kayması ve denklemler başka yuvarlanıyor; 1e-8 içinde (aynı testin ikinci satırı); satır kayıt olarak kalır",
    "record": "docs/foundations/prereg/FD_H02_thermal_stress.md",
    "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_part_life.py::test_lp9_a_hole",
+   "kind": "pre-registered check failed (mesh)",
+   "model_backend": "CPU, T6",
+   "reason": "Kirsch deliğinde ömür, delikte 0,2 yarıçaplık hücrelerle %10,4 kısa, sınır %10",
+   "risk": "low",
+   "resolution": "gerilme %1,85 büyük, ömür altıncı kuvvetiyle; yarı boy hücrede %4, çeyrek boyda %1 (test_lp9_finer_cells_and_the_interval); satır kayıt olarak kalır",
+   "record": "docs/foundations/prereg/FD_F03_life.md",
+   "slow": false
   }
  ],
  "skips": [

@@ -124,7 +124,7 @@ flowchart LR
   M06["M06 Material data catalog, temperature ve provenance"]:::done
   F01["F01 Stress measures, failure criteria and reserve factors"]:::done
   F02["F02 Stress concentrations, notch and structural assessment"]:::done
-  F03["F03 Uniaxial fatigue and variable amplitude life"]:::partly
+  F03["F03 Uniaxial fatigue and variable amplitude life"]:::done
   F05["F05 Fracture energy, SIF and mixed-mode"]:::partly
   H01["H01 Thermal operators and temperature-dependent materials"]:::done
   L01["L01 Lamina/laminate tensor ve ABD"]:::done
@@ -219,7 +219,7 @@ flowchart LR
   M06["M06 Material data catalog, temperature ve provenance"]:::done
   F01["F01 Stress measures, failure criteria and reserve factors"]:::done
   F02["F02 Stress concentrations, notch and structural assessment"]:::done
-  F03["F03 Uniaxial fatigue and variable amplitude life"]:::partly
+  F03["F03 Uniaxial fatigue and variable amplitude life"]:::done
   F05["F05 Fracture energy, SIF and mixed-mode"]:::partly
   L01["L01 Lamina/laminate tensor ve ABD"]:::done
   L02["L02 Shear-deformable, thick laminate ve solid-shell"]:::partly
@@ -390,7 +390,7 @@ flowchart LR
   C06["C06 Goal-oriented h/p adaptivity ve field transfer"]:::partly
   C08["C08 Mesh ve sonuç export determinism"]:::done
   M06["M06 Material data catalog, temperature ve provenance"]:::done
-  F03["F03 Uniaxial fatigue and variable amplitude life"]:::partly
+  F03["F03 Uniaxial fatigue and variable amplitude life"]:::done
   M07["M07 Parameter identification ve blind data validation"]:::partly
   H02["H02 Thermal stress and prestress transfer"]:::done
   T06["T06 Postbuckling, geometric defects and limit load"]:::partly

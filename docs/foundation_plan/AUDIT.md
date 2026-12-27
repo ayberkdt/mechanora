@@ -7,9 +7,9 @@ Kaynak `audit.json` ve `plan/06_BACKLOG/tasks.json`; yeniden üretim `python tes
 | Sınıf | Anlamı | Önce | Şimdi |
 |:---|:---|---:|---:|
 | MISSING | yok | 18 | 17 |
-| PARTIAL | bir bölümü var | 56 | 39 |
+| PARTIAL | bir bölümü var | 56 | 38 |
 | EXISTING_NOT_VERIFIED | var, bağımsız kanıtı yok | 0 | 0 |
-| EXISTING_VERIFIED | var ve bağımsız kanıtı var | 10 | 28 |
+| EXISTING_VERIFIED | var ve bağımsız kanıtı var | 10 | 29 |
 | NOT_APPLICABLE | bu depoya uygun değil | 0 | 0 |
 
 EXISTING_VERIFIED kapalı biçim, üretilmiş çözüm, yayımlanmış sayı ya da başka bir kodla karşılaştırma demektir; ölçümle doğrulama demek değildir.
@@ -20,13 +20,13 @@ EXISTING_VERIFIED kapalı biçim, üretilmiş çözüm, yayımlanmış sayı ya 
 |:---|:---|---:|:---|
 | G0 | denetim, ortak sözleşme, kıyas şeması | 3 / 3 | açık |
 | G1 | temel: eleman, çözücü, malzeme noktası, doğrusal parça | 8 / 8 | açık |
-| G2 | mekanik doğruluk: doğrusal olmama, burkulma, kabuk, yorulma ve kırılmanın başlangıcı | 12 / 24 | kapalı |
+| G2 | mekanik doğruluk: doğrusal olmama, burkulma, kabuk, yorulma ve kırılmanın başlangıcı | 13 / 24 | kapalı |
 | G3 | dinamik ve ölçek | 3 / 21 | kapalı |
 | G4 | akustik, aeroelastisite, ısı-yapı bağı | 0 / 15 | kapalı |
 | G5 | tasarım | 1 / 11 | kapalı |
 | G6 | tam doğrulama ve altı gösterim | 1 / 2 | kapalı |
 
-Önkoşulları bitmiş işler, planın sırasıyla: C04, C05, M02, M03, F03, M07, S03, C07, S07.
+Önkoşulları bitmiş işler, planın sırasıyla: C04, C05, M02, M03, M07, S03, C07, S07.
 
 ## Denetimde koşulan iddialar
 
@@ -428,7 +428,7 @@ G3 · **PARTIAL** · önkoşul: T02, T04, F01, F03
 
 ## WP05 — Strength, Failure & Durability
 
-4 PARTIAL, 3 EXISTING_VERIFIED.
+3 PARTIAL, 4 EXISTING_VERIFIED.
 
 ### F01 — Stress measures, failure criteria and reserve factors
 
@@ -457,12 +457,15 @@ G2 · **PARTIAL → EXISTING_VERIFIED** · önkoşul: F01, C06
 
 ### F03 — Uniaxial fatigue and variable amplitude life
 
-G2 · **PARTIAL** · önkoşul: F01, M06
+G2 · **PARTIAL → EXISTING_VERIFIED** · önkoşul: F01, M06
 
-- **Var:** Yağmur akışı sayımı, Basquin, şekil değiştirme-ömür, Goodman, SWT, Miner, kalibrasyon aralığı dışında uyarı.
-- **Eksik:** ölçülmüş eğri yok; parça analizinin gerilme geçmişine bağlı değil; Gerber yok.
-- Kod: `core/fatigue.py:rainflow`, `core/fatigue.py:strain_life`, `core/fatigue.py:miner_damage`
-- Test: `test_fatigue.py`
+- **Var:** Yağmur akışı sayımı, Basquin ve ölçülmüş noktalarla eğri, şekil değiştirme-ömür, Goodman, Gerber, SWT, Miner; parça analizinde `fatigue` bölümü ve `life` sınırı; kayıt dosyasından yük geçmişi; veri aralığının dışı ve ağın belirsizliği ömrün alt ve üst değerinde.
+- **Eksik:** kütüphanede ölçülmüş eğri ve ölçülmüş ömür yok; geçmişlerin (akan parça) şekil değiştirmesinden ömür yok; Walker, Morrow ve dağılım bandı yok.
+- **Bu programda:** Analiz dosyasındaki parçanın ömrü hesaplanıyor: yük durumlarının katsayılarından bir program, bütün programın çevrim sayımı (bloklar arasındakiler dahil), en kötü yer ve düzlem, Goodman, Gerber, SWT, Miner. Sayım iki yayımlanmış kodla (rainflow, fatpack) 600 geçmişte aynı, 400 durumlu bir kaydın hasarı fatpack ile 2e-13. Eğrinin verisi yetmediğinde sınır UNVERIFIED. Karar: PASS.
+- Dilim: [FD_F03_life](../foundations/prereg/FD_F03_life.md)
+- Kod: `core/fatigue.py:rainflow`, `core/fatigue.py:closed_cycles`, `core/fatigue.py:LifeCurve`, `fem/mesh/life.py:part_life`, `configuration/fatigue_section.py:read_programmes`, `execution/part_fatigue.py:worst_life`
+- Test: `test_part_life.py`, `test_fatigue.py`, `test_multiaxial_fatigue.py`
+- İddia: `part_life`
 - Eski dilimler: ASM L1
 
 ### F05 — Fracture energy, SIF and mixed-mode

@@ -179,6 +179,10 @@ Durumlar: **SUPPORTED** hızlı pakette bir referansa ya da sonlu farka karşı 
 | warm_solid_with_tables_in_calculix | external_solver | test_thermal_stress.py::test_hq4_calculix | displacements with E(T) and alpha(T), warm and pulled | CalculiX 2.21 | 1 % (measured 0.30 %) | fast | code verification |
 | strip_of_two_materials | analytic | test_thermal_stress.py::test_hq10_two_materials | curvature of a heated strip, alpha(T) and E(T) in both layers | theory of composite beams | 1 % (measured 0.016 %) | fast | code verification |
 | warm_column | analytic | test_thermal_stress.py::test_hq5_warm_column | buckling factor of a column between walls that gets warm | pi^2 h^2 / (12 L^2) over the free strain | 1 % (measured 0.13 %) | fast | code verification |
+| cycle_counts_of_two_packages | external_solver | test_part_life.py::test_lp2_repeated_histories_in_two_other_codes | cycles of 300 histories that repeat without end | rainflow 3.3.0 and fatpack 1.3.0 | 1e-12 (no difference) | fast | code verification |
+| damage_of_a_record | external_solver | test_part_life.py::test_lp5_a_record_against_another_code | damage of a bar under 400 states of one load, Goodman, Miner | fatpack 1.3.0: count, mean, line and sum | 1e-9 (measured 2.3e-13) | fast | code verification |
+| life_beside_a_hole | analytic | test_part_life.py::test_lp9_finer_cells_and_the_interval | life at the edge of a hole in a pulled plate | Kirsch: three times the load | 2 % in cells of 0.05 of the radius (measured 1.0 %) | fast | code verification |
+| tension_and_shear_out_of_phase | analytic | test_part_life.py::test_lp7_out_of_phase | amplitude of the worst plane, normal and shear | closed form over the angle of the plane | 1e-5 (measured 5.6e-6) | fast | code verification |
 
 `validation` düzeyindeki satırlar yayımlanmış deneylerle karşılaştırmadır; bir satır yalnız kendi niceliği ve malzemesi için konuşur, kütüphaneyi valide etmez. Öbür satırlar code/solution verification. Aynı yazarın ikinci uygulaması (`independent_same_author`) dış ekip doğrulaması sayılmaz.
 

@@ -2249,6 +2249,50 @@
    "runtime": "fast",
    "validation": "code verification",
    "note": ""
+  },
+  {
+   "id": "cycle_counts_of_two_packages",
+   "kind": "external_solver",
+   "test": "tests/toporlogy/test_part_life.py::test_lp2_repeated_histories_in_two_other_codes",
+   "quantity": "cycles of 300 histories that repeat without end",
+   "reference": "rainflow 3.3.0 and fatpack 1.3.0",
+   "tolerance": "1e-12 (no difference)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "damage_of_a_record",
+   "kind": "external_solver",
+   "test": "tests/toporlogy/test_part_life.py::test_lp5_a_record_against_another_code",
+   "quantity": "damage of a bar under 400 states of one load, Goodman, Miner",
+   "reference": "fatpack 1.3.0: count, mean, line and sum",
+   "tolerance": "1e-9 (measured 2.3e-13)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "life_beside_a_hole",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_part_life.py::test_lp9_finer_cells_and_the_interval",
+   "quantity": "life at the edge of a hole in a pulled plate",
+   "reference": "Kirsch: three times the load",
+   "tolerance": "2 % in cells of 0.05 of the radius (measured 1.0 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "tension_and_shear_out_of_phase",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_part_life.py::test_lp7_out_of_phase",
+   "quantity": "amplitude of the worst plane, normal and shear",
+   "reference": "closed form over the angle of the plane",
+   "tolerance": "1e-5 (measured 5.6e-6)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
   }
  ],
  "materials": [

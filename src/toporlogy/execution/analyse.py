@@ -171,6 +171,7 @@ def rests_on(a: Analysis, iterative: bool = False) -> list[dict[str, Any]]:
            "heat_in_parts": a.spec["heat"] is not None,
            "heat_in_time": a.spec["heat"] is not None and (a.spec["heat"]["time"] is not None or any(
                isinstance(m["k"], Mapping) for m in a.spec["materials"].values())),
+           "part_life": bool(a.spec["fatigue"]),
            "thermal_stress": any(isinstance(m[k], Mapping) for m in a.spec["materials"].values()
                                  for k in ("E", "alpha", "yield")),
            "history_newton": a.spec["history"] is not None,
@@ -956,8 +957,9 @@ class Outcome:
                 "stress of the cell": {"components": full, "what": "mean over the integration points of a cell, as "
                                        "calculated"},
                 "von Mises": "at the nodes, from the smooth stress of every cell, mean over the cells",
-                "largest amplitude": "of a programme of loads: half the largest range that any plane sees, of its "
-                                     "normal stress or of twice its shear stress; left out for more than 12 states",
+                **({"largest amplitude": "of a programme of loads: half the largest range that any plane sees, of its "
+                                         "normal stress or of twice its shear stress; left out for more than 12 states"}
+                   if self.analysis.spec["fatigue"] else {}),
                 "energy error": "estimated error of the cell in the energy norm",
                 "points.npz": {"components": full, "what": "stress at every integration point as calculated: (cell, "
                                "point, component); x: their places, dV: their volumes (all around for a body of "

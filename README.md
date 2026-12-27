@@ -229,6 +229,10 @@ limits: [{stress: von_mises, upper: 240 MPa, safety: 1.2, where: fillet}, {displ
 - **How much does it carry?** Buckling factors, also with a load that is held; a part that deviates from its drawing
   (`imperfection`); after the last time of a history the factor of one load can be found instead of given, over the
   limit load and down behind it (`beyond`).
+- **How long does it last?** A life curve of the material and a programme of the load cases, `fatigue: {day: {blocks:
+  [{cycles: 200, loads: {preload: 1, work: [0.1, 1]}}, …]}}`, or a record in a table: the cycles of the whole programme
+  are counted on the worst plane of the worst place, those between the blocks included. Where the answer needs the curve
+  beyond its data, a limit on the life is not judged.
 - **What is a limit about?** Von Mises, Tresca, principal stresses, plastic strain, the index of failure of materials
   with different strengths in tension and compression, stresses along a line through a wall, forces in a cut, the mean
   of a stress over a distance. At a corner that was drawn sharp no stress is finite: such a place is found and named,
@@ -241,7 +245,7 @@ limits: [{stress: von_mises, upper: 240 MPa, safety: 1.2, where: fillet}, {displ
   number above -1 and below 0.5`. `analyse FILE --check` stops after the mesh; `analyse --keys load` shows what a load
   can be.
 
-20 files to start from, among them six of NAFEMS benchmarks, and a table of every key:
+21 files to start from, among them six of NAFEMS benchmarks, and a table of every key:
 [`examples/analysis/`](examples/analysis/README.md). From Python: `toporlogy.fem.mesh`. What was built for this in
 which order, against which registered limits and with which misses: [`docs/foundation_plan/`](docs/foundation_plan/README.md).
 
@@ -953,8 +957,9 @@ Three categories are kept apart, as in 08 of the research plan:
   histories on a mesh are Python only. Incompatible
   modes do not remove volumetric locking in 3-D on the tested mesh (H8IM error 0.72 at ν = 0.4999); use the
   Taylor–Hood elements there.
-- **Analysis of a part** ([details](docs/foundations/PART_ANALYSIS.md)). No contact, no fatigue and no motion in time in
-  `analyse`; heat acts on faces that do not change in time. A stiffness that depends on the temperature is that of one
+- **Analysis of a part** ([details](docs/foundations/PART_ANALYSIS.md)). No contact and no motion in time in `analyse`.
+  Lives come from elastic stresses and a curve that you bring: none is in the library, no measured life was compared,
+  and a part that yields has none. Heat acts on faces that do not change in time. A stiffness that depends on the temperature is that of one
   state in one analysis, and not for histories. Large displacements not for bodies of revolution, bolts and heat.
   Buckling starts from a linear solution; a path beyond the limit load does not follow a branch. The estimated
   error is no bound, and in a history it is that of the elastic part. Free solids have cells of one size, and walls

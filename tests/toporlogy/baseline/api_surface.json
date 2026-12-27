@@ -2042,6 +2042,15 @@
   "sides_of": "sides_of(spec,path,errors)",
   "typed": "typed(spec,tables,kind,path,errors)"
  },
+ "toporlogy.configuration.fatigue_section": {
+  "BLOCK": "<dict>",
+  "LIFE_CURVE": "<dict>",
+  "PROGRAMME": "<dict>",
+  "life_curve": "life_curve(q)",
+  "programme": "programme(q)",
+  "read_curve": "read_curve(value,path,errors)",
+  "read_programmes": "read_programmes(raw,cases,folder,errors)"
+ },
  "toporlogy.configuration.formulas": {
   "FUNCTIONS": "<dict>",
   "Formula": {
@@ -3205,10 +3214,24 @@
    "attrs": [],
    "class": "CrackGrowthEvent"
   },
+  "LifeCurve": {
+   "attrs": [
+    "cycles",
+    "damage",
+    "endurance",
+    "equivalent",
+    "line",
+    "mean",
+    "source",
+    "ultimate"
+   ],
+   "class": "LifeCurve"
+  },
   "LifeEstimate": {
    "attrs": [],
    "class": "LifeEstimate"
   },
+  "MEANS": "<tuple>",
   "RainflowCount": {
    "attrs": [
     "cycles",
@@ -3219,7 +3242,9 @@
   },
   "basquin_amplitude": "basquin_amplitude(cycles,sigma_f,b)",
   "basquin_life": "basquin_life(sigma_a,sigma_f,b,calibrated_reversals,endurance_amplitude)",
+  "closed_cycles": "closed_cycles(series)",
   "energy_release_rate": "energy_release_rate(K,E,nu,plane)",
+  "gerber_amplitude": "gerber_amplitude(sigma_a,sigma_m,ultimate_strength)",
   "goodman_amplitude": "goodman_amplitude(sigma_a,sigma_m,ultimate_strength,compressive_mean)",
   "miner_damage": "miner_damage(counts,lives)",
   "paris_crack_length": "paris_crack_length(cycles,a0,C,m,Y,delta_sigma)",
@@ -4935,9 +4960,12 @@
     "heat_history",
     "heat_states",
     "history",
+    "life",
     "line",
     "plastic",
     "recovered",
+    "six_of",
+    "six_of_cells",
     "strengths",
     "stress_values",
     "yields"
@@ -5074,6 +5102,11 @@
   },
   "pyfe3d_frame": "pyfe3d_frame(frame)",
   "scikit_fem_elasticity": "scikit_fem_elasticity(mesh,D,body,held,around)"
+ },
+ "toporlogy.execution.part_fatigue": {
+  "life_findings": "life_findings(t,yields)",
+  "life_limit": "life_limit(t,q,grows)",
+  "worst_life": "worst_life(o,name,index)"
  },
  "toporlogy.execution.record": {
   "Recorder": {
@@ -6523,6 +6556,32 @@
   "band_widths": "band_widths(mesh,angles,normal,mirror,points)",
   "laminate_strength": "laminate_strength(law,direction,steps,largest)",
   "transfer_length": "transfer_length(strength,ply_thickness)"
+ },
+ "toporlogy.fem.mesh.life": {
+  "CycleRow": {
+   "attrs": [],
+   "class": "CycleRow"
+  },
+  "KINDS": "<tuple>",
+  "LoadProgramme": {
+   "attrs": [
+    "of",
+    "one_state",
+    "passes",
+    "states"
+   ],
+   "class": "LoadProgramme"
+  },
+  "PartLife": {
+   "attrs": [
+    "life"
+   ],
+   "class": "PartLife"
+  },
+  "largest_amplitude": "largest_amplitude(stress,programme,most)",
+  "part_life": "part_life(stress,programme,curve,kinds)",
+  "plane_damage_of": "plane_damage_of(stress,programme,curve,found,times)",
+  "plane_signal": "plane_signal(stress,programme,kind,normal,direction)"
  },
  "toporlogy.fem.mesh.linear": {
   "Factorization": {

@@ -53,3 +53,27 @@ That cycles are counted as other codes count them, that the stresses of a part a
 ## Not here
 
 Lives from the strains of a history (epsilon–N, Neuber), Walker's and Morrow's means, scatter bands, notch sensitivity and the mean of a stress over a distance for a life, welds, temperature, crack growth, a measured curve in the library (none could be read from here).
+
+## Result
+
+First run (`docs/olcumler/fd_f03_ilk_kosu.txt`): 52 of 60 passed.
+
+- Three of the eight that failed were faults of the code. The search for the worst plane stopped on a zigzag before it reached the top (LP7: 2.2e-5 and 1.1e-6 below it); its steps now shrink after a gain too. Principal stresses that are nothing but rounding were given a life of 1e96 programmes instead of none (LP4 and LP10, compression only). `cycles: 0.5` in a block ended in a `KeyError` instead of a message (LP13).
+- Two were faults of the test: the package `rainflow` gives half a cycle of no range for a constant history (LP1), and the drawing with two materials touched its own outline (LP11; it is made of two parts now).
+- One is a missed limit, LP9.
+
+| ID | Measured | Verdict |
+|---|---|---|
+| LP1, LP2 | the published example and 600 random histories: no difference to `rainflow` 3.3.0 and `fatpack` 1.3.0 | met |
+| LP3 | 300 programmes: no difference | met |
+| LP4 | at most 2.8e-13; compression only by SWT: no damage | met after a repair |
+| LP5 | 400 states, 133 kinds of cycles: 2.3e-13 beside `fatpack` | met |
+| LP6 | 5e-13, at the edge | met |
+| LP7 | shear to rounding; out of phase 5.6e-6 at most, all of it from the 720 states; the older search: the same | met after a repair |
+| LP8 | the same place and damage in four programmes; 128 of 400 places had to be looked at; no bound below a damage | met |
+| LP9 | 10.4 % shorter in cells of 0.2 of the radius (stress 1.85 % too large): **missed** (limit 10 %) | missed as registered, strict expected failure. Post hoc: 26, 10, 4 and 1 % with cells of 0.4, 0.2, 0.1 and 0.05, and in these and a very coarse mesh (50 % off) the exact life lies between what the page calls least and most |
+| LP10 to LP14 | as said; metres 5e-12 | met |
+
+**Time.** A lug of 10 180 nodes (T10) with two cases and five states: the life adds less than the scatter of two runs of the solution (23 to 27 s). 20 000 random places under 14 states: 1.1 s.
+
+**State.** The acceptance of the plan is met: exact counts for reference histories, life and damage of the closed forms, no answer from beyond the data without saying so. The library still has no measured curve and no measured life; whoever uses this brings the curve.
