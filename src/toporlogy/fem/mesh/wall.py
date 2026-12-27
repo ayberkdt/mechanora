@@ -39,24 +39,33 @@ def _directions(side: Side, t: np.ndarray) -> np.ndarray:
     return np.asarray(d / np.linalg.norm(d, axis=1, keepdims=True))
 
 
-def wall_along(line: Sequence[Side], thickness: float, size: float, through: int = 1, element: str = "Q4",
-               arc: float = 15.0) -> Mesh:
+def wall_along(line: Sequence[Side], thickness: float | Sequence[float], size: float,
+               through: int | Sequence[int] = 1, element: str = "Q4", arc: float = 15.0,
+               names: Sequence[str] = ()) -> Mesh:
     """The plane mesh of a wall (module notes) with cells ``Q4``, ``Q9``, ``T3`` or ``T6``.
 
     Parameters
     ----------
     line : sequence of Side
         The middle of the wall, end to end; closed if it ends where it begins.
+    thickness : float or sequence of float
+        Of the wall, or of its layers from ``right`` to ``left``, in a closed wall from ``inner`` to ``outer``.
     size : float
         Largest length of a cell along the line.
     through : int
-        Rows through the wall.
+        Rows through the wall, or through each of its layers.
     arc : float
         Largest angle of an arc in one cell, degrees.
+    names : sequence of str
+        The region of every layer, in place of those of the pieces of the line.
     """
     if not line:
         raise ValueError("a wall needs a line")
-    if not (thickness > 0.0 and size > 0.0 and int(through) >= 1 and 0.0 < arc <= 90.0):
+    layers = np.atleast_1d(np.asarray(thickness, float))
+    rows = np.broadcast_to(np.asarray(through, int), layers.shape)
+    if len(names) not in (0, len(layers)):
+        raise ValueError(f"{len(names)} names for {len(layers)} layers")
+    if not (layers.min() > 0.0 and size > 0.0 and rows.min() >= 1 and 0.0 < arc <= 90.0):
         raise ValueError("a wall needs a thickness, a size of cells, one row or more and an arc of 90 degrees or less")
     if any(np.hypot(*np.subtract(a.b, b.a)) > 1e-9 * (a.length + b.length)
            for a, b in zip(line[:-1], line[1:], strict=True)):
@@ -82,29 +91,37 @@ def wall_along(line: Sequence[Side], thickness: float, size: float, through: int
         raise ValueError(f"the wall turns back at ({X[k, 0]:g}, {X[k, 1]:g}); such a corner needs a radius")
     both = a + b
     across = np.column_stack([-both[:, 1], both[:, 0]]) / (1.0 + dot)[:, None]
-    n = sum(counts)
-    flat = rectangle(n, int(through), n, 1.0, element)
+    n, many = sum(counts), int(rows.sum())
+    left, right = ("left", "right")
+    if closed:
+        inside = float((X[:-1, 0] * X[1:, 1] - X[:-1, 1] * X[1:, 0]).sum())
+        left, right = ("inner", "outer") if inside > 0.0 else ("outer", "inner")
+    flat = rectangle(n, many, n, many, element)
     at = np.rint(fine * flat.points[:, 0]).astype(int)
-    m = replace(flat, points=X[at] + thickness * (flat.points[:, 1] - 0.5)[:, None] * across[at])
+    order = np.arange(len(layers))[::-1 if right == "outer" else 1]                                # from right to left
+    levels = np.concatenate([[0.0], np.cumsum(np.repeat((layers / rows)[order], rows[order]))])
+    height = np.interp(flat.points[:, 1], np.arange(many + 1), levels) - 0.5 * levels[-1]
+    m = replace(flat, points=X[at] + height[:, None] * across[at])
     corner = m.points[m.cells[:, :m.ref.n_vertices]]
     e = np.roll(corner, -1, axis=1) - corner
     if (e[..., 0] * np.roll(e, -1, axis=1)[..., 1] - e[..., 1] * np.roll(e, -1, axis=1)[..., 0]).min() <= 0.0:
         raise ValueError("the wall folds over itself: a piece of the line is too short, or a radius too small, for "
-                         f"the thickness {thickness:g}")
-    left, right = ("left", "right")
-    if closed:
-        inside = sum(np.cross(np.append(u, 0.0), np.append(v, 0.0))[2] for u, v in zip(X[:-1], X[1:], strict=True))
-        left, right = ("inner", "outer") if inside > 0.0 else ("outer", "inner")
+                         f"the thickness {levels[-1]:g}")
     sets = {right: m.facet_sets["bottom"], left: m.facet_sets["top"]}
-    piece = np.repeat(np.arange(len(line)), counts)[
-        np.minimum(flat.points[flat.cells].mean(axis=1)[:, 0].astype(int), n - 1)]
-    names = [s.name for s in line]
+    middle = flat.points[flat.cells].mean(axis=1).astype(int)
+    piece = np.repeat(np.arange(len(line)), counts)[middle[:, 0]]
+    pieces = [s.name for s in line]
     regions: dict[str, int] = {}
     tags = np.zeros(m.n_cells, np.int64)
-    if any(names):
-        for name in dict.fromkeys(names):
-            own = np.isin(piece, [i for i, v in enumerate(names) if v == name])
-            tags[own] = regions.setdefault(name or "wall", len(regions))
+    if names:
+        layer = np.repeat(order, rows[order])[middle[:, 1]]
+        for k, name in enumerate(names):
+            tags[layer == k] = regions.setdefault(name, len(regions))
+    if any(pieces):
+        for name in dict.fromkeys(pieces):
+            own = np.isin(piece, [i for i, v in enumerate(pieces) if v == name])
+            if not names:
+                tags[own] = regions.setdefault(name or "wall", len(regions))
             if name:
                 sets |= {f"{name}.{q}": f[own[f[:, 0]]] for q, f in ((right, sets[right]), (left, sets[left]))}
     cells = m.cells

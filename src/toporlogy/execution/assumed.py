@@ -125,7 +125,8 @@ def _part(o: Outcome, r: Mapping[str, Any]) -> Iterator[_Row]:
 
 def _material(o: Outcome, r: Mapping[str, Any]) -> Iterator[_Row]:
     spec = o.analysis.spec
-    yield "isotropic_stiffness", OPEN, "E and nu are the same in every direction"
+    if any(not m["orthotropic"] for m in spec["materials"].values()):
+        yield "isotropic_stiffness", OPEN, "E and nu are the same in every direction"
     warm = o.solution.thermal if o.solution is not None else {}
     if warm and any(not isinstance(m[k], Mapping) for m in spec["materials"].values() for k in ("E", "alpha")
                     if m.get(k) is not None):

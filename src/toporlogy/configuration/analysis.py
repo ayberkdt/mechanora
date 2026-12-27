@@ -175,6 +175,7 @@ from toporlogy.fem.mesh.nonlinear_heat import CAPACITY_UNITS, CONDUCTIVITY_UNITS
 from toporlogy.fem.mesh.part_history import Beyond, Course, PartHistory
 from toporlogy.fem.mesh.planar import MeshingError, SizeField, TooManyCells, mesh_outline
 from toporlogy.fem.mesh.sections import layer_of, points_through
+from toporlogy.fem.mesh.directions import fixed_frame, stiffness_of_fibres, wall_frames
 from toporlogy.fem.mesh.solid import SweepLayer, extrude, joined, revolve
 from toporlogy.fem.mesh.wall import wall_along
 from toporlogy.fem.mesh.stuffing import tetrahedra
@@ -193,7 +194,9 @@ ANALYSIS_KEYS = ("name", "schema_version", "units", "part", "parts", "plane", "t
 
 
 STRESSES = ("von_mises", "tresca", "max_principal", "min_principal", "mean", "xx", "yy", "zz", "yz", "xz", "xy",
-            "normal", "shear")
+            "normal", "shear", "s11", "s22", "s33", "s23", "s13", "s12", "interlaminar")
+OWN_STRESSES = STRESSES[-7:]
+"""Stresses in the axes of a material that has directions of its own."""
 ON_A_PLANE = ("normal", "shear")
 """Stresses that belong to a plane through the point; its normal is ``direction``."""
 LINE_STRESSES = ("von_mises", "max_principal", "min_principal", "through", "along", "across")
@@ -244,7 +247,8 @@ TABLES: dict[str, dict[str, dict[str, Param]]] = {
         "drawing": SIDES,
         "extruded": {**SIDES, **_table(_p("height", None, POSITIVE, _L), _p("n", 1, _COUNT), _p("layers", None, list),
                                        _p("start", 0.0, _ANY, _L))},
-        "wall": _table(_p("line"), _p("thickness", ..., POSITIVE, _L), _p("through", 1, _COUNT),
+        "wall": _table(_p("line"), _p("thickness", None, POSITIVE, _L), _p("through", 1, _COUNT),
+                       _p("plies", None, list),
                        _p("height", ..., POSITIVE, _L), _p("n", None, _COUNT), _p("start", 0.0, _ANY, _L)),
         "revolved": {**SIDES, **_table(_p("angle", 360.0, Number(above=0.0, most=360.0)), _p("n", 24, _COUNT))},
         "solid": _table(_p("shapes"), _p("faces", None, Table(None, "shape")),
@@ -329,7 +333,8 @@ _MATERIAL = _table(_p("E", None, OfTemperature(), _P), _p("nu", None, Number(abo
                    _p("yield", None, OfTemperature(), _P),
                    _p("k", None, OfTemperature(axes=True), "power/length/temperature"),
                    _p("c", None, OfTemperature(), "energy/mass/temperature"),
-                   _p("law", None), _p("strength", None), _p("fatigue", None), _p("catalog", None, _TEXT),
+                   _p("law", None), _p("orthotropic", None),
+                   _p("strength", None), _p("fatigue", None), _p("catalog", None, _TEXT),
                    _p("card", None, _TEXT),
                    _p("at", None, POSITIVE, "temperature"), _p("basis", "A", Word(("A", "B"))))
 _STRENGTH = _table(_p("tension", None, POSITIVE, _P), _p("compression", None, POSITIVE, _P), _p("basis", None, _TEXT))
@@ -349,7 +354,12 @@ _IMPERFECTION = _table(_p("case", None, _TEXT), _p("held", None, _TEXT),
                        _p("shape", 1, Number(least=1, most=50, whole=True)), _p("size", ..., _ANY, _L))
 _OUTPUT = _table(_p("folder", "runs", _TEXT), _p("vtu", True, bool), _p("report", True, bool),
                  _p("points", False, bool))
-_LAYER = _table(_p("height", ..., POSITIVE, _L), _p("n", 1, _COUNT), _p("regions", None, Words()))
+_LAYER = _table(_p("height", ..., POSITIVE, _L), _p("n", 1, _COUNT), _p("regions", None, Words()),
+                _p("angle", None, _ANY), _p("name", "", str))
+_PLY = _table(_p("thickness", ..., POSITIVE, _L), _p("angle", 0.0, _ANY), _p("n", 1, _COUNT), _p("name", "", str))
+_ORTHOTROPIC = _table(_p("E", ..., Numbers(3, POSITIVE), _P), _p("nu", ..., Numbers(3)),
+                      _p("G", ..., Numbers(3, POSITIVE), _P), _p("alpha", None, Numbers(3), "1/temperature"),
+                      _p("axis", None, DIRECTION), _p("normal", None, DIRECTION))
 LIMITS = {
     "stress": _table(_p("stress", ..., Word(STRESSES)), _p("upper", ..., POSITIVE, _P), _p("safety", 1.0, POSITIVE),
                      _p("average", None, POSITIVE, _L), _p("direction", None, DIRECTION), _p("where", None),
@@ -480,7 +490,8 @@ class _Part:
             return 13.0 * float(np.prod((hi - lo) / h)) * float(np.mean(np.asarray(self.shape.sdf(X)) < 0.0))
         if self.line:
             along = sum(max(v.length / h, np.degrees(v.sweep) / (self.mesh["arc"] or 15.0), 1.0) for v in self.line)
-            return along * s["through"] * (s["n"] or max(s["height"] / h, 1.0)) * (1.0 if element == "H8" else 6.0)
+            rows = sum(v["n"] for v in s["plies"]) if s["plies"] else s["through"]
+            return along * rows * (s["n"] or max(s["height"] / h, 1.0)) * (1.0 if element == "H8" else 6.0)
         assert self.outline is not None
         return self.outline.area / h ** 2 * (1.8 if element in ("Q4", "Q9", "H8") else 2.2) * self._swept
 
@@ -516,7 +527,7 @@ class _Part:
         if self.line:
             if self.expected_cells(h) > most:
                 raise TooManyCells(most, "larger cells help")
-            strip = wall_along(self.line, s["thickness"], h, s["through"], plane, m["arc"] or 15.0)
+            strip = self.strip(h, plane)
             return extrude(strip, s["height"], s["n"] or max(1, int(np.ceil(s["height"] / h - 1e-9))), s["start"])
         assert self.outline is not None
         flat = mesh_outline(self.outline, h, plane, near=m["near"], growth=m["growth"], arc=m["arc"],
@@ -527,8 +538,22 @@ class _Part:
             return revolve(flat, s["angle"], s["n"])
         if s["layers"]:
             return extrude(flat, [SweepLayer(v["height"], v["n"], None if v["regions"] is None else
-                                             tuple(v["regions"])) for v in s["layers"]], start=s["start"])
+                                             tuple(v["regions"]), v["name"]) for v in s["layers"]], start=s["start"])
         return extrude(flat, s["height"], s["n"], s["start"])
+
+    def strip(self, h: float, element: str) -> Mesh:
+        """The plane mesh of a wall."""
+        s, arc = self.spec, self.mesh["arc"] or 15.0
+        if s["plies"]:
+            t, n, names = zip(*((v["thickness"], v["n"], v["name"]) for v in s["plies"]), strict=True)
+            return wall_along(self.line, t, h, n, element, arc, names)
+        return wall_along(self.line, s["thickness"], h, s["through"], element, arc)
+
+    @property
+    def layup(self) -> dict[str, float]:
+        """Name and angle of every ply; empty without plies."""
+        rows = self.spec.get("plies") or [v for v in self.spec.get("layers") or [] if v["angle"] is not None]
+        return {v["name"]: float(v["angle"]) for v in rows}
 
     def _by_gmsh(self, h: Any, sizes: SizeField | None, most: float) -> Mesh:
         """Tetrahedra by gmsh, with the names of the file on the faces."""
@@ -667,6 +692,24 @@ class Analysis:
             return bool(thin)
         return [r for r in mesh.regions if any(r == k or r.startswith(f"{k}.") for k in thin)]
 
+    def _axes(self, mesh: Mesh) -> np.ndarray | None:
+        """The directions of the materials in every cell; None if all are the same in all directions."""
+        laws = self.spec["materials"]
+        if not any(v["orthotropic"] for v in laws.values()):
+            return None
+        out = np.tile(np.eye(3), (mesh.n_cells, 1, 1))
+        for name, v in laws.items():
+            q = v["orthotropic"]
+            if q is None:
+                continue
+            cells = np.arange(mesh.n_cells) if name == "" else mesh.region(name)
+            part = next(p for p in self.parts if p.name in ("", name) or name.startswith(f"{p.name}."))
+            turned = float(v.get("angle") or 0.0)
+            out[cells] = wall_frames(part.line, mesh.cell_centroids()[cells], turned) if part.line and \
+                q["axis"] is None and q["normal"] is None else fixed_frame(
+                    axis_of(q["axis"] or "x"), axis_of(q["normal"] or "z"), turned)
+        return out
+
     def setup(self, mesh: Mesh, drawn: Mesh | None = None, dry: bool = False) -> ElasticModel:
         """The model on a mesh: materials, supports, connections, loads. ``drawn``: the mesh before a deviation of the
         shape, on which the places of the file are looked up. ``dry``: to check the file only; the heat is set up and
@@ -681,12 +724,15 @@ class Analysis:
             warm = past.last if past is not None else None if heat is None or dry else heat.solve()
             step = "material" if one else "materials"
             mats = {k: Elastic(E=1.0, nu=0.0) if not self.is_elastic else
+                    Elastic(E=v["E"], nu=v["nu"], rho=v["rho"], D=v["orthotropic"]["D"],
+                            alpha=tuple(v["orthotropic"]["alpha"] or (0.0, 0.0, 0.0))) if v["orthotropic"] else
                     Elastic(E=self._cold(v["E"]), nu=v["nu"], rho=v["rho"], alpha=self._cold(v["alpha"]) or (
                         1e-5 if isinstance(v["alpha"], Mapping) else 0.0)) for k, v in s["materials"].items()}
             factor, uneven = (None, 0.0) if dry else self._softer(mesh, warm if past is None or h["state"] is None else
                                                                   past.states[h["state"]])
             m = ElasticModel(mesh, mats[""] if one else mats, plane=s["plane"], thickness=s["thickness"], drawn=drawn,
-                             factor=factor, dilatation=s["solve"]["dilatation"], thin=self._thin(mesh))
+                             factor=factor, dilatation=s["solve"]["dilatation"], thin=self._thin(mesh),
+                             axes=self._axes(drawn or mesh) if self.is_elastic else None)
             m.heat, m.heat_history = warm, past
             if uneven > 0.1:
                 m.warnings.append(f"the modulus changes with the temperature by up to {100 * uneven:.0f} % inside one "
@@ -1261,9 +1307,19 @@ def _prepare(p: _Part, path: str, folder: Path, errors: list[tuple[str, str]], c
         return
     if kind == "wall":
         p.line = line_of(s["line"], join(path, "line"), errors)
-        if p.line and m["size"]:
+        if (s["thickness"] is None) == (s["plies"] is None):
+            errors.append((join(path, "thickness"), "one of thickness and plies is needed"))
+            return
+        if s["plies"] is not None:
+            s["plies"] = [read_mapping(v, _PLY, f"{path}.plies.{i}", errors) for i, v in enumerate(s["plies"])]
+            if not s["plies"]:
+                errors.append((join(path, "plies"), "is an empty list"))
+            if not all(s["plies"]):
+                return
+            _name_plies(s["plies"], join(path, "plies"), errors)
+        if p.line and m["size"] and not any(at.startswith(path) for at, _ in errors):
             try:
-                wall_along(p.line, s["thickness"], m["size"], s["through"], "Q4", m["arc"] or 15.0)
+                p.strip(m["size"], "Q4")
             except ValueError as e:
                 errors.append((join(path, "line"), str(e)))
         return
@@ -1275,6 +1331,18 @@ def _prepare(p: _Part, path: str, folder: Path, errors: list[tuple[str, str]], c
             errors.append((join(path, "layers"), "is an empty list"))
         elif s["layers"] is not None:
             s["layers"] = [read_mapping(v, _LAYER, f"{path}.layers.{i}", errors) for i, v in enumerate(s["layers"])]
+            if all(s["layers"]):
+                _name_plies([v for v in s["layers"] if v["angle"] is not None], join(path, "layers"), errors)
+
+
+def _name_plies(plies: list[dict[str, Any]], path: str, errors: list[tuple[str, str]]) -> None:
+    """A name for every ply without one; one name, one angle."""
+    angles: dict[str, float] = {}
+    for i, v in enumerate(plies):
+        v["name"] = v["name"] or f"ply{i + 1}"
+        if angles.setdefault(v["name"], v["angle"]) != v["angle"]:
+            errors.append((path, f"two plies are called {v['name']!r} and have different angles: a name stands for one "
+                           "region with one direction"))
 
 
 def _read_step(p: _Part, path: str, folder: Path, errors: list[tuple[str, str]]) -> None:
@@ -1405,8 +1473,11 @@ def _rest(raw: Mapping[str, Any], a: Analysis, errors: list[tuple[str, str]], co
         out["materials"][k] = read_mapping(full, _MATERIAL, path, errors)
         if record is not None:
             out["records"][k] = record
+    _spread_plies(a, out, errors)
     for k, m in out["materials"].items():
         _read_law(m, join(f"materials.{k}" if k else "material", "law"), errors)
+        if m and m.get("orthotropic") is not None:
+            _read_orthotropic(m, f"materials.{k}" if k else "material", dim, "history" in raw, errors)
         if m and m.get("strength") is not None:
             at = join(f"materials.{k}" if k else "material", "strength")
             m["strength"] = read_mapping(m["strength"], _STRENGTH, at, errors)
@@ -1595,11 +1666,18 @@ def _asked(v: Mapping[str, Any], key: str, path: str, out: Mapping[str, Any], na
     if kind == "stress" and (v.get("stress") in ON_A_PLANE) != (v.get("direction") is not None):
         wrong.append((join(path, "direction"), "is the normal of the plane on which the stresses normal and shear act; "
                       "it belongs to these two, and they need it"))
+    if kind == "stress" and v.get("stress") in OWN_STRESSES and not any(
+            (m or {}).get("orthotropic") for m in out["materials"].values()):
+        wrong.append((join(path, "stress"), "is one in the axes of a material with orthotropic, and none has them"))
     if v.get("average") is not None and v.get("take") == "mean":
         wrong.append((join(path, "take"), "with average: max or min of the means"))
     if kind == "strain" and not (out["history"] is not None and any(
             (m.get("law") or {}).get("type") in YIELDING for m in out["materials"].values())):
         wrong.append((path, f"a plastic strain needs a section history and a law that yields: {', '.join(YIELDING)}"))
+    if kind == "failure" and any((m or {}).get("orthotropic") for m in out["materials"].values()) and not v.get(
+            "region"):
+        wrong.append((path, "the criteria are for materials that are the same in all directions; with region the one "
+                      "that is"))
     if kind == "failure" and v.get("failure") in ONE_STRENGTH:
         for name, m in out["materials"].items():
             q = (m or {}).get("strength") or {}
@@ -1806,6 +1884,46 @@ def _read_imperfection(given: list[Any], out: Mapping[str, Any], cases: list[str
             errors.append((join(path, "size"), "is zero"))
         got.append(q)
     return got
+
+
+def _spread_plies(a: Analysis, out: dict[str, Any], errors: list[tuple[str, str]]) -> None:
+    """A material for every ply: the same one, turned by the angle of the ply (``angle``)."""
+    of = {(f"{p.name}.{k}" if p.name else k): v for p in a.parts for k, v in p.layup.items()}
+    if not of or any(at.startswith("part") for at, _ in errors):
+        return
+    if "" in out["materials"]:
+        if len(a.parts) > 1:
+            errors.append(("material", "of several parts, one of them with plies, needs materials: region → material"))
+            return
+        out["materials"] = {k: dict(out["materials"][""]) for k in of}
+    for k, angle in of.items():
+        if k in out["materials"] and out["materials"][k]:
+            out["materials"][k]["angle"] = angle
+            if angle and out["materials"][k].get("orthotropic") is None:
+                errors.append((f"materials.{k}" if k else "material", f"the ply {k!r} has an angle, and its material no "
+                               "directions (orthotropic)"))
+
+
+def _read_orthotropic(m: dict[str, Any], path: str, dim: int, history: bool, errors: list[tuple[str, str]]
+                      ) -> None:
+    """A material with directions of its own: its matrix ``D`` in them."""
+    n, at = len(errors), join(path, "orthotropic")
+    v = m["orthotropic"] = read_mapping(m["orthotropic"], _ORTHOTROPIC, at, errors)
+    errors += [(join(path, k), "belongs to a material that is the same in all directions; this is orthotropic")
+               for k in ("E", "nu", "law") if m.get(k) is not None]
+    if m.get("alpha"):
+        errors.append((join(path, "alpha"), "of an orthotropic material stands with its moduli: three numbers"))
+    if dim != 3 or history:
+        errors.append((at, "is for solids and shells without a history" if history else "is for solids and shells"))
+    if len(errors) > n:
+        return
+    try:
+        v["D"] = stiffness_of_fibres(v["E"], v["nu"], v["G"])
+        if v["normal"] is not None or v["axis"] is not None:
+            fixed_frame(axis_of(v["axis"] or "x"), axis_of(v["normal"] or "z"))
+    except ValueError as e:
+        errors.append((at, str(e)))
+    m["E"], m["nu"] = float(max(v["E"])), 0.3                                    # for what asks for one number
 
 
 def _read_law(m: dict[str, Any], path: str, errors: list[tuple[str, str]]) -> None:

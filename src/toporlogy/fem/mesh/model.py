@@ -59,6 +59,7 @@ from toporlogy.fem.mesh.iterative import modes_with_multigrid, solve_with_multig
 from toporlogy.fem.mesh.problem import ElasticProblem, rigid_modes
 from toporlogy.fem.mesh.reference import get
 from toporlogy.fem.mesh.solid_shell import wall_axis
+from toporlogy.fem.mesh.directions import turned_stiffness, turned_strain
 from toporlogy.fem.structure import Unknowns, resultant
 from toporlogy.solvers.amg import IterationError
 from toporlogy.solvers.linear_system import common_report
@@ -205,14 +206,18 @@ class ElasticModel(OnMesh):
     changes its volume (ν from 0.45 on) is reduced to what the cells can follow
     (:func:`~toporlogy.fem.mesh.kernels.volume_degrees`); full, nowhere; projected, in all cells. ``thin``: the H8 cells
     that are thin or long and shall bend like plates, shells and beams (:mod:`toporlogy.fem.mesh.solid_shell`): True for
-    all, names of regions, or a mask. A :class:`~toporlogy.fem.structure.LinearStructure`."""
+    all, names of regions, or a mask.
+
+    ``axes`` (cells, 3, 3): the directions 1, 2, 3 of the material in every cell, as rows; ``D`` and ``alpha`` of the
+    materials are then given in them (:mod:`~toporlogy.fem.mesh.directions`). A
+    :class:`~toporlogy.fem.structure.LinearStructure`."""
 
     kind = "spd"
 
     def __init__(self, mesh: Mesh, materials: Elastic | Mapping[str, Elastic], plane: str = "stress",
                  thickness: float = 1.0, degree: int | None = None, drawn: Mesh | None = None,
                  factor: np.ndarray | None = None, dilatation: str = "auto",
-                 thin: bool | str | Sequence[str] | np.ndarray = False) -> None:
+                 thin: bool | str | Sequence[str] | np.ndarray = False, axes: np.ndarray | None = None) -> None:
         if dilatation not in DILATATIONS:
             raise ModelError(f"dilatation: {' | '.join(DILATATIONS)}, got {dilatation!r}")
         if drawn is not None and not (np.array_equal(drawn.cells, mesh.cells) and drawn.points.shape
@@ -250,12 +255,17 @@ class ElasticModel(OnMesh):
                 np.isfinite(self.factor) & (self.factor > 0.0)).all()):
             raise ModelError(f"factor: a positive number for each of the {mesh.n_cells} cells")
         self._elasticities = D
+        self.axes = self._frames(axes)
         shell = self._thin_cells(thin)
         volume = None if dilatation == "full" else kn.volume_degrees(
             mesh.ref, np.full(mesh.n_cells, 0.5) if dilatation == "projected" and plane != "stress" else self.poisson())
+        if self.axes is not None:
+            D = turned_stiffness(D[cell], self.axes)
+        else:
+            D = D[0] if len(D) == 1 and self.factor is None else D[cell]
         self.problem = ElasticProblem(
-            mesh, D[cell] * self.factor[:, None, None] if self.factor is not None else D[0] if len(D) == 1 else D[cell],
-            thickness, degree, around=self.around, thin=shell,
+            mesh, D if self.factor is None else D * self.factor[:, None, None], thickness, degree,
+            around=self.around, thin=shell,
             volume=volume if volume is None or shell is None else np.where(shell >= 0, -1, volume))
         self.n = self.problem.ndof
         self.n_total = self.n
@@ -277,6 +287,22 @@ class ElasticModel(OnMesh):
             on = used[mesh.points[used, 0] <= 1e-9 * float(np.ptp(mesh.points[used], axis=0).max())]
             if len(on):
                 self._equations(np.arange(len(on)), 2 * on, np.ones(len(on)), len(on), {}, "axis", False)
+
+    def _frames(self, axes: np.ndarray | None) -> np.ndarray | None:
+        """The directions of the material in every cell, checked."""
+        if axes is None:
+            return None
+        R = np.asarray(axes, float)
+        if self.dim != 3 or R.shape != (self.mesh.n_cells, 3, 3):
+            raise ModelError(f"axes: a frame (3, 3) for each of the {self.mesh.n_cells} cells of a solid")
+        if np.abs(R @ np.swapaxes(R, 1, 2) - np.eye(3)).max() > 1e-9:
+            raise ModelError("axes: the rows of a frame are three unit vectors at right angles")
+        return R
+
+    def expansions(self, cells: Any = slice(None)) -> np.ndarray:
+        """(cells, k) free thermal strain per degree, Voigt."""
+        a = np.stack([m.expansion(self.dim, self.plane) for m in self.materials])[self.material_of[cells]]
+        return a if self.axes is None else turned_strain(a, self.axes[cells])
 
     def _thin_cells(self, thin: bool | str | Sequence[str] | np.ndarray) -> np.ndarray | None:
         """The direction of the thickness of every thin cell, −1 for the others."""
@@ -810,7 +836,7 @@ class ElasticModel(OnMesh):
         """(ne, nq, k) free strain at the points of the stiffness rule for a change of temperature."""
         if change is None:
             return None
-        a = np.stack([m.expansion(self.dim, self.plane) for m in self.materials])[self.material_of]
+        a = self.expansions()
         T = np.einsum("qn,en->eq", self.problem.geom.N, self._warmth(change))
         return self.problem.free_strain(np.asarray(T[:, :, None] * a[:, None, :]), self.problem.geom)
 
@@ -1029,7 +1055,8 @@ class ElasticModel(OnMesh):
         """What a solution with ``n`` unknowns needs: the matrix, or products cell by cell where the iterative method
         can do without it."""
         if self._iterates(method, n) and self.mesh.ref.degree > 1 and why_not(self.problem) is None:
-            return CellStiffness(self, (self._elasticities, self.material_of, self.factor))
+            return CellStiffness(self, (self._elasticities, self.material_of, self.factor) if self.axes is None else
+                                 (self.problem.D, np.arange(self.mesh.n_cells), None))
         return self.stiffness()
 
     def _linear_solve(self, K: sp.csr_matrix | CellStiffness, f: np.ndarray, red: Reduction, method: str
@@ -1424,8 +1451,7 @@ class ModelSolution:
             g = pr.geom if degree is None and cells is None else kn.geometry(pr.ref, pr.mesh.points[nodes], q)
         eps = pr.strain_of(g, self.vector(case)[:pr.ndof].reshape(-1, pr.ncomp)[nodes], pick)
         if c in self.thermal:
-            a = np.stack([m.expansion(self.model.dim, self.model.plane) for m in self.model.materials])[
-                self.model.material_of[pick]]
+            a = self.model.expansions(pick)
             eps -= pr.free_strain((self.model._warmth(self.thermal[c], pick) @ g.N.T)[..., None] * a[:, None, :], g,
                                   pick)
         D = pr.D if pr.D.ndim == 2 else pr.D[pick]

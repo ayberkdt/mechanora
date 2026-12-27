@@ -325,13 +325,15 @@ def _difference(solution: ModelSolution, case: str | None, r: RecoveredStress, c
     m = solution.model
     pick: Any = slice(None) if cells is None else cells
     g = m.problem.at(rule(m.mesh.ref.cell, 2 * m.mesh.ref.degree), cells)
+    s = solution.stress(case, geometry=g, cells=cells)
+    if m.axes is not None:
+        return g.N @ r.cells[pick] - s, s, g, np.linalg.inv(m.problem.D[pick])
     first = np.unique(m.material_of, return_index=True)[1]
     each = np.zeros((len(m.materials), m.problem.k, m.problem.k))
     own = 1.0 if m.factor is None else m.factor[:, None, None]                             # of the matrix of a material
     each[m.material_of[first]] = np.linalg.inv(m.problem.D[None] if m.problem.D.ndim == 2 else m.problem.D[first]
                                                / (1.0 if m.factor is None else m.factor[first][:, None, None]))
     S = (each[m.material_of] / own)[pick] if m.problem.D.ndim == 3 else each[0]
-    s = solution.stress(case, geometry=g, cells=cells)
     return g.N @ r.cells[pick] - s, s, g, S
 
 

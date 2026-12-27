@@ -129,6 +129,19 @@ def sharp_corners(mesh: Mesh, least: float = SHARP, mirrors: np.ndarray | None =
     return out
 
 
+def interface_ends(mesh: Mesh, material_of: np.ndarray, mirrors: np.ndarray | None = None) -> np.ndarray:
+    """Nodes at which two materials that share them both reach the surface: the end of a joint or the free edge of a
+    laminate. ``mirrors`` (nf, 2): facets in planes of symmetry, which are no surface."""
+    f = mesh.boundary_facets()
+    if mirrors is not None and len(mirrors):
+        k = len(mesh.ref.facets)
+        f = f[~np.isin(f[:, 0] * k + f[:, 1], mirrors[:, 0] * k + mirrors[:, 1])]
+    on = mesh.facet_nodes(f)
+    pair = np.unique(np.column_stack([on.ravel(), np.repeat(material_of[f[:, 0]], on.shape[1])]), axis=0)
+    node, count = np.unique(pair[:, 0], return_counts=True)
+    return np.asarray(node[count > 1])
+
+
 def planes_of(mesh: Mesh, mirrors: np.ndarray, normals: np.ndarray) -> list[tuple[np.ndarray, float]]:
     """The planes (unit normal n, n·x) in which the facets ``mirrors`` (nf, 2) with ``normals`` (nf, dim) lie."""
     size = float(np.ptp(mesh.points, axis=0).max())

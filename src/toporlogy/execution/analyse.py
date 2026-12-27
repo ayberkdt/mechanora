@@ -46,6 +46,7 @@ import torch
 from toporlogy.configuration.analysis import (
     ON_A_PLANE,
     ONE_STRENGTH,
+    OWN_STRESSES,
     YIELDING,
     Analysis,
     axis_of,
@@ -70,7 +71,9 @@ from toporlogy.fem.mesh.findings import Finding, check_history, check_mesh, chec
 from toporlogy.fem.mesh.goals import GoalError
 from toporlogy.fem.mesh.heat_model import HeatHistory, HeatSolution
 from toporlogy.fem.mesh.model import ElasticModel, ModelError, ModelSolution
-from toporlogy.fem.mesh.notches import ball_means, corner_exponent, first_means, planes_of, sharp_corners
+from toporlogy.fem.mesh.directions import own_stress
+from toporlogy.fem.mesh.notches import (ball_means, corner_exponent, first_means, interface_ends, planes_of,
+                                        sharp_corners)
 from toporlogy.fem.mesh.part_history import HistorySolution
 from toporlogy.fem.mesh.sections import LineStress, linearized, section_forces
 from toporlogy.fem.mesh.recovery import (
@@ -146,6 +149,13 @@ def stress_measure(s: np.ndarray, what: str, plane: str, nu: Any, direction: Any
         return np.asarray(across if what == "normal" else np.linalg.norm(t - across[..., None] * n, axis=-1))
     p = np.linalg.eigvalsh(T)
     return np.asarray(p[..., 2] - p[..., 0] if what == "tresca" else p[..., 2 if what == "max_principal" else 0])
+
+
+def measure_in_axes(s: np.ndarray, what: str, axes: np.ndarray) -> np.ndarray:
+    """One number from Voigt stresses (…, 6) in the axes (…, 3, 3) of the material: ``s11`` … ``s12``, or
+    ``interlaminar``, the size of the shear stress between layers, whose normal is direction 3."""
+    own = own_stress(s, axes)
+    return np.hypot(own[..., 3], own[..., 4]) if what == "interlaminar" else own[..., OWN_STRESSES.index(what)]
 
 
 def place_of_normal(q: Mapping[str, Any]) -> str:
@@ -322,8 +332,17 @@ class Outcome:
 
     def stress_values(self, case: str, q: Mapping[str, Any]) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
         """(values, places, (cell, node of the cell)) of a stress measure at the nodes that a result is about."""
-        r = self.recovered(case)
+        r, axes = self.recovered(case), self.model.axes
+        if q["stress"] in OWN_STRESSES:
+            assert axes is not None
+            return self._chosen(measure_in_axes(r.full, q["stress"], axes[:, None]), q)
         return self._chosen(stress_measure(r.full, q["stress"], r.plane, r.nu[:, None], q.get("direction")), q)
+
+    @cached_property
+    def layer_ends(self) -> set[int]:
+        """Nodes at the surface where layers with directions of their own end."""
+        m = self.model
+        return set() if m.axes is None else set(interface_ends(m.mesh, m.material_of, self._mirrors[0]).tolist())
 
     @cached_property
     def corners(self) -> dict[int, float]:
@@ -355,7 +374,8 @@ class Outcome:
     def _at_corner(self, node: int) -> str:
         """Why the stress at this node is not a stress of the part, or nothing."""
         if node not in self.corners:
-            return ""
+            return ("the end of a joint between two layers at the surface: the stress between them has no finite value "
+                    "there in general. A mean over a distance has one (`average`)") if node in self.layer_ends else ""
         w = self.corners[node]
         grows = f"in cells of half the size it is about {2.0 ** (1.0 - corner_exponent(w)):.2f} times as large"
         helps = "A round corner has one, and so has a mean over a distance (`average`)"
@@ -380,14 +400,17 @@ class Outcome:
                                axis=0, return_index=True)
         only = np.asarray(m.mesh.region(q["region"])) if q.get("region") else None
         own = r.full[index[one, 0], index[one, 1]]                                         # the stress at the node
+        axes = m.axes[index[one, 0]] if q["stress"] in OWN_STRESSES and m.axes is not None else None
 
         def measure(t: np.ndarray) -> np.ndarray:
+            if axes is not None:
+                return measure_in_axes(t, q["stress"], axes)
             return stress_measure(t, q["stress"], r.plane, nu[pairs[:, 1]], q.get("direction"))
         if len(pairs) > _MANY:
             t = first_means(s, pairs[:, 0], pairs[:, 1], q["average"], case, only)
             v = measure(np.where(np.isnan(t), own, t))                             # NaN: cells larger than the distance
             some = np.sort(np.argsort(np.abs(v) if sign is None else sign * v)[-_MANY:])
-            pairs, own = pairs[some], own[some]
+            pairs, own, axes = pairs[some], own[some], None if axes is None else axes[some]
         b = ball_means(s, r.full, pairs[:, 0], pairs[:, 1], q["average"], case, only, self._mirrors[1])
         v = measure(np.where(np.isnan(b.stress), own, b.stress))
         others = [measure(np.nan_to_num(t)) for t in (b.smooth, b.coarse)]

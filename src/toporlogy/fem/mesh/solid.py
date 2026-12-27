@@ -31,11 +31,13 @@ __all__ = ["SweepLayer", "extrude", "joined", "revolve"]
 
 @dataclass(frozen=True)
 class SweepLayer:
-    """``n`` rows of cells with the total ``height``; only the named ``regions`` (default: all)."""
+    """``n`` rows of cells with the total ``height``; only the named ``regions`` (default: all). With a ``name`` they
+    are the region of this name and not those of the drawing."""
 
     height: float
     n: int = 1
     regions: tuple[str, ...] | None = None
+    name: str = ""
 
 
 def _corner_mesh(mesh: Mesh) -> tuple[np.ndarray, np.ndarray, str]:
@@ -130,6 +132,13 @@ def extrude(mesh: Mesh, height: float | Sequence[SweepLayer], n: int = 1, start:
     if not ok.all():
         raise ValueError("the plane mesh has cells without an area")
     m, node_plane, level = _finish(mesh, X, C[ok], plane[ok], element, used, nn)
+    named = np.array([lay.name for lay in layers for _ in range(lay.n)])[row]
+    if (named != "").any():
+        if not mesh.regions:
+            m.regions["part"] = int(m.cell_tags.max(initial=0))
+        for name in dict.fromkeys(named[named != ""].tolist()):
+            m.cell_tags[named == name] = m.regions[name] = max([*m.regions.values(), int(m.cell_tags.max())]) + 1
+        m.regions = {k: v for k, v in m.regions.items() if (m.cell_tags == v).any()}
     # free horizontal faces by level
     pairs, keys = m._all_facets()
     nv = keys.shape[1]

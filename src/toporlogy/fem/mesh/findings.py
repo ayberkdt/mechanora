@@ -177,9 +177,10 @@ def check_model(model: ElasticModel) -> list[Finding]:
                                    "them)" if m.element in ("T6", "T10") else "they need not") + ", unless dilatation "
                                "is full"))
     for a in model.materials:
-        c = float(np.sqrt(a.E / a.rho)) if a.rho > 0.0 else 1e3
+        E = a.E if a.D is None else float(np.diag(np.asarray(a.D, float)).max())
+        c = float(np.sqrt(E / a.rho)) if a.rho > 0.0 else 1e3
         if not 20.0 < c < 3e7:                          # rubber in m/s: 30, diamond in mm/s: 2e7
-            out.append(Finding("warning", "density", f"E = {a.E:.4g} and rho = {a.rho:.4g} do not seem to fit: the "
+            out.append(Finding("warning", "density", f"E = {E:.4g} and rho = {a.rho:.4g} do not seem to fit: the "
                                f"speed of sound √(E/rho) would be {c:.2g} lengths per second (steel: 5 200 m/s, 5.2e6 "
                                "mm/s). With N and mm a density is in t/mm³: 7.85e-9 for steel"))
     ties = [r for r in model.rows if not r.support]
