@@ -62,6 +62,8 @@ Planın kapsamında değişen imza, girdi ve sayılar. Yeni eklenenler burada de
 | S04 | `PartHistory.run` | yeni son bağımsız değişken `beyond`; verilmezse aynı; `HistorySolution.beyond` | aynı |
 | S04 | `solvers.continuation.arc_length` | problemin isteğe bağlı iki kancası: `load_at`, `accepted`; bunlar yoksa aynı işlemler; `DENSE_UP_TO` artık açık ad | yükü parçayla dönen ve kabul edilen adımın kaydını isteyen problem |
 | S04 | `fem.mesh.history.HistoryProblem` | yeni `beyond`, `moves`; adımın kabulü tek işlevde | geçmiş ve yol aynı kodla kaydediyor |
+| S04 | `solvers.continuation.arc_length` | **düzeltme**: teğet yuvarlamaya kadar tekil olduğunda (pekleşmesiz metal bütünüyle akarken) yol geri dönebiliyordu; artık adım genişletilmiş dizgeyle bulunuyor, geriye düşen adım reddediliyor (`turned_back`), adım uzunluğu da yakınsama ölçütünde. Düzgün teğette sayılar aynı | eski NumPy ve SciPy ile koşunca ortaya çıktı: katsayı 1,997'den −1,991'e inip yine çıkıyor, limit yük diye 1,997 veriliyordu |
+| S04 | `fem.mesh.part_history` | limit yük, dal ve dönüş aranırken katsayının 1e-7 katından küçük değişimleri sayılmıyor; `limit of …` durumu katsayının en büyük olduğu nokta | duran bir katsayının yuvarlama farkı yön değildir |
 | [F02](../foundations/prereg/FD_F02_notches.md) | analiz dosyasının yargıları | **davranış değişikliği:** en büyük gerilmesi keskin bir iç köşede olan sınır (`stress`, `failure`) artık `PASS` ya da `FAIL` değil, gerekçesiyle `UNVERIFIED`; yeni bulgu `sharp_corner` | ağın sayısı parçanın gerilmesi değil |
 | F02 | analiz dosyası | gerilme sonucunda ve sınırında yeni `average: uzaklık`; sınırlarda yeni `why` | keskin köşede de yakınsayan bir ölçü |
 | F02 | `fem.mesh.notches` | yeni modül | aynı |

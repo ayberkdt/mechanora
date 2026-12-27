@@ -81,6 +81,7 @@ __all__ = ["Beyond", "Course", "HistorySolution", "PartHistory", "PartState", "P
 
 _AROUND = np.array([0, 1, 2, 5])
 _STILL = 0.01                                          # a factor that grows by less over half of a path stands still
+_FLAT = 1e-7                                    # changes of a factor below this part of it: rounding, and no direction
 
 
 class Course:
@@ -611,16 +612,20 @@ class PartHistory:
         limit, last = self._two(b)
         seen: list[tuple[float, float, int | None]] = [(start, factor, None)]
         kept: list[PartState] = [begin]                                                   # of the point before this one
+        top: tuple[float, PartState] = (factor, begin)                                          # the largest factor yet
 
         def watch(t: float, lam: float, r: StepResult) -> None:
+            nonlocal top
             k = self.courses[c]
             self.courses[c] = Course([*k.times, t], [*k.factors, lam])
             work = self._account(r, rest.get("free_strain"))
             self.log.append(self._row(t, r, work))
-            if limit not in states and lam < seen[-1][1]:
-                states[limit] = kept[0]
+            if limit not in states and lam < top[0] - _FLAT * abs(top[0]):
+                states[limit] = top[1]
             seen.append((t, lam, r.negative))
             kept[0] = self._state(t, r, work)
+            if lam > top[0]:
+                top = lam, kept[0]
             tell(f", {b.case} times {lam:.6g}")
         before = len(self.log)
         path = hp.beyond(self.dead[:, c], factor, first, lambda u, lam: far(u) >= b.displacement, watch, step,
@@ -631,10 +636,19 @@ class PartHistory:
         self.log[before]["rejected"] = path.rejected
         states[last] = kept[0]
         lam, falls = np.array([q[1] for q in seen]), limit in states
-        rise = np.concatenate([[1.0], np.diff(lam)])                                       # it grew up to the start
-        turn = np.append(rise[1:] * rise[:-1] < 0.0, False)
-        more = [j for j in range(1, len(seen) - 1) if (seen[j][2] or 0) > int(turn[:j + 1].sum())]
-        i, half = int(np.argmax(turn)) if falls else 0, int(np.searchsorted(path.control, 0.5 * path.control[-1]))
+        rise = np.concatenate([[np.inf], np.diff(lam)])                                    # it grew up to the start
+        flat = np.abs(rise) <= _FLAT * np.abs(lam).max()
+        way_of = np.sign(rise)
+        for j in np.flatnonzero(flat):                                                # a factor that stands goes no way
+            way_of[j] = way_of[j - 1]
+        turn = np.append(way_of[1:] != way_of[:-1], False)
+        singular = flat | np.append(flat[1:], False)                            # the sign of a pivot there is rounding
+        more = [j for j in range(1, len(seen) - 1)
+                if not singular[j] and (seen[j][2] or 0) > int(turn[:j + 1].sum())]
+        so_far = np.maximum.accumulate(lam)
+        below = np.flatnonzero(lam < so_far - _FLAT * np.abs(so_far))
+        i = int(np.argmax(lam[:below[0]])) if falls else 0
+        half = int(np.searchsorted(path.control, 0.5 * path.control[-1]))
         still = bool(not falls and len(lam) > 8 and abs(lam[-1] - lam[half]) < _STILL * abs(lam[-1]))
         other = None if not more else (float(lam[more[0] - 1]), float(lam[more[0]]))
         return Path(b.case, start, float(lam[i]) if falls else None, seen[i][0] if falls else None,
