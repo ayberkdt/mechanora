@@ -32,7 +32,7 @@ import numpy as np
 import scipy.sparse as sp
 
 from toporlogy.fem.mesh import kernels as kn
-from toporlogy.fem.mesh.goals import Goal
+from toporlogy.fem.mesh.goals import Goal, GoalError
 from toporlogy.fem.mesh.mesh import Mesh
 from toporlogy.fem.mesh.model import ElasticModel, ModelError, ModelSolution
 from toporlogy.fem.mesh.planar import SizeField, TooManyCells
@@ -529,7 +529,8 @@ def _measure(solution: ModelSolution, model: ElasticModel,
         else:
             err, parts, now = goal_error(solution, j, name)
             if isinstance(j, Goal) and abs(now) <= _NOTHING * j.size(solution, name):
-                raise ModelError(f"the {j.name} is zero in the case {name!r}; there is no relative error of nothing")
+                raise GoalError(f"the {j.name} is zero in the case {name!r}; there is no relative error of nothing. A "
+                                "goal can name one load case")
             allowed = max(error * abs(now), 1e-300)
             relative, mine = abs(err) / max(abs(now), 1e-300), np.sqrt(np.abs(parts) / allowed)
             good &= abs(err) <= allowed and float(np.abs(parts).sum()) <= 4.0 * allowed        # no luck with the signs

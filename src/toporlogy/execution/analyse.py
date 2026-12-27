@@ -67,6 +67,7 @@ from toporlogy.fem.mesh.adapt_history import history_error, refine_history
 from toporlogy.fem.mesh.constraints import ConstraintError
 from toporlogy.fem.mesh.files import write_mesh
 from toporlogy.fem.mesh.findings import Finding, check_history, check_mesh, check_model, check_solution
+from toporlogy.fem.mesh.goals import GoalError
 from toporlogy.fem.mesh.heat_model import HeatHistory, HeatSolution
 from toporlogy.fem.mesh.model import ElasticModel, ModelError, ModelSolution
 from toporlogy.fem.mesh.notches import ball_means, corner_exponent, first_means, planes_of, sharp_corners
@@ -184,7 +185,8 @@ def rests_on(a: Analysis, iterative: bool = False) -> list[dict[str, Any]]:
            "drawn_meshes": bool(kinds & {"drawing", "extruded", "revolved"}),
            "filled_solids": any(p.free for p in a.parts),
            "cad_meshes": any(p.source is not None for p in a.parts),
-           "estimated_error": bool(a.spec["loads"]), "large_models": iterative,
+           "estimated_error": bool(a.spec["loads"]) and a.spec["history"] is None, "large_models": iterative,
+           "error_of_a_goal": a.spec["solve"]["goal"] is not None, "error_beyond_yield": a.spec["history"] is not None,
            "part_stability": bool(a.spec["buckling"]) or a.spec["modes_under"] is not None,
            "part_beyond_limit": a.spec["history"] is not None and a.spec["history"]["beyond"] is not None,
            "mean_stress": any(q.get("average") for q in [*a.spec["results"], *a.spec["limits"]]),
@@ -1075,6 +1077,8 @@ def _with_places() -> Iterator[None]:
     except ConstraintError as e:
         raise ConfigError(f"two conditions want different displacements of the same nodes: {e}",
                           "supports, loads") from e
+    except GoalError as e:
+        raise ConfigError(str(e), "solve.goal") from e
     except ModelError as e:
         raise ConfigError(str(e), "loads") from e
     except (SolveResidualError, IterationError) as e:

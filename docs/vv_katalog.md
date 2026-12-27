@@ -205,6 +205,8 @@ Durumlar: **SUPPORTED** hızlı pakette bir referansa ya da sonlu farka karşı 
 | ring_in_water_turning_share | analytic | test_assumptions.py::test_as5_a_ring_in_water | what a pressure that turns adds to the ovalising of a ring | 3 E I/R^3 against 4: 2/9 of the second term | 1 % (measured 0.05 %) | fast | code verification |
 | neck_of_a_strip | external_solver | test_state_transfer.py::test_lp1_a_neck_in_calculix | width of the neck and force of a strip in plane strain at a plastic strain of 1.15 | CalculiX 2.21, the same cells, steps of both extrapolated | 2 % (measured 0.6 %) | slow | code verification |
 | tearing_of_a_bar | analytic | test_state_transfer.py::test_lp4_a_crack_band_keeps_the_work | work of tearing a bar on three meshes | fracture energy times area | 0.5 % (measured 0.22 %) | fast | code verification |
+| goal_of_a_part | internal_oracle | test_goals_degrees_histories.py::test_gq3_the_mesh_for_a_number | displacement, force of a support and motion of a point on meshes made for them to 0.1 % | the same goals to 2e-5 | 0.15 % (measured 0.10 %) | fast | code verification |
+| history_on_its_own_mesh | internal_oracle | test_goals_degrees_histories.py::test_ha3_refined_on_the_way | stress and strain of notched bars pulled beyond yield and released, meshes made on the way | a mesh about 25 times finer | 4.2 % (measured 4.0 %) | fast | code verification |
 
 `validation` düzeyindeki satırlar yayımlanmış deneylerle karşılaştırmadır; bir satır yalnız kendi niceliği ve malzemesi için konuşur, kütüphaneyi valide etmez. Öbür satırlar code/solution verification. Aynı yazarın ikinci uygulaması (`independent_same_author`) dış ekip doğrulaması sayılmaz.
 

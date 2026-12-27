@@ -1448,6 +1448,7 @@
     "courses",
     "digest",
     "dim",
+    "goal",
     "heat_model",
     "holds_volume",
     "is_elastic",
@@ -1459,6 +1460,7 @@
    ],
    "class": "Analysis"
   },
+  "GOALS": "<dict>",
   "LIMITS": "<dict>",
   "MODES": "<int>",
   "MeshProblem": {
@@ -6149,7 +6151,7 @@
    ],
    "class": "UnsupportedBoundaryCondition"
   },
-  "adapt": "adapt(mesher,setup,size,error,goal,peak,watch,rounds,max_cells,growth,solver)",
+  "adapt": "adapt(mesher,setup,size,error,goal,peak,watch,rounds,max_cells,growth,solver,solve,estimate)",
   "box": "box(nx,ny,nz,lx,ly,lz,element,origin)",
   "estimate_error": "estimate_error(solution,case,recovered)",
   "extrude": "extrude(mesh,height,n,start)",
@@ -6164,6 +6166,17 @@
   "straighten": "straighten(mesh)",
   "tetrahedra": "tetrahedra(shape,size,element,named,sharp,fit,bounds,pieces,max_loss)",
   "write_mesh": "write_mesh(path,mesh,point_data,cell_data,meta)"
+ },
+ "toporlogy.fem.mesh.adapt_history": {
+  "OnTheWay": {
+   "attrs": [
+    "done"
+   ],
+   "class": "OnTheWay"
+  },
+  "adapt_history": "adapt_history(mesher,make,courses,step,report,size,error,parts,rounds,max_cells,growth)",
+  "history_error": "history_error(solution,case,recovered,before)",
+  "refine_history": "refine_history(mesher,setup,run,size,error,rounds,max_cells,growth)"
  },
  "toporlogy.fem.mesh.adaptivity": {
   "AdaptiveLevel": {
@@ -6372,6 +6385,20 @@
   },
   "residual_stress": "residual_stress(slab,moduli_uncured,moduli_cured,expansion,shrinkage,constraint,tol,max_iter,keep_history,force_scale)"
  },
+ "toporlogy.fem.mesh.degrees": {
+  "DegreeStep": {
+   "attrs": [],
+   "class": "DegreeStep"
+  },
+  "Degrees": {
+   "attrs": [
+    "table"
+   ],
+   "class": "Degrees"
+  },
+  "adapt_degrees": "adapt_degrees(m,error,part,rounds,solver)",
+  "linear_cells": "linear_cells(m,cells)"
+ },
  "toporlogy.fem.mesh.delamination": {
   "DCB": {
    "attrs": [
@@ -6446,6 +6473,31 @@
   "check_model": "check_model(model)",
   "check_solution": "check_solution(solution,yield_stress,largest,second)",
   "one_cell_walls": "one_cell_walls(mesh)"
+ },
+ "toporlogy.fem.mesh.goals": {
+  "Goal": {
+   "attrs": [
+    "along",
+    "case",
+    "free",
+    "second",
+    "size",
+    "support",
+    "value",
+    "weights"
+   ],
+   "class": "Goal"
+  },
+  "GoalError": {
+   "attrs": [
+    "code"
+   ],
+   "class": "GoalError"
+  },
+  "force_of_support": "force_of_support(m,support,along,case)",
+  "mean_displacement": "mean_displacement(m,where,along,case)",
+  "mean_stress": "mean_stress(m,normal,along,region,case)",
+  "motion_of_point": "motion_of_point(m,point,motion,case)"
  },
  "toporlogy.fem.mesh.heat_model": {
   "HeatHistory": {
@@ -7056,6 +7108,7 @@
     "calm",
     "checkpoint",
     "fingerprint",
+    "gradients",
     "normal_stresses",
     "reset",
     "restore",
@@ -7245,7 +7298,8 @@
    ],
    "class": "RecoveredStress"
   },
-  "adapt": "adapt(mesher,setup,size,error,goal,peak,watch,rounds,max_cells,growth,solver)",
+  "adapt": "adapt(mesher,setup,size,error,goal,peak,watch,rounds,max_cells,growth,solver,solve,estimate)",
+  "cell_size": "cell_size(mesh)",
   "estimate_error": "estimate_error(solution,case,recovered)",
   "goal_error": "goal_error(solution,goal,case)",
   "local_spread": "local_spread(solution,recovered,case,at)",

@@ -2116,6 +2116,56 @@
    "resolution": "Ağ inceldikçe düşüyor (%4,9, %2,0); `Transferred.moved` bunu her geçişte söylüyor",
    "record": "docs/foundations/prereg/FD_M05_large_plasticity_and_transfer.md",
    "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_goals_degrees_histories.py::test_gq2_estimate_over_true_error[T6-6.0]",
+   "kind": "pre-registered check failed (limit)",
+   "model_backend": "goal_error, T6",
+   "reason": "Keskin köşelerde 6 mm karesel hücrede hedefin hatası 1,42 kata kadar fazla tahmin ediliyor; kayıtlı sınır 1,3",
+   "risk": "low",
+   "resolution": "tahmin gerçeğin üstünde kalıyor (gereksiz incelme, yanlış güven değil); 3 mm hücrede 1,14",
+   "record": "docs/foundations/prereg/FD_C06_goals_degrees_histories.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_goals_degrees_histories.py::test_gq2_a_goal_of_two_motions[T6]",
+   "kind": "pre-registered check failed (limit)",
+   "model_backend": "goal_error, T6",
+   "reason": "İki hareketin karışımı olan hedefte hatalar ters işaretli; tahmin gerçeğin 0,02 ve 3,9 katı",
+   "risk": "medium",
+   "resolution": "`adapt` yalnız toplamı değil parçaların mutlak toplamını da sınırlıyor; dosya tek bileşen kabul ediyor",
+   "record": "docs/foundations/prereg/FD_C06_goals_degrees_histories.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_goals_degrees_histories.py::test_ha1_the_error_beyond_yield[plane strain-back]",
+   "kind": "pre-registered check failed (limit)",
+   "model_backend": "history_error, T6, düzlem şekil değiştirme",
+   "reason": "Yük geri alındıktan sonra kaba ağda tahmin gerçek hatanın 0,50'si; kayıtlı sınır 0,6",
+   "risk": "medium",
+   "resolution": "incelme bütün durumlara bakıp en kötüsünü alıyor; yalnız son durumu soran biri hatayı yarı yarıya az görür, raporda her durumun hatası yazılı",
+   "record": "docs/foundations/prereg/FD_C06_goals_degrees_histories.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_goals_degrees_histories.py::test_ha1_the_stress_alone_says_too_little[large strains]",
+   "kind": "pre-registered expectation wrong",
+   "model_backend": "estimate_error, FiniteJ2Hencky",
+   "reason": "Büyük şekil değiştirmede akma yaygın; yalnız gerilmeye bakan tahmin de 0,9 çıkıyor",
+   "risk": "low",
+   "resolution": "beklenti yanlıştı; kullanılan tahmin sınır içinde",
+   "record": "docs/foundations/prereg/FD_C06_goals_degrees_histories.md",
+   "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_goals_degrees_histories.py::test_ha2_refined_from_the_start[plane strain]",
+   "kind": "pre-registered check failed (limit)",
+   "model_backend": "refine_history, T6, düzlem şekil değiştirme",
+   "reason": "Yüzde 3 istenince gerçek hata yüzde 4,27; kayıtlı sınır 4,2",
+   "risk": "low",
+   "resolution": "tahmin bir üst sınır değil; belge ve rapor böyle söylüyor",
+   "record": "docs/foundations/prereg/FD_C06_goals_degrees_histories.md",
+   "slow": false
   }
  ],
  "skips": [

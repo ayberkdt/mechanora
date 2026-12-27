@@ -320,6 +320,30 @@
  },
  {
   "schema_version": "1.0",
+  "reference_id": "REF-BECKER-RANNACHER-2001",
+  "aliases": [
+   "becker_rannacher_2001"
+  ],
+  "kind": "other",
+  "title": "An optimal control approach to a posteriori error estimation in finite element methods",
+  "authors": [
+   "R. Becker",
+   "R. Rannacher"
+  ],
+  "year": 2001,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1017/S0962492901000010"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
   "reference_id": "REF-BELL-2012",
   "aliases": [
    "bell_2012"
@@ -1319,6 +1343,29 @@
   "year": 1985,
   "edition": null,
   "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-DOERFLER-1996",
+  "aliases": [
+   "doerfler_1996"
+  ],
+  "kind": "article",
+  "title": "A convergent adaptive algorithm for Poisson's equation",
+  "authors": [
+   "W. Dörfler"
+  ],
+  "year": 1996,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1137/0733054"
+  },
   "license": null,
   "bibliographic_check": {
    "status": "unchecked",

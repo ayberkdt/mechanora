@@ -507,26 +507,41 @@
   },
   "C06": {
    "before": "PARTIAL",
-   "now": "PARTIAL",
-   "has": "Yumuşatılmış gerilmeden enerji hatası ve hedefe göre h-incelme; seçilen bir sonucun hatası için eşlenik (`goal_error`); Poisson için artık göstergesi, Dörfler işaretleme",
-   "missing": "p-incelme, hp ve geçmiş değişkenlerinin ağdan ağa aktarımı yok; seçilen sonuç analiz dosyasından istenemiyor",
+   "now": "EXISTING_VERIFIED",
+   "has": "Yumuşatılmış gerilmeden enerji hatası ve hedefe göre h-incelme; dosyadan istenen sayı (ortalama yer değiştirme, mesnet kuvveti, nokta hareketi, ortalama gerilme) için eşlenik çözüm; geçmişlerde gerilme ve şekil değiştirme hatasıyla incelme, baştan ya da yolda durum aktararak; karışık mertebe pilotu; Poisson için artık göstergesi, Dörfler işaretleme",
+   "missing": "ikiden yüksek mertebe yok; geçmişler için hedef yok; hücreler yeniden büyümüyor; hata için garantili sınır yok (tahmin); düzlem şekil değiştirmede yük geri alındıktan sonra tahmin gerçek hatanın yarısına inebiliyor",
    "code": [
+    "fem/mesh/goals.py:Goal",
+    "fem/mesh/goals.py:mean_displacement",
+    "fem/mesh/goals.py:force_of_support",
+    "fem/mesh/goals.py:motion_of_point",
+    "fem/mesh/goals.py:mean_stress",
     "fem/mesh/recovery.py:adapt",
     "fem/mesh/recovery.py:goal_error",
-    "fem/mesh/adaptivity.py:residual_indicators",
-    "fem/mesh/adaptivity.py:dorfler_mark"
+    "fem/mesh/adapt_history.py:history_error",
+    "fem/mesh/adapt_history.py:refine_history",
+    "fem/mesh/adapt_history.py:adapt_history",
+    "fem/mesh/degrees.py:adapt_degrees",
+    "fem/mesh/transfer.py:transfer_state"
    ],
    "tests": [
+    "test_goals_degrees_histories.py",
     "test_mesh_recovery.py",
+    "test_state_transfer.py",
     "test_adaptivity.py"
    ],
    "claims": [
-    "estimated_error"
+    "estimated_error",
+    "error_of_a_goal",
+    "error_beyond_yield",
+    "state_on_another_mesh"
    ],
    "earlier": [
     "GA5"
    ],
-   "slice": ""
+   "slice": "FD_C06_goals_degrees_histories",
+   "decision": "PASS",
+   "result": "Analiz dosyasından bir sayı için ağ: `solve: {error, goal: {displacement|reaction|point|stress}}`; tahminin gerçek hataya oranı ince hücrelerde 1,10–1,14, kaba T6'da 1,42'ye kadar (kayıtlı sınır 1,3, kaçırıldı). Geçmişler (plastisite, büyük yer değiştirme) artık `solve.error` ile kendi ağını buluyor: aynı büyüklükteki düzgün ağın hatasının 0,35–0,65'i; yolda ağ değiştirerek işin %45–70'i. Karışık mertebe (T6/T10 içinde doğrusal ve karesel hücre) pilotu %23 az bilinmeyenle %4 fazla hata veriyor ama zaman kazandırmıyor."
   },
   "C08": {
    "before": "PARTIAL",

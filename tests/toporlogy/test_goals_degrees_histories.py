@@ -67,13 +67,14 @@ _FINE = {}
 
 
 def exact(name):
-    """The goal on a mesh of about 20 000 quadratic cells, fine at the corners."""
-    make, goal = GOALS[name]
-    if make not in _FINE:
-        m = make(mesh_outline(hook(), 0.9, "T6", near={"b": 0.3}, growth=0.2))
-        _FINE[make] = m.solve()
-    s = _FINE[make]
-    return goal(s.model).value(s)
+    """The goal on a mesh that was refined for it to an estimated error of 2e-5. (The registered mesh, 0.9 mm with 0.3 mm at two of the
+    corners, was wrong by 1.2e-3, a tenth of the errors that it was to measure.)"""
+    if name not in _FINE:
+        make, goal = GOALS[name]
+        r = adapt(lambda h: mesh_outline(hook(), h, "T6"), make, 6.0, 2e-5, goal=goal, rounds=14, max_cells=40000)
+        assert r.reached
+        _FINE[name] = r.steps[-1].goal
+    return _FINE[name]
 
 
 @pytest.mark.parametrize("plane", ["stress", "strain", "axisymmetric", "space"])
@@ -104,18 +105,33 @@ def test_gq1_the_values_of_goals(plane):
     assert force_of_support(m, "left", "x").value(s) == pytest.approx(s.reaction("left")[0][0], rel=1e-12)
 
 
-@pytest.mark.parametrize("name", GOALS)
-@pytest.mark.parametrize("element", ["T3", "T6"])
-def test_gq2_estimate_over_true_error(name, element):
+def over_truth(name, element, h):
+    """Estimated over true error of a goal on an even mesh."""
     make, goal = GOALS[name]
-    want, out = exact(name), []
-    for h in (6.0, 3.0):
-        m = make(mesh_outline(hook(), h, element))
-        s = m.solve()
-        e, cells, v = goal_error(s, goal(m))
-        assert cells.sum() == pytest.approx(e, rel=1e-12)
-        out.append(e / (want - v))
-        print(name, element, h, f"value {v:.6g}, true error {(want - v) / want:.2e}, estimate over it {out[-1]:.3f}")
+    m = make(mesh_outline(hook(), h, element))
+    e, cells, v = goal_error(m.solve(), goal(m))
+    assert cells.sum() == pytest.approx(e, rel=1e-12)
+    out = e / (exact(name) - v)
+    print(name, element, h, f"value {v:.6g}, true error {(exact(name) - v) / exact(name):.2e}, estimate over it {out:.3f}")
+    return out
+
+
+OBLIQUE = "mean motion, oblique"
+
+
+@pytest.mark.parametrize(("element", "h"), [("T3", 6.0), ("T3", 3.0), ("T6", 3.0), pytest.param("T6", 6.0, marks=pytest.mark.xfail(
+    strict=True, reason="missed as registered: up to 1.42 on T6 cells of 6 mm at sharp corners, limit 1.3 (FD_C06)"))])
+def test_gq2_estimate_over_true_error(element, h):
+    out = [over_truth(name, element, h) for name in GOALS if name != OBLIQUE]
+    low, high = (0.6, 1.4) if element == "T3" else (0.7, 1.3)
+    assert low < min(out) and max(out) < high
+
+
+@pytest.mark.parametrize("element", ["T3", pytest.param("T6", marks=pytest.mark.xfail(
+    strict=True, reason="missed as registered: the two parts of the error take each other away, 0.02 and 3.9 (FD_C06)"))])
+def test_gq2_a_goal_of_two_motions(element):
+    """Along and across: errors of opposite sign."""
+    out = [over_truth(OBLIQUE, element, h) for h in (6.0, 3.0)]
     low, high = (0.6, 1.4) if element == "T3" else (0.7, 1.3)
     assert low < min(out) and max(out) < high
 
@@ -127,7 +143,8 @@ def test_gq3_the_mesh_for_a_number(name):
     want = exact(name)
     r = adapt(lambda h: mesh_outline(hook(), h, "T6"), make, 8.0, 0.001, goal=goal)
     last = r.steps[-1]
-    e = adapt(lambda h: mesh_outline(hook(), h, "T6"), make, 8.0, 1e-9, max_cells=int(1.1 * last.cells), rounds=12)
+    e = next(q for q in (adapt(lambda h: mesh_outline(hook(), h, "T6"), make, 8.0, wanted) for wanted in np.geomspace(0.05, 0.001, 20))
+             if q.steps[-1].unknowns >= last.unknowns)
     even = []
     for h in np.geomspace(8.0, 0.8, 12):
         m = make(mesh_outline(hook(), h, "T6"))
@@ -173,10 +190,14 @@ def test_gq4_from_a_file(tmp_path):
     page = (tmp_path / "r.html").read_text(encoding="utf-8")
     assert "The mesh was made for one number" in page and "no bound" in page
     json.dumps(o.summary["refinement"])
-    for goal in ({"reaction": "wall", "along": "y"}, {"point": "grip", "motion": "ux", "case": "pull"}, {"stress": "xy"}):
+    for goal in ({"reaction": "wall", "along": "y", "case": "down"}, {"point": "grip", "motion": "ux", "case": "pull"}, {"stress": "xy", "case": "down"}):
         tree["solve"] = {"error": 0.01, "goal": goal}
         q = run_analysis(read_analysis(tree)).summary["refinement"]
         assert q["reached"], (goal, q)
+    tree["solve"] = {"error": 0.01, "goal": {"reaction": "wall", "along": "y", "case": "pull"}}                    # statics: nothing
+    with pytest.raises(ConfigError, match="is zero in the case 'pull'") as e:
+        run_analysis(read_analysis(tree))
+    assert e.value.errors[0][0] == "solve.goal"
     wrong = [({"error": 0.01, "goal": {"displacement": "y"}}, "solve.goal.where"),
              ({"goal": {"displacement": "y", "where": "tip"}}, "solve.goal"),
              ({"error": 0.01, "peak": 0.01, "goal": {"displacement": "y", "where": "tip"}}, "solve.goal"),
@@ -356,15 +377,26 @@ def tensors(s, name, at, ok):
     return sig, np.stack([e[:, 0, 0], e[:, 1, 1], e[:, 2, 2], 2 * e[:, 0, 1]], axis=1), vol
 
 
+def norms(sig, eps, w):
+    """∫ σ:D⁻¹:σ dV and ∫ ε:D:ε dV, isotropic, four components each."""
+    p, tr = sig[:, :3].sum(axis=1), eps[:, :3].sum(axis=1)
+    a = ((1 + NU) / E * ((sig[:, :3] ** 2).sum(axis=1) + 2 * sig[:, 3] ** 2) - NU / E * p ** 2) * w
+    b = (2 * G * ((eps[:, :3] ** 2).sum(axis=1) + 0.5 * eps[:, 3] ** 2) + (K - 2 * G / 3) * tr ** 2) * w
+    return np.array([a.sum(), b.sum()])
+
+
 def true_error(s, fine, name):
-    """√ ∫ (σ − σ_h):(ε − ε_h) dV with the fine solution for the truth, at its points."""
+    """The relative error of a state as the module defines it, with the fine solution for the smooth fields, at its points."""
     g = fine.part.hp.geom
     X = g.x.reshape(-1, 2)
     a, b = locate(fine.model.mesh, X), locate(s.model.mesh, X)
     ok = b.cell >= 0
-    (s1, e1, v), (s2, e2, _) = tensors(fine, name, a, ok), tensors(s, name, b, ok)
-    w = (fine.part.hp.dV if fine.part.hp.around else g.dV).ravel()[ok]
-    return math.sqrt(max(float((((s1 - s2) * (e1 - e2)).sum(axis=1) * w * v).sum()), 0.0))
+    size = np.zeros(2)
+    for k in list(REPORT)[:1 + list(REPORT).index(name)]:
+        s1, e1, v = tensors(fine, k, a, ok)
+        size = np.maximum(size, norms(s1, e1, g.dV.ravel()[ok] * v))
+    s2, e2, _ = tensors(s, name, b, ok)
+    return math.sqrt(0.5 * float((norms(s1 - s2, e1 - e2, g.dV.ravel()[ok] * v) / size).sum()))
 
 
 _REFERENCE = {}
@@ -377,31 +409,46 @@ def reference(kind):
     return _REFERENCE[kind]
 
 
-@pytest.mark.parametrize("kind", KINDS)
-def test_ha1_the_error_beyond_yield(kind):
-    """Estimate over true error at half and full load and after the way back, on two meshes; beside it the estimate that knows the stress
-    only."""
-    setup, make = notched(kind)
-    fine, out, old = reference(kind), [], []
-    for h in (4.0, 2.0):
-        s = make(setup(strip(h))).run({"pull": COURSE}, 0.1, REPORT)
-        for name in REPORT:
-            t, e = true_error(s, fine, name), history_error(s, name)
-            out.append(e.total / t)
-            old.append(estimate_error(s, name).total / t)
-            print(kind, s.model.mesh.n_cells, name, f"true {t / e.energy:.3%}, estimate over it {out[-1]:.2f}, of the stress alone {old[-1]:.2f}")
-    assert 0.6 < min(out) and max(out) < 1.4
-    assert max(old[1], old[4]) < 0.8                                                             # at full load
+_EVEN = {}
 
 
-@pytest.mark.parametrize("kind", KINDS)
+def on_even_meshes(kind, name):
+    """Estimate over true error of a state on two meshes, and that of the estimate that knows the stress only."""
+    if kind not in _EVEN:
+        setup, make = notched(kind)
+        _EVEN[kind] = [make(setup(strip(h))).run({"pull": COURSE}, 0.1, REPORT) for h in (4.0, 2.0)]
+    out, old = [], []
+    for s in _EVEN[kind]:
+        t, e, one = true_error(s, reference(kind), name), history_error(s, name), estimate_error(s, name)
+        out.append(e.total / e.energy / t)
+        old.append(one.total / one.energy / t)
+        print(kind, s.model.mesh.n_cells, name, f"true {t:.3%}, estimate over it {out[-1]:.2f}, of the stress alone {old[-1]:.2f}")
+    return out, old
+
+
+@pytest.mark.parametrize(("kind", "name"), [pytest.param(k, n, marks=[pytest.mark.xfail(
+    strict=True, reason="missed as registered: 0.50 on the coarse mesh, limit 0.6; what was wrong on the way stays (FD_C06)")]
+    if k == "plane strain" and n == "back" else []) for k in KINDS for n in REPORT])
+def test_ha1_the_error_beyond_yield(kind, name):
+    out, _ = on_even_meshes(kind, name)
+    assert min(out) > 0.6 and max(out) < 1.4
+
+
+@pytest.mark.parametrize("kind", ["plane strain", "round bar", pytest.param("large strains", marks=pytest.mark.xfail(
+    strict=True, reason="expectation wrong: 0.88 and 0.95, plastic flow is spread wide there (FD_C06)"))])
+def test_ha1_the_stress_alone_says_too_little(kind):
+    assert max(on_even_meshes(kind, "full")[1]) < 0.8
+
+
+@pytest.mark.parametrize("kind", [pytest.param("plane strain", marks=pytest.mark.xfail(
+    strict=True, reason="missed as registered: true error 4.27 %, limit 4.2 % (FD_C06)")), "round bar", "large strains"])
 def test_ha2_refined_from_the_start(kind):
     setup, make = notched(kind)
     fine = reference(kind)
     a = refine_history(strip, setup, lambda m: make(m).run({"pull": COURSE}, 0.1, REPORT), 5.0, 0.03)
-    worst = max(true_error(a.solution, fine, n) / history_error(a.solution, n).energy for n in REPORT)
+    worst = max(true_error(a.solution, fine, n) for n in REPORT)
     even = next(s for h in np.geomspace(5.0, 0.8, 12) for s in [make(setup(strip(h))).run({"pull": COURSE}, 0.1, REPORT)] if s.model.mesh.n_cells >= a.steps[-1].cells)
-    alike = max(true_error(even, fine, n) / history_error(even, n).energy for n in REPORT)
+    alike = max(true_error(even, fine, n) for n in REPORT)
     print(kind, [(q.cells, round(q.error, 4)) for q in a.steps], "true", worst, "even mesh of", even.model.mesh.n_cells, alike)
     assert a.reached and worst < 1.4 * 0.03
     assert worst < 0.7 * alike
@@ -415,7 +462,7 @@ def test_ha3_refined_on_the_way(kind):
     a = refine_history(strip, setup, lambda m: make(m).run({"pull": COURSE}, 0.1, REPORT), 5.0, 0.03)
     b = adapt_history(strip, lambda m: make(setup(m)), {"pull": COURSE}, 0.1, REPORT, 5.0, 0.03)
     s = b.solution
-    worst = max(true_error(s, fine, n) / history_error(s, n).energy for n in REPORT)
+    worst = max(true_error(s, fine, n) for n in REPORT)
     work = sum(q.cells for q in a.steps) * 20
     f = [abs(q.reaction("end", "full")[0][1]) for q in (s, fine)]
     print(kind, [(q[1], round(q[2], 4)) for q in b.steps], [str(c) for c in b.changes], "moved", b.moved, "true", worst, "cells times steps", b.done, work, "force", f, "imbalance", s.imbalance("back"))

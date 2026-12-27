@@ -2559,6 +2559,28 @@
    "runtime": "fast",
    "validation": "code verification",
    "note": ""
+  },
+  {
+   "id": "goal_of_a_part",
+   "kind": "internal_oracle",
+   "test": "tests/toporlogy/test_goals_degrees_histories.py::test_gq3_the_mesh_for_a_number",
+   "quantity": "displacement, force of a support and motion of a point on meshes made for them to 0.1 %",
+   "reference": "the same goals to 2e-5",
+   "tolerance": "0.15 % (measured 0.10 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "history_on_its_own_mesh",
+   "kind": "internal_oracle",
+   "test": "tests/toporlogy/test_goals_degrees_histories.py::test_ha3_refined_on_the_way",
+   "quantity": "stress and strain of notched bars pulled beyond yield and released, meshes made on the way",
+   "reference": "a mesh about 25 times finer",
+   "tolerance": "4.2 % (measured 4.0 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
   }
  ],
  "materials": [

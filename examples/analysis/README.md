@@ -19,6 +19,7 @@ A run writes a folder with `report.html` (the deformed part to turn and to point
 | [`nozzle.yaml`](nozzle.yaml) | contour with splines, turned by 30°, symmetry on both cuts, hot gas and coolant | 6 444 T10 | passes |
 | [`bonded_plates.yaml`](bonded_plates.yaml) | two parts of two materials, glued where they touch, with cells that do not fit | 3 288 T10 | passes |
 | [`autofrettage.yaml`](autofrettage.yaml) | body of revolution; a metal that yields; pressed to 550 MPa, released, put to work: a `history` | 32 Q9 | passes; the inside is left in compression |
+| [`notched_bar.yaml`](notched_bar.yaml) | round bar with a groove, overloaded once and released; mesh refined for the whole `history` (`solve.error`) | 74 T6 | passes; the groove keeps a compressive stress of 346 MPa |
 | [`rubber_bush.yaml`](rubber_bush.yaml) | rubber with large strains, a pressure that turns with its walls: a `history` with `large` | 668 T7 | passes |
 | [`bridge_bearing.yaml`](bridge_bearing.yaml) | rubber with two steel plates in it under the weight of a bridge that moves sideways: a material that hardly changes its volume | 1 946 T7 | passes, reserve factor 1.46 |
 | [`printed_lug.yaml`](printed_lug.yaml) | a lug of printed metal that yields earlier along the direction in which it was built (published yield stresses): `law: {type: hill}`, stresses on the plane of the layers | 412 T6 | passes, reserve factor 1.09 |
@@ -165,6 +166,17 @@ inside a drawing.
 | `section` | **section**, **normal**, up, about, region, name | what passes through the cut at a point with a normal: N, V, M in the plane, N, Vy, Vz, T, My, Mz in space (y is the part of `up` across the normal), N of a body of revolution; moments about the centroid or `about`; `region`: only there |
 | `line` | **line**, stress = von_mises, name | from one side of a wall to the other: membrane, membrane with bending, and all of the stress at both ends; `through`, `along` and `across`: normal stresses in the axes of the line |
 
+### Goals of the refinement
+
+`solve: {error: 0.01, goal: {displacement: y, where: tip}}`; `error` is then the relative error of this number, estimated with a second solution.
+
+| Type | Keys | |
+|---|---|---|
+| `displacement` | **displacement**, **where**, case | mean over the face `where`; a point has no such estimate |
+| `reaction` | **reaction**, **along**, case | the force of a support |
+| `point` | **point**, **motion**, case | `ux` … `rz` of a reference point |
+| `stress` | **stress**, region, case | mean over the part or a `region` |
+
 ### Mesh, material and the rest
 
 | Section | Keys | |
@@ -186,7 +198,7 @@ inside a drawing.
 | `modes` | **number**, under | natural frequencies: `modes: 4`, or with `under` a load case or combination that acts all the time; every material needs `rho` |
 | `buckling` | case, held, modes = 2 | `buckling: [{case: push}]`: factors at which the load `case` (or combination) buckles the part, smallest first, `modes` of them; `held`: a case that acts with its full size from the start |
 | `imperfection` | case, held, shape = 1, **size** | `imperfection: [{case: push, size: 0.5 mm}]`: the part deviates from the drawing by its buckling shape number `shape` under the load `case` (with `held` acting), `size` where it moves most, negative to the other side; for a `history` with `large` |
-| `solve` | method = auto, error, peak, rounds = 12, max_cells = 200000, dilatation = auto | `error` and `peak`: refine until the estimated energy error, and the change of the largest stress that the limits ask for, are this small; `method`: auto, direct or iterative; `dilatation`: `auto` lets all points of a cell change their volume together where the material hardly changes it (nu from 0.45 on, rubber) or flows, `full` nowhere, `projected` everywhere |
+| `solve` | method = auto, error, peak, goal, rounds = 12, max_cells = 200000, dilatation = auto | `error` and `peak`: refine until the estimated energy error, and the change of the largest stress that the limits ask for, are this small; with a `history` the whole history again on finer meshes until the error of every state is; `goal`: refine for one number instead; `method`: auto, direct or iterative; `dilatation`: `auto` lets all points of a cell change their volume together where the material hardly changes it (nu from 0.45 on, rubber) or flows, `full` nowhere, `projected` everywhere |
 | `output` | folder = runs, vtu = True, report = True, points | folder of the runs, file for ParaView, HTML page; `points`: also `points.npz` with the stresses at the integration points as they were calculated |
 
 ### Assumptions

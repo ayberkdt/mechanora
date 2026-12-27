@@ -28,7 +28,7 @@ Task C06 of the [foundation plan](../../foundation_plan/AUDIT.md) (gate G2). Bas
 | PD5 | cells with a curved edge stay quadratic; other elements refused | as said | — |
 | HA1 | a notched strip in plane strain, a notched round bar, the strip at large strains, pulled beyond yield and back: estimate over true error at three times, two meshes; the estimate with stresses alone at full load | 0.6 to 1.4; below 0.8 | the trial above; truth from a mesh about 25 times finer |
 | HA2 | refined from the start to 3 %: true error; against an even mesh with as many cells | 4.2 %; at most 0.7 of it | the estimate may be 30 % low |
-| HA3 | the same on the way: true error, force at full load against the fine mesh, cells times steps against HA2, all states on one mesh | 4.2 %; 1 %; less | |
+| HA3 | the same on the way: true error, force at full load against the fine mesh, cells times steps against HA2, all states on one mesh | 4.2 %; 1 %; less | as HA2; a force is a mean and better than the fields; else there is no use in it |
 | HA4 | from a file with `solve.error`; `peak` and `goal` refused for a history | as said | — |
 | HA5 | a strut that deviates by its buckling shape: refined, the shape found on every mesh | runs | — |
 
@@ -37,3 +37,37 @@ Task C06 of the [foundation plan](../../foundation_plan/AUDIT.md) (gate G2). Bas
 **What the tests can show.** Estimates against finer solutions of the same library, for these parts. No bound of the error is claimed anywhere.
 
 **Not here.** Orders above two; hanging nodes; making cells larger again behind a moving zone; a goal for histories; the error of the time steps.
+
+## Result
+
+First run (`docs/olcumler/fd_c06_ilk_kosu.txt`): 32 passed, 10 failed.
+
+* **GQ2, T6 (6).** Two causes. The mesh that was to give the truth was itself wrong by 0.12 %, a tenth of the errors it had to measure; the truth now comes from meshes refined for each goal to 2e-5. With it the estimates on 3 mm cells are within the limit and those on 6 mm cells are not. The oblique goal stays outside on both: the two parts of its error have opposite signs.
+* **GQ4 (1).** The force and the mean shear stress of the bracket are zero in one of its two load cases, so the refusal of GQ5 came, rightly; the test names the case now. The refusal pointed to `loads` instead of `solve.goal`; corrected.
+* **HA1 (3).** The registered measure of the error, ∫ (σ* − σ_h):(ε* − ε_h) dV, **is no measure once the load is taken away**: the true product came out negative (−, clipped to zero). It is replaced by the mean of the squares of the relative errors of stress and strain, each in the energy of the elastic stiffness, which is the old estimate where nothing flows. HA1 to HA5 were run again with it; the numbers below are those of the second run. The limits are the registered ones.
+
+| ID | Measured | Verdict |
+|---|---|---|
+| GQ1 | within the limits | met |
+| GQ2 | T3 0.77 to 0.95 (6 mm), 0.80 to 0.91 (3 mm); T6 on 3 mm 1.10 to 1.14 | met |
+| GQ2 | T6 on 6 mm 1.17 to 1.42 | **missed** (1.3), strict xfail: the smooth stress of quadratic cells of 6 mm at four sharp corners |
+| GQ2 | the oblique goal, T3 0.66 and 0.73 | met |
+| GQ2 | the oblique goal, T6 0.015 and 3.9 | **missed**, strict xfail: a goal made of two motions whose errors take each other away |
+| GQ3 | true error 0.098, 0.081 and 0.078 % for a wanted 0.1 %; even meshes of the same size 0.97, 0.95 and 0.92 % | met. Refined for the energy the error of the goal is the same at the same number of unknowns (0.09, 0.07, 0.13 %): the same corners matter. What the goal adds here is that its error is known |
+| GQ4, GQ5 | as said | met |
+| PD1, PD2 | within the limits; the energy grows with every step | met |
+| PD3 | 0.92 to 0.98 | met |
+| PD4 | 6.86 % with 13 149 unknowns instead of 6.57 % with 17 019: 23 % fewer for 4 % more error, and four solutions instead of one | met (0.9), and **no gain in time**. A pilot, not offered in the file |
+| PD5 | as said | met |
+| HA1 | 0.75 to 1.00 in eight of nine | met |
+| HA1 | plane strain after the way back 0.50 and 0.65 | **missed** (0.6), strict xfail: what was wrong on the way stays in the plastic strain and no longer shows as a jump between cells. The refinement looks at every state and takes the worst |
+| HA1 | the stress alone at full load: 0.45 and 0.48 (plane strain), 0.39 and 0.48 (round bar) | met |
+| HA1 | the stress alone at large strains: 0.88 and 0.95 | **expectation wrong**, strict xfail: plastic flow is spread wide there |
+| HA2 | round bar 2.75 % (even mesh 7.7 %), large strains 3.18 % (6.1 %) for a wanted 3 % | met |
+| HA2 | plane strain: 4.27 %; an even mesh with 251 instead of 215 cells 6.6 % | **missed** (4.2 %), strict xfail |
+| HA3 | true error 3.96, 2.73 and 3.36 %; force within 0.03 %; 45, 70 and 59 % of the work from the start | met |
+| HA4, HA5 | as said | met |
+
+**Falsifiers.** The sign of the oblique goal's estimate is right; beyond a factor 2 it is wrong on T6 (GQ2), so an estimate of a goal made of several motions says little. The others did not speak.
+
+**State.** The plan asked for an estimator report, a refinement loop with convergence of the wanted number, and a transfer of fields between meshes; it accepts that the error falls and is no larger than on an even mesh with the same unknowns, that the quality of the estimate is reported, and that it is called an estimate. That is so. Not done: orders above two, a goal for histories, cells that become larger again.

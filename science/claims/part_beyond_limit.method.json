@@ -61,6 +61,9 @@
    "symbol": "toporlogy.fem.mesh.part_history.PartHistory.calm"
   },
   {
+   "symbol": "toporlogy.fem.mesh.part_history.PartHistory.gradients"
+  },
+  {
    "symbol": "toporlogy.fem.mesh.part_history.PartHistory.stress_there"
   },
   {

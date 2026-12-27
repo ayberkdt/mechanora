@@ -7,9 +7,9 @@ Kaynak `audit.json` ve `plan/06_BACKLOG/tasks.json`; yeniden üretim `python tes
 | Sınıf | Anlamı | Önce | Şimdi |
 |:---|:---|---:|---:|
 | MISSING | yok | 18 | 17 |
-| PARTIAL | bir bölümü var | 56 | 32 |
+| PARTIAL | bir bölümü var | 56 | 31 |
 | EXISTING_NOT_VERIFIED | var, bağımsız kanıtı yok | 0 | 0 |
-| EXISTING_VERIFIED | var ve bağımsız kanıtı var | 10 | 35 |
+| EXISTING_VERIFIED | var ve bağımsız kanıtı var | 10 | 36 |
 | NOT_APPLICABLE | bu depoya uygun değil | 0 | 0 |
 
 EXISTING_VERIFIED kapalı biçim, üretilmiş çözüm, yayımlanmış sayı ya da başka bir kodla karşılaştırma demektir; ölçümle doğrulama demek değildir.
@@ -20,13 +20,13 @@ EXISTING_VERIFIED kapalı biçim, üretilmiş çözüm, yayımlanmış sayı ya 
 |:---|:---|---:|:---|
 | G0 | denetim, ortak sözleşme, kıyas şeması | 3 / 3 | açık |
 | G1 | temel: eleman, çözücü, malzeme noktası, doğrusal parça | 8 / 8 | açık |
-| G2 | mekanik doğruluk: doğrusal olmama, burkulma, kabuk, yorulma ve kırılmanın başlangıcı | 19 / 24 | kapalı |
+| G2 | mekanik doğruluk: doğrusal olmama, burkulma, kabuk, yorulma ve kırılmanın başlangıcı | 20 / 24 | kapalı |
 | G3 | dinamik ve ölçek | 3 / 21 | kapalı |
 | G4 | akustik, aeroelastisite, ısı-yapı bağı | 0 / 15 | kapalı |
 | G5 | tasarım | 1 / 11 | kapalı |
 | G6 | tam doğrulama ve altı gösterim | 1 / 2 | kapalı |
 
-Önkoşulları bitmiş işler, planın sırasıyla: C04, C06, F05, C07, M08, S06, S07, V06, A01, H03.
+Önkoşulları bitmiş işler, planın sırasıyla: C04, F05, C07, M08, S06, S07, V05, V06, A01, H03.
 
 ## Denetimde koşulan iddialar
 
@@ -61,7 +61,7 @@ Sekiz paketten on iddianın testleri, denetlenen commit'te ve bütün bağımsı
 
 ## WP01 — Computational Mechanics Core
 
-3 PARTIAL, 5 EXISTING_VERIFIED.
+2 PARTIAL, 6 EXISTING_VERIFIED.
 
 ### C01 — Ortak model, field ve operatör sözleşmesi
 
@@ -126,13 +126,15 @@ G2 · **PARTIAL → EXISTING_VERIFIED** · önkoşul: C01, C02
 
 ### C06 — Goal-oriented h/p adaptivity ve field transfer
 
-G2 · **PARTIAL** · önkoşul: C02, C05, S01
+G2 · **PARTIAL → EXISTING_VERIFIED** · önkoşul: C02, C05, S01
 
-- **Var:** Yumuşatılmış gerilmeden enerji hatası ve hedefe göre h-incelme; seçilen bir sonucun hatası için eşlenik (`goal_error`); Poisson için artık göstergesi, Dörfler işaretleme.
-- **Eksik:** p-incelme, hp ve geçmiş değişkenlerinin ağdan ağa aktarımı yok; seçilen sonuç analiz dosyasından istenemiyor.
-- Kod: `fem/mesh/recovery.py:adapt`, `fem/mesh/recovery.py:goal_error`, `fem/mesh/adaptivity.py:residual_indicators`, `fem/mesh/adaptivity.py:dorfler_mark`
-- Test: `test_mesh_recovery.py`, `test_adaptivity.py`
-- İddia: `estimated_error`
+- **Var:** Yumuşatılmış gerilmeden enerji hatası ve hedefe göre h-incelme; dosyadan istenen sayı (ortalama yer değiştirme, mesnet kuvveti, nokta hareketi, ortalama gerilme) için eşlenik çözüm; geçmişlerde gerilme ve şekil değiştirme hatasıyla incelme, baştan ya da yolda durum aktararak; karışık mertebe pilotu; Poisson için artık göstergesi, Dörfler işaretleme.
+- **Eksik:** ikiden yüksek mertebe yok; geçmişler için hedef yok; hücreler yeniden büyümüyor; hata için garantili sınır yok (tahmin); düzlem şekil değiştirmede yük geri alındıktan sonra tahmin gerçek hatanın yarısına inebiliyor.
+- **Bu programda:** Analiz dosyasından bir sayı için ağ: `solve: {error, goal: {displacement|reaction|point|stress}}`; tahminin gerçek hataya oranı ince hücrelerde 1,10–1,14, kaba T6'da 1,42'ye kadar (kayıtlı sınır 1,3, kaçırıldı). Geçmişler (plastisite, büyük yer değiştirme) artık `solve.error` ile kendi ağını buluyor: aynı büyüklükteki düzgün ağın hatasının 0,35–0,65'i; yolda ağ değiştirerek işin %45–70'i. Karışık mertebe (T6/T10 içinde doğrusal ve karesel hücre) pilotu %23 az bilinmeyenle %4 fazla hata veriyor ama zaman kazandırmıyor. Karar: PASS.
+- Dilim: [FD_C06_goals_degrees_histories](../foundations/prereg/FD_C06_goals_degrees_histories.md)
+- Kod: `fem/mesh/goals.py:Goal`, `fem/mesh/goals.py:mean_displacement`, `fem/mesh/goals.py:force_of_support`, `fem/mesh/goals.py:motion_of_point`, `fem/mesh/goals.py:mean_stress`, `fem/mesh/recovery.py:adapt`, `fem/mesh/recovery.py:goal_error`, `fem/mesh/adapt_history.py:history_error`, `fem/mesh/adapt_history.py:refine_history`, `fem/mesh/adapt_history.py:adapt_history`, `fem/mesh/degrees.py:adapt_degrees`, `fem/mesh/transfer.py:transfer_state`
+- Test: `test_goals_degrees_histories.py`, `test_mesh_recovery.py`, `test_state_transfer.py`, `test_adaptivity.py`
+- İddia: `estimated_error`, `error_of_a_goal`, `error_beyond_yield`, `state_on_another_mesh`
 - Eski dilimler: GA5
 
 ### C08 — Mesh ve sonuç export determinism

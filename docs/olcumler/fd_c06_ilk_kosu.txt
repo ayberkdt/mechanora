@@ -1,0 +1,399 @@
+....mean motion T3 6.0 value -0.214928, true error 1.95e-01, estimate over it 0.776
+mean motion T3 3.0 value -0.245389, true error 8.11e-02, estimate over it 0.852
+.mean motion, oblique T3 6.0 value 0.0289021, true error -7.91e-03, estimate over it 0.659
+mean motion, oblique T3 3.0 value 0.0281431, true error 1.86e-02, estimate over it 0.732
+.force of a support T3 6.0 value -177.041, true error -2.37e-01, estimate over it 0.958
+force of a support T3 3.0 value -155.481, true error -8.64e-02, estimate over it 0.925
+.force of the other support T3 6.0 value 177.041, true error -2.37e-01, estimate over it 0.958
+force of the other support T3 3.0 value 155.481, true error -8.64e-02, estimate over it 0.925
+.mean stress T3 6.0 value -1.3178, true error -2.36e-01, estimate over it 0.954
+mean stress T3 3.0 value -1.15873, true error -8.72e-02, estimate over it 0.917
+.motion of a point T3 6.0 value 0.0399344, true error 1.14e-01, estimate over it 0.786
+motion of a point T3 3.0 value 0.0421394, true error 6.52e-02, estimate over it 0.815
+.turning of a point T3 6.0 value -0.00247777, true error 2.04e-01, estimate over it 0.795
+turning of a point T3 3.0 value -0.00287174, true error 7.76e-02, estimate over it 0.871
+.mean motion T6 6.0 value -0.260961, true error 2.28e-02, estimate over it 1.438
+mean motion T6 3.0 value -0.264244, true error 1.05e-02, estimate over it 1.231
+Fmean motion, oblique T6 6.0 value 0.02852, true error 5.42e-03, estimate over it 0.015
+mean motion, oblique T6 3.0 value 0.0286674, true error 2.73e-04, estimate over it 4.293
+Fforce of a support T6 6.0 value -146.392, true error -2.29e-02, estimate over it 1.490
+force of a support T6 3.0 value -144.617, true error -1.05e-02, estimate over it 1.242
+Fforce of the other support T6 6.0 value 146.392, true error -2.29e-02, estimate over it 1.490
+force of the other support T6 3.0 value 144.617, true error -1.05e-02, estimate over it 1.242
+Fmean stress T6 6.0 value -1.09033, true error -2.30e-02, estimate over it 1.488
+mean stress T6 3.0 value -1.07699, true error -1.05e-02, estimate over it 1.246
+Fmotion of a point T6 6.0 value 0.0441518, true error 2.05e-02, estimate over it 1.226
+motion of a point T6 3.0 value 0.044696, true error 8.44e-03, estimate over it 1.272
+.turning of a point T6 6.0 value -0.00305243, true error 1.96e-02, estimate over it 1.497
+turning of a point T6 3.0 value -0.00308466, true error 9.24e-03, estimate over it 1.240
+Fmean motion     cells  unknowns    error  largest stress  at
+      148       720    3.24%          59.286  20, 21.92   goal -0.258132 ± 0.0084
+      360      1624    0.84%          79.409  20, 45   goal -0.265531 ± 0.0022
+      525      2314    0.29%          150.05  20, 45   goal -0.266558 ± 0.00078
+      612      2684    0.15%          204.31  20, 45   goal -0.266947 ± 0.00041
+      764      3312    0.09%           277.1  20, 45   goal -0.267111 ± 0.00025
+true error 0.000256069009627824 even mesh of the same size 0.008483014808895979 energy (720, 0.03336973142533306)
+.force of a support     cells  unknowns    error  largest stress  at
+      148       720    3.23%          46.589  23.18, 60   goal -148.006 ± 4.8
+      356      1608    0.84%          63.231  20, 45   goal -143.953 ± 1.2
+      498      2200    0.31%          101.54  19.74, 44.8   goal -143.34 ± 0.45
+      600      2628    0.16%          155.83  20, 45   goal -143.153 ± 0.24
+      735      3186    0.11%          214.44  19.94, 44.97   goal -143.081 ± 0.15
+      811      3506    0.08%          302.33  20, 45   goal -143.05 ± 0.11
+true error 0.0004190327867462651 even mesh of the same size 0.00822261939952531 energy (720, 0.03421583434563491)
+.motion of a point     cells  unknowns    error  largest stress  at
+      148       720    2.48%          31.372  20, 21.92   goal 0.0438786 ± 0.0011
+      338      1528    0.60%          38.202  19.17, 16.02   goal 0.0448899 ± 0.00027
+      444      1976    0.24%          53.056  19.69, 15.46   goal 0.0450238 ± 0.00011
+      514      2272    0.13%          72.123  19.86, 15.1   goal 0.0450681 ± 5.9e-05
+      587      2578    0.07%          105.12  19.94, 15.03   goal 0.0450853 ± 3.3e-05
+true error 0.00019738066423724554 even mesh of the same size 0.008189812975377906 energy (720, 0.026573365425517026)
+.F...[0.04296795989965906, 0.04823325876510925, 0.050243699877558126, 0.05130753656366598]
+.[0.6919198345783594, 0.9765377580940043, 1.0378397838148303, 1.0616350633061664]
+.0.1 0.03 DegreeStep(linear=241, quadratic=265, unknowns=1550, error=0.016561430677108628) true 0.017505069307749074 all quadratic 2120
+0.1 0.01 DegreeStep(linear=148, quadratic=358, unknowns=1899, error=0.008004426225804927) true 0.008650513021286993 all quadratic 2120
+0.1 0.004 DegreeStep(linear=77, quadratic=429, unknowns=2093, error=0.003054499612394352) true 0.0032409240334938393 all quadratic 2120
+0.05 0.03 DegreeStep(linear=2004, quadratic=95, unknowns=2729, error=0.02976217555079625) true 0.030237211736606012 all quadratic 8586
+0.05 0.01 DegreeStep(linear=700, quadratic=1399, unknowns=6886, error=0.006022317333486506) true 0.006244924736758607 all quadratic 8586
+0.05 0.004 DegreeStep(linear=429, quadratic=1670, unknowns=7799, error=0.003405408998256234) true 0.003623975018797286 all quadratic 8586
+.all quadratic 17019 0.06571102756350367
+    linear  quadratic  unknowns    error
+     3112        144      3852   15.76%
+     2822        434      5622   10.24%
+     2224       1032      9213    7.82%
+     1558       1698     13149    6.86%
+..plane strain 79 half true 5.021%, estimate over it 0.81, of the stress alone 0.62
+plane strain 79 full true 6.110%, estimate over it 0.82, of the stress alone 0.56
+Fround bar 79 half true 5.168%, estimate over it 0.89, of the stress alone 0.63
+round bar 79 full true 5.523%, estimate over it 0.85, of the stress alone 0.50
+Flarge strains 79 half true 5.367%, estimate over it 0.89, of the stress alone 0.36
+large strains 79 full true 4.608%, estimate over it 0.89, of the stress alone 0.31
+Fplane strain [(59, 0.0564), (90, 0.0425), (113, 0.0322), (132, 0.0273)] true 0.03159322020720881 even mesh of 141 0.05002557048772514
+.round bar [(59, 0.0462), (79, 0.0254)] true 0.02834290954507208 even mesh of 103 0.05501576612902957
+.large strains [(59, 0.0521), (86, 0.0339), (110, 0.0253)] true 0.029016391701781427 even mesh of 141 0.042029066839281926
+.plane strain [(59, 0.0251), (81, 0.027), (96, 0.0271), (113, 0.0267), (113, 0.0299), (154, 0.028), (154, 0.0274), (154, 0.0269), (154, 0.0255), (154, 0.0178), (154, 0.0146)] ['59 -> 68 cells: settled by 1.2 % of the displacements, stored energy -0.05 %', '68 -> 81 cells: settled by 0.36 % of the displacements, stored energy -0.11 %', '81 -> 96 cells: settled by 0.59 % of the displacements, stored energy -1.2 %', '96 -> 113 cells: settled by 0.83 % of the displacements, stored energy -1.3 %', '113 -> 136 cells: settled by 0.45 % of the displacements, stored energy -1.8 %', '136 -> 154 cells: settled by 0.53 % of the displacements, stored energy -3.3 %'] moved ['half'] true 0.032443051359874416 cells times steps 3492 7880 force [np.float64(5355.829211418365), np.float64(5354.362320069546)] imbalance 0.006794752738843814
+.round bar [(66, 0.022), (83, 0.021), (83, 0.0215), (83, 0.022), (83, 0.0225), (83, 0.0229), (83, 0.0183), (83, 0.0154), (83, 0.0094), (83, 0.0063), (83, 0.0063)] ['None', '66 -> 83 cells: settled by 0.4 % of the displacements, stored energy -0.12 %'] moved [] true 0.02457194487381043 cells times steps 1876 2760 force [np.float64(288036.0178847073), np.float64(287942.0786578741)] imbalance 0.00648737189516275
+.large strains [(119, 0.0289), (119, 0.0267), (119, 0.0249), (119, 0.0236), (119, 0.022), (119, 0.0207), (119, 0.0078), (119, 0.0048), (119, 0.006), (119, 0.0083), (119, 0.0104)] ['None', 'None', 'None'] moved [] true 0.028817549865869478 cells times steps 2896 5100 force [np.float64(6618.454167005453), np.float64(6616.821845737967)] imbalance 0.034130876836752644
+..[(158, 0.011815439388503136)] [{'case': 'push', 'held': None, 'shape': 1, 'size': 0.5, 'factor': 1.8831947822829662, 'together': [1]}] 0.5653291552213073
+..
+=================================== FAILURES ===================================
+______________ test_gq2_estimate_over_true_error[T6-mean motion] _______________
+
+name = 'mean motion', element = 'T6'
+
+    @pytest.mark.parametrize("name", GOALS)
+    @pytest.mark.parametrize("element", ["T3", "T6"])
+    def test_gq2_estimate_over_true_error(name, element):
+        make, goal = GOALS[name]
+        want, out = exact(name), []
+        for h in (6.0, 3.0):
+            m = make(mesh_outline(hook(), h, element))
+            s = m.solve()
+            e, cells, v = goal_error(s, goal(m))
+            assert cells.sum() == pytest.approx(e, rel=1e-12)
+            out.append(e / (want - v))
+            print(name, element, h, f"value {v:.6g}, true error {(want - v) / want:.2e}, estimate over it {out[-1]:.3f}")
+        low, high = (0.6, 1.4) if element == "T3" else (0.7, 1.3)
+>       assert low < min(out) and max(out) < high
+E       assert (0.7 < 1.230882956685427 and 1.4382157335868806 < 1.3)
+E        +  where 1.230882956685427 = min([1.4382157335868806, 1.230882956685427])
+E        +  and   1.4382157335868806 = max([1.4382157335868806, 1.230882956685427])
+
+tests/toporlogy/test_goals_degrees_histories.py:120: AssertionError
+__________ test_gq2_estimate_over_true_error[T6-mean motion, oblique] __________
+
+name = 'mean motion, oblique', element = 'T6'
+
+    @pytest.mark.parametrize("name", GOALS)
+    @pytest.mark.parametrize("element", ["T3", "T6"])
+    def test_gq2_estimate_over_true_error(name, element):
+        make, goal = GOALS[name]
+        want, out = exact(name), []
+        for h in (6.0, 3.0):
+            m = make(mesh_outline(hook(), h, element))
+            s = m.solve()
+            e, cells, v = goal_error(s, goal(m))
+            assert cells.sum() == pytest.approx(e, rel=1e-12)
+            out.append(e / (want - v))
+            print(name, element, h, f"value {v:.6g}, true error {(want - v) / want:.2e}, estimate over it {out[-1]:.3f}")
+        low, high = (0.6, 1.4) if element == "T3" else (0.7, 1.3)
+>       assert low < min(out) and max(out) < high
+E       assert (0.7 < 0.015472258813845632)
+E        +  where 0.015472258813845632 = min([0.015472258813845632, 4.292677640201804])
+
+tests/toporlogy/test_goals_degrees_histories.py:120: AssertionError
+___________ test_gq2_estimate_over_true_error[T6-force of a support] ___________
+
+name = 'force of a support', element = 'T6'
+
+    @pytest.mark.parametrize("name", GOALS)
+    @pytest.mark.parametrize("element", ["T3", "T6"])
+    def test_gq2_estimate_over_true_error(name, element):
+        make, goal = GOALS[name]
+        want, out = exact(name), []
+        for h in (6.0, 3.0):
+            m = make(mesh_outline(hook(), h, element))
+            s = m.solve()
+            e, cells, v = goal_error(s, goal(m))
+            assert cells.sum() == pytest.approx(e, rel=1e-12)
+            out.append(e / (want - v))
+            print(name, element, h, f"value {v:.6g}, true error {(want - v) / want:.2e}, estimate over it {out[-1]:.3f}")
+        low, high = (0.6, 1.4) if element == "T3" else (0.7, 1.3)
+>       assert low < min(out) and max(out) < high
+E       assert (0.7 < 1.24224151651832 and 1.4904826172711512 < 1.3)
+E        +  where 1.24224151651832 = min([1.4904826172711512, 1.24224151651832])
+E        +  and   1.4904826172711512 = max([1.4904826172711512, 1.24224151651832])
+
+tests/toporlogy/test_goals_degrees_histories.py:120: AssertionError
+_______ test_gq2_estimate_over_true_error[T6-force of the other support] _______
+
+name = 'force of the other support', element = 'T6'
+
+    @pytest.mark.parametrize("name", GOALS)
+    @pytest.mark.parametrize("element", ["T3", "T6"])
+    def test_gq2_estimate_over_true_error(name, element):
+        make, goal = GOALS[name]
+        want, out = exact(name), []
+        for h in (6.0, 3.0):
+            m = make(mesh_outline(hook(), h, element))
+            s = m.solve()
+            e, cells, v = goal_error(s, goal(m))
+            assert cells.sum() == pytest.approx(e, rel=1e-12)
+            out.append(e / (want - v))
+            print(name, element, h, f"value {v:.6g}, true error {(want - v) / want:.2e}, estimate over it {out[-1]:.3f}")
+        low, high = (0.6, 1.4) if element == "T3" else (0.7, 1.3)
+>       assert low < min(out) and max(out) < high
+E       assert (0.7 < 1.2422415171603471 and 1.4904826175755537 < 1.3)
+E        +  where 1.2422415171603471 = min([1.4904826175755537, 1.2422415171603471])
+E        +  and   1.4904826175755537 = max([1.4904826175755537, 1.2422415171603471])
+
+tests/toporlogy/test_goals_degrees_histories.py:120: AssertionError
+______________ test_gq2_estimate_over_true_error[T6-mean stress] _______________
+
+name = 'mean stress', element = 'T6'
+
+    @pytest.mark.parametrize("name", GOALS)
+    @pytest.mark.parametrize("element", ["T3", "T6"])
+    def test_gq2_estimate_over_true_error(name, element):
+        make, goal = GOALS[name]
+        want, out = exact(name), []
+        for h in (6.0, 3.0):
+            m = make(mesh_outline(hook(), h, element))
+            s = m.solve()
+            e, cells, v = goal_error(s, goal(m))
+            assert cells.sum() == pytest.approx(e, rel=1e-12)
+            out.append(e / (want - v))
+            print(name, element, h, f"value {v:.6g}, true error {(want - v) / want:.2e}, estimate over it {out[-1]:.3f}")
+        low, high = (0.6, 1.4) if element == "T3" else (0.7, 1.3)
+>       assert low < min(out) and max(out) < high
+E       assert (0.7 < 1.2460761531552118 and 1.4883008808254807 < 1.3)
+E        +  where 1.2460761531552118 = min([1.4883008808254807, 1.2460761531552118])
+E        +  and   1.4883008808254807 = max([1.4883008808254807, 1.2460761531552118])
+
+tests/toporlogy/test_goals_degrees_histories.py:120: AssertionError
+___________ test_gq2_estimate_over_true_error[T6-turning of a point] ___________
+
+name = 'turning of a point', element = 'T6'
+
+    @pytest.mark.parametrize("name", GOALS)
+    @pytest.mark.parametrize("element", ["T3", "T6"])
+    def test_gq2_estimate_over_true_error(name, element):
+        make, goal = GOALS[name]
+        want, out = exact(name), []
+        for h in (6.0, 3.0):
+            m = make(mesh_outline(hook(), h, element))
+            s = m.solve()
+            e, cells, v = goal_error(s, goal(m))
+            assert cells.sum() == pytest.approx(e, rel=1e-12)
+            out.append(e / (want - v))
+            print(name, element, h, f"value {v:.6g}, true error {(want - v) / want:.2e}, estimate over it {out[-1]:.3f}")
+        low, high = (0.6, 1.4) if element == "T3" else (0.7, 1.3)
+>       assert low < min(out) and max(out) < high
+E       assert (0.7 < 1.2400685382838672 and 1.4972249148718881 < 1.3)
+E        +  where 1.2400685382838672 = min([1.4972249148718881, 1.2400685382838672])
+E        +  and   1.4972249148718881 = max([1.4972249148718881, 1.2400685382838672])
+
+tests/toporlogy/test_goals_degrees_histories.py:120: AssertionError
+_____________________________ test_gq4_from_a_file _____________________________
+
+    @contextmanager
+    def _with_places() -> Iterator[None]:
+        """Problems of the model as problems of the file."""
+        try:
+>           yield
+
+src/toporlogy/execution/analyse.py:1072:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+/usr/local/lib/python3.13/contextlib.py:85: in inner
+    return func(*args, **kwds)
+           ^^^^^^^^^^^^^^^^^^^
+src/toporlogy/execution/analyse.py:1113: in run_analysis
+    adapted = refine_history(a.mesher, a.setup, run, a.size, s["error"], **how) if h is not None else adapt(
+src/toporlogy/fem/mesh/recovery.py:465: in adapt
+    good, cells, step, mises = _measure(solution, model, goal, error, None if watch is None else watch(model),
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+solution = ModelSolution(model=<toporlogy.fem.mesh.model.ElasticModel object at 0x7f9030a35590>, names=['down', 'pull'], U=array(...None, setup_s=0.0036110970004301635, solve_s=0.0)}, thermal={}, made_of={'down': {'down': 1.0}, 'pull': {'pull': 1.0}})
+model = <toporlogy.fem.mesh.model.ElasticModel object at 0x7f9030a35590>
+goal = <bound method Analysis.goal of Analysis(name='bracket', folder=PosixPath('.'), spec={'plane': 'stress', 'thickness': 6...int', 'point': 'grip', 'force': ['1 kN', 0]}]}, 'solve': {'error': 0.01, 'goal': {'reaction': 'wall', 'along': 'y'}}})>
+error = 0.01, watch = None
+estimate = <function estimate_error at 0x7f90319723e0>
+
+    def _measure(solution: ModelSolution, model: ElasticModel,
+                 goal: Callable[[ElasticModel], Goal | np.ndarray] | None, error: float, watch: np.ndarray | None = None,
+                 estimate: Callable[..., ErrorEstimate] = estimate_error
+                 ) -> tuple[bool, np.ndarray, AdaptStep, np.ndarray]:
+        """(good enough, error of each cell, step, largest von Mises stress of each cell at the nodes ``watch``). The errors
+        are divided by the allowed total; of several load cases the largest counts in every cell, so that a mesh for one
+        does not forget the others."""
+        good, worst, both = True, 0.0, np.zeros(model.mesh.n_cells)
+        mises = np.zeros(model.mesh.n_cells)
+        top, place = -1.0, np.zeros(model.dim)
+        value: float | None = None
+        value_error: float | None = None
+        j = None if goal is None else goal(model)
+        only = j.case if isinstance(j, Goal) else None
+        for name in solution.names if only is None else [only]:
+            r = recover_stress(solution, name)
+            s, x = r.largest()
+            here = r.von_mises()
+            if watch is not None:
+                here = np.where(np.isin(model.mesh.cells, watch), here, 0.0)
+            mises = np.maximum(mises, here.max(axis=1))
+            if s > top:
+                top, place = s, x
+            if j is None:
+                e = estimate(solution, name, r)
+                size = float(np.hypot(e.energy, e.total))
+                relative, mine = e.relative, e.cells / max(error * size, 1e-300)
+                good &= relative <= error
+            else:
+                err, parts, now = goal_error(solution, j, name)
+                if isinstance(j, Goal) and abs(now) <= _NOTHING * j.size(solution, name):
+>                   raise ModelError(f"the {j.name} is zero in the case {name!r}; there is no relative error of nothing")
+E                   toporlogy.fem.mesh.model.ModelError: the force y of 'wall' is zero in the case 'pull'; there is no relative error of nothing
+
+src/toporlogy/fem/mesh/recovery.py:532: ModelError
+
+The above exception was the direct cause of the following exception:
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-1739/test_gq4_from_a_file0')
+
+    def test_gq4_from_a_file(tmp_path):
+        tree = yaml.safe_load(BRACKET)
+        o = run_analysis(read_analysis(tree))
+        r = o.summary["refinement"]
+        assert r["reached"] and r["goal"]["case"] == "down" and "tip" in r["goal"]["name"]
+        assert r["rounds"][-1]["goal"] == r["goal"]["value"] and r["goal"]["value"] < 0 and abs(r["goal"]["error"]) < 0.002 * abs(r["goal"]["value"])
+        assert any("the mesh was made for" in v and "estimated error" in v for v in describe(o.summary))
+        write_analysis_report(tmp_path / "r.html", o)
+        page = (tmp_path / "r.html").read_text(encoding="utf-8")
+        assert "The mesh was made for one number" in page and "no bound" in page
+        json.dumps(o.summary["refinement"])
+        for goal in ({"reaction": "wall", "along": "y"}, {"point": "grip", "motion": "ux", "case": "pull"}, {"stress": "xy"}):
+            tree["solve"] = {"error": 0.01, "goal": goal}
+>           q = run_analysis(read_analysis(tree)).summary["refinement"]
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/toporlogy/test_goals_degrees_histories.py:178:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+/usr/local/lib/python3.13/contextlib.py:84: in inner
+    with self._recreate_cm():
+         ^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.13/contextlib.py:162: in __exit__
+    self.gen.throw(value)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    @contextmanager
+    def _with_places() -> Iterator[None]:
+        """Problems of the model as problems of the file."""
+        try:
+            yield
+        except MechanismError as e:
+            raise ConfigError(str(e), "supports") from e
+        except ConstraintError as e:
+            raise ConfigError(f"two conditions want different displacements of the same nodes: {e}",
+                              "supports, loads") from e
+        except ModelError as e:
+>           raise ConfigError(str(e), "loads") from e
+E           toporlogy.configuration.registry.ConfigError: loads: the force y of 'wall' is zero in the case 'pull'; there is no relative error of nothing
+
+src/toporlogy/execution/analyse.py:1079: ConfigError
+________________ test_ha1_the_error_beyond_yield[plane strain] _________________
+
+kind = 'plane strain'
+
+    @pytest.mark.parametrize("kind", KINDS)
+    def test_ha1_the_error_beyond_yield(kind):
+        """Estimate over true error at half and full load and after the way back, on two meshes; beside it the estimate that knows the stress
+        only."""
+        setup, make = notched(kind)
+        fine, out, old = reference(kind), [], []
+        for h in (4.0, 2.0):
+            s = make(setup(strip(h))).run({"pull": COURSE}, 0.1, REPORT)
+            for name in REPORT:
+                t, e = true_error(s, fine, name), history_error(s, name)
+>               out.append(e.total / t)
+                           ^^^^^^^^^^^
+E               ZeroDivisionError: float division by zero
+
+tests/toporlogy/test_goals_degrees_histories.py:390: ZeroDivisionError
+__________________ test_ha1_the_error_beyond_yield[round bar] __________________
+
+kind = 'round bar'
+
+    @pytest.mark.parametrize("kind", KINDS)
+    def test_ha1_the_error_beyond_yield(kind):
+        """Estimate over true error at half and full load and after the way back, on two meshes; beside it the estimate that knows the stress
+        only."""
+        setup, make = notched(kind)
+        fine, out, old = reference(kind), [], []
+        for h in (4.0, 2.0):
+            s = make(setup(strip(h))).run({"pull": COURSE}, 0.1, REPORT)
+            for name in REPORT:
+                t, e = true_error(s, fine, name), history_error(s, name)
+>               out.append(e.total / t)
+                           ^^^^^^^^^^^
+E               ZeroDivisionError: float division by zero
+
+tests/toporlogy/test_goals_degrees_histories.py:390: ZeroDivisionError
+________________ test_ha1_the_error_beyond_yield[large strains] ________________
+
+kind = 'large strains'
+
+    @pytest.mark.parametrize("kind", KINDS)
+    def test_ha1_the_error_beyond_yield(kind):
+        """Estimate over true error at half and full load and after the way back, on two meshes; beside it the estimate that knows the stress
+        only."""
+        setup, make = notched(kind)
+        fine, out, old = reference(kind), [], []
+        for h in (4.0, 2.0):
+            s = make(setup(strip(h))).run({"pull": COURSE}, 0.1, REPORT)
+            for name in REPORT:
+                t, e = true_error(s, fine, name), history_error(s, name)
+>               out.append(e.total / t)
+                           ^^^^^^^^^^^
+E               ZeroDivisionError: float division by zero
+
+tests/toporlogy/test_goals_degrees_histories.py:390: ZeroDivisionError
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix NOT VERIFIED  no test of this backend was selected
+ngsolve  NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+FAILED tests/toporlogy/test_goals_degrees_histories.py::test_gq2_estimate_over_true_error[T6-mean motion]
+FAILED tests/toporlogy/test_goals_degrees_histories.py::test_gq2_estimate_over_true_error[T6-mean motion, oblique]
+FAILED tests/toporlogy/test_goals_degrees_histories.py::test_gq2_estimate_over_true_error[T6-force of a support]
+FAILED tests/toporlogy/test_goals_degrees_histories.py::test_gq2_estimate_over_true_error[T6-force of the other support]
+FAILED tests/toporlogy/test_goals_degrees_histories.py::test_gq2_estimate_over_true_error[T6-mean stress]
+FAILED tests/toporlogy/test_goals_degrees_histories.py::test_gq2_estimate_over_true_error[T6-turning of a point]
+FAILED tests/toporlogy/test_goals_degrees_histories.py::test_gq4_from_a_file
+FAILED tests/toporlogy/test_goals_degrees_histories.py::test_ha1_the_error_beyond_yield[plane strain]
+FAILED tests/toporlogy/test_goals_degrees_histories.py::test_ha1_the_error_beyond_yield[round bar]
+FAILED tests/toporlogy/test_goals_degrees_histories.py::test_ha1_the_error_beyond_yield[large strains]
+10 failed, 32 passed in 112.95s (0:01:52)

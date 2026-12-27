@@ -1,15 +1,16 @@
 """Histories on meshes that are fine enough for them.
 
 **Error of a state.** Beyond yield the stress hardly feels the mesh while the strain does, so the error of the stress
-alone says too little. Taken is the work that the two errors do on each other,
+alone says too little. Taken is the mean of both, each against its own size,
 
-    η² = ∫ (σ* − σ_h) : (ε* − ε_h) dV,
+    η² = ½ ∫ Δσ : D⁻¹ : Δσ dV / S² + ½ ∫ Δε : D : Δε dV / E²,    Δσ = σ* − σ_h,  Δε = ε* − ε_h,
 
-with σ* and ε* the smooth fields of :mod:`toporlogy.fem.mesh.recovery`; without plastic flow it is the energy of the
-error as there. In large strains σ is the true stress, ε the logarithmic strain ½ ln(F Fᵀ) and dV the present volume. It
-is compared with ∫ σ_h : ε_h dV of the state where that was largest so far, so that a part from which the load is taken
-away does not look worse and worse. An estimate, no bound; what it is worth beyond yield was measured
-(``docs/foundations/prereg/FD_C06_goals_degrees_histories.md``).
+with σ* and ε* the smooth fields of :mod:`toporlogy.fem.mesh.recovery` and the elastic stiffness D. S² and E² are the
+same integrals of σ_h and ε_h in the state where they were largest so far, so that a part from which the load is taken
+away does not look worse and worse. Without plastic flow both halves are the error of the energy as there. In large
+strains σ is the true stress, ε the logarithmic strain ½ ln(F Fᵀ) and dV the present volume. The product Δσ : Δε, which
+looks more natural, is no measure: once the load is taken away it can be negative. An estimate, no bound; what it is
+worth beyond yield was measured (``docs/foundations/prereg/FD_C06_goals_degrees_histories.md``).
 
 **Two ways.** *From the start*: :func:`refine_history` runs the whole history, looks at every state that is asked for,
 makes a mesh for the worst error in every place, and runs again. All states lie on one mesh and nothing is moved. *On
@@ -21,7 +22,7 @@ moved there.
 from __future__ import annotations
 
 from collections.abc import Callable, Mapping
-from dataclasses import dataclass, field, replace
+from dataclasses import dataclass, field
 from typing import Any
 
 import numpy as np
@@ -58,18 +59,34 @@ def _strain(p: PartHistory, u: np.ndarray, g: Any, cells: np.ndarray) -> tuple[n
     return e.reshape(len(cells), -1, len(pairs)), J.reshape(len(cells), -1)
 
 
-@cite("zienkiewicz_zhu_1992", note="smooth fields; the product with the strains is written down here")
-def history_error(solution: ModelSolution, case: str | None = None, recovered: RecoveredStress | None = None
-                  ) -> ErrorEstimate:
-    """Estimated error of a state (module notes), in the form of :func:`~toporlogy.fem.mesh.recovery.estimate_error`."""
+def _norms(m: ElasticModel, s: np.ndarray, e: np.ndarray, w: np.ndarray, cells: np.ndarray) -> np.ndarray:
+    """∫ s : D⁻¹ : s dV and ∫ e : D : e dV of every one of ``cells``, (2, cells)."""
+    D = m.problem.D if m.problem.D.ndim == 3 else np.broadcast_to(m.problem.D, (m.mesh.n_cells, *m.problem.D.shape))
+    D = D[cells]
+    return np.stack([np.einsum("eqk,ekl,eql,eq->e", s, np.linalg.inv(D), s, w),
+                     np.einsum("eqk,ekl,eql,eq->e", e, D, e, w)])
+
+
+def sizes(p: PartHistory, s: PartState) -> np.ndarray:
+    """S² and E² of the module notes of one state, at the own points of the cells."""
+    c = np.arange(p.model.mesh.n_cells)
+    e, J = _strain(p, s.u, p.hp.geom, c)
+    v = s.stress[..., [0, 1, 3]] if p.model.dim == 2 and p.model.plane == "strain" else s.stress
+    return np.asarray(_norms(p.model, v, e, p.hp.dV * J, c).sum(axis=1))
+
+
+@cite("zienkiewicz_zhu_1992", note="smooth fields; the measure with the strains is written down here")
+def history_error(solution: ModelSolution, case: str | None = None, recovered: RecoveredStress | None = None,
+                  before: np.ndarray | None = None) -> ErrorEstimate:
+    """Estimated error of a state (module notes) in the form of :func:`~toporlogy.fem.mesh.recovery.estimate_error`.
+    ``before``: S² and E² of earlier states that the solution does not have."""
     if not isinstance(solution, HistorySolution):
         raise ModelError("history_error is for the states of a history")
     p, m = solution.part, solution.model
     r = recover_stress(solution, case) if recovered is None else recovered
-    states = list(solution.states.values())
-    now = solution.state(case)
-    size = max(_work(p, s) for s in states[:1 + next(i for i, s in enumerate(states) if s is now)])
-
+    now, states = solution.state(case), list(solution.states.values())
+    size = np.max([sizes(p, s) for s in states[:1 + next(i for i, s in enumerate(states) if s is now)]]
+                  + ([] if before is None else [before]), axis=0)
     every = np.arange(m.mesh.n_cells)
 
     def strain_at(degree: int) -> np.ndarray:
@@ -81,19 +98,14 @@ def history_error(solution: ModelSolution, case: str | None = None, recovered: R
         c = every if piece is None else every[piece]
         g = m.problem.at(rule(m.mesh.ref.cell, 2 * m.mesh.ref.degree), c)
         e, J = _strain(p, now.u, g, c)
+        w = g.dV * J * (m.thickness if m.dim == 2 else 1.0)
         ds = g.N @ r.cells[c] - solution.stress(case, geometry=g, cells=c)
-        parts.append(((ds * (g.N @ smooth[c] - e)).sum(axis=2) * J * g.dV).sum(axis=1)
-                     * (m.thickness if m.dim == 2 else 1.0))
-    cells = np.maximum(np.concatenate(parts), 0.0)
-    return ErrorEstimate(np.sqrt(cells), float(np.sqrt(cells.sum())), float(np.sqrt(size)))
-
-
-def _work(p: PartHistory, s: PartState) -> float:
-    """∫ σ : ε dV of a state at the own points of the cells."""
-    c = np.arange(p.model.mesh.n_cells)
-    e, J = _strain(p, s.u, p.hp.geom, c)
-    v = s.stress[..., [0, 1, 3]] if p.model.dim == 2 and p.model.plane == "strain" else s.stress
-    return abs(p.hp.integrate((v * e).sum(axis=2) * J))
+        parts.append(_norms(m, ds, g.N @ smooth[c] - e, w, c))
+    if not size.min() > 0.0:
+        return ErrorEstimate(np.zeros(m.mesh.n_cells), 0.0, 0.0)
+    cells = 0.5 * (np.concatenate(parts, axis=1) / size[:, None]).sum(axis=0)
+    energy = float(np.sqrt(np.sqrt(size[0] * size[1])))                            # S E: a work, whose root is a norm
+    return ErrorEstimate(energy * np.sqrt(cells), energy * float(np.sqrt(cells.sum())), energy)
 
 
 def refine_history(mesher: Callable[[Any], Mesh], setup: Callable[[Mesh], ElasticModel],
@@ -150,7 +162,7 @@ def adapt_history(mesher: Callable[[Any], Mesh], make: Callable[[Mesh], PartHist
     kept: _Kept | None = None                                                      # the state at the start of the part
     passed: dict[str, tuple[_Kept, PartState]] = {}
     out = OnTheWay(None, [])  # type: ignore[arg-type]
-    most, wanted, last = 0.0, 0.9, None
+    most, wanted, last = np.zeros(2), 0.9, None
     for t in times.tolist():
         full = False
         for turn in range(rounds):
@@ -159,8 +171,7 @@ def adapt_history(mesher: Callable[[Any], Mesh], make: Callable[[Mesh], PartHist
             out.done += (len(now.log) - before) * now.model.mesh.n_cells
             if last.stopped:
                 raise ModelError(f"the history stopped at t = {now.t:g}: {last.stopped}")
-            e = history_error(last)
-            e = replace(e, energy=max(e.energy, most))
+            e = history_error(last, before=most)
             if e.relative <= error or full or turn == rounds - 1:
                 if e.relative > error:
                     out.notes.append(f"t = {t:g}: the estimated error is {100 * e.relative:.2g} %")
@@ -183,12 +194,12 @@ def adapt_history(mesher: Callable[[Any], Mesh], make: Callable[[Mesh], PartHist
             out.changes.append(None if kept is None else transfer_state(kept.back(), fresh))
             now, kept = fresh, None if kept is None else _Kept(fresh)
             wanted *= 0.95
-        most = max(most, e.energy)
+        assert last is not None
+        most = np.maximum(most, sizes(now, last.state()))
         out.steps.append((t, now.model.mesh.n_cells, e.relative))
         kept = _Kept(now)
         for name, v in report.items():
             if abs(v - t) <= 1e-9 * end:
-                assert last is not None
                 passed[name] = kept, last.state()
     states: dict[str, PartState] = {}
     for name, (then, s) in passed.items():

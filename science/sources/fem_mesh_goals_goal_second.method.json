@@ -1,0 +1,19 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.fem_mesh_goals_goal_second",
+ "summary": "The solution z of the module notes on the same mesh, and the sign of a(e, e*).",
+ "implementations": [
+  {
+   "symbol": "toporlogy.fem.mesh.goals.Goal.second"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-BECKER-RANNACHER-2001",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "a second solution weighs the errors; the formula for supports is derived here; reading: abstract only"
+  }
+ ]
+}

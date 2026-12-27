@@ -28,7 +28,11 @@ from toporlogy.fem.mesh.constraints import LinearConstraints
 from toporlogy.fem.mesh.model import ElasticModel, ModelError, ModelSolution
 from toporlogy.references import cite
 
-__all__ = ["Goal", "force_of_support", "mean_displacement", "mean_stress", "motion_of_point"]
+__all__ = ["Goal", "GoalError", "force_of_support", "mean_displacement", "mean_stress", "motion_of_point"]
+
+
+class GoalError(ModelError):
+    """A goal that has no error to speak of."""
 
 
 @dataclass(frozen=True)

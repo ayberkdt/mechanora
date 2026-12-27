@@ -247,7 +247,9 @@ limits: [{stress: von_mises, upper: 240 MPa, safety: 1.2, where: fillet}, {displ
   and a limit on it is not judged.
 - **How large may it be?** Parts with quadratic cells are solved without their matrix: three million unknowns in 3.2 GB
   and a minute and a half with one thread.
-- **How good is it?** The error is estimated from the difference between the stresses of the cells and a smooth stress.
+- **How good is it?** The error is estimated from the difference between the stresses of the cells and a smooth stress,
+  beyond yield also from the strains, and `solve: {error: 0.02}` refines the mesh until it is small enough, also for a
+  history. With `goal: {displacement: y, where: tip}` the mesh is made for that one number, whose error is then known.
   A limit is PASS or FAIL only if that uncertainty does not reach it, otherwise UNVERIFIED.
 - **What does it take for granted?** The report lists what the calculation assumed, looks at each assumption where the
   result can tell (does it hold, by what number), and says what to use where it does not. After a linear calculation the
@@ -259,7 +261,7 @@ limits: [{stress: von_mises, upper: 240 MPa, safety: 1.2, where: fillet}, {displ
   number above -1 and below 0.5`. `analyse FILE --check` stops after the mesh; `analyse --keys load` shows what a load
   can be.
 
-24 files to start from, among them six of NAFEMS benchmarks, and a table of every key:
+25 files to start from, among them six of NAFEMS benchmarks, and a table of every key:
 [`examples/analysis/`](examples/analysis/README.md). From Python: `toporlogy.fem.mesh`. What was built for this in
 which order, against which registered limits and with which misses: [`docs/foundation_plan/`](docs/foundation_plan/README.md).
 

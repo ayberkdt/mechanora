@@ -1771,6 +1771,24 @@ _BENCHMARK_ROWS: tuple[tuple[str, ...], ...] = (
         '0.5 % (measured 0.22 %)',
         'fast',
     ),
+    (
+        'goal_of_a_part',
+        'internal_oracle',
+        'test_goals_degrees_histories.py::test_gq3_the_mesh_for_a_number',
+        'displacement, force of a support and motion of a point on meshes made for them to 0.1 %',
+        'the same goals to 2e-5',
+        '0.15 % (measured 0.10 %)',
+        'fast',
+    ),
+    (
+        'history_on_its_own_mesh',
+        'internal_oracle',
+        'test_goals_degrees_histories.py::test_ha3_refined_on_the_way',
+        'stress and strain of notched bars pulled beyond yield and released, meshes made on the way',
+        'a mesh about 25 times finer',
+        '4.2 % (measured 4.0 %)',
+        'fast',
+    ),
 )
 BENCHMARKS: tuple[Benchmark, ...] = tuple(Benchmark(r[0], r[1], T + r[2], *r[3:])
                                           for r in _BENCHMARK_ROWS)

@@ -48,7 +48,9 @@ Son onaylı koşu: date 2026-12-27, python 3.11.18, system Linux, numpy 1.26.4, 
 | [`response_of_a_part`](#response_of_a_part) | VERIFIED in its scope | 3.99; 52 of 52; 1.9 %; 1.8 %; 11 % | analytic, internal_oracle |
 | [`imperfection_sensitivity`](#imperfection_sensitivity) | VERIFIED in its scope | 9.4e-7; 1.00003; 9.2e-9; 6.6e-4 | analytic, gradient, internal_oracle |
 | [`part_analysis`](#part_analysis) | NOT VERIFIED | 1e-5; 5.6e-8; 6e-14; 1e-9; 0.96 | external_solver, analytic, internal_oracle |
-| [`estimated_error`](#estimated_error) | VERIFIED in its scope | 0.97; 1.0; 2.997 | analytic |
+| [`estimated_error`](#estimated_error) | NOT VERIFIED | 0.97; 1.0; 2.997 | analytic |
+| [`error_of_a_goal`](#error_of_a_goal) | NOT VERIFIED | 1.14; 0.098 | internal_oracle |
+| [`error_beyond_yield`](#error_beyond_yield) | NOT VERIFIED | 0.75; 3.96 | internal_oracle |
 | [`large_models`](#large_models) | VERIFIED in its scope | 1e-11; 2e-11; 18; 8.0e-15; 3.0e-14 | external_solver, internal_oracle |
 | [`directional_yield`](#directional_yield) | VERIFIED in its scope | 1.2e-11; 0.9984; 5.3e-16 | analytic, internal_oracle |
 | [`state_on_another_mesh`](#state_on_another_mesh) | NOT VERIFIED | 1.2e-10; 0.18 | analytic, internal_oracle |
@@ -888,7 +890,7 @@ A part on a general mesh, with supports, ties between meshes that do not fit, we
 
 The error that is estimated from the smooth stress follows the true error in energy, and refining where it is large gives the best order also for a solution with a singular corner.
 
-**VERIFIED in its scope** (`grounded`)
+**NOT VERIFIED** (`stale`): toporlogy.fem.mesh.recovery is not the code of the confirmed run
 
 - **Denklem:** estimate^2 = integral((s* - s_h) : D^-1 : (s* - s_h)), s* from polynomials fitted to patches of cells (`docs/foundations/prereg/GA5_error_and_adaptivity.md`)
 - **Kaynak:** O. C. Zienkiewicz, J. Z. Zhu (1992), not read; O. C. Zienkiewicz, J. Z. Zhu (1987), not read
@@ -902,6 +904,42 @@ The error that is estimated from the smooth stress follows the true error in ene
 | `test_mesh_recovery.py::test_re2_re3_thick_cylinder` (4 durum) | analytic | estimated over true energy error in a thick cylinder, the lowest of twelve meshes | 0.97 | `docs/foundations/prereg/GA5_error_and_adaptivity.md` |
 | `test_mesh_recovery.py::test_re4_re5_l_shape` (2 durum) | analytic | exponent of the error against the unknowns on an L-shaped domain, T6 (alike everywhere: 0.27) | 1.0 | `docs/foundations/prereg/GA5_error_and_adaptivity.md` |
 | `test_mesh_recovery.py::test_re6_hole_in_a_plate` | analytic | stress at the hole in a wide plate, exact 3 | 2.997 | `docs/foundations/prereg/GA5_error_and_adaptivity.md` |
+
+## error_of_a_goal
+
+The error of one wanted number (the mean displacement of a face, the force of a support, the motion of a reference point, a mean stress) is estimated with its sign, and a mesh refined for it reaches the wanted accuracy.
+
+**NOT VERIFIED** (`stale`): toporlogy.fem.mesh.recovery is not the code of the confirmed run; no evidence from outside the library's own code; no confirmed run of toporlogy.fem.mesh.goals; no result of tests/toporlogy/test_goals_degrees_histories.py::test_gq2_estimate_over_true_error[T3-6.0]; no result of tests/toporlogy/test_goals_degrees_histories.py::test_gq2_estimate_over_true_error[T3-3.0]; no result of tests/toporlogy/test_goals_degrees_histories.py::test_gq2_estimate_over_true_error[T6-3.0]; no result of tests/toporlogy/test_goals_degrees_histories.py::test_gq3_the_mesh_for_a_number[mean motion]; no result of tests/toporlogy/test_goals_degrees_histories.py::test_gq3_the_mesh_for_a_number[force of a support]; no result of tests/toporlogy/test_goals_degrees_histories.py::test_gq3_the_mesh_for_a_number[motion of a point]
+
+- **Denklem:** J(u) - J(u_h) = a(e, e*) with a second solution whose load is J; force of a support: R - R_h = -a(e, e*) with the shape of the part when the support moves by one (`docs/foundations/prereg/FD_C06_goals_degrees_histories.md`)
+- **Kaynak:** R. Becker, R. Rannacher (2001), abstract only
+- **Kabuller:** The material is linear elastic. (`linear_elastic`) The mesh has the exact boundary, or curved cells on it. (`exact_boundary`)
+- **Kod:** `toporlogy.fem.mesh.goals:Goal`, `toporlogy.fem.mesh.goals:force_of_support`, `toporlogy.fem.mesh.goals:mean_displacement`, `toporlogy.fem.mesh.goals:mean_stress`, `toporlogy.fem.mesh.goals:motion_of_point`, `toporlogy.fem.mesh.recovery:goal_error`
+- **Gösterildiği yer:** plane parts with T3 and T6 cells
+- **Göstermediği:** It is no bound: on coarse quadratic cells at sharp corners it was up to 1.42 times the true error, and for a goal made of two motions whose errors take each other away it says little.
+
+| Test | Tür | Ne karşılaştırılıyor | Sayı | Kayıt |
+|:---|:---|:---|---:|:---|
+| `test_goals_degrees_histories.py::test_gq2_estimate_over_true_error` (3 durum) | internal_oracle | estimated over true error of six goals of a part with four sharp corners, T6 cells of 3 mm, the largest | 1.14 | `docs/foundations/prereg/FD_C06_goals_degrees_histories.md` |
+| `test_goals_degrees_histories.py::test_gq3_the_mesh_for_a_number` (3 durum) | internal_oracle | true error of a goal on a mesh refined for it to 0.1 per cent, the largest of three, per cent | 0.098 | `docs/foundations/prereg/FD_C06_goals_degrees_histories.md` |
+
+## error_beyond_yield
+
+The error of a state of a history is estimated from its smooth stresses and strains, and a mesh refined for the history does better than an even one with as many cells.
+
+**NOT VERIFIED** (`incomplete`): no evidence from outside the library's own code; no confirmed run of toporlogy.fem.mesh.adapt_history; no result of tests/toporlogy/test_goals_degrees_histories.py::test_ha1_the_error_beyond_yield[plane strain-half]; no result of tests/toporlogy/test_goals_degrees_histories.py::test_ha1_the_error_beyond_yield[plane strain-full]; no result of tests/toporlogy/test_goals_degrees_histories.py::test_ha1_the_error_beyond_yield[round bar-half]; no result of tests/toporlogy/test_goals_degrees_histories.py::test_ha1_the_error_beyond_yield[round bar-full]; no result of tests/toporlogy/test_goals_degrees_histories.py::test_ha1_the_error_beyond_yield[round bar-back]; no result of tests/toporlogy/test_goals_degrees_histories.py::test_ha1_the_error_beyond_yield[large strains-half]; no result of tests/toporlogy/test_goals_degrees_histories.py::test_ha1_the_error_beyond_yield[large strains-full]; no result of tests/toporlogy/test_goals_degrees_histories.py::test_ha1_the_error_beyond_yield[large strains-back]; no result of tests/toporlogy/test_goals_degrees_histories.py::test_ha3_refined_on_the_way[plane strain]; no result of tests/toporlogy/test_goals_degrees_histories.py::test_ha3_refined_on_the_way[round bar]; no result of tests/toporlogy/test_goals_degrees_histories.py::test_ha3_refined_on_the_way[large strains]
+
+- **Denklem:** eta^2 = (|s* - s_h|^2/|s|^2 + |e* - e_h|^2/|e|^2)/2 in the norms of the elastic energy, against the largest state so far (`docs/foundations/prereg/FD_C06_goals_degrees_histories.md`)
+- **Kaynak:** O. C. Zienkiewicz, J. Z. Zhu (1992), not read
+- **Kabuller:** The mesh has the exact boundary, or curved cells on it. (`exact_boundary`)
+- **Kod:** `toporlogy.fem.mesh.adapt_history:history_error`, `toporlogy.fem.mesh.adapt_history:refine_history`, `toporlogy.fem.mesh.adapt_history:adapt_history`
+- **Gösterildiği yer:** notched bars with J2 hardening in plane strain, around an axis and at large strains, pulled and released
+- **Göstermediği:** It is no bound. After the load was taken away in plane strain it was half of the true error on a coarse mesh; the error of the time steps is not in it.
+
+| Test | Tür | Ne karşılaştırılıyor | Sayı | Kayıt |
+|:---|:---|:---|---:|:---|
+| `test_goals_degrees_histories.py::test_ha1_the_error_beyond_yield` (8 durum) | internal_oracle | estimated over true error at half and full load, two meshes, three parts, the lowest | 0.75 | `docs/foundations/prereg/FD_C06_goals_degrees_histories.md` |
+| `test_goals_degrees_histories.py::test_ha3_refined_on_the_way` (3 durum) | internal_oracle | true error of notched bars whose mesh was refined on the way to a wanted 3 per cent, the largest, per cent | 3.96 | `docs/foundations/prereg/FD_C06_goals_degrees_histories.md` |
 
 ## large_models
 

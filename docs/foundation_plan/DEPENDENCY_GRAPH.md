@@ -116,7 +116,7 @@ flowchart LR
   T01["T01 Tek modelden doğrusal parça ve yük durumları"]:::done
   C04["C04 Plaka/kabuk ve solid-shell eleman kalitesi"]:::partly
   C05["C05 Graded ve yüksek kaliteli body-fitted mesh"]:::done
-  C06["C06 Goal-oriented h/p adaptivity ve field transfer"]:::partly
+  C06["C06 Goal-oriented h/p adaptivity ve field transfer"]:::done
   C08["C08 Mesh ve sonuç export determinism"]:::done
   M02["M02 Metal hardening ve anisotropic yield"]:::done
   M03["M03 Finite-strain elastic/hyperelastic families"]:::done
@@ -215,7 +215,7 @@ flowchart LR
   V03["V03 Independent solver adapter and reproducible runs"]:::done
   V04["V04 Experimental data acquisition and calibration protocol"]:::done
   C04["C04 Plaka/kabuk ve solid-shell eleman kalitesi"]:::partly
-  C06["C06 Goal-oriented h/p adaptivity ve field transfer"]:::partly
+  C06["C06 Goal-oriented h/p adaptivity ve field transfer"]:::done
   M06["M06 Material data catalog, temperature ve provenance"]:::done
   F01["F01 Stress measures, failure criteria and reserve factors"]:::done
   F02["F02 Stress concentrations, notch and structural assessment"]:::done
@@ -387,7 +387,7 @@ flowchart LR
   V02["V02 Preregistration and benchmark manifest"]:::done
   V03["V03 Independent solver adapter and reproducible runs"]:::done
   C05["C05 Graded ve yüksek kaliteli body-fitted mesh"]:::done
-  C06["C06 Goal-oriented h/p adaptivity ve field transfer"]:::partly
+  C06["C06 Goal-oriented h/p adaptivity ve field transfer"]:::done
   C08["C08 Mesh ve sonuç export determinism"]:::done
   M06["M06 Material data catalog, temperature ve provenance"]:::done
   F03["F03 Uniaxial fatigue and variable amplitude life"]:::done

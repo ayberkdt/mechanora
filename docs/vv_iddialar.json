@@ -3079,9 +3079,156 @@
     }
    ],
    "gaps": [],
-   "state": "grounded",
-   "label": "VERIFIED in its scope",
-   "reasons": []
+   "state": "stale",
+   "label": "NOT VERIFIED",
+   "reasons": [
+    "toporlogy.fem.mesh.recovery is not the code of the confirmed run"
+   ]
+  },
+  {
+   "id": "error_of_a_goal",
+   "statement": "The error of one wanted number (the mean displacement of a face, the force of a support, the motion of a reference point, a mean stress) is estimated with its sign, and a mesh refined for it reaches the wanted accuracy.",
+   "equation": "J(u) - J(u_h) = a(e, e*) with a second solution whose load is J; force of a support: R - R_h = -a(e, e*) with the shape of the part when the support moves by one",
+   "written_in": "docs/foundations/prereg/FD_C06_goals_degrees_histories.md",
+   "assumptions": [
+    "linear_elastic",
+    "exact_boundary"
+   ],
+   "code": [
+    "toporlogy.fem.mesh.goals:Goal",
+    "toporlogy.fem.mesh.goals:force_of_support",
+    "toporlogy.fem.mesh.goals:mean_displacement",
+    "toporlogy.fem.mesh.goals:mean_stress",
+    "toporlogy.fem.mesh.goals:motion_of_point",
+    "toporlogy.fem.mesh.recovery:goal_error"
+   ],
+   "evidence": [
+    {
+     "test": "tests/toporlogy/test_goals_degrees_histories.py::test_gq2_estimate_over_true_error",
+     "kind": "internal_oracle",
+     "shows": "estimated over true error of six goals of a part with four sharp corners, T6 cells of 3 mm, the largest",
+     "number": "1.14",
+     "record": "docs/foundations/prereg/FD_C06_goals_degrees_histories.md",
+     "cases": [
+      "T3-6.0",
+      "T3-3.0",
+      "T6-3.0"
+     ],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_goals_degrees_histories.py::test_gq3_the_mesh_for_a_number",
+     "kind": "internal_oracle",
+     "shows": "true error of a goal on a mesh refined for it to 0.1 per cent, the largest of three, per cent",
+     "number": "0.098",
+     "record": "docs/foundations/prereg/FD_C06_goals_degrees_histories.md",
+     "cases": [
+      "mean motion",
+      "force of a support",
+      "motion of a point"
+     ],
+     "study": "",
+     "shares": null
+    }
+   ],
+   "scope": "plane parts with T3 and T6 cells",
+   "not_shown": "It is no bound: on coarse quadratic cells at sharp corners it was up to 1.42 times the true error, and for a goal made of two motions whose errors take each other away it says little.",
+   "sources": [
+    {
+     "key": "becker_rannacher_2001",
+     "used": ""
+    }
+   ],
+   "gaps": [],
+   "state": "stale",
+   "label": "NOT VERIFIED",
+   "reasons": [
+    "toporlogy.fem.mesh.recovery is not the code of the confirmed run",
+    "no evidence from outside the library's own code",
+    "no confirmed run of toporlogy.fem.mesh.goals",
+    "no result of tests/toporlogy/test_goals_degrees_histories.py::test_gq2_estimate_over_true_error[T3-6.0]",
+    "no result of tests/toporlogy/test_goals_degrees_histories.py::test_gq2_estimate_over_true_error[T3-3.0]",
+    "no result of tests/toporlogy/test_goals_degrees_histories.py::test_gq2_estimate_over_true_error[T6-3.0]",
+    "no result of tests/toporlogy/test_goals_degrees_histories.py::test_gq3_the_mesh_for_a_number[mean motion]",
+    "no result of tests/toporlogy/test_goals_degrees_histories.py::test_gq3_the_mesh_for_a_number[force of a support]",
+    "no result of tests/toporlogy/test_goals_degrees_histories.py::test_gq3_the_mesh_for_a_number[motion of a point]"
+   ]
+  },
+  {
+   "id": "error_beyond_yield",
+   "statement": "The error of a state of a history is estimated from its smooth stresses and strains, and a mesh refined for the history does better than an even one with as many cells.",
+   "equation": "eta^2 = (|s* - s_h|^2/|s|^2 + |e* - e_h|^2/|e|^2)/2 in the norms of the elastic energy, against the largest state so far",
+   "written_in": "docs/foundations/prereg/FD_C06_goals_degrees_histories.md",
+   "assumptions": [
+    "exact_boundary"
+   ],
+   "code": [
+    "toporlogy.fem.mesh.adapt_history:history_error",
+    "toporlogy.fem.mesh.adapt_history:refine_history",
+    "toporlogy.fem.mesh.adapt_history:adapt_history"
+   ],
+   "evidence": [
+    {
+     "test": "tests/toporlogy/test_goals_degrees_histories.py::test_ha1_the_error_beyond_yield",
+     "kind": "internal_oracle",
+     "shows": "estimated over true error at half and full load, two meshes, three parts, the lowest",
+     "number": "0.75",
+     "record": "docs/foundations/prereg/FD_C06_goals_degrees_histories.md",
+     "cases": [
+      "plane strain-half",
+      "plane strain-full",
+      "round bar-half",
+      "round bar-full",
+      "round bar-back",
+      "large strains-half",
+      "large strains-full",
+      "large strains-back"
+     ],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_goals_degrees_histories.py::test_ha3_refined_on_the_way",
+     "kind": "internal_oracle",
+     "shows": "true error of notched bars whose mesh was refined on the way to a wanted 3 per cent, the largest, per cent",
+     "number": "3.96",
+     "record": "docs/foundations/prereg/FD_C06_goals_degrees_histories.md",
+     "cases": [
+      "plane strain",
+      "round bar",
+      "large strains"
+     ],
+     "study": "",
+     "shares": null
+    }
+   ],
+   "scope": "notched bars with J2 hardening in plane strain, around an axis and at large strains, pulled and released",
+   "not_shown": "It is no bound. After the load was taken away in plane strain it was half of the true error on a coarse mesh; the error of the time steps is not in it.",
+   "sources": [
+    {
+     "key": "zienkiewicz_zhu_1992",
+     "used": ""
+    }
+   ],
+   "gaps": [],
+   "state": "incomplete",
+   "label": "NOT VERIFIED",
+   "reasons": [
+    "no evidence from outside the library's own code",
+    "no confirmed run of toporlogy.fem.mesh.adapt_history",
+    "no result of tests/toporlogy/test_goals_degrees_histories.py::test_ha1_the_error_beyond_yield[plane strain-half]",
+    "no result of tests/toporlogy/test_goals_degrees_histories.py::test_ha1_the_error_beyond_yield[plane strain-full]",
+    "no result of tests/toporlogy/test_goals_degrees_histories.py::test_ha1_the_error_beyond_yield[round bar-half]",
+    "no result of tests/toporlogy/test_goals_degrees_histories.py::test_ha1_the_error_beyond_yield[round bar-full]",
+    "no result of tests/toporlogy/test_goals_degrees_histories.py::test_ha1_the_error_beyond_yield[round bar-back]",
+    "no result of tests/toporlogy/test_goals_degrees_histories.py::test_ha1_the_error_beyond_yield[large strains-half]",
+    "no result of tests/toporlogy/test_goals_degrees_histories.py::test_ha1_the_error_beyond_yield[large strains-full]",
+    "no result of tests/toporlogy/test_goals_degrees_histories.py::test_ha1_the_error_beyond_yield[large strains-back]",
+    "no result of tests/toporlogy/test_goals_degrees_histories.py::test_ha3_refined_on_the_way[plane strain]",
+    "no result of tests/toporlogy/test_goals_degrees_histories.py::test_ha3_refined_on_the_way[round bar]",
+    "no result of tests/toporlogy/test_goals_degrees_histories.py::test_ha3_refined_on_the_way[large strains]"
+   ]
   },
   {
    "id": "large_models",

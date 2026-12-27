@@ -1099,6 +1099,52 @@ CLAIMS: tuple[Claim, ...] = (
         "stress missed the registered gain of half an order.",
         (Source("zienkiewicz_zhu_1992"), Source("zienkiewicz_zhu_1987"))),
     Claim(
+        "error_of_a_goal",
+        "The error of one wanted number (the mean displacement of a face, the force of a support, the motion of a "
+        "reference point, a mean stress) is estimated with its sign, and a mesh refined for it reaches the wanted "
+        "accuracy.",
+        "J(u) - J(u_h) = a(e, e*) with a second solution whose load is J; force of a support: R - R_h = -a(e, e*) with "
+        "the shape of the part when the support moves by one",
+        P + "FD_C06_goals_degrees_histories.md",
+        ("linear_elastic", "exact_boundary"),
+        ("toporlogy.fem.mesh.goals:Goal", "toporlogy.fem.mesh.goals:force_of_support",
+         "toporlogy.fem.mesh.goals:mean_displacement", "toporlogy.fem.mesh.goals:mean_stress",
+         "toporlogy.fem.mesh.goals:motion_of_point", "toporlogy.fem.mesh.recovery:goal_error"),
+        (Evidence(T + "test_goals_degrees_histories.py::test_gq2_estimate_over_true_error", "internal_oracle",
+                  "estimated over true error of six goals of a part with four sharp corners, T6 cells of 3 mm, the "
+                  "largest", "1.14", P + "FD_C06_goals_degrees_histories.md", ("T3-6.0", "T3-3.0", "T6-3.0")),
+         Evidence(T + "test_goals_degrees_histories.py::test_gq3_the_mesh_for_a_number", "internal_oracle",
+                  "true error of a goal on a mesh refined for it to 0.1 per cent, the largest of three, per cent",
+                  "0.098", P + "FD_C06_goals_degrees_histories.md",
+                  ("mean motion", "force of a support", "motion of a point"))),
+        "plane parts with T3 and T6 cells",
+        "It is no bound: on coarse quadratic cells at sharp corners it was up to 1.42 times the true error, and for a "
+        "goal made of two motions whose errors take each other away it says little.",
+        (Source("becker_rannacher_2001"),)),
+    Claim(
+        "error_beyond_yield",
+        "The error of a state of a history is estimated from its smooth stresses and strains, and a mesh refined for "
+        "the history does better than an even one with as many cells.",
+        "eta^2 = (|s* - s_h|^2/|s|^2 + |e* - e_h|^2/|e|^2)/2 in the norms of the elastic energy, against the largest "
+        "state so far",
+        P + "FD_C06_goals_degrees_histories.md",
+        ("exact_boundary",),
+        ("toporlogy.fem.mesh.adapt_history:history_error", "toporlogy.fem.mesh.adapt_history:refine_history",
+         "toporlogy.fem.mesh.adapt_history:adapt_history"),
+        (Evidence(T + "test_goals_degrees_histories.py::test_ha1_the_error_beyond_yield", "internal_oracle",
+                  "estimated over true error at half and full load, two meshes, three parts, the lowest", "0.75",
+                  P + "FD_C06_goals_degrees_histories.md",
+                  ("plane strain-half", "plane strain-full", "round bar-half", "round bar-full", "round bar-back",
+                   "large strains-half", "large strains-full", "large strains-back")),
+         Evidence(T + "test_goals_degrees_histories.py::test_ha3_refined_on_the_way", "internal_oracle",
+                  "true error of notched bars whose mesh was refined on the way to a wanted 3 per cent, the largest, "
+                  "per cent", "3.96", P + "FD_C06_goals_degrees_histories.md",
+                  ("plane strain", "round bar", "large strains"))),
+        "notched bars with J2 hardening in plane strain, around an axis and at large strains, pulled and released",
+        "It is no bound. After the load was taken away in plane strain it was half of the true error on a coarse mesh; "
+        "the error of the time steps is not in it.",
+        (Source("zienkiewicz_zhu_1992"),)),
+    Claim(
         "large_models",
         "The multigrid solver for general meshes gives the displacements and frequencies of the direct solvers, with a "
         "number of iterations that hardly grows with the size.",

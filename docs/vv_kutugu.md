@@ -2,7 +2,7 @@
 
 `tests/toporlogy/test_catalog_ledger.py` bu kütüğü toplanan testlerle karşılaştırır: her xfail strict (XPASS koşuyu kırar), kütük toplanan strict xfail listesiyle ve test kaynaklarındaki atlama noktalarıyla birebir aynı. Beklenen başarısızlık PASS sayılmaz; atlanan bir arka ucun testi NOT VERIFIED'dır. Yeniden üretim: `python tests/toporlogy/test_catalog_ledger.py --write`.
 
-Toplam 211 strict xfail (35 tanesi yavaş pakette), 69 atlama noktası.
+Toplam 216 strict xfail (35 tanesi yavaş pakette), 69 atlama noktası.
 
 Risk düzeyleri: **low** ölçüt ya da kontrolün kendisi; kod sonucu başka testle doğrulanmış; **medium** açıklanmamış sayısal fark ya da referans yeniden üretilemiyor; **high** kullanıcıya görünen sessiz kabul (yanlış sonuç üretebilir).
 
@@ -221,6 +221,11 @@ Risk düzeyleri: **low** ölçüt ya da kontrolün kendisi; kod sonucu başka te
 | `test_matrix_free.py::test_mf4_a_bar_of_blocks[5-1000000.0]` | pre-registered check failed (rounding) | CPU, T10 | modüller 1 : 10⁶ iken enerji doğrudan çözücüden 1,4e-8 farklı, sınır 1e-9 | low | uzun sayılarla düzeltilmiş çözüme göre doğrudan çözücü 3,0e-9, bu yol 5,8e-9 (test_mf4_a_contrast_of_a_million); satır kayıt olarak kalır | docs/foundations/prereg/FD_S03_matrix_free.md | — |
 | `test_calibration.py::test_cl4_error_bars_of_curved_laws[j2]` | pre-registered expectation wrong | CPU, J2 | %1,5 saçılmalı tek çekme her çekilişte doyma hızını belirlemiyor; üç çekilişten birinde pekleşme sıfırda bitiyor | low | komut iki durumu da söylüyor ve kart yazmıyor; %0,05 ve %0,2 saçılmayla test_cl4_a_metal_and_the_size_of_its_scatter; satır yanlış çıkan beklentinin kaydı | docs/foundations/prereg/FD_M07_calibration.md | evet |
 | `test_state_transfer.py::test_ts5_settling_of_two_cells_across` | pre-registered check failed (limit) | PartHistory, transfer_state, T10 | Taşınan durum 2'den 3 hücreye geçişte yer değiştirmelerin %10'u kadar yerleşiyor; kayıtlı sınır %5 | medium | Ağ inceldikçe düşüyor (%4,9, %2,0); `Transferred.moved` bunu her geçişte söylüyor | docs/foundations/prereg/FD_M05_large_plasticity_and_transfer.md | — |
+| `test_goals_degrees_histories.py::test_gq2_estimate_over_true_error[T6-6.0]` | pre-registered check failed (limit) | goal_error, T6 | Keskin köşelerde 6 mm karesel hücrede hedefin hatası 1,42 kata kadar fazla tahmin ediliyor; kayıtlı sınır 1,3 | low | tahmin gerçeğin üstünde kalıyor (gereksiz incelme, yanlış güven değil); 3 mm hücrede 1,14 | docs/foundations/prereg/FD_C06_goals_degrees_histories.md | — |
+| `test_goals_degrees_histories.py::test_gq2_a_goal_of_two_motions[T6]` | pre-registered check failed (limit) | goal_error, T6 | İki hareketin karışımı olan hedefte hatalar ters işaretli; tahmin gerçeğin 0,02 ve 3,9 katı | medium | `adapt` yalnız toplamı değil parçaların mutlak toplamını da sınırlıyor; dosya tek bileşen kabul ediyor | docs/foundations/prereg/FD_C06_goals_degrees_histories.md | — |
+| `test_goals_degrees_histories.py::test_ha1_the_error_beyond_yield[plane strain-back]` | pre-registered check failed (limit) | history_error, T6, düzlem şekil değiştirme | Yük geri alındıktan sonra kaba ağda tahmin gerçek hatanın 0,50'si; kayıtlı sınır 0,6 | medium | incelme bütün durumlara bakıp en kötüsünü alıyor; yalnız son durumu soran biri hatayı yarı yarıya az görür, raporda her durumun hatası yazılı | docs/foundations/prereg/FD_C06_goals_degrees_histories.md | — |
+| `test_goals_degrees_histories.py::test_ha1_the_stress_alone_says_too_little[large strains]` | pre-registered expectation wrong | estimate_error, FiniteJ2Hencky | Büyük şekil değiştirmede akma yaygın; yalnız gerilmeye bakan tahmin de 0,9 çıkıyor | low | beklenti yanlıştı; kullanılan tahmin sınır içinde | docs/foundations/prereg/FD_C06_goals_degrees_histories.md | — |
+| `test_goals_degrees_histories.py::test_ha2_refined_from_the_start[plane strain]` | pre-registered check failed (limit) | refine_history, T6, düzlem şekil değiştirme | Yüzde 3 istenince gerçek hata yüzde 4,27; kayıtlı sınır 4,2 | low | tahmin bir üst sınır değil; belge ve rapor böyle söylüyor | docs/foundations/prereg/FD_C06_goals_degrees_histories.md | — |
 
 ## 2. Atlama noktaları
 
