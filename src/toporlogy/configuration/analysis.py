@@ -146,6 +146,13 @@ from toporlogy.configuration.drawings import param as _p
 from toporlogy.configuration.drawings import param_table as _table
 from toporlogy.configuration.fatigue_section import BLOCK, LIFE_CURVE, PROGRAMME, read_curve, read_programmes
 from toporlogy.configuration.growth_section import GROWTH, GROWTH_LAW, RETARDATION, read_growth, read_growth_law
+from toporlogy.configuration.modal_test_section import (
+    MODAL_TEST,
+    MODAL_TEST_NOISE,
+    MODAL_TEST_POINT,
+    MODAL_TEST_TAPS,
+    read_modal_tests,
+)
 from toporlogy.configuration.formulas import Formula
 from toporlogy.configuration.measured_section import STRESS_NAMES, Stresses, read_deviation, read_stresses
 from toporlogy.configuration.registry import REGISTRY, BuildContext, ConfigError, Param, join, suggest
@@ -207,8 +214,8 @@ _L, _P = "length", "force/length^2"
 
 ANALYSIS_KEYS = ("name", "schema_version", "units", "part", "parts", "plane", "thickness", "mesh", "material",
                  "materials", "cracks", "points", "supports", "connections", "heat", "loads", "combinations", "history",
-                 "fatigue", "growth", "solve", "modes", "response", "buckling", "breaking", "imperfection", "residual",
-                 "results", "limits", "scatter", "assumptions", "output")
+                 "fatigue", "growth", "solve", "modes", "modal_test", "response", "buckling", "breaking",
+                 "imperfection", "residual", "results", "limits", "scatter", "assumptions", "output")
 
 
 STRESSES = ("von_mises", "tresca", "max_principal", "min_principal", "mean", "xx", "yy", "zz", "yz", "xz", "xy",
@@ -428,6 +435,8 @@ LIMITS = {
     "life": _table(_p("life", ..., _TEXT), _p("lower", ..., POSITIVE), _p("safety", 1.0, POSITIVE), _p("where", None),
                    _p("region", None, _TEXT)),
     "growth": _table(_p("growth", ..., _TEXT), _p("lower", ..., POSITIVE), _p("safety", 1.0, POSITIVE)),
+    "modal_test": _table(_p("modal_test", ..., _TEXT), _p("within", ..., _SHARE), _p("mac", 0.9, _SHARE),
+                         _p("first", None, _COUNT)),
     "temperature": _table(_p("temperature", ..., Word(TAKES)), _p("upper", None, _ANY, "temperature"),
                           _p("lower", None, _ANY, "temperature"), _p("where", None)),
     "crack": _table(_p("crack", ..., _TEXT), _p("upper", ..., POSITIVE, _TOUGHNESS), _p("safety", 1.0, POSITIVE),
@@ -467,7 +476,8 @@ RESULTS = {
 }
 SECTIONS = {"mesh": _MESH, "material": _MATERIAL, "strength": _STRENGTH, "life curve": LIFE_CURVE,
             "fatigue": PROGRAMME, "block": BLOCK, "growth law": GROWTH_LAW, "growth": GROWTH,
-            "retardation": RETARDATION, "points": _POINT, "heat": _HEAT,
+            "retardation": RETARDATION, "modal test": MODAL_TEST, "taps": MODAL_TEST_TAPS, "noise": MODAL_TEST_NOISE,
+            "sensors": MODAL_TEST_POINT, "points": _POINT, "heat": _HEAT,
             "time": _TIME, "source": _SOURCE, "cracks": _CRACK,
             "layers": _LAYER, "plies": _PLY, "orthotropic": _ORTHOTROPIC,
             "history": _HISTORY, "course": _COURSE,
@@ -1783,6 +1793,7 @@ def _rest(raw: Mapping[str, Any], a: Analysis, errors: list[tuple[str, str]], co
                                      list(out["history"].get("report") or []), a.folder, errors, adds)
     out["growth"] = read_growth(raw.get("growth"), out, errors)
     out["scatter"] = read_scatter(raw.get("scatter"), raw, a.folder, errors)
+    out["modal_test"] = read_modal_tests(raw.get("modal_test"), raw, out, dim, a.folder, errors)
     if out["fatigue"] and not raw.get("growth") and all((m or {}).get("fatigue") is None for m in
                                                         out["materials"].values()):
         errors.append(("fatigue", "no material has a life curve (material.fatigue)"))
@@ -1940,6 +1951,9 @@ def _asked(v: Mapping[str, Any], key: str, path: str, out: Mapping[str, Any], na
     if kind == "growth" and v.get("growth") not in (known := list(out["growth"])):
         wrong.append((join(path, "growth"), f'no "{v.get("growth")}" in the section growth'
                       + suggest(str(v.get("growth")), known)))
+    if kind == "modal_test" and v.get("modal_test") not in out["modal_test"]:
+        wrong.append((join(path, "modal_test"), f'no test "{v.get("modal_test")}" in the section modal_test'
+                      + suggest(str(v.get("modal_test")), list(out["modal_test"]))))
     if kind == "point" and v.get("point") not in out["points"]:
         hint = suggest(str(v.get("point")), list(out["points"]))
         wrong.append((join(path, "point"), f'no point "{v.get("point")}"{hint}'))

@@ -254,11 +254,13 @@ class Table(Kind):
 @dataclass(frozen=True)
 class _Direction(Kind):
     def says(self) -> str:
-        return "x, y, z or three numbers"
+        return "x, y, z (-x, -y, -z for the other way) or three numbers"
 
     def __call__(self, value: Any, path: str) -> str | list[float]:
         if isinstance(value, str) and value in ("x", "y", "z"):
             return value
+        if isinstance(value, str) and value in ("-x", "-y", "-z"):
+            return [-1.0 if k == value[1] else 0.0 for k in "xyz"]
         if isinstance(value, str) or not isinstance(value, list | tuple):
             raise ConfigError(f"expected {self.says()}, got {_show(value)}", path)
         return Numbers(3, some=True)(value, path)

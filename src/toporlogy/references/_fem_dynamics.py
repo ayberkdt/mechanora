@@ -137,6 +137,25 @@ REFERENCES: tuple[Reference, ...] = (
               "The AAA algorithm for rational approximation", "SIAM Journal on Scientific Computing 40(3):A1494-A1522",
               note="barycentric rational function with greedy support points; written from memory, tested",
               read="not read"),
+    Reference("bendat_piersol_2010", "J. S. Bendat, A. G. Piersol", 2010,
+              "Random Data: Analysis and Measurement Procedures", "Wiley", edition="4th",
+              note="H1, H2, multiple coherence and the variance of a response that was estimated from averages; from "
+                   "memory, not looked up; the variance is compared with the scatter of simulated tests",
+              read="not read"),
+    Reference("welch_1967", "P. D. Welch", 1967,
+              "The use of fast Fourier transform for the estimation of power spectra: a method based on time averaging "
+              "over short, modified periodograms", "IEEE Transactions on Audio and Electroacoustics 15(2):70-73",
+              note="averages over overlapping segments and how much they scatter; from memory, not looked up",
+              read="not read"),
+    Reference("golub_pereyra_1973", "G. H. Golub, V. Pereyra", 1973,
+              "The differentiation of pseudo-inverses and nonlinear least squares problems whose variables separate",
+              "SIAM Journal on Numerical Analysis 10(2):413-432",
+              note="numbers that enter linearly are eliminated from a least-squares problem; from memory, not looked "
+                   "up; the derivatives are compared with differences", read="not read"),
+    Reference("schwarz_1978", "G. Schwarz", 1978, "Estimating the dimension of a model",
+              "The Annals of Statistics 6(2):461-464",
+              note="a parameter has to lower the sum of squares by the logarithm of the number of data; from memory, "
+                   "not looked up", read="not read"),
     Reference("danskin_1967", "J. M. Danskin", 1967, "The Theory of Max-Min", "Springer, Berlin",
               note="derivative of a maximum over a parameter; memory, not confirmed; compared with differences",
               read="not read"),

@@ -64,6 +64,12 @@ from toporlogy.execution.assumed import assumed, assumed_line
 from toporlogy.execution.part_breaking import break_part, breaking_findings, breaking_limit, describe_breaking
 from toporlogy.execution.part_fatigue import life_findings, life_limit, worst_life
 from toporlogy.execution.part_growth import crack_growth, describe_growth, growth_findings, growth_limit
+from toporlogy.execution.part_modal_test import (
+    compare_with_test,
+    describe_modal_test,
+    modal_test_findings,
+    modal_test_limit,
+)
 from toporlogy.execution.record import environment
 from toporlogy.execution.runs import new_folder
 from toporlogy.execution.vibration import Shaken, shake
@@ -636,6 +642,11 @@ class Outcome:
                 told, self.broken[q["case"]] = break_part(a, q, self.say)
                 out["breaking"].append(told)
                 findings += breaking_findings(told)
+        if a.spec["modal_test"]:
+            size = float(np.ptp(m.mesh.points[m.mesh.used_nodes()], axis=0).max())
+            out["modal_test"] = [{**compare_with_test(a, name, m, self.frequencies, self.shapes, self.say),
+                                  "size": size} for name in a.spec["modal_test"]]
+            findings += [f for t in out["modal_test"] for f in modal_test_findings(t)]
         if a.spec["growth"]:
             out["growth"] = [self.growth(name) for name in a.spec["growth"]]
             findings += [f for t in out["growth"] for f in growth_findings(t)]
@@ -1120,6 +1131,8 @@ class Outcome:
             return breaking_limit(next(t for t in out["breaking"] if t["case"] == q["breaking"]), q)
         if kind == "growth":
             return growth_limit(self.growth(q["growth"]), q)
+        if kind == "modal_test":
+            return modal_test_limit(next(t for t in out["modal_test"] if t["name"] == q["modal_test"]), q)
         assert self.solution is not None
         what = q["stress"] if kind == "line" else q[kind]
         allowed, sign = q["upper"] / q["safety"], {"max_principal": 1.0, "min_principal": -1.0}.get(what)
@@ -1755,6 +1768,8 @@ def describe(r: Mapping[str, Any]) -> list[str]:
         out += describe_breaking(t)
     for t in r.get("growth", ()):
         out += describe_growth(t)
+    for t in r.get("modal_test", ()):
+        out += describe_modal_test(t)
     for case, pairs in r.get("contacts", {}).items():
         for name, t in pairs.items():
             rub = f", {100 * t['friction used']:.0f} % of the friction used" if t["friction used"] else ""

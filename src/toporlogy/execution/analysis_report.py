@@ -775,6 +775,77 @@ def _growth(t: Mapping[str, Any]) -> str:
                  + text)
 
 
+def _modal_test(t: Mapping[str, Any]) -> str:
+    """A vibration test beside the calculation: the measured response with the modes that were found in it, the pairs,
+    the sensors that were held back, the numbers that were sought."""
+    rows = []
+    for i, v in enumerate(t["modes"], 1):
+        mine = ["–"] * 4 if v["calculated"] is None else [
+            str(v["mode"]), f"{v['calculated']:.6g} Hz", f"{100 * (v['calculated'] / v['measured'] - 1.0):+.2f} %",
+            f"{v['mac']:.2f}"]
+        rows.append([str(i), f"{v['measured']:.6g} ± {v['error']:.1g} Hz",
+                     f"{100 * v['damping']:.3g} ± {100 * v['damping error']:.1g} %", *mine])
+    how = f"{t['blows']} blows" if t["blows"] else f"{t['segments']:.3g} segments" if math.isfinite(t["segments"]) \
+        else "responses"
+    head = (f"<p>{_e(t['data'])}: {how}, lines {t['spacing']:.3g} Hz apart, {len(rows)} modes between "
+            f"{t['band'][0]:g} and {t['band'][1]:g} Hz." + (f" Source: {_e(t['source'])}." if t["source"] else "") + (
+                " <b>The data were made by a program.</b>" if t["kind"] == "synthetic" else "") + "</p>")
+    weak = [f"{v['mode']} ({v['calculated']:.5g} Hz, {100 * v['strength']:.2g} % as strong as the strongest)"
+            for v in t["not measured"]]
+    text = f"<p>Calculated in this band and not found in the test: mode {_e(', '.join(weak))}.</p>" if weak else ""
+    if t["hold_out"]:
+        text += _table(["sensor that was held back", "not explained", "alike"], [
+            [_e(v["sensor"]), f"{100 * v['far']:.2g} %", f"{v['frac']:.3f}"] for v in t["hold_out"]], (1, 2))
+    if t["update"]:
+        u = t["update"]
+        text += "<h3>Numbers that would agree with the test</h3>" + _table(
+            ["number of the file", "there", "sought", "error bar over the one before"],
+            [[_e(v["place"]), _n(v["of the file"]), f"{v['sought']:.5g} ± {v['error']:.2g}", f"{v['seen']:.2g}"]
+             for v in u["numbers"]], (1, 2, 3)) + _table(
+            ["measured", "before", "with these numbers", "MAC"],
+            [[f"{v['measured']:.6g} Hz", f"{100 * (v['before'] / v['measured'] - 1.0):+.2f} %",
+              f"{100 * (v['after'] / v['measured'] - 1.0):+.3f} %", f"{v['mac']:.2f}"] for v in u["modes"]],
+            (0, 1, 2, 3))
+    text += ("<p class=dim>Shapes are compared at the sensors only (MAC, 1: alike). Error bars are those of scatter; "
+             "an error that every segment has is not in them. A sensor that was held back had no part in anything "
+             "above; its response is compared with the calculated shapes and masses at the measured frequencies and dampings. "
+             "The analysis itself was made with the numbers of the file.</p>")
+    c = t["curves"]
+    return _card(f"Modal test {t['name']}", head + _two_curves(
+        "Response, root mean square over the sensors and forces", c["f"], c["measured"], c["modes"], "measured",
+        "sum of the modes found") + _table(["", "measured", "damping", "calculated mode", "frequency", "off", "MAC"],
+                                           rows, (0, 1, 2, 3, 4, 5, 6)) + text)
+
+
+def _two_curves(title: str, x: list[float], y: list[float], z: list[float], one: str, other: str) -> str:
+    """Two quantities over the frequency, on a logarithmic scale of their size: a thick line and a thin one on it."""
+    w, h, x0, x1, y0, y1 = 520, 270, 66, 500, 34, 226
+    both = np.log10(np.maximum(np.array([y, z], float), 1e-300))
+    hi = math.ceil(float(both.max()) - 1e-9)
+    lo = max(math.floor(float(both.min()) + 1e-9), hi - 6)
+    lo = lo if lo < hi else hi - 1
+
+    def X(v: float) -> float:
+        return x0 + (x1 - x0) * (v - x[0]) / (x[-1] - x[0])
+
+    def Y(v: float) -> float:
+        return y1 - (y1 - y0) * (max(v, lo) - lo) / (hi - lo)
+    out = [f'<line x1="{x0}" x2="{x1}" y1="{Y(m):.1f}" y2="{Y(m):.1f}" stroke="var(--line)"/><text x="{x0 - 8}" '
+           f'y="{Y(m) + 4:.1f}" text-anchor="end">1e{m}</text>' for m in range(lo, hi + 1)]
+    out += [f'<text x="{X(m):.1f}" y="{y1 + 18}" text-anchor="middle">{m:.4g}</text>' for m in _ticks(x[0], x[-1])]
+    for row, colour, wide in ((both[0], "var(--s1)", 4.5), (both[1], "var(--s2)", 1.6)):
+        d = "L".join(f"{X(a):.1f} {Y(b):.1f}" for a, b in zip(x, row.tolist(), strict=True))
+        out.append(f'<path d="M{d}" fill="none" stroke="{colour}" stroke-width="{wide}" stroke-linejoin="round"/>')
+    for i, (name, colour, wide) in enumerate(((one, "var(--s1)", 4.5), (other, "var(--s2)", 1.6))):
+        at = x0 + 170 * i
+        out.append(f'<line x1="{at}" x2="{at + 22}" y1="16" y2="16" stroke="{colour}" stroke-width="{wide}"/>'
+                   f'<text x="{at + 28}" y="20">{_e(name)}</text>')
+    return (f'<figure class=curve><figcaption>{_e(title)}</figcaption><svg viewBox="0 0 {w} {h}" role="img" '
+            f'aria-label="{_e(title)}: {_e(one)} and {_e(other)} over the frequency; the table has the modes">'
+            f'{"".join(out)}<text x="{(x0 + x1) / 2}" y="{h - 6}" text-anchor="middle">frequency in Hz</text></svg>'
+            "</figure>")
+
+
 def _breaking(t: Mapping[str, Any]) -> str:
     """How a part breaks: its load over the way, the stiffness that is left, the meshes that were tried."""
     p, k = t["path"], int(np.argmax(t["path"]["load"]))
@@ -964,7 +1035,8 @@ def write_analysis_report(path: str | Path, o: Outcome) -> Path:
         body.append(_card(f"Natural frequencies{under}", _table(
             ["mode", "frequency", "estimated error", *(f"mass along {k}" for k in axes)], rows,
             tuple(range(3 + len(axes)))) + f"<p class=dim>{note}</p>"))
-    body += [_contacts(r), *(_response(q) for q in r.get("response", ()))]
+    body += [*(_modal_test(t) for t in r.get("modal_test", ())), _contacts(r),
+             *(_response(q) for q in r.get("response", ()))]
     body += [_buckling(b) for b in r["buckling"]]
     body += [_results(r), _reactions(r), _refinement(r), _findings(r), _assumed(r), _model(o), _records(r),
              _evidence(r)]
