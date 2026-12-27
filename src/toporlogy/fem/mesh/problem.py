@@ -41,8 +41,9 @@ from toporlogy.solvers.ordering import MeshOrder
 __all__ = ["Dirichlet", "UnsupportedBoundaryCondition", "Solution", "ElasticProblem", "HeatProblem",
            "rigid_modes", "stiffness_nullity"]
 
-FEW_CELLS = 200_000
-"""Up to here the points of all cells are kept from the start."""
+MANY_CELLS = 20_000
+"""Up to here the points of all cells are kept from the start. In larger meshes they are kept if somebody asks for them,
+and the matrix, stresses and their errors are worked out for so many cells at a time."""
 PART = 1 << 23
 """Entries of element matrices that are held in the memory together (64 MB)."""
 
@@ -157,11 +158,9 @@ class _Linear:
             q = rule(self.ref.cell, self.degree)
         self.rule = q
         self._geom: kn.Geometry | None = None
-        if mesh.n_cells <= FEW_CELLS:
-            self._geom = self.at(q)
-        else:                                                                 # only looked at here; kept when asked for
-            for s in range(0, mesh.n_cells, FEW_CELLS // 8):
-                self.at(q, np.arange(s, min(s + FEW_CELLS // 8, mesh.n_cells)))
+        for piece in self.pieces():                                           # refuses cells that are inside out
+            g = self.at(q, piece)
+            self._geom = g if piece is None else None
         self.ndof = mesh.n_nodes * self.ncomp
         self.active = (np.unique(mesh.cells)[:, None] * self.ncomp + np.arange(self.ncomp)).ravel()
         self._K: sp.csr_matrix | None = None
@@ -169,6 +168,11 @@ class _Linear:
         self._version = 0
         self._checked: set[bytes] = set()
         self.n_factorizations = 0
+
+    def pieces(self) -> list[Any]:
+        """The numbers of the cells in pieces of ``MANY_CELLS``; [None], all at once, for a mesh no larger than one."""
+        n = self.mesh.n_cells
+        return [None] if n <= MANY_CELLS else [np.arange(s, min(s + MANY_CELLS, n)) for s in range(0, n, MANY_CELLS)]
 
     @property
     def geom(self) -> kn.Geometry:
@@ -420,7 +424,8 @@ class ElasticProblem(_Linear):
         for s in range(0, self.mesh.n_cells, step):
             part = slice(s, s + step)
             D = self.D if self.D.ndim == 2 else self.D[part]
-            g = kn.part_of(self.geom, part)
+            g = kn.part_of(self._geom, part) if self._geom is not None else self.at(
+                self.rule, np.arange(s, min(s + step, self.mesh.n_cells)))
             yield kn.stiffness(g, D, self.thickness, self.strain_matrix(g, part))
 
     def element_stiffness(self) -> np.ndarray:

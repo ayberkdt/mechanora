@@ -159,7 +159,7 @@ def test_mf3_the_level_is_the_condensed_matrix(name):
     off["next level"] = abs(G - C.coarse).max() / abs(G).max()
     lab = amg._columns(A, X, 4.0)
     assert np.array_equal(lab, C.labels) and (name != "flat" or lab.max() + 1 < 0.6 * len(lab))
-    P, Q = amg._inverse_blocks(A, lab), amg._inverse_blocks(C.local, C.labels)
+    P, Q = (B[red.masters][:, red.masters] for B in (amg._inverse_blocks(A, lab), amg._inverse_blocks(C.local, C.labels)))
     off["smoother"] = abs(P - Q).max() / abs(P).max()
     print(name, {k: f"{v:.1e}" for k, v in off.items()}, "cells with a matrix", m.mesh.n_cells - sum(len(b.cells) for b in C.cells.blocks), "of", m.mesh.n_cells)
     assert off["product"] < 1e-13 and off["next level"] < 1e-12 and off["smoother"] < 1e-9
@@ -332,17 +332,17 @@ def test_mf7_a_large_problem_keeps_little(monkeypatch):
     """Above the number of cells whose points are kept, the points and the pattern wait until somebody asks; inverted cells
     are still refused at once."""
     from toporlogy.fem.mesh import problem as problem_module
-    monkeypatch.setattr(problem_module, "FEW_CELLS", 40)
+    monkeypatch.setattr(problem_module, "MANY_CELLS", 40)
     m = perturb(box(4, 3, 3, 2.0, 1.0, 1.0, "T10"), 0.03, curved=0.01)
     p = ElasticProblem(m, isotropic_stiffness(1.0, 0.3))
     assert p._geom is None and "pattern" not in vars(p) and "cell_dofs" not in vars(p)
     CellProducts(p)(np.ones(p.ndof))
     assert p._geom is None and "pattern" not in vars(p)
-    monkeypatch.setattr(problem_module, "FEW_CELLS", 10 ** 6)
+    monkeypatch.setattr(problem_module, "MANY_CELLS", 10 ** 6)
     q = ElasticProblem(m, isotropic_stiffness(1.0, 0.3))
     assert q._geom is not None and (p.K != q.K).nnz == 0 and np.array_equal(p.geom.dNdx, q.geom.dNdx)
     assert np.array_equal(p.dofs_of(np.arange(m.n_cells)), q.cell_dofs) and np.array_equal(p.active, np.unique(q.cell_dofs))
-    monkeypatch.setattr(problem_module, "FEW_CELLS", 40)
+    monkeypatch.setattr(problem_module, "MANY_CELLS", 40)
     X = m.points.copy()
     X[m.cells[100, 0]] += 3.0
     with pytest.raises(ValueError, match="inverted"):

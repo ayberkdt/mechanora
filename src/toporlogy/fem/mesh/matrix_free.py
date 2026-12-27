@@ -34,6 +34,7 @@ from scipy.sparse.linalg import LinearOperator
 
 from toporlogy.fem.mesh import kernels as kn
 from toporlogy.fem.mesh.assembly import Pattern
+from toporlogy.fem.mesh.quadrature import rule
 from toporlogy.references import cite
 from toporlogy.solvers.amg import columns
 
@@ -41,6 +42,8 @@ __all__ = ["CellLevel", "CellProducts", "CellStiffness", "why_not"]
 
 BLOCK = 4096
 """Cells that are worked on together: their numbers should stay in the cache."""
+_PART = 1024
+"""Cells whose matrices are there together, where matrices are needed after all."""
 _KINDS = 256
 """With more different materials than this every cell keeps its own."""
 _PAIRS = {2: ((0, 0), (1, 1), (0, 1)), 3: ((0, 0), (1, 1), (2, 2), (1, 2), (0, 2), (0, 1))}
@@ -64,7 +67,7 @@ def why_not(problem: Any) -> str | None:
 class _Block:
     """``nodes`` of the block, the ``place`` of the nodes of each cell in them (nodes of a cell, cells), ``J`` =
     ∂ξ_r/∂x_j (dim, dim, 1 or points, cells), ``w`` det J times thickness and factor (points, cells), ``D`` (k, k) or
-    (k, k, cells)."""
+    (k, k, cells); ``bent``: the rule for curved cells."""
 
     nodes: np.ndarray
     place: np.ndarray
@@ -72,6 +75,7 @@ class _Block:
     w: np.ndarray
     D: np.ndarray
     cells: np.ndarray
+    bent: bool
 
 
 class CellProducts:
@@ -90,21 +94,25 @@ class CellProducts:
         self.dim, self.n_nodes, self.k = mesh.dim, mesh.n_nodes, problem.k
         self.t = problem.thickness if self.dim == 2 else 1.0
         self.keep = None if keep is None or keep.all() else np.asarray(keep, bool).reshape(-1, self.dim)
-        self.rule = problem.rule
-        self._dN = np.swapaxes(ref.grad(self.rule.points), 1, 2).reshape(-1, ref.n_nodes).copy()     # (q · dim, nodes)
+        # straight cells take the smallest rule that is exact for them, whatever others in the mesh need
+        d = kn.stiffness_degree(ref)
+        self.rules = [rule(ref.cell, d) if ref.kind == "P" and not ref.bubble and problem.degree >= d else problem.rule,
+                      problem.rule]
+        self._dN = [np.swapaxes(ref.grad(q.points), 1, 2).reshape(-1, ref.n_nodes).copy() for q in self.rules]
         self._store = np.empty(0)
         cells = np.arange(mesh.n_cells) if cells is None else np.asarray(cells, np.int64)
         table, kind, factor = self._materials(cells) if kinds is None else (kinds[0], kinds[1][cells], kinds[2])
-        order = np.lexsort((self._curved(cells), kind))                                # straight cells of a kind first
+        bent = self._curved(cells)
+        order = np.lexsort((bent, kind))                                               # straight cells of a kind first
         self.blocks: list[_Block] = []
         s = 0
         while s < len(order):
             pick = order[s:s + self.block]
-            pick = pick[kind[pick] == kind[pick[0]]]
+            pick = pick[(kind[pick] == kind[pick[0]]) & (bent[pick] == bent[pick[0]])]
             s += len(pick)
             c = cells[pick]
             D = np.moveaxis(problem.D[c], 0, -1) if table is None else np.asarray(table[kind[pick[0]]], float)
-            self.blocks.append(self._block(c, D, None if factor is None else factor[c]))
+            self.blocks.append(self._block(c, D, None if factor is None else factor[c], bool(bent[pick[0]])))
 
     def _curved(self, cells: np.ndarray) -> np.ndarray:
         """Cells with a node that does not lie where the corners would put it."""
@@ -125,16 +133,16 @@ class CellProducts:
             return None, np.zeros(len(cells), np.int64), None
         return table.reshape(-1, self.k, self.k), kind.ravel(), None
 
-    def _block(self, c: np.ndarray, D: np.ndarray, factor: np.ndarray | None) -> _Block:
-        mesh, ref = self.problem.mesh, self.problem.ref
-        J = np.swapaxes(mesh.cell_points(c), 1, 2)[:, None] @ ref.grad(self.rule.points)[None]       # (c, q, dim, dim)
-        w = self.rule.weights[None] * np.linalg.det(J) * self.t * (1.0 if factor is None else factor[:, None])
+    def _block(self, c: np.ndarray, D: np.ndarray, factor: np.ndarray | None, bent: bool) -> _Block:
+        mesh, ref, q = self.problem.mesh, self.problem.ref, self.rules[bent]
+        J = np.swapaxes(mesh.cell_points(c), 1, 2)[:, None] @ ref.grad(q.points)[None]               # (c, q, dim, dim)
+        w = q.weights[None] * np.linalg.det(J) * self.t * (1.0 if factor is None else factor[:, None])
         if (np.abs(J - J[:, :1]) <= 1e-12 * np.abs(J).max(axis=(1, 2, 3), keepdims=True)).all():
             J = J[:, :1]
         nodes, place = np.unique(mesh.cells[c], return_inverse=True)
         small = np.int32 if max(self.n_nodes, mesh.n_cells) < 2 ** 31 else np.int64
         return _Block(nodes.astype(small), place.reshape(len(c), -1).T.astype(np.int32),
-                      np.moveaxis(np.linalg.inv(J), (0, 1), (3, 2)).copy(), w.T.copy(), D, c.astype(small))
+                      np.moveaxis(np.linalg.inv(J), (0, 1), (3, 2)).copy(), w.T.copy(), D, c.astype(small), bent)
 
     @property
     def stored(self) -> int:
@@ -154,9 +162,9 @@ class CellProducts:
             Y *= self.keep[:, :, None]
         return Y.reshape(np.shape(x))
 
-    def _room(self, c: int) -> tuple[np.ndarray, ...]:
+    def _room(self, c: int, dN: np.ndarray) -> tuple[np.ndarray, ...]:
         """Arrays for a block of ``c`` cells: new ones for every step would cost more than the sums in them."""
-        dim, k, (nqd, nn) = self.dim, self.k, self._dN.shape
+        dim, k, (nqd, nn) = self.dim, self.k, dN.shape
         shapes = ((dim, nn, c), (dim, nqd, c), (k, nqd // dim, c), (k, nqd // dim, c), (nqd // dim, c))
         sizes = [int(np.prod(v)) for v in shapes]
         if self._store.size < sum(sizes):
@@ -166,12 +174,12 @@ class CellProducts:
 
     def _add(self, b: _Block, own: np.ndarray, Y: np.ndarray, m: int) -> None:
         """Y[:, :, m] += the forces of the cells of a block for the displacements ``own`` of its nodes."""
-        dim, J, pairs = self.dim, b.J, _PAIRS[self.dim]
+        dim, J, dN, pairs = self.dim, b.J, self._dN[b.bent], _PAIRS[self.dim]
         c = b.place.shape[1]
-        U, H, e, s, t = self._room(c)
+        U, H, e, s, t = self._room(c, dN)
         for i in range(dim):
             np.take(own[:, i], b.place, out=U[i], mode="clip")
-        G = np.matmul(self._dN, U, out=H).reshape(dim, -1, dim, c)                               # [i, :, r]: ∂u_i/∂ξ_r
+        G = np.matmul(dN, U, out=H).reshape(dim, -1, dim, c)                               # [i, :, r]: ∂u_i/∂ξ_r
         for a, (i, j) in enumerate(pairs):
             parts = [(G[i, :, r], J[r, j]) for r in range(dim)]
             _sum_of_products(parts if i == j else parts + [(G[j, :, r], J[r, i]) for r in range(dim)], e[a], t)
@@ -185,16 +193,19 @@ class CellProducts:
         for i in range(dim):
             for r in range(dim):
                 _sum_of_products([(of[i, j], J[r, j]) for j in range(dim)], G[i, :, r], t)
-        np.matmul(self._dN.T, H, out=U)
+        np.matmul(dN.T, H, out=U)
         place = b.place.ravel()
         for i in range(dim):
             Y[b.nodes, i, m] += np.bincount(place, U[i].ravel(), len(b.nodes))
 
     def matrices(self) -> Iterator[tuple[_Block, np.ndarray]]:
-        """The matrices (cells, m, m) of the cells of each block, with zeros for unknowns that take no part."""
+        """The matrices (cells, m, m) of the cells, a part of a block at a time, with zeros for unknowns that take no
+        part."""
         mesh = self.problem.mesh
-        for b in self.blocks:
-            g = kn.geometry(self.problem.ref, mesh.cell_points(b.cells), self.rule, check=False)
+        for whole, some in ((w, slice(s, s + _PART)) for w in self.blocks for s in range(0, len(w.cells), _PART)):
+            b = _Block(whole.nodes, whole.place[:, some], whole.J, whole.w[:, some],
+                       whole.D if whole.D.ndim == 2 else whole.D[..., some], whole.cells[some], whole.bent)
+            g = kn.geometry(self.problem.ref, mesh.cell_points(b.cells), self.rules[b.bent], check=False)
             Ke = kn.stiffness(g, b.D if b.D.ndim == 2 else np.moveaxis(b.D, -1, 0), self.t)
             Ke *= (b.w[0] / (g.dV[:, 0] * self.t))[:, None, None]                                     # the factor
             if self.keep is not None:

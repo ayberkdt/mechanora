@@ -1373,10 +1373,13 @@ class ModelSolution:
         ``geometry`` that is there already; ``cells``: the cells it belongs to (default all). k = 6, in the plane 3, of
         a body of revolution 4 (xx, yy, zz, xy)."""
         pr, c = self.model.problem, self.names[self._c(case)]
+        parts = pr.pieces() if geometry is None and cells is None else [None]
+        if len(parts) > 1:
+            return np.concatenate([self.stress(case, degree, None, p) for p in parts])
         pick: Any = slice(None) if cells is None else cells
         nodes, g = pr.mesh.cells[pick], geometry
         if g is None:
-            q = pr.geom.rule if degree is None else kn.rule(pr.ref.cell, degree)
+            q = pr.rule if degree is None else kn.rule(pr.ref.cell, degree)
             g = pr.geom if degree is None and cells is None else kn.geometry(pr.ref, pr.mesh.points[nodes], q)
         eps = pr.strain_of(g, self.vector(case)[:pr.ndof].reshape(-1, pr.ncomp)[nodes], pick)
         if c in self.thermal:
@@ -1401,7 +1404,7 @@ class ModelSolution:
             if g is None:
                 g = m.problem.geom if degree is None and cells is None else kn.geometry(
                     m.mesh.ref, m.mesh.points[m.mesh.cells[pick]],
-                    m.problem.geom.rule if degree is None else kn.rule(m.mesh.ref.cell, degree))
+                    m.problem.rule if degree is None else kn.rule(m.mesh.ref.cell, degree))
             across = self._held_across(self.names[self._c(case)], g, pick)
             zz = zz if across is None else zz - across[0]
         return np.stack([s[..., 0], s[..., 1], zz, s[..., 2]], axis=-1)

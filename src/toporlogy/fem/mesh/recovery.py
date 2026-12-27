@@ -45,6 +45,10 @@ __all__ = ["Adapted", "AdaptStep", "ErrorEstimate", "RecoveredStress", "adapt", 
 _SAMPLES = {"T3": 1, "T6": 2, "T7": 2, "Q4": 1, "Q9": 3, "T4": 1, "T10": 2, "T11": 2, "H8": 1}
 
 
+_PATCHES = 1 << 11
+"""Patches that are fitted at once."""
+
+
 def _powers(dim: int, degree: int) -> np.ndarray:
     from itertools import product
     every = [e for e in product(range(degree + 1), repeat=dim) if sum(e) <= degree]
@@ -181,7 +185,10 @@ def _recover(mesh: Mesh, s: np.ndarray, region: np.ndarray) -> np.ndarray:
             for ring in rings:
                 if not len(todo):
                     break
-                c, a, good = _fit(_wider(P, S, ring), X, s, centre[todo], terms, start * near)
+                P1 = _wider(P, S, ring)
+                fits = [_fit(P1[i:i + _PATCHES], X, s, centre[todo[i:i + _PATCHES]], terms, start * near)
+                        for i in range(0, len(todo), _PATCHES)]
+                c, a, good = (np.concatenate(v) for v in zip(*fits, strict=True))
                 coef[todo[good], :c.shape[1]], axes[todo[good]] = c[good], a[good]
                 todo, P = todo[~good], P[~good]
     # every node of a cell: vertices from their own patch, the others from the vertices of their edge (or of the cell)
@@ -271,28 +278,32 @@ def estimate_error(solution: ModelSolution, case: str | None = None, recovered: 
     """See the module notes."""
     m = solution.model
     r = recover_stress(solution, case) if recovered is None else recovered
-    d, s, g, S = _difference(solution, case, r)
-    w = g.dV * (m.thickness if m.dim == 2 else 1.0)
-    cells = (((d @ S) * d).sum(axis=2) * w).sum(axis=1)
-    energy = float((((s @ S) * s).sum(axis=2) * w).sum())
+    parts, energy = [], 0.0
+    for piece in m.problem.pieces():
+        d, s, g, S = _difference(solution, case, r, piece)
+        w = g.dV * (m.thickness if m.dim == 2 else 1.0)
+        parts.append((((d @ S) * d).sum(axis=2) * w).sum(axis=1))
+        energy += float((((s @ S) * s).sum(axis=2) * w).sum())
+    cells = np.concatenate(parts)
     return ErrorEstimate(np.sqrt(np.maximum(cells, 0.0)), float(np.sqrt(max(cells.sum(), 0.0))),
                          float(np.sqrt(max(energy, 0.0))))
 
 
-def _difference(solution: ModelSolution, case: str | None, r: RecoveredStress
+def _difference(solution: ModelSolution, case: str | None, r: RecoveredStress, cells: np.ndarray | None = None
                 ) -> tuple[np.ndarray, np.ndarray, kn.Geometry, np.ndarray]:
-    """σ* − σ_h and σ_h at a rule of twice the order, its geometry, and D⁻¹ (k, k), or per cell if there are several
-    materials."""
+    """σ* − σ_h and σ_h at a rule of twice the order in ``cells`` (default all), its geometry, and D⁻¹ (k, k), or per
+    cell if there are several materials."""
     m = solution.model
-    g = m.problem.at(rule(m.mesh.ref.cell, 2 * m.mesh.ref.degree))
+    pick: Any = slice(None) if cells is None else cells
+    g = m.problem.at(rule(m.mesh.ref.cell, 2 * m.mesh.ref.degree), cells)
     first = np.unique(m.material_of, return_index=True)[1]
     each = np.zeros((len(m.materials), m.problem.k, m.problem.k))
     own = 1.0 if m.factor is None else m.factor[:, None, None]                             # of the matrix of a material
     each[m.material_of[first]] = np.linalg.inv(m.problem.D[None] if m.problem.D.ndim == 2 else m.problem.D[first]
                                                / (1.0 if m.factor is None else m.factor[first][:, None, None]))
-    S = each[m.material_of] / own if m.problem.D.ndim == 3 else each[0]
-    s = solution.stress(case, geometry=g)
-    return g.N @ r.cells - s, s, g, S
+    S = (each[m.material_of] / own)[pick] if m.problem.D.ndim == 3 else each[0]
+    s = solution.stress(case, geometry=g, cells=cells)
+    return g.N @ r.cells[pick] - s, s, g, S
 
 
 def goal_error(solution: ModelSolution, goal: np.ndarray, case: str | None = None) -> tuple[float, np.ndarray, float]:
