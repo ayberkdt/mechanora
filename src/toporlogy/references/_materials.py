@@ -96,6 +96,10 @@ REFERENCES: tuple[Reference, ...] = (
               "International Journal for Numerical Methods in Engineering 83(10):1273-1311",
               note="split of the energy by principal strains, damage that never heals; from memory, not looked up, the "
                    "text not read", read="not read"),
+    Reference("wu_2017", "J.-Y. Wu", 2017, "A unified phase-field theory for the mechanics of damage and "
+              "quasi-brittle failure", "Journal of the Mechanics and Physics of Solids 103:72-99",
+              note="density 2d - d^2 and the degradation that gives a crack a strength and a softening line; from "
+              "memory, not looked up, the text not read", read="not read"),
     Reference("alfano_crisfield_2001", "G. Alfano, M. A. Crisfield", 2001, "Finite element interface models for the "
               "delamination analysis of laminated composites: mechanical and computational issues",
               "International Journal for Numerical Methods in Engineering 50(7):1701-1736",

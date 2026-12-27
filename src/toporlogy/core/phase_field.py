@@ -20,6 +20,13 @@ Splits (``split``):
 * ``"none"`` — ψ⁺ = ψ, ψ⁻ = 0 (isotropic degradation, also in compression; the negative control of the split).
 
 A volumetric–deviatoric split is a separate capability (not implemented). 2-D plane strain embeds ε₃₃ = 0.
+
+**A crack with a strength** (``"CZM"``, the density and the degradation of Wu's cohesive model, with linear softening).
+AT1 and AT2 break a bar at a stress that depends on ℓ. With w = 2d − d², c_w = π and
+
+    g(d) = (1 − d)²/((1 − d)² + a₁ d (1 − d/2)),   a₁ = 4 E Gc/(π ℓ σ₀²)                  (:func:`cohesive_degradation`)
+
+a bar breaks at σ₀ and then carries σ₀ (1 − opening · σ₀/(2 Gc)) whatever ℓ is, as long as ℓ is small beside E Gc/σ₀².
 """
 from __future__ import annotations
 
@@ -27,14 +34,16 @@ from dataclasses import dataclass
 
 import numpy as np
 
-__all__ = ["CrackDensity", "SplitEnergy", "crack_density", "degradation", "split_energy"]
+from toporlogy.references import cite
+
+__all__ = ["CrackDensity", "SplitEnergy", "cohesive_degradation", "crack_density", "degradation", "split_energy"]
 
 _EYE = np.eye(3)
 
 
 @dataclass(frozen=True)
 class CrackDensity:
-    """w(d) = d^power (AT1: power 1, AT2: power 2) and the normalisation c_w."""
+    """w(d) = d^power (AT1: power 1, AT2: power 2), or 2d − d² (CZM: power 0), and the normalisation c_w."""
 
     name: str
     power: int
@@ -43,18 +52,22 @@ class CrackDensity:
     def w(self, d: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
         """w, w′, w″ at d."""
         d = np.asarray(d, float)
+        if self.power == 0:
+            return d * (2.0 - d), 2.0 * (1.0 - d), np.full_like(d, -2.0)
         if self.power == 1:
             return d.copy(), np.ones_like(d), np.zeros_like(d)
         return d * d, 2.0 * d, np.full_like(d, 2.0)
 
 
 def crack_density(model: str) -> CrackDensity:
-    """``"AT1"`` (w = d, c_w = 8/3) or ``"AT2"`` (w = d², c_w = 2)."""
+    """``"AT1"`` (w = d, c_w = 8/3), ``"AT2"`` (w = d², c_w = 2) or ``"CZM"`` (w = 2d − d², c_w = π)."""
     if model == "AT1":
         return CrackDensity("AT1", 1, 8.0 / 3.0)
     if model == "AT2":
         return CrackDensity("AT2", 2, 2.0)
-    raise ValueError(f"crack_density: model must be 'AT1' or 'AT2', got {model!r}")
+    if model == "CZM":
+        return CrackDensity("CZM", 0, float(np.pi))
+    raise ValueError(f"crack_density: model must be 'AT1', 'AT2' or 'CZM', got {model!r}")
 
 
 def degradation(d: np.ndarray, k: float) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
@@ -62,6 +75,18 @@ def degradation(d: np.ndarray, k: float) -> tuple[np.ndarray, np.ndarray, np.nda
     d = np.asarray(d, float)
     a = 1.0 - k
     return k + a * (1.0 - d) ** 2, -2.0 * a * (1.0 - d), np.full_like(d, 2.0 * a)
+
+
+@cite("wu_2017", note="density, degradation and their constants for linear softening, written from memory; strength, "
+                      "energy and the line of the softening are tested here")
+def cohesive_degradation(d: np.ndarray, a1: float, k: float = 0.0) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """g, g′, g″ of the density ``"CZM"`` (module notes), k ≤ g ≤ 1."""
+    d = np.asarray(d, float)
+    p, p1 = (1.0 - d) ** 2, -2.0 * (1.0 - d)
+    q, q1 = p + a1 * d * (1.0 - 0.5 * d), p1 + a1 * (1.0 - d)
+    top = p1 * q - p * q1                                                                      # g' = top / q^2
+    first, second = top / q ** 2, (2.0 * q - p * (2.0 - a1)) / q ** 2 - 2.0 * top * q1 / q ** 3
+    return k + (1.0 - k) * p / q, (1.0 - k) * first, (1.0 - k) * second
 
 
 @dataclass(frozen=True)

@@ -23,7 +23,8 @@ from scipy.sparse.csgraph import connected_components
 
 from toporlogy.fem.mesh.reference import ReferenceElement, get
 
-__all__ = ["MIDDLE", "Mesh", "bubbled", "rectangle", "box", "perturb", "straighten", "unbubbled"]
+__all__ = ["MIDDLE", "Mesh", "bubbled", "rectangle", "box", "perturb", "straighten", "unbubbled",
+           "without_middles"]
 
 
 @dataclass
@@ -198,6 +199,19 @@ class Mesh:
         cells = domain.edof[act][:, ::domain.dim] // domain.dim
         m = cls(domain.node_coords(), cells, el, cell_tags=act)
         return m
+
+
+def without_middles(mesh: Mesh) -> Mesh:
+    """The same cells with their corners only, and straight sides; nodes that are gone are gone from the sets, too."""
+    line = {"tri": "T3", "quad": "Q4", "tet": "T4", "hex": "H8"}[mesh.ref.cell]
+    if mesh.element == line:
+        return mesh
+    cells = mesh.cells[:, :mesh.ref.n_vertices]
+    kept = np.unique(cells)
+    new = np.full(mesh.n_nodes, -1, np.int64)
+    new[kept] = np.arange(len(kept))
+    return Mesh(mesh.points[kept], new[cells], line, mesh.cell_tags.copy(), dict(mesh.facet_sets),
+                {k: new[v[new[v] >= 0]] for k, v in mesh.node_sets.items()}, dict(mesh.regions))
 
 
 def straighten(mesh: Mesh) -> Mesh:

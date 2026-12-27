@@ -17,6 +17,7 @@ from typing import Any
 import numpy as np
 
 from toporlogy.execution.analyse import FAILS, Outcome, stress_measure
+from toporlogy.execution.part_breaking import describe_breaking
 from toporlogy.execution.part_growth import describe_growth
 from toporlogy.execution.report import _CSS, _e, _ticks
 from toporlogy.fem.mesh.mesh import Mesh
@@ -774,6 +775,27 @@ def _growth(t: Mapping[str, Any]) -> str:
                  + text)
 
 
+def _breaking(t: Mapping[str, Any]) -> str:
+    """How a part breaks: its load over the way, the stiffness that is left, the meshes that were tried."""
+    p, k = t["path"], int(np.argmax(t["path"]["load"]))
+    head = "".join(f"<p>{_e(line)}</p>" for line in describe_breaking(t))
+    chart = _curve("Load until it is broken", "way that does work with the loads", p["moved"], p["load"]) + _curve(
+        "Stiffness left over the energy of the crack", "energy of the crack", p["crack"], p["left"])
+    rounds = [[str(q["cells"]), _n(q["width"]), _n(q["carries"])] for q in t["rounds"]]
+    e = t["energy"]
+    rows = [["energy of the crack at the end", _n(e["crack"])], ["work that did not come back", _n(e["dissipated"])],
+            ["work until the largest load", _n(e["work to the peak"])],
+            ["E energy / strength²", _n(t["length of the material"])], ["steps", str(len(p["load"]))],
+            ["step with the largest load", str(k)]]
+    text = ("<p class=dim>The load is not given but follows the crack: every step gives the crack a little more energy "
+            "and finds the load that goes with it, also where the part would break at once on a machine. The part was "
+            "broken anew on every mesh, with a crack half as wide; how much the last two answers differ is the "
+            "uncertainty. fields: breaking_….vtu has the damage. The strength is one number for the whole part: real "
+            "brittle parts scatter, and large ones are weaker than small ones.</p>")
+    return _card(f"Breaking under {t['case']}", head + chart + _table(
+        ["cells", "width of the crack", "carries"], rounds, (0, 1, 2)) + _table(["", ""], rows, (1,)) + text)
+
+
 def _decades(up: list[float]) -> list[float]:
     """Round values for a logarithmic axis from 10^up[0] to 10^up[1]."""
     marks = [m * 10.0 ** k for k in range(math.floor(up[0]), math.ceil(up[1]) + 1) for m in (1, 2, 5)]
@@ -927,7 +949,7 @@ def write_analysis_report(path: str | Path, o: Outcome) -> Path:
     if r["cases"]:
         body.append(_cases(r))
     body += [_deviation(r), _before(r), _history(r), _heat(r), *(_life(t) for t in r.get("fatigue", ())),
-             *(_growth(t) for t in r.get("growth", ()))]
+             *(_growth(t) for t in r.get("growth", ())), *(_breaking(t) for t in r.get("breaking", ()))]
     if r["frequencies"]:
         known = r["modes counted"]
         rows = [[str(f["mode"]), f"{f['frequency']:.6g} Hz", f"{100 * f['error']:.2f} %",

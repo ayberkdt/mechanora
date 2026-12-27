@@ -207,8 +207,8 @@ _L, _P = "length", "force/length^2"
 
 ANALYSIS_KEYS = ("name", "schema_version", "units", "part", "parts", "plane", "thickness", "mesh", "material",
                  "materials", "cracks", "points", "supports", "connections", "heat", "loads", "combinations", "history",
-                 "fatigue", "growth", "solve", "modes", "response", "buckling", "imperfection", "residual", "results",
-                 "limits", "scatter", "assumptions", "output")
+                 "fatigue", "growth", "solve", "modes", "response", "buckling", "breaking", "imperfection", "residual",
+                 "results", "limits", "scatter", "assumptions", "output")
 
 
 STRESSES = ("von_mises", "tresca", "max_principal", "min_principal", "mean", "xx", "yy", "zz", "yz", "xz", "xy",
@@ -364,7 +364,8 @@ _MATERIAL = _table(_p("E", None, OfTemperature(), _P), _p("nu", None, Number(abo
                    _p("k", None, OfTemperature(axes=True), "power/length/temperature"),
                    _p("c", None, OfTemperature(), "energy/mass/temperature"),
                    _p("law", None), _p("orthotropic", None),
-                   _p("strength", None), _p("fatigue", None), _p("growth", None), _p("catalog", None, _TEXT),
+                   _p("strength", None), _p("fatigue", None), _p("growth", None), _p("fracture", None),
+                   _p("catalog", None, _TEXT),
                    _p("card", None, _TEXT),
                    _p("at", None, POSITIVE, "temperature"), _p("basis", "A", Word(("A", "B"))))
 _STRENGTH = _table(_p("tension", None, POSITIVE, _P), _p("compression", None, POSITIVE, _P), _p("basis", None, _TEXT))
@@ -386,6 +387,10 @@ _RESPONSE = _table(_p("name", None, _TEXT), _p("load", None, _TEXT), _p("base", 
 _BASE = _table(_p("along", ..., DIRECTION), _p("acceleration", ..., POSITIVE, "length/time^2"))
 _WATCH = _table(_p("name", None, _TEXT), _p("at", None, _VECTOR, _L), _p("point", None, _TEXT),
                 _p("along", ..., Word(COMPONENTS[1:])), _p("take", "displacement", Word(tuple(ORDERS))))
+_FRACTURE = _table(_p("strength", ..., POSITIVE, _P), _p("energy", ..., POSITIVE, "force/length"),
+                   _p("source", None, _TEXT))
+_BREAKING = _table(_p("case", None, _TEXT), _p("width", None, POSITIVE, _L), _p("first", None, POSITIVE, _L),
+                   _p("until", 0.02, _SHARE))
 _BUCKLING = _table(_p("case", None, _TEXT), _p("held", None, _TEXT),
                    _p("modes", 2, Number(least=1, most=100, whole=True)))
 _IMPERFECTION = _table(_p("case", None, _TEXT), _p("held", None, _TEXT),
@@ -419,6 +424,7 @@ LIMITS = {
     "response": _table(_p("response", ..., _TEXT), _p("watch", None, _TEXT), _p("stress", None, Word(("von_mises",))),
                        _p("upper", ..., POSITIVE), _p("safety", 1.0, POSITIVE)),
     "buckling": _table(_p("buckling", ..., _TEXT), _p("lower", ..., POSITIVE)),
+    "breaking": _table(_p("breaking", ..., _TEXT), _p("lower", ..., POSITIVE), _p("safety", 1.0, POSITIVE)),
     "life": _table(_p("life", ..., _TEXT), _p("lower", ..., POSITIVE), _p("safety", 1.0, POSITIVE), _p("where", None),
                    _p("region", None, _TEXT)),
     "growth": _table(_p("growth", ..., _TEXT), _p("lower", ..., POSITIVE), _p("safety", 1.0, POSITIVE)),
@@ -466,7 +472,7 @@ SECTIONS = {"mesh": _MESH, "material": _MATERIAL, "strength": _STRENGTH, "life c
             "layers": _LAYER, "plies": _PLY, "orthotropic": _ORTHOTROPIC,
             "history": _HISTORY, "course": _COURSE,
             "beyond": _BEYOND, "modes": _MODES, "response": _RESPONSE, "base": _BASE, "watch": _WATCH,
-            "buckling": _BUCKLING, "imperfection": _IMPERFECTION,
+            "buckling": _BUCKLING, "fracture": _FRACTURE, "breaking": _BREAKING, "imperfection": _IMPERFECTION,
             "residual": _RESIDUAL, "scatter": SCATTER, "specimens": SCATTER_TABLE, "solve": _SOLVE, "output": _OUTPUT}
 """Entries without a type."""
 
@@ -1631,6 +1637,9 @@ def _rest(raw: Mapping[str, Any], a: Analysis, errors: list[tuple[str, str]], co
             m["strength"] = read_mapping(m["strength"], _STRENGTH, at, errors)
         if m and m.get("fatigue") is not None:
             m["fatigue"] = read_curve(m["fatigue"], join(f"materials.{k}" if k else "material", "fatigue"), errors)
+        if m and m.get("fracture") is not None:
+            m["fracture"] = read_mapping(m["fracture"], _FRACTURE, join(f"materials.{k}" if k else "material",
+                                                                        "fracture"), errors)
         if m and m.get("growth") is not None:
             m["growth"] = read_growth_law(m["growth"], join(f"materials.{k}" if k else "material", "growth"), errors)
 
@@ -1759,6 +1768,7 @@ def _rest(raw: Mapping[str, Any], a: Analysis, errors: list[tuple[str, str]], co
         errors.append(("modes", "every material needs a density (rho)"))
     out["response"] = _read_response(entries("response"), out, both, dim, errors)
     out["buckling"] = _read_buckling(entries("buckling"), out["plane"], both, errors)
+    out["breaking"] = _read_breaking(entries("breaking"), out, cases, raw, errors)
     if any(c.get("type") == "contact" for c in out["connections"]):
         errors += [(k, "is that of parts whose contacts do not open or close, which are ties; a file with contact is a "
                     "static one") for k in ("modes", "response", "buckling") if out[k]]
@@ -1921,6 +1931,9 @@ def _asked(v: Mapping[str, Any], key: str, path: str, out: Mapping[str, Any], na
     if kind == "buckling" and v.get("buckling") not in (known := [q.get("case") for q in out["buckling"]]):
         wrong.append((join(path, "buckling"), f'no buckling is asked for the load case "{v.get("buckling")}"'
                       + suggest(str(v.get("buckling")), [k for k in known if k])))
+    if kind == "breaking" and v.get("breaking") not in (known := [q.get("case") for q in out["breaking"]]):
+        wrong.append((join(path, "breaking"), f'the section breaking has no case "{v.get("breaking")}"'
+                      + suggest(str(v.get("breaking")), [k for k in known if k])))
     if kind == "life" and v.get("life") not in out["fatigue"]:
         wrong.append((join(path, "life"), f'no programme "{v.get("life")}" in the section fatigue'
                       + suggest(str(v.get("life")), list(out["fatigue"]))))
@@ -2060,6 +2073,38 @@ def _from_catalog(v: Any, path: str, errors: list[tuple[str, str]]) -> tuple[Any
         return {"E": 1.0, "nu": 0.0, **own}, None
     return {**own, **full}, {"id": name, "name": m.name, "condition": m.condition, "note": m.note, "at": T,
                              "basis": basis, "values": values, "left out": left}
+
+
+def _read_breaking(given: list[Any], out: Mapping[str, Any], cases: list[str], raw: Mapping[str, Any],
+                   errors: list[tuple[str, str]]) -> list[dict[str, Any]]:
+    """The section ``breaking``: every entry with its case."""
+    if not given:
+        return []
+    found: list[dict[str, Any]] = []
+    for i, v in enumerate(given):
+        path = f"breaking.{i}"
+        q = read_mapping({"case": v} if isinstance(v, str) else v, _BREAKING, path, errors)
+        if not q:
+            continue
+        if q.get("case") is None and len(cases) == 1:
+            q["case"] = cases[0]
+        if q.get("case") not in cases:
+            errors.append((join(path, "case"), f"a load case is needed: {', '.join(cases) or 'there is none'}"))
+        found.append(q)
+    laws = [m for m in out["materials"].values() if m]
+    if len(laws) != 1:
+        errors.append(("breaking", "is for a part of one material"))
+    elif laws[0].get("fracture") is None:
+        errors.append(("breaking", "needs material.fracture: {strength: ..., energy: ...}"))
+    no = [k for k in ("history", "heat") if raw.get(k) is not None] + [
+        "mesh.thin"] * any(bool((p.get("mesh") or {}).get("thin")) for p in [raw, *(raw.get("parts") or {}).values()]
+                           if isinstance(p, Mapping) and isinstance(p.get("mesh"), Mapping)) + [
+        "material.law"] * any(m.get("law") is not None for m in laws) + [
+        "material.orthotropic"] * any(m.get("orthotropic") is not None for m in laws) + [
+        "plane: axisymmetric"] * (out["plane"] == "axisymmetric") + [
+        "contact"] * any(c.get("type") == "contact" for c in out["connections"])
+    errors += [("breaking", f"does not go together with {k}") for k in no]
+    return found
 
 
 def _read_buckling(given: list[Any], plane: str, cases: list[str], errors: list[tuple[str, str]]

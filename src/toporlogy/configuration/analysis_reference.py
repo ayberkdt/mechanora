@@ -118,6 +118,9 @@ SAYS: dict[str, dict[str, str]] = {
                     "`watch`, or the largest `stress: von_mises`",
         "buckling": "load case of the section `buckling` and the smallest factor that is allowed; the limit counts for "
                     "its first factor",
+        "breaking": "load case of the section `breaking` and the factor of its loads that the part has to carry; "
+                    "UNVERIFIED while the answer still changes with the width of the crack by more than there is to "
+                    "spare",
         "life": "name of a programme of the section `fatigue` and how often it must be borne at least (`lower`), "
                 "`safety` times as often with a scatter factor; UNVERIFIED where the answer needs the life curve "
                 "beyond its data",
@@ -232,6 +235,11 @@ SAYS: dict[str, dict[str, str]] = {
                  "bounds",
         "buckling": "`buckling: [{case: push}]`: factors at which the load `case` (or combination) buckles the part, "
                     "smallest first, `modes` of them; `held`: a case that acts with its full size from the start",
+        "fracture": "`material: {…, fracture: {strength: 3 MPa, energy: 0.1 N/mm}}`: a brittle material cracks where "
+                    "its largest principal stress reaches the `strength`, and the crack takes this `energy` per area",
+        "breaking": "`breaking: [{case: pull}]`: the loads of the `case` grow until the part is broken; what it "
+                    "carries, how much stiffness is left on the way. `width` of the crack in the mesh, small beside "
+                    "the part; `first`: the width to begin with; `until` this share of the stiffness is left",
         "imperfection": "`imperfection: [{case: push, size: 0.5 mm}]`: the part deviates from the drawing by its "
                         "buckling shape number `shape` under the load `case` (with `held` acting), `size` where it "
                         "moves most, negative to the other side; or as it was measured, `{file: scan.csv, where: "

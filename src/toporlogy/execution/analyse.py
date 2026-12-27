@@ -61,6 +61,7 @@ from toporlogy.configuration.registry import ConfigError
 from toporlogy.core.digest import digest
 from toporlogy.core.material import Strength
 from toporlogy.execution.assumed import assumed, assumed_line
+from toporlogy.execution.part_breaking import break_part, breaking_findings, breaking_limit, describe_breaking
 from toporlogy.execution.part_fatigue import life_findings, life_limit, worst_life
 from toporlogy.execution.part_growth import crack_growth, describe_growth, growth_findings, growth_limit
 from toporlogy.execution.record import environment
@@ -68,6 +69,7 @@ from toporlogy.execution.runs import new_folder
 from toporlogy.execution.vibration import Shaken, shake
 from toporlogy.fem.mechanisms import MechanismError, SolveResidualError
 from toporlogy.fem.mesh.adapt_history import history_error, refine_history
+from toporlogy.fem.mesh.breaking import BrokenPart
 from toporlogy.fem.mesh.constraints import ConstraintError
 from toporlogy.fem.mesh.files import write_mesh
 from toporlogy.fem.mesh.findings import Finding, check_history, check_mesh, check_model, check_solution
@@ -268,6 +270,7 @@ class Outcome:
         self.means: dict[str, tuple[np.ndarray, np.ndarray, np.ndarray]] = {}
         self.lives: dict[tuple[str, str, str], dict[str, Any]] = {}
         self.grown: dict[str, dict[str, Any]] = {}
+        self.broken: dict[str, BrokenPart] = {}
         self.seconds = seconds
         self.notes = list(adapted.notes) if adapted else []
         self.summary = self._summary()
@@ -626,6 +629,12 @@ class Outcome:
             told, more = self._buckling(shape, yields)
             out["buckling"].append(told)
             findings += more
+        if a.spec["breaking"]:
+            out["breaking"] = []
+            for q in a.spec["breaking"]:
+                told, self.broken[q["case"]] = break_part(a, q, self.say)
+                out["breaking"].append(told)
+                findings += breaking_findings(told)
         if a.spec["growth"]:
             out["growth"] = [self.growth(name) for name in a.spec["growth"]]
             findings += [f for t in out["growth"] for f in growth_findings(t)]
@@ -1106,6 +1115,8 @@ class Outcome:
             return self._crack_limit(q)
         if kind == "life":
             return life_limit(self.life(q["life"], q), q, self._grows(q))
+        if kind == "breaking":
+            return breaking_limit(next(t for t in out["breaking"] if t["case"] == q["breaking"]), q)
         if kind == "growth":
             return growth_limit(self.growth(q["growth"]), q)
         assert self.solution is not None
@@ -1575,6 +1586,11 @@ def analyse(file: str | Path, out: str | Path | None = None, say: Callable[[str]
         write_mesh(folder / "fields.vtu", outcome.model.mesh, *outcome.fields(), {
             "name": a.name, "units": outcome.summary["units"], "digests": outcome.summary["digests"],
             "made by": outcome.summary["made by"], "fields": outcome.summary["fields"]})
+        for case, r in outcome.broken.items():
+            u = r.u[-1][:r.model.n].reshape(-1, r.model.dim)
+            write_mesh(folder / f"breaking_{_file_name(case)}.vtu", r.model.mesh, {"damage": r.damage[-1],
+                                                                                "displacement": u}, {},
+                       {"name": a.name, "case": case, "made by": outcome.summary["made by"]})
     if o["points"]:
         arrays: dict[str, Any] = outcome.at_points()
         np.savez_compressed(folder / "points.npz", **arrays)
@@ -1587,6 +1603,11 @@ def analyse(file: str | Path, out: str | Path | None = None, say: Callable[[str]
         say(line)
     say(f"written to {folder}")
     return outcome, folder, EXIT_OK if outcome.summary["status"] == "ok" else EXIT_CHECK
+
+
+def _file_name(text: str) -> str:
+    """A name that every file system takes."""
+    return "".join(c if c.isalnum() or c in "-_." else "_" for c in text)
 
 
 def history_rows(r: Mapping[str, Any]) -> list[list[Any]]:
@@ -1729,6 +1750,8 @@ def describe(r: Mapping[str, Any]) -> list[str]:
         out.append(f"life under {t['name']}: {much} at {', '.join(f'{v:.4g}' for v in t['at'])}, {t['kind']} stress"
                    + ("" if top is None or not top["share"] > 0.0 else f"; {100 * top['share']:.0f} % of the damage by "
                       f"cycles of +-{top['amplitude']:.4g} around {top['mean']:.4g}"))
+    for t in r.get("breaking", ()):
+        out += describe_breaking(t)
     for t in r.get("growth", ()):
         out += describe_growth(t)
     for case, pairs in r.get("contacts", {}).items():
