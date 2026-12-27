@@ -1,0 +1,33 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.post_verify_stiffness_t10",
+ "summary": "Global stiffness (full, CSR) of the T10 mesh. ``elasticity``: unit-modulus D, (6, 6) or one per tet (ne, 6, 6); None = isotropic E, ν (module notes).",
+ "implementations": [
+  {
+   "symbol": "toporlogy.post.verify.stiffness_t10"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-ZIENKIEWICZ-TAYLOR-2013",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "10-node tetrahedron, 4-point rule; reading: no record"
+  },
+  {
+   "reference_id": "REF-COOK-2002",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "10-node tetrahedron, 4-point rule; reading: no record"
+  },
+  {
+   "reference_id": "REF-KEAST-1986",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "10-node tetrahedron, 4-point rule; reading: no record"
+  }
+ ]
+}

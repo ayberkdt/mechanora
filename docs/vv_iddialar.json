@@ -118,8 +118,9 @@
    "equation": "find u with integral(eps(v) : D : eps(u)) = integral(v . b); error of order k + 1 in the displacement and k in energy",
    "written_in": "docs/olcumler/fem_genel_onkayit.md",
    "assumptions": [
-    "small strains, linear elasticity",
-    "straight edges; corners moved by up to 0.2 of a cell"
+    "small_displacements",
+    "linear_elastic",
+    "nearly_regular_cells"
    ],
    "code": [
     "toporlogy.fem.mesh.problem:ElasticProblem",
@@ -175,8 +176,8 @@
    "equation": "(K - lambda G(sigma)) phi = 0; P = pi^2 E I / (4 L^2) for a clamped-free column",
    "written_in": "src/toporlogy/fem/buckling.py",
    "assumptions": [
-    "linear elastic prebuckling state",
-    "perfect geometry and loads"
+    "straight_before_it_buckles",
+    "perfect_shape"
    ],
    "code": [
     "toporlogy.fem.buckling:LinearBuckling"
@@ -208,12 +209,10 @@
    "sources": [
     {
      "key": "cook_2002",
-     "read": "no record",
      "used": ""
     },
     {
      "key": "ferrari_sigmund_2019",
-     "read": "no record",
      "used": ""
     }
    ],
@@ -228,8 +227,8 @@
    "equation": "(K + G(held) + lambda G(case)) phi = 0, G = integral(grad phi sigma grad phi) - (change of the loads); (K + G) phi = omega^2 M phi",
    "written_in": "docs/foundations/prereg/FD_T05_stability.md",
    "assumptions": [
-    "linear elastic, straight and at rest before it buckles",
-    "pressures keep the value of their place"
+    "straight_before_it_buckles",
+    "pressure_of_its_place"
    ],
    "code": [
     "toporlogy.fem.mesh.stability",
@@ -320,14 +319,15 @@
    "sources": [
     {
      "key": "cook_2002",
-     "read": "no record",
      "used": ""
     }
    ],
    "gaps": [],
-   "state": "grounded",
-   "label": "VERIFIED in its scope",
-   "reasons": []
+   "state": "stale",
+   "label": "NOT VERIFIED",
+   "reasons": [
+    "toporlogy.fem.mesh.stability is not the code of the confirmed run"
+   ]
   },
   {
    "id": "part_beyond_limit",
@@ -335,8 +335,8 @@
    "equation": "f_int(u) - f_held - lambda f(u) = 0 with |du| = ds; limit load: d lambda / ds = 0",
    "written_in": "docs/foundations/prereg/FD_S04_beyond.md",
    "assumptions": [
-    "the load that is found grows as a whole",
-    "rest: a part under a dead load jumps, it does not follow the path"
+    "one_load_factor",
+    "at_rest_on_the_path"
    ],
    "code": [
     "toporlogy.fem.mesh.history:HistoryProblem",
@@ -410,14 +410,15 @@
    "sources": [
     {
      "key": "cook_2002",
-     "read": "no record",
      "used": ""
     }
    ],
    "gaps": [],
-   "state": "grounded",
-   "label": "VERIFIED in its scope",
-   "reasons": []
+   "state": "stale",
+   "label": "NOT VERIFIED",
+   "reasons": [
+    "toporlogy.solvers.continuation is not the code of the confirmed run"
+   ]
   },
   {
    "id": "mean_stress",
@@ -425,8 +426,8 @@
    "equation": "mean = integral(sigma dV) / V over |x - x0| < d; at a corner sigma ~ r^(q - 1) with sin(q w) = -q sin(w)",
    "written_in": "docs/foundations/prereg/FD_F02_notches.md",
    "assumptions": [
-    "free faces at the corner, or a plane of symmetry beside it",
-    "one material within the distance"
+    "free_faces_at_the_corner",
+    "one_material_within_the_distance"
    ],
    "code": [
     "toporlogy.fem.mesh.notches"
@@ -486,7 +487,6 @@
    "sources": [
     {
      "key": "cook_2002",
-     "read": "no record",
      "used": ""
     }
    ],
@@ -501,8 +501,8 @@
    "equation": "r(u) = f_int(u, state) - f = 0, K = dr/du; correction K du = -r with a line search on the residual",
    "written_in": "docs/foundations/prereg/SE3_history_newton.md",
    "assumptions": [
-    "quasi-static",
-    "the material law returns its consistent tangent"
+    "quasi_static",
+    "consistent_tangent"
    ],
    "code": [
     "toporlogy.fem.mesh.history:HistoryProblem",
@@ -559,9 +559,11 @@
    "not_shown": "No path following past a limit load, no contact inside this step, no inertia.",
    "sources": [],
    "gaps": [],
-   "state": "grounded",
-   "label": "VERIFIED in its scope",
-   "reasons": []
+   "state": "stale",
+   "label": "NOT VERIFIED",
+   "reasons": [
+    "toporlogy.fem.mesh.kernels is not the code of the confirmed run"
+   ]
   },
   {
    "id": "mesh_factorisation",
@@ -569,8 +571,8 @@
    "equation": "P K P^T = L L^T, or L U with row exchanges inside a block; separators from the graph of the nodes",
    "written_in": "docs/foundations/prereg/SE2_mesh_factorization.md",
    "assumptions": [
-    "the pattern of the matrix is that of a mesh",
-    "exchanges inside a block are enough, otherwise SuperLU takes over"
+    "pattern_of_a_mesh",
+    "pivots_inside_a_block"
    ],
    "code": [
     "toporlogy.solvers.supernodal",
@@ -623,14 +625,15 @@
    "sources": [
     {
      "key": "george_1973",
-     "read": "not read",
      "used": "idea of the ordering"
     }
    ],
    "gaps": [],
-   "state": "grounded",
-   "label": "VERIFIED in its scope",
-   "reasons": []
+   "state": "stale",
+   "label": "NOT VERIFIED",
+   "reasons": [
+    "toporlogy.fem.mesh.linear is not the code of the confirmed run"
+   ]
   },
   {
    "id": "chaboche_update",
@@ -638,9 +641,9 @@
    "equation": "X_i' = 2/3 C_i e_p' - gamma_i X_i p', R = Q (1 - exp(-b p)), |s - X|_vM = sigma_y + R",
    "written_in": "docs/foundations/prereg/ASM_C1C2_cyclic_hill.md",
    "assumptions": [
-    "small strains, additive split",
-    "the hardening rules are the textbook forms; no primary text was read",
-    "constant temperature"
+    "small_strains",
+    "textbook_hardening",
+    "constant_temperature"
    ],
    "code": [
     "toporlogy.core.cyclic_plasticity:Chaboche"
@@ -676,7 +679,16 @@
    ],
    "scope": "strains to 2 %, proportional and non-proportional paths, up to several backstresses",
    "not_shown": "No comparison with cyclic tests of a metal: ratcheting and mean-stress relaxation are not validated.",
-   "sources": [],
+   "sources": [
+    {
+     "key": "chaboche_1989",
+     "used": "form of the law"
+    },
+    {
+     "key": "armstrong_frederick_1966",
+     "used": "recovery term"
+    }
+   ],
    "gaps": [],
    "state": "grounded",
    "label": "VERIFIED in its scope",
@@ -688,9 +700,9 @@
    "equation": "F = F_e F_p, tau = dW/d(ln V_e), F_p(n+1) = exp(dp N) F_p(n), |dev tau|_vM = sigma_y(p)",
    "written_in": "docs/foundations/prereg/ASM_F1_finite_j2.md",
    "assumptions": [
-    "isotropic Hencky energy, no plastic spin",
-    "isotropic hardening",
-    "textbooks named in the record were not read"
+    "hencky_energy",
+    "no_plastic_spin",
+    "isotropic_hardening"
    ],
    "code": [
     "toporlogy.core.finite_plasticity:FiniteJ2Hencky",
@@ -740,7 +752,16 @@
    ],
    "scope": "material point and homogeneous patches, linear and Voce hardening",
    "not_shown": "No published finite-strain benchmark, no kinematic hardening, no localisation, no comparison with tests.",
-   "sources": [],
+   "sources": [
+    {
+     "key": "simo_1992",
+     "used": "form of the update"
+    },
+    {
+     "key": "simo_hughes_1998",
+     "used": "form of the update"
+    }
+   ],
    "gaps": [],
    "state": "grounded",
    "label": "VERIFIED in its scope",
@@ -752,8 +773,8 @@
    "equation": "min over |m| = |n| = 1 of (m x n) : dP/dF : (m x n) = 0; Ogden terms are polyconvex for alpha >= 3/2 or alpha <= -3",
    "written_in": "docs/foundations/prereg/SB2_validity.md",
    "assumptions": [
-    "the energy is smooth",
-    "seven one-parameter deformations, not every deformation"
+    "smooth_energy",
+    "seven_deformations"
    ],
    "code": [
     "toporlogy.core.validity:ellipticity_range",
@@ -810,12 +831,10 @@
    "sources": [
     {
      "key": "hartmann_neff_2003",
-     "read": "parts read",
      "used": "Lemmas 2.2 and 2.4 as excerpts"
     },
     {
      "key": "ball_1977",
-     "read": "not read",
      "used": "as cited in arXiv 2612.12827"
     }
    ],
@@ -830,10 +849,10 @@
    "equation": "integral(g(d) psi+ + psi- + Gc / c_w (w(d) / l + l |grad d|^2)), AT1: w = d, c_w = 8/3; AT2: w = d^2, c_w = 2",
    "written_in": "docs/foundations/prereg/ASM_P1_phase_field.md",
    "assumptions": [
-    "small strains, linear elastic bulk",
-    "spectral split of the energy",
-    "damage never heals",
-    "sources named in the record were not read"
+    "small_strains",
+    "linear_elastic",
+    "spectral_split",
+    "no_healing"
    ],
    "code": [
     "toporlogy.fem.mesh.phase_field:PhaseFieldProblem",
@@ -873,7 +892,12 @@
    ],
    "scope": "one-dimensional profiles, homogeneous bodies and a small plane problem on Q4, T3, H8 and T4",
    "not_shown": "No structural benchmark: neither a crack path nor a peak load of a notched part was compared with anything.",
-   "sources": [],
+   "sources": [
+    {
+     "key": "miehe_2010",
+     "used": "split of the energy"
+    }
+   ],
    "gaps": [],
    "state": "grounded",
    "label": "VERIFIED in its scope",
@@ -885,9 +909,10 @@
    "equation": "traction = (1 - d) K jump, area under the curve = G_Ic; load from G(a) = G_Ic",
    "written_in": "docs/foundations/prereg/ASM_Z3c_dcb_separation.md",
    "assumptions": [
-    "pure opening, plane strain",
-    "the crack stays in its layer",
-    "the bilinear law; its sources were not read"
+    "pure_opening",
+    "plane_strain",
+    "crack_in_its_layer",
+    "bilinear_law"
    ],
    "code": [
     "toporlogy.fem.mesh.delamination",
@@ -918,7 +943,12 @@
    ],
    "scope": "one specimen, medium mesh",
    "not_shown": "No comparison with a tested specimen. The order of the peak loads under refinement is not settled (DCL05).",
-   "sources": [],
+   "sources": [
+    {
+     "key": "alfano_crisfield_2001",
+     "used": "form of the law"
+    }
+   ],
    "gaps": [],
    "state": "grounded",
    "label": "VERIFIED in its scope",
@@ -930,9 +960,9 @@
    "equation": "elastic strip, traction on the crack line falls linearly from the strength without a hole to zero; area = sum over plies of t_k cos(angle_k) G_fibre / h",
    "written_in": "docs/foundations/prereg/SB5_measured_data.md",
    "assumptions": [
-    "one flat crack; plies do not separate or split",
-    "strength without a hole measured on the same laminate",
-    "energy of an inclined ply counted by the cosine (own argument)"
+    "one_flat_crack",
+    "strength_of_the_same_laminate",
+    "energy_by_the_cosine"
    ],
    "code": [
     "toporlogy.fem.mesh.open_hole:OpenHole",
@@ -978,12 +1008,10 @@
    "sources": [
     {
      "key": "camanho_2007",
-     "read": "parts read",
      "used": "Tables 1, 2, 3, 5, 7, 8 and Section 2.2"
     },
     {
      "key": "wisnom_2010",
-     "read": "parts read",
      "used": "Table 1, one row, and the description of the tests"
     }
    ],
@@ -998,9 +1026,9 @@
    "equation": "m(r) = exp(A (1 - r)) / r for four damage modes of every ply, A = 2 l X^2 / (2 E G - l X^2): the energy G per crack area does not depend on the band l; height of the band X_t t / (2 S_L)",
    "written_in": "docs/foundations/prereg/SD3_ply_damage.md",
    "assumptions": [
-    "plies stay together; thin plies",
-    "the crack of the laminate runs along a row of elements",
-    "the height of the band is a property of the plies (shear lag, own estimate), not of the mesh"
+    "plies_stay_together",
+    "crack_along_the_cells",
+    "height_of_the_band"
    ],
    "code": [
     "toporlogy.core.ply_damage:LaminateDamage",
@@ -1049,12 +1077,10 @@
    "sources": [
     {
      "key": "camanho_2007",
-     "read": "parts read",
      "used": "Tables 1, 2, 3, 5, 7, 8 and Section 2.2"
     },
     {
      "key": "wisnom_2010",
-     "read": "parts read",
      "used": "Table 1, one row, and the description of the tests"
     }
    ],
@@ -1069,9 +1095,9 @@
    "equation": "damage from the largest value of a threshold function of the present separation and mode ratio; toughness after Benzeggagh and Kenane",
    "written_in": "docs/foundations/prereg/SD4_cohesive_mode_history.md",
    "assumptions": [
-    "plane strain",
-    "the crack stays in its layer",
-    "bilinear law"
+    "plane_strain",
+    "crack_in_its_layer",
+    "bilinear_law"
    ],
    "code": [
     "toporlogy.core.cohesive:CohesiveLaw",
@@ -1124,12 +1150,10 @@
    "sources": [
     {
      "key": "turon_2006",
-     "read": "abstract only",
      "used": "form of the threshold"
     },
     {
      "key": "krueger_2004",
-     "read": "abstract only",
      "used": "closure formulas"
     }
    ],
@@ -1144,8 +1168,9 @@
    "equation": "first-order shear theory; transverse shear strain interpolated from the middles of the edges; stresses between the plies from equilibrium, shear stiffness from their energy",
    "written_in": "docs/foundations/prereg/SD1_laminated_shell.md",
    "assumptions": [
-    "linear elastic plies, small displacements",
-    "straight lines across the thickness stay straight"
+    "linear_elastic",
+    "small_displacements",
+    "straight_normals"
    ],
    "code": [
     "toporlogy.fem.laminated_shell:LaminatedShell",
@@ -1233,17 +1258,14 @@
    "sources": [
     {
      "key": "ko_lee_bathe_2017",
-     "read": "abstract only",
      "used": "membrane strains of distorted elements"
     },
     {
      "key": "pagano_1970",
-     "read": "not read",
      "used": "values quoted by others"
     },
     {
      "key": "krysl_2022",
-     "read": "read",
      "used": "limits of the classic shell problems"
     }
    ],
@@ -1258,8 +1280,8 @@
    "equation": "the lowest factor of buckling and the lowest squared frequency are concave in the stiffness, and the stiffness is linear in the choice of the plies: every linear cut bounds all sequences",
    "written_in": "docs/foundations/prereg/SD6_laminate_optimization.md",
    "assumptions": [
-    "the requirement is a lowest eigenvalue",
-    "a finite set of angles, plies of one thickness"
+    "lowest_eigenvalue_decides",
+    "equal_plies"
    ],
    "code": [
     "toporlogy.optimization.stacking",
@@ -1322,7 +1344,6 @@
    "sources": [
     {
      "key": "leriche_haftka_1993",
-     "read": "no record",
      "used": "origin of the 64-ply problem"
     }
    ],
@@ -1337,8 +1358,9 @@
    "equation": "released energy per area <= R = max over E >= 0 of (-N : E - 1/2 E : A : E); front of a straight blister: G <= 4/3 R",
    "written_in": "docs/foundations/prereg/SD7b_composite_panel.md",
    "assumptions": [
-    "rigid base, linear elastic plies",
-    "one loading"
+    "rigid_base",
+    "linear_elastic",
+    "loaded_once"
    ],
    "code": [
     "toporlogy.core.sublaminate"
@@ -1399,9 +1421,9 @@
    "equation": "nodes moved along a buckling mode; strains with the quadratic terms of the slopes; at every step no negative eigenvalue of the tangent at the new state and half way to it",
    "written_in": "docs/foundations/prereg/SD11_imperfect_panel.md",
    "assumptions": [
-    "rotations below about ten degrees",
-    "elastic plies up to the first limit",
-    "shape of the imperfection from one mode, amplitude given by the user"
+    "moderate_rotations",
+    "linear_elastic",
+    "one_shape_of_imperfection"
    ],
    "code": [
     "toporlogy.optimization.imperfect_panel",
@@ -1463,7 +1485,6 @@
    "sources": [
     {
      "key": "southwell_1932",
-     "read": "not read",
      "used": "idea of the growing deflection"
     }
    ],
@@ -1478,9 +1499,9 @@
    "equation": "u(w) = sum of Gamma_i phi_i h_i(w) a + (static answer of the modes left out) a",
    "written_in": "docs/foundations/prereg/SD9_base_motion.md",
    "assumptions": [
-    "linear",
-    "all supports move alike",
-    "one damping ratio for every mode"
+    "linear_vibration",
+    "supports_move_alike",
+    "one_damping_for_all_modes"
    ],
    "code": [
     "toporlogy.fem.base_motion:BaseMotion",
@@ -1535,8 +1556,8 @@
    "equation": "six expressions of Table 6; fracture plane from the maximum of the Mohr-Coulomb index over the angle",
    "written_in": "docs/foundations/prereg/ASM_K1c_larc04.md",
    "assumptions": [
-    "linear shear response",
-    "transversely isotropic ply"
+    "linear_shear",
+    "transversely_isotropic_ply"
    ],
    "code": [
     "toporlogy.core.larc04:LaRC04LinearShear"
@@ -1578,7 +1599,6 @@
    "sources": [
     {
      "key": "pinho_davila_2005",
-     "read": "parts read",
      "used": "Sections 3.1 to 4.2, Appendix, Table 6"
     }
    ],
@@ -1593,8 +1613,9 @@
    "equation": "dJ/dx of J(u(T)) with e_c' = A (q / s0)^n N integrated by backward Euler, by differentiating every step",
    "written_in": "docs/foundations/prereg/CO_creep_topology.md",
    "assumptions": [
-    "secondary creep, constant temperature",
-    "density scales stiffness and creep rate as documented in the module"
+    "secondary_creep",
+    "constant_temperature",
+    "density_scales_creep"
    ],
    "code": [
     "toporlogy.optimization.creep_topology:CreepStructure"
@@ -1648,9 +1669,10 @@
    "equation": "K_n(T) lambda_n = -(dJ/du_n + terms of the state at n), stepping backwards through the derivative of the update x_n = g(x_(n-1), eps_n, theta)",
    "written_in": "docs/foundations/prereg/SC2_history_adjoint.md",
    "assumptions": [
-    "small strains, quasi-static",
-    "the law has a derivative of its update",
-    "no point of the path at a switch; the points next to one are counted"
+    "small_strains",
+    "quasi_static",
+    "consistent_tangent",
+    "away_from_switches"
    ],
    "code": [
     "toporlogy.optimization.history_adjoint:SolvedHistory",
@@ -1717,8 +1739,8 @@
    "equation": "f = sigma^T P sigma + q^T sigma; (K + K_s(preload) - lambda G) phi = 0; (K - omega^2 M) phi = 0; derivatives of the eigenvalues by the Rayleigh quotient",
    "written_in": "docs/foundations/prereg/SC3_mesh_responses.md",
    "assumptions": [
-    "linear elastic",
-    "eigenvalues: a cluster is taken whole by the aggregate"
+    "linear_elastic",
+    "whole_clusters"
    ],
    "code": [
     "toporlogy.optimization.mesh_responses",
@@ -1789,8 +1811,8 @@
    "equation": "a jump needs a point with (sigma(eps_n) - sigma(eps_(n-1))) : (eps_n - eps_(n-1)) < 0; such a step is repeated in parts until its strain change shrinks with the part",
    "written_in": "docs/foundations/prereg/SC4_events.md",
    "assumptions": [
-    "small strains",
-    "a jump carries at least a quarter of the strain change of the softening points"
+    "small_strains",
+    "jump_large_enough"
    ],
    "code": [
     "toporlogy.optimization.events",
@@ -1849,8 +1871,8 @@
    "equation": "m = integral(rho); c = integral(rho x)/m; J = integral(rho (|r|^2 1 - r r^T)), r = x - c; J = R diag(I) R^T",
    "written_in": "docs/foundations/prereg/DY1_mass_distribution.md",
    "assumptions": [
-    "constant density in every element or body",
-    "flat faces of a closed surface"
+    "constant_density",
+    "closed_flat_surface"
    ],
    "code": [
     "toporlogy.core.mass_properties",
@@ -1920,8 +1942,8 @@
    "equation": "J dw/dt + w x J w = 0, dR/dt = R skew(w); elliptic functions; Montgomery's angle after one period",
    "written_in": "docs/foundations/prereg/DY2_rigid_motion.md",
    "assumptions": [
-    "rigid body",
-    "no torque, or a torque given as a function of time and attitude"
+    "rigid_body",
+    "torque_known"
    ],
    "code": [
     "toporlogy.core.rigid_motion"
@@ -1985,8 +2007,8 @@
    "equation": "u = R a + v with R^T M v = 0; (K, M R; R^T M, 0)(v, a) = (f, ...); inertia relief f - M R (R^T M R)^-1 R^T f",
    "written_in": "docs/foundations/prereg/DY3_body_motion.md",
    "assumptions": [
-    "linear elasticity in the axes of the body",
-    "consistent mass"
+    "elastic_in_the_axes_of_the_body",
+    "consistent_mass"
    ],
    "code": [
     "toporlogy.fem.body_motion",
@@ -2055,8 +2077,8 @@
    "equation": "number of negative pivots of K - s M = number of eigenvalues below s; |lambda - theta| <= rho^2/(g - rho)",
    "written_in": "docs/foundations/prereg/DY4_eigen_count.md",
    "assumptions": [
-    "K symmetric, M positive definite or semidefinite",
-    "shifts that are not eigenvalues"
+    "symmetric_positive",
+    "shift_beside_the_spectrum"
    ],
    "code": [
     "toporlogy.solvers.eigen_count",
@@ -2110,8 +2132,8 @@
    "equation": "H(w) = c^T (K(iw) - w^2 M)^-1 b; a bound of |H| over an interval from its poles; intervals are cut until the bounds meet",
    "written_in": "docs/foundations/prereg/DY12_resonance.md",
    "assumptions": [
-    "linear, damped",
-    "every mode below a counted limit is known"
+    "linear_vibration",
+    "modes_counted"
    ],
    "code": [
     "toporlogy.fem.resonance",
@@ -2165,8 +2187,8 @@
    "equation": "value = (sum over the peaks of |H|^p)^(1/p); the peaks from a reduced model whose error is bounded",
    "written_in": "docs/foundations/prereg/DY14_band_design.md",
    "assumptions": [
-    "linear, damped",
-    "a peak is followed as long as it is a peak"
+    "linear_vibration",
+    "peak_exists"
    ],
    "code": [
     "toporlogy.optimization.band",
@@ -2218,8 +2240,8 @@
    "equation": "M a + C v + K u = f; generalised alpha, Newmark, central differences; G(rho) of one step in closed form",
    "written_in": "docs/foundations/prereg/DY15_transient.md",
    "assumptions": [
-    "linear",
-    "constant step in the statements about the order"
+    "linear_vibration",
+    "constant_step"
    ],
    "code": [
     "toporlogy.solvers.time_schemes",
@@ -2271,8 +2293,8 @@
    "equation": "S_u = H S_ff H^H; covariance = integral(Re S); rate of the largest von Mises stress as an integral over a sphere",
    "written_in": "docs/foundations/prereg/DY16_multi_axis_random.md",
    "assumptions": [
-    "Gaussian and stationary",
-    "linear"
+    "gaussian_and_stationary",
+    "linear_vibration"
    ],
    "code": [
     "toporlogy.core.cross_spectra",
@@ -2325,8 +2347,8 @@
    "equation": "M x'' + (C + 2 W G) x' + (K + K_s(W^2) - W^2 M_c) x = f, W the rate; det = 0 at a critical speed",
    "written_in": "docs/foundations/prereg/DY17_rotating.md",
    "assumptions": [
-    "constant rate",
-    "small motion about the steady state"
+    "constant_rate",
+    "small_motion"
    ],
    "code": [
     "toporlogy.fem.rotating",
@@ -2388,8 +2410,8 @@
    "equation": "M q'' + C q' + K q + f(q) = F(t), q a Fourier series; Floquet multipliers; f from 1/2 E(q):D:E(q) on the modes and their static derivatives",
    "written_in": "docs/foundations/prereg/DY18_nonlinear_vibration.md",
    "assumptions": [
-    "St. Venant-Kirchhoff material: large rotations, small strains",
-    "periodic loads"
+    "large_rotations_small_strains",
+    "periodic_loads"
    ],
    "code": [
     "toporlogy.solvers.periodic",
@@ -2442,8 +2464,8 @@
    "equation": "amplitude = radius of the smallest circle around the path of the shear stress; damage D = sum n/N = index^k",
    "written_in": "docs/foundations/prereg/DY19_fatigue.md",
    "assumptions": [
-    "high-cycle fatigue, elastic stresses",
-    "blocks of proportional loading in the design response"
+    "elastic_cycles",
+    "proportional_blocks"
    ],
    "code": [
     "toporlogy.core.critical_plane",
@@ -2487,17 +2509,14 @@
    "sources": [
     {
      "key": "findley_1959",
-     "read": "not read",
      "used": ""
     },
     {
      "key": "crossland_1956",
-     "read": "not read",
      "used": ""
     },
     {
      "key": "benasciutti_tovo_2005",
-     "read": "not read",
      "used": ""
     }
    ],
@@ -2512,8 +2531,9 @@
    "equation": "T(phi)^H (K - w^2 M) T(phi) p = 0; w_n^2 < s and w_(n+1)^2 > s in a box of phases by first-order parts taken exactly and bounded second-order ones",
    "written_in": "docs/foundations/prereg/DY20_periodic_waves.md",
    "assumptions": [
-    "linear, without losses",
-    "the discrete cell"
+    "linear_vibration",
+    "no_losses",
+    "discrete_cell"
    ],
    "code": [
     "toporlogy.fem.bloch",
@@ -2567,12 +2587,10 @@
    "sources": [
     {
      "key": "bloch_1929",
-     "read": "not read",
      "used": ""
     },
     {
      "key": "sigmund_jensen_2003",
-     "read": "not read",
      "used": ""
     }
    ],
@@ -2587,8 +2605,9 @@
    "equation": "Z(moments of u) <= a(u, u) - s b(u, u) on every pixel: no more waves below sqrt(s) than negative eigenvalues of the sum of the Z; conforming elements count from the other side",
    "written_in": "research/01_certified_band_gaps/THEORY.md",
    "assumptions": [
-    "linear, without losses",
-    "constant materials in every pixel or voxel, or holes"
+    "linear_vibration",
+    "no_losses",
+    "constant_in_every_pixel"
    ],
    "code": [
     "toporlogy.fem.pixel_medium",
@@ -2651,12 +2670,10 @@
    "sources": [
     {
      "key": "hoang_plum_wieners_2009",
-     "read": "parts read",
      "used": ""
     },
     {
      "key": "carstensen_ern_puttkammer_2021",
-     "read": "abstract only",
      "used": ""
     }
    ],
@@ -2671,8 +2688,9 @@
    "equation": "gap(x) = min over phi, psi of 2(w_(n+1)(psi) - w_n(phi))/(w_(n+1)(psi) + w_n(phi)); its derivative is that at the minimisers (Danskin)",
    "written_in": "docs/foundations/prereg/RB2_critical_phases.md",
    "assumptions": [
-    "linear, without losses",
-    "extrema of the bands that the grid of 8 x 8 phases leads to"
+    "linear_vibration",
+    "no_losses",
+    "extrema_seen_by_the_grid"
    ],
    "code": [
     "toporlogy.optimization.band_gap",
@@ -2728,9 +2746,9 @@
    "equation": "f_c'(K_c - s M_c)^-1 f_c <= sum f_j^2 / (l_j - s) <= f_b'(K_b - s M_b)^-1 f_b where both count the same frequencies below s; a whole band by a linear programme over the f_j^2",
    "written_in": "research/02_certified_peaks/THEORY.md",
    "assumptions": [
-    "linear",
-    "one loss factor or damping ratio for all modes",
-    "supports and loads on whole sides of pixels"
+    "linear_vibration",
+    "one_damping_for_all_modes",
+    "whole_sides_of_pixels"
    ],
    "code": [
     "toporlogy.fem.pixel_structure",
@@ -2807,9 +2825,9 @@
    "equation": "energy to degree four in the critical modes and the load; [K -f; c' 0](du/ds; dl/ds) = (0; 1); at dl/ds = 0: dl = phi' dr / phi' f",
    "written_in": "docs/foundations/prereg/DY21_imperfections.md",
    "assumptions": [
-    "St. Venant-Kirchhoff material: large rotations, small strains",
-    "dead loads",
-    "stress-free deviations"
+    "large_rotations_small_strains",
+    "dead_loads",
+    "stress_free_deviation"
    ],
    "code": [
     "toporlogy.fem.koiter",
@@ -2872,8 +2890,9 @@
    "equation": "K u = f with C u = d; tie: integral(m (u_a - u_b)) = 0 for dual multipliers m; f from faces, volume and D alpha dT",
    "written_in": "docs/foundations/prereg/GA4_boundary_conditions.md",
    "assumptions": [
-    "linear elasticity, small displacements",
-    "loads that do not follow the part"
+    "linear_elastic",
+    "small_displacements",
+    "dead_loads"
    ],
    "code": [
     "toporlogy.fem.mesh.model:ElasticModel",
@@ -2954,14 +2973,15 @@
    "sources": [
     {
      "key": "wohlmuth_2000",
-     "read": "not read",
      "used": ""
     }
    ],
    "gaps": [],
-   "state": "grounded",
-   "label": "VERIFIED in its scope",
-   "reasons": []
+   "state": "stale",
+   "label": "NOT VERIFIED",
+   "reasons": [
+    "toporlogy.fem.mesh.mortar is not the code of the confirmed run"
+   ]
   },
   {
    "id": "estimated_error",
@@ -2969,8 +2989,8 @@
    "equation": "estimate^2 = integral((s* - s_h) : D^-1 : (s* - s_h)), s* from polynomials fitted to patches of cells",
    "written_in": "docs/foundations/prereg/GA5_error_and_adaptivity.md",
    "assumptions": [
-    "linear elasticity",
-    "exact boundary, or curved cells on it"
+    "linear_elastic",
+    "exact_boundary"
    ],
    "code": [
     "toporlogy.fem.mesh.recovery:estimate_error",
@@ -3022,12 +3042,10 @@
    "sources": [
     {
      "key": "zienkiewicz_zhu_1992",
-     "read": "not read",
      "used": ""
     },
     {
      "key": "zienkiewicz_zhu_1987",
-     "read": "not read",
      "used": ""
     }
    ],
@@ -3042,7 +3060,7 @@
    "equation": "conjugate gradients with smoothed aggregation on the rigid motions, quadratic cells over their linear ones",
    "written_in": "docs/foundations/prereg/GA6_multigrid.md",
    "assumptions": [
-    "symmetric positive definite after elimination of the constraints"
+    "symmetric_positive"
    ],
    "code": [
     "toporlogy.solvers.amg",
@@ -3149,12 +3167,10 @@
    "sources": [
     {
      "key": "vanek_1996",
-     "read": "not read",
      "used": ""
     },
     {
      "key": "knyazev_2001",
-     "read": "not read",
      "used": ""
     }
    ],
@@ -3169,9 +3185,9 @@
    "equation": "q^2 = F (s22 - s33)^2 + G (s33 - s11)^2 + H (s11 - s22)^2 + 2 L s23^2 + 2 M s13^2 + 2 N s12^2 in the axes of the material, flow along the normal of q = yield stress",
    "written_in": "docs/foundations/prereg/FD_M02_directional_yield.md",
    "assumptions": [
-    "small strains",
-    "a stiffness that is the same in all directions",
-    "hardening that forgets its direction"
+    "small_strains",
+    "isotropic_stiffness",
+    "isotropic_hardening"
    ],
    "code": [
     "toporlogy.core.cyclic_plasticity:Hill48",
@@ -3250,9 +3266,9 @@
    "equation": "min over theta of the sum of ((law(theta) - stress) / scatter)^2; covariance (J^T J)^-1 with J the derivative of the answers of the law; bars from the rate equations, exactly between their points",
    "written_in": "docs/foundations/prereg/FD_M07_calibration.md",
    "assumptions": [
-    "the law is the right one and its scatter was stated",
-    "points that scatter independently",
-    "specimens in which the state is the same everywhere"
+    "the_law_is_right",
+    "independent_scatter",
+    "even_specimens"
    ],
    "code": [
     "toporlogy.optimization.calibration",
@@ -3347,7 +3363,7 @@
    "equation": "Delaunay refinement until no angle is below 28 degrees; nodes of curved cells on the arcs",
    "written_in": "docs/foundations/prereg/GA2_planar_mesher.md",
    "assumptions": [
-    "corners of the drawing of 60 degrees or more; sharper ones keep their own angle"
+    "corners_of_60_degrees"
    ],
    "code": [
     "toporlogy.fem.mesh.planar:mesh_outline",
@@ -3420,17 +3436,14 @@
    "sources": [
     {
      "key": "ruppert_1995",
-     "read": "not read",
      "used": ""
     },
     {
      "key": "shewchuk_2002",
-     "read": "not read",
      "used": ""
     },
     {
      "key": "meek_walton_1995",
-     "read": "abstract only",
      "used": ""
     }
    ],
@@ -3445,7 +3458,7 @@
    "equation": "isosurface stuffing on the body-centred lattice: dihedral angles from 9.32 to 161.64 degrees before the edges are drawn in; u_r = p a^3/(b^3 - a^3) ((1 - 2 nu) r + (1 + nu) b^3/(2 r^2))/E",
    "written_in": "docs/foundations/prereg/GA3_solid_meshes.md",
    "assumptions": [
-    "walls at least one cell thick"
+    "walls_of_one_cell"
    ],
    "code": [
     "toporlogy.fem.mesh.stuffing:tetrahedra",
@@ -3499,7 +3512,6 @@
    "sources": [
     {
      "key": "labelle_shewchuk_2007",
-     "read": "parts read",
      "used": "lattice, thresholds, parity rule"
     }
    ],
@@ -3514,7 +3526,7 @@
    "equation": "LE1, LE10, LE11: a stress at a point; FV32: six frequencies",
    "written_in": "docs/foundations/prereg/GA10_benchmarks.md",
    "assumptions": [
-    "the statements of the benchmarks as other programs publish them; the NAFEMS document was not available"
+    "statements_at_second_hand"
    ],
    "code": [
     "toporlogy.execution.analyse:run_analysis",
@@ -3568,9 +3580,12 @@
    "not_shown": "LE10 is 1.8 % away on the mesh of the file. The target of LE11 is itself 0.6 % away from the converged value. Benchmarks for plasticity, contact and shells.",
    "sources": [],
    "gaps": [],
-   "state": "grounded",
-   "label": "VERIFIED in its scope",
-   "reasons": []
+   "state": "stale",
+   "label": "NOT VERIFIED",
+   "reasons": [
+    "toporlogy.execution.analyse is not the code of the confirmed run",
+    "toporlogy.configuration.analysis is not the code of the confirmed run"
+   ]
   },
   {
    "id": "heat_in_parts",
@@ -3578,8 +3593,8 @@
    "equation": "-div(k grad T) = s, k dT/dn = q + h (T_air - T); strain alpha (T - T_ref)",
    "written_in": "docs/foundations/prereg/GA9_heat_and_fields.md",
    "assumptions": [
-    "steady state",
-    "k, h and alpha do not depend on the temperature"
+    "steady_heat",
+    "constant_heat_properties"
    ],
    "code": [
     "toporlogy.fem.mesh.heat_model:HeatModel",
@@ -3651,9 +3666,9 @@
    "equation": "d/dt int C dT = div(k(T) grad T) + s, backward Euler in the enthalpy",
    "written_in": "docs/foundations/prereg/FD_H01_heat.md",
    "assumptions": [
-    "boundaries that act from the first moment on and do not change",
-    "a density that does not change",
-    "no latent heat"
+    "boundaries_from_the_start",
+    "constant_heat_capacity_of_mass",
+    "no_latent_heat"
    ],
    "code": [
     "toporlogy.fem.mesh.heat_model:HeatModel",
@@ -3740,10 +3755,10 @@
    "equation": "strain = int_{T_ref}^{T} alpha dT, sigma = D(T) (eps - strain)",
    "written_in": "docs/foundations/prereg/FD_H02_thermal_stress.md",
    "assumptions": [
-    "small displacements",
-    "Poisson's ratio does not depend on the temperature",
-    "one stiffness for a cell, the mean of the modulus over its points",
-    "one temperature state for the stiffness of all load cases"
+    "small_displacements",
+    "constant_poisson",
+    "one_stiffness_per_cell",
+    "stiffness_of_one_state"
    ],
    "code": [
     "toporlogy.fem.mesh.model:ElasticModel",
@@ -3811,9 +3826,11 @@
    "not_shown": "Creep and other laws that act over time in a hot part; a Poisson's ratio that changes; a measured part.",
    "sources": [],
    "gaps": [],
-   "state": "grounded",
-   "label": "VERIFIED in its scope",
-   "reasons": []
+   "state": "stale",
+   "label": "NOT VERIFIED",
+   "reasons": [
+    "toporlogy.configuration.analysis is not the code of the confirmed run"
+   ]
   },
   {
    "id": "part_life",
@@ -3821,10 +3838,10 @@
    "equation": "sigma(t) = sum_c f_c(t) sigma_c; D = sum n_i / N(s_i); count(B1 n1 times, ...) = sum (n_b - 1) count(B_b) + count(B1 B2 ...)",
    "written_in": "docs/foundations/prereg/FD_F03_life.md",
    "assumptions": [
-    "elastic stresses",
-    "Miner's rule: the order of the loads does not count",
-    "normal stress, or twice the shear stress, of a material plane; a curve from bars in tension",
-    "the programme comes again without end"
+    "elastic_cycles",
+    "miner",
+    "plane_of_the_material",
+    "programme_repeats"
    ],
    "code": [
     "toporlogy.core.fatigue:closed_cycles",
@@ -3899,9 +3916,11 @@
    "not_shown": "The life of a real part: the curves are invented and no measured life was compared. Effects of the order of the loads, local yielding, cracks that grow, surfaces, welds and heat.",
    "sources": [],
    "gaps": [],
-   "state": "grounded",
-   "label": "VERIFIED in its scope",
-   "reasons": []
+   "state": "stale",
+   "label": "NOT VERIFIED",
+   "reasons": [
+    "toporlogy.core.fatigue is not the code of the confirmed run"
+   ]
   },
   {
    "id": "cad_meshes",
@@ -3909,8 +3928,8 @@
    "equation": "V_mesh = V, A_mesh(face) = A(face) within 2 %",
    "written_in": "docs/foundations/prereg/FD_C05_cad_meshes.md",
    "assumptions": [
-    "gmsh with its OpenCASCADE kernel is installed",
-    "the geometry of the file is sound"
+    "kernel_of_gmsh",
+    "sound_geometry"
    ],
    "code": [
     "toporlogy.fem.mesh.cad:cad_mesh",
@@ -3976,9 +3995,9 @@
    "equation": "Theta = projection of det F in each cell; W(F_bar) with F_bar = (Theta / det F)^(1/3) F; forces and tangent derived from that energy",
    "written_in": "docs/foundations/prereg/FD_M03_rubber.md",
    "assumptions": [
-    "an isotropic law, or one that keeps its volume while it flows",
-    "straight or slightly curved cells",
-    "not T3, T4, T6 and T10: an analysis file takes T7 and T11 instead of the last two"
+    "isotropic_or_volume_keeping",
+    "slightly_curved_cells",
+    "not_the_plain_triangles"
    ],
    "code": [
     "toporlogy.fem.mesh.kernels:mean_volume",
@@ -4065,9 +4084,11 @@
    "not_shown": "A measured piece of rubber. Bodies of revolution at large strains, shells, softening after the first stretch, tearing.",
    "sources": [],
    "gaps": [],
-   "state": "grounded",
-   "label": "VERIFIED in its scope",
-   "reasons": []
+   "state": "stale",
+   "label": "NOT VERIFIED",
+   "reasons": [
+    "toporlogy.fem.mesh.kernels is not the code of the confirmed run"
+   ]
   }
  ]
 }

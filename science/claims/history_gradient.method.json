@@ -103,21 +103,27 @@
  "citations": [],
  "conditions": [
   {
-   "id": "A.history_gradient_1",
+   "id": "A.small_strains",
    "kind": "analytic",
-   "description": "small strains, quasi-static",
+   "description": "Strains are small against one, so their elastic, plastic, thermal and creep parts add up. Otherwise: The parts multiply instead; the shape of the cells changes the stress. Laws for large strains are needed.",
    "checker": null
   },
   {
-   "id": "A.history_gradient_2",
+   "id": "A.quasi_static",
    "kind": "analytic",
-   "description": "the law has a derivative of its update",
+   "description": "The loads grow so slowly that inertia does not matter. Otherwise: A load that comes at once moves a part with one mode twice as far; one that grows during the time t_r exceeds the static answer by at most 1/(pi f t_r) of it, f being the natural frequency.",
    "checker": null
   },
   {
-   "id": "A.history_gradient_3",
-   "kind": "analytic",
-   "description": "no point of the path at a switch; the points next to one are counted",
+   "id": "A.consistent_tangent",
+   "kind": "intended_use",
+   "description": "The law of the material returns the derivative of its own update. Otherwise: Newton's method converges slowly or not at all, and gradients are wrong; a check of the tangent finds it.",
+   "checker": null
+  },
+  {
+   "id": "A.away_from_switches",
+   "kind": "intended_use",
+   "description": "No point of the path lies at a switch between two branches of the law; the points next to one are counted. Otherwise: At a switch there is no derivative, only one on each side.",
    "checker": null
   }
  ],

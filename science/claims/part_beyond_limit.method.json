@@ -81,15 +81,15 @@
  ],
  "conditions": [
   {
-   "id": "A.part_beyond_limit_1",
-   "kind": "analytic",
-   "description": "the load that is found grows as a whole",
+   "id": "A.one_load_factor",
+   "kind": "intended_use",
+   "description": "The load that is looked for grows as a whole, by one factor. Otherwise: Loads that grow one after the other can lead to another path and to another limit.",
    "checker": null
   },
   {
-   "id": "A.part_beyond_limit_2",
+   "id": "A.at_rest_on_the_path",
    "kind": "analytic",
-   "description": "rest: a part under a dead load jumps, it does not follow the path",
+   "description": "The part is at rest at every point of its path. Otherwise: Beyond its largest load a part under a dead load does not follow the path, it jumps.",
    "checker": null
   }
  ],

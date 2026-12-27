@@ -8,11 +8,11 @@ Son onaylı koşu: date 2026-12-27, python 3.11.18, system Linux, numpy 1.26.4, 
 |:---|:---|:---|:---|
 | [`mesh_elements`](#mesh_elements) | VERIFIED in its scope | 1.7e-14; 1.902 | external_solver, mms |
 | [`linear_buckling`](#linear_buckling) | VERIFIED in its scope | 1.007; 0.9975 | analytic |
-| [`part_stability`](#part_stability) | VERIFIED in its scope | 0.19 %; 0.09 %; 1e-13; 3.3e-7; 0 and 1 | analytic, external_solver, internal_oracle |
-| [`part_beyond_limit`](#part_beyond_limit) | VERIFIED in its scope | 1.1 %; 2.2e-12; 0.9 %; 0.99999; 3.7e-7 | analytic, external_solver |
+| [`part_stability`](#part_stability) | NOT VERIFIED | 0.19 %; 0.09 %; 1e-13; 3.3e-7; 0 and 1 | analytic, external_solver, internal_oracle |
+| [`part_beyond_limit`](#part_beyond_limit) | NOT VERIFIED | 1.1 %; 2.2e-12; 0.9 %; 0.99999; 3.7e-7 | analytic, external_solver |
 | [`mean_stress`](#mean_stress) | VERIFIED in its scope | 0.17 %; 0.54 %; 1.378; 0.26 % | analytic |
-| [`history_newton`](#history_newton) | VERIFIED in its scope | 1.5e-9; 2.4e-10; 9e-13; 2.9e-12 | internal_oracle, gradient, analytic |
-| [`mesh_factorisation`](#mesh_factorisation) | VERIFIED in its scope | 5.4e-13; 5.0e-14; 1.7e-14 | external_solver, internal_oracle |
+| [`history_newton`](#history_newton) | NOT VERIFIED | 1.5e-9; 2.4e-10; 9e-13; 2.9e-12 | internal_oracle, gradient, analytic |
+| [`mesh_factorisation`](#mesh_factorisation) | NOT VERIFIED | 5.4e-13; 5.0e-14; 1.7e-14 | external_solver, internal_oracle |
 | [`chaboche_update`](#chaboche_update) | VERIFIED in its scope | 3.2e-13; 5.6e-9 | external_solver, gradient |
 | [`finite_j2`](#finite_j2) | VERIFIED in its scope | 2.2e-13; 1.1e-12; 3.9e-9; 1.6e-12 | analytic, gradient |
 | [`ellipticity_limits`](#ellipticity_limits) | VERIFIED in its scope | 4.7e-7; 3.6e-7; 2.109 | analytic, published |
@@ -47,20 +47,20 @@ Son onaylı koşu: date 2026-12-27, python 3.11.18, system Linux, numpy 1.26.4, 
 | [`cells_designed_where_the_gap_is_narrowest`](#cells_designed_where_the_gap_is_narrowest) | VERIFIED in its scope | 1.6e-5; 3.9 %; 0.0295 | gradient, internal_oracle |
 | [`response_of_a_part`](#response_of_a_part) | VERIFIED in its scope | 3.99; 52 of 52; 1.9 %; 1.8 %; 11 % | analytic, internal_oracle |
 | [`imperfection_sensitivity`](#imperfection_sensitivity) | VERIFIED in its scope | 9.4e-7; 1.00003; 9.2e-9; 6.6e-4 | analytic, gradient, internal_oracle |
-| [`part_analysis`](#part_analysis) | VERIFIED in its scope | 1e-5; 5.6e-8; 6e-14; 1e-9; 0.96 | external_solver, analytic, internal_oracle |
+| [`part_analysis`](#part_analysis) | NOT VERIFIED | 1e-5; 5.6e-8; 6e-14; 1e-9; 0.96 | external_solver, analytic, internal_oracle |
 | [`estimated_error`](#estimated_error) | VERIFIED in its scope | 0.97; 1.0; 2.997 | analytic |
 | [`large_models`](#large_models) | VERIFIED in its scope | 1e-11; 2e-11; 18; 8.0e-15; 3.0e-14 | external_solver, internal_oracle |
 | [`directional_yield`](#directional_yield) | VERIFIED in its scope | 1.2e-11; 0.9984; 5.3e-16 | analytic, internal_oracle |
 | [`material_calibration`](#material_calibration) | VERIFIED in its scope | 1.1e-04; 3.14; 3.1e-10; 4; 1e-7 | analytic, internal_oracle |
 | [`drawn_meshes`](#drawn_meshes) | VERIFIED in its scope | 28; 2.02; 5.007; 3.03 | analytic |
 | [`filled_solids`](#filled_solids) | VERIFIED in its scope | 9.32; 0.2; 98.5 | analytic |
-| [`public_benchmarks`](#public_benchmarks) | VERIFIED in its scope | 92.61; 44.618; 92.658 | published, external_solver |
+| [`public_benchmarks`](#public_benchmarks) | NOT VERIFIED | 92.61; 44.618; 92.658 | published, external_solver |
 | [`heat_in_parts`](#heat_in_parts) | VERIFIED in its scope | 18.2536; 2.09; 0.2; 2.5e-7 | analytic, external_solver |
 | [`heat_in_time`](#heat_in_time) | VERIFIED in its scope | 8.8e-8; 0.27; 1.99; 0.13; 4.4e-16; 0.16 | analytic, internal_oracle, external_solver |
-| [`thermal_stress`](#thermal_stress) | VERIFIED in its scope | 8.3e-13; 0.34; 0.30; 0.016; 2.00 | analytic, external_solver |
-| [`part_life`](#part_life) | VERIFIED in its scope | 0; 0; 2.3e-13; 5.6e-6; 0.9895 | external_solver, internal_oracle, analytic |
+| [`thermal_stress`](#thermal_stress) | NOT VERIFIED | 8.3e-13; 0.34; 0.30; 0.016; 2.00 | analytic, external_solver |
+| [`part_life`](#part_life) | NOT VERIFIED | 0; 0; 2.3e-13; 5.6e-6; 0.9895 | external_solver, internal_oracle, analytic |
 | [`cad_meshes`](#cad_meshes) | VERIFIED in its scope | 1.2e-4; 0.98; 0.166 | analytic, internal_oracle |
-| [`nearly_incompressible`](#nearly_incompressible) | VERIFIED in its scope | 2.2e-14; 0.62; 0.301; 2.1e-15; 0.76 | external_solver, analytic, gradient, internal_oracle |
+| [`nearly_incompressible`](#nearly_incompressible) | NOT VERIFIED | 2.2e-14; 0.62; 0.301; 2.1e-15; 0.76 | external_solver, analytic, gradient, internal_oracle |
 
 ## mesh_elements
 
@@ -70,7 +70,7 @@ The displacement elements of the general mesh have the stiffness, the loads and 
 
 - **Denklem:** find u with integral(eps(v) : D : eps(u)) = integral(v . b); error of order k + 1 in the displacement and k in energy (`docs/olcumler/fem_genel_onkayit.md`)
 - **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı
-- **Kabuller:** small strains, linear elasticity; straight edges; corners moved by up to 0.2 of a cell
+- **Kabuller:** The part moves so little that equilibrium can be written for its shape as drawn. (`small_displacements`) The material is linear elastic. (`linear_elastic`) The cells have straight edges and corners moved by at most a fifth of their size. (`nearly_regular_cells`)
 - **Kod:** `toporlogy.fem.mesh.problem:ElasticProblem`, `toporlogy.fem.mesh.reference:get`, `toporlogy.fem.mesh.assembly`
 - **Gösterildiği yer:** Q4, Q9, T3, T6, H8, T4, T10 with a smooth solution
 - **Göstermediği:** The rates of the solid elements are in the slow suite; T4 and T10 missed their registered limit on the coarse series and met it one refinement later. Elements of low order lock in bending and near incompressibility.
@@ -87,8 +87,8 @@ The lowest eigenvalue of the linear buckling analysis converges to Euler's load 
 **VERIFIED in its scope** (`grounded`)
 
 - **Denklem:** (K - lambda G(sigma)) phi = 0; P = pi^2 E I / (4 L^2) for a clamped-free column (`src/toporlogy/fem/buckling.py`)
-- **Kaynak:** R. D. Cook, D. S. Malkus, M. E. Plesha, R. J. Witt (2002), no record; F. Ferrari, O. Sigmund (2019), no record
-- **Kabuller:** linear elastic prebuckling state; perfect geometry and loads
+- **Kaynak:** R. D. Cook, D. S. Malkus, M. E. Plesha, R. J. Witt (2002), no record; F. Ferrari, O. Sigmund (2019), not read
+- **Kabuller:** The part is linear elastic, and moves little, before it buckles. (`straight_before_it_buckles`) The part has exactly the shape of the drawing, and the loads act exactly where the file puts them. (`perfect_shape`)
 - **Kod:** `toporlogy.fem.buckling:LinearBuckling`
 - **Gösterildiği yer:** slenderness 40 (2-D) and a square section (3-D), regular grids
 - **Göstermediği:** The eigenvalue is not the load at which a real part collapses: imperfections, plasticity and the path after buckling are not in it.
@@ -102,11 +102,11 @@ The lowest eigenvalue of the linear buckling analysis converges to Euler's load 
 
 A part on a general mesh buckles at the factors of closed forms and of another finite element code with the same cells; pressures that turn with their faces and arms of loads beside the part are taken in.
 
-**VERIFIED in its scope** (`grounded`)
+**NOT VERIFIED** (`stale`): toporlogy.fem.mesh.stability is not the code of the confirmed run
 
 - **Denklem:** (K + G(held) + lambda G(case)) phi = 0, G = integral(grad phi sigma grad phi) - (change of the loads); (K + G) phi = omega^2 M phi (`docs/foundations/prereg/FD_T05_stability.md`)
 - **Kaynak:** R. D. Cook, D. S. Malkus, M. E. Plesha, R. J. Witt (2002), no record
-- **Kabuller:** linear elastic, straight and at rest before it buckles; pressures keep the value of their place
+- **Kabuller:** The part is linear elastic, and moves little, before it buckles. (`straight_before_it_buckles`) A pressure keeps the value of the place where its face was drawn. (`pressure_of_its_place`)
 - **Kod:** `toporlogy.fem.mesh.stability`, `toporlogy.fem.buckling:largest_inverse_factors`, `toporlogy.fem.mesh.history:follower_loads`
 - **Gösterildiği yer:** columns, a plate, rings, a narrow beam that moves sideways, a turning strip; plane and space
 - **Göstermediği:** Not the load at which a real part collapses: it is crooked and yields. No flutter, no waves around a body of revolution, no other phase from sector to sector. CalculiX gives twice our factors for its plane cell of four nodes; a slab of the same cells agrees.
@@ -123,11 +123,11 @@ A part on a general mesh buckles at the factors of closed forms and of another f
 
 A part on a general mesh is followed over its limit load and down behind it: the points of the path are those of closed forms, and of another finite element code when the same displacement is given.
 
-**VERIFIED in its scope** (`grounded`)
+**NOT VERIFIED** (`stale`): toporlogy.solvers.continuation is not the code of the confirmed run
 
 - **Denklem:** f_int(u) - f_held - lambda f(u) = 0 with |du| = ds; limit load: d lambda / ds = 0 (`docs/foundations/prereg/FD_S04_beyond.md`)
 - **Kaynak:** R. D. Cook, D. S. Malkus, M. E. Plesha, R. J. Witt (2002), no record
-- **Kabuller:** the load that is found grows as a whole; rest: a part under a dead load jumps, it does not follow the path
+- **Kabuller:** The load that is looked for grows as a whole, by one factor. (`one_load_factor`) The part is at rest at every point of its path. (`at_rest_on_the_path`)
 - **Kod:** `toporlogy.fem.mesh.history:HistoryProblem`, `toporlogy.fem.mesh.part_history:PartHistory`, `toporlogy.solvers.continuation:arc_length`
 - **Gösterildiği yer:** arches, a bar, a tube, a rubber sphere; plane and space; dead loads and one pressure that follows
 - **Göstermediği:** Not which path a real part takes where two of them part: that is named and not followed. Nothing about the motion after a snap, and nothing about a shell beside a measured collapse load.
@@ -148,7 +148,7 @@ Sharp corners of a part, where no stress is finite, are found from its cells, an
 
 - **Denklem:** mean = integral(sigma dV) / V over |x - x0| < d; at a corner sigma ~ r^(q - 1) with sin(q w) = -q sin(w) (`docs/foundations/prereg/FD_F02_notches.md`)
 - **Kaynak:** R. D. Cook, D. S. Malkus, M. E. Plesha, R. J. Witt (2002), no record
-- **Kabuller:** free faces at the corner, or a plane of symmetry beside it; one material within the distance
+- **Kabuller:** The faces at a corner are free, or a plane of symmetry lies beside it. (`free_faces_at_the_corner`) One material fills the distance over which the stress is averaged. (`one_material_within_the_distance`)
 - **Kod:** `toporlogy.fem.mesh.notches`
 - **Gösterildiği yer:** a round hole, a corner of 270 degrees, bending; plane, and one linear field in space
 - **Göstermediği:** Not which distance belongs to a material or a kind of failure: the user gives it. Corners between two materials, ends of clamped faces and single forces are not found.
@@ -164,11 +164,11 @@ Sharp corners of a part, where no stress is finite, are found from its cells, an
 
 The step of the nonlinear history solver reaches equilibrium with a consistent tangent, and the state it finds does not depend on the start of the iteration.
 
-**VERIFIED in its scope** (`grounded`)
+**NOT VERIFIED** (`stale`): toporlogy.fem.mesh.kernels is not the code of the confirmed run
 
 - **Denklem:** r(u) = f_int(u, state) - f = 0, K = dr/du; correction K du = -r with a line search on the residual (`docs/foundations/prereg/SE3_history_newton.md`)
 - **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı
-- **Kabuller:** quasi-static; the material law returns its consistent tangent
+- **Kabuller:** The loads grow so slowly that inertia does not matter. (`quasi_static`) The law of the material returns the derivative of its own update. (`consistent_tangent`)
 - **Kod:** `toporlogy.fem.mesh.history:HistoryProblem`, `toporlogy.solvers.newton`, `toporlogy.fem.mesh.kernels`
 - **Gösterildiği yer:** small-strain and finite-strain laws on H8, T10, Q4, T6 and T3 meshes up to the peak of the load
 - **Göstermediği:** No path following past a limit load, no contact inside this step, no inertia.
@@ -184,11 +184,11 @@ The step of the nonlinear history solver reaches equilibrium with a consistent t
 
 The own factorisation with nested dissection returns the solution of SuperLU for symmetric and unsymmetric matrices of general meshes.
 
-**VERIFIED in its scope** (`grounded`)
+**NOT VERIFIED** (`stale`): toporlogy.fem.mesh.linear is not the code of the confirmed run
 
 - **Denklem:** P K P^T = L L^T, or L U with row exchanges inside a block; separators from the graph of the nodes (`docs/foundations/prereg/SE2_mesh_factorization.md`)
 - **Kaynak:** A. George (1973), not read: idea of the ordering
-- **Kabuller:** the pattern of the matrix is that of a mesh; exchanges inside a block are enough, otherwise SuperLU takes over
+- **Kabuller:** The matrix has the pattern of a mesh. (`pattern_of_a_mesh`) Exchanges of rows inside a block are enough. (`pivots_inside_a_block`)
 - **Kod:** `toporlogy.solvers.supernodal`, `toporlogy.solvers.ordering:mesh_dissection`, `toporlogy.fem.mesh.linear:Factorization`
 - **Gösterildiği yer:** real float64 matrices of 2 000 to 250 000 unknowns, one process
 - **Göstermediği:** PARDISO was not at hand for a comparison. Speed is recorded in SE4_bench.md for bars; a compact body fills more.
@@ -206,8 +206,8 @@ The implicit update of the Chaboche law solves the backward Euler equations of t
 **VERIFIED in its scope** (`grounded`)
 
 - **Denklem:** X_i' = 2/3 C_i e_p' - gamma_i X_i p', R = Q (1 - exp(-b p)), |s - X|_vM = sigma_y + R (`docs/foundations/prereg/ASM_C1C2_cyclic_hill.md`)
-- **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı
-- **Kabuller:** small strains, additive split; the hardening rules are the textbook forms; no primary text was read; constant temperature
+- **Kaynak:** J.-L. Chaboche (1989), not read: form of the law; P. J. Armstrong, C. O. Frederick (1966), not read: recovery term
+- **Kabuller:** Strains are small against one, so their elastic, plastic, thermal and creep parts add up. (`small_strains`) The rules of hardening have the form that textbooks give. (`textbook_hardening`) The temperature does not change. (`constant_temperature`)
 - **Kod:** `toporlogy.core.cyclic_plasticity:Chaboche`
 - **Gösterildiği yer:** strains to 2 %, proportional and non-proportional paths, up to several backstresses
 - **Göstermediği:** No comparison with cyclic tests of a metal: ratcheting and mean-stress relaxation are not validated.
@@ -224,8 +224,8 @@ The finite-strain J2 update satisfies the multiplicative flow equations with the
 **VERIFIED in its scope** (`grounded`)
 
 - **Denklem:** F = F_e F_p, tau = dW/d(ln V_e), F_p(n+1) = exp(dp N) F_p(n), |dev tau|_vM = sigma_y(p) (`docs/foundations/prereg/ASM_F1_finite_j2.md`)
-- **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı
-- **Kabuller:** isotropic Hencky energy, no plastic spin; isotropic hardening; textbooks named in the record were not read
+- **Kaynak:** J. C. Simo (1992), not read: form of the update; J. C. Simo, T. J. R. Hughes (1998), not read: form of the update
+- **Kabuller:** The elastic energy is the quadratic, isotropic function of the logarithmic strain. (`hencky_energy`) Plastic flow has no spin of its own. (`no_plastic_spin`) Hardening forgets its direction: the yield surface grows and does not move. (`isotropic_hardening`)
 - **Kod:** `toporlogy.core.finite_plasticity:FiniteJ2Hencky`, `toporlogy.core.spectral`
 - **Gösterildiği yer:** material point and homogeneous patches, linear and Voce hardening
 - **Göstermediği:** No published finite-strain benchmark, no kinematic hardening, no localisation, no comparison with tests.
@@ -245,7 +245,7 @@ The stretch at which a hyperelastic law loses strong ellipticity is found where 
 
 - **Denklem:** min over |m| = |n| = 1 of (m x n) : dP/dF : (m x n) = 0; Ogden terms are polyconvex for alpha >= 3/2 or alpha <= -3 (`docs/foundations/prereg/SB2_validity.md`)
 - **Kaynak:** S. Hartmann, P. Neff (2003), parts read: Lemmas 2.2 and 2.4 as excerpts; J. M. Ball (1977), not read: as cited in arXiv 2612.12827
-- **Kabuller:** the energy is smooth; seven one-parameter deformations, not every deformation
+- **Kabuller:** The energy of the material is smooth. (`smooth_energy`) Seven families of deformation with one parameter stand for all. (`seven_deformations`)
 - **Kod:** `toporlogy.core.validity:ellipticity_range`, `toporlogy.core.hyperelastic`
 - **Gösterildiği yer:** stretches of 0.1 to 8, shear to 6
 - **Göstermediği:** Ellipticity is a property of the law. A part can buckle or a crack can grow long before it is lost.
@@ -263,8 +263,8 @@ The phase-field model of a crack dissipates the given fracture energy, and its r
 **VERIFIED in its scope** (`grounded`)
 
 - **Denklem:** integral(g(d) psi+ + psi- + Gc / c_w (w(d) / l + l |grad d|^2)), AT1: w = d, c_w = 8/3; AT2: w = d^2, c_w = 2 (`docs/foundations/prereg/ASM_P1_phase_field.md`)
-- **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı
-- **Kabuller:** small strains, linear elastic bulk; spectral split of the energy; damage never heals; sources named in the record were not read
+- **Kaynak:** C. Miehe, F. Welschinger, M. Hofacker (2010), not read: split of the energy
+- **Kabuller:** Strains are small against one, so their elastic, plastic, thermal and creep parts add up. (`small_strains`) The material is linear elastic. (`linear_elastic`) Only the tensile part of the energy, split by principal strains, drives the damage. (`spectral_split`) Damage never heals. (`no_healing`)
 - **Kod:** `toporlogy.fem.mesh.phase_field:PhaseFieldProblem`, `toporlogy.core.phase_field`
 - **Gösterildiği yer:** one-dimensional profiles, homogeneous bodies and a small plane problem on Q4, T3, H8 and T4
 - **Göstermediği:** No structural benchmark: neither a crack path nor a peak load of a notched part was compared with anything.
@@ -282,8 +282,8 @@ A cohesive layer reproduces linear elastic fracture mechanics while a delaminati
 **VERIFIED in its scope** (`grounded`)
 
 - **Denklem:** traction = (1 - d) K jump, area under the curve = G_Ic; load from G(a) = G_Ic (`docs/foundations/prereg/ASM_Z3c_dcb_separation.md`)
-- **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı
-- **Kabuller:** pure opening, plane strain; the crack stays in its layer; the bilinear law; its sources were not read
+- **Kaynak:** G. Alfano, M. A. Crisfield (2001), not read: form of the law
+- **Kabuller:** The crack opens and does not slide. (`pure_opening`) Nothing moves across the plane of the model (plane strain). (`plane_strain`) The crack stays in its layer. (`crack_in_its_layer`) The interface pulls with a force that grows and falls along two straight lines. (`bilinear_law`)
 - **Kod:** `toporlogy.fem.mesh.delamination`, `toporlogy.fem.mesh.interface`, `toporlogy.core.cohesive:CohesiveLaw`
 - **Gösterildiği yer:** one specimen, medium mesh
 - **Göstermediği:** No comparison with a tested specimen. The order of the peak loads under refinement is not settled (DCL05).
@@ -301,7 +301,7 @@ A straight cohesive crack with the fibre-breaking energy of the plies predicts t
 
 - **Denklem:** elastic strip, traction on the crack line falls linearly from the strength without a hole to zero; area = sum over plies of t_k cos(angle_k) G_fibre / h (`docs/foundations/prereg/SB5_measured_data.md`)
 - **Kaynak:** P. P. Camanho, P. Maimí, C. G. Dávila (2007), parts read: Tables 1, 2, 3, 5, 7, 8 and Section 2.2; M. R. Wisnom, S. R. Hallett and others (2010), parts read: Table 1, one row, and the description of the tests
-- **Kabuller:** one flat crack; plies do not separate or split; strength without a hole measured on the same laminate; energy of an inclined ply counted by the cosine (own argument)
+- **Kabuller:** The laminate fails along one flat crack; plies neither separate nor split. (`one_flat_crack`) The strength without a hole was measured on the same laminate. (`strength_of_the_same_laminate`) An inclined ply takes the energy of its fibres times the cosine of its angle. (`energy_by_the_cosine`)
 - **Kod:** `toporlogy.fem.mesh.open_hole:OpenHole`, `toporlogy.fem.mesh.open_hole:layup_toughness`
 - **Gösterildiği yer:** the laminate [45/90/-45/0]4s of thin plies in tension, width over diameter 5; on the first laminate, where the energy was chosen after the results were seen, the largest difference is 6.2 %
 - **Göstermediği:** Below 6 mm the prediction is too strong (9.5 % at 3.2 mm, a failed check). Thick plies, other lay-ups and compression were not tried.
@@ -320,7 +320,7 @@ The tensile strength of a second IM7/8552 laminate with holes of 3 to 25 mm foll
 
 - **Denklem:** m(r) = exp(A (1 - r)) / r for four damage modes of every ply, A = 2 l X^2 / (2 E G - l X^2): the energy G per crack area does not depend on the band l; height of the band X_t t / (2 S_L) (`docs/foundations/prereg/SD3_ply_damage.md`)
 - **Kaynak:** P. P. Camanho, P. Maimí, C. G. Dávila (2007), parts read: Tables 1, 2, 3, 5, 7, 8 and Section 2.2; M. R. Wisnom, S. R. Hallett and others (2010), parts read: Table 1, one row, and the description of the tests
-- **Kabuller:** plies stay together; thin plies; the crack of the laminate runs along a row of elements; the height of the band is a property of the plies (shear lag, own estimate), not of the mesh
+- **Kabuller:** Plies stay together, and are thin. (`plies_stay_together`) The crack of the laminate runs along a row of cells. (`crack_along_the_cells`) The height of the damaged band is a property of the plies, not of the mesh. (`height_of_the_band`)
 - **Kod:** `toporlogy.core.ply_damage:LaminateDamage`, `toporlogy.fem.mesh.laminate_damage:NotchedLaminate`
 - **Gösterildiği yer:** laminates of plies of 0.13 mm in tension
 - **Göstermediği:** On the first laminate two of five holes miss the registered limit of 10 % (+14.5 % at 2 mm, +10.2 % at 8 mm). Thick blocks of plies, compression and delamination around the hole were not tried.
@@ -339,7 +339,7 @@ With the toughness of the present mode ratio, a cohesive layer follows fracture 
 
 - **Denklem:** damage from the largest value of a threshold function of the present separation and mode ratio; toughness after Benzeggagh and Kenane (`docs/foundations/prereg/SD4_cohesive_mode_history.md`)
 - **Kaynak:** A. Turon, P. P. Camanho, J. Costa, C. G. Davila (2006), abstract only: form of the threshold; R. Krueger (2004), abstract only: closure formulas
-- **Kabuller:** plane strain; the crack stays in its layer; bilinear law
+- **Kabuller:** Nothing moves across the plane of the model (plane strain). (`plane_strain`) The crack stays in its layer. (`crack_in_its_layer`) The interface pulls with a force that grows and falls along two straight lines. (`bilinear_law`)
 - **Kod:** `toporlogy.core.cohesive:CohesiveLaw`, `toporlogy.fem.mesh.interface`, `toporlogy.fem.mesh.crack_closure`
 - **Gösterildiği yer:** one specimen at mode ratios of 0.35 to 0.80 (finer meshes and the other ratios are slow tests)
 - **Göstermediği:** No comparison with a tested specimen. The older rule, which keeps the toughness of the first damage, is still the default and was 54 % off in this test.
@@ -358,7 +358,7 @@ The layered shell converges to the closed forms of laminated plates, gives the s
 
 - **Denklem:** first-order shear theory; transverse shear strain interpolated from the middles of the edges; stresses between the plies from equilibrium, shear stiffness from their energy (`docs/foundations/prereg/SD1_laminated_shell.md`)
 - **Kaynak:** Y. Ko, P.-S. Lee, K.-J. Bathe (2017), abstract only: membrane strains of distorted elements; N. J. Pagano (1970), not read: values quoted by others; P. Krysl (2022), read: limits of the classic shell problems
-- **Kabuller:** linear elastic plies, small displacements; straight lines across the thickness stay straight
+- **Kabuller:** The material is linear elastic. (`linear_elastic`) The part moves so little that equilibrium can be written for its shape as drawn. (`small_displacements`) Straight lines across the thickness stay straight. (`straight_normals`)
 - **Kod:** `toporlogy.fem.laminated_shell:LaminatedShell`, `toporlogy.core.laminate_section:LaminateSection`
 - **Gösterildiği yer:** flat plates and curved shells, length over thickness 5 to 1000 for stresses, linear analysis
 - **Göstermediği:** No comparison with a tested panel. Interlaminar stresses are 4 to 7 % off on strongly distorted meshes. Two registered checks were missed and stay in the suite: a printed stress at a/h = 10 read on the wrong side of a ply, and the order of convergence of one buckling mode.
@@ -378,8 +378,8 @@ The search over stacking sequences ends with the best sequence of its set and a 
 **VERIFIED in its scope** (`grounded`)
 
 - **Denklem:** the lowest factor of buckling and the lowest squared frequency are concave in the stiffness, and the stiffness is linear in the choice of the plies: every linear cut bounds all sequences (`docs/foundations/prereg/SD6_laminate_optimization.md`)
-- **Kaynak:** R. Le Riche, R. T. Haftka (1993), no record: origin of the 64-ply problem
-- **Kabuller:** the requirement is a lowest eigenvalue; a finite set of angles, plies of one thickness
+- **Kaynak:** R. Le Riche, R. T. Haftka (1993), not read: origin of the 64-ply problem
+- **Kabuller:** The requirement is one on the lowest eigenvalue. (`lowest_eigenvalue_decides`) The angles come from a finite list, and all plies have one thickness. (`equal_plies`)
 - **Kod:** `toporlogy.optimization.stacking`, `toporlogy.core.lamination`, `toporlogy.optimization.whole_plies`
 - **Gösterildiği yer:** symmetric laminates of one zone, within the discrete model that is searched
 - **Göstermediği:** Strength has no cut: a sequence can only be rejected after it was computed. No plies that end inside the part. The bound says nothing about continuous thicknesses or steered fibres.
@@ -399,7 +399,7 @@ The energy that a thin delamination releases under compression stays below a bou
 
 - **Denklem:** released energy per area <= R = max over E >= 0 of (-N : E - 1/2 E : A : E); front of a straight blister: G <= 4/3 R (`docs/foundations/prereg/SD7b_composite_panel.md`)
 - **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı
-- **Kabuller:** rigid base, linear elastic plies; one loading
+- **Kabuller:** The base below the delamination is rigid. (`rigid_base`) The material is linear elastic. (`linear_elastic`) The part is loaded once and not unloaded. (`loaded_once`)
 - **Kod:** `toporlogy.core.sublaminate`
 - **Gösterildiği yer:** delaminations under the outer plies of a flat laminate or face, in compression
 - **Göstermediği:** For shapes other than the straight one, 4/3 R as a limit for the growth at the front is an estimate. No growth in shear under plies that stay flat, no repeated loads, no comparison with tests.
@@ -419,7 +419,7 @@ A shell that is not perfectly flat is followed under a growing load to the first
 
 - **Denklem:** nodes moved along a buckling mode; strains with the quadratic terms of the slopes; at every step no negative eigenvalue of the tangent at the new state and half way to it (`docs/foundations/prereg/SD11_imperfect_panel.md`)
 - **Kaynak:** R. V. Southwell (1932), not read: idea of the growing deflection
-- **Kabuller:** rotations below about ten degrees; elastic plies up to the first limit; shape of the imperfection from one mode, amplitude given by the user
+- **Kabuller:** Rotations stay below about ten degrees. (`moderate_rotations`) The material is linear elastic. (`linear_elastic`) The imperfection has the shape of one mode, and its size is given. (`one_shape_of_imperfection`)
 - **Kod:** `toporlogy.optimization.imperfect_panel`, `toporlogy.fem.shell_nonlinear`
 - **Gösterildiği yer:** strips, an arch, a sandwich panel and a quarter of a cylinder; dead loads
 - **Göstermediği:** No comparison with a tested panel, and no measured imperfection. The panel example reaches its first limit at 1.60 times the load, where the bifurcation factor is 3.06.
@@ -439,7 +439,7 @@ A few modes and the static answer of the others give the motion of a structure o
 
 - **Denklem:** u(w) = sum of Gamma_i phi_i h_i(w) a + (static answer of the modes left out) a (`docs/foundations/prereg/SD9_base_motion.md`)
 - **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı
-- **Kabuller:** linear; all supports move alike; one damping ratio for every mode
+- **Kabuller:** The motion is so small, and the damping such, that the response is proportional to the load. (`linear_vibration`) All supports have the same motion. (`supports_move_alike`) Every mode has the same damping ratio or loss factor. (`one_damping_for_all_modes`)
 - **Kod:** `toporlogy.fem.base_motion:BaseMotion`, `toporlogy.core.shock`
 - **Gösterildiği yer:** a panel with a lumped mass, shocks of 2 and 11 ms, frequencies up to half of the last mode taken
 - **Göstermediği:** No other program and no vibration test was compared. Damping is an input.
@@ -458,7 +458,7 @@ The LaRC04 criteria with linear shear are those of the source: uniaxial strength
 
 - **Denklem:** six expressions of Table 6; fracture plane from the maximum of the Mohr-Coulomb index over the angle (`docs/foundations/prereg/ASM_K1c_larc04.md`)
 - **Kaynak:** S. T. Pinho, C. G. Dávila, P. P. Camanho, L. Iannucci, P. Robinson (2005), parts read: Sections 3.1 to 4.2, Appendix, Table 6
-- **Kabuller:** linear shear response; transversely isotropic ply
+- **Kabuller:** A ply is linear in shear. (`linear_shear`) Across its fibres a ply is the same in all directions. (`transversely_isotropic_ply`)
 - **Kod:** `toporlogy.core.larc04:LaRC04LinearShear`
 - **Gösterildiği yer:** a ply under in-plane and three-dimensional stress
 - **Göstermediği:** The figures of the source were not compared; no failure envelope of a tested laminate was predicted.
@@ -477,7 +477,7 @@ The gradient of a compliance after creep includes the history of the creep strai
 
 - **Denklem:** dJ/dx of J(u(T)) with e_c' = A (q / s0)^n N integrated by backward Euler, by differentiating every step (`docs/foundations/prereg/CO_creep_topology.md`)
 - **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı
-- **Kabuller:** secondary creep, constant temperature; density scales stiffness and creep rate as documented in the module
+- **Kabuller:** Creep is in its second stage: its rate depends on stress and temperature only. (`secondary_creep`) The temperature does not change. (`constant_temperature`) Density scales the stiffness and the creep rate as the module says. (`density_scales_creep`)
 - **Kod:** `toporlogy.optimization.creep_topology:CreepStructure`
 - **Gösterildiği yer:** plane cantilever, ten steps, exponents 1 to 5
 - **Göstermediği:** A converged design is a local one. No creep test of a part was compared.
@@ -496,7 +496,7 @@ The gradient of any response of a load history on a general mesh is that of the 
 
 - **Denklem:** K_n(T) lambda_n = -(dJ/du_n + terms of the state at n), stepping backwards through the derivative of the update x_n = g(x_(n-1), eps_n, theta) (`docs/foundations/prereg/SC2_history_adjoint.md`)
 - **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı
-- **Kabuller:** small strains, quasi-static; the law has a derivative of its update; no point of the path at a switch; the points next to one are counted
+- **Kabuller:** Strains are small against one, so their elastic, plastic, thermal and creep parts add up. (`small_strains`) The loads grow so slowly that inertia does not matter. (`quasi_static`) The law of the material returns the derivative of its own update. (`consistent_tangent`) No point of the path lies at a switch between two branches of the law; the points next to one are counted. (`away_from_switches`)
 - **Kod:** `toporlogy.optimization.history_adjoint:SolvedHistory`, `toporlogy.core.update_derivative`, `toporlogy.core.regions`, `toporlogy.fem.mesh.history:HistoryProblem`
 - **Gösterildiği yer:** J2, Chaboche, Drucker-Prager, viscoelastic and creep laws on Q4, T6 and H8 meshes, up to twelve steps with a load that turns
 - **Göstermediği:** No adjoint of another program was compared, and no finite strain. One of eight Taylor series misses its registered order (1.76 instead of 1.8).
@@ -516,7 +516,7 @@ Stress of any criterion, linear buckling with a held load and natural frequencie
 
 - **Denklem:** f = sigma^T P sigma + q^T sigma; (K + K_s(preload) - lambda G) phi = 0; (K - omega^2 M) phi = 0; derivatives of the eigenvalues by the Rayleigh quotient (`docs/foundations/prereg/SC3_mesh_responses.md`)
 - **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı
-- **Kabuller:** linear elastic; eigenvalues: a cluster is taken whole by the aggregate
+- **Kabuller:** The material is linear elastic. (`linear_elastic`) Eigenvalues that lie together are taken together. (`whole_clusters`)
 - **Kod:** `toporlogy.optimization.mesh_responses`, `toporlogy.optimization.stress:RelaxedIndex`, `toporlogy.fem.buckling`, `toporlogy.fem.modal`
 - **Gösterildiği yer:** distorted plane and solid meshes; column and cantilever twenty times as long as high
 - **Göstermediği:** A linear buckling factor is not a collapse load. No other program was compared. The design runs show that the pieces work together, not that a design is the best one.
@@ -535,7 +535,7 @@ A gradient of a load history is refused when the path jumps inside a step, and o
 
 - **Denklem:** a jump needs a point with (sigma(eps_n) - sigma(eps_(n-1))) : (eps_n - eps_(n-1)) < 0; such a step is repeated in parts until its strain change shrinks with the part (`docs/foundations/prereg/SC4_events.md`)
 - **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı
-- **Kabuller:** small strains; a jump carries at least a quarter of the strain change of the softening points
+- **Kabuller:** Strains are small against one, so their elastic, plastic, thermal and creep parts add up. (`small_strains`) A jump carries at least a quarter of the change of strain of the points that soften. (`jump_large_enough`)
 - **Kod:** `toporlogy.optimization.events`, `toporlogy.optimization.history_adjoint:SolvedHistory`
 - **Gösterildiği yer:** a bar with a softening cell; six continuous paths of five laws
 - **Göstermediği:** Smaller jumps are not seen. The derivative through a jump itself is not available.
@@ -554,7 +554,7 @@ Mass, centre, inertia and principal axes of closed surfaces, meshes and designs 
 
 - **Denklem:** m = integral(rho); c = integral(rho x)/m; J = integral(rho (|r|^2 1 - r r^T)), r = x - c; J = R diag(I) R^T (`docs/foundations/prereg/DY1_mass_distribution.md`)
 - **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı
-- **Kabuller:** constant density in every element or body; flat faces of a closed surface
+- **Kabuller:** Every cell or body has one density. (`constant_density`) The body has a closed surface of flat faces. (`closed_flat_surface`)
 - **Kod:** `toporlogy.core.mass_properties`, `toporlogy.optimization.mass_responses`
 - **Gösterildiği yer:** polyhedra, point masses, seven element types, designs on grids and meshes
 - **Göstermediği:** The mass of a made part: weighing is not replaced. Products of inertia of thin coatings, liquids that move.
@@ -574,7 +574,7 @@ The free rotation of a rigid body is given in closed form, and the splitting int
 
 - **Denklem:** J dw/dt + w x J w = 0, dR/dt = R skew(w); elliptic functions; Montgomery's angle after one period (`docs/foundations/prereg/DY2_rigid_motion.md`)
 - **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı
-- **Kabuller:** rigid body; no torque, or a torque given as a function of time and attitude
+- **Kabuller:** The body does not deform. (`rigid_body`) No torque acts on the body, or one that is a known function of time and attitude. (`torque_known`)
 - **Kod:** `toporlogy.core.rigid_motion`
 - **Gösterildiği yer:** bodies with three different and with two equal moments, both senses of the spin
 - **Göstermediği:** Next to the separatrix the registered limit was missed: the time there cannot be resolved better than the data. No measured motion was compared.
@@ -593,7 +593,7 @@ A meshed body has the mass, momentum and angular momentum of the continuum, its 
 
 - **Denklem:** u = R a + v with R^T M v = 0; (K, M R; R^T M, 0)(v, a) = (f, ...); inertia relief f - M R (R^T M R)^-1 R^T f (`docs/foundations/prereg/DY3_body_motion.md`)
 - **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı
-- **Kabuller:** linear elasticity in the axes of the body; consistent mass
+- **Kabuller:** The body is linear elastic in axes that move with it. (`elastic_in_the_axes_of_the_body`) The mass matrix is the consistent one. (`consistent_mass`)
 - **Kod:** `toporlogy.fem.body_motion`, `toporlogy.fem.free_body`, `toporlogy.fem.base_motion`
 - **Gösterildiği yer:** grids, seven elements of meshes, flat shells; small deformations on a large motion
 - **Göstermediği:** Large deformations together with a large rotation. The effective mass of grid models was wrong before this work (+1.68 % on the coarsest mesh).
@@ -613,7 +613,7 @@ No natural mode below a frequency is missed, repeated ones included, and every c
 
 - **Denklem:** number of negative pivots of K - s M = number of eigenvalues below s; |lambda - theta| <= rho^2/(g - rho) (`docs/foundations/prereg/DY4_eigen_count.md`)
 - **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı
-- **Kabuller:** K symmetric, M positive definite or semidefinite; shifts that are not eigenvalues
+- **Kabuller:** The stiffness is symmetric and positive definite after the supports are taken out, the mass at least semidefinite. (`symmetric_positive`) The shift of the count is no eigenvalue. (`shift_beside_the_spectrum`)
 - **Kod:** `toporlogy.solvers.eigen_count`, `toporlogy.fem.modal_analysis`
 - **Gösterildiği yer:** grids, meshes and shells of up to some ten thousand unknowns
 - **Göstermediği:** The frequencies of the continuum: the count is one of the discrete model. The target values of FV32 were read in the manual of another program, not in the NAFEMS report.
@@ -632,7 +632,7 @@ The largest vibration in a band of frequencies is enclosed between two bounds, a
 
 - **Denklem:** H(w) = c^T (K(iw) - w^2 M)^-1 b; a bound of |H| over an interval from its poles; intervals are cut until the bounds meet (`docs/foundations/prereg/DY12_resonance.md`)
 - **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı
-- **Kabuller:** linear, damped; every mode below a counted limit is known
+- **Kabuller:** The motion is so small, and the damping such, that the response is proportional to the load. (`linear_vibration`) All modes below a limit are known, and were counted. (`modes_counted`)
 - **Kod:** `toporlogy.fem.resonance`, `toporlogy.fem.frequency_response`, `toporlogy.solvers.enclosure`, `toporlogy.solvers.dynamic_stiffness`
 - **Gösterildiği yer:** viscous, structural and viscoelastic damping; displacement, velocity, acceleration, moving base
 - **Göstermediği:** Damping itself is an input. No measured frequency response was compared: a prediction for a published impact test is registered and not yet evaluated.
@@ -651,7 +651,7 @@ The design responses for a band of frequencies have exact derivatives, also wher
 
 - **Denklem:** value = (sum over the peaks of |H|^p)^(1/p); the peaks from a reduced model whose error is bounded (`docs/foundations/prereg/DY14_band_design.md`)
 - **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı
-- **Kabuller:** linear, damped; a peak is followed as long as it is a peak
+- **Kabuller:** The motion is so small, and the damping such, that the response is proportional to the load. (`linear_vibration`) The peak that is followed stays a peak. (`peak_exists`)
 - **Kod:** `toporlogy.optimization.band`, `toporlogy.solvers.reduced_response`
 - **Gösterildiği yer:** plane cantilevers on grids
 - **Göstermediği:** One example for the second half of the statement; it depends on the band. Local optima are not excluded.
@@ -670,7 +670,7 @@ The time integrators have the order, the damping and the stability limit of thei
 
 - **Denklem:** M a + C v + K u = f; generalised alpha, Newmark, central differences; G(rho) of one step in closed form (`docs/foundations/prereg/DY15_transient.md`)
 - **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı
-- **Kabuller:** linear; constant step in the statements about the order
+- **Kabuller:** The motion is so small, and the damping such, that the response is proportional to the load. (`linear_vibration`) The time step is constant where an order is stated. (`constant_step`)
 - **Kod:** `toporlogy.solvers.time_schemes`, `toporlogy.fem.transient`
 - **Gösterildiği yer:** grids, meshes, shells; viscoelastic materials with internal variables
 - **Göstermediği:** Nonlinear motions, contact, plasticity. With its own choice of steps the integrator missed the registered limit (1.1 % where 0.5 % was asked for).
@@ -689,7 +689,7 @@ The stresses of a structure that is shaken along several axes at once, with spec
 
 - **Denklem:** S_u = H S_ff H^H; covariance = integral(Re S); rate of the largest von Mises stress as an integral over a sphere (`docs/foundations/prereg/DY16_multi_axis_random.md`)
 - **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı
-- **Kabuller:** Gaussian and stationary; linear
+- **Kabuller:** The random loads are Gaussian and stationary. (`gaussian_and_stationary`) The motion is so small, and the damping such, that the response is proportional to the load. (`linear_vibration`)
 - **Kod:** `toporlogy.core.cross_spectra`, `toporlogy.core.stress_peaks`, `toporlogy.fem.multi_axis_random`
 - **Gösterildiği yer:** forces, a base with three motions, supports that move apart
 - **Göstermediği:** Crossings that come in clusters at a narrow resonance; loads that are not Gaussian apart from the two corrections; a measured flight or test.
@@ -708,7 +708,7 @@ Whirl frequencies, critical speeds and the onset of instability of turning meshe
 
 - **Denklem:** M x'' + (C + 2 W G) x' + (K + K_s(W^2) - W^2 M_c) x = f, W the rate; det = 0 at a critical speed (`docs/foundations/prereg/DY17_rotating.md`)
 - **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı
-- **Kabuller:** constant rate; small motion about the steady state
+- **Kabuller:** The structure turns at a constant rate. (`constant_rate`) The motion about the steady state is small. (`small_motion`)
 - **Kod:** `toporlogy.fem.rotating`, `toporlogy.solvers.gyroscopic`
 - **Gösterildiği yer:** solids on grids and meshes; round and unround rotors; isotropic and orthotropic bearings; a free body
 - **Göstermediği:** Shells, fluid films, parts that turn at different rates, a measured rotor.
@@ -728,7 +728,7 @@ Periodic motions of nonlinear structures are followed through folds with their s
 
 - **Denklem:** M q'' + C q' + K q + f(q) = F(t), q a Fourier series; Floquet multipliers; f from 1/2 E(q):D:E(q) on the modes and their static derivatives (`docs/foundations/prereg/DY18_nonlinear_vibration.md`)
 - **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı
-- **Kabuller:** St. Venant-Kirchhoff material: large rotations, small strains; periodic loads
+- **Kabuller:** Rotations may be large, strains are small (material of St. Venant and Kirchhoff). (`large_rotations_small_strains`) The loads repeat with one period, and the response does so, too. (`periodic_loads`)
 - **Kod:** `toporlogy.solvers.periodic`, `toporlogy.solvers.sudden_load`, `toporlogy.fem.cubic_model`
 - **Gösterildiği yer:** oscillators, plane solids as thin beams and arches
 - **Göstermediği:** Contact, plasticity, shells and plates; a measured backbone curve. With a softening spring 15 harmonics missed the registered 1e-9 and 21 met it.
@@ -747,7 +747,7 @@ The critical plane and the equivalent amplitudes of stresses whose components ar
 
 - **Denklem:** amplitude = radius of the smallest circle around the path of the shear stress; damage D = sum n/N = index^k (`docs/foundations/prereg/DY19_fatigue.md`)
 - **Kaynak:** W. N. Findley (1959), not read; B. Crossland (1956), not read; D. Benasciutti, R. Tovo (2005), not read
-- **Kabuller:** high-cycle fatigue, elastic stresses; blocks of proportional loading in the design response
+- **Kabuller:** The stresses of the cycles are elastic: fatigue of many cycles. (`elastic_cycles`) In a block of loads all stresses grow together. (`proportional_blocks`)
 - **Kod:** `toporlogy.core.critical_plane`, `toporlogy.core.spectral_fatigue`, `toporlogy.optimization.fatigue`
 - **Gösterildiği yer:** Findley, Crossland, Sines, Dang Van; Gaussian stresses with one or two peaks and a flat band
 - **Göstermediği:** Any measured life. The formulas for wide bands give too little damage for two peaks, by up to a quarter; two registered limits were missed for this reason and stand as expected failures.
@@ -766,7 +766,7 @@ The bands of a periodic cell are complete, and a gap between two of them is prov
 
 - **Denklem:** T(phi)^H (K - w^2 M) T(phi) p = 0; w_n^2 < s and w_(n+1)^2 > s in a box of phases by first-order parts taken exactly and bounded second-order ones (`docs/foundations/prereg/DY20_periodic_waves.md`)
 - **Kaynak:** F. Bloch (1929), not read; O. Sigmund, J. S. Jensen (2003), not read
-- **Kabuller:** linear, without losses; the discrete cell
+- **Kabuller:** The motion is so small, and the damping such, that the response is proportional to the load. (`linear_vibration`) Waves lose no energy. (`no_losses`) The statement is about the cell with its mesh. (`discrete_cell`)
 - **Kod:** `toporlogy.fem.bloch`, `toporlogy.solvers.hermitian_modes`, `toporlogy.optimization.band_gap`
 - **Gösterildiği yer:** square cells of 64 to 1024 elements in the plane, two materials or holes
 - **Göstermediği:** A measured gap. A proof in space takes thousands of solutions; one was made. The two cells for which the edges mislead were searched for.
@@ -786,7 +786,7 @@ The gap between two bands of a periodic medium made of pixels is enclosed for th
 
 - **Denklem:** Z(moments of u) <= a(u, u) - s b(u, u) on every pixel: no more waves below sqrt(s) than negative eigenvalues of the sum of the Z; conforming elements count from the other side (`research/01_certified_band_gaps/THEORY.md`)
 - **Kaynak:** V. Hoang, M. Plum, C. Wieners (2009), parts read; C. Carstensen, A. Ern, S. Puttkammer (2021), abstract only
-- **Kabuller:** linear, without losses; constant materials in every pixel or voxel, or holes
+- **Kabuller:** The motion is so small, and the damping such, that the response is proportional to the load. (`linear_vibration`) Waves lose no energy. (`no_losses`) The material is constant in every pixel or voxel, or there is a hole. (`constant_in_every_pixel`)
 - **Kod:** `toporlogy.fem.pixel_medium`, `toporlogy.solvers.phase_cover`
 - **Gösterildiği yer:** two materials or holes, square and skew cells, cells of up to 1024 pixels and 216 voxels
 - **Göstermediği:** Rounding errors beyond the margins: no interval arithmetic. Nothing about priority: a certified gap in three dimensions was published before (research/01_certified_band_gaps/PRIOR_ART.md). With corners the bounds close slowly.
@@ -807,7 +807,7 @@ The design response for a band gap can be taken at the wave vectors where the ba
 
 - **Denklem:** gap(x) = min over phi, psi of 2(w_(n+1)(psi) - w_n(phi))/(w_(n+1)(psi) + w_n(phi)); its derivative is that at the minimisers (Danskin) (`docs/foundations/prereg/RB2_critical_phases.md`)
 - **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı
-- **Kabuller:** linear, without losses; extrema of the bands that the grid of 8 x 8 phases leads to
+- **Kabuller:** The motion is so small, and the damping such, that the response is proportional to the load. (`linear_vibration`) Waves lose no energy. (`no_losses`) The extrema of the bands are those that the grid of 8 x 8 phases leads to. (`extrema_seen_by_the_grid`)
 - **Kod:** `toporlogy.optimization.band_gap`, `toporlogy.fem.pixel_medium`, `toporlogy.solvers.phase_cover`
 - **Gösterildiği yer:** square cells of 8 x 8 to 16 x 16 pixels, two materials
 - **Göstermediği:** The search is a heuristic; the proof comes at the end (gap_of_a_medium_of_pixels). That such designs are better, and not only more honest, is a matter of statistics: research/01_certified_band_gaps/RESULTS.md, E4.
@@ -826,7 +826,7 @@ The natural frequencies of a part made of pixels and its largest response in a b
 
 - **Denklem:** f_c'(K_c - s M_c)^-1 f_c <= sum f_j^2 / (l_j - s) <= f_b'(K_b - s M_b)^-1 f_b where both count the same frequencies below s; a whole band by a linear programme over the f_j^2 (`research/02_certified_peaks/THEORY.md`)
 - **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı
-- **Kabuller:** linear; one loss factor or damping ratio for all modes; supports and loads on whole sides of pixels
+- **Kabuller:** The motion is so small, and the damping such, that the response is proportional to the load. (`linear_vibration`) Every mode has the same damping ratio or loss factor. (`one_damping_for_all_modes`) Supports and loads cover whole sides of pixels. (`whole_sides_of_pixels`)
 - **Kod:** `toporlogy.fem.pixel_structure`, `toporlogy.fem.pixel_response`, `toporlogy.solvers.moment_bounds`
 - **Gösterildiği yer:** rods, cantilevers, plates with holes, a sandwich, a bar in space; up to three resonances in a band
 - **Göstermediği:** Damping that differs between materials, carried masses, the motion of a single point. No measured response was compared. The literature was not searched for the two theorems.
@@ -847,7 +847,7 @@ What an elastic structure carries beyond its critical load and with an imperfect
 
 - **Denklem:** energy to degree four in the critical modes and the load; [K -f; c' 0](du/ds; dl/ds) = (0; 1); at dl/ds = 0: dl = phi' dr / phi' f (`docs/foundations/prereg/DY21_imperfections.md`)
 - **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı
-- **Kabuller:** St. Venant-Kirchhoff material: large rotations, small strains; dead loads; stress-free deviations
+- **Kabuller:** Rotations may be large, strains are small (material of St. Venant and Kirchhoff). (`large_rotations_small_strains`) Loads keep their size and direction while the part moves. (`dead_loads`) The deviation of the shape was there before any stress. (`stress_free_deviation`)
 - **Kod:** `toporlogy.fem.koiter`, `toporlogy.fem.imperfect`, `toporlogy.fem.cubic_model`
 - **Gösterildiği yer:** plane columns, arches and frames of slenderness 16 to 100, a square column in space
 - **Göstermediği:** Shells, plasticity, residual stresses, a measured structure or shape. The first maximum of a path is not proven to be the lowest load, nor the worst deviation the worst of all.
@@ -863,11 +863,11 @@ What an elastic structure carries beyond its critical load and with an imperfect
 
 A part on a general mesh, with supports, ties between meshes that do not fit, weight, pressure and temperature, has the displacements and reactions of another finite element code on the same mesh.
 
-**VERIFIED in its scope** (`grounded`)
+**NOT VERIFIED** (`stale`): toporlogy.fem.mesh.mortar is not the code of the confirmed run
 
 - **Denklem:** K u = f with C u = d; tie: integral(m (u_a - u_b)) = 0 for dual multipliers m; f from faces, volume and D alpha dT (`docs/foundations/prereg/GA4_boundary_conditions.md`)
 - **Kaynak:** B. I. Wohlmuth (2000), not read
-- **Kabuller:** linear elasticity, small displacements; loads that do not follow the part
+- **Kabuller:** The material is linear elastic. (`linear_elastic`) The part moves so little that equilibrium can be written for its shape as drawn. (`small_displacements`) Loads keep their size and direction while the part moves. (`dead_loads`)
 - **Kod:** `toporlogy.fem.mesh.model:ElasticModel`, `toporlogy.fem.mesh.mortar`, `toporlogy.fem.mesh.files`
 - **Gösterildiği yer:** T3, T6, Q4, Q9, T4, T10, H8
 - **Göstermediği:** Contact, plasticity, buckling. The edge of a tie that ends inside cells is known to one facet. The centrifugal load differs by 7e-4 because CalculiX integrates it with four points. A measured part.
@@ -888,7 +888,7 @@ The error that is estimated from the smooth stress follows the true error in ene
 
 - **Denklem:** estimate^2 = integral((s* - s_h) : D^-1 : (s* - s_h)), s* from polynomials fitted to patches of cells (`docs/foundations/prereg/GA5_error_and_adaptivity.md`)
 - **Kaynak:** O. C. Zienkiewicz, J. Z. Zhu (1992), not read; O. C. Zienkiewicz, J. Z. Zhu (1987), not read
-- **Kabuller:** linear elasticity; exact boundary, or curved cells on it
+- **Kabuller:** The material is linear elastic. (`linear_elastic`) The mesh has the exact boundary, or curved cells on it. (`exact_boundary`)
 - **Kod:** `toporlogy.fem.mesh.recovery:estimate_error`, `toporlogy.fem.mesh.recovery:adapt`, `toporlogy.fem.mesh.recovery:recover_stress`
 - **Gösterildiği yer:** plane T3, T6, Q4, Q9; solid T4 and T10 on two sizes; one layer of cells through a thin part: 0.64 to 1.02
 - **Göstermediği:** It is no bound. The error at a single point can be larger than the one in energy. For T3 and T6 the smooth stress missed the registered gain of half an order.
@@ -906,8 +906,8 @@ The multigrid solver for general meshes gives the displacements and frequencies 
 **VERIFIED in its scope** (`grounded`)
 
 - **Denklem:** conjugate gradients with smoothed aggregation on the rigid motions, quadratic cells over their linear ones (`docs/foundations/prereg/GA6_multigrid.md`)
-- **Kaynak:** P. Vaněk, J. Mandel, M. Brezina (1996), not read; A. V. Knyazev (2001), not read
-- **Kabuller:** symmetric positive definite after elimination of the constraints
+- **Kaynak:** P. Vaněk, J. Mandel, M. Brezina (1996), abstract only; A. V. Knyazev (2001), not read
+- **Kabuller:** The stiffness is symmetric and positive definite after the supports are taken out, the mass at least semidefinite. (`symmetric_positive`)
 - **Kod:** `toporlogy.solvers.amg`, `toporlogy.fem.mesh.iterative`, `toporlogy.fem.mesh.assembly`, `toporlogy.fem.mesh.matrix_free`
 - **Gösterildiği yer:** blocks, slender beams, plates, ties, bolts, cyclic sectors; up to 3 149 280 unknowns
 - **Göstermediği:** Thin walls with one layer of cells and nearly incompressible material need several times as many iterations. Times were measured on one shared machine only.
@@ -928,7 +928,7 @@ A part whose yield stress depends on the direction flows as Hill's law of 1948 s
 
 - **Denklem:** q^2 = F (s22 - s33)^2 + G (s33 - s11)^2 + H (s11 - s22)^2 + 2 L s23^2 + 2 M s13^2 + 2 N s12^2 in the axes of the material, flow along the normal of q = yield stress (`docs/foundations/prereg/FD_M02_directional_yield.md`)
 - **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı
-- **Kabuller:** small strains; a stiffness that is the same in all directions; hardening that forgets its direction
+- **Kabuller:** Strains are small against one, so their elastic, plastic, thermal and creep parts add up. (`small_strains`) The stiffness is the same in all directions. (`isotropic_stiffness`) Hardening forgets its direction: the yield surface grows and does not move. (`isotropic_hardening`)
 - **Kod:** `toporlogy.core.cyclic_plasticity:Hill48`, `toporlogy.core.cyclic_plasticity:hill48_from_ratios`, `toporlogy.core.cyclic_plasticity:hill48_from_yields`, `toporlogy.core.plane_stress:PlaneStress`
 - **Gösterildiği yer:** strips, a plate with a hole, a tube; r-values from 0.4 to 4
 - **Göstermediği:** Whether Hill's law describes a given metal: for printed IN625 it missed the yield stress between the measured directions by 23 MPa on average (SB5b). No other program was used for comparison.
@@ -947,7 +947,7 @@ toporlogy calibrate finds the numbers of a law from the tests of a material by w
 
 - **Denklem:** min over theta of the sum of ((law(theta) - stress) / scatter)^2; covariance (J^T J)^-1 with J the derivative of the answers of the law; bars from the rate equations, exactly between their points (`docs/foundations/prereg/FD_M07_calibration.md`)
 - **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı
-- **Kabuller:** the law is the right one and its scatter was stated; points that scatter independently; specimens in which the state is the same everywhere
+- **Kabuller:** The law is the right one for the material, and the scatter of the tests is the one that was stated. (`the_law_is_right`) The points of a test scatter independently of each other. (`independent_scatter`) Stress and strain are the same everywhere in a specimen. (`even_specimens`)
 - **Kod:** `toporlogy.optimization.calibration`, `toporlogy.optimization.identification:identify`, `toporlogy.configuration.calibration_file`, `toporlogy.execution.calibrate`
 - **Gösterildiği yer:** invented data of five laws of rubber and two of metals, up to eight numbers and 90 points
 - **Göstermediği:** Any measured material. Errors that run along a whole curve, rates, temperatures, damage by the first stretch, specimens that neck or bulge.
@@ -968,7 +968,7 @@ Drawings of lines, arcs, ellipses and splines are meshed with a smallest angle t
 
 - **Denklem:** Delaunay refinement until no angle is below 28 degrees; nodes of curved cells on the arcs (`docs/foundations/prereg/GA2_planar_mesher.md`)
 - **Kaynak:** J. Ruppert (1995), not read; J. R. Shewchuk (2002), not read; D. S. Meek, D. J. Walton (1995), abstract only
-- **Kabuller:** corners of the drawing of 60 degrees or more; sharper ones keep their own angle
+- **Kabuller:** The corners of the drawing have 60 degrees or more; sharper ones keep their own angle. (`corners_of_60_degrees`)
 - **Kod:** `toporlogy.fem.mesh.planar:mesh_outline`, `toporlogy.core.drawing`, `toporlogy.core.curves`
 - **Gösterildiği yer:** plane T3, T6, Q4, Q9; the solids that are swept or turned from them
 - **Göstermediği:** Ruppert's proof ends at 20.7 degrees; that the refinement comes to an end at 28 is an experience.
@@ -988,7 +988,7 @@ A solid that is joined and cut from shapes is filled with tetrahedra that fit to
 
 - **Denklem:** isosurface stuffing on the body-centred lattice: dihedral angles from 9.32 to 161.64 degrees before the edges are drawn in; u_r = p a^3/(b^3 - a^3) ((1 - 2 nu) r + (1 + nu) b^3/(2 r^2))/E (`docs/foundations/prereg/GA3_solid_meshes.md`)
 - **Kaynak:** F. Labelle, J. R. Shewchuk (2007), parts read: lattice, thresholds, parity rule
-- **Kabuller:** walls at least one cell thick
+- **Kabuller:** Walls are at least one cell thick. (`walls_of_one_cell`)
 - **Kod:** `toporlogy.fem.mesh.stuffing:tetrahedra`, `toporlogy.fem.mesh.creases`, `toporlogy.solids`
 - **Gösterildiği yer:** T4 and T10 on a uniform lattice; faces, round edges and corners of 40 degrees or more
 - **Göstermediği:** The bounds of the angles next to drawn edges (smallest measured: 6.5 degrees). In one of twelve bodies two of about 270 crossing element edges were left. Walls thinner than a cell get holes; a mesh that lost a tenth of the volume is refused.
@@ -1003,11 +1003,11 @@ A solid that is joined and cut from shapes is filled with tetrahedra that fit to
 
 Analysis files reach the published values of four NAFEMS benchmarks for stresses and natural frequencies, and the converged values that another code gives for them.
 
-**VERIFIED in its scope** (`grounded`)
+**NOT VERIFIED** (`stale`): toporlogy.execution.analyse is not the code of the confirmed run; toporlogy.configuration.analysis is not the code of the confirmed run
 
 - **Denklem:** LE1, LE10, LE11: a stress at a point; FV32: six frequencies (`docs/foundations/prereg/GA10_benchmarks.md`)
 - **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı
-- **Kabuller:** the statements of the benchmarks as other programs publish them; the NAFEMS document was not available
+- **Kabuller:** The benchmarks are stated as other programs publish them; the document of NAFEMS was not available. (`statements_at_second_hand`)
 - **Kod:** `toporlogy.execution.analyse:run_analysis`, `toporlogy.configuration.analysis:read_analysis`, `toporlogy.fem.mesh.model:ElasticModel`
 - **Gösterildiği yer:** one mesh for each file, LE1 refined by the estimated error
 - **Göstermediği:** LE10 is 1.8 % away on the mesh of the file. The target of LE11 is itself 0.6 % away from the converged value. Benchmarks for plasticity, contact and shells.
@@ -1026,7 +1026,7 @@ Steady conduction with held temperatures, convection, heat flows and sources on 
 
 - **Denklem:** -div(k grad T) = s, k dT/dn = q + h (T_air - T); strain alpha (T - T_ref) (`docs/foundations/prereg/GA9_heat_and_fields.md`)
 - **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı
-- **Kabuller:** steady state; k, h and alpha do not depend on the temperature
+- **Kabuller:** The temperatures do not change with time any more. (`steady_heat`) Conductivity, heat transfer and expansion do not depend on the temperature. (`constant_heat_properties`)
 - **Kod:** `toporlogy.fem.mesh.heat_model:HeatModel`, `toporlogy.fem.mesh.problem:HeatProblem`
 - **Gösterildiği yer:** T3, T6, Q4, Q9, T10; plane and solid parts
 - **Göstermediği:** Radiation, melting. Convection differs by 9e-4 from CalculiX, which integrates it with three points per face.
@@ -1046,7 +1046,7 @@ The temperatures of a part in time, with a conductivity and a heat capacity that
 
 - **Denklem:** d/dt int C dT = div(k(T) grad T) + s, backward Euler in the enthalpy (`docs/foundations/prereg/FD_H01_heat.md`)
 - **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı
-- **Kabuller:** boundaries that act from the first moment on and do not change; a density that does not change; no latent heat
+- **Kabuller:** Boundaries act from the first moment on and do not change. (`boundaries_from_the_start`) The density does not change with the temperature. (`constant_heat_capacity_of_mass`) Nothing melts, freezes or boils. (`no_latent_heat`)
 - **Kod:** `toporlogy.fem.mesh.heat_model:HeatModel`, `toporlogy.fem.mesh.nonlinear_heat:NonlinearHeat`
 - **Gösterildiği yer:** Q4, Q9, T6 and T10; plane parts, a body of revolution in the steady state, one solid mesh in time
 - **Göstermediği:** Whether a table describes a real alloy; no measured temperature was compared. Just after a sudden change the calculated temperature can overshoot where the cells are too large for the steps; that is recorded, not avoided.
@@ -1064,11 +1064,11 @@ The temperatures of a part in time, with a conductivity and a heat capacity that
 
 A warm part whose expansion, modulus and yield stress depend on the temperature has no stress when it is free, and the stresses and displacements of closed solutions and of CalculiX when it is not.
 
-**VERIFIED in its scope** (`grounded`)
+**NOT VERIFIED** (`stale`): toporlogy.configuration.analysis is not the code of the confirmed run
 
 - **Denklem:** strain = int_{T_ref}^{T} alpha dT, sigma = D(T) (eps - strain) (`docs/foundations/prereg/FD_H02_thermal_stress.md`)
 - **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı
-- **Kabuller:** small displacements; Poisson's ratio does not depend on the temperature; one stiffness for a cell, the mean of the modulus over its points; one temperature state for the stiffness of all load cases
+- **Kabuller:** The part moves so little that equilibrium can be written for its shape as drawn. (`small_displacements`) Poisson's ratio does not depend on the temperature. (`constant_poisson`) A cell has one stiffness, the mean of the modulus over its points. (`one_stiffness_per_cell`) One state of temperature gives the stiffness for all load cases. (`stiffness_of_one_state`)
 - **Kod:** `toporlogy.fem.mesh.model:ElasticModel`, `toporlogy.configuration.analysis:Analysis`
 - **Gösterildiği yer:** Q9, T6, T10; plane parts, a body of revolution, one solid; histories with alpha(T) only
 - **Göstermediği:** Creep and other laws that act over time in a hot part; a Poisson's ratio that changes; a measured part.
@@ -1085,11 +1085,11 @@ A warm part whose expansion, modulus and yield stress depend on the temperature 
 
 The damage of a programme of loads in an elastic part is that of its load cases added with their factors: the cycles are counted as two published codes count them, and the place and the plane are the worst ones.
 
-**VERIFIED in its scope** (`grounded`)
+**NOT VERIFIED** (`stale`): toporlogy.core.fatigue is not the code of the confirmed run
 
 - **Denklem:** sigma(t) = sum_c f_c(t) sigma_c; D = sum n_i / N(s_i); count(B1 n1 times, ...) = sum (n_b - 1) count(B_b) + count(B1 B2 ...) (`docs/foundations/prereg/FD_F03_life.md`)
 - **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı
-- **Kabuller:** elastic stresses; Miner's rule: the order of the loads does not count; normal stress, or twice the shear stress, of a material plane; a curve from bars in tension; the programme comes again without end
+- **Kabuller:** The stresses of the cycles are elastic: fatigue of many cycles. (`elastic_cycles`) Damages add up, and the order of the loads does not count (Miner's rule). (`miner`) The normal stress, or twice the shear stress, of a plane of the material counts against a curve from bars in tension. (`plane_of_the_material`) The programme of loads comes again without end. (`programme_repeats`)
 - **Kod:** `toporlogy.core.fatigue:closed_cycles`, `toporlogy.fem.mesh.life:part_life`, `toporlogy.execution.part_fatigue:worst_life`
 - **Gösterildiği yer:** plane parts in T6 and Q9; stresses without a mesh for shear and for loads out of phase
 - **Göstermediği:** The life of a real part: the curves are invented and no measured life was compared. Effects of the order of the loads, local yielding, cracks that grow, surfaces, welds and heat.
@@ -1110,7 +1110,7 @@ The solid of a STEP file is meshed with its volume, its faces, its bodies and it
 
 - **Denklem:** V_mesh = V, A_mesh(face) = A(face) within 2 % (`docs/foundations/prereg/FD_C05_cad_meshes.md`)
 - **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı
-- **Kabuller:** gmsh with its OpenCASCADE kernel is installed; the geometry of the file is sound
+- **Kabuller:** gmsh with its OpenCASCADE kernel is installed. (`kernel_of_gmsh`) The geometry of the CAD file is sound. (`sound_geometry`)
 - **Kod:** `toporlogy.fem.mesh.cad:cad_mesh`, `toporlogy.fem.mesh.cad_worker`
 - **Gösterildiği yer:** solids of planes, cylinders, cones, spheres and tori; T4 and T10; gmsh 5.0.0
 - **Göstermediği:** Files of other CAD programs, geometry with gaps, free-form surfaces, thin walls with more than one layer.
@@ -1125,11 +1125,11 @@ The solid of a STEP file is meshed with its volume, its faces, its bodies and it
 
 Cells whose change of volume is replaced by its projection on a constant (Q4, H8) or a linear function (Q9, T7, T11) stay as accurate when the material hardly changes its volume, at small and at large strains.
 
-**VERIFIED in its scope** (`grounded`)
+**NOT VERIFIED** (`stale`): toporlogy.fem.mesh.kernels is not the code of the confirmed run
 
 - **Denklem:** Theta = projection of det F in each cell; W(F_bar) with F_bar = (Theta / det F)^(1/3) F; forces and tangent derived from that energy (`docs/foundations/prereg/FD_M03_rubber.md`)
 - **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı
-- **Kabuller:** an isotropic law, or one that keeps its volume while it flows; straight or slightly curved cells; not T3, T4, T6 and T10: an analysis file takes T7 and T11 instead of the last two
+- **Kabuller:** The law is isotropic, or keeps its volume while it flows. (`isotropic_or_volume_keeping`) The cells are straight or slightly curved. (`slightly_curved_cells`) The cells are none of T3, T4, T6 and T10; an analysis file takes T7 and T11 in the place of the last two. (`not_the_plain_triangles`)
 - **Kod:** `toporlogy.fem.mesh.kernels:mean_volume`, `toporlogy.fem.mesh.kernels:volume_degrees`, `toporlogy.fem.mesh.history:HistoryProblem`, `toporlogy.fem.mesh.model:ElasticModel`
 - **Gösterildiği yer:** plane parts and small bodies; bulk modulus up to 1e5 times the shear modulus
 - **Göstermediği:** A measured piece of rubber. Bodies of revolution at large strains, shells, softening after the first stretch, tearing.

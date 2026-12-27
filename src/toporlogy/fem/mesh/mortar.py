@@ -283,6 +283,7 @@ def _local(ref: ReferenceElement, V: np.ndarray, x: np.ndarray) -> np.ndarray:
     return xi
 
 
+@cite("sutherland_hodgman_1974")
 def clip_convex(P: np.ndarray, Q: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     """Common part of the convex polygons ``P`` (n, p, 2) and ``Q`` (n, q, 2), pair by pair, both counter-clockwise:
     corners (n, p + q, 2) and their number (n,) (Sutherland and Hodgman)."""

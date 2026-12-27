@@ -1,0 +1,19 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.solvers_ordering_mesh_dissection",
+ "summary": "Nested dissection of the nodes ``points`` (n, dim) with the couplings ``graph`` (n, n; symmetric pattern): the parts in elimination order, every node once. A part is a leaf of at most ``leaf`` nodes o",
+ "implementations": [
+  {
+   "symbol": "toporlogy.solvers.ordering.mesh_dissection"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-GEORGE-1973",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "reading: not read"
+  }
+ ]
+}

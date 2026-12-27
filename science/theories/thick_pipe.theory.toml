@@ -40,25 +40,30 @@ means = "the pipe turns about its axis"
 [assumptions.stretch_r]
 says = "c*er = u'"
 basis = "idealization"
+condition = "A.small_displacements"
 means = "the displacements are small"
 
 [assumptions.stretch_t]
 says = "r*et = u"
 basis = "idealization"
+condition = "A.small_displacements"
 means = "the displacements are small, and the same all around the pipe"
 
 [assumptions.elastic_r]
 says = "E*er = sr - nu*(st + sz) + E*al*T"
 basis = "law"
+condition = "A.linear_elastic"
 means = "Hooke's law with thermal expansion, the same in every direction"
 
 [assumptions.elastic_t]
 says = "E*et = st - nu*(sr + sz) + E*al*T"
 basis = "law"
+condition = "A.linear_elastic"
 
 [assumptions.elastic_z]
 says = "E*ez = sz - nu*(sr + st) + E*al*T"
 basis = "law"
+condition = "A.linear_elastic"
 
 [assumptions.stiff]
 says = "1 + nu > 0"
@@ -83,6 +88,7 @@ means = "the wall has the same temperature everywhere"
 [assumptions.conducting]
 says = "k*T' = -c*q"
 basis = "condition"
+condition = "A.steady_heat"
 instead_of = "even"
 means = "heat flows through the wall"
 

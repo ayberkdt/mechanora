@@ -1,0 +1,19 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.fem_frame_section_box",
+ "summary": "Hollow rectangle with a thin wall ``t``: torsion constant 4 A_m² t / U_m (Bredt), shear factors from the energy of the shear flow in the middle of the walls.",
+ "implementations": [
+  {
+   "symbol": "toporlogy.fem.frame.Section.box"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-BREDT-1896",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "torsion of closed thin walls; reading: no record"
+  }
+ ]
+}

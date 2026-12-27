@@ -103,15 +103,15 @@
  "citations": [],
  "conditions": [
   {
-   "id": "A.mesh_responses_1",
+   "id": "A.linear_elastic",
    "kind": "analytic",
-   "description": "linear elastic",
+   "description": "The material is linear elastic. Otherwise: Above its yield stress a metal flows: the displacements get larger, and the largest stress smaller, than the linear solution says.",
    "checker": null
   },
   {
-   "id": "A.mesh_responses_2",
-   "kind": "analytic",
-   "description": "eigenvalues: a cluster is taken whole by the aggregate",
+   "id": "A.whole_clusters",
+   "kind": "intended_use",
+   "description": "Eigenvalues that lie together are taken together. Otherwise: One of two equal eigenvalues has no derivative; their sum has.",
    "checker": null
   }
  ],

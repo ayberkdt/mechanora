@@ -109,6 +109,7 @@ class Section:
                    name=f"tube {d:g}" + ("" if t is None else f" x {t:g}"))
 
     @classmethod
+    @cite("bredt_1896", note="torsion of closed thin walls")
     def box(cls, b: float, h: float, t: float) -> Section:
         """Hollow rectangle with a thin wall ``t``: torsion constant 4 A_m² t / U_m (Bredt), shear factors from the
         energy of the shear flow in the middle of the walls."""

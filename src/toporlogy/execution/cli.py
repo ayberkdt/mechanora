@@ -1,8 +1,8 @@
 """Command line: ``python -m toporlogy <command>``.
 
 Commands: ``run``, ``validate``, ``show``, ``report``, ``compare``, ``list``, ``explore``, ``materials``, ``bench``,
-``benchmarks``, ``evidence``, ``datasets`` and, for a part instead of a study, ``analyse`` and ``crosscheck`` (the same
-part in another program); ``python -m toporlogy <command> -h`` tells more.
+``benchmarks``, ``evidence``, ``assumptions``, ``datasets`` and, for a part instead of a study, ``analyse`` and
+``crosscheck`` (the same part in another program); ``python -m toporlogy <command> -h`` tells more.
 Exit codes: 0 = ok; 1 = run finished but not converged, a constraint violated or unverified, an objective unverified
 or a post step failed (connectivity verdict FAIL, manufacturing checks); 2 = config or input error (incl.
 boundary-condition check errors).
@@ -37,7 +37,7 @@ __all__ = ["main"]
 
 PROG = "python -m toporlogy"
 COMMANDS = ("run", "validate", "show", "compare", "list", "explore", "materials", "report", "bench",
-            "benchmarks", "evidence", "analyse", "crosscheck", "datasets")
+            "benchmarks", "evidence", "assumptions", "analyse", "crosscheck", "datasets")
 EXIT_OK, EXIT_FAIL, EXIT_CONFIG = 0, 1, 2
 LABEL = 14                       # width of the label column of key-value output (fits "CONFIG ERROR")
 
@@ -1064,7 +1064,39 @@ def cmd_materials(a: argparse.Namespace) -> int:
     return EXIT_OK
 
 
-# ============================================================================================== bench
+# ============================================================================================== evidence
+def cmd_assumptions(a: argparse.Namespace) -> int:
+    """The register of assumptions, or one of them with everything that rests on it."""
+    import textwrap
+
+    from toporlogy.configuration.assumptions import ASSUMPTIONS, OF_AN_ANALYSIS
+    from toporlogy.configuration.claims import resting_on, theories_resting_on
+
+    def show(key: str, text: str) -> None:
+        print("\n".join(textwrap.wrap(text, 116, initial_indent=f"  {key:14s}", subsequent_indent=" " * 16)))
+    if a.name is None:
+        for q in ASSUMPTIONS.values():
+            print(f"{q.id}  ({q.basis}; {len(resting_on(q.id))} claim(s))")
+            print("\n".join(textwrap.wrap(q.says, 112, initial_indent="    ", subsequent_indent="    ")))
+        return EXIT_OK
+    if a.name not in ASSUMPTIONS:
+        print(f"no assumption {a.name!r}{suggest(a.name, ASSUMPTIONS)}", file=sys.stderr)
+        return EXIT_CONFIG
+    q = ASSUMPTIONS[a.name]
+    print(f"{q.id} ({q.basis})")
+    show("says", q.says)
+    show("otherwise", q.otherwise)
+    for t in q.shown:
+        show("measured", t)
+    for c in resting_on(q.id):
+        show("claim", f"{c.id}: {c.statement}")
+    for where in theories_resting_on(q.id):
+        show("theory", where)
+    if q.id in OF_AN_ANALYSIS:
+        show("analysis", "analyse says whether it holds, or leaves it open; section `assumptions` of the file")
+    return EXIT_OK
+
+
 def cmd_evidence(a: argparse.Namespace) -> int:
     """State of the main claims (:mod:`toporlogy.configuration.claims`), the chain of one, the sources of an object."""
     import textwrap
@@ -1090,7 +1122,8 @@ def cmd_evidence(a: argparse.Namespace) -> int:
         show("equation", f"{c.equation} ({c.written_in})")
         for x in c.sources:
             show("source", f"{REFERENCES[x.key].format()} {x.read}" + (f": {x.used}" if x.used else ""))
-        show("assumed", "; ".join(c.assumptions))
+        for x in c.assumptions:
+            show("assumed", f"{x}: {C.assumption_text(x)}")
         show("code", ", ".join(c.code))
         for e in c.evidence:
             show("test", f"{e.test}, {e.kind}: {e.shows}: {e.number} ({e.record})")
@@ -1346,6 +1379,9 @@ def parser() -> argparse.ArgumentParser:
                        "machine is the code that was tested")
     q.add_argument("name", nargs="?", help="a claim, a module or an object, e.g. open_hole_strength or Chaboche")
     q.add_argument("--ykn", metavar="DIR", help="write every citation and claim as notes for YKN")
+    q = sub.add_parser("assumptions", help="what the methods of the library take for granted, and what rests on one of "
+                       "these assumptions")
+    q.add_argument("name", nargs="?", help="an assumption, e.g. small_displacements")
     k = sub.add_parser("benchmarks", help="benchmarks with a reference written down before the run: list, run, keep")
     k.add_argument("name", nargs="*", help="only these, e.g. B01 (default: all)")
     k.add_argument("--folder", default="science/benchmarks", metavar="DIR", help="where the files are "
@@ -1386,7 +1422,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     a = parser().parse_args(args)
     handlers = {"run": cmd_run, "validate": cmd_validate, "show": cmd_show, "compare": cmd_compare,
                 "list": cmd_list, "explore": cmd_explore, "materials": cmd_materials, "report": cmd_report,
-                "bench": cmd_bench, "benchmarks": cmd_benchmarks, "evidence": cmd_evidence, "analyse": cmd_analyse,
+                "bench": cmd_bench, "benchmarks": cmd_benchmarks, "evidence": cmd_evidence,
+                "assumptions": cmd_assumptions, "analyse": cmd_analyse,
                 "calibrate": cmd_calibrate, "crosscheck": cmd_crosscheck, "datasets": cmd_datasets}
     if a.command in ("run", "explore"):
         return _with_torch_threads(lambda: _dispatch(handlers, a))

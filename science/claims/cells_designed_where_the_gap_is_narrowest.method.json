@@ -82,15 +82,21 @@
  "citations": [],
  "conditions": [
   {
-   "id": "A.cells_designed_where_the_gap_is_narrowest_1",
+   "id": "A.linear_vibration",
    "kind": "analytic",
-   "description": "linear, without losses",
+   "description": "The motion is so small, and the damping such, that the response is proportional to the load. Otherwise: Peaks bend over, frequencies depend on the amplitude, and responses to several loads do not add up.",
    "checker": null
   },
   {
-   "id": "A.cells_designed_where_the_gap_is_narrowest_2",
+   "id": "A.no_losses",
    "kind": "analytic",
-   "description": "extrema of the bands that the grid of 8 x 8 phases leads to",
+   "description": "Waves lose no energy. Otherwise: With damping the edges of a gap are no longer sharp, and waves inside it decay faster.",
+   "checker": null
+  },
+  {
+   "id": "A.extrema_seen_by_the_grid",
+   "kind": "empirical",
+   "description": "The extrema of the bands are those that the grid of 8 x 8 phases leads to. Otherwise: An extremum between the points can be missed; the certificate for the whole zone is a claim of its own.",
    "checker": null
   }
  ],

@@ -1,0 +1,36 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.optimization_stress_von_mises",
+ "summary": "Relaxed von Mises stress of every active element and load case (module notes).",
+ "implementations": [
+  {
+   "symbol": "toporlogy.optimization.stress.VonMises.solid_ratio"
+  },
+  {
+   "symbol": "toporlogy.optimization.stress.VonMises.weights"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-LE-2010",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "qp-relaxed and polynomial vanishing forms; records seen, texts not read; reading: not read"
+  },
+  {
+   "reference_id": "REF-BRUGGI-2008",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "qp-relaxed and polynomial vanishing forms; records seen, texts not read; reading: not read"
+  },
+  {
+   "reference_id": "REF-GIRALDO-LONDONO-PAULINO-2021",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "qp-relaxed and polynomial vanishing forms; records seen, texts not read; reading: not read"
+  }
+ ]
+}

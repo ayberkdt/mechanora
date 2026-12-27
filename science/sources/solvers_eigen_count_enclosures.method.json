@@ -1,0 +1,26 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.solvers_eigen_count_enclosures",
+ "summary": "Bounds for the eigenvalues that belong to the pairs ``lam`` (k,) ascending and ``Phi`` (n, k), M-orthonormal (module notes). ``others_above`` and ``others_below``: every eigenvalue that is not among t",
+ "implementations": [
+  {
+   "symbol": "toporlogy.solvers.eigen_count.enclosures"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-MATHIAS-1998",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "quadratic error of Ritz values with a gap, angle of the subspace; from memory, tested; reading: not read"
+  },
+  {
+   "reference_id": "REF-DAVIS-KAHAN-1970",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "quadratic error of Ritz values with a gap, angle of the subspace; from memory, tested; reading: not read"
+  }
+ ]
+}

@@ -1,0 +1,19 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.core_critical_plane_endurance_limits_dang_van",
+ "summary": "References ---------- .. [dang_van_1993] K. Dang Van (1993). Macro-micro approach in high-cycle multiaxial fatigue. Advances in Multiaxial Fatigue, ASTM STP 1191, 120-130. (stress of the grain after e",
+ "implementations": [
+  {
+   "symbol": "toporlogy.core.critical_plane.EnduranceLimits.dang_van"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-DANG-VAN-1993",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "stress of the grain after elastic shakedown; from memory; reading: not read"
+  }
+ ]
+}

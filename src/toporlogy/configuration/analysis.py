@@ -125,6 +125,7 @@ import numpy as np
 import yaml
 
 from toporlogy.configuration import units as units_module
+from toporlogy.configuration.assumptions import OF_AN_ANALYSIS
 from toporlogy.configuration.drawings import POSITIVE, SIDES, read_mapping, read_outline, typed
 from toporlogy.configuration.drawings import param as _p
 from toporlogy.configuration.drawings import param_table as _table
@@ -180,7 +181,7 @@ _L, _P = "length", "force/length^2"
 
 ANALYSIS_KEYS = ("name", "schema_version", "units", "part", "parts", "plane", "thickness", "mesh", "material",
                  "materials", "points", "supports", "connections", "heat", "loads", "combinations", "history",
-                 "fatigue", "solve", "modes", "buckling", "imperfection", "results", "limits", "output")
+                 "fatigue", "solve", "modes", "buckling", "imperfection", "results", "limits", "assumptions", "output")
 
 
 STRESSES = ("von_mises", "tresca", "max_principal", "min_principal", "mean", "xx", "yy", "zz", "yz", "xz", "xy",
@@ -1459,6 +1460,14 @@ def _rest(raw: Mapping[str, Any], a: Analysis, errors: list[tuple[str, str]], co
     if out["fatigue"] and all((m or {}).get("fatigue") is None for m in out["materials"].values()):
         errors.append(("fatigue", "no material has a life curve (material.fatigue)"))
     out["imperfection"] = _read_imperfection(entries("imperfection"), out, cases, errors)
+    out["assumptions"] = {}
+    for k, v in section("assumptions", "assumption → why it holds here").items():
+        if k not in OF_AN_ANALYSIS:
+            errors.append((f"assumptions.{k}", f'no assumption "{k}" of an analysis{suggest(k, OF_AN_ANALYSIS)}'))
+        elif not isinstance(v, str) or not v.strip():
+            errors.append((f"assumptions.{k}", f"needs a sentence that says why it holds here, got {v!r}"))
+        else:
+            out["assumptions"][k] = v.strip()
     names = both if out["history"] is None else list(out["history"].get("report") or [])
     if out["loads"] or bolts or out["modes"]:
         for name, m in out["materials"].items():

@@ -70,15 +70,15 @@
  "citations": [],
  "conditions": [
   {
-   "id": "A.mass_and_axes_1",
-   "kind": "analytic",
-   "description": "constant density in every element or body",
+   "id": "A.constant_density",
+   "kind": "intended_use",
+   "description": "Every cell or body has one density. Otherwise: The centre of mass and the moments of inertia change with where the mass is.",
    "checker": null
   },
   {
-   "id": "A.mass_and_axes_2",
-   "kind": "analytic",
-   "description": "flat faces of a closed surface",
+   "id": "A.closed_flat_surface",
+   "kind": "intended_use",
+   "description": "The body has a closed surface of flat faces. Otherwise: An open surface has no volume; the check of its edges says so.",
    "checker": null
   }
  ],

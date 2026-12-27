@@ -1,0 +1,19 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.fem_body_motion_body_motion_frame",
+ "summary": "Axes that turn with the body displaced by ``u`` (n,), of any size (module notes).",
+ "implementations": [
+  {
+   "symbol": "toporlogy.fem.body_motion.BodyMotion.frame"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-ECKART-1935",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "axes in which the vibrations have no angular momentum to first order; from memory; reading: not read"
+  }
+ ]
+}

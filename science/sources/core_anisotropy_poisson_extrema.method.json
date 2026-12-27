@@ -1,0 +1,19 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.core_anisotropy_poisson_extrema",
+ "summary": "Analytic extrema of ν(n, m) over m ⊥ n: {\"nu_min\", \"m_min\", \"nu_max\", \"m_max\"} (module notes).",
+ "implementations": [
+  {
+   "symbol": "toporlogy.core.anisotropy.poisson_extrema"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-TING-CHEN-2005",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "anisotropic Poisson ratio unbounded under positive definiteness; abstract read only; reading: abstract only"
+  }
+ ]
+}

@@ -1,0 +1,19 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.solvers_nonlinear_eigen_damped_poles",
+ "summary": "The pole of every undamped mode ``Phi`` (n, k) with λ > 0, in the order of ``lam`` (module notes). ``Phi`` must hold all modes up to the last one, rigid motions included.",
+ "implementations": [
+  {
+   "symbol": "toporlogy.solvers.nonlinear_eigen.damped_poles"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-RUHE-1973",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "successive linear problems for a matrix function; the use with a growing small space is ours; reading: not read"
+  }
+ ]
+}

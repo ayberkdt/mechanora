@@ -108,9 +108,9 @@
  ],
  "conditions": [
   {
-   "id": "A.filled_solids_1",
-   "kind": "analytic",
-   "description": "walls at least one cell thick",
+   "id": "A.walls_of_one_cell",
+   "kind": "intended_use",
+   "description": "Walls are at least one cell thick. Otherwise: Thinner walls get holes or disappear.",
    "checker": null
   }
  ],

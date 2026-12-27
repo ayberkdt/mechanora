@@ -27,15 +27,15 @@
  ],
  "conditions": [
   {
-   "id": "A.mean_stress_1",
-   "kind": "analytic",
-   "description": "free faces at the corner, or a plane of symmetry beside it",
+   "id": "A.free_faces_at_the_corner",
+   "kind": "intended_use",
+   "description": "The faces at a corner are free, or a plane of symmetry lies beside it. Otherwise: Loads or contact on these faces change the order of the singular stress, and with it the mean value.",
    "checker": null
   },
   {
-   "id": "A.mean_stress_2",
-   "kind": "analytic",
-   "description": "one material within the distance",
+   "id": "A.one_material_within_the_distance",
+   "kind": "intended_use",
+   "description": "One material fills the distance over which the stress is averaged. Otherwise: A mean over two materials is the strength of neither.",
    "checker": null
   }
  ],

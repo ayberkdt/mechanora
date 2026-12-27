@@ -1,0 +1,19 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.design_interp_simp_admissible_penal",
+ "summary": "Smallest SIMP exponent with x^p E below the HS upper bounds of a porous solid (module notes; 2-D: plane stress).",
+ "implementations": [
+  {
+   "symbol": "toporlogy.design.interp.simp_admissible_penal"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-BENDSOE-SIGMUND-1999",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "admissibility derived here from the HS bounds; agrees with the remembered form; reading: not read"
+  }
+ ]
+}

@@ -1,0 +1,19 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.core_bolted_joint_preload_from_nominal",
+ "summary": "``scatter`` Γ (the standard gives 0.25 for lubricated and 0.35 for unlubricated torque control, 0.10 for bolt stretch); ``tolerance`` (c_min, c_max) on the applied torque; ``relaxation`` as a share of",
+ "implementations": [
+  {
+   "symbol": "toporlogy.core.bolted_joint.Preload.from_nominal"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-NASA-STD5020B-2021",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "preload extremes, Sec. 4.3 as read; relaxation 5 % for all-metal joints; reading: no record"
+  }
+ ]
+}

@@ -1,0 +1,19 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.core_sandwich_dimpling_index",
+ "summary": "(index, θ [radians]) of buckling of a face with the bending stiffness ``face`` (3, 3) into cells whose largest inner circle has the diameter ``cell``, for its resultants ``N`` (..., 3).",
+ "implementations": [
+  {
+   "symbol": "toporlogy.core.sandwich.dimpling_index"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-SULLINS-1969",
+   "locator": null,
+   "review": "pending",
+   "relation": "implements",
+   "note": "NASA CR-1457, section 2.1: coefficient 2.0 (Norris) and the sum of the ratios; read by an automatic reader from a scan; reading: parts read"
+  }
+ ]
+}

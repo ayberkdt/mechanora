@@ -1,0 +1,26 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.solvers_continuation_arc_length",
+ "summary": "Follow the equilibrium path from the equilibrium (``x0``, ``lam0``) until ``stop(x, lam)`` is true or ``max_steps`` points are accepted (module notes). ``spectrum``: evaluated at every accepted point;",
+ "implementations": [
+  {
+   "symbol": "toporlogy.solvers.continuation.arc_length"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-RIKS-1979",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "whose method it is; the texts were not read; reading: no record"
+  },
+  {
+   "reference_id": "REF-CRISFIELD-1981",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "whose method it is; the texts were not read; reading: no record"
+  }
+ ]
+}

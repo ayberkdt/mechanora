@@ -1,0 +1,19 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.fem_mesh_kernels_soft_strains",
+ "summary": "Strain matrices ``B`` (cells, points of ``own``, k, …) whose change of volume, the sum of the first ``n`` rows, is that of :func:`mean_volume`; what it differs by is shared by these rows, so shears an",
+ "implementations": [
+  {
+   "symbol": "toporlogy.fem.mesh.kernels.soft_strains"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-HUGHES-1980",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "reading: not read"
+  }
+ ]
+}

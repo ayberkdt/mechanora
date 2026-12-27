@@ -1,0 +1,40 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.fem_mesh_planar_mesh_outline",
+ "summary": "Mesh of ``outline`` (module notes) with cells ``T3``, ``T6``, ``Q4`` or ``Q9``.",
+ "implementations": [
+  {
+   "symbol": "toporlogy.fem.mesh.planar.mesh_outline"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-RUPPERT-1995",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "Delaunay refinement in rounds of independent points; patch-centre smoothing; reading: not read"
+  },
+  {
+   "reference_id": "REF-SHEWCHUK-2002",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "Delaunay refinement in rounds of independent points; patch-centre smoothing; reading: not read"
+  },
+  {
+   "reference_id": "REF-SPIELMAN-TENG-UNGOR-2007",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "Delaunay refinement in rounds of independent points; patch-centre smoothing; reading: abstract only"
+  },
+  {
+   "reference_id": "REF-CHEN-HOLST-2011",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "Delaunay refinement in rounds of independent points; patch-centre smoothing; reading: abstract only"
+  }
+ ]
+}

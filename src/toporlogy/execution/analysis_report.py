@@ -667,6 +667,23 @@ def _findings(r: Mapping[str, Any]) -> str:
     return _card("Checks of the model", f"<ul class=find>{items}</ul>")
 
 
+def _assumed(r: Mapping[str, Any]) -> str:
+    sign = {"holds": ("PASS", "✓ holds"), "does not hold": ("FAIL", "✕ does not hold"),
+            "accepted": ("UNVERIFIED", "○ accepted"), "open": ("UNVERIFIED", "? open")}
+    order = list(sign)
+    rows = []
+    for q in sorted(r.get("assumptions", ()), key=lambda q: (order.index(q["state"]) + 3) % 4):
+        kind, text = sign[q["state"]]
+        rows.append([f"<span class='v {kind}'>{text}</span>", f"{_e(q['says'])}<br><code>{_e(q['name'])}</code>",
+                     _e(q["looked at"]) + (f"<br><b>Reason in the file:</b> {_e(q['reason'])}" if q["reason"] else ""),
+                     _e(q["otherwise"])])
+    text = ("<p class=dim>Holds and does not hold were calculated. Open means that the program cannot know it: whoever "
+            "uses this result has to, and can write the reason into the section <code>assumptions</code> of the file. "
+            "<code>toporlogy assumptions NAME</code> shows what else rests on one of them.</p>")
+    return "" if not rows else _card("What this calculation takes for granted", _table(
+        ["", "assumption", "what was looked at", "if it does not hold"], rows) + text)
+
+
 def _evidence(r: Mapping[str, Any]) -> str:
     rows = [[f"<span class='v {'UNVERIFIED' if e['because'] else 'PASS'}'>"
              f"{'? NOT VERIFIED' if e['because'] else '✓ confirmed'}</span>",
@@ -715,7 +732,8 @@ def write_analysis_report(path: str | Path, o: Outcome) -> Path:
         body.append(_card(f"Natural frequencies{under}", _table(["mode", "frequency", "estimated error"], rows,
                                                                 (0, 1, 2))))
     body += [_buckling(b) for b in r["buckling"]]
-    body += [_results(r), _reactions(r), _refinement(r), _findings(r), _model(o), _records(r), _evidence(r)]
+    body += [_results(r), _reactions(r), _refinement(r), _findings(r), _assumed(r), _model(o), _records(r),
+             _evidence(r)]
     page = ("<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content='width=device-width,"
             f"initial-scale=1'><title>{_e(r['name'])} – analysis</title><style>{_CSS}{_STYLE}</style><main>"
             + "".join(body) + f"</main><script type='application/json' id=data>{data}</script>"

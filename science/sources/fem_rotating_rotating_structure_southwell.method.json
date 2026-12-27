@@ -1,0 +1,19 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.fem_rotating_rotating_structure_southwell",
+ "summary": "(B, D) with ω² ≈ ω₀² + (B − D)Ω² for a mode at rest ``shape`` (ndof,) without Coriolis coupling: stiffening by the stress, softening by the load that moves out with the mode.",
+ "implementations": [
+  {
+   "symbol": "toporlogy.fem.rotating.RotatingStructure.southwell"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-SOUTHWELL-GOUGH-1921",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "ω² = ω₀² + BΩ² to first order in Ω²; from memory, follows from the matrices; reading: not read"
+  }
+ ]
+}

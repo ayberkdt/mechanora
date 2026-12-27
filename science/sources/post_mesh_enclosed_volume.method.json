@@ -1,0 +1,19 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.post_mesh_enclosed_volume",
+ "summary": "Signed enclosed volume (divergence theorem); positive for outward triangles.",
+ "implementations": [
+  {
+   "symbol": "toporlogy.post.mesh.enclosed_volume"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-MIRTICH-1996",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "volume by the divergence theorem over the triangles; reading: no record"
+  }
+ ]
+}

@@ -15,7 +15,10 @@ There is one table of claims (:mod:`toporlogy.configuration.claims`), and this m
 * tests that measure an order of convergence or the quality of an error estimate hand over their raw numbers, and YKN
   judges those again instead of trusting the test.
 
-``science/references.json`` has the bibliography; ``ykn refs verify --online`` compares it with Crossref.
+Assumptions are conditions with one name in every contract (:mod:`toporlogy.configuration.assumptions`), and every
+function that names its sources has a contract in ``science/sources``: ``ykn impact A.small_displacements`` and
+``ykn impact REF-WOHLMUTH-2000`` say what falls with an assumption or with a source. ``science/references.json`` has the
+bibliography; ``ykn refs verify --online`` compares it with Crossref.
 """
 from __future__ import annotations
 
@@ -28,10 +31,12 @@ from collections.abc import Iterable
 from pathlib import Path
 from typing import Any
 
+from toporlogy.configuration.assumptions import ASSUMPTIONS
 from toporlogy.configuration.claims import CLAIMS, Claim, Evidence
+from toporlogy.configuration.ykn import Citation, citations
 from toporlogy.references import REFERENCES, Reference
 
-__all__ = ["claim_marks", "method_contracts", "reference_store", "write_contracts"]
+__all__ = ["CONDITIONS", "citation_contracts", "claim_marks", "method_contracts", "reference_store", "write_contracts"]
 
 ORACLES = {"analytic": "exact_solution", "mms": "manufactured_solution", "published": "independent_implementation",
            "external_solver": "independent_implementation", "gradient": "none", "experimental": "experimental",
@@ -103,6 +108,22 @@ def _pieces(text: str, size: int) -> list[str]:
     return [s[:size] for s in out if s]
 
 
+CONDITIONS = {"idealization": "analytic", "truncation": "analytic", "law": "empirical", "hypothesis": "empirical",
+              "condition": "intended_use"}
+"""Basis of an assumption → YKN's word for how one can tell whether it holds: by a derivation, against data, or by a
+person who knows the case."""
+
+
+def _condition(name: str, else_named: str) -> dict[str, Any]:
+    """An assumption as a condition of YKN. One of the register has the same name in every contract, so
+    ``ykn impact A.<name>`` finds all that rests on it; a sentence gets the name of its claim."""
+    if name not in ASSUMPTIONS:
+        return {"id": f"A.{else_named}", "kind": "analytic", "description": name[:500], "checker": None}
+    a = ASSUMPTIONS[name]
+    return {"id": f"A.{name}", "kind": CONDITIONS[a.basis], "description": f"{a.says} Otherwise: {a.otherwise}"[:500],
+            "checker": None}
+
+
 def method_contracts(claims: Iterable[Claim] = CLAIMS) -> dict[str, dict[str, Any]]:
     """File name → contract of every claim (module notes)."""
     out = {}
@@ -115,12 +136,49 @@ def method_contracts(claims: Iterable[Claim] = CLAIMS) -> dict[str, dict[str, An
             "implementations": [{"symbol": s} for s in _symbols(c.code)],
             "citations": [{"reference_id": reference_id(s.key), "locator": None, "review": "pending",
                            "relation": "background", "note": f"reading: {s.read}"} for s in c.sources],
-            "conditions": [{"id": f"A.{c.id}_{i}", "kind": "analytic", "description": a[:500], "checker": None}
-                           for i, a in enumerate(c.assumptions, 1)],
+            "conditions": [_condition(a, f"{c.id}_{i}") for i, a in enumerate(c.assumptions, 1)],
             "limitations": _pieces(f"Shown for: {c.scope}. Not shown: {c.not_shown}", 500),
             "required_claims": [{"claim_id": f"{name}#main", "proposition": c.statement[:1000],
                                  "scope": {"check": {"set": [_check(n) for n in c.nodes()]}}, "requirement": need}]}
     return out
+
+
+def citation_contracts() -> dict[str, dict[str, Any]]:
+    """File name → contract of every object that names its sources (:func:`toporlogy.references.cite`): what
+    ``ykn impact REF-…`` and ``ykn why FUNCTION`` need. A source that was read is one the code ``implements``; one that
+    was not is ``background``, for nobody here can say that the source has this equation. Every link stays ``pending``
+    until a person has compared the two. YKN sees public functions only: a citation at ``__init__`` or ``__call__``
+    goes to the public methods of its class, and to nothing if there are none."""
+    said: dict[str, Citation] = {}
+    for c in citations():
+        owner = c.name.rsplit(".", 1)[0] if c.name.rsplit(".", 1)[1].startswith("__") else c.name
+        old = said.get(owner)
+        said[owner] = c if old is None else Citation(owner, tuple(dict.fromkeys([*old.keys, *c.keys])), old.summary,
+                                                     {**c.notes, **old.notes})
+    out = {}
+    for owner, c in said.items():
+        symbols = _symbols([":".join(owner.rsplit(".", 1))]) if _is_top(owner) else [owner]
+        if not symbols:
+            continue
+        name = ".".join(re.sub(r"(?<=[a-z0-9])(?=[A-Z])", "_", x).lower() for x in owner.split("."))
+        name = "toporlogy.sources." + "_".join(name.removeprefix("toporlogy.").split("."))
+        out[f"{name.removeprefix('toporlogy.sources.')}.method.json"] = {
+            "schema_version": "1.3", "method_id": name, "summary": (c.summary or owner)[:200],
+            "implementations": [{"symbol": s} for s in symbols],
+            "citations": [{"reference_id": reference_id(k), "locator": None, "review": "pending",
+                           "relation": "implements" if REFERENCES[k].read in ("read", "parts read") else "background",
+                           "note": f"{c.notes[k] + '; ' if k in c.notes else ''}reading: {REFERENCES[k].read}"[:500]}
+                          for k in c.keys]}
+    return out
+
+
+def _is_top(name: str) -> bool:
+    """Whether ``name`` is an object of a module and not a member of a class."""
+    try:
+        importlib.import_module(name.rsplit(".", 1)[0])
+    except ImportError:
+        return False
+    return True
 
 
 def _entry(r: Reference) -> dict[str, Any]:
@@ -130,6 +188,9 @@ def _entry(r: Reference) -> dict[str, Any]:
     else:
         authors = [a.strip() for a in text.split(",") if a.strip()]
     ids = {k: v for k, v in (("doi", r.doi), ("url", r.url)) if v and (k == "doi" or v.startswith("https://"))}
+    preprint = re.search(r"arXiv:(\d{4}\.\d{4,5})", r.publisher)
+    if preprint is not None:
+        ids["arxiv"] = preprint[1]
     volume = re.search(r"\d+\(\d+|\d+, \d+[-–]\d+", r.publisher)
     return {"schema_version": "1.0", "reference_id": reference_id(r.key), "aliases": [r.key],
             "kind": "article" if r.doi and volume else "other", "title": r.title[:500], "authors": authors[:200],
@@ -138,14 +199,17 @@ def _entry(r: Reference) -> dict[str, Any]:
 
 
 def reference_store() -> list[dict[str, Any]]:
-    """Every entry of the bibliography. ``unchecked``: nobody has compared it with a register yet."""
-    return [_entry(REFERENCES[k]) for k in sorted(REFERENCES)]
+    """The entries of the bibliography that something names (:func:`~toporlogy.configuration.bibliography
+    .used_references`). ``unchecked``: nobody has compared it with a register yet."""
+    from toporlogy.configuration.bibliography import used_references
+    return [_entry(REFERENCES[k]) for k in used_references()]
 
 
 def _files(claims: Iterable[Claim]) -> dict[str, str]:
     def text(x: Any) -> str:
         return json.dumps(x, indent=1, ensure_ascii=False) + "\n"
     return {**{f"claims/{k}": text(v) for k, v in method_contracts(claims).items()},
+            **{f"sources/{k}": text(v) for k, v in citation_contracts().items()},
             "references.json": text(reference_store())}
 
 
@@ -153,12 +217,14 @@ def write_contracts(folder: Path, claims: Iterable[Claim] = CLAIMS, write: bool 
     """Write the files (module notes) and return the names of those that were not up to date. ``write=False`` only
     looks."""
     want = _files(claims)
-    there = {p.relative_to(folder).as_posix() for p in (folder / "claims").glob("*.method.json")}
+    there = {p.relative_to(folder).as_posix() for d in ("claims", "sources")
+             for p in (folder / d).glob("*.method.json")}
     old = [name for name, text in want.items()
            if not (folder / name).is_file() or (folder / name).read_text(encoding="utf-8") != text]
     gone = sorted(there - set(want))
     if write:
-        (folder / "claims").mkdir(parents=True, exist_ok=True)
+        for d in ("claims", "sources"):
+            (folder / d).mkdir(parents=True, exist_ok=True)
         for name in gone:
             (folder / name).unlink()
         for name in old:

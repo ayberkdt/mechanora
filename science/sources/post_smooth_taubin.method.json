@@ -1,0 +1,19 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.post_smooth_taubin",
+ "summary": "λ|μ smoothing; ``weights`` (n,) in [0, 1] scales the steps per vertex (curvature-adaptive smoothing); feature vertices are re-projected after every pass, all others onto ``phi`` if given.",
+ "implementations": [
+  {
+   "symbol": "toporlogy.post.smooth.taubin"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-TAUBIN-1995",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "lambda|mu two-step smoothing; lambda 0.5, mu -0.53 (k_pb ~ 0.11) is this module's default; reading: not read"
+  }
+ ]
+}

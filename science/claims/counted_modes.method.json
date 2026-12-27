@@ -58,15 +58,15 @@
  "citations": [],
  "conditions": [
   {
-   "id": "A.counted_modes_1",
-   "kind": "analytic",
-   "description": "K symmetric, M positive definite or semidefinite",
+   "id": "A.symmetric_positive",
+   "kind": "intended_use",
+   "description": "The stiffness is symmetric and positive definite after the supports are taken out, the mass at least semidefinite. Otherwise: Pressures that come from no energy, friction and negative stiffness need other methods.",
    "checker": null
   },
   {
-   "id": "A.counted_modes_2",
-   "kind": "analytic",
-   "description": "shifts that are not eigenvalues",
+   "id": "A.shift_beside_the_spectrum",
+   "kind": "intended_use",
+   "description": "The shift of the count is no eigenvalue. Otherwise: The count is undecided there; the shift moves.",
    "checker": null
   }
  ],

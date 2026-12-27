@@ -51,21 +51,21 @@
  ],
  "conditions": [
   {
-   "id": "A.imperfect_panel_1",
+   "id": "A.moderate_rotations",
    "kind": "analytic",
-   "description": "rotations below about ten degrees",
+   "description": "Rotations stay below about ten degrees. Otherwise: The equations of the shell lose terms of the third order in the rotation; the path beyond the first limit drifts away from the true one.",
    "checker": null
   },
   {
-   "id": "A.imperfect_panel_2",
+   "id": "A.linear_elastic",
    "kind": "analytic",
-   "description": "elastic plies up to the first limit",
+   "description": "The material is linear elastic. Otherwise: Above its yield stress a metal flows: the displacements get larger, and the largest stress smaller, than the linear solution says.",
    "checker": null
   },
   {
-   "id": "A.imperfect_panel_3",
-   "kind": "analytic",
-   "description": "shape of the imperfection from one mode, amplitude given by the user",
+   "id": "A.one_shape_of_imperfection",
+   "kind": "empirical",
+   "description": "The imperfection has the shape of one mode, and its size is given. Otherwise: Another shape of the same size can be worse; the size is a matter of how the part was made.",
    "checker": null
   }
  ],

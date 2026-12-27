@@ -1,0 +1,22 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.design_chain_density_filter",
+ "summary": "Density filter x̃ = H x / Hs with cone weights ``max(0, rmin − dist)`` (dist in elements).",
+ "implementations": [
+  {
+   "symbol": "toporlogy.design.chain.DensityFilter.matrix"
+  },
+  {
+   "symbol": "toporlogy.design.chain.DensityFilter.forward"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-BOURDIN-2001",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "linear cone weights max(0, r_min − dist), normalised by the weight sum; reading: no record"
+  }
+ ]
+}

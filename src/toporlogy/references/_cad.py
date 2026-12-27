@@ -45,5 +45,6 @@ REFERENCES: tuple[Reference, ...] = (
     Reference("baerentzen_aanaes_2005", "J. A. Baerentzen, H. Aanaes", 2005,
               "Signed distance computation using the angle weighted pseudonormal",
               "IEEE Transactions on Visualization and Computer Graphics 11(3), 243-253", doi="10.1109/TVCG.2005.49",
-              note="inside or outside at edges and corners of a triangle surface; from memory, not looked up"),
+              note="inside or outside at edges and corners of a triangle surface; from memory, not looked up",
+              read="not read"),
 )

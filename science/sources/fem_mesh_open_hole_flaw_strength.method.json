@@ -1,0 +1,19 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.fem_mesh_open_hole_flaw_strength",
+ "summary": "Remote stress at which two cracks of length ``flaw`` at the hole edges reach the stress intensity at which a crack of this length breaks the laminate without a hole (quasi-isotropic laminate).",
+ "implementations": [
+  {
+   "symbol": "toporlogy.fem.mesh.open_hole.flaw_strength"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-WADDOUPS-1971",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "inherent flaw; the factor of two cracks at a hole is the handbook fit 0.5 (3 - s) (1 + 1.243 (1 - s)^3) with s = a/(R + a); memory, not confirmed, limits checked in the tests; reading: not read"
+  }
+ ]
+}

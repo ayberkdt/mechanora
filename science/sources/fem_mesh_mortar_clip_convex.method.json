@@ -1,0 +1,19 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.fem_mesh_mortar_clip_convex",
+ "summary": "Common part of the convex polygons ``P`` (n, p, 2) and ``Q`` (n, q, 2), pair by pair, both counter-clockwise: corners (n, p + q, 2) and their number (n,) (Sutherland and Hodgman).",
+ "implementations": [
+  {
+   "symbol": "toporlogy.fem.mesh.mortar.clip_convex"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-SUTHERLAND-HODGMAN-1974",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "reading: no record"
+  }
+ ]
+}

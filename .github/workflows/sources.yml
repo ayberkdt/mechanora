@@ -1,0 +1,60 @@
+# The bibliography against Crossref and DataCite, and the theories against the code. Needs the network, so it does not
+# run with the tests; a register that is down is no failure of the library. What it finds is for a person: a DOI that
+# belongs to another paper is told in the summary and the job fails, and nothing is corrected by itself.
+name: sources
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 4 * * 1"                 # Mondays 04:00 UTC
+  pull_request:
+    paths:
+      - .github/workflows/sources.yml
+      - src/toporlogy/references/**
+      - src/toporlogy/configuration/assumptions.py
+      - science/references.json
+      - science/theories/**
+
+concurrency:
+  group: sources-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  sources:
+    name: bibliography and theories (YKN)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install YKN
+        run: python -m pip install "ykn @ git+https://github.com/ayberkdt/YKN@08f5ba5c09d63d6a81cbc3c1db74a1842eb8727f"
+      - name: Contracts, bibliography and theories, without the network
+        run: ykn check --offline
+      - name: Do the functions compute what the theories say?
+        run: ykn theory code science/theories
+      - name: Do the DOIs belong to these titles, authors and years?
+        run: ykn refs verify --online --cache .science/refs --json > refs.json
+      - name: Summary
+        if: always()
+        run: |
+          python - <<'PY'
+          import collections, json, os
+          r = json.load(open("refs.json", encoding="utf-8"))["results"]
+          count = collections.Counter(q["status"] for q in r)
+          lines = ["## Bibliography", "", ", ".join(f"{k}: {v}" for k, v in sorted(count.items())), ""]
+          for q in r:
+              if q["status"] in ("conflict", "unresolved"):
+                  lines.append(f"* **{q['status']}** {q['reference_id']} {q['doi']}: {q['message'] or q['mismatches']}")
+          open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8").write("\n".join(lines) + "\n")
+          print("\n".join(lines))
+          raise SystemExit(int(count["conflict"] + count["unresolved"] > 0))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bibliography
+          path: refs.json

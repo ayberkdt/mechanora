@@ -1,0 +1,207 @@
+"""What one analysis takes for granted, and which of it the program looked at.
+
+Every analysis rests on assumptions about the part, its loads and its material. :func:`assumed` lists those that this
+one makes (:data:`~toporlogy.configuration.assumptions.ASSUMPTIONS`) with one of four states:
+
+* ``holds``: calculated, and small enough or on the right side of a limit; the number is told;
+* ``does not hold``: calculated, and not so;
+* ``accepted``: the file gives a reason (section ``assumptions``), and that reason is printed. A number that speaks
+  against the assumption is printed beside it;
+* ``open``: the program cannot know it. Whoever uses the result has to.
+
+No state is a statement about the library; :func:`~toporlogy.execution.analyse.rests_on` lists those.
+"""
+from __future__ import annotations
+
+import math
+from collections.abc import Iterator, Mapping
+from typing import TYPE_CHECKING, Any
+
+import numpy as np
+
+from toporlogy.configuration.analysis import support_name
+from toporlogy.configuration.assumptions import ASSUMPTIONS
+from toporlogy.fem.mesh.findings import SMALL
+from toporlogy.fem.mesh.recovery import von_mises_of
+
+if TYPE_CHECKING:
+    from toporlogy.execution.analyse import Outcome
+
+__all__ = ["ACCEPTED", "BROKEN", "HOLDS", "OPEN", "assumed", "assumed_line"]
+
+HOLDS, BROKEN, ACCEPTED, OPEN = "holds", "does not hold", "accepted", "open"
+_Row = tuple[str, str, str]
+
+
+def _percent(x: float) -> str:
+    return f"{100.0 * x:.2g} %" if abs(x) >= 1e-4 else f"{100.0 * x:.0e} %".replace("e-0", "e-") if x else "0 %"
+
+
+def _codes(r: Mapping[str, Any]) -> set[str]:
+    return {f["code"] for f in r["findings"]}
+
+
+def _displacements(o: Outcome, r: Mapping[str, Any]) -> _Row:
+    """How large the next terms of large displacements are."""
+    name = "small_displacements"
+    told = {k: c["second order"] for k, c in r["cases"].items() if c.get("second order")}
+    if not told:
+        size = float(np.ptp(o.model.mesh.points[o.model.mesh.used_nodes()], axis=0).max())
+        u = max((c["largest displacement"] for c in r["cases"].values()), default=0.0)
+        return name, BROKEN if "large_displacement" in _codes(r) else OPEN, (
+            f"the largest displacement is {_percent(u / size)} of the size of the part. That is a rule of thumb: the "
+            "influence on stiffness and stress was not calculated"
+            + ("" if o.history is not None else " (it needs solve.method: direct)"))
+    case = max(told, key=lambda k: float(told[k]["size"]))
+    q = told[case]
+    return name, HOLDS if q["size"] <= SMALL else BROKEN, (
+        f"calculated for {case!r}, the case where it matters most: with the next terms of large displacements the "
+        f"loads move their points by {_percent(q['softer'])} further and the largest stress changes by "
+        f"{_percent(q['stress'])}")
+
+
+def _elastic(o: Outcome, r: Mapping[str, Any]) -> _Row:
+    """The largest stress against the yield stresses."""
+    given = [np.min(y) for y in o.yields if y is not None]
+    top = max((c["largest von Mises stress"] for c in r["cases"].values()), default=0.0)
+    if len(given) < len(o.yields) or not given:
+        return "linear_elastic", OPEN, (f"the largest von Mises stress is {top:.4g}, and the file gives no yield stress"
+                                        + (" for every material" if given else ""))
+    assert o.solution is not None
+    if top <= min(given):
+        return "linear_elastic", HOLDS, f"the largest von Mises stress is {top:.4g}, the yield stress {min(given):.4g}"
+    m = o.model
+    limit = np.array([np.inf if y is None else float(np.min(y)) for y in o.yields])[m.material_of][:, None]
+    dV = m.problem.geom.dV
+    share = 0.0
+    for case in r["cases"]:
+        s = o.solution.full_stress(case)
+        share = max(share, float(dV[von_mises_of(s) > limit].sum() / dV.sum()))
+    return "linear_elastic", BROKEN, (f"the largest von Mises stress {top:.4g} is above the yield stress "
+                                      f"{min(given):.4g}, in {_percent(share)} of the volume")
+
+
+def _loads(o: Outcome, r: Mapping[str, Any]) -> Iterator[_Row]:
+    turned = [(k, c["second order"]["pressure"]) for k, c in r["cases"].items()
+              if (c.get("second order") or {}).get("pressure") is not None]
+    if turned:
+        case, share = max(turned, key=lambda q: abs(q[1]))
+        yield "dead_loads", HOLDS if abs(share) <= SMALL else BROKEN, (
+            f"pressures that turn with their faces would move the part by {_percent(share)} further in {case!r}")
+    f = [q["frequency"] for q in r["frequencies"] if q["frequency"] > 0.0]
+    yield "quasi_static", OPEN, (
+        "natural frequencies are not calculated (modes: 1 does it)" if not f else
+        f"the lowest natural frequency is {f[0]:.4g} Hz: a load that takes at least "
+        f"{1.0 / (math.pi * SMALL * f[0]):.2g} s to come exceeds this answer by {100 * SMALL:g} % at most")
+
+
+def _part(o: Outcome, r: Mapping[str, Any]) -> Iterator[_Row]:
+    spec, m = o.analysis.spec, o.model
+    held = [support_name(q, i) for i, q in enumerate(spec["supports"]) if q["type"] == "fixed"]
+    if held:
+        yield "rigid_supports", OPEN, "fixed: " + ", ".join(held)
+    yield "stress_free_start", OPEN, "the file cannot give residual stresses"
+    if len(o.analysis.parts) > 1:
+        yield "no_new_contact", OPEN, f"{len(o.analysis.parts)} parts, and no contact between them"
+    if m.dim == 2 and m.plane != "axisymmetric":
+        size = float(np.ptp(m.mesh.points[m.mesh.used_nodes()], axis=0).min())
+        yield "plane_state", OPEN, (f"plane {m.plane}" + (f", {_percent(m.thickness / size)} as thick as its smaller "
+                                                          "side is long" if "thickness" in o.analysis.raw else ""))
+    if r["buckling"] and not spec["imperfection"]:
+        first = [b["factors"][0] for b in r["buckling"] if b["factors"]]
+        yield "perfect_shape", OPEN, (f"the first buckling factor is {min(first):.4g}" if first else
+                                      "no buckling was found") + "; an imperfection and a history show what a real " \
+            "part is worth"
+    elif o.history is not None and o.history.large and not spec["imperfection"]:
+        yield "perfect_shape", OPEN, "no imperfection is given"
+    if r["buckling"]:
+        broken = "yields_first" in _codes(r)
+        yield "straight_before_it_buckles", BROKEN if broken else OPEN, (
+            "the part yields before it buckles" if broken else
+            "a history with large displacements shows whether the part softens on the way")
+
+
+def _material(o: Outcome, r: Mapping[str, Any]) -> Iterator[_Row]:
+    spec = o.analysis.spec
+    yield "isotropic_stiffness", OPEN, "E and nu are the same in every direction"
+    warm = o.solution.thermal if o.solution is not None else {}
+    if warm and any(not isinstance(m[k], Mapping) for m in spec["materials"].values() for k in ("E", "alpha")
+                    if m.get(k) is not None):
+        change = max((float(np.abs(v).max()) for v in warm.values()), default=0.0)
+        yield "constant_properties", OPEN, (f"the temperature changes by up to {change:.4g}, and E or alpha is one "
+                                            "number")
+    if any(q.get("average") for q in [*spec["results"], *spec["limits"]]):
+        yield "free_faces_at_the_corner", OPEN, "stresses are averaged over a distance"
+        if len(spec["materials"]) > 1:
+            yield "one_material_within_the_distance", OPEN, "stresses are averaged over a distance"
+    h = o.history
+    if h is None:
+        return
+    laws = {m["law"]["type"] for m in spec["materials"].values() if m["law"] is not None}
+    turns = any(b < a for c in o.analysis.courses().values() for a, b in zip(c.factors, c.factors[1:], strict=False))
+    if laws & {"j2", "hill"} and turns:
+        yield "isotropic_hardening", OPEN, "a load goes back; law chaboche knows the Bauschinger effect"
+    if laws and not h.large:
+        top = max((c.get("largest plastic strain", 0.0) for c in r["cases"].values()), default=0.0)
+        yield "small_strains", HOLDS if top <= SMALL else BROKEN, f"the largest plastic strain is {_percent(top)}"
+
+
+def _heat(o: Outcome, r: Mapping[str, Any]) -> Iterator[_Row]:
+    h, spec = r.get("heat"), o.analysis.spec
+    if h is None:
+        return
+    if "states" not in h:
+        yield "steady_heat", OPEN, "heat is calculated for the end of all changes; heat.time follows them"
+    else:
+        yield "boundaries_from_the_start", OPEN, "every boundary acts from the first moment on"
+        yield "no_latent_heat", OPEN, f"temperatures from {h['coldest']:.4g} to {h['hottest']:.4g}"
+    if any(m.get("k") is not None and not isinstance(m["k"], Mapping) for m in spec["materials"].values()):
+        yield "constant_heat_properties", OPEN, (f"temperatures from {h['coldest']:.4g} to {h['hottest']:.4g}, and k "
+                                                 "is one number")
+
+
+def _fatigue(o: Outcome, r: Mapping[str, Any]) -> Iterator[_Row]:
+    told = [t for t in r.get("fatigue", ()) if "at" in t]
+    if not told:
+        return
+    known = all(y is not None for y in o.yields)
+    broken = "life_yields" in _codes(r)
+    top = max(t["von Mises"] for t in told)
+    yield "elastic_cycles", BROKEN if broken else HOLDS if known else OPEN, (
+        f"the largest von Mises stress at the worst place is {top:.4g}" + ("" if known else
+                                                                          ", and no yield stress is given"))
+    if any(len({round(c["amplitude"], 9) for c in t["cycles"]}) > 1 for t in told):
+        yield "miner", OPEN, "cycles of more than one size"
+    yield "plane_of_the_material", OPEN, ", ".join(sorted({f"{t['kind']} stress" for t in told}))
+    yield "programme_repeats", OPEN, f"{len(told)} programme(s)"
+
+
+def assumed(o: Outcome, r: Mapping[str, Any]) -> list[dict[str, Any]]:
+    """The assumptions of an analysis (module notes): name, sentence, state, what was looked at, what happens
+    otherwise. ``r``: its summary up to the findings."""
+    rows: list[_Row] = []
+    if o.solution is not None:
+        spec = o.analysis.spec
+        if not o.solution.large:
+            rows.append(_displacements(o, r))
+        if all(m["law"] is None for m in spec["materials"].values()):
+            rows.append(_elastic(o, r))
+        rows += [*_loads(o, r), *_part(o, r), *_material(o, r)]
+    elif o.analysis.is_elastic:
+        rows += [q for q in _part(o, r) if q[0] != "stress_free_start"]
+        rows.append(next(iter(_material(o, r))))
+    rows += [*_heat(o, r), *_fatigue(o, r)]
+    reasons = o.analysis.spec["assumptions"]
+    return [{"name": name, "says": ASSUMPTIONS[name].says, "state": ACCEPTED if name in reasons and state != HOLDS
+             else state, "looked at": told, "reason": reasons.get(name, ""), "otherwise": ASSUMPTIONS[name].otherwise}
+            for name, state, told in rows]
+
+
+def assumed_line(rows: list[dict[str, Any]]) -> str:
+    """One line for the terminal."""
+    def names(state: str) -> str:
+        return ", ".join(q["name"] for q in rows if q["state"] == state)
+    out = [f"{words}: {names(state)}" for state, words in (
+        (BROKEN, "DOES NOT HOLD"), (HOLDS, "calculated, holds"), (ACCEPTED, "accepted in the file"),
+        (OPEN, "for you to judge")) if names(state)]
+    return "taken for granted: " + "; ".join(out)

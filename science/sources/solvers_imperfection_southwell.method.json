@@ -1,0 +1,19 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.solvers_imperfection_southwell",
+ "summary": "Southwell estimate from the points with λ in ``window`` = (lo, hi) (module notes); at least 3 points.",
+ "implementations": [
+  {
+   "symbol": "toporlogy.solvers.imperfection.southwell"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-SOUTHWELL-1932",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "the plot delta/lambda against delta; textbook form, text not read; reading: not read"
+  }
+ ]
+}

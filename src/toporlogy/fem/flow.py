@@ -2,8 +2,9 @@
 
 Flow. ρ (u·∇)u = ∇·(μ(∇u + ∇uᵀ)) − ∇p − α u, ∇·u = 0: the Navier–Stokes equations in the fluid (α ≈ 0), a porous
 resistance that stops the flow in the solid (α large); a design changes α per element (Borrvall & Petersson 2003 for
-Stokes flow, Gersborg-Hansen, Sigmund & Haber 2005 for Navier–Stokes; records only, texts not read). The discretisation
-follows Alexandersen (2022), whose text and code (BSD-3) were read: bilinear velocity and pressure with SUPG and PSPG,
+Stokes flow, Gersborg-Hansen, Sigmund & Haber [gersborg_hansen_2005] for Navier–Stokes; records only, texts not read).
+The discretisation follows Alexandersen (2022), whose text and code (BSD-3) were read: bilinear velocity and pressure
+with SUPG and PSPG,
 
     R_u(a) = ∫ α N_a u + μ ∇N_a·(∇u + ∇uᵀ) + ρ N_a (u·∇)u − ∇N_a p + ρ t (u·∇N_a) m,
     R_p(a) = ∫ N_a ∇·u + t ∇N_a·m,        m = α u + ρ (u·∇)u + ∇p,

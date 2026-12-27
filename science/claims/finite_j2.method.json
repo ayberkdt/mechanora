@@ -22,24 +22,39 @@
    "symbol": "toporlogy.core.spectral.spectral_hvp"
   }
  ],
- "citations": [],
+ "citations": [
+  {
+   "reference_id": "REF-SIMO-1992",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "reading: not read"
+  },
+  {
+   "reference_id": "REF-SIMO-HUGHES-1998",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "reading: not read"
+  }
+ ],
  "conditions": [
   {
-   "id": "A.finite_j2_1",
+   "id": "A.hencky_energy",
    "kind": "analytic",
-   "description": "isotropic Hencky energy, no plastic spin",
+   "description": "The elastic energy is the quadratic, isotropic function of the logarithmic strain. Otherwise: Good for metals, whose elastic strains are small; for rubber at large strains it is wrong.",
    "checker": null
   },
   {
-   "id": "A.finite_j2_2",
-   "kind": "analytic",
-   "description": "isotropic hardening",
+   "id": "A.no_plastic_spin",
+   "kind": "empirical",
+   "description": "Plastic flow has no spin of its own. Otherwise: It matters for materials with a direction only; the law here has none.",
    "checker": null
   },
   {
-   "id": "A.finite_j2_3",
+   "id": "A.isotropic_hardening",
    "kind": "analytic",
-   "description": "textbooks named in the record were not read",
+   "description": "Hardening forgets its direction: the yield surface grows and does not move. Otherwise: After a turn of the load a real metal yields earlier (Bauschinger effect), and the loop of a cycle is too wide.",
    "checker": null
   }
  ],

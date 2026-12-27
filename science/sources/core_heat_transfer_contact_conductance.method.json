@@ -1,0 +1,19 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.core_heat_transfer_contact_conductance",
+ "summary": "Joint conductance (power / area / temperature) of nominally flat rough surfaces in vacuum: 1.25 k_s (m/σ) (P/H)^0.95 plus ``gap_conductance``. ``roughness`` σ = √(σ₁² + σ₂²), ``slope`` m = √(m₁² + m₂²",
+ "implementations": [
+  {
+   "symbol": "toporlogy.core.heat_transfer.contact_conductance"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-YOVANOVICH-2005",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "Cooper-Mikic-Yovanovich plastic contact; from memory, checked against the integral form; reading: not read"
+  }
+ ]
+}

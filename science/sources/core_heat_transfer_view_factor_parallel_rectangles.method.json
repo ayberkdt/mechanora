@@ -1,0 +1,19 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.core_heat_transfer_view_factor_parallel_rectangles",
+ "summary": "Two equal, parallel, directly opposed a × b rectangles.",
+ "implementations": [
+  {
+   "symbol": "toporlogy.core.heat_transfer.view_factor_parallel_rectangles"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-HOWELL-2010",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "equal directly opposed rectangles; from memory, checked by a contour integral; reading: not read"
+  }
+ ]
+}

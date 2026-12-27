@@ -1,0 +1,19 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.core_lattice__surface",
+ "summary": "References ---------- .. [schoen_1970] A. H. Schoen (1970). Infinite periodic minimal surfaces without self-intersections. NASA TN D-5541. (gyroid, I-WP; level-set approximations from memory)",
+ "implementations": [
+  {
+   "symbol": "toporlogy.core.lattice._surface"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-SCHOEN-1970",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "gyroid, I-WP; level-set approximations from memory; reading: not read"
+  }
+ ]
+}

@@ -1,0 +1,40 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.core_constitutive_j2_plasticity",
+ "summary": "Small-strain associative von Mises (J2) plasticity with isotropic hardening, unit E (module notes).",
+ "implementations": [
+  {
+   "symbol": "toporlogy.core.constitutive.J2Plasticity.kappa"
+  },
+  {
+   "symbol": "toporlogy.core.constitutive.J2Plasticity.dkappa"
+  },
+  {
+   "symbol": "toporlogy.core.constitutive.J2Plasticity.hardening_energy"
+  },
+  {
+   "symbol": "toporlogy.core.constitutive.J2Plasticity.initial_state"
+  },
+  {
+   "symbol": "toporlogy.core.constitutive.J2Plasticity.update"
+  },
+  {
+   "symbol": "toporlogy.core.constitutive.J2Plasticity.evaluate"
+  },
+  {
+   "symbol": "toporlogy.core.constitutive.J2Plasticity.update_vjp"
+  },
+  {
+   "symbol": "toporlogy.core.constitutive.J2Plasticity.evaluate_vjp"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-SIMO-HUGHES-1998",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "radial return and consistent tangent of J2 with isotropic hardening, Box 3.1-3.2 (as derived here; the book was not read in this session); reading: not read"
+  }
+ ]
+}

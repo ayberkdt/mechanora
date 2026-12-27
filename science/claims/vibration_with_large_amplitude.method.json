@@ -88,15 +88,15 @@
  "citations": [],
  "conditions": [
   {
-   "id": "A.vibration_with_large_amplitude_1",
+   "id": "A.large_rotations_small_strains",
    "kind": "analytic",
-   "description": "St. Venant-Kirchhoff material: large rotations, small strains",
+   "description": "Rotations may be large, strains are small (material of St. Venant and Kirchhoff). Otherwise: Pressed to 1/sqrt(3) of its length this material has no stiffness left; it is not for rubber or crushed parts.",
    "checker": null
   },
   {
-   "id": "A.vibration_with_large_amplitude_2",
-   "kind": "analytic",
-   "description": "periodic loads",
+   "id": "A.periodic_loads",
+   "kind": "intended_use",
+   "description": "The loads repeat with one period, and the response does so, too. Otherwise: A response that does not repeat (transient, quasi-periodic, chaotic) is not found.",
    "checker": null
   }
  ],

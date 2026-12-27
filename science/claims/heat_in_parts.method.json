@@ -40,15 +40,15 @@
  "citations": [],
  "conditions": [
   {
-   "id": "A.heat_in_parts_1",
-   "kind": "analytic",
-   "description": "steady state",
+   "id": "A.steady_heat",
+   "kind": "intended_use",
+   "description": "The temperatures do not change with time any more. Otherwise: While a part heats up or cools down the differences of temperature, and the stresses, can be larger than in the end.",
    "checker": null
   },
   {
-   "id": "A.heat_in_parts_2",
+   "id": "A.constant_heat_properties",
    "kind": "analytic",
-   "description": "k, h and alpha do not depend on the temperature",
+   "description": "Conductivity, heat transfer and expansion do not depend on the temperature. Otherwise: The conductivity of carbon steel falls with the temperature, that of stainless steel grows, and the film of free air follows the difference of temperature. An analysis file can have a table for the conductivity.",
    "checker": null
   }
  ],

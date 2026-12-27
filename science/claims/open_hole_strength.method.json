@@ -31,21 +31,21 @@
  ],
  "conditions": [
   {
-   "id": "A.open_hole_strength_1",
+   "id": "A.one_flat_crack",
    "kind": "analytic",
-   "description": "one flat crack; plies do not separate or split",
+   "description": "The laminate fails along one flat crack; plies neither separate nor split. Otherwise: Thick groups of equal plies separate and split first, and carry more or less than this says.",
    "checker": null
   },
   {
-   "id": "A.open_hole_strength_2",
-   "kind": "analytic",
-   "description": "strength without a hole measured on the same laminate",
+   "id": "A.strength_of_the_same_laminate",
+   "kind": "intended_use",
+   "description": "The strength without a hole was measured on the same laminate. Otherwise: A strength calculated from plies brings its own error.",
    "checker": null
   },
   {
-   "id": "A.open_hole_strength_3",
-   "kind": "analytic",
-   "description": "energy of an inclined ply counted by the cosine (own argument)",
+   "id": "A.energy_by_the_cosine",
+   "kind": "empirical",
+   "description": "An inclined ply takes the energy of its fibres times the cosine of its angle. Otherwise: This is an argument of the author and not a measurement.",
    "checker": null
   }
  ],

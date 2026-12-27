@@ -28,15 +28,21 @@
  "citations": [],
  "conditions": [
   {
-   "id": "A.delamination_growth_1",
+   "id": "A.rigid_base",
    "kind": "analytic",
-   "description": "rigid base, linear elastic plies",
+   "description": "The base below the delamination is rigid. Otherwise: A thin base bends as well, and the crack gets less energy or more.",
    "checker": null
   },
   {
-   "id": "A.delamination_growth_2",
+   "id": "A.linear_elastic",
    "kind": "analytic",
-   "description": "one loading",
+   "description": "The material is linear elastic. Otherwise: Above its yield stress a metal flows: the displacements get larger, and the largest stress smaller, than the linear solution says.",
+   "checker": null
+  },
+  {
+   "id": "A.loaded_once",
+   "kind": "intended_use",
+   "description": "The part is loaded once and not unloaded. Otherwise: What happens in unloading and in the next load depends on rules that are not shown here.",
    "checker": null
   }
  ],

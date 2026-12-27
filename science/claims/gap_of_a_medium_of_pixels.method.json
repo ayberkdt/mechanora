@@ -88,15 +88,21 @@
  ],
  "conditions": [
   {
-   "id": "A.gap_of_a_medium_of_pixels_1",
+   "id": "A.linear_vibration",
    "kind": "analytic",
-   "description": "linear, without losses",
+   "description": "The motion is so small, and the damping such, that the response is proportional to the load. Otherwise: Peaks bend over, frequencies depend on the amplitude, and responses to several loads do not add up.",
    "checker": null
   },
   {
-   "id": "A.gap_of_a_medium_of_pixels_2",
+   "id": "A.no_losses",
    "kind": "analytic",
-   "description": "constant materials in every pixel or voxel, or holes",
+   "description": "Waves lose no energy. Otherwise: With damping the edges of a gap are no longer sharp, and waves inside it decay faster.",
+   "checker": null
+  },
+  {
+   "id": "A.constant_in_every_pixel",
+   "kind": "intended_use",
+   "description": "The material is constant in every pixel or voxel, or there is a hole. Otherwise: A curved boundary is another cell.",
    "checker": null
   }
  ],

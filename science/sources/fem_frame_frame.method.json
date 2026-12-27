@@ -1,0 +1,77 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.fem_frame_frame",
+ "summary": "Members (m, 2) between ``points`` (n, 2 or 3). ``sections`` and ``materials``: one, or a list with the numbers ``section_of``, ``material_of`` (m,). ``up`` (3,) or (m, 3): module notes (default the gl",
+ "implementations": [
+  {
+   "symbol": "toporlogy.fem.frame.Frame.fix"
+  },
+  {
+   "symbol": "toporlogy.fem.frame.Frame.rigid"
+  },
+  {
+   "symbol": "toporlogy.fem.frame.Frame.hinge"
+  },
+  {
+   "symbol": "toporlogy.fem.frame.Frame.spring"
+  },
+  {
+   "symbol": "toporlogy.fem.frame.Frame.mass_at"
+  },
+  {
+   "symbol": "toporlogy.fem.frame.Frame.force"
+  },
+  {
+   "symbol": "toporlogy.fem.frame.Frame.line_load"
+  },
+  {
+   "symbol": "toporlogy.fem.frame.Frame.gravity"
+  },
+  {
+   "symbol": "toporlogy.fem.frame.Frame.temperature"
+  },
+  {
+   "symbol": "toporlogy.fem.frame.Frame.unknowns"
+  },
+  {
+   "symbol": "toporlogy.fem.frame.Frame.stiffness"
+  },
+  {
+   "symbol": "toporlogy.fem.frame.Frame.mass"
+  },
+  {
+   "symbol": "toporlogy.fem.frame.Frame.cases"
+  },
+  {
+   "symbol": "toporlogy.fem.frame.Frame.loads"
+  },
+  {
+   "symbol": "toporlogy.fem.frame.Frame.reduce"
+  },
+  {
+   "symbol": "toporlogy.fem.frame.Frame.fingerprint"
+  },
+  {
+   "symbol": "toporlogy.fem.frame.Frame.solve"
+  },
+  {
+   "symbol": "toporlogy.fem.frame.Frame.modes"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-PRZEMIENIECKI-1968",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "space frames; mass and loads that fit the exact stiffness; reading: no record"
+  },
+  {
+   "reference_id": "REF-FRIEDMAN-KOSMATKA-1993",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "space frames; mass and loads that fit the exact stiffness; reading: abstract only"
+  }
+ ]
+}

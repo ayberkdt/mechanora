@@ -1,0 +1,19 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.core_critical_plane_endurance_limits_sines",
+ "summary": "Index with the mean hydrostatic stress; needs the limit f₀. In fully reversed tension it says √J₂,a/t.",
+ "implementations": [
+  {
+   "symbol": "toporlogy.core.critical_plane.EnduranceLimits.sines"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-SINES-1959",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "amplitude of √J₂ and mean hydrostatic stress; from memory; reading: not read"
+  }
+ ]
+}

@@ -1,0 +1,19 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.optimization_pareto_nondominated",
+ "summary": "Mask (n,) of the rows of F (n, m) not dominated by any other row. Equal rows are all kept.",
+ "implementations": [
+  {
+   "symbol": "toporlogy.optimization.pareto.nondominated"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-DEB-2002",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "the first front of its sorting; reading: not read"
+  }
+ ]
+}

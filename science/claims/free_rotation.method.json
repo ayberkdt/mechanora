@@ -25,15 +25,15 @@
  "citations": [],
  "conditions": [
   {
-   "id": "A.free_rotation_1",
+   "id": "A.rigid_body",
    "kind": "analytic",
-   "description": "rigid body",
+   "description": "The body does not deform. Otherwise: A body that deforms loses energy when it tumbles: rotation about the axis of its smallest moment of inertia, stable for a rigid body, no longer is.",
    "checker": null
   },
   {
-   "id": "A.free_rotation_2",
-   "kind": "analytic",
-   "description": "no torque, or a torque given as a function of time and attitude",
+   "id": "A.torque_known",
+   "kind": "intended_use",
+   "description": "No torque acts on the body, or one that is a known function of time and attitude. Otherwise: Energy and angular momentum are no longer checks of the calculation.",
    "checker": null
   }
  ],

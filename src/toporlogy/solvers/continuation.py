@@ -84,6 +84,7 @@ import scipy.sparse as sp
 import scipy.sparse.linalg as spla
 
 from toporlogy.core.constitutive import ConstitutiveFailure
+from toporlogy.references import cite
 from toporlogy.solvers.newton import EXCUSED, LinearSolveFailure, Linearization, StepRecord
 
 __all__ = ["ContinuationError", "ContinuationProblem", "LoadControlResult", "load_control", "ContinuationPoint",
@@ -333,6 +334,7 @@ def _dense(matrix: Any) -> np.ndarray:
     return np.asarray(A.toarray() if sp.issparse(A) else A, float)
 
 
+@cite("riks_1979", "crisfield_1981", note="whose method it is; the texts were not read")
 def arc_length(problem: ContinuationProblem, x0: np.ndarray, lam0: float, settings: ArcLengthSettings,
                stop: Callable[[np.ndarray, float], bool], spectrum: TangentSpectrum | None = None,
                start_tangent: tuple[np.ndarray, float] | None = None,

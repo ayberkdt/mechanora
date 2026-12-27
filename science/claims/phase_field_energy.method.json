@@ -46,30 +46,38 @@
    "symbol": "toporlogy.core.phase_field.CrackDensity.w"
   }
  ],
- "citations": [],
+ "citations": [
+  {
+   "reference_id": "REF-MIEHE-2010",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "reading: not read"
+  }
+ ],
  "conditions": [
   {
-   "id": "A.phase_field_energy_1",
+   "id": "A.small_strains",
    "kind": "analytic",
-   "description": "small strains, linear elastic bulk",
+   "description": "Strains are small against one, so their elastic, plastic, thermal and creep parts add up. Otherwise: The parts multiply instead; the shape of the cells changes the stress. Laws for large strains are needed.",
    "checker": null
   },
   {
-   "id": "A.phase_field_energy_2",
+   "id": "A.linear_elastic",
    "kind": "analytic",
-   "description": "spectral split of the energy",
+   "description": "The material is linear elastic. Otherwise: Above its yield stress a metal flows: the displacements get larger, and the largest stress smaller, than the linear solution says.",
    "checker": null
   },
   {
-   "id": "A.phase_field_energy_3",
-   "kind": "analytic",
-   "description": "damage never heals",
+   "id": "A.spectral_split",
+   "kind": "empirical",
+   "description": "Only the tensile part of the energy, split by principal strains, drives the damage. Otherwise: Under shear and pressure another split gives another crack.",
    "checker": null
   },
   {
-   "id": "A.phase_field_energy_4",
-   "kind": "analytic",
-   "description": "sources named in the record were not read",
+   "id": "A.no_healing",
+   "kind": "empirical",
+   "description": "Damage never heals. Otherwise: Closed cracks that grow together again are not in the model.",
    "checker": null
   }
  ],

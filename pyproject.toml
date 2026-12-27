@@ -63,7 +63,7 @@ ignore = ["E741", "E731", "S101", "RET504", "SIM108"]
 [tool.ykn]
 roots = ["src"]
 static-dependencies = true
-sidecars = ["science/claims/*.method.json"]
+sidecars = ["science/claims/*.method.json", "science/sources/*.method.json"]
 references = ["science/references.json"]
 theories = ["science/theories"]
 

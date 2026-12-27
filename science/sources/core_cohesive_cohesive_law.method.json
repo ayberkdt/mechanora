@@ -1,0 +1,31 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.core_cohesive_cohesive_law",
+ "summary": "Bilinear mixed-mode cohesive law (module notes). ``penalty`` K [Pa/m]; strengths ``normal_strength`` N, ``shear_strength`` S, ``tear_strength`` T (default S) [Pa]; toughness ``G_Ic``, ``G_IIc`` [J/m²]",
+ "implementations": [
+  {
+   "symbol": "toporlogy.core.cohesive.CohesiveLaw.initial_state"
+  },
+  {
+   "symbol": "toporlogy.core.cohesive.CohesiveLaw.toughness"
+  },
+  {
+   "symbol": "toporlogy.core.cohesive.CohesiveLaw.cumulative_dissipation"
+  },
+  {
+   "symbol": "toporlogy.core.cohesive.CohesiveLaw.onset_separation"
+  },
+  {
+   "symbol": "toporlogy.core.cohesive.CohesiveLaw.update"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-TURON-2006",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "history=\"current\": the idea of a threshold that follows the mode mix; formulas derived here, text not read; reading: abstract only"
+  }
+ ]
+}

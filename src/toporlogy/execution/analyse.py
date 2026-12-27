@@ -58,6 +58,7 @@ from toporlogy.configuration.fatigue_section import programme
 from toporlogy.configuration.registry import ConfigError
 from toporlogy.core.digest import digest
 from toporlogy.core.material import Strength
+from toporlogy.execution.assumed import assumed, assumed_line
 from toporlogy.execution.part_fatigue import life_findings, life_limit, worst_life
 from toporlogy.execution.record import environment
 from toporlogy.execution.runs import new_folder
@@ -83,6 +84,7 @@ from toporlogy.fem.mesh.recovery import (
 )
 from toporlogy.fem.mesh.kernels import DegenerateElementError, Geometry, InvertedElementError
 from toporlogy.fem.mesh.life import largest_amplitude
+from toporlogy.fem.mesh.second_order import SecondOrder, second_order
 from toporlogy.fem.mesh.stability import (
     Buckling,
     buckling,
@@ -457,7 +459,10 @@ class Outcome:
                                         f"{', '.join(gone)}" + ("" if v["at"] is None else f" at {v['at']:g} K")
                                         + "; nothing took its place"))
         largest: dict[str, tuple[float, Any]] = {}
+        second: dict[str, SecondOrder] = {}
         if s is not None:
+            if self.history is None and s.info.get("method") == "direct":
+                second = {case: second_order(s, case) for case in s.names}
             out["solver"] = {k: v for k, v in s.info.items() if k not in ("report", "solve")}
             if s.info.get("solve") is not None:
                 out["solver"].update(status=s.info["solve"].status, backward_error=s.info["solve"].backward_error)
@@ -478,9 +483,13 @@ class Outcome:
                     "balance error": max(b["force error"], b["moment error"]),
                     "reactions": {name: self._reaction(name, case) for name in s.supports()},
                     "points": {name: [float(v) for v in s.remote(name, case)] for name in m.points}}
+                if case in second:
+                    q = second[case]
+                    out["cases"][case]["second order"] = {"size": q.size, "softer": q.softer, "stress": q.stress,
+                                                          "pressure": q.pressure}
             h = self.history
             findings += check_solution(s, yields if h is None or not any(
-                v["law"] for v in a.spec["materials"].values()) else None, largest)
+                v["law"] for v in a.spec["materials"].values()) else None, largest, second)
             if h is not None:
                 findings += check_history(h)
                 out["history"] = self._history(h)
@@ -531,14 +540,21 @@ class Outcome:
                 {"cells": t.cells, "unknowns": t.unknowns, "error": t.error, "largest stress": t.stress,
                  "at": list(t.place)} for t in self.adapted.steps]}
             findings += [Finding("warning", "refinement", n) for n in self.notes]
-        out["findings"] = [{"level": f.level, "code": f.code, "text": f.text,
-                            "at": None if f.place is None else list(f.place)} for f in findings]
+        out["findings"] = [f.told() for f in findings]
+        out["assumptions"] = assumed(self, out)
+        out["findings"] += [f.told() for f in self._reasons(out["assumptions"])]
         out["evidence"] = rests_on(a, s is not None and s.info.get("method") == "iterative")
         out["seconds"] = self.seconds
         bad = any(v["verdict"] != "PASS" for v in out["limits"]) or any(f.level == "error" for f in findings) or (
             self.adapted is not None and not self.adapted.reached)
         out["status"] = "check" if bad else "ok"
         return out
+
+    def _reasons(self, rows: Sequence[Mapping[str, Any]]) -> list[Finding]:
+        """Reasons of the file for assumptions that this analysis does not make."""
+        made = {q["name"] for q in rows}
+        return [Finding("note", "assumption", f"assumptions.{k}: this analysis does not make that assumption")
+                for k in self.analysis.spec["assumptions"] if k not in made]
 
     def _sharp(self) -> list[Finding]:
         """Load cases whose largest stress lies at a sharp corner."""
@@ -1290,6 +1306,8 @@ def describe(r: Mapping[str, Any]) -> list[str]:
     for f in r["findings"]:
         if f["level"] != "note":
             out.append(f"{f['level']}: {f['text']}")
+    if r.get("assumptions"):
+        out.append(assumed_line(r["assumptions"]))
     known = [e["claim"] for e in r["evidence"] if not e["because"]]
     open_ = [e["claim"] for e in r["evidence"] if e["because"]]
     out.append(f"evidence: {len(known)} of {len(r['evidence'])} claims behind this calculation were confirmed with "

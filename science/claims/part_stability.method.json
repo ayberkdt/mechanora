@@ -7,6 +7,9 @@
    "symbol": "toporlogy.fem.mesh.stability.added_stiffness"
   },
   {
+   "symbol": "toporlogy.fem.mesh.stability.arms_stiffness"
+  },
+  {
    "symbol": "toporlogy.fem.mesh.stability.buckling"
   },
   {
@@ -39,15 +42,15 @@
  ],
  "conditions": [
   {
-   "id": "A.part_stability_1",
+   "id": "A.straight_before_it_buckles",
    "kind": "analytic",
-   "description": "linear elastic, straight and at rest before it buckles",
+   "description": "The part is linear elastic, and moves little, before it buckles. Otherwise: A shallow arch or a thin shell softens on the way; its largest load is below the first factor.",
    "checker": null
   },
   {
-   "id": "A.part_stability_2",
+   "id": "A.pressure_of_its_place",
    "kind": "analytic",
-   "description": "pressures keep the value of their place",
+   "description": "A pressure keeps the value of the place where its face was drawn. Otherwise: Where the pressure changes with the place (a tank that tilts) a part of its change is missing.",
    "checker": null
   }
  ],

@@ -127,7 +127,7 @@ def _constant(mesh: ShellMesh, e: np.ndarray) -> np.ndarray:
 
 @pytest.mark.parametrize("membrane", MEMBRANES)
 def test_ls3_patch_test_of_an_unsymmetric_laminate(membrane: str) -> None:
-    mesh = surface(0.24, 0.12, 3, 3, 0.35)                           # MacNeal and Harder: 0.24 x 0.12 x 0.001
+    mesh = surface(0.24, 0.12, 3, 3, 0.35)                           # [macneal_harder_1985]: 0.24 x 0.12 x 0.001
     s = section([0, 35, -60, 90], 0.001)
     shell = LaminatedShell(mesh, s, membrane=membrane)
     rim = np.unique(np.concatenate([mesh.node_sets[k] for k in ("left", "right", "top", "bottom")]))

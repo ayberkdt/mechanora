@@ -37,21 +37,21 @@
  "citations": [],
  "conditions": [
   {
-   "id": "A.base_motion_1",
+   "id": "A.linear_vibration",
    "kind": "analytic",
-   "description": "linear",
+   "description": "The motion is so small, and the damping such, that the response is proportional to the load. Otherwise: Peaks bend over, frequencies depend on the amplitude, and responses to several loads do not add up.",
    "checker": null
   },
   {
-   "id": "A.base_motion_2",
-   "kind": "analytic",
-   "description": "all supports move alike",
+   "id": "A.supports_move_alike",
+   "kind": "intended_use",
+   "description": "All supports have the same motion. Otherwise: Supports that move differently also strain the part statically; that needs an analysis with several supports.",
    "checker": null
   },
   {
-   "id": "A.base_motion_3",
-   "kind": "analytic",
-   "description": "one damping ratio for every mode",
+   "id": "A.one_damping_for_all_modes",
+   "kind": "empirical",
+   "description": "Every mode has the same damping ratio or loss factor. Otherwise: The height of a peak is inversely proportional to the damping of its mode, so an error there goes through in full.",
    "checker": null
   }
  ],

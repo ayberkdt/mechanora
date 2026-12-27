@@ -1,0 +1,19 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.core_bolted_joint_bolt_margins",
+ "summary": "Margins of safety of one bolt under the limit loads ``tension`` (external, ≤ 0 counts as 0) and ``shear``.",
+ "implementations": [
+  {
+   "symbol": "toporlogy.core.bolted_joint.bolt_margins"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-NASA-STD5020B-2021",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "ultimate, yield, separation, combined loading, Sec. 4.4 as read; slip derived here; reading: no record"
+  }
+ ]
+}

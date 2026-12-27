@@ -49,15 +49,15 @@
  "citations": [],
  "conditions": [
   {
-   "id": "A.rotating_structures_1",
-   "kind": "analytic",
-   "description": "constant rate",
+   "id": "A.constant_rate",
+   "kind": "intended_use",
+   "description": "The structure turns at a constant rate. Otherwise: A changing rate adds the force of its angular acceleration and passes through critical speeds in a short time.",
    "checker": null
   },
   {
-   "id": "A.rotating_structures_2",
+   "id": "A.small_motion",
    "kind": "analytic",
-   "description": "small motion about the steady state",
+   "description": "The motion about the steady state is small. Otherwise: Frequencies depend on the amplitude, and stability in the small does not say how far a disturbance may go.",
    "checker": null
   }
  ],

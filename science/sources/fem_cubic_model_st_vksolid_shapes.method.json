@@ -1,0 +1,19 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.fem_cubic_model_st_vksolid_shapes",
+ "summary": "(ndof, r): the ``modes`` (ndof, k) and the static answers −K⁻¹f₂(v_i, v_j) of all pairs (or ``pairs``), M-orthonormal; ``solve(b)`` = K⁻¹b on the free degrees of freedom.",
+ "implementations": [
+  {
+   "symbol": "toporlogy.fem.cubic_model.StVKSolid.shapes"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-IDELSOHN-CARDONA-1985",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "derivatives of modes as shapes; the static form follows from the second order of the equations (module notes); reading: not read"
+  }
+ ]
+}

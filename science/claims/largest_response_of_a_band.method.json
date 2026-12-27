@@ -103,15 +103,15 @@
  "citations": [],
  "conditions": [
   {
-   "id": "A.largest_response_of_a_band_1",
+   "id": "A.linear_vibration",
    "kind": "analytic",
-   "description": "linear, damped",
+   "description": "The motion is so small, and the damping such, that the response is proportional to the load. Otherwise: Peaks bend over, frequencies depend on the amplitude, and responses to several loads do not add up.",
    "checker": null
   },
   {
-   "id": "A.largest_response_of_a_band_2",
-   "kind": "analytic",
-   "description": "every mode below a counted limit is known",
+   "id": "A.modes_counted",
+   "kind": "intended_use",
+   "description": "All modes below a limit are known, and were counted. Otherwise: A mode that is missed can hide a peak; the count finds that.",
    "checker": null
   }
  ],

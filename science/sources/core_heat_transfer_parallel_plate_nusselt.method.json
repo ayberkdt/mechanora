@@ -1,0 +1,19 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.core_heat_transfer_parallel_plate_nusselt",
+ "summary": "h z / k of a vertical channel between two isothermal plates a distance z apart, by El = g β ΔT z⁴ Pr/(ν² L): fully developed flow (El/24) and the single plate blended.",
+ "implementations": [
+  {
+   "symbol": "toporlogy.core.heat_transfer.parallel_plate_nusselt"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-BAR-COHEN-ROHSENOW-1984",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "symmetric isothermal plates; from memory; reading: not read"
+  }
+ ]
+}

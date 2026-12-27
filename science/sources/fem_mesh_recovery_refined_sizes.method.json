@@ -1,0 +1,19 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.fem_mesh_recovery_refined_sizes",
+ "summary": "New edge length per cell (n_cells,) for the total error ``wanted``, from the errors ``error`` of the cells. One step changes a size by a factor between ``shrink`` and ``grow``.",
+ "implementations": [
+  {
+   "symbol": "toporlogy.fem.mesh.recovery.refined_sizes"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-LI-BETTESS-1997",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "fewest cells for a given error; formula derived here; reading: not read"
+  }
+ ]
+}

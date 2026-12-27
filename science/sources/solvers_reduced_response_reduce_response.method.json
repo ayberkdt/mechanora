@@ -1,0 +1,26 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.solvers_reduced_response_reduce_response",
+ "summary": "The small model whose bound on its grid is at most ``rtol`` times the largest response of each force and place, or at rounding. ``start``: real vectors for the beginning (modes, static answers), ``kry",
+ "implementations": [
+  {
+   "symbol": "toporlogy.solvers.reduced_response.reduce_response"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-ROZZA-2008",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "greedy choice with a bound from residuals; the bound with the dissipation is derived here; reading: not read"
+  },
+  {
+   "reference_id": "REF-GRIMME-1997",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "moments of a transfer function from solutions at chosen frequencies; reading: not read"
+  }
+ ]
+}

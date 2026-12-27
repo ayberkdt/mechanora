@@ -1,0 +1,19 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.fem_mesh_open_hole_point_strength",
+ "summary": "Remote stress at which the stress at ``distance`` from the hole edge reaches ``strength``.",
+ "implementations": [
+  {
+   "symbol": "toporlogy.fem.mesh.open_hole.point_strength"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-WHITNEY-NUISMER-1974",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "point-stress criterion; memory, not confirmed; reading: not read"
+  }
+ ]
+}

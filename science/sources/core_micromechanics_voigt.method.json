@@ -1,0 +1,19 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.core_micromechanics_voigt",
+ "summary": "Voigt (uniform strain) bulk and shear moduli Σ f_i K_i, Σ f_i G_i; ``f`` (..., n_phases).",
+ "implementations": [
+  {
+   "symbol": "toporlogy.core.micromechanics.voigt"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-VOIGT-1889",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "uniform-strain average; text not read, standard definition; reading: not read"
+  }
+ ]
+}

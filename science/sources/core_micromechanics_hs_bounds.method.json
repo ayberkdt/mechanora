@@ -1,0 +1,19 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.core_micromechanics_hs_bounds",
+ "summary": "HS bounds of a statistically isotropic composite of isotropic ``phases`` with volume fractions ``f`` (..., n_phases); ``dim`` 3 (K) or 2 (κ, the plane bulk modulus). The comparison medium of the upper",
+ "implementations": [
+  {
+   "symbol": "toporlogy.core.micromechanics.hs_bounds"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-HASHIN-SHTRIKMAN-1963",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "shift (Walpole) form derived in docs/foundations/prereg/MM_micromechanics.md; text not read, bulk bound checked against coated spheres in the tests; reading: not read"
+  }
+ ]
+}

@@ -1,0 +1,79 @@
+schema = "ykn-theory/1"
+title = "Hooke's law in a plane"
+about = "What a sheet that is free across its thickness and a long body that is held across it show of the same material: the two plane laws of the elements, and the modulus of fracture mechanics."
+
+[quantities]
+E    = { means = "Young's modulus", unit = "MPa", sign = "positive" }
+nu   = { means = "Poisson's ratio", unit = "1" }
+sx   = { means = "normal stress along x", unit = "MPa" }
+sy   = { means = "normal stress along y", unit = "MPa" }
+sz   = { means = "normal stress across the plane", unit = "MPa" }
+ex   = { means = "strain along x", unit = "1" }
+ey   = { means = "strain along y", unit = "1" }
+ez   = { means = "strain across the plane", unit = "1" }
+K2   = { means = "bulk modulus in the plane: mean stress over the change of area", unit = "MPa" }
+
+[assumptions.hooke_x]
+says = "E*ex = sx - nu*(sy + sz)"
+basis = "law"
+condition = "A.linear_elastic"
+means = "Hooke's law along x, the same in every direction"
+
+[assumptions.hooke_y]
+says = "E*ey = sy - nu*(sx + sz)"
+basis = "law"
+condition = "A.linear_elastic"
+
+[assumptions.hooke_z]
+says = "E*ez = sz - nu*(sx + sy)"
+basis = "law"
+condition = "A.linear_elastic"
+
+[assumptions.shear_stiff]
+says = "nu > -1"
+basis = "law"
+means = "the material resists a change of shape"
+
+[assumptions.volume_stiff]
+says = "nu < 1/2"
+basis = "law"
+means = "the material resists a change of volume"
+
+[assumptions.free]
+says = "sz = 0"
+basis = "idealization"
+condition = "A.plane_state"
+means = "plane stress: nothing presses on the sheet, and it is so thin that nothing builds up inside"
+
+[assumptions.held]
+says = "ez = 0"
+basis = "idealization"
+instead_of = "free"
+condition = "A.plane_state"
+means = "plane strain: the body is long, or held between two walls"
+
+[assumptions.stretched]
+says = "ex + ey > 0"
+basis = "condition"
+means = "there is a change of area at all"
+
+[assumptions.bulk]
+says = "K2 = (sx + sy)/(2*(ex + ey))"
+basis = "definition"
+
+[results.sheet_x]
+says = "sx = E*(ex + nu*ey)/(1 - nu^2)"
+means = "the first row of the plane stress matrix"
+
+[results.sheet_y]
+says = "sy = E*(nu*ex + ey)/(1 - nu^2)"
+means = "its second row"
+
+[results.thinner]
+says = "ez = -nu*(ex + ey)/(1 - nu)"
+means = "a stretched sheet gets thinner"
+
+[code.bulk_of_a_sheet]
+function = "toporlogy.core.linear_elastic.plane_bulk_modulus"
+gives = "K2"
+given = { plane = "stress" }

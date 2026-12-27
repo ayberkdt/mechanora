@@ -26,6 +26,7 @@ import torch
 from scipy.optimize import minimize
 
 from toporlogy.optimization.responses import Compliance, EvalContext, Response
+from toporlogy.references import cite
 
 __all__ = ["dominates", "nondominated", "normalise_weights", "ParetoPoint", "weighted_sum", "epsilon_constraint",
            "CaseCompliance"]
@@ -39,6 +40,7 @@ def dominates(a: Any, b: Any, tol: float = 0.0) -> bool:
     return bool(np.all(x <= y + tol) and np.any(x < y - tol))
 
 
+@cite("deb_2002", note="the first front of its sorting")
 def nondominated(F: Any, tol: float = 0.0) -> np.ndarray:
     """Mask (n,) of the rows of F (n, m) not dominated by any other row. Equal rows are all kept."""
     V = np.asarray(F, float)

@@ -1,0 +1,26 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.optimization_harmonic_harmonic_response",
+ "summary": "References ---------- .. [ma_1993] Z.-D. Ma, N. Kikuchi, I. Hagiwara (1993). Structural topology and shape optimization for a frequency response problem. Computational Mechanics 13:157-174. .. [olhoff",
+ "implementations": [
+  {
+   "symbol": "toporlogy.optimization.harmonic.HarmonicResponse.amplitudes"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-MA-1993",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "dynamic compliance / amplitude as a design objective; from memory; reading: not read"
+  },
+  {
+   "reference_id": "REF-OLHOFF-DU-2016",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "dynamic compliance / amplitude as a design objective; from memory; reading: not read"
+  }
+ ]
+}

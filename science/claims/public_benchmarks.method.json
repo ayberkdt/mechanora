@@ -103,9 +103,9 @@
  "citations": [],
  "conditions": [
   {
-   "id": "A.public_benchmarks_1",
-   "kind": "analytic",
-   "description": "the statements of the benchmarks as other programs publish them; the NAFEMS document was not available",
+   "id": "A.statements_at_second_hand",
+   "kind": "intended_use",
+   "description": "The benchmarks are stated as other programs publish them; the document of NAFEMS was not available. Otherwise: A mistake in all of these copies would not be noticed.",
    "checker": null
   }
  ],

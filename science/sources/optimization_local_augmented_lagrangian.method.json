@@ -1,0 +1,39 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.optimization_local_augmented_lagrangian",
+ "summary": "``f / f_ref + (1/N) Σ [λ_j h_j + (μ/2) h_j²]`` with ``h_j = max(g_j, −λ_j/μ)`` (module notes).",
+ "implementations": [
+  {
+   "symbol": "toporlogy.optimization.local.AugmentedLagrangian.reset"
+  },
+  {
+   "symbol": "toporlogy.optimization.local.AugmentedLagrangian.penalty"
+  },
+  {
+   "symbol": "toporlogy.optimization.local.AugmentedLagrangian.update"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-SENHORA-2020",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "augmented Lagrangian with the 1/N normalisation; records seen, texts not read; parameters are this library's defaults; reading: not read"
+  },
+  {
+   "reference_id": "REF-GIRALDO-LONDONO-PAULINO-2021",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "augmented Lagrangian with the 1/N normalisation; records seen, texts not read; parameters are this library's defaults; reading: not read"
+  },
+  {
+   "reference_id": "REF-BERTSEKAS-1999",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "augmented Lagrangian with the 1/N normalisation; records seen, texts not read; parameters are this library's defaults; reading: not read"
+  }
+ ]
+}

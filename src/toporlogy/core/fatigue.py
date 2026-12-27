@@ -99,6 +99,7 @@ class RainflowCount:
         return float(self.count.sum())
 
 
+@cite("astm_e1049_1985", note="whose method it is; the standard was not read")
 def rainflow(series: Any, times: Any = None) -> RainflowCount:
     """Three-point stack rainflow count of a uniaxial history (module notes; not labelled ASTM E1049)."""
     x = _series(series)

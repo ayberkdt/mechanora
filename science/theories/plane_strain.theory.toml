@@ -1,0 +1,68 @@
+schema = "ykn-theory/1"
+title = "Hooke's law in a body that is held across its plane"
+about = "The same material as in plane_state.theory.toml between two walls. The modulus E/(1 - nu^2) of a strip in it is the one that fracture mechanics uses in plane strain."
+
+[quantities]
+E    = { means = "Young's modulus", unit = "MPa", sign = "positive" }
+nu   = { means = "Poisson's ratio", unit = "1" }
+sx   = { means = "normal stress along x", unit = "MPa" }
+sy   = { means = "normal stress along y", unit = "MPa" }
+sz   = { means = "normal stress across the plane", unit = "MPa" }
+ex   = { means = "strain along x", unit = "1" }
+ey   = { means = "strain along y", unit = "1" }
+ez   = { means = "strain across the plane", unit = "1" }
+K2   = { means = "bulk modulus in the plane: mean stress over the change of area", unit = "MPa" }
+
+[assumptions.hooke_x]
+says = "E*ex = sx - nu*(sy + sz)"
+basis = "law"
+condition = "A.linear_elastic"
+means = "Hooke's law along x, the same in every direction"
+
+[assumptions.hooke_y]
+says = "E*ey = sy - nu*(sx + sz)"
+basis = "law"
+condition = "A.linear_elastic"
+
+[assumptions.hooke_z]
+says = "E*ez = sz - nu*(sx + sy)"
+basis = "law"
+condition = "A.linear_elastic"
+
+[assumptions.shear_stiff]
+says = "nu > -1"
+basis = "law"
+means = "the material resists a change of shape"
+
+[assumptions.volume_stiff]
+says = "nu < 1/2"
+basis = "law"
+means = "the material resists a change of volume"
+
+[assumptions.held]
+says = "ez = 0"
+basis = "idealization"
+condition = "A.plane_strain"
+means = "the body is long, or held between two walls"
+
+[assumptions.stretched]
+says = "ex + ey > 0"
+basis = "condition"
+means = "there is a change of area at all"
+
+[assumptions.bulk]
+says = "K2 = (sx + sy)/(2*(ex + ey))"
+basis = "definition"
+
+[results.across]
+says = "sz = nu*(sx + sy)"
+means = "the walls push or pull"
+
+[results.along]
+says = "sx = E*((1 - nu)*ex + nu*ey)/((1 + nu)*(1 - 2*nu))"
+means = "the first row of the plane strain matrix"
+
+[code.bulk_of_a_held_body]
+function = "toporlogy.core.linear_elastic.plane_bulk_modulus"
+gives = "K2"
+given = { plane = "strain" }

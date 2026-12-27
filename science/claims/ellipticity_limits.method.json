@@ -37,15 +37,15 @@
  ],
  "conditions": [
   {
-   "id": "A.ellipticity_limits_1",
-   "kind": "analytic",
-   "description": "the energy is smooth",
+   "id": "A.smooth_energy",
+   "kind": "intended_use",
+   "description": "The energy of the material is smooth. Otherwise: At a kink the second derivative says nothing about what happens beside it.",
    "checker": null
   },
   {
-   "id": "A.ellipticity_limits_2",
+   "id": "A.seven_deformations",
    "kind": "analytic",
-   "description": "seven one-parameter deformations, not every deformation",
+   "description": "Seven families of deformation with one parameter stand for all. Otherwise: Ellipticity can be lost in a deformation that is none of them.",
    "checker": null
   }
  ],

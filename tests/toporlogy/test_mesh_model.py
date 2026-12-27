@@ -383,7 +383,7 @@ def test_bc8_heated_in_plane_strain():
 
 
 def test_bc8_thermostat_strip():
-    """Two strips of equal thickness: curvature 24 Δα ΔT / (h (12 + (1 + n)² … )) of Timoshenko (1925), here with n = E1/E2."""
+    """Two strips of equal thickness: curvature 24 Δα ΔT / (h (12 + (1 + n)² … )) of Timoshenko [timoshenko_1925], here with n = E1/E2."""
     L, h = 20.0, 1.0
     mesh = rectangle(40, 4, L, h, "Q9")
     mesh = replace(mesh, regions={"low": 1, "high": 2}, cell_tags=np.where(mesh.cell_centroids()[:, 1] < 0.5, 1, 2))

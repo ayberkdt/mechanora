@@ -1,0 +1,19 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.solvers_linear_system_flexible_gmres",
+ "summary": "(x, status, iterations, restarts, history of ‖b − A x‖₂ / ‖b‖₂) for one right-hand side, real or complex.",
+ "implementations": [
+  {
+   "symbol": "toporlogy.solvers.linear_system.flexible_gmres"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-SAAD-2003",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "flexible GMRES with restarts, written from its definition; the book was not opened for it; reading: no record"
+  }
+ ]
+}

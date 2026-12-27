@@ -1,0 +1,19 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.core_lamination_lamination_parameters",
+ "summary": "Of the plies ``angles_deg`` from the bottom to the top with one thickness or one for each.",
+ "implementations": [
+  {
+   "symbol": "toporlogy.core.lamination.lamination_parameters"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-TSAI-PAGANO-1968",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "invariants and lamination parameters; memory, checked against laminate theory; reading: no record"
+  }
+ ]
+}

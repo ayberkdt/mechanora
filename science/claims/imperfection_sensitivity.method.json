@@ -103,21 +103,21 @@
  "citations": [],
  "conditions": [
   {
-   "id": "A.imperfection_sensitivity_1",
+   "id": "A.large_rotations_small_strains",
    "kind": "analytic",
-   "description": "St. Venant-Kirchhoff material: large rotations, small strains",
+   "description": "Rotations may be large, strains are small (material of St. Venant and Kirchhoff). Otherwise: Pressed to 1/sqrt(3) of its length this material has no stiffness left; it is not for rubber or crushed parts.",
    "checker": null
   },
   {
-   "id": "A.imperfection_sensitivity_2",
+   "id": "A.dead_loads",
    "kind": "analytic",
-   "description": "dead loads",
+   "description": "Loads keep their size and direction while the part moves. Otherwise: Pressures turn with their faces: a ring in water buckles at 3 E I/R^3 and not at 4.",
    "checker": null
   },
   {
-   "id": "A.imperfection_sensitivity_3",
+   "id": "A.stress_free_deviation",
    "kind": "analytic",
-   "description": "stress-free deviations",
+   "description": "The deviation of the shape was there before any stress. Otherwise: A part that was bent into shape has stresses that this calculation does not know.",
    "checker": null
   }
  ],

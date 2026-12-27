@@ -1,0 +1,97 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.fem_laminated_shell_laminated_shell",
+ "summary": "The shell of ``mesh`` with ``sections`` (one, or a list with the index ``section_of`` (ne,)), module notes. ``fixed``: global DOFs held at 0, six per node: u, v, w, θx, θy, θz.",
+ "implementations": [
+  {
+   "symbol": "toporlogy.fem.laminated_shell.LaminatedShell.element_stiffness"
+  },
+  {
+   "symbol": "toporlogy.fem.laminated_shell.LaminatedShell.assemble"
+  },
+  {
+   "symbol": "toporlogy.fem.laminated_shell.LaminatedShell.factorized"
+  },
+  {
+   "symbol": "toporlogy.fem.laminated_shell.LaminatedShell.elimination"
+  },
+  {
+   "symbol": "toporlogy.fem.laminated_shell.LaminatedShell.solve"
+  },
+  {
+   "symbol": "toporlogy.fem.laminated_shell.LaminatedShell.pressure_load"
+  },
+  {
+   "symbol": "toporlogy.fem.laminated_shell.LaminatedShell.surface_load"
+  },
+  {
+   "symbol": "toporlogy.fem.laminated_shell.LaminatedShell.line_load"
+  },
+  {
+   "symbol": "toporlogy.fem.laminated_shell.LaminatedShell.thermal_load"
+  },
+  {
+   "symbol": "toporlogy.fem.laminated_shell.LaminatedShell.acceleration_load"
+  },
+  {
+   "symbol": "toporlogy.fem.laminated_shell.LaminatedShell.strain_matrix"
+  },
+  {
+   "symbol": "toporlogy.fem.laminated_shell.LaminatedShell.strains"
+  },
+  {
+   "symbol": "toporlogy.fem.laminated_shell.LaminatedShell.resultants"
+  },
+  {
+   "symbol": "toporlogy.fem.laminated_shell.LaminatedShell.ply_stresses"
+  },
+  {
+   "symbol": "toporlogy.fem.laminated_shell.LaminatedShell.strain_gradients"
+  },
+  {
+   "symbol": "toporlogy.fem.laminated_shell.LaminatedShell.shear_stresses"
+  },
+  {
+   "symbol": "toporlogy.fem.laminated_shell.LaminatedShell.add_point_mass"
+  },
+  {
+   "symbol": "toporlogy.fem.laminated_shell.LaminatedShell.mass_matrix"
+  },
+  {
+   "symbol": "toporlogy.fem.laminated_shell.LaminatedShell.modes"
+  },
+  {
+   "symbol": "toporlogy.fem.laminated_shell.LaminatedShell.effective_masses"
+  },
+  {
+   "symbol": "toporlogy.fem.laminated_shell.LaminatedShell.base_motion"
+  },
+  {
+   "symbol": "toporlogy.fem.laminated_shell.LaminatedShell.geometric_matrix"
+  },
+  {
+   "symbol": "toporlogy.fem.laminated_shell.LaminatedShell.buckling"
+  },
+  {
+   "symbol": "toporlogy.fem.laminated_shell.LaminatedShell.stiffness_form"
+  },
+  {
+   "symbol": "toporlogy.fem.laminated_shell.LaminatedShell.mass_form"
+  },
+  {
+   "symbol": "toporlogy.fem.laminated_shell.LaminatedShell.geometric_form"
+  },
+  {
+   "symbol": "toporlogy.fem.laminated_shell.LaminatedShell.boundary_edges"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-BATHE-DVORKIN-1985",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "shear strains tied at the middles of the edges; the element is derived here, the paper was not read in this session; reading: no record"
+  }
+ ]
+}

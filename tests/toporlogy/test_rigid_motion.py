@@ -90,7 +90,7 @@ def test_dr2_steady_spins_and_period() -> None:
 @pytest.mark.parametrize("name", ["about the largest", "about the smallest", "backwards"])
 def test_dr3_montgomery_angle(name: str) -> None:
     """Turn about the angular momentum in one period: twice the energy times the period over H less the solid angle that H
-    encloses in the body; control: without the solid angle."""
+    encloses in the body [montgomery_1991]; control: without the solid angle."""
     J, w0, R0 = body(name, 3)
     m = FreeRotation(J, w0, R0)
     T = m.period

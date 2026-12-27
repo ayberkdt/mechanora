@@ -17,16 +17,19 @@ a3 = { means = "shape of the disturbance about the third axis", unit = "rad/s", 
 [assumptions.axis_1]
 says = "J1*w1' = (J2 - J3)*w2*w3"
 basis = "law"
+condition = "A.torque_known"
 means = "Euler's equations: no torque acts about the first axis"
 
 [assumptions.axis_2]
 says = "J2*w2' = (J3 - J1)*w3*w1"
 basis = "law"
+condition = "A.torque_known"
 means = "no torque acts about the second axis"
 
 [assumptions.axis_3]
 says = "J3*w3' = (J1 - J2)*w1*w2"
 basis = "law"
+condition = "A.torque_known"
 means = "no torque acts about the third axis"
 
 [assumptions.spin]
@@ -42,6 +45,7 @@ means = "there is next to no rotation about the third axis"
 [assumptions.small]
 says = "e^2 = 0"
 basis = "truncation"
+condition = "A.small_motion"
 means = "the disturbance is so small that its square does not matter"
 
 [results.energy]

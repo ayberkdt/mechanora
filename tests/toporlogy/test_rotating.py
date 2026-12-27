@@ -226,7 +226,7 @@ def test_ro5_a_disc_at_the_end_of_a_shaft() -> None:
 
 def test_ro6_losses_in_the_shaft() -> None:
     """A disc in the middle of a shaft that loses energy: the forward whirl grows beyond ω₀(1 + c/(βk)), c the damping from outside; below
-    it everything dies out; losses that stand still never do harm."""
+    it everything dies out; losses that stand still never do harm [smith_1933]."""
     m, E, rho, disc = rotor(14, (6, 8), both=True)
     beta = 0.5
     s0 = RotatingStructure(m, E, rho, (0, 0, 1), (3.0, 3.0, 0.0))

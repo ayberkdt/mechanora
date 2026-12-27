@@ -1,0 +1,19 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.fem_pixel_medium_bounding_element",
+ "summary": "The element that bounds a − sb from below (module notes) for a parallelogram or parallelepiped with the ``sides`` (rows; only the shape counts) and the ``law`` of modulus one. ``parts``: division behi",
+ "implementations": [
+  {
+   "symbol": "toporlogy.fem.pixel_medium.bounding_element"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-CARSTENSEN-ERN-PUTTKAMMER-2021",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "the aim, direct lower bounds of higher order, there with another element for −Δ; the element, its constants and the form with a count are derived here; reading: abstract only"
+  }
+ ]
+}

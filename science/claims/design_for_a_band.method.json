@@ -37,15 +37,15 @@
  "citations": [],
  "conditions": [
   {
-   "id": "A.design_for_a_band_1",
+   "id": "A.linear_vibration",
    "kind": "analytic",
-   "description": "linear, damped",
+   "description": "The motion is so small, and the damping such, that the response is proportional to the load. Otherwise: Peaks bend over, frequencies depend on the amplitude, and responses to several loads do not add up.",
    "checker": null
   },
   {
-   "id": "A.design_for_a_band_2",
-   "kind": "analytic",
-   "description": "a peak is followed as long as it is a peak",
+   "id": "A.peak_exists",
+   "kind": "intended_use",
+   "description": "The peak that is followed stays a peak. Otherwise: Two peaks that merge, or one that leaves the band, have no derivative there.",
    "checker": null
   }
  ],

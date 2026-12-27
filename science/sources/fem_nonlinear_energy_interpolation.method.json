@@ -1,0 +1,33 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.fem_nonlinear_energy_interpolation",
+ "summary": "Parameters of the energy interpolation (module notes): γ = exp(β ρ̃)/(exp(β c) + exp(β ρ̃)), ρ̃ = (E_e / E0)^(1/p). Defaults β = 120, c0 = 0.1, Δc = 0.02, c ≤ 1 as in Feng, Zhang & Khandelwal (2025). ",
+ "implementations": [
+  {
+   "symbol": "toporlogy.fem.nonlinear.EnergyInterpolation.gamma"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-WANG-LAZAROV-SIGMUND-JENSEN-2014",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "energy interpolation and its adaptive cutoff, as written in Feng et al. 2025, Eqs. (11)-(14) and the remark on p. 11; the 2014 and 2018 papers themselves were not read; reading: not read"
+  },
+  {
+   "reference_id": "REF-FENG-ZHANG-KHANDELWAL-2025",
+   "locator": null,
+   "review": "pending",
+   "relation": "implements",
+   "note": "energy interpolation and its adaptive cutoff, as written in Feng et al. 2025, Eqs. (11)-(14) and the remark on p. 11; the 2014 and 2018 papers themselves were not read; reading: parts read"
+  },
+  {
+   "reference_id": "REF-ZHANG-ALBERDI-KHANDELWAL-2018",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "energy interpolation and its adaptive cutoff, as written in Feng et al. 2025, Eqs. (11)-(14) and the remark on p. 11; the 2014 and 2018 papers themselves were not read; reading: not read"
+  }
+ ]
+}

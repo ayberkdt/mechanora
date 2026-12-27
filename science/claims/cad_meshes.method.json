@@ -13,15 +13,15 @@
  "citations": [],
  "conditions": [
   {
-   "id": "A.cad_meshes_1",
-   "kind": "analytic",
-   "description": "gmsh with its OpenCASCADE kernel is installed",
+   "id": "A.kernel_of_gmsh",
+   "kind": "intended_use",
+   "description": "gmsh with its OpenCASCADE kernel is installed. Otherwise: Without it a CAD file is refused.",
    "checker": null
   },
   {
-   "id": "A.cad_meshes_2",
-   "kind": "analytic",
-   "description": "the geometry of the file is sound",
+   "id": "A.sound_geometry",
+   "kind": "intended_use",
+   "description": "The geometry of the CAD file is sound. Otherwise: Gaps, overlaps and faces that cross each other give no mesh or a wrong one.",
    "checker": null
   }
  ],

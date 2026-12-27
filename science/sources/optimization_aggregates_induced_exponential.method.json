@@ -1,0 +1,19 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.optimization_aggregates_induced_exponential",
+ "summary": "``Σ w g exp(ρ g) / Σ w exp(ρ g)``: a weighted mean of g that tends to max(g) from below as ρ → ∞.",
+ "implementations": [
+  {
+   "symbol": "toporlogy.optimization.aggregates.induced_exponential"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-KENNEDY-HICKEN-2015",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "induced exponential aggregate; record and abstract seen, text not read; reading: not read"
+  }
+ ]
+}

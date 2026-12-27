@@ -31,21 +31,21 @@
  ],
  "conditions": [
   {
-   "id": "A.notched_laminate_1",
+   "id": "A.plies_stay_together",
    "kind": "analytic",
-   "description": "plies stay together; thin plies",
+   "description": "Plies stay together, and are thin. Otherwise: Thick groups of equal plies separate; the prediction is too high or too low then.",
    "checker": null
   },
   {
-   "id": "A.notched_laminate_2",
+   "id": "A.crack_along_the_cells",
    "kind": "analytic",
-   "description": "the crack of the laminate runs along a row of elements",
+   "description": "The crack of the laminate runs along a row of cells. Otherwise: A crack at an angle to the cells is too tough.",
    "checker": null
   },
   {
-   "id": "A.notched_laminate_3",
-   "kind": "analytic",
-   "description": "the height of the band is a property of the plies (shear lag, own estimate), not of the mesh",
+   "id": "A.height_of_the_band",
+   "kind": "empirical",
+   "description": "The height of the damaged band is a property of the plies, not of the mesh. Otherwise: It was estimated from shear lag here; the strength follows it.",
    "checker": null
   }
  ],

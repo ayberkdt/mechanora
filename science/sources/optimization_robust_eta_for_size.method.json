@@ -1,0 +1,19 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.optimization_robust_eta_for_size",
+ "summary": "Eroded threshold η_e that gives a blueprint minimum width b = (b/R)·R (1-D hat).",
+ "implementations": [
+  {
+   "symbol": "toporlogy.optimization.robust.eta_for_size"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-QIAN-SIGMUND-2013",
+   "locator": null,
+   "review": "pending",
+   "relation": "implements",
+   "note": "Eq. (30) (ported from aerokit.optimization.projection); reading: parts read"
+  }
+ ]
+}

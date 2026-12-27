@@ -89,15 +89,15 @@
  ],
  "conditions": [
   {
-   "id": "A.multiaxial_fatigue_1",
-   "kind": "analytic",
-   "description": "high-cycle fatigue, elastic stresses",
+   "id": "A.elastic_cycles",
+   "kind": "intended_use",
+   "description": "The stresses of the cycles are elastic: fatigue of many cycles. Otherwise: Where the notch yields in every cycle the life follows from strains, and is shorter than the stress curve says.",
    "checker": null
   },
   {
-   "id": "A.multiaxial_fatigue_2",
-   "kind": "analytic",
-   "description": "blocks of proportional loading in the design response",
+   "id": "A.proportional_blocks",
+   "kind": "intended_use",
+   "description": "In a block of loads all stresses grow together. Otherwise: Stresses out of phase turn the principal axes and need a criterion that searches the planes.",
    "checker": null
   }
  ],

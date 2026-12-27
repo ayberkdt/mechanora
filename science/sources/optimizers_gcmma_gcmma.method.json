@@ -1,0 +1,38 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.optimizers_gcmma_gcmma",
+ "summary": "Globally convergent MMA (module notes). Needs ``value_fn`` (set by :class:`~toporlogy.optimization.study.Study`): ``value_fn(x) -> (f0, g)`` evaluates objective and constraints without gradients.",
+ "implementations": [
+  {
+   "symbol": "toporlogy.optimizers.gcmma.GCMMA.reset"
+  },
+  {
+   "symbol": "toporlogy.optimizers.gcmma.GCMMA.restart"
+  },
+  {
+   "symbol": "toporlogy.optimizers.gcmma.GCMMA.kkt_multipliers"
+  },
+  {
+   "symbol": "toporlogy.optimizers.gcmma.GCMMA.objective_scale"
+  },
+  {
+   "symbol": "toporlogy.optimizers.gcmma.GCMMA.step"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-SVANBERG-2002",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "conservative approximations and inner iterations; sources not read (module notes); dual solved by L-BFGS-B; reading: not read"
+  },
+  {
+   "reference_id": "REF-SVANBERG-2007",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "conservative approximations and inner iterations; sources not read (module notes); dual solved by L-BFGS-B; reading: not read"
+  }
+ ]
+}

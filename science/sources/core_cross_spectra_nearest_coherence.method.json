@@ -1,0 +1,19 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.core_cross_spectra_nearest_coherence",
+ "summary": "(matrix, distance): the Hermitian positive semidefinite matrix with ones on the diagonal that is closest to ``C`` in the sum of squares, and how far that is. To be looked at, not to be used without a ",
+ "implementations": [
+  {
+   "symbol": "toporlogy.core.cross_spectra.nearest_coherence"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-HIGHAM-2002",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "alternating projections with Dykstra's correction; written from memory, tested; reading: not read"
+  }
+ ]
+}

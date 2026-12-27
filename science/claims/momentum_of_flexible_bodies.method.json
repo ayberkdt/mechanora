@@ -67,15 +67,15 @@
  "citations": [],
  "conditions": [
   {
-   "id": "A.momentum_of_flexible_bodies_1",
+   "id": "A.elastic_in_the_axes_of_the_body",
    "kind": "analytic",
-   "description": "linear elasticity in the axes of the body",
+   "description": "The body is linear elastic in axes that move with it. Otherwise: Large deformation changes the moments of inertia and the stiffness in ways that are not in the equations.",
    "checker": null
   },
   {
-   "id": "A.momentum_of_flexible_bodies_2",
-   "kind": "analytic",
-   "description": "consistent mass",
+   "id": "A.consistent_mass",
+   "kind": "intended_use",
+   "description": "The mass matrix is the consistent one. Otherwise: A lumped mass changes the moments of inertia of the cells.",
    "checker": null
   }
  ],

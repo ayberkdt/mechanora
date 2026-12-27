@@ -54,15 +54,15 @@
  ],
  "conditions": [
   {
-   "id": "A.mesh_factorisation_1",
-   "kind": "analytic",
-   "description": "the pattern of the matrix is that of a mesh",
+   "id": "A.pattern_of_a_mesh",
+   "kind": "intended_use",
+   "description": "The matrix has the pattern of a mesh. Otherwise: The order of elimination is then no longer a good one; the answer stays right.",
    "checker": null
   },
   {
-   "id": "A.mesh_factorisation_2",
-   "kind": "analytic",
-   "description": "exchanges inside a block are enough, otherwise SuperLU takes over",
+   "id": "A.pivots_inside_a_block",
+   "kind": "intended_use",
+   "description": "Exchanges of rows inside a block are enough. Otherwise: Otherwise another program for the factors takes over.",
    "checker": null
   }
  ],

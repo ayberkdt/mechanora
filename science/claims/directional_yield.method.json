@@ -37,21 +37,21 @@
  "citations": [],
  "conditions": [
   {
-   "id": "A.directional_yield_1",
+   "id": "A.small_strains",
    "kind": "analytic",
-   "description": "small strains",
+   "description": "Strains are small against one, so their elastic, plastic, thermal and creep parts add up. Otherwise: The parts multiply instead; the shape of the cells changes the stress. Laws for large strains are needed.",
    "checker": null
   },
   {
-   "id": "A.directional_yield_2",
+   "id": "A.isotropic_stiffness",
    "kind": "analytic",
-   "description": "a stiffness that is the same in all directions",
+   "description": "The stiffness is the same in all directions. Otherwise: Rolled, printed, cast and fibrous materials are stiffer in one direction than in another.",
    "checker": null
   },
   {
-   "id": "A.directional_yield_3",
+   "id": "A.isotropic_hardening",
    "kind": "analytic",
-   "description": "hardening that forgets its direction",
+   "description": "Hardening forgets its direction: the yield surface grows and does not move. Otherwise: After a turn of the load a real metal yields earlier (Bauschinger effect), and the loop of a cycle is too wide.",
    "checker": null
   }
  ],

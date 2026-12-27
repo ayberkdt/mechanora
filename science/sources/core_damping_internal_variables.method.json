@@ -1,0 +1,19 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.core_damping_internal_variables",
+ "summary": "(M̂, Ĉ, K̂) of the second order system with the branches of :class:`Relaxation` as unknowns (module notes); ``parts``: (L, model) with the stiffness L Lᵀ of the part at its reference modulus. ``C`` ma",
+ "implementations": [
+  {
+   "symbol": "toporlogy.core.damping.internal_variables"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-GOLLA-HUGHES-1985",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "internal coordinates that make a viscoelastic structure a second order system; the branches used here are Maxwell elements, not their oscillators; reading: not read"
+  }
+ ]
+}

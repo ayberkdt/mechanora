@@ -103,15 +103,15 @@
  "citations": [],
  "conditions": [
   {
-   "id": "A.history_newton_1",
+   "id": "A.quasi_static",
    "kind": "analytic",
-   "description": "quasi-static",
+   "description": "The loads grow so slowly that inertia does not matter. Otherwise: A load that comes at once moves a part with one mode twice as far; one that grows during the time t_r exceeds the static answer by at most 1/(pi f t_r) of it, f being the natural frequency.",
    "checker": null
   },
   {
-   "id": "A.history_newton_2",
-   "kind": "analytic",
-   "description": "the material law returns its consistent tangent",
+   "id": "A.consistent_tangent",
+   "kind": "intended_use",
+   "description": "The law of the material returns the derivative of its own update. Otherwise: Newton's method converges slowly or not at all, and gradients are wrong; a check of the tangent finds it.",
    "checker": null
   }
  ],

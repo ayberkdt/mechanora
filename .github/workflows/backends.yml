@@ -200,7 +200,7 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
           python -m pip install "numpy<2" -e ".[post,dev,oracle,reference]"
-          python -m pip install "ykn @ git+https://github.com/ayberkdt/YKN@ced7d118a07bdbab783410242c8df6df97e43219"
+          python -m pip install "ykn @ git+https://github.com/ayberkdt/YKN@08f5ba5c09d63d6a81cbc3c1db74a1842eb8727f"
       - name: Contracts, bibliography and theories
         run: ykn check --offline
       - name: Tests of the bridge

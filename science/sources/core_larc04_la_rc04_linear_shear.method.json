@@ -1,0 +1,25 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.core_larc04_la_rc04_linear_shear",
+ "summary": "LaRC04 with linear in-plane shear (module notes). Elastic constants ``E11``, ``E22``, ``G12`` [Pa], ``nu12``; strengths ``XT``, ``XC``, ``YT``, ``YC``, ``SL`` [Pa] (positive magnitudes); ``ply`` \"thic",
+ "implementations": [
+  {
+   "symbol": "toporlogy.core.larc04.LaRC04LinearShear.plane_index"
+  },
+  {
+   "symbol": "toporlogy.core.larc04.LaRC04LinearShear.plane_search"
+  },
+  {
+   "symbol": "toporlogy.core.larc04.LaRC04LinearShear.evaluate"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-PINHO-DAVILA-2005",
+   "locator": null,
+   "review": "pending",
+   "relation": "implements",
+   "note": "Table 6 (p. 58), Eqs. 25, 65, 132-149, 151-152, 158-159; linear shear only; reading: parts read"
+  }
+ ]
+}

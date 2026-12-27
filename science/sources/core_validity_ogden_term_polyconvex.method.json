@@ -1,0 +1,26 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.core_validity_ogden_term_polyconvex",
+ "summary": "Whether Σ λ̄_j^α of the isochoric stretches is polyconvex (module notes).",
+ "implementations": [
+  {
+   "symbol": "toporlogy.core.validity.ogden_term_polyconvex"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-HARTMANN-NEFF-2003",
+   "locator": null,
+   "review": "pending",
+   "relation": "implements",
+   "note": "the exponents 2 and -2, and the incompressible case; the condition itself is derived in the module notes; reading: parts read"
+  },
+  {
+   "reference_id": "REF-BALL-1977",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "the exponents 2 and -2, and the incompressible case; the condition itself is derived in the module notes; reading: not read"
+  }
+ ]
+}

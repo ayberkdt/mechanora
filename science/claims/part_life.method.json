@@ -16,27 +16,27 @@
  "citations": [],
  "conditions": [
   {
-   "id": "A.part_life_1",
-   "kind": "analytic",
-   "description": "elastic stresses",
+   "id": "A.elastic_cycles",
+   "kind": "intended_use",
+   "description": "The stresses of the cycles are elastic: fatigue of many cycles. Otherwise: Where the notch yields in every cycle the life follows from strains, and is shorter than the stress curve says.",
    "checker": null
   },
   {
-   "id": "A.part_life_2",
-   "kind": "analytic",
-   "description": "Miner's rule: the order of the loads does not count",
+   "id": "A.miner",
+   "kind": "empirical",
+   "description": "Damages add up, and the order of the loads does not count (Miner's rule). Otherwise: A few large loads before many small ones, or the other way round, change the life; measured sums of damage at failure lie well below and above one.",
    "checker": null
   },
   {
-   "id": "A.part_life_3",
-   "kind": "analytic",
-   "description": "normal stress, or twice the shear stress, of a material plane; a curve from bars in tension",
+   "id": "A.plane_of_the_material",
+   "kind": "empirical",
+   "description": "The normal stress, or twice the shear stress, of a plane of the material counts against a curve from bars in tension. Otherwise: Brittle and ductile metals weigh the two differently; under several loads out of phase the worst plane can be missed by either.",
    "checker": null
   },
   {
-   "id": "A.part_life_4",
-   "kind": "analytic",
-   "description": "the programme comes again without end",
+   "id": "A.programme_repeats",
+   "kind": "intended_use",
+   "description": "The programme of loads comes again without end. Otherwise: A life in programmes means nothing for loads that come once.",
    "checker": null
   }
  ],

@@ -189,7 +189,7 @@ def lamb(k: float, n: int, nu: float = 0.3) -> np.ndarray:
 
 
 def test_bw4_a_plate_with_free_surfaces() -> None:
-    """A strip that repeats in one direction only: guided waves against the roots of the Rayleigh-Lamb equations."""
+    """A strip that repeats in one direction only: guided waves against the roots of the Rayleigh-Lamb equations [lamb_1917]."""
     out = {}
     for k in (1.0, 2.5, 5.0):
         want, err = lamb(k, 5), []
@@ -275,7 +275,7 @@ def test_bw6_a_gap_for_all_waves() -> None:
 
 # ---------------------------------------------------------------------------------------------------- given frequency
 def through_layers(w: float, N: int, shear: bool, loss: float = 0.0) -> np.ndarray:
-    """(μ, 1/μ) of the chain of linear elements of the layered cell, from 2 x 2 transfer matrices."""
+    """(μ, 1/μ) of the chain of linear elements of the layered cell, from 2 x 2 transfer matrices (the continuous one: [rytov_1956])."""
     x, h, T = (np.arange(N) + 0.5) / N, 1.0 / N, np.eye(2, dtype=complex)
     for soft in x < 0.4:
         E = (1.0 if soft else 20.0) * (0.5 if shear else 1.0) * (1 + 1j * loss)

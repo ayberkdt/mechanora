@@ -6,7 +6,7 @@ materials). A :class:`Finding` has a level: ``"error"`` (the result cannot be us
 from __future__ import annotations
 
 import math
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
 
@@ -20,8 +20,12 @@ from toporlogy.fem.mesh.quality import quality_from_nodes
 if TYPE_CHECKING:
     from toporlogy.fem.mesh.model import ElasticModel, ModelSolution
     from toporlogy.fem.mesh.part_history import HistorySolution, Path
+    from toporlogy.fem.mesh.second_order import SecondOrder
 
-__all__ = ["Finding", "check_history", "check_mesh", "check_model", "check_solution", "one_cell_walls"]
+__all__ = ["SMALL", "Finding", "check_history", "check_mesh", "check_model", "check_solution", "one_cell_walls"]
+
+SMALL = 0.05
+"""An effect that is left out and changes an answer by this part of it or less is called small."""
 
 _LINEAR = {"T3": "T6", "T4": "T10"}
 
@@ -32,6 +36,11 @@ class Finding:
     code: str
     text: str
     place: tuple[float, ...] | None = None
+
+    def told(self) -> dict[str, Any]:
+        """As it stands in results.json."""
+        return {"level": self.level, "code": self.code, "text": self.text,
+                "at": None if self.place is None else list(self.place)}
 
     def __str__(self) -> str:
         at = "" if self.place is None else " at (" + ", ".join(f"{v:.4g}" for v in self.place) + ")"
@@ -144,11 +153,30 @@ def check_model(model: ElasticModel) -> list[Finding]:
     return out
 
 
+def _large(case: str, u: float, size: float, q: SecondOrder | None) -> Finding | None:
+    """A case that small displacements do not describe: by the next terms ``q`` of large ones, or by a rule of thumb."""
+    if q is None:
+        return None if u <= 0.05 * size else Finding(
+            "warning", "large_displacement", f"case {case!r}: the largest displacement is {100 * u / size:.0f} % of "
+            "the size of the body; the theory of small displacements may not hold")
+    if q.size > SMALL:
+        way = f"move their points about {100 * abs(q.softer):.2g} % {'further' if q.softer > 0 else 'less far'}"
+        return Finding("warning", "large_displacement", f"case {case!r}: small displacements do not hold. With the "
+                       f"next terms of large ones the loads {way}, and the largest stress changes by about "
+                       f"{100 * q.stress:.2g} %; a history with large displacements gives the answer")
+    if q.pressure is not None and abs(q.pressure) > SMALL:
+        return Finding("warning", "large_displacement", f"case {case!r}: a pressure that turns with its face would "
+                       f"change the way of the loads by about {100 * q.pressure:.2g} %; this solution keeps its "
+                       "direction. A history with large displacements turns it")
+    return None
+
+
 def check_solution(solution: ModelSolution, yield_stress: Sequence[float | None] | None = None,
-                   largest: dict[str, tuple[float, Any]] | None = None) -> list[Finding]:
+                   largest: dict[str, tuple[float, Any]] | None = None,
+                   second: Mapping[str, SecondOrder] | None = None) -> list[Finding]:
     """Balance of the forces, size of the displacements and strains, stress against the yield stress of the material
     (``yield_stress``: one per material, ``largest``: case → largest von Mises stress and its place, from the recovered
-    stress; both optional)."""
+    stress, ``second``: case → :func:`~toporlogy.fem.mesh.second_order.second_order`; all optional)."""
     m, out = solution.model, []
     size = float(np.ptp(m.mesh.points[m.mesh.used_nodes()], axis=0).max())
     for case in solution.names:
@@ -158,10 +186,8 @@ def check_solution(solution: ModelSolution, yield_stress: Sequence[float | None]
             out.append(Finding("error" if rest > 1e-3 else "warning", "balance",
                                f"case {case!r}: loads and reactions differ by {rest:.1e} of the loads"))
         u = float(np.linalg.norm(solution.displacement(case), axis=1).max())
-        if u > 0.05 * size and not solution.large:
-            out.append(Finding("warning", "large_displacement", f"case {case!r}: the largest displacement is "
-                               f"{100 * u / size:.0f} % of the size of the body; the theory of small displacements "
-                               "does not hold"))
+        far = None if solution.large else _large(case, u, size, (second or {}).get(case))
+        out += [far] if far is not None else []
         if largest and yield_stress and case in largest:
             s, x = largest[case]
             limit = min((v for v in yield_stress if v), default=None)

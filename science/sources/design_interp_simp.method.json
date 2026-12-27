@@ -1,0 +1,19 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.design_interp_simp",
+ "summary": "``E_e = (Emin + x̄_e^p (E0 − Emin)) · frac_e`` with ``Emin = emin_ratio · E0``; ``penal`` may be scheduled.",
+ "implementations": [
+  {
+   "symbol": "toporlogy.design.interp.SIMP.forward"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-SIGMUND-2007",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "modified SIMP E = Emin + x^p (E0 − Emin); reading: no record"
+  }
+ ]
+}

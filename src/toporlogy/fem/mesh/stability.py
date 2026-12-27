@@ -61,8 +61,8 @@ from toporlogy.fem.mesh.model import ElasticModel, ModelError, ModelSolution
 from toporlogy.fem.mesh.recovery import _difference, estimate_error, recover_stress, von_mises_of
 from toporlogy.references import cite
 
-__all__ = ["SAME", "Buckling", "added_stiffness", "buckling", "deviated", "mode_errors", "modes_under",
-           "yielded_before"]
+__all__ = ["SAME", "Buckling", "added_stiffness", "arms_stiffness", "buckling", "deviated", "mode_errors",
+           "modes_under", "yielded_before"]
 
 SAME = 1e-3
 """Factors that differ by less than this part are one: any mixture of their shapes is a buckling shape, too."""
@@ -134,7 +134,7 @@ def _added(solution: ModelSolution, case: str | None) -> _Added:
     G = m.problem.pattern.assemble_parts(kn.prestress_stiffness(g.dNdx[b], s[b], w[b])
                                          for b in kn.cell_blocks(m.mesh.n_cells, 8 * size * size))
     out = _Added(_grown(G, m.n_total))
-    out.fixed = sp.csr_matrix(out.fixed + _arms(solution, c))
+    out.fixed = sp.csr_matrix(out.fixed + arms_stiffness(solution, c))
     weights = solution.made_of[name]
     push: list[tuple[np.ndarray, np.ndarray]] = []
     for a in m.acts:
@@ -165,7 +165,7 @@ def _refuse(solution: ModelSolution) -> None:
                          "not have; make a solid of it (revolved)")
 
 
-def _arms(solution: ModelSolution, c: int) -> sp.csr_matrix:
+def arms_stiffness(solution: ModelSolution, c: int) -> sp.csr_matrix:
     """Σ sym(F ⊗ r) − (F · r) I on the rotations of every reference point: F the forces that the nodes of its face take
     from it, r from the point to the nodes. With them a rigid turn of all of it costs what it has to: the work of the
     force on the way of the point."""

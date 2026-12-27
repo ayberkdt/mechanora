@@ -1,0 +1,22 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.core_ply_damage_laminate_damage",
+ "summary": "The law of the module notes for ``layers`` = [(angle in degrees, share of the thickness), ...].",
+ "implementations": [
+  {
+   "symbol": "toporlogy.core.ply_damage.LaminateDamage.initial_state"
+  },
+  {
+   "symbol": "toporlogy.core.ply_damage.LaminateDamage.evaluate"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-CAMANHO-2007",
+   "locator": null,
+   "review": "pending",
+   "relation": "implements",
+   "note": "energy function and crack band; the rest is derived here (module notes); reading: parts read"
+  }
+ ]
+}

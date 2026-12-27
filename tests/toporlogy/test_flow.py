@@ -123,7 +123,7 @@ def test_nf2_brinkman_channel() -> None:
     assert all(1.7 <= r <= 2.4 for r in rates(e)) and e[-1] <= 5e-3
 
 
-def test_nf3_kovasznay() -> None:
+def test_nf3_kovasznay() -> None:                                                                          # [kovasznay_1948]
     Re = 40.0
     lam = Re / 2 - math.sqrt(Re ** 2 / 4 + 4 * math.pi ** 2)
 

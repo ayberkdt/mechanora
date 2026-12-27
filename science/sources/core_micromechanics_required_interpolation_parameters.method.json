@@ -1,0 +1,19 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.core_micromechanics_required_interpolation_parameters",
+ "summary": "(p_min, q_min): smallest SIMP exponent p and smallest RAMP parameter q for which x^p resp. x / (1 + q (1 − x)) times the solid's K and G stays below the HS upper bound of a solid/void mixture for all ",
+ "implementations": [
+  {
+   "symbol": "toporlogy.core.micromechanics.required_interpolation_parameters"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-BENDSOE-SIGMUND-1999",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "condition re-derived in the prereg (RAMP form of the void HS bound); text not read; reading: not read"
+  }
+ ]
+}

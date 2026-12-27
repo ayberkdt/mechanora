@@ -1,0 +1,19 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.fem_mesh_crack_closure_crack_closure",
+ "summary": "(G_I, G_II) of the crack x < ``tip`` along the paired faces (nf, 2 or 3 nodes) of a plane y = const. ``u``: displacements, ``force``: nodal force (2 per node) that the bonded faces x ≥ tip exert on th",
+ "implementations": [
+  {
+   "symbol": "toporlogy.fem.mesh.crack_closure.crack_closure"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-KRUEGER-2004",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "closure formulas for linear and quadratic elements, written from their definition; the paper was not read; reading: abstract only"
+  }
+ ]
+}

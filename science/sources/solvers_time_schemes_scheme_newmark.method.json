@@ -1,0 +1,19 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.solvers_time_schemes_scheme_newmark",
+ "summary": "References ---------- .. [newmark_1959] N. M. Newmark (1959). A method of computation for structural dynamics. Journal of the Engineering Mechanics Division (ASCE) 85(EM3):67-94. (β and γ; from memory",
+ "implementations": [
+  {
+   "symbol": "toporlogy.solvers.time_schemes.Scheme.newmark"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-NEWMARK-1959",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "β and γ; from memory; reading: no record"
+  }
+ ]
+}

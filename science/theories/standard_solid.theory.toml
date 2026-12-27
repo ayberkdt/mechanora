@@ -1,0 +1,44 @@
+schema = "ykn-theory/1"
+title = "A spring beside a spring with a dashpot"
+about = "The standard linear solid. Under a load that stays it creeps more slowly than it relaxes when it is held: the two times differ by the ratio of its first stiffness to its last."
+
+[quantities]
+t     = { means = "time", unit = "s", time = true }
+s     = { means = "stress", unit = "MPa", varies = true }
+e     = { means = "strain", unit = "1", varies = true }
+q     = { means = "stress in the branch with the dashpot", unit = "MPa", varies = true }
+E_inf = { means = "stiffness after a long time", unit = "MPa", sign = "positive" }
+E1    = { means = "stiffness of the branch", unit = "MPa", sign = "positive" }
+tau   = { means = "relaxation time of the branch", unit = "s", sign = "positive" }
+tc    = { means = "time in which the rate of creep falls to 1/e", unit = "s", varies = true }
+
+[assumptions.beside]
+says = "s = E_inf*e + q"
+basis = "law"
+means = "both branches have the same strain, and their stresses add up"
+
+[assumptions.branch]
+says = "q' = E1*e' - q/tau"
+basis = "law"
+means = "the dashpot takes up what the spring of the branch gives"
+
+[assumptions.load]
+says = "s' = 0"
+basis = "condition"
+means = "the load stays"
+
+[assumptions.creeping]
+says = "e' > 0"
+basis = "condition"
+means = "the material creeps"
+
+[assumptions.time]
+says = "tc = -e'/e''"
+basis = "definition"
+
+[results.slower]
+says = "tc = tau*(E_inf + E1)/E_inf"
+
+[code.creep_time]
+function = "toporlogy.core.viscoelastic.sls_creep_time"
+gives = "tc"
