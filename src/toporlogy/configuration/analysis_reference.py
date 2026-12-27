@@ -83,6 +83,9 @@ SAYS: dict[str, dict[str, str]] = {
         "frequency": "number of the mode and its lowest allowed frequency",
         "buckling": "load case of the section `buckling` and the smallest factor that is allowed; the limit counts for "
                     "its first factor",
+        "life": "name of a programme of the section `fatigue` and how often it must be borne at least (`lower`), "
+                "`safety` times as often with a scatter factor; UNVERIFIED where the answer needs the life curve "
+                "beyond its data",
         "temperature": "`max`, `min` or `mean`; of heat in time the largest or smallest of all steps",
         "line": "from one side of a wall to the other: its `membrane` part, or `linear` (membrane and bending, the "
                 "larger end); also beside a sharp corner"},
@@ -110,6 +113,15 @@ SAYS: dict[str, dict[str, str]] = {
                     "`at: 77 K` those that are known at that temperature, `basis: B` the B-basis strengths",
         "strength": "of a material: `tension` and `compression` where it fails, both positive; `basis` in words "
                     "(tabulated minimum, mean of tests, …) is repeated in the report",
+        "life curve": "`material: {…, fatigue: {…}}`: the amplitude `strength` of a fully reversed stress is borne "
+                      "`life` cycles, `k` is the exponent of the line, `range` where it is known; or the measured "
+                      "points `cycles` and `amplitude`. `mean`: what a mean stress does, `goodman` or `gerber` with "
+                      "the `ultimate` strength, `swt` or `none`; `endurance`: an amplitude without damage as long as "
+                      "no cycle is above it",
+        "fatigue": "`fatigue: {name: {blocks: […]}}`: a programme that comes again until the part fails; `stress`: "
+                   "`normal`, `shear` (twice, as in a bar in tension) or the `worst` of both, on the worst plane",
+        "block": "of a programme: `cycles` times through the states of `loads: {case: [0, 1], other: 1}` (factors of "
+                 "load cases or combinations) or of a table in a `file` whose first line names the cases",
         "points": "`points: {name: {where: face, at: [x, y, z]}}` carries loads and supports; with `rigid: false` the "
                   "face may deform and the point follows in the mean",
         "heat": "see above; `reference`: the temperature without stress; `start`: the temperature at the time 0",

@@ -52,9 +52,11 @@ from toporlogy.configuration.analysis import (
     select,
 )
 from toporlogy.configuration.claims import CLAIMS, claim_state, confirmed_run, label
+from toporlogy.configuration.fatigue_section import programme
 from toporlogy.configuration.registry import ConfigError
 from toporlogy.core.digest import digest
 from toporlogy.core.material import Strength
+from toporlogy.execution.part_fatigue import life_findings, life_limit, worst_life
 from toporlogy.execution.record import environment
 from toporlogy.execution.runs import new_folder
 from toporlogy.fem.mechanisms import MechanismError, SolveResidualError
@@ -77,7 +79,8 @@ from toporlogy.fem.mesh.recovery import (
     spread_of,
     von_mises_of,
 )
-from toporlogy.fem.mesh.kernels import DegenerateElementError, InvertedElementError
+from toporlogy.fem.mesh.kernels import DegenerateElementError, Geometry, InvertedElementError
+from toporlogy.fem.mesh.life import largest_amplitude
 from toporlogy.fem.mesh.stability import (
     Buckling,
     buckling,
@@ -197,6 +200,7 @@ class Outcome:
         self.strain: dict[str, np.ndarray] = {}
         self.fails: dict[tuple[str, str], np.ndarray] = {}
         self.means: dict[str, tuple[np.ndarray, np.ndarray, np.ndarray]] = {}
+        self.lives: dict[tuple[str, str, str], dict[str, Any]] = {}
         self.seconds = seconds
         self.notes = list(adapted.notes) if adapted else []
         self.summary = self._summary()
@@ -387,6 +391,26 @@ class Outcome:
         i = int(np.argmax(v) if how == "max" else np.argmin(v))
         return float(v[i]), [float(c) for c in x[i]]
 
+    # ------------------------------------------------------------------ life
+    def six_of(self, cases: Sequence[str]) -> np.ndarray:
+        """(cases, n_cells, nodes per cell, 6) smooth stresses with all their components."""
+        r = [self.recovered(c) for c in cases]
+        return np.stack([_six(v.full, v.plane, v.nu[:, None]) for v in r])
+
+    def six_of_cells(self, cases: Sequence[str], geometry: Geometry, cells: np.ndarray) -> np.ndarray:
+        """(cases, cells, points, 6) stresses of single cells, as calculated."""
+        assert self.solution is not None
+        return np.stack([_six(self.solution.full_stress(c, geometry=geometry, cells=cells), self.model.plane, 0.0)
+                         for c in cases])
+
+    def life(self, name: str, q: Mapping[str, Any]) -> dict[str, Any]:
+        """The worst place of a programme of loads among those that a limit is about
+        (:func:`toporlogy.execution.part_fatigue.worst_life`)."""
+        key = (name, repr(q.get("where")), repr(q.get("region")))
+        if key not in self.lives:
+            self.lives[key] = worst_life(self, name, self._chosen(np.zeros(self.model.mesh.cells.shape), q)[2])
+        return self.lives[key]
+
     # ------------------------------------------------------------------ summary
     def _summary(self) -> dict[str, Any]:
         a, m, s = self.analysis, self.model, self.solution
@@ -472,6 +496,10 @@ class Outcome:
             told, more = self._buckling(shape, yields)
             out["buckling"].append(told)
             findings += more
+        if a.spec["fatigue"]:
+            out["fatigue"] = [self.life(name, {}) for name in a.spec["fatigue"]]
+            by = dict(zip(a.spec["materials"], yields, strict=True))
+            findings += [f for t in out["fatigue"] for f in life_findings(t, by)]
         for q in a.spec["results"]:
             out["results"].append(self._result(q))
         for q in a.spec["limits"]:
@@ -748,6 +776,8 @@ class Outcome:
                     "reserve": first / q["lower"], "verdict": verdict, "case": q["buckling"], "at": None}
         if kind == "failure":
             return self._fails(q)
+        if kind == "life":
+            return life_limit(self.life(q["life"], q), q, self._grows(q))
         assert self.solution is not None
         what = q["stress"] if kind == "line" else q[kind]
         allowed, sign = q["upper"] / q["safety"], {"max_principal": 1.0, "min_principal": -1.0}.get(what)
@@ -892,6 +922,14 @@ class Outcome:
                 for kind in self.criteria():
                     point[f"{case} index of failure {FAILS[kind]}"] = np.bincount(
                         r.mesh.cells.ravel(), np.nan_to_num(self.failure(case, kind)).ravel(), n) / count
+        for name, f in self.analysis.spec["fatigue"].items():
+            p = programme(f)
+            S = self.six_of(p.cases)
+            v = largest_amplitude(S.reshape(len(S), -1, 6), p)
+            if v is not None:
+                nodes = self.model.mesh.cells.ravel()
+                point[f"{name} largest amplitude"] = np.bincount(nodes, v, n) / np.maximum(
+                    np.bincount(nodes, minlength=n), 1)
         for name, h in self.heat_states().items():
             before = "" if self.heat_history is None else f"{name} "
             point[f"{before}temperature"] = h.T
@@ -918,6 +956,8 @@ class Outcome:
                 "stress of the cell": {"components": full, "what": "mean over the integration points of a cell, as "
                                        "calculated"},
                 "von Mises": "at the nodes, from the smooth stress of every cell, mean over the cells",
+                "largest amplitude": "of a programme of loads: half the largest range that any plane sees, of its "
+                                     "normal stress or of twice its shear stress; left out for more than 12 states",
                 "energy error": "estimated error of the cell in the energy norm",
                 "points.npz": {"components": full, "what": "stress at every integration point as calculated: (cell, "
                                "point, component); x: their places, dV: their volumes (all around for a body of "
@@ -1129,6 +1169,9 @@ def check(file: str | Path, say: Callable[[str], None] = print) -> int:
         a.part_history(model)
         say(f"history: {len(h['report'])} time(s) to report, up to t = {max(h['report'].values()):g} in steps of "
             f"{h['step']:g}, {'large' if h['large'] else 'small'} displacements")
+    for name, f in a.spec["fatigue"].items():
+        p = programme(f)
+        say(f"fatigue: {name}, {len(p.blocks)} block(s), {len(p.states)} states of {', '.join(p.cases)}")
     with _with_places():
         model.check_constraints()
     try:
@@ -1186,6 +1229,15 @@ def describe(r: Mapping[str, Any]) -> list[str]:
     for b in r["buckling"]:
         out.append(f"buckling under {b['case']}" + (f" with {b['held']} held" if b["held"] else "") + ": "
                    + (", ".join(f"{v:.5g}" for v in b["factors"]) + " times the load" if b["factors"] else "none"))
+    for t in r.get("fatigue", ()):
+        if "at" not in t:
+            continue
+        top = max(t["cycles"], key=lambda c: c["share"], default=None)
+        much = "without end, no cycle does damage" if t["life"] is None else f"{t['life']:.3g} programmes" + (
+            "" if t["least"] is None else f", at least {t['least']:.3g}")
+        out.append(f"life under {t['name']}: {much} at {', '.join(f'{v:.4g}' for v in t['at'])}, {t['kind']} stress"
+                   + ("" if top is None or not top["share"] > 0.0 else f"; {100 * top['share']:.0f} % of the damage by "
+                      f"cycles of +-{top['amplitude']:.4g} around {top['mean']:.4g}"))
     for q in r["results"]:
         for case, v in q["cases"].items():
             value = v["value"]
@@ -1196,7 +1248,8 @@ def describe(r: Mapping[str, Any]) -> list[str]:
     for q in r["limits"]:
         case = f" [{q['case']}]" if q["case"] else ""
         reserve = "" if q["reserve"] is None else f", reserve factor {q['reserve']:.3g}"
-        value = "not reached" if q["value"] is None else f"{q['value']:.5g}"
+        value = "without end" if q["what"].startswith("life under") and q["value"] is None and q["at"] else \
+            "not reached" if q["value"] is None else f"{q['value']:.5g}"
         out.append(f"{q['verdict']}: {q['what']}{case} {value} against {q['limit']:.5g}"
                    + (f" / {q['safety']:g}" if q.get("safety", 1.0) != 1.0 else "") + reserve
                    + (f" ({q['why']})" if q.get("why") else ""))

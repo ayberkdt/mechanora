@@ -93,6 +93,11 @@ mohr_coulomb, safety: 2}`` compare every place with the strengths of its own mat
 grow. Without strengths ``von_mises`` and ``tresca`` take ``yield``. A strength that is missing makes the verdict
 UNVERIFIED.
 
+**Life.** ``material: {…, fatigue: {strength: 210 MPa, life: 2e6, k: 6, range: [1e4, 1e7], mean: swt}}`` is the life
+curve of the material and ``fatigue: {duty: {blocks: [{cycles: 5000, loads: {pull: [0.1, 1]}}, …]}}`` a programme of
+factors of the load cases that comes again and again; ``limits: [{life: duty, lower: 400, safety: 4}]`` asks how often
+(:mod:`toporlogy.configuration.fatigue_section`).
+
 **Places.** ``where`` is the name of a side, face or set, a list of names, or a mapping: ``{x: min}``, ``{y: 12.5}``,
 ``{z: [0, 5]}``, ``{x: [80, max]}``, ``{set: bore, z: 5}`` (all given conditions together) or
 ``{shape: {type: cylinder, …}}`` for the faces on the surface of a shape. Several parts:
@@ -115,6 +120,7 @@ from toporlogy.configuration import units as units_module
 from toporlogy.configuration.drawings import POSITIVE, SIDES, read_mapping, read_outline, typed
 from toporlogy.configuration.drawings import param as _p
 from toporlogy.configuration.drawings import param_table as _table
+from toporlogy.configuration.fatigue_section import BLOCK, LIFE_CURVE, PROGRAMME, read_curve, read_programmes
 from toporlogy.configuration.formulas import Formula
 from toporlogy.configuration.registry import REGISTRY, BuildContext, ConfigError, Param, join, suggest
 from toporlogy.configuration.resolve import read_config
@@ -161,8 +167,8 @@ __all__ = ["Analysis", "ANALYSIS_KEYS", "LIMITS", "MODES", "RESULTS", "SECTIONS"
 _L, _P = "length", "force/length^2"
 
 ANALYSIS_KEYS = ("name", "schema_version", "units", "part", "parts", "plane", "thickness", "mesh", "material",
-                 "materials", "points", "supports", "connections", "heat", "loads", "combinations", "history", "solve",
-                 "modes", "buckling", "imperfection", "results", "limits", "output")
+                 "materials", "points", "supports", "connections", "heat", "loads", "combinations", "history",
+                 "fatigue", "solve", "modes", "buckling", "imperfection", "results", "limits", "output")
 
 
 STRESSES = ("von_mises", "tresca", "max_principal", "min_principal", "mean", "xx", "yy", "zz", "yz", "xz", "xy")
@@ -280,7 +286,7 @@ _MATERIAL = _table(_p("E", None, OfTemperature(), _P), _p("nu", None, Number(abo
                    _p("yield", None, OfTemperature(), _P),
                    _p("k", None, OfTemperature(axes=True), "power/length/temperature"),
                    _p("c", None, OfTemperature(), "energy/mass/temperature"),
-                   _p("law", None), _p("strength", None), _p("catalog", None, _TEXT),
+                   _p("law", None), _p("strength", None), _p("fatigue", None), _p("catalog", None, _TEXT),
                    _p("at", None, POSITIVE, "temperature"), _p("basis", "A", Word(("A", "B"))))
 _STRENGTH = _table(_p("tension", None, POSITIVE, _P), _p("compression", None, POSITIVE, _P), _p("basis", None, _TEXT))
 _POINT = _table(_p("where"), _p("at", None, _VECTOR, _L), _p("rigid", True, bool))
@@ -312,6 +318,8 @@ LIMITS = {
                            _p("safety", 1.0, POSITIVE), _p("where", None), _p("cases", None, _CASES)),
     "frequency": _table(_p("frequency", ..., _COUNT), _p("lower", ..., POSITIVE, "1/time")),
     "buckling": _table(_p("buckling", ..., _TEXT), _p("lower", ..., POSITIVE)),
+    "life": _table(_p("life", ..., _TEXT), _p("lower", ..., POSITIVE), _p("safety", 1.0, POSITIVE), _p("where", None),
+                   _p("region", None, _TEXT)),
     "temperature": _table(_p("temperature", ..., Word(TAKES)), _p("upper", None, _ANY, "temperature"),
                           _p("lower", None, _ANY, "temperature"), _p("where", None)),
     "line": _table(_p("line", ..., _LINE, _L), _p("stress", "von_mises", Word(LINE_STRESSES)),
@@ -336,7 +344,8 @@ RESULTS = {
                       _p("about", None, _VECTOR, _L), _p("region", None, _TEXT), _p("name", None, _TEXT)),
     "line": _table(_p("line", ..., _LINE, _L), _p("stress", "von_mises", Word(LINE_STRESSES)), _p("name", None, _TEXT)),
 }
-SECTIONS = {"mesh": _MESH, "material": _MATERIAL, "strength": _STRENGTH, "points": _POINT, "heat": _HEAT,
+SECTIONS = {"mesh": _MESH, "material": _MATERIAL, "strength": _STRENGTH, "life curve": LIFE_CURVE,
+            "fatigue": PROGRAMME, "block": BLOCK, "points": _POINT, "heat": _HEAT,
             "time": _TIME, "source": _SOURCE, "layers": _LAYER, "history": _HISTORY, "course": _COURSE,
             "beyond": _BEYOND, "modes": _MODES, "buckling": _BUCKLING, "imperfection": _IMPERFECTION, "solve": _SOLVE,
             "output": _OUTPUT}
@@ -1161,6 +1170,8 @@ def _rest(raw: Mapping[str, Any], a: Analysis, errors: list[tuple[str, str]], co
         if m and m.get("strength") is not None:
             at = join(f"materials.{k}" if k else "material", "strength")
             m["strength"] = read_mapping(m["strength"], _STRENGTH, at, errors)
+        if m and m.get("fatigue") is not None:
+            m["fatigue"] = read_curve(m["fatigue"], join(f"materials.{k}" if k else "material", "fatigue"), errors)
 
     def entries(key: str) -> list[Any]:
         v = raw.get(key) or []
@@ -1267,6 +1278,12 @@ def _rest(raw: Mapping[str, Any], a: Analysis, errors: list[tuple[str, str]], co
         errors.append(("modes", "every material needs a density (rho)"))
     out["buckling"] = _read_buckling(entries("buckling"), out["plane"], both, errors)
     out["history"] = _read_history(raw, out, cases, errors)
+    out["fatigue"] = read_programmes(raw.get("fatigue"), both, a.folder, errors)
+    if out["fatigue"] and out["history"] is not None:
+        errors.append(("fatigue", "adds the elastic stresses of load cases, and those of a history do not add; a life "
+                       "from the strains of a history is not calculated"))
+    if out["fatigue"] and all((m or {}).get("fatigue") is None for m in out["materials"].values()):
+        errors.append(("fatigue", "no material has a life curve (material.fatigue)"))
     out["imperfection"] = _read_imperfection(entries("imperfection"), out, cases, errors)
     names = both if out["history"] is None else list(out["history"].get("report") or [])
     if out["loads"] or bolts or out["modes"]:
@@ -1327,6 +1344,9 @@ def _asked(v: Mapping[str, Any], key: str, path: str, out: Mapping[str, Any], na
     if kind == "buckling" and v.get("buckling") not in (known := [q.get("case") for q in out["buckling"]]):
         wrong.append((join(path, "buckling"), f'no buckling is asked for the load case "{v.get("buckling")}"'
                       + suggest(str(v.get("buckling")), [k for k in known if k])))
+    if kind == "life" and v.get("life") not in out["fatigue"]:
+        wrong.append((join(path, "life"), f'no programme "{v.get("life")}" in the section fatigue'
+                      + suggest(str(v.get("life")), list(out["fatigue"]))))
     if kind == "point" and v.get("point") not in out["points"]:
         hint = suggest(str(v.get("point")), list(out["points"]))
         wrong.append((join(path, "point"), f'no point "{v.get("point")}"{hint}'))

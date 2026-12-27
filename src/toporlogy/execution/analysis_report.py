@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import base64
 import json
+import math
 from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
@@ -501,6 +502,88 @@ def _buckling(b: Mapping[str, Any]) -> str:
                  + text)
 
 
+def _life(t: Mapping[str, Any]) -> str:
+    """The worst place of one programme of loads: life, the cycles there, and the curve of the material with them."""
+    title = f"Life under {t['name']}"
+    if "at" not in t:
+        return _card(title, "<p>No material of the part has a life curve.</p>")
+    n = "normal to (" + _at(t["normal"]) + ")"
+    plane = f"the normal stress of the plane {n}" if t["kind"] == "normal" else \
+        f"twice the shear stress of the plane {n} in the direction ({_at(t['direction'])})"
+    said = "Without end: no cycle does damage" if t["life"] is None else f"{t['life']:.3g} programmes" + (
+        "" if t["least"] is None else f", at least {t['least']:.3g}") + (
+        "" if t["most"] is None else f" and at most {t['most']:.3g}")
+    rows = [[_n(c["count"]), _n(c["amplitude"]), _n(c["mean"]), _n(c["equivalent"]), "without end" if c["life"] is None
+             else _n(c["life"]), f"{100 * c['share']:.1f} %",
+             _e("; ".join(", ".join(f"{k} {v:g}" for k, v in c[w].items() if v != 0.0) or "no load"
+                          for w in ("from", "to")))] for c in t["cycles"]]
+    c = t["curve"]
+    more = "" if t["kinds of cycles"] <= len(rows) else f" The {len(rows)} that do most of {t['kinds of cycles']}."
+    head = f"<p>{_e(said)}, at ({_at(t['at'])}), by {_e(plane)}.</p>"
+    text = (f"<p class=dim>Cycles of one programme there, those between its blocks included.{more} Equivalent: the "
+            f"fully reversed amplitude that does the same, mean stress by {_e(c['mean'])}. At least and at most: "
+            "without the prolonged part of the curve, and with the stress larger and smaller by "
+            f"{100 * t['mesh']:.1f} %, the difference between single cells and the smooth stress at this place. "
+            "Miner's rule: the order of the loads does not count. Curve: "
+            f"{_e(c['source'] or 'the file does not say where it comes from')}.</p>")
+    names = ["cycles", "amplitude", "mean", "equivalent", "cycles to failure", "share of the damage", "between the loads"]
+    return _card(title, head + _life_chart(t) + _table(names, rows, (0, 1, 2, 3, 4, 5)) + text)
+
+
+def _life_chart(t: Mapping[str, Any]) -> str:
+    """Amplitude over cycles, both logarithmic: the curve, prolonged where it has no data, and how often every cycle
+    comes in one programme."""
+    N, s = np.array(t["curve"]["cycles"]), np.array(t["curve"]["amplitude"])
+    own = [(c["count"], c["equivalent"], c["life"]) for c in t["cycles"] if c["equivalent"] and c["share"] > 1e-6]
+    if not own:
+        return ""
+    w, h, x0, x1, y0, y1 = 520, 270, 66, 500, 18, 222
+    slope = [math.log(s[i + 1] / s[i]) / math.log(N[i + 1] / N[i]) for i in (0, len(N) - 2)]
+    low, high = min(1.0, *(q[0] for q in own)), max(N[-1], *(q[2] or 0.0 for q in own)) * 2.0
+    left = s[0] * (low / N[0]) ** slope[0]
+    right = s[-1] * (high / N[-1]) ** slope[1]
+    ends = [math.log10(v) for v in (low, high)]
+    top = min(left, 3.0 * max(s[0], *(q[1] for q in own)))
+    up = [math.log10(0.8 * min(right, *(q[1] for q in own))), math.log10(1.2 * top)]
+
+    def X(v: float) -> float:
+        return x0 + (x1 - x0) * (math.log10(v) - ends[0]) / (ends[1] - ends[0])
+
+    def Y(v: float) -> float:
+        return y1 - (y1 - y0) * (math.log10(v) - up[0]) / (up[1] - up[0])
+    out = [f'<line x1="{x0}" x2="{x1}" y1="{Y(v):.1f}" y2="{Y(v):.1f}" stroke="var(--line)"/><text x="{x0 - 8}" '
+           f'y="{Y(v) + 4:.1f}" text-anchor="end">{v:.4g}</text>' for v in _decades(up)]
+    step = max(1, math.ceil((ends[1] - ends[0]) / 7))
+    out += [f'<text x="{X(10.0 ** k):.1f}" y="{y1 + 18}" text-anchor="middle">10<tspan dy="-5" font-size="9">{k}'
+            '</tspan></text>' for k in range(math.ceil(ends[0]), math.floor(ends[1]) + 1, step)]
+
+    def line(points: list[tuple[float, float]], dash: str = "") -> str:
+        d = "L".join(f"{X(a):.1f} {Y(b):.1f}" for a, b in points)
+        return f'<path d="M{d}" fill="none" stroke="var(--s1)" stroke-width="2"{dash} stroke-linejoin="round"/>'
+    start = max(low, N[0] * (top / s[0]) ** (1.0 / slope[0]))
+    beyond = ' stroke-dasharray="3 5"'
+    if start < N[0]:
+        out.append(line([(start, s[0] * (start / N[0]) ** slope[0]), (N[0], s[0])], beyond))
+    out += [line(list(zip(N, s, strict=True))), line([(N[-1], s[-1]), (high, right)], beyond)]
+    out += [f'<circle cx="{X(n):.1f}" cy="{Y(e):.1f}" r="4.5" fill="var(--s2)" stroke="var(--card)" stroke-width="2">'
+            f'<title>{n:.5g} cycles of the equivalent amplitude {e:.5g}</title></circle>' for n, e, _ in own]
+    key = ('<p class=dim><svg width=26 height=10 aria-hidden=true><path d="M1 5H25" stroke="var(--s1)" stroke-width=2 '
+           '/></svg> life curve, dotted where it has no data &ensp; <svg width=12 height=12 aria-hidden=true><circle '
+           'cx=6 cy=6 r=4.5 fill="var(--s2)"/></svg> cycles of one programme; the farther left of the curve, the less '
+           "damage</p>")
+    return (f'<figure class=curve><figcaption>Equivalent amplitude over cycles</figcaption><svg viewBox="0 0 {w} {h}" '
+            f'role="img" aria-label="life curve and the cycles of one programme; the table has the numbers">'
+            f'{"".join(out)}<text x="{(x0 + x1) / 2}" y="{h - 6}" text-anchor="middle">cycles</text></svg></figure>'
+            + key)
+
+
+def _decades(up: list[float]) -> list[float]:
+    """Round values for a logarithmic axis from 10^up[0] to 10^up[1]."""
+    marks = [m * 10.0 ** k for k in range(math.floor(up[0]), math.ceil(up[1]) + 1) for m in (1, 2, 5)]
+    marks = [v for v in marks if up[0] <= math.log10(v) <= up[1]]
+    return marks if len(marks) <= 7 else [v for v in marks if f"{v:e}"[0] == "1"]
+
+
 def _model(o: Outcome) -> str:
     r, a = o.summary, o.analysis
     m = r["mesh"]
@@ -622,7 +705,7 @@ def write_analysis_report(path: str | Path, o: Outcome) -> Path:
     body.append(view)
     if r["cases"]:
         body.append(_cases(r))
-    body += [_deviation(r), _history(r), _heat(r)]
+    body += [_deviation(r), _history(r), _heat(r), *(_life(t) for t in r.get("fatigue", ()))]
     if r["frequencies"]:
         rows = [[str(f["mode"]), f"{f['frequency']:.6g} Hz", f"{100 * f['error']:.2f} %"] for f in r["frequencies"]]
         under = f" while {r['frequencies under']} acts" if "frequencies under" in r else ""

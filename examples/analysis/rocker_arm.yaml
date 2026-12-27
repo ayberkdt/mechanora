@@ -1,0 +1,32 @@
+# How long an arm lasts: a preload that stays during the day, a working load that comes and goes 200 times, and the
+# start and stop of every day. The cycle between standing still and the largest load of the day is counted as well.
+#   python -m toporlogy analyse examples/analysis/rocker_arm.yaml
+name: rocker arm
+units: {length: mm, force: N}
+part:
+  type: drawing
+  outline:
+    type: polygon
+    points: [[0, 0], [160, 0], [160, 30], [50, 30], [50, 90], [0, 90]]
+    names: [bottom, end, top, inner, head, back]           # the side that starts at each point
+    radii: [0, 3, 3, 12, 3, 0]
+    corners: ["", "", "", fillet, "", ""]
+thickness: 12 mm
+mesh: {size: 6, element: T6, near: {fillet: 2}}
+material:
+  E: 205 GPa
+  nu: 0.3
+  yield: 420 MPa
+  fatigue:                                                 # numbers for this example, not those of a tested steel
+    {strength: 230 MPa, life: 2.0e6, k: 7, range: [1.0e4, 1.0e7], mean: goodman, ultimate: 650 MPa, source: example}
+supports: [{type: fixed, where: back}]
+loads:
+  preload: [{type: force, where: end, force: [3 kN, 0]}]
+  work: [{type: force, where: end, force: [0, -4.1 kN]}]
+fatigue:
+  day:
+    blocks:
+      - {cycles: 200, loads: {preload: 1, work: [0.1, 1]}}
+      - {loads: {preload: [0, 1]}}
+limits:
+  - {life: day, lower: 2500, safety: 3, where: fillet}     # ten years of 250 days, with a scatter factor of 3
