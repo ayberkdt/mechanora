@@ -26,7 +26,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from types import MappingProxyType
 
-__all__ = ["ASSUMPTIONS", "BASIS", "OF_AN_ANALYSIS", "Assumption", "assumption_text"]
+__all__ = ["ASSUMPTIONS", "BASIS", "CALCULATED", "OF_AN_ANALYSIS", "Assumption", "assumption_text"]
 
 BASIS = ("idealization", "condition", "truncation", "hypothesis", "law")
 T = "tests/toporlogy/"
@@ -68,6 +68,10 @@ ASSUMPTIONS: Mapping[str, Assumption] = _register(
      "The part moves so little that equilibrium can be written for its shape as drawn.", "idealization",
      "A strut that is bent as well moves further, a strip between two walls less far: with a deflection of half its "
      "thickness a clamped strip is 12 % stiffer than the linear solution says, after a way of 1 % of its length."),
+    ("first_three_terms",
+     "The answer of a part is a series in the size of its loads, and its first three terms tell enough.", "truncation",
+     "Close to a buckling load, or with a deflection as large as the thickness, the next terms are as large. The "
+     "numbers then say no more than that the linear solution does not hold."),
     ("small_strains",
      "Strains are small against one, so their elastic, plastic, thermal and creep parts add up.", "idealization",
      "The parts multiply instead; the shape of the cells changes the stress. Laws for large strains are needed."),
@@ -412,6 +416,11 @@ ASSUMPTIONS: Mapping[str, Assumption] = _register(
      "The benchmarks are stated as other programs publish them; the document of NAFEMS was not available.",
      "condition",
      "A mistake in all of these copies would not be noticed."),
+    small_displacements=(T + "test_assumptions.py::test_as3_what_it_says_beforehand",
+                         T + "test_assumptions.py::test_as7_small_displacements_are_calculated"),
+    first_three_terms=(T + "test_assumptions.py::test_as3_what_it_says_beforehand",),
+    quasi_static=(T + "test_assumptions.py::test_as10_a_load_that_comes_slowly",),
+    dead_loads=(T + "test_assumptions.py::test_as5_a_ring_in_water",),
 )
 
 OF_AN_ANALYSIS = ("small_displacements", "linear_elastic", "dead_loads", "quasi_static", "rigid_supports",
@@ -421,3 +430,7 @@ OF_AN_ANALYSIS = ("small_displacements", "linear_elastic", "dead_loads", "quasi_
                   "boundaries_from_the_start", "no_latent_heat", "constant_heat_properties", "elastic_cycles", "miner",
                   "plane_of_the_material", "programme_repeats")
 """Those that an analysis file can bring with it; its section ``assumptions`` may give a reason for each."""
+
+CALCULATED = ("small_displacements", "linear_elastic", "dead_loads", "small_strains", "elastic_cycles",
+              "straight_before_it_buckles")
+"""Those of them that the program looks at itself, as far as the file gives what it needs."""

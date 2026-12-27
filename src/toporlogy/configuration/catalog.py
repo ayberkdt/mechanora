@@ -1735,6 +1735,24 @@ _BENCHMARK_ROWS: tuple[tuple[str, ...], ...] = (
         '1e-6 MPa (measured 3.1e-10); 0.3 MPa (measured 0.04)',
         'fast',
     ),
+    (
+        'first_terms_of_large_displacements',
+        'analytic',
+        'test_assumptions.py::test_as2_closed_forms_of_beams',
+        'share of the second and third term for a strut and a strip between walls',
+        "3/2 P int(w'^2) and the energy of the mean stretch, Euler-Bernoulli",
+        '1 % and 2 % (measured 0.03 % and 1.3 %)',
+        'fast',
+    ),
+    (
+        'ring_in_water_turning_share',
+        'analytic',
+        'test_assumptions.py::test_as5_a_ring_in_water',
+        'what a pressure that turns adds to the ovalising of a ring',
+        '3 E I/R^3 against 4: 2/9 of the second term',
+        '1 % (measured 0.05 %)',
+        'fast',
+    ),
 )
 BENCHMARKS: tuple[Benchmark, ...] = tuple(Benchmark(r[0], r[1], T + r[2], *r[3:])
                                           for r in _BENCHMARK_ROWS)

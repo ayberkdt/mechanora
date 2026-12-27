@@ -188,6 +188,37 @@ inside a drawing.
 | `imperfection` | case, held, shape = 1, **size** | `imperfection: [{case: push, size: 0.5 mm}]`: the part deviates from the drawing by its buckling shape number `shape` under the load `case` (with `held` acting), `size` where it moves most, negative to the other side; for a `history` with `large` |
 | `solve` | method = auto, error, peak, rounds = 12, max_cells = 200000, dilatation = auto | `error` and `peak`: refine until the estimated energy error, and the change of the largest stress that the limits ask for, are this small; `method`: auto, direct or iterative; `dilatation`: `auto` lets all points of a cell change their volume together where the material hardly changes it (nu from 0.45 on, rubber) or flows, `full` nowhere, `projected` everywhere |
 | `output` | folder = runs, vtu = True, report = True, points | folder of the runs, file for ParaView, HTML page; `points`: also `points.npz` with the stresses at the integration points as they were calculated |
+
+### Assumptions
+
+Every report says what its calculation takes for granted. Some of it the program calculates, the rest it cannot know. A reason can be given for these, and is printed with the result: `assumptions: {rigid_supports: the wall is 200 mm of concrete}`.
+
+| Name | What it says | |
+|---|---|---|
+| `small_displacements` | The part moves so little that equilibrium can be written for its shape as drawn. | calculated |
+| `linear_elastic` | The material is linear elastic. | calculated |
+| `dead_loads` | Loads keep their size and direction while the part moves. | calculated |
+| `quasi_static` | The loads grow so slowly that inertia does not matter. | for you to judge |
+| `rigid_supports` | Supports do not give way, and what is held is held all over its face. | for you to judge |
+| `stress_free_start` | The part is free of stress before it is loaded. | for you to judge |
+| `no_new_contact` | Faces that do not touch at the start do not touch later, and what is tied stays together. | for you to judge |
+| `plane_state` | The model lies in a plane: nothing changes, or nothing is held, across it. | for you to judge |
+| `perfect_shape` | The part has exactly the shape of the drawing, and the loads act exactly where the file puts them. | for you to judge |
+| `straight_before_it_buckles` | The part is linear elastic, and moves little, before it buckles. | calculated |
+| `isotropic_stiffness` | The stiffness is the same in all directions. | for you to judge |
+| `constant_properties` | Stiffness, expansion and strength are the same at all temperatures that occur. | for you to judge |
+| `free_faces_at_the_corner` | The faces at a corner are free, or a plane of symmetry lies beside it. | for you to judge |
+| `one_material_within_the_distance` | One material fills the distance over which the stress is averaged. | for you to judge |
+| `isotropic_hardening` | Hardening forgets its direction: the yield surface grows and does not move. | for you to judge |
+| `small_strains` | Strains are small against one, so their elastic, plastic, thermal and creep parts add up. | calculated |
+| `steady_heat` | The temperatures do not change with time any more. | for you to judge |
+| `boundaries_from_the_start` | Boundaries act from the first moment on and do not change. | for you to judge |
+| `no_latent_heat` | Nothing melts, freezes or boils. | for you to judge |
+| `constant_heat_properties` | Conductivity, heat transfer and expansion do not depend on the temperature. | for you to judge |
+| `elastic_cycles` | The stresses of the cycles are elastic: fatigue of many cycles. | calculated |
+| `miner` | Damages add up, and the order of the loads does not count (Miner's rule). | for you to judge |
+| `plane_of_the_material` | The normal stress, or twice the shear stress, of a plane of the material counts against a curve from bars in tension. | for you to judge |
+| `programme_repeats` | The programme of loads comes again without end. | for you to judge |
 <!-- reference: end -->
 
 Shapes of a `solid` part: `box`, `ball`, `cylinder`, `capsule`, `halfspace`, `prism`, `slot`, `cone`, `torus`, `extruded` and `revolved` drawings, `surface` (an STL file); made from others: `moved`, `turned`, `mirrored`, `scaled`, `repeated`, `grown`, `hollow`, `blended`, `group`; `op: cut` takes away, `op: intersect` keeps what is common. `python -m toporlogy list shape` prints their keys.

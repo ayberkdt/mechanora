@@ -19,6 +19,11 @@ The file says what the part is, how it is meshed, what holds it, what loads it a
     combinations: {ultimate: {pull: 1.5, up: 1.5}}
     solve: {error: 0.05, peak: 0.03}          # refine the mesh until the estimated errors are this small
     limits: [{stress: von_mises, upper: 355 MPa, safety: 1.5}]
+    assumptions: {rigid_supports: the wall is 200 mm of concrete}
+
+**Assumptions.** The report says what the calculation takes for granted (:mod:`toporlogy.execution.assumed`). Whether
+displacements are small, the material stays elastic and so on is calculated; what the program cannot know is left open,
+and ``assumptions`` may give a reason for it.
 
 **Plane parts** (``rectangle``, ``drawing``, plane cells of a file) are in plane stress; ``plane: strain`` and
 ``plane: axisymmetric`` say otherwise. An axisymmetric part is half of the section of a body of revolution: x is the

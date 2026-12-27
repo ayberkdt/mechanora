@@ -34,7 +34,9 @@ _Row = tuple[str, str, str]
 
 
 def _percent(x: float) -> str:
-    return f"{100.0 * x:.2g} %" if abs(x) >= 1e-4 else f"{100.0 * x:.0e} %".replace("e-0", "e-") if x else "0 %"
+    v = 100.0 * x
+    return "0 %" if not v else f"{v:.0f} %" if abs(v) >= 10.0 else f"{v:.2g} %" if abs(v) >= 0.01 else \
+        f"{v:.0e} %".replace("e-0", "e-")
 
 
 def _codes(r: Mapping[str, Any]) -> set[str]:

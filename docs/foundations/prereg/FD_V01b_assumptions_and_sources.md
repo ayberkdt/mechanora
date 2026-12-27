@@ -58,3 +58,25 @@ That the shares are the first terms of the solution with large displacements, an
 ## Not here
 
 Contact that closes under load (T03 brings the search for it). The third term with reference points. Terms for iterative solutions. A judgement about `open` assumptions. DOIs for the 150 used entries that have none.
+
+## Result
+
+First run (`docs/olcumler/fd_v01b_ilk_kosu.txt`): 11 passed, 16 failed, 1 skipped (YKN is not in that environment). Fifteen failures were faults of the tests: a material without a region, a part without an expansion, `element` at the part instead of the mesh, keys of a fatigue curve that do not exist, and in the case for `dead_loads` a pressure on the side of a beam, which does next to nothing when it turns (it presses on the end of a strut now). The page of the sources was not up to date. No limit was changed. **Two faults of the new code came to light:** shares of rounding errors were told for a part that does not move, and 100 % was printed as `1e+02 %`.
+
+| ID | Measured | Verdict |
+|---|---|---|
+| AS1 | at most 2.9e-08 of the larger term, over five parts | met |
+| AS2 | strut 0.05924 against 0.05922; strip −0.00706 against −0.00697 | met |
+| AS3 | cantilever with a way of 25 % of its length: −6.4 % told, −5.8 % found; strip with a quarter of its thickness: −4.3 and −3.8 %; strut at 8 % of its buckling load: 10.5 and 10.6 % | met |
+| AS4 | 1e-05 and 2e-05 for the second term, 5e-05 for the stresses | met |
+| AS5 | 0.2221 for a thin ring, 2/9 = 0.2222 | met |
+| AS6 to AS9 | as said | met |
+| AS10 | bound reached to better than 1 %, never passed | met |
+| AS11 to AS16 | as said; 232 of 350 entries are used here, 5 were read as a whole, 17 in parts, 14 as abstracts, 139 not, 57 without a record | met |
+| AS17 | 236 contracts, no diagnostic, seven functions derived (YKN `08f5ba5`) | met |
+
+**Falsifiers.** None spoke.
+
+**Behaviour that changed.** The warning `large_displacement` goes by the calculated shares after a direct solution. A slender cantilever no longer gets it at 5 % of its length, a clamped strip gets it at 0.6 %. The key `large_displacement` and its level stayed. A claim names its assumptions by their names in the register, and `Source` has no field for the reading any more; it asks the bibliography.
+
+**Not verified.** The DOIs against Crossref: the network of this workspace refuses the register. The job `sources` has not run yet.

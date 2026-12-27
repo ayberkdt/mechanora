@@ -2,7 +2,7 @@
 
 `tests/toporlogy/test_catalog_ledger.py` bu kütüğü toplanan testlerle karşılaştırır: her xfail strict (XPASS koşuyu kırar), kütük toplanan strict xfail listesiyle ve test kaynaklarındaki atlama noktalarıyla birebir aynı. Beklenen başarısızlık PASS sayılmaz; atlanan bir arka ucun testi NOT VERIFIED'dır. Yeniden üretim: `python tests/toporlogy/test_catalog_ledger.py --write`.
 
-Toplam 210 strict xfail (35 tanesi yavaş pakette), 67 atlama noktası.
+Toplam 210 strict xfail (35 tanesi yavaş pakette), 68 atlama noktası.
 
 Risk düzeyleri: **low** ölçüt ya da kontrolün kendisi; kod sonucu başka testle doğrulanmış; **medium** açıklanmamış sayısal fark ya da referans yeniden üretilemiyor; **high** kullanıcıya görünen sessiz kabul (yanlış sonuç üretebilir).
 
@@ -292,3 +292,4 @@ Risk düzeyleri: **low** ölçüt ya da kontrolün kendisi; kod sonucu başka te
 | test_cad_meshes.py | `needs_gmsh = [pytest.mark.gmsh, pytest.mark.skipif(importlib.util.find_spec("gmsh") is None, reason="gmsh not installed")]` | gmsh (mesh extra) | CM1-CM9, CM11-CM13: STEP dosyalarından ve biçimlerden derecelendirilmiş dörtyüzlü ağlar | NOT VERIFIED |
 | test_rubber.py | `needs_ngsolve = [pytest.mark.ngsolve, pytest.mark.skipif(ngsolve is None, reason="ngsolve not installed")]` | ngsolve | RU7, RU8: büyük şekil değiştirmede NGSolve ile karşılaştırma | NOT VERIFIED |
 | test_matrix_free.py | `pytest.skip("peak memory cannot be read on this platform")` | /proc (Linux) | MF5: en büyük bellek, matrisli ve matrissiz | NOT VERIFIED |
+| test_assumptions.py | `pytest.importorskip("ykn")` | ykn | YKN'nin sözleşmeleri, kaynakları ve kuramları okuması; yedi fonksiyonun kuramdan türetilmesi | NOT VERIFIED |

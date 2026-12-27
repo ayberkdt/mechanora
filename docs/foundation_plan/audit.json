@@ -112,27 +112,36 @@
   "V01": {
    "before": "PARTIAL",
    "now": "EXISTING_VERIFIED",
-   "has": "İki eski program için makine-okur kayıt (93 iş ve 589 madde), iddia listesi, risk haritası, uyumluluk matrisi ve bu programın 84 işinin kaydı",
-   "missing": "",
+   "has": "İki eski program için makine-okur kayıt (93 iş ve 589 madde), iddia listesi, risk haritası, uyumluluk matrisi, bu programın 84 işinin kaydı; varsayım kaydı ve kaynakça, YKN sözleşmeleri ve kuramlarıyla bağlı",
+   "missing": "DOI'ler Crossref ile karşılaştırılmadı (bu ortamın ağı izin vermiyor; CI işi hazır); 139 kaynak okunmadı",
    "code": [
     "configuration/catalog.py",
-    "configuration/claims.py"
+    "configuration/claims.py",
+    "configuration/assumptions.py:Assumption",
+    "configuration/bibliography.py:used_references",
+    "configuration/ykn_contracts.py:citation_contracts",
+    "execution/assumed.py:assumed",
+    "fem/mesh/second_order.py:second_order"
    ],
    "tests": [
     "test_foundation_plan.py",
     "test_backlog.py",
     "test_dynamics_program.py",
     "test_catalog.py",
-    "test_claims.py"
+    "test_claims.py",
+    "test_assumptions.py",
+    "test_ykn_contracts.py"
    ],
-   "claims": [],
+   "claims": [
+    "first_terms_of_large_displacements"
+   ],
    "earlier": [
     "SB6",
     "DY"
    ],
-   "slice": "FD_V01_audit",
+   "slice": "FD_V01_audit FD_V01b_assumptions_and_sources",
    "decision": "PASS",
-   "result": "84 işin hepsinin kaydı var ve her kaydın dayandığı dosya, fonksiyon, test ve iddia bir testle denetleniyor; on iddianın 97 testi denetlenen commit'te bütün bağımsız kodlarla geçti."
+   "result": "84 işin hepsinin kaydı var ve her kaydın dayandığı dosya, fonksiyon, test ve iddia bir testle denetleniyor. 106 varsayımın her birinin tek adı var; iddialar, analiz raporları, kuramlar ve YKN aynı adı kullanıyor. Küçük yer değiştirme varsayımı artık her doğrusal çözümde hesaplanıyor. Her kaynağın ne kadarının okunduğu ayrı bir alanda; okunmamış kaynak YKN'de dayanak sayılmıyor."
   },
   "C01": {
    "before": "PARTIAL",

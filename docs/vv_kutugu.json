@@ -2577,6 +2577,13 @@
    "backend": "/proc (Linux)",
    "covers": "MF5: en büyük bellek, matrisli ve matrissiz",
    "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_assumptions.py",
+   "site": "pytest.importorskip(\"ykn\")",
+   "backend": "ykn",
+   "covers": "YKN'nin sözleşmeleri, kaynakları ve kuramları okuması; yedi fonksiyonun kuramdan türetilmesi",
+   "status_when_skipped": "NOT VERIFIED"
   }
  ]
 }

@@ -66,6 +66,7 @@ results: [{displacement: x, where: right, take: max, name: tip}, {stress: xx, at
 limits: [{stress: von_mises, upper: 355 MPa, safety: 1.5, where: hole, cases: [a]}, {displacement: size, upper: 1},
          {frequency: 1, lower: 10}, {temperature: max, upper: 500}]
 output: {folder: runs, vtu: false, report: false}
+assumptions: {small_displacements: the plate is thick, perfect_shape: measured on a coordinate machine}
 """,
     "solid": """
 part:

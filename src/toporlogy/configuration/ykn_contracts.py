@@ -209,13 +209,13 @@ def _files(claims: Iterable[Claim]) -> dict[str, str]:
     def text(x: Any) -> str:
         return json.dumps(x, indent=1, ensure_ascii=False) + "\n"
     return {**{f"claims/{k}": text(v) for k, v in method_contracts(claims).items()},
-            **{f"sources/{k}": text(v) for k, v in citation_contracts().items()},
+            **({f"sources/{k}": text(v) for k, v in citation_contracts().items()} if claims is CLAIMS else {}),
             "references.json": text(reference_store())}
 
 
 def write_contracts(folder: Path, claims: Iterable[Claim] = CLAIMS, write: bool = True) -> list[str]:
     """Write the files (module notes) and return the names of those that were not up to date. ``write=False`` only
-    looks."""
+    looks. With the ``claims`` of another project there are no contracts for the sources of this library."""
     want = _files(claims)
     there = {p.relative_to(folder).as_posix() for d in ("claims", "sources")
              for p in (folder / d).glob("*.method.json")}

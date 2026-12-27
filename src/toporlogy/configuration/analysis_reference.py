@@ -14,12 +14,16 @@ from collections.abc import Mapping
 from pathlib import Path
 
 from toporlogy.configuration import analysis as A
+from toporlogy.configuration.assumptions import ASSUMPTIONS, CALCULATED, OF_AN_ANALYSIS
 from toporlogy.configuration.drawings import OUTLINES
 from toporlogy.configuration.registry import Param
 from toporlogy.configuration.values import Kind
 
 __all__ = ["keys_text", "reference", "write_reference"]
 
+ASSUMED = ("Every report says what its calculation takes for granted. Some of it the program calculates, the rest it "
+           "cannot know. A reason can be given for these, and is printed with the result: `assumptions: "
+           "{rigid_supports: the wall is 200 mm of concrete}`.")
 BEGIN, END = "<!-- reference: begin -->", "<!-- reference: end -->"
 
 SAYS: dict[str, dict[str, str]] = {
@@ -192,6 +196,9 @@ def reference() -> str:
         out += [f"| `{name}` | {_keys(keys)} | {SAYS[kind][name]} |" for name, keys in tables[kind].items()]
     out += ["", "### Mesh, material and the rest", "", "| Section | Keys | |", "|---|---|---|"]
     out += [f"| `{name}` | {_keys(keys)} | {SAYS['section'][name]} |" for name, keys in A.SECTIONS.items()]
+    out += ["", "### Assumptions", "", ASSUMED, "", "| Name | What it says | |", "|---|---|---|"]
+    out += [f"| `{a}` | {ASSUMPTIONS[a].says} | {'calculated' if a in CALCULATED else 'for you to judge'} |"
+            for a in OF_AN_ANALYSIS]
     return "\n".join(out) + "\n"
 
 
@@ -220,6 +227,10 @@ def keys_text(word: str = "") -> str:
             out += [f"  {name}", *textwrap.wrap(SAYS[kind][name].replace("`", ""), 108, initial_indent=" " * 6,
                                                 subsequent_indent=" " * 6)]
             out += [f"        {_says(p)}" for p in table.values()]
+    names = [a for a in OF_AN_ANALYSIS if not word or word.lower() in ("assumption", "assumptions", a)]
+    if names:
+        out += ["", "ASSUMPTIONS   assumptions: {rigid_supports: \"why it holds here\", ...}"]
+        out += [f"  {a}: {ASSUMPTIONS[a].says}" for a in names]
     text = "\n".join(out[1:])
     for a, b in (("…", "..."), ("→", "->"), ("−", "-")):                     # a console may have no such letters
         text = text.replace(a, b)

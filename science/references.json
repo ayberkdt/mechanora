@@ -2027,27 +2027,6 @@
  },
  {
   "schema_version": "1.0",
-  "reference_id": "REF-HILL-1950",
-  "aliases": [
-   "hill_1950"
-  ],
-  "kind": "other",
-  "title": "The Mathematical Theory of Plasticity",
-  "authors": [
-   "R. Hill"
-  ],
-  "year": 1950,
-  "edition": null,
-  "identifiers": {},
-  "license": null,
-  "bibliographic_check": {
-   "status": "unchecked",
-   "checked_at": null,
-   "source": null
-  }
- },
- {
-  "schema_version": "1.0",
   "reference_id": "REF-HINTON-ROCK-ZIENKIEWICZ-1976",
   "aliases": [
    "hinton_rock_zienkiewicz_1976"

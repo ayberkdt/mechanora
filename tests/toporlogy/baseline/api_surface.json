@@ -1478,6 +1478,19 @@
   "reference": "reference()",
   "write_reference": "write_reference(path,write)"
  },
+ "toporlogy.configuration.assumptions": {
+  "ASSUMPTIONS": "<mappingproxy>",
+  "Assumption": {
+   "attrs": [
+    "shown"
+   ],
+   "class": "Assumption"
+  },
+  "BASIS": "<tuple>",
+  "CALCULATED": "<tuple>",
+  "OF_AN_ANALYSIS": "<tuple>",
+  "assumption_text": "assumption_text(name)"
+ },
  "toporlogy.configuration.benchmarks": {
   "DATA": "<tuple>",
   "Dimensioned": {
@@ -1512,6 +1525,12 @@
   "evaluate": "evaluate(text,known,path)",
   "read_manifest": "read_manifest(path)",
   "read_manifests": "read_manifests(folder)"
+ },
+ "toporlogy.configuration.bibliography": {
+  "bibtex": "bibtex(keys)",
+  "render_bibliography": "render_bibliography(used)",
+  "used_references": "used_references(root)",
+  "write_bibliography": "write_bibliography(folder,write)"
  },
  "toporlogy.configuration.boundary_mapping": {
   "annotations": "<_Feature>",
@@ -1674,6 +1693,7 @@
   "READING": "<tuple>",
   "Source": {
    "attrs": [
+    "read",
     "used"
    ],
    "class": "Source"
@@ -1685,9 +1705,12 @@
   "confirmed_run": "confirmed_run(path)",
   "label": "label(s)",
   "module_digest": "<_lru_cache_wrapper>",
+  "render_assumptions": "render_assumptions(root)",
   "render_claims": "render_claims(run,root)",
+  "resting_on": "resting_on(assumption)",
   "source_digest": "source_digest(text)",
   "test_digest": "<_lru_cache_wrapper>",
+  "theories_resting_on": "theories_resting_on(assumption,root)",
   "write_claims": "write_claims(folder,run,root)"
  },
  "toporlogy.configuration.components": {
@@ -2455,6 +2478,8 @@
   "ykn_notes": "ykn_notes(run,root,claims,cited)"
  },
  "toporlogy.configuration.ykn_contracts": {
+  "CONDITIONS": "<dict>",
+  "citation_contracts": "citation_contracts()",
   "claim_marks": "claim_marks(claims)",
   "method_contracts": "method_contracts(claims)",
   "reference_store": "reference_store()",
@@ -5012,6 +5037,14 @@
   "surface": "surface(mesh,region)",
   "write_analysis_report": "write_analysis_report(path,o)"
  },
+ "toporlogy.execution.assumed": {
+  "ACCEPTED": "<str>",
+  "BROKEN": "<str>",
+  "HOLDS": "<str>",
+  "OPEN": "<str>",
+  "assumed": "assumed(o,r)",
+  "assumed_line": "assumed_line(rows)"
+ },
  "toporlogy.execution.bench": {
   "ELEMENTS": "<tuple>",
   "LAWS": "<dict>",
@@ -6402,14 +6435,16 @@
  "toporlogy.fem.mesh.findings": {
   "Finding": {
    "attrs": [
-    "place"
+    "place",
+    "told"
    ],
    "class": "Finding"
   },
+  "SMALL": "<float>",
   "check_history": "check_history(s)",
   "check_mesh": "check_mesh(mesh,most)",
   "check_model": "check_model(model)",
-  "check_solution": "check_solution(solution,yield_stress,largest)",
+  "check_solution": "check_solution(solution,yield_stress,largest,second)",
   "one_cell_walls": "one_cell_walls(mesh)"
  },
  "toporlogy.fem.mesh.heat_model": {
@@ -7233,6 +7268,16 @@
   "get": "get(name)",
   "monomial_exponents": "monomial_exponents(element)"
  },
+ "toporlogy.fem.mesh.second_order": {
+  "SecondOrder": {
+   "attrs": [
+    "pressure",
+    "size"
+   ],
+   "class": "SecondOrder"
+  },
+  "second_order": "second_order(solution,case)"
+ },
  "toporlogy.fem.mesh.sections": {
   "LineStress": {
    "attrs": [
@@ -7278,6 +7323,7 @@
   },
   "SAME": "<float>",
   "added_stiffness": "added_stiffness(solution,case,turning)",
+  "arms_stiffness": "arms_stiffness(solution,c)",
   "buckling": "buckling(solution,case,n,held)",
   "deviated": "deviated(mesh,moves)",
   "mode_errors": "mode_errors(m,frequencies,shapes,solution,case)",
@@ -10954,6 +11000,7 @@
   "voxel_reference": "voxel_reference(domain,xphys,supports,load_cases,E,nu,penal,emin_ratio,elasticity)"
  },
  "toporlogy.references": {
+  "READING": "<tuple>",
   "REFERENCES": "<mappingproxy>",
   "Reference": {
    "attrs": [
@@ -10962,6 +11009,7 @@
     "format",
     "note",
     "publisher",
+    "read",
     "url"
    ],
    "class": "Reference"

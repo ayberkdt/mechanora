@@ -51,6 +51,7 @@ Son onaylı koşu: date 2026-12-27, python 3.11.18, system Linux, numpy 1.26.4, 
 | [`estimated_error`](#estimated_error) | VERIFIED in its scope | 0.97; 1.0; 2.997 | analytic |
 | [`large_models`](#large_models) | VERIFIED in its scope | 1e-11; 2e-11; 18; 8.0e-15; 3.0e-14 | external_solver, internal_oracle |
 | [`directional_yield`](#directional_yield) | VERIFIED in its scope | 1.2e-11; 0.9984; 5.3e-16 | analytic, internal_oracle |
+| [`first_terms_of_large_displacements`](#first_terms_of_large_displacements) | NOT VERIFIED | 2.9e-08; 0.05924; 0.2221 | gradient, analytic |
 | [`material_calibration`](#material_calibration) | VERIFIED in its scope | 1.1e-04; 3.14; 3.1e-10; 4; 1e-7 | analytic, internal_oracle |
 | [`drawn_meshes`](#drawn_meshes) | VERIFIED in its scope | 28; 2.02; 5.007; 3.03 | analytic |
 | [`filled_solids`](#filled_solids) | VERIFIED in its scope | 9.32; 0.2; 98.5 | analytic |
@@ -938,6 +939,25 @@ A part whose yield stress depends on the direction flows as Hill's law of 1948 s
 | `test_directional_yield.py::test_dy2_strips_at_an_angle` (20 durum) | analytic | elongation of strips at five angles against the flow rule, relative, at most | 1.2e-11 | `docs/foundations/prereg/FD_M02_directional_yield.md` |
 | `test_directional_yield.py::test_dy5_a_tube_of_a_metal_with_its_own_way_through_the_thickness` (3 durum) | analytic | largest pressure of a tube of an ideal metal with r = 0.4 over the formula | 0.9984 | `docs/foundations/prereg/FD_M02_directional_yield.md` |
 | `test_directional_yield.py::test_dy4_a_part_that_is_turned_with_its_material` | internal_oracle | displacements of a part turned with its material, relative difference | 5.3e-16 | `docs/foundations/prereg/FD_M02_directional_yield.md` |
+
+## first_terms_of_large_displacements
+
+What large displacements would change first is calculated from a linear solution and its factors: how much further the loads move, how much the largest stress changes, and what pressures add that turn.
+
+**NOT VERIFIED** (`incomplete`): no confirmed run of toporlogy.fem.mesh.second_order; no result of tests/toporlogy/test_assumptions.py::test_as1_the_terms_against_whole_solutions[stress]; no result of tests/toporlogy/test_assumptions.py::test_as1_the_terms_against_whole_solutions[strain]; no result of tests/toporlogy/test_assumptions.py::test_as1_the_terms_against_whole_solutions[solid]; no result of tests/toporlogy/test_assumptions.py::test_as1_the_terms_against_whole_solutions[ring]; no result of tests/toporlogy/test_assumptions.py::test_as1_the_terms_against_whole_solutions[cells]; no result of tests/toporlogy/test_assumptions.py::test_as2_closed_forms_of_beams; no result of tests/toporlogy/test_assumptions.py::test_as5_a_ring_in_water
+
+- **Denklem:** u = L u1 + L^2 u2 + L^3 u3: K u2 = -(int B' D (H1'H1)/2 + grad N' H1 S1), then the same with u2; softer = (f u2 + f u3)/(f u1) (`docs/foundations/prereg/FD_V01b_assumptions_and_sources.md`)
+- **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı
+- **Kabuller:** The material is linear elastic. (`linear_elastic`) The answer of a part is a series in the size of its loads, and its first three terms tell enough. (`first_three_terms`)
+- **Kod:** `toporlogy.fem.mesh.second_order:second_order`
+- **Gösterildiği yer:** beams, struts, rings, a solid, a warm ring; changes up to a tenth
+- **Göstermediği:** Shells with many buckling shapes at nearly the same load. The third term is missing for models with reference points, and nothing is calculated after an iterative solution.
+
+| Test | Tür | Ne karşılaştırılıyor | Sayı | Kayıt |
+|:---|:---|:---|---:|:---|
+| `test_assumptions.py::test_as1_the_terms_against_whole_solutions` (5 durum) | gradient | second and third term against solutions of a separately written energy with four sizes of the load, largest difference | 2.9e-08 | `docs/foundations/prereg/FD_V01b_assumptions_and_sources.md` |
+| `test_assumptions.py::test_as2_closed_forms_of_beams` | analytic | second term of a strut; 0.05922 from beam theory | 0.05924 | `docs/foundations/prereg/FD_V01b_assumptions_and_sources.md` |
+| `test_assumptions.py::test_as5_a_ring_in_water` | analytic | share of the turning of a pressure on a thin ring; 2/9 from its two buckling pressures | 0.2221 | `docs/foundations/prereg/FD_V01b_assumptions_and_sources.md` |
 
 ## material_calibration
 

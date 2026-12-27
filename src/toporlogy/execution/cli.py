@@ -1080,7 +1080,7 @@ def cmd_assumptions(a: argparse.Namespace) -> int:
             print("\n".join(textwrap.wrap(q.says, 112, initial_indent="    ", subsequent_indent="    ")))
         return EXIT_OK
     if a.name not in ASSUMPTIONS:
-        print(f"no assumption {a.name!r}{suggest(a.name, ASSUMPTIONS)}", file=sys.stderr)
+        print(f"no assumption {a.name!r}{suggest(a.name, tuple(ASSUMPTIONS))}", file=sys.stderr)
         return EXIT_CONFIG
     q = ASSUMPTIONS[a.name]
     print(f"{q.id} ({q.basis})")
@@ -1102,6 +1102,7 @@ def cmd_evidence(a: argparse.Namespace) -> int:
     import textwrap
 
     from toporlogy.configuration import claims as C
+    from toporlogy.configuration.assumptions import assumption_text
     from toporlogy.references import REFERENCES
     root, run = C.repository(), C.confirmed_run()
     if a.ykn:
@@ -1122,8 +1123,8 @@ def cmd_evidence(a: argparse.Namespace) -> int:
         show("equation", f"{c.equation} ({c.written_in})")
         for x in c.sources:
             show("source", f"{REFERENCES[x.key].format()} {x.read}" + (f": {x.used}" if x.used else ""))
-        for x in c.assumptions:
-            show("assumed", f"{x}: {C.assumption_text(x)}")
+        for name in c.assumptions:
+            show("assumed", f"{name}: {assumption_text(name)}")
         show("code", ", ".join(c.code))
         for e in c.evidence:
             show("test", f"{e.test}, {e.kind}: {e.shows}: {e.number} ({e.record})")

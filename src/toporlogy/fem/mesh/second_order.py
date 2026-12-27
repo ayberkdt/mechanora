@@ -44,6 +44,7 @@ from toporlogy.fem.mesh.stability import added_stiffness, arms_stiffness
 __all__ = ["SecondOrder", "second_order"]
 
 _RING = ((0, 0), (1, 1), (2, 2), (0, 1))
+_STILL = 1e-13                             # displacements over the size of the part that are rounding: no shares then
 
 
 @dataclass(frozen=True)
@@ -168,7 +169,7 @@ def second_order(solution: ModelSolution, case: str | None = None) -> SecondOrde
     name = solution.names[c]
     u1 = np.asarray(solution.U[:, c])
     work = float(u1 @ (solution.K @ u1))
-    if not work > 0.0:
+    if not work > 0.0 or float(np.abs(u1).max()) < _STILL * float(np.ptp(m.mesh.points, axis=0).max()):
         return SecondOrder(name, 0.0, (0.0, 0.0), 0.0, 0.0)
     K = red.reduce_matrix(solution.K)
     fact = m.factors(K, red)[0]
@@ -184,7 +185,7 @@ def second_order(solution: ModelSolution, case: str | None = None) -> SecondOrde
     z = np.asarray(fact.solve(-(red.T.T @ (r2 + moved)))).reshape(-1)
     u2 = np.asarray(red.T @ z) + offset
     s2 = at.stress(at.strain(u2) + e2)
-    a = -float(u1 @ (r2 + moved)) / work                              # f · u₂: the loads do no work on the offset itself
+    a = -float(u1 @ (r2 + moved)) / work                                 # f · u₂; the loads do no work on the offset
     b = None
     if faces is None:
         H2 = at.gradient(u2)

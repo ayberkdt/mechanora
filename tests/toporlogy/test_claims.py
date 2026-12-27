@@ -52,9 +52,8 @@ FAULTS: dict[str, tuple[Callable[[C.Claim], C.Claim], str]] = {
     "no assumption": (lambda c: dataclasses.replace(c, assumptions=()), "no assumptions"),
     "no code": (lambda c: dataclasses.replace(c, code=()), "no code"),
     "no evidence": (lambda c: dataclasses.replace(c, evidence=()), "no evidence"),
-    "unknown source": (lambda c: dataclasses.replace(c, sources=(C.Source("nobody_1900", "read"),)), "not in the "
-                                                                                                     "bibliogr"),
-    "reading not said": (lambda c: dataclasses.replace(c, sources=(C.Source("hill_1950", "sure"),)), "reading 'sure'"),
+    "unknown source": (lambda c: dataclasses.replace(c, sources=(C.Source("nobody_1900"),)), "not in the bibliogr"),
+    "unknown assumption": (lambda c: dataclasses.replace(c, assumptions=("all is well",)), "'all is well' is not in"),
     "module gone": (lambda c: dataclasses.replace(c, code=("toporlogy.core.nothing",)), "does not exist"),
     "name gone": (lambda c: dataclasses.replace(c, code=("toporlogy.core.larc04:LaRC05",)), "does not exist"),
     "own comparisons only": (lambda c: dataclasses.replace(c, evidence=tuple(

@@ -29,7 +29,7 @@ from toporlogy.fem.mesh.mesh import box, rectangle
 from toporlogy.fem.mesh.model import Elastic, ElasticModel, ModelError
 from toporlogy.fem.mesh.part_history import Course, PartHistory
 from toporlogy.fem.mesh.second_order import second_order
-from toporlogy.references import READING, REFERENCES
+from toporlogy.references import READING, REFERENCES, Reference
 
 ROOT = Path(__file__).resolve().parents[2]
 E = 1000.0
@@ -97,7 +97,7 @@ def parts() -> dict[str, ElasticModel]:
         out[plane] = m.fix("left").fix("right", "y").traction("top", [0.5, -2.0]).traction("right", [-3.0, 0.0]).temperature(20.0)
     out["solid"] = ElasticModel(box(3, 2, 1, 10.0, 2.0, 1.5, "H8"), warm).fix("left").traction("right", [-1.0, -0.5, 0.2])
     out["ring"] = ElasticModel(rectangle(3, 3, 3.0, 2.0, "Q9", origin=[2.0, 0.0]), warm, plane="axisymmetric").fix("bottom").traction("top", [2.0, -3.0]).temperature(50.0)
-    out["cells"] = ElasticModel(rectangle(4, 2, 8.0, 2.0, "Q4"), {"": warm}).fix("left").pressure("top", 0.8)
+    out["cells"] = ElasticModel(rectangle(4, 2, 8.0, 2.0, "Q4"), warm).fix("left").pressure("top", 0.8)
     return out
 
 
@@ -230,13 +230,17 @@ def test_as6_what_it_refuses():
         second_order(s)
     with pytest.raises(ModelError, match="direct"):
         second_order(m.solve("iterative"))
-    still = strip().fix("right").temperature(10.0)
+    still = ElasticModel(rectangle(4, 4), Elastic(E, 0.3, alpha=1e-5))
+    for side in ("left", "right", "bottom", "top"):
+        still.fix(side)
+    still.temperature(10.0)
     assert second_order(still.solve()).size == 0.0                                          # nothing expands, nothing moves
 
 
 # ------------------------------------------------------------------------- the assumptions of an analysis
 BAR = """
-part: {type: rectangle, size: [100, 2], cells: [40, 2], element: Q9}
+part: {type: rectangle, size: [100, 2], cells: [40, 2]}
+mesh: {element: Q9}
 thickness: 5
 material: {E: 1000, nu: 0.0, yield: 1.0e+3}
 supports: [{type: fixed, where: left, name: wall}]
@@ -279,15 +283,14 @@ def test_as8_calculated_ones_can_go_both_ways(name):
         told = next(q["looked at"] for q in bad["assumptions"] if q["name"] == name)
         assert "100 % of the volume" in told
     elif name == "dead_loads":
-        both = [{"type": "fixed", "where": "left"}]
-        good, bad = (summary(supports=both, loads={"load": [{"type": "pressure", "where": "top", "value": p}, *push(-3.0 * p)["load"]]},
-                             part={"type": "rectangle", "size": [100, 2], "cells": [40, 2], "element": "Q9"}) for p in (1e-6, 1.2e-3))
+        good, bad = (summary(loads={"load": [{"type": "pressure", "where": "right", "value": p},                      # on the end of a strut
+                                             {"type": "traction", "where": "right", "value": [0, -0.1 * p]}]}) for p in (1e-5, 8.2e-3))
     elif name == "small_strains":
         law = {"E": 1000, "nu": 0.3, "yield": 1.0, "law": {"type": "j2", "hardening": 20.0}}
-        good, bad = (summary(material=law, loads=push(v), history={"loads": {"load": {"ramp": 1}}, "step": 0.5, "report": [1]}) for v in (1.2, 2.5))
+        good, bad = (summary(material=law, loads=push(v), history={"loads": {"load": {"ramp": 1}}, "step": 0.5, "report": {"end": 1}}) for v in (1.2, 2.5))
     elif name == "elastic_cycles":
-        steel = {"E": 1000, "nu": 0.3, "yield": 1.0, "fatigue": {"kind": "stress", "points": [[1e4, 5.0], [1e6, 2.0]], "R": -1}}
-        good, bad = (summary(material=steel, loads=push(v), fatigue={"use": {"blocks": [{"cycle": ["load", {"load": -1.0}], "count": 1}]}})
+        steel = {"E": 1000, "nu": 0.3, "yield": 1.0, "fatigue": {"strength": 2.0, "life": 1e6, "k": 7, "range": [1e4, 1e7], "mean": "none", "source": "invented"}}
+        good, bad = (summary(material=steel, loads=push(v), fatigue={"use": {"blocks": [{"loads": {"load": [-1, 1]}}]}})
                      for v in (0.5, 1.5))
     else:
         many = {"buckling": [{"case": "load", "modes": 1}]}
@@ -378,6 +381,8 @@ def test_as13_the_command(capsys):
 def test_as14_what_was_read():
     """No statement claims a source that nobody read, and one place says how much was read."""
     assert {r.read for r in REFERENCES.values()} <= set(READING)
+    with pytest.raises(ValueError, match="read must be one of"):
+        Reference("somebody_1900", "Somebody", 1900, "Something", read="sure")
     for r in REFERENCES.values():
         said = r.note.lower()
         if re.search(r"text not read|the paper itself not read|not read in this|original not read|memory, not confirmed|not looked up", said):

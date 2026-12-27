@@ -3261,6 +3261,73 @@
    "reasons": []
   },
   {
+   "id": "first_terms_of_large_displacements",
+   "statement": "What large displacements would change first is calculated from a linear solution and its factors: how much further the loads move, how much the largest stress changes, and what pressures add that turn.",
+   "equation": "u = L u1 + L^2 u2 + L^3 u3: K u2 = -(int B' D (H1'H1)/2 + grad N' H1 S1), then the same with u2; softer = (f u2 + f u3)/(f u1)",
+   "written_in": "docs/foundations/prereg/FD_V01b_assumptions_and_sources.md",
+   "assumptions": [
+    "linear_elastic",
+    "first_three_terms"
+   ],
+   "code": [
+    "toporlogy.fem.mesh.second_order:second_order"
+   ],
+   "evidence": [
+    {
+     "test": "tests/toporlogy/test_assumptions.py::test_as1_the_terms_against_whole_solutions",
+     "kind": "gradient",
+     "shows": "second and third term against solutions of a separately written energy with four sizes of the load, largest difference",
+     "number": "2.9e-08",
+     "record": "docs/foundations/prereg/FD_V01b_assumptions_and_sources.md",
+     "cases": [
+      "stress",
+      "strain",
+      "solid",
+      "ring",
+      "cells"
+     ],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_assumptions.py::test_as2_closed_forms_of_beams",
+     "kind": "analytic",
+     "shows": "second term of a strut; 0.05922 from beam theory",
+     "number": "0.05924",
+     "record": "docs/foundations/prereg/FD_V01b_assumptions_and_sources.md",
+     "cases": [],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_assumptions.py::test_as5_a_ring_in_water",
+     "kind": "analytic",
+     "shows": "share of the turning of a pressure on a thin ring; 2/9 from its two buckling pressures",
+     "number": "0.2221",
+     "record": "docs/foundations/prereg/FD_V01b_assumptions_and_sources.md",
+     "cases": [],
+     "study": "",
+     "shares": null
+    }
+   ],
+   "scope": "beams, struts, rings, a solid, a warm ring; changes up to a tenth",
+   "not_shown": "Shells with many buckling shapes at nearly the same load. The third term is missing for models with reference points, and nothing is calculated after an iterative solution.",
+   "sources": [],
+   "gaps": [],
+   "state": "incomplete",
+   "label": "NOT VERIFIED",
+   "reasons": [
+    "no confirmed run of toporlogy.fem.mesh.second_order",
+    "no result of tests/toporlogy/test_assumptions.py::test_as1_the_terms_against_whole_solutions[stress]",
+    "no result of tests/toporlogy/test_assumptions.py::test_as1_the_terms_against_whole_solutions[strain]",
+    "no result of tests/toporlogy/test_assumptions.py::test_as1_the_terms_against_whole_solutions[solid]",
+    "no result of tests/toporlogy/test_assumptions.py::test_as1_the_terms_against_whole_solutions[ring]",
+    "no result of tests/toporlogy/test_assumptions.py::test_as1_the_terms_against_whole_solutions[cells]",
+    "no result of tests/toporlogy/test_assumptions.py::test_as2_closed_forms_of_beams",
+    "no result of tests/toporlogy/test_assumptions.py::test_as5_a_ring_in_water"
+   ]
+  },
+  {
    "id": "material_calibration",
    "statement": "toporlogy calibrate finds the numbers of a law from the tests of a material by weighted least squares with error bars of the right size, and names the numbers that the tests do not determine instead of writing a card.",
    "equation": "min over theta of the sum of ((law(theta) - stress) / scatter)^2; covariance (J^T J)^-1 with J the derivative of the answers of the law; bars from the rate equations, exactly between their points",

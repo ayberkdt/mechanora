@@ -280,7 +280,8 @@ def test_an9_findings():
     soft = {"E": 1e5, "nu": 0.499}                                                  # since FD_M03 the default cells can do this: a note only
     assert "incompressible" not in codes(run(base, material=soft))
     assert "incompressible" in codes(run(base, material=soft, solve={"dilatation": "full"}))
-    big = run(base, loads=[{"type": "force", "where": "right", "force": [0, 0, -300]}])
+    big = run(base, loads=[{"type": "force", "where": "right", "force": [0, 0, -450]}])  # -300 moves it by a fifth of its length and
+                                                                                         # changes 4 %: no warning since FD_V01b
     assert {"yield", "large_displacement"} <= codes(big) and "no yielding" in " ".join(describe(big.summary))
     a = box(2, 2, 2, element="T10")
     from toporlogy.fem.mesh.solid import joined

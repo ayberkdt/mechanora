@@ -8,11 +8,11 @@ Kaynak: `tests/toporlogy/_vv_layers.py` (dosya → katman sınıflaması elle, d
 | MP material point | 73/909 | — | — | 10/150 | 40/441 | 4/76 | 24/275 | 8/127 | 11/154 | 4/58 | 4/55 | — |
 | EL element patch / quadrature | 37/463 | 2/22 | — | 3/32 | 44/564 | 5/98 | 8/101 | 4/48 | 9/154 | 6/103 | 3/40 | — |
 | AS assembly / BC / reactions | 66/868 | 1/23 | 8/87 | 4/93 | 74/968 | 15/207 | 11/188 | 3/77 | 20/356 | 14/261 | 1/20 | — |
-| AN analytical / MMS | 159/1977 | 3/28 | 1/11 | 13/205 | 152/1831 | 33/414 | 73/861 | 18/228 | 62/844 | 32/459 | 4/59 | — |
-| IS independent solver / implementation | 118/1457 | 2/14 | 2/24 | 9/159 | 109/1443 | 32/441 | 45/540 | 12/165 | 43/654 | 21/359 | 3/47 | — |
-| OG optimization / KKT / gradient | 65/743 | 1/8 | 4/40 | 27/305 | 84/883 | 12/144 | 92/920 | 36/399 | 50/562 | 15/167 | 4/69 | — |
-| E2E end-to-end geometry | 50/619 | 9/75 | — | 7/60 | 53/686 | 6/89 | 34/331 | 8/77 | 50/591 | 36/457 | 13/114 | — |
-| IC integration / compatibility | 63/722 | 3/40 | 5/40 | 18/195 | 67/800 | 9/126 | 52/521 | 17/172 | 85/966 | 50/581 | 4/35 | 1/11 |
+| AN analytical / MMS | 159/1977 | 3/28 | 1/11 | 13/205 | 153/1848 | 33/414 | 73/861 | 18/228 | 63/861 | 33/476 | 4/59 | 1/17 |
+| IS independent solver / implementation | 118/1457 | 2/14 | 2/24 | 9/159 | 110/1460 | 32/441 | 45/540 | 12/165 | 44/671 | 22/376 | 3/47 | 1/17 |
+| OG optimization / KKT / gradient | 65/743 | 1/8 | 4/40 | 27/305 | 85/900 | 12/144 | 92/920 | 36/399 | 51/579 | 16/184 | 4/69 | 1/17 |
+| E2E end-to-end geometry | 50/619 | 9/75 | — | 7/60 | 54/703 | 6/89 | 34/331 | 8/77 | 51/608 | 37/474 | 13/114 | 1/17 |
+| IC integration / compatibility | 63/722 | 3/40 | 5/40 | 18/195 | 68/817 | 9/126 | 52/521 | 17/172 | 86/983 | 51/598 | 4/35 | 2/28 |
 | PF performance | 8/84 | — | 2/25 | 1/14 | 11/122 | 9/103 | 4/29 | 1/14 | 2/22 | 2/13 | — | — |
 
 Boş hücreler (açık risk adayı; her biri bir risk değildir, örn. `references` için çoğu katman anlamsız):
@@ -21,10 +21,7 @@ Boş hücreler (açık risk adayı; her biri bir risk değildir, örn. `referenc
 - **MP** (material point): geometry, boundary, references
 - **EL** (element patch / quadrature): boundary, references
 - **AS** (assembly / BC / reactions): references
-- **AN** (analytical / MMS): references
-- **IS** (independent solver / implementation): references
-- **OG** (optimization / KKT / gradient): references
-- **E2E** (end-to-end geometry): boundary, references
+- **E2E** (end-to-end geometry): boundary
 - **PF** (performance): geometry, post, references
 
 Katman sınıflaması (dosya → katmanlar):
@@ -39,6 +36,7 @@ Katman sınıflaması (dosya → katmanlar):
 - `test_anisotropy.py`: U, MP
 - `test_api_surface.py`: IC
 - `test_architecture.py`: IC
+- `test_assumptions.py`: AN, IS, OG, E2E, IC
 - `test_auxetic_cell.py`: OG, E2E
 - `test_axisymmetric.py`: EL, AS, AN, IS, E2E
 - `test_backlog.py`: IC

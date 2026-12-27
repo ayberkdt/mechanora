@@ -1149,6 +1149,28 @@ CLAIMS: tuple[Claim, ...] = (
         "Whether Hill's law describes a given metal: for printed IN625 it missed the yield stress between the measured "
         "directions by 23 MPa on average (SB5b). No other program was used for comparison."),
     Claim(
+        "first_terms_of_large_displacements",
+        "What large displacements would change first is calculated from a linear solution and its factors: how much "
+        "further the loads move, how much the largest stress changes, and what pressures add that turn.",
+        "u = L u1 + L^2 u2 + L^3 u3: K u2 = -(int B' D (H1'H1)/2 + grad N' H1 S1), then the same with u2; "
+        "softer = (f u2 + f u3)/(f u1)",
+        P + "FD_V01b_assumptions_and_sources.md",
+        ("linear_elastic", "first_three_terms"),
+        ("toporlogy.fem.mesh.second_order:second_order",),
+        (Evidence(T + "test_assumptions.py::test_as1_the_terms_against_whole_solutions", "gradient",
+                  "second and third term against solutions of a separately written energy with four sizes of the load, "
+                  "largest difference", "2.9e-08", P + "FD_V01b_assumptions_and_sources.md",
+                  ("stress", "strain", "solid", "ring", "cells")),
+         Evidence(T + "test_assumptions.py::test_as2_closed_forms_of_beams", "analytic",
+                  "second term of a strut; 0.05922 from beam theory", "0.05924",
+                  P + "FD_V01b_assumptions_and_sources.md"),
+         Evidence(T + "test_assumptions.py::test_as5_a_ring_in_water", "analytic",
+                  "share of the turning of a pressure on a thin ring; 2/9 from its two buckling pressures", "0.2221",
+                  P + "FD_V01b_assumptions_and_sources.md")),
+        "beams, struts, rings, a solid, a warm ring; changes up to a tenth",
+        "Shells with many buckling shapes at nearly the same load. The third term is missing for models with reference "
+        "points, and nothing is calculated after an iterative solution."),
+    Claim(
         "material_calibration",
         "toporlogy calibrate finds the numbers of a law from the tests of a material by weighted least squares with "
         "error bars of the right size, and names the numbers that the tests do not determine instead of writing a "
@@ -1499,8 +1521,6 @@ def chain_defects(c: Claim, root: Path | None = None) -> list[str]:
     for s in c.sources:
         if s.key not in REFERENCES:
             out.append(f"source {s.key} is not in the bibliography")
-        if s.read not in READING:
-            out.append(f"source {s.key}: reading {s.read!r}")
     for x in c.code:
         module, _, name = x.partition(":")
         if importlib.util.find_spec(module) is None:

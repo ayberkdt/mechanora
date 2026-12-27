@@ -921,11 +921,13 @@ G5 · **PARTIAL** · önkoşul: O01, O03
 
 G0 · **PARTIAL → EXISTING_VERIFIED** · önkoşul: yok
 
-- **Var:** İki eski program için makine-okur kayıt (93 iş ve 589 madde), iddia listesi, risk haritası, uyumluluk matrisi ve bu programın 84 işinin kaydı.
-- **Bu programda:** 84 işin hepsinin kaydı var ve her kaydın dayandığı dosya, fonksiyon, test ve iddia bir testle denetleniyor; on iddianın 97 testi denetlenen commit'te bütün bağımsız kodlarla geçti. Karar: PASS.
-- Dilim: [FD_V01_audit](../foundations/prereg/FD_V01_audit.md)
-- Kod: `configuration/catalog.py`, `configuration/claims.py`
-- Test: `test_foundation_plan.py`, `test_backlog.py`, `test_dynamics_program.py`, `test_catalog.py`, `test_claims.py`
+- **Var:** İki eski program için makine-okur kayıt (93 iş ve 589 madde), iddia listesi, risk haritası, uyumluluk matrisi, bu programın 84 işinin kaydı; varsayım kaydı ve kaynakça, YKN sözleşmeleri ve kuramlarıyla bağlı.
+- **Eksik:** DOI'ler Crossref ile karşılaştırılmadı (bu ortamın ağı izin vermiyor; CI işi hazır); 139 kaynak okunmadı.
+- **Bu programda:** 84 işin hepsinin kaydı var ve her kaydın dayandığı dosya, fonksiyon, test ve iddia bir testle denetleniyor. 106 varsayımın her birinin tek adı var; iddialar, analiz raporları, kuramlar ve YKN aynı adı kullanıyor. Küçük yer değiştirme varsayımı artık her doğrusal çözümde hesaplanıyor. Her kaynağın ne kadarının okunduğu ayrı bir alanda; okunmamış kaynak YKN'de dayanak sayılmıyor. Karar: PASS.
+- Dilim: [FD_V01_audit](../foundations/prereg/FD_V01_audit.md), [FD_V01b_assumptions_and_sources](../foundations/prereg/FD_V01b_assumptions_and_sources.md)
+- Kod: `configuration/catalog.py`, `configuration/claims.py`, `configuration/assumptions.py:Assumption`, `configuration/bibliography.py:used_references`, `configuration/ykn_contracts.py:citation_contracts`, `execution/assumed.py:assumed`, `fem/mesh/second_order.py:second_order`
+- Test: `test_foundation_plan.py`, `test_backlog.py`, `test_dynamics_program.py`, `test_catalog.py`, `test_claims.py`, `test_assumptions.py`, `test_ykn_contracts.py`
+- İddia: `first_terms_of_large_displacements`
 - Eski dilimler: SB6, DY
 
 ### V02 — Preregistration and benchmark manifest
