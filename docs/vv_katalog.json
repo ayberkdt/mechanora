@@ -2205,6 +2205,50 @@
    "runtime": "fast",
    "validation": "code verification",
    "note": ""
+  },
+  {
+   "id": "ring_that_is_hot_inside",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_thermal_stress.py::test_hq3_ring",
+   "quantity": "hoop stress at both edges with alpha(T), and with E(T)",
+   "reference": "closed solution for any strain of r; equations of the ring with SciPy's solve_bvp",
+   "tolerance": "0.5 % (measured 0.06 and 0.34 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "warm_solid_with_tables_in_calculix",
+   "kind": "external_solver",
+   "test": "tests/toporlogy/test_thermal_stress.py::test_hq4_calculix",
+   "quantity": "displacements with E(T) and alpha(T), warm and pulled",
+   "reference": "CalculiX 2.21",
+   "tolerance": "1 % (measured 0.30 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "strip_of_two_materials",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_thermal_stress.py::test_hq10_two_materials",
+   "quantity": "curvature of a heated strip, alpha(T) and E(T) in both layers",
+   "reference": "theory of composite beams",
+   "tolerance": "1 % (measured 0.016 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "warm_column",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_thermal_stress.py::test_hq5_warm_column",
+   "quantity": "buckling factor of a column between walls that gets warm",
+   "reference": "pi^2 h^2 / (12 L^2) over the free strain",
+   "tolerance": "1 % (measured 0.13 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
   }
  ],
  "materials": [

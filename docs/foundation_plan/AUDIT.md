@@ -7,9 +7,9 @@ Kaynak `audit.json` ve `plan/06_BACKLOG/tasks.json`; yeniden üretim `python tes
 | Sınıf | Anlamı | Önce | Şimdi |
 |:---|:---|---:|---:|
 | MISSING | yok | 18 | 17 |
-| PARTIAL | bir bölümü var | 56 | 40 |
+| PARTIAL | bir bölümü var | 56 | 39 |
 | EXISTING_NOT_VERIFIED | var, bağımsız kanıtı yok | 0 | 0 |
-| EXISTING_VERIFIED | var ve bağımsız kanıtı var | 10 | 27 |
+| EXISTING_VERIFIED | var ve bağımsız kanıtı var | 10 | 28 |
 | NOT_APPLICABLE | bu depoya uygun değil | 0 | 0 |
 
 EXISTING_VERIFIED kapalı biçim, üretilmiş çözüm, yayımlanmış sayı ya da başka bir kodla karşılaştırma demektir; ölçümle doğrulama demek değildir.
@@ -20,13 +20,13 @@ EXISTING_VERIFIED kapalı biçim, üretilmiş çözüm, yayımlanmış sayı ya 
 |:---|:---|---:|:---|
 | G0 | denetim, ortak sözleşme, kıyas şeması | 3 / 3 | açık |
 | G1 | temel: eleman, çözücü, malzeme noktası, doğrusal parça | 8 / 8 | açık |
-| G2 | mekanik doğruluk: doğrusal olmama, burkulma, kabuk, yorulma ve kırılmanın başlangıcı | 11 / 24 | kapalı |
+| G2 | mekanik doğruluk: doğrusal olmama, burkulma, kabuk, yorulma ve kırılmanın başlangıcı | 12 / 24 | kapalı |
 | G3 | dinamik ve ölçek | 3 / 21 | kapalı |
 | G4 | akustik, aeroelastisite, ısı-yapı bağı | 0 / 15 | kapalı |
 | G5 | tasarım | 1 / 11 | kapalı |
 | G6 | tam doğrulama ve altı gösterim | 1 / 2 | kapalı |
 
-Önkoşulları bitmiş işler, planın sırasıyla: C04, C05, M02, M03, F03, M07, S03, H02, C07, S07.
+Önkoşulları bitmiş işler, planın sırasıyla: C04, C05, M02, M03, F03, M07, S03, C07, S07.
 
 ## Denetimde koşulan iddialar
 
@@ -755,7 +755,7 @@ G5 · **MISSING** · önkoşul: E04, E05, L06, O01
 
 ## WP10 — Thermomechanics & Coupled Multiphysics
 
-1 MISSING, 4 PARTIAL, 1 EXISTING_VERIFIED.
+1 MISSING, 3 PARTIAL, 2 EXISTING_VERIFIED.
 
 ### H01 — Thermal operators and temperature-dependent materials
 
@@ -772,13 +772,15 @@ G2 · **PARTIAL → EXISTING_VERIFIED** · önkoşul: T01, M06, S01
 
 ### H02 — Thermal stress and prestress transfer
 
-G2 · **PARTIAL** · önkoşul: H01, T02
+G2 · **PARTIAL → EXISTING_VERIFIED** · önkoşul: H01, T02
 
-- **Var:** Hesaplanan sıcaklık parçaya yük olur; serbest genleşme gerilmesiz; ısıl kalın boru; ısıl ön gerilmeyle burkulma ve yük altında frekans (T05; CalculiX ile frekanslar 1e-4).
-- **Eksik:** α(T) ve E(T) parçada yok.
-- Kod: `fem/mesh/model.py:ElasticModel`, `core/properties.py`, `fem/thermoelastic.py`, `fem/mesh/stability.py:modes_under`
-- Test: `test_heat_analysis.py`, `test_mesh_model.py`, `test_properties.py`, `test_thermoelastic.py`, `test_stability.py`
-- İddia: `heat_in_parts`, `part_analysis`
+- **Var:** Hesaplanan sıcaklık parçaya yük olur; serbest şekil değişimi α(T)'nin integrali; hücre başına E(T); akma gerilmesi yerinin sıcaklığında; ısıl ön gerilmeyle burkulma ve yük altında frekans; geçmişlerde α(T).
+- **Eksik:** ν(T); geçmişlerde E(T) ve σ_y(T); bir dosyada birden çok rijitlik durumu; yöne bağlı genleşme dosyadan verilemiyor.
+- **Bu programda:** `alpha`, `E` ve `yield` dosyada tablo ya da kayıt yasası olabiliyor. Serbest parça gerilmesiz (8e-13), ince halka kapalı çözümle %0,06 (α(T)) ve SciPy ile %0,34 (α(T) + E(T)), CalculiX ile %0,30, ısınan kolonun burkulması %0,13. Bir kaydın oda sıcaklığındaki α'sı %5'ten çok sapıyorsa söyleniyor. Karar: PASS.
+- Dilim: [FD_H02_thermal_stress](../foundations/prereg/FD_H02_thermal_stress.md)
+- Kod: `fem/mesh/model.py:ElasticModel`, `configuration/analysis.py:Analysis`, `fem/mesh/stability.py:modes_under`
+- Test: `test_thermal_stress.py`, `test_heat_analysis.py`, `test_stability.py`, `test_mesh_model.py`
+- İddia: `thermal_stress`, `heat_in_parts`
 - Eski dilimler: GA9, P
 
 ### H03 — Surface radiation and thermal network

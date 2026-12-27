@@ -1453,7 +1453,8 @@
     "mesher",
     "part_history",
     "setup",
-    "size"
+    "size",
+    "yields"
    ],
    "class": "Analysis"
   },
@@ -4938,7 +4939,8 @@
     "plastic",
     "recovered",
     "strengths",
-    "stress_values"
+    "stress_values",
+    "yields"
    ],
    "class": "Outcome"
   },
@@ -5934,7 +5936,8 @@
     "nodes",
     "places",
     "solve",
-    "source"
+    "source",
+    "within"
    ],
    "class": "HeatModel"
   },
@@ -5958,6 +5961,7 @@
   "HeatSolution": {
    "attrs": [
     "balance",
+    "bounds",
     "conductivity",
     "estimate_error",
     "flux",
@@ -6324,13 +6328,15 @@
     "nodes",
     "places",
     "solve",
-    "source"
+    "source",
+    "within"
    ],
    "class": "HeatModel"
   },
   "HeatSolution": {
    "attrs": [
     "balance",
+    "bounds",
     "conductivity",
     "estimate_error",
     "flux",

@@ -1509,6 +1509,42 @@ _BENCHMARK_ROWS: tuple[tuple[str, ...], ...] = (
         '2 % of E alpha dT (measured 0.1 %)',
         'fast',
     ),
+    (
+        'ring_that_is_hot_inside',
+        'analytic',
+        'test_thermal_stress.py::test_hq3_ring',
+        'hoop stress at both edges with alpha(T), and with E(T)',
+        "closed solution for any strain of r; equations of the ring with SciPy's solve_bvp",
+        '0.5 % (measured 0.06 and 0.34 %)',
+        'fast',
+    ),
+    (
+        'warm_solid_with_tables_in_calculix',
+        'external_solver',
+        'test_thermal_stress.py::test_hq4_calculix',
+        'displacements with E(T) and alpha(T), warm and pulled',
+        'CalculiX 2.21',
+        '1 % (measured 0.30 %)',
+        'fast',
+    ),
+    (
+        'strip_of_two_materials',
+        'analytic',
+        'test_thermal_stress.py::test_hq10_two_materials',
+        'curvature of a heated strip, alpha(T) and E(T) in both layers',
+        'theory of composite beams',
+        '1 % (measured 0.016 %)',
+        'fast',
+    ),
+    (
+        'warm_column',
+        'analytic',
+        'test_thermal_stress.py::test_hq5_warm_column',
+        'buckling factor of a column between walls that gets warm',
+        'pi^2 h^2 / (12 L^2) over the free strain',
+        '1 % (measured 0.13 %)',
+        'fast',
+    ),
 )
 BENCHMARKS: tuple[Benchmark, ...] = tuple(Benchmark(r[0], r[1], T + r[2], *r[3:])
                                           for r in _BENCHMARK_ROWS)

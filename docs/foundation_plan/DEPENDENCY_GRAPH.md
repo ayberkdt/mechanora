@@ -135,7 +135,7 @@ flowchart LR
   M05["M05 Finite-strain inelastic & regularized damage"]:::partly
   S05["S05 Sparse spectral solver ve mod kümeleri"]:::done
   T02["T02 Nonlinear static ve yük geçmişi entegrasyonu"]:::done
-  H02["H02 Thermal stress and prestress transfer"]:::partly
+  H02["H02 Thermal stress and prestress transfer"]:::done
   T05["T05 Buckling and prestressed equilibrium"]:::done
   T06["T06 Postbuckling, geometric defects and limit load"]:::partly
   classDef done fill:#1f6f4a,color:#ffffff,stroke:#1f6f4a
@@ -307,7 +307,7 @@ flowchart LR
   L02["L02 Shear-deformable, thick laminate ve solid-shell"]:::partly
   S04["S04 Nonlinear Newton, line search ve continuation"]:::done
   S05["S05 Sparse spectral solver ve mod kümeleri"]:::done
-  H02["H02 Thermal stress and prestress transfer"]:::partly
+  H02["H02 Thermal stress and prestress transfer"]:::done
   T05["T05 Buckling and prestressed equilibrium"]:::done
   C07["C07 Assembly ve interface sanal iş korunumu"]:::partly
   D01["D01 Shared modal/FRF on beam shell solid and prestress"]:::partly
@@ -392,7 +392,7 @@ flowchart LR
   M06["M06 Material data catalog, temperature ve provenance"]:::done
   F03["F03 Uniaxial fatigue and variable amplitude life"]:::partly
   M07["M07 Parameter identification ve blind data validation"]:::partly
-  H02["H02 Thermal stress and prestress transfer"]:::partly
+  H02["H02 Thermal stress and prestress transfer"]:::done
   T06["T06 Postbuckling, geometric defects and limit load"]:::partly
   D01["D01 Shared modal/FRF on beam shell solid and prestress"]:::partly
   D02["D02 Craig–Bampton, Guyan and component mode synthesis"]:::none

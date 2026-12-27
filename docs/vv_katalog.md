@@ -175,6 +175,10 @@ Durumlar: **SUPPORTED** hızlı pakette bir referansa ya da sonlu farka karşı 
 | two_materials_heated_by_gas | independent_same_author | test_heat_in_time.py::test_hl6_two_materials_against_finite_volumes | k(T) and c(T) in time, two materials | finite volumes with SciPy's BDF | 0.5 % of the range (measured 0.13 %) | fast | code verification |
 | heating_with_tables_in_calculix | external_solver | test_heat_in_time.py::test_hl8_calculix | k(T), c(T) in time on an irregular mesh of T10 | CalculiX 2.21 | 1 % of the range (measured 0.16 %) | fast | code verification |
 | stress_of_a_quenched_strip | analytic | test_heat_in_time.py::test_hl14_stress_of_a_quenched_strip | stress at surface and middle 0.1 diffusion times after a jump | E alpha (mean T - T) with the series | 2 % of E alpha dT (measured 0.1 %) | fast | code verification |
+| ring_that_is_hot_inside | analytic | test_thermal_stress.py::test_hq3_ring | hoop stress at both edges with alpha(T), and with E(T) | closed solution for any strain of r; equations of the ring with SciPy's solve_bvp | 0.5 % (measured 0.06 and 0.34 %) | fast | code verification |
+| warm_solid_with_tables_in_calculix | external_solver | test_thermal_stress.py::test_hq4_calculix | displacements with E(T) and alpha(T), warm and pulled | CalculiX 2.21 | 1 % (measured 0.30 %) | fast | code verification |
+| strip_of_two_materials | analytic | test_thermal_stress.py::test_hq10_two_materials | curvature of a heated strip, alpha(T) and E(T) in both layers | theory of composite beams | 1 % (measured 0.016 %) | fast | code verification |
+| warm_column | analytic | test_thermal_stress.py::test_hq5_warm_column | buckling factor of a column between walls that gets warm | pi^2 h^2 / (12 L^2) over the free strain | 1 % (measured 0.13 %) | fast | code verification |
 
 `validation` düzeyindeki satırlar yayımlanmış deneylerle karşılaştırmadır; bir satır yalnız kendi niceliği ve malzemesi için konuşur, kütüphaneyi valide etmez. Öbür satırlar code/solution verification. Aynı yazarın ikinci uygulaması (`independent_same_author`) dış ekip doğrulaması sayılmaz.
 

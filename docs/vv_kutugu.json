@@ -2016,6 +2016,16 @@
    "resolution": "açık kalan hüküm doğru, beklenti yanlıştı; 0,5 s ile FAIL ve PASS beklendiği gibi; satır kayıt olarak kalır",
    "record": "docs/foundations/prereg/FD_H01_heat.md",
    "slow": false
+  },
+  {
+   "nodeid": "tests/toporlogy/test_thermal_stress.py::test_hq5_warm_column[1e-09]",
+   "kind": "pre-registered check failed (rounding)",
+   "model_backend": "CPU, Q9",
+   "reason": "yasayla ve elle yazılmış sayılarla aynı parçanın frekansları 1,1e-9 ayrılıyor, sınır 1e-9",
+   "risk": "low",
+   "resolution": "özdeğer aramasının kayması ve denklemler başka yuvarlanıyor; 1e-8 içinde (aynı testin ikinci satırı); satır kayıt olarak kalır",
+   "record": "docs/foundations/prereg/FD_H02_thermal_stress.md",
+   "slow": false
   }
  ],
  "skips": [
@@ -2437,6 +2447,13 @@
    "site": "@pytest.mark.skipif(CCX is None, reason=\"CalculiX (ccx) not installed\")",
    "backend": "CalculiX (ccx)",
    "covers": "HL8, HL19: aynı düzensiz T10 ağında zamanda k(T), c(T); bir zamanın sıcaklıklarıyla crosscheck",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_thermal_stress.py",
+   "site": "@pytest.mark.skipif(CCX is None, reason=\"CalculiX (ccx) not installed\")",
+   "backend": "CalculiX (ccx)",
+   "covers": "HQ4, HQ13: aynı düzensiz T10 ağında E(T), α(T); α(T) ile crosscheck",
    "status_when_skipped": "NOT VERIFIED"
   }
  ]

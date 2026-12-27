@@ -990,31 +990,31 @@
   },
   "H02": {
    "before": "PARTIAL",
-   "now": "PARTIAL",
-   "has": "Hesaplanan sıcaklık parçaya yük olur; serbest genleşme gerilmesiz; ısıl kalın boru; ısıl ön gerilmeyle burkulma ve yük altında frekans (T05; CalculiX ile frekanslar 1e-4)",
-   "missing": "α(T) ve E(T) parçada yok",
+   "now": "EXISTING_VERIFIED",
+   "has": "Hesaplanan sıcaklık parçaya yük olur; serbest şekil değişimi α(T)'nin integrali; hücre başına E(T); akma gerilmesi yerinin sıcaklığında; ısıl ön gerilmeyle burkulma ve yük altında frekans; geçmişlerde α(T)",
+   "missing": "ν(T); geçmişlerde E(T) ve σ_y(T); bir dosyada birden çok rijitlik durumu; yöne bağlı genleşme dosyadan verilemiyor",
    "code": [
     "fem/mesh/model.py:ElasticModel",
-    "core/properties.py",
-    "fem/thermoelastic.py",
+    "configuration/analysis.py:Analysis",
     "fem/mesh/stability.py:modes_under"
    ],
    "tests": [
+    "test_thermal_stress.py",
     "test_heat_analysis.py",
-    "test_mesh_model.py",
-    "test_properties.py",
-    "test_thermoelastic.py",
-    "test_stability.py"
+    "test_stability.py",
+    "test_mesh_model.py"
    ],
    "claims": [
-    "heat_in_parts",
-    "part_analysis"
+    "thermal_stress",
+    "heat_in_parts"
    ],
    "earlier": [
     "GA9",
     "P"
    ],
-   "slice": ""
+   "slice": "FD_H02_thermal_stress",
+   "decision": "PASS",
+   "result": "`alpha`, `E` ve `yield` dosyada tablo ya da kayıt yasası olabiliyor. Serbest parça gerilmesiz (8e-13), ince halka kapalı çözümle %0,06 (α(T)) ve SciPy ile %0,34 (α(T) + E(T)), CalculiX ile %0,30, ısınan kolonun burkulması %0,13. Bir kaydın oda sıcaklığındaki α'sı %5'ten çok sapıyorsa söyleniyor."
   },
   "T05": {
    "before": "PARTIAL",

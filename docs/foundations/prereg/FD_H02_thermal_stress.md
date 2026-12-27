@@ -32,8 +32,8 @@ By hand, with numbers that no test here uses: a bar between walls at 90 °C (−
 | HQ4 | CalculiX on the same irregular mesh with tables of E and of the secant expansion and the temperatures of the nodes | 1 % | 72 cells; it evaluates E at the points, this library once per cell |
 | HQ5 | Column between rollers that gets warm: buckling factor from the free strain, π² h² / 12 L² (E cancels); natural frequencies of the warm part, free and under the thermal load, against the same part with the numbers at that temperature typed in | 1 %; 1e-9 | shear 0.1 %; the same problem |
 | HQ6 | Bar of 6061-T6 that is cooled from 293 to 77 K: shortening against the equation of NIST typed in; the same part in mm, °C and m, K with tables and with the record's laws of E and α | 1e-9; 1e-8 | the same equation; rounding, as HL11 |
-| HQ7 | A pull on the warm bar: displacement with E at its temperature; a combination with the thermal case | 1e-9; 1e-12 | exact |
-| HQ8 | Bar between walls with 20 to 400 °C: index of failure σ/σ_y(T), largest at the hot end; the same with one yield stress | 0.5 %; place | HQ2 |
+| HQ7 | A pull on the warm bar: displacement with E at its temperature; a combination with the thermal case | 1e-9; 1e-12 | an even stress in cells of one stiffness: only rounding is left; a combination is a sum |
+| HQ8 | Bar between walls with 20 to 400 °C: index of failure σ/σ_y(T), largest at the hot end; the same with one yield stress | 0.5 %; place | the stress of a slender bar as in HQ2, and its smooth value at the end |
 | HQ9 | Wrong files: a law without heat, without a load that names a state, two states with E(T), a change without temperature, a history with E(T), a law of another quantity, temperatures outside a table | as said | nothing is guessed |
 | HQ10 | Strip of two materials with α(T) and E(T) each, from a mesh file: curvature against the theory of composite beams | 1 % | slender, h/L = 1/25 |
 | HQ11 | Pull on a bar whose E changes from cell to cell: stress and estimated error; its lengthening against ∫ σ/E dx for 4, 8, 16 cells | 1e-9; order ≥ 1.9 | exact; one stiffness per cell is a rule of second order |
@@ -46,3 +46,28 @@ By hand, with numbers that no test here uses: a bar between walls at 90 °C (−
 ## Not here
 
 ν(T); expansion that differs with the direction, from a file; E(T) or σ_y(T) in a history; several states of the stiffness in one file; heat that the deformation makes (H04).
+
+## Result
+
+First run (`docs/olcumler/fd_h02_ilk_kosu.txt`): 13 of 15 passed. In HQ9 one of the wrong files was right: the record of Inconel 718 has an expansion; the check asks for its modulus now, which the record does not have. The other is HQ5. The reasons for the limits of HQ7 and HQ8 were one word each when they were registered; they were written out after the run, the limits are the same.
+
+| ID | Measured | Verdict |
+|---|---|---|
+| HQ1 | plate with a hole 8.3e-13, solid 5.2e-14, body of revolution 2.5e-14, linear temperature with E(T) 1.5e-14 | met |
+| HQ2 | equally warm 1.9e-13; 20 to 400 °C 2.6e-6 | met |
+| HQ3 | α(T): −612.7 for −613.0 MPa inside, 306.4 for 306.4 outside (0.06 %); with E(T): −514.1 for −512.4 and 293.4 for 293.8 (0.34 %) | met |
+| HQ4 | 0.30 % warm, 0.22 % warm and pulled, with E between 0.81 and 0.99 of its value | met |
+| HQ5 | buckling factor −0.13 %; frequencies **1.1e-9** (limit 1e-9) | factor met; frequencies missed as registered, strict expected failure, within 1e-8 |
+| HQ6 | shortening 2.7e-13, modulus at 77 K to rounding; other units 1.8e-14 | met |
+| HQ7 | 4e-15, 1e-14, 6e-17 | met |
+| HQ8 | index 2.3406 for 2.3340 (0.29 %), at the hot end; one yield stress 0.38 % | met |
+| HQ9 | as said, after the repair of the check | met |
+| HQ10 | 0.016 % | met |
+| HQ11 | stress and estimated error below 1e-9; orders 2.00 and 2.00 | met |
+| HQ12 | as said | met |
+| HQ13 | AGREES; NOT VERIFIED with its reason | met |
+| HQ14 | 3e-13 | met |
+
+**Older results.** The fourteen older example files: 1742 numbers, all the same as before this slice.
+
+**State.** The acceptance of the plan is met: free parts without stress to 1e-12, reactions and references within 0.34 %, the same results in °C and K. The digest of a load case holds the stiffness of every cell and the strain of every node, so a buckling factor or a frequency under a thermal load names the state that it belongs to.

@@ -1,0 +1,91 @@
+HQ1 {'plate': 8.319585454815307e-13, 'solid': 5.20750045584966e-14, 'turned': 2.4557361717203873e-14, 'linear': 1.5045191923421628e-14} 0.10920000000000024 {'at': 'heat', 'least': 0.8663194444444444, 'most': 0.9878472222222222}
+.HQ2 1.929567616798522e-13 2.5642200989217656e-06 2.5642201131326203e-06
+.HQ3 False [-612.6610034926156, 306.43511666948336] [-613.0429853635629, 306.43618130310375]
+.HQ3 True [-514.1227635536384, 293.44896724595424] [np.float64(-512.3849967287936), np.float64(293.82523553395015)]
+.HQ4 {'hot': np.float64(0.0029787008150940117), 'both': np.float64(0.0021705776693577363)} 20.0 420.0 0.8137916718367446 0.9872274214392542
+.HQ5 -0.0012541393215070862 1.12536269192276e-09 64.39675788900131 25.587263167085695
+FHQ6 -2.710054403110007e-13 -0.0038869603230960005 {'at': 'heat', 'least': 1.0964552908750471, 'most': 1.0964552908750482} 1.0964552908750478
+HQ6 (np.float64(1.1149945933141906e-14), 1.6653345369377348e-14, 1.6653345369377348e-14) 309.2784490587893 1.0680249185760609
+HQ6 (np.float64(1.2910905561501789e-14), 1.7541523789077473e-14, 1.7541523789077473e-14) 420.9830910562459 1.4734408186968606
+.HQ7 -4.3298697960381105e-15 -1.1879386363489175e-14 5.551115123125783e-17
+.HQ8 {'value': 2.3406145573438426, 'at': [100.0, 0.0]} 2.3339511320695254 1.4056404636520434 1.4003706792417154
+.HQ9 material.E [('material.E', 'depends on the temperature, and there is no section heat to say what that is'), ('material.alpha', 'depends on the temperature, and there is no section heat to say what that is')]
+HQ9 material.E [('material.E', 'depends on the temperature, and no load takes the temperatures of the section heat: {type: temperature, from: …}'), ('material.alpha', 'depends on the temperature, and no load takes the temperatures of the section heat: {type: temperature, from: …}')]
+HQ9 material.E [('material.E', 'depends on the temperature, and the loads are about different times (early, late): the part has one stiffness in one analysis, one file for every time')]
+HQ9 material.yield [('material.yield', 'depends on the temperature, and the loads are about different times (early, late): the part has one stiffness in one analysis, one file for every time')]
+HQ9 material.alpha [('material.alpha', 'depends on the temperature, and a load gives a change of temperature without the temperature: use from')]
+HQ9 material.E [('material.E', 'is one number in a history; only the expansion may depend on the temperature')]
+HQ9 material.alpha.law [('material.alpha.law', '"@al_6061_t6.k" is a thermal conductivity (power/length/temperature), not a 1/temperature')]
+HQ9 material.E.law [('material.E.law', '"@al_6061_t6.alpha" is a 1/temperature, not a pressure (force/length^2)')]
+HQ9 material.E.table.1.1 [('material.E.table.1.1', 'expected a number above 0, got 0')]
+FHQ10 -0.00016391940671023342 0.001337835626626999 {'at': 'heat', 'least': 0.8333333333333334, 'most': 0.9166666666666716}
+.HQ11 [np.float64(0.0003974062684266588), np.float64(9.947884014427366e-05), np.float64(2.4877694017821916e-05)] [1.998153036974432, 1.9995369225309227]
+.HQ12 ['material: between 20 and -93.43 the record al_6061_t6 knows a strain of -0.002424, and its expansion at one temperature makes -0.002568 of it; alpha: {law: "@al_6061_t6.alpha"} takes the law']
+.HQ13 AGREES NOT VERIFIED ['bracket: 64 cells T6, 306 unknowns, against CalculiX', 'NOT VERIFIED: a stiffness that depends on the temperature is not handed over yet', 'written to /tmp/pytest-of-root/pytest-1068/test_hq13_crosscheck0/b/20261227-033822_bracket_crosscheck']
+.HQ14 {'warm': np.float64(3.008704396734174e-13), 'cold': np.float64(3.377298440909726e-13)} {'warm': -252.2937293729373, 'cold': 229.3729372937294}
+.
+=================================== FAILURES ===================================
+_____________________________ test_hq5_warm_column _____________________________
+
+    def test_hq5_warm_column():
+        L, h, T = 400.0, 8.0, 45.0
+        column = [{"type": "roller", "where": "left"}, {"type": "roller", "where": "right"}, {"type": "fixed", "where": {"x": 0, "y": 0}, "components": "y", "name": "corner"}]
+        law = {**STEEL, "rho": "7850 kg/m^3"}
+        s = spec(supports=column, material=law, held=[("left", T), ("right", T)], buckling=["hot"], modes=3, **bar(L, h, [40, 2]))
+        o = go(s)
+        got = o.summary["buckling"][0]["factors"][0]
+        want = math.pi ** 2 * h * h / 12 / L / L / float(strain(A, T))
+        typed = {**law, "E": f"{float(at(M, T))} MPa", "alpha": float(strain(A, T)) / (T - 20.0)}
+        f, g = ([q["frequency"] for q in go({**s, "material": m, "modes": n}).summary["frequencies"]] for m, n in ((law, 3), (typed, 3)))
+        p, q = ([v["frequency"] for v in go({**s, "material": m, "modes": {"number": 3, "under": "hot"}}).summary["frequencies"]] for m in (law, typed))
+        off = max(np.abs(np.array(f) / g - 1).max(), np.abs(np.array(p) / q - 1).max())
+        print("HQ5", got / want - 1, off, f[0], p[0])
+>       assert abs(got / want - 1) < 0.01 and off < 1e-9 and p[0] < 0.9 * f[0]
+E       assert (0.0012541393215070862 < 0.01 and np.float64(1.12536269192276e-09) < 1e-09)
+E        +  where 0.0012541393215070862 = abs(((1.1808376203946147 / 1.1823204149175834) - 1))
+
+tests/toporlogy/test_thermal_stress.py:169: AssertionError
+_____________________________ test_hq9_wrong_files _____________________________
+
+    def test_hq9_wrong_files():
+        good = spec(supports=WALLS, material=STEEL, held=[("left", 20), ("right", 400)], **bar(100, 10, [5, 1]))
+    
+        def change(**new):
+            s = copy.deepcopy(good)
+            for k, v in new.items():
+                if v is None:
+                    del s[k]
+                else:
+                    s[k] = v
+            return s
+        plain = {**STEEL, "E": "200 GPa", "alpha": 1.2e-5}
+        push = {"push": [{"type": "pressure", "where": "top", "value": 1}]}
+        timed = {**good["heat"], "start": "20 degC", "time": {"step": "1 s", "report": {"early": "2 s", "late": "9 s"}}}
+        two = {k: [{"type": "temperature", "from": k}] for k in ("early", "late")}
+        warm = {**plain, "rho": "7850 kg/m^3", "c": "480 J/kg/K"}
+        course = {"loads": {"hot": {"ramp": 1}}, "step": 0.5, "report": {"end": 1}}
+        cases = [(change(heat=None, loads=push), "material.E", "there is no section heat"), (change(loads=push), "material.E", "no load takes the temperatures"),
+                 (change(heat=timed, loads=two, material={**warm, "E": STEEL["E"]}), "material.E", "different times (early, late)"), (change(heat=timed, loads=two, material={**warm, "yield": STEEL["E"]}), "material.yield", "different times"),
+                 (change(loads={**good["loads"], "more": [{"type": "temperature", "change": 10}]}, material={**plain, "alpha": STEEL["alpha"]}), "material.alpha", "use from"),
+                 (change(material={**plain, "yield": "300 MPa", "law": {"type": "j2", "hardening": "1 GPa"}, "E": STEEL["E"]}, history=course), "material.E", "one number in a history"),
+                 (change(material={**plain, "alpha": {"law": "@al_6061_t6.k"}}), "material.alpha.law", "thermal conductivity"), (change(material={**plain, "E": {"law": "@al_6061_t6.alpha"}}), "material.E.law", "not a pressure"),
+                 (change(material={**plain, "E": {"table": [[20, "200 GPa"], [500, 0]]}}), "material.E.table.1.1", "above 0"), (change(material={**plain, "alpha": {"law": "@inconel_718.alpha"}}), "material.alpha.law", "no law")]
+        for s, place, text in cases:
+>           with pytest.raises(ConfigError) as e:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ConfigError
+
+tests/toporlogy/test_thermal_stress.py:246: Failed
+----------------------------- verification status ------------------------------
+pardiso  NOT VERIFIED  no test of this backend was selected
+gmsh     NOT VERIFIED  no test of this backend was selected
+cuda     NOT VERIFIED  no test of this backend was selected
+neml     NOT VERIFIED  no test of this backend was selected
+ykn      NOT VERIFIED  no test of this backend was selected
+pyfe3d   NOT VERIFIED  no test of this backend was selected
+calculix VERIFIED      2 passed
+ngsolve  NOT VERIFIED  no test of this backend was selected
+=========================== short test summary info ============================
+FAILED tests/toporlogy/test_thermal_stress.py::test_hq5_warm_column - assert ...
+FAILED tests/toporlogy/test_thermal_stress.py::test_hq9_wrong_files - Failed:...
+2 failed, 13 passed in 4.83s

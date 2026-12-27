@@ -1229,6 +1229,33 @@ CLAIMS: tuple[Claim, ...] = (
         "Whether a table describes a real alloy; no measured temperature was compared. Just after a sudden change the "
         "calculated temperature can overshoot where the cells are too large for the steps; that is recorded, not "
         "avoided."),
+    Claim(
+        "thermal_stress",
+        "A warm part whose expansion, modulus and yield stress depend on the temperature has no stress when it is "
+        "free, and the stresses and displacements of closed solutions and of CalculiX when it is not.",
+        "strain = int_{T_ref}^{T} alpha dT, sigma = D(T) (eps - strain)",
+        P + "FD_H02_thermal_stress.md",
+        ("small displacements", "Poisson's ratio does not depend on the temperature",
+         "one stiffness for a cell, the mean of the modulus over its points",
+         "one temperature state for the stiffness of all load cases"),
+        ("toporlogy.fem.mesh.model:ElasticModel", "toporlogy.configuration.analysis:Analysis"),
+        (Evidence(T + "test_thermal_stress.py::test_hq1_free_parts", "analytic",
+                  "largest stress in free parts over E alpha dT", "8.3e-13", P + "FD_H02_thermal_stress.md"),
+         Evidence(T + "test_thermal_stress.py::test_hq3_ring", "analytic",
+                  "hoop stress of a hot ring with alpha(T), and with E(T) too, per cent of the largest", "0.34",
+                  P + "FD_H02_thermal_stress.md", ("False", "True")),
+         Evidence(T + "test_thermal_stress.py::test_hq4_calculix", "external_solver",
+                  "displacements against CalculiX on the same irregular mesh, per cent of the largest", "0.30",
+                  P + "FD_H02_thermal_stress.md", shares=("the mesh file is written by this library",
+                                                          "the temperatures of the nodes are ours")),
+         Evidence(T + "test_thermal_stress.py::test_hq10_two_materials", "analytic",
+                  "curvature of a strip of two materials against beam theory, per cent", "0.016",
+                  P + "FD_H02_thermal_stress.md"),
+         Evidence(T + "test_thermal_stress.py::test_hq11_cells_of_different_stiffness", "analytic",
+                  "order of the error from one stiffness per cell (theory: 2)", "2.00",
+                  P + "FD_H02_thermal_stress.md")),
+        "Q9, T6, T10; plane parts, a body of revolution, one solid; histories with alpha(T) only",
+        "Creep and other laws that act over time in a hot part; a Poisson's ratio that changes; a measured part."),
 )
 
 

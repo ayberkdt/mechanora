@@ -7,12 +7,12 @@ Kaynak: `tests/toporlogy/_vv_layers.py` (dosya → katman sınıflaması elle, d
 | U unit / property | 118/1466 | 7/60 | 2/21 | 16/197 | 85/985 | 27/309 | 60/709 | 16/183 | 45/514 | 21/211 | 7/91 | — |
 | MP material point | 71/876 | — | — | 10/150 | 38/408 | 3/52 | 24/275 | 8/127 | 9/121 | 2/25 | 4/55 | — |
 | EL element patch / quadrature | 36/439 | 2/22 | — | 3/32 | 43/540 | 4/74 | 8/101 | 4/48 | 8/130 | 5/79 | 3/40 | — |
-| AS assembly / BC / reactions | 65/852 | 1/23 | 8/87 | 4/93 | 71/920 | 14/194 | 11/188 | 3/77 | 18/321 | 12/226 | 1/20 | — |
-| AN analytical / MMS | 155/1895 | 3/28 | 1/11 | 13/205 | 146/1717 | 31/385 | 72/840 | 18/228 | 55/725 | 25/340 | 4/59 | — |
-| IS independent solver / implementation | 114/1372 | 2/14 | 2/24 | 9/159 | 104/1343 | 30/404 | 44/519 | 12/165 | 39/567 | 17/272 | 3/47 | — |
+| AS assembly / BC / reactions | 65/852 | 1/23 | 8/87 | 4/93 | 72/934 | 14/194 | 11/188 | 3/77 | 19/335 | 13/240 | 1/20 | — |
+| AN analytical / MMS | 155/1895 | 3/28 | 1/11 | 13/205 | 147/1731 | 31/385 | 72/840 | 18/228 | 56/739 | 26/354 | 4/59 | — |
+| IS independent solver / implementation | 114/1372 | 2/14 | 2/24 | 9/159 | 105/1357 | 30/404 | 44/519 | 12/165 | 40/581 | 18/286 | 3/47 | — |
 | OG optimization / KKT / gradient | 64/722 | 1/8 | 4/40 | 27/305 | 83/862 | 12/144 | 91/899 | 36/399 | 49/541 | 14/146 | 4/69 | — |
-| E2E end-to-end geometry | 45/524 | 9/75 | — | 7/60 | 46/559 | 3/47 | 33/310 | 8/77 | 43/472 | 29/338 | 13/114 | — |
-| IC integration / compatibility | 59/640 | 3/40 | 5/40 | 18/195 | 61/686 | 8/102 | 51/500 | 17/172 | 79/852 | 44/467 | 4/35 | 1/11 |
+| E2E end-to-end geometry | 45/524 | 9/75 | — | 7/60 | 47/573 | 3/47 | 33/310 | 8/77 | 44/486 | 30/352 | 13/114 | — |
+| IC integration / compatibility | 59/640 | 3/40 | 5/40 | 18/195 | 62/700 | 8/102 | 51/500 | 17/172 | 80/866 | 45/481 | 4/35 | 1/11 |
 | PF performance | 7/71 | — | 2/25 | 1/14 | 10/109 | 8/90 | 4/29 | 1/14 | 2/22 | 2/13 | — | — |
 
 Boş hücreler (açık risk adayı; her biri bir risk değildir, örn. `references` için çoğu katman anlamsız):
@@ -356,6 +356,7 @@ Katman sınıflaması (dosya → katmanlar):
 - `test_taylor_remainder.py`: OG
 - `test_tensor.py`: U
 - `test_tensor_cofactor.py`: U, AN, IS
+- `test_thermal_stress.py`: AS, AN, IS, E2E, IC
 - `test_thermoelastic.py`: AN, AS, OG
 - `test_thermoelastic_study.py`: AN, OG, IC
 - `test_thermomechanical.py`: AS, AN, IS, OG, IC

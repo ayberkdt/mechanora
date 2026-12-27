@@ -2,7 +2,7 @@
 
 `tests/toporlogy/test_catalog_ledger.py` bu kütüğü toplanan testlerle karşılaştırır: her xfail strict (XPASS koşuyu kırar), kütük toplanan strict xfail listesiyle ve test kaynaklarındaki atlama noktalarıyla birebir aynı. Beklenen başarısızlık PASS sayılmaz; atlanan bir arka ucun testi NOT VERIFIED'dır. Yeniden üretim: `python tests/toporlogy/test_catalog_ledger.py --write`.
 
-Toplam 201 strict xfail (34 tanesi yavaş pakette), 60 atlama noktası.
+Toplam 202 strict xfail (34 tanesi yavaş pakette), 61 atlama noktası.
 
 Risk düzeyleri: **low** ölçüt ya da kontrolün kendisi; kod sonucu başka testle doğrulanmış; **medium** açıklanmamış sayısal fark ya da referans yeniden üretilemiyor; **high** kullanıcıya görünen sessiz kabul (yanlış sonuç üretebilir).
 
@@ -211,6 +211,7 @@ Risk düzeyleri: **low** ölçüt ya da kontrolün kendisi; kod sonucu başka te
 | `test_material_records.py::test_mr18_the_same_part[1e-12]` | pre-registered check failed (rounding) | CPU, Q9 | aynı parça metre ve inç ile yer değiştirmede 7,4e-12 ayrılıyor, sınır 1e-12 | low | birimler başka yuvarlanıyor, çözüm bunu büyütüyor; 1e-10 içinde (aynı testin ikinci satırı); satır kayıt olarak kalır | docs/foundations/prereg/FD_M06_records.md | — |
 | `test_heat_in_time.py::test_hl1_slab_with_a_table[T6]` | pre-registered check failed (limit) | CPU, T6 | k(T)'li levhada üçgenlerle hata 2,3e-5, sınır 1e-6 | low | sınırın gerekçesi (düğümde tam çözüm) yalnız sıralı hücreler için doğru; hata 2,91 mertebeyle düşüyor (HL1b); satır kayıt olarak kalır | docs/foundations/prereg/FD_H01_heat.md | — |
 | `test_heat_in_time.py::test_hl13_the_hottest_moment[2.0-2000.0]` | pre-registered check failed (test design) | CPU, Q9 | 2 s'lik adımlarla en sıcak anın hatası 2,0 K, sınıra kalan pay 1,4 K; hüküm FAIL yerine UNVERIFIED | low | açık kalan hüküm doğru, beklenti yanlıştı; 0,5 s ile FAIL ve PASS beklendiği gibi; satır kayıt olarak kalır | docs/foundations/prereg/FD_H01_heat.md | — |
+| `test_thermal_stress.py::test_hq5_warm_column[1e-09]` | pre-registered check failed (rounding) | CPU, Q9 | yasayla ve elle yazılmış sayılarla aynı parçanın frekansları 1,1e-9 ayrılıyor, sınır 1e-9 | low | özdeğer aramasının kayması ve denklemler başka yuvarlanıyor; 1e-8 içinde (aynı testin ikinci satırı); satır kayıt olarak kalır | docs/foundations/prereg/FD_H02_thermal_stress.md | — |
 
 ## 2. Atlama noktaları
 
@@ -276,3 +277,4 @@ Risk düzeyleri: **low** ölçüt ya da kontrolün kendisi; kod sonucu başka te
 | test_crooked_parts.py | `needs = [pytest.mark.calculix, pytest.mark.skipif(CCX is None, reason="CalculiX (ccx) not installed")]` | CalculiX (ccx) | PF4: aynı kusurlu kolon, büyük yer değiştirme | NOT VERIFIED |
 | test_beyond.py | `needs = [pytest.mark.calculix, pytest.mark.skipif(CCX is None, reason="CalculiX (ccx) not installed")]` | CalculiX (ccx) | BL3: limit yükte ve ötesinde aynı kemer, yer değiştirme verilerek | NOT VERIFIED |
 | test_heat_in_time.py | `@pytest.mark.skipif(CCX is None, reason="CalculiX (ccx) not installed")` | CalculiX (ccx) | HL8, HL19: aynı düzensiz T10 ağında zamanda k(T), c(T); bir zamanın sıcaklıklarıyla crosscheck | NOT VERIFIED |
+| test_thermal_stress.py | `@pytest.mark.skipif(CCX is None, reason="CalculiX (ccx) not installed")` | CalculiX (ccx) | HQ4, HQ13: aynı düzensiz T10 ağında E(T), α(T); α(T) ile crosscheck | NOT VERIFIED |

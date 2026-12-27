@@ -217,9 +217,10 @@ limits: [{stress: von_mises, upper: 240 MPa, safety: 1.2, where: fillet}, {displ
 - **Supports, connections, loads.** Fixed, rollers on any face, springs, reference points; faces glued although their
   cells do not fit, sectors of a ring, bolts with a preload; pressure and traction as numbers or formulas, forces and
   moments, pins, fluids, weight, rotation.
-- **Heat**, steady or in time (`heat.time`), with held temperatures, convection, given flows and sources; conductivity and
-  specific heat may depend on the temperature, from a table or the law of a record. The temperatures of any time load
-  the part. The error of the time steps is estimated, and a temperature outside a table is refused with its place.
+- **Heat**, steady or in time (`heat.time`), with held temperatures, convection, given flows and sources. The
+  temperatures of any time load the part. Conductivity, specific heat, expansion, modulus and yield stress may depend on
+  the temperature, from a table or the law of a record. The error of the time steps is estimated, and a temperature
+  outside a table is refused with its place.
 - **Materials** with their sources: `material: {catalog: al_6061_t6}` takes stiffness, density, conductivity and A- or
   B-basis strengths of a record, with `at: 77 K` those that are known there; the page repeats table and page of every
   number, and what the record does not know is left out and said.
