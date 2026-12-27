@@ -80,3 +80,12 @@ First run (`docs/olcumler/fd_v01b_ilk_kosu.txt`): 11 passed, 16 failed, 1 skippe
 **Behaviour that changed.** The warning `large_displacement` goes by the calculated shares after a direct solution. A slender cantilever no longer gets it at 5 % of its length, a clamped strip gets it at 0.6 %. The key `large_displacement` and its level stayed. A claim names its assumptions by their names in the register, and `Source` has no field for the reading any more; it asks the bibliography.
 
 **Not verified.** The DOIs against Crossref: the network of this workspace refuses the register. The job `sources` has not run yet.
+
+## Added on 27 December 2026: bodies of revolution with a pressure
+
+`second_order` took what turning pressures add from the module for buckling, which refuses bodies of revolution. Every file with `plane: axisymmetric` and a pressure ended with that refusal from `cb127f2` on, among them two examples of the library; the tests of the slice had none, and the whole suite was not run after it. The turning of pressures has a function of its own now, with the growth of the rings.
+
+| ID | Check | Limit | Reason |
+|---|---|---|---|
+| AS18 | a tube under pressure whose ends cannot move, once as a ring in plane strain and once as the section of a body of revolution: all shares of `second_order` against each other | 1e-3 | the same mechanics; both meshes are fine |
+| AS18 | the derivative of follower loads around an axis against differences of the loads | 1e-8 | the loads are a polynomial of the third degree in the displacements |

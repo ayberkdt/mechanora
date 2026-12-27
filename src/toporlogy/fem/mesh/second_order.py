@@ -31,7 +31,6 @@ from __future__ import annotations
 import math
 from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import Any
 
 import numpy as np
 
@@ -40,7 +39,7 @@ from toporlogy.fem.mesh.assembly import assemble_vector
 from toporlogy.fem.mesh.model import ElasticModel, ModelError, ModelSolution
 from toporlogy.fem.mesh.problem import ElasticProblem
 from toporlogy.fem.mesh.recovery import von_mises_of
-from toporlogy.fem.mesh.stability import added_stiffness, arms_stiffness
+from toporlogy.fem.mesh.stability import arms_stiffness, turned_pressures
 
 __all__ = ["SecondOrder", "second_order"]
 
@@ -211,10 +210,8 @@ def second_order(solution: ModelSolution, case: str | None = None) -> SecondOrde
     if faces is None:
         r3 = at.forces(at.stress(at.quadratic(u1, u2)), [(u1, s2), (u2, s1)])
         b = -float(u1 @ r3) / work
-    push = None
-    if any(q.kind == "pressure" and solution.made_of[name].get(str(q.case)) for q in m.acts):
-        turned: Any = added_stiffness(solution, name) - added_stiffness(solution, name, turning=False)
-        push = -float(u1 @ (turned @ u1)) / work
+    turned = turned_pressures(solution, name)
+    push = None if turned is None else -float(u1 @ np.asarray(turned @ u1)) / work
     first = at.energy(s1)
     if not first > 0.0:
         return SecondOrder(name, a + (b or 0.0), (a, b), 0.0, 0.0, push)

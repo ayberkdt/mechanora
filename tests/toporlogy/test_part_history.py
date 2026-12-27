@@ -669,7 +669,7 @@ def test_nh13_wrong_files():
             ({"history.loads.side": {"ramp": 1}}, "history.loads.side", "no load case"), ({"history.loads.up": {"ramp": 1, "hold": True}}, "history.loads.up", "one of ramp"),
             ({"history.loads.up": {"table": [[0, 0], [0, 1]]}}, "history.loads.up.table", "grow from 0"), ({"history.loads.up": {"table": [[0, 0, 1]]}}, "history.loads.up.table.0", "2 numbers"),
             ({"combinations": {"both": {"pull": 1}}}, "combinations", "do not add up"), ({"modes": 2}, "modes", "unloaded part"), ({"solve": {"method": "iterative"}}, "solve.method", "directly"),
-            ({"solve": {"error": 0.1}}, "solve.error", "linear calculations only"), ({"limits.1.cases": ["pull"]}, "limits.1.cases", "no time in history.report"),
+            ({"solve": {"error": 0.1}}, "solve.error", "cannot be refined"), ({"limits.1.cases": ["pull"]}, "limits.1.cases", "no time in history.report"),
             ({"material.law": gum}, "material.law", "history.large"), ({"material.law": gum, "history.large": True}, "material.E", "own stiffness"),
             ({"material.law": {"type": "chaboche", "C": [1e4], "gamma": [100, 2]}}, "material.law", "one number for every backstress"),
             ({"material.law": {"type": "chaboche", "C": [1e4], "gamma": [100]}, "history.large": True}, "material.law", "small strains"),

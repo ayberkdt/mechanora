@@ -2296,6 +2296,26 @@
    "resolution": "`joint_stress(...).mean` %1,1",
    "record": "docs/foundations/prereg/FD_L02_layered_walls.md",
    "slow": false
+  },
+  {
+   "nodeid": "test_goals_degrees_histories.py::test_gq6_a_thick_tube[motion-T3]",
+   "kind": "pre-registered check failed (limit)",
+   "model_backend": "fem/mesh/recovery.py",
+   "reason": "both errors sit in the cells at the loaded curved face, where the smooth stresses are poorest",
+   "risk": "low",
+   "resolution": "the estimate can be a third too low",
+   "record": "FD_C06_goals_degrees_histories",
+   "slow": false
+  },
+  {
+   "nodeid": "test_goals_degrees_histories.py::test_gq6_a_thick_tube[motion-T6]",
+   "kind": "pre-registered check failed (limit)",
+   "model_backend": "fem/mesh/recovery.py",
+   "reason": "both errors sit in the cells at the loaded curved face, where the smooth stresses are poorest",
+   "risk": "low",
+   "resolution": "the estimate can be a third too low",
+   "record": "FD_C06_goals_degrees_histories",
+   "slow": false
   }
  ],
  "skips": [

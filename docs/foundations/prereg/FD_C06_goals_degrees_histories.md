@@ -80,3 +80,14 @@ The claims written for this slice, `error_of_a_goal` and `error_beyond_yield`, r
 |---|---|---|---|
 | GQ6 | thick tube under pressure, plane strain (Lamé): mean displacement of its inner face; the same tube widened by a given way: force of the inner face; estimate over true error, three meshes of T3 and T6 | T3 0.6 to 1.4; T6 0.7 to 1.3 | as GQ2; the truth is the closed solution |
 | HA6 | hollow sphere of perfectly plastic metal under pressure, yielded to half its wall (Hill 1950, for any Poisson's ratio): stresses and strains in closed form; estimate over true error at the full pressure, two meshes of T6 | 0.6 to 1.4 | as HA1; the truth is the closed solution |
+
+**Result** (`docs/olcumler/fd_c06_disaridan.txt`).
+
+| ID | Measured | Verdict |
+|---|---|---|
+| GQ6 | force, T3: 0.84, 0.89, 0.90 | met |
+| GQ6 | force, T6: 1.05, 0.84, 0.80; first run 0.11, 0.03, 0.01 | met after a **fault of the library** was corrected: `roller` held every node of a curved face along the mean normal of the facets around it. At the ends of an arc that is the normal of the middle of the last facet, off by half its angle, and the force was wrong by 1e-3 on a mesh whose own error is 1e-5. Each facet now gives the normal that it has at the node |
+| GQ6 | mean motion of the loaded face, T3 0.56, 0.78, 0.74; T6 0.77, 0.69, 0.70 | **missed** (0.6 and 0.7), strict xfail. The errors of both solutions sit in the cells at the loaded curved face, where the smooth stresses are poorest: an estimate there can be a third too low |
+| HA6 | 0.91 with 49 cells (true error 5.5 %), 0.98 with 218 (1.2 %) | met |
+
+The first draft of the test held the inner face by two fixed directions. Its end nodes then also belong to the planes of symmetry, nobody can say whose force it is there, and the program ended in a message about contradicting rows; it now says what is wrong. The same draft had run no number.

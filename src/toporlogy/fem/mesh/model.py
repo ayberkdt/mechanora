@@ -386,8 +386,8 @@ class ElasticModel(OnMesh):
 
     def roller(self, where: Where, offset: float = 0.0, case: str | None = None) -> ElasticModel:
         """No displacement normal to the face (a symmetry plane, a frictionless guide); ``offset`` along the outward
-        normal. On a curved face every node has the mean normal of the facets around it; where flat pieces meet at an
-        angle of more than 30° the node is held normal to each."""
+        normal. On a curved face every node has the mean of the normals that the facets around it have there; where
+        pieces meet at an angle of more than 30° the node is held normal to each."""
         f = self._on("roller", where, offset, case)
         nodes, normals = self._nodal_normals(f)
         rows = np.repeat(np.arange(len(nodes)), self.dim)
@@ -402,12 +402,15 @@ class ElasticModel(OnMesh):
         return self
 
     def _nodal_normals(self, f: np.ndarray, angle: float = 30.0) -> tuple[np.ndarray, np.ndarray]:
-        """Nodes and unit normals; a node on a kink appears once per piece."""
+        """Nodes and unit normals; a node on a kink appears once per piece. A curved facet has a normal of its own at
+        each of its nodes: with its mean the ends of an arc were held askew."""
         fg, _ = self.problem.facet_geometry(f, flat=True)
-        facet_n = np.einsum("fqi,fq->fi", fg.normal, fg.dS)
-        facet_n /= np.linalg.norm(facet_n, axis=1)[:, None]
-        conn = self.mesh.facet_nodes(f)
+        conn, shape = self.mesh.facet_nodes(f), get(self.mesh.ref.facet_element)
         area = fg.dS.sum(axis=1)
+        t = np.einsum("fai,naj->fnji", self.mesh.points[conn], shape.grad(shape.nodes))
+        at = np.stack([t[:, :, 0, 1], -t[:, :, 0, 0]], axis=2) if self.dim == 2 else np.cross(t[:, :, 0], t[:, :, 1])
+        at *= np.sign(np.einsum("fni,fqi,fq->fn", at, fg.normal, fg.dS))[:, :, None]
+        at = (at / np.linalg.norm(at, axis=2)[:, :, None]).reshape(-1, self.dim)
         flat, own = conn.ravel(), np.repeat(np.arange(len(f)), conn.shape[1])
         order = np.argsort(flat, kind="stable")
         out_nodes, out_n = [], []
@@ -416,7 +419,7 @@ class ElasticModel(OnMesh):
         stop = np.append(start[1:], len(flat))
         for i, j in zip(start.tolist(), stop.tolist(), strict=True):
             around = own[order[i:j]]
-            n = facet_n[around]
+            n = at[order[i:j]]
             left = np.ones(len(n), bool)
             while left.any():
                 first = n[np.flatnonzero(left)[0]]

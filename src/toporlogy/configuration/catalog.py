@@ -1897,6 +1897,24 @@ _BENCHMARK_ROWS: tuple[tuple[str, ...], ...] = (
         '2 and 4 % (measured 0.6 and 1.6 %)',
         'fast',
     ),
+    (
+        'goal_force_closed',
+        'analytic',
+        'test_goals_degrees_histories.py::test_gq6_a_thick_tube',
+        'estimated over true error of the force that widens a thick tube',
+        'Lamé',
+        '0.6 to 1.4 (T3), 0.7 to 1.3 (T6)',
+        'fast',
+    ),
+    (
+        'history_error_sphere',
+        'analytic',
+        'test_goals_degrees_histories.py::test_ha6_a_hollow_sphere',
+        'estimated over true error of a perfectly plastic hollow sphere',
+        'Hill 1950',
+        '0.6 to 1.4 (measured 0.91, 0.98)',
+        'fast',
+    ),
 )
 BENCHMARKS: tuple[Benchmark, ...] = tuple(Benchmark(r[0], r[1], T + r[2], *r[3:])
                                           for r in _BENCHMARK_ROWS)

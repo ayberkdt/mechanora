@@ -25,6 +25,7 @@ from toporlogy.execution.analyse import analyse, describe, run_analysis
 from toporlogy.execution.assumed import ACCEPTED, BROKEN, HOLDS, OPEN
 from toporlogy.execution.cli import main
 from toporlogy.fem.mesh.findings import SMALL
+from toporlogy.fem.mesh.history import follower_loads, pressure_at
 from toporlogy.fem.mesh.mesh import box, rectangle
 from toporlogy.fem.mesh.model import Elastic, ElasticModel, ModelError
 from toporlogy.fem.mesh.part_history import Course, PartHistory
@@ -221,6 +222,26 @@ def test_as5_a_ring_in_water():
     at_once = 2.0 * ratio[1] - ratio[0]                                                                  # a ring without thickness
     print("AS5", ratio, at_once, 2 / 9)
     assert at_once == pytest.approx(2.0 / 9.0, rel=0.01)
+
+
+def test_as18_a_body_of_revolution_under_pressure():
+    """The section of a tube, and a quarter of its ring in plane strain: the same shares."""
+    a, b, p = 40.0, 50.0, 0.01 * E
+    ring = ElasticModel(rectangle(8, 1, b - a, 5.0, "Q9", origin=(a, 0.0)), Elastic(E, 0.3), plane="axisymmetric")
+    ring.fix("bottom", "y").fix("top", "y").pressure("left", p)
+    m = rectangle(24, 8, 1.0, 1.0, "Q9")
+    q, r = 0.5 * math.pi * m.points[:, 0], a + (b - a) * m.points[:, 1]
+    flat = ElasticModel(replace(m, points=np.column_stack([r * np.sin(q), r * np.cos(q)])), Elastic(E, 0.3), plane="strain")
+    flat.fix("left", "x").fix("right", "y").pressure("bottom", p)
+    x, y = second_order(ring.solve()), second_order(flat.solve())
+    print("AS18", x, y)
+    assert [*x.terms, x.stress, x.field, x.pressure] == pytest.approx([*y.terms, y.stress, y.field, y.pressure], rel=1e-3)
+    assert x.pressure > 1e-3
+    u = np.random.default_rng(3).standard_normal((2, ring.n))
+    push = [(ring.facets("left"), pressure_at(ring.mesh, ring.facets("left"), 1.0))]
+    f = [follower_loads(ring.mesh, u[0] + h * u[1], push, 1.0, True)[0] for h in (-2e-2, -1e-2, 1e-2, 2e-2)]
+    slope = (8.0 * (f[2] - f[1]) - (f[3] - f[0])) / 0.12
+    assert np.abs(follower_loads(ring.mesh, u[0], push, 1.0, True)[1] @ u[1] - slope).max() < 1e-8 * np.abs(slope).max()
 
 
 def test_as6_what_it_refuses():

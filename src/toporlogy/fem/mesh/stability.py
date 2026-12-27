@@ -62,7 +62,7 @@ from toporlogy.fem.mesh.recovery import _difference, estimate_error, recover_str
 from toporlogy.references import cite
 
 __all__ = ["SAME", "Buckling", "added_stiffness", "arms_stiffness", "buckling", "deviated", "mode_errors",
-           "modes_under", "yielded_before"]
+           "modes_under", "turned_pressures", "yielded_before"]
 
 SAME = 1e-3
 """Factors that differ by less than this part are one: any mixture of their shapes is a buckling shape, too."""
@@ -136,23 +136,33 @@ def _added(solution: ModelSolution, case: str | None) -> _Added:
     out = _Added(_grown(G, m.n_total))
     out.fixed = sp.csr_matrix(out.fixed + arms_stiffness(solution, c))
     weights = solution.made_of[name]
-    push: list[tuple[np.ndarray, np.ndarray]] = []
     for a in m.acts:
         f = weights.get(str(a.case), 0.0) if a.vector is not None else 0.0
-        if a.kind == "pressure" and f and a.facets is not None:
-            push.append((a.facets, f * pressure_at(m.mesh, a.facets, a.value)))
-        elif a.kind == "spin" and f:
+        if a.kind == "spin" and f:
             out.fixed = sp.csr_matrix(out.fixed - f * _outwards(m, a.value))
             if any(np.any(M[m.dim:, m.dim:]) for _, M in m.point_mass):
                 out.findings.append(Finding("warning", "point_mass", "the centrifugal force on the moments of inertia "
                                             "of a point mass is left out of the stability"))
-    if push:
-        L = _grown(follower_loads(m.mesh, np.zeros(m.n), push, t)[1], m.n_total)
-        r = solution.reduction.reduce_matrix(L)
+    turned = turned_pressures(solution, name)
+    if turned is not None:
+        r = solution.reduction.reduce_matrix(turned)
         top = float(abs(r).max()) if r.nnz else 0.0
         out.skew = float(abs(r - r.T).max()) / top if top > 0.0 else 0.0
-        out.turned = sp.csr_matrix(-0.5 * (L + L.T))
+        out.turned = sp.csr_matrix(0.5 * (turned + turned.T))
     return out
+
+
+def turned_pressures(solution: ModelSolution, case: str | None = None) -> sp.csr_matrix | None:
+    """What the pressures of a case add to the stiffness because they turn with their faces and act on faces that grow
+    (n_total, n_total), not symmetric where a pressure ends at a free edge; None without a pressure. Of a body of
+    revolution for motions that are alike all around."""
+    m, weights = solution.model, solution.made_of[solution.names[solution._c(case)]]
+    push = [(a.facets, weights[str(a.case)] * pressure_at(m.mesh, a.facets, a.value)) for a in m.acts
+            if a.kind == "pressure" and a.vector is not None and a.facets is not None and weights.get(str(a.case))]
+    if not push:
+        return None
+    L = follower_loads(m.mesh, np.zeros(m.n), push, m.thickness if m.dim == 2 else 1.0, bool(m.around))[1]
+    return sp.csr_matrix(-_grown(L, m.n_total))
 
 
 def _refuse(solution: ModelSolution) -> None:

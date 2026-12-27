@@ -621,10 +621,11 @@ def same_both_ways(A: Any) -> sp.csr_matrix:
 
 
 def follower_loads(mesh: Mesh, u: np.ndarray, followers: Sequence[tuple[np.ndarray, np.ndarray]],
-                   thickness: float = 1.0) -> tuple[np.ndarray, sp.csr_matrix]:
+                   thickness: float = 1.0, around: bool = False) -> tuple[np.ndarray, sp.csr_matrix]:
     """(nodal forces (ndof,), their derivative by u) of pressures on the faces as they are now: for every pair of facets
     (nf, 2) and pressures (nf, points) the force − p n da. A face with the coordinates ξ, η has n da = ∂x/∂ξ × ∂x/∂η
-    dξ dη, which is a polynomial of the displacements, and so is its derivative."""
+    dξ dη, which is a polynomial of the displacements, and so is its derivative. ``around``: the section of a body of
+    revolution about y, whose faces are rings that grow with their radius."""
     dim, ndof = mesh.dim, mesh.dim * mesh.n_nodes
     face = get(mesh.ref.facet_element)
     f, rows, cols, vals = np.zeros(ndof), [], [], []
@@ -639,6 +640,9 @@ def follower_loads(mesh: Mesh, u: np.ndarray, followers: Sequence[tuple[np.ndarr
         n0 = _area_vector(X)
         side = np.sign(np.einsum("fqi,fqi->f", n0, (mesh.points[nodes].mean(axis=1) - inside)[:, None]))
         w = -(side[:, None] * np.asarray(p, float) * q.weights) * (thickness if dim == 2 else 1.0)
+        first = 2.0 * np.pi * w
+        if around:
+            w = first * np.einsum("qa,fa->fq", N, x[:, :, 0])
         fe = np.einsum("fq,fqi,qa->fai", w, _area_vector(g), N)
         # d(n da) for a change δu_b,j: in space e_j ∂N_b/∂ξ × g_η + g_ξ × e_j ∂N_b/∂η, in the plane the turned tangent
         if dim == 3:
@@ -650,6 +654,8 @@ def follower_loads(mesh: Mesh, u: np.ndarray, followers: Sequence[tuple[np.ndarr
         else:
             turn = np.array([[0.0, -1.0], [1.0, 0.0]])                                      # n = (t_y, −t_x), by (j, i)
             ke = np.einsum("fq,qa,qb,ji->faibj", w, N, dN[..., 0], turn)
+            if around:
+                ke[..., 0] += np.einsum("fq,fqi,qa,qb->faib", first, _area_vector(g), N, N)
         dofs = (dim * nodes[:, :, None] + np.arange(dim)).reshape(len(nodes), -1)
         np.add.at(f, dofs.ravel(), fe.ravel())
         m = dofs.shape[1]

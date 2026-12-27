@@ -1110,7 +1110,10 @@ CLAIMS: tuple[Claim, ...] = (
         ("toporlogy.fem.mesh.goals:Goal", "toporlogy.fem.mesh.goals:force_of_support",
          "toporlogy.fem.mesh.goals:mean_displacement", "toporlogy.fem.mesh.goals:mean_stress",
          "toporlogy.fem.mesh.goals:motion_of_point", "toporlogy.fem.mesh.recovery:goal_error"),
-        (Evidence(T + "test_goals_degrees_histories.py::test_gq2_estimate_over_true_error", "internal_oracle",
+        (Evidence(T + "test_goals_degrees_histories.py::test_gq6_a_thick_tube", "analytic",
+                  "estimated over true error of the force that widens a thick tube (Lame), the lowest", "0.80",
+                  P + "FD_C06_goals_degrees_histories.md", ("force-T3", "force-T6")),
+         Evidence(T + "test_goals_degrees_histories.py::test_gq2_estimate_over_true_error", "internal_oracle",
                   "estimated over true error of six goals of a part with four sharp corners, T6 cells of 3 mm, the "
                   "largest", "1.14", P + "FD_C06_goals_degrees_histories.md", ("T3-6.0", "T3-3.0", "T6-3.0")),
          Evidence(T + "test_goals_degrees_histories.py::test_gq3_the_mesh_for_a_number", "internal_oracle",
@@ -1118,8 +1121,9 @@ CLAIMS: tuple[Claim, ...] = (
                   "0.098", P + "FD_C06_goals_degrees_histories.md",
                   ("mean motion", "force of a support", "motion of a point"))),
         "plane parts with T3 and T6 cells",
-        "It is no bound: on coarse quadratic cells at sharp corners it was up to 1.42 times the true error, and for a "
-        "goal made of two motions whose errors take each other away it says little.",
+        "It is no bound: on coarse quadratic cells at sharp corners it was up to 1.42 times the true error, for the "
+        "mean motion of a loaded curved face down to 0.56 of it, and for a goal made of two motions whose errors take "
+        "each other away it says little.",
         (Source("becker_rannacher_2001"),)),
     Claim(
         "error_beyond_yield",
@@ -1131,7 +1135,11 @@ CLAIMS: tuple[Claim, ...] = (
         ("exact_boundary",),
         ("toporlogy.fem.mesh.adapt_history:history_error", "toporlogy.fem.mesh.adapt_history:refine_history",
          "toporlogy.fem.mesh.adapt_history:adapt_history"),
-        (Evidence(T + "test_goals_degrees_histories.py::test_ha1_the_error_beyond_yield", "internal_oracle",
+        (Evidence(T + "test_goals_degrees_histories.py::test_ha6_a_hollow_sphere", "analytic",
+                  "estimated over true error of a perfectly plastic hollow sphere, yielded to half its wall, the "
+                  "lowest",
+                  "0.91", P + "FD_C06_goals_degrees_histories.md"),
+         Evidence(T + "test_goals_degrees_histories.py::test_ha1_the_error_beyond_yield", "internal_oracle",
                   "estimated over true error at half and full load, two meshes, three parts, the lowest", "0.75",
                   P + "FD_C06_goals_degrees_histories.md",
                   ("plane strain-half", "plane strain-full", "round bar-half", "round bar-full", "round bar-back",

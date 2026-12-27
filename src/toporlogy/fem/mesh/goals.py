@@ -24,7 +24,7 @@ import numpy as np
 
 from toporlogy.core import tensor as T
 from toporlogy.fem.mesh.assembly import assemble_vector
-from toporlogy.fem.mesh.constraints import LinearConstraints
+from toporlogy.fem.mesh.constraints import ContradictoryConstraints, LinearConstraints
 from toporlogy.fem.mesh.model import ElasticModel, ModelError, ModelSolution
 from toporlogy.references import cite
 
@@ -87,8 +87,12 @@ class Goal:
         for p in m.points.values():
             move[p.first:p.first + m.dim] = self.along
         d = np.where(np.isin(group, ids), con.C @ move, 0.0)
-        own = LinearConstraints(con.C, d[:, None], con.labels).eliminate(
-            np.concatenate([m.problem.active, np.arange(m.n, m.n_total)]), redundant="drop")
+        try:
+            own = LinearConstraints(con.C, d[:, None], con.labels).eliminate(
+                np.concatenate([m.problem.active, np.arange(m.n, m.n_total)]), redundant="drop")
+        except ContradictoryConstraints as e:
+            raise GoalError(f"another support holds nodes of {self.support!r} in the same direction, so there is no "
+                            f"telling whose force it is, and no error of it: {e}") from e
         F = np.zeros((m.n_total, 1))
         z, _ = m._linear_solve(solution.K, own.reduce_load(solution.K, F), own, "auto")
         U = own.expand(z)

@@ -116,3 +116,5 @@ Planın kapsamında değişen imza, girdi ve sayılar. Yeni eklenenler burada de
 | [F05](../foundations/prereg/FD_F05_cracks.md) | birimler | yarım üsler (`MPa*m^0.5`) | kırılma tokluğu |
 | [F05](../foundations/prereg/FD_F05_cracks.md) | `toporlogy.fem.mesh`, `core.drawing` | yeni `crack_front`; `Outline.line` | yukarıdaki işler |
 | [F05](../foundations/prereg/FD_F05_cracks.md) | uyarılar | açılan bir çatlağın ya da civata kesiğinin iki yüzü artık `gap` uyarısı vermiyor | istenen bir açıklık |
+| [C06](../foundations/prereg/FD_C06_goals_degrees_histories.md) | `ElasticModel.roller`, `support: roller` | eğri yüzde her düğüm, çevresindeki yüzeylerin o düğümdeki normaliyle tutuluyor (önce: yüzeylerin ortalama normali) | yayın uçlarında normal yarım yüzey açısı kadar yanlıştı; kapalı çözümle bulundu |
+| [C06](../foundations/prereg/FD_C06_goals_degrees_histories.md) | `force_of_support` | iki destek aynı düğümü aynı yönde tutuyorsa anlaşılır ret | çelişen denklem iletisi veriyordu |
