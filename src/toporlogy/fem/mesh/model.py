@@ -54,7 +54,7 @@ from toporlogy.fem.mesh.constraints import LinearConstraints, Reduction
 from toporlogy.fem.mesh.linear import Factorization
 from toporlogy.fem.mesh.matrix_free import CellStiffness, why_not
 from toporlogy.fem.mesh.mesh import Mesh
-from toporlogy.fem.mesh.mortar import mortar_weights, nearest_on_facets
+from toporlogy.fem.mesh.mortar import arms_over, mortar_weights, nearest_on_facets
 from toporlogy.fem.mesh.iterative import modes_with_multigrid, solve_with_multigrid, solve_without_matrix
 from toporlogy.fem.mesh.problem import ElasticProblem, rigid_modes
 from toporlogy.fem.mesh.reference import get
@@ -553,8 +553,10 @@ class ElasticModel(OnMesh):
         node is held by :meth:`fix` as well, the support has the right of way.
 
         Faces (or nodes) farther apart than ``tol`` (default a tenth of the facet size) are not glued; it is an error if
-        nothing is. ``turn = (axis, degrees)``: the master is turned about the axis through the origin first, and so are
-        its displacements."""
+        nothing is. Across a gap the slave is carried by the turn of the master as by a rigid arm, so that a body that
+        turns as a whole is not strained and no moment is lost (:func:`~toporlogy.fem.mesh.mortar.arms_over`). ``turn
+        = (axis, degrees)``: the master is turned about the axis through the origin first, and so are its
+        displacements."""
         if method not in ("mortar", "nodes"):
             raise ModelError(f"method: mortar or nodes, got {method!r}")
         if turn is not None:
@@ -597,12 +599,17 @@ class ElasticModel(OnMesh):
                                  "slave, or make the mesh finer there")
         if gap > 1e-6 * size:
             self.notes.append(f"tie: gaps up to {gap:.3g} were bridged without moving nodes")
+        at = np.zeros((len(nodes), self.dim))
+        np.add.at(at, i, w[:, None] * Y[j])                             # the places on the master, and the arms to them
+        a, b, arms = arms_over(facet, Y, cm, at, X[nodes] - at)
+        blocks = np.concatenate([w[:, None, None] * np.eye(self.dim), arms]) @ R
+        i, j = np.concatenate([i, a]), np.concatenate([j, b])
         m = self.dim * len(nodes)
         rows = np.arange(m)
         dof = (self.dim * nodes[:, None] + np.arange(self.dim)).ravel()
         r = (self.dim * i[:, None, None] + np.arange(self.dim)[None, :, None] + np.zeros((1, 1, self.dim), int)).ravel()
         c = (self.dim * j[:, None, None] + np.arange(self.dim)[None, None, :] + np.zeros((1, self.dim, 1), int)).ravel()
-        v = -(w[:, None, None] * R[None]).ravel()
+        v = -blocks.ravel()
         on = v != 0.0
         self._equations(np.concatenate([rows, r[on]]), np.concatenate([dof, c[on]]),
                         np.concatenate([np.ones(m), v[on]]), m, {}, label or "tie", False)

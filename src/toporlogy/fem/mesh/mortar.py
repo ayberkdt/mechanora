@@ -37,7 +37,7 @@ from toporlogy.fem.mesh.quadrature import rule
 from toporlogy.fem.mesh.reference import ReferenceElement, get
 from toporlogy.references import cite
 
-__all__ = ["clip_convex", "mortar_weights", "nearest_on_facets"]
+__all__ = ["arms_over", "clip_convex", "mortar_weights", "nearest_on_facets"]
 
 _ALPHA = 0.2
 _SOUND = 2.5                                        # largest ∫|ψ| / ∫ψ of a facet against a wholly covered one
@@ -358,6 +358,40 @@ def nearest_on_facets(facet: str, V: np.ndarray, P: np.ndarray, near: int = 12
             break
     N, _ = _shape_at(ref, at)
     return which, np.where(np.abs(N) < 1e-13, 0.0, N), d[row, best], size[which]
+
+
+def arms_over(facet: str, X: np.ndarray, faces: np.ndarray, at: np.ndarray, d: np.ndarray
+              ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """What a point has to move further than the place ``at`` (n, dim) of the ``faces`` (nf, k) with the nodes ``X``
+    because it stands ``d`` (n, dim) beside it and turns with the face there: rows (point, node, block (dim, dim)) of
+
+        (d · tᵅ) ∂u/∂sᵅ − (d · n) (∂u/∂sᵅ · n) tᵅ,
+
+    tᵅ the dual tangents and n the normal of the face. With it every rigid motion of the face takes the point along."""
+    dim = X.shape[1]
+    size = float(np.linalg.norm(np.ptp(X[np.unique(faces)], axis=0)))
+    on = np.flatnonzero(np.linalg.norm(d, axis=1) > 1e-13 * size)
+    if not len(on):
+        return np.zeros(0, int), np.zeros(0, int), np.zeros((0, dim, dim))
+    ref = get(facet)
+    which, N, _, _ = nearest_on_facets(facet, X[faces], at[on])
+    xi = _where(ref, N)
+    V = X[faces[which]]
+    dN = _shape_at(ref, xi)[1]                                                                       # (n, k, dim − 1)
+    t = np.einsum("nki,nka->nai", V, dN)
+    n = np.stack([t[:, 0, 1], -t[:, 0, 0]], axis=1) if dim == 2 else np.cross(t[:, 0], t[:, 1])
+    n /= np.linalg.norm(n, axis=1)[:, None]
+    dual = np.einsum("nab,nbi->nai", np.linalg.inv(np.einsum("nai,nbi->nab", t, t)), t)
+    side, off = np.einsum("nai,ni->na", dual, d[on]), np.einsum("ni,ni->n", n, d[on])
+    B = np.einsum("na,nka->nk", side, dN)[:, :, None, None] * np.eye(dim) - np.einsum(
+        "n,nka,nai,nj->nkij", off, dN, dual, n)
+    k = dN.shape[1]
+    return np.repeat(on, k), faces[which].ravel(), B.reshape(-1, dim, dim)
+
+
+def _where(ref: ReferenceElement, N: np.ndarray) -> np.ndarray:
+    """Reference coordinates (n, dim) of shape functions (n, k): they reproduce the coordinates of the nodes."""
+    return np.asarray(N @ ref.nodes)
 
 
 def _shape_at(ref: Any, xi: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
