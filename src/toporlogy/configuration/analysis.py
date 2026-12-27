@@ -148,7 +148,7 @@ from toporlogy.configuration.values import (
     misfits,
 )
 from toporlogy.core import drawing as dr
-from toporlogy.core.cyclic_plasticity import Chaboche
+from toporlogy.core.cyclic_plasticity import Chaboche, Hill48, hill48_from_ratios, hill48_from_yields, hill_axes
 from toporlogy.core.digest import digest
 from toporlogy.core.finite_plasticity import FiniteJ2Hencky
 from toporlogy.core.hyperelastic import ArrudaBoyce, Gent, MooneyRivlin, Ogden, Yeoh
@@ -183,7 +183,10 @@ ANALYSIS_KEYS = ("name", "schema_version", "units", "part", "parts", "plane", "t
                  "fatigue", "solve", "modes", "buckling", "imperfection", "results", "limits", "output")
 
 
-STRESSES = ("von_mises", "tresca", "max_principal", "min_principal", "mean", "xx", "yy", "zz", "yz", "xz", "xy")
+STRESSES = ("von_mises", "tresca", "max_principal", "min_principal", "mean", "xx", "yy", "zz", "yz", "xz", "xy",
+            "normal", "shear")
+ON_A_PLANE = ("normal", "shear")
+"""Stresses that belong to a plane through the point; its normal is ``direction``."""
 LINE_STRESSES = ("von_mises", "max_principal", "min_principal", "through", "along", "across")
 """Of a line through a wall; the last three are the normal stresses in its own axes."""
 STRAINS = ("plastic",)
@@ -194,7 +197,7 @@ ONE_STRENGTH = ("von_mises", "tresca")
 """Those that do not tell tension from compression."""
 COMPONENTS = ("size", "x", "y", "z")
 TAKES = ("max", "min", "mean")
-YIELDING = ("j2", "chaboche")
+YIELDING = ("j2", "chaboche", "hill")
 """Laws with a plastic strain; the others are for large elastic strains."""
 MODES = 500
 """Most natural frequencies of one run."""
@@ -276,6 +279,10 @@ TABLES: dict[str, dict[str, dict[str, Param]]] = {
         "chaboche": _table(_p("C", ..., Numbers(None, _NOT_NEGATIVE), _P),
                            _p("gamma", ..., Numbers(None, _NOT_NEGATIVE)), _p("Q", 0.0, _ANY, _P),
                            _p("b", 0.0, _NOT_NEGATIVE)),
+        "hill": _table(_p("hardening", 0.0, _NOT_NEGATIVE, _P), _p("saturation", None, POSITIVE, _P),
+                       _p("rate", None, POSITIVE), _p("across", None, POSITIVE, _P), _p("between", None, POSITIVE, _P),
+                       _p("angle", 45.0, Number(above=0.0, below=90.0)), _p("r", None, Numbers(3, POSITIVE)),
+                       _p("coefficients", None, Numbers(6)), _p("axis", "x", DIRECTION), _p("normal", None, DIRECTION)),
         "mooney_rivlin": _table(_p("C10", ..., POSITIVE, _P), _p("C01", 0.0, _NOT_NEGATIVE, _P), _MODULUS),
         "yeoh": _table(_p("C10", ..., POSITIVE, _P), _p("C20", 0.0, _ANY, _P), _p("C30", 0.0, _NOT_NEGATIVE, _P),
                        _MODULUS),
@@ -334,7 +341,8 @@ _OUTPUT = _table(_p("folder", "runs", _TEXT), _p("vtu", True, bool), _p("report"
 _LAYER = _table(_p("height", ..., POSITIVE, _L), _p("n", 1, _COUNT), _p("regions", None, Words()))
 LIMITS = {
     "stress": _table(_p("stress", ..., Word(STRESSES)), _p("upper", ..., POSITIVE, _P), _p("safety", 1.0, POSITIVE),
-                     _p("average", None, POSITIVE, _L), _p("where", None), _p("region", None, _TEXT),
+                     _p("average", None, POSITIVE, _L), _p("direction", None, DIRECTION), _p("where", None),
+                     _p("region", None, _TEXT),
                      _p("cases", None, _CASES)),
     "strain": _table(_p("strain", ..., Word(STRAINS)), _p("upper", ..., POSITIVE), _p("safety", 1.0, POSITIVE),
                      _p("where", None), _p("region", None, _TEXT), _p("cases", None, _CASES)),
@@ -355,9 +363,9 @@ LIMITS = {
 RESULTS = {
     "displacement": _table(_p("displacement", ..., Word(COMPONENTS)), _p("where", None), _p("at", None, _VECTOR, _L),
                            _p("take", "max", Word(TAKES)), _p("name", None, _TEXT)),
-    "stress": _table(_p("stress", ..., Word(STRESSES)), _p("average", None, POSITIVE, _L), _p("where", None),
-                     _p("at", None, _VECTOR, _L), _p("region", None, _TEXT), _p("take", "max", Word(TAKES)),
-                     _p("name", None, _TEXT)),
+    "stress": _table(_p("stress", ..., Word(STRESSES)), _p("average", None, POSITIVE, _L),
+                     _p("direction", None, DIRECTION), _p("where", None), _p("at", None, _VECTOR, _L),
+                     _p("region", None, _TEXT), _p("take", "max", Word(TAKES)), _p("name", None, _TEXT)),
     "strain": _table(_p("strain", ..., Word(STRAINS)), _p("where", None), _p("at", None, _VECTOR, _L),
                      _p("region", None, _TEXT), _p("take", "max", Word(TAKES)), _p("name", None, _TEXT)),
     "failure": _table(_p("failure", ..., Word(FAILURES)), _p("where", None), _p("at", None, _VECTOR, _L),
@@ -910,14 +918,26 @@ class Analysis:
                 m.bearing(f, q["force"], case=case)
 
 
+def axis_of(v: Any) -> np.ndarray:
+    """The unit vector of an axis that is a letter or three numbers."""
+    a = np.eye(3)["xyz".index(v)] if isinstance(v, str) else np.asarray(v, float)
+    return np.asarray(a / np.linalg.norm(a))
+
+
 def _law(v: Mapping[str, Any], large: bool) -> Any:
     """The law of a material of the file."""
     q = v["law"]
     kind = q["type"]
-    if kind in ("j2", "chaboche"):
+    if kind in YIELDING:
         K, G = v["E"] / (3.0 * (1.0 - 2.0 * v["nu"])), v["E"] / (2.0 * (1.0 + v["nu"]))
         if kind == "chaboche":
             return Chaboche(K, G, v["yield"], q["C"], q["gamma"], q["Q"], q["b"])
+        if kind == "hill":
+            round_ = q["across"] is not None                                          # the same all around its axis
+            c = hill48_from_yields(v["yield"], q["between"], q["across"], q["angle"]) if round_ else \
+                hill48_from_ratios(*q["r"]) if q["r"] is not None else q["coefficients"]
+            return Hill48(K, G, v["yield"], c, q["hardening"], q["saturation"], q["rate"] or 0.0,
+                          hill_axes(axis_of(q["axis"]), None if round_ else axis_of(q["normal"] or "z")))
         return (FiniteJ2Hencky if large else PhysicalJ2)(K, G, v["yield"], q["hardening"], q["saturation"],
                                                          q["rate"] or 0.0)
     if kind == "mooney_rivlin":
@@ -1478,6 +1498,9 @@ def _asked(v: Mapping[str, Any], key: str, path: str, out: Mapping[str, Any], na
     if kind in ("stress", "failure", "displacement", "reaction", "point", "section", "line", "strain") and not (
             out["loads"] or bolts):
         wrong.append((path, "there are no loads"))
+    if v["kind"] == "stress" and (v.get("stress") in ON_A_PLANE) != (v.get("direction") is not None):
+        wrong.append((join(path, "direction"), "is the normal of the plane on which the stresses normal and shear act; "
+                      "it belongs to these two, and they need it"))
     if v.get("average") is not None and v.get("take") == "mean":
         wrong.append((join(path, "take"), "with average: max or min of the means"))
     if kind == "strain" and not (out["history"] is not None and any(
@@ -1695,17 +1718,33 @@ def _read_law(m: dict[str, Any], path: str, errors: list[tuple[str, str]]) -> No
     """The key ``law`` of a material, and what it takes from the others or gives them."""
     if not m or m.get("law") is None:
         return
+    before = len(errors)
     q = m["law"] = typed(m["law"], TABLES["law"], "law", path, errors) or None
     if q is None:
         return
     if q["type"] in YIELDING:
         if m.get("yield") is None:
             errors.append((f"{path.rpartition('.')[0]}.yield", f"is missing: the law {q['type']} yields from there on"))
-        if q["type"] == "j2" and (q.get("saturation") is None) != (q.get("rate") is None):
+        if q["type"] in ("j2", "hill") and (q.get("saturation") is None) != (q.get("rate") is None):
             errors.append((path, "saturation and rate belong together: stress = yield + hardening p + (saturation - "
                            "yield) (1 - exp(-rate p))"))
         if q["type"] == "chaboche" and q.get("C") and q.get("gamma") and len(q["C"]) != len(q["gamma"]):
             errors.append((path, "C and gamma need one number for every backstress"))
+        if q["type"] == "hill" and len(errors) == before:
+            ways = [k for k in ("across", "r", "coefficients") if q[k] is not None]
+            if len(ways) != 1 or (q["between"] is None) != (q["across"] is None):
+                errors.append((path, "how the yield stress depends on the direction: across and between (yield stress "
+                               "across the axis and at angle degrees from it), r (three r-values of a sheet) or "
+                               "coefficients (F, G, H, L, M, N), one of them"))
+            elif q["normal"] is not None and ways == ["across"]:
+                errors.append((join(path, "normal"), "belongs to a sheet; with across the material is the same all "
+                               "around its axis"))
+            elif m.get("E") and m.get("nu") is not None and not isinstance(m["E"], Mapping) and not isinstance(
+                    m.get("yield"), Mapping) and m.get("yield"):
+                try:
+                    _law(m, False)
+                except ValueError as e:
+                    errors.append((path, str(e)))
         return
     for k in ("E", "nu", "yield"):
         if m.get(k) is not None:
@@ -1785,8 +1824,8 @@ def _read_history(raw: Mapping[str, Any], out: dict[str, Any], cases: list[str],
     for k, name in laws.items():
         if name not in YIELDING and not large:
             errors.append((at(k, "law"), f"{name} is a law of large strains; it needs history.large: true"))
-        if name == "chaboche" and large:
-            errors.append((at(k, "law"), "chaboche is a law of small strains; with history.large there is j2"))
+        if name in ("chaboche", "hill") and large:
+            errors.append((at(k, "law"), f"{name} is a law of small strains; with history.large there is j2"))
     if large:
         no = "does not go with history.large"
         if out["plane"] == "axisymmetric":

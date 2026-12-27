@@ -234,6 +234,7 @@ FILE_LAYERS: dict[str, tuple[str, ...]] = {
     "test_multigrid.py": ("AS", "IS", "PF"),
     "test_matrix_free.py": ("AS", "IS", "PF", "E2E"),
     "test_calibration.py": ("AN", "IS", "OG", "E2E", "IC"),
+    "test_directional_yield.py": ("AN", "MP", "E2E", "IC"),
     "test_analysis_file.py": ("E2E", "IC", "AN"),
     "test_imperfections.py": ("U", "AN", "IS", "OG", "IC"),
     "test_implicit.py": ("U", "OG"),

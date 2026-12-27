@@ -44,9 +44,11 @@ import numpy as np
 import torch
 
 from toporlogy.configuration.analysis import (
+    ON_A_PLANE,
     ONE_STRENGTH,
     YIELDING,
     Analysis,
+    axis_of,
     place_text,
     read_analysis,
     select,
@@ -98,7 +100,7 @@ __all__ = ["LINE_PARTS", "Outcome", "analyse", "check", "describe", "failure_ind
 NAMES = {"von_mises": "von Mises stress", "max_principal": "largest principal stress",
          "min_principal": "smallest principal stress", "size": "displacement",
          "plastic": "equivalent plastic strain", "tresca": "Tresca stress",
-         "mean": "mean of the normal stresses"}
+         "mean": "mean of the normal stresses", "normal": "normal stress", "shear": "shear stress"}
 FAILS = {"von_mises": "von Mises", "tresca": "Tresca", "max_principal": "principal stresses",
          "mohr_coulomb": "Mohr-Coulomb", "drucker_prager": "Drucker-Prager", "raghava": "Raghava"}
 _VOIGT = ((0, 0), (1, 1), (2, 2), (1, 2), (0, 2), (0, 1))
@@ -117,9 +119,10 @@ def _six(s: np.ndarray, plane: str, nu: Any) -> np.ndarray:
     return s
 
 
-def stress_measure(s: np.ndarray, what: str, plane: str, nu: Any) -> np.ndarray:
+def stress_measure(s: np.ndarray, what: str, plane: str, nu: Any, direction: Any = None) -> np.ndarray:
     """One number from Voigt stresses (…, 3, 4 or 6): ``von_mises``, ``tresca`` (largest less smallest principal
-    stress), ``max_principal``, ``min_principal``, ``mean`` or a component (``xx`` … ``xy``)."""
+    stress), ``max_principal``, ``min_principal``, ``mean``, a component (``xx`` … ``xy``), or on the plane with the
+    normal ``direction`` the stress at a right angle to it (``normal``) and the size of that along it (``shear``)."""
     if what == "von_mises":
         return von_mises_of(s, plane, nu)
     full = _six(s, plane, nu)
@@ -131,8 +134,19 @@ def stress_measure(s: np.ndarray, what: str, plane: str, nu: Any) -> np.ndarray:
     T = np.zeros((*full.shape[:-1], 3, 3))
     for k, (i, j) in enumerate(_VOIGT):
         T[..., i, j] = T[..., j, i] = full[..., k]
+    if what in ON_A_PLANE:
+        n = axis_of(direction)
+        t = T @ n
+        across = t @ n
+        return np.asarray(across if what == "normal" else np.linalg.norm(t - across[..., None] * n, axis=-1))
     p = np.linalg.eigvalsh(T)
     return np.asarray(p[..., 2] - p[..., 0] if what == "tresca" else p[..., 2 if what == "max_principal" else 0])
+
+
+def place_of_normal(q: Mapping[str, Any]) -> str:
+    """The ``direction`` of a result as text."""
+    v = q["direction"]
+    return v if isinstance(v, str) else "(" + ", ".join(f"{x:g}" for x in v) + ")"
 
 
 def failure_index(s: np.ndarray, kind: str, plane: str, nu: Any, tension: float, compression: float) -> np.ndarray:
@@ -295,7 +309,7 @@ class Outcome:
     def stress_values(self, case: str, q: Mapping[str, Any]) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
         """(values, places, (cell, node of the cell)) of a stress measure at the nodes that a result is about."""
         r = self.recovered(case)
-        return self._chosen(stress_measure(r.full, q["stress"], r.plane, r.nu[:, None]), q)
+        return self._chosen(stress_measure(r.full, q["stress"], r.plane, r.nu[:, None], q.get("direction")), q)
 
     @cached_property
     def corners(self) -> dict[int, float]:
@@ -342,7 +356,7 @@ class Outcome:
         """(values, places, uncertainties) of a measure of the mean stress over the distance ``q["average"]``
         (:mod:`toporlogy.fem.mesh.notches`) at the nodes that a result is about; of many nodes those with the largest
         value by a first estimate, times ``sign`` or, for None, in magnitude."""
-        key = repr((case, sign, [q.get(k) for k in ("stress", "average", "where", "at", "region")]))
+        key = repr((case, sign, [q.get(k) for k in ("stress", "average", "direction", "where", "at", "region")]))
         if key in self.means:
             return self.means[key]
         s, m, r = self.solution, self.model, self.recovered(case)
@@ -354,7 +368,7 @@ class Outcome:
         own = r.full[index[one, 0], index[one, 1]]                                         # the stress at the node
 
         def measure(t: np.ndarray) -> np.ndarray:
-            return stress_measure(t, q["stress"], r.plane, nu[pairs[:, 1]])
+            return stress_measure(t, q["stress"], r.plane, nu[pairs[:, 1]], q.get("direction"))
         if len(pairs) > _MANY:
             t = first_means(s, pairs[:, 0], pairs[:, 1], q["average"], case, only)
             v = measure(np.where(np.isnan(t), own, t))                             # NaN: cells larger than the distance
@@ -709,11 +723,12 @@ class Outcome:
                     "cases": {k: {"value": value, "at": at} for k, (value, at) in each.items()}}
         assert s is not None
         measure = str(q.get("stress"))
+        on = f" on the plane with the normal {place_of_normal(q)}" if measure in ON_A_PLANE else ""
         if kind in ("section", "line"):
             return self._through(q)
         mean = f", mean over {q['average']:g}" if q.get("average") else ""
         plain = {"reaction": f"reaction of {q.get('reaction')}", "point": f"point {q.get('point')}",
-                 "stress": f"{q.get('take')} {NAMES.get(measure, 'stress ' + measure)}{mean}{place}",
+                 "stress": f"{q.get('take')} {NAMES.get(measure, 'stress ' + measure)}{on}{mean}{place}",
                  "strain": f"{q.get('take')} {NAMES.get(str(q.get('strain')))}{place}",
                  "failure": f"{q.get('take')} index of failure ({FAILS.get(str(q.get('failure')))}){place}",
                  "displacement": f"{q.get('take')} displacement {q.get('displacement')}{place}"}
@@ -841,6 +856,8 @@ class Outcome:
         name = NAMES.get(what, f"displacement {what}" if kind == "displacement" else f"stress {what}")
         if kind == "line":
             name = f"{q['take']} {name} through the wall"
+        if what in ON_A_PLANE:
+            name += f" on the plane with the normal {place_of_normal(q)}"
         if q.get("average"):
             name += f", mean over {q['average']:g}"
         return {"what": name, "value": value, "limit": q["upper"], "safety": q["safety"], "uncertainty": unsure,
