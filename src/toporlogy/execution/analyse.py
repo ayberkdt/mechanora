@@ -222,25 +222,34 @@ class Outcome:
             self.strain[case] = np.maximum(smooth_field(m.mesh, own, m.material_of)[..., 0], 0.0)
         return self.strain[case]
 
-    def strengths(self, kind: str) -> list[tuple[float, float] | None]:
-        """(tension, compression) of every material for a criterion of failure; None: the file does not say."""
-        out: list[tuple[float, float] | None] = []
-        for v in self.analysis.spec["materials"].values():
+    @cached_property
+    def yields(self) -> list[Any]:
+        """The yield stress of every material: a number, None, or one for every node of a part that is warm."""
+        return self.analysis.yields(self.model)
+
+    def strengths(self, kind: str) -> list[tuple[Any, Any] | None]:
+        """(tension, compression) of every material for a criterion of failure; None: the file does not say. For the
+        nodes where a yield stress depends on the temperature."""
+        out: list[tuple[Any, Any] | None] = []
+        for v, own in zip(self.analysis.spec["materials"].values(), self.yields, strict=True):
             q = v.get("strength") or {}
             t, c = q.get("tension"), q.get("compression")
             if kind in ONE_STRENGTH:
-                t = c = t or c or v.get("yield")
-            out.append(None if t is None or c is None else (float(t), float(c)))
+                t = c = t or c or own
+            out.append(None if t is None or c is None else (t, c))
         return out
 
     def _index(self, s: np.ndarray, kind: str, cells: np.ndarray) -> np.ndarray:
-        """The index of stresses (cells, points, k), each with the strengths of its material; NaN without them."""
+        """The index of stresses (cells, nodes, k), each with the strengths of its material; NaN without them."""
         m = self.model
         out, of = np.full(s.shape[:-1], np.nan), m.material_of[cells]
         for i, pair in enumerate(self.strengths(kind)):
             on = of == i
-            if pair is not None and on.any():
-                out[on] = failure_index(s[on], kind, m.plane, m.materials[i].nu, *pair)
+            if pair is None or not on.any():
+                continue
+            warm = isinstance(pair[0], np.ndarray)                              # a yield stress: an index of one number
+            out[on] = failure_index(s[on], kind, m.plane, m.materials[i].nu, *((1.0, 1.0) if warm else pair)) / (
+                pair[0][m.mesh.cells[cells[on]]] if warm else 1.0)
         return out
 
     def failure(self, case: str, kind: str) -> np.ndarray:
@@ -380,13 +389,17 @@ class Outcome:
     def _summary(self) -> dict[str, Any]:
         a, m, s = self.analysis, self.model, self.solution
         mesh = m.mesh
-        yields = [v.get("yield") for v in a.spec["materials"].values()]
+        yields = [float(v[np.unique(mesh.cells[m.material_of == i])].min()) if isinstance(v, np.ndarray) else v
+                  for i, v in enumerate(self.yields)] if a.is_elastic else []                  # of the warmest place
         findings = check_model(m) if a.is_elastic else check_mesh(mesh)
         out: dict[str, Any] = {
             "name": a.name, "units": list(a.units.names) if a.units else None,
             "mesh": {"element": mesh.element, "cells": mesh.n_cells, "nodes": len(mesh.used_nodes()),
                      "unknowns": m.n_total, "regions": list(mesh.regions)},
             "digests": self._digests(), "cases": {}, "results": [], "limits": [], "frequencies": []}
+        if m.factor is not None:
+            out["stiffness"] = {"at": a.spec["heat"]["state"] or "heat", "least": float(m.factor.min()),
+                                "most": float(m.factor.max())}
         if a.spec["records"]:
             out["records"] = {k or "material": v for k, v in a.spec["records"].items()}
         for k, v in a.spec["records"].items():
@@ -534,6 +547,8 @@ class Outcome:
         X, states = self.model.mesh.points, self.heat_states()
         errors = {k: s.estimate_error() for k, s in states.items()}
         size = max(float(np.hypot(e.energy, e.total)) for e in errors.values())
+        if all(np.ptp(s.T[n]) <= 1e-9 * np.abs(s.T[n]).max() for s in states.values()):       # equally warm: no flux
+            size = 0.0
 
         def place(i: int) -> list[float]:
             return [float(v) for v in X[i]]

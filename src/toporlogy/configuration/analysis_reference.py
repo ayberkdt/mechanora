@@ -103,8 +103,9 @@ SAYS: dict[str, dict[str, str]] = {
                 "of the triangles",
         "material": "Young's modulus, Poisson's ratio, density, thermal expansion, yield stress (only compared with "
                     "the result, or where the `law` yields), conductivity `k`, specific heat `c`; several: "
-                    "`materials: {region: {…}}`. `k` and `c` may depend on temperature: `{table: [[20 degC, 160 "
-                    "W/m/K], …]}`, straight between the pairs, or `{law: \"@al_6061_t6.k\"}` from a record. "
+                    "`materials: {region: {…}}`. `k`, `c`, `alpha`, `E` and `yield` may depend on temperature: "
+                    "`{table: [[20 degC, 160 W/m/K], …]}`, straight between the pairs, or `{law: \"@al_6061_t6.k\"}` "
+                    "from a record; `k` may be one number for every axis. "
                     "`catalog: al_6061_t6` takes them from a record with sources (`python -m toporlogy materials`), "
                     "`at: 77 K` those that are known at that temperature, `basis: B` the B-basis strengths",
         "strength": "of a material: `tension` and `compression` where it fails, both positive; `basis` in words "

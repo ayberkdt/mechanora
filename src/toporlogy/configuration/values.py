@@ -138,8 +138,8 @@ class Rows(Kind):
 
 @dataclass(frozen=True)
 class OfTemperature(Kind):
-    """A positive number, or a law of the temperature: a table, or a law of a record of the materials. ``axes``: or one
-    number for every axis."""
+    """A number, or a law of the temperature: a table, or a law of a record of the materials. ``axes``: or one number
+    for every axis."""
 
     number: Number = Number(above=0.0)
     axes: bool = False
@@ -148,8 +148,8 @@ class OfTemperature(Kind):
         return replace(self, number=self.number.of(unit))
 
     def says(self) -> str:
-        return 'a number above 0, {table: [[temperature, value], ...]}' + (", a number for every axis" if self.axes else
-                                                                           "") + ' or {law: "@record.property"}'
+        return f"{self.number.says()}, {{table: [[temperature, value], ...]}}" + (
+            ", a number for every axis" if self.axes else "") + ' or {law: "@record.property"}'
 
     def __call__(self, value: Any, path: str) -> Any:
         if self.axes and isinstance(value, list | tuple):
@@ -174,8 +174,9 @@ class OfTemperature(Kind):
     def _of_record(self, text: str, path: str) -> str:
         name, _, key = text.strip().removeprefix("@").partition(".")
         record = ENGINEERING_MATERIALS.get(name)
-        if record is None or key not in record.laws:
-            known = [f"@{k}.{p}" for k, m in ENGINEERING_MATERIALS.items() for p in m.laws]
+        if record is None or key not in record.laws and (key, "contraction" in record.laws) != ("alpha", True):
+            known = [f"@{k}.{p.replace('contraction', 'alpha')}" for k, m in ENGINEERING_MATERIALS.items()
+                     for p in m.laws]
             raise ConfigError(f"no law {_show(text)}{suggest(text, known)}; python -m toporlogy materials RECORD shows "
                               "what a record has", path)
         if active() is None:

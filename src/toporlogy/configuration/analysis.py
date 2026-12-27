@@ -43,7 +43,9 @@ judges these parts, which have a value also beside a sharp corner (:mod:`toporlo
     loads: {hot: [{type: temperature, from: heat}]}
 
 ``k`` may depend on temperature, ``k: {table: [[20 degC, 45 W/m/K], [400 degC, 38 W/m/K]]}`` or
-``k: {law: "@al_6061_t6.k"}``. With ``start`` and ``time`` the temperatures are followed in time; the material needs its
+``k: {law: "@al_6061_t6.k"}``; so may ``alpha`` (the free strain is its integral from ``reference``), ``E`` and
+``yield``. The part has one stiffness in one analysis, that of the time which its loads name; a cell has the mean of the
+modulus over its points. With ``start`` and ``time`` the temperatures are followed in time; the material needs its
 density and its specific heat ``c``, and a load names a time of the report
 (:mod:`toporlogy.fem.mesh.heat_model`)::
 
@@ -139,7 +141,7 @@ from toporlogy.core.properties import PiecewiseLinear, PropertyFunction
 from toporlogy.core.viscoplastic import PhysicalJ2
 from toporlogy.fem.mechanisms import SolveResidualError
 from toporlogy.fem.mesh.files import read_mesh, renamed
-from toporlogy.fem.mesh.heat_model import HeatModel
+from toporlogy.fem.mesh.heat_model import HeatModel, HeatSolution
 from toporlogy.fem.mesh.kernels import DegenerateElementError, InvertedElementError
 from toporlogy.fem.mesh.mesh import Mesh, box, rectangle
 from toporlogy.fem.mesh.model import PLANES, Elastic, ElasticModel, ModelError, OnMesh, cut_open, interface_facets
@@ -270,9 +272,11 @@ _MESH = _table(_p("size", None, POSITIVE, _L), _p("element", None, _TEXT),
                _p("near", None, Table(POSITIVE, "size"), _L),
                _p("growth", 0.3, POSITIVE), _p("arc", None, Number(least=0.5, most=120.0)),
                _p("layers", 2.0, Number(least=0.0, most=100.0)), _p("min_angle", 28.0, Number(least=0.0, most=33.0)))
-_MATERIAL = _table(_p("E", None, POSITIVE, _P), _p("nu", None, Number(above=-1.0, below=0.5)),
-                   _p("rho", 0.0, _NOT_NEGATIVE, "mass/length^3"), _p("alpha", 0.0, _ANY, "1/temperature"),
-                   _p("yield", None, POSITIVE, _P), _p("k", None, OfTemperature(axes=True), "power/length/temperature"),
+_MATERIAL = _table(_p("E", None, OfTemperature(), _P), _p("nu", None, Number(above=-1.0, below=0.5)),
+                   _p("rho", 0.0, _NOT_NEGATIVE, "mass/length^3"),
+                   _p("alpha", 0.0, OfTemperature(_ANY), "1/temperature"),
+                   _p("yield", None, OfTemperature(), _P),
+                   _p("k", None, OfTemperature(axes=True), "power/length/temperature"),
                    _p("c", None, OfTemperature(), "energy/mass/temperature"),
                    _p("law", None), _p("strength", None), _p("catalog", None, _TEXT),
                    _p("at", None, POSITIVE, "temperature"), _p("basis", "A", Word(("A", "B"))))
@@ -521,21 +525,27 @@ class Analysis:
     def setup(self, mesh: Mesh, drawn: Mesh | None = None) -> ElasticModel:
         """The model on a mesh: materials, supports, connections, loads. ``drawn``: the mesh before a deviation of the
         shape, on which the places of the file are looked up."""
-        s = self.spec
-        only_heat = not self.is_elastic
-        mats = {k: Elastic(E=1.0, nu=0.0) if only_heat else
-                Elastic(E=v["E"], nu=v["nu"], rho=v["rho"], alpha=v["alpha"]) for k, v in s["materials"].items()}
-        one = len(mats) == 1 and "" in mats
-        step = "material" if one else "materials"
+        s, h, past = self.spec, self.spec["heat"], None
+        one = len(s["materials"]) == 1 and "" in s["materials"]
+        step = "heat"
         try:
-            m = ElasticModel(mesh, mats[""] if one else mats, plane=s["plane"], thickness=s["thickness"], drawn=drawn)
-            if s["heat"] is not None:
-                step, h, heat = "heat", s["heat"], self.heat_model(mesh)
-                if h["time"] is None:
-                    m.heat = heat.solve()
-                else:
-                    m.heat_history = heat.march(h["start"], h["time"]["step"], h["time"]["report"])
-                    m.heat = m.heat_history.last
+            heat = None if h is None else self.heat_model(mesh)
+            if heat is not None and h["time"] is not None:
+                past = heat.march(h["start"], h["time"]["step"], h["time"]["report"])
+            warm = past.last if past is not None else None if heat is None else heat.solve()
+            step = "material" if one else "materials"
+            mats = {k: Elastic(E=1.0, nu=0.0) if not self.is_elastic else
+                    Elastic(E=self._cold(v["E"]), nu=v["nu"], rho=v["rho"], alpha=self._cold(v["alpha"]) or (
+                        1e-5 if isinstance(v["alpha"], Mapping) else 0.0)) for k, v in s["materials"].items()}
+            factor, uneven = self._softer(mesh, warm if past is None or h["state"] is None else
+                                          past.states[h["state"]])
+            m = ElasticModel(mesh, mats[""] if one else mats, plane=s["plane"], thickness=s["thickness"], drawn=drawn,
+                             factor=factor)
+            m.heat, m.heat_history = warm, past
+            if uneven > 0.1:
+                m.warnings.append(f"the modulus changes with the temperature by up to {100 * uneven:.0f} % inside one "
+                                  "cell, which has one stiffness; smaller cells help where the temperature changes "
+                                  "fast")
             for name, p in s["points"].items():
                 step = f"points.{name}"
                 m.remote(name, select(m, p["where"], True), at=p["at"], rigid=p["rigid"])
@@ -602,6 +612,96 @@ class Analysis:
                 out[name] = Course([0.0], [1.0])
             else:
                 out[name] = Course(*zip(*c["table"], strict=True))
+        return out
+
+    def _cold(self, v: Any) -> float:
+        """A property of the stress analysis at the temperature without stress."""
+        if not isinstance(v, Mapping):
+            return float(v)
+        law, zero = self._stress_law(v)
+        T = self.spec["heat"]["reference"] + zero
+        lo, hi = law.domain
+        if not lo - 1e-9 <= T <= hi + 1e-9:
+            raise ConfigError(f"the temperature without stress, {T - zero:g}, is outside {lo - zero:g} to "
+                              f"{hi - zero:g}, the range of {law.source}", "heat.reference")
+        return float(law.value(min(max(T, lo), hi)))
+
+    def _stress_law(self, v: Mapping[str, Any]) -> tuple[PropertyFunction, float]:
+        """The law of a modulus, an expansion or a yield stress; what makes the temperatures of the file absolute."""
+        zero = 0.0 if self.units is None else self.units.temperature_offset
+        law = _of_temperature(v, "a property of the file", self.units, zero, 1.0)
+        assert isinstance(law, PropertyFunction)
+        return law, zero
+
+    def _softer(self, mesh: Mesh, warm: HeatSolution | None) -> tuple[np.ndarray | None, float]:
+        """How stiff every cell is at the temperatures of a state, in parts of the stiffness without stress: the mean of
+        the modulus over the points of the cell. And the largest part by which it changes inside one."""
+        if not self.is_elastic or not any(isinstance(v["E"], Mapping) for v in self.spec["materials"].values()):
+            return None, 0.0
+        assert warm is not None
+        g, out, uneven = warm.model.problem.geom, np.ones(mesh.n_cells), 0.0
+        for name, v in self.spec["materials"].items():
+            if isinstance(v["E"], Mapping):
+                cells = np.arange(mesh.n_cells) if name == "" else np.atleast_1d(mesh.region(name))
+                law, zero = self._stress_law(v["E"])
+                E = warm.model.within(warm.T, law, cells, "modulus", warm.bounds, warm.t).value(
+                    warm.T[mesh.cells[cells]] @ g.N.T + zero)
+                mean = (E * g.dV[cells]).sum(axis=1) / g.dV[cells].sum(axis=1)
+                out[cells], uneven = mean / self._cold(v["E"]), max(uneven, float((np.ptp(E, axis=1) / mean).max()))
+        return out, uneven
+
+    def _grown(self, m: ElasticModel, state: HeatSolution) -> np.ndarray:
+        """The change of temperature of a load from a state of the heat: at the nodes, and where an expansion depends on
+        the temperature its integral from the temperature without stress, over the number of the model."""
+        cold, laws = self.spec["heat"]["reference"], self.spec["materials"]
+        self._compare(m, state)
+        if not any(isinstance(v["alpha"], Mapping) for v in laws.values()):
+            return state.T - cold
+        out = (state.T - cold)[m.mesh.cells]
+        for i, v in enumerate(laws.values()):
+            if isinstance(v["alpha"], Mapping):
+                cells = np.flatnonzero(m.material_of == i)
+                law, zero = self._stress_law(v["alpha"])
+                known = state.model.within(state.T, law, cells, "thermal expansion", state.bounds, state.t)
+                out[cells] = known.integral(cold + zero, state.T[m.mesh.cells[cells]] + zero) / m.materials[i].alpha
+        return out if len(laws) > 1 else _of_nodes(m.mesh, out)
+
+    def _compare(self, m: ElasticModel, state: HeatSolution) -> None:
+        """Say where the expansion of a record at one temperature is far from what the record knows of the others."""
+        cold = self.spec["heat"]["reference"]
+        for i, (name, v) in enumerate(self.spec["materials"].items()):
+            record = self.spec["records"].get(name)
+            if record is None or isinstance(v["alpha"], Mapping) or not v["alpha"]:
+                continue
+            law = ENGINEERING_MATERIALS[record["id"]].laws.get("contraction")
+            zero = 0.0 if self.units is None else self.units.temperature_offset
+            if law is None or not law.domain[0] <= cold + zero <= law.domain[1]:
+                continue
+            T = state.T[np.unique(m.mesh.cells[m.material_of == i])]
+            T = np.clip(T, law.domain[0] - zero, law.domain[1] - zero)
+            far = float(T[int(np.argmax(np.abs(T - cold)))])
+            real = float(law.value(far + zero) - law.value(cold + zero))
+            off = abs(v["alpha"] * (far - cold) - real)
+            if off > 0.05 * abs(real):
+                text = (f"{name or 'material'}: between {cold:g} and {far:.4g} the record {record['id']} knows a "
+                        f"strain of {real:.4g}, and its expansion at one temperature makes "
+                        f'{v["alpha"] * (far - cold):.4g} of it; alpha: {{law: "@{record["id"]}.alpha"}} takes the law')
+                if text not in m.warnings:
+                    m.warnings.append(text)
+
+    def yields(self, m: ElasticModel) -> list[Any]:
+        """The yield stress of every material (None: not given); one that depends on the temperature as (n_nodes,)."""
+        out: list[Any] = []
+        for i, v in enumerate(self.spec["materials"].values()):
+            y = v["yield"]
+            if isinstance(y, Mapping):
+                h = self.spec["heat"]
+                state = m.heat if m.heat_history is None else m.heat_history.states[h["state"]]
+                cells = np.flatnonzero(m.material_of == i)
+                law, zero = self._stress_law(y)
+                y = np.asarray(state.model.within(state.T, law, cells, "yield stress", state.bounds, state.t).value(
+                    state.T + zero))
+            out.append(y)
         return out
 
     def heat_model(self, mesh: Mesh) -> HeatModel:
@@ -677,7 +777,7 @@ class Analysis:
             m.spin(q["rate"], q["axis"], q["point"], case=case)
         elif kind == "temperature":
             state = m.heat if q["from"] in (None, "heat") else m.heat_history.states[q["from"]]
-            m.temperature(state.T - self.spec["heat"]["reference"] if q["from"] is not None else
+            m.temperature(self._grown(m, state) if q["from"] is not None else
                           q["change"] if q["field"] is None else q["field"], case=case)
         elif kind == "point":
             m.load_remote(q["point"], q["force"], q["moment"], case=case)
@@ -718,6 +818,28 @@ def _law(v: Mapping[str, Any], large: bool) -> Any:
     return Gent(q["mu"], q["Jm"], q["kappa"]) if kind == "gent" else ArrudaBoyce(q["mu"], q["N"], q["kappa"])
 
 
+def _of_nodes(mesh: Mesh, values: np.ndarray) -> np.ndarray:
+    """(n_nodes,) of values (n_cells, nodes) that are the same in every cell around a node."""
+    out = np.zeros(mesh.n_nodes)
+    out[mesh.cells] = values
+    return out
+
+
+class _Expansion(PropertyFunction):
+    """The thermal expansion of a record, which has the contraction since 293 K: its derivative, and exactly its
+    difference as the integral."""
+
+    def __init__(self, contraction: PropertyFunction) -> None:
+        super().__init__("1/K", contraction.source, contraction.domain, "error", False, "K")
+        self.contraction = contraction
+
+    def _value(self, T: np.ndarray) -> np.ndarray:
+        return np.asarray(self.contraction.derivative(T))
+
+    def _integral(self, T0: np.ndarray, T1: np.ndarray) -> np.ndarray:
+        return np.asarray(self.contraction.value(T1)) - np.asarray(self.contraction.value(T0))
+
+
 class _Scaled(PropertyFunction):
     """A law of a record in the units of a file: ``factor`` times it."""
 
@@ -744,9 +866,11 @@ def _of_temperature(v: Any, label: str, units: units_module.UnitSystem | None, z
         return v * times
     if "table" in v:
         T, y = np.array(v["table"], float).T
-        return PiecewiseLinear(T + zero, y * times, label, "a table of the file", positive=True)
+        return PiecewiseLinear(T + zero, y * times, label, "a table of the file", positive=bool((y > 0.0).all()))
     name, _, key = v["law"][1:].partition(".")
     assert units is not None
+    if key == "alpha":
+        return _Expansion(ENGINEERING_MATERIALS[name].laws["contraction"])
     return _Scaled(ENGINEERING_MATERIALS[name].laws[key], times * units.from_si(1.0, units_module.parse_quantity(
         f"1 {PROPERTY_UNITS[key]}")[1]), label)
 
@@ -1101,6 +1225,7 @@ def _rest(raw: Mapping[str, Any], a: Analysis, errors: list[tuple[str, str]], co
     if not out["loads"] and not bolts and not (raw.get("modes") or 0) and "heat" not in raw:
         errors.append(("loads", "are missing (or modes: the number of natural frequencies, or heat)"))
     out["heat"] = _heat(raw, out, entry, places, formulas, errors)
+    _laws_of_stress(raw, out, errors)
     cases = list(out["loads"]) or (["load"] if bolts else [])
     out["combinations"] = {}
     for name, f in section("combinations", "name → {case: factor}").items():
@@ -1235,9 +1360,10 @@ def _from_catalog(v: Any, path: str, errors: list[tuple[str, str]]) -> tuple[Any
         what = prop + ("_B" if basis == "B" and prop in ("Fty", "Ftu") else "")
         asks = own.get(key)
         if isinstance(asks, Mapping) and str(asks.get("law")).strip().startswith(f"@{name}."):    # read with the others
-            if str(asks["law"]).strip() == f"@{name}.{prop}" and prop in m.laws:
-                values[key] = {"property": prop, "value": None, "range": list(m.laws[prop].domain),
-                               "unit": PROPERTY_UNITS[prop], "source": m.laws[prop].source}
+            law = m.laws.get("contraction" if prop == "alpha" else prop)
+            if str(asks["law"]).strip() == f"@{name}.{prop}" and law is not None:
+                values[key] = {"property": prop, "value": None, "range": list(law.domain), "unit": PROPERTY_UNITS[prop],
+                               "source": law.source}
             continue
         try:
             value = m.at(what, T)
@@ -1459,12 +1585,38 @@ def _heat(raw: Mapping[str, Any], out: dict[str, Any], entry: Any, places: Any, 
                            + ("" if h["time"] is None else "heat.time.report with ") + ", ".join(names)))
     if wants and h.get("reference") is None:
         errors.append(("heat.reference", "is missing: the temperature at which the part has no stress"))
+    h["state"] = next(iter(wants.values()), None) if h["time"] is not None else None
     if out["connections"]:
         errors.append(("heat", "does not cross ties, bolts and cyclic faces yet; draw the parts as regions of one"))
     for name, m in out["materials"].items():
         if "k" in m and m["k"] is None:
             errors.append((join(f"materials.{name}" if name else "material", "k"), "is missing: the conductivity"))
     return h
+
+
+def _laws_of_stress(raw: Mapping[str, Any], out: Mapping[str, Any], errors: list[tuple[str, str]]) -> None:
+    """Stiffness, expansion and yield stress that depend on temperature: is it known which one the part has?"""
+    loads = [q for items in out["loads"].values() for q in items if q.get("type") == "temperature"]
+    states = sorted({str(q["from"]) for q in loads if q.get("from") is not None})
+    for name, m in out["materials"].items():
+        for key in ("E", "alpha", "yield"):
+            if not isinstance(m.get(key), Mapping):
+                continue
+            path = join(f"materials.{name}" if name else "material", key)
+            if raw.get("heat") is None:
+                errors.append((path, "depends on the temperature, and there is no section heat to say what that is"))
+            elif key != "alpha" and raw.get("history") is not None:
+                errors.append((path, "is one number in a history; only the expansion may depend on the temperature"))
+            elif not states:
+                errors.append((path, "depends on the temperature, and no load takes the temperatures of the section "
+                               "heat: {type: temperature, from: …}"))
+            elif key == "alpha" and any(q.get("from") is None for q in loads):
+                errors.append((path, "depends on the temperature, and a load gives a change of temperature without the "
+                               "temperature: use from"))
+            elif key != "alpha" and len(states) > 1:
+                errors.append((path, "depends on the temperature, and the loads are about different times ("
+                               + ", ".join(states) + "): the part has one stiffness in one analysis, one file for "
+                               "every time"))
 
 
 def _heat_time(h: Mapping[str, Any], out: Mapping[str, Any], errors: list[tuple[str, str]]) -> dict[str, Any]:

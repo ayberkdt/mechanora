@@ -194,13 +194,15 @@ class OnMesh:
 
 
 class ElasticModel(OnMesh):
-    """See the module notes. ``materials`` is one :class:`Elastic` or a mapping from region to :class:`Elastic`. A
-    :class:`~toporlogy.fem.structure.LinearStructure`."""
+    """See the module notes. ``materials`` is one :class:`Elastic` or a mapping from region to :class:`Elastic`.
+    ``factor`` (n_cells,): how much stiffer or softer than its material a cell is, for a part that is not equally warm
+    everywhere; Poisson's ratio stays. A :class:`~toporlogy.fem.structure.LinearStructure`."""
 
     kind = "spd"
 
     def __init__(self, mesh: Mesh, materials: Elastic | Mapping[str, Elastic], plane: str = "stress",
-                 thickness: float = 1.0, degree: int | None = None, drawn: Mesh | None = None) -> None:
+                 thickness: float = 1.0, degree: int | None = None, drawn: Mesh | None = None,
+                 factor: np.ndarray | None = None) -> None:
         if drawn is not None and not (np.array_equal(drawn.cells, mesh.cells) and drawn.points.shape
                                       == mesh.points.shape):
             raise ModelError("the drawn mesh has the same cells, only its nodes lie elsewhere")
@@ -231,13 +233,19 @@ class ElasticModel(OnMesh):
         k = 4 if self.around else 3 if self.dim == 2 else 6
         if D.shape[1:] != (k, k):
             raise ModelError(f"D must be ({k}, {k}), got {D.shape[1:]}")
-        self.problem = ElasticProblem(mesh, D[0] if len(D) == 1 else D[cell], thickness, degree, around=self.around)
+        self.factor = None if factor is None else np.asarray(factor, float)
+        if self.factor is not None and (self.factor.shape != (mesh.n_cells,) or not (
+                np.isfinite(self.factor) & (self.factor > 0.0)).all()):
+            raise ModelError(f"factor: a positive number for each of the {mesh.n_cells} cells")
+        self.problem = ElasticProblem(
+            mesh, D[cell] * self.factor[:, None, None] if self.factor is not None else D[0] if len(D) == 1 else D[cell],
+            thickness, degree, around=self.around)
         self.n = self.problem.ndof
         self.n_total = self.n
         self.rows: list[_Row] = []
         self.points: dict[str, _Point] = {}
         self.cases: dict[str, list[np.ndarray]] = {}
-        self.thermal: dict[str, np.ndarray] = {}                                # case → nodal temperature change
+        self.thermal: dict[str, np.ndarray] = {}                            # case → temperature change, see _warmth
         self.springs_K: list[sp.csr_matrix] = []
         self.acts: list[Act] = []                                              # supports and loads as they were given
         self.point_mass: list[tuple[int, np.ndarray]] = []
@@ -716,14 +724,24 @@ class ElasticModel(OnMesh):
         return self
 
     def temperature(self, change: Any, case: str = "load") -> ElasticModel:
-        """A change of temperature: a number, one per node, or a function of the points."""
-        t = change(self.mesh.points) if callable(change) else change
-        t = np.broadcast_to(np.asarray(t, float), (self.mesh.n_nodes,)).copy()
+        """A change of temperature: a number, one per node, or a function of the points. For a material whose expansion
+        is no constant: free strain over ``alpha``, one value for every node of every cell (n_cells, nodes)."""
+        t = np.asarray(change(self.mesh.points) if callable(change) else change, float)
+        t = np.array(np.broadcast_to(t, self.mesh.cells.shape if t.ndim == 2 else (self.mesh.n_nodes,)))
         if not any(np.any(m.alpha) for m in self.materials):
             raise ModelError("no material has a thermal expansion (alpha)")
         self._case(case)
-        self.thermal[case] = self.thermal.get(case, 0.0) + t
+        self.thermal[case] = self._sum([self.thermal[case], t]) if case in self.thermal else t
         return self
+
+    def _warmth(self, change: np.ndarray, pick: Any = slice(None)) -> np.ndarray:
+        """(cells, nodes of a cell) of a change of temperature that is given for the nodes of the mesh or for those of
+        every cell."""
+        return np.asarray(change[pick] if change.ndim == 2 else change[self.mesh.cells[pick]])
+
+    def _sum(self, changes: Sequence[np.ndarray]) -> np.ndarray:
+        """Changes of temperature together, for the nodes if all of them are."""
+        return np.asarray(sum(changes if all(c.ndim == 1 for c in changes) else [self._warmth(c) for c in changes]))
 
     def load_remote(self, name: str, force: Any = None, moment: Any = None, case: str = "load") -> ElasticModel:
         """Force and moment at a reference point."""
@@ -743,11 +761,11 @@ class ElasticModel(OnMesh):
 
     # ------------------------------------------------------------------ system
     def _thermal_strain(self, change: np.ndarray | None) -> np.ndarray | None:
-        """(ne, nq, k) free strain at the points of the stiffness rule for a nodal change of temperature."""
+        """(ne, nq, k) free strain at the points of the stiffness rule for a change of temperature."""
         if change is None:
             return None
         a = np.stack([m.expansion(self.dim, self.plane) for m in self.materials])[self.material_of]
-        T = np.einsum("qn,en->eq", self.problem.geom.N, change[self.mesh.cells])
+        T = np.einsum("qn,en->eq", self.problem.geom.N, self._warmth(change))
         return np.asarray(T[:, :, None] * a[:, None, :])
 
     def loads(self) -> tuple[list[str], np.ndarray]:
@@ -1158,7 +1176,7 @@ class ModelSolution:
     reduction: Reduction
     group: np.ndarray                                                            # support of each equation that is used
     info: dict[str, Any] = field(default_factory=dict)
-    thermal: dict[str, np.ndarray] = field(default_factory=dict)                 # case → nodal change of temperature
+    thermal: dict[str, np.ndarray] = field(default_factory=dict)       # case → change of temperature, as in the model
     made_of: dict[str, dict[str, float]] = field(default_factory=dict)           # combination → load cases, factors
 
     def __post_init__(self) -> None:
@@ -1183,7 +1201,7 @@ class ModelSolution:
             F.append((self.F @ w)[:, None])
             hot = [float(f) * self.thermal[c] for c, f in factors.items() if c in self.thermal]
             if hot:
-                thermal[name] = np.asarray(sum(hot))
+                thermal[name] = self.model._sum(hot)
             names.append(name)
             made_of[name] = {}
             for case, f in factors.items():
@@ -1301,10 +1319,10 @@ class ModelSolution:
         if m.dim == 3 or m.plane != "strain" or case not in self.thermal:
             return None
         free = np.array([0.0 if v.D is not None else float(np.max(v.alpha)) for v in m.materials])
-        E = np.array([v.E for v in m.materials])
         of = m.material_of[pick]
-        T = self.thermal[case][m.mesh.cells[pick]] @ g.N.T
-        return (E * free)[of][:, None] * T, free[of][:, None] * T
+        E = np.array([v.E for v in m.materials])[of] * (1.0 if m.factor is None else m.factor[pick])
+        T = m._warmth(self.thermal[case], pick) @ g.N.T
+        return (E * free[of])[:, None] * T, free[of][:, None] * T
 
     def stress(self, case: str | None = None, degree: int | None = None, geometry: kn.Geometry | None = None,
                cells: np.ndarray | None = None) -> np.ndarray:
@@ -1321,7 +1339,7 @@ class ModelSolution:
         if c in self.thermal:
             a = np.stack([m.expansion(self.model.dim, self.model.plane) for m in self.model.materials])[
                 self.model.material_of[pick]]
-            eps -= (self.thermal[c][nodes] @ g.N.T)[..., None] * a[:, None, :]
+            eps -= (self.model._warmth(self.thermal[c], pick) @ g.N.T)[..., None] * a[:, None, :]
         D = pr.D if pr.D.ndim == 2 else pr.D[pick]
         return np.asarray(eps @ np.swapaxes(D, -1, -2))
 

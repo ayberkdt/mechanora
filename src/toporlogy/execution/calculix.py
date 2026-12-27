@@ -188,6 +188,8 @@ def _loads(m: ElasticModel, case: str) -> tuple[list[str], list[str], bool]:
         out += [f"{j // m.dim + 1}, {j % m.dim + 1}, {_number(rest[j])}" if j < m.n else
                 f"{m.mesh.n_nodes + 1 + j - m.n}, 1, {_number(rest[j])}" for j in on.tolist()]
     warm = m.thermal.get(case)
+    if warm is not None and warm.ndim == 2:
+        raise NotAvailable("an expansion that depends on the temperature, in several materials, is not handed over yet")
     if warm is not None:
         out += ["*TEMPERATURE", *(f"{i + 1}, {_number(t)}" for i, t in enumerate(warm.tolist()))]
         shared.append("temperatures of the nodes")
@@ -210,6 +212,8 @@ def hand_over(m: ElasticModel, folder: str | Path, case: str = "load", modes: in
     cell = CELLS.get((m.mesh.element, plane))
     if cell is None:
         raise NotAvailable(f"CalculiX has no element like {m.mesh.element}")
+    if m.factor is not None:
+        raise NotAvailable("a stiffness that depends on the temperature is not handed over yet")
     if m.springs_K:
         raise NotAvailable("springs to the ground are not handed over")
     if m.point_mass:

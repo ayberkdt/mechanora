@@ -313,15 +313,19 @@ class HeatModel(OnMesh):
         """Refuse temperatures of the part outside the range of a law; how far others are outside ``bounds``."""
         kept = np.clip(T, *bounds)
         for what, law, nodes in self._known:
-            lo, hi = law.domain[0] - self.zero, law.domain[1] - self.zero
-            beyond = np.maximum(lo - kept[nodes], kept[nodes] - hi)
-            j = int(np.argmax(beyond))
-            if beyond[j] > 1e-9 * max(1.0, abs(lo), 0.0 if math.isinf(hi) else abs(hi)):
-                place = ", ".join(f"{v:.4g}" for v in self.mesh.points[nodes[j]])
-                raise ModelError(f"the temperature is {T[nodes[j]]:.6g} at ({place})" + (
-                    "" if t is None else f" at the time {t:g}") + f", and the {what} is known from {lo:.6g} to "
-                    f"{hi:.6g} only ({law.source})")
+            self._refuse(kept, what, law, nodes, T, t)
         return float(np.abs(T - kept)[self.mesh.used_nodes()].max())
+
+    def _refuse(self, kept: np.ndarray, what: str, law: PropertyFunction, nodes: np.ndarray, T: np.ndarray,
+                t: float | None) -> None:
+        lo, hi = law.domain[0] - self.zero, law.domain[1] - self.zero
+        beyond = np.maximum(lo - kept[nodes], kept[nodes] - hi)
+        j = int(np.argmax(beyond))
+        if beyond[j] > 1e-9 * max(1.0, abs(lo), 0.0 if math.isinf(hi) else abs(hi)):
+            place = ", ".join(f"{v:.4g}" for v in self.mesh.points[nodes[j]])
+            raise ModelError(f"the temperature is {T[nodes[j]]:.6g} at ({place})" + (
+                "" if t is None else f" at the time {t:g}") + f", and the {what} is known from {lo:.6g} to "
+                f"{hi:.6g} only ({law.source})")
 
     @cached_property
     def _known(self) -> list[tuple[str, PropertyFunction, np.ndarray]]:
@@ -341,7 +345,14 @@ class HeatModel(OnMesh):
             there = np.einsum("qn,fn->fq", fg.N, T[self.mesh.facet_nodes(f)])
             power[label] = float((h * (ambient - there) * fg.dS).sum()) * (self.thickness if self.dim == 2 else 1.0)
         power.update(self._given)
-        return HeatSolution(self, T, power, t, stored, over)
+        return HeatSolution(self, T, power, t, stored, over, bounds or (-math.inf, math.inf))
+
+    def within(self, T: np.ndarray, law: PropertyFunction, cells: np.ndarray, what: str,
+               bounds: tuple[float, float] = (-math.inf, math.inf), t: float | None = None) -> PropertyFunction:
+        """A law that is asked at the temperatures ``T`` of the nodes of some cells: refused where a temperature of the
+        part is outside its range (module notes), else the law with its end values beyond them."""
+        self._refuse(np.clip(T, *bounds), what, law, np.unique(self.mesh.cells[cells]), T, t)
+        return _Extended(law)
 
 
 def _column(q: Any) -> Any:
@@ -355,8 +366,8 @@ def _column(q: Any) -> Any:
 @dataclass
 class HeatSolution:
     """``T``: temperature at the nodes. ``power``: heat per time into the body through each boundary, by name. In a
-    history also the time ``t`` and the heat per time that was ``stored`` in the last step. ``overshoot``: module
-    notes."""
+    history also the time ``t`` and the heat per time that was ``stored`` in the last step. ``bounds``, ``overshoot``:
+    module notes."""
 
     model: HeatModel
     T: np.ndarray
@@ -364,6 +375,7 @@ class HeatSolution:
     t: float | None = None
     stored: float = 0.0
     overshoot: float = 0.0
+    bounds: tuple[float, float] = (-math.inf, math.inf)
 
     @property
     def balance(self) -> float:

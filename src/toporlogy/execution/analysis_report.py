@@ -554,7 +554,8 @@ def _strengths(materials: Mapping[str, Any]) -> str:
     def one(v: Mapping[str, Any]) -> str:
         q = v.get("strength")
         if not q:
-            return "yield " + (f"{v['yield']:g}" if v.get("yield") else "not given")
+            y = v.get("yield")
+            return "yield " + ("not given" if not y else "by the temperature" if isinstance(y, Mapping) else f"{y:g}")
         return ", ".join(f"{k} {q[k]:g}" for k in ("tension", "compression") if q.get(k)) + \
             f" ({q['basis'] or 'the file does not say whether these are means or minima'})"
     return "; ".join((f"{k}: " if k else "") + one(v) for k, v in materials.items())

@@ -241,6 +241,8 @@ class PartHistory:
     def __init__(self, model: ElasticModel, laws: Any = None, large: bool = False, dilatation: str = "auto") -> None:
         self.model, self.large = model, bool(large)
         mesh = model.mesh
+        if model.factor is not None:
+            raise ModelError("a history has one stiffness for all cells of a material")
         if self.large:
             self._refuse_small_rotations()
         flat = model.dim == 2 and model.plane == "stress"
@@ -345,7 +347,7 @@ class PartHistory:
 
     def _grown(self, change: np.ndarray, N: np.ndarray, cells: np.ndarray) -> np.ndarray:
         """(points of the cells, 3) free strains of a change of temperature at the nodes; ``N`` (points, nodes)."""
-        T = change[self.model.mesh.cells[cells]] @ N.T
+        T = self.model._warmth(change, cells) @ N.T
         return np.asarray(T[..., None] * self.alpha[self.model.material_of[cells]][:, None]).reshape(-1, 3)
 
     def _at(self, courses: Sequence[Course], t: float) -> dict[str, Any]:
@@ -493,7 +495,7 @@ class PartHistory:
         assert r.load is not None
         warm = [c(t) * self.model.thermal[k] for k, c in zip(self.cases, self.courses, strict=True)
                 if k in self.model.thermal]
-        return PartState(t, r.u, r.load, r.reactions, self._stress(r), self._plastic(), np.asarray(sum(warm))
+        return PartState(t, r.u, r.load, r.reactions, self._stress(r), self._plastic(), self.model._sum(warm)
                          if warm else None, work, r.negative,
                          digest({"u": r.u, "state": dict(self.hp.store.committed)}), self._fresh())
 
