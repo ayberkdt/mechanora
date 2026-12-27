@@ -625,7 +625,7 @@ G3 · **MISSING → EXISTING_VERIFIED** · önkoşul: D01, C07
 - **Eksik:** arayüzün kendisi indirgenmiyor; serbest arayüzlü modlar yok; yanıt için kanıtlı sınır yok, kestirim var.
 - **Bu programda:** Parçalar ayrı ayrı indirgenip (Craig–Bampton, Guyan) uymayan ağlardan bağlanıyor; bütünün her frekansı için küçük matrislerden iki taraflı kanıtlı sınır (12 durum × 12 frekans, hepsi sınırın içinde). Durağan yanıt tam (4e-11). 'Bandın iki katı' kuralı yetmedi: frekans %3,2, yanıt %12,8 (ön kayıtlı sınır %2, kaçtı); sınırlardan seçilen modlarla 7,5e-5 ve 3,8e-4. 16 056 bilinmeyen 490'a iniyor, 40 yanıt 35 s yerine 15 s Karar: PASS.
 - Dilim: [FD_D02_component_modes](../foundations/prereg/FD_D02_component_modes.md)
-- Kod: `fem/component_modes.py:reduce_part`, `fem/component_modes.py:join`, `fem/component_modes.py:synthesis`, `fem/component_modes.py:JoinedParts`
+- Kod: `fem/component_modes.py:reduce_part`, `fem/component_modes.py:join_parts`, `fem/component_modes.py:synthesis`, `fem/component_modes.py:JoinedParts`
 - Test: `test_component_modes.py`
 - İddia: `parts_reduced_one_by_one`
 

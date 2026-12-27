@@ -1261,7 +1261,7 @@
    "missing": "arayüzün kendisi indirgenmiyor; serbest arayüzlü modlar yok; yanıt için kanıtlı sınır yok, kestirim var",
    "code": [
     "fem/component_modes.py:reduce_part",
-    "fem/component_modes.py:join",
+    "fem/component_modes.py:join_parts",
     "fem/component_modes.py:synthesis",
     "fem/component_modes.py:JoinedParts"
    ],
