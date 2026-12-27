@@ -48,7 +48,7 @@ Barlat's yield functions: the plan makes them depend on data, and there are none
 
 ## Result
 
-First run (`docs/olcumler/fd_m02_ilk_kosu.txt`): 38 passed, 2 failed. Both were faults of the tests: a key that the pieces of an outline do not have (DY3), and the place of a wrong r-value, which is `material.law.r.1` and not `material.law.r` (DY7). No limit was missed and none was changed.
+First run (`docs/olcumler/fd_m02_ilk_kosu.txt`): 38 passed, 2 failed. Both were faults of the tests: a key that the pieces of an outline do not have (DY3), and the place of a wrong r-value, which is `material.law.r.1` and not `material.law.r` (DY7). No limit was missed and none was changed. An older test (NH13 of T02) had `hill` as its example of a law that an analysis file does not know; it has `barlat` now.
 
 | ID | Measured | Verdict |
 |---|---|---|

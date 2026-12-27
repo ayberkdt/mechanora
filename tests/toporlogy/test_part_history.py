@@ -673,7 +673,7 @@ def test_nh13_wrong_files():
             ({"material.law": gum}, "material.law", "history.large"), ({"material.law": gum, "history.large": True}, "material.E", "own stiffness"),
             ({"material.law": {"type": "chaboche", "C": [1e4], "gamma": [100, 2]}}, "material.law", "one number for every backstress"),
             ({"material.law": {"type": "chaboche", "C": [1e4], "gamma": [100]}, "history.large": True}, "material.law", "small strains"),
-            ({"material.law": {"type": "j2", "saturation": 300}}, "material.law", "belong together"), ({"material.law": {"type": "hill"}}, "material.law.type", "unknown law"),
+            ({"material.law": {"type": "j2", "saturation": 300}}, "material.law", "belong together"), ({"material.law": {"type": "barlat"}}, "material.law.type", "unknown law"),
             ({"history.large": True}, "results.4", "not supported with history.large"), ({"history.large": True, "plane": "axisymmetric", "thickness": None}, "plane", "does not go"),
             ({"history.large": True, "loads.up": [{"type": "temperature", "change": 5}]}, "loads.up.0", "does not go"),
             ({"history.large": True, "points": {"p": {"where": "right"}}}, "points.p", "small rotations"),
