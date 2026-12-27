@@ -1,0 +1,20 @@
+# A bracket from a CAD program: its STEP file is read and meshed by gmsh, with small cells where the refinement wants
+# them. `analyse FILE --check` lists the faces of the file with their numbers; `names` calls some of them something.
+#   pip install "toporlogy[mesh]"
+#   python -m toporlogy analyse examples/analysis/cad_bracket.yaml
+name: cad bracket
+units: {length: mm, force: N}
+part:
+  type: step
+  path: cad_bracket.step
+  names: {holes: [11, 12, 13, 14], bore: 6, corner: 8}
+mesh: {size: 8, element: T10}
+material: {E: 70 GPa, nu: 0.33, yield: 240 MPa}
+supports: [{type: fixed, where: holes}]
+loads:
+  pull: [{type: bearing, where: bore, force: [0, 0, 2 kN]}]
+  side: [{type: force, where: bore, force: [0, 0.8 kN, 0]}]
+solve: {error: 0.1}
+limits:
+  - {stress: von_mises, upper: 240 MPa, safety: 1.2, where: corner}
+  - {displacement: size, upper: 1 mm}

@@ -1,6 +1,7 @@
 """GA13: gaps that examples and changed formulas found (docs/foundations/prereg/GA13_found_by_use.md)."""
 from __future__ import annotations
 
+import importlib.util
 from dataclasses import replace
 from pathlib import Path
 
@@ -10,6 +11,7 @@ import yaml
 
 from toporlogy.configuration.analysis import read_analysis
 from toporlogy.configuration.analysis_reference import write_reference
+from toporlogy.configuration.registry import ConfigError
 from toporlogy.core.drawing import Outline, circle, ellipse, polygon, spline
 from toporlogy.execution.analyse import run_analysis
 from toporlogy.fem.mesh import (
@@ -296,6 +298,10 @@ def test_fu9_examples_and_their_pages():
     files = sorted((ROOT / "examples" / "analysis").glob("*.yaml"))
     assert len(files) >= 11
     for f in files:
+        if "type: step" in f.read_text(encoding="utf-8") and importlib.util.find_spec("gmsh") is None:
+            with pytest.raises(ConfigError, match="needs gmsh"):
+                read_analysis(f)
+            continue
         a = read_analysis(f)
         assert a.spec["limits"] or a.name.startswith("nafems"), f
     assert write_reference(ROOT / "examples" / "analysis" / "README.md", write=False)

@@ -665,9 +665,12 @@ class ElasticModel(OnMesh):
         fe = np.einsum("qa,fqi,fq,fq->fai", fg.N, -fg.normal, q * size / along, w).reshape(len(f), -1)
         load = assemble_vector(self.n, self.problem.facet_dofs(f), fe)
         side = load.reshape(-1, self.dim).sum(axis=0) - F
+        if np.linalg.norm(side) > size:
+            raise ModelError("a pin presses across its bore, and this force points more along the bore than across it")
         if np.linalg.norm(side) > 0.05 * size:
-            self.notes.append("bearing: the pressed half is not symmetric about the force; "
-                              f"{np.round(side, 6).tolist()} of the resultant point elsewhere")
+            self.warnings.append("bearing: a pin cannot press in the direction of this force alone, or the pressed "
+                                 f"half is not symmetric about it; {np.round(side, 6).tolist()} of the resultant "
+                                 "point elsewhere")
         self._put("bearing", case, load, F, f)
         return self
 

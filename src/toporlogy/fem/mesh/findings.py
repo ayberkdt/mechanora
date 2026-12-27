@@ -20,7 +20,7 @@ if TYPE_CHECKING:
     from toporlogy.fem.mesh.model import ElasticModel, ModelSolution
     from toporlogy.fem.mesh.part_history import HistorySolution, Path
 
-__all__ = ["Finding", "check_history", "check_mesh", "check_model", "check_solution"]
+__all__ = ["Finding", "check_history", "check_mesh", "check_model", "check_solution", "one_cell_walls"]
 
 _LINEAR = {"T3": "T6", "T4": "T10"}
 
@@ -62,7 +62,43 @@ def check_mesh(mesh: Mesh, most: int = 60_000) -> list[Finding]:
     if len(pairs):
         out.append(Finding("warning", "gap", f"{len(pairs)} pair(s) of nodes lie on each other without being one: "
                            "the body is open there, unless a connection closes it", _tuple(X[pairs[0, 0]])))
+    if mesh.element in ("T4", "T10"):
+        share, thinnest, place = one_cell_walls(mesh)
+        if share > 0.05:
+            stiff = mesh.element == "T4"
+            out.append(Finding("warning" if stiff else "note", "one_cell_wall", f"{100 * share:.0f} % of the surface "
+                               f"lies over a wall that is one cell thick, the thinnest {thinnest:.4g}; "
+                               + ("such a wall is much too stiff in bending" if stiff else
+                                  "stresses across it are rough values"), place))
     return out
+
+
+def one_cell_walls(mesh: Mesh) -> tuple[float, float, tuple[float, ...] | None]:
+    """(share of the surface, smallest thickness, its place) of the walls of a tetrahedral mesh that are one cell thick:
+    facets whose cell reaches with its fourth corner to a facet that looks the other way."""
+    facets = mesh.boundary_facets()
+    tri = mesh.facet_nodes(facets)[:, :3]
+    X = mesh.points
+    n = np.cross(X[tri[:, 1]] - X[tri[:, 0]], X[tri[:, 2]] - X[tri[:, 0]])
+    corners = mesh.cells[facets[:, 0], :4]
+    tip = corners[(corners[:, :, None] != tri[:, None, :]).all(axis=2)]
+    high = np.einsum("ij,ij->i", X[tip] - X[tri[:, 0]], n)
+    n = np.where(high[:, None] > 0.0, -1.0, 1.0) * n                                                     # outwards
+    area = np.linalg.norm(n, axis=1)
+    n = n / area[:, None]
+    order = np.argsort(tri.ravel(), kind="stable")
+    at, of = tri.ravel()[order], order // 3
+    first = np.searchsorted(at, tip)
+    many = np.searchsorted(at, tip, side="right") - first                                     # facets that meet there
+    here = np.repeat(np.arange(len(tip)), many)
+    there = of[np.repeat(first - np.cumsum(many) + many, many) + np.arange(int(many.sum()))]
+    thin = np.zeros(len(tip), bool)
+    thin[here[np.einsum("ij,ij->i", n[here], n[there]) < -0.5]] = True
+    if not thin.any():
+        return 0.0, float("inf"), None
+    t = np.where(thin, np.abs(high) / area, np.inf)
+    k = int(np.argmin(t))
+    return float(area[thin].sum() / area.sum()), float(t[k]), _tuple(X[tri[k]].mean(axis=0))
 
 
 def check_model(model: ElasticModel) -> list[Finding]:

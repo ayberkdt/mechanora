@@ -2486,6 +2486,13 @@
    "backend": "fatpack 1.3.0 (oracle)",
    "covers": "LP5: 400 durumlu bir kaydın hasarı bağımsız bir kodla",
    "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_cad_meshes.py",
+   "site": "needs_gmsh = [pytest.mark.gmsh, pytest.mark.skipif(importlib.util.find_spec(\"gmsh\") is None, reason=\"gmsh not installed\")]",
+   "backend": "gmsh (mesh extra)",
+   "covers": "CM1-CM9, CM11-CM13: STEP dosyalarından ve biçimlerden derecelendirilmiş dörtyüzlü ağlar",
+   "status_when_skipped": "NOT VERIFIED"
   }
  ]
 }

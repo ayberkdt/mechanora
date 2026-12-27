@@ -424,6 +424,9 @@ class Outcome:
             "mesh": {"element": mesh.element, "cells": mesh.n_cells, "nodes": len(mesh.used_nodes()),
                      "unknowns": m.n_total, "regions": list(mesh.regions)},
             "digests": self._digests(), "cases": {}, "results": [], "limits": [], "frequencies": []}
+        kernels = {p.solid.by for p in a.parts if p.solid is not None}
+        if kernels:
+            out["mesh"]["made by"] = ", ".join(sorted(kernels))
         if m.factor is not None:
             out["stiffness"] = {"at": a.spec["heat"]["state"] or "heat", "least": float(m.factor.min()),
                                 "most": float(m.factor.max())}
@@ -1157,6 +1160,14 @@ def check(file: str | Path, say: Callable[[str], None] = print) -> int:
     say(f"{a.name}: {mesh.n_cells} cells {mesh.element}, {mesh.n_nodes} nodes")
     say("faces and sets: " + (", ".join(sorted({*mesh.facet_sets, *mesh.node_sets})) or "none"))
     say("regions: " + (", ".join(mesh.regions) or "none"))
+    for part in a.parts:
+        if part.solid is not None:
+            say(f"solid {part.name or a.name}, by {part.solid.by}: " + ", ".join(
+                f"{k} with the volume {v:.6g}" for k, v in part.solid.bodies.items()))
+            names = {n: [k for k, v in part.names_of_faces.items() if n in v] for n in range(len(part.solid.faces) + 1)}
+            for face in part.solid.faces:
+                own = ", ".join(k for k in names[face.number] if k != face.name)
+                say(f"  {face}" + (f" = {own}" if own else ""))
     model = a.setup(mesh, dry=True)
     t = None if a.spec["heat"] is None else a.spec["heat"]["time"]
     if t is not None:

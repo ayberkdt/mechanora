@@ -23,6 +23,7 @@ A run writes a folder with `report.html` (the deformed part to turn and to point
 | [`strut.yaml`](strut.yaml) | slender strut with holes and a guided end: buckling factors, natural frequencies while the load acts, a limit on both | 2 142 T10 | passes; buckles at 3.6 times its load |
 | [`crooked_strut.yaml`](crooked_strut.yaml) | steel strut that is 1 mm crooked: a `history` with large displacements and yielding up to 1.5 times its load | 200 Q9 | passes |
 | [`inner_corner.yaml`](inner_corner.yaml) | angle bracket with an inner corner that was drawn sharp: a limit on the largest stress and one on the mean over a distance | 1438 T6 | the first limit cannot be judged |
+| [`cad_bracket.yaml`](cad_bracket.yaml) | aluminium bracket from a STEP file ([`cad_bracket.step`](cad_bracket.step)), meshed by gmsh with cells that are small where the refinement wants them | 11 600 T10 | passes |
 | [`rocker_arm.yaml`](rocker_arm.yaml) | steel arm with a steady and a repeated load, started and stopped every day: how many days its fillet lasts (`fatigue`, `life`) | 597 T6 | passes |
 | [`chilldown.yaml`](chilldown.yaml) | aluminium bracket on a pipe that is filled with liquid nitrogen: temperatures in time (`heat.time`) and the stresses after ten seconds, with all properties from the laws of the alloy's record | 508 T6 | passes |
 | [`clicker.yaml`](clicker.yaml) | flat arch of spring steel that clicks: its limit load, the load that is left behind it, its new shape (`beyond` in a `history`) | 826 T6 | passes |
@@ -49,8 +50,9 @@ A run writes a folder with `report.html` (the deformed part to turn and to point
 | `drawing` | **outline**, holes, inside, marks, region = part | plane part with a drawn outline, holes, regions inside and named points (`marks`) |
 | `extruded` | **outline**, holes, inside, marks, region = part, height, n = 1, layers, start | a drawing pushed up in z; the sides keep their names, the ends are `lower` and `upper`; `layers` with own heights and regions make steps |
 | `revolved` | **outline**, holes, inside, marks, region = part, angle = 360.0, n = 24 | a drawing in (radius, z) turned about z; the cuts are `start` and `end` |
-| `solid` | **shapes**, faces, bounds, sharp = 40.0 | shapes joined and cut in order, filled with tetrahedra of one size; `faces` names faces by shapes; edges sharper than `sharp` degrees are kept |
+| `solid` | **shapes**, faces, bounds, sharp = 40.0 | shapes joined and cut in order, filled with tetrahedra of one size, or with `mesh: {program: gmsh}` with cells whose size changes from place to place; `faces` names faces by shapes; edges sharper than `sharp` degrees are kept |
 | `file` | **path**, scale = 1.0, names | a mesh from gmsh (.msh), Abaqus or CalculiX (.inp); `names` renames its sets |
+| `step` | **path**, scale = 1.0, names | a solid of a CAD program (.step), meshed by gmsh (`pip install "toporlogy[mesh]"`). Its faces are `face1`, `face2`, …: `analyse FILE --check` lists them with their kind, size and centre, and `names: {bore: 15, holes: [11, 12]}` gives them names. Several bodies are the regions of the mesh |
 
 ### Outlines and holes
 
@@ -163,7 +165,7 @@ inside a drawing.
 
 | Section | Keys | |
 |---|---|---|
-| `mesh` | size, element, near, growth = 0.3, arc, layers = 2.0, min_angle = 28.0 | `size` of the cells; `element`: T3, T6, Q4, Q9 in the plane, T4, T10, H8 in space; `near: {side: size}`: finer there; `growth`: how fast cells become larger away from it; `arc`: largest angle of a cell on an arc in degrees; `layers` of cells through a thin wall; smallest angle of the triangles |
+| `mesh` | size, element, near, growth = 0.3, arc, layers = 2.0, min_angle = 28.0, program | `size` of the cells; `element`: T3, T6, Q4, Q9 in the plane, T4, T10, H8 in space; `near: {side: size}`: finer there; `growth`: how fast cells become larger away from it; `arc`: largest angle of a cell on an arc in degrees; `layers` of cells through a thin wall; smallest angle of the triangles; `program: gmsh` for solids of simple shapes |
 | `material` | E, nu, rho, alpha, yield, k, c, law, strength, fatigue, catalog, at, basis = A | Young's modulus, Poisson's ratio, density, thermal expansion, yield stress (only compared with the result, or where the `law` yields), conductivity `k`, specific heat `c`; several: `materials: {region: {…}}`. `k`, `c`, `alpha`, `E` and `yield` may depend on temperature: `{table: [[20 degC, 160 W/m/K], …]}`, straight between the pairs, or `{law: "@al_6061_t6.k"}` from a record; `k` may be one number for every axis. `catalog: al_6061_t6` takes them from a record with sources (`python -m toporlogy materials`), `at: 77 K` those that are known at that temperature, `basis: B` the B-basis strengths |
 | `strength` | tension, compression, basis | of a material: `tension` and `compression` where it fails, both positive; `basis` in words (tabulated minimum, mean of tests, …) is repeated in the report |
 | `life curve` | strength, life, k, range, cycles, amplitude, **mean**, ultimate, endurance, source | `material: {…, fatigue: {…}}`: the amplitude `strength` of a fully reversed stress is borne `life` cycles, `k` is the exponent of the line, `range` where it is known; or the measured points `cycles` and `amplitude`. `mean`: what a mean stress does, `goodman` or `gerber` with the `ultimate` strength, `swt` or `none`; `endurance`: an amplitude without damage as long as no cycle is above it |

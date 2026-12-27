@@ -30,9 +30,13 @@ SAYS: dict[str, dict[str, str]] = {
         "extruded": "a drawing pushed up in z; the sides keep their names, the ends are `lower` and `upper`; `layers` "
                     "with own heights and regions make steps",
         "revolved": "a drawing in (radius, z) turned about z; the cuts are `start` and `end`",
-        "solid": "shapes joined and cut in order, filled with tetrahedra of one size; `faces` names faces by shapes; "
-                 "edges sharper than `sharp` degrees are kept",
-        "file": "a mesh from gmsh (.msh), Abaqus or CalculiX (.inp); `names` renames its sets"},
+        "solid": "shapes joined and cut in order, filled with tetrahedra of one size, or with `mesh: {program: gmsh}` "
+                 "with cells whose size changes from place to place; `faces` names faces by shapes; edges sharper than "
+                 "`sharp` degrees are kept",
+        "file": "a mesh from gmsh (.msh), Abaqus or CalculiX (.inp); `names` renames its sets",
+        "step": "a solid of a CAD program (.step), meshed by gmsh (`pip install \"toporlogy[mesh]\"`). Its faces are "
+                "`face1`, `face2`, …: `analyse FILE --check` lists them with their kind, size and centre, and `names: "
+                "{bore: 15, holes: [11, 12]}` gives them names. Several bodies are the regions of the mesh"},
     "outline": {
         "polygon": "corners in order; `names` of the sides, `radii` of round corners, `corners` names the arcs",
         "rectangle": "sides `bottom right top left` if not named", "circle": "one side",
@@ -103,7 +107,7 @@ SAYS: dict[str, dict[str, str]] = {
         "mesh": "`size` of the cells; `element`: T3, T6, Q4, Q9 in the plane, T4, T10, H8 in space; "
                 "`near: {side: size}`: finer there; `growth`: how fast cells become larger away from it; `arc`: "
                 "largest angle of a cell on an arc in degrees; `layers` of cells through a thin wall; smallest angle "
-                "of the triangles",
+                "of the triangles; `program: gmsh` for solids of simple shapes",
         "material": "Young's modulus, Poisson's ratio, density, thermal expansion, yield stress (only compared with "
                     "the result, or where the `law` yields), conductivity `k`, specific heat `c`; several: "
                     "`materials: {region: {…}}`. `k`, `c`, `alpha`, `E` and `yield` may depend on temperature: "

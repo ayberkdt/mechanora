@@ -109,6 +109,7 @@ This module reads and checks the file (every error with its place) and builds me
 """
 from __future__ import annotations
 
+import re
 from collections.abc import Mapping
 from dataclasses import dataclass, field, replace
 from pathlib import Path
@@ -148,6 +149,7 @@ from toporlogy.core.material_data import ENGINEERING_MATERIALS, PROPERTY_UNITS
 from toporlogy.core.properties import PiecewiseLinear, PropertyFunction
 from toporlogy.core.viscoplastic import PhysicalJ2
 from toporlogy.fem.mechanisms import SolveResidualError
+from toporlogy.fem.mesh.cad import SHAPES, CadSolid, cad_mesh, cad_solid
 from toporlogy.fem.mesh.files import read_mesh, renamed
 from toporlogy.fem.mesh.heat_model import HeatModel, HeatSolution
 from toporlogy.fem.mesh.kernels import DegenerateElementError, InvertedElementError
@@ -155,7 +157,7 @@ from toporlogy.fem.mesh.mesh import Mesh, box, rectangle
 from toporlogy.fem.mesh.model import PLANES, Elastic, ElasticModel, ModelError, OnMesh, cut_open, interface_facets
 from toporlogy.fem.mesh.nonlinear_heat import CAPACITY_UNITS, CONDUCTIVITY_UNITS
 from toporlogy.fem.mesh.part_history import Beyond, Course, PartHistory
-from toporlogy.fem.mesh.planar import SizeField, TooManyCells, mesh_outline
+from toporlogy.fem.mesh.planar import MeshingError, SizeField, TooManyCells, mesh_outline
 from toporlogy.fem.mesh.sections import layer_of, points_through
 from toporlogy.fem.mesh.solid import SweepLayer, extrude, joined, revolve
 from toporlogy.fem.mesh.stuffing import tetrahedra
@@ -201,6 +203,15 @@ def _motions(value: Any, path: str) -> list[str] | str:
     return "all" if value == "all" else [Word(_MOTIONS)(v, path) for v in Words()(value, path)]
 
 
+def _face_numbers(value: Any, path: str) -> dict[str, list[int]]:
+    """Name → number of a face, or several."""
+    if not isinstance(value, Mapping) or not value:
+        raise ConfigError(f"expected a mapping name → number of a face or list of numbers, got {value!r}", path)
+    whole = Number(least=1, whole=True)
+    return {str(k): [int(whole(n, join(path, str(k)))) for n in (v if isinstance(v, list) else [v])]
+            for k, v in value.items()}
+
+
 _MODULUS, _MODULI = _p("kappa", ..., POSITIVE, _P), Numbers(None, POSITIVE)
 TABLES: dict[str, dict[str, dict[str, Param]]] = {
     "part": {
@@ -215,6 +226,7 @@ TABLES: dict[str, dict[str, dict[str, Param]]] = {
         "solid": _table(_p("shapes"), _p("faces", None, Table(None, "shape")),
                         _p("bounds", None, Rows(Numbers(3), 2), _L), _p("sharp", 40.0, Number(above=0.0, below=180.0))),
         "file": _table(_p("path", ..., _TEXT), _p("scale", 1.0, POSITIVE), _p("names", None, Table(_TEXT, "new name"))),
+        "step": _table(_p("path", ..., _TEXT), _p("scale", 1.0, POSITIVE), _p("names", None, _face_numbers)),
     },
     "support": {
         "fixed": _table(_p("where"), _p("components", "all", axis_letters), _p("name", None, _TEXT)),
@@ -279,7 +291,8 @@ _SOURCE = _table(_p("value", None, _ANY, "power/length^3"), _p("field", None, _T
 _MESH = _table(_p("size", None, POSITIVE, _L), _p("element", None, _TEXT),
                _p("near", None, Table(POSITIVE, "size"), _L),
                _p("growth", 0.3, POSITIVE), _p("arc", None, Number(least=0.5, most=120.0)),
-               _p("layers", 2.0, Number(least=0.0, most=100.0)), _p("min_angle", 28.0, Number(least=0.0, most=33.0)))
+               _p("layers", 2.0, Number(least=0.0, most=100.0)), _p("min_angle", 28.0, Number(least=0.0, most=33.0)),
+               _p("program", None, Word(("own", "gmsh"))))
 _MATERIAL = _table(_p("E", None, OfTemperature(), _P), _p("nu", None, Number(above=-1.0, below=0.5)),
                    _p("rho", 0.0, _NOT_NEGATIVE, "mass/length^3"),
                    _p("alpha", 0.0, OfTemperature(_ANY), "1/temperature"),
@@ -380,6 +393,11 @@ class _Part:
     shape: Any = None
     faces: dict[str, Any] = field(default_factory=dict)
     file: Mesh | None = None
+    source: Any = None                                                     # for gmsh: a STEP file or shapes
+    factor: float = 1.0                                                    # length of one unit of its kernel
+    solid: CadSolid | None = None
+    last: Mesh | None = None                                               # the one before, for sizes by place
+    found: dict[str, list[int]] = field(default_factory=dict)              # numbers of the faces on named shapes
 
     @property
     def fixed(self) -> bool:
@@ -389,7 +407,7 @@ class _Part:
     @property
     def free(self) -> bool:
         """Cells of one size only."""
-        return self.spec["type"] == "solid"
+        return self.spec["type"] == "solid" and self.source is None
 
     @property
     def path(self) -> str:
@@ -408,6 +426,8 @@ class _Part:
         s, element, h = self.spec, self.mesh["element"], size or self.mesh["size"]
         if self.file is not None:
             return 0.0
+        if self.solid is not None:
+            return 8.5 * sum(self.solid.bodies.values()) / h ** 3
         if s["type"] in ("rectangle", "box"):
             return float(np.prod(s["cells"]))
         if self.shape is not None:
@@ -440,6 +460,8 @@ class _Part:
             h: Any = lambda X: np.minimum(size(X), own)
         else:
             h = min(float(size), own)
+        if self.source is not None:
+            return self._by_gmsh(h, size if isinstance(size, SizeField) else None, most)
         if kind == "solid":
             if self.expected_cells(h) > 1.5 * most:                                              # it is an estimate
                 raise TooManyCells(most, "larger cells help")
@@ -457,6 +479,54 @@ class _Part:
             return extrude(flat, [SweepLayer(v["height"], v["n"], None if v["regions"] is None else
                                              tuple(v["regions"])) for v in s["layers"]], start=s["start"])
         return extrude(flat, s["height"], s["n"], s["start"])
+
+
+    def _by_gmsh(self, h: Any, sizes: SizeField | None, most: float) -> Mesh:
+        """Tetrahedra by gmsh, with the names of the file on the faces."""
+        m = self.mesh
+        if sizes is None and self.expected_cells(h) > 1.5 * most:
+            raise TooManyCells(most, "larger cells help")
+
+        def make(near: dict[tuple[int, ...], float], size: Any) -> Mesh:
+            wished = None if sizes is None or self.last is None else size
+            mesh, self.solid = cad_mesh(self.source, m["size"] if sizes is not None else h, m["element"],
+                                        factor=self.factor, near=near, growth=m["growth"], arc=m["arc"] or 30.0,
+                                        sizes=wished, last=self.last, most=most)
+            return mesh
+        near = m["near"] or {}
+        if self.faces and near and self.last is None:                        # which numbers have the faces of a shape?
+            self.last = make({}, h)
+            self._named(self.last)
+        numbers = self.names_of_faces
+        lost = [k for k in near if k not in numbers]
+        if lost:
+            raise MeshingError(f"mesh.near: there is no face {lost[0]!r}{suggest(str(lost[0]), list(numbers))}")
+        self.last = make({tuple(numbers[k]): v for k, v in near.items()}, h)
+        return self._named(self.last)
+
+    @property
+    def names_of_faces(self) -> dict[str, list[int]]:
+        """Numbers of the faces of a CAD solid by name."""
+        assert self.solid is not None
+        return {f.name: [f.number] for f in self.solid.faces} | (self.spec.get("names") or {}) | self.found
+
+    def _named(self, mesh: Mesh) -> Mesh:
+        """The mesh with the names of the file: of numbers of faces, or of the faces that lie on a shape."""
+        sets = dict(mesh.facet_sets)
+        for name, numbers in (self.spec.get("names") or {}).items():
+            sets[name] = np.concatenate([mesh.facet_sets[f"face{n}"] for n in numbers])
+        for name, shape in self.faces.items():
+            own = []
+            for f in self.solid.faces if self.solid is not None else ():
+                P = mesh.points[mesh.facet_nodes(mesh.facet_sets[f.name])[:, :3]].reshape(-1, 3)
+                if np.abs(shape.sdf(P)).max() <= 1e-5 * float(np.ptp(mesh.points, axis=0).max()):
+                    own.append(f.number)
+            if not own:
+                raise MeshingError(f"no face of the solid lies on {name!r}")
+            self.found[name] = own
+            sets[name] = np.concatenate([mesh.facet_sets[f"face{n}"] for n in own])
+        return replace(mesh, facet_sets=sets, node_sets={**mesh.node_sets, **{
+            k: np.unique(mesh.facet_nodes(v)) for k, v in sets.items() if k not in mesh.node_sets}})
 
 
 @dataclass
@@ -1036,7 +1106,8 @@ def _prepare(p: _Part, path: str, folder: Path, errors: list[tuple[str, str]], c
     s, m = p.spec, p.mesh
     kind = s["type"]
     flat = kind in ("rectangle", "drawing")
-    allowed = ("T3", "T6", "Q4", "Q9") if flat else ("T4", "T10") if kind == "solid" else ("T4", "T10", "H8")
+    allowed = ("T3", "T6", "Q4", "Q9") if flat else ("T4", "T10") if kind in ("solid", "step") else (
+        "T4", "T10", "H8")
     if kind == "file":
         where = Path(s["path"])
         where = where if where.is_absolute() else folder / where
@@ -1054,6 +1125,12 @@ def _prepare(p: _Part, path: str, folder: Path, errors: list[tuple[str, str]], c
         return
     if m["size"] is None and not any(at.endswith("mesh.size") for at, _ in errors):
         errors.append(("mesh.size", "is missing: the length of the cells"))
+    if m["program"] is not None and kind not in ("solid", "step") or m["program"] == "own" and kind == "step":
+        errors.append(("mesh.program", "a STEP file is read by gmsh" if kind == "step" else
+                       f"is for parts of the type solid; {kind} has a mesher of its own"))
+    if kind == "step":
+        _read_step(p, path, folder, errors)
+        return
     if kind == "solid":
         before = len(errors)
         shapes = _shapes(s["shapes"], join(path, "shapes"), errors)
@@ -1071,6 +1148,10 @@ def _prepare(p: _Part, path: str, folder: Path, errors: list[tuple[str, str]], c
             got = _shapes([v], f"{path}.faces.{name}", errors)
             if got and len(errors) == before:
                 p.faces[str(name)] = REGISTRY.build("shape", got[0], context, f"{path}.faces.{name}")
+        if m["program"] == "gmsh":
+            _for_gmsh(p, shapes, path, errors)
+        elif m["near"] and not p.name:
+            errors.append(("mesh.near", "the cells of a free solid have one size; with program: gmsh they need not"))
         return
     p.outline = read_outline(s, path, errors)
     if kind == "extruded":
@@ -1080,6 +1161,50 @@ def _prepare(p: _Part, path: str, folder: Path, errors: list[tuple[str, str]], c
             errors.append((join(path, "layers"), "is an empty list"))
         elif s["layers"] is not None:
             s["layers"] = [read_mapping(v, _LAYER, f"{path}.layers.{i}", errors) for i, v in enumerate(s["layers"])]
+
+
+def _read_step(p: _Part, path: str, folder: Path, errors: list[tuple[str, str]]) -> None:
+    """The faces and bodies of a STEP file. Its millimetres become the unit of the analysis file."""
+    s, where = p.spec, Path(p.spec["path"])
+    p.source = where if where.is_absolute() else folder / where
+    p.factor = s["scale"] * (1.0 if units_module.active() is None else POSITIVE.of(_L)("1 mm", path))
+    try:
+        p.solid = cad_solid(p.source, p.factor)
+    except ValueError as e:
+        errors.append((join(path, "path"), str(e)))
+        return
+    n = len(p.solid.faces)
+    for name, numbers in (s["names"] or {}).items():
+        at = join(path, f"names.{name}")
+        errors += [(at, f"there is no face {k}; the solid has {n}, and analyse FILE --check lists them")
+                   for k in numbers if k > n]
+        if re.fullmatch(r"face\d+", name):
+            errors.append((at, "is a name that the faces have already"))
+    known = {f.name for f in p.solid.faces} | set(s["names"] or {})
+    errors += [(f"mesh.near.{k}", f"there is no face {k!r}{suggest(str(k), sorted(known))}")
+               for k in p.mesh["near"] or {} if k not in known]
+
+
+def _for_gmsh(p: _Part, shapes: list[dict[str, Any]], path: str, errors: list[tuple[str, str]]) -> None:
+    """The shapes of a solid in the words of the kernel."""
+    out = []
+    for i, v in enumerate(shapes):
+        if v["type"] not in SHAPES:
+            errors.append((f"{path}.shapes.{i}", f"gmsh is asked to build {', '.join(SHAPES)} only; without "
+                           f"mesh.program this library makes the mesh, also of {v['type']}"))
+            continue
+        values = {k: x for k, x in v.items() if k not in ("type", "op")}
+        if v["type"] == "torus" and isinstance(values["axis"], str):
+            values["axis"] = np.eye(3)["xyz".index(values["axis"])].tolist()
+        out.append({"kind": v["type"], "op": v["op"], "values": values})
+    if len(out) < len(shapes):
+        return
+    lo, hi = (np.asarray(b, float) for b in p.shape.bbox())
+    p.source, p.factor = out, float(np.max(hi - lo)) / 100.0
+    try:
+        p.solid = cad_solid(out, p.factor)
+    except ValueError as e:
+        errors.append((join(path, "shapes"), str(e)))
 
 
 def _shapes(specs: Any, path: str, errors: list[tuple[str, str]]) -> list[dict[str, Any]]:
