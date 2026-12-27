@@ -210,6 +210,11 @@ REFERENCES: tuple[Reference, ...] = (
               "SIAM Journal on Scientific Computing 34(4), B421-B446", doi="10.1137/110848190",
               note="change of basis for quadratic triangles, whose corner functions have the integral zero; from "
                    "memory, not looked up; the value 1/5 of the parameter is the usual one there", read="not read"),
+    Reference("alart_curnier_1991", "P. Alart, A. Curnier", 1991,
+              "A mixed formulation for frictional contact problems prone to Newton like solution methods",
+              "Computer Methods in Applied Mechanics and Engineering 92(3), 353-375",
+              doi="10.1016/0045-7825(91)90022-X",
+              note="contact and friction as one equation of an augmented force; from memory", read="not read"),
     Reference("timoshenko_1925", "S. Timoshenko", 1925, "Analysis of bi-metal thermostats",
               "Journal of the Optical Society of America 11(3), 233-255", doi="10.1364/JOSA.11.000233",
               note="curvature of a strip of two metals; formula from memory", read="not read"),

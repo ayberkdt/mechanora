@@ -104,6 +104,7 @@ from toporlogy.fem.mesh.stability import (
     vibrating,
     yielded_before,
 )
+from toporlogy.fem.mesh.touching import ContactSolution
 from toporlogy.fem.modal_analysis import modal_analysis, structural_model
 from toporlogy.optimization.strength import Criterion
 from toporlogy.solvers.amg import IterationError
@@ -111,6 +112,7 @@ from toporlogy.solvers.amg import IterationError
 __all__ = ["LINE_PARTS", "Outcome", "analyse", "check", "describe", "failure_index", "history_rows", "line_measure",
            "rests_on", "run_analysis", "stress_measure"]
 
+_JUDGED = {"upper": "largest pressure", "closed": "share that touches", "friction_used": "share of the friction used"}
 _COUNTED = 60_000                                      # unknowns; the modes of larger models are not counted
 _FELL = 0.99                                       # of a largest force; less than that is a fall and no wobble
 _TAKEN = 0.2                                      # share of the given stresses that is worth a word if it was lost
@@ -518,7 +520,10 @@ class Outcome:
         largest: dict[str, tuple[float, Any]] = {}
         second: dict[str, SecondOrder] = {}
         if s is not None:
-            if self.history is None and s.info.get("method") == "direct":
+            if isinstance(s, ContactSolution):
+                out["contacts"] = {case: {k: v.told() for k, v in s.touch[case].items()} for case in s.names}
+                findings += self._contact_findings(s)
+            elif self.history is None and s.info.get("method") == "direct":
                 second = {case: second_order(s, case) for case in s.names}
             out["solver"] = {k: v for k, v in s.info.items() if k not in ("report", "solve")}
             if s.info.get("solve") is not None:
@@ -818,6 +823,8 @@ class Outcome:
 
     def _result(self, q: Mapping[str, Any]) -> dict[str, Any]:
         s, kind = self.solution, q["kind"]
+        if kind in ("contact", "bolt"):
+            return self._connection(q)
         place = "" if q.get("where") is None else f" at {place_text(q['where'])}"
         if kind == "temperature":
             nodes, X = self._nodes(q), self.model.mesh.points
@@ -863,6 +870,77 @@ class Outcome:
                 value, at = self._take(v, x, q["take"])
                 out["cases"][case] = {"value": value, "at": at}
         return out
+
+    def _connection(self, q: Mapping[str, Any]) -> dict[str, Any]:
+        """What a contact or a bolt carries in every case, with the names of the parts."""
+        s, kind = self.solution, q["kind"]
+        assert s is not None
+        out: dict[str, Any] = {"kind": kind, "name": q.get("name") or f"{kind} {q[kind]}", "cases": {}}
+        for case in s.names:
+            told: Mapping[str, Any] = s.bolt(q["bolt"], case) if kind == "bolt" else {}
+            keys: tuple[str, ...] = ("tension", "shear", "bending", "shortening")
+            if isinstance(s, ContactSolution) and kind == "contact":
+                told, keys = s.touch[case][q["contact"]].told(), ("normal force", "friction", "largest pressure",
+                                                                  "closed", "largest gap", "friction used")
+            out["cases"][case] = {"value": [float(told[k]) for k in keys], "parts": list(keys), "at": told.get("at")}
+        return out
+
+    def _connection_limit(self, q: Mapping[str, Any], out: Mapping[str, Any]) -> dict[str, Any]:
+        """The worst case of a contact or a bolt against its limit."""
+        s, kind = self.solution, q["kind"]
+        assert s is not None
+        asked = [c for c in q.get("cases") or self._judged() if c in s.names]
+        told: dict[str, Any] = {"what": f"{kind} {q[kind]}", "value": None, "limit": None, "safety": q["safety"],
+                                "uncertainty": 0.0, "reserve": None, "verdict": "UNVERIFIED",
+                                "case": ", ".join(q.get("cases") or []), "at": None, "why": ""}
+        if not asked:
+            return told
+        rows = []
+        for case in asked:
+            unsure = float(out["cases"][case]["energy error"])
+            if kind == "bolt":
+                b = s.bolt(q["bolt"], case)
+                N, V = max(b["tension"], 0.0) / q["tension"], b["shear"] / q["shear"] if q["shear"] else 0.0
+                rows.append((_reserve(N, V), case, _index(N, V), unsure, None))
+                continue
+            assert isinstance(s, ContactSolution)
+            t = s.touch[case][q["contact"]].told()
+            if q["upper"] is not None:
+                rows.append((q["upper"] / max(t["largest pressure"], 1e-300), case, t["largest pressure"], unsure,
+                             t["at"]))
+            elif q["closed"] is not None:
+                rows.append((t["closed"] / q["closed"], case, t["closed"], unsure, None))
+            else:
+                rows.append((q["friction_used"] / max(t["friction used"], 1e-300), case, t["friction used"], unsure,
+                             None))
+        reserve, case, value, unsure, at = min(rows, key=lambda r: r[0])
+        if kind == "bolt":
+            told |= {"what": f"bolt {q['bolt']}, tension and shear together", "limit": 1.0}
+        else:
+            key = next(k for k in ("upper", "closed", "friction_used") if q[k] is not None)
+            told |= {"what": f"{_JUDGED[key]} of {q['contact']}", "limit": q[key]}
+        r = reserve / q["safety"]
+        told |= {"value": value, "uncertainty": unsure, "reserve": r if np.isfinite(r) and r < 1e6 else None,
+                 "case": case, "at": at,
+                 "verdict": "PASS" if r * (1.0 - unsure) >= 1.0 else "FAIL" if r * (1.0 + unsure) < 1.0 else
+                 "UNVERIFIED"}
+        return told
+
+    @staticmethod
+    def _contact_findings(s: ContactSolution) -> list[Finding]:
+        found = [Finding("warning", "no_state", f"case {k!r} has no state at rest alone: {v}. It is left out")
+                 for k, v in s.info["without a state"].items()]
+        for case in s.names:
+            for name, c in s.touch[case].items():
+                far = float(np.linalg.norm(c.slip[c.status != 0], axis=1).max(initial=0.0))
+                size = float(np.sqrt(np.median(c.area))) if s.model.dim == 3 else float(np.median(c.area))
+                if far > 0.5 * size:
+                    found.append(Finding("warning", "slides_far", f"case {case!r}: {name} slides by {far:.3g}, more "
+                                         "than half a cell; its faces keep the partners that they have at the start, "
+                                         "so this is a rough answer"))
+                if not c.press.any():
+                    found.append(Finding("note", "apart", f"case {case!r}: the faces of {name} do not touch"))
+        return found
 
     def _through(self, q: Mapping[str, Any]) -> dict[str, Any]:
         """Forces in a cut, or the parts of the stress along a line, with their names."""
@@ -985,6 +1063,8 @@ class Outcome:
             return self._temperature_limit(q, out["heat"])
         if kind == "response":
             return self._response_limit(q, out)
+        if kind in ("contact", "bolt"):
+            return self._connection_limit(q, out)
         if kind == "buckling":
             b = next(v for v in out["buckling"] if v["case"] == q["buckling"])
             name = f"buckling factor of {q['buckling']}" + (f" with {b['held']} held" if b["held"] else "")
@@ -1160,6 +1240,11 @@ class Outcome:
                 count = np.maximum(np.bincount(r.mesh.cells.ravel(), minlength=n), 1)
                 point[f"{case} von Mises"] = np.bincount(r.mesh.cells.ravel(), vm.ravel(), n) / count
                 cell[f"{case} energy error"] = self._error(case, r).cells
+                touch = self.solution.touch[case] if isinstance(self.solution, ContactSolution) else {}
+                for name, t in touch.items():
+                    at_nodes = np.zeros(n)
+                    at_nodes[t.nodes] = t.pressure
+                    point[f"{case} pressure of {name}"] = at_nodes
                 own, dV = self.solution.full_stress(case), self.model.problem.geom.dV
                 cell[f"{case} stress of the cell"] = np.einsum("eqk,eq->ek", own, dV) / dV.sum(axis=1)[:, None]
                 if self.history is not None and self.history.state(case).plastic is not None:
@@ -1227,6 +1312,22 @@ class Outcome:
             if p is not None:
                 out[f"plastic strain {case}"] = p
         return out
+
+
+def _index(N: float, V: float) -> float:
+    """Tension and shear of a shank in the shear plane together, over what it bears alone (NASA-STD-5020B, 4.4)."""
+    return float(V ** 2.5 + N ** 1.5)
+
+
+def _reserve(N: float, V: float) -> float:
+    """How many times both can grow until the index is 1."""
+    if not N > 0.0 and not V > 0.0:
+        return float("inf")
+    lo, hi = 0.0, 1.0 / max(N, V) * 1.0000001
+    for _ in range(60):
+        mid = 0.5 * (lo + hi)
+        lo, hi = (mid, hi) if _index(mid * N, mid * V) < 1.0 else (lo, mid)
+    return lo
 
 
 def made_by() -> dict[str, Any]:
@@ -1578,6 +1679,11 @@ def describe(r: Mapping[str, Any]) -> list[str]:
         out.append(f"life under {t['name']}: {much} at {', '.join(f'{v:.4g}' for v in t['at'])}, {t['kind']} stress"
                    + ("" if top is None or not top["share"] > 0.0 else f"; {100 * top['share']:.0f} % of the damage by "
                       f"cycles of +-{top['amplitude']:.4g} around {top['mean']:.4g}"))
+    for case, pairs in r.get("contacts", {}).items():
+        for name, t in pairs.items():
+            rub = f", {100 * t['friction used']:.0f} % of the friction used" if t["friction used"] else ""
+            out.append(f"{name} [{case}]: presses with {t['normal force']:.5g}{force}, {100 * t['closed']:.0f} % "
+                       f"touches, largest pressure {t['largest pressure']:.5g}{rub}")
     for q in r["results"]:
         for case, v in q["cases"].items():
             value = v["value"]

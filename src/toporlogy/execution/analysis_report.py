@@ -447,6 +447,21 @@ def _results(r: Mapping[str, Any]) -> str:
     return _card("Results asked for", _table(["result", "case", "value", "place"], rows, (2,))) if rows else ""
 
 
+def _contacts(r: Mapping[str, Any]) -> str:
+    """What passes between faces that touch, case by case."""
+    if "contacts" not in r:
+        return ""
+    rows = [[_e(case), _e(name), _n(t["normal force"]), _n(t["friction"]),
+             f"{100 * t['friction used']:.0f} %" if t["friction used"] else "–", f"{100 * t['closed']:.0f} %",
+             _n(t["largest pressure"]), _at(t["at"]), _n(t["largest gap"]), _n(t["largest slip"])]
+            for case, pairs in r["contacts"].items() for name, t in pairs.items()]
+    return _card("Contact", _table(["case", "faces", "presses with", "friction", "of what it can", "touches", "largest "
+                                    "pressure", "place", "largest gap", "slip"], rows, (2, 3, 4, 5, 6, 8, 9))
+                 + "<p class=dim>Every case and every combination is calculated for itself, the cases of a combination "
+                   "one after the other in the order of the file: what friction holds depends on the order, and the "
+                   "results of contact do not add up. Pressures are means over the cells around a node.</p>")
+
+
 def _refinement(r: Mapping[str, Any]) -> str:
     if "refinement" not in r:
         return ""
@@ -831,7 +846,7 @@ def write_analysis_report(path: str | Path, o: Outcome) -> Path:
         body.append(_card(f"Natural frequencies{under}", _table(
             ["mode", "frequency", "estimated error", *(f"mass along {k}" for k in axes)], rows,
             tuple(range(3 + len(axes)))) + f"<p class=dim>{note}</p>"))
-    body += [_response(q) for q in r.get("response", ())]
+    body += [_contacts(r), *(_response(q) for q in r.get("response", ()))]
     body += [_buckling(b) for b in r["buckling"]]
     body += [_results(r), _reactions(r), _refinement(r), _findings(r), _assumed(r), _model(o), _records(r),
              _evidence(r)]

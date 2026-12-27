@@ -560,7 +560,6 @@ def test_nh12_refusals():
             (lambda: PartHistory(plain(material=soft), rubber(0.5)[0], large=True), "the law has E"),
             (lambda: PartHistory(plain(plane="axisymmetric"), large=True), "body of revolution"),
             (lambda: PartHistory(plain(cube).remote("p", "top"), large=True), "reference point 'p' holds for small rotations"),
-            (lambda: PartHistory(plain().temperature(5.0), large=True), "thermal expansion"),
             (lambda: PartHistory(plain().spin(5.0), large=True), "moves outwards"),
             (lambda: PartHistory(ElasticModel(round_, STEEL).roller("left").pressure("right", 1.0), large=True), "roller on a curved face"),
             (lambda: PartHistory(plain(material=Elastic(D=np.eye(3))), large=True), "how the thickness changes"),
@@ -675,7 +674,6 @@ def test_nh13_wrong_files():
             ({"material.law": {"type": "chaboche", "C": [1e4], "gamma": [100]}, "history.large": True}, "material.law", "small strains"),
             ({"material.law": {"type": "j2", "saturation": 300}}, "material.law", "belong together"), ({"material.law": {"type": "barlat"}}, "material.law.type", "unknown law"),
             ({"history.large": True}, "results.4", "not supported with history.large"), ({"history.large": True, "plane": "axisymmetric", "thickness": None}, "plane", "does not go"),
-            ({"history.large": True, "loads.up": [{"type": "temperature", "change": 5}]}, "loads.up.0", "does not go"),
             ({"history.large": True, "points": {"p": {"where": "right"}}}, "points.p", "small rotations"),
             ({"material.law": None}, "limits.0", "needs a section history and a law that yields")):
         bad = raw

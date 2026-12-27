@@ -150,6 +150,14 @@ ASSUMPTIONS: Mapping[str, Assumption] = _register(
      "Faces that do not touch at the start do not touch later, and what is tied stays together.", "condition",
      "A gap that closes carries load, a joint that opens does not; the linear solution knows neither."),
     # ---------------------------------------------------------------- shape
+    ("coulomb_friction",
+     "Friction has one coefficient, the same at rest and in motion, and does not wear.", "hypothesis",
+     "Coefficients scatter by tens of percent with the finish, the grease and the number of cycles; what holds by "
+     "friction holds as well as the coefficient is known."),
+    ("torque_makes_the_force",
+     "The force in a bolt is its torque over the nut factor and the diameter.", "hypothesis",
+     "With the same torque the force scatters by a quarter to a third; a joint that must stay closed, or a bolt near "
+     "its yield load, needs both ends of that range."),
     ("perfect_shape",
      "The part has exactly the shape of the drawing, and the loads act exactly where the file puts them.",
      "idealization",
@@ -438,7 +446,8 @@ ASSUMPTIONS: Mapping[str, Assumption] = _register(
 )
 
 OF_AN_ANALYSIS = ("small_displacements", "linear_elastic", "dead_loads", "quasi_static", "linear_vibration",
-                  "one_damping_for_all_modes", "supports_move_alike", "rigid_supports",
+                  "one_damping_for_all_modes", "supports_move_alike", "coulomb_friction",
+                  "torque_makes_the_force", "rigid_supports",
                   "stress_free_start", "no_new_contact", "plane_state", "perfect_shape", "straight_before_it_buckles",
                   "isotropic_stiffness", "constant_properties", "free_faces_at_the_corner",
                   "one_material_within_the_distance", "isotropic_hardening", "small_strains", "steady_heat",

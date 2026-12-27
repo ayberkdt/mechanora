@@ -165,6 +165,7 @@ from toporlogy.configuration.values import (
     misfits,
 )
 from toporlogy.core import drawing as dr
+from toporlogy.core.bolted_joint import torque_preload
 from toporlogy.core.cyclic_plasticity import Chaboche, Hill48, hill48_from_ratios, hill48_from_yields, hill_axes
 from toporlogy.core.digest import digest
 from toporlogy.core.finite_plasticity import FiniteJ2Hencky
@@ -286,8 +287,16 @@ TABLES: dict[str, dict[str, dict[str, Param]]] = {
         "tie": _table(_p("from"), _p("to"), _p("tol", None, POSITIVE, _L),
                       _p("method", "mortar", Word(("mortar", "nodes")))),
         "cyclic": _table(_p("low"), _p("high"), _p("degrees", ..., _ANY), _p("axis", "z", DIRECTION)),
-        "bolt": _table(_p("name", ..., _TEXT), _p("between", ..., Words(2)), _p("force", None, _ANY, "force"),
-                       _p("shortening", None, _ANY, _L), _p("case", None, _TEXT)),
+        "contact": _table(_p("from"), _p("to"), _p("name", None, _TEXT),
+                          _p("friction", 0.0, Number(least=0.0, most=2.0)), _p("gap", 0.0, _ANY, _L),
+                          _p("within", None, POSITIVE, _L)),
+        "bolt": _table(_p("name", ..., _TEXT), _p("between", None, Words(2)), _p("cut", None, _TEXT),
+                       _p("force", None, _ANY, "force"),
+                       _p("shortening", None, _ANY, _L), _p("case", None, _TEXT),
+                       _p("torque", None, POSITIVE, "force*length"), _p("diameter", None, POSITIVE, _L),
+                       _p("nut_factor", None, Number(above=0.0, most=1.0))),
+        "joint": _table(_p("points", ..., Words(2)), _p("free", [], _motions)),
+        "spring": _table(_p("points", ..., Words(2)), _p("stiffness", ..., Table(POSITIVE, "stiffness"))),
     },
     "load": {
         "pressure": _table(_p("where"), _p("value", None, _ANY, _P), _p("field", None, _TEXT)),
@@ -415,6 +424,10 @@ LIMITS = {
                     _p("cases", None, _CASES)),
     "joint": _table(_p("joint", ..., Word(JOINTS)), _p("between", ..., Words(2)), _p("upper", ..., POSITIVE, _P),
                     _p("safety", 1.0, POSITIVE), _p("average", None, POSITIVE, _L), _p("cases", None, _CASES)),
+    "contact": _table(_p("contact", ..., _TEXT), _p("upper", None, POSITIVE, _P), _p("closed", None, _SHARE),
+                      _p("friction_used", None, _SHARE), _p("safety", 1.0, POSITIVE), _p("cases", None, _CASES)),
+    "bolt": _table(_p("bolt", ..., _TEXT), _p("tension", ..., POSITIVE, "force"), _p("shear", None, POSITIVE, "force"),
+                   _p("safety", 1.0, POSITIVE), _p("cases", None, _CASES)),
     "line": _table(_p("line", ..., _LINE, _L), _p("stress", "von_mises", Word(LINE_STRESSES)),
                    _p("take", "linear", Word(("membrane", "linear"))), _p("upper", ..., POSITIVE, _P),
                    _p("safety", 1.0, POSITIVE), _p("cases", None, _CASES)),
@@ -439,6 +452,8 @@ RESULTS = {
     "joint": _table(_p("joint", ..., Word(JOINTS)), _p("between", ..., Words(2)), _p("average", None, POSITIVE, _L),
                     _p("name", None, _TEXT)),
     "crack": _table(_p("crack", ..., _TEXT), _p("name", None, _TEXT)),
+    "contact": _table(_p("contact", ..., _TEXT), _p("name", None, _TEXT)),
+    "bolt": _table(_p("bolt", ..., _TEXT), _p("name", None, _TEXT)),
 }
 SECTIONS = {"mesh": _MESH, "material": _MATERIAL, "strength": _STRENGTH, "life curve": LIFE_CURVE,
             "fatigue": PROGRAMME, "block": BLOCK, "points": _POINT, "heat": _HEAT,
@@ -717,9 +732,13 @@ class Analysis:
         assert whole is not None
         for i, c in enumerate(self.spec["connections"]):
             if c["type"] == "bolt":
-                a, b = c["between"]
                 try:
-                    whole = cut_open(whole, interface_facets(whole, a, b), c["name"])
+                    if c["cut"] is None:
+                        whole = cut_open(whole, interface_facets(whole, *c["between"]), c["name"])
+                    elif c["cut"] not in whole.facet_sets:
+                        raise ModelError(f"no line or face {c['cut']!r}{suggest(c['cut'], list(whole.facet_sets))}")
+                    else:
+                        whole = open_crack(whole, whole.facet_sets[c["cut"]], c["name"], below=True)
                 except ValueError as e:
                     raise MeshProblem(str(e), f"connections.{i}") from e
         for name, k in self.spec["cracks"].items():
@@ -818,8 +837,16 @@ class Analysis:
                     m.tie(select(m, c["from"], True), select(m, c["to"], True), tol=c["tol"], method=c["method"])
                 elif c["type"] == "cyclic":
                     m.cyclic(select(m, c["low"], True), select(m, c["high"], True), c["degrees"], c["axis"])
+                elif c["type"] == "contact":
+                    m.contact(select(m, c["from"], True), select(m, c["to"], True), c["friction"], c["gap"],
+                              c["within"], c["name"])
+                elif c["type"] == "joint":
+                    m.joint(c["points"][0], c["points"][1], c["free"])
+                elif c["type"] == "spring":
+                    m.spring_between(c["points"][0], c["points"][1], c["stiffness"])
                 else:
-                    m.pretension(c["name"], c["force"], c["shortening"],
+                    m.pretension(c["name"], torque_preload(c["torque"], c["diameter"], c["nut_factor"])
+                                 if c["torque"] is not None else c["force"], c["shortening"],
                                  case=c["case"] or next(iter(s["loads"]), "load"))
             for case, loads in s["loads"].items():
                 for i, q in enumerate(loads):
@@ -1617,7 +1644,7 @@ def _rest(raw: Mapping[str, Any], a: Analysis, errors: list[tuple[str, str]], co
         return spec
 
     def places(spec: dict[str, Any], path: str) -> dict[str, Any]:
-        for k in ("where", "to", "low", "high") + (("from",) if spec.get("type") == "tie" else ()):
+        for k in ("where", "to", "low", "high") + (("from",) if spec.get("type") in ("tie", "contact") else ()):
             if k in spec and (spec[k] is not None or k != "where" or "kind" not in spec):
                 spec[k] = _place(spec[k], dim, join(path, k), errors, context)
         return spec
@@ -1660,6 +1687,7 @@ def _rest(raw: Mapping[str, Any], a: Analysis, errors: list[tuple[str, str]], co
                 q.get("value") and q.get("components") else 1
             if n > 1 and len(q["value"]) not in (1, n):
                 errors.append((f"loads.{case}.{i}.value", f"needs one number or {n}, got {len(q['value'])}"))
+    errors += _connections(out)
     bolts = [c for c in out["connections"] if c.get("type") == "bolt"]
     for c in bolts:
         if c.get("case") and c["case"] not in out["loads"]:
@@ -1707,6 +1735,15 @@ def _rest(raw: Mapping[str, Any], a: Analysis, errors: list[tuple[str, str]], co
         errors.append(("modes", "every material needs a density (rho)"))
     out["response"] = _read_response(entries("response"), out, both, dim, errors)
     out["buckling"] = _read_buckling(entries("buckling"), out["plane"], both, errors)
+    if any(c.get("type") == "contact" for c in out["connections"]):
+        errors += [(k, "is that of parts whose contacts do not open or close, which are ties; a file with contact is a "
+                    "static one") for k in ("modes", "response", "buckling") if out[k]]
+        if raw.get("history") is not None:
+            errors.append(("history", "does not know contact yet"))
+        if out["solve"].get("goal") is not None:
+            errors.append(("solve.goal", "needs answers that are proportional to the loads; with contact they are not"))
+        if raw.get("fatigue") is not None:
+            errors.append(("fatigue", "adds the stresses of load cases, and those with contact do not add"))
     out["history"] = _read_history(raw, out, cases, errors)
     out["fatigue"] = read_programmes(raw.get("fatigue"), both, a.folder, errors)
     if out["fatigue"] and out["history"] is not None:
@@ -1803,6 +1840,16 @@ def _asked(v: Mapping[str, Any], key: str, path: str, out: Mapping[str, Any], na
                           + suggest(str(v.get("crack")), list(out["cracks"]))))
         if out["history"] is not None:
             wrong.append((path, "stress intensities are those of an elastic part without a history"))
+    if kind in ("contact", "bolt"):
+        known = [str(c.get("name")) for c in out["connections"] if c.get("type") == kind]
+        if v.get(kind) not in known:
+            wrong.append((join(path, kind), f'no {kind} "{v.get(kind)}"{suggest(str(v.get(kind)), known)}'))
+        if out["history"] is not None:
+            wrong.append((path, "is for linear parts without a history"))
+    if kind == "contact" and key == "limits" and sum(v.get(k) is not None for k in (
+            "upper", "closed", "friction_used")) != 1:
+        wrong.append((path, "needs one of upper (the largest pressure), closed (the least share of the area that "
+                      "touches) and friction_used (the largest share of the friction)"))
     if kind == "joint" and out["history"] is not None:
         wrong.append((path, "the stress of a joint is one of an elastic solid without a history"))
     if kind in ("stress", "failure", "displacement", "reaction", "point", "section", "line", "strain",
@@ -2015,6 +2062,32 @@ def _read_buckling(given: list[Any], plane: str, cases: list[str], errors: list[
                            "name"))
         out.append(q)
     return out
+
+
+def _connections(out: dict[str, Any]) -> list[tuple[str, str]]:
+    """What is wrong with the connections, and names for the contacts."""
+    wrong: list[tuple[str, str]] = []
+    names: list[str] = []
+    for i, c in enumerate(out["connections"]):
+        at, kind = f"connections.{i}", c.get("type")
+        if kind == "contact":
+            c["name"] = c.get("name") or f"contact {len(names) + 1}"
+            if c["name"] in names:
+                wrong.append((join(at, "name"), f'"{c["name"]}" is given twice'))
+            names.append(c["name"])
+        for p in (c.get("points") or []) if kind in ("joint", "spring") else []:
+            if p not in out["points"]:
+                wrong.append((join(at, "points"), f'no point "{p}"{suggest(str(p), list(out["points"]))}'))
+        if kind == "bolt":
+            given = [k for k in ("force", "shortening", "torque") if c.get(k) is not None]
+            if len(given) != 1:
+                wrong.append((at, "needs one of force, shortening and torque"))
+            if (c.get("between") is None) == (c.get("cut") is None):
+                wrong.append((at, "needs one of between (two regions) and cut (a line of the drawing across it)"))
+            if ("torque" in given) != (c.get("nut_factor") is not None and c.get("diameter") is not None):
+                wrong.append((join(at, "torque"), "needs diameter and nut_factor, force = torque / (nut_factor · "
+                              "diameter); the factor depends on the finish and the grease and has to be measured"))
+    return wrong
 
 
 def _read_response(given: list[Any], out: Mapping[str, Any], cases: list[str], dim: int, errors: list[tuple[str, str]]

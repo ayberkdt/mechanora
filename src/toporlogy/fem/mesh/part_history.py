@@ -464,7 +464,7 @@ class PartHistory:
                                else np.broadcast_to(np.asarray(v.alpha, float), (3,)) for v in m.materials])
         every = np.arange(m.mesh.n_cells)
         self.warm = {self.cases.index(k): self._grown(v, self.hp.geom.N, every) for k, v in m.thermal.items()}
-        self.reduction = m.reduce(self.cases)
+        self.reduction = m.reduce(self.cases, locked=False)                 # a bolt has the force of its course
         self.group = m._group_of(self.reduction)
         self.u0 = np.broadcast_to(self.reduction.u0, (m.n_total, len(self.cases)))
 

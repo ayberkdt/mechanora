@@ -63,7 +63,16 @@ SAYS: dict[str, dict[str, str]] = {
     "connection": {
         "tie": "glues two faces whose cells need not fit; `from` is best the smaller or finer one",
         "cyclic": "one sector of a ring: `high` moves like `low`, turned",
-        "bolt": "cuts a shank between two regions and pulls the halves together with a force or by a length"},
+        "contact": "two faces press on each other where they touch and part where they do not; they slide where the "
+                   "force along them reaches `friction` times the pressing one. `gap`: a clearance, negative an "
+                   "interference; faces farther apart than `within` cannot meet. Each load case and each combination "
+                   "is calculated for itself, the cases of a combination in the order in which they are written",
+        "bolt": "cuts a shank between two regions, or along a line of its drawing across it (`cut`), and pulls the "
+                "halves together with a `force`, a `torque` over "
+                "`nut_factor` times `diameter`, or by a length; in the other load cases the shank keeps its length",
+        "joint": "two of the `points` move together but for the `free` motions: `rz` is a pin along z, `[rx, ry, rz]` "
+                 "a ball",
+        "spring": "between two of the `points`, `stiffness: {ux: …, rz: …}`"},
     "load": {
         "pressure": "against the face; a number or a formula",
         "traction": "force per area as a vector; numbers or formulas",
@@ -114,6 +123,10 @@ SAYS: dict[str, dict[str, str]] = {
         "temperature": "`max`, `min` or `mean`; of heat in time the largest or smallest of all steps",
         "crack": "K = sqrt(E' G) of all modes at the worst place of a front against the toughness `upper` (such as 30 "
                  "MPa*m^0.5); UNVERIFIED where the faces press on each other or the plastic zone is not small",
+        "contact": "of a connection `contact`: the largest pressure (`upper`), the least share of the area that has to "
+                   "stay `closed`, or the largest share of the friction that may be used (`friction_used`, 1 slides)",
+        "bolt": "of a connection `bolt`: `tension` and `shear` that its shank bears; index (V/shear)^2.5 + "
+                "(N/tension)^1.5 of NASA-STD-5020B for a shank in the shear plane, bending left out and told",
         "joint": "between two regions that touch, such as two plies: `shear` along their face or `normal` to it (what "
                  "pulls it open), from the forces that they put on each other; where the joint ends at the surface it "
                  "has no finite value, a mean over a distance (`average`) has",

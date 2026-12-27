@@ -53,7 +53,8 @@ def _displacements(o: Outcome, r: Mapping[str, Any]) -> _Row:
         return name, BROKEN if "large_displacement" in _codes(r) else OPEN, (
             f"the largest displacement is {_percent(u / size)} of the size of the part. That is a rule of thumb: the "
             "influence on stiffness and stress was not calculated"
-            + ("" if o.history is not None else " (it needs solve.method: direct)"))
+            + ("" if o.history is not None else " (not done with contact)" if "contacts" in r else
+               " (it needs solve.method: direct)"))
     case = max(told, key=lambda k: float(told[k]["size"]))
     q = told[case]
     return name, HOLDS if q["size"] <= SMALL else BROKEN, (
@@ -123,8 +124,17 @@ def _part(o: Outcome, r: Mapping[str, Any]) -> Iterator[_Row]:
     if not spec["residual"]:
         yield "stress_free_start", OPEN, ("the file gives none (residual)" if o.history is not None else
                                           "a history can start with them (residual)")
-    if len(o.analysis.parts) > 1:
-        yield "no_new_contact", OPEN, f"{len(o.analysis.parts)} parts, and no contact between them"
+    pairs = [q["name"] for q in spec["connections"] if q["type"] == "contact"]
+    if len(o.analysis.parts) > 1 or pairs:
+        yield "no_new_contact", OPEN, (
+            f"contact is calculated for {', '.join(pairs)}; other faces do not feel each other" if pairs else
+            f"{len(o.analysis.parts)} parts, and no contact between them")
+    if any(q["type"] == "contact" and q["friction"] for q in spec["connections"]):
+        yield "coulomb_friction", OPEN, ", ".join(f"{q['name']}: {q['friction']:g}" for q in spec["connections"]
+                                                  if q["type"] == "contact" and q["friction"])
+    screws = [q["name"] for q in spec["connections"] if q["type"] == "bolt" and q["torque"] is not None]
+    if screws:
+        yield "torque_makes_the_force", OPEN, ", ".join(screws) + ": force = torque / (nut factor x diameter)"
     if m.dim == 2 and m.plane != "axisymmetric":
         size = float(np.ptp(m.mesh.points[m.mesh.used_nodes()], axis=0).min())
         yield "plane_state", OPEN, (f"plane {m.plane}" + (f", {_percent(m.thickness / size)} as thick as its smaller "

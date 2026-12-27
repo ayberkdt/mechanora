@@ -423,8 +423,7 @@ def test_tc8_beside_ordinary_cells():
         ElasticModel(mesh, Elastic(1.0, 0.3), thin="roof")
     with pytest.raises(ModelError, match="H8"):
         ElasticModel(box(1, 1, 1, 1.0, 1.0, 1.0, "T10"), Elastic(1.0, 0.3), thin=True)
-    with pytest.raises(ModelError, match="thin cells are for an elastic part"):
-        PartHistory(m)
+    PartHistory(m)                                                         # refused until 27 Dec 2026 (FD_T06b)
 
 
 PANEL = """
@@ -450,8 +449,7 @@ def test_tc8_from_a_file():
     print(a.summary["cases"]["load"]["largest displacement"], want, b.summary["cases"]["load"]["largest displacement"])
     assert any(f["code"] == "flat_cells" and "thin" in f["text"] for f in b.summary["findings"])
     assert b.summary["cases"]["load"]["largest displacement"] < 0.2 * want
-    for change, place in (({"mesh": {"size": 12, "thin": True, "element": "T10"}}, "mesh.thin"),
-                          ({"mesh": {"size": 12, "thin": True}, "history": {"loads": {"load": {"ramp": 1}}, "step": 1, "report": {"end": 1}}}, "mesh.thin")):
+    for change, place in (({"mesh": {"size": 12, "thin": True, "element": "T10"}}, "mesh.thin"),):       # with a history: FD_T06b
         with pytest.raises(ConfigError) as e:
             read_analysis({**yaml.safe_load(PANEL), **change})
         assert any(p == place for p, _ in e.value.errors), e.value.errors
