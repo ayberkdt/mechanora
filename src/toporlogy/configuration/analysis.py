@@ -57,6 +57,11 @@ the strength of a record with traceable sources (:mod:`toporlogy.core.material_d
 strengths), with ``at: 77 K`` those that have a law at that temperature. What the record does not know is left out and
 said, a value that the file gives beside it is refused, and the results repeat every number with its source.
 
+**A material from a card.** ``material: {card: runs/rubber/card.yaml}`` takes the law and its numbers from a material
+card (:mod:`toporlogy.optimization.material_cards`), as ``toporlogy calibrate`` writes one from the tests of a material.
+The results repeat the numbers with their class and error bar and the digest of the card. A history says where the part
+is deformed farther than the tests of the card went.
+
 **A history.** Materials that yield or stretch far, and loads that come and go. Every load case gets a course over
 time, results and limits are about the times in ``report``, which take the place of the load cases::
 
@@ -109,6 +114,7 @@ This module reads and checks the file (every error with its place) and builds me
 """
 from __future__ import annotations
 
+import hashlib
 import re
 from collections.abc import Mapping
 from dataclasses import dataclass, field, replace
@@ -116,6 +122,7 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
+import yaml
 
 from toporlogy.configuration import units as units_module
 from toporlogy.configuration.drawings import POSITIVE, SIDES, read_mapping, read_outline, typed
@@ -162,6 +169,8 @@ from toporlogy.fem.mesh.planar import MeshingError, SizeField, TooManyCells, mes
 from toporlogy.fem.mesh.sections import layer_of, points_through
 from toporlogy.fem.mesh.solid import SweepLayer, extrude, joined, revolve
 from toporlogy.fem.mesh.stuffing import tetrahedra
+from toporlogy.optimization.calibration import LAWS as LAWS_OF_TESTS
+from toporlogy.optimization.material_cards import load_material_card
 from toporlogy.optimization.strength import CRITERIA
 
 __all__ = ["Analysis", "ANALYSIS_KEYS", "LIMITS", "MODES", "RESULTS", "SECTIONS", "TABLES", "MeshProblem", "place_text",
@@ -303,6 +312,7 @@ _MATERIAL = _table(_p("E", None, OfTemperature(), _P), _p("nu", None, Number(abo
                    _p("k", None, OfTemperature(axes=True), "power/length/temperature"),
                    _p("c", None, OfTemperature(), "energy/mass/temperature"),
                    _p("law", None), _p("strength", None), _p("fatigue", None), _p("catalog", None, _TEXT),
+                   _p("card", None, _TEXT),
                    _p("at", None, POSITIVE, "temperature"), _p("basis", "A", Word(("A", "B"))))
 _STRENGTH = _table(_p("tension", None, POSITIVE, _P), _p("compression", None, POSITIVE, _P), _p("basis", None, _TEXT))
 _POINT = _table(_p("where"), _p("at", None, _VECTOR, _L), _p("rigid", True, bool))
@@ -1299,7 +1309,8 @@ def _rest(raw: Mapping[str, Any], a: Analysis, errors: list[tuple[str, str]], co
     out["records"] = {}
     for k, v in out["materials"].items():
         path = f"materials.{k}" if k else "material"
-        full, record = _from_catalog(v, path, errors)
+        full, record = _from_card(v, path, a.folder, errors) if isinstance(v, Mapping) and v.get("card") is not None \
+            else _from_catalog(v, path, errors)
         out["materials"][k] = read_mapping(full, _MATERIAL, path, errors)
         if record is not None:
             out["records"][k] = record
@@ -1491,6 +1502,69 @@ def _asked(v: Mapping[str, Any], key: str, path: str, out: Mapping[str, Any], na
     if v.get("where") is not None and v.get("at") is not None:
         wrong.append((path, "one of where and at"))
     return wrong
+
+
+def _from_card(v: Mapping[str, Any], path: str, folder: Path, errors: list[tuple[str, str]]
+               ) -> tuple[Any, dict[str, Any] | None]:
+    """A material that names a card (a file of :mod:`toporlogy.optimization.material_cards`, as ``toporlogy calibrate``
+    writes it): the law with the numbers of the card in its units, and what the card says about them."""
+    own, before = {str(k): x for k, x in v.items() if k != "card"}, len(errors)
+    at = join(path, "card")
+    for k in ("catalog", "law"):
+        if k in own:
+            errors.append((join(path, k), "is given by the card already: one source for one law"))
+    errors += [(join(path, k), "belongs to a record of the catalogue, not to a card") for k in ("at", "basis")
+               if k in own]
+    if units_module.active() is None:
+        errors.append((at, "a card has units; the file needs them too, for example {length: mm, force: N}"))
+    card = None
+    try:
+        data = (folder / str(v["card"])).read_bytes()
+        card = load_material_card(yaml.safe_load(data.decode("utf-8")))
+    except (OSError, ValueError, yaml.YAMLError) as e:
+        errors.append((at, f"{v['card']}: {e}"))
+    names = {"physical_j2": "j2", "finite_j2": "j2"}
+    law = "" if card is None else names.get(card.kind, card.kind)
+    if card is not None and law not in LAWS_OF_TESTS:
+        errors.append((at, f"{v['card']} " + (f"is a card of the model {card.kind!r}, which an analysis of a part does "
+                                              "not know" if card.kind else "has no law")
+                       + f"; an analysis takes {', '.join(LAWS_OF_TESTS)} from a card"))
+    p = {} if card is None else dict(card.to_dict().get("parameters") or {})
+    if any(isinstance(x, Mapping) for k, y in p.items() for x in (
+            y.values() if k == "elasticity" and isinstance(y, Mapping) else [y])):
+        errors.append((at, f"{v['card']} has numbers that depend on the temperature; an analysis of a part does not "
+                           "take them from a card"))
+    if len(errors) > before or card is None:
+        return {"E": 1.0, "nu": 0.0, **{k: x for k, x in own.items() if k not in ("catalog", "law")}}, None
+    unit = card.units["stress"]
+
+    def said(value: Any, kind: str) -> Any:
+        if isinstance(value, (list, tuple)):
+            return [said(x, kind) for x in value]
+        return f"{float(value)!r} {unit}" if kind == "stress" else float(value)
+    full: dict[str, Any] = {}
+    if law in YIELDING:
+        full = {"E": said(p["elasticity"]["E"], "stress"), "nu": said(p["elasticity"]["nu"], "1"),
+                "yield": said(p["yield_stress"], "stress")}
+    of = {"saturation": "saturation_stress", "rate": "saturation_rate"} if law == "j2" else {}
+    full["law"] = {"type": law, **{k: said(p[of.get(k, k)], kind) for k, kind in (
+        (k.removesuffix("[]"), kind) for k, kind in LAWS_OF_TESTS[law].parameters.items())
+        if k not in ("E", "nu", "yield") and of.get(k, k) in p}}
+    errors += [(join(path, k), "is given by the card already: one source for one value") for k in full if k in own]
+    kinds = {of.get(k.removesuffix("[]"), k.removesuffix("[]")): v for k, v in LAWS_OF_TESTS[law].parameters.items()}
+    values: dict[str, Any] = {}
+    for k, x in p.items():
+        for name, y in x.items() if isinstance(x, Mapping) else [(k, x)]:
+            d = card.datum(f"{k}.{name}" if isinstance(x, Mapping) else k)
+            text = "not recorded" if d is None else d.kind + ("" if d.std is None else f", ± {d.std:.2g}")
+            for i, z in enumerate(y if isinstance(y, list) else [y]):
+                one = name + (f"[{i}]" if isinstance(y, list) else "")
+                stress = kinds.get("yield" if name == "yield_stress" else str(name)) == "stress"
+                values[one] = {"property": one, "value": float(z), "unit": unit if stress else "1", "source": text}
+    return {**own, **full}, {"id": str(v["card"]), "name": card.name, "condition": f"{law}, {card.label}", "note": "",
+                             "at": None, "basis": None, "values": values, "left out": {},
+                             "digest": hashlib.sha256(data).hexdigest(), "covers": card.to_dict()["validity"],
+                             "validation": card.record()["validation"]}
 
 
 def _from_catalog(v: Any, path: str, errors: list[tuple[str, str]]) -> tuple[Any, dict[str, Any] | None]:

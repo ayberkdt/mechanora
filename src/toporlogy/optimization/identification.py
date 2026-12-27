@@ -115,9 +115,10 @@ def verify_model_jacobian(model: Model, jacobian: Model, theta: Any, scale: Any)
 
 def identify(model: Model, observations: Observations, theta0: Any, bounds: tuple[Any, Any],
              names: Sequence[str], jacobian: Model | None = None, scale: Any = None,
-             prior: GaussianPrior | None = None, rank_rtol: float = RANK_RTOL) -> Identification:
+             prior: GaussianPrior | None = None, rank_rtol: float = RANK_RTOL, tolerance: float = 1e-15,
+             most: int = 500) -> Identification:
     """Estimate θ (p,) from ``observations`` (module notes). ``scale`` (p,): typical magnitudes (default |θ0|, 1 for
-    zero entries)."""
+    zero entries). ``tolerance`` of the relative changes of cost and parameters, ``most`` evaluations of the model."""
     t0 = np.asarray(theta0, float).reshape(-1)
     p = t0.size
     if len(names) != p:
@@ -153,8 +154,8 @@ def identify(model: Model, observations: Observations, theta0: Any, bounds: tupl
         J = data_jacobian(q * s)
         return J if prior is None else np.vstack([J, np.diag(s / ps)])
 
-    sol = least_squares(residual, t0 / s, jac=jac, bounds=(lo / s, hi / s), method="trf", ftol=1e-15, xtol=1e-15,
-                        gtol=1e-12, max_nfev=500)
+    sol = least_squares(residual, t0 / s, jac=jac, bounds=(lo / s, hi / s), method="trf", ftol=tolerance,
+                        xtol=tolerance, gtol=1e-12, max_nfev=most)
     theta = sol.x * s
     J = data_jacobian(theta)
     _, sv, Vt = np.linalg.svd(J, full_matrices=True)

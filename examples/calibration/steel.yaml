@@ -1,0 +1,18 @@
+# A steel that is pulled and then strained back and forth: numbers of Chaboche's law, which an analysis needs for loads
+# that come again (examples/analysis/autofrettage.yaml has such a material). The data are invented: E 205 GPa, yield
+# stress 240 MPa, C 45 GPa, gamma 300, Q 60 MPa, b 12, and a scatter of 3 MPa.
+#   python -m toporlogy calibrate examples/calibration/steel.yaml
+name: steel of a shaft
+units: {stress: MPa}
+data: synthetic
+date: 2026-12-27
+law: chaboche
+terms: 1                                 # parts of the back stress
+fixed: {nu: {value: 0.3, reason: "the stress of a bar whose sides are free does not contain it", range: [0.27, 0.32]}}
+scatter: 3                               # MPa, one standard deviation
+tests:
+  pulled to 3 %: {file: steel_pulled.csv, kind: bar}
+  back and forth 0.8 %: {file: steel_cycles_08.csv, kind: bar}
+  back and forth 0.5 %: {file: steel_cycles_05.csv, kind: bar, held_out: true}
+accept: {misfit: 0.05}
+starts: 4

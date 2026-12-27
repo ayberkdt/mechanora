@@ -673,6 +673,17 @@ def cmd_analyse(a: argparse.Namespace) -> int:
     return code
 
 
+def cmd_calibrate(a: argparse.Namespace) -> int:
+    """Tests of a material → the numbers of a law, a material card (toporlogy.execution.calibrate)."""
+    from toporlogy.execution.calibrate import write_calibration
+    from toporlogy.optimization.calibration import CalibrationError
+    try:
+        return write_calibration(a.config, a.out, out)[2]
+    except CalibrationError as e:
+        err(kv("ERROR", str(e)))
+        return EXIT_CONFIG
+
+
 def cmd_explore(a: argparse.Namespace) -> int:
     """Preliminary-design exploration (toporlogy.optimization.exploration; docs/olcumler/kesif_onkayit.md)."""
     import csv
@@ -1272,6 +1283,10 @@ def parser() -> argparse.ArgumentParser:
                    help="only read, mesh and check the model; prints the names of its faces and regions")
     y.add_argument("--keys", nargs="?", const="", metavar="WORD",
                    help="show the entries of an analysis file with their keys, all or those with a WORD (load, tie, …)")
+    ca = sub.add_parser("calibrate", help="numbers of a material law from tests, with error bars, what the tests "
+                                          "cannot say, tests that were held back, and a material card")
+    ca.add_argument("config", help="the file with the tests (examples/calibration)")
+    ca.add_argument("--out", default=None, metavar="DIR", help="folder of the results (runs/<file>_calibration)")
     x = sub.add_parser("crosscheck", help="calculate a part here and in CalculiX and compare; without that program: "
                        "NOT VERIFIED")
     x.add_argument("config", help="the file of an analysis")
@@ -1372,7 +1387,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     handlers = {"run": cmd_run, "validate": cmd_validate, "show": cmd_show, "compare": cmd_compare,
                 "list": cmd_list, "explore": cmd_explore, "materials": cmd_materials, "report": cmd_report,
                 "bench": cmd_bench, "benchmarks": cmd_benchmarks, "evidence": cmd_evidence, "analyse": cmd_analyse,
-                "crosscheck": cmd_crosscheck, "datasets": cmd_datasets}
+                "calibrate": cmd_calibrate, "crosscheck": cmd_crosscheck, "datasets": cmd_datasets}
     if a.command in ("run", "explore"):
         return _with_torch_threads(lambda: _dispatch(handlers, a))
     return _dispatch(handlers, a)
@@ -1400,7 +1415,7 @@ def _dispatch(handlers: dict[str, Any], a: argparse.Namespace) -> int:
         sys.stdout.flush()
         return code
     except ConfigError as e:
-        again = a.command if a.command in ("analyse", "crosscheck") else "validate"
+        again = a.command if a.command in ("analyse", "calibrate", "crosscheck") else "validate"
         return report_config_error(e, getattr(a, "config", ""), again)
     except OSError as e:                    # the reader closed the pipe ("toporlogy list | head"; EINVAL on Windows)
         closed = e.filename is None and e.errno in (errno.EPIPE, errno.EINVAL)

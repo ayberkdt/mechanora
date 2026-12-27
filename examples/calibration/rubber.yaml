@@ -1,0 +1,17 @@
+# From tests of a rubber to a card that an analysis takes. The data are invented (Yeoh's law with C10 0.45, C20 -0.02,
+# C30 0.002 MPa and a scatter of 1.2 % of the largest stress), so the outcome can be compared with what was put in.
+#   python -m toporlogy calibrate examples/calibration/rubber.yaml --out runs/rubber
+#   and then in an analysis:  material: {card: runs/rubber/card.yaml}
+name: rubber of a bearing
+units: {stress: MPa}
+data: synthetic                         # measured, when they are
+date: 2026-12-27
+law: yeoh
+fixed: {kappa: {value: 1500, reason: "a usual value; specimens with free sides do not feel it", range: [1000, 2500]}}
+scatter: 1.2 %                          # one standard deviation, of the largest stress of a test
+tests:
+  first strip pulled: {file: tension_1.csv, kind: uniaxial}
+  second strip pulled: {file: tension_2.csv, kind: uniaxial}
+  wide strip pulled: {file: strip.csv, kind: planar}
+  sheet blown up: {file: inflation.csv, kind: equibiaxial, held_out: true}     # nobody looks at it before the end
+accept: {misfit: 0.05}                  # written down before the fit

@@ -43,7 +43,8 @@ from toporlogy.configuration.values import Name, Number, Numbers, Word
 from toporlogy.core.fatigue import MEANS, LifeCurve
 from toporlogy.fem.mesh.life import KINDS, LoadProgramme
 
-__all__ = ["BLOCK", "LIFE_CURVE", "PROGRAMME", "life_curve", "programme", "read_curve", "read_programmes"]
+__all__ = ["BLOCK", "LIFE_CURVE", "PROGRAMME", "life_curve", "programme", "read_columns", "read_curve",
+           "read_programmes"]
 
 _P, _CYCLES, _TEXT = "force/length^2", Number(least=1.0), Name()
 LIFE_CURVE = _table(_p("strength", None, POSITIVE, _P), _p("life", None, _CYCLES), _p("k", None, POSITIVE),
@@ -127,7 +128,7 @@ def _loads(b: Mapping[str, Any], cases: Sequence[str], folder: Path, path: str, 
         return {}
     if b["file"] is not None:
         try:
-            given: Any = _record(folder / b["file"])
+            given: Any = read_columns(folder / b["file"])
         except (OSError, ValueError) as e:
             errors.append((join(path, "file"), f"{b['file']}: {e}"))
             return {}
@@ -150,12 +151,12 @@ def _loads(b: Mapping[str, Any], cases: Sequence[str], folder: Path, path: str, 
     return out
 
 
-def _record(path: Path) -> dict[str, np.ndarray]:
+def read_columns(path: Path) -> dict[str, np.ndarray]:
     """Columns of a table with a line of names."""
     with path.open(encoding="utf-8-sig", newline="") as f:
         rows = [r for r in csv.reader(f) if any(c.strip() for c in r)]
     if len(rows) < 2:
-        raise ValueError("needs a line with the names of the load cases and one line for every state")
+        raise ValueError("needs a line with the names of the columns and one line for every state")
     names = [c.strip() for c in rows[0]]
     if len(set(names)) != len(names) or not all(names):
         raise ValueError("every column needs a name of its own")
