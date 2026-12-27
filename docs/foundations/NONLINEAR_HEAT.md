@@ -76,11 +76,18 @@ the element flux is `Phi(T_{i+1}) - Phi(T_i)` and the discrete equations force `
 nodal values are those of the Kirchhoff solution on any mesh (up to Newton and rounding error). The preregistered
 O(h^2) expectation was wrong; the strong statement is verified post hoc.
 
+## Since 27 December 2026
+
+`HeatModel` and the section `heat` of an analysis file use this solver (`prereg/FD_H01_heat.md`): one law per region,
+bodies of revolution, factors of the conductivity along the axes, any nodal load, one factorisation for all steps when
+the properties are numbers, sums over the cells as matrix products (3.6 to 20 times faster, the same numbers).
+
 ## Limits and what is not done
 
-* Scalar isotropic k; no anisotropic or state-dependent (cure, crystallinity) laws; no latent heat or phase change.
+* k is a scalar law times factors along the axes of the file; no turned axes, no state-dependent (cure, crystallinity)
+  laws; no latent heat or phase change.
 * Backward Euler only (first order, unconditionally stable for the linearised problem; no explicit scheme, no step-size
-  control, no adaptivity). Newton without line search or damping: strongly nonlinear laws may need small steps, and
+  control; `HeatModel` estimates the error of the steps with a second run). Newton without line search or damping: strongly nonlinear laws may need small steps, and
   the failure is a clean `StepRejected`.
 * The Newton loop is structurally the one of `cure_slab.CureSlab` but is not shared code (that module was out of
   scope for this slice); the two property-free helpers `_positive` and `_time_function` are imported from it.

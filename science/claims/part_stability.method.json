@@ -1,0 +1,101 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.claims.part_stability",
+ "summary": "(K + G(held) + lambda G(case)) phi = 0, G = integral(grad phi sigma grad phi) - (change of the loads); (K + G) phi = omega^2 M phi",
+ "implementations": [
+  {
+   "symbol": "toporlogy.fem.mesh.stability.added_stiffness"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.stability.buckling"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.stability.deviated"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.stability.mode_errors"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.stability.modes_under"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.stability.yielded_before"
+  },
+  {
+   "symbol": "toporlogy.fem.buckling.largest_inverse_factors"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.history.follower_loads"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-COOK-2002",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "reading: no record"
+  }
+ ],
+ "conditions": [
+  {
+   "id": "A.part_stability_1",
+   "kind": "analytic",
+   "description": "linear elastic, straight and at rest before it buckles",
+   "checker": null
+  },
+  {
+   "id": "A.part_stability_2",
+   "kind": "analytic",
+   "description": "pressures keep the value of their place",
+   "checker": null
+  }
+ ],
+ "limitations": [
+  "Shown for: columns, a plate, rings, a narrow beam that moves sideways, a turning strip; plane and space. Not shown: Not the load at which a real part collapses: it is crooked and yields. No flutter, no waves around a body of revolution, no other phase from sector to sector. CalculiX gives twice our factors for its plane cell of four nodes; a slab of the same cells agrees."
+ ],
+ "required_claims": [
+  {
+   "claim_id": "toporlogy.claims.part_stability#main",
+   "proposition": "A part on a general mesh buckles at the factors of closed forms and of another finite element code with the same cells; pressures that turn with their faces and arms of loads beside the part are taken in.",
+   "scope": {
+    "check": {
+     "set": [
+      "test_stability.py::test_bk2_columns[free-T6]",
+      "test_stability.py::test_bk2_columns[pinned-T6]",
+      "test_stability.py::test_bk2_columns[both pinned-T6]",
+      "test_stability.py::test_bk2_columns[guided-T6]",
+      "test_stability.py::test_bk2_columns[sways-T6]",
+      "test_stability.py::test_bk2_columns[free-Q9]",
+      "test_stability.py::test_bk2_columns[pinned-Q9]",
+      "test_stability.py::test_bk2_columns[both pinned-Q9]",
+      "test_stability.py::test_bk2_columns[guided-Q9]",
+      "test_stability.py::test_bk2_columns[sways-Q9]",
+      "test_stability.py::test_bk5_a_ring_in_water[T6]",
+      "test_stability.py::test_bk5_a_ring_in_water[Q9]",
+      "test_stability.py::test_bk1_an_arm[2-False]",
+      "test_stability.py::test_bk1_an_arm[2-True]",
+      "test_stability.py::test_bk1_an_arm[3-False]",
+      "test_stability.py::test_bk1_an_arm[3-True]",
+      "test_stability.py::test_bk10_the_same_cells_in_calculix[T3]",
+      "test_stability.py::test_bk10_the_same_cells_in_calculix[T6]",
+      "test_stability.py::test_bk10_the_same_cells_in_calculix[T4]",
+      "test_stability.py::test_bk10_the_same_cells_in_calculix[T10]",
+      "test_stability.py::test_bk10_the_same_cells_in_calculix[H8]",
+      "test_stability.py::test_bk9_the_tangent_of_a_history_says_the_same"
+     ]
+    }
+   },
+   "requirement": {
+    "any_of": [
+     {
+      "kind": "code_test"
+     },
+     {
+      "kind": "independent_numerical_test"
+     }
+    ]
+   }
+  }
+ ]
+}

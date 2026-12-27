@@ -61,6 +61,9 @@
    "symbol": "toporlogy.fem.mesh.model.ElasticModel.spin"
   },
   {
+   "symbol": "toporlogy.fem.mesh.model.ElasticModel.body_load"
+  },
+  {
    "symbol": "toporlogy.fem.mesh.model.ElasticModel.temperature"
   },
   {
@@ -85,13 +88,16 @@
    "symbol": "toporlogy.fem.mesh.model.ElasticModel.check_constraints"
   },
   {
+   "symbol": "toporlogy.fem.mesh.model.ElasticModel.unknowns"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.model.ElasticModel.fingerprint"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.model.ElasticModel.case_digests"
+  },
+  {
    "symbol": "toporlogy.fem.mesh.model.ElasticModel.supports"
-  },
-  {
-   "symbol": "toporlogy.fem.mesh.model.ElasticModel.solve"
-  },
-  {
-   "symbol": "toporlogy.fem.mesh.model.ElasticModel.modes"
   }
  ],
  "citations": [],

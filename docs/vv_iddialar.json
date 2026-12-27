@@ -2,6 +2,16 @@
  "schema": 1,
  "runs": [
   {
+   "date": "2026-12-27",
+   "python": "3.11.18",
+   "system": "Linux",
+   "numpy": "1.26.4",
+   "scipy": "1.12.0",
+   "torch": "2.2.2+cu121",
+   "neml": "1.5.4",
+   "commit": "b72429a"
+  },
+  {
    "date": "2026-12-26",
    "python": "3.11.18",
    "system": "Linux",
@@ -154,6 +164,279 @@
     },
     {
      "key": "ferrari_sigmund_2019",
+     "read": "no record",
+     "used": ""
+    }
+   ],
+   "gaps": [],
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
+  },
+  {
+   "id": "part_stability",
+   "statement": "A part on a general mesh buckles at the factors of closed forms and of another finite element code with the same cells; pressures that turn with their faces and arms of loads beside the part are taken in.",
+   "equation": "(K + G(held) + lambda G(case)) phi = 0, G = integral(grad phi sigma grad phi) - (change of the loads); (K + G) phi = omega^2 M phi",
+   "written_in": "docs/foundations/prereg/FD_T05_stability.md",
+   "assumptions": [
+    "linear elastic, straight and at rest before it buckles",
+    "pressures keep the value of their place"
+   ],
+   "code": [
+    "toporlogy.fem.mesh.stability",
+    "toporlogy.fem.buckling:largest_inverse_factors",
+    "toporlogy.fem.mesh.history:follower_loads"
+   ],
+   "evidence": [
+    {
+     "test": "tests/toporlogy/test_stability.py::test_bk2_columns",
+     "kind": "analytic",
+     "shows": "first factor of five kinds of columns over Euler's load with shear, worst difference",
+     "number": "0.19 %",
+     "record": "docs/foundations/prereg/FD_T05_stability.md",
+     "cases": [
+      "free-T6",
+      "pinned-T6",
+      "both pinned-T6",
+      "guided-T6",
+      "sways-T6",
+      "free-Q9",
+      "pinned-Q9",
+      "both pinned-Q9",
+      "guided-Q9",
+      "sways-Q9"
+     ],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_stability.py::test_bk5_a_ring_in_water",
+     "kind": "analytic",
+     "shows": "ring under outer pressure: 3 E I/R^3 with turning and 4 E I/R^3 (R/R_o)^2 with straight pressure, worst difference",
+     "number": "0.09 %",
+     "record": "docs/foundations/prereg/FD_T05_stability.md",
+     "cases": [
+      "T6",
+      "Q9"
+     ],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_stability.py::test_bk1_an_arm",
+     "kind": "analytic",
+     "shows": "energy of a turn of a part with a force beside it, relative",
+     "number": "1e-13",
+     "record": "docs/foundations/prereg/FD_T05_stability.md",
+     "cases": [
+      "2-False",
+      "2-True",
+      "3-False",
+      "3-True"
+     ],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_stability.py::test_bk10_the_same_cells_in_calculix",
+     "kind": "external_solver",
+     "shows": "three factors under traction, weight and pressure against CalculiX, worst relative difference",
+     "number": "3.3e-7",
+     "record": "docs/foundations/prereg/FD_T05_stability.md",
+     "cases": [
+      "T3",
+      "T6",
+      "T4",
+      "T10",
+      "H8"
+     ],
+     "study": "",
+     "shares": [
+      "the mesh file is written by this library"
+     ]
+    },
+    {
+     "test": "tests/toporlogy/test_stability.py::test_bk9_the_tangent_of_a_history_says_the_same",
+     "kind": "internal_oracle",
+     "shows": "negative eigenvalues of the tangent of a history with large displacements at 0.98 and 1.02 of the factor",
+     "number": "0 and 1",
+     "record": "docs/foundations/prereg/FD_T05_stability.md",
+     "cases": [],
+     "study": "",
+     "shares": null
+    }
+   ],
+   "scope": "columns, a plate, rings, a narrow beam that moves sideways, a turning strip; plane and space",
+   "not_shown": "Not the load at which a real part collapses: it is crooked and yields. No flutter, no waves around a body of revolution, no other phase from sector to sector. CalculiX gives twice our factors for its plane cell of four nodes; a slab of the same cells agrees.",
+   "sources": [
+    {
+     "key": "cook_2002",
+     "read": "no record",
+     "used": ""
+    }
+   ],
+   "gaps": [],
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
+  },
+  {
+   "id": "part_beyond_limit",
+   "statement": "A part on a general mesh is followed over its limit load and down behind it: the points of the path are those of closed forms, and of another finite element code when the same displacement is given.",
+   "equation": "f_int(u) - f_held - lambda f(u) = 0 with |du| = ds; limit load: d lambda / ds = 0",
+   "written_in": "docs/foundations/prereg/FD_S04_beyond.md",
+   "assumptions": [
+    "the load that is found grows as a whole",
+    "rest: a part under a dead load jumps, it does not follow the path"
+   ],
+   "code": [
+    "toporlogy.fem.mesh.history:HistoryProblem",
+    "toporlogy.fem.mesh.part_history:PartHistory",
+    "toporlogy.solvers.continuation:arc_length"
+   ],
+   "evidence": [
+    {
+     "test": "tests/toporlogy/test_beyond.py::test_bl1_the_whole_path_of_an_arch",
+     "kind": "analytic",
+     "shows": "load of a flat sine arch at 50 points of its path, worst difference over the limit load",
+     "number": "1.1 %",
+     "record": "docs/foundations/prereg/FD_S04_beyond.md",
+     "cases": [],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_beyond.py::test_bl2_a_bar_until_it_would_neck",
+     "kind": "analytic",
+     "shows": "load of a bar of a metal with hardening, also beyond its largest load, worst relative difference",
+     "number": "2.2e-12",
+     "record": "docs/foundations/prereg/FD_S04_beyond.md",
+     "cases": [],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_beyond.py::test_bl4_a_balloon",
+     "kind": "analytic",
+     "shows": "pressure of a rubber sphere to three times its size, worst difference over the largest pressure",
+     "number": "0.9 %",
+     "record": "docs/foundations/prereg/FD_S04_beyond.md",
+     "cases": [],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_beyond.py::test_bl5_an_ideal_metal_stands_still",
+     "kind": "analytic",
+     "shows": "pressure of a tube of an ideal metal over (2/sqrt 3) sigma_y ln(b/a)",
+     "number": "0.99999",
+     "record": "docs/foundations/prereg/FD_S04_beyond.md",
+     "cases": [
+      "T6",
+      "Q9"
+     ],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_beyond.py::test_bl3_the_same_displacement_in_calculix",
+     "kind": "external_solver",
+     "shows": "arch under a force on a node, at and beyond its limit load, against CalculiX, worst relative difference",
+     "number": "3.7e-7",
+     "record": "docs/foundations/prereg/FD_S04_beyond.md",
+     "cases": [
+      "3-T6",
+      "3-Q4",
+      "6-T6",
+      "6-Q4"
+     ],
+     "study": "",
+     "shares": [
+      "the mesh file is written by this library"
+     ]
+    }
+   ],
+   "scope": "arches, a bar, a tube, a rubber sphere; plane and space; dead loads and one pressure that follows",
+   "not_shown": "Not which path a real part takes where two of them part: that is named and not followed. Nothing about the motion after a snap, and nothing about a shell beside a measured collapse load.",
+   "sources": [
+    {
+     "key": "cook_2002",
+     "read": "no record",
+     "used": ""
+    }
+   ],
+   "gaps": [],
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
+  },
+  {
+   "id": "mean_stress",
+   "statement": "Sharp corners of a part, where no stress is finite, are found from its cells, and the mean of the stress over a distance is that of the exact field there and at the edge of a hole.",
+   "equation": "mean = integral(sigma dV) / V over |x - x0| < d; at a corner sigma ~ r^(q - 1) with sin(q w) = -q sin(w)",
+   "written_in": "docs/foundations/prereg/FD_F02_notches.md",
+   "assumptions": [
+    "free faces at the corner, or a plane of symmetry beside it",
+    "one material within the distance"
+   ],
+   "code": [
+    "toporlogy.fem.mesh.notches"
+   ],
+   "evidence": [
+    {
+     "test": "tests/toporlogy/test_notches.py::test_nt3_a_hole",
+     "kind": "analytic",
+     "shows": "means over 0.1, 0.3 and 1 radius at the edge of a hole, three measures, worst difference",
+     "number": "0.17 %",
+     "record": "docs/foundations/prereg/FD_F02_notches.md",
+     "cases": [
+      "T6-24",
+      "Q9-16"
+     ],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_notches.py::test_nt4_a_sharp_corner",
+     "kind": "analytic",
+     "shows": "means over 0.5, 0.1 and 0.02 at a corner of 270 degrees, worst difference",
+     "number": "0.54 %",
+     "record": "docs/foundations/prereg/FD_F02_notches.md",
+     "cases": [],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_notches.py::test_nt4_the_largest_stress_of_the_mesh",
+     "kind": "analytic",
+     "shows": "growth of the largest stress when the cells are half as large; 1.371 predicted",
+     "number": "1.378",
+     "record": "docs/foundations/prereg/FD_F02_notches.md",
+     "cases": [],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_notches.py::test_nt6_bending",
+     "kind": "analytic",
+     "shows": "mean over a half disc and a half ball at the surface of a bent bar, worst difference",
+     "number": "0.26 %",
+     "record": "docs/foundations/prereg/FD_F02_notches.md",
+     "cases": [
+      "T6-0.25",
+      "T6-0.4",
+      "T10-0.3",
+      "T10-0.5"
+     ],
+     "study": "",
+     "shares": null
+    }
+   ],
+   "scope": "a round hole, a corner of 270 degrees, bending; plane, and one linear field in space",
+   "not_shown": "Not which distance belongs to a material or a kind of failure: the user gives it. Corners between two materials, ends of clamped faces and single forces are not found.",
+   "sources": [
+    {
+     "key": "cook_2002",
      "read": "no record",
      "used": ""
     }
@@ -3079,7 +3362,177 @@
     }
    ],
    "scope": "T3, T6, Q4, Q9, T10; plane and solid parts",
-   "not_shown": "Radiation, melting, transients in this path. Convection differs by 9e-4 from CalculiX, which integrates it with three points per face.",
+   "not_shown": "Radiation, melting. Convection differs by 9e-4 from CalculiX, which integrates it with three points per face.",
+   "sources": [],
+   "gaps": [],
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
+  },
+  {
+   "id": "heat_in_time",
+   "statement": "The temperatures of a part in time, with a conductivity and a heat capacity that may depend on the temperature, agree with exact series, with another method and with CalculiX, and the heat that enters is the heat that is stored.",
+   "equation": "d/dt int C dT = div(k(T) grad T) + s, backward Euler in the enthalpy",
+   "written_in": "docs/foundations/prereg/FD_H01_heat.md",
+   "assumptions": [
+    "boundaries that act from the first moment on and do not change",
+    "a density that does not change",
+    "no latent heat"
+   ],
+   "code": [
+    "toporlogy.fem.mesh.heat_model:HeatModel",
+    "toporlogy.fem.mesh.nonlinear_heat:NonlinearHeat"
+   ],
+   "evidence": [
+    {
+     "test": "tests/toporlogy/test_heat_in_time.py::test_hl2_pipe_with_a_table",
+     "kind": "analytic",
+     "shows": "steady temperatures of a pipe with k(T) and convection, relative",
+     "number": "8.8e-8",
+     "record": "docs/foundations/prereg/FD_H01_heat.md",
+     "cases": [],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_heat_in_time.py::test_hl4_slab_against_the_series",
+     "kind": "analytic",
+     "shows": "slab that is suddenly heated, per cent of the jump",
+     "number": "0.27",
+     "record": "docs/foundations/prereg/FD_H01_heat.md",
+     "cases": [
+      "None",
+      "1.0"
+     ],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_heat_in_time.py::test_hl5_order_of_the_steps",
+     "kind": "analytic",
+     "shows": "ratio of the errors for steps half as long (theory: 2)",
+     "number": "1.99",
+     "record": "docs/foundations/prereg/FD_H01_heat.md",
+     "cases": [],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_heat_in_time.py::test_hl6_two_materials_against_finite_volumes",
+     "kind": "internal_oracle",
+     "shows": "two materials with k(T) and c(T) against finite volumes with SciPy's BDF, per cent of the range",
+     "number": "0.13",
+     "record": "docs/foundations/prereg/FD_H01_heat.md",
+     "cases": [],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_heat_in_time.py::test_hl7_heat_in_every_step",
+     "kind": "analytic",
+     "shows": "stored heat of the whole run against an integral over the part, relative",
+     "number": "4.4e-16",
+     "record": "docs/foundations/prereg/FD_H01_heat.md",
+     "cases": [],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_heat_in_time.py::test_hl8_calculix",
+     "kind": "external_solver",
+     "shows": "k(T) and c(T) in time against CalculiX on the same irregular mesh, per cent of the range",
+     "number": "0.16",
+     "record": "docs/foundations/prereg/FD_H01_heat.md",
+     "cases": [],
+     "study": "",
+     "shares": [
+      "the mesh file is written by this library"
+     ]
+    }
+   ],
+   "scope": "Q4, Q9, T6 and T10; plane parts, a body of revolution in the steady state, one solid mesh in time",
+   "not_shown": "Whether a table describes a real alloy; no measured temperature was compared. Just after a sudden change the calculated temperature can overshoot where the cells are too large for the steps; that is recorded, not avoided.",
+   "sources": [],
+   "gaps": [],
+   "state": "grounded",
+   "label": "VERIFIED in its scope",
+   "reasons": []
+  },
+  {
+   "id": "thermal_stress",
+   "statement": "A warm part whose expansion, modulus and yield stress depend on the temperature has no stress when it is free, and the stresses and displacements of closed solutions and of CalculiX when it is not.",
+   "equation": "strain = int_{T_ref}^{T} alpha dT, sigma = D(T) (eps - strain)",
+   "written_in": "docs/foundations/prereg/FD_H02_thermal_stress.md",
+   "assumptions": [
+    "small displacements",
+    "Poisson's ratio does not depend on the temperature",
+    "one stiffness for a cell, the mean of the modulus over its points",
+    "one temperature state for the stiffness of all load cases"
+   ],
+   "code": [
+    "toporlogy.fem.mesh.model:ElasticModel",
+    "toporlogy.configuration.analysis:Analysis"
+   ],
+   "evidence": [
+    {
+     "test": "tests/toporlogy/test_thermal_stress.py::test_hq1_free_parts",
+     "kind": "analytic",
+     "shows": "largest stress in free parts over E alpha dT",
+     "number": "8.3e-13",
+     "record": "docs/foundations/prereg/FD_H02_thermal_stress.md",
+     "cases": [],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_thermal_stress.py::test_hq3_ring",
+     "kind": "analytic",
+     "shows": "hoop stress of a hot ring with alpha(T), and with E(T) too, per cent of the largest",
+     "number": "0.34",
+     "record": "docs/foundations/prereg/FD_H02_thermal_stress.md",
+     "cases": [
+      "False",
+      "True"
+     ],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_thermal_stress.py::test_hq4_calculix",
+     "kind": "external_solver",
+     "shows": "displacements against CalculiX on the same irregular mesh, per cent of the largest",
+     "number": "0.30",
+     "record": "docs/foundations/prereg/FD_H02_thermal_stress.md",
+     "cases": [],
+     "study": "",
+     "shares": [
+      "the mesh file is written by this library",
+      "the temperatures of the nodes are ours"
+     ]
+    },
+    {
+     "test": "tests/toporlogy/test_thermal_stress.py::test_hq10_two_materials",
+     "kind": "analytic",
+     "shows": "curvature of a strip of two materials against beam theory, per cent",
+     "number": "0.016",
+     "record": "docs/foundations/prereg/FD_H02_thermal_stress.md",
+     "cases": [],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_thermal_stress.py::test_hq11_cells_of_different_stiffness",
+     "kind": "analytic",
+     "shows": "order of the error from one stiffness per cell (theory: 2)",
+     "number": "2.00",
+     "record": "docs/foundations/prereg/FD_H02_thermal_stress.md",
+     "cases": [],
+     "study": "",
+     "shares": null
+    }
+   ],
+   "scope": "Q9, T6, T10; plane parts, a body of revolution, one solid; histories with alpha(T) only",
+   "not_shown": "Creep and other laws that act over time in a hot part; a Poisson's ratio that changes; a measured part.",
    "sources": [],
    "gaps": [],
    "state": "grounded",

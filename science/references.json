@@ -1285,6 +1285,29 @@
  },
  {
   "schema_version": "1.0",
+  "reference_id": "REF-COWPER-1966",
+  "aliases": [
+   "cowper_1966"
+  ],
+  "kind": "article",
+  "title": "The Shear Coefficient in Timoshenko's Beam Theory",
+  "authors": [
+   "G. R. Cowper"
+  ],
+  "year": 1966,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1115/1.3625046"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
   "reference_id": "REF-CRAIG-KURDILA-2006",
   "aliases": [
    "craig_kurdila_2006"
@@ -2041,6 +2064,30 @@
   "year": 1967,
   "edition": null,
   "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-FRIEDMAN-KOSMATKA-1993",
+  "aliases": [
+   "friedman_kosmatka_1993"
+  ],
+  "kind": "article",
+  "title": "An improved two-node Timoshenko beam finite element",
+  "authors": [
+   "Z. Friedman",
+   "J. B. Kosmatka"
+  ],
+  "year": 1993,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1016/0045-7949(93)90243-7"
+  },
   "license": null,
   "bibliographic_check": {
    "status": "unchecked",
@@ -5571,6 +5618,27 @@
    "A. Ruhe"
   ],
   "year": 1973,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-RUIZ-2001",
+  "aliases": [
+   "ruiz_2001"
+  ],
+  "kind": "other",
+  "title": "A Scaling Algorithm to Equilibrate Both Rows and Columns Norms in Matrices",
+  "authors": [
+   "D. Ruiz"
+  ],
+  "year": 2001,
   "edition": null,
   "identifiers": {},
   "license": null,

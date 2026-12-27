@@ -7,6 +7,9 @@
    "symbol": "toporlogy.fem.mesh.history.HistoryProblem.restart"
   },
   {
+   "symbol": "toporlogy.fem.mesh.history.HistoryProblem.respond"
+  },
+  {
    "symbol": "toporlogy.fem.mesh.history.HistoryProblem.linearize"
   },
   {
@@ -20,6 +23,12 @@
   },
   {
    "symbol": "toporlogy.fem.mesh.history.HistoryProblem.step"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.history.HistoryProblem.moves"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.history.HistoryProblem.beyond"
   },
   {
    "symbol": "toporlogy.fem.mesh.history.HistoryProblem.follow"
@@ -89,15 +98,6 @@
   },
   {
    "symbol": "toporlogy.fem.mesh.kernels.btcb"
-  },
-  {
-   "symbol": "toporlogy.fem.mesh.kernels.bts"
-  },
-  {
-   "symbol": "toporlogy.fem.mesh.kernels.part_of"
-  },
-  {
-   "symbol": "toporlogy.solvers.newton.NewtonProblem.linearize"
   }
  ],
  "citations": [],

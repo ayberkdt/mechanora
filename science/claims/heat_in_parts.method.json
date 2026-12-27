@@ -22,6 +22,12 @@
    "symbol": "toporlogy.fem.mesh.heat_model.HeatModel.solve"
   },
   {
+   "symbol": "toporlogy.fem.mesh.heat_model.HeatModel.march"
+  },
+  {
+   "symbol": "toporlogy.fem.mesh.heat_model.HeatModel.within"
+  },
+  {
    "symbol": "toporlogy.fem.mesh.problem.HeatProblem.capacity"
   },
   {
@@ -47,7 +53,7 @@
   }
  ],
  "limitations": [
-  "Shown for: T3, T6, Q4, Q9, T10; plane and solid parts. Not shown: Radiation, melting, transients in this path. Convection differs by 9e-4 from CalculiX, which integrates it with three points per face."
+  "Shown for: T3, T6, Q4, Q9, T10; plane and solid parts. Not shown: Radiation, melting. Convection differs by 9e-4 from CalculiX, which integrates it with three points per face."
  ],
  "required_claims": [
   {

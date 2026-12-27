@@ -954,8 +954,9 @@ Three categories are kept apart, as in 08 of the research plan:
   modes do not remove volumetric locking in 3-D on the tested mesh (H8IM error 0.72 at ν = 0.4999); use the
   Taylor–Hood elements there.
 - **Analysis of a part** ([details](docs/foundations/PART_ANALYSIS.md)). No contact, no fatigue and no motion in time in
-  `analyse`; properties do not depend on temperature there. Large displacements not for bodies of revolution, bolts and
-  heat. Buckling starts from a linear solution; a path beyond the limit load does not follow a branch. The estimated
+  `analyse`; heat acts on faces that do not change in time. A stiffness that depends on the temperature is that of one
+  state in one analysis, and not for histories. Large displacements not for bodies of revolution, bolts and heat.
+  Buckling starts from a linear solution; a path beyond the limit load does not follow a branch. The estimated
   error is no bound, and in a history it is that of the elastic part. Free solids have cells of one size, and walls
   thinner than a cell get holes. A bond that ends inside cells is known to one facet. No measured part was compared.
 - **Independent references.** The second implementation in the tests has the same author, so it is not another
@@ -1026,7 +1027,7 @@ Three categories are kept apart, as in 08 of the research plan:
   - The neo-Hooke plane-stress tangent condenses σzz only, which is right for the isotropic model it serves.
 - **Heat, flow and service.**
   - No comparison with an experiment.
-  - The `Study` heat physics take constant conductivities (k(T) exists in `fem.mesh.nonlinear_heat`, an analysis).
+  - The `Study` heat physics take constant conductivities (k(T) exists in `analyse` and `fem.mesh.nonlinear_heat`).
     Radiation goes to one environment; the part's own faces do not see each other. Cooled inclined faces count with
     their staircase length.
   - Flow is laminar, steady and without buoyancy; the largest optimised cases are two-dimensional.
