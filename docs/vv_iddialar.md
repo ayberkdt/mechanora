@@ -14,7 +14,7 @@ Son onaylı koşu: date 2026-12-27, python 3.11.18, system Linux, numpy 1.26.4, 
 | [`history_newton`](#history_newton) | NOT VERIFIED | 1.5e-9; 2.4e-10; 9e-13; 2.9e-12 | internal_oracle, gradient, analytic |
 | [`mesh_factorisation`](#mesh_factorisation) | NOT VERIFIED | 5.4e-13; 5.0e-14; 1.7e-14 | external_solver, internal_oracle |
 | [`chaboche_update`](#chaboche_update) | VERIFIED in its scope | 3.2e-13; 5.6e-9 | external_solver, gradient |
-| [`finite_j2`](#finite_j2) | VERIFIED in its scope | 2.2e-13; 1.1e-12; 3.9e-9; 1.6e-12 | analytic, gradient |
+| [`finite_j2`](#finite_j2) | NOT VERIFIED | 2.2e-13; 1.1e-12; 3.9e-9; 1.6e-12; 0.4905; 7.0e-12 | analytic, gradient, external_solver, internal_oracle |
 | [`ellipticity_limits`](#ellipticity_limits) | VERIFIED in its scope | 4.7e-7; 3.6e-7; 2.109 | analytic, published |
 | [`phase_field_energy`](#phase_field_energy) | VERIFIED in its scope | 2.60e-3; 1.95e-3; 1.3e-10 | analytic, gradient |
 | [`delamination_dcb`](#delamination_dcb) | VERIFIED in its scope | 2.22e-3; 2.97e-5 | analytic |
@@ -51,6 +51,7 @@ Son onaylı koşu: date 2026-12-27, python 3.11.18, system Linux, numpy 1.26.4, 
 | [`estimated_error`](#estimated_error) | VERIFIED in its scope | 0.97; 1.0; 2.997 | analytic |
 | [`large_models`](#large_models) | VERIFIED in its scope | 1e-11; 2e-11; 18; 8.0e-15; 3.0e-14 | external_solver, internal_oracle |
 | [`directional_yield`](#directional_yield) | VERIFIED in its scope | 1.2e-11; 0.9984; 5.3e-16 | analytic, internal_oracle |
+| [`state_on_another_mesh`](#state_on_another_mesh) | NOT VERIFIED | 1.2e-10; 0.18 | analytic, internal_oracle |
 | [`first_terms_of_large_displacements`](#first_terms_of_large_displacements) | NOT VERIFIED | 2.9e-08; 0.05924; 0.2221 | gradient, analytic |
 | [`material_calibration`](#material_calibration) | VERIFIED in its scope | 1.1e-04; 3.14; 3.1e-10; 4; 1e-7 | analytic, internal_oracle |
 | [`drawn_meshes`](#drawn_meshes) | VERIFIED in its scope | 28; 2.02; 5.007; 3.03 | analytic |
@@ -124,7 +125,7 @@ A part on a general mesh buckles at the factors of closed forms and of another f
 
 A part on a general mesh is followed over its limit load and down behind it: the points of the path are those of closed forms, and of another finite element code when the same displacement is given.
 
-**NOT VERIFIED** (`stale`): toporlogy.solvers.continuation is not the code of the confirmed run
+**NOT VERIFIED** (`stale`): toporlogy.fem.mesh.part_history is not the code of the confirmed run; toporlogy.solvers.continuation is not the code of the confirmed run
 
 - **Denklem:** f_int(u) - f_held - lambda f(u) = 0 with |du| = ds; limit load: d lambda / ds = 0 (`docs/foundations/prereg/FD_S04_beyond.md`)
 - **Kaynak:** R. D. Cook, D. S. Malkus, M. E. Plesha, R. J. Witt (2002), no record
@@ -222,14 +223,14 @@ The implicit update of the Chaboche law solves the backward Euler equations of t
 
 The finite-strain J2 update satisfies the multiplicative flow equations with the exponential map, keeps plastic volume and turns with the body.
 
-**VERIFIED in its scope** (`grounded`)
+**NOT VERIFIED** (`incomplete`): no result of tests/toporlogy/test_state_transfer.py::test_lp1_a_neck_in_calculix; no result of tests/toporlogy/test_state_transfer.py::test_lp2_a_rotation_on_top[1.5707963267948966]; no result of tests/toporlogy/test_state_transfer.py::test_lp2_a_rotation_on_top[2.5]
 
 - **Denklem:** F = F_e F_p, tau = dW/d(ln V_e), F_p(n+1) = exp(dp N) F_p(n), |dev tau|_vM = sigma_y(p) (`docs/foundations/prereg/ASM_F1_finite_j2.md`)
 - **Kaynak:** J. C. Simo (1992), not read: form of the update; J. C. Simo, T. J. R. Hughes (1998), not read: form of the update
 - **Kabuller:** The elastic energy is the quadratic, isotropic function of the logarithmic strain. (`hencky_energy`) Plastic flow has no spin of its own. (`no_plastic_spin`) Hardening forgets its direction: the yield surface grows and does not move. (`isotropic_hardening`)
 - **Kod:** `toporlogy.core.finite_plasticity:FiniteJ2Hencky`, `toporlogy.core.spectral`
-- **Gösterildiği yer:** material point and homogeneous patches, linear and Voce hardening
-- **Göstermediği:** No published finite-strain benchmark, no kinematic hardening, no localisation, no comparison with tests.
+- **Gösterildiği yer:** material point, homogeneous patches and a neck in plane strain, linear and Voce hardening
+- **Göstermediği:** No published finite-strain benchmark, no kinematic hardening, no comparison with tests.
 
 | Test | Tür | Ne karşılaştırılıyor | Sayı | Kayıt |
 |:---|:---|:---|---:|:---|
@@ -237,6 +238,8 @@ The finite-strain J2 update satisfies the multiplicative flow equations with the
 | `test_finite_plasticity.py::test_F05_F06_det_fp_and_full_residual_all_histories` | analytic | stress against the full equations written independently, relative | 1.1e-12 | `docs/foundations/prereg/ASM_F1_finite_j2.md` |
 | `test_finite_plasticity.py::test_F07_tangent_vs_central_fd` | gradient | tangent against differences, worst case (repeated eigenvalues) | 3.9e-9 | `docs/foundations/prereg/ASM_F1_finite_j2.md` |
 | `test_finite_plasticity.py::test_F04_objectivity_superposed_rotation` | analytic | stress of the turned body, relative | 1.6e-12 | `docs/foundations/prereg/ASM_F1_finite_j2.md` |
+| `test_state_transfer.py::test_lp1_a_neck_in_calculix` | external_solver | width of the neck of a strip over its first width at a plastic strain of 1.15; 0.4933 in CalculiX | 0.4905 | `docs/foundations/prereg/FD_M05_large_plasticity_and_transfer.md` |
+| `test_state_transfer.py::test_lp2_a_rotation_on_top` (2 durum) | internal_oracle | stress of a stretched and sheared block with a rotation of 143 degrees on top, relative | 7.0e-12 | `docs/foundations/prereg/FD_M05_large_plasticity_and_transfer.md` |
 
 ## ellipticity_limits
 
@@ -864,7 +867,7 @@ What an elastic structure carries beyond its critical load and with an imperfect
 
 A part on a general mesh, with supports, ties between meshes that do not fit, weight, pressure and temperature, has the displacements and reactions of another finite element code on the same mesh.
 
-**NOT VERIFIED** (`stale`): toporlogy.fem.mesh.mortar is not the code of the confirmed run
+**NOT VERIFIED** (`stale`): toporlogy.fem.mesh.model is not the code of the confirmed run; toporlogy.fem.mesh.mortar is not the code of the confirmed run
 
 - **Denklem:** K u = f with C u = d; tie: integral(m (u_a - u_b)) = 0 for dual multipliers m; f from faces, volume and D alpha dT (`docs/foundations/prereg/GA4_boundary_conditions.md`)
 - **Kaynak:** B. I. Wohlmuth (2000), not read
@@ -939,6 +942,24 @@ A part whose yield stress depends on the direction flows as Hill's law of 1948 s
 | `test_directional_yield.py::test_dy2_strips_at_an_angle` (20 durum) | analytic | elongation of strips at five angles against the flow rule, relative, at most | 1.2e-11 | `docs/foundations/prereg/FD_M02_directional_yield.md` |
 | `test_directional_yield.py::test_dy5_a_tube_of_a_metal_with_its_own_way_through_the_thickness` (3 durum) | analytic | largest pressure of a tube of an ideal metal with r = 0.4 over the formula | 0.9984 | `docs/foundations/prereg/FD_M02_directional_yield.md` |
 | `test_directional_yield.py::test_dy4_a_part_that_is_turned_with_its_material` | internal_oracle | displacements of a part turned with its material, relative difference | 5.3e-16 | `docs/foundations/prereg/FD_M02_directional_yield.md` |
+
+## state_on_another_mesh
+
+A history that changes its mesh on the way goes on as if it had used the new mesh from the start, up to an error that falls with the cells and that the change itself reports.
+
+**NOT VERIFIED** (`stale`): toporlogy.fem.mesh.part_history is not the code of the confirmed run; no confirmed run of toporlogy.fem.mesh.transfer; no result of tests/toporlogy/test_state_transfer.py::test_ts2_an_even_state_is_moved_exactly[J2]; no result of tests/toporlogy/test_state_transfer.py::test_ts2_an_even_state_is_moved_exactly[Chaboche]; no result of tests/toporlogy/test_state_transfer.py::test_ts2_an_even_state_is_moved_exactly[Drucker-Prager]; no result of tests/toporlogy/test_state_transfer.py::test_ts2_an_even_state_is_moved_exactly[Perzyna]; no result of tests/toporlogy/test_state_transfer.py::test_ts2_an_even_state_is_moved_exactly[creep]; no result of tests/toporlogy/test_state_transfer.py::test_ts2_an_even_state_is_moved_exactly[J2, plane stress]; no result of tests/toporlogy/test_state_transfer.py::test_ts2_an_even_state_is_moved_exactly[J2, large]; no result of tests/toporlogy/test_state_transfer.py::test_ts2_an_even_state_is_moved_exactly[J2, large, plane strain]; no result of tests/toporlogy/test_state_transfer.py::test_ts2_an_even_state_is_moved_exactly[J2, large, plane stress]; no result of tests/toporlogy/test_state_transfer.py::test_ts2_an_even_state_is_moved_exactly[Perzyna, large]; no result of tests/toporlogy/test_state_transfer.py::test_ts2_an_even_state_is_moved_exactly[pores, large]; no result of tests/toporlogy/test_state_transfer.py::test_ts2_an_even_state_is_moved_exactly[viscoelastic, large]; no result of tests/toporlogy/test_state_transfer.py::test_ts4_a_finer_mesh_goes_on[small]; no result of tests/toporlogy/test_state_transfer.py::test_ts4_a_finer_mesh_goes_on[large]; no result of tests/toporlogy/test_state_transfer.py::test_ts4_a_finer_mesh_goes_on[plane stress]
+
+- **Denklem:** elastic strain moved, eps_p = eps_p(x) + dev(eps(u) - eps(x)) where the material has yielded, Fp = exp(-e) F; then one step at constant loads (`docs/foundations/prereg/FD_M05_large_plasticity_and_transfer.md`)
+- **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı
+- **Kabuller:** Both meshes are drawn on the unloaded shape of the same part. (`meshes_of_the_unloaded_shape`) The stiffness is the same in all directions. (`isotropic_stiffness`)
+- **Kod:** `toporlogy.fem.mesh.transfer:transfer_state`, `toporlogy.fem.mesh.part_history:PartHistory`
+- **Gösterildiği yer:** an L with a sharp corner, a block of two materials with a temperature, a ring; T6, T10, H8, Q9 cells
+- **Göstermediği:** Right after the change the state differs by 2 to 6 per cent on these meshes. Nothing is moved for a law whose crack band differs from cell to cell.
+
+| Test | Tür | Ne karşılaştırılıyor | Sayı | Kayıt |
+|:---|:---|:---|---:|:---|
+| `test_state_transfer.py::test_ts2_an_even_state_is_moved_exactly` (12 durum) | analytic | an even state under twelve laws from crooked T10 to crooked H8 cells, largest difference | 1.2e-10 | `docs/foundations/prereg/FD_M05_large_plasticity_and_transfer.md` |
+| `test_state_transfer.py::test_ts4_a_finer_mesh_goes_on` (3 durum) | internal_oracle | force, plastic volume and stored energy at the end against the fine mesh from the start, per cent, at most | 0.18 | `docs/foundations/prereg/FD_M05_large_plasticity_and_transfer.md` |
 
 ## first_terms_of_large_displacements
 
@@ -1023,7 +1044,7 @@ A solid that is joined and cut from shapes is filled with tetrahedra that fit to
 
 Analysis files reach the published values of four NAFEMS benchmarks for stresses and natural frequencies, and the converged values that another code gives for them.
 
-**NOT VERIFIED** (`stale`): toporlogy.execution.analyse is not the code of the confirmed run; toporlogy.configuration.analysis is not the code of the confirmed run
+**NOT VERIFIED** (`stale`): toporlogy.execution.analyse is not the code of the confirmed run; toporlogy.configuration.analysis is not the code of the confirmed run; toporlogy.fem.mesh.model is not the code of the confirmed run
 
 - **Denklem:** LE1, LE10, LE11: a stress at a point; FV32: six frequencies (`docs/foundations/prereg/GA10_benchmarks.md`)
 - **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı
@@ -1084,7 +1105,7 @@ The temperatures of a part in time, with a conductivity and a heat capacity that
 
 A warm part whose expansion, modulus and yield stress depend on the temperature has no stress when it is free, and the stresses and displacements of closed solutions and of CalculiX when it is not.
 
-**NOT VERIFIED** (`stale`): toporlogy.configuration.analysis is not the code of the confirmed run
+**NOT VERIFIED** (`stale`): toporlogy.fem.mesh.model is not the code of the confirmed run; toporlogy.configuration.analysis is not the code of the confirmed run
 
 - **Denklem:** strain = int_{T_ref}^{T} alpha dT, sigma = D(T) (eps - strain) (`docs/foundations/prereg/FD_H02_thermal_stress.md`)
 - **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı
@@ -1145,7 +1166,7 @@ The solid of a STEP file is meshed with its volume, its faces, its bodies and it
 
 Cells whose change of volume is replaced by its projection on a constant (Q4, H8) or a linear function (Q9, T7, T11) stay as accurate when the material hardly changes its volume, at small and at large strains.
 
-**NOT VERIFIED** (`stale`): toporlogy.fem.mesh.kernels is not the code of the confirmed run
+**NOT VERIFIED** (`stale`): toporlogy.fem.mesh.kernels is not the code of the confirmed run; toporlogy.fem.mesh.model is not the code of the confirmed run
 
 - **Denklem:** Theta = projection of det F in each cell; W(F_bar) with F_bar = (Theta / det F)^(1/3) F; forces and tangent derived from that energy (`docs/foundations/prereg/FD_M03_rubber.md`)
 - **Kaynak:** gösterilmedi; denklem kayıtta yazılı, birincil metin okunmadı

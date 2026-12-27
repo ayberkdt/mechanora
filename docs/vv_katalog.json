@@ -2537,6 +2537,28 @@
    "runtime": "fast",
    "validation": "code verification",
    "note": ""
+  },
+  {
+   "id": "neck_of_a_strip",
+   "kind": "external_solver",
+   "test": "tests/toporlogy/test_state_transfer.py::test_lp1_a_neck_in_calculix",
+   "quantity": "width of the neck and force of a strip in plane strain at a plastic strain of 1.15",
+   "reference": "CalculiX 2.21, the same cells, steps of both extrapolated",
+   "tolerance": "2 % (measured 0.6 %)",
+   "runtime": "slow",
+   "validation": "code verification",
+   "note": ""
+  },
+  {
+   "id": "tearing_of_a_bar",
+   "kind": "analytic",
+   "test": "tests/toporlogy/test_state_transfer.py::test_lp4_a_crack_band_keeps_the_work",
+   "quantity": "work of tearing a bar on three meshes",
+   "reference": "fracture energy times area",
+   "tolerance": "0.5 % (measured 0.22 %)",
+   "runtime": "fast",
+   "validation": "code verification",
+   "note": ""
   }
  ],
  "materials": [

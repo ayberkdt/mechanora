@@ -132,7 +132,7 @@ flowchart LR
   M07["M07 Parameter identification ve blind data validation"]:::done
   S03["S03 General-mesh AMG ve matrix-free MVP"]:::done
   S04["S04 Nonlinear Newton, line search ve continuation"]:::done
-  M05["M05 Finite-strain inelastic & regularized damage"]:::partly
+  M05["M05 Finite-strain inelastic & regularized damage"]:::done
   S05["S05 Sparse spectral solver ve mod kümeleri"]:::done
   T02["T02 Nonlinear static ve yük geçmişi entegrasyonu"]:::done
   H02["H02 Thermal stress and prestress transfer"]:::done
@@ -226,7 +226,7 @@ flowchart LR
   M07["M07 Parameter identification ve blind data validation"]:::done
   S03["S03 General-mesh AMG ve matrix-free MVP"]:::done
   S04["S04 Nonlinear Newton, line search ve continuation"]:::done
-  M05["M05 Finite-strain inelastic & regularized damage"]:::partly
+  M05["M05 Finite-strain inelastic & regularized damage"]:::done
   S05["S05 Sparse spectral solver ve mod kümeleri"]:::done
   T02["T02 Nonlinear static ve yük geçmişi entegrasyonu"]:::done
   T05["T05 Buckling and prestressed equilibrium"]:::done

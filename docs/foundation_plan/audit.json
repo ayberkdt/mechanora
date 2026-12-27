@@ -954,15 +954,20 @@
   },
   "M05": {
    "before": "PARTIAL",
-   "now": "PARTIAL",
-   "has": "Çarpımsal J2 (Hencky), sonlu Perzyna ve Gurson; çatlak bandı ile düzenlenmiş hasar; faz alanı; genel ağda çözülür",
-   "missing": "sonlu plastisite bağımsız kodla karşılaştırılmadı; yerel olmayan hasar yok; durumun ağdan ağa aktarımı yok",
+   "now": "EXISTING_VERIFIED",
+   "has": "Çarpımsal J2 (Hencky), sonlu Perzyna ve Gurson; bağımsız kodla büyük şekil değiştirmede karşılaştırma; çatlak bandı ile düzenlenmiş hasar, nesnelliği ve nesnel olmadığı yer ölçülmüş; faz alanı; durumun ağdan ağa aktarımı",
+   "missing": "yerel olmayan (gradyanlı) hasar yok; çatlağın hücrelere eğik gittiği ağda yumuşama nesnel değil (kayıtlı sınır); bandı hücreden hücreye değişen yasaların durumu taşınmaz; kaba ağda akmanın başladığı anda geçişten sonra yerleşme %10 (kayıtlı sınır 5, kaçırıldı)",
    "code": [
+    "fem/mesh/transfer.py:transfer_state",
+    "fem/mesh/transfer.py:move_field",
     "core/finite_plasticity.py:FiniteJ2Hencky",
+    "core/finite_plasticity.py:FinitePerzynaHencky",
+    "core/finite_plasticity.py:FiniteGTNHencky",
     "core/damage.py:IsotropicDamage",
-    "fem/mesh/phase_field.py"
+    "fem/mesh/part_history.py:PartHistory"
    ],
    "tests": [
+    "test_state_transfer.py",
     "test_finite_plasticity.py",
     "test_damage.py",
     "test_fea_finite_history.py",
@@ -970,7 +975,7 @@
    ],
    "claims": [
     "finite_j2",
-    "phase_field_energy"
+    "state_on_another_mesh"
    ],
    "earlier": [
     "ASM F1",
@@ -978,7 +983,9 @@
     "ASM D1",
     "ASM P1"
    ],
-   "slice": ""
+   "slice": "FD_M05_large_plasticity_and_transfer",
+   "decision": "PASS",
+   "result": "Sonlu J2, boyun veren şeritte plastik şekil değiştirme 1,15'e kadar CalculiX ile 0,6 % içinde; üstüne bindirilen 90° ve 143° dönme sonucu 1e-11'den fazla değiştirmiyor; adım hatası birinci mertebe, hiçbir adım negatif enerji harcamıyor. Yırtılan çubuğun işi hücre genişliğiyle verilen çatlak bandında G_f × alan (1,001–1,002), sabit genişlikte ağla birlikte düşüyor. Parçanın durumu başka bir ağa taşınabiliyor (`transfer_state`): 12 yasada düzgün durum tam, köşeli parçada geçişten sonra yola devam eden hesap baştan ince ağla yapılanla 0,02 % (kuvvet)."
   },
   "S05": {
    "before": "EXISTING_VERIFIED",

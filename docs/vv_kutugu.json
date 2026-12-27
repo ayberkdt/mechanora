@@ -2106,6 +2106,16 @@
    "resolution": "komut iki durumu da söylüyor ve kart yazmıyor; %0,05 ve %0,2 saçılmayla test_cl4_a_metal_and_the_size_of_its_scatter; satır yanlış çıkan beklentinin kaydı",
    "record": "docs/foundations/prereg/FD_M07_calibration.md",
    "slow": true
+  },
+  {
+   "nodeid": "tests/toporlogy/test_state_transfer.py::test_ts5_settling_of_two_cells_across",
+   "kind": "pre-registered check failed (limit)",
+   "model_backend": "PartHistory, transfer_state, T10",
+   "reason": "Taşınan durum 2'den 3 hücreye geçişte yer değiştirmelerin %10'u kadar yerleşiyor; kayıtlı sınır %5",
+   "risk": "medium",
+   "resolution": "Ağ inceldikçe düşüyor (%4,9, %2,0); `Transferred.moved` bunu her geçişte söylüyor",
+   "record": "docs/foundations/prereg/FD_M05_large_plasticity_and_transfer.md",
+   "slow": false
   }
  ],
  "skips": [
@@ -2583,6 +2593,13 @@
    "site": "pytest.importorskip(\"ykn\")",
    "backend": "ykn",
    "covers": "YKN'nin sözleşmeleri, kaynakları ve kuramları okuması; yedi fonksiyonun kuramdan türetilmesi",
+   "status_when_skipped": "NOT VERIFIED"
+  },
+  {
+   "file": "tests/toporlogy/test_state_transfer.py",
+   "site": "@pytest.mark.skipif(CCX is None, reason=\"CalculiX (ccx) not installed\")",
+   "backend": "calculix",
+   "covers": "LP1: boyun veren şerit CalculiX yanında",
    "status_when_skipped": "NOT VERIFIED"
   }
  ]

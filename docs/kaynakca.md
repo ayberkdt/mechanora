@@ -2,11 +2,11 @@
 
 Bu sayfa `python -m toporlogy.configuration.bibliography --write docs` ile yazılır, elle değiştirilmez.
 
-Kütüphanenin andığı 231 kaynak var. Bunların 5 tanesi baştan sona, 17 tanesi bölüm bölüm okundu; 14 tanesinin yalnız özeti görüldü. 139 tanesi okunmadı, 56 tanesi için ise okunup okunmadığı yazılmamış.
+Kütüphanenin andığı 232 kaynak var. Bunların 5 tanesi baştan sona, 17 tanesi bölüm bölüm okundu; 15 tanesinin yalnız özeti görüldü. 139 tanesi okunmadı, 56 tanesi için ise okunup okunmadığı yazılmamış.
 
 **Okunmamış bir kaynak denklemin dayanağı değildir.** Fikrin kime ait olduğunu söyler; denklem kütüphanede yeniden türetilmiş ya da bağımsız bir sonuçla denenmiştir. Bir kaynağı okuduğunda `src/toporlogy/references/` altındaki kaydında `read` alanını değiştir.
 
-Kaynakların 82 tanesinin DOI'si var. DOI'lerin doğruluğu bir kayıtla karşılaştırılmadı: ağ erişimi olan bir bilgisayarda `ykn refs verify --online --cache .science/refs` bunu yapar, CI da haftada bir çalıştırır (`.github/workflows/sources.yml`). Aynı kayıtlar BibTeX olarak [kaynakca.bib](kaynakca.bib) dosyasında.
+Kaynakların 83 tanesinin DOI'si var. DOI'lerin doğruluğu bir kayıtla karşılaştırılmadı: ağ erişimi olan bir bilgisayarda `ykn refs verify --online --cache .science/refs` bunu yapar, CI da haftada bir çalıştırır (`.github/workflows/sources.yml`). Aynı kayıtlar BibTeX olarak [kaynakca.bib](kaynakca.bib) dosyasında.
 
 | Kaynak | Okunma | Kullanıldığı yer |
 |:---|:---|:---|
@@ -167,6 +167,7 @@ Kaynakların 82 tanesinin DOI'si var. DOI'lerin doğruluğu bir kayıtla karşı
 | **palmgren_1924**: A. Palmgren (1924). Die Lebensdauer von Kugellagern. Zeitschrift des Vereines Deutscher Ingenieure 68. | okunup okunmadığı yazılmamış | `toporlogy.core.fatigue.miner_damage` |
 | **paris_erdogan_1963**: P. Paris, F. Erdogan (1963). A critical analysis of crack propagation laws. Journal of Basic Engineering 85(4). | okunup okunmadığı yazılmamış | `toporlogy.core.fatigue.paris_crack_length`; `toporlogy.core.fatigue.paris_cycles` |
 | **parlett_1998**: B. N. Parlett (1998). The Symmetric Eigenvalue Problem. Classics in Applied Mathematics 20. SIAM, Philadelphia.<br>spectrum slicing by inertia, residual bounds of Ritz values; memory, not confirmed; tested | okunmadı | `toporlogy.solvers.eigen_count.SpectrumCounter` |
+| **peric_1996**: D. Perić, C. Hochard, M. Dutko, D. R. J. Owen (1996). Transfer operators for evolving meshes in small strain elasto-placticity. Computer Methods in Applied Mechanics and Engineering 137(3-4):331-344. doi:10.1016/S0045-7825(96)01070-5.<br>that a transfer has to respect equilibrium and the law; the formulas in fem.mesh.transfer are not taken from it | yalnız özeti okundu | `toporlogy.fem.mesh.transfer.transfer_state` |
 | **pinho_davila_2005**: S. T. Pinho, C. G. Dávila, P. P. Camanho, L. Iannucci, P. Robinson (2005). Failure Models and Criteria for FRP Under In-Plane or Three-Dimensional Stress States Including Shear Non-Linearity. NASA/TM-2005-213530.<br>LaRC04: Secs. 3.1-4.2 and Appendix (Table 6, Eqs. 132-166) read; linear-shear form implemented | bölümleri okundu | `toporlogy.core.larc04.LaRC04LinearShear`; `claim larc04`; `docs/foundations/prereg/ASM_K1c_larc04.md`; `src/toporlogy/configuration/claims.py` |
 | **popp_2012**: A. Popp, B. I. Wohlmuth, M. W. Gee, W. A. Wall (2012). Dual quadratic mortar finite element methods for 3D finite deformation contact. SIAM Journal on Scientific Computing 34(4), B421-B446. doi:10.1137/110848190.<br>change of basis for quadratic triangles, whose corner functions have the integral zero; from memory, not looked up; the value 1/5 of the parameter is the usual one there | okunmadı | `toporlogy.fem.mesh.mortar.mortar_weights` |
 | **preumont_1994**: A. Preumont, V. Piefort (1994). Predicting random high-cycle fatigue life with finite elements. Journal of Vibration and Acoustics 116(2):245-248.<br>equivalent von Mises stress spectrum; memory, not confirmed | okunmadı | `toporlogy.fem.random_response.random_response` |

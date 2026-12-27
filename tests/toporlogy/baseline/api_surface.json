@@ -7056,6 +7056,7 @@
     "calm",
     "checkpoint",
     "fingerprint",
+    "normal_stresses",
     "reset",
     "restore",
     "run",
@@ -7071,7 +7072,8 @@
   "Path": {
    "attrs": [],
    "class": "Path"
-  }
+  },
+  "same_laws": "same_laws(a,b)"
  },
  "toporlogy.fem.mesh.phase_field": {
   "PhaseFieldProblem": {
@@ -7361,6 +7363,14 @@
   "renumber": "renumber(mesh,cell_perm,node_perm)",
   "require_valid": "require_valid(mesh,node_tol)",
   "validate_mesh": "validate_mesh(mesh,node_tol,hanging)"
+ },
+ "toporlogy.fem.mesh.transfer": {
+  "Transferred": {
+   "attrs": [],
+   "class": "Transferred"
+  },
+  "move_field": "move_field(v,own,xi,cell)",
+  "transfer_state": "transfer_state(old,new,tol,max_iter)"
  },
  "toporlogy.fem.modal": {
   "Modal": {

@@ -320,9 +320,15 @@ CLAIMS: tuple[Claim, ...] = (
                   "tangent against differences, worst case (repeated eigenvalues)",
                   "3.9e-9", P + "ASM_F1_finite_j2.md"),
          Evidence(T + "test_finite_plasticity.py::test_F04_objectivity_superposed_rotation", "analytic",
-                  "stress of the turned body, relative", "1.6e-12", P + "ASM_F1_finite_j2.md")),
-        "material point and homogeneous patches, linear and Voce hardening",
-        "No published finite-strain benchmark, no kinematic hardening, no localisation, no comparison with tests.",
+                  "stress of the turned body, relative", "1.6e-12", P + "ASM_F1_finite_j2.md"),
+         Evidence(T + "test_state_transfer.py::test_lp1_a_neck_in_calculix", "external_solver",
+                  "width of the neck of a strip over its first width at a plastic strain of 1.15; 0.4933 in CalculiX",
+                  "0.4905", P + "FD_M05_large_plasticity_and_transfer.md"),
+         Evidence(T + "test_state_transfer.py::test_lp2_a_rotation_on_top", "internal_oracle",
+                  "stress of a stretched and sheared block with a rotation of 143 degrees on top, relative", "7.0e-12",
+                  P + "FD_M05_large_plasticity_and_transfer.md", ("1.5707963267948966", "2.5"))),
+        "material point, homogeneous patches and a neck in plane strain, linear and Voce hardening",
+        "No published finite-strain benchmark, no kinematic hardening, no comparison with tests.",
         (Source("simo_1992", "form of the update"), Source("simo_hughes_1998", "form of the update"))),
     Claim(
         "ellipticity_limits",
@@ -1148,6 +1154,28 @@ CLAIMS: tuple[Claim, ...] = (
         "strips, a plate with a hole, a tube; r-values from 0.4 to 4",
         "Whether Hill's law describes a given metal: for printed IN625 it missed the yield stress between the measured "
         "directions by 23 MPa on average (SB5b). No other program was used for comparison."),
+    Claim(
+        "state_on_another_mesh",
+        "A history that changes its mesh on the way goes on as if it had used the new mesh from the start, up to an "
+        "error that falls with the cells and that the change itself reports.",
+        "elastic strain moved, eps_p = eps_p(x) + dev(eps(u) - eps(x)) where the material has yielded, Fp = exp(-e) F; "
+        "then one step at constant loads",
+        P + "FD_M05_large_plasticity_and_transfer.md",
+        ("meshes_of_the_unloaded_shape", "isotropic_stiffness"),
+        ("toporlogy.fem.mesh.transfer:transfer_state", "toporlogy.fem.mesh.part_history:PartHistory"),
+        (Evidence(T + "test_state_transfer.py::test_ts2_an_even_state_is_moved_exactly", "analytic",
+                  "an even state under twelve laws from crooked T10 to crooked H8 cells, largest difference", "1.2e-10",
+                  P + "FD_M05_large_plasticity_and_transfer.md",
+                  ("J2", "Chaboche", "Drucker-Prager", "Perzyna", "creep", "J2, plane stress", "J2, large",
+                   "J2, large, plane strain", "J2, large, plane stress", "Perzyna, large", "pores, large",
+                   "viscoelastic, large")),
+         Evidence(T + "test_state_transfer.py::test_ts4_a_finer_mesh_goes_on", "internal_oracle",
+                  "force, plastic volume and stored energy at the end against the fine mesh from the start, per "
+                  "cent, at most", "0.18", P + "FD_M05_large_plasticity_and_transfer.md",
+                  ("small", "large", "plane stress"))),
+        "an L with a sharp corner, a block of two materials with a temperature, a ring; T6, T10, H8, Q9 cells",
+        "Right after the change the state differs by 2 to 6 per cent on these meshes. Nothing is moved for a law whose "
+        "crack band differs from cell to cell."),
     Claim(
         "first_terms_of_large_displacements",
         "What large displacements would change first is calculated from a linear solution and its factors: how much "

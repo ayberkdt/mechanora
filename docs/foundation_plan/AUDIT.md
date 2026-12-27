@@ -7,9 +7,9 @@ Kaynak `audit.json` ve `plan/06_BACKLOG/tasks.json`; yeniden üretim `python tes
 | Sınıf | Anlamı | Önce | Şimdi |
 |:---|:---|---:|---:|
 | MISSING | yok | 18 | 17 |
-| PARTIAL | bir bölümü var | 56 | 33 |
+| PARTIAL | bir bölümü var | 56 | 32 |
 | EXISTING_NOT_VERIFIED | var, bağımsız kanıtı yok | 0 | 0 |
-| EXISTING_VERIFIED | var ve bağımsız kanıtı var | 10 | 34 |
+| EXISTING_VERIFIED | var ve bağımsız kanıtı var | 10 | 35 |
 | NOT_APPLICABLE | bu depoya uygun değil | 0 | 0 |
 
 EXISTING_VERIFIED kapalı biçim, üretilmiş çözüm, yayımlanmış sayı ya da başka bir kodla karşılaştırma demektir; ölçümle doğrulama demek değildir.
@@ -20,13 +20,13 @@ EXISTING_VERIFIED kapalı biçim, üretilmiş çözüm, yayımlanmış sayı ya 
 |:---|:---|---:|:---|
 | G0 | denetim, ortak sözleşme, kıyas şeması | 3 / 3 | açık |
 | G1 | temel: eleman, çözücü, malzeme noktası, doğrusal parça | 8 / 8 | açık |
-| G2 | mekanik doğruluk: doğrusal olmama, burkulma, kabuk, yorulma ve kırılmanın başlangıcı | 18 / 24 | kapalı |
+| G2 | mekanik doğruluk: doğrusal olmama, burkulma, kabuk, yorulma ve kırılmanın başlangıcı | 19 / 24 | kapalı |
 | G3 | dinamik ve ölçek | 3 / 21 | kapalı |
 | G4 | akustik, aeroelastisite, ısı-yapı bağı | 0 / 15 | kapalı |
 | G5 | tasarım | 1 / 11 | kapalı |
 | G6 | tam doğrulama ve altı gösterim | 1 / 2 | kapalı |
 
-Önkoşulları bitmiş işler, planın sırasıyla: C04, C06, F05, M05, C07, M08, S06, S07, V06, A01, H03.
+Önkoşulları bitmiş işler, planın sırasıyla: C04, C06, F05, C07, M08, S06, S07, V06, A01, H03.
 
 ## Denetimde koşulan iddialar
 
@@ -249,7 +249,7 @@ G3 · **PARTIAL** · önkoşul: S04, C01
 
 ## WP03 — Materials & Constitutive Mechanics
 
-2 PARTIAL, 6 EXISTING_VERIFIED.
+1 PARTIAL, 7 EXISTING_VERIFIED.
 
 ### M01 — Constitutive protocol, history ve tangent
 
@@ -328,13 +328,15 @@ G2 · **PARTIAL → EXISTING_VERIFIED** · önkoşul: M01, M06
 
 ### M05 — Finite-strain inelastic & regularized damage
 
-G2 · **PARTIAL** · önkoşul: M01, M02, M03, S04
+G2 · **PARTIAL → EXISTING_VERIFIED** · önkoşul: M01, M02, M03, S04
 
-- **Var:** Çarpımsal J2 (Hencky), sonlu Perzyna ve Gurson; çatlak bandı ile düzenlenmiş hasar; faz alanı; genel ağda çözülür.
-- **Eksik:** sonlu plastisite bağımsız kodla karşılaştırılmadı; yerel olmayan hasar yok; durumun ağdan ağa aktarımı yok.
-- Kod: `core/finite_plasticity.py:FiniteJ2Hencky`, `core/damage.py:IsotropicDamage`, `fem/mesh/phase_field.py`
-- Test: `test_finite_plasticity.py`, `test_damage.py`, `test_fea_finite_history.py`, `test_phase_field.py`
-- İddia: `finite_j2`, `phase_field_energy`
+- **Var:** Çarpımsal J2 (Hencky), sonlu Perzyna ve Gurson; bağımsız kodla büyük şekil değiştirmede karşılaştırma; çatlak bandı ile düzenlenmiş hasar, nesnelliği ve nesnel olmadığı yer ölçülmüş; faz alanı; durumun ağdan ağa aktarımı.
+- **Eksik:** yerel olmayan (gradyanlı) hasar yok; çatlağın hücrelere eğik gittiği ağda yumuşama nesnel değil (kayıtlı sınır); bandı hücreden hücreye değişen yasaların durumu taşınmaz; kaba ağda akmanın başladığı anda geçişten sonra yerleşme %10 (kayıtlı sınır 5, kaçırıldı).
+- **Bu programda:** Sonlu J2, boyun veren şeritte plastik şekil değiştirme 1,15'e kadar CalculiX ile 0,6 % içinde; üstüne bindirilen 90° ve 143° dönme sonucu 1e-11'den fazla değiştirmiyor; adım hatası birinci mertebe, hiçbir adım negatif enerji harcamıyor. Yırtılan çubuğun işi hücre genişliğiyle verilen çatlak bandında G_f × alan (1,001–1,002), sabit genişlikte ağla birlikte düşüyor. Parçanın durumu başka bir ağa taşınabiliyor (`transfer_state`): 12 yasada düzgün durum tam, köşeli parçada geçişten sonra yola devam eden hesap baştan ince ağla yapılanla 0,02 % (kuvvet). Karar: PASS.
+- Dilim: [FD_M05_large_plasticity_and_transfer](../foundations/prereg/FD_M05_large_plasticity_and_transfer.md)
+- Kod: `fem/mesh/transfer.py:transfer_state`, `fem/mesh/transfer.py:move_field`, `core/finite_plasticity.py:FiniteJ2Hencky`, `core/finite_plasticity.py:FinitePerzynaHencky`, `core/finite_plasticity.py:FiniteGTNHencky`, `core/damage.py:IsotropicDamage`, `fem/mesh/part_history.py:PartHistory`
+- Test: `test_state_transfer.py`, `test_finite_plasticity.py`, `test_damage.py`, `test_fea_finite_history.py`, `test_phase_field.py`
+- İddia: `finite_j2`, `state_on_another_mesh`
 - Eski dilimler: ASM F1, ASM F2, ASM D1, ASM P1
 
 ### M08 — RVE ve homogenization genişletme

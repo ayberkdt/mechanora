@@ -2,7 +2,7 @@
 
 `tests/toporlogy/test_catalog_ledger.py` bu kütüğü toplanan testlerle karşılaştırır: her xfail strict (XPASS koşuyu kırar), kütük toplanan strict xfail listesiyle ve test kaynaklarındaki atlama noktalarıyla birebir aynı. Beklenen başarısızlık PASS sayılmaz; atlanan bir arka ucun testi NOT VERIFIED'dır. Yeniden üretim: `python tests/toporlogy/test_catalog_ledger.py --write`.
 
-Toplam 210 strict xfail (35 tanesi yavaş pakette), 68 atlama noktası.
+Toplam 211 strict xfail (35 tanesi yavaş pakette), 69 atlama noktası.
 
 Risk düzeyleri: **low** ölçüt ya da kontrolün kendisi; kod sonucu başka testle doğrulanmış; **medium** açıklanmamış sayısal fark ya da referans yeniden üretilemiyor; **high** kullanıcıya görünen sessiz kabul (yanlış sonuç üretebilir).
 
@@ -220,6 +220,7 @@ Risk düzeyleri: **low** ölçüt ya da kontrolün kendisi; kod sonucu başka te
 | `test_rubber.py::test_ru11_a_tube_that_flows[Q4-full]` | pre-registered expectation wrong | CPU, Q4 | hacmini her noktada koruyan Q4 hücreleri büyük şekil değiştirmede sınır basıncının 1,094 katını taşıyor, beklenen en az 1,3 kat | low | izdüşümlü hücreler (varsayılan) %0,4 içinde; satır yanlış çıkan beklentinin kaydı | docs/foundations/prereg/FD_M03_rubber.md | — |
 | `test_matrix_free.py::test_mf4_a_bar_of_blocks[5-1000000.0]` | pre-registered check failed (rounding) | CPU, T10 | modüller 1 : 10⁶ iken enerji doğrudan çözücüden 1,4e-8 farklı, sınır 1e-9 | low | uzun sayılarla düzeltilmiş çözüme göre doğrudan çözücü 3,0e-9, bu yol 5,8e-9 (test_mf4_a_contrast_of_a_million); satır kayıt olarak kalır | docs/foundations/prereg/FD_S03_matrix_free.md | — |
 | `test_calibration.py::test_cl4_error_bars_of_curved_laws[j2]` | pre-registered expectation wrong | CPU, J2 | %1,5 saçılmalı tek çekme her çekilişte doyma hızını belirlemiyor; üç çekilişten birinde pekleşme sıfırda bitiyor | low | komut iki durumu da söylüyor ve kart yazmıyor; %0,05 ve %0,2 saçılmayla test_cl4_a_metal_and_the_size_of_its_scatter; satır yanlış çıkan beklentinin kaydı | docs/foundations/prereg/FD_M07_calibration.md | evet |
+| `test_state_transfer.py::test_ts5_settling_of_two_cells_across` | pre-registered check failed (limit) | PartHistory, transfer_state, T10 | Taşınan durum 2'den 3 hücreye geçişte yer değiştirmelerin %10'u kadar yerleşiyor; kayıtlı sınır %5 | medium | Ağ inceldikçe düşüyor (%4,9, %2,0); `Transferred.moved` bunu her geçişte söylüyor | docs/foundations/prereg/FD_M05_large_plasticity_and_transfer.md | — |
 
 ## 2. Atlama noktaları
 
@@ -293,3 +294,4 @@ Risk düzeyleri: **low** ölçüt ya da kontrolün kendisi; kod sonucu başka te
 | test_rubber.py | `needs_ngsolve = [pytest.mark.ngsolve, pytest.mark.skipif(ngsolve is None, reason="ngsolve not installed")]` | ngsolve | RU7, RU8: büyük şekil değiştirmede NGSolve ile karşılaştırma | NOT VERIFIED |
 | test_matrix_free.py | `pytest.skip("peak memory cannot be read on this platform")` | /proc (Linux) | MF5: en büyük bellek, matrisli ve matrissiz | NOT VERIFIED |
 | test_assumptions.py | `pytest.importorskip("ykn")` | ykn | YKN'nin sözleşmeleri, kaynakları ve kuramları okuması; yedi fonksiyonun kuramdan türetilmesi | NOT VERIFIED |
+| test_state_transfer.py | `@pytest.mark.skipif(CCX is None, reason="CalculiX (ccx) not installed")` | calculix | LP1: boyun veren şerit CalculiX yanında | NOT VERIFIED |

@@ -64,6 +64,9 @@
    "symbol": "toporlogy.fem.mesh.part_history.PartHistory.stress_there"
   },
   {
+   "symbol": "toporlogy.fem.mesh.part_history.PartHistory.normal_stresses"
+  },
+  {
    "symbol": "toporlogy.fem.mesh.part_history.PartHistory.run"
   },
   {

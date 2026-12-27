@@ -59,7 +59,7 @@
   }
  ],
  "limitations": [
-  "Shown for: material point and homogeneous patches, linear and Voce hardening. Not shown: No published finite-strain benchmark, no kinematic hardening, no localisation, no comparison with tests."
+  "Shown for: material point, homogeneous patches and a neck in plane strain, linear and Voce hardening. Not shown: No published finite-strain benchmark, no kinematic hardening, no comparison with tests."
  ],
  "required_claims": [
   {
@@ -71,7 +71,10 @@
       "test_finite_plasticity.py::test_F02_uniaxial_load_unload_closed_form",
       "test_finite_plasticity.py::test_F05_F06_det_fp_and_full_residual_all_histories",
       "test_finite_plasticity.py::test_F07_tangent_vs_central_fd",
-      "test_finite_plasticity.py::test_F04_objectivity_superposed_rotation"
+      "test_finite_plasticity.py::test_F04_objectivity_superposed_rotation",
+      "test_state_transfer.py::test_lp1_a_neck_in_calculix",
+      "test_state_transfer.py::test_lp2_a_rotation_on_top[1.5707963267948966]",
+      "test_state_transfer.py::test_lp2_a_rotation_on_top[2.5]"
      ]
     }
    },

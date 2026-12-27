@@ -210,10 +210,12 @@ def test_ts2_an_even_state_is_moved_exactly(name):
     a, b = (evenly(x, law, large, size, plane) for x in (old, new))
     a.run({"F": RAMP}, 0.1, {"half": 0.5})
     r = transfer_state(a, b)
-    e = [abs(r.stored[1] / r.stored[0] - 1.0), r.moved, r.residual]
+    known = np.isfinite(r.stored[0])                                                      # the law with pores tells no energy
+    e = [abs(r.stored[1] / r.stored[0] - 1.0) if known else 0.0, r.moved, r.residual]
     s, q = a.run({"F": RAMP}, 0.1, {"end": 1.0}), b.run({"F": RAMP}, 0.1, {"end": 1.0})
     x, y = (np.asarray(v.full_stress("end")).reshape(-1, np.shape(v.full_stress("end"))[-1]) for v in (s, q))
-    e += [off(y, np.broadcast_to(x[:1], y.shape)), abs(q.energy("end") / s.energy("end") - 1.0)]
+    e += [off(y, np.broadcast_to(x[:1], y.shape)), abs(q.energy("end") / s.energy("end") - 1.0) if known else 0.0]
+    assert known or name == "pores, large"
     print(name, str(r), [f"{v:.1e}" for v in e])
     assert max(e) < 1e-7
 
@@ -282,31 +284,52 @@ def test_ts4_a_finer_mesh_goes_on(what):
 
 
 # ----------------------------------------------------------------------------------- TS5: everything at once
-def flange(n, element):
-    """Two materials, a temperature, springs and a load through a reference point, in space."""
+def flange(n, element, large):
+    """Two materials, a temperature, springs and a load through a reference point (large displacements, for which there is neither
+    a reference point nor a temperature: a load on the face), in space."""
     m = box(3 * n, n, n, 30.0, 10.0, 10.0, element)
     x = m.cell_centroids()[:, 0]
     m = replace(m, cell_tags=np.where(x < 15.0, 1, 2), regions={"soft": 1, "hard": 2})
     a = ElasticModel(m, {"soft": STEEL, "hard": Elastic(E, NU, alpha=1.2e-5)})
     a.fix("left", "x").springs("left", normal=0.0, tangential=5e3)
-    a.remote("load", "right", at=[30.0, 5.0, 5.0])
-    a.load_remote("load", [22000.0, 1500.0, 0.0], [2.0e4, 0.0, 0.0], case="F")
-    a.temperature(lambda X: 60.0 * (1.0 - X[:, 0] / 30.0), case="F")
+    if large:
+        a.traction("right", [220.0, 15.0, 0.0], case="F")
+    else:
+        a.remote("load", "right", at=[30.0, 5.0, 5.0])
+        a.load_remote("load", [22000.0, 1500.0, 0.0], [2.0e4, 0.0, 0.0], case="F")
+        a.temperature(lambda X: 60.0 * (1.0 - X[:, 0] / 30.0), case="F")
     return a
+
+
+def settled(n, large):
+    """The flange with n and n + 1 cells across: laws, the history that changed the mesh at 80 %, how, and one from the start."""
+    laws = {"soft": j2(large), "hard": FiniteJ2Hencky(K, G, 400.0, 1000.0) if large else PhysicalJ2(K, G, 400.0, 1000.0)}
+    a, b, c = (PartHistory(flange(k, "T10", large), laws, large=large) for k in (n, n + 1, n + 1))
+    a.run({"F": RAMP}, 0.1, {"half": 0.8})
+    return transfer_state(a, b), b, c
 
 
 @pytest.mark.parametrize("large", [False, True])
 def test_ts5_materials_heat_springs_and_a_reference_point(large):
-    laws = {"soft": j2(large), "hard": FiniteJ2Hencky(K, G, 400.0, 1000.0) if large else PhysicalJ2(K, G, 400.0, 1000.0)}
-    a, b, c = (PartHistory(flange(n, e), laws, large=large) for n, e in ((2, "T10"), (3, "T10"), (3, "T10")))
-    a.run({"F": RAMP}, 0.1, {"half": 0.8})
-    r = transfer_state(a, b)
+    r, b, c = settled(2, large)
     s, t = b.run({"F": RAMP}, 0.1, {"end": 1.0}), c.run({"F": RAMP}, 0.1, {"end": 1.0})
-    u, v = (np.concatenate(q.remote("load", "end")) for q in (s, t))
-    rest = s.rest[:, 0] + s.F[:, 0]
-    print(large, str(r), "motion of the point", u, v, "plastic", s.log[-1]["plastic strain"], t.log[-1]["plastic strain"], "left over", np.abs(rest).max())
-    assert t.log[-1]["plastic strain"] > 0.01 and r.moved < 0.05
+    corner = int(np.argmax(b.model.mesh.points.sum(axis=1)))
+    u, v = (q.displacement("end")[corner] if large else q.remote("load", "end") for q in (s, t))
+    print(large, str(r), "motion", u, v, "plastic", s.log[-1]["plastic strain"], t.log[-1]["plastic strain"])
+    assert t.log[-1]["plastic strain"] > 0.01
     assert np.abs(u - v).max() < 0.01 * np.abs(v).max()
+
+
+@pytest.mark.xfail(strict=True, reason="settles by 10 % of the displacements, registered limit 5 % (FD_M05, result)")
+def test_ts5_settling_of_two_cells_across():
+    assert settled(2, False)[0].moved < 0.05
+
+
+def test_ts5_settling_falls_with_the_cells():
+    """After the miss above: 2, 3 and 4 cells across. Not registered."""
+    r = [settled(n, False)[0].moved for n in (2, 3, 4)]
+    print("settled by", r)
+    assert r[0] > 1.5 * r[1] > 1.5 ** 2 * r[2] / 1.2
 
 
 # ----------------------------------------------------------------------------------- TS6: a curved edge

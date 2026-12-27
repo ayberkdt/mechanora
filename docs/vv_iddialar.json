@@ -417,6 +417,7 @@
    "state": "stale",
    "label": "NOT VERIFIED",
    "reasons": [
+    "toporlogy.fem.mesh.part_history is not the code of the confirmed run",
     "toporlogy.solvers.continuation is not the code of the confirmed run"
    ]
   },
@@ -748,10 +749,33 @@
      "cases": [],
      "study": "",
      "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_state_transfer.py::test_lp1_a_neck_in_calculix",
+     "kind": "external_solver",
+     "shows": "width of the neck of a strip over its first width at a plastic strain of 1.15; 0.4933 in CalculiX",
+     "number": "0.4905",
+     "record": "docs/foundations/prereg/FD_M05_large_plasticity_and_transfer.md",
+     "cases": [],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_state_transfer.py::test_lp2_a_rotation_on_top",
+     "kind": "internal_oracle",
+     "shows": "stress of a stretched and sheared block with a rotation of 143 degrees on top, relative",
+     "number": "7.0e-12",
+     "record": "docs/foundations/prereg/FD_M05_large_plasticity_and_transfer.md",
+     "cases": [
+      "1.5707963267948966",
+      "2.5"
+     ],
+     "study": "",
+     "shares": null
     }
    ],
-   "scope": "material point and homogeneous patches, linear and Voce hardening",
-   "not_shown": "No published finite-strain benchmark, no kinematic hardening, no localisation, no comparison with tests.",
+   "scope": "material point, homogeneous patches and a neck in plane strain, linear and Voce hardening",
+   "not_shown": "No published finite-strain benchmark, no kinematic hardening, no comparison with tests.",
    "sources": [
     {
      "key": "simo_1992",
@@ -763,9 +787,13 @@
     }
    ],
    "gaps": [],
-   "state": "grounded",
-   "label": "VERIFIED in its scope",
-   "reasons": []
+   "state": "incomplete",
+   "label": "NOT VERIFIED",
+   "reasons": [
+    "no result of tests/toporlogy/test_state_transfer.py::test_lp1_a_neck_in_calculix",
+    "no result of tests/toporlogy/test_state_transfer.py::test_lp2_a_rotation_on_top[1.5707963267948966]",
+    "no result of tests/toporlogy/test_state_transfer.py::test_lp2_a_rotation_on_top[2.5]"
+   ]
   },
   {
    "id": "ellipticity_limits",
@@ -2980,6 +3008,7 @@
    "state": "stale",
    "label": "NOT VERIFIED",
    "reasons": [
+    "toporlogy.fem.mesh.model is not the code of the confirmed run",
     "toporlogy.fem.mesh.mortar is not the code of the confirmed run"
    ]
   },
@@ -3259,6 +3288,84 @@
    "state": "grounded",
    "label": "VERIFIED in its scope",
    "reasons": []
+  },
+  {
+   "id": "state_on_another_mesh",
+   "statement": "A history that changes its mesh on the way goes on as if it had used the new mesh from the start, up to an error that falls with the cells and that the change itself reports.",
+   "equation": "elastic strain moved, eps_p = eps_p(x) + dev(eps(u) - eps(x)) where the material has yielded, Fp = exp(-e) F; then one step at constant loads",
+   "written_in": "docs/foundations/prereg/FD_M05_large_plasticity_and_transfer.md",
+   "assumptions": [
+    "meshes_of_the_unloaded_shape",
+    "isotropic_stiffness"
+   ],
+   "code": [
+    "toporlogy.fem.mesh.transfer:transfer_state",
+    "toporlogy.fem.mesh.part_history:PartHistory"
+   ],
+   "evidence": [
+    {
+     "test": "tests/toporlogy/test_state_transfer.py::test_ts2_an_even_state_is_moved_exactly",
+     "kind": "analytic",
+     "shows": "an even state under twelve laws from crooked T10 to crooked H8 cells, largest difference",
+     "number": "1.2e-10",
+     "record": "docs/foundations/prereg/FD_M05_large_plasticity_and_transfer.md",
+     "cases": [
+      "J2",
+      "Chaboche",
+      "Drucker-Prager",
+      "Perzyna",
+      "creep",
+      "J2, plane stress",
+      "J2, large",
+      "J2, large, plane strain",
+      "J2, large, plane stress",
+      "Perzyna, large",
+      "pores, large",
+      "viscoelastic, large"
+     ],
+     "study": "",
+     "shares": null
+    },
+    {
+     "test": "tests/toporlogy/test_state_transfer.py::test_ts4_a_finer_mesh_goes_on",
+     "kind": "internal_oracle",
+     "shows": "force, plastic volume and stored energy at the end against the fine mesh from the start, per cent, at most",
+     "number": "0.18",
+     "record": "docs/foundations/prereg/FD_M05_large_plasticity_and_transfer.md",
+     "cases": [
+      "small",
+      "large",
+      "plane stress"
+     ],
+     "study": "",
+     "shares": null
+    }
+   ],
+   "scope": "an L with a sharp corner, a block of two materials with a temperature, a ring; T6, T10, H8, Q9 cells",
+   "not_shown": "Right after the change the state differs by 2 to 6 per cent on these meshes. Nothing is moved for a law whose crack band differs from cell to cell.",
+   "sources": [],
+   "gaps": [],
+   "state": "stale",
+   "label": "NOT VERIFIED",
+   "reasons": [
+    "toporlogy.fem.mesh.part_history is not the code of the confirmed run",
+    "no confirmed run of toporlogy.fem.mesh.transfer",
+    "no result of tests/toporlogy/test_state_transfer.py::test_ts2_an_even_state_is_moved_exactly[J2]",
+    "no result of tests/toporlogy/test_state_transfer.py::test_ts2_an_even_state_is_moved_exactly[Chaboche]",
+    "no result of tests/toporlogy/test_state_transfer.py::test_ts2_an_even_state_is_moved_exactly[Drucker-Prager]",
+    "no result of tests/toporlogy/test_state_transfer.py::test_ts2_an_even_state_is_moved_exactly[Perzyna]",
+    "no result of tests/toporlogy/test_state_transfer.py::test_ts2_an_even_state_is_moved_exactly[creep]",
+    "no result of tests/toporlogy/test_state_transfer.py::test_ts2_an_even_state_is_moved_exactly[J2, plane stress]",
+    "no result of tests/toporlogy/test_state_transfer.py::test_ts2_an_even_state_is_moved_exactly[J2, large]",
+    "no result of tests/toporlogy/test_state_transfer.py::test_ts2_an_even_state_is_moved_exactly[J2, large, plane strain]",
+    "no result of tests/toporlogy/test_state_transfer.py::test_ts2_an_even_state_is_moved_exactly[J2, large, plane stress]",
+    "no result of tests/toporlogy/test_state_transfer.py::test_ts2_an_even_state_is_moved_exactly[Perzyna, large]",
+    "no result of tests/toporlogy/test_state_transfer.py::test_ts2_an_even_state_is_moved_exactly[pores, large]",
+    "no result of tests/toporlogy/test_state_transfer.py::test_ts2_an_even_state_is_moved_exactly[viscoelastic, large]",
+    "no result of tests/toporlogy/test_state_transfer.py::test_ts4_a_finer_mesh_goes_on[small]",
+    "no result of tests/toporlogy/test_state_transfer.py::test_ts4_a_finer_mesh_goes_on[large]",
+    "no result of tests/toporlogy/test_state_transfer.py::test_ts4_a_finer_mesh_goes_on[plane stress]"
+   ]
   },
   {
    "id": "first_terms_of_large_displacements",
@@ -3651,7 +3758,8 @@
    "label": "NOT VERIFIED",
    "reasons": [
     "toporlogy.execution.analyse is not the code of the confirmed run",
-    "toporlogy.configuration.analysis is not the code of the confirmed run"
+    "toporlogy.configuration.analysis is not the code of the confirmed run",
+    "toporlogy.fem.mesh.model is not the code of the confirmed run"
    ]
   },
   {
@@ -3896,6 +4004,7 @@
    "state": "stale",
    "label": "NOT VERIFIED",
    "reasons": [
+    "toporlogy.fem.mesh.model is not the code of the confirmed run",
     "toporlogy.configuration.analysis is not the code of the confirmed run"
    ]
   },
@@ -4154,7 +4263,8 @@
    "state": "stale",
    "label": "NOT VERIFIED",
    "reasons": [
-    "toporlogy.fem.mesh.kernels is not the code of the confirmed run"
+    "toporlogy.fem.mesh.kernels is not the code of the confirmed run",
+    "toporlogy.fem.mesh.model is not the code of the confirmed run"
    ]
   }
  ]

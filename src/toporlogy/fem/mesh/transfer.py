@@ -68,10 +68,10 @@ _NOTHING = 1e-14                                                 # an inelastic 
 @dataclass(frozen=True)
 class Transferred:
     """What the change of the mesh did (module notes). ``cells``: number of them before and after; ``beside``: new
-    points that lay outside every old cell (a curved edge) and took the values of the nearest one; ``residual``:
-    imbalance of the moved state over the largest forces; ``moved``: largest change of a displacement while it settled,
-    over the largest displacement; ``stored`` and ``plastic`` (∫ p dV, None without a plastic strain): before and after;
-    ``dissipated``: by the settling, and before it."""
+    nodes and points that lay outside every old cell (a curved edge) and took the values of the nearest one;
+    ``residual``: imbalance of the moved state over the largest forces; ``moved``: largest change of a displacement
+    while it settled, over the largest displacement; ``stored`` and ``plastic`` (∫ p dV, None without a plastic strain):
+    before and after; ``dissipated``: by the settling, and before it."""
 
     cells: tuple[int, int]
     beside: int
@@ -238,18 +238,18 @@ def _keep_stress(state: dict[str, np.ndarray], H: np.ndarray, seen: np.ndarray, 
         thin[~open_, 0] += more[~open_, 2, 2]
 
 
-def _displacements(old: PartHistory, new: PartHistory) -> np.ndarray:
+def _displacements(old: PartHistory, new: PartHistory) -> tuple[np.ndarray, int]:
     a, b, dim = old.model, new.model, new.model.dim
     u = np.zeros(b.n_total)
     here = b.mesh.used_nodes()
-    cell, xi, _ = _around(a.mesh, b.mesh.points[here])
+    cell, xi, beside = _around(a.mesh, b.mesh.points[here])
     nodal = old.hp.u[:a.n].reshape(-1, dim)
     u[(here[:, None] * dim + np.arange(dim)).ravel()] = np.einsum(
         "pn,pni->pi", get(a.mesh.element).shape(xi), nodal[a.mesh.cells[cell]]).ravel()
     for name, p in b.points.items():
         k = dim + b.n_rot
         u[p.first:p.first + k] = old.hp.u[a.points[name].first:a.points[name].first + k]
-    return u
+    return u, beside
 
 
 def _plastic(p: PartHistory) -> float | None:
@@ -285,8 +285,9 @@ def transfer_state(old: PartHistory, new: PartHistory, tol: float = 1e-10, max_i
     new.courses = list(old.courses)
     hp, asked, before = new.hp, new._at(new.courses, t), old._at(old.courses, t)
     T, masters, u0 = asked["conditions"]
-    u = np.asarray(T @ _displacements(old, new)[masters] + u0)                      # the supports hold in the new mesh
-    state, beside = _move_state(old, new, u, (before.get("free_strain"), asked.get("free_strain")))
+    u, beside = _displacements(old, new)
+    u = np.asarray(T @ u[masters] + u0)                                             # the supports hold in the new mesh
+    state, more = _move_state(old, new, u, (before.get("free_strain"), asked.get("free_strain")))
     hp.u, hp.times = u, [t]
     hp.store.restore(state)
     out_of_balance = _imbalance(new, asked, t)
@@ -302,7 +303,7 @@ def transfer_state(old: PartHistory, new: PartHistory, tol: float = 1e-10, max_i
     if "free_strain" in asked:
         new.sums.free, new.sums.stress = np.array(asked["free_strain"]), new.normal_stresses(r)
     top, a, b = float(np.abs(old.hp.u).max()), _plastic(old), _plastic(new)
-    return Transferred((old.hp.ne, hp.ne), beside, out_of_balance / (new.sums.forces or 1.0),
+    return Transferred((old.hp.ne, hp.ne), beside + more, out_of_balance / (new.sums.forces or 1.0),
                        float(np.abs(r.u - u)[:new.model.n].max()) / top if top > 0.0 else 0.0,
                        (float(old.log[-1]["stored"]), stored), None if a is None or b is None else (a, b),
                        (gone, old.sums.dissipated))

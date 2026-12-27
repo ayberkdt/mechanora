@@ -1753,6 +1753,24 @@ _BENCHMARK_ROWS: tuple[tuple[str, ...], ...] = (
         '1 % (measured 0.05 %)',
         'fast',
     ),
+    (
+        'neck_of_a_strip',
+        'external_solver',
+        'test_state_transfer.py::test_lp1_a_neck_in_calculix',
+        'width of the neck and force of a strip in plane strain at a plastic strain of 1.15',
+        'CalculiX 2.21, the same cells, steps of both extrapolated',
+        '2 % (measured 0.6 %)',
+        'slow',
+    ),
+    (
+        'tearing_of_a_bar',
+        'analytic',
+        'test_state_transfer.py::test_lp4_a_crack_band_keeps_the_work',
+        'work of tearing a bar on three meshes',
+        'fracture energy times area',
+        '0.5 % (measured 0.22 %)',
+        'fast',
+    ),
 )
 BENCHMARKS: tuple[Benchmark, ...] = tuple(Benchmark(r[0], r[1], T + r[2], *r[3:])
                                           for r in _BENCHMARK_ROWS)

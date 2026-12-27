@@ -3577,6 +3577,32 @@
  },
  {
   "schema_version": "1.0",
+  "reference_id": "REF-PERIC-1996",
+  "aliases": [
+   "peric_1996"
+  ],
+  "kind": "article",
+  "title": "Transfer operators for evolving meshes in small strain elasto-placticity",
+  "authors": [
+   "D. Perić",
+   "C. Hochard",
+   "M. Dutko",
+   "D. R. J. Owen"
+  ],
+  "year": 1996,
+  "edition": null,
+  "identifiers": {
+   "doi": "10.1016/S0045-7825(96)01070-5"
+  },
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
   "reference_id": "REF-PINHO-DAVILA-2005",
   "aliases": [
    "pinho_davila_2005"

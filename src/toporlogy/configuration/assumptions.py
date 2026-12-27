@@ -68,6 +68,9 @@ ASSUMPTIONS: Mapping[str, Assumption] = _register(
      "The part moves so little that equilibrium can be written for its shape as drawn.", "idealization",
      "A strut that is bent as well moves further, a strip between two walls less far: with a deflection of half its "
      "thickness a clamped strip is 12 % stiffer than the linear solution says, after a way of 1 % of its length."),
+    ("meshes_of_the_unloaded_shape",
+     "Both meshes are drawn on the unloaded shape of the same part.", "condition",
+     "A part whose cells are strongly distorted needs a mesh of its present shape, and laws that start from there."),
     ("first_three_terms",
      "The answer of a part is a series in the size of its loads, and its first three terms tell enough.", "truncation",
      "Close to a buckling load, or with a deflection as large as the thickness, the next terms are as large. The "

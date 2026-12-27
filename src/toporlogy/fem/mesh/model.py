@@ -318,7 +318,7 @@ class ElasticModel(OnMesh):
     def fix(self, where: Where, components: Any = "all", value: Any = 0.0, case: str | None = None) -> ElasticModel:
         """Hold the components of the displacement at ``value`` (a number, one per component, or a function of the
         points that gives (n, components)). With a value the condition belongs to ``case``; in other cases it holds
-        zero."""
+        what they prescribe there, or zero."""
         nodes, comp = self.nodes(where), self._components(components)
         self.acts.append(Act("fix", nodes, value=(tuple(comp), value), case=case))
         if callable(value):
@@ -839,11 +839,27 @@ class ElasticModel(OnMesh):
         held = np.unique(np.concatenate(single)) if single else np.zeros(0, int)
         keep = np.concatenate([np.ones(r.C.shape[0], bool) if r.slaves is None else ~np.isin(r.slaves, held)
                                for r in self.rows])
+        self._a_value_per_case(C, d, group, keep, names)
         order = np.flatnonzero(keep)
         order = order[np.argsort([not self.rows[g].support for g in group[order]], kind="stable")]      # supports first
         C, d, group = C[order], d[order], group[order]
         labels = [self.rows[g].label for g in group.tolist()]
         return LinearConstraints(C, d, labels), group
+
+    def _a_value_per_case(self, C: sp.csr_matrix, d: np.ndarray, group: np.ndarray, keep: np.ndarray,
+                          names: Sequence[str]) -> None:
+        """One equation for an unknown that several load cases move: a condition with a value for some cases is silent
+        about the others. ``d`` and ``keep`` are changed. Two values for one case stay two equations."""
+        given = np.array([[k in r.d for k in names] for r in self.rows])
+        own = np.array([r.support for r in self.rows]) & given.any(axis=1)
+        one = np.flatnonzero((np.diff(C.indptr) == 1) & own[group])
+        unknown, factor = C.indices[C.indptr[one]], C.data[C.indptr[one]]
+        order = np.argsort(unknown, kind="stable")
+        for i in np.split(order, np.flatnonzero(np.diff(unknown[order])) + 1):
+            if len(i) > 1 and given[group[one[i]]].sum(axis=0).max() == 1:
+                rows = one[i]
+                d[rows[0]] = factor[i[0]] * (d[rows] / factor[i][:, None]).sum(axis=0)
+                keep[rows[1:]] = False
 
     def check_motions(self) -> None:
         """Raise :class:`~toporlogy.fem.mechanisms.MechanismError` when a piece can move as a rigid body."""
