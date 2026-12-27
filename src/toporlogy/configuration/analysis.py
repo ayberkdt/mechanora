@@ -145,6 +145,7 @@ from toporlogy.configuration.drawings import POSITIVE, SIDES, line_of, read_mapp
 from toporlogy.configuration.drawings import param as _p
 from toporlogy.configuration.drawings import param_table as _table
 from toporlogy.configuration.fatigue_section import BLOCK, LIFE_CURVE, PROGRAMME, read_curve, read_programmes
+from toporlogy.configuration.growth_section import GROWTH, GROWTH_LAW, RETARDATION, read_growth, read_growth_law
 from toporlogy.configuration.formulas import Formula
 from toporlogy.configuration.measured_section import STRESS_NAMES, Stresses, read_deviation, read_stresses
 from toporlogy.configuration.registry import REGISTRY, BuildContext, ConfigError, Param, join, suggest
@@ -206,8 +207,8 @@ _L, _P = "length", "force/length^2"
 
 ANALYSIS_KEYS = ("name", "schema_version", "units", "part", "parts", "plane", "thickness", "mesh", "material",
                  "materials", "cracks", "points", "supports", "connections", "heat", "loads", "combinations", "history",
-                 "fatigue", "solve", "modes", "response", "buckling", "imperfection", "residual", "results", "limits",
-                 "scatter", "assumptions", "output")
+                 "fatigue", "growth", "solve", "modes", "response", "buckling", "imperfection", "residual", "results",
+                 "limits", "scatter", "assumptions", "output")
 
 
 STRESSES = ("von_mises", "tresca", "max_principal", "min_principal", "mean", "xx", "yy", "zz", "yz", "xz", "xy",
@@ -363,7 +364,7 @@ _MATERIAL = _table(_p("E", None, OfTemperature(), _P), _p("nu", None, Number(abo
                    _p("k", None, OfTemperature(axes=True), "power/length/temperature"),
                    _p("c", None, OfTemperature(), "energy/mass/temperature"),
                    _p("law", None), _p("orthotropic", None),
-                   _p("strength", None), _p("fatigue", None), _p("catalog", None, _TEXT),
+                   _p("strength", None), _p("fatigue", None), _p("growth", None), _p("catalog", None, _TEXT),
                    _p("card", None, _TEXT),
                    _p("at", None, POSITIVE, "temperature"), _p("basis", "A", Word(("A", "B"))))
 _STRENGTH = _table(_p("tension", None, POSITIVE, _P), _p("compression", None, POSITIVE, _P), _p("basis", None, _TEXT))
@@ -420,6 +421,7 @@ LIMITS = {
     "buckling": _table(_p("buckling", ..., _TEXT), _p("lower", ..., POSITIVE)),
     "life": _table(_p("life", ..., _TEXT), _p("lower", ..., POSITIVE), _p("safety", 1.0, POSITIVE), _p("where", None),
                    _p("region", None, _TEXT)),
+    "growth": _table(_p("growth", ..., _TEXT), _p("lower", ..., POSITIVE), _p("safety", 1.0, POSITIVE)),
     "temperature": _table(_p("temperature", ..., Word(TAKES)), _p("upper", None, _ANY, "temperature"),
                           _p("lower", None, _ANY, "temperature"), _p("where", None)),
     "crack": _table(_p("crack", ..., _TEXT), _p("upper", ..., POSITIVE, _TOUGHNESS), _p("safety", 1.0, POSITIVE),
@@ -458,7 +460,8 @@ RESULTS = {
     "bolt": _table(_p("bolt", ..., _TEXT), _p("name", None, _TEXT)),
 }
 SECTIONS = {"mesh": _MESH, "material": _MATERIAL, "strength": _STRENGTH, "life curve": LIFE_CURVE,
-            "fatigue": PROGRAMME, "block": BLOCK, "points": _POINT, "heat": _HEAT,
+            "fatigue": PROGRAMME, "block": BLOCK, "growth law": GROWTH_LAW, "growth": GROWTH,
+            "retardation": RETARDATION, "points": _POINT, "heat": _HEAT,
             "time": _TIME, "source": _SOURCE, "cracks": _CRACK,
             "layers": _LAYER, "plies": _PLY, "orthotropic": _ORTHOTROPIC,
             "history": _HISTORY, "course": _COURSE,
@@ -1628,6 +1631,8 @@ def _rest(raw: Mapping[str, Any], a: Analysis, errors: list[tuple[str, str]], co
             m["strength"] = read_mapping(m["strength"], _STRENGTH, at, errors)
         if m and m.get("fatigue") is not None:
             m["fatigue"] = read_curve(m["fatigue"], join(f"materials.{k}" if k else "material", "fatigue"), errors)
+        if m and m.get("growth") is not None:
+            m["growth"] = read_growth_law(m["growth"], join(f"materials.{k}" if k else "material", "growth"), errors)
 
     def entries(key: str) -> list[Any]:
         v = raw.get(key) or []
@@ -1766,8 +1771,10 @@ def _rest(raw: Mapping[str, Any], a: Analysis, errors: list[tuple[str, str]], co
         "stresses with contact do not add" if any(c.get("type") == "contact" for c in out["connections"]) else ""
     out["fatigue"] = read_programmes(raw.get("fatigue"), both if out["history"] is None else
                                      list(out["history"].get("report") or []), a.folder, errors, adds)
+    out["growth"] = read_growth(raw.get("growth"), out, errors)
     out["scatter"] = read_scatter(raw.get("scatter"), raw, a.folder, errors)
-    if out["fatigue"] and all((m or {}).get("fatigue") is None for m in out["materials"].values()):
+    if out["fatigue"] and not raw.get("growth") and all((m or {}).get("fatigue") is None for m in
+                                                        out["materials"].values()):
         errors.append(("fatigue", "no material has a life curve (material.fatigue)"))
     out["imperfection"] = _read_imperfection(entries("imperfection"), out, cases, a.folder, dim, errors)
     out["residual"] = []
@@ -1917,6 +1924,9 @@ def _asked(v: Mapping[str, Any], key: str, path: str, out: Mapping[str, Any], na
     if kind == "life" and v.get("life") not in out["fatigue"]:
         wrong.append((join(path, "life"), f'no programme "{v.get("life")}" in the section fatigue'
                       + suggest(str(v.get("life")), list(out["fatigue"]))))
+    if kind == "growth" and v.get("growth") not in (known := list(out["growth"])):
+        wrong.append((join(path, "growth"), f'no "{v.get("growth")}" in the section growth'
+                      + suggest(str(v.get("growth")), known)))
     if kind == "point" and v.get("point") not in out["points"]:
         hint = suggest(str(v.get("point")), list(out["points"]))
         wrong.append((join(path, "point"), f'no point "{v.get("point")}"{hint}'))

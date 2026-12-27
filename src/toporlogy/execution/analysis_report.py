@@ -17,6 +17,7 @@ from typing import Any
 import numpy as np
 
 from toporlogy.execution.analyse import FAILS, Outcome, stress_measure
+from toporlogy.execution.part_growth import describe_growth
 from toporlogy.execution.report import _CSS, _e, _ticks
 from toporlogy.fem.mesh.mesh import Mesh
 from toporlogy.fem.mesh.recovery import recover_stress
@@ -753,6 +754,25 @@ def _life_chart(t: Mapping[str, Any]) -> str:
             + key)
 
 
+def _growth(t: Mapping[str, Any]) -> str:
+    """How a crack grows under a programme: its length over the programmes, the way, what happens on it."""
+    head = "".join(f"<p>{_e(line.strip())}</p>" for line in describe_growth(t)[:1])
+    c = t.get("curve")
+    chart = "" if c is None else _curve("Length of the crack", "programmes", c["rounds"], c["length"], zero=False)
+    events = [[_n(e["rounds"]), _n(e["length"]), _e(e["what"])] for e in t["events"]]
+    steps = [[_n(s["grown"]), _at(s["at"]), f"{s['turn']:.1f}°", _n(s["K"]), f"{100 * s['uncertainty']:.1f} %",
+              "–" if s["rounds"] is None else _n(s["rounds"])] for s in t["steps"]]
+    text = ("<p class=dim>Every line of the lower table is a mesh of its own with the crack one piece longer. K: the "
+            "largest one of the programme, for the direction that the crack takes there. At least: without the effect "
+            "of overloads, inside the measured range of the law, with K larger by its error, and to the end of small "
+            "plastic zones. The scatter of a law of crack growth, often a factor of two between tests, is in none of "
+            "these numbers; the safety of a limit is for that.</p>")
+    return _card(f"Growth of crack {t['crack']} under {t['programme']}", head + chart
+                 + (_table(["programmes", "length", "what happens"], events, (0, 1)) if events else "")
+                 + _table(["grown", "tip at", "turns by", "K", "error of K", "programmes"], steps, (0, 2, 3, 4, 5))
+                 + text)
+
+
 def _decades(up: list[float]) -> list[float]:
     """Round values for a logarithmic axis from 10^up[0] to 10^up[1]."""
     marks = [m * 10.0 ** k for k in range(math.floor(up[0]), math.ceil(up[1]) + 1) for m in (1, 2, 5)]
@@ -905,7 +925,8 @@ def write_analysis_report(path: str | Path, o: Outcome) -> Path:
     body.append(view)
     if r["cases"]:
         body.append(_cases(r))
-    body += [_deviation(r), _before(r), _history(r), _heat(r), *(_life(t) for t in r.get("fatigue", ()))]
+    body += [_deviation(r), _before(r), _history(r), _heat(r), *(_life(t) for t in r.get("fatigue", ())),
+             *(_growth(t) for t in r.get("growth", ()))]
     if r["frequencies"]:
         known = r["modes counted"]
         rows = [[str(f["mode"]), f"{f['frequency']:.6g} Hz", f"{100 * f['error']:.2f} %",

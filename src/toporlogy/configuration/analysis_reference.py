@@ -121,6 +121,9 @@ SAYS: dict[str, dict[str, str]] = {
         "life": "name of a programme of the section `fatigue` and how often it must be borne at least (`lower`), "
                 "`safety` times as often with a scatter factor; UNVERIFIED where the answer needs the life curve "
                 "beyond its data",
+        "growth": "name of an entry of the section `growth` and how many programmes the crack must take at least "
+                  "(`lower`), `safety` times as many; PASS needs them without the effect of overloads and inside the "
+                  "data of the law",
         "temperature": "`max`, `min` or `mean`; of heat in time the largest or smallest of all steps",
         "crack": "K = sqrt(E' G) of all modes at the worst place of a front against the toughness `upper` (such as 30 "
                  "MPa*m^0.5); UNVERIFIED where the faces press on each other or the plastic zone is not small",
@@ -177,6 +180,15 @@ SAYS: dict[str, dict[str, str]] = {
         "block": "of a programme: `cycles` times through the states of `loads: {case: [0, 1], other: 1}` (factors of "
                  "load cases or combinations), of a table in a `file` whose first line names the cases, or of "
                  "`states`: times of the report of a `history`, or load cases as they are, where stresses do not add",
+        "growth law": "`material: {…, growth: {…}}`: a cycle whose stress intensity goes from 0 to `at` lengthens a "
+                      "crack by `rate`; `m` is the slope, `range` the two ends of what was measured, `gamma` "
+                      "Walker's exponent for cycles that do not begin at 0, `threshold` the range below which nothing "
+                      "grows, `toughness` where the part breaks, `forman`: faster and faster towards it",
+        "growth": "`growth: {name: {crack: …, programme: …}}`: how a crack that is a line of points in a drawing "
+                  "grows under a programme of the section `fatigue`: the crack becomes longer by `step` at a time, "
+                  "each time with a new mesh, until it has grown by `until` or the part breaks",
+        "retardation": "of `growth`: after an overload the crack grows slower in its plastic zone (Wheeler): "
+                       "`exponent` from tests, `yield` stress, `zone` = its length over (K_max / yield)^2",
         "points": "`points: {name: {where: face, at: [x, y, z]}}` carries loads and supports; with `rigid: false` the "
                   "face may deform and the point follows in the mean; `mass`, and `inertia` about it "
                   "along the axes, for what is fastened there and not drawn: it swings and weighs with the part",

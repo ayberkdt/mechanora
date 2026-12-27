@@ -62,6 +62,7 @@ from toporlogy.core.digest import digest
 from toporlogy.core.material import Strength
 from toporlogy.execution.assumed import assumed, assumed_line
 from toporlogy.execution.part_fatigue import life_findings, life_limit, worst_life
+from toporlogy.execution.part_growth import crack_growth, describe_growth, growth_findings, growth_limit
 from toporlogy.execution.record import environment
 from toporlogy.execution.runs import new_folder
 from toporlogy.execution.vibration import Shaken, shake
@@ -250,8 +251,10 @@ class Outcome:
     def __init__(self, analysis: Analysis, solution: ModelSolution | None, model: ElasticModel,
                  adapted: Adapted | None, frequencies: np.ndarray, shapes: np.ndarray, seconds: float,
                  buckled: Sequence[Buckling] = (), crooked: Sequence[dict[str, Any]] = (),
-                 shaken: Sequence[Shaken] = (), masses: np.ndarray | None = None) -> None:
+                 shaken: Sequence[Shaken] = (), masses: np.ndarray | None = None,
+                 say: Callable[[str], None] = lambda s: None) -> None:
         self.analysis, self.solution, self.model, self.adapted = analysis, solution, model, adapted
+        self.say = say
         self.frequencies, self.shapes, self.buckled = frequencies, shapes, list(buckled)
         self.shaken, self.masses = list(shaken), masses
         self.crooked = list(crooked)
@@ -263,6 +266,7 @@ class Outcome:
         self.fails: dict[tuple[str, str], np.ndarray] = {}
         self.means: dict[str, tuple[np.ndarray, np.ndarray, np.ndarray]] = {}
         self.lives: dict[tuple[str, str, str], dict[str, Any]] = {}
+        self.grown: dict[str, dict[str, Any]] = {}
         self.seconds = seconds
         self.notes = list(adapted.notes) if adapted else []
         self.summary = self._summary()
@@ -493,6 +497,12 @@ class Outcome:
             self.lives[key] = worst_life(self, name, self._chosen(np.zeros(self.model.mesh.cells.shape), q)[2])
         return self.lives[key]
 
+    def growth(self, name: str) -> dict[str, Any]:
+        """How a crack grows under a programme (:func:`toporlogy.execution.part_growth.crack_growth`)."""
+        if name not in self.grown:
+            self.grown[name] = crack_growth(self.analysis, name, self.say)
+        return self.grown[name]
+
     # ------------------------------------------------------------------ summary
     def _summary(self) -> dict[str, Any]:
         a, m, s = self.analysis, self.model, self.solution
@@ -615,7 +625,10 @@ class Outcome:
             told, more = self._buckling(shape, yields)
             out["buckling"].append(told)
             findings += more
-        if a.spec["fatigue"]:
+        if a.spec["growth"]:
+            out["growth"] = [self.growth(name) for name in a.spec["growth"]]
+            findings += [f for t in out["growth"] for f in growth_findings(t)]
+        if a.spec["fatigue"] and any(v.get("fatigue") for v in a.spec["materials"].values()):
             out["fatigue"] = [self.life(name, {}) for name in a.spec["fatigue"]]
             by = dict(zip(a.spec["materials"], yields, strict=True))
             findings += [f for t in out["fatigue"] for f in life_findings(t, by, self.history is not None)]
@@ -1092,6 +1105,8 @@ class Outcome:
             return self._crack_limit(q)
         if kind == "life":
             return life_limit(self.life(q["life"], q), q, self._grows(q))
+        if kind == "growth":
+            return growth_limit(self.growth(q["growth"]), q)
         assert self.solution is not None
         what = q["stress"] if kind == "line" else q[kind]
         allowed, sign = q["upper"] / q["safety"], {"max_principal": 1.0, "min_principal": -1.0}.get(what)
@@ -1448,7 +1463,7 @@ def run_analysis(a: Analysis, say: Callable[[str], None] = lambda s: None) -> Ou
         with _at(f"buckling.{i}"):
             assert solution is not None
             buckled.append(buckling(solution, q["case"], q["modes"], q["held"]))
-    return Outcome(a, solution, model, adapted, f, U, time.perf_counter() - t0, buckled, crooked, shaken, masses)
+    return Outcome(a, solution, model, adapted, f, U, time.perf_counter() - t0, buckled, crooked, shaken, masses, say)
 
 
 def _natural(model: ElasticModel, solution: ModelSolution | None, n: int, under: str | None, method: str
@@ -1713,6 +1728,8 @@ def describe(r: Mapping[str, Any]) -> list[str]:
         out.append(f"life under {t['name']}: {much} at {', '.join(f'{v:.4g}' for v in t['at'])}, {t['kind']} stress"
                    + ("" if top is None or not top["share"] > 0.0 else f"; {100 * top['share']:.0f} % of the damage by "
                       f"cycles of +-{top['amplitude']:.4g} around {top['mean']:.4g}"))
+    for t in r.get("growth", ()):
+        out += describe_growth(t)
     for case, pairs in r.get("contacts", {}).items():
         for name, t in pairs.items():
             rub = f", {100 * t['friction used']:.0f} % of the friction used" if t["friction used"] else ""
@@ -1728,7 +1745,8 @@ def describe(r: Mapping[str, Any]) -> list[str]:
     for q in r["limits"]:
         case = f" [{q['case']}]" if q["case"] else ""
         reserve = "" if q["reserve"] is None else f", reserve factor {q['reserve']:.3g}"
-        value = "without end" if q["what"].startswith("life under") and q["value"] is None and q["at"] else \
+        endless = q["what"].startswith(("life under", "growth of")) and q["value"] is None and q["at"]
+        value = "without end" if endless and q["verdict"] != "UNVERIFIED" else \
             "not reached" if q["value"] is None else f"{q['value']:.5g}"
         out.append(f"{q['verdict']}: {q['what']}{case} {value} against {q['limit']:.5g}"
                    + (f" / {q['safety']:g}" if q.get("safety", 1.0) != 1.0 else "") + reserve

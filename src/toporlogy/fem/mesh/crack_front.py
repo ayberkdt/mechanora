@@ -6,7 +6,8 @@ and the node stays one, at a mouth in the surface there are two, whatever the sh
 
 **Axes at the front.** 2 is the normal of the crack from its side ``a`` to its side ``b``, 1 points in the plane of the
 crack into the whole material ahead, 3 = 1 × 2 runs along the front. K_I > 0 opens the crack; with K_II > 0 side ``b``
-slides ahead, along +1 against ``a``; with K_III > 0 it slides along +3.
+slides ahead, along +1 against ``a``; with K_III > 0 it slides along +3. In the plane a crack may turn: each tip has the
+axes of the piece that ends there, and the tubes reach back only as far as that piece is straight.
 
 **Interaction integral.** For a field q_k of virtual growth, zero outside a tube of radius r around the front, and an
 auxiliary field u^a that belongs to K = 1 in one mode,
@@ -77,11 +78,14 @@ def open_crack(mesh: Mesh, facets: np.ndarray, name: str = "crack", below: bool 
     other = pairs[[sides[int(face[i])][1 if sides[int(face[i])][0] == i else 0] for i in at]]
     n = kn.facet_geometry(get(mesh.ref.facet_element), mesh.points[mesh.facet_nodes(f)], mesh.cell_centroids()[f[:, 0]],
                           1).normal[:, 0]
-    up = n[0]
-    if below:
-        k = int(np.flatnonzero(np.abs(up) > 1e-6)[-1])
-        up = up * np.sign(up[k])
-    back = (n @ up < 0.0)[:, None]                                      # all of side a on one side of a plane crack
+    if mesh.dim == 2:
+        back = _turned_sides(mesh.facet_nodes(f)[:, :2], mesh.points, n, below)[:, None]
+    else:
+        up = n[0]
+        if below:
+            k = int(np.flatnonzero(np.abs(up) > 1e-6)[-1])
+            up = up * np.sign(up[k])
+        back = (n @ up < 0.0)[:, None]                                  # all of side a on one side of a plane crack
     f, other = np.where(back, other, f), np.where(back, f, other)
     nodes, nn = np.unique(mesh.facet_nodes(f)), mesh.cells.shape[1]
     corner = np.flatnonzero(np.isin(mesh.cells.ravel(), nodes))                              # (cell, node) at the crack
@@ -118,6 +122,42 @@ def open_crack(mesh: Mesh, facets: np.ndarray, name: str = "crack", below: bool 
     for q in (f"{name}_a", f"{name}_b"):
         out.node_sets[q] = np.unique(out.facet_nodes(out.facet_sets[q]))
     return out
+
+
+def _turned_sides(edges: np.ndarray, X: np.ndarray, n: np.ndarray, below: bool) -> np.ndarray:
+    """Which edges of lines in the plane have to change their sides, so that one side of a line is side a from its one
+    end to the other, however it turns. ``n``: the normals of the edges away from their cells."""
+    t = np.column_stack([-n[:, 1], n[:, 0]])
+    ways = np.where((np.einsum("ij,ij->i", X[edges[:, 1]] - X[edges[:, 0]], t) > 0.0)[:, None], edges, edges[:, ::-1])
+    at: dict[int, list[int]] = {}
+    for i, e in enumerate(ways.tolist()):
+        for v in e:
+            at.setdefault(v, []).append(i)
+    sign, line = np.zeros(len(n)), np.zeros(len(n), int)
+    long = np.linalg.norm(X[edges[:, 1]] - X[edges[:, 0]], axis=1)
+    middle: list[np.ndarray] = []
+    for first in range(len(n)):
+        if sign[first]:
+            continue
+        sign[first], todo = 1.0, [first]
+        while todo:
+            i = todo.pop()
+            line[i] = len(middle)
+            for v in ways[i].tolist():
+                if len(at[v]) == 2:                                          # where a line branches others begin
+                    j = at[v][0] if at[v][1] == i else at[v][1]
+                    if not sign[j]:
+                        sign[j] = sign[i] if (ways[i, 0] == v) != (ways[j, 0] == v) else -sign[i]
+                        todo.append(j)
+        on = line == len(middle)
+        on &= sign != 0.0
+        total = ((sign * long)[on, None] * n[on]).sum(axis=0)
+        middle.append(total if np.linalg.norm(total) > 1e-6 * long[on].sum() else n[first])
+    up = middle[0]
+    if below:
+        up = up * np.sign(up[int(np.flatnonzero(np.abs(up) > 1e-6 * np.linalg.norm(up))[-1])])
+    side = np.array([1.0 if m @ up >= 0.0 else -1.0 for m in middle])
+    return np.asarray(sign * side[line] < 0.0)
 
 
 # ------------------------------------------------------------------------------------------------ the front
@@ -161,9 +201,9 @@ def crack_fronts(m: ElasticModel, name: str) -> list[CrackFront]:
     face, dim = get(mesh.ref.facet_element), mesh.dim
     on = mesh.facet_nodes(fa)
     normals = kn.facet_geometry(face, mesh.points[on], mesh.cell_centroids()[fa[:, 0]], 2).normal[:, 0]
-    normal = normals.mean(axis=0) / np.linalg.norm(normals.mean(axis=0))
-    if np.abs(normals @ normal - 1.0).max() > 1e-6:
-        raise ModelError("the crack is not plane; stress intensities are for plane cracks")
+    normal = normals.mean(axis=0) / max(float(np.linalg.norm(normals.mean(axis=0))), 1e-300)
+    if dim == 3 and np.abs(normals @ normal - 1.0).max() > 1e-6:
+        raise ModelError("the crack is not plane; stress intensities in solids are for plane cracks")
     shared = np.intersect1d(on, mesh.facet_nodes(fb))
     chains: list[tuple[np.ndarray, bool]] = []
     inside = mesh.points[on[:, :face.n_vertices]].mean(axis=1)
@@ -180,11 +220,12 @@ def crack_fronts(m: ElasticModel, name: str) -> list[CrackFront]:
         inside = np.repeat(inside, nv, axis=0)[i]
     if not chains:
         raise ModelError(f"the crack {name!r} goes through the whole part and has no front")
-    out, every = [], np.concatenate([c for c, _ in chains])
+    out, every, X = [], np.concatenate([c for c, _ in chains]), mesh.points[np.unique(on)]
     for nodes, closed in chains:
         P = mesh.points[nodes]
         back = inside[cKDTree(inside).query(P)[1]] - P                                             # into the crack
-        if dim == 2:
+        if dim == 2:                                                                  # the piece that ends at this tip
+            normal = normals[int(np.flatnonzero((on == nodes[0]).any(axis=1))[0])]
             ahead = np.array([[normal[1], -normal[0]]])
         else:
             t = np.gradient(P, axis=0) if not closed else np.roll(P, -1, axis=0) - np.roll(P, 1, axis=0)
@@ -196,7 +237,7 @@ def crack_fronts(m: ElasticModel, name: str) -> list[CrackFront]:
         size = (volume * {"tri": 2.31, "quad": 1.0, "tet": 8.49, "hex": 1.0}[mesh.ref.cell]) ** (1.0 / dim)
         rest = mesh.points[np.setdiff1d(every, nodes)]
         free = float(cKDTree(rest).query(P)[0].min()) if len(rest) else np.inf
-        free = min(free, _room(m, name, P, ahead), _turns(P, ahead))
+        free = min(free, _room(m, name, P, ahead), _turns(P, ahead) if dim == 3 else _straight(P[0], ahead[0], X))
         out.append(CrackFront(nodes, P, closed, normal, ahead, size, free,
                               _weights(P, closed, on.shape[1] > face.n_vertices)))
     return out
@@ -221,6 +262,15 @@ def _weights(P: np.ndarray, closed: bool, quadratic: bool) -> np.ndarray:
         w[0] += w[-1]
         w = w[:-1]
     return w
+
+
+def _straight(tip: np.ndarray, ahead: np.ndarray, X: np.ndarray) -> float:
+    """How far back from a tip a crack in the plane is straight: to the nearest of its nodes ``X`` that lies beside the
+    line by more than a hundredth of the distance."""
+    d = tip - X
+    size, beside = np.linalg.norm(d, axis=1), np.abs(d @ [ahead[1], -ahead[0]])
+    off = beside > 0.01 * size + 1e-9 * float(size.max(initial=0.0))
+    return float(size[off].min()) if off.any() else np.inf
 
 
 def _turns(P: np.ndarray, ahead: np.ndarray) -> float:

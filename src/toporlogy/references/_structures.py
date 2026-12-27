@@ -98,6 +98,13 @@ REFERENCES: tuple[Reference, ...] = (
     Reference("forman_kearney_1967", "R. G. Forman, V. E. Kearney, R. M. Engle", 1967,
               "Numerical analysis of crack propagation in cyclic-loaded structures",
               "Journal of Basic Engineering 89(3)"),
+    Reference("wheeler_1972", "O. E. Wheeler", 1972, "Spectrum loading and crack growth",
+              "Journal of Basic Engineering 94(1)", note="slower growth inside the plastic zone of an overload; the "
+              "equation as it is written everywhere", read="not read"),
+    Reference("erdogan_sih_1963", "F. Erdogan, G. C. Sih", 1963, "On the crack extension in plates under plane loading "
+              "and transverse shear", "Journal of Basic Engineering 85(4)",
+              note="a crack grows at right angles to the largest hoop stress; the angle is derived in "
+              "core.crack_growth", read="not read"),
     Reference("gross_srawley_1964", "B. Gross, J. E. Srawley, W. F. Brown Jr.", 1964,
               "Stress-intensity factors for a single-edge-notch tension specimen by boundary collocation of a "
               "stress function", "NASA TN D-2395"),
