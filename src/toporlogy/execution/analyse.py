@@ -1115,7 +1115,11 @@ def check(file: str | Path, say: Callable[[str], None] = print) -> int:
     say(f"{a.name}: {mesh.n_cells} cells {mesh.element}, {mesh.n_nodes} nodes")
     say("faces and sets: " + (", ".join(sorted({*mesh.facet_sets, *mesh.node_sets})) or "none"))
     say("regions: " + (", ".join(mesh.regions) or "none"))
-    model = a.setup(mesh)
+    model = a.setup(mesh, dry=True)
+    t = None if a.spec["heat"] is None else a.spec["heat"]["time"]
+    if t is not None:
+        say(f"heat: {len(t['report'])} time(s) to report, up to t = {max(t['report'].values()):g} in steps of "
+            f"{t['step']:g}")
     if not a.is_elastic:
         for f in check_mesh(mesh):
             say(str(f))

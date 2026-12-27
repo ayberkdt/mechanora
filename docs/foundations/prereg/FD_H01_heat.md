@@ -82,6 +82,8 @@ First run (`docs/olcumler/fd_h01_ilk_kosu.txt`): 20 of 23 passed. HL19 had asked
 | HL18 | 104 to 143 cells, 7.9 % for 8 % | met |
 | HL19 | T6 AGREES; Q9 NOT VERIFIED | met |
 
+**Found by reading the code again.** `analyse FILE --check` solved the heat, in time too; it sets it up only now. A temperature below the absolute zero in a file with units was taken as it was; it is refused now. Both have a test.
+
 **Speed**, one thread, double precision, the same steps and tolerance (1e-12), CPU seconds with a test run on the other core; temperatures the same to 1e-15; meshes of 4913 nodes:
 
 | Case | Before | After | Peak memory |

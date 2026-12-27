@@ -480,3 +480,29 @@ def test_hl19_crosscheck(tmp_path):
         got = crosscheck({**BRACKET, "mesh": {"element": element}}, tmp_path / element, (), lines.append)[2]
         print("HL19", got, *lines, sep="\n")
         assert got == code and any(want in s for s in lines)
+
+
+# ------------------------------------------------------------------------------------------------------ found by reading the code again
+def test_a_check_does_not_solve(monkeypatch):
+    """`analyse FILE --check` took as long as the heat in time."""
+    from toporlogy.execution.analyse import check
+
+    def never(*a, **k):
+        raise AssertionError("solved")
+    monkeypatch.setattr(HeatModel, "march", never)
+    monkeypatch.setattr(HeatModel, "solve", never)
+    lines = []
+    assert check(BRACKET, lines.append) == 0 and any(s.startswith("heat: 2 time(s) to report, up to t = 20 in steps of 0.5") for s in lines)
+
+
+def test_nothing_is_colder_than_absolute_zero():
+    for path, value in (("start", "-300 degC"), ("reference", "-274 degC"), ("boundaries.0.ambient", -273.2)):
+        spec = json.loads(json.dumps(BRACKET))
+        here = spec["heat"]
+        *way, last = path.split(".")
+        for k in way:
+            here = here[int(k)] if isinstance(here, list) else here[k]
+        here[last] = value
+        with pytest.raises(ConfigError) as e:
+            read_analysis(spec)
+        assert [q[0] for q in e.value.errors] == [f"heat.{path}"] and "below the absolute zero" in str(e.value)

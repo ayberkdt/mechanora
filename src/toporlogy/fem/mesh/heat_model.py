@@ -84,9 +84,8 @@ class _Extended(PropertyFunction):
 
 class HeatModel(OnMesh):
     """``k``: conductivity, a number, a law or one number for every axis, or a mapping from region to them.
-    ``thickness``: of a plane part;
-    ``around``: the plane mesh is half of the section of a body of revolution about x = 0. ``capacity``, ``zero``:
-    module notes."""
+    ``thickness``: of a plane part; ``around``: the plane mesh is half of the section of a body of revolution about
+    x = 0. ``capacity``, ``zero``: module notes."""
 
     def __init__(self, mesh: Mesh, k: Law | Sequence[float] | Mapping[str, Law | Sequence[float]],
                  thickness: float = 1.0, around: bool = False, capacity: Law | Mapping[str, Law] | None = None,
@@ -250,7 +249,7 @@ class HeatModel(OnMesh):
                 try:
                     r = core.step(dt)
                 except (StepRejected, ValueError) as e:
-                    raise ModelError(f"heat in time: {e}") from e
+                    raise ModelError(f"heat in time: {e}; a shorter step may help") from e
                 T, t = r.T - shift, stop if i == m - 1 else t + dt
                 over = self._inside(T, bounds, t)
                 kept, now = np.clip(T, *bounds), np.full_like(T, t)

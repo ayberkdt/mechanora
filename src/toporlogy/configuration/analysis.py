@@ -522,23 +522,24 @@ class Analysis:
                     raise MeshProblem(str(e), f"connections.{i}") from e
         return whole
 
-    def setup(self, mesh: Mesh, drawn: Mesh | None = None) -> ElasticModel:
+    def setup(self, mesh: Mesh, drawn: Mesh | None = None, dry: bool = False) -> ElasticModel:
         """The model on a mesh: materials, supports, connections, loads. ``drawn``: the mesh before a deviation of the
-        shape, on which the places of the file are looked up."""
+        shape, on which the places of the file are looked up. ``dry``: to check the file only; the heat is set up and
+        not solved, and nothing gets warm."""
         s, h, past = self.spec, self.spec["heat"], None
         one = len(s["materials"]) == 1 and "" in s["materials"]
         step = "heat"
         try:
             heat = None if h is None else self.heat_model(mesh)
-            if heat is not None and h["time"] is not None:
+            if heat is not None and h["time"] is not None and not dry:
                 past = heat.march(h["start"], h["time"]["step"], h["time"]["report"])
-            warm = past.last if past is not None else None if heat is None else heat.solve()
+            warm = past.last if past is not None else None if heat is None or dry else heat.solve()
             step = "material" if one else "materials"
             mats = {k: Elastic(E=1.0, nu=0.0) if not self.is_elastic else
                     Elastic(E=self._cold(v["E"]), nu=v["nu"], rho=v["rho"], alpha=self._cold(v["alpha"]) or (
                         1e-5 if isinstance(v["alpha"], Mapping) else 0.0)) for k, v in s["materials"].items()}
-            factor, uneven = self._softer(mesh, warm if past is None or h["state"] is None else
-                                          past.states[h["state"]])
+            factor, uneven = (None, 0.0) if dry else self._softer(mesh, warm if past is None or h["state"] is None else
+                                                                  past.states[h["state"]])
             m = ElasticModel(mesh, mats[""] if one else mats, plane=s["plane"], thickness=s["thickness"], drawn=drawn,
                              factor=factor)
             m.heat, m.heat_history = warm, past
@@ -776,8 +777,9 @@ class Analysis:
         elif kind == "spin":
             m.spin(q["rate"], q["axis"], q["point"], case=case)
         elif kind == "temperature":
-            state = m.heat if q["from"] in (None, "heat") else m.heat_history.states[q["from"]]
-            m.temperature(self._grown(m, state) if q["from"] is not None else
+            state = m.heat if m.heat_history is None else m.heat_history.states.get(q["from"])
+            m.temperature(np.zeros(m.mesh.n_nodes) if q["from"] is not None and state is None else
+                          self._grown(m, state) if q["from"] is not None else
                           q["change"] if q["field"] is None else q["field"], case=case)
         elif kind == "point":
             m.load_remote(q["point"], q["force"], q["moment"], case=case)
@@ -1585,6 +1587,13 @@ def _heat(raw: Mapping[str, Any], out: dict[str, Any], entry: Any, places: Any, 
                            + ("" if h["time"] is None else "heat.time.report with ") + ", ".join(names)))
     if wants and h.get("reference") is None:
         errors.append(("heat.reference", "is missing: the temperature at which the part has no stress"))
+    system = units_module.active()
+    if system is not None:
+        given = [(f"heat.{k}", h.get(k)) for k in ("start", "reference")] + [
+            (f"heat.boundaries.{i}.{k}", b.get(k)) for i, b in enumerate(h["boundaries"])
+            for k in ("value", "ambient") if b.get("type") != "flux"]
+        errors += [(path, f"{v:g} is below the absolute zero") for path, v in given
+                   if v is not None and v + system.temperature_offset < 0.0]
     h["state"] = next(iter(wants.values()), None) if h["time"] is not None else None
     if out["connections"]:
         errors.append(("heat", "does not cross ties, bolts and cyclic faces yet; draw the parts as regions of one"))
